@@ -13,13 +13,13 @@ module
 
 public import PaperLib.Statistics.LinearModel.SimpleOLS
 public import PaperLib.Statistics.RidgeRegression.Basic
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-public import Mathlib.Data.Finset.Lattice.Fold
 public import Papers.arxiv_2605_05218.Defs
 
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Data.Finset.Lattice.Fold
 
 /-!
 # Methodology: Reservoir Computing, Ridge Readout, and Rosenstein Estimation
@@ -62,7 +62,8 @@ exponents via Rosenstein's algorithm, and optimizing differentiable downstream d
   `Papers.arxiv_2605_05218.rosensteinLyapunovEstimate`,
   `Papers.arxiv_2605_05218.rosensteinLyapunovEstimate_exact_linear`,
   `Papers.arxiv_2605_05218.rosensteinLyapunovEstimate_of_exp`,
-  `Papers.arxiv_2605_05218.rosensteinLyapunovEstimate_one_of_exp`: time-delay phase-space
+  `Papers.arxiv_2605_05218.rosensteinLyapunovEstimate_one_of_exp`,
+  `Papers.arxiv_2605_05218.rosensteinLyapunovEstimate_unscaled_of_exp`: time-delay phase-space
   embedding, Theiler temporal exclusion window, average logarithmic divergence, and OLS
   Lyapunov exponent estimator (together with time-step scaling under exponential divergence).
 - `Papers.arxiv_2605_05218.gradientAscentStep`,
@@ -85,13 +86,13 @@ From Section 5 ("Methodology", equations `(10)`–`(17)`) and Appendices A.9–A
 - Equations `(15)`–`(17)` and `(A2)`: `delayEmbed`, `theilerPairValid`,
   `rosensteinDivergence`, `rosensteinLyapunovEstimate`,
   `rosensteinLyapunovEstimate_exact_linear`, `rosensteinLyapunovEstimate_of_exp`,
-  `rosensteinLyapunovEstimate_one_of_exp`.
+  `rosensteinLyapunovEstimate_one_of_exp`, `rosensteinLyapunovEstimate_unscaled_of_exp`.
 - Equation `(A3)`: `gradientAscentStep`, `gradientAscentStep_fixed_point_iff`.
 - See `README.md ## Formalization Notes` for the $\Delta t$ scaling note comparing equations
   `(16)`–`(17)` and `(A2)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05218
 
@@ -102,6 +103,7 @@ open scoped Matrix NNReal Topology
 /-- One leaky-integrator reservoir step
 $(1 - \alpha) r_i + \alpha \tanh((W_{\mathrm{res}} r)_i + (W_{\mathrm{in}} x)_i + b_i)$
 at coordinate `i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reservoirStep {nr d : ℕ} (alpha : ℝ)
     (W_res : Matrix (Fin nr) (Fin nr) ℝ) (W_in : Matrix (Fin nr) (Fin d) ℝ)
     (b : Fin nr → ℝ) (r : Fin nr → ℝ) (x : Fin d → ℝ) (i : Fin nr) : ℝ :=
@@ -111,7 +113,7 @@ theorem reservoirStep_def {nr d : ℕ} (alpha : ℝ)
     (W_res : Matrix (Fin nr) (Fin nr) ℝ) (W_in : Matrix (Fin nr) (Fin d) ℝ)
     (b : Fin nr → ℝ) (r : Fin nr → ℝ) (x : Fin d → ℝ) :
     reservoirStep alpha W_res W_in b r x = fun i ↦
-      (1 - alpha) * r i + alpha * Real.tanh ((W_res *ᵥ r) i + (W_in *ᵥ x) i + b i) :=
+      (1 - alpha) * r i + alpha * Real.tanh ((W_res *ᵥ r) i + (W_in *ᵥ x) i + b i) := by
   rfl
 
 @[simp, grind =]
@@ -119,11 +121,12 @@ theorem reservoirStep_apply {nr d : ℕ} (alpha : ℝ)
     (W_res : Matrix (Fin nr) (Fin nr) ℝ) (W_in : Matrix (Fin nr) (Fin d) ℝ)
     (b : Fin nr → ℝ) (r : Fin nr → ℝ) (x : Fin d → ℝ) (i : Fin nr) :
     reservoirStep alpha W_res W_in b r x i =
-      (1 - alpha) * r i + alpha * Real.tanh ((W_res *ᵥ r) i + (W_in *ᵥ x) i + b i) :=
+      (1 - alpha) * r i + alpha * Real.tanh ((W_res *ᵥ r) i + (W_in *ᵥ x) i + b i) := by
   rfl
 
 /-- Reservoir state trajectory $\mathbf{r}_t$ starting from $\mathbf{r}_0$ and driven by input
 sequence `x : ℕ → Fin d → ℝ`, updating at step `t + 1` using `x (t + 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reservoirTrajectory {nr d : ℕ} (alpha : ℝ)
     (W_res : Matrix (Fin nr) (Fin nr) ℝ) (W_in : Matrix (Fin nr) (Fin d) ℝ)
     (b : Fin nr → ℝ) (r₀ : Fin nr → ℝ) (x : ℕ → Fin d → ℝ) : ℕ → Fin nr → ℝ
@@ -136,7 +139,7 @@ noncomputable def reservoirTrajectory {nr d : ℕ} (alpha : ℝ)
 theorem reservoirTrajectory_zero {nr d : ℕ} (alpha : ℝ)
     (W_res : Matrix (Fin nr) (Fin nr) ℝ) (W_in : Matrix (Fin nr) (Fin d) ℝ)
     (b : Fin nr → ℝ) (r₀ : Fin nr → ℝ) (x : ℕ → Fin d → ℝ) :
-    reservoirTrajectory alpha W_res W_in b r₀ x 0 = r₀ :=
+    reservoirTrajectory alpha W_res W_in b r₀ x 0 = r₀ := by
   rfl
 
 @[simp, grind =]
@@ -145,8 +148,17 @@ theorem reservoirTrajectory_succ {nr d : ℕ} (alpha : ℝ)
     (b : Fin nr → ℝ) (r₀ : Fin nr → ℝ) (x : ℕ → Fin d → ℝ) (t : ℕ) :
     reservoirTrajectory alpha W_res W_in b r₀ x (t + 1) =
       reservoirStep alpha W_res W_in b
-        (reservoirTrajectory alpha W_res W_in b r₀ x t) (x (t + 1)) :=
+        (reservoirTrajectory alpha W_res W_in b r₀ x t) (x (t + 1)) := by
   rfl
+
+theorem reservoirTrajectory_def {nr d : ℕ} (alpha : ℝ)
+    (W_res : Matrix (Fin nr) (Fin nr) ℝ) (W_in : Matrix (Fin nr) (Fin d) ℝ)
+    (b : Fin nr → ℝ) (r₀ : Fin nr → ℝ) (x : ℕ → Fin d → ℝ) (t : ℕ) :
+    reservoirTrajectory alpha W_res W_in b r₀ x t =
+      Nat.rec r₀ (fun k r ↦ reservoirStep alpha W_res W_in b r (x (k + 1))) t := by
+  induction t with
+  | zero => rfl
+  | succ k ih => rw [reservoirTrajectory_succ, ih]
 
 /-- Strict unit bound $|\tanh z| < 1$ on `ℝ`. -/
 theorem abs_tanh_lt_one (z : ℝ) : |Real.tanh z| < 1 :=
@@ -384,18 +396,19 @@ theorem reservoirTrajectory_coord_tendsto_zero {nr d : ℕ} {alpha C_res : ℝ} 
 /-! ### Spectral-Radius Scaling and Architectural Hyperparameter Grid -/
 
 /-- Spectral-radius rescaling $(\rho / \lambda_1) W$ of a recurrent weight matrix `W`. -/
+@[nolint defsWithUnderscore]
 noncomputable def scaleSpectralRadius {nr : ℕ} (rho lam₁ : ℝ)
     (W : Matrix (Fin nr) (Fin nr) ℝ) : Matrix (Fin nr) (Fin nr) ℝ :=
   (rho / lam₁) • W
 
 theorem scaleSpectralRadius_def {nr : ℕ} (rho lam₁ : ℝ) (W : Matrix (Fin nr) (Fin nr) ℝ) :
-    scaleSpectralRadius rho lam₁ W = (rho / lam₁) • W :=
+    scaleSpectralRadius rho lam₁ W = (rho / lam₁) • W := by
   rfl
 
 @[simp, grind =]
 theorem scaleSpectralRadius_apply {nr : ℕ} (rho lam₁ : ℝ) (W : Matrix (Fin nr) (Fin nr) ℝ)
     (i j : Fin nr) :
-    scaleSpectralRadius rho lam₁ W i j = (rho / lam₁) * W i j :=
+    scaleSpectralRadius rho lam₁ W i j = (rho / lam₁) * W i j := by
   rfl
 
 /-- If `v` is an eigenvector of `W` with nonzero eigenvalue `lam₁`, then `v` is an eigenvector
@@ -427,31 +440,56 @@ theorem scaleSpectralRadius_rowSum {nr : ℕ} {rho lam₁ C : ℝ} (hrho : 0 ≤
 
 /-- Discretized architectural hyperparameter grid $\Theta = N_r \times \rho \times p \times \alpha$
 indexed by `Fin 6 × Fin 6 × Fin 5 × Fin 6`. -/
+@[nolint defsWithUnderscore]
 abbrev ReservoirConfig : Type := Fin 6 × Fin 6 × Fin 5 × Fin 6
 
 /-- Grid values for reservoir neuron count $N_r \in \{100, 200, 400, 600, 800, 1000\}$. -/
+@[nolint defsWithUnderscore]
 def gridNr : Fin 6 → ℕ := ![100, 200, 400, 600, 800, 1000]
 
+theorem gridNr_def : gridNr = ![100, 200, 400, 600, 800, 1000] := by rfl
+
 /-- Grid values for spectral radius $\rho \in \{0.5, 0.7, 0.9, 1.1, 1.3, 1.5\}$. -/
+@[nolint defsWithUnderscore]
 def gridRho : Fin 6 → ℝ := ![0.5, 0.7, 0.9, 1.1, 1.3, 1.5]
 
+theorem gridRho_def : gridRho = ![0.5, 0.7, 0.9, 1.1, 1.3, 1.5] := by rfl
+
 /-- Grid values for sparsity density $p \in \{0.1, 0.3, 0.5, 0.7, 0.9\}$. -/
+@[nolint defsWithUnderscore]
 def gridDensity : Fin 5 → ℝ := ![0.1, 0.3, 0.5, 0.7, 0.9]
 
+theorem gridDensity_def : gridDensity = ![0.1, 0.3, 0.5, 0.7, 0.9] := by rfl
+
 /-- Grid values for leak rate $\alpha \in \{0.1, 0.3, 0.5, 0.7, 0.9, 1.0\}$. -/
+@[nolint defsWithUnderscore]
 def gridAlpha : Fin 6 → ℝ := ![0.1, 0.3, 0.5, 0.7, 0.9, 1.0]
 
+theorem gridAlpha_def : gridAlpha = ![0.1, 0.3, 0.5, 0.7, 0.9, 1.0] := by rfl
+
 /-- Neuron count $N_r(\theta)$ of a grid configuration. -/
+@[nolint defsWithUnderscore]
 def configNr (θ : ReservoirConfig) : ℕ := gridNr θ.1
 
+theorem configNr_def (θ : ReservoirConfig) : configNr θ = gridNr θ.1 := by rfl
+
 /-- Spectral radius $\rho(\theta)$ of a grid configuration. -/
+@[nolint defsWithUnderscore]
 def configRho (θ : ReservoirConfig) : ℝ := gridRho θ.2.1
 
+theorem configRho_def (θ : ReservoirConfig) : configRho θ = gridRho θ.2.1 := by rfl
+
 /-- Recurrent density $p(\theta)$ of a grid configuration. -/
+@[nolint defsWithUnderscore]
 def configDensity (θ : ReservoirConfig) : ℝ := gridDensity θ.2.2.1
 
+theorem configDensity_def (θ : ReservoirConfig) : configDensity θ = gridDensity θ.2.2.1 := by rfl
+
 /-- Leak rate $\alpha(\theta)$ of a grid configuration. -/
+@[nolint defsWithUnderscore]
 def configAlpha (θ : ReservoirConfig) : ℝ := gridAlpha θ.2.2.2
+
+theorem configAlpha_def (θ : ReservoirConfig) : configAlpha θ = gridAlpha θ.2.2.2 := by rfl
 
 /-- Total cardinality of the architectural hyperparameter grid: $|\Theta| = 1080$. -/
 theorem card_reservoirGrid : Fintype.card ReservoirConfig = 1080 := by norm_num [Fintype.card_prod]
@@ -493,21 +531,27 @@ theorem config_params_injective {θ₁ θ₂ : ReservoirConfig}
 /-- Closed-form ridge regression readout matrix
 $W_{\mathrm{out}} = (R^\top R + \lambda I)^{-1} R^\top Y$
 mapping reservoir state matrix `R` and target matrix `Y` to output weights. -/
+@[nolint defsWithUnderscore]
 noncomputable def reservoirReadout {T nr d : ℕ} (R : Matrix (Fin T) (Fin nr) ℝ)
     (Y : Matrix (Fin T) (Fin d) ℝ) (lam : ℝ) : Matrix (Fin nr) (Fin d) ℝ :=
   ProbabilityTheory.ridgeMatrixEstimate R Y lam
 
 theorem reservoirReadout_def {T nr d : ℕ} (R : Matrix (Fin T) (Fin nr) ℝ)
     (Y : Matrix (Fin T) (Fin d) ℝ) (lam : ℝ) :
-    reservoirReadout R Y lam = ProbabilityTheory.ridgeMatrixEstimate R Y lam := rfl
+    reservoirReadout R Y lam = ProbabilityTheory.ridgeMatrixEstimate R Y lam := by
+  rfl
 
 @[simp, grind =]
 theorem reservoirReadout_apply {T nr d : ℕ} (R : Matrix (Fin T) (Fin nr) ℝ)
     (Y : Matrix (Fin T) (Fin d) ℝ) (lam : ℝ) (j : Fin nr) (m : Fin d) :
-    reservoirReadout R Y lam j m = ProbabilityTheory.ridgeMatrixEstimate R Y lam j m := rfl
+    reservoirReadout R Y lam j m = ProbabilityTheory.ridgeMatrixEstimate R Y lam j m := by
+  rfl
 
 /-- Default Tikhonov regularization constant $\lambda = 10^{-6}$ for readout training. -/
+@[nolint defsWithUnderscore]
 def paperRidgeLambda : ℝ := 1e-6
+
+theorem paperRidgeLambda_def : paperRidgeLambda = 1e-6 := by rfl
 
 theorem paperRidgeLambda_pos : 0 < paperRidgeLambda := by norm_num [paperRidgeLambda]
 
@@ -545,11 +589,12 @@ theorem reservoirReadout_col_unique_min {T nr d : ℕ} (R : Matrix (Fin T) (Fin 
 
 /-- Empirical performance range $\Delta = \max_{h \in S} L(h) - \min_{h \in S} L(h)$ over a
 nonempty finite hypothesis pool `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lossRange {H : Type*} (L : H → ℝ) (S : Finset H) (hS : S.Nonempty) : ℝ :=
   (S.image L).max' (hS.image L) - (S.image L).min' (hS.image L)
 
 theorem lossRange_def {H : Type*} (L : H → ℝ) (S : Finset H) (hS : S.Nonempty) :
-    lossRange L S hS = (S.image L).max' (hS.image L) - (S.image L).min' (hS.image L) :=
+    lossRange L S hS = (S.image L).max' (hS.image L) - (S.image L).min' (hS.image L) := by
   rfl
 
 /-- Nonnegativity of `lossRange`. -/
@@ -572,12 +617,13 @@ theorem loss_sub_optimalLoss_le_lossRange {H : Type*} {L : H → ℝ} {S : Finse
 
 /-- Adaptive horizon-dependent Rashomon tolerance
 $\epsilon_k = \alpha \Delta (1 + \beta \exp(\gamma k))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def adaptiveThreshold (alpha beta gamma Delta : ℝ) (k : ℕ) : ℝ :=
   alpha * Delta * (1 + beta * Real.exp (gamma * k))
 
 theorem adaptiveThreshold_def (alpha beta gamma Delta : ℝ) (k : ℕ) :
     adaptiveThreshold alpha beta gamma Delta k =
-      alpha * Delta * (1 + beta * Real.exp (gamma * k)) :=
+      alpha * Delta * (1 + beta * Real.exp (gamma * k)) := by
   rfl
 
 /-- Nonnegativity of `adaptiveThreshold` for nonnegative parameters and empirical loss range. -/
@@ -645,22 +691,24 @@ theorem adaptiveThreshold_le_mul_exp {alpha beta gamma Delta : ℝ}
 /-- Time-delay phase-space embedding vector
 $\mathbf{y}_i = [\mathbf{x}_i, \mathbf{x}_{i+\tau}, \dots, \mathbf{x}_{i+(m-1)\tau}]$
 in `Fin m → Fin d → ℝ`. -/
+@[nolint defsWithUnderscore]
 def delayEmbed {d m : ℕ} (x : ℕ → Fin d → ℝ) (tau i : ℕ) : Fin m → Fin d → ℝ :=
   fun j ↦ x (i + j.val * tau)
 
 theorem delayEmbed_def {d m : ℕ} (x : ℕ → Fin d → ℝ) (tau i : ℕ) :
-    delayEmbed (m := m) x tau i = fun j ↦ x (i + j.val * tau) := rfl
+    delayEmbed (m := m) x tau i = fun j ↦ x (i + j.val * tau) := by rfl
 
 @[simp, grind =]
 theorem delayEmbed_apply {d m : ℕ} (x : ℕ → Fin d → ℝ) (tau i : ℕ) (j : Fin m) :
-    delayEmbed x tau i j = x (i + j.val * tau) := rfl
+    delayEmbed x tau i j = x (i + j.val * tau) := by rfl
 
 /-- Theiler temporal separation condition $|i - j| > 10 \tau$ excluding temporally autocorrelated
 neighbor pairs. -/
+@[nolint defsWithUnderscore]
 def theilerPairValid (tau i j : ℕ) : Prop := 10 * tau < Int.natAbs ((i : ℤ) - (j : ℤ))
 
 theorem theilerPairValid_def (tau i j : ℕ) :
-    theilerPairValid tau i j ↔ 10 * tau < Int.natAbs ((i : ℤ) - (j : ℤ)) := Iff.rfl
+    theilerPairValid tau i j ↔ 10 * tau < Int.natAbs ((i : ℤ) - (j : ℤ)) := by rfl
 
 theorem theilerPairValid_symm (tau i j : ℕ) :
     theilerPairValid tau i j ↔ theilerPairValid tau j i := by
@@ -676,18 +724,20 @@ theorem theilerPairValid_iff_add_lt (tau i j : ℕ) :
 /-- Average logarithmic neighbor divergence
 $d(j) = \frac{1}{M \Delta t} \sum_{i=1}^M \log(\mathrm{distAt}(i, j))$
 over `M` reference trajectories at discrete lag `j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rosensteinDivergence (M : ℕ) (dt : ℝ) (distAt : Fin M → ℕ → ℝ) (j : ℕ) :
     ℝ :=
   ((M : ℝ) * dt)⁻¹ * ∑ i : Fin M, Real.log (distAt i j)
 
 theorem rosensteinDivergence_def (M : ℕ) (dt : ℝ) (distAt : Fin M → ℕ → ℝ) :
     rosensteinDivergence M dt distAt =
-      fun j ↦ ((M : ℝ) * dt)⁻¹ * ∑ i : Fin M, Real.log (distAt i j) :=
+      fun j ↦ ((M : ℝ) * dt)⁻¹ * ∑ i : Fin M, Real.log (distAt i j) := by
   rfl
 
 @[simp, grind =]
 theorem rosensteinDivergence_apply (M : ℕ) (dt : ℝ) (distAt : Fin M → ℕ → ℝ) (j : ℕ) :
-    rosensteinDivergence M dt distAt j = ((M : ℝ) * dt)⁻¹ * ∑ i : Fin M, Real.log (distAt i j) :=
+    rosensteinDivergence M dt distAt j =
+      ((M : ℝ) * dt)⁻¹ * ∑ i : Fin M, Real.log (distAt i j) := by
   rfl
 
 theorem rosensteinDivergence_eq_sum_div (M : ℕ) (dt : ℝ) (distAt : Fin M → ℕ → ℝ) (j : ℕ) :
@@ -698,6 +748,7 @@ theorem rosensteinDivergence_eq_sum_div (M : ℕ) (dt : ℝ) (distAt : Fin M →
 /-- OLS slope estimate of the maximum Lyapunov exponent from a divergence sequence `divSeq`
 evaluated over linear-region time indices `idx : ι → ℕ` against elapsed time `(idx s : ℝ) * dt`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def rosensteinLyapunovEstimate {ι : Type*} [Fintype ι] (dt : ℝ) (idx : ι → ℕ)
     (divSeq : ℕ → ℝ) : ℝ :=
   ProbabilityTheory.olsSlope (fun s ↦ (idx s : ℝ) * dt) (fun s ↦ divSeq (idx s))
@@ -705,7 +756,7 @@ noncomputable def rosensteinLyapunovEstimate {ι : Type*} [Fintype ι] (dt : ℝ
 theorem rosensteinLyapunovEstimate_def {ι : Type*} [Fintype ι] (dt : ℝ) (idx : ι → ℕ)
     (divSeq : ℕ → ℝ) :
     rosensteinLyapunovEstimate dt idx divSeq =
-      ProbabilityTheory.olsSlope (fun s ↦ (idx s : ℝ) * dt) (fun s ↦ divSeq (idx s)) :=
+      ProbabilityTheory.olsSlope (fun s ↦ (idx s : ℝ) * dt) (fun s ↦ divSeq (idx s)) := by
   rfl
 
 /-- Variational characterization: whenever the predictor times `(idx s : ℝ) * dt` have positive
@@ -795,23 +846,45 @@ theorem rosensteinLyapunovEstimate_one_of_exp {ι : Type*} [Fintype ι] {M : ℕ
     (c := ((M : ℝ) * dt)⁻¹ * ∑ i : Fin M, Real.log (d₀ i)) fun s ↦ ?_
   rw [rosensteinDivergence_of_exp hM hdt lam_true hd₀ hdist, mul_one, add_comm]
 
+/-- Omitting the extra `1 / dt` divisor in the average log-divergence formula
+(`rosensteinDivergence M 1 distAt`) and regressing against elapsed time `(idx s : ℝ) * dt` also
+recovers `lam_true` identically for every `dt ≠ 0`. -/
+theorem rosensteinLyapunovEstimate_unscaled_of_exp {ι : Type*} [Fintype ι] {M : ℕ} (hM : 0 < M)
+    {dt : ℝ} (hdt : dt ≠ 0) (lam_true : ℝ) {d₀ : Fin M → ℝ} (hd₀ : ∀ i, 0 < d₀ i)
+    {distAt : Fin M → ℕ → ℝ}
+    (hdist : ∀ i j, distAt i j = d₀ i * Real.exp (lam_true * (j : ℝ) * dt))
+    {idx : ι → ℕ} {s₁ s₂ : ι} (hne : idx s₁ ≠ idx s₂) :
+    rosensteinLyapunovEstimate dt idx (rosensteinDivergence M 1 distAt) = lam_true := by
+  have hM' : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hM.ne'
+  refine rosensteinLyapunovEstimate_exact_linear_of_ne hdt hne (lam_true := lam_true)
+    (c := (M : ℝ)⁻¹ * ∑ i : Fin M, Real.log (d₀ i)) fun s ↦ ?_
+  have hdist' : ∀ i j, distAt i j = d₀ i * Real.exp ((lam_true * dt) * (j : ℝ) * 1) := by
+    intro i j
+    rw [hdist i j]
+    congr 2
+    ring
+  rw [rosensteinDivergence_of_exp hM one_ne_zero (lam_true * dt) hd₀ hdist', mul_one, add_comm]
+  congr 1
+  ring
+
 /-! ### Gradient Ascent for Differentiable Decision Utilities -/
 
 /-- One gradient ascent step $a^{(t+1)} = a^{(t)} + \eta \nabla_a u(\hat{\mathbf{x}}, a^{(t)})$
 for continuous action spaces and differentiable decision utilities. -/
+@[nolint defsWithUnderscore]
 def gradientAscentStep {d : ℕ} (eta : ℝ) (grad_a : (Fin d → ℝ) → Fin d → ℝ)
     (a : Fin d → ℝ) : Fin d → ℝ :=
   a + eta • grad_a a
 
 theorem gradientAscentStep_def {d : ℕ} (eta : ℝ) (grad_a : (Fin d → ℝ) → Fin d → ℝ)
     (a : Fin d → ℝ) :
-    gradientAscentStep eta grad_a a = a + eta • grad_a a :=
+    gradientAscentStep eta grad_a a = a + eta • grad_a a := by
   rfl
 
 @[simp, grind =]
 theorem gradientAscentStep_apply {d : ℕ} (eta : ℝ) (grad_a : (Fin d → ℝ) → Fin d → ℝ)
     (a : Fin d → ℝ) (i : Fin d) :
-    gradientAscentStep eta grad_a a i = a i + eta * grad_a a i :=
+    gradientAscentStep eta grad_a a i = a i + eta * grad_a a i := by
   rfl
 
 /-- Fixed-point characterization: for any nonzero learning rate `eta ≠ 0`, `a` is a fixed point

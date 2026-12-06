@@ -40,29 +40,29 @@ $L^2(\Omega)$ norm `MeasureTheory.lpNorm · 2`, the $L^2(\Gamma_2)$ norm, the $H
 Gagliardo–Slobodeckij norm (`PaperLib.Analysis.Sobolev.FractionalInterval.Basic`), real calculus
 derivatives (`deriv`), and finite-difference tridiagonal matrices (`Matrix`):
 
-* `Papers.«arxiv-2603.11313».Defs`: rectangular domain and boundary portions, differential
+* `Papers.arxiv_2603_11313.Defs`: rectangular domain and boundary portions, differential
   operators, $H = L^2(\Omega)$, $Q = L^2(\Gamma_2)$, and $B = H^{1/2}(\Gamma_1)$ norms, exact and
   piecewise-linear discrete states, finite-difference matrices and right-hand sides, and continuous
   and discrete quadratic cost functionals.
-* `Papers.«arxiv-2603.11313».MeshIntegrals`: cellwise affine evaluations, open-cell partial
+* `Papers.arxiv_2603_11313.MeshIntegrals`: cellwise affine evaluations, open-cell partial
   derivatives, reductions of $\|u\|_H^2$ to 1D mesh interval integrals, shifted-quadratic
   integration, finite power sums, and unique global minimization for strictly convex quadratics.
-* `Papers.«arxiv-2603.11313».StateSystems`: Section 1 & Section 2 — verification of PDE systems
+* `Papers.arxiv_2603_11313.StateSystems`: Section 1 & Section 2 — verification of PDE systems
   $(S)$ and $(S_\alpha)$, matrix inverses and unique nodal solutions for $(S^h)$ and $(S_\alpha^h)$,
   grid-node comparisons, first-order $L^2(\Omega)$ state and $\partial_x$-error bounds, and
   $\alpha \to \infty$ limits.
-* `Papers.«arxiv-2603.11313».ImprovedSchemes`: Section 7 — three-point backward Neumann and forward
+* `Papers.arxiv_2603_11313.ImprovedSchemes`: Section 7 — three-point backward Neumann and forward
   Robin boundary discretizations $(\widetilde{S}^h)$ and $(\widetilde{S}_\alpha^h)$, ghost-point
   equivalence, and second-order $O(h^2)$ $L^2(\Omega)$ state error identities and bounds.
-* `Papers.«arxiv-2603.11313».DistributedControl` and `DistributedControlRobin`: Section 3 —
+* `Papers.arxiv_2603_11313.DistributedControl` and `DistributedControlRobin`: Section 3 —
   distributed internal-energy optimal control problems $(P_1)$, $(P_1^h)$, $(P_{1\alpha})$, and
   $(P_{1\alpha}^h)$, explicit optimal controls and $O(h)$ asymptotic rates, $\alpha \to \infty$
   limits, and joint $(n, \alpha) \to (\infty, +\infty)$ double convergence.
-* `Papers.«arxiv-2603.11313».FluxControl` and `FluxControlRobin`: Section 4 — boundary heat-flux
+* `Papers.arxiv_2603_11313.FluxControl` and `FluxControlRobin`: Section 4 — boundary heat-flux
   optimal control problems $(P_2)$, $(P_2^h)$, $(P_{2\alpha})$, and $(P_{2\alpha}^h)$, explicit
   optimal controls and finite-$h$ / asymptotic error formulas, $\alpha \to \infty$ limits, and
   joint $(n, \alpha) \to (\infty, +\infty)$ double convergence.
-* `Papers.«arxiv-2603.11313».TemperatureControl` and `TemperatureControlRobin`: Section 5 —
+* `Papers.arxiv_2603_11313.TemperatureControl` and `TemperatureControlRobin`: Section 5 —
   boundary environmental-temperature optimal control problems $(P_3)$, $(P_3^h)$, $(P_{3\alpha})$,
   and $(P_{3\alpha}^h)$ on $B = H^{1/2}(\Gamma_1)$, explicit optimal controls, $O(h)$ asymptotic
   rates, $\alpha \to \infty$ limits, and joint $(n, \alpha) \to (\infty, +\infty)$ double

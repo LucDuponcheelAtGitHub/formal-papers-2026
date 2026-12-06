@@ -56,7 +56,8 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
 ## Source correspondence
 
 - `Revised_Laplace_ghosts.tex`:
-  - Example `\label{ex:periodic}` (L678–744) and `\eqref{eq:fouriertransition}` (L713–718).
+  - Example 5.2 (L678–744) and Eq. (23) (L713–718),
+    including `tendsto_eLpNorm_circleCesaroMean_periodic`.
 -/
 
 public section

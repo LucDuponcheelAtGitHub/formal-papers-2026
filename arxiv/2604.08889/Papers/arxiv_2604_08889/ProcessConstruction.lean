@@ -18,12 +18,14 @@ public import PaperLib.Probability.LevyProcess.ScaleFunctionExistence
 public import PaperLib.Probability.LevyProcess.SpectrallyOneSided
 public import Papers.arxiv_2604_08889.Defs
 
+import PaperLib.Analysis.LaplaceTransform.LerchLaplaceUniqueness
 import PaperLib.Probability.BrownianMotion.WienerHopfExt
 import PaperLib.Probability.FunctionalLimit.BrownianGluing
 import PaperLib.Probability.FunctionalLimit.Donsker
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Probability.Independence.Basic
+import Mathlib.Topology.UniformSpace.UniformConvergence
 
 /-!
 # Concrete Spectrally Negative Lévy Processes with Matrix-Exponential Jumps
@@ -45,7 +47,8 @@ Jumps* (arXiv:2604.08889v1), proved under standard Lean axioms.
 * `Papers.arxiv_2604_08889.exists_meLevyProcess_bv`,
   `Papers.arxiv_2604_08889.exists_meLevyProcess_uv`: existence of concrete bounded-variation and
   unbounded-variation spectrally negative Lévy processes (`eqnXTrajectories`) with
-  matrix-exponential jumps and canonical `q`-scale functions for every `q > 0`.
+  matrix-exponential jumps and `q`-scale functions for every `q ≥ 0` (agreeing with
+  `canonicalScaleFunction` for `q > 0`).
 -/
 
 public section
@@ -344,20 +347,446 @@ private lemma integral_Ioi_one_sub_exp_smul_matrixExpMeasure {ι : Type*} [Finty
     one_mul, hME.integral_exp_neg_mul_matrixExpMeasure hw]
   ring
 
+private lemma measurable_of_continuousOn_Ici_zero {f : ℝ → ℝ}
+    (hf_zero : ∀ x < 0, f x = 0) (hf_cont : ContinuousOn f (Ici 0)) :
+    Measurable f := by
+  have hEq : f = (Ici (0 : ℝ)).indicator (fun x ↦ f (max x 0)) := by
+    ext x
+    by_cases hx : (0 : ℝ) ≤ x
+    · simp [Set.indicator_of_mem (mem_Ici.mpr hx), max_eq_left hx]
+    · simp [Set.indicator_of_notMem (mt mem_Ici.mp hx), hf_zero x (not_le.mp hx)]
+  rw [hEq]
+  exact (hf_cont.comp_continuous (continuous_id.max continuous_const)
+    (fun x ↦ le_max_right x 0)).measurable.indicator measurableSet_Ici
+
+private lemma intervalIntegrable_mul_comp_sub_loc {f g : ℝ → ℝ} (hf : ContinuousOn f (Ici 0))
+    (hg : ContinuousOn g (Ici 0)) {a b x : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hbx : b ≤ x) :
+    IntervalIntegrable (fun y ↦ f y * g (x - y)) volume a b := by
+  refine ((hf.mono ?_).mul
+    (hg.comp (continuous_const.sub continuous_id).continuousOn ?_)).intervalIntegrable
+  · intro y hy; rw [uIcc_of_le hab] at hy; exact ha.trans hy.1
+  · intro y hy; rw [uIcc_of_le hab] at hy; exact sub_nonneg.mpr (hy.2.trans hbx)
+
+private lemma continuousOn_conv_Ici_loc {f g : ℝ → ℝ} (hf : ContinuousOn f (Ici 0))
+    (hg : ContinuousOn g (Ici 0)) :
+    ContinuousOn (fun x ↦ ∫ y in (0 : ℝ)..x, f y * g (x - y)) (Ici 0) := by
+  intro x₀ hx₀
+  set M : ℝ := x₀ + 1
+  have hM_pos : 0 < M := by linarith [mem_Ici.mp hx₀]
+  obtain ⟨Bf, hBf⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (hf.mono (fun _ hy ↦ hy.1) : ContinuousOn f (Icc 0 M))
+  obtain ⟨Bg, hBg⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (hg.mono (fun _ hy ↦ hy.1) : ContinuousOn g (Icc 0 M))
+  set B : ℝ := max (max Bf Bg) 1
+  have hB_pos : 0 < B := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
+  have hfb : ∀ y ∈ Icc 0 M, ‖f y‖ ≤ B := fun y hy ↦
+    (hBf y hy).trans ((le_max_left Bf Bg).trans (le_max_left _ _))
+  have hgb : ∀ y ∈ Icc 0 M, ‖g y‖ ≤ B := fun y hy ↦
+    (hBg y hy).trans ((le_max_right Bf Bg).trans (le_max_left _ _))
+  have huc : UniformContinuousOn g (Icc 0 M) :=
+    isCompact_Icc.uniformContinuousOn_of_continuous (hg.mono fun _ hy ↦ hy.1)
+  rw [Metric.continuousWithinAt_iff]
+  intro ε hε
+  obtain ⟨δ₁, hδ₁, hδ₁_spec⟩ := Metric.uniformContinuousOn_iff.mp huc
+    (ε / (2 * (M + 1) * B)) (by positivity)
+  set δ : ℝ := min (min δ₁ 1) (ε / (2 * B * B))
+  have hδ_pos : 0 < δ := lt_min (lt_min hδ₁ zero_lt_one) (by positivity)
+  have hdiff : ∀ ⦃a b : ℝ⦄, a ∈ Icc 0 M → b ∈ Icc 0 M → a ≤ b → b - a < δ →
+      ‖(∫ y in (0 : ℝ)..b, f y * g (b - y)) - ∫ y in (0 : ℝ)..a, f y * g (a - y)‖ < ε := by
+    intro a b ha hb hab hba
+    have hi_ab := intervalIntegrable_mul_comp_sub_loc hf hg ha.1 hab le_rfl
+    have hi_0a_b := intervalIntegrable_mul_comp_sub_loc hf hg le_rfl ha.1 hab
+    have hi_0a_a := intervalIntegrable_mul_comp_sub_loc hf hg le_rfl ha.1 le_rfl
+    rw [← intervalIntegral.integral_add_adjacent_intervals hi_0a_b hi_ab,
+      add_sub_right_comm, ← intervalIntegral.integral_sub hi_0a_b hi_0a_a]
+    have hnorm1 : ‖∫ y in (0 : ℝ)..a, (f y * g (b - y) - f y * g (a - y))‖ ≤
+        (ε / (2 * (M + 1))) * |a - 0| := by
+      refine intervalIntegral.norm_integral_le_of_norm_le_const fun y hy ↦ ?_
+      rw [uIoc_of_le ha.1] at hy
+      have hyM : y ∈ Icc 0 M := ⟨hy.1.le, hy.2.trans ha.2⟩
+      have hbyM : b - y ∈ Icc 0 M := ⟨by linarith [hy.2], by linarith [hb.2, hy.1]⟩
+      have hayM : a - y ∈ Icc 0 M := ⟨by linarith [hy.2], by linarith [ha.2, hy.1]⟩
+      have hdist : dist (b - y) (a - y) < δ₁ := by
+        rw [Real.dist_eq, show (b - y) - (a - y) = b - a by ring,
+          abs_of_nonneg (sub_nonneg.mpr hab)]
+        exact hba.trans_le ((min_le_left _ _).trans (min_le_left _ _))
+      have hg_diff : ‖g (b - y) - g (a - y)‖ ≤ ε / (2 * (M + 1) * B) := by
+        rw [← dist_eq_norm]; exact (hδ₁_spec _ hbyM _ hayM hdist).le
+      calc ‖f y * g (b - y) - f y * g (a - y)‖
+          = ‖f y‖ * ‖g (b - y) - g (a - y)‖ := by rw [← mul_sub, norm_mul]
+        _ ≤ B * (ε / (2 * (M + 1) * B)) :=
+            mul_le_mul (hfb y hyM) hg_diff (norm_nonneg _) hB_pos.le
+        _ = ε / (2 * (M + 1)) := by field_simp [hB_pos.ne']
+    have hnorm2 : ‖∫ y in a..b, f y * g (b - y)‖ ≤ (B * B) * |b - a| := by
+      refine intervalIntegral.norm_integral_le_of_norm_le_const fun y hy ↦ ?_
+      rw [uIoc_of_le hab] at hy
+      have hyM : y ∈ Icc 0 M := ⟨ha.1.trans hy.1.le, hy.2.trans hb.2⟩
+      have hbyM : b - y ∈ Icc 0 M := ⟨by linarith [hy.2], by linarith [hb.2, ha.1, hy.1]⟩
+      rw [norm_mul]
+      exact mul_le_mul (hfb y hyM) (hgb _ hbyM) (norm_nonneg _) hB_pos.le
+    have h1_lt : (ε / (2 * (M + 1))) * |a - 0| < ε / 2 := by
+      rw [sub_zero, abs_of_nonneg ha.1]
+      have ha_lt : a < M + 1 := lt_of_le_of_lt ha.2 (lt_add_one M)
+      calc (ε / (2 * (M + 1))) * a < (ε / (2 * (M + 1))) * (M + 1) :=
+            mul_lt_mul_of_pos_left ha_lt (by positivity)
+        _ = ε / 2 := by field_simp [(by linarith : M + 1 ≠ 0)]
+    have h2_lt : (B * B) * |b - a| < ε / 2 := by
+      rw [abs_of_nonneg (sub_nonneg.mpr hab)]
+      calc (B * B) * (b - a) < (B * B) * (ε / (2 * B * B)) :=
+            mul_lt_mul_of_pos_left (hba.trans_le (min_le_right _ _)) (by positivity)
+        _ = ε / 2 := by field_simp [hB_pos.ne']
+    exact (norm_add_le _ _).trans_lt (by linarith)
+  refine ⟨δ, hδ_pos, fun x hx hxd ↦ ?_⟩
+  rw [Real.dist_eq] at hxd ⊢
+  have hxM : x ∈ Icc 0 M := ⟨hx, by
+    have h1 : x - x₀ < 1 := (abs_lt.mp (hxd.trans_le
+      ((min_le_left _ _).trans (min_le_right _ _)))).2
+    linarith⟩
+  have hx₀M : x₀ ∈ Icc 0 M := ⟨hx₀, by linarith⟩
+  rcases le_total x₀ x with hle | hle
+  · rw [← Real.norm_eq_abs]
+    exact hdiff hx₀M hxM hle (by rwa [abs_of_nonneg (sub_nonneg.mpr hle)] at hxd)
+  · rw [abs_sub_comm, ← Real.norm_eq_abs]
+    exact hdiff hxM hx₀M hle (by rwa [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hle)] at hxd)
+
+private lemma laplace_conv_eq_loc {f g : ℝ → ℝ} (hf_zero : ∀ x < 0, f x = 0)
+    (hg_zero : ∀ x < 0, g x = 0) (hf_nn : ∀ x, 0 ≤ f x) (hg_nn : ∀ x, 0 ≤ g x)
+    (hf_cont : ContinuousOn f (Ici 0)) (hg_cont : ContinuousOn g (Ici 0)) {w : ℝ}
+    (hf_int : IntegrableOn (fun y ↦ Real.exp (-w * y) * f y) (Ioi 0) volume)
+    (hg_int : IntegrableOn (fun y ↦ Real.exp (-w * y) * g y) (Ioi 0) volume) :
+    let C : ℝ → ℝ := fun x ↦ ∫ y in (0 : ℝ)..x, f y * g (x - y)
+    IntegrableOn (fun x ↦ Real.exp (-w * x) * C x) (Ioi 0) volume ∧
+      ∫ x in Ioi (0 : ℝ), Real.exp (-w * x) * C x =
+        (∫ y in Ioi (0 : ℝ), Real.exp (-w * y) * f y) *
+          (∫ z in Ioi (0 : ℝ), Real.exp (-w * z) * g z) := by
+  intro C
+  have hf_m : Measurable f := measurable_of_continuousOn_Ici_zero hf_zero hf_cont
+  have hg_m : Measurable g := measurable_of_continuousOn_Ici_zero hg_zero hg_cont
+  let H (x y : ℝ) : ℝ≥0∞ :=
+    if y < x then ENNReal.ofReal (Real.exp (-w * x) * (f y * g (x - y))) else 0
+  have hH_m : Measurable (Function.uncurry H) :=
+    Measurable.ite (measurableSet_lt measurable_snd measurable_fst)
+      (ENNReal.measurable_ofReal.comp
+        ((by fun_prop : Measurable fun p : ℝ × ℝ ↦ Real.exp (-w * p.1)).mul
+          ((hf_m.comp measurable_snd).mul (hg_m.comp (measurable_fst.sub measurable_snd)))))
+      measurable_const
+  have hlhs_x (x : ℝ) (hx : 0 < x) :
+      ∫⁻ y in Ioi (0 : ℝ), H x y = ENNReal.ofReal (Real.exp (-w * x) * C x) := by
+    have hind : (fun y ↦ H x y) = (Iio x).indicator
+        (fun y ↦ ENNReal.ofReal (Real.exp (-w * x) * (f y * g (x - y)))) := by
+      ext y; by_cases hy : y < x <;> simp [H, hy]
+    have hIoo : Iio x ∩ Ioi (0 : ℝ) = Ioo 0 x := by ext y; simp [and_comm]
+    have hi_Ioc : IntegrableOn (fun y ↦ Real.exp (-w * x) * (f y * g (x - y)))
+        (Ioc 0 x) volume :=
+      (intervalIntegrable_mul_comp_sub_loc hf_cont hg_cont le_rfl hx.le le_rfl).1.const_mul _
+    rw [hind, setLIntegral_indicator measurableSet_Iio, hIoo,
+      Measure.restrict_congr_set Ioo_ae_eq_Ioc,
+      ← ofReal_integral_eq_lintegral_ofReal hi_Ioc
+        (ae_of_all _ fun y ↦ mul_nonneg (Real.exp_nonneg _) (mul_nonneg (hf_nn y) (hg_nn _))),
+      integral_const_mul, ← intervalIntegral.integral_of_le hx.le]
+  have hIf : ∫⁻ y in Ioi (0 : ℝ), ENNReal.ofReal (Real.exp (-w * y) * f y) =
+      ENNReal.ofReal (∫ y in Ioi (0 : ℝ), Real.exp (-w * y) * f y) :=
+    (ofReal_integral_eq_lintegral_ofReal hf_int
+      (ae_of_all _ fun y ↦ mul_nonneg (Real.exp_nonneg _) (hf_nn y))).symm
+  have hIg : ∫⁻ z in Ioi (0 : ℝ), ENNReal.ofReal (Real.exp (-w * z) * g z) =
+      ENNReal.ofReal (∫ z in Ioi (0 : ℝ), Real.exp (-w * z) * g z) :=
+    (ofReal_integral_eq_lintegral_ofReal hg_int
+      (ae_of_all _ fun z ↦ mul_nonneg (Real.exp_nonneg _) (hg_nn z))).symm
+  have hrhs_y (y : ℝ) (hy : 0 < y) :
+      ∫⁻ x in Ioi (0 : ℝ), H x y = ENNReal.ofReal (Real.exp (-w * y) * f y) *
+        ∫⁻ z in Ioi (0 : ℝ), ENNReal.ofReal (Real.exp (-w * z) * g z) := by
+    have hind : (fun x ↦ H x y) = (Ioi y).indicator
+        (fun x ↦ ENNReal.ofReal (Real.exp (-w * x) * (f y * g (x - y)))) := by
+      ext x; by_cases hx : y < x <;> simp [H, hx]
+    have hIoi : Ioi y ∩ Ioi (0 : ℝ) = Ioi y := inter_eq_left.mpr fun _ hx ↦ hy.trans hx
+    rw [hind, setLIntegral_indicator measurableSet_Ioi, hIoi,
+      ← lintegral_indicator measurableSet_Ioi, ← lintegral_add_left_eq_self _ y,
+      ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← lintegral_indicator measurableSet_Ioi]
+    refine lintegral_congr fun z ↦ ?_
+    by_cases hz : 0 < z
+    · have hyz : y < y + z := lt_add_of_pos_right y hz
+      simp only [Set.indicator_apply, mem_Ioi, hyz, hz, ↓reduceIte, add_sub_cancel_left]
+      rw [← ENNReal.ofReal_mul (mul_nonneg (Real.exp_nonneg _) (hf_nn y))]
+      congr 1
+      rw [show -w * (y + z) = -w * y + -w * z by ring, Real.exp_add]; ring
+    · have hyz : ¬ y < y + z := by linarith
+      simp [hyz, hz]
+  have hlin_eq : ∫⁻ x in Ioi (0 : ℝ), ENNReal.ofReal (Real.exp (-w * x) * C x) =
+      ENNReal.ofReal ((∫ y in Ioi (0 : ℝ), Real.exp (-w * y) * f y) *
+        (∫ z in Ioi (0 : ℝ), Real.exp (-w * z) * g z)) := by
+    rw [← setLIntegral_congr_fun measurableSet_Ioi hlhs_x,
+      lintegral_lintegral_swap hH_m.aemeasurable,
+      setLIntegral_congr_fun measurableSet_Ioi hrhs_y,
+      lintegral_mul_const' _ _ (hIg ▸ ENNReal.ofReal_ne_top), hIf, hIg,
+      ← ENNReal.ofReal_mul (setIntegral_nonneg measurableSet_Ioi fun _ _ ↦
+        mul_nonneg (Real.exp_nonneg _) (hf_nn _))]
+  have hC_nn : ∀ x ∈ Ioi (0 : ℝ), 0 ≤ Real.exp (-w * x) * C x := fun x hx ↦
+    mul_nonneg (Real.exp_nonneg _)
+      (intervalIntegral.integral_nonneg hx.out.le fun y _ ↦ mul_nonneg (hf_nn y) (hg_nn _))
+  have hC_meas : AEStronglyMeasurable (fun x ↦ Real.exp (-w * x) * C x)
+      (volume.restrict (Ioi (0 : ℝ))) :=
+    ((Continuous.continuousOn (by fun_prop)).mul
+      ((continuousOn_conv_Ici_loc hf_cont hg_cont).mono Ioi_subset_Ici_self)).aestronglyMeasurable
+      measurableSet_Ioi
+  have hC_int : IntegrableOn (fun x ↦ Real.exp (-w * x) * C x) (Ioi 0) volume := by
+    refine ⟨hC_meas, ?_⟩
+    rw [hasFiniteIntegral_iff_ofReal (by
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx; exact hC_nn x hx), hlin_eq]
+    exact ENNReal.ofReal_lt_top
+  refine ⟨hC_int, (ENNReal.ofReal_eq_ofReal_iff
+    (setIntegral_nonneg measurableSet_Ioi hC_nn)
+    (mul_nonneg (setIntegral_nonneg measurableSet_Ioi fun _ _ ↦
+        mul_nonneg (Real.exp_nonneg _) (hf_nn _))
+      (setIntegral_nonneg measurableSet_Ioi fun _ _ ↦
+        mul_nonneg (Real.exp_nonneg _) (hg_nn _)))).mp ?_⟩
+  rw [ofReal_integral_eq_lintegral_ofReal hC_int (by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx; exact hC_nn x hx), hlin_eq]
+
+private lemma canonicalScaleFunction_renewal_of_lt {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {L : ℝ → Ω → ℝ} {ψ : ℝ → ℝ} (h : HasLaplaceExponent P L ψ)
+    (htop : Tendsto ψ atTop atTop) {r s x : ℝ} (hr : 0 < r) (hrs : r < s) (hx : 0 ≤ x) :
+    canonicalScaleFunction P L ψ s x =
+      canonicalScaleFunction P L ψ r x +
+        (s - r) * ∫ y in (0 : ℝ)..x,
+          canonicalScaleFunction P L ψ r y * canonicalScaleFunction P L ψ s (x - y) := by
+  have hs : 0 < s := hr.trans hrs
+  set Wr := canonicalScaleFunction P L ψ r
+  set Ws := canonicalScaleFunction P L ψ s
+  have hWr : IsScaleFunction ψ r Wr := isScaleFunction_canonicalScaleFunction h htop hr
+  have hWs : IsScaleFunction ψ s Ws := isScaleFunction_canonicalScaleFunction h htop hs
+  let C (t : ℝ) : ℝ := ∫ y in (0 : ℝ)..t, Wr y * Ws (t - y)
+  let R (t : ℝ) : ℝ := Wr t + (s - r) * C t
+  have hR_cont : ContinuousOn R (Ici 0) :=
+    hWr.continuousOn.add
+      (continuousOn_const.mul (continuousOn_conv_Ici_loc hWr.continuousOn hWs.continuousOn))
+  have hΦ_lt : laplaceRightInverse ψ r < laplaceRightInverse ψ s :=
+    laplaceRightInverse_strictMono h.continuousOn_psi h.psi_zero htop hr.le hs.le hrs
+  have hlap_R : ∀ w > laplaceRightInverse ψ s,
+      IntegrableOn (fun t ↦ Real.exp (-w * t) * R t) (Ioi 0) volume ∧
+        ∫ t in Ioi (0 : ℝ), Real.exp (-w * t) * R t = (ψ w - s)⁻¹ := by
+    intro w hw
+    have hwr : laplaceRightInverse ψ r < w := hΦ_lt.trans hw
+    have hψ_gt : s < ψ w := psi_gt_of_gt_laplaceRightInverse h.psi_zero htop hs.le hw
+    have hconv := laplace_conv_eq_loc (fun _ ht ↦ hWr.eq_zero_of_neg ht)
+      (fun _ ht ↦ hWs.eq_zero_of_neg ht) hWr.nonneg hWs.nonneg hWr.continuousOn hWs.continuousOn
+      (hWr.integrableOn_exp_mul hwr) (hWs.integrableOn_exp_mul hw)
+    have hsplit : (fun t ↦ Real.exp (-w * t) * R t) =
+        fun t ↦ Real.exp (-w * t) * Wr t + (s - r) * (Real.exp (-w * t) * C t) := by
+      ext t; dsimp only [R]; ring
+    have hint_R : IntegrableOn (fun t ↦ Real.exp (-w * t) * R t) (Ioi 0) volume := by
+      rw [hsplit]
+      exact (hWr.integrableOn_exp_mul hwr).add (hconv.1.const_mul _)
+    refine ⟨hint_R, ?_⟩
+    rw [hsplit, integral_add (hWr.integrableOn_exp_mul hwr) (hconv.1.const_mul _),
+      integral_const_mul, hconv.2, hWr.integral_exp_mul hwr, hWs.integral_exp_mul hw]
+    have hψr_ne : ψ w - r ≠ 0 := (sub_pos.mpr (hrs.trans hψ_gt)).ne'
+    have hψs_ne : ψ w - s ≠ 0 := (sub_pos.mpr hψ_gt).ne'
+    field_simp [hψr_ne, hψs_ne]
+    ring
+  set s₀ : ℝ := laplaceRightInverse ψ s + 1
+  have hs₀ : laplaceRightInverse ψ s < s₀ := lt_add_one _
+  have hneg : ∀ (f : ℝ → ℝ) (u : ℝ),
+      (fun t : ℝ ↦ Real.exp (-(u * t)) * f t) = fun t ↦ Real.exp (-u * t) * f t := fun _ _ ↦ by
+    ext t; simp [neg_mul]
+  have hEqOn : EqOn Ws R (Ioi 0) :=
+    eq_of_laplace_eq_of_continuousOn
+      (hWs.continuousOn.mono Ioi_subset_Ici_self)
+      (hR_cont.mono Ioi_subset_Ici_self)
+      (by simpa only [hneg] using hWs.integrableOn_exp_mul hs₀)
+      (by simpa only [hneg] using (hlap_R s₀ hs₀).1)
+      fun u hu ↦ by
+        have hlt : laplaceRightInverse ψ s < u := hs₀.trans_le hu
+        simpa only [hneg] using (hWs.integral_exp_mul hlt).trans (hlap_R u hlt).2.symm
+  rcases eq_or_lt_of_le hx with rfl | hpos
+  · have htW : Tendsto Ws (𝓝[>] (0 : ℝ)) (𝓝 (Ws 0)) :=
+      (hWs.continuousOn 0 self_mem_Ici).mono_left (nhdsWithin_mono 0 Ioi_subset_Ici_self)
+    have htR : Tendsto R (𝓝[>] (0 : ℝ)) (𝓝 (R 0)) :=
+      (hR_cont 0 self_mem_Ici).mono_left (nhdsWithin_mono 0 Ioi_subset_Ici_self)
+    exact tendsto_nhds_unique htW (htR.congr' (eventually_nhdsWithin_of_forall fun _ hy ↦
+      (hEqOn hy).symm))
+  · exact hEqOn hpos
+
+private lemma canonicalScaleFunction_mono_rate {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {L : ℝ → Ω → ℝ} {ψ : ℝ → ℝ} (h : HasLaplaceExponent P L ψ)
+    (htop : Tendsto ψ atTop atTop) {r s : ℝ} (hr : 0 < r) (hrs : r ≤ s) (x : ℝ) :
+    canonicalScaleFunction P L ψ r x ≤ canonicalScaleFunction P L ψ s x := by
+  rcases eq_or_lt_of_le hrs with rfl | hlt
+  · exact le_rfl
+  · rcases lt_or_ge x 0 with hx | hx
+    · simp [canonicalScaleFunction_of_neg _ _ _ _ hx]
+    · rw [canonicalScaleFunction_renewal_of_lt h htop hr hlt hx]
+      refine le_add_of_nonneg_right (mul_nonneg (sub_pos.mpr hlt).le
+        (intervalIntegral.integral_nonneg hx fun y _ ↦ ?_))
+      exact mul_nonneg (canonicalScaleFunction_nonneg h htop hr y)
+        (canonicalScaleFunction_nonneg h htop (hr.trans hlt) (x - y))
+
+private lemma canonicalScaleFunction_sub_le_of_le_one {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {L : ℝ → Ω → ℝ} {ψ : ℝ → ℝ} (h : HasLaplaceExponent P L ψ)
+    (htop : Tendsto ψ atTop atTop) {r s M x : ℝ} (hr : 0 < r) (hrs : r ≤ s) (hs1 : s ≤ 1)
+    (hx0 : 0 ≤ x) (hxM : x ≤ M) :
+    canonicalScaleFunction P L ψ s x - canonicalScaleFunction P L ψ r x ≤
+      (s - r) * M * (canonicalScaleFunction P L ψ 1 M) ^ 2 := by
+  rcases eq_or_lt_of_le hrs with rfl | hlt
+  · simp
+  · have hM : 0 ≤ M := hx0.trans hxM
+    rw [canonicalScaleFunction_renewal_of_lt h htop hr hlt hx0, add_sub_cancel_left]
+    have hmono1 := monotoneOn_canonicalScaleFunction h htop one_pos
+    have hint_le : ∫ y in (0 : ℝ)..x,
+        canonicalScaleFunction P L ψ r y * canonicalScaleFunction P L ψ s (x - y) ≤
+          x * (canonicalScaleFunction P L ψ 1 M) ^ 2 := by
+      have hi : IntervalIntegrable (fun y ↦ canonicalScaleFunction P L ψ r y *
+          canonicalScaleFunction P L ψ s (x - y)) volume 0 x :=
+        intervalIntegrable_mul_comp_sub_loc
+          (isScaleFunction_canonicalScaleFunction h htop hr).continuousOn
+          (isScaleFunction_canonicalScaleFunction h htop (hr.trans hlt)).continuousOn
+          le_rfl hx0 le_rfl
+      refine (intervalIntegral.integral_mono_on hx0 hi
+        (intervalIntegrable_const (c := (canonicalScaleFunction P L ψ 1 M) ^ 2))
+        fun y hy ↦ ?_).trans_eq (by simp)
+      have hr_le : canonicalScaleFunction P L ψ r y ≤ canonicalScaleFunction P L ψ 1 M :=
+        (canonicalScaleFunction_mono_rate h htop hr (hlt.le.trans hs1) y).trans
+          (hmono1 hy.1 hM (hy.2.trans hxM))
+      have hs_le : canonicalScaleFunction P L ψ s (x - y) ≤ canonicalScaleFunction P L ψ 1 M :=
+        (canonicalScaleFunction_mono_rate h htop (hr.trans hlt) hs1 (x - y)).trans
+          (hmono1 (sub_nonneg.mpr hy.2) hM (by linarith [hy.1]))
+      rw [sq]
+      exact mul_le_mul hr_le hs_le (canonicalScaleFunction_nonneg h htop (hr.trans hlt) _)
+        (canonicalScaleFunction_nonneg h htop one_pos M)
+    have hmul := mul_le_mul_of_nonneg_left hint_le (sub_pos.mpr hlt).le
+    have hMx : x * (canonicalScaleFunction P L ψ 1 M) ^ 2 ≤
+        M * (canonicalScaleFunction P L ψ 1 M) ^ 2 :=
+      mul_le_mul_of_nonneg_right hxM (sq_nonneg _)
+    nlinarith [sub_pos.mpr hlt]
+
+/-- Unconditional existence of a `0`-scale function `W₀` for any spectrally negative Lévy
+process whose Laplace exponent diverges at `+∞`. -/
+theorem exists_isScaleFunction_zero {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {L : ℝ → Ω → ℝ} {ψ : ℝ → ℝ} (h : HasLaplaceExponent P L ψ)
+    (htop : Tendsto ψ atTop atTop) :
+    ∃ W₀ : ℝ → ℝ, IsScaleFunction ψ 0 W₀ := by
+  let rSeq (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
+  have hr_pos (n : ℕ) : 0 < rSeq n := by positivity
+  have hr_le_one (n : ℕ) : rSeq n ≤ 1 := by
+    rw [div_le_one (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) n]
+  have hr_anti : Antitone rSeq := fun m n hmn ↦
+    one_div_le_one_div_of_le (by positivity) (by gcongr)
+  let Wn (n : ℕ) (x : ℝ) : ℝ := canonicalScaleFunction P L ψ (rSeq n) x
+  have hWn_anti (x : ℝ) : Antitone (fun n ↦ Wn n x) := fun m n hmn ↦
+    canonicalScaleFunction_mono_rate h htop (hr_pos n) (hr_anti hmn) x
+  have hWn_bdd (x : ℝ) : BddBelow (range (fun n ↦ Wn n x)) :=
+    ⟨0, by rintro _ ⟨n, rfl⟩; exact canonicalScaleFunction_nonneg h htop (hr_pos n) x⟩
+  let W₀ (x : ℝ) : ℝ := ⨅ n : ℕ, Wn n x
+  have hW₀_lim (x : ℝ) : Tendsto (fun n ↦ Wn n x) atTop (𝓝 (W₀ x)) :=
+    tendsto_atTop_ciInf (hWn_anti x) (hWn_bdd x)
+  have hW₀_neg : ∀ x < 0, W₀ x = 0 := fun x hx ↦ by
+    have h0 : (fun n ↦ Wn n x) = fun _ ↦ (0 : ℝ) := funext fun n ↦
+      canonicalScaleFunction_of_neg P L ψ (rSeq n) hx
+    exact tendsto_nhds_unique (hW₀_lim x) (h0 ▸ tendsto_const_nhds)
+  have hW₀_nn : ∀ x ≥ 0, 0 ≤ W₀ x := fun x _ ↦
+    le_ciInf fun n ↦ canonicalScaleFunction_nonneg h htop (hr_pos n) x
+  have hW₀_cont : ContinuousOn W₀ (Ici 0) := by
+    intro x hx
+    set M : ℝ := x + 1
+    have hM_nn : 0 ≤ M := by linarith [mem_Ici.mp hx]
+    have huni : TendstoUniformlyOn Wn W₀ atTop (Icc 0 M) := by
+      rw [Metric.tendstoUniformlyOn_iff]
+      intro ε hε
+      set C : ℝ := (canonicalScaleFunction P L ψ 1 M) ^ 2
+      have hC_nn : 0 ≤ C := sq_nonneg _
+      have hr0 : Tendsto rSeq atTop (𝓝 0) :=
+        tendsto_one_div_add_atTop_nhds_zero_nat
+      filter_upwards [hr0.eventually (Iio_mem_nhds
+        (show (0 : ℝ) < ε / (M * C + 1) by positivity))] with n hn y hy
+      have hbound (m : ℕ) (hm : n ≤ m) :
+          0 ≤ Wn n y - Wn m y ∧ Wn n y - Wn m y ≤ rSeq n * M * C := by
+        refine ⟨sub_nonneg.mpr (hWn_anti y hm), ?_⟩
+        calc Wn n y - Wn m y
+            ≤ (rSeq n - rSeq m) * M * C :=
+              canonicalScaleFunction_sub_le_of_le_one h htop (hr_pos m) (hr_anti hm)
+                (hr_le_one n) hy.1 hy.2
+          _ ≤ rSeq n * M * C := by
+              have hrm : 0 ≤ rSeq m := (hr_pos m).le
+              nlinarith [mul_nonneg hM_nn hC_nn]
+      have hlim_sub : Tendsto (fun m ↦ Wn n y - Wn m y) atTop (𝓝 (Wn n y - W₀ y)) :=
+        tendsto_const_nhds.sub (hW₀_lim y)
+      have h0_le : 0 ≤ Wn n y - W₀ y := ge_of_tendsto hlim_sub
+        (eventually_atTop.mpr ⟨n, fun m hm ↦ (hbound m hm).1⟩)
+      have hle_bd : Wn n y - W₀ y ≤ rSeq n * M * C := le_of_tendsto hlim_sub
+        (eventually_atTop.mpr ⟨n, fun m hm ↦ (hbound m hm).2⟩)
+      rw [Real.dist_eq, abs_sub_comm, abs_of_nonneg h0_le]
+      have h1 : rSeq n < ε / (M * C + 1) := hn
+      rw [lt_div_iff₀ (by positivity)] at h1
+      have hrn_nn : 0 ≤ rSeq n := (hr_pos n).le
+      nlinarith
+    have hcont_Icc : ContinuousOn W₀ (Icc 0 M) :=
+      huni.continuousOn (eventually_atTop.mpr ⟨0, fun n _ ↦
+        (isScaleFunction_canonicalScaleFunction h htop (hr_pos n)).continuousOn.mono
+          (show Icc (0 : ℝ) M ⊆ Ici 0 from fun _ hy ↦ hy.1)⟩).frequently
+    refine (hcont_Icc x ⟨hx, by linarith⟩).mono_of_mem_nhdsWithin ?_
+    exact mem_nhdsWithin.mpr ⟨Ioo (-1) M, isOpen_Ioo, ⟨by linarith [mem_Ici.mp hx], by linarith⟩,
+      fun y ⟨hy1, hy2⟩ ↦ ⟨hy2, hy1.2.le⟩⟩
+  refine ⟨W₀, le_rfl, hW₀_neg, hW₀_nn, hW₀_cont, fun w hw ↦ ?_⟩
+  have hΦ_cont := (continuousOn_laplaceRightInverse h.convexOn_psi h.continuousOn_psi
+    h.psi_zero htop 0 self_mem_Ici).tendsto
+  have hΦ_ev : ∀ᶠ r in 𝓝[Ici (0 : ℝ)] 0, laplaceRightInverse ψ r < w :=
+    hΦ_cont (Iio_mem_nhds hw)
+  have hr0 : Tendsto rSeq atTop (𝓝[Ici (0 : ℝ)] 0) :=
+    tendsto_nhdsWithin_iff.mpr ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
+      Eventually.of_forall fun n ↦ (hr_pos n).le⟩
+  obtain ⟨N, hN⟩ := eventually_atTop.mp (hr0.eventually hΦ_ev)
+  have hWN_scale : IsScaleFunction ψ (rSeq N) (Wn N) :=
+    isScaleFunction_canonicalScaleFunction h htop (hr_pos N)
+  have hWN_int := hWN_scale.integrableOn_exp_mul (hN N le_rfl)
+  have hint_W₀ : IntegrableOn (fun y ↦ Real.exp (-w * y) * W₀ y) (Ioi 0) volume := by
+    refine hWN_int.mono' ?_ ?_
+    · exact ((Continuous.continuousOn (by fun_prop)).mul
+        (hW₀_cont.mono Ioi_subset_Ici_self)).aestronglyMeasurable measurableSet_Ioi
+    · filter_upwards [ae_restrict_mem measurableSet_Ioi] with y (hy : 0 < y)
+      have h0 : 0 ≤ W₀ y := hW₀_nn y hy.le
+      have hle : W₀ y ≤ Wn N y := ciInf_le (hWn_bdd y) N
+      rw [Real.norm_of_nonneg (mul_nonneg (Real.exp_nonneg _) h0)]
+      exact mul_le_mul_of_nonneg_left hle (Real.exp_nonneg _)
+  refine ⟨hint_W₀, ?_⟩
+  have hlim_int : Tendsto (fun k ↦ ∫ y in Ioi (0 : ℝ), Real.exp (-w * y) * Wn (k + N) y)
+      atTop (𝓝 (∫ y in Ioi (0 : ℝ), Real.exp (-w * y) * W₀ y)) := by
+    refine tendsto_integral_of_dominated_convergence (fun y ↦ Real.exp (-w * y) * Wn N y)
+      (fun k ↦ ((Continuous.continuousOn (by fun_prop)).mul
+        ((isScaleFunction_canonicalScaleFunction h htop (hr_pos (k + N))).continuousOn.mono
+          Ioi_subset_Ici_self)).aestronglyMeasurable measurableSet_Ioi)
+      hWN_int (fun k ↦ ?_) ?_
+    · filter_upwards [ae_restrict_mem measurableSet_Ioi] with y (hy : 0 < y)
+      have h0 : 0 ≤ Wn (k + N) y := canonicalScaleFunction_nonneg h htop (hr_pos (k + N)) y
+      rw [Real.norm_of_nonneg (mul_nonneg (Real.exp_nonneg _) h0)]
+      exact mul_le_mul_of_nonneg_left (hWn_anti y (Nat.le_add_left N k)) (Real.exp_nonneg _)
+    · filter_upwards [ae_restrict_mem measurableSet_Ioi] with y _
+      exact tendsto_const_nhds.mul ((hW₀_lim y).comp (tendsto_add_atTop_nat N))
+  have hlim_val : Tendsto (fun k ↦ (ψ w - rSeq (k + N))⁻¹) atTop (𝓝 (ψ w - 0)⁻¹) := by
+    have hψ_gt : 0 < ψ w := psi_gt_of_gt_laplaceRightInverse h.psi_zero htop le_rfl hw
+    have hr_sub : Tendsto (fun k ↦ ψ w - rSeq (k + N)) atTop (𝓝 (ψ w - 0)) :=
+      tendsto_const_nhds.sub (tendsto_one_div_add_atTop_nhds_zero_nat.comp
+        (tendsto_add_atTop_nat N))
+    exact hr_sub.inv₀ (by simpa using hψ_gt.ne')
+  have hEqk : ∀ k : ℕ, ∫ y in Ioi (0 : ℝ), Real.exp (-w * y) * Wn (k + N) y =
+      (ψ w - rSeq (k + N))⁻¹ := fun k ↦
+    (isScaleFunction_canonicalScaleFunction h htop (hr_pos (k + N))).integral_exp_mul
+      (hN (k + N) (Nat.le_add_left N k))
+  simpa only [sub_zero] using
+    tendsto_nhds_unique hlim_int (hlim_val.congr fun k ↦ (hEqk k).symm)
+
 /-- **Existence of a concrete bounded-variation ME Lévy process (`eqnXTrajectories`, `σ = 0`)**:
 for any `d > 0`, `λ > 0`, and matrix-exponential representation `(α, T, t)`, there exists a
 probability space `(Ω, P)` and spectrally negative Lévy process `X` with Laplace exponent
-`meLaplaceExponent d 0 lam α T t`, whose `canonicalScaleFunction` satisfies `IsScaleFunction` for
-every `q > 0`. -/
+`meLaplaceExponent d 0 lam α T t`, admitting a `q`-scale function `W` for every `q ≥ 0` (which
+coincides with `canonicalScaleFunction` whenever `q > 0`). -/
 theorem exists_meLevyProcess_bv {ι : Type*} [Fintype ι] [DecidableEq ι]
     {d lam : ℝ} (hd : 0 < d) (hlam : 0 < lam)
     {α : ι → ℝ} {T : Matrix ι ι ℝ} {t : ι → ℝ} (hME : IsMatrixExponentialRep α T t) :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (X : ℝ → Ω → ℝ),
       IsProbabilityMeasure P ∧
       HasLaplaceExponent P X (meLaplaceExponent d 0 lam α T t) ∧
-      ∀ ⦃q : ℝ⦄, 0 < q →
-        IsScaleFunction (meLaplaceExponent d 0 lam α T t) q
-          (canonicalScaleFunction P X (meLaplaceExponent d 0 lam α T t) q) := by
+      ∀ ⦃q : ℝ⦄, 0 ≤ q →
+        ∃ W : ℝ → ℝ, IsScaleFunction (meLaplaceExponent d 0 lam α T t) q W ∧
+          (0 < q → W = canonicalScaleFunction P X (meLaplaceExponent d 0 lam α T t) q) := by
   let Q : Measure ℝ := ENNReal.ofReal lam • matrixExpMeasure α T t
   have hQ : IsSubordinatorLevyMeasure Q := isSubordinatorLevyMeasure_smul_matrixExpMeasure lam hME
   have : SigmaFinite Q := sigmaFinite_of_isLevyMeasure hQ.1.1
@@ -379,24 +808,28 @@ theorem exists_meLevyProcess_bv {ι : Type*} [Fintype ι] [DecidableEq ι]
     exact ⟨hint, heq.trans (by rw [hψ_eq w hw])⟩
   have htop : Tendsto (meLaplaceExponent d 0 lam α T t) atTop atTop :=
     tendsto_meLaplaceExponent_atTop (Or.inl ⟨rfl, hd⟩) lam α T t
-  exact ⟨Measure (ℝ × ℝ), inferInstance, P, X, hX.isProbabilityMeasure, hX,
-    fun q hq ↦ isScaleFunction_canonicalScaleFunction hX htop hq⟩
+  refine ⟨Measure (ℝ × ℝ), inferInstance, P, X, hX.isProbabilityMeasure, hX, fun q hq ↦ ?_⟩
+  rcases eq_or_lt_of_le hq with rfl | hq_pos
+  · obtain ⟨W₀, hW₀⟩ := exists_isScaleFunction_zero hX htop
+    exact ⟨W₀, hW₀, fun h0 ↦ absurd h0 (lt_irrefl 0)⟩
+  · exact ⟨canonicalScaleFunction P X (meLaplaceExponent d 0 lam α T t) q,
+      isScaleFunction_canonicalScaleFunction hX htop hq_pos, fun _ ↦ rfl⟩
 
 /-- **Existence of a concrete unbounded-variation ME Lévy process (`eqnXTrajectories`, `σ > 0`)**:
 for any `d ∈ ℝ`, `σ > 0`, `λ > 0`, and matrix-exponential representation `(α, T, t)`, there exists
 a probability space `(Ω, P)` and spectrally negative Lévy process `X` (realized on the product of
 canonical Wiener space and the PRM subordinator space) with Laplace exponent
-`meLaplaceExponent d σ lam α T t`, whose `canonicalScaleFunction` satisfies `IsScaleFunction` for
-every `q > 0`. -/
+`meLaplaceExponent d σ lam α T t`, admitting a `q`-scale function `W` for every `q ≥ 0` (which
+coincides with `canonicalScaleFunction` whenever `q > 0`). -/
 theorem exists_meLevyProcess_uv {ι : Type*} [Fintype ι] [DecidableEq ι]
     (d : ℝ) {σ lam : ℝ} (hσ : 0 < σ) (hlam : 0 < lam)
     {α : ι → ℝ} {T : Matrix ι ι ℝ} {t : ι → ℝ} (hME : IsMatrixExponentialRep α T t) :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (X : ℝ → Ω → ℝ),
       IsProbabilityMeasure P ∧
       HasLaplaceExponent P X (meLaplaceExponent d σ lam α T t) ∧
-      ∀ ⦃q : ℝ⦄, 0 < q →
-        IsScaleFunction (meLaplaceExponent d σ lam α T t) q
-          (canonicalScaleFunction P X (meLaplaceExponent d σ lam α T t) q) := by
+      ∀ ⦃q : ℝ⦄, 0 ≤ q →
+        ∃ W : ℝ → ℝ, IsScaleFunction (meLaplaceExponent d σ lam α T t) q W ∧
+          (0 < q → W = canonicalScaleFunction P X (meLaplaceExponent d σ lam α T t) q) := by
   let Q : Measure ℝ := ENNReal.ofReal lam • matrixExpMeasure α T t
   have hQ : IsSubordinatorLevyMeasure Q := isSubordinatorLevyMeasure_smul_matrixExpMeasure lam hME
   have : SigmaFinite Q := sigmaFinite_of_isLevyMeasure hQ.1.1
@@ -426,8 +859,13 @@ theorem exists_meLevyProcess_uv {ι : Type*} [Fintype ι] [DecidableEq ι]
     exact ⟨hint, heq.trans (by rw [hψ_eq w hw])⟩
   have htop : Tendsto (meLaplaceExponent d σ lam α T t) atTop atTop :=
     tendsto_meLaplaceExponent_atTop (Or.inr hσ.ne') lam α T t
-  exact ⟨(ℕ → C(unitInterval, ℝ)) × Measure (ℝ × ℝ), inferInstance, P₁.prod P₂,
-    fun s p ↦ L₁ s p.1 + L₂ s p.2, hX.isProbabilityMeasure, hX,
-    fun q hq ↦ isScaleFunction_canonicalScaleFunction hX htop hq⟩
+  refine ⟨(ℕ → C(unitInterval, ℝ)) × Measure (ℝ × ℝ), inferInstance, P₁.prod P₂,
+    fun s p ↦ L₁ s p.1 + L₂ s p.2, hX.isProbabilityMeasure, hX, fun q hq ↦ ?_⟩
+  rcases eq_or_lt_of_le hq with rfl | hq_pos
+  · obtain ⟨W₀, hW₀⟩ := exists_isScaleFunction_zero hX htop
+    exact ⟨W₀, hW₀, fun h0 ↦ absurd h0 (lt_irrefl 0)⟩
+  · exact ⟨canonicalScaleFunction (P₁.prod P₂) (fun s p ↦ L₁ s p.1 + L₂ s p.2)
+        (meLaplaceExponent d σ lam α T t) q,
+      isScaleFunction_canonicalScaleFunction hX htop hq_pos, fun _ ↦ rfl⟩
 
 end Papers.arxiv_2604_08889

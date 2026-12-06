@@ -14,7 +14,6 @@ module
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
-public import Papers.arxiv_2605_04660.MeshAsymptotics
 public import Papers.arxiv_2605_04660.NodalSolver
 public import Papers.arxiv_2605_04660.SpecificVolumeAccuracy
 
@@ -31,73 +30,72 @@ import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2605_04660.MeshAsymptotics
 
 /-!
-# Nodal Velocity Correction Asymptotics (`\label{lem:deltaV_properties}`, Appendix B)
+# Nodal Velocity Correction Asymptotics (Lemma 2, Appendix B)
 
 Formalization of the smooth-field 4-neighbor star cancellation (`eq. 2612`), the desingularized
-even-in-$h$ linear solver family, Lemma `\label{lem:deltaV_properties}` (the $\mathcal{O}(h^2)$,
-$\mathcal{O}(h^3)$, and $\mathcal{O}(h^4)$ asymptotic estimates for $\delta\tilde{\mathbf{v}}$),
-a non-orthogonal curved witness via `warpDiffeo`, and the multiplicative `w(1 + O(h^2))` erratum
-counterexample from Appendix B of Zhang, Wang, Shen, and Yang, *"A third-order multi-moment
-cell-centered Lagrangian scheme for hydrodynamics with an accurate 2D nodal solver"*
+even-in-$h$ linear solver family, Lemma 2 (Appendix B, `main.tex` lines 2593–2715; the
+$\mathcal{O}(h^2)$, $\mathcal{O}(h^3)$, and $\mathcal{O}(h^4)$ asymptotic estimates for
+$\delta\tilde{\mathbf{v}}$),
+a non-orthogonal curved witness via `warpDiffeo`, and the multiplicative `w(1 + O(h^2))`
+discrepancy counterexample from Appendix B of Zhang, Wang, Shen, and Yang, *"A third-order
+multi-moment cell-centered Lagrangian scheme for hydrodynamics with an accurate 2D nodal solver"*
 (`main.tex`, lines 2465–2527 and 2586–2715).
 
 ## Main declarations
 
 - **4-neighbor star solver & smooth cancellation**: `starDirStep`, `starNeighborNodes`,
-  `meshStarNodalVel`, `meshDeltaVel`, `meshStarNodalVel_indep_pressure`,
-  `meshDeltaVel_indep_pressure`, `meshStarNodalVel_eq_ansVel_smooth`.
+  `meshStarNodalVel`, `meshDeltaVel`, `meshStarNodalVel_zero`, `meshDeltaVel_zero`,
+  `not_isBigO_meshDeltaVel_nhds_zero`, `meshStarNodalVel_alpha_zero`,
+  `meshStarNodalVel_indep_pressure`, `meshDeltaVel_indep_pressure`,
+  `meshStarNodalVel_eq_ansVel_smooth`.
 - **Desingularized smooth family**: `dirTangentAvg`, `dirNormalUnit`, `dirW`, `desingMat`,
   `desingRhs`, `desingDeltaVel`, `desingDeltaVel_neg`, `det_desingMat_zero_pos`,
   `inner_desingDeltaVel_zero`, `contDiffAt_desingDeltaVel`,
   `eventually_meshDeltaVel_eq_smul_desingDeltaVel`.
-- **Lemma `\label{lem:deltaV_properties}`**: `meshDeltaVel_isBigO`, `meshDeltaVel_diffX_isBigO`,
+- **Lemma 2 (Appendix B)**: `meshDeltaVel_isBigO`, `meshDeltaVel_diffX_isBigO`,
   `meshDeltaVel_diffY_isBigO`, `meshDeltaVel_sumX_isBigO`, `meshDeltaVel_sumY_isBigO`,
   `lem_deltaV_properties`.
-- **Witness & errata counterexample**: `warpDiffeo_deltaVel_witness`,
+- **Witness & discrepancy counterexample**: `warpDiffeo_deltaVel_witness`,
   `multiplicative_w_erratum_counterexample`.
 
 ## Formalization Notes
 
 - `main.tex` lines 2588 and 2601 assume only a smooth homeomorphism $\varphi$ without invertible
   differential $D\varphi(p)$ or positive acoustic impedance $\alpha(\varphi(p)) > 0$; both are
-  required for a nondegenerate nodal matrix (and at $h = 0$ all edge lengths vanish, so `ansVel`
-  totalizes to $0$ and the asymptotics hold on `𝓝[≠] (0 : ℝ)`).
+  required for a nondegenerate nodal matrix (if $\alpha \equiv 0$, `meshStarNodalVel` vanishes
+  identically (`meshStarNodalVel_alpha_zero`), and at $h = 0$ all edge lengths vanish, so
+  `meshStarNodalVel ... 0 = 0` and `meshDeltaVel ... 0 = -v(φ(p))`, making `=O[𝓝 0] (· ^ 2)` fail
+  whenever `v(φ(p)) ≠ 0`, so the asymptotics hold on `𝓝[≠] (0 : ℝ)`).
 - `main.tex` lines 2683, 2687, and 2691 write multiplicative `(1 + O(h^2))` factors around
   $w_{k+1/2,l}$, which fail when $w_{k+1/2,l} = 0$ while neighboring corrections are nonzero
   (`multiplicative_w_erratum_counterexample`); the additive form `+ O(h^4)` holds unconditionally.
 -/
 
-@[expose] public section
-
+public section
 noncomputable section
-
 namespace Papers.arxiv_2605_04660
-
 namespace LagrangianMCV
-
 open Asymptotics Filter IsoparametricMCV Topology
 open scoped ContDiff Interval Matrix
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
 private abbrev e0 : E2 := EuclideanSpace.single 0 1
 private abbrev e1 : E2 := EuclideanSpace.single 1 1
-
 private lemma inner_e2 (u v : E2) : inner ℝ u v = u 0 * v 0 + u 1 * v 1 := by
   simp [PiLp.inner_apply, Fin.sum_univ_two, mul_comm]
-
 private def rotNeg90CLM : E2 →L[ℝ] E2 :=
   { toFun := rotNeg90, map_add' := rotNeg90_add, map_smul' := fun _ _ ↦ by simp
-    cont := (PiLp.continuous_toLp 2 (fun _ : Fin 2 ↦ ℝ)).comp (continuous_pi fun i ↦ by
-      fin_cases i <;> [exact (coordCLM 1).continuous; exact (coordCLM 0).continuous.neg]) }
-
+    cont := ((PiLp.continuous_toLp 2 (fun _ : Fin 2 ↦ ℝ)).comp (continuous_pi fun i ↦ by
+      fin_cases i <;> [exact (coordCLM 1).continuous; exact (coordCLM 0).continuous.neg])).congr
+        fun v ↦ (rotNeg90_def v).symm }
 private lemma contDiffAt_toLp2 {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     {n : WithTop ℕ∞} {f₀ f₁ : X → ℝ} {x : X} (hf₀ : ContDiffAt ℝ n f₀ x)
     (hf₁ : ContDiffAt ℝ n f₁ x) : ContDiffAt ℝ n (fun y ↦ WithLp.toLp 2 ![f₀ y, f₁ y]) x :=
   (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 2 ↦ ℝ)).symm.contDiff.contDiffAt.comp x
     (contDiffAt_pi.2 fun i ↦ by fin_cases i <;> [exact hf₀; exact hf₁])
-
 private lemma scaled_rotNeg90_unit {h : ℝ} (hh0 : h ≠ 0) {T : E2} :
     ‖h • T‖⁻¹ • rotNeg90 (h • T) = (if 0 < h then (1 : ℝ) else -1) • (‖T‖⁻¹ • rotNeg90 T) := by
   rw [rotNeg90_smul, norm_smul, Real.norm_eq_abs, mul_inv, smul_smul, smul_smul]; congr 1
@@ -105,7 +103,6 @@ private lemma scaled_rotNeg90_unit {h : ℝ} (hh0 : h ≠ 0) {T : E2} :
   split_ifs with hp
   · rw [abs_of_pos hp]; field_simp [hh0, hT]
   · rw [abs_of_neg (lt_of_le_of_ne (not_lt.mp hp) hh0)]; field_simp [hh0, hT]
-
 private lemma isBigO_inner {l : Filter ℝ} {u v : ℝ → E2} {f g : ℝ → ℝ}
     (hu : u =O[l] f) (hv : v =O[l] g) :
     (fun h ↦ inner ℝ (u h) (v h)) =O[l] (fun h ↦ f h * g h) := by
@@ -117,7 +114,6 @@ private lemma isBigO_inner {l : Filter ℝ} {u v : ℝ → E2} {f g : ℝ → �
   simp only [Real.norm_eq_abs] at ha hb ⊢; rw [abs_mul]
   exact ((abs_real_inner_le_norm _ _).trans (mul_le_mul ha hb (norm_nonneg _)
     (by positivity))).trans_eq (by ring)
-
 private lemma cross_cont_at {φ : E2 → E2} {p : E2} (hφ : ContDiffAt ℝ 3 φ p) :
     ContinuousAt (fun z : E2 ↦ (fderiv ℝ φ z e0) 0 * (fderiv ℝ φ z e1) 1 -
       (fderiv ℝ φ z e0) 1 * (fderiv ℝ φ z e1) 0) p := by
@@ -127,7 +123,6 @@ private lemma cross_cont_at {φ : E2 → E2} {p : E2} (hφ : ContDiffAt ℝ 3 φ
   exact ((hk 0 0).mul (hk 1 1)).sub ((hk 0 1).mul (hk 1 0))
 
 /-! ### Section 1: Calculus Tools for Midpoint Curvature and Symmetric Taylor Remainder -/
-
 section CalculusTools
 
 private lemma seg_ftc {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -295,33 +290,27 @@ private lemma midpoint_second_diff_eq_double_integral {v : E2 → E2} {y₀ : E2
 end CalculusTools
 
 /-! ### Section 2: 4-Neighbor Star Nodal Solver and Smooth Cancellation (`eq. 2612`) -/
-
 section SmoothStarCancellation
-
 /-- Unit coordinate step vectors `[e₀, e₁, -e₀, -e₁]` indexing the 4 half-edges around a node. -/
 def starDirStep : Fin 4 → EuclideanSpace ℝ (Fin 2) :=
   ![EuclideanSpace.single 0 1, EuclideanSpace.single 1 1,
     -EuclideanSpace.single 0 1, -EuclideanSpace.single 1 1]
-
-@[simp, grind =] theorem starDirStep_zero : starDirStep 0 = EuclideanSpace.single 0 1 := rfl
-@[simp, grind =] theorem starDirStep_one : starDirStep 1 = EuclideanSpace.single 1 1 := rfl
-@[simp, grind =] theorem starDirStep_two : starDirStep 2 = -EuclideanSpace.single 0 1 := rfl
-@[simp, grind =] theorem starDirStep_three : starDirStep 3 = -EuclideanSpace.single 1 1 := rfl
+@[simp, grind =] theorem starDirStep_zero : starDirStep 0 = EuclideanSpace.single 0 1 := by rfl
+@[simp, grind =] theorem starDirStep_one : starDirStep 1 = EuclideanSpace.single 1 1 := by rfl
+@[simp, grind =] theorem starDirStep_two : starDirStep 2 = -EuclideanSpace.single 0 1 := by rfl
+@[simp, grind =] theorem starDirStep_three : starDirStep 3 = -EuclideanSpace.single 1 1 := by rfl
 @[simp, grind =] theorem norm_starDirStep (d : Fin 4) : ‖starDirStep d‖ = 1 := by
   fin_cases d <;> simp [starDirStep]
 @[simp, grind =] theorem starDirStep_add_two (d : Fin 4) :
     starDirStep (d + 2) = -starDirStep d := by fin_cases d <;> simp [starDirStep]
-
 private lemma star_fderiv_ne {φ : E2 → E2} {p : E2}
     (hdet : (fderiv ℝ φ p e0) 0 * (fderiv ℝ φ p e1) 1 -
       (fderiv ℝ φ p e0) 1 * (fderiv ℝ φ p e1) 0 ≠ 0) :
     ∀ d : Fin 4, fderiv ℝ φ p (starDirStep d) ≠ 0 := fun d ↦ by
   have hne := fderiv_basis_ne_zero_of_det_ne_zero hdet
   fin_cases d <;> simp [starDirStep, hne.1, hne.2]
-
 variable (φ v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
 variable (P α : EuclideanSpace ℝ (Fin 2) → ℝ) (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ)
-
 /-- The 4 neighboring mesh vertices `[(k+1,l), (k,l+1), (k-1,l), (k,l-1)]` around `(k, l)`. -/
 def starNeighborNodes : Fin 4 → EuclideanSpace ℝ (Fin 2) :=
   ![meshNode φ p (k + 1) l h, meshNode φ p k (l + 1) h,
@@ -342,10 +331,32 @@ def meshStarNodalVel : EuclideanSpace ℝ (Fin 2) :=
 \mathbf{v}(\mathbf{x}_{k,l})` around mesh vertex `(k, l)`. -/
 def meshDeltaVel : EuclideanSpace ℝ (Fin 2) :=
   meshStarNodalVel φ v P α p k l h - v (meshNode φ p k l h)
-
 theorem meshDeltaVel_def :
     meshDeltaVel φ v P α p k l h = meshStarNodalVel φ v P α p k l h - v (meshNode φ p k l h) :=
-  rfl
+  by rfl
+/-- At `h = 0`, all neighbor edge lengths collapse to `0`, so `meshStarNodalVel` evaluates to
+`0`. -/
+@[simp, grind =] theorem meshStarNodalVel_zero : meshStarNodalVel φ v P α p k l 0 = 0 := by
+  have hx : ∀ d : Fin 4, starNeighborNodes φ p k l 0 d = φ p := fun d ↦ by
+    fin_cases d <;> simp [starNeighborNodes]
+  simp [meshStarNodalVel, ansVel_def, nodalVel_def, nodalSystemRHS_def, hx]
+/-- At `h = 0`, `meshDeltaVel` evaluates to `-v (φ p)`. -/
+@[simp, grind =] theorem meshDeltaVel_zero : meshDeltaVel φ v P α p k l 0 = -v (φ p) := by
+  simp [meshDeltaVel_def, meshStarNodalVel_zero]
+/-- Whenever `v (φ p) ≠ 0`, `meshDeltaVel =O[𝓝 0] (· ^ 2)` fails on the unpunctured neighborhood
+`𝓝 (0 : ℝ)`, justifying the punctured filter `𝓝[≠] (0 : ℝ)` in `lem_deltaV_properties`. -/
+theorem not_isBigO_meshDeltaVel_nhds_zero (hv0 : v (φ p) ≠ 0) :
+    ¬ meshDeltaVel φ v P α p k l =O[𝓝 (0 : ℝ)] (· ^ 2) := by
+  intro hO; obtain ⟨c, hc⟩ := hO.bound
+  have h0 : ‖meshDeltaVel φ v P α p k l 0‖ ≤ c * ‖(0 : ℝ) ^ 2‖ := hc.self_of_nhds
+  simp only [meshDeltaVel_zero, norm_neg, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+    zero_pow, norm_zero, mul_zero] at h0
+  exact hv0 (norm_le_zero_iff.mp h0)
+/-- When acoustic impedance vanishes identically (`α = 0`), the star solver weights vanish and
+`meshStarNodalVel` evaluates to `0` for all `h`. -/
+@[simp, grind =] theorem meshStarNodalVel_alpha_zero :
+    meshStarNodalVel φ v P (fun _ ↦ 0) p k l h = 0 := by
+  simp [meshStarNodalVel, ansVel_def, nodalVel_def, nodalSystemRHS_def, ansEffImpedance_def]
 
 /-- Pressure drops out identically in `meshStarNodalVel` for continuous fields. -/
 theorem meshStarNodalVel_indep_pressure :
@@ -402,35 +413,26 @@ theorem meshStarNodalVel_eq_ansVel_smooth {φ v P α p k l h}
   exact (by rw [meshDeltaVel, eq_sub_iff_add_eq', add_comm] :
     (δv = meshDeltaVel φ v P α p k l h) ↔ (v x₀ + δv = meshStarNodalVel φ v P α p k l h)).trans
     (hiff.symm.trans (by rw [hbal, neg_eq_zero]))
-
 end SmoothStarCancellation
 
 /-! ### Section 3: Desingularized Smooth System and Regularity at `(p, 0)` -/
-
 section DesingularizedFamily
-
 private def offsetTangentAvg (φ : E2 → E2) (z s : E2) (c h : ℝ) : E2 :=
   ∫ t in (0 : ℝ)..1, fderiv ℝ φ (z + ((t + c) * h) • s) s
-
 variable (φ v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
 variable (α : EuclideanSpace ℝ (Fin 2) → ℝ) (z s : EuclideanSpace ℝ (Fin 2)) (h : ℝ)
-
 /-- Desingularized directional tangent average `∫₀¹ Dφ(z + (th) s) s dt`. -/
 def dirTangentAvg : EuclideanSpace ℝ (Fin 2) :=
   ∫ t in (0 : ℝ)..1, fderiv ℝ φ (z + (t * h) • s) s
-
 @[simp, grind =] theorem dirTangentAvg_zero : dirTangentAvg φ z s 0 = fderiv ℝ φ z s := by
   simp [dirTangentAvg]
-
 private lemma dirTangentAvg_neg : dirTangentAvg φ z (-s) (-h) = -dirTangentAvg φ z s h := by
   rw [dirTangentAvg, dirTangentAvg, ← intervalIntegral.integral_neg]
   exact intervalIntegral.integral_congr fun _ _ ↦ by
     rw [mul_neg, smul_neg, neg_smul, neg_neg, map_neg]
-
 /-- Desingularized unit normal `‖T‖⁻¹ • rotNeg90 T` for `T = dirTangentAvg φ z s h`. -/
 def dirNormalUnit : EuclideanSpace ℝ (Fin 2) :=
   ‖dirTangentAvg φ z s h‖⁻¹ • rotNeg90 (dirTangentAvg φ z s h)
-
 private lemma dirNormalUnit_neg : dirNormalUnit φ z (-s) (-h) = -dirNormalUnit φ z s h := by
   rw [dirNormalUnit, dirNormalUnit, dirTangentAvg_neg, norm_neg, rotNeg90_neg, smul_neg]
 
@@ -462,7 +464,7 @@ def desingMat : Matrix (Fin 2) (Fin 2) ℝ :=
     desingMat φ α z h i j = ∑ d : Fin 4, ‖dirTangentAvg φ z (starDirStep d) h‖ *
       ((1 / 3 : ℝ) * α (φ z) +
         (2 / 3 : ℝ) * α ((1 / 2 : ℝ) • (φ z + φ (z + h • starDirStep d)))) *
-      (dirNormalUnit φ z (starDirStep d) h i * dirNormalUnit φ z (starDirStep d) h j) := rfl
+      (dirNormalUnit φ z (starDirStep d) h i * dirNormalUnit φ z (starDirStep d) h j) := by rfl
 
 /-- Desingularized star right-hand side `desingRhs φ v α z h`. -/
 def desingRhs : EuclideanSpace ℝ (Fin 2) :=
@@ -947,7 +949,7 @@ theorem eventually_meshDeltaVel_eq_smul_desingDeltaVel {φ v}
 
 end DesingularizedFamily
 
-/-! ### Section 4: Lemma `\label{lem:deltaV_properties}` (All Three Parts) -/
+/-! ### Section 4: Lemma 2 (All Three Parts) -/
 
 section DeltaVProperties
 
@@ -987,7 +989,7 @@ variable {φ v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
 variable (P : EuclideanSpace ℝ (Fin 2) → ℝ) {α : EuclideanSpace ℝ (Fin 2) → ℝ}
 variable {p : EuclideanSpace ℝ (Fin 2)}
 
-/-- Lemma `\label{lem:deltaV_properties}`, part 1: `meshDeltaVel = O(h^2)` along `𝓝[≠] 0`. -/
+/-- Lemma 2, part 1: `meshDeltaVel = O(h^2)` along `𝓝[≠] 0`. -/
 theorem meshDeltaVel_isBigO (hφ : ContDiffAt ℝ 3 φ p)
     (hdet : (fderiv ℝ φ p (EuclideanSpace.single 0 1)) 0 *
         (fderiv ℝ φ p (EuclideanSpace.single 1 1)) 1 -
@@ -1033,7 +1035,7 @@ private lemma meshDeltaVel_diff_isBigO_gen (hφ : ContDiffAt ℝ 3 φ p)
     eventually_meshDeltaVel_eq_smul_desingDeltaVel P α hφ hdet hv hα hα_pos k' l'] with h h0 h1
   rw [h0, h1]
 
-/-- Lemma `\label{lem:deltaV_properties}`, part 2 (horizontal edge). -/
+/-- Lemma 2, part 2 (horizontal edge). -/
 theorem meshDeltaVel_diffX_isBigO (hφ : ContDiffAt ℝ 3 φ p)
     (hdet : (fderiv ℝ φ p (EuclideanSpace.single 0 1)) 0 *
         (fderiv ℝ φ p (EuclideanSpace.single 1 1)) 1 -
@@ -1043,7 +1045,7 @@ theorem meshDeltaVel_diffX_isBigO (hφ : ContDiffAt ℝ 3 φ p)
     (fun h ↦ meshDeltaVel φ v P α p (k + 1) l h - meshDeltaVel φ v P α p k l h) =O[𝓝[≠] (0 : ℝ)]
       (· ^ 3) := meshDeltaVel_diff_isBigO_gen P hφ hdet hv hα hα_pos k l (k + 1) l
 
-/-- Lemma `\label{lem:deltaV_properties}`, part 2 (vertical edge). -/
+/-- Lemma 2, part 2 (vertical edge). -/
 theorem meshDeltaVel_diffY_isBigO (hφ : ContDiffAt ℝ 3 φ p)
     (hdet : (fderiv ℝ φ p (EuclideanSpace.single 0 1)) 0 *
         (fderiv ℝ φ p (EuclideanSpace.single 1 1)) 1 -
@@ -1222,7 +1224,7 @@ private lemma meshDeltaVel_sum_edge_isBigO_gen {s₀ : E2} (hφ : ContDiffAt ℝ
   rw [hδ0, hδ1, ← hz_minus h, ← hz_plus h, hw_h, hne_h, ← smul_add, real_inner_smul_left,
     real_inner_smul_right]; ring
 
-/-- Lemma `\label{lem:deltaV_properties}`, part 3 (horizontal edge):
+/-- Lemma 2, part 3 (horizontal edge):
 `⟪n_{k+1/2,l}, δṽ_{k,l} + δṽ_{k+1,l}⟫ - 2 w_{k+1/2,l} = O(h^4)` along `𝓝[≠] (0 : ℝ)`. -/
 theorem meshDeltaVel_sumX_isBigO (hφ : ContDiffAt ℝ 3 φ p)
     (hdet : (fderiv ℝ φ p (EuclideanSpace.single 0 1)) 0 *
@@ -1238,15 +1240,16 @@ theorem meshDeltaVel_sumX_isBigO (hφ : ContDiffAt ℝ 3 φ p)
   refine meshDeltaVel_sum_edge_isBigO_gen P hφ hdet hv hα hα_pos (Or.inl rfl) z_mid
     (by dsimp [z_mid]; fun_prop) (by simp [z_mid]) (fun _ ↦ by dsimp [z_mid]; module)
     (fun _ ↦ by dsimp [z_mid]; push_cast; module) (meshEdgeNormalX φ p k l) ?_
-    (meshEdgeMidX φ p k l) (fun _ ↦ rfl)
+    (meshEdgeMidX φ p k l) (fun h ↦ meshEdgeMidX_def φ p k l h)
   filter_upwards [self_mem_nhdsWithin, (eventually_meshEdgeVecX_eq_smul_tangentAvgX
     (hφ.of_le (by norm_num)) k l).filter_mono (nhdsWithin_le_nhds (s := {0}ᶜ))] with h hh0 hv_eq
   rw [meshEdgeNormalX_def, meshEdgeLenX_def, hv_eq,
-    show meshTangentAvgX φ p k l h = midTangentAvg φ (z_mid h) e0 h from
-      intervalIntegral.integral_congr fun _ _ ↦ by congr 2; dsimp [z_mid]; module]
+    show meshTangentAvgX φ p k l h = midTangentAvg φ (z_mid h) e0 h from by
+      rw [meshTangentAvgX_def]
+      exact intervalIntegral.integral_congr fun _ _ ↦ by congr 2; dsimp [z_mid]; module]
   exact scaled_rotNeg90_unit hh0
 
-/-- Lemma `\label{lem:deltaV_properties}`, part 3 (vertical edge):
+/-- Lemma 2, part 3 (vertical edge):
 `⟪n_{k,l+1/2}, δṽ_{k,l} + δṽ_{k,l+1}⟫ - 2 w_{k,l+1/2} = O(h^4)` along `𝓝[≠] (0 : ℝ)`. -/
 theorem meshDeltaVel_sumY_isBigO (hφ : ContDiffAt ℝ 3 φ p)
     (hdet : (fderiv ℝ φ p (EuclideanSpace.single 0 1)) 0 *
@@ -1262,15 +1265,16 @@ theorem meshDeltaVel_sumY_isBigO (hφ : ContDiffAt ℝ 3 φ p)
   refine meshDeltaVel_sum_edge_isBigO_gen P hφ hdet hv hα hα_pos (Or.inr rfl) z_mid
     (by dsimp [z_mid]; fun_prop) (by simp [z_mid]) (fun _ ↦ by dsimp [z_mid]; module)
     (fun _ ↦ by dsimp [z_mid]; push_cast; module) (meshEdgeNormalY φ p k l) ?_
-    (meshEdgeMidY φ p k l) (fun _ ↦ rfl)
+    (meshEdgeMidY φ p k l) (fun h ↦ meshEdgeMidY_def φ p k l h)
   filter_upwards [self_mem_nhdsWithin, (eventually_meshEdgeVecY_eq_smul_tangentAvgY
     (hφ.of_le (by norm_num)) k l).filter_mono (nhdsWithin_le_nhds (s := {0}ᶜ))] with h hh0 hv_eq
   rw [meshEdgeNormalY_def, meshEdgeLenY_def, hv_eq,
-    show meshTangentAvgY φ p k l h = midTangentAvg φ (z_mid h) e1 h from
-      intervalIntegral.integral_congr fun _ _ ↦ by congr 2; dsimp [z_mid]; module]
+    show meshTangentAvgY φ p k l h = midTangentAvg φ (z_mid h) e1 h from by
+      rw [meshTangentAvgY_def]
+      exact intervalIntegral.integral_congr fun _ _ ↦ by congr 2; dsimp [z_mid]; module]
   exact scaled_rotNeg90_unit hh0
 
-/-- Combined Lemma `\label{lem:deltaV_properties}` (Appendix B, `main.tex` lines 2593–2715):
+/-- Combined Lemma 2 (Appendix B, `main.tex` lines 2593–2715):
 all three properties of `meshDeltaVel` along `𝓝[≠] (0 : ℝ)` for both horizontal and vertical
 edges. -/
 theorem lem_deltaV_properties (hφ : ContDiffAt ℝ 3 φ p)
@@ -1302,7 +1306,6 @@ theorem lem_deltaV_properties (hφ : ContDiffAt ℝ 3 φ p)
 end DeltaVProperties
 
 /-! ### Section 5: Non-Orthogonal Curved Witness and Multiplicative-`w` Erratum Counterexample -/
-
 section WitnessesAndErrata
 
 /-- Non-orthogonal curved diffeomorphism witness (`warpDiffeo` at `p = 0` with
@@ -1343,7 +1346,10 @@ theorem warpDiffeo_deltaVel_witness (k l : ℤ) :
       ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 2 ↦ ℝ)).symm.toContinuousLinearMap.comp
         (ContinuousLinearMap.pi fun i ↦ if i = 0 then d0 else d1)) 0 :=
     (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 2 ↦ ℝ)).symm.hasFDerivAt.comp 0
-      (hasFDerivAt_pi.2 fun i ↦ by fin_cases i <;> [exact hu; exact hv_m])
+      (hasFDerivAt_pi.2 fun i ↦ by
+        fin_cases i
+        · exact hu.congr_of_eventuallyEq (Eventually.of_forall fun y ↦ warpDiffeo_zero y)
+        · exact hv_m.congr_of_eventuallyEq (Eventually.of_forall fun y ↦ warpDiffeo_one y))
   have hdet : (fderiv ℝ warpDiffeo 0 e0) 0 * (fderiv ℝ warpDiffeo 0 e1) 1 -
       (fderiv ℝ warpDiffeo 0 e0) 1 * (fderiv ℝ warpDiffeo 0 e1) 0 ≠ 0 := by
     rw [hL.fderiv]; simp [d0, d1]
@@ -1475,11 +1481,7 @@ theorem multiplicative_w_erratum_counterexample :
              exact half_lt_self hδ, hh⟩
   rw [hval h hh, hw0 h, mul_zero, zero_mul] at hzero
   linarith [show 0 < h ^ 4 / (3 * (Real.sqrt (1 + h ^ 2) + h ^ 2)) by positivity]
-
 end WitnessesAndErrata
-
 end LagrangianMCV
-
 end Papers.arxiv_2605_04660
-
 end

@@ -21,7 +21,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Depth-Limited Core and Zero-Distortion Rate–Depth Laws
 
 Formalization of Sections VI.B (depth-limited core), VI.C (zero-distortion rate–depth laws),
-and Appendix A.1.7 of Jianfeng Xu, *Rate-Distortion Theory for Deductive Sources under Closure
+and Appendix A.4 of Jianfeng Xu, *Rate-Distortion Theory for Deductive Sources under Closure
 Fidelity* (`arXiv:2604.15698v1`): depth-limited core filtration (`deltaAtomCore`,
 `deltaRedundantPart`, `deltaSourceMass`, `deltaCondPMF`), zero-distortion reconstruction sets
 (`deltaZeroDistortionSet`, `IsDeltaCoreDisjoint`), and zero-distortion rate–depth laws
@@ -38,8 +38,8 @@ and depth monotonicity).
 
 ## Source correspondence
 
-- `\label{def:delta-core}`,
-  `\label{app:proof-rate-depth}`.
+- Sections VI.B–VI.C (`main.tex:1358-1590`), Definition 6.4 (`main.tex:1358-1382`),
+  Theorem 6.1 (Eq. (6.3), `main.tex:1491-1539`), and Appendix A.4 (`main.tex:2699-2842`).
 -/
 
 public section
@@ -62,17 +62,16 @@ variable {S : Type*} [DecidableEq S]
   S_O.filter fun s ↦ s ∉ stepClosure F Δ (S_O.erase s)
 
 theorem deltaAtomCore_def (F : FiniteStepClosure S) (Δ : ℕ) (S_O : Finset S) :
-    deltaAtomCore F Δ S_O = S_O.filter fun s ↦ s ∉ stepClosure F Δ (S_O.erase s) := by
-  unfold deltaAtomCore; rfl
+    deltaAtomCore F Δ S_O = S_O.filter fun s ↦ s ∉ stepClosure F Δ (S_O.erase s) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_deltaAtomCore_iff {F : FiniteStepClosure S} {Δ : ℕ} {S_O : Finset S} {s : S} :
     s ∈ deltaAtomCore F Δ S_O ↔ s ∈ S_O ∧ s ∉ stepClosure F Δ (S_O.erase s) := by
   rw [deltaAtomCore_def, mem_filter]
 
 theorem deltaAtomCore_subset (F : FiniteStepClosure S) (Δ : ℕ) (S_O : Finset S) :
     deltaAtomCore F Δ S_O ⊆ S_O := by
-  rw [deltaAtomCore_def]; exact filter_subset _ _
+  rw [deltaAtomCore_def (F := F)]; exact filter_subset _ _
 
 /-- The `Δ`-redundant part `J_Δ := S_O \ A_Δ` of a knowledge base `S_O`. -/
 def deltaRedundantPart (F : FiniteStepClosure S) (Δ : ℕ) (S_O : Finset S) : Finset S :=
@@ -80,9 +79,9 @@ def deltaRedundantPart (F : FiniteStepClosure S) (Δ : ℕ) (S_O : Finset S) : F
 
 theorem deltaRedundantPart_def (F : FiniteStepClosure S) (Δ : ℕ) (S_O : Finset S) :
     deltaRedundantPart F Δ S_O = S_O \ deltaAtomCore F Δ S_O := by
-  unfold deltaRedundantPart; rfl
+  cases F; unfold deltaRedundantPart; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_deltaRedundantPart_iff {F : FiniteStepClosure S} {Δ : ℕ} {S_O : Finset S} {s : S} :
     s ∈ deltaRedundantPart F Δ S_O ↔ s ∈ S_O ∧ s ∈ stepClosure F Δ (S_O.erase s) := by
   rw [deltaRedundantPart_def, mem_sdiff, mem_deltaAtomCore_iff, not_and, not_not]
@@ -90,7 +89,7 @@ theorem mem_deltaRedundantPart_iff {F : FiniteStepClosure S} {Δ : ℕ} {S_O : F
 
 theorem deltaRedundantPart_subset (F : FiniteStepClosure S) (Δ : ℕ) (S_O : Finset S) :
     deltaRedundantPart F Δ S_O ⊆ S_O := by
-  rw [deltaRedundantPart_def]; exact sdiff_subset
+  rw [deltaRedundantPart_def (F := F)]; exact sdiff_subset
 
 @[simp, grind =]
 theorem deltaAtomCore_union_deltaRedundantPart (F : FiniteStepClosure S) (Δ : ℕ)
@@ -102,7 +101,7 @@ theorem deltaAtomCore_union_deltaRedundantPart (F : FiniteStepClosure S) (Δ : �
 theorem disjoint_deltaAtomCore_deltaRedundantPart (F : FiniteStepClosure S) (Δ : ℕ)
     (S_O : Finset S) :
     Disjoint (deltaAtomCore F Δ S_O) (deltaRedundantPart F Δ S_O) := by
-  rw [deltaRedundantPart_def]; exact disjoint_sdiff
+  rw [deltaRedundantPart_def (F := F)]; exact disjoint_sdiff
 
 /-- Source probability mass `P_Δ := P_O(A_Δ)` assigned to `deltaAtomCore F Δ S_O`. -/
 def deltaSourceMass (P_O : PMF S) (F : FiniteStepClosure S) (Δ : ℕ) (S_O : Finset S) : ℝ :=
@@ -110,7 +109,7 @@ def deltaSourceMass (P_O : PMF S) (F : FiniteStepClosure S) (Δ : ℕ) (S_O : Fi
 
 theorem deltaSourceMass_def (P_O : PMF S) (F : FiniteStepClosure S) (Δ : ℕ) (S_O : Finset S) :
     deltaSourceMass P_O F Δ S_O = sourceMass P_O (deltaAtomCore F Δ S_O) := by
-  unfold deltaSourceMass; rfl
+  cases F; unfold deltaSourceMass; rfl
 
 /-- Conditional source distribution `π_Δ := condPMF P_O A_Δ` on `deltaAtomCore F Δ S_O`. -/
 def deltaCondPMF (P_O : PMF S) (F : FiniteStepClosure S) (Δ : ℕ) (S_O : Finset S) : PMF S :=
@@ -118,7 +117,7 @@ def deltaCondPMF (P_O : PMF S) (F : FiniteStepClosure S) (Δ : ℕ) (S_O : Finse
 
 theorem deltaCondPMF_def (P_O : PMF S) (F : FiniteStepClosure S) (Δ : ℕ) (S_O : Finset S) :
     deltaCondPMF P_O F Δ S_O = condPMF P_O (deltaAtomCore F Δ S_O) := by
-  unfold deltaCondPMF; rfl
+  cases F; unfold deltaCondPMF; rfl
 
 /-- Every `Δ`-redundant state `j ∈ deltaRedundantPart F Δ S_O` has zero `Δ`-step closure
 distortion against every reconstruction symbol `s_hat : S`. -/
@@ -137,12 +136,12 @@ theorem deltaClosureDistortion_eq_zero_of_mem_deltaRedundantPart {F : FiniteStep
 @[simp, grind =]
 theorem deltaAtomCore_zero (F : FiniteStepClosure S) (S_O : Finset S) :
     deltaAtomCore F 0 S_O = S_O := by
-  ext s; simp [mem_deltaAtomCore_iff]
+  ext s; simp [mem_deltaAtomCore_iff (F := F)]
 
 @[simp, grind =]
 theorem deltaRedundantPart_zero (F : FiniteStepClosure S) (S_O : Finset S) :
     deltaRedundantPart F 0 S_O = ∅ := by
-  rw [deltaRedundantPart_def, deltaAtomCore_zero, sdiff_self, bot_eq_empty]
+  rw [deltaRedundantPart_def (F := F), deltaAtomCore_zero, sdiff_self, bot_eq_empty]
 
 /-- The `Δ`-irredundant core shrinks monotonically as the inference depth budget increases:
 `A_{Δ+1} ⊆ A_Δ`. -/
@@ -219,9 +218,9 @@ theorem deltaZeroDistortionSet_def (F : FiniteStepClosure S) (Δ : ℕ) (S_O S_h
     (s : S) :
     deltaZeroDistortionSet F Δ S_O S_hat s =
       S_hat.filter fun s_hat ↦ deltaClosureDistortion F Δ S_O s s_hat = 0 := by
-  unfold deltaZeroDistortionSet; rfl
+  cases F; unfold deltaZeroDistortionSet; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_deltaZeroDistortionSet_iff {F : FiniteStepClosure S} {Δ : ℕ}
     {S_O S_hat : Finset S} {s s_hat : S} :
     s_hat ∈ deltaZeroDistortionSet F Δ S_O S_hat s ↔
@@ -230,7 +229,7 @@ theorem mem_deltaZeroDistortionSet_iff {F : FiniteStepClosure S} {Δ : ℕ}
 
 theorem deltaZeroDistortionSet_subset (F : FiniteStepClosure S) (Δ : ℕ) (S_O S_hat : Finset S)
     (s : S) : deltaZeroDistortionSet F Δ S_O S_hat s ⊆ S_hat := by
-  rw [deltaZeroDistortionSet_def]; exact filter_subset _ _
+  rw [deltaZeroDistortionSet_def (F := F)]; exact filter_subset _ _
 
 theorem self_mem_deltaZeroDistortionSet {F : FiniteStepClosure S} {Δ : ℕ}
     {S_O S_hat : Finset S} {s : S} (hs : s ∈ S_hat) :
@@ -245,9 +244,9 @@ def IsDeltaCoreDisjoint (F : FiniteStepClosure S) (Δ : ℕ) (S_O S_hat : Finset
 theorem isDeltaCoreDisjoint_def (F : FiniteStepClosure S) (Δ : ℕ) (S_O S_hat : Finset S) :
     IsDeltaCoreDisjoint F Δ S_O S_hat =
       (deltaAtomCore F Δ S_O : Set S).PairwiseDisjoint (deltaZeroDistortionSet F Δ S_O S_hat) := by
-  unfold IsDeltaCoreDisjoint; rfl
+  cases F; unfold IsDeltaCoreDisjoint; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isDeltaCoreDisjoint_iff {F : FiniteStepClosure S} {Δ : ℕ} {S_O S_hat : Finset S} :
     IsDeltaCoreDisjoint F Δ S_O S_hat ↔
       ∀ a₁ ∈ deltaAtomCore F Δ S_O, ∀ a₂ ∈ deltaAtomCore F Δ S_O, a₁ ≠ a₂ →
@@ -278,7 +277,7 @@ theorem rateDepthDistortion_def (F : FiniteStepClosure S) (S_O S_hat : Finset S)
     (Δ : ℕ) (D : ℝ) :
     rateDepthDistortion F S_O S_hat P_O Δ D =
       rateDistortion S_hat (deltaClosureDistortion F Δ S_O) P_O D := by
-  unfold rateDepthDistortion; rfl
+  cases F; unfold rateDepthDistortion; rfl
 
 /-- Extended-real rate–depth–distortion function
 `R_{\mathrm{sem}}(D, Δ; d_{\Cn}^Δ, P_O) ∈ EReal`. -/
@@ -290,7 +289,7 @@ theorem rateDepthDistortionEReal_def (F : FiniteStepClosure S) (S_O S_hat : Fins
     (P_O : PMF S) (Δ : ℕ) (D : ℝ) :
     rateDepthDistortionEReal F S_O S_hat P_O Δ D =
       rateDistortionEReal S_hat (deltaClosureDistortion F Δ S_O) P_O D := by
-  unfold rateDepthDistortionEReal; rfl
+  cases F; unfold rateDepthDistortionEReal; rfl
 
 /-- When `deltaSourceMass P_O F Δ S_O = 0`, every test channel has zero expected `Δ`-step closure
 distortion under `P_O`. -/

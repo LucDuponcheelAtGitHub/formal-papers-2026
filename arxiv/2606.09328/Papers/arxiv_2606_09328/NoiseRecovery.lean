@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pauliina Ilmonen, Milla Laurikkala, Enrica
    Pirozzi, Luigia Caputo, Lauri Viitasaari, "Parameter estimation in generalized fractional
-   neuronal models", arXiv:2606.09328, https://arxiv.org/abs/2606.09328. Original paper
+   neuronal models", arXiv:2606.09328 (v1), https://arxiv.org/abs/2606.09328. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,11 +24,11 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Latent Noise Reconstruction Error Bounds and Two-Step Plug-in Consistency
 
-Formalizes Section 2.2 (Theorem 2.4 `\label{thm:noise-error}`) of Ilmonen, Laurikkala, Pirozzi,
+Formalizes Section 2 (Theorem 2.4, `manuscript-final.tex:372-379`) of Ilmonen, Laurikkala, Pirozzi,
 Caputo, and Viitasaari, *Parameter estimation in generalized fractional neuronal models*
 (`arXiv:2606.09328v1`):
 
-1. **Exact error decompositions (`\eqref{etaapprox}`)**: algebraic decompositions of both the
+1. **Exact error decompositions (Eq. (2.15))**: algebraic decompositions of both the
    drift-compensated noise estimator `hatEtaCorrected` and the paper's proxy `hatEtaProxy` on
    `(0, T]` into the Mittag-Leffler eigenmode discrepancy, the drift-mismatch convolution term,
    and the fractional-order perturbation
@@ -39,11 +39,11 @@ Caputo, and Viitasaari, *Parameter estimation in generalized fractional neuronal
    - \hat A E_{\hat\alpha}(\hat A t^{\hat\alpha}) \rvert \le C ((1 + \log T)
    \lvert \alpha - \hat\alpha \rvert + \lvert A - \hat A \rvert)$ on $t \in [1, T]$ in the
    dissipative regime $A, \hat A \le A_0 < 0$.
-3. **Uniform noise reconstruction error bound (Theorem 2.4 `\label{thm:noise-error}`)**:
+3. **Uniform noise reconstruction error bound (Theorem 2.4)**:
    quantitative supremum bound on $[1, T]$ for `hatEtaCorrected` (with constant independent of $T$,
    $\eta$, $\hat\alpha$, $\hat A$, and $t$), together with the companion bound for `hatEtaProxy`
-   and a compiling counterexample showing that the literal bound without the drift-compensation
-   term $-\hat A \tilde V_t$ fails when $A \ne 0$ and $\eta \ne 0$.
+   and a compiling counterexample (`η(0) = 0`) showing that the literal bound without the
+   drift-compensation term $-\hat A \tilde V_t$ fails when $A \ne 0$ and $\eta \ne 0$.
 4. **Two-step plug-in consistency**: combining Theorem 2.3 (`tendsto_hatAlpha_nhdsWithin_zero`,
    `tendsto_hatA_nhdsWithin_zero`) with Theorem 2.4 proves uniform convergence of
    `hatEtaCorrected (hatAlpha V δ) (hatA V δ) V` to $\eta$ on $[1, T]$ as $\delta \to 0^+$
@@ -52,15 +52,15 @@ Caputo, and Viitasaari, *Parameter estimation in generalized fractional neuronal
 ## Main declarations
 
 * `Papers.arxiv_2606_09328.hatEtaCorrected_sub_eq`,
-  `Papers.arxiv_2606_09328.hatEtaProxy_sub_eq`: exact error decompositions (`\eqref{etaapprox}`).
+  `Papers.arxiv_2606_09328.hatEtaProxy_sub_eq`: exact error decompositions (Eq. (2.15)).
 * `Papers.arxiv_2606_09328.mittagLeffler_eigenmode_diff_eq`,
   `Papers.arxiv_2606_09328.exists_abs_mittagLeffler_eigenmode_diff_le`: $J_1 + J_2 + J_3 + J_4$
   eigenmode decomposition and uniform bound on $[1, T]$.
 * `Papers.arxiv_2606_09328.norm_hatEtaCorrected_sub_le`,
   `Papers.arxiv_2606_09328.norm_hatEtaProxy_sub_le`: Theorem 2.4 uniform noise reconstruction
   error bounds on $[1, T]$.
-* `Papers.arxiv_2606_09328.hatEtaProxy_erratum_counterexample`: counterexample to the literal
-  drift-uncompensated proxy bound when $A \ne 0$ and $\eta \equiv 1$.
+* `Papers.arxiv_2606_09328.hatEtaProxy_erratum_counterexample`: counterexample (satisfying
+  `η 0 = 0`) to the literal drift-uncompensated proxy bound when $A \ne 0$.
 * `Papers.arxiv_2606_09328.twoStep_noiseRecovery_consistency`,
   `Papers.arxiv_2606_09328.fbm_twoStep_noiseRecovery_consistency`: two-step small-time plug-in
   consistency of latent noise reconstruction on $[1, T]$.
@@ -68,16 +68,16 @@ Caputo, and Viitasaari, *Parameter estimation in generalized fractional neuronal
 ## Source correspondence
 
 * `manuscript-final.tex` (`arXiv:2606.09328v1`):
-  - Eq. `\eqref{etaapprox}` (lines 386–394): `hatEtaCorrected_sub_eq`, `hatEtaProxy_sub_eq`.
-  - Eigenmode decomposition $J_1 + J_2 + J_3 + J_4$ (lines 430–484):
+  - Eq. (2.15) (`manuscript-final.tex:386-394`): `hatEtaCorrected_sub_eq`, `hatEtaProxy_sub_eq`.
+  - Eigenmode decomposition $J_1 + J_2 + J_3 + J_4$ (`manuscript-final.tex:430-484`):
     `mittagLeffler_eigenmode_diff_eq`, `exists_abs_mittagLeffler_eigenmode_diff_le`.
-  - Theorem 2.4 `\label{thm:noise-error}` (lines 372–389): `norm_hatEtaCorrected_sub_le`,
+  - Theorem 2.4 (`manuscript-final.tex:372-389`): `norm_hatEtaCorrected_sub_le`,
     `norm_hatEtaProxy_sub_le`, `hatEtaProxy_erratum_counterexample`,
     `twoStep_noiseRecovery_consistency`, `fbm_twoStep_noiseRecovery_consistency`.
 
 ## Formalization Notes
 
-* In `\eqref{etaapprox}` and Theorem 2.4 (`\label{thm:noise-error}`, lines 372–389), omitting the
+* In Eq. (2.15) and Theorem 2.4 (`manuscript-final.tex:372-389`), omitting the
   drift term $-\hat A \tilde V_t$ from `hatEtaProxy` leaves an uncancelled
   $A (\mathcal{K}_{\alpha, A} \eta)(t)$ residual (`hatEtaProxy_sub_eq`,
   `hatEtaProxy_erratum_counterexample`). Subtracting $\hat A \tilde V_t$ (`hatEtaCorrected`)
@@ -87,7 +87,7 @@ Caputo, and Viitasaari, *Parameter estimation in generalized fractional neuronal
   $\lvert A - \hat A \rvert \le 1$, $\lvert \hat\alpha - \alpha \rvert \log T \le 1$.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped NNReal Real Topology
@@ -170,7 +170,7 @@ private lemma holderOnWith_clamp_right {T : ℝ} {C : ℝ≥0} {γ : ℝ≥0} {�
   · rw [min_eq_right hxT, min_eq_right hyT]
     exact ⟨neg_abs_le _, le_abs_self _⟩
 
-/-- **Exact noise-recovery error identity for `hatEtaCorrected`** (`\eqref{etaapprox}` with drift
+/-- **Exact noise-recovery error identity for `hatEtaCorrected`** (Eq. (2.15) with drift
 compensation): for `0 < α < H ≤ 1`, `0 < αHat < H`, `A < 0`, `η 0 = 0`, and
 `HolderOnWith Cη H η (Icc 0 T)`, on `(0, T]` the error `hatEtaCorrected αHat AHat V t - η t` splits
 into the Mittag-Leffler eigenmode discrepancy, the drift-mismatch convolution term
@@ -455,7 +455,7 @@ end EigenmodeSensitivity
 
 section Theorem24
 
-/-- **Uniform noise reconstruction error bound (Theorem 2.4 `\label{thm:noise-error}`)**:
+/-- **Uniform noise reconstruction error bound (Theorem 2.4, `manuscript-final.tex:372-379`)**:
 let `0 < α₀ ≤ α ≤ α₁ < H ≤ 1`, `A ≤ A₀ < 0`. There exists a constant `K > 0` depending only on
 `α, α₀, α₁, A, A₀, H` such that for every horizon `T ≥ 1`, every `H`-Hölder forcing `η` on `[0, T]`
 with `η 0 = 0` and Hölder constant `Cη`, every parameter pair `(αHat, AHat)` in the local
@@ -763,40 +763,76 @@ theorem norm_hatEtaProxy_sub_le {α α₀ α₁ A A₀ : ℝ} {H : ℝ≥0}
         have hinv_nn : 0 ≤ 1 / (-A) := by positivity
         nlinarith
 
-/-- **Source erratum counterexample for the literal `hatEtaProxy` bound in Theorem 2.4**:
-at $\alpha = 1/2$, $A = -1 < 0$, $H = 3/4 \in (\alpha, 1)$, $T = 2 > 1$, constant forcing
-$\eta(t) \equiv 1$ ($C^\eta_T = 0$), and exact parameters $(\hat\alpha, \hat A) = (\alpha, A)$,
+/-- **Discrepancy counterexample for the literal `hatEtaProxy` bound in Theorem 2.4**:
+at $\alpha = 1/2$, $A = -1 < 0$, $H = 3/4 \in (\alpha, 1)$, $T = 2 > 1$, admissible linear forcing
+$\eta(t) = t$ ($\eta(0) = 0$, $C^\eta_T = 2$, realized by $\mathrm{d}\eta_t = \mathrm{d}G_t$ with
+stationary-increment $G_t = t$), and exact parameters $(\hat\alpha, \hat A) = (\alpha, A)$,
 the literal Theorem 2.4 upper bound evaluates to $0$ for every constant $K > 0$, whereas
-$\lvert \hat\eta_{\mathrm{proxy}}(2) - \eta(2) \rvert = (\mathcal{K}_{1/2, -1} 1)(2) > 0$. -/
+$\lvert \hat\eta_{\mathrm{proxy}}(2) - \eta(2) \rvert = (\mathcal{K}_{1/2, -1} \eta)(2) > 0$. -/
 theorem hatEtaProxy_erratum_counterexample :
     let α : ℝ := 1 / 2
     let A : ℝ := -1
     let H : ℝ≥0 := (3 : ℝ≥0) / 4
-    let Cη : ℝ≥0 := 0
+    let Cη : ℝ≥0 := 2
     let T : ℝ := 2
-    let η : ℝ → ℝ := fun _ ↦ 1
-    0 < α ∧ α < (H : ℝ) ∧ (H : ℝ) < 1 ∧ A < 0 ∧ 1 < T ∧
+    let η : ℝ → ℝ := fun t ↦ t
+    0 < α ∧ α < (H : ℝ) ∧ (H : ℝ) < 1 ∧ A < 0 ∧ 1 < T ∧ η 0 = 0 ∧
       HolderOnWith Cη H η (Icc 0 T) ∧
+      (∃ (P : Measure ℝ) (_ : IsProbabilityMeasure P) (G : ℝ≥0 → ℝ → ℝ),
+        HasStationaryIncrements G P ∧
+        ∀ ω, EqOn (fractionalNeuronalNoiseReal 0 0 1 G ω) η (Icc 0 T)) ∧
       ∀ K : ℝ,
         K * (max 1 (Cη : ℝ) * T ^ ((H : ℝ) - α) * Real.log T * |α - α| + |A - A|) <
           |hatEtaProxy α A (fractionalNeuronalState α A η) 2 - η 2| := by
   dsimp only
-  have hhol : HolderOnWith (0 : ℝ≥0) ((3 : ℝ≥0) / 4) (fun _ : ℝ ↦ (1 : ℝ)) (Icc 0 2) :=
-    HolderOnWith.of_dist_le fun x _ y _ ↦ by simp
-  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, hhol, fun K ↦ ?_⟩
+  have hhol_of : ∀ M : ℝ, 0 ≤ M →
+      HolderOnWith (Real.toNNReal (max M 1)) ((3 : ℝ≥0) / 4) (fun t : ℝ ↦ t) (Icc 0 M) := by
+    intro M hM
+    refine HolderOnWith.of_dist_le fun x hx y hy ↦ ?_
+    rcases eq_or_ne x y with rfl | hne
+    · simp
+    · have hd_pos : 0 < dist x y := dist_pos.mpr hne
+      have hd_le : dist x y ≤ max M 1 := by
+        rw [Real.dist_eq, abs_le]
+        constructor <;> linarith [hx.1, hx.2, hy.1, hy.2, le_max_left M 1]
+      have hpow : (dist x y) ^ (1 / 4 : ℝ) ≤ max M 1 := by
+        calc (dist x y) ^ (1 / 4 : ℝ) ≤ (max M 1) ^ (1 / 4 : ℝ) :=
+              Real.rpow_le_rpow hd_pos.le hd_le (by norm_num)
+          _ ≤ (max M 1) ^ (1 : ℝ) :=
+              Real.rpow_le_rpow_of_exponent_le (le_max_right M 1) (by norm_num)
+          _ = max M 1 := Real.rpow_one _
+      calc dist x y = (dist x y) ^ (1 / 4 : ℝ) * (dist x y) ^ (3 / 4 : ℝ) := by
+            rw [← Real.rpow_add hd_pos]; norm_num
+        _ ≤ (Real.toNNReal (max M 1) : ℝ) * (dist x y) ^ (((3 : ℝ≥0) / 4 : ℝ≥0) : ℝ) := by
+            rw [Real.coe_toNNReal _ (le_trans zero_le_one (le_max_right M 1))]
+            push_cast
+            exact mul_le_mul_of_nonneg_right hpow (Real.rpow_nonneg hd_pos.le _)
+  have hhol : HolderOnWith (2 : ℝ≥0) ((3 : ℝ≥0) / 4) (fun t : ℝ ↦ t) (Icc 0 2) := by
+    simpa [show Real.toNNReal (max (2 : ℝ) 1) = 2 by norm_num] using hhol_of 2 (by norm_num)
+  have hrealize : ∃ (P : Measure ℝ) (_ : IsProbabilityMeasure P) (G : ℝ≥0 → ℝ → ℝ),
+      HasStationaryIncrements G P ∧
+      ∀ ω, EqOn (fractionalNeuronalNoiseReal 0 0 1 G ω) (fun t ↦ t) (Icc 0 2) := by
+    refine ⟨volume.restrict (Icc (0 : ℝ) 1), ⟨by simp⟩, fun t _ ↦ (t : ℝ),
+      fun n h s t ↦ ?_, fun ω t ht ↦ ?_⟩
+    · congr 1; ext ω i; push_cast; ring
+    · rw [fractionalNeuronalNoiseReal_def, fractionalNeuronalNoise_apply]
+      simp [Real.coe_toNNReal t ht.1]
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, rfl, hhol, hrealize,
+    fun K ↦ ?_⟩
   simp only [sub_self, abs_zero, mul_zero, add_zero]
-  have hhol3 : HolderOnWith (0 : ℝ≥0) ((3 : ℝ≥0) / 4) (fun _ : ℝ ↦ (1 : ℝ)) (Icc 0 3) :=
-    HolderOnWith.of_dist_le fun x _ y _ ↦ by simp
+  have hhol3 : HolderOnWith (3 : ℝ≥0) ((3 : ℝ≥0) / 4) (fun t : ℝ ↦ t) (Icc 0 3) := by
+    simpa [show Real.toNNReal (max (3 : ℝ) 1) = 3 by norm_num] using hhol_of 3 (by norm_num)
   have hproxy := hatEtaProxy_true_params (α := 1 / 2) (A := -1) (T := 3) (t := 2)
     (by norm_num) (by norm_num) (by norm_num) hhol3 ⟨by norm_num, by norm_num⟩
-  rw [hproxy, show (-1 : ℝ) * mittagLefflerConv (1 / 2) (-1) (fun _ ↦ 1) 2 + 1 - 1 =
-      -(mittagLefflerConv (1 / 2) (-1) (fun _ ↦ 1) 2) by ring, abs_neg]
+  rw [hproxy, show (-1 : ℝ) * mittagLefflerConv (1 / 2) (-1) (fun t ↦ t) 2 + 2 - 2 =
+      -(mittagLefflerConv (1 / 2) (-1) (fun t ↦ t) 2) by ring, abs_neg]
   rw [mittagLefflerConv_eq_reverse]
   have hint_pos : 0 < ∫ s in Ioo (0 : ℝ) 2,
-      s ^ ((1 / 2 : ℝ) - 1) * Real.mittagLeffler (1 / 2) (1 / 2) ((-1) * s ^ (1 / 2 : ℝ)) * 1 := by
+      s ^ ((1 / 2 : ℝ) - 1) * Real.mittagLeffler (1 / 2) (1 / 2) ((-1) * s ^ (1 / 2 : ℝ)) *
+        (2 - s) := by
     have hint_on : IntegrableOn (fun s : ℝ ↦
-        s ^ ((1 / 2 : ℝ) - 1) * Real.mittagLeffler (1 / 2) (1 / 2) ((-1) * s ^ (1 / 2 : ℝ)) * 1)
-        (Ioo 0 2) := by
+        s ^ ((1 / 2 : ℝ) - 1) * Real.mittagLeffler (1 / 2) (1 / 2) ((-1) * s ^ (1 / 2 : ℝ)) *
+          (2 - s)) (Ioo 0 2) := by
       have hcont : ContinuousOn (fun s : ℝ ↦
           Real.mittagLeffler (1 / 2) (1 / 2) ((-1) * s ^ (1 / 2 : ℝ))) (Icc 0 2) :=
         (Real.contDiff_mittagLeffler (by norm_num) _).continuous.comp_continuousOn
@@ -807,37 +843,43 @@ theorem hatEtaProxy_erratum_counterexample :
       have hrpow : IntegrableOn (fun s : ℝ ↦ s ^ ((1 / 2 : ℝ) - 1)) (Ioo 0 2) :=
         (intervalIntegrable_iff_integrableOn_Ioo_of_le (by norm_num)).mp
           (intervalIntegral.intervalIntegrable_rpow' (by norm_num))
-      refine (hrpow.const_mul (max M 0)).mono'
+      refine (hrpow.const_mul (max M 0 * 2)).mono'
         (((measurable_id.pow_const ((1 / 2 : ℝ) - 1)).mul
           ((Real.contDiff_mittagLeffler (by norm_num) _).continuous.measurable.comp
-            (measurable_const.mul (measurable_id.pow_const (1 / 2 : ℝ))))).mul_const
-          (1 : ℝ)).aestronglyMeasurable ?_
+            (measurable_const.mul (measurable_id.pow_const (1 / 2 : ℝ))))).mul
+          (measurable_const.sub measurable_id)).aestronglyMeasurable ?_
       filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
-      rw [Real.norm_eq_abs, abs_mul, abs_one, mul_one, abs_mul,
-        abs_of_pos (Real.rpow_pos_of_pos hs.1 _), mul_comm]
-      exact mul_le_mul_of_nonneg_right
-        ((hM s (Ioo_subset_Icc_self hs)).trans (le_max_left M 0))
-        (Real.rpow_nonneg hs.1.le ((1 / 2 : ℝ) - 1))
+      have h2s : |2 - s| ≤ 2 := by rw [abs_le]; constructor <;> linarith [hs.1, hs.2]
+      rw [Real.norm_eq_abs, abs_mul, abs_mul,
+        abs_of_pos (Real.rpow_pos_of_pos hs.1 _)]
+      calc s ^ ((1 / 2 : ℝ) - 1) *
+              |Real.mittagLeffler (1 / 2) (1 / 2) ((-1) * s ^ (1 / 2 : ℝ))| * |2 - s|
+          ≤ s ^ ((1 / 2 : ℝ) - 1) * (max M 0) * 2 :=
+            mul_le_mul
+              (mul_le_mul_of_nonneg_left ((hM s (Ioo_subset_Icc_self hs)).trans (le_max_left M 0))
+                (Real.rpow_nonneg hs.1.le ((1 / 2 : ℝ) - 1)))
+              h2s (abs_nonneg _) (mul_nonneg (Real.rpow_nonneg hs.1.le _) (le_max_right M 0))
+        _ = max M 0 * 2 * s ^ ((1 / 2 : ℝ) - 1) := by ring
     have hpos_ae : ∀ᵐ s ∂(volume.restrict (Ioo (0 : ℝ) 2)),
         0 < s ^ ((1 / 2 : ℝ) - 1) *
-          Real.mittagLeffler (1 / 2) (1 / 2) ((-1) * s ^ (1 / 2 : ℝ)) * 1 := by
+          Real.mittagLeffler (1 / 2) (1 / 2) ((-1) * s ^ (1 / 2 : ℝ)) * (2 - s) := by
       filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
       have hml_p : 0 < Real.mittagLeffler (1 / 2) (1 / 2) ((-1) * s ^ (1 / 2 : ℝ)) := by
         rw [show (-1 : ℝ) * s ^ (1 / 2 : ℝ) = -(1 * s ^ (1 / 2 : ℝ)) by ring]
         exact Real.mittagLeffler_neg_pos (by norm_num) (by norm_num) le_rfl
           (mul_nonneg zero_le_one (Real.rpow_nonneg hs.1.le (1 / 2 : ℝ)))
-      exact mul_pos (mul_pos (Real.rpow_pos_of_pos hs.1 _) hml_p) zero_lt_one
+      exact mul_pos (mul_pos (Real.rpow_pos_of_pos hs.1 _) hml_p) (sub_pos.mpr hs.2)
     exact (setIntegral_pos_iff_support_of_nonneg_ae (hpos_ae.mono fun _ h ↦ h.le) hint_on).mpr (by
       have hsub : Ioo (0 : ℝ) 2 ⊆ Function.support (fun s : ℝ ↦
           s ^ ((1 / 2 : ℝ) - 1) *
-            Real.mittagLeffler (1 / 2) (1 / 2) ((-1) * s ^ (1 / 2 : ℝ)) * 1) ∩
+            Real.mittagLeffler (1 / 2) (1 / 2) ((-1) * s ^ (1 / 2 : ℝ)) * (2 - s)) ∩
             Ioo 0 2 := fun s hs ↦ by
         refine ⟨?_, hs⟩
         have hml_p : 0 < Real.mittagLeffler (1 / 2) (1 / 2) ((-1) * s ^ (1 / 2 : ℝ)) := by
           rw [show (-1 : ℝ) * s ^ (1 / 2 : ℝ) = -(1 * s ^ (1 / 2 : ℝ)) by ring]
           exact Real.mittagLeffler_neg_pos (by norm_num) (by norm_num) le_rfl
             (mul_nonneg zero_le_one (Real.rpow_nonneg hs.1.le (1 / 2 : ℝ)))
-        exact (mul_pos (mul_pos (Real.rpow_pos_of_pos hs.1 _) hml_p) zero_lt_one).ne'
+        exact (mul_pos (mul_pos (Real.rpow_pos_of_pos hs.1 _) hml_p) (sub_pos.mpr hs.2)).ne'
       exact lt_of_lt_of_le (by norm_num [Real.volume_Ioo]) (measure_mono hsub))
   rw [abs_of_pos hint_pos]
   exact hint_pos

@@ -27,7 +27,7 @@ import TauCeti.FieldTheory.FunctionField.RiemannRoch.Genus
 
 This module formalizes the genus-one `|6 P_∞|` Stöhr embedding tuple
 `(1 : x : x² : x³ : y : x y)` into `ℙ⁵` and its `4 × 6` linear projection `ρ : ℙ⁵ ⇢ ℙ³`
-(`\eqref{eq:matrixM}` with zero coefficient on `Z = x y`) factoring `mainTuple` in Section 3.2
+(Equation (9) with zero coefficient on `Z = x y`) factoring `mainTuple` in Section 3.2
 of Hilario, Salomão, and Martins (arXiv:2609.22557v3):
 
 * `stohrTupleG1` and its Riemann–Roch basis properties for `L(6 P_∞)`
@@ -59,6 +59,7 @@ section StohrTupleG1
 
 /-- Stöhr's `g = 1` embedding tuple `(1, x, x², x³, y, x y)` of length `6` in `F`, forming a
 basis of `L(6 P_∞)` in Section 3.2. -/
+@[nolint defsWithUnderscore]
 def stohrTupleG1 (k : Type u) {F : Type u} [Field k] [Field F] [Algebra (RatFunc k) F]
     (y : F) : Fin 6 → F :=
   ![1, coordX k F, coordX k F ^ 2, coordX k F ^ 3, y, coordX k F * y]
@@ -263,8 +264,9 @@ section ProjectionMatrixG1
 
 variable {k : Type u} {k₂ : Type u₂} [Field k] [Finite k] [Field k₂] [Algebra k k₂]
 
-/-- The `4 × 6` linear projection matrix `M` (`\eqref{eq:matrixM}`) for `g = 1`, mapping
+/-- The `4 × 6` linear projection matrix `M` (Equation (9)) for `g = 1`, mapping
 `(X₀ : X₁ : X₂ : X₃ : Y : Z)` to `(U : W : T : S)` with zero coefficient on `Z = x y`. -/
+@[nolint defsWithUnderscore]
 def projectionMatrixMG1 (hfin : Module.finrank k k₂ = 2) {α : k₂}
     (hα : α ∉ Set.range (algebraMap k k₂)) (β : k₂) : Matrix (Fin 4) (Fin 6) k :=
   Matrix.of

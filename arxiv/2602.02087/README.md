@@ -44,7 +44,30 @@ Regret Minimization in Combinatorial Bandits* (`arXiv:2602.02087v1`).
   `minEigenvalue_mSetUniformPMF_ge` (`ComBCPExternal.lean`), `swapComBCP_mSet_noSwapRegret`, and
   `swapComBCP_mSet_anytime` (`ComBCP.lean`).
 
-### 2. Mixing Penalty Power in Proposition 3.11
+### 2. Unprojected Initialization $q_1 = [1/d, \dots, 1/d] \notin \mathcal{P}$ in Algorithm 2
+
+- **Compiled location**: `5-combcp.tex:9, 17` (Algorithm 2), `5-combcp.tex:98–100` (Theorem 3.9),
+  and `main_result.tex:8–12` (Theorem 4.1).
+- **Note**: Algorithm 2 initializes $q_{k,l,1} = [1/d, \dots, 1/d]$ without projecting onto
+  $\mathcal{P}$ and immediately applies Carathéodory decomposition
+  $m q_{k,l,1} = \sum_{M \in \mathcal{A}} \widetilde{p}_{k,l,1}(M) M$, which requires
+  $[1/d, \dots, 1/d] \in \mathcal{P}$. Even for full-rank uniform combinatorial action sets
+  admitting an exact barycentric spanner and satisfying John's eigenvalue condition
+  $\exists \mu',\, 1/d \le \lambda_{\min}(\Sigma(\mu'))$, $[1/d, \dots, 1/d]$ can lie outside
+  $\mathcal{P}$.
+- **Compiling counterexample**:
+  `Papers.arxiv_2602_02087.exists_uniformCombActionSet_john_inv_dim_not_mem_polytope`
+  (`Papers/arxiv_2602_02087/ComBCPCounterexample.lean`) constructs an explicit $d = 10, m = 4$
+  uniform combinatorial action set satisfying full span, $1$-approximate barycentric spanner
+  existence, and $\exists \mu',\, 1/10 \le \lambda_{\min}(\Sigma(\mu'))$, while
+  $[1/10, \dots, 1/10] \notin \mathcal{P}$.
+- **Formalized statements**: `thm_combcp_no_regret` (`ComBCPExternal.lean`) and
+  `swapComBCP_noSwapRegret` (`ComBCP.lean`) surface `hq₀_mem` explicitly;
+  `thm_combcp_no_regret_general` supports arbitrary strictly positive
+  $q_0 \in \mathcal{P}$ with entry lower bound $c_0$, and `inv_dim_mem_scaledActionPolytope_mSetActions`
+  / `swapComBCP_mSet_noSwapRegret` discharge `hq₀_mem` unconditionally for $m$-sets.
+
+### 3. Mixing Penalty Power in Proposition 3.11
 
 - **Compiled location**: `5-combcp.tex:119–124` (Proposition 3.11).
 - **Note**: In the main body, Proposition 3.11 bounds the external regret of
@@ -68,7 +91,7 @@ Regret Minimization in Combinatorial Bandits* (`arXiv:2602.02087v1`).
   `lazyIntervalExternalRegret_combcp_eq` and the sharp inequality with mixing penalty $+\gamma H^k$
   (`γ * (H : ℝ) ^ k.1 * (H : ℝ)` in 0-indexed `k : Fin K`, matching `appendix.tex:576`).
 
-### 3. Intermediate Quadratic-Form Step in the Variance Analyses
+### 4. Intermediate Quadratic-Form Step in the Variance Analyses
 
 - **Compiled location**: `appendix.tex:468` (proof of Lemma F.4 / Lemma 3.14) and
   `appendix.tex:827` (proof of Lemma G.2).
@@ -101,18 +124,20 @@ Regret Minimization in Combinatorial Bandits* (`arXiv:2602.02087v1`).
   remain true (and in `Lazy-ComBand`, `lazyComBand_aggEstReward_sq_dotProduct_le_sharp` saves a
   factor of $m^2$ over Lemma G.2(3), yielding the $m d$ factor used in Lemma G.2 / Theorem G.4).
 
-### 4. Action-Set Cardinality Edge Case ($m = 1$) in `Lazy-ComBand` and `Swap-ComBand`
+### 5. Action-Set Cardinality Edge Case ($m = 1$) in `Lazy-ComBand` and `Swap-ComBand`
 
-- **Compiled location**: Appendix G, Theorem G.4 and Theorem G.5 (`appendix.tex`).
+- **Compiled location**: Appendix G, Theorem G.4 and Theorem G.5 (`appendix.tex:916`).
 - **Note**: The `Lazy-ComBand` and `Swap-ComBand` regret bounds use $|\mathcal{A}| \le d^m$ to
   bound $\log |\mathcal{A}| \le m \log d$. For a general combinatorial action set
   $\mathcal{A} \subseteq \{0, 1\}^d$ with $\|M\|_1 \le m$, if $m = 1$ and $\mathcal{A}$ contains
   both the zero vector $0$ and all $d$ standard basis vectors, then $|\mathcal{A}| = d + 1 > d^1$
-  (in general, `card_le_pow_add_one_of_isCombActionSet` establishes $|\mathcal{A}| \le d^m + 1$).
-  Requiring either that every action is nonzero (`hnonzero : ∀ M ∈ A, M ≠ 0`, which holds
-  automatically for uniform action sets with $\|M\|_1 = m \ge 1$) or that $2 \le m$ ensures
-  $|\mathcal{A}| \le d^m$ (`card_le_pow_of_isCombActionSet_nonzero` and
-  `card_le_pow_of_isCombActionSet_two_le` in `Papers/arxiv_2602_02087/ComBandCore.lean`).
+  (witnessed at $d = 2, m = 1$ by `exists_isCombActionSet_one_card_gt_pow` in
+  `ComBCPCounterexample.lean`; in general, `card_le_pow_add_one_of_isCombActionSet` establishes
+  $|\mathcal{A}| \le d^m + 1$). Requiring either that every action is nonzero
+  (`hnonzero : ∀ M ∈ A, M ≠ 0`, which holds automatically for uniform action sets with
+  $\|M\|_1 = m \ge 1$) or that $2 \le m$ ensures $|\mathcal{A}| \le d^m$
+  (`card_le_pow_of_isCombActionSet_nonzero` and `card_le_pow_of_isCombActionSet_two_le` in
+  `Papers/arxiv_2602_02087/ComBandCore.lean`).
 - **Formalized statements**: In `Papers/arxiv_2602_02087/ComBand.lean`, Theorem G.4 and
   Theorem G.5 are proved under an explicit cardinality hypothesis
   (`lazyComBand_externalRegret_le_of_card_le`, `swapComBand_combSwapRegret_le_explicit_of_card_le`),
@@ -129,6 +154,16 @@ Regret Minimization in Combinatorial Bandits* (`arXiv:2602.02087v1`).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
+## Conditional Hypotheses
+
+- **Extensive-form swap-regret lower bound (Corollary 4.3)**: The combinatorial bandit
+  swap-regret lower bounds `combSwapRegret_lower_bound_prior` and `combSwapRegret_lower_bound` in
+  `Papers/arxiv_2602_02087/MultiScaleRegret.lean` are conditional on the explicit `: Prop`
+  hypothesis `ProbabilityTheory.DaskalakisExtensiveFormSwapLowerBoundHypothesis` (defined in
+  `PaperLib/Probability/Decision/OnlineRegret/SwapRegret.lean`), representing Theorem 4.1 of the
+  cited unrefereed preprint by Daskalakis, Farina, Golowich, Sandholm, and Zhang
+  (`arXiv:2406.13116`).
+
 ## Mathematical Scope
 
 All results in `Papers/arxiv_2602_02087/` and the supporting `PaperLib` modules are proved
@@ -137,16 +172,15 @@ and zero custom axioms.
 
 Three classes of dependencies and scope boundaries should be noted upfront:
 
-1. **Tightness lower bound (Corollary 4.3)**: The combinatorial bandit
-   swap-regret lower bounds `combSwapRegret_lower_bound_prior` and `combSwapRegret_lower_bound` in
-   `Papers/arxiv_2602_02087/MultiScaleRegret.lean` are conditional on the cited unrefereed
-   preprint hypothesis `ProbabilityTheory.DaskalakisExtensiveFormSwapLowerBoundHypothesis` (defined
-   in `PaperLib/Probability/Decision/OnlineRegret/SwapRegret.lean`), representing Theorem 4.1 of
-   Daskalakis, Farina, Golowich, Sandholm, and Zhang (`arXiv:2406.13116`).
+1. **Tightness lower bound (Corollary 4.3)**: As recorded under `## Conditional Hypotheses`,
+   `combSwapRegret_lower_bound_prior` and `combSwapRegret_lower_bound` are conditional on
+   `ProbabilityTheory.DaskalakisExtensiveFormSwapLowerBoundHypothesis` (`arXiv:2406.13116`).
 2. **Spanner eigenvalue hypothesis and source repairs**: As detailed in
    `## Formalization Notes`, the unrestricted $1 / (4 d^3)$ minimum-eigenvalue bound in
    `5-combcp.tex:61–65` / `appendix.tex:311–352` does not hold without an additional reference
-   exploration hypothesis (`exists_uniformCombActionSet_spanner_minEigenvalue_lt`). General
+   exploration hypothesis (`exists_uniformCombActionSet_spanner_minEigenvalue_lt`), and Algorithm 2's
+   unprojected initialization $q_1 = [1/d,\dots,1/d]$ requires $q_1 \in \mathcal{P}$
+   (`exists_uniformCombActionSet_john_inv_dim_not_mem_polytope`). General
    `Swap-ComBCP` and spanner-based `Swap-ComBand` theorems (`thm_combcp_no_regret`,
    `swapComBCP_noSwapRegret`, `swapComBand_spanner_noSwapRegret`,
    `swapComBand_spanner_anytime_noSwapRegret`) therefore include the John-type condition
@@ -181,7 +215,6 @@ Three classes of dependencies and scope boundaries should be noted upfront:
 
 ### Paper Modules (`Papers/arxiv_2602_02087/`, `namespace Papers.arxiv_2602_02087`)
 
-- [`Papers/arxiv_2602_02087.lean`](Papers/arxiv_2602_02087/): root export module.
 - [`Defs.lean`](Papers/arxiv_2602_02087/Defs.lean): combinatorial binary action sets ($\|M\|_1 \le m$ and $\|M\|_1 = m$),
   convex hull $\mathcal{M}$ and scaled polytope $\mathcal{P}$, `[0, 1]`-bounded oblivious reward
   sequences, causal bandit learners, sequential trajectory `PMF`s, external/swap regret, convex
@@ -219,9 +252,11 @@ Three classes of dependencies and scope boundaries should be noted upfront:
   lower bound $\lambda_{\min}(\Sigma(\mu_{\mathrm{unif}})) \ge 1/d$ and polytope membership
   $[1/d,\dots,1/d] \in \mathcal{P}$.
 - [`ComBCPCounterexample.lean`](Papers/arxiv_2602_02087/ComBCPCounterexample.lean): explicit $\binom{[4]}{2}$
-  counterexample to unmodified Proposition 3.11 (`prop_combcp_counterexample`) and $\binom{[3]}{2}$
+  counterexample to unmodified Proposition 3.11 (`prop_combcp_counterexample`), $\binom{[3]}{2}$
   counterexample to the intermediate variance step at `appendix.tex:468` and `827`
-  (`variance_step_appendix_counterexample`).
+  (`variance_step_appendix_counterexample`), $d = 10, m = 4$ counterexample to unprojected
+  Algorithm 2 initialization (`exists_uniformCombActionSet_john_inv_dim_not_mem_polytope`), and
+  $d = 2, m = 1$ cardinality counterexample (`exists_isCombActionSet_one_card_gt_pow`).
 - [`ComBCP.lean`](Papers/arxiv_2602_02087/ComBCP.lean): `Swap-ComBCP` no-swap-regret theorem (Theorem 4.1 / Theorem F.8),
   explicit $2$-approximate barycentric spanner construction for $m$-sets (`mSetTwoApproxSpanner`),
   and unconditional fixed-horizon and anytime $m$-set swap-regret guarantees.

@@ -1,0 +1,169 @@
+ℹ [8307/8339] Replayed PaperLib.Analysis.Fourier.RieszFourierEnergy
+info: PaperLib/Analysis/Fourier/RieszFourierEnergy.lean:956:27: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [8313/8339] Replayed PaperLib.Analysis.Fourier.LogPotentialPairing
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:176:82: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:183:86: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:239:48: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:243:73: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:283:48: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:287:73: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:440:90: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [8315/8339] Replayed PaperLib.Analysis.Fourier.TrigPolyLift
+info: PaperLib/Analysis/Fourier/TrigPolyLift.lean:1214:47: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [8317/8339] Replayed PaperLib.NumberTheory.Equidistribution.AlgebraicRootEnergy
+info: PaperLib/NumberTheory/Equidistribution/AlgebraicRootEnergy.lean:807:11: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [8321/8339] Replayed PaperLib.NumberTheory.Equidistribution.TorusQuantitative
+info: PaperLib/NumberTheory/Equidistribution/TorusQuantitative.lean:696:24: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/NumberTheory/Equidistribution/TorusQuantitative.lean:789:24: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✔ [8380/8396] Built Papers.arxiv_2610_33631.Defs (9.6s)
+✔ [8382/8396] Built Papers.arxiv_2610_33631.BlaschkeCyclotomic (12s)
+✔ [8384/8396] Built Papers.arxiv_2610_33631.ResidueTwoAndThree (14s)
+✔ [8386/8396] Built Papers.arxiv_2610_33631.SmallMahlerEquidistribution (14s)
+✖ [8388/8396] Building Papers.arxiv_2610_33631.ResidueMinusOne (14s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_33631/ResidueMinusOne.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_33631/ResidueMinusOne.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_33631/ResidueMinusOne.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_33631/ResidueMinusOne.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_33631/ResidueMinusOne.setup.json --json
+error: Papers/arxiv_2610_33631/ResidueMinusOne.lean:24:100: This line exceeds the 100 character limit, please shorten it!
+You can use "string gaps" to format long strings: within a string quotation, using a '\' at the end of a line allows you to continue the string on the following line, removing all intervening whitespace.
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2610_33631/ResidueMinusOne.lean:35:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2610_33631/ResidueMinusOne.lean:269:4: unsolved goals
+case neg
+d : ℕ
+hd : 2 ≤ d
+m : ℤ
+P : ℤ[X]
+hmon : P.Monic
+hdeg : P.natDegree = d
+hrec : IsReciprocal P
+hcong : ∀ (j : ℕ), 1 ≤ j → j ≤ d - 1 → P.coeff j ≡ -1 [ZMOD m]
+R : ℤ[X] := singleClassFamilyPoly d (-1)
+hdvd : ∀ (k : ℕ), m ∣ (P - R).coeff k
+k : ℕ
+hk : k ∉ (P - R).support
+⊢ P.coeff k - R.coeff k = 0
+error: Papers/arxiv_2610_33631/ResidueMinusOne.lean:269:16: This simp argument is unused:
+  notMem_support_iff.mp hk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [8390/8396] Built Papers.arxiv_2610_33631.IrreducibleFamilies (19s)
+✖ [8392/8396] Building Papers.arxiv_2610_33631.SingleResidueClass (23s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_33631/SingleResidueClass.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_33631/SingleResidueClass.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_33631/SingleResidueClass.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_33631/SingleResidueClass.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_33631/SingleResidueClass.setup.json --json
+error: Papers/arxiv_2610_33631/SingleResidueClass.lean:24:100: This line exceeds the 100 character limit, please shorten it!
+You can use "string gaps" to format long strings: within a string quotation, using a '\' at the end of a line allows you to continue the string on the following line, removing all intervening whitespace.
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2610_33631/SingleResidueClass.lean:154:4: unsolved goals
+case refine_2.inr
+m d : ℕ
+P : ℤ[X]
+hdeg : P.natDegree = d
+φ : ℤ →+* ZMod m := Int.castRingHom (ZMod m)
+hmap_rhs : Polynomial.map φ (X ^ d + 1) = X ^ d + 1
+h : ∀ j ≤ d, P.coeff j ≡ (X ^ d + 1).coeff j [ZMOD ↑m]
+j : ℕ
+hj : d < j
+hP0 : P.coeff j = 0
+hX0 : (X ^ d + 1).coeff j = 0
+⊢ 0 = (if j = d then 1 else 0) + ↑((AddMonoidAlgebra.coeff 1) j)
+error: Papers/arxiv_2610_33631/SingleResidueClass.lean:157:17: This simp argument is unused:
+  hX0
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hP0]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2610_33631/SingleResidueClass.lean:284:4: unsolved goals
+case inr
+m : ℕ
+hm : 2 ≤ m
+P : ℤ[X]
+hmon : P.Monic
+hrec : IsReciprocal P
+hnocyc : HasNoCyclotomicFactors P
+d : ℕ := P.natDegree
+hcong : ∀ j ≤ d, P.coeff j ≡ (X ^ d + 1).coeff j [ZMOD ↑m]
+hgt_one : 1 < √(↑m ^ 2 + 1) / 2
+hd2 : 2 ≤ d
+hd1 : 1 ≤ d
+j : ℕ
+hj : d < j
+hP0 : P.coeff j = 0
+hX0 : (X ^ d + 1).coeff j = 0
+⊢ ↑m ∣ (if j = d then 1 else 0) + (AddMonoidAlgebra.coeff 1) j
+error: Papers/arxiv_2610_33631/SingleResidueClass.lean:287:17: This simp argument is unused:
+  hX0
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hP0]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [8394/8396] Built Papers.arxiv_2610_33631.TwoResidueClasses (30s)
+Some required targets logged failures:
+- Papers.arxiv_2610_33631.ResidueMinusOne
+- Papers.arxiv_2610_33631.SingleResidueClass
+error: build failed

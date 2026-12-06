@@ -16,11 +16,15 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Complex.UnivalentDistortion.Nehari
-public import Papers.arxiv_2604_00269.DomainNormalization
-public import Papers.arxiv_2604_00269.ExampleFamily
+public import Papers.arxiv_2604_00269.Defs
 
+import PaperLib.Analysis.Complex.UnivalentDistortion.Nehari
+import Papers.arxiv_2604_00269.DomainNormalization
+import Papers.arxiv_2604_00269.ExampleFamily
 import Papers.arxiv_2604_00269.Lehtinen
+import Papers.arxiv_2604_00269.PunctureDensity
+import Papers.arxiv_2604_00269.PuncturePositivity
+import Papers.arxiv_2604_00269.SphericalInnerRadius
 import TauCeti.Analysis.Complex.Conformal.Moebius
 
 /-!
@@ -39,10 +43,15 @@ strictly under standard Lean axioms.
   omitting a nonempty open set.
 * `Papers.arxiv_2604_00269.remark2_puncture_filling_subset`,
   `Papers.arxiv_2604_00269.remark2_puncture_filling`,
-  `Papers.arxiv_2604_00269.remark2_puncture_harmonicInnerRadius_le`: finite-puncture filling
-  monotonicity $\sigma(\overline{\mathbb{C}} \setminus P_2) \le
-  \sigma(\overline{\mathbb{C}} \setminus P_1)$ for $P_1 \subseteq P_2$ with $|P_1| \ge 3$, its
-  twice-punctured-plane specialization, and the resulting harmonic inner radius bound.
+  `Papers.arxiv_2604_00269.remark2_puncture_harmonicInnerRadius_le`,
+  `Papers.arxiv_2604_00269.remark2_puncture_sphericalInnerRadius_pos`,
+  `Papers.arxiv_2604_00269.remark2_sphericalInnerRadius_compl_zero_one_eq_top`,
+  `Papers.arxiv_2604_00269.remark2_puncture_chain`: finite-puncture filling monotonicity
+  $\sigma(\overline{\mathbb{C}} \setminus P_2) \le \sigma(\overline{\mathbb{C}} \setminus P_1)$
+  for $P_1 \subseteq P_2$ with $|P_1| \ge 3$, strict positivity
+  $0 < \sigma(\overline{\mathbb{C}} \setminus P)$, the twice-punctured-plane evaluation
+  $\sigma(\mathbb{C}_{0,1}) = \top$ under the Section 1 holomorphic definition, and the combined
+  chain $0 < \sigma(\overline{\mathbb{C}} \setminus P) \le \sigma(\mathbb{C}_{0,1})$.
 * `Papers.arxiv_2604_00269.injOn_exampleF_one_closedBall`,
   `Papers.arxiv_2604_00269.injOn_exampleF_one`,
   `Papers.arxiv_2604_00269.harmonicSchwarzianNorm_exampleF_one`,
@@ -55,8 +64,9 @@ strictly under standard Lean axioms.
 * Remark 1 (L194--L196): `sphericalInnerRadius_ball_zero_one`,
   `remark1_sphericalInnerRadius_le_ball`, `remark1_sphericalInnerRadius_le_two`.
 * Remark 2 (L199--L203): `remark2_puncture_filling_subset`, `remark2_puncture_filling`,
-  `remark2_puncture_harmonicInnerRadius_le`.
-* Section 3 (`\label{conj-3/2}`, L226--L242): `injOn_exampleF_one_closedBall`,
+  `remark2_puncture_harmonicInnerRadius_le`, `remark2_puncture_sphericalInnerRadius_pos`,
+  `remark2_sphericalInnerRadius_compl_zero_one_eq_top`, `remark2_puncture_chain`.
+* Section 3 (Conjectures 1--2, L226--L242): `injOn_exampleF_one_closedBall`,
   `injOn_exampleF_one`, `harmonicSchwarzianNorm_exampleF_one`, `conjecture2_implies_conjecture1`.
 -/
 
@@ -212,18 +222,14 @@ private lemma mobius_punctured_chart_innerRadius [DecidableEq (OnePoint ℂ)] [D
   refine ⟨hdom_hyp, ?_⟩
   rw [sphericalInnerRadius_eq_innerRadius_of_chart hD' hinf_not hchart_hyp, hchart_eq]
 
-/-- **General finite-puncture filling monotonicity**: for finite puncture sets
-`P₁ ⊆ P₂` in `OnePoint ℂ` with `3 ≤ P₁.card`, filling in punctures does not decrease the spherical
-inner radius:
-`sphericalInnerRadius ((P₂ : Set (OnePoint ℂ))ᶜ) ≤ sphericalInnerRadius ((P₁ : Set (OnePoint ℂ))ᶜ)`.
--/
-theorem remark2_puncture_filling_subset {P₁ P₂ : Finset (OnePoint ℂ)}
-    (hP₁ : 3 ≤ P₁.card) (hsub : P₁ ⊆ P₂) :
-    sphericalInnerRadius ((P₂ : Set (OnePoint ℂ))ᶜ) ≤
-      sphericalInnerRadius ((P₁ : Set (OnePoint ℂ))ᶜ) := by
-  classical
+private lemma exists_punctured_chart_of_three_le_card [DecidableEq (OnePoint ℂ)]
+    {P : Finset (OnePoint ℂ)} (hP : 3 ≤ P.card) :
+    ∃ a b c d : ℂ, a * d - b * c ≠ 0 ∧
+      ((0 : ℂ) : OnePoint ℂ) ∈ P.image (Complex.mobiusMap d (-b) (-c) a) ∧
+      ((1 : ℂ) : OnePoint ℂ) ∈ P.image (Complex.mobiusMap d (-b) (-c) a) ∧
+      OnePoint.infty ∈ P.image (Complex.mobiusMap d (-b) (-c) a) := by
   obtain ⟨p₁, hp₁, p₂, hp₂, p₃, hp₃, h12, h13, h23⟩ :=
-    exists_three_distinct_of_three_le_card hP₁
+    exists_three_distinct_of_three_le_card hP
   obtain ⟨a, b, c, d, hD, h0, h1, hinf⟩ := Complex.exists_mobius_zero_one_infty_eq h12 h13 h23
   let T : OnePoint ℂ → OnePoint ℂ := Complex.mobiusMap d (-b) (-c) a
   have hTp₁ : T p₁ = ((0 : ℂ) : OnePoint ℂ) := by
@@ -235,9 +241,21 @@ theorem remark2_puncture_filling_subset {P₁ P₂ : Finset (OnePoint ℂ)}
   have hTp₃ : T p₃ = OnePoint.infty := by
     have h := Complex.mobiusMap_inv_left hD OnePoint.infty
     rwa [hinf] at h
-  have h0_P₁ : ((0 : ℂ) : OnePoint ℂ) ∈ P₁.image T := Finset.mem_image.mpr ⟨p₁, hp₁, hTp₁⟩
-  have h1_P₁ : ((1 : ℂ) : OnePoint ℂ) ∈ P₁.image T := Finset.mem_image.mpr ⟨p₂, hp₂, hTp₂⟩
-  have hinf_P₁ : OnePoint.infty ∈ P₁.image T := Finset.mem_image.mpr ⟨p₃, hp₃, hTp₃⟩
+  exact ⟨a, b, c, d, hD, Finset.mem_image.mpr ⟨p₁, hp₁, hTp₁⟩,
+    Finset.mem_image.mpr ⟨p₂, hp₂, hTp₂⟩, Finset.mem_image.mpr ⟨p₃, hp₃, hTp₃⟩⟩
+
+/-- **General finite-puncture filling monotonicity**: for finite puncture sets
+`P₁ ⊆ P₂` in `OnePoint ℂ` with `3 ≤ P₁.card`, filling in punctures does not decrease the spherical
+inner radius:
+`sphericalInnerRadius ((P₂ : Set (OnePoint ℂ))ᶜ) ≤ sphericalInnerRadius ((P₁ : Set (OnePoint ℂ))ᶜ)`.
+-/
+theorem remark2_puncture_filling_subset {P₁ P₂ : Finset (OnePoint ℂ)}
+    (hP₁ : 3 ≤ P₁.card) (hsub : P₁ ⊆ P₂) :
+    sphericalInnerRadius ((P₂ : Set (OnePoint ℂ))ᶜ) ≤
+      sphericalInnerRadius ((P₁ : Set (OnePoint ℂ))ᶜ) := by
+  classical
+  obtain ⟨a, b, c, d, hD, h0_P₁, h1_P₁, hinf_P₁⟩ := exists_punctured_chart_of_three_le_card hP₁
+  let T : OnePoint ℂ → OnePoint ℂ := Complex.mobiusMap d (-b) (-c) a
   have him_sub : P₁.image T ⊆ P₂.image T := Finset.image_subset_image hsub
   obtain ⟨hhyp₁, heq₁⟩ := mobius_punctured_chart_innerRadius hD h0_P₁ h1_P₁ hinf_P₁
   obtain ⟨_, heq₂⟩ :=
@@ -276,22 +294,8 @@ theorem remark2_puncture_filling {P : Finset (OnePoint ℂ)} (hP : 3 ≤ P.card)
     sphericalInnerRadius ((P : Set (OnePoint ℂ))ᶜ) ≤
       sphericalInnerRadius (((↑) : ℂ → OnePoint ℂ) '' ({(0 : ℂ), 1}ᶜ : Set ℂ)) := by
   classical
-  obtain ⟨p₁, hp₁, p₂, hp₂, p₃, hp₃, h12, h13, h23⟩ :=
-    exists_three_distinct_of_three_le_card hP
-  obtain ⟨a, b, c, d, hD, h0, h1, hinf⟩ := Complex.exists_mobius_zero_one_infty_eq h12 h13 h23
+  obtain ⟨a, b, c, d, hD, h0_P, h1_P, hinf_P⟩ := exists_punctured_chart_of_three_le_card hP
   let T : OnePoint ℂ → OnePoint ℂ := Complex.mobiusMap d (-b) (-c) a
-  have hTp₁ : T p₁ = ((0 : ℂ) : OnePoint ℂ) := by
-    have h := Complex.mobiusMap_inv_left hD ((0 : ℂ) : OnePoint ℂ)
-    rwa [h0] at h
-  have hTp₂ : T p₂ = ((1 : ℂ) : OnePoint ℂ) := by
-    have h := Complex.mobiusMap_inv_left hD ((1 : ℂ) : OnePoint ℂ)
-    rwa [h1] at h
-  have hTp₃ : T p₃ = OnePoint.infty := by
-    have h := Complex.mobiusMap_inv_left hD OnePoint.infty
-    rwa [hinf] at h
-  have h0_P : ((0 : ℂ) : OnePoint ℂ) ∈ P.image T := Finset.mem_image.mpr ⟨p₁, hp₁, hTp₁⟩
-  have h1_P : ((1 : ℂ) : OnePoint ℂ) ∈ P.image T := Finset.mem_image.mpr ⟨p₂, hp₂, hTp₂⟩
-  have hinf_P : OnePoint.infty ∈ P.image T := Finset.mem_image.mpr ⟨p₃, hp₃, hTp₃⟩
   obtain ⟨_, heq⟩ := mobius_punctured_chart_innerRadius hD h0_P h1_P hinf_P
   let F : Finset ℂ :=
     (P.image T).preimage ((↑) : ℂ → OnePoint ℂ) OnePoint.coe_injective.injOn \ {0, 1}
@@ -311,6 +315,49 @@ theorem remark2_puncture_harmonicInnerRadius_le {P : Finset (OnePoint ℂ)} (hP 
     sphericalHarmonicInnerRadius ((P : Set (OnePoint ℂ))ᶜ) ≤
       sphericalInnerRadius (((↑) : ℂ → OnePoint ℂ) '' ({(0 : ℂ), 1}ᶜ : Set ℂ)) :=
   (sphericalHarmonicInnerRadius_le_sphericalInnerRadius _).trans (remark2_puncture_filling hP)
+
+/-- **Strict positivity for finitely punctured spheres (`L202`):** every sphere with finitely many
+punctures `P : Finset (OnePoint ℂ)` (`3 ≤ P.card`) has strictly positive spherical inner radius
+`0 < sphericalInnerRadius ((P : Set (OnePoint ℂ))ᶜ)`. -/
+theorem remark2_puncture_sphericalInnerRadius_pos {P : Finset (OnePoint ℂ)} (hP : 3 ≤ P.card) :
+    0 < sphericalInnerRadius ((P : Set (OnePoint ℂ))ᶜ) := by
+  classical
+  obtain ⟨a, b, c, d, hD, h0_P, h1_P, hinf_P⟩ := exists_punctured_chart_of_three_le_card hP
+  let T : OnePoint ℂ → OnePoint ℂ := Complex.mobiusMap d (-b) (-c) a
+  obtain ⟨_, heq⟩ := mobius_punctured_chart_innerRadius hD h0_P h1_P hinf_P
+  let F : Finset ℂ :=
+    (P.image T).preimage ((↑) : ℂ → OnePoint ℂ) OnePoint.coe_injective.injOn \ {0, 1}
+  let S : Finset ℂ := ({(0 : ℂ), 1} : Finset ℂ) ∪ F
+  have hS_card : 2 ≤ S.card := by
+    have h01 : ({(0 : ℂ), 1} : Finset ℂ).card = 2 := Finset.card_pair zero_ne_one
+    exact h01 ▸ Finset.card_le_card Finset.subset_union_left
+  have hset : ({(0 : ℂ), 1}ᶜ : Set ℂ) \ (F : Set ℂ) = (S : Set ℂ)ᶜ := by
+    ext z
+    simp only [S, Set.mem_sdiff, Set.mem_compl_iff, Set.mem_insert_iff,
+      Set.mem_singleton_iff, Finset.mem_coe, Finset.mem_union, Finset.mem_insert,
+      Finset.mem_singleton]
+    tauto
+  rw [heq, hset]
+  exact innerRadius_sdiff_finset_pos hS_card
+
+/-- **Exact spherical inner radius of `ℂ \ {0, 1}` under the holomorphic Section 1 definition:**
+every single-valued locally univalent holomorphic function on `ℂ \ {0, 1}` with finite Schwarzian
+norm is a Möbius transformation, so
+`sphericalInnerRadius (((↑) : ℂ → OnePoint ℂ) '' ({(0 : ℂ), 1}ᶜ : Set ℂ)) = ⊤`. -/
+theorem remark2_sphericalInnerRadius_compl_zero_one_eq_top :
+    sphericalInnerRadius (((↑) : ℂ → OnePoint ℂ) '' ({(0 : ℂ), 1}ᶜ : Set ℂ)) = ⊤ := by
+  rw [sphericalInnerRadius_coe_image (Complex.isHyperbolicDomain_compl_pair zero_ne_one),
+    innerRadius_compl_zero_one_eq_top]
+
+/-- **Full Remark 2 puncture chain (`L202`):** for any finite set `P : Finset (OnePoint ℂ)` with at
+least three points,
+`0 < sphericalInnerRadius ((P : Set (OnePoint ℂ))ᶜ)` and
+`sphericalInnerRadius ((P : Set (OnePoint ℂ))ᶜ) ≤ sphericalInnerRadius ((↑) '' ({0, 1}ᶜ))`. -/
+theorem remark2_puncture_chain {P : Finset (OnePoint ℂ)} (hP : 3 ≤ P.card) :
+    0 < sphericalInnerRadius ((P : Set (OnePoint ℂ))ᶜ) ∧
+      sphericalInnerRadius ((P : Set (OnePoint ℂ))ᶜ) ≤
+        sphericalInnerRadius (((↑) : ℂ → OnePoint ℂ) '' ({(0 : ℂ), 1}ᶜ : Set ℂ)) :=
+  ⟨remark2_puncture_sphericalInnerRadius_pos hP, remark2_puncture_filling hP⟩
 
 end Remarks
 

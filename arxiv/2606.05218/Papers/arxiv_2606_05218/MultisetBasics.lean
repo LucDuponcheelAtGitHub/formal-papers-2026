@@ -13,7 +13,6 @@ module
 public import PaperLib.Data.Finsupp.Accumulation
 public import PaperLib.Data.Finsupp.Mass
 public import Mathlib.Data.Fintype.Sum
-public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Multisets and Accumulation (Sections 2 and 3)
@@ -53,28 +52,30 @@ list accumulation `acc : Lst X → NatMlt X` with its monoid homomorphism proper
 ## Source correspondence
 
 - `multiset-counting.tex` (`arXiv:2606.05218v1`):
-  - `\label{MltIntroSec}`, `\label{NatMltNot}`: `NatMlt`, `ket`, `mltSize`, `mltSizeHom`,
-    `natMltLift`, and their algebraic and universal-property identities.
-  - `\label{UrnChartFig}` (with `urn432.png`): `Colour`, `Colour4`, `urnChartExample`,
-    `urnChartExample_bar_heights`, `urnChartExample_size`.
-  - `\label{MltConv}`,
-    `\label{MltAddEqn}`: `ket_add_comm`, `ket_zero_add`, `ket_add_ket`, `mltConv_order`,
-    `mltConv_zero`, `mltAddEqn`.
-  - `\label{UrnAddFig}`: `urnLeft`, `urnRight`, `urnJoin_eq`, `urnJoin_size`.
-  - `\label{ThreeOptionEx}`: `Cand4`, `threeOptionBallot`, `threeOptionVotes`,
-    `threeOptionVotes_allDistinct`, `threeOptionTally`, `threeOptionEx_eq`,
+  - Section 2 (`multiset-counting.tex:206-565`) and Notation 2.2 (`multiset-counting.tex:486-512`):
+    `NatMlt`, `ket`, `mltSize`, `mltSizeHom`, `natMltLift`, and their algebraic and
+    universal-property identities.
+  - Figure 1 (`multiset-counting.tex:215-278`, with `urn432.png`): `Colour`, `Colour4`,
+    `urnChartExample`, `urnChartExample_bar_heights`, `urnChartExample_size`.
+  - Convention 2.1 (`multiset-counting.tex:316-357`) and Equation (1)
+    (`multiset-counting.tex:344-351`): `ket_add_comm`, `ket_zero_add`, `ket_add_ket`,
+    `mltConv_order`, `mltConv_zero`, `mltAddEqn`.
+  - Figure 2 (`multiset-counting.tex:361-465`): `urnLeft`, `urnRight`, `urnJoin_eq`, `urnJoin_size`.
+  - Example 2.3 (`multiset-counting.tex:528-565`): `Cand4`, `threeOptionBallot`,
+    `threeOptionVotes`, `threeOptionVotes_allDistinct`, `threeOptionTally`, `threeOptionEx_eq`,
     `threeOptionEx_winner`.
-  - `\label{ListSec}`, `\label{AccHomEqn}`: `Lst`, `acc`, `acc_nil`,
-    `acc_cons`, `acc_singleton`, `acc_append`, `acc_apply`, `mltSize_acc`, `accMonoidHom`,
+  - Section 3 (`multiset-counting.tex:569-680`), Notation 3.1 (`multiset-counting.tex:600-634`),
+    and Equation (3) (`multiset-counting.tex:638-649`): `Lst`, `acc`, `acc_nil`, `acc_cons`,
+    `acc_singleton`, `acc_append`, `acc_apply`, `mltSize_acc`, `accMonoidHom`,
     `polling_three_boxes`.
-  - `\label{AccExEqn}`: `YesNo`, `accExEqn`.
+  - Equation (2) (`multiset-counting.tex:577-584`): `YesNo`, `accExEqn`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_05218
 
@@ -82,11 +83,12 @@ namespace Papers.arxiv_2606_05218
 
 /-- The type `NatMlt X` of finite multisets over `X` with natural-number multiplicities,
 represented as finitely supported functions `X →₀ ℕ`. -/
-abbrev NatMlt (X : Type*) := X →₀ ℕ
+@[nolint defsWithUnderscore] abbrev NatMlt (X : Type*) := X →₀ ℕ
 
 /-- The ket multiset `ket n x` assigning multiplicity `n : ℕ` to `x : X` and `0` to all other
 elements. -/
-noncomputable def ket {X : Type*} (n : ℕ) (x : X) : NatMlt X :=
+@[expose, nolint defsWithUnderscore] noncomputable def ket {X : Type*} (n : ℕ) (x : X) :
+    NatMlt X :=
   Finsupp.single x n
 
 /-- Definitional unfolding of `ket`. -/
@@ -122,7 +124,7 @@ theorem ket_zero_add {X : Type*} (x : X) (φ : NatMlt X) :
 
 /-- The total size `mltSize φ` of a multiset `φ : NatMlt X`, given by the sum of all its
 multiplicities. -/
-noncomputable def mltSize {X : Type*} (φ : NatMlt X) : ℕ :=
+@[expose, nolint defsWithUnderscore] noncomputable def mltSize {X : Type*} (φ : NatMlt X) : ℕ :=
   Finsupp.totalMass φ
 
 /-- Definitional unfolding of `mltSize`. -/
@@ -148,7 +150,7 @@ theorem mltSize_ket {X : Type*} (n : ℕ) (x : X) :
   Finsupp.totalMass_single x n
 
 /-- The multiset size map `NatMlt X →+ ℕ` as an additive monoid homomorphism. -/
-noncomputable def mltSizeHom (X : Type*) : NatMlt X →+ ℕ :=
+@[expose, nolint defsWithUnderscore] noncomputable def mltSizeHom (X : Type*) : NatMlt X →+ ℕ :=
   Finsupp.totalMass
 
 /-- Evaluating `mltSizeHom X` on a multiset `φ` yields `mltSize φ`. -/
@@ -160,7 +162,7 @@ theorem mltSizeHom_apply {X : Type*} (φ : NatMlt X) :
 /-- The universal property of `NatMlt X` as the free commutative additive monoid on `X`: maps
 `X → M` into an additive commutative monoid `M` correspond via an additive equivalence to
 additive monoid homomorphisms `NatMlt X →+ M`. -/
-noncomputable def natMltLift {X M : Type*} [AddCommMonoid M] :
+@[expose, nolint defsWithUnderscore] noncomputable def natMltLift {X M : Type*} [AddCommMonoid M] :
     (X → M) ≃+ (NatMlt X →+ M) :=
   Finsupp.freeAddCommMonoidLift
 
@@ -202,8 +204,11 @@ inductive Colour
   | G
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] instDecidableEqColour
+
 /-- `Fintype` instance for `Colour`. -/
-instance : Fintype Colour := derive_fintype% _
+@[nolint defsWithUnderscore] instance : Fintype Colour :=
+  ⟨{.R, .B, .G}, fun c ↦ by cases c <;> simp⟩
 
 /-- Four ball colours `R` (red), `B` (blue), `G` (green), and `Y` (yellow). -/
 inductive Colour4
@@ -217,11 +222,14 @@ inductive Colour4
   | Y
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] instDecidableEqColour4
+
 /-- `Fintype` instance for `Colour4`. -/
-instance : Fintype Colour4 := derive_fintype% _
+@[nolint defsWithUnderscore] instance : Fintype Colour4 :=
+  ⟨{.R, .B, .G, .Y}, fun c ↦ by cases c <;> simp⟩
 
 /-- The urn multiset `4|R⟩ + 3|B⟩ + 2|G⟩` with four red, three blue, and two green balls. -/
-noncomputable def urnChartExample : NatMlt Colour :=
+@[nolint defsWithUnderscore] noncomputable def urnChartExample : NatMlt Colour :=
   ket 4 .R + ket 3 .B + ket 2 .G
 
 /-- Pointwise multiplicity of `c : Colour` in `urnChartExample`. -/
@@ -259,7 +267,7 @@ theorem mltAddEqn :
   cases c <;> simp
 
 /-- The left urn multiset `4|R⟩ + 3|B⟩ + 2|G⟩` in the urn-addition illustration. -/
-noncomputable def urnLeft : NatMlt Colour :=
+@[nolint defsWithUnderscore] noncomputable def urnLeft : NatMlt Colour :=
   ket 4 .R + ket 3 .B + ket 2 .G
 
 /-- Pointwise multiplicity of `c : Colour` in `urnLeft`. -/
@@ -269,7 +277,7 @@ theorem urnLeft_apply (c : Colour) :
   cases c <;> simp [urnLeft]
 
 /-- The right urn multiset `1|R⟩ + 2|B⟩ + 3|G⟩` in the urn-addition illustration. -/
-noncomputable def urnRight : NatMlt Colour :=
+@[nolint defsWithUnderscore] noncomputable def urnRight : NatMlt Colour :=
   ket 1 .R + ket 2 .B + ket 3 .G
 
 /-- Pointwise multiplicity of `c : Colour` in `urnRight`. -/
@@ -302,12 +310,15 @@ inductive Cand4
   | d
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] instDecidableEqCand4
+
 /-- `Fintype` instance for `Cand4`. -/
-instance : Fintype Cand4 := derive_fintype% _
+@[nolint defsWithUnderscore] instance : Fintype Cand4 :=
+  ⟨{.a, .b, .c, .d}, fun x ↦ by cases x <;> simp⟩
 
 /-- Weighted preferendum ballot `3|x⟩ + 2|y⟩ + 1|z⟩` giving weight `3` to first choice `x`,
 weight `2` to second choice `y`, and weight `1` to third choice `z`. -/
-noncomputable def threeOptionBallot (x y z : Cand4) : NatMlt Cand4 :=
+@[nolint defsWithUnderscore] noncomputable def threeOptionBallot (x y z : Cand4) : NatMlt Cand4 :=
   ket 3 x + ket 2 y + ket 1 z
 
 /-- Pointwise evaluation of `threeOptionBallot x y z` at candidate `w : Cand4`. -/
@@ -319,7 +330,7 @@ theorem threeOptionBallot_apply (x y z w : Cand4) :
 
 /-- The list of seven preference triples `(d,a,c), (a,b,d), (c,a,b), (d,a,c), (c,b,a),
 (a,b,c), (d,b,c)`. -/
-def threeOptionVotes : List (Cand4 × Cand4 × Cand4) :=
+@[expose, nolint defsWithUnderscore] def threeOptionVotes : List (Cand4 × Cand4 × Cand4) :=
   [(.d, .a, .c), (.a, .b, .d), (.c, .a, .b), (.d, .a, .c),
    (.c, .b, .a), (.a, .b, .c), (.d, .b, .c)]
 
@@ -336,7 +347,7 @@ theorem threeOptionVotes_allDistinct :
   rcases hv with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- Total tally multiset obtained by summing `threeOptionBallot` over `threeOptionVotes`. -/
-noncomputable def threeOptionTally : NatMlt Cand4 :=
+@[nolint defsWithUnderscore] noncomputable def threeOptionTally : NatMlt Cand4 :=
   (threeOptionVotes.map fun v ↦ threeOptionBallot v.1 v.2.1 v.2.2).sum
 
 /-- Pointwise tally of candidate `w : Cand4` in `threeOptionTally`. -/
@@ -364,11 +375,11 @@ theorem threeOptionEx_winner :
 /-! ### List accumulation and ballot-box homomorphism -/
 
 /-- The type `Lst X` of finite lists over `X`. -/
-abbrev Lst (X : Type*) := List X
+@[nolint defsWithUnderscore] abbrev Lst (X : Type*) := List X
 
 /-- The accumulation function `acc : Lst X → NatMlt X` turning a list into a multiset by counting
 occurrences of each element. -/
-noncomputable def acc {X : Type*} (l : Lst X) : NatMlt X :=
+@[expose, nolint defsWithUnderscore] noncomputable def acc {X : Type*} (l : Lst X) : NatMlt X :=
   l.toFinsuppCount
 
 /-- Definitional unfolding of `acc`. -/
@@ -410,7 +421,7 @@ theorem mltSize_acc {X : Type*} (l : Lst X) :
   List.totalMass_toFinsuppCount l
 
 /-- Accumulation as a monoid homomorphism `FreeMonoid X →* Multiplicative (NatMlt X)`. -/
-noncomputable def accMonoidHom (X : Type*) :
+@[expose, nolint defsWithUnderscore] noncomputable def accMonoidHom (X : Type*) :
     FreeMonoid X →* Multiplicative (NatMlt X) :=
   FreeMonoid.toFinsuppHom X
 
@@ -436,8 +447,11 @@ inductive YesNo
   | N
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] instDecidableEqYesNo
+
 /-- `Fintype` instance for `YesNo`. -/
-instance : Fintype YesNo := derive_fintype% _
+@[nolint defsWithUnderscore] instance : Fintype YesNo :=
+  ⟨{.Y, .N}, fun b ↦ by cases b <;> simp⟩
 
 /-- Accumulating the ten-ballot sequence `[Y, Y, N, Y, N, N, N, Y, Y, Y]` yields
 `6|Y⟩ + 4|N⟩`. -/

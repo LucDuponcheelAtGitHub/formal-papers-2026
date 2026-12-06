@@ -11,6 +11,8 @@ module
 -/
 
 public import PaperLib.AlgebraicTopology.SimplicialComplex.SurfaceTriangulation.Orientability
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Map
+public import Mathlib.Topology.UnitInterval
 
 /-!
 # Definitions and Basic Properties for Cyclic Colorations of Surface Triangulations
@@ -19,8 +21,8 @@ Core definitions and elementary properties from Sections 2–4 of John M. Campbe
 *On two conjectures on triangulations of 2-manifolds* (`arXiv:2608.06863`):
 triangular faces, cyclic face colorations, the cyclic chromatic number $\xi(T)$, vertex
 face-degrees $d(v)$, the high-degree vertex set $H(T)$, the Euler-characteristic bound constants
-$K_M$ and $C(M)$, and combinatorial Klein bottle triangulations with minimal vertex count
-$V_{\min}(K)$.
+$K_M$ and $C(M)$, topological triangulations of closed $2$-manifolds, the Klein bottle quotient
+$[0, 1]^2 / {\sim}$, and the minimal vertex count $V_{\min}(K)$.
 
 ## Main declarations
 
@@ -34,28 +36,33 @@ $V_{\min}(K)$.
 - `Papers.arxiv_2608_06863.highDegreeVertices`: set $H(T)$ of vertices with $3 d(v) > |V(T)|$.
 - `Papers.arxiv_2608_06863.campbellKappa`, `Papers.arxiv_2608_06863.campbellConstant`:
   constants $K_M = 18(1 + |\chi|)$ and $C(M) = K_M^2 + 3 K_M$.
-- `Papers.arxiv_2608_06863.IsKleinBottleTriangulation`,
-  `Papers.arxiv_2608_06863.kleinBottleMinVertices`: closed non-orientable surface triangulations
-  with $\chi = 0$ and their minimum vertex count $V_{\min}(K)$.
+- `Papers.arxiv_2608_06863.IsTriangulationOf`: finite simplicial complex whose geometric
+  realization is homeomorphic to a target topological space $M$.
+- `Papers.arxiv_2608_06863.kleinSquareRel`, `Papers.arxiv_2608_06863.KleinBottleQuotient`,
+  `Papers.arxiv_2608_06863.IsKleinBottleTriangulation`,
+  `Papers.arxiv_2608_06863.kleinBottleMinVertices`: the Klein bottle square-quotient model
+  $[0, 1]^2 / {\sim}$, topological Klein bottle triangulations, and their minimum vertex count
+  $V_{\min}(K)$, together with the combinatorial counterpart
+  `Papers.arxiv_2608_06863.IsCombinatorialKleinBottleTriangulation`.
 
 ## Source correspondence
 
-- Section 2 (, `TriangulationsV274.tex` lines 114–190): `Face2`, `faceDegree`,
-  and simplicial surface triangulation primitives.
-- Section 3 (, `TriangulationsV274.tex` lines 196–255): `IsCyclicColoration`,
-  `cyclicChromaticNumber`, `faceDegree_le_natCard_sub_one` (`\eqref{crudedv}`),
-  `sum_faceDegree_eq_three_mul_faceCount_two` (`\eqref{fromhandshake}`), `highDegreeVertices`
-  (`\eqref{defineHT}`), `campbellKappa` (`\eqref{defineKM}`), `campbellConstant`
-  (`\eqref{defineCM}`).
-- Section 4 (, `TriangulationsV274.tex` lines 386–398):
-  `IsKleinBottleTriangulation`, `kleinBottleMinVertices`.
+- Section 2 (`TriangulationsV274.tex` lines 114–190): `Face2`, `faceDegree`,
+  `IsTriangulationOf`, and simplicial surface triangulation primitives.
+- Section 3 (`TriangulationsV274.tex` lines 196–255): `IsCyclicColoration`,
+  `cyclicChromaticNumber`, `faceDegree_le_natCard_sub_one` (`crudedv`),
+  `sum_faceDegree_eq_three_mul_faceCount_two` (`fromhandshake`), `highDegreeVertices`
+  (`defineHT`), `campbellKappa` (`defineKM`), `campbellConstant` (`defineCM`).
+- Section 4 (`TriangulationsV274.tex` lines 386–450):
+  `kleinSquareRel`, `KleinBottleQuotient`, `IsKleinBottleTriangulation`,
+  `kleinBottleMinVertices`, and `IsCombinatorialKleinBottleTriangulation`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_06863
 
@@ -68,12 +75,9 @@ section CyclicColoring
 variable {ι κ : Type*}
 
 /-- The subtype of triangular faces ($2$-simplices) of an abstract simplicial complex `K`. -/
+@[nolint defsWithUnderscore]
 abbrev Face2 (K : AbstractSimplicialComplex ι) : Type _ :=
   {σ : Finset ι // σ ∈ K ∧ σ.card = 3}
-
-/-- When `ι` is finite, `Face2 K` is finite. -/
-instance instFiniteFace2 [Finite ι] (K : AbstractSimplicialComplex ι) : Finite (Face2 K) :=
-  Subtype.finite
 
 /-- The cardinality of `Face2 K` equals `K.faceCount 2`. -/
 theorem natCard_face2_eq_faceCount (K : AbstractSimplicialComplex ι) :
@@ -84,6 +88,7 @@ theorem natCard_face2_eq_faceCount (K : AbstractSimplicialComplex ι) :
 
 /-- A face coloring `c : Face2 K → α` is a *cyclic coloration* if for every vertex `v`, the
 triangular faces incident to `v` have pairwise distinct colors. -/
+@[nolint defsWithUnderscore]
 def IsCyclicColoration (K : AbstractSimplicialComplex ι) {α : Type*} (c : Face2 K → α) : Prop :=
   ∀ (v : ι) (σ₁ σ₂ : Face2 K), v ∈ σ₁.1 → v ∈ σ₂.1 → c σ₁ = c σ₂ → σ₁ = σ₂
 
@@ -93,8 +98,7 @@ theorem isCyclicColoration_def (K : AbstractSimplicialComplex ι) {α : Type*} (
       ∀ (v : ι) (σ₁ σ₂ : Face2 K), v ∈ σ₁.1 → v ∈ σ₂.1 → c σ₁ = c σ₂ → σ₁ = σ₂ :=
   Iff.rfl
 
-/-- Simplification characterization of `IsCyclicColoration`. -/
-@[simp, grind =]
+/-- Characterization of `IsCyclicColoration`. -/
 theorem isCyclicColoration_iff (K : AbstractSimplicialComplex ι) {α : Type*} (c : Face2 K → α) :
     IsCyclicColoration K c ↔
       ∀ (v : ι) (σ₁ σ₂ : Face2 K), v ∈ σ₁.1 → v ∈ σ₂.1 → c σ₁ = c σ₂ → σ₁ = σ₂ :=
@@ -133,6 +137,7 @@ theorem IsCyclicColoration.of_simplicialEquiv {K : AbstractSimplicialComplex ι}
 
 /-- The cyclic chromatic number $\xi(T)$ of an abstract simplicial complex `K`: the minimum number
 of colors sufficient for `K` to admit a cyclic coloration. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cyclicChromaticNumber (K : AbstractSimplicialComplex ι) : ℕ :=
   sInf {k : ℕ | ∃ c : Face2 K → Fin k, IsCyclicColoration K c}
 
@@ -204,6 +209,7 @@ section FaceDegree
 variable {ι : Type*}
 
 /-- The number $d(v)$ of triangular faces of `K` incident with vertex `v`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def faceDegree (K : AbstractSimplicialComplex ι) (v : ι) : ℕ :=
   Set.ncard {σ : Finset ι | σ ∈ K ∧ σ.card = 3 ∧ v ∈ σ}
 
@@ -371,7 +377,7 @@ theorem three_le_faceDegree {K : AbstractSimplicialComplex ι}
   exact (isInteriorVertex_iff.mp
     ((isClosedSurfaceTriangulation_iff.mp hK).2 v)).three_le_ncard_vertices
 
-/-- Crude upper bound (`\eqref{crudedv}`): in a closed surface triangulation,
+/-- Crude upper bound (Eq. (7)): in a closed surface triangulation,
 $d(v) \le |V(T)| - 1$ for every vertex $v$. -/
 theorem faceDegree_le_natCard_sub_one {K : AbstractSimplicialComplex ι}
     (hK : K.IsClosedSurfaceTriangulation) (v : ι) :
@@ -426,8 +432,9 @@ theorem ncard_faces_containing_pair_le_two [DecidableEq ι] {K : AbstractSimplic
   · rw [ncard_faces_containing_pair_of_notMem hedge]
     exact Nat.zero_le 2
 
-/-- The set $H(T) := \{v \in V(T) : d(v) > |V(T)| / 3\}$ (`\eqref{defineHT}`) of high-degree
+/-- The set $H(T) := \{v \in V(T) : d(v) > |V(T)| / 3\}$ (Eq. (11)) of high-degree
 vertices of `K`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def highDegreeVertices (K : AbstractSimplicialComplex ι) : Set ι :=
   {v : ι | Nat.card ι < 3 * faceDegree K v}
 
@@ -442,8 +449,8 @@ theorem mem_highDegreeVertices_iff {K : AbstractSimplicialComplex ι} {v : ι} :
     v ∈ highDegreeVertices K ↔ Nat.card ι < 3 * faceDegree K v :=
   Iff.rfl
 
-/-- The Euler-characteristic parameter $K_M := 18(1 + |\chi|)$ (`\eqref{defineKM}`). -/
-def campbellKappa (chi : ℤ) : ℕ :=
+/-- The Euler-characteristic parameter $K_M := 18(1 + |\chi|)$ (Eq. (5)). -/
+@[expose, nolint defsWithUnderscore] def campbellKappa (chi : ℤ) : ℕ :=
   18 * (1 + chi.natAbs)
 
 /-- Definitional unfolding of `campbellKappa`. -/
@@ -451,9 +458,9 @@ theorem campbellKappa_def (chi : ℤ) :
     campbellKappa chi = 18 * (1 + chi.natAbs) :=
   rfl
 
-/-- The explicit additive constant $C(M) := K_M^2 + 3 K_M$ (`\eqref{defineCM}`) in Campbell's
+/-- The explicit additive constant $C(M) := K_M^2 + 3 K_M$ (Eq. (6)) in Campbell's
 proof of Chen and Lawrencenko's second conjecture. -/
-def campbellConstant (chi : ℤ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def campbellConstant (chi : ℤ) : ℕ :=
   (campbellKappa chi) ^ 2 + 3 * campbellKappa chi
 
 /-- Definitional unfolding of `campbellConstant`. -/
@@ -463,42 +470,151 @@ theorem campbellConstant_def (chi : ℤ) :
 
 end FaceDegree
 
-/-! ### 3. Klein bottle triangulations and minimal vertex count -/
+/-! ### 3. Topological triangulations, Klein bottle quotient, and minimal vertex count -/
 
 section KleinBottle
 
 variable {ι κ : Type*}
 
+/-- A finite simplicial complex `K` is a *triangulation* of a topological space `M` if `ι` is
+finite and the geometric realization `|K|` is homeomorphic to `M` (`TriangulationsV274.tex`
+lines 180–185). -/
+@[nolint defsWithUnderscore]
+def IsTriangulationOf (M : Type*) [TopologicalSpace M] (K : AbstractSimplicialComplex ι) : Prop :=
+  Finite ι ∧ Nonempty (AbstractSimplicialComplex.Realization K ≃ₜ M)
+
+/-- Definitional unfolding of `IsTriangulationOf`. -/
+theorem isTriangulationOf_def (M : Type*) [TopologicalSpace M]
+    (K : AbstractSimplicialComplex ι) :
+    IsTriangulationOf M K ↔ Finite ι ∧ Nonempty (AbstractSimplicialComplex.Realization K ≃ₜ M) :=
+  Iff.rfl
+
+/-- Characterization of `IsTriangulationOf`. -/
+theorem isTriangulationOf_iff {M : Type*} [TopologicalSpace M]
+    {K : AbstractSimplicialComplex ι} :
+    IsTriangulationOf M K ↔ Finite ι ∧ Nonempty (AbstractSimplicialComplex.Realization K ≃ₜ M) :=
+  Iff.rfl
+
+/-- Simplicially equivalent complexes have homeomorphic geometric realizations. -/
+@[nolint defsWithUnderscore]
+noncomputable def realizationHomeomorphOfSimplicialEquiv
+    {K : AbstractSimplicialComplex ι} {L : AbstractSimplicialComplex κ}
+    (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex) :
+    AbstractSimplicialComplex.Realization K ≃ₜ AbstractSimplicialComplex.Realization L := by
+  classical
+  let f : PreAbstractSimplicialComplex.SimplicialMap
+      K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex :=
+    { toFun := e.toEquiv
+      map_face' := by intro σ hσ; exact (e.image_mem_iff σ).mpr hσ }
+  let g : PreAbstractSimplicialComplex.SimplicialMap
+      L.toPreAbstractSimplicialComplex K.toPreAbstractSimplicialComplex :=
+    { toFun := e.toEquiv.symm
+      map_face' := by intro σ hσ; exact (e.symm.image_mem_iff σ).mpr hσ }
+  exact f.realizationHomeomorph g
+    (DFunLike.ext _ _ fun v ↦ by
+      rw [PreAbstractSimplicialComplex.SimplicialMap.comp_apply,
+        PreAbstractSimplicialComplex.SimplicialMap.id_apply]
+      exact e.toEquiv.symm_apply_apply v)
+    (DFunLike.ext _ _ fun v ↦ by
+      rw [PreAbstractSimplicialComplex.SimplicialMap.comp_apply,
+        PreAbstractSimplicialComplex.SimplicialMap.id_apply]
+      exact e.toEquiv.apply_symm_apply v)
+
+/-- `IsTriangulationOf M` is invariant under simplicial equivalence. -/
+theorem isTriangulationOf_iff_of_simplicialEquiv {M : Type*} [TopologicalSpace M]
+    {K : AbstractSimplicialComplex ι} {L : AbstractSimplicialComplex κ}
+    (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex) :
+    IsTriangulationOf M L ↔ IsTriangulationOf M K := by
+  rw [isTriangulationOf_iff, isTriangulationOf_iff]
+  have hfin : Finite κ ↔ Finite ι := ⟨fun _ ↦ Finite.of_equiv κ e.toEquiv.symm,
+    fun _ ↦ Finite.of_equiv ι e.toEquiv⟩
+  have hreal : Nonempty (AbstractSimplicialComplex.Realization L ≃ₜ M) ↔
+      Nonempty (AbstractSimplicialComplex.Realization K ≃ₜ M) := by
+    let he := realizationHomeomorphOfSimplicialEquiv e
+    exact ⟨fun ⟨h⟩ ↦ ⟨he.trans h⟩, fun ⟨h⟩ ↦ ⟨he.symm.trans h⟩⟩
+  exact and_congr hfin hreal
+
+open unitInterval
+
+/-- The Klein bottle side-pairing relation on $[0, 1]^2$ (`TriangulationsV274.tex` line 428):
+$(x, 0) \sim (x, 1)$ and $(0, y) \sim (1, 1 - y)$. -/
+inductive kleinSquareRel : (I × I) → (I × I) → Prop
+  | topBot (x : I) : kleinSquareRel (x, 0) (x, 1)
+  | leftRight (y : I) : kleinSquareRel (0, y) (1, unitInterval.symm y)
+
+/-- The topological Klein bottle $[0, 1]^2 / {\sim}$ endowed with the quotient topology. -/
+@[nolint defsWithUnderscore]
+abbrev KleinBottleQuotient : Type :=
+  Quot kleinSquareRel
+
 /-- A combinatorial Klein bottle triangulation: a closed, non-orientable surface triangulation
 with Euler characteristic $\chi(K) = 0$. -/
-def IsKleinBottleTriangulation (K : AbstractSimplicialComplex ι) : Prop :=
+@[nolint defsWithUnderscore]
+def IsCombinatorialKleinBottleTriangulation (K : AbstractSimplicialComplex ι) : Prop :=
   K.IsClosedSurfaceTriangulation ∧ ¬ K.IsCombinatoriallyOrientable ∧ K.eulerChar = 0
+
+/-- Definitional unfolding of `IsCombinatorialKleinBottleTriangulation`. -/
+theorem isCombinatorialKleinBottleTriangulation_def (K : AbstractSimplicialComplex ι) :
+    IsCombinatorialKleinBottleTriangulation K ↔
+      K.IsClosedSurfaceTriangulation ∧ ¬ K.IsCombinatoriallyOrientable ∧ K.eulerChar = 0 :=
+  Iff.rfl
+
+/-- Characterization of `IsCombinatorialKleinBottleTriangulation`. -/
+theorem isCombinatorialKleinBottleTriangulation_iff {K : AbstractSimplicialComplex ι} :
+    IsCombinatorialKleinBottleTriangulation K ↔
+      K.IsClosedSurfaceTriangulation ∧ ¬ K.IsCombinatoriallyOrientable ∧ K.eulerChar = 0 :=
+  Iff.rfl
+
+/-- `IsCombinatorialKleinBottleTriangulation` is invariant under simplicial equivalence. -/
+theorem isCombinatorialKleinBottleTriangulation_iff_of_simplicialEquiv
+    {K : AbstractSimplicialComplex ι} {L : AbstractSimplicialComplex κ}
+    (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex) :
+    IsCombinatorialKleinBottleTriangulation L ↔ IsCombinatorialKleinBottleTriangulation K := by
+  rw [isCombinatorialKleinBottleTriangulation_iff, isCombinatorialKleinBottleTriangulation_iff,
+    isClosedSurfaceTriangulation_iff_of_simplicialEquiv e,
+    isCombinatoriallyOrientable_iff_of_simplicialEquiv e, eulerChar_eq_of_simplicialEquiv e]
+
+/-- A finite simplicial triangulation of the Klein bottle: a finite simplicial complex whose
+geometric realization is homeomorphic to $[0, 1]^2 / {\sim}$ (`TriangulationsV274.tex`
+lines 180–185, 446–450). -/
+@[nolint defsWithUnderscore]
+def IsKleinBottleTriangulation (K : AbstractSimplicialComplex ι) : Prop :=
+  IsTriangulationOf KleinBottleQuotient K
 
 /-- Definitional unfolding of `IsKleinBottleTriangulation`. -/
 theorem isKleinBottleTriangulation_def (K : AbstractSimplicialComplex ι) :
     IsKleinBottleTriangulation K ↔
-      K.IsClosedSurfaceTriangulation ∧ ¬ K.IsCombinatoriallyOrientable ∧ K.eulerChar = 0 :=
+      Finite ι ∧ Nonempty (AbstractSimplicialComplex.Realization K ≃ₜ KleinBottleQuotient) :=
   Iff.rfl
 
-/-- Simplification characterization of `IsKleinBottleTriangulation`. -/
-@[simp, grind =]
+/-- Characterization of `IsKleinBottleTriangulation`. -/
 theorem isKleinBottleTriangulation_iff {K : AbstractSimplicialComplex ι} :
     IsKleinBottleTriangulation K ↔
-      K.IsClosedSurfaceTriangulation ∧ ¬ K.IsCombinatoriallyOrientable ∧ K.eulerChar = 0 :=
+      Finite ι ∧ Nonempty (AbstractSimplicialComplex.Realization K ≃ₜ KleinBottleQuotient) :=
   Iff.rfl
 
 /-- `IsKleinBottleTriangulation` is invariant under simplicial equivalence. -/
 theorem isKleinBottleTriangulation_iff_of_simplicialEquiv {K : AbstractSimplicialComplex ι}
     {L : AbstractSimplicialComplex κ}
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex) :
-    IsKleinBottleTriangulation L ↔ IsKleinBottleTriangulation K := by
-  rw [isKleinBottleTriangulation_iff, isKleinBottleTriangulation_iff,
-    isClosedSurfaceTriangulation_iff_of_simplicialEquiv e,
-    isCombinatoriallyOrientable_iff_of_simplicialEquiv e, eulerChar_eq_of_simplicialEquiv e]
+    IsKleinBottleTriangulation L ↔ IsKleinBottleTriangulation K :=
+  isTriangulationOf_iff_of_simplicialEquiv e
 
-/-- The minimum number of vertices $V_{\min}(K)$ among all combinatorial triangulations of the
-Klein bottle. -/
-noncomputable def kleinBottleMinVertices : ℕ :=
+/-- The minimum number of vertices among all combinatorial Klein bottle triangulations. -/
+@[expose, nolint defsWithUnderscore] noncomputable def combinatorialKleinBottleMinVertices : ℕ :=
+  sInf {n : ℕ | ∃ (ι : Type) (K : AbstractSimplicialComplex ι),
+    IsCombinatorialKleinBottleTriangulation K ∧ Nat.card ι = n}
+
+/-- Definitional unfolding of `combinatorialKleinBottleMinVertices`. -/
+theorem combinatorialKleinBottleMinVertices_def :
+    combinatorialKleinBottleMinVertices =
+      sInf {n : ℕ | ∃ (ι : Type) (K : AbstractSimplicialComplex ι),
+        IsCombinatorialKleinBottleTriangulation K ∧ Nat.card ι = n} :=
+  rfl
+
+/-- The minimum number of vertices $V_{\min}(K)$ among all finite simplicial triangulations of
+the Klein bottle (`TriangulationsV274.tex` lines 96–98, 450, 483). -/
+@[expose, nolint defsWithUnderscore] noncomputable def kleinBottleMinVertices : ℕ :=
   sInf {n : ℕ | ∃ (ι : Type) (K : AbstractSimplicialComplex ι),
     IsKleinBottleTriangulation K ∧ Nat.card ι = n}
 

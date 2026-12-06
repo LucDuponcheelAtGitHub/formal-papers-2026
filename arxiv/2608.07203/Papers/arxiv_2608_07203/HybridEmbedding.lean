@@ -15,10 +15,9 @@ public import Papers.arxiv_2608_07203.HybridCompleteness
 /-!
 # Hybrid Embedding Theorem, Conservativity Criterion, and Failure Modes
 
-This module formalizes Section 6.1 (`\label{Hybrid_Embedding}`, `main_archive_version.tex`
-L865–875) of Daniele Sansoni and Ranald Clouston, "Embedding Modal Logics into Logics of Bunched
-Implications" (`arXiv:2608.07203v1`), under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`).
+This module formalizes Section 6.1 (Theorem 6.1, `main_archive_version.tex` L865–875) of
+Daniele Sansoni and Ranald Clouston, "Embedding Modal Logics into Logics of Bunched Implications"
+(`arXiv:2608.07203v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
@@ -32,17 +31,17 @@ Implications" (`arXiv:2608.07203v1`), under standard Lean axioms (`propext`, `Cl
   extensions valid on strict rooted preorder resource frames `ResourceFrame.ofStrictRootedPreorder`.
 - `not_hy_embedding_literal_precond`, `not_hy_embedding_nonconservative`,
   `not_hyBBIExt_faithful_pure`: compiling counterexamples analyzing the three distinct failure
-  modes of the unrestricted biconditional in `\label{Hybrid_Embedding}`.
+  modes of the unrestricted biconditional in Theorem 6.1.
 
 ## Source correspondence
 
-- `main_archive_version.tex` (Section 6.1, Theorem 6.1 `\label{Hybrid_Embedding}`, L865–875):
+- `main_archive_version.tex` (Section 6.1, Theorem 6.1, L865–875):
   `hy_embedding_sound`, `hy_embedding_iff_of_conservative`,
-  `hy_embedding_iff_of_validOnStrictRootedPreorder`, and the errata counterexamples below.
+  `hy_embedding_iff_of_validOnStrictRootedPreorder`, and the discrepancy counterexamples below.
 
 ## Formalization Notes
 
-Theorem 6.1 (`\label{Hybrid_Embedding}`, `main_archive_version.tex` L865–875) states that if
+Theorem 6.1 (`main_archive_version.tex` L865–875) states that if
 $\vdash_{\mathbf{S4}_{\mathcal{H}(@)} + \alpha} [\beta]'$, then
 $\vdash_{\mathbf{S4}_{\mathcal{H}(@)} + Ax + [\beta]'} \alpha \iff
 \vdash_{\mathbf{HyBBI} + t(Ax) + \beta} t(\alpha)$. There are three distinct issues in the

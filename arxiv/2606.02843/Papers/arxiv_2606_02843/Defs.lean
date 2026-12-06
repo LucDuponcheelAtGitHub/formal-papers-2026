@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamás Gábriel, Máté Jánosik, Dávid
-   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843,
-   https://arxiv.org/abs/2606.02843. Original paper copyright (c) 2026 the author(s), licensed
+   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843v1,
+   https://arxiv.org/abs/2606.02843v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 This module establishes the shared canonical carriers, collinearity and affine-line predicates,
 asymptotic grid density, monotone limiter envelope, and sublinear limiter conditions for the
-formalization of `arXiv:2606.02843`.
+formalization of `arXiv:2606.02843v1`.
 
 ## Main declarations
 
@@ -52,16 +52,17 @@ formalization of `arXiv:2606.02843`.
 
 ## Source correspondence
 
-- `toarxiv.tex` (`arXiv:2606.02843`):
-  - Definition (`\label{density}`, lines 207–214): `pointSetDensity`, `pointSetDensity_def`.
-  - Problem & Remark (`\label{que:Erde}`, lines 216–224) and Remark (lines 1109–1110):
+- `toarxiv.tex` (`arXiv:2606.02843v1`):
+  - Definition 1.1 (lines 207–214): `pointSetDensity`, `pointSetDensity_def`.
+  - Problem 1.2 & Remark 1.3 (lines 216–224) and Remark 4.2(3) (lines 1109–1110):
     `IsNoKPlusOneInLine`, `monotoneEnvelope`, `isNoKPlusOneInLine_monotoneEnvelope_iff`.
-  - Definition (`\label{def:sublinear}`, lines 1088–1102): `IsSublinearLimiter`,
-    `isSublinearLimiter_iff`.
+  - Definition 4.1 (lines 1088–1102): `IsSublinearLimiter`, `isSublinearLimiter_iff`.
 
 ## Formalization Notes
 
-None in this module.
+`monotoneEnvelope` uses the non-strict index $m \ge n$ (matching Remark 4.2(3) at line 1109)
+rather than the strict $m > n$ printed in Remark 1.3 (line 220); see `README.md` and
+`ErrataCounterexamples.lean` (`problem1_2_strictMonotoneEnvelope_counterexample`).
 -/
 
 public section
@@ -75,6 +76,7 @@ open scoped Asymptotics Topology
 
 /-- Canonical embedding of integer lattice points $\mathbb{Z} \times \mathbb{Z}$ into the real
 Euclidean plane $\mathbb{R} \times \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def toRealPlane (p : ℤ × ℤ) : ℝ × ℝ :=
   ((p.1 : ℝ), (p.2 : ℝ))
 
@@ -114,6 +116,7 @@ lemma toRealPlane_sub (p q : ℤ × ℤ) :
 
 /-- Predicate asserting that a lattice point set $S \subseteq \mathbb{Z}^2$ lies in the positive
 quadrant $\mathbb{N}^+ \times \mathbb{N}^+ = \{1, 2, \dots\}^2$. -/
+@[nolint defsWithUnderscore]
 def IsPositiveQuadrant (S : Set (ℤ × ℤ)) : Prop :=
   ∀ p ∈ S, 1 ≤ p.1 ∧ 1 ≤ p.2
 
@@ -129,6 +132,7 @@ lemma IsPositiveQuadrant.mono {S T : Set (ℤ × ℤ)} (hT : IsPositiveQuadrant 
 
 /-- The finite lattice subgrid $[1, n]^2 = \{1, \dots, n\} \times \{1, \dots, n\} \subseteq
 \mathbb{Z}^2$. -/
+@[nolint defsWithUnderscore]
 def gridSquare (n : ℕ) : Finset (ℤ × ℤ) :=
   Finset.Icc 1 (n : ℤ) ×ˢ Finset.Icc 1 (n : ℤ)
 
@@ -160,6 +164,7 @@ lemma gridSquare_mono {m n : ℕ} (h : m ≤ n) : gridSquare m ⊆ gridSquare n 
   exact ⟨hp.1, hp.2.1.trans (Int.ofNat_le.mpr h), hp.2.2.1, hp.2.2.2.trans (Int.ofNat_le.mpr h)⟩
 
 /-- Underlying `Set (ℤ × ℤ)` of the finite subgrid $[1, n]^2$. -/
+@[nolint defsWithUnderscore]
 def gridSquareSet (n : ℕ) : Set (ℤ × ℤ) :=
   (gridSquare n : Set (ℤ × ℤ))
 
@@ -184,6 +189,7 @@ lemma gridSquareSet_mono {m n : ℕ} (h : m ≤ n) : gridSquareSet m ⊆ gridSqu
   Finset.coe_subset.mpr (gridSquare_mono h)
 
 /-- Number of points of $S \subseteq \mathbb{Z}^2$ lying in the subgrid $[1, n]^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gridCount (S : Set (ℤ × ℤ)) (n : ℕ) : ℕ :=
   Set.ncard (S ∩ gridSquareSet n)
 
@@ -243,6 +249,7 @@ lemma gridCount_inter_positiveQuadrant (S : Set (ℤ × ℤ)) (n : ℕ) :
 /-! ### Plane Lines, Slope-Intercept / Vertical Classification, and Collinearity -/
 
 /-- A 1-dimensional affine line in the Euclidean plane $\mathbb{R} \times \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsPlaneLine (ℓ : AffineSubspace ℝ (ℝ × ℝ)) : Prop :=
   Module.finrank ℝ ℓ.direction = 1
 
@@ -261,6 +268,7 @@ lemma IsPlaneLine.nonempty {ℓ : AffineSubspace ℝ (ℝ × ℝ)} (hℓ : IsPla
   exact zero_ne_one hℓ
 
 /-- The vertical line $x = x_0$ in $\mathbb{R} \times \mathbb{R}$ as an affine subspace. -/
+@[nolint defsWithUnderscore]
 noncomputable def verticalLine (x₀ : ℝ) : AffineSubspace ℝ (ℝ × ℝ) :=
   affineSpan ℝ {(x₀, (0 : ℝ)), (x₀, (1 : ℝ))}
 
@@ -284,6 +292,7 @@ lemma isPlaneLine_verticalLine (x₀ : ℝ) : IsPlaneLine (verticalLine x₀) :=
   exact finrank_span_singleton (by simp)
 
 /-- The non-vertical line $y = m x + b$ in $\mathbb{R} \times \mathbb{R}$ as an affine subspace. -/
+@[nolint defsWithUnderscore]
 noncomputable def slopeInterceptLine (m b : ℝ) : AffineSubspace ℝ (ℝ × ℝ) :=
   affineSpan ℝ {((0 : ℝ), b), ((1 : ℝ), m + b)}
 
@@ -520,6 +529,7 @@ theorem collinear_iff_exists_planeLine {T : Set (ℝ × ℝ)} :
 /-! ### Line-Grid Counts, No-$(k(n)+1)$-in-Line Sets, and General Position -/
 
 /-- Number of points of $S \subseteq \mathbb{Z}^2$ in $[1, n]^2$ lying on the affine line $\ell$. -/
+@[nolint defsWithUnderscore]
 noncomputable def lineGridCount (S : Set (ℤ × ℤ)) (ℓ : AffineSubspace ℝ (ℝ × ℝ)) (n : ℕ) : ℕ :=
   Set.ncard {p ∈ S ∩ gridSquareSet n | toRealPlane p ∈ ℓ}
 
@@ -583,6 +593,7 @@ lemma lineGridCount_inter_positiveQuadrant (S : Set (ℤ × ℤ)) (ℓ : AffineS
 /-- A lattice point set $S \subseteq \mathbb{Z}^2$ is an extensible no-$(k(n)+1)$-in-line set if
 for every $n \ge 1$ and every affine line $\ell \subseteq \mathbb{R}^2$, $\ell$ contains at most
 $k(n)$ points of $S \cap [1, n]^2$. -/
+@[nolint defsWithUnderscore]
 def IsNoKPlusOneInLine (S : Set (ℤ × ℤ)) (k : ℕ → ℝ) : Prop :=
   ∀ n : ℕ, 1 ≤ n → ∀ ℓ : AffineSubspace ℝ (ℝ × ℝ), IsPlaneLine ℓ →
     (lineGridCount S ℓ n : ℝ) ≤ k n
@@ -670,6 +681,7 @@ theorem gridCount_le_mul_of_isNoKPlusOneInLine {S : Set (ℤ × ℤ)} {k : ℕ �
 
 /-- A lattice point set $L \subseteq \mathbb{Z}^2$ is in general position (`NoThreeInLine`) if no
 three distinct points of $L$ are collinear in $\mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 def NoThreeInLine (L : Set (ℤ × ℤ)) : Prop :=
   ∀ ⦃p₁ : ℤ × ℤ⦄, p₁ ∈ L → ∀ ⦃p₂ : ℤ × ℤ⦄, p₂ ∈ L → ∀ ⦃p₃ : ℤ × ℤ⦄, p₃ ∈ L →
     Collinear ℝ ({toRealPlane p₁, toRealPlane p₂, toRealPlane p₃} : Set (ℝ × ℝ)) →
@@ -743,6 +755,7 @@ function $k : \mathbb{N} \to \mathbb{R}$:
 $$\mathrm{pointSetDensity}(S, k) := \liminf_{n \to \infty} \frac{|S \cap [1, n]^2|}{k(n) \cdot n}$$
 valued in $\mathrm{EReal}$ so unbounded sequences evaluate to $\top$ rather than the conditionally
 complete default $0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def pointSetDensity (S : Set (ℤ × ℤ)) (k : ℕ → ℝ) : EReal :=
   Filter.liminf (fun n : ℕ ↦ (((gridCount S n : ℝ) / (k n * (n : ℝ)) : ℝ) : EReal)) Filter.atTop
 
@@ -806,6 +819,7 @@ theorem pointSetDensity_le_one_of_isNoKPlusOneInLine {S : Set (ℤ × ℤ)} {k :
 /-! ### Monotone Limiters, Monotone Envelope, and Sublinear Limiters -/
 
 /-- Monotonicity of $k : \mathbb{N} \to \mathbb{R}$ on positive integers $\mathbb{N}^+$. -/
+@[nolint defsWithUnderscore]
 def MonotoneOnPosNat (k : ℕ → ℝ) : Prop :=
   ∀ ⦃m n : ℕ⦄, 1 ≤ m → m ≤ n → k m ≤ k n
 
@@ -815,6 +829,7 @@ lemma monotoneOnPosNat_iff {k : ℕ → ℝ} :
   rfl
 
 /-- Strict positivity of $k : \mathbb{N} \to \mathbb{R}$ on positive integers $\mathbb{N}^+$. -/
+@[nolint defsWithUnderscore]
 def PosOnPosNat (k : ℕ → ℝ) : Prop :=
   ∀ ⦃n : ℕ⦄, 1 ≤ n → 0 < k n
 
@@ -825,6 +840,7 @@ lemma posOnPosNat_iff {k : ℕ → ℝ} :
 
 /-- The monotone envelope $k'(n) := \inf_{m \ge n} k(m)$, replacing a possibly non-monotone
 limiter $k$ by a tail-monotone envelope without altering valid configurations. -/
+@[nolint defsWithUnderscore]
 noncomputable def monotoneEnvelope (k : ℕ → ℝ) (n : ℕ) : ℝ :=
   sInf (k '' Set.Ici n)
 
@@ -860,6 +876,7 @@ $\mathbb{N}^+$ satisfying
 4. $\liminf_{n \to \infty} \frac{\sum_{i=1}^n 2 k(i)}{n k(n)} \ge 1$,
 5. $\liminf_{n \to \infty} \frac{k(\lfloor \lambda n \rfloor)}{k(n)} \ge \lambda$ for every
    $\lambda \in [0, 1]$ (setting the numerator to $0$ when $\lfloor \lambda n \rfloor = 0$). -/
+@[nolint defsWithUnderscore]
 def IsSublinearLimiter (k : ℕ → ℝ) : Prop :=
   (∀ ⦃n : ℕ⦄, 1 ≤ n → 0 ≤ k n) ∧
     (k =o[Filter.atTop] fun n : ℕ ↦ (n : ℝ)) ∧

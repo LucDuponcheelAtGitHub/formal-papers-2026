@@ -12,12 +12,12 @@ module
 
 public import PaperLib.Optimization.Control.DescribingFunction
 public import PaperLib.Optimization.Control.TransferFunction
-public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Calculus.Deriv.Inv
-public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 public import Mathlib.LinearAlgebra.Dimension.Finrank
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
@@ -106,9 +106,9 @@ Analysis"* (`arXiv:2602.08435v1`), under standard Lean axioms.
   `isSelfSustaining_caseStudy2Transfer_iff`, `caseStudy2Realization_transferFunction`,
   `finrank_steadyStateSubspace_caseStudy2Realization_eq_two`.
 
-## Formalization Notes / formalization notes
+## Formalization Notes
 
-* In the displayed equation in the proof of Property 3 (`\label{Prop_3}`, lines 983–990), the
+* In the displayed equation in the proof of Property 3 (Section V, lines 983–990), the
   coefficients $\sin(\omega t)$ and $\cos(\omega t)$ multiplying
   $\tilde{\mathbf{x}}(0) = A(\omega)\sin\boldsymbol{\varphi}(\omega)$ and
   $\tilde{\mathbf{x}}(\frac{\pi}{2\omega}) = A(\omega)\cos\boldsymbol{\varphi}(\omega)$ are
@@ -141,7 +141,7 @@ theorem isSelfSustaining_def (F : ℝ → ℝ) (G : ℂ → ℂ) (ω X : ℝ) :
       Optimization.Control.IsHarmonicBalanceSol (fun x ↦ (F x : ℂ))
         (fun w ↦ G (Complex.I * (w : ℂ))) X ω := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isSelfSustaining_iff (F : ℝ → ℝ) (G : ℂ → ℂ) (ω X : ℝ) :
     IsSelfSustaining F G ω X ↔ (F X : ℂ) * G (Complex.I * (ω : ℂ)) = -1 := by
   rw [isSelfSustaining_def, Optimization.Control.isHarmonicBalanceSol_iff, add_eq_zero_iff_eq_neg]
@@ -284,29 +284,31 @@ theorem deriv_realCriticalLocus_pos_iff {F : ℝ → ℝ} {X : ℝ}
     0 < deriv (realCriticalLocus F) X ↔ 0 < deriv F X := by
   rw [deriv_realCriticalLocus hF hFX, lt_div_iff₀ (sq_pos_of_ne_zero hFX), zero_mul]
 
-/-- An amplitude $X > 0$ is a stable limit-cycle intersection with gain margin $\bar{K}$ if
-$F(X) = \bar{K}$ and $F'(X) < 0$ (so that $-1/F(X)$ decreases and exits the Nyquist diagram as
-$X$ increases). -/
+/-- Upward-Nyquist-crossing specialization of a stable limit-cycle intersection: an amplitude
+$X > 0$ with $F(X) = \bar{K}$ and $F'(X) < 0$. When $G(j\omega)$ crosses the negative real axis
+upward ($\frac{d}{d\omega}\mathrm{Im}\,G(j\bar\omega) > 0$, as for $G_1$ and $G_2$), this holds
+iff $-1/F(X)$ exits the Nyquist diagram as $X$ increases (`IsStableNyquistExit`). -/
 def IsStableLimitCycleIntersection (F : ℝ → ℝ) (Kbar X : ℝ) : Prop :=
   0 < X ∧ F X = Kbar ∧ deriv F X < 0
 
 theorem isStableLimitCycleIntersection_def (F : ℝ → ℝ) (Kbar X : ℝ) :
     IsStableLimitCycleIntersection F Kbar X = (0 < X ∧ F X = Kbar ∧ deriv F X < 0) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isStableLimitCycleIntersection_iff (F : ℝ → ℝ) (Kbar X : ℝ) :
     IsStableLimitCycleIntersection F Kbar X ↔ 0 < X ∧ F X = Kbar ∧ deriv F X < 0 := by rfl
 
-/-- An amplitude $X > 0$ is an unstable limit-cycle intersection with gain margin $\bar{K}$ if
-$F(X) = \bar{K}$ and $F'(X) > 0$ (so that $-1/F(X)$ increases and enters the Nyquist diagram as
-$X$ increases). -/
+/-- Upward-Nyquist-crossing specialization of an unstable limit-cycle intersection: an amplitude
+$X > 0$ with $F(X) = \bar{K}$ and $F'(X) > 0$. When $G(j\omega)$ crosses the negative real axis
+upward ($\frac{d}{d\omega}\mathrm{Im}\,G(j\bar\omega) > 0$, as for $G_1$ and $G_2$), this holds
+iff $-1/F(X)$ enters the Nyquist diagram as $X$ increases (`IsUnstableNyquistEntry`). -/
 def IsUnstableLimitCycleIntersection (F : ℝ → ℝ) (Kbar X : ℝ) : Prop :=
   0 < X ∧ F X = Kbar ∧ 0 < deriv F X
 
 theorem isUnstableLimitCycleIntersection_def (F : ℝ → ℝ) (Kbar X : ℝ) :
     IsUnstableLimitCycleIntersection F Kbar X = (0 < X ∧ F X = Kbar ∧ 0 < deriv F X) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isUnstableLimitCycleIntersection_iff (F : ℝ → ℝ) (Kbar X : ℝ) :
     IsUnstableLimitCycleIntersection F Kbar X ↔ 0 < X ∧ F X = Kbar ∧ 0 < deriv F X := by rfl
 
@@ -318,8 +320,7 @@ theorem isStableLimitCycleIntersection_iff_deriv_realCriticalLocus {F : ℝ → 
       0 < X ∧ F X = Kbar ∧ deriv (realCriticalLocus F) X < 0 := by
   rw [isStableLimitCycleIntersection_iff]
   refine and_congr_right fun _ ↦ and_congr_right fun hFX ↦ ?_
-  have hFX_ne : F X ≠ 0 := hFX.symm ▸ hK
-  exact (deriv_realCriticalLocus_lt_zero_iff hF hFX_ne).symm
+  exact (deriv_realCriticalLocus_lt_zero_iff hF (hFX.symm ▸ hK)).symm
 
 /-- Characterization of an unstable limit-cycle intersection in terms of the positive derivative of
 the critical locus $-1/F(X)$. -/
@@ -329,8 +330,177 @@ theorem isUnstableLimitCycleIntersection_iff_deriv_realCriticalLocus {F : ℝ �
       0 < X ∧ F X = Kbar ∧ 0 < deriv (realCriticalLocus F) X := by
   rw [isUnstableLimitCycleIntersection_iff]
   refine and_congr_right fun _ ↦ and_congr_right fun hFX ↦ ?_
-  have hFX_ne : F X ≠ 0 := hFX.symm ▸ hK
-  exact (deriv_realCriticalLocus_pos_iff hF hFX_ne).symm
+  exact (deriv_realCriticalLocus_pos_iff hF (hFX.symm ▸ hK)).symm
+
+/-- Geometric Nyquist-exit predicate: as $X'$ increases across $X$, the critical point $-1/F(X')$
+transitions from inside a Nyquist-encircled region $U \subseteq \mathbb{C}$ (for $X' < X$ near $X$)
+to outside $U$ (for $X' > X$ near $X$). -/
+def ExitsNyquistAt (U : Set ℂ) (F : ℝ → ℝ) (X : ℝ) : Prop :=
+  (∀ᶠ X' in nhdsWithin X (Set.Iio X), criticalLocus F X' ∈ U) ∧
+    (∀ᶠ X' in nhdsWithin X (Set.Ioi X), criticalLocus F X' ∉ U)
+
+/-- Unfolding lemma for `ExitsNyquistAt`. -/
+theorem exitsNyquistAt_def (U : Set ℂ) (F : ℝ → ℝ) (X : ℝ) :
+    ExitsNyquistAt U F X =
+      ((∀ᶠ X' in nhdsWithin X (Set.Iio X), criticalLocus F X' ∈ U) ∧
+        (∀ᶠ X' in nhdsWithin X (Set.Ioi X), criticalLocus F X' ∉ U)) := by rfl
+
+/-- Geometric Nyquist-entry predicate: as $X'$ increases across $X$, the critical point $-1/F(X')$
+transitions from outside a Nyquist-encircled region $U \subseteq \mathbb{C}$ (for $X' < X$ near $X$)
+to inside $U$ (for $X' > X$ near $X$). -/
+def EntersNyquistAt (U : Set ℂ) (F : ℝ → ℝ) (X : ℝ) : Prop :=
+  (∀ᶠ X' in nhdsWithin X (Set.Iio X), criticalLocus F X' ∉ U) ∧
+    (∀ᶠ X' in nhdsWithin X (Set.Ioi X), criticalLocus F X' ∈ U)
+
+/-- Unfolding lemma for `EntersNyquistAt`. -/
+theorem entersNyquistAt_def (U : Set ℂ) (F : ℝ → ℝ) (X : ℝ) :
+    EntersNyquistAt U F X =
+      ((∀ᶠ X' in nhdsWithin X (Set.Iio X), criticalLocus F X' ∉ U) ∧
+        (∀ᶠ X' in nhdsWithin X (Set.Ioi X), criticalLocus F X' ∈ U)) := by rfl
+
+/-- General Nyquist-exit stability criterion (Section V): at a self-sustaining intersection
+$F(X)\,G(j\omega) = -1$ with $X > 0$ and $F(X) > 0$, the point $-1/F(X)$ exits the Nyquist diagram
+of $G(j\omega)$ for increasing $X$ when the critical-locus velocity
+$\frac{d}{dX}(-1/F(X))$ and the imaginary crossing rate $\frac{d}{d\omega}\mathrm{Im}\,G(j\omega)$
+have opposite signs (equivalently $F'(X)\,\frac{d}{d\omega}\mathrm{Im}\,G(j\omega) < 0$). -/
+def IsStableNyquistExit (F : ℝ → ℝ) (G : ℂ → ℂ) (ω X : ℝ) : Prop :=
+  0 < X ∧ 0 < F X ∧ IsSelfSustaining F G ω X ∧
+    deriv (realCriticalLocus F) X *
+      deriv (fun w : ℝ ↦ (G (Complex.I * (w : ℂ))).im) ω < 0
+
+/-- General Nyquist-entry instability criterion (Section V): at a self-sustaining intersection
+$F(X)\,G(j\omega) = -1$ with $X > 0$ and $F(X) > 0$, the point $-1/F(X)$ enters the Nyquist diagram
+of $G(j\omega)$ for increasing $X$ when $\frac{d}{dX}(-1/F(X))$ and
+$\frac{d}{d\omega}\mathrm{Im}\,G(j\omega)$ have the same sign. -/
+def IsUnstableNyquistEntry (F : ℝ → ℝ) (G : ℂ → ℂ) (ω X : ℝ) : Prop :=
+  0 < X ∧ 0 < F X ∧ IsSelfSustaining F G ω X ∧
+    0 < deriv (realCriticalLocus F) X *
+      deriv (fun w : ℝ ↦ (G (Complex.I * (w : ℂ))).im) ω
+
+/-- Derivative-product characterization of `IsStableNyquistExit` when $F(X) > 0$. -/
+theorem isStableNyquistExit_iff_deriv_mul {F : ℝ → ℝ} {G : ℂ → ℂ} {ω X : ℝ}
+    (hF : DifferentiableAt ℝ F X) (hFX : 0 < F X) :
+    IsStableNyquistExit F G ω X ↔
+      0 < X ∧ IsSelfSustaining F G ω X ∧
+        deriv F X * deriv (fun w : ℝ ↦ (G (Complex.I * (w : ℂ))).im) ω < 0 := by
+  rw [IsStableNyquistExit, deriv_realCriticalLocus hF hFX.ne']
+  simp only [div_mul_eq_mul_div, div_lt_iff₀ (sq_pos_of_ne_zero hFX.ne'), zero_mul, hFX, true_and]
+
+/-- Derivative-product characterization of `IsUnstableNyquistEntry` when $F(X) > 0$. -/
+theorem isUnstableNyquistEntry_iff_deriv_mul {F : ℝ → ℝ} {G : ℂ → ℂ} {ω X : ℝ}
+    (hF : DifferentiableAt ℝ F X) (hFX : 0 < F X) :
+    IsUnstableNyquistEntry F G ω X ↔
+      0 < X ∧ IsSelfSustaining F G ω X ∧
+        0 < deriv F X * deriv (fun w : ℝ ↦ (G (Complex.I * (w : ℂ))).im) ω := by
+  rw [IsUnstableNyquistEntry, deriv_realCriticalLocus hF hFX.ne']
+  simp only [div_mul_eq_mul_div, lt_div_iff₀ (sq_pos_of_ne_zero hFX.ne'), zero_mul, hFX, true_and]
+
+/-- For any plant $G$ crossing the negative real axis upward at $G(j\omega) = -1/\bar{K}$
+($\bar{K} > 0$ and $\frac{d}{d\omega}\mathrm{Im}\,G(j\omega) > 0$), `IsStableNyquistExit` is
+equivalent to `IsStableLimitCycleIntersection`. -/
+theorem isStableNyquistExit_iff_isStableLimitCycleIntersection {F : ℝ → ℝ} {G : ℂ → ℂ}
+    {ω X Kbar : ℝ} (hF : DifferentiableAt ℝ F X) (hK : 0 < Kbar)
+    (hG : G (Complex.I * (ω : ℂ)) = -(1 / (Kbar : ℂ)))
+    (hIm : 0 < deriv (fun w : ℝ ↦ (G (Complex.I * (w : ℂ))).im) ω) :
+    IsStableNyquistExit F G ω X ↔ IsStableLimitCycleIntersection F Kbar X := by
+  refine ⟨fun ⟨hX, hFX, hSS, hp⟩ ↦ ?_, fun ⟨hX, hFX, hd⟩ ↦ ?_⟩
+  · rw [isSelfSustaining_iff_eq_gainMargin hK hG] at hSS
+    rw [deriv_realCriticalLocus hF hFX.ne', div_mul_eq_mul_div,
+      div_lt_iff₀ (sq_pos_of_ne_zero hFX.ne'), zero_mul] at hp
+    exact ⟨hX, hSS, neg_of_mul_neg_left hp hIm.le⟩
+  · rw [isStableNyquistExit_iff_deriv_mul hF (hFX.symm ▸ hK),
+      isSelfSustaining_iff_eq_gainMargin hK hG]
+    exact ⟨hX, hFX, mul_neg_of_neg_of_pos hd hIm⟩
+
+/-- For any plant $G$ crossing the negative real axis upward at $G(j\omega) = -1/\bar{K}$
+($\bar{K} > 0$ and $\frac{d}{d\omega}\mathrm{Im}\,G(j\omega) > 0$), `IsUnstableNyquistEntry` is
+equivalent to `IsUnstableLimitCycleIntersection`. -/
+theorem isUnstableNyquistEntry_iff_isUnstableLimitCycleIntersection {F : ℝ → ℝ} {G : ℂ → ℂ}
+    {ω X Kbar : ℝ} (hF : DifferentiableAt ℝ F X) (hK : 0 < Kbar)
+    (hG : G (Complex.I * (ω : ℂ)) = -(1 / (Kbar : ℂ)))
+    (hIm : 0 < deriv (fun w : ℝ ↦ (G (Complex.I * (w : ℂ))).im) ω) :
+    IsUnstableNyquistEntry F G ω X ↔ IsUnstableLimitCycleIntersection F Kbar X := by
+  refine ⟨fun ⟨hX, hFX, hSS, hp⟩ ↦ ?_, fun ⟨hX, hFX, hd⟩ ↦ ?_⟩
+  · rw [isSelfSustaining_iff_eq_gainMargin hK hG] at hSS
+    rw [deriv_realCriticalLocus hF hFX.ne', div_mul_eq_mul_div,
+      lt_div_iff₀ (sq_pos_of_ne_zero hFX.ne'), zero_mul] at hp
+    exact ⟨hX, hSS, pos_of_mul_pos_left hp hIm.le⟩
+  · rw [isUnstableNyquistEntry_iff_deriv_mul hF (hFX.symm ▸ hK),
+      isSelfSustaining_iff_eq_gainMargin hK hG]
+    exact ⟨hX, hFX, mul_pos hd hIm⟩
+
+/-- Dual characterization for downward negative-real Nyquist crossings
+($\frac{d}{d\omega}\mathrm{Im}\,G(j\omega) < 0$): stability corresponds to $F'(X) > 0$. -/
+theorem isStableNyquistExit_iff_of_downward {F : ℝ → ℝ} {G : ℂ → ℂ} {ω X Kbar : ℝ}
+    (hF : DifferentiableAt ℝ F X) (hK : 0 < Kbar)
+    (hG : G (Complex.I * (ω : ℂ)) = -(1 / (Kbar : ℂ)))
+    (hIm : deriv (fun w : ℝ ↦ (G (Complex.I * (w : ℂ))).im) ω < 0) :
+    IsStableNyquistExit F G ω X ↔ 0 < X ∧ F X = Kbar ∧ 0 < deriv F X := by
+  refine ⟨fun ⟨hX, hFX, hSS, hp⟩ ↦ ?_, fun ⟨hX, hFX, hd⟩ ↦ ?_⟩
+  · rw [isSelfSustaining_iff_eq_gainMargin hK hG] at hSS
+    rw [deriv_realCriticalLocus hF hFX.ne', div_mul_eq_mul_div,
+      div_lt_iff₀ (sq_pos_of_ne_zero hFX.ne'), zero_mul] at hp
+    exact ⟨hX, hSS, pos_of_mul_neg_left hp hIm.le⟩
+  · rw [isStableNyquistExit_iff_deriv_mul hF (hFX.symm ▸ hK),
+      isSelfSustaining_iff_eq_gainMargin hK hG]
+    exact ⟨hX, hFX, mul_neg_of_pos_of_neg hd hIm⟩
+
+private theorem eventually_lt_and_gt_of_hasDerivAt_neg {g : ℝ → ℝ} {d X : ℝ}
+    (hg : HasDerivAt g d X) (hd : d < 0) :
+    (∀ᶠ X' in nhdsWithin X (Set.Iio X), g X < g X') ∧
+      (∀ᶠ X' in nhdsWithin X (Set.Ioi X), g X' < g X) := by
+  have hslope := eventually_nhdsWithin_iff.mp ((hg.tendsto_slope_zero).eventually (Iio_mem_nhds hd))
+  obtain ⟨δ, hδ, hmem⟩ := Metric.eventually_nhds_iff.mp hslope
+  have hq : ∀ (X' : ℝ), dist X' X < δ → X' ≠ X → (g X' - g X) / (X' - X) < 0 := fun X' hd' hne ↦ by
+    have hsne : X' - X ≠ 0 := sub_ne_zero.mpr hne
+    simpa [add_sub_cancel, div_eq_inv_mul] using hmem (by simpa [Real.dist_eq] using hd') hsne
+  refine ⟨eventually_nhdsWithin_iff.mpr ?_, eventually_nhdsWithin_iff.mpr ?_⟩
+  · filter_upwards [Metric.ball_mem_nhds X hδ] with X' hd' hlt
+    have h := hq X' (by simpa [Metric.mem_ball] using hd') hlt.ne
+    nlinarith [div_mul_cancel₀ (g X' - g X) (sub_neg.mpr hlt).ne, sub_neg.mpr hlt]
+  · filter_upwards [Metric.ball_mem_nhds X hδ] with X' hd' hgt
+    have h := hq X' (by simpa [Metric.mem_ball] using hd') hgt.ne'
+    nlinarith [div_mul_cancel₀ (g X' - g X) (sub_pos.mpr hgt).ne', sub_pos.mpr hgt]
+
+/-- Geometric Nyquist-exit justification: when `IsStableLimitCycleIntersection F Kbar X` holds
+with `DifferentiableAt ℝ F X` and `0 < Kbar`, $-1/F(X')$ transitions from
+$\{z : \mathrm{Re}(z) > -1/\bar{K}\}$ into $\{z : \mathrm{Re}(z) \le -1/\bar{K}\}$ as $X'$
+increases across $X$. -/
+theorem exitsNyquistAt_of_isStableLimitCycleIntersection {F : ℝ → ℝ} {Kbar X : ℝ}
+    (hF : DifferentiableAt ℝ F X) (hK : 0 < Kbar)
+    (hs : IsStableLimitCycleIntersection F Kbar X) :
+    ExitsNyquistAt {z : ℂ | -1 / Kbar < z.re} F X := by
+  have hFX_ne : F X ≠ 0 := hs.2.1.symm ▸ hK.ne'
+  obtain ⟨hleft, hright⟩ := eventually_lt_and_gt_of_hasDerivAt_neg
+    (hasDerivAt_realCriticalLocus hF hFX_ne)
+    (div_neg_of_neg_of_pos hs.2.2 (sq_pos_of_ne_zero hFX_ne))
+  have hval : realCriticalLocus F X = -1 / Kbar := by rw [realCriticalLocus_apply, hs.2.1]
+  refine ⟨?_, ?_⟩
+  · filter_upwards [hleft] with X' hX'
+    rw [← hval]; simpa [Set.mem_ofPred_eq, criticalLocus_re] using hX'
+  · filter_upwards [hright] with X' hX'
+    rw [← hval]; simpa [Set.mem_ofPred_eq, criticalLocus_re, not_lt] using hX'.le
+
+/-- Geometric Nyquist-entry justification: when `IsUnstableLimitCycleIntersection F Kbar X` holds
+with `DifferentiableAt ℝ F X` and `0 < Kbar`, $-1/F(X')$ transitions from
+$\{z : \mathrm{Re}(z) \le -1/\bar{K}\}$ into $\{z : \mathrm{Re}(z) > -1/\bar{K}\}$ as $X'$
+increases across $X$. -/
+theorem entersNyquistAt_of_isUnstableLimitCycleIntersection {F : ℝ → ℝ} {Kbar X : ℝ}
+    (hF : DifferentiableAt ℝ F X) (hK : 0 < Kbar)
+    (hu : IsUnstableLimitCycleIntersection F Kbar X) :
+    EntersNyquistAt {z : ℂ | -1 / Kbar < z.re} F X := by
+  have hFX_ne : F X ≠ 0 := hu.2.1.symm ▸ hK.ne'
+  obtain ⟨hleft, hright⟩ := eventually_lt_and_gt_of_hasDerivAt_neg
+    (hasDerivAt_realCriticalLocus hF hFX_ne).neg
+    (neg_lt_zero.mpr (div_pos hu.2.2 (sq_pos_of_ne_zero hFX_ne)))
+  have hval : realCriticalLocus F X = -1 / Kbar := by rw [realCriticalLocus_apply, hu.2.1]
+  refine ⟨?_, ?_⟩
+  · filter_upwards [hleft] with X' hX'
+    have hlt : realCriticalLocus F X' < -1 / Kbar := by rw [← hval]; exact neg_lt_neg_iff.mp hX'
+    simpa [Set.mem_ofPred_eq, criticalLocus_re, not_lt] using hlt.le
+  · filter_upwards [hright] with X' hX'
+    have hgt : -1 / Kbar < realCriticalLocus F X' := by rw [← hval]; exact neg_lt_neg_iff.mp hX'
+    simpa [Set.mem_ofPred_eq, criticalLocus_re] using hgt
 
 /-! ### 2. State-Space Transfer Vector and Property 3 -/
 
@@ -388,8 +558,8 @@ theorem StateSpaceRealization.transferFunction_eq_dotProduct_stateTransferVector
     (S : StateSpaceRealization n) (s : ℂ) :
     S.transferFunction s =
       dotProduct (fun i ↦ (S.C i : ℂ)) (stateTransferVector S s) + (S.D : ℂ) := by
-  rw [StateSpaceRealization.transferFunction_def, Matrix.sisoTransferFun_def,
-    stateTransferVector_def]
+  rw [StateSpaceRealization.transferFunction_def S s, Matrix.sisoTransferFun_def,
+    stateTransferVector_def S s]
 
 /-- The Laplace transform $X(s) = Y(s)\,H(s)$ of the state vector $\mathbf{x}(t)$ for a scalar
 input with Laplace transform $Y(s)$. -/
@@ -757,32 +927,11 @@ theorem steadyStateTrajectory_ellipse_invariant {n : ℕ} (A_ω φ_ω : Fin n �
   simp only [steadyStateTrajectory_apply]
   have hdiff : φ_ω i - φ_ω j = (ω * t + φ_ω i) - (ω * t + φ_ω j) := by ring
   rw [hdiff, Real.cos_sub, Real.sin_sub]
-  have h_pyth₁ : Real.cos (ω * t + φ_ω i) ^ 2 = 1 - Real.sin (ω * t + φ_ω i) ^ 2 := by
-    linarith [Real.sin_sq_add_cos_sq (ω * t + φ_ω i)]
-  have h_pyth₂ : Real.cos (ω * t + φ_ω j) ^ 2 = 1 - Real.sin (ω * t + φ_ω j) ^ 2 := by
-    linarith [Real.sin_sq_add_cos_sq (ω * t + φ_ω j)]
-  calc
-    (A_ω j * (A_ω i * Real.sin (ω * t + φ_ω i))) ^ 2 +
-        (A_ω i * (A_ω j * Real.sin (ω * t + φ_ω j))) ^ 2 -
-        2 * A_ω i * A_ω j *
-          (Real.cos (ω * t + φ_ω i) * Real.cos (ω * t + φ_ω j) +
-            Real.sin (ω * t + φ_ω i) * Real.sin (ω * t + φ_ω j)) *
-          (A_ω i * Real.sin (ω * t + φ_ω i)) *
-          (A_ω j * Real.sin (ω * t + φ_ω j))
-      = (A_ω i * A_ω j) ^ 2 *
-          (Real.sin (ω * t + φ_ω i) ^ 2 * (1 - Real.sin (ω * t + φ_ω j) ^ 2) +
-            (1 - Real.sin (ω * t + φ_ω i) ^ 2) * Real.sin (ω * t + φ_ω j) ^ 2 -
-            2 * Real.sin (ω * t + φ_ω i) * Real.cos (ω * t + φ_ω i) *
-              Real.sin (ω * t + φ_ω j) * Real.cos (ω * t + φ_ω j)) := by ring
-    _ = (A_ω i * A_ω j) ^ 2 *
-          (Real.sin (ω * t + φ_ω i) ^ 2 * Real.cos (ω * t + φ_ω j) ^ 2 +
-            Real.cos (ω * t + φ_ω i) ^ 2 * Real.sin (ω * t + φ_ω j) ^ 2 -
-            2 * Real.sin (ω * t + φ_ω i) * Real.cos (ω * t + φ_ω i) *
-              Real.sin (ω * t + φ_ω j) * Real.cos (ω * t + φ_ω j)) := by
-          rw [← h_pyth₁, ← h_pyth₂]
-    _ = (A_ω i * A_ω j *
-          (Real.sin (ω * t + φ_ω i) * Real.cos (ω * t + φ_ω j) -
-            Real.cos (ω * t + φ_ω i) * Real.sin (ω * t + φ_ω j))) ^ 2 := by ring
+  have h₁ := Real.sin_sq_add_cos_sq (ω * t + φ_ω i)
+  have h₂ := Real.sin_sq_add_cos_sq (ω * t + φ_ω j)
+  linear_combination
+    -(A_ω i * A_ω j * Real.sin (ω * t + φ_ω j)) ^ 2 * h₁ -
+      (A_ω i * A_ω j * Real.sin (ω * t + φ_ω i)) ^ 2 * h₂
 
 /-! ### 3. First Case Study Transfer Function $G_1(k, s) = \frac{k(2 - s)}{s(s + 1)}$ -/
 
@@ -797,6 +946,11 @@ theorem caseStudy1Transfer_def (k : ℝ) (s : ℂ) :
 theorem caseStudy1Transfer_apply (k : ℝ) (s : ℂ) :
     caseStudy1Transfer k s = (k : ℂ) * (2 - s) / (s * (s + 1)) := by rfl
 
+private theorem complex_I_mul_add_ne_zero (ω : ℝ) {a : ℝ} (ha : a ≠ 0) :
+    Complex.I * (ω : ℂ) + (a : ℂ) ≠ 0 := fun h ↦ by
+  have hre : (Complex.I * (ω : ℂ) + (a : ℂ)).re = 0 := by rw [h, Complex.zero_re]
+  simp [ha] at hre
+
 /-- Explicit Cartesian decomposition of the frequency response $G_1(k, j\omega)$ for $\omega \ne 0$:
 $G_1(k, j\omega) = \frac{-3k}{\omega^2 + 1} + j\,\frac{k(\omega^2 - 2)}{\omega(\omega^2 + 1)}$. -/
 theorem caseStudy1Transfer_jw_eq (k : ℝ) {ω : ℝ} (hω : ω ≠ 0) :
@@ -804,29 +958,17 @@ theorem caseStudy1Transfer_jw_eq (k : ℝ) {ω : ℝ} (hω : ω ≠ 0) :
       ((-3 * k / (ω ^ 2 + 1) : ℝ) : ℂ) +
         Complex.I * ((k * (ω ^ 2 - 2) / (ω * (ω ^ 2 + 1)) : ℝ) : ℂ) := by
   have hsq_pos : (0 : ℝ) < ω ^ 2 + 1 := by positivity
-  have hsq_ne : ω ^ 2 + 1 ≠ 0 := hsq_pos.ne'
-  have h1 : Complex.I * (ω : ℂ) ≠ 0 :=
-    mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr hω)
-  have h2 : Complex.I * (ω : ℂ) + 1 ≠ 0 := by
-    intro h
-    have : (Complex.I * (ω : ℂ) + 1).re = 0 := by rw [h, Complex.zero_re]
-    norm_num at this
   have hden : (Complex.I * (ω : ℂ)) * (Complex.I * (ω : ℂ) + 1) ≠ 0 :=
-    mul_ne_zero h1 h2
+    mul_ne_zero (mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr hω))
+      (by simpa using complex_I_mul_add_ne_zero ω one_ne_zero)
   rw [caseStudy1Transfer_apply, div_eq_iff hden]
-  apply Complex.ext
-  · simp only [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
-      Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.I_re, Complex.I_im, Complex.one_re, Complex.one_im,
-      Complex.re_ofNat, Complex.im_ofNat]
-    field_simp [hω, hsq_ne]
-    ring
-  · simp only [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
-      Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.I_re, Complex.I_im, Complex.one_re, Complex.one_im,
-      Complex.re_ofNat, Complex.im_ofNat]
-    field_simp [hω, hsq_ne]
-    ring
+  apply Complex.ext <;>
+    · simp only [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
+        Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im,
+        Complex.I_re, Complex.I_im, Complex.one_re, Complex.one_im,
+        Complex.re_ofNat, Complex.im_ofNat]
+      field_simp [hω, hsq_pos.ne']
+      ring
 
 /-- Real part of the frequency response $G_1(k, j\omega)$ for $\omega \ne 0$. -/
 theorem caseStudy1Transfer_jw_re (k : ℝ) {ω : ℝ} (hω : ω ≠ 0) :
@@ -1021,12 +1163,18 @@ private theorem caseStudy1Realization_stateTransferVector (k : ℝ) {s : ℂ}
     rw [hdet_eq]
     exact (mul_ne_zero hs0 hs1).isUnit
   have hMv : M.mulVec v = fun i ↦ ((caseStudy1Realization k).B i : ℂ) := by
-    ext i
-    fin_cases i
-    · simp [M, v, caseStudy1Realization, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.map]
+    have hM : M = ![![s, -1], ![0, s + 1]] := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [M, caseStudy1Realization, Matrix.map]
+    have hB : (fun i ↦ ((caseStudy1Realization k).B i : ℂ)) = ![0, 1] := by
+      ext i; fin_cases i <;> simp [caseStudy1Realization]
+    rw [hM, hB, funext_iff, Fin.forall_fin_two]
+    constructor
+    · dsimp only [Matrix.mulVec, dotProduct]; rw [Fin.sum_univ_two]
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, v]
       field_simp [hs0, hs1]; ring
-    · simp [M, v, caseStudy1Realization, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.map]
-      field_simp [hs0, hs1]
+    · dsimp only [Matrix.mulVec, dotProduct]; rw [Fin.sum_univ_two]
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, v]
+      field_simp [hs0, hs1]; ring
   rw [stateTransferVector_def, ← hMv, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul M hdet,
     Matrix.one_mulVec]
 
@@ -1068,9 +1216,7 @@ theorem finrank_steadyStateSubspace_caseStudy1Realization_eq_two (k : ℝ) {Y₁
   set s : ℂ := Complex.I * (caseStudy1Freq : ℂ)
   have hs0 : s ≠ 0 :=
     mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr caseStudy1Freq_ne_zero)
-  have hs1 : s + 1 ≠ 0 := fun h ↦ by
-    have hre : (s + 1).re = 0 := by rw [h, Complex.zero_re]
-    simp [s] at hre
+  have hs1 : s + 1 ≠ 0 := by simpa [s] using complex_I_mul_add_ne_zero caseStudy1Freq one_ne_zero
   have hH := caseStudy1Realization_stateTransferVector k hs0 hs1
   refine finrank_steadyStateSubspace_eq_two_of_transfer_eq_I_mul
     (caseStudy1Realization k) φ₁ hY₁ caseStudy1Freq_ne_zero (i := 0) (j := 1) ?_ ?_
@@ -1100,33 +1246,19 @@ theorem caseStudy2Transfer_jw_eq (k : ℝ) {ω : ℝ} (hω : ω ≠ 0) :
           ((k * (ω ^ 2 - 3) / (ω * (ω ^ 2 + 1) * (ω ^ 2 + 9)) : ℝ) : ℂ) := by
   have hsq1_pos : (0 : ℝ) < ω ^ 2 + 1 := by positivity
   have hsq9_pos : (0 : ℝ) < ω ^ 2 + 9 := by positivity
-  have hsq1_ne : ω ^ 2 + 1 ≠ 0 := hsq1_pos.ne'
-  have hsq9_ne : ω ^ 2 + 9 ≠ 0 := hsq9_pos.ne'
-  have h1 : Complex.I * (ω : ℂ) ≠ 0 :=
-    mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr hω)
-  have h2 : Complex.I * (ω : ℂ) + 1 ≠ 0 := by
-    intro h
-    have : (Complex.I * (ω : ℂ) + 1).re = 0 := by rw [h, Complex.zero_re]
-    norm_num at this
-  have h3 : Complex.I * (ω : ℂ) + 3 ≠ 0 := by
-    intro h
-    have : (Complex.I * (ω : ℂ) + 3).re = 0 := by rw [h, Complex.zero_re]
-    norm_num at this
   have hden :
       (Complex.I * (ω : ℂ)) * (Complex.I * (ω : ℂ) + 1) * (Complex.I * (ω : ℂ) + 3) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero h1 h2) h3
+    mul_ne_zero (mul_ne_zero
+      (mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr hω))
+      (by simpa using complex_I_mul_add_ne_zero ω one_ne_zero))
+      (by rw [← Complex.ofReal_ofNat]; exact complex_I_mul_add_ne_zero ω (by norm_num))
   rw [caseStudy2Transfer_apply, div_eq_iff hden]
-  apply Complex.ext
-  · simp only [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-      Complex.one_re, Complex.one_im, Complex.re_ofNat, Complex.im_ofNat]
-    field_simp [hω, hsq1_ne, hsq9_ne]
-    ring
-  · simp only [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-      Complex.one_re, Complex.one_im, Complex.re_ofNat, Complex.im_ofNat]
-    field_simp [hω, hsq1_ne, hsq9_ne]
-    ring
+  apply Complex.ext <;>
+    · simp only [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
+        Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
+        Complex.one_re, Complex.one_im, Complex.re_ofNat, Complex.im_ofNat]
+      field_simp [hω, hsq1_pos.ne', hsq9_pos.ne']
+      ring
 
 /-- Real part of the frequency response $G_2(k, j\omega)$ for $\omega \ne 0$. -/
 theorem caseStudy2Transfer_jw_re (k : ℝ) {ω : ℝ} (hω : ω ≠ 0) :
@@ -1276,11 +1408,20 @@ private theorem caseStudy2Realization_stateTransferVector (k : ℝ) {s : ℂ}
     rw [hdet_eq]
     exact (mul_ne_zero (mul_ne_zero hs0 hs1) hs3).isUnit
   have hMv : M.mulVec v = fun i ↦ ((caseStudy2Realization k).B i : ℂ) := by
-    ext i
-    fin_cases i <;> (
-      simp [M, v, caseStudy2Realization, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
-        Matrix.map]
-      field_simp [hs0, hs1, hs3]; ring)
+    have hM : M = ![![s, -1, 0], ![0, s, -1], ![0, 3, s + 4]] := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [M, caseStudy2Realization, Matrix.map]
+    have hB : (fun i ↦ ((caseStudy2Realization k).B i : ℂ)) = ![0, 0, 1] := by
+      ext i; fin_cases i <;> simp [caseStudy2Realization]
+    have h0 : M.mulVec v 0 = 0 := by
+      rw [hM]; dsimp only [Matrix.mulVec, dotProduct]; rw [Fin.sum_univ_three]
+      simp [v]; field_simp [hs0, hs1, hs3]; ring
+    have h1 : M.mulVec v 1 = 0 := by
+      rw [hM]; dsimp only [Matrix.mulVec, dotProduct]; rw [Fin.sum_univ_three]
+      simp [v]; field_simp [hs0, hs1, hs3]; ring
+    have h2 : M.mulVec v 2 = 1 := by
+      rw [hM]; dsimp only [Matrix.mulVec, dotProduct]; rw [Fin.sum_univ_three]
+      simp [v]; field_simp [hs0, hs1, hs3]; ring
+    rw [hB]; ext i; fin_cases i <;> [exact h0; exact h1; exact h2]
   rw [stateTransferVector_def, ← hMv, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul M hdet,
     Matrix.one_mulVec]
 
@@ -1291,8 +1432,13 @@ theorem caseStudy2Realization_transferFunction (k : ℝ) {s : ℂ}
     (caseStudy2Realization k).transferFunction s = caseStudy2Transfer k s := by
   rw [StateSpaceRealization.transferFunction_eq_dotProduct_stateTransferVector,
     caseStudy2Realization_stateTransferVector k hs0 hs1 hs3, caseStudy2Transfer_apply]
-  simp [caseStudy2Realization, dotProduct, Fin.sum_univ_three]
-  field_simp [hs0, hs1, hs3]
+  have hdot : (fun i ↦ ((caseStudy2Realization k).C i : ℂ)) ⬝ᵥ
+      ![1 / (s * (s + 1) * (s + 3)), 1 / ((s + 1) * (s + 3)), s / ((s + 1) * (s + 3))] =
+      (k : ℂ) * (1 / (s * (s + 1) * (s + 3))) := by
+    simp [caseStudy2Realization, dotProduct, Fin.sum_univ_three]
+  have hD : ((caseStudy2Realization k).D : ℂ) = 0 := by simp [caseStudy2Realization]
+  rw [hdot, hD]
+  field_simp [hs0, hs1, hs3]; ring
 
 /-- For any first-harmonic input parameters $(Y_1, \varphi_1)$ and gain $k$, the steady-state
 first-harmonic trajectory of the three-dimensional second case-study realization at the
@@ -1327,12 +1473,10 @@ theorem finrank_steadyStateSubspace_caseStudy2Realization_eq_two (k : ℝ) {Y₁
   set s : ℂ := Complex.I * (caseStudy2Freq : ℂ)
   have hs0 : s ≠ 0 :=
     mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr caseStudy2Freq_ne_zero)
-  have hs1 : s + 1 ≠ 0 := fun h ↦ by
-    have hre : (s + 1).re = 0 := by rw [h, Complex.zero_re]
-    simp [s] at hre
-  have hs3 : s + 3 ≠ 0 := fun h ↦ by
-    have hre : (s + 3).re = 0 := by rw [h, Complex.zero_re]
-    simp [s] at hre
+  have hs1 : s + 1 ≠ 0 := by simpa [s] using complex_I_mul_add_ne_zero caseStudy2Freq one_ne_zero
+  have hs3 : s + 3 ≠ 0 := by
+    rw [← Complex.ofReal_ofNat]
+    exact complex_I_mul_add_ne_zero caseStudy2Freq (by norm_num)
   have hH := caseStudy2Realization_stateTransferVector k hs0 hs1 hs3
   refine finrank_steadyStateSubspace_eq_two_of_transfer_eq_I_mul
     (caseStudy2Realization k) φ₁ hY₁ caseStudy2Freq_ne_zero (i := 0) (j := 1) ?_ ?_

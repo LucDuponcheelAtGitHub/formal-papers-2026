@@ -895,4 +895,6 @@ end OddModelAnalysis
 
 end AdmissibleBounds
 
+attribute [nolint defsWithUnderscore] degTwoPlacesOverDegOne degTwoPlacesOverRoot
+  degTwoAdmissiblePlaces
 end Papers.arxiv_2609_22557

@@ -11,11 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.InformationTheory.UnitaryDesign.HaarSphereMoment
 public import Papers.arxiv_2601_00266.Defs
 public import Papers.arxiv_2601_00266.ScroogeMomentProperties
 public import Papers.arxiv_2601_00266.UnnormScroogeOutcomes
 
+import PaperLib.InformationTheory.UnitaryDesign.HaarSphereMoment
 import Papers.arxiv_2601_00266.MomentApprox
 import Papers.arxiv_2601_00266.ScroogeApprox
 import Papers.arxiv_2601_00266.UnnormScroogeMean
@@ -29,7 +29,7 @@ Formalization of `arXiv:2601.00266v3` (`main_v8.tex`, App. D lines 1589–1620 a
 * `projens_approxScrooge_unnormalized_bound`: `lemma:projens_approxScrooge` bounding the expected
   trace distance between the projected `k`-th moment of the unnormalized Scrooge generator
   `unnormScroogeGen σ` and `generalizedScroogeMoment σ k`, using the v3 variance factor
-  `(k^{k+2} D_A^{k-1} / D_B) (1 + (4^k / k^2) D_A^2 D_B ‖σ‖₂²)` (and `q_z > 0`).
+  `(k^{k+2} D_A^{k-1} / D_B) (1 + (4^k / k^2) D_A^2 D_B ‖σ‖₂²)`.
 * `projectedMoment_smul_ofReal_nonneg`: quadratic scaling homogeneity of `projectedMoment` under
   real nonnegative state rescaling.
 * `projens_approxScrooge2_repaired`: `lemma:projens_approxScrooge2` comparing the exact and
@@ -39,8 +39,8 @@ Formalization of `arXiv:2601.00266v3` (`main_v8.tex`, App. D lines 1589–1620 a
 ## Source correspondence
 `main_v8.tex` (`arXiv:2601.00266v3`): App. D, lines 1589–1620
 (`lemma:projens_approxScrooge`, where v3 fixed the `D_B` factor to
-`1 + (4^k / k^2) D_A^2 D_B ‖σ‖₂²` with prefactor `k^{k+2} D_A^{k-1} / D_B` and restricted
-`q_z > 0`) and lines 1760–1800 (`lemma:projens_approxScrooge2`, where v3 restored `Real.sqrt` on
+`1 + (4^k / k^2) D_A^2 D_B ‖σ‖₂²` with prefactor `k^{k+2} D_A^{k-1} / D_B`) and lines
+1760–1800 (`lemma:projens_approxScrooge2`, where v3 restored `Real.sqrt` on
 `(D ‖σ‖₂² - 1) / (D + 1)`).
 -/
 
@@ -139,7 +139,7 @@ private lemma integral_add_const2 {Ω : Type*} [MeasurableSpace Ω] {μ : Measur
 (`arXiv:2601.00266v3`, App. D `lemma:projens_approxScrooge`, `main_v8.tex:1589-1620`,
 where v3 fixed the `(4^k / k^2) D_A^2 D_B ‖σ‖₂²` and `k^{k+2} D_A^{k-1} / D_B` factors). -/
 theorem projens_approxScrooge_unnormalized_bound {σ : Matrix (dA × dB) (dA × dB) ℂ}
-    (hσ : σ.IsDensityMatrix) (hq : ∀ z : dB, 0 < (σ.partialTraceLeft z z).re) {k : ℕ}
+    (hσ : σ.IsDensityMatrix) {k : ℕ}
     (hk : 1 ≤ k)
     (hsmall : ∀ z : dB, 4 * (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ≤ 1) :
     ∫ φ : sphere (0 : EuclideanSpace ℂ (dA × dB)) 1,
@@ -165,6 +165,12 @@ theorem projens_approxScrooge_unnormalized_bound {σ : Matrix (dA × dB) (dA × 
       unnormalizedScroogeMoment (normalizedCondMixedBlock σ z) k
   let S := generalizedScroogeMoment σ k
   have hsum_q : ∑ z : dB, q z = 1 := sum_partialTraceLeft_re hσ
+  have hq_nn (z : dB) : 0 ≤ q z := (partialTraceLeft_diag_nonneg hσ.posSemidef z).1
+  have hb1 : ∃ z : dB, 0 < q z := by
+    by_contra! hle
+    have h0 : ∑ z : dB, q z ≤ 0 := Finset.sum_nonpos fun z _ ↦ hle z
+    linarith [hsum_q]
+  obtain ⟨b₁, hb₁⟩ := hb1
   have hint_PS : Integrable (fun φ ↦ traceNorm (P φ - S)) μS :=
     integrable_traceNorm_projectedMoment_sub_const hσ.posSemidef k S
   have hint_PY : Integrable (fun φ ↦ traceNorm (P φ - Y φ)) μS := by
@@ -201,11 +207,11 @@ theorem projens_approxScrooge_unnormalized_bound {σ : Matrix (dA × dB) (dA × 
       _ ≤ _ := by linarith [traceNorm_add_le (P φ - Y φ) (Y φ - M)]
   have h1 : ∫ φ, traceNorm (P φ - Y φ) ∂μS ≤
       3 * (k : ℝ) * ∑ z : dB, q z * hsNorm (normalizedCondMixedBlock σ z) := by
-    refine (integral_traceNorm_projectedMoment_sub_unnormalized_unnormScrooge_le hσ.posSemidef hq
+    refine (integral_traceNorm_projectedMoment_sub_unnormalized_unnormScrooge_le hσ.posSemidef
       hk hsmall).trans ?_
     exact mul_le_mul_of_nonneg_right (by
       have : ((k - 1 : ℕ) : ℝ) ≤ (k : ℝ) := by exact_mod_cast Nat.sub_le k 1
-      linarith) (Finset.sum_nonneg fun z _ ↦ mul_nonneg (hq z).le (hsNorm_nonneg _))
+      linarith) (Finset.sum_nonneg fun z _ ↦ mul_nonneg (hq_nn z) (hsNorm_nonneg _))
   have h4 : traceNorm (Stilde - S) ≤
       2 * (k : ℝ) * ∑ z : dB, q z * hsNorm (normalizedCondMixedBlock σ z) := by
     have hsub : Stilde - S = ∑ z : dB, (q z : ℂ) •
@@ -217,27 +223,29 @@ theorem projens_approxScrooge_unnormalized_bound {σ : Matrix (dA × dB) (dA × 
       rw [show σ.partialTraceLeft z z = (q z : ℂ) from Complex.ext rfl hz.2, smul_sub]
     rw [hsub, Finset.mul_sum]
     refine (traceNorm_sum_le _ _).trans (Finset.sum_le_sum fun z _ ↦ ?_)
-    rw [traceNorm_smul, Complex.norm_real, Real.norm_of_nonneg (hq z).le, traceNorm_sub_comm]
-    have hsc := traceNorm_scroogeMoment_sub_unnormalized_le
-      (isDensityMatrix_normalizedCondMixedBlock hσ.posSemidef (hq z)) (hsmall z)
-    nlinarith [hq z]
+    rcases eq_or_lt_of_le (hq_nn z) with hz0 | hzpos
+    · rw [← hz0, Complex.ofReal_zero, zero_smul, traceNorm_zero, zero_mul, mul_zero]
+    · rw [traceNorm_smul, Complex.norm_real, Real.norm_of_nonneg hzpos.le, traceNorm_sub_comm]
+      have hsc := traceNorm_scroogeMoment_sub_unnormalized_le
+        (isDensityMatrix_normalizedCondMixedBlock hσ.posSemidef hzpos) (hsmall z)
+      nlinarith [hzpos]
   have hk_sq_le_dA : (k : ℝ) ^ 2 ≤
-      (Fintype.card dA : ℝ) * ((k : ℝ) * hsNorm (normalizedCondMixedBlock σ b₀)) ^ 2 := by
+      (Fintype.card dA : ℝ) * ((k : ℝ) * hsNorm (normalizedCondMixedBlock σ b₁)) ^ 2 := by
     have h1d := one_le_card_mul_hsNorm_sq
-      (isDensityMatrix_normalizedCondMixedBlock hσ.posSemidef (hq b₀))
+      (isDensityMatrix_normalizedCondMixedBlock hσ.posSemidef hb₁)
     have := mul_le_mul_of_nonneg_left h1d (sq_nonneg (k : ℝ))
     linarith [show (k : ℝ) ^ 2 * ((Fintype.card dA : ℝ) *
-        hsNorm (normalizedCondMixedBlock σ b₀) ^ 2) =
-      (Fintype.card dA : ℝ) * ((k : ℝ) * hsNorm (normalizedCondMixedBlock σ b₀)) ^ 2 by ring]
+        hsNorm (normalizedCondMixedBlock σ b₁) ^ 2) =
+      (Fintype.card dA : ℝ) * ((k : ℝ) * hsNorm (normalizedCondMixedBlock σ b₁)) ^ 2 by ring]
   have hk_dA : (k.factorial * Matrix.symSubspaceDim (Fintype.card dA) k : ℝ) /
       (Fintype.card dA : ℝ) ^ k ≤
       1 + (k : ℝ) ^ 2 / (Fintype.card dA : ℝ) := by
     have hDpos : (0 : ℝ) < (Fintype.card dA : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
     have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
-    have hk_hs : (k : ℝ) * hsNorm (normalizedCondMixedBlock σ b₀) ≤ 1 / 4 := by
-      nlinarith [hsmall b₀, hsNorm_nonneg (normalizedCondMixedBlock σ b₀)]
-    have hk_hs_sq : ((k : ℝ) * hsNorm (normalizedCondMixedBlock σ b₀)) ^ 2 ≤ 1 / 16 := by
-      have hnn : 0 ≤ (k : ℝ) * hsNorm (normalizedCondMixedBlock σ b₀) :=
+    have hk_hs : (k : ℝ) * hsNorm (normalizedCondMixedBlock σ b₁) ≤ 1 / 4 := by
+      nlinarith [hsmall b₁, hsNorm_nonneg (normalizedCondMixedBlock σ b₁)]
+    have hk_hs_sq : ((k : ℝ) * hsNorm (normalizedCondMixedBlock σ b₁)) ^ 2 ≤ 1 / 16 := by
+      have hnn : 0 ≤ (k : ℝ) * hsNorm (normalizedCondMixedBlock σ b₁) :=
         mul_nonneg (Nat.cast_nonneg _) (hsNorm_nonneg _)
       exact (pow_le_pow_left₀ hnn hk_hs 2).trans_eq (by norm_num)
     have hx_le : (Nat.choose k 2 : ℝ) / (Fintype.card dA : ℝ) ≤ 1 / 2 := by
@@ -260,7 +268,7 @@ theorem projens_approxScrooge_unnormalized_bound {σ : Matrix (dA × dB) (dA × 
     let c : ℝ := (Fintype.card dB : ℝ) ^ k * (Matrix.symSubspaceDim (Fintype.card dA) k : ℝ) /
       (Matrix.symSubspaceDim (Fintype.card (dA × dB)) k : ℝ)
     have hM_c : M - Stilde = ((c - 1 : ℝ) : ℂ) • Stilde := by
-      have hm := unnormScroogeProxyMean_eq hσ.posSemidef hq k
+      have hm := unnormScroogeProxyMean_eq hσ.posSemidef k
       change unnormScroogeProxyMean σ k - Stilde = _
       rw [hm, Complex.ofReal_sub, Complex.ofReal_one, sub_smul, one_smul]
       congr 2; simp only [c, Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_pow,
@@ -310,7 +318,7 @@ theorem projens_approxScrooge_unnormalized_bound {σ : Matrix (dA × dB) (dA × 
         have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
         calc ∑ z : dB, q z * (2 * (k : ℝ) * hsNorm (normalizedCondMixedBlock σ z))
             ≤ ∑ z : dB, q z * 1 := Finset.sum_le_sum fun z _ ↦ mul_le_mul_of_nonneg_left
-              (by nlinarith [hsmall z, hsNorm_nonneg (normalizedCondMixedBlock σ z)]) (hq z).le
+              (by nlinarith [hsmall z, hsNorm_nonneg (normalizedCondMixedBlock σ z)]) (hq_nn z)
           _ = 1 := by simp [hsum_q]
       have hsum_eq : 2 * (k : ℝ) * ∑ z : dB, q z * hsNorm (normalizedCondMixedBlock σ z) ≤ 1 := by
         rw [Finset.mul_sum]
@@ -322,10 +330,10 @@ theorem projens_approxScrooge_unnormalized_bound {σ : Matrix (dA × dB) (dA × 
         (1 / 4 : ℝ) * (k : ℝ) * ∑ z : dB, q z * hsNorm (normalizedCondMixedBlock σ z) := by
       have hDpos : (0 : ℝ) < (Fintype.card dA : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
       have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
-      have hz_pt (z : dB) : (k : ℝ) ^ 2 / (Fintype.card dA : ℝ) ≤
+      have hz_pt (z : dB) (hzpos : 0 < q z) : (k : ℝ) ^ 2 / (Fintype.card dA : ℝ) ≤
           (1 / 4 : ℝ) * (k : ℝ) * hsNorm (normalizedCondMixedBlock σ z) := by
         rw [div_le_iff₀ hDpos]
-        have hd := isDensityMatrix_normalizedCondMixedBlock hσ.posSemidef (hq z)
+        have hd := isDensityMatrix_normalizedCondMixedBlock hσ.posSemidef hzpos
         have h1d := one_le_card_mul_hsNorm_sq hd
         have hk_hs : (k : ℝ) * hsNorm (normalizedCondMixedBlock σ z) ≤ 1 / 4 := by
           nlinarith [hsmall z, hsNorm_nonneg (normalizedCondMixedBlock σ z)]
@@ -353,13 +361,16 @@ theorem projens_approxScrooge_unnormalized_bound {σ : Matrix (dA × dB) (dA × 
           = ∑ z : dB, q z * ((k : ℝ) ^ 2 / (Fintype.card dA : ℝ)) := by
             rw [← Finset.sum_mul, hsum_q, one_mul]
         _ ≤ ∑ z : dB, q z * ((1 / 4 : ℝ) * (k : ℝ) * hsNorm (normalizedCondMixedBlock σ z)) :=
-            Finset.sum_le_sum fun z _ ↦ mul_le_mul_of_nonneg_left (hz_pt z) (hq z).le
+            Finset.sum_le_sum fun z _ ↦ by
+              rcases eq_or_lt_of_le (hq_nn z) with hz0 | hzpos
+              · simp [← hz0]
+              · exact mul_le_mul_of_nonneg_left (hz_pt z hzpos) hzpos.le
         _ = (1 / 4 : ℝ) * (k : ℝ) * ∑ z : dB, q z * hsNorm (normalizedCondMixedBlock σ z) := by
             rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun z _ ↦ by ring
     rw [hM_c, traceNorm_smul, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
     nlinarith [traceNorm_nonneg Stilde,
       Finset.sum_nonneg fun z (_ : z ∈ Finset.univ) ↦
-        mul_nonneg (hq z).le (hsNorm_nonneg (normalizedCondMixedBlock σ z))]
+        mul_nonneg (hq_nn z) (hsNorm_nonneg (normalizedCondMixedBlock σ z))]
   have h2 : ∫ φ, traceNorm (Y φ - M) ∂μS ≤
       2 * Real.sqrt (((k : ℝ) ^ (k + 2) * (Fintype.card dA : ℝ) ^ (k - 1) /
           (Fintype.card dB : ℝ)) *
@@ -401,10 +412,10 @@ theorem projens_approxScrooge_unnormalized_bound {σ : Matrix (dA × dB) (dA × 
     have hdA_le : (Matrix.symSubspaceDim (Fintype.card dA) k : ℝ) ≤
         2 * (Fintype.card dA : ℝ) ^ k / (k.factorial : ℝ) := by
       have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
-      have hk_hs : (k : ℝ) * hsNorm (normalizedCondMixedBlock σ b₀) ≤ 1 / 4 := by
-        nlinarith [hsmall b₀, hsNorm_nonneg (normalizedCondMixedBlock σ b₀)]
-      have hk_hs_sq : ((k : ℝ) * hsNorm (normalizedCondMixedBlock σ b₀)) ^ 2 ≤ 1 / 16 := by
-        have hnn : 0 ≤ (k : ℝ) * hsNorm (normalizedCondMixedBlock σ b₀) :=
+      have hk_hs : (k : ℝ) * hsNorm (normalizedCondMixedBlock σ b₁) ≤ 1 / 4 := by
+        nlinarith [hsmall b₁, hsNorm_nonneg (normalizedCondMixedBlock σ b₁)]
+      have hk_hs_sq : ((k : ℝ) * hsNorm (normalizedCondMixedBlock σ b₁)) ^ 2 ≤ 1 / 16 := by
+        have hnn : 0 ≤ (k : ℝ) * hsNorm (normalizedCondMixedBlock σ b₁) :=
           mul_nonneg (Nat.cast_nonneg _) (hsNorm_nonneg _)
         exact (pow_le_pow_left₀ hnn hk_hs 2).trans_eq (by norm_num)
       have hk2_1 : (k : ℝ) ^ 2 / (Fintype.card dA : ℝ) ≤ 1 := by
@@ -426,7 +437,7 @@ theorem projens_approxScrooge_unnormalized_bound {σ : Matrix (dA × dB) (dA × 
           (1 + ((4 : ℝ) ^ k / (k : ℝ) ^ 2) * (Fintype.card dA : ℝ) ^ 2 *
             (Fintype.card dB : ℝ) * hsNorm σ ^ 2)) := by
       have hvar_hs := integral_hsNorm_unnormalizedProjectedMoment_sub_proxyMean_sq_le_hsNorm
-        hσ.posSemidef hq k
+        hσ.posSemidef k
       have hk_ne : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
       have hkfac_ne : (k.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
       have hDB_ne : (Fintype.card dB : ℝ) ≠ 0 :=

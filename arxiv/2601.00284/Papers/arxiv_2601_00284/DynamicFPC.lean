@@ -11,30 +11,32 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2601_00284.MeasurableSpectral
-public import TauCeti.Analysis.InnerProductSpace.HilbertSchmidt.Basic
+public import Papers.arxiv_2601_00284.FrequencyFPC
+
+import Papers.arxiv_2601_00284.MeasurableSpectral
 
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Function.LpSpace.Complete
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import TauCeti.Analysis.InnerProductSpace.OrthogonalFamily
 import TauCeti.MeasureTheory.Function.Lp.Norm
 import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 
 /-!
-# Dynamic FPC Inversion, Score Covariances, and Lemma 4
+# Dynamic FPC Inversion, Score Covariances, and Lemma C.1
 
 Formalizes mean-square convergence and uniqueness of dynamic FPC scores $Y_{m, t}$, exact score
 autocovariances and cross-covariances with $X_t$, $\sqrt{F^X(\theta)}$, $\Gamma_M(\theta)$,
-filtered FPC processes $\gamma_{M,t}^{(Y)}$, Lemma 4, and general
-existence of `DynamicFPCRepresentation` (`\eqref{eq:x:ret}`, `\eqref{eq:X:inv}`) from Sections
-2, 3, and Appendix C of `arXiv:2601.00284v1`.
+filtered FPC processes $\gamma_{M,t}^{(Y)}$, Lemma C.1, and general existence of
+`DynamicFPCRepresentation` (Eq. (2.6) and Eq. (C.4)) from Sections 2, 3, and Appendix C of
+`arXiv:2601.00284v1`.
 
 ## Source correspondence
 
 * `spectral_NN.tex` (lines 372–376, 1304–1313, 1552–1586):
-  `\eqref{eq:x:ret}`, `\eqref{eq:X:inv}`, .
+  Eq. (2.6), Eq. (C.4), Lemma C.1.
 
 ## Formalization Notes
 
@@ -198,7 +200,7 @@ theorem hasSum_norm_sq_of_isFourierTransformable {g : ℤ → L2Q Q} {gDagger : 
   rw [← tendsto_nhds_unique (hsum.hasSum.comp (tendsto_atTop_atTop.mpr
     fun s ↦ ⟨s.sup Int.natAbs, fun _ hL ↦ hsub s hL⟩)) ht]; exact hsum.hasSum
 
-/-- Parseval identity for eigenfunction filter coefficients (`\eqref{eq:varphi}`, `\eqref{e:L}`):
+/-- Parseval identity for eigenfunction filter coefficients (Eq. (C.3), Eq. (2.5)):
 $\sum_{h \in \mathbb{Z}} \|\varphi_{m, h}\|_{L^2(\mathcal{Q})}^2 = 1$. -/
 theorem hasSum_norm_sq_freqEigenCoeffs {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) (m : ℕ) :
@@ -338,7 +340,8 @@ noncomputable def dynamicScore (P : L2QProcess Q Ω μ) (D : SpectralDecompositi
 theorem dynamicScore_def (P : L2QProcess Q Ω μ) (D : SpectralDecomposition P) (m : ℕ) (t : ℤ) :
     dynamicScore P D m t = ⇑(dynamicScoreLp P D m t) := by rfl
 theorem memLp_dynamicScore (P : L2QProcess Q Ω μ) (D : SpectralDecomposition P)
-    (m : ℕ) (t : ℤ) : MemLp (dynamicScore P D m t) 2 μ := Lp.memLp _
+    (m : ℕ) (t : ℤ) : MemLp (dynamicScore P D m t) 2 μ := by
+  rw [dynamicScore_def P D]; exact Lp.memLp (dynamicScoreLp P D m t)
 theorem tendsto_partialFPCScoreLp {P : L2QProcess Q Ω μ} (h0 : IsMeanZeroWeaklyStationary P)
     (hP : SummableAutocovKernel P) (D : SpectralDecomposition P) (m : ℕ) (t : ℤ) :
     Tendsto (fun L : ℕ ↦ partialFPCScoreLp P D L m t) atTop (nhds (dynamicScoreLp P D m t)) := by
@@ -552,7 +555,7 @@ theorem gammaFilterOp_def {P : L2QProcess Q Ω μ} (D : SpectralDecomposition P)
 @[simp] theorem gammaFilterOp_apply {P : L2QProcess Q Ω μ} (D : SpectralDecomposition P)
     (γ : ℕ → ℤ → L2Q Q) (M : ℕ) (θ : ℝ) (x : L2Q Q) : gammaFilterOp D γ M θ x =
       ∑ m ∈ Finset.range M, l2Inner x (D.eigfun m θ) • gammaFilterFT γ m θ := by
-  rw [gammaFilterOp_def, gammaFilterKernel_def, ← kernelCLMMap_apply, map_sum, sum_apply]
+  rw [gammaFilterOp_def D, gammaFilterKernel_def D, ← kernelCLMMap_apply, map_sum, sum_apply]
   exact Finset.sum_congr rfl fun m _ ↦ by rw [kernelCLMMap_apply, kernelCLM_tensorKernel]
 
 private theorem pwO {P : L2QProcess Q Ω μ} (D : SpectralDecomposition P) (θ : ℝ) (c : ℕ → ℂ) :
@@ -579,6 +582,22 @@ private theorem sSq {P : L2QProcess Q Ω μ} (D : SpectralDecomposition P) (θ :
     (fun m ↦ mul_le_mul_of_nonneg_right (eigval_le_norm_spectralDensityOp D m θ) (sq_nonneg _))
     (((D.orthonormal_eigfun θ).inner_products_summable x).mul_left _)
 
+private theorem spectralSqrtOp_bound (P : L2QProcess Q Ω μ) (D : SpectralDecomposition P)
+    (θ : ℝ) (x : L2Q Q) :
+    ‖∑' m : ℕ, ((Real.sqrt (D.eigval m θ) : ℝ) : ℂ) •
+        (l2Inner x (D.eigfun m θ) • D.eigfun m θ)‖ ≤
+      Real.sqrt ‖spectralDensityOp P θ‖ * ‖x‖ := by
+  have ht := sSq D θ x; simp_rw [smul_smul] at ht
+  have hp := TauCeti.hasSum_norm_sq_of_pairwise_inner_eq_zero (pwO D θ _) ht.hasSum
+  refine le_of_pow_le_pow_left₀ two_ne_zero (by positivity) ?_
+  change ‖∑' m : ℕ, _‖ ^ 2 ≤ _; simp_rw [smul_smul]
+  rw [← hp.tsum_eq, mul_pow, Real.sq_sqrt (norm_nonneg _)]
+  refine (Summable.tsum_le_tsum (fun m ↦ (nSq D m θ _).trans_le (by
+    rw [l2Inner_def]; exact mul_le_mul_of_nonneg_right (eigval_le_norm_spectralDensityOp D m θ)
+      (sq_nonneg _))) hp.summable
+    (((D.orthonormal_eigfun θ).inner_products_summable x).mul_left _)).trans (by
+      rw [tsum_mul_left]; gcongr; exact (D.orthonormal_eigfun θ).tsum_inner_products_le x)
+
 /-- Positive self-adjoint square root $\sqrt{F^X(\theta)} : L^2(\mathcal{Q}) \to
 L^2(\mathcal{Q})$ of the spectral density operator $F^X(\theta)$. -/
 noncomputable def spectralSqrtOp (P : L2QProcess Q Ω μ) (D : SpectralDecomposition P)
@@ -593,17 +612,7 @@ noncomputable def spectralSqrtOp (P : L2QProcess Q Ω μ) (D : SpectralDecomposi
         rw [RingHom.id_apply, ← (sSq D θ x).tsum_const_smul c]
         exact tsum_congr fun m ↦ by
           rw [l2Inner_smul_left, smul_smul, smul_smul, smul_smul]; congr 1; ring }
-    (Real.sqrt ‖spectralDensityOp P θ‖) fun x ↦ by
-      have ht := sSq D θ x; simp_rw [smul_smul] at ht
-      have hp := TauCeti.hasSum_norm_sq_of_pairwise_inner_eq_zero (pwO D θ _) ht.hasSum
-      refine le_of_pow_le_pow_left₀ two_ne_zero (by positivity) ?_
-      change ‖∑' m : ℕ, _‖ ^ 2 ≤ _; simp_rw [smul_smul]
-      rw [← hp.tsum_eq, mul_pow, Real.sq_sqrt (norm_nonneg _)]
-      refine (Summable.tsum_le_tsum (fun m ↦ (nSq D m θ _).trans_le (by
-        rw [l2Inner_def]; exact mul_le_mul_of_nonneg_right (eigval_le_norm_spectralDensityOp D m θ)
-          (sq_nonneg _))) hp.summable
-        (((D.orthonormal_eigfun θ).inner_products_summable x).mul_left _)).trans (by
-          rw [tsum_mul_left]; gcongr; exact (D.orthonormal_eigfun θ).tsum_inner_products_le x)
+    (Real.sqrt ‖spectralDensityOp P θ‖) (spectralSqrtOp_bound P D θ)
 
 theorem spectralSqrtOp_apply (P : L2QProcess Q Ω μ) (D : SpectralDecomposition P) (θ : ℝ)
     (x : L2Q Q) : spectralSqrtOp P D θ x = ∑' m : ℕ,
@@ -611,12 +620,12 @@ theorem spectralSqrtOp_apply (P : L2QProcess Q Ω μ) (D : SpectralDecomposition
         (l2Inner x (D.eigfun m θ) • D.eigfun m θ) := by rfl
 theorem norm_spectralSqrtOp_le (P : L2QProcess Q Ω μ) (D : SpectralDecomposition P) (θ : ℝ) :
     ‖spectralSqrtOp P D θ‖ ≤ Real.sqrt ‖spectralDensityOp P θ‖ :=
-  LinearMap.mkContinuous_norm_le _ (Real.sqrt_nonneg _) _
+  LinearMap.mkContinuous_norm_le _ (Real.sqrt_nonneg _) (spectralSqrtOp_bound P D θ)
 @[simp] theorem spectralSqrtOp_eigfun (P : L2QProcess Q Ω μ) (D : SpectralDecomposition P)
     (m : ℕ) (θ : ℝ) :
     spectralSqrtOp P D θ (D.eigfun m θ) =
       ((Real.sqrt (D.eigval m θ) : ℝ) : ℂ) • D.eigfun m θ := by
-  rw [spectralSqrtOp_apply]; refine ((hasSum_ite_eq m _).congr_fun fun k ↦ ?_).tsum_eq
+  rw [spectralSqrtOp_apply P D θ]; refine ((hasSum_ite_eq m _).congr_fun fun k ↦ ?_).tsum_eq
   rcases eq_or_ne k m with rfl | hkm <;> simp [l2Inner_self, D.norm_eigfun,
     D.l2Inner_eigfun_eq_zero, Ne.symm, *]
 
@@ -792,7 +801,8 @@ theorem filteredFPCProcess_def (P : L2QProcess Q Ω μ) (D : SpectralDecompositi
     filteredFPCProcess P D FPC γ M t = ⇑(filteredFPCProcessLp P D FPC γ M t) := by rfl
 theorem memLp_filteredFPCProcess (P : L2QProcess Q Ω μ) (D : SpectralDecomposition P)
     (FPC : DynamicFPCRepresentation P D) (γ : ℕ → ℤ → L2Q Q) (M : ℕ) (t : ℤ) :
-    MemLp (filteredFPCProcess P D FPC γ M t) 2 μ := Lp.memLp _
+    MemLp (filteredFPCProcess P D FPC γ M t) 2 μ := by
+  rw [filteredFPCProcess_def P D FPC]; exact Lp.memLp (filteredFPCProcessLp P D FPC γ M t)
 
 private theorem aeF {α : Type*} (s : Finset α) {p : α → Ω → Prop}
     (hp : ∀ x ∈ s, ∀ᵐ ω ∂μ, p x ω) : ∀ᵐ ω ∂μ, ∀ x ∈ s, p x ω :=
@@ -826,7 +836,7 @@ theorem hasSum_filteredFPCProcessLp {P : L2QProcess Q Ω μ}
         ((ContinuousLinearMap.id ℂ ℂ).smulRight (γ m l)).compLp
           ((FPC.memLp_score m (t + l)).toLp (FPC.score m (t + l))))
       (filteredFPCProcessLp P D FPC γ M t) := by
-  simp_rw [sLpEq, fEqD]; exact hasSum_sum fun m _ ↦ (sdT h0 hP D hγ m t).hasSum
+  simp_rw [sLpEq FPC, fEqD P D FPC]; exact hasSum_sum fun m _ ↦ (sdT h0 hP D hγ m t).hasSum
 
 private theorem dPAe {P : L2QProcess Q Ω μ} {D : SpectralDecomposition P} {γ : ℕ → ℤ → L2Q Q}
     {M L : ℕ} (hsupp : ∀ m < M, ∀ l : ℤ, l ∉ lS L → γ m l = 0) (t : ℤ) :
@@ -1112,7 +1122,7 @@ theorem integral_norm_sq_sub_filteredFPCProcess {P : L2QProcess Q Ω μ}
     ∫ ω, ‖P.X t ω - filteredFPCProcess P D FPC γ M t ω‖ ^ 2 ∂μ =
       ∫ θ in (-Real.pi)..Real.pi, (spectralSqrtOp P D θ -
         (gammaFilterOp D γ M θ).comp (spectralSqrtOp P D θ)).hilbertSchmidtNorm ^ 2 := by
-  rw [filteredFPCProcess_def, fEqD]; exact iNSD h0 hP D hγ M t
+  rw [filteredFPCProcess_def P D FPC, fEqD P D FPC]; exact iNSD h0 hP D hγ M t
 
 /-- Finite-lag form of **Lemma 4**: mean-square approximation error of the
 truncated filtered FPC process $\sum_{m=1}^M \sum_{l=-L}^L Y_{m, t+l} g_{m, l}$. -/
@@ -1190,7 +1200,7 @@ private theorem tInvDS {P : L2QProcess Q Ω μ} (h0 : IsMeanZeroWeaklyStationary
       nlinarith
   linarith [hsum1, hM₀ M hM]
 
-/-- Canonical `DynamicFPCRepresentation` (`\eqref{eq:x:ret}`, `\eqref{eq:X:inv}`) built from the
+/-- Canonical `DynamicFPCRepresentation` (Eq. (2.6), Eq. (C.4)) built from the
 mean-square limit `dynamicScore` of the truncated dynamic FPC scores. -/
 noncomputable def canonicalDynamicFPCRepresentation {P : L2QProcess Q Ω μ}
     (h0 : IsMeanZeroWeaklyStationary P) (hP : SummableAutocovKernel P)
@@ -1207,7 +1217,7 @@ noncomputable def canonicalDynamicFPCRepresentation {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) :
     (canonicalDynamicFPCRepresentation h0 hP D).score = dynamicScore P D := by rfl
 
-/-- General existence of a `DynamicFPCRepresentation` (`\eqref{eq:x:ret}`, `\eqref{eq:X:inv}`) for
+/-- General existence of a `DynamicFPCRepresentation` (Eq. (2.6), Eq. (C.4)) for
 every mean-zero weakly stationary process satisfying Assumption 1 and every measurable
 `SpectralDecomposition`. -/
 theorem nonempty_dynamicFPCRepresentation {P : L2QProcess Q Ω μ}

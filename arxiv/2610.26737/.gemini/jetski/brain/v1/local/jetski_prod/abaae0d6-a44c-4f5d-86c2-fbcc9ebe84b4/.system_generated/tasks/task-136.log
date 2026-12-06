@@ -1,0 +1,6 @@
+Build completed successfully (9796 jobs).
+duplicate-declarations: checked 9 local modules and 7304 dependency modules; no duplicate declarations.
+axioms: audited 524 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.NumberField.matveev_reducedDegree_linearForm_log"]
+[«arxiv-2610-26737»/Papers_arxiv_2610_26737:default] Axiom audit: 3898 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.NumberTheory.DiophantineApproximation.Matveev.0.PaperLib.NumberField.matveev_reducedDegree_linearForm_log.megatheoremAx, propext]
+-- Linting passed for «arxiv-2610-26737»/Papers_arxiv_2610_26737:default.

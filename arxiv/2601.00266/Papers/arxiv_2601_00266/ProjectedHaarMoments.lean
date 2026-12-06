@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wai-Keong Mok, Tobias Haug, Wen Wei Ho,
    John Preskill, "Nature is stingy: Universality of Scrooge ensembles in quantum many-body
-   systems", arXiv:2601.00266 (v1), https://arxiv.org/abs/2601.00266, DOI:
+   systems", arXiv:2601.00266 (v3), https://arxiv.org/abs/2601.00266, DOI:
    https://doi.org/10.1103/tb52-jxmx. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Papers.arxiv_2601_00266.MomentApprox
 /-!
 # Exact Haar Moments of Bipartite Projected Ensembles
 
-Formalization of `arXiv:2601.00266v1` (`main_v7.tex`, App. D.1): exact Haar moments of
+Formalization of `arXiv:2601.00266v3` (`main_v8.tex`, App. D.1): exact Haar moments of
 bipartite projected-ensemble outcome probabilities and unnormalized uniform-weight proxies on
 `dA × dB`, rising-factorial ratio bounds, exact trace pairings, and the completed-square Haar
 Hilbert–Schmidt variance bound for the uniform-weight proxy moment operator.
@@ -38,8 +38,8 @@ Hilbert–Schmidt variance bound for the uniform-weight proxy moment operator.
   identities and completed-square Haar Hilbert–Schmidt variance bound.
 
 ## Source correspondence
-Corresponds to `main_v7.tex` (`arXiv:2601.00266v1`):
-App. D.1 (l.1903–1986, Eqs. (1936), (1951), (1956)–(1960), (1977)–(1980), (1985)).
+Corresponds to `main_v8.tex` (`arXiv:2601.00266v3`):
+App. D.1 (l.1946–2043, specifically l.1979, l.1994, l.1999–2004, l.2020–2024, l.2028).
 
 ## Formalization Notes
 None.

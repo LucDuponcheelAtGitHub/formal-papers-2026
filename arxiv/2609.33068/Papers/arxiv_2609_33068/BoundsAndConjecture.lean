@@ -18,6 +18,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2609_33068.NumericalBounds
+import Papers.arxiv_2609_33068.UpperBoundTwo
 
 /-!
 # Numerical Bounds on Exponential Growth Rates and Dominance Conjecture
@@ -38,8 +40,9 @@ Connect Four* (`arXiv:2609.33068v1`).
   `N(2r, m)^{1 / (2rm)} ≤ λ_{2r}`.
 - `Papers.«arxiv-2609.33068».growthRate_two_bounds`,
   `Papers.«arxiv-2609.33068».growthRate_three_bounds`,
-  `Papers.«arxiv-2609.33068».growthRate_ge_four_bounds`: explicit decimal bounds on `λ_2`, `λ_3`,
-  and `λ_n` (`n ≥ 4`) from the BFS and OEIS counts reported in Subsection 4.1.
+  `Papers.«arxiv-2609.33068».growthRate_ge_four_bounds`: unconditional decimal bounds on
+  `λ_2`, `λ_3`, and `λ_n` (`n ≥ 4`), alongside the OEIS/BFS count implications
+  `growthRate_two_le_of_F_count` and `le_growthRate_two_of_uniformHeight` (Subsection 4.1).
 - `Papers.«arxiv-2609.33068».FixedColumnsDominanceConjecture`,
   `Papers.«arxiv-2609.33068».fixedColumnsDominanceConjecture_iff_isLittleO`,
   `Papers.«arxiv-2609.33068».fixedColumnsDominanceConjecture_iff_tendsto_div`: the fixed-`n`
@@ -298,7 +301,8 @@ private lemma growthRate_le_two (n : ℕ) : growthRate n ≤ 2 := by
 
 /-- The set of reachable positions on an `n`-column board having exactly `m` tokens in every
 column. -/
-@[expose] def uniformHeightReachable (n m : ℕ) : Set (Position n) :=
+@[expose, nolint defsWithUnderscore]
+def uniformHeightReachable (n m : ℕ) : Set (Position n) :=
   {P | Reachable P ∧ ∀ j : Fin n, (P j).toList.length = m}
 
 theorem uniformHeightReachable_def (n m : ℕ) :
@@ -324,7 +328,8 @@ instance instFiniteUniformHeightReachable (n m : ℕ) : Finite (uniformHeightRea
 
 /-- Number of reachable positions on an `n`-column board having exactly `m` tokens in every
 column. -/
-@[expose] noncomputable def uniformHeightReachableCount (n m : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def uniformHeightReachableCount (n m : ℕ) : ℕ :=
   Nat.card (uniformHeightReachable n m)
 
 theorem uniformHeightReachableCount_def (n m : ℕ) :
@@ -488,42 +493,29 @@ theorem le_growthRate_two_of_uniformHeight (h : uniformHeightReachableCount 2 16
   rw [hpow]
   norm_num
 
-/-- Combined numerical bounds `1.73322 < λ_2 < 1.85296`. -/
-theorem growthRate_two_bounds
-    (h_lo : uniformHeightReachableCount 2 16 = 43986734)
-    (h_hi : F 2 35 = 2372700708) :
+/-- Numerical bounds `1.73322 < λ_2 < 1.85296` (Subsection 4.1). -/
+theorem growthRate_two_bounds :
     1.73322 < growthRate 2 ∧ growthRate 2 < 1.85296 :=
-  ⟨(le_growthRate_two_of_uniformHeight h_lo).2, (growthRate_two_le_of_F_count h_hi).2⟩
+  ⟨lt_growthRate_two, growthRate_two_lt_upper⟩
 
-/-- Numerical bounds `1.73322 < λ_3 ≤ 2` via monotonicity `λ_2 ≤ λ_3`. -/
-theorem growthRate_three_bounds (h_lo : uniformHeightReachableCount 2 16 = 43986734) :
+/-- Numerical bounds `1.73322 < λ_3 ≤ 2` (Subsection 4.1), deduced from monotonicity `λ_2 ≤ λ_3`
+and `λ_3 ≤ 2`. -/
+theorem growthRate_three_bounds :
     1.73322 < growthRate 3 ∧ growthRate 3 ≤ 2 :=
-  ⟨lt_of_lt_of_le (le_growthRate_two_of_uniformHeight h_lo).2 (growthRate_mono (by decide : 2 ≤ 3)),
-    growthRate_le_two 3⟩
+  ⟨lt_of_lt_of_le lt_growthRate_two (growthRate_mono (by decide : 2 ≤ 3)), growthRate_le_two 3⟩
 
-/-- Numerical bounds `1.84504 < λ_n ≤ 2` for all `n ≥ 4`, deduced from the `6 × 4` uniform-height
-reachable count `2421904` and monotonicity `λ_4 ≤ λ_n`. -/
-theorem growthRate_ge_four_bounds
-    (h_lo : uniformHeightReachableCount 4 6 = 2421904) {n : ℕ} (hn : 4 ≤ n) :
-    1.84504 < growthRate n ∧ growthRate n ≤ 2 := by
-  have hge4 : (2421904 : ℝ) ^ ((24 : ℝ)⁻¹) ≤ growthRate 4 := by
-    have h1 := uniformHeight_rpow_le_growthRate (r := 2) (m := 6) (by decide) (by decide)
-    rw [h_lo] at h1
-    exact_mod_cast h1
-  have hnum : (1.84504 : ℝ) < (2421904 : ℝ) ^ ((24 : ℝ)⁻¹) := by
-    have hpow : ((2421904 : ℝ) ^ ((24 : ℝ)⁻¹)) ^ (24 : ℕ) = 2421904 := by
-      rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]
-      norm_num
-    refine lt_of_pow_lt_pow_left₀ 24 (by positivity) ?_
-    rw [hpow]
-    norm_num
-  exact ⟨lt_of_lt_of_le (lt_of_lt_of_le hnum hge4) (growthRate_mono hn), growthRate_le_two n⟩
+/-- Numerical bounds `1.84504 < λ_n ≤ 2` for `n ≥ 4` (Subsection 4.1), deduced from monotonicity
+`λ_4 ≤ λ_n` and `λ_n ≤ 2`. -/
+theorem growthRate_ge_four_bounds {n : ℕ} (hn : 4 ≤ n) :
+    1.84504 < growthRate n ∧ growthRate n ≤ 2 :=
+  ⟨lt_of_lt_of_le lt_growthRate_four (growthRate_mono hn), growthRate_le_two n⟩
 
 /-! ### Subsection 4.2: Asymptotic dominance conjecture and equivalent formulations -/
 
 /-- Conjecture (Folster, `arXiv:2609.33068v1`, Section 4.2): for each fixed number of columns `n`,
 `T_{k, n} ~ F(n, k)` as `k → ∞`. -/
-@[expose] def FixedColumnsDominanceConjecture (n : ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def FixedColumnsDominanceConjecture (n : ℕ) : Prop :=
   (fun k : ℕ ↦ (T k n : ℝ)) ~[atTop] (fun k : ℕ ↦ (F n k : ℝ))
 
 theorem fixedColumnsDominanceConjecture_def (n : ℕ) :

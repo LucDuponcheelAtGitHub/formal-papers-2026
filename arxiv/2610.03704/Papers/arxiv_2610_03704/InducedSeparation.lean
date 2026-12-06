@@ -59,9 +59,9 @@ Following the paper's proof:
 ## Source correspondence
 
 - `Vertex-Ramsey-ArXiv-v1.tex` (`arXiv:2610.03704v1`):
-  - Section 3 (`\label{proof-main}`, lines 213–228): `K₁` reduction, block-order orientation
+  - Section 3 (lines 213–228): `K₁` reduction, block-order orientation
     `not_isIndContained_of_blockOrder_lt_or_eq`, and independent-set deletion `F = H₂ - I`.
-  - Section 3, TikZ Figure `\label{figure}` (lines 230–312) and lines 315–332: base host
+  - Section 3, Figure 1 (lines 230–312) and lines 315–332: base host
     `A ∈ Forb(H₁) ∩ ℛ_{ind}^k(F)`, recursive attachment sequence `A_r`
     (`iteratedAttachmentVertex`, `iteratedAttachmentGraph`), inductive Ramsey separation, and
     `exists_fin_inducedVertexRamsey_ne_of_connected`.
@@ -169,7 +169,8 @@ section IteratedAttachment
 index `r + 1` representing `A_{r + 2}`): starting from `W₂`, each successor stage takes the
 disjoint sum of `V_A` with a copy of the previous stage for every pair `(φ, u)` consisting of an
 induced embedding `φ : F ↪g A` and a vertex `u ∈ I`. -/
-@[expose] def iteratedAttachmentVertex (W₂ : Type u) (I : Set W₂) (V_A : Type u)
+@[expose, nolint defsWithUnderscore]
+def iteratedAttachmentVertex (W₂ : Type u) (I : Set W₂) (V_A : Type u)
     (F : SimpleGraph ↑(Iᶜ : Set W₂)) (A : SimpleGraph V_A) : ℕ → Type u
   | 0 => W₂
   | r + 1 => V_A ⊕ ((F ↪g A) × I × iteratedAttachmentVertex W₂ I V_A F A r)
@@ -185,8 +186,11 @@ theorem iteratedAttachmentVertex_succ (W₂ : Type u) (I : Set W₂) (V_A : Type
     iteratedAttachmentVertex W₂ I V_A F A (r + 1) =
       (V_A ⊕ ((F ↪g A) × I × iteratedAttachmentVertex W₂ I V_A F A r)) := by rfl
 
-noncomputable instance instFintypeIteratedAttachmentVertex {W₂ V_A : Type u} {I : Set W₂}
-    {F : SimpleGraph ↑(Iᶜ : Set W₂)} {A : SimpleGraph V_A} [Fintype W₂] [Fintype V_A] :
+/-- Fintype instance for `iteratedAttachmentVertex`. -/
+@[nolint defsWithUnderscore]
+noncomputable scoped instance instFintypeIteratedAttachmentVertex {W₂ V_A : Type u}
+    {I : Set W₂} {F : SimpleGraph ↑(Iᶜ : Set W₂)} {A : SimpleGraph V_A}
+    [Fintype W₂] [Fintype V_A] :
     ∀ r : ℕ, Fintype (iteratedAttachmentVertex W₂ I V_A F A r)
   | 0 => inferInstanceAs (Fintype W₂)
   | r + 1 => by
@@ -197,14 +201,16 @@ noncomputable instance instFintypeIteratedAttachmentVertex {W₂ V_A : Type u} {
       Fintype.ofInjective (fun φ : F ↪g A ↦ (φ : ↑(Iᶜ : Set W₂) → V_A)) DFunLike.coe_injective
     exact inferInstanceAs (Fintype (V_A ⊕ ((F ↪g A) × I × _)))
 
-instance instFiniteIteratedAttachmentVertex {W₂ V_A : Type u} {I : Set W₂}
+/-- Finiteness instance for `iteratedAttachmentVertex`. -/
+scoped instance instFiniteIteratedAttachmentVertex {W₂ V_A : Type u} {I : Set W₂}
     {F : SimpleGraph ↑(Iᶜ : Set W₂)} {A : SimpleGraph V_A} [Finite W₂] [Finite V_A] (r : ℕ) :
     Finite (iteratedAttachmentVertex W₂ I V_A F A r) := by
   cases nonempty_fintype W₂
   cases nonempty_fintype V_A
   exact Finite.of_fintype _
 
-instance instNonemptyIteratedAttachmentVertex {W₂ V_A : Type u} {I : Set W₂}
+/-- Nonemptiness instance for `iteratedAttachmentVertex`. -/
+scoped instance instNonemptyIteratedAttachmentVertex {W₂ V_A : Type u} {I : Set W₂}
     {F : SimpleGraph ↑(Iᶜ : Set W₂)} {A : SimpleGraph V_A} [Nonempty W₂] [Nonempty V_A] :
     ∀ r : ℕ, Nonempty (iteratedAttachmentVertex W₂ I V_A F A r)
   | 0 => inferInstanceAs (Nonempty W₂)
@@ -214,6 +220,7 @@ instance instNonemptyIteratedAttachmentVertex {W₂ V_A : Type u} {I : Set W₂}
 `F = H₂.induce Iᶜ`, and a base host `A`: stage `0` is `H₂`, and stage `r + 1` places `A` on the
 left summand, pairwise disjoint copies of stage `r` on the `(φ, u)` fibers, and joins every vertex
 of fiber `(φ, u)` to `φ w` whenever `w ∈ Iᶜ` is adjacent to `u` in `H₂`. -/
+@[nolint defsWithUnderscore]
 def iteratedAttachmentGraph {W₂ V_A : Type u} (H₂ : SimpleGraph W₂) (I : Set W₂)
     (A : SimpleGraph V_A) :
     ∀ r : ℕ, SimpleGraph (iteratedAttachmentVertex W₂ I V_A (H₂.induce Iᶜ) A r)

@@ -1,0 +1,103 @@
+✔ [2654/2664] Built PaperLib.Computability.TuringDegree.DeltaTwo (4.6s)
+✖ [2656/2664] Building Papers.arxiv_2609_13297.Pi01Immunity (3.5s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2609_13297/Pi01Immunity.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2609_13297/Pi01Immunity.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2609_13297/Pi01Immunity.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2609_13297/Pi01Immunity.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2609_13297/Pi01Immunity.setup.json --json
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:77:52: Unknown identifier `ComputablePredIn`
+
+Note: It is not possible to treat `ComputablePredIn` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:79:25: Unknown identifier `computablePredIn_iff.mp`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:79:9: Tactic `rcases` failed: `x✝ : ?m.15` is not an inductive datatype
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:86:26: Unknown identifier `REPredIn`
+
+Note: It is not possible to treat `REPredIn` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:86:45: Unknown identifier `REPredIn`
+
+Note: It is not possible to treat `REPredIn` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:87:2: Unknown identifier `rePredIn_iff.mpr`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:91:4: Unknown identifier `REPredIn`
+
+Note: It is not possible to treat `REPredIn` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:92:23: Unknown constant `REPred.rePredIn`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:93:12: Unknown identifier `rePredIn_iff.mp`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:91:50: unsolved goals
+α : Type u_1
+inst✝ : Primcodable α
+p : α → Prop
+hp : sorry
+⊢ REPred p
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:96:2: Unknown identifier `computablePredIn_singleton_iff_turingReducible_oracle.mp`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:111:12: Unknown identifier `ComputablePredIn`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:112:4: Unknown identifier `computablePredIn_singleton_iff_turingReducible_oracle.mpr`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:116:19: Unknown identifier `ComputablePredIn`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:117:35: Invalid field `computablePredIn`: The environment does not contain `Exists.computablePredIn`, so it is not possible to project the field `computablePredIn` from an expression
+  PrimrecPred.computablePred Primrec.nat_lt
+of type
+  ∃ x, Computable fun a ↦ decide ((fun p ↦ (fun x1 x2 ↦ x1 < x2) p.1 p.2) a)
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:119:44: Type mismatch
+  computableIn_find hStepPred ?m.101
+has type
+  ComputableIn ?m.95 fun a ↦ Nat.find ⋯
+but is expected to have type
+  ComputableIn {O} step
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Nat.find ↦ 528
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:172:53: Unknown identifier `REPredIn`
+
+Note: It is not possible to treat `REPredIn` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:174:53: Unknown identifier `rePredIn_iff_exists_recursiveIn_domain.symm`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:188:38: Unknown identifier `REPredIn`
+
+Note: It is not possible to treat `REPredIn` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:188:92: unsolved goals
+A X : Set ℕ
+⊢ (∀ (S : Set ℕ), sorry → S.Infinite → ¬S ⊆ X) ↔ ∀ (S : Set ℕ) (a : sorry), S.Infinite → ¬S ⊆ X
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:203:38: Unknown identifier `REPredIn`
+
+Note: It is not possible to treat `REPredIn` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:238:26: Unknown identifier `isDelta_one_empty_iff_computablePred.mpr`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:267:42: Invalid field `computablePredIn`: The environment does not contain `Exists.computablePredIn`, so it is not possible to project the field `computablePredIn` from an expression
+  computablePred_of_finite hfin
+of type
+  ∃ x, Computable fun a ↦ decide ((fun x ↦ x ∈ univᶜ) a)
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:323:54: Unknown identifier `isDelta_one_empty_iff_computablePred.mp`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:583:4: Unknown identifier `ComputablePredIn`
+
+Note: It is not possible to treat `ComputablePredIn` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:594:9: Unknown identifier `computablePredIn_iff.mpr`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:595:6: No goals to be solved
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:600:2: Unknown identifier `isDelta_one_mem_iff_turingReducible.mpr`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:623:5: Unknown identifier `computablePredIn_singleton_iff_turingReducible_oracle.mp`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:651:9: Unknown identifier `computablePredIn_singleton_iff_turingReducible_oracle.mp`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:653:2: No goals to be solved
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:660:3: Unknown identifier `computablePredIn_singleton_iff_turingReducible_oracle.mp`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:676:5: Unknown identifier `isSigma_one_iff_manyOneReducible_jump.mp`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:677:8: Unknown identifier `isDelta_two_mem_iff_turingReducible_jump.mpr`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:686:28: Unknown identifier `REPredIn`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:690:33: Unknown identifier `REPredIn`
+
+Note: It is not possible to treat `REPredIn` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:694:32: Unknown identifier `REPredIn`
+
+Note: It is not possible to treat `REPredIn` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:697:57: Invalid field `rePredIn`: The environment does not contain `Nat.Partrec.rePredIn`, so it is not possible to project the field `rePredIn` from an expression
+  hW
+of type
+  Nat.Partrec fun n ↦
+    (↑(decode n)).bind fun a ↦ Part.map encode ((fun a ↦ Part.assert ((fun x ↦ x ∈ W) a) fun x ↦ Part.some ()) a)
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:704:28: typeclass instance problem is stuck
+  Primcodable (?m.14 W hW)
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `Primcodable` contains metavariables. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:725:8: declaration uses `sorry`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:740:4: Unknown identifier `isDelta_one_empty_iff_computablePred`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:737:79: unsolved goals
+X : Set ℕ
+⊢ (ComputablePred fun x ↦ x ∈ X) ↔ IsDelta ∅ 1 fun x ↦ x ∈ X
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:765:2: Unknown identifier `isDelta_two_mem_iff_turingReducible_jump.mp`
+error: Papers/arxiv_2609_13297/Pi01Immunity.lean:770:10: Unknown identifier `not_isDelta_succ_mem_iterate_jump`
+✔ [2660/2664] Built PaperLib.Computability.TuringDegree.SelfModulus (6.3s)
+Some required targets logged failures:
+- Papers.arxiv_2609_13297.Pi01Immunity
+error: build failed

@@ -13,6 +13,7 @@ module
 public import PaperLib.NumericalAnalysis.LinearAlgebra.RitzProjection
 public import Papers.arxiv_2606_04864.Conditioning
 
+import PaperLib.Analysis.Matrix.GeneralizedSpectrum
 import PaperLib.Analysis.Matrix.Loewner.Basic
 import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
@@ -22,7 +23,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 # Xu–Zikatanov Abstract Two-Level Error Propagation and Coarse Approximation Theory
 
 Under standard Lean axioms, this module formalizes the abstract two-level algebraic multigrid
-convergence identity (`\cite{xu2017algebraic}`) and weighted coarse-approximation error bound used
+convergence identity (Xu–Zikatanov 2017) and weighted coarse-approximation error bound used
 in Section 4 of `arXiv:2606.04864`:
 
 1. **Symmetrized smoothers and two-level operators**: primal and dual symmetrized smoothers
@@ -50,7 +51,7 @@ in Section 4 of `arXiv:2606.04864`:
 ## Source correspondence
 
 - `main-text.tex`, Section 4,
-  Xu–Zikatanov two-level convergence framework (`\cite{xu2017algebraic}`, lines 594–654):
+  Xu–Zikatanov two-level convergence framework (Xu–Zikatanov 2017, lines 594–654):
   `symmetrizedSmoother`, `dualSymmetrizedSmoother`, `coarseProjector`, `twoLevelErrorOp`,
   `smootherSpectralConst`, `xzApproxConst`, `energyOpNorm_sq_twoLevelErrorOp_eq_xz`,
   `energyOpNorm_sq_twoLevelErrorOp_le_of_approx`.
@@ -60,7 +61,7 @@ in Section 4 of `arXiv:2606.04864`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Matrix.Norms.L2Operator InnerProductSpace RealInnerProductSpace MatrixOrder
 
@@ -166,14 +167,14 @@ def symmetrizedSmoother (A R : Matrix I I ℝ) : Matrix I I ℝ := R + Rᵀ - R�
 
 /-- Definitional expansion of `symmetrizedSmoother`. -/
 theorem symmetrizedSmoother_def (A R : Matrix I I ℝ) :
-    symmetrizedSmoother A R = R + Rᵀ - Rᵀ * A * R := rfl
+    symmetrizedSmoother A R = R + Rᵀ - Rᵀ * A * R := by rfl
 
 /-- The dual symmetrized smoother `R̃ = R + Rᵀ - R * A * Rᵀ` associated with `A` and `R`. -/
 def dualSymmetrizedSmoother (A R : Matrix I I ℝ) : Matrix I I ℝ := R + Rᵀ - R * A * Rᵀ
 
 /-- Definitional expansion of `dualSymmetrizedSmoother`. -/
 theorem dualSymmetrizedSmoother_def (A R : Matrix I I ℝ) :
-    dualSymmetrizedSmoother A R = R + Rᵀ - R * A * Rᵀ := rfl
+    dualSymmetrizedSmoother A R = R + Rᵀ - R * A * Rᵀ := by rfl
 
 /-- Duality identity `dualSymmetrizedSmoother A R = symmetrizedSmoother A Rᵀ`. -/
 theorem dualSymmetrizedSmoother_eq_symmetrizedSmoother_transpose (A R : Matrix I I ℝ) :
@@ -189,8 +190,9 @@ theorem isSymm_symmetrizedSmoother {A : Matrix I I ℝ} (hA : A.IsSymm) (R : Mat
 
 /-- Symmetry of `dualSymmetrizedSmoother A R` when `A` is symmetric. -/
 theorem isSymm_dualSymmetrizedSmoother {A : Matrix I I ℝ} (hA : A.IsSymm) (R : Matrix I I ℝ) :
-    (dualSymmetrizedSmoother A R).IsSymm :=
-  dualSymmetrizedSmoother_eq_symmetrizedSmoother_transpose A R ▸ isSymm_symmetrizedSmoother hA Rᵀ
+    (dualSymmetrizedSmoother A R).IsSymm := by
+  rw [dualSymmetrizedSmoother_eq_symmetrizedSmoother_transpose]
+  exact isSymm_symmetrizedSmoother hA Rᵀ
 
 end FintypeOnly
 
@@ -358,7 +360,7 @@ noncomputable def coarseProjector (A : Matrix I I ℝ) (W : Matrix I J ℝ) : Ma
 
 /-- Definitional expansion of `coarseProjector`. -/
 theorem coarseProjector_def (A : Matrix I I ℝ) (W : Matrix I J ℝ) :
-    coarseProjector A W = W * (Wᵀ * A * W).pinv * Wᵀ * A := rfl
+    coarseProjector A W = W * (Wᵀ * A * W).pinv * Wᵀ * A := by rfl
 
 /-- Action bridge `coarseProjector A W *ᵥ x = Matrix.ritzProjection A W (A *ᵥ x)`. -/
 theorem coarseProjector_mulVec_eq_ritzProjection (A : Matrix I I ℝ) (W : Matrix I J ℝ)
@@ -438,7 +440,7 @@ noncomputable def twoLevelErrorOp (A R : Matrix I I ℝ) (W : Matrix I J ℝ) : 
 
 /-- Definitional expansion of `twoLevelErrorOp`. -/
 theorem twoLevelErrorOp_def (A R : Matrix I I ℝ) (W : Matrix I J ℝ) :
-    twoLevelErrorOp A R W = (1 - coarseProjector A W) * (1 - R * A) := rfl
+    twoLevelErrorOp A R W = (1 - coarseProjector A W) * (1 - R * A) := by rfl
 
 /-- Inverse action `R̄ + (1 - Rᵀ * A) * W * (Wᵀ * A * W).pinv * Wᵀ * (1 - A * R)` of the
 symmetrized three-step two-level preconditioner. -/
@@ -448,7 +450,7 @@ noncomputable def twoLevelPrecondInv (A R : Matrix I I ℝ) (W : Matrix I J ℝ)
 /-- Definitional expansion of `twoLevelPrecondInv`. -/
 theorem twoLevelPrecondInv_def (A R : Matrix I I ℝ) (W : Matrix I J ℝ) :
     twoLevelPrecondInv A R W =
-      symmetrizedSmoother A R + (1 - Rᵀ * A) * W * (Wᵀ * A * W).pinv * Wᵀ * (1 - A * R) := rfl
+      symmetrizedSmoother A R + (1 - Rᵀ * A) * W * (Wᵀ * A * W).pinv * Wᵀ * (1 - A * R) := by rfl
 
 /-- The symmetrized two-level preconditioner `P_TL = (twoLevelPrecondInv A R W)⁻¹`. -/
 noncomputable def twoLevelPrecond (A R : Matrix I I ℝ) (W : Matrix I J ℝ) : Matrix I I ℝ :=
@@ -456,7 +458,7 @@ noncomputable def twoLevelPrecond (A R : Matrix I I ℝ) (W : Matrix I J ℝ) : 
 
 /-- Definitional expansion of `twoLevelPrecond`. -/
 theorem twoLevelPrecond_def (A R : Matrix I I ℝ) (W : Matrix I J ℝ) :
-    twoLevelPrecond A R W = (twoLevelPrecondInv A R W)⁻¹ := rfl
+    twoLevelPrecond A R W = (twoLevelPrecondInv A R W)⁻¹ := by rfl
 
 /-- Symmetrized three-step two-level error operator `1 - twoLevelPrecondInv A R W * A`. -/
 noncomputable def twoLevelSymmErrorOp (A R : Matrix I I ℝ) (W : Matrix I J ℝ) : Matrix I I ℝ :=
@@ -464,7 +466,7 @@ noncomputable def twoLevelSymmErrorOp (A R : Matrix I I ℝ) (W : Matrix I J ℝ
 
 /-- Definitional expansion of `twoLevelSymmErrorOp`. -/
 theorem twoLevelSymmErrorOp_def (A R : Matrix I I ℝ) (W : Matrix I J ℝ) :
-    twoLevelSymmErrorOp A R W = 1 - twoLevelPrecondInv A R W * A := rfl
+    twoLevelSymmErrorOp A R W = 1 - twoLevelPrecondInv A R W * A := by rfl
 
 /-- Exact factorization
 `twoLevelSymmErrorOp A R W = (1 - Rᵀ * A) * (1 - coarseProjector A W) * (1 - R * A)`. -/
@@ -535,8 +537,8 @@ theorem posDef_twoLevelPrecondInv {A R : Matrix I I ℝ} (hA : A.PosDef)
 /-- Positive definiteness of `twoLevelPrecond A R W` when `A` and `R̄` are `PosDef`. -/
 theorem posDef_twoLevelPrecond {A R : Matrix I I ℝ} (hA : A.PosDef)
     (hR : (symmetrizedSmoother A R).PosDef) (W : Matrix I J ℝ) :
-    (twoLevelPrecond A R W).PosDef :=
-  twoLevelPrecond_def A R W ▸ (posDef_twoLevelPrecondInv hA hR W).inv
+    (twoLevelPrecond A R W).PosDef := by
+  exact twoLevelPrecond_def A R W ▸ (posDef_twoLevelPrecondInv hA hR W).inv
 
 /-- Inverse cancellation `(twoLevelPrecond A R W)⁻¹ = twoLevelPrecondInv A R W`. -/
 theorem inv_twoLevelPrecond {A R : Matrix I I ℝ} (hA : A.PosDef)
@@ -635,7 +637,8 @@ noncomputable def smootherSpectralConst (A S R : Matrix I I ℝ) (hA : A.PosDef)
 theorem smootherSpectralConst_def (A S R : Matrix I I ℝ) (hA : A.PosDef) (hS : S.PosDef)
     (hR : (symmetrizedSmoother A R).PosDef) :
     smootherSpectralConst A S R hA hS hR =
-      (posDef_inv_sqrt_mul_inv_dual_mul_inv_sqrt hA hS hR).isHermitian.isSymm.maxEigenvalue := rfl
+      (posDef_inv_sqrt_mul_inv_dual_mul_inv_sqrt hA hS hR).isHermitian.isSymm.maxEigenvalue := by
+  rfl
 
 /-- Strict positivity of `smootherSpectralConst` on `[Nonempty I]`. -/
 theorem smootherSpectralConst_pos [Nonempty I] (A S R : Matrix I I ℝ) (hA : A.PosDef)
@@ -700,7 +703,7 @@ theorem xzApproxConst_def (A R : Matrix I I ℝ) (W : Matrix I J ℝ) :
     xzApproxConst A R W =
       sInf {K : ℝ | 1 ≤ K ∧ ∀ v : I → ℝ,
         (⨅ y : J → ℝ, Matrix.energyQuad (dualSymmetrizedSmoother A R)⁻¹ (v - W *ᵥ y)) ≤
-          K * Matrix.energyQuad A v} := rfl
+          K * Matrix.energyQuad A v} := by rfl
 
 omit [DecidableEq I] in
 private lemma bddBelow_energyQuad_sub {M : Matrix I I ℝ} (hM : M.PosDef) (v : I → ℝ)
@@ -780,8 +783,8 @@ theorem energyOpNorm_sq_twoLevelErrorOp_le_of_forall_ciInf [Nonempty I] {A R : M
     rw [Matrix.energyQuad_apply, sub_dotProduct,
       dotProduct_mulVec_eq_zero_of_transpose_orth hz_orth y₀, sub_zero]
   have hcs := pow_le_pow_left₀ (abs_nonneg _)
-    (hRtilde.abs_dotProduct_le_weightedNorm_inv_mul_weightedNorm
-      (WithLp.toLp 2 (z - W *ᵥ y₀)) (WithLp.toLp 2 (A *ᵥ z))) 2
+    (PaperLib.Matrix.PosDef.abs_dotProduct_le_weightedNorm_inv_mul_weightedNorm hRtilde
+      (z - W *ᵥ y₀) (A *ᵥ z)) 2
   rw [sq_abs, mul_pow, Matrix.weightedNorm_sq_of_posSemidef hRtilde.inv.posSemidef,
     Matrix.weightedNorm_sq_of_posSemidef hRtilde.posSemidef,
     Matrix.inner_toEuclideanLin_eq_dotProduct, Matrix.inner_toEuclideanLin_eq_dotProduct] at hcs

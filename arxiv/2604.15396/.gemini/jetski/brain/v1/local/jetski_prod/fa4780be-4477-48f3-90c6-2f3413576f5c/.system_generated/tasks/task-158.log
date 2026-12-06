@@ -1,0 +1,117 @@
+✖ [7934/7942] Building Papers.arxiv_2604_15396.DirichletEta (3.6s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2604_15396/DirichletEta.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2604_15396/DirichletEta.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2604_15396/DirichletEta.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2604_15396/DirichletEta.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2604_15396/DirichletEta.setup.json --json
+error: Papers/arxiv_2604_15396/DirichletEta.lean:175:9: Unknown identifier `norm_ofReal_cpow_eventually_eq_atTop`
+error: Papers/arxiv_2604_15396/DirichletEta.lean:198:18: Ambiguous term
+  Icc
+Possible interpretations:
+  Set.Icc 1 (N + 1) : Set ℕ
+  
+  Finset.Icc 1 (N + 1) : Finset ℕ
+error: Papers/arxiv_2604_15396/DirichletEta.lean:198:50: Ambiguous term
+  Icc
+Possible interpretations:
+  Set.Icc 1 N : Set ℕ
+  
+  Finset.Icc 1 N : Finset ℕ
+error: Papers/arxiv_2604_15396/DirichletEta.lean:201:8: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 0
+where
+ a := ↑N
+ b := ↑k
+error: Papers/arxiv_2604_15396/DirichletEta.lean:200:19: This simp argument is unused:
+  Finset.mem_Icc
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.mem_insert]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2604_15396/DirichletEta.lean:266:32: don't know how to synthesize implicit argument `s`
+  @HasDerivAt.hasDerivWithinAt ℝ DenselyNormedField.toNontriviallyNormedField ℝ Real.normedAddCommGroup
+    RCLike.toInnerProductSpaceReal.toNormedSpace (fun y ↦ a * id y) (a * 1) t (Set.Ioi ?m.228)
+    (HasDerivAt.const_mul a (hasDerivAt_id t))
+context:
+s : ℂ
+hs : 0 < s.re
+a : ℝ
+ha : 0 < a
+h : ℝ → ℂ := ⋯
+hconv : IntegrableOn h (Set.Ioi 0) volume
+himg_eq : (fun t ↦ a * t) '' Set.Ioi 0 = Set.Ioi 0
+t : ℝ
+x✝ : t ∈ Set.Ioi ?m.228
+⊢ Set ℝ
+error: Papers/arxiv_2604_15396/DirichletEta.lean:264:15: don't know how to synthesize implicit argument `b`
+  @Iff.mp (IntegrableOn h ((fun t ↦ a * t) '' Set.Ioi ?m.228) volume)
+    (IntegrableOn (fun x ↦ |a| • h (a * x)) (Set.Ioi ?m.228) volume)
+    (integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioi (fun t x ↦ ?m.232)
+      (Function.Injective.injOn (mul_right_injective₀ (LT.lt.ne' ha))) h)
+context:
+s : ℂ
+hs : 0 < s.re
+a : ℝ
+ha : 0 < a
+h : ℝ → ℂ := ⋯
+hconv : IntegrableOn h (Set.Ioi 0) volume
+himg_eq : (fun t ↦ a * t) '' Set.Ioi 0 = Set.Ioi 0
+⊢ Prop
+error: Papers/arxiv_2604_15396/DirichletEta.lean:264:15: don't know how to synthesize implicit argument `a`
+  @Iff.mp (IntegrableOn h ((fun t ↦ a * t) '' Set.Ioi ?m.228) volume)
+    (IntegrableOn (fun x ↦ |a| • h (a * x)) (Set.Ioi ?m.228) volume)
+    (integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioi (fun t x ↦ ?m.232)
+      (Function.Injective.injOn (mul_right_injective₀ (LT.lt.ne' ha))) h)
+context:
+s : ℂ
+hs : 0 < s.re
+a : ℝ
+ha : 0 < a
+h : ℝ → ℂ := ⋯
+hconv : IntegrableOn h (Set.Ioi 0) volume
+himg_eq : (fun t ↦ a * t) '' Set.Ioi 0 = Set.Ioi 0
+⊢ Prop
+error: Papers/arxiv_2604_15396/DirichletEta.lean:264:16: don't know how to synthesize implicit argument `s`
+  @integrableOn_image_iff_integrableOn_abs_deriv_smul ℂ Complex.instNormedAddCommGroup
+    instInnerProductSpaceRealComplex.toNormedSpace (Set.Ioi ?m.228) (fun t ↦ a * t) (fun x ↦ a) measurableSet_Ioi
+    (fun t x ↦ ?m.232) (Function.Injective.injOn (mul_right_injective₀ (LT.lt.ne' ha))) h
+context:
+s : ℂ
+hs : 0 < s.re
+a : ℝ
+ha : 0 < a
+h : ℝ → ℂ := ⋯
+hconv : IntegrableOn h (Set.Ioi 0) volume
+himg_eq : (fun t ↦ a * t) '' Set.Ioi 0 = Set.Ioi 0
+⊢ Set ℝ
+error: Papers/arxiv_2604_15396/DirichletEta.lean:267:7: don't know how to synthesize implicit argument `s`
+  @Function.Injective.injOn ℝ ℝ (fun x ↦ a * x) (mul_right_injective₀ (LT.lt.ne' ha)) (Set.Ioi ?m.228)
+context:
+s : ℂ
+hs : 0 < s.re
+a : ℝ
+ha : 0 < a
+h : ℝ → ℂ := ⋯
+hconv : IntegrableOn h (Set.Ioi 0) volume
+himg_eq : (fun t ↦ a * t) '' Set.Ioi 0 = Set.Ioi 0
+⊢ Set ℝ
+error: Papers/arxiv_2604_15396/DirichletEta.lean:266:13: Failed to infer binder type
+error: Papers/arxiv_2604_15396/DirichletEta.lean:265:33: don't know how to synthesize implicit argument `a`
+  @measurableSet_Ioi ℝ PseudoMetricSpace.toUniformSpace.toTopologicalSpace Real.measurableSpace
+    BorelSpace.opensMeasurable Real.linearOrder ?m.228 instClosedIicTopology
+context:
+s : ℂ
+hs : 0 < s.re
+a : ℝ
+ha : 0 < a
+h : ℝ → ℂ := ⋯
+hconv : IntegrableOn h (Set.Ioi 0) volume
+himg_eq : (fun t ↦ a * t) '' Set.Ioi 0 = Set.Ioi 0
+⊢ ℝ
+error: Papers/arxiv_2604_15396/DirichletEta.lean:264:9: failed to infer `have` declaration type
+error: Papers/arxiv_2604_15396/DirichletEta.lean:298:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+Some required targets logged failures:
+- Papers.arxiv_2604_15396.DirichletEta
+error: build failed

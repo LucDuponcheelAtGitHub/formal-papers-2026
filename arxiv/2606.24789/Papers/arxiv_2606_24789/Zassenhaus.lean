@@ -116,10 +116,10 @@ def add {n : ℕ} (r₁ r₂ : ZassenhausRow n) : ZassenhausRow n :=
     (r₁.add r₂).right = r₁.right * r₂.right := by rfl
 
 @[simp] theorem zero_add {n : ℕ} (r : ZassenhausRow n) : (zero n).add r = r := by
-  apply ZassenhausRow.ext <;> simp
+  cases r; apply ZassenhausRow.ext <;> simp
 
 @[simp] theorem add_zero {n : ℕ} (r : ZassenhausRow n) : r.add (zero n) = r := by
-  apply ZassenhausRow.ext <;> simp
+  cases r; apply ZassenhausRow.ext <;> simp
 
 theorem add_assoc {n : ℕ} (r₁ r₂ r₃ : ZassenhausRow n) :
     (r₁.add r₂).add r₃ = r₁.add (r₂.add r₃) := by

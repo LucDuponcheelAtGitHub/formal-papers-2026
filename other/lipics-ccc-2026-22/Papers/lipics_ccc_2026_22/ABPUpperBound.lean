@@ -63,6 +63,7 @@ open Finset MvPolynomial
 
 /-- Canonical image of a polynomial in `ℤ[X ⊕ (Fin |X| × X)]` inside `F(W_X)[X]`, where
 `W_X = Fin |X| × X` and `F(W_X)` is the fraction field `FractionRing (MvPolynomial W_X F)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def liftToFrac {X F : Type*} [Fintype X] [Field F]
     (P : MvPolynomial (X ⊕ (Fin (Fintype.card X) × X)) ℤ) :
     MvPolynomial X (FractionRing (MvPolynomial (Fin (Fintype.card X) × X) F)) :=

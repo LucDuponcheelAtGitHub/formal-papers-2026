@@ -76,7 +76,7 @@ Read against `Idempotent_radicals3.tex`, Section 2.4 (lines
 - Line 234 (mutually inverse bijections): `closureOrderIsoOrthFactorization`.
 -/
 
-@[expose] public section
+public section
 
 universe v u
 
@@ -95,6 +95,7 @@ idempotent, weakly hereditary closure operator `c`, factoring `f` through
 `c M' (LinearMap.range f.hom)` as the composition of the epimorphism onto `LinearMap.range f.hom`,
 the `c`-dense inclusion `LinearMap.range f.hom ↪ c M' (LinearMap.range f.hom)`, and the
 `c`-closed monomorphism `c M' (LinearMap.range f.hom) ↪ M'`. -/
+@[expose]
 def closureFactorizationData (c : ModuleClosureOperator.{v, u} Λ)
     (hc_idem : c.IsIdempotent) (hc_wh : c.IsWeaklyHereditary)
     {M M' : ModuleCat.{v} Λ} (f : M ⟶ M') :
@@ -225,6 +226,7 @@ theorem closedMonomorphisms_le_monomorphisms (c : ModuleClosureOperator.{v, u} �
 /-- Sends an idempotent, weakly hereditary closure operator `c` on `ModuleCat.{v} Λ` to the
 orthogonal factorization system `(c.denseMorphisms, c.closedMonomorphisms)` whose right class is
 contained in `monomorphisms (ModuleCat.{v} Λ)`. -/
+@[expose]
 def toOrthFactorization (c : ModuleClosureOperator.{v, u} Λ)
     (hc_idem : c.IsIdempotent) (hc_wh : c.IsWeaklyHereditary) :
     { fs : OrthFactorization (ModuleCat.{v} Λ) // fs.right ≤ monomorphisms (ModuleCat.{v} Λ) } :=
@@ -300,6 +302,7 @@ private lemma sInf_mSubmodule_eq_range
 `(E, M)` with `M ≤ monomorphisms (ModuleCat.{v} Λ)`, sending a submodule `N ≤ X` to the
 intersection of all `M`-submodules of `X` containing `N` (equivalently, `LinearMap.range d.p.hom`
 for any `(E, M)`-factorization `d` of `ModuleCat.ofHom N.subtype`). -/
+@[expose]
 def closureOfOrthFactorization
     (E M : MorphismProperty (ModuleCat.{v} Λ)) [IsOrthogonalFactorization E M]
     (hM : M ≤ monomorphisms (ModuleCat.{v} Λ)) : ModuleClosureOperator.{v, u} Λ where
@@ -467,6 +470,7 @@ variable {Λ : Type u} [Ring Λ]
 /-- The mutually inverse order-reversing bijection between idempotent, weakly hereditary closure
 operators on `ModuleCat.{v} Λ` and orthogonal factorization systems `(E, M)` on `ModuleCat.{v} Λ`
 satisfying `M ≤ monomorphisms (ModuleCat.{v} Λ)`. -/
+@[expose]
 def closureOrderIsoOrthFactorization :
     { c : ModuleClosureOperator.{v, u} Λ // c.IsIdempotent ∧ c.IsWeaklyHereditary } ≃o
       ({ fs : OrthFactorization (ModuleCat.{v} Λ) //
@@ -611,6 +615,7 @@ theorem closureOrderIsoOrthFactorization_symm_bot :
 
 /-- The orthogonal factorization system on `ModuleCat.{v} ℤ` induced by `intTorsionClosure` via
 `closureOrderIsoOrthFactorization`. -/
+@[expose]
 def intTorsionOrthFactorization : OrthFactorization (ModuleCat.{v} ℤ) :=
   (OrderDual.ofDual (closureOrderIsoOrthFactorization
     ⟨intTorsionClosure.{v}, intTorsionClosure_isIdempotent,
@@ -692,31 +697,53 @@ theorem intTorsionOrthFactorization_strictly_intermediate :
   exact ⟨h1, h2, h2.trans_le le_top⟩
 
 /-- Concrete morphisms in `ModuleCat.{v} ℤ` separating `intTorsionOrthFactorization` from both
-`⊥` and `epiMonoOrthFactorization`: `0 : PUnit ⟶ ZMod 2` lies in `left \ epimorphisms` and
-`monomorphisms \ right`, while `0 : PUnit ⟶ ℤ` lies in `right \ isomorphisms`. -/
+`⊥` and `epiMonoOrthFactorization`: the first-factor inclusion `ℤ ⟶ ℤ × ZMod 2` lies in
+`left \ epimorphisms` and `monomorphisms \ right`, while multiplication by `2` on `ℤ` lies in
+`right \ isomorphisms`. -/
 theorem intTorsionOrthFactorization_witnesses :
-    let e₀ : ModuleCat.of ℤ (ULift.{v} PUnit) ⟶ ModuleCat.of ℤ (ULift.{v} (ZMod 2)) := 0
-    let m₀ : ModuleCat.of ℤ (ULift.{v} PUnit) ⟶ ModuleCat.of ℤ (ULift.{v} ℤ) := 0
+    let M₁ : ModuleCat.{v} ℤ := ModuleCat.of ℤ (ULift.{v} ℤ)
+    let M₁₂ : ModuleCat.{v} ℤ := ModuleCat.of ℤ (ULift.{v} (ℤ × ZMod 2))
+    let e₀ : M₁ ⟶ M₁₂ :=
+      ModuleCat.ofHom
+        { toFun := fun x ↦ ULift.up (x.down, 0)
+          map_add' := fun x y ↦ ULift.ext (Prod.ext rfl (add_zero 0).symm)
+          map_smul' := fun r x ↦ ULift.ext (Prod.ext rfl (smul_zero r).symm) }
+    let m₀ : M₁ ⟶ M₁ :=
+      ModuleCat.ofHom
+        { toFun := fun x ↦ ULift.up (2 * x.down)
+          map_add' := fun x y ↦ ULift.ext (mul_add 2 x.down y.down)
+          map_smul' := fun r x ↦ ULift.ext (by
+            change 2 * (r • x.down) = r • (2 * x.down)
+            simp [mul_left_comm]) }
     intTorsionOrthFactorization.{v}.left e₀ ∧
       ¬ epimorphisms (ModuleCat.{v} ℤ) e₀ ∧
       monomorphisms (ModuleCat.{v} ℤ) e₀ ∧
       ¬ intTorsionOrthFactorization.{v}.right e₀ ∧
       intTorsionOrthFactorization.{v}.right m₀ ∧
       ¬ isomorphisms (ModuleCat.{v} ℤ) m₀ := by
-  let M₀ : ModuleCat.{v} ℤ := ModuleCat.of ℤ (ULift.{v} PUnit)
-  let M₂ : ModuleCat.{v} ℤ := ModuleCat.of ℤ (ULift.{v} (ZMod 2))
   let M₁ : ModuleCat.{v} ℤ := ModuleCat.of ℤ (ULift.{v} ℤ)
-  let e₀ : M₀ ⟶ M₂ := 0
-  let m₀ : M₀ ⟶ M₁ := 0
-  have he₀_tor : intTorsionSubmodule M₂ = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
+  let M₁₂ : ModuleCat.{v} ℤ := ModuleCat.of ℤ (ULift.{v} (ℤ × ZMod 2))
+  let e₀ : M₁ ⟶ M₁₂ :=
+    ModuleCat.ofHom
+      { toFun := fun x ↦ ULift.up (x.down, 0)
+        map_add' := fun x y ↦ ULift.ext (Prod.ext rfl (add_zero 0).symm)
+        map_smul' := fun r x ↦ ULift.ext (Prod.ext rfl (smul_zero r).symm) }
+  let m₀ : M₁ ⟶ M₁ :=
+    ModuleCat.ofHom
+      { toFun := fun x ↦ ULift.up (2 * x.down)
+        map_add' := fun x y ↦ ULift.ext (mul_add 2 x.down y.down)
+        map_smul' := fun r x ↦ ULift.ext (by
+          change 2 * (r • x.down) = r • (2 * x.down)
+          simp [mul_left_comm]) }
+  have htor_snd : ∀ b : ZMod 2, (ULift.up ((0 : ℤ), b) : M₁₂) ∈ intTorsionSubmodule M₁₂ := by
+    intro b
     rw [mem_intTorsionSubmodule_iff]
     refine ⟨2, by decide, ?_⟩
     apply ULift.ext
-    change (2 : ℤ) • x.down = 0
+    change ((2 : ℤ) • (0 : ℤ), (2 : ℤ) • b) = (0, 0)
+    refine Prod.ext (smul_zero 2) ?_
     have h2 : (2 : ℤ) • (1 : ZMod 2) = 0 := by decide
-    simpa [zsmul_eq_mul] using congrArg (· * x.down) h2
+    simpa [zsmul_eq_mul] using congrArg (· * b) h2
   have hm₀_tor : intTorsionSubmodule M₁ = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -728,30 +755,36 @@ theorem intTorsionOrthFactorization_witnesses :
     rw [Submodule.mem_bot]
     exact ULift.ext ((mul_eq_zero.mp hmul).resolve_left hn)
   have he₀_mono : Mono e₀ :=
-    (ModuleCat.mono_iff_injective e₀).mpr fun x y _ ↦ Subsingleton.elim x y
+    (ModuleCat.mono_iff_injective e₀).mpr fun x y hxy ↦
+      ULift.ext (congrArg (fun z ↦ z.down.1) hxy)
   have hm₀_mono : Mono m₀ :=
-    (ModuleCat.mono_iff_injective m₀).mpr fun x y _ ↦ Subsingleton.elim x y
+    (ModuleCat.mono_iff_injective m₀).mpr fun x y hxy ↦ by
+      have hmul : 2 * x.down = 2 * y.down := congrArg ULift.down hxy
+      exact ULift.ext (mul_left_cancel₀ (by decide) hmul)
   refine ⟨?_, ?_, (monomorphisms.iff e₀).mpr he₀_mono, ?_, ?_, ?_⟩
-  · rw [mem_intTorsionOrthFactorization_left_iff, he₀_tor, sup_top_eq]
+  · rw [mem_intTorsionOrthFactorization_left_iff, eq_top_iff]
+    rintro ⟨a, b⟩ _
+    have hsplit : (ULift.up (a, b) : M₁₂) = e₀ (ULift.up a) + ULift.up (0, b) :=
+      ULift.ext (Prod.ext (add_zero a).symm (zero_add b).symm)
+    rw [hsplit]
+    exact Submodule.add_mem_sup ⟨ULift.up a, rfl⟩ (htor_snd b)
   · intro hepi
     rw [epimorphisms.iff, ModuleCat.epi_iff_surjective] at hepi
-    obtain ⟨x, hx⟩ := hepi (ULift.up (1 : ZMod 2))
-    have h1 : (0 : ZMod 2) = 1 := congrArg ULift.down hx
+    obtain ⟨x, hx⟩ := hepi (ULift.up (0, (1 : ZMod 2)))
+    have h1 : (0 : ZMod 2) = 1 := congrArg (fun z ↦ z.down.2) hx
     exact zero_ne_one h1
   · intro hright
-    rw [mem_intTorsionOrthFactorization_right_iff, he₀_tor, top_le_iff] at hright
-    have hx : (ULift.up (1 : ZMod 2) : M₂) ∈ LinearMap.range e₀.hom :=
-      hright.2.symm ▸ Submodule.mem_top
-    obtain ⟨x, hx⟩ := hx
-    have h1 : (0 : ZMod 2) = 1 := congrArg ULift.down hx
+    rw [mem_intTorsionOrthFactorization_right_iff] at hright
+    obtain ⟨x, hx⟩ := hright.2 (htor_snd (1 : ZMod 2))
+    have h1 : (0 : ZMod 2) = 1 := congrArg (fun z ↦ z.down.2) hx
     exact zero_ne_one h1
   · rw [mem_intTorsionOrthFactorization_right_iff, hm₀_tor]
     exact ⟨hm₀_mono, bot_le⟩
   · intro hiso
     rw [isomorphisms.iff, ConcreteCategory.isIso_iff_bijective] at hiso
     obtain ⟨x, hx⟩ := hiso.2 (ULift.up (1 : ℤ))
-    have h1 : (0 : ℤ) = 1 := congrArg ULift.down hx
-    exact zero_ne_one h1
+    have hmul : 2 * x.down = 1 := congrArg ULift.down hx
+    omega
 
 end NonVacuity
 

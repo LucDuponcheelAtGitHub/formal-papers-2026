@@ -1,0 +1,6 @@
+✔ [2/5] Built Axioms (2.5s)
+✔ [4/5] Built Axioms:c.o (1.8s)
+✔ [5/5] Built axioms:exe (1.4s)
+duplicate-declarations: checked 12 local modules and 7845 dependency modules; no duplicate declarations.
+axioms: audited 1240 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 3 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.MulAction.burnessGuralnick_primitive_primeOrder_fpr","PaperLib.MulAction.classification_doublyTransitive","PaperLib.MulAction.liebeckSaxl_unitary_suzuki_ree_fpr"]

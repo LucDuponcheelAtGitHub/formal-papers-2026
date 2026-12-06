@@ -21,64 +21,76 @@ import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 /-!
 # Regular Submetric Spaces and Compactness Criteria for Càdlàg Trajectories
 
-This module formalizes Section 4 (`\label{Sec:relcomp}`, lines 368–554) of Adam Jakubowski,
-*Càdlàguity and compactness in submetric spaces* (`arXiv:2609.33841`), under standard Lean
-axioms.
+This module formalizes Section 4 (`Cadlaguity_ArXiv.tex:368–554`) of Adam Jakubowski,
+*Càdlàguity and compactness in submetric spaces* (`arXiv:2609.33841v1`), under standard Lean
+axioms; the concrete Skorokhod $S$-topology construction and regularity proof for Example 4.11 are
+completed in `Papers.arxiv_2609_33841.SkorokhodSTopology`.
 
 ## Main declarations
 
-- `Papers.arxiv_2609_33841.closure_eq_metric_closure_and_seqLimits`: Theorem `\ref{Th:closure}`,
+- `Papers.arxiv_2609_33841.closure_eq_metric_closure_and_seqLimits`: Theorem 4.1,
   identifying the topological closure of a relatively sequentially compact subset of a submetric
   space with its metric closure and with the set of limits of convergent sequences in the subset.
-- `Papers.arxiv_2609_33841.isCompact_closure_of_isRelativelySeqCompact`: Corollary
-  `\ref{Cor:relcomp}`.
-- `Papers.arxiv_2609_33841.jansonTrajectory`: Janson's trajectory on `[0, 1]` into
-  `SmirnovReal` (Example `\ref{Ex:Jans}`).
-- `Papers.arxiv_2609_33841.IsRegularSubmetricSpace`: Definition `\ref{Def:regsubmspace}`.
+- `Papers.arxiv_2609_33841.isCompact_closure_of_isRelativelySeqCompact`: Corollary 4.2.
+- `Papers.arxiv_2609_33841.jansonTrajectory`, `Papers.arxiv_2609_33841.jansonLiteralTrajectory`:
+  Janson's trajectory on `[0, 1]` into `SmirnovReal` (Example 4.4) and discrepancy witnesses for
+  `x(1) = 1` and `K_x = [0, 1]`.
+- `Papers.arxiv_2609_33841.IsRegularSubmetricSpace`: Definition 4.6.
 - `Papers.arxiv_2609_33841.IsSeqLowerSemicontinuous`,
-  `Papers.arxiv_2609_33841.isRegularSubmetricSpace_of_seqLowerSemicontinuous`: Theorem
-  `\ref{Th:lowersemi}` (regularity from a family of sequentially lower semicontinuous
-  functionals characterizing relative sequential compactness).
+  `Papers.arxiv_2609_33841.isRegularSubmetricSpace_of_seqLowerSemicontinuous`: Theorem 4.9
+  (regularity from a family of sequentially lower semicontinuous functionals characterizing relative
+  sequential compactness).
 - `Papers.arxiv_2609_33841.isSeqLowerSemicontinuous_norm_separableHilbertWeak`,
-  `Papers.arxiv_2609_33841.isRegularSubmetricSpace_separableHilbertWeak`: Example
-  `\ref{Ex:Hilb2}` (regularity of a separable Hilbert space in its weak topology).
+  `Papers.arxiv_2609_33841.isRegularSubmetricSpace_separableHilbertWeak`: Example 4.10
+  (regularity of a separable Hilbert space in its weak topology).
 - `Papers.arxiv_2609_33841.uniformNormOn`, `Papers.arxiv_2609_33841.upcrossingsOn`,
   `Papers.arxiv_2609_33841.oscillationsOn`, `Papers.arxiv_2609_33841.totalVariationOn`,
+  `Papers.arxiv_2609_33841.stieltjesIntegralOn`, `Papers.arxiv_2609_33841.weakStarBVConvergesOn`,
   `Papers.arxiv_2609_33841.IsSConvergentOn`,
-  `Papers.arxiv_2609_33841.isRegularSubmetricSpace_of_sTopology_criteria`: Example
-  `\ref{Ex:Stop}` (regularity of the $S$-topology from the upcrossing and oscillation criteria).
+  `Papers.arxiv_2609_33841.isRegularSubmetricSpace_of_sTopology_criteria`: Example 4.11
+  functionals, sequential $S$-convergence on `[0, T]`, and abstract regularity criterion
+  (concrete $S$-topology and unconditional regularity proved in `SkorokhodSTopology.lean`).
 - `Papers.arxiv_2609_33841.isRegularSubmetricSpace_of_regularSpace_of_sequentialSpace`,
   `Papers.arxiv_2609_33841.isRegularSubmetricSpace_of_regularSpace_of_firstCountableTopology`:
-  Proposition at L526–553 (regular submetric spaces from regular sequential or regular
-  first-countable submetric spaces).
+  Proposition 4.13 (regular submetric spaces from regular sequential or regular first-countable
+  submetric spaces).
 
 ## Source correspondence
 
-- `\label{Th:closure}` (L379–391):
+- Theorem 4.1 (`Cadlaguity_ArXiv.tex:379–391`):
   `Papers.arxiv_2609_33841.closure_eq_metric_closure_and_seqLimits`.
-- `\label{Cor:relcomp}` (L392–397):
+- Corollary 4.2 (`Cadlaguity_ArXiv.tex:392–397`):
   `Papers.arxiv_2609_33841.isCompact_closure_of_isRelativelySeqCompact`.
-- `\label{Ex:Jans}` (L402–412): `Papers.arxiv_2609_33841.jansonTrajectory`.
-- `\label{Def:regsubmspace}` (L416–418): `Papers.arxiv_2609_33841.IsRegularSubmetricSpace`.
-- `\label{Th:lowersemi}` (L435–452): `Papers.arxiv_2609_33841.IsSeqLowerSemicontinuous`,
+- Example 4.4 (`Cadlaguity_ArXiv.tex:402–412`): `Papers.arxiv_2609_33841.jansonTrajectory`,
+  `Papers.arxiv_2609_33841.jansonLiteralTrajectory`.
+- Definition 4.6 (`Cadlaguity_ArXiv.tex:416–418`):
+  `Papers.arxiv_2609_33841.IsRegularSubmetricSpace`.
+- Theorem 4.9 (`Cadlaguity_ArXiv.tex:435–452`): `Papers.arxiv_2609_33841.IsSeqLowerSemicontinuous`,
   `Papers.arxiv_2609_33841.isRegularSubmetricSpace_of_seqLowerSemicontinuous`.
-- `\label{Ex:Hilb2}` (L454–462):
+- Example 4.10 (`Cadlaguity_ArXiv.tex:454–462`):
   `Papers.arxiv_2609_33841.isSeqLowerSemicontinuous_norm_separableHilbertWeak`,
   `Papers.arxiv_2609_33841.isRegularSubmetricSpace_separableHilbertWeak`.
-- `\label{Ex:Stop}` (L463–516): `Papers.arxiv_2609_33841.uniformNormOn`,
+- Example 4.11 (`Cadlaguity_ArXiv.tex:463–516`): `Papers.arxiv_2609_33841.uniformNormOn`,
   `Papers.arxiv_2609_33841.upcrossingsOn`, `Papers.arxiv_2609_33841.oscillationsOn`,
-  `Papers.arxiv_2609_33841.totalVariationOn`, `Papers.arxiv_2609_33841.IsSConvergentOn`,
-  `Papers.arxiv_2609_33841.isRegularSubmetricSpace_of_sTopology_criteria`.
-- Proposition at L526–553:
+  `Papers.arxiv_2609_33841.totalVariationOn`, `Papers.arxiv_2609_33841.stieltjesIntegralOn`,
+  `Papers.arxiv_2609_33841.weakStarBVConvergesOn`, `Papers.arxiv_2609_33841.IsSConvergentOn`,
+  `Papers.arxiv_2609_33841.isRegularSubmetricSpace_of_sTopology_criteria`
+  (continued in `Papers.arxiv_2609_33841.SkorokhodSTopology`).
+- Proposition 4.13 (`Cadlaguity_ArXiv.tex:526–553`):
   `Papers.arxiv_2609_33841.isRegularSubmetricSpace_of_regularSpace_of_sequentialSpace`,
   `Papers.arxiv_2609_33841.isRegularSubmetricSpace_of_regularSpace_of_firstCountableTopology`.
 
 ## Formalization Notes
 
-- In Example `\ref{Ex:Jans}` (L403–411), $Z = \{1/n \mid n \in \mathbb{N}_+\}$ contains $1 = 1/1$,
-  while (4) sets $x(1) = 1$, which would place $1 \in V_x \cap Z$ contrary to $V_x \cap Z =
-  \emptyset$. Setting `jansonTrajectory 1 = 0` preserves $x(1-) = 1 \in K_x$ while ensuring
-  $V_x \cap Z = \emptyset$ and $Z \subseteq K_x$.
+- In Example 4.4 (`Cadlaguity_ArXiv.tex:403–411`), $Z = \{1/n \mid n \in \mathbb{N}_+\}$ contains
+  $1 = 1/1$, while Eq. (6) sets $x(1) = 1$, placing $1 \in V_x \cap Z$ contrary to
+  $V_x \cap Z = \emptyset$ (`jansonLiteralEndpoint_mem_inter`). Setting `jansonTrajectory 1 = 0`
+  preserves càdlàguity and $x(1-) = 1 \in K_x$ while ensuring $V_x \cap Z = \emptyset$ and
+  $Z \subseteq K_x$. Moreover, $K_x \neq [0, 1]$ for both `jansonTrajectory` and
+  `jansonLiteralTrajectory` (e.g., $5/8 \in [0, 1] \setminus K_x$, proved in
+  `fiveEighths_notMem_extendedCadlagValues_jansonTrajectory` and
+  `fiveEighths_notMem_extendedCadlagValues_jansonLiteralTrajectory`), while $Z \subseteq K_x$ still
+  yields non-compactness of $K_x$.
 -/
 
 public section
@@ -181,7 +193,7 @@ private lemma exists_monotone_or_antitone_subseq (t : ℕ → ℝ) :
 
 section CadlagRelativeCompactness
 
-/-- Introductory paragraph of Section 4 (`\label{Sec:relcomp}`, L368–370): for any càdlàg
+/-- Introductory paragraph of Section 4 (`Cadlaguity_ArXiv.tex:368–370`): for any càdlàg
 function `x : ℝ → X` on `[0, T]` with values in a topological space `X`, the set of values
 `V_x = {x(t) | t ∈ [0, T]}` is relatively sequentially compact. -/
 theorem isRelativelySeqCompact_cadlagValues {X : Type*} [TopologicalSpace X] {T : ℝ}
@@ -240,7 +252,7 @@ theorem isRelativelySeqCompact_cadlagValues {X : Type*} [TopologicalSpace X] {T 
       have hcomp : Tendsto (fun k ↦ x (s k)) atTop (𝓝 (x t₀)) := hright.tendsto.comp hs_within
       simpa [Function.comp_def, s, hxt] using hcomp
 
-/-- Theorem `\ref{Th:closure}`: in a submetrizable space, for any relatively sequentially compact
+/-- Theorem 4.1: in a submetrizable space, for any relatively sequentially compact
 subset `J` and any compatible metric `d`, the closure of `J` coincides with the metric closure of
 `J` and consists of the limits of convergent sequences of elements of `J`. -/
 theorem closure_eq_metric_closure_and_seqLimits {X : Type*} [tX : TopologicalSpace X]
@@ -287,7 +299,7 @@ theorem closure_eq_metric_closure_and_seqLimits {X : Type*} [tX : TopologicalSpa
   exact ⟨Set.Subset.antisymm hcl_le_d (hd_le_S.trans hS_le_cl),
     Set.Subset.antisymm (hcl_le_d.trans hd_le_S) hS_le_cl⟩
 
-/-- Metric-free consequence of Theorem `\ref{Th:closure}`: in a submetrizable space, the closure
+/-- Metric-free consequence of Theorem 4.1: in a submetrizable space, the closure
 of a relatively sequentially compact set `J` equals the set of sequential limits from `J`. -/
 theorem closure_eq_seqLimits {X : Type*} [TopologicalSpace X] (hX : IsSubmetrizableSpace X)
     {J : Set X} (hJ : IsRelativelySeqCompact J) :
@@ -295,7 +307,7 @@ theorem closure_eq_seqLimits {X : Type*} [TopologicalSpace X] (hX : IsSubmetriza
   rcases (isSubmetrizableSpace_iff_exists_isCompatibleMetric X).mp hX with ⟨d, hd⟩
   exact (closure_eq_metric_closure_and_seqLimits hJ d hd).2
 
-/-- Corollary `\ref{Cor:relcomp}`: in a submetrizable space, if the closure of `J` is relatively
+/-- Corollary 4.2: in a submetrizable space, if the closure of `J` is relatively
 sequentially compact, then `closure J` is compact. -/
 theorem isCompact_closure_of_isRelativelySeqCompact {X : Type*} [TopologicalSpace X]
     (hX : IsSubmetrizableSpace X) {J : Set X} (hcl : IsRelativelySeqCompact (closure J)) :
@@ -410,9 +422,10 @@ end CadlagRelativeCompactness
 
 section ExampleJanson
 
-/-- Janson's trajectory on `[0, 1]` into `SmirnovReal` (Example `\ref{Ex:Jans}`, L402–412):
+/-- Janson's trajectory on `[0, 1]` into `SmirnovReal` (Example 4.4, L402–412):
 `jansonTrajectory 0 = 0`, `jansonTrajectory t = (t + 1 / (n + 1)) / 2` for
 `t ∈ [1 / (n + 2), 1 / (n + 1))` (`n : ℕ`), and `jansonTrajectory 1 = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jansonTrajectory (t : ℝ) : SmirnovReal :=
   if 0 < t ∧ t < 1 then
     let n : ℕ := Nat.ceil (1 / t) - 2
@@ -485,7 +498,7 @@ private lemma exists_nat_interval_of_mem_Ioo {t : ℝ} (ht0 : 0 < t) (ht1 : t < 
     have hmul2 : ((m : ℝ) - 1) * t < 1 := (lt_div_iff₀ ht0).mp hm1_lt
     linarith
 
-/-- In Example `\ref{Ex:Jans}`, the value set `V_x = cadlagValues 1 jansonTrajectory` is disjoint
+/-- In Example 4.4, the value set `V_x = cadlagValues 1 jansonTrajectory` is disjoint
 from `smirnovZ`. -/
 theorem disjoint_cadlagValues_jansonTrajectory_smirnovZ :
     Disjoint (cadlagValues 1 jansonTrajectory) smirnovZ := by
@@ -514,17 +527,15 @@ theorem disjoint_cadlagValues_jansonTrajectory_smirnovZ :
       have hn_lt : n < m := (Nat.cast_lt (α := ℝ)).mp (by linarith)
       omega
 
-/-- Example `\ref{Ex:Jans}`: the extended set of values `K_x` of Janson's trajectory is not
-compact in `SmirnovReal`, whenever `smirnovZ ⊆ K_x`. -/
-theorem not_isCompact_extendedCadlagValues_of_smirnovZ_subset
+private lemma not_isCompact_extendedCadlagValues_of_smirnovZ_subset_aux {x : ℝ → SmirnovReal}
     (hsub : smirnovZ ⊆
-      @extendedCadlagValues SmirnovReal smirnovTopology inferInstance 1 jansonTrajectory) :
+      @extendedCadlagValues SmirnovReal smirnovTopology inferInstance 1 x) :
     ¬ @IsCompact SmirnovReal smirnovTopology
-      (@extendedCadlagValues SmirnovReal smirnovTopology inferInstance 1 jansonTrajectory) := by
+      (@extendedCadlagValues SmirnovReal smirnovTopology inferInstance 1 x) := by
   intro hK
   have hZ_comp : @IsCompact SmirnovReal smirnovTopology smirnovZ := by
     have heq : smirnovZ = smirnovZ ∩
-        @extendedCadlagValues SmirnovReal smirnovTopology inferInstance 1 jansonTrajectory :=
+        @extendedCadlagValues SmirnovReal smirnovTopology inferInstance 1 x :=
       (Set.inter_eq_left.mpr hsub).symm
     rw [heq]
     exact @IsCompact.inter_left SmirnovReal smirnovTopology _ _ hK isClosed_smirnovZ
@@ -537,8 +548,16 @@ theorem not_isCompact_extendedCadlagValues_of_smirnovZ_subset
     tendsto_of_top_le' smirnovTopology_le_euclidean hlim_smir
   have hlim_zero : Tendsto (z ∘ φ) atTop (𝓝 (0 : ℝ)) :=
     tendsto_one_div_add_atTop_nhds_zero_nat.comp hφ_mono.tendsto_atTop
-  have hz₀_zero : z₀ = 0 := tendsto_nhds_unique hlim_eucl hlim_zero
-  exact zero_notMem_smirnovZ (hz₀_zero ▸ hz₀Z)
+  exact zero_notMem_smirnovZ ((tendsto_nhds_unique hlim_eucl hlim_zero) ▸ hz₀Z)
+
+/-- Example 4.4: the extended set of values `K_x` of Janson's trajectory is not
+compact in `SmirnovReal`, whenever `smirnovZ ⊆ K_x`. -/
+theorem not_isCompact_extendedCadlagValues_of_smirnovZ_subset
+    (hsub : smirnovZ ⊆
+      @extendedCadlagValues SmirnovReal smirnovTopology inferInstance 1 jansonTrajectory) :
+    ¬ @IsCompact SmirnovReal smirnovTopology
+      (@extendedCadlagValues SmirnovReal smirnovTopology inferInstance 1 jansonTrajectory) :=
+  not_isCompact_extendedCadlagValues_of_smirnovZ_subset_aux hsub
 
 private lemma tendsto_smirnov_of_tendsto_eucl {α : Type*} {l : Filter α} {f : α → ℝ} {x₀ : ℝ}
     (heucl : Tendsto f l (𝓝 x₀)) (hnotZ : ∀ᶠ a in l, f a = x₀ ∨ f a ∉ smirnovZ) :
@@ -586,7 +605,7 @@ private lemma tendsto_jansonTrajectory_nhdsLT_inv_succ (n : ℕ) :
     exact jansonTrajectory_notMem_smirnovZ hs0 hs1
   exact tendsto_smirnov_of_tendsto_eucl heucl hnotZ
 
-/-- Example `\ref{Ex:Jans}`: Janson's trajectory is càdlàg on `[0, 1]` with values in
+/-- Example 4.4: Janson's trajectory is càdlàg on `[0, 1]` with values in
 `SmirnovReal`. -/
 theorem isCadlagOn_jansonTrajectory :
     @IsCadlagOn SmirnovReal smirnovTopology 1 jansonTrajectory := by
@@ -657,7 +676,7 @@ theorem isCadlagOn_jansonTrajectory :
           exact Or.inr (jansonTrajectory_notMem_smirnovZ hs.1.le (hs.2.le.trans ht1))
         exact tendsto_smirnov_of_tendsto_eucl heucl hnotZ
 
-/-- In Example `\ref{Ex:Jans}`, the deleted sequence `smirnovZ` is contained in the extended
+/-- In Example 4.4, the deleted sequence `smirnovZ` is contained in the extended
 set of values `K_x = extendedCadlagValues 1 jansonTrajectory`. -/
 theorem smirnovZ_subset_extendedCadlagValues_jansonTrajectory :
     smirnovZ ⊆
@@ -672,17 +691,23 @@ theorem smirnovZ_subset_extendedCadlagValues_jansonTrajectory :
   have : T2Space SmirnovReal := t2Space_smirnovReal
   exact (tendsto_jansonTrajectory_nhdsLT_inv_succ n).limUnder_eq
 
-/-- Example `\ref{Ex:Jans}`: the extended set of values `K_x` of Janson's trajectory is not
-compact in `SmirnovReal`. -/
+/-- Example 4.4 (`Cadlaguity_ArXiv.tex:402–412`): the extended set of values `K_x` of Janson's
+trajectory is not compact in `SmirnovReal`. -/
 theorem not_isCompact_extendedCadlagValues_jansonTrajectory :
     ¬ @IsCompact SmirnovReal smirnovTopology
       (@extendedCadlagValues SmirnovReal smirnovTopology inferInstance 1 jansonTrajectory) :=
   not_isCompact_extendedCadlagValues_of_smirnovZ_subset
     smirnovZ_subset_extendedCadlagValues_jansonTrajectory
 
-/-- Erratum counterexample for Example `\ref{Ex:Jans}` (L404–411): if the endpoint value at
-`t = 1` is set to `1` as printed in `(6)`, then `1 ∈ V_x ∩ smirnovZ` (`n = 0` in `1 / (n + 1)`),
-so `V_x ∩ smirnovZ` is nonempty unless `x(1)` is repaired to `0`. -/
+/-- Literal endpoint variant of Janson's trajectory from Example 4.4 (Eq. (6),
+`Cadlaguity_ArXiv.tex:404–410`) with `x(1) = 1`. -/
+@[nolint defsWithUnderscore]
+noncomputable def jansonLiteralTrajectory (t : ℝ) : SmirnovReal :=
+  if t = 1 then (1 : SmirnovReal) else jansonTrajectory t
+
+/-- Discrepancy witness for Example 4.4 (`Cadlaguity_ArXiv.tex:404–411`): with the literal
+endpoint value `x(1) = 1` printed in Eq. (6), `1 ∈ V_x ∩ smirnovZ` (`n = 0` in `1 / (n + 1)`),
+so `V_x ∩ smirnovZ` is nonempty unless `x(1)` is adjusted to `0`. -/
 theorem jansonLiteralEndpoint_mem_inter :
     (1 : SmirnovReal) ∈
       cadlagValues 1 (fun t : ℝ ↦ if t = 1 then (1 : SmirnovReal) else jansonTrajectory t) ∩
@@ -691,13 +716,147 @@ theorem jansonLiteralEndpoint_mem_inter :
   rw [cadlagValues_def]
   exact ⟨1, ⟨zero_le_one, le_rfl⟩, by simp⟩
 
+/-- The literal endpoint trajectory `jansonLiteralTrajectory` (`x(1) = 1`) is also càdlàg on
+`[0, 1]` with values in `SmirnovReal`. -/
+theorem isCadlagOn_jansonLiteralTrajectory :
+    @IsCadlagOn SmirnovReal smirnovTopology 1 jansonLiteralTrajectory := by
+  rw [@isCadlagOn_def SmirnovReal smirnovTopology]
+  have heq_Ico : Set.EqOn jansonLiteralTrajectory jansonTrajectory (Set.Ico (0 : ℝ) 1) :=
+    fun t ht ↦ by simp [jansonLiteralTrajectory, ht.2.ne]
+  have hc := (@isCadlagOn_def SmirnovReal smirnovTopology 1 jansonTrajectory).mp
+    isCadlagOn_jansonTrajectory
+  constructor
+  · intro t ht
+    have hev : jansonLiteralTrajectory =ᶠ[𝓝[>] t] jansonTrajectory := by
+      filter_upwards [Ioo_mem_nhdsGT ht.2] with s hs
+      simp [jansonLiteralTrajectory, hs.2.ne]
+    have hct : Tendsto jansonTrajectory (𝓝[>] t)
+        (@nhds SmirnovReal smirnovTopology (jansonTrajectory t)) := hc.1 t ht
+    change Tendsto jansonLiteralTrajectory (𝓝[>] t)
+      (@nhds SmirnovReal smirnovTopology (jansonLiteralTrajectory t))
+    rw [heq_Ico ht]
+    exact hct.congr' hev.symm
+  · intro t ht
+    rcases hc.2 t ht with ⟨l, hl⟩
+    refine ⟨l, hl.congr' ?_⟩
+    filter_upwards [Ioo_mem_nhdsLT ht.1] with s hs
+    simp [jansonLiteralTrajectory, (hs.2.trans_le ht.2).ne]
+
+/-- For the literal endpoint trajectory `jansonLiteralTrajectory`, `smirnovZ` is still contained
+in `K_x` and `K_x` is still non-compact in `SmirnovReal`. -/
+theorem smirnovZ_subset_extendedCadlagValues_jansonLiteralTrajectory :
+    smirnovZ ⊆
+      @extendedCadlagValues SmirnovReal smirnovTopology inferInstance 1
+        jansonLiteralTrajectory := by
+  intro z hmZ
+  rcases mem_smirnovZ_iff.mp hmZ with ⟨n, rfl⟩
+  rw [@extendedCadlagValues_def SmirnovReal smirnovTopology inferInstance]
+  refine Or.inr ⟨1 / ((n : ℝ) + 1),
+    ⟨by positivity, (div_le_one (by positivity)).mpr (by linarith)⟩, ?_⟩
+  rw [@leftLimitVal_def SmirnovReal smirnovTopology inferInstance]
+  have heq : jansonLiteralTrajectory =ᶠ[𝓝[<] (1 / ((n : ℝ) + 1))] jansonTrajectory := by
+    have hpos : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
+    filter_upwards [Ioo_mem_nhdsLT hpos] with s hs
+    have hs1 : s < 1 := hs.2.trans_le ((div_le_one (by positivity)).mpr (by linarith))
+    simp [jansonLiteralTrajectory, hs1.ne]
+  have hlim : Tendsto jansonLiteralTrajectory (𝓝[<] (1 / ((n : ℝ) + 1)))
+      (@nhds SmirnovReal smirnovTopology (1 / ((n : ℝ) + 1))) :=
+    (tendsto_jansonTrajectory_nhdsLT_inv_succ n).congr' heq.symm
+  let : TopologicalSpace SmirnovReal := smirnovTopology
+  have : T2Space SmirnovReal := t2Space_smirnovReal
+  exact hlim.limUnder_eq
+
+/-- For the literal endpoint trajectory `jansonLiteralTrajectory`, the extended value set `K_x`
+is also not compact in `SmirnovReal`. -/
+theorem not_isCompact_extendedCadlagValues_jansonLiteralTrajectory :
+    ¬ @IsCompact SmirnovReal smirnovTopology
+      (@extendedCadlagValues SmirnovReal smirnovTopology inferInstance 1
+        jansonLiteralTrajectory) :=
+  not_isCompact_extendedCadlagValues_of_smirnovZ_subset_aux
+    smirnovZ_subset_extendedCadlagValues_jansonLiteralTrajectory
+
+private lemma jansonTrajectory_not_in_half_threeQuarters {t : ℝ} :
+    jansonTrajectory t ≤ 1 / 2 ∨ 3 / 4 ≤ jansonTrajectory t := by
+  by_cases hIoo : 0 < t ∧ t < 1
+  · rcases exists_nat_interval_of_mem_Ioo hIoo.1 hIoo.2 with ⟨n, hn1, hn2⟩
+    have hb := jansonTrajectory_interval_bounds hn1 hn2
+    rcases n with _ | n
+    · right
+      rw [jansonTrajectory_interval_eq hn1 hn2]
+      norm_num at hn1 ⊢
+      linarith
+    · left
+      have hle : 1 / (((n + 1 : ℕ) : ℝ) + 1) ≤ 1 / 2 := by
+        rw [div_le_iff₀ (by positivity)]
+        push_cast
+        linarith
+      exact hb.2.le.trans hle
+  · left
+    simp [jansonTrajectory, hIoo]
+
+private lemma jansonLiteralTrajectory_not_in_half_threeQuarters {t : ℝ} :
+    jansonLiteralTrajectory t ≤ 1 / 2 ∨ 3 / 4 ≤ jansonLiteralTrajectory t := by
+  by_cases ht1 : t = 1
+  · right
+    simp [jansonLiteralTrajectory, ht1]
+    norm_num
+  · simpa [jansonLiteralTrajectory, ht1] using jansonTrajectory_not_in_half_threeQuarters (t := t)
+
+private lemma fiveEighths_notMem_extendedCadlagValues_of_gap {x : ℝ → SmirnovReal}
+    (hcad : @IsCadlagOn SmirnovReal smirnovTopology 1 x)
+    (hgap : ∀ t : ℝ, x t ≤ 1 / 2 ∨ 3 / 4 ≤ x t) :
+    ((5 / 8 : ℝ) : SmirnovReal) ∈ Set.Icc (0 : ℝ) 1 ∧
+      ((5 / 8 : ℝ) : SmirnovReal) ∉
+        @extendedCadlagValues SmirnovReal smirnovTopology inferInstance 1 x := by
+  refine ⟨⟨by norm_num, by norm_num⟩, ?_⟩
+  rw [@extendedCadlagValues_def SmirnovReal smirnovTopology inferInstance]
+  rintro (⟨t, _, ht⟩ | ⟨t, ⟨ht0, ht1⟩, ht⟩)
+  · rcases hgap t with hle | hge <;> linarith
+  · rw [@leftLimitVal_def SmirnovReal smirnovTopology inferInstance] at ht
+    obtain ⟨l, hl⟩ := (@isCadlagOn_def SmirnovReal smirnovTopology 1 x).mp hcad |>.2 t ⟨ht0, ht1⟩
+    have hl_lim : l = 5 / 8 := by
+      let : TopologicalSpace SmirnovReal := smirnovTopology
+      have : T2Space SmirnovReal := t2Space_smirnovReal
+      exact hl.limUnder_eq.symm.trans ht
+    have hl_eucl : Tendsto x (𝓝[<] t) (𝓝 (5 / 8 : ℝ)) :=
+      (hl_lim ▸ hl).mono_right (nhds_mono (a := (5 / 8 : ℝ)) smirnovTopology_le_euclidean)
+    have hmem : ∀ s : ℝ, x s ∉ Set.Ioo (1 / 2 : ℝ) (3 / 4 : ℝ) := fun s hs ↦ by
+      rcases hgap s with hle | hge
+      · exact (not_lt_of_ge hle) hs.1
+      · exact (not_lt_of_ge hge) hs.2
+    have hcl : (5 / 8 : ℝ) ∈ (Set.Ioo (1 / 2 : ℝ) (3 / 4 : ℝ))ᶜ := by
+      have : (𝓝[<] t).NeBot := nhdsLT_neBot t
+      exact (isOpen_Ioo.isClosed_compl).mem_of_tendsto hl_eucl (Eventually.of_forall hmem)
+    exact hcl ⟨by norm_num, by norm_num⟩
+
+/-- Discrepancy witness for `K_x = [0, 1]` in Example 4.4 (`Cadlaguity_ArXiv.tex:411`):
+`(5 / 8 : ℝ) ∈ [0, 1]` does not belong to `K_x` for `jansonTrajectory`, showing `K_x ≠ [0, 1]`. -/
+theorem fiveEighths_notMem_extendedCadlagValues_jansonTrajectory :
+    ((5 / 8 : ℝ) : SmirnovReal) ∈ Set.Icc (0 : ℝ) 1 ∧
+      ((5 / 8 : ℝ) : SmirnovReal) ∉
+        @extendedCadlagValues SmirnovReal smirnovTopology inferInstance 1 jansonTrajectory :=
+  fiveEighths_notMem_extendedCadlagValues_of_gap isCadlagOn_jansonTrajectory
+    fun _ ↦ jansonTrajectory_not_in_half_threeQuarters
+
+/-- Discrepancy witness for `K_x = [0, 1]` in Example 4.4 (`Cadlaguity_ArXiv.tex:411`) with the
+literal endpoint `x(1) = 1`: `(5 / 8 : ℝ) ∈ [0, 1]` does not belong to `K_x`, showing
+`K_x ≠ [0, 1]`. -/
+theorem fiveEighths_notMem_extendedCadlagValues_jansonLiteralTrajectory :
+    ((5 / 8 : ℝ) : SmirnovReal) ∈ Set.Icc (0 : ℝ) 1 ∧
+      ((5 / 8 : ℝ) : SmirnovReal) ∉
+        @extendedCadlagValues SmirnovReal smirnovTopology inferInstance 1
+          jansonLiteralTrajectory :=
+  fiveEighths_notMem_extendedCadlagValues_of_gap isCadlagOn_jansonLiteralTrajectory
+    fun _ ↦ jansonLiteralTrajectory_not_in_half_threeQuarters
+
 end ExampleJanson
 
 section RegularSubmetricSpaces
 
-/-- Definition `\ref{Def:regsubmspace}`: a topological space `X` is a *regular submetric space*
+/-- Definition 4.6: a topological space `X` is a *regular submetric space*
 if it is submetrizable and the closure of every relatively sequentially compact subset is
 compact. -/
+@[nolint defsWithUnderscore]
 def IsRegularSubmetricSpace (X : Type*) [TopologicalSpace X] : Prop :=
   IsSubmetrizableSpace X ∧ ∀ J : Set X, IsRelativelySeqCompact J → IsCompact (closure J)
 
@@ -718,6 +877,7 @@ theorem isCompact_extendedCadlagValues_of_isRegularSubmetricSpace {X : Type*} [T
 
 /-- Sequential lower semicontinuity (L435–437): `h : X → ℝ` satisfies
 $\liminf_{n\to\infty} h(x_n) \ge h(x_0)$ whenever $x_n \to x_0$. -/
+@[nolint defsWithUnderscore]
 def IsSeqLowerSemicontinuous {X : Type*} [TopologicalSpace X] (h : X → ℝ) : Prop :=
   ∀ (u : ℕ → X) (x₀ : X), Tendsto u atTop (𝓝 x₀) →
     ∀ c : ℝ, c < h x₀ → ∀ᶠ n : ℕ in atTop, c < h (u n)
@@ -740,7 +900,7 @@ lemma IsSeqLowerSemicontinuous.le_const_of_forall_le {X : Type*} [TopologicalSpa
   rcases (hlsc u x₀ hlim C hgt).exists with ⟨n, hn⟩
   linarith [hC n]
 
-/-- Theorem `\ref{Th:lowersemi}`: if a submetrizable space `X` admits a family
+/-- Theorem 4.9: if a submetrizable space `X` admits a family
 `{h i}_{i : ι}` of sequentially lower semicontinuous functionals characterizing relative
 sequential compactness by boundedness on `J`, then `X` is a regular submetric space. -/
 theorem isRegularSubmetricSpace_of_seqLowerSemicontinuous {X : Type*} [TopologicalSpace X]
@@ -764,7 +924,7 @@ end RegularSubmetricSpaces
 
 section ExampleHilbertRegular
 
-/-- Example `\ref{Ex:Hilb2}`: the Hilbert-space norm on `SeparableHilbertWeak` is sequentially
+/-- Example 4.10: the Hilbert-space norm on `SeparableHilbertWeak` is sequentially
 lower semicontinuous. -/
 theorem isSeqLowerSemicontinuous_norm_separableHilbertWeak :
     IsSeqLowerSemicontinuous (fun φ : SeparableHilbertWeak ↦ ‖WeakDual.toStrongDual φ‖) := by
@@ -805,7 +965,7 @@ theorem isSeqLowerSemicontinuous_norm_separableHilbertWeak :
     rw [hy_norm, mul_one] at hle2
     linarith
 
-/-- Example `\ref{Ex:Hilb2}`: a separable real Hilbert space equipped with the weak topology is
+/-- Example 4.10: a separable real Hilbert space equipped with the weak topology is
 a regular submetric space. -/
 theorem isRegularSubmetricSpace_separableHilbertWeak :
     IsRegularSubmetricSpace SeparableHilbertWeak := by
@@ -870,48 +1030,104 @@ end ExampleHilbertRegular
 
 section ExampleSTopology
 
-/-- Uniform supremum norm `‖x‖_∞ = sup_{t ∈ [0, T]} |x(t)|` on `[0, T]` (Example `\ref{Ex:Stop}`,
-item 1). -/
+/-- Uniform supremum norm `‖x‖_∞ = sup_{t ∈ [0, T]} |x(t)|` on `[0, T]` (Example 4.11,
+item 1, `Cadlaguity_ArXiv.tex:468`). -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformNormOn (T : ℝ) (x : ℝ → ℝ) : ℝ :=
   sSup ((fun t : ℝ ↦ |x t|) '' Set.Icc (0 : ℝ) T)
 
+/-- Explicit unfolding of `uniformNormOn`. -/
+lemma uniformNormOn_def (T : ℝ) (x : ℝ → ℝ) :
+    uniformNormOn T x = sSup ((fun t : ℝ ↦ |x t|) '' Set.Icc (0 : ℝ) T) := by
+  unfold uniformNormOn
+  rfl
+
 /-- Existence of at least `k` upcrossings of levels `a < b` by `x` on `[0, T]`
-(Example `\ref{Ex:Stop}`, item 2). -/
+(Example 4.11, item 2, `Cadlaguity_ArXiv.tex:470`). -/
+@[nolint defsWithUnderscore]
 def HasUpcrossings (T a b : ℝ) (x : ℝ → ℝ) (k : ℕ) : Prop :=
   ∃ t : Fin (2 * k) → ℝ, StrictMono t ∧ (∀ j : Fin (2 * k), t j ∈ Set.Icc (0 : ℝ) T) ∧
     ∀ i : Fin k, x (t ⟨2 * i.1, by omega⟩) < a ∧ b < x (t ⟨2 * i.1 + 1, by omega⟩)
 
+/-- Explicit unfolding of `HasUpcrossings`. -/
+lemma hasUpcrossings_def (T a b : ℝ) (x : ℝ → ℝ) (k : ℕ) :
+    HasUpcrossings T a b x k ↔
+      ∃ t : Fin (2 * k) → ℝ, StrictMono t ∧ (∀ j : Fin (2 * k), t j ∈ Set.Icc (0 : ℝ) T) ∧
+        ∀ i : Fin k, x (t ⟨2 * i.1, by omega⟩) < a ∧ b < x (t ⟨2 * i.1 + 1, by omega⟩) :=
+  Iff.rfl
+
 /-- Number of upcrossings `N^{a,b}(x)` of levels `a` and `b` by `x` on `[0, T]`
-(Example `\ref{Ex:Stop}`, item 2). -/
+(Example 4.11, item 2, `Cadlaguity_ArXiv.tex:470`). -/
+@[nolint defsWithUnderscore]
 noncomputable def upcrossingsOn (T a b : ℝ) (x : ℝ → ℝ) : ℕ :=
   sSup {k : ℕ | HasUpcrossings T a b x k}
 
+/-- Explicit unfolding of `upcrossingsOn`. -/
+lemma upcrossingsOn_def (T a b : ℝ) (x : ℝ → ℝ) :
+    upcrossingsOn T a b x = sSup {k : ℕ | HasUpcrossings T a b x k} := by
+  unfold upcrossingsOn
+  rfl
+
 /-- Existence of at least `k` `η`-oscillations of `x` on `[0, T]`
-(Example `\ref{Ex:Stop}`, item 3). -/
+(Example 4.11, item 3, `Cadlaguity_ArXiv.tex:471`). -/
+@[nolint defsWithUnderscore]
 def HasOscillations (T η : ℝ) (x : ℝ → ℝ) (k : ℕ) : Prop :=
   ∃ t : Fin (2 * k) → ℝ, Monotone t ∧ (∀ j : Fin (2 * k), t j ∈ Set.Icc (0 : ℝ) T) ∧
     ∀ i : Fin k, t ⟨2 * i.1, by omega⟩ < t ⟨2 * i.1 + 1, by omega⟩ ∧
       η < |x (t ⟨2 * i.1 + 1, by omega⟩) - x (t ⟨2 * i.1, by omega⟩)|
 
+/-- Explicit unfolding of `HasOscillations`. -/
+lemma hasOscillations_def (T η : ℝ) (x : ℝ → ℝ) (k : ℕ) :
+    HasOscillations T η x k ↔
+      ∃ t : Fin (2 * k) → ℝ, Monotone t ∧ (∀ j : Fin (2 * k), t j ∈ Set.Icc (0 : ℝ) T) ∧
+        ∀ i : Fin k, t ⟨2 * i.1, by omega⟩ < t ⟨2 * i.1 + 1, by omega⟩ ∧
+          η < |x (t ⟨2 * i.1 + 1, by omega⟩) - x (t ⟨2 * i.1, by omega⟩)| :=
+  Iff.rfl
+
 /-- Number of `η`-oscillations `N_η(x)` of `x` on `[0, T]`
-(Example `\ref{Ex:Stop}`, item 3). -/
+(Example 4.11, item 3, `Cadlaguity_ArXiv.tex:471`). -/
+@[nolint defsWithUnderscore]
 noncomputable def oscillationsOn (T η : ℝ) (x : ℝ → ℝ) : ℕ :=
   sSup {k : ℕ | HasOscillations T η x k}
 
+/-- Explicit unfolding of `oscillationsOn`. -/
+lemma oscillationsOn_def (T η : ℝ) (x : ℝ → ℝ) :
+    oscillationsOn T η x = sSup {k : ℕ | HasOscillations T η x k} := by
+  unfold oscillationsOn
+  rfl
+
 /-- Total variation norm `‖v‖(T) = |v(0)| + V_{[0, T]}(v)` on `[0, T]`
-(Example `\ref{Ex:Stop}`, item 4). -/
+(Example 4.11, item 4, `Cadlaguity_ArXiv.tex:472–477`). -/
+@[nolint defsWithUnderscore]
 noncomputable def totalVariationOn (T : ℝ) (v : ℝ → ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal |v 0| + eVariationOn v (Set.Icc (0 : ℝ) T)
 
+/-- Explicit unfolding of `totalVariationOn`. -/
+lemma totalVariationOn_def (T : ℝ) (v : ℝ → ℝ) :
+    totalVariationOn T v = ENNReal.ofReal |v 0| + eVariationOn v (Set.Icc (0 : ℝ) T) := by
+  unfold totalVariationOn
+  rfl
+
 /-- Riemann–Stieltjes integral `∫_{[0, T]} f(t) dv(t)` including the mass `f(0) v(0)` at `0`
-(Example `\ref{Ex:Stop}`, item 6, `\eqref{evconvclear}`). -/
+(Example 4.11, item 6, Eq. (8), `Cadlaguity_ArXiv.tex:479–482`). -/
+@[nolint defsWithUnderscore]
 noncomputable def stieltjesIntegralOn (T : ℝ) (f v : ℝ → ℝ) : ℝ :=
   f 0 * v 0 + Filter.limUnder atTop (fun m : ℕ ↦
     ∑ k ∈ Finset.range (m + 1),
       f ((k : ℝ) / ((m : ℝ) + 1) * T) *
         (v (((k : ℝ) + 1) / ((m : ℝ) + 1) * T) - v ((k : ℝ) / ((m : ℝ) + 1) * T)))
 
-/-- Equation `\eqref{vone}`: integrating `f(t) ≡ 1` against `v` on `[0, T]` evaluates to `v(T)`. -/
+/-- Explicit unfolding of `stieltjesIntegralOn`. -/
+lemma stieltjesIntegralOn_def (T : ℝ) (f v : ℝ → ℝ) :
+    stieltjesIntegralOn T f v = f 0 * v 0 + Filter.limUnder atTop (fun m : ℕ ↦
+      ∑ k ∈ Finset.range (m + 1),
+        f ((k : ℝ) / ((m : ℝ) + 1) * T) *
+          (v (((k : ℝ) + 1) / ((m : ℝ) + 1) * T) - v ((k : ℝ) / ((m : ℝ) + 1) * T))) := by
+  unfold stieltjesIntegralOn
+  rfl
+
+/-- Eq. (9) (`Cadlaguity_ArXiv.tex:484–486`): integrating `f(t) ≡ 1` against `v` on `[0, T]`
+evaluates to `v(T)`. -/
 lemma stieltjesIntegralOn_one (T : ℝ) (v : ℝ → ℝ) :
     stieltjesIntegralOn T (fun _ ↦ 1) v = v T := by
   have hsum : ∀ m : ℕ,
@@ -934,12 +1150,23 @@ lemma stieltjesIntegralOn_one (T : ℝ) (v : ℝ → ℝ) :
   rw [tendsto_const_nhds.limUnder_eq]
   ring
 
-/-- Weak-* convergence `v_n ⇒ v_0` in `𝔹𝕍` on `[0, T]` (`\eqref{evconvclear}`). -/
+/-- Weak-* convergence `v_n ⇒ v_0` in `𝔹𝕍` on `[0, T]` (Eq. (8), `Cadlaguity_ArXiv.tex:479–482`). -/
+@[nolint defsWithUnderscore]
 def weakStarBVConvergesOn (T : ℝ) (v : ℕ → ℝ → ℝ) (v₀ : ℝ → ℝ) : Prop :=
   ∀ f : ℝ → ℝ, ContinuousOn f (Set.Icc (0 : ℝ) T) →
     Tendsto (fun n : ℕ ↦ stieltjesIntegralOn T f (v n)) atTop (𝓝 (stieltjesIntegralOn T f v₀))
 
-/-- Sequential `S`-convergence `x_n →_S x_0` on `[0, T]` (`\eqref{vclose}` and `\eqref{vconv}`). -/
+/-- Explicit unfolding of `weakStarBVConvergesOn`. -/
+lemma weakStarBVConvergesOn_def (T : ℝ) (v : ℕ → ℝ → ℝ) (v₀ : ℝ → ℝ) :
+    weakStarBVConvergesOn T v v₀ ↔
+      ∀ f : ℝ → ℝ, ContinuousOn f (Set.Icc (0 : ℝ) T) →
+        Tendsto (fun n : ℕ ↦ stieltjesIntegralOn T f (v n)) atTop
+          (𝓝 (stieltjesIntegralOn T f v₀)) :=
+  Iff.rfl
+
+/-- Sequential `S`-convergence `x_n →_S x_0` on `[0, T]` (Eqs. (10)–(11),
+`Cadlaguity_ArXiv.tex:490–499`). -/
+@[nolint defsWithUnderscore]
 def IsSConvergentOn (T : ℝ) (x : ℕ → ℝ → ℝ) (x₀ : ℝ → ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε →
     ∃ (v : ℕ → ℝ → ℝ) (v₀ : ℝ → ℝ),
@@ -949,21 +1176,40 @@ def IsSConvergentOn (T : ℝ) (x : ℕ → ℝ → ℝ) (x₀ : ℝ → ℝ) : P
       uniformNormOn T (fun t ↦ x₀ t - v₀ t) ≤ ε ∧
       weakStarBVConvergesOn T v v₀
 
-/-- Example `\ref{Ex:Stop}` (L510–516): a submetrizable `S`-topology space `D` whose sequential
-convergence implies `IsSConvergentOn T`, on which `uniformNormOn T`, `upcrossingsOn T a b`, and
-`oscillationsOn T η` are sequentially lower semicontinuous and either `\eqref{2e1}` + `\eqref{2e2}`
-or `\eqref{2e1}` + `\eqref{2e3}` characterizes relative sequential compactness, is a regular
-submetric space by Theorem `\ref{Th:lowersemi}`. -/
+/-- Explicit unfolding of `IsSConvergentOn`. -/
+lemma isSConvergentOn_def (T : ℝ) (x : ℕ → ℝ → ℝ) (x₀ : ℝ → ℝ) :
+    IsSConvergentOn T x x₀ ↔
+      ∀ ε : ℝ, 0 < ε →
+        ∃ (v : ℕ → ℝ → ℝ) (v₀ : ℝ → ℝ),
+          (∀ n : ℕ, IsCadlagOn T (v n) ∧ totalVariationOn T (v n) < ⊤) ∧
+          (IsCadlagOn T v₀ ∧ totalVariationOn T v₀ < ⊤) ∧
+          (∀ n : ℕ, uniformNormOn T (fun t ↦ x n t - v n t) ≤ ε) ∧
+          uniformNormOn T (fun t ↦ x₀ t - v₀ t) ≤ ε ∧
+          weakStarBVConvergesOn T v v₀ :=
+  Iff.rfl
+
+/-- Abstract criterion for Example 4.11 (`Cadlaguity_ArXiv.tex:463–516`): a submetrizable
+space `D` of càdlàg functions on `[0, T]` whose convergent sequences admit `IsSConvergentOn T`
+subsequences, on which `uniformNormOn T`, `upcrossingsOn T a b`, and `oscillationsOn T η` are
+sequentially lower semicontinuous along càdlàg `S`-convergent sequences and either Eqs. (12)–(13)
+or Eqs. (12), (14) characterizes relative sequential compactness, is a regular submetric space by
+Theorem 4.9. See `SkorokhodSTopology.lean` (`isRegularSubmetricSpace_sTopology`) for the
+unconditional construction on `CadlagOnIcc T` instantiating these hypotheses. -/
 theorem isRegularSubmetricSpace_of_sTopology_criteria {D : Type*} [TopologicalSpace D]
     (hD : IsSubmetrizableSpace D) {T : ℝ} (eval : D → ℝ → ℝ)
+    (hcad : ∀ x : D, IsCadlagOn T (eval x))
     (hseq : ∀ (u : ℕ → D) (x₀ : D),
-      Tendsto u atTop (𝓝 x₀) → IsSConvergentOn T (fun n ↦ eval (u n)) (eval x₀))
-    (hlsc_norm : ∀ (u : ℕ → ℝ → ℝ) (x₀ : ℝ → ℝ), IsSConvergentOn T u x₀ →
+      Tendsto u atTop (𝓝 x₀) →
+        ∃ φ : ℕ → ℕ, StrictMono φ ∧ IsSConvergentOn T (fun n ↦ eval (u (φ n))) (eval x₀))
+    (hlsc_norm : ∀ (u : ℕ → ℝ → ℝ) (x₀ : ℝ → ℝ),
+      (∀ n : ℕ, IsCadlagOn T (u n)) → IsCadlagOn T x₀ → IsSConvergentOn T u x₀ →
       ∀ c : ℝ, c < uniformNormOn T x₀ → ∀ᶠ n : ℕ in atTop, c < uniformNormOn T (u n))
-    (hlsc_up : ∀ (a b : ℝ), a < b → ∀ (u : ℕ → ℝ → ℝ) (x₀ : ℝ → ℝ), IsSConvergentOn T u x₀ →
+    (hlsc_up : ∀ (a b : ℝ), a < b → ∀ (u : ℕ → ℝ → ℝ) (x₀ : ℝ → ℝ),
+      (∀ n : ℕ, IsCadlagOn T (u n)) → IsCadlagOn T x₀ → IsSConvergentOn T u x₀ →
       ∀ c : ℝ, c < (upcrossingsOn T a b x₀ : ℝ) →
         ∀ᶠ n : ℕ in atTop, c < (upcrossingsOn T a b (u n) : ℝ))
-    (hlsc_osc : ∀ (η : ℝ), 0 < η → ∀ (u : ℕ → ℝ → ℝ) (x₀ : ℝ → ℝ), IsSConvergentOn T u x₀ →
+    (hlsc_osc : ∀ (η : ℝ), 0 < η → ∀ (u : ℕ → ℝ → ℝ) (x₀ : ℝ → ℝ),
+      (∀ n : ℕ, IsCadlagOn T (u n)) → IsCadlagOn T x₀ → IsSConvergentOn T u x₀ →
       ∀ c : ℝ, c < (oscillationsOn T η x₀ : ℝ) →
         ∀ᶠ n : ℕ in atTop, c < (oscillationsOn T η (u n) : ℝ))
     (hcrit :
@@ -974,55 +1220,51 @@ theorem isRegularSubmetricSpace_of_sTopology_criteria {D : Type*} [TopologicalSp
         (∃ C : ℝ, ∀ x ∈ J, uniformNormOn T (eval x) ≤ C) ∧
         (∀ η : ℝ, 0 < η → ∃ C : ℕ, ∀ x ∈ J, oscillationsOn T η (eval x) ≤ C))) :
     IsRegularSubmetricSpace D := by
+  have hlsc_from_subseq : ∀ {f : (ℝ → ℝ) → ℝ},
+      (∀ (u : ℕ → ℝ → ℝ) (x₀ : ℝ → ℝ),
+        (∀ n : ℕ, IsCadlagOn T (u n)) → IsCadlagOn T x₀ → IsSConvergentOn T u x₀ →
+        ∀ c : ℝ, c < f x₀ → ∀ᶠ n : ℕ in atTop, c < f (u n)) →
+      IsSeqLowerSemicontinuous (fun x : D ↦ f (eval x)) := by
+    intro f hf u x₀ hlim c hc
+    by_contra hnot
+    obtain ⟨φ, hφ, hφ_le⟩ := extraction_of_frequently_atTop (Filter.not_eventually.mp hnot)
+    obtain ⟨ψ, _, hconv⟩ := hseq (u ∘ φ) x₀ (hlim.comp hφ.tendsto_atTop)
+    have hev := hf (fun k ↦ eval (u (φ (ψ k)))) (eval x₀) (fun k ↦ hcad _) (hcad x₀) hconv c hc
+    rcases hev.exists with ⟨k, hk⟩
+    exact absurd hk (hφ_le (ψ k))
   rcases hcrit with hcrit_up | hcrit_osc
   · let ι := Unit ⊕ {p : ℝ × ℝ // p.1 < p.2}
     let h : ι → D → ℝ := fun i x ↦ match i with
       | Sum.inl () => uniformNormOn T (eval x)
       | Sum.inr ⟨⟨a, b⟩, _⟩ => (upcrossingsOn T a b (eval x) : ℝ)
-    refine isRegularSubmetricSpace_of_seqLowerSemicontinuous hD h ?_ ?_
-    · rintro (⟨⟩ | ⟨⟨a, b⟩, hab⟩) u x₀ hlim c hc
-      · exact hlsc_norm (fun n ↦ eval (u n)) (eval x₀) (hseq u x₀ hlim) c hc
-      · exact hlsc_up a b hab (fun n ↦ eval (u n)) (eval x₀) (hseq u x₀ hlim) c hc
-    · intro J
-      rw [hcrit_up J]
-      constructor
+    refine isRegularSubmetricSpace_of_seqLowerSemicontinuous hD h ?_ fun J ↦ ?_
+    · rintro (⟨⟩ | ⟨⟨a, b⟩, hab⟩)
+      · exact hlsc_from_subseq hlsc_norm
+      · exact hlsc_from_subseq (hlsc_up a b hab)
+    · rw [hcrit_up J]
+      refine ⟨?_, fun hall ↦ ⟨hall (Sum.inl ()), fun a b hab ↦ ?_⟩⟩
       · rintro ⟨⟨C₀, hC₀⟩, hup⟩ (⟨⟩ | ⟨⟨a, b⟩, hab⟩)
         · exact ⟨C₀, hC₀⟩
-        · rcases hup a b hab with ⟨C, hC⟩
+        · obtain ⟨C, hC⟩ := hup a b hab
           exact ⟨(C : ℝ), fun x hx ↦ Nat.cast_le.mpr (hC x hx)⟩
-      · intro hall
-        refine ⟨hall (Sum.inl ()), fun a b hab ↦ ?_⟩
-        rcases hall (Sum.inr ⟨⟨a, b⟩, hab⟩) with ⟨C, hC⟩
-        refine ⟨Nat.ceil (max C 0), fun x hx ↦ ?_⟩
-        have h1 : (upcrossingsOn T a b (eval x) : ℝ) ≤ max C 0 :=
-          (hC x hx).trans (le_max_left C 0)
-        have h2 : (upcrossingsOn T a b (eval x) : ℝ) ≤ (Nat.ceil (max C 0) : ℝ) :=
-          h1.trans (Nat.le_ceil (max C 0))
-        exact Nat.cast_le.mp h2
+      · obtain ⟨C, hC⟩ := hall (Sum.inr ⟨⟨a, b⟩, hab⟩)
+        exact ⟨Nat.floor (max C 0), fun x hx ↦ Nat.le_floor ((hC x hx).trans (le_max_left C 0))⟩
   · let ι := Unit ⊕ {η : ℝ // 0 < η}
     let h : ι → D → ℝ := fun i x ↦ match i with
       | Sum.inl () => uniformNormOn T (eval x)
       | Sum.inr ⟨η, _⟩ => (oscillationsOn T η (eval x) : ℝ)
-    refine isRegularSubmetricSpace_of_seqLowerSemicontinuous hD h ?_ ?_
-    · rintro (⟨⟩ | ⟨η, hη⟩) u x₀ hlim c hc
-      · exact hlsc_norm (fun n ↦ eval (u n)) (eval x₀) (hseq u x₀ hlim) c hc
-      · exact hlsc_osc η hη (fun n ↦ eval (u n)) (eval x₀) (hseq u x₀ hlim) c hc
-    · intro J
-      rw [hcrit_osc J]
-      constructor
+    refine isRegularSubmetricSpace_of_seqLowerSemicontinuous hD h ?_ fun J ↦ ?_
+    · rintro (⟨⟩ | ⟨η, hη⟩)
+      · exact hlsc_from_subseq hlsc_norm
+      · exact hlsc_from_subseq (hlsc_osc η hη)
+    · rw [hcrit_osc J]
+      refine ⟨?_, fun hall ↦ ⟨hall (Sum.inl ()), fun η hη ↦ ?_⟩⟩
       · rintro ⟨⟨C₀, hC₀⟩, hosc⟩ (⟨⟩ | ⟨η, hη⟩)
         · exact ⟨C₀, hC₀⟩
-        · rcases hosc η hη with ⟨C, hC⟩
+        · obtain ⟨C, hC⟩ := hosc η hη
           exact ⟨(C : ℝ), fun x hx ↦ Nat.cast_le.mpr (hC x hx)⟩
-      · intro hall
-        refine ⟨hall (Sum.inl ()), fun η hη ↦ ?_⟩
-        rcases hall (Sum.inr ⟨η, hη⟩) with ⟨C, hC⟩
-        refine ⟨Nat.ceil (max C 0), fun x hx ↦ ?_⟩
-        have h1 : (oscillationsOn T η (eval x) : ℝ) ≤ max C 0 :=
-          (hC x hx).trans (le_max_left C 0)
-        have h2 : (oscillationsOn T η (eval x) : ℝ) ≤ (Nat.ceil (max C 0) : ℝ) :=
-          h1.trans (Nat.le_ceil (max C 0))
-        exact Nat.cast_le.mp h2
+      · obtain ⟨C, hC⟩ := hall (Sum.inr ⟨η, hη⟩)
+        exact ⟨Nat.floor (max C 0), fun x hx ↦ Nat.le_floor ((hC x hx).trans (le_max_left C 0))⟩
 
 end ExampleSTopology
 
@@ -1062,38 +1304,19 @@ private lemma exists_metric_limit_no_subseq_of_not_isRegularSubmetricSpace
   rcases hcl_seq_d hy_cl with ⟨x₀, _, φ, hφ_mono, hlim_d⟩
   let w : ℕ → X := y ∘ φ
   have hw_nosub : ∀ (z : X) (ψ : ℕ → ℕ), StrictMono ψ →
-      ¬ Tendsto (w ∘ ψ) atTop (@nhds X tX z) := by
-    intro z ψ hψ_mono hlim_z
-    exact hy_nosub z (φ ∘ ψ) (hφ_mono.comp hψ_mono) hlim_z
-  have hfin_eq : ({k : ℕ | w k = x₀}).Finite := by
-    by_contra hinf
-    rcases extraction_of_frequently_atTop (Filter.frequently_atTop.mpr fun a ↦ by
-      by_contra hall
-      push Not at hall
-      have hsub : {k : ℕ | w k = x₀} ⊆ (Finset.range a : Set ℕ) := by
-        intro k hk
-        rw [Finset.mem_coe, Finset.mem_range]
-        by_contra hge
-        exact hall k (by omega) hk
-      exact hinf ((Finset.finite_toSet (Finset.range a)).subset hsub)) with ⟨ψ, hψ_mono, hψ_eq⟩
+      ¬ Tendsto (w ∘ ψ) atTop (@nhds X tX z) := fun z ψ hψ_mono hlim_z ↦
+    hy_nosub z (φ ∘ ψ) (hφ_mono.comp hψ_mono) hlim_z
+  have hev_ne : ∀ᶠ k : ℕ in atTop, w k ≠ x₀ := by
+    by_contra hnot_ev
+    have hfreq : ∃ᶠ k : ℕ in atTop, w k = x₀ :=
+      Filter.frequently_atTop.mpr (by simpa using hnot_ev)
+    rcases extraction_of_frequently_atTop hfreq with ⟨ψ, hψ_mono, hψ_eq⟩
     exact hw_nosub x₀ ψ hψ_mono (tendsto_atTop_of_eventually_const (i₀ := 0) fun r _ ↦ hψ_eq r)
-  obtain ⟨K₀, hK₀⟩ : ∃ K₀ : ℕ, ∀ k : ℕ, K₀ ≤ k → w k ≠ x₀ := by
-    by_cases hne : hfin_eq.toFinset.Nonempty
-    · refine ⟨hfin_eq.toFinset.sup id + 1, fun k hk hwk ↦ ?_⟩
-      have hmem : k ∈ hfin_eq.toFinset := hfin_eq.mem_toFinset.mpr hwk
-      have hle_sup : k ≤ hfin_eq.toFinset.sup id := Finset.le_sup (f := id) hmem
-      omega
-    · rw [Finset.not_nonempty_iff_eq_empty] at hne
-      refine ⟨0, fun k _ hwk ↦ ?_⟩
-      have hmem : k ∈ hfin_eq.toFinset := hfin_eq.mem_toFinset.mpr hwk
-      rw [hne] at hmem
-      exact Finset.notMem_empty k hmem
+  rcases Filter.eventually_atTop.mp hev_ne with ⟨K₀, hK₀⟩
   let x : ℕ → X := fun k ↦ w (k + K₀)
   refine ⟨J, d, x, x₀, hJ, hd, fun k ↦ hy_cl (φ (k + K₀)), ?_, ?_, ?_⟩
   · intro z ψ hψ_mono hlim_z
-    let ψ' : ℕ → ℕ := fun r ↦ ψ r + K₀
-    have hψ'_mono : StrictMono ψ' := fun a b hab ↦ Nat.add_lt_add_right (hψ_mono hab) K₀
-    exact hw_nosub z ψ' hψ'_mono hlim_z
+    exact hw_nosub z (fun r ↦ ψ r + K₀) (fun _ _ hab ↦ Nat.add_lt_add_right (hψ_mono hab) K₀) hlim_z
   · exact hlim_d.comp (tendsto_add_atTop_nat K₀)
   · rintro ⟨k, hkx⟩
     exact hK₀ (k + K₀) (Nat.le_add_left K₀ k) hkx
@@ -1111,15 +1334,12 @@ private lemma contradiction_of_isClosed_range {X : Type*} [tX : TopologicalSpace
   rw [mem_nhdsSet_iff_forall] at hU_nhds
   have hex_z : ∀ k : ℕ, ∃ z ∈ J, z ∈ U ∧ @dist X d.toDist z (x k) < 1 / ((k : ℝ) + 1) := by
     intro k
-    have hUk : U ∈ @nhds X tX (x k) := hU_nhds (x k) ⟨k, rfl⟩
     let B : Set X := @Metric.ball X d.toPseudoMetricSpace (x k) (1 / ((k : ℝ) + 1))
-    have hBk_open_d : @IsOpen X d.toUniformSpace.toTopologicalSpace B :=
-      @Metric.isOpen_ball X d.toPseudoMetricSpace _ _
-    have hBk_open : @IsOpen X tX B := hle B hBk_open_d
-    have hpos : (0 : ℝ) < 1 / ((k : ℝ) + 1) := by positivity
+    have hBk_open : @IsOpen X tX B := hle B (@Metric.isOpen_ball X d.toPseudoMetricSpace _ _)
     have hBk_mem : x k ∈ B :=
-      @Metric.mem_ball_self X d.toPseudoMetricSpace (x k) (1 / ((k : ℝ) + 1)) hpos
-    have hUB_nhds : U ∩ B ∈ @nhds X tX (x k) := Filter.inter_mem hUk (hBk_open.mem_nhds hBk_mem)
+      @Metric.mem_ball_self X d.toPseudoMetricSpace (x k) (1 / ((k : ℝ) + 1)) (by positivity)
+    have hUB_nhds : U ∩ B ∈ @nhds X tX (x k) :=
+      Filter.inter_mem (hU_nhds (x k) ⟨k, rfl⟩) (hBk_open.mem_nhds hBk_mem)
     rcases mem_closure_iff_nhds.mp (hx_cl k) (U ∩ B) hUB_nhds with ⟨z, ⟨hzU, hzB⟩, hzJ⟩
     exact ⟨z, hzJ, hzU, hzB⟩
   choose z hzJ hzU hzdist using hex_z
@@ -1150,8 +1370,8 @@ private lemma contradiction_of_isClosed_range {X : Type*} [tX : TopologicalSpace
   rcases (Filter.eventually_atTop.mp (hlim_x₀ hV_nhds)) with ⟨r, hrV⟩
   exact Set.disjoint_left.mp hdisj (hzU (ψ r)) (hrV r le_rfl)
 
-/-- Proposition (L526–553, part 1): every regular sequential submetrizable space is a regular
-submetric space. -/
+/-- Proposition 4.13 (`Cadlaguity_ArXiv.tex:526–553`, part 1): every regular sequential
+submetrizable space is a regular submetric space. -/
 theorem isRegularSubmetricSpace_of_regularSpace_of_sequentialSpace {X : Type*}
     [TopologicalSpace X] [RegularSpace X] [SequentialSpace X] (hX : IsSubmetrizableSpace X) :
     IsRegularSubmetricSpace X := by
@@ -1182,51 +1402,36 @@ theorem isRegularSubmetricSpace_of_regularSpace_of_sequentialSpace {X : Type*}
       have hconst : Tendsto (w ∘ ψ) atTop (𝓝 (x m₀)) :=
         tendsto_atTop_of_eventually_const (i₀ := 0) fun r _ ↦ by
           rw [Function.comp_apply, ← hm (ψ r), hψ_m r]
-      have hw₀_eq : w₀ = x m₀ :=
-        tendsto_nhds_unique (hw_lim.comp hψ_mono.tendsto_atTop) hconst
-      exact ⟨m₀, hw₀_eq.symm⟩
+      exact ⟨m₀, (tendsto_nhds_unique (hw_lim.comp hψ_mono.tendsto_atTop) hconst).symm⟩
     · rw [Set.not_finite] at hm_fin
-      have hunbdd : ∀ N : ℕ, ∃ n : ℕ, N < m n := by
-        intro N
-        by_contra hall
-        push Not at hall
-        have hsub : Set.range m ⊆ (Finset.range (N + 1) : Set ℕ) := by
-          rintro _ ⟨n, rfl⟩
-          rw [Finset.mem_coe, Finset.mem_range]
-          have := hall n
-          omega
-        exact hm_fin ((Finset.finite_toSet (Finset.range (N + 1))).subset hsub)
+      have hunbdd : ∀ N : ℕ, ∃ n : ℕ, N < m n := fun N ↦ by
+        by_contra hall; push Not at hall
+        exact hm_fin ((Finset.finite_toSet (Finset.range (N + 1))).subset fun _ ⟨n, hn⟩ ↦
+          hn ▸ Finset.mem_coe.mpr (Finset.mem_range.mpr (by have := hall n; omega)))
       have hnext : ∀ prev : ℕ, ∃ n : ℕ, prev < n ∧ m prev < m n := by
         intro prev
         let S_le : Finset ℕ := (Finset.range (prev + 1)).image m
         let M : ℕ := max (m prev) (S_le.sup id)
         rcases hunbdd M with ⟨n, hmn⟩
-        have hgt_mp : m prev < m n := lt_of_le_of_lt (le_max_left _ _) hmn
         have hgt_prev : prev < n := by
           by_contra hle
-          have hmem : m n ∈ S_le :=
-            Finset.mem_image.mpr ⟨n, Finset.mem_range.mpr (by omega), rfl⟩
-          have hle_sup : m n ≤ M :=
-            (Finset.le_sup (f := id) hmem).trans (le_max_right _ _)
+          have hmem : m n ∈ S_le := Finset.mem_image.mpr ⟨n, Finset.mem_range.mpr (by omega), rfl⟩
+          have hle_sup : m n ≤ M := (Finset.le_sup (f := id) hmem).trans (le_max_right _ _)
           omega
-        exact ⟨n, hgt_prev, hgt_mp⟩
+        exact ⟨n, hgt_prev, lt_of_le_of_lt (le_max_left _ _) hmn⟩
       let r : ℕ → ℕ := Nat.rec 0 (fun _ prev ↦ Classical.choose (hnext prev))
       have hr_succ : ∀ k : ℕ, r k < r (k + 1) ∧ m (r k) < m (r (k + 1)) := fun k ↦
         Classical.choose_spec (hnext (r k))
-      have hmr_mono : StrictMono (m ∘ r) :=
-        strictMono_nat_of_lt_succ fun k ↦ (hr_succ k).2
+      have hmr_mono : StrictMono (m ∘ r) := strictMono_nat_of_lt_succ fun k ↦ (hr_succ k).2
       have hsub_lim : Tendsto (x ∘ (m ∘ r)) atTop (𝓝 w₀) := by
-        have heq : x ∘ (m ∘ r) = w ∘ r := by
-          ext k
-          exact hm (r k)
+        have heq : x ∘ (m ∘ r) = w ∘ r := funext fun k ↦ hm (r k)
         rw [heq]
-        have hr_mono : StrictMono r := strictMono_nat_of_lt_succ fun k ↦ (hr_succ k).1
-        exact hw_lim.comp hr_mono.tendsto_atTop
+        exact hw_lim.comp (strictMono_nat_of_lt_succ fun k ↦ (hr_succ k).1).tendsto_atTop
       exact absurd hsub_lim (hx_nosub w₀ (m ∘ r) hmr_mono)
   exact contradiction_of_isClosed_range hJ d hd hx_cl hx_lim_d hx₀_notMem hF_closed
 
-/-- Proposition (L526–553, part 2): every regular first-countable submetrizable space is a
-regular submetric space. -/
+/-- Proposition 4.13 (`Cadlaguity_ArXiv.tex:526–553`, part 2): every regular first-countable
+submetrizable space is a regular submetric space. -/
 theorem isRegularSubmetricSpace_of_regularSpace_of_firstCountableTopology {X : Type*}
     [tX : TopologicalSpace X] [RegularSpace X] [FirstCountableTopology X]
     (hX : IsSubmetrizableSpace X) :
@@ -1250,58 +1455,40 @@ theorem isRegularSubmetricSpace_of_regularSpace_of_firstCountableTopology {X : T
     have hx₀_cl : x₀ ∈ @closure X tX (Set.range x) := by
       have hne : @closure X tX (Set.range x) ≠ Set.range x :=
         fun heq ↦ hF_closed (heq ▸ @isClosed_closure X tX (Set.range x))
-      have hss : Set.range x ⊂ @closure X tX (Set.range x) :=
-        ssubset_of_subset_of_ne (@subset_closure X tX (Set.range x)) hne.symm
-      rcases Set.exists_of_ssubset hss with ⟨y, hy_cl, hy_notMem⟩
+      rcases Set.exists_of_ssubset (ssubset_of_subset_of_ne (@subset_closure X tX _) hne.symm) with
+        ⟨y, hy_cl, hy_notMem⟩
       rcases hcl_sub hy_cl with rfl | hy_range
       · exact hy_cl
       · exact absurd hy_range hy_notMem
     rcases (nhds_basis_opens x₀).exists_antitone_subbasis with ⟨V, _, hV_basis⟩
-    have hex_next : ∀ (m N : ℕ), ∃ k : ℕ, N < k ∧ x k ∈ V m := by
-      intro m N
-      have hfin : ∀ j : ℕ, j ∈ Finset.range (N + 1) →
-          ∃ W : Set X, @IsOpen X tX W ∧ x₀ ∈ W ∧ x j ∉ W := by
-        intro j _
-        have hne : x₀ ≠ x j := fun heq ↦ hx₀_notMem ⟨j, heq.symm⟩
-        rcases t2_separation hne with ⟨W₁, W₂, hW₁, _, hx₀W₁, hxjW₂, hdisj⟩
-        exact ⟨W₁, hW₁, hx₀W₁, fun hmem ↦ Set.disjoint_left.mp hdisj hmem hxjW₂⟩
-      choose W hW_open hx₀W hxjW using hfin
-      let W' : ℕ → Set X := fun j ↦ if hj : j ∈ Finset.range (N + 1) then W j hj else Set.univ
-      let U_avoid : Set X := ⋂ j ∈ Finset.range (N + 1), W' j
+    have hfin : ∀ j : ℕ, ∃ W : Set X, @IsOpen X tX W ∧ x₀ ∈ W ∧ x j ∉ W := fun j ↦ by
+      rcases t2_separation (fun heq ↦ hx₀_notMem ⟨j, heq.symm⟩) with
+        ⟨W₁, W₂, hW₁, _, hx₀W₁, hxjW₂, hdisj⟩
+      exact ⟨W₁, hW₁, hx₀W₁, fun hmem ↦ Set.disjoint_left.mp hdisj hmem hxjW₂⟩
+    choose W hW_open hx₀W hxjW using hfin
+    have hex_next : ∀ (m N : ℕ), ∃ k : ℕ, N < k ∧ x k ∈ V m := fun m N ↦ by
+      let U_avoid : Set X := ⋂ j ∈ Finset.range (N + 1), W j
       have hU_open : @IsOpen X tX U_avoid :=
-        @isOpen_biInter_finset X ℕ tX (Finset.range (N + 1)) W' fun j hj ↦ by
-          simp only [W', hj, ↓reduceDIte]
-          exact hW_open j hj
-      have hx₀U : x₀ ∈ U_avoid :=
-        Set.mem_biInter fun j hj ↦ by
-          have hj' : j ∈ Finset.range (N + 1) := Finset.mem_coe.mp hj
-          change x₀ ∈ if h : j ∈ Finset.range (N + 1) then W j h else Set.univ
-          split_ifs
-          exact hx₀W j hj'
+        @isOpen_biInter_finset X ℕ tX (Finset.range (N + 1)) W fun j _ ↦ hW_open j
+      have hx₀U : x₀ ∈ U_avoid := Set.mem_biInter fun j _ ↦ hx₀W j
       have hVU_nhds : V m ∩ U_avoid ∈ @nhds X tX x₀ :=
         Filter.inter_mem (hV_basis.mem_iff.mpr ⟨m, Set.Subset.rfl⟩) (hU_open.mem_nhds hx₀U)
       rcases mem_closure_iff_nhds.mp hx₀_cl (V m ∩ U_avoid) hVU_nhds with
         ⟨_, ⟨hxkV, hxkU⟩, ⟨k, rfl⟩⟩
       refine ⟨k, ?_, hxkV⟩
       by_contra hle
-      have hk_range : k ∈ Finset.range (N + 1) := Finset.mem_range.mpr (by omega)
-      have hxkW' : x k ∈ W' k := Set.mem_iInter₂.mp hxkU k hk_range
-      simp only [W', hk_range, ↓reduceDIte] at hxkW'
-      exact hxjW k hk_range hxkW'
-    let φ : ℕ → ℕ := Nat.rec
-      (Classical.choose (hex_next 0 0))
+      exact hxjW k (Set.mem_iInter₂.mp hxkU k (Finset.mem_range.mpr (by omega)))
+    let φ : ℕ → ℕ := Nat.rec (Classical.choose (hex_next 0 0))
       (fun m prev ↦ Classical.choose (hex_next (m + 1) prev))
     have hφ_mono : StrictMono φ :=
       strictMono_nat_of_lt_succ fun m ↦ (Classical.choose_spec (hex_next (m + 1) (φ m))).1
-    have hφ_mem : ∀ m : ℕ, x (φ m) ∈ V m := by
-      intro m
+    have hφ_mem : ∀ m : ℕ, x (φ m) ∈ V m := fun m ↦ by
       cases m with
       | zero => exact (Classical.choose_spec (hex_next 0 0)).2
       | succ m => exact (Classical.choose_spec (hex_next (m + 1) (φ m))).2
-    have hlim_x₀ : Tendsto (x ∘ φ) atTop (@nhds X tX x₀) := by
-      refine hV_basis.tendsto_right_iff.mpr fun m _ ↦ ?_
-      rw [Filter.eventually_atTop]
-      refine ⟨m, fun r hr ↦ hV_basis.antitone hr (hφ_mem r)⟩
+    have hlim_x₀ : Tendsto (x ∘ φ) atTop (@nhds X tX x₀) :=
+      hV_basis.tendsto_right_iff.mpr fun m _ ↦
+        Filter.eventually_atTop.mpr ⟨m, fun r hr ↦ hV_basis.antitone hr (hφ_mem r)⟩
     exact absurd hlim_x₀ (hx_nosub x₀ φ hφ_mono)
 
 end TopologicalRegularSubmetricCriteria

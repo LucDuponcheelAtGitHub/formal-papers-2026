@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiaquan Zhang, Caiyan Qin, Haoyu Bian,
    Libin Cai, Yi Lu, Chaoning Zhang, Wei Dong, Yuanfang Guo, Yang Yang, Heng Tao Shen,
-   "Autoregression-Free Neural Operators for Time-Dependent PDEs", arXiv:2605.25413 (v1),
+   "Autoregression-Free Neural Operators for Time-Dependent PDEs", arXiv:2605.25413v3,
    https://arxiv.org/abs/2605.25413. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ stability (`ErrorPropagation`), plus a joint non-degenerate `ZMod 4` Fourier sem
 
 ## Source correspondence
 
-* `arxiv.tex` (`arXiv:2605.25413v1`):
+* `arxiv.tex` (`arXiv:2605.25413v3`):
   Section 3.1–3.2, Section 4.2–4.5, and Appendix B.1–B.3.
 
 ## Formalization Notes
@@ -217,6 +217,7 @@ end ArchitectureBridges
 section ConcreteFourierNonVacuity
 
 /-- Orthogonal normalized constant mode on `ZMod 4` (`χ = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierModeZero : PiLp 2 (fun _ : ZMod 4 ↦ ℂ) :=
   toLp 2 fun _ : ZMod 4 ↦ (1 / 2 : ℂ)
 
@@ -225,6 +226,7 @@ noncomputable def fourierModeZero : PiLp 2 (fun _ : ZMod 4 ↦ ℂ) :=
 theorem fourierModeZero_apply (x : ZMod 4) : fourierModeZero x = (1 / 2 : ℂ) := by rfl
 
 /-- Orthogonal normalized alternating mode on `ZMod 4` (`χ ≠ 0`, zero spatial mean). -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierModeAlt : PiLp 2 (fun _ : ZMod 4 ↦ ℂ) :=
   toLp 2 fun x : ZMod 4 ↦ if x.val % 2 = 0 then (1 / 2 : ℂ) else -1 / 2
 
@@ -335,6 +337,7 @@ private theorem exp_complex_I_ne_one : Complex.exp Complex.I ≠ 1 := by
 
 /-- Non-degenerate dispersive Fourier semigroup flow on `ZMod 4` fixing `χ = 0` and rotating
 all nonzero frequency modes by `exp(i t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierSemigroup :
     SemigroupFlow (Set.univ : Set (PiLp 2 (fun _ : ZMod 4 ↦ ℂ))) where
   toFun t u :=
@@ -375,6 +378,7 @@ private theorem fourierSemigroup_isometry (t : ℝ) (u v : PiLp 2 (fun _ : ZMod 
     split_ifs <;> simp [mul_comm Complex.I (t : ℂ), Complex.norm_exp_ofReal_mul_I]) (u - v)
 
 /-- Mode-truncated FNO encoder layer on `ZMod 4`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierEncLayer : FourierLayer (ZMod 4) ℂ :=
   ⟨(1 / 2 : ℂ) • .id ℂ ℂ,
     fun χ ↦ @ite _ (χ = 0) (Classical.propDecidable _) ((1 / 2 : ℂ) • .id ℂ ℂ) 0,
@@ -387,6 +391,7 @@ theorem fourierEncLayer_def :
       (1 / 2 : ℂ) • .id ℂ ℂ, id⟩ := by rfl
 
 /-- Mode-truncated FNO decoder layer on `ZMod 4`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierDecLayer : FourierLayer (ZMod 4) ℂ :=
   ⟨(1 / 2 : ℂ) • .id ℂ ℂ, fun χ ↦ @ite _ (χ = 0) (Classical.propDecidable _)
     ((-5 / 12 : ℂ) • .id ℂ ℂ) 0, (1 / 2 : ℂ) • .id ℂ ℂ, id⟩
@@ -397,6 +402,7 @@ theorem fourierDecLayer_def :
       ((-5 / 12 : ℂ) • .id ℂ ℂ) 0, (1 / 2 : ℂ) • .id ℂ ℂ, id⟩ := by rfl
 
 /-- Initial `1×1` parameter-conditioning linear projection of the latent vector field. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierConv0 : ℂ × ℂ →L[ℂ] ℂ :=
   (2 * (Complex.exp Complex.I - 1)) • .fst ℂ ℂ ℂ + (1 : ℂ) • .snd ℂ ℂ ℂ
 
@@ -406,6 +412,7 @@ theorem fourierConv0_def :
   rfl
 
 /-- Mode-truncated residual spectral layer of the latent vector field on `ZMod 4`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierResLayer : FourierLayer (ZMod 4) ℂ :=
   ⟨0, fun χ ↦ @ite _ (χ = 0) (Classical.propDecidable _) ((-1 / 2 : ℂ) • .id ℂ ℂ) 0,
     (1 / 2 : ℂ) • .id ℂ ℂ, id⟩
@@ -417,6 +424,7 @@ theorem fourierResLayer_def :
         (1 / 2 : ℂ) • .id ℂ ℂ, id⟩ := by rfl
 
 /-- Autoregressive operator with expansive Lipschitz constant `L_F = 3 / 2 > 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierFAmp (u : PiLp 2 (fun _ : ZMod 4 ↦ ℂ)) : PiLp 2 (fun _ : ZMod 4 ↦ ℂ) :=
   (3 / 2 : ℂ) • u
 
@@ -426,6 +434,7 @@ theorem fourierFAmp_apply (u : PiLp 2 (fun _ : ZMod 4 ↦ ℂ)) :
     fourierFAmp u = (3 / 2 : ℂ) • u := by rfl
 
 /-- Autoregressive operator with `L_F = 1` and constant approximation bias `(1/4) • modeZero`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierFNeut (u : PiLp 2 (fun _ : ZMod 4 ↦ ℂ)) : PiLp 2 (fun _ : ZMod 4 ↦ ℂ) :=
   fourierSemigroup 1 u + (1 / 4 : ℂ) • fourierModeZero
 

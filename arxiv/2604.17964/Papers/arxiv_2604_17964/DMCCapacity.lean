@@ -17,7 +17,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Mismatch Capacity of Discrete-Memoryless Channels and Observations 1–6
 
-Formalizes Theorem 4 (`\label{Th:CM_DMCadd}`, `\eqref{eq:CM_DMCadd}`) and Section 4.C Observations
+Formalizes Theorem 4 (Eqs. (90)–(92)) and Section 4.C Observations
 1–6 of Molina and Guillén i Fàbregas, *Mismatch Capacity under Stochastic Decoding*
 (`arXiv:2604.17964v1`), under standard Lean axioms.
 
@@ -52,7 +52,7 @@ Formalizes Theorem 4 (`\label{Th:CM_DMCadd}`, `\eqref{eq:CM_DMCadd}`) and Sectio
 ## Source correspondence
 
 In `TIT_vsub.tex`:
-- `\label{Th:CM_DMCadd}`, `\eqref{eq:CM_DMCadd}`:
+- Theorem 4 (Eqs. (90)–(92)):
   `mismatchCapacity_dmc_eq`, `tendsto_gmiCapacity_dmc`, `tendsto_lmCapacity_dmc`,
   `tendsto_supExpectedMismatchRate_dmc`, `thCM_DMCadd`.
 - Section 4.C Observation 1: `exists_iid_o_n_achievable`, `exists_cc_o_log_n_achievable`.
@@ -130,7 +130,7 @@ private lemma isStochAchievableRate_of_lt_mismatchCapacity
 
 end Helpers
 
-/-! ### DMC capacity theorem (`\label{Th:CM_DMCadd}`, `\eqref{eq:CM_DMCadd}`) -/
+/-! ### DMC capacity theorem (Theorem 4, Eqs. (90)–(92)) -/
 
 section TheoremCMDMCAdd
 
@@ -235,7 +235,7 @@ theorem lmCapacity_le_toReal_mismatchCapacity [Fintype X] [Nonempty X] [Fintype 
   rwa [toReal_mismatchCapacity_dmc_eq W q hq_pos]
 
 /-- Convergence of `supExpectedMismatchRate W q k` to the real-valued DMC mismatch capacity
-(`\eqref{eq:CM_DMCadd}`). -/
+(Eqs. (90)–(92)). -/
 theorem tendsto_supExpectedMismatchRate_dmc [Fintype X] [Nonempty X] [Fintype Y]
     (W : DiscreteChannel X Y) (q : StochasticMetric X Y)
     (hq_pos : ∀ x y, W x y ≠ 0 → 0 < q x y) :
@@ -266,7 +266,7 @@ theorem tendsto_lmCapacity_dmc [Fintype X] [Nonempty X] [Fintype Y]
     (Eventually.of_forall fun k ↦ gmiCapacity_le_lmCapacity W q hq_pos k)
     ((eventually_ge_atTop 1).mono fun _ hk ↦ lmCapacity_le_toReal_mismatchCapacity W q hq_pos hk)
 
-/-- **Theorem 4 (`\label{Th:CM_DMCadd}`, `\eqref{eq:CM_DMCadd}`)**: complete characterization of
+/-- **Theorem 4 (Eqs. (90)–(92))**: complete characterization of
 the DMC mismatch capacity via the limiting `k`-letter GMI, LM, and expected mismatched rates,
 with both `EReal` and `ℝ` limits and fixed-`k` i.i.d. and constant-composition achievability. -/
 theorem thCM_DMCadd [Fintype X] [Nonempty X] [Fintype Y] (W : DiscreteChannel X Y)
@@ -357,7 +357,8 @@ theorem exists_blockPMF_tendsto_mismatchCapacity [Fintype X] [Nonempty X] [Finty
 /-- **Section 4.C Observation 1 (`k_n = o(n)` i.i.d. scaling)**: for every diverging blocklength
 sequence `k : ℕ → ℕ` with `∀ n, 1 ≤ k n` and `k n / n → 0`, there exist `k n`-letter input
 distributions `Q n` whose expected mismatched rates converge to `C_q(W)` and whose `o(n)`
-block-padded i.i.d. codes achieve every rate `0 ≤ R < C_q(W)`. -/
+block-padded i.i.d. random codes achieve every rate `0 ≤ R < C_q(W)` (`IsBlockIIDAchievableRate`).
+-/
 theorem exists_iid_o_n_achievable [Fintype X] [Nonempty X] [Fintype Y]
     (W : DiscreteChannel X Y) (q : StochasticMetric X Y)
     (hq_pos : ∀ x y, W x y ≠ 0 → 0 < q x y) (k : ℕ → ℕ) (hk : ∀ n, 1 ≤ k n)
@@ -368,7 +369,7 @@ theorem exists_iid_o_n_achievable [Fintype X] [Nonempty X] [Fintype Y]
         (𝓝 (mismatchCapacity (fun n ↦ dmcExtend n W) (fun n ↦ prodMetric n q)).toReal) ∧
       ∀ R : ℝ, 0 ≤ R →
         R < (mismatchCapacity (fun n ↦ dmcExtend n W) (fun n ↦ prodMetric n q)).toReal →
-        IsStochAchievableRate (fun n ↦ dmcExtend n W) (fun n ↦ prodMetric n q) R := by
+        IsBlockIIDAchievableRate W q k Q R := by
   have _ : Nonempty Y := nonempty_output_of_channel W
   obtain ⟨Q_blk, hQ_blk⟩ := exists_blockPMF_tendsto_mismatchCapacity W q hq_pos
   have hQ_lim : Tendsto (fun n ↦ expectedMismatchRate W q (k n) (Q_blk (k n))) atTop
@@ -381,7 +382,8 @@ theorem exists_iid_o_n_achievable [Fintype X] [Nonempty X] [Fintype Y]
 /-- **Section 4.C Observation 1 (`k_n = o(log n)` constant-composition scaling)**: for every
 diverging blocklength sequence `k : ℕ → ℕ` with `∀ n, 1 ≤ k n` and `k n / Real.log n → 0`,
 there exist `k n`-letter input distributions `Q n` whose expected mismatched rates converge to
-`C_q(W)` and whose `o(log n)` constant-composition codes achieve every rate `0 ≤ R < C_q(W)`. -/
+`C_q(W)` and whose `o(log n)` constant-composition random codes achieve every rate `0 ≤ R < C_q(W)`
+(`IsBlockCCAchievableRate`). -/
 theorem exists_cc_o_log_n_achievable [Fintype X] [Nonempty X] [Fintype Y]
     (W : DiscreteChannel X Y) (q : StochasticMetric X Y)
     (hq_pos : ∀ x y, W x y ≠ 0 → 0 < q x y) (k : ℕ → ℕ) (hk : ∀ n, 1 ≤ k n)
@@ -392,7 +394,7 @@ theorem exists_cc_o_log_n_achievable [Fintype X] [Nonempty X] [Fintype Y]
         (𝓝 (mismatchCapacity (fun n ↦ dmcExtend n W) (fun n ↦ prodMetric n q)).toReal) ∧
       ∀ R : ℝ, 0 ≤ R →
         R < (mismatchCapacity (fun n ↦ dmcExtend n W) (fun n ↦ prodMetric n q)).toReal →
-        IsStochAchievableRate (fun n ↦ dmcExtend n W) (fun n ↦ prodMetric n q) R := by
+        IsBlockCCAchievableRate W q k Q R := by
   have _ : Nonempty Y := nonempty_output_of_channel W
   obtain ⟨Q_blk, hQ_blk⟩ := exists_blockPMF_tendsto_mismatchCapacity W q hq_pos
   have hQ_lim : Tendsto (fun n ↦ expectedMismatchRate W q (k n) (Q_blk (k n))) atTop
@@ -622,6 +624,7 @@ variable {X Y : Type*}
 
 /-- Mismatch capacity gap `\eta = C(W) - \widetilde{C}_q(W)` in nats per channel use
 (Section 4.C Observation 5). -/
+@[nolint defsWithUnderscore]
 def mismatchGap [Fintype X] [Fintype Y] (W : DiscreteChannel X Y)
     (q : StochasticMetric X Y) : ℝ :=
   infoCapacity W * Real.log 2 -
@@ -650,7 +653,7 @@ theorem zero_le_mismatchGap [Fintype X] [Nonempty X] [Fintype Y]
     rw [EReal.toReal_coe] at htr
     exact htr
 
-/-- **Section 4.C Observation 5 (`\eqref{eq:CM_DMCadd}` in `I - D` form)**: under `hq_pos`,
+/-- **Section 4.C Observation 5 (Eqs. (90)–(92) in `I - D` form)**: under `hq_pos`,
 `sup_{P_{X^k}} (k⁻¹ I(X^k; Y^k) - k⁻¹ D(P_{X^k} W^k || \widetilde{P}_{X^k Y^k}))` converges to
 the real-valued DMC mismatch capacity. -/
 theorem mismatchCapacity_dmc_eq_lim_sub_klDiv [Fintype X] [Nonempty X] [Fintype Y]

@@ -47,16 +47,16 @@ analysis to algebra and back* (`arXiv:2602.10926v1`), under standard Lean axioms
 
 ## Source correspondence
 
-Corresponds to Chapter 3 (`\label{ch:linOpRepr}`) of `arXiv:2602.10926v1`:
-- `\label{thm:canonicalRepresentation}` (`\label{eq:canRepr}`):
+Corresponds to Chapter 3 of `arXiv:2602.10926v1`:
+- Theorem 29 (Eq. (14)):
   `existsUnique_diffOpOfCoeffs`, `canonicalCoeffs`, `canonicalReprEquiv`.
 - Proposition (degree-preserving characterization, lines 1519–1532):
   `preserves_totalDegree_iff`.
-- Proposition (`\label{eq:tensorRepr}`, lines 1554–1571):
+- Proposition (Eq. (15), lines 1554–1571):
   `exists_tensor_repr`.
 - Section 3.2 Definition (diagonal operator, lines 1604–1616):
   `IsDiagonalOp`, `diagonalSeq`, `diagonalOp`.
-- `\label{thm:diagonalRepr}` (`\label{eq:diagRepr1}`, `\label{eq:talphacalphaRelations}`):
+- Theorem 33 (Eq. (16), Eq. (17)):
   `isDiagonalOp_iff_existsUnique_diffOp`, `diagonalSeq_eq_sum_multiChoose`,
   `diagonalDiffCoeff_eq_sum_multiChoose`.
 - Examples (evaluation at `0` and identity, lines 1695–1728):
@@ -68,7 +68,7 @@ Corresponds to Chapter 3 (`\label{ch:linOpRepr}`) of `arXiv:2602.10926v1`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_10926
 
@@ -90,6 +90,7 @@ private lemma sum_diffOpOfCoeffs_eq_of_le (q : (Fin n →₀ ℕ) → MvPolynomi
 
 /-- The linear differential operator $p \mapsto \sum_{\alpha} q_\alpha \cdot \partial^\alpha p$
 associated to a family of polynomial coefficients `q : (Fin n →₀ ℕ) → MvPolynomial (Fin n) R`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def diffOpOfCoeffs (q : (Fin n →₀ ℕ) → MvPolynomial (Fin n) R) :
     MvPolynomial (Fin n) R →ₗ[R] MvPolynomial (Fin n) R where
   toFun p := ∑ α ∈ multiIndexLe n p.totalDegree, q α * iterPDeriv α p
@@ -109,12 +110,12 @@ noncomputable def diffOpOfCoeffs (q : (Fin n →₀ ℕ) → MvPolynomial (Fin n
 /-- Definitional formula for `diffOpOfCoeffs`. -/
 theorem diffOpOfCoeffs_def (q : (Fin n →₀ ℕ) → MvPolynomial (Fin n) R)
     (p : MvPolynomial (Fin n) R) :
-    diffOpOfCoeffs q p = ∑ α ∈ multiIndexLe n p.totalDegree, q α * iterPDeriv α p := rfl
+    diffOpOfCoeffs q p = ∑ α ∈ multiIndexLe n p.totalDegree, q α * iterPDeriv α p := by rfl
 
 /-- Application formula for `diffOpOfCoeffs`. -/
 theorem diffOpOfCoeffs_apply (q : (Fin n →₀ ℕ) → MvPolynomial (Fin n) R)
     (p : MvPolynomial (Fin n) R) :
-    diffOpOfCoeffs q p = ∑ α ∈ multiIndexLe n p.totalDegree, q α * iterPDeriv α p := rfl
+    diffOpOfCoeffs q p = ∑ α ∈ multiIndexLe n p.totalDegree, q α * iterPDeriv α p := by rfl
 
 /-- Evaluating `diffOpOfCoeffs q p` as a sum over `multiIndexLe n d` for any `d ≥ p.totalDegree`. -/
 theorem diffOpOfCoeffs_eq_sum_le (q : (Fin n →₀ ℕ) → MvPolynomial (Fin n) R)
@@ -282,6 +283,7 @@ operator $T : \mathbb{R}[x_1,\dots,x_n] \to \mathbb{R}[x_1,\dots,x_n]$, defined 
 recursion on `multiDeg α`:
 $$q_\alpha = \frac{1}{\alpha!} \left(T x^\alpha - \sum_{\beta < \alpha} q_\beta \cdot
 \partial^\beta x^\alpha\right).$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def canonicalCoeffs
     (T : MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ)
     (α : Fin n →₀ ℕ) : MvPolynomial (Fin n) ℝ :=
@@ -385,6 +387,7 @@ theorem existsUnique_diffOpOfCoeffs
 
 /-- The linear equivalence between linear operators on $\mathbb{R}[x_1,\dots,x_n]$ and their
 canonical differential operator coefficient families. -/
+@[nolint defsWithUnderscore]
 noncomputable def canonicalReprEquiv (n : ℕ) :
     (MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ) ≃ₗ[ℝ]
       ((Fin n →₀ ℕ) → MvPolynomial (Fin n) ℝ) where
@@ -405,16 +408,16 @@ noncomputable def canonicalReprEquiv (n : ℕ) :
 /-- Definitional action of `canonicalReprEquiv`. -/
 theorem canonicalReprEquiv_def
     (T : MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ) :
-    canonicalReprEquiv n T = canonicalCoeffs T := rfl
+    canonicalReprEquiv n T = canonicalCoeffs T := by rfl
 
 @[simp, grind =]
 theorem canonicalReprEquiv_apply
     (T : MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ) :
-    canonicalReprEquiv n T = canonicalCoeffs T := rfl
+    canonicalReprEquiv n T = canonicalCoeffs T := by rfl
 
 @[simp, grind =]
 theorem canonicalReprEquiv_symm_apply (q : (Fin n →₀ ℕ) → MvPolynomial (Fin n) ℝ) :
-    (canonicalReprEquiv n).symm q = diffOpOfCoeffs q := rfl
+    (canonicalReprEquiv n).symm q = diffOpOfCoeffs q := by rfl
 
 @[simp, grind =]
 theorem canonicalCoeffs_zero_idx
@@ -555,18 +558,21 @@ variable {n : ℕ}
 /-- A linear operator $T : \mathbb{R}[x_1,\dots,x_n] \to \mathbb{R}[x_1,\dots,x_n]$ is *diagonal*
 if every monomial $x^\alpha$ is an eigenvector of $T$, i.e., $T x^\alpha = t_\alpha x^\alpha$ for
 some scalar $t_\alpha \in \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsDiagonalOp (T : MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ) : Prop :=
   ∀ α : Fin n →₀ ℕ, ∃ t : ℝ, T (monomial α 1) = t • monomial α 1
 
 /-- Definitional expansion of `IsDiagonalOp`. -/
 theorem isDiagonalOp_def (T : MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ) :
-    IsDiagonalOp T = ∀ α : Fin n →₀ ℕ, ∃ t : ℝ, T (monomial α 1) = t • monomial α 1 := rfl
+    IsDiagonalOp T = ∀ α : Fin n →₀ ℕ, ∃ t : ℝ, T (monomial α 1) = t • monomial α 1 := by rfl
 
 @[simp, grind =]
 theorem isDiagonalOp_iff (T : MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ) :
-    IsDiagonalOp T ↔ ∀ α : Fin n →₀ ℕ, ∃ t : ℝ, T (monomial α 1) = t • monomial α 1 := Iff.rfl
+    IsDiagonalOp T ↔ ∀ α : Fin n →₀ ℕ, ∃ t : ℝ, T (monomial α 1) = t • monomial α 1 :=
+      by exact Iff.rfl
 
 /-- The diagonal sequence $t_\alpha = [x^\alpha](T x^\alpha)$ of a linear operator $T$. -/
+@[nolint defsWithUnderscore]
 noncomputable def diagonalSeq (T : MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ)
     (α : Fin n →₀ ℕ) : ℝ :=
   (T (monomial α 1)).coeff α
@@ -574,7 +580,7 @@ noncomputable def diagonalSeq (T : MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolyno
 /-- Definitional expansion of `diagonalSeq`. -/
 theorem diagonalSeq_def (T : MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ)
     (α : Fin n →₀ ℕ) :
-    diagonalSeq T α = (T (monomial α 1)).coeff α := rfl
+    diagonalSeq T α = (T (monomial α 1)).coeff α := by rfl
 
 /-- On a diagonal operator $T$, $T x^\alpha = (\mathrm{diagonalSeq}\,T\,\alpha) \cdot x^\alpha$. -/
 theorem IsDiagonalOp.apply_monomial_one
@@ -599,6 +605,7 @@ theorem IsDiagonalOp.apply_monomial
 
 /-- The diagonal linear operator associated to a scalar sequence
 $t : \mathbb{N}_0^n \to \mathbb{R}$, sending $a x^\alpha$ to $(t_\alpha a) x^\alpha$. -/
+@[nolint defsWithUnderscore]
 noncomputable def diagonalOp (t : (Fin n →₀ ℕ) → ℝ) :
     MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ :=
   Finsupp.lsum ℝ (fun α ↦ LinearMap.smulRight (LinearMap.id : ℝ →ₗ[ℝ] ℝ)
@@ -609,7 +616,7 @@ theorem diagonalOp_def (t : (Fin n →₀ ℕ) → ℝ) :
     diagonalOp t =
       Finsupp.lsum ℝ (fun α ↦ LinearMap.smulRight (LinearMap.id : ℝ →ₗ[ℝ] ℝ)
           (t α • monomial α (1 : ℝ))) ∘ₗ (AddMonoidAlgebra.coeffLinearEquiv ℝ).toLinearMap :=
-  rfl
+  by rfl
 
 /-- Definitional expansion of `diagonalOp` on a monomial. -/
 @[simp, grind =]
@@ -656,6 +663,7 @@ theorem IsDiagonalOp.diagonalOp_diagonalSeq
 
 /-- The differential-representation coefficient sequence $c_\alpha$ of a diagonal sequence $t$:
 $c_\alpha = \sum_{\beta \le \alpha} (-1)^{|\alpha| - |\beta|} \binom{\alpha}{\beta} t_\beta$. -/
+@[nolint defsWithUnderscore]
 noncomputable def diagonalDiffCoeff (t : (Fin n →₀ ℕ) → ℝ) (α : Fin n →₀ ℕ) : ℝ :=
   ∑ β ∈ Finset.Iic α, (-1 : ℝ) ^ (multiDeg α - multiDeg β) * (multiChoose α β : ℝ) * t β
 
@@ -663,7 +671,7 @@ noncomputable def diagonalDiffCoeff (t : (Fin n →₀ ℕ) → ℝ) (α : Fin n
 theorem diagonalDiffCoeff_def (t : (Fin n →₀ ℕ) → ℝ) (α : Fin n →₀ ℕ) :
     diagonalDiffCoeff t α =
       ∑ β ∈ Finset.Iic α, (-1 : ℝ) ^ (multiDeg α - multiDeg β) * (multiChoose α β : ℝ) * t β :=
-  rfl
+  by rfl
 
 /-- Action of a diagonal-form differential operator
 $\sum_\alpha \frac{c_\alpha}{\alpha!} x^\alpha \partial^\alpha$ on a monomial $x^\beta$. -/
@@ -748,6 +756,7 @@ theorem diagonalDiffCoeff_eq_sum_multiChoose
 /-! ### 5. Examples: Evaluation at Zero and the Identity Operator -/
 
 /-- The evaluation-at-zero linear operator $f \mapsto C(f(0))$ on $\mathbb{R}[x_1,\dots,x_n]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def evalZeroOp (n : ℕ) :
     MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ where
   toFun f := C (eval (0 : Fin n → ℝ) f)
@@ -756,12 +765,12 @@ noncomputable def evalZeroOp (n : ℕ) :
 
 /-- Definitional formula for `evalZeroOp`. -/
 theorem evalZeroOp_def (n : ℕ) (f : MvPolynomial (Fin n) ℝ) :
-    evalZeroOp n f = C (eval (0 : Fin n → ℝ) f) := rfl
+    evalZeroOp n f = C (eval (0 : Fin n → ℝ) f) := by rfl
 
 /-- Application formula for `evalZeroOp`. -/
 @[simp, grind =]
 theorem evalZeroOp_apply (f : MvPolynomial (Fin n) ℝ) :
-    evalZeroOp n f = C (eval (0 : Fin n → ℝ) f) := rfl
+    evalZeroOp n f = C (eval (0 : Fin n → ℝ) f) := by rfl
 
 /-- Evaluation at zero on a monomial `monomial α 1` yields `1` if `α = 0` and `0` otherwise. -/
 @[grind =]

@@ -11,10 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2602_08435.DescribingFunction
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Relay-with-Threshold and Origin-Discontinuous Describing Functions
@@ -47,8 +48,7 @@ Analysis* (`arXiv:2602.08435v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-* Section II.2 (`\label{FX_of_rele_with_dead_zone}`, Fig. 3
-  `\label{fig:y2xr}`): `relayNonlinearity`, `psiKernel`, `relayDF`,
+* Section II.2 (Eqs. (7)–(8), Fig. 3): `relayNonlinearity`, `psiKernel`, `relayDF`,
   `describingFunction_relayNonlinearity`, `hasDerivAt_relayDF`, `tendsto_deriv_relayDF_nhdsGT`,
   `relayPeakAmp`, `relayPeakVal`, `relayDF_relayPeakAmp`, `relayDF_le_relayPeakVal`,
   `continuous_relayDF`, `tendsto_relayDF_atTop`.
@@ -150,6 +150,13 @@ theorem relayDF_of_le (Y₁ : ℝ) {X₁ X : ℝ} (h : X ≤ X₁) :
   · exact relayDF_of_lt Y₁ hlt
   · exact relayDF_self Y₁ X
 
+private theorem abs_mul_sin_lt_of_lt {X₁ X : ℝ} (hX : 0 < X) (hlt : X < X₁) (θ : ℝ) :
+    |X * Real.sin θ| < X₁ := by
+  calc |X * Real.sin θ|
+    _ = X * |Real.sin θ| := by rw [abs_mul, abs_of_pos hX]
+    _ ≤ X * 1 := mul_le_mul_of_nonneg_left (Real.abs_sin_le_one θ) hX.le
+    _ < X₁ := by linarith
+
 /-- Interval integrability of the relay describing-function integrand on $[0, \pi/2]$ for
 $X_1 > 0$ and $X > 0$. -/
 theorem intervalIntegrable_relayNonlinearity (Y₁ : ℝ) {X₁ X : ℝ}
@@ -158,12 +165,7 @@ theorem intervalIntegrable_relayNonlinearity (Y₁ : ℝ) {X₁ X : ℝ}
       volume 0 (Real.pi / 2) := by
   by_cases hlt : X < X₁
   · refine IntervalIntegrable.zero.congr fun θ _ ↦ ?_
-    have habs : |X * Real.sin θ| < X₁ := by
-      calc |X * Real.sin θ|
-        _ = X * |Real.sin θ| := by rw [abs_mul, abs_of_pos hX]
-        _ ≤ X * 1 := mul_le_mul_of_nonneg_left (Real.abs_sin_le_one θ) hX.le
-        _ < X₁ := by linarith
-    simp [relayNonlinearity_of_abs_lt Y₁ habs]
+    simp [relayNonlinearity_of_abs_lt Y₁ (abs_mul_sin_lt_of_lt hX hlt θ)]
   · have hle : X₁ ≤ X := not_lt.mp hlt
     set g : ℝ → ℝ := fun θ ↦ relayNonlinearity Y₁ X₁ (X * Real.sin θ) * Real.sin θ
     set θ₁ : ℝ := Real.arcsin (X₁ / X)
@@ -211,14 +213,8 @@ theorem describingFunction_relayNonlinearity (Y₁ : ℝ) {X₁ X : ℝ}
     describingFunction (relayNonlinearity Y₁ X₁) X = relayDF Y₁ X₁ X := by
   by_cases hlt : X < X₁
   · rw [relayDF_of_lt Y₁ hlt, describingFunction_def]
-    have hzero : ∀ θ : ℝ, relayNonlinearity Y₁ X₁ (X * Real.sin θ) * Real.sin θ = 0 := by
-      intro θ
-      have habs : |X * Real.sin θ| < X₁ := by
-        calc |X * Real.sin θ|
-          _ = X * |Real.sin θ| := by rw [abs_mul, abs_of_pos hX]
-          _ ≤ X * 1 := mul_le_mul_of_nonneg_left (Real.abs_sin_le_one θ) hX.le
-          _ < X₁ := by linarith
-      rw [relayNonlinearity_of_abs_lt Y₁ habs, zero_mul]
+    have hzero : ∀ θ : ℝ, relayNonlinearity Y₁ X₁ (X * Real.sin θ) * Real.sin θ = 0 := fun θ ↦ by
+      rw [relayNonlinearity_of_abs_lt Y₁ (abs_mul_sin_lt_of_lt hX hlt θ), zero_mul]
     simp_rw [hzero, intervalIntegral.integral_zero, mul_zero]
   · have hle : X₁ ≤ X := not_lt.mp hlt
     rw [relayDF_of_ge Y₁ hle, describingFunction_def]
@@ -623,16 +619,10 @@ theorem originRelayNonlinearity_odd (Y₀ : ℝ) :
   rw [isSymmetricNonlinearity_iff]
   intro x; unfold originRelayNonlinearity; split_ifs <;> linarith
 
-/-- Interval integrability of the ideal origin-relay describing-function integrand on
-$[0, \pi/2]$ for $X > 0$. -/
-theorem intervalIntegrable_originRelayNonlinearity (Y₀ : ℝ) {X : ℝ} (hX : 0 < X) :
-    IntervalIntegrable (fun θ ↦ originRelayNonlinearity Y₀ (X * Real.sin θ) * Real.sin θ)
-      volume 0 (Real.pi / 2) := by
+private theorem originRelayNonlinearity_ae_eq (Y₀ : ℝ) {X : ℝ} (hX : 0 < X) :
+    ∀ᵐ θ ∂volume, θ ∈ Set.uIoc 0 (Real.pi / 2) →
+      originRelayNonlinearity Y₀ (X * Real.sin θ) * Real.sin θ = Y₀ * Real.sin θ := by
   have hpi_pos : 0 < Real.pi := Real.pi_pos
-  have hInt_sin : IntervalIntegrable (fun θ ↦ Y₀ * Real.sin θ) volume 0 (Real.pi / 2) :=
-    (continuous_const.mul Real.continuous_sin).intervalIntegrable 0 (Real.pi / 2)
-  refine hInt_sin.congr_ae ?_
-  rw [EventuallyEq, ae_restrict_iff' measurableSet_uIoc]
   have h_ae : ∀ᵐ θ ∂volume, θ ≠ (0 : ℝ) := by rw [ae_iff]; simp
   refine h_ae.mono fun θ _ hθ ↦ ?_
   rw [Set.uIoc_of_le (by linarith)] at hθ
@@ -640,23 +630,26 @@ theorem intervalIntegrable_originRelayNonlinearity (Y₀ : ℝ) {X : ℝ} (hX : 
     mul_pos hX (Real.sin_pos_of_pos_of_lt_pi hθ.1 (by linarith [hθ.2]))
   rw [originRelayNonlinearity_of_pos Y₀ hXsin]
 
+/-- Interval integrability of the ideal origin-relay describing-function integrand on
+$[0, \pi/2]$ for $X > 0$. -/
+theorem intervalIntegrable_originRelayNonlinearity (Y₀ : ℝ) {X : ℝ} (hX : 0 < X) :
+    IntervalIntegrable (fun θ ↦ originRelayNonlinearity Y₀ (X * Real.sin θ) * Real.sin θ)
+      volume 0 (Real.pi / 2) := by
+  have hInt_sin : IntervalIntegrable (fun θ ↦ Y₀ * Real.sin θ) volume 0 (Real.pi / 2) :=
+    (continuous_const.mul Real.continuous_sin).intervalIntegrable 0 (Real.pi / 2)
+  exact hInt_sin.congr_ae (ae_restrict_iff' measurableSet_uIoc |>.mpr
+    ((originRelayNonlinearity_ae_eq Y₀ hX).mono fun _ h hm ↦ (h hm).symm))
+
 /-- Exact quarter-period describing function of the ideal origin relay:
 $F(X) = \frac{4 Y_0}{\pi X}$ for $X > 0$. -/
 theorem describingFunction_originRelayNonlinearity (Y₀ : ℝ) {X : ℝ} (hX : 0 < X) :
     describingFunction (originRelayNonlinearity Y₀) X = 4 * Y₀ / (Real.pi * X) := by
   rw [describingFunction_def]
-  have hpi_pos : 0 < Real.pi := Real.pi_pos
-  have h_ae : ∀ᵐ θ ∂volume, θ ≠ (0 : ℝ) := by rw [ae_iff]; simp
   have hcongr :
       (∫ θ in (0 : ℝ)..(Real.pi / 2),
         originRelayNonlinearity Y₀ (X * Real.sin θ) * Real.sin θ) =
-      ∫ θ in (0 : ℝ)..(Real.pi / 2), Y₀ * Real.sin θ := by
-    apply intervalIntegral.integral_congr_ae
-    refine h_ae.mono fun θ _ hθ ↦ ?_
-    rw [Set.uIoc_of_le (by linarith)] at hθ
-    have hXsin : 0 < X * Real.sin θ :=
-      mul_pos hX (Real.sin_pos_of_pos_of_lt_pi hθ.1 (by linarith [hθ.2]))
-    rw [originRelayNonlinearity_of_pos Y₀ hXsin]
+      ∫ θ in (0 : ℝ)..(Real.pi / 2), Y₀ * Real.sin θ :=
+    intervalIntegral.integral_congr_ae (originRelayNonlinearity_ae_eq Y₀ hX)
   have hInt1 : IntervalIntegrable (fun θ ↦ Y₀ * Real.sin θ) volume 0 (Real.pi / 2) :=
     (continuous_const.mul Real.continuous_sin).intervalIntegrable 0 (Real.pi / 2)
   have hint_sin : ∫ θ in (0 : ℝ)..(Real.pi / 2), Y₀ * Real.sin θ = Y₀ := by

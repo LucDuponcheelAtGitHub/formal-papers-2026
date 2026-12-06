@@ -19,7 +19,7 @@ public import Mathlib.Analysis.Normed.MulAction
 This module formalizes Section 2.2 of Bogdan D. Djordjević,
 *Solving the Sylvester equation in Banach modules* (`arXiv:2605.13419`), covering the
 singular homogeneous example (`Example 2.1`), the reduction of $ax - xb = c$ to the
-generalized intertwining problem $az = wb$ (`Lemma \label{C1C2Y,solparinv}`), the sets
+generalized intertwining problem $az = wb$ (`Lemma 2.3`), the sets
 $\Omega$, $\Omega_0$, and $\Omega_c$, and `Corollary 2.1`.
 
 ## Main declarations
@@ -30,7 +30,7 @@ $\Omega$, $\Omega_0$, and $\Omega_c$, and `Corollary 2.1`.
 - `Papers.arxiv_2605_13419.exists_sylvester_iff_exists_decomp` and
   `Papers.arxiv_2605_13419.particular_solution_of_decomp`: equivalence of solvability of
   $ax - xb = c$ with the decomposition $c = c_1 - c_2$, $(c_1 + y)b = a(c_2 + y)$ and the
-  particular solution $x = a^{-1}(c_1 + y) = (c_2 + y)b^{-1}$ (`Lemma \label{C1C2Y,solparinv}`).
+  particular solution $x = a^{-1}(c_1 + y) = (c_2 + y)b^{-1}$ (`Lemma 2.3`).
 - `Papers.arxiv_2605_13419.intertwiningSet`, `Papers.arxiv_2605_13419.diagIntertwiningSet`,
   and `Papers.arxiv_2605_13419.shiftedIntertwiningSet`: the sets $\Omega$, $\Omega_0$, and
   $\Omega_c$.
@@ -41,10 +41,10 @@ $\Omega$, $\Omega_0$, and $\Omega_c$, and `Corollary 2.1`.
 
 - `Sylvester_equation_in_Banach_bimodules.tex:185-190` (Example 2.1):
   `singular_homogeneous_sylvester_unique_trivial`.
-- `Sylvester_equation_in_Banach_bimodules.tex:193-208`:
+- `Sylvester_equation_in_Banach_bimodules.tex:193-208` (Lemma 2.3):
   `exists_sylvester_iff_exists_decomp`, `particular_solution_of_decomp`.
-- `Sylvester_equation_in_Banach_bimodules.tex:214-225` (`\label{Omega,Omega0,OmegaC}`,
-  Corollary 2.1): `intertwiningSet`, `diagIntertwiningSet`, `shiftedIntertwiningSet`,
+- `Sylvester_equation_in_Banach_bimodules.tex:214-225` (Corollary 2.1):
+  `intertwiningSet`, `diagIntertwiningSet`, `shiftedIntertwiningSet`,
   `exists_sylvester_iff_shiftedIntertwiningSet_nonempty`.
 
 ## Formalization Notes
@@ -52,7 +52,7 @@ $\Omega$, $\Omega_0$, and $\Omega_c$, and `Corollary 2.1`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_13419
 
@@ -173,6 +173,7 @@ section OmegaSets
 variable {A₁ A₂ M : Type*} [SMul A₁ M] [SMul A₂ᵐᵒᵖ M]
 
 /-- The generalized intertwining solution set $\Omega = \{(z, w) \in M \times M : az = wb\}$. -/
+@[expose, nolint defsWithUnderscore]
 def intertwiningSet (a : A₁) (b : A₂) : Set (M × M) :=
   {p : M × M | a • p.1 = p.2 <• b}
 
@@ -188,6 +189,7 @@ theorem mem_intertwiningSet_iff {a : A₁} {b : A₂} {p : M × M} :
 
 /-- The diagonal subset $\Omega_0 = \{(z, w) \in \Omega : w - z = 0\}$ corresponding to the
 homogeneous Sylvester equation $az = zb$. -/
+@[expose, nolint defsWithUnderscore]
 def diagIntertwiningSet [Sub M] [Zero M] (a : A₁) (b : A₂) : Set (M × M) :=
   {p : M × M | p ∈ intertwiningSet a b ∧ p.2 - p.1 = 0}
 
@@ -203,6 +205,7 @@ theorem mem_diagIntertwiningSet_iff [AddGroup M] {a : A₁} {b : A₂} {p : M ×
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h2, h2 ▸ h1⟩, fun ⟨h2, h1⟩ ↦ ⟨h2 ▸ h1, h2⟩⟩
 
 /-- The shifted intertwining set $\Omega_c = \{(z, w) \in \Omega : w - z = c\}$. -/
+@[expose, nolint defsWithUnderscore]
 def shiftedIntertwiningSet [Sub M] (a : A₁) (b : A₂) (c : M) : Set (M × M) :=
   {p : M × M | p ∈ intertwiningSet a b ∧ p.2 - p.1 = c}
 

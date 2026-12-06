@@ -71,7 +71,7 @@ $\wedge_L$, and $\vee_R$.
   require `Struct.IsReducedNonBranching` and quantify over all $+\wedge / -\vee$ positions.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_24717
 
@@ -80,7 +80,7 @@ namespace Papers.arxiv_2605_24717
 /-- Branching predicate on a signed formula (`Side.prec` for $+$, `Side.succ` for $-$): true iff
 its signed generation tree contains a $+\vee$ or $-\wedge$ node whose proper ancestors all lie in
 $\{+f \mid f \in \mathcal{F}\} \cup \{-g \mid g \in \mathcal{G}\}$. -/
-def Formula.IsBranching {F G AtProp : Type*} {L : LESignature F G} :
+@[expose] def Formula.IsBranching {F G AtProp : Type*} {L : LESignature F G} :
     Side → Formula L AtProp → Prop
   | .prec, .sup _ _ => True
   | .prec, .opF f args => ∃ k, Formula.IsBranching (Side.act (L.epsF f k) .prec) (args k)
@@ -92,7 +92,7 @@ def Formula.IsBranching {F G AtProp : Type*} {L : LESignature F G} :
 /-- Branching predicate on a display structure (`s = .prec` for $+$, `s = .succ` for $-$): true iff
 its signed generation tree contains a $+\vee$ or $-\wedge$ node whose proper ancestors all lie in
 $\{+f, +\hat{f} \mid f \in \mathcal{F}\} \cup \{-g, -\check{g} \mid g \in \mathcal{G}\}$. -/
-def Struct.IsBranching {F G AtProp : Type*} {L : LESignature F G} :
+@[expose] def Struct.IsBranching {F G AtProp : Type*} {L : LESignature F G} :
     ∀ {s : Side}, Struct L AtProp s → Prop
   | _, .fml s φ => Formula.IsBranching s φ
   | _, .unit _ => False
@@ -100,13 +100,13 @@ def Struct.IsBranching {F G AtProp : Type*} {L : LESignature F G} :
   | _, .sharpF _ _ _ _ | _, .flatG _ _ _ _ => False
 
 /-- A sequent $\Pi \vdash \Sigma$ is branching iff either $\Pi$ or $\Sigma$ is branching. -/
-def Sequent.IsBranching {F G AtProp : Type*} {L : LESignature F G}
+@[expose] def Sequent.IsBranching {F G AtProp : Type*} {L : LESignature F G}
     (S : Sequent L AtProp) : Prop := S.lhs.IsBranching ∨ S.rhs.IsBranching
 
 /-- Reduced formula leaf predicate: at precedent sign (`prec`, $+$), excludes $\vee$, $f \in
 \mathcal{F}$, and $\top$; at succedent sign (`succ`, $-$), excludes $\wedge$, $g \in \mathcal{G}$,
 and $\bot$. -/
-def Formula.IsReducedLeaf {F G AtProp : Type*} {L : LESignature F G} :
+@[expose] def Formula.IsReducedLeaf {F G AtProp : Type*} {L : LESignature F G} :
     Side → Formula L AtProp → Prop
   | .prec, .var _ | .prec, .bot | .prec, .inf _ _ | .prec, .opG _ _ => True
   | .prec, .top | .prec, .sup _ _ | .prec, .opF _ _ => False
@@ -116,7 +116,7 @@ def Formula.IsReducedLeaf {F G AtProp : Type*} {L : LESignature F G} :
 /-- Strengthened non-branching predicate on structures: residual-free and every formula leaf is
 reduced at its inherited sequent side (excluding displayable $+\vee, +f, +\top$ and
 $-\wedge, -g, -\bot$). -/
-def Struct.IsReducedNonBranching {F G AtProp : Type*} {L : LESignature F G} :
+@[expose] def Struct.IsReducedNonBranching {F G AtProp : Type*} {L : LESignature F G} :
     ∀ {s : Side}, Struct L AtProp s → Prop
   | _, .fml s φ => Formula.IsReducedLeaf s φ
   | _, .unit _ => True
@@ -124,7 +124,7 @@ def Struct.IsReducedNonBranching {F G AtProp : Type*} {L : LESignature F G} :
   | _, .sharpF _ _ _ _ | _, .flatG _ _ _ _ => False
 
 /-- A sequent is reduced non-branching iff both sides are reduced non-branching. -/
-def Sequent.IsReducedNonBranching {F G AtProp : Type*} {L : LESignature F G}
+@[expose] def Sequent.IsReducedNonBranching {F G AtProp : Type*} {L : LESignature F G}
     (S : Sequent L AtProp) : Prop := S.lhs.IsReducedNonBranching ∧ S.rhs.IsReducedNonBranching
 
 section BranchingAPI
@@ -181,7 +181,7 @@ variable {F G AtProp : Type*} {L : LESignature F G}
     (Sequent.mk X Y).IsBranching ↔ X.IsBranching ∨ Y.IsBranching := Iff.rfl
 
 /-- Decidability of `Formula.IsBranching`. -/
-def Formula.decidableIsBranching :
+@[expose] def Formula.decidableIsBranching :
     (s : Side) → (φ : Formula L AtProp) → Decidable (Formula.IsBranching s φ)
   | .prec, .sup _ _ | .succ, .inf _ _ => isTrue trivial
   | .prec, .opF f args =>
@@ -197,7 +197,8 @@ instance instDecidableFormulaIsBranching (s : Side) (φ : Formula L AtProp) :
     Decidable (Formula.IsBranching s φ) := Formula.decidableIsBranching s φ
 
 /-- Decidability of `Struct.IsBranching`. -/
-def Struct.decidableIsBranching : ∀ {s : Side} (U : Struct L AtProp s), Decidable U.IsBranching
+@[expose] def Struct.decidableIsBranching :
+    ∀ {s : Side} (U : Struct L AtProp s), Decidable U.IsBranching
   | _, .fml s φ => Formula.decidableIsBranching s φ
   | _, .hatF _ args | _, .checkG _ args =>
     @Fintype.decidableExistsFintype _ _ (fun k ↦ Struct.decidableIsBranching (args k)) _
@@ -263,7 +264,7 @@ instance instDecidableSequentIsBranching (S : Sequent L AtProp) : Decidable S.Is
   Iff.rfl
 
 /-- Decidability of `Formula.IsReducedLeaf`. -/
-def Formula.decidableIsReducedLeaf :
+@[expose] def Formula.decidableIsReducedLeaf :
     (s : Side) → (φ : Formula L AtProp) → Decidable (Formula.IsReducedLeaf s φ)
   | .prec, .var _ | .prec, .bot | .prec, .inf _ _ | .prec, .opG _ _
   | .succ, .var _ | .succ, .top | .succ, .sup _ _ | .succ, .opF _ _ => isTrue trivial
@@ -274,7 +275,7 @@ instance instDecidableFormulaIsReducedLeaf (s : Side) (φ : Formula L AtProp) :
     Decidable (Formula.IsReducedLeaf s φ) := Formula.decidableIsReducedLeaf s φ
 
 /-- Decidability of `Struct.IsReducedNonBranching`. -/
-def Struct.decidableIsReducedNonBranching :
+@[expose] def Struct.decidableIsReducedNonBranching :
     ∀ {s : Side} (U : Struct L AtProp s), Decidable U.IsReducedNonBranching
   | _, .fml s φ => Formula.decidableIsReducedLeaf s φ
   | _, .unit _ => isTrue trivial
@@ -327,7 +328,7 @@ end BranchingAPI
 /-! ### Structural positions, display contexts, and four-case display decomposition -/
 
 /-- Assembles a sequent from a structure on side `s` and an opposite structure on side `s.flip`. -/
-def Sequent.bySide {F G AtProp : Type*} {L : LESignature F G} :
+@[expose] def Sequent.bySide {F G AtProp : Type*} {L : LESignature F G} :
     (s : Side) → Struct L AtProp s → Struct L AtProp s.flip → Sequent L AtProp
   | .prec, X, Y => ⟨X, Y⟩
   | .succ, Y, X => ⟨X, Y⟩
@@ -347,14 +348,14 @@ inductive StructPos {F G AtProp : Type*} {L : LESignature F G} :
       StructPos (.checkG g args) t
 
 /-- Extracts the substructure at position `p`. -/
-def StructPos.substruct {F G AtProp : Type*} {L : LESignature F G}
+@[expose] def StructPos.substruct {F G AtProp : Type*} {L : LESignature F G}
     {s t : Side} {U : Struct L AtProp s} : StructPos U t → Struct L AtProp t
   | .here U => U
   | .hatFChild _ rest | .checkGChild _ rest => rest.substruct
 
 /-- Replaces the substructure at position `p` in `U` with `V`
 ($\Upsilon[\Upsilon'' / \Upsilon']$). -/
-def StructPos.replace {F G AtProp : Type*} {L : LESignature F G}
+@[expose] def StructPos.replace {F G AtProp : Type*} {L : LESignature F G}
     {s t : Side} {U : Struct L AtProp s} :
     StructPos U t → Struct L AtProp t → Struct L AtProp s
   | .here _, V => V
@@ -364,7 +365,7 @@ def StructPos.replace {F G AtProp : Type*} {L : LESignature F G}
     .checkG g (plugG j (fun k _ ↦ args k) (rest.replace V))
 
 /-- Builds the opposite-side residual context displaying position `p` against `opp`. -/
-def StructPos.context {F G AtProp : Type*} {L : LESignature F G}
+@[expose] def StructPos.context {F G AtProp : Type*} {L : LESignature F G}
     {s t : Side} {U : Struct L AtProp s} :
     StructPos U t → Struct L AtProp s.flip → Struct L AtProp t.flip
   | .here _, opp => opp
@@ -374,19 +375,19 @@ def StructPos.context {F G AtProp : Type*} {L : LESignature F G}
     rest.context ((Side.flip_act (L.epsG g j) .succ).symm ▸ .flatG g j (fun k _ ↦ args k) opp)
 
 /-- The sequent displaying `p.substruct` on side `t` against `p.context opp`. -/
-def StructPos.dispSequent {F G AtProp : Type*} {L : LESignature F G}
+@[expose] def StructPos.dispSequent {F G AtProp : Type*} {L : LESignature F G}
     {s t : Side} {U : Struct L AtProp s}
     (p : StructPos U t) (opp : Struct L AtProp s.flip) : Sequent L AtProp :=
   Sequent.bySide t p.substruct (p.context opp)
 
 /-- Boolean test whether a structural position is the root position `here`. -/
-def StructPos.isHere {F G AtProp : Type*} {L : LESignature F G}
+@[expose] def StructPos.isHere {F G AtProp : Type*} {L : LESignature F G}
     {s t : Side} {U : Struct L AtProp s} : StructPos U t → Bool
   | .here _ => true
   | .hatFChild _ _ | .checkGChild _ _ => false
 
 /-- Finite enumeration of all displayable structural positions inside `U`. -/
-def Struct.allPos {F G AtProp : Type*} {L : LESignature F G} :
+@[expose] def Struct.allPos {F G AtProp : Type*} {L : LESignature F G} :
     ∀ {s : Side} (U : Struct L AtProp s), List (Σ t, StructPos U t)
   | s, .fml _ φ => [⟨s, .here (.fml s φ)⟩]
   | s, .unit _ => [⟨s, .here (.unit s)⟩]
@@ -1167,7 +1168,7 @@ end DLERefMeta
 
 /-- Benchmark unary monotone LE-signature with unary $f$ and $g$ of order-type $\langle 1 \rangle$.
 -/
-def unaryPosGSig : LESignature Unit Unit where
+@[expose] def unaryPosGSig : LESignature Unit Unit where
   arityF _ := 1
   arityG _ := 1
   epsF _ _ := .pos

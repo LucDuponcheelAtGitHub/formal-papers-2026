@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamás Gábriel, Máté Jánosik, Dávid
-   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843,
-   https://arxiv.org/abs/2606.02843. Original paper copyright (c) 2026 the author(s), licensed
+   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843v1,
+   https://arxiv.org/abs/2606.02843v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -52,8 +52,8 @@ d_m]$ chosen by Bertrand's postulate supplies $p_m$ lattice points in general po
 
 ## Source correspondence
 
-- `toarxiv.tex` (`arXiv:2606.02843`):
-  - Theorem (`\label{posliminf_linear}`, lines 236–240) for $0 < \alpha < 1$:
+- `toarxiv.tex` (`arXiv:2606.02843v1`):
+  - Theorem 1.5 (lines 236–240) for $0 < \alpha < 1$:
     `exists_power_limiter_pos_density_lt_one`.
   - Section 2.2 tower-of-squares construction (lines 593–766): `powerTowerSet`,
     `isPositiveQuadrant_powerTowerSet`.
@@ -93,6 +93,7 @@ private lemma card_modularParabolaFinset (x₀ y₀ : ℤ) (p : ℕ) :
 
 /-- Shifted modular parabola $\{(x_0 + t, y_0 + (t^2 \bmod p)) : 0 \le t < p\} \subseteq
 \mathbb{Z}^2$, placing $p$ lattice points inside $[x_0, x_0 + p - 1] \times [y_0, y_0 + p - 1]$. -/
+@[nolint defsWithUnderscore]
 def modularParabola (x₀ y₀ : ℤ) (p : ℕ) : Set (ℤ × ℤ) :=
   {z : ℤ × ℤ | ∃ t : ℕ, t < p ∧ z = (x₀ + (t : ℤ), y₀ + ((t ^ 2 % p : ℕ) : ℤ))}
 
@@ -257,6 +258,7 @@ private noncomputable def towerSquare (c α : ℝ) (m j : ℕ) : Set (ℤ × ℤ
 
 /-- The tower-of-squares lattice configuration $S \subseteq \mathbb{N}^+ \times \mathbb{N}^+$
 associated with limiter parameters $c, \alpha$. -/
+@[nolint defsWithUnderscore]
 def powerTowerSet (c α : ℝ) : Set (ℤ × ℤ) :=
   {z : ℤ × ℤ | ∃ m ≥ firstTowerIndex c α, ∃ j < towerStackCount c α m, z ∈ towerSquare c α m j}
 

@@ -45,7 +45,7 @@ class (`PaperLib.Probability.Concentration.Hoeffding`).
 ## Source correspondence
 
 In `TIT_vsub.tex`:
-- `\label{Th:CM_DMCadd}` (constant-composition achievability, line 668):
+- Theorem 4 (constant-composition achievability, line 668):
   `lmRate_le_mismatchCapacity`, `lmCapacity_le_mismatchCapacity`.
 
 ## Formalization Notes
@@ -69,6 +69,7 @@ section TypeClassHelpers
 variable {α β X Y : Type*}
 
 /-- Convert a `ProbabilityMeasure α` on a finite discrete measurable space into a `PMF α`. -/
+@[nolint defsWithUnderscore]
 def pmfOfProbMeasure [Fintype α] [MeasurableSpace α]
     [MeasurableSingletonClass α] (ν : ProbabilityMeasure α) : PMF α :=
   ⟨fun a ↦ (ν : Measure α) {a},
@@ -179,6 +180,7 @@ private lemma pmf_pi_const_on_typeClass [Fintype α] [MeasurableSpace α]
   exact Finset.prod_congr rfl fun a _ ↦ by rw [typeClass_filter_card_eq hx₀ hx a]
 
 /-- Uniform probability mass function on a nonempty `Finset`. -/
+@[nolint defsWithUnderscore]
 def uniformOnFinset {γ : Type*} (T : Finset γ) (hT : T.Nonempty) : PMF γ :=
   let _ : Nonempty T := hT.coe_sort
   (PMF.uniformFintype T).map Subtype.val
@@ -624,6 +626,7 @@ theorem probLe_typeClass_hoeffding_le [Fintype X] [Fintype Y]
     _ = M_exp := by rw [← Finset.sum_mul, μ_T.sum_toReal_eq_one, one_mul]
 
 /-- Transport a block input `PMF (Fin m₁ → A)` along an index equality `m₁ = m₂`. -/
+@[nolint defsWithUnderscore]
 def reindexBlockPMF {m₁ m₂ : ℕ} (h : m₁ = m₂) {A : Type*} (P : PMF (Fin m₁ → A)) :
     PMF (Fin m₂ → A) :=
   h ▸ P

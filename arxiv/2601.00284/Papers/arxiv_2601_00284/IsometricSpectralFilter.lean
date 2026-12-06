@@ -11,11 +11,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2601_00284.PeriodicSpectralEnvelope
-public import Papers.arxiv_2601_00284.SpectralClasses
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+
+import Papers.arxiv_2601_00284.PeriodicSpectralEnvelope
+import Papers.arxiv_2601_00284.SpectralClasses
 
 import Mathlib.MeasureTheory.Function.LpSpace.Complete
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import TauCeti.MeasureTheory.Function.Lp.Norm
 import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 
@@ -33,12 +35,12 @@ are even and the scores $Y_{m, t}$ are real-valued.
 * `exists_filtered_score_mode`: spectral-envelope isometric filter for a single component
   stationary score sequence.
 * `exists_filtered_scores_system`: joint $M$-component filtered score system satisfying the
-  score axioms of `NeuralFieldProcess` (Assumption 3, ).
+  score axioms of `NeuralFieldProcess` (Assumption 3 / Assumption 3.2).
 
 ## Source correspondence
 
-* `spectral_NN.tex` (, lines 1591–1708;
-  , lines 616–628).
+* `spectral_NN.tex` (Proposition C.1, lines 1591–1708;
+  Remark 3.1, lines 616–628).
 
 ## Formalization Notes
 

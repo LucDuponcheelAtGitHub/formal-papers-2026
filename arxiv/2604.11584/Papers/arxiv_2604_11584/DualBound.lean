@@ -56,12 +56,12 @@ selection threshold $r_0 = (\frac{1}{2} + d)\sqrt{\mu/d}$ under standard Lean ax
 
 Read against `Sections/Optimization.tex` (lines 100–287) and
 `Sections/appendix.tex` (lines 98–106, 329–371):
-* `Optimization.tex`, `\label{prop:perspectiveLossSimple}` (Proposition 8, lines 104–115): `phi0`,
+* `Optimization.tex`, `prop:perspectiveLossSimple` (Proposition 8, lines 104–115): `phi0`,
   `phiMinus`, `phiPlus`, `prop_perspectiveLossSimple_fixedZero`,
   `prop_perspectiveLossSimple_fixedMinus`, `prop_perspectiveLossSimple_fixedPlus`,
   `hasDerivAt_phi0`, `hasDerivAt_phiMinus`, `hasDerivAt_phiPlus`.
-* `Optimization.tex`, `\label{eq:Lagnode}`–`\label{thm:dual_bound}` (Proposition 9, lines 151–216,
-  273–286) and `appendix.tex`, `\label{lem:grad_gap}` (Lemma 2, lines 332–348): `lem_grad_gap`,
+* `Optimization.tex`, `eq:Lagnode`–`thm:dual_bound` (Proposition 9, lines 151–216,
+  273–286) and `appendix.tex`, `lem:grad_gap` (Lemma 2, lines 332–348): `lem_grad_gap`,
   `nodeAugLag`, `nodeAugLagGrad`, `hasGradientAt_nodeAugLag`,
   `strongConvexOn_nodeAugLag_minEigWeight`, `thm_dual_bound`, `mostFractionalThreshold`,
   `mostFractionalPhiVal`.
@@ -71,7 +71,7 @@ Read against `Sections/Optimization.tex` (lines 100–287) and
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Set Filter TauCeti
@@ -90,7 +90,7 @@ theorem phi0_def (μ ν₁ ν₂ ρ r : ℝ) :
     phi0 μ ν₁ ν₂ ρ r =
       (1 / 2 : ℝ) * r ^ 2 + ν₁ * (-r - Real.sqrt (2 * μ)) + ν₂ * (r - Real.sqrt (2 * μ)) +
         (ρ / 2) *
-          ((max (-r - Real.sqrt (2 * μ)) 0) ^ 2 + (max (r - Real.sqrt (2 * μ)) 0) ^ 2) := rfl
+          ((max (-r - Real.sqrt (2 * μ)) 0) ^ 2 + (max (r - Real.sqrt (2 * μ)) 0) ^ 2) := by rfl
 
 /-- Augmented Lagrangian lower bound `barPhi_-` for the negative-outlier branch `z⁻ = 1, z⁺ = 0`. -/
 def phiMinus (μ ν ρ r : ℝ) : ℝ :=
@@ -98,7 +98,7 @@ def phiMinus (μ ν ρ r : ℝ) : ℝ :=
 
 theorem phiMinus_def (μ ν ρ r : ℝ) :
     phiMinus μ ν ρ r =
-      μ + ν * (r + Real.sqrt (2 * μ)) + (ρ / 2) * (max (r + Real.sqrt (2 * μ)) 0) ^ 2 := rfl
+      μ + ν * (r + Real.sqrt (2 * μ)) + (ρ / 2) * (max (r + Real.sqrt (2 * μ)) 0) ^ 2 := by rfl
 
 /-- Augmented Lagrangian lower bound `barPhi_+` for the positive-outlier branch `z⁻ = 0, z⁺ = 1`. -/
 def phiPlus (μ ν ρ r : ℝ) : ℝ :=
@@ -106,7 +106,7 @@ def phiPlus (μ ν ρ r : ℝ) : ℝ :=
 
 theorem phiPlus_def (μ ν ρ r : ℝ) :
     phiPlus μ ν ρ r =
-      μ + ν * (-r + Real.sqrt (2 * μ)) + (ρ / 2) * (max (-r + Real.sqrt (2 * μ)) 0) ^ 2 := rfl
+      μ + ν * (-r + Real.sqrt (2 * μ)) + (ρ / 2) * (max (-r + Real.sqrt (2 * μ)) 0) ^ 2 := by rfl
 
 theorem hasDerivAt_posPartSq (c : ℝ) (x : ℝ) :
     HasDerivAt (fun t : ℝ ↦ (max (t - c) 0) ^ 2) (2 * max (x - c) 0) x := by
@@ -152,6 +152,7 @@ theorem hasDerivAt_posPartSq (c : ℝ) (x : ℝ) :
 theorem prop_perspectiveLossSimple_fixedZero {r μ d : ℝ} (hd : 0 < d) :
     phi1D r μ 0 0 0 0 d = (((1 / 2 : ℝ) * r ^ 2 : ℝ) : EReal) +
       erealIndicator (Set.Icc (-Real.sqrt (2 * μ)) (Real.sqrt (2 * μ))) r := by
+  rw [phi1D_def]
   by_cases hr : r ∈ Set.Icc (-Real.sqrt (2 * μ)) (Real.sqrt (2 * μ))
   · rw [erealIndicator_of_mem hr, add_zero]
     apply le_antisymm
@@ -207,6 +208,7 @@ theorem prop_perspectiveLossSimple_fixedZero {r μ d : ℝ} (hd : 0 < d) :
 `phi1D r μ 1 0 1 0 d = μ + δ_{(-∞, -√(2μ)]}(r)`. -/
 theorem prop_perspectiveLossSimple_fixedMinus {r μ d : ℝ} (hd : 0 < d) :
     phi1D r μ 1 0 1 0 d = (μ : EReal) + erealIndicator (Set.Iic (-Real.sqrt (2 * μ))) r := by
+  rw [phi1D_def]
   by_cases hr : r ∈ Set.Iic (-Real.sqrt (2 * μ))
   · rw [erealIndicator_of_mem hr, add_zero]
     have hr_le : r ≤ -Real.sqrt (2 * μ) := hr
@@ -256,6 +258,7 @@ theorem prop_perspectiveLossSimple_fixedMinus {r μ d : ℝ} (hd : 0 < d) :
 `phi1D r μ 0 1 0 1 d = μ + δ_{[√(2μ), ∞)}(r)`. -/
 theorem prop_perspectiveLossSimple_fixedPlus {r μ d : ℝ} (hd : 0 < d) :
     phi1D r μ 0 1 0 1 d = (μ : EReal) + erealIndicator (Set.Ici (Real.sqrt (2 * μ))) r := by
+  rw [phi1D_def]
   by_cases hr : r ∈ Set.Ici (Real.sqrt (2 * μ))
   · rw [erealIndicator_of_mem hr, add_zero]
     have hr_ge : Real.sqrt (2 * μ) ≤ r := hr
@@ -349,21 +352,21 @@ def phi0Deriv (μ ν₁ ν₂ ρ r : ℝ) : ℝ :=
 
 theorem phi0Deriv_def (μ ν₁ ν₂ ρ r : ℝ) :
     phi0Deriv μ ν₁ ν₂ ρ r =
-      r - ν₁ + ν₂ + ρ * (-max (-r - Real.sqrt (2 * μ)) 0 + max (r - Real.sqrt (2 * μ)) 0) := rfl
+      r - ν₁ + ν₂ + ρ * (-max (-r - Real.sqrt (2 * μ)) 0 + max (r - Real.sqrt (2 * μ)) 0) := by rfl
 
 /-- Derivative of `phiMinus`. -/
 def phiMinusDeriv (μ ν ρ r : ℝ) : ℝ :=
   ν + ρ * max (r + Real.sqrt (2 * μ)) 0
 
 theorem phiMinusDeriv_def (μ ν ρ r : ℝ) :
-    phiMinusDeriv μ ν ρ r = ν + ρ * max (r + Real.sqrt (2 * μ)) 0 := rfl
+    phiMinusDeriv μ ν ρ r = ν + ρ * max (r + Real.sqrt (2 * μ)) 0 := by rfl
 
 /-- Derivative of `phiPlus`. -/
 def phiPlusDeriv (μ ν ρ r : ℝ) : ℝ :=
   -ν - ρ * max (-r + Real.sqrt (2 * μ)) 0
 
 theorem phiPlusDeriv_def (μ ν ρ r : ℝ) :
-    phiPlusDeriv μ ν ρ r = -ν - ρ * max (-r + Real.sqrt (2 * μ)) 0 := rfl
+    phiPlusDeriv μ ν ρ r = -ν - ρ * max (-r + Real.sqrt (2 * μ)) 0 := by rfl
 
 theorem hasDerivAt_phi0 (μ ν₁ ν₂ ρ r : ℝ) :
     HasDerivAt (phi0 μ ν₁ ν₂ ρ) (phi0Deriv μ ν₁ ν₂ ρ r) r := by
@@ -479,7 +482,7 @@ theorem nodeAugLag_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n �
         ∑ i ∈ F0, phi0 μ (ν₁ i) (ν₂ i) ρ (residual X y β i) +
         ∑ i ∈ Fm, phiMinus μ (ν i) ρ (residual X y β i) +
         ∑ i ∈ Fp, phiPlus μ (ν i) ρ (residual X y β i) +
-        ∑ i ∈ (Finset.univ \ (F0 ∪ Fm ∪ Fp)), phiBar μ (d i) (residual X y β i) := rfl
+        ∑ i ∈ (Finset.univ \ (F0 ∪ Fm ∪ Fp)), phiBar μ (d i) (residual X y β i) := by rfl
 
 /-- Explicit gradient `∇_β L_ρ(β, ν)`. -/
 def nodeAugLagGrad {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (lam μ : ℝ)
@@ -500,7 +503,7 @@ theorem nodeAugLagGrad_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin
         ∑ i ∈ Fm, phiMinusDeriv μ (ν i) ρ (residual X y β i) • rowVec X i -
         ∑ i ∈ Fp, phiPlusDeriv μ (ν i) ρ (residual X y β i) • rowVec X i -
         ∑ i ∈ (Finset.univ \ (F0 ∪ Fm ∪ Fp)),
-          phiBarDeriv μ (d i) (residual X y β i) • rowVec X i := rfl
+          phiBarDeriv μ (d i) (residual X y β i) • rowVec X i := by rfl
 
 theorem hasGradientAt_nodeAugLag {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (lam μ : ℝ) (hμ : 0 < μ) (F0 Fm Fp : Finset (Fin n)) (d ν₁ ν₂ ν : Fin n → ℝ)
@@ -1243,14 +1246,14 @@ def mostFractionalThreshold (μ d : ℝ) : ℝ :=
   (1 / 2 + d) * Real.sqrt (μ / d)
 
 theorem mostFractionalThreshold_def (μ d : ℝ) :
-    mostFractionalThreshold μ d = (1 / 2 + d) * Real.sqrt (μ / d) := rfl
+    mostFractionalThreshold μ d = (1 / 2 + d) * Real.sqrt (μ / d) := by rfl
 
 /-- Value `φ₀ = φ̄(r₀; μ, d) = μ (3/4 - d - d²) / (1 - 2d)` at `r₀`. -/
 def mostFractionalPhiVal (μ d : ℝ) : ℝ :=
   μ * (3 / 4 - d - d ^ 2) / (1 - 2 * d)
 
 theorem mostFractionalPhiVal_def (μ d : ℝ) :
-    mostFractionalPhiVal μ d = μ * (3 / 4 - d - d ^ 2) / (1 - 2 * d) := rfl
+    mostFractionalPhiVal μ d = μ * (3 / 4 - d - d ^ 2) / (1 - 2 * d) := by rfl
 
 theorem mostFractionalThreshold_phiBar_eq {μ d : ℝ} (hμ : 0 < μ) (hd0 : 0 < d) (hd1 : d < 1 / 2) :
     phiBar μ d (mostFractionalThreshold μ d) = mostFractionalPhiVal μ d := by
@@ -1298,5 +1301,8 @@ theorem mostFractionalThreshold_phiBar_eq {μ d : ℝ} (hμ : 0 < μ) (hd0 : 0 <
             mul_div_cancel₀ _ hd0.ne']; ring
       _ = μ * (3 / 4 - d - d ^ 2) := by ring
   rw [h1]
+
+attribute [nolint defsWithUnderscore] mostFractionalPhiVal mostFractionalThreshold nodeAugLag
+  nodeAugLagGrad phi0 phi0Deriv phiMinus phiMinusDeriv phiPlus phiPlusDeriv
 
 end Papers.arxiv_2604_11584

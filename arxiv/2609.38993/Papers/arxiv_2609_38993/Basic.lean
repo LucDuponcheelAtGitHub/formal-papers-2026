@@ -41,19 +41,19 @@ Hypercubes* (`arXiv:2609.38993v1`), together with parity-class and halved-cube b
 
 ## Source correspondence
 
-- : `SetDefendsAttack`, `SetDefends`, `IsDefensiveSilver`,
+- Definition 2.1: `SetDefendsAttack`, `SetDefends`, `IsDefensiveSilver`,
   `defensiveSilverNumber`, `evenParity`, `oddParity`, `defensiveSilverCube`.
-- : `setDefendsAttack_iff_hall`, `setDefends_iff_hall`.
-- : `setDefends_iff_hall_connected_square`.
-- : `isDefensiveSilver_one_iff_isSilverColoring`.
-- : `exists_isDefensiveSilver_two_imp_connectedComponent_iso_completeGraph`.
+- Lemma 2.2: `setDefendsAttack_iff_hall`, `setDefends_iff_hall`.
+- Lemma 2.3: `setDefends_iff_hall_connected_square`.
+- Proposition 2.4: `isDefensiveSilver_one_iff_isSilverColoring`.
+- Theorem 2.5: `exists_isDefensiveSilver_two_imp_connectedComponent_iso_completeGraph`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function SimpleGraph
 
@@ -65,30 +65,33 @@ variable {V W α β : Type*}
 
 /-- A set of vertices `C` defends an attack `S` in `G` if there is an injective map from `S`
 into `C` sending every `x ∈ S` into its closed neighborhood `G.closedNeighborSet x`. -/
+@[expose]
 def SetDefendsAttack (G : SimpleGraph V) (C S : Set V) : Prop :=
   ∃ f : S → C, Injective f ∧ ∀ x : S, (f x : V) ∈ G.closedNeighborSet x.1
 
 theorem setDefendsAttack_def (G : SimpleGraph V) (C S : Set V) :
     SetDefendsAttack G C S =
-      (∃ f : S → C, Injective f ∧ ∀ x : S, (f x : V) ∈ G.closedNeighborSet x.1) := rfl
+      (∃ f : S → C, Injective f ∧ ∀ x : S, (f x : V) ∈ G.closedNeighborSet x.1) := by rfl
 
 @[simp, grind =]
 theorem setDefendsAttack_iff (G : SimpleGraph V) (C S : Set V) :
     SetDefendsAttack G C S ↔
-      ∃ f : S → C, Injective f ∧ ∀ x : S, (f x : V) ∈ G.closedNeighborSet x.1 := Iff.rfl
+      ∃ f : S → C, Injective f ∧ ∀ x : S, (f x : V) ∈ G.closedNeighborSet x.1 := by exact Iff.rfl
 
 /-- A colour class `C` defends every attack `S ⊆ I` of cardinality at most `k`. -/
+@[expose]
 def SetDefends (G : SimpleGraph V) (I : Set V) (k : ℕ) (C : Set V) : Prop :=
   ∀ S : Finset V, (S : Set V) ⊆ I → S.card ≤ k → SetDefendsAttack G C (S : Set V)
 
 theorem setDefends_def (G : SimpleGraph V) (I : Set V) (k : ℕ) (C : Set V) :
     SetDefends G I k C =
-      ∀ S : Finset V, (S : Set V) ⊆ I → S.card ≤ k → SetDefendsAttack G C (S : Set V) := rfl
+      ∀ S : Finset V, (S : Set V) ⊆ I → S.card ≤ k → SetDefendsAttack G C (S : Set V) := by rfl
 
 @[simp, grind =]
 theorem setDefends_iff (G : SimpleGraph V) (I : Set V) (k : ℕ) (C : Set V) :
     SetDefends G I k C ↔
-      ∀ S : Finset V, (S : Set V) ⊆ I → S.card ≤ k → SetDefendsAttack G C (S : Set V) := Iff.rfl
+      ∀ S : Finset V, (S : Set V) ⊆ I → S.card ≤ k → SetDefendsAttack G C (S : Set V) := by
+  exact Iff.rfl
 
 /-- A colouring `c : V → α` is an `(I, k, |α|)`-defensive silver colouring of `G` if `I` is an
 independent set, `c` is proper and surjective, and every colour class defends all attacks
@@ -195,7 +198,7 @@ noncomputable def defensiveSilverNumber (G : SimpleGraph V) (I : Set V) (k : ℕ
 
 theorem defensiveSilverNumber_def (G : SimpleGraph V) (I : Set V) (k : ℕ) :
     defensiveSilverNumber G I k =
-      sSup {q : ℕ | ∃ c : V → Fin q, IsDefensiveSilver G I k c} := rfl
+      sSup {q : ℕ | ∃ c : V → Fin q, IsDefensiveSilver G I k c} := by rfl
 
 theorem bddAbove_defensiveSilverNumber_set [Finite V] (G : SimpleGraph V) (I : Set V)
     (k : ℕ) :
@@ -221,10 +224,7 @@ theorem defensiveSilverNumber_le_of_forall (G : SimpleGraph V) (I : Set V)
     {k b : ℕ} (hb : ∀ q : ℕ, (∃ c : V → Fin q, IsDefensiveSilver G I k c) → q ≤ b) :
     defensiveSilverNumber G I k ≤ b := by
   rw [defensiveSilverNumber_def]
-  by_cases hne : {q : ℕ | ∃ c : V → Fin q, IsDefensiveSilver G I k c}.Nonempty
-  · exact csSup_le hne hb
-  · rw [Set.not_nonempty_iff_eq_empty.mp hne, csSup_empty]
-    exact Nat.zero_le b
+  exact csSup_le' hb
 
 theorem exists_isDefensiveSilver_defensiveSilverNumber [Finite V] {G : SimpleGraph V}
     {I : Set V} {k : ℕ} (hne : ∃ q : ℕ, ∃ c : V → Fin q, IsDefensiveSilver G I k c) :
@@ -280,13 +280,13 @@ def IsSilverColoring (G : SimpleGraph V) (I : Set V) (c : V → α) : Prop :=
 theorem isSilverColoring_def (G : SimpleGraph V) (I : Set V) (c : V → α) :
     IsSilverColoring G I c =
       (G.IsProperColoring c ∧
-        ∀ x ∈ I, ∀ i : α, ∃! z : V, z ∈ G.closedNeighborSet x ∧ c z = i) := rfl
+        ∀ x ∈ I, ∀ i : α, ∃! z : V, z ∈ G.closedNeighborSet x ∧ c z = i) := by rfl
 
 @[simp, grind =]
 theorem isSilverColoring_iff (G : SimpleGraph V) (I : Set V) (c : V → α) :
     IsSilverColoring G I c ↔
       G.IsProperColoring c ∧
-        ∀ x ∈ I, ∀ i : α, ∃! z : V, z ∈ G.closedNeighborSet x ∧ c z = i := Iff.rfl
+        ∀ x ∈ I, ∀ i : α, ∃! z : V, z ∈ G.closedNeighborSet x ∧ c z = i := by exact Iff.rfl
 
 end DefensiveSilverDefinitions
 
@@ -879,26 +879,28 @@ end SilverEndpointAndCollapse
 section HypercubeParityAndHalvedCube
 
 /-- Even-weight parity class `I` of `Q_d`: Boolean strings of even Hamming weight. -/
+@[expose]
 def evenParity (d : ℕ) : Set (Fin d → Bool) :=
   {x | Even (hammingDist x (fun _ ↦ false))}
 
 /-- Odd-weight parity class `D` of `Q_d`: Boolean strings of odd Hamming weight. -/
+@[expose]
 def oddParity (d : ℕ) : Set (Fin d → Bool) :=
   {x | Odd (hammingDist x (fun _ ↦ false))}
 
 theorem evenParity_def (d : ℕ) :
-    evenParity d = {x | Even (hammingDist x (fun _ ↦ false))} := rfl
+    evenParity d = {x | Even (hammingDist x (fun _ ↦ false))} := by rfl
 
 theorem oddParity_def (d : ℕ) :
-    oddParity d = {x | Odd (hammingDist x (fun _ ↦ false))} := rfl
+    oddParity d = {x | Odd (hammingDist x (fun _ ↦ false))} := by rfl
 
 @[simp, grind =]
 theorem mem_evenParity {d : ℕ} {x : Fin d → Bool} :
-    x ∈ evenParity d ↔ Even (hammingDist x (fun _ ↦ false)) := Iff.rfl
+    x ∈ evenParity d ↔ Even (hammingDist x (fun _ ↦ false)) := by exact Iff.rfl
 
 @[simp, grind =]
 theorem mem_oddParity {d : ℕ} {x : Fin d → Bool} :
-    x ∈ oddParity d ↔ Odd (hammingDist x (fun _ ↦ false)) := Iff.rfl
+    x ∈ oddParity d ↔ Odd (hammingDist x (fun _ ↦ false)) := by exact Iff.rfl
 
 theorem oddParity_eq_compl_evenParity (d : ℕ) : oddParity d = (evenParity d)ᶜ := by
   ext x
@@ -917,14 +919,14 @@ noncomputable def defensiveSilverCube (d k : ℕ) : ℕ :=
   defensiveSilverNumber (hypercubeGraph d) (evenParity d) k
 
 theorem defensiveSilverCube_def (d k : ℕ) :
-    defensiveSilverCube d k = defensiveSilverNumber (hypercubeGraph d) (evenParity d) k := rfl
+    defensiveSilverCube d k = defensiveSilverNumber (hypercubeGraph d) (evenParity d) k := by rfl
 
 /-- The defender halved cube `H_d` on the odd parity class `oddParity d`. -/
 def halvedOddCube (d : ℕ) : SimpleGraph (oddParity d) :=
   (hypercubeGraph d).halvedGraph (oddParity d)
 
 theorem halvedOddCube_def (d : ℕ) :
-    halvedOddCube d = (hypercubeGraph d).halvedGraph (oddParity d) := rfl
+    halvedOddCube d = (hypercubeGraph d).halvedGraph (oddParity d) := by rfl
 
 @[simp, grind =]
 theorem halvedOddCube_adj {d : ℕ} (u v : oddParity d) :
@@ -933,11 +935,12 @@ theorem halvedOddCube_adj {d : ℕ} (u v : oddParity d) :
   exact_mod_cast Iff.rfl
 
 /-- Flip coordinate `j` of a binary word `x : Fin d → Bool`. -/
+@[expose]
 def flipCoord {d : ℕ} (j : Fin d) (x : Fin d → Bool) : Fin d → Bool :=
   Function.update x j (!x j)
 
 theorem flipCoord_def {d : ℕ} (j : Fin d) (x : Fin d → Bool) :
-    flipCoord j x = Function.update x j (!x j) := rfl
+    flipCoord j x = Function.update x j (!x j) := by rfl
 
 @[simp]
 theorem flipCoord_apply_self {d : ℕ} (j : Fin d) (x : Fin d → Bool) :
@@ -1023,11 +1026,11 @@ def flipCoordIso {d : ℕ} (j : Fin d) : hypercubeGraph d ≃g hypercubeGraph d 
 
 @[simp]
 theorem flipCoordIso_apply {d : ℕ} (j : Fin d) (x : Fin d → Bool) :
-    flipCoordIso j x = flipCoord j x := rfl
+    flipCoordIso j x = flipCoord j x := by rfl
 
 @[simp]
 theorem flipCoordIso_symm_apply {d : ℕ} (j : Fin d) (x : Fin d → Bool) :
-    (flipCoordIso j).symm x = flipCoord j x := rfl
+    (flipCoordIso j).symm x = flipCoord j x := by rfl
 
 theorem preimage_flipCoordIso_evenParity {d : ℕ} (j : Fin d) :
     flipCoordIso j ⁻¹' evenParity d = oddParity d := by

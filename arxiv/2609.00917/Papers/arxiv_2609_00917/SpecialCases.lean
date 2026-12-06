@@ -13,6 +13,7 @@ module
 public import PaperLib.Geometry.Euclidean.RadicalAxis
 public import Mathlib.Geometry.Euclidean.Circumcenter
 public import Papers.arxiv_2609_00917.MobiusInvolution
+public import Papers.arxiv_2609_00917.TangentialQuadrilateral
 
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
@@ -51,7 +52,7 @@ counterclockwise quadrilateral `A_k = (1/2) |e_k| Im(\bar s_k u_k) > 0`, so `Im(
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex EuclideanGeometry Matrix
 open scoped ComplexConjugate EuclideanGeometry MatrixGroups OnePoint RealInnerProductSpace
@@ -103,339 +104,13 @@ private lemma complex_norm_sub_sq (z w : ℂ) :
 private lemma complex_star_mul_eq_norm_sq (z : ℂ) : z * star z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
   rw [Complex.star_def, Complex.mul_conj, normSq_eq_norm_sq, Complex.ofReal_pow]
 
-/-! ### Section 8.1: Tangential Quadrilaterals -/
-
-section Tangential
-
-/-- Unit directed edge vector `u_k = e_k / |e_k|` of a quadrilateral `Q`. -/
-noncomputable def unitEdgeDir (Q : Polygon ℂ 4) (k : Fin 4) : ℂ :=
-  edgeVec Q k / (‖edgeVec Q k‖ : ℂ)
-
-theorem unitEdgeDir_def (Q : Polygon ℂ 4) (k : Fin 4) :
-    unitEdgeDir Q k = edgeVec Q k / (‖edgeVec Q k‖ : ℂ) := rfl
-
-/-- If `edgeVec Q k ≠ 0`, `unitEdgeDir Q k` has unit norm. -/
-theorem norm_unitEdgeDir {Q : Polygon ℂ 4} {k : Fin 4} (he : edgeVec Q k ≠ 0) :
-    ‖unitEdgeDir Q k‖ = 1 := by
-  rw [unitEdgeDir_def, norm_div, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg _),
-    div_self (norm_ne_zero_iff.mpr he)]
-
-/-- If `edgeVec Q k ≠ 0`, `unitEdgeDir Q k * star (unitEdgeDir Q k) = 1`. -/
-theorem unitEdgeDir_mul_star {Q : Polygon ℂ 4} {k : Fin 4} (he : edgeVec Q k ≠ 0) :
-    unitEdgeDir Q k * star (unitEdgeDir Q k) = 1 := by
-  rw [complex_star_mul_eq_norm_sq, norm_unitEdgeDir he, one_pow, Complex.ofReal_one]
-
-/-- Algebraic corner inversion formula under the signed-distance convention `Im((Q k - c) *
-star (u k)) = r'`, matching `z_k = 2 i r' / (star u_k + star u_{k-1})` whenever consecutive edges
-are neither equal nor opposite. -/
-theorem tangential_corner_eq_of_signedDist {Q : Polygon ℂ 4} {c : ℂ} {r' : ℝ} {k : Fin 4}
-    (he0 : edgeVec Q k ≠ 0) (he1 : edgeVec Q (k - 1) ≠ 0)
-    (h1 : ((Q k - c) * star (unitEdgeDir Q k)).im = r')
-    (h2 : ((Q k - c) * star (unitEdgeDir Q (k - 1))).im = r')
-    (hne : unitEdgeDir Q k ≠ unitEdgeDir Q (k - 1))
-    (hsum : unitEdgeDir Q k + unitEdgeDir Q (k - 1) ≠ 0) :
-    Q k - c = (2 * Complex.I * (r' : ℂ)) /
-      (star (unitEdgeDir Q k) + star (unitEdgeDir Q (k - 1))) := by
-  set z := Q k - c; set u := unitEdgeDir Q k; set v := unitEdgeDir Q (k - 1)
-  have hu : u * star u = 1 := unitEdgeDir_mul_star he0
-  have hv : v * star v = 1 := unitEdgeDir_mul_star he1
-  have him_eq : ∀ w : ℂ, 2 * Complex.I * (w.im : ℂ) = w - star w := fun w ↦ by
-    apply Complex.ext <;> simp; ring
-  have heq1 : 2 * Complex.I * (r' : ℂ) = z * star u - star z * u := by
-    rw [← h1, him_eq]; simp only [star_mul, star_star]; ring
-  have heq2 : 2 * Complex.I * (r' : ℂ) = z * star v - star z * v := by
-    rw [← h2, him_eq]; simp only [star_mul, star_star]; ring
-  have hmul1 : 2 * Complex.I * (r' : ℂ) * star u = z * (star u) ^ 2 - star z := by
-    calc 2 * Complex.I * (r' : ℂ) * star u = (z * star u - star z * u) * star u := by rw [heq1]
-      _ = z * (star u) ^ 2 - star z * (u * star u) := by ring
-      _ = z * (star u) ^ 2 - star z := by rw [hu, mul_one]
-  have hmul2 : 2 * Complex.I * (r' : ℂ) * star v = z * (star v) ^ 2 - star z := by
-    calc 2 * Complex.I * (r' : ℂ) * star v = (z * star v - star z * v) * star v := by rw [heq2]
-      _ = z * (star v) ^ 2 - star z * (v * star v) := by ring
-      _ = z * (star v) ^ 2 - star z := by rw [hv, mul_one]
-  have hdiff_ne : star u - star v ≠ 0 :=
-    fun h0 ↦ hne (star_injective (sub_eq_zero.mp h0))
-  have hsum_ne : star u + star v ≠ 0 := fun h0 ↦ hsum (by
-    have := congrArg star h0; simpa [star_add] using this)
-  have hcancel : 2 * Complex.I * (r' : ℂ) = z * (star u + star v) :=
-    mul_right_cancel₀ hdiff_ne (by linear_combination hmul1 - hmul2)
-  exact (eq_div_iff hsum_ne).mpr hcancel.symm
-
-/-- A counterclockwise quadrilateral `Q : Polygon ℂ 4` is **tangential** with incenter `c` and
-positive inradius `r > 0` if all edges are nonzero and every corner satisfies the unit-normal
-incircle signed-distance equations `Im(star (Q k - c) * u_k) = r` and
-`Im(star (Q k - c) * u_{k-1}) = r`. -/
-structure IsTangential (Q : Polygon ℂ 4) (c : ℂ) (r : ℝ) : Prop where
-  radius_pos : 0 < r
-  edgeVec_ne_zero : ∀ k : Fin 4, edgeVec Q k ≠ 0
-  signedDist_curr : ∀ k : Fin 4, (star (Q k - c) * unitEdgeDir Q k).im = r
-  signedDist_prev : ∀ k : Fin 4, (star (Q k - c) * unitEdgeDir Q (k - 1)).im = r
-
-theorem isTangential_iff {Q : Polygon ℂ 4} {c : ℂ} {r : ℝ} :
-    IsTangential Q c r ↔
-      0 < r ∧ (∀ k : Fin 4, edgeVec Q k ≠ 0) ∧
-        (∀ k : Fin 4, (star (Q k - c) * unitEdgeDir Q k).im = r) ∧
-        (∀ k : Fin 4, (star (Q k - c) * unitEdgeDir Q (k - 1)).im = r) :=
-  ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4⟩, fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h1, h2, h3, h4⟩⟩
-
-/-- For any counterclockwise tangential quadrilateral, `2 * A_k(c) = ‖e_k‖ * r > 0`. -/
-theorem IsTangential.two_mul_triSignedArea {Q : Polygon ℂ 4} {c : ℂ} {r : ℝ}
-    (hT : IsTangential Q c r) (k : Fin 4) :
-    2 * triSignedArea Q c k = ‖edgeVec Q k‖ * r := by
-  have he := hT.edgeVec_ne_zero k
-  have hnorm : (‖edgeVec Q k‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr he)
-  have hedge : edgeVec Q k = (‖edgeVec Q k‖ : ℂ) * unitEdgeDir Q k := by
-    rw [unitEdgeDir_def, mul_div_cancel₀ _ hnorm]
-  rw [triSignedArea_def, spokeVec_def, spokeVec_def,
-    show Q (k + 1) - c = (Q k - c) + edgeVec Q k by rw [edgeVec_def]; ring]
-  have him0 : (star (Q k - c) * (Q k - c)).im = 0 := by
-    rw [Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_im]
-  rw [mul_add, Complex.add_im, him0, zero_add]
-  nth_rw 1 [hedge]
-  rw [show star (Q k - c) * ((‖edgeVec Q k‖ : ℂ) * unitEdgeDir Q k) =
-      (‖edgeVec Q k‖ : ℂ) * (star (Q k - c) * unitEdgeDir Q k) by ring,
-    Complex.im_ofReal_mul, hT.signedDist_curr k]
-  ring
-
-/-- The incenter of a tangential quadrilateral lies in `kernel Q`. -/
-theorem IsTangential.mem_kernel {Q : Polygon ℂ 4} {c : ℂ} {r : ℝ} (hT : IsTangential Q c r) :
-    c ∈ kernel Q := by
-  rw [mem_kernel_iff]
-  intro k
-  have h2 := hT.two_mul_triSignedArea k
-  have hpos : 0 < ‖edgeVec Q k‖ * r :=
-    mul_pos (norm_pos_iff.mpr (hT.edgeVec_ne_zero k)) hT.radius_pos
-  linarith
-
-/-- Consecutive unit edge vectors of a tangential quadrilateral are never opposite. -/
-theorem IsTangential.unitEdgeDir_add_prev_ne_zero {Q : Polygon ℂ 4} {c : ℂ} {r : ℝ}
-    (hT : IsTangential Q c r) (k : Fin 4) :
-    unitEdgeDir Q k + unitEdgeDir Q (k - 1) ≠ 0 := by
-  intro h0
-  have hprev : unitEdgeDir Q (k - 1) = -unitEdgeDir Q k := eq_neg_of_add_eq_zero_right h0
-  have hc1 := hT.signedDist_curr k; have hc2 := hT.signedDist_prev k
-  rw [hprev, mul_neg, Complex.neg_im, hc1] at hc2
-  linarith [hT.radius_pos]
-
-/-- Strict positive convexity implies consecutive unit edge directions are distinct. -/
-theorem IsTangential.unitEdgeDir_ne_prev_of_isStrictlyPosConvex {Q : Polygon ℂ 4} {c : ℂ} {r : ℝ}
-    (hT : IsTangential Q c r)
-    (hConv : (Q.map complexToPlane).IsStrictlyPosConvex stdPlaneOrientation) (k : Fin 4) :
-    unitEdgeDir Q k ≠ unitEdgeDir Q (k - 1) := by
-  intro heq
-  have hpos := hConv.areaForm_edgeVec_pos (k - 1)
-  have hrot : finRotate 4 (k - 1) = k := by fin_cases k <;> rfl
-  rw [hrot] at hpos
-  have harea : stdPlaneOrientation.areaForm ((Q.map complexToPlane).edgeVec (k - 1))
-      ((Q.map complexToPlane).edgeVec k) =
-      (star (edgeVec Q (k - 1)) * edgeVec Q k).im := by
-    simp only [Polygon.edgeVec_def, Polygon.map_apply, stdPlaneOrientation_areaForm_apply,
-      vsub_eq_sub, PiLp.sub_apply, complexToPlane_apply, Fin.isValue]
-    have hrot' : finRotate 4 k = k + 1 := by fin_cases k <;> rfl
-    have hsub : k - 1 + 1 = k := sub_add_cancel k 1
-    rw [hrot, hrot', edgeVec_def, edgeVec_def, hsub, Complex.star_def, Complex.mul_im,
-      Complex.conj_re, Complex.conj_im]
-    simp only [Complex.sub_re, Complex.sub_im, show ((1 : Fin 2) = 0) ↔ False by decide,
-      ite_true, ite_false]
-    ring
-  rw [harea] at hpos
-  have hedge1 : edgeVec Q (k - 1) = (‖edgeVec Q (k - 1)‖ : ℂ) * unitEdgeDir Q (k - 1) := by
-    rw [unitEdgeDir_def, mul_div_cancel₀ _
-      (Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr (hT.edgeVec_ne_zero (k - 1))))]
-  have hedge2 : edgeVec Q k = (‖edgeVec Q k‖ : ℂ) * unitEdgeDir Q k := by
-    rw [unitEdgeDir_def, mul_div_cancel₀ _
-      (Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr (hT.edgeVec_ne_zero k)))]
-  have him : (star (edgeVec Q (k - 1)) * edgeVec Q k).im = 0 := by
-    rw [hedge1, hedge2, heq, star_mul, Complex.star_def, Complex.conj_ofReal]
-    rw [show (starRingEnd ℂ (unitEdgeDir Q (k - 1)) * (‖edgeVec Q (k - 1)‖ : ℂ)) *
-        ((‖edgeVec Q k‖ : ℂ) * unitEdgeDir Q (k - 1)) =
-      ((‖edgeVec Q (k - 1)‖ * ‖edgeVec Q k‖ : ℝ) : ℂ) *
-        (starRingEnd ℂ (unitEdgeDir Q (k - 1)) * unitEdgeDir Q (k - 1)) by push_cast; ring]
-    rw [Complex.conj_mul', ← Complex.ofReal_pow, Complex.im_ofReal_mul, Complex.ofReal_im, mul_zero]
-  linarith
-
-/-- Explicit corner vector identity `Q k - c = -(2 i r) / (star u_k + star u_{k-1})`. -/
-theorem IsTangential.corner_eq {Q : Polygon ℂ 4} {c : ℂ} {r : ℝ} (hT : IsTangential Q c r)
-    {k : Fin 4} (hne : unitEdgeDir Q k ≠ unitEdgeDir Q (k - 1)) :
-    Q k - c = -(2 * Complex.I * (r : ℂ)) /
-      (star (unitEdgeDir Q k) + star (unitEdgeDir Q (k - 1))) := by
-  have hneg : ∀ j : Fin 4, ((Q k - c) * star (unitEdgeDir Q j)).im =
-      -(star (Q k - c) * unitEdgeDir Q j).im := fun j ↦ by
-    have hconj : star ((Q k - c) * star (unitEdgeDir Q j)) =
-        star (Q k - c) * unitEdgeDir Q j := by rw [star_mul, star_star, mul_comm]
-    rw [← hconj, Complex.star_def, Complex.conj_im, neg_neg]
-  have hres := tangential_corner_eq_of_signedDist (hT.edgeVec_ne_zero k)
-    (hT.edgeVec_ne_zero (k - 1)) (by rw [hneg k, hT.signedDist_curr k])
-    (by rw [hneg (k - 1), hT.signedDist_prev k]) hne (hT.unitEdgeDir_add_prev_ne_zero k)
-  simpa [Complex.ofReal_neg, mul_neg, neg_div] using hres
-
-/-- Alternating reciprocal sum `R(z) = ∑_k (-1)^k / (z_k - z)` vanishes iff `z` satisfies the
-fixed-point quadratic of `involutionMatrix Q`. -/
-theorem alternating_recip_eq_zero_iff_involution_quad {Q : Polygon ℂ 4} {z : ℂ}
-    (hne : ∀ k : Fin 4, Q k - z ≠ 0) :
-    (∑ k : Fin 4, ((-1 : ℂ) ^ (k : ℕ)) / (Q k - z) = 0) ↔
-      ((Q 1 - Q 2) + (Q 3 - Q 0)) * z ^ 2 -
-        2 * (Q 1 * (Q 3 - Q 0) + Q 0 * (Q 1 - Q 2)) * z +
-        (Q 1 * Q 2 * (Q 3 - Q 0) + Q 0 * Q 3 * (Q 1 - Q 2)) = 0 := by
-  have hsum : ∑ k : Fin 4, ((-1 : ℂ) ^ (k : ℕ)) / (Q k - z) =
-      ((Q 0 - z)⁻¹ - (Q 1 - z)⁻¹) + ((Q 2 - z)⁻¹ - (Q 3 - z)⁻¹) := by
-    rw [Fin.sum_univ_four]
-    simp only [Fin.val_zero, Fin.val_one, show (2 : Fin 4).val = 2 by rfl,
-      show (3 : Fin 4).val = 3 by rfl]
-    norm_num [one_div]; ring
-  have hprod : (Q 0 - z) * (Q 1 - z) * (Q 2 - z) * (Q 3 - z) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (mul_ne_zero (hne 0) (hne 1)) (hne 2)) (hne 3)
-  have hid : (((Q 0 - z)⁻¹ - (Q 1 - z)⁻¹) + ((Q 2 - z)⁻¹ - (Q 3 - z)⁻¹)) *
-      ((Q 0 - z) * (Q 1 - z) * (Q 2 - z) * (Q 3 - z)) =
-      ((Q 1 - Q 2) + (Q 3 - Q 0)) * z ^ 2 -
-        2 * (Q 1 * (Q 3 - Q 0) + Q 0 * (Q 1 - Q 2)) * z +
-        (Q 1 * Q 2 * (Q 3 - Q 0) + Q 0 * Q 3 * (Q 1 - Q 2)) := by
-    field_simp [hne 0, hne 1, hne 2, hne 3]; ring
-  rw [hsum]
-  exact ⟨fun h0 ↦ by rw [h0, zero_mul] at hid; exact hid.symm,
-    fun hq ↦ by rw [hq] at hid; exact (mul_eq_zero.mp hid).resolve_right hprod⟩
-
-/-- Telescoping cancellation proving `involutionGL hQ • (c : OnePoint ℂ) = c` for a tangential
-quadrilateral's incenter `c`. -/
-theorem IsTangential.involutionGL_fixedPoint {Q : Polygon ℂ 4} {c : ℂ} {r : ℝ}
-    (hQ : Function.Injective Q) (hT : IsTangential Q c r)
-    (hdir : ∀ k : Fin 4, unitEdgeDir Q k ≠ unitEdgeDir Q (k - 1)) :
-    involutionGL hQ • (c : OnePoint ℂ) = c := by
-  have hc_ker : c ∈ kernel Q := hT.mem_kernel
-  have hne : ∀ k : Fin 4, Q k - c ≠ 0 :=
-    spokeVec_ne_zero_of_triSignedArea_ne_zero (fun k ↦ (mem_kernel_iff.mp hc_ker k).ne')
-  rw [involutionGL_smul_coe_eq_self_iff, ← alternating_recip_eq_zero_iff_involution_quad hne]
-  have hr_ne : (2 * Complex.I * (r : ℂ)) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero two_ne_zero Complex.I_ne_zero)
-      (Complex.ofReal_ne_zero.mpr hT.radius_pos.ne')
-  have hterm : ∀ k : Fin 4, ((-1 : ℂ) ^ (k : ℕ)) / (Q k - c) =
-      -(2 * Complex.I * (r : ℂ))⁻¹ *
-        (((-1 : ℂ) ^ (k : ℕ)) * (star (unitEdgeDir Q k) + star (unitEdgeDir Q (k - 1)))) := by
-    intro k; rw [hT.corner_eq (hdir k)]; field_simp [hr_ne]
-  simp_rw [hterm, ← Finset.mul_sum]
-  have hsum_zero : ∑ k : Fin 4,
-      ((-1 : ℂ) ^ (k : ℕ)) * (star (unitEdgeDir Q k) + star (unitEdgeDir Q (k - 1))) = 0 := by
-    rw [Fin.sum_univ_four]
-    simp only [Fin.val_zero, Fin.val_one, show (2 : Fin 4).val = 2 by rfl,
-      show (3 : Fin 4).val = 3 by rfl, show (0 : Fin 4) - 1 = 3 by rfl,
-      show (1 : Fin 4) - 1 = 0 by rfl, show (2 : Fin 4) - 1 = 1 by rfl,
-      show (3 : Fin 4) - 1 = 2 by rfl]
-    norm_num; ring
-  rw [hsum_zero, mul_zero]
-
-/-- For a simple tangential quadrilateral `Q` with incenter `c`, `hopfDiff Q f c = 0`, and `c`
-minimizes `optEnergy Q · f` over `kernel Q` for every `f` (uniquely for non-affine `f`). -/
-theorem IsTangential.hopfDiff_eq_zero {Q : Polygon ℂ 4} {c : ℂ} {r : ℝ}
-    (hS : Q.IsSimple ℝ) (hT : IsTangential Q c r)
-    (hdir : ∀ k : Fin 4, unitEdgeDir Q k ≠ unitEdgeDir Q (k - 1)) (f : Fin 4 → ℝ) :
-    hopfDiff Q f c = 0 :=
-  hopfDiff_eq_zero_of_fixedPoint hS (hT.involutionGL_fixedPoint hS.injective hdir)
-    (fun k ↦ (mem_kernel_iff.mp hT.mem_kernel k).ne')
-    (cotWeightSum_pos_of_mem_kernel hT.mem_kernel).ne' f
-
-theorem IsTangential.optEnergy_min {Q : Polygon ℂ 4} {c : ℂ} {r : ℝ}
-    (hS : Q.IsSimple ℝ) (hT : IsTangential Q c r)
-    (hdir : ∀ k : Fin 4, unitEdgeDir Q k ≠ unitEdgeDir Q (k - 1)) (f : Fin 4 → ℝ) :
-    IsMinOn (fun z ↦ optEnergy Q z f) (kernel Q) c :=
-  fun _ hz ↦ optEnergy_min_of_fixedPoint_mem_kernel hS hT.mem_kernel
-    (hT.involutionGL_fixedPoint hS.injective hdir) f hz
-
-theorem IsTangential.optEnergy_strict_min_of_nonAffine {Q : Polygon ℂ 4} {c : ℂ} {r : ℝ}
-    (hS : Q.IsSimple ℝ) (hT : IsTangential Q c r)
-    (hdir : ∀ k : Fin 4, unitEdgeDir Q k ≠ unitEdgeDir Q (k - 1)) {f : Fin 4 → ℝ}
-    (hf : ¬ isAffineData Q f) {z : ℂ} (hz : z ∈ kernel Q) (hne : z ≠ c) :
-    optEnergy Q c f < optEnergy Q z f := by
-  have hmin := hT.optEnergy_min hS hdir f
-  by_contra hle
-  have hle' : optEnergy Q z f ≤ optEnergy Q c f := not_lt.mp hle
-  have hmid_mem : (1 / 2 : ℝ) • c + (1 / 2 : ℝ) • z ∈ kernel Q :=
-    convex_kernel Q hT.mem_kernel hz (by norm_num) (by norm_num) (by norm_num)
-  have hsc := (strictConvexOn_optEnergy hf).2 hT.mem_kernel hz hne.symm
-    (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
-  have hm : optEnergy Q c f ≤ optEnergy Q ((1 / 2 : ℝ) • c + (1 / 2 : ℝ) • z) f := hmin hmid_mem
-  simp only [smul_eq_mul] at hsc hm; linarith
-
-theorem IsTangential.optEnergy_min_of_isStrictlyPosConvex {Q : Polygon ℂ 4} {c : ℂ} {r : ℝ}
-    (hConv : (Q.map complexToPlane).IsStrictlyPosConvex stdPlaneOrientation)
-    (hT : IsTangential Q c r) (f : Fin 4 → ℝ) :
-    IsMinOn (fun z ↦ optEnergy Q z f) (kernel Q) c :=
-  hT.optEnergy_min ((Polygon.isSimple_map_iff complexToPlane_injective).mp hConv.isSimple)
-    (fun k ↦ hT.unitEdgeDir_ne_prev_of_isStrictlyPosConvex hConv k) f
-
-/-- Rational tangential right trapezoid `(1 - i, 1 + i, -1/3 + i, -3 - i)` circumscribing the
-unit circle (`c = 0`, `r = 1`). It is strictly convex, simple, and not a parallelogram. -/
-noncomputable def tangentialTrapezoid : Polygon ℂ 4 :=
-  ⟨![1 - Complex.I, 1 + Complex.I, (-1 / 3 : ℝ) + Complex.I, (-3 : ℝ) - Complex.I]⟩
-
-theorem tangentialTrapezoid_isStrictlyPosConvex :
-    (tangentialTrapezoid.map complexToPlane).IsStrictlyPosConvex stdPlaneOrientation := by
-  refine ⟨by norm_num, fun i k hki hkr ↦ ?_⟩
-  rw [Polygon.mem_openEdgeHalfPlane_iff, Polygon.edgeVec_def, Polygon.map_apply,
-    Polygon.map_apply, Polygon.map_apply, vsub_eq_sub, vsub_eq_sub,
-    stdPlaneOrientation_areaForm_apply]
-  simp only [finRotate_apply, PiLp.sub_apply, complexToPlane_apply]
-  fin_cases i <;> fin_cases k <;> simp_all [tangentialTrapezoid] <;> norm_num
-
-theorem tangentialTrapezoid_isSimple : tangentialTrapezoid.IsSimple ℝ :=
-  (Polygon.isSimple_map_iff complexToPlane_injective).mp
-    tangentialTrapezoid_isStrictlyPosConvex.isSimple
-
-theorem tangentialTrapezoid_not_isParallelogram : ¬ IsParallelogram tangentialTrapezoid := by
-  intro hp
-  have h := congrArg Complex.re ((isParallelogram_def _).mp hp)
-  simp [tangentialTrapezoid] at h; norm_num at h
-
-private lemma edgeVec_tangentialTrapezoid (k : Fin 4) :
-    edgeVec tangentialTrapezoid k =
-      ![2 * Complex.I, ((-4 / 3 : ℝ) : ℂ),
-        ((-8 / 3 : ℝ) : ℂ) + (-2 : ℝ) * Complex.I, ((4 : ℝ) : ℂ)] k := by
-  fin_cases k <;> dsimp <;>
-  · simp only [edgeVec_def, tangentialTrapezoid]
-    apply Complex.ext <;> simp <;> norm_num
-
-private lemma norm_edgeVec_tangentialTrapezoid (k : Fin 4) :
-    ‖edgeVec tangentialTrapezoid k‖ = ![2, 4 / 3, 10 / 3, 4] k := by
-  rw [edgeVec_tangentialTrapezoid]
-  fin_cases k <;> dsimp
-  · rw [Complex.norm_mul, Complex.norm_ofNat, Complex.norm_I, mul_one]
-  · rw [Complex.norm_real, Real.norm_of_nonpos (by norm_num)]; norm_num
-  · rw [Complex.norm_def, Complex.normSq_apply]
-    have hre : (((-8 / 3 : ℝ) : ℂ) + (-2 : ℝ) * Complex.I).re = -8 / 3 := by simp
-    have him : (((-8 / 3 : ℝ) : ℂ) + (-2 : ℝ) * Complex.I).im = -2 := by simp
-    rw [hre, him, show (-8 / 3 : ℝ) * (-8 / 3) + (-2) * (-2) = (10 / 3) ^ 2 by norm_num,
-      Real.sqrt_sq (by norm_num)]
-  · norm_num
-
-theorem tangentialTrapezoid_isTangential : IsTangential tangentialTrapezoid 0 1 := by
-  have he : ∀ k : Fin 4, edgeVec tangentialTrapezoid k ≠ 0 := fun k h0 ↦ by
-    have hn := norm_edgeVec_tangentialTrapezoid k
-    rw [h0, norm_zero] at hn
-    fin_cases k <;> norm_num at hn
-  have hdir : ∀ k : Fin 4, unitEdgeDir tangentialTrapezoid k =
-      ![Complex.I, -1, (-4 / 5 : ℝ) + (-3 / 5 : ℝ) * Complex.I, 1] k := fun k ↦ by
-    rw [unitEdgeDir_def, norm_edgeVec_tangentialTrapezoid k, edgeVec_tangentialTrapezoid k]
-    fin_cases k <;> dsimp <;>
-    · rw [div_eq_iff (by norm_num)]
-      apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im] <;> norm_num
-  refine ⟨by norm_num, he, fun k ↦ ?_, fun k ↦ ?_⟩ <;>
-  · rw [hdir]
-    fin_cases k <;> dsimp <;>
-    · simp only [tangentialTrapezoid, sub_zero, Complex.mul_im, Complex.conj_re, Complex.conj_im]
-      norm_num
-
-theorem tangentialTrapezoid_min_at_zero (f : Fin 4 → ℝ) :
-    IsMinOn (fun z ↦ optEnergy tangentialTrapezoid z f) (kernel tangentialTrapezoid) 0 :=
-  tangentialTrapezoid_isTangential.optEnergy_min_of_isStrictlyPosConvex
-    tangentialTrapezoid_isStrictlyPosConvex f
-
-end Tangential
-
 /-! ### Section 8.2: Cyclic Quadrilaterals, Hyperbolic Diagonals, and Circumcenter of Mass -/
 
 section Cyclic
 
 /-- Two Euclidean spheres `s₁, s₂` meet **orthogonally** when `dist s₁.center s₂.center ^ 2 =
 s₁.radius ^ 2 + s₂.radius ^ 2`. -/
+@[nolint defsWithUnderscore]
 def IsOrthogonalSpheres {P : Type*} [MetricSpace P] (s₁ s₂ : Sphere P) : Prop :=
   dist s₁.center s₂.center ^ 2 = s₁.radius ^ 2 + s₂.radius ^ 2
 
@@ -694,18 +369,34 @@ private lemma sphere_power_line_param {V P : Type*} [NormedAddCommGroup V]
   rw [Sphere.power, hq2, ha2, show 2 * t * inner ℝ (b -ᵥ a) (a -ᵥ s.center) =
     t * (2 * inner ℝ (b -ᵥ a) (a -ᵥ s.center)) by ring, hmid, dist_comm b a]; ring
 
-/-- Power-of-a-point identities `|O z*| |O z̃*| = R^2` and `|P z*| |P z̃*| = R^2 - |O P|^2`,
-betweenness ordering along the radical axis, and closed-form distances
-`(R/d)(R ± √(R^2 - d^2))` for the orthogonal-diagonal intersections of a cyclic quadrilateral. -/
-theorem dist_center_fixedPoints_eq {Γ γ₀₂ γ₁₃ : Sphere (EuclideanSpace ℝ (Fin 2))}
-    {z₀ z₁ z₂ z₃ P zStar zTilde : EuclideanSpace ℝ (Fin 2)}
-    (hR : 0 < Γ.radius) (hz0 : z₀ ∈ Γ) (hz1 : z₁ ∈ Γ) (hz2 : z₂ ∈ Γ) (hz3 : z₃ ∈ Γ)
-    (h02_ne : z₀ ≠ z₂) (h13_ne : z₁ ≠ z₃) (h01_ne : z₀ ≠ z₁) (h12_ne : z₁ ≠ z₂)
-    (horth02 : IsOrthogonalSpheres Γ γ₀₂) (horth13 : IsOrthogonalSpheres Γ γ₁₃)
-    (hz0' : z₀ ∈ γ₀₂) (hz2' : z₂ ∈ γ₀₂) (hz1' : z₁ ∈ γ₁₃) (hz3' : z₃ ∈ γ₁₃)
-    (hzStar02 : zStar ∈ γ₀₂) (hzStar13 : zStar ∈ γ₁₃)
-    (hzTilde02 : zTilde ∈ γ₀₂) (hzTilde13 : zTilde ∈ γ₁₃) (hz_ne : zStar ≠ zTilde)
-    (hP02 : P ∈ line[ℝ, z₀, z₂]) (hP13 : P ∈ line[ℝ, z₁, z₃])
+private lemma sbtw_of_line_param {z₀ v : EuclideanSpace ℝ (Fin 2)} (hv : v ≠ 0)
+    {tA tB tC : ℝ} (hAB : tA < tB) (hBC : tB < tC) :
+    Sbtw ℝ (tA • v +ᵥ z₀) (tB • v +ᵥ z₀) (tC • v +ᵥ z₀) := by
+  let u := (tB - tA) / (tC - tA)
+  have hu0 : 0 < u := div_pos (by linarith) (by linarith)
+  have hu1 : u < 1 := (div_lt_one (by linarith)).mpr (by linarith)
+  have hu_eq : (1 - u) * tA + u * tC = tB := by
+    dsimp [u]; field_simp [show tC - tA ≠ 0 by linarith]; ring
+  have hline : AffineMap.lineMap (tA • v +ᵥ z₀) (tC • v +ᵥ z₀) u = tB • v +ᵥ z₀ := by
+    rw [AffineMap.lineMap_apply_module, vadd_eq_add, vadd_eq_add]
+    calc (1 - u) • (tA • v + z₀) + u • (tC • v + z₀)
+        = ((1 - u) * tA + u * tC) • v + z₀ := by module
+      _ = tB • v + z₀ := by rw [hu_eq]
+  have hne : ∀ s t : ℝ, s ≠ t → s • v +ᵥ z₀ ≠ t • v +ᵥ z₀ := fun s t hst h ↦ by
+    have hv0 : (s - t) • v = 0 := by
+      rw [sub_smul]; exact sub_eq_zero.mpr (by simpa [vadd_eq_add] using h)
+    rcases smul_eq_zero.mp hv0 with h0 | h0
+    · exact hst (sub_eq_zero.mp h0)
+    · exact hv h0
+  exact ⟨⟨u, ⟨hu0.le, hu1.le⟩, hline⟩, hne tB tA hAB.ne', hne tB tC hBC.ne⟩
+
+private lemma dist_center_fixedPoints_of_one_orth_circle
+    {Γ γ : Sphere (EuclideanSpace ℝ (Fin 2))}
+    {P zStar zTilde : EuclideanSpace ℝ (Fin 2)}
+    (hR : 0 < Γ.radius) (horth : IsOrthogonalSpheres Γ γ)
+    (hzStar : zStar ∈ γ) (hzTilde : zTilde ∈ γ) (hz_ne : zStar ≠ zTilde)
+    (hO_line : Γ.center ∈ line[ℝ, zStar, zTilde]) (hP_line : P ∈ line[ℝ, zStar, zTilde])
+    (hP_radG : P ∈ Γ.radicalAxis γ)
     (hOP_pos : Γ.center ≠ P) (hOP_lt : dist Γ.center P < Γ.radius)
     (hle : dist Γ.center zStar ≤ dist Γ.center zTilde) :
     dist Γ.center zStar * dist Γ.center zTilde = Γ.radius ^ 2 ∧
@@ -716,30 +407,21 @@ theorem dist_center_fixedPoints_eq {Γ γ₀₂ γ₁₃ : Sphere (EuclideanSpac
     dist Γ.center zTilde =
       (Γ.radius / dist Γ.center P) *
         (Γ.radius + Real.sqrt (Γ.radius ^ 2 - dist Γ.center P ^ 2)) := by
-  have hc02 : Γ.center ≠ γ₀₂.center := horth02.center_ne hR
-  obtain ⟨_, hrad_zz, hO_rad, hP_rad⟩ := collinear_of_orthogonal_hyperbolic_diagonals
-    hR hz0 hz1 hz2 hz3 h02_ne h13_ne h01_ne h12_ne horth02 horth13
-    hz0' hz2' hz1' hz3' hzStar02 hzStar13 hzTilde02 hzTilde13 hz_ne hP02 hP13
-  have hO_line : Γ.center ∈ line[ℝ, zStar, zTilde] := hrad_zz ▸ hO_rad
-  have hP_line : P ∈ line[ℝ, zStar, zTilde] := hrad_zz ▸ hP_rad
-  have hr02_nn : 0 ≤ γ₀₂.radius := Sphere.radius_nonneg_of_mem hzStar02
-  have hpowO : γ₀₂.power Γ.center = Γ.radius ^ 2 := horth02.power_center_eq
-  have hleO : γ₀₂.radius ≤ dist Γ.center γ₀₂.center :=
-    (Sphere.power_nonneg_iff_radius_le_dist_center hr02_nn).mp (hpowO ▸ sq_nonneg _)
+  have hr_nn : 0 ≤ γ.radius := Sphere.radius_nonneg_of_mem hzStar
+  have hpowO : γ.power Γ.center = Γ.radius ^ 2 := horth.power_center_eq
+  have hleO : γ.radius ≤ dist Γ.center γ.center :=
+    (Sphere.power_nonneg_iff_radius_le_dist_center hr_nn).mp (hpowO ▸ sq_nonneg _)
   have hmulO : dist Γ.center zStar * dist Γ.center zTilde = Γ.radius ^ 2 := by
-    rw [Sphere.mul_dist_eq_power_of_radius_le_dist_center hr02_nn hO_line hzStar02 hzTilde02 hleO,
-      hpowO]
-  have hP_radG : P ∈ Γ.radicalAxis γ₀₂ := by
-    rwa [Sphere.radicalAxis_eq_affineSpan_of_mem_of_mem_of_ne hc02 hz0 hz0' hz2 hz2' h02_ne]
-  have hpowP : γ₀₂.power P = dist Γ.center P ^ 2 - Γ.radius ^ 2 := by
+    rw [Sphere.mul_dist_eq_power_of_radius_le_dist_center hr_nn hO_line hzStar hzTilde hleO, hpowO]
+  have hpowP : γ.power P = dist Γ.center P ^ 2 - Γ.radius ^ 2 := by
     rw [← Sphere.mem_radicalAxis_iff.mp hP_radG, Sphere.power, dist_comm P Γ.center]
-  have hpowP_neg : γ₀₂.power P < 0 := by
+  have hpowP_neg : γ.power P < 0 := by
     rw [hpowP, sub_neg]; exact pow_lt_pow_left₀ hOP_lt dist_nonneg two_ne_zero
-  have hleP : dist P γ₀₂.center ≤ γ₀₂.radius :=
-    (Sphere.power_nonpos_iff_dist_center_le_radius hr02_nn).mp hpowP_neg.le
+  have hleP : dist P γ.center ≤ γ.radius :=
+    (Sphere.power_nonpos_iff_dist_center_le_radius hr_nn).mp hpowP_neg.le
   have hmulP : dist P zStar * dist P zTilde = Γ.radius ^ 2 - dist Γ.center P ^ 2 := by
-    rw [Sphere.mul_dist_eq_neg_power_of_dist_center_le_radius hr02_nn hP_line hzStar02 hzTilde02
-      hleP, hpowP]; ring
+    rw [Sphere.mul_dist_eq_neg_power_of_dist_center_le_radius hr_nn hP_line hzStar hzTilde hleP,
+      hpowP]; ring
   obtain ⟨tP, htP⟩ := (vadd_left_mem_affineSpan_pair (k := ℝ)).mp (vsub_vadd P zStar ▸ hP_line)
   have hP_eq : P = tP • (zTilde -ᵥ zStar) +ᵥ zStar := by rw [htP, vsub_vadd]
   obtain ⟨tO, htO⟩ :=
@@ -747,31 +429,12 @@ theorem dist_center_fixedPoints_eq {Γ γ₀₂ γ₁₃ : Sphere (EuclideanSpac
   have hO_eq : Γ.center = tO • (zTilde -ᵥ zStar) +ᵥ zStar := by rw [htO, vsub_vadd]
   have hzz_sq : 0 < dist zStar zTilde ^ 2 := sq_pos_of_pos (dist_pos.mpr hz_ne)
   have htP_prod : tP * (tP - 1) < 0 := by
-    have hq := sphere_power_line_param hzStar02 hzTilde02 hP_eq; nlinarith
+    have hq := sphere_power_line_param hzStar hzTilde hP_eq; nlinarith
   have htP_0 : 0 < tP := by nlinarith
   have htP_1 : tP < 1 := by nlinarith
-  have hsbtw_zPz : Sbtw ℝ zStar P zTilde :=
-    ⟨⟨tP, ⟨htP_0.le, htP_1.le⟩, by simpa [AffineMap.lineMap_apply] using hP_eq.symm⟩,
-      fun h0 ↦ by
-        have h' : tP • (zTilde -ᵥ zStar) = 0 := by
-          have := congrArg (· -ᵥ zStar) h0
-          rw [hP_eq, vadd_vsub, vsub_self] at this; exact this
-        rcases smul_eq_zero.mp h' with h0' | h0'
-        · linarith
-        · exact hz_ne (vsub_eq_zero_iff_eq.mp h0').symm,
-      fun h1 ↦ by
-        have ht1 : tP = 1 := by
-          have : (tP - 1) • (zTilde -ᵥ zStar) = 0 := by
-            rw [vsub_eq_sub, sub_smul, one_smul]
-            have hh := congrArg (· -ᵥ zStar) (hP_eq.symm.trans h1)
-            rw [vadd_vsub, vsub_eq_sub] at hh; rw [hh, sub_self]
-          rcases smul_eq_zero.mp this with h | h
-          · linarith
-          · exact absurd (vsub_eq_zero_iff_eq.mp h).symm hz_ne
-        linarith⟩
   have htO_prod : 0 < tO * (tO - 1) := by
-    have hq := sphere_power_line_param hzStar02 hzTilde02 hO_eq
-    have : 0 < γ₀₂.power Γ.center := hpowO ▸ sq_pos_of_pos hR
+    have hq := sphere_power_line_param hzStar hzTilde hO_eq
+    have : 0 < γ.power Γ.center := hpowO ▸ sq_pos_of_pos hR
     nlinarith
   have htO_neg : tO < 0 := by
     have h1 : dist Γ.center zStar = |tO| * dist zStar zTilde := by
@@ -787,54 +450,16 @@ theorem dist_center_fixedPoints_eq {Γ γ₀₂ γ₁₃ : Sphere (EuclideanSpac
     rcases mul_pos_iff.mp htO_prod with ⟨h1', _⟩ | ⟨h1', _⟩
     · rw [abs_of_pos h1', abs_of_neg (by linarith)] at habs; linarith
     · exact h1'
+  have hv_ne : zTilde -ᵥ zStar ≠ 0 := fun h ↦ hz_ne (vsub_eq_zero_iff_eq.mp h).symm
+  have hsbtw_zPz : Sbtw ℝ zStar P zTilde := by
+    have h := sbtw_of_line_param (z₀ := zStar) hv_ne htP_0 htP_1
+    rwa [zero_smul, zero_vadd, one_smul, vsub_vadd, ← hP_eq] at h
   have hsbtw_OPz : Sbtw ℝ Γ.center P zTilde := by
-    let u := (tP - tO) / (1 - tO)
-    have hu0 : 0 < u := div_pos (by linarith) (by linarith)
-    have hu1 : u < 1 := (div_lt_one (by linarith)).mpr (by linarith)
-    have hu_eq : (1 - u) * tO + u = tP := by
-      dsimp [u]; field_simp [show 1 - tO ≠ 0 by linarith]; ring
-    have hP_line_O : AffineMap.lineMap Γ.center zTilde u = P := by
-      rw [AffineMap.lineMap_apply_module, hO_eq, hP_eq, vsub_eq_sub, vadd_eq_add, vadd_eq_add]
-      calc (1 - u) • (tO • (zTilde - zStar) + zStar) + u • zTilde
-          = ((1 - u) * tO + u) • (zTilde - zStar) + zStar := by module
-        _ = tP • (zTilde - zStar) + zStar := by rw [hu_eq]
-    have hPzT_ne : P ≠ zTilde := fun h ↦ by
-      have : (tP - 1) • (zTilde -ᵥ zStar) = 0 := by
-        rw [vsub_eq_sub, sub_smul, one_smul]
-        have hh := congrArg (· - zStar) (hP_eq.symm.trans h)
-        rw [vadd_eq_add, vsub_eq_sub] at hh
-        have hsub : tP • (zTilde - zStar) = zTilde - zStar := by simpa using hh
-        rw [hsub, sub_self]
-      rcases smul_eq_zero.mp this with h0 | h0
-      · linarith
-      · exact hz_ne (vsub_eq_zero_iff_eq.mp h0).symm
-    exact ⟨⟨u, ⟨hu0.le, hu1.le⟩, hP_line_O⟩, hOP_pos.symm, hPzT_ne⟩
+    have h := sbtw_of_line_param (z₀ := zStar) hv_ne (by linarith : tO < tP) htP_1
+    rwa [one_smul, vsub_vadd, ← hO_eq, ← hP_eq] at h
   have hsbtw_OzP : Sbtw ℝ Γ.center zStar P := by
-    let u := (-tO) / (tP - tO)
-    have hu0 : 0 < u := div_pos (by linarith) (by linarith)
-    have hu1 : u < 1 := (div_lt_one (by linarith)).mpr (by linarith)
-    have hu_eq : (1 - u) * tO + u * tP = 0 := by
-      dsimp [u]; field_simp [show tP - tO ≠ 0 by linarith]; ring
-    have hz_line_O : AffineMap.lineMap Γ.center P u = zStar := by
-      rw [AffineMap.lineMap_apply_module, hO_eq, hP_eq, vsub_eq_sub, vadd_eq_add, vadd_eq_add]
-      calc (1 - u) • (tO • (zTilde - zStar) + zStar) + u • (tP • (zTilde - zStar) + zStar)
-          = ((1 - u) * tO + u * tP) • (zTilde - zStar) + zStar := by module
-        _ = zStar := by rw [hu_eq, zero_smul, zero_add]
-    exact ⟨⟨u, ⟨hu0.le, hu1.le⟩, hz_line_O⟩,
-      fun h ↦ by
-        have h' : tO • (zTilde -ᵥ zStar) = 0 := by
-          have := congrArg (· -ᵥ zStar) h
-          rw [hO_eq, vadd_vsub, vsub_self] at this; exact this.symm
-        rcases smul_eq_zero.mp h' with h0 | h0
-        · linarith
-        · exact hz_ne (vsub_eq_zero_iff_eq.mp h0).symm,
-      fun h ↦ by
-        have h' : tP • (zTilde -ᵥ zStar) = 0 := by
-          have := congrArg (· -ᵥ zStar) h
-          rw [hP_eq, vadd_vsub, vsub_self] at this; exact this.symm
-        rcases smul_eq_zero.mp h' with h0 | h0
-        · linarith
-        · exact hz_ne (vsub_eq_zero_iff_eq.mp h0).symm⟩
+    have h := sbtw_of_line_param (z₀ := zStar) hv_ne htO_neg htP_0
+    rwa [zero_smul, zero_vadd, ← hO_eq, ← hP_eq] at h
   have hline_add : ∀ a b c : EuclideanSpace ℝ (Fin 2), Wbtw ℝ a b c →
       dist a b + dist b c = dist a c := fun a b c ⟨t, ⟨ht0, ht1⟩, ht⟩ ↦ by
     rw [← ht]
@@ -880,10 +505,574 @@ theorem dist_center_fixedPoints_eq {Γ γ₀₂ γ₁₃ : Sphere (EuclideanSpac
       linarith [show 2 * x ≤ x + y by linarith]
   exact ⟨hmulO, hmulP, hsbtw_zPz, hsbtw_OPz, hsbtw_OzP, hxx1, by linarith⟩
 
+/-- Power-of-a-point identities `|O z*| |O z̃*| = R^2` and `|P z*| |P z̃*| = R^2 - |O P|^2`,
+betweenness ordering along the radical axis, and closed-form distances
+`(R/d)(R ± √(R^2 - d^2))` for the orthogonal-diagonal intersections of a cyclic quadrilateral. -/
+theorem dist_center_fixedPoints_eq {Γ γ₀₂ γ₁₃ : Sphere (EuclideanSpace ℝ (Fin 2))}
+    {z₀ z₁ z₂ z₃ P zStar zTilde : EuclideanSpace ℝ (Fin 2)}
+    (hR : 0 < Γ.radius) (hz0 : z₀ ∈ Γ) (hz1 : z₁ ∈ Γ) (hz2 : z₂ ∈ Γ) (hz3 : z₃ ∈ Γ)
+    (h02_ne : z₀ ≠ z₂) (h13_ne : z₁ ≠ z₃) (h01_ne : z₀ ≠ z₁) (h12_ne : z₁ ≠ z₂)
+    (horth02 : IsOrthogonalSpheres Γ γ₀₂) (horth13 : IsOrthogonalSpheres Γ γ₁₃)
+    (hz0' : z₀ ∈ γ₀₂) (hz2' : z₂ ∈ γ₀₂) (hz1' : z₁ ∈ γ₁₃) (hz3' : z₃ ∈ γ₁₃)
+    (hzStar02 : zStar ∈ γ₀₂) (hzStar13 : zStar ∈ γ₁₃)
+    (hzTilde02 : zTilde ∈ γ₀₂) (hzTilde13 : zTilde ∈ γ₁₃) (hz_ne : zStar ≠ zTilde)
+    (hP02 : P ∈ line[ℝ, z₀, z₂]) (hP13 : P ∈ line[ℝ, z₁, z₃])
+    (hOP_pos : Γ.center ≠ P) (hOP_lt : dist Γ.center P < Γ.radius)
+    (hle : dist Γ.center zStar ≤ dist Γ.center zTilde) :
+    dist Γ.center zStar * dist Γ.center zTilde = Γ.radius ^ 2 ∧
+    dist P zStar * dist P zTilde = Γ.radius ^ 2 - dist Γ.center P ^ 2 ∧
+    Sbtw ℝ zStar P zTilde ∧ Sbtw ℝ Γ.center P zTilde ∧ Sbtw ℝ Γ.center zStar P ∧
+    dist Γ.center zStar =
+      (Γ.radius / dist Γ.center P) * (Γ.radius - Real.sqrt (Γ.radius ^ 2 - dist Γ.center P ^ 2)) ∧
+    dist Γ.center zTilde =
+      (Γ.radius / dist Γ.center P) *
+        (Γ.radius + Real.sqrt (Γ.radius ^ 2 - dist Γ.center P ^ 2)) := by
+  have hc02 : Γ.center ≠ γ₀₂.center := horth02.center_ne hR
+  obtain ⟨_, hrad_zz, hO_rad, hP_rad⟩ := collinear_of_orthogonal_hyperbolic_diagonals
+    hR hz0 hz1 hz2 hz3 h02_ne h13_ne h01_ne h12_ne horth02 horth13
+    hz0' hz2' hz1' hz3' hzStar02 hzStar13 hzTilde02 hzTilde13 hz_ne hP02 hP13
+  have hP_radG : P ∈ Γ.radicalAxis γ₀₂ := by
+    rwa [Sphere.radicalAxis_eq_affineSpan_of_mem_of_mem_of_ne hc02 hz0 hz0' hz2 hz2' h02_ne]
+  exact dist_center_fixedPoints_of_one_orth_circle hR horth02 hzStar02 hzTilde02 hz_ne
+    (hrad_zz ▸ hO_rad) (hrad_zz ▸ hP_rad) hP_radG hOP_pos hOP_lt hle
+
+private lemma exists_orthogonal_circle_of_chord {O a b : ℂ} {R : ℝ} (hR : 0 < R)
+    (ha : dist a O = R) (hb : dist b O = R) (hab : a ≠ b) (hnd : a + b ≠ 2 * O) :
+    ∃ o : ℂ, ∃ r : ℝ, 0 < r ∧ dist o O ^ 2 = R ^ 2 + r ^ 2 ∧ dist a o = r ∧ dist b o = r := by
+  set a' := a - O; set b' := b - O
+  have hna : ‖a'‖ = R := by simpa [a', Complex.dist_eq] using ha
+  have hnb : ‖b'‖ = R := by simpa [b', Complex.dist_eq] using hb
+  have hsum_ne : a' + b' ≠ 0 := fun h ↦ hnd (by linear_combination h)
+  have hdiff_ne : a' - b' ≠ 0 := sub_ne_zero.mpr (fun h ↦ hab (by linear_combination h))
+  have hsum_pos : 0 < ‖a' + b'‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hsum_ne)
+  have hdiff_pos : 0 < ‖a' - b'‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hdiff_ne)
+  have hpar : ‖a' + b'‖ ^ 2 + ‖a' - b'‖ ^ 2 = 4 * R ^ 2 := by
+    have h1 := complex_norm_sub_sq a' (-b'); have h2 := complex_norm_sub_sq a' b'
+    rw [sub_neg_eq_add, norm_neg, star_neg, neg_mul, Complex.neg_re] at h1
+    rw [hna, hnb] at h1 h2; linarith
+  set o' := 2 * a' * b' / (a' + b'); set o := O + o'
+  have ho_norm : ‖o'‖ ^ 2 = 4 * R ^ 4 / ‖a' + b'‖ ^ 2 := by
+    simp only [o', norm_div, norm_mul, Complex.norm_ofNat, hna, hnb, div_pow, mul_pow]; ring
+  have hr2_eq : ‖o'‖ ^ 2 - R ^ 2 = R ^ 2 * ‖a' - b'‖ ^ 2 / ‖a' + b'‖ ^ 2 := by
+    rw [ho_norm, div_sub' hsum_pos.ne']
+    congr 1; linear_combination -R ^ 2 * hpar
+  have hr2_pos : 0 < dist o O ^ 2 - R ^ 2 := by
+    have hdo : dist o O = ‖o'‖ := by simp [o]
+    rw [hdo, hr2_eq]; positivity
+  refine ⟨o, Real.sqrt (dist o O ^ 2 - R ^ 2), Real.sqrt_pos.mpr hr2_pos,
+    by rw [Real.sq_sqrt hr2_pos.le]; ring, ?_, ?_⟩
+  · have hda : dist a o = ‖a' - o'‖ := by rw [Complex.dist_eq]; congr 1; ring
+    have ha_sub : a' - o' = a' * (a' - b') / (a' + b') := by dsimp [o']; field_simp [hsum_ne]; ring
+    rw [hda, ha_sub, norm_div, norm_mul, hna, eq_comm,
+      Real.sqrt_eq_iff_eq_sq hr2_pos.le (by positivity)]
+    have hdo : dist o O = ‖o'‖ := by simp [o]
+    rw [hdo, hr2_eq, div_pow, mul_pow]
+  · have hdb : dist b o = ‖b' - o'‖ := by rw [Complex.dist_eq]; congr 1; ring
+    have hb_sub : b' - o' = -(b' * (a' - b')) / (a' + b') := by
+      dsimp [o']; field_simp [hsum_ne]; ring
+    rw [hdb, hb_sub, norm_div, norm_neg, norm_mul, hnb, eq_comm,
+      Real.sqrt_eq_iff_eq_sq hr2_pos.le (by positivity)]
+    have hdo : dist o O = ‖o'‖ := by simp [o]
+    rw [hdo, hr2_eq, div_pow, mul_pow]
+
+private lemma exists_two_inter_line_sphere {s : Sphere (EuclideanSpace ℝ (Fin 2))}
+    {a b P : EuclideanSpace ℝ (Fin 2)} (hab : a ≠ b) (hPa : P ∈ line[ℝ, a, b])
+    (hPs : dist P s.center < s.radius) :
+    ∃ w₁ w₂ : EuclideanSpace ℝ (Fin 2), w₁ ≠ w₂ ∧ w₁ ∈ s ∧ w₂ ∈ s ∧
+      w₁ ∈ line[ℝ, a, b] ∧ w₂ ∈ line[ℝ, a, b] := by
+  have hd_pos : 0 < dist b a := dist_pos.mpr hab.symm
+  let u : EuclideanSpace ℝ (Fin 2) := (1 / dist b a) • (b -ᵥ a)
+  have hu_norm : ‖u‖ = 1 := by
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (one_div_pos.mpr hd_pos),
+      ← dist_eq_norm_vsub (EuclideanSpace ℝ (Fin 2)) b a, one_div_mul_cancel hd_pos.ne']
+  let β : ℝ := ⟪u, P -ᵥ s.center⟫
+  have hrad_pos : 0 < s.radius ^ 2 - dist P s.center ^ 2 := by
+    nlinarith [dist_nonneg (x := P) (y := s.center), hPs]
+  let δ : ℝ := Real.sqrt (β ^ 2 + (s.radius ^ 2 - dist P s.center ^ 2))
+  have hδ_pos : 0 < δ := Real.sqrt_pos.mpr (by positivity)
+  have hδ_sq : δ ^ 2 = β ^ 2 + (s.radius ^ 2 - dist P s.center ^ 2) :=
+    Real.sq_sqrt (by positivity)
+  obtain ⟨tP, htP⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.mp hPa
+  have hmem : ∀ t : ℝ, (t • u +ᵥ P) ∈ line[ℝ, a, b] := fun t ↦ by
+    rw [mem_affineSpan_pair_iff_exists_lineMap_eq]
+    refine ⟨t * (1 / dist b a) + tP, ?_⟩
+    dsimp only [u]
+    rw [AffineMap.lineMap_apply_module, ← htP, AffineMap.lineMap_apply_module, vadd_eq_add,
+      vsub_eq_sub, smul_smul]
+    module
+  have hsph : ∀ t : ℝ, t ^ 2 + 2 * β * t + dist P s.center ^ 2 = s.radius ^ 2 →
+      (t • u +ᵥ P) ∈ s := fun t ht ↦ by
+    rw [EuclideanGeometry.mem_sphere, dist_eq_norm_vsub (EuclideanSpace ℝ (Fin 2)) _ s.center,
+      vadd_vsub_assoc]
+    have hsq : ‖t • u + (P -ᵥ s.center)‖ ^ 2 = s.radius ^ 2 := by
+      rw [norm_add_sq_real, real_inner_smul_left, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
+        hu_norm, one_pow, mul_one, ← dist_eq_norm_vsub (EuclideanSpace ℝ (Fin 2)) P s.center]
+      change t ^ 2 + 2 * (t * β) + dist P s.center ^ 2 = s.radius ^ 2; linarith
+    have hs_pos : 0 < s.radius := lt_of_le_of_lt dist_nonneg hPs
+    nlinarith [norm_nonneg (t • u + (P -ᵥ s.center))]
+  refine ⟨(-β - δ) • u +ᵥ P, (-β + δ) • u +ᵥ P, ?_,
+    hsph (-β - δ) (by linear_combination hδ_sq), hsph (-β + δ) (by linear_combination hδ_sq),
+    hmem _, hmem _⟩
+  intro heq
+  have hv := congrArg (· -ᵥ P) heq
+  rw [vadd_vsub, vadd_vsub, ← sub_eq_zero, ← sub_smul] at hv
+  rcases smul_eq_zero.mp hv with h0 | h0
+  · linarith
+  · rw [h0, norm_zero] at hu_norm; norm_num at hu_norm
+
+private lemma exists_two_inter_spheres_of_rad_lt {s₁ s₂ : Sphere (EuclideanSpace ℝ (Fin 2))}
+    {P : EuclideanSpace ℝ (Fin 2)} (hr₂ : 0 ≤ s₂.radius) (hc : s₁.center ≠ s₂.center)
+    (hP : P ∈ s₁.radicalAxis s₂) (hPs : dist P s₁.center < s₁.radius) :
+    ∃ w₁ w₂ : EuclideanSpace ℝ (Fin 2), w₁ ≠ w₂ ∧ w₁ ∈ s₁ ∧ w₂ ∈ s₁ ∧ w₁ ∈ s₂ ∧ w₂ ∈ s₂ := by
+  have hdim : Module.finrank ℝ (s₁.radicalAxis s₂).direction = 1 :=
+    Sphere.finrank_direction_radicalAxis_of_center_ne hc
+  have hnt : Nontrivial (s₁.radicalAxis s₂).direction := Module.nontrivial_of_finrank_eq_succ hdim
+  obtain ⟨v, hv0⟩ := exists_ne (0 : (s₁.radicalAxis s₂).direction)
+  have hv_ne : (v : EuclideanSpace ℝ (Fin 2)) ≠ 0 := fun h ↦ hv0 (Subtype.ext h)
+  have hb_ne : P ≠ (v : EuclideanSpace ℝ (Fin 2)) +ᵥ P := fun h ↦ by
+    have := congrArg (· -ᵥ P) h; rw [vsub_self, vadd_vsub] at this; exact hv_ne this.symm
+  have hb_mem : (v : EuclideanSpace ℝ (Fin 2)) +ᵥ P ∈ s₁.radicalAxis s₂ :=
+    AffineSubspace.vadd_mem_of_mem_direction v.2 hP
+  obtain ⟨w₁, w₂, hne, hw1s1, hw2s1, hw1l, hw2l⟩ :=
+    exists_two_inter_line_sphere hb_ne (left_mem_affineSpan_pair ℝ P _) hPs
+  have hle : line[ℝ, P, (v : EuclideanSpace ℝ (Fin 2)) +ᵥ P] ≤ s₁.radicalAxis s₂ :=
+    affineSpan_le.mpr (Set.pair_subset_iff.mpr ⟨hP, hb_mem⟩)
+  have hs2_mem : ∀ w ∈ s₁, w ∈ s₁.radicalAxis s₂ → w ∈ s₂ := fun w hw1 hwr ↦ by
+    have hpow : s₂.power w = 0 := by
+      rw [← Sphere.mem_radicalAxis_iff.mp hwr, Sphere.power, EuclideanGeometry.mem_sphere.mp hw1,
+        sub_self]
+    rw [EuclideanGeometry.mem_sphere]
+    exact (sq_eq_sq₀ dist_nonneg hr₂).mp (sub_eq_zero.mp (by simpa [Sphere.power] using hpow))
+  exact ⟨w₁, w₂, hne, hw1s1, hw2s1, hs2_mem w₁ hw1s1 (hle hw1l), hs2_mem w₂ hw2s1 (hle hw2l)⟩
+
+private lemma planeToComplex_surj (p : EuclideanSpace ℝ (Fin 2)) :
+    ∃ z : ℂ, complexToPlane z = p :=
+  ⟨⟨p 0, p 1⟩, by ext i; fin_cases i <;> simp⟩
+
+private lemma cyclic_diameter_inter_fixedPoint {Q : Polygon ℂ 4} (hQ : Function.Injective Q)
+    {O : ℂ} {R : ℝ} (hR : 0 < R) (hcyc : ∀ k : Fin 4, dist (Q k) O = R)
+    (hdiam : Q 0 + Q 2 = 2 * O) {o₁₃ : ℂ} {r₁₃ : ℝ}
+    (horth13 : dist o₁₃ O ^ 2 = R ^ 2 + r₁₃ ^ 2)
+    (hQ1 : dist (Q 1) o₁₃ = r₁₃) (hQ3 : dist (Q 3) o₁₃ = r₁₃)
+    {w : ℂ} (hw02 : complexToPlane w ∈ line[ℝ, complexToPlane (Q 0), complexToPlane (Q 2)])
+    (hw13 : dist w o₁₃ = r₁₃) :
+    involutionGL hQ • (w : OnePoint ℂ) = w := by
+  have he13 := complex_orth_circle_eq hR horth13 (hQ.ne (by decide)) (hcyc 1) (hcyc 3) hQ1 hQ3 hw13
+  obtain ⟨s, hs⟩ :=
+    mem_affineSpan_pair_iff_exists_lineMap_eq.mp (complexToPlane_affineSpan_pair.mp hw02)
+  set q₀ := Q 0 - O; set a := Q 1 - O; set b := Q 3 - O; set z := w - O
+  have hq2 : Q 2 - O = -q₀ := by linear_combination hdiam
+  have hz_eq : z = ((1 - 2 * s : ℝ) : ℂ) * q₀ := by
+    have hs' : w - O = ((1 - s : ℝ) : ℂ) * (Q 0 - O) + (s : ℂ) * (Q 2 - O) := by
+      have := congrArg (· - O) hs
+      rw [AffineMap.lineMap_apply_module, Complex.real_smul, Complex.real_smul] at this
+      push_cast at this ⊢; linear_combination -this
+    change w - O = _
+    rw [hs', hq2]; dsimp [q₀]; push_cast; ring
+  have hq0_norm : star q₀ * q₀ = ((R ^ 2 : ℝ) : ℂ) := by
+    rw [mul_comm, complex_star_mul_eq_norm_sq, ← Complex.dist_eq, hcyc 0, Complex.ofReal_pow]
+  have hstar_z : star z * q₀ ^ 2 = ((R ^ 2 : ℝ) : ℂ) * z := by
+    rw [hz_eq, star_mul, Complex.star_def, Complex.conj_ofReal]
+    calc star q₀ * ((1 - 2 * s : ℝ) : ℂ) * q₀ ^ 2
+        = ((1 - 2 * s : ℝ) : ℂ) * (star q₀ * q₀) * q₀ := by ring
+      _ = ((R ^ 2 : ℝ) : ℂ) * (((1 - 2 * s : ℝ) : ℂ) * q₀) := by rw [hq0_norm]; ring
+  have hmul := congrArg (· * q₀ ^ 2) he13
+  have hmul' : ((R ^ 2 : ℝ) : ℂ) * (z * ((a + b) * z - 2 * a * b)) =
+      ((R ^ 2 : ℝ) : ℂ) * (2 * z * q₀ ^ 2 - q₀ ^ 2 * (a + b)) := by
+    calc ((R ^ 2 : ℝ) : ℂ) * (z * ((a + b) * z - 2 * a * b))
+        = (star z * q₀ ^ 2) * ((a + b) * z - 2 * a * b) := by rw [hstar_z]; ring
+      _ = star z * ((a + b) * z - 2 * a * b) * q₀ ^ 2 := by ring
+      _ = (2 * (R ^ 2 : ℂ) * z - (R ^ 2 : ℂ) * (a + b)) * q₀ ^ 2 := hmul
+      _ = ((R ^ 2 : ℝ) : ℂ) * (2 * z * q₀ ^ 2 - q₀ ^ 2 * (a + b)) := by push_cast; ring
+  have hR2 : ((R ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (pow_ne_zero 2 hR.ne')
+  have hquad_z := mul_left_cancel₀ hR2 hmul'
+  rw [involutionGL_smul_coe_eq_self_iff]
+  have hQ2_val : Q 2 = 2 * O - Q 0 := by linear_combination hdiam
+  dsimp [a, b, q₀, z] at hquad_z
+  rw [hQ2_val]
+  linear_combination hquad_z
+
+private def rotPolygon (Q : Polygon ℂ 4) : Polygon ℂ 4 := ⟨fun k ↦ Q (k + 1)⟩
+
+private lemma rotPolygon_injective {Q : Polygon ℂ 4} (hQ : Function.Injective Q) :
+    Function.Injective (rotPolygon Q) := fun _ _ h ↦ add_right_cancel (hQ h)
+
+private lemma involutionGL_rotPolygon_smul {Q : Polygon ℂ 4} (hQ : Function.Injective Q)
+    (w : OnePoint ℂ) :
+    involutionGL (rotPolygon_injective hQ) • w = involutionGL hQ • w := by
+  have hpgl :
+      involutionPGL (polygonEmb (rotPolygon_injective hQ)) = involutionPGL (polygonEmb hQ) := by
+    refine (involutionPGL_unique fun k ↦ ?_).symm
+    change involutionPGL (polygonEmb hQ) • polygonEmb hQ (k + 1) = polygonEmb hQ (k + 2 + 1)
+    rw [involutionPGL_smul_apply, add_right_comm]
+  rw [← OnePoint.pglMk_smul, ← involutionPGL_eq_mk_involutionGL, hpgl,
+    involutionPGL_eq_mk_involutionGL, OnePoint.pglMk_smul]
+
+private lemma not_both_diameters_of_center_ne {Q : Polygon ℂ 4} (hQ : Function.Injective Q)
+    {O P : ℂ} {R : ℝ} (hcyc : ∀ k : Fin 4, dist (Q k) O = R)
+    (hP02 : complexToPlane P ∈ line[ℝ, complexToPlane (Q 0), complexToPlane (Q 2)])
+    (hP13 : complexToPlane P ∈ line[ℝ, complexToPlane (Q 1), complexToPlane (Q 3)])
+    (hOP : O ≠ P) : ¬ (Q 0 + Q 2 = 2 * O ∧ Q 1 + Q 3 = 2 * O) := by
+  rintro ⟨hd02, hd13⟩
+  have hO_line : ∀ {a b : ℂ}, a + b = 2 * O → complexToPlane P ∈ line[ℝ, complexToPlane a,
+      complexToPlane b] → ∃ u : ℝ, u ≠ 0 ∧ a - O = u • (P - O) := fun {a b} hab hPab ↦ by
+    obtain ⟨t, ht⟩ :=
+      mem_affineSpan_pair_iff_exists_lineMap_eq.mp (complexToPlane_affineSpan_pair.mp hPab)
+    have ht' : (1 - t) • (a - O) + t • (b - O) = P - O := by
+      rw [AffineMap.lineMap_apply_module] at ht
+      rw [← ht]; module
+    have hb : b - O = -(a - O) := eq_neg_of_add_eq_zero_left (by linear_combination hab)
+    have hPO : P - O = (1 - 2 * t) • (a - O) := by
+      rw [← ht', hb, smul_neg]
+      module
+    have hne0 : (1 - 2 * t : ℝ) ≠ 0 := fun h0 ↦ hOP.symm (sub_eq_zero.mp (by
+      rw [hPO, h0, zero_smul]))
+    refine ⟨(1 - 2 * t)⁻¹, inv_ne_zero hne0, ?_⟩
+    rw [hPO, smul_smul, inv_mul_cancel₀ hne0, one_smul]
+  obtain ⟨u0, hu0_ne, hu0⟩ := hO_line hd02 hP02
+  obtain ⟨u1, _, hu1⟩ := hO_line hd13 hP13
+  have hQ1_mem : complexToPlane (Q 1) ∈ line[ℝ, complexToPlane (Q 0), complexToPlane (Q 2)] := by
+    rw [complexToPlane_affineSpan_pair, mem_affineSpan_pair_iff_exists_lineMap_eq]
+    refine ⟨(u0 - u1) / (2 * u0), ?_⟩
+    have hQ2 : Q 2 - O = -(Q 0 - O) := eq_neg_of_add_eq_zero_left (by linear_combination hd02)
+    have hcoeff : (1 - (u0 - u1) / (2 * u0)) * u0 + ((u0 - u1) / (2 * u0)) * (-u0) = u1 := by
+      field_simp [hu0_ne]; ring
+    rw [AffineMap.lineMap_apply_module]
+    have hdiff : (1 - (u0 - u1) / (2 * u0)) • Q 0 + ((u0 - u1) / (2 * u0)) • Q 2 - O =
+        Q 1 - O := by
+      calc (1 - (u0 - u1) / (2 * u0)) • Q 0 + ((u0 - u1) / (2 * u0)) • Q 2 - O
+          = (1 - (u0 - u1) / (2 * u0)) • (Q 0 - O) +
+              ((u0 - u1) / (2 * u0)) • (Q 2 - O) := by module
+        _ = ((1 - (u0 - u1) / (2 * u0)) * u0 + ((u0 - u1) / (2 * u0)) * (-u0)) •
+              (P - O) := by rw [hQ2, hu0, smul_neg, smul_smul, smul_smul]; module
+        _ = Q 1 - O := by rw [hcoeff, hu1]
+    exact sub_left_inj.mp hdiff
+  have hcol : Collinear ℝ
+      ({complexToPlane (Q 1), complexToPlane (Q 0), complexToPlane (Q 2)} :
+        Set (EuclideanSpace ℝ (Fin 2))) :=
+    collinear_insert_of_mem_affineSpan_pair hQ1_mem
+  let Γ : Sphere (EuclideanSpace ℝ (Fin 2)) := ⟨complexToPlane O, R⟩
+  have hmem : ∀ k : Fin 4, complexToPlane (Q k) ∈ Γ := fun k ↦ by
+    rw [EuclideanGeometry.mem_sphere, complexToPlane_dist, hcyc k]
+  exact not_collinear_of_mem_sphere (hmem 1) (hmem 0) (hmem 2)
+    (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h))
+    (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h))
+    (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h)) hcol
+
+/-- Existence of finite orthogonal hyperbolic-diagonal circles `γ₀₂, γ₁₃` for any cyclic
+quadrilateral whose diagonals are not diameters. -/
+theorem cyclic_exists_orthogonal_hyperbolic_diagonals {Q : Polygon ℂ 4} (hQ : Function.Injective Q)
+    {O : ℂ} {R : ℝ} (hR : 0 < R) (hcyc : ∀ k : Fin 4, dist (Q k) O = R)
+    (h02 : Q 0 + Q 2 ≠ 2 * O) (h13 : Q 1 + Q 3 ≠ 2 * O) :
+    ∃ γ₀₂ γ₁₃ : Sphere (EuclideanSpace ℝ (Fin 2)),
+      0 < γ₀₂.radius ∧ 0 < γ₁₃.radius ∧
+      IsOrthogonalSpheres ⟨complexToPlane O, R⟩ γ₀₂ ∧
+      IsOrthogonalSpheres ⟨complexToPlane O, R⟩ γ₁₃ ∧
+      complexToPlane (Q 0) ∈ γ₀₂ ∧ complexToPlane (Q 2) ∈ γ₀₂ ∧
+      complexToPlane (Q 1) ∈ γ₁₃ ∧ complexToPlane (Q 3) ∈ γ₁₃ := by
+  obtain ⟨o₀₂, r₀₂, hr02, ho02, hQ0, hQ2⟩ :=
+    exists_orthogonal_circle_of_chord hR (hcyc 0) (hcyc 2) (hQ.ne (by decide)) h02
+  obtain ⟨o₁₃, r₁₃, hr13, ho13, hQ1, hQ3⟩ :=
+    exists_orthogonal_circle_of_chord hR (hcyc 1) (hcyc 3) (hQ.ne (by decide)) h13
+  refine ⟨⟨complexToPlane o₀₂, r₀₂⟩, ⟨complexToPlane o₁₃, r₁₃⟩, hr02, hr13, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [isOrthogonalSpheres_def, complexToPlane_dist, dist_comm]; exact ho02
+  · rw [isOrthogonalSpheres_def, complexToPlane_dist, dist_comm]; exact ho13
+  · rw [EuclideanGeometry.mem_sphere, complexToPlane_dist]; exact hQ0
+  · rw [EuclideanGeometry.mem_sphere, complexToPlane_dist]; exact hQ2
+  · rw [EuclideanGeometry.mem_sphere, complexToPlane_dist]; exact hQ1
+  · rw [EuclideanGeometry.mem_sphere, complexToPlane_dist]; exact hQ3
+
+private lemma cyclic_one_diam_fixedPoints {Q : Polygon ℂ 4} (hQ : Function.Injective Q)
+    {O P : ℂ} {R : ℝ} (hR : 0 < R) (hcyc : ∀ k : Fin 4, dist (Q k) O = R)
+    (hd02 : Q 0 + Q 2 = 2 * O) (hnd13 : Q 1 + Q 3 ≠ 2 * O)
+    (hP02 : complexToPlane P ∈ line[ℝ, complexToPlane (Q 0), complexToPlane (Q 2)])
+    (hP13 : complexToPlane P ∈ line[ℝ, complexToPlane (Q 1), complexToPlane (Q 3)])
+    (hOP_pos : O ≠ P) (hOP_lt : dist O P < R) :
+    ∃ zStar zTilde : ℂ, zStar ≠ zTilde ∧
+      involutionGL hQ • (zStar : OnePoint ℂ) = zStar ∧
+      involutionGL hQ • (zTilde : OnePoint ℂ) = zTilde ∧
+      dist O zStar ≤ dist O zTilde ∧
+      Collinear ℝ ({complexToPlane O, complexToPlane P, complexToPlane zStar,
+        complexToPlane zTilde} : Set (EuclideanSpace ℝ (Fin 2))) ∧
+      dist O zStar * dist O zTilde = R ^ 2 ∧
+      dist P zStar * dist P zTilde = R ^ 2 - dist O P ^ 2 ∧
+      Sbtw ℝ (complexToPlane zStar) (complexToPlane P) (complexToPlane zTilde) ∧
+      Sbtw ℝ (complexToPlane O) (complexToPlane P) (complexToPlane zTilde) ∧
+      Sbtw ℝ (complexToPlane O) (complexToPlane zStar) (complexToPlane P) ∧
+      dist O zStar = (R / dist O P) * (R - Real.sqrt (R ^ 2 - dist O P ^ 2)) ∧
+      dist O zTilde = (R / dist O P) * (R + Real.sqrt (R ^ 2 - dist O P ^ 2)) := by
+  obtain ⟨o₁₃, r₁₃, hr13, ho13, hQ1, hQ3⟩ :=
+    exists_orthogonal_circle_of_chord hR (hcyc 1) (hcyc 3) (hQ.ne (by decide)) hnd13
+  let Γ : Sphere (EuclideanSpace ℝ (Fin 2)) := ⟨complexToPlane O, R⟩
+  let γ₁₃ : Sphere (EuclideanSpace ℝ (Fin 2)) := ⟨complexToPlane o₁₃, r₁₃⟩
+  have horth13 : IsOrthogonalSpheres Γ γ₁₃ := by
+    rw [isOrthogonalSpheres_def, complexToPlane_dist, dist_comm]; exact ho13
+  have hc13 : Γ.center ≠ γ₁₃.center := horth13.center_ne hR
+  have hQ1Γ : complexToPlane (Q 1) ∈ Γ := by
+    rw [EuclideanGeometry.mem_sphere, complexToPlane_dist]; exact hcyc 1
+  have hQ3Γ : complexToPlane (Q 3) ∈ Γ := by
+    rw [EuclideanGeometry.mem_sphere, complexToPlane_dist]; exact hcyc 3
+  have hQ1γ : complexToPlane (Q 1) ∈ γ₁₃ := by
+    rw [EuclideanGeometry.mem_sphere, complexToPlane_dist]; exact hQ1
+  have hQ3γ : complexToPlane (Q 3) ∈ γ₁₃ := by
+    rw [EuclideanGeometry.mem_sphere, complexToPlane_dist]; exact hQ3
+  have hPrad : complexToPlane P ∈ Γ.radicalAxis γ₁₃ := by
+    rw [Sphere.radicalAxis_eq_affineSpan_of_mem_of_mem_of_ne hc13 hQ1Γ hQ1γ hQ3Γ hQ3γ
+      (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h))]
+    exact hP13
+  have hpowP : γ₁₃.power (complexToPlane P) < 0 := by
+    rw [← Sphere.mem_radicalAxis_iff.mp hPrad, Sphere.power, complexToPlane_dist, dist_comm P O,
+      sub_neg]
+    exact pow_lt_pow_left₀ hOP_lt dist_nonneg two_ne_zero
+  have hPdist : dist (complexToPlane P) γ₁₃.center < γ₁₃.radius := by
+    rw [← Sphere.power_neg_iff_dist_center_lt_radius hr13.le]; exact hpowP
+  obtain ⟨w₁, w₂, hw_ne, hw1γ, hw2γ, hw1l, hw2l⟩ := exists_two_inter_line_sphere
+    (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h)) hP02 hPdist
+  obtain ⟨u₁, hu₁⟩ := planeToComplex_surj w₁
+  obtain ⟨u₂, hu₂⟩ := planeToComplex_surj w₂
+  subst hu₁ hu₂
+  have hu_ne : u₁ ≠ u₂ := fun h ↦ hw_ne (congrArg complexToPlane h)
+  have hu1_fix := cyclic_diameter_inter_fixedPoint hQ hR hcyc hd02 ho13 hQ1 hQ3 hw1l
+    (by simpa [γ₁₃, EuclideanGeometry.mem_sphere, complexToPlane_dist] using hw1γ)
+  have hu2_fix := cyclic_diameter_inter_fixedPoint hQ hR hcyc hd02 ho13 hQ1 hQ3 hw2l
+    (by simpa [γ₁₃, EuclideanGeometry.mem_sphere, complexToPlane_dist] using hw2γ)
+  have hO_span : complexToPlane O ∈ line[ℝ, complexToPlane (Q 0), complexToPlane (Q 2)] := by
+    rw [complexToPlane_affineSpan_pair, mem_affineSpan_pair_iff_exists_lineMap_eq]
+    refine ⟨1 / 2, ?_⟩
+    rw [AffineMap.lineMap_apply_module, Complex.real_smul, Complex.real_smul]
+    push_cast; linear_combination hd02 / 2
+  have h_orient : ∀ zS zT : ℂ, zS ≠ zT →
+      involutionGL hQ • (zS : OnePoint ℂ) = zS → involutionGL hQ • (zT : OnePoint ℂ) = zT →
+      complexToPlane zS ∈ γ₁₃ → complexToPlane zT ∈ γ₁₃ →
+      complexToPlane zS ∈ line[ℝ, complexToPlane (Q 0), complexToPlane (Q 2)] →
+      complexToPlane zT ∈ line[ℝ, complexToPlane (Q 0), complexToPlane (Q 2)] →
+      dist O zS ≤ dist O zT →
+      ∃ zStar zTilde : ℂ, zStar ≠ zTilde ∧
+        involutionGL hQ • (zStar : OnePoint ℂ) = zStar ∧
+        involutionGL hQ • (zTilde : OnePoint ℂ) = zTilde ∧
+        dist O zStar ≤ dist O zTilde ∧
+        Collinear ℝ ({complexToPlane O, complexToPlane P, complexToPlane zStar,
+          complexToPlane zTilde} : Set (EuclideanSpace ℝ (Fin 2))) ∧
+        dist O zStar * dist O zTilde = R ^ 2 ∧
+        dist P zStar * dist P zTilde = R ^ 2 - dist O P ^ 2 ∧
+        Sbtw ℝ (complexToPlane zStar) (complexToPlane P) (complexToPlane zTilde) ∧
+        Sbtw ℝ (complexToPlane O) (complexToPlane P) (complexToPlane zTilde) ∧
+        Sbtw ℝ (complexToPlane O) (complexToPlane zStar) (complexToPlane P) ∧
+        dist O zStar = (R / dist O P) * (R - Real.sqrt (R ^ 2 - dist O P ^ 2)) ∧
+        dist O zTilde = (R / dist O P) * (R + Real.sqrt (R ^ 2 - dist O P ^ 2)) := by
+    intro zS zT hzST hzS_fix hzT_fix hzSγ hzTγ hzSl hzTl hle
+    have h_mem_zz : ∀ {w : ℂ},
+        complexToPlane w ∈ line[ℝ, complexToPlane (Q 0), complexToPlane (Q 2)] →
+        complexToPlane w ∈ line[ℝ, complexToPlane zS, complexToPlane zT] := fun {w} hw ↦ by
+      obtain ⟨s₁, hs1⟩ :=
+        mem_affineSpan_pair_iff_exists_lineMap_eq.mp (complexToPlane_affineSpan_pair.mp hzSl)
+      obtain ⟨s₂, hs2⟩ :=
+        mem_affineSpan_pair_iff_exists_lineMap_eq.mp (complexToPlane_affineSpan_pair.mp hzTl)
+      obtain ⟨s, hs⟩ :=
+        mem_affineSpan_pair_iff_exists_lineMap_eq.mp (complexToPlane_affineSpan_pair.mp hw)
+      have hs12 : s₂ - s₁ ≠ 0 := fun h0 ↦ hzST (by rw [← hs1, ← hs2, sub_eq_zero.mp h0])
+      rw [complexToPlane_affineSpan_pair, mem_affineSpan_pair_iff_exists_lineMap_eq]
+      refine ⟨(s - s₁) / (s₂ - s₁), ?_⟩
+      rw [← hs1, ← hs2, ← hs]
+      simp only [AffineMap.lineMap_apply_module]
+      have hc1 : (1 - (s - s₁) / (s₂ - s₁)) * (1 - s₁) + (s - s₁) / (s₂ - s₁) * (1 - s₂) =
+          1 - s := by field_simp [hs12]; ring
+      have hc2 : (1 - (s - s₁) / (s₂ - s₁)) * s₁ + (s - s₁) / (s₂ - s₁) * s₂ = s := by
+        field_simp [hs12]; ring
+      calc (1 - (s - s₁) / (s₂ - s₁)) • ((1 - s₁) • Q 0 + s₁ • Q 2) +
+            ((s - s₁) / (s₂ - s₁)) • ((1 - s₂) • Q 0 + s₂ • Q 2)
+          = ((1 - (s - s₁) / (s₂ - s₁)) * (1 - s₁) + (s - s₁) / (s₂ - s₁) * (1 - s₂)) • Q 0 +
+              ((1 - (s - s₁) / (s₂ - s₁)) * s₁ + (s - s₁) / (s₂ - s₁) * s₂) • Q 2 := by module
+        _ = (1 - s) • Q 0 + s • Q 2 := by rw [hc1, hc2]
+    have hO_zz : Γ.center ∈ line[ℝ, complexToPlane zS, complexToPlane zT] :=
+      h_mem_zz hO_span
+    have hP_zz : complexToPlane P ∈ line[ℝ, complexToPlane zS, complexToPlane zT] :=
+      h_mem_zz hP02
+    have hcol : Collinear ℝ ({complexToPlane O, complexToPlane P, complexToPlane zS,
+        complexToPlane zT} : Set (EuclideanSpace ℝ (Fin 2))) :=
+      collinear_insert_insert_of_mem_affineSpan_pair hO_zz hP_zz
+    obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := dist_center_fixedPoints_of_one_orth_circle hR horth13
+      hzSγ hzTγ (fun h ↦ hzST (complexToPlane_injective h)) hO_zz hP_zz hPrad
+      (fun h ↦ hOP_pos (complexToPlane_injective h))
+      (by simpa [Γ, complexToPlane_dist] using hOP_lt)
+      (by simpa [Γ, complexToPlane_dist] using hle)
+    exact ⟨zS, zT, hzST, hzS_fix, hzT_fix, hle, hcol,
+      by simpa [Γ, complexToPlane_dist] using h1,
+      by simpa [Γ, complexToPlane_dist] using h2,
+      h3, h4, h5,
+      by simpa [Γ, complexToPlane_dist] using h6,
+      by simpa [Γ, complexToPlane_dist] using h7⟩
+  rcases le_total (dist O u₁) (dist O u₂) with hle | hle
+  · exact h_orient u₁ u₂ hu_ne hu1_fix hu2_fix hw1γ hw2γ hw1l hw2l hle
+  · exact h_orient u₂ u₁ hu_ne.symm hu2_fix hu1_fix hw2γ hw1γ hw2l hw1l hle
+
+/-- Unconditional Lemma 7 and Proposition 9 for cyclic quadrilaterals whose diagonals intersect
+strictly inside the circumcircle away from `O`, covering both the general case (via constructed
+orthogonal circles `γ₀₂, γ₁₃`) and the diameter-diagonal edge case. -/
+theorem cyclic_collinear_and_dist_center_fixedPoints_eq {Q : Polygon ℂ 4}
+    (hQ : Function.Injective Q) {O P : ℂ} {R : ℝ} (hR : 0 < R)
+    (hcyc : ∀ k : Fin 4, dist (Q k) O = R)
+    (hP02 : complexToPlane P ∈ line[ℝ, complexToPlane (Q 0), complexToPlane (Q 2)])
+    (hP13 : complexToPlane P ∈ line[ℝ, complexToPlane (Q 1), complexToPlane (Q 3)])
+    (hOP_pos : O ≠ P) (hOP_lt : dist O P < R) :
+    ∃ zStar zTilde : ℂ, zStar ≠ zTilde ∧
+      involutionGL hQ • (zStar : OnePoint ℂ) = zStar ∧
+      involutionGL hQ • (zTilde : OnePoint ℂ) = zTilde ∧
+      dist O zStar ≤ dist O zTilde ∧
+      Collinear ℝ ({complexToPlane O, complexToPlane P, complexToPlane zStar,
+        complexToPlane zTilde} : Set (EuclideanSpace ℝ (Fin 2))) ∧
+      dist O zStar * dist O zTilde = R ^ 2 ∧
+      dist P zStar * dist P zTilde = R ^ 2 - dist O P ^ 2 ∧
+      Sbtw ℝ (complexToPlane zStar) (complexToPlane P) (complexToPlane zTilde) ∧
+      Sbtw ℝ (complexToPlane O) (complexToPlane P) (complexToPlane zTilde) ∧
+      Sbtw ℝ (complexToPlane O) (complexToPlane zStar) (complexToPlane P) ∧
+      dist O zStar = (R / dist O P) * (R - Real.sqrt (R ^ 2 - dist O P ^ 2)) ∧
+      dist O zTilde = (R / dist O P) * (R + Real.sqrt (R ^ 2 - dist O P ^ 2)) := by
+  by_cases hd02 : Q 0 + Q 2 = 2 * O
+  · have hnd13 : Q 1 + Q 3 ≠ 2 * O := fun h ↦
+      not_both_diameters_of_center_ne hQ hcyc hP02 hP13 hOP_pos ⟨hd02, h⟩
+    exact cyclic_one_diam_fixedPoints hQ hR hcyc hd02 hnd13 hP02 hP13 hOP_pos hOP_lt
+  · by_cases hd13 : Q 1 + Q 3 = 2 * O
+    · have hnd_rot : rotPolygon Q 1 + rotPolygon Q 3 ≠ 2 * O := by
+        change Q 2 + Q 0 ≠ 2 * O; rwa [add_comm]
+      have hP_rot : complexToPlane P ∈
+          line[ℝ, complexToPlane (rotPolygon Q 1), complexToPlane (rotPolygon Q 3)] := by
+        change complexToPlane P ∈ line[ℝ, complexToPlane (Q 2), complexToPlane (Q 0)]
+        rwa [Set.pair_comm] at hP02
+      obtain ⟨zStar, zTilde, hz_ne, hzS_fix, hzT_fix, hle, hcol, hmO, hmP, hs1, hs2, hs3,
+        hdS, hdT⟩ := cyclic_one_diam_fixedPoints (rotPolygon_injective hQ) hR
+        (fun k ↦ hcyc (k + 1)) hd13 hnd_rot
+        (by simpa [rotPolygon] using hP13) hP_rot hOP_pos hOP_lt
+      exact ⟨zStar, zTilde, hz_ne,
+        by rwa [← involutionGL_rotPolygon_smul hQ],
+        by rwa [← involutionGL_rotPolygon_smul hQ],
+        hle, hcol, hmO, hmP, hs1, hs2, hs3, hdS, hdT⟩
+    · obtain ⟨o₀₂, r₀₂, hr02, ho02, hQ0, hQ2⟩ :=
+        exists_orthogonal_circle_of_chord hR (hcyc 0) (hcyc 2) (hQ.ne (by decide)) hd02
+      obtain ⟨o₁₃, r₁₃, hr13, ho13, hQ1, hQ3⟩ :=
+        exists_orthogonal_circle_of_chord hR (hcyc 1) (hcyc 3) (hQ.ne (by decide)) hd13
+      let Γ : Sphere (EuclideanSpace ℝ (Fin 2)) := ⟨complexToPlane O, R⟩
+      let γ₀₂ : Sphere (EuclideanSpace ℝ (Fin 2)) := ⟨complexToPlane o₀₂, r₀₂⟩
+      let γ₁₃ : Sphere (EuclideanSpace ℝ (Fin 2)) := ⟨complexToPlane o₁₃, r₁₃⟩
+      have horth02 : IsOrthogonalSpheres Γ γ₀₂ := by
+        rw [isOrthogonalSpheres_def, complexToPlane_dist, dist_comm]; exact ho02
+      have horth13 : IsOrthogonalSpheres Γ γ₁₃ := by
+        rw [isOrthogonalSpheres_def, complexToPlane_dist, dist_comm]; exact ho13
+      have hQ0Γ : complexToPlane (Q 0) ∈ Γ := by
+        rw [EuclideanGeometry.mem_sphere, complexToPlane_dist]; exact hcyc 0
+      have hQ1Γ : complexToPlane (Q 1) ∈ Γ := by
+        rw [EuclideanGeometry.mem_sphere, complexToPlane_dist]; exact hcyc 1
+      have hQ2Γ : complexToPlane (Q 2) ∈ Γ := by
+        rw [EuclideanGeometry.mem_sphere, complexToPlane_dist]; exact hcyc 2
+      have hQ3Γ : complexToPlane (Q 3) ∈ Γ := by
+        rw [EuclideanGeometry.mem_sphere, complexToPlane_dist]; exact hcyc 3
+      have hQ0γ : complexToPlane (Q 0) ∈ γ₀₂ := by
+        rw [EuclideanGeometry.mem_sphere, complexToPlane_dist]; exact hQ0
+      have hQ2γ : complexToPlane (Q 2) ∈ γ₀₂ := by
+        rw [EuclideanGeometry.mem_sphere, complexToPlane_dist]; exact hQ2
+      have hQ1γ : complexToPlane (Q 1) ∈ γ₁₃ := by
+        rw [EuclideanGeometry.mem_sphere, complexToPlane_dist]; exact hQ1
+      have hQ3γ : complexToPlane (Q 3) ∈ γ₁₃ := by
+        rw [EuclideanGeometry.mem_sphere, complexToPlane_dist]; exact hQ3
+      have hc02 : Γ.center ≠ γ₀₂.center := horth02.center_ne hR
+      have hc13 : Γ.center ≠ γ₁₃.center := horth13.center_ne hR
+      have hcc : γ₀₂.center ≠ γ₁₃.center := fun heq ↦ by
+        have hP_radG1 : complexToPlane P ∈ Γ.radicalAxis γ₀₂ := by
+          rw [Sphere.radicalAxis_eq_affineSpan_of_mem_of_mem_of_ne hc02 hQ0Γ hQ0γ hQ2Γ hQ2γ
+            (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h))]; exact hP02
+        have hr02_eq : r₀₂ = r₁₃ := by
+          have h1 : γ₀₂.power (complexToPlane O) = γ₁₃.power (complexToPlane O) :=
+            horth02.power_center_eq.trans horth13.power_center_eq.symm
+          rw [Sphere.power, Sphere.power, show γ₁₃.center = γ₀₂.center from heq.symm] at h1
+          exact (sq_eq_sq₀ hr02.le hr13.le).mp (by linarith)
+        have hγ_eq : γ₀₂ = γ₁₃ := Sphere.ext heq hr02_eq
+        have hrad02 : Γ.radicalAxis γ₀₂ = line[ℝ, complexToPlane (Q 0), complexToPlane (Q 2)] :=
+          Sphere.radicalAxis_eq_affineSpan_of_mem_of_mem_of_ne hc02 hQ0Γ hQ0γ hQ2Γ hQ2γ
+            (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h))
+        have hQ1_line : complexToPlane (Q 1) ∈
+            line[ℝ, complexToPlane (Q 0), complexToPlane (Q 2)] :=
+          hrad02 ▸ Sphere.mem_radicalAxis_of_mem_of_mem hQ1Γ (hγ_eq ▸ hQ1γ)
+        exact not_collinear_of_mem_sphere hQ1Γ hQ0Γ hQ2Γ
+          (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h))
+          (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h))
+          (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h))
+          (collinear_insert_of_mem_affineSpan_pair hQ1_line)
+      have hPrad1 : complexToPlane P ∈ γ₀₂.radicalAxis Γ := by
+        rw [Sphere.radicalAxis_comm,
+          Sphere.radicalAxis_eq_affineSpan_of_mem_of_mem_of_ne hc02 hQ0Γ hQ0γ hQ2Γ hQ2γ
+            (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h))]
+        exact hP02
+      have hPrad2 : complexToPlane P ∈ Γ.radicalAxis γ₁₃ := by
+        rw [Sphere.radicalAxis_eq_affineSpan_of_mem_of_mem_of_ne hc13 hQ1Γ hQ1γ hQ3Γ hQ3γ
+          (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h))]
+        exact hP13
+      have hP_rad : complexToPlane P ∈ γ₀₂.radicalAxis γ₁₃ :=
+        Sphere.radicalAxis_inf_le_radicalAxis γ₀₂ Γ γ₁₃ ⟨hPrad1, hPrad2⟩
+      have hP_dist02 : dist (complexToPlane P) γ₀₂.center < γ₀₂.radius := by
+        rw [← Sphere.power_neg_iff_dist_center_lt_radius hr02.le,
+          Sphere.mem_radicalAxis_iff.mp hPrad1, Sphere.power, complexToPlane_dist, dist_comm P O,
+          sub_neg]
+        exact pow_lt_pow_left₀ hOP_lt dist_nonneg two_ne_zero
+      obtain ⟨w₁, w₂, hw_ne, hw1_02, hw2_02, hw1_13, hw2_13⟩ :=
+        exists_two_inter_spheres_of_rad_lt hr13.le hcc hP_rad hP_dist02
+      obtain ⟨u₁, hu₁⟩ := planeToComplex_surj w₁
+      obtain ⟨u₂, hu₂⟩ := planeToComplex_surj w₂
+      subst hu₁ hu₂
+      have hu_ne : u₁ ≠ u₂ := fun h ↦ hw_ne (congrArg complexToPlane h)
+      have hfix : ∀ u, complexToPlane u ∈ γ₀₂ → complexToPlane u ∈ γ₁₃ →
+          involutionGL hQ • (u : OnePoint ℂ) = u := fun u hu02 hu13 ↦
+        cyclic_orthogonal_inter_fixedPoint hQ hR hcyc ho02 ho13 hQ0 hQ2 hQ1 hQ3
+          (by simpa [γ₀₂, EuclideanGeometry.mem_sphere, complexToPlane_dist] using hu02)
+          (by simpa [γ₁₃, EuclideanGeometry.mem_sphere, complexToPlane_dist] using hu13)
+      have h_pack : ∀ zS zT : ℂ, zS ≠ zT →
+          complexToPlane zS ∈ γ₀₂ → complexToPlane zS ∈ γ₁₃ →
+          complexToPlane zT ∈ γ₀₂ → complexToPlane zT ∈ γ₁₃ →
+          dist O zS ≤ dist O zT →
+          ∃ zStar zTilde : ℂ, zStar ≠ zTilde ∧
+            involutionGL hQ • (zStar : OnePoint ℂ) = zStar ∧
+            involutionGL hQ • (zTilde : OnePoint ℂ) = zTilde ∧
+            dist O zStar ≤ dist O zTilde ∧
+            Collinear ℝ ({complexToPlane O, complexToPlane P, complexToPlane zStar,
+              complexToPlane zTilde} : Set (EuclideanSpace ℝ (Fin 2))) ∧
+            dist O zStar * dist O zTilde = R ^ 2 ∧
+            dist P zStar * dist P zTilde = R ^ 2 - dist O P ^ 2 ∧
+            Sbtw ℝ (complexToPlane zStar) (complexToPlane P) (complexToPlane zTilde) ∧
+            Sbtw ℝ (complexToPlane O) (complexToPlane P) (complexToPlane zTilde) ∧
+            Sbtw ℝ (complexToPlane O) (complexToPlane zStar) (complexToPlane P) ∧
+            dist O zStar = (R / dist O P) * (R - Real.sqrt (R ^ 2 - dist O P ^ 2)) ∧
+            dist O zTilde = (R / dist O P) * (R + Real.sqrt (R ^ 2 - dist O P ^ 2)) := by
+        intro zS zT hzST hzS02 hzS13 hzT02 hzT13 hle
+        have hcol := (collinear_of_orthogonal_hyperbolic_diagonals hR hQ0Γ hQ1Γ hQ2Γ hQ3Γ
+          (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h))
+          (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h))
+          (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h))
+          (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h))
+          horth02 horth13 hQ0γ hQ2γ hQ1γ hQ3γ hzS02 hzS13 hzT02 hzT13
+          (fun h ↦ hzST (complexToPlane_injective h)) hP02 hP13).1
+        obtain ⟨hmO, hmP, hs1, hs2, hs3, hdS, hdT⟩ := dist_center_fixedPoints_eq hR hQ0Γ hQ1Γ hQ2Γ
+          hQ3Γ (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h))
+          (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h))
+          (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h))
+          (fun h ↦ hQ.ne (by decide) (complexToPlane_injective h))
+          horth02 horth13 hQ0γ hQ2γ hQ1γ hQ3γ hzS02 hzS13 hzT02 hzT13
+          (fun h ↦ hzST (complexToPlane_injective h)) hP02 hP13
+          (fun h ↦ hOP_pos (complexToPlane_injective h))
+          (by simpa [Γ, complexToPlane_dist] using hOP_lt)
+          (by simpa [Γ, complexToPlane_dist] using hle)
+        exact ⟨zS, zT, hzST, hfix zS hzS02 hzS13, hfix zT hzT02 hzT13, hle, hcol,
+          by simpa [Γ, complexToPlane_dist] using hmO,
+          by simpa [Γ, complexToPlane_dist] using hmP,
+          hs1, hs2, hs3,
+          by simpa [Γ, complexToPlane_dist] using hdS,
+          by simpa [Γ, complexToPlane_dist] using hdT⟩
+      rcases le_total (dist O u₁) (dist O u₂) with hle | hle
+      · exact h_pack u₁ u₂ hu_ne hw1_02 hw1_13 hw2_02 hw2_13 hle
+      · exact h_pack u₂ u₁ hu_ne.symm hw2_02 hw2_13 hw1_02 hw1_13 hle
+
 /-- Rational non-parallelogram cyclic quadrilateral on the circle of radius `5` centered at `0`:
 `(7/5 - 24i/5, 4 - 3i, 4 + 3i, 7/5 + 24i/5)`, with diagonal intersection `P = 3`, interior fixed
 point `z* = 5/3 ∈ kernel`, and exterior fixed point `z̃* = 15`. -/
-noncomputable def cyclicRationalQuad : Polygon ℂ 4 :=
+@[nolint defsWithUnderscore] noncomputable def cyclicRationalQuad : Polygon ℂ 4 :=
   ⟨![((7 / 5 : ℝ) : ℂ) + ((-24 / 5 : ℝ) : ℂ) * Complex.I,
      ((4 : ℝ) : ℂ) + ((-3 : ℝ) : ℂ) * Complex.I,
      ((4 : ℝ) : ℂ) + ((3 : ℝ) : ℂ) * Complex.I,
@@ -992,7 +1181,7 @@ theorem cyclicRationalQuad_prop9_witness :
     fun f _ hz ↦ optEnergy_min_of_fixedPoint_mem_kernel cyclicRationalQuad_isSimple hker hfix f hz⟩
 
 /-- Explicit Euclidean circumcenter of a non-collinear planar triangle `(a, b, c) : ℂ`. -/
-noncomputable def planarCircumcenter (a b c : ℂ) : ℂ :=
+@[nolint defsWithUnderscore] noncomputable def planarCircumcenter (a b c : ℂ) : ℂ :=
   a + Complex.I * ((((‖c - a‖ ^ 2 : ℝ) : ℂ) * (b - a) -
       ((‖b - a‖ ^ 2 : ℝ) : ℂ) * (c - a))) /
     ((2 * (star (b - a) * (c - a)).im : ℝ) : ℂ)
@@ -1113,7 +1302,7 @@ theorem complexToPlane_planarCircumcenter (t : Affine.Triangle ℝ (EuclideanSpa
   exact t.eq_circumcenter_of_dist_eq hp_span hdist_eq
 
 /-- **Circumcenter of mass** of a quadrilateral `Q : Polygon ℂ 4`. -/
-noncomputable def circumcenterOfMass (Q : Polygon ℂ 4) : ℂ :=
+@[nolint defsWithUnderscore] noncomputable def circumcenterOfMass (Q : Polygon ℂ 4) : ℂ :=
   let A₁ := (1 / 2 : ℝ) * (star (Q 1 - Q 0) * (Q 2 - Q 0)).im
   let A₂ := (1 / 2 : ℝ) * (star (Q 2 - Q 0) * (Q 3 - Q 0)).im
   ((A₁ : ℂ) * planarCircumcenter (Q 0) (Q 1) (Q 2) +
@@ -1228,29 +1417,29 @@ theorem not_collinear_circumcenterOfMass_tangentialTrapezoid :
   intro P zStar M
   have hP02 : P ∈ line[ℝ, tangentialTrapezoid 0, tangentialTrapezoid 2] := by
     rw [mem_affineSpan_pair_iff_exists_lineMap_eq]; refine ⟨3 / 4, ?_⟩
-    rw [AffineMap.lineMap_apply_module, Complex.real_smul, Complex.real_smul]
-    apply Complex.ext <;> simp [tangentialTrapezoid, P] <;> norm_num
+    rw [AffineMap.lineMap_apply_module, Complex.real_smul, Complex.real_smul,
+      tangentialTrapezoid_zero, tangentialTrapezoid_two]
+    apply Complex.ext <;> simp [P] <;> norm_num
   have hP13 : P ∈ line[ℝ, tangentialTrapezoid 1, tangentialTrapezoid 3] := by
     rw [mem_affineSpan_pair_iff_exists_lineMap_eq]; refine ⟨1 / 4, ?_⟩
-    rw [AffineMap.lineMap_apply_module, Complex.real_smul, Complex.real_smul]
-    apply Complex.ext <;> simp [tangentialTrapezoid, P] <;> norm_num
+    rw [AffineMap.lineMap_apply_module, Complex.real_smul, Complex.real_smul,
+      tangentialTrapezoid_one, tangentialTrapezoid_three]
+    apply Complex.ext <;> simp [P] <;> norm_num
   have hMre : M.re = -2 / 3 := by
     dsimp [M, circumcenterOfMass]
     have hA1 : (1 / 2 : ℝ) * (starRingEnd ℂ (tangentialTrapezoid 1 - tangentialTrapezoid 0) *
         (tangentialTrapezoid 2 - tangentialTrapezoid 0)).im = 4 / 3 := by
-      simp only [tangentialTrapezoid, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, Complex.mul_im,
-        Complex.sub_re, Complex.sub_im, Complex.conj_re, Complex.conj_im,
-        Complex.add_re, Complex.add_im, Complex.one_re, Complex.one_im,
-        Complex.I_re, Complex.I_im]
+      rw [tangentialTrapezoid_zero, tangentialTrapezoid_one, tangentialTrapezoid_two]
+      simp only [Complex.mul_im, Complex.sub_re, Complex.sub_im, Complex.conj_re, Complex.conj_im,
+        Complex.add_re, Complex.add_im, Complex.one_re, Complex.one_im, Complex.I_re, Complex.I_im,
+        Complex.ofReal_re, Complex.ofReal_im]
       norm_num
     have hA2 : (1 / 2 : ℝ) * (starRingEnd ℂ (tangentialTrapezoid 2 - tangentialTrapezoid 0) *
         (tangentialTrapezoid 3 - tangentialTrapezoid 0)).im = 4 := by
-      simp only [tangentialTrapezoid, Matrix.cons_val_zero, Matrix.cons_val_two,
-        Matrix.cons_val_three, Matrix.tail_cons, Matrix.head_cons, Complex.mul_im,
-        Complex.sub_re, Complex.sub_im, Complex.conj_re, Complex.conj_im,
-        Complex.add_re, Complex.add_im, Complex.one_re, Complex.one_im,
-        Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im]
+      rw [tangentialTrapezoid_zero, tangentialTrapezoid_two, tangentialTrapezoid_three]
+      simp only [Complex.mul_im, Complex.sub_re, Complex.sub_im, Complex.conj_re, Complex.conj_im,
+        Complex.add_re, Complex.add_im, Complex.one_re, Complex.one_im, Complex.I_re, Complex.I_im,
+        Complex.ofReal_re, Complex.ofReal_im]
       norm_num
     have hdiv_re : ∀ (z : ℂ) (d : ℝ), d ≠ 0 → (z / (d : ℂ)).re = z.re / d := fun z d hd ↦ by
       rw [div_eq_mul_inv, ← Complex.ofReal_inv, mul_comm, Complex.re_ofReal_mul]; ring
@@ -1259,12 +1448,15 @@ theorem not_collinear_circumcenterOfMass_tangentialTrapezoid :
       rw [planarCircumcenter]
       have hden : ((2 * (star (tangentialTrapezoid 1 - tangentialTrapezoid 0) *
           (tangentialTrapezoid 2 - tangentialTrapezoid 0)).im : ℝ) : ℂ) = ((16 / 3 : ℝ) : ℂ) := by
-        congr 1; simp [tangentialTrapezoid, Complex.mul_im]; norm_num
+        congr 1
+        rw [tangentialTrapezoid_zero, tangentialTrapezoid_one, tangentialTrapezoid_two]
+        simp [Complex.mul_im]; norm_num
       rw [hden, add_comm, ← eq_sub_iff_add_eq, eq_comm,
         eq_div_iff (Complex.ofReal_ne_zero.mpr (by norm_num))]
       simp only [← Complex.normSq_eq_norm_sq]
+      rw [tangentialTrapezoid_zero, tangentialTrapezoid_one, tangentialTrapezoid_two]
       apply Complex.ext <;>
-        simp [tangentialTrapezoid, Complex.normSq_apply, Complex.mul_im, Complex.mul_re,
+        simp [Complex.normSq_apply, Complex.mul_im, Complex.mul_re,
           Complex.sub_re, Complex.sub_im, Complex.add_re, Complex.add_im] <;>
         norm_num
     have hc2 : planarCircumcenter (tangentialTrapezoid 0) (tangentialTrapezoid 2)
@@ -1272,12 +1464,15 @@ theorem not_collinear_circumcenterOfMass_tangentialTrapezoid :
       rw [planarCircumcenter]
       have hden : ((2 * (star (tangentialTrapezoid 2 - tangentialTrapezoid 0) *
           (tangentialTrapezoid 3 - tangentialTrapezoid 0)).im : ℝ) : ℂ) = ((16 : ℝ) : ℂ) := by
-        congr 1; simp [tangentialTrapezoid, Complex.mul_im]; norm_num
+        congr 1
+        rw [tangentialTrapezoid_zero, tangentialTrapezoid_two, tangentialTrapezoid_three]
+        simp [Complex.mul_im]; norm_num
       rw [hden, add_comm, ← eq_sub_iff_add_eq, eq_comm,
         eq_div_iff (Complex.ofReal_ne_zero.mpr (by norm_num))]
       simp only [← Complex.normSq_eq_norm_sq]
+      rw [tangentialTrapezoid_zero, tangentialTrapezoid_two, tangentialTrapezoid_three]
       apply Complex.ext <;>
-        simp [tangentialTrapezoid, Complex.normSq_apply, Complex.mul_im, Complex.mul_re,
+        simp [Complex.normSq_apply, Complex.mul_im, Complex.mul_re,
           Complex.sub_re, Complex.sub_im, Complex.add_re, Complex.add_im] <;>
         norm_num
     rw [hA1, hA2, hc1, hc2, show ((4 / 3 : ℝ) + 4 : ℝ) = (16 / 3 : ℝ) by norm_num,

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,30 +26,30 @@ import TauCeti.Analysis.Semigroups.Generation.HilleYosida.Generation
 This module formalizes Dini's weak-to-norm theorem, positive bounded operator spectral-radius
 calculus (monotonicity, positive Neumann-series invertibility, partial-sum boundedness criterion,
 and anti-diagonal block Schur identity), and Arendt's positive-semigroup generation theorem with
-the uniform resolvent lower-bound sharpness counterexample for `Papers/arxiv-2604.11031`.
+the uniform resolvent lower-bound sharpness counterexample for `Papers/arxiv_2604_11031`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.11031».tendsto_zero_of_antitone_nat_tendsto_weak_zero`,
-  `Papers.«arxiv-2604.11031».tendsto_norm_zero_of_antitone_nat_tendsto_weak_zero`,
-  `Papers.«arxiv-2604.11031».tendsto_zero_of_antitone_tendsto_weak_zero`,
-  `Papers.«arxiv-2604.11031».tendsto_norm_zero_of_antitone_tendsto_weak_zero`
-* `Papers.«arxiv-2604.11031».abs_apply_le_apply_abs`,
-  `Papers.«arxiv-2604.11031».opNorm_le_of_nonneg`,
-  `Papers.«arxiv-2604.11031».opNorm_mono_of_nonneg`,
-  `Papers.«arxiv-2604.11031».gelfandRadius_mono_of_nonneg`,
-  `Papers.«arxiv-2604.11031».invOneSub`,
-  `Papers.«arxiv-2604.11031».isUnit_one_sub_and_inv_nonneg_of_gelfandRadius_lt_one`,
-  `Papers.«arxiv-2604.11031».norm_invOneSub_mono_of_nonneg`,
-  `Papers.«arxiv-2604.11031».norm_invOneSub_le_of_norm_lt_one`,
-  `Papers.«arxiv-2604.11031».gelfandRadius_lt_one_of_partialSums_bdd`,
-  `Papers.«arxiv-2604.11031».blockAntiDiag`,
-  `Papers.«arxiv-2604.11031».gelfandRadius_blockAntiDiag_sq`,
-  `Papers.«arxiv-2604.11031».gelfandRadius_blockAntiDiag_lt_one_iff`
-* `Papers.«arxiv-2604.11031».arendt_positive_semigroup_of_resolvent_lower_bound`,
-  `Papers.«arxiv-2604.11031».arendt_positive_semigroup_of_isResolventPositive_lower_bound`,
-  `Papers.«arxiv-2604.11031».exists_resolvent_lower_bound_of_spectralBound_lt`,
-  `Papers.«arxiv-2604.11031».not_exists_uniform_resolvent_lower_bound_of_nontrivial`
+* `Papers.arxiv_2604_11031.tendsto_zero_of_antitone_nat_tendsto_weak_zero`,
+  `Papers.arxiv_2604_11031.tendsto_norm_zero_of_antitone_nat_tendsto_weak_zero`,
+  `Papers.arxiv_2604_11031.tendsto_zero_of_antitone_tendsto_weak_zero`,
+  `Papers.arxiv_2604_11031.tendsto_norm_zero_of_antitone_tendsto_weak_zero`
+* `Papers.arxiv_2604_11031.abs_apply_le_apply_abs`,
+  `Papers.arxiv_2604_11031.opNorm_le_of_nonneg`,
+  `Papers.arxiv_2604_11031.opNorm_mono_of_nonneg`,
+  `Papers.arxiv_2604_11031.gelfandRadius_mono_of_nonneg`,
+  `Papers.arxiv_2604_11031.invOneSub`,
+  `Papers.arxiv_2604_11031.isUnit_one_sub_and_inv_nonneg_of_gelfandRadius_lt_one`,
+  `Papers.arxiv_2604_11031.norm_invOneSub_mono_of_nonneg`,
+  `Papers.arxiv_2604_11031.norm_invOneSub_le_of_norm_lt_one`,
+  `Papers.arxiv_2604_11031.gelfandRadius_lt_one_of_partialSums_bdd`,
+  `Papers.arxiv_2604_11031.blockAntiDiag`,
+  `Papers.arxiv_2604_11031.gelfandRadius_blockAntiDiag_sq`,
+  `Papers.arxiv_2604_11031.gelfandRadius_blockAntiDiag_lt_one_iff`
+* `Papers.arxiv_2604_11031.arendt_positive_semigroup_of_resolvent_lower_bound`,
+  `Papers.arxiv_2604_11031.arendt_positive_semigroup_of_isResolventPositive_lower_bound`,
+  `Papers.arxiv_2604_11031.exists_resolvent_lower_bound_of_spectralBound_lt`,
+  `Papers.arxiv_2604_11031.not_exists_uniform_resolvent_lower_bound_of_nontrivial`
 
 ## Source correspondence
 
@@ -961,6 +961,25 @@ theorem not_exists_uniform_resolvent_lower_bound_of_nontrivial [Nontrivial X]
     rw [div_mul_cancel₀ _ hc.ne'] at hmul
     linarith [mul_comm c (lam - ω)]
   linarith
+
+omit [PosSMulMono ℝ X] in
+/-- **Direct refutation of literal Assumption `(A1)` (eq. `(3.4)`)**: on any nontrivial
+Banach lattice `X`, no densely defined resolvent positive operator `A` can satisfy a
+`lam`-uniform cone resolvent lower bound `c * ‖x‖ ≤ ‖A.resolvent lam x‖` for all `lam ≥ lam₀`
+and `0 ≤ x` with `lam₀ > s(A)` and `c > 0`. -/
+theorem not_exists_uniform_resolvent_lower_bound_of_isResolventPositive [Nontrivial X]
+    [PosSMulMono ℝ X] {A : X →ₗ.[ℝ] X}
+    (hdense : Dense (A.domain : Set X)) (hpos : IsResolventPositive A) :
+    ¬ ∃ lam₀ c : ℝ, spectralBound A < (lam₀ : EReal) ∧ 0 < c ∧
+      ∀ lam : ℝ, lam₀ ≤ lam → ∀ x : X, 0 ≤ x → c * ‖x‖ ≤ ‖A.resolvent lam x‖ := by
+  rintro ⟨lam₀, c, hlam₀, hc, hlow⟩
+  obtain ⟨T, hgen, -, -, -, -⟩ :=
+    arendt_positive_semigroup_of_isResolventPositive_lower_bound
+      hdense hpos hlam₀ hc (hlow lam₀ le_rfl)
+  refine not_exists_uniform_resolvent_lower_bound_of_nontrivial T lam₀ ⟨c, hc, ?_⟩
+  intro lam hlam x hx
+  rw [hgen]
+  exact hlow lam hlam x hx
 
 end ArendtGeneration
 

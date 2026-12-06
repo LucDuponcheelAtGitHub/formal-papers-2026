@@ -30,12 +30,12 @@ integrability hypothesis is omitted.
 ## Source correspondence
 
 In `TIT_vsub.tex`:
-- `\label{Prop:Exp}`, `\label{Cor:Exp}` (necessity of uniform integrability):
+- Proposition 1, Corollary 1 (necessity of uniform integrability):
   `corExp_without_ui_false`.
 
 ## Formalization Notes
 
-- Corollary 1 (`\label{Cor:Exp}`, `TIT_vsub.tex`, lines 545–556) omits the uniform
+- Corollary 1 (`TIT_vsub.tex`, lines 545–556) omits the uniform
   integrability assumption from Proposition 1 in its statement. Without
   uniform integrability, `corExp_without_ui_false` shows that `mismatchCapacity W q ≥ log 2`
   even though every input sequence satisfies `liminf (1/n) E[i_{q^n}] ≤ log 2 / 2`.
@@ -741,7 +741,7 @@ private lemma uiCounter_expectation_le {n : ℕ} (hn : 10 ≤ n) (P : PMF (Fin n
       have := log_two_pos; positivity
     linarith [log_two_lt_one, htotal, hbig, hrhs_pos]
 
-/-- Explicit counterexample (`\label{Prop:Exp}` and `\label{Cor:Exp}` without uniform
+/-- Explicit counterexample (Proposition 1 and Corollary 1 without uniform
 integrability): there exist a binary channel sequence `W` and metric sequence `q` with
 `0 < q n x y ≤ 1` and `Real.log 2 ≤ mismatchCapacity W q`, yet every input distribution sequence
 `P` satisfies `liminf (1/n) E[i_{q^n}] ≤ Real.log 2 / 2`, refuting the expectation upper bound

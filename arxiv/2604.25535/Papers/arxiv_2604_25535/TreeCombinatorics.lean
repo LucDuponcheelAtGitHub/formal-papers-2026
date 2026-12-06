@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Gaussian.PolynomialMemLp
 Counting bounds for merged-graph tree tuples (**Lemma 15**), connected-graph
 vertex/edge bounds for cycle-containing and backtracking tree tuples, Gaussian multi-tree product
 expectations, **Proposition 16**, and uniform $L^b$ moment bounds
-(`\eqref{momz}`) for polynomial AMP iterates $z^l$ under standard Lean axioms.
+(Equation (25)) for polynomial AMP iterates $z^l$ under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,14 +43,14 @@ expectations, **Proposition 16**, and uniform $L^b$ moment bounds
 - `Papers.arxiv_2604_25535.exists_integral_ampZIter_even_pow_le`,
   `Papers.arxiv_2604_25535.exists_integral_abs_ampZIter_rpow_le`,
   `Papers.arxiv_2604_25535.bddAbove_integral_abs_ampZIter_rpow`: uniform $L^b$ moment bounds
-  (`\eqref{momz}`) for polynomial AMP iterates $z^l_i$.
+  (Equation (25)) for polynomial AMP iterates $z^l_i$.
 
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`: Section 2.2
-  (`article.tex`, lines 1664--1774: Lemma 15, Prop. 16, `\eqref{momz}`) and Appendix A.4
-  (`article.tex`, lines 2147--2220: proof of Lemma 15).
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`: Section 2.3
+  (`arxiv.tex`, lines 1773--1884: Lemma 15, Prop. 16, Equation (25)) and Appendix D
+  (`arxiv.tex`, lines 2256--2329: proof of Lemma 15).
 
 ## Formalization Notes
 
@@ -724,7 +724,7 @@ private noncomputable def decodeTuple {n b r k d : ℕ} (i : Fin n)
       ℓ t (some u) ≠ ℓ t ((c.2.2.1 t).parent u) then
     some (fun t ↦ ⟨c.2.2.1 t, ℓ t, h t⟩) else none
 
-/-- **Lemma 15** (`\label{cA}`, `article.tex`, lines 1664--1677, 2147--2220):
+/-- **Lemma 15** (`arxiv.tex`, lines 1773--1786, 2256--2329):
 under Assumption 3 (`SatisfiesAssCard S K Cs Ccard`), for any `b ≥ 2` and `r ≥ 2`, there exists
 `C > 0` (independent of `n`, `i`, and `A`) such that every family `A` of `b`-tuples of planted
 trees rooted at `i` whose merged graph has at most `r` vertices and whose active edges lie in the
@@ -1054,7 +1054,7 @@ theorem abs_integral_prod_treeWeightW_le {d k n b : ℕ} {t Cs K_n : ℝ} (ht : 
       (mul_le_mul_of_nonneg_right ((pow_le_pow_left₀ hB_nn (le_max_left _ _) s).trans
         (pow_le_pow_right₀ (le_max_right _ _) hs_le)) (by positivity))
 
-/-! ### Proposition 16 and `\eqref{momz}` moment bounds -/
+/-! ### Proposition 16 and Equation (25) moment bounds -/
 
 private lemma abs_treeGamma_mul_treeCx_le {d k n : ℕ} (f : Polynomial ℝ) (T : PlantedTree d k n) :
     |treeGamma f T * treeCx 0 T| ≤
@@ -1235,7 +1235,7 @@ private lemma two_mul_mergedEdges_add_two_le {d k n b : ℕ}
   exact (Finset.sum_le_sum fun p hp ↦ hbd p (Finset.mem_filter.mp hp).2).trans
     (Finset.sum_le_sum_of_subset (Finset.filter_subset _ _))
 
-/-- **Proposition 16** (`\label{indep-amp}`, `article.tex`, lines 1679--1774):
+/-- **Proposition 16** (`arxiv.tex`, lines 1788--1884):
 for every polynomial $f$ and every even moment $2m \ge 2$, the differences $\check{x}^k_i -
 \check{z}^k_i$ and $\check{z}^k_i - z^k_i$ satisfy uniform $L^{2m}$ bounds $O(K_n^{-1})$ across
 all $n > 0$ and $i \in [n]$ under Assumption 3 (`SatisfiesAssCard`) and $t \ge 0$. -/
@@ -1369,7 +1369,7 @@ theorem measurable_ampZIter {n : ℕ} (f : Polynomial ℝ) :
             (f.derivative.continuous.measurable.comp (ih (l + 1) (by omega) r))).mul
             (f.continuous.measurable.comp (ih l (by omega) i)))
 
-/-- Uniform even-moment integrability and boundedness (`\eqref{momz}`) for polynomial AMP
+/-- Uniform even-moment integrability and boundedness (Equation (25)) for polynomial AMP
 iterates $z^l_i$ across all $n > 0$ and $i \in [n]$. -/
 theorem exists_integral_ampZIter_even_pow_le
     {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : ℕ → ℝ} {Cs Ccard t : ℝ}
@@ -1426,7 +1426,7 @@ theorem exists_integral_ampZIter_even_pow_le
     have h2_le := hle_2.trans (div_le_div_of_nonneg_left hC₂.le hKmin_pos (hKmin n hn))
     nlinarith [pow_nonneg (zero_le_three : (0 : ℝ) ≤ 3) (2 * (m + 1))]
 
-/-- Uniform $L^b$ moment bound (`\eqref{momz}`, `article.tex`, lines 1687--1691) on
+/-- Uniform $L^b$ moment bound (Equation (25), `arxiv.tex`, lines 1796--1800) on
 $\mathbb{E}|z^l_i|^b$ across all $n > 0$ and $i \in [n]$ for any real exponent $b > 0$. -/
 theorem exists_integral_abs_ampZIter_rpow_le
     {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : ℕ → ℝ} {Cs Ccard t : ℝ}
@@ -1460,7 +1460,7 @@ theorem exists_integral_abs_ampZIter_rpow_le
   rw [integral_add (integrable_const 1) hint_even, integral_const, probReal_univ, one_smul]
   linarith
 
-/-- Uniform supremum formulation of `\eqref{momz}` (`article.tex`, lines 1687--1691):
+/-- Uniform supremum formulation of Equation (25) (`arxiv.tex`, lines 1796--1800):
 $\sup_{n > 0} \max_{i \in [n]} \mathbb{E}|z^l_i|^b < \infty$ for every $b > 0$ and $l$. -/
 theorem bddAbove_integral_abs_ampZIter_rpow
     {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : ℕ → ℝ} {Cs Ccard t : ℝ}

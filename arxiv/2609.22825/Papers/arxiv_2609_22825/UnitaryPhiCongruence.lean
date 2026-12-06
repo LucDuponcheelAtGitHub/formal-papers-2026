@@ -32,58 +32,58 @@ with the $\phi$-HSH decomposition $A = S + K$.
 
 ## Main declarations
 
-* `complex_conj_mul_unitaryEquiv_of_unitaryCongruent`: Lemma `\label{812}` (`\cite{Kh2006}`),
+* `complex_conj_mul_unitaryEquiv_of_unitaryCongruent`: Lemma 4.1 (`\cite{Kh2006}`),
   if $A, B \in M_n(\mathbb{C})$ are unitarily congruent, then $A_L = \overline{A} A$ and
   $B_L = \overline{B} B$ (as well as $A_R = A \overline{A}$ and $B_R = B \overline{B}$) are
   unitarily equivalent.
-* `areUnitaryEquiv_phiConj_mul_of_areUnitaryPhiCongruent`: Proposition (line 1150), if
+* `areUnitaryEquiv_phiConj_mul_of_areUnitaryPhiCongruent`: Proposition 4.2 (line 1150), if
   $A, B \in M_n(\mathbb{H})$ are unitarily $\phi$-congruent for $\phi \in \mathbb{S}$, then
   $A_L = \overline{A}^{\phi} A$ and $B_L = \overline{B}^{\phi} B$ (and $A_R, B_R$) are unitarily
   equivalent.
-* `complex_isStarNormal_conj_mul_of_conjugateNormal`: Lemma `\label{wanle}` (`\cite{Kh2006}`),
+* `complex_isStarNormal_conj_mul_of_conjugateNormal`: Lemma 4.3 (`\cite{Kh2006}`),
   if $A \in M_n(\mathbb{C})$ is conjugate-normal, then $A_L = \overline{A} A$ and
   $A_R = A \overline{A}$ are normal.
-* `isStarNormal_phiConj_mul_of_isPhiConjugateNormal`: Proposition `\label{2026.1.5.1}`, if
+* `isStarNormal_phiConj_mul_of_isPhiConjugateNormal`: Proposition 4.4, if
   $A \in M_n(\mathbb{H})$ is $\phi$-conjugate normal for $\phi \in \mathbb{S}$, then
   $A_L = \overline{A}^{\phi} A$ and $A_R = A \overline{A}^{\phi}$ are normal.
-* `exists_isStarNormal_phiConj_mul_not_isPhiConjugateNormal`: Remark (line 1180), explicit
+* `exists_isStarNormal_phiConj_mul_not_isPhiConjugateNormal`: Remark 4.5 (line 1180), explicit
   $2 \times 2$ counterexamples showing normality of $A_L$ and $A_R$ does not imply $\phi$-conjugate
   normality.
-* `exists_unitary_skewHermitian_diagonal_nonneg_imI`: Lemma `\label{2026.1.13.2}` (`\cite{HZ}`)
-  and Remark `\label{2026.1.13.4}`, unitary diagonalization of skew-Hermitian quaternionic
+* `exists_unitary_skewHermitian_diagonal_nonneg_imI`: Lemma 4.6 (`\cite{HZ}`)
+  and Remark 4.7, unitary diagonalization of skew-Hermitian quaternionic
   matrices with entries $k_t \mathbf{i}$ ($k_t \ge 0$).
-* `isPhiHermitian_iff_skewHermitian_leftScalarMul`: Lemma `\label{2026.1.13.3}`, for
+* `isPhiHermitian_iff_skewHermitian_leftScalarMul`: Lemma 4.8, for
   $\phi \in \mathbb{S}$, $A$ is $\phi$-Hermitian if and only if $\phi A$ is skew-Hermitian.
-* `tfae_areUnitaryPhiCongruent_of_isPhiHermitian`: Theorem `\label{8181}`, seven equivalent
+* `tfae_areUnitaryPhiCongruent_of_isPhiHermitian`: Theorem 4.9, seven equivalent
   characterizations of unitary $\phi$-congruence for $\phi$-Hermitian matrices when
   $\phi \in \mathbb{S}$.
-* `exists_real_poly_phiConjTranspose_mul_eq`: Lemma (line 1352), polynomial representation
+* `exists_real_poly_phiConjTranspose_mul_eq`: Lemma 4.10 (line 1352), polynomial representation
   $(A \overline{A}^{\phi})^* = Q(A \overline{A}^{\phi})$ with $\deg Q \le 2n - 1$.
-* `areUnitaryPhiCongruent_of_isPhiHermitian_of_arePhiSimilar`: Proposition (line 1382),
+* `areUnitaryPhiCongruent_of_isPhiHermitian_of_arePhiSimilar`: Proposition 4.11 (line 1382),
   $\phi$-similar $\phi$-Hermitian matrices for $\phi \in \mathbb{S}$ are unitarily
   $\phi$-congruent.
 * `IsPhiHSHDecomposition`, `isPhiHSHDecomposition_parts`,
-  `isPhiHSHDecomposition_unique`: Definition (line 1394) and uniqueness of the $\phi$-HSH
+  `isPhiHSHDecomposition_unique`: Definition 4.12 (line 1394) and uniqueness of the $\phi$-HSH
   decomposition $A = S + K$ for $\phi \in \mathbb{S}$.
 * `isPhiConjugateNormal_iff_phiHermitianPart_comm`,
-  `phiHermitianPart_comm_of_areUnitaryPhiCongruent`: Theorem (line 1397), characterizing
+  `phiHermitianPart_comm_of_areUnitaryPhiCongruent`: Theorem 4.13 (line 1397), characterizing
   $\phi$-conjugate normality via $S \overline{K}^{\phi} = K \overline{S}^{\phi}$ and invariance
   under unitary $\phi$-congruence.
-* `tfae_areUnitaryPhiCongruent_phiHSH`: Theorem `\label{264143}`, characterizing unitary
+* `tfae_areUnitaryPhiCongruent_phiHSH`: Theorem 4.14, characterizing unitary
   $\phi$-congruence via unitary $\phi$-congruence or $\phi$-similarity of the $\phi$-HSH pairs
   $\{S_1, K_1\}$ and $\{S_2, K_2\}$.
 
 ## Source correspondence
 
 * `The_phi-conjugation_of_quaternionic_matrices.tex`:
-  - Section 4 (`lines 1141–1433`): Lemma `\label{812}`, Proposition (line 1150),
-    Lemma `\label{wanle}`, Proposition `\label{2026.1.5.1}`, Remark (line 1180),
-    Lemma `\label{2026.1.13.2}`, Remark `\label{2026.1.13.4}`, Lemma `\label{2026.1.13.3}`,
-    Theorem `\label{8181}`, Lemma (line 1352), Proposition (line 1382), Definition (line 1394),
-    Theorem (line 1397), and Theorem `\label{264143}`.
+  - Section 4 (`lines 1141–1433`): Lemma 4.1, Proposition 4.2 (line 1150),
+    Lemma 4.3, Proposition 4.4, Remark 4.5 (line 1180),
+    Lemma 4.6, Remark 4.7, Lemma 4.8,
+    Theorem 4.9, Lemma 4.10 (line 1352), Proposition 4.11 (line 1382),
+    Definition 4.12 (line 1394), Theorem 4.13 (line 1397), and Theorem 4.14.
 -/
 
-@[expose] public section
+public section
 
 open scoped Quaternion Matrix
 
@@ -135,7 +135,7 @@ private theorem complex_map_star_mem_unitary {n : Type*} [Fintype n] [DecidableE
     rw [hU_inv, h1_star, ← complex_map_star_conjTranspose] at h2
     exact h2
 
-/-- Lemma `\label{812}` (`\cite{Kh2006}`): for complex matrices $A, B \in M_n(\mathbb{C})$, if
+/-- Lemma 4.1 (`\cite{Kh2006}`): for complex matrices $A, B \in M_n(\mathbb{C})$, if
 $A$ and $B$ are unitarily congruent ($U A U^T = B$ for some $U \in \mathrm{U}_n(\mathbb{C})$), then
 $A_L = \overline{A} A$ and $B_L = \overline{B} B$ (as well as $A_R = A \overline{A}$ and
 $B_R = B \overline{B}$) are unitarily equivalent. -/
@@ -227,7 +227,7 @@ theorem areUnitaryEquiv_phiConj_mul_of_areUnitaryPhiCongruent {n : Type*} [Finty
       _ = (U * A * phiConjTranspose φ U) * phiConj φ (U * A * phiConjTranspose φ U) := by
           rw [phiConj_mul hunit, phiConj_mul hunit]
 
-/-- Lemma `\label{wanle}` (`\cite{Kh2006}`): if $A \in M_n(\mathbb{C})$ is conjugate-normal
+/-- Lemma 4.3 (`\cite{Kh2006}`): if $A \in M_n(\mathbb{C})$ is conjugate-normal
 ($\overline{A^* A} = A A^*$), then $A_L = \overline{A} A$ and $A_R = A \overline{A}$ are normal
 (`IsStarNormal`). -/
 theorem complex_isStarNormal_conj_mul_of_conjugateNormal {n : Type*} [Fintype n]
@@ -286,7 +286,7 @@ theorem complex_isStarNormal_conj_mul_of_conjugateNormal {n : Type*} [Fintype n]
             rw [← complex_map_star_conjTranspose]
             simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
-/-- Proposition `\label{2026.1.5.1}`: if $\phi \in \mathbb{S}$ and $A \in M_n(\mathbb{H})$ is
+/-- Proposition 4.4: if $\phi \in \mathbb{S}$ and $A \in M_n(\mathbb{H})$ is
 $\phi$-conjugate normal (`IsPhiConjugateNormal φ A`), then $A_L = \overline{A}^{\phi} A$ and
 $A_R = A \overline{A}^{\phi}$ are normal (`IsStarNormal`). -/
 theorem isStarNormal_phiConj_mul_of_isPhiConjugateNormal {n : Type*} [Fintype n]
@@ -413,11 +413,11 @@ theorem exists_isStarNormal_phiConj_mul_not_isPhiConjugateNormal {φ : ℍ[ℝ]}
 
 end PreliminaryALAndAR
 
-/-! ### Skew-Hermitian canonical form and Theorem `\label{8181}` -/
+/-! ### Skew-Hermitian canonical form and Theorem 4.9 -/
 
 section Theorem8181
 
-/-- Lemma `\label{2026.1.13.2}` (`\cite{HZ}`) and Remark `\label{2026.1.13.4}`: every
+/-- Lemma 4.6 (`\cite{HZ}`) and Remark 4.7: every
 skew-Hermitian quaternionic matrix $A \in M_n(\mathbb{H})$ ($A^* = -A$) is unitarily equivalent to
 $\mathrm{diag}(k_1 \mathbf{i}, \dots, k_n \mathbf{i})$ with $k_t \ge 0$ for all $1 \le t \le n$. -/
 theorem exists_unitary_skewHermitian_diagonal_nonneg_imI {n : Type*} [Fintype n] [DecidableEq n]
@@ -433,7 +433,7 @@ theorem exists_unitary_skewHermitian_diagonal_nonneg_imI {n : Type*} [Fintype n]
     exact ⟨h2, h1⟩
   · simpa [Matrix.conjTranspose_conjTranspose] using hUAU
 
-/-- Lemma `\label{2026.1.13.3}`: for $\phi \in \mathbb{S}$ and $A \in M_n(\mathbb{H})$, $A$ is
+/-- Lemma 4.8: for $\phi \in \mathbb{S}$ and $A \in M_n(\mathbb{H})$, $A$ is
 $\phi$-Hermitian (`IsPhiHermitian φ A`) if and only if $\phi A$ (`leftScalarMul φ A`) is
 skew-Hermitian (`(leftScalarMul φ A)ᴴ = -leftScalarMul φ A`). -/
 theorem isPhiHermitian_iff_skewHermitian_leftScalarMul {n : Type*} {φ : ℍ[ℝ]}
@@ -595,7 +595,7 @@ private theorem exists_perm_of_unitaryEquiv_diag_sq {n : ℕ} {σ τ : Fin n →
   have hj := (f (τ j) ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, rfl⟩⟩).2
   exact ((Finset.mem_filter.mp hj).2).symm
 
-/-- Theorem `\label{8181}`: for $\phi \in \mathbb{S}$ and two $\phi$-Hermitian matrices
+/-- Theorem 4.9: for $\phi \in \mathbb{S}$ and two $\phi$-Hermitian matrices
 $A, B \in M_n(\mathbb{H})$, the following seven statements are equivalent:
 (1) $A$ and $B$ are unitarily $\phi$-congruent;
 (2) $A_L = \overline{A}^{\phi} A$ and $B_L = \overline{B}^{\phi} B$ are unitarily equivalent;
@@ -871,13 +871,14 @@ theorem areUnitaryPhiCongruent_of_isPhiHermitian_of_arePhiSimilar {n : ℕ} {φ 
 
 /-- Definition (line 1394): $A = S + K$ is the $\phi$-HSH decomposition of $A \in M_n(\mathbb{H})$
 if $S$ is $\phi$-Hermitian and $K$ is skew $\phi$-Hermitian. -/
+@[nolint defsWithUnderscore]
 def IsPhiHSHDecomposition {n : Type*} (φ : ℍ[ℝ]) (A S K : Matrix n n ℍ[ℝ]) : Prop :=
   IsPhiHermitian φ S ∧ IsSkewPhiHermitian φ K ∧ A = S + K
 
 /-- Defining formula for `IsPhiHSHDecomposition`. -/
 theorem isPhiHSHDecomposition_def {n : Type*} (φ : ℍ[ℝ]) (A S K : Matrix n n ℍ[ℝ]) :
     IsPhiHSHDecomposition φ A S K =
-      (IsPhiHermitian φ S ∧ IsSkewPhiHermitian φ K ∧ A = S + K) := rfl
+      (IsPhiHermitian φ S ∧ IsSkewPhiHermitian φ K ∧ A = S + K) := by rfl
 
 @[simp, grind =]
 theorem isPhiHSHDecomposition_iff {n : Type*} (φ : ℍ[ℝ]) (A S K : Matrix n n ℍ[ℝ]) :
@@ -1011,7 +1012,7 @@ theorem phiHermitianPart_comm_of_areUnitaryPhiCongruent {n : Type*} [Fintype n] 
           simp only [Matrix.mul_assoc]
     _ = K₁ * phiConj φ S₁ := by rw [hphi_S₁]
 
-/-- Theorem `\label{264143}`: for $\phi \in \mathbb{S}$ and quaternionic matrices
+/-- Theorem 4.14: for $\phi \in \mathbb{S}$ and quaternionic matrices
 $A, B \in M_n(\mathbb{H})$ with $\phi$-HSH decompositions $A = S_1 + K_1$ and $B = S_2 + K_2$,
 the following three statements are equivalent:
 (1) $A$ and $B$ are unitarily $\phi$-congruent;

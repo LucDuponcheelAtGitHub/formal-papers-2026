@@ -56,25 +56,24 @@ non-vacuity witness built on `boolMarkovKernel` and `boolMarkovLaw` from `Typica
 
 ## Source correspondence
 
-In `main.tex` (`\label{app:typical-heavy-hitting-tokenizers}`,
-lines 2128–2751; setup definitions `HasKthOrderMarkovKernel`, `IsDeltaPositiveKernel`, and `pMax`
-live in `TypicalHeavyHittingBase.lean`):
-- `\label{def:typical-Mbeta-coverage}` (`main.tex:2233-2267`): `highProbSubstrings`,
+In `main.tex` (Appendix B, lines 2128–2751; setup definitions `HasKthOrderMarkovKernel`,
+`IsDeltaPositiveKernel`, and `pMax` live in `TypicalHeavyHittingBase.lean`):
+- Definition B.1 (`main.tex:2233-2267`): `highProbSubstrings`,
   `nextSourceSymbol`, `HasTypicalMbetaCoverage`.
-- `\label{assump:typical-lzw-coverage}` (`main.tex:2275-2287`): `TypicalLZWCoverage`.
-- `\label{def:hh-typical-heavy-hitting}` (`main.tex:2300-2310`): `IsTypicallyHeavyHitting`.
-- `\label{lem:typical-coverage-to-typical-heavy}` (`main.tex:2312-2389`):
+- Assumption 2 (`main.tex:2275-2287`): `TypicalLZWCoverage`.
+- Definition B.2 (`main.tex:2300-2310`): `IsTypicallyHeavyHitting`.
+- Lemma B.1 (`main.tex:2312-2389`):
   `typicalHeavyHitting_of_typicalMbetaCoverage`.
-- `\label{cor:exists-typical-heavy-hitting}` (`main.tex:2391-2404`):
+- Corollary B.2 (`main.tex:2391-2404`):
   `exists_typicalHeavyHitting_of_typicalLZWCoverage`.
-- `\label{lem:hh-long-tokens}` (`main.tex:2411-2464`): `effectiveMinTokenLen`,
+- Lemma B.3 (`main.tex:2411-2464`): `effectiveMinTokenLen`,
   `longTokens_of_typicalHeavyHitting`.
-- `\label{lem:hh-typical-source-span}` (`main.tex:2466-2567`): `targetSpan`,
+- Lemma B.4 (`main.tex:2466-2567`): `targetSpan`,
   `typicalSourceSpan_of_typicalHeavyHitting`.
-- `\label{lem:hh-rate-bound}` (`main.tex:2588-2636`): `rateBound_of_typicalHeavyHitting`.
-- `\label{thm:exists-typical-effective-context}` (`main.tex:2643-2741`):
+- Lemma B.5 (`main.tex:2588-2636`): `rateBound_of_typicalHeavyHitting`.
+- Theorem B.6 (`main.tex:2643-2741`):
   `exists_typicalEffectiveContext` (generalized to all `0 < β`, since `β < 1` is only used to
-  motivate `assump:typical-lzw-coverage`).
+  motivate Assumption 2).
 
 ## Formalization Notes
 
@@ -117,7 +116,7 @@ def nextSourceSymbol {𝒴 : Type*} {𝒵 : GreedyVocab 𝒴} (z : ℤ → Token
 lemma nextSourceSymbol_def {𝒴 : Type*} {𝒵 : GreedyVocab 𝒴} (z : ℤ → Token 𝒵) :
     nextSourceSymbol z = (decodeToken (z 1)).head (decodeToken_ne_nil (z 1)) := by rfl
 
-/-- Definition `\label{def:typical-Mbeta-coverage}`: greedy vocabulary `𝒵` satisfies
+/-- Definition B.1: greedy vocabulary `𝒵` satisfies
 `(β, η)`-typical `M_β`-coverage if the stationary probability under `tokenizedLaw Y μ 𝒵` that the
 one-symbol continuation `Γ_𝒵(Z_0) A_0` lies in `M_β \ 𝒵` is at most `η`. -/
 def HasTypicalMbetaCoverage {Ω 𝒴 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒴]
@@ -148,7 +147,7 @@ lemma hasTypicalMbetaCoverage_iff {Ω 𝒴 : Type*} [MeasurableSpace Ω] [Measur
         {z | highProbSubstrings P d β δ (decodeToken (z 0) ++ [nextSourceSymbol z]) ∧
           decodeToken (z 0) ++ [nextSourceSymbol z] ∉ 𝒵.vocab} ≤ η := by exact Iff.rfl
 
-/-- Assumption `\label{assump:typical-lzw-coverage}` (Typical LZW coverage): a random vocabulary
+/-- Assumption 2 (Typical LZW coverage): a random vocabulary
 sequence `𝒵_seq n ω_tr` of budget at most `d` satisfies `(β, η)`-typical `M_β`-coverage with
 probability at least `1 - ξ n` under `μ_tr`, where `ξ n → 0`. -/
 def TypicalLZWCoverage {Ω 𝒴 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒴]
@@ -194,7 +193,7 @@ lemma typicalLZWCoverage_iff {Ω 𝒴 : Type*} [MeasurableSpace Ω] [MeasurableS
             μ_tr.real {ω_tr | HasTypicalMbetaCoverage Y μ P d β δ η (𝒵_seq n ω_tr)}) := by
   exact Iff.rfl
 
-/-- Definition `\label{def:hh-typical-heavy-hitting}`: greedy tokenizer `𝒵` is
+/-- Definition B.2: greedy tokenizer `𝒵` is
 `(β, η)`-typically heavy-hitting if `Pr[p_max(Γ_𝒵(Z_0)) > d^(-β)] ≤ η`. -/
 def IsTypicallyHeavyHitting {Ω 𝒴 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒴]
     [MeasurableSingletonClass 𝒴] [Fintype 𝒴] [Nonempty 𝒴]
@@ -220,7 +219,7 @@ lemma isTypicallyHeavyHitting_iff {Ω 𝒴 : Type*} [MeasurableSpace Ω] [Measur
       (tokenizedLaw Y μ 𝒵).real {z | ((d : ℝ) ^ β)⁻¹ < pMax P (decodeToken (z 0))} ≤ η := by
   exact Iff.rfl
 
-/-- **Lemma `\label{lem:typical-coverage-to-typical-heavy}`**: under `IsDeltaPositiveKernel P δ`,
+/-- **Lemma B.1**: under `IsDeltaPositiveKernel P δ`,
 `(β, η)`-typical `M_β`-coverage implies `(β, η)`-typical heavy-hitting. -/
 theorem typicalHeavyHitting_of_typicalMbetaCoverage {Ω 𝒴 : Type*} [MeasurableSpace Ω]
     [MeasurableSpace 𝒴] [MeasurableSingletonClass 𝒴] [Fintype 𝒴] [Nonempty 𝒴]
@@ -247,7 +246,7 @@ theorem typicalHeavyHitting_of_typicalMbetaCoverage {Ω 𝒴 : Type*} [Measurabl
   have hle : ν A ≤ ν B := measure_mono_ae hae
   exact (ENNReal.toReal_mono (measure_ne_top ν B) hle).trans hcov
 
-/-- **Corollary `\label{cor:exists-typical-heavy-hitting}`**: under $\delta$-positivity and
+/-- **Corollary B.2**: under $\delta$-positivity and
 typical LZW coverage, for all sufficiently large `n`, `𝒵_seq n ω_tr` is `(β, η)`-typically
 heavy-hitting with `μ_tr`-probability at least `1 - ξ n`. -/
 theorem exists_typicalHeavyHitting_of_typicalLZWCoverage {Ω 𝒴 : Type*} [MeasurableSpace Ω]
@@ -316,7 +315,7 @@ lemma effectiveMinTokenLen_pos {d : ℕ} {β δ : ℝ} (hd : 2 ≤ d) (hβ : 0 <
   have hden : 0 < Real.logb 2 (1 / δ) := Real.logb_pos (by norm_num) (one_lt_one_div hδ₀ hδ₁)
   exact div_pos hnum hden
 
-/-- **Lemma `\label{lem:hh-long-tokens}`**: if `𝒵` is `(β, η)`-typically heavy-hitting with
+/-- **Lemma B.3**: if `𝒵` is `(β, η)`-typically heavy-hitting with
 respect to a $\delta$-positive kernel `P` (`δ < 1`, `1 ≤ d`), then
 `Pr[|Γ_𝒵(Z_0)| < ℓ_d] ≤ η`. -/
 theorem longTokens_of_typicalHeavyHitting {Ω 𝒴 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒴]
@@ -358,7 +357,7 @@ def targetSpan (w d : ℕ) (β δ : ℝ) : ℕ :=
 lemma targetSpan_def (w d : ℕ) (β δ : ℝ) :
     targetSpan w d β δ = Nat.floor ((3 / 4 : ℝ) * w * effectiveMinTokenLen d β δ) := by rfl
 
-/-- **Lemma `\label{lem:hh-typical-source-span}`**: for `w ≥ 1`, `β ≥ 0`, `d ≥ 1`, and `δ < 1`,
+/-- **Lemma B.4**: for `w ≥ 1`, `β ≥ 0`, `d ≥ 1`, and `δ < 1`,
 every `(β, η)`-typically heavy-hitting greedy tokenizer `𝒵` is `(4 * η, w, targetSpan w d β δ)`-
 typical. -/
 theorem typicalSourceSpan_of_typicalHeavyHitting {Ω 𝒴 : Type*} [MeasurableSpace Ω]
@@ -478,7 +477,7 @@ private lemma integrable_decodeToken_length {Ω 𝒴 : Type*} [MeasurableSpace �
   rw [Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _)]
   exact_mod_cast length_decodeToken_le_maxTokenLen (z 0)
 
-/-- **Lemma `\label{lem:hh-rate-bound}`**: if `𝒵` is `(β, η)`-typically heavy-hitting with
+/-- **Lemma B.5**: if `𝒵` is `(β, η)`-typically heavy-hitting with
 `Fintype.card (Token 𝒵) ≤ d`, `0 < β`, `0 ≤ η ≤ 1`, and `2 ≤ Fintype.card 𝒴`, then
 `α_𝒵 ≥ (1 - η) * ℓ_d + η` and `R_𝒵 ≤ log₂ d / (((1 - η) * ℓ_d + η) * log₂ |𝒴|)`. -/
 theorem rateBound_of_typicalHeavyHitting {Ω 𝒴 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒴]
@@ -565,8 +564,8 @@ theorem rateBound_of_typicalHeavyHitting {Ω 𝒴 : Type*} [MeasurableSpace Ω] 
   exact div_le_div₀ (hnum_nn.trans hnum_le) hnum_le (mul_pos hden_pos hlogY_pos)
     (mul_le_mul_of_nonneg_right hα hlogY_pos.le)
 
-/-- **Theorem `\label{thm:exists-typical-effective-context}` (Existence of tokenizers with
-typical effective context)**: combining `TypicalLZWCoverage`, `IsDeltaPositiveKernel`,
+/-- **Theorem B.6 (Existence of tokenizers with typical effective context)**: combining
+`TypicalLZWCoverage`, `IsDeltaPositiveKernel`,
 `typicalSourceSpan_of_typicalHeavyHitting`, `rateBound_of_typicalHeavyHitting`, and
 `tokenization_gain`, for `n ≥ N₀` with `μ_tr`-probability at least `1 - ξ n`, the learned greedy
 tokenizer `𝒵 = 𝒵_seq n ω_tr` satisfies the `(4 * η, w, w_d)`-typical source-span condition, the
@@ -814,12 +813,14 @@ theorem isTypicalSourceSpan_lenLe3Vocab :
     measure_mono_null hsub (ae_iff.mp hae)
   rw [Measure.real_def, hnull, ENNReal.toReal_zero]
 
-/-- Constant-vocabulary witness on `Unit` satisfying `TypicalLZWCoverage` with `ξ ≡ 0`. -/
+/-- Constant-vocabulary witness on `Bool` under the uniform probability measure satisfying
+`TypicalLZWCoverage` with `ξ ≡ 0`. -/
 theorem typicalLZWCoverage_lenLe3Vocab :
     TypicalLZWCoverage (fun (i : ℤ) (ω : ℤ → Bool) ↦ ω i) boolMarkovLaw boolMarkovKernel
-      14 (1 / 8) (1 / 3) 0 Unit (Measure.dirac ()) (fun _ _ ↦ lenLe3Vocab) (fun _ ↦ 0) := by
+      14 (1 / 8) (1 / 3) 0 Bool (PMF.uniformFintype Bool).toMeasure (fun _ _ ↦ lenLe3Vocab)
+      (fun _ ↦ 0) := by
   refine ⟨inferInstance, tendsto_const_nhds, fun _ _ ↦ card_token_lenLe3Vocab.le, 0, fun _ _ ↦ ?_⟩
-  have huniv : {ω : Unit | HasTypicalMbetaCoverage (fun (i : ℤ) (ω : ℤ → Bool) ↦ ω i)
+  have huniv : {ω : Bool | HasTypicalMbetaCoverage (fun (i : ℤ) (ω : ℤ → Bool) ↦ ω i)
       boolMarkovLaw boolMarkovKernel 14 (1 / 8) (1 / 3) 0 lenLe3Vocab} = Set.univ :=
     Set.eq_univ_of_forall fun _ ↦ hasTypicalMbetaCoverage_lenLe3Vocab
   rw [huniv, Measure.real_def, measure_univ, ENNReal.toReal_one]
@@ -908,8 +909,8 @@ theorem exists_joint_nonvacuous_effective_context_witness :
   have heff8 := exists_typicalEffectiveContext hstat hcard hdelta (by norm_num : (0 : ℝ) < 1 / 8)
     (by omega : 1 ≤ 8) (le_refl 0) (by norm_num : (0 : ℝ) ≤ 1 / 4) hcov
   have heff8' : ∃ N₀ : ℕ, ∀ n ≥ N₀,
-      1 - (fun _ : ℕ ↦ (0 : ℝ)) n ≤ (Measure.dirac ()).real {ω_tr : Unit |
-        let 𝒵' := (fun (_ : ℕ) (_ : Unit) ↦ lenLe3Vocab) n ω_tr
+      1 - (fun _ : ℕ ↦ (0 : ℝ)) n ≤ ((PMF.uniformFintype Bool).toMeasure).real {ω_tr : Bool |
+        let 𝒵' := (fun (_ : ℕ) (_ : Bool) ↦ lenLe3Vocab) n ω_tr
         IsTypicalSourceSpan Y boolMarkovLaw 𝒵' (4 * 0) 8 (targetSpan 8 14 (1 / 8) (1 / 3)) ∧
         compressionRate Y boolMarkovLaw 𝒵' ≤
           Real.logb 2 14 / (((1 - 0) * effectiveMinTokenLen 14 (1 / 8) (1 / 3) + 0) *
@@ -926,7 +927,8 @@ theorem exists_joint_nonvacuous_effective_context_witness :
     dsimp only [Y] at hsat ⊢
     rwa [hsat] at hgain8
   exact ⟨ℤ → Bool, inferInstance, boolMarkovLaw, inferInstance, Y, boolMarkovKernel,
-    lenLe3Vocab, Unit, inferInstance, Measure.dirac (), fun _ _ ↦ lenLe3Vocab, fun _ ↦ 0,
+    lenLe3Vocab, Bool, inferInstance, (PMF.uniformFintype Bool).toMeasure,
+    fun _ _ ↦ lenLe3Vocab, fun _ ↦ 0,
     hYm, hstat, hkern, hdelta, boolMarkovKernel_non_iid, card_token_lenLe3Vocab,
     maxTokenLen_lenLe3Vocab, hasTypicalMbetaCoverage_lenLe3Vocab, hcov, htyp,
     one_le_targetSpan_eight, hgain6, hgain1, heff2, heff8'⟩

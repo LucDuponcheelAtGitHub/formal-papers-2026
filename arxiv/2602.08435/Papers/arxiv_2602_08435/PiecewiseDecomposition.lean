@@ -173,7 +173,7 @@ theorem isOddPiecewiseAffine_def {r : ℕ} (y : ℝ → ℝ) (X : Fin r → ℝ)
         ∀ (k : Fin (r + 1)) (x : ℝ), piecewiseLowerBound X k < x →
           (∀ hk : k.1 < r, x < X ⟨k.1, hk⟩) → y x = m k * x + q k) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isOddPiecewiseAffine_iff {r : ℕ} (y : ℝ → ℝ) (X : Fin r → ℝ) (m q : Fin (r + 1) → ℝ) :
     IsOddPiecewiseAffine y X m q ↔
       IsSymmetricNonlinearity y ∧
@@ -1225,6 +1225,21 @@ theorem algo1Literal_def (xs ys : List ℝ) (X : ℝ) :
       | x0 :: xs_tail, y0 :: ys_tail => algo1LiteralAux X x0 y0 xs_tail ys_tail
       | _, _ => 0 := by rfl
 
+private theorem fig4_six_terms_rw (X m₁ m₂ Y₂ m₃ Y₃ m₄ : ℝ) :
+    (if X > 2 then m₁ * phiKernel (X / 2) else 0) +
+      ((if X > 5 then Y₂ * psiKernel 5 X else 0) +
+        (if X > 5 then m₂ * phiKernel (X / 5) else 0) +
+        ((if X > 9 then Y₃ * psiKernel 9 X else 0) +
+          (if X > 9 then m₃ * phiKernel (X / 9) else 0) +
+          (if X > 13 then m₄ * phiKernel (X / 13) else 0))) =
+      deadZoneDF m₁ 2 X + relayDF Y₂ 5 X + deadZoneDF m₂ 5 X +
+        relayDF Y₃ 9 X + deadZoneDF m₃ 9 X + deadZoneDF m₄ 13 X := by
+  rw [ite_gt_phiKernel_eq_deadZoneDF _ (by norm_num : (0 : ℝ) < 2), ite_gt_psiKernel_eq_relayDF,
+    ite_gt_phiKernel_eq_deadZoneDF _ (by norm_num : (0 : ℝ) < 5), ite_gt_psiKernel_eq_relayDF,
+    ite_gt_phiKernel_eq_deadZoneDF _ (by norm_num : (0 : ℝ) < 9),
+    ite_gt_phiKernel_eq_deadZoneDF _ (by norm_num : (0 : ℝ) < 13)]
+  ring
+
 /-- Explicit closed-form evaluation of `algo1Literal` on the four-threshold case-study vertex
 lists `[0, 2, 5, 5, 9, 9, 13, 19]` and `[0, 0, 4, 2, 4, 6, 6, 8]`, exhibiting the corrupted
 slope-change coefficients $-1/6$ at $X_2 = 5$ and $-1$ at $X_3 = 9$. -/
@@ -1238,13 +1253,8 @@ theorem algo1Literal_fig4_eq (X : ℝ) :
   rw [algo1LiteralAux.eq_def]; dsimp only; simp only [↓reduceIte]
   rw [algo1LiteralAux.eq_def]; dsimp only; simp only [show (13 : ℝ) ≠ 19 by norm_num, ↓reduceIte]
   rw [algo1LiteralAux.eq_def]; dsimp only
-  rw [ite_gt_phiKernel_eq_deadZoneDF _ (by norm_num : (0 : ℝ) < 2),
-    ite_gt_psiKernel_eq_relayDF,
-    ite_gt_phiKernel_eq_deadZoneDF _ (by norm_num : (0 : ℝ) < 5),
-    ite_gt_psiKernel_eq_relayDF,
-    ite_gt_phiKernel_eq_deadZoneDF _ (by norm_num : (0 : ℝ) < 9),
-    ite_gt_phiKernel_eq_deadZoneDF _ (by norm_num : (0 : ℝ) < 13)]
-  norm_num; ring
+  norm_num
+  simpa [neg_div, neg_mul] using fig4_six_terms_rw X (4 / 3) (-1 / 6) (-2) (-1) 2 (1 / 3)
 
 /-- As $X \to \infty$, `algo1Literal` on the four-threshold vertex lists converges to $1/2$ rather
 than the true terminal slope $m_4 = 1/3$. -/
@@ -1330,13 +1340,11 @@ theorem algo1VertexList_fig4_eq_exactDF (X : ℝ) :
   rw [algo1VertexListAux.eq_def]; dsimp only; simp only [↓reduceIte]
   rw [algo1VertexListAux.eq_def]; dsimp only; simp only [show (13 : ℝ) ≠ 19 by norm_num, ↓reduceIte]
   rw [algo1VertexListAux.eq_def]; dsimp only
-  rw [ite_gt_phiKernel_eq_deadZoneDF _ (by norm_num : (0 : ℝ) < 2),
-    ite_gt_psiKernel_eq_relayDF,
-    ite_gt_phiKernel_eq_deadZoneDF _ (by norm_num : (0 : ℝ) < 5),
-    ite_gt_psiKernel_eq_relayDF,
-    ite_gt_phiKernel_eq_deadZoneDF _ (by norm_num : (0 : ℝ) < 9),
-    ite_gt_phiKernel_eq_deadZoneDF _ (by norm_num : (0 : ℝ) < 13)]
-  norm_num; ring
+  norm_num
+  calc _ = deadZoneDF (4 / 3) 2 X + relayDF (-2) 5 X + deadZoneDF (-(5 / 6)) 5 X +
+      relayDF 2 9 X + deadZoneDF (-(1 / 2)) 9 X + deadZoneDF (1 / 3) 13 X := by
+        simpa [neg_div, neg_mul] using fig4_six_terms_rw X (4 / 3) (-5 / 6) (-2) (-1 / 2) 2 (1 / 3)
+    _ = _ := by ring
 
 /-- For every positive amplitude $X > 0$, `algo1VertexList` on the four-threshold vertex lists
 equals the integral describing function `describingFunction fig4Nonlinearity.eval X`. -/

@@ -71,8 +71,7 @@ and operator-norm isometry error from Sections IV-B, IV-C, V, and VI of Dick Mar
 ## Source correspondence
 
 In `mainDoc.tex`:
-- Section IV-B (`\label{SourceSpace_decomposition}`, `\label{Prefix_Encoder_Operator}`,
-  `\label{Suffix_Encoder_Operator}`, `\label{proposition encoder}`):
+- Section IV-B (Equations (20), (22), (26), Proposition 1):
   `ketBraProj`, `ketBraProj_def`, `ketBraProj_apply`, `ketBraProj_eq_rankOne`,
   `ketBraProj_apply_self`, `isSymmetric_ketBraProj`, `isPositive_ketBraProj`,
   `ketBraProj_comp_ketBraProj`, `ketBraProj_comp_ketBraProj_self`,
@@ -92,7 +91,7 @@ In `mainDoc.tex`:
   `norm_hierarchicalDirectSumEncoder`, `hierarchicalCombinedEncoder`,
   `hierarchicalCombinedEncoder_def`, `hierarchicalCombinedEncoder_apply`,
   `inner_hierarchicalCombinedEncoder`, `norm_hierarchicalCombinedEncoder`.
-- Section IV-C (`\label{proposition decoder}`, `\label{fig:encoder_mapping}`):
+- Section IV-C (Proposition 2, Figure 2):
   `localClusterDecoder`, `localClusterDecoder_def`, `localClusterDecoder_apply_tensorState`,
   `localClusterDecoder_comp_localClusterEncoder`, `localClusterDecoder_localClusterEncoder`,
   `injective_localClusterEncoder`, `localClusterDecoder_localClusterEncoder_of_inner_eq_zero`,
@@ -106,7 +105,7 @@ In `mainDoc.tex`:
   `hierarchicalCombinedDecoder_apply`,
   `hierarchicalCombinedDecoder_comp_hierarchicalCombinedEncoder`,
   `hierarchicalCombinedDecoder_encode`, `injective_hierarchicalCombinedEncoder`.
-- Section V (`\label{Section encoding procedure}`, `\label{procedure_hirearchical-coding}`):
+- Section V (Procedure 1):
   `sourceEnsembleDensity`, `sourceEnsembleDensity_def`, `sourceEnsembleDensity_apply`,
   `isSymmetric_sourceEnsembleDensity`, `isPositive_sourceEnsembleDensity`,
   `trace_ketBraProj`, `trace_sourceEnsembleDensity`, `isDensityOperator_sourceEnsembleDensity`,
@@ -118,8 +117,7 @@ In `mainDoc.tex`:
   `basisCodeIsometry_apply`, `basisCodeIsometry_apply_basis`, `inner_basisCodeIsometry`,
   `adjoint_basisCodeIsometry`, `adjoint_comp_basisCodeIsometry`,
   `exists_prefixFree_spectralAddressCode`.
-- Section VI (`\label{numerical_example}`, `\label{source_messages table}`,
-  `\label{numerical_validation table}`):
+- Section VI (Tables I and II):
   `zefEncoder`, `zefEncoder_def`, `zefEncoder_apply`, `adjoint_comp_zefEncoder`,
   `recoveryFidelity`, `recoveryFidelity_def`, `recoveryFidelity_apply`,
   `recoveryFidelity_nonneg`, `recoveryFidelity_eq_one`,
@@ -134,7 +132,7 @@ In `mainDoc.tex`:
   `isometryError_zefEncoder_eq_zero`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -152,7 +150,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- The rank-one ket-bra operator $|\kappa\rangle\langle\kappa| : H \to_{\mathbb{C}} H$ sending
 $x \mapsto \langle \kappa, x \rangle_{\mathbb{C}} \bullet \kappa$. -/
-def ketBraProj (κ : H) : H →ₗ[ℂ] H where
+@[expose] def ketBraProj (κ : H) : H →ₗ[ℂ] H where
   toFun x := ⟪κ, x⟫_ℂ • κ
   map_add' x y := by simp [inner_add_right, add_smul]
   map_smul' c x := by simp [inner_smul_right, mul_smul]
@@ -258,7 +256,7 @@ variable {I_p I_s J_p J_s K_p K_s : Type*}
 
 /-- Pure tensor product state $|\kappa\rangle \otimes |\sigma\rangle$ in
 `EuclideanSpace ℂ (I_p × I_s)` with coordinates $(\kappa_p\,\sigma_s)_{(p, s)}$. -/
-def tensorState (κ : EuclideanSpace ℂ I_p) (σ : EuclideanSpace ℂ I_s) :
+@[expose] def tensorState (κ : EuclideanSpace ℂ I_p) (σ : EuclideanSpace ℂ I_s) :
     EuclideanSpace ℂ (I_p × I_s) :=
   WithLp.toLp 2 fun p ↦ κ.ofLp p.1 * σ.ofLp p.2
 
@@ -332,7 +330,7 @@ $B : \mathrm{EuclideanSpace}\,\mathbb{C}\,I_{\mathrm{s}} \to_{\mathbb{C}}
 \mathrm{EuclideanSpace}\,\mathbb{C}\,J_{\mathrm{s}}$, acting on
 `EuclideanSpace ℂ (I_p × I_s)` by applying $A$ along the prefix coordinate and $B$ along the
 suffix coordinate. -/
-def tensorLinearMap
+@[expose] def tensorLinearMap
     (A : EuclideanSpace ℂ I_p →ₗ[ℂ] EuclideanSpace ℂ J_p)
     (B : EuclideanSpace ℂ I_s →ₗ[ℂ] EuclideanSpace ℂ J_s) :
     EuclideanSpace ℂ (I_p × I_s) →ₗ[ℂ] EuclideanSpace ℂ (J_p × J_s) where
@@ -530,6 +528,7 @@ variable {I_p I_s I_v V_j V₁ V₂ : Type*}
 $\widehat{C}_j : \mathcal{V}_j \to_{\mathbb{C}} \mathcal{A}_{\mathrm{e}} \otimes \mathcal{A}_j$
 sending a source state $|v\rangle \in \mathcal{V}_j$ to the prefix-suffix tensor codeword
 $|\hat{c}(v)\rangle = |\kappa_j\rangle \otimes S_j|v\rangle$. -/
+@[expose]
 def localClusterEncoder (κ_j : EuclideanSpace ℂ I_p) (S_j : V_j →ₗ[ℂ] EuclideanSpace ℂ I_s) :
     V_j →ₗ[ℂ] EuclideanSpace ℂ (I_p × I_s) where
   toFun v := tensorState κ_j (S_j v)
@@ -550,7 +549,7 @@ lemma localClusterEncoder_apply (κ_j : EuclideanSpace ℂ I_p)
 /-- Local cluster hierarchical decoder
 $\widehat{D}_j : \mathcal{A}_{\mathrm{e}} \otimes \mathcal{A}_j \to_{\mathbb{C}} \mathcal{V}_j$
 defined as the Hilbert-space adjoint $\widehat{C}_j^\dagger$ of `localClusterEncoder κ_j S_j`. -/
-def localClusterDecoder [FiniteDimensional ℂ V_j] [Fintype I_p] [Fintype I_s]
+@[expose] def localClusterDecoder [FiniteDimensional ℂ V_j] [Fintype I_p] [Fintype I_s]
     (κ_j : EuclideanSpace ℂ I_p) (S_j : V_j →ₗ[ℂ] EuclideanSpace ℂ I_s) :
     EuclideanSpace ℂ (I_p × I_s) →ₗ[ℂ] V_j :=
   (localClusterEncoder κ_j S_j).adjoint
@@ -563,7 +562,7 @@ lemma localClusterDecoder_def [FiniteDimensional ℂ V_j] [Fintype I_p] [Fintype
 /-- Local prefix-projector tensor encoder
 $\widehat{C}_j^{\mathrm{proj}} := |\kappa_j\rangle\langle\kappa_j| \otimes S_j$ acting on
 `EuclideanSpace ℂ (I_p × I_v) →ₗ[ℂ] EuclideanSpace ℂ (I_p × I_s)`. -/
-def localProjEncoder [Fintype I_p] (κ_j : EuclideanSpace ℂ I_p)
+@[expose] def localProjEncoder [Fintype I_p] (κ_j : EuclideanSpace ℂ I_p)
     (S_j : EuclideanSpace ℂ I_v →ₗ[ℂ] EuclideanSpace ℂ I_s) :
     EuclideanSpace ℂ (I_p × I_v) →ₗ[ℂ] EuclideanSpace ℂ (I_p × I_s) :=
   tensorLinearMap (ketBraProj κ_j) S_j
@@ -576,6 +575,7 @@ lemma localProjEncoder_def [Fintype I_p] (κ_j : EuclideanSpace ℂ I_p)
 /-- Local prefix-projector tensor decoder
 $\widehat{D}_j^{\mathrm{proj}} := |\kappa_j\rangle\langle\kappa_j| \otimes S_j^\dagger$ acting on
 `EuclideanSpace ℂ (I_p × I_s) →ₗ[ℂ] EuclideanSpace ℂ (I_p × I_v)`. -/
+@[expose]
 def localProjDecoder [Fintype I_p] [Fintype I_v] [Fintype I_s] (κ_j : EuclideanSpace ℂ I_p)
     (S_j : EuclideanSpace ℂ I_v →ₗ[ℂ] EuclideanSpace ℂ I_s) :
     EuclideanSpace ℂ (I_p × I_s) →ₗ[ℂ] EuclideanSpace ℂ (I_p × I_v) :=
@@ -730,7 +730,7 @@ variable {J I_p I_s : Type*} {V_j A_j B_j : J → Type*} {I_sj : J → Type*}
 
 /-- Orthogonal direct-sum linear operator $\bigoplus_{j \in J} T_j$ acting componentwise on the
 $\ell^2$ direct sum `PiLp 2 V_j →ₗ[ℂ] PiLp 2 A_j`. -/
-def directSumOp (T : ∀ j : J, V_j j →ₗ[ℂ] A_j j) : PiLp 2 V_j →ₗ[ℂ] PiLp 2 A_j where
+@[expose] def directSumOp (T : ∀ j : J, V_j j →ₗ[ℂ] A_j j) : PiLp 2 V_j →ₗ[ℂ] PiLp 2 A_j where
   toFun v := WithLp.toLp 2 fun j ↦ T j (v.ofLp j)
   map_add' _ _ := by ext j; simp
   map_smul' _ _ := by ext j; simp
@@ -776,7 +776,7 @@ theorem adjoint_directSumOp [Fintype J] [∀ j, FiniteDimensional ℂ (V_j j)]
 $\widehat{C} = \bigoplus_{j \in J} \widehat{C}_j$ mapping
 $\mathcal{V} = \bigoplus_{j \in J} \mathcal{V}_j$ into
 $\widehat{\mathcal{A}} = \bigoplus_{j \in J} (\mathcal{A}_{\mathrm{e}} \otimes \mathcal{A}_j)$. -/
-def hierarchicalDirectSumEncoder [Fintype I_p] [∀ j, Fintype (I_sj j)]
+@[expose] def hierarchicalDirectSumEncoder [Fintype I_p] [∀ j, Fintype (I_sj j)]
     (κ : J → EuclideanSpace ℂ I_p)
     (S : ∀ j : J, V_j j →ₗ[ℂ] EuclideanSpace ℂ (I_sj j)) :
     PiLp 2 V_j →ₗ[ℂ] PiLp 2 (fun j ↦ EuclideanSpace ℂ (I_p × I_sj j)) :=
@@ -801,7 +801,7 @@ lemma hierarchicalDirectSumEncoder_apply [Fintype I_p] [∀ j, Fintype (I_sj j)]
 $\widehat{D} = \bigoplus_{j \in J} \widehat{D}_j$ mapping
 $\widehat{\mathcal{A}} = \bigoplus_{j \in J} (\mathcal{A}_{\mathrm{e}} \otimes \mathcal{A}_j)$
 back to $\mathcal{V} = \bigoplus_{j \in J} \mathcal{V}_j$. -/
-def hierarchicalDirectSumDecoder [∀ j, FiniteDimensional ℂ (V_j j)]
+@[expose] def hierarchicalDirectSumDecoder [∀ j, FiniteDimensional ℂ (V_j j)]
     [Fintype I_p] [∀ j, Fintype (I_sj j)] (κ : J → EuclideanSpace ℂ I_p)
     (S : ∀ j : J, V_j j →ₗ[ℂ] EuclideanSpace ℂ (I_sj j)) :
     PiLp 2 (fun j ↦ EuclideanSpace ℂ (I_p × I_sj j)) →ₗ[ℂ] PiLp 2 V_j :=
@@ -893,7 +893,7 @@ theorem injective_hierarchicalDirectSumEncoder
 /-- Combined-space hierarchical encoder mapping
 $\mathcal{V} = \bigoplus_{j \in J} \mathcal{V}_j$ into a single shared product address Hilbert
 space `EuclideanSpace ℂ (I_p × I_s)` via $v \mapsto \sum_{j \in J} \widehat{C}_j(v_j)$. -/
-def hierarchicalCombinedEncoder [Fintype J] (κ : J → EuclideanSpace ℂ I_p)
+@[expose] def hierarchicalCombinedEncoder [Fintype J] (κ : J → EuclideanSpace ℂ I_p)
     (S : ∀ j : J, V_j j →ₗ[ℂ] EuclideanSpace ℂ I_s) :
     PiLp 2 V_j →ₗ[ℂ] EuclideanSpace ℂ (I_p × I_s) where
   toFun v := ∑ j : J, localClusterEncoder (κ j) (S j) (v.ofLp j)
@@ -915,7 +915,7 @@ lemma hierarchicalCombinedEncoder_apply [Fintype J] (κ : J → EuclideanSpace �
 $(\mathrm{hierarchicalCombinedEncoder}\,\kappa\,S)^\dagger$, recovering all cluster components
 from the shared prefix-suffix address space without classical side-channel communication of the
 cluster index $j$. -/
-def hierarchicalCombinedDecoder [Fintype J] [∀ j, FiniteDimensional ℂ (V_j j)]
+@[expose] def hierarchicalCombinedDecoder [Fintype J] [∀ j, FiniteDimensional ℂ (V_j j)]
     [Fintype I_p] [Fintype I_s] (κ : J → EuclideanSpace ℂ I_p)
     (S : ∀ j : J, V_j j →ₗ[ℂ] EuclideanSpace ℂ I_s) :
     EuclideanSpace ℂ (I_p × I_s) →ₗ[ℂ] PiLp 2 V_j :=
@@ -1036,7 +1036,7 @@ variable {I ι H V_H A_H : Type*}
 
 /-- Source message ensemble operator $\rho = \sum_{i \in I} p(i)\,|v_i\rangle\langle v_i|$
 associated with a discrete quantum source ensemble $\{(p(i), |v_i\rangle)\}_{i \in I}$. -/
-def sourceEnsembleDensity [Fintype I] (p : I → ℝ) (v : I → H) : H →ₗ[ℂ] H :=
+@[expose] def sourceEnsembleDensity [Fintype I] (p : I → ℝ) (v : I → H) : H →ₗ[ℂ] H :=
   ∑ i : I, (p i : ℂ) • ketBraProj (v i)
 
 /-- Definitional expansion of `sourceEnsembleDensity`. -/
@@ -1097,7 +1097,7 @@ theorem isDensityOperator_sourceEnsembleDensity [Fintype I] [FiniteDimensional �
 /-- Canonical spectral coding probability
 $p(\omega) := \mathrm{Re}\langle \omega, \rho\omega \rangle_{\mathbb{C}}$ assigned by a source
 density operator $\rho : H \to_{\mathbb{C}} H$ to a basis vector $\omega \in H$. -/
-def canonicalEigenProb (ρ : H →ₗ[ℂ] H) (ω : H) : ℝ :=
+@[expose] def canonicalEigenProb (ρ : H →ₗ[ℂ] H) (ω : H) : ℝ :=
   (⟪ω, ρ ω⟫_ℂ).re
 
 /-- Definitional expansion of `canonicalEigenProb`. -/
@@ -1157,7 +1157,7 @@ theorem canonicalEigenProb_orthonormalBasis_of_eigenvector [Fintype ι]
 /-- Discrete probability mass function `PMF ι` of canonical spectral coding probabilities
 $k \mapsto \mathrm{ENNReal.ofReal}(\langle b_k, \rho b_k \rangle)$ induced by a density operator
 $\rho$ and an orthonormal basis $b : \mathrm{OrthonormalBasis}\,\iota\,\mathbb{C}\,H$. -/
-def canonicalEigenPMF [Fintype ι]
+@[expose] def canonicalEigenPMF [Fintype ι]
     {ρ : H →ₗ[ℂ] H} (hρ : IsDensityOperator ρ) (b : OrthonormalBasis ι ℂ H) : PMF ι :=
   PMF.ofFintype (fun k ↦ ENNReal.ofReal (canonicalEigenProb ρ (b k))) (by
     rw [← ENNReal.ofReal_sum_of_nonneg (fun k _ ↦ canonicalEigenProb_nonneg hρ b k),
@@ -1174,7 +1174,7 @@ $v \in V_H$ to $\sum_{k \in \iota} \langle \omega_k, v \rangle_{\mathbb{C}} \bul
 modeling both the prefix encoding operator $K = \sum_k |\kappa(\omega_k)\rangle\langle\omega_k|$
 and the intra-cluster suffix encoding operators
 $S_j = \sum_k |\sigma_j(\varphi_{j,k})\rangle\langle\varphi_{j,k}|$. -/
-def basisCodeIsometry [Fintype ι] (ω : ι → V_H) (c : ι → A_H) : V_H →ₗ[ℂ] A_H where
+@[expose] def basisCodeIsometry [Fintype ι] (ω : ι → V_H) (c : ι → A_H) : V_H →ₗ[ℂ] A_H where
   toFun v := ∑ k : ι, ⟪ω k, v⟫_ℂ • c k
   map_add' _ _ := by simp [inner_add_right, add_smul, Finset.sum_add_distrib]
   map_smul' _ _ := by simp [inner_smul_right, mul_smul, Finset.smul_sum]
@@ -1294,7 +1294,7 @@ where $\Phi : A_1 \to_{\mathbb{C}} V_H$ stacks the orthonormal eigenvectors of t
 matrix as columns, $\Gamma : A_1 \to_{\mathbb{C}} A_2$ embeds basis codewords into zero-padded
 fixed-length registers, and $P : A_2 \to_{\mathbb{C}} A_3$ is a row-selection/permutation
 isometry. -/
-def zefEncoder (P : A₂ →ₗ[ℂ] A₃) (Γ : A₁ →ₗ[ℂ] A₂) (Φ : A₁ →ₗ[ℂ] V_H) : V_H →ₗ[ℂ] A₃ :=
+@[expose] def zefEncoder (P : A₂ →ₗ[ℂ] A₃) (Γ : A₁ →ₗ[ℂ] A₂) (Φ : A₁ →ₗ[ℂ] V_H) : V_H →ₗ[ℂ] A₃ :=
   P ∘ₗ Γ ∘ₗ Φ.adjoint
 
 /-- Definitional expansion of `zefEncoder`. -/
@@ -1331,7 +1331,7 @@ theorem adjoint_comp_zefEncoder [FiniteDimensional ℂ A₂] [FiniteDimensional 
 /-- State recovery fidelity $F(v) := |\langle v, C^\dagger(C v) \rangle_{\mathbb{C}}|^2$ measuring
 the accuracy of reconstructing a source state $v \in V_H$ via an encoder
 $C : V_H \to_{\mathbb{C}} A_H$ and its adjoint decoder $C^\dagger$. -/
-def recoveryFidelity (C : V_H →ₗ[ℂ] A_H) (v : V_H) : ℝ :=
+@[expose] def recoveryFidelity (C : V_H →ₗ[ℂ] A_H) (v : V_H) : ℝ :=
   ‖⟪v, C.adjoint (C v)⟫_ℂ‖ ^ 2
 
 /-- Definitional expansion of `recoveryFidelity`. -/
@@ -1407,7 +1407,7 @@ theorem recoveryFidelity_zefEncoder_eq_one [FiniteDimensional ℂ A₂] [FiniteD
 
 /-- Isometry defect operator $X^\dagger X - I_{V_H} : V_H \to_{\mathbb{C}} V_H$ of a linear
 encoder $X : V_H \to_{\mathbb{C}} A_H$. -/
-def isometryErrorOp (X : V_H →ₗ[ℂ] A_H) : V_H →ₗ[ℂ] V_H :=
+@[expose] def isometryErrorOp (X : V_H →ₗ[ℂ] A_H) : V_H →ₗ[ℂ] V_H :=
   X.adjoint ∘ₗ X - LinearMap.id
 
 /-- Definitional expansion of `isometryErrorOp`. -/
@@ -1421,7 +1421,7 @@ lemma isometryErrorOp_apply (X : V_H →ₗ[ℂ] A_H) (v : V_H) :
 
 /-- Operator-norm isometry error $\epsilon_{\mathrm{iso}}(X) := \|X^\dagger X - I_{V_H}\|_2$ of a
 linear encoder $X : V_H \to_{\mathbb{C}} A_H$. -/
-def isometryError (X : V_H →ₗ[ℂ] A_H) : ℝ :=
+@[expose] def isometryError (X : V_H →ₗ[ℂ] A_H) : ℝ :=
   ‖(isometryErrorOp X).toContinuousLinearMap‖
 
 /-- Definitional expansion of `isometryError`. -/
@@ -1485,6 +1485,13 @@ theorem isometryError_zefEncoder_eq_zero [FiniteDimensional ℂ A₂] [FiniteDim
   (isometryError_eq_zero_iff _).mpr (adjoint_comp_zefEncoder hP hΓ hΦ)
 
 end EvaluationMetrics
+
+attribute [nolint defsWithUnderscore]
+  ketBraProj PrefixSuffixSpace tensorState tensorLinearMap localClusterEncoder
+  localClusterDecoder localProjEncoder localProjDecoder directSumOp hierarchicalDirectSumEncoder
+  hierarchicalDirectSumDecoder hierarchicalCombinedEncoder hierarchicalCombinedDecoder
+  sourceEnsembleDensity canonicalEigenProb canonicalEigenPMF basisCodeIsometry zefEncoder
+  recoveryFidelity isometryErrorOp isometryError
 
 end Papers.arxiv_2607_23510
 

@@ -76,7 +76,7 @@ unconditional `HasSum` matrix multiplication on $\ell^2(X)$), we construct:
 ## Source correspondence
 
 Adapted from Section 5 ("Uniform Roe algebras for ideals") of Vladimir Manuilov,
-*On ideals in the semilattice of coarse equivalence classes of metrics*, `arXiv:2606.27816`:
+*On ideals in the semilattice of coarse equivalence classes of metrics*, `arXiv:2606.27816v2`:
 
 - Standard point-mass basis $\{\delta_x\}_{x \in X}$ of $\ell^2(X)$, matrix coefficients
   $T_{xy} = \langle \delta_x, T \delta_y \rangle$, support relation $\mathrm{supp}(T)$, algebraic
@@ -102,7 +102,7 @@ Adapted from Section 5 ("Uniform Roe algebras for ideals") of Vladimir Manuilov,
   `CoarseSpace.uniformRoe_sSup_of_directedOn`.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter CoarseSpace
 open scoped SetRel NNReal ENNReal ComplexConjugate
@@ -115,6 +115,7 @@ namespace CoarseSpace
 
 /-- The canonical complex Hilbert space `ℓ²(X) := lp (fun _ : X ↦ ℂ) 2` of square-summable
 functions on `X`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev L2Space (X : Type*) := lp (fun _ : X ↦ ℂ) 2
 
 section BasisAndMatrixEntries
@@ -122,6 +123,7 @@ section BasisAndMatrixEntries
 variable {X : Type*}
 
 /-- The point-mass basis vector `δ_x ∈ ℓ²(X)`, taking value `1` at `x` and `0` elsewhere. -/
+@[nolint defsWithUnderscore]
 noncomputable def deltaBasis (x : X) : L2Space X := by
   classical exact lp.single 2 x (1 : ℂ)
 
@@ -167,6 +169,7 @@ theorem inner_deltaBasis (x y : X) :
 
 /-- The `(x, y)` matrix coefficient `⟨δ_x, T δ_y⟩` of a bounded operator
 `T : L2Space X →L[ℂ] L2Space X`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def matrixEntry (T : L2Space X →L[ℂ] L2Space X) (x y : X) : ℂ :=
   inner ℂ (deltaBasis x) (T (deltaBasis y))
 
@@ -281,6 +284,7 @@ variable {X : Type*}
 
 /-- The matrix-entry support relation `{(x, y) ∈ X × X | matrixEntry T x y ≠ 0}` of a bounded
 operator `T` on `ℓ²(X)`. -/
+@[expose, nolint defsWithUnderscore]
 def operatorSupport (T : L2Space X →L[ℂ] L2Space X) : SetRel X X :=
   {p : X × X | matrixEntry T p.1 p.2 ≠ 0}
 
@@ -370,6 +374,7 @@ theorem operatorSupport_mul_subset (S T : L2Space X →L[ℂ] L2Space X) :
 /-- The **algebraic uniform Roe $^*$-algebra** $\mathbb{C}_u[X, \mathcal{E}]$ of a coarse space
 `(X, c)`, consisting of all bounded operators `T : L2Space X →L[ℂ] L2Space X` whose matrix-entry
 support `operatorSupport T` is controlled in `c`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def algUniformRoe (X : Type*) (c : CoarseSpace X) :
     StarSubalgebra ℂ (L2Space X →L[ℂ] L2Space X) where
   carrier := {T : L2Space X →L[ℂ] L2Space X | @IsControlled X c (operatorSupport T)}
@@ -406,6 +411,7 @@ theorem coe_algUniformRoe (X : Type*) (c : CoarseSpace X) :
 
 /-- The **uniform Roe $C^*$-algebra** $C^*_u(X, \mathcal{E})$ of a coarse space `(X, c)`, defined
 as the norm-topological closure of `algUniformRoe X c` inside `L2Space X →L[ℂ] L2Space X`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def uniformRoe (X : Type*) (c : CoarseSpace X) :
     StarSubalgebra ℂ (L2Space X →L[ℂ] L2Space X) :=
   (algUniformRoe X c).topologicalClosure
@@ -438,6 +444,7 @@ instance instIsClosedUniformRoe (X : Type*) (c : CoarseSpace X) :
   isClosed_uniformRoe X c
 
 /-- Canonical complex $C^*$-algebra structure on the uniform Roe algebra `uniformRoe X c`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instCStarAlgebraUniformRoe (X : Type*) (c : CoarseSpace X) :
     CStarAlgebra (uniformRoe X c) :=
   StarSubalgebra.cstarAlgebra (uniformRoe X c) (h_closed := isClosed_uniformRoe X c)
@@ -562,6 +569,7 @@ variable {X : Type*}
 /-- Partial-isometry operator on `ℓ²(X)` associated to two injective sequences `u, v : ℕ → X`,
 mapping `f ∈ ℓ²(X)` to the function `g` with `g (u n) = f (v n)` for all `n : ℕ` and `g x = 0` for
 `x ∉ Set.range u`. -/
+@[nolint defsWithUnderscore]
 noncomputable def partialBijectionOp (u v : ℕ → X) (hu : Function.Injective u)
     (hv : Function.Injective v) : L2Space X →L[ℂ] L2Space X :=
   let raw (f : X → ℂ) (x : X) : ℂ :=

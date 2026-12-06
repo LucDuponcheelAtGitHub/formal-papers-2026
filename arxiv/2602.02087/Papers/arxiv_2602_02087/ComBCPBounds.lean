@@ -19,9 +19,9 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # `Lazy-ComBCP` Estimator Unbiasedness, Boundedness, Variance, and Interval Regret
 
-This module formalizes Proposition 3.4 (`prop: opt_`), Lemma 3.4 / Lemma 3.9 (`bcp: properties_`,
+This module formalizes Proposition 3.10 (`prop: opt_`), Lemma 3.8 / Lemma 3.14 (`bcp: properties_`,
 `lem:combcp_bounded_variance`), the exact mixing identity `lazyIntervalExternalRegret_combcp_eq`,
-and the repaired Proposition 3.5 (`prop: combcp_`) of Kontogiannis, Pollatos, Mertikopoulos, and
+and the repaired Proposition 3.11 (`prop: combcp_`) of Kontogiannis, Pollatos, Mertikopoulos, and
 Panageas, *Efficient Swap Regret Minimization in Combinatorial Bandits* (`arXiv:2602.02087v1`),
 under standard Lean axioms.
 
@@ -40,7 +40,7 @@ under standard Lean axioms.
   $\mathbb{E}[q_h \cdot \widetilde{X}_h^2] \le H^{2k-2} d / (\gamma \lambda_{\min}(\Sigma(\mu)))$.
 - `Papers.arxiv_2602_02087.lazyIntervalExternalRegret_combcp_eq`,
   `Papers.arxiv_2602_02087.prop_combcp_repaired`: exact surrogate regret identity and repaired
-  Proposition 3.5 with mixing penalty $+\gamma H^k$.
+  Proposition 3.11 with mixing penalty $+\gamma H^k$.
 
 ## Source correspondence
 
@@ -52,7 +52,7 @@ under standard Lean axioms.
 
 ## Formalization Notes
 
-- In `5-combcp.tex:122` (`\label{prop: combcp_}`, Proposition 3.5), `arXiv:2602.02087v1` writes
+- In `5-combcp.tex:122` (Proposition 3.11), `arXiv:2602.02087v1` writes
   the mixing penalty term as $+\gamma H^{k-1}$ instead of $+\gamma H^k$ (the latter appears in
   the appendix proof at `appendix.tex:576`). `prop_combcp_repaired` proves the repaired bound with
   $+\gamma H^k$ (and `ComBCPCounterexample.lean` exhibits an explicit counterexample on $2$-sets
@@ -69,7 +69,7 @@ open scoped BigOperators ENNReal Matrix
 
 namespace Papers.arxiv_2602_02087
 
-/-- **Proposition 3.4 / E.4 (`prop: opt_`)**: for any action `Mstar ∈ A` in a uniform combinatorial
+/-- **Proposition 3.10 / F.5 (`prop: opt_`)**: for any action `Mstar ∈ A` in a uniform combinatorial
 action set of size `m`, setting `qstar = m⁻¹ • Mstar` yields `qstar ∈ scaledActionPolytope m A`
 and `m • qstar = ∑ M : A, ((PMF.pure ⟨Mstar, hMstar⟩) M).toReal • M.1`. -/
 theorem prop_opt {d m : ℕ} {A : Finset (Fin d → ℝ)} (hA : IsUniformCombActionSet m A)
@@ -113,6 +113,7 @@ private theorem sum_pmf_dotProduct_rewardEstimate_eq_of_mem_span {d : ℕ} {A : 
     rw [hu]
 
 /-- Scale-learner family deploying `Lazy-ComBCP` across all scales and restart intervals. -/
+@[nolint defsWithUnderscore]
 noncomputable def lazyComBCPScaleAlg {d K H : ℕ} {A : Finset (Fin d → ℝ)}
     (q₀ : Fin d → ℝ) (μ : PMF A) {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (η : Fin K → ℝ)
     (decomp : (Fin d → ℝ) → PMF A) (proj : (Fin d → ℝ) → (Fin d → ℝ)) :
@@ -148,6 +149,7 @@ theorem swapComBCPLearner_eq_multiScaleMasterLearner {d : ℕ} {A : Finset (Fin 
   rw [swapComBCPLearner_def, lazyComBCPScaleAlg_def]
 
 /-- Primal iterate $q_{k,l,h}(\omega)$ of `Lazy-ComBCP` along trajectory `ω`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lazyComBCPMetaState {d T K H : ℕ} {A : Finset (Fin d → ℝ)}
     (hK : 1 ≤ K) (hH : 1 ≤ H) (q₀ : Fin d → ℝ) (μ : PMF A) {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
     (η : Fin K → ℝ) (decomp : (Fin d → ℝ) → PMF A) (proj : (Fin d → ℝ) → (Fin d → ℝ))
@@ -167,7 +169,7 @@ theorem lazyComBCPMetaState_def {d T K H : ℕ} {A : Finset (Fin d → ℝ)}
           (k.1 + 1) l h'.1 R ω) := by
   rfl
 
-/-- **Lemma 3.4 / E.4 (1) — Unbiasedness (`bcp: properties_`)**: at every scale `k : Fin K`,
+/-- **Lemma 3.8 / F.4 (1) — Unbiasedness (`bcp: properties_`)**: at every scale `k : Fin K`,
 interval `l : ℕ`, and meta-day `h : Fin H`, `𝔼[q_h · X̃_h] = 𝔼[q_h · X_h]` under the master
 trajectory distribution whenever `0 < γ ≤ 1`, `μ` is a spanning exploration distribution,
 `q₀ ∈ scaledActionPolytope m A` is positive, and `proj` satisfies `IsPolytopeKLProj`. -/
@@ -342,7 +344,7 @@ private theorem abs_apply_le_sqrt_dotProduct {d : ℕ} (x : Fin d → ℝ) (i : 
   rw [sq, dotProduct]
   exact Finset.single_le_sum (fun j _ ↦ mul_self_nonneg (x j)) (Finset.mem_univ i)
 
-/-- **Lemma 3.4 (2) — Meta-day boundedness (`bcp: properties_`)**: for every meta-day `h`,
+/-- **Lemma 3.8 / F.4 (2) — Meta-day boundedness (`bcp: properties_`)**: for every meta-day `h`,
 `‖X̃_{k,l,h}‖_∞ ≤ ‖X̃_{k,l,h}‖_2 ≤ H^{k.1} √m / (γ λ_min(Σ(μ)))`. -/
 theorem bcp_properties_bounded {d m T K H : ℕ} {A : Finset (Fin d → ℝ)}
     (hA : IsCombActionSet m A) (hK : 1 ≤ K) (hH : 1 ≤ H)
@@ -414,7 +416,7 @@ theorem bcp_properties_bounded_of_inv_cube {d m T K H : ℕ} {A : Finset (Fin d 
           field_simp [hγ0.ne', hC.ne', hd_pos.ne']
   exact ⟨fun i ↦ (hinf i).trans (h2.trans hbound), h2.trans hbound⟩
 
-/-- **Lemma 3.9 — Bounded Variance (`lem:combcp_bounded_variance`)** in terms of
+/-- **Lemma 3.14 / F.4 (3) — Bounded Variance (`lem:combcp_bounded_variance`)** in terms of
 `λ_min(Σ(μ))`:
 `𝔼[q_h · X̃_h^2] ≤ H^{k.1} ∑_{t ∈ metaDayRounds} 𝔼[M_t^T Σ_t^{+2} M_t]` and
 `𝔼[q_h · X̃_h^2] ≤ H^{2k.1} d / (γ λ_min(Σ(μ)))`. -/
@@ -741,7 +743,7 @@ theorem lazyIntervalExternalRegret_combcp_eq {d m T K H : ℕ} {A : Finset (Fin 
   dsimp only [A_sum, B_sum]
   ring
 
-/-- **Repaired Proposition 3.5 (`prop: combcp_`)**: for every scale `k : Fin K`, interval `l`, and
+/-- **Repaired Proposition 3.11 (`prop: combcp_`)**: for every scale `k : Fin K`, interval `l`, and
 any optimal hindsight action `Mstar ∈ A`,
 `lazyIntervalExternalRegret ≤ m 𝔼[∑ h, (q* - q_h) · X̃_h] + γ H^{k.1} H`
 (repairing `+ γ H^{k-1}` in `5-combcp.tex:122` to `+ γ H^k`, matching `appendix.tex:576`). -/

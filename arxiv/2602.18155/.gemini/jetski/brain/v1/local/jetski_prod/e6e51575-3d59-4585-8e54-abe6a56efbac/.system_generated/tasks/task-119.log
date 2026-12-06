@@ -1,0 +1,178 @@
+✔ [8070/8078] Built Papers.arxiv_2602_18155.Basic (9.3s)
+✖ [8072/8078] Building Papers.arxiv_2602_18155.ZeroMode (8.9s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2602_18155/ZeroMode.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2602_18155/ZeroMode.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2602_18155/ZeroMode.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2602_18155/ZeroMode.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2602_18155/ZeroMode.setup.json --json
+error: Papers/arxiv_2602_18155/ZeroMode.lean:443:44: Type mismatch
+  add_le_add_right hres_le ?m.1404
+has type
+  ?m.1404 + ‖v - (1 / (π * R ^ 3)) • Pt‖ ≤ ?m.1404 + c₂ * d₂
+but is expected to have type
+  ‖v - (1 / (π * R ^ 3)) • Pt‖ + c₁ * d₁ ≤ c₂ * d₂ + c₁ * d₁
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Real.instAdd ↦ 2
+  instLE ↦ 2
+error: Papers/arxiv_2602_18155/ZeroMode.lean:515:2: Type mismatch
+  hbound x x₀ hsol harc ht
+has type
+  ‖zeroModeVec (perturbation R x t) - zeroModeVec (perturbation R x 0)‖ ≤
+    C *
+        (‖fluidImpulse (2 * π * R) ((inclusion norm_deriv_zeroModeVec_perturbation_le._proof_2) x₀) -
+              (π * R ^ 2) • e3Basis 2‖ +
+          relativeEnergy R ((inclusion norm_deriv_zeroModeVec_perturbation_le._proof_3) (x₀ - circularProfile R 4))) *
+      t
+but is expected to have type
+  ‖zeroModeVec (perturbation R x t) - zeroModeVec (perturbation R x 0)‖ ≤
+    C *
+        (‖fluidImpulse (2 * π * R) ((inclusion norm_deriv_zeroModeVec_perturbation_le._proof_2) (x 0)) -
+              (π * R ^ 2) • e3Basis 2‖ +
+          relativeEnergy R ((inclusion norm_deriv_zeroModeVec_perturbation_le._proof_3) (x 0 - circularProfile R 4))) *
+      t
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  mulAux ↦ 532
+  Real.instAdd ↦ 40
+  tsum ↦ 342
+  instLE ↦ 2
+✖ [8074/8078] Building Papers.arxiv_2602_18155.LowModes (8.9s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2602_18155/LowModes.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2602_18155/LowModes.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2602_18155/LowModes.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2602_18155/LowModes.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2602_18155/LowModes.setup.json --json
+error: Papers/arxiv_2602_18155/LowModes.lean:983:56: unsolved goals
+R : ℝ
+inst✝ : Fact (0 < 2 * π * R)
+s : ℝ
+hs : 3 / 2 < s
+u : CircleSobolev s E₃
+hu : IsRealPeriodic u
+harc : IsArclengthPeriodicCurve (2 * π * R) hs u
+v : CircleSobolev 1 E₃ := (projHigh 2) ((inclusion ⋯) u)
+f : ℤ → E₃ := fun n ↦ (↑π * I * ↑n) • (crossC3 (v.coeff (-n))) (v.coeff n)
+g : ℤ → ℝ := fun n ↦ π / 2 * (↑n ^ 2 * ‖((projHigh 2) u).coeff n‖ ^ 2)
+hf : HasSum f (fluidImpulseC (2 * π * R) v)
+hg_sum :
+  HasSum (fun i ↦ π / 2 * (↑i ^ 2 * ‖((projHigh 2) u).coeff i‖ ^ 2))
+    (π / 2 * (2 * ‖circularVecC1 R‖ ^ 2 - 2 * ‖u.coeff 1‖ ^ 2))
+n : ℤ
+hn : 2 ≤ n.natAbs
+hvn : v.coeff n = u.coeff n
+hnm : 2 ≤ (-n).natAbs
+⊢ {n | 2 ≤ n.natAbs}.indicator u.coeff (-n) = conjVec3 (u.coeff n)
+error: Papers/arxiv_2602_18155/LowModes.lean:1003:8: linarith failed to find a contradiction
+R : ℝ
+inst✝ : Fact (0 < 2 * π * R)
+s : ℝ
+hs : 3 / 2 < s
+u : CircleSobolev s E₃
+hu : IsRealPeriodic u
+harc : IsArclengthPeriodicCurve (2 * π * R) hs u
+v : CircleSobolev 1 E₃ := (projHigh 2) ((inclusion ⋯) u)
+f : ℤ → E₃ := fun n ↦ (↑π * I * ↑n) • (crossC3 (v.coeff (-n))) (v.coeff n)
+g : ℤ → ℝ := fun n ↦ π / 2 * (↑n ^ 2 * ‖((projHigh 2) u).coeff n‖ ^ 2)
+hf : HasSum f (fluidImpulseC (2 * π * R) v)
+hg_sum :
+  HasSum (fun i ↦ π / 2 * (↑i ^ 2 * ‖((projHigh 2) u).coeff i‖ ^ 2))
+    (π / 2 * (2 * ‖circularVecC1 R‖ ^ 2 - 2 * ‖u.coeff 1‖ ^ 2))
+n : ℤ
+hn : 2 ≤ n.natAbs
+hvn : v.coeff n = u.coeff n
+hvm : v.coeff (-n) = conjVec3 (u.coeff n)
+hpu : ((projHigh 2) u).coeff n = u.coeff n
+habs_ge : 2 ≤ |↑n|
+hcoeff_norm : ‖↑π * I * ↑n‖ = π * |↑n|
+hcross : ‖(crossC3 (v.coeff (-n))) (v.coeff n)‖ ≤ ‖u.coeff n‖ ^ 2
+hsq : |↑n| ^ 2 = ↑n ^ 2
+a✝ : π / 2 * ↑n ^ 2 < π * |↑n|
+⊢ False
+failed
+error: Papers/arxiv_2602_18155/LowModes.lean:985:17: This simp argument is unused:
+  hnm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [v, isRealPeriodic_iff_conjVec3.mp hu n]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2602_18155/LowModes.lean:985:22: This simp argument is unused:
+  isRealPeriodic_iff_conjVec3.mp hu n
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [v, hnm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2602_18155/LowModes.lean:1045:15: This simp argument is unused:
+  u1
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mode1Lambda_inclusion, mode1Mu_inclusion]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2602_18155/LowModes.lean:1102:6: linarith failed to find a contradiction
+case h1
+R : ℝ
+inst✝ : Fact (0 < 2 * π * R)
+s : ℝ
+hs : 3 / 2 < s
+u : CircleSobolev s E₃
+hu : IsRealPeriodic u
+harc : IsArclengthPeriodicCurve (2 * π * R) hs u
+u1 : CircleSobolev 1 E₃ := (inclusion ⋯) u
+hlam_le : ‖mode1Lambda R u‖ ≤ 1
+hsq_le : (1 - ‖mode1Lambda R u‖) ^ 2 ≤ 1 - ‖mode1Lambda R u‖ ^ 2
+harc_eq :
+  R ^ 2 =
+    R ^ 2 * (‖mode1Lambda R u‖ ^ 2 + ‖mode1Mu R u‖ ^ 2 + ‖mode1Nu R u‖ ^ 2) +
+      ∑' (n : ℤ), ↑n ^ 2 * ‖((projHigh 2) u).coeff n‖ ^ 2
+himp_ge :
+  π * R ^ 2 * (2 * ‖mode1Mu R u‖ ^ 2 + ‖mode1Nu R u‖ ^ 2) +
+      π / 2 * ∑' (n : ℤ), ↑n ^ 2 * ‖((projHigh 2) u).coeff n‖ ^ 2 ≤
+    inner ℝ (e3Basis 2) ((π * R ^ 2) • e3Basis 2 - fluidImpulse (2 * π * R) ((inclusion ⋯) u))
+hcs :
+  inner ℝ (e3Basis 2) ((π * R ^ 2) • e3Basis 2 - fluidImpulse (2 * π * R) u1) ≤
+    ‖fluidImpulse (2 * π * R) u1 - (π * R ^ 2) • e3Basis 2‖
+hstep1 :
+  π * (R ^ 2 / 2 * ((1 - ‖mode1Lambda R u‖) ^ 2 + ‖mode1Mu R u‖ ^ 2 + ‖mode1Nu R u‖ ^ 2)) ≤
+    π * (R ^ 2 / 2 * (1 - ‖mode1Lambda R u‖ ^ 2 + ‖mode1Mu R u‖ ^ 2 + ‖mode1Nu R u‖ ^ 2))
+a✝ :
+  π * (R ^ 2 / 2 * (1 - ‖mode1Lambda R u‖ ^ 2 + ‖mode1Mu R u‖ ^ 2 + ‖mode1Nu R u‖ ^ 2)) <
+    π * R ^ 2 * (‖mode1Mu R u‖ ^ 2 + ‖mode1Nu R u‖ ^ 2) + π / 2 * ∑' (n : ℤ), ↑n ^ 2 * ‖((projHigh 2) u).coeff n‖ ^ 2
+⊢ False
+failed
+error: Papers/arxiv_2602_18155/LowModes.lean:1108:6: linarith failed to find a contradiction
+R : ℝ
+inst✝ : Fact (0 < 2 * π * R)
+s : ℝ
+hs : 3 / 2 < s
+u : CircleSobolev s E₃
+hu : IsRealPeriodic u
+harc : IsArclengthPeriodicCurve (2 * π * R) hs u
+u1 : CircleSobolev 1 E₃ := (inclusion ⋯) u
+hlam_le : ‖mode1Lambda R u‖ ≤ 1
+hsq_le : (1 - ‖mode1Lambda R u‖) ^ 2 ≤ 1 - ‖mode1Lambda R u‖ ^ 2
+harc_eq :
+  R ^ 2 =
+    R ^ 2 * (‖mode1Lambda R u‖ ^ 2 + ‖mode1Mu R u‖ ^ 2 + ‖mode1Nu R u‖ ^ 2) +
+      ∑' (n : ℤ), ↑n ^ 2 * ‖((projHigh 2) u).coeff n‖ ^ 2
+himp_ge :
+  π * R ^ 2 * (2 * ‖mode1Mu R u‖ ^ 2 + ‖mode1Nu R u‖ ^ 2) +
+      π / 2 * ∑' (n : ℤ), ↑n ^ 2 * ‖((projHigh 2) u).coeff n‖ ^ 2 ≤
+    inner ℝ (e3Basis 2) ((π * R ^ 2) • e3Basis 2 - fluidImpulse (2 * π * R) ((inclusion ⋯) u))
+hcs :
+  inner ℝ (e3Basis 2) ((π * R ^ 2) • e3Basis 2 - fluidImpulse (2 * π * R) u1) ≤
+    ‖fluidImpulse (2 * π * R) u1 - (π * R ^ 2) • e3Basis 2‖
+hstep1 :
+  π * (R ^ 2 / 2 * ((1 - ‖mode1Lambda R u‖) ^ 2 + ‖mode1Mu R u‖ ^ 2 + ‖mode1Nu R u‖ ^ 2)) ≤
+    π * (R ^ 2 / 2 * (1 - ‖mode1Lambda R u‖ ^ 2 + ‖mode1Mu R u‖ ^ 2 + ‖mode1Nu R u‖ ^ 2))
+hstep2 :
+  π * (R ^ 2 / 2 * (1 - ‖mode1Lambda R u‖ ^ 2 + ‖mode1Mu R u‖ ^ 2 + ‖mode1Nu R u‖ ^ 2)) =
+    π * R ^ 2 * (‖mode1Mu R u‖ ^ 2 + ‖mode1Nu R u‖ ^ 2) + π / 2 * ∑' (n : ℤ), ↑n ^ 2 * ‖((projHigh 2) u).coeff n‖ ^ 2
+a✝ :
+  π * R ^ 2 * (2 * ‖mode1Mu R u‖ ^ 2 + ‖mode1Nu R u‖ ^ 2) +
+      π / 2 * ∑' (n : ℤ), ↑n ^ 2 * ‖((projHigh 2) u).coeff n‖ ^ 2 <
+    π * R ^ 2 * (‖mode1Mu R u‖ ^ 2 + ‖mode1Nu R u‖ ^ 2) + π / 2 * ∑' (n : ℤ), ↑n ^ 2 * ‖((projHigh 2) u).coeff n‖ ^ 2
+⊢ False
+failed
+error: Papers/arxiv_2602_18155/LowModes.lean:1134:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2602_18155/LowModes.lean:1178:35: failed to prove positivity/nonnegativity/nonzeroness
+Some required targets logged failures:
+- Papers.arxiv_2602_18155.ZeroMode
+- Papers.arxiv_2602_18155.LowModes
+error: build failed

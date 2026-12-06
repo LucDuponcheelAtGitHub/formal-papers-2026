@@ -50,10 +50,9 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Section 5.1 (`\label{section:CG}`, solving the pricing subproblems, cost-to-go
-`J_{gt}(S_{gt})`) and Appendix B.1 (EC.2.1, Algorithm 3 `\label{alg:sp}`,
-Algorithm 4 `\label{alg:crew_sp}`, and Algorithm 5 `\label{alg:fire_sp}`) of
-`main.tex` (`arXiv:2605.04510v1`).
+Corresponds to Section 5.1 (solving the pricing subproblems, cost-to-go `J_{gt}(S_{gt})`) and
+Appendix B.1 (EC.2.1, Algorithm 3, Algorithm 4, and Algorithm 5) of `main.tex`
+(`arXiv:2605.04510v1`).
 
 ## Formalization notes
 
@@ -635,9 +634,10 @@ termination_by t _ => T + 1 - t
 /-- Terminal condition of `fireCostToGo` at `t = T + 1`. -/
 @[simp]
 theorem fireCostToGo_terminal {T J : ℕ} (spec : FireSpec T J) (ρ : ℕ → ℝ) (σ : ℝ) (s : ℝ) :
-    fireCostToGo spec ρ σ (T + 1) s = spec.terminalCost s - σ := by
-  have hnot : ¬ (T + 1 ≤ T) := by omega
-  rw [fireCostToGo]; simp only [hnot, ↓reduceIte]
+    fireCostToGo spec ρ σ (T + 1) s = spec.terminalCost s - σ :=
+  show fireCostToGo spec ρ σ (T + 1) s = _ from by
+    have hnot : ¬ (T + 1 ≤ T) := by omega
+    rw [fireCostToGo]; simp only [hnot, ↓reduceIte]
 
 /-- One-step Bellman equation for `fireCostToGo` at periods `t ≤ T`. -/
 theorem fireCostToGo_step {T J : ℕ} (spec : FireSpec T J)
@@ -782,9 +782,10 @@ decreasing_by exact Nat.sub_lt_sub_left (by omega) (Nat.lt_succ_self t)
 /-- Terminal condition of `fireActionCostToGo` at `t = T + 1`. -/
 @[simp]
 theorem fireActionCostToGo_terminal {T J : ℕ} (spec : FireSpec T J) (ρ : ℕ → ℝ) (σ : ℝ) (s : ℝ) :
-    fireActionCostToGo spec ρ σ (T + 1) s = spec.terminalCost s - σ := by
-  have hnot : ¬ (T + 1 ≤ T) := by omega
-  rw [fireActionCostToGo]; simp only [hnot, ↓reduceIte]
+    fireActionCostToGo spec ρ σ (T + 1) s = spec.terminalCost s - σ :=
+  show fireActionCostToGo spec ρ σ (T + 1) s = _ from by
+    have hnot : ¬ (T + 1 ≤ T) := by omega
+    rw [fireActionCostToGo]; simp only [hnot, ↓reduceIte]
 
 /-- One-step Bellman equation for `fireActionCostToGo` at periods `t ≤ T`. -/
 theorem fireActionCostToGo_step {T J : ℕ} (spec : FireSpec T J)
@@ -793,8 +794,9 @@ theorem fireActionCostToGo_step {T J : ℕ} (spec : FireSpec T J)
       (Finset.range (J + 1)).inf' ⟨0, Finset.mem_range.mpr (Nat.zero_lt_succ J)⟩ fun x ↦
         spec.stageCost t s x + (x : ℝ) * ρ t +
           fireActionCostToGo spec ρ σ (t + 1)
-            (ceilState spec.states spec.states_nonempty (spec.transition t s x)) := by
-  rw [fireActionCostToGo]; simp only [ht, ↓reduceIte]
+            (ceilState spec.states spec.states_nonempty (spec.transition t s x)) :=
+  show fireActionCostToGo spec ρ σ t s = _ from by
+    rw [fireActionCostToGo]; simp only [ht, ↓reduceIte]
 
 /-- Action-minimizing cost-to-go is always at most `fireCostToGo`. -/
 theorem fireActionCostToGo_le_fireCostToGo {T J : ℕ} (spec : FireSpec T J) (ρ : ℕ → ℝ) (σ : ℝ) :

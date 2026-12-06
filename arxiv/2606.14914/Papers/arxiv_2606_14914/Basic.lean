@@ -14,7 +14,6 @@ public import Mathlib.Algebra.Group.Irreducible.Defs
 public import Mathlib.Algebra.Group.Submonoid.Basic
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-
 import Mathlib.Algebra.Group.Irreducible.Lemmas
 import Mathlib.Data.Int.Cast.Lemmas
 import Mathlib.Data.Nat.GCD.Basic
@@ -45,24 +44,26 @@ Gregory S. Heilbrunn, and Tony W. H. Wong (`arXiv:2606.14914`, under standard Le
 
 ## Source correspondence
 
-- Section 2 (`sect: background`): `m2NatNz` (`M₂(ℕ₀)•`), `IsCancelMul`, `isUnit_m2NatNz_iff`,
-  `IsAssociate`, `RelPrimeAdjacent`, `IsDivisorClosed`, `bisymSubmonoid` (`ℬ`),
-  `bisymStarSet` (`ℬ*`), `consecutiveSubmonoid`, and concrete examples.
-- Section 3: `RowDominant0`, `RowDominant1`, `RowBalanced`, `ColBalanced`, `DoublyBalanced`,
-  `doublyBalanced_iff_lt`, and associate/transpose invariance.
+- Section 2 (`Atoms_in_Matrix_Semigroups.tex:145-175`): `m2NatNz` (`M₂(ℕ₀)•`), `IsCancelMul`,
+  `isUnit_m2NatNz_iff`, `IsAssociate`, `RelPrimeAdjacent`, `IsDivisorClosed`, `bisymSubmonoid`
+  (`ℬ`), `bisymStarSet` (`ℬ*`), `consecutiveSubmonoid`, and concrete examples.
+- Section 3 (`Atoms_in_Matrix_Semigroups.tex:179-184`): `RowDominant0`, `RowDominant1`,
+  `RowBalanced`, `ColBalanced`, `DoublyBalanced`, `doublyBalanced_iff_lt`, and
+  associate/transpose invariance.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_14914
 
 /-! ### Integer Determinant and the Monoid `M₂(ℕ₀)•` -/
 
 /-- The signed integer determinant `A 0 0 * A 1 1 - A 0 1 * A 1 0` of a `2 × 2` matrix over `ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 def intDet (A : Matrix (Fin 2) (Fin 2) ℕ) : ℤ :=
   (A 0 0 : ℤ) * A 1 1 - (A 0 1 : ℤ) * A 1 0
 
@@ -99,6 +100,7 @@ theorem intDet_of_fin2 (w x y z : ℕ) :
   simp [intDet]
 
 /-- The submonoid of `2 × 2` matrices over `ℕ` with nonzero determinant. -/
+@[expose, nolint defsWithUnderscore]
 def m2NatNz : Submonoid (Matrix (Fin 2) (Fin 2) ℕ) where
   carrier := {A | intDet A ≠ 0}
   one_mem' := by simp
@@ -107,6 +109,7 @@ def m2NatNz : Submonoid (Matrix (Fin 2) (Fin 2) ℕ) where
     exact mul_ne_zero hA hB
 
 /-- Type of `2 × 2` non-negative integer matrices with nonzero determinant. -/
+@[nolint defsWithUnderscore]
 abbrev M2NatNz := m2NatNz
 
 @[simp, grind =]
@@ -119,6 +122,7 @@ theorem m2NatNz_ext {A B : M2NatNz} (h : ∀ i j, A.1 i j = B.1 i j) : A = B :=
   Subtype.ext (Matrix.ext h)
 
 /-- Constructor for elements of `M2NatNz` from four natural-number entries. -/
+@[expose, nolint defsWithUnderscore]
 def mk2 (w x y z : ℕ) (h : (w : ℤ) * z - (x : ℤ) * y ≠ 0) : M2NatNz :=
   ⟨!![w, x; y, z], by simpa [mem_m2NatNz_iff, intDet_of_fin2] using h⟩
 
@@ -128,6 +132,7 @@ theorem coe_mk2 (w x y z : ℕ) (h : (w : ℤ) * z - (x : ℤ) * y ≠ 0) :
   rfl
 
 /-- Absolute value of the determinant of a matrix in `M2NatNz`. -/
+@[expose, nolint defsWithUnderscore]
 def absDet (A : M2NatNz) : ℕ :=
   (intDet A.1).natAbs
 
@@ -147,6 +152,7 @@ theorem absDet_mul (A B : M2NatNz) : absDet (A * B) = absDet A * absDet B := by
   simp only [absDet_def, Submonoid.coe_mul, intDet_mul, Int.natAbs_mul]
 
 /-- Transpose operation on `M2NatNz`. -/
+@[expose, nolint defsWithUnderscore]
 def transposeM2 (A : M2NatNz) : M2NatNz :=
   ⟨A.1.transpose, by
     simpa only [mem_m2NatNz_iff, intDet_transpose] using A.2⟩
@@ -177,6 +183,7 @@ theorem transposeM2_one : transposeM2 (1 : M2NatNz) = 1 := by
   fin_cases i <;> fin_cases j <;> simp
 
 /-- The `2 × 2` exchange matrix `J = !![0, 1; 1, 0]` in `M2NatNz`. -/
+@[expose, nolint defsWithUnderscore]
 def exchangeMatrix : M2NatNz :=
   mk2 0 1 1 0 (by decide)
 
@@ -359,6 +366,7 @@ theorem isUnit_mul_iff (A B : M2NatNz) : IsUnit (A * B) ↔ IsUnit A ∧ IsUnit 
 
 /-- Two matrices in `M2NatNz` are two-sided associates iff one is obtained from the other
 by multiplying on the left and/or right by `exchangeMatrix`. -/
+@[expose, nolint defsWithUnderscore]
 def IsAssociate (X Y : M2NatNz) : Prop :=
   Y = X ∨ Y = exchangeMatrix * X ∨ Y = X * exchangeMatrix ∨
     Y = exchangeMatrix * X * exchangeMatrix
@@ -464,6 +472,7 @@ theorem irreducible_transposeM2_iff (X : M2NatNz) :
 
 /-- A `2 × 2` matrix over `ℕ` has relatively prime adjacent entries if every row and every
 column has coprime entries. -/
+@[expose, nolint defsWithUnderscore]
 def RelPrimeAdjacent (A : Matrix (Fin 2) (Fin 2) ℕ) : Prop :=
   Nat.Coprime (A 0 0) (A 0 1) ∧ Nat.Coprime (A 1 0) (A 1 1) ∧
     Nat.Coprime (A 0 0) (A 1 0) ∧ Nat.Coprime (A 0 1) (A 1 1)
@@ -530,6 +539,7 @@ theorem relPrimeAdjacent_exchange : RelPrimeAdjacent exchangeMatrix.1 := by
 
 /-- A subset `T` of a monoid `M` is divisor-closed if every factorization of an element of `T`
 has both factors in `T`. -/
+@[expose, nolint defsWithUnderscore]
 def IsDivisorClosed {M : Type*} [Monoid M] (T : Set M) : Prop :=
   ∀ x ∈ T, ∀ a b : M, x = a * b → a ∈ T ∧ b ∈ T
 
@@ -549,6 +559,7 @@ theorem irreducible_of_isDivisorClosed {T : Set M2NatNz} (hT : IsDivisorClosed T
 
 /-- A `2 × 2` matrix is bisymmetric if its main diagonal entries are equal and its off-diagonal
 entries are equal. -/
+@[expose, nolint defsWithUnderscore]
 def Bisym (A : Matrix (Fin 2) (Fin 2) ℕ) : Prop :=
   A 0 0 = A 1 1 ∧ A 0 1 = A 1 0
 
@@ -558,6 +569,7 @@ theorem bisym_def (A : Matrix (Fin 2) (Fin 2) ℕ) :
   Iff.rfl
 
 /-- Construct the `2 × 2` bisymmetric matrix `!![x, y; y, x]`. -/
+@[expose, nolint defsWithUnderscore]
 def bisymMatrix (x y : ℕ) : Matrix (Fin 2) (Fin 2) ℕ :=
   !![x, y; y, x]
 
@@ -586,6 +598,7 @@ theorem bisym_bisymMatrix (x y : ℕ) : Bisym (bisymMatrix x y) := by
   simp [bisym_def, bisymMatrix_def]
 
 /-- Construct a bisymmetric matrix in `M2NatNz` from `x ≠ y`. -/
+@[expose, nolint defsWithUnderscore]
 def bisymM2 (x y : ℕ) (h : x ≠ y) : M2NatNz :=
   mk2 x y y x (by
     intro heq
@@ -601,6 +614,7 @@ theorem coe_bisymM2 (x y : ℕ) (h : x ≠ y) : (bisymM2 x y h).1 = bisymMatrix 
   rfl
 
 /-- The submonoid `ℬ` of bisymmetric matrices in `M2NatNz`. -/
+@[expose, nolint defsWithUnderscore]
 def bisymSubmonoid : Submonoid M2NatNz where
   carrier := {A | Bisym A.1}
   one_mem' := by simp [bisym_def]
@@ -614,6 +628,7 @@ def bisymSubmonoid : Submonoid M2NatNz where
 theorem mem_bisymSubmonoid_iff (A : M2NatNz) : A ∈ bisymSubmonoid ↔ Bisym A.1 :=
   Iff.rfl
 
+@[nolint defsWithUnderscore]
 instance : CommMonoid bisymSubmonoid where
   mul_comm A B := by
     ext i j
@@ -635,6 +650,7 @@ instance : CommMonoid bisymSubmonoid where
       rw [hA1, hB1]; ring
 
 /-- The set `ℬ*` of bisymmetric matrices in `M2NatNz` with relatively prime entries. -/
+@[expose, nolint defsWithUnderscore]
 def bisymStarSet : Set M2NatNz :=
   {A | Bisym A.1 ∧ Nat.Coprime (A.1 0 0) (A.1 0 1)}
 
@@ -682,6 +698,7 @@ theorem example_bisymStar_not_mul_closed :
 
 /-- The consecutive-entry bisymmetric submonoid
 `T = {bisymMatrix x (x + 1), bisymMatrix (x + 1) x}`. -/
+@[expose, nolint defsWithUnderscore]
 def consecutiveSubmonoid : Submonoid M2NatNz where
   carrier := {A | ∃ x : ℕ, A.1 = bisymMatrix x (x + 1) ∨ A.1 = bisymMatrix (x + 1) x}
   one_mem' := ⟨0, Or.inr (by ext i j; fin_cases i <;> fin_cases j <;> simp)⟩
@@ -1019,6 +1036,7 @@ theorem not_irreducible_bisymM2_5_4 :
 /-! ### Row/Column Dominance and Balancing -/
 
 /-- Row 0 dominates Row 1 in `A`. -/
+@[expose, nolint defsWithUnderscore]
 def RowDominant0 (A : Matrix (Fin 2) (Fin 2) ℕ) : Prop :=
   A 1 0 ≤ A 0 0 ∧ A 1 1 ≤ A 0 1
 
@@ -1028,6 +1046,7 @@ theorem rowDominant0_iff (A : Matrix (Fin 2) (Fin 2) ℕ) :
   Iff.rfl
 
 /-- Row 1 dominates Row 0 in `A`. -/
+@[expose, nolint defsWithUnderscore]
 def RowDominant1 (A : Matrix (Fin 2) (Fin 2) ℕ) : Prop :=
   A 0 0 ≤ A 1 0 ∧ A 0 1 ≤ A 1 1
 
@@ -1037,6 +1056,7 @@ theorem rowDominant1_iff (A : Matrix (Fin 2) (Fin 2) ℕ) :
   Iff.rfl
 
 /-- Neither row of `A` dominates the other. -/
+@[expose, nolint defsWithUnderscore]
 def RowBalanced (A : Matrix (Fin 2) (Fin 2) ℕ) : Prop :=
   ¬RowDominant0 A ∧ ¬RowDominant1 A
 
@@ -1046,6 +1066,7 @@ theorem rowBalanced_iff (A : Matrix (Fin 2) (Fin 2) ℕ) :
   Iff.rfl
 
 /-- Neither column of `A` dominates the other. -/
+@[expose, nolint defsWithUnderscore]
 def ColBalanced (A : Matrix (Fin 2) (Fin 2) ℕ) : Prop :=
   RowBalanced A.transpose
 
@@ -1055,6 +1076,7 @@ theorem colBalanced_iff (A : Matrix (Fin 2) (Fin 2) ℕ) :
   Iff.rfl
 
 /-- `A` is both row-balanced and column-balanced. -/
+@[expose, nolint defsWithUnderscore]
 def DoublyBalanced (A : Matrix (Fin 2) (Fin 2) ℕ) : Prop :=
   RowBalanced A ∧ ColBalanced A
 

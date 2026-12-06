@@ -10,11 +10,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Matrix.GeneralizedSpectrum
 public import PaperLib.NumericalAnalysis.FiniteElement.StiffnessMatrix.Basic
+public import PaperLib.NumericalAnalysis.LinearAlgebra.OptimalAMG
 public import PaperLib.NumericalAnalysis.LinearAlgebra.RitzProjection
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 
+import PaperLib.Analysis.Matrix.GeneralizedSpectrum
 import PaperLib.Analysis.Matrix.Loewner.Basic
 import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 import TauCeti.Analysis.Matrix.Sqrt
@@ -25,8 +26,8 @@ import TauCeti.Analysis.Matrix.Sqrt
 Under standard Lean axioms, this module formalizes the `A`-energy operator norm calculus and
 the spectral condition number equivalence of `arXiv:2606.04864`:
 
-1. **`A`-energy operator norm and `A`-adjoints**: single-metric stretching formulation of
-   `‖E‖_A = ‖A^{1/2} E A^{-1/2}‖_2`, quadratic form bounds and variational characterizations,
+1. **`A`-energy operator norm and `A`-adjoints**: delegation to `PaperLib`'s `Matrix.energyOpNorm`
+   (`‖E‖_A = ‖A^{1/2} E A^{-1/2}‖_2`), quadratic form bounds and variational characterizations,
    `A`-adjoint isometry `‖E^*_A‖_A = ‖E‖_A`, the `C^*`-identity `‖E^*_A E‖_A = ‖E‖_A^2`, and
    extremal-eigenvalue identity for `A`-self-adjoint operators.
 2. **Preconditioned condition number vs. error operator norm**: positive definiteness and spectral
@@ -47,7 +48,7 @@ the spectral condition number equivalence of `arXiv:2606.04864`:
 ## Source correspondence
 
 - `main-text.tex`, Section 4,
-  `\label{thm:condition}` (lines 459–504): `symmPrecondMatrix`, `precondCondNumber`,
+  Theorem 1 (lines 459–504): `symmPrecondMatrix`, `precondCondNumber`,
   `precondCondNumber_le_of_energyOpNorm_le`, `exists_pos_scale_energyOpNorm_eq`.
 
 ## Formalization Notes
@@ -55,7 +56,7 @@ the spectral condition number equivalence of `arXiv:2606.04864`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Matrix.Norms.L2Operator InnerProductSpace RealInnerProductSpace MatrixOrder
 
@@ -153,43 +154,38 @@ private lemma l2_opNorm_eq_max_abs_eigenvalues [Nonempty I] {Y : Matrix I I ℝ}
       (Set.range_nonempty _).csSup_mem (Set.finite_range _)
     simpa only [hi, Real.norm_eq_abs] using norm_le_pi_norm hH.eigenvalues i
 
-/-- The `A`-energy operator norm `‖A^{1/2} E A^{-1/2}‖_2` of `E` with respect to `A`. -/
-noncomputable def energyOpNorm (A E : Matrix I I ℝ) : ℝ :=
-  Matrix.singleMetricStretching (CFC.sqrt A) E
+/-- The `A`-energy operator norm `‖A^{1/2} E A^{-1/2}‖_2` of `E` with respect to `A`,
+recalled from `PaperLib.NumericalAnalysis.LinearAlgebra.OptimalAMG`. -/
+noncomputable abbrev energyOpNorm (A E : Matrix I I ℝ) : ℝ :=
+  Matrix.energyOpNorm A E
 
 /-- Definitional expansion of `energyOpNorm` as `‖CFC.sqrt A * E * (CFC.sqrt A)⁻¹‖`. -/
 theorem energyOpNorm_def (A E : Matrix I I ℝ) :
     energyOpNorm A E = ‖CFC.sqrt A * E * (CFC.sqrt A)⁻¹‖ :=
-  Matrix.singleMetricStretching_def (CFC.sqrt A) E
+  Matrix.energyOpNorm_eq_l2_opNorm A E
 
 /-- Nonnegativity of the `A`-energy operator norm. -/
-theorem energyOpNorm_nonneg (A E : Matrix I I ℝ) : 0 ≤ energyOpNorm A E := by
-  rw [energyOpNorm_def]; exact norm_nonneg _
+theorem energyOpNorm_nonneg (A E : Matrix I I ℝ) : 0 ≤ energyOpNorm A E :=
+  Matrix.energyOpNorm_nonneg A E
 
 /-- The `A`-energy operator norm of the zero matrix vanishes. -/
-@[simp, grind =] theorem energyOpNorm_zero (A : Matrix I I ℝ) : energyOpNorm A 0 = 0 :=
-  Matrix.singleMetricStretching_zero (CFC.sqrt A)
+@[grind =] theorem energyOpNorm_zero (A : Matrix I I ℝ) : energyOpNorm A 0 = 0 :=
+  Matrix.energyOpNorm_zero_right A
 
 /-- On `[Nonempty I]`, `energyOpNorm A 1 = 1` for symmetric positive definite `A`. -/
 theorem energyOpNorm_one [Nonempty I] {A : Matrix I I ℝ} (hA : A.PosDef) :
-    energyOpNorm A 1 = 1 := by
-  rw [energyOpNorm_def, Matrix.mul_one, Matrix.mul_nonsing_inv _ (isUnit_det_sqrt_of_posDef hA)]
-  have hspec := (Matrix.isGreatest_spectrum_conjTranspose_mul_self (1 : Matrix I I ℝ)).1
-  rw [Matrix.conjTranspose_one, Matrix.mul_one, spectrum.one_eq, Set.mem_singleton_iff,
-    sq_eq_one_iff] at hspec
-  exact hspec.resolve_right (by linarith [norm_nonneg (1 : Matrix I I ℝ)])
+    energyOpNorm A 1 = 1 :=
+  Matrix.energyOpNorm_one hA
 
 /-- Scalar homogeneity of `energyOpNorm`. -/
 @[simp, grind =] theorem energyOpNorm_smul (A : Matrix I I ℝ) (c : ℝ) (E : Matrix I I ℝ) :
-    energyOpNorm A (c • E) = |c| * energyOpNorm A E :=
-  Matrix.singleMetricStretching_smul (CFC.sqrt A) c E
+    energyOpNorm A (c • E) = |c| * energyOpNorm A E := by
+  simpa only [Real.norm_eq_abs] using Matrix.energyOpNorm_smul A c E
 
 /-- Submultiplicativity of `energyOpNorm` for symmetric positive definite `A`. -/
 theorem energyOpNorm_mul_le {A : Matrix I I ℝ} (hA : A.PosDef) (E F : Matrix I I ℝ) :
-    energyOpNorm A (E * F) ≤ energyOpNorm A E * energyOpNorm A F := by
-  simpa only [Matrix.stretchingFactor_self, energyOpNorm] using
-    Matrix.stretchingFactor_comp_le (A₀ := CFC.sqrt A) (A₂ := CFC.sqrt A) (G := E) (F := F)
-      (isUnit_sqrt_of_posDef hA)
+    energyOpNorm A (E * F) ≤ energyOpNorm A E * energyOpNorm A F :=
+  Matrix.energyOpNorm_mul_le hA E F
 
 /-- Quadratic `A`-energy bound `energyQuad A (E *ᵥ x) ≤ energyOpNorm A E ^ 2 * energyQuad A x`. -/
 theorem energyQuad_mulVec_le_energyOpNorm_sq {A : Matrix I I ℝ} (hA : A.PosDef)
@@ -200,11 +196,12 @@ theorem energyQuad_mulVec_le_energyOpNorm_sq {A : Matrix I I ℝ} (hA : A.PosDef
       rw [Matrix.IsSymm, ← Matrix.conjTranspose_eq_transpose_of_trivial]
       exact (Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg A)).isHermitian.eq
     rw [hsym.eq, CFC.sqrt_mul_sqrt_self A hA.posSemidef.nonneg]
+  have hstr : Matrix.stretchingFactor (CFC.sqrt A) (CFC.sqrt A) E = energyOpNorm A E := by
+    rw [Matrix.stretchingFactor_self, Matrix.singleMetricStretching_def, energyOpNorm_def]
   have hlin : Matrix.weightedNorm A (E.toEuclideanLin (WithLp.toLp 2 x)) ≤
-      energyOpNorm A E * Matrix.weightedNorm A (WithLp.toLp 2 x) := by
-    simpa only [Matrix.stretchingFactor_self, energyOpNorm] using
-      Matrix.weightedNorm_toEuclideanLin_le_stretchingFactor_mul
-        hsq hsq (isUnit_sqrt_of_posDef hA) E (WithLp.toLp 2 x)
+      energyOpNorm A E * Matrix.weightedNorm A (WithLp.toLp 2 x) :=
+    hstr ▸ Matrix.weightedNorm_toEuclideanLin_le_stretchingFactor_mul
+      hsq hsq (isUnit_sqrt_of_posDef hA) E (WithLp.toLp 2 x)
   have hsq := pow_le_pow_left₀ (Matrix.weightedNorm_nonneg _ _) hlin 2
   rwa [Matrix.weightedNorm_sq_of_posSemidef hA.posSemidef, mul_pow,
     Matrix.weightedNorm_sq_of_posSemidef hA.posSemidef,
@@ -245,7 +242,7 @@ theorem energyOpNorm_le_iff_forall_energyQuad [Nonempty I] {A E : Matrix I I ℝ
 noncomputable def aAdjoint (A E : Matrix I I ℝ) : Matrix I I ℝ := A⁻¹ * Eᵀ * A
 
 /-- Definitional expansion of `aAdjoint`. -/
-theorem aAdjoint_def (A E : Matrix I I ℝ) : aAdjoint A E = A⁻¹ * Eᵀ * A := rfl
+theorem aAdjoint_def (A E : Matrix I I ℝ) : aAdjoint A E = A⁻¹ * Eᵀ * A := by rfl
 
 private lemma sqrt_conj_aAdjoint {A : Matrix I I ℝ} (hA : A.PosDef) (E : Matrix I I ℝ) :
     CFC.sqrt A * aAdjoint A E * (CFC.sqrt A)⁻¹ = (CFC.sqrt A * E * (CFC.sqrt A)⁻¹)ᵀ := by
@@ -309,7 +306,7 @@ noncomputable def symmPrecondMatrix (A P : Matrix I I ℝ) : Matrix I I ℝ :=
 
 /-- Definitional expansion of `symmPrecondMatrix`. -/
 theorem symmPrecondMatrix_def (A P : Matrix I I ℝ) :
-    symmPrecondMatrix A P = CFC.sqrt A * P⁻¹ * CFC.sqrt A := rfl
+    symmPrecondMatrix A P = CFC.sqrt A * P⁻¹ * CFC.sqrt A := by rfl
 
 /-- When `A` and `P` are symmetric positive definite, `symmPrecondMatrix A P` is `PosDef`. -/
 theorem posDef_symmPrecondMatrix {A P : Matrix I I ℝ} (hA : A.PosDef) (hP : P.PosDef) :
@@ -366,7 +363,7 @@ noncomputable def precondCondNumber {A P : Matrix I I ℝ} (hA : A.PosDef) (hP :
 
 /-- Definitional expansion of `precondCondNumber`. -/
 theorem precondCondNumber_def {A P : Matrix I I ℝ} (hA : A.PosDef) (hP : P.PosDef) :
-    precondCondNumber hA hP = (posDef_symmPrecondMatrix hA hP).spectralCond := rfl
+    precondCondNumber hA hP = (posDef_symmPrecondMatrix hA hP).spectralCond := by rfl
 
 /-- Condition-product identity
 `precondCondNumber hA hP = energyOpNorm A (P⁻¹ * A) * energyOpNorm A ((P⁻¹ * A)⁻¹)`. -/

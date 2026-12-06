@@ -30,7 +30,7 @@ Proofs A.2–A.3 of
   `predictor_transfer_of_nonfull_last`) appear in `PredictorTransferBase.lean`.
 - Establishes exact asymptotic population loss transfer under `tokenizedLaw`
   (`tokPopulationLossReal_transferPredictor_eq`), plus suffix-invariance lemmas
-  (`sufWindow_pastWindow_eq`, `transferPredictorBySpan_pastWindow_eq`) reused in Section 5.
+  (`sufWindow_pastWindow_eq`, `transferPredictorBySpan_pastWindow_eq`) reused in Section 4.
 - Proves `cor:tok_no_loss` (`tok_no_loss`, generalizing to any two-sided stationary process, plus
   `tok_no_loss_of_isKthOrderMarkov`) via smoothed source predictors `smoothedPredictor` and the
   limit `η → 0+`.
@@ -79,7 +79,7 @@ open Filter MeasureTheory ProbabilityTheory
 
 namespace Papers.arxiv_2605_13485
 
-/-! ### 1. Concrete Terminal-Token Witness and Case-1 Disproof of `thm:predictor_transfer` -/
+/-! ### 1. Concrete Terminal-Token Witness and Disproof of Literal `thm:predictor_transfer` -/
 
 section CounterexampleDisproof
 
@@ -523,7 +523,7 @@ private lemma sum_toReal_pmf_boolFullTokenVocab (p : PMF (Token boolFullTokenVoc
     Finset.sum_singleton] at hsum
   linarith
 
-/-- **Case-1 Disproof of the literal `thm:predictor_transfer` (`main.tex:940-969`).**
+/-- **Disproof of the literal `thm:predictor_transfer` (`main.tex:940-969`).**
 Without excluding terminal tokens satisfying `extSet 𝒵 z_m = Finset.univ`, there exists no
 `1`-token predictor `qtilde` on `boolFullTokenVocab` whose full-sequence empirical log-loss
 matches the uniform source predictor `unifBoolPredictor` within an `O(1)` additive constant across

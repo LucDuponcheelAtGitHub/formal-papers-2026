@@ -30,7 +30,7 @@ implication `or (neg φ) ψ`), together with completeness for propositional taut
 
 ## Source correspondence
 
-- `main_archive_version.tex` (`\label{Sec:prelim}`, axiomatisation of classical propositional
+- `main_archive_version.tex` (Section 2, axiomatisation of classical propositional
   logic underlying BBI, S4, HyS4, HyBBI, and BiBBI.b).
 
 ## Formalization Notes
@@ -143,7 +143,8 @@ private lemma dne_imp (φ : F) :
 
 /-- Translation from `PropForm F` into `F` interpreting `.bot` as `bot` and `.imp` as
 `or (neg ·) ·`. -/
-@[expose] def embedPropForm (bot : F) (neg : F → F) (or : F → F → F) : PropForm F → F
+@[expose, nolint defsWithUnderscore]
+def embedPropForm (bot : F) (neg : F → F) (or : F → F → F) : PropForm F → F
   | .var a => a
   | .bot => bot
   | .imp a b => or (neg (embedPropForm bot neg or a)) (embedPropForm bot neg or b)

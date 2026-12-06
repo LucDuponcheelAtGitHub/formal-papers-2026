@@ -1,0 +1,10 @@
+ℹ [10658/10676] Replayed Papers.arxiv_2609_18452.GalIntervalResonator
+info: Papers/arxiv_2609_18452/GalIntervalResonator.lean:351:0: Error in Linarith.normalizeDenominatorsLHS: Expr.rewrite may not produce subgoals.
+✔ [10662/10676] Built Papers.arxiv_2609_18452.Errata (27s)
+✔ [10664/10676] Built Papers.arxiv_2609_18452.Theorem11Sigma (33s)
+✔ [10666/10676] Built Papers.arxiv_2609_18452.NearCentralResonator (33s)
+✔ [10668/10676] Built Papers.arxiv_2609_18452.CriticalStripValues (47s)
+✔ [10670/10676] Built Papers.arxiv_2609_18452.NearCentralLemmas (41s)
+✔ [10672/10676] Built Papers.arxiv_2609_18452.NearCentralMoments (32s)
+✔ [10674/10676] Built Papers.arxiv_2609_18452.NearCentralValues (28s)
+Build completed successfully (10676 jobs).

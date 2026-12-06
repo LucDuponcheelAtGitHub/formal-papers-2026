@@ -1,5 +1,3 @@
-
-
 /-
 Copyright (c) 2026 The Formal Papers contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
@@ -48,85 +46,33 @@ stationary $\mathrm{INMA}(q_1, q_2)$ count random fields on $\mathbb{Z} \times \
 
 ## Main declarations
 
-* **Marginals**:
-  `Papers.arxiv_2604_13779.IsINMARandomField.exists_hasLaw_inmaField_compoundPoissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.hasLaw_inmaField_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.pgf_inmaField_of_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.integral_inmaField_of_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.variance_inmaField_of_poissonMeasure`.
-* **Poisson spatial dependence**: `Papers.arxiv_2604_13779.inmaAutocorr`,
-  `Papers.arxiv_2604_13779.poissonInmaCovRate`, `Papers.arxiv_2604_13779.poissonInmaExcessRate`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.inmaAutocorr_of_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.bivariatePGF_inmaField_eq_exp_inmaAutocorr`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.hasLaw_pair_inmaField_bivariatePoissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.integral_cond_inmaField_of_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.variance_cond_inmaField_of_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.measureReal_eq_add_inmaField_of_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.measureReal_eq_sub_inmaField_of_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.measureReal_lt_inmaField_of_poissonMeasure`.
-* **Independence and spread models**: `Papers.arxiv_2604_13779.isINMARandomField_indepThinMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.covariance_inmaField_of_isIndepThinningModel`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.inmaAutocorr_poisson_of_isIndepThinningModel`,
-  `Papers.arxiv_2604_13779.indepCounterexampleMeasure`,
-  `Papers.arxiv_2604_13779.isINMARandomField_spreadThinMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.hasLaw_inmaThinVec_poisson_spreadThinMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.hasLaw_inmaField_infinitePi_poisson_spreadThinMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.iIndepFun_inmaField_poisson_spreadThinMeasure`,
-  `Papers.arxiv_2604_13779.indepModel_intendedDomain_witness`,
-  `Papers.arxiv_2604_13779.spreadModel_intendedDomain_witness`.
+* **Marginals**: `exists_hasLaw_inmaField_compoundPoissonMeasure`,
+  `hasLaw_inmaField_poissonMeasure`, `pgf_inmaField_of_poissonMeasure`,
+  `integral_inmaField_of_poissonMeasure`, `variance_inmaField_of_poissonMeasure`.
+* **Poisson dependence**: `inmaAutocorr`, `poissonInmaCovRate`, `poissonInmaExcessRate`,
+  `inmaAutocorr_of_poissonMeasure`, `bivariatePGF_inmaField_eq_exp_inmaAutocorr`,
+  `hasLaw_pair_inmaField_bivariatePoissonMeasure`, `integral_cond_inmaField_of_poissonMeasure`,
+  `variance_cond_inmaField_of_poissonMeasure`, `measureReal_eq_add_inmaField_of_poissonMeasure`,
+  `measureReal_eq_sub_inmaField_of_poissonMeasure`, `measureReal_lt_inmaField_of_poissonMeasure`.
+* **Independence & spread models**: `isINMARandomField_indepThinMeasure`,
+  `covariance_inmaField_of_isIndepThinningModel`, `inmaAutocorr_poisson_of_isIndepThinningModel`,
+  `indepCounterexampleMeasure`, `isINMARandomField_spreadThinMeasure`,
+  `covariance_inmaField_of_isSpreadThinningModel`,
+  `hasLaw_inmaThinVec_poisson_of_isSpreadThinningModel`,
+  `hasLaw_inmaField_infinitePi_poisson_of_isSpreadThinningModel`,
+  `iIndepFun_inmaField_poisson_of_isSpreadThinningModel`,
+  `indepModel_intendedDomain_witness`, `spreadModel_intendedDomain_witness`.
 
 ## Source correspondence
 
-* Section 4, compound Poisson invariance (lines 316–317) and Example 4.1
-  (`\label{example: inma poisson}`, `\label{eq: pgf poisson}`):
-  `Papers.arxiv_2604_13779.IsINMARandomField.exists_hasLaw_inmaField_compoundPoissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.pgf_innov_of_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.hasLaw_inmaField_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.pgf_inmaField_of_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.integral_inmaField_of_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.variance_inmaField_of_poissonMeasure`.
-* Section 4, Corollary 4.2 (`\label{corollary: poisson inma dependence}`, `\label{PoiINMA_acf}`)
-  and Appendix A.3 (`\label{app: Proof of Corollary corollary: poisson inma dependence}`):
-  `Papers.arxiv_2604_13779.inmaAutocorr`, `Papers.arxiv_2604_13779.poissonInmaCovRate`,
-  `Papers.arxiv_2604_13779.poissonInmaExcessRate`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.covariance_inmaField_of_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.inmaAutocorr_of_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.bivariatePGF_inmaField_eq_exp_covRate`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.bivariatePGF_inmaField_eq_exp_inmaAutocorr`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.hasLaw_pair_inmaField_bivariatePoissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.hasLaw_cond_inmaField_of_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.integral_cond_inmaField_of_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.variance_cond_inmaField_of_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.hasLaw_sub_inmaField_skellamMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.measureReal_eq_add_inmaField_of_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.measureReal_eq_sub_inmaField_of_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.measureReal_lt_eq_gt_inmaField_of_poissonMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.measureReal_lt_inmaField_of_poissonMeasure`.
-* Section 4, Example 4.3 (`\label{example: inma independence}`,
-  `\label{equation: pgf Z independence}`):
-  `Papers.arxiv_2604_13779.isINMARandomField_indepThinMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.jointPGF_trial_of_isIndepThinningModel`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.jointPGF_inmaThinVec_of_isIndepThinningModel`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.jointPGF_inmaThinVec_poisson_of_isIndepThinningModel`,
-  `IsINMARandomField.measureReal_inmaTrialAt_both_one_of_isIndepThinningModel`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.covariance_inmaField_of_isIndepThinningModel`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.inmaAutocorr_poisson_of_isIndepThinningModel`.
-* Section 4, Example 4.4 (`\label{example: inma spread model}`,
-  `\label{equation: pgf Z spread}`, `\label{equation: pgf Y spread}`):
-  `Papers.arxiv_2604_13779.isINMARandomField_spreadThinMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.measureReal_inmaTrialAt_both_one_spreadThinMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.covariance_inmaField_spreadThinMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.jointPGF_trial_spreadThinMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.jointPGF_inmaThinVec_spreadThinMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.jointPGF_inmaThinVec_poisson_spreadThinMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.jointPGF_inmaThinVec_poisson_spreadThinMeasure_prod`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.hasLaw_inmaThinVec_poisson_spreadThinMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.iIndepFun_inmaThinVec_coord_poisson_spreadThinMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.covariance_inmaField_poisson_spreadThinMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.inmaAutocorr_poisson_spreadThinMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.hasLaw_inmaField_infinitePi_poisson_spreadThinMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.iIndepFun_inmaField_poisson_spreadThinMeasure`,
-  `Papers.arxiv_2604_13779.IsINMARandomField.indepFun_lag_inmaField_poisson_spreadThinMeasure`.
+* Section 4, CP invariance & Ex. 4.1 (Eq. (4.1)): compound Poisson / Poisson marginals and PGF.
+* Section 4, Cor. 4.2 (Eq. (4.2)) & App. A.3: Poisson ACF, bivariate Poisson law, conditional
+  mean/variance, Skellam–Bessel laws.
+* Section 4, Ex. 4.3 (Eq. (4.3)): `isINMARandomField_indepThinMeasure`,
+  `IsINMARandomField.*_of_isIndepThinningModel`, and `(0, 0)` counterexample
+  `indepCounterexampleMeasure`.
+* Section 4, Ex. 4.4 (Eqs. (4.4)–(4.5)): `isINMARandomField_spreadThinMeasure`,
+  `IsINMARandomField.*_of_isSpreadThinningModel`, and `*_spreadThinMeasure` specializations.
 
 -/
 
@@ -246,29 +192,28 @@ theorem IsINMARandomField.pgf_inmaField_of_poissonMeasure
   rw [TauCeti.Probability.HasLaw.pgf_eq (h.hasLaw_inmaField_poissonMeasure p),
     TauCeti.Probability.pgf_poissonMeasure, NNReal.coe_mul, coe_inmaBetaSumNNReal]
 
+private lemma hasLaw_cast_inmaField_of_poissonMeasure
+    (h : IsINMARandomField P β (poissonMeasure μ_ε) ζ ε Z) (p : ℤ × ℤ) :
+    HasLaw (fun ω ↦ (inmaField ε Z p ω : ℝ)) Po(ℝ, μ_ε * inmaBetaSumNNReal β) P :=
+  (⟨Measurable.of_discrete.aemeasurable, rfl⟩ :
+    HasLaw (Nat.cast : ℕ → ℝ) Po(ℝ, _) (poissonMeasure _)).fun_comp
+    (h.hasLaw_inmaField_poissonMeasure p)
+
 /-- Marginal expectation $\mathbb{E}[X_p] = \mu_\varepsilon \beta_\bullet$ of a Poisson
 $\mathrm{INMA}(q_1, q_2)$ field. -/
 theorem IsINMARandomField.integral_inmaField_of_poissonMeasure
     (h : IsINMARandomField P β (poissonMeasure μ_ε) ζ ε Z) (p : ℤ × ℤ) :
     ∫ ω, (inmaField ε Z p ω : ℝ) ∂P = (μ_ε : ℝ) * inmaBetaSum β := by
-  have hcast : HasLaw (fun ω ↦ (inmaField ε Z p ω : ℝ)) Po(ℝ, μ_ε * inmaBetaSumNNReal β) P :=
-    (⟨Measurable.of_discrete.aemeasurable, rfl⟩ :
-      HasLaw (Nat.cast : ℕ → ℝ) Po(ℝ, _) (poissonMeasure _)).fun_comp
-      (h.hasLaw_inmaField_poissonMeasure p)
-  rw [TauCeti.Probability.integral_of_hasLaw_map_cast_poissonMeasure hcast,
-    NNReal.coe_mul, coe_inmaBetaSumNNReal]
+  rw [TauCeti.Probability.integral_of_hasLaw_map_cast_poissonMeasure
+    (hasLaw_cast_inmaField_of_poissonMeasure h p), NNReal.coe_mul, coe_inmaBetaSumNNReal]
 
 /-- Marginal variance $\mathrm{Var}(X_p) = \mu_\varepsilon \beta_\bullet$ of a Poisson
 $\mathrm{INMA}(q_1, q_2)$ field. -/
 theorem IsINMARandomField.variance_inmaField_of_poissonMeasure
     (h : IsINMARandomField P β (poissonMeasure μ_ε) ζ ε Z) (p : ℤ × ℤ) :
     Var[fun ω ↦ (inmaField ε Z p ω : ℝ); P] = (μ_ε : ℝ) * inmaBetaSum β := by
-  have hcast : HasLaw (fun ω ↦ (inmaField ε Z p ω : ℝ)) Po(ℝ, μ_ε * inmaBetaSumNNReal β) P :=
-    (⟨Measurable.of_discrete.aemeasurable, rfl⟩ :
-      HasLaw (Nat.cast : ℕ → ℝ) Po(ℝ, _) (poissonMeasure _)).fun_comp
-      (h.hasLaw_inmaField_poissonMeasure p)
-  rw [TauCeti.Probability.variance_of_hasLaw_map_cast_poissonMeasure hcast,
-    NNReal.coe_mul, coe_inmaBetaSumNNReal]
+  rw [TauCeti.Probability.variance_of_hasLaw_map_cast_poissonMeasure
+    (hasLaw_cast_inmaField_of_poissonMeasure h p), NNReal.coe_mul, coe_inmaBetaSumNNReal]
 
 end MarginalSpecialCases
 
@@ -282,6 +227,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {q₁ q₂ : ℕ}
 \mathrm{Var}(X_p)$ of an $\mathrm{INMA}(q_1, q_2)$ field at site `p` and lag `(k, l) ∈ ℤ × ℤ`.
 When $\mathrm{Var}(X_p) = 0$, division totalization evaluates to `0`; quantitative autocorrelation
 identities assume positive marginal variance. -/
+@[nolint defsWithUnderscore]
 def inmaAutocorr (ε : ℤ × ℤ → Ω → ℕ) (Z : ℤ × ℤ → ℕ → Ω → Fin (q₁ + 1) × Fin (q₂ + 1) → ℕ)
     (P : Measure Ω) (p : ℤ × ℤ) (k l : ℤ) : ℝ :=
   cov[fun ω ↦ (inmaField ε Z p ω : ℝ), fun ω ↦ (inmaField ε Z (p.1 - k, p.2 - l) ω : ℝ); P] /
@@ -297,6 +243,7 @@ theorem inmaAutocorr_def (ε : ℤ × ℤ → Ω → ℕ)
 
 /-- Common-shock Poisson rate $r_0(k, l) = \mu_\varepsilon \sum_{i=k}^{q_1} \sum_{j=l}^{q_2}
 \mathbb{P}(Z_{p;1}^{(i,j)} = 1 \wedge Z_{p;1}^{(i-k,j-l)} = 1)$ for a lag pair. -/
+@[nolint defsWithUnderscore]
 def poissonInmaCovRate (Z : ℤ × ℤ → ℕ → Ω → Fin (q₁ + 1) × Fin (q₂ + 1) → ℕ)
     (P : Measure Ω) (μ_ε : ℝ≥0) (p : ℤ × ℤ) (k l : ℤ) : ℝ≥0 :=
   μ_ε * ∑ i ∈ Finset.Icc k (q₁ : ℤ), ∑ j ∈ Finset.Icc l (q₂ : ℤ),
@@ -322,6 +269,7 @@ theorem coe_poissonInmaCovRate (Z : ℤ × ℤ → ℕ → Ω → Fin (q₁ + 1)
 
 /-- Excess Poisson rate $r_{\mathrm{ex}}(k, l) = \mu_\varepsilon \beta_\bullet - r_0(k, l)$ for a
 bivariate lag pair of a Poisson $\mathrm{INMA}(q_1, q_2)$ field (`r_0 ≤ μ_ε * β_•`). -/
+@[nolint defsWithUnderscore]
 def poissonInmaExcessRate (β : Fin (q₁ + 1) × Fin (q₂ + 1) → unitInterval)
     (Z : ℤ × ℤ → ℕ → Ω → Fin (q₁ + 1) × Fin (q₂ + 1) → ℕ)
     (P : Measure Ω) (μ_ε : ℝ≥0) (p : ℤ × ℤ) (k l : ℤ) : ℝ≥0 :=
@@ -411,22 +359,17 @@ private lemma sum_five_regions_eq (q₁ q₂ : ℕ) (k l : ℤ) (g : ℤ × ℤ 
   let A₃ := Finset.Icc ((q₁ : ℤ) + 1) ((q₁ : ℤ) + k) ×ˢ Finset.Icc l ((q₂ : ℤ) + l)
   let A₄ := Finset.Icc k (q₁ : ℤ) ×ˢ Finset.Icc ((q₂ : ℤ) + 1) ((q₂ : ℤ) + l)
   let A₅ := Finset.Icc k (q₁ : ℤ) ×ˢ Finset.Icc l (q₂ : ℤ)
-  have hexp {A : Finset (ℤ × ℤ)} (hAB : A ⊆ B) :
+  have hexp {A : Finset (ℤ × ℤ)} (hA : ∀ i j, (i, j) ∈ A → (i, j) ∈ B) :
       ∑ ij ∈ A, g ij = ∑ ij ∈ B, if ij ∈ A then g ij else 0 := by
-    rw [Finset.sum_ite_mem, Finset.inter_eq_right.mpr hAB]
+    rw [Finset.sum_ite_mem, Finset.inter_eq_right.mpr fun ⟨i, j⟩ h ↦ hA i j h]
   simp_rw [← Finset.sum_product']
   change (∑ ij ∈ A₁, g ij) + (∑ ij ∈ A₂, g ij) + (∑ ij ∈ A₃, g ij) +
     (∑ ij ∈ A₄, g ij) + (∑ ij ∈ A₅, g ij) = ∑ ij ∈ B, g ij
-  rw [hexp fun ⟨i, j⟩ h ↦ by
-        simp only [A₁, B, poissonLagBox, Finset.mem_product, Finset.mem_Icc] at h ⊢; omega,
-      hexp fun ⟨i, j⟩ h ↦ by
-        simp only [A₂, B, poissonLagBox, Finset.mem_product, Finset.mem_Icc] at h ⊢; omega,
-      hexp fun ⟨i, j⟩ h ↦ by
-        simp only [A₃, B, poissonLagBox, Finset.mem_product, Finset.mem_Icc] at h ⊢; omega,
-      hexp fun ⟨i, j⟩ h ↦ by
-        simp only [A₄, B, poissonLagBox, Finset.mem_product, Finset.mem_Icc] at h ⊢; omega,
-      hexp fun ⟨i, j⟩ h ↦ by
-        simp only [A₅, B, poissonLagBox, Finset.mem_product, Finset.mem_Icc] at h ⊢; omega]
+  rw [hexp fun i j h ↦ by simp [A₁, B, poissonLagBox] at h ⊢; omega,
+      hexp fun i j h ↦ by simp [A₂, B, poissonLagBox] at h ⊢; omega,
+      hexp fun i j h ↦ by simp [A₃, B, poissonLagBox] at h ⊢; omega,
+      hexp fun i j h ↦ by simp [A₄, B, poissonLagBox] at h ⊢; omega,
+      hexp fun i j h ↦ by simp [A₅, B, poissonLagBox] at h ⊢; omega]
   simp_rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun ⟨i, j⟩ _ ↦ ?_
   by_cases hR : (0 ≤ i ∧ i ≤ (q₁ : ℤ) ∧ 0 ≤ j ∧ j ≤ (q₂ : ℤ)) ∨
@@ -613,30 +556,33 @@ theorem IsINMARandomField.bivariatePGF_inmaField_eq_exp_covRate
       (inmaBetaAt β (ij.1 - k) (ij.2 - l) : ℝ) * (u₂ - 1) +
       P.real {ω | inmaTrialAt Z (s, t) 1 ij.1 ij.2 ω = 1 ∧
         inmaTrialAt Z (s, t) 1 (ij.1 - k) (ij.2 - l) ω = 1} * (u₁ - 1) * (u₂ - 1))
-  have hzero_r (i j : ℤ) (hn : ¬ (0 ≤ i - k ∧ i - k ≤ (q₁ : ℤ) ∧ 0 ≤ j - l ∧ j - l ≤ (q₂ : ℤ))) :
+  have he_empty₁ {i j : ℤ} (hn : ¬ (0 ≤ i ∧ i ≤ (q₁ : ℤ) ∧ 0 ≤ j ∧ j ≤ (q₂ : ℤ))) :
+      {ω | inmaTrialAt Z (s, t) 1 i j ω = 1 ∧
+        inmaTrialAt Z (s, t) 1 (i - k) (j - l) ω = 1} = ∅ := by
+    ext ω; simp [inmaTrialAt_of_not_mem Z (s, t) 1 hn ω]
+  have he_empty₂ {i j : ℤ}
+      (hn : ¬ (0 ≤ i - k ∧ i - k ≤ (q₁ : ℤ) ∧ 0 ≤ j - l ∧ j - l ≤ (q₂ : ℤ))) :
+      {ω | inmaTrialAt Z (s, t) 1 i j ω = 1 ∧
+        inmaTrialAt Z (s, t) 1 (i - k) (j - l) ω = 1} = ∅ := by
+    ext ω; simp [inmaTrialAt_of_not_mem Z (s, t) 1 hn ω]
+  have hzr (i j : ℤ) (hn : ¬ (0 ≤ i - k ∧ i - k ≤ (q₁ : ℤ) ∧ 0 ≤ j - l ∧ j - l ≤ (q₂ : ℤ))) :
       (μ_ε : ℝ) * ((inmaBetaAt β i j : ℝ) * (u₁ - 1)) = g (i, j) := by
-    have he : {ω | inmaTrialAt Z (s, t) 1 i j ω = 1 ∧
-        inmaTrialAt Z (s, t) 1 (i - k) (j - l) ω = 1} = ∅ := by
-      ext ω; simp [inmaTrialAt_of_not_mem Z (s, t) 1 hn ω]
-    simp [g, inmaBetaAt_of_not_mem β hn, he]
-  have hzero_l (i j : ℤ) (hn : ¬ (0 ≤ i ∧ i ≤ (q₁ : ℤ) ∧ 0 ≤ j ∧ j ≤ (q₂ : ℤ))) :
+    simp [g, inmaBetaAt_of_not_mem β hn, he_empty₂ hn]
+  have hzl (i j : ℤ) (hn : ¬ (0 ≤ i ∧ i ≤ (q₁ : ℤ) ∧ 0 ≤ j ∧ j ≤ (q₂ : ℤ))) :
       (μ_ε : ℝ) * ((inmaBetaAt β (i - k) (j - l) : ℝ) * (u₂ - 1)) = g (i, j) := by
-    have he : {ω | inmaTrialAt Z (s, t) 1 i j ω = 1 ∧
-        inmaTrialAt Z (s, t) 1 (i - k) (j - l) ω = 1} = ∅ := by
-      ext ω; simp [inmaTrialAt_of_not_mem Z (s, t) 1 hn ω]
-    simp [g, inmaBetaAt_of_not_mem β hn, he]
+    simp [g, inmaBetaAt_of_not_mem β hn, he_empty₁ hn]
   have hs₁ := Finset.sum_congr (s₁ := Finset.Icc (0 : ℤ) (k - 1)) rfl fun i hi ↦
     Finset.sum_congr (s₁ := Finset.Icc (0 : ℤ) (q₂ : ℤ)) rfl fun j _ ↦
-      hzero_r i j (by have := Finset.mem_Icc.mp hi; omega)
+      hzr i j (by have := Finset.mem_Icc.mp hi; omega)
   have hs₂ := Finset.sum_congr (s₁ := Finset.Icc k (q₁ : ℤ)) rfl fun i _ ↦
     Finset.sum_congr (s₁ := Finset.Icc (0 : ℤ) (l - 1)) rfl fun j hj ↦
-      hzero_r i j (by have := Finset.mem_Icc.mp hj; omega)
+      hzr i j (by have := Finset.mem_Icc.mp hj; omega)
   have hs₃ := Finset.sum_congr (s₁ := Finset.Icc ((q₁ : ℤ) + 1) ((q₁ : ℤ) + k)) rfl fun i hi ↦
     Finset.sum_congr (s₁ := Finset.Icc l ((q₂ : ℤ) + l)) rfl fun j _ ↦
-      hzero_l i j (by have := Finset.mem_Icc.mp hi; omega)
+      hzl i j (by have := Finset.mem_Icc.mp hi; omega)
   have hs₄ := Finset.sum_congr (s₁ := Finset.Icc k (q₁ : ℤ)) rfl fun i _ ↦
     Finset.sum_congr (s₁ := Finset.Icc ((q₂ : ℤ) + 1) ((q₂ : ℤ) + l)) rfl fun j hj ↦
-      hzero_l i j (by have := Finset.mem_Icc.mp hj; omega)
+      hzl i j (by have := Finset.mem_Icc.mp hj; omega)
   have hs₅ : ∑ i ∈ Finset.Icc k (q₁ : ℤ), ∑ j ∈ Finset.Icc l (q₂ : ℤ),
       (μ_ε : ℝ) * (1 + (inmaBetaAt β i j : ℝ) * (u₁ - 1) +
         (inmaBetaAt β (i - k) (j - l) : ℝ) * (u₂ - 1) +
@@ -646,10 +592,7 @@ theorem IsINMARandomField.bivariatePGF_inmaField_eq_exp_covRate
     Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by dsimp [g]; ring
   rw [hs₁, hs₂, hs₃, hs₄, hs₅, sum_five_regions_eq q₁ q₂ k l g fun i j h₁ h₂ ↦ by
     have h₂' : ¬ (0 ≤ i - k ∧ i - k ≤ (q₁ : ℤ) ∧ 0 ≤ j - l ∧ j - l ≤ (q₂ : ℤ)) := by omega
-    have he : {ω | inmaTrialAt Z (s, t) 1 i j ω = 1 ∧
-        inmaTrialAt Z (s, t) 1 (i - k) (j - l) ω = 1} = ∅ := by
-      ext ω; simp [inmaTrialAt_of_not_mem Z (s, t) 1 h₁ ω]
-    simp [g, inmaBetaAt_of_not_mem β h₁, inmaBetaAt_of_not_mem β h₂', he]]
+    simp [g, inmaBetaAt_of_not_mem β h₁, inmaBetaAt_of_not_mem β h₂', he_empty₁ h₁]]
   congr 1; let B := poissonLagBox q₁ q₂ k l
   have hsum₁ : ∑ ij ∈ B, (inmaBetaAt β ij.1 ij.2 : ℝ) = inmaBetaSum β :=
     sum_box_inmaBetaAt β fun ⟨i, j⟩ hij ↦ by
@@ -679,14 +622,8 @@ theorem IsINMARandomField.bivariatePGF_inmaField_eq_exp_covRate
     intro ⟨i, j⟩ _ hnot; simp only [Finset.mem_product, Finset.mem_Icc] at hnot
     by_cases h₁ : 0 ≤ i ∧ i ≤ (q₁ : ℤ) ∧ 0 ≤ j ∧ j ≤ (q₂ : ℤ)
     · have h₂ : ¬ (0 ≤ i - k ∧ i - k ≤ (q₁ : ℤ) ∧ 0 ≤ j - l ∧ j - l ≤ (q₂ : ℤ)) := by omega
-      have he : {ω | inmaTrialAt Z (s, t) 1 i j ω = 1 ∧
-          inmaTrialAt Z (s, t) 1 (i - k) (j - l) ω = 1} = ∅ := by
-        ext ω; simp [inmaTrialAt_of_not_mem Z (s, t) 1 h₂ ω]
-      simp [he]
-    · have he : {ω | inmaTrialAt Z (s, t) 1 i j ω = 1 ∧
-          inmaTrialAt Z (s, t) 1 (i - k) (j - l) ω = 1} = ∅ := by
-        ext ω; simp [inmaTrialAt_of_not_mem Z (s, t) 1 h₁ ω]
-      simp [he]
+      simp [he_empty₂ h₂]
+    · simp [he_empty₁ h₁]
   have hexp : ∑ ij ∈ B, g ij =
       (μ_ε : ℝ) * ((∑ ij ∈ B, (inmaBetaAt β ij.1 ij.2 : ℝ)) * (u₁ - 1) +
         (∑ ij ∈ B, (inmaBetaAt β (ij.1 - k) (ij.2 - l) : ℝ)) * (u₂ - 1) +
@@ -991,6 +928,7 @@ end AbstractIndepModel
 /-! #### Zero-lag counterexample on a genuine order-$(1, 1)$ Poisson independence-model field -/
 
 /-- Constant interior thinning parameter $\beta_{i,j} = 1 / 2 \in (0, 1)$ on `Fin 2 × Fin 2`. -/
+@[nolint defsWithUnderscore]
 def indepCounterexampleBeta : Fin 2 × Fin 2 → unitInterval :=
   fun _ ↦ ⟨1 / 2, by norm_num, by norm_num⟩
 
@@ -1004,6 +942,7 @@ theorem coe_indepCounterexampleBeta (ij : Fin 2 × Fin 2) :
 
 /-- Canonical $\mathrm{INMA}(1, 1)$ sample measure with $\mathrm{Poi}(1)$ innovations and
 independent $\mathrm{Ber}(1 / 2)$ thinning trials. -/
+@[nolint defsWithUnderscore]
 def indepCounterexampleMeasure : Measure ((ℤ × ℤ) → ℕ × (ℕ → Fin 2 × Fin 2 → ℕ)) :=
   inmaSampleMeasure (poissonMeasure 1) (indepThinMeasure indepCounterexampleBeta)
 
@@ -1036,20 +975,25 @@ theorem indepCounterexample_assumptions :
     isIndepThinningModel_indepThinMeasure indepCounterexampleBeta,
     by omega, zero_lt_one, by simp, fun _ ↦ by simp; norm_num⟩
 
+private lemma inmaBetaAt_const_fin2 (β : Fin 2 × Fin 2 → unitInterval) (c : ℝ)
+    (hc : ∀ ij, (β ij : ℝ) = c) {i j : ℤ} (hi : 0 ≤ i ∧ i ≤ 1) (hj : 0 ≤ j ∧ j ≤ 1) :
+    (inmaBetaAt β i j : ℝ) = c := by
+  rw [inmaBetaAt_def, dite_eq_left_of_eq_true (eq_true ⟨hi.1, by omega, hj.1, by omega⟩), hc]
+
 private lemma sum_Icc_zero_one_indepCounterexampleBeta_sq :
     ∑ i ∈ Finset.Icc (0 : ℤ) 1, ∑ j ∈ Finset.Icc (0 : ℤ) 1,
       (inmaBetaAt indepCounterexampleBeta i j : ℝ) *
         (inmaBetaAt indepCounterexampleBeta (i - 0) (j - 0) : ℝ) = 1 := by
   have hIcc : Finset.Icc (0 : ℤ) 1 = {0, 1} := rfl
+  have hb := fun {i j : ℤ} (hi : 0 ≤ i ∧ i ≤ 1) (hj : 0 ≤ j ∧ j ≤ 1) ↦
+    inmaBetaAt_const_fin2 indepCounterexampleBeta (1 / 2) coe_indepCounterexampleBeta hi hj
   simp only [sub_zero, hIcc, Finset.sum_pair (by decide : (0 : ℤ) ≠ 1)]
-  have h00 := inmaBetaAt_coe indepCounterexampleBeta 0 0
-  have h01 := inmaBetaAt_coe indepCounterexampleBeta 0 1
-  have h10 := inmaBetaAt_coe indepCounterexampleBeta 1 0
-  have h11 := inmaBetaAt_coe indepCounterexampleBeta 1 1
-  dsimp at h00 h01 h10 h11; rw [h00, h01, h10, h11]; simp; norm_num
+  rw [hb (by omega) (by omega), hb (by omega) (by omega),
+    hb (by omega) (by omega), hb (by omega) (by omega)]
+  norm_num
 
 /-- At `(k, l) = (0, 0)`, the single-trial coincidence probability on `indepCounterexampleMeasure`
-equals `1 / 2 ≠ 1 / 4`, refuting the unguarded $\beta_{0,0}\beta_{0-0, 0-0}$ formula. -/
+equals `1 / 2 ≠ 1 / 4`, refuting the unguarded formula. -/
 theorem indepCounterexample_trial_both_one_zero_zero_ne :
     indepCounterexampleMeasure.real
         {ω | inmaTrialAt inmaSampleTrials (0, 0) 1 0 0 ω = 1 ∧
@@ -1058,13 +1002,14 @@ theorem indepCounterexample_trial_both_one_zero_zero_ne :
         (inmaBetaAt indepCounterexampleBeta (0 - 0) (0 - 0) : ℝ) := by
   have heq := isINMARandomField_indepCounterexampleMeasure.measureReal_inmaTrialAt_coe_eq
     (0, 0) (0, 0) (0, 0)
-  have hb := inmaBetaAt_coe indepCounterexampleBeta 0 0
-  dsimp at heq hb
-  simp only [sub_zero, heq, hb, indepThinMeasure_real_both_one_self, coe_indepCounterexampleBeta]
+  dsimp at heq
+  rw [sub_zero, heq, indepThinMeasure_real_both_one_self, coe_indepCounterexampleBeta,
+    inmaBetaAt_const_fin2 indepCounterexampleBeta (1 / 2) coe_indepCounterexampleBeta
+      (by omega) (by omega)]
   norm_num
 
 /-- At `(k, l) = (0, 0)`, the autocovariance on `indepCounterexampleMeasure` equals `2 ≠ 1`,
-refuting the unguarded $\sigma_\varepsilon^2 \sum_{i,j} \beta_{i,j}\beta_{i-0, j-0}$ formula. -/
+refuting the unguarded formula. -/
 theorem indepCounterexample_covariance_zero_zero_ne :
     cov[fun ω ↦ (inmaField inmaSampleInnov inmaSampleTrials (0, 0) ω : ℝ),
         fun ω ↦ (inmaField inmaSampleInnov inmaSampleTrials (0 - 0, 0 - 0) ω : ℝ);
@@ -1088,7 +1033,7 @@ theorem indepCounterexample_covariance_zero_zero_ne :
   norm_num
 
 /-- At `(k, l) = (0, 0)`, `inmaAutocorr` on `indepCounterexampleMeasure` equals `1 ≠ 1 / 2`,
-refuting the unguarded $\big(\sum_{i,j} \beta_{i,j}\beta_{i-0, j-0}\big) / \beta_\bullet$ ratio. -/
+refuting the unguarded ratio. -/
 theorem indepCounterexample_inmaAutocorr_zero_zero_ne :
     inmaAutocorr inmaSampleInnov inmaSampleTrials indepCounterexampleMeasure (0, 0) 0 0 ≠
       (∑ i ∈ Finset.Icc (0 : ℤ) 1, ∑ j ∈ Finset.Icc (0 : ℤ) 1,
@@ -1125,116 +1070,135 @@ theorem isINMARandomField_spreadThinMeasure {q₁ q₂ : ℕ}
 section AbstractSpreadModel
 
 variable {Ω : Type*} [MeasurableSpace Ω] {q₁ q₂ : ℕ} {P : Measure Ω}
-  {β : Fin (q₁ + 1) × Fin (q₂ + 1) → unitInterval}
-  {hβ : ∑ ij : Fin (q₁ + 1) × Fin (q₂ + 1), (β ij : ℝ) ≤ 1} {ρ : Measure ℕ} {μ_ε : ℝ≥0}
+  {β : Fin (q₁ + 1) × Fin (q₂ + 1) → unitInterval} {ρ : Measure ℕ} {μ_ε : ℝ≥0}
+  {ζ : Measure (Fin (q₁ + 1) × Fin (q₂ + 1) → ℕ)}
   {ε : ℤ × ℤ → Ω → ℕ} {Z : ℤ × ℤ → ℕ → Ω → Fin (q₁ + 1) × Fin (q₂ + 1) → ℕ}
 
-/-- Under `spreadThinMeasure β hβ`, distinct lag cells `(k, l) ≠ (0, 0)` have zero single-trial
-coincidence probability. -/
-theorem IsINMARandomField.measureReal_inmaTrialAt_both_one_spreadThinMeasure
-    (h : IsINMARandomField P β ρ (spreadThinMeasure β hβ) ε Z)
+/-- Any `IsSpreadThinningModel ζ β` automatically satisfies `inmaBetaSum β ≤ 1`. -/
+theorem IsINMARandomField.inmaBetaSum_le_one_of_isSpreadThinningModel
+    (_ : IsINMARandomField P β ρ ζ ε Z) (hSpread : IsSpreadThinningModel ζ β) :
+    inmaBetaSum β ≤ 1 := by
+  rw [← sum_coe_beta_eq_inmaBetaSum]; exact hSpread.sum_le_one
+
+/-- Under `IsSpreadThinningModel ζ β`, distinct lag cells `(k, l) ≠ (0, 0)` have zero
+single-trial coincidence probability. -/
+theorem IsINMARandomField.measureReal_inmaTrialAt_both_one_of_isSpreadThinningModel
+    (h : IsINMARandomField P β ρ ζ ε Z) (hSpread : IsSpreadThinningModel ζ β)
     (p : ℤ × ℤ) (i j : ℤ) {k l : ℤ} (hkl : (k, l) ≠ (0, 0)) :
     P.real {ω | inmaTrialAt Z p 1 i j ω = 1 ∧ inmaTrialAt Z p 1 (i - k) (j - l) ω = 1} = 0 :=
   measureReal_inmaTrialAt_both_one_of_ne_aux h (fun _ _ _ _ ↦ 0)
-    (fun _ _ hne ↦ spreadThinMeasure_real_both_one_of_ne hne)
+    (fun _ _ hne ↦ hSpread.measureReal_both_one_of_ne hne)
     (fun _ _ _ _ _ ↦ rfl) (fun _ _ _ _ _ ↦ rfl) p i j hkl
 
-/-- Nonzero-lag spatial autocovariance for the multinomial spread $\mathrm{INMA}(q_1, q_2)$ model
-(`(k, l) ≠ (0, 0)`). -/
-theorem IsINMARandomField.covariance_inmaField_spreadThinMeasure
-    (h : IsINMARandomField P β ρ (spreadThinMeasure β hβ) ε Z)
+/-- Nonzero-lag spatial autocovariance under `IsSpreadThinningModel ζ β` (`(k, l) ≠ (0, 0)`). -/
+theorem IsINMARandomField.covariance_inmaField_of_isSpreadThinningModel
+    (h : IsINMARandomField P β ρ ζ ε Z) (hSpread : IsSpreadThinningModel ζ β)
     (hMem : MemLp (fun n : ℕ ↦ (n : ℝ)) 2 ρ) (s t : ℤ) {k l : ℤ} (hkl : (k, l) ≠ (0, 0)) :
     cov[fun ω ↦ (inmaField ε Z (s, t) ω : ℝ), fun ω ↦ (inmaField ε Z (s - k, t - l) ω : ℝ); P] =
       (Var[fun n : ℕ ↦ (n : ℝ); ρ] - ∫ n : ℕ, (n : ℝ) ∂ρ) *
         ∑ i ∈ Finset.Icc k (q₁ : ℤ), ∑ j ∈ Finset.Icc l (q₂ : ℤ),
           (inmaBetaAt β i j : ℝ) * (inmaBetaAt β (i - k) (j - l) : ℝ) := by
   rw [h.covariance_inmaField hMem s t k l]
-  simp_rw [h.measureReal_inmaTrialAt_both_one_spreadThinMeasure _ _ _ hkl]; simp
+  simp_rw [h.measureReal_inmaTrialAt_both_one_of_isSpreadThinningModel hSpread _ _ _ hkl]; simp
 
-/-- Multivariate probability-generating function of `Z p 1` under `spreadThinMeasure β hβ`. -/
-theorem IsINMARandomField.jointPGF_trial_spreadThinMeasure
-    (h : IsINMARandomField P β ρ (spreadThinMeasure β hβ) ε Z)
+/-- Multivariate probability-generating function of `Z p 1` under `IsSpreadThinningModel ζ β`. -/
+theorem IsINMARandomField.jointPGF_trial_of_isSpreadThinningModel
+    (h : IsINMARandomField P β ρ ζ ε Z) (hSpread : IsSpreadThinningModel ζ β)
     (p : ℤ × ℤ) (u : Fin (q₁ + 1) × Fin (q₂ + 1) → ℝ) :
     jointPGF (Z p 1) P u =
       1 - inmaBetaSum β + ∑ i : Fin (q₁ + 1), ∑ j : Fin (q₂ + 1), (β (i, j) : ℝ) * u (i, j) := by
-  rw [HasLaw.jointPGF_eq (h.hasLaw_trials p 1 le_rfl), jointPGF_spreadThinMeasure_prod_fin,
-    inmaBetaSum_def]
+  rw [HasLaw.jointPGF_eq (h.hasLaw_trials p 1 le_rfl), hSpread.eq_spreadThinMeasure,
+    jointPGF_spreadThinMeasure_prod_fin, inmaBetaSum_def]
 
 /-- Multivariate probability-generating function of `inmaThinVec ε Z p` on
-`[-1, 1]^{(q₁ + 1) × (q₂ + 1)}` under `spreadThinMeasure β hβ`. -/
-theorem IsINMARandomField.jointPGF_inmaThinVec_spreadThinMeasure
-    (h : IsINMARandomField P β ρ (spreadThinMeasure β hβ) ε Z)
+`[-1, 1]^{(q₁ + 1) × (q₂ + 1)}` under `IsSpreadThinningModel ζ β`. -/
+theorem IsINMARandomField.jointPGF_inmaThinVec_of_isSpreadThinningModel
+    (h : IsINMARandomField P β ρ ζ ε Z) (hSpread : IsSpreadThinningModel ζ β)
     (p : ℤ × ℤ) {u : Fin (q₁ + 1) × Fin (q₂ + 1) → ℝ} (hu : ∀ ij, |u ij| ≤ 1) :
     jointPGF (inmaThinVec ε Z p) P u =
       TauCeti.Probability.pgf id ρ
         (1 - inmaBetaSum β +
           ∑ i : Fin (q₁ + 1), ∑ j : Fin (q₂ + 1), (β (i, j) : ℝ) * u (i, j)) := by
-  rw [h.jointPGF_inmaThinVec p hu, jointPGF_spreadThinMeasure_prod_fin, inmaBetaSum_def]
+  rw [h.jointPGF_inmaThinVec p hu, hSpread.eq_spreadThinMeasure,
+    jointPGF_spreadThinMeasure_prod_fin, inmaBetaSum_def]
 
-/-- Double-sum exponential form of `jointPGF (inmaThinVec ε Z p)` for a Poisson spread field. -/
-theorem IsINMARandomField.jointPGF_inmaThinVec_poisson_spreadThinMeasure
-    (h : IsINMARandomField P β (poissonMeasure μ_ε) (spreadThinMeasure β hβ) ε Z)
+private lemma IsINMARandomField.hasLaw_trials_spread
+    (h : IsINMARandomField P β ρ ζ ε Z) (hSpread : IsSpreadThinningModel ζ β)
+    (p : ℤ × ℤ) (r : ℕ) (hr : 1 ≤ r) :
+    HasLaw (Z p r) (spreadThinMeasure β hSpread.sum_le_one) P :=
+  hSpread.eq_spreadThinMeasure ▸ h.hasLaw_trials p r hr
+
+/-- Double-sum exponential form of `jointPGF (inmaThinVec ε Z p)` for a Poisson field under
+`IsSpreadThinningModel ζ β`. -/
+theorem IsINMARandomField.jointPGF_inmaThinVec_poisson_of_isSpreadThinningModel
+    (h : IsINMARandomField P β (poissonMeasure μ_ε) ζ ε Z) (hSpread : IsSpreadThinningModel ζ β)
     (p : ℤ × ℤ) (u : Fin (q₁ + 1) × Fin (q₂ + 1) → ℝ) :
     jointPGF (inmaThinVec ε Z p) P u =
       Real.exp ((μ_ε : ℝ) *
         ∑ i : Fin (q₁ + 1), ∑ j : Fin (q₂ + 1), (β (i, j) : ℝ) * (u (i, j) - 1)) := by
   rw [inmaThinVec_def]
   exact (jointPGF_thinSum_spreadThinMeasure_prod_fin (h.hasLaw_innov p) (h.indep_trials p)
-    (h.hasLaw_trials p) (h.indep_innov_trials p) u).1
+    (h.hasLaw_trials_spread hSpread p) (h.indep_innov_trials p) u).1
 
-/-- Double-product factored form of `jointPGF (inmaThinVec ε Z p)` for a Poisson spread field. -/
-theorem IsINMARandomField.jointPGF_inmaThinVec_poisson_spreadThinMeasure_prod
-    (h : IsINMARandomField P β (poissonMeasure μ_ε) (spreadThinMeasure β hβ) ε Z)
+/-- Double-product factored form of `jointPGF (inmaThinVec ε Z p)` for a Poisson field under
+`IsSpreadThinningModel ζ β`. -/
+theorem IsINMARandomField.jointPGF_inmaThinVec_poisson_of_isSpreadThinningModel_prod
+    (h : IsINMARandomField P β (poissonMeasure μ_ε) ζ ε Z) (hSpread : IsSpreadThinningModel ζ β)
     (p : ℤ × ℤ) (u : Fin (q₁ + 1) × Fin (q₂ + 1) → ℝ) :
     jointPGF (inmaThinVec ε Z p) P u =
       ∏ i : Fin (q₁ + 1), ∏ j : Fin (q₂ + 1),
         Real.exp ((μ_ε : ℝ) * (β (i, j) : ℝ) * (u (i, j) - 1)) := by
   rw [inmaThinVec_def]
   exact (jointPGF_thinSum_spreadThinMeasure_prod_fin (h.hasLaw_innov p) (h.indep_trials p)
-    (h.hasLaw_trials p) (h.indep_innov_trials p) u).2
+    (h.hasLaw_trials_spread hSpread p) (h.indep_innov_trials p) u).2
 
-/-- Product-Poisson joint law of `inmaThinVec ε Z p` in a Poisson spread $\mathrm{INMA}(q_1, q_2)$
-random field. -/
-theorem IsINMARandomField.hasLaw_inmaThinVec_poisson_spreadThinMeasure
-    (h : IsINMARandomField P β (poissonMeasure μ_ε) (spreadThinMeasure β hβ) ε Z) (p : ℤ × ℤ) :
+/-- Product-Poisson joint law of `inmaThinVec ε Z p` in a Poisson $\mathrm{INMA}(q_1, q_2)$ random
+field under `IsSpreadThinningModel ζ β`. -/
+theorem IsINMARandomField.hasLaw_inmaThinVec_poisson_of_isSpreadThinningModel
+    (h : IsINMARandomField P β (poissonMeasure μ_ε) ζ ε Z) (hSpread : IsSpreadThinningModel ζ β)
+    (p : ℤ × ℤ) :
     HasLaw (inmaThinVec ε Z p)
       (Measure.pi fun ij : Fin (q₁ + 1) × Fin (q₂ + 1) ↦
         poissonMeasure (μ_ε * ⟨(β ij : ℝ), (β ij).2.1⟩)) P := by
   rw [inmaThinVec_def]
   exact iIndepFun.hasLaw_thinSum_spreadThinMeasure_pi_poissonMeasure (h.indep_trials p)
-    (h.hasLaw_innov p) (h.hasLaw_trials p) (h.indep_innov_trials p)
+    (h.hasLaw_innov p) (h.hasLaw_trials_spread hSpread p) (h.indep_innov_trials p)
 
-/-- Mutual independence of the coordinates of `inmaThinVec ε Z p` in a Poisson spread field. -/
-theorem IsINMARandomField.iIndepFun_inmaThinVec_coord_poisson_spreadThinMeasure
-    (h : IsINMARandomField P β (poissonMeasure μ_ε) (spreadThinMeasure β hβ) ε Z) (p : ℤ × ℤ) :
+/-- Mutual independence of the coordinates of `inmaThinVec ε Z p` in a Poisson field under
+`IsSpreadThinningModel ζ β`. -/
+theorem IsINMARandomField.iIndepFun_inmaThinVec_coord_poisson_of_isSpreadThinningModel
+    (h : IsINMARandomField P β (poissonMeasure μ_ε) ζ ε Z) (hSpread : IsSpreadThinningModel ζ β)
+    (p : ℤ × ℤ) :
     iIndepFun (fun ij ω ↦ inmaThinVec ε Z p ω ij) P := by
   simp_rw [inmaThinVec_apply]
   exact iIndepFun.iIndepFun_thinSum_spreadThinMeasure_poissonMeasure (h.indep_trials p)
-    (h.hasLaw_innov p) (h.hasLaw_trials p) (h.indep_innov_trials p)
+    (h.hasLaw_innov p) (h.hasLaw_trials_spread hSpread p) (h.indep_innov_trials p)
 
-/-- Vanishing nonzero-lag spatial autocovariance in a Poisson spread INMA field
-(`(k, l) ≠ (0, 0)`). -/
-theorem IsINMARandomField.covariance_inmaField_poisson_spreadThinMeasure
-    (h : IsINMARandomField P β (poissonMeasure μ_ε) (spreadThinMeasure β hβ) ε Z)
+/-- Vanishing nonzero-lag spatial autocovariance in a Poisson field under
+`IsSpreadThinningModel ζ β` (`(k, l) ≠ (0, 0)`). -/
+theorem IsINMARandomField.covariance_inmaField_poisson_of_isSpreadThinningModel
+    (h : IsINMARandomField P β (poissonMeasure μ_ε) ζ ε Z) (hSpread : IsSpreadThinningModel ζ β)
     (s t : ℤ) {k l : ℤ} (hkl : (k, l) ≠ (0, 0)) :
     cov[fun ω ↦ (inmaField ε Z (s, t) ω : ℝ), fun ω ↦ (inmaField ε Z (s - k, t - l) ω : ℝ); P] =
       0 := by
-  rw [h.covariance_inmaField_spreadThinMeasure (memLp_two_natCast_poissonMeasure μ_ε) s t hkl,
+  rw [h.covariance_inmaField_of_isSpreadThinningModel hSpread
+      (memLp_two_natCast_poissonMeasure μ_ε) s t hkl,
     TauCeti.Probability.variance_natCast_poissonMeasure,
     TauCeti.Probability.integral_natCast_poissonMeasure, sub_self, zero_mul]
 
-/-- Vanishing nonzero-lag spatial autocorrelation in a non-degenerate Poisson spread INMA field. -/
-theorem IsINMARandomField.inmaAutocorr_poisson_spreadThinMeasure
-    (h : IsINMARandomField P β (poissonMeasure μ_ε) (spreadThinMeasure β hβ) ε Z)
+/-- Vanishing nonzero-lag spatial autocorrelation in a non-degenerate Poisson field under
+`IsSpreadThinningModel ζ β`. -/
+theorem IsINMARandomField.inmaAutocorr_poisson_of_isSpreadThinningModel
+    (h : IsINMARandomField P β (poissonMeasure μ_ε) ζ ε Z) (hSpread : IsSpreadThinningModel ζ β)
     (hμ : 0 < μ_ε) (hβ_pos : 0 < inmaBetaSum β) (s t : ℤ) {k l : ℤ} (hkl : (k, l) ≠ (0, 0)) :
     inmaAutocorr ε Z P (s, t) k l = 0 := by
   rw [h.inmaAutocorr_of_poissonMeasure hμ hβ_pos s t k l]
-  simp_rw [h.measureReal_inmaTrialAt_both_one_spreadThinMeasure _ _ _ hkl]; simp
+  simp_rw [h.measureReal_inmaTrialAt_both_one_of_isSpreadThinningModel hSpread _ _ _ hkl]; simp
 
 /-- Full-lattice joint i.i.d. Poisson law of `ω ↦ (p ↦ inmaField ε Z p ω)` under the Poisson
-spread $\mathrm{INMA}(q_1, q_2)$ model. -/
-theorem IsINMARandomField.hasLaw_inmaField_infinitePi_poisson_spreadThinMeasure
-    (h : IsINMARandomField P β (poissonMeasure μ_ε) (spreadThinMeasure β hβ) ε Z) :
+$\mathrm{INMA}(q_1, q_2)$ model satisfying `IsSpreadThinningModel ζ β`. -/
+theorem IsINMARandomField.hasLaw_inmaField_infinitePi_poisson_of_isSpreadThinningModel
+    (h : IsINMARandomField P β (poissonMeasure μ_ε) ζ ε Z) (hSpread : IsSpreadThinningModel ζ β) :
     HasLaw (fun ω (p : ℤ × ℤ) ↦ inmaField ε Z p ω)
       (Measure.infinitePi fun _ : ℤ × ℤ ↦ poissonMeasure (μ_ε * inmaBetaSumNNReal β)) P := by
   let κ := Fin (q₁ + 1) × Fin (q₂ + 1)
@@ -1246,15 +1210,14 @@ theorem IsINMARandomField.hasLaw_inmaField_infinitePi_poisson_spreadThinMeasure
       (Measure.infinitePi fun _ : ℤ × ℤ ↦
         Measure.infinitePi fun ij : κ ↦ poissonMeasure (r ij)) P :=
     hπ_eq ▸ h.iIndepFun_inmaThinVec.hasLaw_infinitePi
-      h.hasLaw_inmaThinVec_poisson_spreadThinMeasure
+      (h.hasLaw_inmaThinVec_poisson_of_isSpreadThinningModel hSpread)
       (aemeasurable_pi_iff.mpr fun p ↦
-        (h.hasLaw_inmaThinVec_poisson_spreadThinMeasure p).aemeasurable)
+        (h.hasLaw_inmaThinVec_poisson_of_isSpreadThinningModel hSpread p).aemeasurable)
   have h₁ := HasLaw.comp ⟨(MeasurableEquiv.curry (ℤ × ℤ) κ ℕ).symm.measurable.aemeasurable,
     Measure.infinitePi_map_curry_symm (fun (_ : ℤ × ℤ) (ij : κ) ↦ poissonMeasure (r ij))⟩ hY
   let sh : (ℤ × ℤ) × κ → (ℤ × ℤ) × κ :=
     fun q ↦ ((q.1.1 - (q.2.1 : ℤ), q.1.2 - (q.2.2 : ℤ)), q.2)
-  have hsh_inj : Function.Injective sh := by
-    rintro ⟨⟨s₁, t₁⟩, ij₁⟩ ⟨⟨s₂, t₂⟩, ij₂⟩ hq
+  have hsh_inj : Function.Injective sh := fun ⟨⟨_, _⟩, _⟩ ⟨⟨_, _⟩, _⟩ hq ↦ by
     simp only [sh, Prod.mk.injEq] at hq; rcases hq with ⟨⟨_, _⟩, rfl⟩; ext <;> dsimp <;> omega
   have h₂ := HasLaw.comp ⟨(measurable_pi_iff.mpr fun q ↦ measurable_pi_apply (sh q)).aemeasurable,
     Measure.map_infinitePi_infinitePi_of_inj
@@ -1279,32 +1242,143 @@ theorem IsINMARandomField.hasLaw_inmaField_infinitePi_poisson_spreadThinMeasure
   have h₄ := HasLaw.comp ⟨hm_proj.aemeasurable, hmap_sum⟩ h₃
   have hfun : ((fun z (p : ℤ × ℤ) ↦ sumCoord (z p)) ∘ ⇑(MeasurableEquiv.curry (ℤ × ℤ) κ ℕ) ∘
       (fun f q ↦ f (sh q)) ∘ ⇑(MeasurableEquiv.curry (ℤ × ℤ) κ ℕ).symm ∘
-        fun ω (p : ℤ × ℤ) ↦ inmaThinVec ε Z p ω) =
-      fun ω (p : ℤ × ℤ) ↦ inmaField ε Z p ω := by
+        fun ω (p : ℤ × ℤ) ↦ inmaThinVec ε Z p ω) = fun ω (p : ℤ × ℤ) ↦ inmaField ε Z p ω := by
     ext ω p
     simp only [sumCoord, sh, Function.comp_apply, MeasurableEquiv.curry_apply,
       MeasurableEquiv.curry_symm_apply, Function.uncurry_apply_pair]
     rw [Fintype.sum_prod_type, inmaField_apply]
   rwa [hfun] at h₄
 
-/-- Mutual independence of `inmaField ε Z` across all lattice sites `p ∈ ℤ × ℤ` under the Poisson
-spread $\mathrm{INMA}(q_1, q_2)$ model. -/
-theorem IsINMARandomField.iIndepFun_inmaField_poisson_spreadThinMeasure
-    (h : IsINMARandomField P β (poissonMeasure μ_ε) (spreadThinMeasure β hβ) ε Z) :
+/-- Mutual independence of `inmaField ε Z` across all lattice sites `p ∈ ℤ × ℤ` under a Poisson
+field satisfying `IsSpreadThinningModel ζ β`. -/
+theorem IsINMARandomField.iIndepFun_inmaField_poisson_of_isSpreadThinningModel
+    (h : IsINMARandomField P β (poissonMeasure μ_ε) ζ ε Z) (hSpread : IsSpreadThinningModel ζ β) :
     iIndepFun (inmaField ε Z) P := by
   have := h.isProbabilityMeasure
   exact (iIndepFun_iff_hasLaw_Pi_infinitePi h.hasLaw_inmaField_poissonMeasure
     (aemeasurable_pi_iff.mpr h.aemeasurable_inmaField)).mpr
-    h.hasLaw_inmaField_infinitePi_poisson_spreadThinMeasure
+    (h.hasLaw_inmaField_infinitePi_poisson_of_isSpreadThinningModel hSpread)
 
 /-- Pairwise spatial independence between `inmaField ε Z (s, t)` and
-`inmaField ε Z (s - k, t - l)` at every nonzero lag `(k, l) ≠ (0, 0)` in a Poisson spread field. -/
+`inmaField ε Z (s - k, t - l)` at every nonzero lag `(k, l) ≠ (0, 0)` under a Poisson field
+satisfying `IsSpreadThinningModel ζ β`. -/
+theorem IsINMARandomField.indepFun_lag_inmaField_poisson_of_isSpreadThinningModel
+    (h : IsINMARandomField P β (poissonMeasure μ_ε) ζ ε Z) (hSpread : IsSpreadThinningModel ζ β)
+    (s t : ℤ) {k l : ℤ} (hkl : (k, l) ≠ (0, 0)) :
+    IndepFun (inmaField ε Z (s, t)) (inmaField ε Z (s - k, t - l)) P :=
+  (h.iIndepFun_inmaField_poisson_of_isSpreadThinningModel hSpread).indepFun fun heq ↦ hkl <| by
+    simp only [Prod.mk.injEq] at heq; ext <;> dsimp <;> omega
+
+section CanonicalSpreadModel
+
+variable {hβ : ∑ ij : Fin (q₁ + 1) × Fin (q₂ + 1), (β ij : ℝ) ≤ 1}
+
+private lemma hSpread_canon : IsSpreadThinningModel (spreadThinMeasure β hβ) β :=
+  isSpreadThinningModel_spreadThinMeasure β hβ
+
+/-- Canonical `spreadThinMeasure` single-trial off-diagonal coincidence specialization. -/
+theorem IsINMARandomField.measureReal_inmaTrialAt_both_one_spreadThinMeasure
+    (h : IsINMARandomField P β ρ (spreadThinMeasure β hβ) ε Z)
+    (p : ℤ × ℤ) (i j : ℤ) {k l : ℤ} (hkl : (k, l) ≠ (0, 0)) :
+    P.real {ω | inmaTrialAt Z p 1 i j ω = 1 ∧ inmaTrialAt Z p 1 (i - k) (j - l) ω = 1} = 0 :=
+  h.measureReal_inmaTrialAt_both_one_of_isSpreadThinningModel hSpread_canon p i j hkl
+
+/-- Canonical `spreadThinMeasure` nonzero-lag spatial autocovariance specialization. -/
+theorem IsINMARandomField.covariance_inmaField_spreadThinMeasure
+    (h : IsINMARandomField P β ρ (spreadThinMeasure β hβ) ε Z)
+    (hMem : MemLp (fun n : ℕ ↦ (n : ℝ)) 2 ρ) (s t : ℤ) {k l : ℤ} (hkl : (k, l) ≠ (0, 0)) :
+    cov[fun ω ↦ (inmaField ε Z (s, t) ω : ℝ), fun ω ↦ (inmaField ε Z (s - k, t - l) ω : ℝ); P] =
+      (Var[fun n : ℕ ↦ (n : ℝ); ρ] - ∫ n : ℕ, (n : ℝ) ∂ρ) *
+        ∑ i ∈ Finset.Icc k (q₁ : ℤ), ∑ j ∈ Finset.Icc l (q₂ : ℤ),
+          (inmaBetaAt β i j : ℝ) * (inmaBetaAt β (i - k) (j - l) : ℝ) :=
+  h.covariance_inmaField_of_isSpreadThinningModel hSpread_canon hMem s t hkl
+
+/-- Canonical `spreadThinMeasure` single-trial joint PGF specialization. -/
+theorem IsINMARandomField.jointPGF_trial_spreadThinMeasure
+    (h : IsINMARandomField P β ρ (spreadThinMeasure β hβ) ε Z)
+    (p : ℤ × ℤ) (u : Fin (q₁ + 1) × Fin (q₂ + 1) → ℝ) :
+    jointPGF (Z p 1) P u =
+      1 - inmaBetaSum β + ∑ i : Fin (q₁ + 1), ∑ j : Fin (q₂ + 1), (β (i, j) : ℝ) * u (i, j) :=
+  h.jointPGF_trial_of_isSpreadThinningModel hSpread_canon p u
+
+/-- Canonical `spreadThinMeasure` thinning-vector PGF specialization on `[-1, 1]`. -/
+theorem IsINMARandomField.jointPGF_inmaThinVec_spreadThinMeasure
+    (h : IsINMARandomField P β ρ (spreadThinMeasure β hβ) ε Z)
+    (p : ℤ × ℤ) {u : Fin (q₁ + 1) × Fin (q₂ + 1) → ℝ} (hu : ∀ ij, |u ij| ≤ 1) :
+    jointPGF (inmaThinVec ε Z p) P u =
+      TauCeti.Probability.pgf id ρ
+        (1 - inmaBetaSum β +
+          ∑ i : Fin (q₁ + 1), ∑ j : Fin (q₂ + 1), (β (i, j) : ℝ) * u (i, j)) :=
+  h.jointPGF_inmaThinVec_of_isSpreadThinningModel hSpread_canon p hu
+
+/-- Canonical `spreadThinMeasure` Poisson thinning-vector PGF specialization (sum form). -/
+theorem IsINMARandomField.jointPGF_inmaThinVec_poisson_spreadThinMeasure
+    (h : IsINMARandomField P β (poissonMeasure μ_ε) (spreadThinMeasure β hβ) ε Z)
+    (p : ℤ × ℤ) (u : Fin (q₁ + 1) × Fin (q₂ + 1) → ℝ) :
+    jointPGF (inmaThinVec ε Z p) P u =
+      Real.exp ((μ_ε : ℝ) *
+        ∑ i : Fin (q₁ + 1), ∑ j : Fin (q₂ + 1), (β (i, j) : ℝ) * (u (i, j) - 1)) :=
+  h.jointPGF_inmaThinVec_poisson_of_isSpreadThinningModel hSpread_canon p u
+
+/-- Canonical `spreadThinMeasure` Poisson thinning-vector PGF specialization (product form). -/
+theorem IsINMARandomField.jointPGF_inmaThinVec_poisson_spreadThinMeasure_prod
+    (h : IsINMARandomField P β (poissonMeasure μ_ε) (spreadThinMeasure β hβ) ε Z)
+    (p : ℤ × ℤ) (u : Fin (q₁ + 1) × Fin (q₂ + 1) → ℝ) :
+    jointPGF (inmaThinVec ε Z p) P u =
+      ∏ i : Fin (q₁ + 1), ∏ j : Fin (q₂ + 1),
+        Real.exp ((μ_ε : ℝ) * (β (i, j) : ℝ) * (u (i, j) - 1)) :=
+  h.jointPGF_inmaThinVec_poisson_of_isSpreadThinningModel_prod hSpread_canon p u
+
+/-- Canonical `spreadThinMeasure` product-Poisson thinning-vector law specialization. -/
+theorem IsINMARandomField.hasLaw_inmaThinVec_poisson_spreadThinMeasure
+    (h : IsINMARandomField P β (poissonMeasure μ_ε) (spreadThinMeasure β hβ) ε Z) (p : ℤ × ℤ) :
+    HasLaw (inmaThinVec ε Z p)
+      (Measure.pi fun ij : Fin (q₁ + 1) × Fin (q₂ + 1) ↦
+        poissonMeasure (μ_ε * ⟨(β ij : ℝ), (β ij).2.1⟩)) P :=
+  h.hasLaw_inmaThinVec_poisson_of_isSpreadThinningModel hSpread_canon p
+
+/-- Canonical `spreadThinMeasure` thinning-vector coordinate independence specialization. -/
+theorem IsINMARandomField.iIndepFun_inmaThinVec_coord_poisson_spreadThinMeasure
+    (h : IsINMARandomField P β (poissonMeasure μ_ε) (spreadThinMeasure β hβ) ε Z) (p : ℤ × ℤ) :
+    iIndepFun (fun ij ω ↦ inmaThinVec ε Z p ω ij) P :=
+  h.iIndepFun_inmaThinVec_coord_poisson_of_isSpreadThinningModel hSpread_canon p
+
+/-- Canonical `spreadThinMeasure` Poisson vanishing nonzero-lag autocovariance specialization. -/
+theorem IsINMARandomField.covariance_inmaField_poisson_spreadThinMeasure
+    (h : IsINMARandomField P β (poissonMeasure μ_ε) (spreadThinMeasure β hβ) ε Z)
+    (s t : ℤ) {k l : ℤ} (hkl : (k, l) ≠ (0, 0)) :
+    cov[fun ω ↦ (inmaField ε Z (s, t) ω : ℝ), fun ω ↦ (inmaField ε Z (s - k, t - l) ω : ℝ); P] =
+      0 :=
+  h.covariance_inmaField_poisson_of_isSpreadThinningModel hSpread_canon s t hkl
+
+/-- Canonical `spreadThinMeasure` Poisson vanishing nonzero-lag autocorrelation specialization. -/
+theorem IsINMARandomField.inmaAutocorr_poisson_spreadThinMeasure
+    (h : IsINMARandomField P β (poissonMeasure μ_ε) (spreadThinMeasure β hβ) ε Z)
+    (hμ : 0 < μ_ε) (hβ_pos : 0 < inmaBetaSum β) (s t : ℤ) {k l : ℤ} (hkl : (k, l) ≠ (0, 0)) :
+    inmaAutocorr ε Z P (s, t) k l = 0 :=
+  h.inmaAutocorr_poisson_of_isSpreadThinningModel hSpread_canon hμ hβ_pos s t hkl
+
+/-- Canonical `spreadThinMeasure` full-lattice i.i.d. Poisson law specialization. -/
+theorem IsINMARandomField.hasLaw_inmaField_infinitePi_poisson_spreadThinMeasure
+    (h : IsINMARandomField P β (poissonMeasure μ_ε) (spreadThinMeasure β hβ) ε Z) :
+    HasLaw (fun ω (p : ℤ × ℤ) ↦ inmaField ε Z p ω)
+      (Measure.infinitePi fun _ : ℤ × ℤ ↦ poissonMeasure (μ_ε * inmaBetaSumNNReal β)) P :=
+  h.hasLaw_inmaField_infinitePi_poisson_of_isSpreadThinningModel hSpread_canon
+
+/-- Canonical `spreadThinMeasure` full-lattice mutual independence specialization. -/
+theorem IsINMARandomField.iIndepFun_inmaField_poisson_spreadThinMeasure
+    (h : IsINMARandomField P β (poissonMeasure μ_ε) (spreadThinMeasure β hβ) ε Z) :
+    iIndepFun (inmaField ε Z) P :=
+  h.iIndepFun_inmaField_poisson_of_isSpreadThinningModel hSpread_canon
+
+/-- Canonical `spreadThinMeasure` nonzero-lag pairwise independence specialization. -/
 theorem IsINMARandomField.indepFun_lag_inmaField_poisson_spreadThinMeasure
     (h : IsINMARandomField P β (poissonMeasure μ_ε) (spreadThinMeasure β hβ) ε Z)
     (s t : ℤ) {k l : ℤ} (hkl : (k, l) ≠ (0, 0)) :
     IndepFun (inmaField ε Z (s, t)) (inmaField ε Z (s - k, t - l)) P :=
-  h.iIndepFun_inmaField_poisson_spreadThinMeasure.indepFun fun heq ↦ hkl <| by
-    simp only [Prod.mk.injEq] at heq; ext <;> dsimp <;> omega
+  h.indepFun_lag_inmaField_poisson_of_isSpreadThinningModel hSpread_canon s t hkl
+
+end CanonicalSpreadModel
 
 end AbstractSpreadModel
 
@@ -1314,8 +1388,8 @@ end SpreadModel
 
 section IntendedDomainWitnesses
 
-/-- Strict interior thinning parameter $\beta_{i,j} = 1 / 5 \in (0, 1)$ on `Fin 2 × Fin 2` whose
-coordinates sum to $4 / 5 \le 1$. -/
+/-- Strict interior thinning parameter `β i = 1 / 5 ∈ (0, 1)` on `Fin 2 × Fin 2` (`sum = 4 / 5`). -/
+@[nolint defsWithUnderscore]
 def witnessBeta : Fin 2 × Fin 2 → unitInterval := fun _ ↦ ⟨1 / 5, by norm_num, by norm_num⟩
 
 /-- Unfolded definition of `witnessBeta`. -/
@@ -1333,29 +1407,26 @@ theorem inmaBetaSum_witnessBeta : inmaBetaSum witnessBeta = 4 / 5 := by
 theorem sum_witnessBeta_le_one : ∑ ij : Fin 2 × Fin 2, (witnessBeta ij : ℝ) ≤ 1 := by
   rw [sum_coe_beta_eq_inmaBetaSum, inmaBetaSum_witnessBeta]; norm_num
 
-/-- Canonical order-$(1, 1)$ Poisson independence-model field measure ($\mu_\varepsilon = 1$,
-$\beta_{i,j} = 1 / 5$). -/
+/-- Canonical order-`(1, 1)` Poisson independence-model field measure (`μ_ε = 1`, `β = 1 / 5`). -/
+@[nolint defsWithUnderscore]
 def indepWitnessMeasure : Measure ((ℤ × ℤ) → ℕ × (ℕ → Fin 2 × Fin 2 → ℕ)) :=
   inmaSampleMeasure (poissonMeasure 1) (indepThinMeasure witnessBeta)
 
 /-- Unfolded definition of `indepWitnessMeasure`. -/
-theorem indepWitnessMeasure_def :
-    indepWitnessMeasure = inmaSampleMeasure (poissonMeasure 1) (indepThinMeasure witnessBeta) :=
-  (rfl)
+theorem indepWitnessMeasure_def : indepWitnessMeasure =
+    inmaSampleMeasure (poissonMeasure 1) (indepThinMeasure witnessBeta) := (rfl)
 
-/-- Canonical order-$(1, 1)$ Poisson spread-model field measure ($\mu_\varepsilon = 1$,
-$\beta_{i,j} = 1 / 5$). -/
+/-- Canonical order-`(1, 1)` Poisson spread-model field measure (`μ_ε = 1`, `β = 1 / 5`). -/
+@[nolint defsWithUnderscore]
 def spreadWitnessMeasure : Measure ((ℤ × ℤ) → ℕ × (ℕ → Fin 2 × Fin 2 → ℕ)) :=
   inmaSampleMeasure (poissonMeasure 1) (spreadThinMeasure witnessBeta sum_witnessBeta_le_one)
 
 /-- Unfolded definition of `spreadWitnessMeasure`. -/
-theorem spreadWitnessMeasure_def :
-    spreadWitnessMeasure =
-      inmaSampleMeasure (poissonMeasure 1) (spreadThinMeasure witnessBeta sum_witnessBeta_le_one) :=
-  (rfl)
+theorem spreadWitnessMeasure_def : spreadWitnessMeasure = inmaSampleMeasure (poissonMeasure 1)
+    (spreadThinMeasure witnessBeta sum_witnessBeta_le_one) := (rfl)
 
-/-- Non-degenerate intended-domain satisfiability witness for the order-$(1, 1)$ Poisson
-independence model, with nontrivial first-lag autocorrelation $\rho(1, 0) = 1 / 10 \in (0, 1)$. -/
+/-- Non-degenerate intended-domain satisfiability witness for the order-`(1, 1)` Poisson
+independence model, with nontrivial first-lag autocorrelation `ρ(1, 0) = 1 / 10 ∈ (0, 1)`. -/
 theorem indepModel_intendedDomain_witness :
     IsINMARandomField indepWitnessMeasure witnessBeta (poissonMeasure 1)
       (indepThinMeasure witnessBeta) inmaSampleInnov inmaSampleTrials ∧
@@ -1376,20 +1447,18 @@ theorem indepModel_intendedDomain_witness :
   rw [hfield.inmaAutocorr_poisson_of_isIndepThinningModel
       (isIndepThinningModel_indepThinMeasure witnessBeta) zero_lt_one (by simp) 0 0 (by decide),
     inmaBetaSum_witnessBeta]
-  simp only [Nat.cast_one]
   have hIcc₁ : Finset.Icc (1 : ℤ) 1 = {1} := rfl
   have hIcc₂ : Finset.Icc (0 : ℤ) 1 = {0, 1} := rfl
-  rw [hIcc₁, hIcc₂, Finset.sum_singleton, Finset.sum_pair (by decide : (0 : ℤ) ≠ 1)]
-  have h10 := inmaBetaAt_coe witnessBeta 1 0
-  have h00 := inmaBetaAt_coe witnessBeta 0 0
-  have h11 := inmaBetaAt_coe witnessBeta 1 1
-  have h01 := inmaBetaAt_coe witnessBeta 0 1
-  dsimp at h10 h00 h11 h01; simp only [sub_self, sub_zero, h10, h00, h11, h01, coe_witnessBeta]
+  have hb := fun {i j : ℤ} (hi : 0 ≤ i ∧ i ≤ 1) (hj : 0 ≤ j ∧ j ≤ 1) ↦
+    inmaBetaAt_const_fin2 witnessBeta (1 / 5) coe_witnessBeta hi hj
+  rw [Nat.cast_one, hIcc₁, hIcc₂, Finset.sum_singleton,
+    Finset.sum_pair (by decide : (0 : ℤ) ≠ 1), sub_self, sub_zero,
+    hb (by omega) (by omega), hb (by omega) (by omega),
+    hb (by omega) (by omega), hb (by omega) (by omega)]
   norm_num
 
-/-- Non-degenerate intended-domain satisfiability witness for the order-$(1, 1)$ Poisson
-multinomial spread model, with full-lattice mutual independence and common $\mathrm{Poi}(4 / 5)$
-marginal laws. -/
+/-- Non-degenerate intended-domain satisfiability witness for the order-`(1, 1)` Poisson
+multinomial spread model (`IsSpreadThinningModel`), with full-lattice i.i.d. `Poi(4 / 5)` law. -/
 theorem spreadModel_intendedDomain_witness :
     IsINMARandomField spreadWitnessMeasure witnessBeta (poissonMeasure 1)
       (spreadThinMeasure witnessBeta sum_witnessBeta_le_one) inmaSampleInnov inmaSampleTrials ∧
@@ -1413,6 +1482,11 @@ theorem spreadModel_intendedDomain_witness :
     hfield.iIndepFun_inmaField_poisson_spreadThinMeasure, fun p ↦ ?_⟩
   · rw [sum_coe_beta_eq_inmaBetaSum, inmaBetaSum_witnessBeta]
   · simpa only [one_mul] using hfield.hasLaw_inmaField_poissonMeasure p
+
+/-- `spreadThinMeasure witnessBeta sum_witnessBeta_le_one` satisfies `IsSpreadThinningModel`. -/
+theorem isSpreadThinningModel_spreadWitnessMeasure :
+    IsSpreadThinningModel (spreadThinMeasure witnessBeta sum_witnessBeta_le_one) witnessBeta :=
+  isSpreadThinningModel_spreadThinMeasure witnessBeta sum_witnessBeta_le_one
 
 end IntendedDomainWitnesses
 

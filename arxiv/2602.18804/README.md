@@ -4,11 +4,11 @@ Lean 4 formalization of **Sholastica Luambano and David Ssevviiri**, *"Locally p
 
 ## Formalization Notes
 
-The notes below record one statement discrepancy encountered while formalizing Sholastica Luambano and David Ssevviiri, *"Locally prime modules"* (`arXiv:2602.18804v1`, `main.tex`).
+The notes below record the statement discrepancy and minor convention clarifications encountered while formalizing Sholastica Luambano and David Ssevviiri, *"Locally prime modules"* (`arXiv:2602.18804v1`, `main.tex`).
 
 ---
 
-### 1. Proposition 5.3 (`\label{tklocalisations}`, `main.tex` lines 719–726) — Finite Generation in Localization of $I$-Prime and $(I, J)$-Prime Modules
+### 1. Proposition 5.3 (`main.tex` lines 719–726) — Finite Generation in Localization of $I$-Prime and $(I, J)$-Prime Modules
 
 #### Source Statement (`arXiv:2602.18804v1`)
 
@@ -22,7 +22,7 @@ For the $I$-prime and $(I, J)$-prime halves, lines 723–724 of the proof invoke
 $$\mathrm{Hom}_R(R/I, M)_{\mathcal{P}} \cong \mathrm{Hom}_{R_{\mathcal{P}}}(R_{\mathcal{P}}/I_{\mathcal{P}}, M_{\mathcal{P}}).$$
 In Rotman (2009, Lemma 4.87), the left-hand module $A$ in $\mathrm{Hom}_R(A, M)_S \cong \mathrm{Hom}_{R_S}(A_S, M_S)$ is assumed to be finitely presented; for a cyclic quotient $A = R/I$, finite presentation over $R$ is equivalent to $I$ being a finitely generated ideal of $R$. When $I$ is not finitely generated, an element of $M_{\mathcal{P}}$ can be annihilated locally by every generator of $I_{\mathcal{P}}$ via distinct denominators $s_n \notin \mathcal{P}$ without arising from an $I$-torsion element of $M$.
 
-Notably, Corollary 5.1(3) (`\label{did}`, line 750) — which states that globally prime, globally weakly prime, globally coprime, and globally weakly coprime modules remain so after localizing at any prime ideal $\mathcal{P}$ — **still holds unconditionally** without any finite-generation or Noetherian hypothesis on $R$, because global primality and global weak primality quantify over all principal (hence finitely generated) ideals $(t a) \subseteq R$.
+Notably, Corollary 5.1(3) (`main.tex` line 750) — which states that globally prime, globally weakly prime, globally coprime, and globally weakly coprime modules remain so after localizing at any prime ideal $\mathcal{P}$ — **still holds unconditionally** without any finite-generation or Noetherian hypothesis on $R$, because global primality and global weak primality quantify over all principal (hence finitely generated) ideals $(t a) \subseteq R$.
 
 #### Counterexample on Genuine Carriers (`Papers.arxiv_2602_18804.PrimeLocalizationCounterexample`)
 
@@ -40,9 +40,16 @@ In [`Papers/arxiv_2602_18804/Localization.lean`](Papers/arxiv_2602_18804/Localiz
 
 In [`Papers/arxiv_2602_18804/Localization.lean`](Papers/arxiv_2602_18804/Localization.lean):
 
-1. **Unconditional coprime localizations**: `Papers.arxiv_2602_18804.IsIdealCoprime.localizedAtPrime` and `Papers.arxiv_2602_18804.IsIdealPairCoprime.localizedAtPrime` (and `localized` for arbitrary `Submonoid R`).
-2. **Finitely generated prime localizations**: `Papers.arxiv_2602_18804.IsIdealPrime.localizedAtPrime` (assuming `hI : I.FG`) and `Papers.arxiv_2602_18804.IsIdealPairPrime.localizedAtPrime` (assuming `hI : I.FG` and `hJ : J.FG`).
+1. **Unconditional coprime localizations**: `Papers.arxiv_2602_18804.IsIdealCoprime.localized` and `Papers.arxiv_2602_18804.IsIdealPairCoprime.localized` (and `localizedAtPrime` at any prime ideal $P$).
+2. **Finitely generated prime localizations**: `Papers.arxiv_2602_18804.IsIdealPrime.localized` / `localizedAtPrime` (assuming `hI : I.FG`) and `Papers.arxiv_2602_18804.IsIdealPairPrime.localized` / `localizedAtPrime` (assuming `hI : I.FG` and `hJ : J.FG`).
 3. **Unconditional global localizations (Corollary 5.1(3))**: `Papers.arxiv_2602_18804.IsPrimeModule.localizedAtPrime`, `Papers.arxiv_2602_18804.IsWeaklyPrimeModule.localizedAtPrime`, `Papers.arxiv_2602_18804.IsCoprimeModule.localizedAtPrime`, and `Papers.arxiv_2602_18804.IsWeaklyCoprimeModule.localizedAtPrime` (all proved under standard Lean axioms with zero finite-generation or Noetherian hypotheses).
+
+---
+
+### 2. Section 1.1 and Chart 1 (`main.tex` lines 173, 177, 378–417) — Zero-Ring and Proper-Submodule Conventions
+
+1. **Integral domains vs. self-primality (`main.tex` line 177)**: In Section 1.1, $R$ is said to be an integral domain if and only if ${}_R R$ is a prime (resp. weakly prime) $R$-module. Because Mathlib's `CommRing R` permits the zero ring ($0 = 1$), over which ${}_R R$ is vacuously prime and weakly prime whereas `IsDomain R` requires `Nontrivial R`, [`Defs.lean`](Papers/arxiv_2602_18804/Defs.lean) proves both the unconditional equivalences (`isDomain_iff_nontrivial_and_isPrimeModule_self`, `isDomain_iff_nontrivial_and_isWeaklyPrimeModule_self`) and the standard nonzero-ring equivalences (`isPrimeModule_self_iff_isDomain`, `isWeaklyPrimeModule_self_iff_isDomain` with `[Nontrivial R]`), while `isPrimeModule_self_iff_isWeaklyPrimeModule_self` holds unconditionally.
+2. **Prime submodules vs. prime ideals (`main.tex` lines 173, 378–417)**: Section 1.1 defines a submodule $P \le M$ to be prime when $M/P$ is prime without explicitly requiring $P \ne M$. [`Defs.lean`](Papers/arxiv_2602_18804/Defs.lean) and [`PrimeModules.lean`](Papers/arxiv_2602_18804/PrimeModules.lean) formalize this literal definition (`IsPrimeSubmodule`, `IsWeaklyPrimeSubmodule`) and all 14 implications of Chart 1 unconditionally (including `IsWeaklyPrimeSubmodule.isPrimeSubmodule_colon_univ` and `IsPrimeSubmodule.isRadical_colon_univ`), alongside the Mathlib proper-submodule/prime-ideal bridges (`isPrimeSubmodule_and_ne_top_iff` and `IsWeaklyPrimeSubmodule.isPrime_colon_univ`) under `P ≠ ⊤`.
 
 ## Source & Attribution
 
@@ -52,22 +59,22 @@ In [`Papers/arxiv_2602_18804/Localization.lean`](Papers/arxiv_2602_18804/Localiz
 - **Source**: <https://arxiv.org/abs/2602.18804> (formalized version: `arXiv:2602.18804v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), <https://creativecommons.org/licenses/by/4.0/> (full legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: The original paper is provided without warranties of any kind, as set forth in Section 5 of the CC BY 4.0 legal code (<https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2602_18804/` (together with `Papers/arxiv_2602_18804.lean`, and `README.md`) constitute an AI-generated formalization adapted from `arXiv:2602.18804v1`, translating its definitions, propositions, theorems, corollaries, implication charts, and examples into machine-checked Lean 4 code. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2602_18804/` (together with `formalization.yaml` and `README.md`) constitute an AI-generated formalization adapted from `arXiv:2602.18804v1`, translating its definitions, propositions, theorems, corollaries, implication charts, and examples into machine-checked Lean 4 code. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Scope
 
 Every definition, proposition, theorem, corollary, implication chart, and concrete example in Sections 1–5 of `arXiv:2602.18804v1` is formalized **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` declarations, zero external megatheorem axioms, and zero unproved conjecture hypotheses.
 
-One statement discrepancy in Section 5 is documented in `## Formalization Notes`: in Proposition 5.3, localization of `I`-prime and `(I, J)`-prime modules cites Lemma 4.87 of Rotman (*An Introduction to Homological Algebra*, 2009), which requires finite generation of the ideal. In [`Localization.lean`](Papers/arxiv_2602_18804/Localization.lean), the coprime halves of Proposition 5.3 are proved unconditionally, the `I`-prime and `(I, J)`-prime halves are proved under the sharp hypotheses `I.FG` and `J.FG`, a counterexample (`Papers.arxiv_2602_18804.PrimeLocalizationCounterexample`) is proved over $\mathbb{Q}[y, x_0, x_1, \dots]$ for a non-finitely-generated prime ideal, and all four global localizations in Corollary 5.1(3) are proved unconditionally without any Noetherian or finite-generation assumption.
+One statement discrepancy and two standard convention clarifications are documented in `## Formalization Notes`: in Proposition 5.3, localization of `I`-prime and `(I, J)`-prime modules cites Lemma 4.87 of Rotman (*An Introduction to Homological Algebra*, 2009), which requires finite generation of the ideal. In [`Localization.lean`](Papers/arxiv_2602_18804/Localization.lean), the coprime halves of Proposition 5.3 are proved unconditionally, the `I`-prime and `(I, J)`-prime halves are proved under the sharp hypotheses `I.FG` and `J.FG`, a counterexample (`Papers.arxiv_2602_18804.PrimeLocalizationCounterexample`) is proved over $\mathbb{Q}[y, x_0, x_1, \dots]$ for a non-finitely-generated prime ideal, and all four global localizations in Corollary 5.1(3) are proved unconditionally without any Noetherian or finite-generation assumption.
 
 ## Section-to-Module Mapping
 
-All paper-specific declarations reside in `namespace Papers.arxiv_2602_18804` and are exported through [`Papers/arxiv_2602_18804.lean`](Papers/arxiv_2602_18804/):
+All paper-specific declarations reside in `namespace Papers.arxiv_2602_18804` across the six modules under [`Papers/arxiv_2602_18804/`](Papers/arxiv_2602_18804/):
 
 | Paper section | Lean module | Contents |
 |:--- |:--- |:--- |
 | Sections 1.1–1.2, 2.2, 3.1–3.2 | [`Defs.lean`](Papers/arxiv_2602_18804/Defs.lean) | Global and local primality and coprimality classes (`IsPrimeModule`, `IsWeaklyPrimeModule`, `IsIdealPrime`, `IsIdealPairPrime`, `IsCoprimeModule`, `IsWeaklyCoprimeModule`, `IsIdealCoprime`, `IsIdealPairCoprime`), submodule and ideal counterparts, integral-domain characterizations of self-primality, local-to-global equivalences, and linear-equivalence transfers. |
-| Section 2 | [`PrimeModules.lean`](Papers/arxiv_2602_18804/PrimeModules.lean) | Four-way `List.TFAE` for `I`-prime modules (`isIdealPrime_tfae`), three-way `List.TFAE` for `(I, J)`-prime modules (`isIdealPairPrime_tfae`), annihilator and colon-quotient primality, simple and `I`-torsionfree examples, all twelve implication arrows of Chart 1, submodule closure, and separating counterexamples over $k[X]/(X^2)$ and $\mathbb{Z}/6\mathbb{Z}$. |
+| Section 2 | [`PrimeModules.lean`](Papers/arxiv_2602_18804/PrimeModules.lean) | Four-way `List.TFAE` for `I`-prime modules (`isIdealPrime_tfae`), three-way `List.TFAE` for `(I, J)`-prime modules (`isIdealPairPrime_tfae`), annihilator and colon-quotient primality, simple and `I`-torsionfree examples, all fourteen implication arrows of Chart 1, submodule closure, and separating counterexamples over $k[X]/(X^2)$ and $\mathbb{Z}/6\mathbb{Z}$. |
 | Section 3 | [`CoprimeModules.lean`](Papers/arxiv_2602_18804/CoprimeModules.lean) | Elementwise-vs-idealwise equivalence for globally coprime modules (`isCoprimeModule_iff_forall_isIdealCoprime`), three-way `List.TFAE` characterizations of `I`-coprime and `(I, J)`-coprime modules via quotients and tensor products, canonical examples, all arrows of Chart 2, quotient closure, and separating counterexamples over $\mathbb{Z}$ and $\mathbb{Z}/6\mathbb{Z}$. |
 | Sections 1.5 & 4 | [`GreenleesMayDuality.lean`](Papers/arxiv_2602_18804/GreenleesMayDuality.lean) | Full subcategories of `I`-prime and `I`-coprime modules, preservation under $I$-power torsion $\Gamma_I$ and $I$-adic completion $\Lambda_I$ (`powerTorsionFunctorToCoprime`, `adicCompletionFunctorToPrime`), module-level and categorical Greenlees–May duality (`adicCompletionCoprimeAdjunctionPowerTorsionPrime`) and Chart 3 compatibility, five-way Matlis–Greenlees–May `List.TFAE` (`mgm_locally_prime_tfae`), and full-subcategory equivalence (`mgmCoprimeCompleteEquivPrimeTorsion`). |
 | Section 5 (Proposition 5.3 & Corollary 5.1(3)) | [`Localization.lean`](Papers/arxiv_2602_18804/Localization.lean) | Unconditional localization of `I`-coprime and `(I, J)`-coprime modules, sharp localization of finitely generated `I`-prime and `(I, J)`-prime modules, `PrimeLocalizationCounterexample` over $\mathbb{Q}[y, x_0, x_1, \dots]$ without finite generation, and unconditional localization of all four global module classes. |

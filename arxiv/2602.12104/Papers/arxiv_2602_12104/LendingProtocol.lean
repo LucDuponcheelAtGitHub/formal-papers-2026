@@ -48,7 +48,7 @@ Fees* (`arXiv:2602.12104v1`), proved under standard Lean axioms.
 - `sandwichTriggerLowerBound`, `sandwichLiquidityUpperBound`: Remark 4 frontrunning thresholds.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_12104
 
@@ -67,13 +67,13 @@ namespace LendingPosition
 
 /-- A lending position is valid when collateral is non-negative, debt is strictly positive,
 and the collateral haircut satisfies `0 < θ ≤ 1`. -/
-def Valid (pos : LendingPosition) : Prop :=
+@[expose] def Valid (pos : LendingPosition) : Prop :=
   0 ≤ pos.c ∧ 0 < pos.b ∧ 0 < pos.θ ∧ pos.θ ≤ 1
 
 @[simp]
 theorem valid_iff (pos : LendingPosition) :
-    pos.Valid ↔ 0 ≤ pos.c ∧ 0 < pos.b ∧ 0 < pos.θ ∧ pos.θ ≤ 1 :=
-  Iff.rfl
+    pos.Valid ↔ 0 ≤ pos.c ∧ 0 < pos.b ∧ 0 < pos.θ ∧ pos.θ ≤ 1 := by
+  rfl
 
 /-- Collateral non-negativity extracted from position validity. -/
 theorem Valid.c_nonneg {pos : LendingPosition} (h : pos.Valid) : 0 ≤ pos.c :=
@@ -112,13 +112,13 @@ structure LiquidationParams where
 namespace LiquidationParams
 
 /-- Liquidation parameters are valid when `0 ≤ ℓ`, `0 < CF ≤ 1`, and `0 < κ ≤ 1`. -/
-def Valid (params : LiquidationParams) : Prop :=
+@[expose] def Valid (params : LiquidationParams) : Prop :=
   0 ≤ params.ℓ ∧ 0 < params.CF ∧ params.CF ≤ 1 ∧ 0 < params.κ ∧ params.κ ≤ 1
 
 @[simp]
 theorem valid_iff (params : LiquidationParams) :
-    params.Valid ↔ 0 ≤ params.ℓ ∧ 0 < params.CF ∧ params.CF ≤ 1 ∧ 0 < params.κ ∧ params.κ ≤ 1 :=
-  Iff.rfl
+    params.Valid ↔ 0 ≤ params.ℓ ∧ 0 < params.CF ∧ params.CF ≤ 1 ∧ 0 < params.κ ∧ params.κ ≤ 1 := by
+  rfl
 
 /-- Liquidation bonus non-negativity extracted from parameter validity. -/
 theorem Valid.ℓ_nonneg {params : LiquidationParams} (h : params.Valid) : 0 ≤ params.ℓ :=
@@ -152,7 +152,7 @@ example : LiquidationParams.Valid ⟨5 / 100, 80 / 100, 50 / 100⟩ := by
 end LiquidationParams
 
 /-- Health Factor evaluated at an explicit collateral price `p`: `θ * p * c / b`. -/
-noncomputable def healthFactorAtPrice (pos : LendingPosition) (p : ℝ) : ℝ :=
+@[expose] noncomputable def healthFactorAtPrice (pos : LendingPosition) (p : ℝ) : ℝ :=
   pos.θ * p * pos.c / pos.b
 
 /-- Unfolding lemma for `healthFactorAtPrice`. -/
@@ -161,7 +161,7 @@ theorem healthFactorAtPrice_def (pos : LendingPosition) (p : ℝ) :
   rfl
 
 /-- Health Factor using the instantaneous CPMM spot price `B / A`: `θ * B * c / (A * b)`. -/
-noncomputable def healthFactor (pos : LendingPosition) (pool : CpmmPool) : ℝ :=
+@[expose] noncomputable def healthFactor (pos : LendingPosition) (pool : CpmmPool) : ℝ :=
   pos.θ * pool.B * pos.c / (pool.A * pos.b)
 
 /-- Unfolding lemma for `healthFactor`. -/
@@ -188,7 +188,7 @@ theorem healthFactor_nonneg {pos : LendingPosition} (hpos : pos.Valid)
   positivity
 
 /-- Collateral seized by the liquidator in a step of base size `x`: `x * (1 + ℓ)`. -/
-def discreteStepCollateral (params : LiquidationParams) (x : ℝ) : ℝ :=
+@[expose] def discreteStepCollateral (params : LiquidationParams) (x : ℝ) : ℝ :=
   x * (1 + params.ℓ)
 
 /-- Unfolding lemma for `discreteStepCollateral`. -/
@@ -198,7 +198,7 @@ theorem discreteStepCollateral_def (params : LiquidationParams) (x : ℝ) :
 
 /-- Debt repaid to the lending protocol in a discrete step of size `x` at spot price `B / A`:
 `β(x) = B * x / A`. -/
-noncomputable def discreteStepDebt (pool : CpmmPool) (x : ℝ) : ℝ :=
+@[expose] noncomputable def discreteStepDebt (pool : CpmmPool) (x : ℝ) : ℝ :=
   pool.B * x / pool.A
 
 /-- Unfolding lemma for `discreteStepDebt`. -/
@@ -207,7 +207,7 @@ theorem discreteStepDebt_def (pool : CpmmPool) (x : ℝ) :
   rfl
 
 /-- Updated borrower lending position after a discrete liquidation step of size `x`. -/
-noncomputable def discretePostPosition (pos : LendingPosition) (pool : CpmmPool)
+@[expose] noncomputable def discretePostPosition (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) (x : ℝ) : LendingPosition where
   c := pos.c - discreteStepCollateral params x
   b := pos.b - discreteStepDebt pool x
@@ -221,7 +221,7 @@ theorem discretePostPosition_def (pos : LendingPosition) (pool : CpmmPool)
   rfl
 
 /-- Updated CPMM pool after selling seized collateral `x * (1 + ℓ)` into the DEX. -/
-noncomputable def discretePostPool (pool : CpmmPool) (params : LiquidationParams)
+@[expose] noncomputable def discretePostPool (pool : CpmmPool) (params : LiquidationParams)
     (x : ℝ) : CpmmPool :=
   pool.swapA (discreteStepCollateral params x)
 
@@ -230,7 +230,7 @@ theorem discretePostPool_def (pool : CpmmPool) (params : LiquidationParams) (x :
     discretePostPool pool params x = pool.swapA (discreteStepCollateral params x) :=
   rfl
 
-/-- Schematic Health Factor formula after a discrete liquidation step (`\eqref{eq:hf_schem}`):
+/-- Schematic Health Factor formula after a discrete liquidation step (Eq. (1), `arxiv.tex:161`):
 `HF = θ * (c - x * (1 + ℓ)) * p₁ / (b - β(x))`. -/
 theorem healthFactor_discretePost_eq (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) (x : ℝ) :
@@ -257,9 +257,9 @@ theorem healthFactor_discretePost_expanded (pos : LendingPosition) (pool : CpmmP
   rw [heq, mul_comm pos.θ, mul_assoc, div_mul_eq_mul_div, div_div]
   ring
 
-/-- Literal Remark 1 Health Factor expression (`\eqref{eq:hf_fee_remark}`) containing the
-extraneous `κ` factor multiplying `b` in the denominator. -/
-noncomputable def remark1LiteralHF (pos : LendingPosition) (pool : CpmmPool)
+/-- Literal Remark 1 Health Factor expression (Remark 1 Eq. (4), `arxiv.tex:289-294`) containing
+the extraneous `κ` factor multiplying `b` in the denominator. -/
+@[expose] noncomputable def remark1LiteralHF (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) (x : ℝ) : ℝ :=
   pos.θ * (pos.c - x * (1 + params.ℓ)) * pool.B * pool.A /
     (params.κ * pos.b * (pool.A + x * (1 - pool.γ) * (1 + params.ℓ)) ^ 2 -
@@ -276,7 +276,7 @@ theorem remark1LiteralHF_def (pos : LendingPosition) (pool : CpmmPool)
 
 /-- Post-liquidation CPMM pool after continuous infinitesimal liquidation of cumulative base size
 `x`: collateral `x * (1 + ℓ)` has been sold into the pool. -/
-noncomputable def contPostPool (pool : CpmmPool) (ℓ x : ℝ) : CpmmPool :=
+@[expose] noncomputable def contPostPool (pool : CpmmPool) (ℓ x : ℝ) : CpmmPool :=
   pool.swapA (x * (1 + ℓ))
 
 /-- Unfolding lemma for `contPostPool`. -/
@@ -286,7 +286,7 @@ theorem contPostPool_def (pool : CpmmPool) (ℓ x : ℝ) :
 
 /-- Cumulative debt repaid during continuous infinitesimal liquidation up to size `x`:
 `∫₀ˣ p(t) dt = B * x / (A + x * (1 - γ) * (1 + ℓ))`. -/
-noncomputable def contDebtRepaid (pool : CpmmPool) (ℓ x : ℝ) : ℝ :=
+@[expose] noncomputable def contDebtRepaid (pool : CpmmPool) (ℓ x : ℝ) : ℝ :=
   pool.B * x / (pool.A + x * (1 - pool.γ) * (1 + ℓ))
 
 /-- Unfolding lemma for `contDebtRepaid`. -/
@@ -349,7 +349,7 @@ theorem contDebtRepaid_eq_integral {pool : CpmmPool} (hpool : pool.Valid)
   simp [contDebtRepaid_def]
 
 /-- Borrower lending position after continuous infinitesimal liquidation of cumulative size `x`. -/
-noncomputable def contPostPosition (pos : LendingPosition) (pool : CpmmPool)
+@[expose] noncomputable def contPostPosition (pos : LendingPosition) (pool : CpmmPool)
     (ℓ x : ℝ) : LendingPosition where
   c := pos.c - x * (1 + ℓ)
   b := pos.b - contDebtRepaid pool ℓ x
@@ -362,7 +362,7 @@ theorem contPostPosition_def (pos : LendingPosition) (pool : CpmmPool) (ℓ x : 
   rfl
 
 /-- Borrower Health Factor after continuous infinitesimal liquidation of cumulative size `x`. -/
-noncomputable def contPostHealthFactor (pos : LendingPosition) (pool : CpmmPool)
+@[expose] noncomputable def contPostHealthFactor (pos : LendingPosition) (pool : CpmmPool)
     (ℓ x : ℝ) : ℝ :=
   healthFactor (contPostPosition pos pool ℓ x) (contPostPool pool ℓ x)
 
@@ -373,7 +373,7 @@ theorem contPostHealthFactor_def (pos : LendingPosition) (pool : CpmmPool) (ℓ 
   rfl
 
 /-- Expanded continuous post-liquidation Health Factor matching the denominator of Remark 1
-(`\eqref{eq:x_cf}` line 312):
+(`arxiv.tex:312`):
 `θ * (c - x*(1+ℓ)) * B * A / (b * (A + x*(1-γ)*(1+ℓ))² - B * x * (A + x*(1-γ)*(1+ℓ)))`. -/
 theorem contPostHealthFactor_expanded (pos : LendingPosition) (pool : CpmmPool)
     (ℓ x : ℝ) (hden : pool.A + x * (1 - pool.γ) * (1 + ℓ) ≠ 0) :
@@ -393,8 +393,9 @@ theorem contPostHealthFactor_expanded (pos : LendingPosition) (pool : CpmmPool)
   rw [hfac]
   field_simp [hden]
 
-/-- Collateral liquidation cap `x_c = c / (1 + ℓ)` (`\eqref{eq:xc}`). -/
-noncomputable def collateralCap (pos : LendingPosition) (params : LiquidationParams) : ℝ :=
+/-- Collateral liquidation cap `x_c = c / (1 + ℓ)` (Remark 1 Eq. (5), `arxiv.tex:300`). -/
+@[expose] noncomputable def collateralCap (pos : LendingPosition)
+    (params : LiquidationParams) : ℝ :=
   pos.c / (1 + params.ℓ)
 
 /-- Unfolding lemma for `collateralCap`. -/
@@ -408,9 +409,9 @@ theorem sub_collateral_nonneg_iff {params : LiquidationParams} (h : params.Valid
     0 ≤ pos.c - x * (1 + params.ℓ) ↔ x ≤ collateralCap pos params := by
   rw [collateralCap_def, sub_nonneg, le_div_iff₀ h.one_add_ℓ_pos]
 
-/-- Literal Remark 1 debt cap `x_{κb}` in `WithTop ℝ` (`\eqref{eq:xb}`), returning `⊤` when
-`B ≤ κ * b * (1 - γ) * (1 + ℓ)`. -/
-noncomputable def debtCapLiteral (pos : LendingPosition) (pool : CpmmPool)
+/-- Literal Remark 1 debt cap `x_{κb}` in `WithTop ℝ` (Remark 1 Eq. (6), `arxiv.tex:304`),
+returning `⊤` when `B ≤ κ * b * (1 - γ) * (1 + ℓ)`. -/
+@[expose] noncomputable def debtCapLiteral (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : WithTop ℝ :=
   let denom := pool.B - params.κ * pos.b * (1 - pool.γ) * (1 + params.ℓ)
   if denom ≤ 0 then ⊤ else ↑(params.κ * pos.b * pool.A / denom)
@@ -424,17 +425,18 @@ theorem debtCapLiteral_def (pos : LendingPosition) (pool : CpmmPool)
   rfl
 
 /-- Full-debt literal cap `x_b` obtained by setting `κ = 1` in `debtCapLiteral`. -/
-noncomputable def fullDebtCapLiteral (pos : LendingPosition) (pool : CpmmPool)
+@[expose] noncomputable def fullDebtCapLiteral (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : WithTop ℝ :=
   debtCapLiteral pos pool { params with κ := 1 }
 
 /-- Unfolding lemma for `fullDebtCapLiteral`. -/
 theorem fullDebtCapLiteral_def (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) :
-    fullDebtCapLiteral pos pool params = debtCapLiteral pos pool { params with κ := 1 } :=
+    fullDebtCapLiteral pos pool params = debtCapLiteral pos pool { params with κ := 1 } := by
+  show fullDebtCapLiteral pos pool params = debtCapLiteral pos pool { params with κ := 1 }
   rfl
 
-/-- Characterization of the literal Remark 1 debt inequality `\eqref{eq:xb}`
+/-- Characterization of the literal Remark 1 debt inequality (Eq. (6), `arxiv.tex:302-304`)
 via `debtCapLiteral`. -/
 theorem debtCapLiteral_iff {pos : LendingPosition} (hpos : pos.Valid)
     {pool : CpmmPool} (hpool : pool.Valid) {params : LiquidationParams} (hparams : params.Valid)
@@ -464,7 +466,7 @@ theorem debtCapLiteral_iff {pos : LendingPosition} (hpos : pos.Valid)
     rw [WithTop.coe_le_coe, le_div_iff₀ hd, mul_comm]
 
 /-- Continuous infinitesimal debt repayment is bounded by `b` iff `x ≤ fullDebtCapLiteral`
-(Remark 1, `\eqref{eq:xb}` at `κ = 1`). -/
+(Remark 1 Eq. (6) at `κ = 1`, `arxiv.tex:304-307`). -/
 theorem contDebtRepaid_le_iff {pos : LendingPosition} (hpos : pos.Valid)
     {pool : CpmmPool} (hpool : pool.Valid) {params : LiquidationParams} (hparams : params.Valid)
     {x : ℝ} (hx : 0 ≤ x) :
@@ -479,7 +481,7 @@ theorem contDebtRepaid_le_iff {pos : LendingPosition} (hpos : pos.Valid)
   exact hiff
 
 /-- Actual protocol debt cap `x ≤ κ * b * A / B` for discrete repayment `B * x / A ≤ κ * b`. -/
-noncomputable def debtCapActual (pos : LendingPosition) (pool : CpmmPool)
+@[expose] noncomputable def debtCapActual (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : ℝ :=
   params.κ * pos.b * pool.A / pool.B
 
@@ -514,8 +516,9 @@ theorem discreteStepDebt_le_iff {pool : CpmmPool} (hpool : pool.Valid)
     discreteStepDebt pool x ≤ params.κ * pos.b ↔ x ≤ debtCapActual pos pool params := by
   rw [discreteStepDebt, debtCapActual, div_le_iff₀ hpool.A_pos, le_div_iff₀ hpool.B_pos, mul_comm]
 
-/-- Quadratic coefficient `Λ` in the closing-factor threshold equation (`\eqref{eq:x_cf}`). -/
-noncomputable def cfLambda (pos : LendingPosition) (pool : CpmmPool)
+/-- Quadratic coefficient `Λ` in the closing-factor threshold equation (Remark 1 Eq. (7),
+`arxiv.tex:315-318`). -/
+@[expose] noncomputable def cfLambda (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : ℝ :=
   params.CF * (2 * pool.A * pos.b * (1 - pool.γ) * (1 + params.ℓ) - pool.B * pool.A) +
     pos.θ * pool.B * pool.A * (1 + params.ℓ)
@@ -528,8 +531,9 @@ theorem cfLambda_def (pos : LendingPosition) (pool : CpmmPool)
         pos.θ * pool.B * pool.A * (1 + params.ℓ) :=
   rfl
 
-/-- Quadratic coefficient `Γ` in the closing-factor threshold equation (`\eqref{eq:x_cf}`). -/
-noncomputable def cfGamma (pos : LendingPosition) (pool : CpmmPool)
+/-- Quadratic coefficient `Γ` in the closing-factor threshold equation (Remark 1 Eq. (7),
+`arxiv.tex:315-318`). -/
+@[expose] noncomputable def cfGamma (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : ℝ :=
   pool.B * (1 - pool.γ) * (1 + params.ℓ) - pos.b * (1 - pool.γ) ^ 2 * (1 + params.ℓ) ^ 2
 
@@ -540,7 +544,7 @@ theorem cfGamma_def (pos : LendingPosition) (pool : CpmmPool)
       pool.B * (1 - pool.γ) * (1 + params.ℓ) - pos.b * (1 - pool.γ) ^ 2 * (1 + params.ℓ) ^ 2 :=
   rfl
 
-/-- Remark 1 liquidity condition (`line 309`): `0 ≤ cfGamma pos pool params` is equivalent to
+/-- Remark 1 liquidity condition (`arxiv.tex:309`): `0 ≤ cfGamma pos pool params` is equivalent to
 `pos.b ≤ pool.B / ((1 - pool.γ) * (1 + params.ℓ))`. -/
 theorem cfGamma_nonneg_iff (pos : LendingPosition) {pool : CpmmPool} (hpool : pool.Valid)
     {params : LiquidationParams} (hparams : params.Valid) :
@@ -555,8 +559,9 @@ theorem cfGamma_nonneg_iff (pos : LendingPosition) {pool : CpmmPool} (hpool : po
   rw [hfac, hfac2]
   exact mul_le_mul_iff_left₀ hu
 
-/-- Quadratic discriminant `D` in the closing-factor threshold equation (`\eqref{eq:x_cf}`). -/
-noncomputable def cfDiscriminant (pos : LendingPosition) (pool : CpmmPool)
+/-- Quadratic discriminant `D` in the closing-factor threshold equation (Remark 1 Eq. (7),
+`arxiv.tex:315-319`). -/
+@[expose] noncomputable def cfDiscriminant (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : ℝ :=
   cfLambda pos pool params ^ 2 +
     4 * params.CF * cfGamma pos pool params *
@@ -571,9 +576,10 @@ theorem cfDiscriminant_def (pos : LendingPosition) (pool : CpmmPool)
           (params.CF * pos.b * pool.A ^ 2 - pos.θ * pool.B * pool.A * pos.c) :=
   rfl
 
-/-- Closing-factor liquidation cap `x_{cf}` in `WithTop ℝ` (`\eqref{eq:x_cf}`), returning `⊤`
-when the quadratic denominator `2 * CF * Γ` vanishes or the discriminant `D < 0`. -/
-noncomputable def closingFactorCap (pos : LendingPosition) (pool : CpmmPool)
+/-- Closing-factor liquidation cap `x_{cf}` in `WithTop ℝ` (Remark 1 Eq. (7),
+`arxiv.tex:315`), returning `⊤` when the quadratic denominator `2 * CF * Γ` vanishes or the
+discriminant `D < 0`. -/
+@[expose] noncomputable def closingFactorCap (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : WithTop ℝ :=
   let Γ := cfGamma pos pool params
   let D := cfDiscriminant pos pool params
@@ -600,11 +606,11 @@ theorem cfQuadratic_identity (pos : LendingPosition) (pool : CpmmPool)
       pos.θ * (pos.c - x * (1 + params.ℓ)) * pool.B * pool.A -
         params.CF * (pos.b * (pool.A + x * (1 - pool.γ) * (1 + params.ℓ)) ^ 2 -
           pool.B * x * (pool.A + x * (1 - pool.γ) * (1 + params.ℓ))) := by
-  rw [cfGamma, cfLambda]
+  rw [cfGamma_def pos pool params, cfLambda_def pos pool params]
   ring
 
 /-- When `Γ ≠ 0`, `D ≥ 0`, and `CF > 0`, the root `x_{cf} = (Λ + √D) / (2 * CF * Γ)` satisfies
-the exact closing-factor quadratic equation `\eqref{eq:x_cf}`. -/
+the exact closing-factor quadratic equation (Remark 1 Eq. (7), `arxiv.tex:312-315`). -/
 theorem closingFactorCap_root_eq (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) (hCF : params.CF ≠ 0) (hΓ : cfGamma pos pool params ≠ 0)
     (hD : 0 ≤ cfDiscriminant pos pool params) :
@@ -800,8 +806,9 @@ theorem contPostHealthFactor_eq_CF_at_closingFactorCap {pos : LendingPosition} (
     linarith
 
 /-- Remark 4 lower bound on frontrunning size `Δ` needed to depress the CPMM spot price enough
-to lower the borrower's Health Factor to `≤ 1` (`\eqref{eq:MEV-opt}` Remark 4). -/
-noncomputable def sandwichTriggerLowerBound (pos : LendingPosition) (pool : CpmmPool) : ℝ :=
+to lower the borrower's Health Factor to `≤ 1` (Remark 4, `arxiv.tex:499-506`). -/
+@[expose] noncomputable def sandwichTriggerLowerBound (pos : LendingPosition)
+    (pool : CpmmPool) : ℝ :=
   max 0 ((Real.sqrt (pos.θ * pos.c * pool.A * pool.B / pos.b) - pool.A) / (1 - pool.γ))
 
 /-- Unfolding lemma for `sandwichTriggerLowerBound`. -/
@@ -844,7 +851,7 @@ theorem healthFactor_sandwichMid_le_one_iff {pos : LendingPosition} (hpos : pos.
 
 /-- Lower bound on frontrunning size `Δ` needed to depress the CPMM spot price enough to lower
 the borrower's Health Factor to `≤ CF`. -/
-noncomputable def sandwichCFTriggerLowerBound (pos : LendingPosition) (pool : CpmmPool)
+@[expose] noncomputable def sandwichCFTriggerLowerBound (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : ℝ :=
   max 0 ((Real.sqrt (pos.θ * pos.c * pool.A * pool.B / (params.CF * pos.b)) - pool.A) /
     (1 - pool.γ))
@@ -890,7 +897,7 @@ theorem sandwichTriggerLowerBound_le_CF {pos : LendingPosition} (hpos : pos.Vali
 
 /-- Remark 4 upper bound on frontrunning size `Δ` preserving sufficient pool debt liquidity
 `B₁(Δ) ≥ b * (1 - γ) * (1 + ℓ)` to cover full debt liquidation. -/
-noncomputable def sandwichLiquidityUpperBound (pos : LendingPosition) (pool : CpmmPool)
+@[expose] noncomputable def sandwichLiquidityUpperBound (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : ℝ :=
   pool.A * pool.B / (pos.b * (1 - pool.γ) ^ 2 * (1 + params.ℓ)) - pool.A / (1 - pool.γ)
 

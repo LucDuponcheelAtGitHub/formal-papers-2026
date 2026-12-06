@@ -63,32 +63,40 @@ at $\theta = 0$.
   counterexample on $(\mathbb{R}, \mathrm{volume})$ with $0 < \int f^2 < \infty$,
   $0 < \int g^2 < \infty$, $0 < \int f g$, and strict disagreement between `holderDeficit` and the
   variance integral.
-- `Papers.«arxiv-2607.23255».not_differentiableWithinAt_log_holderPartitionZ_zero`: compiling
+- `Papers.arxiv_2607_23255.not_differentiableWithinAt_log_holderPartitionZ_zero`: compiling
   counterexample showing $\theta \mapsto \log Z(\theta)$ can fail to be right-differentiable at
   $\theta = 0$ even when $f, g > 0$ everywhere and $f^p, g^q \in L^1$.
+- `Papers.arxiv_2607_23255.holderPartitionZ_eq_zero_Ioo_without_integral_mul_pos`: compiling
+  counterexample showing that $Z(\theta)$ can vanish identically on $(0, 1)$ under the standing
+  assumptions of Theorem 3.1 when $\int f g\,d\mu = 0$, making real-valued $\log Z$ and $\mu_\theta$
+  undefined on $(0, 1)$.
 
 ## Source correspondence
 
 - `A_Variance_Representation_Formula_for_Ho__lder_s_Inequality.tex`,
-  Section 2 (`lines 431–524`, `711–928`):
+  Section 3 (prose: Section 2; `lines 431–524`, `711–928`):
   - Exact variance representation (`lines 431–524`, `792–928`):
     `holderDeficit_eq_split_log_add_integral_variance`, `holderDeficit_eq_integral_variance`,
     `holderDeficit_eq_integral_variance_iff_ae_pos_iff`.
 
 ## Formalization notes
 
-- On `lines 431–524` (`arXiv:2607.23255`), the boxed representation omits the compatibility
+- On `lines 431–524` (`arXiv:2607.23255v1`), the boxed representation omits the compatibility
   hypothesis that $\{0 < f\} = \{0 < g\}$ holds $\mu$-a.e. (and fails both when supports are
   disjoint, where $\int f g\,d\mu = 0$, and when supports overlap strictly on a proper subset with
   $\int f g\,d\mu > 0$, as witnessed by `not_holderDeficit_eq_integral_variance_without_support`).
-- On `lines 713–725` (`arXiv:2607.23255`), the Green formula is invoked under differentiability on
-  $[0, 1]$, which can fail at endpoints $\theta = 0, 1$ (witnessed by
+- On `lines 713–725` (`arXiv:2607.23255v1`), the Green formula is invoked under differentiability
+  on $[0, 1]$, which can fail at endpoints $\theta = 0, 1$ (witnessed by
   `not_differentiableWithinAt_log_holderPartitionZ_zero`); using
   `holderGreenKernel_representation_of_convexOn` on the continuous convex cumulant-generating
   function avoids endpoint differentiability.
+- Without $\int f g\,d\mu > 0$, $Z(\theta)$ can vanish on all of $(0, 1)$ while $Z(0), Z(1) > 0$,
+  leaving real-valued $\log Z(\theta)$ (avoiding $\log 0 = -\infty$) and the normalized probability
+  measure $d\mu_\theta = Z(\theta)^{-1} F^{1-\theta} G^\theta\,d\mu$ undefined on $(0, 1)$
+  (witnessed by `holderPartitionZ_eq_zero_Ioo_without_integral_mul_pos`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_23255
 
@@ -778,6 +786,79 @@ theorem not_differentiableWithinAt_log_holderPartitionZ_zero :
     exact hev.exists
   obtain ⟨θ, _, hgt, hle⟩ := hboth
   linarith
+
+/-- Counterexample showing that without $\int f g\,d\mu > 0$, the partition function $Z(\theta)$
+can vanish identically on the open interval $(0, 1)$ even under all standing assumptions of
+Theorem 3.1 ($1 < p, q < \infty$, $1/p + 1/q = 1$, $f, g \ge 0$, $0 < \int f^p < \infty$,
+$0 < \int g^q < \infty$): take $p = q = 2$, $f = \mathbf{1}_{[0, 1)}$, and
+$g = \mathbf{1}_{[1, 2)}$ on $(\mathbb{R}, \mathrm{volume})$. Then
+$Z(0) = \int f^2 = 1 > 0$ and $Z(1) = \int g^2 = 1 > 0$, while $\int f g = 0$ and
+$Z(\theta) = 0$ for every $\theta \in (0, 1)$, so real-valued $\log Z$ and the normalized
+probability measure $\mu_\theta$ are undefined on $(0, 1)$. -/
+theorem holderPartitionZ_eq_zero_Ioo_without_integral_mul_pos :
+    let μ : Measure ℝ := volume
+    let f : ℝ → ℝ := Set.indicator (Set.Ico 0 1) (fun _ ↦ 1)
+    let g : ℝ → ℝ := Set.indicator (Set.Ico 1 2) (fun _ ↦ 1)
+    let p : ℝ := 2
+    let q : ℝ := 2
+    p.HolderConjugate q ∧
+      (∀ x, 0 ≤ f x) ∧ (∀ x, 0 ≤ g x) ∧
+      Integrable (fun x ↦ f x ^ p) μ ∧ Integrable (fun x ↦ g x ^ q) μ ∧
+      (0 < ∫ x, f x ^ p ∂μ) ∧ (0 < ∫ x, g x ^ q ∂μ) ∧
+      (∫ x, f x * g x ∂μ = 0) ∧
+      ∀ θ ∈ Set.Ioo (0 : ℝ) 1, holderPartitionZ μ f g p q θ = 0 := by
+  let μ : Measure ℝ := volume
+  let f : ℝ → ℝ := Set.indicator (Set.Ico 0 1) (fun _ ↦ 1)
+  let g : ℝ → ℝ := Set.indicator (Set.Ico 1 2) (fun _ ↦ 1)
+  let p : ℝ := 2
+  let q : ℝ := 2
+  have hpq : p.HolderConjugate q := by norm_num [p, q, Real.holderConjugate_iff]
+  have hf_nn : ∀ x, 0 ≤ f x := fun x ↦ Set.indicator_nonneg (fun _ _ ↦ by positivity) x
+  have hg_nn : ∀ x, 0 ≤ g x := fun x ↦ Set.indicator_nonneg (fun _ _ ↦ by positivity) x
+  have hfp_eq : (fun x ↦ f x ^ p) = Set.indicator (Set.Ico 0 1) (fun _ ↦ (1 : ℝ)) := by
+    ext x
+    by_cases hx : x ∈ Set.Ico (0 : ℝ) 1
+    · simp [f, p, hx]
+    · simp [f, p, hx]
+  have hgq_eq : (fun x ↦ g x ^ q) = Set.indicator (Set.Ico 1 2) (fun _ ↦ (1 : ℝ)) := by
+    ext x
+    by_cases hx : x ∈ Set.Ico (1 : ℝ) 2
+    · simp [g, q, hx]
+    · simp [g, q, hx]
+  have hfg_eq : (fun x ↦ f x * g x) = 0 := by
+    ext x
+    by_cases hx : x ∈ Set.Ico (0 : ℝ) 1
+    · have hx' : x ∉ Set.Ico (1 : ℝ) 2 := fun h ↦ absurd (hx.2.trans_le h.1) (lt_irrefl x)
+      simp [g, hx']
+    · simp [f, hx]
+  have hfp_int : Integrable (fun x ↦ f x ^ p) μ := by
+    rw [hfp_eq]
+    exact integrableOn_const (hs := measure_Ico_lt_top.ne) |>.integrable_indicator measurableSet_Ico
+  have hgq_int : Integrable (fun x ↦ g x ^ q) μ := by
+    rw [hgq_eq]
+    exact integrableOn_const (hs := measure_Ico_lt_top.ne) |>.integrable_indicator measurableSet_Ico
+  have hint_fp : ∫ x, f x ^ p ∂μ = 1 := by
+    rw [hfp_eq, integral_indicator measurableSet_Ico, setIntegral_const, smul_eq_mul,
+      Real.volume_real_Ico_of_le (by norm_num)]
+    norm_num
+  have hint_gq : ∫ x, g x ^ q ∂μ = 1 := by
+    rw [hgq_eq, integral_indicator measurableSet_Ico, setIntegral_const, smul_eq_mul,
+      Real.volume_real_Ico_of_le (by norm_num)]
+    norm_num
+  have hint_fg : ∫ x, f x * g x ∂μ = 0 := by simp [hfg_eq]
+  refine ⟨hpq, hf_nn, hg_nn, hfp_int, hgq_int, ?_, ?_, hint_fg, fun θ hθ ↦ ?_⟩
+  · linarith
+  · linarith
+  · have hθ_pos : 0 < θ := hθ.1
+    have h1θ_pos : 0 < 1 - θ := sub_pos.mpr hθ.2
+    have hdens_zero : holderInterpDensity f g p q θ = 0 := by
+      ext x
+      by_cases hx : x ∈ Set.Ico (0 : ℝ) 1
+      · have hx' : x ∉ Set.Ico (1 : ℝ) 2 := fun h ↦ absurd (hx.2.trans_le h.1) (lt_irrefl x)
+        simp [holderInterpDensity_apply, g, q, hx', hθ_pos.ne']
+      · simp [holderInterpDensity_apply, f, p, hx, h1θ_pos.ne']
+    rw [holderPartitionZ_apply, hdens_zero]
+    simp
 
 end Counterexamples
 

@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2601_00284.InnovationKernels
 public import Papers.arxiv_2601_00284.LagWindowCov
 
 import Mathlib.Analysis.Normed.Group.Tannery
@@ -20,15 +21,15 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 
 /-!
-# Proof-of-Theorem-3 Erratum and Sharp Cauchy-Schwarz / Parseval Repair
+# Proof-of-Theorem-3.3 Discrepancy and Sharp Cauchy-Schwarz / Parseval Repair
 
-This module formalizes the mathematical erratum in the proof of Theorem 3 in
+This module formalizes the mathematical discrepancy in the proof of Theorem 3.3 in
 Appendix C of Neda Mohammadi, Soham Sarkar, and Piotr Kokoszka, *"Deep learning estimation of the
 spectral density of functional time series on large domains"* (`arXiv:2601.00284v1`,
-`spectral_NN.tex`, lines 1775-1797), together with the sharp repaired bounds:
+`spectral_NN.tex`, lines 1775–1797), together with the sharp repaired bounds:
 
 * `literalUnnormalizedA1`, `normalizedTruncSpectralKernel`: the literal unnormalized $A_1(q)$
-  term from lines 1775-1781 and its $(2\pi)^{-1}$-normalized repair;
+  term from lines 1775–1781 and its $(2\pi)^{-1}$-normalized repair;
 * `exists_literalUnnormalizedA1_erratum_witness`: explicit proof on `witnessWhiteNoise` that
   $A_1(q) = (2\pi - 1)\|c_0^Z\|_{\mathcal{S}} > 0$ fails to converge to $0$, violates the
   unscaled inequality $A_1^2 \le \int_{-\pi}^{\pi} \|\cdots\|_{\mathcal{S}}^2\, d\theta$, while
@@ -42,11 +43,11 @@ spectral density of functional time series on large domains"* (`arXiv:2601.00284
 
 ## Source correspondence
 
-* `spectral_NN.tex` (proof of Theorem 3, lines 1771-1798).
+* `spectral_NN.tex` (proof of Theorem 3.3, lines 1771–1798).
 
 ## Formalization Notes
 
-* Proof of Theorem 3 (`spectral_NN.tex`, lines 1775-1797): omits $(2\pi)^{-1}$ on
+* **Proof of Theorem 3.3 (`spectral_NN.tex`, lines 1775–1797)**: omits $(2\pi)^{-1}$ on
   $\sum_{|h|\le q} C_h^X \exp(-\mi h\theta)$ in $A_1$, omits $2\pi$ in Cauchy-Schwarz on line
   1785, and misplaces $2\pi$ in the Parseval identity on line 1796.
 -/
@@ -121,8 +122,8 @@ private theorem norm_witnessWhiteNoise_autocov_zero_pos :
   rw [autocovOp_def, hz, kernelCLM_zero, zero_apply, l2Inner_zero_left] at h1
   exact zero_ne_one h1
 
-/-- **Erratum (`spectral_NN.tex`, proof of Theorem 3, lines 1775-1797)**: on the unit-interval
-Gaussian white noise process `witnessWhiteNoise`, for EVERY $q \in \mathbb{N}$:
+/-- **Formal counterexample (`spectral_NN.tex`, proof of Theorem 3.3, lines 1775–1797)**: on the
+unit-interval Gaussian white noise process `witnessWhiteNoise`, for EVERY $q \in \mathbb{N}$:
 1. the literal $A_1(q)$ equals $(2\pi - 1) \|c_0^Z\|_{\mathcal{S}} > 0$ and fails to converge to
    $0$ as $q \to \infty$;
 2. the unguarded Cauchy-Schwarz step $A_1^2 \le \int_{-\pi}^\pi \|f^X - \sum_{|h| \le q} c_h^X
@@ -212,6 +213,14 @@ theorem exists_literalUnnormalizedA1_erratum_witness :
   rw [hconst] at hlim
   exact ((mul_pos (by linarith) hc0_pos).ne' (tendsto_nhds_unique hlim tendsto_const_nhds).symm)
 
+private theorem sq_intervalIntegral_norm_le_sub_mul {E : Type*} [NormedAddCommGroup E]
+    {a b : ℝ} (hab : a ≤ b) {G : ℝ → E} (hG : MemLp G 2 (volume.restrict (Set.Ioc a b))) :
+    (∫ θ in a..b, ‖G θ‖) ^ 2 ≤ (b - a) * ∫ θ in a..b, ‖G θ‖ ^ 2 := by
+  have hcs := TauCeti.sq_integral_mul_le_integral_sq_mul_integral_sq
+    (memLp_const (1 : ℝ)) hG.norm
+  simpa only [one_mul, one_pow, ← intervalIntegral.integral_of_le hab,
+    intervalIntegral.integral_const, smul_eq_mul, mul_one] using hcs
+
 /-- **Repaired Cauchy-Schwarz bound on $[-\pi, \pi]$** (restoring the missing $2\pi$ factor from
 `spectral_NN.tex`, line 1785):
 $\left(\int_{-\pi}^\pi \|G(\theta)\| \, d\theta\right)^2 \le
@@ -221,10 +230,8 @@ theorem sq_intervalIntegral_norm_le_two_pi_mul_integral_sq {E : Type*} [NormedAd
     (∫ θ in (-Real.pi)..Real.pi, ‖G θ‖) ^ 2 ≤
       2 * Real.pi * ∫ θ in (-Real.pi)..Real.pi, ‖G θ‖ ^ 2 := by
   have := fmTE
-  have hcs := TauCeti.sq_integral_mul_le_integral_sq_mul_integral_sq (memLp_const (1 : ℝ)) hG.norm
-  simpa only [one_mul, one_pow, ← intervalIntegral.integral_of_le neg_pi_le_pi_te,
-    intervalIntegral.integral_const, smul_eq_mul, mul_one,
-    show Real.pi - -Real.pi = 2 * Real.pi by ring] using hcs
+  have hsub := sq_intervalIntegral_norm_le_sub_mul neg_pi_le_pi_te hG
+  simpa only [show Real.pi - -Real.pi = 2 * Real.pi by ring] using hsub
 
 private theorem intervalIntegral_spectralWeight_mul_star (h k : ℤ) :
     (∫ θ in (-Real.pi)..Real.pi, spectralWeight h θ * star (spectralWeight k θ)) =
@@ -469,8 +476,9 @@ private theorem two_pi_mul_integral_norm_sq_tail (P : L2QProcess Q Ω μ)
     exact hlim_int.const_mul (2 * Real.pi)
   exact tendsto_nhds_unique (hLHS.congr fun N ↦ hT_parseval N) hRHS
 
-/-- **Repaired Theorem 3 proof step (`spectral_NN.tex`, lines 1785-1798)**: restoring `(2π)⁻¹` in
-`normalizedTruncSpectralKernel` and the missing `2π` Cauchy-Schwarz factor yields:
+/-- **Repaired Theorem 3 (Theorem 3.3) proof step (`spectral_NN.tex`, lines 1785–1798)**:
+restoring `(2π)⁻¹` in `normalizedTruncSpectralKernel` and the missing `2π` Cauchy-Schwarz factor
+yields:
 1. $A_{1,\mathrm{norm}}(q)^2 \le 2\pi \int_{-\pi}^\pi \|f^X(\theta) - S_{q,\mathrm{norm}}(\theta)
    \|_{\mathcal{S}}^2\, d\theta$,
 2. $2\pi \int_{-\pi}^\pi \|f^X(\theta) - S_{q,\mathrm{norm}}(\theta)\|_{\mathcal{S}}^2\, d\theta =

@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 This module formalizes the three-piece closed-form expression $\bar{\phi}(r; d)$ of the root-node
 perspective subproblem, its comparison against the capped quadratic loss $\phi_{\mathrm{cap}}$,
 the characterization of all 1D unconstrained-cut minimizers, the full $n$-dimensional redundancy of
-both the linear threshold cuts `(8b)` and the residual band cuts `(8c)` at the root node
+both the linear threshold cuts `(9a)` and the residual band cuts `(9b)` at the root node
 (`prop:relaxationHA`), and the continuous differentiability ($C^1$ regularity) of $\bar{\phi}$ on
 $\mathbb{R}$ under standard Lean axioms.
 
@@ -45,7 +45,7 @@ $\mathbb{R}$ under standard Lean axioms.
   `Papers.arxiv_2604_11584.IsPerspHARelaxOptimal`,
   `Papers.arxiv_2604_11584.IsPerspHANoCutsRelaxOptimal`,
   `Papers.arxiv_2604_11584.prop_relaxationHA_full`: 1D and full $n$-dimensional redundancy of
-  `(8b)` and `(8c)` at the root node (`prop:relaxationHA`), including optimal-value and
+  `(9a)` and `(9b)` at the root node (`prop:relaxationHA`), including optimal-value and
   optimal-solution-set coincidence.
 * `Papers.arxiv_2604_11584.hasDerivAt_phiBar`,
   `Papers.arxiv_2604_11584.continuous_phiBarDeriv`: global differentiability of $\bar{\phi}$ with
@@ -56,8 +56,8 @@ $\mathbb{R}$ under standard Lean axioms.
 Read against `Sections/Mathemetical_Formulation.tex` (lines
 216–222), `Sections/Optimization.tex` (lines 72–81), and
 `Sections/appendix.tex` (lines 106–208):
-* `Optimization.tex`, `\label{prop:perspectiveLoss}` (Proposition 7, lines 72–81) and
-  `Mathemetical_Formulation.tex`, `\label{prop:relaxationHA}` (Proposition 4, lines 216–222):
+* `Optimization.tex`, `prop:perspectiveLoss` (Proposition 7, lines 72–81) and
+  `Mathemetical_Formulation.tex`, `prop:relaxationHA` (Proposition 4, lines 216–222):
   `phiBar`, `phiBarDeriv`, `phiBar_le_cappedLoss`, `phiBar_lt_cappedLoss_iff`,
   `prop_perspectiveLoss`, `IsPhi1DNoCutsFeasible`, `prop_relaxationHA_noCuts`,
   `phi1D_noCuts_opt_characterization`, `isPhi1DFeasible_of_noCuts_opt`, `prop_relaxationHA`,
@@ -69,7 +69,7 @@ Read against `Sections/Mathemetical_Formulation.tex` (lines
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Set Filter
@@ -89,7 +89,7 @@ theorem phiBar_def (μ d r : ℝ) :
       if |r| ≤ 2 * Real.sqrt (μ * d) then (1 / 2 : ℝ) * r ^ 2
       else if |r| ≤ Real.sqrt (μ / d) then
         (-d * r ^ 2 + 2 * Real.sqrt (μ * d) * |r| - 2 * μ * d) / (1 - 2 * d)
-      else μ := rfl
+      else μ := by rfl
 
 /-- Explicit derivative `phiBarDeriv(r; μ, d)` of `phiBar` on `ℝ`. -/
 def phiBarDeriv (μ d r : ℝ) : ℝ :=
@@ -661,7 +661,8 @@ theorem phiBar_lt_cappedLoss_iff {μ d : ℝ} (hμ : 0 < μ) (hd0 : 0 < d) (hd1 
   · by_contra hb; exact hlt.ne (h2 (not_lt.mp hb))
 
 /-- Unconstrained-cut 1D feasibility predicate at the root box `[0, 1]`, dropping both
-the linear threshold cuts `(8b)` and the residual band cut `(8c)`. -/
+the linear threshold cuts `(9a)` and the residual band cut `(9b)`. -/
+@[expose]
 def IsPhi1DNoCutsFeasible (wM wP zM zP : ℝ) : Prop :=
   0 ≤ wM ∧ 0 ≤ wP ∧ 0 ≤ zM ∧ 0 ≤ zP ∧ zM + zP ≤ 1
 
@@ -943,7 +944,7 @@ theorem phi1D_noCuts_opt_characterization {r μ d wM wP zM zP : ℝ}
 
 /-- Every unconstrained-cut 1D tuple `(wM, wP, zM, zP)` achieving `phiBar μ d r` automatically
 satisfies the full root-box HA-perspective constraints `IsPhi1DFeasible r μ 0 0 1 1 wM wP zM zP`
-(both the linear threshold cuts `8b` and the band cut `8c`). -/
+(both the linear threshold cuts `(9a)` and the band cut `(9b)`). -/
 theorem isPhi1DFeasible_of_noCuts_opt {r μ d wM wP zM zP : ℝ}
     (hμ : 0 < μ) (hd0 : 0 < d) (hd1 : d < 1 / 2)
     (hfeas : IsPhi1DNoCutsFeasible wM wP zM zP)
@@ -1134,7 +1135,7 @@ theorem prop_relaxationHA {r μ d : ℝ} (hμ : 0 < μ) (hd0 : 0 < d) (hd1 : d <
     exact phiBar_le_phi1DObj_of_simplex hμ hd0 hd1 hf.2.2.2.2.2.2.2.2.1
       hf.2.2.2.2.2.2.2.2.2.1 hf.2.2.2.2.2.2.2.2.2.2
 
-/-- Removing both the linear threshold cuts `(8b)` and the band cut `(8c)` at the root box `[0, 1]`
+/-- Removing both the linear threshold cuts `(9a)` and the band cut `(9b)` at the root box `[0, 1]`
 yields the exact same 1D optimal value `phiBar μ d r`. -/
 theorem prop_relaxationHA_noCuts {r μ d : ℝ} (hμ : 0 < μ) (hd0 : 0 < d) (hd1 : d < 1 / 2) :
     sInf {v : EReal | ∃ wM wP zM zP,
@@ -1150,9 +1151,10 @@ theorem prop_relaxationHA_noCuts {r μ d : ℝ} (hμ : 0 < μ) (hd0 : 0 < d) (hd
   · refine le_sInf fun v ⟨wM, wP, zM, zP, hf, hv⟩ ↦ hv ▸ ?_
     exact phiBar_le_phi1DObj_of_simplex hμ hd0 hd1 hf.2.2.1 hf.2.2.2.1 hf.2.2.2.2
 
-/-- Continuous interval relaxation feasibility of `(8)` (`eq:LTS_perspHA`) with both the linear
-threshold cuts `(8b)` (`eq:LTS_perspHA_linear`) and the residual band cuts `(8c)`
+/-- Continuous interval relaxation feasibility of `(9)` (`eq:LTS_perspHA`) with both the linear
+threshold cuts `(9a)` (`eq:LTS_perspHA_linear`) and the residual band cuts `(9b)`
 (`eq:LTS_perspHA_abs`) removed. -/
+@[expose]
 def IsPerspHANoCutsRelaxFeasible {n : ℕ} (z w wM wP zM zP : Fin n → ℝ) : Prop :=
   (∀ i, (0 ≤ z i ∧ z i ≤ 1) ∧ (0 ≤ zM i ∧ zM i ≤ 1) ∧ (0 ≤ zP i ∧ zP i ≤ 1)) ∧
     (∀ i, 0 ≤ wM i ∧ 0 ≤ wP i) ∧
@@ -1164,8 +1166,9 @@ theorem IsPerspHARelaxFeasible.noCuts {n p : ℕ} {X : Matrix (Fin n) (Fin p) �
     IsPerspHANoCutsRelaxFeasible z w wM wP zM zP :=
   ⟨h.1, h.2.1, h.2.2.2.2⟩
 
-/-- Global optimality predicate for the continuous interval relaxation of `(8)` (`eq:LTS_perspHA`).
+/-- Global optimality predicate for the continuous interval relaxation of `(9)` (`eq:LTS_perspHA`).
 -/
+@[expose]
 def IsPerspHARelaxOptimal {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (lam μ : ℝ)
     (d : Fin n → ℝ) (β : EuclideanSpace ℝ (Fin p))
     (w z wM wP zM zP : Fin n → ℝ) : Prop :=
@@ -1176,8 +1179,9 @@ def IsPerspHARelaxOptimal {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin 
         perspHAObj X y lam μ d β w z wM wP zM zP ≤
           perspHAObj X y lam μ d β' w' z' wM' wP' zM' zP'
 
-/-- Global optimality predicate for the unconstrained-cut continuous relaxation of `(8)`
-(`eq:LTS_perspHA`), where both `(8b)` and `(8c)` are removed. -/
+/-- Global optimality predicate for the unconstrained-cut continuous relaxation of `(9)`
+(`eq:LTS_perspHA`), where both `(9a)` and `(9b)` are removed. -/
+@[expose]
 def IsPerspHANoCutsRelaxOptimal {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (lam μ : ℝ) (d : Fin n → ℝ) (β : EuclideanSpace ℝ (Fin p))
     (w z wM wP zM zP : Fin n → ℝ) : Prop :=
@@ -1235,8 +1239,8 @@ private lemma perspHAObj_eq_sum_phi1DObj_rl {n p : ℕ} (X : Matrix (Fin n) (Fin
   simp only [← add_assoc, h1]
 
 /-- Full $n$-dimensional Proposition 4 (`prop:relaxationHA`): when `0 < μ` and
-`∀ i, 0 < d i ∧ d i < 1 / 2`, removing both the linear threshold cuts `(8b)` and the residual band
-cuts `(8c)` from the continuous interval relaxation of `(8)` preserves:
+`∀ i, 0 < d i ∧ d i < 1 / 2`, removing both the linear threshold cuts `(9a)` and the residual band
+cuts `(9b)` from the continuous interval relaxation of `(9)` preserves:
 1. the fixed-`β` projected objective `fR X y lam μ 0 0 1 1 d β` at every `β`,
 2. the global optimal relaxation value, and
 3. the exact set of global optimal solutions `(β, w, z, wM, wP, zM, zP)`. -/
@@ -1377,5 +1381,8 @@ theorem prop_relaxationHA_full {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y :
       obtain ⟨w₀, z₀, wM₀, wP₀, zM₀, zP₀, hf₀, heq₀⟩ := hatt β'
       exact (hopt β' w₀ z₀ wM₀ wP₀ zM₀ zP₀ hf₀).trans
         (heq₀.trans_le (hlb_noCuts β' w' z' wM' wP' zM' zP' hf'))
+
+attribute [nolint defsWithUnderscore] phiBar phiBarDeriv IsPhi1DNoCutsFeasible
+  IsPerspHANoCutsRelaxFeasible IsPerspHARelaxOptimal IsPerspHANoCutsRelaxOptimal
 
 end Papers.arxiv_2604_11584

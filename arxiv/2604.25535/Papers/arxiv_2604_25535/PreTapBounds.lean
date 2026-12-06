@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,26 +16,26 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Probability.Independence.Integration
 
 /-!
-# Pre-TAP Equation Bounds (Lemma 7, Part 1 and `\eqref{preTAP(A)}`)
+# Pre-TAP Equation Bounds (Lemma 7, Part 1 and Equation (13))
 
 Complete proofs of **Lemma 7, Part 1**: pre-TAP cavity equation bound
 $\mathbb{E}[(m_{(A), i} - \mathrm{Tanh}(\sqrt{u} \sum_{k} W_{ik} m_{(A \cup \{i\}), k} +
 \sqrt{1 - u}\,\eta_i))^2] \le C / K_n$, together with the $A = \emptyset$ specialization
 `lemma_preTAP` and the reduced $u = 1$ specialization `lemma_preTAP_reduced`
-(`\eqref{preTAP(A)}`).
+(Equation (13)).
 
 ## Main declarations
 
 - `Papers.arxiv_2604_25535.lemma_preTAP_cavity`, `lemma_preTAP`: **Lemma 7, Part 1**.
 - `Papers.arxiv_2604_25535.lemma_preTAP_reduced`: reduced $u = 1$ cavity pre-TAP bound
-  `\eqref{preTAP(A)}`.
+  Equation (13).
 
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`:
-  - Section 2.1 (`article.tex`, lines 621--638): Lemma 7.
-  - Section 2.2 (`article.tex`, lines 900--918): reduced cavity pre-TAP bound `\eqref{preTAP(A)}`.
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`:
+  - Section 2.1 (`arxiv.tex`, lines 699--712): Lemma 7.
+  - Section 2.3 (`arxiv.tex`, lines 988--996): reduced cavity pre-TAP bound Equation (13).
 
 ## Formalization Notes
 
@@ -49,7 +49,7 @@ namespace Papers.arxiv_2604_25535
 open MeasureTheory ProbabilityTheory Filter Matrix
 open scoped Topology ENNReal NNReal BigOperators
 
-/-! ### Section 2B: Pre-TAP equation bounds (Lemma 7, Part 1 and `\eqref{preTAP(A)}`) -/
+/-! ### Section 2B: Pre-TAP equation bounds (Lemma 7, Part 1 and Equation (13)) -/
 
 private lemma nonneg_Icc_of_two_derivs {b : ℝ} (hb : 0 ≤ b) {f f' f'' : ℝ → ℝ}
     (h0 : f 0 = 0) (h0' : f' 0 = 0)
@@ -823,8 +823,8 @@ private lemma preTAP_gibbs_moment_bound {n : ℕ} (B : Finset (Fin n)) (i : Fin 
       integral_add (integrable_finite_prob μB _) (integrable_finite_prob μB _)]
   rw [hsplit_int]; linarith
 
-/-- **Lemma 7, Part 1** (cavity form, `article.tex`, lines 624--632):
-under Assumptions `\ref{ass-K}` and `\ref{ass-HT}` (including $t = 0$), there exists $C > 0$
+/-- **Lemma 7, Part 1** (cavity form, `arxiv.tex`, lines 699--706):
+under Assumptions 1 and 2 (including $t = 0$), there exists $C > 0$
 depending only on $\boldsymbol{C}_s$, $\boldsymbol{C}_{\mathrm{row}}$, and $t$ such that for all
 $n > 0$, $u \in [0, 1]$, $q \in \mathbb{R}_+^n$, $(W, \eta)$ satisfying `IsInterpolatedSKField`,
 $A \subseteq [n]$, and $i \notin A$,
@@ -1219,7 +1219,7 @@ theorem lemma_preTAP_cavity {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : �
         (hmp_full.symm e_full).integral_comp' (fun g ↦ 173 * Q_fun g)
     _ ≤ C_pre / K n := hQ_final
 
-/-- **Lemma 7, Part 1** (`\label{preTAP}`, `article.tex`, lines 627--630):
+/-- **Lemma 7, Part 1** (`arxiv.tex`, lines 702--706):
 for all $i \in [n]$, $\mathbb{E}[(m_i - \mathrm{Tanh}(\sqrt{u} \sum_{k} W_{ik} m_{(i), k} +
 \sqrt{1 - u}\,\eta_i))^2] \le C / K_n$. -/
 theorem lemma_preTAP {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : ℕ → ℝ}
@@ -1238,8 +1238,8 @@ theorem lemma_preTAP {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : ℕ → 
   simpa [interpMag_eq_cavityMag_empty] using
     hbound hn hu hq hI ∅ (Finset.notMem_empty i)
 
-/-- Reduced $u = 1$ pre-TAP cavity equation bound (`\eqref{preTAP(A)}`, `article.tex`,
-lines 909--917): for any `IsSKMatrix t (S n) P W`, $A \subseteq [n]$, and $i \notin A$,
+/-- Reduced $u = 1$ pre-TAP cavity equation bound (Equation (13), `arxiv.tex`,
+lines 988--996): for any `IsSKMatrix t (S n) P W`, $A \subseteq [n]$, and $i \notin A$,
 $\mathbb{E}[(m_{(A), i} - \mathrm{Tanh}(\sum_k W_{ik} m_{(A \cup \{i\}), k}))^2] \le C / K_n$. -/
 theorem lemma_preTAP_reduced {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : ℕ → ℝ}
     {Cs t : ℝ} (hK : SatisfiesAssK S K Cs) (ht : SatisfiesAssHTNonneg t S) (h : ℝ) :

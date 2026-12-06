@@ -70,7 +70,7 @@ Read against `Idempotent_radicals3.tex`, Section 2.2 (lines
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_34969
 
@@ -239,6 +239,7 @@ theorem cl_comap_le (c : ModuleClosureOperator.{v, u} Λ) {M M' : ModuleCat.{v} 
 /-! ### Predicates on closure operators -/
 
 /-- A submodule `N` of `M` is `c`-closed if `c M N = N`. -/
+@[expose]
 def IsClosedSubmodule (c : ModuleClosureOperator.{v, u} Λ) (M : ModuleCat.{v} Λ)
     (N : Submodule Λ M) : Prop :=
   c M N = N
@@ -283,6 +284,7 @@ theorem isClosedSubmodule_top_op_iff (M : ModuleCat.{v} Λ) (N : Submodule Λ M)
 
 /-- A morphism `m : M ⟶ M'` is a `c`-closed monomorphism if `m` is a monomorphism and its range
 is `c`-closed in `M'`. -/
+@[expose]
 def IsClosedHom (c : ModuleClosureOperator.{v, u} Λ) {M M' : ModuleCat.{v} Λ}
     (m : M ⟶ M') : Prop :=
   Mono m ∧ c M' (LinearMap.range m.hom) = LinearMap.range m.hom
@@ -326,6 +328,7 @@ theorem isClosedHom_subtype_iff (c : ModuleClosureOperator.{v, u} Λ) (M : Modul
   exact and_iff_right inferInstance
 
 /-- A morphism `e : M ⟶ M'` is `c`-dense if `c M' (LinearMap.range e.hom) = ⊤`. -/
+@[expose]
 def IsDense (c : ModuleClosureOperator.{v, u} Λ) {M M' : ModuleCat.{v} Λ}
     (e : M ⟶ M') : Prop :=
   c M' (LinearMap.range e.hom) = ⊤
@@ -352,6 +355,7 @@ theorem isDense_of_epi (c : ModuleClosureOperator.{v, u} Λ) {M M' : ModuleCat.{
   rw [isDense_iff, ModuleCat.range_eq_top_of_epi e, cl_top]
 
 /-- A closure operator `c` is idempotent if `c M (c M N) = c M N` for all `M` and `N`. -/
+@[expose]
 def IsIdempotent (c : ModuleClosureOperator.{v, u} Λ) : Prop :=
   ∀ (M : ModuleCat.{v} Λ) (N : Submodule Λ M), c M (c M N) = c M N
 
@@ -368,6 +372,7 @@ lemma isIdempotent_iff (c : ModuleClosureOperator.{v, u} Λ) :
 
 /-- A closure operator `c` is weakly hereditary if for every module `M` and submodule `N`, the
 inclusion `N ↪ c M N` is `c`-dense. -/
+@[expose]
 def IsWeaklyHereditary (c : ModuleClosureOperator.{v, u} Λ) : Prop :=
   ∀ (M : ModuleCat.{v} Λ) (N : Submodule Λ M),
     c.IsDense (ModuleCat.ofHom (Submodule.inclusion (c.le_cl M N)))
@@ -425,6 +430,7 @@ theorem IsWeaklyHereditary.map_cl_comap_subtype {c : ModuleClosureOperator.{v, u
 
 /-- A closure operator `c` is additive if it preserves binary joins of submodules:
 `c M (N₁ ⊔ N₂) = c M N₁ ⊔ c M N₂`. -/
+@[expose]
 def IsAdditive (c : ModuleClosureOperator.{v, u} Λ) : Prop :=
   ∀ (M : ModuleCat.{v} Λ) (N₁ N₂ : Submodule Λ M), c M (N₁ ⊔ N₂) = c M N₁ ⊔ c M N₂
 
@@ -478,6 +484,7 @@ theorem top_isAdditive : (⊤ : ModuleClosureOperator.{v, u} Λ).IsAdditive :=
 
 /-- Every idempotent `ModuleClosureOperator` restricts on each module `M` to an order-theoretic
 `ClosureOperator` on `Submodule Λ M`. -/
+@[expose]
 def toOrderClosureOperator (c : ModuleClosureOperator.{v, u} Λ) (hc : c.IsIdempotent)
     (M : ModuleCat.{v} Λ) : ClosureOperator (Submodule Λ M) where
   toFun N := c M N
@@ -567,6 +574,7 @@ theorem IsClosedSubmodule.inf {c : ModuleClosureOperator.{v, u} Λ}
   exact IsClosedSubmodule.sInf fun K hK ↦ by rcases hK with rfl | rfl <;> assumption
 
 /-- The `MorphismProperty` of `c`-dense homomorphisms in `ModuleCat.{v} Λ`. -/
+@[expose]
 def denseMorphisms (c : ModuleClosureOperator.{v, u} Λ) :
     MorphismProperty (ModuleCat.{v} Λ) :=
   fun _ _ e ↦ c.IsDense e
@@ -578,6 +586,7 @@ lemma denseMorphisms_iff (c : ModuleClosureOperator.{v, u} Λ) {M M' : ModuleCat
   Iff.rfl
 
 /-- The `MorphismProperty` of `c`-closed monomorphisms in `ModuleCat.{v} Λ`. -/
+@[expose]
 def closedMonomorphisms (c : ModuleClosureOperator.{v, u} Λ) :
     MorphismProperty (ModuleCat.{v} Λ) :=
   fun _ _ m ↦ c.IsClosedHom m
@@ -622,6 +631,7 @@ theorem IsDense.respectsIso (c : ModuleClosureOperator.{v, u} Λ) :
   postcomp e (_ : IsIso e) _ hf := IsDense.postcomp_iso e hf
 
 /-- `RespectsIso` instance for `c.denseMorphisms`. -/
+@[expose]
 instance instRespectsIsoDenseMorphisms (c : ModuleClosureOperator.{v, u} Λ) :
     c.denseMorphisms.RespectsIso :=
   IsDense.respectsIso c
@@ -679,6 +689,7 @@ theorem IsClosedHom.respectsIso (c : ModuleClosureOperator.{v, u} Λ) :
   postcomp e (_ : IsIso e) _ hm := IsClosedHom.postcomp_iso e hm
 
 /-- `RespectsIso` instance for `c.closedMonomorphisms`. -/
+@[expose]
 instance instRespectsIsoClosedMonomorphisms (c : ModuleClosureOperator.{v, u} Λ) :
     c.closedMonomorphisms.RespectsIso :=
   IsClosedHom.respectsIso c
@@ -782,6 +793,7 @@ end ClosureOperator
 section IntTorsionWitness
 
 /-- The torsion submodule of a `ℤ`-module `M : ModuleCat.{v} ℤ`. -/
+@[expose]
 def intTorsionSubmodule (M : ModuleCat.{v} ℤ) : Submodule ℤ M :=
   Submodule.torsion ℤ M
 
@@ -821,6 +833,7 @@ theorem map_intTorsionSubmodule_le {M M' : ModuleCat.{v} ℤ} (f : M ⟶ M') :
 
 /-- The torsion closure operator on `ModuleCat.{v} ℤ` sending a submodule `N ≤ M` to
 `N ⊔ intTorsionSubmodule M`. -/
+@[expose]
 def intTorsionClosure : ModuleClosureOperator.{v} ℤ where
   cl M N := N ⊔ intTorsionSubmodule M
   le_cl _ _ := le_sup_left

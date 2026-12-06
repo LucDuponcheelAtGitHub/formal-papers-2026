@@ -28,96 +28,66 @@ import TauCeti.LinearAlgebra.Matrix.PosDef.Kronecker
 # BDF1 Semi-Implicit Discretization of the Landau-Lifshitz-Gilbert System
 
 Under standard Lean axioms, this module formalizes the BDF1 semi-implicit temporal discretization
-and the resulting block linear algebraic systems for the undamped Landau-Lifshitz equation, the
-damped Landau-Lifshitz equation, and the full Landau-Lifshitz-Gilbert (LLG) equation from
-`arXiv:2608.09102v1` (Sections 2.1 and 2.2), together with their exact structural, coercivity,
-invertibility, and complex spectral properties.
+and the resulting block linear algebraic systems for the undamped, damped, and full
+Landau-Lifshitz-Gilbert (LLG) equations from `arXiv:2608.09102v1` (Sections 2.1 and 2.2), together
+with their structural, commutator coercivity, unconditional general-`m` invertibility, and complex
+spectral properties.
 
 ## Main declarations
 
-- **Discrete vector fields and block operators**: `Papers.arxiv_2608_09102.toVecField`,
-  `Papers.arxiv_2608_09102.applyLaplacian`, `Papers.arxiv_2608_09102.blockLaplacian`,
-  `Papers.arxiv_2608_09102.discreteCrossMatrix`,
-  `Papers.arxiv_2608_09102.transpose_discreteCrossMatrix`,
-  `Papers.arxiv_2608_09102.discreteCrossMatrix_mulVec`,
-  `Papers.arxiv_2608_09102.discreteCrossMatrix_sq_mulVec`,
-  `Papers.arxiv_2608_09102.posSemidef_neg_discreteCrossMatrix_sq`,
-  `Papers.arxiv_2608_09102.commute_discreteCrossMatrix_const_blockLaplacian`.
-- **Exact BDF1 semi-implicit system matrices**: `Papers.arxiv_2608_09102.bdf1UndampedMatrix` (with
-  exact
-  `3 × 3` block-entry formulas and equivalence with the finite-difference scheme),
-  `Papers.arxiv_2608_09102.bdf1DampedMatrix` (with zero-damping specialization and componentwise
-  expansion),
-  `Papers.arxiv_2608_09102.bdf1FullLLGMatrix`, and `Papers.arxiv_2608_09102.bdf1FullLLGRhs`.
-- **Pointwise orthogonality and norm growth (without projection)**:
-  `Papers.arxiv_2608_09102.bdf1FullLLG_dotProduct_eq`,
-  `Papers.arxiv_2608_09102.bdf1FullLLG_dotProduct_self_eq`,
-  `Papers.arxiv_2608_09102.bdf1Damped_dotProduct_eq`,
-  `Papers.arxiv_2608_09102.bdf1Damped_dotProduct_self_ge`,
-  `Papers.arxiv_2608_09102.bdf1Damped_ne_zero_of_ne_zero`,
-  `Papers.arxiv_2608_09102.bdf1Damped_unit_norm_ge_one`.
-- **Symmetric part, strict accretivity, and unconditional invertibility**:
-  `Papers.arxiv_2608_09102.bdf1UndampedMatrix_add_transpose`,
-  `Papers.arxiv_2608_09102.bdf1UndampedMatrix_const_add_transpose`,
-  `Papers.arxiv_2608_09102.dotProduct_bdf1UndampedMatrix_const_mulVec`,
-  `Papers.arxiv_2608_09102.isUnit_bdf1UndampedMatrix_const`,
-  `Papers.arxiv_2608_09102.posSemidef_discreteCrossMatrix_const_sq_mul_blockLaplacian`,
-  `Papers.arxiv_2608_09102.le_dotProduct_bdf1DampedMatrix_const_mulVec`,
-  `Papers.arxiv_2608_09102.isUnit_bdf1DampedMatrix_const`,
-  `Papers.arxiv_2608_09102.isUnit_bdf1FullLLGMatrix_const`.
-- **Exact complex eigenvalues**:
-  `Papers.arxiv_2608_09102.hasEigenvalue_bdf1DampedMatrix_const_plus`,
-  `Papers.arxiv_2608_09102.hasEigenvalue_bdf1DampedMatrix_const_minus`,
-  `Papers.arxiv_2608_09102.hasEigenvalue_bdf1DampedMatrix_const_one`,
-  `Papers.arxiv_2608_09102.exists_nonreal_eigenvalue_bdf1DampedMatrix_const`,
-  `Papers.arxiv_2608_09102.exists_nonreal_eigenvalue_bdf1UndampedMatrix_const`.
-- **Concrete finite-difference instantiations and sharpness witnesses**:
-  `Papers.arxiv_2608_09102.bdf1UndampedMatrix_neumann2_not_symm`,
-  `Papers.arxiv_2608_09102.isUnit_bdf1DampedMatrix_neumann2`,
-  `Papers.arxiv_2608_09102.hasEigenvalue_bdf1UndampedMatrix_neumann2`,
-  `Papers.arxiv_2608_09102.nonconstUnitMag2`,
-  `Papers.arxiv_2608_09102.bdf1UndampedMatrix_nonconst_neumann2_add_transpose_ne`,
-  `Papers.arxiv_2608_09102.hasEigenvalue_bdf1UndampedMatrix_nonconst_neumann2`,
-  `Papers.arxiv_2608_09102.bdf1UndampedMatrix_dirichlet2_not_symm`,
-  `Papers.arxiv_2608_09102.isUnit_bdf1DampedMatrix_dirichlet2`,
-  `Papers.arxiv_2608_09102.hasEigenvalue_bdf1UndampedMatrix_dirichlet2`.
+- **Discrete vector fields & block operators**: `toVecField`, `applyLaplacian`, `blockLaplacian`,
+  `discreteCrossMatrix`, `transpose_discreteCrossMatrix`, `discreteCrossMatrix_mulVec`,
+  `discreteCrossMatrix_sq_mulVec`, `posSemidef_neg_discreteCrossMatrix_sq`,
+  `commute_discreteCrossMatrix_const_blockLaplacian`.
+- **BDF1 linear systems**: `bdf1UndampedMatrix` (with `3 × 3` block entries and equivalence lemmas),
+  `bdf1DampedMatrix`, `bdf1FullLLGMatrix`, `bdf1FullLLGRhs`.
+- **Pointwise orthogonality & norm growth**: `bdf1FullLLG_dotProduct_eq`,
+  `bdf1FullLLG_dotProduct_self_eq`, `bdf1Damped_dotProduct_eq`, `bdf1Damped_dotProduct_self_ge`,
+  `bdf1Damped_ne_zero_of_ne_zero`, `bdf1Damped_unit_norm_ge_one`.
+- **General-`m` & constant-`m₀` structure, accretivity, and invertibility**:
+  `bdf1UndampedMatrix_add_transpose`, `two_mul_dotProduct_bdf1UndampedMatrix_mulVec`,
+  `le_dotProduct_bdf1UndampedMatrix_mulVec_of_commutator_bound`,
+  `bdf1DampedMatrix_transpose_mulVec_toVecField`, `isUnit_bdf1UndampedMatrix`,
+  `isUnit_bdf1DampedMatrix`, `isUnit_bdf1FullLLGMatrix`,
+  `dotProduct_bdf1UndampedMatrix_const_mulVec`, `isUnit_bdf1UndampedMatrix_const`,
+  `le_dotProduct_bdf1DampedMatrix_const_mulVec`, `isUnit_bdf1DampedMatrix_const`,
+  `isUnit_bdf1FullLLGMatrix_const`.
+- **Complex eigenvalues & concrete witnesses**: `hasEigenvalue_one_bdf1DampedMatrix`,
+  `hasEigenvalue_bdf1DampedMatrix_const_plus/minus/one`,
+  `exists_nonreal_eigenvalue_bdf1DampedMatrix_const`,
+  `exists_nonreal_eigenvalue_bdf1UndampedMatrix_const`, `nonconstUnitMag2`,
+  `bdf1UndampedMatrix_nonconst_neumann2_add_transpose_ne`,
+  `bdf1UndampedMatrix_nonconst_not_accretive`, `hasEigenvalue_bdf1UndampedMatrix_nonconst_neumann2`,
+  `bdf1UndampedMatrix_neumann2_not_symm`, `isUnit_bdf1DampedMatrix_neumann2`,
+  `hasEigenvalue_bdf1UndampedMatrix_neumann2`, `bdf1UndampedMatrix_dirichlet2_not_symm`,
+  `isUnit_bdf1DampedMatrix_dirichlet2`, `hasEigenvalue_bdf1UndampedMatrix_dirichlet2`.
 
 ## Source correspondence
 
 From `draft1_simulation_v1.tex` (`arXiv:2608.09102v1`):
-- Section 2.1: undamped semi-implicit BDF1
-  system (`bdf1UndampedMatrix`, `bdf1UndampedMatrix_mulVec_eq_iff`,
-  `bdf1UndampedMatrix_mulVec_eq_iff_difference`, `bdf1UndampedMatrix_mulVec_eq_iff_components`,
-  and the `3 × 3` block matrix entries `bdf1UndampedMatrix_diag`, `bdf1UndampedMatrix_zero_one`,
-  `bdf1UndampedMatrix_zero_two`, `bdf1UndampedMatrix_one_zero`, `bdf1UndampedMatrix_one_two`,
-  `bdf1UndampedMatrix_two_zero`, `bdf1UndampedMatrix_two_one`).
-- Section 2.1, damped Landau-Lifshitz BDF1 system (`bdf1DampedMatrix`,
-  `bdf1DampedMatrix_mulVec_eq_iff`, `bdf1DampedMatrix_mulVec_eq_iff_difference`,
-  `bdf1DampedMatrix_mulVec_eq_iff_components`).
-- Section 2.1, full LLG BDF1 system (`bdf1FullLLGMatrix`, `bdf1FullLLGRhs`,
-  `bdf1FullLLGMatrix_mulVec_eq_rhs_iff`).
-- Section 2.2: linear algebraic structure,
-  symmetric part, strict accretivity, invertibility, and concrete Neumann/Dirichlet instantiations.
-- Section 4, eigenvalue distribution discussion: complex spectral analysis
-  (`exists_nonreal_eigenvalue_bdf1UndampedMatrix_const`,
-  `hasEigenvalue_bdf1UndampedMatrix_neumann2`,
-  `hasEigenvalue_bdf1UndampedMatrix_nonconst_neumann2`,
+- Section 2.1: undamped, damped, and full LLG semi-implicit BDF1 systems (`bdf1UndampedMatrix`,
+  `bdf1DampedMatrix`, `bdf1FullLLGMatrix`, `bdf1FullLLGRhs`, equivalence & block entry lemmas).
+- Section 2.2: symmetric part, general-`m` unconditional invertibility (`isUnit_bdf1UndampedMatrix`,
+  `isUnit_bdf1DampedMatrix`, `isUnit_bdf1FullLLGMatrix`), commutator coercivity, constant-`m₀`
+  accretivity, and concrete Neumann/Dirichlet witnesses.
+- Section 4: complex spectral analysis (`hasEigenvalue_one_bdf1DampedMatrix`,
+  `exists_nonreal_eigenvalue_bdf1UndampedMatrix_const`,
+  `hasEigenvalue_bdf1UndampedMatrix_neumann2`, `hasEigenvalue_bdf1UndampedMatrix_nonconst_neumann2`,
   `hasEigenvalue_bdf1UndampedMatrix_dirichlet2`).
 
 ## Formalization Notes
 
-- Section 4 (discussion of `\label{fig:dist-1}`) states in prose that all eigenvalues of the
+- Section 4 (eigenvalue distribution discussion) states in prose that all eigenvalues of the
   undamped BDF1 matrix `A = I + Δt m_h^n × Δ_h` lie along the negative real axis with zero
-  imaginary components. In fact, for any spatially constant unit magnetization `m₀` (including the
-  Section 4 initial state `![0, 0, 1]`) and any nonzero real eigenvalue `λ` of `Δ_h`, `A` has
-  exact non-real complex eigenvalues `1 ± i Δt λ` with real part `1` and nonzero imaginary part
-  `± Δt λ` (`exists_nonreal_eigenvalue_bdf1UndampedMatrix_const`,
-  `hasEigenvalue_bdf1UndampedMatrix_neumann2`, `hasEigenvalue_bdf1UndampedMatrix_dirichlet2`).
-  The same phenomenon persists for spatially varying unit magnetization
+  imaginary components. In fact, for any spatially constant unit magnetization `m₀` (including
+  `![0, 0, 1]`) and nonzero real eigenvalue `λ` of `Δ_h`, `A` has exact non-real complex
+  eigenvalues `1 ± i Δt λ` (`exists_nonreal_eigenvalue_bdf1UndampedMatrix_const`,
+  `hasEigenvalue_bdf1UndampedMatrix_neumann2`, `hasEigenvalue_bdf1UndampedMatrix_dirichlet2`),
+  and the same holds for spatially varying unit magnetization
   (`hasEigenvalue_bdf1UndampedMatrix_nonconst_neumann2`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_09102
 
@@ -132,7 +102,7 @@ variable {I : Type*}
 
 /-- Equivalence reindexing a node-indexed `ℝ³` vector field `I → Fin 3 → ℝ` into the
 component-blocked vector `Fin 3 × I → ℝ` matching the `3 × 3` block linear system. -/
-def toVecField : (I → Fin 3 → ℝ) ≃ (Fin 3 × I → ℝ) where
+@[expose, nolint defsWithUnderscore] def toVecField : (I → Fin 3 → ℝ) ≃ (Fin 3 × I → ℝ) where
   toFun u p := u p.2 p.1
   invFun v i c := v (c, i)
   left_inv _ := rfl
@@ -178,20 +148,19 @@ theorem dotProduct_toVecField [Fintype I] (u v : I → Fin 3 → ℝ) :
 
 /-- Componentwise action of a discrete scalar Laplacian `L : Matrix I I ℝ` on a discrete vector
 field `u : I → Fin 3 → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def applyLaplacian [Fintype I] (L : Matrix I I ℝ) (u : I → Fin 3 → ℝ) (i : I) : Fin 3 → ℝ :=
   fun c ↦ (L *ᵥ fun j ↦ u j c) i
 
 /-- Definitional unfolding of `applyLaplacian`. -/
 theorem applyLaplacian_def [Fintype I] (L : Matrix I I ℝ) (u : I → Fin 3 → ℝ) (i : I) :
-    applyLaplacian L u i = fun c ↦ (L *ᵥ fun j ↦ u j c) i :=
-  rfl
+    applyLaplacian L u i = fun c ↦ (L *ᵥ fun j ↦ u j c) i := rfl
 
 /-- Entry formula for `applyLaplacian`. -/
 @[simp, grind =]
 theorem applyLaplacian_apply [Fintype I] (L : Matrix I I ℝ) (u : I → Fin 3 → ℝ) (i : I)
     (c : Fin 3) :
-    applyLaplacian L u i c = (L *ᵥ fun j ↦ u j c) i :=
-  rfl
+    applyLaplacian L u i c = (L *ᵥ fun j ↦ u j c) i := rfl
 
 end VecField
 
@@ -201,19 +170,18 @@ variable {I : Type*}
 
 /-- Block-diagonal discrete Laplacian acting as `L` on each of the three magnetization
 components. -/
+@[expose, nolint defsWithUnderscore]
 def blockLaplacian (L : Matrix I I ℝ) : Matrix (Fin 3 × I) (Fin 3 × I) ℝ :=
   Matrix.of fun p q ↦ if p.1 = q.1 then L p.2 q.2 else 0
 
 /-- Definitional unfolding of `blockLaplacian`. -/
 theorem blockLaplacian_def (L : Matrix I I ℝ) :
-    blockLaplacian L = Matrix.of fun p q ↦ if p.1 = q.1 then L p.2 q.2 else 0 :=
-  rfl
+    blockLaplacian L = Matrix.of fun p q ↦ if p.1 = q.1 then L p.2 q.2 else 0 := rfl
 
 /-- Entry formula for `blockLaplacian`. -/
 @[simp, grind =]
 theorem blockLaplacian_apply (L : Matrix I I ℝ) (c₁ c₂ : Fin 3) (i j : I) :
-    blockLaplacian L (c₁, i) (c₂, j) = if c₁ = c₂ then L i j else 0 :=
-  rfl
+    blockLaplacian L (c₁, i) (c₂, j) = if c₁ = c₂ then L i j else 0 := rfl
 
 /-- `blockLaplacian L` coincides with the Kronecker product `1 ⊗ₖ L`. -/
 theorem blockLaplacian_eq_one_kronecker (L : Matrix I I ℝ) :
@@ -265,7 +233,7 @@ theorem blockLaplacian_mulVec_toVecField [Fintype I] (L : Matrix I I ℝ) (u : I
 
 /-- Pointwise cross-product operator `v ↦ (i ↦ m i ⨯₃ v i)` as a `(Fin 3 × I) × (Fin 3 × I)`
 matrix. -/
-def discreteCrossMatrix [DecidableEq I] (m : I → Fin 3 → ℝ) :
+@[expose, nolint defsWithUnderscore] def discreteCrossMatrix [DecidableEq I] (m : I → Fin 3 → ℝ) :
     Matrix (Fin 3 × I) (Fin 3 × I) ℝ :=
   Matrix.of fun p q ↦ if p.2 = q.2 then TauCeti.crossProductMatrix ℝ (m p.2) p.1 q.1 else 0
 
@@ -391,14 +359,14 @@ section BDF1Matrices
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
 /-- The undamped semi-implicit BDF1 system matrix `I + dt • (m × Δ_h)` from Section 2.1. -/
+@[expose, nolint defsWithUnderscore]
 def bdf1UndampedMatrix (dt : ℝ) (m : I → Fin 3 → ℝ) (L : Matrix I I ℝ) :
     Matrix (Fin 3 × I) (Fin 3 × I) ℝ :=
   1 + dt • (discreteCrossMatrix m * blockLaplacian L)
 
 /-- Definitional unfolding of `bdf1UndampedMatrix`. -/
 theorem bdf1UndampedMatrix_def (dt : ℝ) (m : I → Fin 3 → ℝ) (L : Matrix I I ℝ) :
-    bdf1UndampedMatrix dt m L = 1 + dt • (discreteCrossMatrix m * blockLaplacian L) :=
-  rfl
+    bdf1UndampedMatrix dt m L = 1 + dt • (discreteCrossMatrix m * blockLaplacian L) := rfl
 
 private lemma bdf1UndampedMatrix_offdiag_entry (dt : ℝ) (m : I → Fin 3 → ℝ) (L : Matrix I I ℝ)
     {c₁ c₂ : Fin 3} (hc : c₁ ≠ c₂) (i j : I) :
@@ -524,6 +492,7 @@ theorem bdf1UndampedMatrix_mulVec_eq_iff_components (dt : ℝ) (m u : I → Fin 
 
 /-- The damped semi-implicit BDF1 system matrix
 `I + dt • (m × Δ_h) + (α * dt) • (m × (m × Δ_h))` from Section 2.1. -/
+@[expose, nolint defsWithUnderscore]
 def bdf1DampedMatrix (dt α : ℝ) (m : I → Fin 3 → ℝ) (L : Matrix I I ℝ) :
     Matrix (Fin 3 × I) (Fin 3 × I) ℝ :=
   1 + dt • (discreteCrossMatrix m * blockLaplacian L) +
@@ -533,8 +502,7 @@ def bdf1DampedMatrix (dt α : ℝ) (m : I → Fin 3 → ℝ) (L : Matrix I I ℝ
 theorem bdf1DampedMatrix_def (dt α : ℝ) (m : I → Fin 3 → ℝ) (L : Matrix I I ℝ) :
     bdf1DampedMatrix dt α m L =
       1 + dt • (discreteCrossMatrix m * blockLaplacian L) +
-        (α * dt) • (discreteCrossMatrix m * discreteCrossMatrix m * blockLaplacian L) :=
-  rfl
+        (α * dt) • (discreteCrossMatrix m * discreteCrossMatrix m * blockLaplacian L) := rfl
 
 /-- Setting the damping parameter `α = 0` recovers `bdf1UndampedMatrix`. -/
 @[simp]
@@ -615,17 +583,18 @@ theorem bdf1DampedMatrix_mulVec_eq_iff_components (dt α : ℝ) (m u : I → Fin
 
 /-- The full LLG semi-implicit BDF1 system matrix with exchange parameter `ε` and damping
 parameter `α`. -/
+@[expose, nolint defsWithUnderscore]
 def bdf1FullLLGMatrix (dt α ε : ℝ) (m : I → Fin 3 → ℝ) (L : Matrix I I ℝ) :
     Matrix (Fin 3 × I) (Fin 3 × I) ℝ :=
   bdf1DampedMatrix (ε * dt) α m L
 
 /-- Definitional unfolding of `bdf1FullLLGMatrix`. -/
 theorem bdf1FullLLGMatrix_def (dt α ε : ℝ) (m : I → Fin 3 → ℝ) (L : Matrix I I ℝ) :
-    bdf1FullLLGMatrix dt α ε m L = bdf1DampedMatrix (ε * dt) α m L :=
-  rfl
+    bdf1FullLLGMatrix dt α ε m L = bdf1DampedMatrix (ε * dt) α m L := rfl
 
 /-- Explicit right-hand side vector for the full LLG semi-implicit BDF1 linear system with lower-
 order effective field `f`. -/
+@[expose, nolint defsWithUnderscore]
 def bdf1FullLLGRhs (dt α : ℝ) (m f : I → Fin 3 → ℝ) : Fin 3 × I → ℝ :=
   toVecField fun i ↦ m i - dt • (m i ⨯₃ f i) - (α * dt) • (m i ⨯₃ (m i ⨯₃ f i))
 
@@ -827,6 +796,161 @@ private lemma isUnit_of_le_dotProduct_mulVec {n : Type*} [Fintype n] [DecidableE
     exact sub_eq_zero.mp ((dotProduct_self_eq_zero_iff (x - y)).mp h0)
   exact Matrix.mulVec_injective_iff_isUnit.mp hinj
 
+private lemma posSemidef_mulVec_eq_zero {K : Type*} [Fintype K]
+    {P : Matrix K K ℝ} (hP : P.PosSemidef) {v : K → ℝ}
+    (hv : dotProduct v (P *ᵥ v) = 0) : P *ᵥ v = 0 := by
+  classical
+  set w := P *ᵥ v
+  have hsym : P.IsSymm := isHermitian_iff_isSymm.mp hP.1
+  by_contra hw0
+  obtain ⟨k, hk⟩ := Function.ne_iff.mp hw0
+  have hww : 0 < dotProduct w w :=
+    Finset.sum_pos' (fun i _ ↦ mul_self_nonneg (w i)) ⟨k, Finset.mem_univ k, mul_self_pos.mpr hk⟩
+  have hPw : 0 ≤ dotProduct w (P *ᵥ w) := by simpa using hP.dotProduct_mulVec_nonneg w
+  let t : ℝ := -(dotProduct w w) / (dotProduct w (P *ᵥ w) + 1)
+  have hden : 0 < dotProduct w (P *ᵥ w) + 1 := by linarith
+  have hnn : 0 ≤ dotProduct (v + t • w) (P *ᵥ (v + t • w)) := by
+    simpa using hP.dotProduct_mulVec_nonneg (v + t • w)
+  have hvPw : dotProduct v (P *ᵥ w) = dotProduct w w := by
+    rw [dotProduct_mulVec, ← hsym.eq, vecMul_transpose, dotProduct_comm]
+  have hwPv : dotProduct w (P *ᵥ v) = dotProduct w w := rfl
+  have hv0 : dotProduct v (P *ᵥ v) = 0 := hv
+  have hexp : dotProduct (v + t • w) (P *ᵥ (v + t • w)) =
+      2 * t * dotProduct w w + t ^ 2 * dotProduct w (P *ᵥ w) := by
+    rw [mulVec_add, mulVec_smul, add_dotProduct, dotProduct_add, dotProduct_add]
+    simp only [smul_dotProduct, dotProduct_smul, smul_eq_mul, hv0, hvPw, hwPv]; ring
+  rw [hexp] at hnn
+  have hneg : 2 * t * dotProduct w w + t ^ 2 * dotProduct w (P *ᵥ w) < 0 := by
+    have hfac : 2 * t * dotProduct w w + t ^ 2 * dotProduct w (P *ᵥ w) =
+        -(dotProduct w w) ^ 2 * (dotProduct w (P *ᵥ w) + 2) / (dotProduct w (P *ᵥ w) + 1) ^ 2 := by
+      dsimp [t]; field_simp [hden.ne']; ring
+    rw [hfac]; exact div_neg_of_neg_of_pos (by nlinarith [sq_pos_of_pos hww]) (sq_pos_of_pos hden)
+  linarith
+
+/-- **Unconditional invertibility for arbitrary spatially varying magnetization (damped BDF1)**:
+for any `m : I → Fin 3 → ℝ`, negative semidefinite symmetric `L` (`(-L).PosSemidef`), and
+`0 ≤ α * dt`, `bdf1DampedMatrix dt α m L` is invertible (`IsUnit`). -/
+theorem isUnit_bdf1DampedMatrix {dt α : ℝ} (hαdt : 0 ≤ α * dt) (m : I → Fin 3 → ℝ)
+    {L : Matrix I I ℝ} (hL : (-L).PosSemidef) :
+    IsUnit (bdf1DampedMatrix dt α m L) := by
+  refine Matrix.mulVec_injective_iff_isUnit.mp fun x y hxy ↦ ?_
+  set v := x - y
+  have hv : bdf1DampedMatrix dt α m L *ᵥ v = 0 := by rw [mulVec_sub, hxy, sub_self]
+  set M := discreteCrossMatrix m; set B := blockLaplacian L
+  have hdef : bdf1DampedMatrix dt α m L = 1 + dt • (M * B) + (α * dt) • (M * M * B) := rfl
+  have hB : (-B).PosSemidef := by
+    change (-blockLaplacian L).PosSemidef
+    rw [← blockLaplacian_neg L]; exact posSemidef_blockLaplacian hL
+  have hskew : ∀ w : Fin 3 × I → ℝ, dotProduct w (M *ᵥ w) = 0 := fun w ↦ by
+    have h : dotProduct w (M *ᵥ w) = -dotProduct w (M *ᵥ w) := by
+      calc dotProduct w (M *ᵥ w)
+          = dotProduct (w ᵥ* M) w := dotProduct_mulVec _ _ _
+        _ = dotProduct (w ᵥ* (-Mᵀ)) w := by rw [transpose_discreteCrossMatrix, neg_neg]
+        _ = -dotProduct (M *ᵥ w) w := by rw [vecMul_neg, vecMul_transpose, neg_dotProduct]
+        _ = -dotProduct w (M *ᵥ w) := by rw [dotProduct_comm]
+    linarith
+  have hpair : dotProduct ((-B) *ᵥ v) (bdf1DampedMatrix dt α m L *ᵥ v) = 0 := by
+    rw [hv, dotProduct_zero]
+  have h1 : dotProduct ((-B) *ᵥ v) v = dotProduct v ((-B) *ᵥ v) := dotProduct_comm _ _
+  have h2 : dotProduct ((-B) *ᵥ v) (M *ᵥ (B *ᵥ v)) = 0 := by
+    rw [neg_mulVec, neg_dotProduct, hskew, neg_zero]
+  have h3 : dotProduct ((-B) *ᵥ v) ((M * M) *ᵥ (B *ᵥ v)) =
+      dotProduct (B *ᵥ v) ((-(M * M)) *ᵥ (B *ᵥ v)) := by
+    rw [neg_mulVec, neg_dotProduct, neg_mulVec, dotProduct_neg]
+  rw [hdef, add_mulVec, add_mulVec, one_mulVec, smul_mulVec, smul_mulVec,
+    ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_add, dotProduct_add,
+    dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul, h1, h2, mul_zero, add_zero,
+    h3] at hpair
+  have ht1 : 0 ≤ dotProduct v ((-B) *ᵥ v) := by simpa using hB.dotProduct_mulVec_nonneg v
+  have ht2 : 0 ≤ (α * dt) * dotProduct (B *ᵥ v) ((-(M * M)) *ᵥ (B *ᵥ v)) :=
+    mul_nonneg hαdt (by
+      simpa using (posSemidef_neg_discreteCrossMatrix_sq m).dotProduct_mulVec_nonneg (B *ᵥ v))
+  have hBv0 : B *ᵥ v = 0 := by
+    have hnegB := posSemidef_mulVec_eq_zero hB (by linarith)
+    rw [neg_mulVec, neg_eq_zero] at hnegB; exact hnegB
+  have hv0 : v = 0 := by
+    rw [hdef, add_mulVec, add_mulVec, one_mulVec, smul_mulVec, smul_mulVec,
+      ← mulVec_mulVec, ← mulVec_mulVec,
+      hBv0, mulVec_zero, mulVec_zero, smul_zero, smul_zero, add_zero, add_zero] at hv
+    exact hv
+  exact sub_eq_zero.mp hv0
+
+/-- **Unconditional invertibility for arbitrary spatially varying magnetization
+(undamped BDF1)**. -/
+theorem isUnit_bdf1UndampedMatrix (dt : ℝ) (m : I → Fin 3 → ℝ)
+    {L : Matrix I I ℝ} (hL : (-L).PosSemidef) :
+    IsUnit (bdf1UndampedMatrix dt m L) := by
+  simpa only [bdf1DampedMatrix_zero_damping] using
+    isUnit_bdf1DampedMatrix (dt := dt) (α := 0) (by simp) m hL
+
+/-- **Unconditional invertibility for arbitrary spatially varying magnetization
+(full LLG BDF1)**. -/
+theorem isUnit_bdf1FullLLGMatrix {dt α ε : ℝ} (hαεdt : 0 ≤ α * (ε * dt)) (m : I → Fin 3 → ℝ)
+    {L : Matrix I I ℝ} (hL : (-L).PosSemidef) :
+    IsUnit (bdf1FullLLGMatrix dt α ε m L) :=
+  isUnit_bdf1DampedMatrix hαεdt m hL
+
+/-- **Exact quadratic-form commutator identity** for arbitrary `m` and symmetric `L`:
+`2 * v ⬝ᵥ (A *ᵥ v) = 2 * (v ⬝ᵥ v) + dt * v ⬝ᵥ ([M, B] *ᵥ v)`. -/
+theorem two_mul_dotProduct_bdf1UndampedMatrix_mulVec (dt : ℝ) (m : I → Fin 3 → ℝ)
+    {L : Matrix I I ℝ} (hL : L.IsSymm) (v : Fin 3 × I → ℝ) :
+    2 * dotProduct v (bdf1UndampedMatrix dt m L *ᵥ v) =
+      2 * dotProduct v v +
+        dt * dotProduct v ((discreteCrossMatrix m * blockLaplacian L -
+          blockLaplacian L * discreteCrossMatrix m) *ᵥ v) := by
+  set A := bdf1UndampedMatrix dt m L
+  have hT : dotProduct v (Aᵀ *ᵥ v) = dotProduct v (A *ᵥ v) := by
+    rw [dotProduct_mulVec, vecMul_transpose, dotProduct_comm]
+  have hsum : dotProduct v ((A + Aᵀ) *ᵥ v) = 2 * dotProduct v (A *ᵥ v) := by
+    rw [add_mulVec, dotProduct_add, hT]; ring
+  rw [← hsum, bdf1UndampedMatrix_add_transpose dt m hL, add_mulVec, smul_mulVec, smul_mulVec,
+    one_mulVec, dotProduct_add, dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul]
+
+/-- **General-`m` coercivity from a commutator quadratic-form bound** for undamped BDF1:
+if `|v ⬝ᵥ ([M, B] *ᵥ v)| ≤ C * (v ⬝ᵥ v)`, then `A` is `(1 - |dt| * C / 2)`-coercive. -/
+theorem le_dotProduct_bdf1UndampedMatrix_mulVec_of_commutator_bound (dt : ℝ) (m : I → Fin 3 → ℝ)
+    {L : Matrix I I ℝ} (hL : L.IsSymm) {C : ℝ}
+    (hcomm : ∀ v : Fin 3 × I → ℝ,
+      |dotProduct v ((discreteCrossMatrix m * blockLaplacian L -
+        blockLaplacian L * discreteCrossMatrix m) *ᵥ v)| ≤ C * dotProduct v v)
+    (v : Fin 3 × I → ℝ) :
+    (1 - |dt| * C / 2) * dotProduct v v ≤ dotProduct v (bdf1UndampedMatrix dt m L *ᵥ v) := by
+  have h := two_mul_dotProduct_bdf1UndampedMatrix_mulVec dt m hL v
+  have h1 : -( |dt| * (C * dotProduct v v)) ≤
+      dt * dotProduct v ((discreteCrossMatrix m * blockLaplacian L -
+        blockLaplacian L * discreteCrossMatrix m) *ᵥ v) := by
+    have habs : |dt * dotProduct v ((discreteCrossMatrix m * blockLaplacian L -
+        blockLaplacian L * discreteCrossMatrix m) *ᵥ v)| ≤ |dt| * (C * dotProduct v v) := by
+      rw [abs_mul]; exact mul_le_mul_of_nonneg_left (hcomm v) (abs_nonneg dt)
+    exact (abs_le.mp habs).1
+  linarith
+
+/-- **General adjoint fixed-point identity** for arbitrary `dt, α, m, L`:
+`(bdf1DampedMatrix dt α m L)ᵀ *ᵥ toVecField m = toVecField m`. -/
+theorem bdf1DampedMatrix_transpose_mulVec_toVecField (dt α : ℝ) (m : I → Fin 3 → ℝ)
+    (L : Matrix I I ℝ) :
+    (bdf1DampedMatrix dt α m L)ᵀ *ᵥ toVecField m = toVecField m := by
+  set M := discreteCrossMatrix m; set B := blockLaplacian L
+  have hdef : bdf1DampedMatrix dt α m L = 1 + dt • (M * B) + (α * dt) • (M * M * B) := rfl
+  have hMm : M *ᵥ toVecField m = 0 := by
+    rw [discreteCrossMatrix_mulVec_toVecField]; ext ⟨c, i⟩; simp [toVecField_apply, cross_self]
+  have hM2T : (M * M)ᵀ = M * M := by
+    rw [transpose_mul, transpose_discreteCrossMatrix, neg_mul, mul_neg, neg_neg]
+  have hT : (bdf1DampedMatrix dt α m L)ᵀ =
+      1 - dt • (Bᵀ * M) + (α * dt) • (Bᵀ * (M * M)) := by
+    rw [hdef, transpose_add, transpose_add, transpose_one, transpose_smul, transpose_smul,
+      transpose_mul M B, transpose_mul (M * M) B, hM2T, transpose_discreteCrossMatrix, mul_neg,
+      smul_neg, ← sub_eq_add_neg]
+  rw [hT, add_mulVec, sub_mulVec, one_mulVec, smul_mulVec, smul_mulVec,
+    ← mulVec_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, hMm, mulVec_zero, mulVec_zero, mulVec_zero,
+    smul_zero, smul_zero, sub_zero, add_zero]
+
+/-- **General adjoint fixed-point identity** for the full LLG BDF1 matrix. -/
+theorem bdf1FullLLGMatrix_transpose_mulVec_toVecField (dt α ε : ℝ) (m : I → Fin 3 → ℝ)
+    (L : Matrix I I ℝ) :
+    (bdf1FullLLGMatrix dt α ε m L)ᵀ *ᵥ toVecField m = toVecField m :=
+  bdf1DampedMatrix_transpose_mulVec_toVecField (ε * dt) α m L
+
 /-- **Unconditional invertibility** of the undamped BDF1 matrix for spatially constant `m₀` and
 any symmetric discrete Laplacian `L` (for every `dt : ℝ`). -/
 theorem isUnit_bdf1UndampedMatrix_const (dt : ℝ) (m₀ : Fin 3 → ℝ)
@@ -968,49 +1092,34 @@ private lemma bdf1DampedMatrix_map_ofReal (dt α : ℝ) (m : I → Fin 3 → ℝ
       ((α * dt : ℝ) : ℂ) •
         ((discreteCrossMatrix m).map Complex.ofReal *
           (discreteCrossMatrix m).map Complex.ofReal * (blockLaplacian L).map Complex.ofReal) := by
+  have hmul : ∀ A B : Matrix (Fin 3 × I) (Fin 3 × I) ℝ,
+      (A * B).map Complex.ofReal = A.map Complex.ofReal * B.map Complex.ofReal := fun A B ↦ by
+    ext p q; simp [Matrix.mul_apply, Complex.ofReal_sum, Complex.ofReal_mul]
   ext ⟨c₁, i⟩ ⟨c₂, j⟩
   have h1 : ((1 : Matrix (Fin 3 × I) (Fin 3 × I) ℝ) (c₁, i) (c₂, j) : ℂ) =
       (1 : Matrix (Fin 3 × I) (Fin 3 × I) ℂ) (c₁, i) (c₂, j) := by
-    simp only [Matrix.one_apply]
-    split_ifs <;> simp
-  have hmul : ∀ A B : Matrix (Fin 3 × I) (Fin 3 × I) ℝ,
-      ((A * B) (c₁, i) (c₂, j) : ℂ) =
-        (A.map Complex.ofReal * B.map Complex.ofReal) (c₁, i) (c₂, j) := fun A B ↦ by
-    simp [Matrix.mul_apply, Complex.ofReal_sum, Complex.ofReal_mul]
-  have hmul3 : ∀ A B C : Matrix (Fin 3 × I) (Fin 3 × I) ℝ,
-      ((A * B * C) (c₁, i) (c₂, j) : ℂ) =
-        (A.map Complex.ofReal * B.map Complex.ofReal * C.map Complex.ofReal)
-          (c₁, i) (c₂, j) := fun A B C ↦ by
-    rw [hmul (A * B) C]
-    have hAB : (A * B).map Complex.ofReal = A.map Complex.ofReal * B.map Complex.ofReal := by
-      ext p q
-      simp [Matrix.mul_apply, Complex.ofReal_sum, Complex.ofReal_mul]
-    rw [hAB]
-  simp only [bdf1DampedMatrix_def, Matrix.map_apply, Matrix.add_apply, Matrix.smul_apply,
-    smul_eq_mul, Complex.ofReal_add, Complex.ofReal_mul]
-  rw [h1, hmul, hmul3]
+    simp only [Matrix.one_apply]; split_ifs <;> simp
+  simp only [bdf1DampedMatrix_def, add_assoc, Matrix.map_apply, Matrix.add_apply,
+    Matrix.smul_apply, smul_eq_mul, Complex.ofReal_add, Complex.ofReal_mul]
+  have h2 := congrFun (congrFun (hmul (discreteCrossMatrix m) (blockLaplacian L)) (c₁, i)) (c₂, j)
+  have h3 : (((discreteCrossMatrix m * discreteCrossMatrix m * blockLaplacian L) (c₁, i) (c₂, j) :
+      ℝ) : ℂ) =
+      ((discreteCrossMatrix m).map Complex.ofReal * (discreteCrossMatrix m).map Complex.ofReal *
+        (blockLaplacian L).map Complex.ofReal) (c₁, i) (c₂, j) := by
+    rw [← hmul, ← hmul]; rfl
+  simp only [Matrix.map_apply] at h2; rw [h1, h2, h3]
 
 private lemma cross_double_orth {m₀ e₁ : Fin 3 → ℝ}
     (hm₀ : dotProduct m₀ m₀ = 1) (horth : dotProduct m₀ e₁ = 0) :
     m₀ ⨯₃ (m₀ ⨯₃ e₁) = -e₁ := by
-  ext c
   have hm : m₀ 0 * m₀ 0 + m₀ 1 * m₀ 1 + m₀ 2 * m₀ 2 = 1 := by
     simpa [dotProduct, Fin.sum_univ_three] using hm₀
   have ho : m₀ 0 * e₁ 0 + m₀ 1 * e₁ 1 + m₀ 2 * e₁ 2 = 0 := by
     simpa [dotProduct, Fin.sum_univ_three] using horth
-  have h0 : (m₀ ⨯₃ (m₀ ⨯₃ e₁)) 0 = m₀ 0 * (m₀ 0 * e₁ 0 + m₀ 1 * e₁ 1 + m₀ 2 * e₁ 2) -
-      (m₀ 0 * m₀ 0 + m₀ 1 * m₀ 1 + m₀ 2 * m₀ 2) * e₁ 0 := by simp [cross_apply]; ring
-  have h1 : (m₀ ⨯₃ (m₀ ⨯₃ e₁)) 1 = m₀ 1 * (m₀ 0 * e₁ 0 + m₀ 1 * e₁ 1 + m₀ 2 * e₁ 2) -
-      (m₀ 0 * m₀ 0 + m₀ 1 * m₀ 1 + m₀ 2 * m₀ 2) * e₁ 1 := by simp [cross_apply]; ring
-  have h2 : (m₀ ⨯₃ (m₀ ⨯₃ e₁)) 2 = m₀ 2 * (m₀ 0 * e₁ 0 + m₀ 1 * e₁ 1 + m₀ 2 * e₁ 2) -
-      (m₀ 0 * m₀ 0 + m₀ 1 * m₀ 1 + m₀ 2 * m₀ 2) * e₁ 2 := by simp [cross_apply]; ring
-  fin_cases c
-  · change (m₀ ⨯₃ (m₀ ⨯₃ e₁)) 0 = -e₁ 0
-    rw [h0, ho, hm]; ring
-  · change (m₀ ⨯₃ (m₀ ⨯₃ e₁)) 1 = -e₁ 1
-    rw [h1, ho, hm]; ring
-  · change (m₀ ⨯₃ (m₀ ⨯₃ e₁)) 2 = -e₁ 2
-    rw [h2, ho, hm]; ring
+  ext c; fin_cases c <;> simp [cross_apply]
+  · linear_combination m₀ 0 * ho - e₁ 0 * hm
+  · linear_combination m₀ 1 * ho - e₁ 1 * hm
+  · linear_combination m₀ 2 * ho - e₁ 2 * hm
 
 private lemma hasEigenvalue_bdf1DampedMatrix_const_signed (dt α : ℝ) (s : ℝ) (hs : s = 1 ∨ s = -1)
     {m₀ e₁ : Fin 3 → ℝ} (hm₀ : dotProduct m₀ m₀ = 1) (he₁ : e₁ ≠ 0)
@@ -1025,23 +1134,19 @@ private lemma hasEigenvalue_bdf1DampedMatrix_const_signed (dt α : ℝ) (s : ℝ
   have hs2 : (s : ℂ) * (s : ℂ) = 1 := by rcases hs with rfl | rfl <;> norm_num
   have hcv : (TauCeti.crossProductMatrix ℝ m₀).map Complex.ofReal *ᵥ v =
       ((s : ℂ) * Complex.I) • v := by
-    rw [cross_mulVec_complex m₀ e₁ ((-s) • e₂) v (fun _ ↦ rfl)]
-    ext c
+    rw [cross_mulVec_complex m₀ e₁ ((-s) • e₂) v (fun _ ↦ rfl)]; ext c
     have hdbl : m₀ ⨯₃ ((-s) • e₂) = s • e₁ := by
       rw [map_smul, cross_double_orth hm₀ horth, smul_neg, neg_smul, neg_neg]
     have hc : (m₀ ⨯₃ ((-s) • e₂)) c = s * e₁ c := congrFun hdbl c
     simp only [e₂, v, hc, Pi.smul_apply, smul_eq_mul, Complex.ofReal_mul, Complex.ofReal_neg]
     calc (e₂ c : ℂ) + Complex.I * ((s : ℂ) * (e₁ c : ℂ))
-        = (e₂ c : ℂ) * ((s : ℂ) * (s : ℂ)) +
-            Complex.I * ((s : ℂ) * (e₁ c : ℂ)) := by rw [hs2]; ring
+        = (e₂ c : ℂ) * ((s : ℂ) * (s : ℂ)) + Complex.I * ((s : ℂ) * (e₁ c : ℂ)) := by
+            rw [hs2]; ring
       _ = (s : ℂ) * Complex.I * ((e₁ c : ℂ) + Complex.I * (-(s : ℂ) * (e₂ c : ℂ))) := by
             ring_nf; simp [Complex.I_sq]
   have hz0 : z ≠ 0 := by
-    intro h0
-    obtain ⟨c, hc⟩ : ∃ c, e₁ c ≠ 0 := Function.ne_iff.mp he₁
-    obtain ⟨i, hi⟩ : ∃ i, w i ≠ 0 := Function.ne_iff.mp hw0
-    have hci : v c * (w i : ℂ) = 0 := congrFun h0 (c, i)
-    rcases mul_eq_zero.mp hci with hv | hwi
+    intro h0; obtain ⟨c, hc⟩ := Function.ne_iff.mp he₁; obtain ⟨i, hi⟩ := Function.ne_iff.mp hw0
+    rcases mul_eq_zero.mp (congrFun h0 (c, i)) with hv | hwi
     · have hre : ((e₁ c : ℂ) + Complex.I * (((-s) • e₂) c : ℂ)).re = 0 := by
         simpa only [v, Complex.zero_re] using congrArg Complex.re hv
       simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
@@ -1053,8 +1158,7 @@ private lemma hasEigenvalue_bdf1DampedMatrix_const_signed (dt α : ℝ) (s : ℝ
     ← mulVec_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, blockLaplacian_map_mulVec_sep L hw v,
     mulVec_smul, mulVec_smul, discreteCrossMatrix_const_map_mulVec_sep m₀ w v, hcv]
   have hIv : (fun p : Fin 3 × I ↦ (((s : ℂ) * Complex.I) • v) p.1 * (w p.2 : ℂ)) =
-      ((s : ℂ) * Complex.I) • z := by
-    ext ⟨c, i⟩; simp [z, mul_assoc]
+      ((s : ℂ) * Complex.I) • z := by ext ⟨c, i⟩; simp [z, mul_assoc]
   rw [hIv, mulVec_smul, discreteCrossMatrix_const_map_mulVec_sep m₀ w v, hcv, hIv]
   ext ⟨c, i⟩
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Complex.ofReal_sub, Complex.ofReal_one,
@@ -1069,10 +1173,8 @@ private lemma hasEigenvalue_bdf1DampedMatrix_const_signed (dt α : ℝ) (s : ℝ
           (s : ℂ) * Complex.I * ((dt : ℂ) * (lam : ℂ))) * z (c, i) := by
           rw [hs2, Complex.I_mul_I]; ring
 
-/-- **Exact complex eigenpair (upper conjugate branch)** of `bdf1DampedMatrix dt α (fun _ ↦ m₀) L`:
-for any unit `m₀`, unit `e₁ ⊥ m₀`, and real eigenpair `L *ᵥ w = lam • w` (`w ≠ 0`), the complex
-mode `(e₁ - i (m₀ × e₁)) ⊗ w` is an eigenvector with eigenvalue
-`(1 - α * dt * lam) + i * (dt * lam)`. -/
+/-- **Exact complex eigenpair (upper conjugate branch)** of
+`bdf1DampedMatrix dt α (fun _ ↦ m₀) L`. -/
 theorem hasEigenvalue_bdf1DampedMatrix_const_plus (dt α : ℝ)
     {m₀ e₁ : Fin 3 → ℝ} (hm₀ : dotProduct m₀ m₀ = 1) (he₁ : e₁ ≠ 0)
     (horth : dotProduct m₀ e₁ = 0)
@@ -1082,9 +1184,8 @@ theorem hasEigenvalue_bdf1DampedMatrix_const_plus (dt α : ℝ)
       (((1 - α * dt * lam : ℝ) : ℂ) + Complex.I * ((dt * lam : ℝ) : ℂ)) := by
   simpa using hasEigenvalue_bdf1DampedMatrix_const_signed dt α 1 (Or.inl rfl) hm₀ he₁ horth hw hw0
 
-/-- **Exact complex eigenpair (lower conjugate branch)** of `bdf1DampedMatrix dt α (fun _ ↦ m₀) L`:
-the complex mode `(e₁ + i (m₀ × e₁)) ⊗ w` is an eigenvector with eigenvalue
-`(1 - α * dt * lam) - i * (dt * lam)`. -/
+/-- **Exact complex eigenpair (lower conjugate branch)** of
+`bdf1DampedMatrix dt α (fun _ ↦ m₀) L`. -/
 theorem hasEigenvalue_bdf1DampedMatrix_const_minus (dt α : ℝ)
     {m₀ e₁ : Fin 3 → ℝ} (hm₀ : dotProduct m₀ m₀ = 1) (he₁ : e₁ ≠ 0)
     (horth : dotProduct m₀ e₁ = 0)
@@ -1095,8 +1196,7 @@ theorem hasEigenvalue_bdf1DampedMatrix_const_minus (dt α : ℝ)
   simpa [sub_eq_add_neg, mul_comm, mul_assoc] using
     hasEigenvalue_bdf1DampedMatrix_const_signed dt α (-1) (Or.inr rfl) hm₀ he₁ horth hw hw0
 
-/-- Along the magnetization direction `m₀`, every real eigenpair of `L` yields the real eigenvalue
-`1` for `bdf1DampedMatrix dt α (fun _ ↦ m₀) L`. -/
+/-- Along the magnetization direction `m₀`, every real eigenpair of `L` yields eigenvalue `1`. -/
 theorem hasEigenvalue_bdf1DampedMatrix_const_one (dt α : ℝ)
     {m₀ : Fin 3 → ℝ} (hm₀ : m₀ ≠ 0)
     {L : Matrix I I ℝ} {w : I → ℝ} {lam : ℝ} (hw : L *ᵥ w = lam • w) (hw0 : w ≠ 0) :
@@ -1106,38 +1206,28 @@ theorem hasEigenvalue_bdf1DampedMatrix_const_one (dt α : ℝ)
   set z : Fin 3 × I → ℂ := fun p ↦ v p.1 * (w p.2 : ℂ)
   have hcv : (TauCeti.crossProductMatrix ℝ m₀).map Complex.ofReal *ᵥ v = 0 := by
     have hv : ∀ c, v c = (m₀ c : ℂ) + Complex.I * ((0 : Fin 3 → ℝ) c : ℂ) := fun c ↦ by simp [v]
-    rw [cross_mulVec_complex m₀ m₀ 0 v hv]
-    ext c
-    simp [cross_self]
+    rw [cross_mulVec_complex m₀ m₀ 0 v hv]; ext c; simp [cross_self]
   have hz0 : z ≠ 0 := by
-    intro h0
-    obtain ⟨c, hc⟩ : ∃ c, m₀ c ≠ 0 := Function.ne_iff.mp hm₀
-    obtain ⟨i, hi⟩ : ∃ i, w i ≠ 0 := Function.ne_iff.mp hw0
-    have hci : (m₀ c : ℂ) * (w i : ℂ) = 0 := congrFun h0 (c, i)
-    rcases mul_eq_zero.mp hci with hmc | hwi
+    intro h0; obtain ⟨c, hc⟩ := Function.ne_iff.mp hm₀; obtain ⟨i, hi⟩ := Function.ne_iff.mp hw0
+    rcases mul_eq_zero.mp (congrFun h0 (c, i)) with hmc | hwi
     · exact hc (Complex.ofReal_eq_zero.mp hmc)
     · exact hi (Complex.ofReal_eq_zero.mp hwi)
   refine hasEigenvalue_of_mulVec_eq _ _ z hz0 ?_
   rw [bdf1DampedMatrix_map_ofReal, add_mulVec, add_mulVec, one_mulVec, smul_mulVec, smul_mulVec,
     ← mulVec_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, blockLaplacian_map_mulVec_sep L hw v,
     mulVec_smul, mulVec_smul, discreteCrossMatrix_const_map_mulVec_sep m₀ w v, hcv]
-  have h0v : (fun p : Fin 3 × I ↦ (0 : Fin 3 → ℂ) p.1 * (w p.2 : ℂ)) = 0 := by
-    ext ⟨c, i⟩; simp
+  have h0v : (fun p : Fin 3 × I ↦ (0 : Fin 3 → ℂ) p.1 * (w p.2 : ℂ)) = 0 := by ext ⟨c, i⟩; simp
   rw [h0v, mulVec_zero, smul_zero, smul_zero, smul_zero, add_zero, add_zero, one_smul]
 
 private lemma exists_nonzero_orth (m₀ : Fin 3 → ℝ) :
     ∃ e₁ : Fin 3 → ℝ, e₁ ≠ 0 ∧ dotProduct m₀ e₁ = 0 := by
   by_cases h0 : m₀ 0 = 0
-  · refine ⟨![1, 0, 0], ?_, ?_⟩
-    · intro h; have := congrFun h 0; norm_num at this
-    · simp [dotProduct, Fin.sum_univ_three, h0]
-  · refine ⟨![-m₀ 1, m₀ 0, 0], ?_, ?_⟩
-    · intro h; have := congrFun h 1; simp [h0] at this
-    · simp [dotProduct, Fin.sum_univ_three]; ring
+  · exact ⟨![1, 0, 0], fun h ↦ by have := congrFun h 0; norm_num at this,
+      by simp [dotProduct, Fin.sum_univ_three, h0]⟩
+  · exact ⟨![-m₀ 1, m₀ 0, 0], fun h ↦ by have := congrFun h 1; simp [h0] at this,
+      by simp [dotProduct, Fin.sum_univ_three]; ring⟩
 
-/-- **Non-real complex eigenvalue theorem for damped BDF1**: whenever `m₀` is a unit vector,
-`dt ≠ 0`, and `L` has a nonzero real eigenvalue `lam ≠ 0`, `bdf1DampedMatrix dt α (fun _ ↦ m₀) L`
-possesses a complex eigenvalue `μ` with `μ.re = 1 - α * dt * lam` and `μ.im = dt * lam ≠ 0`. -/
+/-- **Non-real complex eigenvalue theorem for damped BDF1**. -/
 theorem exists_nonreal_eigenvalue_bdf1DampedMatrix_const {dt : ℝ} (hdt : dt ≠ 0) (α : ℝ)
     {m₀ : Fin 3 → ℝ} (hm₀ : dotProduct m₀ m₀ = 1)
     {L : Matrix I I ℝ} {w : I → ℝ} {lam : ℝ} (hw : L *ᵥ w = lam • w) (hw0 : w ≠ 0)
@@ -1147,16 +1237,11 @@ theorem exists_nonreal_eigenvalue_bdf1DampedMatrix_const {dt : ℝ} (hdt : dt �
         (Matrix.toLin' ((bdf1DampedMatrix dt α (fun _ : I ↦ m₀) L).map Complex.ofReal)) μ ∧
       μ.re = 1 - α * dt * lam ∧ μ.im ≠ 0 := by
   obtain ⟨e₁, he₁, horth⟩ := exists_nonzero_orth m₀
-  refine ⟨((1 - α * dt * lam : ℝ) : ℂ) + Complex.I * ((dt * lam : ℝ) : ℂ),
-    hasEigenvalue_bdf1DampedMatrix_const_plus dt α hm₀ he₁ horth hw hw0, ?_, ?_⟩
-  · simp
-  · simp [mul_ne_zero hdt hlam]
+  exact ⟨((1 - α * dt * lam : ℝ) : ℂ) + Complex.I * ((dt * lam : ℝ) : ℂ),
+    hasEigenvalue_bdf1DampedMatrix_const_plus dt α hm₀ he₁ horth hw hw0,
+    by simp, by simp [mul_ne_zero hdt hlam]⟩
 
-/-- **Non-real complex eigenvalue theorem for undamped BDF1**: whenever `m₀` is a unit vector,
-`dt ≠ 0`, and `L` has a nonzero real eigenvalue `lam ≠ 0`, `bdf1UndampedMatrix dt (fun _ ↦ m₀) L`
-has a complex eigenvalue `μ = 1 + i (dt * lam)` with real part `1` and nonzero imaginary part
-`dt * lam ≠ 0` (directly refuting the prose claim that all eigenvalues lie on the negative real
-axis). -/
+/-- **Non-real complex eigenvalue theorem for undamped BDF1**. -/
 theorem exists_nonreal_eigenvalue_bdf1UndampedMatrix_const {dt : ℝ} (hdt : dt ≠ 0)
     {m₀ : Fin 3 → ℝ} (hm₀ : dotProduct m₀ m₀ = 1)
     {L : Matrix I I ℝ} {w : I → ℝ} {lam : ℝ} (hw : L *ᵥ w = lam • w) (hw0 : w ≠ 0)
@@ -1168,10 +1253,47 @@ theorem exists_nonreal_eigenvalue_bdf1UndampedMatrix_const {dt : ℝ} (hdt : dt 
   obtain ⟨e₁, he₁, horth⟩ := exists_nonzero_orth m₀
   have heig := hasEigenvalue_bdf1DampedMatrix_const_plus dt 0 hm₀ he₁ horth hw hw0
   rw [bdf1DampedMatrix_zero_damping] at heig
-  refine ⟨((1 - 0 * dt * lam : ℝ) : ℂ) + Complex.I * ((dt * lam : ℝ) : ℂ), heig, ?_, ?_, ?_⟩
-  · simp
-  · simp
-  · simp [mul_ne_zero hdt hlam]
+  exact ⟨((1 - 0 * dt * lam : ℝ) : ℂ) + Complex.I * ((dt * lam : ℝ) : ℂ), heig,
+    by simp, by simp, by simp [mul_ne_zero hdt hlam]⟩
+
+/-- For any `dt, α : ℝ`, any nonzero magnetization `m : I → Fin 3 → ℝ` (possibly spatially
+varying), and any `L : Matrix I I ℝ`, `1` is a complex eigenvalue of `bdf1DampedMatrix dt α m L`
+(via the adjoint fixed point `(bdf1DampedMatrix dt α m L)ᵀ *ᵥ toVecField m = toVecField m`). -/
+theorem hasEigenvalue_one_bdf1DampedMatrix (dt α : ℝ) {m : I → Fin 3 → ℝ} (hm : m ≠ 0)
+    (L : Matrix I I ℝ) :
+    Module.End.HasEigenvalue
+      (Matrix.toLin' ((bdf1DampedMatrix dt α m L).map Complex.ofReal)) 1 := by
+  set A := (bdf1DampedMatrix dt α m L).map Complex.ofReal
+  have hT_real : ((bdf1DampedMatrix dt α m L)ᵀ - 1) *ᵥ toVecField m = 0 := by
+    rw [sub_mulVec, bdf1DampedMatrix_transpose_mulVec_toVecField, one_mulVec, sub_self]
+  let zT : Fin 3 × I → ℂ := fun p ↦ (toVecField m p : ℂ)
+  have hzT0 : zT ≠ 0 := by
+    intro h0
+    obtain ⟨i, hi⟩ := Function.ne_iff.mp hm
+    obtain ⟨c, hc⟩ := Function.ne_iff.mp hi
+    exact hc (Complex.ofReal_eq_zero.mp (congrFun h0 (c, i)))
+  have hzT : (A - 1)ᵀ *ᵥ zT = 0 := by
+    ext p
+    have hp : (((bdf1DampedMatrix dt α m L)ᵀ - 1) *ᵥ toVecField m) p = 0 := congrFun hT_real p
+    calc ((A - 1)ᵀ *ᵥ zT) p
+        = ∑ q : Fin 3 × I,
+            ((((bdf1DampedMatrix dt α m L)ᵀ - 1) p q * toVecField m q : ℝ) : ℂ) := by
+          simp only [mulVec, dotProduct, Matrix.transpose_apply, Matrix.sub_apply, Matrix.map_apply,
+            Matrix.one_apply, zT, A]
+          refine Finset.sum_congr rfl fun q _ ↦ ?_
+          by_cases hpq : p = q
+          · subst hpq; simp
+          · simp [hpq, Ne.symm hpq]
+      _ = 0 := by
+          rw [← Complex.ofReal_sum]
+          change ((((bdf1DampedMatrix dt α m L)ᵀ - 1) *ᵥ toVecField m) p : ℂ) = 0
+          rw [hp, Complex.ofReal_zero]
+  have hdetT : ((A - 1)ᵀ).det = 0 := Matrix.exists_mulVec_eq_zero_iff.mp ⟨zT, hzT0, hzT⟩
+  have hdet : (A - 1).det = 0 := by rwa [← Matrix.det_transpose (A - 1)]
+  obtain ⟨z, hz0, hz⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
+  refine hasEigenvalue_of_mulVec_eq A 1 z hz0 ?_
+  rw [sub_mulVec, one_mulVec, sub_eq_zero] at hz
+  simpa only [one_smul] using hz
 
 end ComplexSpectrum
 
@@ -1179,13 +1301,10 @@ end ComplexSpectrum
 
 section ConcreteWitnesses
 
-/-- The constant unit magnetization `e₃ = ![0, 0, 1]` used in the Section 4 initial profiles. -/
 private lemma dotProduct_self_e3 : dotProduct (![0, 0, 1] : Fin 3 → ℝ) ![0, 0, 1] = 1 := by
   simp [dotProduct, Fin.sum_univ_three]
 
-/-- **Non-symmetry witness** on `Fin 2` with the discrete Neumann Laplacian `-L₂`:
-`bdf1UndampedMatrix dt (fun _ ↦ ![0, 0, 1]) (-neumannLaplacian1D 2)` is not symmetric for `dt ≠ 0`.
--/
+/-- **Non-symmetry witness** on `Fin 2` with the discrete Neumann Laplacian `-L₂`. -/
 theorem bdf1UndampedMatrix_neumann2_not_symm {dt : ℝ} (hdt : dt ≠ 0) :
     bdf1UndampedMatrix dt (fun _ : Fin 2 ↦ ![0, 0, 1]) (-Matrix.neumannLaplacian1D 2) ≠
       (bdf1UndampedMatrix dt (fun _ : Fin 2 ↦ ![0, 0, 1]) (-Matrix.neumannLaplacian1D 2))ᵀ := by
@@ -1193,19 +1312,15 @@ theorem bdf1UndampedMatrix_neumann2_not_symm {dt : ℝ} (hdt : dt ≠ 0) :
   have hentry := congrFun (congrFun hsym (0, (0 : Fin 2))) (1, (0 : Fin 2))
   simp only [Matrix.transpose_apply, bdf1UndampedMatrix_zero_one, bdf1UndampedMatrix_one_zero,
     Matrix.neg_apply, Matrix.neumannLaplacian1D_apply] at hentry
-  norm_num at hentry
-  exact hdt (by linarith)
+  norm_num at hentry; exact hdt (by linarith)
 
-/-- Unconditional invertibility of the damped BDF1 matrix on `Fin 2` with the discrete Neumann
-Laplacian `-neumannLaplacian1D 2` whenever `0 ≤ α * dt`. -/
+/-- Unconditional invertibility of damped BDF1 on `Fin 2` with `-neumannLaplacian1D 2`. -/
 theorem isUnit_bdf1DampedMatrix_neumann2 {dt α : ℝ} (hαdt : 0 ≤ α * dt) :
     IsUnit (bdf1DampedMatrix dt α (fun _ : Fin 2 ↦ ![0, 0, 1]) (-Matrix.neumannLaplacian1D 2)) := by
   refine isUnit_bdf1DampedMatrix_const hαdt ![0, 0, 1] ?_
   simpa using Matrix.posSemidef_neumannLaplacian1D 2
 
-/-- **Exact complex eigenvalues on `Fin 2` with the discrete Neumann Laplacian**:
-`bdf1UndampedMatrix dt (fun _ ↦ ![0, 0, 1]) (-neumannLaplacian1D 2)` has complex eigenvalues
-`1 ± i * (2 * dt)`, which have nonzero imaginary part whenever `dt ≠ 0`. -/
+/-- **Exact complex eigenvalues on `Fin 2` with `-neumannLaplacian1D 2`**: `1 ± i * (2 * dt)`. -/
 theorem hasEigenvalue_bdf1UndampedMatrix_neumann2 (dt : ℝ) :
     Module.End.HasEigenvalue
         (Matrix.toLin'
@@ -1220,65 +1335,66 @@ theorem hasEigenvalue_bdf1UndampedMatrix_neumann2 (dt : ℝ) :
   have hw : (-Matrix.neumannLaplacian1D 2) *ᵥ (![1, -1] : Fin 2 → ℝ) =
       (-2 : ℝ) • (![1, -1] : Fin 2 → ℝ) := by
     rw [neg_mulVec, (Matrix.neumannLaplacian1D_two_mulVec_alt).1, neg_smul]
-  have hw0 : (![1, -1] : Fin 2 → ℝ) ≠ 0 := fun h ↦ by
-    have := congrFun h 0; norm_num at this
-  have he1 : (![1, 0, 0] : Fin 3 → ℝ) ≠ 0 := fun h ↦ by
-    have := congrFun h 0; norm_num at this
+  have hw0 : (![1, -1] : Fin 2 → ℝ) ≠ 0 := fun h ↦ by have := congrFun h 0; norm_num at this
+  have he1 : (![1, 0, 0] : Fin 3 → ℝ) ≠ 0 := fun h ↦ by have := congrFun h 0; norm_num at this
   have horth : dotProduct (![0, 0, 1] : Fin 3 → ℝ) ![1, 0, 0] = 0 := by
     simp [dotProduct, Fin.sum_univ_three]
   have hm := hasEigenvalue_bdf1DampedMatrix_const_minus dt 0 dotProduct_self_e3 he1 horth hw hw0
   have hp := hasEigenvalue_bdf1DampedMatrix_const_plus dt 0 dotProduct_self_e3 he1 horth hw hw0
   rw [bdf1DampedMatrix_zero_damping] at hm hp
-  constructor
-  · convert hm using 1
-    push_cast; ring
-  · convert hp using 1
-    push_cast; ring
+  exact ⟨by convert hm using 1; push_cast; ring, by convert hp using 1; push_cast; ring⟩
 
 /-- A spatially varying unit-sphere magnetization on `Fin 2`: `m 0 = (0, 0, 1)` and
 `m 1 = (1, 0, 0)`. -/
-def nonconstUnitMag2 : Fin 2 → Fin 3 → ℝ :=
-  ![![0, 0, 1], ![1, 0, 0]]
+@[expose, nolint defsWithUnderscore]
+def nonconstUnitMag2 : Fin 2 → Fin 3 → ℝ := ![![0, 0, 1], ![1, 0, 0]]
+theorem nonconstUnitMag2_def : nonconstUnitMag2 = ![![0, 0, 1], ![1, 0, 0]] := rfl
+@[simp, grind =] theorem nonconstUnitMag2_zero : nonconstUnitMag2 0 = ![0, 0, 1] := rfl
+@[simp, grind =] theorem nonconstUnitMag2_one : nonconstUnitMag2 1 = ![1, 0, 0] := rfl
 
-/-- Definitional unfolding of `nonconstUnitMag2`. -/
-theorem nonconstUnitMag2_def : nonconstUnitMag2 = ![![0, 0, 1], ![1, 0, 0]] :=
-  rfl
-
-@[simp, grind =]
-theorem nonconstUnitMag2_zero : nonconstUnitMag2 0 = ![0, 0, 1] :=
-  rfl
-
-@[simp, grind =]
-theorem nonconstUnitMag2_one : nonconstUnitMag2 1 = ![1, 0, 0] :=
-  rfl
-
-/-- Every node of `nonconstUnitMag2` lies on the unit sphere `S²`. -/
 theorem dotProduct_self_nonconstUnitMag2 (i : Fin 2) :
     dotProduct (nonconstUnitMag2 i) (nonconstUnitMag2 i) = 1 := by
   fin_cases i <;> simp [dotProduct, Fin.sum_univ_three]
 
 /-- **Spatially varying commutator obstruction**: for `nonconstUnitMag2` on `Fin 2` with
-`-neumannLaplacian1D 2` and any `dt ≠ 0`, `A + Aᵀ ≠ 2 I` because `discreteCrossMatrix m` does not
-commute with `blockLaplacian L`. -/
+`-neumannLaplacian1D 2` and any `dt ≠ 0`, `A + Aᵀ ≠ 2 I`. -/
 theorem bdf1UndampedMatrix_nonconst_neumann2_add_transpose_ne {dt : ℝ} (hdt : dt ≠ 0) :
     bdf1UndampedMatrix dt nonconstUnitMag2 (-Matrix.neumannLaplacian1D 2) +
         (bdf1UndampedMatrix dt nonconstUnitMag2 (-Matrix.neumannLaplacian1D 2))ᵀ ≠
       (2 : ℝ) • (1 : Matrix (Fin 3 × Fin 2) (Fin 3 × Fin 2) ℝ) := by
   intro heq
-  have hsymL : (-Matrix.neumannLaplacian1D 2).IsSymm :=
-    (Matrix.isSymm_neumannLaplacian1D 2).neg
+  have hsymL : (-Matrix.neumannLaplacian1D 2).IsSymm := (Matrix.isSymm_neumannLaplacian1D 2).neg
   have hentry := congrFun (congrFun heq (0, (0 : Fin 2))) (1, (1 : Fin 2))
   rw [bdf1UndampedMatrix_add_transpose_apply dt nonconstUnitMag2 hsymL 0 1 0 1] at hentry
   simp only [TauCeti.crossProductMatrix_apply, nonconstUnitMag2_zero, nonconstUnitMag2_one,
     Matrix.neg_apply, Matrix.neumannLaplacian1D_apply, Matrix.smul_apply, Matrix.one_apply,
     smul_eq_mul] at hentry
-  norm_num at hentry
-  exact hdt (by linarith)
+  norm_num at hentry; exact hdt (by linarith)
 
-/-- **Non-real complex eigenvalue for spatially varying unit magnetization**: for
-`nonconstUnitMag2` on `Fin 2` with `-neumannLaplacian1D 2`, `1 + i * (dt * √2)` is an exact
-complex eigenvalue of `bdf1UndampedMatrix dt nonconstUnitMag2 (-neumannLaplacian1D 2)`, with
-nonzero imaginary part whenever `dt ≠ 0`. -/
+/-- **Sharpness witness for non-constant accretivity**: for spatially varying `nonconstUnitMag2`
+on `Fin 2` with `-neumannLaplacian1D 2` and any `dt > 2`, accretivity fails
+(`v ⬝ᵥ (A *ᵥ v) = 2 - dt < 0`), demonstrating that the commutator/step-size bound in
+`le_dotProduct_bdf1UndampedMatrix_mulVec_of_commutator_bound` is sharp (while `A` remains
+unconditionally invertible by `isUnit_bdf1UndampedMatrix`). -/
+theorem bdf1UndampedMatrix_nonconst_not_accretive {dt : ℝ} (hdt : 2 < dt) :
+    ∃ v : Fin 3 × Fin 2 → ℝ,
+      dotProduct v
+        (bdf1UndampedMatrix dt nonconstUnitMag2 (-Matrix.neumannLaplacian1D 2) *ᵥ v) < 0 := by
+  let v : Fin 3 × Fin 2 → ℝ := fun p ↦ if p = (0, 0) ∨ p = (1, 1) then 1 else 0
+  refine ⟨v, ?_⟩
+  have hval : dotProduct v
+      (bdf1UndampedMatrix dt nonconstUnitMag2 (-Matrix.neumannLaplacian1D 2) *ᵥ v) = 2 - dt := by
+    simp only [dotProduct, mulVec, Fintype.sum_prod_type, Fin.sum_univ_three, Fin.sum_univ_two,
+      v, bdf1UndampedMatrix_def, Matrix.add_apply, Matrix.one_apply, Matrix.smul_apply,
+      smul_eq_mul, discreteCrossMatrix_mul_blockLaplacian_apply,
+      TauCeti.crossProductMatrix_apply, nonconstUnitMag2_zero, nonconstUnitMag2_one,
+      Matrix.neg_apply, Matrix.neumannLaplacian1D_apply]
+    norm_num; ring
+  linarith
+
+/-- **Non-real complex eigenvalue for spatially varying unit magnetization**:
+`1 + i * (dt * √2)` is an exact complex eigenvalue of
+`bdf1UndampedMatrix dt nonconstUnitMag2 (-neumannLaplacian1D 2)`. -/
 theorem hasEigenvalue_bdf1UndampedMatrix_nonconst_neumann2 (dt : ℝ) :
     Module.End.HasEigenvalue
       (Matrix.toLin'
@@ -1289,27 +1405,17 @@ theorem hasEigenvalue_bdf1UndampedMatrix_nonconst_neumann2 (dt : ℝ) :
   let μ : ℂ := Complex.I * s
   let z : Fin 3 × Fin 2 → ℂ := fun p ↦
     match p with
-    | (0, 0) => -μ
-    | (1, 0) => 1
-    | (2, 0) => 0
-    | (0, 1) => 0
-    | (1, 1) => -1
-    | (2, 1) => -μ
+    | (0, 0) => -μ | (1, 0) => 1 | (2, 0) => 0 | (0, 1) => 0 | (1, 1) => -1 | (2, 1) => -μ
   have hsq : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by
-    rw [sq, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-    norm_num
+    rw [sq, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2)]; norm_num
   have hμ2 : μ * μ = -2 := by
     dsimp [μ, s]
     calc (Complex.I * ((Real.sqrt 2 : ℝ) : ℂ)) * (Complex.I * ((Real.sqrt 2 : ℝ) : ℂ))
         = (Complex.I * Complex.I) * (((Real.sqrt 2 : ℝ) : ℂ) ^ 2) := by ring
       _ = -2 := by rw [Complex.I_mul_I, hsq]; norm_num
-  have hμ_sq : μ ^ 2 = -2 := by simpa [sq] using hμ2
-  have hz0 : z ≠ 0 := fun h ↦ by
-    have := congrFun h (1, (0 : Fin 2))
-    simp [z] at this
+  have hz0 : z ≠ 0 := fun h ↦ by have := congrFun h (1, (0 : Fin 2)); simp [z] at this
   refine hasEigenvalue_of_mulVec_eq _ _ z hz0 ?_
-  ext ⟨c, i⟩
-  fin_cases c <;> fin_cases i
+  ext ⟨c, i⟩; fin_cases c <;> fin_cases i
   · simp [mulVec, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_three, Fin.sum_univ_two, z]
     linear_combination (dt : ℂ) * hμ2
   · simp [mulVec, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_three, Fin.sum_univ_two, z]
@@ -1321,8 +1427,7 @@ theorem hasEigenvalue_bdf1UndampedMatrix_nonconst_neumann2 (dt : ℝ) :
   · simp [mulVec, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_three, Fin.sum_univ_two, z]
     linear_combination (dt : ℂ) * hμ2
 
-/-- **Non-symmetry witness** on `Fin 2` with the discrete Dirichlet Laplacian
-`-dirichletLaplacian1D 2 h`: non-symmetric whenever `dt ≠ 0` and `h ≠ 0`. -/
+/-- **Non-symmetry witness** on `Fin 2` with the discrete Dirichlet Laplacian. -/
 theorem bdf1UndampedMatrix_dirichlet2_not_symm {dt h : ℝ} (hdt : dt ≠ 0) (hh : h ≠ 0) :
     bdf1UndampedMatrix dt (fun _ : Fin 2 ↦ ![0, 0, 1]) (-Matrix.dirichletLaplacian1D 2 h) ≠
       (bdf1UndampedMatrix dt (fun _ : Fin 2 ↦ ![0, 0, 1]) (-Matrix.dirichletLaplacian1D 2 h))ᵀ := by
@@ -1338,65 +1443,51 @@ theorem bdf1UndampedMatrix_dirichlet2_not_symm {dt h : ℝ} (hdt : dt ≠ 0) (hh
     · exact hh (sq_eq_zero_iff.mp (inv_eq_zero.mp hinv0))
   · norm_num at h2
 
-/-- Unconditional invertibility of the damped BDF1 matrix on `Fin 2` with the discrete Dirichlet
-Laplacian `-dirichletLaplacian1D 2 h` whenever `h ≠ 0` and `0 ≤ α * dt`. -/
+/-- Unconditional invertibility of damped BDF1 on `Fin 2` with `-dirichletLaplacian1D 2 h`. -/
 theorem isUnit_bdf1DampedMatrix_dirichlet2 {dt α h : ℝ} (hαdt : 0 ≤ α * dt) (hh : h ≠ 0) :
     IsUnit (bdf1DampedMatrix dt α (fun _ : Fin 2 ↦ ![0, 0, 1])
-      (-Matrix.dirichletLaplacian1D 2 h)) := by
-  refine isUnit_bdf1DampedMatrix_const hαdt ![0, 0, 1] ?_
-  simpa using (Matrix.posDef_dirichletLaplacian1D 2 hh).posSemidef
+      (-Matrix.dirichletLaplacian1D 2 h)) :=
+  isUnit_bdf1DampedMatrix_const hαdt ![0, 0, 1]
+    (by simpa using (Matrix.posDef_dirichletLaplacian1D 2 hh).posSemidef)
 
-/-- **Exact complex eigenvalues on `Fin 2` with the discrete Dirichlet Laplacian**
-`-dirichletLaplacian1D 2 1`: `1 ± i * dt` and `1 ± i * (3 * dt)`. -/
+/-- **Exact complex eigenvalues on `Fin 2` with `-dirichletLaplacian1D 2 1`**:
+`1 ± i * dt` and `1 ± i * (3 * dt)`. -/
 theorem hasEigenvalue_bdf1UndampedMatrix_dirichlet2 (dt : ℝ) :
-    Module.End.HasEigenvalue
-        (Matrix.toLin'
-          ((bdf1UndampedMatrix dt (fun _ : Fin 2 ↦ ![0, 0, 1])
-            (-Matrix.dirichletLaplacian1D 2 1)).map Complex.ofReal))
+    Module.End.HasEigenvalue (Matrix.toLin' ((bdf1UndampedMatrix dt
+        (fun _ : Fin 2 ↦ ![0, 0, 1]) (-Matrix.dirichletLaplacian1D 2 1)).map Complex.ofReal))
         (1 + Complex.I * (dt : ℂ)) ∧
-      Module.End.HasEigenvalue
-        (Matrix.toLin'
-          ((bdf1UndampedMatrix dt (fun _ : Fin 2 ↦ ![0, 0, 1])
-            (-Matrix.dirichletLaplacian1D 2 1)).map Complex.ofReal))
+      Module.End.HasEigenvalue (Matrix.toLin' ((bdf1UndampedMatrix dt
+        (fun _ : Fin 2 ↦ ![0, 0, 1]) (-Matrix.dirichletLaplacian1D 2 1)).map Complex.ofReal))
         (1 - Complex.I * (dt : ℂ)) ∧
-      Module.End.HasEigenvalue
-        (Matrix.toLin'
-          ((bdf1UndampedMatrix dt (fun _ : Fin 2 ↦ ![0, 0, 1])
-            (-Matrix.dirichletLaplacian1D 2 1)).map Complex.ofReal))
+      Module.End.HasEigenvalue (Matrix.toLin' ((bdf1UndampedMatrix dt
+        (fun _ : Fin 2 ↦ ![0, 0, 1]) (-Matrix.dirichletLaplacian1D 2 1)).map Complex.ofReal))
         (1 + Complex.I * ((3 * dt : ℝ) : ℂ)) ∧
-      Module.End.HasEigenvalue
-        (Matrix.toLin'
-          ((bdf1UndampedMatrix dt (fun _ : Fin 2 ↦ ![0, 0, 1])
-            (-Matrix.dirichletLaplacian1D 2 1)).map Complex.ofReal))
+      Module.End.HasEigenvalue (Matrix.toLin' ((bdf1UndampedMatrix dt
+        (fun _ : Fin 2 ↦ ![0, 0, 1]) (-Matrix.dirichletLaplacian1D 2 1)).map Complex.ofReal))
         (1 - Complex.I * ((3 * dt : ℝ) : ℂ)) := by
   have hw1 : (-Matrix.dirichletLaplacian1D 2 1) *ᵥ (![1, 1] : Fin 2 → ℝ) =
       (-1 : ℝ) • (![1, 1] : Fin 2 → ℝ) := by
-    ext i
-    fin_cases i <;>
-      norm_num [mulVec, dotProduct, Fin.sum_univ_two, Matrix.dirichletLaplacian1D_apply,
-        Matrix.poissonTridiag_apply]
+    ext i; fin_cases i <;> norm_num [mulVec, dotProduct, Fin.sum_univ_two,
+      Matrix.dirichletLaplacian1D_apply, Matrix.poissonTridiag_apply]
   have hw2 : (-Matrix.dirichletLaplacian1D 2 1) *ᵥ (![1, -1] : Fin 2 → ℝ) =
       (-3 : ℝ) • (![1, -1] : Fin 2 → ℝ) := by
-    ext i
-    fin_cases i <;>
-      norm_num [mulVec, dotProduct, Fin.sum_univ_two, Matrix.dirichletLaplacian1D_apply,
-        Matrix.poissonTridiag_apply]
-  have hw10 : (![1, 1] : Fin 2 → ℝ) ≠ 0 := fun h ↦ by have := congrFun h 0; norm_num at this
-  have hw20 : (![1, -1] : Fin 2 → ℝ) ≠ 0 := fun h ↦ by have := congrFun h 0; norm_num at this
-  have he1 : (![1, 0, 0] : Fin 3 → ℝ) ≠ 0 := fun h ↦ by have := congrFun h 0; norm_num at this
+    ext i; fin_cases i <;> norm_num [mulVec, dotProduct, Fin.sum_univ_two,
+      Matrix.dirichletLaplacian1D_apply, Matrix.poissonTridiag_apply]
   have horth : dotProduct (![0, 0, 1] : Fin 3 → ℝ) ![1, 0, 0] = 0 := by
     simp [dotProduct, Fin.sum_univ_three]
-  have hm1 := hasEigenvalue_bdf1DampedMatrix_const_minus dt 0 dotProduct_self_e3 he1 horth hw1 hw10
-  have hp1 := hasEigenvalue_bdf1DampedMatrix_const_plus dt 0 dotProduct_self_e3 he1 horth hw1 hw10
-  have hm2 := hasEigenvalue_bdf1DampedMatrix_const_minus dt 0 dotProduct_self_e3 he1 horth hw2 hw20
-  have hp2 := hasEigenvalue_bdf1DampedMatrix_const_plus dt 0 dotProduct_self_e3 he1 horth hw2 hw20
-  rw [bdf1DampedMatrix_zero_damping] at hm1 hp1 hm2 hp2
+  have he1 : (![1, 0, 0] : Fin 3 → ℝ) ≠ 0 := fun h ↦ by have := congrFun h 0; norm_num at this
+  have hw10 : (![1, 1] : Fin 2 → ℝ) ≠ 0 := fun h ↦ by have := congrFun h 0; norm_num at this
+  have hw20 : (![1, -1] : Fin 2 → ℝ) ≠ 0 := fun h ↦ by have := congrFun h 0; norm_num at this
+  have hc1m := hasEigenvalue_bdf1DampedMatrix_const_minus dt 0 dotProduct_self_e3 he1 horth hw1 hw10
+  have hc1p := hasEigenvalue_bdf1DampedMatrix_const_plus dt 0 dotProduct_self_e3 he1 horth hw1 hw10
+  have hc2m := hasEigenvalue_bdf1DampedMatrix_const_minus dt 0 dotProduct_self_e3 he1 horth hw2 hw20
+  have hc2p := hasEigenvalue_bdf1DampedMatrix_const_plus dt 0 dotProduct_self_e3 he1 horth hw2 hw20
+  rw [bdf1DampedMatrix_zero_damping] at hc1m hc1p hc2m hc2p
   refine ⟨?_, ?_, ?_, ?_⟩
-  · convert hm1 using 1; push_cast; ring
-  · convert hp1 using 1; push_cast; ring
-  · convert hm2 using 1; push_cast; ring
-  · convert hp2 using 1; push_cast; ring
+  · convert hc1m using 2; push_cast; ring
+  · convert hc1p using 2; push_cast; ring
+  · convert hc2m using 2; push_cast; ring
+  · convert hc2p using 2; push_cast; ring
 
 end ConcreteWitnesses
-
 end Papers.arxiv_2608_09102

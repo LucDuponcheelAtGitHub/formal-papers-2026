@@ -20,18 +20,18 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Limited Inference: Positive-Distortion Rate–Depth–Distortion Decomposition
 
 Formalization of Section VI.C (positive-distortion rate–depth–distortion decomposition),
-Appendix A.1.8, and Example C.3 of Jianfeng Xu, *Rate-Distortion Theory for Deductive Sources
-under Closure Fidelity* (`arXiv:2604.15698v1`), re-exporting `FiniteStepDefs` and
+Appendix A.5, and Example 11.3 (Appendix C) of Jianfeng Xu, *Rate-Distortion Theory for Deductive
+Sources under Closure Fidelity* (`arXiv:2604.15698v1`), re-exporting `FiniteStepDefs` and
 `LimitedInferenceZeroRate`:
 
-- **Positive-distortion rate–depth–distortion decomposition** (Section VI.C, Appendix A.1.8):
+- **Positive-distortion rate–depth–distortion decomposition** (Section VI.C, Appendix A.5):
   `deltaCoreRateDistortion`, `deltaCoreRateDistortionEReal`,
   `expectedDistortion_deltaClosureDistortion_eq`,
   `rateDepthDistortion_eq_mul_deltaCoreRateDistortion`,
   `rateDepthDistortionEReal_eq_mul_deltaCoreRateDistortionEReal`,
   `sourceMass_mul_pmfEntropyBase_condPMF_mono`, `deltaSourceMass_mul_entropy_antitone`,
   `deltaSourceMass_mul_entropy_succ_le`.
-- **Concrete two-step shortcut rate–depth example** (Appendix C.4, Example C.3):
+- **Concrete two-step shortcut rate–depth example** (Appendix C, Example 11.3):
   `ExSixStmt`, `exRateDepthSO`, `exRateDepthStep`, `exRateDepthClosure`, `exRateDepthFSC`,
   `exRateDepth_deltaAtomCore`, `exRateDepth_isDeltaCoreDisjoint`, `exRateDepth_rate_zero`,
   `exRateDepth_rate_one`, `exRateDepth_rate_two`.
@@ -49,8 +49,9 @@ under Closure Fidelity* (`arXiv:2604.15698v1`), re-exporting `FiniteStepDefs` an
 
 ## Source correspondence
 
-- `\label{def:delta-core-rd}`,
-  `\label{ex:rate-depth}`.
+- Section VI.C (`main.tex:1476-1684`), Definition 6.6 (Eq. (6.4), `main.tex:1592-1606`),
+  Theorem 6.2 (Eq. (6.5), `main.tex:1608-1655`), Appendix A.5 (`main.tex:2843-2928`), and
+  Example 11.3 (Appendix C, `main.tex:3519-3577`).
 -/
 
 public section
@@ -80,7 +81,7 @@ theorem deltaCoreRateDistortion_def (F : FiniteStepClosure S) (Δ : ℕ) (S_O S_
     (P_O : PMF S) (D' : ℝ) :
     deltaCoreRateDistortion F Δ S_O S_hat P_O D' =
       rateDistortion S_hat (deltaClosureDistortion F Δ S_O) (deltaCondPMF P_O F Δ S_O) D' := by
-  unfold deltaCoreRateDistortion; rfl
+  cases F; unfold deltaCoreRateDistortion; rfl
 
 /-- Extended-real `Δ`-core sub-source rate–distortion function
 `R^{(A_Δ)}(D'; d_{\Cn}^Δ, π_Δ) ∈ EReal`. -/
@@ -93,7 +94,7 @@ theorem deltaCoreRateDistortionEReal_def (F : FiniteStepClosure S) (Δ : ℕ) (S
     deltaCoreRateDistortionEReal F Δ S_O S_hat P_O D' =
       rateDistortionEReal S_hat (deltaClosureDistortion F Δ S_O)
         (deltaCondPMF P_O F Δ S_O) D' := by
-  unfold deltaCoreRateDistortionEReal; rfl
+  cases F; unfold deltaCoreRateDistortionEReal; rfl
 
 /-- Expected `Δ`-step closure distortion decomposes as `P_Δ` times the expected distortion under
 the conditioned `Δ`-core distribution `π_Δ`. -/

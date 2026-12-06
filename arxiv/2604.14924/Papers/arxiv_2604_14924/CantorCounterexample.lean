@@ -23,7 +23,7 @@ import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Topology.UniformSpace.UniformConvergence
 
 /-!
-# Cantor-Singular Utility Counterexample to Display `\eqref{eq:distributional derivative}`
+# Cantor-Singular Utility Counterexample to Display Eq. (5.6)
 
 This module constructs a `C¹` strictly concave utility function `cantorUtility` satisfying all
 standing assumptions of `main.tex` (`arXiv:2604.14924v1`;
@@ -32,9 +32,9 @@ whose inverse marginal
 utility `conjPoint cantorUtility` is continuous everywhere on `(0, ∞)` (zero jumps) yet carries a
 non-trivial singular-continuous (devil's staircase) component on `[1, 2]`.
 
-Consequently, while Lemma `\ref{lem:distributional derivative}`
+Consequently, while Lemma 5.1
 (`hasDerivAt_expectedConcaveEnv_eq_mul_deriv_dualExpectation`) holds unconditionally, the explicit
-absolutely-continuous-plus-jump formula `\eqref{eq:distributional derivative}` fails strictly for
+absolutely-continuous-plus-jump formula Eq. (5.6) fails strictly for
 every non-degenerate `BlackScholesMarket d`, `t < M.horizon`, and `y > 0`: the jump sum vanishes
 because `conjPoint cantorUtility` is continuous, the pointwise derivative equals `-(u ^ 2)⁻¹` a.e.,
 and yet `\partial_y g(t, y) < -(y ^ 2)⁻¹ = \mathbb{E}[Z_{t,T}^2 I'(y Z_{t,T})]`.
@@ -56,17 +56,17 @@ and yet `\partial_y g(t, y) < -(y ^ 2)⁻¹ = \mathbb{E}[Z_{t,T}^2 I'(y Z_{t,T})
 * `integral_sq_mul_deriv_conjPoint_cantorUtility`,
   `deriv_dualExpectation_cantorUtility_lt_ac_integral`,
   `deriv_dualExpectation_cantorUtility_lt_rightDeriv_integral`: strict failure of the AC-plus-jump
-  display `\eqref{eq:distributional derivative}` for every non-degenerate `BlackScholesMarket d`,
+  display Eq. (5.6) for every non-degenerate `BlackScholesMarket d`,
   `t < M.horizon`, and `y > 0`.
 
 ## Source correspondence
 
-* `\eqref{eq:I distributional derivative}`, `\eqref{eq:distributional derivative}`:
+* Eq. (5.5), Eq. (5.6):
   counterexample to the omission of the singular-continuous component in the Lebesgue decomposition
   of `I'`. See `Papers/arxiv_2604_14924/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -80,6 +80,7 @@ section CantorStaircase
 
 /-- The `n`-th piecewise-linear approximation to the Cantor–Lebesgue devil's staircase on `ℝ`,
 extended by `0` on `(-∞, 0]` and `1` on `[1, ∞)`. -/
+@[nolint defsWithUnderscore]
 def cantorApprox : ℕ → ℝ → ℝ
   | 0, x => max 0 (min x 1)
   | n + 1, x =>
@@ -161,7 +162,7 @@ private lemma cantorApprox_succ (n : ℕ) (x : ℝ) :
     cantorApprox (n + 1) x =
       if x ≤ 1 / 3 then cantorApprox n (3 * x) / 2
       else if x ≤ 2 / 3 then 1 / 2
-      else (1 + cantorApprox n (3 * x - 2)) / 2 := rfl
+      else (1 + cantorApprox n (3 * x - 2)) / 2 := by rfl
 
 private lemma dist_cantorApprox_succ_le :
     ∀ (n : ℕ) (x : ℝ), dist (cantorApprox n x) (cantorApprox (n + 1) x) ≤ 2 / 2 / 2 ^ n
@@ -192,11 +193,12 @@ private lemma dist_cantorApprox_succ_le :
 
 /-- The Cantor–Lebesgue devil's staircase on `ℝ`, extended by `0` on `(-∞, 0]` and `1` on
 `[1, ∞)`. -/
+@[nolint defsWithUnderscore]
 def cantorStaircase (x : ℝ) : ℝ :=
   limUnder atTop (fun n ↦ cantorApprox n x)
 
 theorem cantorStaircase_def (x : ℝ) :
-    cantorStaircase x = limUnder atTop (fun n ↦ cantorApprox n x) := rfl
+    cantorStaircase x = limUnder atTop (fun n ↦ cantorApprox n x) := by rfl
 
 private lemma tendsto_cantorApprox (x : ℝ) :
     Tendsto (fun n ↦ cantorApprox n x) atTop (𝓝 (cantorStaircase x)) := by
@@ -429,10 +431,11 @@ section CantorUtility
 
 /-- Continuous strictly decreasing candidate inverse marginal utility on `(0, ∞)` carrying a
 singular-continuous devil's staircase component on `[1, 2]`. -/
+@[nolint defsWithUnderscore]
 def cantorInv (y : ℝ) : ℝ :=
   y⁻¹ + (1 - cantorStaircase (y - 1))
 
-theorem cantorInv_def (y : ℝ) : cantorInv y = y⁻¹ + (1 - cantorStaircase (y - 1)) := rfl
+theorem cantorInv_def (y : ℝ) : cantorInv y = y⁻¹ + (1 - cantorStaircase (y - 1)) := by rfl
 
 theorem continuousOn_cantorInv : ContinuousOn cantorInv (Set.Ioi 0) :=
   (continuousOn_id.inv₀ fun _ (hy : 0 < _) ↦ hy.ne').add
@@ -463,10 +466,11 @@ theorem cantorInv_of_two_le {y : ℝ} (hy : 2 ≤ y) : cantorInv y = y⁻¹ := b
     add_zero]
 
 /-- Marginal utility `cantorSlope = cantorInv⁻¹` on `(0, ∞)`. -/
+@[nolint defsWithUnderscore]
 def cantorSlope (x : ℝ) : ℝ :=
   sInf {y : ℝ | 0 < y ∧ cantorInv y ≤ x}
 
-theorem cantorSlope_def (x : ℝ) : cantorSlope x = sInf {y : ℝ | 0 < y ∧ cantorInv y ≤ x} := rfl
+theorem cantorSlope_def (x : ℝ) : cantorSlope x = sInf {y : ℝ | 0 < y ∧ cantorInv y ≤ x} := by rfl
 
 private lemma exists_cantorInv_eq {x : ℝ} (hx : 0 < x) :
     ∃ y ∈ Set.Icc x⁻¹ (3 * x⁻¹), cantorInv y = x := by
@@ -577,12 +581,13 @@ theorem tendsto_cantorSlope_nhdsGT : Tendsto cantorSlope (𝓝[>] 0) atTop := by
 /-- A `C¹` strictly concave utility function on `(0, ∞)` with marginal utility `cantorSlope`,
 whose conjugate point `I = cantorInv` contains a Cantor singular-continuous component on `[1, 2]`.
 -/
+@[nolint defsWithUnderscore]
 def cantorUtility (x : ℝ) : EReal :=
   if 0 < x then ((∫ u in (1 : ℝ)..x, cantorSlope u : ℝ) : EReal) else ⊥
 
 theorem cantorUtility_def (x : ℝ) :
     cantorUtility x = if 0 < x then ((∫ u in (1 : ℝ)..x, cantorSlope u : ℝ) : EReal) else ⊥ :=
-  rfl
+  by rfl
 
 theorem effDom_cantorUtility : effDom cantorUtility = Set.Ioi 0 := by
   ext x
@@ -675,7 +680,7 @@ private lemma realVal_cantorUtility_le_log_of_le_one {x : ℝ} (hx0 : 0 < x) (hx
         inv_le_cantorSlope (lt_of_lt_of_le hx0 hu.1)
   linarith
 
-/-- `cantorUtility` satisfies Assumption `\ref{assp:utility}` with open domain `(0, ∞)`. -/
+/-- `cantorUtility` satisfies Assumption 1 with open domain `(0, ∞)`. -/
 theorem isAdmissibleUtility_cantorUtility : IsAdmissibleUtility cantorUtility 0 := by
   have hne_top : ∀ x : ℝ, cantorUtility x ≠ ⊤ := fun x ↦ by
     rw [cantorUtility_def]; split_ifs
@@ -758,7 +763,7 @@ theorem concaveEnvRightDeriv_cantorUtility {x : ℝ} (hx : 0 < x) :
       (concaveEnvReal_cantorUtility hx)
   exact hd.derivWithin (uniqueDiffWithinAt_Ioi x)
 
-/-- `cantorUtility` satisfies Assumption `\ref{assumoption 1}` (Envelope Inada condition). -/
+/-- `cantorUtility` satisfies Assumption 2 (Envelope Inada condition). -/
 theorem hasEnvelopeInada_cantorUtility : HasEnvelopeInada cantorUtility 0 := by
   refine ⟨?_, fun hIoi ↦
     tendsto_concaveEnvRightDeriv_nhdsGT_of_Ioi isAdmissibleUtility_cantorUtility hIoi⟩
@@ -790,8 +795,9 @@ theorem conjPoint_cantorUtility {y : ℝ} (hy : 0 < y) :
     linarith
   exact le_antisymm hle hge
 
-/-- `cantorUtility` satisfies Assumption `\ref{assp}` (polynomial dual growth) with `L = 0`. -/
+/-- `cantorUtility` satisfies Assumption 3 (polynomial dual growth) with `L = 0`. -/
 theorem hasPolynomialDualGrowth_cantorUtility : HasPolynomialDualGrowth cantorUtility 0 := by
+  rw [hasPolynomialDualGrowth_def]
   refine ⟨1, 3, 1, zero_lt_one, by norm_num, Nat.one_pos, ?_, ?_⟩
   · intro y hy
     rw [conjPoint_cantorUtility hy.1, cantorInv_of_le_one hy.2.le, Nat.cast_one, zpow_neg_one]
@@ -879,7 +885,7 @@ theorem ae_derivWithin_Ioi_conjPoint_cantorUtility :
 
 end CantorUtility
 
-/-! ### 3. Strict Disproof of `\eqref{eq:distributional derivative}` -/
+/-! ### 3. Strict Disproof of Eq. (5.6) -/
 
 section Disproof
 
@@ -945,8 +951,8 @@ private lemma dualExpectation_cantorUtility_eq (M : BlackScholesMarket d)
     simp only [a, v]; ring
   rw [hexp_eq, Real.exp_neg, Real.exp_log hy]
 
-/-- The absolutely-continuous integral on the right-hand side of `\eqref{eq:distributional
-derivative}` equals `-(y ^ 2)⁻¹` for `cantorUtility`. -/
+/-- The absolutely-continuous integral on the right-hand side of Eq. (5.6)
+equals `-(y ^ 2)⁻¹` for `cantorUtility`. -/
 theorem integral_sq_mul_deriv_conjPoint_cantorUtility (M : BlackScholesMarket d)
     (hθ : M.marketPriceOfRisk ≠ 0) {t y : ℝ} (ht : t < M.horizon) (hy : 0 < y) :
     ∫ z in Set.Ioi 0, z ^ 2 * deriv (conjPoint cantorUtility) (y * z) * pricingRatioPDF M t z =
@@ -970,7 +976,7 @@ theorem integral_sq_mul_deriv_conjPoint_cantorUtility (M : BlackScholesMarket d)
     field_simp [hy.ne', hz0.ne']
   rw [integral_congr_ae hae, integral_const_mul, integral_pricingRatioPDF_eq_one M hθ ht, mul_one]
 
-/-- Strict disproof of display `\eqref{eq:distributional derivative}`: for `cantorUtility`
+/-- Strict disproof of display Eq. (5.6): for `cantorUtility`
 (which is `C¹`, strictly concave, satisfies `IsAdmissibleUtility`, `HasEnvelopeInada`, and
 `HasPolynomialDualGrowth`, and has everywhere-continuous `conjPoint cantorUtility` with zero jump
 points), `\partial_y g(t, y)` is strictly smaller than the absolutely-continuous integral
@@ -1021,7 +1027,7 @@ theorem deriv_dualExpectation_cantorUtility_lt_ac_integral (M : BlackScholesMark
 
 /-- Same strict disproof stated directly with the right-hand derivative
 `derivWithin (conjPoint cantorUtility) (Set.Ioi (y * z)) (y * z)` appearing in display
-`\eqref{eq:distributional derivative}`. -/
+Eq. (5.6). -/
 theorem deriv_dualExpectation_cantorUtility_lt_rightDeriv_integral (M : BlackScholesMarket d)
     (hθ : M.marketPriceOfRisk ≠ 0) {t y : ℝ} (ht : t < M.horizon) (hy : 0 < y) :
     deriv (dualExpectation M cantorUtility t) y <

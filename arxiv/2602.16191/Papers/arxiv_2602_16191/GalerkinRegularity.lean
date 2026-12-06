@@ -13,7 +13,7 @@ module
 
 public import Papers.arxiv_2602_16191.GalerkinBounds
 public import Papers.arxiv_2602_16191.GreensRegularity
-public import Papers.arxiv_2602_16191.PiecewisePolyProjections
+import Papers.arxiv_2602_16191.PiecewisePolyProjections
 
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 Helper regularity and superconvergence bounds for $\mathcal{K}(I - P_n)\psi$ used in
 `GalerkinRates.lean`:
 
-* `kernelDerivTerm_galerkin`: formal derivative of $\mathcal{K} u$ on $L^\infty([0, 1])$.
+* `kernelDerivTerm`: formal derivative of $\mathcal{K} u$ on $L^\infty([0, 1])$.
 * `contDiffOn_and_iteratedDerivWithin_fredholmLInfToCont`: $C^1([0, 1])$ regularity of
   $\mathcal{K} u$ for $u \in L^\infty([0, 1])$.
 * `iteratedDerivWithin_one_fredholmLInfToCont_sub_orthoProj_le`: $O(h^2)$ bound on
@@ -49,7 +49,8 @@ namespace Papers.arxiv_2602_16191
 $\mathcal{K}(I - P_n)\psi$ -/
 
 /-- Formal first derivative $(\mathcal{K}u)'(s)$ for $u \in L^\infty([0, 1])$. -/
-@[expose] noncomputable def kernelDerivTerm (κ₁ κ₂ : ℝ × ℝ → ℝ) (u : UnitLInf) (s : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def kernelDerivTerm (κ₁ κ₂ : ℝ × ℝ → ℝ) (u : UnitLInf) (s : ℝ) : ℝ :=
   (∫ t in (0 : ℝ)..s, partialDerivWithin2D 1 0 κ₁ omegaLower (s, t) * u t) +
     (∫ t in s..1, partialDerivWithin2D 1 0 κ₂ omegaUpper (s, t) * u t)
 

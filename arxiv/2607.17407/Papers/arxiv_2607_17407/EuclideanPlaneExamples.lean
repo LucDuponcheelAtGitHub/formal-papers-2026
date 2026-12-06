@@ -500,66 +500,66 @@ end PlaneTraceHelpers
 section Example5_1
 
 /-- Isotropic harmonic oscillator potential `V(x, y) = (1/2)(x^2 + y^2)` on `E^2`. -/
-def V_harmonic : C^∞⟮I₂, E²; ℝ⟯ := (2⁻¹ : ℝ) • (coordX ^ 2 + coordY ^ 2)
+def vHarmonic : C^∞⟮I₂, E²; ℝ⟯ := (2⁻¹ : ℝ) • (coordX ^ 2 + coordY ^ 2)
 
-theorem V_harmonic_def : V_harmonic = (2⁻¹ : ℝ) • (coordX ^ 2 + coordY ^ 2) := by rfl
+theorem V_harmonic_def : vHarmonic = (2⁻¹ : ℝ) • (coordX ^ 2 + coordY ^ 2) := by rfl
 
-@[simp] theorem V_harmonic_apply (q : E²) : V_harmonic q = (2⁻¹ : ℝ) * (q 0 ^ 2 + q 1 ^ 2) := by
+@[simp] theorem V_harmonic_apply (q : E²) : vHarmonic q = (2⁻¹ : ℝ) * (q 0 ^ 2 + q 1 ^ 2) := by
   simp [V_harmonic_def, smul_eq_mul]; ring
 
-@[simp] theorem partialX_V_harmonic : partialX V_harmonic = coordX := by
+@[simp] theorem partialX_V_harmonic : partialX vHarmonic = coordX := by
   rw [V_harmonic_def, partialX_smul, partialX_add, sq, sq, partialX_mul, partialX_mul,
     partialX_coordX, partialX_coordY]; ext q; simp [smul_eq_mul]; ring
 
-@[simp] theorem partialY_V_harmonic : partialY V_harmonic = coordY := by
+@[simp] theorem partialY_V_harmonic : partialY vHarmonic = coordY := by
   rw [V_harmonic_def, partialY_smul, partialY_add, sq, sq, partialY_mul, partialY_mul,
     partialY_coordX, partialY_coordY]; ext q; simp [smul_eq_mul]; ring
 
 /-- Component `A_0 = x y` of Example 5.1. -/
-def ex5_1_A0 : C^∞⟮I₂, E²; ℝ⟯ := coordX * coordY
+def ex51A0 : C^∞⟮I₂, E²; ℝ⟯ := coordX * coordY
 
 /-- Component `B_0 = (1/2) x^2` of Example 5.1. -/
-def ex5_1_B0 : C^∞⟮I₂, E²; ℝ⟯ := (2⁻¹ : ℝ) • coordX ^ 2
+def ex51B0 : C^∞⟮I₂, E²; ℝ⟯ := (2⁻¹ : ℝ) • coordX ^ 2
 
-theorem ex5_1_A0_def : ex5_1_A0 = coordX * coordY := by rfl
-theorem ex5_1_B0_def : ex5_1_B0 = (2⁻¹ : ℝ) • coordX ^ 2 := by rfl
+theorem ex5_1_A0_def : ex51A0 = coordX * coordY := by rfl
+theorem ex5_1_B0_def : ex51B0 = (2⁻¹ : ℝ) • coordX ^ 2 := by rfl
 
-@[simp] theorem ex5_1_A0_apply (q : E²) : ex5_1_A0 q = q 0 * q 1 := by simp [ex5_1_A0_def]
-@[simp] theorem ex5_1_B0_apply (q : E²) : ex5_1_B0 q = (2⁻¹ : ℝ) * q 0 ^ 2 := by
+@[simp] theorem ex5_1_A0_apply (q : E²) : ex51A0 q = q 0 * q 1 := by simp [ex5_1_A0_def]
+@[simp] theorem ex5_1_B0_apply (q : E²) : ex51B0 q = (2⁻¹ : ℝ) * q 0 ^ 2 := by
   simp [ex5_1_B0_def, smul_eq_mul]
 
 /-- Equation for Example 5.1: `∂_x((1/2) x^2) - ∂_y(xy) = x - x = 0`. -/
-theorem ex5_1_condT0 : partialX ex5_1_B0 - partialY ex5_1_A0 = 0 := by
+theorem ex5_1_condT0 : partialX ex51B0 - partialY ex51A0 = 0 := by
   rw [ex5_1_B0_def, ex5_1_A0_def, partialX_smul, sq, partialX_mul, partialY_mul,
     partialX_coordX, partialY_coordX, partialY_coordY]; ext q; simp [smul_eq_mul]; ring
 
 /-- Degree-1 polynomial bundle map `Ψ_T = Ψ_{T_0} + Ψ_{T_1}` of Example 5.1. -/
-def ex5_1_bundleMap (a₁ b₁ c₁ : ℝ) : BundleMapOverId I₂ E² :=
-  bundleMapOfTensor euclideanMetric2 (ofVectorField (ex5_1_A0 • vecX + ex5_1_B0 • vecY)) +
+def ex51BundleMap (a₁ b₁ c₁ : ℝ) : BundleMapOverId I₂ E² :=
+  bundleMapOfTensor euclideanMetric2 (ofVectorField (ex51A0 • vecX + ex51B0 • vecY)) +
     bundleMapOfTensor euclideanMetric2
       (planeSymmTensor1 (constFun a₁) (constFun b₁) (constFun c₁))
 
 theorem ex5_1_bundleMap_def (a₁ b₁ c₁ : ℝ) :
-    ex5_1_bundleMap a₁ b₁ c₁ =
-      bundleMapOfTensor euclideanMetric2 (ofVectorField (ex5_1_A0 • vecX + ex5_1_B0 • vecY)) +
+    ex51BundleMap a₁ b₁ c₁ =
+      bundleMapOfTensor euclideanMetric2 (ofVectorField (ex51A0 • vecX + ex51B0 • vecY)) +
         bundleMapOfTensor euclideanMetric2
           (planeSymmTensor1 (constFun a₁) (constFun b₁) (constFun c₁)) := by rfl
 
-/-- Coordinate formula for `ex5_1_bundleMap` (`ReebCosy.tex`, line 1030):
+/-- Coordinate formula for `ex51BundleMap` (`ReebCosy.tex`, line 1030):
 `Ψ_T(x, y, p_x, p_y) = (x, y, xy + a_1 p_x + b_1 p_y, (1/2) x^2 + b_1 p_x + c_1 p_y)`. -/
 theorem ex5_1_bundleMap_apply (a₁ b₁ c₁ : ℝ) (α : CotangentBundle I₂ E²) :
-    (ex5_1_bundleMap a₁ b₁ c₁ α).proj = α.proj ∧
-      px (ex5_1_bundleMap a₁ b₁ c₁ α) = α.proj 0 * α.proj 1 + a₁ * px α + b₁ * py α ∧
-      py (ex5_1_bundleMap a₁ b₁ c₁ α) = (2⁻¹ : ℝ) * α.proj 0 ^ 2 + b₁ * px α + c₁ * py α := by
+    (ex51BundleMap a₁ b₁ c₁ α).proj = α.proj ∧
+      px (ex51BundleMap a₁ b₁ c₁ α) = α.proj 0 * α.proj 1 + a₁ * px α + b₁ * py α ∧
+      py (ex51BundleMap a₁ b₁ c₁ α) = (2⁻¹ : ℝ) * α.proj 0 ^ 2 + b₁ * px α + c₁ * py α := by
   rw [ex5_1_bundleMap_def]
   simpa only [ex5_1_A0_apply, ex5_1_B0_apply] using
-    plane_deg1_bundleMap_apply ex5_1_A0 ex5_1_B0 a₁ b₁ c₁ α
+    plane_deg1_bundleMap_apply ex51A0 ex51B0 a₁ b₁ c₁ α
 
-/-- **Example 5.1** (`ReebCosy.tex`, lines 1019–1039): `ex5_1_bundleMap a₁ b₁ c₁` is a fouling map
+/-- **Example 5.1** (`ReebCosy.tex`, lines 1019–1039): `ex51BundleMap a₁ b₁ c₁` is a fouling map
 for `H = (1/2)(p_x^2 + p_y^2) + (1/2)(x^2 + y^2)` for all `a₁, b₁, c₁ : ℝ`. -/
 theorem isFoulingMap_ex5_1 (a₁ b₁ c₁ : ℝ) :
-    IsFoulingMap (mechanicalHamiltonian euclideanMetric2 V_harmonic)
-      (ex5_1_bundleMap a₁ b₁ c₁) := by
+    IsFoulingMap (mechanicalHamiltonian euclideanMetric2 vHarmonic)
+      (ex51BundleMap a₁ b₁ c₁) := by
   rw [ex5_1_bundleMap_def, isFoulingMap_plane_deg1_iff]
   refine ⟨ex5_1_condT0, a₁, b₁, c₁, rfl, rfl, rfl, ?_⟩
   rw [partialX_V_harmonic, partialY_V_harmonic, partialY_coordX, partialY_coordY, partialX_coordX]
@@ -567,16 +567,16 @@ theorem isFoulingMap_ex5_1 (a₁ b₁ c₁ : ℝ) :
 
 /-- Quadratic first integrals `K = (a_1/2)(p_x^2 + x^2) + (c_1/2)(p_y^2 + y^2) + b_1(p_x p_y + xy)`
 of the isotropic harmonic oscillator (`ReebCosy.tex`, lines 1034–1036). -/
-def ex5_1_quadraticIntegral (a₁ b₁ c₁ : ℝ) : C^∞⟮I₂c, CotangentBundle I₂ E²; ℝ⟯ :=
+def ex51QuadraticIntegral (a₁ b₁ c₁ : ℝ) : C^∞⟮I₂c, CotangentBundle I₂ E²; ℝ⟯ :=
   (a₁ / 2) • (px ^ 2 + basicFunction coordX ^ 2) +
     (c₁ / 2) • (py ^ 2 + basicFunction coordY ^ 2) +
     b₁ • (px * py + basicFunction coordX * basicFunction coordY)
 theorem ex5_1_quadraticIntegral_def (a₁ b₁ c₁ : ℝ) :
-    ex5_1_quadraticIntegral a₁ b₁ c₁ = (a₁ / 2) • (px ^ 2 + basicFunction coordX ^ 2) +
+    ex51QuadraticIntegral a₁ b₁ c₁ = (a₁ / 2) • (px ^ 2 + basicFunction coordX ^ 2) +
       (c₁ / 2) • (py ^ 2 + basicFunction coordY ^ 2) +
       b₁ • (px * py + basicFunction coordX * basicFunction coordY) := by rfl
 @[simp] theorem ex5_1_quadraticIntegral_apply (a₁ b₁ c₁ : ℝ) (α : CotangentBundle I₂ E²) :
-    ex5_1_quadraticIntegral a₁ b₁ c₁ α = (a₁ / 2) * (px α ^ 2 + α.proj 0 ^ 2) +
+    ex51QuadraticIntegral a₁ b₁ c₁ α = (a₁ / 2) * (px α ^ 2 + α.proj 0 ^ 2) +
       (c₁ / 2) * (py α ^ 2 + α.proj 1 ^ 2) + b₁ * (px α * py α + α.proj 0 * α.proj 1) := by
   simp [ex5_1_quadraticIntegral_def, smul_eq_mul]; ring
 
@@ -631,7 +631,7 @@ private theorem eval₂_pulledBackSymplecticForm_lin (a₁ b₁ c₁ : ℝ)
 private theorem ex5_1_quadraticIntegral_mvfderiv (a₁ b₁ c₁ : ℝ) (α : CotangentBundle I₂ E²)
     (v : TangentSpace I₂c α) :
     let V := cotangentTangCLE α v
-    mvfderiv I₂c (ex5_1_quadraticIntegral a₁ b₁ c₁) α v =
+    mvfderiv I₂c (ex51QuadraticIntegral a₁ b₁ c₁) α v =
       (a₁ * px α + b₁ * py α) * V.2 eX + (b₁ * px α + c₁ * py α) * V.2 eY +
         (a₁ * α.proj 0 + b₁ * α.proj 1) * V.1 0 + (b₁ * α.proj 0 + c₁ * α.proj 1) * V.1 1 := by
   intro V; let snd := ContinuousLinearMap.snd ℝ E² (E² →L[ℝ] ℝ)
@@ -640,7 +640,7 @@ private theorem ex5_1_quadraticIntegral_mvfderiv (a₁ b₁ c₁ : ℝ) (α : Co
     ((hasFDerivAt_planeEnergy α 1 pyFiber).const_mul c₁)).add
       ((((pxFiber.comp snd).hasFDerivAt.mul (pyFiber.comp snd).hasFDerivAt).add
         (((π₀).comp fst).hasFDerivAt.mul ((π₁).comp fst).hasFDerivAt)).const_mul b₁)
-  rw [mvfderiv_cot_of_hasFDerivAt (ex5_1_quadraticIntegral a₁ b₁ c₁) _ (fun z ↦ by
+  rw [mvfderiv_cot_of_hasFDerivAt (ex51QuadraticIntegral a₁ b₁ c₁) _ (fun z ↦ by
       rw [ex5_1_quadraticIntegral_apply, px_eq_snd, py_eq_snd]
       simp only [Pi.add_apply, Pi.mul_apply, snd, fst, ContinuousLinearMap.comp_apply,
         ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', pxFiber_apply, pyFiber_apply,
@@ -649,7 +649,7 @@ private theorem ex5_1_quadraticIntegral_mvfderiv (a₁ b₁ c₁ : ℝ) (α : Co
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
     pxFiber_apply, pyFiber_apply, PiLp.proj_apply, smul_eq_mul, ← px_eq_snd, ← py_eq_snd]; ring
 private theorem ex5_1_pulledBackSymplecticForm_eq (a₁ b₁ c₁ : ℝ) :
-    pulledBackSymplecticForm (ex5_1_bundleMap a₁ b₁ c₁) =
+    pulledBackSymplecticForm (ex51BundleMap a₁ b₁ c₁) =
       pulledBackSymplecticForm (bundleMapOfTensor euclideanMetric2
         (planeSymmTensor1 (constFun a₁) (constFun b₁) (constFun c₁))) := by
   rw [ex5_1_bundleMap_def, pulledBackSymplecticForm_add,
@@ -659,17 +659,17 @@ private theorem ex5_1_pulledBackSymplecticForm_eq (a₁ b₁ c₁ : ℝ) :
 /-- Exactness identity (`ReebCosy.tex`, line 1034):
 `i_{X_H} ω_{Ψ_T} = d((a_1 / 2)(p_x^2 + x^2) + (c_1 / 2)(p_y^2 + y^2) + b_1 (p_x p_y + x y))`. -/
 theorem ex5_1_interior_pulledBackSymplecticForm (a₁ b₁ c₁ : ℝ) :
-    (pulledBackSymplecticForm (ex5_1_bundleMap a₁ b₁ c₁)).interior
-        (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 V_harmonic)) =
-      mextDerivₗ I₂c 0 (SmoothForm.ofFunction (ex5_1_quadraticIntegral a₁ b₁ c₁)) := by
+    (pulledBackSymplecticForm (ex51BundleMap a₁ b₁ c₁)).interior
+        (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 vHarmonic)) =
+      mextDerivₗ I₂c 0 (SmoothForm.ofFunction (ex51QuadraticIntegral a₁ b₁ c₁)) := by
   refine (congrArg (fun φ ↦ SmoothForm.interior φ _)
     (ex5_1_pulledBackSymplecticForm_eq a₁ b₁ c₁)).trans ?_
   ext α v; rw [show v = ![v 0] from funext fun i ↦ by fin_cases i; rfl]
   refine (SmoothForm.interior_apply _ _ α ![v 0]).trans
     ((eval₂_pulledBackSymplecticForm_lin a₁ b₁ c₁ α _ (v 0)).trans ?_)
-  refine Eq.trans ?_ ((mextDerivₗ_ofFunction_eval (ex5_1_quadraticIntegral a₁ b₁ c₁) α (v 0)).trans
+  refine Eq.trans ?_ ((mextDerivₗ_ofFunction_eval (ex51QuadraticIntegral a₁ b₁ c₁) α (v 0)).trans
     (ex5_1_quadraticIntegral_mvfderiv a₁ b₁ c₁ α (v 0))).symm
-  have hc := hs_coords V_harmonic α
+  have hc := hs_coords vHarmonic α
   rw [partialX_V_harmonic, partialY_V_harmonic, coordX_apply, coordY_apply] at hc
   exact (fun {x y p q dx dy dp dq ux uy up uq : ℝ} (h1 : dx = p) (h2 : dy = q) (h3 : dp = -x)
       (h4 : dq = -y) ↦ (by rw [h1, h2, h3, h4]; ring :
@@ -678,53 +678,53 @@ theorem ex5_1_interior_pulledBackSymplecticForm (a₁ b₁ c₁ : ℝ) :
         (a₁ * p + b₁ * q) * up + (b₁ * p + c₁ * q) * uq +
           (a₁ * x + b₁ * y) * ux + (b₁ * x + c₁ * y) * uy)) hc.1 hc.2.1 hc.2.2.1 hc.2.2.2
 
-/-- Each `ex5_1_quadraticIntegral a₁ b₁ c₁` is a first integral of `X_H` (`ReebCosy.tex`, 1036). -/
+/-- Each `ex51QuadraticIntegral a₁ b₁ c₁` is a first integral of `X_H` (`ReebCosy.tex`, 1036). -/
 theorem ex5_1_quadraticIntegral_mvfderiv_eq_zero (a₁ b₁ c₁ : ℝ) (α : CotangentBundle I₂ E²) :
-    mvfderiv I₂c (ex5_1_quadraticIntegral a₁ b₁ c₁) α
-      (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 V_harmonic) α) = 0 := by
-  let x := hamiltonianSection (mechanicalHamiltonian euclideanMetric2 V_harmonic) α
+    mvfderiv I₂c (ex51QuadraticIntegral a₁ b₁ c₁) α
+      (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 vHarmonic) α) = 0 := by
+  let x := hamiltonianSection (mechanicalHamiltonian euclideanMetric2 vHarmonic) α
   have h := congrArg (fun φ : SmoothForm I₂c (CotangentBundle I₂ E²) ℝ 1 ↦ φ.1 α ![x])
     (ex5_1_interior_pulledBackSymplecticForm a₁ b₁ c₁)
   rw [mextDerivₗ_ofFunction_eval] at h
   refine h.symm.trans ((SmoothForm.interior_apply _ _ α ![x]).trans ?_)
-  exact ((pulledBackSymplecticForm (ex5_1_bundleMap a₁ b₁ c₁)).1 α).map_eq_zero_of_eq
+  exact ((pulledBackSymplecticForm (ex51BundleMap a₁ b₁ c₁)).1 α).map_eq_zero_of_eq
     (Matrix.vecCons x ![x]) (i := (0 : Fin 2)) (j := 1) (by simp) (by decide)
 
-/-- Each `ex5_1_quadraticIntegral a₁ b₁ c₁` Poisson-commutes with `H` (`ReebCosy.tex`, 1036). -/
+/-- Each `ex51QuadraticIntegral a₁ b₁ c₁` Poisson-commutes with `H` (`ReebCosy.tex`, 1036). -/
 theorem ex5_1_quadraticIntegral_poissonBracket_eq_zero (a₁ b₁ c₁ : ℝ) :
     (CotangentBundle.symplecticForm I₂ E²).poissonBracket
-        (ex5_1_quadraticIntegral a₁ b₁ c₁) (mechanicalHamiltonian euclideanMetric2 V_harmonic) =
+        (ex51QuadraticIntegral a₁ b₁ c₁) (mechanicalHamiltonian euclideanMetric2 vHarmonic) =
       0 :=
-  poissonBracket_eq_zero_of_mvfderiv_eq_zero V_harmonic (ex5_1_quadraticIntegral a₁ b₁ c₁)
+  poissonBracket_eq_zero_of_mvfderiv_eq_zero vHarmonic (ex51QuadraticIntegral a₁ b₁ c₁)
     (ex5_1_quadraticIntegral_mvfderiv_eq_zero a₁ b₁ c₁)
 
 /-- The `[NOT87, CR88]` specialization `(a_1, b_1, c_1) = (2, -1, 1)` of Example 5.1. -/
-def ex5_1_specialMap : BundleMapOverId I₂ E² := ex5_1_bundleMap 2 (-1) 1
+def ex51SpecialMap : BundleMapOverId I₂ E² := ex51BundleMap 2 (-1) 1
 
-theorem ex5_1_specialMap_def : ex5_1_specialMap = ex5_1_bundleMap 2 (-1) 1 := by rfl
+theorem ex5_1_specialMap_def : ex51SpecialMap = ex51BundleMap 2 (-1) 1 := by rfl
 
-/-- `ex5_1_specialMap` is a fouling map for the isotropic harmonic oscillator. -/
+/-- `ex51SpecialMap` is a fouling map for the isotropic harmonic oscillator. -/
 theorem isFoulingMap_ex5_1_special :
-    IsFoulingMap (mechanicalHamiltonian euclideanMetric2 V_harmonic) ex5_1_specialMap :=
+    IsFoulingMap (mechanicalHamiltonian euclideanMetric2 vHarmonic) ex51SpecialMap :=
   isFoulingMap_ex5_1 2 (-1) 1
 
-/-- Coordinate formula for `ex5_1_specialMap`:
+/-- Coordinate formula for `ex51SpecialMap`:
 `(x, y, xy + 2 p_x - p_y, (1/2) x^2 - p_x + p_y)`. -/
 theorem ex5_1_specialMap_apply (α : CotangentBundle I₂ E²) :
-    (ex5_1_specialMap α).proj = α.proj ∧
-      px (ex5_1_specialMap α) = α.proj 0 * α.proj 1 + 2 * px α - py α ∧
-      py (ex5_1_specialMap α) = (2⁻¹ : ℝ) * α.proj 0 ^ 2 - px α + py α := by
+    (ex51SpecialMap α).proj = α.proj ∧
+      px (ex51SpecialMap α) = α.proj 0 * α.proj 1 + 2 * px α - py α ∧
+      py (ex51SpecialMap α) = (2⁻¹ : ℝ) * α.proj 0 ^ 2 - px α + py α := by
   rw [ex5_1_specialMap_def]; have h := ex5_1_bundleMap_apply 2 (-1) 1 α
   exact ⟨h.1, by rw [h.2.1]; ring, by rw [h.2.2]; ring⟩
 
 private theorem ex5_1_verticalDeriv_facts (a₁ b₁ c₁ : ℝ) (α : CotangentBundle I₂ E²) :
     (∀ δp : E² →L[ℝ] ℝ,
-        planeVerticalDeriv (ex5_1_bundleMap a₁ b₁ c₁) α δp eX = a₁ * δp eX + b₁ * δp eY ∧
-          planeVerticalDeriv (ex5_1_bundleMap a₁ b₁ c₁) α δp eY = b₁ * δp eX + c₁ * δp eY) ∧
+        planeVerticalDeriv (ex51BundleMap a₁ b₁ c₁) α δp eX = a₁ * δp eX + b₁ * δp eY ∧
+          planeVerticalDeriv (ex51BundleMap a₁ b₁ c₁) α δp eY = b₁ * δp eX + c₁ * δp eY) ∧
       LinearMap.toMatrix planeCovectorBasis planeCovectorBasis
-          (planeVerticalDeriv (ex5_1_bundleMap a₁ b₁ c₁) α).toLinearMap =
+          (planeVerticalDeriv (ex51BundleMap a₁ b₁ c₁) α).toLinearMap =
         !![a₁, b₁; b₁, c₁] := by
-  have hres := verticalFiberDeriv_plane_of_hasFDerivAt (ex5_1_bundleMap a₁ b₁ c₁) α
+  have hres := verticalFiberDeriv_plane_of_hasFDerivAt (ex51BundleMap a₁ b₁ c₁) α
     (hasFDerivAt_plane_affine _ (α.proj 0 * α.proj 1) a₁ b₁ _ fun p ↦ by
       simpa only [mkPlaneCot_proj, px_mkPlaneCot, py_mkPlaneCot] using
         (ex5_1_bundleMap_apply a₁ b₁ c₁ (mkPlaneCot α.proj p)).2.1)
@@ -734,10 +734,10 @@ private theorem ex5_1_verticalDeriv_facts (a₁ b₁ c₁ : ℝ) (α : Cotangent
   refine ⟨fun δp ↦ ?_, hres.2.2⟩
   rw [planeVerticalDeriv_apply_eq, planeVerticalDeriv_apply_eq]; exact hres.1 δp
 
-/-- For Example 5.1, `planeVerticalDeriv (ex5_1_bundleMap a₁ b₁ c₁) α` is independent of `α`
+/-- For Example 5.1, `planeVerticalDeriv (ex51BundleMap a₁ b₁ c₁) α` is independent of `α`
 and equals the fixed linear endomorphism `(a₁ p_x + b₁ p_y) dx + (b₁ p_x + c₁ p_y) dy`. -/
 theorem verticalFiberDeriv_ex5_1_eq (a₁ b₁ c₁ : ℝ) (α : CotangentBundle I₂ E²) :
-    planeVerticalDeriv (ex5_1_bundleMap a₁ b₁ c₁) α =
+    planeVerticalDeriv (ex51BundleMap a₁ b₁ c₁) α =
       planeCovectorCLE.symm.toContinuousLinearMap.comp
         (ContinuousLinearMap.pi fun i : Fin 2 ↦
           if i = 0 then a₁ • pxFiber + b₁ • pyFiber else b₁ • pxFiber + c₁ • pyFiber) := by
@@ -750,13 +750,13 @@ real constant independent of `α ∈ T* E^2`, with explicit values `2(a_1 + c_1)
 `2(a_1^2 + 2 b_1^2 + c_1^2)` (`l = 2`) (`ReebCosy.tex`, line 1038). -/
 theorem traceCotangentEnd_ex5_1_const (a₁ b₁ c₁ : ℝ) :
     (∀ (l : ℕ) (α β : CotangentBundle I₂ E²),
-        traceCotangentEnd (cotangentEndPow (foulingOperator (ex5_1_bundleMap a₁ b₁ c₁)) l) α =
+        traceCotangentEnd (cotangentEndPow (foulingOperator (ex51BundleMap a₁ b₁ c₁)) l) α =
           traceCotangentEnd
-            (cotangentEndPow (foulingOperator (ex5_1_bundleMap a₁ b₁ c₁)) l) β) ∧
+            (cotangentEndPow (foulingOperator (ex51BundleMap a₁ b₁ c₁)) l) β) ∧
       (∀ α : CotangentBundle I₂ E²,
-        traceCotangentEnd (foulingOperator (ex5_1_bundleMap a₁ b₁ c₁)) α = 2 * (a₁ + c₁)) ∧
+        traceCotangentEnd (foulingOperator (ex51BundleMap a₁ b₁ c₁)) α = 2 * (a₁ + c₁)) ∧
       (∀ α : CotangentBundle I₂ E²,
-        traceCotangentEnd (cotangentEndPow (foulingOperator (ex5_1_bundleMap a₁ b₁ c₁)) 2) α =
+        traceCotangentEnd (cotangentEndPow (foulingOperator (ex51BundleMap a₁ b₁ c₁)) 2) α =
           2 * (a₁ ^ 2 + 2 * b₁ ^ 2 + c₁ ^ 2)) :=
   ⟨traceCotangentEnd_foulingOperator_pow_const_of_eq _ _ (verticalFiberDeriv_ex5_1_eq a₁ b₁ c₁),
     fun α ↦ (traceCotangentEnd_foulingOperator_one_two_of_toMatrix _ α
@@ -765,19 +765,19 @@ theorem traceCotangentEnd_ex5_1_const (a₁ b₁ c₁ : ℝ) :
       (ex5_1_verticalDeriv_facts a₁ b₁ c₁ α).2).2]; ring⟩
 
 /-- In Example 5.1, every power trace `\mathrm{Tr}(L_{Ψ_T}^l)` is a constant of motion of `X_H`,
-with specialization values `6` (`l = 1`) and `14` (`l = 2`) for `ex5_1_specialMap`. -/
+with specialization values `6` (`l = 1`) and `14` (`l = 2`) for `ex51SpecialMap`. -/
 theorem ex5_1_constants_of_motion (a₁ b₁ c₁ : ℝ) :
     (∀ (l : ℕ) (α : CotangentBundle I₂ E²),
         mvfderiv I₂c
-          (traceCotangentEnd (cotangentEndPow (foulingOperator (ex5_1_bundleMap a₁ b₁ c₁)) l))
-          α (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 V_harmonic) α) = 0) ∧
+          (traceCotangentEnd (cotangentEndPow (foulingOperator (ex51BundleMap a₁ b₁ c₁)) l))
+          α (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 vHarmonic) α) = 0) ∧
       (∀ l : ℕ,
         (CotangentBundle.symplecticForm I₂ E²).poissonBracket
-          (traceCotangentEnd (cotangentEndPow (foulingOperator (ex5_1_bundleMap a₁ b₁ c₁)) l))
-          (mechanicalHamiltonian euclideanMetric2 V_harmonic) = 0) ∧
+          (traceCotangentEnd (cotangentEndPow (foulingOperator (ex51BundleMap a₁ b₁ c₁)) l))
+          (mechanicalHamiltonian euclideanMetric2 vHarmonic) = 0) ∧
       (∀ α : CotangentBundle I₂ E²,
-        traceCotangentEnd (foulingOperator ex5_1_specialMap) α = 6 ∧
-          traceCotangentEnd (cotangentEndPow (foulingOperator ex5_1_specialMap) 2) α = 14) :=
+        traceCotangentEnd (foulingOperator ex51SpecialMap) α = 6 ∧
+          traceCotangentEnd (cotangentEndPow (foulingOperator ex51SpecialMap) 2) α = 14) :=
   ⟨isFirstIntegral_trace_foulingOperator_pow (isFoulingMap_ex5_1 a₁ b₁ c₁),
     poissonBracket_trace_foulingOperator_pow_eq_zero (isFoulingMap_ex5_1 a₁ b₁ c₁), fun α ↦ by
       have h := traceCotangentEnd_ex5_1_const 2 (-1) 1; rw [ex5_1_specialMap_def]
@@ -797,12 +797,12 @@ private theorem planeSymmTensor2_zero_eq_zero :
 section Example5_2
 
 /-- **Example 5.2** (`ReebCosy.tex`, lines 1091–1101): for `V = (1/2)(x^2 + y^2)`, system
-`(\ref{systemT2})` reduces to `a_2 x + b_2 y = b_2 x + c_2 y = c_2 x + d_2 y = 0`, forcing
+Eq. (5.11) reduces to `a_2 x + b_2 y = b_2 x + c_2 y = c_2 x + d_2 y = 0`, forcing
 `a_2 = b_2 = c_2 = d_2 = 0`. -/
 theorem ex5_2_system_eq_zero {a₂ b₂ c₂ d₂ : ℝ}
-    (h1 : a₂ • partialX V_harmonic + b₂ • partialY V_harmonic = 0)
-    (h2 : b₂ • partialX V_harmonic + c₂ • partialY V_harmonic = 0)
-    (h3 : c₂ • partialX V_harmonic + d₂ • partialY V_harmonic = 0) :
+    (h1 : a₂ • partialX vHarmonic + b₂ • partialY vHarmonic = 0)
+    (h2 : b₂ • partialX vHarmonic + c₂ • partialY vHarmonic = 0)
+    (h3 : c₂ • partialX vHarmonic + d₂ • partialY vHarmonic = 0) :
     a₂ = 0 ∧ b₂ = 0 ∧ c₂ = 0 ∧ d₂ = 0 := by
   rw [partialX_V_harmonic, partialY_V_harmonic] at h1 h2 h3
   have ev {u v : ℝ} (h : u • coordX + v • coordY = 0) : u = 0 ∧ v = 0 :=
@@ -810,17 +810,17 @@ theorem ex5_2_system_eq_zero {a₂ b₂ c₂ d₂ : ℝ}
       by simpa [smul_eq_mul] using congrArg (· eY) h⟩
   exact ⟨(ev h1).1, (ev h2).1, (ev h3).1, (ev h3).2⟩
 
-/-- For `V_harmonic`, any `planeSymmTensor2 A₂ B₂ C₂ D₂` satisfying `R_{T_2} = 0` and
+/-- For `vHarmonic`, any `planeSymmTensor2 A₂ B₂ C₂ D₂` satisfying `R_{T_2} = 0` and
 `i_{dV} T_2 = 0` has all coefficients `0`. -/
 theorem ex5_2_planeSymmTensor2_eq_zero (A₂ B₂ C₂ D₂ : C^∞⟮I₂, E²; ℝ⟯)
     (hR : foulingObstruction euclideanMetric2 (planeSymmTensor2 A₂ B₂ C₂ D₂) = 0)
-    (hc : contractFirst (mextDerivₗ I₂ 0 (SmoothForm.ofFunction V_harmonic))
+    (hc : contractFirst (mextDerivₗ I₂ 0 (SmoothForm.ofFunction vHarmonic))
       (planeSymmTensor2 A₂ B₂ C₂ D₂) = 0) :
     A₂ = 0 ∧ B₂ = 0 ∧ C₂ = 0 ∧ D₂ = 0 := by
   obtain ⟨a₂, b₂, c₂, d₂, rfl, rfl, rfl, rfl⟩ :=
     (foulingObstruction_planeSymmTensor2_eq_zero_iff A₂ B₂ C₂ D₂).mp hR
   obtain ⟨h1, h2, h3⟩ :=
-    (contractFirst_planeSymmTensor2_const_eq_zero_iff V_harmonic _ _ _ _).mp hc
+    (contractFirst_planeSymmTensor2_const_eq_zero_iff vHarmonic _ _ _ _).mp hc
   obtain ⟨rfl, rfl, rfl, rfl⟩ := ex5_2_system_eq_zero h1 h2 h3
   exact ⟨constFun_zero, constFun_zero, constFun_zero, constFun_zero⟩
 
@@ -828,7 +828,7 @@ theorem ex5_2_planeSymmTensor2_eq_zero (A₂ B₂ C₂ D₂ : C^∞⟮I₂, E²;
 `T_2` satisfying `R_{T_2} = 0` and `i_{dV} T_2 = 0` vanishes identically (`T_2 = 0`). -/
 theorem ex5_2_symmetric_tensor_eq_zero (T₂ : ContravariantTensor I₂ E² 3)
     (hSym : T₂.IsSymmetric) (hR : foulingObstruction euclideanMetric2 T₂ = 0)
-    (hc : contractFirst (mextDerivₗ I₂ 0 (SmoothForm.ofFunction V_harmonic)) T₂ = 0) :
+    (hc : contractFirst (mextDerivₗ I₂ 0 (SmoothForm.ofFunction vHarmonic)) T₂ = 0) :
     T₂ = 0 := by
   obtain ⟨⟨A₂, B₂, C₂, D₂⟩, rfl, -⟩ := exists_unique_planeSymmTensor2 hSym
   obtain ⟨rfl, rfl, rfl, rfl⟩ := ex5_2_planeSymmTensor2_eq_zero A₂ B₂ C₂ D₂ hR hc
@@ -841,19 +841,19 @@ end Example5_2
 section Example5_3
 
 /-- Linear potential `V(x, y) = x` of Example 5.3. -/
-def V_linearX : C^∞⟮I₂, E²; ℝ⟯ := coordX
+def vLinearX : C^∞⟮I₂, E²; ℝ⟯ := coordX
 
-theorem V_linearX_def : V_linearX = coordX := by rfl
+theorem V_linearX_def : vLinearX = coordX := by rfl
 
-@[simp] theorem V_linearX_apply (q : E²) : V_linearX q = q 0 := by simp [V_linearX_def]
-@[simp] theorem partialX_V_linearX : partialX V_linearX = 1 := partialX_coordX
-@[simp] theorem partialY_V_linearX : partialY V_linearX = 0 := partialY_coordX
+@[simp] theorem V_linearX_apply (q : E²) : vLinearX q = q 0 := by simp [V_linearX_def]
+@[simp] theorem partialX_V_linearX : partialX vLinearX = 1 := partialX_coordX
+@[simp] theorem partialY_V_linearX : partialY vLinearX = 0 := partialY_coordX
 
 /-- For `V(x, y) = x`, `R_{T_2} = 0 ∧ i_{dV} T_2 = 0` holds iff `T_2` has constant coefficients
 `(0, 0, 0, d_2)`. -/
 theorem ex5_3_planeSymmTensor2_iff (A₂ B₂ C₂ D₂ : C^∞⟮I₂, E²; ℝ⟯) :
     (foulingObstruction euclideanMetric2 (planeSymmTensor2 A₂ B₂ C₂ D₂) = 0 ∧
-      contractFirst (mextDerivₗ I₂ 0 (SmoothForm.ofFunction V_linearX))
+      contractFirst (mextDerivₗ I₂ 0 (SmoothForm.ofFunction vLinearX))
         (planeSymmTensor2 A₂ B₂ C₂ D₂) = 0) ↔
       ∃ d₂ : ℝ, A₂ = 0 ∧ B₂ = 0 ∧ C₂ = 0 ∧ D₂ = constFun d₂ := by
   constructor
@@ -861,7 +861,7 @@ theorem ex5_3_planeSymmTensor2_iff (A₂ B₂ C₂ D₂ : C^∞⟮I₂, E²; ℝ
     obtain ⟨a₂, b₂, c₂, d₂, rfl, rfl, rfl, rfl⟩ :=
       (foulingObstruction_planeSymmTensor2_eq_zero_iff A₂ B₂ C₂ D₂).mp hR
     obtain ⟨h1, h2, h3⟩ :=
-      (contractFirst_planeSymmTensor2_const_eq_zero_iff V_linearX a₂ b₂ c₂ d₂).mp hc
+      (contractFirst_planeSymmTensor2_const_eq_zero_iff vLinearX a₂ b₂ c₂ d₂).mp hc
     rw [partialX_V_linearX, partialY_V_linearX] at h1 h2 h3
     have ev0 : ∀ {r s : ℝ}, r • (1 : C^∞⟮I₂, E²; ℝ⟯) + s • (0 : C^∞⟮I₂, E²; ℝ⟯) = 0 → r = 0 :=
       fun h ↦ by simpa using congrArg (· (0 : E²)) h
@@ -871,13 +871,13 @@ theorem ex5_3_planeSymmTensor2_iff (A₂ B₂ C₂ D₂ : C^∞⟮I₂, E²; ℝ
   · rintro ⟨d₂, rfl, rfl, rfl, rfl⟩
     refine ⟨(foulingObstruction_planeSymmTensor2_eq_zero_iff _ _ _ _).mpr ⟨0, 0, 0, d₂,
       constFun_zero.symm, constFun_zero.symm, constFun_zero.symm, rfl⟩, ?_⟩
-    rw [← constFun_zero, contractFirst_planeSymmTensor2_const_eq_zero_iff V_linearX 0 0 0 d₂,
+    rw [← constFun_zero, contractFirst_planeSymmTensor2_const_eq_zero_iff vLinearX 0 0 0 d₂,
       partialX_V_linearX, partialY_V_linearX]; simp
 
 /-- Basis-free **Example 5.3** classification of `T_2` for `V(x, y) = x`. -/
 theorem ex5_3_symmetric_tensor_iff (T₂ : ContravariantTensor I₂ E² 3) (hSym : T₂.IsSymmetric) :
     (foulingObstruction euclideanMetric2 T₂ = 0 ∧
-      contractFirst (mextDerivₗ I₂ 0 (SmoothForm.ofFunction V_linearX)) T₂ = 0) ↔
+      contractFirst (mextDerivₗ I₂ 0 (SmoothForm.ofFunction vLinearX)) T₂ = 0) ↔
       ∃ d₂ : ℝ, T₂ = planeSymmTensor2 0 0 0 (constFun d₂) := by
   obtain ⟨⟨A₂, B₂, C₂, D₂⟩, rfl, -⟩ := exists_unique_planeSymmTensor2 hSym
   rw [ex5_3_planeSymmTensor2_iff]
@@ -888,25 +888,25 @@ theorem ex5_3_symmetric_tensor_iff (T₂ : ContravariantTensor I₂ E² 3) (hSym
 /-- Canonical degree-2 bundle map `Ψ_T = Ψ_{T_0} + Ψ_{T_1} + Ψ_{T_2}` for Example 5.3 with
 `D_2 = constFun d_2`, giving `p_y(Ψ_T) = B_0 + b_1 p_x + c_1 p_y + (1/2) d_2 p_y^2`
 (`ReebCosy.tex`, line 1114). -/
-def ex5_3_bundleMap (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₁ b₁ c₁ d₂ : ℝ) : BundleMapOverId I₂ E² :=
+def ex53BundleMap (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₁ b₁ c₁ d₂ : ℝ) : BundleMapOverId I₂ E² :=
   bundleMapOfTensor euclideanMetric2 (ofVectorField (A₀ • vecX + B₀ • vecY)) +
     bundleMapOfTensor euclideanMetric2
       (planeSymmTensor1 (constFun a₁) (constFun b₁) (constFun c₁)) +
     bundleMapOfTensor euclideanMetric2 (planeSymmTensor2 0 0 0 (constFun d₂))
 
 theorem ex5_3_bundleMap_def (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₁ b₁ c₁ d₂ : ℝ) :
-    ex5_3_bundleMap A₀ B₀ a₁ b₁ c₁ d₂ =
+    ex53BundleMap A₀ B₀ a₁ b₁ c₁ d₂ =
       bundleMapOfTensor euclideanMetric2 (ofVectorField (A₀ • vecX + B₀ • vecY)) +
         bundleMapOfTensor euclideanMetric2
           (planeSymmTensor1 (constFun a₁) (constFun b₁) (constFun c₁)) +
         bundleMapOfTensor euclideanMetric2 (planeSymmTensor2 0 0 0 (constFun d₂)) := by rfl
 
-/-- Coordinate formula for `ex5_3_bundleMap` (`ReebCosy.tex`, line 1114). -/
+/-- Coordinate formula for `ex53BundleMap` (`ReebCosy.tex`, line 1114). -/
 theorem ex5_3_bundleMap_apply (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₁ b₁ c₁ d₂ : ℝ)
     (α : CotangentBundle I₂ E²) :
-    (ex5_3_bundleMap A₀ B₀ a₁ b₁ c₁ d₂ α).proj = α.proj ∧
-      px (ex5_3_bundleMap A₀ B₀ a₁ b₁ c₁ d₂ α) = A₀ α.proj + a₁ * px α + b₁ * py α ∧
-      py (ex5_3_bundleMap A₀ B₀ a₁ b₁ c₁ d₂ α) =
+    (ex53BundleMap A₀ B₀ a₁ b₁ c₁ d₂ α).proj = α.proj ∧
+      px (ex53BundleMap A₀ B₀ a₁ b₁ c₁ d₂ α) = A₀ α.proj + a₁ * px α + b₁ * py α ∧
+      py (ex53BundleMap A₀ B₀ a₁ b₁ c₁ d₂ α) =
         B₀ α.proj + b₁ * px α + c₁ * py α + (2⁻¹ : ℝ) * d₂ * py α ^ 2 := by
   rw [ex5_3_bundleMap_def]
   rcases plane_deg2_bundleMap_apply A₀ B₀ (constFun a₁) (constFun b₁) (constFun c₁)
@@ -915,11 +915,11 @@ theorem ex5_3_bundleMap_apply (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₁ b₁
     zero_add] at h1 h2
   exact ⟨BundleMapOverId.proj_apply _ α, by rw [h1]; ring, by rw [h2]; ring⟩
 
-/-- `ex5_3_bundleMap` is a fouling map for `H = (1/2)(p_x^2 + p_y^2) + x` iff
+/-- `ex53BundleMap` is a fouling map for `H = (1/2)(p_x^2 + p_y^2) + x` iff
 `∂_x B_0 - ∂_y A_0 = 0`. -/
 theorem isFoulingMap_ex5_3 (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₁ b₁ c₁ d₂ : ℝ) :
-    IsFoulingMap (mechanicalHamiltonian euclideanMetric2 V_linearX)
-        (ex5_3_bundleMap A₀ B₀ a₁ b₁ c₁ d₂) ↔
+    IsFoulingMap (mechanicalHamiltonian euclideanMetric2 vLinearX)
+        (ex53BundleMap A₀ B₀ a₁ b₁ c₁ d₂) ↔
       partialX B₀ - partialY A₀ = 0 := by
   rw [ex5_3_bundleMap_def, isFoulingMap_plane_deg2_iff]
   refine ⟨fun h ↦ h.1, fun h0 ↦ ⟨h0, ⟨a₁, b₁, c₁, rfl, rfl, rfl, ?_⟩,
@@ -929,130 +929,130 @@ theorem isFoulingMap_ex5_3 (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₁ b₁ c�
 
 /-- Linear first integral `f_1 = 2 a_1 + 2 c_1 + 2 d_2 p_y` for the canonical Example 5.3
 fouling map (`D_2 = constFun d_2`, `ReebCosy.tex`, line 1120). -/
-def ex5_3_f1 (a₁ c₁ d₂ : ℝ) : C^∞⟮I₂c, CotangentBundle I₂ E²; ℝ⟯ :=
+def ex53F1 (a₁ c₁ d₂ : ℝ) : C^∞⟮I₂c, CotangentBundle I₂ E²; ℝ⟯ :=
   ⟨fun α ↦ 2 * a₁ + 2 * c₁ + 2 * d₂ * py α,
     contMDiff_const.add (contMDiff_const.mul py.contMDiff)⟩
 
 /-- Quadratic first integral `f_2 = 2 a_1^2 + 4 b_1^2 + 2 (c_1 + d_2 p_y)^2` for the canonical
 Example 5.3 fouling map (`D_2 = constFun d_2`, `ReebCosy.tex`, line 1120). -/
-def ex5_3_f2 (a₁ b₁ c₁ d₂ : ℝ) : C^∞⟮I₂c, CotangentBundle I₂ E²; ℝ⟯ :=
+def ex53F2 (a₁ b₁ c₁ d₂ : ℝ) : C^∞⟮I₂c, CotangentBundle I₂ E²; ℝ⟯ :=
   ⟨fun α ↦ 2 * a₁ ^ 2 + 4 * b₁ ^ 2 + 2 * (c₁ + d₂ * py α) ^ 2,
     contMDiff_const.add (contMDiff_const.mul
       ((contMDiff_const.add (contMDiff_const.mul py.contMDiff)).pow 2))⟩
 
 @[simp] theorem ex5_3_f1_apply (a₁ c₁ d₂ : ℝ) (α : CotangentBundle I₂ E²) :
-    ex5_3_f1 a₁ c₁ d₂ α = 2 * a₁ + 2 * c₁ + 2 * d₂ * py α := by rfl
+    ex53F1 a₁ c₁ d₂ α = 2 * a₁ + 2 * c₁ + 2 * d₂ * py α := by rfl
 
 @[simp] theorem ex5_3_f2_apply (a₁ b₁ c₁ d₂ : ℝ) (α : CotangentBundle I₂ E²) :
-    ex5_3_f2 a₁ b₁ c₁ d₂ α = 2 * a₁ ^ 2 + 4 * b₁ ^ 2 + 2 * (c₁ + d₂ * py α) ^ 2 := by rfl
+    ex53F2 a₁ b₁ c₁ d₂ α = 2 * a₁ ^ 2 + 4 * b₁ ^ 2 + 2 * (c₁ + d₂ * py α) ^ 2 := by rfl
 
 private theorem ex5_3_verticalDeriv_matrix (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₁ b₁ c₁ d₂ : ℝ)
     (α : CotangentBundle I₂ E²) :
     LinearMap.toMatrix planeCovectorBasis planeCovectorBasis
-        (planeVerticalDeriv (ex5_3_bundleMap A₀ B₀ a₁ b₁ c₁ d₂) α).toLinearMap =
+        (planeVerticalDeriv (ex53BundleMap A₀ B₀ a₁ b₁ c₁ d₂) α).toLinearMap =
       !![a₁, b₁; b₁, c₁ + d₂ * py α] := by
   let p₀ := tangentCovCLE α.proj α.2
   have hy := hasFDerivAt_plane_quad
-    (fun p ↦ py (ex5_3_bundleMap A₀ B₀ a₁ b₁ c₁ d₂ (mkPlaneCot α.proj p)))
+    (fun p ↦ py (ex53BundleMap A₀ B₀ a₁ b₁ c₁ d₂ (mkPlaneCot α.proj p)))
     (B₀ α.proj) b₁ c₁ d₂ p₀ fun p ↦ by
       simpa only [mkPlaneCot_proj, px_mkPlaneCot, py_mkPlaneCot] using
         (ex5_3_bundleMap_apply A₀ B₀ a₁ b₁ c₁ d₂ (mkPlaneCot α.proj p)).2.2
   rw [pyFiber_apply, ← py_eq_snd] at hy
-  exact (verticalFiberDeriv_plane_of_hasFDerivAt (ex5_3_bundleMap A₀ B₀ a₁ b₁ c₁ d₂) α
+  exact (verticalFiberDeriv_plane_of_hasFDerivAt (ex53BundleMap A₀ B₀ a₁ b₁ c₁ d₂) α
     (hasFDerivAt_plane_affine _ (A₀ α.proj) a₁ b₁ p₀ fun p ↦ by
       simpa only [mkPlaneCot_proj, px_mkPlaneCot, py_mkPlaneCot] using
         (ex5_3_bundleMap_apply A₀ B₀ a₁ b₁ c₁ d₂ (mkPlaneCot α.proj p)).2.1) hy).2.2
 
-/-- Explicit trace invariants `f_1` and `f_2` for `ex5_3_bundleMap` (`ReebCosy.tex`, line 1120). -/
+/-- Explicit trace invariants `f_1` and `f_2` for `ex53BundleMap` (`ReebCosy.tex`, line 1120). -/
 theorem ex5_3_trace_formulas (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₁ b₁ c₁ d₂ : ℝ)
     (α : CotangentBundle I₂ E²) :
-    traceCotangentEnd (foulingOperator (ex5_3_bundleMap A₀ B₀ a₁ b₁ c₁ d₂)) α =
-        ex5_3_f1 a₁ c₁ d₂ α ∧
+    traceCotangentEnd (foulingOperator (ex53BundleMap A₀ B₀ a₁ b₁ c₁ d₂)) α =
+        ex53F1 a₁ c₁ d₂ α ∧
       traceCotangentEnd
-          (cotangentEndPow (foulingOperator (ex5_3_bundleMap A₀ B₀ a₁ b₁ c₁ d₂)) 2) α =
-        ex5_3_f2 a₁ b₁ c₁ d₂ α := by
+          (cotangentEndPow (foulingOperator (ex53BundleMap A₀ B₀ a₁ b₁ c₁ d₂)) 2) α =
+        ex53F2 a₁ b₁ c₁ d₂ α := by
   have htr := traceCotangentEnd_foulingOperator_one_two_of_toMatrix
-    (ex5_3_bundleMap A₀ B₀ a₁ b₁ c₁ d₂) α (ex5_3_verticalDeriv_matrix A₀ B₀ a₁ b₁ c₁ d₂ α)
+    (ex53BundleMap A₀ B₀ a₁ b₁ c₁ d₂) α (ex5_3_verticalDeriv_matrix A₀ B₀ a₁ b₁ c₁ d₂ α)
   exact ⟨by rw [htr.1, ex5_3_f1_apply]; ring, by rw [htr.2, ex5_3_f2_apply]; ring⟩
 
-/-- In Example 5.3, `ex5_3_f1` and `ex5_3_f2` (as well as all higher trace powers) are first
+/-- In Example 5.3, `ex53F1` and `ex53F2` (as well as all higher trace powers) are first
 integrals of `X_H` and Poisson-commute with `H = (1/2)(p_x^2 + p_y^2) + x` whenever
 `∂_x B_0 - ∂_y A_0 = 0` (in particular for `A_0 = B_0 = 0`). -/
 theorem ex5_3_firstIntegrals {A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯} (hcond : partialX B₀ - partialY A₀ = 0)
     (a₁ b₁ c₁ d₂ : ℝ) :
     (∀ (l : ℕ) (α : CotangentBundle I₂ E²),
         mvfderiv I₂c (traceCotangentEnd
-          (cotangentEndPow (foulingOperator (ex5_3_bundleMap A₀ B₀ a₁ b₁ c₁ d₂)) l)) α
-          (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 V_linearX) α) = 0) ∧
+          (cotangentEndPow (foulingOperator (ex53BundleMap A₀ B₀ a₁ b₁ c₁ d₂)) l)) α
+          (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 vLinearX) α) = 0) ∧
       (∀ α : CotangentBundle I₂ E²,
-        mvfderiv I₂c (ex5_3_f1 a₁ c₁ d₂) α
-          (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 V_linearX) α) = 0 ∧
-        mvfderiv I₂c (ex5_3_f2 a₁ b₁ c₁ d₂) α
-          (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 V_linearX) α) = 0) ∧
+        mvfderiv I₂c (ex53F1 a₁ c₁ d₂) α
+          (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 vLinearX) α) = 0 ∧
+        mvfderiv I₂c (ex53F2 a₁ b₁ c₁ d₂) α
+          (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 vLinearX) α) = 0) ∧
       (CotangentBundle.symplecticForm I₂ E²).poissonBracket
-          (ex5_3_f1 a₁ c₁ d₂) (mechanicalHamiltonian euclideanMetric2 V_linearX) = 0 ∧
+          (ex53F1 a₁ c₁ d₂) (mechanicalHamiltonian euclideanMetric2 vLinearX) = 0 ∧
       (CotangentBundle.symplecticForm I₂ E²).poissonBracket
-          (ex5_3_f2 a₁ b₁ c₁ d₂) (mechanicalHamiltonian euclideanMetric2 V_linearX) = 0 := by
+          (ex53F2 a₁ b₁ c₁ d₂) (mechanicalHamiltonian euclideanMetric2 vLinearX) = 0 := by
   have hΨ := (isFoulingMap_ex5_3 A₀ B₀ a₁ b₁ c₁ d₂).mpr hcond
-  have hf1 := isFirstIntegral_of_eq_trace hΨ 1 (ex5_3_f1 a₁ c₁ d₂) fun β ↦ by
+  have hf1 := isFirstIntegral_of_eq_trace hΨ 1 (ex53F1 a₁ c₁ d₂) fun β ↦ by
     rw [traceCotangentEnd_pow_one]; exact (ex5_3_trace_formulas A₀ B₀ a₁ b₁ c₁ d₂ β).1.symm
-  have hf2 := isFirstIntegral_of_eq_trace hΨ 2 (ex5_3_f2 a₁ b₁ c₁ d₂) fun β ↦
+  have hf2 := isFirstIntegral_of_eq_trace hΨ 2 (ex53F2 a₁ b₁ c₁ d₂) fun β ↦
     (ex5_3_trace_formulas A₀ B₀ a₁ b₁ c₁ d₂ β).2.symm
   exact ⟨isFirstIntegral_trace_foulingOperator_pow hΨ, fun α ↦ ⟨hf1 α, hf2 α⟩,
-    poissonBracket_eq_zero_of_mvfderiv_eq_zero V_linearX _ hf1,
-    poissonBracket_eq_zero_of_mvfderiv_eq_zero V_linearX _ hf2⟩
+    poissonBracket_eq_zero_of_mvfderiv_eq_zero vLinearX _ hf1,
+    poissonBracket_eq_zero_of_mvfderiv_eq_zero vLinearX _ hf2⟩
 
 /-- Rescaled Example 5.3 map (`D_2 = constFun (2 * d_2)`), giving
 `(x, y, A_0 + a_1 p_x + b_1 p_y, B_0 + c_1 p_y + b_1 p_x + d_2 p_y^2)`. -/
-def ex5_3_rescaledMap (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₁ b₁ c₁ d₂ : ℝ) : BundleMapOverId I₂ E² :=
-  ex5_3_bundleMap A₀ B₀ a₁ b₁ c₁ (2 * d₂)
+def ex53RescaledMap (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₁ b₁ c₁ d₂ : ℝ) : BundleMapOverId I₂ E² :=
+  ex53BundleMap A₀ B₀ a₁ b₁ c₁ (2 * d₂)
 
 theorem ex5_3_rescaledMap_def (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₁ b₁ c₁ d₂ : ℝ) :
-    ex5_3_rescaledMap A₀ B₀ a₁ b₁ c₁ d₂ = ex5_3_bundleMap A₀ B₀ a₁ b₁ c₁ (2 * d₂) := by rfl
+    ex53RescaledMap A₀ B₀ a₁ b₁ c₁ d₂ = ex53BundleMap A₀ B₀ a₁ b₁ c₁ (2 * d₂) := by rfl
 
-/-- Exact coordinate formula for `ex5_3_rescaledMap`. -/
+/-- Exact coordinate formula for `ex53RescaledMap`. -/
 theorem ex5_3_rescaledMap_apply (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₁ b₁ c₁ d₂ : ℝ)
     (α : CotangentBundle I₂ E²) :
-    (ex5_3_rescaledMap A₀ B₀ a₁ b₁ c₁ d₂ α).proj = α.proj ∧
-      px (ex5_3_rescaledMap A₀ B₀ a₁ b₁ c₁ d₂ α) = A₀ α.proj + a₁ * px α + b₁ * py α ∧
-      py (ex5_3_rescaledMap A₀ B₀ a₁ b₁ c₁ d₂ α) =
+    (ex53RescaledMap A₀ B₀ a₁ b₁ c₁ d₂ α).proj = α.proj ∧
+      px (ex53RescaledMap A₀ B₀ a₁ b₁ c₁ d₂ α) = A₀ α.proj + a₁ * px α + b₁ * py α ∧
+      py (ex53RescaledMap A₀ B₀ a₁ b₁ c₁ d₂ α) =
         B₀ α.proj + c₁ * py α + b₁ * px α + d₂ * py α ^ 2 := by
   rw [ex5_3_rescaledMap_def]; have h := ex5_3_bundleMap_apply A₀ B₀ a₁ b₁ c₁ (2 * d₂) α
   exact ⟨h.1, h.2.1, by rw [h.2.2]; ring⟩
 
-/-- `ex5_3_rescaledMap` is a fouling map for `H = (1/2)(p_x^2 + p_y^2) + x` iff
+/-- `ex53RescaledMap` is a fouling map for `H = (1/2)(p_x^2 + p_y^2) + x` iff
 `∂_x B_0 - ∂_y A_0 = 0`. -/
 theorem isFoulingMap_ex5_3_rescaled (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₁ b₁ c₁ d₂ : ℝ) :
-    IsFoulingMap (mechanicalHamiltonian euclideanMetric2 V_linearX)
-        (ex5_3_rescaledMap A₀ B₀ a₁ b₁ c₁ d₂) ↔
+    IsFoulingMap (mechanicalHamiltonian euclideanMetric2 vLinearX)
+        (ex53RescaledMap A₀ B₀ a₁ b₁ c₁ d₂) ↔
       partialX B₀ - partialY A₀ = 0 :=
   isFoulingMap_ex5_3 A₀ B₀ a₁ b₁ c₁ (2 * d₂)
 
 /-- Exact trace invariants `f_1 = 2 a_1 + 2 c_1 + 4 d_2 p_y` and
-`f_2 = 2 a_1^2 + 4 b_1^2 + 2 (c_1 + 2 d_2 p_y)^2` for `ex5_3_rescaledMap`. -/
+`f_2 = 2 a_1^2 + 4 b_1^2 + 2 (c_1 + 2 d_2 p_y)^2` for `ex53RescaledMap`. -/
 theorem ex5_3_rescaled_trace_formulas (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₁ b₁ c₁ d₂ : ℝ)
     (α : CotangentBundle I₂ E²) :
-    traceCotangentEnd (foulingOperator (ex5_3_rescaledMap A₀ B₀ a₁ b₁ c₁ d₂)) α =
+    traceCotangentEnd (foulingOperator (ex53RescaledMap A₀ B₀ a₁ b₁ c₁ d₂)) α =
         2 * a₁ + 2 * c₁ + 4 * d₂ * py α ∧
       traceCotangentEnd
-          (cotangentEndPow (foulingOperator (ex5_3_rescaledMap A₀ B₀ a₁ b₁ c₁ d₂)) 2) α =
+          (cotangentEndPow (foulingOperator (ex53RescaledMap A₀ B₀ a₁ b₁ c₁ d₂)) 2) α =
         2 * a₁ ^ 2 + 4 * b₁ ^ 2 + 2 * (c₁ + 2 * d₂ * py α) ^ 2 := by
   have h := ex5_3_trace_formulas A₀ B₀ a₁ b₁ c₁ (2 * d₂) α; rw [ex5_3_rescaledMap_def]
   exact ⟨by rw [h.1, ex5_3_f1_apply]; ring, by rw [h.2, ex5_3_f2_apply]⟩
 
-/-- First-integral and Poisson-commutativity assertions for the invariants of `ex5_3_rescaledMap`
+/-- First-integral and Poisson-commutativity assertions for the invariants of `ex53RescaledMap`
 (including `A_0 = B_0 = 0`). -/
 theorem ex5_3_rescaled_firstIntegrals {A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯}
     (hcond : partialX B₀ - partialY A₀ = 0) (a₁ b₁ c₁ d₂ : ℝ) :
     (∀ α : CotangentBundle I₂ E²,
-        mvfderiv I₂c (ex5_3_f1 a₁ c₁ (2 * d₂)) α
-          (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 V_linearX) α) = 0 ∧
-        mvfderiv I₂c (ex5_3_f2 a₁ b₁ c₁ (2 * d₂)) α
-          (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 V_linearX) α) = 0) ∧
+        mvfderiv I₂c (ex53F1 a₁ c₁ (2 * d₂)) α
+          (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 vLinearX) α) = 0 ∧
+        mvfderiv I₂c (ex53F2 a₁ b₁ c₁ (2 * d₂)) α
+          (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 vLinearX) α) = 0) ∧
       (CotangentBundle.symplecticForm I₂ E²).poissonBracket
-          (ex5_3_f1 a₁ c₁ (2 * d₂)) (mechanicalHamiltonian euclideanMetric2 V_linearX) = 0 ∧
+          (ex53F1 a₁ c₁ (2 * d₂)) (mechanicalHamiltonian euclideanMetric2 vLinearX) = 0 ∧
       (CotangentBundle.symplecticForm I₂ E²).poissonBracket
-          (ex5_3_f2 a₁ b₁ c₁ (2 * d₂)) (mechanicalHamiltonian euclideanMetric2 V_linearX) = 0 :=
+          (ex53F2 a₁ b₁ c₁ (2 * d₂)) (mechanicalHamiltonian euclideanMetric2 vLinearX) = 0 :=
   (ex5_3_firstIntegrals hcond a₁ b₁ c₁ (2 * d₂)).2
 
 end Example5_3
@@ -1062,28 +1062,28 @@ end Example5_3
 section Example5_4
 
 /-- Quadratic coefficient `A_1 = (1/2) a_3 x^2 + b_3 xy + (1/2) c_3 y^2` of Example 5.4. -/
-def ex5_4_A1 (a₃ b₃ c₃ : ℝ) : C^∞⟮I₂, E²; ℝ⟯ :=
+def ex54A1 (a₃ b₃ c₃ : ℝ) : C^∞⟮I₂, E²; ℝ⟯ :=
   ((2⁻¹ : ℝ) * a₃) • coordX ^ 2 + b₃ • (coordX * coordY) + ((2⁻¹ : ℝ) * c₃) • coordY ^ 2
 
 /-- Quadratic coefficient `B_1 = (1/2) b_3 x^2 + c_3 xy + (1/2) d_3 y^2` of Example 5.4. -/
-def ex5_4_B1 (b₃ c₃ d₃ : ℝ) : C^∞⟮I₂, E²; ℝ⟯ :=
+def ex54B1 (b₃ c₃ d₃ : ℝ) : C^∞⟮I₂, E²; ℝ⟯ :=
   ((2⁻¹ : ℝ) * b₃) • coordX ^ 2 + c₃ • (coordX * coordY) + ((2⁻¹ : ℝ) * d₃) • coordY ^ 2
 
 /-- Quadratic coefficient `C_1 = (1/2) c_3 x^2 + d_3 xy + (1/2) f_3 y^2` of Example 5.4. -/
-def ex5_4_C1 (c₃ d₃ f₃ : ℝ) : C^∞⟮I₂, E²; ℝ⟯ :=
+def ex54C1 (c₃ d₃ f₃ : ℝ) : C^∞⟮I₂, E²; ℝ⟯ :=
   ((2⁻¹ : ℝ) * c₃) • coordX ^ 2 + d₃ • (coordX * coordY) + ((2⁻¹ : ℝ) * f₃) • coordY ^ 2
 
 @[simp] theorem ex5_4_A1_apply (a₃ b₃ c₃ : ℝ) (q : E²) :
-    ex5_4_A1 a₃ b₃ c₃ q = (2⁻¹ : ℝ) * a₃ * q 0 ^ 2 + b₃ * (q 0 * q 1) +
-      (2⁻¹ : ℝ) * c₃ * q 1 ^ 2 := by simp [ex5_4_A1, smul_eq_mul]
+    ex54A1 a₃ b₃ c₃ q = (2⁻¹ : ℝ) * a₃ * q 0 ^ 2 + b₃ * (q 0 * q 1) +
+      (2⁻¹ : ℝ) * c₃ * q 1 ^ 2 := by simp [ex54A1, smul_eq_mul]
 
 @[simp] theorem ex5_4_B1_apply (b₃ c₃ d₃ : ℝ) (q : E²) :
-    ex5_4_B1 b₃ c₃ d₃ q = (2⁻¹ : ℝ) * b₃ * q 0 ^ 2 + c₃ * (q 0 * q 1) +
-      (2⁻¹ : ℝ) * d₃ * q 1 ^ 2 := by simp [ex5_4_B1, smul_eq_mul]
+    ex54B1 b₃ c₃ d₃ q = (2⁻¹ : ℝ) * b₃ * q 0 ^ 2 + c₃ * (q 0 * q 1) +
+      (2⁻¹ : ℝ) * d₃ * q 1 ^ 2 := by simp [ex54B1, smul_eq_mul]
 
 @[simp] theorem ex5_4_C1_apply (c₃ d₃ f₃ : ℝ) (q : E²) :
-    ex5_4_C1 c₃ d₃ f₃ q = (2⁻¹ : ℝ) * c₃ * q 0 ^ 2 + d₃ * (q 0 * q 1) +
-      (2⁻¹ : ℝ) * f₃ * q 1 ^ 2 := by simp [ex5_4_C1, smul_eq_mul]
+    ex54C1 c₃ d₃ f₃ q = (2⁻¹ : ℝ) * c₃ * q 0 ^ 2 + d₃ * (q 0 * q 1) +
+      (2⁻¹ : ℝ) * f₃ * q 1 ^ 2 := by simp [ex54C1, smul_eq_mul]
 
 private theorem partialX_quad (u v w : ℝ) :
     partialX (((2⁻¹ : ℝ) * u) • coordX ^ 2 + v • (coordX * coordY) +
@@ -1098,16 +1098,16 @@ private theorem partialY_quad (u v w : ℝ) :
   ext q; simp [smul_eq_mul]; ring
 
 private theorem ex5_4_T1T3_pdes (a₃ b₃ c₃ d₃ f₃ : ℝ) :
-    partialX (ex5_4_A1 a₃ b₃ c₃) = a₃ • partialX V_harmonic + b₃ • partialY V_harmonic ∧
-      (2 : ℝ) • partialX (ex5_4_B1 b₃ c₃ d₃) - partialY (ex5_4_A1 a₃ b₃ c₃) =
-        b₃ • partialX V_harmonic + c₃ • partialY V_harmonic ∧
-      partialY (ex5_4_A1 a₃ b₃ c₃) = b₃ • partialX V_harmonic + c₃ • partialY V_harmonic ∧
-      (2 : ℝ) • partialY (ex5_4_B1 b₃ c₃ d₃) - partialX (ex5_4_C1 c₃ d₃ f₃) =
-        c₃ • partialX V_harmonic + d₃ • partialY V_harmonic ∧
-      partialX (ex5_4_C1 c₃ d₃ f₃) = c₃ • partialX V_harmonic + d₃ • partialY V_harmonic ∧
-      partialY (ex5_4_C1 c₃ d₃ f₃) = d₃ • partialX V_harmonic + f₃ • partialY V_harmonic := by
+    partialX (ex54A1 a₃ b₃ c₃) = a₃ • partialX vHarmonic + b₃ • partialY vHarmonic ∧
+      (2 : ℝ) • partialX (ex54B1 b₃ c₃ d₃) - partialY (ex54A1 a₃ b₃ c₃) =
+        b₃ • partialX vHarmonic + c₃ • partialY vHarmonic ∧
+      partialY (ex54A1 a₃ b₃ c₃) = b₃ • partialX vHarmonic + c₃ • partialY vHarmonic ∧
+      (2 : ℝ) • partialY (ex54B1 b₃ c₃ d₃) - partialX (ex54C1 c₃ d₃ f₃) =
+        c₃ • partialX vHarmonic + d₃ • partialY vHarmonic ∧
+      partialX (ex54C1 c₃ d₃ f₃) = c₃ • partialX vHarmonic + d₃ • partialY vHarmonic ∧
+      partialY (ex54C1 c₃ d₃ f₃) = d₃ • partialX vHarmonic + f₃ • partialY vHarmonic := by
   rw [partialX_V_harmonic, partialY_V_harmonic]
-  dsimp only [ex5_4_A1, ex5_4_B1, ex5_4_C1]
+  dsimp only [ex54A1, ex54B1, ex54C1]
   refine ⟨partialX_quad a₃ b₃ c₃, ?_, partialY_quad a₃ b₃ c₃, ?_, partialX_quad c₃ d₃ f₃,
     partialY_quad c₃ d₃ f₃⟩ <;>
     · rw [partialX_quad, partialY_quad]; ext q; simp [smul_eq_mul]; ring
@@ -1115,55 +1115,55 @@ private theorem ex5_4_T1T3_pdes (a₃ b₃ c₃ d₃ f₃ : ℝ) :
 /-- Coupled equation `R_{T_1} = i_{dV} T_3` (`ReebCosy.tex`, lines 1202–1204) for Example 5.4. -/
 theorem ex5_4_T1T3 (a₃ b₃ c₃ d₃ f₃ : ℝ) :
     foulingObstruction euclideanMetric2
-        (planeSymmTensor1 (ex5_4_A1 a₃ b₃ c₃) (ex5_4_B1 b₃ c₃ d₃) (ex5_4_C1 c₃ d₃ f₃)) =
-      contractFirst (mextDerivₗ I₂ 0 (SmoothForm.ofFunction V_harmonic))
+        (planeSymmTensor1 (ex54A1 a₃ b₃ c₃) (ex54B1 b₃ c₃ d₃) (ex54C1 c₃ d₃ f₃)) =
+      contractFirst (mextDerivₗ I₂ 0 (SmoothForm.ofFunction vHarmonic))
         (planeSymmTensor3 (constFun a₃) (constFun b₃) (constFun c₃) (constFun d₃)
           (constFun f₃)) :=
   (foulingObstruction_planeSymmTensor1_eq_contractFirst_planeSymmTensor3_iff _ _ _ _ _ _ _ _ _).mpr
     (ex5_4_T1T3_pdes a₃ b₃ c₃ d₃ f₃)
 
-/-- Equation `(\ref{dVT1})` and closedness `d(\flat(i_{dV} T_1)) = 0` (`ReebCosy.tex`, line
+/-- Eq. (5.19) and closedness `d(\flat(i_{dV} T_1)) = 0` (`ReebCosy.tex`, line
 1205) hold for all `(a_3, b_3, c_3, d_3, f_3)`. -/
 theorem ex5_4_dVT1 (a₃ b₃ c₃ d₃ f₃ : ℝ) :
-    (ex5_4_C1 c₃ d₃ f₃ - ex5_4_A1 a₃ b₃ c₃) * partialX (partialY V_harmonic) +
-        ex5_4_B1 b₃ c₃ d₃ * (partialX (partialX V_harmonic) - partialY (partialY V_harmonic)) =
+    (ex54C1 c₃ d₃ f₃ - ex54A1 a₃ b₃ c₃) * partialX (partialY vHarmonic) +
+        ex54B1 b₃ c₃ d₃ * (partialX (partialX vHarmonic) - partialY (partialY vHarmonic)) =
       0 ∧
       (flatTensorOne euclideanMetric2
-        (contractFirst (mextDerivₗ I₂ 0 (SmoothForm.ofFunction V_harmonic))
-          (planeSymmTensor1 (ex5_4_A1 a₃ b₃ c₃) (ex5_4_B1 b₃ c₃ d₃)
-            (ex5_4_C1 c₃ d₃ f₃)))).IsClosed := by
-  have h0 : (ex5_4_C1 c₃ d₃ f₃ - ex5_4_A1 a₃ b₃ c₃) * partialX (partialY V_harmonic) +
-      ex5_4_B1 b₃ c₃ d₃ * (partialX (partialX V_harmonic) - partialY (partialY V_harmonic)) =
+        (contractFirst (mextDerivₗ I₂ 0 (SmoothForm.ofFunction vHarmonic))
+          (planeSymmTensor1 (ex54A1 a₃ b₃ c₃) (ex54B1 b₃ c₃ d₃)
+            (ex54C1 c₃ d₃ f₃)))).IsClosed := by
+  have h0 : (ex54C1 c₃ d₃ f₃ - ex54A1 a₃ b₃ c₃) * partialX (partialY vHarmonic) +
+      ex54B1 b₃ c₃ d₃ * (partialX (partialX vHarmonic) - partialY (partialY vHarmonic)) =
       0 := by
     rw [partialX_V_harmonic, partialY_V_harmonic, partialX_coordY, partialX_coordX,
       partialY_coordY]; ext q; simp
   refine ⟨h0, (isClosed_flat_contractFirst_planeSymmTensor1_of_compat_iff ?_ ?_).mpr h0⟩ <;>
-    · dsimp only [ex5_4_A1, ex5_4_B1, ex5_4_C1]; rw [partialY_quad, partialX_quad]
+    · dsimp only [ex54A1, ex54B1, ex54C1]; rw [partialY_quad, partialX_quad]
 
 /-- General 5-parameter degree-3 bundle map of Example 5.4 for `V = (1/2)(x^2 + y^2)`. -/
-def ex5_4_generalBundleMap (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₃ b₃ c₃ d₃ f₃ : ℝ) :
+def ex54GeneralBundleMap (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₃ b₃ c₃ d₃ f₃ : ℝ) :
     BundleMapOverId I₂ E² :=
   bundleMapOfTensor euclideanMetric2 (ofVectorField (A₀ • vecX + B₀ • vecY)) +
     bundleMapOfTensor euclideanMetric2
-      (planeSymmTensor1 (ex5_4_A1 a₃ b₃ c₃) (ex5_4_B1 b₃ c₃ d₃) (ex5_4_C1 c₃ d₃ f₃)) +
+      (planeSymmTensor1 (ex54A1 a₃ b₃ c₃) (ex54B1 b₃ c₃ d₃) (ex54C1 c₃ d₃ f₃)) +
     bundleMapOfTensor euclideanMetric2 (planeSymmTensor2 0 0 0 0) +
     bundleMapOfTensor euclideanMetric2
       (planeSymmTensor3 (constFun a₃) (constFun b₃) (constFun c₃) (constFun d₃) (constFun f₃))
 
 theorem ex5_4_generalBundleMap_def (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₃ b₃ c₃ d₃ f₃ : ℝ) :
-    ex5_4_generalBundleMap A₀ B₀ a₃ b₃ c₃ d₃ f₃ =
+    ex54GeneralBundleMap A₀ B₀ a₃ b₃ c₃ d₃ f₃ =
       bundleMapOfTensor euclideanMetric2 (ofVectorField (A₀ • vecX + B₀ • vecY)) +
         bundleMapOfTensor euclideanMetric2
-          (planeSymmTensor1 (ex5_4_A1 a₃ b₃ c₃) (ex5_4_B1 b₃ c₃ d₃) (ex5_4_C1 c₃ d₃ f₃)) +
+          (planeSymmTensor1 (ex54A1 a₃ b₃ c₃) (ex54B1 b₃ c₃ d₃) (ex54C1 c₃ d₃ f₃)) +
         bundleMapOfTensor euclideanMetric2 (planeSymmTensor2 0 0 0 0) +
         bundleMapOfTensor euclideanMetric2 (planeSymmTensor3
           (constFun a₃) (constFun b₃) (constFun c₃) (constFun d₃) (constFun f₃)) := by rfl
 
-/-- `ex5_4_generalBundleMap` is a fouling map for `H = (1/2)(p_x^2 + p_y^2) + (1/2)(x^2 + y^2)`
+/-- `ex54GeneralBundleMap` is a fouling map for `H = (1/2)(p_x^2 + p_y^2) + (1/2)(x^2 + y^2)`
 iff `∂_x B_0 - ∂_y A_0 = 0`. -/
 theorem isFoulingMap_ex5_4_general (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₃ b₃ c₃ d₃ f₃ : ℝ) :
-    IsFoulingMap (mechanicalHamiltonian euclideanMetric2 V_harmonic)
-        (ex5_4_generalBundleMap A₀ B₀ a₃ b₃ c₃ d₃ f₃) ↔
+    IsFoulingMap (mechanicalHamiltonian euclideanMetric2 vHarmonic)
+        (ex54GeneralBundleMap A₀ B₀ a₃ b₃ c₃ d₃ f₃) ↔
       partialX B₀ - partialY A₀ = 0 := by
   rw [ex5_4_generalBundleMap_def, isFoulingMap_plane_deg3_iff]
   refine ⟨fun h ↦ h.1, fun h0 ↦ ⟨h0, (ex5_4_dVT1 a₃ b₃ c₃ d₃ f₃).1,
@@ -1173,98 +1173,98 @@ theorem isFoulingMap_ex5_4_general (A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) (a₃
 
 /-- The `[NOT87, CR88]` degree-3 canonoid/fouling map (`A_0 = B_0 = 0`, `a_3 = f_3 = 1`,
 `b_3 = c_3 = d_3 = 0`) of Example 5.4 (`ReebCosy.tex`, lines 1207–1211). -/
-def ex5_4_specialMap : BundleMapOverId I₂ E² := ex5_4_generalBundleMap 0 0 1 0 0 0 1
+def ex54SpecialMap : BundleMapOverId I₂ E² := ex54GeneralBundleMap 0 0 1 0 0 0 1
 
-theorem ex5_4_specialMap_def : ex5_4_specialMap = ex5_4_generalBundleMap 0 0 1 0 0 0 1 := by rfl
+theorem ex5_4_specialMap_def : ex54SpecialMap = ex54GeneralBundleMap 0 0 1 0 0 0 1 := by rfl
 
 /-- Coordinate formula (`ReebCosy.tex`, line 1209):
 `Ψ_T(x, y, p_x, p_y) = (x, y, (1/2) x^2 p_x + (1/6) p_x^3, (1/2) y^2 p_y + (1/6) p_y^3)`. -/
 theorem ex5_4_specialMap_apply (α : CotangentBundle I₂ E²) :
-    (ex5_4_specialMap α).proj = α.proj ∧
-      px (ex5_4_specialMap α) = (2⁻¹ : ℝ) * α.proj 0 ^ 2 * px α + (6⁻¹ : ℝ) * px α ^ 3 ∧
-      py (ex5_4_specialMap α) = (2⁻¹ : ℝ) * α.proj 1 ^ 2 * py α + (6⁻¹ : ℝ) * py α ^ 3 := by
+    (ex54SpecialMap α).proj = α.proj ∧
+      px (ex54SpecialMap α) = (2⁻¹ : ℝ) * α.proj 0 ^ 2 * px α + (6⁻¹ : ℝ) * px α ^ 3 ∧
+      py (ex54SpecialMap α) = (2⁻¹ : ℝ) * α.proj 1 ^ 2 * py α + (6⁻¹ : ℝ) * py α ^ 3 := by
   rw [ex5_4_specialMap_def, ex5_4_generalBundleMap_def]
-  rcases plane_deg3_bundleMap_apply 0 0 (ex5_4_A1 1 0 0) (ex5_4_B1 0 0 0) (ex5_4_C1 0 0 1)
+  rcases plane_deg3_bundleMap_apply 0 0 (ex54A1 1 0 0) (ex54B1 0 0 0) (ex54C1 0 0 1)
     0 0 0 0 (constFun 1) (constFun 0) (constFun 0) (constFun 0) (constFun 1) α with ⟨_, h1, h2⟩
   simp only [ex5_4_A1_apply, ex5_4_B1_apply, ex5_4_C1_apply, constFun_apply,
     ContMDiffMap.coe_zero, Pi.zero_apply] at h1 h2
   exact ⟨BundleMapOverId.proj_apply _ α, by rw [h1]; ring, by rw [h2]; ring⟩
 
-/-- `ex5_4_specialMap` is a fouling map for the isotropic harmonic oscillator. -/
+/-- `ex54SpecialMap` is a fouling map for the isotropic harmonic oscillator. -/
 theorem isFoulingMap_ex5_4_special :
-    IsFoulingMap (mechanicalHamiltonian euclideanMetric2 V_harmonic) ex5_4_specialMap :=
+    IsFoulingMap (mechanicalHamiltonian euclideanMetric2 vHarmonic) ex54SpecialMap :=
   (isFoulingMap_ex5_4_general 0 0 1 0 0 0 1).mpr (by simp)
 
 /-- Eigenvalue `e_1 = (1/2)(p_x^2 + x^2)` (`ReebCosy.tex`, line 1219). -/
-def ex5_4_e1 : C^∞⟮I₂c, CotangentBundle I₂ E²; ℝ⟯ :=
+def ex54E1 : C^∞⟮I₂c, CotangentBundle I₂ E²; ℝ⟯ :=
   (2⁻¹ : ℝ) • (px ^ 2 + basicFunction coordX ^ 2)
 
 /-- Eigenvalue `e_2 = (1/2)(p_y^2 + y^2)` (`ReebCosy.tex`, line 1219). -/
-def ex5_4_e2 : C^∞⟮I₂c, CotangentBundle I₂ E²; ℝ⟯ :=
+def ex54E2 : C^∞⟮I₂c, CotangentBundle I₂ E²; ℝ⟯ :=
   (2⁻¹ : ℝ) • (py ^ 2 + basicFunction coordY ^ 2)
 
 /-- Trace invariant `f_1 = x^2 + y^2 + p_x^2 + p_y^2` (`ReebCosy.tex`, line 1215). -/
-def ex5_4_f1 : C^∞⟮I₂c, CotangentBundle I₂ E²; ℝ⟯ :=
+def ex54F1 : C^∞⟮I₂c, CotangentBundle I₂ E²; ℝ⟯ :=
   basicFunction coordX ^ 2 + basicFunction coordY ^ 2 + px ^ 2 + py ^ 2
 
 /-- Trace invariant `f_2 = (1/2)(p_y^2 + y^2)^2 + (1/2)(p_x^2 + x^2)^2` (line 1215). -/
-def ex5_4_f2 : C^∞⟮I₂c, CotangentBundle I₂ E²; ℝ⟯ :=
+def ex54F2 : C^∞⟮I₂c, CotangentBundle I₂ E²; ℝ⟯ :=
   (2⁻¹ : ℝ) • (py ^ 2 + basicFunction coordY ^ 2) ^ 2 +
     (2⁻¹ : ℝ) • (px ^ 2 + basicFunction coordX ^ 2) ^ 2
 
 @[simp] theorem ex5_4_e1_apply (α : CotangentBundle I₂ E²) :
-    ex5_4_e1 α = (2⁻¹ : ℝ) * (px α ^ 2 + α.proj 0 ^ 2) := by simp [ex5_4_e1, smul_eq_mul]; ring
+    ex54E1 α = (2⁻¹ : ℝ) * (px α ^ 2 + α.proj 0 ^ 2) := by simp [ex54E1, smul_eq_mul]; ring
 
 @[simp] theorem ex5_4_e2_apply (α : CotangentBundle I₂ E²) :
-    ex5_4_e2 α = (2⁻¹ : ℝ) * (py α ^ 2 + α.proj 1 ^ 2) := by simp [ex5_4_e2, smul_eq_mul]; ring
+    ex54E2 α = (2⁻¹ : ℝ) * (py α ^ 2 + α.proj 1 ^ 2) := by simp [ex54E2, smul_eq_mul]; ring
 
 @[simp] theorem ex5_4_f1_apply (α : CotangentBundle I₂ E²) :
-    ex5_4_f1 α = α.proj 0 ^ 2 + α.proj 1 ^ 2 + px α ^ 2 + py α ^ 2 := by simp [ex5_4_f1]
+    ex54F1 α = α.proj 0 ^ 2 + α.proj 1 ^ 2 + px α ^ 2 + py α ^ 2 := by simp [ex54F1]
 
 @[simp] theorem ex5_4_f2_apply (α : CotangentBundle I₂ E²) :
-    ex5_4_f2 α =
+    ex54F2 α =
       (2⁻¹ : ℝ) * (py α ^ 2 + α.proj 1 ^ 2) ^ 2 + (2⁻¹ : ℝ) * (px α ^ 2 + α.proj 0 ^ 2) ^ 2 := by
-  simp [ex5_4_f2, smul_eq_mul]
+  simp [ex54F2, smul_eq_mul]
 
 private theorem ex5_4_verticalDeriv_facts (α : CotangentBundle I₂ E²) :
     (∀ δp : E² →L[ℝ] ℝ,
-        planeVerticalDeriv ex5_4_specialMap α δp eX = ex5_4_e1 α * δp eX ∧
-          planeVerticalDeriv ex5_4_specialMap α δp eY = ex5_4_e2 α * δp eY) ∧
+        planeVerticalDeriv ex54SpecialMap α δp eX = ex54E1 α * δp eX ∧
+          planeVerticalDeriv ex54SpecialMap α δp eY = ex54E2 α * δp eY) ∧
       LinearMap.toMatrix planeCovectorBasis planeCovectorBasis
-          (planeVerticalDeriv ex5_4_specialMap α).toLinearMap =
-        !![ex5_4_e1 α, 0; 0, ex5_4_e2 α] := by
+          (planeVerticalDeriv ex54SpecialMap α).toLinearMap =
+        !![ex54E1 α, 0; 0, ex54E2 α] := by
   let p₀ := tangentCovCLE α.proj α.2
-  have hx : HasFDerivAt (fun p ↦ px (ex5_4_specialMap (mkPlaneCot α.proj p)))
-      (ex5_4_e1 α • pxFiber + (0 : ℝ) • pyFiber) p₀ :=
+  have hx : HasFDerivAt (fun p ↦ px (ex54SpecialMap (mkPlaneCot α.proj p)))
+      (ex54E1 α • pxFiber + (0 : ℝ) • pyFiber) p₀ :=
     (hasFDerivAt_plane_cubic _ pxFiber ((2⁻¹ : ℝ) * α.proj 0 ^ 2) p₀ fun p ↦ by
       simpa only [mkPlaneCot_proj, px_mkPlaneCot, pxFiber_apply] using
         (ex5_4_specialMap_apply (mkPlaneCot α.proj p)).2.1).congr_fderiv (by
       ext u; dsimp only [p₀]; simp only [smul_apply, zero_smul, add_zero, pxFiber_apply,
         ← px_eq_snd, smul_eq_mul, ex5_4_e1_apply]; ring)
-  have hy : HasFDerivAt (fun p ↦ py (ex5_4_specialMap (mkPlaneCot α.proj p)))
-      ((0 : ℝ) • pxFiber + ex5_4_e2 α • pyFiber) p₀ :=
+  have hy : HasFDerivAt (fun p ↦ py (ex54SpecialMap (mkPlaneCot α.proj p)))
+      ((0 : ℝ) • pxFiber + ex54E2 α • pyFiber) p₀ :=
     (hasFDerivAt_plane_cubic _ pyFiber ((2⁻¹ : ℝ) * α.proj 1 ^ 2) p₀ fun p ↦ by
       simpa only [mkPlaneCot_proj, py_mkPlaneCot, pyFiber_apply] using
         (ex5_4_specialMap_apply (mkPlaneCot α.proj p)).2.2).congr_fderiv (by
       ext u; dsimp only [p₀]; simp only [smul_apply, zero_smul, zero_add, pyFiber_apply,
         ← py_eq_snd, smul_eq_mul, ex5_4_e2_apply]; ring)
-  have hres := verticalFiberDeriv_plane_of_hasFDerivAt ex5_4_specialMap α hx hy
+  have hres := verticalFiberDeriv_plane_of_hasFDerivAt ex54SpecialMap α hx hy
   refine ⟨fun δp ↦ ?_, hres.2.2⟩
   rw [planeVerticalDeriv_apply_eq, planeVerticalDeriv_apply_eq]
   exact ⟨by rw [(hres.1 δp).1]; ring, by rw [(hres.1 δp).2]; ring⟩
 
-/-- Trace invariants `f_1, f_2` (`ReebCosy.tex`, line 1215) for `ex5_4_specialMap`. -/
+/-- Trace invariants `f_1, f_2` (`ReebCosy.tex`, line 1215) for `ex54SpecialMap`. -/
 theorem ex5_4_trace_formulas (α : CotangentBundle I₂ E²) :
-    traceCotangentEnd (foulingOperator ex5_4_specialMap) α = ex5_4_f1 α ∧
-      traceCotangentEnd (cotangentEndPow (foulingOperator ex5_4_specialMap) 2) α = ex5_4_f2 α := by
-  have htr := traceCotangentEnd_foulingOperator_one_two_of_toMatrix ex5_4_specialMap α
+    traceCotangentEnd (foulingOperator ex54SpecialMap) α = ex54F1 α ∧
+      traceCotangentEnd (cotangentEndPow (foulingOperator ex54SpecialMap) 2) α = ex54F2 α := by
+  have htr := traceCotangentEnd_foulingOperator_one_two_of_toMatrix ex54SpecialMap α
     (ex5_4_verticalDeriv_facts α).2
   exact ⟨by rw [htr.1, ex5_4_f1_apply, ex5_4_e1_apply, ex5_4_e2_apply]; ring,
     by rw [htr.2, ex5_4_f2_apply, ex5_4_e1_apply, ex5_4_e2_apply]; ring⟩
 
 private theorem ex5_4_planeVerticalDeriv_basis (α : CotangentBundle I₂ E²) :
-    planeVerticalDeriv ex5_4_specialMap α π₀ = ex5_4_e1 α • π₀ ∧
-      planeVerticalDeriv ex5_4_specialMap α π₁ = ex5_4_e2 α • π₁ := by
+    planeVerticalDeriv ex54SpecialMap α π₀ = ex54E1 α • π₀ ∧
+      planeVerticalDeriv ex54SpecialMap α π₁ = ex54E2 α • π₁ := by
   have h := (ex5_4_verticalDeriv_facts α).1
   exact ⟨planeCov_ext (by rw [(h _).1, proj_zero_eX, smul_apply, proj_zero_eX, smul_eq_mul])
       (by rw [(h _).2, proj_zero_eY, mul_zero, smul_apply, proj_zero_eY, smul_zero]),
@@ -1274,26 +1274,26 @@ private theorem ex5_4_planeVerticalDeriv_basis (α : CotangentBundle I₂ E²) :
 private theorem ex5_4_vert_eig (α : CotangentBundle I₂ E²) {πk : E² →L[ℝ] ℝ} {η : Ω¹E²} {v : 𝔛E²}
     {e : ℝ} (hη : (tangentCovCLE α.proj).symm πk = degreeOneEquiv η α.proj)
     (hv : degreeOneEquiv η α.proj (v α.proj) = 1)
-    (heig : planeVerticalDeriv ex5_4_specialMap α πk = e • πk) :
-    Module.End.HasEigenvector (verticalFiberDeriv ex5_4_specialMap α).toLinearMap e
+    (heig : planeVerticalDeriv ex54SpecialMap α πk = e • πk) :
+    Module.End.HasEigenvector (verticalFiberDeriv ex54SpecialMap α).toLinearMap e
       (degreeOneEquiv η α.proj) := by
   rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff]
   refine ⟨ContinuousLinearMap.ext fun u ↦ ?_, fun h0 ↦ one_ne_zero <| by
     have h1 := congrArg (· (v α.proj)) h0; rwa [hv, zero_apply] at h1⟩
   let uE : E² := u
-  change verticalFiberDeriv ex5_4_specialMap α (degreeOneEquiv η α.proj) uE =
+  change verticalFiberDeriv ex54SpecialMap α (degreeOneEquiv η α.proj) uE =
     (e • degreeOneEquiv η α.proj) uE; rw [← hη, ← planeVerticalDeriv_apply_eq, heig]; rfl
 
 /-- `e_1` and `e_2` (`ReebCosy.tex`, line 1219) are eigenvalues of `verticalFiberDeriv
-ex5_4_specialMap α` with explicit nonzero eigenvectors `dx` and `dy`. -/
+ex54SpecialMap α` with explicit nonzero eigenvectors `dx` and `dy`. -/
 theorem ex5_4_eigenvalues_verticalFiberDeriv (α : CotangentBundle I₂ E²) :
-    Module.End.HasEigenvector (verticalFiberDeriv ex5_4_specialMap α).toLinearMap (ex5_4_e1 α)
+    Module.End.HasEigenvector (verticalFiberDeriv ex54SpecialMap α).toLinearMap (ex54E1 α)
         (degreeOneEquiv dxForm α.proj) ∧
-      Module.End.HasEigenvector (verticalFiberDeriv ex5_4_specialMap α).toLinearMap (ex5_4_e2 α)
+      Module.End.HasEigenvector (verticalFiberDeriv ex54SpecialMap α).toLinearMap (ex54E2 α)
         (degreeOneEquiv dyForm α.proj) ∧
-      Module.End.HasEigenvalue (verticalFiberDeriv ex5_4_specialMap α).toLinearMap (ex5_4_e1 α) ∧
-      Module.End.HasEigenvalue (verticalFiberDeriv ex5_4_specialMap α).toLinearMap
-        (ex5_4_e2 α) := by
+      Module.End.HasEigenvalue (verticalFiberDeriv ex54SpecialMap α).toLinearMap (ex54E1 α) ∧
+      Module.End.HasEigenvalue (verticalFiberDeriv ex54SpecialMap α).toLinearMap
+        (ex54E2 α) := by
   have hb := ex5_4_planeVerticalDeriv_basis α
   have hv1 := ex5_4_vert_eig α (πk := π₀)
     (by ext u; exact (degreeOneEquiv_dxForm_apply α.proj u).symm)
@@ -1304,19 +1304,19 @@ theorem ex5_4_eigenvalues_verticalFiberDeriv (α : CotangentBundle I₂ E²) :
   exact ⟨hv1, hv2, Module.End.hasEigenvalue_of_hasEigenvector hv1,
     Module.End.hasEigenvalue_of_hasEigenvector hv2⟩
 
-/-- `e_1` and `e_2` are eigenvalues of `foulingOperator ex5_4_specialMap α` with explicit
+/-- `e_1` and `e_2` are eigenvalues of `foulingOperator ex54SpecialMap α` with explicit
 horizontal eigenvectors `π*(dx)` and `π*(dy)`. -/
 theorem ex5_4_eigenvalues_foulingOperator (α : CotangentBundle I₂ E²) :
-    Module.End.HasEigenvector (foulingOperator ex5_4_specialMap α).toLinearMap (ex5_4_e1 α)
+    Module.End.HasEigenvector (foulingOperator ex54SpecialMap α).toLinearMap (ex54E1 α)
         (horizCotCov α (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 2) 0)) ∧
-      Module.End.HasEigenvector (foulingOperator ex5_4_specialMap α).toLinearMap (ex5_4_e2 α)
+      Module.End.HasEigenvector (foulingOperator ex54SpecialMap α).toLinearMap (ex54E2 α)
         (horizCotCov α (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 2) 1)) ∧
-      Module.End.HasEigenvalue (foulingOperator ex5_4_specialMap α).toLinearMap (ex5_4_e1 α) ∧
-      Module.End.HasEigenvalue (foulingOperator ex5_4_specialMap α).toLinearMap (ex5_4_e2 α) := by
+      Module.End.HasEigenvalue (foulingOperator ex54SpecialMap α).toLinearMap (ex54E1 α) ∧
+      Module.End.HasEigenvalue (foulingOperator ex54SpecialMap α).toLinearMap (ex54E2 α) := by
   have hp := ex5_4_planeVerticalDeriv_basis α
-  have h1 := hasEigenvector_foulingOperator_of_planeVerticalDeriv ex5_4_specialMap α
+  have h1 := hasEigenvector_foulingOperator_of_planeVerticalDeriv ex54SpecialMap α
     (fun h ↦ one_ne_zero <| (congrArg (· eX) h).symm.trans proj_zero_eX |>.symm) hp.1
-  have h2 := hasEigenvector_foulingOperator_of_planeVerticalDeriv ex5_4_specialMap α
+  have h2 := hasEigenvector_foulingOperator_of_planeVerticalDeriv ex54SpecialMap α
     (fun h ↦ one_ne_zero <| (congrArg (· eY) h).symm.trans proj_one_eY |>.symm) hp.2
   exact ⟨h1, h2, Module.End.hasEigenvalue_of_hasEigenvector h1,
     Module.End.hasEigenvalue_of_hasEigenvector h2⟩
@@ -1325,68 +1325,68 @@ theorem ex5_4_eigenvalues_foulingOperator (α : CotangentBundle I₂ E²) :
 first integrals of `X_H` and Poisson-commute with `H = (1/2)(p_x^2 + p_y^2) + (1/2)(x^2 + y^2)`. -/
 theorem ex5_4_firstIntegrals :
     (∀ (l : ℕ) (α : CotangentBundle I₂ E²),
-        mvfderiv I₂c (traceCotangentEnd (cotangentEndPow (foulingOperator ex5_4_specialMap) l)) α
-          (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 V_harmonic) α) = 0) ∧
+        mvfderiv I₂c (traceCotangentEnd (cotangentEndPow (foulingOperator ex54SpecialMap) l)) α
+          (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 vHarmonic) α) = 0) ∧
       (∀ α : CotangentBundle I₂ E²,
-        mvfderiv I₂c ex5_4_f1 α
-            (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 V_harmonic) α) = 0 ∧
-          mvfderiv I₂c ex5_4_f2 α
-            (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 V_harmonic) α) = 0 ∧
-          mvfderiv I₂c ex5_4_e1 α
-            (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 V_harmonic) α) = 0 ∧
-          mvfderiv I₂c ex5_4_e2 α
-            (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 V_harmonic) α) = 0) ∧
+        mvfderiv I₂c ex54F1 α
+            (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 vHarmonic) α) = 0 ∧
+          mvfderiv I₂c ex54F2 α
+            (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 vHarmonic) α) = 0 ∧
+          mvfderiv I₂c ex54E1 α
+            (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 vHarmonic) α) = 0 ∧
+          mvfderiv I₂c ex54E2 α
+            (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 vHarmonic) α) = 0) ∧
       (CotangentBundle.symplecticForm I₂ E²).poissonBracket
-          ex5_4_f1 (mechanicalHamiltonian euclideanMetric2 V_harmonic) = 0 ∧
+          ex54F1 (mechanicalHamiltonian euclideanMetric2 vHarmonic) = 0 ∧
       (CotangentBundle.symplecticForm I₂ E²).poissonBracket
-          ex5_4_f2 (mechanicalHamiltonian euclideanMetric2 V_harmonic) = 0 ∧
+          ex54F2 (mechanicalHamiltonian euclideanMetric2 vHarmonic) = 0 ∧
       (CotangentBundle.symplecticForm I₂ E²).poissonBracket
-          ex5_4_e1 (mechanicalHamiltonian euclideanMetric2 V_harmonic) = 0 ∧
+          ex54E1 (mechanicalHamiltonian euclideanMetric2 vHarmonic) = 0 ∧
       (CotangentBundle.symplecticForm I₂ E²).poissonBracket
-          ex5_4_e2 (mechanicalHamiltonian euclideanMetric2 V_harmonic) = 0 := by
-  have he1 (α : CotangentBundle I₂ E²) : mvfderiv I₂c ex5_4_e1 α
-      (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 V_harmonic) α) = 0 := by
-    have hc := hs_coords V_harmonic α
-    rw [mvfderiv_cot_of_hasFDerivAt ex5_4_e1
+          ex54E2 (mechanicalHamiltonian euclideanMetric2 vHarmonic) = 0 := by
+  have he1 (α : CotangentBundle I₂ E²) : mvfderiv I₂c ex54E1 α
+      (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 vHarmonic) α) = 0 := by
+    have hc := hs_coords vHarmonic α
+    rw [mvfderiv_cot_of_hasFDerivAt ex54E1
       (fun w ↦ (2⁻¹ : ℝ) * (pxFiber w.2 ^ 2 + w.1 0 ^ 2))
       (fun z ↦ by rw [ex5_4_e1_apply, px_eq_snd]; rfl) α
       (hasFDerivAt_planeEnergy α 0 pxFiber), planeEnergyFDeriv_apply, pxFiber_apply,
       pxFiber_apply, ← px_eq_snd α, hc.1, hc.2.2.1, partialX_V_harmonic, coordX_apply]; ring
-  have he2 (α : CotangentBundle I₂ E²) : mvfderiv I₂c ex5_4_e2 α
-      (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 V_harmonic) α) = 0 := by
-    have hc := hs_coords V_harmonic α
-    rw [mvfderiv_cot_of_hasFDerivAt ex5_4_e2
+  have he2 (α : CotangentBundle I₂ E²) : mvfderiv I₂c ex54E2 α
+      (hamiltonianSection (mechanicalHamiltonian euclideanMetric2 vHarmonic) α) = 0 := by
+    have hc := hs_coords vHarmonic α
+    rw [mvfderiv_cot_of_hasFDerivAt ex54E2
       (fun w ↦ (2⁻¹ : ℝ) * (pyFiber w.2 ^ 2 + w.1 1 ^ 2))
       (fun z ↦ by rw [ex5_4_e2_apply, py_eq_snd]; rfl) α
       (hasFDerivAt_planeEnergy α 1 pyFiber), planeEnergyFDeriv_apply, pyFiber_apply,
       pyFiber_apply, ← py_eq_snd α, hc.2.1, hc.2.2.2, partialY_V_harmonic, coordY_apply]; ring
-  have hf1 := isFirstIntegral_of_eq_trace isFoulingMap_ex5_4_special 1 ex5_4_f1 fun β ↦ by
+  have hf1 := isFirstIntegral_of_eq_trace isFoulingMap_ex5_4_special 1 ex54F1 fun β ↦ by
     rw [traceCotangentEnd_pow_one]; exact (ex5_4_trace_formulas β).1.symm
-  have hf2 := isFirstIntegral_of_eq_trace isFoulingMap_ex5_4_special 2 ex5_4_f2 fun β ↦
+  have hf2 := isFirstIntegral_of_eq_trace isFoulingMap_ex5_4_special 2 ex54F2 fun β ↦
     (ex5_4_trace_formulas β).2.symm
   exact ⟨isFirstIntegral_trace_foulingOperator_pow isFoulingMap_ex5_4_special,
     fun α ↦ ⟨hf1 α, hf2 α, he1 α, he2 α⟩,
-    poissonBracket_eq_zero_of_mvfderiv_eq_zero V_harmonic _ hf1,
-    poissonBracket_eq_zero_of_mvfderiv_eq_zero V_harmonic _ hf2,
-    poissonBracket_eq_zero_of_mvfderiv_eq_zero V_harmonic _ he1,
-    poissonBracket_eq_zero_of_mvfderiv_eq_zero V_harmonic _ he2⟩
+    poissonBracket_eq_zero_of_mvfderiv_eq_zero vHarmonic _ hf1,
+    poissonBracket_eq_zero_of_mvfderiv_eq_zero vHarmonic _ hf2,
+    poissonBracket_eq_zero_of_mvfderiv_eq_zero vHarmonic _ he1,
+    poissonBracket_eq_zero_of_mvfderiv_eq_zero vHarmonic _ he2⟩
 
 /-- Open dense locus `{α | e_1(α) ≠ e_2(α) ∧ e_1(α) ≠ 0 ∧ e_2(α) ≠ 0}` for `df_1, df_2`. -/
-def ex5_4_locus : Set (CotangentBundle I₂ E²) :=
-  {α | ex5_4_e1 α ≠ ex5_4_e2 α ∧ ex5_4_e1 α ≠ 0 ∧ ex5_4_e2 α ≠ 0}
+def ex54Locus : Set (CotangentBundle I₂ E²) :=
+  {α | ex54E1 α ≠ ex54E2 α ∧ ex54E1 α ≠ 0 ∧ ex54E2 α ≠ 0}
 
-/-- `ex5_4_locus` is open, nonempty, and dense in `T* E^2`. -/
+/-- `ex54Locus` is open, nonempty, and dense in `T* E^2`. -/
 theorem ex5_4_locus_open_dense :
-    IsOpen ex5_4_locus ∧ ex5_4_locus.Nonempty ∧ Dense ex5_4_locus := by
+    IsOpen ex54Locus ∧ ex54Locus.Nonempty ∧ Dense ex54Locus := by
   refine ⟨?_, ?_, dense_iff_inter_open.mpr fun U hUo ⟨α₀, hα₀⟩ ↦ ?_⟩
-  · exact (isOpen_ne_fun ex5_4_e1.contMDiff.continuous ex5_4_e2.contMDiff.continuous).inter
-      ((isOpen_ne_fun ex5_4_e1.contMDiff.continuous continuous_const).inter
-        (isOpen_ne_fun ex5_4_e2.contMDiff.continuous continuous_const))
+  · exact (isOpen_ne_fun ex54E1.contMDiff.continuous ex54E2.contMDiff.continuous).inter
+      ((isOpen_ne_fun ex54E1.contMDiff.continuous continuous_const).inter
+        (isOpen_ne_fun ex54E2.contMDiff.continuous continuous_const))
   · let αp := mkPlaneCot 0 ((2 : ℝ) • π₀ + π₁)
-    have h1 : ex5_4_e1 αp = 2 := by
+    have h1 : ex54E1 αp = 2 := by
       rw [ex5_4_e1_apply, px_mkPlaneCot, mkPlaneCot_proj, add_apply, smul_apply, proj_zero_eX,
         proj_one_eX, PiLp.zero_apply, smul_eq_mul]; norm_num
-    have h2 : ex5_4_e2 αp = (2⁻¹ : ℝ) := by
+    have h2 : ex54E2 αp = (2⁻¹ : ℝ) := by
       rw [ex5_4_e2_apply, py_mkPlaneCot, mkPlaneCot_proj, add_apply, smul_apply, proj_zero_eY,
         proj_one_eY, PiLp.zero_apply, smul_eq_mul]; norm_num
     exact ⟨αp, by rw [h1, h2]; norm_num, by rw [h1]; norm_num, by rw [h2]; norm_num⟩
@@ -1417,36 +1417,36 @@ theorem ex5_4_locus_open_dense :
     have hpx : px (γ t) = a + t := (px_mkPlaneCot q₀ _).trans (by simp [a])
     have hpy : py (γ t) = b + 2 * t := (py_mkPlaneCot q₀ _).trans (by simp [b])
     have hp (c₂ c₁ c₀ : ℝ) : (mkQ c₂ c₁ c₀).eval t = c₂ * t ^ 2 + c₁ * t + c₀ := by simp [mkQ]
-    have he1 : P₁.eval t = 2 * ex5_4_e1 (γ t) := by
+    have he1 : P₁.eval t = 2 * ex54E1 (γ t) := by
       rw [ex5_4_e1_apply, hpx, show (γ t).proj = q₀ from rfl]
       dsimp only [P₁, x₀]; rw [hp]; ring
-    have he2 : P₂.eval t = 2 * ex5_4_e2 (γ t) := by
+    have he2 : P₂.eval t = 2 * ex54E2 (γ t) := by
       rw [ex5_4_e2_apply, hpy, show (γ t).proj = q₀ from rfl]
       dsimp only [P₂, y₀]; rw [hp]; ring
-    have he3 : P₃.eval t = 2 * (ex5_4_e1 (γ t) - ex5_4_e2 (γ t)) := by
+    have he3 : P₃.eval t = 2 * (ex54E1 (γ t) - ex54E2 (γ t)) := by
       rw [ex5_4_e1_apply, ex5_4_e2_apply, hpx, hpy, show (γ t).proj = q₀ from rfl]
       dsimp only [P₃, x₀, y₀]; rw [hp]; ring
     exact ⟨γ t, hball (by simpa [Real.dist_eq, abs_lt] using ht_Ioo),
       fun h ↦ ht_eval (by simp [he3, h]),
       fun h ↦ ht_eval (by simp [he1, h]), fun h ↦ ht_eval (by simp [he2, h])⟩
 
-/-- On `ex5_4_locus`, the differentials `df_1(α)` and `df_2(α)` are linearly independent. -/
-theorem ex5_4_f1_f2_linearIndependent {α : CotangentBundle I₂ E²} (hα : α ∈ ex5_4_locus) :
-    LinearIndependent ℝ ![mvfderiv I₂c ex5_4_f1 α, mvfderiv I₂c ex5_4_f2 α] := by
+/-- On `ex54Locus`, the differentials `df_1(α)` and `df_2(α)` are linearly independent. -/
+theorem ex5_4_f1_f2_linearIndependent {α : CotangentBundle I₂ E²} (hα : α ∈ ex54Locus) :
+    LinearIndependent ℝ ![mvfderiv I₂c ex54F1 α, mvfderiv I₂c ex54F2 α] := by
   have he1 := hasFDerivAt_planeEnergy α 0 pxFiber
   have he2 := hasFDerivAt_planeEnergy α 1 pyFiber
-  have hf1 (v : TangentSpace I₂c α) : mvfderiv I₂c ex5_4_f1 α v =
+  have hf1 (v : TangentSpace I₂c α) : mvfderiv I₂c ex54F1 α v =
       ((2 : ℝ) • planeEnergyFDeriv α 0 pxFiber + (2 : ℝ) • planeEnergyFDeriv α 1 pyFiber)
         (cotangentTangCLE α v) :=
-    mvfderiv_cot_of_hasFDerivAt ex5_4_f1
+    mvfderiv_cot_of_hasFDerivAt ex54F1
       (fun w ↦ w.1 0 ^ 2 + w.1 1 ^ 2 + pxFiber w.2 ^ 2 + pyFiber w.2 ^ 2)
       (fun z ↦ by rw [ex5_4_f1_apply, px_eq_snd, py_eq_snd]; rfl) α
       (((he1.const_mul 2).add (he2.const_mul 2)).congr_of_eventuallyEq
         (Filter.Eventually.of_forall fun w ↦ by dsimp only; rw [Pi.add_apply]; ring)) v
-  have hf2 (v : TangentSpace I₂c α) : mvfderiv I₂c ex5_4_f2 α v =
-      ((4 * ex5_4_e1 α) • planeEnergyFDeriv α 0 pxFiber +
-        (4 * ex5_4_e2 α) • planeEnergyFDeriv α 1 pyFiber) (cotangentTangCLE α v) :=
-    mvfderiv_cot_of_hasFDerivAt ex5_4_f2
+  have hf2 (v : TangentSpace I₂c α) : mvfderiv I₂c ex54F2 α v =
+      ((4 * ex54E1 α) • planeEnergyFDeriv α 0 pxFiber +
+        (4 * ex54E2 α) • planeEnergyFDeriv α 1 pyFiber) (cotangentTangCLE α v) :=
+    mvfderiv_cot_of_hasFDerivAt ex54F2
       (fun w ↦ (2⁻¹ : ℝ) * (pyFiber w.2 ^ 2 + w.1 1 ^ 2) ^ 2 +
         (2⁻¹ : ℝ) * (pxFiber w.2 ^ 2 + w.1 0 ^ 2) ^ 2)
       (fun z ↦ by rw [ex5_4_f2_apply, px_eq_snd, py_eq_snd]; rfl) α
@@ -1458,20 +1458,20 @@ theorem ex5_4_f1_f2_linearIndependent {α : CotangentBundle I₂ E²} (hα : α 
             ← px_eq_snd, ← py_eq_snd, ex5_4_e1_apply, ex5_4_e2_apply]; ring)) v
   rw [Fintype.linearIndependent_iff]; intro c hc; rw [Fin.sum_univ_two] at hc
   have hev (w : E² × (E² →L[ℝ] ℝ)) :
-      (2 * c 0 + 4 * ex5_4_e1 α * c 1) * planeEnergyFDeriv α 0 pxFiber w +
-        (2 * c 0 + 4 * ex5_4_e2 α * c 1) * planeEnergyFDeriv α 1 pyFiber w = 0 := by
+      (2 * c 0 + 4 * ex54E1 α * c 1) * planeEnergyFDeriv α 0 pxFiber w +
+        (2 * c 0 + 4 * ex54E2 α * c 1) * planeEnergyFDeriv α 1 pyFiber w = 0 := by
     have hw := congrArg (fun L : TangentSpace I₂c α →L[ℝ] ℝ ↦ L ((cotangentTangCLE α).symm w)) hc
     simp only [add_apply, smul_apply, Matrix.cons_val_zero, Matrix.cons_val_one, smul_eq_mul,
       zero_apply, hf1, hf2, ContinuousLinearEquiv.apply_symm_apply] at hw
     linarith
-  have hk1 : 2 * c 0 + 4 * ex5_4_e1 α * c 1 = 0 := by
+  have hk1 : 2 * c 0 + 4 * ex54E1 α * c 1 = 0 := by
     have hq := hev (eX, 0); have hp := hev (0, π₀)
     simp only [planeEnergyFDeriv_apply, pxFiber_apply, pyFiber_apply, zero_apply, eX_zero,
       eX_one, PiLp.zero_apply, proj_zero_eX, proj_zero_eY, mul_zero, add_zero, zero_add, mul_one,
       ← px_eq_snd] at hq hp
     by_contra hk; exact hα.2.1 (by simp [ex5_4_e1_apply,
       (mul_eq_zero.mp hq).resolve_left hk, (mul_eq_zero.mp hp).resolve_left hk])
-  have hk2 : 2 * c 0 + 4 * ex5_4_e2 α * c 1 = 0 := by
+  have hk2 : 2 * c 0 + 4 * ex54E2 α * c 1 = 0 := by
     have hq := hev (eY, 0); have hp := hev (0, π₁)
     simp only [planeEnergyFDeriv_apply, pxFiber_apply, pyFiber_apply, zero_apply, eY_zero,
       eY_one, PiLp.zero_apply, proj_one_eX, proj_one_eY, mul_zero, add_zero, zero_add, mul_one,
@@ -1479,7 +1479,7 @@ theorem ex5_4_f1_f2_linearIndependent {α : CotangentBundle I₂ E²} (hα : α 
     by_contra hk; exact hα.2.2 (by simp [ex5_4_e2_apply,
       (mul_eq_zero.mp hq).resolve_left hk, (mul_eq_zero.mp hp).resolve_left hk])
   have hc1 : c 1 = 0 := (mul_eq_zero.mp (by linarith :
-    4 * (ex5_4_e1 α - ex5_4_e2 α) * c 1 = 0)).resolve_left
+    4 * (ex54E1 α - ex54E2 α) * c 1 = 0)).resolve_left
     (mul_ne_zero (by norm_num) (sub_ne_zero.mpr hα.1))
   have hc0 : c 0 = 0 := by rw [hc1, mul_zero, add_zero] at hk1; linarith
   intro i; fin_cases i <;> assumption

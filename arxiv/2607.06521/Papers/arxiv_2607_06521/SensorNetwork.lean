@@ -26,59 +26,57 @@ import Mathlib.MeasureTheory.SpecificCodomains.Pi
 /-!
 # Entangled Quantum Sensor Networks, Heisenberg Scaling, and Robust Phase Estimation
 
-This module formalizes Section 1 (`\label{subsec:main-result}`, `\label{def:optimality-conditions}`)
-and Section 2.1 (`\label{subsec:sensor-network}`, `\label{alg:standard-entangled-sensing-protocol}`)
-of Spencer, Shi, Khabiboulline, Alagic, and Gorshkov, *Differentially private quantum sensor
-networks* (`arXiv:2607.06521v1`).
+This module formalizes Section 1.1 (`main.tex:72-92`, Definition 1) and Section 2.1
+(`main.tex:124-258`, Algorithm 1) of Spencer, Shi, Khabiboulline, Alagic, and Gorshkov,
+*Differentially private quantum sensor networks* (`arXiv:2607.06521v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2607.06521».avgQuery`, `Papers.«arxiv-2607.06521».subsetAvgQuery`: network-wide and
+- `Papers.arxiv_2607_06521.avgQuery`, `Papers.arxiv_2607_06521.subsetAvgQuery`: network-wide and
   subset-restricted average parameter queries $q(\boldsymbol{\theta}) = \frac{1}{n}\sum_i \theta_i$
   and $q_S(\boldsymbol{\theta}) = \frac{1}{|S|}\sum_{i \in S} \theta_i$.
-- `Papers.«arxiv-2607.06521».ScalingRegime`, `Papers.«arxiv-2607.06521».HasMseScaling`,
-  `Papers.«arxiv-2607.06521».OptimalityConditions`: MSE scaling regimes (standard quantum limit
+- `Papers.arxiv_2607_06521.ScalingRegime`, `Papers.arxiv_2607_06521.HasMseScaling`,
+  `Papers.arxiv_2607_06521.OptimalityConditions`: MSE scaling regimes (standard quantum limit
   $\alpha = 1$, intermediate $1 < \alpha < 2$, Heisenberg limit $\alpha = 2$) and the three
   optimality criteria (correctness, locality, and $(\varepsilon, \delta)$-privacy).
-- `Papers.«arxiv-2607.06521».ghzState`, `Papers.«arxiv-2607.06521».isNormalizedState_ghzState`:
+- `Papers.arxiv_2607_06521.ghzState`, `Papers.arxiv_2607_06521.isNormalizedState_ghzState`:
   the $n$-qubit GHZ state $\frac{1}{\sqrt{2}}(|0\rangle^{\otimes n} + |1\rangle^{\otimes n})$ and
   its unit-norm proof for $n > 0$.
-- `Papers.«arxiv-2607.06521».sensingHamiltonian`, `Papers.«arxiv-2607.06521».sensingUnitary`,
-  `Papers.«arxiv-2607.06521».sensingUnitary_ghzState`: the parameter-encoding Pauli-$Z$ sensing
+- `Papers.arxiv_2607_06521.sensingHamiltonian`, `Papers.arxiv_2607_06521.sensingUnitary`,
+  `Papers.arxiv_2607_06521.sensingUnitary_ghzState`: the parameter-encoding Pauli-$Z$ sensing
   Hamiltonian $H = \frac{1}{2}\sum_i \theta_i \sigma_i^z$, its unitary time evolution $U(t)$, and
   phase imprinting onto the GHZ state.
-- `Papers.«arxiv-2607.06521».parityOp`,
-  `Papers.«arxiv-2607.06521».expectationValue_parityOp_evolvedGHZ`,
-  `Papers.«arxiv-2607.06521».variance_parityOp_evolvedGHZ`: the global parity observable
+- `Papers.arxiv_2607_06521.parityOp`,
+  `Papers.arxiv_2607_06521.expectationValue_parityOp_evolvedGHZ`,
+  `Papers.arxiv_2607_06521.variance_parityOp_evolvedGHZ`: the global parity observable
   $P = \bigotimes_{i=1}^n \sigma_i^x$, its expectation value $\cos(ntq)$, and its quantum
   variance $\sin^2(ntq)$.
-- `Papers.«arxiv-2607.06521».phaseEstOfParity`, `Papers.«arxiv-2607.06521».sensingPhaseVariance`,
-  `Papers.«arxiv-2607.06521».multiShotPhaseVariance`,
-  `Papers.«arxiv-2607.06521».quantumParityEstimatorMeasure`: arccos phase inversion, $M$-shot
+- `Papers.arxiv_2607_06521.phaseEstOfParity`, `Papers.arxiv_2607_06521.sensingPhaseVariance`,
+  `Papers.arxiv_2607_06521.multiShotPhaseVariance`,
+  `Papers.arxiv_2607_06521.quantumParityEstimatorMeasure`: arccos phase inversion, $M$-shot
   quantum parity estimator law, and Heisenberg variance $\mathrm{Var}[Q] = 1 / (M n^2 t^2)$.
-- `Papers.«arxiv-2607.06521».rpeStageTime`, `Papers.«arxiv-2607.06521».rpeLinearSchedule`,
-  `Papers.«arxiv-2607.06521».rpeTotalTime`, `Papers.«arxiv-2607.06521».rpeProbX0`,
-  `Papers.«arxiv-2607.06521».rpeProbY0`, `Papers.«arxiv-2607.06521».rpeStageEstimator`,
-  `Papers.«arxiv-2607.06521».rpeStageEstimatorModTwoPi`: bit-by-bit robust phase estimation
+- `Papers.arxiv_2607_06521.rpeStageTime`, `Papers.arxiv_2607_06521.rpeLinearSchedule`,
+  `Papers.arxiv_2607_06521.rpeTotalTime`, `Papers.arxiv_2607_06521.rpeProbX0`,
+  `Papers.arxiv_2607_06521.rpeProbY0`, `Papers.arxiv_2607_06521.rpeStageEstimator`,
+  `Papers.arxiv_2607_06521.rpeStageEstimatorModTwoPi`: bit-by-bit robust phase estimation
   schedule, $\sigma^x$/$\sigma^y$ outcome probabilities, and exact two-argument arctangent phase
   recovery on $(-\pi, \pi]$ and $[0, 2\pi)$.
 
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{def:optimality-conditions}` (lines 75–92): `ScalingRegime`, `IsScalingExponentFor`,
+  - Definition 1 (`main.tex:75-92`): `ScalingRegime`, `IsScalingExponentFor`,
     `HasMseScaling`, `OptimalityConditions`, `exists_optimalityConditions`
-  - `\label{subsec:sensor-network}` Eqs. (148)–(167) (lines 147–168): `avgQuery`,
-    `subsetAvgQuery`, `ghzState`, `isNormalizedState_ghzState`, `sensingHamiltonian`,
-    `sensingHamiltonian_eq_diagBasisOp`, `sensingUnitary`, `sensingUnitary_ghzState`
-  - `\label{subsec:sensor-network}` Eqs. (171)–(203) and
-    `\label{alg:standard-entangled-sensing-protocol}` (lines 169–223): `parityOp`,
+  - Section 2.1 (`main.tex:147-168`): `avgQuery`, `subsetAvgQuery`, `ghzState`,
+    `isNormalizedState_ghzState`, `sensingHamiltonian`, `sensingHamiltonian_eq_diagBasisOp`,
+    `sensingUnitary`, `sensingUnitary_ghzState`
+  - Section 2.1 Eqs. (13)–(22) and Algorithm 1 (`main.tex:169-223`): `parityOp`,
     `parityOp_ket`, `parityOp_comp_self`, `expectationValue_parityOp_evolvedGHZ`,
     `variance_parityOp_evolvedGHZ`, `phaseEstOfParity`, `phaseEstOfParity_cos`,
     `sampleParityMean`, `protocolEstimator`, `quantumParityEstimatorMeasure`,
     `quantumParityEstimatorMeasure_one`, `sensingPhaseVariance`,
     `sensingPhaseVariance_eq_inv_sq`, `multiShotPhaseVariance`, `multiShotPhaseVariance_eq_inv_sq`
-  - `\label{subsec:sensor-network}` Eqs. (229)–(256) (lines 227–258): `rpeStageMultiplier`,
+  - Section 2.1 Eq. (25) and stage estimators (`main.tex:227-258`): `rpeStageMultiplier`,
     `rpeStageTime`, `rpeLinearSchedule`, `rpeTotalTime`, `rpeProbX0`, `rpeProbX1`, `rpeProbY0`,
     `rpeProbY1`, `rpeStageEstimator`, `rpeStageEstimator_exact_Ioc`, `rpeStageEstimatorModTwoPi`,
     `rpeStageEstimatorModTwoPi_mem_Ico`, `rpeStageEstimatorModTwoPi_exact_Ico`
@@ -89,7 +87,7 @@ See `README.md#formalization-notes` for formalization notes on `arXiv:2607.06521
 2.2, 3, and 4.3); Section 1 and Section 2.1 formalized in this module require no adjustments.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_06521
 
@@ -99,7 +97,7 @@ section AverageQueries
 
 /-- The network-wide average parameter query $q(\boldsymbol{\theta}) = \frac{1}{n}\sum_{i=1}^n
 \theta_i$ on $n$ sensor parameters $\boldsymbol{\theta} \in \mathbb{R}^n$. -/
-noncomputable def avgQuery {n : ℕ} (θ : Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def avgQuery {n : ℕ} (θ : Fin n → ℝ) : ℝ :=
   (∑ i, θ i) / (n : ℝ)
 
 lemma avgQuery_def {n : ℕ} (θ : Fin n → ℝ) :
@@ -122,7 +120,7 @@ lemma avgQuery_const {n : ℕ} (hn : 0 < n) (c : ℝ) :
 
 /-- The subset-restricted average query $q_S(\boldsymbol{\theta}) = \frac{1}{|S|}\sum_{i \in S}
 \theta_i$ over a finite subset $S \subseteq \{1, \dots, n\}$ of sensor nodes. -/
-noncomputable def subsetAvgQuery {n : ℕ} (S : Finset (Fin n)) (θ : Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def subsetAvgQuery {n : ℕ} (S : Finset (Fin n)) (θ : Fin n → ℝ) : ℝ :=
   (∑ i ∈ S, θ i) / (S.card : ℝ)
 
 lemma subsetAvgQuery_def {n : ℕ} (S : Finset (Fin n)) (θ : Fin n → ℝ) :
@@ -200,7 +198,7 @@ theorem existsUnique_scalingRegime_of_mem_Icc {α : ℝ} (hα : α ∈ Set.Icc (
 
 /-- Asymptotic power-law scaling $\varepsilon_{\mathrm{MSE}}(n) = O(n^{-\alpha})$ for a
 non-negative MSE sequence $\mathrm{mse} : \mathbb{N} \to \mathbb{R}$. -/
-def HasMseScaling (mse : ℕ → ℝ) (α : ℝ) : Prop :=
+@[expose] def HasMseScaling (mse : ℕ → ℝ) (α : ℝ) : Prop :=
   ∃ C > 0, ∃ N₀ : ℕ, ∀ n ≥ N₀, 0 ≤ mse n ∧ mse n ≤ C / (n : ℝ) ^ α
 
 /-- A sequence of the form $C / n^\alpha$ with $C > 0$ satisfies `HasMseScaling` at exponent
@@ -271,7 +269,7 @@ section GHZStateAndEvolution
 /-- The $n$-qubit Greenberger–Horne–Zeilinger (GHZ) state
 $|\psi_0\rangle = \frac{1}{\sqrt{2}}(|0\rangle^{\otimes n} + |1\rangle^{\otimes n})$ in
 `QuantumInformation.QubitSpace n`. -/
-noncomputable def ghzState (n : ℕ) : QuantumInformation.QubitSpace n :=
+@[expose] noncomputable def ghzState (n : ℕ) : QuantumInformation.QubitSpace n :=
   ((1 / √2 : ℝ) : ℂ) •
     (QuantumInformation.ket (fun _ ↦ false) + QuantumInformation.ket (fun _ ↦ true))
 
@@ -336,7 +334,7 @@ lemma isSymmetric_sensingHamiltonian {n : ℕ} (θ : Fin n → ℝ) :
 
 /-- The unitary time-evolution operator $U(t) = \exp(-it H(\boldsymbol{\theta}))$ generated by
 the parameter-encoding Pauli-$Z$ sensing Hamiltonian for evolution time $t \in \mathbb{R}$. -/
-noncomputable def sensingUnitary {n : ℕ} (t : ℝ) (θ : Fin n → ℝ) :
+@[expose] noncomputable def sensingUnitary {n : ℕ} (t : ℝ) (θ : Fin n → ℝ) :
     QuantumInformation.QubitSpace n →ₗ[ℂ] QuantumInformation.QubitSpace n where
   toFun ψ := WithLp.toLp 2 (fun x ↦
     Complex.exp (-Complex.I * (t : ℂ) *
@@ -424,8 +422,8 @@ theorem sensingUnitary_ghzState {n : ℕ} (t : ℝ) (θ : Fin n → ℝ) :
   rw [ghzState_def, map_smul, map_add, sensingUnitary_ket, sensingUnitary_ket, hfalse, htrue]
 
 /-- Single-qubit Pauli-$Z$ time evolution unitary $U_\theta = e^{-i\theta t \sigma^z / 2}$
-(Eqs. (165), (1223)). -/
-noncomputable def singleQubitZEvolution (t θ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
+(`main.tex:165,1223`). -/
+@[expose] noncomputable def singleQubitZEvolution (t θ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.diagonal ![Complex.exp (-Complex.I * (θ : ℂ) * (t : ℂ) / 2),
     Complex.exp (Complex.I * (θ : ℂ) * (t : ℂ) / 2)]
 
@@ -612,7 +610,7 @@ section PhaseEstimationAndHeisenbergScaling
 
 /-- Function estimator $Q = \frac{1}{n t}\arccos(\langle P \rangle_{\mathrm{est}})$ inverting
 the parity expectation value $\langle P \rangle = \cos(n t q)$. -/
-noncomputable def phaseEstOfParity (n : ℕ) (t pEst : ℝ) : ℝ :=
+@[expose] noncomputable def phaseEstOfParity (n : ℕ) (t pEst : ℝ) : ℝ :=
   Real.arccos pEst / ((n : ℝ) * t)
 
 lemma phaseEstOfParity_def (n : ℕ) (t pEst : ℝ) :
@@ -749,14 +747,14 @@ noncomputable def rpeTotalTime (K : ℕ) (nu : ℕ → ℕ) (dt : ℝ) : ℝ :=
 /-- Probability $p^{(x)}(0) = \frac{1 + \cos \varphi}{2}$ of obtaining outcome $0$ ($+1$) under
 a $\sigma^x$ measurement on the post-evolution state
 $\frac{1}{\sqrt{2}}(|0\rangle + e^{i\varphi}|1\rangle)$. -/
-noncomputable def rpeProbX0 (φ : ℝ) : ℝ :=
+@[expose] noncomputable def rpeProbX0 (φ : ℝ) : ℝ :=
   (1 + Real.cos φ) / 2
 
 lemma rpeProbX0_def (φ : ℝ) : rpeProbX0 φ = (1 + Real.cos φ) / 2 := rfl
 
 /-- Probability $p^{(x)}(1) = 1 - p^{(x)}(0)$ of obtaining outcome $1$ ($-1$) under a $\sigma^x$
 measurement. -/
-noncomputable def rpeProbX1 (φ : ℝ) : ℝ :=
+@[expose] noncomputable def rpeProbX1 (φ : ℝ) : ℝ :=
   1 - rpeProbX0 φ
 
 lemma rpeProbX1_def (φ : ℝ) : rpeProbX1 φ = 1 - rpeProbX0 φ := rfl
@@ -831,13 +829,13 @@ theorem rpeStageEstimator_exact_Icc_zero_pi {φ : ℝ} (hφ : φ ∈ Set.Icc 0 R
     rpeStageEstimator (rpeProbX0 φ) (rpeProbY0 φ) = φ :=
   rpeStageEstimator_exact_Ioc ⟨lt_of_lt_of_le (neg_lt_zero.mpr Real.pi_pos) hφ.1, hφ.2⟩
 
-/-- Two-argument arctangent stage phase estimator wrapped into $[0, 2\pi)$ (`main.tex` Eq. (256)):
+/-- Two-argument arctangent stage phase estimator wrapped into $[0, 2\pi)$ (`main.tex:256`):
 equals `rpeStageEstimator fX0 fY0` when nonnegative and adds $2\pi$ when negative. -/
 noncomputable def rpeStageEstimatorModTwoPi (fX0 fY0 : ℝ) : ℝ :=
   if 0 ≤ rpeStageEstimator fX0 fY0 then rpeStageEstimator fX0 fY0
   else rpeStageEstimator fX0 fY0 + 2 * Real.pi
 
-/-- Every output of `rpeStageEstimatorModTwoPi` lies in $[0, 2\pi)$ (Eq. (256)). -/
+/-- Every output of `rpeStageEstimatorModTwoPi` lies in $[0, 2\pi)$ (`main.tex:256`). -/
 theorem rpeStageEstimatorModTwoPi_mem_Ico (fX0 fY0 : ℝ) :
     rpeStageEstimatorModTwoPi fX0 fY0 ∈ Set.Ico 0 (2 * Real.pi) := by
   have hmem := Real.arctan2_mem_Ioc (2 * fY0 - 1) (2 * fX0 - 1)
@@ -849,7 +847,7 @@ theorem rpeStageEstimatorModTwoPi_mem_Ico (fX0 fY0 : ℝ) :
 
 /-- In the infinite-shot limit $f_0^{(x)} = p^{(x)}(0)$, $f_0^{(y)} = p^{(y)}(0)$,
 `rpeStageEstimatorModTwoPi` exactly recovers every stage phase $\varphi \in [0, 2\pi)$
-(Eq. (256)). -/
+(`main.tex:256`). -/
 theorem rpeStageEstimatorModTwoPi_exact_Ico {φ : ℝ} (hφ : φ ∈ Set.Ico 0 (2 * Real.pi)) :
     rpeStageEstimatorModTwoPi (rpeProbX0 φ) (rpeProbY0 φ) = φ := by
   by_cases hle : φ ≤ Real.pi
@@ -916,7 +914,7 @@ lemma measurable_singleShotParityBoolMeasure : Measurable singleShotParityBoolMe
 
 /-- $M$-shot quantum parity estimator law on $\mathbb{R}$ pushed forward through `protocolEstimator`
 from $M$ independent parity shots at target average $q$ (`main.tex` Algorithm 1, lines 189–223). -/
-noncomputable def quantumParityEstimatorMeasure (n M : ℕ) (t q : ℝ) : Measure ℝ :=
+@[expose] noncomputable def quantumParityEstimatorMeasure (n M : ℕ) (t q : ℝ) : Measure ℝ :=
   (Measure.pi fun _ : Fin M ↦
     singleShotParityBoolMeasure ((n : ℝ) * t * q)).map
     (fun b : Fin M → Bool ↦ protocolEstimator (n := n) t (fun m ↦ parityOutcomeVal (b m)))

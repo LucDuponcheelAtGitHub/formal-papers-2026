@@ -37,8 +37,8 @@ import Mathlib.Analysis.Complex.Exponential
 /-!
 # Gauge-Rotated Unitary Group, Stone's Theorem, and `t₀`-Duhamel Representation
 
-This module formalizes Appendix A (`\label{sec:representation}`, lines 1165–1236) and the
-Section 4.1 `t₀`-initial-time Duhamel footnote (line 762) of del Valle, Bergold, and
+This module formalizes Appendix A (`lines 1165–1236`) and the
+Section 4.1 `t₀`-initial-time Duhamel footnote (`line 762`) of del Valle, Bergold, and
 Kropielnicka (`arXiv:2604.14812v2`, `TDLPT-revised_v2.tex`).
 
 ## Main declarations
@@ -72,7 +72,7 @@ Kropielnicka (`arXiv:2604.14812v2`, `TDLPT-revised_v2.tex`).
 
 * `TDLPT-revised_v2.tex` Section 4.1 footnote (`line 762`): `t₀`-anchored Duhamel integral
   `Φ_n(x, t) = -i ∫_{t₀}^t e^{-i(t - s) L̂} Q_n(x, s) ds` with vanishing value at `t = t₀`.
-* `TDLPT-revised_v2.tex` Appendix A (`\label{sec:representation}`, `lines 1165–1236`):
+* `TDLPT-revised_v2.tex` Appendix A (`lines 1165–1236`):
   weighted inner product `⟨f | g⟩_{ψ₀²}`, unitary operator `M h = ψ₀ h`, `L̂ = M⁻¹ (H₀ - E₀) M`,
   and Stone unitary group `e^{-i t L̂} = M⁻¹ e^{-i t (H₀ - E₀)} M`.
 -/

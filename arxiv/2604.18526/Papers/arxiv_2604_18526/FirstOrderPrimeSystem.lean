@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,17 +32,19 @@ and proves its deductive equivalence with `NDQF` when `L.Constants` is infinite.
 ## Source correspondence
 
 `QLETF+.tex`:
-- **Section 4.1**, **Proposition 4.2** (`\label{prop.ND.con.qf}`, lines 1737–1834): `NDQFPrime`
+- **Section 4.1**, **Proposition 4.2** (lines 1737–1834): `NDQFPrime`
   and `ndqfPrime_iff_ndqf`.
 
 ## Formalization notes
 
-- **Proposition 4.2** (`\label{prop.ND.con.qf}`, lines 1739–1744): the paper states $ND'_{QF}$ by
+- **Proposition 4.2** (lines 1739–1744): the paper states $ND'_{QF}$ by
   adding only the eight quantifier rules ($\forall I, \forall E, \exists I, \exists E,
   \neg\forall I, \neg\forall E, \neg\exists I, \neg\exists E$) plus the $\circ$-quantifier rules
   and $CD^\circ$ to $ND'_F$, omitting the unrestricted constant-domain rule $CD$; `NDQFPrime`
   includes `NDQFPrime.cd` so equivalence with `NDQF` holds (the omitted-`CD` version is refuted in
-  `Papers.«arxiv-2604.18526».Errata`).
+  `Papers.arxiv_2604_18526.Errata`). In addition, like `NDFPrime`, `NDQFPrime` retains the three
+  unary $\circ$-rules (`conConIntro`, `conNegIntro`, `conNegElim`) from Definition 2.2 omitted in
+  the prose of Proposition 3.1.
 -/
 
 universe u v
@@ -51,7 +53,7 @@ namespace Papers.arxiv_2604_18526
 
 open FirstOrder
 
-@[expose] public section
+public section
 
 /-! ### 1. Primitive-Connective Natural Deduction System `NDQFPrime` ($ND'_{QF}$) -/
 

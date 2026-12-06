@@ -15,7 +15,7 @@ public import Papers.arxiv_2604_15698.ConfusableCore
 /-!
 # Heterogeneous Restricted-Alphabet Extension
 
-Formalization of Section VII.C, Appendix A.8, and Example C.5 of Jianfeng Xu,
+Formalization of Section VII.C, Appendix A.8, and Example 11.5 (Appendix C) of Jianfeng Xu,
 *Rate-Distortion Theory for Deductive Sources under Closure Fidelity* (`arXiv:2604.15698v1`):
 
 - **Heterogeneous restricted-alphabet extension** (Section VII.C, Appendix A.8):
@@ -26,7 +26,7 @@ Formalization of Section VII.C, Appendix A.8, and Example C.5 of Jianfeng Xu,
   `restrictedRateDistortionEReal_zero_eq_top_of_empty`), and Corollary 7.2
   (`isCoreDisjoint_of_subset`, `restrictedRateDistortion_zero_eq_of_subset`,
   `restrictedRateDistortion_zero_eq_of_subset_of_isCoreDisjoint`).
-- **Restricted-alphabet infeasibility example** (Appendix C.6, Example C.5):
+- **Restricted-alphabet infeasibility example** (Appendix C, Example 11.5):
   `idClosure`, `atomCore_idClosure`, `exRestricted_core_and_representatives`,
   `exRestricted_infeasible`, `exRestricted_uniform_eq_top`.
 
@@ -49,8 +49,8 @@ Formalization of Section VII.C, Appendix A.8, and Example C.5 of Jianfeng Xu,
 
 ## Source correspondence
 
-- `\label{subsec:heterogeneous-extension}`,
-  `\label{ex:restricted-alphabet-impossible}`.
+- Section VII.C (`main.tex:2129-2252`), Appendix A.8 (`main.tex:3079-3185`), and
+  Example 11.5 (Appendix C, `main.tex:3620-3648`).
 -/
 
 public section
@@ -80,7 +80,7 @@ theorem restrictedZeroDistortionSet_def (Cn : ClosureOperator (Finset S))
     restrictedZeroDistortionSet Cn S_O V s = zeroDistortionSet Cn S_O V s := by
   unfold restrictedZeroDistortionSet; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_restrictedZeroDistortionSet_iff {Cn : ClosureOperator (Finset S)}
     {S_O V : Finset S} {s s_hat : S} :
     s_hat ∈ restrictedZeroDistortionSet Cn S_O V s ↔
@@ -230,12 +230,12 @@ theorem restrictedRateDistortion_zero_eq_of_subset_of_isCoreDisjoint
 
 end HeterogeneousExtension
 
-/-! ### Appendix C.6: Example C.5 -/
+/-! ### Appendix C: Example 11.5 — Restricted alphabet impossibility -/
 
 section RestrictedAlphabetExample
 
 /-- The identity closure operator `\Cn(\Gamma) = \Gamma` representing a proof system with no
-nontrivial derivation rules (**Example C.5**). -/
+nontrivial derivation rules (**Example 11.5**, Appendix C). -/
 @[expose] def idClosure (S : Type*) : ClosureOperator (Finset S) where
   toFun := id
   monotone' _ _ h := h
@@ -266,7 +266,7 @@ theorem atomCore_idClosure {S : Type*} [DecidableEq S] (S_O : Finset S) (order :
   | nil => intro B; rfl
   | cons s tl ih => intro B; rw [atomScan_cons, deletionStep_idClosure, ih]
 
-/-- **Example C.5**: for `S_O = {a, b} = {0, 1}` on
+/-- **Example 11.5** (Appendix C): for `S_O = {a, b} = {0, 1}` on
 `Fin 2` under `idClosure (Fin 2)` and restricted alphabet `V = {0}`, `\Atom(S_O) = {0, 1}`,
 `R_{\Cn}^{(V)}(0) = {0}`, and `R_{\Cn}^{(V)}(1) = ∅`. -/
 theorem exRestricted_core_and_representatives :
@@ -283,7 +283,7 @@ theorem exRestricted_core_and_representatives :
     simp only [mem_restrictedZeroDistortionSet_iff, closureDistortion_eq_zero_iff]
     revert x; decide
 
-/-- **Example C.5**: for any source distribution
+/-- **Example 11.5** (Appendix C): for any source distribution
 `P_O : PMF (Fin 2)` assigning positive mass to `b = 1`, zero closure distortion is impossible on
 the restricted alphabet `V = {0}` and `R_{\mathrm{sem}}^{(V)}(0) = +∞` (`⊤ : EReal`). -/
 theorem exRestricted_infeasible {P_O : PMF (Fin 2)} (h1 : P_O 1 ≠ 0) :
@@ -296,7 +296,7 @@ theorem exRestricted_infeasible {P_O : PMF (Fin 2)} (h1 : P_O 1 ≠ 0) :
   exact ⟨restrictedRateDistortion_infeasible_of_empty ⟨1, ha, h1, hempty⟩,
     restrictedRateDistortionEReal_zero_eq_top_of_empty ⟨1, ha, h1, hempty⟩⟩
 
-/-- **Example C.5** evaluated on the uniform source
+/-- **Example 11.5** (Appendix C) evaluated on the uniform source
 over `S_O = {0, 1}`: `R_{\mathrm{sem}}^{(V)}(0) = +∞` (`⊤ : EReal`). -/
 theorem exRestricted_uniform_eq_top :
     let S_O : Finset (Fin 2) := {0, 1}

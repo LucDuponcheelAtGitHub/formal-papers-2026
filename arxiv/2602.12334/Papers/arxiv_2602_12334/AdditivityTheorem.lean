@@ -86,20 +86,19 @@ from Principles: The Role of Syntactic Locality* (`arXiv:2602.12334v1`):
 - Jacopo Surace, *"Reconstruction of finite Quasi-Probability and Probability from Principles:
   The Role of Syntactic Locality"*, `arXiv:2602.12334v1`
   (`main.tex`):
-  - Section V.A.5 (Lemma 1 `\label{lem:atoms-to-ranks}`, lines 830–842) and Appendix B.1
-    (`\label{proof:atoms-to-ranks}`, lines 2526–2565): `eq_on_level_of_eq_on_atoms`.
-  - Appendix A.1 (Lemma 8 `\label{lem:atomic-richness}`, lines 1889–1906):
+  - Section V.A.5 (Lemma 1, lines 829–842) and Appendix B.1 (lines 2526–2565):
+    `eq_on_level_of_eq_on_atoms`.
+  - Appendix A.1 (Lemma 8, lines 1889–1906):
     `exists_admissible_eq_on_atoms`, `exists_admissible_stdUniverse_atoms`.
   - Appendix A.2 (lines 1915–2388): `opG`, `opK`, `opGN`, `val_sup_eq_opG_of_ne_bot`,
     `val_eq_opK_of_ne_bot`, `opG_comm`, `opG_assoc`, `opK_opG`, `opG_left_cancel`,
     `opG_right_cancel`, `opG_phi_right`, `opG_phi_left`, `val_sup_eq_opG`, `opG_surj_left`,
     `exists_opG_inv`, `opGN_add`, `existsUnique_opGN`, `opGN_eq_phi_iff`.
-  - Section VI (Theorem 1 `\label{th:sum-rule}`, lines 884–898) and Appendix A.2 Part 2
-    (lines 2390–2517): `ValCarrier`, `rank_valCarrier`, `nonempty_linearEquiv_valCarrier`,
+  - Section VI (Theorem 1, lines 883–898) and Appendix A.2 Part 2 (lines 2390–2517):
+    `ValCarrier`, `rank_valCarrier`, `nonempty_linearEquiv_valCarrier`,
     `exists_preProbabilityMapping`.
-  - Section VI (Lemma 2 `\label{lem:a-freedom}`, lines 910–915; invariant valuation remark,
-    lines 923–930) and Appendix B.2 (`\label{proof:a-freedom}`, lines 2568–2579):
-    `isPreProbabilityMapping_standardValuationSystem_id`,
+  - Section VI (Lemma 2, lines 909–915; invariant valuation remark, lines 923–930) and
+    Appendix B.2 (lines 2568–2579): `isPreProbabilityMapping_standardValuationSystem_id`,
     `isPreProbabilityMapping_comp_aFunction`, `unique_preProbabilityMapping_up_to_aFunction`,
     `admissible_const_phi`, `invariant_valuation_preProbability_zero`,
     `invariant_valuation_comp_aFunction`, `invariant_valuation_iff`,
@@ -110,7 +109,7 @@ from Principles: The Role of Syntactic Locality* (`arXiv:2602.12334v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_12334
 
@@ -304,6 +303,7 @@ section BinaryOperations
 
 /-- Binary join composition operation `opG sys x y` induced by the two-atom deduction rule
 `sys.D 2 _ 2`. -/
+@[expose]
 noncomputable def opG (sys : ValuationSystem.{u}) (x y : ℂ) : ℂ :=
   sys.D 2 (by norm_num) 2 (by norm_num) le_rfl
     (fun s ↦ if s.1 = stdAtom.{0} 2 0 then x else y)
@@ -314,6 +314,7 @@ lemma opG_def (sys : ValuationSystem.{u}) (x y : ℂ) :
 
 /-- Binary difference operation `opK sys z y` induced by the two-atom deduction rule
 `sys.D 2 _ 1`. -/
+@[expose]
 noncomputable def opK (sys : ValuationSystem.{u}) (z y : ℂ) : ℂ :=
   sys.D 2 (by norm_num) 1 (by norm_num) (by norm_num)
     (fun s ↦ if s.1 = ⊤ then z else y)
@@ -624,6 +625,7 @@ theorem exists_opG_inv (sys : ValuationSystem.{u}) (y : ℂ) :
 
 /-- Iterated `n`-fold composition `opGN sys n x` of `x` under `opG sys`, with `opGN sys 0 x = sys.φ`
 and `opGN sys (n + 1) x = opG sys x (opGN sys n x)`. -/
+@[expose]
 noncomputable def opGN (sys : ValuationSystem.{u}) : ℕ → ℂ → ℂ
   | 0, _ => sys.φ
   | n + 1, x => opG sys x (opGN sys n x)
@@ -642,16 +644,16 @@ theorem opGN_one (sys : ValuationSystem.{u}) (x : ℂ) : opGN sys 1 x = x :=
 theorem opGN_phi (sys : ValuationSystem.{u}) (n : ℕ) : opGN sys n sys.φ = sys.φ := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [opGN_succ, ih, opG_phi_right]
+  | succ n ih => rw [opGN_succ sys, ih, opG_phi_right sys]
 
 /-- Additivity of `opGN` in the iteration count: `opGN sys (m + n) x = opG sys (opGN sys m x)
 (opGN sys n x)`. -/
 theorem opGN_add (sys : ValuationSystem.{u}) (m n : ℕ) (x : ℂ) :
     opGN sys (m + n) x = opG sys (opGN sys m x) (opGN sys n x) := by
   induction m with
-  | zero => rw [zero_add, opGN_zero, opG_phi_left]
+  | zero => rw [zero_add, opGN_zero sys, opG_phi_left sys]
   | succ m ih =>
-    rw [Nat.succ_add, opGN_succ, ih, ← opG_assoc, ← opGN_succ]
+    rw [Nat.succ_add, opGN_succ sys, ih, ← opG_assoc sys, ← opGN_succ sys]
 
 private lemma top_val_eq_opGN_of_atoms (sys : ValuationSystem.{u}) (n : ℕ)
     {V : SyntacticSubuniverse.relativeUniverse (⊤ : StdUniverse.{u} n) → ℂ}
@@ -750,6 +752,7 @@ structure ValCarrier (sys : ValuationSystem.{u}) : Type where
   val : ℂ
 
 /-- Canonical equivalence between `ValCarrier sys` and `ℂ`. -/
+@[expose]
 def valCarrierEquivComplex (sys : ValuationSystem.{u}) : ValCarrier sys ≃ ℂ where
   toFun := ValCarrier.val
   invFun := ValCarrier.mk

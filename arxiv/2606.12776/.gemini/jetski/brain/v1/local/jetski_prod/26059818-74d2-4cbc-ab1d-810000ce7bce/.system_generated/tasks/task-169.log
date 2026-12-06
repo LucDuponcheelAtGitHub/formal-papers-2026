@@ -1,0 +1,10 @@
+ Papers/arxiv_2606_12776/AuxiliaryFacts.lean | 56 +++++++++++------------
+ Papers/arxiv_2606_12776/MainTheorem.lean    | 69 +++++++++++++++--------------
+ README.md                                   | 11 +++--
+ formalization.yaml                          |  4 ++
+ google-status.yaml                          | 18 ++++----
+ 5 files changed, 85 insertions(+), 73 deletions(-)
+total 13
+drwxrwxr-x 1 leanuser 317070    60 Dec  6 14:16 .
+drwxrwxr-x 1 leanuser 317070   240 Dec  6 14:16 ..
+-rw-rw-r-- 1 leanuser 317070 12694 Dec  6 14:16 formalization.v0.4.schema.json

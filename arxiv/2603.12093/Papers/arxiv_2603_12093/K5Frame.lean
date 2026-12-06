@@ -33,7 +33,7 @@ standard Lean axioms, following Allan McRobie, *A Complete Graphic Statics for R
    `a, b, i, k`, and non-degenerate 4D realization `fig3DualLoopSelfStress`).
 2. **$K_5$ graph, complete-graph isomorphism, non-planarity bound, and fundamental loops**:
    5-node, 10-bar `k5Graph` with exact bar orientations matching the source equations verbatim,
-   simplicity (`k5Graph_simple`), multigraph isomorphism `k5Graph_iso_completeGraph` to
+   simplicity (`k5Graph_simple`), multigraph isomorphism `k5GraphIsoCompleteGraph` to
    `Graph.ofSimpleGraph (⊤ : SimpleGraph K5Node)`, Euler planar-triangulation edge obstruction
    `E(k5Graph).ncard > 3 * V(k5Graph).ncard - 6` (`10 > 9`), star spanning tree `{a, b, c, w}`,
    all six fundamental loops (`p - c + b`, `q - a + c`, `r - b + a`, `x - w + a`, `y - w + b`,
@@ -60,7 +60,7 @@ standard Lean axioms, following Allan McRobie, *A Complete Graphic Statics for R
   `Papers.arxiv_2603_12093.fig3DualLoopSelfStress_wrenches`
 * `Papers.arxiv_2603_12093.K5Node`, `Papers.arxiv_2603_12093.K5Bar`,
   `Papers.arxiv_2603_12093.k5Graph`, `Papers.arxiv_2603_12093.k5Orientation`,
-  `Papers.arxiv_2603_12093.k5Graph_iso_completeGraph`,
+  `Papers.arxiv_2603_12093.k5GraphIsoCompleteGraph`,
   `Papers.arxiv_2603_12093.k5_euler_planar_obstruction`,
   `Papers.arxiv_2603_12093.k5SpanningTree`,
   `Papers.arxiv_2603_12093.k5_fundamentalLoop_p`,
@@ -76,7 +76,7 @@ Source file: `main.tex`:
   `fig3_finrank_rigidFrameSelfStress`, `fig3_wrench_treeBar_{f, a, b, i, k}`,
   `fig3ForceGraph`, `fig3ForceSpanningTree_isSpanningTree`, `fig3ForceLoop{C, G, H, J}`,
   `fig3Force_dual_spoke_cancellations`, `fig3DualLoopSelfStress_wrenches`.
-* §3.1 (lines 198–244, Fig. 5–6): `k5Graph`, `k5Graph_iso_completeGraph`,
+* §3.1 (lines 198–244, Fig. 5–6): `k5Graph`, `k5GraphIsoCompleteGraph`,
   `k5_euler_planar_obstruction`, `k5SpanningTree`, `k5_fundamentalLoop_p` through
   `k5_fundamentalLoop_z`, `k5_natCard_fundamentalLoops_containing_treeBar`, `k5_wrench_treeBar_a`,
   `k5_wrench_treeBar_b`, `k5_finrank_rigidFrameSelfStress`.
@@ -983,7 +983,7 @@ private def k5EdgeEquiv :
 
 /-- Explicit multigraph isomorphism between `k5Graph` and the complete graph
 `Graph.ofSimpleGraph (⊤ : SimpleGraph K5Node)`. -/
-def k5Graph_iso_completeGraph :
+def k5GraphIsoCompleteGraph :
     k5Graph.Iso (Graph.ofSimpleGraph (⊤ : SimpleGraph K5Node)) where
   vertexEquiv := k5VertexEquiv
   edgeEquiv := k5EdgeEquiv

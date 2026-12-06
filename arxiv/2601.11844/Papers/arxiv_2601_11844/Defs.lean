@@ -48,8 +48,7 @@ complex Gaussian channel noise, combinatorial file assignments, and Normalized D
 
 In `isit2026_ver7.tex` (`arXiv:2601.11844v1`):
 - Notation $[[\mathsf{K}]]^{\mathsf{r}}$ (lines 120–121): `rSubsets`.
-- Section II, equations `\eqref{eq:comp_encoding}`–`\eqref{eq:r}`,
-  `\eqref{eq:Delta}`, `\eqref{eq:error_computing}` (lines 128–214): `MapReduceTask`,
+- Section II, Eqs. (3)–(7), Eq. (8), Eq. (9) (`isit2026_ver7.tex:128–214`): `MapReduceTask`,
   `FileAssignment`, `computationLoad`, `combinatorialFileAssignment`,
   `computationLoad_combinatorialFileAssignment`, `MapReduceShuffleCode`, `IsBoundedFadingLaw`,
   `IsAchievableNDT`, `optimalNDT`, `IsAchievableCombinatorialNDT`, `combinatorialNDT`.
@@ -112,21 +111,21 @@ abbrev ChannelRealization (K n : ℕ) : Type :=
 /-! ### 2. Continuous Bounded Fading Law and Complex AWGN Channel -/
 
 /-- Standing assumption on the real/imaginary component fading distribution on
-$[-\mathsf{H}_{\max}, \mathsf{H}_{\max}]$: a probability measure supported on
-$[-\mathsf{H}_{\max}, \mathsf{H}_{\max}]$ with bounded density with respect to Lebesgue measure. -/
+$[-\mathsf{H}_{\max}, \mathsf{H}_{\max}]$: an atomless (continuous) probability measure supported on
+$[-\mathsf{H}_{\max}, \mathsf{H}_{\max}]$. -/
 structure IsBoundedFadingLaw (H_max : ℕ) (μ : Measure ℝ) : Prop where
   /-- The component fading law is a probability measure. -/
   isProb : IsProbabilityMeasure μ
   /-- The component fading law is supported on $[-\mathsf{H}_{\max}, \mathsf{H}_{\max}]$. -/
   support_subset : μ (Set.Icc (-(H_max : ℝ)) (H_max : ℝ))ᶜ = 0
-  /-- The component fading law has a bounded density with respect to Lebesgue `volume`. -/
-  le_smul_volume : ∃ c : ℝ≥0, μ ≤ (c : ℝ≥0∞) • volume
+  /-- The component fading law is atomless (continuous distribution, `μ {x} = 0` for all `x`). -/
+  nullSingleton : NullSingletonClass μ
 
 lemma isBoundedFadingLaw_iff {H_max : ℕ} {μ : Measure ℝ} :
     IsBoundedFadingLaw H_max μ ↔
       IsProbabilityMeasure μ ∧
       μ (Set.Icc (-(H_max : ℝ)) (H_max : ℝ))ᶜ = 0 ∧
-      ∃ c : ℝ≥0, μ ≤ (c : ℝ≥0∞) • volume :=
+      NullSingletonClass μ :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3⟩, fun ⟨h1, h2, h3⟩ ↦ ⟨h1, h2, h3⟩⟩
 
 /-- Concrete intended-domain fading law: the uniform distribution on
@@ -147,17 +146,11 @@ theorem isBoundedFadingLaw_uniformMeasure {H_max : ℕ} (hH : 0 < H_max) :
       rintro ⟨hnot, hx1, hx2⟩
       exact hnot ⟨hx1.le, hx2⟩
     simp [hsub]
-  · refine ⟨(Real.toNNReal ((H_max : ℝ) - -(H_max : ℝ)))⁻¹, ?_⟩
-    intro s
-    rw [TauCeti.Probability.uniformMeasure_apply, smul_apply, smul_eq_mul]
-    have hlen : 0 < (H_max : ℝ) - -(H_max : ℝ) := by linarith
-    have hne : Real.toNNReal ((H_max : ℝ) - -(H_max : ℝ)) ≠ 0 :=
-      (Real.toNNReal_pos.mpr hlen).ne'
-    have heq : (ENNReal.ofReal ((H_max : ℝ) - -(H_max : ℝ)))⁻¹ =
-        (((Real.toNNReal ((H_max : ℝ) - -(H_max : ℝ)))⁻¹ : ℝ≥0) : ℝ≥0∞) := by
-      rw [ENNReal.coe_inv hne, ENNReal.ofReal]
-    rw [heq]
-    exact mul_le_mul_of_nonneg_left (measure_mono Set.inter_subset_left) zero_le
+  · refine ⟨fun x ↦ ?_⟩
+    rw [TauCeti.Probability.uniformMeasure_apply]
+    have hle : volume ({x} ∩ Set.Ioc (-(H_max : ℝ)) (H_max : ℝ)) = 0 :=
+      le_antisymm ((measure_mono Set.inter_subset_left).trans (by simp)) zero_le
+    simp [hle]
 
 /-- Complex link fading law with i.i.d. real and imaginary parts distributed according to `μ`. -/
 def complexFadingMeasure (μ : Measure ℝ) : Measure ℂ :=
@@ -175,10 +168,8 @@ lemma isProbabilityMeasure_complexFadingMeasure {μ : Measure ℝ} [IsProbabilit
   simp
 
 lemma IsBoundedFadingLaw.nullSingletonClass_real {H_max : ℕ} {μ : Measure ℝ}
-    (hμ : IsBoundedFadingLaw H_max μ) : NullSingletonClass μ := by
-  refine ⟨fun x ↦ ?_⟩
-  obtain ⟨c, hc⟩ := hμ.le_smul_volume
-  exact le_antisymm ((hc {x}).trans (by simp)) zero_le
+    (hμ : IsBoundedFadingLaw H_max μ) : NullSingletonClass μ :=
+  hμ.nullSingleton
 
 lemma IsBoundedFadingLaw.nullSingletonClass_complex {H_max : ℕ} {μ : Measure ℝ}
     (hμ : IsBoundedFadingLaw H_max μ) : NullSingletonClass (complexFadingMeasure μ) := by
@@ -200,6 +191,43 @@ lemma IsBoundedFadingLaw.nullSingletonClass_complex {H_max : ℕ} {μ : Measure 
       rw [hp]
       exact Complex.equivRealProdCLM.symm_apply_apply z
   rw [hpre, Measure.prod_prod, measure_singleton, zero_mul]
+
+lemma IsBoundedFadingLaw.exists_delta_complexFading_norm_le_lt {H_max : ℕ} {μ : Measure ℝ}
+    (hμ : IsBoundedFadingLaw H_max μ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ : ℝ, 0 < δ ∧ (complexFadingMeasure μ).real {z : ℂ | ‖z‖ ≤ δ} < ε := by
+  let _ : IsProbabilityMeasure μ := hμ.isProb
+  let ν : Measure ℂ := complexFadingMeasure μ
+  let _ : IsProbabilityMeasure ν := isProbabilityMeasure_complexFadingMeasure
+  let _ : NullSingletonClass ν := hμ.nullSingletonClass_complex
+  let A : ℕ → Set ℂ := fun m ↦ {z : ℂ | ‖z‖ ≤ 1 / ((m : ℝ) + 1)}
+  have hA_anti : Antitone A := fun m n hmn z hz ↦ by
+    change ‖z‖ ≤ 1 / ((n : ℝ) + 1) at hz
+    change ‖z‖ ≤ 1 / ((m : ℝ) + 1)
+    exact hz.trans (one_div_le_one_div_of_le (by positivity) (by gcongr))
+  have hA_meas : ∀ m : ℕ, NullMeasurableSet (A m) ν := fun m ↦
+    (measurableSet_le continuous_norm.measurable measurable_const).nullMeasurableSet
+  have hA_fin : ∃ m : ℕ, ν (A m) ≠ ⊤ := ⟨0, measure_ne_top ν _⟩
+  have hInter : (⋂ m : ℕ, A m) = {(0 : ℂ)} := by
+    ext z
+    simp only [A, Set.mem_iInter, Set.mem_ofPred_eq, Set.mem_singleton_iff]
+    constructor
+    · intro hz
+      by_contra hne
+      have hpos : 0 < ‖z‖ := norm_pos_iff.mpr hne
+      obtain ⟨m, hm⟩ := exists_nat_one_div_lt hpos
+      exact absurd (hz m) (not_le_of_gt hm)
+    · rintro rfl m
+      simp only [norm_zero]
+      positivity
+  have hten : Filter.Tendsto (fun m : ℕ ↦ ν (A m)) Filter.atTop (nhds (ν {(0 : ℂ)})) := by
+    rw [← hInter]
+    exact tendsto_measure_iInter_atTop hA_meas hA_anti hA_fin
+  rw [measure_singleton (0 : ℂ)] at hten
+  have hten_real : Filter.Tendsto (fun m : ℕ ↦ ν.real (A m)) Filter.atTop (nhds 0) := by
+    simpa [Measure.real, Function.comp_def] using
+      (ENNReal.continuousAt_toReal ENNReal.zero_ne_top).tendsto.comp hten
+  obtain ⟨m, hm⟩ := (hten_real.eventually (gt_mem_nhds hε)).exists
+  exact ⟨1 / ((m : ℝ) + 1), by positivity, hm⟩
 
 /-- Joint fading distribution of $\mathbf{H} = \{H_{k, k'}(t)\}$ over `n` channel uses, i.i.d.
 across time and directed node pairs. -/
@@ -284,8 +312,7 @@ def MapReduceTask.outputFn {K M A : ℕ} {File : Type*} {Out : Fin K → Type*}
 @[simp]
 lemma MapReduceTask.outputFn_apply {K M A : ℕ} {File : Type*} {Out : Fin K → Type*}
     (task : MapReduceTask K M A File Out) (q : Fin K) (files : Fin M → File) :
-    task.outputFn q files = task.reduceFn q (fun p ↦ task.mapFn q p (files p)) := by
-  rfl
+    task.outputFn q files = task.reduceFn q (fun p ↦ task.mapFn q p (files p)) := by rfl
 
 /-- Map-phase file placement assigning each node $k \in [\mathsf{K}]$ a file subset
 $\mathcal{M}_k \subseteq [\mathsf{M}]$. -/
@@ -431,8 +458,7 @@ lemma MapReduceShuffleCode.txSignal_apply {K M A n : ℕ} {assign : FileAssignme
     (code : MapReduceShuffleCode K M A n assign)
     (ω : (Fin K → Fin M → Fin A → Bool) × ChannelRealization K n × (Fin n → Fin K → ℂ))
     (k : Fin K) :
-    code.txSignal ω k = code.enc k (localIvas assign ω.1 k) ω.2.1 := by
-  rfl
+    code.txSignal ω k = code.enc k (localIvas assign ω.1 k) ω.2.1 := by rfl
 
 /-- Received signal vector $\mathbf{Y}_k(\omega)$ under `code`. -/
 def MapReduceShuffleCode.rxSignal {K M A n : ℕ} {assign : FileAssignment K M}
@@ -446,8 +472,7 @@ lemma MapReduceShuffleCode.rxSignal_apply {K M A n : ℕ} {assign : FileAssignme
     (code : MapReduceShuffleCode K M A n assign)
     (ω : (Fin K → Fin M → Fin A → Bool) × ChannelRealization K n × (Fin n → Fin K → ℂ))
     (k : Fin K) :
-    code.rxSignal ω k = channelOutput (code.txSignal ω) ω.2.1 ω.2.2 k := by
-  rfl
+    code.rxSignal ω k = channelOutput (code.txSignal ω) ω.2.1 ω.2.2 k := by rfl
 
 /-- Average per-node transmit power constraint
 $\frac{1}{\mathsf{n}} \sum_{t=1}^{\mathsf{n}} \mathbb{E}[|X_k(t)|^2] \le \mathsf{P}$. -/
@@ -466,8 +491,7 @@ lemma MapReduceShuffleCode.satisfiesPower_iff {K M A n : ℕ} {assign : FileAssi
         Integrable (fun ω ↦ ‖code.txSignal ω k t‖ ^ 2) (shuffleSampleMeasure K M A n μ)) ∧
       ∀ k : Fin K,
         (∑ t : Fin n, ∫ ω, ‖code.txSignal ω k t‖ ^ 2 ∂shuffleSampleMeasure K M A n μ) ≤
-          (n : ℝ) * P := by
-  rfl
+          (n : ℝ) * P := by rfl
 
 /-- Joint IVA decoding error probability
 $\Pr[\bigcup_{k \in [\mathsf{K}]} \bigcup_{p \notin \mathcal{M}_k}
@@ -482,8 +506,8 @@ lemma MapReduceShuffleCode.errorProb_def {K M A n : ℕ} {assign : FileAssignmen
     (code : MapReduceShuffleCode K M A n assign) (μ : Measure ℝ) :
     code.errorProb μ = (shuffleSampleMeasure K M A n μ).real
       {ω | ∃ (k : Fin K) (p : Fin M) (hp : p ∉ assign k),
-        code.dec k p hp (localIvas assign ω.1 k) (code.rxSignal ω k) ω.2.1 ≠ ω.1 k p} := by
-  rfl
+        code.dec k p hp (localIvas assign ω.1 k) (code.rxSignal ω k) ω.2.1 ≠ ω.1 k p} :=
+  by rfl
 
 /-- Achievability of Normalized Delivery Time `Δ` under an arbitrary file assignment satisfying
 computation load at most `r`. -/

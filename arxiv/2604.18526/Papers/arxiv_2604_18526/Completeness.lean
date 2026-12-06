@@ -3,15 +3,18 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2604_18526.Lindenbaum
-public import Papers.arxiv_2604_18526.FirstOrderSoundness
+public import Papers.arxiv_2604_18526.ConservativeExtension
+public import Papers.arxiv_2604_18526.FirstOrderBivaluation
+public import Papers.arxiv_2604_18526.HenkinSets
+import Papers.arxiv_2604_18526.FirstOrderSoundness
+import Papers.arxiv_2604_18526.Lindenbaum
 
 /-!
 # Canonical Model and Completeness of $ND_{QF}$ for $QLET_F^+$
@@ -35,12 +38,12 @@ equivalence between derivability, six-valued consequence, and bivalued consequen
 ## Source correspondence
 
 `QLETF+.tex`:
-- **Section 4.4** (`\label{sec.compl.qf}`, lines 3039–3147):
-  - **Lemma 4.17** (`\label{lema.canonical}`): `canonicalStruct`, `canonicalBival`,
+- **Section 4.4** (lines 3039–3147):
+  - **Lemma 4.17**: `canonicalStruct`, `canonicalBival`,
     `isQBivaluation_canonicalBival`, `canonicalStruct_models_iff`.
-  - **Theorem 4.18** (`\label{th.completeness.qf}`): `ndqf_of_sixValEntails`,
+  - **Theorem 4.18**: `ndqf_of_sixValEntails`,
     `ndqf_of_sixValEntailsOn`, `ndqf_of_bivalEntails`, `ndqf_of_bivalEntailsOn`.
-  - **Corollary 4.19** (`\label{corol.comp.sound}`): `ndqf_iff_sixValEntails`,
+  - **Corollary 4.19**: `ndqf_iff_sixValEntails`,
     `ndqf_iff_bivalEntails`, `ndqf_sixValEntails_bivalEntails_tfae`.
 -/
 
@@ -50,7 +53,7 @@ namespace Papers.arxiv_2604_18526
 
 open FirstOrder
 
-@[expose] public section
+public section
 
 section CanonicalCompleteness
 variable {L : Language.{u, v}}
@@ -71,7 +74,7 @@ theorem collapseHom_comp_lhomWithConstants :
 
 /-- **Lemma 4.17**: canonical six-valued structure `canonicalStruct hΔ` induced by a regular
 Henkin set `Δ` over `L` (assuming `L.Constants` is nonempty). -/
-noncomputable def canonicalStruct [Nonempty L.Constants] {Δ : Set (QFormula L)}
+@[expose] noncomputable def canonicalStruct [Nonempty L.Constants] {Δ : Set (QFormula L)}
     (hΔ : IsRegularHenkinSet Δ) : QStruct.{u, v, u} L where
   Domain := L.Constants
   interpConst := id
@@ -90,7 +93,7 @@ private lemma expandDiagram_canonicalStruct_interpConst [Nonempty L.Constants]
   rcases c with c₀ | a <;> rfl
 
 /-- **Lemma 4.17**: canonical bivaluation `canonicalBival Δ` over `L[[L.Constants]]`. -/
-noncomputable def canonicalBival (Δ : Set (QFormula L))
+@[expose] noncomputable def canonicalBival (Δ : Set (QFormula L))
     (B : QFormula (L[[L.Constants]])) : Bool := by
   classical exact decide (B.mapLang (collapseHom L) ∈ Δ)
 
@@ -292,7 +295,7 @@ theorem canonicalStruct_models_iff [Nonempty L.Constants] [Infinite L.Constants]
     QFormula.mapLang_id]
 
 /-- Lift a structure `S : QStruct.{u, v, w} L` to `ULift.{w'} S.Domain : Type (max w w')`. -/
-def QStruct.ulift (S : QStruct.{u, v, w} L) : QStruct.{u, v, max w w'} L where
+@[expose] def QStruct.ulift (S : QStruct.{u, v, w} L) : QStruct.{u, v, max w w'} L where
   Domain := ULift.{w'} S.Domain
   nonempty := ⟨ULift.up (Classical.arbitrary S.Domain)⟩
   interpConst c := ULift.up (S.interpConst c)

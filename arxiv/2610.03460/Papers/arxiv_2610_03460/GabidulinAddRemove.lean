@@ -10,40 +10,40 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2610_03460.GeneralBounds
+public import Papers.arxiv_2610_03460.Defs
+import Papers.arxiv_2610_03460.GeneralBounds
 
 /-!
 # Section 4: Add-and-Remove Gabidulin Codes
 
-This module formalizes Section 4 (`\label{sec:gab-addremove}`) of
+This module formalizes Section 4 of
 *"Code distances of matrix rank-metric codes under Add-and-Remove transformations"*
 (`arXiv:2610.03460v1`) by Gianira N. Alfarano, Rakhi Pratihar, and Adrien Vinçotte.
 
 ## Main Results
 
-* `Papers.«arxiv-2610.03460».kappa_lt_card_of_la_pos`: Section 4 opening remark ($\ell_a > 0
+* `Papers.arxiv_2610_03460.kappa_lt_card_of_la_pos`: Section 4 opening remark ($\ell_a > 0
   \implies \kappa < n$, since $\kappa = n$ would imply $\mathcal{C} = \mathbb{F}_q^{m \times n}$).
-* `Papers.«arxiv-2610.03460».subcodeDist_gabidulin_addRemove_lower`,
-  `subcodeDist_gabidulin_addRemove_upper`, `thm_gabidulin_addRemove_bounds`
-  (`\eqref{eq:gab-bounds}`), and `subcodeDist_gabidulin_addRemove_eq_of_ceil_eq`
-  (`\eqref{eq:same-ceil}`): Theorem 8 (`\label{thm:gab-general}`).
-* `Papers.«arxiv-2610.03460».cor_blocks_preserved`, `cor_blocks_exceptional`,
-  `cor_blocks_ls_zero`, and `cor_blocks_ls_one_not_dvd`: Corollary 9 (`\label{cor:blocks}`).
-* `Papers.«arxiv-2610.03460».subcodeDist_matrixGabidulinCode_lt_iff_dvd`,
+* `Papers.arxiv_2610_03460.subcodeDist_gabidulin_addRemove_lower`,
+  `subcodeDist_gabidulin_addRemove_upper`, `thm_gabidulin_addRemove_bounds` (Eq. (12)),
+  and `subcodeDist_gabidulin_addRemove_eq_of_ceil_eq` (Eq. (13)): Theorem 8.
+* `Papers.arxiv_2610_03460.cor_blocks_preserved`, `cor_blocks_exceptional`,
+  `cor_blocks_ls_zero`, and `cor_blocks_ls_one_not_dvd`: Corollary 9.
+* `Papers.arxiv_2610_03460.subcodeDist_matrixGabidulinCode_lt_iff_dvd`,
   `decrease_index_bounds_of_subcodeDist_step`, and
   `subcodeDist_mul_eq_iff_exists_isMRD_subcode`: Section 4.1 decrease localization and MRD
   subcode characterization at $i = a m$.
-* `Papers.«arxiv-2610.03460».minRankDist_eq_min_Cs_subspaceRankDeltaNat` and
-  `coe_minRankDist_eq_min_Cs_subspaceRankDelta` (`\eqref{eq:min-decomposition}`),
-  `minRankDist_Cs_eq_of_ls_lt`, `prop_min_nat` and `prop_min_withTop` (`\eqref{eq:min}`),
-  `prop_min_isMRD_iff_nat` and `prop_min_isMRD_iff_withTop` (`\eqref{eq:mrd}`):
-  Proposition 10 (`\label{prop:min}`).
-* `Papers.«arxiv-2610.03460».prop_fqm_removal_subcodeDist` (`\eqref{eq:fqm-case}`),
-  `prop_fqm_removal_minRankDist` (`\eqref{eq:fqm-d}`), and
-  `prop_fqm_removal_isMRD_iff`: Proposition 11 (`\label{prop:fqm-removal}`).
+* `Papers.arxiv_2610_03460.minRankDist_eq_min_Cs_subspaceRankDeltaNat` and
+  `coe_minRankDist_eq_min_Cs_subspaceRankDelta` (Eq. (16)),
+  `minRankDist_Cs_eq_of_ls_lt`, `prop_min_nat` and `prop_min_withTop` (Eq. (14)),
+  `prop_min_isMRD_iff_nat` and `prop_min_isMRD_iff_withTop` (Eq. (15)):
+  Proposition 10.
+* `Papers.arxiv_2610_03460.prop_fqm_removal_subcodeDist` (Eq. (17)),
+  `prop_fqm_removal_minRankDist` (Eq. (18)), and
+  `prop_fqm_removal_isMRD_iff`: Proposition 11.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_03460
 
@@ -76,7 +76,7 @@ lemma ceil_div_block_next {m a t ls : ℕ} (ha : 1 ≤ a) (hls : ls < m)
   rw [h1]
   exact ceil_div_block (by omega) (by omega) (by omega)
 
-/-! ### Section 4 Opening & Section 4.1: Theorem 8 (`\label{thm:gab-general}`) and Corollary 9 -/
+/-! ### Section 4 Opening & Section 4.1: Theorem 8 and Corollary 9 -/
 
 section GabidulinSubcodeDistanceBounds
 
@@ -101,7 +101,7 @@ theorem kappa_lt_card_of_la_pos (γ : Module.Basis m F E) {g : n → E}
   rw [hA_bot, finrank_bot] at hdimA
   omega
 
-/-- **Theorem 8 (`\label{thm:gab-general}`), Lower Bound in `\eqref{eq:gab-bounds}`**: for
+/-- **Theorem 8, Lower Bound in Eq. (12)**: for
 $\mathcal{D} \in
 \mathrm{AddRemove}(\Psi_\gamma(\mathrm{Gab}(g, \kappa)), \ell_a, \ell_s)$
 and $1 \le i \le m \kappa - \ell_s$,
@@ -121,7 +121,7 @@ theorem subcodeDist_gabidulin_addRemove_lower (γ : Module.Basis m F E) {g : n �
   have hlow := subcodeDist_D_ge_subcodeDist_C d hi (hdimC.symm ▸ hi_le)
   rwa [subcodeDist_matrixGabidulinCode γ hg hκn (by omega) hils_le] at hlow
 
-/-- **Theorem 8 (`\label{thm:gab-general}`), Upper Bound in `\eqref{eq:gab-bounds}`**: for
+/-- **Theorem 8, Upper Bound in Eq. (12)**: for
 $\mathcal{D} \in
 \mathrm{AddRemove}(\Psi_\gamma(\mathrm{Gab}(g, \kappa)), \ell_a, \ell_s)$
 and $1 \le i \le m \kappa - \ell_s$,
@@ -146,7 +146,7 @@ theorem subcodeDist_gabidulin_addRemove_upper (γ : Module.Basis m F E) {g : n �
   have hsing := subcodeDist_le_singleton_bound hi hiD
   rwa [min_eq_right hnm, max_eq_left hnm] at hsing
 
-/-- **Theorem 8 (`\label{thm:gab-general}`, `\eqref{eq:gab-bounds}`)**: for every
+/-- **Theorem 8, Eq. (12)**: for every
 $1 \le i \le m \kappa - \ell_s$,
 $$n - \left\lceil \frac{i + \ell_s}{m} \right\rceil + 1 \le \alpha_i(\mathcal{D}) \le
   n - \left\lceil \frac{i}{m} \right\rceil + 1.$$ -/
@@ -162,7 +162,7 @@ theorem thm_gabidulin_addRemove_bounds (γ : Module.Basis m F E) {g : n → E}
   ⟨subcodeDist_gabidulin_addRemove_lower γ hg hκn h hi hi_le,
    subcodeDist_gabidulin_addRemove_upper γ hg hκn h hi hi_le⟩
 
-/-- **Theorem 8 (`\label{thm:gab-general}`, `\eqref{eq:same-ceil}`)**: if
+/-- **Theorem 8, Eq. (13)**: if
 $\lceil (i + \ell_s) / m \rceil = \lceil i / m \rceil$, then
 $\alpha_i(\mathcal{D}) = n - \lceil i / m \rceil + 1 = \alpha_i(\mathcal{C})$. -/
 theorem subcodeDist_gabidulin_addRemove_eq_of_ceil_eq (γ : Module.Basis m F E) {g : n → E}
@@ -179,7 +179,7 @@ theorem subcodeDist_gabidulin_addRemove_eq_of_ceil_eq (γ : Module.Basis m F E) 
   rw [hceil] at hlow
   exact le_antisymm hhigh hlow
 
-/-- **Corollary 9 (`\label{cor:blocks}`), Case 1**: assume $0 \le \ell_s < m$, and let
+/-- **Corollary 9, Case 1**: assume $0 \le \ell_s < m$, and let
 $i = (a - 1)m + t \le m \kappa - \ell_s$ with $1 \le a$ and $1 \le t \le m - \ell_s$. Then
 $\alpha_i(\mathcal{D}) = n - a + 1$. -/
 theorem cor_blocks_preserved (γ : Module.Basis m F E) {g : n → E}
@@ -199,7 +199,7 @@ theorem cor_blocks_preserved (γ : Module.Basis m F E) {g : n → E}
   rw [subcodeDist_gabidulin_addRemove_eq_of_ceil_eq γ hg hκn h (by omega) hi_le
     (hc₂.trans hc₁.symm), hc₁]
 
-/-- **Corollary 9 (`\label{cor:blocks}`), Case 2**: assume $0 \le \ell_s < m$, and let
+/-- **Corollary 9, Case 2**: assume $0 \le \ell_s < m$, and let
 $i = (a - 1)m + t \le m \kappa - \ell_s$ with $1 \le a$ and $m - \ell_s < t \le m$. Then
 $\alpha_i(\mathcal{D}) \in \{n - a + 1, n - a\}$. -/
 theorem cor_blocks_exceptional (γ : Module.Basis m F E) {g : n → E}
@@ -233,7 +233,7 @@ theorem cor_blocks_exceptional (γ : Module.Basis m F E) {g : n → E}
   have han : a ≤ Fintype.card n := ha_le_κ.trans hκn
   omega
 
-/-- **Corollary 9 (`\label{cor:blocks}`), Special Case $\ell_s = 0$**: if $\ell_s = 0$, then
+/-- **Corollary 9, Special Case $\ell_s = 0$**: if $\ell_s = 0$, then
 $\alpha_i(\mathcal{D}) = n - \lceil i / m \rceil + 1$ for all $1 \le i \le m \kappa$. -/
 theorem cor_blocks_ls_zero (γ : Module.Basis m F E) {g : n → E}
     (hg : LinearIndependent F g) {κ la : ℕ} (hκn : κ ≤ Fintype.card n)
@@ -422,7 +422,7 @@ section MinimumDistanceAndMRD
 
 variable {m n F : Type*} [Fintype n] [Field F]
 
-/-- **Proposition 10, Equation `\eqref{eq:min-decomposition}` (`ℕ` formulation for
+/-- **Proposition 10, Eq. (16) (`ℕ` formulation for
 $\mathcal{A} \ne \{0\}$)**: for $\mathcal{D} = \mathcal{C}_s \oplus \mathcal{A}$ with
 $\mathcal{C}_s \ne \{0\}$ and $\mathcal{A} \ne \{0\}$,
 $$d(\mathcal{D}) = \min\{d(\mathcal{C}_s), \Delta_{\mathbb{N}}(\mathcal{A}, \mathcal{C}_s)\}.$$ -/
@@ -461,7 +461,7 @@ theorem minRankDist_eq_min_Cs_subspaceRankDeltaNat
         _ ≤ (X - (-Y)).rank := rankDistSubspace_le_rank_sub X (d.Cs.neg_mem hYCs)
         _ = (Y + X).rank := by rw [← hsub]
 
-/-- **Proposition 10, Equation `\eqref{eq:min-decomposition}` (`WithTop ℕ` formulation for all
+/-- **Proposition 10, Eq. (16) (`WithTop ℕ` formulation for all
 $\ell_a \ge 0$, using $\Delta(\{0\}, \mathcal{C}_s) = +\infty$)**: for
 $\mathcal{D} = \mathcal{C}_s \oplus \mathcal{A}$ with $\mathcal{C}_s \ne \{0\}$,
 $$d(\mathcal{D}) = \min\{d(\mathcal{C}_s), \Delta(\mathcal{A}, \mathcal{C}_s)\}.$$ -/
@@ -479,7 +479,7 @@ theorem coe_minRankDist_eq_min_Cs_subspaceRankDelta
 
 variable [Fintype m] [Fintype F] {E : Type*} [Field E] [Algebra F E]
 
-/-- In Proposition 10 (`\label{prop:min}`), when $1 \le \kappa \le n$ and $0 \le \ell_s < m$, the
+/-- In Proposition 10, when $1 \le \kappa \le n$ and $0 \le \ell_s < m$, the
 kept subcode $\mathcal{C}_s$ of codimension $\ell_s$ in
 $\mathcal{C} = \Psi_\gamma(\mathrm{Gab}(g, \kappa))$ satisfies
 $d(\mathcal{C}_s) = n - \kappa + 1$. -/
@@ -523,7 +523,7 @@ theorem minRankDist_Cs_eq_of_ls_lt (γ : Module.Basis m F E) {g : n → E}
       _ ≤ minRankDist (d.Cs : Set (Matrix m n F)) :=
         minRankDist_anti hCs_ne d.Cs_le_C
 
-/-- **Proposition 10 (`\label{prop:min}`, `\eqref{eq:min}`, `WithTop ℕ` formulation for all
+/-- **Proposition 10, Eq. (14) (`WithTop ℕ` formulation for all
 $\ell_a \ge 0$)**: assume $0 \le \ell_s < m$. Then
 $$d(\mathcal{D}) = \min\{n - \kappa + 1, \Delta(\mathcal{A}, \mathcal{C}_s)\}.$$ -/
 theorem prop_min_withTop (γ : Module.Basis m F E) {g : n → E}
@@ -543,7 +543,7 @@ theorem prop_min_withTop (γ : Module.Basis m F E) {g : n → E}
   rw [coe_minRankDist_eq_min_Cs_subspaceRankDelta d hCs_ne,
     minRankDist_Cs_eq_of_ls_lt γ hg hκ hκn hls d]
 
-/-- **Proposition 10 (`\label{prop:min}`, `\eqref{eq:min}`, `ℕ` formulation for
+/-- **Proposition 10, Eq. (14) (`ℕ` formulation for
 $\mathcal{A} \ne \{0\}$)**: assume $0 \le \ell_s < m$ and $\mathcal{A} \ne \{0\}$. Then
 $$d(\mathcal{D}) = \min\{n - \kappa + 1, \Delta_{\mathbb{N}}(\mathcal{A}, \mathcal{C}_s)\}.$$ -/
 theorem prop_min_nat (γ : Module.Basis m F E) {g : n → E}
@@ -572,7 +572,7 @@ private lemma card_le_and_pos_of_basis (γ : Module.Basis m F E) {g : n → E}
   rw [Module.finrank_eq_card_basis γ] at h1
   exact ⟨h1, by omega⟩
 
-/-- **Proposition 10 (`\label{prop:min}`, `\eqref{eq:mrd}`, `WithTop ℕ` formulation)**: if
+/-- **Proposition 10, Eq. (15) (`WithTop ℕ` formulation)**: if
 $\ell_a = \ell_s < m$, then $\mathcal{D}$ has dimension $m \kappa$ and is MRD if and only if
 $\Delta(\mathcal{A}, \mathcal{C}_s) \ge n - \kappa + 1$. -/
 theorem prop_min_isMRD_iff_withTop (γ : Module.Basis m F E) {g : n → E}
@@ -610,7 +610,7 @@ theorem prop_min_isMRD_iff_withTop (γ : Module.Basis m F E) {g : n → E}
   have h1 := prop_min_withTop γ hg hκ hκn hls d
   rw [hMRD_iff, ← Nat.cast_inj (R := WithTop ℕ), h1, min_eq_left_iff]
 
-/-- **Proposition 10 (`\label{prop:min}`, `\eqref{eq:mrd}`, `ℕ` formulation for
+/-- **Proposition 10, Eq. (15) (`ℕ` formulation for
 $\mathcal{A} \ne \{0\}$)**: if $0 < \ell_a = \ell_s < m$, then $\mathcal{D}$ is MRD if and only if
 $\Delta_{\mathbb{N}}(\mathcal{A}, \mathcal{C}_s) \ge n - \kappa + 1$. -/
 theorem prop_min_isMRD_iff_nat (γ : Module.Basis m F E) {g : n → E}
@@ -629,10 +629,11 @@ section RemovingOneFqmDimension
 
 variable {m n F E : Type*} [Fintype m] [Fintype n] [Field F] [Fintype F] [Field E] [Algebra F E]
 
-/-- Canonical `AddRemoveDecomposition` for Proposition 11 (`\label{prop:fqm-removal}`), where
+/-- Canonical `AddRemoveDecomposition` for Proposition 11, where
 $\mathcal{C}_0 = \Psi_\gamma(\mathrm{Gab}(g, \kappa - 1)) \le
 \mathcal{C} = \Psi_\gamma(\mathrm{Gab}(g, \kappa))$ has codimension $m$ and
 $\mathcal{A}$ has dimension $m$ with $\mathcal{A} \cap \mathcal{C} = \{0\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fqmRemovalDecomposition (γ : Module.Basis m F E) {g : n → E}
     (hg : LinearIndependent F g) {κ : ℕ} (hκ : 2 ≤ κ) (hκn : κ ≤ Fintype.card n)
     {A : Submodule F (Matrix m n F)} (hdimA : Module.finrank F A = Fintype.card m)
@@ -651,7 +652,7 @@ noncomputable def fqmRemovalDecomposition (γ : Module.Basis m F E) {g : n → E
   disjoint_A_C := hdisj
   sup_eq_D := rfl
 
-/-- **Proposition 11 (`\label{prop:fqm-removal}`, `\eqref{eq:fqm-case}`)**: assume
+/-- **Proposition 11, Eq. (17)**: assume
 $2 \le \kappa < n$, let $\mathcal{C}_0 = \Psi_\gamma(\mathrm{Gab}(g, \kappa - 1)) \le
 \mathcal{C} = \Psi_\gamma(\mathrm{Gab}(g, \kappa))$, and let
 $\mathcal{A} \le \mathbb{F}_q^{m \times n}$ have dimension $m$ with
@@ -679,7 +680,7 @@ theorem prop_fqm_removal_subcodeDist (γ : Module.Basis m F E) {g : n → E}
       _ ≤ subcodeDist (C₀ ⊔ A) i :=
         subcodeDist_mono_subcode le_sup_left i
 
-/-- **Proposition 11 (`\label{prop:fqm-removal}`, `\eqref{eq:fqm-d}`)**: under the hypotheses of
+/-- **Proposition 11, Eq. (18)**: under the hypotheses of
 Proposition 11,
 $$d(\mathcal{D}) = \Delta_{\mathbb{N}}(\mathcal{A}, \mathcal{C}_0) \le n - \kappa + 1.$$ -/
 theorem prop_fqm_removal_minRankDist (γ : Module.Basis m F E) {g : n → E}
@@ -733,7 +734,7 @@ theorem prop_fqm_removal_minRankDist (γ : Module.Basis m F E) {g : n → E}
     at hdecomp
   omega
 
-/-- **Proposition 11 (`\label{prop:fqm-removal}`, MRD characterization)**: under the hypotheses of
+/-- **Proposition 11 (MRD characterization)**: under the hypotheses of
 Proposition 11, $\mathcal{D} = \mathcal{C}_0 \oplus \mathcal{A}$ is MRD if and only if
 $\Delta_{\mathbb{N}}(\mathcal{A}, \mathcal{C}_0) = n - \kappa + 1$. -/
 theorem prop_fqm_removal_isMRD_iff (γ : Module.Basis m F E) {g : n → E}

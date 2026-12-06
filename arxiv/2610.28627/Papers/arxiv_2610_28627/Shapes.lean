@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rafael Pass, "Matrix Multiplication from
-   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627,
+   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v1),
    https://arxiv.org/abs/2610.28627. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,6 +14,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Logic.Equiv.Fin.Basic
+import Batteries.Tactic.Lint
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -23,7 +24,7 @@ Monomial supports, shapes `P = (I, J, K)`, role exchanges `P^σ` (`σ ∈ S_3`),
 univariate full and middle product shapes `Full_{a,b}` and `Mid_{a,b}`, tensor products and tensor
 powers, variable-renaming isomorphism, selected matrix-polynomial products `Prod_{I,J,K}[p,q,r]`,
 effort, and compression rate for Rafael Pass, *"Matrix Multiplication from Polynomial Packings:
-A Constructive and Elementary Proof of $\omega \le 9/4$"* (`arXiv:2610.28627`), Section 2.1
+A Constructive and Elementary Proof of $\omega \le 9/4$"* (`arXiv:2610.28627v1`), Section 2.1
 (`sec:selected-products`, Definitions 2.1 and 2.6, equations (1), (2), (4), and (9)), formalized
 under standard Lean axioms.
 
@@ -223,11 +224,13 @@ theorem Shape.rename_outSupp {m m' : ℕ} (e : Fin m ≃ Fin m') (P : Shape m) :
 
 @[simp]
 theorem Shape.rename_refl {m : ℕ} (P : Shape m) : P.rename (Equiv.refl (Fin m)) = P := by
+  rcases P with ⟨L, R, O⟩
   ext u <;> simp [Shape.rename]
 
 /-- Composing variable renamings on a shape composes the equivalences. -/
 theorem Shape.rename_rename {m₁ m₂ m₃ : ℕ} (e₁ : Fin m₁ ≃ Fin m₂) (e₂ : Fin m₂ ≃ Fin m₃)
     (P : Shape m₁) : (P.rename e₁).rename e₂ = P.rename (e₁.trans e₂) := by
+  rcases P with ⟨L, R, O⟩
   ext u <;> simp [Shape.rename, Finset.map_map] <;> rfl
 
 /-- Two shapes are **isomorphic** (`P ≅ Q`, `MM-rewritten-updated.tex:929`) when a bijection of
@@ -264,10 +267,12 @@ theorem Shape.roleExchange_outSupp {m : ℕ} (σ : Equiv.Perm (Fin 3)) (P : Shap
 /-- Action of `Shape.roleExchange` on the three-leg tuple `(I, J, K⁻¹)`. -/
 theorem Shape.legSupp_roleExchange {m : ℕ} (σ : Equiv.Perm (Fin 3)) (P : Shape m) (i : Fin 3) :
     (P.roleExchange σ).legSupp i = P.legSupp (σ.symm i) := by
+  rcases P with ⟨L, R, O⟩
   fin_cases i <;> simp [Shape.legSupp, Shape.roleExchange]
 
 @[simp]
 theorem Shape.roleExchange_one {m : ℕ} (P : Shape m) : P.roleExchange 1 = P := by
+  rcases P with ⟨L, R, O⟩
   refine Shape.ext ?_ ?_ ?_ <;> simp [Shape.legSupp, Shape.roleExchange, Equiv.Perm.one_def]
 
 /-- Successive role exchanges satisfy `(P^σ)^τ = P^{τ σ}` (`MM-rewritten-updated.tex:708`). -/
@@ -348,14 +353,17 @@ theorem Shape.swap13_outSupp {m : ℕ} (P : Shape m) : P.swap13.outSupp = invSup
 
 @[simp]
 theorem Shape.dual_dual {m : ℕ} (P : Shape m) : P.dual.dual = P := by
+  rcases P with ⟨L, R, O⟩
   simp [Shape.dual, Shape.roleExchange_roleExchange]
 
 @[simp]
 theorem Shape.swap12_swap12 {m : ℕ} (P : Shape m) : P.swap12.swap12 = P := by
+  rcases P with ⟨L, R, O⟩
   simp [Shape.swap12, Shape.roleExchange_roleExchange]
 
 @[simp]
 theorem Shape.swap13_swap13 {m : ℕ} (P : Shape m) : P.swap13.swap13 = P := by
+  rcases P with ⟨L, R, O⟩
   simp [Shape.swap13, Shape.roleExchange_roleExchange]
 
 /-- Tensor product `P ⊗ Q` of shapes on disjoint variable lists (`MM-rewritten-updated.tex:854`,
@@ -758,5 +766,17 @@ theorem SelectedProd.eval_apply {R : Type*} [Semiring R] (P : SelectedProd)
     (A : P.LeftInput R) (B : P.RightInput R) (w : P.shape.outSupp) :
     P.eval A B w = ∑ u : P.shape.leftSupp, ∑ v : P.shape.rightSupp,
       if u.1 + v.1 = w.1 then A u * B v else 0 := by rfl
+
+attribute [nolint defsWithUnderscore]
+  SelectedProd.Iso SelectedProd.LeftInput SelectedProd.OutCoeff SelectedProd.RightInput
+  SelectedProd.dual SelectedProd.effort SelectedProd.eval SelectedProd.numVars SelectedProd.p
+  SelectedProd.q SelectedProd.r SelectedProd.roleExchange SelectedProd.shape SelectedProd.swap12
+  SelectedProd.swap13 SelectedProd.tprod Shape.Iso Shape.dual Shape.effort Shape.leftSupp
+  Shape.legSupp Shape.outSupp Shape.rename Shape.rightSupp Shape.roleExchange Shape.swap12
+  Shape.swap13 Shape.toScalarProd Shape.tpow Shape.tprod Shape.withDims compressionRate
+  concatMonomialEmb dimAtRole fullShape instDecidableEqSelectedProd
+  instDecidableEqSelectedProd.decEq instDecidableEqShape instDecidableEqShape.decEq invSupp
+  matMulProd midShape negMonomialEmb powMonomialEmb renameMonomialEmb scalarMulProd suppRangeLen
+  totalEffort uniIntervalSupp uniMonomialEmb unitShape
 
 end Papers.arxiv_2610_28627

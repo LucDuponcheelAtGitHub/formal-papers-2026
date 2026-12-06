@@ -36,7 +36,7 @@ analysis to algebra and back* (`arXiv:2602.10926v1`), under standard Lean axioms
 
 ## Source correspondence
 
-Corresponds to Chapter 1 (`\label{ch:mom}`), Section 1.4 (`\label{thm:richter}`) of
+Corresponds to Chapter 1, Section 1.4 (Richter's Theorem 13) of
 `arXiv:2602.10926v1`.
 
 ## Formalization notes
@@ -44,7 +44,7 @@ Corresponds to Chapter 1 (`\label{ch:mom}`), Section 1.4 (`\label{thm:richter}`)
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_10926
 

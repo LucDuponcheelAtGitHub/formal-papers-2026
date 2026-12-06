@@ -69,8 +69,9 @@ Claims 4.3–4.5, and the sharp Theorem 1.1, using standard Lean axioms.
   (`arXiv:2603.18948v1`):
   - Section 1 ($g(n,s)$ definition): `Papers.arxiv_2603_18948.binomialThreshold`,
     `Papers.arxiv_2603_18948.mem_binomialThreshold_filter_iff_real`.
-  - `\label{thm:2018BLMS}`: `Papers.arxiv_2603_18948.card_ge_blst_2018`.
-  - `\label{prop:linearly independent of p_s}`:
+  - Theorem 1.1 (`Improved_bound_on_s-saturated_families.tex:143-148`):
+    `Papers.arxiv_2603_18948.card_ge_blst_2018`.
+  - Proposition 4.2 (`Improved_bound_on_s-saturated_families.tex:643-645`):
     `Papers.arxiv_2603_18948.linearIndependent_indicatorPoly`.
   - Section 4 (`|\mathcal{W}_k \cap \mathcal{W}_G| \ge \binom{s-1}{k}` and
     `|\mathcal{W}_G| \ge 2^{s-1}`):
@@ -78,12 +79,13 @@ Claims 4.3–4.5, and the sharp Theorem 1.1, using standard Lean axioms.
     `Papers.arxiv_2603_18948.encard_familyPolyOfSet_ge`.
   - Section 4 ($\langle f, g \rangle = \sum_{\bm{x} \in \{0,1\}^n} f(\bm{x}) g(\bm{x})$):
     `Papers.arxiv_2603_18948.cubeInnerProd`.
-  - `\label{claim:orthogonal of distinct w_k}`:
+  - Claim 4.3 (`Improved_bound_on_s-saturated_families.tex:662-664`):
     `Papers.arxiv_2603_18948.decomposedPoly_innerProd_eq_zero_of_card_lt`.
-  - `\eqref{equ:Span}`: `Papers.arxiv_2603_18948.sum_finrank_span_familyPolyLevel_le`.
+  - Equation (8) (`Improved_bound_on_s-saturated_families.tex:682`):
+    `Papers.arxiv_2603_18948.sum_finrank_span_familyPolyLevel_le`.
   - Claim 4.4 (`\mathcal{W}_{G_1} \cap \mathcal{W}_{G_2} = \emptyset`):
     `Papers.arxiv_2603_18948.disjoint_familyPolyOfSet`.
-  - `\label{claim:SudakovsBound}`:
+  - Claim 4.5 (`Improved_bound_on_s-saturated_families.tex:718-720`):
     `Papers.arxiv_2603_18948.linearIndependent_chosen_decomposedPoly`.
   - Section 4 (`s \cdot |\mathcal{G}| \le 2^n`):
     `Papers.arxiv_2603_18948.card_iterDisjointOcc_mul_le_two_pow`.
@@ -117,7 +119,7 @@ $$g(n,s) := \max\left\{t \in \{0, 1, \dots, n\} :
   \sum_{i=0}^t \binom{n}{i} \le \frac{2^n - (2^{s-1} - s)\,2^t}{s}\right\},$$
 formulated equivalently in natural numbers as
 $s \sum_{i=0}^t \binom{n}{i} + (2^{s-1} - s)\,2^t \le 2^n$. -/
-@[expose] def binomialThreshold (n s : ℕ) : ℕ :=
+@[nolint defsWithUnderscore, expose] def binomialThreshold (n s : ℕ) : ℕ :=
   ((Finset.range (n + 1)).filter fun t ↦
     s * (∑ i ∈ Finset.range (t + 1), n.choose i) + (2 ^ (s - 1) - s) * 2 ^ t ≤ 2 ^ n).sup id
 
@@ -197,7 +199,7 @@ section IndicatorPolynomials
 
 /-- Real-valued coordinate projection $x_j \in \{0, 1\} \subset \mathbb{R}$ on the Boolean
 hypercube $V \to \mathrm{Bool}$. -/
-@[expose] def boolCoord {α : Type*} (j : α) (x : α → Bool) : ℝ :=
+@[nolint defsWithUnderscore, expose] def boolCoord {α : Type*} (j : α) (x : α → Bool) : ℝ :=
   if x j then 1 else 0
 
 lemma boolCoord_def {α : Type*} (j : α) (x : α → Bool) :
@@ -219,7 +221,8 @@ lemma boolCoord_mul_one_sub {α : Type*} (j : α) (x : α → Bool) :
 
 /-- Indicator polynomial $p_S(\bm{x}) := \prod_{i \in S} x_i : (V \to \mathrm{Bool}) \to
 \mathbb{R}$ associated with a subset $S \subseteq V$. -/
-@[expose] def indicatorPoly {α : Type*} (S : Finset α) (x : α → Bool) : ℝ :=
+@[nolint defsWithUnderscore, expose]
+def indicatorPoly {α : Type*} (S : Finset α) (x : α → Bool) : ℝ :=
   ∏ j ∈ S, boolCoord j x
 
 lemma indicatorPoly_apply {α : Type*} (S : Finset α) (x : α → Bool) :
@@ -239,7 +242,7 @@ lemma indicatorPoly_eq_ite {α : Type*} [Fintype α] [DecidableEq α]
       · exact absurd (BooleanFunction.mem_boolSupport_iff.mpr hxj) hjnot
     exact Finset.prod_eq_zero hjS (boolCoord_false hxf)
 
-/-- **Proposition 4.2** (`\label{prop:linearly independent of p_s}`, Lemma 8 of
+/-- **Proposition 4.2** (`Improved_bound_on_s-saturated_families.tex:643-645`, Lemma 8 of
 Bucič–Letzter–Sudakov–Tran 2018): the indicator polynomials $\{p_S\}_{S \subseteq V}$ are
 linearly independent in $\mathbb{R}^{2^V}$. -/
 theorem linearIndependent_indicatorPoly {α : Type*} :
@@ -271,7 +274,8 @@ theorem linearIndependent_indicatorPoly {α : Type*} :
 
 /-- Mixed polynomial $\prod_{j \in A} x_j \prod_{j \in B} (1 - x_j)$ for disjoint sets
 $A, B \subseteq V$. -/
-@[expose] def mixedProd {α : Type*} (A B : Finset α) (x : α → Bool) : ℝ :=
+@[nolint defsWithUnderscore, expose]
+def mixedProd {α : Type*} (A B : Finset α) (x : α → Bool) : ℝ :=
   (∏ j ∈ A, boolCoord j x) * (∏ j ∈ B, (1 - boolCoord j x))
 
 lemma mixedProd_apply {α : Type*} (A B : Finset α) (x : α → Bool) :
@@ -410,9 +414,11 @@ end IndicatorPolynomials
 section PolynomialFamilies
 
 /-- Polynomial $w(\bm{x}) = \prod_{j \in \bigsqcup_{h \in S} A_h} x_j \cdot
-\prod_{j \in \bigsqcup_{h \in T} A_h} (1 - x_j)$ (`\eqref{formW}`) associated with a tuple
+\prod_{j \in \bigsqcup_{h \in T} A_h} (1 - x_j)$ (Equation (7),
+`Improved_bound_on_s-saturated_families.tex:627`) associated with a tuple
 $A_1, \dots, A_{s-1}$ and index subset $S \subseteq [s - 1]$ ($T = [s - 1] \setminus S$). -/
-@[expose] def decomposedPoly {α : Type*} [DecidableEq α] {s : ℕ}
+@[nolint defsWithUnderscore, expose]
+def decomposedPoly {α : Type*} [DecidableEq α] {s : ℕ}
     (A : Fin (s - 1) → Finset α) (S : Finset (Fin (s - 1))) (x : α → Bool) : ℝ :=
   mixedProd (S.biUnion A) ((Finset.univ \ S).biUnion A) x
 
@@ -483,7 +489,8 @@ lemma decomposedPoly_injective {α : Type*} [DecidableEq α] {s : ℕ}
 
 /-- Standard Euclidean inner product $\langle f, g \rangle = \sum_{\bm{x} \in \{0,1\}^V}
 f(\bm{x}) g(\bm{x}) = 2^{|V|} \cdot \mathrm{cubeInner}\,f\,g$ on $\mathbb{R}^{2^V}$. -/
-@[expose] noncomputable def cubeInnerProd {α : Type*} [Fintype α] (f g : (α → Bool) → ℝ) : ℝ :=
+@[nolint defsWithUnderscore, expose]
+noncomputable def cubeInnerProd {α : Type*} [Fintype α] (f g : (α → Bool) → ℝ) : ℝ :=
   (2 : ℝ) ^ Fintype.card α * BooleanFunction.cubeInner f g
 
 lemma cubeInnerProd_eq_two_pow_mul_cubeInner {α : Type*} [Fintype α]
@@ -511,7 +518,8 @@ lemma cubeInnerProd_self_eq_zero_iff {α : Type*} [Fintype α] (f : (α → Bool
   exact BooleanFunction.cubeInner_self_eq_zero_iff
 
 /-- The collection $\mathcal{W}_k$ of decomposed-set polynomials with $|S| = k$. -/
-@[expose] def familyPolyLevel {α : Type*} [DecidableEq α]
+@[nolint defsWithUnderscore, expose]
+def familyPolyLevel {α : Type*} [DecidableEq α]
     (ℱ : Finset (Finset α)) (s k : ℕ) : Set ((α → Bool) → ℝ) :=
   {f | ∃ (A : Fin (s - 1) → Finset α) (S : Finset (Fin (s - 1))),
     (∀ i, A i ∈ ℱ) ∧ Pairwise (Function.onFun Disjoint A) ∧ S.card = k ∧
@@ -519,7 +527,8 @@ lemma cubeInnerProd_self_eq_zero_iff {α : Type*} [Fintype α] (f : (α → Bool
 
 /-- The collection $\mathcal{W}_G$ of decomposed-set polynomials whose underlying tuple partitions
 $G \subseteq V$. -/
-@[expose] def familyPolyOfSet {α : Type*} [DecidableEq α]
+@[nolint defsWithUnderscore, expose]
+def familyPolyOfSet {α : Type*} [DecidableEq α]
     (ℱ : Finset (Finset α)) (s : ℕ) (G : Finset α) : Set ((α → Bool) → ℝ) :=
   {f | ∃ (A : Fin (s - 1) → Finset α) (S : Finset (Fin (s - 1))),
     (∀ i, A i ∈ ℱ) ∧ Pairwise (Function.onFun Disjoint A) ∧
@@ -889,7 +898,8 @@ private lemma eq_univ_erase_empty_of_isMatchingSaturated {α : Type*} [Fintype �
     card_le_card_ground_of_isSetMatching (by simp [hAne.symm, hℱ.empty_notMem]) hM
   omega
 
-/-- **Theorem 1.1** (`\label{thm:2018BLMS}`, Bucič–Letzter–Sudakov–Tran 2018): every
+/-- **Theorem 1.1** (`Improved_bound_on_s-saturated_families.tex:143-148`,
+Bucič–Letzter–Sudakov–Tran 2018): every
 $s$-saturated set family $\mathcal{F} \subseteq 2^V$ with $2 \le s \le 2^{|V|}$ satisfies
 $$|\mathcal{F}| \ge \left(1 - \frac{1}{s}\right) \cdot 2^{|V|}.$$ -/
 theorem card_ge_blst_2018 {α : Type*} [Fintype α] [DecidableEq α]

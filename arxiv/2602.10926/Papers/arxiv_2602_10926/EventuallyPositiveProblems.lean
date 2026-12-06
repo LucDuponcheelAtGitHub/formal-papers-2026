@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philipp J. di Dio, "Linear Operators on
    Polynomials and $K$-Positivity Preserver -- A journey from analysis to algebra and back",
-   arXiv:2602.10926, https://arxiv.org/abs/2602.10926. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2602.10926 (v1), https://arxiv.org/abs/2602.10926. Original paper copyright (c) 2026
+   Philipp J. di Dio, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -24,7 +24,7 @@ Formalization of three problems from Philipp J. di Dio, *Linear Operators on Pol
 $K$-Positivity Preserver -- A journey from analysis to algebra and back* (`arXiv:2602.10926v1`),
 proved under standard Lean axioms:
 
-1. **Chapter 11, Problem 1** (`source/.../2026-02-10_MomenteOperators.tex`, lines 6145–6155):
+1. **Chapter 11, Problem 1** (`2026-02-10_MomenteOperators.tex`, lines 6145–6155):
    Analysis of the drift parameter $a \in \mathbb{R}$ and the drift term $a \partial_x$ in the
    generator $A_a = a \partial_x + \frac{1}{2}(x^2 - 1) \partial_x^2$ on $\mathbb{R}[X]_{\le 2}$:
    - At $a = 0$, $(e^{t A_0})_{t \ge 0}$ preserves $\mathrm{pos}(\mathbb{R})_{\le 2}$ only at
@@ -36,13 +36,13 @@ proved under standard Lean axioms:
      $|a| > 1$.
    - The true positive threshold $\tau_a = \tau_{|a|}$ is symmetric under $a \mapsto -a$, strictly
      decreasing in $|a|$ on $(1, \infty)$, and satisfies $\lim_{|a| \to \infty} \tau_a = 0$.
-2. **Chapter 11, Problem 2** (`source/.../2026-02-10_MomenteOperators.tex`, lines 6158–6168):
+2. **Chapter 11, Problem 2** (`2026-02-10_MomenteOperators.tex`, lines 6158–6168):
    Sharp six-decimal bisection brackets via explicit Taylor bounds on the true unique positive
    eventual-positivity threshold $\tau_{\pm a} > 0$ of `quadEvPosSemigroup (±a)` for $a = \pm 5$,
    $a = \pm 25$, and $a = \pm 50$, together with explicit non-preservation at each lower endpoint
    and preservation for all $t$ at or above each upper endpoint.
-3. **Chapter 1, Problem `\label{prob:st}`** (lines 822–832, cross-referenced in Ch. 10
-   `\label{exm:resolventProps}`):
+3. **Chapter 1, Problem 1** (lines 822–832, cross-referenced in Ch. 10
+   Examples 132):
    For $t \in [0, \infty)$, the sequence $s(t) = (1, 0, t, 0, t^2, 0, \dots)$ is an
    $\mathbb{R}$-moment sequence represented by the compactly supported probability measure
    $\mu_t = \frac{1}{2} \delta_{-\sqrt{t}} + \frac{1}{2} \delta_{\sqrt{t}}$ (reducing to
@@ -84,15 +84,15 @@ proved under standard Lean axioms:
   `Papers.«arxiv-2602.10926».isDeterminate_uniRieszFunctional_stSeq`,
   `Papers.«arxiv-2602.10926».existsUnique_measure_momentLinearMap_stSeq`.
 
-## Source correspondence and errata note
+## Source correspondence and formalization notes
 
 * `2026-02-10_MomenteOperators.tex`:
-  - Chapter 1, `\label{prob:st}` (lines 822–832) and Chapter 10 `\label{exm:resolventProps}`
+  - Chapter 1, Problem 1 (lines 822–832) and Chapter 10 Examples 132
     (c) (lines 5371–5384).
-  - Chapter 11, `\label{exm:1}` parts (a) and (e) (lines 6114–6137), Problem 1 (lines 6145–6155),
+  - Chapter 11, Examples 141 parts (a) and (e) (lines 6114–6137), Problem 1 (lines 6145–6155),
     and Problem 2 (lines 6158–6168).
 * As documented in `EventuallyPositiveSecond.lean`, the printed formula `quadEvPosPaperM` in
-  `arXiv:2602.10926v1` (`\label{eq:min}`, line 6035, referenced in the hint to Ch. 11 Problem 2)
+  `arXiv:2602.10926v1` (Eq. (47), line 6035, referenced in the hint to Ch. 11 Problem 2)
   evaluates the quadratic determinant at $+a(e^t - 1 - t)/(e^t - 1)$ instead of the vertex
   $-a(e^t - 1 - t)/(e^t - 1)$; hence Problem 2 is formalized using the true minimum
   `quadEvPosTrueMin`, whose unique positive root is the true eventual-positivity threshold
@@ -375,6 +375,7 @@ theorem quadEvPosSemigroup_boundary_eval_sign {a t : ℝ} (ht : 0 < t) :
 
 /-- The unique positive eventual-positivity threshold $\tau_a > 0$ for `quadEvPosSemigroup a`
 when $|a| > 1$, defined as the unique positive root of `quadEvPosTrueMin a τ = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadEvPosTrueThreshold {a : ℝ} (ha : 1 < |a|) : ℝ :=
   Classical.choose (existsUnique_trueThreshold ha)
 
@@ -789,7 +790,7 @@ theorem quadEvPosTrueThreshold_bounds_five_twentyfive_fifty :
 
 end Problem2
 
-/-! ### Chapter 11, Example `\label{exm:1}` (a) and (e): Remaining Counterexamples -/
+/-! ### Chapter 11, Examples 141 (a) and (e): Remaining Counterexamples -/
 
 section Example1RemainingCounterexamples
 
@@ -823,12 +824,13 @@ theorem not_preserves_degreeLEPosCone_quadEvPosSemigroup_hundred_paper_bound :
 
 end Example1RemainingCounterexamples
 
-/-! ### Chapter 1, Problem `\label{prob:st}`: Moment Property and Determinacy of `s(t)` -/
+/-! ### Chapter 1, Problem 1: Moment Property and Determinacy of `s(t)` -/
 
 section SymmetricTwoPointMoments
 
 /-- The symmetric two-point moment sequence $s(t) = (1, 0, t, 0, t^2, 0, \dots)$ from Chapter 1,
-Problem `\label{prob:st}`. -/
+Problem 1. -/
+@[nolint defsWithUnderscore]
 def stSeq (t : ℝ) : ℕ → ℝ :=
   fun k ↦ if Even k then t ^ (k / 2) else 0
 
@@ -861,6 +863,7 @@ theorem stSeq_two_right (t : ℝ) : stSeq t 2 = t := by
 /-- The symmetric two-point probability measure
 $\mu_t = \frac{1}{2}\delta_{-\sqrt{t}} + \frac{1}{2}\delta_{\sqrt{t}}$ on $\mathbb{R}$,
 collapsing to $\delta_0$ at $t = 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def stMeasure (t : ℝ) : Measure ℝ :=
   ENNReal.ofReal (1 / 2) • Measure.dirac (-Real.sqrt t) +
     ENNReal.ofReal (1 / 2) • Measure.dirac (Real.sqrt t)
@@ -933,7 +936,7 @@ theorem integral_pow_stMeasure {t : ℝ} (ht : 0 ≤ t) (k : ℕ) :
     rw [stSeq_two_mul_add_one, (odd_two_mul_add_one m).neg_pow]
     ring
 
-/-- **Chapter 1, Problem `\label{prob:st}` (a)**: for every $t \ge 0$, `stSeq t` is an
+/-- **Chapter 1, Problem 1 (a)**: for every $t \ge 0$, `stSeq t` is an
 $\mathbb{R}$-moment sequence represented by the compactly supported probability measure
 `stMeasure t`. -/
 theorem isUniMomentSeq_univ_stSeq {t : ℝ} (ht : 0 ≤ t) :
@@ -980,6 +983,7 @@ theorem integrable_and_integral_eval_stMeasure {t : ℝ} (ht : 0 ≤ t) (p : ℝ
 
 /-- The univariate polynomial Riesz functional $L_s : \mathbb{R}[x] \to \mathbb{R}$ on
 `polySubspace1`, sending $x \mapsto x^k$ to $s_k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniRieszFunctional (s : ℕ → ℝ) : polySubspace1 →ₗ[ℝ] ℝ :=
   (mvRieszFunctional (fun α : Fin 1 →₀ ℕ ↦ s (α 0))).comp
     mvPolyFin1EquivPolySubspace1.symm.toLinearMap
@@ -1100,9 +1104,9 @@ private lemma isMvPolynomialRepresentingMeasure_map_uniRiesz (s : ℕ → ℝ) {
   let f : polySubspace1 := mvPolyFin1EquivPolySubspace1 p
   obtain ⟨hint, heq⟩ := hν f
   have hcomp_pt : ∀ x : ℝ, MvPolynomial.eval (emb x) p = f.1 x := fun x ↦ by
-    change MvPolynomial.eval ((MeasurableEquiv.funUnique (Fin 1) ℝ).symm x) p =
-      MvPolynomial.eval (fun _ : Fin 1 ↦ x) p
-    rw [funUnique_symm_eq_const_prob]
+    dsimp only [f]
+    rw [mvPolyFin1EquivPolySubspace1_apply_coe]
+    exact congrArg (fun z ↦ MvPolynomial.eval z p) (funUnique_symm_eq_const_prob x)
   have hcomp : (fun z : Fin 1 → ℝ ↦ MvPolynomial.eval z p) ∘ emb = f.1 := funext hcomp_pt
   have hint_map : Integrable (fun z : Fin 1 → ℝ ↦ MvPolynomial.eval z p) (Measure.map emb ν) := by
     rw [emb.measurableEmbedding.integrable_map_iff]
@@ -1121,7 +1125,7 @@ theorem isRepresentingMeasure_stMeasure {t : ℝ} (ht : 0 ≤ t) :
   (isRepresentingMeasure_uniRieszFunctional_iff_forall_pow (stSeq t) (stMeasure t)).mpr
     fun k ↦ ⟨integrable_pow_stMeasure t k, integral_pow_stMeasure ht k⟩
 
-/-- **Chapter 1, Problem `\label{prob:st}` (b)**: for every $t \ge 0$, every Borel representing
+/-- **Chapter 1, Problem 1 (b)**: for every $t \ge 0$, every Borel representing
 measure of `uniRieszFunctional (stSeq t)` on `polySubspace1` equals `stMeasure t`, deduced via
 compact-support determinacy (`eq_of_isRepresentingMeasure_mvPolynomial_of_compactSupport`). -/
 theorem eq_stMeasure_of_isRepresentingMeasure {t : ℝ} (ht : 0 ≤ t) {ν : Measure ℝ}
@@ -1168,7 +1172,7 @@ theorem eq_stMeasure_of_forall_integral_pow_eq {t : ℝ} (ht : 0 ≤ t) {ν : Me
   eq_stMeasure_of_isRepresentingMeasure ht
     ((isRepresentingMeasure_uniRieszFunctional_iff_forall_pow (stSeq t) ν).mpr hν)
 
-/-- **Chapter 1, Problem `\label{prob:st}` (b)**: for every $t \ge 0$, the polynomial Riesz
+/-- **Chapter 1, Problem 1 (b)**: for every $t \ge 0$, the polynomial Riesz
 functional `uniRieszFunctional (stSeq t)` is determinate on `polySubspace1`. -/
 theorem isDeterminate_uniRieszFunctional_stSeq {t : ℝ} (ht : 0 ≤ t) :
     IsDeterminate polySubspace1 (uniRieszFunctional (stSeq t)) :=

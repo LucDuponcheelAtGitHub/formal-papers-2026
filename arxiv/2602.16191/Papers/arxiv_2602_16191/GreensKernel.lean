@@ -37,12 +37,14 @@ import TauCeti.Analysis.Calculus.IteratedDeriv.Within
 Formalizes the analytic setup for Fredholm integral operators with Green's kernels on `[0, 1]`
 and the smoothness bootstrap on Riesz spectral subspaces:
 
-* Canonical spaces `unitIcc`, `unitMeasure`, `UnitLInf`, and isometric embedding `unitContToLInf`.
+* Canonical spaces `unitIcc`, `unitMeasure`, `UnitLInf`, `UnitL2`, embeddings
+  `unitContToLInf`, `unitLInfToL2`, and `unitContToL2`.
 * Triangular domains `omegaLower`, `omegaUpper`, piecewise kernel `greensPiecewiseKernel`, and
   `IsGreensKernel r κ₁ κ₂`.
 * Within-domain partial derivatives `partialDerivWithin2D` and uniform derivative bound
   `greensKernelConst`.
-* Compact Fredholm operators `fredholmContOp`, `fredholmLInfToCont`, and `fredholmLInfOp`.
+* Compact Fredholm operators `fredholmContOp`, `fredholmLInfToCont`, `fredholmLInfOp`,
+  `fredholmL2ToCont`, and `fredholmL2Op` (`isCompactOperator_fredholmL2Op`).
 * Moving-boundary Leibniz differentiation and derivative bounds
   (`contDiffOn_fredholmContOp_of_contDiffOn`, `abs_iteratedDerivWithin_fredholmContOp_le`).
 * Riesz-subspace regularity bootstrap (`exists_contDiffOn_of_mem_range_rieszProjection`).
@@ -58,7 +60,7 @@ namespace Papers.arxiv_2602_16191
 /-! ### Section 1: Function spaces on `[0, 1]` and isometric embedding `C([0, 1]) →L[ℝ] L∞` -/
 
 /-- The closed unit interval `[0, 1]`. -/
-abbrev unitIcc : Set ℝ := Set.Icc (0 : ℝ) 1
+@[nolint defsWithUnderscore] abbrev unitIcc : Set ℝ := Set.Icc (0 : ℝ) 1
 
 theorem unitIcc_def : unitIcc = Set.Icc (0 : ℝ) 1 := rfl
 theorem mem_unitIcc {t : ℝ} : t ∈ unitIcc ↔ 0 ≤ t ∧ t ≤ 1 := Iff.rfl
@@ -71,7 +73,8 @@ theorem uniqueDiffOn_unitIcc : UniqueDiffOn ℝ unitIcc := uniqueDiffOn_Icc zero
 @[expose] instance : Nonempty unitIcc := ⟨⟨0, by simp⟩⟩
 
 /-- Lebesgue measure restricted to `[0, 1]`. -/
-@[expose] noncomputable def unitMeasure : Measure ℝ := volume.restrict unitIcc
+@[expose, nolint defsWithUnderscore]
+noncomputable def unitMeasure : Measure ℝ := volume.restrict unitIcc
 
 theorem unitMeasure_def : unitMeasure = volume.restrict unitIcc := rfl
 
@@ -83,7 +86,7 @@ theorem unitMeasure_def : unitMeasure = volume.restrict unitIcc := rfl
   ⟨by rw [unitMeasure_univ]; exact ENNReal.one_lt_top⟩
 
 /-- The real Banach space `L∞([0, 1])`. -/
-abbrev UnitLInf : Type := Lp ℝ ⊤ unitMeasure
+@[nolint defsWithUnderscore] abbrev UnitLInf : Type := Lp ℝ ⊤ unitMeasure
 
 private theorem ae_abs_le_norm_unitMeasure (u : UnitLInf) :
     ∀ᵐ t ∂unitMeasure, |u t| ≤ ‖u‖ := by
@@ -146,6 +149,7 @@ private theorem norm_unitProj_toLp (f : C(unitIcc, ℝ)) :
       abs_sub_comm (f x) (f ⟨t, hsub ht_ab⟩)]
 
 /-- Isometric embedding `C([0, 1], ℝ) →L[ℝ] L∞([0, 1])`. -/
+@[nolint defsWithUnderscore]
 noncomputable def unitContToLInf : C(unitIcc, ℝ) →L[ℝ] UnitLInf :=
   LinearIsometry.toContinuousLinearMap
     { toFun := fun f ↦ (memLp_unitProj f).toLp (fun t ↦ f (Set.projIcc 0 1 zero_le_one t))
@@ -170,16 +174,91 @@ theorem unitContToLInf_ae_eq (f : C(unitIcc, ℝ)) :
     unitContToLInf f =ᵐ[unitMeasure] fun t ↦ f (Set.projIcc 0 1 zero_le_one t) :=
   (memLp_unitProj f).coeFn_toLp
 
+/-- The real Hilbert/Banach space `L²([0, 1])` (`SKS-GR-ASR_v3.tex`, lines 120, 271). -/
+@[nolint defsWithUnderscore] abbrev UnitL2 : Type := Lp ℝ 2 unitMeasure
+
+private theorem memLp_two_of_memLp_top {f : ℝ → ℝ} (hf : MemLp f ⊤ unitMeasure) :
+    MemLp f 2 unitMeasure :=
+  hf.mono_exponent le_top
+
+private theorem norm_toLp_two_le_of_memLp_top {f : ℝ → ℝ} (hf : MemLp f ⊤ unitMeasure) :
+    ‖(memLp_two_of_memLp_top hf).toLp f‖ ≤ ‖hf.toLp f‖ := by
+  rw [Lp.norm_toLp f (memLp_two_of_memLp_top hf), Lp.norm_toLp f hf]
+  have hle : eLpNorm f 2 unitMeasure ≤ eLpNorm f ⊤ unitMeasure := by
+    have h1 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (μ := unitMeasure) (f := f)
+      (p := 2) (q := ⊤) le_top hf.aestronglyMeasurable
+    simpa [unitMeasure_univ] using h1
+  exact ENNReal.toReal_mono hf.eLpNorm_lt_top.ne hle
+
+/-- Continuous inclusion `L∞([0, 1]) →L[ℝ] L²([0, 1])`. -/
+@[nolint defsWithUnderscore]
+noncomputable def unitLInfToL2 : UnitLInf →L[ℝ] UnitL2 :=
+  LinearMap.mkContinuous
+    { toFun := fun u ↦ (memLp_two_of_memLp_top (Lp.memLp u)).toLp u
+      map_add' := fun u v ↦ by
+        ext1
+        refine (memLp_two_of_memLp_top (Lp.memLp (u + v))).coeFn_toLp.trans ?_
+        filter_upwards [Lp.coeFn_add u v,
+          (memLp_two_of_memLp_top (Lp.memLp u)).coeFn_toLp,
+          (memLp_two_of_memLp_top (Lp.memLp v)).coeFn_toLp,
+          Lp.coeFn_add ((memLp_two_of_memLp_top (Lp.memLp u)).toLp u)
+            ((memLp_two_of_memLp_top (Lp.memLp v)).toLp v)] with t huv hu hv hsum
+        rw [hsum, Pi.add_apply, hu, hv, huv, Pi.add_apply]
+      map_smul' := fun c u ↦ by
+        ext1
+        refine (memLp_two_of_memLp_top (Lp.memLp (c • u))).coeFn_toLp.trans ?_
+        filter_upwards [Lp.coeFn_smul c u,
+          (memLp_two_of_memLp_top (Lp.memLp u)).coeFn_toLp,
+          Lp.coeFn_smul c ((memLp_two_of_memLp_top (Lp.memLp u)).toLp u)] with t hcu hu hsm
+        simp only [RingHom.id_apply] at hsm ⊢
+        rw [hsm, Pi.smul_apply, hu, hcu, Pi.smul_apply] }
+    1 fun u ↦ by
+      rw [one_mul]
+      change ‖(memLp_two_of_memLp_top (Lp.memLp u)).toLp u‖ ≤ ‖u‖
+      rw [Lp.norm_toLp _ (memLp_two_of_memLp_top (Lp.memLp u)), Lp.norm_def]
+      have hle := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (μ := unitMeasure) (f := (u : ℝ → ℝ))
+        (p := 2) (q := ⊤) le_top (Lp.aestronglyMeasurable u)
+      rw [unitMeasure_univ] at hle
+      simp only [ENNReal.toReal_ofNat, ENNReal.toReal_top, div_zero, sub_zero, ENNReal.one_rpow,
+        mul_one] at hle
+      exact ENNReal.toReal_mono (Lp.eLpNorm_lt_top u).ne hle
+
+theorem norm_unitLInfToL2_le (u : UnitLInf) : ‖unitLInfToL2 u‖ ≤ ‖u‖ := by
+  have h : ‖unitLInfToL2‖ ≤ 1 := LinearMap.mkContinuous_norm_le _ zero_le_one _
+  exact (ContinuousLinearMap.le_opNorm _ u).trans (mul_le_of_le_one_left (norm_nonneg u) h)
+
+theorem unitLInfToL2_ae_eq (u : UnitLInf) :
+    (unitLInfToL2 u : ℝ → ℝ) =ᵐ[unitMeasure] (u : ℝ → ℝ) :=
+  (memLp_two_of_memLp_top (Lp.memLp u)).coeFn_toLp
+
+/-- Continuous embedding `C([0, 1], ℝ) →L[ℝ] L²([0, 1])`. -/
+@[nolint defsWithUnderscore]
+noncomputable def unitContToL2 : C(unitIcc, ℝ) →L[ℝ] UnitL2 :=
+  unitLInfToL2.comp unitContToLInf
+
+theorem norm_unitContToL2_le (f : C(unitIcc, ℝ)) : ‖unitContToL2 f‖ ≤ ‖f‖ :=
+  (norm_unitLInfToL2_le (unitContToLInf f)).trans_eq (norm_unitContToLInf f)
+
+theorem unitContToL2_ae_eq (f : C(unitIcc, ℝ)) :
+    (unitContToL2 f : ℝ → ℝ) =ᵐ[unitMeasure] fun t ↦ f (Set.projIcc 0 1 zero_le_one t) :=
+  (unitLInfToL2_ae_eq (unitContToLInf f)).trans (unitContToLInf_ae_eq f)
+
+theorem unitLInfToL2_unitContToLInf (f : C(unitIcc, ℝ)) :
+    unitLInfToL2 (unitContToLInf f) = unitContToL2 f := by
+  rw [unitContToL2, ContinuousLinearMap.comp_apply]
+
 /-! ### Section 2: Triangular domains, piecewise Green's kernels, and regularity class -/
 
 /-- The unit square `[0, 1] × [0, 1]`. -/
-@[expose] def omegaSquare : Set (ℝ × ℝ) := unitIcc ×ˢ unitIcc
+@[expose, nolint defsWithUnderscore] def omegaSquare : Set (ℝ × ℝ) := unitIcc ×ˢ unitIcc
 
 /-- Lower triangle `Ω₁ = {(s, t) ∈ [0, 1]² : 0 ≤ t ≤ s ≤ 1}`. -/
-@[expose] def omegaLower : Set (ℝ × ℝ) := { p : ℝ × ℝ | 0 ≤ p.2 ∧ p.2 ≤ p.1 ∧ p.1 ≤ 1 }
+@[expose, nolint defsWithUnderscore]
+def omegaLower : Set (ℝ × ℝ) := { p : ℝ × ℝ | 0 ≤ p.2 ∧ p.2 ≤ p.1 ∧ p.1 ≤ 1 }
 
 /-- Upper triangle `Ω₂ = {(s, t) ∈ [0, 1]² : 0 ≤ s ≤ t ≤ 1}`. -/
-@[expose] def omegaUpper : Set (ℝ × ℝ) := { p : ℝ × ℝ | 0 ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ 1 }
+@[expose, nolint defsWithUnderscore]
+def omegaUpper : Set (ℝ × ℝ) := { p : ℝ × ℝ | 0 ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ 1 }
 
 theorem omegaLower_subset_omegaSquare : omegaLower ⊆ omegaSquare := fun _ hp ↦
   ⟨⟨hp.1.trans hp.2.1, hp.2.2⟩, ⟨hp.1, hp.2.1.trans hp.2.2⟩⟩
@@ -244,7 +323,8 @@ theorem omegaUpper_subset_closure_interior :
     interior_omegaUpper_nonempty, isClosed_omegaUpper.closure_eq]
 
 /-- Piecewise Green's kernel defined by `κ₁` on `t ≤ s` and `κ₂` on `s < t`. -/
-@[expose] noncomputable def greensPiecewiseKernel (κ₁ κ₂ : ℝ × ℝ → ℝ) (s t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def greensPiecewiseKernel (κ₁ κ₂ : ℝ × ℝ → ℝ) (s t : ℝ) : ℝ :=
   if t ≤ s then κ₁ (s, t) else κ₂ (s, t)
 
 theorem greensPiecewiseKernel_def (κ₁ κ₂ : ℝ × ℝ → ℝ) (s t : ℝ) :
@@ -279,7 +359,7 @@ theorem continuousOn_greensPiecewiseKernel {κ₁ κ₂ : ℝ × ℝ → ℝ}
 
 /-- A pair `(κ₁, κ₂)` is a `C^{2r+2}` Green's kernel if `κ₁ ∈ C^{2r+2}(Ω₁)`,
 `κ₂ ∈ C^{2r+2}(Ω₂)`, and `κ₁(s, s) = κ₂(s, s)` for all `s ∈ [0, 1]`. -/
-@[expose] def IsGreensKernel (r : ℕ) (κ₁ κ₂ : ℝ × ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsGreensKernel (r : ℕ) (κ₁ κ₂ : ℝ × ℝ → ℝ) : Prop :=
   ContDiffOn ℝ (2 * r + 2) κ₁ omegaLower ∧
     ContDiffOn ℝ (2 * r + 2) κ₂ omegaUpper ∧
     ∀ s ∈ unitIcc, κ₁ (s, s) = κ₂ (s, s)
@@ -407,7 +487,8 @@ private theorem iteratedFDerivWithin_perm {S : Set (ℝ × ℝ)} (hs : UniqueDif
 
 /-- Mixed `(j, k)`-th partial derivative of `f : ℝ × ℝ → ℝ` within `S`:
 `j` derivatives in the first coordinate `(1, 0)` followed by `k` derivatives in `(0, 1)`. -/
-@[expose] noncomputable def partialDerivWithin2D (j k : ℕ) (f : ℝ × ℝ → ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def partialDerivWithin2D (j k : ℕ) (f : ℝ × ℝ → ℝ)
     (S : Set (ℝ × ℝ)) (p : ℝ × ℝ) : ℝ :=
   iteratedFDerivWithin ℝ (j + k) f S p
     (Fin.append (fun _ : Fin j ↦ ((1 : ℝ), (0 : ℝ))) (fun _ : Fin k ↦ ((0 : ℝ), (1 : ℝ))))
@@ -567,7 +648,8 @@ private theorem hasDerivWithinAt_diag_partialDerivWithin2D {n j k : ℕ} {f : �
 
 /-- Uniform upper bound on all partial derivatives of `κ₁` on `Ω₁` and `κ₂` on `Ω₂` up to
 total order `2 * r + 2`. -/
-@[expose] noncomputable def greensKernelConst (r : ℕ) (κ₁ κ₂ : ℝ × ℝ → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def greensKernelConst (r : ℕ) (κ₁ κ₂ : ℝ × ℝ → ℝ) : ℝ :=
   max 0 (((Finset.range (2 * r + 3) ×ˢ Finset.range (2 * r + 3)).filter
       (fun jk ↦ jk.1 + jk.2 ≤ 2 * r + 2)).sup'
     ⟨(0, 0), by simp⟩ fun jk ↦
@@ -750,6 +832,7 @@ private theorem continuous_fredholm_integral {r : ℕ} {κ₁ κ₂ : ℝ × ℝ
   nlinarith [norm_nonneg u]
 
 /-- Fredholm integral operator `K : L∞([0, 1]) →L[ℝ] C([0, 1], ℝ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fredholmLInfToCont {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
     (hκ : IsGreensKernel r κ₁ κ₂) : UnitLInf →L[ℝ] C(unitIcc, ℝ) :=
   LinearMap.mkContinuous
@@ -821,7 +904,8 @@ theorem isCompactOperator_fredholmLInfToCont {r : ℕ} {κ₁ κ₂ : ℝ × ℝ
       ((mul_le_mul_of_nonneg_left hu_norm (half_pos hε).le).trans_lt (by linarith))
 
 /-- Fredholm integral operator `K : C([0, 1], ℝ) →L[ℝ] C([0, 1], ℝ)`. -/
-@[expose] noncomputable def fredholmContOp {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
+@[expose, nolint defsWithUnderscore]
+noncomputable def fredholmContOp {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
     (hκ : IsGreensKernel r κ₁ κ₂) : C(unitIcc, ℝ) →L[ℝ] C(unitIcc, ℝ) :=
   (fredholmLInfToCont hκ).comp unitContToLInf
 
@@ -841,7 +925,8 @@ theorem fredholmContOp_apply {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
   rw [ht htu]
 
 /-- Fredholm integral operator `K : L∞([0, 1]) →L[ℝ] L∞([0, 1])`. -/
-@[expose] noncomputable def fredholmLInfOp {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
+@[expose, nolint defsWithUnderscore]
+noncomputable def fredholmLInfOp {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
     (hκ : IsGreensKernel r κ₁ κ₂) : UnitLInf →L[ℝ] UnitLInf :=
   unitContToLInf.comp (fredholmLInfToCont hκ)
 
@@ -857,5 +942,193 @@ theorem fredholmLInfOp_apply {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
     (hκ : IsGreensKernel r κ₁ κ₂) (u : UnitLInf) :
     fredholmLInfOp hκ u = unitContToLInf (fredholmLInfToCont hκ u) := rfl
 
+private theorem memLp_one_of_unitL2 (u : UnitL2) : MemLp (u : ℝ → ℝ) 1 unitMeasure :=
+  (Lp.memLp u).mono_exponent (by norm_num)
+
+private theorem intervalIntegrable_unitL2 (u : UnitL2) : IntervalIntegrable u volume 0 1 := by
+  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one, IntegrableOn,
+    ← inter_eq_left.mpr Ioc_subset_Icc_self, ← Measure.restrict_restrict measurableSet_Ioc]
+  exact (memLp_one_iff_integrable.mp (memLp_one_of_unitL2 u)).integrableOn
+
+private theorem integral_abs_unitL2_le (u : UnitL2) :
+    (∫ t in (0 : ℝ)..1, |u t|) ≤ ‖u‖ := by
+  rw [intervalIntegral.integral_of_le zero_le_one, ← integral_Icc_eq_integral_Ioc]
+  change (∫ t, |u t| ∂unitMeasure) ≤ ‖u‖
+  have hint : Integrable (u : ℝ → ℝ) unitMeasure :=
+    memLp_one_iff_integrable.mp (memLp_one_of_unitL2 u)
+  have hle : eLpNorm (u : ℝ → ℝ) 1 unitMeasure ≤ eLpNorm (u : ℝ → ℝ) 2 unitMeasure := by
+    have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (μ := unitMeasure) (f := (u : ℝ → ℝ))
+      (p := 1) (q := 2) (by norm_num) (Lp.aestronglyMeasurable u)
+    rw [unitMeasure_univ] at h
+    simpa using h
+  have h1 : ENNReal.ofReal (∫ t, |u t| ∂unitMeasure) = eLpNorm (u : ℝ → ℝ) 1 unitMeasure := by
+    rw [eLpNorm_one_eq_lintegral_eNorm, ← ofReal_integral_norm_eq_lintegral_eNorm hint]
+    · simp [Real.norm_eq_abs]
+    · exact Lp.aestronglyMeasurable u
+  have h2 : eLpNorm (u : ℝ → ℝ) 2 unitMeasure = ENNReal.ofReal ‖u‖ := by
+    rw [Lp.norm_def]
+    exact (ENNReal.ofReal_toReal (Lp.eLpNorm_lt_top u).ne).symm
+  rw [← h1, h2] at hle
+  exact (ENNReal.ofReal_le_ofReal_iff (norm_nonneg u)).mp hle
+
+private theorem abs_integral_continuousOn_mul_unitL2 {g : ℝ → ℝ}
+    (hg : ContinuousOn g unitIcc) {C : ℝ} (hC : 0 ≤ C) (hbd : ∀ t ∈ unitIcc, |g t| ≤ C)
+    (u : UnitL2) : |∫ t in (0 : ℝ)..1, g t * u t| ≤ C * ‖u‖ := by
+  have hi : IntervalIntegrable (fun t ↦ g t * u t) volume 0 1 :=
+    (intervalIntegrable_unitL2 u).continuousOn_mul (by simpa [uIcc_of_le zero_le_one] using hg)
+  refine (intervalIntegral.abs_integral_le_integral_abs zero_le_one).trans ?_
+  have habs_int : IntervalIntegrable (fun t ↦ |u t|) volume 0 1 :=
+    (intervalIntegrable_unitL2 u).abs
+  have hle : (∫ t in (0 : ℝ)..1, |g t * u t|) ≤ ∫ t in (0 : ℝ)..1, C * |u t| := by
+    refine intervalIntegral.integral_mono_on zero_le_one hi.abs (habs_int.const_mul C) fun t ht ↦ ?_
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_right (hbd t ht) (abs_nonneg _)
+  refine hle.trans ?_
+  rw [intervalIntegral.integral_const_mul]
+  exact mul_le_mul_of_nonneg_left (integral_abs_unitL2_le u) hC
+
+private theorem intervalIntegrable_greensKernel_mul_unitL2 {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
+    (hκ : IsGreensKernel r κ₁ κ₂) {s : ℝ} (hs : s ∈ unitIcc) (u : UnitL2) :
+    IntervalIntegrable (fun t ↦ greensPiecewiseKernel κ₁ κ₂ s t * u t) volume 0 1 :=
+  (intervalIntegrable_unitL2 u).continuousOn_mul <| by
+    rw [uIcc_of_le zero_le_one]
+    exact (continuousOn_greensPiecewiseKernel_of_isGreensKernel hκ).comp
+      (continuous_const.prodMk continuous_id).continuousOn fun t ht ↦ ⟨hs, ht⟩
+
+private theorem abs_integral_kernel_sub_unitL2_le {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
+    (hκ : IsGreensKernel r κ₁ κ₂) (u : UnitL2) {s s₀ : unitIcc} {η : ℝ} (hη : 0 ≤ η)
+    (huc : ∀ t ∈ unitIcc,
+      |greensPiecewiseKernel κ₁ κ₂ s.1 t - greensPiecewiseKernel κ₁ κ₂ s₀.1 t| ≤ η) :
+    |(∫ t in (0 : ℝ)..1, greensPiecewiseKernel κ₁ κ₂ s.1 t * u t) -
+        (∫ t in (0 : ℝ)..1, greensPiecewiseKernel κ₁ κ₂ s₀.1 t * u t)| ≤ η * ‖u‖ := by
+  rw [← intervalIntegral.integral_sub (intervalIntegrable_greensKernel_mul_unitL2 hκ s.2 u)
+    (intervalIntegrable_greensKernel_mul_unitL2 hκ s₀.2 u),
+    intervalIntegral.integral_congr (fun t _ ↦ (sub_mul _ _ _).symm)]
+  have hK := continuousOn_greensPiecewiseKernel_of_isGreensKernel hκ
+  exact abs_integral_continuousOn_mul_unitL2
+    ((hK.comp (continuous_const.prodMk continuous_id).continuousOn fun t ht ↦ ⟨s.2, ht⟩).sub
+      (hK.comp (continuous_const.prodMk continuous_id).continuousOn fun t ht ↦ ⟨s₀.2, ht⟩))
+    hη huc u
+
+private theorem continuous_fredholm_integral_unitL2 {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
+    (hκ : IsGreensKernel r κ₁ κ₂) (u : UnitL2) :
+    Continuous fun s : unitIcc ↦ ∫ t in (0 : ℝ)..1, greensPiecewiseKernel κ₁ κ₂ s.1 t * u t := by
+  rw [Metric.continuous_iff]; intro s₀ ε hε
+  let η : ℝ := ε / (‖u‖ + 1)
+  obtain ⟨δ, hδ, hδ_uc⟩ := Metric.uniformContinuousOn_iff.mp
+    ((isCompact_unitIcc.prod isCompact_unitIcc).uniformContinuousOn_of_continuous
+      (continuousOn_greensPiecewiseKernel_of_isGreensKernel hκ)) η (div_pos hε (by positivity))
+  refine ⟨δ, hδ, fun s hs ↦ ?_⟩
+  rw [Real.dist_eq]
+  have hbd : ∀ t ∈ unitIcc,
+      |greensPiecewiseKernel κ₁ κ₂ s.1 t - greensPiecewiseKernel κ₁ κ₂ s₀.1 t| ≤ η := fun t ht ↦
+    (Real.dist_eq _ _ ▸ hδ_uc (s.1, t) ⟨s.2, ht⟩ (s₀.1, t) ⟨s₀.2, ht⟩
+      (by rw [Prod.dist_eq, dist_self]; exact max_lt (by simpa [Subtype.dist_eq] using hs) hδ)).le
+  refine (abs_integral_kernel_sub_unitL2_le hκ u (div_pos hε (by positivity)).le hbd).trans_lt ?_
+  rw [show η * ‖u‖ = ε * ‖u‖ / (‖u‖ + 1) from by ring, div_lt_iff₀ (by positivity)]
+  nlinarith [norm_nonneg u]
+
+/-- Fredholm integral operator `K : L²([0, 1]) →L[ℝ] C([0, 1], ℝ)` (`SKS-GR-ASR_v3.tex`,
+lines 120, 140). -/
+@[nolint defsWithUnderscore]
+noncomputable def fredholmL2ToCont {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
+    (hκ : IsGreensKernel r κ₁ κ₂) : UnitL2 →L[ℝ] C(unitIcc, ℝ) :=
+  LinearMap.mkContinuous
+    { toFun := fun u ↦ ⟨fun s ↦ ∫ t in (0 : ℝ)..1, greensPiecewiseKernel κ₁ κ₂ s.1 t * u t,
+        continuous_fredholm_integral_unitL2 hκ u⟩
+      map_add' := fun u v ↦ by
+        ext s; simp only [ContinuousMap.coe_mk, ContinuousMap.add_apply]
+        rw [← intervalIntegral.integral_add (intervalIntegrable_greensKernel_mul_unitL2 hκ s.2 u)
+          (intervalIntegrable_greensKernel_mul_unitL2 hκ s.2 v)]
+        refine intervalIntegral.integral_congr_ae ?_
+        filter_upwards [ae_uIoc_of_unitMeasure (Lp.coeFn_add u v)] with t ht htu
+        rw [ht htu, Pi.add_apply, mul_add]
+      map_smul' := fun c u ↦ by
+        ext s
+        simp only [ContinuousMap.coe_mk, RingHom.id_apply, ContinuousMap.smul_apply, smul_eq_mul]
+        rw [← intervalIntegral.integral_const_mul]
+        refine intervalIntegral.integral_congr_ae ?_
+        filter_upwards [ae_uIoc_of_unitMeasure (Lp.coeFn_smul c u)] with t ht htu
+        rw [ht htu, Pi.smul_apply, smul_eq_mul]; ring }
+    (greensKernelConst r κ₁ κ₂) fun u ↦ by
+      rw [ContinuousMap.norm_le _ (mul_nonneg (greensKernelConst_nonneg r κ₁ κ₂) (norm_nonneg u))]
+      intro s
+      have hc : ContinuousOn (fun t ↦ greensPiecewiseKernel κ₁ κ₂ s.1 t) unitIcc :=
+        (continuousOn_greensPiecewiseKernel_of_isGreensKernel hκ).comp
+          (continuous_const.prodMk continuous_id).continuousOn fun t ht ↦ ⟨s.2, ht⟩
+      exact abs_integral_continuousOn_mul_unitL2 hc (greensKernelConst_nonneg r κ₁ κ₂)
+        (fun t ht ↦ abs_greensKernel_le hκ s.2 ht) u
+
+theorem fredholmL2ToCont_apply {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
+    (hκ : IsGreensKernel r κ₁ κ₂) (u : UnitL2) (s : unitIcc) :
+    fredholmL2ToCont hκ u s =
+      ∫ t in (0 : ℝ)..1, greensPiecewiseKernel κ₁ κ₂ s.1 t * u t := by
+  simp [fredholmL2ToCont]
+
+theorem fredholmL2ToCont_unitLInfToL2 {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
+    (hκ : IsGreensKernel r κ₁ κ₂) (u : UnitLInf) :
+    fredholmL2ToCont hκ (unitLInfToL2 u) = fredholmLInfToCont hκ u := by
+  ext s
+  rw [fredholmL2ToCont_apply, fredholmLInfToCont_apply]
+  refine intervalIntegral.integral_congr_ae ?_
+  filter_upwards [ae_uIoc_of_unitMeasure (unitLInfToL2_ae_eq u)] with t ht htu
+  rw [ht htu]
+
+/-- Compactness of `fredholmL2ToCont hκ : UnitL2 →L[ℝ] C([0, 1], ℝ)` via Arzelà–Ascoli. -/
+theorem isCompactOperator_fredholmL2ToCont {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
+    (hκ : IsGreensKernel r κ₁ κ₂) : IsCompactOperator (fredholmL2ToCont hκ) := by
+  let T := fredholmL2ToCont hκ
+  change IsCompactOperator (T : UnitL2 →ₗ[ℝ] C(unitIcc, ℝ))
+  rw [isCompactOperator_iff_isCompact_closure_image_closedBall
+    (T : UnitL2 →ₗ[ℝ] C(unitIcc, ℝ)) zero_lt_one]
+  let e : C(unitIcc, ℝ) ≃ₜ (unitIcc →ᵇ ℝ) :=
+    (ContinuousMap.linearIsometryBoundedOfCompact unitIcc ℝ ℝ).toHomeomorph
+  rw [← e.isCompact_image, e.image_closure]
+  let M : ℝ := greensKernelConst r κ₁ κ₂
+  refine BoundedContinuousFunction.arzela_ascoli (Icc (-M) M) isCompact_Icc _ ?_ ?_
+  · rintro _ s ⟨_, ⟨u, hu, rfl⟩, rfl⟩
+    have hu_norm : ‖u‖ ≤ 1 := by simpa [Metric.mem_closedBall, dist_zero_right] using hu
+    have hT_le : ‖T‖ ≤ M := LinearMap.mkContinuous_norm_le _ (greensKernelConst_nonneg r κ₁ κ₂) _
+    have hnorm : ‖T u‖ ≤ M := (T.le_opNorm u).trans <|
+      (mul_le_mul hT_le hu_norm (norm_nonneg u) (greensKernelConst_nonneg r κ₁ κ₂)).trans_eq
+        (mul_one M)
+    exact abs_le.mp ((ContinuousMap.norm_coe_le_norm (T u) s).trans hnorm)
+  · intro s₀; rw [Metric.equicontinuousAt_iff]; intro ε hε
+    obtain ⟨δ, hδ, hδ_uc⟩ := Metric.uniformContinuousOn_iff.mp
+      ((isCompact_unitIcc.prod isCompact_unitIcc).uniformContinuousOn_of_continuous
+        (continuousOn_greensPiecewiseKernel_of_isGreensKernel hκ)) (ε / 2) (half_pos hε)
+    refine ⟨δ, hδ, fun s hs ⟨_, ⟨_, ⟨u, hu, rfl⟩, rfl⟩⟩ ↦ ?_⟩
+    have hu_norm : ‖u‖ ≤ 1 := by simpa [Metric.mem_closedBall, dist_zero_right] using hu
+    have hbd : ∀ t ∈ unitIcc,
+        |greensPiecewiseKernel κ₁ κ₂ s.1 t - greensPiecewiseKernel κ₁ κ₂ s₀.1 t| ≤ ε / 2 :=
+      fun t ht ↦ (Real.dist_eq _ _ ▸ hδ_uc (s.1, t) ⟨s.2, ht⟩ (s₀.1, t) ⟨s₀.2, ht⟩
+        (by rw [Prod.dist_eq, dist_self]; exact max_lt (by simpa [Subtype.dist_eq] using hs) hδ)).le
+    have hdist : dist (e (T u) s₀) (e (T u) s) = |T u s - T u s₀| := by
+      rw [dist_comm]; simp [e, Real.dist_eq]
+    change dist (e (T u) s₀) (e (T u) s) < ε
+    rw [hdist, fredholmL2ToCont_apply, fredholmL2ToCont_apply]
+    exact (abs_integral_kernel_sub_unitL2_le hκ u (half_pos hε).le hbd).trans_lt
+      ((mul_le_mul_of_nonneg_left hu_norm (half_pos hε).le).trans_lt (by linarith))
+
+/-- Fredholm integral operator `K : L²([0, 1]) →L[ℝ] L²([0, 1])` (`SKS-GR-ASR_v3.tex`,
+lines 120, 140). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def fredholmL2Op {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
+    (hκ : IsGreensKernel r κ₁ κ₂) : UnitL2 →L[ℝ] UnitL2 :=
+  unitContToL2.comp (fredholmL2ToCont hκ)
+
+theorem isCompactOperator_fredholmL2Op {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
+    (hκ : IsGreensKernel r κ₁ κ₂) : IsCompactOperator (fredholmL2Op hκ) :=
+  (isCompactOperator_fredholmL2ToCont hκ).clm_comp unitContToL2
+
+theorem fredholmL2Op_apply {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
+    (hκ : IsGreensKernel r κ₁ κ₂) (u : UnitL2) :
+    fredholmL2Op hκ u = unitContToL2 (fredholmL2ToCont hκ u) := rfl
+
+theorem fredholmL2Op_unitLInfToL2 {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
+    (hκ : IsGreensKernel r κ₁ κ₂) (u : UnitLInf) :
+    fredholmL2Op hκ (unitLInfToL2 u) = unitLInfToL2 (fredholmLInfOp hκ u) := by
+  rw [fredholmL2Op_apply, fredholmL2ToCont_unitLInfToL2, fredholmLInfOp_apply,
+    unitLInfToL2_unitContToLInf]
 
 end Papers.arxiv_2602_16191

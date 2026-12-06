@@ -766,6 +766,9 @@ theorem ALTRun.cost_le_cMin_add_one (hrun : ALTRun G states matchings R) :
 
 end BasicProperties
 
+attribute [nolint defsWithUnderscore] ALTState.matching ALTState.cost initState neighbors cMin
+  cMinReal IsSaturated demandGraph demandGraphFrozen demandGraphFrozenLt updateMatching updateCost
+
 end Papers.arxiv_2607_07439
 
 end

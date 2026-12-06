@@ -11,9 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2605_05388.HybridSequence
-public import Papers.arxiv_2605_05388.RademacherEfronStein
+public import TauCeti.Probability.Distributions.Rademacher.Basic
 
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2605_05388.RademacherEfronStein
 import TauCeti.MeasureTheory.Integral.Pi
 
 /-! Source paper attribution (adapted work):
@@ -64,7 +65,7 @@ distributed pairs*, Jnaneshwar Baslingker and Bálint Virág, `arXiv:2605.05388`
 * `Efron-Stein.tex`:
   - Truncation contraction lemma (line 87):
     `Papers.arxiv_2605_05388.abs_clamp_sub_clamp_le`.
-  - `\label{thm: Efron-Stein for exchangeable pair}` (lines 48--53, 80--88):
+  - Theorem 2 (lines 48--53, 80--88):
     `Papers.arxiv_2605_05388.efronStein_exchangeable_lintegral`,
     `Papers.arxiv_2605_05388.efronStein_exchangeable`,
     `Papers.arxiv_2605_05388.efronStein_exchangeable_of_bdd`.
@@ -74,7 +75,7 @@ distributed pairs*, Jnaneshwar Baslingker and Bálint Virág, `arXiv:2605.05388`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05388
 
@@ -87,6 +88,7 @@ section CouplingAndTruncation
 
 /-- Sign-conditioned coordinate swap on `α × α`: keeps `p` when `ε = 1` and returns `p.swap`
 otherwise. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def swapIfNeg {α : Type*} (ε : ℝ) (p : α × α) : α × α :=
   if ε = 1 then p else p.swap
 

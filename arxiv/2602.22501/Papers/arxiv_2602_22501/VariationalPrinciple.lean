@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Variational Principle for the Komar Mass Functional
 
 Formalizes the variational characterization of the reduced axisymmetric stationary vacuum Einstein
-equations (`double_periodic_Kerr.tex:520-526`, `\eqref{mass_functional}`) of Ortiz and Peraza
+equations (`double_periodic_Kerr.tex:520-526`, `Eq. (40)`) of Ortiz and Peraza
 (`arXiv:2602.22501v1`):
 
 * Exact first variations `hasDerivAt_komarMassFunctional_sigma` and
@@ -51,8 +51,8 @@ equations (`double_periodic_Kerr.tex:520-526`, `\eqref{mass_functional}`) of Ort
 
 ## Source correspondence
 
-* `double_periodic_Kerr.tex:520-526` (`\eqref{mass_functional}`): Komar mass functional and its
-  Euler–Lagrange equations `\eqref{REE1}`–`\eqref{REE2}`.
+* `double_periodic_Kerr.tex:520-526` (`Eq. (40)`): Komar mass functional and its
+  Euler–Lagrange equations `Eqs. (9)–(10)`.
 
 ## Formalization Notes
 
@@ -70,7 +70,7 @@ open scoped Interval Topology
 
 section VariationalPrinciple
 
-/-- Pointwise Komar mass Lagrangian density in cylindrical coordinates (`\eqref{mass_functional}`):
+/-- Pointwise Komar mass Lagrangian density in cylindrical coordinates (`Eq. (40)`):
 `(1 / (32 * π)) * ((σ_ρ² + σ_z²) + e^{-2σ} (ω_ρ² + ω_z²) / ρ⁴) * ρ`. -/
 def komarMassLagrangian (ρ σρ σz σ ωρ ωz : ℝ) : ℝ :=
   (1 / (32 * Real.pi)) *
@@ -81,7 +81,7 @@ theorem komarMassLagrangian_def (ρ σρ σz σ ωρ ωz : ℝ) :
       (1 / (32 * Real.pi)) *
         ((σρ ^ 2 + σz ^ 2) + Real.exp (-2 * σ) * (ωρ ^ 2 + ωz ^ 2) / ρ ^ 4) * ρ := by rfl
 
-/-- Komar mass functional `\eqref{mass_functional}` (`:524-525`) on a coordinate rectangle
+/-- Komar mass functional `Eq. (40)` (`:524-525`) on a coordinate rectangle
 `[ρ₁, ρ₂] × [z₁, z₂]`. -/
 def komarMassFunctional (ρ₁ ρ₂ z₁ z₂ : ℝ) (σ ω : ℝ × ℝ → ℝ) : ℝ :=
   ∫ ρ in ρ₁..ρ₂, ∫ z in z₁..z₂,
@@ -361,7 +361,7 @@ private lemma continuousOn_rexp {α : Type*} [TopologicalSpace α] {s : Set α} 
     (hf : ContinuousOn f s) : ContinuousOn (fun x ↦ Real.exp (f x)) s :=
   Real.continuous_exp.continuousOn.comp hf fun _ _ ↦ Set.mem_univ _
 
-/-- Exact first variation of `komarMassFunctional` with respect to `σ` (`\eqref{mass_functional}`,
+/-- Exact first variation of `komarMassFunctional` with respect to `σ` (`Eq. (40)`,
 `:520-526`) along a `C¹` variation vanishing on the rectangle boundary. -/
 theorem hasDerivAt_komarMassFunctional_sigma {ρ₁ ρ₂ z₁ z₂ : ℝ}
     (hρ₁ : 0 < ρ₁) (hρ : ρ₁ < ρ₂) (hz : z₁ < z₂) {σ ω ψ : ℝ × ℝ → ℝ}
@@ -564,7 +564,7 @@ theorem hasDerivAt_komarMassFunctional_sigma {ρ₁ ρ₂ z₁ z₂ : ℝ}
         dsimp [T₃]; rw [axisymmetricLaplacian_def]; field_simp [hp0]
   rw [hsum, hrew1]; ring
 
-/-- Exact first variation of `komarMassFunctional` with respect to `ω` (`\eqref{mass_functional}`,
+/-- Exact first variation of `komarMassFunctional` with respect to `ω` (`Eq. (40)`,
 `:520-526`) along a `C¹` variation vanishing on the rectangle boundary. -/
 theorem hasDerivAt_komarMassFunctional_omega {ρ₁ ρ₂ z₁ z₂ : ℝ}
     (hρ₁ : 0 < ρ₁) (hρ : ρ₁ < ρ₂) (hz : z₁ < z₂) {σ ω χ : ℝ × ℝ → ℝ}
@@ -921,7 +921,7 @@ private lemma eq_zero_of_double_integral_bump {ρ₁ ρ₂ z₁ z₂ : ℝ} (hρ
   rw [hint_eq] at h_zero
   linarith
 
-/-- Variational equivalence (`\eqref{mass_functional}`, `:520-526`): `(σ, ω)` is stationary for
+/-- Variational equivalence (Eq. (40), `:520-526`): `(σ, ω)` is stationary for
 `komarMassFunctional` with respect to `C²` boundary-vanishing variations on `[ρ₁, ρ₂] × [z₁, z₂]`
 if and only if `(σ, ω)` satisfies `IsReducedEinsteinOn` on `(ρ₁, ρ₂) × (z₁, z₂)`. -/
 theorem isStationary_komarMassFunctional_iff_isReducedEinsteinOn {ρ₁ ρ₂ z₁ z₂ : ℝ}

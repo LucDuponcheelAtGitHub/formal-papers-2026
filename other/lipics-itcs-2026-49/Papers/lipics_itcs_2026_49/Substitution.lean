@@ -1376,4 +1376,9 @@ theorem lemma_39_weightedDiag_bideterminant {R : Type*} [CommRing R] {σ : Young
   rw [hpow y S, hpow z T, pow_add]
   ring
 
+attribute [nolint defsWithUnderscore]
+  IterSubInv SubOpHyp applySubList elemMatrix instDecidableRowHasEntry instDecidableRowReplaces
+  orderedPairs pairLexLe pairLexLt partialSub partialSubSign replacedRows rowHasEntry rowImage
+  rowReplaces subCount subCountList subOp subOpRow subOpRowSign
+
 end Papers.lipics_itcs_2026_49

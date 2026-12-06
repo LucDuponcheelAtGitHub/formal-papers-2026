@@ -58,11 +58,11 @@ sets under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 1 of `arXiv:2603.20641v1`: autonomous dynamical system `\eqref{u}`, observable map
-  `\eqref{y}`, and the four listed observable examples (average, component selection,
+- Section 1 of `arXiv:2603.20641v1`: autonomous dynamical system (Eq. (1)), observable map
+  (Eq. (2)), and the four listed observable examples (average, component selection,
   $\ell_2$-norm squared, and maximum norm).
 - Section 2 of `arXiv:2603.20641v1`: forward-invariant compact set $K \subset \mathbb{R}^n$,
-  history segment notation `\eqref{yt}`, and Definition `\label{def:history}` of the infinite- and
+  history segment notation (Eq. (3)), and Definition 2.1 of the infinite- and
   finite-horizon admissible history sets $\mathcal{H}_\infty$ and $\mathcal{H}_h$.
 
 ## Formalization Notes
@@ -70,7 +70,7 @@ sets under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_20641
 
@@ -78,24 +78,26 @@ section ObservableExamples
 
 /-- The uniform weight vector $\frac{1}{n}(1, \dots, 1)^\top \in \mathbb{R}^n$ representing the
 empirical average observable via inner product. -/
+@[nolint defsWithUnderscore]
 noncomputable def averageVector (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun _ : Fin n ↦ (n : ℝ)⁻¹)
 
 /-- Unfolding identity for `averageVector`. -/
 theorem averageVector_def (n : ℕ) :
-    averageVector n = WithLp.toLp 2 (fun _ : Fin n ↦ (n : ℝ)⁻¹) := rfl
+    averageVector n = WithLp.toLp 2 (fun _ : Fin n ↦ (n : ℝ)⁻¹) := by rfl
 
 /-- Coordinate evaluation of `averageVector`. -/
 @[simp, grind =]
-theorem averageVector_apply (n : ℕ) (i : Fin n) : averageVector n i = (n : ℝ)⁻¹ := rfl
+theorem averageVector_apply (n : ℕ) (i : Fin n) : averageVector n i = (n : ℝ)⁻¹ := by rfl
 
 /-- The empirical average observable $u \mapsto \frac{1}{n} \sum_{i=1}^n u_i$ on $\mathbb{R}^n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def averageObservable {n : ℕ} (u : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, u i
 
 /-- Unfolding identity for `averageObservable`. -/
 theorem averageObservable_def {n : ℕ} (u : EuclideanSpace ℝ (Fin n)) :
-    averageObservable u = (n : ℝ)⁻¹ * ∑ i : Fin n, u i := rfl
+    averageObservable u = (n : ℝ)⁻¹ * ∑ i : Fin n, u i := by rfl
 
 /-- `averageObservable` is realized by taking the Euclidean inner product with `averageVector`. -/
 theorem averageObservable_eq_inner {n : ℕ} (u : EuclideanSpace ℝ (Fin n)) :
@@ -112,16 +114,17 @@ theorem averageObservable_const {n : ℕ} [NeZero n] (c : ℝ) :
   simp [averageObservable_def, hn]
 
 /-- The $k$-th component selection observable $u \mapsto u_k$ on $\mathbb{R}^n$. -/
+@[nolint defsWithUnderscore]
 def componentObservable {n : ℕ} (k : Fin n) (u : EuclideanSpace ℝ (Fin n)) : ℝ := u k
 
 /-- Unfolding identity for `componentObservable`. -/
 theorem componentObservable_def {n : ℕ} (k : Fin n) (u : EuclideanSpace ℝ (Fin n)) :
-    componentObservable k u = u k := rfl
+    componentObservable k u = u k := by rfl
 
 /-- Evaluation rule for `componentObservable`. -/
 @[simp, grind =]
 theorem componentObservable_apply {n : ℕ} (k : Fin n) (u : EuclideanSpace ℝ (Fin n)) :
-    componentObservable k u = u k := rfl
+    componentObservable k u = u k := by rfl
 
 /-- `componentObservable k` equals the Euclidean inner product against the $k$-th standard basis
 vector `EuclideanSpace.single k 1`. -/
@@ -130,16 +133,17 @@ theorem componentObservable_eq_inner {n : ℕ} (k : Fin n) (u : EuclideanSpace �
   rw [EuclideanSpace.inner_single_left, map_one, one_mul, componentObservable_apply]
 
 /-- The squared $\ell_2$-norm observable $u \mapsto \|u\|_2^2$ on $\mathbb{R}^n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def l2NormSqObservable {n : ℕ} (u : EuclideanSpace ℝ (Fin n)) : ℝ := ‖u‖ ^ 2
 
 /-- Unfolding identity for `l2NormSqObservable`. -/
 theorem l2NormSqObservable_def {n : ℕ} (u : EuclideanSpace ℝ (Fin n)) :
-    l2NormSqObservable u = ‖u‖ ^ 2 := rfl
+    l2NormSqObservable u = ‖u‖ ^ 2 := by rfl
 
 /-- Evaluation rule for `l2NormSqObservable`. -/
 @[simp, grind =]
 theorem l2NormSqObservable_apply {n : ℕ} (u : EuclideanSpace ℝ (Fin n)) :
-    l2NormSqObservable u = ‖u‖ ^ 2 := rfl
+    l2NormSqObservable u = ‖u‖ ^ 2 := by rfl
 
 /-- `l2NormSqObservable u` equals the Euclidean self inner product `inner ℝ u u`. -/
 theorem l2NormSqObservable_eq_inner_self {n : ℕ} (u : EuclideanSpace ℝ (Fin n)) :
@@ -179,16 +183,17 @@ theorem not_injective_l2NormSqObservable {n : ℕ} [NeZero n] :
 
 /-- The maximum-norm ($\ell_\infty$) observable $u \mapsto \max_{1 \le k \le n} |u_k|$ on
 $\mathbb{R}^n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def linfNormObservable {n : ℕ} (u : EuclideanSpace ℝ (Fin n)) : ℝ := ‖u.ofLp‖
 
 /-- Unfolding identity for `linfNormObservable`. -/
 theorem linfNormObservable_def {n : ℕ} (u : EuclideanSpace ℝ (Fin n)) :
-    linfNormObservable u = ‖u.ofLp‖ := rfl
+    linfNormObservable u = ‖u.ofLp‖ := by rfl
 
 /-- Evaluation rule for `linfNormObservable`. -/
 @[simp, grind =]
 theorem linfNormObservable_apply {n : ℕ} (u : EuclideanSpace ℝ (Fin n)) :
-    linfNormObservable u = ‖u.ofLp‖ := rfl
+    linfNormObservable u = ‖u.ofLp‖ := by rfl
 
 /-- Characterization of `linfNormObservable` as the finite supremum of `|u k|` when `n ≠ 0`. -/
 theorem linfNormObservable_eq_sup' {n : ℕ} [NeZero n] (u : EuclideanSpace ℝ (Fin n)) :
@@ -240,6 +245,7 @@ section TrajectoriesAndInvariance
 
 /-- Predicate expressing that `u : ℝ → ℝⁿ` is a global classical solution to the autonomous
 system $\dot u(t) = f(u(t))$. -/
+@[expose, nolint defsWithUnderscore]
 def IsTrajectory {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (u : ℝ → EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -312,6 +318,7 @@ theorem IsTrajectory.shift_add {n : ℕ}
 
 /-- Forward invariance of a set `K ⊆ ℝⁿ` under the autonomous ODE `IsTrajectory f`: any
 trajectory in `K` at time `t₀` remains in `K` for all `t ≥ t₀`. -/
+@[expose, nolint defsWithUnderscore]
 def IsForwardInvariant {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (K : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
@@ -351,17 +358,18 @@ section HistoryOperators
 
 /-- Infinite-horizon history segment $y_{t,\infty}(\theta) := y(t + \theta)$ for
 $\theta \in (-\infty, 0]$. -/
+@[nolint defsWithUnderscore]
 def historyInfty {E : Type*} (y : ℝ → E) (t : ℝ) : Set.Iic (0 : ℝ) → E :=
   fun θ ↦ y (t + θ.1)
 
 /-- Unfolding identity for `historyInfty`. -/
 theorem historyInfty_def {E : Type*} (y : ℝ → E) (t : ℝ) :
-    historyInfty y t = fun θ ↦ y (t + θ.1) := rfl
+    historyInfty y t = fun θ ↦ y (t + θ.1) := by rfl
 
 /-- Evaluation rule for `historyInfty`. -/
 @[simp, grind =]
 theorem historyInfty_apply {E : Type*} (y : ℝ → E) (t : ℝ) (θ : Set.Iic (0 : ℝ)) :
-    historyInfty y t θ = y (t + θ.1) := rfl
+    historyInfty y t θ = y (t + θ.1) := by rfl
 
 /-- Shifting a trajectory by `t` reduces `historyInfty y t` to the history at `0`. -/
 theorem historyInfty_shift {E : Type*} (y : ℝ → E) (t : ℝ) :
@@ -371,17 +379,18 @@ theorem historyInfty_shift {E : Type*} (y : ℝ → E) (t : ℝ) :
 
 /-- Finite-horizon $h$-history segment $y_{t,h}(\theta) := y(t + \theta)$ for
 $\theta \in [-h, 0]$. -/
+@[expose, nolint defsWithUnderscore]
 def historySegment {E : Type*} (y : ℝ → E) (t h : ℝ) : Set.Icc (-h) 0 → E :=
   fun θ ↦ y (t + θ.1)
 
 /-- Unfolding identity for `historySegment`. -/
 theorem historySegment_def {E : Type*} (y : ℝ → E) (t h : ℝ) :
-    historySegment y t h = fun θ ↦ y (t + θ.1) := rfl
+    historySegment y t h = fun θ ↦ y (t + θ.1) := by rfl
 
 /-- Evaluation rule for `historySegment`. -/
 @[simp, grind =]
 theorem historySegment_apply {E : Type*} (y : ℝ → E) (t h : ℝ) (θ : Set.Icc (-h) 0) :
-    historySegment y t h θ = y (t + θ.1) := rfl
+    historySegment y t h θ = y (t + θ.1) := by rfl
 
 /-- Shifting a trajectory by `t` reduces `historySegment y t h` to the history at `0`. -/
 theorem historySegment_shift {E : Type*} (y : ℝ → E) (t h : ℝ) :
@@ -390,25 +399,27 @@ theorem historySegment_shift {E : Type*} (y : ℝ → E) (t h : ℝ) :
   simp only [historySegment_apply, zero_add]
 
 /-- Restriction of an infinite-horizon history on $(-\infty, 0]$ to $[-h, 0]$. -/
+@[nolint defsWithUnderscore]
 def restrictHistory {E : Type*} (φ : Set.Iic (0 : ℝ) → E) (h : ℝ) : Set.Icc (-h) 0 → E :=
   fun θ ↦ φ ⟨θ.1, θ.2.2⟩
 
 /-- Unfolding identity for `restrictHistory`. -/
 theorem restrictHistory_def {E : Type*} (φ : Set.Iic (0 : ℝ) → E) (h : ℝ) :
-    restrictHistory φ h = fun θ ↦ φ ⟨θ.1, θ.2.2⟩ := rfl
+    restrictHistory φ h = fun θ ↦ φ ⟨θ.1, θ.2.2⟩ := by rfl
 
 /-- Evaluation rule for `restrictHistory`. -/
 @[simp, grind =]
 theorem restrictHistory_apply {E : Type*} (φ : Set.Iic (0 : ℝ) → E) (h : ℝ)
-    (θ : Set.Icc (-h) 0) : restrictHistory φ h θ = φ ⟨θ.1, θ.2.2⟩ := rfl
+    (θ : Set.Icc (-h) 0) : restrictHistory φ h θ = φ ⟨θ.1, θ.2.2⟩ := by rfl
 
 /-- Restricting `historyInfty y t` to $[-h, 0]$ recovers `historySegment y t h`. -/
 @[simp, grind =]
 theorem restrictHistory_historyInfty {E : Type*} (y : ℝ → E) (t h : ℝ) :
-    restrictHistory (historyInfty y t) h = historySegment y t h := rfl
+    restrictHistory (historyInfty y t) h = historySegment y t h := by rfl
 
 /-- Continuous-map packaging of the finite-horizon history segment `historySegment y t h` when
 `y` is continuous. -/
+@[nolint defsWithUnderscore]
 def historyContinuousMap {E : Type*} [TopologicalSpace E] {y : ℝ → E}
     (hy : Continuous y) (t h : ℝ) : C(Set.Icc (-h) 0, E) where
   toFun := historySegment y t h
@@ -418,19 +429,19 @@ def historyContinuousMap {E : Type*} [TopologicalSpace E] {y : ℝ → E}
 theorem historyContinuousMap_def {E : Type*} [TopologicalSpace E] {y : ℝ → E}
     (hy : Continuous y) (t h : ℝ) :
     historyContinuousMap hy t h =
-      ⟨historySegment y t h, hy.comp (continuous_const.add continuous_subtype_val)⟩ :=
+      ⟨historySegment y t h, hy.comp (continuous_const.add continuous_subtype_val)⟩ := by
   rfl
 
 /-- Evaluation rule for `historyContinuousMap`. -/
 @[simp, grind =]
 theorem historyContinuousMap_apply {E : Type*} [TopologicalSpace E] {y : ℝ → E}
     (hy : Continuous y) (t h : ℝ) (θ : Set.Icc (-h) 0) :
-    historyContinuousMap hy t h θ = y (t + θ.1) := rfl
+    historyContinuousMap hy t h θ = y (t + θ.1) := by rfl
 
 /-- Underlying function coercion of `historyContinuousMap` equals `historySegment`. -/
 theorem coe_historyContinuousMap {E : Type*} [TopologicalSpace E] {y : ℝ → E}
     (hy : Continuous y) (t h : ℝ) :
-    ⇑(historyContinuousMap hy t h) = historySegment y t h := rfl
+    ⇑(historyContinuousMap hy t h) = historySegment y t h := by rfl
 
 end HistoryOperators
 
@@ -439,6 +450,7 @@ section AdmissibleHistories
 /-- The infinite-horizon admissible history set $\mathcal{H}_\infty$ consisting of functions
 $\phi : (-\infty, 0] \to \mathbb{R}^m$ realized as $b(u(\cdot))$ along a trajectory $u$
 remaining in $K$ on $(-\infty, 0]$. -/
+@[expose, nolint defsWithUnderscore]
 def admissibleHistoriesInfty {n m : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
@@ -455,7 +467,7 @@ theorem admissibleHistoriesInfty_def {n m : ℕ}
     admissibleHistoriesInfty f b K =
       {φ | ∃ u : ℝ → EuclideanSpace ℝ (Fin n),
         IsTrajectory f u ∧ (∀ t ≤ (0 : ℝ), u t ∈ K) ∧
-          ∀ θ : Set.Iic (0 : ℝ), φ θ = b (u θ.1)} := rfl
+          ∀ θ : Set.Iic (0 : ℝ), φ θ = b (u θ.1)} := by rfl
 
 /-- Membership characterization for `admissibleHistoriesInfty`. -/
 @[simp, grind =]
@@ -471,6 +483,7 @@ theorem mem_admissibleHistoriesInfty_iff {n m : ℕ}
 
 /-- The finite-horizon admissible history set $\mathcal{H}_h$ obtained by restricting
 $\mathcal{H}_\infty$ to $[-h, 0]$. -/
+@[nolint defsWithUnderscore]
 def admissibleHistories {n m : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
@@ -484,7 +497,7 @@ theorem admissibleHistories_def {n m : ℕ}
     (b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (K : Set (EuclideanSpace ℝ (Fin n))) (h : ℝ) :
     admissibleHistories f b K h =
-      {ψ | ∃ φ ∈ admissibleHistoriesInfty f b K, restrictHistory φ h = ψ} := rfl
+      {ψ | ∃ φ ∈ admissibleHistoriesInfty f b K, restrictHistory φ h = ψ} := by rfl
 
 /-- Membership characterization for `admissibleHistories`. -/
 @[simp, grind =]
@@ -601,23 +614,24 @@ end AdmissibleHistories
 section HarmonicBenchmark
 
 /-- Planar harmonic rotation vector field $(u_0, u_1) \mapsto (-u_1, u_0)$ on $\mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def harmonicRotationVec (u : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-u 1, u 0]
 
 /-- Unfolding identity for `harmonicRotationVec`. -/
 theorem harmonicRotationVec_def (u : EuclideanSpace ℝ (Fin 2)) :
-    harmonicRotationVec u = WithLp.toLp 2 ![-u 1, u 0] := rfl
+    harmonicRotationVec u = WithLp.toLp 2 ![-u 1, u 0] := by rfl
 
 /-- First coordinate of `harmonicRotationVec u`. -/
 @[simp, grind =]
 theorem harmonicRotationVec_zero (u : EuclideanSpace ℝ (Fin 2)) :
-    harmonicRotationVec u 0 = -u 1 := rfl
+    harmonicRotationVec u 0 = -u 1 := by rfl
 
 /-- Second coordinate of `harmonicRotationVec u`. -/
 @[simp, grind =]
 theorem harmonicRotationVec_one (u : EuclideanSpace ℝ (Fin 2)) :
-    harmonicRotationVec u 1 = u 0 := rfl
+    harmonicRotationVec u 1 = u 0 := by rfl
 
 /-- The planar harmonic rotation field is everywhere orthogonal to the position vector. -/
 theorem inner_harmonicRotationVec_eq_zero (u : EuclideanSpace ℝ (Fin 2)) :
@@ -656,20 +670,21 @@ theorem isForwardInvariant_harmonicRotationVec_unitDisk :
     norm_const_of_isTrajectory_harmonicRotationVec hu t₀ t] using ht₀
 
 /-- The periodic circular trajectory $t \mapsto (\cos t, \sin t)$ on $\mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def harmonicCosSin (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![Real.cos t, Real.sin t]
 
 /-- Unfolding identity for `harmonicCosSin`. -/
 theorem harmonicCosSin_def (t : ℝ) :
-    harmonicCosSin t = WithLp.toLp 2 ![Real.cos t, Real.sin t] := rfl
+    harmonicCosSin t = WithLp.toLp 2 ![Real.cos t, Real.sin t] := by rfl
 
 /-- First coordinate of `harmonicCosSin t`. -/
 @[simp, grind =]
-theorem harmonicCosSin_zero (t : ℝ) : harmonicCosSin t 0 = Real.cos t := rfl
+theorem harmonicCosSin_zero (t : ℝ) : harmonicCosSin t 0 = Real.cos t := by rfl
 
 /-- Second coordinate of `harmonicCosSin t`. -/
 @[simp, grind =]
-theorem harmonicCosSin_one (t : ℝ) : harmonicCosSin t 1 = Real.sin t := rfl
+theorem harmonicCosSin_one (t : ℝ) : harmonicCosSin t 1 = Real.sin t := by rfl
 
 /-- Periodicity of `harmonicCosSin` with period $2\pi$. -/
 theorem harmonicCosSin_periodic (t : ℝ) :
@@ -706,6 +721,7 @@ theorem harmonicCosSin_mem_unitDisk (t : ℝ) :
 
 /-- First-coordinate observable $\mathbb{R}^2 \to \mathbb{R}^1$ used to exhibit non-constant
 admissible histories for planar harmonic rotation. -/
+@[nolint defsWithUnderscore]
 noncomputable def harmonicFirstCoordObservable (u : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 ![componentObservable 0 u]

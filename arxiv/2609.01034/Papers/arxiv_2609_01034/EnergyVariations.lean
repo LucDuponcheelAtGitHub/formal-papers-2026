@@ -36,17 +36,20 @@ of Gradient Descent on the Edge of Stability: A Perturbative Derivation of the C
 * `IsMultiscaleExpansion3.toIsMultiscaleExpansion2`,
   `rhs_minimal_multiscaleApprox3_isLittleO`, `IsMultiscaleExpansion3.minimal_order_three_eq`:
   coercion to second order and order-$\varepsilon^{3/2}$ gradient/coordinate equations.
-* `minimal_order_one_eos_profile`, `minimal_order_three_sec_a` (`eq:aux-a`),
-  `minimal_order_three_sec_y` (`eq:aux-y`): edge-of-stability profiles and secular equations.
+* `minimal_order_one_eos_profile`, `minimal_order_three_sec_a` (Eq. (A.1)),
+  `minimal_order_three_sec_y` (Eq. (A.3)): edge-of-stability profiles and secular equations.
 * `minimalSelfStab_periodAverage_{a_sq,y_sq_mul_a_sq,a_pow_four}`, `result_energy_variations`
   (`Result 4.4`): $\partial_{t_3} E = \eta^2 (2 - 9 \zeta^2) \langle y_1^2 \rangle_{t_2}$.
 * `isMultiscaleExpansion3_minimalEoSWitness`, `exists_nontrivial_minimalSelfStab_periodic`:
   non-vacuity witnesses at the edge of stability with $\langle y_1^2 \rangle_{t_2} > 0$.
 
-## Source correspondence & errata
+## Source correspondence & Formalization Notes
 
-`notes.tex`, Section 4.3 (`\label{sec:energy}`, lines 404--451)
-and Appendix A (`\label{sec:proof-energy-variations}`, lines 615--745). Errata: none.
+* `notes.tex`, Section 4.3 (lines 404--451) and Appendix A (lines 615--745).
+* `result_energy_variations` formalizes `Result 4.4` (`notes.tex:413-420`) over
+  `IsMultiscaleExpansion3` and the neighborhood edge-of-stability hypothesis
+  $\eta y_0(s_3) = 2$ on $\mathcal{N}(t_3)$, ensuring $\partial_{t_3} E(t_3)$ is well-defined along
+  the edge-of-stability phase.
 -/
 
 public section
@@ -598,7 +601,7 @@ theorem minimal_order_one_eos_profile {ζ η : ℝ} (hη : 0 < η)
   have hcore := minimal_eos_core hη he hx₀ (minimal_eos hη he hx₀ hy₀_le heos).2.1 heos
   exact ⟨hcore.1, hcore.2.2.2.2.2.1, hcore.2.2.2.2.2.2⟩
 
-/-! ### 4. Order-$\varepsilon^{3/2}$ Secular Equations `eq:aux-a` and `eq:aux-y` -/
+/-! ### 4. Order-$\varepsilon^{3/2}$ Secular Equations Eq. (A.1) and Eq. (A.3) -/
 
 private theorem minimal_order_three_eq_clm {ζ η : ℝ}
     {z₀ z₁ z₂ z₃ : ℕ → ℝ → ℝ → ValleySpace ℝ ℝ}
@@ -654,7 +657,7 @@ private theorem minimal_order_three_eq_clm {ζ η : ℝ}
   rwa [h_p2_p2z₁, h_p2_p2dz₁, show L (discreteDiff (fun m ↦ z₃ m t₂ t₃) k) =
     discreteDiff (fun m ↦ L (z₃ m t₂ t₃)) k from by simp [discreteDiff_apply]] at h3
 
-/-- Order-$\varepsilon^{3/2}$ non-secularity equation `eq:aux-a` (`notes.tex:678-682`):
+/-- Order-$\varepsilon^{3/2}$ non-secularity equation Eq. (A.1) (`notes.tex:678-682`):
 $\partial_{t_2} a_2 + \partial_{t_3} a_1 + \tfrac{1}{2}\partial_{t_2}^2 a_1 =
 -\eta^2 \tfrac{3}{2} \zeta a_1 (\tfrac{3}{2} \zeta a_1^2 - 1) + \eta (a_1 y_2 + a_2 y_1)$. -/
 theorem minimal_order_three_sec_a {ζ η : ℝ} (hη : 0 < η)
@@ -751,7 +754,7 @@ theorem minimal_order_three_sec_a {ζ η : ℝ} (hη : 0 < η)
     η * (a₁ t₂ t₃ * y₂p t₂ t₃ + a₂ t₂ t₃ * y₁p t₂ t₃)
   linarith
 
-/-- Order-$\varepsilon^{3/2}$ non-secularity equation `eq:aux-y` (`notes.tex:692-695`):
+/-- Order-$\varepsilon^{3/2}$ non-secularity equation Eq. (A.3) (`notes.tex:692-695`):
 $\partial_{t_2} y_2 + \partial_{t_3} y_1 + \tfrac{1}{2}\partial_{t_2}^2 y_1 = -\eta a_1 a_2$. -/
 theorem minimal_order_three_sec_y {ζ η : ℝ} (hη : 0 < η)
     {z₀ z₁ z₂ z₃ : ℕ → ℝ → ℝ → ValleySpace ℝ ℝ}
@@ -829,7 +832,7 @@ private theorem periodAverage_sub_cont {T : ℝ} {φ ψ : ℝ → ℝ}
   periodAverage_sub (hφ.intervalIntegrable 0 T) (hψ.intervalIntegrable 0 T)
 
 /-- Period-average identity $\langle a_1^2 \rangle_{t_2} = 2$ on any periodic solution of
-`eq:self-stab-minimal` (`notes.tex:727-731`). -/
+Eq. (4.4) (`notes.tex:727-731`). -/
 theorem minimalSelfStab_periodAverage_a_sq {η T : ℝ} (hη : η ≠ 0) (hT : 0 < T)
     {a₁ y₁ : ℝ → ℝ} (hper_y : Function.Periodic y₁ T)
     (ha : ∀ t₂ : ℝ, HasDerivAt a₁ (η * a₁ t₂ * y₁ t₂) t₂)
@@ -845,7 +848,7 @@ theorem minimalSelfStab_periodAverage_a_sq {η T : ℝ} (hη : η ≠ 0) (hT : 0
     periodAverage_const hT 1, hhalf] at havg0; linarith [(mul_eq_zero.mp havg0).resolve_left hη]
 
 /-- Period-average identity $\langle y_1^2 a_1^2 \rangle_{t_2} = 2 \langle y_1^2 \rangle_{t_2}$ on
-any periodic solution of `eq:self-stab-minimal` (`notes.tex:731-735`). -/
+any periodic solution of Eq. (4.4) (`notes.tex:731-735`). -/
 theorem minimalSelfStab_periodAverage_y_sq_mul_a_sq {η T : ℝ} (hη : η ≠ 0)
     {a₁ y₁ : ℝ → ℝ} (hper_y : Function.Periodic y₁ T)
     (ha : ∀ t₂ : ℝ, HasDerivAt a₁ (η * a₁ t₂ * y₁ t₂) t₂)
@@ -863,7 +866,7 @@ theorem minimalSelfStab_periodAverage_y_sq_mul_a_sq {η T : ℝ} (hη : η ≠ 0
   linarith [(mul_eq_zero.mp havg0).resolve_left (mul_ne_zero (by norm_num) hη)]
 
 /-- Period-average identity $\langle a_1^4 \rangle_{t_2} = 4 + 8 \langle y_1^2 \rangle_{t_2}$ on
-any periodic solution of `eq:self-stab-minimal` (`notes.tex:735-740`). -/
+any periodic solution of Eq. (4.4) (`notes.tex:735-740`). -/
 theorem minimalSelfStab_periodAverage_a_pow_four {η T : ℝ} (hη : η ≠ 0) (hT : 0 < T)
     {a₁ y₁ : ℝ → ℝ} (hper_a : Function.Periodic a₁ T) (hper_y : Function.Periodic y₁ T)
     (ha : ∀ t₂ : ℝ, HasDerivAt a₁ (η * a₁ t₂ * y₁ t₂) t₂)
@@ -922,7 +925,7 @@ private theorem minimalSelfStab_a₀_ne_zero_of_periodic {η T : ℝ} (hη : 0 <
   linarith [minimalSelfStab_y_eq_of_a₀_zero ha₀ ha hy T,
     show y T = y 0 from by simpa using hper_y 0, mul_pos hη hT]
 
-/-- `Result 4.4` (`\label{result:energy-variations}`, `notes.tex:413-420`, Appendix A `696-744`)
+/-- `Result 4.4` (`notes.tex:413-420`, Appendix A `696-744`)
 expressed for any positive period `T` of $(a_1(\cdot, t_3), y_1(\cdot, t_3))$:
 $\partial_{t_3} E = \eta^2 (2 - 9\zeta^2) \langle y_1^2 \rangle_{t_2}$. -/
 theorem result_energy_variations_of_period {ζ η : ℝ} (hη : 0 < η)
@@ -1070,7 +1073,7 @@ theorem result_energy_variations_of_period {ζ η : ℝ} (hη : 0 < η)
     minimalSelfStab_periodAverage_a_pow_four hη.ne' hT hper_a hper_y ha₁_ode hy₁_ode] at havg0
   linarith
 
-/-- `Result 4.4` (`\label{result:energy-variations}`, `notes.tex:413-420`, Appendix A `696-744`):
+/-- `Result 4.4` (`notes.tex:413-420`, Appendix A `696-744`):
 for any third-order multiscale expansion at the edge of stability, $a_1(\cdot, t_3)$ never
 vanishes, is periodic with some period $T > 0$, and the slow-timescale derivative of the
 self-stabilization energy satisfies
@@ -1186,7 +1189,7 @@ theorem isMultiscaleExpansion3_minimalEoSWitness (ζ : ℝ) {η : ℝ} (hη : 0 
   · simp only [minimalEoSWitnessZ₁_apply, pow_zero, one_mul, valleyX_valleyPoint]
     exact (Real.sqrt_pos.mpr two_pos).ne'
 
-/-- For any $T$-periodic solution $(a_1, y_1)$ of `eq:self-stab-minimal` with $a_1(0) \ne 0$ and
+/-- For any $T$-periodic solution $(a_1, y_1)$ of Eq. (4.4) with $a_1(0) \ne 0$ and
 strictly non-minimal energy $E_{\min} < E(a_1(0), y_1(0))$, the period average
 $\langle y_1^2 \rangle_{t_2}$ is strictly positive. -/
 theorem periodAverage_sq_pos_of_minimalSelfStab {η T : ℝ} (hη : 0 < η) (hT : 0 < T)
@@ -1412,7 +1415,7 @@ private theorem minimalSelfStab_halfLine {η σ : ℝ} (hη : 0 < η) (hσ : |σ
       rw [← hΦt] at h_right; rw [← h_join, ← hΦt] at h_left
       exact ((h_left.union h_right).hasDerivAt (by simp [Set.Iic_union_Ici])).hasDerivWithinAt
 
-/-- Existence of a genuine non-constant periodic solution $(a_1, y_1)$ to `eq:self-stab-minimal`
+/-- Existence of a genuine non-constant periodic solution $(a_1, y_1)$ to Eq. (4.4)
 with initial state $(a_1(0), y_1(0)) = (\sqrt{2}, 1)$ and strictly positive period average
 $\langle y_1^2 \rangle_{t_2} > 0$, witnessing that the factor $\langle y_1^2 \rangle_{t_2}$ in
 `result_energy_variations` can be non-zero. -/

@@ -53,9 +53,9 @@ subgraph antisymmetry, we treat `k ≥ 2` in two cases:
 ## Source correspondence
 
 - `Vertex-Ramsey-ArXiv-v1.tex` (`arXiv:2610.03704v1`):
-  - Section 1, Theorem `\label{main}` (ordinary vertex-Ramsey half `ℛ^k(H₁) ≠ ℛ^k(H₂)`):
+  - Section 1, Theorem 1.1 (ordinary vertex-Ramsey half `ℛ^k(H₁) ≠ ℛ^k(H₂)`):
     `exists_fin_vertexRamsey_ne`, `vertexRamseyClass_ne`.
-  - Section 3 (`\label{proof-main}`, lines 201–209): `k = 1` reduction, distinct-order witness
+  - Section 3 (lines 201–209): `k = 1` reduction, distinct-order witness
     `K_{k(n - 1) + 1}` (`isVertexRamsey_top_fin`, `not_isVertexRamsey_top_fin_of_lt_card`), and
     equal-order join witness `H₂ ∨ K_{(k - 1)(n - 1)}` (`joinTopFin`,
     `isVertexRamsey_joinTopFin`, `not_isVertexRamsey_joinTopFin_of_not_isContained`).
@@ -123,6 +123,7 @@ end DistinctOrders
 section EqualOrdersJoin
 
 /-- Complete join `H ∨ K_m` of a simple graph `H` on `W` with the complete graph on `Fin m`. -/
+@[nolint defsWithUnderscore]
 def joinTopFin {W : Type*} (H : SimpleGraph W) (m : ℕ) : SimpleGraph (W ⊕ Fin m) :=
   H.completeJoin (⊤ : SimpleGraph (Fin m))
 

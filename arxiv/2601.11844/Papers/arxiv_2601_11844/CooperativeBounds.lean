@@ -17,29 +17,31 @@ import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Order.LiminfLimsup
 import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Papers.arxiv_2601_11844.PointToPointSDoF
 
 /-!
 # Converse NDT-SDoF Bridges, Closed-Form Bounds (Section IV-B), and Corollary 1
 
 Formalizes the converse bridges between Normalized Delivery Time and Sum Degrees of Freedom
-(completing Lemma 1, `\eqref{eq:DSDof}`, together with the non-cooperative
-sub-IVA converse bridge), the Section IV-B node DoF and total SDoF identities (`\eqref{eq:diff}`),
-Corollary 1 comparing `\eqref{eqn:achievable}` and `\eqref{eqn:split_converse}` for $\mathsf{K}
-\ge 5$, and the odd-`K` formula discrepancy at line 344 of `isit2026_ver7.tex`.
+(completing Lemma 1, Eq. (11), together with the non-cooperative sub-IVA converse bridge),
+the Section IV-B node DoF and total SDoF identities (`isit2026_ver7.tex:478–481`),
+Corollary 1 comparing Eq. (12) and Eq. (13) for $\mathsf{K} \ge 5$, and the odd-`K` formula
+discrepancy at line 344 of `isit2026_ver7.tex`.
 
 ## Main declarations
 
 - `div_le_combinatorialNDT_of_sdof_le`, `combinatorialNDT_eq_div_sdof`: converse direction and full
-  equality of Lemma 1 (`\label{lem:E}`, `\eqref{eq:DSDof}`):
+  equality of Lemma 1 (Eq. (11)):
   $\Delta(\mathsf{r}) = (1 - \mathsf{r}/\mathsf{K}) / \mathrm{SDoF}(\mathsf{r})$ for
-  $1 \le \mathsf{r} < \mathsf{K}$.
+  $1 \le \mathsf{r} < \mathsf{K}$, using `pos_sdof` (`PointToPointSDoF`) to discharge
+  $0 < \mathrm{SDoF}(\mathsf{r})$ unconditionally under `IsBoundedFadingLaw`.
 - `div_le_nonCoopCombinatorialNDT_of_nonCoopSDoF_le`: non-cooperative sub-IVA converse bridge
   $\Delta_{\mathrm{nc}}(\mathsf{r}) \ge (1 - \mathsf{r}/\mathsf{K}) / B_{\mathrm{nc}}$ whenever
   $\mathrm{SDoF}_{\mathrm{nc}}(\mathsf{r}) \le B_{\mathrm{nc}}$ (and every achievable non-coop
   NDT is bounded below).
 - `schemeNodeDoF`, `schemeSDoF`, `schemeNodeDoF_eq_binom_ratio`,
-  `one_sub_div_div_schemeSDoF_eq_achievableNDTBound`: Section IV-B node DoF (`\eqref{eq:diff}`),
-  total SDoF, and closed-form NDT identity for $\mathsf{K} \ge 5$.
+  `one_sub_div_div_schemeSDoF_eq_achievableNDTBound`: Section IV-B node DoF
+  (`isit2026_ver7.tex:478–481`), total SDoF, and closed-form NDT identity for $\mathsf{K} \ge 5$.
 - `achievableNDTBound_lt_nonCoopConverseNDTBound`: Corollary 1 for all $\mathsf{K} \ge 5$ and
   $\mathsf{r} = \lfloor (\mathsf{K} - 1) / 2 \rfloor$.
 - `oddKSimplifiedErratum`, `nonCoopConverseNDTBound_of_odd_halfLoad`,
@@ -50,25 +52,25 @@ Corollary 1 comparing `\eqref{eqn:achievable}` and `\eqref{eqn:split_converse}` 
 ## Source correspondence
 
 In `isit2026_ver7.tex` (`arXiv:2601.11844v1`):
-- Section II-A, Lemma 1 `\label{lem:E}`, `\eqref{eq:DSDof}` (lines 240–249):
+- Section II-A, Lemma 1, Eq. (11) (lines 240–249):
   `div_le_combinatorialNDT_of_sdof_le`, `combinatorialNDT_eq_div_sdof`.
 - Section III, Theorem 2 proof (lines 329–331):
   `div_le_nonCoopCombinatorialNDT_of_nonCoopSDoF_le`.
 - Section III, Corollary 1 (lines 333–347): `achievableNDTBound_lt_nonCoopConverseNDTBound`,
   `oddKSimplifiedErratum`, `nonCoopConverseNDTBound_of_odd_halfLoad`,
   `oddKSimplifiedErratum_lt_achievableNDTBound`, `oddKSimplifiedErratum_lt_nonCoopConverseNDTBound`.
-- Section IV-B, `\eqref{eq:diff}` (lines 471–487): `schemeNodeDoF`,
+- Section IV-B, node DoF equations (`isit2026_ver7.tex:471–487`): `schemeNodeDoF`,
   `schemeNodeDoF_eq_binom_ratio`, `schemeSDoF`,
   `one_sub_div_div_schemeSDoF_eq_achievableNDTBound`.
 
 ## Formalization Notes
 
-- Section III, line 344: for odd $\mathsf{K}$, evaluating `\eqref{eqn:split_converse}` at
+- Section III, line 344: for odd $\mathsf{K}$, evaluating Eq. (13) at
   $\mathsf{r} = (\mathsf{K}-1)/2$ yields $\frac{1}{\mathsf{K}}(1 - \frac{\mathsf{r}}{\mathsf{K}})
   \cdot \frac{\mathsf{K}}{\mathsf{K}-1}$ (`nonCoopConverseNDTBound_of_odd_halfLoad`), whereas line
   344 writes $\frac{1}{\mathsf{K}(\mathsf{K}-1)}(1 - \frac{\mathsf{r}}{\mathsf{K}})$
   (`oddKSimplifiedErratum`), omitting a factor of $\mathsf{K}$ and making the stated expression
-  smaller than `\eqref{eqn:achievable}` (`oddKSimplifiedErratum_lt_achievableNDTBound`).
+  smaller than Eq. (12) (`oddKSimplifiedErratum_lt_achievableNDTBound`).
 -/
 
 public section
@@ -689,13 +691,14 @@ theorem div_le_combinatorialNDT_of_sdof_le {K r H_max : ℕ} (hr1 : 1 ≤ r) (hr
   rw [combinatorialNDT_def]
   exact le_csInf hne hforall
 
-/-- **Lemma 1 (`\label{lem:E}`, eq. `\eqref{eq:DSDof}`)**: under $1 \le \mathsf{r} < \mathsf{K}$,
-bounded fading `IsBoundedFadingLaw H_max μ`, and $\mathrm{SDoF}(\mathsf{r}) > 0$,
+/-- **Lemma 1 (Eq. (11), `isit2026_ver7.tex:242–249`)**: under $1 \le \mathsf{r} < \mathsf{K}$
+and bounded fading `IsBoundedFadingLaw H_max μ`,
 $$\Delta(\mathsf{r}) = \left(1 - \frac{\mathsf{r}}{\mathsf{K}}\right)
 \frac{1}{\mathrm{SDoF}(\mathsf{r})}.$$ -/
 theorem combinatorialNDT_eq_div_sdof {K r H_max : ℕ} (hr1 : 1 ≤ r) (hrK : r < K)
-    {μ : Measure ℝ} (hμ : IsBoundedFadingLaw H_max μ) (hsdof : 0 < sdof K r μ) :
+    {μ : Measure ℝ} (hμ : IsBoundedFadingLaw H_max μ) :
     combinatorialNDT K r μ = (1 - (r : ℝ) / (K : ℝ)) / sdof K r μ := by
+  have hsdof : 0 < sdof K r μ := pos_sdof hr1 hrK hμ
   have h_ach := combinatorialNDT_le_div_of_le_sdof hr1 hrK hμ hsdof le_rfl
   have h_conv := div_le_combinatorialNDT_of_sdof_le hr1 hrK hμ hsdof le_rfl
   exact le_antisymm h_ach.2 (h_conv.2 h_ach.1)
@@ -933,10 +936,10 @@ theorem div_le_nonCoopCombinatorialNDT_of_nonCoopSDoF_le {K r H_max : ℕ} (hr1 
   rw [nonCoopCombinatorialNDT_def]
   exact le_csInf hne hforall
 
-/-! ### 2. Section IV-B Node DoF & SDoF Identities (`\eqref{eq:diff}`) -/
+/-! ### 2. Section IV-B Node DoF & SDoF Identities (`isit2026_ver7.tex:478–481`) -/
 
 /-- Closed-form per-node Degrees of Freedom achieved by the cyclic IA & ZF scheme in Section IV-B
-(`\eqref{eq:diff}`) for $\mathsf{r} = \lfloor (\mathsf{K} - 1) / 2 \rfloor$:
+(`isit2026_ver7.tex:478–481`) for $\mathsf{r} = \lfloor (\mathsf{K} - 1) / 2 \rfloor$:
 $\frac{(\mathsf{K} - 2)^2}{(\mathsf{K} - 2)^2 + 4}$ when $\mathsf{K}$ is even and
 $\frac{(\mathsf{K} - 1)(\mathsf{K} - 2)}{(\mathsf{K} - 1)(\mathsf{K} - 2) + 1}$ when
 $\mathsf{K}$ is odd. -/
@@ -962,10 +965,10 @@ def schemeSDoF (K : ℕ) : ℝ :=
 
 lemma schemeSDoF_def (K : ℕ) : schemeSDoF K = (K : ℝ) * schemeNodeDoF K := by rfl
 
-/-- Exact Section IV-B binomial ratio derivation (`\eqref{eq:diff}`) for all $\mathsf{K} \ge 5$,
-where $\mathsf{r} = \lfloor (\mathsf{K} - 1) / 2 \rfloor$, $\mathsf{c} = \mathsf{r}$ for even
-$\mathsf{K}$ and $\mathsf{c} = \mathsf{K} - 2$ for odd $\mathsf{K}$, and the desired-vs-interfering
-matrix counts are $\binom{\mathsf{K}-1}{\mathsf{K}-2\mathsf{r}}$ and
+/-- Exact Section IV-B binomial ratio derivation (`isit2026_ver7.tex:471–487`) for all
+$\mathsf{K} \ge 5$, where $\mathsf{r} = \lfloor (\mathsf{K} - 1) / 2 \rfloor$, $\mathsf{c} =
+\mathsf{r}$ for even $\mathsf{K}$ and $\mathsf{c} = \mathsf{K} - 2$ for odd $\mathsf{K}$, and the
+desired-vs-interfering matrix counts are $\binom{\mathsf{K}-1}{\mathsf{K}-2\mathsf{r}}$ and
 $\binom{\mathsf{K}-1}{\mathsf{K}-2\mathsf{r}-1}$. -/
 theorem schemeNodeDoF_eq_binom_ratio {K : ℕ} (hK : 5 ≤ K) :
     let r := halfLoad K
@@ -1049,8 +1052,8 @@ theorem schemeNodeDoF_eq_binom_ratio {K : ℕ} (hK : 5 ≤ K) :
 
 /-- Algebraic equivalence connecting `schemeSDoF K` to the closed-form upper bound
 `achievableNDTBound K (halfLoad K)` for all $\mathsf{K} \ge 5$:
-$(1 - \mathsf{r} / \mathsf{K}) / \mathrm{SDoF}_{\mathrm{scheme}}(\mathsf{K}) =
-\text{\eqref{eqn:achievable}}$. -/
+$(1 - \mathsf{r} / \mathsf{K}) / \mathrm{SDoF}_{\mathrm{scheme}}(\mathsf{K})$ equals
+Eq. (12). -/
 theorem one_sub_div_div_schemeSDoF_eq_achievableNDTBound {K : ℕ} (hK : 5 ≤ K) :
     (1 - (halfLoad K : ℝ) / (K : ℝ)) / schemeSDoF K =
       achievableNDTBound K (halfLoad K) := by
@@ -1066,12 +1069,11 @@ theorem one_sub_div_div_schemeSDoF_eq_achievableNDTBound {K : ℕ} (hK : 5 ≤ K
     have hKm2 : (K : ℝ) - 2 ≠ 0 := by linarith
     field_simp [hKne, hKm1, hKm2]
 
-/-! ### 3. Corollary 1 (`\eqref{eqn:achievable} < \eqref{eqn:split_converse}`), Line 344 Erratum -/
+/-! ### 3. Corollary 1 (Eq. (12) < Eq. (13)), Line 344 Note -/
 
-/-- **Corollary 1** (`isit2026_ver7.tex:333-347`): for every $\mathsf{K} \ge 5$ and
+/-- **Corollary 1** (`isit2026_ver7.tex:333–347`): for every $\mathsf{K} \ge 5$ and
 $\mathsf{r} = \lfloor (\mathsf{K} - 1) / 2 \rfloor$, the closed-form cooperative IA & ZF bound
-`\eqref{eqn:achievable}` is strictly smaller than the non-cooperative converse lower bound
-`\eqref{eqn:split_converse}`. -/
+Eq. (12) is strictly smaller than the non-cooperative converse lower bound Eq. (13). -/
 theorem achievableNDTBound_lt_nonCoopConverseNDTBound {K : ℕ} (hK : 5 ≤ K) :
     achievableNDTBound K (halfLoad K) < nonCoopConverseNDTBound K (halfLoad K) := by
   have hKR : (5 : ℝ) ≤ K := by exact_mod_cast hK
@@ -1172,7 +1174,7 @@ lemma oddKSimplifiedErratum_def (K r : ℕ) :
     oddKSimplifiedErratum K r = (1 / ((K : ℝ) * ((K : ℝ) - 1))) * (1 - (r : ℝ) / (K : ℝ)) := by
   rfl
 
-/-- Exact evaluation of `\eqref{eqn:split_converse}` for odd $\mathsf{K}$ and
+/-- Exact evaluation of Eq. (13) for odd $\mathsf{K}$ and
 $\mathsf{r} = \lfloor (\mathsf{K} - 1) / 2 \rfloor = (\mathsf{K} - 1) / 2$:
 $$\frac{1}{\mathsf{K}}\left(1 - \frac{\mathsf{r}}{\mathsf{K}}\right) \cdot
 \frac{\mathsf{K}}{\mathsf{K} - 1},$$
@@ -1195,8 +1197,8 @@ theorem nonCoopConverseNDTBound_of_odd_halfLoad {K : ℕ} (hK : 3 ≤ K) (hodd :
   ring
 
 /-- The literal expression printed at line 344 of `isit2026_ver7.tex` is strictly smaller than
-the achievable cooperative bound `\eqref{eqn:achievable}` for every odd $\mathsf{K} \ge 3$ (and
-strictly smaller than `\eqref{eqn:split_converse}` itself). -/
+the achievable cooperative bound Eq. (12) for every odd $\mathsf{K} \ge 3$ (and
+strictly smaller than Eq. (13) itself). -/
 theorem oddKSimplifiedErratum_lt_achievableNDTBound {K : ℕ} (hK : 3 ≤ K) (hodd : Odd K) :
     oddKSimplifiedErratum K (halfLoad K) < achievableNDTBound K (halfLoad K) := by
   have hKR : (3 : ℝ) ≤ K := by exact_mod_cast hK

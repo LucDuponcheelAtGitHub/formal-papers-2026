@@ -11,35 +11,37 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2601_00284.InnovationKernels
 public import Papers.arxiv_2601_00284.NetworkEstimators
-public import Papers.arxiv_2601_00284.SpectralFiltering
+public import Papers.arxiv_2601_00284.SimulationModels
+public import Papers.arxiv_2601_00284.SpectralClasses
+
+import Papers.arxiv_2601_00284.InnovationKernels
+import Papers.arxiv_2601_00284.SpectralFiltering
 
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 
 /-!
-# Assumption 4, Lag-Window Spectral Kernels, and Lemma 5
+# Assumption 3.3, Lag-Window Spectral Kernels, and Lemma C.2
 
-This module formalizes Assumption 4, lag-window spectral kernels and operators,
-latent score rescaling, second-moment stationarity, and Lemma 5 (,
-`\eqref{e:MLh}`) from Section 3 and Appendix C of Neda Mohammadi, Soham Sarkar, and Piotr
-Kokoszka, *"Deep learning estimation of the spectral density of functional time series on large
-domains"* (`arXiv:2601.00284v1`):
+This module formalizes Assumption 3.3, lag-window spectral kernels and operators,
+latent score rescaling, second-moment stationarity, and Lemma C.2 from Section 3 and Appendix C
+of Neda Mohammadi, Soham Sarkar, and Piotr Kokoszka, *"Deep learning estimation of the spectral
+density of functional time series on large domains"* (`arXiv:2601.00284v1`):
 
-1. **Assumption 4 and lag-window spectral kernels**: `IsPaperLagWindowKernel`,
+1. **Assumption 3.3 and lag-window spectral kernels**: `IsPaperLagWindowKernel`,
    `HasLagWindowDecay`, `IsAdmissibleBandwidthSeq`, normalized `lagWindowSpectralKernel` /
    `lagWindowSpectralOp`, literal unnormalized `literalLagWindowSumKernel` /
    `literalLagWindowSumOp`, and latent score rescaling `NeuralFieldProcess.scaleScores`.
-2. **Lemma 5 (, `\eqref{e:MLh}`)**: uniform-in-lag Hilbert-Schmidt
+2. **Lemma C.2**: uniform-in-lag Hilbert-Schmidt
    autocovariance convergence `sup_{h : Z} ‖C_h^{X~} - C_h^X‖_S^2 -> 0`, including the
-   real-valued Remark 1 specialization.
+   real-valued Remark 3.1 specialization.
 
 ## Source correspondence
 
-* `spectral_NN.tex` (, lines 673-679;
-   / `\eqref{e:MLh}`, lines 1710-1766; , lines 616-628).
+* `spectral_NN.tex` (Assumption 3.3, lines 673–679;
+  Lemma C.2, lines 1710–1766; Remark 3.1, lines 616–628).
 
 ## Formalization Notes
 
@@ -64,7 +66,7 @@ section AssumptionFourSection
 variable {d : ℕ} {Q : Set (EuclideanDomain d)} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
 /-- Admissibility predicate identifying the three paper lag-window kernels (Truncated, Bartlett,
-Parzen; ). -/
+Parzen; Assumption 3.3). -/
 def IsPaperLagWindowKernel (ω : ℝ → ℝ) : Prop :=
   ω = truncKernel ∨ ω = bartlettKernel ∨ ω = parzenKernel
 
@@ -89,7 +91,7 @@ theorem norm_le_one_of_isPaperLagWindowKernel {ω : ℝ → ℝ} (hω : IsPaperL
   · exact norm_bartlettKernel_le_one s
   · exact norm_parzenKernel_le_one s
 
-/-- **Assumption 4 kernel & decay condition (, lines 673-677)**: $\omega$ is
+/-- **Assumption 3.3 kernel & decay condition (`spectral_NN.tex`, lines 673–677)**: $\omega$ is
 Truncated, Bartlett, or Parzen, and when Bartlett or Parzen is used,
 $\sum_{h \in \mathbb{Z}} |h|^{\alpha} \|C_h^X\|_{\mathcal{S}} < \infty$ for some
 $\alpha \in (0, 1]$. -/
@@ -99,13 +101,11 @@ def HasLagWindowDecay (ω : ℝ → ℝ) (P : L2QProcess Q Ω μ) : Prop :=
       ∃ α ∈ Set.Ioc (0 : ℝ) 1,
         Summable fun h : ℤ ↦ (h.natAbs : ℝ) ^ α * (autocovOp P h).hilbertSchmidtNorm)
 
-@[simp]
 theorem hasLagWindowDecay_iff (ω : ℝ → ℝ) (P : L2QProcess Q Ω μ) :
     HasLagWindowDecay ω P ↔ IsPaperLagWindowKernel ω ∧
       ((ω = bartlettKernel ∨ ω = parzenKernel) →
         ∃ α ∈ Set.Ioc (0 : ℝ) 1,
-          Summable fun h : ℤ ↦ (h.natAbs : ℝ) ^ α * (autocovOp P h).hilbertSchmidtNorm) :=
-  Iff.rfl
+          Summable fun h : ℤ ↦ (h.natAbs : ℝ) ^ α * (autocovOp P h).hilbertSchmidtNorm) := by rfl
 
 private theorem bartlettKernel_ne_truncKernel : bartlettKernel ≠ truncKernel := fun h ↦ by
   have h1 := congrFun h 1
@@ -136,12 +136,11 @@ theorem hasLagWindowDecay_far1Process (Z : L2QProcess Q Ω μ) (hZ : IsWhiteNois
   ⟨isPaperLagWindowKernel_lagWindowKernel k, fun _ ↦ ⟨1, ⟨zero_lt_one, le_rfl⟩,
     summable_rpow_natAbs_mul_hilbertSchmidtNorm_far1Process Z hZ hγ zero_le_one⟩⟩
 
-/-- **Assumption 4 bandwidth asymptotics (, line 678)**: $q_N \to \infty$ and
+/-- **Assumption 3.3 bandwidth asymptotics (`spectral_NN.tex`, line 678)**: $q_N \to \infty$ and
 $q_N / N \to 0$ as $N \to \infty$. -/
 def IsAdmissibleBandwidthSeq (q : ℕ → ℕ) : Prop :=
   Tendsto q atTop atTop ∧ Tendsto (fun N : ℕ ↦ (q N : ℝ) / (N : ℝ)) atTop (nhds 0)
 
-@[simp]
 theorem isAdmissibleBandwidthSeq_iff (q : ℕ → ℕ) :
     IsAdmissibleBandwidthSeq q ↔
       Tendsto q atTop atTop ∧ Tendsto (fun N : ℕ ↦ (q N : ℝ) / (N : ℝ)) atTop (nhds 0) :=
@@ -169,7 +168,7 @@ theorem lagWindowSpectralOp_def (ω : ℝ → ℝ) (q : ℕ) (P : L2QProcess Q �
 theorem hilbertSchmidtNorm_lagWindowSpectralOp (ω : ℝ → ℝ) (q : ℕ) (P : L2QProcess Q Ω μ)
     (θ : ℝ) : (lagWindowSpectralOp ω q P θ).hilbertSchmidtNorm =
       ‖lagWindowSpectralKernel ω q P θ‖ := by
-  rw [lagWindowSpectralOp_def, hilbertSchmidtNorm_kernelCLM]
+  rw [lagWindowSpectralOp_def ω q P θ, hilbertSchmidtNorm_kernelCLM]
 
 theorem continuous_lagWindowSpectralKernel (ω : ℝ → ℝ) (q : ℕ) (P : L2QProcess Q Ω μ) :
     Continuous (lagWindowSpectralKernel ω q P) := by
@@ -181,8 +180,8 @@ theorem continuous_lagWindowSpectralKernel (ω : ℝ → ℝ) (q : ℕ) (P : L2Q
     fun_prop
   fun_prop
 
-/-- Literal unnormalized lag-window spectral kernel sum written in Theorem 3
-and Remark 2:
+/-- Literal unnormalized lag-window spectral kernel sum written in Theorem 3.3
+and Remark 3.2:
 $\sum_{|h| \le q} \omega(h/q) e^{-\mi h \theta} c_h^P$. -/
 noncomputable def literalLagWindowSumKernel (ω : ℝ → ℝ) (q : ℕ) (P : L2QProcess Q Ω μ)
     (θ : ℝ) : L2QQ Q :=
@@ -195,7 +194,7 @@ theorem literalLagWindowSumKernel_def (ω : ℝ → ℝ) (q : ℕ) (P : L2QProce
       ∑ h ∈ Finset.Icc (-(q : ℤ)) q, ((ω ((h : ℝ) / q) : ℝ) : ℂ) •
         (Complex.exp (-((h : ℂ) * (θ : ℂ) * Complex.I)) • autocovKernel P h) := by rfl
 
-/-- Literal unnormalized lag-window spectral operator written in Theorem 3:
+/-- Literal unnormalized lag-window spectral operator written in Theorem 3.3:
 $\sum_{|h| \le q} \omega(h/q) C_h^P \exp(-\mi h \theta)$. -/
 noncomputable def literalLagWindowSumOp (ω : ℝ → ℝ) (q : ℕ) (P : L2QProcess Q Ω μ)
     (θ : ℝ) : L2Q Q →L[ℂ] L2Q Q :=
@@ -208,7 +207,7 @@ theorem literalLagWindowSumOp_def (ω : ℝ → ℝ) (q : ℕ) (P : L2QProcess Q
 theorem hilbertSchmidtNorm_literalLagWindowSumOp (ω : ℝ → ℝ) (q : ℕ) (P : L2QProcess Q Ω μ)
     (θ : ℝ) : (literalLagWindowSumOp ω q P θ).hilbertSchmidtNorm =
       ‖literalLagWindowSumKernel ω q P θ‖ := by
-  rw [literalLagWindowSumOp_def, hilbertSchmidtNorm_kernelCLM]
+  rw [literalLagWindowSumOp_def ω q P θ, hilbertSchmidtNorm_kernelCLM]
 
 theorem continuous_literalLagWindowSumKernel (ω : ℝ → ℝ) (q : ℕ) (P : L2QProcess Q Ω μ) :
     Continuous (literalLagWindowSumKernel ω q P) := by
@@ -222,7 +221,7 @@ theorem lagWindowSpectralKernel_eq_inv_two_pi_smul_literal (ω : ℝ → ℝ) (q
     (P : L2QProcess Q Ω μ) (θ : ℝ) :
     lagWindowSpectralKernel ω q P θ =
       ((2 * Real.pi : ℝ) : ℂ)⁻¹ • literalLagWindowSumKernel ω q P θ := by
-  rw [lagWindowSpectralKernel_def, literalLagWindowSumKernel_def, Finset.smul_sum]
+  rw [lagWindowSpectralKernel_def ω q P θ, literalLagWindowSumKernel_def ω q P θ, Finset.smul_sum]
   exact Finset.sum_congr rfl fun h _ ↦ by
     rw [smul_smul, smul_smul, tildeWeight_def]; congr 1; push_cast; ring
 
@@ -230,7 +229,7 @@ theorem literalLagWindowSumKernel_eq_two_pi_smul_lagWindow (ω : ℝ → ℝ) (q
     (P : L2QProcess Q Ω μ) (θ : ℝ) :
     literalLagWindowSumKernel ω q P θ =
       ((2 * Real.pi : ℝ) : ℂ) • lagWindowSpectralKernel ω q P θ := by
-  rw [lagWindowSpectralKernel_eq_inv_two_pi_smul_literal, smul_smul,
+  rw [lagWindowSpectralKernel_eq_inv_two_pi_smul_literal ω q P θ, smul_smul,
     mul_inv_cancel₀ two_pi_ne_zero_c_lwc, one_smul]
 
 /-- Rescales the latent scores $\xi_{m, t}$ of a `NeuralFieldProcess` by a real constant $c$,
@@ -394,7 +393,7 @@ theorem integral_norm_sq_X_eq_varianceL2Q {P : L2QProcess Q Ω μ}
     (integral_nonneg fun _ ↦ sq_nonneg _)] at heq
   simpa only [varianceL2Q_def, hm, sub_zero] using heq
 
-/-- Uniform lag-wise Hilbert-Schmidt autocovariance bound (, lines 1726-1743):
+/-- Uniform lag-wise Hilbert-Schmidt autocovariance bound (`spectral_NN.tex`, lines 1726–1743):
 $\|C_h^{P_2} - C_h^{P_1}\|_{\mathcal{S}} \le \delta + 2\sqrt{\delta\,\mathbb{E}\|P_1 X_0\|^2}$
 whenever $\sup_{t \in \mathbb{Z}} \mathbb{E}\|P_1 X_t - P_2 X_t\|^2 \le \delta$. -/
 theorem hilbertSchmidtNorm_autocovOp_sub_le
@@ -473,7 +472,7 @@ theorem hilbertSchmidtNorm_autocovOp_sub_le
         rw [ha1, ha2]
     _ ≤ δ + 2 * Real.sqrt (δ * varianceL2Q P₁) := by linarith
 
-/-- Squared Hilbert-Schmidt autocovariance bound (`spectral_NN.tex`, lines 1745-1758). -/
+/-- Squared Hilbert-Schmidt autocovariance bound (`spectral_NN.tex`, lines 1745–1758). -/
 theorem hilbertSchmidtNorm_sq_autocovOp_sub_le
     {P₁ P₂ : L2QProcess Q Ω μ} (h0₁ : IsMeanZeroWeaklyStationary P₁)
     (h0₂ : IsMeanZeroWeaklyStationary P₂) {δ : ℝ} (hδ : 0 ≤ δ)
@@ -495,9 +494,9 @@ theorem hilbertSchmidtNorm_sq_autocovOp_sub_le
 private theorem lag_sup_bound_of_prop2 [IsFiniteMeasure μ] (P : L2QProcess Q Ω μ)
     (h0 : IsMeanZeroWeaklyStationary P) {kind : ArchKind} {σ : ℝ → ℝ}
     (N : ℕ → ℕ → NeuralFieldProcess kind σ Q Ω μ)
-    (hlim : ∀ {ε : ℝ}, 0 < ε → ∃ M₀ : ℕ, ∀ M ≥ M₀, ∃ L₀ : ℕ, ∀ L ≥ L₀,
+    (hlim : ∀ {ε : ℝ}, 0 < ε → ∃ M₀ L₀ : ℕ, ∀ M ≥ M₀, ∀ L ≥ L₀,
       ∀ t : ℤ, ∫ ω, ‖P.X t ω - (N M L).toL2QProcess.X t ω‖ ^ 2 ∂μ < ε) :
-    ∀ {ε : ℝ}, 0 < ε → ∃ M₀ : ℕ, ∀ M ≥ M₀, ∃ L₀ : ℕ, ∀ L ≥ L₀,
+    ∀ {ε : ℝ}, 0 < ε → ∃ M₀ L₀ : ℕ, ∀ M ≥ M₀, ∀ L ≥ L₀,
       (∀ h : ℤ, (autocovOp (N M L).toL2QProcess h - autocovOp P h).hilbertSchmidtNorm ^ 2 < ε) ∧
       (⨆ h : ℤ, (autocovOp (N M L).toL2QProcess h - autocovOp P h).hilbertSchmidtNorm ^ 2) < ε := by
   intro ε hε
@@ -505,14 +504,12 @@ private theorem lag_sup_bound_of_prop2 [IsFiniteMeasure μ] (P : L2QProcess Q Ω
   have hV : 0 ≤ V := integral_nonneg fun _ ↦ sq_nonneg _
   let δ : ℝ := min 1 ((ε / 8) / (1 + 2 * V))
   have hδ : 0 < δ := lt_min one_pos (by positivity)
-  obtain ⟨M₀, hM₀⟩ := hlim hδ
-  refine ⟨M₀, fun M hM ↦ ?_⟩
-  obtain ⟨L₀, hL₀⟩ := hM₀ M hM
-  refine ⟨L₀, fun L hL ↦ ?_⟩
+  obtain ⟨M₀, L₀, hML₀⟩ := hlim hδ
+  refine ⟨M₀, L₀, fun M hM L hL ↦ ?_⟩
   have hle (h : ℤ) :
       (autocovOp (N M L).toL2QProcess h - autocovOp P h).hilbertSchmidtNorm ^ 2 ≤ ε / 2 := by
     have hbd := hilbertSchmidtNorm_sq_autocovOp_sub_le h0
-      (N M L).isMeanZeroWeaklyStationary_toL2QProcess hδ.le (fun t ↦ (hL₀ L hL t).le) h
+      (N M L).isMeanZeroWeaklyStationary_toL2QProcess hδ.le (fun t ↦ (hML₀ M hM L hL t).le) h
     have hδ1 : δ ≤ 1 := min_le_left _ _
     have hδ2 : δ ≤ (ε / 8) / (1 + 2 * V) := min_le_right _ _
     have hsq : δ ^ 2 + 2 * δ * V ≤ δ * (1 + 2 * V) := by nlinarith [hδ.le]
@@ -522,10 +519,10 @@ private theorem lag_sup_bound_of_prop2 [IsFiniteMeasure μ] (P : L2QProcess Q Ω
   exact ⟨fun h ↦ (hle h).trans_lt (half_lt_self hε),
     (ciSup_le hle).trans_lt (half_lt_self hε)⟩
 
-/-- **Lemma 5 (, `\eqref{e:MLh}`)**: for the constructive `NeuralFieldProcess`
-family $\widetilde{\mathfrak{X}}_t^{M, L}$ of Proposition 2,
+/-- **Lemma 5 (Lemma C.2, `spectral_NN.tex`, lines 1710–1720)**: for the constructive
+`NeuralFieldProcess` family $\widetilde{\mathfrak{X}}_t^{M, L}$ of Proposition 2 (Proposition C.1),
 $\lim_{M, L \to \infty} \sup_{h \in \mathbb{Z}} \| C_h^{\widetilde{\mathfrak{X}}} - C_h^X
-\|_{\mathcal{S}}^2 = 0$. -/
+\|_{\mathcal{S}}^2 = 0$ jointly as $M, L \to \infty$. -/
 theorem exists_lag_sup_hilbertSchmidtNorm_sq_autocovOp_sub_lt
     (hQ_meas : MeasurableSet Q) (hQ_fin : qMeasure Q Set.univ < ∞)
     [IsFiniteMeasure μ] (P : L2QProcess Q Ω μ) (h0 : IsMeanZeroWeaklyStationary P)
@@ -533,14 +530,14 @@ theorem exists_lag_sup_hilbertSchmidtNorm_sq_autocovOp_sub_lt
     (hUA : HasUniversalApprox kind σ Q) :
     ∃ N : ℕ → ℕ → NeuralFieldProcess kind σ Q Ω μ,
       (∀ M L, (N M L).M = M ∧ (N M L).L = L) ∧
-      (∀ {ε : ℝ}, 0 < ε → ∃ M₀ : ℕ, ∀ M ≥ M₀, ∃ L₀ : ℕ, ∀ L ≥ L₀,
+      (∀ {ε : ℝ}, 0 < ε → ∃ M₀ L₀ : ℕ, ∀ M ≥ M₀, ∀ L ≥ L₀,
         (∀ h : ℤ, (autocovOp (N M L).toL2QProcess h - autocovOp P h).hilbertSchmidtNorm ^ 2 < ε) ∧
         (⨆ h : ℤ, (autocovOp (N M L).toL2QProcess h - autocovOp P h).hilbertSchmidtNorm ^ 2) <
           ε) := by
   obtain ⟨N, hML, hlim⟩ := exists_neuralFieldProcess_seq_of_prop2 hQ_meas hQ_fin P h0 hP hUA
   exact ⟨N, hML, lag_sup_bound_of_prop2 P h0 N hlim⟩
 
-/-- **Lemma 5 + Remark 1**: real-valued specialization when
+/-- **Lemma 5 + Remark 1 (Lemma C.2 + Remark 3.1)**: real-valued specialization when
 `IsRealValuedProcess P`. -/
 theorem exists_real_lag_sup_hilbertSchmidtNorm_sq_autocovOp_sub_lt
     (hQ_meas : MeasurableSet Q) (hQ_fin : qMeasure Q Set.univ < ∞)
@@ -552,7 +549,7 @@ theorem exists_real_lag_sup_hilbertSchmidtNorm_sq_autocovOp_sub_lt
       (∀ M L, IsRealValuedProcess (N M L).toL2QProcess ∧
         (∀ m h, |h| ≤ (L : ℤ) → star ((N M L).g m h) = (N M L).g m h) ∧
         (∀ m t ω, star ((N M L).ξ m t ω) = (N M L).ξ m t ω)) ∧
-      (∀ {ε : ℝ}, 0 < ε → ∃ M₀ : ℕ, ∀ M ≥ M₀, ∃ L₀ : ℕ, ∀ L ≥ L₀,
+      (∀ {ε : ℝ}, 0 < ε → ∃ M₀ L₀ : ℕ, ∀ M ≥ M₀, ∀ L ≥ L₀,
         (∀ h : ℤ, (autocovOp (N M L).toL2QProcess h - autocovOp P h).hilbertSchmidtNorm ^ 2 < ε) ∧
         (⨆ h : ℤ, (autocovOp (N M L).toL2QProcess h - autocovOp P h).hilbertSchmidtNorm ^ 2) <
           ε) := by

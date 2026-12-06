@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: You-Gan Wang, Jinran Wu, Geoffrey J.
    McLachlan, "Learning from Uncertainty-dependent Missing Labels for Semi-supervised
-   Classification", arXiv:2608.23960, https://arxiv.org/abs/2608.23960. Original paper copyright
+   Classification", arXiv:2608.23960v1, https://arxiv.org/abs/2608.23960. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,17 +11,17 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Matrix.Loewner.Basic
 public import PaperLib.Statistics.Asymptotic.HajekConvolution.Efficiency
 public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Real
-public import Mathlib.Probability.Moments.Variance
 public import Papers.arxiv_2608_23960.InformationDecomp
 
+import PaperLib.Analysis.Matrix.Loewner.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
+import Mathlib.Probability.Moments.Variance
 import TauCeti.MeasureTheory.Integral.OddSymmetric
 import TauCeti.Probability.Moments.Covariance
 
@@ -30,7 +30,7 @@ import TauCeti.Probability.Moments.Covariance
 
 This module formalizes Section 3.3 of Wang, Wu, and McLachlan,
 "Learning from Uncertainty-dependent Missing Labels for Semi-supervised Classification"
-(`arXiv:2608.23960`), under standard Lean axioms.
+(`arXiv:2608.23960v1`), under standard Lean axioms.
 
 1. **Augmented vs. design information (Theorem 3.2)**:
    For an augmented square-integrable score vector `S_aug` with augmented information
@@ -69,15 +69,15 @@ This module formalizes Section 3.3 of Wang, Wu, and McLachlan,
   - Theorem 3.2: `covMatrix_sub_desInfoMatrix_eq`,
     `desInfoMatrix_le_covMatrix`, `covMatrix_inv_le_desInfoMatrix_inv`,
     `regular_estimator_covMatrix_ge_augInfo_inv`, `desInfoMatrix_eq_covMatrix_iff`.
-  - Lemma 3.3: `counterex_not_tsybakovMargin_one` (counterexample to the unguarded statement)
-    and `tsybakovMargin_one_of_twoComponent` (repaired theorem).
-  - Proposition 3.4: `excessRisk_eq_two_mul_setIntegral`,
+  - Lemma 3.3 (`AoS_2026-07_.tex:769-802`): `counterex_not_tsybakovMargin_one` (counterexample to
+    the unguarded statement) and `tsybakovMargin_one_of_twoComponent` (repaired theorem).
+  - Proposition 3.4 (`AoS_2026-07_.tex:814-852`): `excessRisk_eq_two_mul_setIntegral`,
     `excessRisk_le_of_tsybakovMargin`, `excessRisk_isBigOInProb`,
     `excessRisk_isBigOInProb_twoComponent`.
 
 ## Formalization notes
 
-In Lemma 3.3 (`AoS_2026-07_.tex`), the hypotheses around a single boundary point `y₀`
+In Lemma 3.3 (`AoS_2026-07_.tex:769-802`), the hypotheses around a single boundary point `y₀`
 (`f₁(y₀) = f₀(y₀)`, `Λ` differentiable near `y₀` with `Λ'(y₀) ≠ 0`, and `f_Y` continuous at `y₀`
 with `f_Y(y₀) > 0`) do not prevent the posterior `η₀(y)` from approaching `1/2` in the tails or at
 secondary crossings outside a neighborhood of `y₀`. Specifically, the standard-Gaussian-weighted
@@ -86,10 +86,11 @@ uniquely at `y₀ = 0` with `Λ'(0) = 1 ≠ 0` and continuous marginal `f_Y(0) >
 `α = 1` margin inequality because `|η₀(y) - 1/2| = |y| exp(-2y²) / 4` decays faster than `f_Y(y)`
 as `|y| → ∞` (`counterex_not_tsybakovMargin_one`). Requiring uniform off-neighborhood margin
 separation `∀ δ > 0, ∃ ε₀ > 0, ∀ y, δ ≤ |y - y₀| → ε₀ ≤ |η₀(y) - 1/2|` repairs the lemma
-(`tsybakovMargin_one_of_twoComponent`).
+(`tsybakovMargin_one_of_twoComponent`) and its `O_P(n⁻¹)` specialization in Proposition 3.4
+(`AoS_2026-07_.tex:845-851`, `excessRisk_isBigOInProb_twoComponent`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -113,12 +114,13 @@ def desInfoMatrix (P : Measure[mΩ] Ω) (mG : MeasurableSpace Ω) (S : Ω → ι
 
 /-- Definitional expansion of `desInfoMatrix`. -/
 lemma desInfoMatrix_def (P : Measure[mΩ] Ω) (mG : MeasurableSpace Ω) (S : Ω → ι → ℝ) :
-    desInfoMatrix P mG S = covMatrix P (condMeanScore P mG S) := rfl
+    desInfoMatrix P mG S = covMatrix P (condMeanScore P mG S) := by rfl
 
 /-- Entrywise formula for `desInfoMatrix`. -/
 @[simp, grind =]
 lemma desInfoMatrix_apply (P : Measure[mΩ] Ω) (mG : MeasurableSpace Ω) (S : Ω → ι → ℝ) (i j : ι) :
-    desInfoMatrix P mG S i j = cov[P[fun ω ↦ S ω i | mG], P[fun ω ↦ S ω j | mG]; P] := rfl
+    desInfoMatrix P mG S i j = cov[P[fun ω ↦ S ω i | mG], P[fun ω ↦ S ω j | mG]; P] := by
+  simp [desInfoMatrix_def, covMatrix_apply, condMeanScore_def]
 
 /-- Any `L²`-measurable random vector has a positive semidefinite covariance matrix. -/
 theorem posSemidef_covMatrix [Finite ι] {P : Measure[mΩ] Ω} [IsFiniteMeasure P]
@@ -129,6 +131,7 @@ theorem posSemidef_covMatrix [Finite ι] {P : Measure[mΩ] Ω} [IsFiniteMeasure 
   refine ⟨?_, fun v ↦ ?_⟩
   · rw [Matrix.isHermitian_iff_isSymm, Matrix.IsSymm.ext_iff]
     intro i j
+    simp only [covMatrix_apply]
     exact covariance_comm _ _
   · have hlin : ∀ i, MemLp (fun ω ↦ v i * X ω i) 2 P := fun i ↦ (hX i).const_mul (v i)
     have hdot : star v ⬝ᵥ (covMatrix P X *ᵥ v) = Var[fun ω ↦ ∑ i, v i * X ω i; P] := by
@@ -327,7 +330,7 @@ def twoClassPosterior (f₀ f₁ : ℝ → ℝ) (y : ℝ) : ℝ :=
 
 /-- Definitional expansion of `twoClassPosterior`. -/
 lemma twoClassPosterior_def (f₀ f₁ : ℝ → ℝ) (y : ℝ) :
-    twoClassPosterior f₀ f₁ y = f₁ y / (f₀ y + f₁ y) := rfl
+    twoClassPosterior f₀ f₁ y = f₁ y / (f₀ y + f₁ y) := by rfl
 
 /-- Log-likelihood ratio `log (f₁ y / f₀ y)` for two densities `f₀`, `f₁`. -/
 def logLikelihoodRatio (f₀ f₁ : ℝ → ℝ) (y : ℝ) : ℝ :=
@@ -335,7 +338,7 @@ def logLikelihoodRatio (f₀ f₁ : ℝ → ℝ) (y : ℝ) : ℝ :=
 
 /-- Definitional expansion of `logLikelihoodRatio`. -/
 lemma logLikelihoodRatio_def (f₀ f₁ : ℝ → ℝ) (y : ℝ) :
-    logLikelihoodRatio f₀ f₁ y = Real.log (f₁ y / f₀ y) := rfl
+    logLikelihoodRatio f₀ f₁ y = Real.log (f₁ y / f₀ y) := by rfl
 
 /-- Equal-prior marginal density `(1/2) * (f₀ y + f₁ y)`. -/
 def equalPriorMarginal (f₀ f₁ : ℝ → ℝ) (y : ℝ) : ℝ :=
@@ -343,7 +346,7 @@ def equalPriorMarginal (f₀ f₁ : ℝ → ℝ) (y : ℝ) : ℝ :=
 
 /-- Definitional expansion of `equalPriorMarginal`. -/
 lemma equalPriorMarginal_def (f₀ f₁ : ℝ → ℝ) (y : ℝ) :
-    equalPriorMarginal f₀ f₁ y = (1 / 2 : ℝ) * (f₀ y + f₁ y) := rfl
+    equalPriorMarginal f₀ f₁ y = (1 / 2 : ℝ) * (f₀ y + f₁ y) := by rfl
 
 /-- When `0 ≤ f₀ y` and `0 ≤ f₁ y`, the posterior `twoClassPosterior f₀ f₁ y` lies in `[0, 1]`. -/
 lemma twoClassPosterior_mem_Icc {f₀ f₁ : ℝ → ℝ} (hf₀ : ∀ y, 0 ≤ f₀ y) (hf₁ : ∀ y, 0 ≤ f₁ y)
@@ -362,7 +365,7 @@ def counterexF0 (y : ℝ) : ℝ :=
 
 /-- Definitional expansion of `counterexF0`. -/
 lemma counterexF0_def (y : ℝ) :
-    counterexF0 y = gaussianPDFReal 0 1 y * (1 - (1 / 2 : ℝ) * y * Real.exp (-2 * y ^ 2)) := rfl
+    counterexF0 y = gaussianPDFReal 0 1 y * (1 - (1 / 2 : ℝ) * y * Real.exp (-2 * y ^ 2)) := by rfl
 
 /-- Second counterexample density showing local crossing hypotheses do not imply margin `α = 1`:
 `gaussianPDFReal 0 1 y * (1 + (1 / 2) * y * exp (-2 * y ^ 2))`. -/
@@ -371,7 +374,7 @@ def counterexF1 (y : ℝ) : ℝ :=
 
 /-- Definitional expansion of `counterexF1`. -/
 lemma counterexF1_def (y : ℝ) :
-    counterexF1 y = gaussianPDFReal 0 1 y * (1 + (1 / 2 : ℝ) * y * Real.exp (-2 * y ^ 2)) := rfl
+    counterexF1 y = gaussianPDFReal 0 1 y * (1 + (1 / 2 : ℝ) * y * Real.exp (-2 * y ^ 2)) := by rfl
 
 private lemma abs_half_mul_exp_lt_half (y : ℝ) :
     |(1 / 2 : ℝ) * y * Real.exp (-2 * y ^ 2)| < 1 / 2 := by
@@ -830,12 +833,12 @@ def plugInClassifier {Θ 𝒴 : Type*} (μ : Θ → 𝒴 → ℝ) (θ : Θ) (y :
 
 /-- Definitional expansion of `plugInClassifier`. -/
 lemma plugInClassifier_def {Θ 𝒴 : Type*} (μ : Θ → 𝒴 → ℝ) (θ : Θ) (y : 𝒴) :
-    plugInClassifier μ θ y = decide (1 / 2 ≤ μ θ y) := rfl
+    plugInClassifier μ θ y = decide (1 / 2 ≤ μ θ y) := by rfl
 
 /-- Evaluation of `plugInClassifier` at a point `y`. -/
 @[simp, grind =]
 lemma plugInClassifier_apply {Θ 𝒴 : Type*} (μ : Θ → 𝒴 → ℝ) (θ : Θ) (y : 𝒴) :
-    plugInClassifier μ θ y = decide (1 / 2 ≤ μ θ y) := rfl
+    plugInClassifier μ θ y = decide (1 / 2 ≤ μ θ y) := by rfl
 
 private lemma measurable_decide_half_le {𝒴 : Type*} [MeasurableSpace 𝒴] {f : 𝒴 → ℝ}
     (hf : Measurable f) : Measurable (fun y ↦ decide (1 / 2 ≤ f y)) := by
@@ -861,7 +864,7 @@ def classRisk {𝒴 : Type*} [MeasurableSpace 𝒴] (P_Y : Measure 𝒴) (η_sta
 /-- Definitional expansion of `classRisk`. -/
 lemma classRisk_def {𝒴 : Type*} [MeasurableSpace 𝒴] (P_Y : Measure 𝒴) (η_star : 𝒴 → ℝ)
     (c : 𝒴 → Bool) :
-    classRisk P_Y η_star c = ∫ y, (if c y then 1 - η_star y else η_star y) ∂P_Y := rfl
+    classRisk P_Y η_star c = ∫ y, (if c y then 1 - η_star y else η_star y) ∂P_Y := by rfl
 
 /-- Tsybakov margin condition with exponent `α > 0`, constant `C_M > 0`, and threshold `t₀ > 0`:
 `P_Y {|η_star y - 1/2| ≤ t} ≤ C_M * t ^ α` for all `t ∈ (0, t₀]`. -/

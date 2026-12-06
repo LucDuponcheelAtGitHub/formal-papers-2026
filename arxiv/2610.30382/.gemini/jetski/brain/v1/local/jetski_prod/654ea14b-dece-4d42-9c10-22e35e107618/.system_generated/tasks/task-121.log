@@ -1,0 +1,24 @@
+✔ [7576/7600] Built PaperLib.Analysis.Calculus.MonotoneDerivative (6.7s)
+✖ [7578/7600] Building Papers.arxiv_2610_30382.SuperuniformityAndUpperBound (14s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.setup.json --json
+error: Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.lean:176:15: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+error: Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.lean:176:15: This simp argument is unused:
+  Set.mem_setOf_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Set.mem_preimage, Set.mem_singleton_iff, inducedPerm_eq_iff hy 1, inv_one, Equiv.Perm.coe_one,
+    id_eq]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✖ [7580/7600] Building Papers.arxiv_2610_30382.ExponentialAndLuce (14s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_30382/ExponentialAndLuce.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_30382/ExponentialAndLuce.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_30382/ExponentialAndLuce.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_30382/ExponentialAndLuce.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_30382/ExponentialAndLuce.setup.json --json
+error: Papers/arxiv_2610_30382/ExponentialAndLuce.lean:913:18: Unknown constant `iff_true.mpr`
+error: Papers/arxiv_2610_30382/ExponentialAndLuce.lean:1321:10: Unknown constant `iff_true.mpr`
+✔ [7594/7600] Built Papers.arxiv_2610_30382.RestrictedPermutonLLN (34s)
+Some required targets logged failures:
+- Papers.arxiv_2610_30382.SuperuniformityAndUpperBound
+- Papers.arxiv_2610_30382.ExponentialAndLuce
+error: build failed

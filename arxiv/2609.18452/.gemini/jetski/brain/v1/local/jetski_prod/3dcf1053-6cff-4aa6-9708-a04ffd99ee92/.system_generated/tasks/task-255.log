@@ -1,0 +1,70 @@
+✔ [6672/6677] Built Papers.arxiv_2609_18452.GalSumLower (39s)
+✖ [6674/6677] Building Papers.arxiv_2609_18452.GalIntervalResonator (33s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2609_18452/GalIntervalResonator.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2609_18452/GalIntervalResonator.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2609_18452/GalIntervalResonator.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2609_18452/GalIntervalResonator.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2609_18452/GalIntervalResonator.setup.json --json
+error: Papers/arxiv_2609_18452/GalIntervalResonator.lean:175:4: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  h ≥ 0
+  g ≥ 0
+  f ≥ 0
+  f - g ≥ 1
+  e ≥ 0
+  d ≥ 0
+  d - h ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 1
+  a - c ≤ 0
+  a - d ≥ 1
+  a - e ≤ 0
+where
+ a := ↑P.natDegree
+ b := ↑(galIntervalCutoff F N u k₁)
+ c := ↑(galIntervalCutoff F N u (k₁ + 1))
+ d := ↑(galIntervalCutoff F N u k₂)
+ e := ↑(galIntervalCutoff F N u (k₂ + 1))
+ f := ↑k₂
+ g := ↑k₁
+ h := ↑(galIntervalCutoff F N u k₁.succ)
+error: Papers/arxiv_2609_18452/GalIntervalResonator.lean:177:4: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  h ≥ 0
+  g ≥ 0
+  f ≥ 0
+  f - g ≥ 1
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  b - h ≥ 0
+  a ≥ 0
+  a - b ≥ 1
+  a - c ≤ 0
+  a - d ≥ 1
+  a - e ≤ 0
+where
+ a := ↑P.natDegree
+ b := ↑(galIntervalCutoff F N u k₁)
+ c := ↑(galIntervalCutoff F N u (k₁ + 1))
+ d := ↑(galIntervalCutoff F N u k₂)
+ e := ↑(galIntervalCutoff F N u (k₂ + 1))
+ f := ↑k₁
+ g := ↑k₂
+ h := ↑(galIntervalCutoff F N u k₂.succ)
+error: Papers/arxiv_2609_18452/GalIntervalResonator.lean:264:26: typeclass instance problem is stuck
+  DecidableEq ?m.244[X]
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `DecidableEq` contains metavariables. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+error: Papers/arxiv_2609_18452/GalIntervalResonator.lean:337:42: Type mismatch
+  geom_sum_eq (LT.lt.ne' hq)
+has type
+  ∀ (n : ℕ), ∑ i ∈ Finset.range n, q ^ i = (q ^ n - 1) / (q - 1)
+but is expected to have type
+  ∑ d ∈ Finset.range (i₂ + 1), q ^ d = (q ^ (i₂ + 1) - 1) / (q - 1)
+error: Papers/arxiv_2609_18452/GalIntervalResonator.lean:349:87: No goals to be solved
+info: Papers/arxiv_2609_18452/GalIntervalResonator.lean:351:0: Error in Linarith.normalizeDenominatorsLHS: Expr.rewrite may not produce subgoals.
+Some required targets logged failures:
+- Papers.arxiv_2609_18452.GalIntervalResonator
+error: build failed

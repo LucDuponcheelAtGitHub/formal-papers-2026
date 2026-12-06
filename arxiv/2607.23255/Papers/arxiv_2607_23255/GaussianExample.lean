@@ -12,7 +12,6 @@ public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Papers.arxiv_2607_23255.Consequences
 public import Papers.arxiv_2607_23255.Defs
-public import Papers.arxiv_2607_23255.Green
 public import Papers.arxiv_2607_23255.Representation
 public import Papers.arxiv_2607_23255.VarianceIdentity
 
@@ -21,6 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Probability.Moments.MGFAnalytic
 import Mathlib.Probability.Moments.Variance
+import Papers.arxiv_2607_23255.Green
 
 /-!
 # Gaussian Example Verifying the Variance Identity and Representation
@@ -72,7 +72,7 @@ simultaneously instantiating the main variance representation and all Section 3 
     `gaussianHolderInterpMeasure_eq`, `variance_sq_gaussianReal_zero`, `gaussianHolderVariance_eq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_23255
 
@@ -83,6 +83,7 @@ section GaussianExample
 
 /-- Convex-combination rate $A(\theta) = a p (1 - \theta) + b q \theta$ along the Gaussian
 exponential interpolation between $f(x) = e^{-a x^2}$ and $g(x) = e^{-b x^2}$. -/
+@[expose, nolint defsWithUnderscore]
 def gaussianHolderRate (a b p q θ : ℝ) : ℝ :=
   a * p * (1 - θ) + b * q * θ
 

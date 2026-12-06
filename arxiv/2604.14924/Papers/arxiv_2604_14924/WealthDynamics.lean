@@ -11,10 +11,12 @@ module
 -/
 
 public import Mathlib.Probability.Martingale.Basic
+public import PaperLib.Probability.StochasticCalculus.MultiIto
+public import PaperLib.Probability.StochasticCalculus.MultidimItoFormula.Approx
 public import Papers.arxiv_2604_14924.EnvelopeDuality
 public import Papers.arxiv_2604_14924.PricingKernel
-public import Papers.arxiv_2604_14924.TimeSpaceIto
 
+import Papers.arxiv_2604_14924.TimeSpaceIto
 import PaperLib.Probability.StochasticCalculus.ItoIntegral.Elementary
 import PaperLib.Probability.StochasticCalculus.LocalIntegral.Localization
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -33,14 +35,14 @@ import TauCeti.Probability.Process.Patching
 Formalizes Sections 2–3 of `arXiv:2604.14924v1` (lines 335–412, 613–615):
 1. Projected Brownian motion `projectedBrownian`, 1D/`d`-D pricing kernel SDEs, and the martingale
    property of `t ↦ e^{r t} ξ_t`.
-2. Admissible portfolios, the Black–Scholes wealth SDE `\eqref{eq:SDE of wealth}`
+2. Admissible portfolios, the Black–Scholes wealth SDE (Eq. (2.1))
    (`IsWealthProcess`, linearity, pure-bond and constant-portfolio solutions), and discounted vs.
    pointwise utility-domain admissibility.
 3. Driftless discounted-wealth SDE (`pricingKernel_mul_wealth_sde_indist`) and the conditional,
    unconditional, and risk-neutral budget supermartingale inequalities.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -168,12 +170,12 @@ def projectedBrownian (M : BlackScholesMarket d) (W : Fin d → ℝ≥0 → Ω �
 /-- Definitional unfolding of `projectedBrownian`. -/
 theorem projectedBrownian_def (M : BlackScholesMarket d) (W : Fin d → ℝ≥0 → Ω → ℝ) :
     projectedBrownian M W =
-      fun t ω ↦ ‖M.marketPriceOfRisk‖⁻¹ * ∑ i : Fin d, M.marketPriceOfRisk i * W i t ω := rfl
+      fun t ω ↦ ‖M.marketPriceOfRisk‖⁻¹ * ∑ i : Fin d, M.marketPriceOfRisk i * W i t ω := by rfl
 
 /-- Pointwise evaluation formula for `projectedBrownian`. -/
 @[simp, grind =] theorem projectedBrownian_apply (M : BlackScholesMarket d)
     (W : Fin d → ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : projectedBrownian M W t ω =
-      ‖M.marketPriceOfRisk‖⁻¹ * ∑ i : Fin d, M.marketPriceOfRisk i * W i t ω := rfl
+      ‖M.marketPriceOfRisk‖⁻¹ * ∑ i : Fin d, M.marketPriceOfRisk i * W i t ω := by rfl
 
 /-- Under `θ ≠ 0`, `projectedBrownian M W` is a 1D filtered pre-Brownian motion relative to `ℱ`. -/
 theorem isFilteredPreBrownianReal_projectedBrownian (M : BlackScholesMarket d)
@@ -209,16 +211,20 @@ theorem isFilteredPreBrownianReal_projectedBrownian (M : BlackScholesMarket d)
 theorem ae_continuous_projectedBrownian (M : BlackScholesMarket d)
     (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun t ↦ W i t ω)) :
     ∀ᵐ ω ∂P, Continuous (fun t ↦ projectedBrownian M W t ω) :=
-  (ae_all_iff.mpr hc).mono fun _ hω ↦ continuous_const.mul
-    (continuous_finsetSum Finset.univ fun i _ ↦ continuous_const.mul (hω i))
+  (ae_all_iff.mpr hc).mono fun _ hω ↦ by
+    simp_rw [projectedBrownian_apply M]
+    exact continuous_const.mul
+      (continuous_finsetSum Finset.univ fun i _ ↦ continuous_const.mul (hω i))
 
 /-- Almost-sure sample-path continuity of `pricingKernel M W`. -/
 theorem ae_continuous_pricingKernel (M : BlackScholesMarket d)
     (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun t ↦ W i t ω)) :
     ∀ᵐ ω ∂P, Continuous (fun t ↦ pricingKernel M W t ω) :=
-  (ae_all_iff.mpr hc).mono fun _ hω ↦ Real.continuous_exp.comp
-    ((continuous_const.mul NNReal.continuous_coe).sub
-      (continuous_finsetSum Finset.univ fun i _ ↦ continuous_const.mul (hω i)))
+  (ae_all_iff.mpr hc).mono fun _ hω ↦ by
+    simp_rw [pricingKernel_apply M]
+    exact Real.continuous_exp.comp
+      ((continuous_const.mul NNReal.continuous_coe).sub
+        (continuous_finsetSum Finset.univ fun i _ ↦ continuous_const.mul (hω i)))
 
 /-- If every coordinate Brownian motion has continuous paths everywhere, then `pricingKernel M W`
 is literally strongly predictable on `ℱ`. -/
@@ -226,9 +232,11 @@ theorem isStronglyPredictable_pricingKernel_of_continuous (M : BlackScholesMarke
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i ω, Continuous (fun t ↦ W i t ω)) :
     IsStronglyPredictable ℱ (pricingKernel M W) :=
   StronglyAdapted.isStronglyPredictable_of_continuous
-    (fun t ↦ (pricingKernel_measurable M hW t).stronglyMeasurable) fun ω ↦ Real.continuous_exp.comp
-      ((continuous_const.mul NNReal.continuous_coe).sub
-        (continuous_finsetSum Finset.univ fun i _ ↦ continuous_const.mul (hc i ω)))
+    (fun t ↦ (pricingKernel_measurable M hW t).stronglyMeasurable) fun ω ↦ by
+      simp_rw [pricingKernel_apply]
+      exact Real.continuous_exp.comp
+        ((continuous_const.mul NNReal.continuous_coe).sub
+          (continuous_finsetSum Finset.univ fun i _ ↦ continuous_const.mul (hc i ω)))
 
 /-- `predictableLeftSample (pricingKernel M W)` is locally Brownian-integrable. -/
 theorem locallyBrownianIntegrable_predictableLeftSample_pricingKernel (M : BlackScholesMarket d)
@@ -462,13 +470,13 @@ theorem martingale_exp_mul_pricingKernel (M : BlackScholesMarket d)
 
 /-! ### Section 2: Admissible Portfolios and Wealth SDE -/
 
-/-- Wealth drift `r (x - ∑ i, π_i) + ∑ i, μ_i π_i` in `\eqref{eq:SDE of wealth}`. -/
+/-- Wealth drift `r (x - ∑ i, π_i) + ∑ i, μ_i π_i` in Eq. (2.1). -/
 def wealthDrift (M : BlackScholesMarket d) (x : ℝ) (π : EuclideanSpace ℝ (Fin d)) : ℝ :=
   M.rate * (x - ∑ i : Fin d, π i) + ∑ i : Fin d, M.drift i * π i
 
 /-- Definitional unfolding of `wealthDrift`. -/
 theorem wealthDrift_def (M : BlackScholesMarket d) (x : ℝ) (π : EuclideanSpace ℝ (Fin d)) :
-    wealthDrift M x π = M.rate * (x - ∑ i : Fin d, π i) + ∑ i : Fin d, M.drift i * π i := rfl
+    wealthDrift M x π = M.rate * (x - ∑ i : Fin d, π i) + ∑ i : Fin d, M.drift i * π i := by rfl
 
 /-- Risk-premium decomposition `wealthDrift M x π = r x + ∑ j, θ_j (σᵀ π)_j`. -/
 theorem wealthDrift_eq_rate_add_marketPriceOfRisk (M : BlackScholesMarket d) (x : ℝ)
@@ -494,12 +502,12 @@ theorem wealthDrift_eq_rate_add_marketPriceOfRisk (M : BlackScholesMarket d) (x 
 
 /-- Zero portfolio gives pure risk-free interest drift `r x`. -/
 @[simp] theorem wealthDrift_zero (M : BlackScholesMarket d) (x : ℝ) :
-    wealthDrift M x 0 = M.rate * x := by simp [wealthDrift_def]
+    wealthDrift M x 0 = M.rate * x := by simp [wealthDrift_def M]
 
 /-- Additivity of `wealthDrift` in `(x, π)`. -/
 theorem wealthDrift_add (M : BlackScholesMarket d) (x₁ x₂ : ℝ) (π₁ π₂ : EuclideanSpace ℝ (Fin d)) :
     wealthDrift M (x₁ + x₂) (π₁ + π₂) = wealthDrift M x₁ π₁ + wealthDrift M x₂ π₂ := by
-  simp only [wealthDrift_def, PiLp.add_apply, mul_add, Finset.sum_add_distrib]; ring
+  simp only [wealthDrift_def M, PiLp.add_apply, mul_add, Finset.sum_add_distrib]; ring
 
 /-- Scalar homogeneity of `wealthDrift` in `(x, π)`. -/
 theorem wealthDrift_smul (M : BlackScholesMarket d) (c x : ℝ) (π : EuclideanSpace ℝ (Fin d)) :
@@ -514,32 +522,38 @@ def wealthDiffusion (M : BlackScholesMarket d) (π : ℝ≥0 → Ω → Euclidea
 
 /-- Definitional unfolding of `wealthDiffusion`. -/
 theorem wealthDiffusion_def (M : BlackScholesMarket d) (π : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)) :
-    wealthDiffusion M π = fun j s ω ↦ M.vol.transpose.mulVec (π s ω).ofLp j := rfl
+    wealthDiffusion M π = fun j s ω ↦ M.vol.transpose.mulVec (π s ω).ofLp j := by rfl
 
 /-- Pointwise evaluation formula for `wealthDiffusion`. -/
 @[simp, grind =] theorem wealthDiffusion_apply (M : BlackScholesMarket d)
     (π : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)) (j : Fin d) (s : ℝ≥0) (ω : Ω) :
-    wealthDiffusion M π j s ω = M.vol.transpose.mulVec (π s ω).ofLp j := rfl
+    wealthDiffusion M π j s ω = M.vol.transpose.mulVec (π s ω).ofLp j := by rfl
 
 /-- Zero portfolio has vanishing wealth diffusion. -/
 theorem wealthDiffusion_zero (M : BlackScholesMarket d) (j : Fin d) (s : ℝ≥0) (ω : Ω) :
-    wealthDiffusion M (0 : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)) j s ω = 0 := by simp
+    wealthDiffusion M (0 : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)) j s ω = 0 := by
+  rw [wealthDiffusion_apply M]; simp
 
 /-- Additivity of `wealthDiffusion` in the portfolio. -/
 theorem wealthDiffusion_add (M : BlackScholesMarket d)
     (π₁ π₂ : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)) (j : Fin d) (s : ℝ≥0) (ω : Ω) :
     wealthDiffusion M (fun u ω' ↦ π₁ u ω' + π₂ u ω') j s ω =
       wealthDiffusion M π₁ j s ω + wealthDiffusion M π₂ j s ω := by
-  simp [wealthDiffusion_apply, Matrix.mulVec_add]
+  rw [wealthDiffusion_apply M, wealthDiffusion_apply M, wealthDiffusion_apply M]
+  simp [Matrix.mulVec_add]
 
 /-- Scalar homogeneity of `wealthDiffusion` in the portfolio. -/
 theorem wealthDiffusion_smul (M : BlackScholesMarket d) (c : ℝ)
     (π : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)) (j : Fin d) (s : ℝ≥0) (ω : Ω) :
     wealthDiffusion M (fun u ω' ↦ c • π u ω') j s ω = c * wealthDiffusion M π j s ω := by
-  simp [wealthDiffusion_apply, Matrix.mulVec_smul]
+  rw [wealthDiffusion_apply M, wealthDiffusion_apply M]
+  simp [Matrix.mulVec_smul]
 
-/-- An admissible portfolio process `π` has locally square-integrable predictable risky-asset
-allocations in each coordinate `i : Fin d`. -/
+/-- An admissible portfolio process `π` has locally square-integrable risky-asset allocations in
+each coordinate `i : Fin d`. Under `TauCeti`'s raw-filtration stochastic integral
+(`multiLocalItoIntegral`), `LocallyBrownianIntegrable ℱ P` uses strong predictability (without
+requiring completeness/right-continuity usual conditions on `ℱ`), which implies strong
+progressiveness and progressiveness (`IsAdmissiblePortfolio.isStronglyProgressive`). -/
 def IsAdmissiblePortfolio (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω)
     (π : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)) : Prop :=
   ∀ i : Fin d, LocallyBrownianIntegrable ℱ P (fun s ω ↦ π s ω i)
@@ -550,6 +564,24 @@ theorem isAdmissiblePortfolio_def (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω
       ∀ i : Fin d, LocallyBrownianIntegrable ℱ P (fun s ω ↦ π s ω i) := Iff.rfl
 
 namespace IsAdmissiblePortfolio
+
+/-- Every coordinate of an admissible portfolio is strongly `ℱ`-predictable. -/
+theorem isStronglyPredictable {π : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)}
+    (hπ : IsAdmissiblePortfolio ℱ P π) (i : Fin d) :
+    IsStronglyPredictable ℱ (fun s ω ↦ π s ω i) :=
+  (hπ i).isStronglyPredictable
+
+/-- Every coordinate of an admissible portfolio is strongly `ℱ`-progressive. -/
+theorem isStronglyProgressive {π : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)}
+    (hπ : IsAdmissiblePortfolio ℱ P π) (i : Fin d) :
+    IsStronglyProgressive ℱ (fun s ω ↦ π s ω i) :=
+  (hπ i).isStronglyPredictable.isStronglyProgressive
+
+/-- Every coordinate of an admissible portfolio is `ℱ`-progressive. -/
+theorem isProgressive {π : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)}
+    (hπ : IsAdmissiblePortfolio ℱ P π) (i : Fin d) :
+    IsProgressive ℱ (fun s ω ↦ π s ω i) :=
+  (hπ.isStronglyProgressive i).isProgressive
 
 /-- Every diffusion coordinate `wealthDiffusion M π j` of an admissible portfolio is locally
 Brownian-integrable. -/
@@ -582,7 +614,7 @@ theorem zero (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω) :
 end IsAdmissiblePortfolio
 
 /-- A continuous adapted wealth process `X` starting at `x` at time `t₀` and driven on `[t₀, T]` by
-an admissible portfolio `π` via `\eqref{eq:SDE of wealth}`. -/
+an admissible portfolio `π` via Eq. (2.1). -/
 structure IsWealthProcess (M : BlackScholesMarket d)
     {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω} {W : Fin d → ℝ≥0 → Ω → ℝ}
     (hW : IsFilteredIndepPreBrownian ℱ W P) (t₀ T : ℝ≥0) (x : ℝ)
@@ -593,7 +625,7 @@ structure IsWealthProcess (M : BlackScholesMarket d)
   adapted : Adapted ℱ X
   /-- Sample paths of `X` are `P`-almost surely continuous. -/
   ae_continuous : ∀ᵐ ω ∂P, Continuous (fun s ↦ X s ω)
-  /-- Integral form of `\eqref{eq:SDE of wealth}` on `[t₀, T]`. -/
+  /-- Integral form of Eq. (2.1) on `[t₀, T]`. -/
   sde : ∀ᵐ ω ∂P, ∀ s ∈ Set.Icc t₀ T, X s ω = x +
     (multiLocalItoIntegral hW (wealthDiffusion M π) s ω -
       multiLocalItoIntegral hW (wealthDiffusion M π) t₀ ω) +
@@ -832,8 +864,8 @@ theorem isDiscountedAdmissibleWealth_def (M : BlackScholesMarket d) (U : ℝ →
     (hW : IsFilteredIndepPreBrownian ℱ W P) (t₀ T : ℝ≥0) (x : ℝ)
     (π : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)) (X : ℝ≥0 → Ω → ℝ) :
     IsDiscountedAdmissibleWealth M U hW t₀ T x π X ↔ IsWealthProcess M hW t₀ T x π X ∧
-      ∀ᵐ ω ∂P, ∀ s ∈ Set.Icc t₀ T, Real.exp (M.rate * ((T : ℝ) - (s : ℝ))) * X s ω ∈ effDom U :=
-  Iff.rfl
+      ∀ᵐ ω ∂P, ∀ s ∈ Set.Icc t₀ T,
+        Real.exp (M.rate * ((T : ℝ) - (s : ℝ))) * X s ω ∈ effDom U := by rfl
 
 /-- Pointwise-floor admissible wealth (source condition `X_s ∈ dom U` on `[t₀, T]`). -/
 def IsPointwiseAdmissibleWealth (M : BlackScholesMarket d) (U : ℝ → EReal)
@@ -846,7 +878,7 @@ theorem isPointwiseAdmissibleWealth_def (M : BlackScholesMarket d) (U : ℝ → 
     (hW : IsFilteredIndepPreBrownian ℱ W P) (t₀ T : ℝ≥0) (x : ℝ)
     (π : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)) (X : ℝ≥0 → Ω → ℝ) :
     IsPointwiseAdmissibleWealth M U hW t₀ T x π X ↔
-      IsWealthProcess M hW t₀ T x π X ∧ ∀ᵐ ω ∂P, ∀ s ∈ Set.Icc t₀ T, X s ω ∈ effDom U := Iff.rfl
+      IsWealthProcess M hW t₀ T x π X ∧ ∀ᵐ ω ∂P, ∀ s ∈ Set.Icc t₀ T, X s ω ∈ effDom U := by rfl
 
 /-- When `L = 0`, discounted and pointwise wealth admissibility coincide. -/
 theorem isDiscountedAdmissibleWealth_iff_pointwise_of_L_zero (M : BlackScholesMarket d)
@@ -868,7 +900,7 @@ theorem isDiscountedAdmissibleWealth_iff_pointwise_of_rate_zero (M : BlackSchole
     (π : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)) (X : ℝ≥0 → Ω → ℝ) :
     IsDiscountedAdmissibleWealth M U hW t₀ T x π X ↔
       IsPointwiseAdmissibleWealth M U hW t₀ T x π X := by
-  simp [IsDiscountedAdmissibleWealth, IsPointwiseAdmissibleWealth, hr]
+  rw [isDiscountedAdmissibleWealth_def M, isPointwiseAdmissibleWealth_def M]; simp [hr]
 
 /-! ### Section 3: Discounted Wealth Local Martingale and Budget Supermartingale Inequality -/
 
@@ -1327,8 +1359,9 @@ theorem budget_condExp_le_of_lower_bound (M : BlackScholesMarket d)
   set k : ℝ := C' * Real.exp (M.rate * (T : ℝ))
   have hZX_eq : (fun ω ↦ pricingRatio M W t₀ T ω * X T ω) = G + k • pricingRatio M W t₀ T := by
     ext ω; simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, G, k]; ring
-  have hZ_m : Measurable (pricingRatio M W t₀ T) :=
-    ((pricingKernel_measurable M hW T).mono (ℱ.le T) le_rfl).div
+  have hZ_m : Measurable (pricingRatio M W t₀ T) := by
+    simp only [pricingRatio_def]
+    exact ((pricingKernel_measurable M hW T).mono (ℱ.le T) le_rfl).div
       ((pricingKernel_measurable M hW t₀).mono (ℱ.le t₀) le_rfl)
   have hZ_cond : P[pricingRatio M W t₀ T | ℱ t₀] =ᵐ[P]
       fun _ ↦ Real.exp (-M.rate * ((T : ℝ) - (t₀ : ℝ))) := by
@@ -1434,5 +1467,9 @@ theorem budget_integral_le_of_pointwiseAdmissible (M : BlackScholesMarket d) {U 
     (hX : IsPointwiseAdmissibleWealth M U hW t₀ T x π X) :
     ∫ ω, pricingRatio M W t₀ T ω * X T ω ∂P ≤ x :=
   (budget_condExp_le_of_pointwiseAdmissible M hU hW hc ht₀T hX).2.2.1
+
+attribute [nolint defsWithUnderscore]
+  projectedBrownian wealthDrift wealthDiffusion IsAdmissiblePortfolio constPortfolioWealth
+  IsDiscountedAdmissibleWealth IsPointwiseAdmissibleWealth
 
 end Papers.arxiv_2604_14924

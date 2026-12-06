@@ -71,34 +71,41 @@ together with the Lean counterexample and repair for Round 3.
 ## Source correspondence
 
 - `multiset-counting.tex` (`arXiv:2606.05218v1`):
-  - Section 6: `\label{MltNot}` (`RatMlt`, `ratKet`, `ratSize`, `ratMltMap`,
-    `ratUnit`, `ratFlatten`, `ratMltMonad`, `natToRatMlt`), lines 1349–1360 (`droopQuota`,
+  - Section 6 (`multiset-counting.tex:1141-1517`): Notation 6.1
+    (`multiset-counting.tex:1254-1263`; `RatMlt`, `ratKet`, `ratSize`, `ratMltMap`, `ratUnit`,
+    `ratFlatten`, `ratMltMonad`, `natToRatMlt`), `multiset-counting.tex:1349-1360` (`droopQuota`,
     `droopQuotaNat`, `droopQuota_natCast`, `droopQuota_pos`, `lt_mul_droopQuota`,
-    `droopQuota_winner_uniqueness`), lines 1226–1234 and 1378–1506 (`headSlice`, `stvElectStep`,
-    `stvElectStep_eq_transfer`, `ratSize_stvElectStep`, `deleteCands`, `stvElectManyStep`,
-    `ratSize_stvElectManyStep`, `stvElimStep`, `ratSize_stvElimStep`, `stvRun`,
-    `stvRun_length_le`, `stvRun_nodup`, `stvRun_subset`), and `\label{PrefSeqSTVTable}` / lines
-    1319–1517 (`Cand5`, `stvPrefTable`, `stvPhi0`, `stvPhi1`, `stvPhi2`, `stvPhi3Repaired`,
-    `stvPrefTable_run`).
-  - Section 7: lines 1534–1538 (`bordaPrefTable_eq_irvPrefTable`,
+    `droopQuota_winner_uniqueness`), `multiset-counting.tex:1226-1234,1378-1506` (`headSlice`,
+    `stvElectStep`, `stvElectStep_eq_transfer`, `ratSize_stvElectStep`, `deleteCands`,
+    `stvElectManyStep`, `ratSize_stvElectManyStep`, `stvElimStep`, `ratSize_stvElimStep`,
+    `stvRun`, `stvRun_length_le`, `stvRun_nodup`, `stvRun_subset`), and Equation (8)
+    (`multiset-counting.tex:1274-1314`) / `multiset-counting.tex:1319-1517` (`Cand5`,
+    `stvPrefTable`, `stvPhi0`, `stvPhi1`, `stvPhi2`, `stvPhi3Repaired`, `stvPrefTable_run`).
+  - Section 7 (`multiset-counting.tex:1534-1538`): `bordaPrefTable_eq_irvPrefTable`,
     `acc_perm_invariant`, `bordaCount_perm_invariant`, `irvRun_perm_invariant`,
-    `stvRun_perm_invariant`).
+    `stvRun_perm_invariant`.
 
 ## Formalization Notes
 
-- In `multiset-counting.tex` (`arXiv:2606.05218v1`), Section 6,
-  Step 3 (lines 1485–1517): in `stvPhi2` (`\varphi_2`), the exact first-preference counts are
-  `470901 / 12958` (`≈ 36.34`) for `b`, `678331 / 12958` (`≈ 52.35`) for `c`, and
+- In `multiset-counting.tex` (`arXiv:2606.05218v1`), Section 6, Step 3
+  (`multiset-counting.tex:1485-1517`): in `stvPhi2` (`φ₂`), the exact first-preference
+  counts are `470901 / 12958` (`≈ 36.34`) for `b`, `678331 / 12958` (`≈ 52.35`) for `c`, and
   `7380 / 209 = 457560 / 12958` (`≈ 35.31`) for `d`. Thus `d` (not `b`) has the strictly lowest
   first-preference total (`stvStep3_erratum_d_lt_b`, `stvStep3_erratum_d_lt_c`). The source text
-  erroneously eliminates `b` (`stvPhi3_hypothetical_elim_b`), which would give `d`
-  `412909 / 6479 ≥ 63` votes and award `d` the third seat. Eliminating the true minimum `d`
-  instead (`stvPhi3Repaired`) gives `656343 / 12958` (`≈ 50.65`) for `b` and
-  `950449 / 12958` (`≈ 73.35 ≥ 63`) for `c`, so candidate `c` wins the third seat and the
-  complete three-seat STV outcome is `[.a, .e, .c]` (`stvPrefTable_run`).
+  eliminates `b` (`stvPhi3_hypothetical_elim_b`), which would give `d` `412909 / 6479 ≥ 63` votes
+  and award `d` the third seat. Eliminating the true minimum `d` instead (`stvPhi3Repaired`) gives
+  `656343 / 12958` (`≈ 50.65`) for `b` and `950449 / 12958` (`≈ 73.35 ≥ 63`) for `c`, so
+  candidate `c` wins the third seat and the complete three-seat STV outcome is `[.a, .e, .c]`
+  (`stvPrefTable_run`).
+- In `multiset-counting.tex` (`arXiv:2606.05218v1`), Section 6, Steps 1–4
+  (`multiset-counting.tex:1401-1512`), the displayed equations print two-decimal rounded display
+  values after `=` while propagating exact rationals internally (`stvPhi1_eq`, `stvPhi2_eq`);
+  `stvStep1_erratum_rounding_ne`, `stvStep2_erratum_transfer_ratio_ne`, and
+  `stvStep2_erratum_rounding_ne` record the exact rational inequalities against the printed
+  decimals.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_05218
 
@@ -107,10 +114,12 @@ universe u
 /-! ### Non-negative rational multisets and monad structure -/
 
 /-- The type `RatMlt X` of finite multisets over `X` with multiplicities in `ℚ≥0`. -/
-abbrev RatMlt (X : Type*) := X →₀ ℚ≥0
+@[nolint defsWithUnderscore] abbrev RatMlt (X : Type*) := X →₀ ℚ≥0
 
 /-- The rational ket multiset `ratKet q x` assigning multiplicity `q : ℚ≥0` to `x : X`. -/
-noncomputable def ratKet {X : Type*} (q : ℚ≥0) (x : X) : RatMlt X := Finsupp.single x q
+@[expose, nolint defsWithUnderscore] noncomputable def ratKet {X : Type*}
+    (q : ℚ≥0) (x : X) : RatMlt X :=
+  Finsupp.single x q
 
 /-- Definitional unfolding of `ratKet`. -/
 theorem ratKet_def {X : Type*} (q : ℚ≥0) (x : X) : ratKet q x = Finsupp.single x q := rfl
@@ -131,7 +140,9 @@ theorem ratKet_smul {X : Type*} (p q : ℚ≥0) (x : X) :
     p • ratKet q x = ratKet (p * q) x := Finsupp.smul_single p x q
 
 /-- The total size `ratSize φ` of a rational multiset `φ : RatMlt X`. -/
-noncomputable def ratSize {X : Type*} (φ : RatMlt X) : ℚ≥0 := Finsupp.totalMass φ
+@[expose, nolint defsWithUnderscore] noncomputable def ratSize {X : Type*}
+    (φ : RatMlt X) : ℚ≥0 :=
+  Finsupp.totalMass φ
 
 /-- Definitional unfolding of `ratSize`. -/
 theorem ratSize_def {X : Type*} (φ : RatMlt X) : ratSize φ = Finsupp.totalMass φ := rfl
@@ -152,7 +163,8 @@ theorem ratSize_smul {X : Type*} (q : ℚ≥0) (φ : RatMlt X) :
     ratSize (q • φ) = q * ratSize φ := Finsupp.totalMass_smul q φ
 
 /-- Functorial action `ratMltMap f` of `RatMlt` on a function `f : X → Y`. -/
-noncomputable def ratMltMap {X Y : Type*} (f : X → Y) (φ : RatMlt X) : RatMlt Y :=
+@[expose, nolint defsWithUnderscore] noncomputable def ratMltMap {X Y : Type*}
+    (f : X → Y) (φ : RatMlt X) : RatMlt Y :=
   φ.mapDomain f
 
 /-- Definitional unfolding of `ratMltMap`. -/
@@ -197,7 +209,8 @@ theorem ratMltMap_id {X : Type*} :
     ratMltMap id φ = φ := congrFun ratMltMap_id φ
 
 /-- The monadic unit `ratUnit x = 1|x⟩` embedding `x : X` into `RatMlt X`. -/
-noncomputable def ratUnit {X : Type*} (x : X) : RatMlt X := Finsupp.unit x
+@[expose, nolint defsWithUnderscore] noncomputable def ratUnit {X : Type*} (x : X) : RatMlt X :=
+  Finsupp.unit x
 
 /-- Definitional unfolding of `ratUnit`. -/
 theorem ratUnit_def {X : Type*} (x : X) : ratUnit x = Finsupp.unit x := rfl
@@ -214,7 +227,9 @@ theorem ratUnit_eq_ratKet {X : Type*} (x : X) : ratUnit x = ratKet 1 x := rfl
   Finsupp.totalMass_unit x
 
 /-- The monadic flattening homomorphism `ratFlatten : RatMlt (RatMlt X) →+ RatMlt X`. -/
-noncomputable def ratFlatten {X : Type*} : RatMlt (RatMlt X) →+ RatMlt X := Finsupp.flatten
+@[expose, nolint defsWithUnderscore] noncomputable def ratFlatten {X : Type*} :
+    RatMlt (RatMlt X) →+ RatMlt X :=
+  Finsupp.flatten
 
 /-- Definitional unfolding of `ratFlatten`. -/
 theorem ratFlatten_def {X : Type*} :
@@ -250,7 +265,8 @@ theorem ratMltMap_ratFlatten {X Y : Type*} (Φ : RatMlt (RatMlt X)) (f : X → Y
   Finsupp.mapDomain_flatten Φ f
 
 /-- The non-negative rational multiset monad `RatMlt` on `Type u`. -/
-noncomputable def ratMltMonad : CategoryTheory.Monad (Type u) :=
+@[expose, nolint defsWithUnderscore] noncomputable def ratMltMonad :
+    CategoryTheory.Monad (Type u) :=
   CategoryTheory.Monad.finsuppMonad ℚ≥0
 
 /-- Object action of `ratMltMonad`. -/
@@ -269,7 +285,8 @@ noncomputable def ratMltMonad : CategoryTheory.Monad (Type u) :=
     ratMltMonad.μ.app X = TypeCat.ofHom (ratFlatten : RatMlt (RatMlt X) → RatMlt X) := rfl
 
 /-- Canonical additive embedding `natToRatMlt : NatMlt X →+ RatMlt X`. -/
-noncomputable def natToRatMlt {X : Type*} : NatMlt X →+ RatMlt X :=
+@[expose, nolint defsWithUnderscore] noncomputable def natToRatMlt {X : Type*} :
+    NatMlt X →+ RatMlt X :=
   Finsupp.mapRange.addMonoidHom (Nat.castAddMonoidHom ℚ≥0)
 
 /-- Definitional unfolding of `natToRatMlt`. -/
@@ -317,7 +334,8 @@ theorem natToRatMlt_def {X : Type*} :
 /-! ### Droop quota and Droop quota winner uniqueness -/
 
 /-- The Droop quota `droopQuota totalVotes seats = ⌊totalVotes / (seats + 1)⌋ + 1`. -/
-noncomputable def droopQuota (totalVotes : ℚ≥0) (seats : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] noncomputable def droopQuota
+    (totalVotes : ℚ≥0) (seats : ℕ) : ℕ :=
   Nat.floor (totalVotes / (seats + 1 : ℚ≥0)) + 1
 
 /-- Definitional unfolding of `droopQuota`. -/
@@ -325,7 +343,7 @@ theorem droopQuota_def (totalVotes : ℚ≥0) (seats : ℕ) :
     droopQuota totalVotes seats = Nat.floor (totalVotes / (seats + 1 : ℚ≥0)) + 1 := rfl
 
 /-- Natural-number Droop quota `droopQuotaNat N S = N / (S + 1) + 1` via Euclidean division. -/
-def droopQuotaNat (N S : ℕ) : ℕ := N / (S + 1) + 1
+@[expose, nolint defsWithUnderscore] def droopQuotaNat (N S : ℕ) : ℕ := N / (S + 1) + 1
 
 /-- Definitional unfolding of `droopQuotaNat`. -/
 theorem droopQuotaNat_def (N S : ℕ) : droopQuotaNat N S = N / (S + 1) + 1 := rfl
@@ -421,7 +439,7 @@ theorem droopQuota_winner_uniqueness {X : Type*}
 
 /-- The sub-multiset `headSlice x φ` of preference lists in `φ : RatMlt (Lst X)` with first
 preference `x : X`. -/
-noncomputable def headSlice {X : Type*} [DecidableEq X]
+@[expose, nolint defsWithUnderscore] noncomputable def headSlice {X : Type*} [DecidableEq X]
     (x : X) (φ : RatMlt (Lst X)) : RatMlt (Lst X) :=
   φ.filter fun l ↦ headOpt l = some x
 
@@ -445,7 +463,7 @@ theorem headSlice_smul {X : Type*} [DecidableEq X] (x : X) (q : ℚ≥0) (φ : R
 @[simp] theorem headSlice_ratKet_nil {X : Type*} [DecidableEq X] (x : X) (q : ℚ≥0) :
     headSlice x (ratKet q ([] : Lst X)) = 0 := by
   rw [headSlice_def, ratKet_def]
-  exact Finsupp.filter_single_of_neg _ (by simp)
+  exact Finsupp.filter_single_of_neg _ (by simp [headOpt_def])
 
 /-- First-preference slicing of `ratKet q (y :: l)` keeps `ratKet q (y :: l)` if `y = x` and
 returns `0` otherwise. -/
@@ -470,7 +488,7 @@ theorem ratSize_headSlice {X : Type*} [DecidableEq X] (x : X) (φ : RatMlt (Lst 
       by_cases hyx : y = x <;> simp [hyx]
 
 /-- Weighted Gregory surplus transfer step electing candidate `x : X` at quota `Q : ℚ≥0`. -/
-noncomputable def stvElectStep {X : Type*} [DecidableEq X]
+@[expose, nolint defsWithUnderscore] noncomputable def stvElectStep {X : Type*} [DecidableEq X]
     (Q : ℚ≥0) (x : X) (φ : RatMlt (Lst X)) : RatMlt (Lst X) :=
   ratMltMap (deleteCand x) (φ - (Q / firstPrefs φ x) • headSlice x φ)
 
@@ -503,7 +521,8 @@ theorem ratSize_stvElectStep {X : Type*} [DecidableEq X]
     (ratSize_headSlice x φ) hQ hpos
 
 /-- Delete all occurrences of a finite set of candidates `W : Finset X` from `l : Lst X`. -/
-def deleteCands {X : Type*} [DecidableEq X] (W : Finset X) (l : Lst X) : Lst X :=
+@[expose, nolint defsWithUnderscore] def deleteCands {X : Type*} [DecidableEq X]
+    (W : Finset X) (l : Lst X) : Lst X :=
   l.filter fun x ↦ x ∉ W
 
 /-- Definitional unfolding of `deleteCands`. -/
@@ -533,7 +552,7 @@ theorem mem_deleteCands_iff {X : Type*} [DecidableEq X] (W : Finset X) (x : X) (
   rw [deleteCands_def, List.mem_filter, decide_eq_true_eq]
 
 /-- Simultaneous weighted Gregory surplus transfer step electing `W : Finset X` at quota `Q`. -/
-noncomputable def stvElectManyStep {X : Type*} [DecidableEq X]
+@[expose, nolint defsWithUnderscore] noncomputable def stvElectManyStep {X : Type*} [DecidableEq X]
     (Q : ℚ≥0) (W : Finset X) (φ : RatMlt (Lst X)) : RatMlt (Lst X) :=
   ratMltMap (deleteCands W) (φ - ∑ x ∈ W, (Q / firstPrefs φ x) • headSlice x φ)
 
@@ -576,7 +595,7 @@ theorem ratSize_stvElectManyStep {X : Type*} [DecidableEq X]
 
 /-- Single Transferable Vote candidate elimination step removing `x : X` from every ballot list
 in `φ : RatMlt (Lst X)` via `ratMltMap (deleteCand x)`. -/
-noncomputable def stvElimStep {X : Type*} [DecidableEq X]
+@[expose, nolint defsWithUnderscore] noncomputable def stvElimStep {X : Type*} [DecidableEq X]
     (x : X) (φ : RatMlt (Lst X)) : RatMlt (Lst X) :=
   ratMltMap (deleteCand x) φ
 
@@ -607,7 +626,7 @@ theorem stvElimStep_smul {X : Type*} [DecidableEq X] (x : X) (q : ℚ≥0) (φ :
 /-- Deterministic multi-round Single Transferable Vote execution returning the list of elected
 candidates for `seats` remaining seats, active candidate set `active : Finset X`, and rational
 ballot multiset `φ : RatMlt (Lst X)`. -/
-noncomputable def stvRun {X : Type*} [DecidableEq X]
+@[nolint defsWithUnderscore] noncomputable def stvRun {X : Type*} [DecidableEq X]
     (seats : ℕ) (active : Finset X) (φ : RatMlt (Lst X)) : List X :=
   if seats = 0 then []
   else
@@ -827,7 +846,7 @@ theorem stvRun_perm_invariant {X : Type*} [DecidableEq X] (seats : ℕ) (active 
     stvRun seats active (natToRatMlt (acc ballots₁)) =
       stvRun seats active (natToRatMlt (acc ballots₂)) := by rw [acc_perm_invariant h]
 
-/-! ### Worked 250-voter five-candidate STV example and Round 3 erratum repair -/
+/-! ### Worked 250-voter five-candidate STV example and Round 3 discrepancy repair -/
 
 /-- Five election candidates `a`, `b`, `c`, `d`, and `e`. -/
 inductive Cand5
@@ -843,11 +862,14 @@ inductive Cand5
   | e
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] instDecidableEqCand5
+
 /-- `Fintype` instance for `Cand5`. -/
-instance : Fintype Cand5 := derive_fintype% _
+@[nolint defsWithUnderscore] instance : Fintype Cand5 :=
+  ⟨{.a, .b, .c, .d, .e}, fun x ↦ by cases x <;> simp⟩
 
 /-- The 250-voter five-candidate preference multiset `stvPrefTable : NatMlt (Lst Cand5)`. -/
-noncomputable def stvPrefTable : NatMlt (Lst Cand5) :=
+@[expose, nolint defsWithUnderscore] noncomputable def stvPrefTable : NatMlt (Lst Cand5) :=
   ket 20 [.a, .b, .c, .e, .d] + ket 23 [.a, .b, .d, .e, .c] + ket 27 [.a, .c, .e, .d, .b] +
     ket 23 [.a, .e, .b, .c, .d] + ket 7 [.b, .a, .d, .e, .c] + ket 14 [.b, .e, .a, .d, .c] +
     ket 13 [.c, .a, .d, .e, .b] + ket 17 [.c, .d, .b, .a, .e] + ket 12 [.c, .e, .a, .d, .b] +
@@ -868,7 +890,8 @@ theorem stvPrefTable_def :
         ket 16 [.e, .c, .b, .a, .d] + ket 20 [.e, .d, .b, .a, .c] := rfl
 
 /-- Initial rational ballot multiset `stvPhi0 := natToRatMlt stvPrefTable`. -/
-noncomputable def stvPhi0 : RatMlt (Lst Cand5) := natToRatMlt stvPrefTable
+@[expose, nolint defsWithUnderscore] noncomputable def stvPhi0 : RatMlt (Lst Cand5) :=
+  natToRatMlt stvPrefTable
 
 /-- Definitional unfolding of `stvPhi0`. -/
 theorem stvPhi0_def : stvPhi0 = natToRatMlt stvPrefTable := rfl
@@ -920,7 +943,8 @@ private theorem filter_ratKet_cons {X : Type*} (p : Lst X → Prop) [DecidablePr
   · exact Finsupp.filter_single_of_neg _ hp
 
 /-- Round 2 rational ballot multiset `stvPhi1 := stvElectStep 63 .a stvPhi0`. -/
-noncomputable def stvPhi1 : RatMlt (Lst Cand5) := stvElectStep 63 .a stvPhi0
+@[expose, nolint defsWithUnderscore] noncomputable def stvPhi1 : RatMlt (Lst Cand5) :=
+  stvElectStep 63 .a stvPhi0
 
 /-- Definitional unfolding of `stvPhi1`. -/
 theorem stvPhi1_def : stvPhi1 = stvElectStep 63 .a stvPhi0 := rfl
@@ -994,7 +1018,8 @@ theorem stvRound2_quota : droopQuota (ratSize stvPhi1) 2 = 63 := by
   rw [droopQuota_eq_of_nat stvPhi1_size]; norm_num [droopQuotaNat_def]
 
 /-- Round 3 rational ballot multiset `stvPhi2 := stvElectStep 63 .e stvPhi1`. -/
-noncomputable def stvPhi2 : RatMlt (Lst Cand5) := stvElectStep 63 .e stvPhi1
+@[expose, nolint defsWithUnderscore] noncomputable def stvPhi2 : RatMlt (Lst Cand5) :=
+  stvElectStep 63 .e stvPhi1
 
 /-- Definitional unfolding of `stvPhi2`. -/
 theorem stvPhi2_def : stvPhi2 = stvElectStep 63 .e stvPhi1 := rfl
@@ -1065,17 +1090,17 @@ theorem stvRound3_quota :
 theorem stvRound3_no_quota :
     ∀ x : Cand5, firstPrefs stvPhi2 x < 63 := by intro x; cases x <;> simp <;> norm_num
 
-/-- Round 3 counterexample part 1: candidate `d` (`7380 / 209 = 457560 / 12958`) has strictly
+/-- Round 3 elimination check part 1: candidate `d` (`7380 / 209 = 457560 / 12958`) has strictly
 fewer first-preference votes than candidate `b` (`470901 / 12958`). -/
 theorem stvStep3_erratum_d_lt_b :
     firstPrefs stvPhi2 .d < firstPrefs stvPhi2 .b := by simp; norm_num
 
-/-- Round 3 counterexample part 2: candidate `d` (`7380 / 209 = 457560 / 12958`) has strictly
+/-- Round 3 elimination check part 2: candidate `d` (`7380 / 209 = 457560 / 12958`) has strictly
 fewer first-preference votes than candidate `c` (`678331 / 12958`). -/
 theorem stvStep3_erratum_d_lt_c :
     firstPrefs stvPhi2 .d < firstPrefs stvPhi2 .c := by simp; norm_num
 
-/-- Hypothetical Round 4 ballot multiset obtained by erroneously eliminating `b` instead of `d`
+/-- Hypothetical Round 4 ballot multiset obtained by eliminating `b` instead of `d`
 from `stvPhi2`: `(390487 / 6479)|c, d⟩ + (412909 / 6479)|d, c⟩`. -/
 theorem stvPhi3_hypothetical_elim_b :
     stvElimStep .b stvPhi2 =
@@ -1094,7 +1119,8 @@ theorem stvPhi3_hypothetical_elim_b :
         simp only [ratKet_add_ratKet]; norm_num
 
 /-- Repaired Round 4 rational ballot multiset `stvPhi3Repaired := stvElimStep .d stvPhi2`. -/
-noncomputable def stvPhi3Repaired : RatMlt (Lst Cand5) := stvElimStep .d stvPhi2
+@[expose, nolint defsWithUnderscore] noncomputable def stvPhi3Repaired : RatMlt (Lst Cand5) :=
+  stvElimStep .d stvPhi2
 
 /-- Definitional unfolding of `stvPhi3Repaired`. -/
 theorem stvPhi3Repaired_def : stvPhi3Repaired = stvElimStep .d stvPhi2 := rfl
@@ -1192,24 +1218,24 @@ theorem stvPrefTable_run :
           exact absurd rfl hw'.2.2 | exact absurd hle (not_le_of_gt (by norm_num)))
   rw [hstep1, hstep2, hstep3, hstep4]
 
-/-- Counterexample showing that the exact rational multiplicity `200 / 31` of `[b, c, e, d]`
-in `stvPhi1` differs from the two-decimal display value `6.45` (`645 / 100`) printed with `=`
-in Section 6, Step 1 (`multiset-counting.tex`, line 1401). -/
+/-- Display-rounding verification showing that the exact rational multiplicity `200 / 31` of
+`[b, c, e, d]` in `stvPhi1` differs from the two-decimal rounded display value `6.45`
+(`645 / 100`) printed in Section 6, Step 1 (`multiset-counting.tex:1401`). -/
 theorem stvStep1_erratum_rounding_ne :
     stvPhi1 [Cand5.b, .c, .e, .d] ≠ (645 / 100 : ℚ≥0) := by
   simp only [stvPhi1_eq]
   norm_num
 
-/-- Counterexample showing that the exact rational Step 2 quota-to-tally ratio
-`63 / (2090 / 31)` differs from `63 / 67.42` (`63 / (6742 / 100)`) printed in Section 6, Step 2
-(`multiset-counting.tex`, line 1461). -/
+/-- Display-rounding verification showing that the exact rational Step 2 quota-to-tally ratio
+`63 / (2090 / 31)` differs from the rounded display expression `63 / 67.42` (`63 / (6742 / 100)`)
+printed in Section 6, Step 2 (`multiset-counting.tex:1461`). -/
 theorem stvStep2_erratum_transfer_ratio_ne :
     ((63 : ℚ≥0) / (2090 / 31)) ≠ (63 / (6742 / 100) : ℚ≥0) := by
   norm_num
 
-/-- Counterexample showing that the exact rational multiplicity `102643 / 12958` of `[b, c, d]`
-in `stvPhi2` differs from the two-decimal display value `7.92` (`792 / 100`) printed with `=`
-in Section 6, Step 2 (`multiset-counting.tex`, line 1466). -/
+/-- Display-rounding verification showing that the exact rational multiplicity `102643 / 12958` of
+`[b, c, d]` in `stvPhi2` differs from the two-decimal rounded display value `7.92` (`792 / 100`)
+printed in Section 6, Step 2 (`multiset-counting.tex:1466`). -/
 theorem stvStep2_erratum_rounding_ne :
     stvPhi2 [Cand5.b, .c, .d] ≠ (792 / 100 : ℚ≥0) := by
   simp only [stvPhi2_eq]

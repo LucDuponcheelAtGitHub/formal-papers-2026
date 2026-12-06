@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,25 +16,25 @@ import Mathlib.Analysis.Convex.Integral
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
-# Step 3 Contraction and Lemma 8
+# Fixed-Point Contraction and Lemma 8
 
-Step 3 fixed-point contraction bounds (`\eqref{p-Ep}`) and complete proof of **Lemma 8**:
+Contraction-based concentration bounds (Equation (12)) and complete proof of **Lemma 8**:
 uniform concentration
 $\mathbb{E}\langle \| R_{12} - q^{(n)} \|_n^2 \rangle_u \le C / \sqrt{K_n}$ for the replica
 overlap vector $R_{12} = t S^{(n)} (\sigma^1 \sigma^2)$ around the overlap fixed point $q^{(n)}$.
 
 ## Main declarations
 
-- `Papers.arxiv_2604_25535.r12_step3_p_sub_q_bound`: Step 3 concentration of
-  $p = t S^{(n)} m^2$ around the fixed point $q^{(n)}$ (`\eqref{p-Ep}`).
+- `Papers.arxiv_2604_25535.r12_step3_p_sub_q_bound`: fixed-point concentration of
+  $p = t S^{(n)} m^2$ around $q^{(n)}$ (Equation (12)).
 - `Papers.arxiv_2604_25535.lemma_R12`: **Lemma 8**.
 
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`:
-  - Section 2.1 (`article.tex`, lines 644--648, 806--844): Lemma 8 and Step 3
-    (`\eqref{p-Ep}`, `\eqref{<R>-q}`).
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`:
+  - Section 2.1 (`arxiv.tex`, lines 718--724, 879--923): Lemma 8 and concentration
+    (Equation (12), Equation (9)).
 
 ## Formalization Notes
 
@@ -57,7 +57,7 @@ private lemma normN_sub_sq_le_two_add {n : ℕ} (hn : 0 < n) (a b c : Fin n → 
   simp only [Pi.sub_apply]
   nlinarith [sq_nonneg ((a i - b i) - (b i - c i))]
 
-/-! ### Step 3 (`\eqref{p-Ep}`) and Lemma 8 -/
+/-! ### Step 3 (Equation (12)) and Lemma 8 -/
 
 theorem r12_step3_p_sub_q_bound {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : ℕ → ℝ}
     {Cs t : ℝ} (hK : SatisfiesAssK S K Cs) (ht : SatisfiesAssHTNonneg t S) (h : ℝ) :
@@ -507,8 +507,8 @@ theorem r12_step3_p_sub_q_bound {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K
           (mul_le_mul_of_nonneg_left hEp_q_sq zero_le_two)
     _ = (2 * C₃ + 2 * C₄) / Real.sqrt (K n) := by ring
 
-/-- **Lemma 8** (`\label{lm-R12}`, `article.tex`, lines 644--648):
-Under Assumptions `\ref{ass-K}` and `\ref{ass-HT}` (including $t = 0$), there exists $C > 0$
+/-- **Lemma 8** (`arxiv.tex`, lines 718--724):
+Under Assumptions 1 and 2 (including $t = 0$), there exists $C > 0$
 depending only on $\boldsymbol{C}_s$, $\boldsymbol{C}_{\mathrm{row}}$, $t$, and $h$ such that
 for all $n > 0$, $u \in [0, 1]$, and $(W, \eta)$ satisfying
 `IsInterpolatedSKField t (S n) (overlapSol t h (S n)) P W η`,

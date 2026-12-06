@@ -37,7 +37,7 @@ This module sets up the Liouville metric definitions (`IsLiouvilleMetricForm`,
 `IsLocalLiouvilleMetric`), open domains `liouvilleOpen` and `halfPlaneOpen`, coordinate
 diffeomorphism `Φ(x, y) = (x + y, x - y)`, pulled-back metric `g_M' = (u / 2)(du² + dv²)`,
 potential `V' = 2 u² + v²`, mechanical Hamiltonian `H`, Christoffel symbols, and `covDerivOneForm`
-for Section 7 (`\label{sec6}`, lines 1534–1551) of `ReebCosy.tex` (`arXiv:2607.17407v2`). The
+for Section 7 (lines 1534–1551) of `ReebCosy.tex` (`arXiv:2607.17407v2`). The
 obstruction equations live in `LiouvilleFouling.lean`, and the fouling map, first integrals,
 functional independence, and Section 7 formalization notes live in `LiouvilleExamples.lean`.
 -/

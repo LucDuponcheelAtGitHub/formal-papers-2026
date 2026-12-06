@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2609.16100"
+  description: "Lean 4 formalization of \"A simpler proof of the Matrix Spencer Theorem\" (arXiv:2609.16100)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A simpler proof of the Matrix Spencer Theorem"
+    authors:
+      - "Nikhil Bansal"
+      - "Yunbum Kook"
+    id: "https://arxiv.org/abs/2609.16100"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.16100"
+    source_category: "arxiv"
+    arxiv: "2609.16100"
+    arxiv_version: "v2"
+    submitted_date: "2026-09-14"
+    updated_date: "2026-09-16"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "cs.DM"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Lemma A.1 (lem:matrix-poincare) is stated in the paper for arbitrary nonempty open convex domains Ω ⊆ ℝ^n and integrable C^1 functions f : Ω → ℝ^d. In this formalization, PaperLib.ProbabilityTheory.corderoErausquin_matrixPoincare covers Ω = ℝ^n, and regularized_poincare_tiltedMeasure establishes the κ = 1/2 barrier-domain matrix-weighted Poincaré inequality directly for tiltedMeasure and polynomially bounded C^1 functions via global smooth regularization and dominated convergence. Additionally, in Section 2 footnote 2, giannopoulos_partial_coloring produces a partial coloring in 10 * K rather than K, a benign constant factor absorbed into L in partial_coloring_matrix_spencer and C = 8640 in Theorem 1.1. Downstream theorems (Lemma 2.2 and Theorem 1.1) are unaffected."
+
+review:
+  status: "agent-reviewed"

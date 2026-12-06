@@ -45,7 +45,7 @@ This module formalizes Section 4.3 of `arXiv:2604.00089v1` under standard Lean a
    $\mathtt{QA}(N_d) \ge \frac{1}{d}(200/199)^d$ with $c_\circ(N_d) = 0$ and
    $\mathrm{ci}_\circ(N_d) = 0$, co-normal amplification of Newman channels
    (`theo8_newmanRayGraph_amplification`, `newmanRayGraph_1600_amplification_witness`), and the
-   verified $d = 4$ erratum witness (`newman_even_vs_ray_counterexample_four`).
+   verified $d = 4$ discrepancy witness (`newman_even_vs_ray_counterexample_four`).
 
 ## Main declarations
 
@@ -67,22 +67,23 @@ This module formalizes Section 4.3 of `arXiv:2604.00089v1` under standard Lean a
 ## Source correspondence
 
 In `arXiv.tex` (`arXiv:2604.00089v1`):
-- `\label{def:conormal-channel}`, `\label{theo8}` (L1017–1059): `coNormalPowChannel`,
+- Section 4.3.1, Definition 15 and Theorem 8 (`arXiv.tex:1017–1059`): `coNormalPowChannel`,
   `theo8_coNormalPow_channel`, `theo8_quantumAdvantageRatio_unbounded`.
-- Newman states and Newman graph (L1065–1073): `NewmanEvenState`, `newmanEvenGraph`,
+- Section 4.3.2, Definition 16 (`arXiv.tex:1065–1073`): `NewmanEvenState`, `newmanEvenGraph`,
   `NewmanRayState`, `newmanRayGraph`.
-- `\label{lemma2}` (L1078–1101): `lemma2_ediam_newmanEvenGraph_le_two`,
+- Section 4.3.2, Lemma 2 (`arXiv.tex:1078–1101`): `lemma2_ediam_newmanEvenGraph_le_two`,
   `lemma2_diam_newmanEvenGraph`, `lemma2_ediam_newmanRayGraph_le_two`,
   `lemma2_diam_newmanRayGraph`.
-- Exponential Scaling Theorem and amplification remark (L1104–1138):
+- Section 4.3.2, Theorem 9 and amplification remark (`arXiv.tex:1104–1138`):
   `theo9_newmanRayGraph_exponential_advantage`, `theo9_newmanEvenGraph_exponential_advantage`,
   `theo8_newmanRayGraph_amplification`, `newmanRayGraph_1600_amplification_witness`.
 
 ## Formalization notes
 
-- At L1068, the source defines $\mathcal{N}_d = \{x \in \{\pm 1\}^d \mid \sum_i x_i \equiv 0
-  \pmod{4}\}$, which has cardinality $2^{d-1}$ and independence number $\alpha(\mathtt{H}_d)/2$
-  (for $d = 4$, $|\mathcal{N}_4| = 8$ and $\alpha = 2$), whereas L1105 and L1125 state
+- At `arXiv.tex:1068`, the source defines
+  $\mathcal{N}_d = \{x \in \{\pm 1\}^d \mid \sum_i x_i \equiv 0 \pmod{4}\}$, which has cardinality
+  $2^{d-1}$ and independence number $\alpha(\mathtt{H}_d)/2$
+  (for $d = 4$, $|\mathcal{N}_4| = 8$ and $\alpha = 2$), whereas `arXiv.tex:1105` and `1125` state
   $|V(\mathtt{Y}_d)| = 2^{d-2}$ and $\alpha(\mathtt{Y}_d) = \alpha(\mathtt{H}_d)/4$, which hold
   for the antipodally ray-normalized Newman graph `newmanRayGraph d` (identifying $x$ with $-x$
   by fixing $x_0 = +1$). Furthermore, at $d = 4$ the ray-normalized graph is complete
@@ -92,14 +93,6 @@ In `arXiv.tex` (`arXiv:2604.00089v1`):
 -/
 
 public section
-
-namespace SimpleGraph
-
-/-- Local alias for `PaperLib.SimpleGraph.coNormalPow` enabling dot notation. -/
-abbrev coNormalPow {V : Type*} (G : SimpleGraph V) (m : ℕ) : SimpleGraph (Fin m → V) :=
-  PaperLib.SimpleGraph.coNormalPow G m
-
-end SimpleGraph
 
 namespace Papers.arxiv_2604_00089
 
@@ -111,14 +104,16 @@ open scoped BigOperators SimpleGraph symmDiff
 section CoNormalScaling
 
 /-- The canonical $m$-fold co-normal product channel $N^{\times m}$ associated to `N`, realized
-as the canonical SNFC channel of `(supportGraph N).coNormalPow m`. -/
+as the canonical SNFC channel of `PaperLib.SimpleGraph.coNormalPow (supportGraph N) m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coNormalPowChannel {X : Type*} [Fintype X] (N : DiscreteChannel X X) (m : ℕ) :
     DiscreteChannel (Fin m → X) (Fin m → X) :=
-  snfcOfGraph ((supportGraph N).coNormalPow m)
+  snfcOfGraph (PaperLib.SimpleGraph.coNormalPow (supportGraph N) m)
 
 /-- Definitional unfolding of `coNormalPowChannel`. -/
 theorem coNormalPowChannel_def {X : Type*} [Fintype X] (N : DiscreteChannel X X) (m : ℕ) :
-    coNormalPowChannel N m = snfcOfGraph ((supportGraph N).coNormalPow m) := by rfl
+    coNormalPowChannel N m =
+      snfcOfGraph (PaperLib.SimpleGraph.coNormalPow (supportGraph N) m) := by rfl
 
 /-- Every $m$-fold co-normal product channel is SNFC. -/
 theorem isSNFC_coNormalPowChannel {X : Type*} [Fintype X] (N : DiscreteChannel X X) (m : ℕ) :
@@ -126,11 +121,13 @@ theorem isSNFC_coNormalPowChannel {X : Type*} [Fintype X] (N : DiscreteChannel X
   rw [coNormalPowChannel_def]
   exact isSNFC_snfcOfGraph _
 
-/-- The support graph of `coNormalPowChannel N m` is `(supportGraph N).coNormalPow m`. -/
+/-- The support graph of `coNormalPowChannel N m` is
+`PaperLib.SimpleGraph.coNormalPow (supportGraph N) m`. -/
 @[simp, grind =]
 theorem supportGraph_coNormalPowChannel {X : Type*} [Fintype X] (N : DiscreteChannel X X)
     (m : ℕ) :
-    supportGraph (coNormalPowChannel N m) = (supportGraph N).coNormalPow m := by
+    supportGraph (coNormalPowChannel N m) =
+      PaperLib.SimpleGraph.coNormalPow (supportGraph N) m := by
   rw [coNormalPowChannel_def]
   exact supportGraph_snfcOfGraph _
 
@@ -164,32 +161,35 @@ private lemma card_div_indepNum_le_fractionalChromaticNumber_aux {V : Type*} [Fi
   exact SimpleGraph.le_fractionalCliqueNumber_of_isFractionalClique hμ
 
 /-- Multiplicative lower bound on the quantum advantage ratio for any channel whose support graph
-is the $m$-fold co-normal power `(supportGraph N).coNormalPow m`:
+is the $m$-fold co-normal power `PaperLib.SimpleGraph.coNormalPow (supportGraph N) m`:
 $(\chi_f(\mathtt{S}_N) / \xi(\mathtt{S}_N))^m \le \mathtt{QA}(N_m)$. -/
 theorem fractionalChromaticNumber_div_orthogonalRank_pow_le_quantumAdvantageRatio {X : Type*}
     [Fintype X] [Nonempty X] {N : DiscreteChannel X X} {m : ℕ}
     {Nm : DiscreteChannel (Fin m → X) (Fin m → X)}
-    (hNm : supportGraph Nm = (supportGraph N).coNormalPow m) :
+    (hNm : supportGraph Nm = PaperLib.SimpleGraph.coNormalPow (supportGraph N) m) :
     ((supportGraph N).fractionalChromaticNumber / ((supportGraph N).orthogonalRank : ℝ)) ^ m ≤
       quantumAdvantageRatio Nm := by
   let G := supportGraph N
-  have hξm_pos : (0 : ℝ) < ((G.coNormalPow m).orthogonalRank : ℝ) := by
-    exact_mod_cast (G.coNormalPow m).orthogonalRank_pos
-  have hξm_le : ((G.coNormalPow m).orthogonalRank : ℝ) ≤ (G.orthogonalRank : ℝ) ^ m := by
+  have hξm_pos : (0 : ℝ) < ((PaperLib.SimpleGraph.coNormalPow G m).orthogonalRank : ℝ) := by
+    exact_mod_cast (PaperLib.SimpleGraph.coNormalPow G m).orthogonalRank_pos
+  have hξm_le : ((PaperLib.SimpleGraph.coNormalPow G m).orthogonalRank : ℝ) ≤
+      (G.orthogonalRank : ℝ) ^ m := by
     exact_mod_cast PaperLib.SimpleGraph.orthogonalRank_coNormalPow_le G m
   have hχf_nonneg : 0 ≤ G.fractionalChromaticNumber := G.fractionalChromaticNumber_nonneg
   rw [quantumAdvantageRatio_def, hNm, div_pow]
   calc
     G.fractionalChromaticNumber ^ m / (G.orthogonalRank : ℝ) ^ m
-      ≤ G.fractionalChromaticNumber ^ m / ((G.coNormalPow m).orthogonalRank : ℝ) :=
+      ≤ G.fractionalChromaticNumber ^ m /
+          ((PaperLib.SimpleGraph.coNormalPow G m).orthogonalRank : ℝ) :=
         div_le_div_of_nonneg_left (pow_nonneg hχf_nonneg m) hξm_pos hξm_le
-    _ = (G.coNormalPow m).fractionalChromaticNumber / ((G.coNormalPow m).orthogonalRank : ℝ) := by
-        dsimp only [SimpleGraph.coNormalPow]
+    _ = (PaperLib.SimpleGraph.coNormalPow G m).fractionalChromaticNumber /
+          ((PaperLib.SimpleGraph.coNormalPow G m).orthogonalRank : ℝ) := by
         rw [PaperLib.SimpleGraph.fractionalChromaticNumber_coNormalPow G m]
-    _ ≤ ((G.coNormalPow m).chromaticNumber.toNat : ℝ) /
-          ((G.coNormalPow m).orthogonalRank : ℝ) :=
+    _ ≤ ((PaperLib.SimpleGraph.coNormalPow G m).chromaticNumber.toNat : ℝ) /
+          ((PaperLib.SimpleGraph.coNormalPow G m).orthogonalRank : ℝ) :=
         div_le_div_of_nonneg_right
-          (fractionalChromaticNumber_le_chromaticNumber_aux (G.coNormalPow m)) hξm_pos.le
+          (fractionalChromaticNumber_le_chromaticNumber_aux (PaperLib.SimpleGraph.coNormalPow G m))
+          hξm_pos.le
 
 /-- Any finite graph with extended diameter at most `2` and fractional-chromatic-to-orthogonal-rank
 ratio strictly exceeding `1` has exact extended diameter `2` and chromatic number strictly below
@@ -248,17 +248,18 @@ theorem ediam_eq_two_and_chromaticNumber_lt_card_of_one_lt_ratio {X : Type*} [Fi
 
 /-- For any SNFC channel `N` with support-graph extended diameter at most `2`, unassisted
 conclusive identification index `0`, and ratio $\chi_f(\mathtt{S}_N) / \xi(\mathtt{S}_N) > 1$,
-every SNFC channel `Nm` whose support graph is `(supportGraph N).coNormalPow m` ($m \ge 1$) has
-complete confusability graph, zero single-shot zero-error capacity, zero unassisted conclusive
-identification index, and quantum advantage ratio at least
-$(\chi_f(\mathtt{S}_N) / \xi(\mathtt{S}_N))^m > 1$. -/
+every SNFC channel `Nm` whose support graph is
+`PaperLib.SimpleGraph.coNormalPow (supportGraph N) m` ($m \ge 1$) has complete confusability graph,
+zero single-shot zero-error capacity, zero unassisted conclusive identification index, and quantum
+advantage ratio at least $(\chi_f(\mathtt{S}_N) / \xi(\mathtt{S}_N))^m > 1$. -/
 theorem theo8_coNormalPow_channel {X : Type*} [Fintype X] [Nonempty X]
     {N : DiscreteChannel X X} (hN : IsSNFC N) (hdiam : (supportGraph N).ediam ≤ 2)
     (hci : ciUnassisted N = 0)
     (hgap : 1 < (supportGraph N).fractionalChromaticNumber /
       ((supportGraph N).orthogonalRank : ℝ))
     {m : ℕ} (hm : 1 ≤ m) {Nm : DiscreteChannel (Fin m → X) (Fin m → X)}
-    (hNm_snfc : IsSNFC Nm) (hNm_supp : supportGraph Nm = (supportGraph N).coNormalPow m) :
+    (hNm_snfc : IsSNFC Nm)
+    (hNm_supp : supportGraph Nm = PaperLib.SimpleGraph.coNormalPow (supportGraph N) m) :
     (confusabilityGraph Nm = ⊤ ∧ singleShotZeroErrorCap Nm = 0) ∧
       ciUnassisted Nm = 0 ∧
       ((supportGraph N).fractionalChromaticNumber / ((supportGraph N).orthogonalRank : ℝ)) ^ m ≤
@@ -315,6 +316,7 @@ end CoNormalScaling
 section NewmanDefs
 
 /-- Sign encoding mapping `false ↦ +1` and `true ↦ -1`. -/
+@[nolint defsWithUnderscore]
 def boolSign (b : Bool) : ℤ := if b then -1 else 1
 
 /-- Definitional unfolding of `boolSign`. -/
@@ -374,6 +376,7 @@ theorem orthogonalityGraph_adj_iff_sum_boolSign_mul_eq_zero {d : ℕ} {x y : Fin
 
 /-- Literal even-parity Newman states: Boolean vectors of length `d` with an even number of
 `true` (`-1`) entries. -/
+@[nolint defsWithUnderscore]
 abbrev NewmanEvenState (d : ℕ) : Type :=
   {x : Fin d → Bool // Even (Finset.univ.filter fun i : Fin d ↦ x i = true).card}
 
@@ -383,6 +386,7 @@ scoped instance instNonemptyNewmanEvenState (d : ℕ) : Nonempty (NewmanEvenStat
 
 /-- The literal even-parity Newman graph: induced subgraph of `SimpleGraph.orthogonalityGraph d`
 on `NewmanEvenState d`. -/
+@[nolint defsWithUnderscore]
 def newmanEvenGraph (d : ℕ) : SimpleGraph (NewmanEvenState d) :=
   (SimpleGraph.orthogonalityGraph d).comap Subtype.val
 
@@ -402,12 +406,14 @@ theorem newmanEvenGraph_adj {d : ℕ} {x y : NewmanEvenState d} :
     Subtype.coe_ne_coe]
 
 /-- Decidability of adjacency in `newmanEvenGraph d`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelNewmanEvenGraphAdj (d : ℕ) : DecidableRel (newmanEvenGraph d).Adj :=
   fun x y ↦ decidable_of_iff ((SimpleGraph.orthogonalityGraph d).Adj x.1 y.1)
     newmanEvenGraph_adj_iff_orthogonalityGraph.symm
 
 /-- Ray-normalized Newman states: even-parity Newman states with first coordinate fixed to
 `false` (`+1`), selecting one representative from each antipodal pair `{x, -x}`. -/
+@[nolint defsWithUnderscore]
 abbrev NewmanRayState (d : ℕ) [NeZero d] : Type :=
   {x : Fin d → Bool // x 0 = false ∧ Even (Finset.univ.filter fun i : Fin d ↦ x i = true).card}
 
@@ -417,6 +423,7 @@ scoped instance instNonemptyNewmanRayState (d : ℕ) [NeZero d] : Nonempty (Newm
 
 /-- The ray-normalized Newman graph: induced subgraph of `SimpleGraph.orthogonalityGraph d` on
 `NewmanRayState d`. -/
+@[nolint defsWithUnderscore]
 def newmanRayGraph (d : ℕ) [NeZero d] : SimpleGraph (NewmanRayState d) :=
   (SimpleGraph.orthogonalityGraph d).comap Subtype.val
 
@@ -436,6 +443,7 @@ theorem newmanRayGraph_adj {d : ℕ} [NeZero d] {x y : NewmanRayState d} :
     Subtype.coe_ne_coe]
 
 /-- Decidability of adjacency in `newmanRayGraph d`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelNewmanRayGraphAdj (d : ℕ) [NeZero d] :
     DecidableRel (newmanRayGraph d).Adj :=
   fun x y ↦ decidable_of_iff ((SimpleGraph.orthogonalityGraph d).Adj x.1 y.1)
@@ -454,6 +462,7 @@ private lemma negCount_boolCons {m : ℕ} (b : Bool) (t : Fin m → Bool) :
 
 /-- Canonical bijection `(Fin m → Bool) ≃ NewmanEvenState (m + 1)` fixing coordinate `0` from the
 parity of the tail. -/
+@[nolint defsWithUnderscore]
 def newmanEvenStateEquiv (m : ℕ) : (Fin m → Bool) ≃ NewmanEvenState (m + 1) where
   toFun t :=
     ⟨boolCons (decide (¬ Even (Finset.univ.filter fun i : Fin m ↦ t i = true).card)) t, by
@@ -489,6 +498,7 @@ theorem card_newmanEvenState {d : ℕ} (hd : 1 ≤ d) :
 
 /-- Canonical bijection `NewmanRayState (m + 1) ≃ NewmanEvenState m` dropping the fixed
 coordinate `0`. -/
+@[nolint defsWithUnderscore]
 def newmanRayStateEquivEven (m : ℕ) : NewmanRayState (m + 1) ≃ NewmanEvenState m where
   toFun x :=
     ⟨Fin.tail x.1, by
@@ -979,7 +989,7 @@ theorem lemma2_diam_newmanRayGraph {d : ℕ} [NeZero d] (h4 : 4 ∣ d) (hd : 4 <
 
 end DiameterAndNonIsolation
 
-/-! ### 5. Exponential Scaling, Amplification, and Verified `d = 4` Erratum -/
+/-! ### 5. Exponential Scaling, Amplification, and Verified `d = 4` Discrepancy -/
 
 section ExponentialScaling
 

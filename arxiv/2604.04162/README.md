@@ -1,9 +1,9 @@
-# Formalization of *Laplace measure transitions and ghosts for meromorphic functions* (`arXiv:2604.04162`)
+# Formalization of *Laplace measure transitions and ghosts for meromorphic functions* (`arXiv:2604.04162v2`)
 
 This directory contains a Lean 4 formalization of João Fontinha, Jorge Buescu, and Jaouen Ramalho,
-*Laplace measure transitions and ghosts for meromorphic functions* (`arXiv:2604.04162`),
-formalized in `namespace Papers.arxiv_2604_04162` and re-exported by
-[`Papers/arxiv-2604.04162.lean`](Papers/arxiv_2604_04162/).
+*Laplace measure transitions and ghosts for meromorphic functions* (`arXiv:2604.04162v2`),
+formalized in `namespace Papers.arxiv_2604_04162` under
+[`Papers/arxiv_2604_04162/`](Papers/arxiv_2604_04162/).
 
 ## Formalization Notes
 
@@ -93,17 +93,21 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
     `IsLaplacePair` or `IsAbsContLaplacePair` on $\mathbb{C}$.
 - **Amended formalization**: [`ExamplesAlmostPeriodic.lean`](Papers/arxiv_2604_04162/ExamplesAlmostPeriodic.lean) proves the
   unconditional Bochner–Fejér Stepanoff convergence (`exists_bochnerFejer_transition_seq`) and
-  half-plane Laplace integrability for all Stepanoff almost periodic functions, and proves the
-  meromorphic Laplace-pair statement (`repaired_stepanoff_almostPeriodic_laplacePair`,
-  `isAbsContLaplacePair_apLaplaceSeries`) under the sharp additional hypotheses of discrete Bohr
-  spectrum and absolutely summable Bohr–Fourier coefficients.
+  half-plane Laplace integrability for all Stepanoff almost periodic functions, proves the
+  meromorphic Laplace-pair, analyticity, pole, and residue statements under discrete Bohr spectrum
+  and the sharp series-convergence condition
+  `Summable (fun lam ↦ ‖bohrFourierCoeff f lam‖ / (1 + |lam|))`
+  (`stepanoff_almostPeriodic_laplacePair_of_summable_div`,
+  `isAbsContLaplacePair_apLaplaceSeries_of_summable_div`), and also proves the almost-everywhere
+  Bohr–Fourier `tsum` transition identity under `Summable (fun lam ↦ ‖bohrFourierCoeff f lam‖)`
+  (`repaired_stepanoff_almostPeriodic_laplacePair`).
 
 ---
 
 ### 4. Gamma Quotient Residue Sign and Real-Parameter Polarity (`ex:gamma`)
 
 - **Source location**: `Revised_Laplace_ghosts.tex`, lines 790–931 (Example `ex:gamma`,
-  L842–844, `eq:confluenttrans` context at L852–858, and L872–930).
+  L842–844, `eq:confluenttrans` context at L852–858, L868–870, and L872–930).
 - **Note**:
   1. Lines 842–844 write
      $\mathrm{Res}(\Gamma(a:b; a+n)) = \frac{(-1)^n}{n!} \frac{\Gamma(a+n)}{\Gamma(b-a-n)}$, and
@@ -129,7 +133,8 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
   `gammaRight_transition_formula` ([`ExamplesGammaShifted.lean`](Papers/arxiv_2604_04162/ExamplesGammaShifted.lean)) use
   the exact sign $(-1)^{n+1}$; [`ExamplesGamma.lean`](Papers/arxiv_2604_04162/ExamplesGamma.lean) establishes alternating
   polarity (`isPolar_gammaSubQuotient_of_strip`, `ex_gamma_integer_alternating_polarity`) for real
-  $a > 0$.
+  $a > 0$, as well as non-polarity (`not_isPolar_gammaQuotient_one_three_halves`) on $\Omega_{1, 2}$
+  when $a - b \notin \mathbb{Z}$ (L868–870).
 
 ---
 
@@ -160,13 +165,21 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 ### 6. Pointwise vs. Compact-Uniform Vertical $L^2$ Bounds in Harper's Theorem (`thm:Harper`)
 
 - **Source location**: `Revised_Laplace_ghosts.tex`, lines 1114–1122 (Theorem 6.5 `thm:Harper`,
-  equation `eq:l2norm` at L1118–1120).
-- **Note**: The source theorem states only that for each $0 < |x| < 1$,
-  $\int_{-\infty}^{+\infty} |F(x + i y)|^2\,dy < +\infty$ (pointwise finiteness on each vertical
-  line). Without uniform $L^2$ boundedness on compact subintervals $[a, b] \subset (-1, 0)$ and
-  $[a, b] \subset (0, 1)$ (a standard Hardy-strip hypothesis), an entire function can be vertically
-  $L^2$-integrable on every line in $\Omega_{-1, 1}$ yet grow faster than $o(|y|)$ on strips and
-  fail to admit a Laplace pair.
+  equation `eq:l2norm` at L1118–1120 and `eq:fundacalor` at L1120).
+- **Note**:
+  1. The source theorem states only that for each $0 < |x| < 1$,
+     $\int_{-\infty}^{+\infty} |F(x + i y)|^2\,dy < +\infty$ (pointwise finiteness on each vertical
+     line). Without uniform $L^2$ boundedness on compact subintervals $[a, b] \subset (-1, 0)$ and
+     $[a, b] \subset (0, 1)$ (a standard Hardy-strip hypothesis), an entire function can be vertically
+     $L^2$-integrable on every line in $\Omega_{-1, 1}$ yet grow faster than $o(|y|)$ on strips and
+     fail to admit a Laplace pair.
+  2. For $t > 0$, the Gaussian factor $e^{-t \lambda^2}$ ensures Lebesgue integrability of the
+     Fourier integral in `eq:fundacalor`, whereas $f_r - f_l$ need not lie in $L^1(\mathbb{R})$ at
+     $t = 0$ (as shown explicitly by `not_integrable_ghostKernel` in Section 7 below). Extending the
+     nulltemperature function piecewise as `if t ≤ 0 then 0 else ∫ ...` avoids Mathlib's junk
+     `0` convention on non-integrable Bochner integrals at $t = 0$, while `IsNulltemperature`
+     proves full $C^\infty$ smoothness and heat-equation gluing across $t = 0$ via the contour
+     representation.
 - **Counterexample in `Errata.lean`**:
   - `Papers.arxiv_2604_04162.erratum6_harper_pointwise_L2_counterexample`: constructs
     `harperCounterexample s = ghostEntire (s - 1/2 - (2 * π * i) / (s + 2))`, proves it is
@@ -176,7 +189,27 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
     $o(|y|)$ growth along $s_N = (1/2 + 2\pi / N) + i N$).
 - **Amended formalization**: [`HarperTheorem.lean`](Papers/arxiv_2604_04162/HarperTheorem.lean) formalizes `thm_Harper`
   under the compact-subinterval uniform vertical $L^2$ boundedness hypothesis on $(-1, 0)$ and
-  $(0, 1)$.
+  $(0, 1)$, with the piecewise $t \le 0 \mapsto 0$ totalization guard and $C^\infty$ gluing across
+  $t = 0$.
+
+---
+
+### 7. Piecewise $t \le 0 \mapsto 0$ Extension of `ghostHeatSolution` (`thm:moraldahistoria`)
+
+- **Source location**: `Revised_Laplace_ghosts.tex`, lines 1128–1134 (Theorem 6.6
+  `thm:moraldahistoria`, equation `eq_heat_solution` at L1131–1133).
+- **Note**: Equation `eq_heat_solution` writes the Fourier–Gaussian integral
+  $H(x, t) = \int_{-\infty}^{+\infty} e^{-t \lambda^2 + i x \lambda} f(\lambda)\,d\lambda$
+  directly on $\mathbb{R} \times [0, +\infty)$. Because `ghostKernel` ($f$) grows super-exponentially
+  in the Laplace conjugate sense and is not Lebesgue integrable on $\mathbb{R}$
+  (`not_integrable_ghostKernel` in [`HeatEquation.lean`](Papers/arxiv_2604_04162/HeatEquation.lean)), the raw integral at
+  $t = 0$ is not Lebesgue integrable (so a bare `∫` in Mathlib would only vanish at $t = 0$ by
+  totalization).
+- **Formalization treatment**: [`HeatEquation.lean`](Papers/arxiv_2604_04162/HeatEquation.lean) defines
+  `ghostHeatSolution x t` piecewise as `0` for `t ≤ 0` and the convergent Fourier–Gaussian integral
+  for `t > 0`, and rigorously proves $C^\infty$ smoothness across $t = 0$
+  (`contDiff_ghostHeatSolution`) and the Cauchy heat IVP (`isNulltemperature_ghostHeatSolution`) via
+  Fubini contour deformation to Chung's rotated integral (`ghostHeatSolution_eq_rotated_contour`).
 
 ## Source & Attribution
 
@@ -200,7 +233,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 
 ## Module Map
 
-### Paper Modules (`Papers/arxiv-2604.04162/`)
+### Paper Modules (`Papers/arxiv_2604_04162/`)
 
 | Module | Source Scope | Main Formalized Content |
 |:--- |:--- |:--- |
@@ -212,12 +245,12 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 | [`TransitionInfinitePoles.lean`](Papers/arxiv_2604_04162/TransitionInfinitePoles.lean) | Section 4 (`sec_infinite_poles`, `lem:polespart`, `thm:infinitepoles`) | `polePrincipalPart`, `infinitePolesSeries`, `formalInverseTransform`, `lem_polespart`, `thm_infinitepoles` (pointwise and compact-uniform convergence) |
 | [`ExamplesZeta.lean`](Papers/arxiv_2604_04162/ExamplesZeta.lean) | Section 5 (`ex_zeta_function`) | `riemannZeta` on $\Omega_{1,\infty}$, $\Omega_{0,1}$, and $\zeta(s)/s$ on $\Omega_{-1,0}$, transition formulas, non-polarity on $\Omega_{0,1}$, and boundary divergence |
 | [`ExamplesPeriodic.lean`](Papers/arxiv_2604_04162/ExamplesPeriodic.lean) | Section 5 (`ex:periodic`) | `periodicLaplace`, Fourier residue formula, absolute-summable transition, `sgnSin` ($2\pi$-periodic non-absolutely convergent case), general $L^1$ Cesàro–Fejér convergence |
-| [`ExamplesAlmostPeriodic.lean`](Papers/arxiv_2604_04162/ExamplesAlmostPeriodic.lean) | Section 5 (`ex:almostperiodic`) | Stepanoff Bochner–Fejér transition sequence (`exists_bochnerFejer_transition_seq`), half-plane Laplace integrability, repaired discrete-spectrum Laplace-pair theorem |
+| [`ExamplesAlmostPeriodic.lean`](Papers/arxiv_2604_04162/ExamplesAlmostPeriodic.lean) | Section 5 (`ex:almostperiodic`) | Stepanoff Bochner–Fejér transition sequence (`exists_bochnerFejer_transition_seq`), half-plane Laplace integrability, sharp discrete-spectrum Laplace-pair theorem (`stepanoff_almostPeriodic_laplacePair_of_summable_div`, `repaired_stepanoff_almostPeriodic_laplacePair`) |
 | [`ExamplesGammaDefs.lean`](Papers/arxiv_2604_04162/ExamplesGammaDefs.lean) | Section 5 (`ex:gamma`, L790–834) | `gammaQuotient`, `gammaBaseFn`, `gammaLeftCoeff`, `gammaRightCoeff`, `gammaLeftFn`, `gammaRightFn`, Euler integral and contiguous identities for Kummer's ${}_1F_1$ |
 | [`ExamplesGammaBase.lean`](Papers/arxiv_2604_04162/ExamplesGammaBase.lean) | Section 5 (`ex:gamma`, L790–835) | Tail exponential bounds and central-strip bilateral Laplace representation on $\Omega_{0,\mathrm{Re}\,a}$ |
 | [`ExamplesGammaPoles.lean`](Papers/arxiv_2604_04162/ExamplesGammaPoles.lean) | Section 5 (`ex:gamma`, L836–846) | Meromorphy, Stirling vertical-strip PL condition, simple poles and residues at $-n$ and $a+n$ |
 | [`ExamplesGammaShifted.lean`](Papers/arxiv_2604_04162/ExamplesGammaShifted.lean) | Section 5 (`ex:gamma`, L848–873) | Shifted Laplace representations, `IsAbsContLaplacePair`, and `eq:confluenttrans` transitions |
-| [`ExamplesGamma.lean`](Papers/arxiv_2604_04162/ExamplesGamma.lean) | Section 5 (`ex:gamma`, `eq:quot`, Fig. 3, L872–931) | Integer-shift quotient identity, removable singularities at $a + m + \mathbb{N}$, and alternating polarity (`ex_gamma_integer_alternating_polarity`) |
+| [`ExamplesGamma.lean`](Papers/arxiv_2604_04162/ExamplesGamma.lean) | Section 5 (`ex:gamma`, `eq:quot`, Fig. 3, L868–931) | Integer-shift quotient identity, removable singularities at $a + m + \mathbb{N}$, non-polarity witness (`not_isPolar_gammaQuotient_one_three_halves`), and alternating polarity (`ex_gamma_integer_alternating_polarity`) |
 | [`GhostContour.lean`](Papers/arxiv_2604_04162/GhostContour.lean) | Section 6 (`sec_ghosts`, `eq:gammaM`, L950–1002) | `IsGhostTransition`, `IsAbsContGhostTransition`, hyperbolic strip `ghostRegion` and contour `ghostContourIntegralCCW`, Leibniz deformation |
 | [`GhostConstruction.lean`](Papers/arxiv_2604_04162/GhostConstruction.lean) | Section 6 (`lem:ghostconstruction`, `eq:cauchyint`, `eq:entireghost`, `eq:Ibound`, `eq:condition`) | Counterclockwise/clockwise Cauchy integrals `ghostCauchyCCW` / `ghostCauchyCW`, entire continuation `ghostEntire`, imaginary-axis bound, super-exponential growth |
 | [`GhostKernel.lean`](Papers/arxiv_2604_04162/GhostKernel.lean) | Section 6 (`thm:ghost`) | `ghostDiff`, `ghostKernel`, $M$-independence, sub-exponential bounds, $C^\infty$ smoothness and contour derivatives |
@@ -262,15 +295,15 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 | `lem:transitionforfinite` (L339–417) | `lem_transitionforfinite`, `lem_transitionforfinite_ae`, `lem_transitionforfinite_primitive` | Amended signs/factors (`## Formalization Notes` §1) |
 | Remark "The Mellin Transform" (L419–427) | `IsMellinPair`, `IsAbsContMellinPair`, `isMellinPair_iff_isLaplacePair`, `isAbsContMellinPair_iff_isAbsContLaplacePair`, `cor_finitepoles_mellin`, `lem_transitionforfinite_mellin` | `MellinTransform.lean` |
 | `lem:polespart`, `thm:infinitepoles` (L442–529) | `lem_polespart`, `thm_infinitepoles`, `thm_infinitepoles_eq_integral` | `TransitionInfinitePoles.lean` |
-| `ex_zeta_function` (L533–673) | `isCoPositiveDefinite_riemannZeta_right`, `transition_riemannZeta_one`, `not_isPolar_riemannZeta_zero_one`, `isAbsContLaplacePair_riemannZeta_div_id`, `not_exists_isLaplacePair_riemannZeta_zero`, `not_exists_isLaplacePair_riemannZeta_div_id_neg_one` | `ExamplesZeta.lean` |
+| `ex_zeta_function` (L532–673) | `isCoPositiveDefinite_riemannZeta_right`, `transition_riemannZeta_one`, `not_isPolar_riemannZeta_zero_one`, `isAbsContLaplacePair_riemannZeta_div_id`, `not_exists_isLaplacePair_riemannZeta_zero`, `not_exists_isLaplacePair_riemannZeta_div_id_neg_one` | `ExamplesZeta.lean` |
 | `ex:periodic` (L678–744) | `isAbsContLaplacePair_periodicLaplace`, `residue_periodicLaplace_eq_fourierCoeff`, `thm_infinitepoles_periodic_primitive`, `tendsto_eLpNorm_periodicResidueCesaroMean_sub_transition`, `periodic_sgnSin`, `tendsto_eLpNorm_circleCesaroMean_sgnSin` | Repaired `sgnSin` period & pointwise vs $L^1$ convergence (`## Formalization Notes` §2) |
-| `ex:almostperiodic` (L745–787) | `exists_bochnerFejer_transition_seq`, `repaired_stepanoff_almostPeriodic_laplacePair` | Repaired accumulation condition (`## Formalization Notes` §3) |
-| `ex:gamma` (L790–931) | `hasBilateralLaplaceOnStrip_gammaBaseFn`, `residue_gammaQuotient_neg_nat`, `residue_gammaQuotient_add_nat`, `gammaLeft_transition_formula`, `gammaRight_transition_formula`, `ex_gamma_integer_alternating_polarity` | Repaired $(-1)^{n+1}$ sign & $a, b \in \mathbb{R}_{>0}$ polarity condition (`## Formalization Notes` §4) |
+| `ex:almostperiodic` (L745–787) | `exists_bochnerFejer_transition_seq`, `stepanoff_almostPeriodic_laplacePair_of_summable_div`, `repaired_stepanoff_almostPeriodic_laplacePair` | Repaired accumulation condition & sharp series condition (`## Formalization Notes` §3) |
+| `ex:gamma` (L790–931) | `hasBilateralLaplaceOnStrip_gammaBaseFn`, `residue_gammaQuotient_neg_nat`, `residue_gammaQuotient_add_nat`, `gammaLeft_transition_formula`, `gammaRight_transition_formula`, `not_isPolar_gammaQuotient_one_three_halves`, `ex_gamma_integer_alternating_polarity` | Repaired $(-1)^{n+1}$ sign & $a, b \in \mathbb{R}_{>0}$ polarity condition (`## Formalization Notes` §4) |
 | Ghost Transition Def. (L950–955) | `IsGhostTransition`, `IsAbsContGhostTransition` | `GhostContour.lean` |
 | `lem:ghostconstruction` (L1006–1040) | `differentiable_ghostEntire`, `ghostEntire_eq_ghostCauchyCCW_of_notMem_closure`, `ghostEntire_eq_add_ghostCauchyCCW_of_mem`, `tendsto_ghostEntire_growth` | Repaired CCW orientation (`## Formalization Notes` §5) |
 | `thm:ghost` (L1049–1101) | `thm_ghost`, `iteratedDeriv_three_ghostKernel_zero`, `measure_ghostRightFn_ne_ghostLeftFn_pos` | `GhostTransition.lean` |
-| `thm:Harper` (L1114–1122) | `thm_Harper` | Repaired compact-subinterval uniform $L^2$ condition (`## Formalization Notes` §6) |
-| `thm:moraldahistoria` (L1128–1143) | `thm_moraldahistoria`, `isNulltemperature_ghostHeatSolution`, `exists_pos_ghostHeatSolution_ne_zero` | `HeatEquation.lean` |
+| `thm:Harper` (L1114–1122) | `thm_Harper` | Repaired compact-subinterval uniform $L^2$ condition & piecewise $t \le 0 \mapsto 0$ guard (`## Formalization Notes` §6) |
+| `thm:moraldahistoria` (L1128–1143) | `thm_moraldahistoria`, `isNulltemperature_ghostHeatSolution`, `exists_pos_ghostHeatSolution_ne_zero` | Piecewise $t \le 0 \mapsto 0$ totalization guard & $C^\infty$ gluing (`## Formalization Notes` §7) |
 
 ## Building
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandre Moreira, "An Alternative Settlement
-   Rule for State-of-Charge-Limited Resources in Electricity Markets", arXiv:2610.39313
+   Rule for State-of-Charge-Limited Resources in Electricity Markets", arXiv:2610.39313v1
    (2026-10-29), https://arxiv.org/abs/2610.39313. Original paper copyright (c) 2026 the author,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -10,9 +10,11 @@ module
    original author is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.LinearProgramming.StrongDuality
-public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import PaperLib.Optimization.LinearProgramming.StandardForm
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Papers.arxiv_2610_39313.Defs
+import PaperLib.Optimization.LinearProgramming.StrongDuality
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # Single-Period Storage LP Duality and SOC-Induced Negative Profit
@@ -64,13 +66,13 @@ profit when the DA-assumed and RT-realized initial states of charge diverge).
 ## Source correspondence
 
 Section III-B of Alexandre Moreira, *An Alternative Settlement Rule for State-of-Charge-Limited
-Resources in Electricity Markets* (`arXiv:2610.39313`, `2026-10-29`):
+Resources in Electricity Markets* (`arXiv:2610.39313v1`, `2026-10-29`):
 - Models in Eqs. (12)–(16), strong duality Eq. (17) and RT analogue Eq. (18),
   combined two-settlement profit Eqs. (19) and (21).
 - Proposition 1, proof Steps 1–3 (Eqs. (23)–(28)), and sensitivity discussion.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -93,7 +95,7 @@ lemma storageMatrix_def (s : StorageUnit) :
         | 0, 0 => s.efficiency⁻¹ | 0, 1 => -s.efficiency | 0, 2 => 1 | 0, _ => 0
         | 1, 1 => 1 | 1, 3 => 1 | 1, _ => 0
         | 2, 0 => 1 | 2, 4 => 1 | 2, _ => 0
-        | 3, 2 => 1 | 3, 5 => 1 | 3, _ => 0 := rfl
+        | 3, 2 => 1 | 3, 5 => 1 | 3, _ => 0 := by rfl
 
 /-- Right-hand side vector `(initSoc, chargeCap, dischargeCap, socCap)` for the storage LP. -/
 def storageRhs (s : StorageUnit) (initSoc : ℝ) : Fin 4 → ℝ :=
@@ -101,7 +103,7 @@ def storageRhs (s : StorageUnit) (initSoc : ℝ) : Fin 4 → ℝ :=
 
 lemma storageRhs_def (s : StorageUnit) (initSoc : ℝ) :
     storageRhs s initSoc = fun i ↦ match i with
-      | 0 => initSoc | 1 => s.chargeCap | 2 => s.dischargeCap | 3 => s.socCap := rfl
+      | 0 => initSoc | 1 => s.chargeCap | 2 => s.dischargeCap | 3 => s.socCap := by rfl
 
 /-- Objective cost vector `[-(price - degCost), price + degCost, 0, 0, 0, 0]` minimizing
 negative single-period storage profit. -/
@@ -110,7 +112,7 @@ def storageObjCoeff (s : StorageUnit) (price : ℝ) : Fin 6 → ℝ :=
 
 lemma storageObjCoeff_def (s : StorageUnit) (price : ℝ) :
     storageObjCoeff s price =
-      fun j ↦ match j with | 0 => -(price - s.degCost) | 1 => price + s.degCost | _ => 0 := rfl
+      fun j ↦ match j with | 0 => -(price - s.degCost) | 1 => price + s.degCost | _ => 0 := by rfl
 
 /-- Standard-form primal vector `(p^{dis}, p^{ch}, v, Pbar^{ch} - p^{ch}, Pbar^{dis} - p^{dis},
 Vbar - v)`. -/
@@ -127,7 +129,7 @@ lemma storageVec_def (s : StorageUnit) (d : StorageSchedule) :
     storageVec s d = fun j ↦ match j with
       | 0 => d.discharge | 1 => d.charge | 2 => d.soc
       | 3 => s.chargeCap - d.charge | 4 => s.dischargeCap - d.discharge | 5 => s.socCap - d.soc :=
-  rfl
+  by rfl
 
 /-- Standard-form dual vector `(-pi1, -pi3, -pi5, -pi7)` corresponding to `StorageDual`. -/
 def storageDualVec (μ : StorageDual) : Fin 4 → ℝ :=
@@ -135,7 +137,7 @@ def storageDualVec (μ : StorageDual) : Fin 4 → ℝ :=
 
 lemma storageDualVec_def (μ : StorageDual) :
     storageDualVec μ =
-      fun i ↦ match i with | 0 => -μ.pi1 | 1 => -μ.pi3 | 2 => -μ.pi5 | 3 => -μ.pi7 := rfl
+      fun i ↦ match i with | 0 => -μ.pi1 | 1 => -μ.pi3 | 2 => -μ.pi5 | 3 => -μ.pi7 := by rfl
 
 private lemma storageVec_dotProduct (s : StorageUnit) (price : ℝ) (d : StorageSchedule) :
     storageObjCoeff s price ⬝ᵥ storageVec s d = storageNegProfit s price d := by
@@ -184,7 +186,8 @@ private lemma storageVec_eq_of_isPrimalFeasible {s : StorageUnit} {initSoc : ℝ
     simpa [storageMatrix_def, storageRhs_def, Matrix.mulVec, dotProduct,
       Fin.sum_univ_six] using hr
   have hxEq : x = storageVec s d := funext fun j ↦ by
-    fin_cases j <;> dsimp [storageVec_def, d] <;> linarith
+    rw [storageVec_def]
+    fin_cases j <;> dsimp [d] <;> linarith
   have hsoc : d.soc - initSoc = -(d.discharge / s.efficiency) + d.charge * s.efficiency := by
     change x 2 - initSoc = -(x 0 / s.efficiency) + x 1 * s.efficiency
     rw [div_eq_mul_inv]
@@ -343,7 +346,8 @@ theorem storageLagrangian_eq (s : StorageUnit) (initSoc price : ℝ) (d : Storag
       (-s.efficiency * μ.pi1 + μ.pi3 - μ.pi2 + (price + s.degCost)) * d.charge +
       (μ.pi1 + μ.pi7 - μ.pi6) * d.soc -
       storageDualProfit s initSoc μ := by
-  rw [storageLagrangian_def, storageNegProfit_def, storageProfit_def, storageDualProfit_def]
+  rw [storageLagrangian_def s initSoc price d μ, storageNegProfit_def s, storageProfit_def s,
+    storageDualProfit_def s]
   ring
 
 /-- For any dual feasible storage multiplier, the Lagrangian is constant in `(p^{dis}, p^{ch}, v)`
@@ -554,7 +558,7 @@ def storageDischargeProfit (s : StorageUnit) (price initSoc : ℝ) : ℝ :=
 
 lemma storageDischargeProfit_def (s : StorageUnit) (price initSoc : ℝ) :
     storageDischargeProfit s price initSoc =
-      min s.dischargeCap (s.efficiency * initSoc) * (price - s.degCost) := rfl
+      min s.dischargeCap (s.efficiency * initSoc) * (price - s.degCost) := by rfl
 
 /-- When `s.degCost ≤ price` and `0 ≤ initSoc ≤ s.socCap`, any optimal schedule achieves
 `storageProfit s price d = storageDischargeProfit s price initSoc`. -/
@@ -664,7 +668,7 @@ theorem storageTwoSettlementProfit_eq_expanded (s : StorageUnit) (priceDA priceR
       (dDA.discharge - dDA.charge) * priceDA - (dDA.discharge + dDA.charge) * s.degCost +
       ((dRT.discharge - dDA.discharge) - (dRT.charge - dDA.charge)) * priceRT -
       ((dRT.discharge - dDA.discharge) + (dRT.charge - dDA.charge)) * s.degCost := by
-  rw [storageTwoSettlementProfit_def, storageProfit_def, storageIncrementalRTProfit_def]
+  rw [storageTwoSettlementProfit_def s, storageProfit_def s, storageIncrementalRTProfit_def s]
   ring
 
 /-- Expression for `TP^{St}_k - \Pi^{DA}_k` (Step 2 of Proposition 1). -/
@@ -673,7 +677,7 @@ theorem storageTwoSettlementProfit_sub_da_eq (s : StorageUnit) (priceDA priceRT 
     storageTwoSettlementProfit s priceDA priceRT dDA dRT - storageProfit s priceDA dDA =
       (dRT.discharge - dDA.discharge) * (priceRT - s.degCost) -
       (dRT.charge - dDA.charge) * (priceRT + s.degCost) := by
-  rw [storageTwoSettlementProfit_def, storageIncrementalRTProfit_def]
+  rw [storageTwoSettlementProfit_def s, storageIncrementalRTProfit_def s]
   ring
 
 /-- Exact algebraic cancellation of DA degradation costs:
@@ -682,8 +686,8 @@ theorem storageTwoSettlementProfit_eq_da_diff_add_rt (s : StorageUnit) (priceDA 
     (dDA dRT : StorageSchedule) :
     storageTwoSettlementProfit s priceDA priceRT dDA dRT =
       (dDA.discharge - dDA.charge) * (priceDA - priceRT) + storageProfit s priceRT dRT := by
-  rw [storageTwoSettlementProfit_def, storageProfit_def, storageProfit_def,
-    storageIncrementalRTProfit_def]
+  rw [storageTwoSettlementProfit_def s, storageProfit_def s, storageProfit_def s,
+    storageIncrementalRTProfit_def s]
   ring
 
 /-- Unconditional discharge bound from SOC feasibility:

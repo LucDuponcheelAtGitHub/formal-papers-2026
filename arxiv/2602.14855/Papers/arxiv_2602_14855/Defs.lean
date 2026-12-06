@@ -71,7 +71,7 @@ Core definitions and elementary API for the clustering similarity measure $F^*_{
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_14855
 
@@ -86,16 +86,20 @@ structure Clustering (α : Type*) where
   /-- Every cluster in a clustering is nonempty. -/
   nonempty_mem : ∀ c ∈ clusters, c.Nonempty
 
+attribute [nolint defsWithUnderscore] Clustering.clusters
+
 namespace Clustering
 
 variable {α β γ : Type*}
 
+@[nolint defsWithUnderscore]
 instance : Membership (Finset α) (Clustering α) where
   mem C c := c ∈ C.clusters
 
 /-- Characterization of cluster membership in a `Clustering`. -/
 lemma mem_iff {c : Finset α} {C : Clustering α} : c ∈ C ↔ c ∈ C.clusters := Iff.rfl
 
+@[nolint defsWithUnderscore]
 instance : EmptyCollection (Clustering α) where
   emptyCollection := ⟨∅, fun _ hc ↦ (Finset.notMem_empty _ hc).elim⟩
 
@@ -111,6 +115,7 @@ lemma nonempty_of_mem {C : Clustering α} {c : Finset α} (hc : c ∈ C) : c.Non
   C.nonempty_mem c hc
 
 /-- Construct a single-cluster clustering from a nonempty subset. -/
+@[expose, nolint defsWithUnderscore]
 def singleton (c : Finset α) (hc : c.Nonempty) : Clustering α where
   clusters := {c}
   nonempty_mem c' hc' := by
@@ -128,6 +133,7 @@ lemma mem_singleton {c c' : Finset α} (hc : c.Nonempty) :
   simp [singleton, mem_iff]
 
 /-- Image of a clustering under an injective object map `f : α ↪ β`. -/
+@[expose, nolint defsWithUnderscore]
 def map (f : α ↪ β) (C : Clustering α) : Clustering β where
   clusters := C.clusters.map ⟨Finset.map f, Finset.map_injective f⟩
   nonempty_mem _ hc := by
@@ -166,9 +172,10 @@ lemma map_comp (f : α ↪ β) (g : β ↪ γ) (C : Clustering α) :
 @[simp]
 lemma card_clusters_map (f : α ↪ β) (C : Clustering α) :
     (C.map f).clusters.card = C.clusters.card :=
-  Finset.card_map _
+  Finset.card_map (s := C.clusters) _
 
 /-- Total sum of cluster sizes $\sum_{C \in \mathcal{C}} |C|$. -/
+@[expose, nolint defsWithUnderscore]
 def totalSize (C : Clustering α) : ℕ :=
   ∑ c ∈ C.clusters, c.card
 
@@ -205,6 +212,7 @@ lemma totalSize_map (f : α ↪ β) (C : Clustering α) :
   refine Finset.sum_congr rfl fun c _ ↦ Finset.card_map f
 
 /-- The set of objects belonging to at least one cluster of `C`. -/
+@[expose, nolint defsWithUnderscore]
 def covered [DecidableEq α] (C : Clustering α) : Finset α :=
   C.clusters.biUnion id
 
@@ -256,6 +264,7 @@ lemma covered_map [DecidableEq α] [DecidableEq β] (f : α ↪ β) (C : Cluster
     exact ⟨c.map f, ⟨c, hc, rfl⟩, Finset.mem_map_of_mem f hx⟩
 
 /-- The set of outliers of `C`: objects in `α` belonging to no cluster of `C`. -/
+@[expose, nolint defsWithUnderscore]
 def outliers [Fintype α] [DecidableEq α] (C : Clustering α) : Finset α :=
   Finset.univ \ C.covered
 
@@ -293,6 +302,7 @@ lemma outliers_eq_univ_iff [Fintype α] [DecidableEq α] (C : Clustering α) :
 @[simp]
 lemma univ_sdiff_outliers [Fintype α] [DecidableEq α] (C : Clustering α) :
     Finset.univ \ C.outliers = C.covered := by
+  rw [C.outliers_def]
   ext x
   simp
 
@@ -332,6 +342,7 @@ section PairwiseSimilarity
 variable {α β : Type*} [DecidableEq α] [DecidableEq β]
 
 /-- Precision $p(C_i, C_j) = |C_i \cap C_j| / |C_i|$. Evaluates to `0` if $C_i = \emptyset$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def precisionScore (A B : Finset α) : ℝ :=
   ((A ∩ B).card : ℝ) / (A.card : ℝ)
 
@@ -340,6 +351,7 @@ lemma precisionScore_def (A B : Finset α) :
     precisionScore A B = ((A ∩ B).card : ℝ) / (A.card : ℝ) := rfl
 
 /-- Recall $r(C_i, C_j) = |C_i \cap C_j| / |C_j|$. Evaluates to `0` if $C_j = \emptyset$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def recallScore (A B : Finset α) : ℝ :=
   ((A ∩ B).card : ℝ) / (B.card : ℝ)
 
@@ -353,6 +365,7 @@ lemma recallScore_eq_precisionScore_swap (A B : Finset α) :
   simp [recallScore_def, precisionScore_def, Finset.inter_comm]
 
 /-- $F_1$ similarity $F_1(C_i, C_j) = 2 / (1 / p(C_i, C_j) + 1 / r(C_i, C_j))$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def f1Score (A B : Finset α) : ℝ :=
   2 / (1 / precisionScore A B + 1 / recallScore A B)
 
@@ -361,6 +374,7 @@ lemma f1Score_def (A B : Finset α) :
     f1Score A B = 2 / (1 / precisionScore A B + 1 / recallScore A B) := rfl
 
 /-- $F^*$ (Jaccard) similarity $F^*(C_i, C_j) = |C_i \cap C_j| / |C_i \cup C_j|$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fStar (A B : Finset α) : ℝ :=
   ((A ∩ B).card : ℝ) / ((A ∪ B).card : ℝ)
 
@@ -590,6 +604,7 @@ variable {α β : Type*} [DecidableEq α] [DecidableEq β]
 
 /-- Best-match similarity $F^*(C_i, \mathcal{C}^{(2)}) = \max_{C_j \in \mathcal{C}^{(2)}}
 F^*(C_i, C_j)$, returning `0` when $\mathcal{C}^{(2)} = \emptyset$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def clusterMatchScore (c : Finset α) (C : Clustering α) : ℝ :=
   if h : C.clusters.Nonempty then
     C.clusters.sup' h (fun c' ↦ fStar c c')
@@ -620,7 +635,7 @@ lemma clusterMatchScore_le_one (c : Finset α) (C : Clustering α) :
     clusterMatchScore c C ≤ 1 := by
   unfold clusterMatchScore
   split_ifs with h
-  · exact Finset.sup'_le h _ fun c' _ ↦ fStar_le_one c c'
+  · exact Finset.sup'_le (s := C.clusters) h _ fun c' _ ↦ fStar_le_one c c'
   · exact zero_le_one
 
 /-- Each pairwise similarity $F^*(c, c')$ for $c' \in C$ bounds `clusterMatchScore c C` below. -/
@@ -705,6 +720,7 @@ lemma clusterMatchScore_map (f : α ↪ β) (c : Finset α) (C : Clustering α) 
 /-- Asymmetric size-weighted similarity
 $\hat{F}^*_w(\mathcal{C}^{(1)}, \mathcal{C}^{(2)}) = \sum_{C_i \in \mathcal{C}^{(1)}}
 \frac{|C_i|}{\sum_{C_k \in \mathcal{C}^{(1)}} |C_k|} F^*(C_i, \mathcal{C}^{(2)})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def asymWeightedFStar (C₁ C₂ : Clustering α) : ℝ :=
   ∑ c ∈ C₁.clusters, ((c.card : ℝ) / (C₁.totalSize : ℝ)) * clusterMatchScore c C₂
 
@@ -837,6 +853,7 @@ lemma asymWeightedFStar_map (f : α ↪ β) (C₁ C₂ : Clustering α) :
 $F^*_w(\mathcal{C}^{(1)}, \mathcal{C}^{(2)}) =
 \frac{1}{2} \hat{F}^*_w(\mathcal{C}^{(1)}, \mathcal{C}^{(2)}) +
 \frac{1}{2} \hat{F}^*_w(\mathcal{C}^{(2)}, \mathcal{C}^{(1)})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def symWeightedFStar (C₁ C₂ : Clustering α) : ℝ :=
   (1 / 2 : ℝ) * asymWeightedFStar C₁ C₂ + (1 / 2 : ℝ) * asymWeightedFStar C₂ C₁
 
@@ -898,6 +915,7 @@ lemma symWeightedFStar_map (f : α ↪ β) (C₁ C₂ : Clustering α) :
 $\hat{F}^*_{wo}(\mathcal{C}^{(1)}, \mathcal{C}^{(2)}) =
 \frac{|O^{(1)}|}{|X|} F^*(O^{(1)}, O^{(2)}) +
 \frac{|X \setminus O^{(1)}|}{|X|} \hat{F}^*_w(\mathcal{C}^{(1)}, \mathcal{C}^{(2)})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def asymFStarWO [Fintype α] (C₁ C₂ : Clustering α) : ℝ :=
   ((C₁.outliers.card : ℝ) / (Fintype.card α : ℝ)) * fStar C₁.outliers C₂.outliers +
     (((Finset.univ \ C₁.outliers).card : ℝ) / (Fintype.card α : ℝ)) *
@@ -1091,6 +1109,7 @@ lemma asymFStarWO_map_equiv [Fintype α] [Fintype β] (e : α ≃ β) (C₁ C₂
 $F^*_{wo}(\mathcal{C}^{(1)}, \mathcal{C}^{(2)}) =
 \frac{1}{2} \hat{F}^*_{wo}(\mathcal{C}^{(1)}, \mathcal{C}^{(2)}) +
 \frac{1}{2} \hat{F}^*_{wo}(\mathcal{C}^{(2)}, \mathcal{C}^{(1)})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fStarWO [Fintype α] (C₁ C₂ : Clustering α) : ℝ :=
   (1 / 2 : ℝ) * asymFStarWO C₁ C₂ + (1 / 2 : ℝ) * asymFStarWO C₂ C₁
 
@@ -1123,7 +1142,7 @@ lemma fStarWO_le_one [Fintype α] (C₁ C₂ : Clustering α) :
 /-- $F^*_{wo}(C, C) = 1$ on any nonempty object set. -/
 lemma fStarWO_self [Fintype α] [Nonempty α] (C : Clustering α) :
     fStarWO C C = 1 := by
-  rw [fStarWO_def, asymFStarWO_self]
+  rw [fStarWO_def, asymFStarWO_self C]
   norm_num
 
 /-- Characterization $F^*_{wo}(\mathcal{C}^{(1)}, \mathcal{C}^{(2)}) = 1 \iff

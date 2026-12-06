@@ -84,7 +84,7 @@ theorem cycleEdges_cons {α : Type*} (a : α) (rest : List α) :
 theorem Clow.edges_eq {t : ℕ} (c : Clow t) : c.edges = cycleEdges c.verts := rfl
 
 theorem Clow.length_edges {t : ℕ} (c : Clow t) : c.edges.length = c.len := by
-  simp [Clow.edges, Clow.verts, cycleEdges, Clow.len]
+  simp [c.edges_eq, c.verts_eq, cycleEdges, c.len_eq]
 
 /-- Product of matrix entries along a list of edges. -/
 @[expose] def edgeListProd {R : Type*} [CommRing R] {t : ℕ} (Y : Matrix (Fin t) (Fin t) R)
@@ -1188,5 +1188,12 @@ theorem sum_nonCycleCover_weight_eq_zero {R : Type*} [CommRing R] {t : ℕ}
     simp only [f, ClowSeqLen.mk.injEq]
     exact hp.2.2.2.2.2.2
 
+
+attribute [nolint defsWithUnderscore]
+  Clow.edges Clow.head Clow.len Clow.signedWeight Clow.tail Clow.verts ClowSeq ClowSeq.IsCycleCover
+  ClowSeq.instDecidableIsCycleCover ClowSeq.weight ClowSeqLen.clows ClowSeqLen.edges
+  ClowSeqLen.instFintype ClowSeqLen.verts clowSeqLenToCode cycleEdges edgeListProd genericDetMatrix
+  instDecidableEqClow instDecidableEqClow.decEq instDecidableEqClowSeqLen
+  instDecidableEqClowSeqLen.decEq
 
 end Papers.lipics_itcs_2026_49

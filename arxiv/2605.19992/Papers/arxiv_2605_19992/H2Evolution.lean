@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Function.LocallyIntegrable
 /-!
 # Sobolev $H^2(0, 1) \cap C^1_t(L^2(0, 1))$ Trace, Domain, and Evolutionary Bridges
 
-Develops canonical `SobolevH2_01` trace maps, norm equivalence (`‖·‖_{H^2}` via `L^2` and second
+Develops canonical `SobolevH201` trace maps, norm equivalence (`‖·‖_{H^2}` via `L^2` and second
 weak derivatives), integration-by-parts operator domain characterizations for `opObsL2`, `opRefL2`,
 and `opAL2`, genuine $C(\mathbb{R}_{\ge 0}; H^2(0, 1)) \cap C^1(\mathbb{R}_{\ge 0}; L^2(0, 1))$
 PDE solution predicates (`IsH2TrackingErrorSolution`, `IsH2ClosedLoopSolution`), un-lifted
@@ -47,7 +47,7 @@ local instance instIsFiniteMeasureInterval01_h2 :
 
 /-- Membership in $H^2(0, 1) = W^{2,2}(0, 1)$ for an element of `ScalarL2`. -/
 abbrev MemH2 (u : ScalarL2) : Prop :=
-  ∃ w : SobolevH2_01, (Wkp.value 2 w : ℝ → ℝ) =ᵐ[volume.restrict (interval01 : Set ℝ)] u
+  ∃ w : SobolevH201, (Wkp.value 2 w : ℝ → ℝ) =ᵐ[volume.restrict (interval01 : Set ℝ)] u
 /-- $C^1([0, \infty))$ regularity predicate for scalar functions on $\mathbb{R}$. -/
 abbrev IsC1Ici (g : ℝ → ℝ) : Prop :=
   ContinuousOn g (Ici 0) ∧ Differentiable ℝ g ∧ ContinuousOn (deriv g) (Ici 0)
@@ -100,48 +100,48 @@ theorem norm_toScalarL2_le_of_bound {g : ℝ → ℝ} (hg : ContinuousOn g (Icc 
   rwa [show (measureUnivNNReal (volume.restrict (interval01 : Set ℝ)) : ℝ) = 1 by
     simp [measureUnivNNReal], Real.one_rpow, one_mul] at hnorm
 
-/-- Canonical `L^2(0, 1)` value map on `SobolevH2_01`. -/
-def valH2L : SobolevH2_01 →L[ℝ] ScalarL2 :=
+/-- Canonical `L^2(0, 1)` value map on `SobolevH201`. -/
+def valH2L : SobolevH201 →L[ℝ] ScalarL2 :=
   Wkp.valueL (mu := volume) (Omega := interval01) (p := 2) 2
-/-- Canonical `H^1(0, 1)` inclusion map on `SobolevH2_01`. -/
-def h1OfH2L : SobolevH2_01 →L[ℝ] SobolevH1_01 :=
+/-- Canonical `H^1(0, 1)` inclusion map on `SobolevH201`. -/
+def h1OfH2L : SobolevH201 →L[ℝ] SobolevH101 :=
   Wkp.lowerOrderL (mu := volume) (Omega := interval01) (p := 2) 1
 /-- Canonical weak first-derivative `H^2(0, 1) →L H^1(0, 1)` map. -/
-def derivH2L : SobolevH2_01 →L[ℝ] SobolevH1_01 := Wkp.derivW1pL 0 1 2
+def derivH2L : SobolevH201 →L[ℝ] SobolevH101 := Wkp.derivW1pL 0 1 2
 /-- Canonical weak second-derivative `H^2(0, 1) →L L^2(0, 1)` map. -/
-def secondDerivH2L : SobolevH2_01 →L[ℝ] ScalarL2 :=
+def secondDerivH2L : SobolevH201 →L[ℝ] ScalarL2 :=
   (W1p.gradientL (mu := volume) (Omega := interval01) (p := 2)).comp derivH2L
-/-- Continuous `C([0, 1])` representative map on `SobolevH2_01`. -/
-def repH2L : SobolevH2_01 →L[ℝ] C(Icc (0 : ℝ) 1, ℝ) :=
+/-- Continuous `C([0, 1])` representative map on `SobolevH201`. -/
+def repH2L : SobolevH201 →L[ℝ] C(Icc (0 : ℝ) 1, ℝ) :=
   (W1p.intervalRepresentativeL (p := 2) zero_lt_one).comp h1OfH2L
-/-- Continuous `C([0, 1])` first-derivative representative map on `SobolevH2_01`. -/
-def derivRepH2L : SobolevH2_01 →L[ℝ] C(Icc (0 : ℝ) 1, ℝ) :=
+/-- Continuous `C([0, 1])` first-derivative representative map on `SobolevH201`. -/
+def derivRepH2L : SobolevH201 →L[ℝ] C(Icc (0 : ℝ) 1, ℝ) :=
   Wkp.derivIntervalRepresentativeL zero_lt_one
-/-- Left endpoint trace $w \mapsto w(0)$ on `SobolevH2_01`. -/
-def evalZeroH2L : SobolevH2_01 →L[ℝ] ℝ := evalZeroL.comp h1OfH2L
-/-- Right endpoint trace $w \mapsto w(1)$ on `SobolevH2_01`. -/
-def evalOneH2L : SobolevH2_01 →L[ℝ] ℝ := evalOneL.comp h1OfH2L
-/-- Left endpoint derivative trace $w \mapsto w'(0)$ on `SobolevH2_01`. -/
-def evalZeroDerivH2L : SobolevH2_01 →L[ℝ] ℝ := evalZeroL.comp derivH2L
-/-- Right endpoint derivative trace $w \mapsto w'(1)$ on `SobolevH2_01`. -/
-def evalOneDerivH2L : SobolevH2_01 →L[ℝ] ℝ := evalOneL.comp derivH2L
+/-- Left endpoint trace $w \mapsto w(0)$ on `SobolevH201`. -/
+def evalZeroH2L : SobolevH201 →L[ℝ] ℝ := evalZeroL.comp h1OfH2L
+/-- Right endpoint trace $w \mapsto w(1)$ on `SobolevH201`. -/
+def evalOneH2L : SobolevH201 →L[ℝ] ℝ := evalOneL.comp h1OfH2L
+/-- Left endpoint derivative trace $w \mapsto w'(0)$ on `SobolevH201`. -/
+def evalZeroDerivH2L : SobolevH201 →L[ℝ] ℝ := evalZeroL.comp derivH2L
+/-- Right endpoint derivative trace $w \mapsto w'(1)$ on `SobolevH201`. -/
+def evalOneDerivH2L : SobolevH201 →L[ℝ] ℝ := evalOneL.comp derivH2L
 
-theorem valH2L_apply (w : SobolevH2_01) : valH2L w = Wkp.value 2 w := by
+theorem valH2L_apply (w : SobolevH201) : valH2L w = Wkp.value 2 w := by
   unfold valH2L; exact Wkp.valueL_apply 2 w
-theorem h1OfH2L_apply (w : SobolevH2_01) : h1OfH2L w = Wkp.lowerOrder 1 w := by
+theorem h1OfH2L_apply (w : SobolevH201) : h1OfH2L w = Wkp.lowerOrder 1 w := by
   unfold h1OfH2L; exact Wkp.lowerOrderL_apply 1 w
-theorem derivH2L_apply (w : SobolevH2_01) : derivH2L w = Wkp.derivW1pL 0 1 2 w := by
+theorem derivH2L_apply (w : SobolevH201) : derivH2L w = Wkp.derivW1pL 0 1 2 w := by
   unfold derivH2L; rfl
-theorem secondDerivH2L_apply (w : SobolevH2_01) :
+theorem secondDerivH2L_apply (w : SobolevH201) :
     secondDerivH2L w = W1p.gradient (derivH2L w) := by
   unfold secondDerivH2L; exact W1p.gradientL_apply _
-theorem evalZeroH2L_apply (w : SobolevH2_01) :
+theorem evalZeroH2L_apply (w : SobolevH201) :
     evalZeroH2L w = evalZeroL (h1OfH2L w) := by unfold evalZeroH2L; rfl
-theorem evalOneH2L_apply (w : SobolevH2_01) :
+theorem evalOneH2L_apply (w : SobolevH201) :
     evalOneH2L w = evalOneL (h1OfH2L w) := by unfold evalOneH2L; rfl
-theorem evalZeroDerivH2L_apply (w : SobolevH2_01) :
+theorem evalZeroDerivH2L_apply (w : SobolevH201) :
     evalZeroDerivH2L w = evalZeroL (derivH2L w) := by unfold evalZeroDerivH2L; rfl
-theorem evalOneDerivH2L_apply (w : SobolevH2_01) :
+theorem evalOneDerivH2L_apply (w : SobolevH201) :
     evalOneDerivH2L w = evalOneL (derivH2L w) := by unfold evalOneDerivH2L; rfl
 theorem valH2L_injective : Function.Injective valH2L := fun w₁ w₂ h ↦
   Wkp.ext 2 (by rw [← valH2L_apply w₁, ← valH2L_apply w₂]; exact h)
@@ -153,9 +153,9 @@ private lemma hasWeakLineDerivOn_of_diff {ψ : ℝ → ℝ} (hψ : Differentiabl
     Ioo_subset_Icc_self).locallyIntegrableOn measurableSet_Ioo) fun x _ ↦ by
     simpa [one_smul] using (hψ x).hasDerivAt.hasFDerivAt.hasLineDerivAt (1 : ℝ)
 
-/-- Canonical embedding of a $C^2$ function on $[0, 1]$ into `SobolevH2_01`. -/
+/-- Canonical embedding of a $C^2$ function on $[0, 1]$ into `SobolevH201`. -/
 def ofC2H2 {φ : ℝ → ℝ} (hφ : Differentiable ℝ φ) (hφ' : Differentiable ℝ (deriv φ))
-    (hφ'' : ContinuousOn (deriv (deriv φ)) (Icc 0 1)) : SobolevH2_01 :=
+    (hφ'' : ContinuousOn (deriv (deriv φ)) (Icc 0 1)) : SobolevH201 :=
   (Wkp.exists_two_of_hasWeakLineDerivOn (memLp_of_continuousOn_Icc hφ.continuous.continuousOn)
     (memLp_of_continuousOn_Icc hφ'.continuous.continuousOn) (memLp_of_continuousOn_Icc hφ'')
     (hasWeakLineDerivOn_of_diff hφ hφ'.continuous.continuousOn)
@@ -205,7 +205,7 @@ theorem ofC2H2_spec {φ : ℝ → ℝ} (hφ : Differentiable ℝ φ) (hφ' : Dif
     rw [evalOneDerivH2L_apply, evalOneL_apply, hrep2]; rfl
   exact ⟨hv, hd2, hz0, hz1, hd0, hd1v⟩
 
-/-- Every $C^2$ function on $[0, 1]$ belongs to `SobolevH2_01 = H²(0, 1)`. -/
+/-- Every $C^2$ function on $[0, 1]$ belongs to `SobolevH201 = H²(0, 1)`. -/
 theorem mem_H2_of_c2 {φ : ℝ → ℝ} (hφ : Differentiable ℝ φ) (hφ' : Differentiable ℝ (deriv φ))
     (hφ'' : ContinuousOn (deriv (deriv φ)) (Icc 0 1)) : MemH2 (toScalarL2 φ) :=
   ⟨ofC2H2 hφ hφ' hφ'', by rw [← valH2L_apply, (ofC2H2_spec hφ hφ' hφ'').1]⟩
@@ -233,11 +233,11 @@ private lemma h2QuadBasis_d2 : ContinuousOn (deriv (deriv (fun x : ℝ ↦ x ^ 2
   exact continuousOn_const
 
 /-- Constant polynomial $1 \in H^2(0, 1)$. -/
-def h2ConstOne : SobolevH2_01 :=
+def h2ConstOne : SobolevH201 :=
   ofC2H2 (differentiable_const 1) h2ConstOne_d1 h2ConstOne_d2
 
 /-- Quadratic polynomial $x^2 - x \in H^2(0, 1)$. -/
-def h2QuadBasis : SobolevH2_01 :=
+def h2QuadBasis : SobolevH201 :=
   ofC2H2 h2QuadBasis_diff h2QuadBasis_d1 h2QuadBasis_d2
 
 theorem h2ConstOne_spec : valH2L h2ConstOne = toScalarL2 (fun _ ↦ 1) ∧
@@ -271,7 +271,7 @@ theorem h2QuadBasis_spec : valH2L h2QuadBasis = toScalarL2 (fun x ↦ x ^ 2 - x)
   exact congrArg toScalarL2 (funext fun _ ↦ by ring)
 
 /-- Exact $H^2(0, 1)$-valued quadratic lifting `quadLiftH2 a b t = a(t) • 1 + b(t) • (x^2 - x)`. -/
-def quadLiftH2 (a b : ℝ → ℝ) (t : ℝ) : SobolevH2_01 :=
+def quadLiftH2 (a b : ℝ → ℝ) (t : ℝ) : SobolevH201 :=
   a t • h2ConstOne + b t • h2QuadBasis
 
 theorem quadLiftH2_def (a b : ℝ → ℝ) (t : ℝ) :
@@ -309,7 +309,7 @@ theorem continuousOn_quadLiftH2 {a b : ℝ → ℝ} {S : Set ℝ}
 /-! ### Section 2: Norm equivalence and IBP operator domain characterizations -/
 
 /-- Norm equivalence on $H^2(0, 1)$: `‖w‖_{H^2} ≤ C (‖w‖_{L^2} + ‖w''‖_{L^2})`. -/
-theorem exists_norm_sobolevH2_le : ∃ C > (0 : ℝ), ∀ w : SobolevH2_01,
+theorem exists_norm_sobolevH2_le : ∃ C > (0 : ℝ), ∀ w : SobolevH201,
     ‖w‖ ≤ C * (‖valH2L w‖ + ‖secondDerivH2L w‖) := by
   obtain ⟨C₀, hC₀, hle⟩ := Wkp.exists_norm_lowerOrder_le_interval
     (a := (0 : ℝ)) (b := 1) (p := 2) (by simp) zero_lt_one (η := 1 / 2) (by norm_num)
@@ -336,7 +336,7 @@ theorem exists_norm_sobolevH2_le : ∃ C > (0 : ℝ), ∀ w : SobolevH2_01,
   have hc0 := le_max_left C₀ 1; have h1 := le_max_right C₀ 1
   nlinarith [norm_nonneg (valH2L w), norm_nonneg (secondDerivH2L w)]
 
-theorem continuousOn_sobolevH2_of_val_secondDeriv {u : ℝ → SobolevH2_01} {S : Set ℝ}
+theorem continuousOn_sobolevH2_of_val_secondDeriv {u : ℝ → SobolevH201} {S : Set ℝ}
     (hv : ContinuousOn (fun t ↦ valH2L (u t)) S)
     (hd2 : ContinuousOn (fun t ↦ secondDerivH2L (u t)) S) : ContinuousOn u S := by
   obtain ⟨C, hC, hnorm⟩ := exists_norm_sobolevH2_le
@@ -364,7 +364,7 @@ private lemma integral_mul_eq_scalarL2_inner_h2 {f g : ℝ → ℝ} {u v : Scala
     simp [hft, hgt, RCLike.inner_apply, mul_comm]
 
 /-- Canonical $H^2(0, 1) \times H^1(0, 1)$ integration by parts identity. -/
-theorem sobolevH2_ibp (w : SobolevH2_01) (v : SobolevH1_01) :
+theorem sobolevH2_ibp (w : SobolevH201) (v : SobolevH101) :
     ⟪W1p.gradient (h1OfH2L w), W1p.gradient v⟫_ℝ =
       evalOneDerivH2L w * evalOneL v - evalZeroDerivH2L w * evalZeroL v -
         ⟪secondDerivH2L w, W1p.value v⟫_ℝ := by
@@ -382,10 +382,10 @@ theorem sobolevH2_ibp (w : SobolevH2_01) (v : SobolevH1_01) :
       (W1p.value_ae_eq_intervalRepresentativeL zero_lt_one v).symm
   rw [hL, hR, intervalTraceL_01, intervalTraceL_01] at hibp; exact hibp
 
-private lemma mem_H2_of_formObs_test_h2 {N : ℕ} (P : MASParams N) (uH : SobolevH1_01)
+private lemma mem_H2_of_formObs_test_h2 {N : ℕ} (P : MASParams N) (uH : SobolevH101)
     (u₀ op_u : ScalarL2) (hu₀ : W1p.value uH = u₀)
-    (hweak : ∀ φW : SobolevH1_01, evalZeroL φW = 0 → evalOneL φW = 0 →
-      formObs P 1 uH φW = ⟪u₀ - op_u, W1p.value φW⟫_ℝ) : ∃ w : SobolevH2_01,
+    (hweak : ∀ φW : SobolevH101, evalZeroL φW = 0 → evalOneL φW = 0 →
+      formObs P 1 uH φW = ⟪u₀ - op_u, W1p.value φW⟫_ℝ) : ∃ w : SobolevH201,
       (Wkp.value 2 w : ℝ → ℝ) =ᵐ[volume.restrict (interval01 : Set ℝ)] u₀ ∧
       (fun x ↦ Wkp.iteratedGradient 1 w x 1) =ᵐ[volume.restrict (interval01 : Set ℝ)]
         ((1 / P.α) • (P.lam • u₀ + op_u) : ScalarL2) := by
@@ -396,7 +396,7 @@ private lemma mem_H2_of_formObs_test_h2 {N : ℕ} (P : MASParams N) (uH : Sobole
   have hd₂ : TauCeti.HasWeakLineDerivOn volume interval01 (u₁ : ℝ → ℝ) (u₂ : ℝ → ℝ) 1 := by
     rw [TauCeti.hasWeakLineDerivOn_iff_testFunction]; refine ⟨inferInstance,
       Lp.locallyIntegrableOn u₁ (by norm_num), Lp.locallyIntegrableOn u₂ (by norm_num), fun φ ↦ ?_⟩
-    let φW : SobolevH1_01 := W1p.ofTestFunctionₗ volume interval01 2 φ
+    let φW : SobolevH101 := W1p.ofTestFunctionₗ volume interval01 2 φ
     have htr := W1p.intervalTraceL_eq_zero_of_mem_w1p0Submodule zero_lt_one
       (W1p.ofTestFunctionₗ_mem_w1p0Submodule (p := 2) φ); rw [intervalTraceL_01] at htr
     have htr1 : evalOneL φW = 0 := congrArg Prod.snd htr
@@ -419,40 +419,35 @@ private lemma mem_H2_of_formObs_test_h2 {N : ℕ} (P : MASParams N) (uH : Sobole
   obtain ⟨w, hw0, _, hw2⟩ := Wkp.exists_two_of_hasWeakLineDerivOn
     (Lp.memLp u₀) (Lp.memLp u₁) (Lp.memLp u₂) hd₁ hd₂; exact ⟨w, hw0, hw2⟩
 
-/-- Every element of `(opObsL2 P).domain` belongs to `SobolevH2_01 = H²(0, 1)`. -/
+/-- Every element of `(opObsL2 P).domain` belongs to `SobolevH201 = H²(0, 1)`. -/
 theorem mem_opObsL2_domain_H2 {N : ℕ} (P : MASParams N) (u : (opObsL2 P).domain) :
-    ∃ w : SobolevH2_01, (Wkp.value 2 w : ℝ → ℝ) =ᵐ[volume.restrict (interval01 : Set ℝ)]
+    ∃ w : SobolevH201, (Wkp.value 2 w : ℝ → ℝ) =ᵐ[volume.restrict (interval01 : Set ℝ)]
         (u : ScalarL2) ∧ (fun x ↦ Wkp.iteratedGradient 1 w x 1) =ᵐ[volume.restrict
         (interval01 : Set ℝ)] ((1 / P.α) • (P.lam • (u : ScalarL2) + opObsL2 P u) : ScalarL2) :=
-  let ⟨uH, huH, hweak⟩ := exists_weakSol_of_mem_opOfForm_domain (W1p.valueL (mu := volume)
-    (Omega := interval01) (p := 2)) denseRange_valueL_01 (isCoercive_formObs P zero_le_one) u
+  let ⟨uH, huH, hweak⟩ := exists_h1_of_mem_opObsL2_domain P u
   mem_H2_of_formObs_test_h2 P uH u.1 (opObsL2 P u) ((W1p.valueL_apply uH).symm.trans huH)
-    fun φW _ _ ↦ (hweak φW).trans (by rw [W1p.valueL_apply]; rfl)
+    fun φW _ _ ↦ by rw [← W1p.valueL_apply]; exact hweak φW
 
-/-- Every element of `(opRefL2 P).domain` belongs to `SobolevH2_01 = H²(0, 1)`. -/
+/-- Every element of `(opRefL2 P).domain` belongs to `SobolevH201 = H²(0, 1)`. -/
 theorem mem_opRefL2_domain_H2 {N : ℕ} (P : MASParams N) (u : (opRefL2 P).domain) :
-    ∃ w : SobolevH2_01, (Wkp.value 2 w : ℝ → ℝ) =ᵐ[volume.restrict (interval01 : Set ℝ)]
+    ∃ w : SobolevH201, (Wkp.value 2 w : ℝ → ℝ) =ᵐ[volume.restrict (interval01 : Set ℝ)]
         (u : ScalarL2) ∧ (fun x ↦ Wkp.iteratedGradient 1 w x 1) =ᵐ[volume.restrict
         (interval01 : Set ℝ)] ((1 / P.α) • (P.lam • (u : ScalarL2) + opRefL2 P u) : ScalarL2) :=
-  let ⟨uDR, huDR, hweak⟩ := exists_weakSol_of_mem_opOfForm_domain valDRL denseRange_valDRL
-    (isCoercive_formRef P zero_le_one) u
+  let ⟨uDR, huDR, hweak⟩ := exists_vdr_of_mem_opRefL2_domain P u
   mem_H2_of_formObs_test_h2 P uDR.1 u.1 (opRefL2 P u) ((valDRL_apply uDR).symm.trans huDR)
     fun φW h0 _ ↦ by
       have h := hweak ⟨φW, LinearMap.mem_ker.mpr h0⟩
-      change formRef P 1 uDR ⟨φW, LinearMap.mem_ker.mpr h0⟩ = ⟪u.1 - opRefL2 P u, valDRL _⟫_ℝ at h
       simpa only [formRef_apply, formObs_apply, gradDRL_apply, valDRL_apply,
         evalOneDRL_apply] using h
 
 /-- Exact $H^2(0, 1)$ characterization of `(opObsL2 P).domain` and operator action. -/
-theorem mem_opObsL2_domain_iff_h2 {N : ℕ} (P : MASParams N) (w : SobolevH2_01) :
+theorem mem_opObsL2_domain_iff_h2 {N : ℕ} (P : MASParams N) (w : SobolevH201) :
     valH2L w ∈ (opObsL2 P).domain ↔
       evalZeroDerivH2L w = 0 ∧ evalOneDerivH2L w = -P.l * evalOneH2L w := by
   constructor
   · intro hw
-    obtain ⟨uH, huH, hweak⟩ := exists_weakSol_of_mem_opOfForm_domain _ denseRange_valueL_01
-      (isCoercive_formObs P zero_le_one) ⟨valH2L w, hw⟩
+    obtain ⟨uH, huH, hweak⟩ := exists_h1_of_mem_opObsL2_domain P ⟨valH2L w, hw⟩
     simp_rw [W1p.valueL_apply] at hweak
-    change ∀ v, formObs P 1 uH v = ⟪valH2L w - opObsL2 P ⟨valH2L w, hw⟩, W1p.value v⟫_ℝ at hweak
     have huH_eq : uH = h1OfH2L w := W1p.ext_value <| by
       rw [← W1p.valueL_apply, huH, h1OfH2L_apply, Wkp.value_lowerOrder_one, ← valH2L_apply]
     obtain ⟨w', hw'0, hw'2⟩ := mem_opObsL2_domain_H2 P ⟨valH2L w, hw⟩
@@ -462,7 +457,7 @@ theorem mem_opObsL2_domain_iff_h2 {N : ℕ} (P : MASParams N) (w : SobolevH2_01)
         rw [secondDerivH2L_apply, derivH2L_apply]; rw [hw'_eq] at hw'2
         dsimp only at hw'2
         exact (Wkp.gradient_derivW1pL_ae w).trans hw'2
-    have hbd (v : SobolevH1_01) :
+    have hbd (v : SobolevH101) :
         evalOneDerivH2L w * evalOneL v - evalZeroDerivH2L w * evalZeroL v =
           -P.l * evalOneH2L w * evalOneL v := by
       have hf := hweak v; rw [huH_eq, formObs_apply] at hf
@@ -474,8 +469,8 @@ theorem mem_opObsL2_domain_iff_h2 {N : ℕ} (P : MASParams N) (w : SobolevH2_01)
       rw [← evalOneH2L_apply, show W1p.value (h1OfH2L w) = valH2L w from by
         rw [h1OfH2L_apply, Wkp.value_lowerOrder_one, ← valH2L_apply], inner_sub_left] at hf
       nlinarith [P.α_pos, hf, hibp, hsc]
-    let v₀ : SobolevH1_01 := W1p.intervalLiftL 0 1 (1, 0)
-    let v₁ : SobolevH1_01 := W1p.intervalLiftL 0 1 (0, 1)
+    let v₀ : SobolevH101 := W1p.intervalLiftL 0 1 (1, 0)
+    let v₁ : SobolevH101 := W1p.intervalLiftL 0 1 (0, 1)
     have ht₀ : evalZeroL v₀ = 1 ∧ evalOneL v₀ = 0 := by
       have h := W1p.intervalTraceL_intervalLiftL (p := 2) zero_lt_one (1, 0)
       rw [intervalTraceL_01] at h; exact ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩
@@ -487,8 +482,7 @@ theorem mem_opObsL2_domain_iff_h2 {N : ℕ} (P : MASParams N) (w : SobolevH2_01)
     have h1 := hbd v₁; rw [ht₁.1, ht₁.2, mul_zero, sub_zero, mul_one, mul_one] at h1
     exact ⟨h0, h1⟩
   · rintro ⟨h0, h1⟩
-    obtain ⟨hmem, _⟩ := mem_opOfForm_domain_of_form (W1p.valueL (mu := volume)
-      (Omega := interval01) (p := 2)) denseRange_valueL_01 (isCoercive_formObs P zero_le_one)
+    obtain ⟨hmem, _⟩ := mem_opObsL2_domain_of_formObs P
       (uV := h1OfH2L w) (f := P.α • secondDerivH2L w - P.lam • valH2L w) fun v ↦ by
         rw [formObs_apply, sobolevH2_ibp, h0, h1, zero_mul, sub_zero]
         simp_rw [W1p.valueL_apply]
@@ -498,7 +492,7 @@ theorem mem_opObsL2_domain_iff_h2 {N : ℕ} (P : MASParams N) (w : SobolevH2_01)
           conj_trivial]; ring
     rwa [W1p.valueL_apply, h1OfH2L_apply, Wkp.value_lowerOrder_one, ← valH2L_apply] at hmem
 
-theorem opObsL2_apply_h2 {N : ℕ} (P : MASParams N) (w : SobolevH2_01)
+theorem opObsL2_apply_h2 {N : ℕ} (P : MASParams N) (w : SobolevH201)
     (hw : valH2L w ∈ (opObsL2 P).domain) :
     opObsL2 P ⟨valH2L w, hw⟩ = P.α • secondDerivH2L w - P.lam • valH2L w := by
   obtain ⟨w', hw'0, hw'2⟩ := mem_opObsL2_domain_H2 P ⟨valH2L w, hw⟩
@@ -511,14 +505,12 @@ theorem opObsL2_apply_h2 {N : ℕ} (P : MASParams N) (w : SobolevH2_01)
   rw [h2, smul_smul, mul_one_div_cancel P.α_pos.ne', one_smul]; abel
 
 /-- Exact $H^2(0, 1)$ characterization of `(opRefL2 P).domain` and operator action. -/
-theorem mem_opRefL2_domain_iff_h2 {N : ℕ} (P : MASParams N) (w : SobolevH2_01) :
+theorem mem_opRefL2_domain_iff_h2 {N : ℕ} (P : MASParams N) (w : SobolevH201) :
     valH2L w ∈ (opRefL2 P).domain ↔
       evalZeroH2L w = 0 ∧ evalOneDerivH2L w = -P.l * evalOneH2L w := by
   constructor
   · intro hw
-    obtain ⟨uDR, huDR, hweak⟩ := exists_weakSol_of_mem_opOfForm_domain valDRL denseRange_valDRL
-      (isCoercive_formRef P zero_le_one) ⟨valH2L w, hw⟩
-    change ∀ v, formRef P 1 uDR v = ⟪valH2L w - opRefL2 P ⟨valH2L w, hw⟩, valDRL v⟫_ℝ at hweak
+    obtain ⟨uDR, huDR, hweak⟩ := exists_vdr_of_mem_opRefL2_domain P ⟨valH2L w, hw⟩
     have hu_eq : uDR.1 = h1OfH2L w := W1p.ext_value <| by
       rw [← valDRL_apply, huDR, h1OfH2L_apply, Wkp.value_lowerOrder_one, ← valH2L_apply]
     have hbc0 : evalZeroH2L w = 0 := by
@@ -530,11 +522,11 @@ theorem mem_opRefL2_domain_iff_h2 {N : ℕ} (P : MASParams N) (w : SobolevH2_01)
         rw [secondDerivH2L_apply, derivH2L_apply]; rw [hw'_eq] at hw'2
         dsimp only at hw'2
         exact (Wkp.gradient_derivW1pL_ae w).trans hw'2
-    let v₁H : SobolevH1_01 := W1p.intervalLiftL 0 1 (0, 1)
+    let v₁H : SobolevH101 := W1p.intervalLiftL 0 1 (0, 1)
     have ht₁ : evalZeroL v₁H = 0 ∧ evalOneL v₁H = 1 := by
       have h := W1p.intervalTraceL_intervalLiftL (p := 2) zero_lt_one (0, 1)
       rw [intervalTraceL_01] at h; exact ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩
-    let v₁ : V_DR := ⟨v₁H, LinearMap.mem_ker.mpr ht₁.1⟩
+    let v₁ : VDR := ⟨v₁H, LinearMap.mem_ker.mpr ht₁.1⟩
     have hf := hweak v₁
     rw [formRef_apply] at hf
     simp_rw [gradDRL_apply, valDRL_apply, evalOneDRL_apply] at hf
@@ -547,22 +539,21 @@ theorem mem_opRefL2_domain_iff_h2 {N : ℕ} (P : MASParams N) (w : SobolevH2_01)
       field_simp [P.α_pos.ne']
     exact ⟨hbc0, by nlinarith [P.α_pos]⟩
   · rintro ⟨h0, h1⟩
-    let uDR : V_DR := ⟨h1OfH2L w, LinearMap.mem_ker.mpr h0⟩
+    let uDR : VDR := ⟨h1OfH2L w, LinearMap.mem_ker.mpr h0⟩
     have hu : valDRL uDR = valH2L w := by
       rw [valDRL_apply]; change W1p.value (h1OfH2L w) = valH2L w
       rw [h1OfH2L_apply, Wkp.value_lowerOrder_one, ← valH2L_apply]
-    obtain ⟨hmem, _⟩ := mem_opOfForm_domain_of_form valDRL denseRange_valDRL
-      (isCoercive_formRef P zero_le_one) (uV := uDR)
+    obtain ⟨hmem, _⟩ := mem_opRefL2_domain_of_formRef P (uV := uDR)
       (f := P.α • secondDerivH2L w - P.lam • valH2L w) fun v ↦ by
         rw [formRef_apply]; simp_rw [gradDRL_apply, valDRL_apply, evalOneDRL_apply]
         rw [show uDR.1 = h1OfH2L w from rfl, sobolevH2_ibp w v.1, evalZeroL_of_mem_V_DR v,
           mul_zero, sub_zero, ← evalOneH2L_apply, h1, show W1p.value (h1OfH2L w) = valH2L w from
-            by rw [← valDRL_apply (⟨h1OfH2L w, _⟩ : V_DR)]; exact hu,
+            by rw [← valDRL_apply (⟨h1OfH2L w, _⟩ : VDR)]; exact hu,
           inner_sub_left, inner_sub_left, inner_smul_left, inner_smul_left, conj_trivial,
           conj_trivial]; ring
     rwa [hu] at hmem
 
-theorem opRefL2_apply_h2 {N : ℕ} (P : MASParams N) (w : SobolevH2_01)
+theorem opRefL2_apply_h2 {N : ℕ} (P : MASParams N) (w : SobolevH201)
     (hw : valH2L w ∈ (opRefL2 P).domain) :
     opRefL2 P ⟨valH2L w, hw⟩ = P.α • secondDerivH2L w - P.lam • valH2L w := by
   obtain ⟨w', hw'0, hw'2⟩ := mem_opRefL2_domain_H2 P ⟨valH2L w, hw⟩
@@ -575,7 +566,7 @@ theorem opRefL2_apply_h2 {N : ℕ} (P : MASParams N) (w : SobolevH2_01)
   rw [h2, smul_smul, mul_one_div_cancel P.α_pos.ne', one_smul]; abel
 
 /-- Exact $H^2(0, 1)^N$ characterization of `(opAL2 P).domain` and operator action. -/
-theorem mem_opAL2_domain_iff_h2 {N : ℕ} [NeZero N] (P : MASParams N) (W : Fin N → SobolevH2_01) :
+theorem mem_opAL2_domain_iff_h2 {N : ℕ} [NeZero N] (P : MASParams N) (W : Fin N → SobolevH201) :
     (WithLp.toLp 2 fun i ↦ valH2L (W i)) ∈ (opAL2 P).domain ↔
       ∀ i : Fin N, evalZeroH2L (W i) = 0 ∧
         evalOneDerivH2L (W i) = -P.l * evalOneH2L (W i) + P.k i * evalOneH2L (W (prevAgent i)) := by
@@ -599,15 +590,15 @@ theorem mem_opAL2_domain_iff_h2 {N : ℕ} [NeZero N] (P : MASParams N) (W : Fin 
       dsimp only [u] at hw'2
       exact Lp.ext <| by rw [secondDerivH2L_apply, derivH2L_apply]; exact
         (Wkp.gradient_derivW1pL_ae (W i)).trans hw'2
-    let v₁H : SobolevH1_01 := W1p.intervalLiftL 0 1 (0, 1)
+    let v₁H : SobolevH101 := W1p.intervalLiftL 0 1 (0, 1)
     have ht₁ : evalZeroL v₁H = 0 ∧ evalOneL v₁H = 1 := by
       have h := W1p.intervalTraceL_intervalLiftL (p := 2) zero_lt_one (0, 1)
       rw [intervalTraceL_01] at h; exact ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩
-    let v₁ : V_DR := ⟨v₁H, LinearMap.mem_ker.mpr ht₁.1⟩
+    let v₁ : VDR := ⟨v₁H, LinearMap.mem_ker.mpr ht₁.1⟩
     refine fun i ↦ ⟨hbc0 i, ?_⟩
-    let Ψ : StateSpaceV_DR N := WithLp.toLp 2 (Pi.single i v₁)
+    let Ψ : StateSpaceVDR N := WithLp.toLp 2 (Pi.single i v₁)
     have hpick {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (a : Fin N → E)
-        (b : V_DR →L[ℝ] E) : (∑ j, ⟪a j, b (Ψ j)⟫_ℝ) = ⟪a i, b v₁⟫_ℝ :=
+        (b : VDR →L[ℝ] E) : (∑ j, ⟪a j, b (Ψ j)⟫_ℝ) = ⟪a i, b v₁⟫_ℝ :=
       (Finset.sum_eq_single i (fun j _ hj ↦ by simp [Ψ, Pi.single_eq_of_ne hj])
         (fun h ↦ absurd (Finset.mem_univ i) h)).trans (by simp [Ψ])
     have hw := hweak Ψ; rw [formA_apply, PiLp.inner_apply] at hw
@@ -633,7 +624,7 @@ theorem mem_opAL2_domain_iff_h2 {N : ℕ} [NeZero N] (P : MASParams N) (W : Fin 
       field_simp [P.α_pos.ne']
     nlinarith [P.α_pos]
   · intro hbc
-    let ΦV : StateSpaceV_DR N := WithLp.toLp 2 fun i ↦
+    let ΦV : StateSpaceVDR N := WithLp.toLp 2 fun i ↦
       ⟨h1OfH2L (W i), LinearMap.mem_ker.mpr (hbc i).1⟩
     have hval : stateValL N ΦV = u := PiLp.ext fun i ↦ by
       rw [stateValL_apply]; change valDRL (ΦV i) = valH2L (W i)
@@ -658,7 +649,7 @@ theorem mem_opAL2_domain_iff_h2 {N : ℕ} [NeZero N] (P : MASParams N) (W : Fin 
           conj_trivial, conj_trivial]; ring
     rwa [hval] at hmem
 
-theorem opAL2_apply_h2 {N : ℕ} [NeZero N] (P : MASParams N) (W : Fin N → SobolevH2_01)
+theorem opAL2_apply_h2 {N : ℕ} [NeZero N] (P : MASParams N) (W : Fin N → SobolevH201)
     (hu : (WithLp.toLp 2 fun i ↦ valH2L (W i)) ∈ (opAL2 P).domain) (i : Fin N) :
     opAL2 P ⟨WithLp.toLp 2 fun j ↦ valH2L (W j), hu⟩ i =
       P.α • secondDerivH2L (W i) - P.lam • valH2L (W i) := by
@@ -675,15 +666,15 @@ theorem opAL2_apply_h2 {N : ℕ} [NeZero N] (P : MASParams N) (W : Fin N → Sob
 /-! ### Section 3: Un-lifted $H^2(0, 1) \cap C^1_t(L^2(0, 1))$ PDE predicates & bridges -/
 
 /-- Canonical temporal derivative in $L^2(0, 1)$ on $[0, \infty)$. -/
-def timeDerivL2 (u : ℝ → SobolevH2_01) (t : ℝ) : ScalarL2 :=
+def timeDerivL2 (u : ℝ → SobolevH201) (t : ℝ) : ScalarL2 :=
   derivWithin (fun s ↦ valH2L (u s)) (Ici 0) t
 
-theorem timeDerivL2_def (u : ℝ → SobolevH2_01) (t : ℝ) :
+theorem timeDerivL2_def (u : ℝ → SobolevH201) (t : ℝ) :
     timeDerivL2 u t = derivWithin (fun s ↦ valH2L (u s)) (Ici 0) t := by unfold timeDerivL2; rfl
 
 /-- Regularity predicate $u \in C(\mathbb{R}_{\ge 0}; H^2(0, 1)) \cap
 C^1(\mathbb{R}_{\ge 0}; L^2(0, 1))$. -/
-structure IsH2C1Solution (u : ℝ → SobolevH2_01) : Prop where
+structure IsH2C1Solution (u : ℝ → SobolevH201) : Prop where
   /-- Continuity in $H^2(0, 1)$ on $[0, \infty)$. -/
   continuousOn_h2 : ContinuousOn u (Ici 0)
   /-- Right/interval differentiability in $L^2(0, 1)$ on $[0, \infty)$. -/
@@ -691,17 +682,17 @@ structure IsH2C1Solution (u : ℝ → SobolevH2_01) : Prop where
   /-- Continuity of the time derivative in $L^2(0, 1)$ on $[0, \infty)$. -/
   continuousOn_deriv_l2 : ContinuousOn (timeDerivL2 u) (Ici 0)
 
-theorem IsH2C1Solution.hasDerivWithinAt {u : ℝ → SobolevH2_01} (hu : IsH2C1Solution u)
+theorem IsH2C1Solution.hasDerivWithinAt {u : ℝ → SobolevH201} (hu : IsH2C1Solution u)
     {t : ℝ} (ht : 0 ≤ t) :
     HasDerivWithinAt (fun s ↦ valH2L (u s)) (timeDerivL2 u t) (Ici 0) t :=
   (hu.differentiableOn_l2 t ht).hasDerivWithinAt
 
-theorem IsH2C1Solution.timeDerivL2_eq_of_hasDerivWithinAt {u : ℝ → SobolevH2_01}
+theorem IsH2C1Solution.timeDerivL2_eq_of_hasDerivWithinAt {u : ℝ → SobolevH201}
     {u' : ℝ → ScalarL2} (hd : ∀ t : ℝ, 0 ≤ t → HasDerivWithinAt (fun s ↦ valH2L (u s)) (u' t)
       (Ici 0) t) {t : ℝ} (ht : 0 ≤ t) : timeDerivL2 u t = u' t :=
   (hd t ht).derivWithin (uniqueDiffOn_Ici 0 t ht)
 
-theorem IsH2C1Solution.add {u v : ℝ → SobolevH2_01} (hu : IsH2C1Solution u)
+theorem IsH2C1Solution.add {u v : ℝ → SobolevH201} (hu : IsH2C1Solution u)
     (hv : IsH2C1Solution v) : IsH2C1Solution (fun t ↦ u t + v t) where
   continuousOn_h2 := hu.continuousOn_h2.add hv.continuousOn_h2
   differentiableOn_l2 := fun t ht ↦
@@ -712,7 +703,7 @@ theorem IsH2C1Solution.add {u v : ℝ → SobolevH2_01} (hu : IsH2C1Solution u)
       (fun s _ ↦ map_add valH2L (u s) (v s)) (map_add valH2L (u t) (v t))).derivWithin
       (uniqueDiffOn_Ici 0 t ht)
 
-theorem IsH2C1Solution.sub {u v : ℝ → SobolevH2_01} (hu : IsH2C1Solution u)
+theorem IsH2C1Solution.sub {u v : ℝ → SobolevH201} (hu : IsH2C1Solution u)
     (hv : IsH2C1Solution v) : IsH2C1Solution (fun t ↦ u t - v t) where
   continuousOn_h2 := hu.continuousOn_h2.sub hv.continuousOn_h2
   differentiableOn_l2 := fun t ht ↦
@@ -751,7 +742,7 @@ theorem timeDerivL2_quadLiftH2 {a b : ℝ → ℝ} (ha : IsC1OnIci a) (hb : IsC1
 
 /-- $H^2(0, 1)$ compatibility conditions (Equations (11a)–(11d)). -/
 structure H2CompatibilityConditions {N : ℕ} [NeZero N] (P : MASParams N)
-    (u₀ v₀ qHat₀ : Fin N → SobolevH2_01) (uRef₀ : SobolevH2_01)
+    (u₀ v₀ qHat₀ : Fin N → SobolevH201) (uRef₀ : SobolevH201)
     (q d₀ d₁ : Fin N → ℝ → ℝ) (r : ℝ → ℝ) : Prop where
   cc_tracking_left : ∀ i : Fin N,
     evalZeroH2L (u₀ i - uRef₀) = q i 0 + d₀ i 0 - evalZeroH2L (qHat₀ i)
@@ -768,9 +759,9 @@ structure H2CompatibilityConditions {N : ℕ} [NeZero N] (P : MASParams N)
 /-- Genuine $C(\mathbb{R}_{\ge 0}; H^2(0, 1)) \cap C^1(\mathbb{R}_{\ge 0}; L^2(0, 1))$ solution
 predicate for the tracking-error $\widetilde{u}^{(i)}$-system (Equation (9)). -/
 structure IsH2TrackingErrorSolution {N : ℕ} [NeZero N] (P : MASParams N)
-    (uTilde : Fin N → ℝ → SobolevH2_01) (qHatTrace : Fin N → ℝ → ℝ)
+    (uTilde : Fin N → ℝ → SobolevH201) (qHatTrace : Fin N → ℝ → ℝ)
     (fL2 : Fin N → ℝ → ScalarL2) (q d₀ d₁ : Fin N → ℝ → ℝ)
-    (uTilde₀ : Fin N → SobolevH2_01) : Prop where
+    (uTilde₀ : Fin N → SobolevH201) : Prop where
   reg : ∀ i : Fin N, IsH2C1Solution (uTilde i)
   pde : ∀ i : Fin N, ∀ t : ℝ, 0 ≤ t → timeDerivL2 (uTilde i) t =
     P.α • secondDerivH2L (uTilde i t) - P.lam • valH2L (uTilde i t) + fL2 i t
@@ -783,10 +774,10 @@ structure IsH2TrackingErrorSolution {N : ℕ} [NeZero N] (P : MASParams N)
 solution predicate for the closed-loop $(u^{(i)}, u^{\mathrm{ref}}, v^{(i)}, \hat{q}^{(i)})$-system
 (Equations (1)–(4), (6)). -/
 structure IsH2ClosedLoopSolution {N : ℕ} [NeZero N] (P : MASParams N)
-    (u : Fin N → ℝ → SobolevH2_01) (uRef : ℝ → SobolevH2_01)
-    (v qHat : Fin N → ℝ → SobolevH2_01) (fL2 : Fin N → ℝ → ScalarL2)
-    (q d₀ d₁ : Fin N → ℝ → ℝ) (r : ℝ → ℝ) (u₀ : Fin N → SobolevH2_01)
-    (uRef₀ : SobolevH2_01) (v₀ qHat₀ : Fin N → SobolevH2_01) : Prop where
+    (u : Fin N → ℝ → SobolevH201) (uRef : ℝ → SobolevH201)
+    (v qHat : Fin N → ℝ → SobolevH201) (fL2 : Fin N → ℝ → ScalarL2)
+    (q d₀ d₁ : Fin N → ℝ → ℝ) (r : ℝ → ℝ) (u₀ : Fin N → SobolevH201)
+    (uRef₀ : SobolevH201) (v₀ qHat₀ : Fin N → SobolevH201) : Prop where
   reg_u : ∀ i : Fin N, IsH2C1Solution (u i)
   reg_uRef : IsH2C1Solution uRef
   reg_v : ∀ i : Fin N, IsH2C1Solution (v i)
@@ -983,6 +974,13 @@ theorem eq_on_Ici_of_eq_on_Ioi {E : Type*} [NormedAddCommGroup E] {g₁ g₂ : �
     ((hg₁ 0 self_mem_Ici).mono_left (nhdsWithin_mono 0 Ioi_subset_Ici_self))
     (((hg₂ 0 self_mem_Ici).mono_left (nhdsWithin_mono 0 Ioi_subset_Ici_self)).congr' <| by
       filter_upwards [self_mem_nhdsWithin] with s hs; exact (hgt s hs).symm)) (hgt t)
+
+attribute [nolint defsWithUnderscore]
+  MemH2 IsC1Ici IsC2On IsC1L2 IsC1OnIci IsC2OnIci IsC3OnIci
+  WellPosedMild WellPosedClassical
+  valH2L h1OfH2L derivH2L secondDerivH2L repH2L derivRepH2L
+  evalZeroH2L evalOneH2L evalZeroDerivH2L evalOneDerivH2L ofC2H2
+  h2ConstOne h2QuadBasis quadLiftH2 timeDerivL2
 
 end Papers.arxiv_2605_19992
 end

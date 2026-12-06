@@ -32,37 +32,38 @@ commutative diagram and joint double convergence as $(n, \alpha) \to (\infty, \i
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.11313».gRobinOp`, `gRobinHop`: continuous and discrete optimal controls for
+* `Papers.arxiv_2603_11313.gRobinOp`, `gRobinHop`: continuous and discrete optimal controls for
   $(P_{1\alpha})$ and $(P_{1\alpha}^h)$ in `q`-division-free form.
-* `Papers.«arxiv-2603.11313».a1RobinCoeff`–`a5RobinCoeff`: convective coefficients
+* `Papers.arxiv_2603_11313.a1RobinCoeff`–`a5RobinCoeff`: convective coefficients
   $A_{1\alpha}$–$A_{5\alpha}$ and their $\alpha \to \infty$ limits to $A_1$–$A_5$.
-* `Papers.«arxiv-2603.11313».c2RobinCorr`, `c3RobinStarCorr`, `c3RobinCorr`, `c4RobinCorr`,
+* `Papers.arxiv_2603_11313.c2RobinCorr`, `c3RobinStarCorr`, `c3RobinCorr`, `c4RobinCorr`,
   `c5RobinCorr`, `c6RobinCorr`: exact first-order rate constants and their $\alpha \to \infty$
   limits, paired with `c2RobinStated`–`c6RobinStated` and counterexamples.
-* `Papers.«arxiv-2603.11313».tendsto_gRobinHop_prod_gop`,
+* `Papers.arxiv_2603_11313.tendsto_gRobinHop_prod_gop`,
   `tendsto_discreteCostJ1Robin_opt_prod_costJ1_opt`,
   `tendsto_hNorm_discreteRobinState_opt_prod_zero`: joint double convergence along
   `Filter.atTop ×ˢ Filter.atTop` in $\mathbb{N} \times \mathbb{R}$.
 
 ## Source correspondence
 
-* `arXiv:2603.11313v1`, Section 3 (`\label{sec3}`), Subsection 3.2:
-  Equations `\label{J1alpha-explicito}`, `\label{galphaop}`, `\label{ualpha-galphaop}`,
-  `\label{J1halpha-explicito}`, `\label{galphaoph}`–`\label{C3alpha*}`, and the four Remarks
-  closing Section 3 (including the double-convergence commutative diagram).
+* `arXiv:2603.11313v1`, Section 3, Subsection 3.2: Equations (39)–(48), Lemma 6, Lemma 7,
+  Lemma 8, and Remarks 2–5 closing Section 3 (including the double-convergence commutative
+  diagram).
 
 ## Formalization notes
 
-* In $C_{2\alpha}$, a factor $|q|$ outside the outer absolute value is omitted
+* In $C_{2\alpha}$ (Lemma 6), a factor $|q|$ outside the outer absolute value is omitted
   (`counterexample_c2RobinStated`); `c2RobinCorr` restores it and converges to `c2Corr` as
   $\alpha \to \infty$.
-* In `\label{C3alpha*}` and $C_{4\alpha}$, the term $\frac{2}{\alpha^2 x_0^2}$ from
+* In Equation (48) ($C_{3\alpha}^*$) and $C_{4\alpha}$ (Lemma 7(b)), the term
+  $\frac{2}{\alpha^2 x_0^2}$ from
   $-x_0 A'_{5\alpha}(0) = \frac{5}{24} + \frac{7}{6 \alpha x_0} + \frac{2}{\alpha^2 x_0^2}$ is
   omitted (`counterexample_c3RobinStated`, `counterexample_c4RobinStated`).
-* In $C_{5\alpha}$ and $C_{6\alpha}$, the printed radicands use `c3RobinStarStated` (and in
-  $C_{5\alpha}$ write $g_{\mathrm{op}}$ in place of $g_{\alpha,\mathrm{op}}$ twice and omit the
-  exponent $2$ on $C_{3\alpha}^*$ in the $120$ and $80$ terms; `counterexample_c5RobinStated`,
-  `counterexample_c6RobinStated`). See `README.md#formalization-notes`.
+* In $C_{5\alpha}$ and $C_{6\alpha}$ (Lemma 8), the printed radicands use `c3RobinStarStated`
+  (and in $C_{5\alpha}$ write $g_{\mathrm{op}}$ in place of $g_{\alpha,\mathrm{op}}$ twice and
+  omit the exponent $2$ on $C_{3\alpha}^*$ in the $120$ and $80$ terms;
+  `counterexample_c5RobinStated`, `counterexample_c6RobinStated`). See
+  `README.md#formalization-notes`.
 -/
 
 public section
@@ -74,7 +75,7 @@ open Filter MeasureTheory Set
 /-! ### Convective auxiliary coefficients, optimal controls, and asymptotic constants -/
 
 /-- Convective auxiliary coefficient $A_{1\alpha}$ for $(P_{1\alpha})$ and $(P_{1\alpha}^h)$. -/
-noncomputable def a1RobinCoeff (x₀ α q b zd : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def a1RobinCoeff (x₀ α q b zd : ℝ) : ℝ :=
   5 / 8 - (b - zd) / (q * x₀) +
     (1 / (α * x₀)) * (5 / 2 + 3 / (α * x₀) - 3 * (b - zd) / (q * x₀))
 
@@ -85,7 +86,7 @@ theorem a1RobinCoeff_def (x₀ α q b zd : ℝ) :
         (1 / (α * x₀)) * (5 / 2 + 3 / (α * x₀) - 3 * (b - zd) / (q * x₀)) := by rfl
 
 /-- Convective auxiliary coefficient $A_{2\alpha}$ for $(P_{1\alpha}^h)$. -/
-noncomputable def a2RobinCoeff (x₀ α q b zd : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def a2RobinCoeff (x₀ α q b zd : ℝ) : ℝ :=
   3 * (b - zd) / (4 * q * x₀) - 1 / 2 +
     (1 / (α * x₀)) * (-(9 / 4) - 3 / (α * x₀) + 3 * (b - zd) / (q * x₀))
 
@@ -97,7 +98,7 @@ theorem a2RobinCoeff_def (x₀ α q b zd : ℝ) :
 
 /-- Convective auxiliary coefficient
 $A_{3\alpha} = \frac{b - z_d}{4 q x_0} - \frac{1}{8} - \frac{1}{4 \alpha x_0}$. -/
-noncomputable def a3RobinCoeff (x₀ α q b zd : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def a3RobinCoeff (x₀ α q b zd : ℝ) : ℝ :=
   (b - zd) / (4 * q * x₀) - 1 / 8 - 1 / (4 * α * x₀)
 
 /-- Definitional expansion of `a3RobinCoeff`. -/
@@ -107,16 +108,15 @@ theorem a3RobinCoeff_def (x₀ α q b zd : ℝ) :
 /-- Convective coercivity coefficient
 $A_{4\alpha} = \frac{2}{15} + \frac{M_1}{x_0^4} +
   \frac{1}{\alpha x_0}\left(\frac{2}{3} + \frac{1}{\alpha x_0}\right)$. -/
-noncomputable def a4RobinCoeff (x₀ α M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def a4RobinCoeff (x₀ α M₁ : ℝ) : ℝ :=
   2 / 15 + M₁ / x₀ ^ 4 + (1 / (α * x₀)) * (2 / 3 + 1 / (α * x₀))
 
 /-- Definitional expansion of `a4RobinCoeff`. -/
 theorem a4RobinCoeff_def (x₀ α M₁ : ℝ) :
-    a4RobinCoeff x₀ α M₁ = 2 / 15 + M₁ / x₀ ^ 4 + (1 / (α * x₀)) * (2 / 3 + 1 / (α * x₀)) := by
-  rfl
+    a4RobinCoeff x₀ α M₁ = 2 / 15 + M₁ / x₀ ^ 4 + (1 / (α * x₀)) * (2 / 3 + 1 / (α * x₀)) := by rfl
 
 /-- Convective discretization perturbation $A_{5\alpha}(h)$ of the quadratic coefficient. -/
-noncomputable def a5RobinCoeff (x₀ α h : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def a5RobinCoeff (x₀ α h : ℝ) : ℝ :=
   a5Coeff x₀ h +
     (h / (α * x₀ ^ 2)) *
       (-(7 / 6) + h / (3 * x₀) + h ^ 2 / (6 * x₀ ^ 2) + (1 / (α * x₀)) * (-2 + h / x₀))
@@ -131,8 +131,7 @@ theorem a5RobinCoeff_def (x₀ α h : ℝ) :
 
 /-- Positivity of $A_{4\alpha}$ for $x_0 > 0$, $\alpha > 0$, and $M_1 > 0$. -/
 theorem a4RobinCoeff_pos {x₀ α M₁ : ℝ} (hx₀ : 0 < x₀) (hα : 0 < α) (hM₁ : 0 < M₁) :
-    0 < a4RobinCoeff x₀ α M₁ := by
-  rw [a4RobinCoeff_def]; positivity
+    0 < a4RobinCoeff x₀ α M₁ := by rw [a4RobinCoeff_def]; positivity
 
 /-- Positivity of $A_{4\alpha} + A_{5\alpha}(h)$ for all $n \ge 1$, $x_0 > 0$, $\alpha > 0$,
 and $M_1 > 0$. -/
@@ -154,7 +153,7 @@ theorem a4RobinCoeff_add_a5RobinCoeff_pos {x₀ α M₁ : ℝ} {n : ℕ} (hx₀ 
 
 /-- Continuous optimal distributed control $g_{\alpha,\mathrm{op}}$ for $(P_{1\alpha})$, defined
 in `q`-division-free form for all $q, b, z_d \in \mathbb{R}$. -/
-noncomputable def gRobinOp (x₀ α q b zd M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def gRobinOp (x₀ α q b zd M₁ : ℝ) : ℝ :=
   let s := 1 / (α * x₀)
   ((5 / 8) * q - (b - zd) / x₀ + s * ((5 / 2) * q + 3 * q * s - 3 * (b - zd) / x₀)) /
     (3 * x₀ * a4RobinCoeff x₀ α M₁)
@@ -168,7 +167,7 @@ theorem gRobinOp_def (x₀ α q b zd M₁ : ℝ) :
 
 /-- Discrete optimal distributed control $g_{\alpha,\mathrm{op}}^h$ for $(P_{1\alpha}^h)$, defined
 in `q`-division-free form for all $q, b, z_d \in \mathbb{R}$. -/
-noncomputable def gRobinHop (x₀ : ℝ) (n : ℕ) (α q b zd M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def gRobinHop (x₀ : ℝ) (n : ℕ) (α q b zd M₁ : ℝ) : ℝ :=
   let h := meshStep x₀ n
   let s := 1 / (α * x₀)
   let qA₁ := (5 / 8) * q - (b - zd) / x₀ + s * ((5 / 2) * q + 3 * q * s - 3 * (b - zd) / x₀)
@@ -192,22 +191,29 @@ theorem gRobinHop_def (x₀ : ℝ) (n : ℕ) (α q b zd M₁ : ℝ) :
 
 /-- Exact first-order convergence constant $C_{2\alpha}$ for
 $|J_{1\alpha}^h(g) - J_{1\alpha}(g)| / h$, valid for all $q, b, z_d, g \in \mathbb{R}$. -/
-noncomputable def c2RobinCorr (x₀ y₀ α q b zd g : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c2RobinCorr (x₀ y₀ α q b zd g : ℝ) : ℝ :=
   (1 / 2) * x₀ ^ 2 * y₀ * |g| *
     |g * x₀ ^ 2 * (-(5 / 24) - (7 / 6) / (α * x₀) - 2 / (α ^ 2 * x₀ ^ 2)) +
       q * x₀ * (1 / 3 + (3 / 2) / (α * x₀) + 2 / (α ^ 2 * x₀ ^ 2)) +
       (b - zd) * (-(1 / 2) - 2 / (α * x₀))|
 
 /-- Literally printed constant $C_{2\alpha}$ omitting $|q|$ outside the outer absolute value. -/
-noncomputable def c2RobinStated (x₀ y₀ α q b zd g : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c2RobinStated (x₀ y₀ α q b zd g : ℝ) : ℝ :=
   (1 / 2) * x₀ ^ 3 * y₀ * |g| *
     |(g * x₀ / q) * (-(5 / 24) - (7 / 6) * (1 / (α * x₀)) - 2 / (α ^ 2 * x₀ ^ 2)) +
       1 / 3 + (3 / 2) * (1 / (α * x₀)) + 2 / (α ^ 2 * x₀ ^ 2) +
       ((b - zd) / (q * x₀)) * (-(1 / 2) - 2 / (α * x₀))|
 
+/-- Definitional expansion of `c2RobinStated`. -/
+theorem c2RobinStated_def (x₀ y₀ α q b zd g : ℝ) :
+    c2RobinStated x₀ y₀ α q b zd g = (1 / 2) * x₀ ^ 3 * y₀ * |g| *
+      |(g * x₀ / q) * (-(5 / 24) - (7 / 6) * (1 / (α * x₀)) - 2 / (α ^ 2 * x₀ ^ 2)) +
+        1 / 3 + (3 / 2) * (1 / (α * x₀)) + 2 / (α ^ 2 * x₀ ^ 2) +
+        ((b - zd) / (q * x₀)) * (-(1 / 2) - 2 / (α * x₀))| := by rfl
+
 /-- Exact signed first-order slope $C_{3\alpha}^*$ of
 $(g_{\alpha,\mathrm{op}}^h - g_{\alpha,\mathrm{op}}) / h$. -/
-noncomputable def c3RobinStarCorr (x₀ α q b zd M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c3RobinStarCorr (x₀ α q b zd M₁ : ℝ) : ℝ :=
   let s := 1 / (α * x₀)
   let qA₁ := (5 / 8) * q - (b - zd) / x₀ + s * ((5 / 2) * q + 3 * q * s - 3 * (b - zd) / x₀)
   let qA₂ := 3 * (b - zd) / (4 * x₀) - (1 / 2) * q +
@@ -219,23 +225,38 @@ noncomputable def c3RobinStarCorr (x₀ α q b zd M₁ : ℝ) : ℝ :=
 
 /-- Exact first-order rate $C_{3\alpha} = |C_{3\alpha}^*|$ for
 $|g_{\alpha,\mathrm{op}} - g_{\alpha,\mathrm{op}}^h| / h$. -/
-noncomputable def c3RobinCorr (x₀ α q b zd M₁ : ℝ) : ℝ :=
-  |c3RobinStarCorr x₀ α q b zd M₁|
+@[nolint defsWithUnderscore]
+noncomputable def c3RobinCorr (x₀ α q b zd M₁ : ℝ) : ℝ := |c3RobinStarCorr x₀ α q b zd M₁|
+
+/-- Definitional expansion of `c3RobinCorr`. -/
+theorem c3RobinCorr_def (x₀ α q b zd M₁ : ℝ) :
+    c3RobinCorr x₀ α q b zd M₁ = |c3RobinStarCorr x₀ α q b zd M₁| := by rfl
 
 /-- Literally printed signed slope $C_{3\alpha}^*$ omitting $\frac{2}{\alpha^2 x_0^2}$. -/
-noncomputable def c3RobinStarStated (x₀ α q b zd M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c3RobinStarStated (x₀ α q b zd M₁ : ℝ) : ℝ :=
   (q / (3 * x₀ ^ 2)) *
     ((a2RobinCoeff x₀ α q b zd * a4RobinCoeff x₀ α M₁ +
         (5 / 24 + 7 / (6 * α * x₀)) * a1RobinCoeff x₀ α q b zd) /
       a4RobinCoeff x₀ α M₁ ^ 2)
 
+/-- Definitional expansion of `c3RobinStarStated`. -/
+theorem c3RobinStarStated_def (x₀ α q b zd M₁ : ℝ) :
+    c3RobinStarStated x₀ α q b zd M₁ = (q / (3 * x₀ ^ 2)) *
+      ((a2RobinCoeff x₀ α q b zd * a4RobinCoeff x₀ α M₁ +
+          (5 / 24 + 7 / (6 * α * x₀)) * a1RobinCoeff x₀ α q b zd) /
+        a4RobinCoeff x₀ α M₁ ^ 2) := by rfl
+
 /-- Literally printed constant $C_{3\alpha} = |C_{3\alpha}^{*,\mathrm{stated}}|$. -/
-noncomputable def c3RobinStated (x₀ α q b zd M₁ : ℝ) : ℝ :=
-  |c3RobinStarStated x₀ α q b zd M₁|
+@[nolint defsWithUnderscore]
+noncomputable def c3RobinStated (x₀ α q b zd M₁ : ℝ) : ℝ := |c3RobinStarStated x₀ α q b zd M₁|
+
+/-- Definitional expansion of `c3RobinStated`. -/
+theorem c3RobinStated_def (x₀ α q b zd M₁ : ℝ) :
+    c3RobinStated x₀ α q b zd M₁ = |c3RobinStarStated x₀ α q b zd M₁| := by rfl
 
 /-- Exact first-order optimal-cost convergence constant $C_{4\alpha}$ for
 $|J_{1\alpha}(g_{\alpha,\mathrm{op}}) - J_{1\alpha}^h(g_{\alpha,\mathrm{op}}^h)| / h$. -/
-noncomputable def c4RobinCorr (x₀ y₀ α q b zd M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c4RobinCorr (x₀ y₀ α q b zd M₁ : ℝ) : ℝ :=
   let s := 1 / (α * x₀)
   let qA₂ := 3 * (b - zd) / (4 * x₀) - (1 / 2) * q +
     s * (-(9 / 4) * q - 3 * q * s + 3 * (b - zd) / x₀)
@@ -246,7 +267,7 @@ noncomputable def c4RobinCorr (x₀ y₀ α q b zd M₁ : ℝ) : ℝ :=
 
 /-- Literally printed constant $C_{4\alpha}$ omitting
 $\frac{2}{\alpha^2 x_0^2} g_{\alpha,\mathrm{op}}^2$ and using `c3RobinStarStated`. -/
-noncomputable def c4RobinStated (x₀ y₀ α q b zd M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c4RobinStated (x₀ y₀ α q b zd M₁ : ℝ) : ℝ :=
   let G := gRobinOp x₀ α q b zd M₁
   let c := c3RobinStarStated x₀ α q b zd M₁
   (1 / 2) * x₀ ^ 2 * y₀ * q ^ 2 *
@@ -255,9 +276,19 @@ noncomputable def c4RobinStated (x₀ y₀ α q b zd M₁ : ℝ) : ℝ :=
       (2 / 3) * a1RobinCoeff x₀ α q b zd * c * x₀ ^ 2 / q +
       (2 / 3) * a2RobinCoeff x₀ α q b zd * G * x₀ / q|
 
+/-- Definitional expansion of `c4RobinStated`. -/
+theorem c4RobinStated_def (x₀ y₀ α q b zd M₁ : ℝ) :
+    c4RobinStated x₀ y₀ α q b zd M₁ =
+      let G := gRobinOp x₀ α q b zd M₁; let c := c3RobinStarStated x₀ α q b zd M₁
+      (1 / 2) * x₀ ^ 2 * y₀ * q ^ 2 *
+        |-2 * a4RobinCoeff x₀ α M₁ * c * G * x₀ ^ 3 / q ^ 2 +
+          (5 / 24) * G ^ 2 * x₀ ^ 2 / q ^ 2 + (7 / 6) * G ^ 2 * x₀ / (α * q ^ 2) +
+          (2 / 3) * a1RobinCoeff x₀ α q b zd * c * x₀ ^ 2 / q +
+          (2 / 3) * a2RobinCoeff x₀ α q b zd * G * x₀ / q| := by rfl
+
 /-- Exact first-order $L^2(\Omega)$ state-error constant $C_{5\alpha}$ for
 $\|u_{\alpha, g_{\alpha,\mathrm{op}}} - u_\alpha^h(g_{\alpha,\mathrm{op}}^h)\|_H / h$. -/
-noncomputable def c5RobinCorr (x₀ y₀ α q b zd M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c5RobinCorr (x₀ y₀ α q b zd M₁ : ℝ) : ℝ :=
   let G := gRobinOp x₀ α q b zd M₁
   let c := c3RobinStarCorr x₀ α q b zd M₁
   let s := 1 / (α * x₀)
@@ -267,7 +298,7 @@ noncomputable def c5RobinCorr (x₀ y₀ α q b zd M₁ : ℝ) : ℝ :=
       s ^ 2 * (120 * G ^ 2 - 240 * x₀ * G * c + 120 * x₀ ^ 2 * c ^ 2)))
 
 /-- Literally printed constant $C_{5\alpha}$. -/
-noncomputable def c5RobinStated (x₀ y₀ α q b zd M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c5RobinStated (x₀ y₀ α q b zd M₁ : ℝ) : ℝ :=
   let G := gRobinOp x₀ α q b zd M₁
   let G₀ := gop x₀ q b zd M₁
   let c := c3RobinStarStated x₀ α q b zd M₁
@@ -277,19 +308,35 @@ noncomputable def c5RobinStated (x₀ y₀ α q b zd M₁ : ℝ) : ℝ :=
       s * (60 + 120 * s - 240 * c / (α * G) + 120 * c * x₀ / (α * G ^ 2) -
         140 * c * x₀ / G + 80 * c * x₀ ^ 2 / G ^ 2)))
 
+/-- Definitional expansion of `c5RobinStated`. -/
+theorem c5RobinStated_def (x₀ y₀ α q b zd M₁ : ℝ) :
+    c5RobinStated x₀ y₀ α q b zd M₁ =
+      let G := gRobinOp x₀ α q b zd M₁; let G₀ := gop x₀ q b zd M₁
+      let c := c3RobinStarStated x₀ α q b zd M₁; let s := 1 / (α * x₀)
+      |G| * Real.sqrt ((1 / 120) * x₀ ^ 3 * y₀ *
+        (10 - 25 * (x₀ * c / G₀) + 16 * (x₀ * c / G₀) ^ 2 +
+          s * (60 + 120 * s - 240 * c / (α * G) + 120 * c * x₀ / (α * G ^ 2) -
+            140 * c * x₀ / G + 80 * c * x₀ ^ 2 / G ^ 2))) := by rfl
+
 /-- Exact first-order $L^2(\Omega)$ spatial-derivative error constant $C_{6\alpha}$ for
 $\|\partial_x u_{\alpha, g_{\alpha,\mathrm{op}}} -
   \partial_x u_\alpha^h(g_{\alpha,\mathrm{op}}^h)\|_H / h$. -/
-noncomputable def c6RobinCorr (x₀ y₀ α q b zd M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c6RobinCorr (x₀ y₀ α q b zd M₁ : ℝ) : ℝ :=
   let G := gRobinOp x₀ α q b zd M₁
   let c := c3RobinStarCorr x₀ α q b zd M₁
   Real.sqrt ((x₀ * y₀ / 6) * (2 * G ^ 2 - 3 * x₀ * G * c + 2 * x₀ ^ 2 * c ^ 2))
 
 /-- Literally printed constant $C_{6\alpha}$ evaluated with `c3RobinStarStated`. -/
-noncomputable def c6RobinStated (x₀ y₀ α q b zd M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c6RobinStated (x₀ y₀ α q b zd M₁ : ℝ) : ℝ :=
   let G := gRobinOp x₀ α q b zd M₁
   let c := c3RobinStarStated x₀ α q b zd M₁
   |G| * Real.sqrt ((x₀ * y₀ / 6) * (2 - 3 * (x₀ * c / G) + 2 * (x₀ * c / G) ^ 2))
+
+/-- Definitional expansion of `c6RobinStated`. -/
+theorem c6RobinStated_def (x₀ y₀ α q b zd M₁ : ℝ) :
+    c6RobinStated x₀ y₀ α q b zd M₁ =
+      let G := gRobinOp x₀ α q b zd M₁; let c := c3RobinStarStated x₀ α q b zd M₁
+      |G| * Real.sqrt ((x₀ * y₀ / 6) * (2 - 3 * (x₀ * c / G) + 2 * (x₀ * c / G) ^ 2)) := by rfl
 
 /-! ### Factored-form bridge identities ($q \ne 0$ and $g_{\alpha,\mathrm{op}} \ne 0$) -/
 
@@ -746,10 +793,8 @@ theorem tendsto_gRobinOp_sub_gRobinHop_abs_div_meshStep {x₀ α M₁ : ℝ} (hx
     (hM₁ : 0 < M₁) (q b zd : ℝ) :
     Tendsto (fun n : ℕ ↦ |gRobinOp x₀ α q b zd M₁ - gRobinHop x₀ n α q b zd M₁| / meshStep x₀ n)
       atTop (nhds (c3RobinCorr x₀ α q b zd M₁)) := by
-  dsimp [c3RobinCorr]
-  have h := (continuous_abs.tendsto (c3RobinStarCorr x₀ α q b zd M₁)).comp
-    (tendsto_gRobinHop_sub_gRobinOp_div_meshStep hx₀ hα hM₁ q b zd)
-  refine h.congr' ?_
+  dsimp [c3RobinCorr]; refine ((continuous_abs.tendsto (c3RobinStarCorr x₀ α q b zd M₁)).comp
+    (tendsto_gRobinHop_sub_gRobinOp_div_meshStep hx₀ hα hM₁ q b zd)).congr' ?_
   filter_upwards [eventually_gt_atTop 0] with n hn
   have hh : 0 < meshStep x₀ n := meshStep_pos hx₀ hn
   dsimp only [Function.comp_apply]; rw [abs_div, abs_of_pos hh, abs_sub_comm]
@@ -973,10 +1018,8 @@ theorem tendsto_hNorm_robinState_opt_div_meshStep {x₀ y₀ α M₁ : ℝ} (hx�
               discreteRobinState x₀ n α (gRobinHop x₀ n α q b zd M₁) q b p) /
           meshStep x₀ n)
       atTop (nhds (c5RobinCorr x₀ y₀ α q b zd M₁)) := by
-  let G := gRobinOp x₀ α q b zd M₁
-  let c := c3RobinStarCorr x₀ α q b zd M₁
-  dsimp [c5RobinCorr]
-  refine tendsto_hNorm_div_meshStep_of_sq hx₀ _ ?_
+  let G := gRobinOp x₀ α q b zd M₁; let c := c3RobinStarCorr x₀ α q b zd M₁
+  dsimp [c5RobinCorr]; refine tendsto_hNorm_div_meshStep_of_sq hx₀ _ ?_
   let Q : ℝ × ℝ → ℝ := fun p ↦
     let h := p.1 * x₀
     let K := (p.2 * x₀ - (G + p.2 * h)) / α
@@ -995,12 +1038,10 @@ theorem tendsto_hNorm_robinState_opt_div_meshStep {x₀ y₀ α M₁ : ℝ} (hx�
         (1 / (α * x₀)) * (60 * G ^ 2 - 140 * x₀ * G * c + 80 * x₀ ^ 2 * c ^ 2) +
         (1 / (α * x₀)) ^ 2 * (120 * G ^ 2 - 240 * x₀ * G * c + 120 * x₀ ^ 2 * c ^ 2)) := by
     dsimp [Q]; field_simp [hx₀.ne', hα.ne']; ring
-  rw [← hQ0]
-  refine ((hQcont.tendsto (0, c)).comp hpair).congr' ?_
+  rw [← hQ0]; refine ((hQcont.tendsto (0, c)).comp hpair).congr' ?_
   filter_upwards [eventually_gt_atTop 0] with n hn
   have hh : 0 < meshStep x₀ n := meshStep_pos hx₀ hn
-  set Gh := gRobinHop x₀ n α q b zd M₁
-  set u := (Gh - G) / meshStep x₀ n
+  set Gh := gRobinHop x₀ n α q b zd M₁; set u := (Gh - G) / meshStep x₀ n
   rw [hNorm_fun_sub_comm x₀ y₀ (exactRobinState x₀ α G q b) (discreteRobinState x₀ n α Gh q b)]
   have hsh := hNorm_sq_state_shift_div_sq hx₀ hy₀ hn
     (fun p ↦ discreteRobinState x₀ n α Gh q b p - exactRobinState x₀ α G q b p)
@@ -1024,10 +1065,8 @@ theorem tendsto_hNorm_partialX_robinState_opt_div_meshStep {x₀ y₀ α M₁ : 
               partialX (discreteRobinState x₀ n α (gRobinHop x₀ n α q b zd M₁) q b) p) /
           meshStep x₀ n)
       atTop (nhds (c6RobinCorr x₀ y₀ α q b zd M₁)) := by
-  let G := gRobinOp x₀ α q b zd M₁
-  let c := c3RobinStarCorr x₀ α q b zd M₁
-  dsimp [c6RobinCorr]
-  refine tendsto_hNorm_div_meshStep_of_sq hx₀ _ ?_
+  let G := gRobinOp x₀ α q b zd M₁; let c := c3RobinStarCorr x₀ α q b zd M₁
+  dsimp [c6RobinCorr]; refine tendsto_hNorm_div_meshStep_of_sq hx₀ _ ?_
   have hgh := tendsto_gRobinHop_gRobinOp hx₀ hα hM₁ q b zd
   have hsl := tendsto_gRobinHop_sub_gRobinOp_div_meshStep hx₀ hα hM₁ q b zd
   let S : ℕ → ℝ := fun n ↦ (x₀ * y₀ / 6) *

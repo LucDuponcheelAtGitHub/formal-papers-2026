@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wai-Keong Mok, Tobias Haug, Wen Wei Ho,
    John Preskill, "Nature is stingy: Universality of Scrooge ensembles in quantum many-body
-   systems", arXiv:2601.00266 (v1), https://arxiv.org/abs/2601.00266, DOI:
+   systems", arXiv:2601.00266 (v3), https://arxiv.org/abs/2601.00266, DOI:
    https://doi.org/10.1103/tb52-jxmx. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,9 +15,9 @@ public import PaperLib.InformationTheory.UnitaryDesign.HaarSphereMoment
 public import PaperLib.InformationTheory.UnitaryDesign.HaarTwirl
 public import PaperLib.InformationTheory.UnitaryDesign.Weingarten
 public import Papers.arxiv_2601_00266.Defs
-public import Papers.arxiv_2601_00266.MomentApprox
 
 import Mathlib.Algebra.Order.Chebyshev
+import Papers.arxiv_2601_00266.MomentApprox
 import TauCeti.Analysis.Matrix.FunctionalCalculus
 import TauCeti.Analysis.Matrix.L2OpNorm
 import TauCeti.RepresentationTheory.Compact.Averaging
@@ -27,19 +27,16 @@ import TauCeti.Topology.Instances.Matrix
 /-!
 # Scrambled Measurement-Basis Bipartite States and Weingarten Overlap Bounds
 
-Formalization of `arXiv:2601.00266v1` (`main_v7.tex`, App. E, lines 2078–2265): scrambled
+Formalization of `arXiv:2601.00266v3` (`main_v8.tex`, App. E, lines 2121–2331): scrambled
 bipartite states `(I_A ⊗ U_B)|ψ⟩_{AB}`, subsystem partial-trace and Schatten-norm identities,
 effective-dimension inequalities, exact Haar moments of unnormalized scrambled projected blocks
 (`lemma:unnormalized_projens`), Haar moments of Born outcome probabilities `p_z^l`, Cauchy–Schwarz
-control of `E_U[(∑_z p_z^k)^2]`, and the `2k`-copy Weingarten overlap bound
+control of `E_U[(∑_z p_z^k)^2]` (`main_v8.tex:2245`), and the `2k`-copy Weingarten overlap bound
 (`lemma:unnormalized_overlaps`) under standard Lean axioms.
 
 ## Formalization Notes
-See `README.md#formalization-notes` regarding Eq. (2202) of `main_v7.tex`, whose diagonal sum
-of `D_B` terms `p_z^{2k} ~ D_B^{-2k}` scales as `D_B^{1 - 2k}` while its `D_B(D_B - 1)` cross
-terms `p_z^k p_{z'}^k ~ D_B^{-2k}` scale as `D_B^{2 - 2k}`; here
-`integral_haar_scrambled_sq_sum_projOutcomeProb_pow_le` proves the sharp `D_B^{2 - 2k}` upper
-bound via Cauchy–Schwarz `(∑_z p_z^k)^2 ≤ D_B ∑_z p_z^{2k}`.
+`integral_haar_scrambled_sq_sum_projOutcomeProb_pow_le` establishes the sharp `D_B^{2 - 2k}`
+Cauchy–Schwarz upper bound `(∑_z p_z^k)^2 ≤ D_B ∑_z p_z^{2k}` from `main_v8.tex:2245`.
 -/
 
 public section

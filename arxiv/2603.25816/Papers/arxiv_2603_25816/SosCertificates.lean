@@ -27,7 +27,7 @@ standard Lean axioms.
 
 ## Main declarations
 
-* Time-varying SOS certificates (Theorem 2, Remark 3, and infinite-horizon extension):
+* Time-varying SOS certificates (Theorem 6, Remark 4, and infinite-horizon extension):
   `IsTimeVaryingSOSCertOn`, `IsTimeVaryingSOSCert`, `IsTimeVaryingUnboundedSOSCert`,
   `reachAvoidProb_ge_of_isTimeVaryingSOSCertOn`, `verifiesReachAvoid_of_isTimeVaryingSOSCertOn`,
   `reachAvoidProb_ge_of_isTimeVaryingSOSCert`, `verifiesReachAvoid_of_isTimeVaryingSOSCert`,
@@ -41,7 +41,7 @@ standard Lean axioms.
   `isTimeVaryingPolicyReachAvoidCert_of_isTimeVaryingPolicySOSCert`,
   `reachAvoidProb_ge_of_isTimeVaryingPolicySOSCert`,
   `verifiesTimeVaryingReachAvoid_of_isTimeVaryingPolicySOSCert`.
-* Time-invariant SOS certificates (Corollary 4): `IsTimeInvariantSOSCertOn`,
+* Time-invariant SOS certificates (Corollary 7): `IsTimeInvariantSOSCertOn`,
   `IsTimeInvariantSOSCert`, `reachAvoidProb_natCast_ge_of_isTimeInvariantSOSCertOn`,
   `reachAvoidProb_top_ge_of_isTimeInvariantSOSCertOn_of_isCompact`,
   `verifiesReachAvoid_top_of_isTimeInvariantSOSCertOn_of_isCompact`,
@@ -56,7 +56,7 @@ standard Lean axioms.
 ## Source correspondence
 
 * `arXiv:2603.25816v1`, `TAC/sections/2_problem.tex:12` and `TAC/sections/5_sos.tex`
-  (`\label{th:one-shot-certificate}`, Remark 3, Remark 4, lines 22–99):
+  (Theorem 6, Remark 4, Corollary 7, lines 22–99):
   `IsTimeVaryingSOSCertOn`, `IsTimeVaryingSOSCert`, `IsTimeVaryingUnboundedSOSCert`,
   `IsTimeVaryingPolicySOSCertOn`, `IsTimeVaryingPolicySOSCert`,
   `IsTimeInvariantSOSCertOn`, `IsTimeInvariantSOSCert`, and their probability-bound and
@@ -68,11 +68,11 @@ standard Lean axioms.
 
 ## Formalization notes
 
-In `TAC/sections/5_sos.tex:44, 89` (`\label{constraint6}`,
+In `TAC/sections/5_sos.tex:44, 89` (Eq. (18f) of Theorem 6 and Eq. (19e) of Corollary 7,
 `arXiv:2603.25816v1`), the initial-set SOS constraint is written with `+ L₀(x)ᵀ h₀(x)` instead of
 `- L₀(x)ᵀ h₀(x)` (refuted in `SosSynthesis.lean`, `counterexample_literal_sos_initial_sign`).
 All repaired certificates here use `- sosDot L₀ h₀`, together with the non-exit / compactness
-hypotheses inherited from Corollary 3 (`ReachAvoidCertificates.lean`).
+hypotheses inherited from Corollary 5 (`ReachAvoidCertificates.lean`).
 -/
 
 public section
@@ -81,16 +81,17 @@ namespace Papers.arxiv_2603_25816
 open MeasureTheory ProbabilityTheory MvPolynomial Filter Set Optimization.SumOfSquares
 open scoped ENNReal Topology
 
-/-! ### Section 5.1: Time-varying SOS certificates (Theorem 2 & Remark 3) -/
+/-! ### Section 5.1: Time-varying SOS certificates (Theorem 6 & Remark 4) -/
 
 section TimeVaryingSOS
 variable {n m w lx lr lu ls l₀ : ℕ}
   (F : Fin n → MvPolynomial (Fin n ⊕ Fin m ⊕ Fin w) ℝ)
   (μw : Measure (Fin w → ℝ)) (P : Fin m → MvPolynomial (Fin n) ℝ)
 
-/-- Domain-restricted time-varying bounded-horizon SOS reach-avoid certificate (Remark 3),
+/-- Domain-restricted time-varying bounded-horizon SOS reach-avoid certificate (Remark 4),
 enforcing `R i - L_X^i · h_X ∈ Λ` on `basicClosedSet (Set.range hX)` and repaired initial
 constraint `R H - C γ - L₀ · h₀ ∈ Λ`. -/
+@[nolint defsWithUnderscore]
 def IsTimeVaryingSOSCertOn (hX : Fin lx → MvPolynomial (Fin n) ℝ)
     (hr : Fin lr → MvPolynomial (Fin n) ℝ) (hu : Fin lu → MvPolynomial (Fin n) ℝ)
     (hsbar : Fin ls → MvPolynomial (Fin n) ℝ) (h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ)
@@ -150,9 +151,10 @@ theorem isTimeVaryingSOSCertOn_def : IsTimeVaryingSOSCertOn F μw P =
       (∃ L₀ : Fin l₀ → MvPolynomial (Fin n) ℝ,
         (∀ j, IsSumSq (L₀ j)) ∧ IsSumSq (R H - C γ - sosDot L₀ h₀)) := by rfl
 
-/-- Global time-varying bounded-horizon SOS reach-avoid certificate (repaired Theorem 2),
+/-- Global time-varying bounded-horizon SOS reach-avoid certificate (repaired Theorem 6),
 enforcing `R i ∈ Λ` globally and repaired initial constraint
 `R H - C γ - L₀ · h₀ ∈ Λ`. -/
+@[nolint defsWithUnderscore]
 def IsTimeVaryingSOSCert (hr : Fin lr → MvPolynomial (Fin n) ℝ)
     (hu : Fin lu → MvPolynomial (Fin n) ℝ) (hsbar : Fin ls → MvPolynomial (Fin n) ℝ)
     (h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ)
@@ -209,7 +211,8 @@ theorem isTimeVaryingSOSCert_def : IsTimeVaryingSOSCert F μw P =
         (∀ j, IsSumSq (L₀ j)) ∧ IsSumSq (R H - C γ - sosDot L₀ h₀)) := by rfl
 
 /-- Time-varying unbounded-horizon SOS reach-avoid certificate stabilizing at step `k + 1`
-(infinite-horizon extension of Theorem 2 in `TAC/sections/5_sos.tex:98`). -/
+(infinite-horizon extension of Theorem 6 in `TAC/sections/5_sos.tex:98`). -/
+@[nolint defsWithUnderscore]
 def IsTimeVaryingUnboundedSOSCert (hr : Fin lr → MvPolynomial (Fin n) ℝ)
     (hu : Fin lu → MvPolynomial (Fin n) ℝ) (hsbar : Fin ls → MvPolynomial (Fin n) ℝ)
     (h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ)
@@ -278,7 +281,7 @@ private lemma sosDot_elim0 {n : ℕ} :
     sosDot (Fin.elim0 : Fin 0 → MvPolynomial (Fin n) ℝ) Fin.elim0 = 0 := by
   rw [sosDot_def]; simp
 
-/-- Domain-restricted SOS certificate implies `IsTimeVaryingReachAvoidCertOn` (Remark 3). -/
+/-- Domain-restricted SOS certificate implies `IsTimeVaryingReachAvoidCertOn` (Remark 4). -/
 theorem isTimeVaryingReachAvoidCertOn_of_isTimeVaryingSOSCertOn
     {hX : Fin lx → MvPolynomial (Fin n) ℝ} {hr : Fin lr → MvPolynomial (Fin n) ℝ}
     {hu : Fin lu → MvPolynomial (Fin n) ℝ} {hsbar : Fin ls → MvPolynomial (Fin n) ℝ}
@@ -316,7 +319,7 @@ theorem isTimeVaryingReachAvoidCertOn_of_isTimeVaryingSOSCertOn
     exact le_eval_of_sub_C_sub_sosDot_isSumSq hL₀ hinit x (hX₀_sub hx)
 
 /-- Finite-horizon reach-avoid probability bound from a domain-restricted SOS certificate
-(Remark 3). -/
+(Remark 4). -/
 theorem reachAvoidProb_ge_of_isTimeVaryingSOSCertOn [IsProbabilityMeasure μw]
     {hX : Fin lx → MvPolynomial (Fin n) ℝ} {hr : Fin lr → MvPolynomial (Fin n) ℝ}
     {hu : Fin lu → MvPolynomial (Fin n) ℝ} {hsbar : Fin ls → MvPolynomial (Fin n) ℝ}
@@ -339,7 +342,7 @@ theorem reachAvoidProb_ge_of_isTimeVaryingSOSCertOn [IsProbabilityMeasure μw]
     (isTimeVaryingReachAvoidCertOn_of_isTimeVaryingSOSCertOn F μw P hmom hXr_sub hXu_sub
       hXsbar_sub hX₀_sub hcert)
 
-/-- Reach-avoid verification guarantee from a domain-restricted SOS certificate (Remark 3). -/
+/-- Reach-avoid verification guarantee from a domain-restricted SOS certificate (Remark 4). -/
 theorem verifiesReachAvoid_of_isTimeVaryingSOSCertOn [IsProbabilityMeasure μw]
     {hX : Fin lx → MvPolynomial (Fin n) ℝ} {hr : Fin lr → MvPolynomial (Fin n) ℝ}
     {hu : Fin lu → MvPolynomial (Fin n) ℝ} {hsbar : Fin ls → MvPolynomial (Fin n) ℝ}
@@ -361,7 +364,7 @@ theorem verifiesReachAvoid_of_isTimeVaryingSOSCertOn [IsProbabilityMeasure μw]
     (reachAvoidProb_ge_of_isTimeVaryingSOSCertOn F μw P hmom hXs hXr hXr_Xs hX₀_X hX₀_ne
       hXr_sub hXu_sub hXsbar_sub hX₀_sub hinv hcert)
 
-/-- Global SOS certificate implies `IsTimeVaryingReachAvoidCert` (Theorem 2 proof bridge). -/
+/-- Global SOS certificate implies `IsTimeVaryingReachAvoidCert` (Theorem 6 proof bridge). -/
 theorem isTimeVaryingReachAvoidCert_of_isTimeVaryingSOSCert
     {hr : Fin lr → MvPolynomial (Fin n) ℝ} {hu : Fin lu → MvPolynomial (Fin n) ℝ}
     {hsbar : Fin ls → MvPolynomial (Fin n) ℝ} {h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ}
@@ -384,7 +387,7 @@ theorem isTimeVaryingReachAvoidCert_of_isTimeVaryingSOSCert
   exact ⟨hpar, fun i hi ↦ ⟨Fin.elim0, fun j ↦ j.elim0, by simpa [sosDot_elim0] using hRsos i hi⟩,
     hRr, hRu, h0, hstep, hinit⟩
 
-/-- **Repaired Theorem 2**: a feasible solution of the
+/-- **Repaired Theorem 6**: a feasible solution of the
 time-varying bounded-horizon SOS program (with repaired initial constraint
 `R H - C γ - L₀ · h₀ ∈ Λ`) certifies the reach-avoid probability lower bound
 `γ - (α H + ∑_{i=1}^H β i)`. -/
@@ -407,7 +410,7 @@ theorem reachAvoidProb_ge_of_isTimeVaryingSOSCert [IsProbabilityMeasure μw]
     (isTimeVaryingReachAvoidCert_of_isTimeVaryingSOSCert F μw P hmom hXr_sub hXu_sub
       hXsbar_sub hX₀_sub hcert)
 
-/-- Verification form of repaired Theorem 2. -/
+/-- Verification form of repaired Theorem 6. -/
 theorem verifiesReachAvoid_of_isTimeVaryingSOSCert [IsProbabilityMeasure μw]
     {hr : Fin lr → MvPolynomial (Fin n) ℝ} {hu : Fin lu → MvPolynomial (Fin n) ℝ}
     {hsbar : Fin ls → MvPolynomial (Fin n) ℝ} {h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ}
@@ -460,7 +463,7 @@ theorem isTimeVaryingUnboundedCert_of_isTimeVaryingUnboundedSOSCert
     rw [eval_polyNextExpectation F P hmom (R k) x] at hnonneg; linarith
   · intro x hx; exact le_eval_of_sub_C_sub_sosDot_isSumSq hL₀ hinit x (hX₀_sub hx)
 
-/-- Infinite-horizon SOS extension of Theorem 2 when `X₀ ⊆ Xs \ Xr`. -/
+/-- Infinite-horizon SOS extension of Theorem 6 when `X₀ ⊆ Xs \ Xr`. -/
 theorem reachAvoidProb_top_ge_of_isTimeVaryingUnboundedSOSCert_sdiff [IsProbabilityMeasure μw]
     {hr : Fin lr → MvPolynomial (Fin n) ℝ} {hu : Fin lu → MvPolynomial (Fin n) ℝ}
     {hsbar : Fin ls → MvPolynomial (Fin n) ℝ} {h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ}
@@ -481,7 +484,7 @@ theorem reachAvoidProb_top_ge_of_isTimeVaryingUnboundedSOSCert_sdiff [IsProbabil
     (isTimeVaryingUnboundedCert_of_isTimeVaryingUnboundedSOSCert F μw P hmom hXr_sub hXu_sub
       hXsbar_sub hX₀_sub hcert)
 
-/-- Infinite-horizon SOS extension of Theorem 2 for arbitrary nonempty `X₀` via
+/-- Infinite-horizon SOS extension of Theorem 6 for arbitrary nonempty `X₀` via
 `max (α k) (α (k + 1))`. -/
 theorem reachAvoidProb_top_ge_of_isTimeVaryingUnboundedSOSCert_max [IsProbabilityMeasure μw]
     {hr : Fin lr → MvPolynomial (Fin n) ℝ} {hu : Fin lu → MvPolynomial (Fin n) ℝ}
@@ -514,6 +517,7 @@ variable {n m w lx lr lu ls l₀ : ℕ}
 polynomial feedback controller `P : ℕ → Fin m → MvPolynomial (Fin n) ℝ`, enforcing
 `R i - L_X^i · h_X ∈ Λ` on `basicClosedSet (Set.range hX)`, backward DP step `i` using forward-time
 controller `P (H - i)`, and initial constraint `R H - C γ - L₀ · h₀ ∈ Λ`. -/
+@[nolint defsWithUnderscore]
 def IsTimeVaryingPolicySOSCertOn (hX : Fin lx → MvPolynomial (Fin n) ℝ)
     (hr : Fin lr → MvPolynomial (Fin n) ℝ) (hu : Fin lu → MvPolynomial (Fin n) ℝ)
     (hsbar : Fin ls → MvPolynomial (Fin n) ℝ) (h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ)
@@ -577,6 +581,7 @@ theorem isTimeVaryingPolicySOSCertOn_def : IsTimeVaryingPolicySOSCertOn F μw P 
 feedback controller `P : ℕ → Fin m → MvPolynomial (Fin n) ℝ`, enforcing `R i ∈ Λ` globally,
 backward DP step `i` using forward-time controller `P (H - i)`, and initial constraint
 `R H - C γ - L₀ · h₀ ∈ Λ`. -/
+@[nolint defsWithUnderscore]
 def IsTimeVaryingPolicySOSCert (hr : Fin lr → MvPolynomial (Fin n) ℝ)
     (hu : Fin lu → MvPolynomial (Fin n) ℝ) (hsbar : Fin ls → MvPolynomial (Fin n) ℝ)
     (h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ)
@@ -787,7 +792,7 @@ theorem verifiesTimeVaryingReachAvoid_of_isTimeVaryingPolicySOSCert [IsProbabili
       hXr_sub hXu_sub hXsbar_sub hX₀_sub hcert)
 end TimeVaryingPolicySOS
 
-/-! ### Section 5.1: Time-invariant SOS certificates (Corollary 4) -/
+/-! ### Section 5.1: Time-invariant SOS certificates (Corollary 7) -/
 
 section TimeInvariantSOS
 variable {n m w lx lr lu ls l₀ : ℕ}
@@ -796,6 +801,7 @@ variable {n m w lx lr lu ls l₀ : ℕ}
 
 /-- Domain-restricted time-invariant SOS reach-avoid certificate on `basicClosedSet (Set.range hX)`
 with repaired initial constraint `R - C γ - L₀ · h₀ ∈ Λ`. -/
+@[nolint defsWithUnderscore]
 def IsTimeInvariantSOSCertOn (hX : Fin lx → MvPolynomial (Fin n) ℝ)
     (hr : Fin lr → MvPolynomial (Fin n) ℝ) (hu : Fin lu → MvPolynomial (Fin n) ℝ)
     (hsbar : Fin ls → MvPolynomial (Fin n) ℝ) (h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ)
@@ -847,7 +853,8 @@ theorem isTimeInvariantSOSCertOn_def : IsTimeInvariantSOSCertOn F μw P =
       (∃ L₀ : Fin l₀ → MvPolynomial (Fin n) ℝ,
         (∀ j, IsSumSq (L₀ j)) ∧ IsSumSq (R - C γ - sosDot L₀ h₀)) := by rfl
 
-/-- Global time-invariant SOS reach-avoid certificate (repaired Corollary 4). -/
+/-- Global time-invariant SOS reach-avoid certificate (repaired Corollary 7). -/
+@[nolint defsWithUnderscore]
 def IsTimeInvariantSOSCert (hr : Fin lr → MvPolynomial (Fin n) ℝ)
     (hu : Fin lu → MvPolynomial (Fin n) ℝ) (hsbar : Fin ls → MvPolynomial (Fin n) ℝ)
     (h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ)
@@ -920,8 +927,8 @@ theorem isTimeInvariantReachAvoidCertOn_of_isTimeInvariantSOSCertOn
   simp only [map_add, map_neg, eval_C] at hnonneg
   rw [eval_polyNextExpectation F P hmom R x] at hnonneg; linarith
 
-/-- **Repaired Corollary 4 (domain-restricted, finite horizon with non-exit remainder)** on
-`X = basicClosedSet (Set.range hX)` (Remark 3). -/
+/-- **Repaired Corollary 7 (domain-restricted, finite horizon with non-exit remainder)** on
+`X = basicClosedSet (Set.range hX)` (Remark 4). -/
 theorem reachAvoidProb_natCast_ge_of_isTimeInvariantSOSCertOn [IsProbabilityMeasure μw]
     {hX : Fin lx → MvPolynomial (Fin n) ℝ} {hr : Fin lr → MvPolynomial (Fin n) ℝ}
     {hu : Fin lu → MvPolynomial (Fin n) ℝ} {hsbar : Fin ls → MvPolynomial (Fin n) ℝ}
@@ -946,8 +953,8 @@ theorem reachAvoidProb_natCast_ge_of_isTimeInvariantSOSCertOn [IsProbabilityMeas
     (isTimeInvariantReachAvoidCertOn_of_isTimeInvariantSOSCertOn F μw P hmom hXr_sub hXu_sub
       hXsbar_sub hX₀_sub hcert) hM_nonneg hM H
 
-/-- **Repaired Corollary 4 (domain-restricted, infinite horizon `β = 0` on compact `Xs` with
-a.s. exit)** on `X = basicClosedSet (Set.range hX)` (Remark 3). -/
+/-- **Repaired Corollary 7 (domain-restricted, infinite horizon `β = 0` on compact `Xs` with
+a.s. exit)** on `X = basicClosedSet (Set.range hX)` (Remark 4). -/
 theorem reachAvoidProb_top_ge_of_isTimeInvariantSOSCertOn_of_isCompact [IsProbabilityMeasure μw]
     {hX : Fin lx → MvPolynomial (Fin n) ℝ} {hr : Fin lr → MvPolynomial (Fin n) ℝ}
     {hu : Fin lu → MvPolynomial (Fin n) ℝ} {hsbar : Fin ls → MvPolynomial (Fin n) ℝ}
@@ -971,7 +978,7 @@ theorem reachAvoidProb_top_ge_of_isTimeInvariantSOSCertOn_of_isCompact [IsProbab
     (isTimeInvariantReachAvoidCertOn_of_isTimeInvariantSOSCertOn F μw P hmom hXr_sub hXu_sub
       hXsbar_sub hX₀_sub hcert) hβ htend
 
-/-- Domain-restricted infinite-horizon verification form of repaired Corollary 4 on compact `Xs`. -/
+/-- Domain-restricted infinite-horizon verification form of repaired Corollary 7 on compact `Xs`. -/
 theorem verifiesReachAvoid_top_of_isTimeInvariantSOSCertOn_of_isCompact [IsProbabilityMeasure μw]
     {hX : Fin lx → MvPolynomial (Fin n) ℝ} {hr : Fin lr → MvPolynomial (Fin n) ℝ}
     {hu : Fin lu → MvPolynomial (Fin n) ℝ} {hsbar : Fin ls → MvPolynomial (Fin n) ℝ}
@@ -1017,8 +1024,8 @@ theorem isTimeInvariantReachAvoidCert_of_isTimeInvariantSOSCert
   exact ⟨hpar, ⟨Fin.elim0, fun j ↦ j.elim0, by simpa [sosDot_elim0] using hRsos⟩, hRr, hRu,
     hstep, hinit⟩
 
-/-- **Repaired Corollary 4 (`\label{col:one-shot-certificate-ti}`, finite horizon with non-exit
-remainder)**: certifies `γ - α - H β - M · sup_{x₀ ∈ X₀} S_H(x₀) ≤ P_reach(H)`. -/
+/-- **Repaired Corollary 7 (finite horizon with non-exit remainder)**:
+certifies `γ - α - H β - M · sup_{x₀ ∈ X₀} S_H(x₀) ≤ P_reach(H)`. -/
 theorem reachAvoidProb_natCast_ge_of_isTimeInvariantSOSCert [IsProbabilityMeasure μw]
     {hr : Fin lr → MvPolynomial (Fin n) ℝ} {hu : Fin lu → MvPolynomial (Fin n) ℝ}
     {hsbar : Fin ls → MvPolynomial (Fin n) ℝ} {h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ}
@@ -1040,7 +1047,7 @@ theorem reachAvoidProb_natCast_ge_of_isTimeInvariantSOSCert [IsProbabilityMeasur
     (isTimeInvariantReachAvoidCert_of_isTimeInvariantSOSCert F μw P hmom hXr_sub hXu_sub
       hXsbar_sub hX₀_sub hcert) hM_nonneg hM H
 
-/-- **Repaired Corollary 4 (exact finite-horizon bound `γ - α - H β`)**: when the step-0 SOS
+/-- **Repaired Corollary 7 (exact finite-horizon bound `γ - α - H β`)**: when the step-0 SOS
 constraint `-R + C α - Ls0 · hsbar ∈ Λ` also holds, the remainder vanishes (`M = 0`). -/
 theorem reachAvoidProb_natCast_ge_of_isTimeInvariantSOSCert_of_stepZero [IsProbabilityMeasure μw]
     {hr : Fin lr → MvPolynomial (Fin n) ℝ} {hu : Fin lu → MvPolynomial (Fin n) ℝ}
@@ -1064,7 +1071,7 @@ theorem reachAvoidProb_natCast_ge_of_isTimeInvariantSOSCert_of_stepZero [IsProba
       simpa using eval_le_of_neg_add_C_sub_sosDot_isSumSq hLs0 hs0 x (hXsbar_sub hx)
   simpa using h
 
-/-- **Repaired Corollary 4 (infinite horizon `β = 0` on compact `Xs` with a.s. exit)**: certifies
+/-- **Repaired Corollary 7 (infinite horizon `β = 0` on compact `Xs` with a.s. exit)**: certifies
 `γ - α ≤ P_reach(⊤)`. -/
 theorem reachAvoidProb_top_ge_of_isTimeInvariantSOSCert_of_isCompact [IsProbabilityMeasure μw]
     {hr : Fin lr → MvPolynomial (Fin n) ℝ} {hu : Fin lu → MvPolynomial (Fin n) ℝ}
@@ -1086,7 +1093,7 @@ theorem reachAvoidProb_top_ge_of_isTimeInvariantSOSCert_of_isCompact [IsProbabil
     (isTimeInvariantReachAvoidCert_of_isTimeInvariantSOSCert F μw P hmom hXr_sub hXu_sub
       hXsbar_sub hX₀_sub hcert) hβ htend
 
-/-- Infinite-horizon verification form of repaired Corollary 4 on compact `Xs`. -/
+/-- Infinite-horizon verification form of repaired Corollary 7 on compact `Xs`. -/
 theorem verifiesReachAvoid_top_of_isTimeInvariantSOSCert_of_isCompact [IsProbabilityMeasure μw]
     {hr : Fin lr → MvPolynomial (Fin n) ℝ} {hu : Fin lu → MvPolynomial (Fin n) ℝ}
     {hsbar : Fin ls → MvPolynomial (Fin n) ℝ} {h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ}
@@ -1111,6 +1118,7 @@ end TimeInvariantSOS
 
 section ComputationalComplexity
 /-- Number of `n`-variable monomials of total degree at most `d`, `b(d, n) = (n + d).choose d`. -/
+@[nolint defsWithUnderscore]
 def monomialCount (d n : ℕ) : ℕ := Nat.choose (n + d) d
 
 theorem monomialCount_def : monomialCount = fun d n ↦ Nat.choose (n + d) d := by rfl

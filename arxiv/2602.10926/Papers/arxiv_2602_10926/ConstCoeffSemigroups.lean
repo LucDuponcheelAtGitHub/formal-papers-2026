@@ -36,7 +36,7 @@ import TauCeti.Probability.Moments.ConvolutionPower
 # Generators of Positivity-Preserving Constant-Coefficient Semigroups
 
 Formalization of Chapter 8 (Sections 8.1, 8.2a, and 8.3a, excluding
-`\label{thm:leviKhinchinFormula}` and `\label{thm:mainPosGenerators}`) of Philipp J. di Dio, *Linear
+Theorem 108 and Theorem 115) of Philipp J. di Dio, *Linear
 Operators on Polynomials and $K$-Positivity Preserver -- A journey from analysis to algebra and
 back* (`arXiv:2602.10926v1`), proved under standard Lean axioms.
 
@@ -61,7 +61,7 @@ back* (`arXiv:2602.10926v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-Chapter 8 (`\label{ch:generatorsConstant}`), lines 4050–4172 and 4194–4387 of `arXiv:2602.10926v1`.
+Chapter 8, lines 4050–4172 and 4194–4387 of `arXiv:2602.10926v1`.
 -/
 
 public section
@@ -78,6 +78,7 @@ section DefinitionsAndMomentBridge
 variable {n : ℕ}
 
 /-- The set $\mathfrak{D}_{c,+}$ of constant-coefficient positivity preservers. -/
+@[nolint defsWithUnderscore]
 def constCoeffPosGroup (n : ℕ) : Set (ConstCoeffGroup n) :=
   {A | IsPositivityPreserver (constCoeffToPolyOp n A.val)}
 theorem constCoeffPosGroup_def (n : ℕ) :
@@ -87,6 +88,7 @@ theorem constCoeffPosGroup_def (n : ℕ) :
 
 /-- The cone $\mathfrak{d}_{c,+}$ of constant-coefficient generators of positivity-preserving
 semigroups: $A \in \mathfrak{d}_c$ with $\exp(t A) \in \mathfrak{D}_{c,+}$ for all $t \ge 0$. -/
+@[nolint defsWithUnderscore]
 def constCoeffPosGenCone (n : ℕ) : Set (constCoeffLieAlg n) :=
   {A | ∀ t : ℝ, 0 ≤ t → constCoeffExp (t • A) ∈ constCoeffPosGroup n}
 theorem constCoeffPosGenCone_def (n : ℕ) : constCoeffPosGenCone n =
@@ -97,6 +99,7 @@ theorem constCoeffPosGenCone_def (n : ℕ) : constCoeffPosGenCone n =
 
 /-- A constant-coefficient operator $A \in \mathfrak{d}_c$ generates a $K$-positivity-preserving
 semigroup if $\exp(t A)$ is a $K$-positivity preserver for every $t \ge 0$. -/
+@[nolint defsWithUnderscore]
 def IsConstCoeffKPosGenerator {n : ℕ} (K : Set (Fin n → ℝ)) (A : constCoeffLieAlg n) : Prop :=
   ∀ t : ℝ, 0 ≤ t → IsKPositivityPreserver K (constCoeffToPolyOp n (constCoeffExp (t • A)).val)
 theorem isConstCoeffKPosGenerator_def (K : Set (Fin n → ℝ)) (A : constCoeffLieAlg n) :
@@ -110,6 +113,7 @@ theorem isConstCoeffKPosGenerator_univ_iff {A : constCoeffLieAlg n} :
   simp [isConstCoeffKPosGenerator_iff, mem_constCoeffPosGenCone_iff, mem_constCoeffPosGroup_iff]
 
 /-- The moment sequence $s_\alpha = \alpha! \cdot q_\alpha$ of $q \in \mathbb{R}[[\partial]]$. -/
+@[nolint defsWithUnderscore]
 def constCoeffMomentSeq (q : ConstCoeffSeries n) (α : Fin n →₀ ℕ) : ℝ :=
   (multiFactorial α : ℝ) * MvPowerSeries.coeff α q
 theorem constCoeffMomentSeq_def (q : ConstCoeffSeries n) :
@@ -170,8 +174,10 @@ theorem constCoeffLog_pow (A : ConstCoeffGroup n) (k : ℕ) :
     constCoeffLog (A ^ k) = (k : ℝ) • constCoeffLog A := by
   induction k with
   | zero => rw [pow_zero, Nat.cast_zero, zero_smul]; exact (constCoeffExp_bijective n).1 (by simp)
-  | succ k ih => rw [pow_succ, constCoeffLog_mul, ih, Nat.cast_succ, add_smul, one_smul]
+  | succ k ih =>
+    rw [pow_succ, constCoeffLog_mul (A ^ k) A, ih, Nat.cast_succ, add_smul, one_smul]
 /-- Constructing an element of `ConstCoeffGroup n` from a sequence $s$ normalized by $s_0 = 1$. -/
+@[nolint defsWithUnderscore]
 def constCoeffGroupOfMomentSeq {s : (Fin n →₀ ℕ) → ℝ} (hs0 : s 0 = 1) : ConstCoeffGroup n where
   val := seqEquivMvPowerSeries n ℝ (fun α ↦ s α / (multiFactorial α : ℝ))
   constantCoeff_eq_one := by
@@ -201,6 +207,7 @@ theorem mul_mem_constCoeffPosGroup {A B : ConstCoeffGroup n}
   rw [mem_constCoeffPosGroup_iff, constCoeffGroup_mul_val, map_mul]
   exact (mem_constCoeffPosGroup_iff.mp hA).comp (mem_constCoeffPosGroup_iff.mp hB)
 /-- $\mathfrak{D}_{c,+}$ as a submonoid of `ConstCoeffGroup n`. -/
+@[nolint defsWithUnderscore]
 def constCoeffPosSubmonoid (n : ℕ) : Submonoid (ConstCoeffGroup n) :=
   ⟨⟨constCoeffPosGroup n, mul_mem_constCoeffPosGroup⟩, one_mem_constCoeffPosGroup n⟩
 theorem pow_mem_constCoeffPosGroup {A : ConstCoeffGroup n} (hA : A ∈ constCoeffPosGroup n)
@@ -282,6 +289,7 @@ end ConeAndClosedness
 
 section ExamplesAndFiniteOrder
 /-- Basis constant-coefficient derivation $\partial^\alpha \in \mathfrak{d}_c$ ($\alpha \ne 0$). -/
+@[nolint defsWithUnderscore]
 def constCoeffDerivLie {n : ℕ} (α : Fin n →₀ ℕ) (hα : α ≠ 0) : constCoeffLieAlg n :=
   ⟨MvPowerSeries.monomial α 1, by
     rw [mem_constCoeffLieAlg_iff, ← coeff_zero_eq_constantCoeff, MvPowerSeries.coeff_monomial,
@@ -290,6 +298,7 @@ def constCoeffDerivLie {n : ℕ} (α : Fin n →₀ ℕ) (hα : α ≠ 0) : cons
     (β : Fin n →₀ ℕ) : MvPowerSeries.coeff β (constCoeffDerivLie α hα).1 =
       if β = α then 1 else 0 := MvPowerSeries.coeff_monomial β α 1
 /-- Univariate $k$-th derivative $\partial_x^k \in \mathfrak{d}_c$ (`n = 1`, `k > 0`). -/
+@[nolint defsWithUnderscore]
 def constCoeffDeriv1 (k : ℕ) (hk : 0 < k) : constCoeffLieAlg 1 :=
   constCoeffDerivLie (Finsupp.single (0 : Fin 1) k) (Finsupp.single_ne_zero.mpr (Nat.ne_of_gt hk))
 @[simp, grind =] theorem coeff_constCoeffDeriv1 (k : ℕ) (hk : 0 < k) (β : Fin 1 →₀ ℕ) :
@@ -397,6 +406,7 @@ theorem constCoeffDeriv1_notMem_posGenCone_of_three_le {k : ℕ} (hk : 3 ≤ k) 
     constCoeffDeriv1 k (by omega) ∉ constCoeffPosGenCone 1 := by
   simpa using smul_constCoeffDeriv1_notMem_posGenCone_of_three_le hk one_ne_zero
 /-- Degree-homogeneous scaling $(S_r q)_\alpha = r^{|\alpha|} q_\alpha$ on `ConstCoeffSeries n`. -/
+@[nolint defsWithUnderscore]
 def scaleConstCoeffSeries {n : ℕ} (r : ℝ) : ConstCoeffSeries n →ₐ[ℝ] ConstCoeffSeries n where
   toFun q := seqEquivMvPowerSeries n ℝ (fun α ↦ r ^ multiDeg α * MvPowerSeries.coeff α q)
   map_one' := by
@@ -735,7 +745,7 @@ theorem existsUnique_constCoeff_pde_solution (A : constCoeffLieAlg n) {d : ℕ}
         rw [constCoeffGroup_mul_val, map_mul, mul_apply_eq_comp]
     _ = constCoeffToPolyOp n (constCoeffExp (t • A)).val p₀ := by rw [hv_eq]
 
-/-- **Polynomial PDE Evolution Characterization (`\label{cor:posPDE}`)**: $A \in \mathfrak{d}_{c,+}$
+/-- **Polynomial PDE Evolution Characterization (Corollary 110)**: $A \in \mathfrak{d}_{c,+}$
 iff for every $p_0 \in \mathrm{Pos}(\mathbb{R}^n)$, the unique bounded-degree solution $p_t$ of
 $\partial_t p = A p$, $p(0) = p_0$, satisfies $p_t \in \mathrm{Pos}(\mathbb{R}^n)$ for all
 $t \ge 0$. -/
@@ -765,6 +775,7 @@ variable {n : ℕ}
 
 /-- A Borel measure $\mu$ on $\mathbb{R}^n$ is *divisible by $k \in \mathbb{N}$* if $\mu = \nu^{*k}$
 for some Borel measure $\nu$ on $\mathbb{R}^n$. -/
+@[nolint defsWithUnderscore]
 def IsDivisibleByMeasure (k : ℕ) (μ : Measure (Fin n → ℝ)) : Prop :=
   ∃ ν : Measure (Fin n → ℝ), ν.convolutionPower k = μ
 theorem isDivisibleByMeasure_def (k : ℕ) (μ : Measure (Fin n → ℝ)) :
@@ -774,6 +785,7 @@ theorem isDivisibleByMeasure_def (k : ℕ) (μ : Measure (Fin n → ℝ)) :
 
 /-- A Borel measure $\mu$ on $\mathbb{R}^n$ is *infinitely divisible* if it is divisible by every
 positive integer $k \ge 1$. -/
+@[nolint defsWithUnderscore]
 def IsInfinitelyDivisibleMeasure (μ : Measure (Fin n → ℝ)) : Prop :=
   ∀ k : ℕ, 0 < k → IsDivisibleByMeasure k μ
 theorem isInfinitelyDivisibleMeasure_def (μ : Measure (Fin n → ℝ)) :
@@ -1211,7 +1223,7 @@ private lemma mem_posGenCone_of_exists_infDiv_momentMeasure {A : constCoeffLieAl
     (Eventually.of_forall fun m ↦ hrat _ (m + 1) (Nat.succ_pos m))
 
 /-- Direct equivalence between $A \in \mathfrak{d}_{c,+}$ and existence of an infinitely divisible
-representing measure for $\exp(A)$ (`\label{thm:infinitelyDivisibleMeasure}`, `(i) ↔ (ii)`). -/
+representing measure for $\exp(A)$ (Theorem 111, `(i) ↔ (ii)`). -/
 theorem mem_constCoeffPosGenCone_iff_exists_infinitelyDivisibleMeasure {A : constCoeffLieAlg n} :
     A ∈ constCoeffPosGenCone n ↔ ∃ μ : Measure (Fin n → ℝ), IsMvMomentMeasure
       (mvRieszFunctional (fun α ↦ (multiFactorial α : ℝ) *
@@ -1220,7 +1232,7 @@ theorem mem_constCoeffPosGenCone_iff_exists_infinitelyDivisibleMeasure {A : cons
     ⟨exists_infDiv_momentMeasure_of_mem_posGenCone, mem_posGenCone_of_exists_infDiv_momentMeasure⟩
 
 /-- **Infinitely Divisible Representing Measure Characterization
-(`\label{thm:infinitelyDivisibleMeasure}`)**: $A \in \mathfrak{d}_{c,+}$ iff $\exp(A)$, $\exp(t A)$
+(Theorem 111)**: $A \in \mathfrak{d}_{c,+}$ iff $\exp(A)$, $\exp(t A)$
 for some $t > 0$, or $\exp(t A)$ for all $t > 0$ has an infinitely divisible moment measure. -/
 theorem infinitelyDivisibleMeasure_tfae (A : constCoeffLieAlg n) :
     List.TFAE
@@ -1349,8 +1361,10 @@ theorem isInfinitelyDivisibleMeasure_iff_exists_dirac_of_isCompact_support
     ⟨Measure.support μ, hsupp, μ.measure_compl_support⟩
 
 /-- The unit cube $[0, 1]^n \subseteq \mathbb{R}^n$. -/
+@[nolint defsWithUnderscore]
 def unitCube (n : ℕ) : Set (Fin n → ℝ) := Icc 0 1
 /-- The uniform probability measure on $[0, 1]^n$. -/
+@[nolint defsWithUnderscore]
 def uniformCubeMeasure (n : ℕ) : Measure (Fin n → ℝ) :=
   (volume : Measure (Fin n → ℝ)).restrict (unitCube n)
 instance instIsProbabilityMeasureUniformCubeMeasure (n : ℕ) :
@@ -1362,6 +1376,7 @@ private lemma uniformCubeMeasure_compl_unitCube (n : ℕ) :
   rw [uniformCubeMeasure, unitCube, Measure.restrict_apply measurableSet_Icc.compl,
     compl_inter_self, measure_empty]
 /-- Moment sequence of the uniform measure on $[0, 1]^n$. -/
+@[nolint defsWithUnderscore]
 def uniformCubeMomentSeq (n : ℕ) (α : Fin n →₀ ℕ) : ℝ :=
   ∫ x : Fin n → ℝ, (∏ i : Fin n, x i ^ α i) ∂(uniformCubeMeasure n)
 /-- `uniformCubeMeasure n` is an $\mathbb{R}^n$-moment measure for `uniformCubeMomentSeq n`. -/
@@ -1376,7 +1391,8 @@ theorem isMvMomentMeasure_uniformCubeMeasure (n : ℕ) :
     gcongr with i; rw [abs_pow, abs_of_nonneg (hx.1 i)]; exact pow_le_one₀ (hx.1 i) (hx.2 i)
 
 /-- The constant-coefficient operator $U_n \in \mathfrak{D}_c$ represented by the uniform measure on
-$[0, 1]^n$ (`\label{exm:nonPosGen}`). -/
+$[0, 1]^n$ (Example 113). -/
+@[nolint defsWithUnderscore]
 def uniformCubeOp (n : ℕ) : ConstCoeffGroup n :=
   constCoeffGroupOfMomentSeq (s := uniformCubeMomentSeq n) (by simp [uniformCubeMomentSeq])
 theorem uniformCubeOp_mem_constCoeffPosGroup (n : ℕ) : uniformCubeOp n ∈ constCoeffPosGroup n := by
@@ -1415,7 +1431,7 @@ theorem not_isInfinitelyDivisibleMeasure_uniformCubeMeasure (n : ℕ) [NeZero n]
   exact zero_ne_one (le_antisymm h0 zero_le ▸ h1)
 
 /-- For $n \ge 1$, $\log U_n \notin \mathfrak{d}_{c,+}$ despite $U_n \in \mathfrak{D}_{c,+}$
-(`\label{exm:nonPosGen}`). -/
+(Example 113). -/
 theorem constCoeffLog_uniformCubeOp_notMem_constCoeffPosGenCone (n : ℕ) [NeZero n] :
     constCoeffLog (uniformCubeOp n) ∉ constCoeffPosGenCone n := fun hmem ↦ by
   obtain ⟨ν, hν_mom, hν_div⟩ :=
@@ -1425,7 +1441,7 @@ theorem constCoeffLog_uniformCubeOp_notMem_constCoeffPosGenCone (n : ℕ) [NeZer
     (eq_uniformCubeMeasure_of_isMvMomentMeasure hν_mom ▸ hν_div)
 
 /-- **Strict Inclusion $\mathfrak{d}_{c,+} \subsetneq \log \mathfrak{D}_{c,+}$
-(`\label{cor:generatorsNotLog}`)**: for $n \ge 1$, the cone of semigroup generators is a strict
+(Corollary 114)**: for $n \ge 1$, the cone of semigroup generators is a strict
 subset of $\log \mathfrak{D}_{c,+}$. -/
 theorem constCoeffPosGenCone_ssubset_image_constCoeffLog (n : ℕ) [NeZero n] :
     constCoeffPosGenCone n ⊂ constCoeffLog '' constCoeffPosGroup n :=

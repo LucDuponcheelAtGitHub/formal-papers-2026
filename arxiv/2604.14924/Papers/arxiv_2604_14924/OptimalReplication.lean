@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2604_14924.OptimalMartingale
 
+import Papers.arxiv_2604_14924.TimeSpaceIto
 import PaperLib.Probability.StochasticCalculus.ItoIntegral.Elementary
 import PaperLib.Probability.StochasticCalculus.LocalIntegral.Localization
 import PaperLib.Probability.StochasticCalculus.LocalIntegral.Stopping
@@ -23,13 +24,12 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 
 Constructs the continuous optimal wealth process `X^*_s` and admissible optimal feedback portfolio
 `π^*_s` on `[t₀, T]` and proves exact martingale-duality replication under standard Lean axioms,
-corresponding to `\eqref{eq:def of X_t^*}`, `\eqref{eq:classic_port}`, and `\label{thm-opt-value}`
-in `main.tex` (`arXiv:2604.14924v1`):
+corresponding to Eq. (5.16), Eq. (3.9), and Theorem 4.4 in `main.tex` (`arXiv:2604.14924v1`):
 
 1. Construction of the continuous `L²`-martingale `optimalDiscountedWealth`, the continuous optimal
    wealth process `optimalWealthProcess`, and the admissible feedback portfolio `optimalPortfolio`.
 2. Pathwise representation `X^*_s = g(s, Y(t₀, x) Z_{t₀, s})` on `[t₀, T)`, terminal replication
-   `X^*_T = I(Y(t₀, x) Z_{t₀, T})`, and feedback identity `π^*_s = Π(s, X^*_s)` on `(t₀, T)`.
+   `X^*_T = I(Y(t₀, x) Z_{t₀, T})`, and feedback identity `π^*_s = Π(s, X^*_s)` on `[t₀, T)`.
 3. Admissibility of `optimalPortfolio`, Black–Scholes wealth SDE verification
    (`isWealthProcess_optimalWealthProcess`), discounted and pointwise (`L = 0`) domain
    admissibility, and exact attainment of `dualValueFun`.
@@ -147,8 +147,7 @@ theorem optimalDiscountedWealth_def (M : BlackScholesMarket d) (U : ℝ → ERea
     (t₀ T : ℝ≥0) (x : ℝ) (s : ℝ≥0) (ω : Ω) :
     optimalDiscountedWealth M U hW hθ t₀ T x s ω =
       x + (isFilteredPreBrownianReal_projectedBrownian M hW hθ).itoIntegral
-        (optimalDiscountedDiff M U W t₀ T x) s ω := by
-  rfl
+        (optimalDiscountedDiff M U W t₀ T x) s ω := by rfl
 
 /-- The continuous adapted optimal wealth process `X^*_s`, constant equal to `x` on `[0, t₀]` and
 given by `optimalDiscountedWealth / Z_{t₀, s}` for `s > t₀`. -/
@@ -164,16 +163,15 @@ theorem optimalWealthProcess_def (M : BlackScholesMarket d) (U : ℝ → EReal)
     (t₀ T : ℝ≥0) (x : ℝ) (s : ℝ≥0) (ω : Ω) :
     optimalWealthProcess M U hW hθ t₀ T x s ω =
       if s ≤ t₀ then x
-      else optimalDiscountedWealth M U hW hθ t₀ T x s ω / pricingRatio M W t₀ s ω := by
-  rfl
+      else optimalDiscountedWealth M U hW hθ t₀ T x s ω / pricingRatio M W t₀ s ω := by rfl
 
-/-- The optimal portfolio process `π^*_s = Π(s, g(s, Y(t₀, x) Z_{t₀, s}))` on `(t₀, T)` (with
+/-- The optimal portfolio process `π^*_s = Π(s, g(s, Y(t₀, x) Z_{t₀, s}))` on `[t₀, T)` (with
 raw-filtration predictable left-sample regularization of `Z_{t₀, s}`). -/
 def optimalPortfolio (M : BlackScholesMarket d) (U : ℝ → EReal)
     (W : Fin d → ℝ≥0 → Ω → ℝ) (t₀ T : ℝ≥0) (x : ℝ) (s : ℝ≥0) (ω : Ω) :
     EuclideanSpace ℝ (Fin d) :=
   let z := predictablePricingRatio M W t₀ s ω
-  if t₀ < s ∧ s < T ∧ 0 < z then
+  if t₀ ≤ s ∧ s < T ∧ 0 < z then
     dualOptimalPortfolio M U (s : ℝ)
       (dualExpectation M U (s : ℝ) (dualMultiplier M U (t₀ : ℝ) x * z))
   else 0
@@ -183,7 +181,7 @@ theorem optimalPortfolio_def (M : BlackScholesMarket d) (U : ℝ → EReal)
     (W : Fin d → ℝ≥0 → Ω → ℝ) (t₀ T : ℝ≥0) (x : ℝ) (s : ℝ≥0) (ω : Ω) :
     optimalPortfolio M U W t₀ T x s ω =
       let z := predictablePricingRatio M W t₀ s ω
-      if t₀ < s ∧ s < T ∧ 0 < z then
+      if t₀ ≤ s ∧ s < T ∧ 0 < z then
         dualOptimalPortfolio M U (s : ℝ)
           (dualExpectation M U (s : ℝ) (dualMultiplier M U (t₀ : ℝ) x * z))
       else 0 := by
@@ -250,7 +248,7 @@ theorem optimalDiscountedWealth_eq_ae (M : BlackScholesMarket d)
   exact hω k s ⟨hs.1, hk⟩
 
 /-- On `[t₀, T)`, the optimal wealth process satisfies
-`X^*_s = g(s, Y(t₀, x) Z_{t₀, s})` (`\eqref{eq:def of X_t^*}`) almost surely simultaneously. -/
+`X^*_s = g(s, Y(t₀, x) Z_{t₀, s})` (Eq. (5.16)) almost surely simultaneously. -/
 theorem optimalWealthProcess_eq_dualExpectation_ae (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun t ↦ W i t ω))
     (hθ : M.marketPriceOfRisk ≠ 0) {U : ℝ → EReal} {L : ℝ}
@@ -329,22 +327,22 @@ theorem optimalWealthProcess_terminal_ae (M : BlackScholesMarket d)
   simp only [optimalWealthProcess_def, ht₀.not_ge, ↓reduceIte]
   rw [hω, mul_div_cancel_left₀ _ (pricingRatio_pos M W t₀ T ω).ne']
 
-/-- Feedback representation `π^*_s = Π(s, X^*_s)` simultaneously for all `s ∈ (t₀, T)` a.s.
-(`\eqref{eq:classic_port}`). -/
+/-- Feedback representation `π^*_s = Π(s, X^*_s)` simultaneously for all `s ∈ [t₀, T)` a.s.
+(Eq. (3.9)). -/
 theorem optimalPortfolio_eq_feedback_ae (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun t ↦ W i t ω))
     (hθ : M.marketPriceOfRisk ≠ 0) {U : ℝ → EReal} {L : ℝ}
     (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeInada U L)
     (hPoly : HasPolynomialDualGrowth U L) {t₀ T : ℝ≥0} (hT : (T : ℝ) = M.horizon)
     (ht₀ : t₀ < T) {x : ℝ} (hx : x ∈ discountedDom L M (t₀ : ℝ)) :
-    ∀ᵐ ω ∂P, ∀ s ∈ Set.Ioo t₀ T, optimalPortfolio M U W t₀ T x s ω =
+    ∀ᵐ ω ∂P, ∀ s ∈ Set.Ico t₀ T, optimalPortfolio M U W t₀ T x s ω =
       dualOptimalPortfolio M U (s : ℝ) (optimalWealthProcess M U hW hθ t₀ T x s ω) := by
   filter_upwards [predictablePricingRatio_ae_eq_of_ge M hc t₀,
     optimalWealthProcess_eq_dualExpectation_ae M hW hc hθ hU hInada hPoly hT ht₀ hx]
     with ω hZpred hXeq s hs
-  simp only [optimalPortfolio_def, hZpred s hs.1.le, hs.1, hs.2, pricingRatio_pos, and_self,
+  simp only [optimalPortfolio_def, hZpred s hs.1, hs.1, hs.2, pricingRatio_pos, and_self,
     ↓reduceIte]
-  rw [hXeq s ⟨hs.1.le, hs.2⟩]
+  rw [hXeq s hs]
 
 /-- The optimal feedback portfolio `optimalPortfolio M U W t₀ T x` is admissible
 (`IsAdmissiblePortfolio ℱ P`). -/
@@ -363,6 +361,7 @@ theorem isAdmissiblePortfolio_optimalPortfolio (M : BlackScholesMarket d)
   set y₀ : ℝ := dualMultiplier M U (t₀ : ℝ) x
   have hy₀ : 0 < y₀ := dualMultiplier_pos M hU hInada hPoly hθ ht₀' hx
   have hnorm_ne : ‖M.marketPriceOfRisk‖ ≠ 0 := norm_ne_zero_iff.mpr hθ
+  rw [isAdmissiblePortfolio_def]
   intro i
   set c_i : ℝ := M.vol.transpose⁻¹.mulVec M.marketPriceOfRisk.ofLp i
   have hcoord_eq (s : ℝ≥0) (z : ℝ) (hs : (s : ℝ) < M.horizon) (hz : 0 < z) :
@@ -374,8 +373,8 @@ theorem isAdmissiblePortfolio_optimalPortfolio (M : BlackScholesMarket d)
       (-(y₀ * z * deriv (dualExpectation M U (s : ℝ)) (y₀ * z)) • M.marketPriceOfRisk.ofLp)) i = _
     rw [Matrix.mulVec_smul]; simp [c_i]
   have hpred : IsStronglyPredictable ℱ (fun s ω ↦ optimalPortfolio M U W t₀ T x s ω i) := by
-    let V : Set (ℝ × ℝ) := Set.Ioo (t₀ : ℝ) (T : ℝ) ×ˢ Set.Ioi 0
-    have hV : IsOpen V := isOpen_Ioo.prod isOpen_Ioi
+    let V : Set (ℝ × ℝ) := Set.Iio (T : ℝ) ×ˢ Set.Ioi 0
+    have hV : IsOpen V := isOpen_Iio.prod isOpen_Ioi
     let G : ℝ × ℝ → ℝ := fun p ↦ -(y₀ * p.2 * deriv (dualExpectation M U p.1) (y₀ * p.2)) * c_i
     have hg'_cont : ContinuousOn (fun p : ℝ × ℝ ↦ deriv (dualExpectation M U p.1) p.2)
         (Set.Iio M.horizon ×ˢ Set.Ioi 0) :=
@@ -384,26 +383,41 @@ theorem isAdmissiblePortfolio_optimalPortfolio (M : BlackScholesMarket d)
     have hG_cont : ContinuousOn G V :=
       ((continuousOn_const.mul continuousOn_snd).mul
         (hg'_cont.comp (continuous_fst.prodMk (continuous_const.mul continuous_snd)).continuousOn
-          (fun p (hp : p ∈ V) ↦ ⟨hT ▸ hp.1.2, mul_pos hy₀ hp.2⟩))).neg.mul continuousOn_const
+          (fun p (hp : p ∈ V) ↦ ⟨hT ▸ hp.1, mul_pos hy₀ hp.2⟩))).neg.mul continuousOn_const
     have hVm : Measurable (V.indicator G) := measurable_indicator_open_cont_rep hV hG_cont
+    have hAm : MeasurableSet[ℱ.predictable] {p : ℝ≥0 × Ω | t₀ ≤ p.1} := by
+      have hsub : {p : ℝ≥0 × Ω | t₀ ≤ p.1} =
+          (fun p : ℝ≥0 × Ω ↦ (p.1 : ℝ)) ⁻¹' Set.Ici (t₀ : ℝ) := by
+        ext p; simp
+      rw [hsub]
+      exact measurableSet_Ici.preimage (isStronglyPredictable_coe_time_rep ℱ).measurable
     have heq : Function.uncurry (fun s ω ↦ optimalPortfolio M U W t₀ T x s ω i) =
-        fun p : ℝ≥0 × Ω ↦ V.indicator G ((p.1 : ℝ), predictablePricingRatio M W t₀ p.1 p.2) := by
+        {p : ℝ≥0 × Ω | t₀ ≤ p.1}.indicator
+          (fun p : ℝ≥0 × Ω ↦
+            V.indicator G ((p.1 : ℝ), predictablePricingRatio M W t₀ p.1 p.2)) := by
       ext ⟨s, ω⟩
       simp only [Function.uncurry, optimalPortfolio_def]
-      by_cases hcnd : t₀ < s ∧ s < T ∧ 0 < predictablePricingRatio M W t₀ s ω
-      · have hmem : ((s : ℝ), predictablePricingRatio M W t₀ s ω) ∈ V :=
-          ⟨⟨NNReal.coe_lt_coe.mpr hcnd.1, NNReal.coe_lt_coe.mpr hcnd.2.1⟩, hcnd.2.2⟩
-        simp only [hcnd, indicator_of_mem hmem, G]
+      by_cases hcnd : t₀ ≤ s ∧ s < T ∧ 0 < predictablePricingRatio M W t₀ s ω
+      · have hmemA : (s, ω) ∈ {p : ℝ≥0 × Ω | t₀ ≤ p.1} := hcnd.1
+        have hmemV : ((s : ℝ), predictablePricingRatio M W t₀ s ω) ∈ V :=
+          ⟨NNReal.coe_lt_coe.mpr hcnd.2.1, hcnd.2.2⟩
+        simp only [hcnd, indicator_of_mem hmemA, indicator_of_mem hmemV, G]
         exact hcoord_eq s _ (hT ▸ (by exact_mod_cast hcnd.2.1)) hcnd.2.2
-      · have hnot : ((s : ℝ), predictablePricingRatio M W t₀ s ω) ∉ V := fun h ↦
-          hcnd ⟨NNReal.coe_lt_coe.mp h.1.1, NNReal.coe_lt_coe.mp h.1.2, h.2⟩
-        simp only [hcnd, ↓reduceIte, indicator_of_notMem hnot, PiLp.zero_apply]
+      · by_cases hs0 : t₀ ≤ s
+        · have hmemA : (s, ω) ∈ {p : ℝ≥0 × Ω | t₀ ≤ p.1} := hs0
+          have hnotV : ((s : ℝ), predictablePricingRatio M W t₀ s ω) ∉ V := fun h ↦
+            hcnd ⟨hs0, NNReal.coe_lt_coe.mp h.1, h.2⟩
+          simp only [hcnd, ↓reduceIte, PiLp.zero_apply, indicator_of_mem hmemA,
+            indicator_of_notMem hnotV]
+        · have hnotA : (s, ω) ∉ {p : ℝ≥0 × Ω | t₀ ≤ p.1} := hs0
+          simp only [hcnd, ↓reduceIte, PiLp.zero_apply, indicator_of_notMem hnotA]
     let _ : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
     change StronglyMeasurable[ℱ.predictable]
       (Function.uncurry fun s ω ↦ optimalPortfolio M U W t₀ T x s ω i)
     rw [heq]
-    exact (hVm.comp ((isStronglyPredictable_coe_time_rep ℱ).measurable.prodMk
-      (isStronglyPredictable_predictablePricingRatio M hW t₀).measurable)).stronglyMeasurable
+    exact ((hVm.comp ((isStronglyPredictable_coe_time_rep ℱ).measurable.prodMk
+      (isStronglyPredictable_predictablePricingRatio M hW t₀).measurable)).indicator
+        hAm).stronglyMeasurable
   refine ⟨hpred, ?_⟩
   filter_upwards [hbi.locallyBrownianIntegrable.ae_memLp,
     hB.ae_continuous_itoIntegral hcB hbi, ae_continuous_pricingRatio M hc t₀,
@@ -435,11 +449,16 @@ theorem isAdmissiblePortfolio_optimalPortfolio (M : BlackScholesMarket d)
       (measurable_id.prodMk measurable_const)).aestronglyMeasurable
   refine hdom.mono hsm ?_
   rw [NNReal.comap_volume_restrict_Ioc, ← nnvolume_def]
-  filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
+  have hne_t0 : ∀ᵐ s ∂(nnvolume.restrict (Ioc 0 S)), s ≠ t₀ := by
+    rw [ae_restrict_iff' measurableSet_Ioc, ae_iff]
+    exact measure_mono_null (fun s hs ↦ by
+      simp only [Set.mem_ofPred_eq, not_imp, not_not] at hs; exact hs.2)
+      (nnvolume_singleton_zero_rep t₀)
+  filter_upwards [ae_restrict_mem measurableSet_Ioc, hne_t0] with s hs hst0
   rw [Real.norm_eq_abs, Real.norm_of_nonneg (by positivity)]
   by_cases hIoo : s ∈ Set.Ioo t₀ T
   · have hZpos : 0 < pricingRatio M W t₀ s ω := pricingRatio_pos M W t₀ s ω
-    simp only [optimalPortfolio_def, hZpred s hIoo.1.le, hIoo.1, hIoo.2, hZpos, and_self,
+    simp only [optimalPortfolio_def, hZpred s hIoo.1.le, hIoo.1.le, hIoo.2, hZpos, and_self,
       ↓reduceIte]
     rw [hcoord_eq s _ (hT ▸ (by exact_mod_cast hIoo.2)) hZpos]
     have hψs := hψeq s hIoo
@@ -469,8 +488,8 @@ theorem isAdmissiblePortfolio_optimalPortfolio (M : BlackScholesMarket d)
       _ ≤ |c_i| * CZ * (‖M.marketPriceOfRisk‖⁻¹ * |optimalDiscountedDiff M U W t₀ T x s ω| + CN) :=
           mul_le_mul (mul_le_mul_of_nonneg_left hZle (abs_nonneg _)) htri (abs_nonneg _)
             (by positivity)
-  · have hnot : ¬ (t₀ < s ∧ s < T ∧ 0 < predictablePricingRatio M W t₀ s ω) := fun h ↦
-      hIoo ⟨h.1, h.2.1⟩
+  · have hnot : ¬ (t₀ ≤ s ∧ s < T ∧ 0 < predictablePricingRatio M W t₀ s ω) := fun h ↦
+      hIoo ⟨lt_of_le_of_ne h.1 hst0.symm, h.2.1⟩
     simp only [optimalPortfolio_def, hnot, ↓reduceIte, PiLp.zero_apply, abs_zero]
     positivity
 
@@ -668,7 +687,7 @@ private lemma inv_pricingRatio_sde_indist (M : BlackScholesMarket d)
     linarith
 
 /-- The optimal wealth process `optimalWealthProcess` satisfies the Black–Scholes wealth SDE
-`\eqref{eq:SDE of wealth}` on `[t₀, T]` driven by the admissible feedback portfolio
+(Eq. (2.1)) on `[t₀, T]` driven by the admissible feedback portfolio
 `optimalPortfolio`. -/
 theorem isWealthProcess_optimalWealthProcess (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun t ↦ W i t ω))
@@ -751,8 +770,8 @@ theorem isWealthProcess_optimalWealthProcess (M : BlackScholesMarket d)
     intro j
     have hsH : (s : ℝ) < M.horizon := hT ▸ (by exact_mod_cast hs.2)
     have hZpos : 0 < pricingRatio M W t₀ s ω := pricingRatio_pos M W t₀ s ω
-    simp only [wealthDiffusion_apply, πstar, optimalPortfolio_def, hZp, hs.1, hs.2, hZpos, and_self,
-      ↓reduceIte]
+    simp only [wealthDiffusion_apply, πstar, optimalPortfolio_def, hZp, hs.1.le, hs.2, hZpos,
+      and_self, ↓reduceIte]
     rw [dualOptimalPortfolio_def,
       dualMultiplier_dualExpectation M hU hInada hPoly hθ hsH (mul_pos hy₀ hZpos)]
     change (M.vol.transpose.mulVec (M.vol.transpose⁻¹.mulVec
@@ -775,7 +794,12 @@ theorem isWealthProcess_optimalWealthProcess (M : BlackScholesMarket d)
         exact measure_mono_null (fun s hs ↦ by
           simp only [Set.mem_ofPred_eq, not_imp, not_not] at hs; exact hs.2)
           (nnvolume_singleton_zero_rep T)
-      filter_upwards [hneT] with s hsT
+      have hne_t0 : ∀ᵐ s ∂(nnvolume.restrict (Ioc 0 S)), s ≠ t₀ := by
+        rw [ae_restrict_iff' measurableSet_Ioc, ae_iff]
+        exact measure_mono_null (fun s hs ↦ by
+          simp only [Set.mem_ofPred_eq, not_imp, not_not] at hs; exact hs.2)
+          (nnvolume_singleton_zero_rep t₀)
+      filter_upwards [hneT, hne_t0] with s hsT hst0
       simp only [WithTop.coe_le_coe]
       by_cases h1 : s ≤ T
       · simp only [h1, ↓reduceIte]
@@ -791,24 +815,54 @@ theorem isWealthProcess_optimalWealthProcess (M : BlackScholesMarket d)
           rw [show Q s ω = (pricingRatio M W t₀ s ω)⁻¹ by simp [Q, h2.not_ge],
             hNeq s ⟨h2.le, hsLT⟩, hψeq s hsIoo, hσ_wealth_eq s ω hsIoo (hZpred s h2.le) j]
           dsimp only [y₀]; field_simp [hnorm_ne, hZpos.ne']; ring
-        · dsimp only [σprod, σQ, σN, πstar]
+        · have hnot_le : ¬ t₀ ≤ s := fun h ↦ h2 (lt_of_le_of_ne h hst0.symm)
+          dsimp only [σprod, σQ, σN, πstar]
           simp only [h2, ↓reduceIte, mul_zero, zero_add, optimalDiscountedDiff_def, false_and,
-            wealthDiffusion_apply, optimalPortfolio_def]
+            wealthDiffusion_apply, optimalPortfolio_def, hnot_le]
           simp
       · simp only [h1, ↓reduceIte, wealthDiffusion_apply, optimalPortfolio_def]
-        have hnot : ¬ (t₀ < s ∧ s < T ∧ 0 < predictablePricingRatio M W t₀ s ω) := fun h ↦
+        have hnot : ¬ (t₀ ≤ s ∧ s < T ∧ 0 < predictablePricingRatio M W t₀ s ω) := fun h ↦
           h1 h.2.1.le
         simp [hnot]
   have hπ_zero_t0 : ∀ᵐ ω ∂P, multiLocalItoIntegral hW (wealthDiffusion M πstar) t₀ ω = 0 := by
     have hcoord (j : Fin d) :
         (hW.coord_isFilteredPreBrownianReal j).localItoIntegral (wealthDiffusion M πstar j) t₀
           =ᵐ[P] 0 := by
-      filter_upwards [(hW.coord_isFilteredPreBrownianReal j).localItoIntegral_eq_zero_on_event_ae
-        (hc j) (hπ_adm.locallyBrownianIntegrable_wealthDiffusion M j) t₀] with ω hω
-      exact hω fun s hs ↦ by
-        simp only [wealthDiffusion_apply, optimalPortfolio_def, not_lt.mpr hs.2, false_and,
-          ↓reduceIte]
-        simp
+      let f_strict : ℝ≥0 → Ω → ℝ := fun s ω ↦ if t₀ < s then wealthDiffusion M πstar j s ω else 0
+      have hAm : MeasurableSet[ℱ.predictable] {p : ℝ≥0 × Ω | t₀ < p.1} := by
+        have hsub : {p : ℝ≥0 × Ω | t₀ < p.1} =
+            (fun p : ℝ≥0 × Ω ↦ (p.1 : ℝ)) ⁻¹' Set.Ioi (t₀ : ℝ) := by
+          ext p; simp
+        rw [hsub]
+        exact measurableSet_Ioi.preimage (isStronglyPredictable_coe_time_rep ℱ).measurable
+      have hf_loc : LocallyBrownianIntegrable ℱ P f_strict := by
+        have heq : f_strict = fun s ω ↦
+            {p : ℝ≥0 × Ω | t₀ < p.1}.indicator
+              (Function.uncurry (wealthDiffusion M πstar j)) (s, ω) := by
+          ext s ω; simp [f_strict, Set.indicator]
+        rw [heq]
+        exact (hπ_adm.locallyBrownianIntegrable_wealthDiffusion M j).indicator hAm
+      have hf_zero :
+          (hW.coord_isFilteredPreBrownianReal j).localItoIntegral f_strict t₀ =ᵐ[P] 0 := by
+        filter_upwards [(hW.coord_isFilteredPreBrownianReal j).localItoIntegral_eq_zero_on_event_ae
+          (hc j) hf_loc t₀] with ω hω
+        exact hω fun s hs ↦ by simp [f_strict, not_lt.mpr hs.2]
+      have hf_congr := (hW.coord_isFilteredPreBrownianReal j).localItoIntegral_congr_indist
+        (hc j) (hπ_adm.locallyBrownianIntegrable_wealthDiffusion M j) hf_loc.isStronglyPredictable
+        fun S ↦ by
+          refine .of_forall fun ω ↦ ?_
+          have hne_t0 : ∀ᵐ s ∂(nnvolume.restrict (Ioc 0 S)), s ≠ t₀ := by
+            rw [ae_restrict_iff' measurableSet_Ioc, ae_iff]
+            exact measure_mono_null (fun s hs ↦ by
+              simp only [Set.mem_ofPred_eq, not_imp, not_not] at hs; exact hs.2)
+              (nnvolume_singleton_zero_rep t₀)
+          filter_upwards [hne_t0] with s hst0
+          by_cases hlt : t₀ < s
+          · simp [f_strict, hlt, πstar]
+          · have hnot_le : ¬ t₀ ≤ s := fun h ↦ hlt (lt_of_le_of_ne h hst0.symm)
+            simp [f_strict, hlt, wealthDiffusion_apply, πstar, optimalPortfolio_def, hnot_le]
+      filter_upwards [hf_congr, hf_zero] with ω h1 h2
+      exact (h1 t₀).trans h2
     filter_upwards [ae_all_iff.mpr hcoord] with ω hω
     rw [multiLocalItoIntegral_apply]; exact Finset.sum_eq_zero fun j _ ↦ hω j
   filter_upwards [hprod, hW.stoppedProcess_multiLocalItoIntegral_indist hc hσprod_loc
@@ -877,8 +931,8 @@ theorem isWealthProcess_optimalWealthProcess (M : BlackScholesMarket d)
       have hterm (j : Fin d) : M.marketPriceOfRisk j * M.vol.transpose.mulVec (πstar u ω).ofLp j =
           -(M.marketPriceOfRisk j ^ 2) * (y₀ * pricingRatio M W t₀ u ω *
             deriv (dualExpectation M U (u : ℝ)) (y₀ * pricingRatio M W t₀ u ω)) := by
-        change M.marketPriceOfRisk j * wealthDiffusion M πstar j u ω = _
-        rw [hσ_wealth_eq u ω huIoo (hZpred u hu.1.le) j]; ring
+        rw [← wealthDiffusion_apply M πstar j u ω, hσ_wealth_eq u ω huIoo (hZpred u hu.1.le) j]
+        ring
       simp_rw [hterm, ← Finset.sum_mul, Finset.sum_neg_distrib, hnormθ]
     have hlhs_sum : ∑ j : Fin d, σN j u ω * σQ j u ω =
         -‖M.marketPriceOfRisk‖ ^ 2 *
@@ -917,6 +971,7 @@ theorem isDiscountedAdmissibleWealth_optimal (M : BlackScholesMarket d)
       (optimalWealthProcess M U hW hθ t₀ T x) := by
   have ht₀' : (t₀ : ℝ) < M.horizon := hT ▸ (by exact_mod_cast ht₀)
   have hy₀ : 0 < dualMultiplier M U (t₀ : ℝ) x := dualMultiplier_pos M hU hInada hPoly hθ ht₀' hx
+  rw [isDiscountedAdmissibleWealth_def]
   refine ⟨isWealthProcess_optimalWealthProcess M hW hc hθ hU hInada hPoly hT ht₀ hx, ?_⟩
   filter_upwards [optimalWealthProcess_eq_dualExpectation_ae M hW hc hθ hU hInada hPoly hT ht₀ hx,
     optimalWealthProcess_terminal_ae M hW hc hθ hU hInada hPoly hT ht₀ hx] with ω hIco hTerm s hs
@@ -972,5 +1027,8 @@ theorem integral_realVal_optimalWealthProcess_terminal (M : BlackScholesMarket d
   rw [integral_congr_ae hhae,
     integral_realVal_conjPoint_eq_expectedRealVal M hW hθ hU hInada hT ht₀ hy₀,
     expectedRealVal_eq_expectedConcaveEnv M hU hInada (t₀ : ℝ) hy₀, dualValueFun_def]
+
+attribute [nolint defsWithUnderscore]
+  optimalDiscountedWealth optimalWealthProcess optimalPortfolio
 
 end Papers.arxiv_2604_14924

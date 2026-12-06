@@ -19,8 +19,8 @@ import Mathlib.GroupTheory.Perm.Fin
 /-!
 # Two-Sphere Symmetric Tensor Basis and Covariant Calculus Helpers
 
-This module develops the canonical symmetric `(k, 0)`-tensor basis on `U_S2 = (0, π) × ℝ ⊂ S²`
-with round metric `g_S2 = dθ² + sin² θ dφ²`, coordinate calculus, and covariant derivative
+This module develops the canonical symmetric `(k, 0)`-tensor basis on `uS2 = (0, π) × ℝ ⊂ S²`
+with round metric `gS2 = dθ² + sin² θ dφ²`, coordinate calculus, and covariant derivative
 machinery supporting Sections 6.1–6.3 (`ReebCosy.tex`, lines 1268–1435, `arXiv:2607.17407v2`):
 
 1. **Coordinate frame and calculus**: `sphereBasisForm`, `sphereBasisVf`, `partialTheta` /
@@ -60,64 +60,64 @@ section SphereBasisAndCalculus
 
 local notation "I_S2" => 𝓘(ℝ, ℝ × ℝ)
 local notation "𝔛S2" =>
-  Cₛ^∞⟮𝓘(ℝ, ℝ × ℝ); ℝ × ℝ, (TangentSpace 𝓘(ℝ, ℝ × ℝ) : U_S2 → Type _)⟯
-local notation "Ω¹S2" => SmoothForm 𝓘(ℝ, ℝ × ℝ) U_S2 ℝ 1
-local notation "𝒯S2" => ContravariantTensor 𝓘(ℝ, ℝ × ℝ) U_S2
+  Cₛ^∞⟮𝓘(ℝ, ℝ × ℝ); ℝ × ℝ, (TangentSpace 𝓘(ℝ, ℝ × ℝ) : uS2 → Type _)⟯
+local notation "Ω¹S2" => SmoothForm 𝓘(ℝ, ℝ × ℝ) uS2 ℝ 1
+local notation "𝒯S2" => ContravariantTensor 𝓘(ℝ, ℝ × ℝ) uS2
 
-/-- Constant smooth function `q ↦ c` on `U_S2`. -/
-def constSphere (c : ℝ) : C^∞⟮I_S2, U_S2; ℝ⟯ := ⟨fun _ ↦ c, contMDiff_const⟩
+/-- Constant smooth function `q ↦ c` on `uS2`. -/
+def constSphere (c : ℝ) : C^∞⟮I_S2, uS2; ℝ⟯ := ⟨fun _ ↦ c, contMDiff_const⟩
 
 theorem constSphere_def (c : ℝ) : constSphere c = ⟨fun _ ↦ c, contMDiff_const⟩ := by rfl
 
-@[simp] theorem constSphere_apply (c : ℝ) (q : U_S2) : constSphere c q = c := by rfl
+@[simp] theorem constSphere_apply (c : ℝ) (q : uS2) : constSphere c q = c := by rfl
 
-/-- Smooth reciprocal `1 / sin⁴ θ` on `U_S2`. -/
-def invSinSqSq : C^∞⟮I_S2, U_S2; ℝ⟯ := invSinSq * invSinSq
+/-- Smooth reciprocal `1 / sin⁴ θ` on `uS2`. -/
+def invSinSqSq : C^∞⟮I_S2, uS2; ℝ⟯ := invSinSq * invSinSq
 
 theorem invSinSqSq_def : invSinSqSq = invSinSq * invSinSq := by rfl
 
-@[simp] theorem invSinSqSq_apply (q : U_S2) : invSinSqSq q = (Real.sin q.1.1 ^ 4)⁻¹ := by
+@[simp] theorem invSinSqSq_apply (q : uS2) : invSinSqSq q = (Real.sin q.1.1 ^ 4)⁻¹ := by
   rw [invSinSqSq_def, ContMDiffMap.coe_mul, Pi.mul_apply, invSinSq_apply, ← mul_inv]
   congr 1; ring
 
-/-- Smooth cotangent basis `1`-form selector (`false ↦ dθ`, `true ↦ dφ`) on `U_S2`. -/
+/-- Smooth cotangent basis `1`-form selector (`false ↦ dθ`, `true ↦ dφ`) on `uS2`. -/
 def sphereBasisForm (b : Bool) : Ω¹S2 := if b then dφ else dθ
 
 @[simp] theorem sphereBasisForm_false : sphereBasisForm false = dθ := by rfl
 @[simp] theorem sphereBasisForm_true : sphereBasisForm true = dφ := by rfl
 
-/-- Coordinate basis vector field selector (`false ↦ ∂_θ`, `true ↦ ∂_φ`) on `U_S2`. -/
-def sphereBasisVf (b : Bool) : 𝔛S2 := if b then dφ_vf else dθ_vf
+/-- Coordinate basis vector field selector (`false ↦ ∂_θ`, `true ↦ ∂_φ`) on `uS2`. -/
+def sphereBasisVf (b : Bool) : 𝔛S2 := if b then dφVf else dθVf
 
-@[simp] theorem sphereBasisVf_false : sphereBasisVf false = dθ_vf := by rfl
-@[simp] theorem sphereBasisVf_true : sphereBasisVf true = dφ_vf := by rfl
+@[simp] theorem sphereBasisVf_false : sphereBasisVf false = dθVf := by rfl
+@[simp] theorem sphereBasisVf_true : sphereBasisVf true = dφVf := by rfl
 
-/-- Coordinate basis partial derivative selector (`false ↦ ∂_θ`, `true ↦ ∂_φ`) on `U_S2`. -/
-def sphereBasisDeriv (b : Bool) (f : U_S2 → ℝ) (q : U_S2) : ℝ :=
+/-- Coordinate basis partial derivative selector (`false ↦ ∂_θ`, `true ↦ ∂_φ`) on `uS2`. -/
+def sphereBasisDeriv (b : Bool) (f : uS2 → ℝ) (q : uS2) : ℝ :=
   if b then partialPhi f q else partialTheta f q
 
-@[simp] theorem sphereBasisDeriv_false (f : U_S2 → ℝ) (q : U_S2) :
+@[simp] theorem sphereBasisDeriv_false (f : uS2 → ℝ) (q : uS2) :
     sphereBasisDeriv false f q = partialTheta f q := by rfl
 
-@[simp] theorem sphereBasisDeriv_true (f : U_S2 → ℝ) (q : U_S2) :
+@[simp] theorem sphereBasisDeriv_true (f : uS2 → ℝ) (q : uS2) :
     sphereBasisDeriv true f q = partialPhi f q := by rfl
 
-theorem evalVectorField_dθ_sphereBasisVf (b : Bool) (q : U_S2) :
+theorem evalVectorField_dθ_sphereBasisVf (b : Bool) (q : uS2) :
     evalVectorField dθ (sphereBasisVf b) q = if b then 0 else 1 := by
   cases b <;> simp
 
-theorem evalVectorField_dφ_sphereBasisVf (b : Bool) (q : U_S2) :
+theorem evalVectorField_dφ_sphereBasisVf (b : Bool) (q : uS2) :
     evalVectorField dφ (sphereBasisVf b) q = if b then 1 else 0 := by
   cases b <;> simp
 
-theorem sphereBasisVf_apply (b : Bool) (q : U_S2) :
+theorem sphereBasisVf_apply (b : Bool) (q : uS2) :
     (sphereBasisVf b q : ℝ × ℝ) = if b then (0, 1) else (1, 0) := by
   cases b
   · exact dθ_vf_apply q
   · exact dφ_vf_apply q
 
-theorem partialTheta_add {f₁ f₂ : U_S2 → ℝ} (hf₁ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₁)
-    (hf₂ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₂) (q : U_S2) :
+theorem partialTheta_add {f₁ f₂ : uS2 → ℝ} (hf₁ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₁)
+    (hf₂ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₂) (q : uS2) :
     partialTheta (fun y ↦ f₁ y + f₂ y) q = partialTheta f₁ q + partialTheta f₂ q := by
   have hθ : q.1.1 ∈ Ioo 0 Real.pi := (mem_U_S2_iff _).mp q.2
   have h1 := (hasDerivAt_theta_slice hf₁ hθ (φ := q.1.2)).add
@@ -131,8 +131,8 @@ theorem partialTheta_add {f₁ f₂ : U_S2 → ℝ} (hf₁ : MDifferentiable I_S
     funext t; split_ifs <;> simp
   exact (hasDerivAt_theta_slice (hf₁.add hf₂) hθ (φ := q.1.2)).unique (heq ▸ h1)
 
-theorem partialTheta_sub {f₁ f₂ : U_S2 → ℝ} (hf₁ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₁)
-    (hf₂ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₂) (q : U_S2) :
+theorem partialTheta_sub {f₁ f₂ : uS2 → ℝ} (hf₁ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₁)
+    (hf₂ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₂) (q : uS2) :
     partialTheta (fun y ↦ f₁ y - f₂ y) q = partialTheta f₁ q - partialTheta f₂ q := by
   have hθ : q.1.1 ∈ Ioo 0 Real.pi := (mem_U_S2_iff _).mp q.2
   have h1 := (hasDerivAt_theta_slice hf₁ hθ (φ := q.1.2)).sub
@@ -146,8 +146,8 @@ theorem partialTheta_sub {f₁ f₂ : U_S2 → ℝ} (hf₁ : MDifferentiable I_S
     funext t; split_ifs <;> simp
   exact (hasDerivAt_theta_slice (hf₁.sub hf₂) hθ (φ := q.1.2)).unique (heq ▸ h1)
 
-theorem partialTheta_smul (c : ℝ) {f : U_S2 → ℝ} (hf : MDifferentiable I_S2 𝓘(ℝ, ℝ) f)
-    (q : U_S2) : partialTheta (fun y ↦ c * f y) q = c * partialTheta f q := by
+theorem partialTheta_smul (c : ℝ) {f : uS2 → ℝ} (hf : MDifferentiable I_S2 𝓘(ℝ, ℝ) f)
+    (q : uS2) : partialTheta (fun y ↦ c * f y) q = c * partialTheta f q := by
   have hθ : q.1.1 ∈ Ioo 0 Real.pi := (mem_U_S2_iff _).mp q.2
   have h1 := (hasDerivAt_theta_slice hf hθ (φ := q.1.2)).const_mul c
   have heq : (fun t : ℝ ↦ c *
@@ -157,27 +157,27 @@ theorem partialTheta_smul (c : ℝ) {f : U_S2 → ℝ} (hf : MDifferentiable I_S
     funext t; split_ifs <;> simp
   exact (hasDerivAt_theta_slice (hf.const_smul c) hθ (φ := q.1.2)).unique (heq ▸ h1)
 
-theorem partialPhi_add {f₁ f₂ : U_S2 → ℝ} (hf₁ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₁)
-    (hf₂ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₂) (q : U_S2) :
+theorem partialPhi_add {f₁ f₂ : uS2 → ℝ} (hf₁ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₁)
+    (hf₂ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₂) (q : uS2) :
     partialPhi (fun y ↦ f₁ y + f₂ y) q = partialPhi f₁ q + partialPhi f₂ q :=
   (hasDerivAt_phi_slice (hf₁.add hf₂) ((mem_U_S2_iff _).mp q.2) q.1.2).unique
     ((hasDerivAt_phi_slice hf₁ ((mem_U_S2_iff _).mp q.2) q.1.2).add
       (hasDerivAt_phi_slice hf₂ ((mem_U_S2_iff _).mp q.2) q.1.2))
 
-theorem partialPhi_sub {f₁ f₂ : U_S2 → ℝ} (hf₁ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₁)
-    (hf₂ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₂) (q : U_S2) :
+theorem partialPhi_sub {f₁ f₂ : uS2 → ℝ} (hf₁ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₁)
+    (hf₂ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₂) (q : uS2) :
     partialPhi (fun y ↦ f₁ y - f₂ y) q = partialPhi f₁ q - partialPhi f₂ q :=
   (hasDerivAt_phi_slice (hf₁.sub hf₂) ((mem_U_S2_iff _).mp q.2) q.1.2).unique
     ((hasDerivAt_phi_slice hf₁ ((mem_U_S2_iff _).mp q.2) q.1.2).sub
       (hasDerivAt_phi_slice hf₂ ((mem_U_S2_iff _).mp q.2) q.1.2))
 
-theorem partialPhi_smul (c : ℝ) {f : U_S2 → ℝ} (hf : MDifferentiable I_S2 𝓘(ℝ, ℝ) f)
-    (q : U_S2) : partialPhi (fun y ↦ c * f y) q = c * partialPhi f q :=
+theorem partialPhi_smul (c : ℝ) {f : uS2 → ℝ} (hf : MDifferentiable I_S2 𝓘(ℝ, ℝ) f)
+    (q : uS2) : partialPhi (fun y ↦ c * f y) q = c * partialPhi f q :=
   (hasDerivAt_phi_slice (hf.const_smul c) ((mem_U_S2_iff _).mp q.2) q.1.2).unique
     ((hasDerivAt_phi_slice hf ((mem_U_S2_iff _).mp q.2) q.1.2).const_mul c)
 
-theorem partialPhi_mul {f₁ f₂ : U_S2 → ℝ} (hf₁ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₁)
-    (hf₂ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₂) (q : U_S2) :
+theorem partialPhi_mul {f₁ f₂ : uS2 → ℝ} (hf₁ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₁)
+    (hf₂ : MDifferentiable I_S2 𝓘(ℝ, ℝ) f₂) (q : uS2) :
     partialPhi (fun y ↦ f₁ y * f₂ y) q =
       f₁ q * partialPhi f₂ q + f₂ q * partialPhi f₁ q := by
   have h1 := (hasDerivAt_phi_slice hf₁ ((mem_U_S2_iff _).mp q.2) q.1.2).mul
@@ -186,22 +186,22 @@ theorem partialPhi_mul {f₁ f₂ : U_S2 → ℝ} (hf₁ : MDifferentiable I_S2 
   rw [show (fun y ↦ f₁ y * f₂ y) = f₁ * f₂ from rfl]
   exact h2.trans (by ring)
 
-theorem mextDeriv_ofFunction_eq_S2 (f : C^∞⟮I_S2, U_S2; ℝ⟯) :
+theorem mextDeriv_ofFunction_eq_S2 (f : C^∞⟮I_S2, uS2; ℝ⟯) :
     mextDerivₗ I_S2 0 (SmoothForm.ofFunction f) =
-      vectorFieldDerivation dθ_vf f • dθ + vectorFieldDerivation dφ_vf f • dφ := by
+      vectorFieldDerivation dθVf f • dθ + vectorFieldDerivation dφVf f • dφ := by
   rw [oneForm_eq_dθ_dφ (mextDerivₗ I_S2 0 (SmoothForm.ofFunction f))]
   congr 1 <;> congr 1 <;> ext q <;>
     rw [evalVectorField_apply, degreeOneEquiv_mextDeriv_ofFunction,
       vectorFieldDerivation_apply_apply]
 
-private noncomputable def extToPlane (f : U_S2 → ℝ) (p : ℝ × ℝ) : ℝ := by
-  classical exact if hp : p ∈ U_S2 then f ⟨p, hp⟩ else 0
+private noncomputable def extToPlane (f : uS2 → ℝ) (p : ℝ × ℝ) : ℝ := by
+  classical exact if hp : p ∈ uS2 then f ⟨p, hp⟩ else 0
 
-private theorem contDiffAt_extToPlane {f : U_S2 → ℝ} (hf : ContMDiff I_S2 𝓘(ℝ, ℝ) ∞ f)
-    (q : U_S2) : ContDiffAt ℝ ∞ (extToPlane f) q.1 := by
+private theorem contDiffAt_extToPlane {f : uS2 → ℝ} (hf : ContMDiff I_S2 𝓘(ℝ, ℝ) ∞ f)
+    (q : uS2) : ContDiffAt ℝ ∞ (extToPlane f) q.1 := by
   classical
   have hcd := ((contMDiffAt_iff).mp (hf q)).2
-  have hch : ∀ x : U_S2, (chartAt (ℝ × ℝ) q) x = x.1 := fun x ↦ by
+  have hch : ∀ x : uS2, (chartAt (ℝ × ℝ) q) x = x.1 := fun x ↦ by
     simp [TopologicalSpace.Opens.chartAt_eq]
   have hca : ContDiffAt ℝ ∞ (f ∘ (chartAt (ℝ × ℝ) q).symm) q.1 := by
     rw [← contDiffWithinAt_univ, ← hch q]
@@ -212,12 +212,12 @@ private theorem contDiffAt_extToPlane {f : U_S2 → ℝ} (hf : ContMDiff I_S2 �
   have hr : ((chartAt (ℝ × ℝ) q).symm p : ℝ × ℝ) = p := by
     have := (chartAt (ℝ × ℝ) q).right_inv hp
     rwa [hch] at this
-  have hpU : p ∈ U_S2 := hr ▸ ((chartAt (ℝ × ℝ) q).symm p).2
+  have hpU : p ∈ uS2 := hr ▸ ((chartAt (ℝ × ℝ) q).symm p).2
   simp only [extToPlane, hpU, ↓reduceDIte, Function.comp_apply]
   exact congrArg f (Subtype.ext hr.symm)
 
-private theorem partialTheta_eq_fderiv_extToPlane {f : U_S2 → ℝ}
-    (hf : ContMDiff I_S2 𝓘(ℝ, ℝ) ∞ f) (q : U_S2) :
+private theorem partialTheta_eq_fderiv_extToPlane {f : uS2 → ℝ}
+    (hf : ContMDiff I_S2 𝓘(ℝ, ℝ) ∞ f) (q : uS2) :
     partialTheta f q = fderiv ℝ (extToPlane f) q.1 (1, 0) := by
   classical
   have hfc := contDiffAt_extToPlane hf q
@@ -228,16 +228,16 @@ private theorem partialTheta_eq_fderiv_extToPlane {f : U_S2 → ℝ}
       fun t : ℝ ↦
         if ht : t ∈ Ioo 0 Real.pi then f ⟨(t, q.1.2), (mem_U_S2_iff _).mpr ht⟩ else 0 := by
     funext t; by_cases ht : t ∈ Ioo 0 Real.pi
-    · have hp : (t, q.1.2) ∈ U_S2 := (mem_U_S2_iff _).mpr ht
+    · have hp : (t, q.1.2) ∈ uS2 := (mem_U_S2_iff _).mpr ht
       simp [extToPlane, hp, ht]
-    · have hp : (t, q.1.2) ∉ U_S2 := fun h ↦ ht ((mem_U_S2_iff _).mp h)
+    · have hp : (t, q.1.2) ∉ uS2 := fun h ↦ ht ((mem_U_S2_iff _).mp h)
       simp [extToPlane, hp, ht]
   have hθ := hasDerivAt_theta_slice (hf.mdifferentiable (by simp)) ((mem_U_S2_iff _).mp q.2)
     (φ := q.1.2)
   exact hθ.unique (hev ▸ hcomp)
 
-private theorem partialPhi_eq_fderiv_extToPlane {f : U_S2 → ℝ}
-    (hf : ContMDiff I_S2 𝓘(ℝ, ℝ) ∞ f) (q : U_S2) :
+private theorem partialPhi_eq_fderiv_extToPlane {f : uS2 → ℝ}
+    (hf : ContMDiff I_S2 𝓘(ℝ, ℝ) ∞ f) (q : uS2) :
     partialPhi f q = fderiv ℝ (extToPlane f) q.1 (0, 1) := by
   classical
   have hfc := contDiffAt_extToPlane hf q
@@ -247,14 +247,14 @@ private theorem partialPhi_eq_fderiv_extToPlane {f : U_S2 → ℝ}
   have hev : (fun t : ℝ ↦ extToPlane f (q.1.1, t)) =
       fun t : ℝ ↦ f ⟨(q.1.1, t), (mem_U_S2_iff _).mpr ((mem_U_S2_iff q.1).mp q.2)⟩ := by
     funext t
-    have hp : (q.1.1, t) ∈ U_S2 := (mem_U_S2_iff _).mpr ((mem_U_S2_iff q.1).mp q.2)
+    have hp : (q.1.1, t) ∈ uS2 := (mem_U_S2_iff _).mpr ((mem_U_S2_iff q.1).mp q.2)
     simp [extToPlane, hp]
   have hφ := hasDerivAt_phi_slice (hf.mdifferentiable (by simp))
     ((mem_U_S2_iff _).mp q.2) q.1.2
   exact hφ.unique (hev ▸ hcomp)
 
-/-- Schwarz symmetry of mixed coordinate derivatives `∂_θ ∂_φ f = ∂_φ ∂_θ f` on `U_S2`. -/
-theorem partialTheta_partialPhi_comm (f : C^∞⟮I_S2, U_S2; ℝ⟯) (q : U_S2) :
+/-- Schwarz symmetry of mixed coordinate derivatives `∂_θ ∂_φ f = ∂_φ ∂_θ f` on `uS2`. -/
+theorem partialTheta_partialPhi_comm (f : C^∞⟮I_S2, uS2; ℝ⟯) (q : uS2) :
     partialTheta (partialPhi f) q = partialPhi (partialTheta f) q := by
   classical
   have hfc := contDiffAt_extToPlane f.contMDiff q
@@ -263,20 +263,20 @@ theorem partialTheta_partialPhi_comm (f : C^∞⟮I_S2, U_S2; ℝ⟯) (q : U_S2)
     (hfc.fderiv_right (m := 1) (by simp)).differentiableAt (by simp)
   have hφ_ev : extToPlane (partialPhi f) =ᶠ[𝓝 q.1]
       fun p ↦ fderiv ℝ (extToPlane f) p (0, 1) := by
-    filter_upwards [U_S2.isOpen.mem_nhds q.2] with p hp
-    simp [extToPlane, show p ∈ U_S2 from hp, partialPhi_eq_fderiv_extToPlane f.contMDiff ⟨p, hp⟩]
+    filter_upwards [uS2.isOpen.mem_nhds q.2] with p hp
+    simp [extToPlane, show p ∈ uS2 from hp, partialPhi_eq_fderiv_extToPlane f.contMDiff ⟨p, hp⟩]
   have hθ_ev : extToPlane (partialTheta f) =ᶠ[𝓝 q.1]
       fun p ↦ fderiv ℝ (extToPlane f) p (1, 0) := by
-    filter_upwards [U_S2.isOpen.mem_nhds q.2] with p hp
-    simp [extToPlane, show p ∈ U_S2 from hp, partialTheta_eq_fderiv_extToPlane f.contMDiff ⟨p, hp⟩]
+    filter_upwards [uS2.isOpen.mem_nhds q.2] with p hp
+    simp [extToPlane, show p ∈ uS2 from hp, partialTheta_eq_fderiv_extToPlane f.contMDiff ⟨p, hp⟩]
   have hd_φ : ContMDiff I_S2 𝓘(ℝ, ℝ) ∞ (partialPhi f) := by
-    have hfun : partialPhi f = ⇑(vectorFieldDerivation dφ_vf f) :=
+    have hfun : partialPhi f = ⇑(vectorFieldDerivation dφVf f) :=
       funext (partialPhi_eq_vectorFieldDerivation f)
-    rw [hfun]; exact (vectorFieldDerivation dφ_vf f).contMDiff
+    rw [hfun]; exact (vectorFieldDerivation dφVf f).contMDiff
   have hd_θ : ContMDiff I_S2 𝓘(ℝ, ℝ) ∞ (partialTheta f) := by
-    have hfun : partialTheta f = ⇑(vectorFieldDerivation dθ_vf f) :=
+    have hfun : partialTheta f = ⇑(vectorFieldDerivation dθVf f) :=
       funext (partialTheta_eq_vectorFieldDerivation f)
-    rw [hfun]; exact (vectorFieldDerivation dθ_vf f).contMDiff
+    rw [hfun]; exact (vectorFieldDerivation dθVf f).contMDiff
   have hL : partialTheta (partialPhi f) q =
       fderiv ℝ (fderiv ℝ (extToPlane f)) q.1 (1, 0) (0, 1) := by
     rw [partialTheta_eq_fderiv_extToPlane hd_φ q, hφ_ev.fderiv_eq]
@@ -291,9 +291,9 @@ theorem partialTheta_partialPhi_comm (f : C^∞⟮I_S2, U_S2; ℝ⟯) (q : U_S2)
     exact congrArg (fun L : (ℝ × ℝ) →L[ℝ] ℝ ↦ L (0, 1)) hcl
   rw [hL, hR, hsym]
 
-/-- A smooth function on `U_S2` is constant if and only if both `∂_θ f` and `∂_φ f` vanish. -/
-theorem partialTheta_eq_zero_and_partialPhi_eq_zero_iff_exists_const (f : C^∞⟮I_S2, U_S2; ℝ⟯) :
-    ((∀ q : U_S2, partialTheta f q = 0) ∧ (∀ q : U_S2, partialPhi f q = 0)) ↔
+/-- A smooth function on `uS2` is constant if and only if both `∂_θ f` and `∂_φ f` vanish. -/
+theorem partialTheta_eq_zero_and_partialPhi_eq_zero_iff_exists_const (f : C^∞⟮I_S2, uS2; ℝ⟯) :
+    ((∀ q : uS2, partialTheta f q = 0) ∧ (∀ q : uS2, partialPhi f q = 0)) ↔
       ∃ c : ℝ, f = constSphere c := by
   refine ⟨fun ⟨hθ, hφ⟩ ↦ ⟨f ⟨(Real.pi / 2, 0), mem_U_S2_half_pi 0⟩, ?_⟩,
     fun ⟨c, hc⟩ ↦ by subst hc; exact ⟨fun q ↦ partialTheta_const c q,
@@ -322,8 +322,8 @@ theorem sphere_ext_evalForms {k : ℕ} {S T : 𝒯S2 k}
     have hex := oneForm_eq_dθ_dφ (α j₀)
     have hupd : Function.update α j₀ (α j₀) = α := Function.update_eq_self j₀ α
     have hs : ∀ U : 𝒯S2 k, evalForms U α =
-        evalVectorField (α j₀) dθ_vf * evalForms U (Function.update α j₀ dθ) +
-          evalVectorField (α j₀) dφ_vf * evalForms U (Function.update α j₀ dφ) := fun U ↦ by
+        evalVectorField (α j₀) dθVf * evalForms U (Function.update α j₀ dθ) +
+          evalVectorField (α j₀) dφVf * evalForms U (Function.update α j₀ dφ) := fun U ↦ by
       conv_lhs => rw [← hupd, hex]
       rw [evalForms_update_add, evalForms_update_smul_contMDiffMap,
         evalForms_update_smul_contMDiffMap]
@@ -347,15 +347,15 @@ theorem sphere_evalForms_eq_zero_of_basis {k : ℕ} {T : 𝒯S2 k}
 
 end SphereBasisAndCalculus
 
-/-! ### Symmetric contravariant tensor representations on `U_S2` -/
+/-! ### Symmetric contravariant tensor representations on `uS2` -/
 
 section SphereSymmetricTensors
 
 local notation "I_S2" => 𝓘(ℝ, ℝ × ℝ)
 local notation "𝔛S2" =>
-  Cₛ^∞⟮𝓘(ℝ, ℝ × ℝ); ℝ × ℝ, (TangentSpace 𝓘(ℝ, ℝ × ℝ) : U_S2 → Type _)⟯
-local notation "Ω¹S2" => SmoothForm 𝓘(ℝ, ℝ × ℝ) U_S2 ℝ 1
-local notation "𝒯S2" => ContravariantTensor 𝓘(ℝ, ℝ × ℝ) U_S2
+  Cₛ^∞⟮𝓘(ℝ, ℝ × ℝ); ℝ × ℝ, (TangentSpace 𝓘(ℝ, ℝ × ℝ) : uS2 → Type _)⟯
+local notation "Ω¹S2" => SmoothForm 𝓘(ℝ, ℝ × ℝ) uS2 ℝ 1
+local notation "𝒯S2" => ContravariantTensor 𝓘(ℝ, ℝ × ℝ) uS2
 
 private def sphereBasisMonomial {k : ℕ} (s : Finset (Fin k)) :
     ContinuousMultilinearMap ℝ (fun _ : Fin k ↦ (ℝ × ℝ) →L[ℝ] ℝ) ℝ :=
@@ -376,21 +376,21 @@ def countTrueS2 {k : ℕ} (b : Fin k → Bool) : Fin (k + 1) :=
   ⟨(Finset.univ.filter fun j ↦ b j = true).card,
     Nat.lt_succ_of_le ((Finset.card_filter_le _ _).trans_eq (Fintype.card_fin k))⟩
 
-/-- Symmetric `(k, 0)`-tensor field on `U_S2` whose basis value on a `k`-tuple with `m` copies
+/-- Symmetric `(k, 0)`-tensor field on `uS2` whose basis value on a `k`-tuple with `m` copies
 of `dφ` and `k - m` copies of `dθ` is `c m`. -/
-def sphereSymmTensor {k : ℕ} (c : Fin (k + 1) → C^∞⟮I_S2, U_S2; ℝ⟯) : 𝒯S2 k where
+def sphereSymmTensor {k : ℕ} (c : Fin (k + 1) → C^∞⟮I_S2, uS2; ℝ⟯) : 𝒯S2 k where
   toFun q := ∑ s : Finset (Fin k),
     c ⟨s.card, Nat.lt_succ_of_le (s.card_le_univ.trans_eq (Fintype.card_fin k))⟩ q •
       sphereBasisMonomial s
   contMDiff_eval α := by
-    let ξq : U_S2 → Fin k → ((ℝ × ℝ) →L[ℝ] ℝ) := fun q i ↦ degreeOneEquiv (α i) q
-    have hsum : (fun q : U_S2 ↦ (∑ s : Finset (Fin k),
+    let ξq : uS2 → Fin k → ((ℝ × ℝ) →L[ℝ] ℝ) := fun q i ↦ degreeOneEquiv (α i) q
+    have hsum : (fun q : uS2 ↦ (∑ s : Finset (Fin k),
         c ⟨s.card, Nat.lt_succ_of_le (s.card_le_univ.trans_eq (Fintype.card_fin k))⟩ q •
           sphereBasisMonomial s) (ξq q)) =
         fun q ↦ ∑ s : Finset (Fin k),
           c ⟨s.card, Nat.lt_succ_of_le (s.card_le_univ.trans_eq (Fintype.card_fin k))⟩ q *
-            ∏ j : Fin k, (if j ∈ s then evalVectorField (α j) dφ_vf
-              else evalVectorField (α j) dθ_vf) q := funext fun q ↦ by
+            ∏ j : Fin k, (if j ∈ s then evalVectorField (α j) dφVf
+              else evalVectorField (α j) dθVf) q := funext fun q ↦ by
       rw [_root_.sum_apply]
       refine Finset.sum_congr rfl fun s _ ↦ ?_
       rw [_root_.smul_apply, smul_eq_mul, sphereBasisMonomial_apply]
@@ -398,7 +398,7 @@ def sphereSymmTensor {k : ℕ} (c : Fin (k + 1) → C^∞⟮I_S2, U_S2; ℝ⟯) 
       by_cases hj : j ∈ s <;> simp only [hj, ↓reduceIte, ξq, evalVectorField_apply]
       · exact congrArg (degreeOneEquiv (α j) q) (dφ_vf_apply q).symm
       · exact congrArg (degreeOneEquiv (α j) q) (dθ_vf_apply q).symm
-    change ContMDiff I_S2 𝓘(ℝ, ℝ) ∞ (fun q : U_S2 ↦ (∑ s : Finset (Fin k),
+    change ContMDiff I_S2 𝓘(ℝ, ℝ) ∞ (fun q : uS2 ↦ (∑ s : Finset (Fin k),
       c ⟨s.card, Nat.lt_succ_of_le (s.card_le_univ.trans_eq (Fintype.card_fin k))⟩ q •
         sphereBasisMonomial s) (ξq q))
     rw [hsum]
@@ -408,12 +408,12 @@ def sphereSymmTensor {k : ℕ} (c : Fin (k + 1) → C^∞⟮I_S2, U_S2; ℝ⟯) 
         (ContMDiff.prod fun j _ ↦ ?_)
     by_cases hj : j ∈ s <;> simp [hj, ContMDiffMap.contMDiff]
 
-theorem sphereSymmTensor_apply {k : ℕ} (c : Fin (k + 1) → C^∞⟮I_S2, U_S2; ℝ⟯) (q : U_S2)
+theorem sphereSymmTensor_apply {k : ℕ} (c : Fin (k + 1) → C^∞⟮I_S2, uS2; ℝ⟯) (q : uS2)
     (ξ : Fin k → TangentSpace I_S2 q →L[ℝ] ℝ) :
     sphereSymmTensor c q ξ =
       ∑ s : Finset (Fin k),
         c ⟨s.card, Nat.lt_succ_of_le (s.card_le_univ.trans_eq (Fintype.card_fin k))⟩ q *
-          ∏ j : Fin k, if j ∈ s then ξ j (dφ_vf q) else ξ j (dθ_vf q) := by
+          ∏ j : Fin k, if j ∈ s then ξ j (dφVf q) else ξ j (dθVf q) := by
   let ξE : Fin k → ((ℝ × ℝ) →L[ℝ] ℝ) := ξ
   change (∑ s : Finset (Fin k),
     c ⟨s.card, Nat.lt_succ_of_le (s.card_le_univ.trans_eq (Fintype.card_fin k))⟩ q •
@@ -427,7 +427,7 @@ theorem sphereSymmTensor_apply {k : ℕ} (c : Fin (k + 1) → C^∞⟮I_S2, U_S2
   · simp only [hj, ↓reduceIte]; exact congrArg (ξE j) (dθ_vf_apply q).symm
 
 /-- Every `sphereSymmTensor c` is symmetric. -/
-theorem isSymmetric_sphereSymmTensor {k : ℕ} (c : Fin (k + 1) → C^∞⟮I_S2, U_S2; ℝ⟯) :
+theorem isSymmetric_sphereSymmTensor {k : ℕ} (c : Fin (k + 1) → C^∞⟮I_S2, uS2; ℝ⟯) :
     (sphereSymmTensor c).IsSymmetric := by
   rw [isSymmetric_iff]; intro q σ ξ; rw [sphereSymmTensor_apply, sphereSymmTensor_apply]
   refine (Finset.sum_bij (fun s _ ↦ s.map σ.symm.toEmbedding)
@@ -437,7 +437,7 @@ theorem isSymmetric_sphereSymmTensor {k : ℕ} (c : Fin (k + 1) → C^∞⟮I_S2
   congr 1
   · simp [hcard]
   · refine (Equiv.prod_comp σ fun j ↦
-        if j ∈ s then ξ j (dφ_vf q) else ξ j (dθ_vf q)).symm.trans
+        if j ∈ s then ξ j (dφVf q) else ξ j (dθVf q)).symm.trans
       (Finset.prod_congr rfl fun j _ ↦ ?_)
     have hmem : σ j ∈ s ↔ j ∈ s.map σ.symm.toEmbedding := by simp
     by_cases hj : j ∈ s.map σ.symm.toEmbedding
@@ -445,15 +445,15 @@ theorem isSymmetric_sphereSymmTensor {k : ℕ} (c : Fin (k + 1) → C^∞⟮I_S2
     · simp [mt hmem.mp hj]
 
 @[simp] theorem evalForms_sphereSymmTensor_basis {k : ℕ}
-    (c : Fin (k + 1) → C^∞⟮I_S2, U_S2; ℝ⟯) (b : Fin k → Bool) :
+    (c : Fin (k + 1) → C^∞⟮I_S2, uS2; ℝ⟯) (b : Fin k → Bool) :
     evalForms (sphereSymmTensor c) (fun j ↦ sphereBasisForm (b j)) =
       c ⟨(Finset.univ.filter fun j ↦ b j = true).card,
         Nat.lt_succ_of_le ((Finset.card_filter_le _ _).trans_eq (Fintype.card_fin k))⟩ := by
   let s₀ : Finset (Fin k) := Finset.univ.filter (fun j ↦ b j = true)
   ext q; rw [evalForms_apply, sphereSymmTensor_apply]
   have hterm : ∀ s : Finset (Fin k),
-      (∏ j : Fin k, if j ∈ s then degreeOneEquiv (sphereBasisForm (b j)) q (dφ_vf q)
-        else degreeOneEquiv (sphereBasisForm (b j)) q (dθ_vf q)) =
+      (∏ j : Fin k, if j ∈ s then degreeOneEquiv (sphereBasisForm (b j)) q (dφVf q)
+        else degreeOneEquiv (sphereBasisForm (b j)) q (dθVf q)) =
         if s = s₀ then 1 else 0 := fun s ↦ by
     by_cases hs : s = s₀
     · subst hs; simp only [↓reduceIte]
@@ -482,7 +482,7 @@ private theorem card_filter_canonBoolS2 {k : ℕ} (m : Fin (k + 1)) :
     ext j; simp [Finset.mem_attachFin]
   rw [h, Finset.card_attachFin, Finset.card_range]
 
-/-- Every symmetric `(k, 0)`-tensor field on `U_S2` equals `sphereSymmTensor c` for its canonical
+/-- Every symmetric `(k, 0)`-tensor field on `uS2` equals `sphereSymmTensor c` for its canonical
 basis coefficients `c`. -/
 theorem eq_sphereSymmTensor_of_isSymmetric {k : ℕ} {T : 𝒯S2 k} (hT : T.IsSymmetric) :
     T = sphereSymmTensor fun m : Fin (k + 1) ↦
@@ -525,7 +525,7 @@ theorem eq_sphereSymmTensor_of_isSymmetric {k : ℕ} {T : 𝒯S2 k} (hT : T.IsSy
   rw [← (isSymmetric_iff_evalForms T).mp hT σ (fun j ↦ sphereBasisForm (b j)), hσ]; rfl
 
 /-- Coefficients of `sphereSymmTensor` are uniquely determined. -/
-theorem sphereSymmTensor_inj {k : ℕ} {c c' : Fin (k + 1) → C^∞⟮I_S2, U_S2; ℝ⟯}
+theorem sphereSymmTensor_inj {k : ℕ} {c c' : Fin (k + 1) → C^∞⟮I_S2, uS2; ℝ⟯}
     (h : sphereSymmTensor c = sphereSymmTensor c') : c = c' := by
   funext m; let b : Fin k → Bool := fun j ↦ decide (j.val < m.val)
   have hev := congrArg (fun T : 𝒯S2 k ↦ evalForms T (fun j ↦ sphereBasisForm (b j))) h
@@ -536,34 +536,34 @@ theorem sphereSymmTensor_inj {k : ℕ} {c c' : Fin (k + 1) → C^∞⟮I_S2, U_S
   simpa [hm] using hev
 
 /-- Degree-2 symmetric `(2, 0)`-tensor field
-`A₁ ∂_θ⊗∂_θ + B₁ (∂_θ⊗∂_φ + ∂_φ⊗∂_θ) + C₁ ∂_φ⊗∂_φ` on `U_S2`. -/
-def sphereSymmTensor1 (A₁ B₁ C₁ : C^∞⟮I_S2, U_S2; ℝ⟯) : 𝒯S2 2 :=
+`A₁ ∂_θ⊗∂_θ + B₁ (∂_θ⊗∂_φ + ∂_φ⊗∂_θ) + C₁ ∂_φ⊗∂_φ` on `uS2`. -/
+def sphereSymmTensor1 (A₁ B₁ C₁ : C^∞⟮I_S2, uS2; ℝ⟯) : 𝒯S2 2 :=
   sphereSymmTensor ![A₁, B₁, C₁]
 
-/-- Degree-3 symmetric `(3, 0)`-tensor field with coefficients `(A₂, B₂, C₂, D₂)` on `U_S2`. -/
-def sphereSymmTensor2 (A₂ B₂ C₂ D₂ : C^∞⟮I_S2, U_S2; ℝ⟯) : 𝒯S2 3 :=
+/-- Degree-3 symmetric `(3, 0)`-tensor field with coefficients `(A₂, B₂, C₂, D₂)` on `uS2`. -/
+def sphereSymmTensor2 (A₂ B₂ C₂ D₂ : C^∞⟮I_S2, uS2; ℝ⟯) : 𝒯S2 3 :=
   sphereSymmTensor ![A₂, B₂, C₂, D₂]
 
-/-- Degree-4 symmetric `(4, 0)`-tensor field with coefficients `(A₃, B₃, C₃, D₃, F₃)` on `U_S2`. -/
-def sphereSymmTensor3 (A₃ B₃ C₃ D₃ F₃ : C^∞⟮I_S2, U_S2; ℝ⟯) : 𝒯S2 4 :=
+/-- Degree-4 symmetric `(4, 0)`-tensor field with coefficients `(A₃, B₃, C₃, D₃, F₃)` on `uS2`. -/
+def sphereSymmTensor3 (A₃ B₃ C₃ D₃ F₃ : C^∞⟮I_S2, uS2; ℝ⟯) : 𝒯S2 4 :=
   sphereSymmTensor ![A₃, B₃, C₃, D₃, F₃]
 
-theorem sphereSymmTensor1_def (A₁ B₁ C₁ : C^∞⟮I_S2, U_S2; ℝ⟯) :
+theorem sphereSymmTensor1_def (A₁ B₁ C₁ : C^∞⟮I_S2, uS2; ℝ⟯) :
     sphereSymmTensor1 A₁ B₁ C₁ = sphereSymmTensor ![A₁, B₁, C₁] := by rfl
-theorem sphereSymmTensor2_def (A₂ B₂ C₂ D₂ : C^∞⟮I_S2, U_S2; ℝ⟯) :
+theorem sphereSymmTensor2_def (A₂ B₂ C₂ D₂ : C^∞⟮I_S2, uS2; ℝ⟯) :
     sphereSymmTensor2 A₂ B₂ C₂ D₂ = sphereSymmTensor ![A₂, B₂, C₂, D₂] := by rfl
-theorem sphereSymmTensor3_def (A₃ B₃ C₃ D₃ F₃ : C^∞⟮I_S2, U_S2; ℝ⟯) :
+theorem sphereSymmTensor3_def (A₃ B₃ C₃ D₃ F₃ : C^∞⟮I_S2, uS2; ℝ⟯) :
     sphereSymmTensor3 A₃ B₃ C₃ D₃ F₃ = sphereSymmTensor ![A₃, B₃, C₃, D₃, F₃] := by rfl
 
-theorem isSymmetric_sphereSymmTensor1 (A₁ B₁ C₁ : C^∞⟮I_S2, U_S2; ℝ⟯) :
+theorem isSymmetric_sphereSymmTensor1 (A₁ B₁ C₁ : C^∞⟮I_S2, uS2; ℝ⟯) :
     (sphereSymmTensor1 A₁ B₁ C₁).IsSymmetric := isSymmetric_sphereSymmTensor _
-theorem isSymmetric_sphereSymmTensor2 (A₂ B₂ C₂ D₂ : C^∞⟮I_S2, U_S2; ℝ⟯) :
+theorem isSymmetric_sphereSymmTensor2 (A₂ B₂ C₂ D₂ : C^∞⟮I_S2, uS2; ℝ⟯) :
     (sphereSymmTensor2 A₂ B₂ C₂ D₂).IsSymmetric := isSymmetric_sphereSymmTensor _
-theorem isSymmetric_sphereSymmTensor3 (A₃ B₃ C₃ D₃ F₃ : C^∞⟮I_S2, U_S2; ℝ⟯) :
+theorem isSymmetric_sphereSymmTensor3 (A₃ B₃ C₃ D₃ F₃ : C^∞⟮I_S2, uS2; ℝ⟯) :
     (sphereSymmTensor3 A₃ B₃ C₃ D₃ F₃).IsSymmetric := isSymmetric_sphereSymmTensor _
 
 private theorem sphereSymmTensor_eq_iff {k : ℕ} {T : 𝒯S2 k} (hT : T.IsSymmetric)
-    (c : Fin (k + 1) → C^∞⟮I_S2, U_S2; ℝ⟯) :
+    (c : Fin (k + 1) → C^∞⟮I_S2, uS2; ℝ⟯) :
     T = sphereSymmTensor c ↔
       ∀ m : Fin (k + 1),
         c m = evalForms T (fun j : Fin k ↦ sphereBasisForm (decide (j.val < m.val))) := by
@@ -572,18 +572,18 @@ private theorem sphereSymmTensor_eq_iff {k : ℕ} {T : 𝒯S2 k} (hT : T.IsSymme
     congr 1; exact (Fin.ext (card_filter_canonBoolS2 m)).symm
   · rw [eq_sphereSymmTensor_of_isSymmetric hT]; congr 1; funext m; exact (h m).symm
 
-/-- Representation of an arbitrary `(1, 0)`-tensor field on `U_S2` in `(∂_θ, ∂_φ)`. -/
+/-- Representation of an arbitrary `(1, 0)`-tensor field on `uS2` in `(∂_θ, ∂_φ)`. -/
 theorem eq_sphereVectorField (T₀ : 𝒯S2 1) :
-    T₀ = ofVectorField (evalForms T₀ ![dθ] • dθ_vf + evalForms T₀ ![dφ] • dφ_vf) := by
+    T₀ = ofVectorField (evalForms T₀ ![dθ] • dθVf + evalForms T₀ ![dφ] • dφVf) := by
   apply sphere_ext_evalForms; intro b; cases hb0 : b 0
   · rw [show (fun j : Fin 1 ↦ sphereBasisForm (b j)) = ![dθ] from funext fun i ↦ by
       fin_cases i; simp [hb0]]; ext q; simp
   · rw [show (fun j : Fin 1 ↦ sphereBasisForm (b j)) = ![dφ] from funext fun i ↦ by
       fin_cases i; simp [hb0]]; ext q; simp
 
-/-- Unique coordinate representation of an arbitrary symmetric `(2, 0)`-tensor field on `U_S2`. -/
+/-- Unique coordinate representation of an arbitrary symmetric `(2, 0)`-tensor field on `uS2`. -/
 theorem exists_unique_sphereSymmTensor1 {T₁ : 𝒯S2 2} (hT₁ : T₁.IsSymmetric) :
-    ∃! p : C^∞⟮I_S2, U_S2; ℝ⟯ × C^∞⟮I_S2, U_S2; ℝ⟯ × C^∞⟮I_S2, U_S2; ℝ⟯,
+    ∃! p : C^∞⟮I_S2, uS2; ℝ⟯ × C^∞⟮I_S2, uS2; ℝ⟯ × C^∞⟮I_S2, uS2; ℝ⟯,
       T₁ = sphereSymmTensor1 p.1 p.2.1 p.2.2 := by
   refine ⟨(evalForms T₁ ![dθ, dθ], evalForms T₁ ![dφ, dθ], evalForms T₁ ![dφ, dφ]), ?_, ?_⟩
   · dsimp only; rw [sphereSymmTensor1_def, sphereSymmTensor_eq_iff hT₁]
@@ -595,9 +595,9 @@ theorem exists_unique_sphereSymmTensor1 {T₁ : 𝒯S2 2} (hT₁ : T₁.IsSymmet
         ((hABC 1).trans (congrArg (evalForms T₁) (funext fun j ↦ by fin_cases j <;> rfl)))
         ((hABC 2).trans (congrArg (evalForms T₁) (funext fun j ↦ by fin_cases j <;> rfl))))
 
-/-- Unique coordinate representation of an arbitrary symmetric `(3, 0)`-tensor field on `U_S2`. -/
+/-- Unique coordinate representation of an arbitrary symmetric `(3, 0)`-tensor field on `uS2`. -/
 theorem exists_unique_sphereSymmTensor2 {T₂ : 𝒯S2 3} (hT₂ : T₂.IsSymmetric) :
-    ∃! p : C^∞⟮I_S2, U_S2; ℝ⟯ × C^∞⟮I_S2, U_S2; ℝ⟯ × C^∞⟮I_S2, U_S2; ℝ⟯ × C^∞⟮I_S2, U_S2; ℝ⟯,
+    ∃! p : C^∞⟮I_S2, uS2; ℝ⟯ × C^∞⟮I_S2, uS2; ℝ⟯ × C^∞⟮I_S2, uS2; ℝ⟯ × C^∞⟮I_S2, uS2; ℝ⟯,
       T₂ = sphereSymmTensor2 p.1 p.2.1 p.2.2.1 p.2.2.2 := by
   refine ⟨(evalForms T₂ ![dθ, dθ, dθ], evalForms T₂ ![dφ, dθ, dθ],
       evalForms T₂ ![dφ, dφ, dθ], evalForms T₂ ![dφ, dφ, dφ]), ?_, ?_⟩
@@ -612,10 +612,10 @@ theorem exists_unique_sphereSymmTensor2 {T₂ : 𝒯S2 3} (hT₂ : T₂.IsSymmet
           ((hABCD 2).trans (congrArg (evalForms T₂) (funext fun j ↦ by fin_cases j <;> rfl)))
           ((hABCD 3).trans (congrArg (evalForms T₂) (funext fun j ↦ by fin_cases j <;> rfl)))))
 
-/-- Unique coordinate representation of an arbitrary symmetric `(4, 0)`-tensor field on `U_S2`. -/
+/-- Unique coordinate representation of an arbitrary symmetric `(4, 0)`-tensor field on `uS2`. -/
 theorem exists_unique_sphereSymmTensor3 {T₃ : 𝒯S2 4} (hT₃ : T₃.IsSymmetric) :
-    ∃! p : C^∞⟮I_S2, U_S2; ℝ⟯ × C^∞⟮I_S2, U_S2; ℝ⟯ × C^∞⟮I_S2, U_S2; ℝ⟯ ×
-        C^∞⟮I_S2, U_S2; ℝ⟯ × C^∞⟮I_S2, U_S2; ℝ⟯,
+    ∃! p : C^∞⟮I_S2, uS2; ℝ⟯ × C^∞⟮I_S2, uS2; ℝ⟯ × C^∞⟮I_S2, uS2; ℝ⟯ ×
+        C^∞⟮I_S2, uS2; ℝ⟯ × C^∞⟮I_S2, uS2; ℝ⟯,
       T₃ = sphereSymmTensor3 p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2 := by
   refine ⟨(evalForms T₃ ![dθ, dθ, dθ, dθ], evalForms T₃ ![dφ, dθ, dθ, dθ],
       evalForms T₃ ![dφ, dφ, dθ, dθ], evalForms T₃ ![dφ, dφ, dφ, dθ],
@@ -636,28 +636,28 @@ theorem exists_unique_sphereSymmTensor3 {T₃ : 𝒯S2 4} (hT₃ : T₃.IsSymmet
 
 end SphereSymmetricTensors
 
-/-! ### General Covariant Derivative, ODE Helpers, & Bundle-Map Formulas on `U_S2` -/
+/-! ### General Covariant Derivative, ODE Helpers, & Bundle-Map Formulas on `uS2` -/
 
 section SphereCovDerivAndBundleMaps
 
 local notation "I_S2" => 𝓘(ℝ, ℝ × ℝ)
-local notation "Ω¹S2" => SmoothForm 𝓘(ℝ, ℝ × ℝ) U_S2 ℝ 1
-local notation "𝒯S2" => ContravariantTensor 𝓘(ℝ, ℝ × ℝ) U_S2
+local notation "Ω¹S2" => SmoothForm 𝓘(ℝ, ℝ × ℝ) uS2 ℝ 1
+local notation "𝒯S2" => ContravariantTensor 𝓘(ℝ, ℝ × ℝ) uS2
 
-/-- Safely evaluate a tuple `c : Fin (k + 1) → C^∞⟮I_S2, U_S2; ℝ⟯` at index `n : ℕ` and point
+/-- Safely evaluate a tuple `c : Fin (k + 1) → C^∞⟮I_S2, uS2; ℝ⟯` at index `n : ℕ` and point
 `q`, returning `0` when `n` is out of range. -/
-def cGetS2 {k : ℕ} (c : Fin (k + 1) → C^∞⟮I_S2, U_S2; ℝ⟯) (n : ℕ) (q : U_S2) : ℝ :=
+def cGetS2 {k : ℕ} (c : Fin (k + 1) → C^∞⟮I_S2, uS2; ℝ⟯) (n : ℕ) (q : uS2) : ℝ :=
   if hn : n < k + 1 then c ⟨n, hn⟩ q else 0
 
-@[simp] theorem cGetS2_lt {k : ℕ} (c : Fin (k + 1) → C^∞⟮I_S2, U_S2; ℝ⟯) {n : ℕ}
-    (hn : n < k + 1) (q : U_S2) : cGetS2 c n q = c ⟨n, hn⟩ q := dite_eq_left hn
-@[simp] theorem cGetS2_ge {k : ℕ} (c : Fin (k + 1) → C^∞⟮I_S2, U_S2; ℝ⟯) {n : ℕ}
-    (hn : k + 1 ≤ n) (q : U_S2) : cGetS2 c n q = 0 := by
+@[simp] theorem cGetS2_lt {k : ℕ} (c : Fin (k + 1) → C^∞⟮I_S2, uS2; ℝ⟯) {n : ℕ}
+    (hn : n < k + 1) (q : uS2) : cGetS2 c n q = c ⟨n, hn⟩ q := dite_eq_left hn
+@[simp] theorem cGetS2_ge {k : ℕ} (c : Fin (k + 1) → C^∞⟮I_S2, uS2; ℝ⟯) {n : ℕ}
+    (hn : k + 1 ≤ n) (q : uS2) : cGetS2 c n q = 0 := by
   rw [cGetS2]; split_ifs <;> [omega; rfl]
 
 theorem evalForms_covDeriv_dθ_symm {k : ℕ}
-    (c : Fin (k + 1) → C^∞⟮I_S2, U_S2; ℝ⟯) (b : Fin k → Bool) (q : U_S2) :
-    evalForms (covDerivTensor g_S2 dθ_vf (sphereSymmTensor c))
+    (c : Fin (k + 1) → C^∞⟮I_S2, uS2; ℝ⟯) (b : Fin k → Bool) (q : uS2) :
+    evalForms (covDerivTensor gS2 dθVf (sphereSymmTensor c))
         (fun j ↦ sphereBasisForm (b j)) q =
       partialTheta (c (countTrueS2 b)) q +
         ((countTrueS2 b).1 : ℝ) * (Real.cos q.1.1 / Real.sin q.1.1) *
@@ -669,7 +669,7 @@ theorem evalForms_covDeriv_dθ_symm {k : ℕ}
   have hterm (i : Fin k) :
       evalForms (sphereSymmTensor c)
           (Function.update (fun j ↦ sphereBasisForm (b j)) i
-            (covDerivOneForm g_S2 dθ_vf (sphereBasisForm (b i)))) q =
+            (covDerivOneForm gS2 dθVf (sphereBasisForm (b i)))) q =
         if b i = true then -(Real.cos q.1.1 / Real.sin q.1.1) * c (countTrueS2 b) q else 0 := by
     cases hbi : b i
     · simp only [sphereBasisForm_false, covDerivOneForm_dθ_vf_dθ, Bool.false_eq_true, ↓reduceIte,
@@ -678,7 +678,7 @@ theorem evalForms_covDeriv_dθ_symm {k : ℕ}
     · simp only [↓reduceIte, evalForms_apply]
       have heq : (fun j : Fin k ↦
           degreeOneEquiv (Function.update (fun j ↦ sphereBasisForm (b j)) i
-            (covDerivOneForm g_S2 dθ_vf (sphereBasisForm true)) j) q) =
+            (covDerivOneForm gS2 dθVf (sphereBasisForm true)) j) q) =
           Function.update (fun j ↦ degreeOneEquiv (sphereBasisForm (b j)) q) i
             ((-(Real.cos q.1.1 / Real.sin q.1.1)) • degreeOneEquiv (sphereBasisForm true) q) := by
         ext j; by_cases hj : j = i
@@ -724,8 +724,8 @@ private theorem countTrueS2_update_true_to_false {k : ℕ} (b : Fin k → Bool) 
   rw [hsub, Finset.card_insert_of_notMem hni]; rfl
 
 theorem evalForms_covDeriv_dφ_symm {k : ℕ}
-    (c : Fin (k + 1) → C^∞⟮I_S2, U_S2; ℝ⟯) (b : Fin k → Bool) (q : U_S2) :
-    evalForms (covDerivTensor g_S2 dφ_vf (sphereSymmTensor c))
+    (c : Fin (k + 1) → C^∞⟮I_S2, uS2; ℝ⟯) (b : Fin k → Bool) (q : uS2) :
+    evalForms (covDerivTensor gS2 dφVf (sphereSymmTensor c))
         (fun j ↦ sphereBasisForm (b j)) q =
       partialPhi (c (countTrueS2 b)) q -
         ((k - (countTrueS2 b).1 : ℕ) : ℝ) * (Real.sin q.1.1 * Real.cos q.1.1) *
@@ -739,7 +739,7 @@ theorem evalForms_covDeriv_dφ_symm {k : ℕ}
   have hterm (i : Fin k) :
       evalForms (sphereSymmTensor c)
           (Function.update (fun j ↦ sphereBasisForm (b j)) i
-            (covDerivOneForm g_S2 dφ_vf (sphereBasisForm (b i)))) q =
+            (covDerivOneForm gS2 dφVf (sphereBasisForm (b i)))) q =
         if b i = false then
           (Real.sin q.1.1 * Real.cos q.1.1) * cGetS2 c (m + 1) q
         else -(Real.cos q.1.1 / Real.sin q.1.1) * cGetS2 c (m - 1) q := by
@@ -747,7 +747,7 @@ theorem evalForms_covDeriv_dφ_symm {k : ℕ}
     · simp only [↓reduceIte, evalForms_apply]
       have heq : (fun j : Fin k ↦
           degreeOneEquiv (Function.update (fun j ↦ sphereBasisForm (b j)) i
-            (covDerivOneForm g_S2 dφ_vf (sphereBasisForm false)) j) q) =
+            (covDerivOneForm gS2 dφVf (sphereBasisForm false)) j) q) =
           Function.update (fun j ↦ degreeOneEquiv (sphereBasisForm (b j)) q) i
             ((Real.sin q.1.1 * Real.cos q.1.1) • degreeOneEquiv (sphereBasisForm true) q) := by
         ext j; by_cases hj : j = i
@@ -770,7 +770,7 @@ theorem evalForms_covDeriv_dφ_symm {k : ℕ}
     · simp only [Bool.true_eq_false, ↓reduceIte, evalForms_apply]
       have heq : (fun j : Fin k ↦
           degreeOneEquiv (Function.update (fun j ↦ sphereBasisForm (b j)) i
-            (covDerivOneForm g_S2 dφ_vf (sphereBasisForm true)) j) q) =
+            (covDerivOneForm gS2 dφVf (sphereBasisForm true)) j) q) =
           Function.update (fun j ↦ degreeOneEquiv (sphereBasisForm (b j)) q) i
             ((-(Real.cos q.1.1 / Real.sin q.1.1)) • degreeOneEquiv (sphereBasisForm false) q) := by
         ext j; by_cases hj : j = i
@@ -823,9 +823,9 @@ theorem evalForms_covDeriv_dφ_symm {k : ℕ}
   change partialPhi (c (countTrueS2 b)) q - _ = _; ring
 
 theorem evalForms_covDeriv_dθ_tuple {k : ℕ}
-    (c : Fin (k + 1) → C^∞⟮I_S2, U_S2; ℝ⟯) (b : Fin k → Bool) {m : ℕ}
-    (hm : (Finset.univ.filter fun j ↦ b j = true).card = m) (hm' : m < k + 1) (q : U_S2) :
-    evalForms (covDerivTensor g_S2 dθ_vf (sphereSymmTensor c))
+    (c : Fin (k + 1) → C^∞⟮I_S2, uS2; ℝ⟯) (b : Fin k → Bool) {m : ℕ}
+    (hm : (Finset.univ.filter fun j ↦ b j = true).card = m) (hm' : m < k + 1) (q : uS2) :
+    evalForms (covDerivTensor gS2 dθVf (sphereSymmTensor c))
         (fun j ↦ sphereBasisForm (b j)) q =
       partialTheta (c ⟨m, hm'⟩) q +
         (m : ℝ) * (Real.cos q.1.1 / Real.sin q.1.1) * c ⟨m, hm'⟩ q := by
@@ -833,9 +833,9 @@ theorem evalForms_covDeriv_dθ_tuple {k : ℕ}
   rw [evalForms_covDeriv_dθ_symm, hcnt]
 
 theorem evalForms_covDeriv_dφ_tuple {k : ℕ}
-    (c : Fin (k + 1) → C^∞⟮I_S2, U_S2; ℝ⟯) (b : Fin k → Bool) {m : ℕ}
-    (hm : (Finset.univ.filter fun j ↦ b j = true).card = m) (hm' : m < k + 1) (q : U_S2) :
-    evalForms (covDerivTensor g_S2 dφ_vf (sphereSymmTensor c))
+    (c : Fin (k + 1) → C^∞⟮I_S2, uS2; ℝ⟯) (b : Fin k → Bool) {m : ℕ}
+    (hm : (Finset.univ.filter fun j ↦ b j = true).card = m) (hm' : m < k + 1) (q : uS2) :
+    evalForms (covDerivTensor gS2 dφVf (sphereSymmTensor c))
         (fun j ↦ sphereBasisForm (b j)) q =
       partialPhi (c ⟨m, hm'⟩) q -
         ((k - m : ℕ) : ℝ) * (Real.sin q.1.1 * Real.cos q.1.1) * cGetS2 c (m + 1) q +
@@ -845,20 +845,20 @@ theorem evalForms_covDeriv_dφ_tuple {k : ℕ}
   rw [hcnt] at h; exact h
 
 theorem evalForms_covDeriv_sharp_basis {k : ℕ} (T : 𝒯S2 k) (b₀ : Bool)
-    (α : Fin k → Ω¹S2) (q : U_S2) :
-    evalForms (covDerivTensor g_S2 (sharpOneForm g_S2 (sphereBasisForm b₀)) T) α q =
-      if b₀ then (Real.sin q.1.1 ^ 2)⁻¹ * evalForms (covDerivTensor g_S2 dφ_vf T) α q
-      else evalForms (covDerivTensor g_S2 dθ_vf T) α q := by
+    (α : Fin k → Ω¹S2) (q : uS2) :
+    evalForms (covDerivTensor gS2 (sharpOneForm gS2 (sphereBasisForm b₀)) T) α q =
+      if b₀ then (Real.sin q.1.1 ^ 2)⁻¹ * evalForms (covDerivTensor gS2 dφVf T) α q
+      else evalForms (covDerivTensor gS2 dθVf T) α q := by
   cases b₀
   · simp [sphereBasisForm_false, sharpOneForm_dθ]
   · simp [sphereBasisForm_true, sharpOneForm_dφ, covDerivTensor_smul_left]
 
 theorem evalForms_foulingObstruction_sphereBasis {k : ℕ}
-    (T : 𝒯S2 (k + 1)) (b : Fin (k + 2) → Bool) (q : U_S2) :
-    evalForms (foulingObstruction g_S2 T) (fun j ↦ sphereBasisForm (b j)) q =
-      (∑ i : Fin (k + 1), evalForms (covDerivTensor g_S2 (sharpOneForm g_S2 (sphereBasisForm
+    (T : 𝒯S2 (k + 1)) (b : Fin (k + 2) → Bool) (q : uS2) :
+    evalForms (foulingObstruction gS2 T) (fun j ↦ sphereBasisForm (b j)) q =
+      (∑ i : Fin (k + 1), evalForms (covDerivTensor gS2 (sharpOneForm gS2 (sphereBasisForm
           (b i.succ))) T) (fun j ↦ sphereBasisForm (Function.update (Fin.tail b) i (b 0) j)) q) -
-        evalForms (covDerivTensor g_S2 (sharpOneForm g_S2 (sphereBasisForm (b 0))) T)
+        evalForms (covDerivTensor gS2 (sharpOneForm gS2 (sphereBasisForm (b 0))) T)
           (fun j ↦ sphereBasisForm (Fin.tail b j)) q := by
   rw [evalForms_foulingObstruction, ContMDiffMap.coe_sub, Pi.sub_apply, ContMDiffMap.coe_sum,
     Finset.sum_apply]
@@ -872,8 +872,8 @@ theorem evalForms_foulingObstruction_sphereBasis {k : ℕ}
     · simp [hj, Fin.tail]
   rw [hup]
 
-theorem partialTheta_const_mul_inv_sin_pow (a : ℝ) (m : ℕ) (q : U_S2) :
-    partialTheta (fun y : U_S2 ↦ a * (Real.sin y.1.1 ^ m)⁻¹) q =
+theorem partialTheta_const_mul_inv_sin_pow (a : ℝ) (m : ℕ) (q : uS2) :
+    partialTheta (fun y : uS2 ↦ a * (Real.sin y.1.1 ^ m)⁻¹) q =
       -(m : ℝ) * a * Real.cos q.1.1 / Real.sin q.1.1 ^ (m + 1) := by
   have hsin := sin_ne_zero_of_mem_U_S2 q
   let F : ℝ × ℝ → ℝ := fun p ↦ a * (Real.sin p.1 ^ m)⁻¹
@@ -886,13 +886,13 @@ theorem partialTheta_const_mul_inv_sin_pow (a : ℝ) (m : ℕ) (q : U_S2) :
     · simp
     · simp only [Function.comp_apply, Nat.add_sub_cancel]; field_simp [hsin]; ring
   have hF := hd.hasFDerivAt.comp q.1 (hasFDerivAt_fst (𝕜 := ℝ) (p := q.1))
-  rw [show (fun y : U_S2 ↦ a * (Real.sin y.1.1 ^ m)⁻¹) =
+  rw [show (fun y : uS2 ↦ a * (Real.sin y.1.1 ^ m)⁻¹) =
       ((fun t : ℝ ↦ a * (Real.sin t ^ m)⁻¹) ∘ Prod.fst) ∘ Subtype.val from rfl,
     partialTheta_of_hasFDerivAt hF]
   simp
 
-theorem partialPhi_eq_zero_of_eq_div_sin_pow {f : U_S2 → ℝ} (a : ℝ) (m : ℕ)
-    (hf : ∀ y : U_S2, f y = a / Real.sin y.1.1 ^ m) (q : U_S2) :
+theorem partialPhi_eq_zero_of_eq_div_sin_pow {f : uS2 → ℝ} (a : ℝ) (m : ℕ)
+    (hf : ∀ y : uS2, f y = a / Real.sin y.1.1 ^ m) (q : uS2) :
     partialPhi f q = 0 := by
   have hsin := sin_ne_zero_of_mem_U_S2 q
   let F : ℝ × ℝ → ℝ := fun p ↦ a / Real.sin p.1 ^ m
@@ -910,24 +910,24 @@ theorem partialPhi_eq_zero_of_eq_div_sin_pow {f : U_S2 → ℝ} (a : ℝ) (m : �
   have hfn : f = ((fun t : ℝ ↦ a / Real.sin t ^ m) ∘ Prod.fst) ∘ Subtype.val := funext hf
   rw [hfn, partialPhi_of_hasFDerivAt hF]; simp
 
-theorem eq_const_div_sin_pow_of_ode (X : C^∞⟮I_S2, U_S2; ℝ⟯) (m : ℕ)
-    (hθ : ∀ q : U_S2, partialTheta X q + (m : ℝ) * (Real.cos q.1.1 / Real.sin q.1.1) * X q = 0)
+theorem eq_const_div_sin_pow_of_ode (X : C^∞⟮I_S2, uS2; ℝ⟯) (m : ℕ)
+    (hθ : ∀ q : uS2, partialTheta X q + (m : ℝ) * (Real.cos q.1.1 / Real.sin q.1.1) * X q = 0)
     (hφ : ∀ φ : ℝ, partialPhi X ⟨(Real.pi / 2, φ), mem_U_S2_half_pi φ⟩ = 0) :
-    (∀ q : U_S2, X q = X ⟨(Real.pi / 2, 0), mem_U_S2_half_pi 0⟩ / Real.sin q.1.1 ^ m) ∧
-      (∀ q : U_S2, partialPhi X q = 0) := by
+    (∀ q : uS2, X q = X ⟨(Real.pi / 2, 0), mem_U_S2_half_pi 0⟩ / Real.sin q.1.1 ^ m) ∧
+      (∀ q : uS2, partialPhi X q = 0) := by
   have hXd := X.contMDiff.mdifferentiable (by simp)
-  have hode : ∀ q : U_S2,
+  have hode : ∀ q : uS2,
       X q = X ⟨(Real.pi / 2, q.1.2), mem_U_S2_half_pi q.1.2⟩ / Real.sin q.1.1 ^ m := fun q ↦
     eq_div_sin_pow_of_partialTheta_add_cot hXd m hθ q
   have hhalf : ∀ φ : ℝ,
       X ⟨(Real.pi / 2, φ), mem_U_S2_half_pi φ⟩ = X ⟨(Real.pi / 2, 0), mem_U_S2_half_pi 0⟩ :=
     eq_const_on_half_pi_of_partialPhi_eq_zero hXd hφ
-  have hval : ∀ q : U_S2,
+  have hval : ∀ q : uS2,
       X q = X ⟨(Real.pi / 2, 0), mem_U_S2_half_pi 0⟩ / Real.sin q.1.1 ^ m := fun q ↦
     (hode q).trans (by rw [hhalf q.1.2])
   exact ⟨hval, fun q ↦ partialPhi_eq_zero_of_eq_div_sin_pow _ m hval q⟩
 
-theorem sphereSymmTensor_zero (c : Fin 1 → C^∞⟮I_S2, U_S2; ℝ⟯) (q : U_S2)
+theorem sphereSymmTensor_zero (c : Fin 1 → C^∞⟮I_S2, uS2; ℝ⟯) (q : uS2)
     (ξ : Fin 0 → TangentSpace I_S2 q →L[ℝ] ℝ) :
     sphereSymmTensor c q ξ = c 0 q := by
   have hu : (Finset.univ : Finset (Finset (Fin 0))) = {∅} := by
@@ -939,11 +939,11 @@ theorem sphereSymmTensor_zero (c : Fin 1 → C^∞⟮I_S2, U_S2; ℝ⟯) (q : U_
       Fin 1) = 0 := rfl
   rw [h0, Fintype.prod_empty, mul_one]
 
-theorem sphereSymmTensor_snoc {k : ℕ} (c : Fin (k + 2) → C^∞⟮I_S2, U_S2; ℝ⟯) (q : U_S2)
+theorem sphereSymmTensor_snoc {k : ℕ} (c : Fin (k + 2) → C^∞⟮I_S2, uS2; ℝ⟯) (q : uS2)
     (ξ : Fin k → TangentSpace I_S2 q →L[ℝ] ℝ) (η : TangentSpace I_S2 q →L[ℝ] ℝ) :
     sphereSymmTensor c q (Fin.snoc (α := fun _ ↦ TangentSpace I_S2 q →L[ℝ] ℝ) ξ η) =
-      sphereSymmTensor (fun m : Fin (k + 1) ↦ c ⟨m.val, by omega⟩) q ξ * η (dθ_vf q) +
-        sphereSymmTensor (fun m : Fin (k + 1) ↦ c ⟨m.val + 1, by omega⟩) q ξ * η (dφ_vf q) := by
+      sphereSymmTensor (fun m : Fin (k + 1) ↦ c ⟨m.val, by omega⟩) q ξ * η (dθVf q) +
+        sphereSymmTensor (fun m : Fin (k + 1) ↦ c ⟨m.val + 1, by omega⟩) q ξ * η (dφVf q) := by
   rw [sphereSymmTensor_apply, sphereSymmTensor_apply, sphereSymmTensor_apply, Finset.sum_mul,
     Finset.sum_mul]
   let e : Fin k ↪ Fin (k + 1) := ⟨Fin.castSucc, Fin.castSucc_injective k⟩
@@ -953,7 +953,7 @@ theorem sphereSymmTensor_snoc {k : ℕ} (c : Fin (k + 2) → C^∞⟮I_S2, U_S2;
   have hsplit := (Finset.sum_filter_add_sum_filter_not
     (Finset.univ : Finset (Finset (Fin (k + 1)))) (fun s ↦ Fin.last k ∉ s)
     (fun s ↦ c ⟨s.card, Nat.lt_succ_of_le (s.card_le_univ.trans_eq (Fintype.card_fin _))⟩ q *
-      ∏ j : Fin (k + 1), if j ∈ s then ξs j (dφ_vf q) else ξs j (dθ_vf q))).symm
+      ∏ j : Fin (k + 1), if j ∈ s then ξs j (dφVf q) else ξs j (dθVf q))).symm
   rw [hsplit]; congr 1
   · refine (Finset.sum_bij (fun t _ ↦ t.map e)
       (fun t _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hnot_last t⟩)
@@ -965,8 +965,8 @@ theorem sphereSymmTensor_snoc {k : ℕ} (c : Fin (k + 2) → C^∞⟮I_S2, U_S2;
     · rw [Fin.prod_univ_castSucc, show ξs (Fin.last k) = η from Fin.snoc_last _ _]
       simp only [hnot_last t, ↓reduceIte]
       have hp : (∏ i : Fin k, if Fin.castSucc i ∈ t.map e then
-          ξs (Fin.castSucc i) (dφ_vf q) else ξs (Fin.castSucc i) (dθ_vf q)) =
-          ∏ i : Fin k, if i ∈ t then ξ i (dφ_vf q) else ξ i (dθ_vf q) :=
+          ξs (Fin.castSucc i) (dφVf q) else ξs (Fin.castSucc i) (dθVf q)) =
+          ∏ i : Fin k, if i ∈ t then ξ i (dφVf q) else ξ i (dθVf q) :=
         Finset.prod_congr rfl fun i _ ↦ by
           have hm : (Fin.castSucc i ∈ t.map e) ↔ i ∈ t := by simp [e]
           have hcs : ξs (Fin.castSucc i) = ξ i := Fin.snoc_castSucc _ _ _
@@ -993,8 +993,8 @@ theorem sphereSymmTensor_snoc {k : ℕ} (c : Fin (k + 2) → C^∞⟮I_S2, U_S2;
     · rw [Fin.prod_univ_castSucc, show ξs (Fin.last k) = η from Fin.snoc_last _ _]
       simp only [Finset.mem_insert_self, ↓reduceIte]
       have hp : (∏ i : Fin k, if Fin.castSucc i ∈ insert (Fin.last k) (t.map e) then
-          ξs (Fin.castSucc i) (dφ_vf q) else ξs (Fin.castSucc i) (dθ_vf q)) =
-          ∏ i : Fin k, if i ∈ t then ξ i (dφ_vf q) else ξ i (dθ_vf q) :=
+          ξs (Fin.castSucc i) (dφVf q) else ξs (Fin.castSucc i) (dθVf q)) =
+          ∏ i : Fin k, if i ∈ t then ξ i (dφVf q) else ξ i (dθVf q) :=
         Finset.prod_congr rfl fun i _ ↦ by
           have hm : (Fin.castSucc i ∈ insert (Fin.last k) (t.map e)) ↔ i ∈ t := by
             simp [e, Fin.castSucc_ne_last]
@@ -1010,18 +1010,18 @@ theorem sphereSymmTensor_snoc {k : ℕ} (c : Fin (k + 2) → C^∞⟮I_S2, U_S2;
           simp [Finset.card_insert_of_notMem (hnot_last t), Finset.card_map]))
       rw [hp, hc]; ring
 
-theorem pθ_bundleMapOverId_apply (Ψ : BundleMapOverId I_S2 U_S2)
-    (α : CotangentBundle I_S2 U_S2) :
-    pθ (Ψ α) = Ψ.fiberMap α (dθ_vf α.proj) := by
+theorem pθ_bundleMapOverId_apply (Ψ : BundleMapOverId I_S2 uS2)
+    (α : CotangentBundle I_S2 uS2) :
+    pθ (Ψ α) = Ψ.fiberMap α (dθVf α.proj) := by
   rw [pθ_apply, BundleMapOverId.proj_apply, BundleMapOverId.snd_apply]
 
-theorem pφ_bundleMapOverId_apply (Ψ : BundleMapOverId I_S2 U_S2)
-    (α : CotangentBundle I_S2 U_S2) :
-    pφ (Ψ α) = Ψ.fiberMap α (dφ_vf α.proj) := by
+theorem pφ_bundleMapOverId_apply (Ψ : BundleMapOverId I_S2 uS2)
+    (α : CotangentBundle I_S2 uS2) :
+    pφ (Ψ α) = Ψ.fiberMap α (dφVf α.proj) := by
   rw [pφ_apply, BundleMapOverId.proj_apply, BundleMapOverId.snd_apply]
 
-theorem sphereSymmTensor_repeat1 (A B : C^∞⟮I_S2, U_S2; ℝ⟯)
-    (α : CotangentBundle I_S2 U_S2) :
+theorem sphereSymmTensor_repeat1 (A B : C^∞⟮I_S2, uS2; ℝ⟯)
+    (α : CotangentBundle I_S2 uS2) :
     sphereSymmTensor ![A, B] α.proj (fun _ : Fin 1 ↦ α.2) =
       A α.proj * pθ α + B α.proj * pφ α := by
   have hs : (fun _ : Fin 1 ↦ α.2) =
@@ -1031,8 +1031,8 @@ theorem sphereSymmTensor_repeat1 (A B : C^∞⟮I_S2, U_S2; ℝ⟯)
     ← pφ_apply]
   rfl
 
-private theorem sphereSymmTensor_repeat2 (A B C : C^∞⟮I_S2, U_S2; ℝ⟯)
-    (α : CotangentBundle I_S2 U_S2) :
+private theorem sphereSymmTensor_repeat2 (A B C : C^∞⟮I_S2, uS2; ℝ⟯)
+    (α : CotangentBundle I_S2 uS2) :
     sphereSymmTensor ![A, B, C] α.proj (fun _ : Fin 2 ↦ α.2) =
       A α.proj * pθ α ^ 2 + 2 * B α.proj * pθ α * pφ α + C α.proj * pφ α ^ 2 := by
   have hs : (fun _ : Fin 2 ↦ α.2) =
@@ -1046,8 +1046,8 @@ private theorem sphereSymmTensor_repeat2 (A B C : C^∞⟮I_S2, U_S2; ℝ⟯)
     sphereSymmTensor_repeat1, sphereSymmTensor_repeat1, ← pθ_apply, ← pφ_apply]
   ring
 
-theorem sphereSymmTensor_repeat3 (A B C D : C^∞⟮I_S2, U_S2; ℝ⟯)
-    (α : CotangentBundle I_S2 U_S2) :
+theorem sphereSymmTensor_repeat3 (A B C D : C^∞⟮I_S2, uS2; ℝ⟯)
+    (α : CotangentBundle I_S2 uS2) :
     sphereSymmTensor ![A, B, C, D] α.proj (fun _ : Fin 3 ↦ α.2) =
       A α.proj * pθ α ^ 3 + 3 * B α.proj * pθ α ^ 2 * pφ α +
         3 * C α.proj * pθ α * pφ α ^ 2 + D α.proj * pφ α ^ 3 := by

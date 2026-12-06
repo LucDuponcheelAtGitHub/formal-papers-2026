@@ -41,10 +41,10 @@ Derivation of the Central Flow"* (`arXiv:2609.01034v1`), under standard Lean axi
   `minimalStableRegion`: the 2D minimal-example landscape
   $g(x,y) = \tfrac{1}{2}(y + \zeta x)x^2$, perturbations $h(x,y) = -x - y$ and
   $h_0(x,y) = -y$, and local valley region $\{y + \zeta x > 0\}$, with smoothness, local
-  minimizer properties, exact gradients, Hessians, and `eq:rhs-minimal`.
+  minimizer properties, exact gradients, Hessians, and Eq. (4.6).
 * `Papers.arxiv_2609_01034.result_minimal` (`Result 4.1`): interior central flow
   $\partial_{t_3} y_0 = \eta$ and edge-of-stability self-stabilization ODEs
-  `eq:self-stab-minimal`.
+  Eq. (4.4).
 * `Papers.arxiv_2609_01034.minimal_dichotomy_of_supercritical`,
   `gdIterates_minimalNoTransversalH`, `tendsto_rescaledIterates_minimalNoTransversalH`,
   `valleyX_gdIterates_minimalH_one` (`Remark 4.3`): supercritical collapse $x_1 \equiv 0$ and the
@@ -53,21 +53,21 @@ Derivation of the Central Flow"* (`arXiv:2609.01034v1`), under standard Lean axi
   `selfStabODE_energy_conserved`, `selfStabODE_periodic`, `minimalSelfStab_periodic`: exact energy
   conservation, global energy lower bound, boundedness, and unconditional periodicity for the
   general self-stabilization ODE $(\alpha, \beta, \gamma > 0)$, specialized to
-  `eq:self-stab-minimal`, plus a non-vacuous concrete `IsMultiscaleExpansion2` witness at EoS.
+  Eq. (4.4), plus a non-vacuous concrete `IsMultiscaleExpansion2` witness at EoS.
 
 ## Source correspondence
 
-* `notes.tex`, Section 4.1 (`\label{sec:minimal}`, lines 176--195):
-  minimal example `eq:minimal` and local valley geometry.
-* `notes.tex`, Section 4.2 (`\label{sec:mms}`, lines 232--395):
-  `Result 4.1` (`\label{result:minimal}`, `eq:self-stab-minimal`, `eq:rhs-minimal`) and
-  `Remark 4.3`.
+* `notes.tex`, Section 4.1 (lines 176--195):
+  minimal example Eq. (4.1) and local valley geometry.
+* `notes.tex`, Section 4.2 (lines 232--395):
+  `Result 4.1` (Eq. (4.4), Eq. (4.6)) and `Remark 4.3`.
 * `notes.tex`, lines 251--255, 407--411, 481: self-stabilization
   energy conservation and unconditional periodicity.
 
 ## Formalization Notes
 
-None in this module.
+* Consistent with `notes.tex:51, 114`, `result_minimal` and `result_minimal_eos_energy_and_periodic`
+  are conditioned explicitly on `IsMultiscaleExpansion2`.
 -/
 
 public section
@@ -77,9 +77,9 @@ namespace Papers.arxiv_2609_01034
 open Filter Topology Asymptotics InnerProductSpace
 open scoped RealInnerProductSpace ContDiff
 
-/-! ### 1. Minimal-Example Landscape, Derivatives, and `eq:rhs-minimal` -/
+/-! ### 1. Minimal-Example Landscape, Derivatives, and Eq. (4.6) -/
 
-/-- Minimal-example sharp-valley loss $g(x, y) = \tfrac{1}{2}(y + \zeta x)x^2$ (`eq:minimal`). -/
+/-- Minimal-example sharp-valley loss $g(x, y) = \tfrac{1}{2}(y + \zeta x)x^2$ (Eq. (4.1)). -/
 noncomputable def minimalG (ζ : ℝ) (z : ValleySpace ℝ ℝ) : ℝ :=
   (1 / 2 : ℝ) * (valleyY z + ζ * valleyX z) * valleyX z ^ 2
 
@@ -96,7 +96,7 @@ theorem minimalG_apply (ζ : ℝ) (z : ValleySpace ℝ ℝ) :
 theorem minimalG_valleyPoint (ζ x y : ℝ) :
     minimalG ζ (valleyPoint x y) = (1 / 2 : ℝ) * (y + ζ * x) * x ^ 2 := by simp
 
-/-- Minimal-example perturbation $h(x, y) = -x - y$ (`eq:minimal`). -/
+/-- Minimal-example perturbation $h(x, y) = -x - y$ (Eq. (4.1)). -/
 def minimalH (z : ValleySpace ℝ ℝ) : ℝ :=
   -valleyX z - valleyY z
 
@@ -111,7 +111,7 @@ theorem minimalH_apply (z : ValleySpace ℝ ℝ) : minimalH z = -valleyX z - val
 theorem minimalH_valleyPoint (x y : ℝ) : minimalH (valleyPoint x y) = -x - y := by simp
 
 /-- Minimal-example perturbation without transversal drift, $h_0(x, y) = -y$
-(`rmk:cf-failure`). -/
+(`Remark 4.3`). -/
 def minimalNoTransversalH (z : ValleySpace ℝ ℝ) : ℝ :=
   -valleyY z
 
@@ -395,7 +395,7 @@ theorem fderiv2_gradient_minimalG_valleyPoint_zero (ζ y₀ : ℝ) (z₁ : Valle
   rw [fderiv2_gradient_minimalG_apply, ← valleyPoint_smul]
   apply ValleySpace.ext <;> simp <;> ring
 
-/-- Exact RHS multiscale Taylor expansion `eq:rhs-minimal` (`notes.tex:273-277`) for
+/-- Exact RHS multiscale Taylor expansion Eq. (4.6) (`notes.tex:273-277`) for
 `perturbedLoss (minimalG ζ) minimalH ε` along $x_0 \equiv 0$. -/
 theorem rhs_minimal_multiscaleApprox2_isLittleO (ζ η : ℝ)
     {z₀ z₁ z₂ : ℕ → ℝ → ℝ → ValleySpace ℝ ℝ} {t₁ : ℕ} {t₂ t₃ : ℝ}
@@ -433,7 +433,7 @@ theorem rhs_minimal_multiscaleApprox2_isLittleO (ζ η : ℝ)
     apply ValleySpace.ext <;> simp [smul_eq_mul] <;> ring
   dsimp only; rw [hrew]
 
-/-! ### 2. Result 4.1 (`\label{result:minimal}`, `notes.tex:232-246`, Derivation `259-390`) -/
+/-! ### 2. Result 4.1 (`notes.tex:232-246`, Derivation `259-390`) -/
 
 private theorem clm_partialT2 {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (L : E →L[ℝ] F) (w : ℝ → ℝ → E)
@@ -702,7 +702,7 @@ theorem minimal_interior {ζ η : ℝ} (hη : 0 < η) {z₀ z₁ z₂ : ℕ → 
 
 /-- Result 4.1(ii): at the edge of stability $\eta y_0 = 2$,
 $x_1(t_1, t_2, t_3) = (-1)^{t_1} a_1(t_2, t_3)$, $\partial_{t_3} y_0 = 0$, and $(a_1, y_1)$ solves
-the self-stabilization ODEs `eq:self-stab-minimal`. -/
+the self-stabilization ODEs Eq. (4.4). -/
 theorem minimal_eos {ζ η : ℝ} (hη : 0 < η) {z₀ z₁ z₂ : ℕ → ℝ → ℝ → ValleySpace ℝ ℝ}
     (he : IsMultiscaleExpansion2 (minimalG ζ) minimalH η z₀ z₁ z₂)
     (hx₀ : ∀ t₁ t₂ t₃, valleyX (z₀ t₁ t₂ t₃) = 0)
@@ -784,7 +784,7 @@ theorem minimal_eos {ζ η : ℝ} (hη : 0 < η) {z₀ z₁ z₂ : ℕ → ℝ �
     exact (hd_y₁p t₂).hasDerivAt.congr_deriv (by linarith)
   exact ⟨hx₁_alt, hdy₀_zero, ha₁_ode, hy₁_ode⟩
 
-/-- Result 4.1 (`\label{result:minimal}`, `notes.tex:232-246`): complete characterization of the
+/-- Result 4.1 (`notes.tex:232-246`): complete characterization of the
 minimal-example multiscale dynamics inside the stable valley $x_0 = 0$, $0 < \eta y_0 \le 2$. -/
 theorem result_minimal {ζ η : ℝ} (hη : 0 < η) {z₀ z₁ z₂ : ℕ → ℝ → ℝ → ValleySpace ℝ ℝ}
     (he : IsMultiscaleExpansion2 (minimalG ζ) minimalH η z₀ z₁ z₂)
@@ -810,7 +810,7 @@ theorem result_minimal {ζ η : ℝ} (hη : 0 < η) {z₀ z₁ z₂ : ℕ → �
     exact ⟨hi.1, hi.2.1⟩
   · intro t₃ heos; exact minimal_eos hη he hx₀ (fun s ↦ (hstable 0 0 s).2) heos
 
-/-! ### 3. Remark 4.3 (`\label{rmk:cf-failure}`, `notes.tex:392-395`) and Concrete GD Contrast -/
+/-! ### 3. Remark 4.3 (`notes.tex:392-395`) and Concrete GD Contrast -/
 
 /-- Remark 4.3: without assuming $\eta y_0 \le 2$, boundedness of
 $z_1$ in $t_1$ forces the dichotomy $\eta y_0 \le 2$ or $x_1(t_1, t_2, t_3) = 0$ for all $t_1$;
@@ -1338,7 +1338,7 @@ theorem selfStabODE_periodic {α β γ : ℝ} (hα : 0 < α) (hβ : 0 < β) (hγ
         (hrefl t₁ ht₁ (2 * t₀ - s)).2, (hrefl t₀ ht₀ s).2, neg_neg]
 
 /-- Energy conservation along any global solution of the minimal-example self-stabilization ODEs
-`eq:self-stab-minimal` (`notes.tex:251-255, 409`). -/
+Eq. (4.4) (`notes.tex:251-255, 409`). -/
 theorem minimalSelfStab_energy_conserved {η : ℝ} (hη : η ≠ 0) {a₁ y₁ : ℝ → ℝ}
     (ha₀ : a₁ 0 ≠ 0) (ha : ∀ t₂ : ℝ, HasDerivAt a₁ (η * a₁ t₂ * y₁ t₂) t₂)
     (hy : ∀ t₂ : ℝ, HasDerivAt y₁ (η * (1 - a₁ t₂ ^ 2 / 2)) t₂) (t₂ : ℝ) :
@@ -1347,7 +1347,7 @@ theorem minimalSelfStab_energy_conserved {η : ℝ} (hη : η ≠ 0) {a₁ y₁ 
   exact selfStabODE_energy_conserved hη ha₀ ha (fun t ↦ (hy t).congr_deriv (by ring)) t₂
 
 /-- Unconditional periodicity of every global solution of the minimal-example self-stabilization
-ODEs `eq:self-stab-minimal` with `0 < η` and `a₁ 0 ≠ 0`. -/
+ODEs Eq. (4.4) with `0 < η` and `a₁ 0 ≠ 0`. -/
 theorem minimalSelfStab_periodic {η : ℝ} (hη : 0 < η) {a₁ y₁ : ℝ → ℝ}
     (ha₀ : a₁ 0 ≠ 0) (ha : ∀ t₂ : ℝ, HasDerivAt a₁ (η * a₁ t₂ * y₁ t₂) t₂)
     (hy : ∀ t₂ : ℝ, HasDerivAt y₁ (η * (1 - a₁ t₂ ^ 2 / 2)) t₂) :

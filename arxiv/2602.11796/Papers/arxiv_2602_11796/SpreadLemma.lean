@@ -509,6 +509,7 @@ open Finset (mem_biUnion mem_filter mem_linkAt mem_powerset card_linkAt starAt_e
 
 /-- A subfamily `ℱ` of `𝒜` is `(𝒜, τ)`-homogeneous (`τ > 1`) if `ℱ` and `𝒜` are nonempty and
 `#(ℱ.linkAt S) / #ℱ ≤ τ ^ #S * (#(𝒜.linkAt S) / #𝒜)` for every `S`. -/
+@[nolint defsWithUnderscore]
 def IsHomogeneous {α : Type*} [DecidableEq α] (𝒜 : Finset (Finset α)) (τ : ℝ)
     (ℱ : Finset (Finset α)) : Prop :=
   ℱ ⊆ 𝒜 ∧ 1 < τ ∧ ℱ.Nonempty ∧ 𝒜.Nonempty ∧
@@ -521,7 +522,7 @@ theorem isHomogeneous_def {α : Type*} [DecidableEq α] (𝒜 : Finset (Finset �
       (#(ℱ.linkAt S) : ℝ) / (#ℱ : ℝ) ≤ τ ^ #S * ((#(𝒜.linkAt S) : ℝ) / (#𝒜 : ℝ))) := by rfl
 
 /-- Characterization of `IsHomogeneous`. -/
-@[simp, grind =] theorem isHomogeneous_iff {α : Type*} [DecidableEq α]
+@[grind =] theorem isHomogeneous_iff {α : Type*} [DecidableEq α]
     {𝒜 : Finset (Finset α)} {τ : ℝ} {ℱ : Finset (Finset α)} :
     IsHomogeneous 𝒜 τ ℱ ↔ ℱ ⊆ 𝒜 ∧ 1 < τ ∧ ℱ.Nonempty ∧ 𝒜.Nonempty ∧ ∀ S : Finset α,
       (#(ℱ.linkAt S) : ℝ) / (#ℱ : ℝ) ≤ τ ^ #S * ((#(𝒜.linkAt S) : ℝ) / (#𝒜 : ℝ)) := by
@@ -588,6 +589,7 @@ open BooleanFunction
 
 /-- A family `𝒜` is `(r, q)`-spread (`r ≥ 1`) if every nonempty link `𝒜.linkAt S` with `#S ≤ q`
 is `r`-spread. -/
+@[nolint defsWithUnderscore]
 def IsRQSpread {α : Type*} [DecidableEq α] (r : ℝ) (q : ℕ) (𝒜 : Finset (Finset α)) : Prop :=
   1 ≤ r ∧ ∀ S : Finset α, #S ≤ q → (𝒜.linkAt S).Nonempty → (𝒜.linkAt S).IsRSpread r
 
@@ -597,7 +599,7 @@ theorem isRQSpread_def {α : Type*} [DecidableEq α] (r : ℝ) (q : ℕ) (𝒜 :
       (𝒜.linkAt S).IsRSpread r) := by rfl
 
 /-- Characterization of `IsRQSpread`. -/
-@[simp, grind =] theorem isRQSpread_iff {α : Type*} [DecidableEq α] {r : ℝ} {q : ℕ}
+@[grind =] theorem isRQSpread_iff {α : Type*} [DecidableEq α] {r : ℝ} {q : ℕ}
     {𝒜 : Finset (Finset α)} :
     IsRQSpread r q 𝒜 ↔ 1 ≤ r ∧ ∀ S : Finset α, #S ≤ q → (𝒜.linkAt S).Nonempty →
       (𝒜.linkAt S).IsRSpread r := by rw [isRQSpread_def]
@@ -665,7 +667,7 @@ private lemma falling_factorial_ge_div_exp {m d : ℕ} (hm : 1 ≤ m) (hd : d �
 
 open Finset in
 /-- For `n ≥ 16`, the `n!` bipartite perfect matching graphs form an `(n/4, ⌊n/4⌋)`-spread
-family (`diversity.tex` L456-458). -/
+family (`diversity.tex:456-458`). -/
 theorem isRQSpread_perfectMatchingGraphs {n : ℕ} (hn : 16 ≤ n) :
     IsRQSpread ((n : ℝ) / 4) (n / 4) (perfectMatchingGraphs n) := by
   set 𝒜 := perfectMatchingGraphs n
@@ -700,8 +702,8 @@ end RQSpread
 
 section FranklDiversityWrapper
 
-/-- **Frankl–Kupavskii–Zakharov diversity theorem** (`\label{thmfrdiv}` inequality): for
-`2 * m < Fintype.card α` and real `3 ≤ k ≤ m`, any `m`-uniform intersecting family `ℱ` with
+/-- **Frankl–Kupavskii–Zakharov diversity theorem** (Theorem 1 inequality, `diversity.tex:115-119`):
+for `2 * m < Fintype.card α` and real `3 ≤ k ≤ m`, any `m`-uniform intersecting family `ℱ` with
 `ℱ.diversity ≥ Ring.choose (Fintype.card α - k - 1) (Fintype.card α - m - 1)` satisfies
 `#ℱ ≤ (Fintype.card α - 1).choose (m - 1) + Ring.choose (Fintype.card α - k - 1)
 (Fintype.card α - m - 1) - Ring.choose (Fintype.card α - k - 1) (m - 1)`. -/

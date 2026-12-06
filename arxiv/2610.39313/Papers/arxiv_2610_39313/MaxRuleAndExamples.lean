@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandre Moreira, "An Alternative Settlement
-   Rule for State-of-Charge-Limited Resources in Electricity Markets", arXiv:2610.39313
+   Rule for State-of-Charge-Limited Resources in Electricity Markets", arXiv:2610.39313v1
    (2026-10-29), https://arxiv.org/abs/2610.39313. Original paper copyright (c) 2026 the author,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2610_39313.Defs
-public import Papers.arxiv_2610_39313.StorageSinglePeriod
+import Papers.arxiv_2610_39313.StorageSinglePeriod
 
 /-!
 # Proposed Max Settlement Rule and Conceptual Multi-Period Examples
@@ -56,7 +56,7 @@ two-settlement accounting, and exact verification of Conceptual Examples 1–3.
 ## Source correspondence
 
 Sections IV and V of Alexandre Moreira, *An Alternative Settlement Rule for State-of-Charge-Limited
-Resources in Electricity Markets* (`arXiv:2610.39313`, `2026-10-29`):
+Resources in Electricity Markets* (`arXiv:2610.39313v1`, `2026-10-29`):
 - Section IV (Eq. (29), Proposition 2, Section IV-B): max-rule definition, weak dominance, loss
   elimination, partial loss reduction, opportunity-cost distinction, and RT-only monotonicity under
   SOC depletion.
@@ -66,7 +66,7 @@ Resources in Electricity Markets* (`arXiv:2610.39313`, `2026-10-29`):
   - Example 3 (Section V-C): `2000`, `-3000`, `-8200`, `-6200`, `-3000`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_39313
 
@@ -180,8 +180,8 @@ theorem multiPeriodTwoSettlementProfit_eq_da_diff_add_rt (s : StorageUnit) {T : 
     multiPeriodTwoSettlementProfit s pricesDA pricesRT schedDA schedRT =
       (∑ t : Fin T, (schedDA.discharge t - schedDA.charge t) * (pricesDA t - pricesRT t)) +
         multiPeriodProfit s pricesRT schedRT := by
-  rw [multiPeriodTwoSettlementProfit_def, multiPeriodProfit_def, multiPeriodProfit_def,
-    multiPeriodIncrementalRTProfit_def, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  rw [multiPeriodTwoSettlementProfit_def s, multiPeriodProfit_def s, multiPeriodProfit_def s,
+    multiPeriodIncrementalRTProfit_def s, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun t _ ↦ ?_
   ring
 
@@ -190,7 +190,7 @@ theorem multiPeriodMaxRuleProfit_ge_standard (s : StorageUnit) {T : ℕ}
     (pricesDA pricesRT : Fin T → ℝ) (schedDA schedRT : MultiPeriodStorageSchedule T) :
     multiPeriodTwoSettlementProfit s pricesDA pricesRT schedDA schedRT ≤
       multiPeriodMaxRuleProfit s pricesDA pricesRT schedDA schedRT := by
-  rw [multiPeriodMaxRuleProfit_def, multiPeriodTwoSettlementProfit_def]
+  rw [multiPeriodMaxRuleProfit_def s, multiPeriodTwoSettlementProfit_def s]
   exact maxRuleProfit_ge_standard _ _ _
 
 /-- Multi-period strict loss elimination under the max rule when `Π^{RT-only} ≥ 0` and
@@ -226,27 +226,27 @@ theorem multiPeriodMaxRuleProfit_neg_of_both_neg {s : StorageUnit} {T : ℕ}
 
 /-- Storage unit in Conceptual Example 1: `Pbar^{ch} = Pbar^{dis} = 10` MW, `Vbar = 10` MWh,
 `η = 1`, `C^{deg} = 0`. -/
-def example1Unit : StorageUnit :=
+@[expose] def example1Unit : StorageUnit :=
   ⟨10, 10, 10, 1, 0, by norm_num, by norm_num, by norm_num, by norm_num, le_rfl, le_rfl⟩
 
 /-- Day-ahead prices `[75, 75, 100]` ($/MWh) in Conceptual Example 1 (Table II). -/
-def example1DAPrices : Fin 3 → ℝ :=
+@[expose] def example1DAPrices : Fin 3 → ℝ :=
   fun | 0 => 75 | 1 => 75 | 2 => 100
 
 /-- Real-time prices `[100, 150, 500]` ($/MWh) in Conceptual Example 1 (Table II). -/
-def example1RTPrices : Fin 3 → ℝ :=
+@[expose] def example1RTPrices : Fin 3 → ℝ :=
   fun | 0 => 100 | 1 => 150 | 2 => 500
 
 /-- Day-ahead schedule in Conceptual Example 1 (Table III): charge 10 in `t=1`, discharge 10 in
 `t=3`, SOC trajectory `[0, 10, 10, 0]`. -/
-def example1DASchedule : MultiPeriodStorageSchedule 3 :=
+@[expose] def example1DASchedule : MultiPeriodStorageSchedule 3 :=
   ⟨fun | 0 => 10 | 1 => 0 | 2 => 0,
    fun | 0 => 0 | 1 => 0 | 2 => 10,
    fun | 0 => 0 | 1 => 10 | 2 => 10 | 3 => 0⟩
 
 /-- Real-time schedule in Conceptual Example 1 (Table III): charge 10 in `t=1`, forced discharge
 10 in `t=2`, buy-back in `t=3`, SOC trajectory `[0, 10, 0, 0]`. -/
-def example1RTSchedule : MultiPeriodStorageSchedule 3 :=
+@[expose] def example1RTSchedule : MultiPeriodStorageSchedule 3 :=
   ⟨fun | 0 => 10 | 1 => 0 | 2 => 0,
    fun | 0 => 0 | 1 => 10 | 2 => 0,
    fun | 0 => 0 | 1 => 10 | 2 => 0 | 3 => 0⟩
@@ -337,34 +337,34 @@ theorem example1_profits_eq :
 
 /-- Storage unit in Conceptual Examples 2 and 3: `Pbar^{ch} = Pbar^{dis} = 20` MW, `Vbar = 20` MWh,
 `η = 1`, `C^{deg} = 0`. -/
-def example2Unit : StorageUnit :=
+@[expose] def example2Unit : StorageUnit :=
   ⟨20, 20, 20, 1, 0, by norm_num, by norm_num, by norm_num, by norm_num, le_rfl, le_rfl⟩
 
 /-- Day-ahead prices `[50, 70, 50, 150]` ($/MWh) in Conceptual Examples 2 and 3 (Tables IV, VI). -/
-def example2DAPrices : Fin 4 → ℝ :=
+@[expose] def example2DAPrices : Fin 4 → ℝ :=
   fun | 0 => 50 | 1 => 70 | 2 => 50 | 3 => 150
 
 /-- Real-time prices `[180, 320, 100, 400]` ($/MWh) in Conceptual Examples 2 and 3. -/
-def example2RTPrices : Fin 4 → ℝ :=
+@[expose] def example2RTPrices : Fin 4 → ℝ :=
   fun | 0 => 180 | 1 => 320 | 2 => 100 | 3 => 400
 
 /-- Day-ahead schedule in Conceptual Examples 2 and 3 (Tables V, VII): charge `[10, 0, 10, 0]`,
 discharge `[0, 0, 0, 20]`, SOC `[0, 10, 10, 20, 0]`. -/
-def example2DASchedule : MultiPeriodStorageSchedule 4 :=
+@[expose] def example2DASchedule : MultiPeriodStorageSchedule 4 :=
   ⟨fun | 0 => 10 | 1 => 0 | 2 => 10 | 3 => 0,
    fun | 0 => 0 | 1 => 0 | 2 => 0 | 3 => 20,
    fun | 0 => 0 | 1 => 10 | 2 => 10 | 3 => 20 | 4 => 0⟩
 
 /-- Real-time schedule in Conceptual Example 2 (Table V): forced charge in `t=2` and sell-back
 in `t=3`, SOC `[0, 10, 20, 20, 0]`. -/
-def example2RTSchedule : MultiPeriodStorageSchedule 4 :=
+@[expose] def example2RTSchedule : MultiPeriodStorageSchedule 4 :=
   ⟨fun | 0 => 10 | 1 => 10 | 2 => 0 | 3 => 0,
    fun | 0 => 0 | 1 => 0 | 2 => 0 | 3 => 20,
    fun | 0 => 0 | 1 => 10 | 2 => 20 | 3 => 20 | 4 => 0⟩
 
 /-- Real-time schedule in Conceptual Example 3 (Table VII): forced charge in `t=2` followed by
 discharge 20 in `t=3`, SOC `[0, 10, 20, 0, 0]`. -/
-def example3RTSchedule : MultiPeriodStorageSchedule 4 :=
+@[expose] def example3RTSchedule : MultiPeriodStorageSchedule 4 :=
   ⟨fun | 0 => 10 | 1 => 10 | 2 => 0 | 3 => 0,
    fun | 0 => 0 | 1 => 0 | 2 => 20 | 3 => 0,
    fun | 0 => 0 | 1 => 10 | 2 => 20 | 3 => 0 | 4 => 0⟩

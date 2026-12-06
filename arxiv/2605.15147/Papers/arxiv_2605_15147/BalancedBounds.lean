@@ -10,9 +10,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Nat.Dist
+public import PaperLib.Combinatorics.EdgeColoring.LocalEdgeColoring
+public import PaperLib.Combinatorics.SimpleGraph.MetricBall
 public import Papers.arxiv_2605_15147.Defs
-public import Papers.arxiv_2605_15147.LocalColoringLemma
+import Papers.arxiv_2605_15147.LocalColoringLemma
 
 /-!
 # Ramsey Bounds for Balanced Generalized Schur Equations
@@ -50,9 +53,9 @@ All definitions and theorems hold under standard Lean axioms.
 
 ## Source correspondence
 
-- Theorem 1.1 (`\label{thm: main-balanced}`, lines 227–236 and proof in Section 3, lines 442–509):
+- Theorem 1.1 (lines 227–236 and proof in Section 3, lines 442–509):
   `le_of_not_hasMonoBalancedSchur` and `balancedSchurNumber_le`.
-- Corollary 1.2 (`\label{cor: general-balanced}`, lines 247–262 and proof in Section 3,
+- Corollary 1.2 (lines 247–262 and proof in Section 3,
   lines 513–522): `one_le_quotient_iff_le_two_mul`, `le_of_not_hasMonoSchurEq`,
   `generalSchurNumber_le`, `generalSchurNumber_le_of_le_two_mul`, and
   `generalSchurNumber_twelve_nine_le`.
@@ -90,6 +93,7 @@ lemma dist_mem_Icc_of_ne {N : ℕ} {u v : ↥(Finset.Icc 1 N)} (huv : u ≠ v) :
 
 /-- Auxiliary difference edge labeling of the complete graph on `↥(Finset.Icc 1 N)` assigning to
 each edge `{u, v}` (`u ≠ v`) the color of `Nat.dist u.1 v.1` under `c`. -/
+@[nolint defsWithUnderscore]
 def diffEdgeLabeling {N r : ℕ} (c : ↥(Finset.Icc 1 N) → Fin r) :
     TopEdgeLabeling ↥(Finset.Icc 1 N) (Fin r) :=
   EdgeLabeling.mk
@@ -145,6 +149,7 @@ section ChargeSets
 /-- Signed charge set `B_t(a)` consisting of all `x : ↥(Finset.Icc 1 N)` representable from `a`
 using `p` positive steps and `q` negative steps in `colorClass c j` with `p + q ≤ m` and net
 charge `(p : ℤ) - (q : ℤ) = t`. -/
+@[nolint defsWithUnderscore]
 def chargeSet {N r : ℕ} (c : ↥(Finset.Icc 1 N) → Fin r) (j : Fin r) (m : ℕ)
     (a : ↥(Finset.Icc 1 N)) (t : ℤ) : Set ↥(Finset.Icc 1 N) :=
   {x : ↥(Finset.Icc 1 N) |

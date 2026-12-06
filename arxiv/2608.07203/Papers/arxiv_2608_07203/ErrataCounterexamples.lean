@@ -13,15 +13,15 @@ module
 public import Papers.arxiv_2608_07203.HybridSeparationTheories
 public import Papers.arxiv_2608_07203.BiBBIExtension
 public import Papers.arxiv_2608_07203.Bunches
-public import Mathlib.Data.Finset.SDiff
+import Mathlib.Data.Finset.SDiff
 public import Mathlib.Algebra.Field.Rat
 
 /-!
-# Intended-Domain Models and Consolidated Errata Counterexamples
+# Intended-Domain Models and Source-Discrepancy Counterexamples
 
 This module constructs genuine, non-degenerate intended-domain models witnessing joint consistency
 and strict separation of the semantic classes in Tables 1 and 2, together with a consolidated
-reference theorem bundling the compiled source-errata counterexamples for `arXiv:2608.07203v1`,
+reference theorem bundling the compiled source-discrepancy counterexamples for `arXiv:2608.07203v1`,
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -68,12 +68,15 @@ universe u v
 section NonDegenerateIntendedModels
 
 /-- Non-degenerate additive resource frame $(\mathbb{N}, +, 0)$. -/
-@[expose] def natAddFrame : ResourceFrame ℕ where
+@[expose, nolint defsWithUnderscore]
+def natAddFrame : ResourceFrame ℕ where
   e := 0
-  rel a b c := a + b = c
-  identity _ _ := by simp
-  commutativity a b c := by rw [Nat.add_comm]
-  associativity a b c d := fun ⟨_, h23, h1⟩ ↦ ⟨a + b, rfl, by omega⟩
+  relSet a b := { c | a + b = c }
+  identity_mem _ _ := by simp [eq_comm]
+  commutativity_mem a b c := by simp [Nat.add_comm]
+  associativity_mem a b c d := fun ⟨_, h23, h1⟩ ↦ by
+    dsimp at h23 h1
+    exact ⟨a + b, rfl, by dsimp; omega⟩
 
 @[simp] lemma natAddFrame_e : natAddFrame.e = 0 := rfl
 
@@ -149,13 +152,16 @@ theorem natAddFrame_table2_properties :
 /-- Non-degenerate additive resource frame $(\mathbb{Q}_{\ge 0}, +, 0)$ witnessing divisibility
 alongside indivisible units, functionality, cancellativity, cross-split, linearity, and
 confluence. -/
-@[expose] def nnratAddFrame : ResourceFrame NNRat where
+@[expose, nolint defsWithUnderscore]
+def nnratAddFrame : ResourceFrame NNRat where
   e := 0
-  rel a b c := a + b = c
-  identity _ _ := by simp
-  commutativity a b c := by rw [add_comm]
-  associativity a b c d := fun ⟨_, h23, h1⟩ ↦ by
+  relSet a b := { c | a + b = c }
+  identity_mem _ _ := by simp [eq_comm]
+  commutativity_mem a b c := by simp [add_comm]
+  associativity_mem a b c d := fun ⟨_, h23, h1⟩ ↦ by
+    dsimp at h23 h1
     refine ⟨a + b, rfl, ?_⟩
+    dsimp
     rw [add_assoc, h23, h1]
 
 @[simp] lemma nnratAddFrame_e : nnratAddFrame.e = 0 := rfl
@@ -251,13 +257,14 @@ theorem nnratAddFrame_joint_axioms (α β : ModalFormula ℕ) (γ₁ γ₂ : HyB
 
 /-- Archetypal separation-logic partial non-deterministic heap frame of finite address sets
 `Finset ℕ` combined by disjoint union with empty heap `∅`. -/
-@[expose] def heapResourceFrame : ResourceFrame (Finset ℕ) where
+@[expose, nolint defsWithUnderscore]
+def heapResourceFrame : ResourceFrame (Finset ℕ) where
   e := ∅
-  rel A B C := Disjoint A B ∧ A ∪ B = C
-  identity r₁ r₂ := by simp
-  commutativity r₁ r₂ r₃ := by
-    simp only [disjoint_comm, Finset.union_comm]
-  associativity r₁ r₂ r₃ r₄ := by
+  relSet A B := { C | Disjoint A B ∧ A ∪ B = C }
+  identity_mem r₁ r₂ := by simp [eq_comm]
+  commutativity_mem r₁ r₂ r₃ := by
+    simp only [Set.mem_ofPred_eq, disjoint_comm, Finset.union_comm]
+  associativity_mem r₁ r₂ r₃ r₄ := by
     rintro ⟨r', ⟨hd23, rfl⟩, ⟨hd1, rfl⟩⟩
     have hd12 : Disjoint r₁ r₂ := hd1.mono_right Finset.subset_union_left
     have hd13 : Disjoint r₁ r₃ := hd1.mono_right Finset.subset_union_right
@@ -444,10 +451,11 @@ theorem heapResourceFrame_joint_separation_axioms (α : ModalFormula ℕ) (γ₁
 /-- Non-degenerate Classical BI (`CBI`) frame built on `heapResourceFrame` (`Finset ℕ`) with
 `coRel = rel` and `unitBotSet = {∅}ᶜ`, strictly separating full `CBI` frames from diagonal
 `ResourceFrame.toBiBBIFrame`. -/
-@[expose] def cbiHeapBiBBIFrame : BiBBIFrame (Finset ℕ) where
+@[expose, nolint defsWithUnderscore]
+def cbiHeapBiBBIFrame : BiBBIFrame (Finset ℕ) where
   toResourceFrame := heapResourceFrame
-  coRel := heapResourceFrame.rel
-  coCommutativity := heapResourceFrame.commutativity
+  coRelSet := heapResourceFrame.relSet
+  coCommutativity_mem := heapResourceFrame.commutativity_mem
   unitBotSet := {(∅ : Finset ℕ)}ᶜ
 
 @[simp] lemma cbiHeapBiBBIFrame_coRel (A B C : Finset ℕ) :
@@ -538,7 +546,7 @@ theorem cbiHeapBiBBIFrame_valid_laws (α β γ : BiBBIFormula ℕ) :
 
 end NonDegenerateIntendedModels
 
-section ErrataSummaryTheorem
+section DiscrepancySummaryTheorem
 
 /-- Consolidated conjunction of compiled counterexamples across modal, bunched, generalised,
 hybrid, and bi-intuitionistic embedding results:
@@ -592,6 +600,6 @@ theorem compiled_errata_counterexamples_summary :
     not_hyS4_toModal_sepSingleUnit,
     ⟨not_hyBBIRawDerives_sound.1, not_hyBBIRawDerives_sound.2.2.2.2.1⟩⟩
 
-end ErrataSummaryTheorem
+end DiscrepancySummaryTheorem
 
 end Papers.arxiv_2608_07203

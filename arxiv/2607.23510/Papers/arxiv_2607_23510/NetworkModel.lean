@@ -81,7 +81,7 @@ intra-cluster suffix assignment, hierarchical prefix–suffix bitstring addressi
 
 ## Source correspondence
 
-- Section II (`\label{system_model}`, Equations (1)–(7), `\label{node-cluster}`):
+- Section II (Equations (1)–(7)):
   `TwoTierQuantumNetwork`, `espNodes`, `espFinset`, `userNodes`, `userFinset`, `userSubgraph`,
   `espSubgraph`, `espNodes_union_userNodes`, `disjoint_espNodes_userNodes`,
   `espFinset_union_userFinset`, `disjoint_espFinset_userFinset`, `card_espFinset`,
@@ -91,22 +91,21 @@ intra-cluster suffix assignment, hierarchical prefix–suffix bitstring addressi
   `sum_card_clusterFinset`, `clusterUserNodes`, `clusterUserFinset`,
   `espNode_notMem_clusterUserNodes`, `clusterNodes_eq_insert_clusterUserNodes`,
   `clusterUserNodes_subset_userNodes`, `iUnion_clusterUserNodes`, `card_clusterFinset_eq_succ`.
-- Section III (`\label{problem_formulate}`, Equations (8)–(9), `\label{hier_adrress_structure}`)
-  and Section IV.B.2 (Equation (22), `\label{suffix assgnment}`):
+- Section III (Equations (8)–(9)) and Section IV.B.2 (Equation (25)):
   `intraClusterSuffix`, `intraClusterSuffix_espNode`, `intraClusterSuffix_of_mem_clusterUserNodes`,
   `hierarchicalBitAddress`, `prefixLength`, `suffixLength`, `length_hierarchicalBitAddress`,
   `cluster_eq_of_prefix_hierarchicalBitAddress`, `cluster_eq_of_hierarchicalBitAddress_prefix`,
   `cluster_eq_of_hierarchicalBitAddress_eq`, `injective_hierarchicalBitAddress`,
   `isPrefixFreeCode_hierarchicalBitAddress`.
-- Figure 1 (`\label{fig:model}`, `Network_standalone.pdf`) and Section VI
-  (`\label{numerical_example}`): `figOneGraph`, `figOneNetwork`,
+- Figure 1 (`Network_standalone.pdf`) and Section VI:
+  `figOneGraph`, `figOneNetwork`,
   `figOneNetwork_card_espFinset`, `figOneNetwork_card_userFinset`,
   `figOneNetwork_card_clusterFinset_zero`, `figOneNetwork_card_clusterFinset_one`,
   `figOneNetwork_card_clusterFinset_two`, `figOneNetwork_card_clusterUserFinset_zero`,
   `figOneNetwork_card_clusterUserFinset_one`, `figOneNetwork_card_clusterUserFinset_two`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -157,7 +156,7 @@ lemma cluster_surjective : Function.Surjective N.cluster :=
 
 /-- The set $V_{\mathrm{e}} = \{v_{\mathrm{e}, j} : j \in J\}$ of tier-2 Entanglement Service
 Provider (ESP) nodes. -/
-def espNodes : Set V := Set.range N.espNode
+@[expose] def espNodes : Set V := Set.range N.espNode
 
 /-- Definitional unfolding of `espNodes`. -/
 lemma espNodes_def : N.espNodes = Set.range N.espNode := rfl
@@ -178,7 +177,7 @@ lemma mem_espNodes_iff_eq_espNode_cluster (v : V) :
   rw [N.cluster_espNode]
 
 /-- The finite set $V_{\mathrm{e}}$ of tier-2 ESP nodes. -/
-def espFinset [DecidableEq V] : Finset V := Finset.univ.image N.espNode
+@[expose] def espFinset [DecidableEq V] : Finset V := Finset.univ.image N.espNode
 
 /-- Definitional unfolding of `espFinset`. -/
 lemma espFinset_def [DecidableEq V] : N.espFinset = Finset.univ.image N.espNode := rfl
@@ -199,7 +198,7 @@ lemma espNode_mem_espFinset [DecidableEq V] (j : J) :
   simp
 
 /-- The set $V_{\mathrm{u}} = V \setminus V_{\mathrm{e}}$ of tier-1 user nodes. -/
-def userNodes : Set V := N.espNodesᶜ
+@[expose] def userNodes : Set V := N.espNodesᶜ
 
 /-- Definitional unfolding of `userNodes`. -/
 lemma userNodes_def : N.userNodes = N.espNodesᶜ := rfl
@@ -220,7 +219,7 @@ lemma mem_userNodes_iff_ne_espNode_cluster (v : V) :
   rw [mem_userNodes_iff, mem_espNodes_iff_eq_espNode_cluster]
 
 /-- The finite set $V_{\mathrm{u}} = V \setminus V_{\mathrm{e}}$ of tier-1 user nodes. -/
-def userFinset [DecidableEq V] : Finset V := Finset.univ \ N.espFinset
+@[expose] def userFinset [DecidableEq V] : Finset V := Finset.univ \ N.espFinset
 
 /-- Definitional unfolding of `userFinset`. -/
 lemma userFinset_def [DecidableEq V] : N.userFinset = Finset.univ \ N.espFinset := rfl
@@ -237,7 +236,7 @@ lemma userFinset_def [DecidableEq V] : N.userFinset = Finset.univ \ N.espFinset 
   rw [← Finset.mem_coe, coe_userFinset]
 
 /-- The tier-1 user-node induced subgraph $G_{\mathrm{u}} = G[V_{\mathrm{u}}]$. -/
-def userSubgraph : SimpleGraph N.userNodes := N.graph.induce N.userNodes
+@[expose] def userSubgraph : SimpleGraph N.userNodes := N.graph.induce N.userNodes
 
 /-- Definitional unfolding of `userSubgraph`. -/
 lemma userSubgraph_def : N.userSubgraph = N.graph.induce N.userNodes := rfl
@@ -247,7 +246,7 @@ lemma userSubgraph_def : N.userSubgraph = N.graph.induce N.userNodes := rfl
     N.userSubgraph.Adj u v ↔ N.graph.Adj u.1 v.1 := Iff.rfl
 
 /-- The tier-2 ESP-node induced subgraph $G_{\mathrm{e}} = G[V_{\mathrm{e}}]$. -/
-def espSubgraph : SimpleGraph N.espNodes := N.graph.induce N.espNodes
+@[expose] def espSubgraph : SimpleGraph N.espNodes := N.graph.induce N.espNodes
 
 /-- Definitional unfolding of `espSubgraph`. -/
 lemma espSubgraph_def : N.espSubgraph = N.graph.induce N.espNodes := rfl
@@ -290,7 +289,7 @@ theorem card_espFinset_add_card_userFinset [DecidableEq V] :
 /-! #### Cluster partition and induced subgraphs -/
 
 /-- The set $V_j = \{v \in V : \mu(v) = j\}$ of nodes belonging to cluster $j$. -/
-def clusterNodes (j : J) : Set V := {v | N.cluster v = j}
+@[expose] def clusterNodes (j : J) : Set V := {v | N.cluster v = j}
 
 /-- Definitional unfolding of `clusterNodes`. -/
 lemma clusterNodes_def (j : J) : N.clusterNodes j = {v | N.cluster v = j} := rfl
@@ -300,7 +299,7 @@ lemma clusterNodes_def (j : J) : N.clusterNodes j = {v | N.cluster v = j} := rfl
     v ∈ N.clusterNodes j ↔ N.cluster v = j := Iff.rfl
 
 /-- The finite set $V_j$ of nodes belonging to cluster $j$. -/
-def clusterFinset [DecidableEq J] (j : J) : Finset V :=
+@[expose] def clusterFinset [DecidableEq J] (j : J) : Finset V :=
   Finset.univ.filter (fun v ↦ N.cluster v = j)
 
 /-- Definitional unfolding of `clusterFinset`. -/
@@ -319,7 +318,7 @@ lemma clusterFinset_def [DecidableEq J] (j : J) :
   simp [clusterFinset]
 
 /-- The induced subgraph $G_j = G[V_j]$ of cluster $j$. -/
-def clusterSubgraph (j : J) : SimpleGraph (N.clusterNodes j) :=
+@[expose] def clusterSubgraph (j : J) : SimpleGraph (N.clusterNodes j) :=
   N.graph.induce (N.clusterNodes j)
 
 /-- Definitional unfolding of `clusterSubgraph`. -/
@@ -368,7 +367,7 @@ theorem sum_card_clusterFinset [DecidableEq J] :
 
 /-- The set $V_{\mathrm{u}, j} = V_j \setminus \{v_{\mathrm{e}, j}\}$ of user nodes in
 cluster $j$. -/
-def clusterUserNodes (j : J) : Set V := N.clusterNodes j \ {N.espNode j}
+@[expose] def clusterUserNodes (j : J) : Set V := N.clusterNodes j \ {N.espNode j}
 
 /-- Definitional unfolding of `clusterUserNodes`. -/
 lemma clusterUserNodes_def (j : J) :
@@ -380,7 +379,7 @@ lemma clusterUserNodes_def (j : J) :
 
 /-- The finite set $V_{\mathrm{u}, j} = V_j \setminus \{v_{\mathrm{e}, j}\}$ of user nodes in
 cluster $j$. -/
-def clusterUserFinset [DecidableEq V] [DecidableEq J] (j : J) : Finset V :=
+@[expose] def clusterUserFinset [DecidableEq V] [DecidableEq J] (j : J) : Finset V :=
   (N.clusterFinset j).erase (N.espNode j)
 
 /-- Definitional unfolding of `clusterUserFinset`. -/
@@ -445,7 +444,7 @@ theorem card_clusterFinset_eq_succ [DecidableEq V] [DecidableEq J] (j : J) :
 /-- Abstract intra-cluster suffix assignment $\sigma_j(v)$: assigns the empty bitstring `[]` when
 `v` is the ESP node $v_{\mathrm{e}, \mu(v)}$ of its cluster, and `σUser v` when `v` is a user
 node. -/
-def intraClusterSuffix [DecidableEq V] (σUser : V → List Bool) (v : V) : List Bool :=
+@[expose] def intraClusterSuffix [DecidableEq V] (σUser : V → List Bool) (v : V) : List Bool :=
   if v = N.espNode (N.cluster v) then [] else σUser v
 
 /-- Definitional unfolding of `intraClusterSuffix`. -/
@@ -480,7 +479,7 @@ theorem intraClusterSuffix_of_mem_clusterUserNodes [DecidableEq V]
 /-- Hierarchical prefix–suffix bitstring address map
 $\hat{c}(v) = \kappa_{\mu(v)} \sigma(v)$ concatenating the cluster prefix `κ (N.cluster v)` and
 the intra-cluster suffix `σ v`. -/
-def hierarchicalBitAddress (κ : J → List Bool) (σ : V → List Bool) (v : V) : List Bool :=
+@[expose] def hierarchicalBitAddress (κ : J → List Bool) (σ : V → List Bool) (v : V) : List Bool :=
   κ (N.cluster v) ++ σ v
 
 /-- Definitional unfolding of `hierarchicalBitAddress`. -/
@@ -502,7 +501,7 @@ lemma hierarchicalBitAddress_espNode_intraClusterSuffix [DecidableEq V]
 end TwoTierQuantumNetwork
 
 /-- Length $\ell(\kappa_j)$ of the prefix codeword assigned to cluster $j$. -/
-def prefixLength {J : Type*} (κ : J → List Bool) (j : J) : ℕ := (κ j).length
+@[expose] def prefixLength {J : Type*} (κ : J → List Bool) (j : J) : ℕ := (κ j).length
 
 /-- Definitional unfolding of `prefixLength`. -/
 lemma prefixLength_def {J : Type*} (κ : J → List Bool) (j : J) :
@@ -513,7 +512,7 @@ lemma prefixLength_def {J : Type*} (κ : J → List Bool) (j : J) :
     prefixLength κ j = (κ j).length := rfl
 
 /-- Length $\ell(\sigma(v))$ of the suffix codeword assigned to node $v$. -/
-def suffixLength {V : Type*} (σ : V → List Bool) (v : V) : ℕ := (σ v).length
+@[expose] def suffixLength {V : Type*} (σ : V → List Bool) (v : V) : ℕ := (σ v).length
 
 /-- Definitional unfolding of `suffixLength`. -/
 lemma suffixLength_def {V : Type*} (σ : V → List Bool) (v : V) :
@@ -634,19 +633,19 @@ export TwoTierQuantumNetwork (espNodes espNodes_def mem_espNodes_iff espNode_mem
 - Cluster 1 (ESP `7`, user nodes `8, 9, 10, 11`): ESP link `(7, 8)` and user path
   `(8, 9), (8, 10), (10, 11)`;
 - Cluster 2 (ESP `12`, 0 user nodes). -/
-def figOneEdgePairs : List (Fin 13 × Fin 13) :=
+@[expose] def figOneEdgePairs : List (Fin 13 × Fin 13) :=
   [(0, 7), (0, 12), (7, 12),
    (0, 1), (1, 2), (1, 3), (2, 3), (1, 4), (1, 5), (1, 6), (5, 6),
    (7, 8), (8, 9), (8, 10), (10, 11)]
 
 /-- Physical quantum link graph `SimpleGraph (Fin 13)` of the 13-node hierarchical quantum network
 in Figure 1. -/
-def figOneGraph : SimpleGraph (Fin 13) :=
+@[expose] def figOneGraph : SimpleGraph (Fin 13) :=
   SimpleGraph.fromRel (fun u v ↦ (u, v) ∈ figOneEdgePairs)
 
 /-- ESP node assignment for the 13-node, 3-cluster network of Figure 1 and Section VI:
 cluster `0` has ESP node `0`, cluster `1` has ESP node `7`, and cluster `2` has ESP node `12`. -/
-def figOneEspNode : Fin 3 → Fin 13
+@[expose] def figOneEspNode : Fin 3 → Fin 13
   | 0 => 0
   | 1 => 7
   | 2 => 12
@@ -654,13 +653,13 @@ def figOneEspNode : Fin 3 → Fin 13
 /-- Node-cluster assignment for the 13-node, 3-cluster network of Figure 1 and Section VI:
 nodes `0..6` belong to cluster `0` (7 nodes), nodes `7..11` belong to cluster `1` (5 nodes), and
 node `12` belongs to cluster `2` (1 node). -/
-def figOneCluster (v : Fin 13) : Fin 3 :=
+@[expose] def figOneCluster (v : Fin 13) : Fin 3 :=
   if v.1 < 7 then 0 else if v.1 < 12 then 1 else 2
 
 /-- The concrete 13-node, 3-cluster two-tier hierarchical quantum network of Figure 1 and
 Section VI, with 3 ESP nodes and 10 user nodes partitioned into clusters of 6, 4, and 0 user
 nodes. -/
-def figOneNetwork : TwoTierQuantumNetwork (Fin 13) (Fin 3) where
+@[expose] def figOneNetwork : TwoTierQuantumNetwork (Fin 13) (Fin 3) where
   graph := figOneGraph
   espNode := figOneEspNode
   espNode_injective := by decide
@@ -698,5 +697,16 @@ theorem figOneNetwork_card_espFinset :
 /-- Cluster 2 in the Figure 1 network has 0 user nodes. -/
 @[simp, grind =] theorem figOneNetwork_card_clusterUserFinset_two :
     (figOneNetwork.clusterUserFinset 2).card = 0 := by decide
+
+attribute [nolint defsWithUnderscore]
+  TwoTierQuantumNetwork.graph TwoTierQuantumNetwork.espNode TwoTierQuantumNetwork.cluster
+  TwoTierQuantumNetwork.espNodes TwoTierQuantumNetwork.espFinset TwoTierQuantumNetwork.userNodes
+  TwoTierQuantumNetwork.userFinset TwoTierQuantumNetwork.userSubgraph
+  TwoTierQuantumNetwork.espSubgraph TwoTierQuantumNetwork.clusterNodes
+  TwoTierQuantumNetwork.clusterFinset TwoTierQuantumNetwork.clusterSubgraph
+  TwoTierQuantumNetwork.clusterUserNodes TwoTierQuantumNetwork.clusterUserFinset
+  TwoTierQuantumNetwork.intraClusterSuffix TwoTierQuantumNetwork.hierarchicalBitAddress
+  prefixLength suffixLength figOneEdgePairs figOneGraph figOneEspNode figOneCluster
+  figOneNetwork
 
 end Papers.arxiv_2607_23510

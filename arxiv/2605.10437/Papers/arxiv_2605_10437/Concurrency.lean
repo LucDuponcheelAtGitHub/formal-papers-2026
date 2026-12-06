@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yeonseok Lee, "Separation Logic for
-   Verifying Physical Collisions of CNC Programs", arXiv:2605.10437,
+   Verifying Physical Collisions of CNC Programs", arXiv:2605.10437v1,
    https://arxiv.org/abs/2605.10437. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Tauto
 
 This module formalizes Section 8 (Concurrency and Shared Workspaces) of Yeonseok Lee,
 *"Separation Logic for Verifying Physical Collisions of CNC Programs"*
-(`arXiv:2605.10437`, `main.tex`).
+(`arXiv:2605.10437v1`, `main.tex`).
 
 ## Main definitions
 
@@ -932,8 +932,10 @@ inductive ScenarioCRes : Type
   | resHandoff
   deriving DecidableEq, Repr
 
-/-- Tool A local workspace `V_localA = {10, 11, 12} × {10} × {0}` (Section 8.4, `main.tex:982`). -/
-def scenarioCVLocalA : Finset Voxel := {(10, 10, 0), (11, 10, 0), (12, 10, 0)}
+/-- Tool A local workspace `V_localA = {10, …, 28} × {10} × {0}` (Section 8.4, `main.tex:982`),
+contiguous with the hand-off zone `V_shared = {29, 30} × {10} × {0}` along `Y = 10, Z = 0`. -/
+def scenarioCVLocalA : Finset Voxel :=
+  (Finset.Icc (10 : ℤ) 28).image (fun x ↦ (x, 10, 0))
 
 /-- Tool B local workspace `V_localB = {50, 51, 52} × {50} × {0}` (Section 8.4, `main.tex:982`). -/
 def scenarioCVLocalB : Finset Voxel := {(50, 50, 0), (51, 50, 0), (52, 50, 0)}
@@ -963,24 +965,55 @@ def scenarioCQA : Assertion DualStatus :=
 def scenarioCQB : Assertion DualStatus :=
   sepConj (region {(52, 50, 0)} .toolB) (region (scenarioCVLocalB \ {(52, 50, 0)}) .empty)
 
-/-- Thread A Phase 1 local operation (`main.tex:997`). -/
+/-- Thread A Phase 1 local operation (`main.tex:997`), using `pathLin`. -/
 def scenarioCThreadA1 : ConcCmd DualStatus ScenarioCRes :=
-  .g01 .toolA .stock .empty {(10, 10, 0)} {(12, 10, 0)} scenarioCVLocalA
+  .g01 .toolA .stock .empty {(10, 10, 0)} {(12, 10, 0)} (pathLin (10, 10, 0) (12, 10, 0))
 
-/-- Thread B Phase 1 local operation (`main.tex:998`). -/
+/-- Thread B Phase 1 local operation (`main.tex:998`), using `pathLin`. -/
 def scenarioCThreadB1 : ConcCmd DualStatus ScenarioCRes :=
-  .g01 .toolB .stock .empty {(50, 50, 0)} {(52, 50, 0)} scenarioCVLocalB
+  .g01 .toolB .stock .empty {(50, 50, 0)} {(52, 50, 0)} (pathLin (50, 50, 0) (52, 50, 0))
 
-/-- Thread A Phase 2 entry into `V_shared` (`G01 X30`, `main.tex:1016`). -/
+/-- Thread A Phase 2 entry into `V_shared` (`G01 X30`, `main.tex:1016`), using the full
+linear Bresenham trajectory `pathLin (12, 10, 0) (30, 10, 0)`. -/
 def scenarioCEnter : ConcCmd DualStatus ScenarioCRes :=
-  .g01 .toolA .stock .empty {(12, 10, 0)} {(30, 10, 0)}
-    ({(12, 10, 0)} ∪ scenarioCVShared)
+  .g01 .toolA .stock .empty {(12, 10, 0)} {(30, 10, 0)} (pathLin (12, 10, 0) (30, 10, 0))
 
-/-- Thread A Phase 2 retraction out of `V_shared` back to `(10, 10, 0)`
-(`G00 X10`, `main.tex:1017`). -/
+/-- Thread A Phase 2 retraction out of `V_shared` back to `(10, 10, 0)` (`G00 X10`,
+`main.tex:1017`), using the full bounding-box trajectory `pathBox (30, 10, 0) (10, 10, 0)`. -/
 def scenarioCRetract : ConcCmd DualStatus ScenarioCRes :=
-  .g00 .toolA .empty {(30, 10, 0)} {(10, 10, 0)}
-    ({(10, 10, 0)} ∪ scenarioCVShared)
+  .g00 .toolA .empty {(30, 10, 0)} {(10, 10, 0)} (pathBox (30, 10, 0) (10, 10, 0))
+
+private lemma pathLin_scenarioCA1 :
+    pathLin (10, 10, 0) (12, 10, 0) = {(10, 10, 0), (11, 10, 0), (12, 10, 0)} := by
+  rw [pathLin_xAxis (by omega)]
+  decide
+
+private lemma pathLin_scenarioCB1 :
+    pathLin (50, 50, 0) (52, 50, 0) = scenarioCVLocalB := by
+  rw [pathLin_xAxis (by omega)]
+  decide
+
+private lemma pathLin_scenarioCEnter :
+    pathLin (12, 10, 0) (30, 10, 0) = (Finset.Icc (12 : ℤ) 30).image (fun x ↦ (x, 10, 0)) :=
+  pathLin_xAxis (by omega)
+
+private lemma pathBox_scenarioCRetract :
+    pathBox (30, 10, 0) (10, 10, 0) = scenarioCVLocalA ∪ scenarioCVShared := by
+  ext ⟨x, y, z⟩
+  simp only [mem_pathBox_coord_iff, scenarioCVLocalA, scenarioCVShared, Finset.mem_union,
+    Finset.mem_image, Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq]
+  constructor
+  · rintro ⟨hx1, hx2, hy1, hy2, hz1, hz2⟩
+    have hy : y = 10 := by omega
+    have hz : z = 0 := by omega
+    subst hy; subst hz
+    by_cases hx : x ≤ 28
+    · left; exact ⟨x, Finset.mem_Icc.mpr ⟨by omega, hx⟩, rfl, rfl, rfl⟩
+    · right; omega
+  · rintro (⟨a, ha, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩)
+    · rw [Finset.mem_Icc] at ha; omega
+    · omega
+    · omega
 
 /-- **Scenario C, Phase 1: Disjoint Parallel Concurrency** (Section 8.4.2, `main.tex:994-1009`):
 `{P_A ∗ P_B} C_A ∥ C_B {Q_A ∗ Q_B}` proved via the Parallel Composition Rule Eq. (15). -/
@@ -990,25 +1023,39 @@ theorem scenarioC_phase1_parallel :
       (.par scenarioCThreadA1 scenarioCThreadB1)
       (sepConj scenarioCQA scenarioCQB) := by
   have hA : ValidCSLTriple scenarioCEnv scenarioCPA scenarioCThreadA1 scenarioCQA := by
+    let pA : Finset Voxel := {(10, 10, 0), (11, 10, 0), (12, 10, 0)}
+    let remA : Finset Voxel := scenarioCVLocalA \ pA
+    have hdisjA1 : Disjoint (pA \ {(10, 10, 0)}) remA := by decide
+    have hdisjA2 : Disjoint (pA \ {(12, 10, 0)}) remA := by decide
     have h1 := csl_g01_rule scenarioCEnv DualStatus.toolA DualStatus.stock DualStatus.empty
-      (vStart := {(10, 10, 0)}) (vFinal := {(12, 10, 0)}) (vPath := scenarioCVLocalA)
-      (cStock := ∅) (cEmpty := scenarioCVLocalA \ {(10, 10, 0)})
+      (vStart := {(10, 10, 0)}) (vFinal := {(12, 10, 0)}) (vPath := pA)
+      (cStock := ∅) (cEmpty := pA \ {(10, 10, 0)})
       (by decide) (by decide) (by decide)
+    have h1f := csl_frame (R := region remA DualStatus.empty) h1
     have hpre : entails scenarioCPA
-        (sepConj (sepConj (region {(10, 10, 0)} DualStatus.toolA) (region ∅ DualStatus.stock))
-          (region (scenarioCVLocalA \ {(10, 10, 0)}) DualStatus.empty)) := by
-      simp [scenarioCPA, region_empty, sepConj_emp, entails_refl]
-    have hpost : entails
-        (sepConj (sepConj (region {(12, 10, 0)} DualStatus.toolA)
-          (region (∅ \ scenarioCVLocalA) DualStatus.stock))
-          (region (((scenarioCVLocalA \ {(10, 10, 0)}) \ {(12, 10, 0)}) ∪
-            (scenarioCVLocalA \ {(12, 10, 0)})) DualStatus.empty))
-        scenarioCQA := by
-      have hset : ((scenarioCVLocalA \ {(10, 10, 0)}) \ {(12, 10, 0)}) ∪
-          (scenarioCVLocalA \ {(12, 10, 0)}) = scenarioCVLocalA \ {(12, 10, 0)} := by decide
-      rw [Finset.empty_sdiff, region_empty, sepConj_emp, hset]
+        (sepConj
+          (sepConj (sepConj (region {(10, 10, 0)} DualStatus.toolA) (region ∅ DualStatus.stock))
+            (region (pA \ {(10, 10, 0)}) DualStatus.empty))
+          (region remA DualStatus.empty)) := by
+      have hsplit : scenarioCVLocalA \ {(10, 10, 0)} = (pA \ {(10, 10, 0)}) ∪ remA := by decide
+      rw [scenarioCPA, hsplit, region_union_of_disjoint hdisjA1, region_empty, sepConj_emp,
+        ← sepConj_assoc]
       exact entails_refl _
-    exact csl_consequence hpre h1 hpost
+    have hpost : entails
+        (sepConj
+          (sepConj (sepConj (region {(12, 10, 0)} DualStatus.toolA)
+            (region (∅ \ pA) DualStatus.stock))
+            (region (((pA \ {(10, 10, 0)}) \ {(12, 10, 0)}) ∪
+              (pA \ {(12, 10, 0)})) DualStatus.empty))
+          (region remA DualStatus.empty))
+        scenarioCQA := by
+      have hset1 : ((pA \ {(10, 10, 0)}) \ {(12, 10, 0)}) ∪ (pA \ {(12, 10, 0)}) =
+          pA \ {(12, 10, 0)} := by decide
+      have hset2 : (pA \ {(12, 10, 0)}) ∪ remA = scenarioCVLocalA \ {(12, 10, 0)} := by decide
+      rw [Finset.empty_sdiff, region_empty, sepConj_emp, hset1, sepConj_assoc,
+        ← region_union_of_disjoint hdisjA2, hset2]
+      exact entails_refl _
+    simpa only [scenarioCThreadA1, pathLin_scenarioCA1] using csl_consequence hpre h1f hpost
   have hB : ValidCSLTriple scenarioCEnv scenarioCPB scenarioCThreadB1 scenarioCQB := by
     have h1 := csl_g01_rule scenarioCEnv DualStatus.toolB DualStatus.stock DualStatus.empty
       (vStart := {(50, 50, 0)}) (vFinal := {(52, 50, 0)}) (vPath := scenarioCVLocalB)
@@ -1028,7 +1075,7 @@ theorem scenarioC_phase1_parallel :
           (scenarioCVLocalB \ {(52, 50, 0)}) = scenarioCVLocalB \ {(52, 50, 0)} := by decide
       rw [Finset.empty_sdiff, region_empty, sepConj_emp, hset]
       exact entails_refl _
-    exact csl_consequence hpre h1 hpost
+    simpa only [scenarioCThreadB1, pathLin_scenarioCB1] using csl_consequence hpre h1 hpost
   exact csl_par hA hB
 
 /-- **Scenario C, Phase 2: Sequential Hand-off via Critical Regions**
@@ -1041,57 +1088,64 @@ theorem scenarioC_phase2_handoff :
       (.withRes .resHandoff (.seq scenarioCEnter scenarioCRetract))
       scenarioCPA := by
   apply csl_withRes
+  let vEnter : Finset Voxel := (Finset.Icc (12 : ℤ) 30).image (fun x ↦ (x, 10, 0))
+  let vFrame : Finset Voxel := {(10, 10, 0), (11, 10, 0)}
   have hmid_disj : Disjoint (scenarioCVLocalA \ {(12, 10, 0)}) scenarioCVShared := by decide
-  -- Step 1: Enter `V_shared` via `G01` from `(12, 10, 0)` to `(30, 10, 0)`
+  have hdisj_pre_frame : Disjoint (vEnter \ {(12, 10, 0)}) vFrame := by decide
+  have hdisj_post_frame : Disjoint (vEnter \ {(30, 10, 0)}) vFrame := by decide
   have henter_raw := csl_g01_rule scenarioCEnv DualStatus.toolA DualStatus.stock DualStatus.empty
     (vStart := {(12, 10, 0)}) (vFinal := {(30, 10, 0)})
-    (vPath := {(12, 10, 0)} ∪ scenarioCVShared)
-    (cStock := ∅) (cEmpty := (scenarioCVLocalA \ {(12, 10, 0)}) ∪ scenarioCVShared)
+    (vPath := vEnter)
+    (cStock := ∅) (cEmpty := vEnter \ {(12, 10, 0)})
     (by decide) (by decide) (by decide)
+  have henter_framed := csl_frame (R := region vFrame DualStatus.empty) henter_raw
   have hpre_ent : entails (sepConj scenarioCQA (scenarioCEnv .resHandoff))
-      (sepConj (sepConj (region {(12, 10, 0)} DualStatus.toolA) (region ∅ DualStatus.stock))
-        (region ((scenarioCVLocalA \ {(12, 10, 0)}) ∪ scenarioCVShared) DualStatus.empty)) := by
+      (sepConj
+        (sepConj (sepConj (region {(12, 10, 0)} DualStatus.toolA) (region ∅ DualStatus.stock))
+          (region (vEnter \ {(12, 10, 0)}) DualStatus.empty))
+        (region vFrame DualStatus.empty)) := by
+    have hset : (scenarioCVLocalA \ {(12, 10, 0)}) ∪ scenarioCVShared =
+        (vEnter \ {(12, 10, 0)}) ∪ vFrame := by decide
     rw [scenarioCQA, scenarioCEnv, sepConj_assoc, ← region_union_of_disjoint hmid_disj,
-      region_empty, sepConj_emp]
+      hset, region_union_of_disjoint hdisj_pre_frame, region_empty, sepConj_emp, ← sepConj_assoc]
     exact entails_refl _
   have henter_eq :
-      ((((scenarioCVLocalA \ {(12, 10, 0)}) ∪ scenarioCVShared) \ {(30, 10, 0)}) ∪
-        (({(12, 10, 0)} ∪ scenarioCVShared) \ {(30, 10, 0)})) =
-      (scenarioCVLocalA \ {(10, 10, 0)}) ∪
-        (({(10, 10, 0)} ∪ scenarioCVShared) \ {(30, 10, 0)}) := by
-    decide
-  have hdisj_mid : Disjoint (scenarioCVLocalA \ {(10, 10, 0)})
-      (({(10, 10, 0)} ∪ scenarioCVShared) \ {(30, 10, 0)}) := by decide
+      ((vEnter \ {(12, 10, 0)}) \ {(30, 10, 0)}) ∪ (vEnter \ {(30, 10, 0)}) =
+        vEnter \ {(30, 10, 0)} := by decide
+  have henter_eq2 :
+      (vEnter \ {(30, 10, 0)}) ∪ vFrame =
+        (scenarioCVLocalA ∪ scenarioCVShared) \ {(30, 10, 0)} := by decide
   have henter : ValidCSLTriple scenarioCEnv
       (sepConj scenarioCQA (scenarioCEnv .resHandoff))
       scenarioCEnter
-      (sepConj
-        (sepConj (region {(30, 10, 0)} DualStatus.toolA)
-          (region (({(10, 10, 0)} ∪ scenarioCVShared) \ {(30, 10, 0)}) DualStatus.empty))
-        (region (scenarioCVLocalA \ {(10, 10, 0)}) DualStatus.empty)) := by
-    refine csl_consequence hpre_ent henter_raw ?_
-    rw [Finset.empty_sdiff, region_empty, sepConj_emp, henter_eq,
-      region_union_of_disjoint hdisj_mid,
-      sepConj_comm (region (scenarioCVLocalA \ {(10, 10, 0)}) _), ← sepConj_assoc]
-    exact entails_refl _
-  -- Step 2: Retract from `(30, 10, 0)` back to `(10, 10, 0)` via `G00`, restoring `RI`
+      (sepConj (region {(30, 10, 0)} DualStatus.toolA)
+        (region ((scenarioCVLocalA ∪ scenarioCVShared) \ {(30, 10, 0)}) DualStatus.empty)) := by
+    have h1 := csl_consequence hpre_ent henter_framed (by
+      rw [Finset.empty_sdiff, region_empty, sepConj_emp, henter_eq, sepConj_assoc,
+        ← region_union_of_disjoint hdisj_post_frame, henter_eq2]
+      exact entails_refl _)
+    simpa only [scenarioCEnter, pathLin_scenarioCEnter] using h1
   have hretract_loc := csl_g00_rule scenarioCEnv DualStatus.toolA DualStatus.empty
     (vStart := {(30, 10, 0)}) (vFinal := {(10, 10, 0)})
-    (vPath := {(10, 10, 0)} ∪ scenarioCVShared)
+    (vPath := scenarioCVLocalA ∪ scenarioCVShared)
     (by decide) (by decide)
-  have hretract_framed :=
-    csl_frame (R := region (scenarioCVLocalA \ {(10, 10, 0)}) DualStatus.empty) hretract_loc
+  have hretract : ValidCSLTriple scenarioCEnv
+      (sepConj (region {(30, 10, 0)} DualStatus.toolA)
+        (region ((scenarioCVLocalA ∪ scenarioCVShared) \ {(30, 10, 0)}) DualStatus.empty))
+      scenarioCRetract
+      (sepConj (region {(10, 10, 0)} DualStatus.toolA)
+        (region ((scenarioCVLocalA ∪ scenarioCVShared) \ {(10, 10, 0)}) DualStatus.empty)) := by
+    simpa only [scenarioCRetract, pathBox_scenarioCRetract] using hretract_loc
+  have hdisj_out : Disjoint (scenarioCVLocalA \ {(10, 10, 0)}) scenarioCVShared := by decide
   have hpost_ent : entails
-      (sepConj
-        (sepConj (region {(10, 10, 0)} DualStatus.toolA)
-          (region (({(10, 10, 0)} ∪ scenarioCVShared) \ {(10, 10, 0)}) DualStatus.empty))
-        (region (scenarioCVLocalA \ {(10, 10, 0)}) DualStatus.empty))
+      (sepConj (region {(10, 10, 0)} DualStatus.toolA)
+        (region ((scenarioCVLocalA ∪ scenarioCVShared) \ {(10, 10, 0)}) DualStatus.empty))
       (sepConj scenarioCPA (scenarioCEnv .resHandoff)) := by
-    have hsh : ({(10, 10, 0)} ∪ scenarioCVShared) \ {(10, 10, 0)} = scenarioCVShared := by decide
-    rw [hsh, scenarioCPA, scenarioCEnv, sepConj_assoc,
-      sepConj_comm (region scenarioCVShared DualStatus.empty), ← sepConj_assoc]
+    have hsh : (scenarioCVLocalA ∪ scenarioCVShared) \ {(10, 10, 0)} =
+        (scenarioCVLocalA \ {(10, 10, 0)}) ∪ scenarioCVShared := by decide
+    rw [hsh, region_union_of_disjoint hdisj_out, ← sepConj_assoc]
     exact entails_refl _
-  exact csl_seq henter (csl_consequence (entails_refl _) hretract_framed hpost_ent)
+  exact csl_seq henter (csl_consequence (entails_refl _) hretract hpost_ent)
 
 /-- Joint non-vacuity and full interleaving fault-freedom of Scenario C (Phase 1 parallel
 execution followed by Phase 2 shared-resource hand-off): concrete disjoint sub-heaps inhabit
@@ -1157,5 +1211,11 @@ theorem scenarioC_nonvacuous_and_adequate :
     simp [usedResources, scenarioCThreadA1, scenarioCThreadB1, scenarioCEnter, scenarioCRetract]
   exact ⟨hLoc, hPool, hLoc_sat, hdLP, hPool_sat, fun C' h' L' htr ↦
     csl_adequacy hfull hused hLoc_sat hdLP hPool_sat htr⟩
+
+attribute [nolint defsWithUnderscore]
+  concMotionUpdate ConcG00Safe ConcG01Safe usedResources Safe ValidCSLTriple resPool
+  instReprScenarioCRes instReprScenarioCRes.repr instDecidableEqScenarioCRes scenarioCVLocalA
+  scenarioCVLocalB scenarioCVShared scenarioCEnv scenarioCPA scenarioCPB scenarioCQA scenarioCQB
+  scenarioCThreadA1 scenarioCThreadB1 scenarioCEnter scenarioCRetract
 
 end Papers.arxiv_2605_10437

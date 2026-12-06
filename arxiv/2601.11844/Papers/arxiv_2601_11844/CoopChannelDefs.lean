@@ -42,9 +42,9 @@ tradeoff bounds.
 In `isit2026_ver7.tex` (`arXiv:2601.11844v1`):
 - Section II-A (lines 215–239): `CoopBlockCode`, `IsAchievableCoopRateTuple`,
   `achievableCoopRates`, `sdof`.
-- Section III, `\eqref{eqn:achievable}` (lines 257–270) and `\eqref{eqn:split_converse}`
-  (lines 309–328): `achievableNDTBound`, `nonCoopConverseNDTBound`,
-  `NonCoopMapReduceShuffleCode`, `IsAchievableNonCoopNDT`, `nonCoopCombinatorialNDT`.
+- Section III, Eq. (12) (lines 257–270) and Eq. (13) (lines 309–328): `achievableNDTBound`,
+  `nonCoopConverseNDTBound`, `NonCoopMapReduceShuffleCode`, `IsAchievableNonCoopNDT`,
+  `nonCoopCombinatorialNDT`.
 - Section V (lines 766–785): `NonCoopSubIvaCode`, `IsAchievableNonCoopRateTuple`,
   `achievableNonCoopRates`, `nonCoopSDoF`.
 
@@ -136,8 +136,7 @@ lemma CoopBlockCode.txSignal_apply {K r n : ℕ} {L : CoopMsgIdx K r → ℕ}
     (code : CoopBlockCode K r n L)
     (ω : (∀ m : CoopMsgIdx K r, Fin (L m)) × ChannelRealization K n × (Fin n → Fin K → ℂ))
     (u : Fin K) :
-    code.txSignal ω u = code.enc u (fun m ↦ ω.1 m.1) ω.2.1 := by
-  rfl
+    code.txSignal ω u = code.enc u (fun m ↦ ω.1 m.1) ω.2.1 := by rfl
 
 /-- Received signal $\mathbf{Y}_k(\omega)$ of a cooperative block code. -/
 def CoopBlockCode.rxSignal {K r n : ℕ} {L : CoopMsgIdx K r → ℕ}
@@ -151,8 +150,7 @@ lemma CoopBlockCode.rxSignal_apply {K r n : ℕ} {L : CoopMsgIdx K r → ℕ}
     (code : CoopBlockCode K r n L)
     (ω : (∀ m : CoopMsgIdx K r, Fin (L m)) × ChannelRealization K n × (Fin n → Fin K → ℂ))
     (k : Fin K) :
-    code.rxSignal ω k = channelOutput (code.txSignal ω) ω.2.1 ω.2.2 k := by
-  rfl
+    code.rxSignal ω k = channelOutput (code.txSignal ω) ω.2.1 ω.2.2 k := by rfl
 
 /-- Average per-node power constraint for a cooperative block code. -/
 def CoopBlockCode.SatisfiesPower {K r n : ℕ} {L : CoopMsgIdx K r → ℕ}
@@ -170,8 +168,7 @@ lemma CoopBlockCode.satisfiesPower_iff {K r n : ℕ} {L : CoopMsgIdx K r → ℕ
         Integrable (fun ω ↦ ‖code.txSignal ω u t‖ ^ 2) (coopSampleMeasure n L hL μ)) ∧
       ∀ u : Fin K,
         (∑ t : Fin n, ∫ ω, ‖code.txSignal ω u t‖ ^ 2 ∂coopSampleMeasure n L hL μ) ≤
-          (n : ℝ) * P := by
-  rfl
+          (n : ℝ) * P := by rfl
 
 /-- Joint decoding error probability $\Pr[\exists m, \hat{a}_m \neq a_m]$ for a cooperative block
 code. -/
@@ -185,8 +182,7 @@ lemma CoopBlockCode.errorProb_def {K r n : ℕ} {L : CoopMsgIdx K r → ℕ}
     (code : CoopBlockCode K r n L) (hL : ∀ m, 1 ≤ L m) (μ : Measure ℝ) :
     code.errorProb hL μ = (coopSampleMeasure n L hL μ).real
       {ω | ∃ m : CoopMsgIdx K r,
-        code.dec m (fun m' ↦ ω.1 m'.1) (code.rxSignal ω m.1.1) ω.2.1 ≠ ω.1 m} := by
-  rfl
+        code.dec m (fun m' ↦ ω.1 m'.1) (code.rxSignal ω m.1.1) ω.2.1 ≠ ω.1 m} := by rfl
 
 /-- Operational achievability of a rate tuple $\mathbf{R} \in \mathcal{C}(\mathsf{P})$ in the
 $\mathsf{r}$-fold cooperative wireless channel under power constraint `P`. -/
@@ -313,8 +309,7 @@ lemma NonCoopSubIvaCode.txSignal_apply {K r n : ℕ} {L : SubIvaIdx K r → ℕ}
     (code : NonCoopSubIvaCode K r n L)
     (ω : (∀ a : SubIvaIdx K r, Fin (L a)) × ChannelRealization K n × (Fin n → Fin K → ℂ))
     (t : Fin K) :
-    code.txSignal ω t = code.enc t (fun a ↦ ω.1 a.1) ω.2.1 := by
-  rfl
+    code.txSignal ω t = code.enc t (fun a ↦ ω.1 a.1) ω.2.1 := by rfl
 
 /-- Received signal $\mathbf{Y}_q(\omega)$ under a non-cooperative sub-IVA block code. -/
 def NonCoopSubIvaCode.rxSignal {K r n : ℕ} {L : SubIvaIdx K r → ℕ}
@@ -328,8 +323,7 @@ lemma NonCoopSubIvaCode.rxSignal_apply {K r n : ℕ} {L : SubIvaIdx K r → ℕ}
     (code : NonCoopSubIvaCode K r n L)
     (ω : (∀ a : SubIvaIdx K r, Fin (L a)) × ChannelRealization K n × (Fin n → Fin K → ℂ))
     (q : Fin K) :
-    code.rxSignal ω q = channelOutput (code.txSignal ω) ω.2.1 ω.2.2 q := by
-  rfl
+    code.rxSignal ω q = channelOutput (code.txSignal ω) ω.2.1 ω.2.2 q := by rfl
 
 /-- Average per-node power constraint for a non-cooperative sub-IVA block code. -/
 def NonCoopSubIvaCode.SatisfiesPower {K r n : ℕ} {L : SubIvaIdx K r → ℕ}
@@ -347,8 +341,7 @@ lemma NonCoopSubIvaCode.satisfiesPower_iff {K r n : ℕ} {L : SubIvaIdx K r → 
         Integrable (fun ω ↦ ‖code.txSignal ω t s‖ ^ 2) (nonCoopSampleMeasure n L hL μ)) ∧
       ∀ t : Fin K,
         (∑ s : Fin n, ∫ ω, ‖code.txSignal ω t s‖ ^ 2 ∂nonCoopSampleMeasure n L hL μ) ≤
-          (n : ℝ) * P := by
-  rfl
+          (n : ℝ) * P := by rfl
 
 /-- Joint decoding error probability
 $\Pr[\exists a \in \mathcal{V}_{\mathrm{total}}, \hat{a} \neq a]$ for a non-cooperative sub-IVA
@@ -363,8 +356,7 @@ lemma NonCoopSubIvaCode.errorProb_def {K r n : ℕ} {L : SubIvaIdx K r → ℕ}
     (code : NonCoopSubIvaCode K r n L) (hL : ∀ a, 1 ≤ L a) (μ : Measure ℝ) :
     code.errorProb hL μ = (nonCoopSampleMeasure n L hL μ).real
       {ω | ∃ a : SubIvaIdx K r,
-        code.dec a (fun a' ↦ ω.1 a'.1) (code.rxSignal ω a.1.1) ω.2.1 ≠ ω.1 a} := by
-  rfl
+        code.dec a (fun a' ↦ ω.1 a'.1) (code.rxSignal ω a.1.1) ω.2.1 ≠ ω.1 a} := by rfl
 
 /-- Operational achievability of a non-cooperative sub-IVA rate tuple
 $(R_a)_{a \in \mathcal{V}_{\mathrm{total}}}$ under power constraint `P`. -/
@@ -481,8 +473,7 @@ def NonCoopMapReduceShuffleCode.toMapReduceShuffleCode {K r B A_sub n : ℕ}
 @[simp]
 lemma NonCoopMapReduceShuffleCode.toMapReduceShuffleCode_dec {K r B A_sub n : ℕ}
     (code : NonCoopMapReduceShuffleCode K r B A_sub n) :
-    code.toMapReduceShuffleCode.dec = code.dec := by
-  rfl
+    code.toMapReduceShuffleCode.dec = code.dec := by rfl
 
 @[simp]
 lemma NonCoopMapReduceShuffleCode.toMapReduceShuffleCode_enc {K r B A_sub n : ℕ}

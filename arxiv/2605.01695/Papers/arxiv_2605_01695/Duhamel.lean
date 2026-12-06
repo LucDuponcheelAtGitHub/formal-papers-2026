@@ -44,8 +44,8 @@ Formalizes Section 2.2 of `arXiv:2605.01695`:
 ## Source correspondence
 
 * `main_v2.tex` (`arXiv:2605.01695`, Section 2.2):
-  - `\eqref{eq:duhamel}`: `inertial_vel_eq_duhamel`.
-  - `\eqref{eq:duhamel-theta}`: `inertial_pos_eq_duhamel`.
+  - Eq. (16): `inertial_vel_eq_duhamel`.
+  - Eq. (17): `inertial_pos_eq_duhamel`.
   - Lemma 2.5: `speed_limit_vel`,
     `speed_limit_partialOrderParam_sin`, `speed_limit_orderParam_sin`.
   - Lemma 2.6: `order_lowering_partial`, `order_lowering_full`.
@@ -56,7 +56,7 @@ Formalizes Section 2.2 of `arXiv:2605.01695`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 

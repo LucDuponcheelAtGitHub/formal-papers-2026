@@ -414,13 +414,25 @@ theorem opAL2_inner_drMode (n : ℕ) (u : (opAL2 erratum3Params).domain) :
   have hd2 : deriv (deriv (drMode 1 zero_lt_one n)) =
       fun x ↦ -(drFreq 1 zero_lt_one n ^ 2) * drMode 1 zero_lt_one n x :=
     funext fun x ↦ (hasDerivAt_deriv_drMode 1 zero_lt_one n x).deriv
+  have hd1_eq : Set.EqOn (derivWithin (drMode 1 zero_lt_one n) (Icc 0 1))
+      (deriv (drMode 1 zero_lt_one n)) (Icc 0 1) := fun x hx ↦
+    ((hasDerivAt_drMode 1 zero_lt_one n x).hasDerivWithinAt.derivWithin
+      (uniqueDiffOn_Icc zero_lt_one x hx)).trans (hasDerivAt_drMode 1 zero_lt_one n x).deriv.symm
+  have hd2_eq : Set.EqOn (derivWithin (derivWithin (drMode 1 zero_lt_one n) (Icc 0 1)) (Icc 0 1))
+      (deriv (deriv (drMode 1 zero_lt_one n))) (Icc 0 1) := fun x hx ↦
+    (((hasDerivAt_deriv_drMode 1 zero_lt_one n x).hasDerivWithinAt.congr
+      (fun _ hy ↦ hd1_eq hy) (hd1_eq hx)).derivWithin
+      (uniqueDiffOn_Icc zero_lt_one x hx)).trans
+      (hasDerivAt_deriv_drMode 1 zero_lt_one n x).deriv.symm
   have hψ : InScalarDROperatorDomain P1 (drMode 1 zero_lt_one n) :=
-    ⟨fun x ↦ (hasDerivAt_drMode 1 zero_lt_one n x).differentiableAt,
-     fun x ↦ (hasDerivAt_deriv_drMode 1 zero_lt_one n x).differentiableAt,
-     by rw [hd2]; exact (continuous_const.mul (continuous_drMode 1 zero_lt_one n)).continuousOn,
-     by simp [drMode_def], by rw [drMode_deriv_one]⟩
-  obtain ⟨ψDR, hψ_val, hψ_form⟩ := exists_weakSol_of_mem_opOfForm_domain valDRL denseRange_valDRL
-    (isCoercive_formRef P1 zero_le_one)
+    ⟨fun x _ ↦ (hasDerivAt_drMode 1 zero_lt_one n x).differentiableAt.differentiableWithinAt,
+     (show DifferentiableOn ℝ (deriv (drMode 1 zero_lt_one n)) (Icc 0 1) from
+       fun x _ ↦ (hasDerivAt_deriv_drMode 1 zero_lt_one n x).differentiableAt.differentiableWithinAt
+       ).congr hd1_eq,
+     ((continuous_const.mul (continuous_drMode 1 zero_lt_one n)).continuousOn.congr
+       fun x hx ↦ (hd2_eq hx).trans (congrFun hd2 x)),
+     by simp [drMode_def], by rw [hd1_eq ⟨zero_le_one, le_rfl⟩, drMode_deriv_one]⟩
+  obtain ⟨ψDR, hψ_val, hψ_form⟩ := exists_vdr_of_mem_opRefL2_domain P1
     ⟨toScalarL2 (drMode 1 zero_lt_one n), hψ.mem_opRefL2_domain P1⟩
   have hψ_op : opRefL2 P1 ⟨toScalarL2 (drMode 1 zero_lt_one n), hψ.mem_opRefL2_domain P1⟩ =
       (-drEigVal 1 zero_lt_one n) • toScalarL2 (drMode 1 zero_lt_one n) := by
@@ -428,14 +440,11 @@ theorem opAL2_inner_drMode (n : ℕ) (u : (opAL2 erratum3Params).domain) :
       ← toScalarL2_smul _ (continuous_drMode 1 zero_lt_one n).continuousOn]
     exact congrArg toScalarL2 (funext fun x ↦ by
       dsimp only [P1]; rw [drEigVal_def]; ring)
-  have hform (v : V_DR) : ⟪gradDRL v, gradDRL ψDR⟫_ℝ +
+  have hform (v : VDR) : ⟪gradDRL v, gradDRL ψDR⟫_ℝ +
       2 * ⟪valDRL v, toScalarL2 (drMode 1 zero_lt_one n)⟫_ℝ + evalOneDRL ψDR * evalOneDRL v =
       ⟪valDRL v, toScalarL2 (drMode 1 zero_lt_one n)⟫_ℝ +
         drEigVal 1 zero_lt_one n * ⟪valDRL v, toScalarL2 (drMode 1 zero_lt_one n)⟫_ℝ := by
     have h := hψ_form v
-    change ((formRef P1 1) ψDR) v = ⟪toScalarL2 (drMode 1 zero_lt_one n) -
-      opRefL2 P1 ⟨toScalarL2 (drMode 1 zero_lt_one n), hψ.mem_opRefL2_domain P1⟩,
-      valDRL v⟫_ℝ at h
     rw [hψ_op, formRef_apply, hψ_val, inner_sub_left, inner_smul_left, conj_trivial,
       real_inner_comm (gradDRL v), real_inner_comm (valDRL v)] at h
     dsimp only [P1] at h; linarith
@@ -444,7 +453,8 @@ theorem opAL2_inner_drMode (n : ℕ) (u : (opAL2 erratum3Params).domain) :
   have hw := hweak (WithLp.toLp 2 (fun _ ↦ ψDR))
   rw [formA_apply, PiLp.inner_apply] at hw
   simp only [Fin.sum_univ_two, PiLp.sub_apply, stateValL_apply, hψ_val,
-    show prevAgent (0 : Fin 2) = 1 from rfl, show prevAgent (1 : Fin 2) = 0 from rfl,
+    show prevAgent (0 : Fin 2) = 1 by rw [prevAgent_def]; decide,
+    show prevAgent (1 : Fin 2) = 0 by rw [prevAgent_def]; decide,
     show erratum3Params.α = 1 from rfl, show erratum3Params.lam = 1 from rfl,
     show erratum3Params.l = 2 from rfl, show erratum3Params.k 0 = 1 from rfl,
     show erratum3Params.k 1 = 1 from rfl, one_mul, inner_sub_left] at hw
@@ -460,11 +470,24 @@ theorem opRefL2_inner_drMode (n : ℕ) (u : (opRefL2 erratum3Params).domain) :
   have hd2 : deriv (deriv (drMode 2 two_pos n)) =
       fun x ↦ -(drFreq 2 two_pos n ^ 2) * drMode 2 two_pos n x :=
     funext fun x ↦ (hasDerivAt_deriv_drMode 2 two_pos n x).deriv
+  have hd1_eq : Set.EqOn (derivWithin (drMode 2 two_pos n) (Icc 0 1))
+      (deriv (drMode 2 two_pos n)) (Icc 0 1) := fun x hx ↦
+    ((hasDerivAt_drMode 2 two_pos n x).hasDerivWithinAt.derivWithin
+      (uniqueDiffOn_Icc zero_lt_one x hx)).trans (hasDerivAt_drMode 2 two_pos n x).deriv.symm
+  have hd2_eq : Set.EqOn (derivWithin (derivWithin (drMode 2 two_pos n) (Icc 0 1)) (Icc 0 1))
+      (deriv (deriv (drMode 2 two_pos n))) (Icc 0 1) := fun x hx ↦
+    (((hasDerivAt_deriv_drMode 2 two_pos n x).hasDerivWithinAt.congr
+      (fun _ hy ↦ hd1_eq hy) (hd1_eq hx)).derivWithin
+      (uniqueDiffOn_Icc zero_lt_one x hx)).trans
+      (hasDerivAt_deriv_drMode 2 two_pos n x).deriv.symm
   have hψ : InScalarDROperatorDomain erratum3Params (drMode 2 two_pos n) :=
-    ⟨fun x ↦ (hasDerivAt_drMode 2 two_pos n x).differentiableAt,
-     fun x ↦ (hasDerivAt_deriv_drMode 2 two_pos n x).differentiableAt,
-     by rw [hd2]; exact (continuous_const.mul (continuous_drMode 2 two_pos n)).continuousOn,
-     by simp [drMode_def], by rw [drMode_deriv_one]; rfl⟩
+    ⟨fun x _ ↦ (hasDerivAt_drMode 2 two_pos n x).differentiableAt.differentiableWithinAt,
+     (show DifferentiableOn ℝ (deriv (drMode 2 two_pos n)) (Icc 0 1) from
+       fun x _ ↦ (hasDerivAt_deriv_drMode 2 two_pos n x).differentiableAt.differentiableWithinAt
+       ).congr hd1_eq,
+     ((continuous_const.mul (continuous_drMode 2 two_pos n)).continuousOn.congr
+       fun x hx ↦ (hd2_eq hx).trans (congrFun hd2 x)),
+     by simp [drMode_def], by rw [hd1_eq ⟨zero_le_one, le_rfl⟩, drMode_deriv_one]; rfl⟩
   let φ : ScalarL2 := toScalarL2 (drMode 2 two_pos n)
   have hφ_dom : φ ∈ (opRefL2 erratum3Params).domain := hψ.mem_opRefL2_domain erratum3Params
   have hψ_op : opRefL2 erratum3Params ⟨φ, hφ_dom⟩ = (-drEigVal 2 two_pos n) • φ := by
@@ -472,15 +495,9 @@ theorem opRefL2_inner_drMode (n : ℕ) (u : (opRefL2 erratum3Params).domain) :
       ← toScalarL2_smul _ (continuous_drMode 2 two_pos n).continuousOn]
     exact congrArg toScalarL2 (funext fun x ↦ by
       dsimp only [erratum3Params]; rw [drEigVal_def]; ring)
-  obtain ⟨uDR, huDR, hu_weak⟩ := exists_weakSol_of_mem_opOfForm_domain valDRL denseRange_valDRL
-    (isCoercive_formRef erratum3Params zero_le_one) u
-  obtain ⟨ψDR, hψDR, hψ_weak⟩ := exists_weakSol_of_mem_opOfForm_domain valDRL denseRange_valDRL
-    (isCoercive_formRef erratum3Params zero_le_one) ⟨φ, hφ_dom⟩
+  obtain ⟨uDR, huDR, hu_weak⟩ := exists_vdr_of_mem_opRefL2_domain erratum3Params u
+  obtain ⟨ψDR, hψDR, hψ_weak⟩ := exists_vdr_of_mem_opRefL2_domain erratum3Params ⟨φ, hφ_dom⟩
   have huw := hu_weak ψDR; have hψw := hψ_weak uDR
-  change formRef erratum3Params 1 uDR ψDR =
-    ⟪(u : ScalarL2) - opRefL2 erratum3Params u, valDRL ψDR⟫_ℝ at huw
-  change formRef erratum3Params 1 ψDR uDR =
-    ⟪φ - opRefL2 erratum3Params ⟨φ, hφ_dom⟩, valDRL uDR⟫_ℝ at hψw
   have hsym : formRef erratum3Params 1 uDR ψDR = formRef erratum3Params 1 ψDR uDR := by
     simp only [formRef_apply, real_inner_comm (gradDRL uDR),
       real_inner_comm (valDRL uDR), mul_comm (evalOneDRL uDR) (evalOneDRL ψDR)]
@@ -773,6 +790,9 @@ theorem inner_erratum3Forcing_drMode1 (k : ℕ) (s : ℝ) :
           funext fun _ ↦ erratum3Forcing_eq_zero hex]
         exact Lp.ext ((toScalarL2_ae_eq continuousOn_const).trans (Lp.coeFn_zero _ _ _).symm)
       rw [hz, inner_zero_left]
+
+attribute [nolint defsWithUnderscore]
+  erratum3Params drFreq drEigVal drNorm drMode erratum3Subseq tentBump erratum3Forcing
 
 end Papers.arxiv_2605_19992
 end

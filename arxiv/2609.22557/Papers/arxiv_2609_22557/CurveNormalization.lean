@@ -1272,7 +1272,7 @@ theorem isRationalPoint_iff (Q : CodimensionOnePoint X) :
     IsRationalPoint k X Q ↔ pointDegree k X Q = 1 := by rw [isRationalPoint_def]
 
 /-- The canonical `k`-algebra isomorphism `k ≃ₐ[k] L` for a degree-`1` field extension `L / k`. -/
-def algEquiv_of_finrank_eq_one {L : Type u} [Field L] [Algebra k L]
+def algEquivOfFinrankEqOne {L : Type u} [Field L] [Algebra k L]
     (h1 : Module.finrank k L = 1) : k ≃ₐ[k] L := by
   have : Module.Finite k L := Module.finite_of_finrank_pos (by omega)
   have hinj : Function.Injective (Algebra.linearMap k L) :=
@@ -1301,7 +1301,7 @@ def sectionEquivRationalPoint [X.IsCurveOver k] :
           exact ((AlgEquiv.ofBijective φ ⟨RingHom.injective φ.toRingHom,
             fun c ↦ ⟨algebraMap k _ c,
               φ.commutes c⟩⟩).toLinearEquiv.finrank_eq).trans (Module.finrank_self k)⟩
-      invFun := fun ⟨Q, hQ⟩ ↦ ⟨(Q : X), (algEquiv_of_finrank_eq_one (k := k) (by
+      invFun := fun ⟨Q, hQ⟩ ↦ ⟨(Q : X), (algEquivOfFinrankEqOne (k := k) (by
         simpa [pointDegree_def, Scheme.residueDegree_over_eq_finrank] using hQ)).symm.toAlgHom⟩
       left_inv := fun ⟨p, φ⟩ ↦ Sigma.ext rfl (heq_of_eq (AlgHom.ext fun x ↦ by
         obtain ⟨c, rfl⟩ : ∃ c : k, algebraMap k (X.residueField p) c = x :=
@@ -1347,4 +1347,11 @@ theorem rationalBranchCount_def [X.IsCurveOver k] (Q : CodimensionOnePoint X) :
 end SingularityDegreeAndRationalPoints
 
 
+attribute [nolint defsWithUnderscore] curveNormalization curveNormalizationHom
+  curveNormalizationIso instCurveNormalizationOver curveNormalizationFunctionFieldEquiv
+  normalizationEquivPlace localSubring stalkEquivLocalSubring integralClosureLocal branches
+  isoCurveNormalizationOfRegularFiniteBirational branchesEquivFiberOfRegularFiniteBirational
+  IsUnibranch singularityDegree singularLocus totalSingularityDegree geometricGenus
+  arithmeticGenus pointDegree IsRationalPoint algEquivOfFinrankEqOne sectionEquivRationalPoint
+  rationalBranchCount
 end Papers.arxiv_2609_22557

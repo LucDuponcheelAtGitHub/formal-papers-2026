@@ -42,8 +42,8 @@ and the first-order induced dipole moment for hydrogen in a linearly polarized l
 del Valle, Bergold, and Kropielnicka (`arXiv:2604.14812v2`, `TDLPT-revised_v2.tex`,
 Section 4.2.1, lines 886--932 and lines 1016--1024):
 
-* Conjugated radial operator `T_op`, exact conjugation identity `hydrogenRadialOp1_conj`, and
-  iterated series coefficients `T_iter 0` through `T_iter 7`.
+* Conjugated radial operator `tOp`, exact conjugation identity `hydrogenRadialOp1_conj`, and
+  iterated series coefficients `tIter 0` through `tIter 7`.
 * Resummed large-`r` kernel `resummedH`, two-term asymptotic `1 + τ / r + O(r⁻²)`, uniform and
   pointwise `O(r⁻⁸)` resummation estimates `large_r_resummation_uniform_bound` and
   `large_r_resummation_isBigO`, `r → ∞` vanishing `phi11Series8_tendsto_zero` and
@@ -62,27 +62,27 @@ open scoped BigOperators Interval Topology
 
 section ConjugatedOperatorAndIterates
 
-/-- Conjugated large-`r` radial operator `T_op w(r) = w'(r) + w(r)/r - (2/r) w'(r) - (1/2) w''(r)`
-satisfying `hydrogenRadialOp1 (r² e⁻ʳ w) = r² e⁻ʳ T_op w`. -/
-noncomputable def T_op (w : ℝ → ℂ) (r : ℝ) : ℂ :=
+/-- Conjugated large-`r` radial operator `tOp w(r) = w'(r) + w(r)/r - (2/r) w'(r) - (1/2) w''(r)`
+satisfying `hydrogenRadialOp1 (r² e⁻ʳ w) = r² e⁻ʳ tOp w`. -/
+noncomputable def tOp (w : ℝ → ℂ) (r : ℝ) : ℂ :=
   deriv w r + w r / (r : ℂ) - (2 / (r : ℂ)) * deriv w r - (1 / 2 : ℂ) * deriv (deriv w) r
 
 theorem T_op_def :
-    T_op = fun (w : ℝ → ℂ) (r : ℝ) ↦
+    tOp = fun (w : ℝ → ℂ) (r : ℝ) ↦
       deriv w r + w r / (r : ℂ) - (2 / (r : ℂ)) * deriv w r -
         (1 / 2 : ℂ) * deriv (deriv w) r :=
   (rfl)
 
 @[simp]
 theorem T_op_apply (w : ℝ → ℂ) (r : ℝ) :
-    T_op w r =
+    tOp w r =
       deriv w r + w r / (r : ℂ) - (2 / (r : ℂ)) * deriv w r -
         (1 / 2 : ℂ) * deriv (deriv w) r :=
   (rfl)
 
-/-- `T_op` depends only on the germ of `w` in a neighborhood of `r`. -/
+/-- `tOp` depends only on the germ of `w` in a neighborhood of `r`. -/
 theorem T_op_congr_eventuallyEq {w₁ w₂ : ℝ → ℂ} {r : ℝ} (h : w₁ =ᶠ[nhds r] w₂) :
-    T_op w₁ r = T_op w₂ r := by
+    tOp w₁ r = tOp w₂ r := by
   have h1 : deriv w₁ r = deriv w₂ r := h.deriv_eq
   have h2 : deriv (deriv w₁) r = deriv (deriv w₂) r := by
     refine Filter.EventuallyEq.deriv_eq ?_
@@ -102,7 +102,7 @@ private lemma differentiableAt_deriv_of_contDiffAt_two_real {w : ℝ → ℂ} {r
 
 private lemma T_op_add {w₁ w₂ : ℝ → ℂ} {r : ℝ}
     (hw₁ : ContDiffAt ℝ 2 w₁ r) (hw₂ : ContDiffAt ℝ 2 w₂ r) :
-    T_op (fun s ↦ w₁ s + w₂ s) r = T_op w₁ r + T_op w₂ r := by
+    tOp (fun s ↦ w₁ s + w₂ s) r = tOp w₁ r + tOp w₂ r := by
   have h1 := differentiableAt_of_contDiffAt_two_real hw₁
   have h2 := differentiableAt_of_contDiffAt_two_real hw₂
   have hd1 := differentiableAt_deriv_of_contDiffAt_two_real hw₁
@@ -119,7 +119,7 @@ private lemma T_op_add {w₁ w₂ : ℝ → ℂ} {r : ℝ}
   ring
 
 private lemma T_op_const_mul (c : ℂ) {w : ℝ → ℂ} {r : ℝ} :
-    T_op (fun s ↦ c * w s) r = c * T_op w r := by
+    tOp (fun s ↦ c * w s) r = c * tOp w r := by
   have hev : deriv (fun u ↦ c * w u) = fun s ↦ c * deriv w s :=
     funext fun _ ↦ deriv_const_mul_field c
   have hd2 : deriv (deriv (fun u ↦ c * w u)) r = c * deriv (deriv w) r := by
@@ -127,11 +127,11 @@ private lemma T_op_const_mul (c : ℂ) {w : ℝ → ℂ} {r : ℝ} :
   simp only [T_op_apply, deriv_const_mul_field c, hd2]
   ring
 
-/-- Conjugation identity `hydrogenRadialOp1 (r² e⁻ʳ w) = r² e⁻ʳ T_op w` for `C²` functions on
+/-- Conjugation identity `hydrogenRadialOp1 (r² e⁻ʳ w) = r² e⁻ʳ tOp w` for `C²` functions on
 `0 < r`. -/
 theorem hydrogenRadialOp1_conj {w : ℝ → ℂ} {r : ℝ} (hr : 0 < r) (hw : ContDiffAt ℝ 2 w r) :
     hydrogenRadialOp1 (fun r' ↦ (((r' ^ 2 * Real.exp (-r') : ℝ) : ℂ)) * w r') r =
-      (((r ^ 2 * Real.exp (-r) : ℝ) : ℂ)) * T_op w r := by
+      (((r ^ 2 * Real.exp (-r) : ℝ) : ℂ)) * tOp w r := by
   let k : ℝ → ℂ := fun r' ↦ ((r' ^ 2 * Real.exp (-r') : ℝ) : ℂ)
   let k1 : ℝ → ℂ := fun r' ↦ (((2 * r' - r' ^ 2) * Real.exp (-r') : ℝ) : ℂ)
   let k2 : ℝ → ℂ := fun r' ↦ (((2 - 4 * r' + r' ^ 2) * Real.exp (-r') : ℝ) : ℂ)
@@ -160,7 +160,7 @@ theorem hydrogenRadialOp1_conj {w : ℝ → ℂ} {r : ℝ} (hr : 0 < r) (hw : Co
         (k2 r * w r + k1 r * deriv w r + (k1 r * deriv w r + k r * deriv (deriv w) r)) r :=
       (hk1_deriv.mul hw1.hasDerivAt).add ((hk_deriv r).mul hw2.hasDerivAt)
     rw [hf1_ev.deriv_eq, hprod.deriv]; ring
-  change hydrogenRadialOp1 (fun r' ↦ k r' * w r') r = k r * T_op w r
+  change hydrogenRadialOp1 (fun r' ↦ k r' * w r') r = k r * tOp w r
   rw [hydrogenRadialOp1_apply, hf2, T_op_apply]
   have hrc : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr.ne'
   dsimp only [k, k1, k2]
@@ -168,18 +168,18 @@ theorem hydrogenRadialOp1_conj {w : ℝ → ℂ} {r : ℝ} (hr : 0 < r) (hw : Co
   field_simp [hrc]
   ring
 
-/-- `k`-th iterate `T_op^[k] (fun _ ↦ 1)` appearing in the large-`r` semigroup series. -/
-noncomputable def T_iter (k : ℕ) : ℝ → ℂ :=
-  Nat.iterate T_op k (fun _ ↦ 1)
+/-- `k`-th iterate `tOp^[k] (fun _ ↦ 1)` appearing in the large-`r` semigroup series. -/
+noncomputable def tIter (k : ℕ) : ℝ → ℂ :=
+  Nat.iterate tOp k (fun _ ↦ 1)
 
-theorem T_iter_zero : T_iter 0 = fun _ ↦ 1 :=
+theorem T_iter_zero : tIter 0 = fun _ ↦ 1 :=
   (rfl)
 
-theorem T_iter_succ (k : ℕ) : T_iter (k + 1) = T_op (T_iter k) :=
-  Function.iterate_succ_apply' T_op k (fun _ ↦ 1)
+theorem T_iter_succ (k : ℕ) : tIter (k + 1) = tOp (tIter k) :=
+  Function.iterate_succ_apply' tOp k (fun _ ↦ 1)
 
 @[simp]
-theorem T_iter_zero_apply (r : ℝ) : T_iter 0 r = 1 :=
+theorem T_iter_zero_apply (r : ℝ) : tIter 0 r = 1 :=
   (rfl)
 
 private noncomputable def invPow (m : ℕ) (r : ℝ) : ℂ :=
@@ -216,7 +216,7 @@ private lemma hasDerivAt_invPow (m : ℕ) {r : ℝ} (hr : r ≠ 0) :
     ring
 
 private lemma T_op_invPow (m : ℕ) {r : ℝ} (hr : r ≠ 0) :
-    T_op (invPow m) r =
+    tOp (invPow m) r =
       -(((m : ℂ) - 1) * invPow (m + 1) r) -
         ((m : ℂ) * ((m : ℂ) - 3) / 2) * invPow (m + 2) r := by
   have hd1 : deriv (invPow m) r = -(m : ℂ) * invPow (m + 1) r :=
@@ -234,63 +234,63 @@ private lemma T_op_invPow (m : ℕ) {r : ℝ} (hr : r ≠ 0) :
   field_simp [hrc]
   ring
 
-private lemma T_iter_one_invPow {r : ℝ} (hr : r ≠ 0) : T_iter 1 r = invPow 1 r := by
+private lemma T_iter_one_invPow {r : ℝ} (hr : r ≠ 0) : tIter 1 r = invPow 1 r := by
   have h0 : (fun _ : ℝ ↦ (1 : ℂ)) = invPow 0 := funext fun s ↦ (invPow_zero s).symm
   rw [T_iter_succ, T_iter_zero, h0, T_op_invPow 0 hr]; simp [invPow]
 
-/-- Explicit closed form `T_iter 1 r = 1 / r` for `r ≠ 0`. -/
-theorem T_iter_one {r : ℝ} (hr : r ≠ 0) : T_iter 1 r = 1 / (r : ℂ) := by
+/-- Explicit closed form `tIter 1 r = 1 / r` for `r ≠ 0`. -/
+theorem T_iter_one {r : ℝ} (hr : r ≠ 0) : tIter 1 r = 1 / (r : ℂ) := by
   rw [T_iter_one_invPow hr, invPow_eq_div, pow_one]
 
-private lemma T_iter_two_invPow {r : ℝ} (hr : r ≠ 0) : T_iter 2 r = invPow 3 r := by
-  have hev : T_iter 1 =ᶠ[nhds r] invPow 1 :=
+private lemma T_iter_two_invPow {r : ℝ} (hr : r ≠ 0) : tIter 2 r = invPow 3 r := by
+  have hev : tIter 1 =ᶠ[nhds r] invPow 1 :=
     eventually_of_mem (isOpen_ne.mem_nhds hr) fun _ hs ↦ T_iter_one_invPow hs
   rw [T_iter_succ, T_op_congr_eventuallyEq hev, T_op_invPow 1 hr]; simp [invPow]; norm_num
 
-/-- Explicit closed form `T_iter 2 r = 1 / r³` for `r ≠ 0`. -/
-theorem T_iter_two {r : ℝ} (hr : r ≠ 0) : T_iter 2 r = 1 / (r : ℂ) ^ 3 := by
+/-- Explicit closed form `tIter 2 r = 1 / r³` for `r ≠ 0`. -/
+theorem T_iter_two {r : ℝ} (hr : r ≠ 0) : tIter 2 r = 1 / (r : ℂ) ^ 3 := by
   rw [T_iter_two_invPow hr, invPow_eq_div]
 
 private lemma T_iter_three_invPow {r : ℝ} (hr : r ≠ 0) :
-    T_iter 3 r = (-2 : ℂ) * invPow 4 r := by
-  have hev : T_iter 2 =ᶠ[nhds r] invPow 3 :=
+    tIter 3 r = (-2 : ℂ) * invPow 4 r := by
+  have hev : tIter 2 =ᶠ[nhds r] invPow 3 :=
     eventually_of_mem (isOpen_ne.mem_nhds hr) fun _ hs ↦ T_iter_two_invPow hs
   rw [T_iter_succ, T_op_congr_eventuallyEq hev, T_op_invPow 3 hr]; norm_num
 
-/-- Explicit closed form `T_iter 3 r = -2 / r⁴` for `r ≠ 0`. -/
-theorem T_iter_three {r : ℝ} (hr : r ≠ 0) : T_iter 3 r = -2 / (r : ℂ) ^ 4 := by
+/-- Explicit closed form `tIter 3 r = -2 / r⁴` for `r ≠ 0`. -/
+theorem T_iter_three {r : ℝ} (hr : r ≠ 0) : tIter 3 r = -2 / (r : ℂ) ^ 4 := by
   rw [T_iter_three_invPow hr, invPow_eq_div]; ring
 
 private lemma T_iter_four_invPow {r : ℝ} (hr : r ≠ 0) :
-    T_iter 4 r = 6 * invPow 5 r + 4 * invPow 6 r := by
-  have hev : T_iter 3 =ᶠ[nhds r] fun s ↦ (-2 : ℂ) * invPow 4 s :=
+    tIter 4 r = 6 * invPow 5 r + 4 * invPow 6 r := by
+  have hev : tIter 3 =ᶠ[nhds r] fun s ↦ (-2 : ℂ) * invPow 4 s :=
     eventually_of_mem (isOpen_ne.mem_nhds hr) fun _ hs ↦ T_iter_three_invPow hs
   rw [T_iter_succ, T_op_congr_eventuallyEq hev, T_op_const_mul, T_op_invPow 4 hr]; ring
 
-/-- Explicit closed form `T_iter 4 r = (6 r + 4) / r⁶` for `r ≠ 0`. -/
+/-- Explicit closed form `tIter 4 r = (6 r + 4) / r⁶` for `r ≠ 0`. -/
 theorem T_iter_four {r : ℝ} (hr : r ≠ 0) :
-    T_iter 4 r = (6 * (r : ℂ) + 4) / (r : ℂ) ^ 6 := by
+    tIter 4 r = (6 * (r : ℂ) + 4) / (r : ℂ) ^ 6 := by
   rw [T_iter_four_invPow hr]; simp only [invPow_eq_div]
   have hrc : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr; field_simp [hrc]
 
 private lemma T_iter_five_invPow {r : ℝ} (hr : r ≠ 0) :
-    T_iter 5 r = (-24 : ℂ) * invPow 6 r + (-50 : ℂ) * invPow 7 r + (-36 : ℂ) * invPow 8 r := by
-  have hev : T_iter 4 =ᶠ[nhds r] fun s ↦ 6 * invPow 5 s + 4 * invPow 6 s :=
+    tIter 5 r = (-24 : ℂ) * invPow 6 r + (-50 : ℂ) * invPow 7 r + (-36 : ℂ) * invPow 8 r := by
+  have hev : tIter 4 =ᶠ[nhds r] fun s ↦ 6 * invPow 5 s + 4 * invPow 6 s :=
     eventually_of_mem (isOpen_ne.mem_nhds hr) fun _ hs ↦ T_iter_four_invPow hs
   rw [T_iter_succ, T_op_congr_eventuallyEq hev,
     T_op_add (contDiffAt_const_mul_invPow 6 5 hr) (contDiffAt_const_mul_invPow 4 6 hr),
     T_op_const_mul, T_op_const_mul, T_op_invPow 5 hr, T_op_invPow 6 hr]; ring
 
-/-- Explicit closed form `T_iter 5 r = (-24 r² - 50 r - 36) / r⁸` for `r ≠ 0`. -/
+/-- Explicit closed form `tIter 5 r = (-24 r² - 50 r - 36) / r⁸` for `r ≠ 0`. -/
 theorem T_iter_five {r : ℝ} (hr : r ≠ 0) :
-    T_iter 5 r = (-24 * (r : ℂ) ^ 2 - 50 * (r : ℂ) - 36) / (r : ℂ) ^ 8 := by
+    tIter 5 r = (-24 * (r : ℂ) ^ 2 - 50 * (r : ℂ) - 36) / (r : ℂ) ^ 8 := by
   rw [T_iter_five_invPow hr]; simp only [invPow_eq_div]
   have hrc : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr; field_simp [hrc]; ring
 
 private lemma T_iter_six_invPow {r : ℝ} (hr : r ≠ 0) :
-    T_iter 6 r =
+    tIter 6 r =
       120 * invPow 7 r + 516 * invPow 8 r + 952 * invPow 9 r + 720 * invPow 10 r := by
-  have hev : T_iter 5 =ᶠ[nhds r] fun s ↦
+  have hev : tIter 5 =ᶠ[nhds r] fun s ↦
       (-24 : ℂ) * invPow 6 s + ((-50 : ℂ) * invPow 7 s + (-36 : ℂ) * invPow 8 s) :=
     eventually_of_mem (isOpen_ne.mem_nhds hr) fun s hs ↦ by rw [T_iter_five_invPow hs]; ring
   have hc6 := contDiffAt_const_mul_invPow (-24) 6 hr; have hc7 :=
@@ -300,18 +300,18 @@ private lemma T_iter_six_invPow {r : ℝ} (hr : r ≠ 0) :
     T_op_const_mul, T_op_const_mul, T_op_const_mul, T_op_invPow 6 hr, T_op_invPow 7 hr,
     T_op_invPow 8 hr]; ring
 
-/-- Explicit closed form `T_iter 6 r = (120 r³ + 516 r² + 952 r + 720) / r¹⁰` for `r ≠ 0`. -/
+/-- Explicit closed form `tIter 6 r = (120 r³ + 516 r² + 952 r + 720) / r¹⁰` for `r ≠ 0`. -/
 theorem T_iter_six {r : ℝ} (hr : r ≠ 0) :
-    T_iter 6 r =
+    tIter 6 r =
       (120 * (r : ℂ) ^ 3 + 516 * (r : ℂ) ^ 2 + 952 * (r : ℂ) + 720) / (r : ℂ) ^ 10 := by
   rw [T_iter_six_invPow hr]; simp only [invPow_eq_div]
   have hrc : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr; field_simp [hrc]
 
 private lemma T_iter_seven_invPow {r : ℝ} (hr : r ≠ 0) :
-    T_iter 7 r =
+    tIter 7 r =
       (-720 : ℂ) * invPow 8 r + (-5292 : ℂ) * invPow 9 r + (-17936 : ℂ) * invPow 10 r +
         (-32184 : ℂ) * invPow 11 r + (-25200 : ℂ) * invPow 12 r := by
-  have hev : T_iter 6 =ᶠ[nhds r] fun s ↦
+  have hev : tIter 6 =ᶠ[nhds r] fun s ↦
       120 * invPow 7 s + (516 * invPow 8 s + (952 * invPow 9 s + 720 * invPow 10 s)) :=
     eventually_of_mem (isOpen_ne.mem_nhds hr) fun s hs ↦ by rw [T_iter_six_invPow hs]; ring
   have hc7 := contDiffAt_const_mul_invPow 120 7 hr; have hc8 := contDiffAt_const_mul_invPow 516 8 hr
@@ -322,10 +322,10 @@ private lemma T_iter_seven_invPow {r : ℝ} (hr : r ≠ 0) :
     T_op_const_mul, T_op_const_mul, T_op_invPow 7 hr, T_op_invPow 8 hr, T_op_invPow 9 hr,
     T_op_invPow 10 hr]; ring
 
-/-- Explicit closed form `T_iter 7 r = (-720 r⁴ - 5292 r³ - 17936 r² - 32184 r - 25200) / r¹²`
+/-- Explicit closed form `tIter 7 r = (-720 r⁴ - 5292 r³ - 17936 r² - 32184 r - 25200) / r¹²`
 for `r ≠ 0`. -/
 theorem T_iter_seven {r : ℝ} (hr : r ≠ 0) :
-    T_iter 7 r =
+    tIter 7 r =
       (-720 * (r : ℂ) ^ 4 - 5292 * (r : ℂ) ^ 3 - 17936 * (r : ℂ) ^ 2 -
         32184 * (r : ℂ) - 25200) / (r : ℂ) ^ 12 := by
   rw [T_iter_seven_invPow hr]; simp only [invPow_eq_div]
@@ -363,7 +363,7 @@ private noncomputable def resummationPolyRem (τ invr : ℂ) : ℂ :=
     5 * τ ^ 9 * invr ^ 6
 
 private lemma series8_expand {τ : ℂ} {r : ℝ} (hr : r ≠ 0) :
-    (∑ k ∈ Finset.range 8, (τ ^ k / (k.factorial : ℂ)) * T_iter k r) =
+    (∑ k ∈ Finset.range 8, (τ ^ k / (k.factorial : ℂ)) * tIter k r) =
       let invr : ℂ := (r : ℂ)⁻¹
       1 + τ * invr + (τ ^ 2 / 2) * invr ^ 3 + (τ ^ 3 / 6) * (-2 * invr ^ 4) +
         (τ ^ 4 / 24) * (6 * invr ^ 5 + 4 * invr ^ 6) +
@@ -456,7 +456,7 @@ private lemma resummationPolyRem_norm_le {τ invr : ℂ} {M : ℝ}
 theorem large_r_resummation_uniform_bound {M : ℝ} (hM : 0 ≤ M) :
     ∃ C R : ℝ, 0 ≤ C ∧ 0 < R ∧
       ∀ ⦃r : ℝ⦄, R ≤ r → ∀ ⦃τ : ℂ⦄, ‖τ‖ ≤ M →
-        ‖(∑ k ∈ Finset.range 8, (τ ^ k / (k.factorial : ℂ)) * T_iter k r) -
+        ‖(∑ k ∈ Finset.range 8, (τ ^ k / (k.factorial : ℂ)) * tIter k r) -
             resummedH (1 + τ / (r : ℂ)) (r : ℂ)‖ ≤ C * r ^ (-8 : ℤ) := by
   let C_poly : ℝ := polyRemBound M
   refine ⟨M ^ 8 / 2 + 4 * C_poly, max 1 (2 * M),
@@ -489,7 +489,7 @@ theorem large_r_resummation_uniform_bound {M : ℝ} (hM : 0 ≤ M) :
     calc ‖Complex.log ξ - Complex.logTaylor 8 z‖ ≤ ‖z‖ ^ 8 * (1 - ‖z‖)⁻¹ / 8 := hlog
       _ ≤ (M ^ 8 * r ^ (-8 : ℤ)) * 2 / 8 := by gcongr
       _ = M ^ 8 / 4 * r ^ (-8 : ℤ) := by ring
-  let S7 := ∑ k ∈ Finset.range 8, (τ ^ k / (k.factorial : ℂ)) * T_iter k r
+  let S7 := ∑ k ∈ Finset.range 8, (τ ^ k / (k.factorial : ℂ)) * tIter k r
   let resummed_approx : ℂ := ξ + (z - Complex.logTaylor 8 z) * invr +
     (z * invr ^ 2) * ((1 + ξ) * z / (2 * ξ ^ 2) - Complex.logTaylor 8 z / ξ)
   have hsplit : S7 - resummedH (1 + τ / (r : ℂ)) (r : ℂ) = (S7 - resummed_approx) +
@@ -541,7 +541,7 @@ theorem large_r_resummation_uniform_bound {M : ℝ} (hM : 0 ≤ M) :
 -/
 theorem large_r_resummation_isBigO (τ : ℂ) :
     (fun r : ℝ ↦
-        (∑ k ∈ Finset.range 8, (τ ^ k / (k.factorial : ℂ)) * T_iter k r) -
+        (∑ k ∈ Finset.range 8, (τ ^ k / (k.factorial : ℂ)) * tIter k r) -
           resummedH (1 + τ / (r : ℂ)) (r : ℂ)) =O[Filter.atTop]
       (fun r : ℝ ↦ r ^ (-8 : ℤ)) := by
   obtain ⟨C, R, _, _, hbd⟩ := large_r_resummation_uniform_bound (norm_nonneg τ)
@@ -550,15 +550,15 @@ theorem large_r_resummation_isBigO (τ : ℂ) :
   rw [Real.norm_of_nonneg (zpow_nonneg (zero_lt_one.trans_le ((le_max_right _ _).trans hr)).le _)]
   exact hbd ((le_max_left _ _).trans hr) (le_refl ‖τ‖)
 
-/-- Two-term large-`r` asymptotic `1 + τ / r + O(r⁻²)` of the 8-term `T_iter` series
+/-- Two-term large-`r` asymptotic `1 + τ / r + O(r⁻²)` of the 8-term `tIter` series
 (`TDLPT-revised_v2.tex`, line 901). -/
 theorem large_r_series_two_term_isBigO (τ : ℂ) :
     (fun r : ℝ ↦
-        (∑ k ∈ Finset.range 8, (τ ^ k / (k.factorial : ℂ)) * T_iter k r) -
+        (∑ k ∈ Finset.range 8, (τ ^ k / (k.factorial : ℂ)) * tIter k r) -
           (1 + τ / (r : ℂ))) =O[Filter.atTop]
       (fun r : ℝ ↦ r ^ (-2 : ℤ)) := by
   have hev : (fun r : ℝ ↦
-        (∑ k ∈ Finset.range 8, (τ ^ k / (k.factorial : ℂ)) * T_iter k r) -
+        (∑ k ∈ Finset.range 8, (τ ^ k / (k.factorial : ℂ)) * tIter k r) -
           (1 + τ / (r : ℂ))) =ᶠ[Filter.atTop]
       fun r : ℝ ↦
         (τ ^ 2 / 2) * ((r : ℂ)⁻¹) ^ 3 + (-τ ^ 3 / 3) * ((r : ℂ)⁻¹) ^ 4 +
@@ -607,14 +607,14 @@ noncomputable def phi11Series8 (g : ℝ → ℝ) (r t : ℝ) : ℂ :=
   Complex.I * ((r ^ 2 * Real.exp (-r) : ℝ) : ℂ) *
     ∫ s in (0 : ℝ)..t, (g s : ℂ) *
       (∑ k ∈ Finset.range 8,
-        ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * T_iter k r)
+        ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * tIter k r)
 
 theorem phi11Series8_def :
     phi11Series8 = fun (g : ℝ → ℝ) (r t : ℝ) ↦
       Complex.I * ((r ^ 2 * Real.exp (-r) : ℝ) : ℂ) *
         ∫ s in (0 : ℝ)..t, (g s : ℂ) *
           (∑ k ∈ Finset.range 8,
-            ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * T_iter k r) :=
+            ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * tIter k r) :=
   (rfl)
 
 @[simp]
@@ -623,7 +623,7 @@ theorem phi11Series8_apply (g : ℝ → ℝ) (r t : ℝ) :
       Complex.I * ((r ^ 2 * Real.exp (-r) : ℝ) : ℂ) *
         ∫ s in (0 : ℝ)..t, (g s : ℂ) *
           (∑ k ∈ Finset.range 8,
-            ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * T_iter k r) :=
+            ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * tIter k r) :=
   (rfl)
 
 /-- Resummed large-`r` approximation to `Φ₁,₁(r, t)` (`TDLPT-revised_v2.tex`, line 910). -/
@@ -703,7 +703,7 @@ theorem hydrogen_duhamel_resummation_isBigO {g : ℝ → ℝ} {t : ℝ}
     (fun r : ℝ ↦
         (∫ s in (0 : ℝ)..t, (g s : ℂ) *
           (∑ k ∈ Finset.range 8,
-            ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * T_iter k r)) -
+            ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * tIter k r)) -
           ∫ s in (0 : ℝ)..t, (g s : ℂ) *
             resummedH (1 + Complex.I * ((s - t : ℝ) : ℂ) / (r : ℂ)) (r : ℂ)) =O[Filter.atTop]
       (fun r : ℝ ↦ r ^ (-8 : ℤ)) := by
@@ -721,7 +721,7 @@ theorem hydrogen_duhamel_resummation_isBigO {g : ℝ → ℝ} {t : ℝ}
   have hr8_nn : 0 ≤ r ^ (-8 : ℤ) := zpow_nonneg hr_pos.le _
   let S (s : ℝ) : ℂ :=
     ∑ k ∈ Finset.range 8,
-      ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * T_iter k r
+      ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * tIter k r
   let H (s : ℝ) : ℂ :=
     resummedH (1 + Complex.I * ((s - t : ℝ) : ℂ) / (r : ℂ)) (r : ℂ)
   have hint_S : IntervalIntegrable (fun s ↦ (g s : ℂ) * S s) volume 0 t :=
@@ -760,7 +760,7 @@ theorem hydrogen_wavefun_large_r_asymptotic {g : ℝ → ℝ} {t : ℝ}
           Complex.exp (-(r : ℂ) + Complex.I * (1 / 2 : ℂ) * (t : ℂ)) *
           (1 + Complex.I * (lam : ℂ) * (z : ℂ) * ∫ s in (0 : ℝ)..t, (g s : ℂ) *
             (∑ k ∈ Finset.range 8,
-              ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * T_iter k r))) ∧
+              ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * tIter k r))) ∧
     ((fun r : ℝ ↦
         (1 + (lam : ℂ) * Phi1OfPhi11 (phi11Series8 g) r z t) -
           (1 + Complex.I * (lam : ℂ) * (z : ℂ) * ∫ s in (0 : ℝ)..t, (g s : ℂ) *
@@ -770,7 +770,7 @@ theorem hydrogen_wavefun_large_r_asymptotic {g : ℝ → ℝ} {t : ℝ}
       Phi1OfPhi11 (phi11Series8 g) r z t =
         Complex.I * (z : ℂ) * ∫ s in (0 : ℝ)..t, (g s : ℂ) *
           (∑ k ∈ Finset.range 8,
-            ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * T_iter k r) := by
+            ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * tIter k r) := by
     intro r hr
     rw [Phi1OfPhi11_apply, phi11Series8_apply]
     have hrc : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr.ne'
@@ -788,7 +788,7 @@ theorem hydrogen_wavefun_large_r_asymptotic {g : ℝ → ℝ} {t : ℝ}
           (Complex.I * (lam : ℂ) * (z : ℂ)) *
             ((∫ s in (0 : ℝ)..t, (g s : ℂ) *
               (∑ k ∈ Finset.range 8,
-                ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * T_iter k r)) -
+                ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * tIter k r)) -
               ∫ s in (0 : ℝ)..t, (g s : ℂ) *
                 resummedH (1 + Complex.I * ((s - t : ℝ) : ℂ) / (r : ℂ)) (r : ℂ)) := by
       filter_upwards [eventually_gt_atTop (0 : ℝ)] with r hr
@@ -797,7 +797,7 @@ theorem hydrogen_wavefun_large_r_asymptotic {g : ℝ → ℝ} {t : ℝ}
       hev.symm EventuallyEq.rfl
 
 private lemma norm_T_iter_succ_le {k : ℕ} (hk : k < 7) {r : ℝ} (hr : 1 ≤ r) :
-    ‖T_iter (k + 1) r‖ ≤ 81332 * r⁻¹ := by
+    ‖tIter (k + 1) r‖ ≤ 81332 * r⁻¹ := by
   have hr0 : r ≠ 0 := (zero_lt_one.trans_le hr).ne'; have hr_pos : 0 < r := by linarith
   have hi : ∀ (c : ℂ) (m : ℕ) {B : ℝ}, ‖c‖ ≤ B → 1 ≤ m →
       ‖c * invPow m r‖ ≤ B * r⁻¹ := fun c m {B} hc hm ↦ by
@@ -838,7 +838,7 @@ private lemma norm_T_iter_succ_le {k : ℕ} (hk : k < 7) {r : ℝ} (hr : 1 ≤ r
 private lemma series8_near_one_uIcc (t : ℝ) :
     ∀ᶠ r in Filter.atTop, ∀ s ∈ Set.uIcc 0 t,
       ‖(∑ k ∈ Finset.range 8,
-          ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * T_iter k r) - 1‖ ≤
+          ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * tIter k r) - 1‖ ≤
         1 / 4 := by
   let B : ℝ := ∑ k ∈ Finset.range 7, |t| ^ (k + 1) * 81332
   filter_upwards [eventually_ge_atTop (max 1 (4 * (B + 1)))] with r hr s hs
@@ -854,7 +854,7 @@ private lemma series8_near_one_uIcc (t : ℝ) :
   refine (norm_sum_le _ _).trans ?_
   calc ∑ k ∈ Finset.range 7,
         ‖((Complex.I * ((s - t : ℝ) : ℂ)) ^ (k + 1) / (((k + 1).factorial : ℕ) : ℂ)) *
-          T_iter (k + 1) r‖
+          tIter (k + 1) r‖
       ≤ ∑ k ∈ Finset.range 7, |t| ^ (k + 1) * 81332 * r⁻¹ := by
         refine Finset.sum_le_sum fun k hk ↦ ?_
         have hfac : (1 : ℝ) ≤ ((k + 1).factorial : ℝ) := by
@@ -865,93 +865,62 @@ private lemma series8_near_one_uIcc (t : ℝ) :
           ((pow_le_pow_left₀ (norm_nonneg _) htau _).trans
             (le_mul_of_one_le_right (by positivity) hfac))
         calc (‖Complex.I * ((s - t : ℝ) : ℂ)‖ ^ (k + 1) / ((k + 1).factorial : ℝ)) *
-              ‖T_iter (k + 1) r‖
+              ‖tIter (k + 1) r‖
             ≤ |t| ^ (k + 1) * (81332 * r⁻¹) := mul_le_mul hdiv
               (norm_T_iter_succ_le (Finset.mem_range.mp hk) hr1) (norm_nonneg _) (by positivity)
           _ = |t| ^ (k + 1) * 81332 * r⁻¹ := by ring
     _ ≤ 1 / 4 := by rw [← Finset.sum_mul, ← div_eq_mul_inv, div_le_iff₀ hr_pos]; linarith
 
-private lemma tendsto_r2_exp_neg_mul_integral {g : ℝ → ℝ} {t : ℝ} {w : ℝ → ℝ → ℂ}
-    (hw_cont : ∀ᶠ r in Filter.atTop, ContinuousOn (w r) (Set.uIcc 0 t))
+private lemma tendsto_r2_exp_neg_mul_integral {g : ℝ → ℝ} {t : ℝ}
+    (hg : IntervalIntegrable g volume 0 t) {w : ℝ → ℝ → ℂ}
     (hw_one : ∀ᶠ r in Filter.atTop, ∀ s ∈ Set.uIcc 0 t, ‖w r s - 1‖ ≤ 1 / 2) :
     Filter.Tendsto
       (fun r : ℝ ↦ Complex.I * ((r ^ 2 * Real.exp (-r) : ℝ) : ℂ) *
         ∫ s in (0 : ℝ)..t, (g s : ℂ) * w r s)
       Filter.atTop (𝓝 0) := by
-  by_cases hg : IntervalIntegrable g volume 0 t
-  · let M : ℝ := (3 / 2 : ℝ) * |∫ s in (0 : ℝ)..t, ‖g s‖|
-    have hbd : ∀ᶠ r in Filter.atTop,
-        ‖Complex.I * ((r ^ 2 * Real.exp (-r) : ℝ) : ℂ) *
-          ∫ s in (0 : ℝ)..t, (g s : ℂ) * w r s‖ ≤ M * (r ^ 2 * Real.exp (-r)) := by
-      filter_upwards [hw_one] with r hr1
-      have hpt : ∀ s ∈ Set.uIcc 0 t, ‖(g s : ℂ) * w r s‖ ≤ (3 / 2 : ℝ) * ‖g s‖ := fun s hs ↦ by
-        have h1 := norm_sub_norm_le (w r s) 1; rw [norm_one] at h1
-        have hws : ‖w r s‖ ≤ 3 / 2 := by linarith [hr1 s hs]
-        rw [norm_mul, Complex.norm_real]
-        exact (mul_le_mul_of_nonneg_left hws (norm_nonneg _)).trans_eq (mul_comm _ _)
-      have hnorm_int := intervalIntegral.norm_integral_le_abs_of_norm_le
-        ((ae_restrict_mem measurableSet_uIoc).mono fun s hs ↦ hpt s (Set.uIoc_subset_uIcc hs))
-        (hg.norm.const_mul _)
-      rw [intervalIntegral.integral_const_mul, abs_mul,
-        abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 3 / 2)] at hnorm_int
-      have hre_nn : 0 ≤ r ^ 2 * Real.exp (-r) := mul_nonneg (sq_nonneg r) (Real.exp_pos _).le
-      rw [norm_mul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
-        Real.norm_of_nonneg hre_nn]
-      exact (mul_le_mul_of_nonneg_left hnorm_int hre_nn).trans_eq (mul_comm _ _)
-    exact tendsto_zero_iff_norm_tendsto_zero.mpr (squeeze_zero' (Eventually.of_forall fun _ ↦
-      norm_nonneg _) hbd (by simpa using
-        (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 2).const_mul M))
-  · refine tendsto_const_nhds.congr' ?_
-    filter_upwards [hw_cont, hw_one] with r hrc hr1
-    have hnot : ¬ IntervalIntegrable (fun s : ℝ ↦ (g s : ℂ) * w r s) volume 0 t := by
-      intro hint; apply hg
-      have hne : ∀ s ∈ Set.uIcc 0 t, w r s ≠ 0 := fun s hs ↦ by
-        have h1 := norm_sub_norm_le (1 : ℂ) (w r s)
-        rw [norm_one, norm_sub_rev] at h1; exact norm_pos_iff.mp (by linarith [hr1 s hs])
-      have hmul := hint.mul_continuousOn (hrc.inv₀ hne)
-      have heq : ∀ s ∈ Set.uIcc 0 t, (g s : ℂ) = (g s : ℂ) * w r s * (w r s)⁻¹ := fun s hs ↦ by
-        rw [mul_assoc, mul_inv_cancel₀ (hne s hs), mul_one]
-      exact ⟨Complex.reCLM.integrableOn_comp (hmul.1.congr_fun
-          (fun s hs ↦ (heq s ⟨inf_le_of_left_le hs.1.le, le_sup_of_le_right hs.2⟩).symm)
-          measurableSet_Ioc),
-        Complex.reCLM.integrableOn_comp (hmul.2.congr_fun
-          (fun s hs ↦ (heq s ⟨inf_le_of_right_le hs.1.le, le_sup_of_le_left hs.2⟩).symm)
-          measurableSet_Ioc)⟩
-    have hint0 : ∫ s in (0 : ℝ)..t, (g s : ℂ) * w r s = 0 := by
-      rcases le_total 0 t with ht | ht
-      · have hnot_ioc : ¬ IntegrableOn (fun s : ℝ ↦ (g s : ℂ) * w r s) (Set.Ioc 0 t) := by
-          rwa [← intervalIntegrable_iff_integrableOn_Ioc_of_le ht]
-        rw [intervalIntegral.integral_of_le ht, integral_undef hnot_ioc]
-      · have hnot_ioc : ¬ IntegrableOn (fun s : ℝ ↦ (g s : ℂ) * w r s) (Set.Ioc t 0) :=
-          fun h ↦ hnot (intervalIntegrable_iff_integrableOn_Ioc_of_le ht |>.mpr h).symm
-        rw [intervalIntegral.integral_of_ge ht, integral_undef hnot_ioc, neg_zero]
-    simp [hint0]
+  let M : ℝ := (3 / 2 : ℝ) * |∫ s in (0 : ℝ)..t, ‖g s‖|
+  have hbd : ∀ᶠ r in Filter.atTop,
+      ‖Complex.I * ((r ^ 2 * Real.exp (-r) : ℝ) : ℂ) *
+        ∫ s in (0 : ℝ)..t, (g s : ℂ) * w r s‖ ≤ M * (r ^ 2 * Real.exp (-r)) := by
+    filter_upwards [hw_one] with r hr1
+    have hpt : ∀ s ∈ Set.uIcc 0 t, ‖(g s : ℂ) * w r s‖ ≤ (3 / 2 : ℝ) * ‖g s‖ := fun s hs ↦ by
+      have h1 := norm_sub_norm_le (w r s) 1; rw [norm_one] at h1
+      have hws : ‖w r s‖ ≤ 3 / 2 := by linarith [hr1 s hs]
+      rw [norm_mul, Complex.norm_real]
+      exact (mul_le_mul_of_nonneg_left hws (norm_nonneg _)).trans_eq (mul_comm _ _)
+    have hnorm_int := intervalIntegral.norm_integral_le_abs_of_norm_le
+      ((ae_restrict_mem measurableSet_uIoc).mono fun s hs ↦ hpt s (Set.uIoc_subset_uIcc hs))
+      (hg.norm.const_mul _)
+    rw [intervalIntegral.integral_const_mul, abs_mul,
+      abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 3 / 2)] at hnorm_int
+    have hre_nn : 0 ≤ r ^ 2 * Real.exp (-r) := mul_nonneg (sq_nonneg r) (Real.exp_pos _).le
+    rw [norm_mul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
+      Real.norm_of_nonneg hre_nn]
+    exact (mul_le_mul_of_nonneg_left hnorm_int hre_nn).trans_eq (mul_comm _ _)
+  exact tendsto_zero_iff_norm_tendsto_zero.mpr (squeeze_zero' (Eventually.of_forall fun _ ↦
+    norm_nonneg _) hbd (by simpa using
+      (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 2).const_mul M))
 
 /-- Large-`r` vanishing `Φ₁,₁(∞, t) = 0` for the 8-term Duhamel radial series `phi11Series8`
 (`TDLPT-revised_v2.tex`, `eq:boundary`, line 904). -/
-theorem phi11Series8_tendsto_zero (g : ℝ → ℝ) (t : ℝ) :
+theorem phi11Series8_tendsto_zero {g : ℝ → ℝ} {t : ℝ}
+    (hg : IntervalIntegrable g volume 0 t) :
     Filter.Tendsto (fun r : ℝ ↦ phi11Series8 g r t) Filter.atTop (𝓝 0) := by
-  have hw_cont : ∀ᶠ r : ℝ in Filter.atTop, ContinuousOn (fun s : ℝ ↦
-      ∑ k ∈ Finset.range 8,
-        ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * T_iter k r)
-      (Set.uIcc 0 t) := Eventually.of_forall fun _ ↦ Continuous.continuousOn (by fun_prop)
   have hw_one : ∀ᶠ r : ℝ in Filter.atTop, ∀ s ∈ Set.uIcc 0 t,
       ‖(∑ k ∈ Finset.range 8,
-        ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * T_iter k r) - 1‖ ≤ 1 / 2 :=
+        ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * tIter k r) - 1‖ ≤ 1 / 2 :=
     (series8_near_one_uIcc t).mono fun _ hr s hs ↦ (hr s hs).trans (by norm_num)
-  simpa only [phi11Series8_apply] using tendsto_r2_exp_neg_mul_integral hw_cont hw_one
+  simpa only [phi11Series8_apply] using tendsto_r2_exp_neg_mul_integral hg hw_one
 
 /-- Large-`r` vanishing `Φ₁,₁(∞, t) = 0` for the resummed radial approximation `phi11Resummed`
 (`TDLPT-revised_v2.tex`, `eq:boundary`, line 904). -/
-theorem phi11Resummed_tendsto_zero (g : ℝ → ℝ) (t : ℝ) :
+theorem phi11Resummed_tendsto_zero {g : ℝ → ℝ} {t : ℝ}
+    (hg : IntervalIntegrable g volume 0 t) :
     Filter.Tendsto (fun r : ℝ ↦ phi11Resummed g r t) Filter.atTop (𝓝 0) := by
   obtain ⟨C, R, hC_nn, _, hbd⟩ := large_r_resummation_uniform_bound (abs_nonneg t)
-  have hw_cont : ∀ᶠ r : ℝ in Filter.atTop, ContinuousOn (fun s : ℝ ↦
-      resummedH (1 + Complex.I * ((s - t : ℝ) : ℂ) / (r : ℂ)) (r : ℂ)) (Set.uIcc 0 t) :=
-    (eventually_gt_atTop (|t| : ℝ)).mono fun _ hr ↦ continuousOn_resummedH_interval hr
   have hdiff : ∀ᶠ r : ℝ in Filter.atTop, ∀ s ∈ Set.uIcc 0 t,
       ‖(∑ k ∈ Finset.range 8,
-          ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * T_iter k r) -
+          ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * tIter k r) -
         resummedH (1 + Complex.I * ((s - t : ℝ) : ℂ) / (r : ℂ)) (r : ℂ)‖ ≤ 1 / 4 := by
     filter_upwards [eventually_ge_atTop (max R (max 1 (4 * (C + 1))))] with r hr s hs
     have hrR : R ≤ r := (le_max_left _ _).trans hr
@@ -970,18 +939,18 @@ theorem phi11Resummed_tendsto_zero (g : ℝ → ℝ) (t : ℝ) :
       ‖resummedH (1 + Complex.I * ((s - t : ℝ) : ℂ) / (r : ℂ)) (r : ℂ) - 1‖ ≤ 1 / 2 := by
     filter_upwards [series8_near_one_uIcc t, hdiff] with r hr1 hr2 s hs
     have htr := norm_sub_le (∑ k ∈ Finset.range 8,
-      ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * T_iter k r - 1)
+      ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * tIter k r - 1)
       ((∑ k ∈ Finset.range 8,
-        ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * T_iter k r) -
+        ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * tIter k r) -
         resummedH (1 + Complex.I * ((s - t : ℝ) : ℂ) / (r : ℂ)) (r : ℂ))
     have heq : (∑ k ∈ Finset.range 8,
-        ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * T_iter k r - 1) -
+        ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * tIter k r - 1) -
       ((∑ k ∈ Finset.range 8,
-        ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * T_iter k r) -
+        ((Complex.I * ((s - t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)) * tIter k r) -
         resummedH (1 + Complex.I * ((s - t : ℝ) : ℂ) / (r : ℂ)) (r : ℂ)) =
       resummedH (1 + Complex.I * ((s - t : ℝ) : ℂ) / (r : ℂ)) (r : ℂ) - 1 := by ring
     rw [heq] at htr; linarith [hr1 s hs, hr2 s hs]
-  simpa only [phi11Resummed_apply] using tendsto_r2_exp_neg_mul_integral hw_cont hw_one
+  simpa only [phi11Resummed_apply] using tendsto_r2_exp_neg_mul_integral hg hw_one
 
 end ResummationAndWavefunctionAsymptotic
 

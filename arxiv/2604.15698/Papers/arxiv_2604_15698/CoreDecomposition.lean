@@ -53,8 +53,7 @@ Formalization of Section V and Appendix A.3 of Jianfeng Xu,
 
 ## Source correspondence
 
-- `\label{sec:core-decomposition}`,
-  `\label{app:proof-rd-decomposition}`.
+- Section V (`main.tex:1128-1225`) and Appendix A.3 (`main.tex:2523-2698`).
 -/
 
 public section

@@ -54,15 +54,14 @@ hydrodynamics with an accurate 2D nodal solver"* (`main.tex`).
 
 ## Source correspondence
 
-- `main.tex`: Section 3.1 (`\label{chap:Lag:LMCV}`, eq. 365);
-  Section 3.3 (`\label{chap:Lag:LMCV:VIAflux}`, eqs. 559, 598, line 600).
+- `main.tex`: Section 3.1 (lines 358–448); Section 3.3 (lines 556–600).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,7 +87,7 @@ private def coordCLM (i : Fin 2) : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ :=
   { toFun := fun ξ ↦ ξ i, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl
     cont := (continuous_apply i).comp (PiLp.continuous_ofLp 2 (fun _ : Fin 2 ↦ ℝ)) }
 @[simp] private lemma coordCLM_apply (i : Fin 2) (v : EuclideanSpace ℝ (Fin 2)) :
-    coordCLM i v = v i := rfl
+    coordCLM i v = v i := by rfl
 private lemma hasFDerivAt_coord (i : Fin 2) (ξ : EuclideanSpace ℝ (Fin 2)) :
     HasFDerivAt (fun η : EuclideanSpace ℝ (Fin 2) ↦ η i) (coordCLM i) ξ :=
   (coordCLM i).hasFDerivAt
@@ -138,7 +137,7 @@ def quadOutwardNormal (c : QuadCell) (r : Fin 4) : EuclideanSpace ℝ (Fin 2) :=
 
 theorem quadOutwardNormal_def (c : QuadCell) (r : Fin 4) :
     quadOutwardNormal c r =
-      (c.edgeLength r)⁻¹ • WithLp.toLp 2 ![c.edgeVec r 1, -c.edgeVec r 0] := rfl
+      (c.edgeLength r)⁻¹ • WithLp.toLp 2 ![c.edgeVec r 1, -c.edgeVec r 0] := by rfl
 
 /-- Scaling `quadOutwardNormal` by `edgeLength` recovers the rotated edge vector when nonzero. -/
 theorem edgeLength_smul_quadOutwardNormal {c : QuadCell} {r : Fin 4} (hr : c.edgeLength r ≠ 0) :
@@ -167,12 +166,12 @@ def IsPositiveQuad (c : QuadCell) : Prop :=
 
 theorem isPositiveQuad_def (c : QuadCell) :
     IsPositiveQuad c ↔
-      0 < c.signedArea stdPlaneOrientation ∧ ∀ r : Fin 4, 0 < c.edgeLength r := Iff.rfl
+      0 < c.signedArea stdPlaneOrientation ∧ ∀ r : Fin 4, 0 < c.edgeLength r := by rfl
 
 @[simp, grind =]
 theorem isPositiveQuad_iff (c : QuadCell) :
     IsPositiveQuad c ↔
-      0 < c.signedArea stdPlaneOrientation ∧ ∀ r : Fin 4, 0 < c.edgeLength r := Iff.rfl
+      0 < c.signedArea stdPlaneOrientation ∧ ∀ r : Fin 4, 0 < c.edgeLength r := by rfl
 
 /-! #### Concrete Non-Degenerate Quadrilateral Witnesses -/
 
@@ -274,11 +273,11 @@ def isoJacobianCLM (c : QuadCell) (ξ : EuclideanSpace ℝ (Fin 2)) :
 def isoJacobianDet (c : QuadCell) (ξ : EuclideanSpace ℝ (Fin 2)) : ℝ := (isoJacobian c ξ).det
 
 theorem isoShape_def (r : Fin 4) (ξ : EuclideanSpace ℝ (Fin 2)) :
-    isoShape r ξ = (1 / 4 : ℝ) * (1 + refVertex r 0 * ξ 0) * (1 + refVertex r 1 * ξ 1) := rfl
+    isoShape r ξ = (1 / 4 : ℝ) * (1 + refVertex r 0 * ξ 0) * (1 + refVertex r 1 * ξ 1) := by rfl
 theorem isoMap_def (c : QuadCell) (ξ : EuclideanSpace ℝ (Fin 2)) :
-    isoMap c ξ = ∑ r : Fin 4, isoShape r ξ • c r := rfl
+    isoMap c ξ = ∑ r : Fin 4, isoShape r ξ • c r := by rfl
 theorem isoJacobianDet_def (c : QuadCell) (ξ : EuclideanSpace ℝ (Fin 2)) :
-    isoJacobianDet c ξ = (isoJacobian c ξ).det := rfl
+    isoJacobianDet c ξ = (isoJacobian c ξ).det := by rfl
 
 theorem isoShape_refVertex (r s : Fin 4) :
     isoShape r (refVertex s) = if r = s then 1 else 0 := by

@@ -77,7 +77,7 @@ for continuity and openness* (`arXiv:2608.06285`, by João Areias and Jorge Pica
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_06285
 
@@ -290,7 +290,7 @@ theorem basicPreimage_sup (f : BasicContinuousMap S T) (K L : T.Bd) :
 
 /-- **Theorem 6.1**: For every basic continuous map `f : BasicContinuousMap S T`, the basic
 preimage `f.basicPreimage : T.Bd → S.Bd` is a `CoframeHom`. -/
-def basicPreimageHom (f : BasicContinuousMap S T) : CoframeHom T.Bd S.Bd where
+@[expose] def basicPreimageHom (f : BasicContinuousMap S T) : CoframeHom T.Bd S.Bd where
   toFun := f.basicPreimage
   map_sup' := f.basicPreimage_sup
   map_bot' := f.basicPreimage_bot
@@ -319,20 +319,20 @@ end BasicContinuousMap
 section HeytingSemilatticeB0
 
 /-- Generating ideals `{closedIdeal a ⊔ openIdeal b | a, b : H}` in `HeytingSemilattice.Ideal H`. -/
-def heytingBasisIdeals (H : Type u) [HeytingSemilattice H] :
+@[expose] def heytingBasisIdeals (H : Type u) [HeytingSemilattice H] :
     Set (HeytingSemilattice.Ideal H) :=
   {I : HeytingSemilattice.Ideal H |
     ∃ a b : H, HeytingSemilattice.closedIdeal a ⊔ HeytingSemilattice.openIdeal b = I}
 
 /-- Finite joins in `HeytingSemilattice.Ideal H` of elements from `heytingBasisIdeals H`. -/
-def heytingFinSupIdeals (H : Type u) [HeytingSemilattice H] :
+@[expose] def heytingFinSupIdeals (H : Type u) [HeytingSemilattice H] :
     Set (HeytingSemilattice.Ideal H) :=
   {I : HeytingSemilattice.Ideal H |
     ∃ (n : ℕ) (f : Fin n → HeytingSemilattice.Ideal H),
       (∀ i, f i ∈ heytingBasisIdeals H) ∧ (⨆ i, f i) = I}
 
 /-- Arbitrary meets in `HeytingSemilattice.Ideal H` of elements from `heytingFinSupIdeals H`. -/
-def heytingBdIdeals (H : Type u) [HeytingSemilattice H] :
+@[expose] def heytingBdIdeals (H : Type u) [HeytingSemilattice H] :
     Set (HeytingSemilattice.Ideal H) :=
   {I : HeytingSemilattice.Ideal H | ∃ K ⊆ heytingFinSupIdeals H, sInf K = I}
 
@@ -544,7 +544,7 @@ private lemma coe_bot_heytingBasicDomains {H : Type u} [HeytingSemilattice H] :
 
 /-- Order isomorphism between `{I : Ideal H // I ∈ heytingBdIdeals H}` and
 `heytingBasicDomains H`. -/
-noncomputable def heytingIdealOrderIso (H : Type u) [HeytingSemilattice H] :
+@[expose] noncomputable def heytingIdealOrderIso (H : Type u) [HeytingSemilattice H] :
     {I : HeytingSemilattice.Ideal H // I ∈ heytingBdIdeals H} ≃o heytingBasicDomains H where
   toFun I := ⟨(I.1 : Set H), ⟨I.1, I.2, rfl⟩⟩
   invFun M := ⟨M.2.choose, M.2.choose_spec.1⟩
@@ -770,17 +770,17 @@ lemma inf_sup_left_heytingBasicDomains {H : Type u} [HeytingSemilattice H]
   · exact sup_le (inf_le_inf_left _ le_sup_left) (inf_le_inf_left _ le_sup_right)
 
 /-- Open basic domain `openIdeal a` complementary to a closed domain `C = closedSet a`. -/
-noncomputable def openOfClosed_heytingBasicDomains {H : Type u} [HeytingSemilattice H]
+noncomputable def openOfClosedHeytingBasicDomains {H : Type u} [HeytingSemilattice H]
     (C : Set.range (HeytingSemilattice.closedSet : H → Set H)) : heytingBasicDomains H :=
   heytingIdealOrderIso H ⟨HeytingSemilattice.openIdeal C.2.choose, openIdeal_mem_heytingBdIdeals _⟩
 
-/-- `openOfClosed_heytingBasicDomains C` complements `C` in `heytingBasicDomains H`. -/
-lemma isCompl_openOfClosed_heytingBasicDomains {H : Type u} [HeytingSemilattice H]
+/-- `openOfClosedHeytingBasicDomains C` complements `C` in `heytingBasicDomains H`. -/
+lemma isCompl_openOfClosedHeytingBasicDomains {H : Type u} [HeytingSemilattice H]
     (C : Set.range (HeytingSemilattice.closedSet : H → Set H)) :
     IsCompl
       (⟨C.1, ⟨HeytingSemilattice.closedIdeal C.2.choose,
         closedIdeal_mem_heytingBdIdeals C.2.choose, C.2.choose_spec⟩⟩ : heytingBasicDomains H)
-      (openOfClosed_heytingBasicDomains C) := by
+      (openOfClosedHeytingBasicDomains C) := by
   let a : H := C.2.choose
   have ha : HeytingSemilattice.closedSet a = C.1 := C.2.choose_spec
   have hC : (⟨C.1, ⟨HeytingSemilattice.closedIdeal a,
@@ -788,7 +788,7 @@ lemma isCompl_openOfClosed_heytingBasicDomains {H : Type u} [HeytingSemilattice 
       heytingIdealOrderIso H
         ⟨HeytingSemilattice.closedIdeal a, closedIdeal_mem_heytingBdIdeals a⟩ :=
     Subtype.ext ha.symm
-  unfold openOfClosed_heytingBasicDomains
+  unfold openOfClosedHeytingBasicDomains
   rw [hC]
   exact isCompl_heytingBasicDomains (closedIdeal_mem_heytingBdIdeals a)
     (openIdeal_mem_heytingBdIdeals a) (HeytingSemilattice.isCompl_closedIdeal_openIdeal a)
@@ -828,7 +828,7 @@ noncomputable abbrev B0Space.ofHeytingSemilattice (H : Type u) [HeytingSemilatti
     exact ⟨HeytingSemilattice.closedIdeal a, closedIdeal_mem_heytingBdIdeals a, rfl⟩
   inf_sup_left := inf_sup_left_heytingBasicDomains
   exists_isCompl_closed C :=
-    ⟨openOfClosed_heytingBasicDomains C, isCompl_openOfClosed_heytingBasicDomains C⟩
+    ⟨openOfClosedHeytingBasicDomains C, isCompl_openOfClosedHeytingBasicDomains C⟩
   basis_generates M := by
     classical
     rcases M.2 with ⟨I, ⟨K, hK, hKI⟩, hIM⟩
@@ -849,8 +849,8 @@ noncomputable abbrev B0Space.ofHeytingSemilattice (H : Type u) [HeytingSemilatti
       have hterm : ∀ i : Fin m,
           ((⟨(cA i).1, ⟨HeytingSemilattice.closedIdeal (a i),
               closedIdeal_mem_heytingBdIdeals (a i), rfl⟩⟩ : heytingBasicDomains H) ⊔
-            (⟨openOfClosed_heytingBasicDomains (cB i),
-              isCompl_openOfClosed_heytingBasicDomains (cB i)⟩ :
+            (⟨openOfClosedHeytingBasicDomains (cB i),
+              isCompl_openOfClosedHeytingBasicDomains (cB i)⟩ :
               ∃ O : heytingBasicDomains H, _).choose) =
           heytingIdealOrderIso H ⟨f i, mem_heytingBdIdeals_of_finSup
             (mem_heytingFinSupIdeals_of_basis (hf i))⟩ := by
@@ -858,8 +858,8 @@ noncomputable abbrev B0Space.ofHeytingSemilattice (H : Type u) [HeytingSemilatti
         let wEx : ∃ O : heytingBasicDomains H,
             IsCompl (⟨(cB i).1, ⟨HeytingSemilattice.closedIdeal (b i),
               closedIdeal_mem_heytingBdIdeals (b i), rfl⟩⟩ : heytingBasicDomains H) O :=
-          ⟨openOfClosed_heytingBasicDomains (cB i),
-            isCompl_openOfClosed_heytingBasicDomains (cB i)⟩
+          ⟨openOfClosedHeytingBasicDomains (cB i),
+            isCompl_openOfClosedHeytingBasicDomains (cB i)⟩
         have hcompl_i := isCompl_heytingBasicDomains (closedIdeal_mem_heytingBdIdeals (b i))
           (openIdeal_mem_heytingBdIdeals (b i))
           (HeytingSemilattice.isCompl_closedIdeal_openIdeal (b i))
@@ -879,8 +879,8 @@ noncomputable abbrev B0Space.ofHeytingSemilattice (H : Type u) [HeytingSemilatti
       have hsup_bd : (⨆ i : Fin m,
           ((⟨(cA i).1, ⟨HeytingSemilattice.closedIdeal (a i),
               closedIdeal_mem_heytingBdIdeals (a i), rfl⟩⟩ : heytingBasicDomains H) ⊔
-            (⟨openOfClosed_heytingBasicDomains (cB i),
-              isCompl_openOfClosed_heytingBasicDomains (cB i)⟩ :
+            (⟨openOfClosedHeytingBasicDomains (cB i),
+              isCompl_openOfClosedHeytingBasicDomains (cB i)⟩ :
               ∃ O : heytingBasicDomains H, _).choose)) =
           heytingIdealOrderIso H ⟨⨆ i : Fin m, f i, mem_heytingBdIdeals_of_finSup
             ⟨m, f, hf, rfl⟩⟩ := by
@@ -1079,7 +1079,7 @@ private lemma iSup_basisElem_ofHeytingSemilattice_coe {H : Type u} [HeytingSemil
 /-- **Proposition 7.5**: Every continuous map
 `f : H₁ → H₂` between Heyting semilattices induces a `BasicContinuousMap` from
 `B0Space.ofHeytingSemilattice H₁` to `B0Space.ofHeytingSemilattice H₂`. -/
-noncomputable def BasicContinuousMap.ofHeytingContinuous {H₁ : Type u} {H₂ : Type v}
+@[expose] noncomputable def BasicContinuousMap.ofHeytingContinuous {H₁ : Type u} {H₂ : Type v}
     [HeytingSemilattice H₁] [HeytingSemilattice H₂] {f : H₁ → H₂}
     (hf : HeytingSemilattice.IsContinuous f) :
     BasicContinuousMap (B0Space.ofHeytingSemilattice H₁) (B0Space.ofHeytingSemilattice H₂) := by

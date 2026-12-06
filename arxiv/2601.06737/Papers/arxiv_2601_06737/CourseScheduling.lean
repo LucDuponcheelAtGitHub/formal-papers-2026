@@ -22,7 +22,7 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 /-!
 # Course Scheduling as an NP-Complete Problem
 
-Formalizes Sections 3.1–3.3 (, `main.tex:269-336`) of Anay Sinhal,
+Formalizes Sections 3.1–3.3 (`main.tex:269-336`) of Anay Sinhal,
 Arpana Sinhal, Amit Sinhal, and Amit Hirawat, *"Algorithmic Reductions: Network Flow and
 NP-Completeness in Real-World Scheduling Problems"* (`arXiv:2601.06737`):
 

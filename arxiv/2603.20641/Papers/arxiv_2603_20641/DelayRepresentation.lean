@@ -59,26 +59,25 @@ standard Lean axioms.
   `stackedObsMatrix_eq_one`.
 - Delay evaluation matrix (Appendix A): `delayEvalMatrix`, `analyticOnNhd_det_delayEvalMatrix`,
   `exists_delayEvalMatrix_det_ne_zero`, and `ae_delayEvalMatrix_det_ne_zero`.
-- Discrete delay representations (Theorems 3.4 and 3.6): `delayWeightsOfInvertible`,
+- Discrete delay representations (Theorems 3.6 and 3.8): `delayWeightsOfInvertible`,
   `vector_discrete_delay_representation`,
   `vector_discrete_delay_representation_unique_of_finrank_eq`,
   `benchmark_delay_weights_not_unique`, `scalarObsMatrix`, `scalarBasisEvalMatrix`, and
   `scalar_discrete_delay_representation`.
-- Continuous delay operators (Corollaries 3.5 and 3.7): `atomicSignedMeasure`, `delayIntegralCLM`,
-  `vectorDelayIntegralCLM`, `scalar_continuous_delay_representation`, and
-  `vector_continuous_delay_representation`.
+- Continuous delay operators (Corollaries 3.7 and 3.9): `atomicSignedMeasure`,
+  `atomicMatrixMeasure`, `delayIntegralCLM`, `vectorDelayIntegralCLM`,
+  `scalar_continuous_delay_representation`, and `vector_continuous_delay_representation`.
 
 ## Source correspondence
 
 - Section 3.2.1 of `arXiv:2603.20641v1`: scalar discrete and continuous delay representations
-  (Theorem 3.4 `\label{thm:discrete1}`, Corollary 3.5 `\label{cor:cont1}`).
+  (Theorem 3.6, Corollary 3.7).
 - Section 3.2.2 and Appendix A of `arXiv:2603.20641v1`: vector discrete and continuous delay
-  representations (Theorem 3.6 `\label{thm:linear}`, Corollary 3.7 `\label{cor:linear}`,
-  Appendix A `\label{app:linear}`).
+  representations (Theorem 3.8, Corollary 3.9, Appendix A).
 
 ## Formalization Notes
 
-- Theorem 3.6 asserts uniqueness of $W_1, \dots, W_{r+1}$ as operators on
+- Theorem 3.8 asserts uniqueness of $W_1, \dots, W_{r+1}$ as operators on
   the observable trajectory space $\mathcal{S}$ for almost all $0 \le \tau_1 < \cdots < \tau_{r+1}$.
   Appendix A uniquely determines $[W_1 \cdots W_{r+1}] = P_1 M(\tau)^{-1}$ on
   $\mathbb{R}^{m(r+1)}$, whereas uniqueness on $\mathcal{S}$ holds iff
@@ -103,6 +102,7 @@ private theorem sum_prod_single_left {ι κ : Type*} [Fintype ι] [Fintype κ]
   · exact fun hmem ↦ absurd (Finset.mem_univ k₀) hmem
 
 /-- Block companion matrix $\mathcal{A}$ of dimension $m(r + 1)$. -/
+@[nolint defsWithUnderscore]
 def blockCompanionMatrix {m r : ℕ} (C : Fin (r + 1) → Matrix (Fin m) (Fin m) ℝ) :
     Matrix (Fin (r + 1) × Fin m) (Fin (r + 1) × Fin m) ℝ :=
   fun p q ↦
@@ -149,6 +149,7 @@ theorem blockCompanionMatrix_mulVec_last {m r : ℕ} (C : Fin (r + 1) → Matrix
   simp [Matrix.mulVec, dotProduct, Fintype.sum_prod_type]
 
 /-- First block-row projection $P_0 = [I_m, 0, \dots, 0] \in \mathbb{R}^{m \times m(r + 1)}$. -/
+@[nolint defsWithUnderscore]
 def blockProj₀ {m r : ℕ} : Matrix (Fin m) (Fin (r + 1) × Fin m) ℝ :=
   fun i q ↦ if q.1 = 0 ∧ i = q.2 then 1 else 0
 
@@ -172,6 +173,7 @@ theorem blockProj₀_mulVec {m r : ℕ} (v : Fin (r + 1) × Fin m → ℝ) (i : 
   · intro l hl j; simp [hl]
 
 /-- Second block-row projection $P_1 := P_0 \mathcal{A} \in \mathbb{R}^{m \times m(r + 1)}$. -/
+@[nolint defsWithUnderscore]
 def blockProj₁ {m r : ℕ} (C : Fin (r + 1) → Matrix (Fin m) (Fin m) ℝ) :
     Matrix (Fin m) (Fin (r + 1) × Fin m) ℝ :=
   blockProj₀ * blockCompanionMatrix C
@@ -215,6 +217,7 @@ theorem blockProj₁_mulVec {m r : ℕ} (C : Fin (r + 1) → Matrix (Fin m) (Fin
   rw [blockProj₁_def, ← Matrix.mulVec_mulVec, blockProj₀_mulVec]
 
 /-- Augmented state $Y(t) = (y(t), \dot{y}(t), \dots, y^{(r)}(t)) \in \mathbb{R}^{m(r+1)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def augmentedObsState {m : ℕ} (y : ℝ → EuclideanSpace ℝ (Fin m)) (r : ℕ) (t : ℝ) :
     Fin (r + 1) × Fin m → ℝ :=
   fun p ↦ iteratedDeriv p.1.val y t p.2
@@ -337,6 +340,7 @@ theorem augmentedObsState_sub_eq_exp_mulVec {m n r : ℕ}
   rwa [Matrix.mulVec_mulVec, hexp_inv, Matrix.one_mulVec] at hmul
 
 /-- Delay kernel matrix $F(\tau) := P_0 e^{-\mathcal{A}\tau}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def delayKernelMatrix {m r : ℕ}
     (C : Fin (r + 1) → Matrix (Fin m) (Fin m) ℝ) (τ : ℝ) :
     Matrix (Fin m) (Fin (r + 1) × Fin m) ℝ :=
@@ -400,6 +404,7 @@ end BlockCompanionSystem
 section DelayEvaluationMatrix
 
 /-- Delay evaluation matrix $M(\tau_0, \dots, \tau_r) = [F(\tau_0); \dots; F(\tau_r)]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def delayEvalMatrix {m r : ℕ}
     (C : Fin (r + 1) → Matrix (Fin m) (Fin m) ℝ) (τ : Fin (r + 1) → ℝ) :
     Matrix (Fin (r + 1) × Fin m) (Fin (r + 1) × Fin m) ℝ :=
@@ -719,6 +724,7 @@ section VectorDiscreteDelay
 
 /-- Discrete delay weight matrices $W_0, \dots, W_r$ from the block columns of
 $P_1 M(\tau_0, \dots, \tau_r)^{-1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def delayWeightsOfInvertible {m r : ℕ}
     (C : Fin (r + 1) → Matrix (Fin m) (Fin m) ℝ) (τ : Fin (r + 1) → ℝ) (k : Fin (r + 1)) :
     Matrix (Fin m) (Fin m) ℝ :=
@@ -789,7 +795,7 @@ theorem deriv_eq_sum_delayWeightsOfInvertible {m n r : ℕ}
   exact Finset.sum_congr rfl fun k _ ↦ by
     rw [← Matrix.mulVec_mulVec, ← obs_sub_eq_delayKernelMatrix_mulVec hC hy t (τ k)]
 
-/-- Theorem 3.6 (`\label{thm:linear}`, Vector discrete delay representation): for almost every
+/-- Theorem 3.8 (Vector discrete delay representation): for almost every
 $0 \le \tau_0 < \cdots < \tau_r$ ($r := \mathrm{stabilizationIndex}(A, B)$), there exist weight
 matrices $W_0, \dots, W_r \in \mathbb{R}^{m \times m}$, uniquely determined by
 $\sum_{k=0}^r W_k F(\tau_k) = P_1$, such that $\dot{y}(t) = \sum_{k=0}^r W_k y(t - \tau_k)$ for
@@ -978,7 +984,8 @@ end VectorDiscreteDelay
 
 section ScalarDiscreteDelay
 
-/-- Observation matrix $B = b^\top \in \mathbb{R}^{1 \times n}$ (`\eqref{scalar-lin}`). -/
+/-- Observation matrix $B = b^\top \in \mathbb{R}^{1 \times n}$ (Eq. (13)). -/
+@[nolint defsWithUnderscore]
 def scalarObsMatrix {n : ℕ} (b : Fin n → ℝ) : Matrix (Fin 1) (Fin n) ℝ := fun _ j ↦ b j
 
 /-- Unfolding identity for `scalarObsMatrix`. -/
@@ -1016,6 +1023,7 @@ theorem finrank_observableKrylov_scalar_eq_succ {n : ℕ}
   omega
 
 /-- Basis evaluation matrix $M(\tau) = [\psi_j(-\tau_i)]$. -/
+@[nolint defsWithUnderscore]
 def scalarBasisEvalMatrix {r : ℕ}
     (ψ : Fin (r + 1) → (ℝ → EuclideanSpace ℝ (Fin 1))) (τ : Fin (r + 1) → ℝ) :
     Matrix (Fin (r + 1)) (Fin (r + 1)) ℝ :=
@@ -1091,7 +1099,7 @@ theorem scalarBasisEvalMatrix_det_ne_zero_of_delayEvalMatrix_det_ne_zero {n r : 
     exact hc_ne (funext (Fintype.linearIndependent_iff.mp hlin c hφ_zero))
   rw [hprod, Matrix.det_mul]; exact mul_ne_zero hMred_det hBaug_det
 
-/-- Theorem 3.4 (`\label{thm:discrete1}`, Scalar discrete delay representation): for $b \ne 0$
+/-- Theorem 3.6 (Scalar discrete delay representation): for $b \ne 0$
 and almost every $0 \le \tau_0 < \cdots < \tau_r$ ($r := \mathrm{stabilizationIndex}(A, b^\top)$),
 there exist unique $w_0, \dots, w_r \in \mathbb{R}$ with
 $\dot{y}(t) = \sum_{k=0}^r w_k y(t - \tau_k)$ for all $y \in \mathcal{S}$. -/
@@ -1158,6 +1166,7 @@ private theorem vectorMeasure_dirac_integrable {α E M : Type*} [MeasurableSpace
   exact (MeasureTheory.integrable_dirac eNorm_lt_top).smul_measure eNorm_ne_top
 
 /-- Finite signed atomic measure $\mu = \sum_{k=0}^r w_k \delta_{\tau_k}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def atomicSignedMeasure {r : ℕ}
     (w : Fin (r + 1) → ℝ) (τ : Fin (r + 1) → ℝ) : MeasureTheory.SignedMeasure ℝ :=
   ∑ k : Fin (r + 1), MeasureTheory.VectorMeasure.dirac (τ k) (w k)
@@ -1193,6 +1202,7 @@ private theorem neg_mem_Icc_neg_zero {h s : ℝ} (hs : s ∈ Set.Icc 0 h) :
 
 /-- Bounded linear functional $L(\phi) = \sum_{k=0}^r w_k \phi(-\tau_k)$ on $C([-h, 0],
 \mathbb{R})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def delayIntegralCLM {r : ℕ} (w : Fin (r + 1) → ℝ) (τ : Fin (r + 1) → ℝ) (h : ℝ)
     (hτ : ∀ k : Fin (r + 1), τ k ∈ Set.Icc 0 h) : C(Set.Icc (-h) 0, ℝ) →L[ℝ] ℝ :=
   LinearMap.mkContinuous
@@ -1219,10 +1229,34 @@ theorem delayIntegralCLM_historyContinuousMap {r : ℕ}
   simp [delayIntegralCLM, LinearMap.mkContinuous_apply, historyContinuousMap_apply, sub_eq_add_neg]
 
 /-- Matrix-valued finite signed atomic measure $\mu = \sum_{k=0}^r W_k \delta_{\tau_k}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def atomicMatrixMeasure {m r : ℕ}
     (W : Fin (r + 1) → Matrix (Fin m) (Fin m) ℝ) (τ : Fin (r + 1) → ℝ) :
     MeasureTheory.VectorMeasure ℝ (Matrix (Fin m) (Fin m) ℝ) :=
   ∑ k : Fin (r + 1), MeasureTheory.VectorMeasure.dirac (τ k) (W k)
+
+/-- Unfolding identity for `atomicMatrixMeasure`. -/
+theorem atomicMatrixMeasure_def {m r : ℕ}
+    (W : Fin (r + 1) → Matrix (Fin m) (Fin m) ℝ) (τ : Fin (r + 1) → ℝ) :
+    atomicMatrixMeasure W τ =
+      ∑ k : Fin (r + 1), MeasureTheory.VectorMeasure.dirac (τ k) (W k) := by rfl
+
+/-- Entrywise evaluation of `atomicMatrixMeasure W τ` recovers `atomicSignedMeasure`. -/
+theorem atomicMatrixMeasure_apply_entry {m r : ℕ}
+    (W : Fin (r + 1) → Matrix (Fin m) (Fin m) ℝ) (τ : Fin (r + 1) → ℝ)
+    (E : Set ℝ) (i j : Fin m) :
+    atomicMatrixMeasure W τ E i j = atomicSignedMeasure (fun k ↦ W k i j) τ E := by
+  rw [atomicMatrixMeasure_def, atomicSignedMeasure_def,
+    finsetSum_vectorMeasure_apply, finsetSum_vectorMeasure_apply, Matrix.sum_apply]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  by_cases hmeas : MeasurableSet E
+  · by_cases hmem : τ k ∈ E
+    · rw [MeasureTheory.VectorMeasure.dirac_apply_of_mem hmeas hmem,
+        MeasureTheory.VectorMeasure.dirac_apply_of_mem hmeas hmem]
+    · rw [MeasureTheory.VectorMeasure.dirac_apply_of_notMem hmem,
+        MeasureTheory.VectorMeasure.dirac_apply_of_notMem hmem]; rfl
+  · rw [(MeasureTheory.VectorMeasure.dirac (τ k) (W k)).not_measurable hmeas,
+      (MeasureTheory.VectorMeasure.dirac (τ k) (W k i j)).not_measurable hmeas]; rfl
 
 /-- `atomicMatrixMeasure W τ` vanishes off $[0, h]$ when $\tau_k \in [0, h]$ for all $k$. -/
 theorem atomicMatrixMeasure_eq_zero_of_disjoint {m r : ℕ}
@@ -1235,6 +1269,7 @@ theorem atomicMatrixMeasure_eq_zero_of_disjoint {m r : ℕ}
 
 /-- Bounded linear operator $L(\phi) = \sum_{k=0}^r W_k \phi(-\tau_k)$ on
 $C([-h, 0], \mathbb{R}^m)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def vectorDelayIntegralCLM {m r : ℕ}
     (W : Fin (r + 1) → Matrix (Fin m) (Fin m) ℝ) (τ : Fin (r + 1) → ℝ) (h : ℝ)
     (hτ : ∀ k : Fin (r + 1), τ k ∈ Set.Icc 0 h) :
@@ -1282,7 +1317,7 @@ theorem continuous_of_mem_observableTrajectorySpace {m n : ℕ}
     {y : ℝ → EuclideanSpace ℝ (Fin m)} (hy : y ∈ observableTrajectorySpace A B) : Continuous y :=
   (contDiff_of_mem_observableTrajectorySpace hy).continuous
 
-/-- Corollary 3.5 (`\label{cor:cont1}`, Scalar continuous delay representation): for $b \ne 0$,
+/-- Corollary 3.7 (Scalar continuous delay representation): for $b \ne 0$,
 there exist $h > 0$, a finite signed atomic measure $\mu$ on $[0, h]$, and
 $L \in C([-h, 0], \mathbb{R})^*$ with $\dot{y}(t) = \int_0^h y(t - s)\,d\mu(s) = L(y_{t,h})$. -/
 theorem scalar_continuous_delay_representation {n : ℕ}
@@ -1290,6 +1325,9 @@ theorem scalar_continuous_delay_representation {n : ℕ}
     let B := scalarObsMatrix b
     ∃ (h : ℝ) (μ : MeasureTheory.SignedMeasure ℝ) (L : C(Set.Icc (-h) 0, ℝ) →L[ℝ] ℝ),
       0 < h ∧
+      (∃ (r : ℕ) (w τ : Fin (r + 1) → ℝ),
+        (∀ k : Fin (r + 1), τ k ∈ Set.Icc 0 h) ∧
+        μ = ∑ k : Fin (r + 1), MeasureTheory.VectorMeasure.dirac (τ k) (w k)) ∧
       (∀ E : Set ℝ, Disjoint E (Set.Icc 0 h) → μ E = 0) ∧
       ∀ (y : ℝ → EuclideanSpace ℝ (Fin 1)) (hy : y ∈ observableTrajectorySpace A B) (t : ℝ),
         deriv y t 0 = ∫ᵛ s in Set.Icc 0 h, y (t - s) 0 ∂<•μ ∧
@@ -1323,6 +1361,7 @@ theorem scalar_continuous_delay_representation {n : ℕ}
     have hk_le : (k.val : ℝ) + 1 ≤ h := by dsimp only [h]; exact_mod_cast (Nat.succ_le_of_lt k.isLt)
     exact ⟨(Nat.cast_nonneg k.val).trans hk.1.le, hk.2.le.trans hk_le⟩
   refine ⟨h, atomicSignedMeasure w τ, delayIntegralCLM w τ h hτ_mem, by positivity,
+    ⟨r, w, τ, hτ_mem, rfl⟩,
     fun E hE ↦ atomicSignedMeasure_eq_zero_of_disjoint w τ hτ_mem hE, fun y hy t ↦ ?_⟩
   have hderiv_sum : deriv y t 0 = ∑ k : Fin (r + 1), w k * y (t - τ k) 0 := by
     simpa [WithLp.ofLp_sum, Finset.sum_apply, smul_eq_mul] using
@@ -1330,10 +1369,10 @@ theorem scalar_continuous_delay_representation {n : ℕ}
   exact ⟨by rw [hderiv_sum, setIntegral_atomicSignedMeasure w τ hτ_mem (fun s ↦ y (t - s) 0)],
     by rw [hderiv_sum, delayIntegralCLM_historyContinuousMap w τ h hτ_mem _ t]; rfl⟩
 
-/-- Corollary 3.7 (`\label{cor:linear}`, Vector continuous delay representation): there exist
-$h > 0$, a matrix-valued finite signed atomic measure $\mu$ (and entrywise $\mu_{ij}$) on $[0, h]$,
-and $L : C([-h, 0], \mathbb{R}^m) \to \mathbb{R}^m$ with $\dot{y}(t) = L(y_{t,h})$ and
-$\dot{y}_i(t) = \sum_{j=1}^m \int_0^h y_j(t - s)\,d\mu_{ij}(s)$. -/
+/-- Corollary 3.9 (Vector continuous delay representation): there exist
+$h > 0$, a matrix-valued finite signed atomic measure $\mu$ (with compatible entrywise signed
+measures $\mu_{ij}$) on $[0, h]$, and $L : C([-h, 0], \mathbb{R}^m) \to \mathbb{R}^m$ with
+$\dot{y}(t) = L(y_{t,h})$ and $\dot{y}_i(t) = \sum_{j=1}^m \int_0^h y_j(t - s)\,d\mu_{ij}(s)$. -/
 theorem vector_continuous_delay_representation {m n : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin m) (Fin n) ℝ) :
     ∃ (h : ℝ)
@@ -1341,6 +1380,10 @@ theorem vector_continuous_delay_representation {m n : ℕ}
       (μ_entry : Fin m → Fin m → MeasureTheory.SignedMeasure ℝ)
       (L : C(Set.Icc (-h) 0, EuclideanSpace ℝ (Fin m)) →L[ℝ] EuclideanSpace ℝ (Fin m)),
       0 < h ∧
+      (∃ (r : ℕ) (W : Fin (r + 1) → Matrix (Fin m) (Fin m) ℝ) (τ : Fin (r + 1) → ℝ),
+        (∀ k : Fin (r + 1), τ k ∈ Set.Icc 0 h) ∧
+        μ = ∑ k : Fin (r + 1), MeasureTheory.VectorMeasure.dirac (τ k) (W k)) ∧
+      (∀ E : Set ℝ, ∀ i j : Fin m, μ E i j = μ_entry i j E) ∧
       (∀ E : Set ℝ, Disjoint E (Set.Icc 0 h) → μ E = 0 ∧ ∀ i j, μ_entry i j E = 0) ∧
       ∀ (y : ℝ → EuclideanSpace ℝ (Fin m)) (hy : y ∈ observableTrajectorySpace A B) (t : ℝ),
         (∀ i : Fin m, (deriv y t).ofLp i =
@@ -1357,6 +1400,8 @@ theorem vector_continuous_delay_representation {m n : ℕ}
       (Finset.le_sup' τ (Finset.mem_univ k)).trans (le_max_right 1 _)⟩
   refine ⟨h, atomicMatrixMeasure W τ, fun i j ↦ atomicSignedMeasure (fun k ↦ W k i j) τ,
     vectorDelayIntegralCLM W τ h hτ_mem, lt_of_lt_of_le zero_lt_one (le_max_left 1 _),
+    ⟨r, W, τ, hτ_mem, rfl⟩,
+    fun E i j ↦ atomicMatrixMeasure_apply_entry W τ E i j,
     fun E hE ↦ ⟨atomicMatrixMeasure_eq_zero_of_disjoint W τ hτ_mem hE,
       fun i j ↦ atomicSignedMeasure_eq_zero_of_disjoint (fun k ↦ W k i j) τ hτ_mem hE⟩,
     fun y hy t ↦ ⟨fun i ↦ ?_, ?_⟩⟩

@@ -1,0 +1,14 @@
+ M Papers/arxiv_2605_23084/PadovanTwoAdic.lean
+ M Papers/arxiv_2605_23084/PlasticField.lean
+ M Papers/arxiv_2605_23084/PlasticLogBounds.lean
+ M Papers/arxiv_2605_23084/TheoremPadovanWoodall.lean
+ M Papers/arxiv_2605_23084/TheoremPerrinCullen.lean
+ M README.md
+ M formalization.yaml
+ M google-status.yaml
+?? .gemini/
+?? google-audits/2026-12-06-mega-repair.yaml
+Build completed successfully (8308 jobs).
+duplicate-declarations: checked 9 local modules and 6560 dependency modules; no duplicate declarations.
+axioms: audited 895 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.Complex.matveev_three_logs"]

@@ -32,9 +32,8 @@ the Henkin completeness proof in `HybridCompleteness`, under standard Lean axiom
 
 ## Source correspondence
 
-- `main_archive_version.tex` (Section 6.1, Theorem 6.1 `\label{Hybrid_Embedding}` and
-  Appendix A.2): syntactic renaming and maximal consistent set machinery for
-  $\mathbf{S4}_{\mathcal{H}(@)}$.
+- `main_archive_version.tex` (Section 6.1, Theorem 6.1, L865–875, and Appendix A.2):
+  syntactic renaming and maximal consistent set machinery for $\mathbf{S4}_{\mathcal{H}(@)}$.
 
 ## Formalization Notes
 
@@ -52,7 +51,8 @@ section CrossTypeNominalRenaming
 variable {K : Type u} {N₁ : Type v} {N₂ : Type w}
 
 /-- Map nominals of a `HyModalFormula K N₁` along `g : N₁ → N₂`. -/
-@[expose] def HyModalFormula.mapNom (g : N₁ → N₂) :
+@[expose, nolint defsWithUnderscore]
+def HyModalFormula.mapNom (g : N₁ → N₂) :
     HyModalFormula K N₁ → HyModalFormula K N₂
   | .var k => .var k
   | .nom i => .nom (g i)
@@ -174,7 +174,8 @@ theorem satisfies_mapNom {W : Type*} (R : SetRel W W) (V : K → Set W) (ρ : N�
     exact ih (ρ (g i))
 
 /-- Finite conjunction of a list of `HyModalFormula K N₁` formulas. -/
-@[expose] def conjList : List (HyModalFormula K N₁) → HyModalFormula K N₁
+@[expose, nolint defsWithUnderscore]
+def conjList : List (HyModalFormula K N₁) → HyModalFormula K N₁
   | [] => .top
   | φ :: tl => φ.and (conjList tl)
 
@@ -299,13 +300,15 @@ theorem conjList_imp_conjList_of_subset {l₁ l₂ : List (HyModalFormula K N)}
       (ih fun χ hχ ↦ hsub χ (List.mem_cons_of_mem ψ hχ))
 
 /-- Syntactic consistency of a set `Γ : Set (HyModalFormula K N)` for `HyS4Derives`. -/
-@[expose] def Consistent (Γ : Set (HyModalFormula K N)) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def Consistent (Γ : Set (HyModalFormula K N)) : Prop :=
   ¬ ∃ l : List (HyModalFormula K N), (∀ ψ ∈ l, ψ ∈ Γ) ∧
     HyS4Derives ((HyModalFormula.conjList l).imp .bot)
 
 /-- A set `M : Set (HyModalFormula K N)` is a maximal consistent set (`IsMCS`) for
 `HyS4Derives`. -/
-@[expose] def IsMCS (M : Set (HyModalFormula K N)) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsMCS (M : Set (HyModalFormula K N)) : Prop :=
   Consistent M ∧ ∀ φ : HyModalFormula K N, Consistent (insert φ M) → φ ∈ M
 
 private lemma exists_conjList_imp_of_not_consistent_insert {Γ : Set (HyModalFormula K N)}

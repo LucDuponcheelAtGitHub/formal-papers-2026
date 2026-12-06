@@ -60,7 +60,7 @@ alpha-damping variants):
 ## Source correspondence
 
 `main.tex` (`arXiv:2608.17664`, Section 4):
-* Linear reconstruction jump and Taylor upper bound (`\eqref{u_edgemidpoint}`--`\eqref{du_bound}`):
+* Linear reconstruction jump and Taylor upper bound (Eqs. (4.1)--(4.9), `main.tex:534-614`):
   `directionalHessian`, `linearReconstruction_taylor_error_bound`,
   `solutionJumpAt_hessian_decomp_bound`, `abs_solutionJumpAt_le`, `abs_edgeMidpointJump_le`,
   `solutionJumpAt_linearLSQ_isBigO_sq`, `solutionJumpAt_taylor_isBigO`.
@@ -75,7 +75,7 @@ alpha-damping variants):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set InnerProductSpace
 open scoped Asymptotics Topology RealInnerProductSpace
@@ -86,18 +86,19 @@ namespace Papers.arxiv_2608_17664
 
 /-- Second directional derivative `[(v · ∇)(w · ∇) u](x) := fderiv ℝ (fderiv ℝ u) x v w` on
 `ℝ^d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def directionalHessian {d : ℕ} (u : EuclideanSpace ℝ (Fin d) → ℝ)
     (x v w : EuclideanSpace ℝ (Fin d)) : ℝ :=
   fderiv ℝ (fderiv ℝ u) x v w
 
 theorem directionalHessian_def {d : ℕ} (u : EuclideanSpace ℝ (Fin d) → ℝ)
     (x v w : EuclideanSpace ℝ (Fin d)) :
-    directionalHessian u x v w = fderiv ℝ (fderiv ℝ u) x v w := rfl
+    directionalHessian u x v w = fderiv ℝ (fderiv ℝ u) x v w := by rfl
 
 @[simp, grind =]
 theorem directionalHessian_apply {d : ℕ} (u : EuclideanSpace ℝ (Fin d) → ℝ)
     (x v w : EuclideanSpace ℝ (Fin d)) :
-    directionalHessian u x v w = fderiv ℝ (fderiv ℝ u) x v w := rfl
+    directionalHessian u x v w = fderiv ℝ (fderiv ℝ u) x v w := by rfl
 
 /-- Vanishing of `directionalHessian` when its first direction argument is zero. -/
 theorem directionalHessian_zero_left {d : ℕ} (u : EuclideanSpace ℝ (Fin d) → ℝ)
@@ -1135,8 +1136,8 @@ theorem edgeMidpoint_quadraticLSQ_vs_faceCentroid_witness (h : ℝ) :
       faceCentroidJump x_f x_j x_k (u x_j) (u x_k) ((2 : ℝ) • x_j) ((2 : ℝ) • x_k) =
         -(13 / 4 : ℝ) * h ^ 2 := by
   intro u x_j x_k x_f
-  have hc0 : mixed2DMesh.cellCenter 0 = !₂[(-1 : ℝ), 1] := rfl
-  have hc1 : mixed2DMesh.cellCenter 1 = !₂[(3 / 2 : ℝ), 3] := rfl
+  have hc0 : mixed2DMesh.cellCenter 0 = !₂[(-1 : ℝ), 1] := by rfl
+  have hc1 : mixed2DMesh.cellCenter 1 = !₂[(3 / 2 : ℝ), 3] := by rfl
   have hfc : mixed2DMesh.faceCentroid 0 = !₂[(0 : ℝ), 3 / 2] := by
     rw [CellCenteredGrid.faceCentroid_def]
   refine ⟨by simpa [u, x_j, x_k] using edgeMidpointJump_quadratic_normSq_eq_zero 0 1 0 x_j x_k, ?_⟩
@@ -1192,8 +1193,8 @@ theorem mixed2DMesh_fc_smaller_than_em_witness :
       |edgeMidpointJump (mixed2DMesh.cellCenter 0) (mixed2DMesh.cellCenter 1)
         (u 0) (u 1) (g_fc_or_em 0) (g_fc_or_em 1)| := by
   intro u gradExact err0 err1 g_fc_or_em
-  have hc0 : mixed2DMesh.cellCenter 0 = !₂[(-1 : ℝ), 1] := rfl
-  have hc1 : mixed2DMesh.cellCenter 1 = !₂[(3 / 2 : ℝ), 3] := rfl
+  have hc0 : mixed2DMesh.cellCenter 0 = !₂[(-1 : ℝ), 1] := by rfl
+  have hc1 : mixed2DMesh.cellCenter 1 = !₂[(3 / 2 : ℝ), 3] := by rfl
   have hfc : mixed2DMesh.faceCentroid 0 = !₂[(0 : ℝ), 3 / 2] := by
     rw [CellCenteredGrid.faceCentroid_def]
   have hquad := mixed2DMesh_quadratic_jump_comparison

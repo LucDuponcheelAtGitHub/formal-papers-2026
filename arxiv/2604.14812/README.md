@@ -34,8 +34,6 @@ model potentials (`TDLPT-revised_v2.tex` lines 1108–1109), and concluding/ackn
 
 ## Module Overview
 
-- **[`Papers/arxiv-2604.14812.lean`](Papers/arxiv_2604_14812/)** — Root export module re-exporting
-  all twelve submodules below.
 - **[`Defs.lean`](Papers/arxiv_2604_14812/Defs.lean)** — Spatial calculus on `EuclideanSpace ℝ (Fin d)` (`partialDir` and
   `laplacian` via `PaperLib.Analysis.Calculus.VectorCalculus.Operators`, `gradDot`), free
   Hamiltonian `schrodingerOp`, gauge-rotated operator `gaugeOp`, recursive pseudopotentials
@@ -63,9 +61,11 @@ model potentials (`TDLPT-revised_v2.tex` lines 1108–1109), and concluding/ackn
   `tdlpt_duhamel_isClassicalSolution`), expectation-value conservation and evolution ODE
   (`weighted_expectation_gaugeSemigroup_eq`, `expectation_duhamel_integral_eq`,
   `expectation_evolution_ode`), vanishing volume divergence and Gauss–Ostrogradsky boundary
-  particle flux (`volume_divergence_eq_zero_of_expectation_ode`, `box_divergence_eq_boundary_flux`,
-  `box_boundary_flux_eq_zero`), and time-independent LPT recovery (`recover_ti_energy_correction`,
-  `instantaneousEnergyShift_const`, `dynamicEnergyShift_const`).
+  particle flux on both general bounded Lipschitz domains (`boundedLipschitz_divergence_eq_boundary_flux`,
+  `boundedLipschitz_boundary_flux_eq_zero`, `boundedLipschitz_boundary_flux_nonvacuity_witness`) and
+  coordinate boxes (`volume_divergence_eq_zero_of_expectation_ode`,
+  `box_divergence_eq_boundary_flux`, `box_boundary_flux_eq_zero`), and time-independent LPT recovery
+  (`recover_ti_energy_correction`, `instantaneousEnergyShift_const`, `dynamicEnergyShift_const`).
 - **[`GaugeGroup.lean`](Papers/arxiv_2604_14812/GaugeGroup.lean)** (Section 4.1 footnote, Appendix A) — Weighted inner
   product (`weightedL2_inner_eq`, `norm_sq_gaugeEquiv`), unitary gauge-rotated strongly continuous
   group for all `t : ℝ` (`gaugeGroup`, `gaugeGroup_isUnitary`, `gaugeGroup_complexGenerator_eq`,
@@ -90,10 +90,16 @@ model potentials (`TDLPT-revised_v2.tex` lines 1108–1109), and concluding/ackn
   `O(λ³)` Dyson Taylor expansion (`hoExactWavefun_taylor_isBigO`).
 - **[`HybridCoordinates.lean`](Papers/arxiv_2604_14812/HybridCoordinates.lean)** (Appendix D, Figure 4) — Hybrid
   cylindrical–spherical map `hybridToCart` / `hybridToCartVec`, explicit inverse `cartToHybrid`
-  between `hybridOpenDomain` and the full-measure slit domain `cartSlitDomain`, Jacobian
+  between `hybridOpenDomain` (`φ ∈ (-π, π)`) and the full-measure slit domain `cartSlitDomain`, Jacobian
   determinant `r` (`hybridToCartVec_det_fderiv`), 3D volume change of variables
   (`integral_euclidean3_eq_hybrid`), and hybrid pullbacks of the gradient inner product and
   Laplacian (`gradDot_hybrid`, `laplacian_hybrid`, `laplacian_hybrid_axisymmetric`).
+- **[`HybridCoordinatesHalfOpen.lean`](Papers/arxiv_2604_14812/HybridCoordinatesHalfOpen.lean)** (Appendix D) —
+  Half-open azimuthal domain `hybridHalfOpenDomain` (`r > 0`, `|z| < r`, `φ ∈ [0, 2π)`), inverse
+  `cartToHybridHalfOpen` on the off-axis domain `cartOffAxisDomain` (`|x₂| < ‖x‖`), bijection
+  `hybridToCartVec_bijOn_halfOpen`, and 3D change-of-variables volume integrals over `φ ∈ [0, 2π)`
+  and `φ ∈ (0, 2π)` (`integral_euclidean3_eq_hybrid_Ico`,
+  `integral_euclidean3_eq_hybrid_Ioo_zero_two_pi`).
 - **[`HydrogenFirstOrder.lean`](Papers/arxiv_2604_14812/HydrogenFirstOrder.lean)** (Section 4.2.1) — Hydrogen ground state
   `hydrogenPsi0` normalization (`hydrogenPsi0_normalized`) and Coulomb eigen-equation
   (`hydrogenPsi0_eigen_eq`), hybrid gauge operator (`hydrogen_gaugeOp_hybrid`), first-order
@@ -102,13 +108,20 @@ model potentials (`TDLPT-revised_v2.tex` lines 1108–1109), and concluding/ackn
   `L²`-normalizability selection (`small_r_normalizable_selects_two`,
   `small_r_3d_normalizable_selects_two`).
 - **[`HydrogenAsymptotics.lean`](Papers/arxiv_2604_14812/HydrogenAsymptotics.lean)** (Section 4.2.1) — Large-`r` conjugated
-  operator `T_op` (`hydrogenRadialOp1_conj`), exact iterates `T_iter 0` through `T_iter 7`,
+  operator `tOp` (`hydrogenRadialOp1_conj`), exact iterates `tIter 0` through `tIter 7`,
   two-term asymptotic (`large_r_series_two_term_isBigO`, `resummedH_two_term_isBigO`), uniform and
   pointwise `O(r⁻⁸)` resummation estimates (`large_r_resummation_uniform_bound`,
   `large_r_resummation_isBigO`), `r → ∞` decay (`phi11Series8_tendsto_zero`,
   `phi11Resummed_tendsto_zero`), first-order wave-function asymptotic
   (`hydrogen_wavefun_large_r_asymptotic`), and first-order induced dipole evaluation and
   small-coupling asymptotic (`hydrogen_firstOrder_dipole_integral`, `hydrogen_dipole_asymptotic`).
+- **[`HydrogenAsymptoticsPDE.lean`](Papers/arxiv_2604_14812/HydrogenAsymptoticsPDE.lean)** (Section 4.2.1) — Direct
+  PDE link for `phi11Series8`: eighth iterate `T_iter_eight` and `T_iter_eight_isBigO` (`O(r⁻⁹)`),
+  initial condition `phi11Series8_zero`, exact telescoping radial PDE residual
+  `phi11Series8_pde_residual` in Eq. (IV.21), `O(r⁻⁹)` relative radial residual
+  `phi11Series8_pde_residual_isBigO`, and exact / `O(r⁻⁹)` 3D first-order gauge PDE residual for
+  `Phi1OfPhi11 (phi11Series8 g)` (`phi11Series8_gauge3d_pde_residual`,
+  `phi11Series8_gauge3d_pde_residual_isBigO`).
 - **[`HydrogenHierarchy.lean`](Papers/arxiv_2604_14812/HydrogenHierarchy.lean)** (Section 4.2.2, Figure 3) — Second-order
   hydrogen reduction to coupled `s`- and `d`-wave radial PDEs (`Phi2OfSAndD`,
   `hydrogen_secondOrder_reduction_iff`), general radial-potential parity/degree hierarchy
@@ -130,7 +143,7 @@ from `arXiv:2604.14812v2`.
   $\mathrm{e}^{\Phi_0 + \lambda\Phi_1 + \lambda\Phi_2}$ provides the exact solution of the driven
   harmonic oscillator TDSE (whereas `TDLPT-revised_v2.tex:743` writes the intended factor
   $\mathrm{e}^{\Phi_0 + \lambda\Phi_1 + \lambda^2\Phi_2}$).
-- **Mathematical discrepancy and repair**: By the perturbative series `eq:main_series`
+- **Mathematical discrepancy and repair**: By the perturbative series Eq. (III.7)
   ($\Phi = \sum_{n=0}^\infty \lambda^n \Phi_n$), the second-order correction carries factor
   $\lambda^2$, giving $\mathrm{e}^{\Phi_0 + \lambda\Phi_1 + \lambda^2\Phi_2}$.
 - **Formalized repair and counterexample**:
@@ -143,6 +156,28 @@ from `arXiv:2604.14812v2`.
     with $g \equiv 1$ for every $\lambda \notin \{0, 1\}$:
     `Papers.arxiv_2604_14812.errata_harmonic_prose_lambda_exponent_counterexample` in
     [`Errata.lean`](Papers/arxiv_2604_14812/Errata.lean).
+
+### 2. Bounded-domain vs. box Gauss–Ostrogradsky flux and large-`r` / azimuthal conventions
+
+- **Bounded Lipschitz Gauss–Ostrogradsky boundary flux (`TDLPT-revised_v2.tex:551–556`)**:
+  Alongside the coordinate-box formulas (`box_divergence_eq_boundary_flux` and
+  `box_boundary_flux_eq_zero`), [`GaugeSemigroup.lean`](Papers/arxiv_2604_14812/GaugeSemigroup.lean)
+  also proves the boundary-flux identity and vanishing outward flux on arbitrary bounded
+  Lipschitz domains `Ω ⊆ ℝ^d` against `(d - 1)`-dimensional Euclidean Hausdorff measure on `∂Ω`
+  (`boundedLipschitz_divergence_eq_boundary_flux`, `boundedLipschitz_boundary_flux_eq_zero`).
+- **Large-`r` radial series PDE residual (`TDLPT-revised_v2.tex:889–927`)**:
+  Consistent with the paper's formal semigroup expansion in Section 4.2.1,
+  [`HydrogenAsymptotics.lean`](Papers/arxiv_2604_14812/HydrogenAsymptotics.lean) establishes the
+  uniform `O(r⁻⁸)` resummation bound against the eight-term formal series `phi11Series8`, and
+  [`HydrogenAsymptoticsPDE.lean`](Papers/arxiv_2604_14812/HydrogenAsymptoticsPDE.lean) proves
+  that `phi11Series8` satisfies both the driven radial PDE Eq. (IV.21) and (under `Phi1OfPhi11`)
+  the 3D first-order gauge PDE Eq. (IV.19) up to explicit telescoping `O(r⁻⁹)` residuals.
+- **Azimuthal coordinate intervals (`TDLPT-revised_v2.tex:1342, 1413`)**:
+  [`HybridCoordinates.lean`](Papers/arxiv_2604_14812/HybridCoordinates.lean) works on the open
+  slit domain with `φ ∈ (-π, π)` for local differentiability, while
+  [`HybridCoordinatesHalfOpen.lean`](Papers/arxiv_2604_14812/HybridCoordinatesHalfOpen.lean)
+  complements it with the literal `[0, 2π)` bijection onto the off-axis domain `|z| < ‖x‖` and
+  change-of-variables volume integrals on both `[0, 2π)` and `(0, 2π)`.
 
 ### Minor typographical observation
 

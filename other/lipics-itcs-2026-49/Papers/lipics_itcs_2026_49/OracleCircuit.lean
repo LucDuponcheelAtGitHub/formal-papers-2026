@@ -15,6 +15,8 @@ public import Cslib.Computability.Circuit.Composition
 public import Cslib.Computability.Circuit.Depth
 public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.Algebra.Polynomial.Basic
+public import Mathlib.FieldTheory.RatFunc.Basic
+public import Mathlib.RingTheory.LaurentSeries
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 import CslibFrontier.Foundations.Data.Polynomial.RingLagrange
@@ -31,10 +33,11 @@ import Mathlib.Tactic.Ring
 # Algebraic Oracle Circuits and Coefficient Extraction via Interpolation
 
 This file formalizes:
-* Approximate computation / border complexity (Definition 1) over formal power series `F[[ε]]`.
+* Approximate computation / border complexity (Definition 1) over the rational function field
+  `F(ε)` (`RatFunc F`), checking `h - g ∈ ε · F[[ε]][x]` inside `F((ε))[x]` (`LaurentSeries F`).
 * Unbounded-fan-in algebraic `g`-oracle circuits built on `Cslib.Circuits.Circuit` (Definition 8),
-  with exact gate/wire counts, non-input wire counts, depth bounds, scaling, and bottom-layer
-  affine substitution.
+  with exact gate/wire counts, non-input wire counts, depth bounds, scaling, base-change along
+  ring homomorphisms, and bottom-layer affine substitution.
 * Coefficient extraction `coeff_{t^i}(f)` (Definition 25) and its oracle-circuit realization via
   Lagrange interpolation (Lemma 26), both for general depth `Δ → Δ + 1` and with top-addition-gate
   merging preserving depth `Δ`.
@@ -46,16 +49,121 @@ namespace Papers.lipics_itcs_2026_49
 
 open Cslib.Circuits
 
-universe u
+universe u v
 
 /-! ### Definition 1: Approximate computation (border complexity) -/
 
-/-- **Definition 1**: `g ∈ F[x₁, ..., x_n]` is approximately computed by a polynomial `h` over
-formal power series `F[[ε]]` when `h - g ∈ ε · F[[ε]][x₁, ..., x_n]`, i.e. the `ε⁰`-term of every
-coefficient of `h` equals the corresponding coefficient of `g`. -/
-@[expose] def ApproxComputes {F : Type u} [CommRing F] {σ : Type*}
-    (h : MvPolynomial σ (PowerSeries F)) (g : MvPolynomial σ F) : Prop :=
-  ∀ e : σ →₀ ℕ, PowerSeries.constantCoeff (h.coeff e) = g.coeff e
+/-- Canonical embedding of the rational function field `F(ε)` (`RatFunc F`) into the field of
+formal Laurent series `F((ε))` (`LaurentSeries F`). -/
+noncomputable def ratFuncToLaurentSeries (F : Type u) [Field F] : RatFunc F →+* LaurentSeries F :=
+  IsFractionRing.lift (FaithfulSMul.algebraMap_injective (Polynomial F) (LaurentSeries F))
+
+theorem ratFuncToLaurentSeries_C {F : Type u} [Field F] (c : F) :
+    ratFuncToLaurentSeries F (RatFunc.C c) = HahnSeries.C c := by
+  rw [← RatFunc.algebraMap_C, ratFuncToLaurentSeries, IsFractionRing.lift_algebraMap,
+    Polynomial.algebraMap_hahnSeries_apply]
+  have h : ((Polynomial.C c : Polynomial F) : PowerSeries F) = PowerSeries.C c := by
+    ext n
+    simp [PowerSeries.coeff_C]
+  rw [h, HahnSeries.ofPowerSeries_C]
+
+theorem ratFuncToLaurentSeries_X {F : Type u} [Field F] :
+    ratFuncToLaurentSeries F RatFunc.X = HahnSeries.ofPowerSeries ℤ F PowerSeries.X := by
+  have hX : (RatFunc.X : RatFunc F) = algebraMap (Polynomial F) (RatFunc F) Polynomial.X := rfl
+  rw [hX, ratFuncToLaurentSeries, IsFractionRing.lift_algebraMap,
+    Polynomial.algebraMap_hahnSeries_apply]
+  have h : ((Polynomial.X : Polynomial F) : PowerSeries F) = PowerSeries.X := by
+    ext n
+    simp [PowerSeries.coeff_X]
+  rw [h]
+
+/-- **Definition 1**: `g ∈ F[x₁, ..., x_n]` is approximately computed by a polynomial `h` over the
+rational function field `F(ε)` (`RatFunc F`) when `h - g ∈ ε · F[[ε]][x₁, ..., x_n]`, viewed inside
+the Laurent series polynomial ring `F((ε))[x₁, ..., x_n]`. -/
+@[expose] def ApproxComputes {F : Type u} [Field F] {σ : Type*}
+    (h : MvPolynomial σ (RatFunc F)) (g : MvPolynomial σ F) : Prop :=
+  ∃ q : MvPolynomial σ (PowerSeries F),
+    MvPolynomial.map (ratFuncToLaurentSeries F) h -
+      MvPolynomial.map (HahnSeries.C : F →+* LaurentSeries F) g =
+    MvPolynomial.map (HahnSeries.ofPowerSeries ℤ F) (MvPolynomial.C PowerSeries.X * q)
+
+theorem approxComputes_iff_coeff {F : Type u} [Field F] {σ : Type*}
+    (h : MvPolynomial σ (RatFunc F)) (g : MvPolynomial σ F) :
+    ApproxComputes h g ↔
+      ∀ e : σ →₀ ℕ, ∃ p : PowerSeries F,
+        ratFuncToLaurentSeries F (h.coeff e) - HahnSeries.C (g.coeff e) =
+          HahnSeries.ofPowerSeries ℤ F (PowerSeries.X * p) := by
+  classical
+  constructor
+  · rintro ⟨q, hq⟩ e
+    refine ⟨q.coeff e, ?_⟩
+    have he := congrArg (fun P : MvPolynomial σ (LaurentSeries F) ↦ P.coeff e) hq
+    simpa [MvPolynomial.coeff_sub, MvPolynomial.coeff_map, MvPolynomial.coeff_C_mul] using he
+  · intro H
+    choose p hp using H
+    have hzero : ∀ e : σ →₀ ℕ, e ∉ h.support ∪ g.support → p e = 0 := by
+      intro e he
+      have heh : h.coeff e = 0 := by
+        rw [← MvPolynomial.notMem_support_iff]
+        exact fun hc ↦ he (Finset.mem_union_left _ hc)
+      have heg : g.coeff e = 0 := by
+        rw [← MvPolynomial.notMem_support_iff]
+        exact fun hc ↦ he (Finset.mem_union_right _ hc)
+      have hpe := hp e
+      rw [heh, heg, map_zero, map_zero, sub_zero] at hpe
+      have hinj : HahnSeries.ofPowerSeries ℤ F (PowerSeries.X * p e) =
+          HahnSeries.ofPowerSeries ℤ F 0 := by
+        rw [map_zero]
+        exact hpe.symm
+      have hmul : PowerSeries.X * p e = 0 := HahnSeries.ofPowerSeries_injective hinj
+      exact (mul_eq_zero.1 hmul).resolve_left PowerSeries.X_ne_zero
+    let q : MvPolynomial σ (PowerSeries F) :=
+      ∑ e ∈ h.support ∪ g.support, MvPolynomial.monomial e (p e)
+    refine ⟨q, ?_⟩
+    apply MvPolynomial.ext
+    intro e
+    simp only [MvPolynomial.coeff_sub, MvPolynomial.coeff_map, MvPolynomial.coeff_C_mul, q,
+      MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial, Finset.sum_ite_eq']
+    have hpe : (if e ∈ h.support ∪ g.support then p e else 0) = p e := by
+      split_ifs with he
+      · rfl
+      · exact (hzero e he).symm
+    rw [hpe, hp e]
+
+theorem approxComputes_iff_exists_powerSeries {F : Type u} [Field F] {σ : Type*}
+    (h : MvPolynomial σ (RatFunc F)) (g : MvPolynomial σ F) :
+    ApproxComputes h g ↔
+      ∀ e : σ →₀ ℕ, ∃ s : PowerSeries F,
+        ratFuncToLaurentSeries F (h.coeff e) = HahnSeries.ofPowerSeries ℤ F s ∧
+        PowerSeries.constantCoeff s = g.coeff e := by
+  rw [approxComputes_iff_coeff]
+  constructor
+  · intro H e
+    obtain ⟨p, hp⟩ := H e
+    refine ⟨PowerSeries.C (g.coeff e) + PowerSeries.X * p, ?_, ?_⟩
+    · rw [map_add, HahnSeries.ofPowerSeries_C, ← hp]
+      abel
+    · simp
+  · intro H e
+    obtain ⟨s, hs, hconst⟩ := H e
+    have hs' : ∃ p : PowerSeries F, s - PowerSeries.C (g.coeff e) = PowerSeries.X * p := by
+      refine ⟨PowerSeries.mk fun n ↦ PowerSeries.coeff (n + 1) s, ?_⟩
+      ext n
+      cases n with
+      | zero => simp [hconst, PowerSeries.coeff_zero_eq_constantCoeff]
+      | succ m => simp
+    obtain ⟨p, hp⟩ := hs'
+    refine ⟨p, ?_⟩
+    rw [hs, ← HahnSeries.ofPowerSeries_C (Γ := ℤ) (g.coeff e), ← map_sub, hp]
+
+/-- Any polynomial over `F` is approximately computed by its `RatFunc.C`-image over `F(ε)`. -/
+theorem approxComputes_map_C {F : Type u} [Field F] {σ : Type*} (g : MvPolynomial σ F) :
+    ApproxComputes (MvPolynomial.map (RatFunc.C : F →+* RatFunc F) g) g := by
+  refine ⟨0, ?_⟩
+  simp only [mul_zero, map_zero, sub_eq_zero]
+  have hcomp : (ratFuncToLaurentSeries F).comp (RatFunc.C : F →+* RatFunc F) = HahnSeries.C :=
+    RingHom.ext ratFuncToLaurentSeries_C
+  rw [MvPolynomial.map_map, hcomp]
 
 /-! ### Definition 8: Unbounded-fan-in algebraic `g`-oracle circuits -/
 
@@ -1019,5 +1127,273 @@ theorem lemma_26_coeff_extraction_topAdd {F : Type u} [Field F] {oracleArity n d
         _ = (d + 1) * s := by simp
     have hwc : programWireCount D.program ≤ 2 * S₂ := hD_wc
     nlinarith
+
+/-! ### Base-change of `OracleCircuit` along ring homomorphisms and Definition 1 for circuits -/
+
+/-- Map an `OracleArithOp` along a scalar function `φ : F → R`. -/
+def oracleLineMap {F : Type u} {R : Type v} {oracleArity n g : ℕ} (φ : F → R) :
+    Line (oracleArithSignature F oracleArity) n g →
+    Line (oracleArithSignature R oracleArity) n g
+  | ⟨.add k weights constTerm, wires⟩ => ⟨.add k (φ ∘ weights) (φ constTerm), wires⟩
+  | ⟨.mul k scalar, wires⟩ => ⟨.mul k (φ scalar), wires⟩
+  | ⟨.oracle weights, wires⟩ => ⟨.oracle (φ ∘ weights), wires⟩
+
+/-- Map an `OracleCircuit` program along a scalar function `φ : F → R`. -/
+def oracleProgramMap {F : Type u} {R : Type v} {oracleArity : ℕ} (φ : F → R) :
+    ∀ {n g : ℕ}, Program (oracleArithSignature F oracleArity) n g →
+      Program (oracleArithSignature R oracleArity) n g
+  | _, _, .empty => .empty
+  | _, _, .gate p line => .gate (oracleProgramMap φ p) (oracleLineMap φ line)
+
+/-- Base-change an `OracleCircuit F` to an `OracleCircuit R` along `φ : F → R`. -/
+def OracleCircuit.map {F : Type u} {R : Type v} {oracleArity inputCount : ℕ} (φ : F → R)
+    (c : OracleCircuit F oracleArity inputCount) : OracleCircuit R oracleArity inputCount where
+  size := c.size
+  program := oracleProgramMap φ c.program
+  outputs := c.outputs
+
+theorem oracleProgramMap_wireCount {F : Type u} {R : Type v} {oracleArity : ℕ} (φ : F → R) :
+    ∀ {n g : ℕ} (p : Program (oracleArithSignature F oracleArity) n g),
+      programWireCount (oracleProgramMap φ p) = programWireCount p
+  | _, _, .empty => rfl
+  | _, _, .gate p ⟨op, _⟩ => by
+    cases op <;>
+      simp only [oracleProgramMap, oracleLineMap, programWireCount, oracleProgramMap_wireCount φ p]
+
+theorem OracleCircuit.totalSize_map {F : Type u} {R : Type v} {oracleArity inputCount : ℕ}
+    (φ : F → R) (c : OracleCircuit F oracleArity inputCount) :
+    (c.map φ).totalSize = c.totalSize := by
+  simp [OracleCircuit.totalSize, OracleCircuit.map, oracleProgramMap_wireCount]
+
+theorem oracleProgramMap_wireDepths {F : Type u} {R : Type v} {oracleArity : ℕ} (φ : F → R) :
+    ∀ {n g : ℕ} (p : Program (oracleArithSignature F oracleArity) n g),
+      (oracleProgramMap φ p).wireDepths = p.wireDepths := by
+  intro n g p
+  induction p with
+  | empty =>
+    funext w
+    cases w with
+    | input _ => rfl
+    | gate j => exact j.elim0
+  | gate p line ih =>
+    funext w
+    cases w with
+    | input _ => rfl
+    | gate j =>
+      refine Fin.lastCases ?_ (fun j' ↦ ?_) j
+      · cases line with
+        | mk op wires =>
+          cases op <;>
+          · simp only [oracleProgramMap, oracleLineMap, Program.wireDepths_gateWire,
+              Program.depths_gate_last, Line.depth]
+            congr 2
+            funext d i
+            rw [ih]
+      · simp only [oracleProgramMap, Program.wireDepths_gateWire, Program.depths_gate_castSucc]
+        exact congrFun ih (.gate j')
+
+theorem OracleCircuit.outputDepths_map {F : Type u} {R : Type v} {oracleArity inputCount : ℕ}
+    (φ : F → R) (c : OracleCircuit F oracleArity inputCount) :
+    (c.map φ).outputDepths = c.outputDepths := by
+  rw [cslib_circuit_outputDepths_eq, cslib_circuit_outputDepths_eq]
+  dsimp only [OracleCircuit.map]
+  rw [oracleProgramMap_wireDepths]
+
+theorem OracleCircuit.depth_map {F : Type u} {R : Type v} {oracleArity inputCount : ℕ}
+    (φ : F → R) (c : OracleCircuit F oracleArity inputCount) :
+    (c.map φ).depth = c.depth := by
+  apply Nat.le_antisymm
+  · rw [Circuit.depth_le_iff]
+    intro o
+    rw [OracleCircuit.outputDepths_map]
+    exact Circuit.outputDepths_le_depth c o
+  · rw [Circuit.depth_le_iff]
+    intro o
+    rw [← OracleCircuit.outputDepths_map φ c]
+    exact Circuit.outputDepths_le_depth (c.map φ) o
+
+private theorem oracleLineMap_mapWires {F : Type u} {R : Type v} {oracleArity n g g' : ℕ}
+    (φ : F → R) (f : Wire n g → Wire n g') (line : Line (oracleArithSignature F oracleArity) n g) :
+    oracleLineMap φ (line.mapWires f) = (oracleLineMap φ line).mapWires f := by
+  cases line with
+  | mk op wires => cases op <;> rfl
+
+private theorem oracleProgramMap_lines {F : Type u} {R : Type v} {oracleArity : ℕ} (φ : F → R) :
+    ∀ {n g : ℕ} (p : Program (oracleArithSignature F oracleArity) n g) (j : Fin g),
+      (oracleProgramMap φ p).lines j = oracleLineMap φ (p.lines j)
+  | _, _, .empty, j => j.elim0
+  | _, _, .gate p line, j => by
+    refine Fin.lastCases ?_ (fun j' ↦ ?_) j
+    · simp only [oracleProgramMap, Program.lines_gate_last, oracleLineMap_mapWires]
+    · simp only [oracleProgramMap, Program.lines_gate_castSucc, oracleProgramMap_lines φ p j',
+        oracleLineMap_mapWires]
+
+theorem OracleCircuit.topGateIsAdd_map {F : Type u} {R : Type v} {oracleArity inputCount : ℕ}
+    (φ : F → R) (c : OracleCircuit F oracleArity inputCount) (hadd : c.TopGateIsAdd) :
+    (c.map φ).TopGateIsAdd := by
+  obtain ⟨j, k, w, b, hout, hop⟩ := hadd
+  refine ⟨j, k, φ ∘ w, φ b, hout, ?_⟩
+  dsimp only [OracleCircuit.map]
+  rw [oracleProgramMap_lines]
+  cases h : c.program.lines j with
+  | mk op wires =>
+    simp only [h] at hop
+    subst hop
+    rfl
+
+private theorem mvPolynomial_map_aeval_comp {F : Type u} {R : Type v}
+    [CommSemiring F] [CommSemiring R] {σ τ : Type*} (φ : F →+* R)
+    (v : σ → MvPolynomial τ F) (g : MvPolynomial σ F) :
+    MvPolynomial.aeval (fun i ↦ MvPolynomial.map φ (v i)) (MvPolynomial.map φ g) =
+      MvPolynomial.map φ (MvPolynomial.aeval v g) := by
+  change ((MvPolynomial.aeval fun i ↦ MvPolynomial.map φ (v i)).toRingHom.comp
+    (MvPolynomial.map φ)) g =
+    ((MvPolynomial.map φ).comp (MvPolynomial.aeval v).toRingHom) g
+  congr 1
+  apply MvPolynomial.ringHom_ext <;> simp
+
+theorem oracleProgramMap_trace {F : Type u} {R : Type v} [CommSemiring F] [CommSemiring R]
+    {oracleArity inputCount : ℕ} (φ : F →+* R) (g : MvPolynomial (Fin oracleArity) F) :
+    ∀ {n : ℕ} (p : Program (oracleArithSignature F oracleArity) inputCount n)
+      (w : Wire inputCount n),
+      (oracleProgramMap φ p).trace (oracleArithInterpretation (MvPolynomial.map φ g))
+        MvPolynomial.X w =
+      MvPolynomial.map φ (p.trace (oracleArithInterpretation g) MvPolynomial.X w) := by
+  intro n p
+  induction p with
+  | empty =>
+    intro w
+    cases w with
+    | input i => simp [Program.trace]
+    | gate j => exact j.elim0
+  | gate p line ih =>
+    intro w
+    cases w with
+    | input i => simp [Program.trace]
+    | gate j =>
+      refine Fin.lastCases ?_ (fun j' ↦ ?_) j
+      · simp only [oracleProgramMap, Program.trace, Wire.elim_gate, Program.eval_gate_last]
+        cases line with
+        | mk op wires =>
+          cases op with
+          | add k weights constTerm =>
+            simp only [oracleLineMap, Line.eval, oracleArithInterpretation, Function.comp_apply,
+              map_add, MvPolynomial.map_C, map_sum, map_mul]
+            congr 1
+            refine Finset.sum_congr rfl fun i _ ↦ ?_
+            congr 1
+            exact ih (wires i)
+          | mul k scalar =>
+            simp only [oracleLineMap, Line.eval, oracleArithInterpretation, map_mul,
+              MvPolynomial.map_C, map_prod]
+            congr 1
+            refine Finset.prod_congr rfl fun i _ ↦ ?_
+            exact ih (wires i)
+          | oracle weights =>
+            simp only [oracleLineMap, Line.eval, oracleArithInterpretation, Function.comp_apply]
+            have h1 : ∀ i, MvPolynomial.C (φ (weights i)) *
+                Wire.elim MvPolynomial.X
+                  ((oracleProgramMap φ p).eval
+                    (oracleArithInterpretation (MvPolynomial.map φ g)) MvPolynomial.X)
+                  (wires i) =
+                MvPolynomial.map φ (MvPolynomial.C (weights i) *
+                  Wire.elim MvPolynomial.X
+                    (p.eval (oracleArithInterpretation g) MvPolynomial.X) (wires i)) := by
+              intro i
+              rw [map_mul, MvPolynomial.map_C]
+              congr 1
+              exact ih (wires i)
+            simp_rw [h1]
+            exact mvPolynomial_map_aeval_comp φ _ g
+      · simpa only [oracleProgramMap, Program.trace, Wire.elim_gate,
+          Program.eval_gate_castSucc] using ih (.gate j')
+
+theorem OracleCircuit.computePoly_map {F : Type u} {R : Type v} [CommSemiring F] [CommSemiring R]
+    {oracleArity inputCount : ℕ} (φ : F →+* R) (g : MvPolynomial (Fin oracleArity) F)
+    (c : OracleCircuit F oracleArity inputCount) :
+    (c.map φ).computePoly (MvPolynomial.map φ g) = MvPolynomial.map φ (c.computePoly g) :=
+  oracleProgramMap_trace φ g c.program (c.outputs 0)
+
+/-- **Definition 1 (Circuit-level approximate computation)**: an oracle circuit `c` over `F(ε)`
+(`RatFunc F`) approximately computes `g ∈ F[x₁, ..., x_n]` with respect to `gOracle ∈ F[y₁, ...]`
+when `c.computePoly (gOracle.map RatFunc.C) - g ∈ ε · F[[ε]][x₁, ..., x_n]`. -/
+@[expose] def OracleCircuit.ApproxComputes {F : Type u} [Field F] {oracleArity inputCount : ℕ}
+    (c : OracleCircuit (RatFunc F) oracleArity inputCount)
+    (gOracle : MvPolynomial (Fin oracleArity) F) (g : MvPolynomial (Fin inputCount) F) : Prop :=
+  Papers.lipics_itcs_2026_49.ApproxComputes
+    (c.computePoly (MvPolynomial.map (RatFunc.C : F →+* RatFunc F) gOracle)) g
+
+theorem OracleCircuit.approxComputes_iff {F : Type u} [Field F] {oracleArity inputCount : ℕ}
+    (c : OracleCircuit (RatFunc F) oracleArity inputCount)
+    (gOracle : MvPolynomial (Fin oracleArity) F) (g : MvPolynomial (Fin inputCount) F) :
+    c.ApproxComputes gOracle g ↔
+      Papers.lipics_itcs_2026_49.ApproxComputes
+        (c.computePoly (MvPolynomial.map (RatFunc.C : F →+* RatFunc F) gOracle)) g :=
+  Iff.rfl
+
+theorem OracleCircuit.approxComputes_map {F : Type u} [Field F] {oracleArity inputCount : ℕ}
+    (c : OracleCircuit F oracleArity inputCount)
+    (gOracle : MvPolynomial (Fin oracleArity) F) :
+    (c.map (RatFunc.C : F →+* RatFunc F)).ApproxComputes gOracle (c.computePoly gOracle) := by
+  rw [OracleCircuit.approxComputes_iff,
+    OracleCircuit.computePoly_map (RatFunc.C : F →+* RatFunc F) gOracle c]
+  exact Papers.lipics_itcs_2026_49.approxComputes_map_C (c.computePoly gOracle)
+
+/-- Non-trivial witness for Definition 1 over `ℚ(ε)`: a depth-2 circuit using the singular scalar
+`ε⁻¹ = (RatFunc.X)⁻¹` (`(1 / ε) * (ε * x₀ + ε²) = x₀ + ε`) approximately computes `x₀`. -/
+theorem witness_approxComputes_pole_cancellation :
+    let p₀ : Program (oracleArithSignature (RatFunc ℚ) 0) 1 1 :=
+      Program.empty.gate
+        ⟨OracleArithOp.add 1 (fun _ ↦ RatFunc.X) (RatFunc.X ^ 2), fun _ ↦ Wire.input 0⟩
+    let p₁ : Program (oracleArithSignature (RatFunc ℚ) 0) 1 2 :=
+      p₀.gate ⟨OracleArithOp.mul 1 (RatFunc.X)⁻¹, fun _ ↦ Wire.gate 0⟩
+    let c : OracleCircuit (RatFunc ℚ) 0 1 := ⟨p₁, fun _ ↦ Wire.gate (Fin.last 1)⟩
+    c.depth ≤ 2 ∧
+    (c.program.lines (Fin.last 1)).op = OracleArithOp.mul 1 (RatFunc.X)⁻¹ ∧
+    c.ApproxComputes (0 : MvPolynomial (Fin 0) ℚ) (MvPolynomial.X 0) := by
+  intro p₀ p₁ c
+  have hXne : (RatFunc.X : RatFunc ℚ) ≠ 0 := RatFunc.X_ne_zero
+  refine ⟨?_, ?_, ?_⟩
+  · rw [Circuit.depth_le_iff]
+    intro o
+    simp only [c, cslib_circuit_outputDepths_eq, Function.comp_apply, Program.wireDepths_gateWire]
+    have h0 : p₀.depths (Fin.last 0) ≤ 1 := by
+      rw [Program.depths_gate_last, Line.depth_le_add_one_iff]
+      intro i
+      exact le_rfl
+    have h1 : p₁.depths (Fin.last 1) ≤ 2 := by
+      rw [Program.depths_gate_last, Line.depth_le_add_one_iff]
+      intro i
+      simp only [Program.wireDepths_gateWire]
+      exact h0
+    exact h1
+  · simp only [c, p₁, Program.lines_gate_last, Line.mapWires_op]
+  · have hcomp : c.computePoly (MvPolynomial.map RatFunc.C (0 : MvPolynomial (Fin 0) ℚ)) =
+        MvPolynomial.C RatFunc.X + MvPolynomial.X 0 := by
+      simp only [OracleCircuit.computePoly, c, p₁, p₀, cslib_circuit_eval_eq,
+        Function.comp_apply, Program.trace, Wire.elim_gate]
+      change (p₀.gate ⟨OracleArithOp.mul 1 (RatFunc.X)⁻¹, fun _ ↦ Wire.gate 0⟩).eval
+          (oracleArithInterpretation 0) MvPolynomial.X (Fin.last 1) = _
+      rw [Program.eval_gate_last]
+      simp only [Line.eval, oracleArithInterpretation, Fin.prod_univ_one]
+      change MvPolynomial.C (RatFunc.X)⁻¹ *
+          (p₀.eval (oracleArithInterpretation 0) MvPolynomial.X (Fin.last 0)) = _
+      rw [Program.eval_gate_last]
+      simp only [Line.eval, oracleArithInterpretation, Fin.sum_univ_one, Function.comp_apply,
+        Wire.elim_input]
+      rw [mul_add, ← mul_assoc, ← map_mul, ← map_mul, pow_two, ← mul_assoc, inv_mul_cancel₀ hXne,
+        one_mul, map_one, one_mul]
+    rw [OracleCircuit.ApproxComputes, hcomp]
+    refine ⟨1, ?_⟩
+    simp only [map_add, MvPolynomial.map_C, MvPolynomial.map_X, add_sub_cancel_right, mul_one,
+      ratFuncToLaurentSeries_X]
+
+attribute [nolint defsWithUnderscore]
+  ApproxComputes OracleArithOp.arity OracleCircuit OracleCircuit.ApproxComputes
+  OracleCircuit.TopGateIsAdd OracleCircuit.computePoly OracleCircuit.map
+  OracleCircuit.nonInputSize OracleCircuit.totalSize Program.HasBottomAddLayer affineLayerProgram
+  coeffPoly constCircuit depth2AffineOracleCircuit depth3AffineOracleCircuit linearCombCircuit
+  oracleArithInterpretation oracleArithSignature oracleLineMap oracleProgramMap parallelCircuits
+  programNonInputWireCount programWireCount ratFuncToLaurentSeries wireIsGate
 
 end Papers.lipics_itcs_2026_49

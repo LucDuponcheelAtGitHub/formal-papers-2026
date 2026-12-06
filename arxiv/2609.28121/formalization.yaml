@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2609.28121"
+  description: "Lean 4 formalization of \"An efficient 0D-space conservative and positivity preserving battery model\" (arXiv:2609.28121)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An efficient 0D-space conservative and positivity preserving battery model"
+    authors:
+      - "S. Clain"
+      - "M.C. Lucas"
+      - "M.T. Malheiro"
+      - "C. M. Costa"
+    id: "https://arxiv.org/abs/2609.28121"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.28121"
+    source_category: "arxiv"
+    arxiv: "2609.28121"
+    arxiv_version: "v1"
+    submitted_date: "2026-09-23"
+    updated_date: "2026-09-24"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - "Real.bsinh_eq_exp_mul_sinh"
+    - "Real.bcosh_eq_exp_mul_cosh"
+    - "Real.bijective_bsinh_of_mem_Ioo"
+    - "Real.bijective_bsinh_iff"
+    - "DoyleFullerNewman.existsUnique_residualPotential_eq_zero"
+    - "DoyleFullerNewman.CellParams.steadyResidualPotential_eq_zero_of_circuit_balance"
+    - "DoyleFullerNewman.CellParams.forall_omegaCell_elecConcProfile_nonneg_iff"
+    - "DoyleFullerNewman.CellParams.forall_omegaCell_elecConcProfile_pos_iff"
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

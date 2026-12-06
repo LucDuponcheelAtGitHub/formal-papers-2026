@@ -625,4 +625,7 @@ theorem witness_deg_M_mat_entry_n3 :
     exact le_trans (le_of_eq hsum.symm) (MvPolynomial.le_totalDegree he_mem)
   exact le_antisymm hle hge
 
+attribute [nolint defsWithUnderscore]
+  IsUpperUnitriangular elemCoords unitriangularMatrix unitriangularAlgEquiv
+
 end Papers.lipics_itcs_2026_49

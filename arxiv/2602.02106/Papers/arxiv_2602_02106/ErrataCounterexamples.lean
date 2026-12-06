@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeff Murugan, Hendrik J. R. van Zyl, "A
-   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v1),
+   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v2),
    https://arxiv.org/abs/2602.02106. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,10 +42,10 @@ import TauCeti.Analysis.Matrix.Normed
 import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
-# Formal Counterexamples and Repairs for Discrepancies in `arXiv:2602.02106v1`
+# Formal Counterexamples and Repairs for Discrepancies in `arXiv:2602.02106v2`
 
 Genuine mathematical counterexamples under all standing and local conventions of Murugan and
-van Zyl (`arXiv:2602.02106v1`) alongside sharp repairs for the seven statement discrepancies
+van Zyl (`arXiv:2602.02106v2`) alongside sharp repairs for the seven statement discrepancies
 logged in `README.md#formalization-notes`:
 
 1. Tight-binding Heisenberg ODE sign (`main.tex:103, 106-112` vs `96, 101`):
@@ -56,17 +56,17 @@ logged in `README.md#formalization-notes`:
    `fourier_midpoint_reversedSign_counterexample`.
 3. Final-time delta-kick factor ordering (`main.tex:494-498, 515-535`):
    `reversedFinalKick_matrix_counterexample`, `reversedFinalKick_fock_counterexample`.
-4. Phase portrait stability labels & radial sign typo (`main.tex:824-828, 851`):
+4. Phase portrait stability labels & radial sign typo (`main.tex:830-835, 857`):
    `linear_growingManifold_angular_attracting_and_repelling`,
    `linear_growingManifold_radial_sign_mismatch`.
 5. Large-deviation real-`χ` tilt & Krylov susceptibility divergence
-   (`main.tex:1069-1085, 1294-1299`):
+   (`main.tex:1070-1085, 1294-1299`):
    `realTilt_legendreFenchel_nonreal`, `krylovSusceptibility_linearFixedPoint_diverges`,
-   `krylovSusceptibility_crossover_diverges`.
-6. Appendix A generalized coherent-state product range (`main.tex:1147`):
+   `krylovSusceptibility_crossover_diverges`, `krylovSusceptibility_crossover_nonvacuity_witness`.
+6. Appendix A generalized coherent-state product range (`main.tex:1159`):
    `lanczosZOverlap_inclusive_prod_vanishes`, `lanczosZOverlap_inclusive_prod_counterexample`,
    `lanczosZOverlap_zero_degree_mismatch`.
-7. Appendix B.1 quadratic MSRJD response pairing (`main.tex:1224-1236`):
+7. Appendix B.1 quadratic MSRJD response pairing (`main.tex:1236-1248`):
    `msrjdQuadratic_literal_pairing_pointwise_counterexample`,
    `msrjdQuadratic_literal_pairing_integral_counterexample`.
 
@@ -105,7 +105,7 @@ theorem hasDerivAt_conj_lanczosCoeff_heisenbergOp {d : ℕ} [NeZero d]
     map_mul, map_mul, Complex.conj_ofReal, Complex.conj_ofReal,
     hsInner_conj_symm, hsInner_conj_symm]
 
-/-- Concrete 2×2 Hermitian counterexample (`H = σ_x`, `O₀ = σ_z`) to literal `\label{hopping}`
+/-- Concrete 2×2 Hermitian counterexample (`H = σ_x`, `O₀ = σ_z`) to the literal hopping ODE
 (`main.tex:106-112`) for `φ_n(t) = ⟨O_n | O(t)⟩` with `O(t) = e^{i H t} O₀ e^{-i H t}`: at `n = 1`
 and `t = 0`, `i ∂_t φ_1(0) = -2 ≠ 2 = b_2 φ_2(0) + b_1 φ_0(0)`. -/
 theorem tightBinding_hopping_sign_counterexample :
@@ -461,12 +461,12 @@ theorem reversedFinalKick_fock_counterexample :
       rwa [Complex.one_re, show (-2 : ℂ) = ((-2 : ℝ) : ℂ) by norm_num, Complex.exp_ofReal_re] at h
     exact (Real.exp_lt_one_iff.mpr (by norm_num : (-2 : ℝ) < 0)).ne hre.symm
 
-/-! ## 4. Phase Portrait Stability & Radial Sign (`main.tex:824-828, 851`) -/
+/-! ## 4. Phase Portrait Stability & Radial Sign (`main.tex:830-835, 857`) -/
 
 /-- Stability direction on the linear fixed point `b(n) = α * n` (`α > 0`): `p = -π / 2` is
 angularly attracting (`p' < 0` on `(-π / 2, π / 2)` and `p' > 0` on `(-3π / 2, -π / 2)`),
 while `p = +π / 2` is angularly repelling (`p' > 0` on `(π / 2, 3π / 2)`), repairing the
-swapped "unstable"/"stable" wording in the Fig. 2 caption (`main.tex:824-828`). -/
+swapped "unstable"/"stable" wording in the Fig. 2 caption (`main.tex:830-835`). -/
 theorem linear_growingManifold_angular_attracting_and_repelling {α : ℝ} (hα : 0 < α) :
     (∀ p₀ : ℝ, Tendsto (linearAngularSol α p₀) atTop (𝓝 (-Real.pi / 2))) ∧
     (∀ p₀ ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2),
@@ -484,7 +484,7 @@ theorem linear_growingManifold_angular_attracting_and_repelling {α : ℝ} (hα 
     fun p hp ↦ (linear_phase_portrait_angular_sign hα p).2.1 hp, ?_⟩
   linarith [Real.pi_pos]
 
-/-- Refutation of the radial sign typo `2 * b(n) ≃ -2 * α * n` (`main.tex:851`) along
+/-- Refutation of the radial sign typo `2 * b(n) ≃ -2 * α * n` (`main.tex:857`) along
 `p = -π / 2` when `b(n) = α * n` with `α ≠ 0` and `n ≠ 0` (witnessed at `α = 1`, `n = 1`). -/
 theorem linear_growingManifold_radial_sign_mismatch :
     (∀ {α n : ℝ}, α ≠ 0 → n ≠ 0 → 2 * (α * n) ≠ -(2 * α * n)) ∧
@@ -499,11 +499,11 @@ theorem linear_growingManifold_radial_sign_mismatch :
   · exact hα (by linarith)
   · exact hn h
 
-/-! ## 5. Large-Deviation Real-`χ` Tilt & Susceptibility Blowup (`main.tex:1069-1085, 1294-1299`)
+/-! ## 5. Large-Deviation Real-`χ` Tilt & Susceptibility Blowup (`main.tex:1070-1085, 1294-1299`)
 -/
 
 /-- Counterexample to the literal real-`χ` tilt `i χ v - Ψ(χ)` in Footnote 4
-(`main.tex:1069-1070`) taking real values: for `Ψ(χ) = e^{i χ} - 1` at `χ = π / 2, v = 1`, the
+(`main.tex:1070`) taking real values: for `Ψ(χ) = e^{i χ} - 1` at `χ = π / 2, v = 1`, the
 imaginary part is `π / 2 - 1 ≠ 0`, and for any real-valued `Ψ₀ : ℝ → ℝ` with `χ ≠ 0, v ≠ 0`,
 `Im(i χ v - Ψ₀(χ)) = χ v ≠ 0`, requiring the Wick-rotated tilt `θ = i χ ∈ ℝ`. -/
 theorem realTilt_legendreFenchel_nonreal :
@@ -619,10 +619,116 @@ theorem krylovSusceptibility_crossover_diverges {b b' nStar : ℝ → ℝ}
         (by positivity))
   exact ⟨hlim, not_hasKrylovSusceptibility_of_tendsto_atTop hlim⟩
 
-/-! ## 6. Appendix A Generalized Coherent-State Product Range (`main.tex:1147`) -/
+/-- Unconditional joint non-vacuity witness (`b(x) = √(x² + 4)`, `n_*(u) = 2 sinh(2 u)`, `D = 1`,
+`t_* = 1`, `α = tanh 2`, `M = 2`, `dMin = dMax = 1`) showing that all standing hypotheses of
+`loopPositionVariance_crossover_bounds`, `loopPositionVariance_postCrossover_ge`,
+`rescaled_loopPositionVariance_ge`, and `krylovSusceptibility_crossover_diverges` are jointly
+inhabited (`main.tex:1076-1085, 1294-1299`). -/
+theorem krylovSusceptibility_crossover_nonvacuity_witness :
+    let b : ℝ → ℝ := fun x ↦ Real.sqrt (x ^ 2 + 4)
+    let nStar : ℝ → ℝ := fun u ↦ 2 * Real.sinh (2 * u)
+    let D : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun _ ↦ 1
+    let tStar : ℝ := 1
+    let α : ℝ := Real.tanh 2
+    (1 ≤ loopPositionVariance (growingManifoldPropagator b nStar) D tStar ∧
+      loopPositionVariance (growingManifoldPropagator b nStar) D tStar ≤ Real.exp 4) ∧
+    (∀ t : ℝ, tStar ≤ t →
+      Real.exp (4 * α * (t - tStar)) ≤
+        loopPositionVariance (growingManifoldPropagator b nStar) D t ∧
+      1 ≤ Real.exp (-4 * α * (t - tStar)) *
+        loopPositionVariance (growingManifoldPropagator b nStar) D t) ∧
+    (Tendsto (fun t : ℝ ↦ t⁻¹ * loopPositionVariance (growingManifoldPropagator b nStar) D t)
+      atTop atTop ∧
+      ¬ ∃ χ_K : ℝ, HasKrylovSusceptibility (loopPositionVariance
+        (growingManifoldPropagator b nStar) D) χ_K) := by
+  intro b nStar D tStar α
+  let b' : ℝ → ℝ := fun x ↦ x / Real.sqrt (x ^ 2 + 4)
+  have hb_pos : ∀ x : ℝ, 0 < x ^ 2 + 4 := fun x ↦ by positivity
+  have hb : ∀ x : ℝ, HasDerivAt b (b' x) x := fun x ↦ by
+    have hq : HasDerivAt (fun y : ℝ ↦ y ^ 2 + 4) (2 * x) x := by
+      simpa using ((hasDerivAt_pow 2 x).add_const 4)
+    refine (hq.sqrt (hb_pos x).ne').congr_deriv ?_
+    dsimp [b']
+    have hsqrt_ne : Real.sqrt (x ^ 2 + 4) ≠ 0 := (Real.sqrt_pos.mpr (hb_pos x)).ne'
+    field_simp
+  have hbn_eq : ∀ u : ℝ, b (nStar u) = 2 * Real.cosh (2 * u) := fun u ↦ by
+    dsimp [b, nStar]
+    have hsq : (2 * Real.sinh (2 * u)) ^ 2 + 4 = (2 * Real.cosh (2 * u)) ^ 2 := by
+      have hid := Real.cosh_sq_sub_sinh_sq (2 * u)
+      linarith
+    rw [hsq, Real.sqrt_sq (by positivity)]
+  have hn : ∀ u : ℝ, HasDerivAt nStar (2 * b (nStar u)) u := fun u ↦ by
+    have hu : HasDerivAt (fun r : ℝ ↦ 2 * r) 2 u := by
+      simpa using (hasDerivAt_id u).const_mul 2
+    have hsinh : HasDerivAt (fun r : ℝ ↦ (Real.exp (2 * r) - Real.exp (-(2 * r))) / 2)
+        ((Real.exp (2 * u) * 2 - Real.exp (-(2 * u)) * (-2)) / 2) u :=
+      ((hu.exp).sub (hu.neg.exp)).div_const 2
+    have hfun : (fun r : ℝ ↦ 2 * ((Real.exp (2 * r) - Real.exp (-(2 * r))) / 2)) = nStar := by
+      ext r; simp only [nStar, Real.sinh_eq]
+    have hs : HasDerivAt nStar
+        (2 * ((Real.exp (2 * u) * 2 - Real.exp (-(2 * u)) * (-2)) / 2)) u := by
+      rw [← hfun]; exact hsinh.const_mul 2
+    refine hs.congr_deriv ?_
+    rw [hbn_eq u, Real.cosh_eq]; ring
+  have hb0 : 0 < b (nStar 0) := by
+    rw [hbn_eq 0, mul_zero, Real.cosh_zero]; norm_num
+  have hb'_weak : ∀ u ∈ Set.Icc (0 : ℝ) tStar, 0 ≤ b' (nStar u) := fun u hu ↦ by
+    have h2u : -(2 * u) ≤ 2 * u := by linarith [hu.1]
+    have hsinh : 0 ≤ Real.sinh (2 * u) := by
+      rw [Real.sinh_eq]; linarith [Real.exp_le_exp.mpr h2u]
+    dsimp [b', nStar]
+    exact div_nonneg (mul_nonneg zero_le_two hsinh) (Real.sqrt_nonneg _)
+  have hb'_eq : ∀ u : ℝ, b' (nStar u) = Real.tanh (2 * u) := fun u ↦ by
+    have hb_eq : Real.sqrt (nStar u ^ 2 + 4) = b (nStar u) := rfl
+    dsimp [b']
+    rw [hb_eq, hbn_eq u]
+    dsimp [nStar]
+    rw [Real.tanh_eq_sinh_div_cosh]
+    field_simp
+  have hα : 0 < α := by
+    dsimp [α]
+    rw [Real.tanh_eq_sinh_div_cosh]
+    have hsinh2 : 0 < Real.sinh 2 := by
+      rw [Real.sinh_eq]; linarith [Real.exp_lt_exp.mpr (by norm_num : (-2 : ℝ) < 2)]
+    exact div_pos hsinh2 (Real.cosh_pos 2)
+  have hb'_chaotic : ∀ u : ℝ, tStar ≤ u → α ≤ b' (nStar u) := fun u hu ↦ by
+    rw [hb'_eq u]
+    dsimp [α]
+    rw [Real.tanh_eq_sinh_div_cosh, Real.tanh_eq_sinh_div_cosh,
+      div_le_div_iff₀ (Real.cosh_pos 2) (Real.cosh_pos (2 * u))]
+    have hdiff : -(2 * u - 2) ≤ 2 * u - 2 := by dsimp [tStar] at hu; linarith
+    have hsub : 0 ≤ Real.sinh (2 * u - 2) := by
+      rw [Real.sinh_eq]; linarith [Real.exp_le_exp.mpr hdiff]
+    rw [Real.sinh_sub] at hsub
+    linarith
+  have hstretch : b (nStar tStar) / b (nStar 0) ≤ Real.exp 2 := by
+    rw [hbn_eq tStar, hbn_eq 0]
+    dsimp [tStar]
+    simp only [mul_one, mul_zero, Real.cosh_zero]
+    rw [mul_div_cancel_left₀ _ two_ne_zero, Real.cosh_eq]
+    have hexp_le : Real.exp (-2 : ℝ) ≤ Real.exp 2 := Real.exp_le_exp.mpr (by norm_num)
+    linarith
+  have hD_cont : Continuous D := continuous_const
+  have hD_bounds : ∀ s ∈ Set.Icc (0 : ℝ) tStar, (1 : ℝ) ≤ D s 0 0 ∧ D s 0 0 ≤ 1 :=
+    fun _ _ ↦ by simp [D]
+  have hcross := loopPositionVariance_crossover_bounds hb hn zero_le_one hb0 hb'_weak hstretch
+    hD_cont.continuousOn zero_le_one hD_bounds
+  have hdiv := krylovSusceptibility_crossover_diverges hb hn one_pos hb0 hb'_weak hα hb'_chaotic
+    hD_cont one_pos (fun s hs ↦ (hD_bounds s hs).1) (fun s _ ↦ by simp [D])
+  refine ⟨?_, fun t ht ↦ ?_, hdiv⟩
+  · simpa [one_mul, show (2 : ℝ) * 2 = 4 by norm_num] using hcross
+  · have hpost := loopPositionVariance_postCrossover_ge hb hn zero_le_one ht hb0 hb'_weak hα.le
+      (fun u hu ↦ hb'_chaotic u hu.1) hD_cont.continuousOn zero_le_one
+      (fun s hs ↦ (hD_bounds s hs).1) (fun s _ ↦ by simp [D])
+    have hres := rescaled_loopPositionVariance_ge hb hn zero_le_one ht hb0 hb'_weak hα.le
+      (fun u hu ↦ hb'_chaotic u hu.1) hD_cont.continuousOn zero_le_one
+      (fun s hs ↦ (hD_bounds s hs).1) (fun s _ ↦ by simp [D])
+    exact ⟨by simpa [one_mul] using hpost, by simpa [one_mul] using hres⟩
+
+/-! ## 6. Appendix A Generalized Coherent-State Product Range (`main.tex:1159`) -/
 
 /-- Under the paper's standing convention `b 0 = 0`, including `m = 0` in `∏_{m=0}^n b_m^2`
-(`main.tex:1147`) causes every term of the series to vanish identically. -/
+(`main.tex:1159`) causes every term of the series to vanish identically. -/
 theorem lanczosZOverlap_inclusive_prod_vanishes {b : ℕ → ℝ} (hb0 : b 0 = 0) (w z : ℂ) :
     (∑' n : ℕ, (w * z) ^ n / ((n.factorial : ℂ) ^ 2) *
       ((∏ m ∈ Finset.range (n + 1), (b m) ^ 2 : ℝ) : ℂ)) = 0 := by
@@ -635,7 +741,7 @@ theorem lanczosZOverlap_inclusive_prod_vanishes {b : ℕ → ℝ} (hb0 : b 0 = 0
   simp_rw [hterm, tsum_zero]
 
 /-- Concrete normalized counterexample (`b 0 = 0`, `b (n + 1) = 1`, `z = 0`) showing that the
-inclusive-`n` product (`main.tex:1147`) gives `0` while `(0̄ | 0) = ⟪lanczosZState b 0,
+inclusive-`n` product (`main.tex:1159`) gives `0` while `(0̄ | 0) = ⟪lanczosZState b 0,
 lanczosZState b 0⟫_ℂ = 1` (repaired by `Finset.range n` in `lanczosZOverlap`). -/
 theorem lanczosZOverlap_inclusive_prod_counterexample :
     let b : ℕ → ℝ := fun n ↦ if n = 0 then 0 else 1
@@ -670,7 +776,7 @@ theorem lanczosZOverlap_zero_degree_mismatch :
   refine ⟨by simp, ?_, by norm_num⟩
   simp [b]; norm_num
 
-/-! ## 7. Appendix B.1 Quadratic MSRJD Response Pairing (`main.tex:1224-1236`) -/
+/-! ## 7. Appendix B.1 Quadratic MSRJD Response Pairing (`main.tex:1236-1248`) -/
 
 /-- Pointwise counterexample along the growing manifold `(n_*(t), p_*(t)) = (e^{2t}, -π / 2)`
 for `b(n) = n` (`IsSemiclassicalTrajectory`): the literal pairing `η_qᵀ (∂_t - A(t)) η_c` with

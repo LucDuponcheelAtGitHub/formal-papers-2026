@@ -34,14 +34,14 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.DriftMaximumPrinciple
 
 This module establishes:
 
-1. `Papers.«arxiv-2609.13738».contDiffOn_three_compl_gradZero`: any positive `C¹` weak solution `u`
+1. `Papers.arxiv_2609_13738.contDiffOn_three_compl_gradZero`: any positive `C¹` weak solution `u`
    of `-Δu = u^p + M |∇u|^q` belongs to `C³(Ω \ Ω_0)` and solves the PDE pointwise on
    `Ω \ Ω_0 = {x ∈ Ω | ∇u(x) ≠ 0}`.
-2. `Papers.«arxiv-2609.13738».abs_laplacian_le_sqrt_mul_hilbertSchmidtNorm`: pointwise bound
+2. `Papers.arxiv_2609_13738.abs_laplacian_le_sqrt_mul_hilbertSchmidtNorm`: pointwise bound
    `|Δ φ x| ≤ √N ‖fderiv ℝ (∇ φ) x‖_HS`.
-3. `Papers.«arxiv-2609.13738».not_max_principle_without_boundary`: explicit counterexample on
+3. `Papers.arxiv_2609_13738.not_max_principle_without_boundary`: explicit counterexample on
    `ball 0 1 ⊂ ℝ²` showing Lemma `lem:maxi-pric` (TeX line 775) fails without boundary control.
-4. `Papers.«arxiv-2609.13738».max_principle_superlevel`: repaired superlevel maximum principle on
+4. `Papers.arxiv_2609_13738.max_principle_superlevel`: repaired superlevel maximum principle on
    closed balls `closedBall x₀ R'` assuming `z ≤ A` on `sphere x₀ R'` (with no `L^∞` assumption
    needed on the drift field `b`).
 -/
@@ -58,7 +58,8 @@ namespace Papers.arxiv_2609_13738
 section InteriorRegularity
 
 /-- The open subset `Ω \ Ω_0 = {x ∈ Ω | ∇u(x) ≠ 0}` on which `|∇u|^q` is smooth. -/
-@[expose] def complGradZeroSet {N : ℕ} (u : EuclideanSpace ℝ (Fin N) → ℝ)
+@[expose]
+def complGradZeroSet {N : ℕ} (u : EuclideanSpace ℝ (Fin N) → ℝ)
     (Ω : Opens (EuclideanSpace ℝ (Fin N))) : Set (EuclideanSpace ℝ (Fin N)) :=
   {x ∈ (Ω : Set (EuclideanSpace ℝ (Fin N))) | ∇ u x ≠ 0}
 
@@ -71,7 +72,8 @@ lemma isOpen_complGradZeroSet {N : ℕ} {u : EuclideanSpace ℝ (Fin N) → ℝ}
   exact hgrad_cont.isOpen_inter_preimage Ω.isOpen isOpen_ne
 
 /-- `Ω \ Ω_0` bundled as an `Opens` when `u ∈ C¹(Ω)`. -/
-@[expose] def openComplementGradZero {N : ℕ} (u : EuclideanSpace ℝ (Fin N) → ℝ)
+@[expose]
+def openComplementGradZero {N : ℕ} (u : EuclideanSpace ℝ (Fin N) → ℝ)
     {Ω : Opens (EuclideanSpace ℝ (Fin N))} (hu : ContDiffOn ℝ 1 u Ω) :
     Opens (EuclideanSpace ℝ (Fin N)) :=
   ⟨complGradZeroSet u Ω, isOpen_complGradZeroSet hu⟩

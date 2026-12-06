@@ -1,6 +1,6 @@
 # Improved Ramsey Bounds for Generalized Schur Equations
 
-Lean 4 formalization of **Rafael Miyazaki, Eion Mulrenin, Cosmin Pohoata, and Michael Zheng**, *Improved Ramsey bounds for generalized Schur equations* (`arXiv:2605.15147v1` / `arXiv:2605.15147v1`, 2026).
+Lean 4 formalization of **Rafael Miyazaki, Eion Mulrenin, Cosmin Pohoata, and Michael Zheng**, *Improved Ramsey bounds for generalized Schur equations* (`arXiv:2605.15147v1`, 2026).
 
 ## Formalization Notes
 
@@ -15,13 +15,18 @@ Lean 4 formalization of **Rafael Miyazaki, Eion Mulrenin, Cosmin Pohoata, and Mi
      satisfying $m \le m_0$ (and even for $m = 0$, the equation $x_1 = 0$ has no solution in
      $[b^r] = \{1, \dots, b^r\}$). Concretely, at $r = 3 \ge 3$ and $b = 7 \ge 2 e \ln 3 \approx 5.973$,
      one has $m_0 \approx 0.841 < 1$, so no $3$-coloring of $[7^3] = [343]$ admits a monochromatic
-     solution for any $m \in \mathbb{N}$ with $m \le m_0$. In addition, for non-integral $m_0 > 1$,
-     applying Theorem 1.1 requires rounding $m_0$ to a positive integer and accounting for the $+1$ in
-     $(2m + 1)^r (r!)^{1/m}$.
-   - **Compiling counterexample**: `Papers.arxiv_2605_15147.largeInterval_unrounded_counterexample`
+     solution for any $m \in \mathbb{N}$ with $m \le m_0$. Moreover, even when $m_0 > 1$ is
+     non-integral, applying Theorem 1.1 requires rounding $m_0$ up to $\lceil m_0 \rceil$ and
+     accounting for the $+1$ in $(2m + 1)^r (r!)^{1/m}$: for example, at $r = 20$ and
+     $b = 22 \ge 2 e \ln 20$, one has $1 < m_0 < 2$, yet for every positive integer
+     $1 \le m \le m_0$ (namely $m = 1$), $(2m + 1)^r (r!)^{1/m} = 3^{20} \cdot 20! > 22^{20} = b^r$.
+   - **Compiling counterexamples**: `Papers.arxiv_2605_15147.largeInterval_unrounded_counterexample`
      in `Papers/arxiv_2605_15147/LambertZeroSum.lean` verifies $3 \le 3$,
      $2 e \ln 3 \le 7$, $m_0(3, 7) < 1$, and exhibits a $3$-coloring of $[7^3]$ with no monochromatic
-     solution for any $m \in \mathbb{N}$ satisfying $(m : \mathbb{R}) \le m_0(3, 7)$.
+     solution for any $m \in \mathbb{N}$ satisfying $(m : \mathbb{R}) \le m_0(3, 7)$. In addition,
+     `Papers.arxiv_2605_15147.largeInterval_unrounded_bound_counterexample` verifies $3 \le 20$,
+     $2 e \ln 20 \le 22$, $1 < m_0(20, 22) < 2$, and $22^{20} < (2m + 1)^{20} (20!)^{1/m}$ for
+     every integer $1 \le m \le m_0(20, 22)$.
    - **Formalized statement**: Rounding $m_0$ up to $\lceil m_0 \rceil$ (so $1 \le m \le \lceil m_0 \rceil$,
      and hence $m < m_0 + 1$) restores the bound across the entire stated range $r \ge 3$ and
      $b \ge 2 e \ln r$. Specifically, `Papers.arxiv_2605_15147.exists_lt_pow_of_largeInterval`
@@ -39,10 +44,10 @@ Lean 4 formalization of **Rafael Miyazaki, Eion Mulrenin, Cosmin Pohoata, and Mi
 - **Title**: *Improved Ramsey bounds for generalized Schur equations*
 - **Author(s)**: Rafael Miyazaki, Eion Mulrenin, Cosmin Pohoata, Michael Zheng
 - **Copyright**: Copyright © 2026 Rafael Miyazaki, Eion Mulrenin, Cosmin Pohoata, Michael Zheng (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.15147 (`arXiv:2605.15147v1`, version `arXiv:2605.15147v1`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2605.15147 (`arXiv:2605.15147v1`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -70,5 +75,5 @@ All numbered theorems, corollaries, lemmas, claims, and Section 5 quantitative b
 | §3 Proofs of Thm. 1.1 & Cor. 1.2 | `Papers/arxiv_2605_15147/BalancedBounds.lean` | `diffEdgeLabeling`, signed `chargeSet` $B_t(a)$, covering & independence claims, Theorem 1.1 (`balancedSchurNumber_le`), Corollary 1.2 (`generalSchurNumber_le`), $S_{12,9}(r)$ specialization |
 | §4 Crittenden–Vanden Eynden | `PaperLib/Data/Int/ArithmeticProgressionCover.lean` | Reusable `Int.IsArithProg`, `Int.crittenden_vanden_eynden`, `Int.crittenden_vanden_eynden_finset`, `Int.CongruenceClass.coversAllInt_of_covers_Icc_one`, dyadic $2^k - 1$ sharpness |
 | §4 Proof of Thm. 1.3 | `Papers/arxiv_2605_15147/ArbitraryMThreshold.lean` | `dyadicValColoring` on $[2^r - 1]$, `InNonzeroResidueClass`, Bézout/GCD claim (`inNonzeroResidueClass_of_forall_not_hasBalancedSchurSolution`), Theorem 1.3 (`isLeast_arbitraryMThreshold`, `two_pow_le_balancedSchurNumber`) |
-| §5 Quantitative foundations | `Papers/arxiv_2605_15147/LambertZeroSum.lean` | Lambert's bound (`lambert_card_pos_neg_le` on `IsMinimalZeroSumSeq`), $\{M - 1, M\}$ sharpness lemmas, `largeIntervalThresholdM0`, `largeInterval_unrounded_counterexample`, `exists_lt_pow_of_largeInterval` |
+| §5 Quantitative foundations | `Papers/arxiv_2605_15147/LambertZeroSum.lean` | Lambert's bound (`lambert_card_pos_neg_le` on `IsMinimalZeroSumSeq`), $\{M - 1, M\}$ sharpness lemmas, `largeIntervalThresholdM0`, `largeInterval_unrounded_counterexample`, `largeInterval_unrounded_bound_counterexample`, `exists_lt_pow_of_largeInterval` |
 | §5 Quantitative theorems | `Papers/arxiv_2605_15147/Quantitative.lean` | `exists_balancedSchurSolution_le_sub_one`, `sharpness_pair_sub_one`, `exists_monoBalancedSchur_le_two_pow_sub_one`, `balancedSchurNumber_two_pow_sub_one`, `exists_monoBalancedSchur_le_ceil_of_pow_le`, `exists_monoBalancedSchur_pow_le_ceil` |

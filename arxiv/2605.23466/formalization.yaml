@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2605_23466"
+  description: "Lean 4 formalization of \"Definability via the tilting correspondence\" (arxiv:2605.23466)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Definability via the tilting correspondence"
+    authors:
+      - "Gessica Alecci"
+      - "Ihsane Hadeg"
+      - "Franziska Jahnke"
+      - "Margarete Ketelsen"
+      - "Isabella Negrini"
+    id: "arxiv:2605.23466"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.23466"
+    source_category: "arxiv"
+    arxiv: "2605.23466"
+    arxiv_version: "v1"
+    submitted_date: "2026-05-22"
+
+classification:
+  arxiv:
+    - "math.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.FirstOrder.ValuedField.exists_valEmbedding_of_isTame_saturated
+    - PaperLib.FirstOrder.ValuedField.realize_existential_of_henselian_equalChar
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

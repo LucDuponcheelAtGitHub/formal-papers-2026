@@ -65,7 +65,8 @@ section Classes
 /-- The `k`-color vertex-Ramsey class `ℛ^k(H)` of nonempty simple graphs in universe `u` for a
 target graph `H`: graphs `G` on nonempty vertex sets such that every `k`-coloring of `V(G)` yields
 a monochromatic copy of `H`. -/
-@[expose] def vertexRamseyClass (k : ℕ) {W : Type w} (H : SimpleGraph W) :
+@[expose, nolint defsWithUnderscore]
+def vertexRamseyClass (k : ℕ) {W : Type w} (H : SimpleGraph W) :
     Set (Σ V : Type u, SimpleGraph V) :=
   { G | Nonempty G.1 ∧ G.2.IsVertexRamsey (fun _ : Fin k ↦ H) }
 
@@ -85,7 +86,8 @@ theorem mem_vertexRamseyClass_iff {k : ℕ} {W : Type w} {H : SimpleGraph W}
 /-- The `k`-color induced vertex-Ramsey class `ℛ_{ind}^k(H)` of nonempty simple graphs in universe
 `u` for a target graph `H`: graphs `G` on nonempty vertex sets such that every `k`-coloring of
 `V(G)` yields a monochromatic induced copy of `H`. -/
-@[expose] def inducedVertexRamseyClass (k : ℕ) {W : Type w} (H : SimpleGraph W) :
+@[expose, nolint defsWithUnderscore]
+def inducedVertexRamseyClass (k : ℕ) {W : Type w} (H : SimpleGraph W) :
     Set (Σ V : Type u, SimpleGraph V) :=
   { G | Nonempty G.1 ∧ G.2.IsInducedVertexRamsey (fun _ : Fin k ↦ H) }
 
@@ -103,7 +105,8 @@ theorem mem_inducedVertexRamseyClass_iff {k : ℕ} {W : Type w} {H : SimpleGraph
       Nonempty G.1 ∧ G.2.IsInducedVertexRamsey (fun _ : Fin k ↦ H) := Iff.rfl
 
 /-- The finite `k`-color vertex-Ramsey class of finite nonempty simple graphs in universe `u`. -/
-@[expose] def finiteVertexRamseyClass (k : ℕ) {W : Type w} (H : SimpleGraph W) :
+@[expose, nolint defsWithUnderscore]
+def finiteVertexRamseyClass (k : ℕ) {W : Type w} (H : SimpleGraph W) :
     Set (Σ V : Type u, SimpleGraph V) :=
   { G | Finite G.1 ∧ Nonempty G.1 ∧ G.2.IsVertexRamsey (fun _ : Fin k ↦ H) }
 
@@ -122,7 +125,8 @@ theorem mem_finiteVertexRamseyClass_iff {k : ℕ} {W : Type w} {H : SimpleGraph 
 
 /-- The finite `k`-color induced vertex-Ramsey class of finite nonempty simple graphs in universe
 `u`. -/
-@[expose] def finiteInducedVertexRamseyClass (k : ℕ) {W : Type w} (H : SimpleGraph W) :
+@[expose, nolint defsWithUnderscore]
+def finiteInducedVertexRamseyClass (k : ℕ) {W : Type w} (H : SimpleGraph W) :
     Set (Σ V : Type u, SimpleGraph V) :=
   { G | Finite G.1 ∧ Nonempty G.1 ∧ G.2.IsInducedVertexRamsey (fun _ : Fin k ↦ H) }
 
@@ -141,7 +145,8 @@ theorem mem_finiteInducedVertexRamseyClass_iff {k : ℕ} {W : Type w} {H : Simpl
 
 /-- The class `Forb(H)` of nonempty simple graphs in universe `u` containing no induced copy of
 `H`. -/
-@[expose] def forbClass {W : Type w} (H : SimpleGraph W) : Set (Σ V : Type u, SimpleGraph V) :=
+@[expose, nolint defsWithUnderscore]
+def forbClass {W : Type w} (H : SimpleGraph W) : Set (Σ V : Type u, SimpleGraph V) :=
   { G | Nonempty G.1 ∧ ¬ H ⊴ G.2 }
 
 /-- Definitional unfolding of `forbClass`. -/
@@ -157,7 +162,8 @@ theorem mem_forbClass_iff {W : Type w} {H : SimpleGraph W}
 /-- A graph `H` has the *`k`-color Ramsey repetition property* in universe `u` if for every
 positive integer `q ≥ 1` and every nonempty graph `A` on `V : Type u`, the `q`-fold disjoint
 union `qA` belongs to `ℛ_{ind}^k(H)` if and only if `A` belongs to `ℛ_{ind}^k(H)`. -/
-@[expose] def HasRamseyRepetitionProperty (k : ℕ) {W : Type w} (H : SimpleGraph W) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def HasRamseyRepetitionProperty (k : ℕ) {W : Type w} (H : SimpleGraph W) : Prop :=
   ∀ (q : ℕ), 1 ≤ q → ∀ (V : Type u) [Nonempty V] (A : SimpleGraph V),
     (disjointUnion (fun _ : Fin q ↦ A)).IsInducedVertexRamsey (fun _ : Fin k ↦ H) ↔
       A.IsInducedVertexRamsey (fun _ : Fin k ↦ H)
@@ -175,7 +181,8 @@ section UniverseLift
 
 /-- Universe-lifting isomorphism between a simple graph `G` on `V : Type 0` and its `ULift`
 pullback `G.comap ULift.down` on `ULift.{u} V`. -/
-@[expose] def uliftIso {V : Type} (G : SimpleGraph V) : G.comap ULift.down ≃g G where
+@[expose, nolint defsWithUnderscore]
+def uliftIso {V : Type} (G : SimpleGraph V) : G.comap ULift.down ≃g G where
   toEquiv := Equiv.ulift
   map_rel_iff' := Iff.rfl
 

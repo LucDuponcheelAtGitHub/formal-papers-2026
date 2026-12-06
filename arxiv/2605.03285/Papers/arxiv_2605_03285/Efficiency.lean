@@ -1009,7 +1009,7 @@ theorem condExp_boolInd_S_sigmaXZ_ae_eq_of_piS_indep [StandardBorelSpace Ω]
         integral_congr_ae (Eventually.of_forall fun ω ↦ by by_cases hωs : ω ∈ s <;> simp [f, hωs])
 
 /-- When $\pi_S(x, a) = \pi_S(x, j)$ does not depend on the area index $a$ (e.g., in the
-simulation design of Section 5), the semiparametric efficiency bound
+simulation design of Section 4), the semiparametric efficiency bound
 $\mathrm{Var}[\varphi_{\mathrm{S3}}(W, \eta_0)]$ coincides with the displayed formula
 `sebPaperRHS` of Theorem 2 (`thm:seb`). -/
 theorem variance_eifScoreS3_eq_sebPaperRHS_of_piS_indep

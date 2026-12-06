@@ -115,7 +115,7 @@ Source file: `main.tex` (`arXiv:2607.25950v1`):
   (`finiteBand_wedmdFourierSmoothed_infinite_zeros`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_25950
 
@@ -129,12 +129,13 @@ section CosineMoments
 /-- Polynomial bump cosine moment
 $C_m = \int_{-1}^1 \cos(\pi m r \tau / t_f)\,(1 - \tau^2)^p\,d\tau$ governing the $m$-th Fourier
 mode response of the rescaled WEDMD test function $\psi_{p,r,c}$ on $[0, t_f]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdCosineMoment (tf r p : ℝ) (m : ℤ) : ℝ :=
   ∫ τ in (-1 : ℝ)..1, Real.cos (Real.pi * (m : ℝ) * r * τ / tf) * (1 - τ ^ 2) ^ p
 
 theorem wedmdCosineMoment_def (tf r p : ℝ) (m : ℤ) :
     wedmdCosineMoment tf r p m =
-      ∫ τ in (-1 : ℝ)..1, Real.cos (Real.pi * (m : ℝ) * r * τ / tf) * (1 - τ ^ 2) ^ p := rfl
+      ∫ τ in (-1 : ℝ)..1, Real.cos (Real.pi * (m : ℝ) * r * τ / tf) * (1 - τ ^ 2) ^ p := by rfl
 
 @[simp, grind =]
 theorem wedmdCosineMoment_neg (tf r p : ℝ) (m : ℤ) :
@@ -349,10 +350,11 @@ theorem wedmdCosineMoment_one_eq_zero_iff {tf r : ℝ} (htf : 0 < tf) (hr : 0 < 
       exact hω htan.symm
     exact (div_eq_iff hcos).mp htan
 
-/-- **Low-frequency strict positivity of $C_m$.** Whenever $0 \le p$ and the dimensionless
-frequency satisfies $|\pi m r / t_f| \le \pi / 2$, the cosine moment $C_m$ is strictly positive. -/
-theorem wedmdCosineMoment_pos_of_abs_freq_le_pi_div_two {tf r p : ℝ} (hp : 0 ≤ p) {m : ℤ}
-    (hfreq : |Real.pi * (m : ℝ) * r / tf| ≤ Real.pi / 2) :
+/-- **Low-frequency strict positivity of $C_m$.** Whenever $0 < t_f$, $0 \le p$, and the
+dimensionless frequency satisfies $|\pi m r / t_f| \le \pi / 2$, the cosine moment $C_m$ is strictly
+positive. -/
+theorem wedmdCosineMoment_pos_of_abs_freq_le_pi_div_two {tf r p : ℝ} (_htf : 0 < tf) (hp : 0 ≤ p)
+    {m : ℤ} (hfreq : |Real.pi * (m : ℝ) * r / tf| ≤ Real.pi / 2) :
     0 < wedmdCosineMoment tf r p m := by
   let ω : ℝ := Real.pi * (m : ℝ) * r / tf
   have hcont : ContinuousOn (fun τ : ℝ ↦ Real.cos (ω * τ) * (1 - τ ^ 2) ^ p) (Set.Icc (-1) 1) :=
@@ -386,7 +388,7 @@ theorem wedmdCosineMoment_pos_of_abs_lt_half {tf r p : ℝ} (htf : 0 < tf) (hp :
   have hM_pos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast (zero_lt_one.trans hM)
   have hrt : r = tf / (M : ℝ) := by
     rw [← div_mul_cancel₀ r htf.ne', hr, one_div_mul_eq_div]
-  refine wedmdCosineMoment_pos_of_abs_freq_le_pi_div_two hp ?_
+  refine wedmdCosineMoment_pos_of_abs_freq_le_pi_div_two htf hp ?_
   have hfreq_eq : Real.pi * (m : ℝ) * r / tf = Real.pi * (m : ℝ) / (M : ℝ) := by
     rw [hrt]; field_simp [htf.ne', hM_pos.ne']
   rw [hfreq_eq, abs_div, abs_mul, abs_of_pos Real.pi_pos, abs_of_pos hM_pos,
@@ -739,11 +741,12 @@ theorem summable_sq_wedmdCosineMoment {tf r p : ℝ} (htf : 0 < tf) (hr : 0 < r)
 /-- Orthonormal $L^2([0, t_f])$ Fourier coefficient
 $\hat{g}_m = \sqrt{t_f}\,\mathrm{fourierCoeffOn}\;g\;m =
 \frac{1}{\sqrt{t_f}} \int_0^{t_f} e^{-2\pi i m t / t_f}\,g(t)\,dt$ for $0 < t_f$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdFourierCoeff {tf : ℝ} (htf : 0 < tf) (g : ℝ → ℂ) (m : ℤ) : ℂ :=
   (Real.sqrt tf : ℂ) * fourierCoeffOn htf g m
 
 theorem wedmdFourierCoeff_def {tf : ℝ} (htf : 0 < tf) (g : ℝ → ℂ) (m : ℤ) :
-    wedmdFourierCoeff htf g m = (Real.sqrt tf : ℂ) * fourierCoeffOn htf g m := rfl
+    wedmdFourierCoeff htf g m = (Real.sqrt tf : ℂ) * fourierCoeffOn htf g m := by rfl
 
 /-- Explicit $[0, t_f]$ interval-integral formula for `wedmdFourierCoeff`. -/
 theorem wedmdFourierCoeff_eq_integral {tf : ℝ} (htf : 0 < tf) (g : ℝ → ℂ) (m : ℤ) :
@@ -813,6 +816,7 @@ theorem summable_norm_wedmdFourierCoeff_mul_cosineMoment {tf r p : ℝ} (htf : 0
 $\bar{\psi}(t) = \frac{r}{2\sqrt{t_f}} \sum_{m \in \mathbb{Z}} \hat{g}_m C_m e^{2\pi i m t / t_f}$
 representing the test-function inner product $\int_0^{t_f} g(\tau)\,\psi_{p,r,t}(\tau)\,d\tau$ on
 $[r / 2, t_f - r / 2]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdFourierSmoothed {tf : ℝ} (htf : 0 < tf) (r p : ℝ) (g : ℝ → ℂ)
     (t : ℝ) : ℂ :=
   ((r / (2 * Real.sqrt tf) : ℝ) : ℂ) *
@@ -823,7 +827,7 @@ theorem wedmdFourierSmoothed_def {tf : ℝ} (htf : 0 < tf) (r p : ℝ) (g : ℝ 
     wedmdFourierSmoothed htf r p g t =
       ((r / (2 * Real.sqrt tf) : ℝ) : ℂ) *
         ∑' m : ℤ, wedmdFourierCoeff htf g m * (wedmdCosineMoment tf r p m : ℂ) *
-          Complex.exp (2 * Real.pi * Complex.I * (m : ℝ) * t / tf) := rfl
+          Complex.exp (2 * Real.pi * Complex.I * (m : ℝ) * t / tf) := by rfl
 
 private lemma exp_fourier_eq_fourier_coe (tf : ℝ) (m : ℤ) (t : ℝ) :
     Complex.exp (2 * Real.pi * Complex.I * (m : ℝ) * t / tf) =
@@ -869,7 +873,7 @@ theorem integral_mul_wedmdTestFunc_eq_wedmdFourierSmoothed {tf r p c : ℝ}
     rw [zero_add, Measure.restrict_congr_set Ioc_ae_eq_Icc]; exact hg
   let ψC : ℝ → ℂ := fun t ↦ (wedmdTestFunc p r c t : ℂ)
   have hψ_cont : Continuous ψC :=
-    Complex.continuous_ofReal.comp (continuous_wedmdTestFunc hp0 r c)
+    Complex.continuous_ofReal.comp (continuous_wedmdTestFunc hp0 r hr c)
   have hψ_Ioc : MemLp ψC 2 (volume.restrict (Set.Ioc 0 (0 + tf))) :=
     (hψ_cont.continuousOn.memLp_top_restrict_of_subset_isCompact isCompact_Icc measurableSet_Ioc
       Set.Ioc_subset_Icc_self).mono_exponent le_top
@@ -1127,10 +1131,10 @@ theorem wedmdFourierSmoothed_infinite_zeros_counterexample :
   let htf : (0 : ℝ) < 4 := by norm_num
   let g : ℝ → ℂ := fun t ↦ (wedmdTestFunc 2 (1 / 2) (1 / 2) t : ℂ)
   have hc1 : ContDiff ℝ 1 (wedmdTestFunc 2 (1 / 2) (1 / 2)) :=
-    contDiff_one_wedmdTestFunc (by norm_num : (1 : ℝ) < 2) (1 / 2) (1 / 2)
+    contDiff_one_wedmdTestFunc (by norm_num : (1 : ℝ) < 2) (1 / 2) (by norm_num) (1 / 2)
   have hg_cont : Continuous g :=
     Complex.continuous_ofReal.comp
-      (continuous_wedmdTestFunc (by norm_num : (0 : ℝ) < 2) (1 / 2) (1 / 2))
+      (continuous_wedmdTestFunc (by norm_num : (0 : ℝ) < 2) (1 / 2) (by norm_num) (1 / 2))
   have hg_L2 : MemLp g 2 (volume.restrict (Set.Icc (0 : ℝ) 4)) :=
     (hg_cont.continuousOn.memLp_top_restrict_of_subset_isCompact isCompact_Icc measurableSet_Icc
       Subset.rfl).mono_exponent le_top
@@ -1212,7 +1216,7 @@ theorem wedmdGramMatrix_testFunc_mulVec_eq_zero_iff {E κ η : Type*} [Fintype �
     (hg_cont.memLp_top_restrict_of_subset_isCompact isCompact_Icc measurableSet_Icc
       Subset.rfl).mono_exponent le_top
   rw [wedmdGramMatrix_mulVec_eq_zero_iff htf.le hθ
-    (fun k ↦ (continuous_wedmdTestFunc hp0 r (c k)).continuousOn) w]
+    (fun k ↦ (continuous_wedmdTestFunc hp0 r hr (c k)).continuousOn) w]
   refine forall_congr' fun k ↦ ?_
   rw [← integral_mul_wedmdTestFunc_eq_wedmdFourierSmoothed htf hr hp (hc_lo k) (hc_hi k) hg_L2]
   have hcomm : ∫ t in (0 : ℝ)..tf,

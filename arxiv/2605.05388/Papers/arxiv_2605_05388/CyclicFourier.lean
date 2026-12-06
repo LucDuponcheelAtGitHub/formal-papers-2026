@@ -54,7 +54,7 @@ distributed pairs*, Jnaneshwar Baslingker and Bálint Virág, `arXiv:2605.05388`
 ## Source correspondence
 
 * `Efron-Stein.tex`:
-  - Proof of `\label{thm: finite support}`, Part 1 (lines 170--194): Fourier basis, inversion,
+  - Proof of Theorem 5, Part 1 (lines 170--194): Fourier basis, inversion,
     Parseval identity, shift eigenvalue identities, and `cyclicShift_efronStein_uniform`.
 
 ## Formalization Notes
@@ -65,7 +65,7 @@ distributed pairs*, Jnaneshwar Baslingker and Bálint Virág, `arXiv:2605.05388`
   `Papers.arxiv_2605_05388.exp_two_pi_div_pow_ne_one`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05388
 
@@ -75,6 +75,7 @@ open scoped BigOperators
 section CyclicFourier
 
 /-- Forward cyclic shift `a ↦ (a + 1) mod m i` on the `i`-th coordinate `Fin (m i)`. -/
+@[expose, nolint defsWithUnderscore]
 def cyclicShift {n : ℕ} (m : Fin n → ℕ) (hm : ∀ i, 1 ≤ m i) (i : Fin n)
     (a : Fin (m i)) : Fin (m i) :=
   ⟨(a.val + 1) % m i, Nat.mod_lt _ (hm i)⟩
@@ -114,6 +115,7 @@ theorem cyclicShift_bijective {n : ℕ} (m : Fin n → ℕ) (hm : ∀ i, 1 ≤ m
       cyclicShift_cyclicShiftPred m hm i⟩
 
 /-- Coordinatewise cyclic shift on the product space `∀ i : Fin n, Fin (m i)`. -/
+@[expose, nolint defsWithUnderscore]
 def cyclicShiftVec {n : ℕ} (m : Fin n → ℕ) (hm : ∀ i, 1 ≤ m i)
     (x : ∀ i, Fin (m i)) (i : Fin n) : Fin (m i) :=
   cyclicShift m hm i (x i)
@@ -148,6 +150,7 @@ theorem update_cyclicShift_bijective {n : ℕ} (m : Fin n → ℕ) (hm : ∀ i, 
     · simp [Function.update_of_ne hi]
 
 /-- Additive Fourier character `χᵤ(x) = ∏ i, exp (2πi * uᵢ * xᵢ / mᵢ)` on `∀ i, Fin (m i)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cyclicChar {n : ℕ} (m : Fin n → ℕ) (u x : ∀ i, Fin (m i)) : ℂ :=
   ∏ i : Fin n, Complex.exp (2 * Real.pi * Complex.I * ((u i : ℂ) * (x i : ℂ) / (m i : ℂ)))
 
@@ -180,6 +183,7 @@ theorem star_cyclicChar_mul_cyclicChar {n : ℕ} (m : Fin n → ℕ) (u v x : �
   exact Finset.prod_congr rfl fun i _ ↦ by rw [← Complex.exp_add]; congr 1; ring
 
 /-- Normalized discrete Fourier coefficient of `f : (∀ i, Fin (m i)) → ℂ` at frequency `u`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cyclicFourierCoeff {n : ℕ} (m : Fin n → ℕ)
     (f : (∀ i, Fin (m i)) → ℂ) (u : ∀ i, Fin (m i)) : ℂ :=
   (∏ i : Fin n, (m i : ℂ))⁻¹ * ∑ x : ∀ i, Fin (m i), starRingEnd ℂ (cyclicChar m u x) * f x

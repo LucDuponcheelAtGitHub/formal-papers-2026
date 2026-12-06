@@ -1,0 +1,13 @@
+✖ [6892/6898] Building Papers.arxiv_2603_23055.SampleSplitting (4.2s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2603_23055/SampleSplitting.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2603_23055/SampleSplitting.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2603_23055/SampleSplitting.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2603_23055/SampleSplitting.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2603_23055/SampleSplitting.setup.json --json
+error: Papers/arxiv_2603_23055/SampleSplitting.lean:339:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Some required targets logged failures:
+- Papers.arxiv_2603_23055.SampleSplitting
+error: build failed

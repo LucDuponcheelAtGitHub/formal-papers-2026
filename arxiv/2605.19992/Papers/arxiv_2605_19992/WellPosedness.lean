@@ -26,8 +26,8 @@ import TauCeti.MeasureTheory.Function.LocallyIntegrable
 
 Formalizes Section 4 of Bi, Zheng, Zhu, and Zhang (`arXiv:2605.19992v1`) under
 standard Lean axioms: classical-to-$L^2$ evolutionary bridges, $C(\mathbb{R}_{\ge 0}; H^2(0, 1))
-\cap C^1(\mathbb{R}_{\ge 0}; L^2(0, 1))$ well-posedness and uniqueness for Proposition 4.1,
-Theorem 4.1, and Theorem 4.2, uncoupled mild solvability without compatibility conditions,
+\cap C^1(\mathbb{R}_{\ge 0}; L^2(0, 1))$ well-posedness and uniqueness for Proposition 4.2,
+Theorem 4.1, and Theorem 4.3, uncoupled mild solvability without compatibility conditions,
 causal
 observer trace continuity, and explicit non-vacuity on `MASParams N`.
 -/
@@ -70,23 +70,29 @@ theorem toScalarL2_continuousOn {u : ℝ → ℝ → ℝ} (hu : ContinuousOn (Fu
     (half_pos hε).le fun x hx ↦ hδ x hx t ⟨ht, by linarith [(abs_lt.mp (by
       simpa [Real.dist_eq] using hdist)).2]⟩ (by simpa [Real.dist_eq] using hdist)).trans_lt
     (half_lt_self hε)
-private lemma mvt_qBar_slope {u : ℝ → ℝ} (hu : Differentiable ℝ u) {t s δ : ℝ}
+private lemma mvt_qBar_slope {u : ℝ → ℝ} (hu : DifferentiableOn ℝ u (Ici 0)) {t s δ : ℝ}
     (ht : 0 ≤ t) (hs : 0 ≤ s) (hst : s ≠ t) (hdist : |s - t| < δ) (hs_top : s ≤ t + 1) :
-    ∃ ξ ∈ Icc (0 : ℝ) (t + 1), |ξ - t| < δ ∧ u s - u t = (s - t) * deriv u ξ := by
+    ∃ ξ ∈ Icc (0 : ℝ) (t + 1), |ξ - t| < δ ∧ u s - u t = (s - t) * derivWithin u (Ici 0) ξ := by
   have hδ_pos : 0 < δ := (abs_nonneg _).trans_lt hdist
-  have hsl {a b : ℝ} (hab : a < b) := exists_hasDerivAt_eq_slope u (deriv u) hab
-    hu.continuous.continuousOn fun r _ ↦ (hu r).hasDerivAt
+  have hsl {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) :=
+    exists_hasDerivAt_eq_slope u (derivWithin u (Ici 0)) hab
+      (hu.continuousOn.mono fun _ hr ↦ ha.trans hr.1) fun r hr ↦ by
+        have hnhds : Ici (0 : ℝ) ∈ 𝓝 r := Ici_mem_nhds (ha.trans_lt hr.1)
+        exact (hu r (ha.trans hr.1.le)).hasDerivWithinAt.hasDerivAt hnhds
   rcases lt_or_gt_of_ne hst with hlt | hgt
-  · obtain ⟨ξ, hξ, hd⟩ := hsl hlt; exact ⟨ξ, ⟨hs.trans hξ.1.le, hξ.2.le.trans (by linarith)⟩,
+  · obtain ⟨ξ, hξ, hd⟩ := hsl hs hlt
+    exact ⟨ξ, ⟨hs.trans hξ.1.le, hξ.2.le.trans (by linarith)⟩,
       abs_lt.mpr ⟨by linarith [hξ.1, (abs_lt.mp hdist).1], by linarith [hξ.2]⟩,
       by rw [hd]; field_simp [sub_ne_zero.mpr hlt.ne]; ring⟩
-  · obtain ⟨ξ, hξ, hd⟩ := hsl hgt; exact ⟨ξ, ⟨ht.trans hξ.1.le, hξ.2.le.trans hs_top⟩,
+  · obtain ⟨ξ, hξ, hd⟩ := hsl ht hgt
+    exact ⟨ξ, ⟨ht.trans hξ.1.le, hξ.2.le.trans hs_top⟩,
       abs_lt.mpr ⟨by linarith [hξ.1], by linarith [hξ.2, (abs_lt.mp hdist).2]⟩,
       by rw [hd]; field_simp [sub_ne_zero.mpr hgt.ne']⟩
 theorem toScalarL2_hasDerivWithinAt {u : ℝ → ℝ → ℝ} (hu : ContinuousOn (Function.uncurry u)
-    qBarInfty) (hu_t : ∀ x, Differentiable ℝ (fun s ↦ u x s)) (hu_dt : ContinuousOn
-    (Function.uncurry (partialT u)) qBarInfty) {t : ℝ} (ht : 0 ≤ t) : HasDerivWithinAt (fun s ↦
-    toScalarL2 (fun x ↦ u x s)) (toScalarL2 (fun x ↦ partialT u x t)) (Ici 0) t := by
+    qBarInfty) (hu_t : ∀ x ∈ Icc (0 : ℝ) 1, DifferentiableOn ℝ (fun s ↦ u x s) (Ici 0))
+    (hu_dt : ContinuousOn (Function.uncurry (partialT u)) qBarInfty) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivWithinAt (fun s ↦ toScalarL2 (fun x ↦ u x s))
+      (toScalarL2 (fun x ↦ partialT u x t)) (Ici 0) t := by
   rw [hasDerivWithinAt_iff_tendsto, Metric.tendsto_nhdsWithin_nhds]; intro ε hε
   obtain ⟨δ, hδ_pos, _, hδ⟩ := exists_delta_unif_qBar hu_dt ht (half_pos hε)
   refine ⟨δ, hδ_pos, fun s hs hdist ↦ ?_⟩
@@ -99,7 +105,7 @@ theorem toScalarL2_hasDerivWithinAt {u : ℝ → ℝ → ℝ} (hu : ContinuousOn
     refine norm_toScalarL2_le_of_bound (((qBar_slice_c hu hs).fun_sub (qBar_slice_c hu ht)).fun_sub
         ((qBar_slice_c hu_dt ht).const_mul (s - t)))
       (mul_nonneg (abs_nonneg _) (half_pos hε).le) fun x hx ↦ ?_
-    obtain ⟨ξ, hξ_Icc, hξ_d, hmv⟩ := mvt_qBar_slope (hu_t x) ht hs hst
+    obtain ⟨ξ, hξ_Icc, hξ_d, hmv⟩ := mvt_qBar_slope (hu_t x hx) ht hs hst
       (by simpa [Real.dist_eq] using hdist)
       (by linarith [(abs_lt.mp (by simpa [Real.dist_eq] using hdist)).2])
     rw [hmv, ← partialT_def, ← mul_sub, abs_mul]
@@ -109,45 +115,65 @@ theorem toScalarL2_hasDerivWithinAt {u : ℝ → ℝ → ℝ} (hu : ContinuousOn
 theorem toStateSpaceL2_continuousOn {N : ℕ} {Φ : Fin N → ℝ → ℝ → ℝ}
     (hΦ : ∀ i, ContinuousOn (Function.uncurry (Φ i)) qBarInfty) :
     ContinuousOn (fun t ↦ toStateSpaceL2 (fun i x ↦ Φ i x t)) (Ici 0) :=
-  (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin N ↦ ScalarL2)).symm.continuous.continuousOn.comp
-    (continuousOn_pi.mpr fun i ↦ toScalarL2_continuousOn (hΦ i)) fun _ _ ↦ Set.mem_univ _
+  ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin N ↦ ScalarL2)).symm.continuous.continuousOn.comp
+    (continuousOn_pi.mpr fun i ↦ toScalarL2_continuousOn (hΦ i)) fun _ _ ↦ Set.mem_univ _).congr
+    fun _ _ ↦ PiLp.ext fun i ↦ by rw [toStateSpaceL2_apply]; rfl
 theorem toStateSpaceL2_hasDerivWithinAt {N : ℕ} {Φ : Fin N → ℝ → ℝ → ℝ}
     (hΦ : ∀ i, ContinuousOn (Function.uncurry (Φ i)) qBarInfty)
-    (hΦ_t : ∀ i x, Differentiable ℝ (fun s ↦ Φ i x s))
+    (hΦ_t : ∀ i, ∀ x ∈ Icc (0 : ℝ) 1, DifferentiableOn ℝ (fun s ↦ Φ i x s) (Ici 0))
     (hΦ_dt : ∀ i, ContinuousOn (Function.uncurry (partialT (Φ i))) qBarInfty) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivWithinAt (fun s ↦ toStateSpaceL2 (fun i x ↦ Φ i x s))
       (toStateSpaceL2 (fun i x ↦ partialT (Φ i) x t)) (Ici 0) t :=
-  (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin N ↦
+  (((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin N ↦
     ScalarL2)).symm.toContinuousLinearMap.hasFDerivAt.comp_hasDerivWithinAt t <|
     hasDerivWithinAt_pi.mpr fun i ↦ toScalarL2_hasDerivWithinAt (hΦ i) (hΦ_t i) (hΦ_dt i) ht
+    ).congr_of_eventuallyEq
+    (Eventually.of_forall fun _ ↦ PiLp.ext fun i ↦ by rw [toStateSpaceL2_apply]; rfl)
+    (PiLp.ext fun i ↦ by rw [toStateSpaceL2_apply]; rfl)).congr_deriv
+    (PiLp.ext fun i ↦ by rw [toStateSpaceL2_apply]; rfl)
 
 theorem IsLiftedScalarDRSolution.inDomain {N : ℕ} {P : MASParams N} {φ F : ℝ → ℝ → ℝ}
     {φ₀ : ℝ → ℝ} (hsol : IsLiftedScalarDRSolution P φ F φ₀) {t : ℝ} (ht : 0 ≤ t) :
     InScalarDROperatorDomain P (fun x ↦ φ x t) := let hr := hsol.regularity
-  ⟨hr.differentiable_x t, hr.differentiable_xx t, qBar_slice_c hr.continuousOn_partialXX ht,
+  ⟨hr.differentiable_x t ht, (hr.differentiable_xx t ht).congr fun _ _ ↦ (partialX_def _ _ _).symm,
+    by simpa only [partialXX_def, partialX_def] using qBar_slice_c hr.continuousOn_partialXX ht,
     eq_on_Ici_of_eq_on_Ioi (qBar_time_c hr.continuousOn ⟨le_rfl, zero_le_one⟩) continuousOn_const
-      hsol.bc_left ht, eq_on_Ici_of_eq_on_Ioi (qBar_time_c hr.continuousOn_partialX
+      hsol.bc_left ht, by
+    simpa only [partialX_def] using eq_on_Ici_of_eq_on_Ioi (qBar_time_c hr.continuousOn_partialX
       ⟨zero_le_one, le_rfl⟩) ((qBar_time_c hr.continuousOn ⟨zero_le_one, le_rfl⟩).const_mul (-P.l))
       hsol.bc_right ht⟩
 theorem IsLiftedScalarNRSolution.inDomain {N : ℕ} {P : MASParams N} {φ F : ℝ → ℝ → ℝ}
     {φ₀ : ℝ → ℝ} (hsol : IsLiftedScalarNRSolution P φ F φ₀) {t : ℝ} (ht : 0 ≤ t) :
     InScalarNROperatorDomain P (fun x ↦ φ x t) := let hr := hsol.regularity
-  ⟨hr.differentiable_x t, hr.differentiable_xx t, qBar_slice_c hr.continuousOn_partialXX ht,
-    eq_on_Ici_of_eq_on_Ioi (qBar_time_c hr.continuousOn_partialX ⟨le_rfl, zero_le_one⟩)
-      continuousOn_const hsol.bc_left ht, eq_on_Ici_of_eq_on_Ioi (qBar_time_c
-      hr.continuousOn_partialX ⟨zero_le_one, le_rfl⟩) ((qBar_time_c hr.continuousOn
-      ⟨zero_le_one, le_rfl⟩).const_mul (-P.l)) hsol.bc_right ht⟩
+  ⟨hr.differentiable_x t ht, (hr.differentiable_xx t ht).congr fun _ _ ↦ (partialX_def _ _ _).symm,
+    by simpa only [partialXX_def, partialX_def] using qBar_slice_c hr.continuousOn_partialXX ht, by
+    simpa only [partialX_def] using eq_on_Ici_of_eq_on_Ioi (qBar_time_c hr.continuousOn_partialX
+      ⟨le_rfl, zero_le_one⟩) continuousOn_const hsol.bc_left ht, by
+    simpa only [partialX_def] using eq_on_Ici_of_eq_on_Ioi (qBar_time_c hr.continuousOn_partialX
+      ⟨zero_le_one, le_rfl⟩) ((qBar_time_c hr.continuousOn ⟨zero_le_one, le_rfl⟩).const_mul (-P.l))
+      hsol.bc_right ht⟩
 theorem IsLiftedTrackingSolution.inDomain {N : ℕ} [NeZero N] {P : MASParams N}
     {Φ F : Fin N → ℝ → ℝ → ℝ} {Φ₀ : Fin N → ℝ → ℝ} (hsol : IsLiftedTrackingSolution P Φ F Φ₀)
     {t : ℝ} (ht : 0 ≤ t) : InOperatorDomain P (fun i x ↦ Φ i x t) := let hr := hsol.regularity
-  ⟨fun i ↦ (hr i).differentiable_x t, fun i ↦ (hr i).differentiable_xx t,
-    fun i ↦ qBar_slice_c (hr i).continuousOn_partialXX ht,
+  ⟨fun i ↦ (hr i).differentiable_x t ht,
+    fun i ↦ ((hr i).differentiable_xx t ht).congr fun _ _ ↦ (partialX_def _ _ _).symm,
+    fun i ↦ by
+      simpa only [partialXX_def, partialX_def] using qBar_slice_c (hr i).continuousOn_partialXX ht,
     fun i ↦ eq_on_Ici_of_eq_on_Ioi (qBar_time_c (hr i).continuousOn ⟨le_rfl, zero_le_one⟩)
       continuousOn_const (hsol.bc_left i) ht,
-    fun i ↦ eq_on_Ici_of_eq_on_Ioi (qBar_time_c (hr i).continuousOn_partialX ⟨zero_le_one, le_rfl⟩)
-      (((qBar_time_c (hr i).continuousOn ⟨zero_le_one, le_rfl⟩).const_mul (-P.l)).fun_add
-        ((qBar_time_c (hr (prevAgent i)).continuousOn ⟨zero_le_one, le_rfl⟩).const_mul (P.k i)))
-      (hsol.bc_right i) ht⟩
+    fun i ↦ by
+      simpa only [partialX_def] using eq_on_Ici_of_eq_on_Ioi (qBar_time_c
+        (hr i).continuousOn_partialX ⟨zero_le_one, le_rfl⟩)
+        (((qBar_time_c (hr i).continuousOn ⟨zero_le_one, le_rfl⟩).const_mul (-P.l)).fun_add
+          ((qBar_time_c (hr (prevAgent i)).continuousOn ⟨zero_le_one, le_rfl⟩).const_mul (P.k i)))
+        (hsol.bc_right i) ht⟩
+
+private lemma partialXX_eq_deriv2_Ioo {φ : ℝ → ℝ → ℝ} {t x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
+    partialXX φ x t = deriv (deriv (fun y ↦ φ y t)) x := by
+  have hev : deriv (fun y ↦ φ y t) =ᶠ[𝓝 x] fun y ↦ partialX φ y t := by
+    filter_upwards [Ioo_mem_nhds hx.1 hx.2] with y hy
+    rw [partialX_def]; exact (derivWithin_of_mem_nhds (Icc_mem_nhds hy.1 hy.2)).symm
+  rw [partialXX_def, derivWithin_of_mem_nhds (Icc_mem_nhds hx.1 hx.2), ← hev.deriv_eq]
 
 private lemma pde_on_Ici_of_Ioi {N : ℕ} (P : MASParams N) {φ F : ℝ → ℝ → ℝ}
     (hreg : IsClassicalParabolicField φ) (hF : ContinuousOn (Function.uncurry F) qBarInfty)
@@ -191,7 +217,11 @@ theorem IsLiftedScalarDRSolution.toIsInhomogeneousClassicalSolution {N : ℕ} {P
       (opRefL2 P) (fun t ↦ toScalarL2 (fun x ↦ F x t)) (toScalarL2 φ₀)
       (fun t ↦ toScalarL2 (fun x ↦ φ x t)) :=
   scalar_lifted_to_inhomogeneous_classical P (opRefL2 P) hsol.regularity hF hsol.pde hsol.ic
-    fun _ ht ↦ let hd := hsol.inDomain ht; ⟨hd.mem_opRefL2_domain P, hd.opRefL2_apply_eq P⟩
+    fun _ ht ↦ let hd := hsol.inDomain ht; ⟨hd.mem_opRefL2_domain P,
+      (hd.opRefL2_apply_eq P).trans <| toScalarL2_eq_of_eqOn_Ioo_right
+        (((qBar_slice_c hsol.regularity.continuousOn_partialXX ht).const_mul P.α).fun_sub
+          ((hsol.regularity.continuousOn_slice ht).const_mul P.lam))
+        fun _ hx ↦ by rw [partialXX_eq_deriv2_Ioo hx]⟩
 /-- Classical-to-$L^2$ bridge for `IsLiftedScalarNRSolution`. -/
 theorem IsLiftedScalarNRSolution.toIsInhomogeneousClassicalSolution {N : ℕ} {P : MASParams N}
     {φ F : ℝ → ℝ → ℝ} {φ₀ : ℝ → ℝ} (hsol : IsLiftedScalarNRSolution P φ F φ₀)
@@ -199,7 +229,11 @@ theorem IsLiftedScalarNRSolution.toIsInhomogeneousClassicalSolution {N : ℕ} {P
       (opObsL2 P) (fun t ↦ toScalarL2 (fun x ↦ F x t)) (toScalarL2 φ₀)
       (fun t ↦ toScalarL2 (fun x ↦ φ x t)) :=
   scalar_lifted_to_inhomogeneous_classical P (opObsL2 P) hsol.regularity hF hsol.pde hsol.ic
-    fun _ ht ↦ let hd := hsol.inDomain ht; ⟨hd.mem_opObsL2_domain P, hd.opObsL2_apply_eq P⟩
+    fun _ ht ↦ let hd := hsol.inDomain ht; ⟨hd.mem_opObsL2_domain P,
+      (hd.opObsL2_apply_eq P).trans <| toScalarL2_eq_of_eqOn_Ioo_right
+        (((qBar_slice_c hsol.regularity.continuousOn_partialXX ht).const_mul P.α).fun_sub
+          ((hsol.regularity.continuousOn_slice ht).const_mul P.lam))
+        fun _ hx ↦ by rw [partialXX_eq_deriv2_Ioo hx]⟩
 /-- Classical-to-$L^2$ bridge for `IsLiftedTrackingSolution`. -/
 theorem IsLiftedTrackingSolution.toIsInhomogeneousClassicalSolution {N : ℕ} [NeZero N]
     {P : MASParams N} {Φ F : Fin N → ℝ → ℝ → ℝ} {Φ₀ : Fin N → ℝ → ℝ}
@@ -207,26 +241,35 @@ theorem IsLiftedTrackingSolution.toIsInhomogeneousClassicalSolution {N : ℕ} [N
       qBarInfty) : IsInhomogeneousClassicalSolution (opAL2 P) (fun t ↦ toStateSpaceL2 (fun i x ↦
       F i x t)) (toStateSpaceL2 Φ₀) (fun t ↦ toStateSpaceL2 (fun i x ↦ Φ i x t)) := by
   rw [isInhomogeneousClassicalSolution_iff]
-  refine ⟨PiLp.ext fun i ↦ toScalarL2_eq_of_eqOn_Ioo ((hsol.regularity i).continuousOn_slice
-      le_rfl) (((hsol.regularity i).continuousOn_slice le_rfl).congr fun x hx ↦
-        (hsol.ic i x hx).symm) fun x hx ↦ hsol.ic i x (Ioo_subset_Icc_self hx),
+  refine ⟨PiLp.ext fun i ↦ by
+      simp only [toStateSpaceL2_apply]
+      exact toScalarL2_eq_of_eqOn_Ioo ((hsol.regularity i).continuousOn_slice le_rfl)
+        (((hsol.regularity i).continuousOn_slice le_rfl).congr fun x hx ↦ (hsol.ic i x hx).symm)
+        fun x hx ↦ hsol.ic i x (Ioo_subset_Icc_self hx),
     fun t ↦ toStateSpaceL2 (fun i x ↦ partialT (Φ i) x t),
     toStateSpaceL2_continuousOn fun i ↦ (hsol.regularity i).continuousOn_partialT, fun t ht ↦ ?_⟩
   have hd := hsol.inDomain ht
-  have hrhs i : ContinuousOn (operatorA P (fun j y ↦ Φ j y t) i) (Icc 0 1) :=
+  have hrhs i : ContinuousOn (fun x ↦ P.α * partialXX (Φ i) x t - P.lam * Φ i x t) (Icc 0 1) :=
     ((qBar_slice_c (hsol.regularity i).continuousOn_partialXX ht).const_mul P.α).fun_sub
-      (((hsol.regularity i).continuousOn_slice ht).const_mul P.lam) |>.congr
-      fun _ _ ↦ operatorA_def P _ i _
+      (((hsol.regularity i).continuousOn_slice ht).const_mul P.lam)
   refine ⟨hd.mem_opAL2_domain P, toStateSpaceL2_hasDerivWithinAt
     (fun i ↦ (hsol.regularity i).continuousOn) (fun i ↦ (hsol.regularity i).differentiable_t)
     (fun i ↦ (hsol.regularity i).continuousOn_partialT) ht, ?_⟩
-  dsimp only; rw [hd.opAL2_apply_eq P, ← toStateSpaceL2_add hrhs fun i ↦ qBar_slice_c (hF i) ht]
-  exact PiLp.ext fun i ↦ toScalarL2_eq_of_eqOn_Ioo (qBar_slice_c (hsol.regularity
-      i).continuousOn_partialT ht) ((hrhs i).fun_add (qBar_slice_c (hF i) ht)) fun _ hx ↦ by
-    dsimp only; rw [operatorA_def]
-    exact pde_on_Ici_of_Ioi P (hsol.regularity i) (hF i) (hsol.pde i) ht hx
+  have hA_eq : opAL2 P ⟨toStateSpaceL2 (fun i x ↦ Φ i x t), hd.mem_opAL2_domain P⟩ =
+      toStateSpaceL2 (fun i x ↦ P.α * partialXX (Φ i) x t - P.lam * Φ i x t) := by
+    rw [hd.opAL2_apply_eq P]
+    refine PiLp.ext fun i ↦ by
+      simp only [toStateSpaceL2_apply]
+      exact toScalarL2_eq_of_eqOn_Ioo_right (hrhs i) fun x hx ↦ by
+        rw [operatorA_def, ← partialXX_eq_deriv2_Ioo hx]
+  dsimp only; rw [hA_eq, ← toStateSpaceL2_add hrhs fun i ↦ qBar_slice_c (hF i) ht]
+  exact PiLp.ext fun i ↦ by
+    simp only [toStateSpaceL2_apply]
+    exact toScalarL2_eq_of_eqOn_Ioo (qBar_slice_c (hsol.regularity
+      i).continuousOn_partialT ht) ((hrhs i).fun_add (qBar_slice_c (hF i) ht)) fun _ hx ↦
+      pde_on_Ici_of_Ioi P (hsol.regularity i) (hF i) (hsol.pde i) ht hx
 
-/-! ### Section 2: Proposition 4.1 and $C^1_t$ Cauchy well-posedness -/
+/-! ### Section 2: Proposition 4.2 and $C^1_t$ Cauchy well-posedness -/
 
 private lemma contraction_mild_well_posedness {X : Type*} [NormedAddCommGroup X]
     [NormedSpace ℝ X] [CompleteSpace X] (S : ContractionSemigroup X) {A : X →ₗ.[ℝ] X}
@@ -250,10 +293,10 @@ theorem prop_4_1_lifted_mild_well_posedness {N : ℕ} [NeZero N] (P : MASParams 
     {F : ℝ → StateSpaceL2 N} (hF : ContinuousOn F (Ici 0)) (Φ₀ : StateSpaceL2 N) :
     WellPosedMild (opAL2 P) F Φ₀ ((semigroupA P).duhamel F Φ₀) :=
   contraction_mild_well_posedness (semigroupA P) (semigroupA_generator P) hF Φ₀
-/-- **Proposition 4.1 (`\label{matchala}`, repaired classical well-posedness)** on `SobolevH2_01`
+/-- **Proposition 4.2 (repaired classical well-posedness)** on `SobolevH201`
 initial data and $C^1([0, \infty); X)$ forcing. -/
 theorem prop_4_1_lifted_cauchy_well_posedness {N : ℕ} [NeZero N] (P : MASParams N)
-    {F : ℝ → StateSpaceL2 N} (hF : IsC1OnIci F) (Φ₀ : Fin N → SobolevH2_01)
+    {F : ℝ → StateSpaceL2 N} (hF : IsC1OnIci F) (Φ₀ : Fin N → SobolevH201)
     (hΦ₀_left : ∀ i : Fin N, evalZeroH2L (Φ₀ i) = 0)
     (hΦ₀_right : ∀ i : Fin N, evalOneDerivH2L (Φ₀ i) =
       -P.l * evalOneH2L (Φ₀ i) + P.k i * evalOneH2L (Φ₀ (prevAgent i))) :
@@ -288,7 +331,7 @@ theorem obs_mild_well_posedness {N : ℕ} (P : MASParams N) {F : ℝ → ScalarL
     WellPosedMild (opObsL2 P) F φ₀ ((semigroupObs P).duhamel F φ₀) :=
   contraction_mild_well_posedness (semigroupObs P) (semigroupObs_generator P) hF φ₀
 theorem ref_cauchy_well_posedness {N : ℕ} (P : MASParams N) {F : ℝ → ScalarL2}
-    (hF : IsC1OnIci F) (φ₀ : SobolevH2_01) (hφ₀_left : evalZeroH2L φ₀ = 0)
+    (hF : IsC1OnIci F) (φ₀ : SobolevH201) (hφ₀_left : evalZeroH2L φ₀ = 0)
     (hφ₀_right : evalOneDerivH2L φ₀ = -P.l * evalOneH2L φ₀) :
     let φ := (semigroupRef P).duhamel F (valH2L φ₀)
     let φ_H2 t := h2OfL2 (φ t)
@@ -309,7 +352,7 @@ theorem ref_cauchy_well_posedness {N : ℕ} (P : MASParams N) {F : ℝ → Scala
   exact ⟨hwp, hdom, hreg, hval, hpde, hbc, by rw [show φ_H2 0 = h2OfL2 (φ 0) from rfl, hic,
     h2OfL2_valH2L]⟩
 theorem obs_cauchy_well_posedness {N : ℕ} (P : MASParams N) {F : ℝ → ScalarL2}
-    (hF : IsC1OnIci F) (φ₀ : SobolevH2_01) (hφ₀_left : evalZeroDerivH2L φ₀ = 0)
+    (hF : IsC1OnIci F) (φ₀ : SobolevH201) (hφ₀_left : evalZeroDerivH2L φ₀ = 0)
     (hφ₀_right : evalOneDerivH2L φ₀ = -P.l * evalOneH2L φ₀) :
     let φ := (semigroupObs P).duhamel F (valH2L φ₀)
     let φ_H2 t := h2OfL2 (φ t)
@@ -333,28 +376,30 @@ theorem obs_cauchy_well_posedness {N : ℕ} (P : MASParams N) {F : ℝ → Scala
 /-! ### Section 3: Theorem 4.1 -/
 
 private lemma trackingLiftH_reg_c1 {N : ℕ} [NeZero N] (P : MASParams N) {q d₀ d₁ : Fin N → ℝ → ℝ}
-    {qHat : Fin N → ℝ → ℝ → ℝ} (hq : ∀ i, IsC1Ici (q i)) (hd₀ : ∀ i, IsC1Ici (d₀ i))
-    (hd₁ : ∀ i, IsC1Ici (d₁ i)) (hqHat : ∀ i, IsClassicalParabolicField (qHat i)) (i : Fin N) :
+    {qHat : Fin N → ℝ → ℝ → ℝ} (hq : ∀ i, IsC1OnIci (q i)) (hd₀ : ∀ i, IsC1OnIci (d₀ i))
+    (hd₁ : ∀ i, IsC1OnIci (d₁ i)) (hqHat : ∀ i, IsClassicalParabolicField (qHat i)) (i : Fin N) :
     IsClassicalParabolicField (trackingLiftH P q d₀ d₁ qHat i) :=
-  trackingLiftH_regularity P (fun j ↦ (hq j).1) (fun j ↦ (hd₀ j).1) (fun j ↦ (hd₁ j).1)
-    (fun j ↦ (hq j).2.1) (fun j ↦ (hd₀ j).2.1) (fun j ↦ (hd₁ j).2.1)
-    (fun j ↦ (hq j).2.2) (fun j ↦ (hd₀ j).2.2) (fun j ↦ (hd₁ j).2.2) hqHat i
+  trackingLiftH_regularity P (fun j ↦ (hq j).1.continuousOn) (fun j ↦ (hd₀ j).1.continuousOn)
+    (fun j ↦ (hd₁ j).1.continuousOn) (fun j ↦ (hq j).1) (fun j ↦ (hd₀ j).1)
+    (fun j ↦ (hd₁ j).1) (fun j ↦ (hq j).2) (fun j ↦ (hd₀ j).2) (fun j ↦ (hd₁ j).2) hqHat i
 private lemma trackingLiftedPhi_iff_c1 {N : ℕ} [NeZero N] (P : MASParams N)
     {uTilde qHat f : Fin N → ℝ → ℝ → ℝ} {q d₀ d₁ uTilde₀ : Fin N → ℝ → ℝ}
-    (hq : ∀ i, IsC1Ici (q i)) (hd₀ : ∀ i, IsC1Ici (d₀ i)) (hd₁ : ∀ i, IsC1Ici (d₁ i))
+    (hq : ∀ i, IsC1OnIci (q i)) (hd₀ : ∀ i, IsC1OnIci (d₀ i)) (hd₁ : ∀ i, IsC1OnIci (d₁ i))
     (hqHat : ∀ i, IsClassicalParabolicField (qHat i)) :
     IsTrackingErrorSolution P uTilde qHat f q d₀ d₁ uTilde₀ ↔
       IsLiftedTrackingSolution P (trackingLiftedPhi P uTilde qHat q d₀ d₁)
         (trackingLiftedF P qHat f q d₀ d₁) (trackingLiftedInit P uTilde₀ q d₀ d₁ qHat) ∧
         ∀ t : ℝ, 0 < t →
           InOperatorDomain P (fun i x ↦ trackingLiftedPhi P uTilde qHat q d₀ d₁ i x t) :=
-  trackingLiftedPhi_iff_isTrackingErrorSolution P (fun j ↦ (hq j).1) (fun j ↦ (hd₀ j).1)
-    (fun j ↦ (hd₁ j).1) (fun j ↦ (hq j).2.1) (fun j ↦ (hd₀ j).2.1) (fun j ↦ (hd₁ j).2.1)
-    (fun j ↦ (hq j).2.2) (fun j ↦ (hd₀ j).2.2) (fun j ↦ (hd₁ j).2.2) hqHat
+  trackingLiftedPhi_iff_isTrackingErrorSolution P (fun j ↦ (hq j).1.continuousOn)
+    (fun j ↦ (hd₀ j).1.continuousOn) (fun j ↦ (hd₁ j).1.continuousOn) (fun j ↦ (hq j).1)
+    (fun j ↦ (hd₀ j).1) (fun j ↦ (hd₁ j).1) (fun j ↦ (hq j).2) (fun j ↦ (hd₀ j).2)
+    (fun j ↦ (hd₁ j).2) hqHat
 theorem continuousOn_trackingLiftedF {N : ℕ} [NeZero N] (P : MASParams N)
     {qHat f : Fin N → ℝ → ℝ → ℝ} {q d₀ d₁ : Fin N → ℝ → ℝ} (hf : ∀ i, ContinuousOn
-      (Function.uncurry (f i)) qBarInfty) (hq : ∀ i, IsC1Ici (q i)) (hd₀ : ∀ i, IsC1Ici (d₀ i))
-    (hd₁ : ∀ i, IsC1Ici (d₁ i)) (hqHat_reg : ∀ i, IsClassicalParabolicField (qHat i)) (i : Fin N) :
+      (Function.uncurry (f i)) qBarInfty) (hq : ∀ i, IsC1OnIci (q i))
+    (hd₀ : ∀ i, IsC1OnIci (d₀ i)) (hd₁ : ∀ i, IsC1OnIci (d₁ i))
+    (hqHat_reg : ∀ i, IsClassicalParabolicField (qHat i)) (i : Fin N) :
     ContinuousOn (Function.uncurry (trackingLiftedF P qHat f q d₀ d₁ i)) qBarInfty := by
   have hH := trackingLiftH_reg_c1 P hq hd₀ hd₁ hqHat_reg i
   rw [show Function.uncurry (trackingLiftedF P qHat f q d₀ d₁ i) = fun p : ℝ × ℝ ↦ f i p.1 p.2 +
@@ -363,10 +408,10 @@ theorem continuousOn_trackingLiftedF {N : ℕ} [NeZero N] (P : MASParams N)
     funext fun ⟨_, _⟩ ↦ trackingLiftedF_def P qHat f q d₀ d₁ i _ _]
   exact (((hf i).fun_add (hH.continuousOn_partialXX.const_mul P.α)).fun_sub
     (hH.continuousOn.const_mul P.lam)).fun_sub hH.continuousOn_partialT
-/-- **Theorem 4.1 (`\label{theorem-wellposedness}`, lifted equivalence & $H^2$ membership)**. -/
+/-- **Theorem 4.1 (lifted equivalence & $H^2$ membership)**. -/
 theorem theorem_4_1_lifted_equivalence {N : ℕ} [NeZero N] (P : MASParams N)
     {uTilde qHat f : Fin N → ℝ → ℝ → ℝ} {q d₀ d₁ uTilde₀ : Fin N → ℝ → ℝ}
-    (hq : ∀ i, IsC1Ici (q i)) (hd₀ : ∀ i, IsC1Ici (d₀ i)) (hd₁ : ∀ i, IsC1Ici (d₁ i))
+    (hq : ∀ i, IsC1OnIci (q i)) (hd₀ : ∀ i, IsC1OnIci (d₀ i)) (hd₁ : ∀ i, IsC1OnIci (d₁ i))
     (hqHat_reg : ∀ i, IsClassicalParabolicField (qHat i)) :
     (IsTrackingErrorSolution P uTilde qHat f q d₀ d₁ uTilde₀ ↔
       IsLiftedTrackingSolution P (trackingLiftedPhi P uTilde qHat q d₀ d₁)
@@ -380,14 +425,16 @@ theorem theorem_4_1_lifted_equivalence {N : ℕ} [NeZero N] (P : MASParams N)
     hq hd₀ hd₁ hqHat_reg
   refine ⟨heqv, fun hsol t ht ↦ ?_⟩
   have hmem := ((heqv.mp hsol).1.inDomain ht).mem_opAL2_domain P
-  exact ⟨hmem, fun i ↦ let ⟨w, hw, _⟩ := mem_opAL2_domain_H2 P ⟨_, hmem⟩ i; ⟨w, hw⟩⟩
-/-- **Theorem 4.1 (`\label{theorem-wellposedness}`, classical uniqueness)**. -/
+  exact ⟨hmem, fun i ↦ let ⟨w, hw, _⟩ := mem_opAL2_domain_H2 P ⟨_, hmem⟩ i
+    ⟨w, by simpa only [toStateSpaceL2_apply] using hw⟩⟩
+/-- **Theorem 4.1 (classical uniqueness)**. -/
 theorem theorem_4_1_classical_uniqueness {N : ℕ} [NeZero N] (P : MASParams N)
     {uTilde₁ uTilde₂ qHat f : Fin N → ℝ → ℝ → ℝ} {q d₀ d₁ uTilde₀ : Fin N → ℝ → ℝ}
     (h₁ : IsTrackingErrorSolution P uTilde₁ qHat f q d₀ d₁ uTilde₀)
     (h₂ : IsTrackingErrorSolution P uTilde₂ qHat f q d₀ d₁ uTilde₀) (hf : ∀ i, ContinuousOn
-      (Function.uncurry (f i)) qBarInfty) (hq : ∀ i, IsC1Ici (q i)) (hd₀ : ∀ i, IsC1Ici (d₀ i))
-    (hd₁ : ∀ i, IsC1Ici (d₁ i)) (hqHat_reg : ∀ i, IsClassicalParabolicField (qHat i)) :
+      (Function.uncurry (f i)) qBarInfty) (hq : ∀ i, IsC1OnIci (q i))
+    (hd₀ : ∀ i, IsC1OnIci (d₀ i)) (hd₁ : ∀ i, IsC1OnIci (d₁ i))
+    (hqHat_reg : ∀ i, IsClassicalParabolicField (qHat i)) :
     ∀ i : Fin N, ∀ x ∈ Icc (0 : ℝ) 1, ∀ t : ℝ, 0 ≤ t → uTilde₁ i x t = uTilde₂ i x t := by
   have hlift {u} (hu : IsTrackingErrorSolution P u qHat f q d₀ d₁ uTilde₀) :=
     ((trackingLiftedPhi_iff_c1 P hq hd₀ hd₁ hqHat_reg).mp hu).1
@@ -423,6 +470,17 @@ private lemma c2_quadLift_slice (a b : ℝ → ℝ) (t : ℝ) :
   ⟨fun x ↦ (hasDerivAt_quadLift_x a b x t).differentiableAt,
     h1 ▸ ((differentiable_id.const_mul 2).sub (differentiable_const 1)).mul_const _,
     h2 ▸ continuousOn_const⟩
+private lemma isC2On_Icc_differentiableOn_derivWithin {f : ℝ → ℝ} (hf : IsC2On (Icc 0 1) f) :
+    DifferentiableOn ℝ (derivWithin f (Icc 0 1)) (Icc 0 1) :=
+  hf.2.1.differentiableOn.congr fun x hx ↦
+    (hf.1 x).hasDerivAt.hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc zero_lt_one x hx)
+private lemma isC2On_Icc_continuousOn_derivWithin2 {f : ℝ → ℝ} (hf : IsC2On (Icc 0 1) f) :
+    ContinuousOn (derivWithin (derivWithin f (Icc 0 1)) (Icc 0 1)) (Icc 0 1) :=
+  have hd1 : Set.EqOn (derivWithin f (Icc 0 1)) (deriv f) (Icc 0 1) := fun x hx ↦
+    (hf.1 x).hasDerivAt.hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc zero_lt_one x hx)
+  hf.2.2.congr fun x hx ↦
+    (((hf.2.1 x).hasDerivAt.hasDerivWithinAt.congr hd1 (hd1 hx)).derivWithin
+      (uniqueDiffOn_Icc zero_lt_one x hx))
 /-- Under (11a)–(11b) and $C^2([0, 1])$ initial data, `trackingLiftedInit` lies in
 `InOperatorDomain P`. -/
 theorem trackingLiftedInit_inOperatorDomain {N : ℕ} [NeZero N] {P : MASParams N}
@@ -432,25 +490,40 @@ theorem trackingLiftedInit_inOperatorDomain {N : ℕ} [NeZero N] {P : MASParams 
     (hqHat0 : ∀ i : Fin N, qHat i 0 0 = qHat₀ i 0) (hu₀ : ∀ i, IsC2On (Icc 0 1) (u₀ i))
     (huRef₀ : IsC2On (Icc 0 1) uRef₀) : InOperatorDomain P
       (trackingLiftedInit P (trackingErrorInit u₀ uRef₀) q d₀ d₁ qHat) :=
-  let hc2 i := c2_sub (c2_sub (hu₀ i) huRef₀) (c2_quadLift_slice (trackingBoundaryQ q d₀ qHat i)
-    (fun s ↦ (boundaryCouplingMatrix P).mulVec (fun j ↦ trackingBoundaryQ q d₀ qHat j s) i +
-      d₁ i s) 0)
-  ⟨fun i ↦ (hc2 i).1, fun i ↦ (hc2 i).2.1, fun i ↦ (hc2 i).2.2,
+  have hinit (i : Fin N) : trackingLiftedInit P (trackingErrorInit u₀ uRef₀) q d₀ d₁ qHat i =
+      fun x ↦ u₀ i x - uRef₀ x - quadLift (trackingBoundaryQ q d₀ qHat i) (fun s ↦
+        (boundaryCouplingMatrix P).mulVec (fun j ↦ trackingBoundaryQ q d₀ qHat j s) i +
+        d₁ i s) x 0 :=
+    funext fun _ ↦ by
+      rw [trackingLiftedInit_def, trackingErrorInit_def, trackingLiftH_def, quadLift_def]
+  let hc2 i : IsC2On (Icc 0 1) (trackingLiftedInit P (trackingErrorInit u₀ uRef₀) q d₀ d₁ qHat i) :=
+    (hinit i).symm ▸ c2_sub (c2_sub (hu₀ i) huRef₀) (c2_quadLift_slice
+      (trackingBoundaryQ q d₀ qHat i) (fun s ↦ (boundaryCouplingMatrix P).mulVec
+        (fun j ↦ trackingBoundaryQ q d₀ qHat j s) i + d₁ i s) 0)
+  ⟨fun i ↦ (hc2 i).1.differentiableOn,
+    fun i ↦ isC2On_Icc_differentiableOn_derivWithin (hc2 i),
+    fun i ↦ isC2On_Icc_continuousOn_derivWithin2 (hc2 i),
     fun i ↦ (trackingLiftedInit_compatibility hcc hqHat0 (fun j ↦ (hu₀ j).1) huRef₀.1 i).1,
-    fun i ↦ (trackingLiftedInit_compatibility hcc hqHat0 (fun j ↦ (hu₀ j).1) huRef₀.1 i).2⟩
+    fun i ↦ ((hc2 i).1 1).hasDerivAt.hasDerivWithinAt.derivWithin
+      (uniqueDiffOn_Icc zero_lt_one 1 ⟨zero_le_one, le_rfl⟩) |>.trans
+      (trackingLiftedInit_compatibility hcc hqHat0 (fun j ↦ (hu₀ j).1) huRef₀.1 i).2⟩
 
 private lemma quadLift_source_c1_t {N : ℕ} (P : MASParams N) {a b : ℝ → ℝ}
     (ha : IsC2On (Ici 0) a) (hb : IsC2On (Ici 0) b) :
     let G := fun x t ↦
       P.α * partialXX (quadLift a b) x t - P.lam * quadLift a b x t - partialT (quadLift a b) x t
-    ContinuousOn (Function.uncurry G) qBarInfty ∧ (∀ x, Differentiable ℝ (fun t ↦ G x t)) ∧
+    ContinuousOn (Function.uncurry G) qBarInfty ∧
+      (∀ x ∈ Icc (0 : ℝ) 1, DifferentiableOn ℝ (fun t ↦ G x t) (Ici 0)) ∧
       ContinuousOn (Function.uncurry (partialT G)) qBarInfty := by
   intro G
-  have hG : G = fun x t ↦ (2 * P.α) * b t - P.lam * a t - deriv a t -
-      (x ^ 2 - x) * (P.lam * b t + deriv b t) := funext fun x ↦ funext fun t ↦ by
-    have hdt : partialT (quadLift a b) x t = deriv a t + (x ^ 2 - x) * deriv b t := by
-      rw [partialT_def]; exact ((ha.1 t).hasDerivAt.add ((hb.1 t).hasDerivAt.const_mul _)).deriv
-    simp only [G, partialXX_quadLift, quadLift_def, hdt]; ring
+  let G_ext : ℝ → ℝ → ℝ := fun x t ↦ (2 * P.α) * b t - P.lam * a t - deriv a t -
+    (x ^ 2 - x) * (P.lam * b t + deriv b t)
+  have hG : ∀ x ∈ Icc (0 : ℝ) 1, ∀ t ∈ Ici (0 : ℝ), G x t = G_ext x t := fun x hx t ht ↦ by
+    have hdt : partialT (quadLift a b) x t = deriv a t + (x ^ 2 - x) * deriv b t :=
+      partialT_eq_of_hasDerivAt ht (((ha.1 t).hasDerivAt.add
+        ((hb.1 t).hasDerivAt.const_mul (x ^ 2 - x))).congr_of_eventuallyEq
+          (Eventually.of_forall fun _ ↦ quadLift_def _ _ _ _))
+    simp only [G, G_ext, partialXX_quadLift _ _ hx, quadLift_def, hdt]; ring
   have hcont {a₁ a₂ b₁ b₂ : ℝ → ℝ} (ha₁ : ContinuousOn a₁ (Ici 0)) (ha₂ : ContinuousOn a₂ (Ici 0))
       (hb₁ : ContinuousOn b₁ (Ici 0)) (hb₂ : ContinuousOn b₂ (Ici 0)) : ContinuousOn
       (fun p : ℝ × ℝ ↦ (2 * P.α) * b₁ p.2 - P.lam * a₁ p.2 - a₂ p.2 -
@@ -460,27 +533,39 @@ private lemma quadLift_source_c1_t {N : ℕ} (P : MASParams N) {a b : ℝ → �
     ((((hc hb₁).const_mul _).fun_sub ((hc ha₁).const_mul _)).fun_sub (hc ha₂)).fun_sub <|
       ((continuous_fst.pow 2).sub continuous_fst).continuousOn.fun_mul
         (((hc hb₁).const_mul _).fun_add (hc hb₂))
-  have hG' : partialT G = fun x t ↦ (2 * P.α) * deriv b t - P.lam * deriv a t - deriv (deriv a) t
-      - (x ^ 2 - x) * (P.lam * deriv b t + deriv (deriv b) t) := by
-    ext x t; rw [partialT_def, hG]; exact ((((hb.1 t).hasDerivAt.const_mul _).sub
+  have hG_ext_hd x t : HasDerivAt (fun s ↦ G_ext x s)
+      ((2 * P.α) * deriv b t - P.lam * deriv a t - deriv (deriv a) t -
+        (x ^ 2 - x) * (P.lam * deriv b t + deriv (deriv b) t)) t :=
+    ((((hb.1 t).hasDerivAt.const_mul _).sub
       ((ha.1 t).hasDerivAt.const_mul _)).sub (ha.2.1 t).hasDerivAt).sub
-      ((((hb.1 t).hasDerivAt.const_mul _).add (hb.2.1 t).hasDerivAt).const_mul _) |>.deriv
-  exact ⟨hG ▸ hcont ha.1.continuous.continuousOn ha.2.1.continuous.continuousOn
-      hb.1.continuous.continuousOn hb.2.1.continuous.continuousOn,
-    fun x ↦ hG ▸ (((hb.1.const_mul _).sub (ha.1.const_mul _)).sub ha.2.1).sub
-      (((hb.1.const_mul _).add hb.2.1).const_mul _),
-    hG' ▸ hcont ha.2.1.continuous.continuousOn ha.2.2 hb.2.1.continuous.continuousOn hb.2.2⟩
+      ((((hb.1 t).hasDerivAt.const_mul _).add (hb.2.1 t).hasDerivAt).const_mul _)
+  have hG' : ContinuousOn (Function.uncurry (partialT G)) qBarInfty := by
+    refine (hcont ha.2.1.continuous.continuousOn ha.2.2 hb.2.1.continuous.continuousOn
+      hb.2.2).congr fun ⟨x, t⟩ ⟨hx, ht⟩ ↦ ?_
+    dsimp only [Function.uncurry]; rw [partialT_def]
+    exact ((hG_ext_hd x t).hasDerivWithinAt.congr (fun s hs ↦ hG x hx s hs)
+      (hG x hx t ht)).derivWithin (uniqueDiffOn_Ici 0 t ht)
+  exact ⟨(hcont ha.1.continuous.continuousOn ha.2.1.continuous.continuousOn
+      hb.1.continuous.continuousOn hb.2.1.continuous.continuousOn).congr
+      fun ⟨x, t⟩ ⟨hx, ht⟩ ↦ hG x hx t ht,
+    fun x hx t ht ↦ (((hG_ext_hd x t).hasDerivWithinAt.congr (fun s hs ↦ hG x hx s hs)
+      (hG x hx t ht)).differentiableWithinAt),
+    hG'⟩
 /-- Sufficient $C^2_t$ boundary / $C^1_t$ source criterion giving
 `trackingLiftedF ∈ C^1([0, ∞); StateSpaceL2 N)`. -/
 theorem trackingLiftedF_c1_stateSpaceL2 {N : ℕ} [NeZero N] (P : MASParams N)
     {qHat f : Fin N → ℝ → ℝ → ℝ} {q d₀ d₁ : Fin N → ℝ → ℝ} (hf : ∀ i, ContinuousOn
-      (Function.uncurry (f i)) qBarInfty) (hf_t : ∀ i x, Differentiable ℝ (fun s ↦ f i x s))
+      (Function.uncurry (f i)) qBarInfty)
+    (hf_t : ∀ i, ∀ x ∈ Icc (0 : ℝ) 1, DifferentiableOn ℝ (fun s ↦ f i x s) (Ici 0))
     (hf_dt : ∀ i, ContinuousOn (Function.uncurry (partialT (f i))) qBarInfty)
     (hq : ∀ i, IsC2On (Ici 0) (q i)) (hd₀ : ∀ i, IsC2On (Ici 0) (d₀ i))
     (hd₁ : ∀ i, IsC2On (Ici 0) (d₁ i)) (hqHat : ∀ i, IsC2On (Ici 0) (fun s ↦ qHat i 0 s)) :
     ∃ F' : ℝ → StateSpaceL2 N, IsC1L2
       (fun s ↦ toStateSpaceL2 (fun i x ↦ trackingLiftedF P qHat f q d₀ d₁ i x s)) F' := by
-  have hQ j := c2_sub (c2_add (hq j) (hd₀ j)) (hqHat j)
+  have hQ j : IsC2On (Ici 0) (trackingBoundaryQ q d₀ qHat j) := by
+    rw [show trackingBoundaryQ q d₀ qHat j = fun s ↦ q j s + d₀ j s - qHat j 0 s from
+      funext fun _ ↦ trackingBoundaryQ_def _ _ _ _ _]
+    exact c2_sub (c2_add (hq j) (hd₀ j)) (hqHat j)
   have hb_c2 (i : Fin N) : IsC2On (Ici 0) (fun s ↦ (boundaryCouplingMatrix P).mulVec
       (fun j ↦ trackingBoundaryQ q d₀ qHat j s) i + d₁ i s) := by
     rw [show (fun s ↦ (boundaryCouplingMatrix P).mulVec (fun j ↦ trackingBoundaryQ q d₀ qHat j s)
@@ -488,31 +573,37 @@ theorem trackingLiftedF_c1_stateSpaceL2 {N : ℕ} [NeZero N] (P : MASParams N)
         trackingBoundaryQ q d₀ qHat (prevAgent i) s) + d₁ i s from
       funext fun s ↦ by rw [boundaryCouplingMatrix_mulVec_apply]]
     exact c2_add (c2_lincomb (-P.l) (P.k i) (hQ i) (hQ (prevAgent i))) (hd₁ i)
-  have hG (i : Fin N) := quadLift_source_c1_t P (hQ i) (hb_c2 i)
+  have hHLift (i : Fin N) : quadLift (trackingBoundaryQ q d₀ qHat i) (fun s ↦
+      (boundaryCouplingMatrix P).mulVec (fun j ↦ trackingBoundaryQ q d₀ qHat j s) i + d₁ i s) =
+      trackingLiftH P q d₀ d₁ qHat i :=
+    funext fun _ ↦ funext fun _ ↦ by rw [trackingLiftH_def, quadLift_def]
+  have hG (i : Fin N) := hHLift i ▸ quadLift_source_c1_t P (hQ i) (hb_c2 i)
   have hF i : trackingLiftedF P qHat f q d₀ d₁ i = fun x t ↦ f i x t + (P.α * partialXX
       (trackingLiftH P q d₀ d₁ qHat i) x t - P.lam * trackingLiftH P q d₀ d₁ qHat i x t -
       partialT (trackingLiftH P q d₀ d₁ qHat i) x t) :=
     funext fun _ ↦ funext fun _ ↦ by rw [trackingLiftedF_def]; ring
-  have hFdt_eq i : partialT (trackingLiftedF P qHat f q d₀ d₁ i) = fun x t ↦
+  have hFdt_eq i x (hx : x ∈ Icc (0 : ℝ) 1) t (ht : 0 ≤ t) :
+      partialT (trackingLiftedF P qHat f q d₀ d₁ i) x t =
       partialT (f i) x t + partialT (fun x t ↦ P.α * partialXX (trackingLiftH P q d₀ d₁ qHat i) x t
         - P.lam * trackingLiftH P q d₀ d₁ qHat i x t -
         partialT (trackingLiftH P q d₀ d₁ qHat i) x t) x t := by
-    ext x t
     rw [partialT_def, partialT_def, partialT_def, hF i]
-    exact deriv_add (hf_t i x t) ((hG i).2.1 x t)
+    exact derivWithin_fun_add (hf_t i x hx t ht) ((hG i).2.1 x hx t ht)
   have hFdt i : ContinuousOn (Function.uncurry (partialT (trackingLiftedF P qHat f q d₀ d₁ i)))
-      qBarInfty := hFdt_eq i ▸ (hf_dt i).fun_add (hG i).2.2
+      qBarInfty :=
+    ((hf_dt i).fun_add (hG i).2.2).congr fun ⟨x, t⟩ ⟨hx, ht⟩ ↦ by
+      dsimp only [Function.uncurry]; exact hFdt_eq i x hx t ht
   exact ⟨fun t ↦ toStateSpaceL2 (fun i x ↦ partialT (trackingLiftedF P qHat f q d₀ d₁ i) x t),
     toStateSpaceL2_continuousOn hFdt, fun t ht ↦ toStateSpaceL2_hasDerivWithinAt
       (fun i ↦ hF i ▸ (hf i).fun_add (hG i).1)
-      (fun i x ↦ hF i ▸ (hf_t i x).add ((hG i).2.1 x)) hFdt ht⟩
+      (fun i x hx ↦ hF i ▸ (hf_t i x hx).add ((hG i).2.1 x hx)) hFdt ht⟩
 
-/-- **Theorem 4.1 (`\label{theorem-wellposedness}`, repaired classical solvability)** on
-genuine `SobolevH2_01` initial data, $C^2([0, \infty))$ boundary inputs, and $C^1([0, \infty); L^2)$
+/-- **Theorem 4.1 (repaired classical solvability)** on
+genuine `SobolevH201` initial data, $C^2([0, \infty))$ boundary inputs, and $C^1([0, \infty); L^2)$
 forcing, with full $C(\mathbb{R}_{\ge 0}; H^2(0, 1)) \cap C^1(\mathbb{R}_{\ge 0}; L^2(0, 1))$
 PDE, boundary-condition, initial-condition, and uniqueness guarantees. -/
 theorem theorem_4_1_repaired_well_posedness {N : ℕ} [NeZero N] (P : MASParams N)
-    (uTilde₀ : Fin N → SobolevH2_01) {q d₀ d₁ qHatTrace : Fin N → ℝ → ℝ}
+    (uTilde₀ : Fin N → SobolevH201) {q d₀ d₁ qHatTrace : Fin N → ℝ → ℝ}
     {fL2 : Fin N → ℝ → ScalarL2} (hq : ∀ i, IsC2OnIci (q i)) (hd₀ : ∀ i, IsC2OnIci (d₀ i))
     (hd₁ : ∀ i, IsC2OnIci (d₁ i)) (hqHat : ∀ i, IsC2OnIci (qHatTrace i))
     (hf : ∀ i, IsC1OnIci (fL2 i))
@@ -527,7 +618,7 @@ theorem theorem_4_1_repaired_well_posedness {N : ℕ} [NeZero N] (P : MASParams 
     WellPosedClassical (opAL2 P) F Φ₀ Φ ∧
       (∀ t : ℝ, 0 ≤ t → Φ t ∈ (opAL2 P).domain) ∧
       IsH2TrackingErrorSolution P uTilde qHatTrace fL2 q d₀ d₁ uTilde₀ ∧
-      ∀ v : Fin N → ℝ → SobolevH2_01,
+      ∀ v : Fin N → ℝ → SobolevH201,
         IsH2TrackingErrorSolution P v qHatTrace fL2 q d₀ d₁ uTilde₀ →
         ∀ i : Fin N, ∀ t : ℝ, 0 ≤ t → v i t = uTilde i t := by
   intro F Φ₀ Φ uTilde
@@ -542,11 +633,11 @@ theorem theorem_4_1_repaired_well_posedness {N : ℕ} [NeZero N] (P : MASParams 
   have hh2 := theorem_4_1_h2_well_posedness P uTilde₀ hq hd₀ hd₁ hqHat hf hcc_left hcc_right
   exact ⟨hwp.1, hwp.2.1, hh2.1, hh2.2⟩
 
-/-- **Theorem 4.1 (`\label{theorem-wellposedness}`, via `H2CompatibilityConditions`)**:
+/-- **Theorem 4.1 (via `H2CompatibilityConditions`)**:
 specialization of `theorem_4_1_repaired_well_posedness` to `uTilde₀ i = u₀ i - uRef₀` under
 (11a)–(11b). -/
 theorem theorem_4_1_repaired_well_posedness_of_compat {N : ℕ} [NeZero N] (P : MASParams N)
-    (u₀ v₀ qHat₀ : Fin N → SobolevH2_01) (uRef₀ : SobolevH2_01)
+    (u₀ v₀ qHat₀ : Fin N → SobolevH201) (uRef₀ : SobolevH201)
     {q d₀ d₁ qHatTrace : Fin N → ℝ → ℝ} {r : ℝ → ℝ} {fL2 : Fin N → ℝ → ScalarL2}
     (hcc : H2CompatibilityConditions P u₀ v₀ qHat₀ uRef₀ q d₀ d₁ r)
     (hqHat0 : ∀ i : Fin N, qHatTrace i 0 = evalZeroH2L (qHat₀ i))
@@ -562,40 +653,30 @@ theorem theorem_4_1_repaired_well_posedness_of_compat {N : ℕ} [NeZero N] (P : 
     WellPosedClassical (opAL2 P) F Φ₀ Φ ∧
       (∀ t : ℝ, 0 ≤ t → Φ t ∈ (opAL2 P).domain) ∧
       IsH2TrackingErrorSolution P uTilde qHatTrace fL2 q d₀ d₁ uTilde₀ ∧
-      ∀ v : Fin N → ℝ → SobolevH2_01,
+      ∀ v : Fin N → ℝ → SobolevH201,
         IsH2TrackingErrorSolution P v qHatTrace fL2 q d₀ d₁ uTilde₀ →
         ∀ i : Fin N, ∀ t : ℝ, 0 ≤ t → v i t = uTilde i t :=
   theorem_4_1_repaired_well_posedness P (fun i ↦ u₀ i - uRef₀) hq hd₀ hd₁ hqHat hf
     (fun i ↦ by rw [hcc.cc_tracking_left i, hqHat0 i]) hcc.cc_tracking_right
 
-/-! ### Section 4: Theorem 4.2 -/
+/-! ### Section 4: Theorem 4.3 -/
 
 private lemma c1_slice_of_parabolic {u : ℝ → ℝ → ℝ} (hu : IsClassicalParabolicField u)
-    {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) : IsC1Ici (fun t ↦ u x t) :=
-  ⟨qBar_time_c hu.continuousOn hx, hu.differentiable_t x, qBar_time_c hu.continuousOn_partialT hx⟩
-private lemma isC1Ici_add {f g : ℝ → ℝ} (hf : IsC1Ici f) (hg : IsC1Ici g) :
-    IsC1Ici (fun t ↦ f t + g t) := ⟨hf.1.fun_add hg.1, hf.2.1.add hg.2.1,
-  (funext fun t ↦ ((hf.2.1 t).hasDerivAt.add (hg.2.1 t).hasDerivAt).deriv) ▸ hf.2.2.fun_add hg.2.2⟩
-private lemma isC1Ici_sub {f g : ℝ → ℝ} (hf : IsC1Ici f) (hg : IsC1Ici g) :
-    IsC1Ici (fun t ↦ f t - g t) := ⟨hf.1.fun_sub hg.1, hf.2.1.sub hg.2.1,
-  (funext fun t ↦ ((hf.2.1 t).hasDerivAt.sub (hg.2.1 t).hasDerivAt).deriv) ▸ hf.2.2.fun_sub hg.2.2⟩
-private lemma isC1Ici_const_mul (c : ℝ) {f : ℝ → ℝ} (hf : IsC1Ici f) :
-    IsC1Ici (fun t ↦ c * f t) := ⟨hf.1.const_mul c, hf.2.1.const_mul c,
-  (funext fun t ↦ ((hf.2.1 t).hasDerivAt.const_mul c).deriv) ▸ hf.2.2.const_mul c⟩
+    {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) : IsC1OnIci (fun t ↦ u x t) :=
+  ⟨hu.differentiable_t x hx,
+    by simpa only [partialT_def] using qBar_time_c hu.continuousOn_partialT hx⟩
 theorem IsObserverErrorSolution.toIsLiftedScalarNRSolution {N : ℕ} {P : MASParams N}
     {qTilde f : ℝ → ℝ → ℝ} {qTilde₀ : ℝ → ℝ} (hsol : IsObserverErrorSolution P qTilde f qTilde₀) :
     IsLiftedScalarNRSolution P qTilde f qTilde₀ :=
   ⟨hsol.regularity, hsol.pde, hsol.bc_left, hsol.bc_right, hsol.ic⟩
 
-/-- **Theorem 4.2 (`\label{closed-loop}`, lifted decomposition & $H^2$ membership)**. -/
+/-- **Theorem 4.3 (lifted decomposition & $H^2$ membership)**. -/
 theorem theorem_4_2_closed_loop_equivalence {N : ℕ} [NeZero N] (P : MASParams N)
     {u v qHat : Fin N → ℝ → ℝ → ℝ} {uRef : ℝ → ℝ → ℝ} {f : Fin N → ℝ → ℝ → ℝ}
     {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ} {u₀ v₀ qHat₀ : Fin N → ℝ → ℝ} {uRef₀ : ℝ → ℝ}
     (hcl : IsClosedLoopSolution P u v qHat uRef f q d₀ d₁ r u₀ v₀ qHat₀ uRef₀)
-    (hr_d : Differentiable ℝ r) (hr_dc : ContinuousOn (deriv r) (Ici 0))
-    (hq_d : ∀ i, Differentiable ℝ (q i)) (hq_dc : ∀ i, ContinuousOn (deriv (q i)) (Ici 0))
-    (hd₀_d : ∀ i, Differentiable ℝ (d₀ i)) (hd₀_dc : ∀ i, ContinuousOn (deriv (d₀ i)) (Ici 0))
-    (hd₁_d : ∀ i, Differentiable ℝ (d₁ i)) (hd₁_dc : ∀ i, ContinuousOn (deriv (d₁ i)) (Ici 0)) :
+    (hr : IsC1OnIci r) (hq : ∀ i, IsC1OnIci (q i))
+    (hd₀ : ∀ i, IsC1OnIci (d₀ i)) (hd₁ : ∀ i, IsC1OnIci (d₁ i)) :
     let ΦRef := refLiftedPhi P uRef r; let U₀ := controlU0 r qHat d₀
     let U₁ := controlU1 P u uRef d₁; let qT := observerErrorField u v qHat
     let ΦTr := trackingLiftedPhi P (trackingError u uRef) qHat q d₀ d₁
@@ -613,31 +694,33 @@ theorem theorem_4_2_closed_loop_equivalence {N : ℕ} [NeZero N] (P : MASParams 
           toScalarL2 (fun x ↦ ΦW i x t) ∈ (opRefL2 P).domain ∧
           toScalarL2 (fun x ↦ ΦAux i x t) ∈ (opRefL2 P).domain ∧
           toScalarL2 (fun x ↦ qT i x t) ∈ (opObsL2 P).domain) := by
-  have htr := (trackingLiftedPhi_iff_c1 P (fun i ↦ ⟨hcl.continuousOn_q i, hq_d i, hq_dc i⟩)
-    (fun i ↦ ⟨hcl.continuousOn_d₀ i, hd₀_d i, hd₀_dc i⟩)
-    (fun i ↦ ⟨hcl.continuousOn_d₁ i, hd₁_d i, hd₁_dc i⟩) fun i ↦ (hcl.obs_sol i).regularity).mp
-    hcl.toIsTrackingErrorSolution
-  have hRef := (refLiftedPhi_iff P hcl.ref_sol.continuousOn_r hr_d hr_dc).mp hcl.ref_sol
-  have hW i := (decoupledWLiftedPhi_iff P i (hcl.continuousOn_q i) (hq_d i) (hq_dc i)).mp
-    (hcl.toIsDecoupledWSystemSolution i)
-  have hU₀ i : IsC1Ici (controlU0 r qHat d₀ i) := isC1Ici_add (isC1Ici_sub
-    ⟨hcl.ref_sol.continuousOn_r, hr_d, hr_dc⟩ (c1_slice_of_parabolic (hcl.obs_sol i).regularity
-      ⟨le_rfl, zero_le_one⟩)) ⟨hcl.continuousOn_d₀ i, hd₀_d i, hd₀_dc i⟩
-  have hU₁ i : IsC1Ici (controlU1 P u uRef d₁ i) := isC1Ici_add (isC1Ici_const_mul (P.k i)
-    (isC1Ici_sub (c1_slice_of_parabolic (hcl.agent_sol (prevAgent i)).regularity
-      ⟨zero_le_one, le_rfl⟩) (c1_slice_of_parabolic hcl.ref_sol.regularity ⟨zero_le_one, le_rfl⟩)))
-    ⟨hcl.continuousOn_d₁ i, hd₁_d i, hd₁_dc i⟩
-  have hAux i := (auxLiftedPhi_iff P i (hU₀ i).1 (hU₁ i).1 (hU₀ i).2.1 (hU₁ i).2.1
-    (hU₀ i).2.2 (hU₁ i).2.2).mp (hcl.aux_sol i)
+  have htr := (trackingLiftedPhi_iff_c1 P hq hd₀ hd₁
+    fun i ↦ (hcl.obs_sol i).regularity).mp hcl.toIsTrackingErrorSolution
+  have hRef := (refLiftedPhi_iff P hcl.ref_sol.continuousOn_r hr.1 hr.2).mp hcl.ref_sol
+  have hW i := (decoupledWLiftedPhi_iff P i (hcl.continuousOn_q i) (hq i).1
+    (hq i).2).mp (hcl.toIsDecoupledWSystemSolution i)
+  have hU₀ i : IsC1OnIci (controlU0 r qHat d₀ i) := by
+    rw [show controlU0 r qHat d₀ i = fun t ↦ r t - qHat i 0 t + d₀ i t from
+      funext fun _ ↦ controlU0_def _ _ _ _ _]
+    exact (hr.sub (c1_slice_of_parabolic (hcl.obs_sol i).regularity ⟨le_rfl, zero_le_one⟩)).add
+      (hd₀ i)
+  have hU₁ i : IsC1OnIci (controlU1 P u uRef d₁ i) := by
+    rw [show controlU1 P u uRef d₁ i = fun t ↦ P.k i • (u (prevAgent i) 1 t - uRef 1 t) + d₁ i t
+      from funext fun _ ↦ by rw [controlU1_def, smul_eq_mul]]
+    exact (((c1_slice_of_parabolic (hcl.agent_sol (prevAgent i)).regularity
+      ⟨zero_le_one, le_rfl⟩).sub (c1_slice_of_parabolic hcl.ref_sol.regularity
+      ⟨zero_le_one, le_rfl⟩)).const_smul (P.k i)).add (hd₁ i)
+  have hAux i := (auxLiftedPhi_iff P i (hU₀ i).1.continuousOn (hU₁ i).1.continuousOn
+    (hU₀ i).1 (hU₁ i).1 (hU₀ i).2 (hU₁ i).2).mp (hcl.aux_sol i)
   have hObs i := (hcl.toIsObserverErrorSolution i).toIsLiftedScalarNRSolution
   exact ⟨hRef, htr.1, fun i ↦ ⟨hW i, hAux i, hObs i⟩, fun _ ht ↦
     ⟨(hRef.inDomain ht).mem_opRefL2_domain P, (htr.1.inDomain ht).mem_opAL2_domain P,
       fun i ↦ ⟨((hW i).inDomain ht).mem_opRefL2_domain P,
         ((hAux i).inDomain ht).mem_opRefL2_domain P, ((hObs i).inDomain ht).mem_opObsL2_domain P⟩⟩⟩
 
-private lemma continuousOn_refLiftedF {N : ℕ} (P : MASParams N) {g : ℝ → ℝ} (hg : IsC1Ici g) :
+private lemma continuousOn_refLiftedF {N : ℕ} (P : MASParams N) {g : ℝ → ℝ} (hg : IsC1OnIci g) :
     ContinuousOn (Function.uncurry (refLiftedF P g)) qBarInfty := by
-  have hH := refLiftH_regularity P hg.1 hg.2.1 hg.2.2
+  have hH := refLiftH_regularity P hg.1.continuousOn hg.1 hg.2
   rw [show Function.uncurry (refLiftedF P g) = fun p : ℝ × ℝ ↦ P.α * partialXX (refLiftH P g)
       p.1 p.2 - P.lam * refLiftH P g p.1 p.2 - partialT (refLiftH P g) p.1 p.2 from
     funext fun ⟨_, _⟩ ↦ refLiftedF_def P g _ _]
@@ -653,32 +736,29 @@ private lemma lifted_scalar_uniqueness {A : ScalarL2 →ₗ.[ℝ] ScalarL2}
     ∀ x ∈ Icc (0 : ℝ) 1, ∀ t : ℝ, 0 ≤ t → φ₁ x t = φ₂ x t := fun x hx t ht ↦ by
   rw [← hgen] at hc1 hc2; exact toScalarL2_injective_continuousOn
     (h₁r.continuousOn_slice ht) (h₂r.continuousOn_slice ht) (hc1.unique hc2 ht) x hx
-private lemma eq_deriv_of_eqOn_Ici {g₁ g₂ : ℝ → ℝ} (h₁ : Differentiable ℝ g₁)
-    (h₂ : Differentiable ℝ g₂) (heq : Set.EqOn g₁ g₂ (Ici 0)) {t : ℝ} (ht : 0 ≤ t) :
-    deriv g₁ t = deriv g₂ t := by
-  have hd1 := ((h₁ t).hasDerivAt.hasDerivWithinAt.congr (fun s hs ↦ (heq hs).symm)
-    (heq ht).symm).derivWithin (uniqueDiffOn_Ici 0 t ht)
-  have hd2 := (h₂ t).hasDerivAt.hasDerivWithinAt.derivWithin (uniqueDiffOn_Ici 0 t ht); linarith
+private lemma eq_derivWithin_of_eqOn_Ici {g₁ g₂ : ℝ → ℝ}
+    (h₁ : DifferentiableOn ℝ g₁ (Ici 0)) (heq : Set.EqOn g₁ g₂ (Ici 0)) {t : ℝ} (ht : 0 ≤ t) :
+    derivWithin g₁ (Ici 0) t = derivWithin g₂ (Ici 0) t :=
+  (((h₁ t ht).hasDerivWithinAt.congr (fun _ hs ↦ (heq hs).symm)
+    (heq ht).symm).derivWithin (uniqueDiffOn_Ici 0 t ht)).symm
 
-/-- **Theorem 4.2 (`\label{closed-loop}`, causal classical uniqueness)**. -/
+/-- **Theorem 4.3 (causal classical uniqueness)**. -/
 theorem theorem_4_2_classical_uniqueness {N : ℕ} [NeZero N] (P : MASParams N)
     {u₁ u₂ v₁ v₂ qHat₁ qHat₂ : Fin N → ℝ → ℝ → ℝ} {uRef₁ uRef₂ : ℝ → ℝ → ℝ}
     {f : Fin N → ℝ → ℝ → ℝ} {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ}
     {u₀ v₀ qHat₀ : Fin N → ℝ → ℝ} {uRef₀ : ℝ → ℝ}
     (hcl₁ : IsClosedLoopSolution P u₁ v₁ qHat₁ uRef₁ f q d₀ d₁ r u₀ v₀ qHat₀ uRef₀)
     (hcl₂ : IsClosedLoopSolution P u₂ v₂ qHat₂ uRef₂ f q d₀ d₁ r u₀ v₀ qHat₀ uRef₀)
-    (hr_d : Differentiable ℝ r) (hr_dc : ContinuousOn (deriv r) (Ici 0))
-    (hq_d : ∀ i, Differentiable ℝ (q i)) (hq_dc : ∀ i, ContinuousOn (deriv (q i)) (Ici 0))
-    (hd₀_d : ∀ i, Differentiable ℝ (d₀ i)) (hd₀_dc : ∀ i, ContinuousOn (deriv (d₀ i)) (Ici 0))
-    (hd₁_d : ∀ i, Differentiable ℝ (d₁ i)) (hd₁_dc : ∀ i, ContinuousOn (deriv (d₁ i)) (Ici 0)) :
+    (hr : IsC1OnIci r) (hq : ∀ i, IsC1OnIci (q i))
+    (hd₀ : ∀ i, IsC1OnIci (d₀ i)) (hd₁ : ∀ i, IsC1OnIci (d₁ i)) :
     ∀ x ∈ Icc (0 : ℝ) 1, ∀ t : ℝ, 0 ≤ t → uRef₁ x t = uRef₂ x t ∧ ∀ i : Fin N,
       u₁ i x t = u₂ i x t ∧ v₁ i x t = v₂ i x t ∧ qHat₁ i x t = qHat₂ i x t := by
   have hdec {u' v' qHat' uRef'}
       (h : IsClosedLoopSolution P u' v' qHat' uRef' f q d₀ d₁ r u₀ v₀ qHat₀ uRef₀) :=
-    theorem_4_2_closed_loop_equivalence P h hr_d hr_dc hq_d hq_dc hd₀_d hd₀_dc hd₁_d hd₁_dc
+    theorem_4_2_closed_loop_equivalence P h hr hq hd₀ hd₁
   have hdec₁ := hdec hcl₁; have hdec₂ := hdec hcl₂
   have huRef_eq x (hx : x ∈ Icc (0 : ℝ) 1) t (ht : 0 ≤ t) : uRef₁ x t = uRef₂ x t := by
-    have hFr := continuousOn_refLiftedF P ⟨hcl₁.ref_sol.continuousOn_r, hr_d, hr_dc⟩
+    have hFr := continuousOn_refLiftedF P hr
     have heq := lifted_scalar_uniqueness (semigroupRef_generator P) hdec₁.1.regularity
       hdec₂.1.regularity (hdec₁.1.toIsInhomogeneousClassicalSolution hFr)
       (hdec₂.1.toIsInhomogeneousClassicalSolution hFr) x hx t ht
@@ -688,8 +768,7 @@ theorem theorem_4_2_classical_uniqueness {N : ℕ} [NeZero N] (P : MASParams N)
     have hFW_c : ContinuousOn (Function.uncurry (decoupledWLiftedF P f q i)) qBarInfty := by
       rw [show Function.uncurry (decoupledWLiftedF P f q i) = fun p : ℝ × ℝ ↦ f i p.1 p.2 +
           refLiftedF P (q i) p.1 p.2 from funext fun ⟨a, b⟩ ↦ decoupledWLiftedF_def P f q i a b]
-      exact (hcl₁.agent_sol i).continuousOn_f.fun_add
-        (continuousOn_refLiftedF P ⟨hcl₁.continuousOn_q i, hq_d i, hq_dc i⟩)
+      exact (hcl₁.agent_sol i).continuousOn_f.fun_add (continuousOn_refLiftedF P (hq i))
     have heq := lifted_scalar_uniqueness (semigroupRef_generator P) (hdec₁.2.2.1 i).1.regularity
       (hdec₂.2.2.1 i).1.regularity ((hdec₁.2.2.1 i).1.toIsInhomogeneousClassicalSolution hFW_c)
       ((hdec₂.2.2.1 i).1.toIsInhomogeneousClassicalSolution hFW_c) x hx t ht
@@ -702,11 +781,8 @@ theorem theorem_4_2_classical_uniqueness {N : ℕ} [NeZero N] (P : MASParams N)
       x hx t ht
     rw [qHat_eq_decoupledW_sub_observerErrorField u₁ v₁ qHat₁,
       qHat_eq_decoupledW_sub_observerErrorField u₂ v₂ qHat₂, hw_eq i x hx t ht, hqT]
-  let hq₁ i : IsC1Ici (q i) := ⟨hcl₁.continuousOn_q i, hq_d i, hq_dc i⟩
-  let hd₀₁ i : IsC1Ici (d₀ i) := ⟨hcl₁.continuousOn_d₀ i, hd₀_d i, hd₀_dc i⟩
-  let hd₁₁ i : IsC1Ici (d₁ i) := ⟨hcl₁.continuousOn_d₁ i, hd₁_d i, hd₁_dc i⟩
-  have hH_reg1 i := trackingLiftH_reg_c1 P hq₁ hd₀₁ hd₁₁ (fun j ↦ (hcl₁.obs_sol j).regularity) i
-  have hH_reg2 i := trackingLiftH_reg_c1 P hq₁ hd₀₁ hd₁₁ (fun j ↦ (hcl₂.obs_sol j).regularity) i
+  have hH_reg1 i := trackingLiftH_reg_c1 P hq hd₀ hd₁ (fun j ↦ (hcl₁.obs_sol j).regularity) i
+  have hH_reg2 i := trackingLiftH_reg_c1 P hq hd₀ hd₁ (fun j ↦ (hcl₂.obs_sol j).regularity) i
   have hH_eq i x t (ht : 0 ≤ t) :
       trackingLiftH P q d₀ d₁ qHat₁ i x t = trackingLiftH P q d₀ d₁ qHat₂ i x t := by
     have hQ j : trackingBoundaryQ q d₀ qHat₁ j t = trackingBoundaryQ q d₀ qHat₂ j t := by
@@ -717,22 +793,34 @@ theorem theorem_4_2_classical_uniqueness {N : ℕ} [NeZero N] (P : MASParams N)
   have hF_eq : Set.EqOn
       (fun t ↦ toStateSpaceL2 (fun i x ↦ trackingLiftedF P qHat₂ f q d₀ d₁ i x t))
       (fun t ↦ toStateSpaceL2 (fun i x ↦ trackingLiftedF P qHat₁ f q d₀ d₁ i x t)) (Ici 0) :=
-    fun t ht ↦ PiLp.ext fun i ↦ congrArg toScalarL2 <| funext fun x ↦ by
-      change trackingLiftedF P qHat₂ f q d₀ d₁ i x t = trackingLiftedF P qHat₁ f q d₀ d₁ i x t
-      have h1 y : deriv (fun z ↦ trackingLiftH P q d₀ d₁ qHat₂ i z t) y =
-          deriv (fun z ↦ trackingLiftH P q d₀ d₁ qHat₁ i z t) y :=
-        congrArg (deriv · y) (funext fun z ↦ (hH_eq i z t ht).symm)
-      rw [trackingLiftedF_def, trackingLiftedF_def, hH_eq i x t ht, partialXX_def, partialXX_def,
-        funext h1, partialT_def, partialT_def, eq_deriv_of_eqOn_Ici ((hH_reg2 i).differentiable_t x)
-        ((hH_reg1 i).differentiable_t x) (fun s hs ↦ (hH_eq i x s hs).symm) ht]
+    fun t ht ↦ PiLp.ext fun i ↦ by
+      simp only [toStateSpaceL2_apply]
+      exact toScalarL2_eq_of_eqOn_Ioo
+        (qBar_slice_c (continuousOn_trackingLiftedF P (fun j ↦ (hcl₂.agent_sol j).continuousOn_f)
+          hq hd₀ hd₁ (fun j ↦ (hcl₂.obs_sol j).regularity) i) ht)
+        (qBar_slice_c (continuousOn_trackingLiftedF P (fun j ↦ (hcl₁.agent_sol j).continuousOn_f)
+          hq hd₀ hd₁ (fun j ↦ (hcl₁.obs_sol j).regularity) i) ht)
+        fun x hx ↦ by
+          have h1 : (fun z ↦ trackingLiftH P q d₀ d₁ qHat₂ i z t) =
+              fun z ↦ trackingLiftH P q d₀ d₁ qHat₁ i z t :=
+            funext fun z ↦ (hH_eq i z t ht).symm
+          rw [trackingLiftedF_def, trackingLiftedF_def, hH_eq i x t ht, partialXX_def,
+            partialXX_def]
+          simp_rw [partialX_def]
+          rw [h1, partialT_def, partialT_def,
+            eq_derivWithin_of_eqOn_Ici ((hH_reg2 i).differentiable_t x (Ioo_subset_Icc_self hx))
+              (fun s hs ↦ (hH_eq i x s hs).symm) ht]
   have hΦ₀_eq : toStateSpaceL2 (trackingLiftedInit P (trackingErrorInit u₀ uRef₀) q d₀ d₁ qHat₂) =
       toStateSpaceL2 (trackingLiftedInit P (trackingErrorInit u₀ uRef₀) q d₀ d₁ qHat₁) :=
-    PiLp.ext fun i ↦ congrArg toScalarL2 <| funext fun x ↦ by
-      rw [trackingLiftedInit_def, trackingLiftedInit_def, hH_eq i x 0 le_rfl]
+    PiLp.ext fun i ↦ by
+      simp only [toStateSpaceL2_apply]
+      exact congrArg toScalarL2 <| funext fun x ↦ by
+        rw [trackingLiftedInit_def, trackingLiftedInit_def, hH_eq i x 0 le_rfl]
   have hcls1 := hdec₁.2.1.toIsInhomogeneousClassicalSolution <| continuousOn_trackingLiftedF P
-    (fun i ↦ (hcl₁.agent_sol i).continuousOn_f) hq₁ hd₀₁ hd₁₁ fun i ↦ (hcl₁.obs_sol i).regularity
+    (fun i ↦ (hcl₁.agent_sol i).continuousOn_f) hq hd₀ hd₁
+    fun i ↦ (hcl₁.obs_sol i).regularity
   have hcls2 := (hdec₂.2.1.toIsInhomogeneousClassicalSolution <| continuousOn_trackingLiftedF P
-    (fun i ↦ (hcl₂.agent_sol i).continuousOn_f) hq₁ hd₀₁ hd₁₁
+    (fun i ↦ (hcl₂.agent_sol i).continuousOn_f) hq hd₀ hd₁
     fun i ↦ (hcl₂.obs_sol i).regularity).congr hF_eq fun _ _ ↦ rfl
   rw [hΦ₀_eq] at hcls2; rw [← semigroupA_generator P] at hcls1 hcls2
   have huniq := hcls1.unique hcls2; intro x hx t ht; refine ⟨huRef_eq x hx t ht, fun i ↦ ?_⟩
@@ -751,16 +839,17 @@ theorem obsTraceZero_eq_eval {N : ℕ} (P : MASParams N) {ψ : ℝ → ℝ}
   let u : (opObsL2 P).domain := ⟨toScalarL2 ψ, hψ.mem_opObsL2_domain P⟩
   let uH := weakSolOfForm (W1p.valueL (mu := volume) (Omega := interval01) (p := 2))
     (isCoercive_formObs P zero_le_one) (u.1 - opObsL2 P u)
+  have hψc : ContinuousOn ψ (Icc 0 1) := hψ.differentiable_x.continuousOn
   have hval : (W1p.value uH : ℝ → ℝ) =ᵐ[volume.restrict (interval01 : Set ℝ)] ψ :=
     (congrArg (fun z : ScalarL2 ↦ (z : ℝ → ℝ)) (obsTraceZero_value_eq P u)).symm ▸
-      toScalarL2_ae_eq hψ.differentiable_x.continuous.continuousOn
+      toScalarL2_ae_eq hψc
   have hrep_c : Continuous (fun x ↦ W1p.intervalRepresentativeL (p := 2) zero_lt_one uH
       (projIcc 0 1 zero_le_one x)) :=
     (W1p.intervalRepresentativeL (p := 2) zero_lt_one uH).continuous.comp continuous_projIcc
   have heq := (Measure.eqOn_open_of_ae_eq ((W1p.value_ae_eq_intervalRepresentativeL zero_lt_one
       uH).symm.trans hval) isOpen_Ioo (hrep_c.continuousOn.mono (subset_univ _))
-    (hψ.differentiable_x.continuous.continuousOn.mono Ioo_subset_Icc_self)).of_subset_closure
-    hrep_c.continuousOn hψ.differentiable_x.continuous.continuousOn Ioo_subset_Icc_self
+    (hψc.mono Ioo_subset_Icc_self)).of_subset_closure
+    hrep_c.continuousOn hψc Ioo_subset_Icc_self
     (by simp [closure_Ioo zero_ne_one])
   have h0 := heq (left_mem_Icc.2 zero_le_one)
   dsimp only at h0
@@ -798,16 +887,23 @@ theorem decoupledWInit_compatibility {N : ℕ} [NeZero N] {P : MASParams N}
       deriv (decoupledWInit u₀ v₀ i) 1 = -P.l * decoupledWInit u₀ v₀ i 1 := by
   have htr := hcc.cc_tracking_left i; have htr_r := hcc.cc_tracking_right i
   rw [trackingErrorInit_def] at htr
-  rw [show deriv (trackingErrorInit u₀ uRef₀ i) 1 = deriv (u₀ i) 1 - deriv uRef₀ 1 from
-      deriv_sub (hu₀ i 1) (huRef₀ 1), trackingErrorInit_def, trackingErrorInit_def] at htr_r
+  rw [show trackingErrorInit u₀ uRef₀ i = fun x ↦ u₀ i x - uRef₀ x from
+    funext fun _ ↦ trackingErrorInit_def _ _ _ _] at htr_r
+  rw [show trackingErrorInit u₀ uRef₀ (prevAgent i) = fun x ↦ u₀ (prevAgent i) x - uRef₀ x from
+    funext fun _ ↦ trackingErrorInit_def _ _ _ _, deriv_fun_sub (hu₀ i 1) (huRef₀ 1)] at htr_r
   refine ⟨by rw [decoupledWInit_def]; linarith [hcc.cc_ref_left, hcc.cc_aux_left i], ?_⟩
-  rw [show deriv (decoupledWInit u₀ v₀ i) 1 = deriv (u₀ i) 1 - deriv (v₀ i) 1 from
-      deriv_sub (hu₀ i 1) (hv₀ i 1), decoupledWInit_def]
+  rw [show decoupledWInit u₀ v₀ i = fun x ↦ u₀ i x - v₀ i x from
+    funext fun _ ↦ decoupledWInit_def _ _ _ _, deriv_fun_sub (hu₀ i 1) (hv₀ i 1)]
   linarith [hcc.cc_ref_right, hcc.cc_aux_right i]
 private lemma inScalarDR_of_sub_quadLift {N : ℕ} (P : MASParams N) {ψ u : ℝ → ℝ} (a b : ℝ → ℝ)
     (hu : IsC2On (Icc 0 1) u) (hψ_eq : ψ = fun x ↦ u x - quadLift a b x 0)
     (h0 : ψ 0 = 0) (h1 : deriv ψ 1 = -P.l * ψ 1) : InScalarDROperatorDomain P ψ :=
-  have hc2 := hψ_eq ▸ c2_sub hu (c2_quadLift_slice a b 0); ⟨hc2.1, hc2.2.1, hc2.2.2, h0, h1⟩
+  have hc2 := hψ_eq ▸ c2_sub hu (c2_quadLift_slice a b 0)
+  have h1' : derivWithin ψ (Icc 0 1) 1 = -P.l * ψ 1 :=
+    ((hc2.1 1).hasDerivAt.hasDerivWithinAt.derivWithin
+      (uniqueDiffOn_Icc zero_lt_one 1 ⟨zero_le_one, le_rfl⟩)).trans h1
+  ⟨hc2.1.differentiableOn, isC2On_Icc_differentiableOn_derivWithin hc2,
+    isC2On_Icc_continuousOn_derivWithin2 hc2, h0, h1'⟩
 theorem refLiftedInit_inScalarDRDomain {N : ℕ} [NeZero N] {P : MASParams N}
     {u₀ v₀ qHat₀ : Fin N → ℝ → ℝ} {uRef₀ : ℝ → ℝ} {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ}
     (hcc : SatisfiesCompatibilityConditions P u₀ v₀ qHat₀ uRef₀ q d₀ d₁ r)
@@ -821,15 +917,22 @@ theorem decoupledWLiftedInit_inScalarDRDomain {N : ℕ} [NeZero N] {P : MASParam
     (hu₀ : ∀ i, IsC2On (Icc 0 1) (u₀ i)) (hv₀ : ∀ i, IsC2On (Icc 0 1) (v₀ i))
     (huRef₀_d : Differentiable ℝ uRef₀) (i : Fin N) :
     InScalarDROperatorDomain P (decoupledWLiftedInit P (decoupledWInit u₀ v₀ i) q i) := by
-  have hw := c2_sub (hu₀ i) (hv₀ i)
+  have hw_eq : decoupledWInit u₀ v₀ i = fun x ↦ u₀ i x - v₀ i x :=
+    funext fun _ ↦ decoupledWInit_def _ _ _ _
+  have hw := hw_eq ▸ c2_sub (hu₀ i) (hv₀ i)
   have hcomp := decoupledWInit_compatibility hcc (fun j ↦ (hu₀ j).1) (fun j ↦ (hv₀ j).1)
     huRef₀_d i
   have hψ : decoupledWLiftedInit P (decoupledWInit u₀ v₀ i) q i =
       fun x ↦ decoupledWInit u₀ v₀ i x - quadLift (q i) (fun s ↦ -P.l * q i s) x 0 :=
     funext fun x ↦ by rw [decoupledWLiftedInit_def, decoupledWLiftH_def, refLiftH_def, quadLift_def]
   have hd_eq : deriv (decoupledWLiftedInit P (decoupledWInit u₀ v₀ i) q i) 1 =
-      deriv (decoupledWInit u₀ v₀ i) 1 - partialX (refLiftH P (q i)) 1 0 :=
-    hψ ▸ deriv_fun_sub (hw.1 1) ((c2_quadLift_slice (q i) (fun s ↦ -P.l * q i s) 0).1 1)
+      deriv (decoupledWInit u₀ v₀ i) 1 - partialX (refLiftH P (q i)) 1 0 := by
+    rw [hψ, deriv_fun_sub (f := decoupledWInit u₀ v₀ i) (g := fun x ↦ quadLift (q i)
+        (fun s ↦ -P.l * q i s) x 0) (hw.1 1)
+        ((c2_quadLift_slice (q i) (fun s ↦ -P.l * q i s) 0).1 1),
+      (hasDerivAt_quadLift_x (q i) (fun s ↦ -P.l * q i s) 1 0).deriv,
+      partialX_refLiftH_one, refLiftH_one]
+    ring
   refine inScalarDR_of_sub_quadLift P (q i) (fun s ↦ -P.l * q i s) hw hψ
     (by rw [decoupledWLiftedInit_def, decoupledWLiftH_zero, hcomp.1, sub_self]) ?_
   rw [hd_eq, hcomp.2, partialX_refLiftH_one, decoupledWLiftedInit_def,
@@ -842,15 +945,29 @@ theorem observerErrorInit_inScalarNRDomain {N : ℕ} [NeZero N] {P : MASParams N
     (hobs_left : ∀ i, deriv (qHat₀ i) 0 = deriv (u₀ i) 0 - deriv (v₀ i) 0)
     (hobs_right : ∀ i, deriv (qHat₀ i) 1 = -P.l * qHat₀ i 1) (i : Fin N) :
     InScalarNROperatorDomain P (observerErrorInit u₀ v₀ qHat₀ i) := by
-  have hw := c2_sub (hu₀ i) (hv₀ i); have hc2 := c2_sub hw (hqHat₀ i)
+  have hw_eq : decoupledWInit u₀ v₀ i = fun x ↦ u₀ i x - v₀ i x :=
+    funext fun _ ↦ decoupledWInit_def _ _ _ _
+  have hobs_eq : observerErrorInit u₀ v₀ qHat₀ i =
+      fun x ↦ decoupledWInit u₀ v₀ i x - qHat₀ i x :=
+    funext fun _ ↦ by rw [observerErrorInit_def, decoupledWInit_def]
+  have hw := hw_eq ▸ c2_sub (hu₀ i) (hv₀ i)
+  have hc2 := hobs_eq ▸ c2_sub hw (hqHat₀ i)
   have hcomp := decoupledWInit_compatibility hcc (fun j ↦ (hu₀ j).1) (fun j ↦ (hv₀ j).1)
     huRef₀_d i
   have hd x : deriv (observerErrorInit u₀ v₀ qHat₀ i) x =
-      deriv (decoupledWInit u₀ v₀ i) x - deriv (qHat₀ i) x := deriv_sub (hw.1 x) ((hqHat₀ i).1 x)
-  refine ⟨hc2.1, hc2.2.1, hc2.2.2, ?_, ?_⟩
-  · rw [hd 0, show deriv (decoupledWInit u₀ v₀ i) 0 = deriv (u₀ i) 0 - deriv (v₀ i) 0 from
-      deriv_sub ((hu₀ i).1 0) ((hv₀ i).1 0), hobs_left i, sub_self]
-  · rw [hd 1, hcomp.2, hobs_right i, observerErrorInit_def, decoupledWInit_def]; ring
+      deriv (decoupledWInit u₀ v₀ i) x - deriv (qHat₀ i) x := by
+    rw [hobs_eq]; exact deriv_fun_sub (hw.1 x) ((hqHat₀ i).1 x)
+  have hd_within {x} (hx : x ∈ Icc (0 : ℝ) 1) :
+      derivWithin (observerErrorInit u₀ v₀ qHat₀ i) (Icc 0 1) x =
+        deriv (observerErrorInit u₀ v₀ qHat₀ i) x :=
+    (hc2.1 x).hasDerivAt.hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc zero_lt_one x hx)
+  refine ⟨hc2.1.differentiableOn, isC2On_Icc_differentiableOn_derivWithin hc2,
+    isC2On_Icc_continuousOn_derivWithin2 hc2, ?_, ?_⟩
+  · rw [hd_within ⟨le_rfl, zero_le_one⟩, hd 0, hw_eq,
+      deriv_fun_sub ((hu₀ i).1 0) ((hv₀ i).1 0), hobs_left i, sub_self]
+  · rw [hd_within ⟨zero_le_one, le_rfl⟩, hd 1, hcomp.2, hobs_right i, observerErrorInit_def,
+      decoupledWInit_def]
+    ring
 
 theorem continuousOn_refLiftedFL2 {N : ℕ} (P : MASParams N) {g : ℝ → ℝ} (hg : IsC1OnIci g) :
     ContinuousOn (refLiftedFL2 P g) (Ici 0) := by
@@ -901,11 +1018,11 @@ theorem ref_w_obs_mild_well_posedness {N : ℕ} (P : MASParams N)
     (semigroupObs P).duhamel_zero_right (fL2 i) (qTilde₀ i)]
   dsimp only [qTilde₀]; abel
 
-/-- **Theorem 4.2 (`\label{closed-loop}`, repaired cascaded classical well-posedness)** on
-genuine `SobolevH2_01` initial data satisfying (11a)–(11d) and observer compatibility, $C^2_t$
+/-- **Theorem 4.3 (repaired cascaded classical well-posedness)** on
+genuine `SobolevH201` initial data satisfying (11a)–(11d) and observer compatibility, $C^2_t$
 boundary signals, and $C^3_t$ in-domain forcing. -/
 theorem theorem_4_2_repaired_well_posedness {N : ℕ} [NeZero N] (P : MASParams N)
-    (u₀ v₀ qHat₀ : Fin N → SobolevH2_01) (uRef₀ : SobolevH2_01)
+    (u₀ v₀ qHat₀ : Fin N → SobolevH201) (uRef₀ : SobolevH201)
     {fL2 : Fin N → ℝ → ScalarL2} {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ}
     (hcc : H2CompatibilityConditions P u₀ v₀ qHat₀ uRef₀ q d₀ d₁ r)
     (hobs_left : ∀ i : Fin N, evalZeroDerivH2L (qHat₀ i) = evalZeroDerivH2L (u₀ i - v₀ i))
@@ -946,8 +1063,8 @@ theorem theorem_4_2_repaired_well_posedness {N : ℕ} [NeZero N] (P : MASParams 
           trackingLiftH2 P q d₀ d₁ qHatTrace j 0)) ΦTrack ∧
       IsH2ClosedLoopSolution P u uRef v qHat fL2 q d₀ d₁ r u₀ uRef₀ v₀ qHat₀ ∧
       (∀ i : Fin N, ∀ t : ℝ, 0 ≤ t → evalZeroH2L (qHat i t) = qHatTrace i t) ∧
-      ∀ (u' : Fin N → ℝ → SobolevH2_01) (uRef' : ℝ → SobolevH2_01)
-        (v' qHat' : Fin N → ℝ → SobolevH2_01),
+      ∀ (u' : Fin N → ℝ → SobolevH201) (uRef' : ℝ → SobolevH201)
+        (v' qHat' : Fin N → ℝ → SobolevH201),
         IsH2ClosedLoopSolution P u' uRef' v' qHat' fL2 q d₀ d₁ r u₀ uRef₀ v₀ qHat₀ →
         ∀ t : ℝ, 0 ≤ t → uRef' t = uRef t ∧ ∀ i : Fin N,
           u' i t = u i t ∧ v' i t = v i t ∧ qHat' i t = qHat i t := by
@@ -999,10 +1116,10 @@ theorem theorem_4_2_repaired_well_posedness {N : ℕ} [NeZero N] (P : MASParams 
 `theorem_4_2_repaired_well_posedness` on any parameter tuple `P : MASParams N` with
 $\widetilde{q}_0^{(i)} \neq 0$, $q^{(i)} \neq 0$, $r \neq 0$, and $f^{(i)} \neq 0$. -/
 theorem theorem_4_2_repaired_nonvacuity {N : ℕ} [NeZero N] (P : MASParams N) :
-    ∃ (u₀ v₀ qHat₀ : Fin N → SobolevH2_01) (uRef₀ : SobolevH2_01)
+    ∃ (u₀ v₀ qHat₀ : Fin N → SobolevH201) (uRef₀ : SobolevH201)
       (fL2 : Fin N → ℝ → ScalarL2) (q d₀ d₁ : Fin N → ℝ → ℝ) (r : ℝ → ℝ)
-      (u : Fin N → ℝ → SobolevH2_01) (uRef : ℝ → SobolevH2_01)
-      (v qHat : Fin N → ℝ → SobolevH2_01),
+      (u : Fin N → ℝ → SobolevH201) (uRef : ℝ → SobolevH201)
+      (v qHat : Fin N → ℝ → SobolevH201),
       H2CompatibilityConditions P u₀ v₀ qHat₀ uRef₀ q d₀ d₁ r ∧
       (∀ i, evalZeroDerivH2L (qHat₀ i) = evalZeroDerivH2L (u₀ i - v₀ i)) ∧
       (∀ i, evalOneDerivH2L (qHat₀ i) = -P.l * evalOneH2L (qHat₀ i)) ∧
@@ -1024,7 +1141,7 @@ theorem theorem_4_2_repaired_nonvacuity {N : ℕ} [NeZero N] (P : MASParams N) :
       (by ring)).deriv
   have hφ₀'' : ContinuousOn (deriv (deriv φ₀)) (Icc 0 1) := by
     rw [hd2_φ₀]; exact continuousOn_const
-  let w₀ : SobolevH2_01 := ofC2H2 hφ₀ hφ₀' hφ₀''
+  let w₀ : SobolevH201 := ofC2H2 hφ₀ hφ₀' hφ₀''
   have hw₀_sp := ofC2H2_spec hφ₀ hφ₀' hφ₀''
   change valH2L w₀ = toScalarL2 φ₀ ∧ secondDerivH2L w₀ = toScalarL2 (deriv (deriv φ₀)) ∧
     evalZeroH2L w₀ = φ₀ 0 ∧ evalOneH2L w₀ = φ₀ 1 ∧
@@ -1046,7 +1163,7 @@ theorem theorem_4_2_repaired_nonvacuity {N : ℕ} [NeZero N] (P : MASParams N) :
       ((hasDerivAt_id x).const_mul 4)).congr_deriv (by ring)).deriv
   have hψ'' : ContinuousOn (deriv (deriv ψ)) (Icc 0 1) := by
     rw [hd2_ψ]; exact continuousOn_const
-  let u₀Common : SobolevH2_01 := ofC2H2 hψ hψ' hψ''
+  let u₀Common : SobolevH201 := ofC2H2 hψ hψ' hψ''
   have hu₀_sp := ofC2H2_spec hψ hψ' hψ''
   change valH2L u₀Common = toScalarL2 ψ ∧ secondDerivH2L u₀Common = toScalarL2 (deriv (deriv ψ)) ∧
     evalZeroH2L u₀Common = ψ 0 ∧ evalOneH2L u₀Common = ψ 1 ∧
@@ -1061,11 +1178,11 @@ theorem theorem_4_2_repaired_nonvacuity {N : ℕ} [NeZero N] (P : MASParams N) :
   let d₁ : Fin N → ℝ → ℝ := 0
   let f₀ : ScalarL2 := P.lam • valH2L w₀ - P.α • secondDerivH2L w₀
   let fL2 : Fin N → ℝ → ScalarL2 := fun _ _ ↦ f₀
-  let uRef₀ : SobolevH2_01 := refLiftH2 P r 0
-  let wInit : SobolevH2_01 := refLiftH2 P (fun _ ↦ (2 : ℝ)) 0
-  let u₀ : Fin N → SobolevH2_01 := fun _ ↦ u₀Common
-  let v₀ : Fin N → SobolevH2_01 := fun _ ↦ u₀Common - wInit
-  let qHat₀ : Fin N → SobolevH2_01 := fun _ ↦ wInit - w₀
+  let uRef₀ : SobolevH201 := refLiftH2 P r 0
+  let wInit : SobolevH201 := refLiftH2 P (fun _ ↦ (2 : ℝ)) 0
+  let u₀ : Fin N → SobolevH201 := fun _ ↦ u₀Common
+  let v₀ : Fin N → SobolevH201 := fun _ ↦ u₀Common - wInit
+  let qHat₀ : Fin N → SobolevH201 := fun _ ↦ wInit - w₀
   have hsub_eq (i : Fin N) : u₀ i - v₀ i - qHat₀ i = w₀ := by
     dsimp only [u₀, v₀, qHat₀]; abel
   have hobs_l (i : Fin N) : evalZeroDerivH2L (qHat₀ i) = evalZeroDerivH2L (u₀ i - v₀ i) := by

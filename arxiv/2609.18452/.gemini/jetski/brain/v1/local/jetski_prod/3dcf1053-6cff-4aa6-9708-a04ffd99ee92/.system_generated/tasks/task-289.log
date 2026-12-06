@@ -1,0 +1,216 @@
+✔ [10650/10657] Built Papers.arxiv_2609_18452.CentralValues (20s)
+ℹ [10652/10657] Built Papers.arxiv_2609_18452.GalIntervalResonator (30s)
+info: Papers/arxiv_2609_18452/GalIntervalResonator.lean:351:0: Error in Linarith.normalizeDenominatorsLHS: Expr.rewrite may not produce subgoals.
+✖ [10654/10657] Building Papers.arxiv_2609_18452.GalSumSigmaLower (39s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2609_18452/GalSumSigmaLower.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2609_18452/GalSumSigmaLower.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2609_18452/GalSumSigmaLower.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2609_18452/GalSumSigmaLower.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2609_18452/GalSumSigmaLower.setup.json --json
+error: Papers/arxiv_2609_18452/GalSumSigmaLower.lean:566:37: linarith failed to find a contradiction
+F : Type u_1
+inst✝¹ : Field F
+inst✝ : Finite F
+N k K : ℕ
+δ : ℝ
+hδ0 : 0 < δ
+hδ1 : δ ≤ 1 / 20
+hk : k ≤ K
+hq : 1 < ↑(Nat.card F)
+hlq : 0 < Real.log ↑(Nat.card F)
+L₁ : ℝ := Real.log ↑N
+hL₁ : 1 < L₁
+L₂ : ℝ := Real.log L₁
+hL₂ : 1 < L₂
+hK_le : ↑K ≤ L₂ ^ (1 - δ)
+L₃ : ℝ := Real.log L₂
+hexpL₃ : Real.exp L₃ = L₂
+h12 : 12 / δ ≤ L₃
+h6 : 6 * Real.log ↑(Nat.card F) / δ ^ 2 ≤ L₃
+m : ℕ := galBaseDeg F N + k + 1
+hm_pos : 0 < ↑m
+hL₃_pos : 0 < L₃
+hL₃_le : L₃ ≤ L₂
+hm_up : ↑m ≤ (1 + δ / 2) * (L₂ / Real.log ↑(Nat.card F))
+a✝ : ↑(Nat.card F) ^ m < L₂ ^ 2
+⊢ False
+failed
+error: Papers/arxiv_2609_18452/GalSumSigmaLower.lean:674:59: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≥ 0
+  d ≥ 0
+  d - e ≥ 0
+  d ≤ 0
+  d + e ≤ 0
+  b ≥ 1
+  a ≥ 1
+where
+ a := ↑k
+ b := ↑⌊Real.exp (-κ) * (1 / ↑k) * √(L₁ / (L₂ * L₃))⌋₊
+ d := ↑(galJk N c k)
+ e := ↑⌊Real.exp (-κ) * (1 / ↑k) * √(Real.log ↑N / (Real.log (Real.log ↑N) * Real.log (Real.log (Real.log ↑N))))⌋₊
+error: Papers/arxiv_2609_18452/GalSumSigmaLower.lean:691:43: No goals to be solved
+info: Papers/arxiv_2609_18452/GalSumSigmaLower.lean:708:19: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: Papers/arxiv_2609_18452/GalSumSigmaLower.lean:770:8: `mul_le_one₀` has been deprecated: No replacement, use constituent lemmas from proof.
+error: Papers/arxiv_2609_18452/GalSumSigmaLower.lean:963:70: unexpected token 'by'; expected ':=' or '|'
+error: Papers/arxiv_2609_18452/GalSumSigmaLower.lean:962:15: Missing cases:
+error: Papers/arxiv_2609_18452/GalSumSigmaLower.lean:960:7: unsolved goals
+F : Type u_1
+inst✝¹ : Field F
+inst✝ : Finite F
+K ε : ℝ
+hK : 0 ≤ K
+hε : 0 < ε
+hlq : 0 < Real.log ↑(Nat.card F)
+δ : ℝ := min (ε / (20 + 2 * K)) (1 / (20 + 2 * K))
+h20K : 0 < 20 + 2 * K
+hδ0 : 0 < δ
+hδ1 : δ ≤ 1 / 20
+hδK : (10 + K) * δ ≤ 1 / 2
+hδε : (20 + 2 * K) * δ ≤ ε
+c : ℝ := (Real.log ↑(Nat.card F))⁻¹
+γ : ℝ := 1 - δ
+hc : 0 < c
+hγ0 : 0 < γ
+hγ1 : γ < 1
+hcg : c * γ * Real.log ↑(Nat.card F) < 1
+N₁ : ℕ
+hN₁ : ∀ N ≥ N₁, (galResonatorSet F N c γ).card ≤ N
+T₁ : ℝ := max (12 / δ) (6 * Real.log ↑(Nat.card F) / δ ^ 2)
+T₂ : ℝ := max (24 * Real.log ↑(Nat.card F) / δ) (max (120 * Real.exp (2 * K)) (24 * (Real.log ↑(Nat.card F) / δ) ^ 2))
+T₃ : ℝ := max (2 * c * (4 / Real.log ↑(Nat.card F) + 4) / δ) (720 * (7 / δ) ^ 2)
+N₂ : ℕ
+hN₂ :
+  ∀ N ≥ N₂,
+    1 < ↑N ∧
+      1 < Real.log ↑N ∧
+        1 < Real.log (Real.log ↑N) ∧
+          max (max T₁ (max T₂ T₃)) 2 ≤ Real.log (Real.log (Real.log ↑N)) ∧
+            Real.exp (Real.log (Real.log (Real.log ↑N))) = Real.log (Real.log ↑N) ∧
+              Real.exp (Real.log (Real.log ↑N)) = Real.log ↑N ∧ Real.exp (Real.log ↑N) = ↑N
+N : ℕ
+hN : N ≥ max N₁ N₂
+κ : ℝ
+hκ0 : 0 ≤ κ
+hκK : κ ≤ K
+left✝ : 1 < ↑N
+L₁ : ℝ := Real.log ↑N
+hL₁ : 1 < L₁
+right✝ : Real.exp L₁ = ↑N
+L₂ : ℝ := Real.log L₁
+hL₂ : 1 < L₂
+hexpL₂ : Real.exp L₂ = L₁
+L₃ : ℝ := Real.log L₂
+hL₃ : max (max T₁ (max T₂ T₃)) 2 ≤ L₃
+hexpL₃ : Real.exp L₃ = L₂
+Kmax : ℕ := galKMax N γ
+Q : ℝ := √(L₁ * L₃ / L₂)
+σ : ℝ := 1 / 2 + κ / L₂
+hL₃_ge2 : 2 ≤ L₃
+hL₃_T₁ : T₁ ≤ L₃
+hL₃_T₂ : T₂ ≤ L₃
+hL₃_T₃ : T₃ ≤ L₃
+hL₃_le : L₃ ≤ L₂
+hK1 : 1 ≤ Kmax
+hK_le : ↑Kmax ≤ L₂ ^ γ
+hK_le_L₂ : ↑Kmax ≤ L₂
+hL2_3 : L₂ ^ 3 ≤ δ * c * L₁
+hL2_4 : L₂ ^ 4 ≤ Real.exp (-2 * K) * L₁
+hL2_2 : L₂ ^ 2 ≤ (δ * c / 2) ^ 2 * L₁
+jOf : ℕ → ℕ := fun k ↦ ⌊Real.exp (-κ) * (1 / ↑k) * √(L₁ / (L₂ * L₃))⌋₊
+hexpκ_le1 : Real.exp (-κ) ≤ 1
+hprod :
+  Real.exp (∑ k ∈ Finset.Icc 1 Kmax, ((2 - (10 + K) * δ) * ↑(jOf k) - (3 + 2 * L₂))) ≤
+    galSumSigma σ (galResonatorSet F N c γ) / ↑(galResonatorSet F N c γ).card
+hharm : γ * L₃ ≤ ∑ k ∈ Finset.Icc 1 Kmax, (↑k)⁻¹
+k : ℕ
+x✝ : k ∈ Finset.Icc 1 Kmax
+hlt : Real.exp (-κ) * (1 / ↑k) * √(L₁ / (L₂ * L₃)) - 1 < ↑⌊Real.exp (-κ) * (1 / ↑k) * √(L₁ / (L₂ * L₃))⌋₊
+heq : Real.exp (-κ) * (1 / ↑k) * √(L₁ / (L₂ * L₃)) = (↑k)⁻¹ * (Real.exp (-κ) * √(L₁ / (L₂ * L₃)))
+⊢ ?m.3909 k ≤ ?m.3910 k
+error: Papers/arxiv_2609_18452/GalSumSigmaLower.lean:806:54: unsolved goals
+F : Type u_1
+inst✝¹ : Field F
+inst✝ : Finite F
+K ε : ℝ
+hK : 0 ≤ K
+hε : 0 < ε
+hlq : 0 < Real.log ↑(Nat.card F)
+δ : ℝ := min (ε / (20 + 2 * K)) (1 / (20 + 2 * K))
+h20K : 0 < 20 + 2 * K
+hδ0 : 0 < δ
+hδ1 : δ ≤ 1 / 20
+hδK : (10 + K) * δ ≤ 1 / 2
+hδε : (20 + 2 * K) * δ ≤ ε
+c : ℝ := (Real.log ↑(Nat.card F))⁻¹
+γ : ℝ := 1 - δ
+hc : 0 < c
+hγ0 : 0 < γ
+hγ1 : γ < 1
+hcg : c * γ * Real.log ↑(Nat.card F) < 1
+N₁ : ℕ
+hN₁ : ∀ N ≥ N₁, (galResonatorSet F N c γ).card ≤ N
+T₁ : ℝ := max (12 / δ) (6 * Real.log ↑(Nat.card F) / δ ^ 2)
+T₂ : ℝ := max (24 * Real.log ↑(Nat.card F) / δ) (max (120 * Real.exp (2 * K)) (24 * (Real.log ↑(Nat.card F) / δ) ^ 2))
+T₃ : ℝ := max (2 * c * (4 / Real.log ↑(Nat.card F) + 4) / δ) (720 * (7 / δ) ^ 2)
+N₂ : ℕ
+hN₂ :
+  ∀ N ≥ N₂,
+    1 < ↑N ∧
+      1 < Real.log ↑N ∧
+        1 < Real.log (Real.log ↑N) ∧
+          max (max T₁ (max T₂ T₃)) 2 ≤ Real.log (Real.log (Real.log ↑N)) ∧
+            Real.exp (Real.log (Real.log (Real.log ↑N))) = Real.log (Real.log ↑N) ∧
+              Real.exp (Real.log (Real.log ↑N)) = Real.log ↑N ∧ Real.exp (Real.log ↑N) = ↑N
+N : ℕ
+hN : N ≥ max N₁ N₂
+κ : ℝ
+hκ0 : 0 ≤ κ
+hκK : κ ≤ K
+left✝ : 1 < ↑N
+L₁ : ℝ := Real.log ↑N
+hL₁ : 1 < L₁
+right✝ : Real.exp L₁ = ↑N
+L₂ : ℝ := Real.log L₁
+hL₂ : 1 < L₂
+hexpL₂ : Real.exp L₂ = L₁
+L₃ : ℝ := Real.log L₂
+hL₃ : max (max T₁ (max T₂ T₃)) 2 ≤ L₃
+hexpL₃ : Real.exp L₃ = L₂
+Kmax : ℕ := galKMax N γ
+Q : ℝ := √(L₁ * L₃ / L₂)
+σ : ℝ := 1 / 2 + κ / L₂
+hL₃_ge2 : 2 ≤ L₃
+hL₃_T₁ : T₁ ≤ L₃
+hL₃_T₂ : T₂ ≤ L₃
+hL₃_T₃ : T₃ ≤ L₃
+hL₃_le : L₃ ≤ L₂
+hK1 : 1 ≤ Kmax
+hK_le : ↑Kmax ≤ L₂ ^ γ
+hK_le_L₂ : ↑Kmax ≤ L₂
+hL2_3 : L₂ ^ 3 ≤ δ * c * L₁
+hL2_4 : L₂ ^ 4 ≤ Real.exp (-2 * K) * L₁
+hL2_2 : L₂ ^ 2 ≤ (δ * c / 2) ^ 2 * L₁
+jOf : ℕ → ℕ := fun k ↦ ⌊Real.exp (-κ) * (1 / ↑k) * √(L₁ / (L₂ * L₃))⌋₊
+hexpκ_le1 : Real.exp (-κ) ≤ 1
+hprod :
+  Real.exp (∑ k ∈ Finset.Icc 1 Kmax, ((2 - (10 + K) * δ) * ↑(jOf k) - (3 + 2 * L₂))) ≤
+    galSumSigma σ (galResonatorSet F N c γ) / ↑(galResonatorSet F N c γ).card
+hharm : γ * L₃ ≤ ∑ k ∈ Finset.Icc 1 Kmax, (↑k)⁻¹
+hsum_j : Real.exp (-κ) * γ * Q - ↑Kmax ≤ ∑ k ∈ Finset.Icc 1 Kmax, ↑(jOf k)
+⊢ (2 * Real.exp (-κ) - ε) * Q ≤ ∑ k ∈ Finset.Icc 1 Kmax, ((2 - (10 + K) * δ) * ↑(jOf k) - (3 + 2 * L₂))
+error: Papers/arxiv_2609_18452/GalSumSigmaLower.lean:1223:61: Application type mismatch: The argument
+  rfl
+has type
+  ?m.545 = ?m.545
+but is expected to have type
+  galSumSigma (1 / 2 + κ / Real.log (Real.log ↑N)) M = galSumSigma σ M / ↑N
+in the application
+  ⟨hcard, rfl⟩
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  galSumSigma ↦ 17
+Some required targets logged failures:
+- Papers.arxiv_2609_18452.GalSumSigmaLower
+error: build failed

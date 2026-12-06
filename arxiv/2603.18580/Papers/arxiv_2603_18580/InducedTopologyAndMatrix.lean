@@ -677,8 +677,7 @@ section FurthernessMatrix
 
 /-- The $\mathbb{N}$-valued furtherness matrix $\Psi(X)$ of a topological space `X`,
 indexed by `X × X` with $(x, y)$-entry `furthernessNat x y`. -/
-@[expose] noncomputable def furthernessMatrix (X : Type*) [TopologicalSpace X] :
-    Matrix X X ℕ :=
+@[expose] noncomputable def furthernessMatrix (X : Type*) [TopologicalSpace X] : Matrix X X ℕ :=
   Matrix.of furthernessNat
 
 /-- The $\mathbb{R}$-valued furtherness matrix of a topological space `X`. -/

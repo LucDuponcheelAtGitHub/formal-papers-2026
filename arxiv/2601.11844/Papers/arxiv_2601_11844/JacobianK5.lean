@@ -18,7 +18,6 @@ public import TauCeti.RingTheory.MvPolynomial.Dominant
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
-import all Papers.arxiv_2601_11844.PrecodingScheme
 
 /-!
 # Analytical Jacobian Proof and Section IV-C Block Analysis for K = 5
@@ -30,7 +29,7 @@ its Schur-complement elimination to $\mathbf{J}_h$, the explicit groupings
 $\mathbf{G}_1,\dots,\mathbf{G}_4$ and $\mathbf{h}_1,\dots,\mathbf{h}_4$, structural zero blocks
 $\mathbf{J}_{32} = \mathbf{J}_{34} = \mathbf{J}_{42} = \mathbf{J}_{43} = 0$, the exact
 symbolic block $\mathbf{J}_{22}$, the sign/denominator discrepancy in
-`\eqref{eq:sd1}`–`\eqref{eq:sd4}`, and algebraic independence over every characteristic-zero
+Eqs. (27)–(30), and algebraic independence over every characteristic-zero
 integral domain `R` (`ℂ`, `ℚ`, `ℤ`).
 
 ## Main declarations
@@ -43,7 +42,7 @@ integral domain `R` (`ℂ`, `ℚ`, `ℤ`).
   $\mathbf{h}_1,\dots,\mathbf{h}_4$.
 - `k5ReducedChannelBlock`, `k5ReducedChannelBlock_zero_blocks`, `k5J22_eq_exact`: reduced channel
   Jacobian $\mathbf{J}_h$, exact zero blocks, and exact $\mathbf{J}_{22}$ formulas.
-- `eq_sd_sign_discrepancy_K5`: exact analysis of `\eqref{eq:sd1}`–`\eqref{eq:sd4}` under equation
+- `eq_sd_sign_discrepancy_K5`: exact analysis of Eqs. (27)–(30) under equation
   (17)'s minor sign convention together with admissible realizations in $[-1, 1]$.
 - `algebraicIndependent_effectiveChannelPoly_K5`: full algebraic independence for $\mathsf{K} = 5$
   over any `[CommRing R] [IsDomain R] [CharZero R]`.
@@ -59,16 +58,16 @@ In `isit2026_ver7.tex` (`arXiv:2601.11844v1`):
 ## Formalization Notes
 
 In `isit2026_ver7.tex` (`arXiv:2601.11844v1`):
-- Section IV-C.2, `\eqref{eq:J22}` (lines 692–700) and `\eqref{eq:sd1}`–`\eqref{eq:sd4}`
+- Section IV-C.2, Eq. (24) (lines 692–700) and Eqs. (27)–(30)
   (lines 749–754): under equation (17)'s minor sign convention (`μ_{(i,p'),(p1,p2)} =
-  h_{i,p1} h_{p',p2} - h_{i,p2} h_{p',p1}` for `p1 < p2`), `\eqref{eq:sd1}`–`\eqref{eq:sd4}`
+  h_{i,p1} h_{p',p2} - h_{i,p2} h_{p',p1}` for `p1 < p2`), Eqs. (27)–(30)
   cyclically permute the four denominators `(h_{23}-h_{24}, h_{31}-h_{34}, h_{41}-h_{42},
   h_{12}-h_{13})` across rows 1–4, and making the superdiagonal of $\mathbf{J}_{22}$ vanish at
   $s = 1, h_{5,\cdot} = 1$ while keeping all interference $s$-pivots nonzero forces
   $\mathbf{h}_1 = 0$ rather than free nonzero values. Theorem `eq_sd_sign_discrepancy_K5` proves
-  both facts and exhibits an admissible realization `v_sd_K5` in $[0, 1] \subseteq [-1, 1]$
-  satisfying `\eqref{eq:sd1}`–`\eqref{eq:sd4}` with nonzero pivots where every superdiagonal
-  entry of $\mathbf{J}_{22}$ is nonzero, alongside the repaired realization `v_k5_rat` with
+  both facts and exhibits an admissible realization `vSdK5` in $[0, 1] \subseteq [-1, 1]$
+  satisfying Eqs. (27)–(30) with nonzero pivots where every superdiagonal
+  entry of $\mathbf{J}_{22}$ is nonzero, alongside the repaired realization `vK5Rat` with
   $\mathbf{h}_1 = 0$ where $\mathbf{J}_{22}$ is diagonal and $\det \mathbf{J} \neq 0$.
 -/
 
@@ -698,10 +697,9 @@ theorem k5J22_eq_exact {F : Type*} [Field F] (v : SchemeVar 5 (canonicalInterfSe
   ext r c
   exact k5J22_entry_check v hpiv r c
 
-/-! ### 4. Source Discrepancy Check on `\eqref{eq:sd1}`–`\eqref{eq:sd4}` and Admissible
-Realizations -/
+/-! ### 4. Source Discrepancy Check on Eqs. (27)–(30) and Admissible Realizations -/
 
-/-- Left-hand side of `\eqref{eq:sd1}` (`isit2026_ver7.tex`, line 750) in 0-indexed coordinates. -/
+/-- Left-hand side of Eq. (27) (`isit2026_ver7.tex`, line 750) in 0-indexed coordinates. -/
 @[expose]
 def eqSd1 {F : Type*} [Field F] (v : SchemeVar 5 (canonicalInterfSet 5) → F) : F :=
   -hVal v 0 2 (by decide) -
@@ -709,7 +707,7 @@ def eqSd1 {F : Type*} [Field F] (v : SchemeVar 5 (canonicalInterfSet 5) → F) :
       hVal v 0 3 (by decide) * hVal v 1 2 (by decide)) /
       (hVal v 2 0 (by decide) - hVal v 2 3 (by decide))
 
-/-- Left-hand side of `\eqref{eq:sd2}` (line 751). -/
+/-- Left-hand side of Eq. (28) (line 751). -/
 @[expose]
 def eqSd2 {F : Type*} [Field F] (v : SchemeVar 5 (canonicalInterfSet 5) → F) : F :=
   hVal v 1 3 (by decide) +
@@ -717,7 +715,7 @@ def eqSd2 {F : Type*} [Field F] (v : SchemeVar 5 (canonicalInterfSet 5) → F) :
       hVal v 1 3 (by decide) * hVal v 2 0 (by decide)) /
       (hVal v 3 0 (by decide) - hVal v 3 1 (by decide))
 
-/-- Left-hand side of `\eqref{eq:sd3}` (line 752). -/
+/-- Left-hand side of Eq. (29) (line 752). -/
 @[expose]
 def eqSd3 {F : Type*} [Field F] (v : SchemeVar 5 (canonicalInterfSet 5) → F) : F :=
   -hVal v 2 0 (by decide) -
@@ -725,7 +723,7 @@ def eqSd3 {F : Type*} [Field F] (v : SchemeVar 5 (canonicalInterfSet 5) → F) :
       hVal v 2 1 (by decide) * hVal v 3 0 (by decide)) /
       (hVal v 0 1 (by decide) - hVal v 0 2 (by decide))
 
-/-- Left-hand side of `\eqref{eq:sd4}` (line 753). -/
+/-- Left-hand side of Eq. (30) (line 753). -/
 @[expose]
 def eqSd4 {F : Type*} [Field F] (v : SchemeVar 5 (canonicalInterfSet 5) → F) : F :=
   (hVal v 0 1 (by decide) * hVal v 3 2 (by decide) -
@@ -750,10 +748,10 @@ private def sdEdgeVal : Fin 5 × Fin 5 → ℚ
   | (_, 4) => 1
   | _ => 0
 
-/-- Admissible channel realization `v_sd_K5` in $[0, 1] \subseteq [-1, 1]$ with $\mathbf{s} = 1$
-and $h_{5, 1..4} = 1$ satisfying `\eqref{eq:sd1}`–`\eqref{eq:sd4}` with all $12$ interference
+/-- Admissible channel realization `vSdK5` in $[0, 1] \subseteq [-1, 1]$ with $\mathbf{s} = 1$
+and $h_{5, 1..4} = 1$ satisfying Eqs. (27)–(30) with all $12$ interference
 $s$-pivots nonzero, yet all four superdiagonal entries of $\mathbf{J}_{22}$ nonzero. -/
-def v_sd_K5 : SchemeVar 5 (canonicalInterfSet 5) → ℚ
+def vSdK5 : SchemeVar 5 (canonicalInterfSet 5) → ℚ
   | Sum.inl _ => 1
   | Sum.inr e => sdEdgeVal e.1
 
@@ -774,27 +772,27 @@ private def k5RatEdgeVal : Fin 5 × Fin 5 → ℚ
   | (_, 4) => 1
   | _ => 0
 
-/-- Admissible channel realization `v_k5_rat` in $[0, 1] \subseteq [-1, 1]$ with $\mathbf{s} = 1$,
+/-- Admissible channel realization `vK5Rat` in $[0, 1] \subseteq [-1, 1]$ with $\mathbf{s} = 1$,
 $h_{5, 1..4} = 1$, and $\mathbf{h}_1 = 0$, where $\mathbf{J}_{22}$ is strictly diagonal and the full
 $24 \times 24$ Jacobian has nonzero determinant. -/
-def v_k5_rat : SchemeVar 5 (canonicalInterfSet 5) → ℚ
+def vK5Rat : SchemeVar 5 (canonicalInterfSet 5) → ℚ
   | Sum.inl _ => 1
   | Sum.inr e => k5RatEdgeVal e.1
 
 private lemma k5_sd_pivots_ne_zero :
     ∀ g : K5GroupIdx,
-      k5MinorEval v_sd_K5 g 4 (k5Four_ne_txFirst g) (k5Four_ne_txSecond g) ≠ 0 := by
+      k5MinorEval vSdK5 g 4 (k5Four_ne_txFirst g) (k5Four_ne_txSecond g) ≠ 0 := by
   intro g
   rcases g with i | i | i | i <;> fin_cases i <;>
-  · simp only [k5MinorEval, v_sd_K5, sdEdgeVal, k5ZFNode, k5TxFirst, k5TxSecond]
+  · simp only [k5MinorEval, vSdK5, sdEdgeVal, k5ZFNode, k5TxFirst, k5TxSecond]
     norm_num
 
 private lemma k5_rat_pivots_ne_zero :
     ∀ g : K5GroupIdx,
-      k5MinorEval v_k5_rat g 4 (k5Four_ne_txFirst g) (k5Four_ne_txSecond g) ≠ 0 := by
+      k5MinorEval vK5Rat g 4 (k5Four_ne_txFirst g) (k5Four_ne_txSecond g) ≠ 0 := by
   intro g
   rcases g with i | i | i | i <;> fin_cases i <;>
-  · simp only [k5MinorEval, v_k5_rat, k5RatEdgeVal, k5ZFNode, k5TxFirst, k5TxSecond]
+  · simp only [k5MinorEval, vK5Rat, k5RatEdgeVal, k5ZFNode, k5TxFirst, k5TxSecond]
     norm_num
 
 private def k5EntryRat (v : SchemeVar 5 (canonicalInterfSet 5) → ℚ) (g : K5GroupIdx)
@@ -814,25 +812,25 @@ private def k5ReducedRat (v : SchemeVar 5 (canonicalInterfSet 5) → ℚ) (g c :
     k5EntryRat v g 4 (k5Four_ne_txFirst g) (k5Four_ne_txSecond g) c
 
 private lemma k5Reduced_sd_eq (g c : K5GroupIdx) :
-    k5ReducedChannelBlock v_sd_K5 g c = k5ReducedRat v_sd_K5 g c := by
+    k5ReducedChannelBlock vSdK5 g c = k5ReducedRat vSdK5 g c := by
   rw [k5Reduced_apply, k5_use_entry_eq, k5_intf_entry_eq]
   rfl
 
 private lemma k5Reduced_rat_eq (g c : K5GroupIdx) :
-    k5ReducedChannelBlock v_k5_rat g c = k5ReducedRat v_k5_rat g c := by
+    k5ReducedChannelBlock vK5Rat g c = k5ReducedRat vK5Rat g c := by
   rw [k5Reduced_apply, k5_use_entry_eq, k5_intf_entry_eq]
   rfl
 
 /-- Exact verification of the superdiagonal condition in Section IV-C
-(`\eqref{eq:sd1}`–`\eqref{eq:sd4}`, `isit2026_ver7.tex`, lines 749–754):
+(Eqs. (27)–(30), `isit2026_ver7.tex:749–754`):
 1. Under equation (17)'s minor sign convention with $s = 1$ and $h_{5, 1..4} = 1$, if all $12$
    interference $s$-pivots are nonzero and all four superdiagonal entries of $\mathbf{J}_{22}$
    vanish, then $\mathbf{h}_1 = (h_{12}, h_{23}, h_{34}, h_{41}) = 0$.
-2. `v_sd_K5` is an admissible realization in $[0, 1] \subseteq [-1, 1]$ with $s = 1$,
+2. `vSdK5` is an admissible realization in $[0, 1] \subseteq [-1, 1]$ with $s = 1$,
    $h_{5, 1..4} = 1$, and all $12$ interference pivots nonzero, satisfying
    `eqSd1 = eqSd2 = eqSd3 = eqSd4 = 0`, yet all four superdiagonal entries of $\mathbf{J}_{22}$
    equal `(5/9, 9/35, -13/30, -19/35)` (none zero).
-3. `v_k5_rat` is an admissible realization in $[0, 1] \subseteq [-1, 1]$ with $s = 1$,
+3. `vK5Rat` is an admissible realization in $[0, 1] \subseteq [-1, 1]$ with $s = 1$,
    $h_{5, 1..4} = 1$, $\mathbf{h}_1 = 0$, and all $12$ interference pivots nonzero, where
    $\mathbf{J}_{22}$ is strictly diagonal with diagonal `(-1/3, 1/4, -1/5, -1/2)`. -/
 theorem eq_sd_sign_discrepancy_K5 :
@@ -845,17 +843,17 @@ theorem eq_sd_sign_discrepancy_K5 :
       k5ReducedChannelBlock v (Sum.inr (Sum.inl 3)) (Sum.inr (Sum.inl 0)) = 0 →
       hVal v 1 2 (by decide) = 0 ∧ hVal v 2 3 (by decide) = 0 ∧
         hVal v 3 0 (by decide) = 0 ∧ hVal v 0 1 (by decide) = 0) ∧
-    ((∀ w, |v_sd_K5 w| ≤ 1) ∧
-      (∀ g, k5MinorEval v_sd_K5 g 4 (k5Four_ne_txFirst g) (k5Four_ne_txSecond g) ≠ 0) ∧
-      eqSd1 v_sd_K5 = 0 ∧ eqSd2 v_sd_K5 = 0 ∧ eqSd3 v_sd_K5 = 0 ∧ eqSd4 v_sd_K5 = 0 ∧
-      k5ReducedChannelBlock v_sd_K5 (Sum.inr (Sum.inl 0)) (Sum.inr (Sum.inl 1)) = 5 / 9 ∧
-      k5ReducedChannelBlock v_sd_K5 (Sum.inr (Sum.inl 1)) (Sum.inr (Sum.inl 2)) = 9 / 35 ∧
-      k5ReducedChannelBlock v_sd_K5 (Sum.inr (Sum.inl 2)) (Sum.inr (Sum.inl 3)) = -(13 / 30) ∧
-      k5ReducedChannelBlock v_sd_K5 (Sum.inr (Sum.inl 3)) (Sum.inr (Sum.inl 0)) = -(19 / 35)) ∧
-    ((∀ w, |v_k5_rat w| ≤ 1) ∧
-      (∀ g, k5MinorEval v_k5_rat g 4 (k5Four_ne_txFirst g) (k5Four_ne_txSecond g) ≠ 0) ∧
+    ((∀ w, |vSdK5 w| ≤ 1) ∧
+      (∀ g, k5MinorEval vSdK5 g 4 (k5Four_ne_txFirst g) (k5Four_ne_txSecond g) ≠ 0) ∧
+      eqSd1 vSdK5 = 0 ∧ eqSd2 vSdK5 = 0 ∧ eqSd3 vSdK5 = 0 ∧ eqSd4 vSdK5 = 0 ∧
+      k5ReducedChannelBlock vSdK5 (Sum.inr (Sum.inl 0)) (Sum.inr (Sum.inl 1)) = 5 / 9 ∧
+      k5ReducedChannelBlock vSdK5 (Sum.inr (Sum.inl 1)) (Sum.inr (Sum.inl 2)) = 9 / 35 ∧
+      k5ReducedChannelBlock vSdK5 (Sum.inr (Sum.inl 2)) (Sum.inr (Sum.inl 3)) = -(13 / 30) ∧
+      k5ReducedChannelBlock vSdK5 (Sum.inr (Sum.inl 3)) (Sum.inr (Sum.inl 0)) = -(19 / 35)) ∧
+    ((∀ w, |vK5Rat w| ≤ 1) ∧
+      (∀ g, k5MinorEval vK5Rat g 4 (k5Four_ne_txFirst g) (k5Four_ne_txSecond g) ≠ 0) ∧
       (∀ r c : Fin 4,
-        k5ReducedChannelBlock v_k5_rat (Sum.inr (Sum.inl r)) (Sum.inr (Sum.inl c)) =
+        k5ReducedChannelBlock vK5Rat (Sum.inr (Sum.inl r)) (Sum.inr (Sum.inl c)) =
           if r = c then (![-(1 / 3), 1 / 4, -(1 / 5), -(1 / 2)] : Fin 4 → ℚ) r else 0)) := by
   refine ⟨?_, ?_, ?_⟩
   · intro v hs hpiv h01 h12 h23 h30
@@ -896,45 +894,45 @@ theorem eq_sd_sign_discrepancy_K5 :
         · exact neg_eq_zero.mp hneg
         · exact False.elim (hp1_3 hpz)
       · exact False.elim (hpiv2 3 hden)
-  · have hbound : ∀ w, |v_sd_K5 w| ≤ 1 := by
+  · have hbound : ∀ w, |vSdK5 w| ≤ 1 := by
       rintro (b | ⟨⟨a, b⟩, hab⟩)
-      · norm_num [v_sd_K5]
+      · norm_num [vSdK5]
       · fin_cases a <;> fin_cases b <;>
-        · first | exact absurd rfl hab | norm_num [v_sd_K5, sdEdgeVal]
+        · first | exact absurd rfl hab | norm_num [vSdK5, sdEdgeVal]
     simp only [k5Reduced_sd_eq]
     refine ⟨hbound, k5_sd_pivots_ne_zero, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · norm_num [eqSd1, hVal, v_sd_K5, sdEdgeVal]
-    · norm_num [eqSd2, hVal, v_sd_K5, sdEdgeVal]
-    · norm_num [eqSd3, hVal, v_sd_K5, sdEdgeVal]
-    · norm_num [eqSd4, hVal, v_sd_K5, sdEdgeVal]
-    · norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, v_sd_K5, sdEdgeVal, k5ChannelLink,
+    · norm_num [eqSd1, hVal, vSdK5, sdEdgeVal]
+    · norm_num [eqSd2, hVal, vSdK5, sdEdgeVal]
+    · norm_num [eqSd3, hVal, vSdK5, sdEdgeVal]
+    · norm_num [eqSd4, hVal, vSdK5, sdEdgeVal]
+    · norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, vSdK5, sdEdgeVal, k5ChannelLink,
         k5ZFNode, k5TxFirst, k5TxSecond, k5GroupPair]
-    · norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, v_sd_K5, sdEdgeVal, k5ChannelLink,
+    · norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, vSdK5, sdEdgeVal, k5ChannelLink,
         k5ZFNode, k5TxFirst, k5TxSecond, k5GroupPair]
-    · norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, v_sd_K5, sdEdgeVal, k5ChannelLink,
+    · norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, vSdK5, sdEdgeVal, k5ChannelLink,
         k5ZFNode, k5TxFirst, k5TxSecond, k5GroupPair]
-    · norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, v_sd_K5, sdEdgeVal, k5ChannelLink,
+    · norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, vSdK5, sdEdgeVal, k5ChannelLink,
         k5ZFNode, k5TxFirst, k5TxSecond, k5GroupPair]
-  · have hbound : ∀ w, |v_k5_rat w| ≤ 1 := by
+  · have hbound : ∀ w, |vK5Rat w| ≤ 1 := by
       rintro (b | ⟨⟨a, b⟩, hab⟩)
-      · norm_num [v_k5_rat]
+      · norm_num [vK5Rat]
       · fin_cases a <;> fin_cases b <;>
-        · first | exact absurd rfl hab | norm_num [v_k5_rat, k5RatEdgeVal]
+        · first | exact absurd rfl hab | norm_num [vK5Rat, k5RatEdgeVal]
     simp only [k5Reduced_rat_eq]
     refine ⟨hbound, k5_rat_pivots_ne_zero, fun r c ↦ ?_⟩
     fin_cases r <;> fin_cases c <;>
-    · norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, v_k5_rat, k5RatEdgeVal, k5ChannelLink,
+    · norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, vK5Rat, k5RatEdgeVal, k5ChannelLink,
         k5ZFNode, k5TxFirst, k5TxSecond, k5GroupPair]
 
 /-! ### 5. Analytical Block-Triangular Determinant and Algebraic Independence for `K = 5` -/
 
 private lemma k5Rat_submatrix_eq_fromBlocks :
-    let J := TauCeti.jacobiMatrixAt (effectiveChannelPoly ℚ 5 (canonicalInterfSet 5)) v_k5_rat
+    let J := TauCeti.jacobiMatrixAt (effectiveChannelPoly ℚ 5 (canonicalInterfSet 5)) vK5Rat
     let Ds : Matrix K5GroupIdx K5GroupIdx ℚ :=
-      Matrix.diagonal fun g ↦ k5MinorEval v_k5_rat g 4 (k5Four_ne_txFirst g) (k5Four_ne_txSecond g)
+      Matrix.diagonal fun g ↦ k5MinorEval vK5Rat g 4 (k5Four_ne_txFirst g) (k5Four_ne_txSecond g)
     let Du : Matrix K5GroupIdx K5GroupIdx ℚ :=
       Matrix.diagonal fun g ↦
-        k5MinorEval v_k5_rat g (k5GroupPair g).1 (k5Head_ne_txFirst g) (k5Head_ne_txSecond g)
+        k5MinorEval vK5Rat g (k5GroupPair g).1 (k5Head_ne_txFirst g) (k5Head_ne_txSecond g)
     let Bi : Matrix K5GroupIdx K5GroupIdx ℚ :=
       Matrix.of fun g c ↦ J (k5CoeffEquiv (Sum.inl g)) (k5SelectedCol (Sum.inr c))
     let Bu : Matrix K5GroupIdx K5GroupIdx ℚ :=
@@ -947,7 +945,7 @@ private lemma k5Rat_submatrix_eq_fromBlocks :
     by_cases hbg : b = g
     · subst hbg
       simp only [↓reduceIte]
-      exact eval_det_minor_eq_k5MinorEval v_k5_rat b 4 (k5Four_notMem_tx b)
+      exact eval_det_minor_eq_k5MinorEval vK5Rat b 4 (k5Four_notMem_tx b)
         (k5Four_ne_txFirst b) (k5Four_ne_txSecond b)
     · have hne : k5PairEquiv b ≠ k5PairEquiv g := fun h ↦ hbg (k5PairEquiv.injective h)
       simp only [hne, ↓reduceIte, Ne.symm hbg]
@@ -957,7 +955,7 @@ private lemma k5Rat_submatrix_eq_fromBlocks :
     by_cases hbg : b = g
     · subst hbg
       simp only [↓reduceIte]
-      exact eval_det_minor_eq_k5MinorEval v_k5_rat b (k5GroupPair b).1 (k5Head_notMem_tx b)
+      exact eval_det_minor_eq_k5MinorEval vK5Rat b (k5GroupPair b).1 (k5Head_notMem_tx b)
         (k5Head_ne_txFirst b) (k5Head_ne_txSecond b)
     · have hne : k5PairEquiv b ≠ k5PairEquiv g := fun h ↦ hbg (k5PairEquiv.injective h)
       simp only [hne, ↓reduceIte, Ne.symm hbg]
@@ -965,97 +963,97 @@ private lemma k5Rat_submatrix_eq_fromBlocks :
 
 private lemma k5Rat_bot_blocks :
     (∀ (i : Fin 4) (j : Fin 2),
-      k5ReducedChannelBlock v_k5_rat (Sum.inr (Sum.inl i)) (Sum.inr (Sum.inr (Sum.inl j))) = 0) ∧
+      k5ReducedChannelBlock vK5Rat (Sum.inr (Sum.inl i)) (Sum.inr (Sum.inr (Sum.inl j))) = 0) ∧
     (∀ (i : Fin 4) (j : Fin 2),
-      k5ReducedChannelBlock v_k5_rat (Sum.inr (Sum.inl i)) (Sum.inr (Sum.inr (Sum.inr j))) = 0) ∧
+      k5ReducedChannelBlock vK5Rat (Sum.inr (Sum.inl i)) (Sum.inr (Sum.inr (Sum.inr j))) = 0) ∧
     (∀ i j : Fin 2,
-      k5ReducedChannelBlock v_k5_rat (Sum.inr (Sum.inr (Sum.inl i)))
+      k5ReducedChannelBlock vK5Rat (Sum.inr (Sum.inr (Sum.inl i)))
         (Sum.inr (Sum.inr (Sum.inl j))) =
         if i = j then (![-(1 / 7), 1 / 6] : Fin 2 → ℚ) i else 0) ∧
     (∀ i j : Fin 2,
-      k5ReducedChannelBlock v_k5_rat (Sum.inr (Sum.inr (Sum.inr i)))
+      k5ReducedChannelBlock vK5Rat (Sum.inr (Sum.inr (Sum.inr i)))
         (Sum.inr (Sum.inr (Sum.inr j))) =
         ![![0, 2 / 3], ![-(3 / 4), 0]] i j) := by
   simp only [k5Reduced_rat_eq]
   refine ⟨fun i j ↦ ?_, fun i j ↦ ?_, fun i j ↦ ?_, fun i j ↦ ?_⟩ <;>
   · fin_cases i <;> fin_cases j <;>
-    · norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, v_k5_rat, k5RatEdgeVal, k5ChannelLink,
+    · norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, vK5Rat, k5RatEdgeVal, k5ChannelLink,
         k5ZFNode, k5TxFirst, k5TxSecond, k5GroupPair]
 
 private lemma k5Rat_J11r_val :
-    Matrix.of (fun i j : Fin 4 ↦ k5ReducedRat v_k5_rat (Sum.inl i) (Sum.inl j)) =
+    Matrix.of (fun i j : Fin 4 ↦ k5ReducedRat vK5Rat (Sum.inl i) (Sum.inl j)) =
       Matrix.of ![![-(1 / 7), 0, 0, 0], ![0, -(3 / 4), 0, 0], ![0, 0, 1 / 6, 0],
         ![0, 0, 0, -(2 / 3)]] := by
   ext i j
   dsimp only [Matrix.of_apply]
   fin_cases i <;> fin_cases j <;>
-    norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, v_k5_rat, k5RatEdgeVal, k5ChannelLink,
+    norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, vK5Rat, k5RatEdgeVal, k5ChannelLink,
       k5ZFNode, k5TxFirst, k5TxSecond, k5GroupPair]
 
 private lemma k5Rat_J12_val :
     Matrix.of (fun i j : Fin 4 ↦
-        k5ReducedRat v_k5_rat (Sum.inl i) (Sum.inr (Sum.inl j))) =
+        k5ReducedRat vK5Rat (Sum.inl i) (Sum.inr (Sum.inl j))) =
       Matrix.of ![![1 / 5, 0, 0, -(5 / 4)], ![1, 1 / 2, 0, 0], ![0, 1 / 4, -(1 / 3), 0],
         ![0, 0, 8 / 25, 1 / 4]] := by
   ext i j
   dsimp only [Matrix.of_apply]
   fin_cases i <;> fin_cases j <;>
-    norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, v_k5_rat, k5RatEdgeVal, k5ChannelLink,
+    norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, vK5Rat, k5RatEdgeVal, k5ChannelLink,
       k5ZFNode, k5TxFirst, k5TxSecond, k5GroupPair]
 
 private lemma k5Rat_J13_val :
     Matrix.of (fun (i : Fin 4) (j : Fin 2) ↦
-        k5ReducedRat v_k5_rat (Sum.inl i) (Sum.inr (Sum.inr (Sum.inl j)))) =
+        k5ReducedRat vK5Rat (Sum.inl i) (Sum.inr (Sum.inr (Sum.inl j)))) =
       Matrix.of ![![0, 7 / 4], ![0, 0], ![-(1 / 2), 0], ![0, 0]] := by
   ext i j
   dsimp only [Matrix.of_apply]
   fin_cases i <;> fin_cases j <;>
-    norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, v_k5_rat, k5RatEdgeVal, k5ChannelLink,
+    norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, vK5Rat, k5RatEdgeVal, k5ChannelLink,
       k5ZFNode, k5TxFirst, k5TxSecond, k5GroupPair]
 
 private lemma k5Rat_J14_val :
     Matrix.of (fun (i : Fin 4) (j : Fin 2) ↦
-        k5ReducedRat v_k5_rat (Sum.inl i) (Sum.inr (Sum.inr (Sum.inr j)))) =
+        k5ReducedRat vK5Rat (Sum.inl i) (Sum.inr (Sum.inr (Sum.inr j)))) =
       Matrix.of ![![0, 0], ![0, -(2 / 3)], ![0, 0], ![-(3 / 25), 0]] := by
   ext i j
   dsimp only [Matrix.of_apply]
   fin_cases i <;> fin_cases j <;>
-    norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, v_k5_rat, k5RatEdgeVal, k5ChannelLink,
+    norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, vK5Rat, k5RatEdgeVal, k5ChannelLink,
       k5ZFNode, k5TxFirst, k5TxSecond, k5GroupPair]
 
 private lemma k5Rat_J21_val :
     Matrix.of (fun i j : Fin 4 ↦
-        k5ReducedRat v_k5_rat (Sum.inr (Sum.inl i)) (Sum.inl j)) =
+        k5ReducedRat vK5Rat (Sum.inr (Sum.inl i)) (Sum.inl j)) =
       Matrix.of ![![0, 1 / 4, 0, 0], ![0, 0, 1 / 6, 0], ![0, 0, 0, 5 / 12],
         ![-(2 / 35), 0, 0, 0]] := by
   ext i j
   dsimp only [Matrix.of_apply]
   fin_cases i <;> fin_cases j <;>
-    norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, v_k5_rat, k5RatEdgeVal, k5ChannelLink,
+    norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, vK5Rat, k5RatEdgeVal, k5ChannelLink,
       k5ZFNode, k5TxFirst, k5TxSecond, k5GroupPair]
 
 private lemma k5Rat_J31_val :
     Matrix.of (fun (i : Fin 2) (j : Fin 4) ↦
-        k5ReducedRat v_k5_rat (Sum.inr (Sum.inr (Sum.inl i))) (Sum.inl j)) =
+        k5ReducedRat vK5Rat (Sum.inr (Sum.inr (Sum.inl i))) (Sum.inl j)) =
       Matrix.of ![![0, 0, 0, -(1 / 6)], ![0, 1 / 7, 0, 0]] := by
   ext i j
   dsimp only [Matrix.of_apply]
   fin_cases i <;> fin_cases j <;>
-    norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, v_k5_rat, k5RatEdgeVal, k5ChannelLink,
+    norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, vK5Rat, k5RatEdgeVal, k5ChannelLink,
       k5ZFNode, k5TxFirst, k5TxSecond, k5GroupPair]
 
 private lemma k5Rat_J41_val :
     Matrix.of (fun (i : Fin 2) (j : Fin 4) ↦
-        k5ReducedRat v_k5_rat (Sum.inr (Sum.inr (Sum.inr i))) (Sum.inl j)) =
+        k5ReducedRat vK5Rat (Sum.inr (Sum.inr (Sum.inr i))) (Sum.inl j)) =
       Matrix.of ![![0, 0, 3 / 4, 0], ![-(2 / 3), 0, 0, 0]] := by
   ext i j
   dsimp only [Matrix.of_apply]
   fin_cases i <;> fin_cases j <;>
-    norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, v_k5_rat, k5RatEdgeVal, k5ChannelLink,
+    norm_num [k5ReducedRat, k5EntryRat, k5MinorEval, vK5Rat, k5RatEdgeVal, k5ChannelLink,
       k5ZFNode, k5TxFirst, k5TxSecond, k5GroupPair]
 
 private lemma k5Rat_J11_schur_det :
-    let Jh := k5ReducedChannelBlock v_k5_rat
+    let Jh := k5ReducedChannelBlock vK5Rat
     let J11 : Matrix (Fin 4) (Fin 4) ℚ := Matrix.of fun i j ↦ Jh (Sum.inl i) (Sum.inl j)
     let J22Inv : Matrix (Fin 4) (Fin 4) ℚ := Matrix.diagonal ![-(3 : ℚ), 4, -(5 : ℚ), -(2 : ℚ)]
     let J33Inv : Matrix (Fin 2) (Fin 2) ℚ := Matrix.diagonal ![-(7 : ℚ), (6 : ℚ)]
@@ -1069,19 +1067,19 @@ private lemma k5Rat_J11_schur_det :
     (J11 - J1b * JbotInv * Jb1).det = -(41 / 8400) := by
   intro Jh J11 J22Inv J33Inv J44Inv JbotInv J1b Jb1
   let J12 : Matrix (Fin 4) (Fin 4) ℚ :=
-    Matrix.of fun i j ↦ k5ReducedRat v_k5_rat (Sum.inl i) (Sum.inr (Sum.inl j))
+    Matrix.of fun i j ↦ k5ReducedRat vK5Rat (Sum.inl i) (Sum.inr (Sum.inl j))
   let J13 : Matrix (Fin 4) (Fin 2) ℚ :=
-    Matrix.of fun i j ↦ k5ReducedRat v_k5_rat (Sum.inl i) (Sum.inr (Sum.inr (Sum.inl j)))
+    Matrix.of fun i j ↦ k5ReducedRat vK5Rat (Sum.inl i) (Sum.inr (Sum.inr (Sum.inl j)))
   let J14 : Matrix (Fin 4) (Fin 2) ℚ :=
-    Matrix.of fun i j ↦ k5ReducedRat v_k5_rat (Sum.inl i) (Sum.inr (Sum.inr (Sum.inr j)))
+    Matrix.of fun i j ↦ k5ReducedRat vK5Rat (Sum.inl i) (Sum.inr (Sum.inr (Sum.inr j)))
   let J21 : Matrix (Fin 4) (Fin 4) ℚ :=
-    Matrix.of fun i j ↦ k5ReducedRat v_k5_rat (Sum.inr (Sum.inl i)) (Sum.inl j)
+    Matrix.of fun i j ↦ k5ReducedRat vK5Rat (Sum.inr (Sum.inl i)) (Sum.inl j)
   let J31 : Matrix (Fin 2) (Fin 4) ℚ :=
-    Matrix.of fun i j ↦ k5ReducedRat v_k5_rat (Sum.inr (Sum.inr (Sum.inl i))) (Sum.inl j)
+    Matrix.of fun i j ↦ k5ReducedRat vK5Rat (Sum.inr (Sum.inr (Sum.inl i))) (Sum.inl j)
   let J41 : Matrix (Fin 2) (Fin 4) ℚ :=
-    Matrix.of fun i j ↦ k5ReducedRat v_k5_rat (Sum.inr (Sum.inr (Sum.inr i))) (Sum.inl j)
+    Matrix.of fun i j ↦ k5ReducedRat vK5Rat (Sum.inr (Sum.inr (Sum.inr i))) (Sum.inl j)
   let J11r : Matrix (Fin 4) (Fin 4) ℚ :=
-    Matrix.of fun i j ↦ k5ReducedRat v_k5_rat (Sum.inl i) (Sum.inl j)
+    Matrix.of fun i j ↦ k5ReducedRat vK5Rat (Sum.inl i) (Sum.inl j)
   have hJ11 : J11 = J11r := by ext i j; exact k5Reduced_rat_eq _ _
   have hJ1b_eq : J1b =
       Matrix.of fun i j ↦ match j with
@@ -1122,24 +1120,24 @@ private lemma k5Rat_J11_schur_det :
 
 private lemma det_jacobiMatrixAt_submatrix_K5_rat_ne_zero :
     ((TauCeti.jacobiMatrixAt (effectiveChannelPoly ℚ 5 (canonicalInterfSet 5))
-      v_k5_rat).submatrix k5CoeffEquiv k5SelectedCol).det ≠ 0 := by
+      vK5Rat).submatrix k5CoeffEquiv k5SelectedCol).det ≠ 0 := by
   let Ds : Matrix K5GroupIdx K5GroupIdx ℚ :=
-    Matrix.diagonal fun g ↦ k5MinorEval v_k5_rat g 4 (k5Four_ne_txFirst g) (k5Four_ne_txSecond g)
+    Matrix.diagonal fun g ↦ k5MinorEval vK5Rat g 4 (k5Four_ne_txFirst g) (k5Four_ne_txSecond g)
   let Du : Matrix K5GroupIdx K5GroupIdx ℚ :=
     Matrix.diagonal fun g ↦
-      k5MinorEval v_k5_rat g (k5GroupPair g).1 (k5Head_ne_txFirst g) (k5Head_ne_txSecond g)
+      k5MinorEval vK5Rat g (k5GroupPair g).1 (k5Head_ne_txFirst g) (k5Head_ne_txSecond g)
   let Bi : Matrix K5GroupIdx K5GroupIdx ℚ := Matrix.of fun g c ↦
-    TauCeti.jacobiMatrixAt (effectiveChannelPoly ℚ 5 (canonicalInterfSet 5)) v_k5_rat
+    TauCeti.jacobiMatrixAt (effectiveChannelPoly ℚ 5 (canonicalInterfSet 5)) vK5Rat
       (k5CoeffEquiv (Sum.inl g)) (k5SelectedCol (Sum.inr c))
   let Bu : Matrix K5GroupIdx K5GroupIdx ℚ := Matrix.of fun g c ↦
-    TauCeti.jacobiMatrixAt (effectiveChannelPoly ℚ 5 (canonicalInterfSet 5)) v_k5_rat
+    TauCeti.jacobiMatrixAt (effectiveChannelPoly ℚ 5 (canonicalInterfSet 5)) vK5Rat
       (k5CoeffEquiv (Sum.inr g)) (k5SelectedCol (Sum.inr c))
   rw [k5Rat_submatrix_eq_fromBlocks]
   have hDs_det : Ds.det ≠ 0 := by
     rw [Matrix.det_diagonal]
     exact Finset.prod_ne_zero_iff.mpr fun g _ ↦ k5_rat_pivots_ne_zero g
   let DsInv : Matrix K5GroupIdx K5GroupIdx ℚ := Matrix.diagonal fun g ↦
-    (k5MinorEval v_k5_rat g 4 (k5Four_ne_txFirst g) (k5Four_ne_txSecond g))⁻¹
+    (k5MinorEval vK5Rat g 4 (k5Four_ne_txFirst g) (k5Four_ne_txSecond g))⁻¹
   have hDs_inv : DsInv * Ds = 1 := by
     ext i j
     simp only [Ds, DsInv, Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply, Matrix.one_apply]
@@ -1148,14 +1146,14 @@ private lemma det_jacobiMatrixAt_submatrix_K5_rat_ne_zero :
     · rfl
   have : Invertible Ds := invertibleOfLeftInverse Ds DsInv hDs_inv
   rw [Matrix.det_fromBlocks₁₁]
-  have hschur : Bu - Du * ⅟Ds * Bi = k5ReducedChannelBlock v_k5_rat := by
+  have hschur : Bu - Du * ⅟Ds * Bi = k5ReducedChannelBlock vK5Rat := by
     have hinv_eq : ⅟Ds = DsInv := invOf_eq_left_inv hDs_inv
     ext g c
     simp only [hinv_eq, Matrix.sub_apply, Du, DsInv, Matrix.diagonal_mul_diagonal,
       Matrix.diagonal_mul, Bi, Bu, Matrix.of_apply, k5ReducedChannelBlock, div_eq_mul_inv,
       mul_comm]
   rw [hschur]
-  let Jh := k5ReducedChannelBlock v_k5_rat
+  let Jh := k5ReducedChannelBlock vK5Rat
   let J11 : Matrix (Fin 4) (Fin 4) ℚ := Matrix.of fun i j ↦ Jh (Sum.inl i) (Sum.inl j)
   let J1b : Matrix (Fin 4) (Fin 4 ⊕ Fin 2 ⊕ Fin 2) ℚ :=
     Matrix.of fun i j ↦ Jh (Sum.inl i) (Sum.inr j)
@@ -1186,7 +1184,7 @@ private lemma det_jacobiMatrixAt_submatrix_K5_rat_ne_zero :
   have hJ44 : J44 = Matrix.of ![![0, 2 / 3], ![-(3 / 4), 0]] := by
     ext i j
     exact k5Rat_bot_blocks.2.2.2 i j
-  have hzero_bot := k5ReducedChannelBlock_zero_blocks v_k5_rat
+  have hzero_bot := k5ReducedChannelBlock_zero_blocks vK5Rat
   have hbot_eq : Jbot = Matrix.fromBlocks J22 0 0 (Matrix.fromBlocks J33 0 0 J44) := by
     ext (i | i | i) (j | j | j)
     · rfl
@@ -1230,7 +1228,7 @@ private lemma det_jacobiMatrixAt_submatrix_K5_rat_ne_zero :
     dsimp only [J11, J1b, Jb1, JbotInv, Jh]
     rw [k5Rat_J11_schur_det]
     norm_num
-  rw [show (k5ReducedChannelBlock v_k5_rat) = Jh from rfl, hJh_blocks, Matrix.det_fromBlocks₂₂]
+  rw [show (k5ReducedChannelBlock vK5Rat) = Jh from rfl, hJh_blocks, Matrix.det_fromBlocks₂₂]
   exact mul_ne_zero hDs_det (mul_ne_zero hJbot_det hJ11_det)
 
 /-- Analytical $\mathsf{K} = 5$ algebraic independence theorem: for every characteristic-zero
@@ -1250,8 +1248,8 @@ theorem algebraicIndependent_effectiveChannelPoly_K5 (R : Type*) [CommRing R] [I
     let φ : ℚ →+* F := Rat.castHom F
     have hφ_inj : Function.Injective φ := RingHom.injective φ
     have hdet_F : ((TauCeti.jacobiMatrixAt (effectiveChannelPoly F 5 (canonicalInterfSet 5))
-        (φ ∘ v_k5_rat)).submatrix k5CoeffEquiv k5SelectedCol).det ≠ 0 := by
-      rw [jacobiMatrixAt_map_effectiveChannelPoly φ 5 (canonicalInterfSet 5) v_k5_rat,
+        (φ ∘ vK5Rat)).submatrix k5CoeffEquiv k5SelectedCol).det ≠ 0 := by
+      rw [jacobiMatrixAt_map_effectiveChannelPoly φ 5 (canonicalInterfSet 5) vK5Rat,
         Matrix.submatrix_map, ← RingHom.mapMatrix_apply, ← RingHom.map_det]
       exact (map_ne_zero_iff φ hφ_inj).mpr det_jacobiMatrixAt_submatrix_K5_rat_ne_zero
     have hsurj_F := mulVec_surjective_of_submatrix_det_ne_zero k5CoeffEquiv k5SelectedCol hdet_F

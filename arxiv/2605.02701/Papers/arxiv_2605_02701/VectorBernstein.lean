@@ -10,24 +10,15 @@ module
    authors is implied. See README.md.
 -/
 
-/-
-Source paper attribution (adapted work):
-Adapted from Davide Nobile and Philipp Grohs, "Robust and Fast Training via Per-Sample Clipping",
-arXiv:2605.02701 (v1, 2026-06-23), https://arxiv.org/abs/2605.02701.
-Copyright (c) 2026 Davide Nobile, Philipp Grohs. Licensed under Creative Commons Attribution 4.0
-International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
-(legal code: https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
-per Section 5 (Disclaimer of Warranties and Limitation of Liability).
-Modification notice: this file is an AI-generated Lean 4 formalization adapted from the source
-preprint, with no endorsement by the original authors implied.
--/
-
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
-public import PaperLib.Probability.Concentration.VectorBernstein
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Real
+public import Mathlib.Probability.Independence.Basic
 
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+import PaperLib.Probability.Concentration.VectorBernstein
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Layercake
 
@@ -51,23 +42,23 @@ truncated squared excess under sub-gamma / Bernstein tail decay:
 ## Main declarations
 
 - Kohler–Lucchi vector Bernstein concentration:
-  `ProbabilityTheory.measureReal_norm_average_ge_le_exp_add_quarter`,
-  `ProbabilityTheory.measureReal_norm_average_ge_log_bound_le`.
+  `measureReal_norm_average_ge_le_exp_add_quarter`,
+  `measureReal_norm_average_ge_log_bound_le`.
 - Pinelis–Gross empirical-average excess tail and truncated squared-excess MGF bounds:
-  `ProbabilityTheory.measureReal_norm_average_sub_sqrt_ge_le_bernstein`,
-  `ProbabilityTheory.bernstein_tail_le_of_threshold`,
-  `ProbabilityTheory.integral_exp_min_sq_le_of_bernstein_tail`.
+  `measureReal_norm_average_sub_sqrt_ge_le_bernstein`,
+  `bernstein_tail_le_of_threshold`,
+  `integral_exp_min_sq_le_of_bernstein_tail`.
 
 ## Source correspondence
 
 - `neurips_2026.tex`:
-  - `\label{lem: vector berstein inequality}`:
-    `ProbabilityTheory.measureReal_norm_average_ge_le_exp_add_quarter`,
-    `ProbabilityTheory.measureReal_norm_average_ge_log_bound_le`.
+  - `Lemma A.1` (lines 495–514):
+    `measureReal_norm_average_ge_le_exp_add_quarter`,
+    `measureReal_norm_average_ge_log_bound_le`.
   - Auxiliary concentration and exponential moment bounds for high-probability convergence:
-    `ProbabilityTheory.measureReal_norm_average_sub_sqrt_ge_le_bernstein`,
-    `ProbabilityTheory.bernstein_tail_le_of_threshold`,
-    `ProbabilityTheory.integral_exp_min_sq_le_of_bernstein_tail`.
+    `measureReal_norm_average_sub_sqrt_ge_le_bernstein`,
+    `bernstein_tail_le_of_threshold`,
+    `integral_exp_min_sq_le_of_bernstein_tail`.
 
 ## Formalization Notes
 

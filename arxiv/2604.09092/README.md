@@ -105,16 +105,14 @@ the staged source directory, and `formalization.yaml` and all submodule headers 
 - **Disclaimer of Warranties**: The source preprint and this formalization are provided as-is,
   without warranties or representations of any kind (see Section 4(b) of CC0 1.0,
   <https://creativecommons.org/publicdomain/zero/1.0/legalcode>).
-- **Modifications / Adaptation Notice**: This directory (`Papers/arxiv-2604.09092/`, `README.md`,
-  `## Formalization Notes`, and `Papers/arxiv-2604.09092.lean`) is an AI-generated Lean 4 formalization adapted
+- **Modifications / Adaptation Notice**: This package (`Papers/arxiv_2604_09092/`, `README.md`, and
+  `## Formalization Notes`) is an AI-generated Lean 4 formalization adapted
   from the source preprint, translating the mathematical definitions, lemmas, main theorem, and
   concluding remark analysis into Lean 4. No endorsement by or affiliation with the original author
   is implied.
 
 ## Mathematical Scope
 
-- **Umbrella module**: [`Papers/arxiv-2604.09092.lean`](Papers/arxiv_2604_09092/)
-  (`'Papers.«arxiv-2604.09092»'`).
 - **Compiled source coverage**: Covers all definitions, intermediate lemmas, the main Banach-space
   theorem, and the concluding remark in `Contrexample-engl.tex`
   (lines 1–440 up to `\end{document}`):
@@ -163,7 +161,16 @@ the staged source directory, and `formalization.yaml` and all submodule headers 
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe module-system PaperLib Papers
-lake exe axioms --module 'Papers.«arxiv-2604.09092»'
+lake exe runLinter --no-build Papers.arxiv_2604_09092.SupportConvergence \
+  Papers.arxiv_2604_09092.GaussianSubsequence \
+  Papers.arxiv_2604_09092.GaussianConvexHull \
+  Papers.arxiv_2604_09092.UniformMomentCompactness
+lake exe module-system Papers.arxiv_2604_09092.SupportConvergence \
+  Papers.arxiv_2604_09092.GaussianSubsequence \
+  Papers.arxiv_2604_09092.GaussianConvexHull \
+  Papers.arxiv_2604_09092.UniformMomentCompactness
+lake exe axioms --module Papers.arxiv_2604_09092.SupportConvergence \
+  --module Papers.arxiv_2604_09092.GaussianSubsequence \
+  --module Papers.arxiv_2604_09092.GaussianConvexHull \
+  --module Papers.arxiv_2604_09092.UniformMomentCompactness
 ```

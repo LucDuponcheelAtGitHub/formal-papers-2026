@@ -51,15 +51,15 @@ Autonne-Takagi factorization* (`arXiv:2609.22825`).
 ## Source correspondence
 
 * `The_phi-conjugation_of_quaternionic_matrices.tex`:
-  - Section 1 (`\label{sec1}`): unit quaternion subsets $\mathbb{S}^3, \mathbb{S}, \mathbb{S}'$,
+  - Section 1: unit quaternion subsets $\mathbb{S}^3, \mathbb{S}, \mathbb{S}'$,
     $\phi$-conjugation and $\phi$-transpose, $\phi$-similarity and unitary $\phi$-congruence,
-    `\label{264141}`, right and left $\phi$-eigenvalues and properties (1)–(3), $\phi$-conjugate
+    Lemma 1.4, right and left $\phi$-eigenvalues and properties (1)–(3), $\phi$-conjugate
     normality, $\phi$-Hermitian and skew $\phi$-Hermitian matrices, and Remark 1.8.
   - Section 3, Lemma 3.1 (seven algebraic identities for $\overline{A}^{\phi}$ and $A^{*\phi}$).
   - Section 4, $\phi$-HSH decomposition $A = S + K$.
 -/
 
-@[expose] public section
+public section
 
 open scoped Quaternion Matrix
 
@@ -70,12 +70,13 @@ namespace Papers.arxiv_2609_22825
 section UnitQuaternions
 
 /-- The unit quaternion sphere $\mathbb{S}^3 = \{ \phi \in \mathbb{H} \mid |\phi|^2 = 1 \}$. -/
+@[expose, nolint defsWithUnderscore]
 def unitQuaternions : Set ℍ[ℝ] :=
   {φ : ℍ[ℝ] | Quaternion.normSq φ = 1}
 
 /-- Defining formula for `unitQuaternions`. -/
 theorem unitQuaternions_def :
-    unitQuaternions = {φ : ℍ[ℝ] | Quaternion.normSq φ = 1} := rfl
+    unitQuaternions = {φ : ℍ[ℝ] | Quaternion.normSq φ = 1} := by rfl
 
 @[simp, grind =]
 theorem mem_unitQuaternions_iff {φ : ℍ[ℝ]} :
@@ -127,12 +128,13 @@ theorem inv_eq_star_of_mem_unitQuaternions {φ : ℍ[ℝ]} (hφ : φ ∈ unitQua
 
 /-- The pure-imaginary unit quaternion sphere
 $\mathbb{S} = \{ \phi \in \mathbb{H} \mid |\phi|^2 = 1,\, \mathrm{Re}(\phi) = 0 \}$. -/
+@[expose, nolint defsWithUnderscore]
 def pureUnitQuaternions : Set ℍ[ℝ] :=
   {φ : ℍ[ℝ] | Quaternion.normSq φ = 1 ∧ φ.re = 0}
 
 /-- Defining formula for `pureUnitQuaternions`. -/
 theorem pureUnitQuaternions_def :
-    pureUnitQuaternions = {φ : ℍ[ℝ] | Quaternion.normSq φ = 1 ∧ φ.re = 0} := rfl
+    pureUnitQuaternions = {φ : ℍ[ℝ] | Quaternion.normSq φ = 1 ∧ φ.re = 0} := by rfl
 
 @[simp, grind =]
 theorem mem_pureUnitQuaternions_iff {φ : ℍ[ℝ]} :
@@ -157,13 +159,14 @@ theorem sq_eq_neg_one_of_mem_pureUnitQuaternions {φ : ℍ[ℝ]}
 
 /-- The set $\mathbb{S}' = \mathbb{S}^3 \setminus (\mathbb{S} \cup \{\pm 1\})$ of unit
 quaternions with nonzero real part and nonzero imaginary part. -/
+@[expose, nolint defsWithUnderscore]
 def nonPureUnitQuaternions : Set ℍ[ℝ] :=
   {φ : ℍ[ℝ] | Quaternion.normSq φ = 1 ∧ φ.re ≠ 0 ∧ φ ≠ 1 ∧ φ ≠ -1}
 
 /-- Defining formula for `nonPureUnitQuaternions`. -/
 theorem nonPureUnitQuaternions_def :
     nonPureUnitQuaternions =
-      {φ : ℍ[ℝ] | Quaternion.normSq φ = 1 ∧ φ.re ≠ 0 ∧ φ ≠ 1 ∧ φ ≠ -1} := rfl
+      {φ : ℍ[ℝ] | Quaternion.normSq φ = 1 ∧ φ.re ≠ 0 ∧ φ ≠ 1 ∧ φ ≠ -1} := by rfl
 
 @[simp, grind =]
 theorem mem_nonPureUnitQuaternions_iff {φ : ℍ[ℝ]} :
@@ -190,11 +193,12 @@ end UnitQuaternions
 section PhiConjugation
 
 /-- The $\phi$-conjugation $\overline{a}^{\phi} = \overline{\phi} a \phi$ of a quaternion. -/
+@[expose, nolint defsWithUnderscore]
 def quatPhiConj (φ a : ℍ[ℝ]) : ℍ[ℝ] :=
   star φ * a * φ
 
 /-- Defining formula for `quatPhiConj`. -/
-theorem quatPhiConj_def (φ a : ℍ[ℝ]) : quatPhiConj φ a = star φ * a * φ := rfl
+theorem quatPhiConj_def (φ a : ℍ[ℝ]) : quatPhiConj φ a = star φ * a * φ := by rfl
 
 /-- Real scalars are fixed by `quatPhiConj` when `φ ∈ unitQuaternions`. -/
 @[simp]
@@ -219,58 +223,63 @@ theorem quatPhiConj_quatPhiConj_of_mem_pure {φ : ℍ[ℝ]}
     _ = a := by noncomm_ring
 
 /-- Entrywise $\phi$-conjugation $\overline{\boldsymbol{v}}^{\phi}$ of a quaternionic vector. -/
+@[expose, nolint defsWithUnderscore]
 def vecPhiConj {n : Type*} (φ : ℍ[ℝ]) (v : n → ℍ[ℝ]) : n → ℍ[ℝ] :=
   fun i ↦ quatPhiConj φ (v i)
 
 /-- Defining formula for `vecPhiConj`. -/
 theorem vecPhiConj_def {n : Type*} (φ : ℍ[ℝ]) (v : n → ℍ[ℝ]) :
-    vecPhiConj φ v = fun i ↦ quatPhiConj φ (v i) := rfl
+    vecPhiConj φ v = fun i ↦ quatPhiConj φ (v i) := by rfl
 
 @[simp, grind =]
 theorem vecPhiConj_apply {n : Type*} (φ : ℍ[ℝ]) (v : n → ℍ[ℝ]) (i : n) :
-    vecPhiConj φ v i = quatPhiConj φ (v i) := rfl
+    vecPhiConj φ v i = quatPhiConj φ (v i) := by rfl
 
 /-- The $\phi$-conjugation $\overline{A}^{\phi} = \overline{\phi} A \phi$ of a quaternionic
 matrix $A \in M_{m \times n}(\mathbb{H})$. -/
+@[expose, nolint defsWithUnderscore]
 def phiConj {m n : Type*} (φ : ℍ[ℝ]) (A : Matrix m n ℍ[ℝ]) : Matrix m n ℍ[ℝ] :=
   A.map (quatPhiConj φ)
 
 /-- Defining formula for `phiConj`. -/
 theorem phiConj_def {m n : Type*} (φ : ℍ[ℝ]) (A : Matrix m n ℍ[ℝ]) :
-    phiConj φ A = A.map (quatPhiConj φ) := rfl
+    phiConj φ A = A.map (quatPhiConj φ) := by rfl
 
 @[simp, grind =]
 theorem phiConj_apply {m n : Type*} (φ : ℍ[ℝ]) (A : Matrix m n ℍ[ℝ]) (i : m) (j : n) :
-    phiConj φ A i j = star φ * A i j * φ := rfl
+    phiConj φ A i j = star φ * A i j * φ := by rfl
 
 /-- The $\phi$-transpose (or $\phi$-conjugate transpose) $A^{*\phi} = \overline{A^*}^{\phi}$ of a
 quaternionic matrix $A \in M_{m \times n}(\mathbb{H})$. -/
+@[expose, nolint defsWithUnderscore]
 def phiConjTranspose {m n : Type*} (φ : ℍ[ℝ]) (A : Matrix m n ℍ[ℝ]) : Matrix n m ℍ[ℝ] :=
   phiConj φ Aᴴ
 
 /-- Defining formula for `phiConjTranspose`. -/
 theorem phiConjTranspose_def {m n : Type*} (φ : ℍ[ℝ]) (A : Matrix m n ℍ[ℝ]) :
-    phiConjTranspose φ A = phiConj φ Aᴴ := rfl
+    phiConjTranspose φ A = phiConj φ Aᴴ := by rfl
 
 @[simp, grind =]
 theorem phiConjTranspose_apply {m n : Type*} (φ : ℍ[ℝ]) (A : Matrix m n ℍ[ℝ]) (i : n) (j : m) :
-    phiConjTranspose φ A i j = star φ * star (A j i) * φ := rfl
+    phiConjTranspose φ A i j = star φ * star (A j i) * φ := by rfl
 
 /-- Right-scaling a matrix entrywise by a quaternion `q`: `(A * q) i j = A i j * q`. -/
+@[expose, nolint defsWithUnderscore]
 def rightScalarMul {m n : Type*} (A : Matrix m n ℍ[ℝ]) (q : ℍ[ℝ]) : Matrix m n ℍ[ℝ] :=
   A.map (· * q)
 
 /-- Left-scaling a matrix entrywise by a quaternion `q`: `(q * A) i j = q * A i j`. -/
+@[expose, nolint defsWithUnderscore]
 def leftScalarMul {m n : Type*} (q : ℍ[ℝ]) (A : Matrix m n ℍ[ℝ]) : Matrix m n ℍ[ℝ] :=
   A.map (q * ·)
 
 @[simp, grind =]
 theorem rightScalarMul_apply {m n : Type*} (A : Matrix m n ℍ[ℝ]) (q : ℍ[ℝ]) (i : m) (j : n) :
-    rightScalarMul A q i j = A i j * q := rfl
+    rightScalarMul A q i j = A i j * q := by rfl
 
 @[simp, grind =]
 theorem leftScalarMul_apply {m n : Type*} (q : ℍ[ℝ]) (A : Matrix m n ℍ[ℝ]) (i : m) (j : n) :
-    leftScalarMul q A i j = q * A i j := rfl
+    leftScalarMul q A i j = q * A i j := by rfl
 
 /-- `phiConj φ A` agrees with `leftScalarMul (star φ) (rightScalarMul A φ)`. -/
 theorem phiConj_eq_left_rightScalarMul {m n : Type*} (φ : ℍ[ℝ]) (A : Matrix m n ℍ[ℝ]) :
@@ -468,22 +477,26 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- Two quaternionic matrices $A, B \in M_n(\mathbb{H})$ are similar ($A \sim B$) if there exist
 mutually inverse matrices $P, Q$ with $P A Q = B$. -/
+@[expose, nolint defsWithUnderscore]
 def AreQuatSimilar (A B : Matrix n n ℍ[ℝ]) : Prop :=
   ∃ P Q : Matrix n n ℍ[ℝ], P * Q = 1 ∧ Q * P = 1 ∧ P * A * Q = B
 
 /-- Two quaternionic matrices $A, B \in M_n(\mathbb{H})$ are unitarily equivalent ($A \sim_u B$) if
 there exists a unitary matrix $U \in \mathrm{U}_n(\mathbb{H})$ with $U A U^* = B$. -/
+@[expose, nolint defsWithUnderscore]
 def AreUnitaryEquiv (A B : Matrix n n ℍ[ℝ]) : Prop :=
   ∃ U : Matrix n n ℍ[ℝ], U ∈ unitary (Matrix n n ℍ[ℝ]) ∧ U * A * Uᴴ = B
 
 /-- Two quaternionic matrices $A, B \in M_n(\mathbb{H})$ are $\phi$-similar ($A \sim_{\phi} B$) if
 there exist mutually inverse matrices $P, Q$ with $P A \overline{Q}^{\phi} = B$. -/
+@[expose, nolint defsWithUnderscore]
 def ArePhiSimilar (φ : ℍ[ℝ]) (A B : Matrix n n ℍ[ℝ]) : Prop :=
   ∃ P Q : Matrix n n ℍ[ℝ], P * Q = 1 ∧ Q * P = 1 ∧ P * A * phiConj φ Q = B
 
 /-- Two quaternionic matrices $A, B \in M_n(\mathbb{H})$ are unitarily $\phi$-congruent
 ($A \sim_{\phi-u} B$) if there exists a unitary matrix $U \in \mathrm{U}_n(\mathbb{H})$ with
 $U A U^{*\phi} = B$. -/
+@[expose, nolint defsWithUnderscore]
 def AreUnitaryPhiCongruent (φ : ℍ[ℝ]) (A B : Matrix n n ℍ[ℝ]) : Prop :=
   ∃ U : Matrix n n ℍ[ℝ], U ∈ unitary (Matrix n n ℍ[ℝ]) ∧ U * A * phiConjTranspose φ U = B
 
@@ -529,7 +542,7 @@ theorem mul_phiConjTranspose_eq_rightScalarMul {φ : ℍ[ℝ]}
     _ = U i k * (A k l * star φ) * Uᴴ l j := by
       rw [mul_star_self_of_mem_unitQuaternions hφ, mul_one]
 
-/-- Lemma 1.4 (`\label{264141}`): for `φ ∈ unitQuaternions`, $A \sim_{\phi-u} B$ if and only if
+/-- Lemma 1.4: for `φ ∈ unitQuaternions`, $A \sim_{\phi-u} B$ if and only if
 $A \overline{\phi} \sim_u B \overline{\phi}$. -/
 theorem areUnitaryPhiCongruent_iff_rightScalarMul_star {φ : ℍ[ℝ]} (hφ : φ ∈ unitQuaternions)
     (A B : Matrix n n ℍ[ℝ]) :
@@ -606,6 +619,7 @@ section PhiEigenvalues
 
 /-- Right $\phi$-eigenpair predicate: `v ≠ 0` and
 $A \overline{\boldsymbol{v}}^{\phi} = \boldsymbol{v} \lambda$. -/
+@[expose, nolint defsWithUnderscore]
 def IsRightPhiEigenpair {n : Type*} [Fintype n] (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ])
     (v : n → ℍ[ℝ]) (lam : ℍ[ℝ]) : Prop :=
   v ≠ 0 ∧ A *ᵥ vecPhiConj φ v = fun i ↦ v i * lam
@@ -613,7 +627,7 @@ def IsRightPhiEigenpair {n : Type*} [Fintype n] (φ : ℍ[ℝ]) (A : Matrix n n 
 /-- Defining formula for `IsRightPhiEigenpair`. -/
 theorem isRightPhiEigenpair_def {n : Type*} [Fintype n] (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ])
     (v : n → ℍ[ℝ]) (lam : ℍ[ℝ]) :
-    IsRightPhiEigenpair φ A v lam = (v ≠ 0 ∧ A *ᵥ vecPhiConj φ v = fun i ↦ v i * lam) := rfl
+    IsRightPhiEigenpair φ A v lam = (v ≠ 0 ∧ A *ᵥ vecPhiConj φ v = fun i ↦ v i * lam) := by rfl
 
 @[simp, grind =]
 theorem isRightPhiEigenpair_iff {n : Type*} [Fintype n] (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ])
@@ -621,12 +635,14 @@ theorem isRightPhiEigenpair_iff {n : Type*} [Fintype n] (φ : ℍ[ℝ]) (A : Mat
     IsRightPhiEigenpair φ A v lam ↔ v ≠ 0 ∧ A *ᵥ vecPhiConj φ v = fun i ↦ v i * lam := Iff.rfl
 
 /-- The set of right $\phi$-eigenvalues of $A \in M_n(\mathbb{H})$. -/
-def rightPhiEigenvalues {n : Type*} [Fintype n] (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) : Set ℍ[ℝ] :=
+@[expose, nolint defsWithUnderscore]
+def rightPhiEigenvalues {n : Type*} [Fintype n] (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) :
+    Set ℍ[ℝ] :=
   {lam : ℍ[ℝ] | ∃ v : n → ℍ[ℝ], IsRightPhiEigenpair φ A v lam}
 
 /-- Defining formula for `rightPhiEigenvalues`. -/
 theorem rightPhiEigenvalues_def {n : Type*} [Fintype n] (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) :
-    rightPhiEigenvalues φ A = {lam : ℍ[ℝ] | ∃ v : n → ℍ[ℝ], IsRightPhiEigenpair φ A v lam} := rfl
+    rightPhiEigenvalues φ A = {lam : ℍ[ℝ] | ∃ v : n → ℍ[ℝ], IsRightPhiEigenpair φ A v lam} := by rfl
 
 @[simp, grind =]
 theorem mem_rightPhiEigenvalues_iff {n : Type*} [Fintype n] (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ])
@@ -635,12 +651,15 @@ theorem mem_rightPhiEigenvalues_iff {n : Type*} [Fintype n] (φ : ℍ[ℝ]) (A :
 
 /-- Left $\phi$-eigenpair predicate: `v ≠ 0` and
 $A \overline{\boldsymbol{v}}^{\phi} = \lambda \boldsymbol{v}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsLeftPhiEigenpair {n : Type*} [Fintype n] (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ])
     (v : n → ℍ[ℝ]) (lam : ℍ[ℝ]) : Prop :=
   v ≠ 0 ∧ A *ᵥ vecPhiConj φ v = fun i ↦ lam * v i
 
 /-- The set of left $\phi$-eigenvalues of $A \in M_n(\mathbb{H})$. -/
-def leftPhiEigenvalues {n : Type*} [Fintype n] (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) : Set ℍ[ℝ] :=
+@[expose, nolint defsWithUnderscore]
+def leftPhiEigenvalues {n : Type*} [Fintype n] (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) :
+    Set ℍ[ℝ] :=
   {lam : ℍ[ℝ] | ∃ v : n → ℍ[ℝ], IsLeftPhiEigenpair φ A v lam}
 
 /-- Section 1, Property (1)–(2): right $\phi$-eigenvalues are $\phi$-similarity invariants. -/
@@ -813,24 +832,27 @@ section PhiHermitianAndNormal
 
 /-- A square quaternionic matrix $A \in M_n(\mathbb{H})$ is $\phi$-conjugate normal if
 $\overline{A^* A}^{\phi} = A A^*$. -/
-def IsPhiConjugateNormal {n : Type*} [Fintype n] (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsPhiConjugateNormal {n : Type*} [Fintype n] (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) :
+    Prop :=
   phiConj φ (Aᴴ * A) = A * Aᴴ
 
 /-- Defining formula for `IsPhiConjugateNormal`. -/
 theorem isPhiConjugateNormal_def {n : Type*} [Fintype n] (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) :
-    IsPhiConjugateNormal φ A = (phiConj φ (Aᴴ * A) = A * Aᴴ) := rfl
+    IsPhiConjugateNormal φ A = (phiConj φ (Aᴴ * A) = A * Aᴴ) := by rfl
 
 @[simp, grind =]
 theorem isPhiConjugateNormal_iff {n : Type*} [Fintype n] (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) :
     IsPhiConjugateNormal φ A ↔ phiConj φ (Aᴴ * A) = A * Aᴴ := Iff.rfl
 
 /-- A square quaternionic matrix $A \in M_n(\mathbb{H})$ is $\phi$-Hermitian if $A = A^{*\phi}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsPhiHermitian {n : Type*} (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) : Prop :=
   A = phiConjTranspose φ A
 
 /-- Defining formula for `IsPhiHermitian`. -/
 theorem isPhiHermitian_def {n : Type*} (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) :
-    IsPhiHermitian φ A = (A = phiConjTranspose φ A) := rfl
+    IsPhiHermitian φ A = (A = phiConjTranspose φ A) := by rfl
 
 @[simp, grind =]
 theorem isPhiHermitian_iff {n : Type*} (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) :
@@ -838,12 +860,13 @@ theorem isPhiHermitian_iff {n : Type*} (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ])
 
 /-- A square quaternionic matrix $A \in M_n(\mathbb{H})$ is skew $\phi$-Hermitian if
 $A = -A^{*\phi}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSkewPhiHermitian {n : Type*} (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) : Prop :=
   A = -phiConjTranspose φ A
 
 /-- Defining formula for `IsSkewPhiHermitian`. -/
 theorem isSkewPhiHermitian_def {n : Type*} (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) :
-    IsSkewPhiHermitian φ A = (A = -phiConjTranspose φ A) := rfl
+    IsSkewPhiHermitian φ A = (A = -phiConjTranspose φ A) := by rfl
 
 @[simp, grind =]
 theorem isSkewPhiHermitian_iff {n : Type*} (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) :
@@ -907,23 +930,25 @@ theorem IsSkewPhiHermitian.isPhiConjugateNormal {n : Type*} [Fintype n] {φ : �
   rw [h1, h2, neg_mul_neg]
 
 /-- The $\phi$-Hermitian part $S = \frac{1}{2}(A + A^{*\phi})$ in the $\phi$-HSH decomposition. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def phiHermitianPart {n : Type*} (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) :
     Matrix n n ℍ[ℝ] :=
   ((2 : ℝ)⁻¹ : ℝ) • (A + phiConjTranspose φ A)
 
 /-- Defining formula for `phiHermitianPart`. -/
 theorem phiHermitianPart_def {n : Type*} (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) :
-    phiHermitianPart φ A = ((2 : ℝ)⁻¹ : ℝ) • (A + phiConjTranspose φ A) := rfl
+    phiHermitianPart φ A = ((2 : ℝ)⁻¹ : ℝ) • (A + phiConjTranspose φ A) := by rfl
 
 /-- The skew $\phi$-Hermitian part $K = \frac{1}{2}(A - A^{*\phi})$ in the $\phi$-HSH
 decomposition. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def skewPhiHermitianPart {n : Type*} (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) :
     Matrix n n ℍ[ℝ] :=
   ((2 : ℝ)⁻¹ : ℝ) • (A - phiConjTranspose φ A)
 
 /-- Defining formula for `skewPhiHermitianPart`. -/
 theorem skewPhiHermitianPart_def {n : Type*} (φ : ℍ[ℝ]) (A : Matrix n n ℍ[ℝ]) :
-    skewPhiHermitianPart φ A = ((2 : ℝ)⁻¹ : ℝ) • (A - phiConjTranspose φ A) := rfl
+    skewPhiHermitianPart φ A = ((2 : ℝ)⁻¹ : ℝ) • (A - phiConjTranspose φ A) := by rfl
 
 /-- Real scalar multiplication commutes with `phiConjTranspose`. -/
 theorem phiConjTranspose_smul {m n : Type*} (φ : ℍ[ℝ]) (r : ℝ) (A : Matrix m n ℍ[ℝ]) :

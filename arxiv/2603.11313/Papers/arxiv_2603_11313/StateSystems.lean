@@ -31,30 +31,32 @@ $\alpha \to \infty$ limits under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.11313».closedRectDomain_eq_union`, `disjoint_gamma1_gamma2`,
+* `Papers.arxiv_2603_11313.closedRectDomain_eq_union`, `disjoint_gamma1_gamma2`,
   `disjoint_rectDomain_boundaries`, `gamma1_inter_gamma3`, `gamma2_inter_gamma3`: geometry of
   $\Omega$, $\overline{\Omega}$, and $\Gamma_1, \Gamma_2, \Gamma_3$.
-* `Papers.«arxiv-2603.11313».exactState_satisfies_pde_bc`, `exactRobinState_satisfies_pde_bc`,
+* `Papers.arxiv_2603_11313.exactState_satisfies_pde_bc`, `exactRobinState_satisfies_pde_bc`,
   `tendsto_exactRobinState_atTop`: verification of $(S)$, $(S_\alpha)$, and $u_\alpha \to u$.
-* `Papers.«arxiv-2603.11313».dirichletMatrix_mul_inv`, `dirichletMatrixInv_mul`,
+* `Papers.arxiv_2603_11313.dirichletMatrix_mul_inv`, `dirichletMatrixInv_mul`,
   `robinMatrix_mul_inv`, `robinMatrixInv_mul`, `dirichletMatrix_mulVec_eq_iff`,
   `robinMatrix_mulVec_eq_iff`: invertibility of $A, A_\alpha$ and unique nodal solutions.
-* `Papers.«arxiv-2603.11313».c1`, `c1Tilde`, `c1Robin`, `exactState_sub_discreteState_gridNode`,
+* `Papers.arxiv_2603_11313.c1`, `c1Tilde`, `c1Robin`, `exactState_sub_discreteState_gridNode`,
   `hNorm_exactState_sub_discreteState_le`, `hNorm_partialX_exactState_sub_discreteState`,
   `hNorm_exactRobinState_sub_discreteRobinState_le`, `tendsto_c1Robin_atTop`: nodal comparisons,
   first-order $L^2(\Omega)$ error bounds, and $C_{1\alpha} \to C_1$ as $\alpha \to \infty$.
 
 ## Source correspondence
 
-* `arXiv:2603.11313v1`, Section 1 (`\label{intro}`): Equations `\label{ec 1.1}`–`\label{ec 1.3}`.
-* `arXiv:2603.11313v1`, Section 2 (`\label{sec2}`): Equations
-  `\label{Def: u y ualpha}`–`\label{ec 2.3}`, `\label{Cota u uh}`,
-  `\label{lema convergencia uhalpha a ualpha}`.
+* `arXiv:2603.11313v1`, Section 1: Equations (1)–(3).
+* `arXiv:2603.11313v1`, Section 2: Equations (13)–(27), Lemma 1, and Lemma 2.
 
 ## Formalization notes
 
-See `README.md#formalization-notes` (`robinMatrixInv` encodes the true inverse satisfying
-$A_\alpha A_\alpha^{-1} = I$, correcting the row-3 last-column sign print in Section 2).
+See `README.md#formalization-notes`:
+* `robinMatrixInv` encodes the true inverse satisfying $A_\alpha A_\alpha^{-1} = I$, correcting
+  the row-3 last-column sign print `-(1 + 2\alpha h)` in Section 2 (`robinMatrixInvStated` is
+  refuted at $n = 3$, $\alpha = 1$, $h = 1$ in `not_robinMatrix_mul_robinMatrixInvStated`).
+* `dirichletMatrix_mulVec_eq_iff` explicitly assumes `2 ≤ n`, which is implicitly required by the
+  tridiagonal system $(A, T^h)$ in Section 2 so that the first and last rows are distinct.
 -/
 
 public section
@@ -342,6 +344,34 @@ theorem robinMatrixInv_mul {n : ℕ} {α h : ℝ} (hn : 0 < n) (hα : α ≠ 0) 
     robinMatrixInv n α h * robinMatrix n α h = 1 :=
   mul_eq_one_comm.mp (robinMatrix_mul_inv hn hα hh)
 
+/-- Literal displayed matrix $A_\alpha^{-1,\mathrm{stated}}$ from Section 2, which prints a minus
+sign `-(1 + 2\alpha h)` in row 3 (`r.1 = 2`), last column (`c.1 = n`). -/
+@[nolint defsWithUnderscore]
+noncomputable def robinMatrixInvStated (n : ℕ) (α h : ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
+  Matrix.of fun r c ↦
+    (1 / (α * h)) *
+      if c.1 = n then
+        if r.1 = 2 then -(1 + 2 * α * h) else 1 + (r.1 : ℝ) * α * h
+      else -(1 + ((min r.1 c.1 : ℕ) : ℝ) * α * h)
+
+theorem robinMatrixInvStated_apply (n : ℕ) (α h : ℝ) (r c : Fin (n + 1)) :
+    robinMatrixInvStated n α h r c =
+      (1 / (α * h)) *
+        if c.1 = n then
+          if r.1 = 2 then -(1 + 2 * α * h) else 1 + (r.1 : ℝ) * α * h
+        else -(1 + ((min r.1 c.1 : ℕ) : ℝ) * α * h) := by rfl
+
+/-- Counterexample at $n = 3$, $\alpha = 1$, $h = 1$ showing that the literal displayed matrix
+`robinMatrixInvStated` with `-(1 + 2\alpha h)` in row 3, last column is not a right inverse of
+`robinMatrix`. -/
+theorem not_robinMatrix_mul_robinMatrixInvStated :
+    robinMatrix 3 1 1 * robinMatrixInvStated 3 1 1 ≠ 1 := by
+  intro h
+  have h23 := congr_arg (fun M : Matrix (Fin 4) (Fin 4) ℝ ↦ M 2 3) h
+  rw [Matrix.mul_apply, Fin.sum_univ_four, Matrix.one_apply] at h23
+  simp only [robinMatrix_apply, robinMatrixInvStated_apply] at h23
+  norm_num at h23
+
 private theorem mulVec_eq_iff_of_left_inv {m : ℕ} {A AInv : Matrix (Fin m) (Fin m) ℝ}
     (hinv : AInv * A = 1) {v vSol rhs : Fin m → ℝ} (hSol : A.mulVec vSol = rhs) :
     A.mulVec v = rhs ↔ v = vSol := by
@@ -454,11 +484,13 @@ theorem tendsto_discreteRobinState_atTop (x₀ : ℝ) (n : ℕ) (g q b : ℝ) (p
 /-! ### First-order convergence bounds for $(S^h)$ and $(S_\alpha^h)$ -/
 
 /-- Error constant $C_1 = x_0 |g| \sqrt{\frac{2}{15} x_0 y_0}$ for $\|u - u^h\|_H$. -/
+@[nolint defsWithUnderscore]
 noncomputable def c1 (x₀ y₀ g : ℝ) : ℝ := x₀ * |g| * Real.sqrt ((2 / 15) * x₀ * y₀)
 /-- Unfolding equation for `c1`. -/
 theorem c1_def (x₀ y₀ g : ℝ) : c1 x₀ y₀ g = x₀ * |g| * Real.sqrt ((2 / 15) * x₀ * y₀) := by rfl
 
 /-- Derivative error constant $\widetilde{C}_1 = |g| \sqrt{\frac{1}{3} x_0 y_0}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def c1Tilde (x₀ y₀ g : ℝ) : ℝ := |g| * Real.sqrt ((1 / 3) * x₀ * y₀)
 /-- Unfolding equation for `c1Tilde`. -/
 theorem c1Tilde_def (x₀ y₀ g : ℝ) : c1Tilde x₀ y₀ g = |g| * Real.sqrt ((1 / 3) * x₀ * y₀) := by rfl
@@ -466,7 +498,7 @@ theorem c1Tilde_def (x₀ y₀ g : ℝ) : c1Tilde x₀ y₀ g = |g| * Real.sqrt 
 /-- Error constant
 $C_{1\alpha} = |g| x_0 \sqrt{x_0 y_0 \left(\frac{2}{15} + \frac{2}{3 \alpha x_0} +
 \frac{1}{\alpha^2 x_0^2}\right)}$ for $\|u_\alpha - u_\alpha^h\|_H$. -/
-noncomputable def c1Robin (x₀ y₀ α g : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c1Robin (x₀ y₀ α g : ℝ) : ℝ :=
   |g| * x₀ * Real.sqrt (x₀ * y₀ * (2 / 15 + (2 / 3) * (1 / (α * x₀)) + 1 / (α ^ 2 * x₀ ^ 2)))
 /-- Unfolding equation for `c1Robin`. -/
 theorem c1Robin_def (x₀ y₀ α g : ℝ) : c1Robin x₀ y₀ α g = |g| * x₀ *

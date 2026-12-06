@@ -25,8 +25,8 @@ by PDEs with observable and unobservable disturbances* (`arXiv:2605.19992v1`).
 
 * `step1_decoupledW_weighted_bound`, `step1_decoupledW_iss_bound`,
   `step1_observer_qHat_weighted_bound`, `step2_auxV_weighted_bound`, `step2_auxV_iss_bound`,
-  `step3_ref_weighted_bound`, `step3_ref_iss_bound` (Section 5.4, Eqs. (2), (18), (42)–(48))
-* `theorem_3_4_closed_loop_iss` (Theorem 3.4, Eq. (15)),
+  `step3_ref_weighted_bound`, `step3_ref_iss_bound` (Section 5.4, Eqs. (2), (31), (62)–(68))
+* `theorem_3_4_closed_loop_iss` (Theorem 3.4, Eq. (17)),
   `theorem_3_4_exp_decay_of_zero_inputs` (Remark at line 601 of `MAS_arxive_0515.tex`)
 
 ## Formalization Notes
@@ -34,7 +34,7 @@ by PDEs with observable and unobservable disturbances* (`arXiv:2605.19992v1`).
 None in this module (see `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -82,7 +82,7 @@ private lemma normC0T_eq_zero_of_eq_zero {d : ℝ → ℝ} {T : ℝ} (hT : 0 ≤
 /-! ### Section 2: Subsystem weighted and ISS bounds (Steps 1–3 of Section 5.4) -/
 
 /-- Weighted bound for the decoupled state $w^{(i)} = u^{(i)} - v^{(i)}$ (Section 5.4,
-Step 1, Equation (42)). -/
+Step 1, Equation (62)). -/
 theorem step1_decoupledW_weighted_bound {N : ℕ} [NeZero N] (P : MASParams N)
     {u v qHat : Fin N → ℝ → ℝ → ℝ} {uRef : ℝ → ℝ → ℝ} {f : Fin N → ℝ → ℝ → ℝ}
     {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ} {u₀ v₀ qHat₀ : Fin N → ℝ → ℝ} {uRef₀ : ℝ → ℝ}
@@ -100,7 +100,7 @@ theorem step1_decoupledW_weighted_bound {N : ℕ} [NeZero N] (P : MASParams N)
       (fun s hs ↦ by rw [hw.bc_right s hs]; ring) hw.ic hσ ht
 
 /-- Input-to-state stability bound for the decoupled $w^{(i)}$-system for $t > 0$
-(Equation (18) and Remark 5.2). -/
+(Equation (31) and Remark 5.2). -/
 theorem step1_decoupledW_iss_bound {N : ℕ} [NeZero N] (P : MASParams N)
     {u v qHat : Fin N → ℝ → ℝ → ℝ} {uRef : ℝ → ℝ → ℝ} {f : Fin N → ℝ → ℝ → ℝ}
     {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ} {u₀ v₀ qHat₀ : Fin N → ℝ → ℝ} {uRef₀ : ℝ → ℝ}
@@ -117,7 +117,7 @@ theorem step1_decoupledW_iss_bound {N : ℕ} [NeZero N] (P : MASParams N)
     div_nonneg zero_le_one (sub_pos.mpr hσlam).le]
 
 /-- Weighted bound for the disturbance observer state $\hat{q}^{(i)}$ (Section 5.4,
-Step 1, Equations (44)–(45)). -/
+Step 1, Equations (64)–(65)). -/
 theorem step1_observer_qHat_weighted_bound {N : ℕ} [NeZero N] (P : MASParams N)
     {u v qHat : Fin N → ℝ → ℝ → ℝ} {uRef : ℝ → ℝ → ℝ} {f : Fin N → ℝ → ℝ → ℝ}
     {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ} {u₀ v₀ qHat₀ : Fin N → ℝ → ℝ} {uRef₀ : ℝ → ℝ}
@@ -149,7 +149,7 @@ theorem step1_observer_qHat_weighted_bound {N : ℕ} [NeZero N] (P : MASParams N
     observer_error_weighted_max_bound P hobs hfi hσ ht.1,
     mul_le_mul_of_nonneg_left hmono (div_nonneg zero_le_one (sub_pos.mpr hσ).le)]
 
-/-- Weighted bound for the auxiliary state $v^{(i)}$ (Section 5.4, Step 2, Equation (47)). -/
+/-- Weighted bound for the auxiliary state $v^{(i)}$ (Section 5.4, Step 2, Equation (67)). -/
 theorem step2_auxV_weighted_bound {N : ℕ} [NeZero N] (P : MASParams N)
     {u v qHat : Fin N → ℝ → ℝ → ℝ} {uRef : ℝ → ℝ → ℝ} {f : Fin N → ℝ → ℝ → ℝ}
     {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ} {u₀ v₀ qHat₀ : Fin N → ℝ → ℝ} {uRef₀ : ℝ → ℝ}
@@ -230,7 +230,7 @@ theorem step2_auxV_iss_bound {N : ℕ} [NeZero N] (P : MASParams N)
     div_nonneg (mul_nonneg (P.k_pos i).le (P.calC_pos (prevAgent i)).le) P.l_pos.le]
 
 /-- Weighted bound for the reference state $u^{\mathrm{ref}}$ (Section 5.4, Step 3,
-Equation (48)). -/
+Equation (68)). -/
 theorem step3_ref_weighted_bound {N : ℕ} [NeZero N] (P : MASParams N)
     {u v qHat : Fin N → ℝ → ℝ → ℝ} {uRef : ℝ → ℝ → ℝ} {f : Fin N → ℝ → ℝ → ℝ}
     {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ} {u₀ v₀ qHat₀ : Fin N → ℝ → ℝ} {uRef₀ : ℝ → ℝ}
@@ -261,7 +261,7 @@ theorem step3_ref_iss_bound {N : ℕ} [NeZero N] (P : MASParams N)
 /-! ### Section 3: Closed-loop ISS theorem and zero-input exponential decay -/
 
 /-- Closed-loop input-to-state stability in the spatial max-norm for all $t > 0$
-(Equation (15)). -/
+(Equation (17)). -/
 theorem theorem_3_4_closed_loop_iss {N : ℕ} [NeZero N] (P : MASParams N)
     {u v qHat : Fin N → ℝ → ℝ → ℝ} {uRef : ℝ → ℝ → ℝ} {f : Fin N → ℝ → ℝ → ℝ}
     {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ} {u₀ v₀ qHat₀ : Fin N → ℝ → ℝ} {uRef₀ : ℝ → ℝ}

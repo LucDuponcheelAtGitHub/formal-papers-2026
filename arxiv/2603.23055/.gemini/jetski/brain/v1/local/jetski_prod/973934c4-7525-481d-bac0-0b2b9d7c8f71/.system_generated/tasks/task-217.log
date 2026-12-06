@@ -1,0 +1,40 @@
+✔ [6892/6898] Built Papers.arxiv_2603_23055.SampleSplitting (4.7s)
+✖ [6894/6898] Building Papers.arxiv_2603_23055.InSample (5.5s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2603_23055/InSample.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2603_23055/InSample.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2603_23055/InSample.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2603_23055/InSample.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2603_23055/InSample.setup.json --json
+error: Papers/arxiv_2603_23055/InSample.lean:172:15: Type mismatch
+  dkwPValue_superuniform_of_nonneg hX hmap hindep hα.left
+has type
+  μ.real {ω | dkwPValue (fun i ↦ X i ω) Q ≤ x✝} ≤ x✝
+but is expected to have type
+  μ {ω | (fun ω ↦ dkwPValue (fun i ↦ X i ω) Q) ω ≤ x✝} ≤ ENNReal.ofReal x✝
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Real.instLE ↦ 2
+error: Papers/arxiv_2603_23055/InSample.lean:234:6: Type mismatch
+  hsuper α ⟨hα₀, hα₁⟩
+has type
+  μ.real {ω | p ω ≤ α} ≤ α
+but is expected to have type
+  μ {ω | p ω ≤ α} ≤ ENNReal.ofReal α
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Real.instLE ↦ 2
+error: Papers/arxiv_2603_23055/InSample.lean:235:6: Type mismatch
+  LE.le.trans measureReal_le_one (not_lt.mp hα₁)
+has type
+  Measure.real ?m.170 ?m.172 ≤ α
+but is expected to have type
+  μ {ω | p ω ≤ α} ≤ ENNReal.ofReal α
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Real.instLE ↦ 2
+error: Papers/arxiv_2603_23055/InSample.lean:232:10: This simp argument is unused:
+  Measure.real
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hnull]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Some required targets logged failures:
+- Papers.arxiv_2603_23055.InSample
+error: build failed

@@ -75,10 +75,10 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- Chapter 7 (`\label{ch:constCoeff}`), §§7.2–7.4 and Problems of `arXiv:2602.10926v1`:
-  `\label{exm:n1d3}` (`\label{eq:d3mult}`), `\label{exm:n1d3cont}` (`\label{eq:logA}`,
-  `\label{eq:df4exp}`, `\label{eq:df4log}`), `\label{cor:lieprops}` (i)–(iii),
-  `\label{thm:mainFrechetLieGroups}` (`\label{eq:diffDef}`), coordinate $C^m$ remark (L4019–4024),
+- Chapter 7, §§7.2–7.4 and Problems of `arXiv:2602.10926v1`:
+  Example 97 (Eq. (25)), Example 100 (Eq. (30),
+  Eq. (31), Eq. (32)), Corollary 103 (i)–(iii),
+  Theorem 104 (Eq. (33)), coordinate $C^m$ remark (L4019–4024),
   and Chapter 7 Problems 1–2 (L4031–4046).
 
 See `README.md#formalization-notes` for notes on Corollary 103 (iii).
@@ -348,6 +348,7 @@ instance instCompleteSpaceConstCoeffLieAlg (n : ℕ) :
   (instIsFrechetSpaceConstCoeffLieAlg n).completeSpace
 
 /-- Commutator Lie bracket `[A, B] = A * B - B * A` on `constCoeffLieAlg n`. -/
+@[nolint defsWithUnderscore]
 instance instBracketConstCoeffLieAlg (n : ℕ) :
     Bracket (constCoeffLieAlg n) (constCoeffLieAlg n) :=
   ⟨fun x y ↦ ⟨x.1 * y.1 - y.1 * x.1,
@@ -359,6 +360,7 @@ theorem constCoeffLieAlg_bracket_eq_zero {n : ℕ} (x y : constCoeffLieAlg n) :
   Subtype.ext (by change x.1 * y.1 - y.1 * x.1 = 0; rw [mul_comm, sub_self])
 
 /-- `constCoeffLieAlg n` is a Lie ring under the commutator bracket. -/
+@[nolint defsWithUnderscore]
 instance instLieRingConstCoeffLieAlg (n : ℕ) : LieRing (constCoeffLieAlg n) where
   add_lie _ _ _ := by simp
   lie_add _ _ _ := by simp
@@ -366,6 +368,7 @@ instance instLieRingConstCoeffLieAlg (n : ℕ) : LieRing (constCoeffLieAlg n) wh
   leibniz_lie _ _ _ := by simp
 
 /-- `constCoeffLieAlg n` is a real Lie algebra under the commutator bracket. -/
+@[nolint defsWithUnderscore]
 instance instLieAlgebraConstCoeffLieAlg (n : ℕ) : LieAlgebra ℝ (constCoeffLieAlg n) where
   lie_smul _ _ _ := by simp
 
@@ -380,6 +383,7 @@ theorem continuous_constCoeffLieAlg_lie (n : ℕ) :
 
 /-- Topological linear isomorphism between `constCoeffLieAlg n` and the sequence space
 `{α : Fin n →₀ ℕ // α ≠ 0} → ℝ` of nonzero multi-index coefficients. -/
+@[nolint defsWithUnderscore]
 def constCoeffLieAlgEquivPi (n : ℕ) :
     constCoeffLieAlg n ≃L[ℝ] ({α : Fin n →₀ ℕ // α ≠ 0} → ℝ) where
   toFun u α := MvPowerSeries.coeff α.1 u.1
@@ -435,6 +439,7 @@ theorem not_finiteDimensional_constCoeffLieAlg (n : ℕ) [NeZero n] :
 
 /-- Compatible metric space structure on `constCoeffLieAlg n` induced from the countable product
 metric on `(Fin n →₀ ℕ) → ℝ`, agreeing definitionally with the subspace uniformity. -/
+@[nolint defsWithUnderscore]
 instance instMetricSpaceConstCoeffLieAlg (n : ℕ) : MetricSpace (constCoeffLieAlg n) :=
   let _ : MetricSpace ((Fin n →₀ ℕ) → ℝ) := PiCountable.metricSpace
   IsUniformEmbedding.comapMetricSpace
@@ -444,6 +449,7 @@ instance instMetricSpaceConstCoeffLieAlg (n : ℕ) : MetricSpace (constCoeffLieA
 /-- Compatible metric space structure on `ConstCoeffGroup n` induced from the countable product
 metric on `(Fin n →₀ ℕ) → ℝ`, agreeing definitionally with `instTopologicalSpaceConstCoeffGroup`.
 -/
+@[nolint defsWithUnderscore]
 instance instMetricSpaceConstCoeffGroup (n : ℕ) : MetricSpace (ConstCoeffGroup n) :=
   let _ : MetricSpace ((Fin n →₀ ℕ) → ℝ) := PiCountable.metricSpace
   Topology.IsEmbedding.comapMetricSpace
@@ -459,6 +465,7 @@ section SmoothOperationsAndCharts
 
 /-- Global affine coordinate homeomorphism `ConstCoeffGroup n ≃ₜ constCoeffLieAlg n` sending
 `A ↦ A.val - 1` with inverse `u ↦ 1 + u`. -/
+@[nolint defsWithUnderscore]
 def constCoeffGroupSubOneHomeomorph (n : ℕ) :
     ConstCoeffGroup n ≃ₜ constCoeffLieAlg n where
   toFun A := ⟨A.val - 1, by
@@ -488,7 +495,7 @@ theorem constCoeffGroupSubOneHomeomorph_one (n : ℕ) :
 
 /-- Global smooth Fréchet manifold `ChartedSpace` on `ConstCoeffGroup n` modeled on
 `constCoeffLieAlg n` via `constCoeffGroupSubOneHomeomorph`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def constCoeffGroupManifold (n : ℕ) :
     ChartedSpace (constCoeffLieAlg n) (ConstCoeffGroup n) :=
   chartedSpaceOfGlobalHomeomorph (constCoeffGroupSubOneHomeomorph n)
@@ -500,12 +507,13 @@ theorem constCoeffGroupManifold_chartAt_apply {n : ℕ} (p A : ConstCoeffGroup n
 
 /-- Global logarithmic `ChartedSpace` on `ConstCoeffGroup n` via
 `(constCoeffExpHomeomorph n).symm` (`constCoeffLog`). -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def constCoeffGroupLogManifold (n : ℕ) :
     ChartedSpace (constCoeffLieAlg n) (ConstCoeffGroup n) :=
   chartedSpaceOfGlobalHomeomorph (constCoeffExpHomeomorph n).symm
 
 /-- Continuous linear functional extracting the `α`-th coefficient on `constCoeffLieAlg n`. -/
+@[nolint defsWithUnderscore]
 def constCoeffLieAlgCoeffCLM (n : ℕ) (α : Fin n →₀ ℕ) : constCoeffLieAlg n →L[ℝ] ℝ where
   toFun u := MvPowerSeries.coeff α u.1
   map_add' u v := map_add (MvPowerSeries.coeff α) u.1 v.1
@@ -639,7 +647,7 @@ theorem hasTVSDerivAt_constCoeffExp_val_smul_zero {n : ℕ} (u : constCoeffLieAl
 
 /-- Disjointness of `constCoeffLieAlg n` (`a₀ = 0`) and `constCoeffGroupSet n` (`q₀ = 1`) in
 `ConstCoeffSeries n`, witnessing that the literal signature
-$\log : \mathfrak{d}_c \to \mathfrak{D}_c$ in Corollary `\label{cor:lieprops}` (iii) is a
+$\log : \mathfrak{d}_c \to \mathfrak{D}_c$ in Corollary 103 (iii) is a
 domain/codomain swap typo for $\log : \mathfrak{D}_c \to \mathfrak{d}_c$. -/
 theorem disjoint_constCoeffLieAlg_constCoeffGroupSet (n : ℕ) :
     Disjoint (constCoeffLieAlg n : Set (ConstCoeffSeries n)) (constCoeffGroupSet n) := by
@@ -681,7 +689,7 @@ theorem smooth_id_manifold_to_logManifold (n : ℕ) :
     @FrechetLie.IsSmooth (constCoeffLieAlg n) _ _ _ (constCoeffLieAlg n) _ _ _ _
       (ConstCoeffGroup n) (ConstCoeffGroup n) _
       (constCoeffGroupManifold n) _ (constCoeffGroupLogManifold n)
-      (id : ConstCoeffGroup n → ConstCoeffGroup n) := by
+      (_root_.id : ConstCoeffGroup n → ConstCoeffGroup n) := by
   rw [constCoeffGroupManifold, constCoeffGroupLogManifold, isSmooth_ofGlobalHomeomorph_iff]
   exact isBastianiSmooth_constCoeffLog_comp_subOne_symm n
 
@@ -691,7 +699,7 @@ theorem smooth_id_logManifold_to_manifold (n : ℕ) :
     @FrechetLie.IsSmooth (constCoeffLieAlg n) _ _ _ (constCoeffLieAlg n) _ _ _ _
       (ConstCoeffGroup n) (ConstCoeffGroup n) _
       (constCoeffGroupLogManifold n) _ (constCoeffGroupManifold n)
-      (id : ConstCoeffGroup n → ConstCoeffGroup n) := by
+      (_root_.id : ConstCoeffGroup n → ConstCoeffGroup n) := by
   rw [constCoeffGroupLogManifold, constCoeffGroupManifold, isSmooth_ofGlobalHomeomorph_iff]
   exact isBastianiSmooth_subOne_comp_constCoeffExp n
 
@@ -1058,22 +1066,26 @@ section ExamplesAndProblems
 
 /-- Univariate degree-$3$ series $1 + a_1 \partial_x + a_2 \partial_x^2 + a_3 \partial_x^3$ in
 `ConstCoeffGroup 1`. -/
+@[nolint defsWithUnderscore]
 def series1d3Group (a₁ a₂ a₃ : ℝ) : ConstCoeffGroup 1 where
   val := fun α ↦ match α 0 with | 0 => 1 | 1 => a₁ | 2 => a₂ | 3 => a₃ | _ => 0
   constantCoeff_eq_one := rfl
 
 /-- Univariate degree-$3$ operator $1 + a_1 \partial_x + a_2 \partial_x^2 + a_3 \partial_x^3$ in
 `ConstCoeffGroupDeg 1 3`. -/
+@[nolint defsWithUnderscore]
 def op1d3Group (a₁ a₂ a₃ : ℝ) : ConstCoeffGroupDeg 1 3 :=
   toConstCoeffGroupDeg 1 3 (series1d3Group a₁ a₂ a₃)
 
 /-- Univariate degree-$3$ series $a_1 \partial_x + a_2 \partial_x^2 + a_3 \partial_x^3$ in
 `constCoeffLieAlg 1`. -/
+@[nolint defsWithUnderscore]
 def series1d3Lie (a₁ a₂ a₃ : ℝ) : constCoeffLieAlg 1 :=
   ⟨fun α ↦ match α 0 with | 1 => a₁ | 2 => a₂ | 3 => a₃ | _ => 0, rfl⟩
 
 /-- Univariate degree-$3$ Lie algebra operator
 $a_1 \partial_x + a_2 \partial_x^2 + a_3 \partial_x^3$ in `constCoeffLieAlgDeg 1 3`. -/
+@[nolint defsWithUnderscore]
 def op1d3Lie (a₁ a₂ a₃ : ℝ) : constCoeffLieAlgDeg 1 3 :=
   ⟨restrictDegOp 1 3 (series1d3Lie a₁ a₂ a₃).1,
     ⟨(series1d3Lie a₁ a₂ a₃).1, (series1d3Lie a₁ a₂ a₃).2, rfl⟩⟩
@@ -1159,6 +1171,7 @@ theorem exm_n1d3_inv_coeffs (a₁ a₂ a₃ : ℝ) :
   rw [← h1]; congr 1 <;> ring
 
 /-- The $4 \times 4$ upper-triangular matrix representation in $\{1, x, x^2, x^3\}$. -/
+@[nolint defsWithUnderscore]
 def matExm3 (a₁ a₂ a₃ : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of ![![1, a₁, 2 * a₂, 6 * a₃],
               ![0, 1, 2 * a₁, 6 * a₂],
@@ -1166,6 +1179,7 @@ def matExm3 (a₁ a₂ a₃ : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
               ![0, 0, 0, 1]]
 
 /-- Monomial basis $\{1, x, x^2, x^3\}$ of `mvPolyDegreeLE 1 3`. -/
+@[nolint defsWithUnderscore]
 def monoBasis1d3 : Module.Basis (Fin 4) ℝ (mvPolyDegreeLE 1 3) :=
   (MvPolynomial.basisRestrictTotalDegree (Fin 1) ℝ 3).reindex
     ⟨fun ⟨α, hα⟩ ↦ ⟨α 0, Nat.lt_succ_of_le (by

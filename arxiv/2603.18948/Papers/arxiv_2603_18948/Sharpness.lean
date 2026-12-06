@@ -28,8 +28,9 @@ fixed integer $s \ge 2$ the explicit sequence of $s$-saturated set families $\ma
 $$\lim_{n \to \infty} \frac{\min_{x \in [n]} |\mathcal{F}_n^{\Box (s - 1)}(\overline{x})|}
   {|\mathcal{F}_n^{\Box (s - 1)}|} = \frac{1}{2}.$$
 We also include explicit counterexamples demonstrating that the domain condition $s \le n + 1$
-(and $s \le 2^n$ for the cardinality bounds) is necessary in Proposition 2.4 (`claim:RelationFG`)
-and Theorems 1.1–1.3, as well as a non-vacuity witness (`exists_nontrivial_s3_witness`).
+(and $s \le 2^n$ for the cardinality bounds) is necessary in Proposition 2.4
+(`Improved_bound_on_s-saturated_families.tex:224-228`) and Theorems 1.1–1.3, as well as a
+non-vacuity witness (`exists_nontrivial_s3_witness`).
 
 ## Main declarations
 
@@ -58,8 +59,9 @@ and Theorems 1.1–1.3, as well as a non-vacuity witness (`exists_nontrivial_s3_
 
 - `Improved_bound_on_s-saturated_families.tex`
   (`arXiv:2603.18948v1`):
-  - `\label{claim:FnSaturated}`: `Papers.arxiv_2603_18948.isMatchingSaturated_sharpFamily`.
-  - `\label{prop:section-ratio-sharp}`:
+  - Claim 5.2 (`Improved_bound_on_s-saturated_families.tex:958-960`):
+    `Papers.arxiv_2603_18948.isMatchingSaturated_sharpFamily`.
+  - Proposition 5.1 (`Improved_bound_on_s-saturated_families.tex:911-924`):
     `Papers.arxiv_2603_18948.tendsto_minSectionRatioSharp`,
     `Papers.arxiv_2603_18948.tendsto_minSectionRatioSharp'`,
     `Papers.arxiv_2603_18948.exists_sharpFamily_tendsto_half`.
@@ -77,6 +79,7 @@ open Filter Topology
 
 /-- Radius parameter $r = r(s, n) := \lfloor (\lfloor n / (s - 1) \rfloor - 1) / 2 \rfloor$, so
 that $m = 2r + 1$ is the largest odd integer with $(s - 1)m \le n$. -/
+@[nolint defsWithUnderscore]
 def sharpBlockRadius (s n : ℕ) : ℕ :=
   (n / (s - 1) - 1) / 2
 
@@ -84,6 +87,7 @@ theorem sharpBlockRadius_def (s n : ℕ) :
     sharpBlockRadius s n = (n / (s - 1) - 1) / 2 := by rfl
 
 /-- Odd block length $m = m(s, n) := 2 r(s, n) + 1$. -/
+@[nolint defsWithUnderscore]
 def sharpBlockSize (s n : ℕ) : ℕ :=
   2 * sharpBlockRadius s n + 1
 
@@ -111,6 +115,7 @@ lemma sharpBlockRadius_ge_of_mul_le {s n R : ℕ} (hs : 2 ≤ s)
 
 /-- Disjoint block $I_i \subseteq \mathrm{Fin}\ n$ of size $m(s, n) = 2r + 1$ for
 $i \in \mathrm{Fin}(s - 1)$. -/
+@[nolint defsWithUnderscore]
 def sharpBlock (s n : ℕ) (i : Fin (s - 1)) : Finset (Fin n) :=
   Finset.univ.filter fun x : Fin n ↦
     i.val * sharpBlockSize s n ≤ x.val ∧ x.val < (i.val + 1) * sharpBlockSize s n
@@ -174,6 +179,7 @@ lemma sharpBlock_pairwise_disjoint (s n : ℕ) :
 /-- The sharpness family $\mathcal{F}_n \subseteq 2^{\mathrm{Fin}\ n}$ of Section 5:
 $$\mathcal{F}_n := \{A \subseteq \mathrm{Fin}\ n :
   \exists i \in \mathrm{Fin}(s - 1),\ |A \cap I_i| \ge r + 1\}.$$ -/
+@[nolint defsWithUnderscore]
 def sharpFamily (s n : ℕ) : Finset (Finset (Fin n)) :=
   Finset.univ.filter fun A : Finset (Fin n) ↦
     ∃ i : Fin (s - 1), sharpBlockRadius s n + 1 ≤ (A ∩ sharpBlock s n i).card
@@ -799,6 +805,7 @@ theorem sectionOut_sharpFamily_exact_of_mem_block {s n : ℕ}
 $$\min_{x \in \mathrm{Fin}\ n} \frac{\bigl|\mathcal{F}_n^{\Box (s - 1)}(\overline{x})\bigr|}
   {\bigl|\mathcal{F}_n^{\Box (s - 1)}\bigr|}$$
 for the sharpness sequence $\mathcal{F}_n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def minSectionRatioSharp (s n : ℕ) (hn : 0 < n) : ℝ :=
   (Finset.univ : Finset (Fin n)).inf'
     (Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hn))
@@ -1132,10 +1139,12 @@ theorem counterexample_algebraic_threshold_fin_one_three :
   norm_num at hpow ⊢
   linarith
 
-/-- Explicit boundary counterexample showing why $\emptyset \notin \mathcal{F}$ is essential in
-`IsMatchingSaturated`: on `Fin 3` with $s = 3$ ($2 \le s \le |\mathrm{Fin}\ 3| + 1$), if $\emptyset$
-is allowed in $\mathcal{F} := \{\emptyset\} \cup \{A \subseteq \mathrm{Fin}\ 3 : 0 \in A\}$,
-then $\mathcal{F}$ satisfies the distinct-set matching condition ($\nu(\mathcal{F}) < 3$ and
+/-- Explicit boundary counterexample showing why the $s$-tuple matching formulation (which
+implies $\emptyset \notin \mathcal{F}$) is essential rather than the distinct-set matching
+number `Finset.setMatchingNum` without $\emptyset \notin \mathcal{F}$: on `Fin 3` with $s = 3$
+($2 \le s \le |\mathrm{Fin}\ 3| + 1$), if $\emptyset$ is allowed in
+$\mathcal{F} := \{\emptyset\} \cup \{A \subseteq \mathrm{Fin}\ 3 : 0 \in A\}$, then $\mathcal{F}$
+satisfies the distinct-set matching condition ($\nu(\mathcal{F}) < 3$ and
 $\nu(\mathcal{F} \cup \{A\}) \ge 3$ for every $A \notin \mathcal{F}$), yet Proposition 2.3
 (`IsUpperSet`), Proposition 2.4 ($\overline{\mathcal{F}^c} = \mathcal{F}^{\Box 2}$), and
 Theorems 1.1–1.3 ($|\mathcal{F}| = 5 < \frac{16}{3}$) all fail. -/

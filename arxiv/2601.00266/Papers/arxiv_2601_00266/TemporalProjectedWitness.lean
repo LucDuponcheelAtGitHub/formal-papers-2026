@@ -20,7 +20,7 @@ import Papers.arxiv_2601_00266.TemporalProjectedWitnessBounds
 
 Continuation of `TemporalProjectedConvergence.lean` and `TemporalProjectedWitnessBounds.lean`
 providing `temporalProjected_witness` on `(Fin 2 × Fin 1000000) × Fin (10 ^ 16)` at `k = 2` for
-`arXiv:2601.00266v3` (`main_v8.tex`, Sec. III.B.2 `\label{prop:scrooge_from_temporal}` l.519–521
+`arXiv:2601.00266v3` (`main_v8.tex`, Sec. III.B.2 Proposition 1 l.519–521
 and App. D.2 l.2045–2119).
 -/
 
@@ -140,15 +140,15 @@ theorem temporalProjected_witness :
     (randomPhaseProjectedBound_def U ψ₀ 2).symm ▸ hB_lt
   have hlim_lt : Filter.limsup (fun T : ℝ ↦ T⁻¹ * ∫ t in (0 : ℝ)..T,
       traceDist (projectedMoment (Ψt t) 2) S) atTop < 1 / 8 :=
-    (temporal_projected_traceDist_limsup_le U hψ₀ (by omega : 1 ≤ 2) hNR hq hsmall).trans_lt
+    (temporal_projected_traceDist_limsup_le U hψ₀ (by omega : 1 ≤ 2) hNR hsmall).trans_lt
       (by linarith only [hB_bnd])
   have hev_avg : ∀ᶠ T : ℝ in atTop, T⁻¹ * ∫ t in (0 : ℝ)..T,
       traceDist (projectedMoment (Ψt t) 2) S ≤ 1 / 4 :=
-    (eventually_temporal_projected_traceDist_le U hψ₀ (by omega : 1 ≤ 2) hNR hq hsmall
+    (eventually_temporal_projected_traceDist_le U hψ₀ (by omega : 1 ≤ 2) hNR hsmall
       (by norm_num : (0 : ℝ) < 1 / 8)).mono fun T hT ↦ hT.trans (by linarith only [hB_bnd])
   have hev_prob : ∀ᶠ T : ℝ in atTop, T⁻¹ * (volume ({t : ℝ | (1 / 2 : ℝ) <
       traceDist (projectedMoment (Ψt t) 2) S} ∩ Set.Ioc 0 T)).toReal ≤ 1 / 2 :=
-    (eventually_temporal_projected_prob_bound U hψ₀ (by omega : 1 ≤ 2) hNR hq hsmall
+    (eventually_temporal_projected_prob_bound U hψ₀ (by omega : 1 ≤ 2) hNR hsmall
       (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (0 : ℝ) < 1 / 8)).mono fun T hT ↦
         hT.trans (by linarith only [hB_bnd])
   exact ⟨hψ₀, hNR, hq, hne_mm, hsmall, hB_lt, hlim_lt, hev_avg, hev_prob⟩

@@ -60,9 +60,10 @@ radical on a homological category* (`arXiv:2607.23105`):
   `Papers.arxiv_2607_23105.factorization_system_of_isIdempotent_radical`
 
 ## Source correspondence
-- `Factorization_system.tex` Section 4:
-  , , , ,
-  , , .
+- `Factorization_system.tex` Section 4: Lemma 4.1 (lines 379--381),
+  Proposition 4.2 (lines 398--400), Proposition 4.3 (lines 415--417),
+  Theorem 4.4 (lines 423--425), Proposition 4.7 (lines 444--446),
+  Proposition 4.8 (lines 505--507), Theorem 4.9 (lines 522--524).
 
 ## Formalization Notes
 None.
@@ -308,7 +309,7 @@ theorem mem_inverseImage_regularEpi_iff_sup_eq_top_of_isNormalMono_image
       fun h ↦ isRegularEpi_comp e (m ≫ rad.quotPi B)⟩
   rw [hiff]
   exact isRegularEpi_comp_cokernel_iff_sup_eq_top hC hm (rad.isNormalMono_μ B)
-    (rad.isColimit_quotPi B)
+    (rad.isColimitQuotPi B)
 
 end Propositions42To44
 
@@ -487,12 +488,12 @@ theorem isSemiLeftExact_iff_isIdempotent :
         rw [rad.adj_unit_app, zero_comp]
         exact rad.μ_comp_quotPi C₀
       refine ⟨⟨hw⟩, ⟨PullbackCone.IsLimit.mk _
-        (fun s ↦ (rad.isLimit_μ_quotPi C₀).lift (KernelFork.ofι s.fst (by
+        (fun s ↦ (rad.isLimitMuQuotPi C₀).lift (KernelFork.ofι s.fst (by
           have hs0 : s.snd = 0 := Limits.zero_of_target_iso_zero _ (Iso.refl 0)
           have hcond : s.fst ≫ rad.adj.unit.app C₀ = 0 := by
             rw [s.condition, hs0, zero_comp]
           exact (congrArg (s.fst ≫ ·) (rad.adj_unit_app C₀).symm).trans hcond)))
-        (fun s ↦ (rad.isLimit_μ_quotPi C₀).fac _ WalkingParallelPair.zero)
+        (fun s ↦ (rad.isLimitMuQuotPi C₀).fac _ WalkingParallelPair.zero)
         (fun s ↦ by
           rw [comp_zero]
           exact (Limits.zero_of_target_iso_zero s.snd (Iso.refl 0)).symm)
@@ -500,7 +501,7 @@ theorem isSemiLeftExact_iff_isIdempotent :
           have : Mono (rad.μ.app C₀) := rad.mono_μ C₀
           apply (cancel_mono (rad.μ.app C₀)).mp
           rw [hm₁]
-          exact ((rad.isLimit_μ_quotPi C₀).fac
+          exact ((rad.isLimitMuQuotPi C₀).fac
             (KernelFork.ofι s.fst _) WalkingParallelPair.zero).symm)⟩⟩
     have hiso : IsIso (rad.reflector.map (0 : rad.R.obj C₀ ⟶ rad.incl.obj Z)) := hsle hpb
     have hZ_zero : IsZero (rad.reflector.obj (rad.incl.obj Z)) := by
@@ -526,9 +527,9 @@ theorem isSemiLeftExact_iff_isIdempotent :
     have hpi0 : rad.quotPi (rad.R.obj C₀) = 0 := by
       rw [← Category.comp_id (rad.quotPi (rad.R.obj C₀)), hid0, comp_zero]
     let s : rad.R.obj C₀ ⟶ rad.R.obj (rad.R.obj C₀) :=
-      (rad.isLimit_μ_quotPi (rad.R.obj C₀)).lift (KernelFork.ofι (𝟙 _) (by simp [hpi0]))
+      (rad.isLimitMuQuotPi (rad.R.obj C₀)).lift (KernelFork.ofι (𝟙 _) (by simp [hpi0]))
     have hs : s ≫ rad.μ.app (rad.R.obj C₀) = 𝟙 _ :=
-      (rad.isLimit_μ_quotPi (rad.R.obj C₀)).fac _ WalkingParallelPair.zero
+      (rad.isLimitMuQuotPi (rad.R.obj C₀)).fac _ WalkingParallelPair.zero
     have : IsSplitEpi (rad.μ.app (rad.R.obj C₀)) := ⟨⟨⟨s, hs⟩⟩⟩
     have : Mono (rad.μ.app (rad.R.obj C₀)) := rad.mono_μ (rad.R.obj C₀)
     exact isIso_of_mono_of_isSplitEpi (rad.μ.app (rad.R.obj C₀))
@@ -574,7 +575,7 @@ theorem isSemiLeftExact_iff_isIdempotent :
               _ = (h ≫ g) ≫ fhom := (Category.assoc _ _ _).symm
               _ = 0 := by rw [hh, zero_comp]
           let α : B ⟶ rad.R.obj C₀ :=
-            (rad.isLimit_μ_quotPi C₀).lift (KernelFork.ofι (h ≫ f') hf'pi)
+            (rad.isLimitMuQuotPi C₀).lift (KernelFork.ofι (h ≫ f') hf'pi)
           α ≫ inv f'')
         (fun {B} h hh ↦ by
           have hf'pi : (h ≫ f') ≫ rad.quotPi C₀ = 0 := by
@@ -583,9 +584,9 @@ theorem isSemiLeftExact_iff_isIdempotent :
               _ = (h ≫ g) ≫ fhom := (Category.assoc _ _ _).symm
               _ = 0 := by rw [hh, zero_comp]
           let α : B ⟶ rad.R.obj C₀ :=
-            (rad.isLimit_μ_quotPi C₀).lift (KernelFork.ofι (h ≫ f') hf'pi)
+            (rad.isLimitMuQuotPi C₀).lift (KernelFork.ofι (h ≫ f') hf'pi)
           have hα : α ≫ rad.μ.app C₀ = h ≫ f' :=
-            (rad.isLimit_μ_quotPi C₀).fac _ WalkingParallelPair.zero
+            (rad.isLimitMuQuotPi C₀).fac _ WalkingParallelPair.zero
           apply hpb'.hom_ext
           · calc ((α ≫ inv f'') ≫ rad.μ.app A) ≫ f'
                 = α ≫ (inv f'' ≫ (f'' ≫ θ)) ≫ f' := by
@@ -604,9 +605,9 @@ theorem isSemiLeftExact_iff_isIdempotent :
               _ = (h ≫ g) ≫ fhom := (Category.assoc _ _ _).symm
               _ = 0 := by rw [hh, zero_comp]
           let α : B ⟶ rad.R.obj C₀ :=
-            (rad.isLimit_μ_quotPi C₀).lift (KernelFork.ofι (h ≫ f') hf'pi)
+            (rad.isLimitMuQuotPi C₀).lift (KernelFork.ofι (h ≫ f') hf'pi)
           have hα : α ≫ rad.μ.app C₀ = h ≫ f' :=
-            (rad.isLimit_μ_quotPi C₀).fac _ WalkingParallelPair.zero
+            (rad.isLimitMuQuotPi C₀).fac _ WalkingParallelPair.zero
           apply hpb'.hom_ext
           · symm
             calc ((α ≫ inv f'') ≫ rad.μ.app A) ≫ f'
@@ -621,10 +622,10 @@ theorem isSemiLeftExact_iff_isIdempotent :
         ((MorphismProperty.regularEpi_iff (rad.quotPi C₀)).mpr (rad.isRegularEpi_quotPi C₀))
     obtain ⟨hcok_g⟩ := regularEpi_isCokernel_of_kernel hC hker_g
     let descIso : rad.quotObj A ≅ X.obj :=
-      IsColimit.coconePointUniqueUpToIso (rad.isColimit_quotPi A) hcok_g
+      IsColimit.coconePointUniqueUpToIso (rad.isColimitQuotPi A) hcok_g
     have hdesc_hom : descIso.hom = rad.quotDesc ((rad.torsionFree_iff _).mp X.property) g := by
       apply rad.quotDesc_unique
-      exact IsColimit.comp_coconePointUniqueUpToIso_hom (rad.isColimit_quotPi A) hcok_g
+      exact IsColimit.comp_coconePointUniqueUpToIso_hom (rad.isColimitQuotPi A) hcok_g
         WalkingParallelPair.one
     have hiso_desc : IsIso (rad.quotDesc ((rad.torsionFree_iff _).mp X.property) g) := by
       rw [← hdesc_hom]
@@ -712,12 +713,12 @@ theorem mem_urlp_ullp_mono_iff_of_isIdempotent (hidem : rad.IsIdempotent) {A B :
           rw [hu₂, Category.assoc, IsIso.inv_hom_id, Category.comp_id])⟩⟩
     have : IsRegularEpi (rad.quotPi A) := rad.isRegularEpi_quotPi A
     have hrm_mono : Mono rm :=
-      mono_right_of_isPullback_left hC (rad.μ_comp_quotPi A) (rad.isLimit_μ_quotPi B)
+      mono_right_of_isPullback_left hC (rad.μ_comp_quotPi A) (rad.isLimitMuQuotPi B)
         hcomm_r hpb_left
     have : Mono (rad.reflector.map m).hom := hrm_mono
     have hIm_mono : Mono (rad.reflector.map m) := mono_of_mono_incl rad (rad.reflector.map m)
     have hpb_right : IsPullback m (rad.quotPi A) (rad.quotPi B) rm :=
-      isPullback_right_of_isIso_left hC (rad.isLimit_μ_quotPi A) (rad.isLimit_μ_quotPi B)
+      isPullback_right_of_isIso_left hC (rad.isLimitMuQuotPi A) (rad.isLimitMuQuotPi B)
         hcomm_l hcomm_r
     refine ⟨?_, hIm_mono⟩
     rw [isTrivialCovering_iff, rad.adj_unit_app, rad.adj_unit_app]

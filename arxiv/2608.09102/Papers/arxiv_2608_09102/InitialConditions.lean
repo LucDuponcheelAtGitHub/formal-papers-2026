@@ -65,7 +65,7 @@ From `draft1_simulation_v1.tex` (`arXiv:2608.09102v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_09102
 
@@ -75,6 +75,7 @@ section SmoothProfiles
 
 /-- Unit-sphere magnetization vector parameterized by polar angle `θ` and azimuthal angle `φ`:
 $(\cos \varphi \sin \theta,\, \sin \varphi \sin \theta,\, \cos \theta)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def initSmoothProfile (θ φ : ℝ) : Fin 3 → ℝ :=
   ![Real.cos φ * Real.sin θ, Real.sin φ * Real.sin θ, Real.cos θ]
 
@@ -108,6 +109,7 @@ theorem initSmoothProfile_def (θ φ : ℝ) :
 
 /-- The 1D initial profile with polar angle `0`:
 $[\cos(\cos(\pi x))\sin(0),\, \sin(\cos(\pi x))\sin(0),\, \cos(0)]^\top$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def initTrivial1D (x : ℝ) : Fin 3 → ℝ :=
   initSmoothProfile 0 (Real.cos (Real.pi * x))
 
@@ -116,6 +118,7 @@ theorem initTrivial1D_def (x : ℝ) :
 
 /-- The 2D initial profile with polar angle `0`:
 $[\cos(\cos(\pi x)\cos(\pi y))\sin(0),\, \sin(\cos(\pi x)\cos(\pi y))\sin(0),\, \cos(0)]^\top$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def initTrivial2D (x y : ℝ) : Fin 3 → ℝ :=
   initSmoothProfile 0 (Real.cos (Real.pi * x) * Real.cos (Real.pi * y))
 
@@ -126,6 +129,7 @@ theorem initTrivial2D_def (x y : ℝ) :
 /-- The 3D initial profile with polar angle `0`:
 $[\cos(\cos(\pi x)\cos(\pi y)\cos(\pi z))\sin(0),\,
   \sin(\cos(\pi x)\cos(\pi y)\cos(\pi z))\sin(0),\, \cos(0)]^\top$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def initTrivial3D (x y z : ℝ) : Fin 3 → ℝ :=
   initSmoothProfile 0 (Real.cos (Real.pi * x) * Real.cos (Real.pi * y) * Real.cos (Real.pi * z))
 
@@ -164,6 +168,7 @@ theorem dotProduct_self_initTrivial3D (x y z : ℝ) :
 /-- The 3D smooth initial C1 state with polar angle $\theta = 0.01$:
 $[\cos(\cos(\pi x)\cos(\pi y)\cos(\pi z))\sin(0.01),\,
   \sin(\cos(\pi x)\cos(\pi y)\cos(\pi z))\sin(0.01),\, \cos(0.01)]^\top$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def initC1State3D (x y z : ℝ) : Fin 3 → ℝ :=
   initSmoothProfile (1 / 100 : ℝ)
     (Real.cos (Real.pi * x) * Real.cos (Real.pi * y) * Real.cos (Real.pi * z))
@@ -200,6 +205,7 @@ section PiecewiseStates
 
 /-- S-state initial magnetization on $[0, x_{\max}]$: $(0, 1, 0)$ for $x < x_{\max}/5$ or
 $x > 4x_{\max}/5$, and $(1, 0, 0)$ for $x_{\max}/5 \le x \le 4x_{\max}/5$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def initSState (xMax x : ℝ) : Fin 3 → ℝ :=
   if x < xMax / 5 ∨ x > 4 * xMax / 5 then ![0, 1, 0] else ![1, 0, 0]
 
@@ -241,6 +247,7 @@ theorem initSState_one_right : initSState 1 (9 / 10) = ![0, 1, 0] :=
 
 /-- C-state initial magnetization on $[0, x_{\max}]$: $(0, 1, 0)$ for $x < x_{\max}/5$,
 $(0, -1, 0)$ for $x > 4x_{\max}/5$, and $(1, 0, 0)$ on $[x_{\max}/5, 4x_{\max}/5]$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def initCState (xMax x : ℝ) : Fin 3 → ℝ :=
   if x < xMax / 5 then ![0, 1, 0]
   else if x > 4 * xMax / 5 then ![0, -1, 0]
@@ -298,6 +305,7 @@ theorem initCState_one_right : initCState 1 (9 / 10) = ![0, -1, 0] :=
 /-- Flower-state initial magnetization on $[0, x_{\max}] \times [0, y_{\max}]$:
 four corner regions around $x < x_{\max}/10$ or $x > 9x_{\max}/10$ split by $y \gtrless y_{\max}/2$
 with values $(0, \pm 1, 0)$, and $(1, 0, 0)$ elsewhere. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def initFlowerState (xMax yMax x y : ℝ) : Fin 3 → ℝ :=
   if x < xMax / 10 ∧ y < yMax / 2 then ![0, 1, 0]
   else if x < xMax / 10 ∧ y > yMax / 2 then ![0, -1, 0]
@@ -404,6 +412,7 @@ section Normalization
 
 /-- Pointwise unit-sphere normalization $v \mapsto v / |v|$ on $\mathbb{R}^3$ (returning `0` at
 `v = 0`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def normalizeVec (v : Fin 3 → ℝ) : Fin 3 → ℝ :=
   (Real.sqrt (dotProduct v v))⁻¹ • v
 

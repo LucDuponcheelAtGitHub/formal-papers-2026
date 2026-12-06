@@ -46,21 +46,21 @@ Theorem 1 of Gaspard and Leonard (`arXiv:2603.27972`).
 
 ## Source correspondence
 
-- `\label{thm:finite_hit_time}` (Section 4, Parts 1–2): `waitPoolClearTime`, `nashHitTime`,
-  `nashHitMinProb`, `waitPoolDriftProcess`, `supermartingale_waitPoolDriftProcess`,
-  `lintegral_waitPoolClearTime_le`, `abqmKernel_inNashBand_ge`.
+- Section 4, Theorem 1 Parts 1–2, Eq. (12)–(13) (`conference_101719.tex:241-291`):
+  `waitPoolClearTime`, `nashHitTime`, `nashHitMinProb`, `waitPoolDriftProcess`,
+  `supermartingale_waitPoolDriftProcess`, `lintegral_waitPoolClearTime_le`,
+  `abqmKernel_inNashBand_ge`.
 
 ## Formalization Notes
 
 Theorem 1 relies on Lemma 1 and Lemma 2 once $n_W^k = 0$ (which holds at and after $\tau_W$),
-and implicitly requires the standing assumptions of Sections 2 and 4 ($\lambda_i \ge 1$ keeping
-opinions in $[-1, 1]$, $\omega_i, K, \alpha_i, \gamma_i \ge 0$, $N \ge 1$, $|z^0_i| \le 1$, and
-$|u_{0_i}|$ in place of $u_{0_i}$ when $u_{0_i} < 0$; plus $n_W^{k+1} \le n_W^k$ in the zero-service
-$\mu_A = \mu_B = 0$ setting). No separate erratum affects Theorem 1 once $u_{0_i} \ge 0$ (or
-$|u_{0_i}|$) and standing bounds are included.
+and implicitly requires the standing assumptions of Sections 2 and 4 ($\lambda_i > 0$ together with
+`IsBoxInvariantFor` keeping opinions in $[-1, 1]^N$, $\omega_i, K, \alpha_i, \gamma_i \ge 0$,
+$N \ge 1$, $|z^0_i| \le 1$, and $|u_{0_i}|$ in place of $u_{0_i}$ when $u_{0_i} < 0$; plus
+$n_W^{k+1} \le n_W^k$ in the zero-service $\mu_A = \mu_B = 0$ setting on $\mathcal{S}$).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory
 open scoped ENNReal
@@ -74,6 +74,7 @@ section StoppingTimes
 variable {N : ℕ}
 
 /-- Target set $\{s \in \mathrm{ABQMState}\,N : n_W(s) = 0\}$ of empty waiting-pool states. -/
+@[expose, nolint defsWithUnderscore]
 def waitPoolEmptySet (N : ℕ) : Set (ABQMState N) :=
   {s | countW s.2 = 0}
 
@@ -82,6 +83,7 @@ lemma measurableSet_waitPoolEmptySet (N : ℕ) : MeasurableSet (waitPoolEmptySet
 
 /-- Target set $\{s \in \mathrm{ABQMState}\,N : s.\boldsymbol{\ell} \in \mathcal{N}\}$ of Nash band
 states. -/
+@[expose, nolint defsWithUnderscore]
 def nashBandStateSet (N : ℕ) : Set (ABQMState N) :=
   {s | inNashBand s.2}
 
@@ -90,6 +92,7 @@ lemma measurableSet_nashBandStateSet (N : ℕ) : MeasurableSet (nashBandStateSet
 
 /-- Waiting-pool clearing stopping time $\tau_W := \inf\{k \ge 0 \mid n_W^k = 0\}$ on path space
 `ℕ → ABQMState N`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def waitPoolClearTime (N : ℕ) (ω : ℕ → ABQMState N) : ℕ∞ :=
   hittingAfter (fun k (x : ℕ → ABQMState N) ↦ x k) (waitPoolEmptySet N) 0 ω
 
@@ -115,6 +118,7 @@ lemma isStoppingTime_waitPoolClearTime (N : ℕ) :
 
 /-- Post-waiting-pool Nash band hitting time $\tau_{\mathcal{N}} := \inf\{k \ge \tau_W \mid
 \mathcal{X}_k \in \mathcal{N}\}$, taking `⊤` when $\tau_W = ⊤$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def nashHitTime (N : ℕ) (ω : ℕ → ABQMState N) : ℕ∞ :=
   match waitPoolClearTime N ω with
   | ⊤ => ⊤
@@ -434,7 +438,8 @@ private lemma condExp_le_of_forall_setIntegral_le {Ω : Type*} {m m0 : Measurabl
   linarith
 
 /-- Stopped waiting-pool process $W_k := n_W^{k \wedge \tau_W} + \zeta (k \wedge \tau_W)$
-from Equations (5)–(6) of Section 4. -/
+from the stopping-time inequalities of Theorem 1 Part 1 (`conference_101719.tex:260-266`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def waitPoolDriftProcess (N : ℕ) (ζ : ℝ) (k : ℕ) (ω : ℕ → ABQMState N) : ℝ :=
   (countW (ω (minStoppingTime (waitPoolClearTime N) k ω)).2 : ℝ) +
     ζ * (minStoppingTime (waitPoolClearTime N) k ω : ℝ)
@@ -564,7 +569,8 @@ the stopped process $W_k = n_W^{k \wedge \tau_W} + \zeta (k \wedge \tau_W)$ is a
 (`abqmChainLaw`). -/
 theorem supermartingale_waitPoolDriftProcess (p : NODParams N) (Δt_D : ℝ) (s₀ : ABQMState N)
     (ζ : ℝ)
-    (hlam : ∀ i, 1 ≤ p.damping i) (hΔt : 0 ≤ Δt_D) (hs₀ : s₀ ∈ abqmOpinionBox N)
+    (hinv : ∀ ℓ : Fin N → QueueLoc, IsBoxInvariantFor p (queueImbalance ℓ : ℝ))
+    (hΔt : 0 ≤ Δt_D) (hs₀ : s₀ ∈ abqmOpinionBox N)
     (hjoin : ∀ k : ℕ, ∀ᵐ ω ∂(abqmChainLaw p Δt_D s₀), 0 < countW (ω k).2 →
       ∃ i : Fin N, (ω k).2 i = .W ∧ ζ ≤ |abqmNextOpinion p Δt_D (ω k) i|) :
     Supermartingale (waitPoolDriftProcess N ζ)
@@ -672,7 +678,7 @@ theorem supermartingale_waitPoolDriftProcess (p : NODParams N) (Δt_D : ℝ) (s�
         (∫ y, (countW y.2 : ℝ) ∂abqmKernel p Δt_D (ω k)) + ζ * ((k + 1 : ℕ) : ℝ))
       ≤ᵐ[P.restrict B₁]
       fun ω : ℕ → ABQMState N ↦ (countW (ω k).2 : ℝ) + ζ * (k : ℝ) := by
-    have hbox := markovChainLaw_ae_mem_opinionBox p Δt_D hlam hΔt hs₀
+    have hbox := markovChainLaw_ae_mem_opinionBox p Δt_D hinv hΔt hs₀
     have hj := hjoin k
     rw [Filter.EventuallyLE, ae_restrict_iff' hB₁]
     filter_upwards [hbox, hj] with ω hω_box hω_join hω_B₁
@@ -683,7 +689,7 @@ theorem supermartingale_waitPoolDriftProcess (p : NODParams N) (Δt_D : ℝ) (s�
     obtain ⟨i₀, hi₀_W, hi₀_lb⟩ := hω_join hpos
     have hi₀_box : |abqmNextOpinion p Δt_D (ω k) i₀| ≤ 1 := by
       simpa [abqmNextOpinion_def] using
-        abs_nodFlow_le_one p (queueImbalance (ω k).2 : ℝ) hlam (hω_box k) hΔt i₀
+        abs_nodFlow_le_one p (queueImbalance (ω k).2 : ℝ) (hinv (ω k).2) (hω_box k) hΔt i₀
     have hi₀_clamp : ζ ≤ clampProb (abqmNextOpinion p Δt_D (ω k) i₀) := by
       rwa [clampProb_eq_abs hi₀_box]
     have hsum_ge : ζ ≤ ∑ i ∈ Finset.univ.filter (fun j ↦ (ω k).2 j = .W),
@@ -723,7 +729,8 @@ theorem supermartingale_waitPoolDriftProcess (p : NODParams N) (Δt_D : ℝ) (s�
 from Part 1 of Theorem 1. -/
 theorem lintegral_waitPoolClearTime_ennreal_le (p : NODParams N) (Δt_D : ℝ) (s₀ : ABQMState N)
     {ζ : ℝ} (hζ : 0 < ζ)
-    (hlam : ∀ i, 1 ≤ p.damping i) (hΔt : 0 ≤ Δt_D) (hs₀ : s₀ ∈ abqmOpinionBox N)
+    (hinv : ∀ ℓ : Fin N → QueueLoc, IsBoxInvariantFor p (queueImbalance ℓ : ℝ))
+    (hΔt : 0 ≤ Δt_D) (hs₀ : s₀ ∈ abqmOpinionBox N)
     (hjoin : ∀ k : ℕ, ∀ᵐ ω ∂(abqmChainLaw p Δt_D s₀), 0 < countW (ω k).2 →
       ∃ i : Fin N, (ω k).2 i = .W ∧ ζ ≤ |abqmNextOpinion p Δt_D (ω k) i|) :
     ∫⁻ ω, (waitPoolClearTime N ω : ℝ≥0∞) ∂(abqmChainLaw p Δt_D s₀) ≤
@@ -733,7 +740,7 @@ theorem lintegral_waitPoolClearTime_ennreal_le (p : NODParams N) (Δt_D : ℝ) (
     waitPoolDriftProcess N ζ k ω - ζ * (k : ℝ)
   have hM : Supermartingale (fun k ω ↦ Y k ω + ζ * (k : ℝ))
       (Filtration.piLE (ι := ℕ) (X := fun _ ↦ ABQMState N)) P := by
-    have hsm := supermartingale_waitPoolDriftProcess p Δt_D s₀ ζ hlam hΔt hs₀ hjoin
+    have hsm := supermartingale_waitPoolDriftProcess p Δt_D s₀ ζ hinv hΔt hs₀ hjoin
     simpa [Y, sub_add_cancel] using hsm
   have hY : ∀ n : ℕ, 0 ≤ᵐ[P]
       stoppedValue Y (fun ω ↦ (minStoppingTime (waitPoolClearTime N) n ω : ℕ∞)) := by
@@ -768,14 +775,15 @@ theorem lintegral_waitPoolClearTime_ennreal_le (p : NODParams N) (Δt_D : ℝ) (
 assumption, $\tau_W$ is almost surely finite and $\mathbb{E}[\tau_W] \le N / \zeta < \infty$. -/
 theorem lintegral_waitPoolClearTime_le (p : NODParams N) (Δt_D : ℝ) (s₀ : ABQMState N)
     {ζ : ℝ} (hζ : 0 < ζ)
-    (hlam : ∀ i, 1 ≤ p.damping i) (hΔt : 0 ≤ Δt_D) (hs₀ : s₀ ∈ abqmOpinionBox N)
+    (hinv : ∀ ℓ : Fin N → QueueLoc, IsBoxInvariantFor p (queueImbalance ℓ : ℝ))
+    (hΔt : 0 ≤ Δt_D) (hs₀ : s₀ ∈ abqmOpinionBox N)
     (hjoin : ∀ k : ℕ, ∀ᵐ ω ∂(abqmChainLaw p Δt_D s₀), 0 < countW (ω k).2 →
       ∃ i : Fin N, (ω k).2 i = .W ∧ ζ ≤ |abqmNextOpinion p Δt_D (ω k) i|) :
     (∀ᵐ ω ∂(abqmChainLaw p Δt_D s₀), waitPoolClearTime N ω < ⊤) ∧
       (∫⁻ ω, (waitPoolClearTime N ω : ℝ≥0∞) ∂(abqmChainLaw p Δt_D s₀) ≠ ⊤) ∧
       (∫⁻ ω, (waitPoolClearTime N ω : ℝ≥0∞) ∂(abqmChainLaw p Δt_D s₀)).toReal ≤
         (N : ℝ) / ζ := by
-  have henn := lintegral_waitPoolClearTime_ennreal_le p Δt_D s₀ hζ hlam hΔt hs₀ hjoin
+  have henn := lintegral_waitPoolClearTime_ennreal_le p Δt_D s₀ hζ hinv hΔt hs₀ hjoin
   have hne : ∫⁻ ω, (waitPoolClearTime N ω : ℝ≥0∞) ∂(abqmChainLaw p Δt_D s₀) ≠ ⊤ :=
     (henn.trans_lt ENNReal.ofReal_lt_top).ne
   have hae : ∀ᵐ ω ∂(abqmChainLaw p Δt_D s₀), waitPoolClearTime N ω < ⊤ := by
@@ -805,7 +813,8 @@ private lemma nashHitInnerProb_def (q : ℕ) (hq : 1 ≤ q) (β ψ : ℝ) :
 
 /-- Uniform one-step Nash hitting probability lower bound
 $p_{\mathcal{N}} := \min_{1 \le q \le N} \min_{1 \le s \le q} \binom{q}{s} \beta^s
-(1 - \psi)^{q - s}$ from Equation (8) of Theorem 1. -/
+(1 - \psi)^{q - s}$ from Equation (13) of Theorem 1 (`conference_101719.tex:274`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def nashHitMinProb (N : ℕ) (hN : 1 ≤ N) (β ψ : ℝ) : ℝ :=
   (Finset.Icc 1 N).attach.inf'
     (Finset.attach_nonempty_iff.mpr (Finset.nonempty_Icc.mpr hN))
@@ -954,7 +963,7 @@ bound $\beta \in (0, 1)$), and every agent in the more expensive queue has $|z'_
 theorem abqmKernel_inNashBand_ge (p : NODParams N) (hN_pos : 0 < N)
     (Δt_D : ℝ) (s : ABQMState N) (hs : s ∈ abqmOpinionBox N)
     (hW : countW s.2 = 0) (hnotN : ¬ inNashBand s.2)
-    (hlam : ∀ i, 1 ≤ p.damping i)
+    (hlam : ∀ i, 0 < p.damping i) (hinv : IsBoxInvariantFor p (queueImbalance s.2 : ℝ))
     (hω : ∀ i, 0 ≤ p.selfWeight i) (hK : 0 ≤ p.attnGain)
     (hα : ∀ i, 0 ≤ p.socialWeight i) (hγ : ∀ i, 0 ≤ p.envWeight i)
     {mBar ψ : ℝ} (hm : 0 < mBar)
@@ -971,13 +980,14 @@ theorem abqmKernel_inNashBand_ge (p : NODParams N) (hN_pos : 0 < N)
   classical
   let β := uniformOpinionLowerBound p hN_pos mBar Δt_D
   let σ := cheaperQueueDirection s.2
-  have hβ_props := opinion_abs_ge_uniformLowerBound hN_pos hW hnotN hlam hω hK hα hγ hm hsuff hdt hs
+  have hβ_props :=
+    opinion_abs_ge_uniformLowerBound hN_pos hW hnotN hlam hinv hω hK hα hγ hm hsuff hdt hs
   have hβ_pos : 0 < β := hβ_props.1
   have hβ_lt : β < 1 := hβ_props.2.1
   have hdt_pos : 0 < Δt_D := by
     have : Nonempty (Fin N) := Fin.pos_iff_nonempty.mp hN_pos
     let i₀ : Fin N := Classical.arbitrary (Fin N)
-    have hlam₀ : 0 < p.damping i₀ := by linarith [hlam i₀]
+    have hlam₀ : 0 < p.damping i₀ := hlam i₀
     have hν : 0 < Real.tanh mBar := by
       rw [Real.tanh_eq_sinh_div_cosh]
       exact div_pos (Real.sinh_pos_iff.mpr hm) (Real.cosh_pos _)
@@ -986,7 +996,7 @@ theorem abqmKernel_inNashBand_ge (p : NODParams N) (hN_pos : 0 < N)
     exact lt_trans (mul_pos (one_div_pos.mpr hlam₀) hlog) (hdt i₀)
   have hz'_box : ∀ i, |abqmNextOpinion p Δt_D s i| ≤ 1 := fun i ↦ by
     simpa [abqmNextOpinion_def] using
-      abs_nodFlow_le_one p (queueImbalance s.2 : ℝ) hlam hs hdt_pos.le i
+      abs_nodFlow_le_one p (queueImbalance s.2 : ℝ) hinv hs hdt_pos.le i
   have hσz' : ∀ i, β ≤ σ * abqmNextOpinion p Δt_D s i := fun i ↦
     (hβ_props.2.2 i).1
   have hsum_AB : countA s.2 + countB s.2 = N := by

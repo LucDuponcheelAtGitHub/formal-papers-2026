@@ -31,25 +31,24 @@ Sections 2–5 and 7.
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.11313».discreteState_eq_on_Icc`, `discreteRobinState_eq_on_Icc`,
+* `Papers.arxiv_2603_11313.discreteState_eq_on_Icc`, `discreteRobinState_eq_on_Icc`,
   `improvedState_eq_on_Icc`, `improvedRobinState_eq_on_Icc`: cellwise affine formulas on
   $[x_i, x_{i+1}]$.
-* `Papers.«arxiv-2603.11313».hNorm_sq_const`, `qNorm_sq_const`, `bNorm_sq_const`: norm evaluations
+* `Papers.arxiv_2603_11313.hNorm_sq_const`, `qNorm_sq_const`, `bNorm_sq_const`: norm evaluations
   for constant data.
-* `Papers.«arxiv-2603.11313».hNorm_sq_of_cell_eq`, `hNorm_sq_xOnly`: reduction of $\|u\|_H^2$ to
+* `Papers.arxiv_2603_11313.hNorm_sq_of_cell_eq`, `hNorm_sq_xOnly`: reduction of $\|u\|_H^2$ to
   1D mesh interval integrals.
-* `Papers.«arxiv-2603.11313».integral_quadratic_sq_shift`, `sum_range_cast_one`,
+* `Papers.arxiv_2603_11313.integral_quadratic_sq_shift`, `sum_range_cast_one`,
   `sum_range_cast_sq`, `sum_range_cast_cube`, `sum_range_cast_fourth`: exact polynomial integration
   and discrete power sums.
-* `Papers.«arxiv-2603.11313».quadratic_unique_minimizer`: global optimality and uniqueness for
+* `Papers.arxiv_2603_11313.quadratic_unique_minimizer`: global optimality and uniqueness for
   strictly convex quadratic functionals on $\mathbb{R}$.
 
 ## Source correspondence
 
-* `arXiv:2603.11313v1`, Sections 1–5 and 7: norm definitions
-  (`\label{J1-J1alpha}`–`\label{J3-J3alpha}`), piecewise-linear interpolants (`\label{Def uh}`,
-  `\label{ec 2.3}`, `\label{uhtilde}`, `\label{uhalpha-nueva}`), and mesh integral reductions
-  (`\label{cuenta-intermedia}`–`\label{integralEi}`).
+* `arXiv:2603.11313v1`, Sections 1–5 and 7: norm definitions (Equations (6)–(12)),
+  piecewise-linear interpolants (Equations (22), (27), (100), (113)), and mesh integral
+  reductions (Equations (101)–(103)).
 
 ## Formalization notes
 
@@ -95,7 +94,7 @@ private theorem meshCellIndex_right_endpoint {x₀ : ℝ} {n k : ℕ} (hx₀ : 0
   · exact min_eq_right (by omega)
 
 /-- On each closed mesh interval $[k h, (k + 1) h]$ ($k < n$), `discreteState` agrees with its
-cell-$i = k + 1$ affine expression (Equation `\label{Def uh}`). -/
+cell-$i = k + 1$ affine expression (Equation (22)). -/
 theorem discreteState_eq_on_Icc {x₀ : ℝ} {n k : ℕ} (hx₀ : 0 < x₀) (hk : k < n)
     (g q b : ℝ) {x : ℝ} (hx : x ∈ Icc (gridNode x₀ n k) (gridNode x₀ n (k + 1))) (y : ℝ) :
     discreteState x₀ n g q b (x, y) =
@@ -120,7 +119,7 @@ theorem discreteState_eq_on_Icc {x₀ : ℝ} {n k : ℕ} (hx₀ : 0 < x₀) (hk 
         ring
 
 /-- On each closed mesh interval $[k h, (k + 1) h]$ ($k < n$), `discreteRobinState` agrees with
-its cell-$i = k + 1$ affine expression (Equation `\label{ec 2.3}`). -/
+its cell-$i = k + 1$ affine expression (Equation (27)). -/
 theorem discreteRobinState_eq_on_Icc {x₀ : ℝ} {n k : ℕ} (hx₀ : 0 < x₀) (hk : k < n)
     (α g q b : ℝ) {x : ℝ} (hx : x ∈ Icc (gridNode x₀ n k) (gridNode x₀ n (k + 1))) (y : ℝ) :
     discreteRobinState x₀ n α g q b (x, y) =
@@ -136,7 +135,7 @@ theorem discreteRobinState_eq_on_Icc {x₀ : ℝ} {n k : ℕ} (hx₀ : 0 < x₀)
   ring
 
 /-- On each closed mesh interval $[k h, (k + 1) h]$ ($k < n$), `improvedState` agrees with its
-cell-$i = k + 1$ affine expression (Equation `\label{uhtilde}`). -/
+cell-$i = k + 1$ affine expression (Equation (100)). -/
 theorem improvedState_eq_on_Icc {x₀ : ℝ} {n k : ℕ} (hx₀ : 0 < x₀) (hk : k < n)
     (g q b : ℝ) {x : ℝ} (hx : x ∈ Icc (gridNode x₀ n k) (gridNode x₀ n (k + 1))) (y : ℝ) :
     improvedState x₀ n g q b (x, y) =
@@ -161,7 +160,7 @@ theorem improvedState_eq_on_Icc {x₀ : ℝ} {n k : ℕ} (hx₀ : 0 < x₀) (hk 
         ring
 
 /-- On each closed mesh interval $[k h, (k + 1) h]$ ($k < n$), `improvedRobinState` agrees with
-its cell-$i = k + 1$ affine expression (Equation `\label{uhalpha-nueva}`). -/
+its cell-$i = k + 1$ affine expression (Equation (113)). -/
 theorem improvedRobinState_eq_on_Icc {x₀ : ℝ} {n k : ℕ} (hx₀ : 0 < x₀) (hk : k < n)
     (α g q b : ℝ) {x : ℝ} (hx : x ∈ Icc (gridNode x₀ n k) (gridNode x₀ n (k + 1))) (y : ℝ) :
     improvedRobinState x₀ n α g q b (x, y) =

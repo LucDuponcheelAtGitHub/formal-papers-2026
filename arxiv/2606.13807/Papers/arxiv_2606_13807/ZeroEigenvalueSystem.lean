@@ -112,7 +112,7 @@ in time on `[0, ∞)` (`IsForwardWeaklyNonlinearSol` and `IsForwardZeroEigSlowSy
 global solutions on all of `ℝ` exist for `lam ≤ 0` and for the zero equilibrium.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -127,6 +127,7 @@ private theorem norm_sq_euclid3 (y : EuclideanSpace ℝ (Fin 3)) :
 /-! ### System Definition and Cross-Product Equivalence -/
 
 /-- Skew-symmetric `3 × 3` linear operator matrix for the zero-eigenvalue oscillatory system. -/
+@[expose]
 def zeroEigLinearMatrix : Matrix (Fin 3) (Fin 3) ℝ := !![0, 1, 0; -1, 0, 0; 0, 0, 0]
 
 /-- Definitional equation for `zeroEigLinearMatrix`. -/
@@ -138,6 +139,7 @@ theorem zeroEigLinearMatrix_skew : zeroEigLinearMatrixᵀ = -zeroEigLinearMatrix
   ext i j; fin_cases i <;> fin_cases j <;> simp [zeroEigLinearMatrix]
 
 /-- Cubic isotropic damping nonlinearity `y ↦ -(lam * (y 0 ^ 2 + y 1 ^ 2 + y 2 ^ 2)) • y`. -/
+@[expose]
 def zeroEigNonlinearField (lam : ℝ) (y : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   -(lam * (y 0 ^ 2 + y 1 ^ 2 + y 2 ^ 2)) • y
 
@@ -156,6 +158,7 @@ theorem zeroEigNonlinearField_eq_norm_sq (lam : ℝ) (y : EuclideanSpace ℝ (Fi
   rw [zeroEigNonlinearField_def, norm_sq_euclid3]
 
 /-- Weakly nonlinear oscillatory system with a zero eigenvalue and cubic isotropic damping. -/
+@[expose]
 def zeroEigSystem (lam : ℝ) : WeaklyNonlinearSystem 3 where
   L := zeroEigLinearMatrix
   skew_L := zeroEigLinearMatrix_skew
@@ -210,6 +213,7 @@ theorem weaklyNonlinearField_zeroEigSystem_zero (lam eps : ℝ) :
 /-! ### Spectral Decomposition and Linear Modal Superposition -/
 
 /-- Complex eigenvector `(0, 0, 1)` for the zero eigenvalue of `zeroEigLinearMatrix`. -/
+@[expose]
 def zeroEigVec0 : EuclideanSpace ℂ (Fin 3) := toEuclid ![0, 0, 1]
 
 /-- Definitional equation for `zeroEigVec0`. -/
@@ -220,6 +224,7 @@ theorem zeroEigVec0_def : zeroEigVec0 = toEuclid ![0, 0, 1] := rfl
 theorem zeroEigVec0_apply (i : Fin 3) : zeroEigVec0 i = (![0, 0, 1] : Fin 3 → ℂ) i := rfl
 
 /-- Complex eigenvector `(1 / √2) • (1, I, 0)` corresponding to eigenvalue `I`. -/
+@[expose]
 def zeroEigVec1 : EuclideanSpace ℂ (Fin 3) :=
   toEuclid ![(1 : ℂ) / Real.sqrt 2, Complex.I / Real.sqrt 2, 0]
 
@@ -288,6 +293,7 @@ theorem isLinearOscillatorySol_zeroEigSystem (a0 a1 psi1 : ℝ) {eps : ℝ} (hep
 
 /-- Quadratic Lyapunov function `V(y) = (1 / 2) * (y 0 ^ 2 + y 1 ^ 2 + y 2 ^ 2)` for the
 zero-eigenvalue system. -/
+@[expose]
 def zeroEigLyapunov (y : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   (1 / 2 : ℝ) * (y 0 ^ 2 + y 1 ^ 2 + y 2 ^ 2)
 
@@ -314,6 +320,7 @@ theorem zeroEigLyapunov_pos_of_ne_zero {y : EuclideanSpace ℝ (Fin 3)} (hy : y 
 
 /-- Predicate expressing that `y` solves a weakly nonlinear oscillatory system forward in time on
 `[0, ∞)` with right-hand derivative at every `t ≥ 0`. -/
+@[expose]
 def IsForwardWeaklyNonlinearSol {n : ℕ} (sys : WeaklyNonlinearSystem n) (eps : ℝ)
     (y : ℝ → EuclideanSpace ℝ (Fin n)) : Prop :=
   ∀ t : ℝ, 0 ≤ t → HasDerivWithinAt y (weaklyNonlinearField sys eps (y t)) (Set.Ici 0) t
@@ -322,14 +329,14 @@ def IsForwardWeaklyNonlinearSol {n : ℕ} (sys : WeaklyNonlinearSystem n) (eps :
 theorem isForwardWeaklyNonlinearSol_def {n : ℕ} (sys : WeaklyNonlinearSystem n) (eps : ℝ)
     (y : ℝ → EuclideanSpace ℝ (Fin n)) : IsForwardWeaklyNonlinearSol sys eps y ↔
     ∀ t : ℝ, 0 ≤ t → HasDerivWithinAt y (weaklyNonlinearField sys eps (y t)) (Set.Ici 0) t :=
-  Iff.rfl
+  by rfl
 
 /-- Characterization of `IsForwardWeaklyNonlinearSol` via pointwise derivatives on `[0, ∞)`. -/
 @[simp, grind =]
 theorem isForwardWeaklyNonlinearSol_iff {n : ℕ} (sys : WeaklyNonlinearSystem n) (eps : ℝ)
     (y : ℝ → EuclideanSpace ℝ (Fin n)) : IsForwardWeaklyNonlinearSol sys eps y ↔
     ∀ t : ℝ, 0 ≤ t → HasDerivWithinAt y (weaklyNonlinearField sys eps (y t)) (Set.Ici 0) t :=
-  Iff.rfl
+  by rfl
 
 private theorem hasDerivWithinAt_euclid_iff {n : ℕ}
     {y : ℝ → EuclideanSpace ℝ (Fin n)} {y' : EuclideanSpace ℝ (Fin n)} {s : Set ℝ} {t : ℝ} :
@@ -542,6 +549,7 @@ theorem tendsto_zero_of_isZeroEigSol {lam eps : ℝ} (hlam : 0 < lam)
 
 /-- Time-dependent amplitude-phase coordinate ansatz for the zero-eigenvalue system:
 `t ↦ (√2 * a1 t * cos (t / eps + psi1 t), -√2 * a1 t * sin (t / eps + psi1 t), a0 t)`. -/
+@[expose]
 def zeroEigAnsatz (eps : ℝ) (a0 a1 psi1 : ℝ → ℝ) (t : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   toEuclid ![Real.sqrt 2 * a1 t * Real.cos (t / eps + psi1 t),
     -(Real.sqrt 2 * a1 t * Real.sin (t / eps + psi1 t)), a0 t]
@@ -753,6 +761,7 @@ theorem tan_phase_recover_zeroEigAnsatz {eps : ℝ} (heps : eps ≠ 0)
 /-- Predicate expressing that `(a0, a1, psi1)` solves the reduced slow amplitude-phase ODE system
 globally on `ℝ`: `a1' = -lam * (2 * a1^2 + a0^2) * a1`, `psi1' = 0`, and
 `a0' = -lam * (2 * a1^2 + a0^2) * a0`. -/
+@[expose]
 def IsZeroEigSlowSystem (lam : ℝ) (a0 a1 psi1 : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, HasDerivAt a1 (-lam * (2 * a1 t ^ 2 + a0 t ^ 2) * a1 t) t ∧
     HasDerivAt psi1 0 t ∧ HasDerivAt a0 (-lam * (2 * a1 t ^ 2 + a0 t ^ 2) * a0 t) t
@@ -772,6 +781,7 @@ theorem isZeroEigSlowSystem_iff (lam : ℝ) (a0 a1 psi1 : ℝ → ℝ) :
 
 /-- Predicate expressing that `(a0, a1, psi1)` solves the reduced slow amplitude-phase ODE system
 forward in time on `[0, ∞)`. -/
+@[expose]
 def IsForwardZeroEigSlowSystem (lam : ℝ) (a0 a1 psi1 : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, 0 ≤ t →
     HasDerivWithinAt a1 (-lam * (2 * a1 t ^ 2 + a0 t ^ 2) * a1 t) (Set.Ici 0) t ∧
@@ -987,6 +997,7 @@ theorem amplitude_eq_mul_exp_of_forwardSlowSystem {lam : ℝ} {a0 a1 psi1 : ℝ 
 /-! ### Explicit Closed-Form Benchmark Trajectory -/
 
 /-- Explicit closed-form trajectory starting from `(√2 / 2, 0, √2 / 2)` for `zeroEigSystem lam`. -/
+@[expose]
 def zeroEigBenchmarkSol (eps lam t : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   toEuclid ![(Real.sqrt 2 / 2) / Real.sqrt (1 + 2 * lam * t) * Real.cos (t / eps),
     -(Real.sqrt 2 / 2) / Real.sqrt (1 + 2 * lam * t) * Real.sin (t / eps),
@@ -1084,8 +1095,9 @@ theorem isForwardZeroEigSlowSystem_benchmark {lam : ℝ} (hlam : 0 ≤ lam) :
       simpa only [div_eq_mul_inv] using hinv.const_mul (Real.sqrt 2 / 2)
     rw [hR]; convert ha0.hasDerivWithinAt using 1; ring
 
-/-- Pointwise derivative verification for `zeroEigBenchmarkSol` at any `t ≥ 0` (`0 ≤ lam`). -/
-theorem hasDerivAt_zeroEigBenchmarkSol (eps : ℝ) {lam : ℝ} (hlam : 0 ≤ lam)
+/-- Pointwise derivative verification for `zeroEigBenchmarkSol` at any `t ≥ 0` (`0 ≤ lam`,
+`eps ≠ 0`). -/
+theorem hasDerivAt_zeroEigBenchmarkSol (eps : ℝ) (_heps : eps ≠ 0) {lam : ℝ} (hlam : 0 ≤ lam)
     {t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (zeroEigBenchmarkSol eps lam)
       (weaklyNonlinearField (zeroEigSystem lam) eps (zeroEigBenchmarkSol eps lam t)) t := by
@@ -1123,28 +1135,29 @@ theorem hasDerivAt_zeroEigBenchmarkSol (eps : ℝ) {lam : ℝ} (hlam : 0 ≤ lam
     · rw [hf2, hnorm]; simp; ring
 
 /-- Verification that `zeroEigBenchmarkSol eps lam` solves `IsForwardWeaklyNonlinearSol` on
-`[0, ∞)` for any `0 < lam`. -/
-theorem isForwardWeaklyNonlinearSol_zeroEigBenchmarkSol (eps : ℝ) {lam : ℝ} (hlam : 0 < lam) :
+`[0, ∞)` for any `eps ≠ 0` and `0 < lam`. -/
+theorem isForwardWeaklyNonlinearSol_zeroEigBenchmarkSol (eps : ℝ) (heps : eps ≠ 0)
+    {lam : ℝ} (hlam : 0 < lam) :
     IsForwardWeaklyNonlinearSol (zeroEigSystem lam) eps (zeroEigBenchmarkSol eps lam) :=
-  fun _ ht => (hasDerivAt_zeroEigBenchmarkSol eps hlam.le ht).hasDerivWithinAt
+  fun _ ht => (hasDerivAt_zeroEigBenchmarkSol eps heps hlam.le ht).hasDerivWithinAt
 
 /-- Closed-form Lyapunov value `V(y(t)) = (1 / 2) / (1 + 2 * lam * t)` along the benchmark
 trajectory. -/
 theorem zeroEigBenchmarkSol_lyapunov (eps : ℝ) {lam : ℝ} (hlam : 0 < lam)
     {t : ℝ} (ht : 0 ≤ t) :
     zeroEigLyapunov (zeroEigBenchmarkSol eps lam t) = (1 / 2 : ℝ) / (1 + 2 * lam * t) := by
-  have hne : zeroEigBenchmarkSol eps lam 0 ≠ 0 := by
-    intro h0; have hc : zeroEigBenchmarkSol eps lam 0 2 = 0 := by simp [h0]
-    simp at hc
-  have hv0 : zeroEigLyapunov (zeroEigBenchmarkSol eps lam 0) = 1 / 2 := by
-    rw [zeroEigBenchmarkSol_init, zeroEigLyapunov_apply]
-    have h2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-    calc (1 / 2 : ℝ) * ((Real.sqrt 2 / 2) ^ 2 + 0 ^ 2 + (Real.sqrt 2 / 2) ^ 2)
-        = (1 / 2 : ℝ) * (Real.sqrt 2 ^ 2 / 2) := by ring
-      _ = 1 / 2 := by rw [h2]; norm_num
-  rw [zeroEigLyapunov_eq_closedForm hlam (isForwardWeaklyNonlinearSol_zeroEigBenchmarkSol eps hlam)
-    hne ht, hv0]
-  ring
+  have hpos : 0 < 1 + 2 * lam * t := by positivity
+  rw [zeroEigLyapunov_apply, zeroEigBenchmarkSol_zero, zeroEigBenchmarkSol_one,
+    zeroEigBenchmarkSol_two]
+  calc (1 / 2 : ℝ) *
+        (((Real.sqrt 2 / 2) / Real.sqrt (1 + 2 * lam * t) * Real.cos (t / eps)) ^ 2 +
+          (-(Real.sqrt 2 / 2) / Real.sqrt (1 + 2 * lam * t) * Real.sin (t / eps)) ^ 2 +
+          ((Real.sqrt 2 / 2) / Real.sqrt (1 + 2 * lam * t)) ^ 2)
+      = (1 / 2 : ℝ) * (((Real.sqrt 2 / 2) / Real.sqrt (1 + 2 * lam * t)) ^ 2 *
+          (Real.cos (t / eps) ^ 2 + Real.sin (t / eps) ^ 2) +
+          ((Real.sqrt 2 / 2) / Real.sqrt (1 + 2 * lam * t)) ^ 2) := by ring
+    _ = (1 / 2 : ℝ) / (1 + 2 * lam * t) := by
+          rw [Real.cos_sq_add_sin_sq, half_div_sqrt_sq lam t hpos]; ring
 
 /-- Benchmark witness for the paper's parameter choice `eps = 0.2 / (2 * π)` and `lam = 1`. -/
 theorem zeroEigBenchmarkSol_paper_params :
@@ -1152,11 +1165,12 @@ theorem zeroEigBenchmarkSol_paper_params :
         toEuclid ![Real.sqrt 2 / 2, 0, Real.sqrt 2 / 2] ∧
       IsForwardWeaklyNonlinearSol (zeroEigSystem 1) ((0.2 : ℝ) / (2 * Real.pi))
         (zeroEigBenchmarkSol ((0.2 : ℝ) / (2 * Real.pi)) 1) :=
-  ⟨zeroEigBenchmarkSol_init _ _, isForwardWeaklyNonlinearSol_zeroEigBenchmarkSol _ zero_lt_one⟩
+  ⟨zeroEigBenchmarkSol_init _ _,
+    isForwardWeaklyNonlinearSol_zeroEigBenchmarkSol _ (by positivity) zero_lt_one⟩
 
-/-- When `lam = 0`, `zeroEigBenchmarkSol eps 0` solves the unperturbed linear system globally on
-all of `ℝ`. -/
-theorem isWeaklyNonlinearSol_zeroEigBenchmarkSol_zero (eps : ℝ) :
+/-- When `lam = 0` and `eps ≠ 0`, `zeroEigBenchmarkSol eps 0` solves the unperturbed linear system
+globally on all of `ℝ`. -/
+theorem isWeaklyNonlinearSol_zeroEigBenchmarkSol_zero (eps : ℝ) (_heps : eps ≠ 0) :
     IsWeaklyNonlinearSol (zeroEigSystem 0) eps (zeroEigBenchmarkSol eps 0) := by
   intro t
   have hθ : HasDerivAt (fun s => s / eps) (1 / eps) t := (hasDerivAt_id t).div_const eps
@@ -1178,5 +1192,10 @@ theorem isWeaklyNonlinearSol_zeroEigBenchmarkSol_zero (eps : ℝ) :
     convert hasDerivAt_const t (Real.sqrt 2 / 2) using 1
     · ext s; simp
     · rw [hf2]; ring
+
+attribute [nolint defsWithUnderscore]
+  IsForwardWeaklyNonlinearSol IsForwardZeroEigSlowSystem IsZeroEigSlowSystem zeroEigAnsatz
+  zeroEigBenchmarkSol zeroEigLinearMatrix zeroEigLyapunov zeroEigNonlinearField zeroEigSystem
+  zeroEigVec0 zeroEigVec1
 
 end Papers.arxiv_2606_13807

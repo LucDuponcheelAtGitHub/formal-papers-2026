@@ -35,9 +35,10 @@ Youwei Yu, Jionghao Wang, Zhengming Yu, Wenping Wang, and Lantao Liu, *Learning 
 Adaptive Information-Theoretic Objectives for Robot Exploration*, `arXiv:2605.12084v1` (DOI:
 `10.15607/RSS.2026.XXII.137`), under standard Lean axioms.
 
-## Source correspondence & errata
+## Source correspondence & formalization notes
 
-* `main.tex` (`arXiv:2605.12084v1`): `\label{eq:fim-block-qoed}`, `\label{prop:naive-not-quasiopt}`.
+* `main.tex` (`arXiv:2605.12084v1`): Algorithm 1, Eq. (10)–(15), Theorem 1, Corollary 1,
+  and Proposition 2 (Appendix E).
 * When $\mathbf{k} = \{1, \dots, m\}$ ($\overline{\mathbf{k}} = \emptyset$), `agnosticObjective`
   equals the full BOED trace (`agnosticObjective_univ`), so `kᶜ.Nonempty` is required in
   `agnostic_not_quasi_optimal_two_policy` and `agnostic_not_quasi_optimal_mdp`; see

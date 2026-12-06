@@ -11,9 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Probability.StochasticProcess.ProjectiveLimit.Gaussian
 public import Papers.arxiv_2601_00284.FrequencyFPC
 public import Papers.arxiv_2601_00284.UniversalApproximation
+
+import PaperLib.Probability.StochasticProcess.ProjectiveLimit.Gaussian
 
 import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -28,23 +29,22 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 Formalizes Section 3 and Appendix C of Neda Mohammadi, Soham Sarkar, and Piotr Kokoszka,
 *"Deep learning estimation of the spectral density of functional time series on large domains"*
 (`arXiv:2601.00284v1`, lines 515–628, 1318–1550): classes $\mathcal{C}, \mathcal{D}, \mathcal{E}$,
-Theorem 1, neural random fields (`\eqref{eq:tfX}`, Assumption 3
-), Theorem 2 (, `\eqref{eq:F:fX}`), the step-function
-counterexample to literal `\eqref{e:alt-f}`, the sharp Wiener-class characterization, and
-`Remark 1`.
+Theorem 3.1, neural random fields (Eq. (3.6), Assumption 3.2), Theorem 3.2 (Eq. (3.7)), the
+step-function counterexample to literal Eq. (3.8), the sharp Wiener-class characterization, and
+Remark 3.1.
 
 ## Source correspondence
 
-* `spectral_NN.tex` (, lines 515–628;
-  Appendix C, lines 1318–1550): `\eqref{eq:cNN}`, `\eqref{eq:cFNN}`, `\eqref{eq:cF}`,
-  , `\eqref{eq:tfX}`, , , `\eqref{eq:F:fX}`,
-  `\eqref{e:alt-f}`, .
+* `spectral_NN.tex` (Section 3, lines 515–628;
+  Appendix C, lines 1318–1550): Eq. (3.3), Eq. (3.4), Eq. (3.5),
+  Theorem 3.1, Eq. (3.6), Assumption 3.2, Theorem 3.2, Eq. (3.7),
+  Eq. (3.8), Remark 3.1.
 
 ## Formalization Notes
 
-* `\eqref{e:alt-f}` (`spectral_NN.tex`, lines 609–612, 1511–1529): Literal equality between
-  $\mathcal{E}$ and spectral density kernels of neural random fields under Assumption 3 fails
-  because every Assumption 3 spectral density is continuous while $\mathcal{E}$ contains
+* **Eq. (3.8) (`spectral_NN.tex`, lines 609–612, 1511–1529)**: Literal equality between
+  $\mathcal{E}$ and spectral density kernels of neural random fields under Assumption 3.2 fails
+  because every Assumption 3.2 spectral density is continuous while $\mathcal{E}$ contains
   `stepCounterexampleKernel` (`not_exists_neuralFieldProcess_stepCounterexample`). Restricting to
   `IsWienerMultiplierOn` yields `inNNSpectralWienerClass_iff_exists_neuralFieldProcess`.
 -/
@@ -119,11 +119,11 @@ end PrivateHelpers
 
 section SpectralClassesSection
 variable {d : ℕ} {Q : Set (EuclideanDomain d)}
-/-- **Class $\mathcal{C}$ (`\eqref{eq:cNN}`)**: finitely supported neural sequences in
+/-- **Class $\mathcal{C}$ (Eq. (3.3))**: finitely supported neural sequences in
 $L^2(\mathcal{Q})$. -/
 def InNNSeqClass (kind : ArchKind) (σ : ℝ → ℝ) (g : ℤ → L2Q Q) : Prop :=
   ∃ L : ℕ, (∀ h : ℤ, |h| ≤ (L : ℤ) → InNNClass kind σ (g h)) ∧ (∀ h : ℤ, (L : ℤ) < |h| → g h = 0)
-@[simp] theorem inNNSeqClass_iff (kind : ArchKind) (σ : ℝ → ℝ) (g : ℤ → L2Q Q) :
+theorem inNNSeqClass_iff (kind : ArchKind) (σ : ℝ → ℝ) (g : ℤ → L2Q Q) :
     InNNSeqClass kind σ g ↔ ∃ L : ℕ, (∀ h : ℤ, |h| ≤ (L : ℤ) → InNNClass kind σ (g h)) ∧
       (∀ h : ℤ, (L : ℤ) < |h| → g h = 0) := Iff.rfl
 theorem InNNSeqClass.zero (kind : ArchKind) (σ : ℝ → ℝ) : InNNSeqClass kind σ (0 : ℤ → L2Q Q) :=
@@ -164,13 +164,13 @@ theorem nnFourierTransform_neg_of_star_eq (L : ℕ) {g : ℤ → L2Q Q}
   refine Finset.sum_congr rfl fun h hh ↦ ?_
   rw [star_smul, hreal h (abs_le.mpr (Finset.mem_Icc.mp hh)), star_exp_int_mul_I]; congr 2
   push_cast; ring
-/-- **Class $\mathcal{D}$ (`\eqref{eq:cFNN}`)**: Fourier transforms on $[-\pi, \pi]$ of
+/-- **Class $\mathcal{D}$ (Eq. (3.4))**: Fourier transforms on $[-\pi, \pi]$ of
 sequences in $\mathcal{C}$. -/
 def InNNFourierClass (kind : ArchKind) (σ : ℝ → ℝ) (G : ℝ → L2Q Q) : Prop :=
   ∃ (L : ℕ) (g : ℤ → L2Q Q), (∀ h : ℤ, |h| ≤ (L : ℤ) → InNNClass kind σ (g h)) ∧
     (∀ h : ℤ, (L : ℤ) < |h| → g h = 0) ∧
     ∀ θ ∈ Set.Icc (-Real.pi) Real.pi, G θ = nnFourierTransform L g θ
-@[simp] theorem inNNFourierClass_iff (kind : ArchKind) (σ : ℝ → ℝ) (G : ℝ → L2Q Q) :
+theorem inNNFourierClass_iff (kind : ArchKind) (σ : ℝ → ℝ) (G : ℝ → L2Q Q) :
     InNNFourierClass kind σ G ↔ ∃ (L : ℕ) (g : ℤ → L2Q Q),
       (∀ h : ℤ, |h| ≤ (L : ℤ) → InNNClass kind σ (g h)) ∧ (∀ h : ℤ, (L : ℤ) < |h| → g h = 0) ∧
       ∀ θ ∈ Set.Icc (-Real.pi) Real.pi, G θ = nnFourierTransform L g θ := Iff.rfl
@@ -197,7 +197,7 @@ private theorem exists_uniform_bound_inNNFourierClass {kind : ArchKind} {σ : �
       hgt), fun m θ hθ ↦ (heq_m m θ hθ).trans
       (nnFourierTransform_mono (Finset.le_sup (Finset.mem_univ m)) (hz_m m) θ).symm⟩
 /-- Spectral kernel $\mathfrak{f}(\theta) = \sum_{m < M} \eta_m(\theta)
-\mathfrak{g}^{\ddagger}_m(\theta) \otimes \mathfrak{g}^{\ddagger}_m(\theta)$ (`\eqref{eq:cF}`).
+\mathfrak{g}^{\ddagger}_m(\theta) \otimes \mathfrak{g}^{\ddagger}_m(\theta)$ (Eq. (3.5)).
 -/
 @[expose] noncomputable def nnSpectralKernel (M : ℕ) (η : ℕ → ℝ → ℝ) (g : Fin M → ℝ → L2Q Q)
     (θ : ℝ) : L2QQ Q := ∑ m : Fin M, (η m θ : ℂ) • tensorKernel (g m θ) (g m θ)
@@ -210,14 +210,14 @@ theorem nnSpectralKernel_def (M : ℕ) (η : ℕ → ℝ → ℝ) (g : Fin M →
     (θ : ℝ) : L2Q Q →L[ℂ] L2Q Q := kernelCLM (nnSpectralKernel M η g θ)
 theorem nnSpectralOp_def (M : ℕ) (η : ℕ → ℝ → ℝ) (g : Fin M → ℝ → L2Q Q) (θ : ℝ) :
     nnSpectralOp M η g θ = kernelCLM (nnSpectralKernel M η g θ) := rfl
-/-- **Class $\mathcal{E}$ (`\eqref{eq:cF}`)**: spectral density kernels built from multipliers
+/-- **Class $\mathcal{E}$ (Eq. (3.5))**: spectral density kernels built from multipliers
 $\eta \in \mathcal{A}$ and Fourier-transformed networks $\mathfrak{g}_m^\ddagger \in \mathcal{D}$.
 -/
 def InNNSpectralClass (kind : ArchKind) (σ : ℝ → ℝ) (f : ℝ → L2QQ Q) : Prop :=
   ∃ (M : ℕ) (η : ℕ → ℝ → ℝ) (g : Fin M → ℝ → L2Q Q),
     BoundedNonnegMultiplierOn (↑(Finset.range M)) η ∧ (∀ m : Fin M, InNNFourierClass kind σ (g m))
     ∧ ∀ θ ∈ Set.Icc (-Real.pi) Real.pi, f θ = nnSpectralKernel M η g θ
-@[simp] theorem inNNSpectralClass_iff (kind : ArchKind) (σ : ℝ → ℝ) (f : ℝ → L2QQ Q) :
+theorem inNNSpectralClass_iff (kind : ArchKind) (σ : ℝ → ℝ) (f : ℝ → L2QQ Q) :
     InNNSpectralClass kind σ f ↔ ∃ (M : ℕ) (η : ℕ → ℝ → ℝ) (g : Fin M → ℝ → L2Q Q),
       BoundedNonnegMultiplierOn (↑(Finset.range M)) η ∧
       (∀ m : Fin M, InNNFourierClass kind σ (g m)) ∧
@@ -260,7 +260,7 @@ theorem isNonnegDefiniteKernel_of_inNNSpectralClass {kind : ArchKind} {σ : ℝ 
       (g m θ)).2 u
 end SpectralClassesSection
 
-/-! ### Section 2: Universal Approximation (Theorem 1, ) -/
+/-! ### Section 2: Universal Approximation (Theorem 3.1) -/
 
 section TheoremOneSection
 variable {d : ℕ} {Q : Set (EuclideanDomain d)} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -385,21 +385,25 @@ private theorem exists_nnFourier_l2_approx {P : L2QProcess Q Ω μ} (D : Spectra
   rw [intervalIntegral.integral_add ((ii (freqEigenCoeffs D m.1)).const_mul 2) (hint2.const_mul 2),
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hm
   linarith [hm, hI1, hI2, sq_nonneg δ]
-/-- **Theorem 1 (, via `SpectralDecomposition`)**: under Assumptions 1
-(`SummableAutocovKernel P`) and 2 (`HasUniversalApprox kind σ Q`), every spectral density kernel
-$f^X$ is approximated arbitrarily closely in $\int_{-\pi}^{\pi} \|f^X(\theta) -
+/-- **Theorem 3.1 (via `SpectralDecomposition`)**: under Assumption 2.1 (`SummableAutocovKernel P`)
+and Assumption 3.1 (`HasUniversalApprox kind σ Q`), every spectral density kernel $f^X$ is
+approximated arbitrarily closely in $\int_{-\pi}^{\pi} \|f^X(\theta) -
 \mathfrak{f}(\theta)\|_{\mathcal{S}} \, d\theta$ by an element $\mathfrak{f} \in \mathcal{E}$. -/
 theorem exists_inNNSpectralClass_integral_norm_lt_of_decomp {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) (hP : SummableAutocovKernel P) {kind : ArchKind} {σ : ℝ → ℝ}
     (hUA : HasUniversalApprox kind σ Q) {ε : ℝ} (hε : 0 < ε) :
     ∃ f : ℝ → L2QQ Q, InNNSpectralClass kind σ f ∧
+      IntervalIntegrable (fun θ ↦ ‖spectralDensityKernel P θ - f θ‖) volume
+        (-Real.pi) Real.pi ∧
       (∫ θ in (-Real.pi)..Real.pi, ‖spectralDensityKernel P θ - f θ‖) < ε := by
   have := isFiniteMeasure_Ioc_pi
   obtain ⟨M, hM_err⟩ :=
     exists_integral_norm_spectralDensityKernel_sub_truncated_lt D hP (half_pos hε)
   rcases Nat.eq_zero_or_pos M with rfl | hM_pos
-  · exact ⟨0, .zero kind σ, by
-      simpa only [truncatedSpectralDensityKernel_zero, Pi.zero_apply] using
+  · exact ⟨0, .zero kind σ,
+      by simpa only [Pi.zero_apply, sub_zero] using
+        (ii_pi (continuous_spectralDensityKernel hP).continuousOn).norm,
+      by simpa only [truncatedSpectralDensityKernel_zero, Pi.zero_apply] using
         hM_err.trans (half_lt_self hε)⟩
   let B : ℝ := (2 * Real.pi)⁻¹ * ∑' h : ℤ, ‖autocovKernel P h‖ + 1
   let C_m : ℝ := 2 * B * Real.sqrt (2 * Real.pi) * Real.sqrt 8 + B * 8
@@ -464,20 +468,26 @@ theorem exists_inNNSpectralClass_integral_norm_lt_of_decomp {P : L2QProcess Q Ω
     linarith [hmono, hsum, hbd]
   have h1_int :=
     ((ii_pi (continuous_spectralDensityKernel hP).continuousOn).sub (ii_trunc D hP M)).norm
+  have hf_int : IntervalIntegrable (fun θ ↦ ‖spectralDensityKernel P θ - f θ‖) volume
+      (-Real.pi) Real.pi :=
+    ((ii_pi (continuous_spectralDensityKernel hP).continuousOn).sub
+      (ii_pi hf_cont.continuousOn)).norm
   refine ⟨f, ⟨M, η, g_ft, boundedNonnegMultiplierOn_range_of_boundedNonnegMultiplier
     (boundedNonnegMultiplier_eigval D hP) M,
-    fun m ↦ InNNFourierClass.nnFourierTransform (hg_in m) (hg_zero m), fun _ _ ↦ rfl⟩, ?_⟩
-  have htri := intervalIntegral.integral_mono_on neg_pi_le_pi
-    ((ii_pi (continuous_spectralDensityKernel hP).continuousOn).sub
-      (ii_pi hf_cont.continuousOn)).norm (h1_int.add htrunc_int) fun θ _ ↦ by
+    fun m ↦ InNNFourierClass.nnFourierTransform (hg_in m) (hg_zero m), fun _ _ ↦ rfl⟩,
+    hf_int, ?_⟩
+  have htri := intervalIntegral.integral_mono_on neg_pi_le_pi hf_int
+    (h1_int.add htrunc_int) fun θ _ ↦ by
       rw [← sub_add_sub_cancel (spectralDensityKernel P θ)
         (truncatedSpectralDensityKernel D M θ) (f θ)]; exact norm_add_le _ _
   rw [intervalIntegral.integral_add h1_int htrunc_int] at htri; linarith [htri, hM_err, htrunc_err]
-/-- **Theorem 1 (, degenerate domain)**: when `Subsingleton (L2Q Q)`, taking
-$M = 0$ yields $f = 0 \in \mathcal{E}$ with zero error. -/
+/-- **Theorem 3.1 (degenerate domain)**: when `Subsingleton (L2Q Q)`, taking $M = 0$ yields
+$f = 0 \in \mathcal{E}$ with zero error. -/
 theorem exists_inNNSpectralClass_integral_norm_lt_of_subsingleton (P : L2QProcess Q Ω μ)
     [Subsingleton (L2Q Q)] (kind : ArchKind) (σ : ℝ → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ f : ℝ → L2QQ Q, InNNSpectralClass kind σ f ∧
+      IntervalIntegrable (fun θ ↦ ‖spectralDensityKernel P θ - f θ‖) volume
+        (-Real.pi) Real.pi ∧
       (∫ θ in (-Real.pi)..Real.pi, ‖spectralDensityKernel P θ - f θ‖) < ε := by
   have hsp := MeasureTheory.measure_spanningSets_lt_top (qMeasure Q)
   have hq0 : qMeasure Q = 0 := Measure.measure_univ_eq_zero.mp (by
@@ -491,12 +501,13 @@ theorem exists_inNNSpectralClass_integral_norm_lt_of_subsingleton (P : L2QProces
   have : Subsingleton (L2QQ Q) := ⟨fun K₁ K₂ ↦ Lp.ext_iff.mpr (ae_iff.mpr
     (measure_mono_null (Set.subset_univ _)
       (by rw [Measure.prod_apply MeasurableSet.univ, hq0]; simp)))⟩
-  exact ⟨0, .zero kind σ, by
-    simpa only [show ∀ θ : ℝ, spectralDensityKernel P θ - (0 : ℝ → L2QQ Q) θ = 0 from
-      fun _ ↦ Subsingleton.elim _ _, norm_zero, intervalIntegral.integral_zero] using hε⟩
+  have hz : ∀ θ : ℝ, spectralDensityKernel P θ - (0 : ℝ → L2QQ Q) θ = 0 :=
+    fun _ ↦ Subsingleton.elim _ _
+  exact ⟨0, .zero kind σ, by simp only [hz, norm_zero, intervalIntegrable_const], by
+    simpa only [hz, norm_zero, intervalIntegral.integral_zero] using hε⟩
 end TheoremOneSection
 
-/-! ### Section 3: Neural Random Fields (`\eqref{eq:tfX}`) and Assumption 3 -/
+/-! ### Section 3: Neural Random Fields (Eq. (3.6)) and Assumption 3.2 -/
 
 section UnitIntervalCarrier
 /-- The one-dimensional unit interval $[0, 1] \subseteq \mathbb{R}^1$. -/
@@ -504,7 +515,7 @@ section UnitIntervalCarrier
   WithLp.ofLp ⁻¹' Set.pi Set.univ fun _ ↦ Set.Icc (0 : ℝ) 1
 theorem unitIntervalDomain_def :
     unitIntervalDomain = WithLp.ofLp ⁻¹' Set.pi Set.univ fun _ ↦ Set.Icc (0 : ℝ) 1 := rfl
-@[simp] theorem mem_unitIntervalDomain_iff {u : EuclideanDomain 1} :
+theorem mem_unitIntervalDomain_iff {u : EuclideanDomain 1} :
     u ∈ unitIntervalDomain ↔ ∀ i : Fin 1, u.ofLp i ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨fun h i ↦ Set.mem_pi.mp h i trivial, fun h ↦ Set.mem_pi.mpr fun i _ ↦ h i⟩
 theorem qMeasure_unitIntervalDomain_univ : qMeasure unitIntervalDomain Set.univ = 1 := by
@@ -527,7 +538,7 @@ theorem unitIntervalOne_def :
 end UnitIntervalCarrier
 
 section NeuralRandomFieldsSection
-/-- **Neural random field process (`\eqref{eq:tfX}`, Assumption 3 )**:
+/-- **Neural random field process (Eq. (3.6), Assumption 3.2)**:
 $\widetilde{\mathfrak{X}}_t = \sum_{h=-L}^L \sum_{m < M} \xi_{m, t+h} \mathfrak{g}_{m, h}$
 with $\mathfrak{g}_{m, h} \in \mathcal{C}^{\mathrm{nn}}$ and stationary mean-zero scores $\xi$
 having uncorrelated components at all lags and Hilbert–Schmidt summable diagonal autocovariance
@@ -731,7 +742,7 @@ private theorem integrable_neuralField_term (N : NeuralFieldProcess kind σ Q Ω
   ((N.memLp_ξ m (t + h + s)).integrable_mul (N.memLp_ξ m' (t + s')).star).smul_const _
 /-- Induced weakly stationary $L^2(\mathcal{Q})$ process
 $\widetilde{\mathfrak{X}}_t = \sum_{h=-L}^L \sum_{m < M} \xi_{m, t+h} \mathfrak{g}_{m, h}$
-(`\eqref{eq:tfX}`). -/
+(Eq. (3.6)). -/
 @[expose] noncomputable def toL2QProcess (N : NeuralFieldProcess kind σ Q Ω μ)
     [IsFiniteMeasure μ] : L2QProcess Q Ω μ where
   X t ω := ∑ h ∈ Finset.Icc (-(N.L : ℤ)) (N.L : ℤ), ∑ m : Fin N.M, N.ξ m (t + h) ω • N.g m h
@@ -792,7 +803,7 @@ theorem summableAutocovKernel_toL2QProcess (N : NeuralFieldProcess kind σ Q Ω 
   exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun s _ ↦ (norm_sum_le _ _).trans
     (Finset.sum_le_sum fun s' _ ↦ (norm_sum_le _ _).trans (Finset.sum_le_sum fun m _ ↦
       (norm_smul _ _).le)))
-/-- **Remark 1**: real-valued networks and real-valued scores induce a
+/-- **Remark 3.1**: real-valued networks and real-valued scores induce a
 real-valued `L2QProcess`. -/
 theorem isRealValuedProcess_toL2QProcess (N : NeuralFieldProcess kind σ Q Ω μ) [IsFiniteMeasure μ]
     (hg : ∀ m : Fin N.M, ∀ h : ℤ, |h| ≤ (N.L : ℤ) → star (N.g m h) = N.g m h)
@@ -804,12 +815,12 @@ theorem isRealValuedProcess_toL2QProcess (N : NeuralFieldProcess kind σ Q Ω μ
 end NeuralFieldProcess
 end NeuralRandomFieldsSection
 
-/-! ### Section 4: Theorem 2, Counterexample, and Sharp Wiener Class -/
+/-! ### Section 4: Theorem 3.2, Counterexample, and Sharp Wiener Class -/
 
 section TheoremTwoSection
 variable {d : ℕ} {kind : ArchKind} {σ : ℝ → ℝ} {Q : Set (EuclideanDomain d)}
   {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-/-- **Theorem 2 Step 1 (`\eqref{eq:F:fX}`, kernel)**: the spectral density kernel of
+/-- **Theorem 3.2 Step 1 (Eq. (3.7), kernel)**: the spectral density kernel of
 $\widetilde{\mathfrak{X}}_t$ equals $\sum_{m < M} F_{m,m}^\xi(\theta)
 \mathfrak{g}_m^\ddagger(\theta) \otimes \mathfrak{g}_m^\ddagger(\theta)$. -/
 theorem spectralDensityKernel_neuralFieldProcess (N : NeuralFieldProcess kind σ Q Ω μ)
@@ -842,7 +853,7 @@ theorem spectralDensityKernel_neuralFieldProcess (N : NeuralFieldProcess kind σ
   refine Finset.sum_congr rfl fun m _ ↦ ?_; rw [Finset.sum_comm]; simp_rw [← Finset.smul_sum]
   congr 1; rw [NeuralFieldProcess.gFT_def, nnFourierTransform_def, tensorKernel_sum_left]
   exact Finset.sum_congr rfl fun _ _ ↦ (tensorKernel_sum_right _ _ _).symm
-/-- **Theorem 2 Step 1 (`\eqref{eq:F:fX}`, operator)**: the spectral density operator of
+/-- **Theorem 3.2 Step 1 (Eq. (3.7), operator)**: the spectral density operator of
 $\widetilde{\mathfrak{X}}_t$ equals $\sum_{m < M} F_{m,m}^\xi(\theta)\,
 (\mathfrak{g}_m^\ddagger(\theta) \otimes \mathfrak{g}_m^\ddagger(\theta))$. -/
 theorem spectralDensityOp_neuralFieldProcess (N : NeuralFieldProcess kind σ Q Ω μ)
@@ -851,7 +862,7 @@ theorem spectralDensityOp_neuralFieldProcess (N : NeuralFieldProcess kind σ Q �
       ∑ m : Fin N.M, N.xiSpectralDiag m θ • kernelCLM (tensorKernel (N.gFT m θ) (N.gFT m θ)) := by
   rw [spectralDensityOp_def, spectralDensityKernel_neuralFieldProcess, ← kernelCLMMap_apply,
     map_sum]; exact Finset.sum_congr rfl fun m _ ↦ by rw [map_smul, kernelCLMMap_apply]
-/-! #### Step-Function Counterexample to Literal `\eqref{e:alt-f}` -/
+/-! #### Step-Function Counterexample to Literal Eq. (3.8) -/
 theorem inRealNNClass_unitIntervalOne (kind : ArchKind) {σ : ℝ → ℝ} {x₀ : ℝ} (hσ : σ x₀ ≠ 0) :
     InRealNNClass kind σ unitIntervalOne := by
   have : IsProbabilityMeasure (qMeasure unitIntervalDomain) := ⟨qMeasure_unitIntervalDomain_univ⟩
@@ -922,7 +933,7 @@ theorem not_ae_eq_continuous_stepCounterexample (H : ℝ → L2QQ unitIntervalDo
   have htri := norm_add_le (tensorKernel unitIntervalOne unitIntervalOne - H (Real.pi / 2))
     (H (Real.pi / 2))
   rw [sub_add_cancel, norm_tensorKernel, norm_unitIntervalOne, mul_one] at htri; linarith
-/-- **Erratum Disproof of Literal `\eqref{e:alt-f}`**: `stepCounterexampleKernel` belongs to
+/-- **Formal Counterexample to Literal Eq. (3.8)**: `stepCounterexampleKernel` belongs to
 $\mathcal{E}$ (for `Real.sigmoid`), yet no `NeuralFieldProcess` on any finite measure space can
 realize it (even up to Lebesgue-null sets on $(-\pi, \pi]$). -/
 theorem not_exists_neuralFieldProcess_stepCounterexample (kind : ArchKind) :
@@ -934,7 +945,7 @@ theorem not_exists_neuralFieldProcess_stepCounterexample (kind : ArchKind) :
   ⟨inNNSpectralClass_stepCounterexample kind (Real.sigmoid_pos 0).ne', fun N ↦
     not_ae_eq_continuous_stepCounterexample _
       (continuous_spectralDensityKernel N.summableAutocovKernel_toL2QProcess)⟩
-/-! #### Wiener-Class Multipliers and Sharp Repaired `\eqref{e:alt-f}` -/
+/-! #### Wiener-Class Multipliers and Sharp Repaired Eq. (3.8) -/
 /-- Normalized Fourier coefficient on $[-\pi, \pi]$, matching `fourierCoeffOn` for $a = -\pi$,
 $b = \pi$. -/
 @[expose] noncomputable def wienerFourierCoeff (η : ℝ → ℝ) (h : ℤ) : ℂ :=
@@ -950,7 +961,7 @@ def IsWienerMultiplierOn (M : ℕ) (η : ℕ → ℝ → ℝ) : Prop :=
   ∀ m : ℕ, m < M → ContinuousOn (η m) (Set.Icc (-Real.pi) Real.pi) ∧
     η m (-Real.pi) = η m Real.pi ∧ (∀ θ ∈ Set.Icc (-Real.pi) Real.pi, 0 ≤ η m θ) ∧
     Summable fun h : ℤ ↦ ‖wienerFourierCoeff (η m) h‖
-@[simp] theorem isWienerMultiplierOn_iff (M : ℕ) (η : ℕ → ℝ → ℝ) :
+theorem isWienerMultiplierOn_iff (M : ℕ) (η : ℕ → ℝ → ℝ) :
     IsWienerMultiplierOn M η ↔ ∀ m : ℕ, m < M →
       ContinuousOn (η m) (Set.Icc (-Real.pi) Real.pi) ∧ η m (-Real.pi) = η m Real.pi ∧
       (∀ θ ∈ Set.Icc (-Real.pi) Real.pi, 0 ≤ η m θ) ∧
@@ -961,7 +972,7 @@ def InNNSpectralWienerClass (kind : ArchKind) (σ : ℝ → ℝ) (f : ℝ → L2
   ∃ (M : ℕ) (η : ℕ → ℝ → ℝ) (g : Fin M → ℝ → L2Q Q),
     IsWienerMultiplierOn M η ∧ (∀ m : Fin M, InNNFourierClass kind σ (g m)) ∧
     ∀ θ ∈ Set.Icc (-Real.pi) Real.pi, f θ = nnSpectralKernel M η g θ
-@[simp] theorem inNNSpectralWienerClass_iff (kind : ArchKind) (σ : ℝ → ℝ) (f : ℝ → L2QQ Q) :
+theorem inNNSpectralWienerClass_iff (kind : ArchKind) (σ : ℝ → ℝ) (f : ℝ → L2QQ Q) :
     InNNSpectralWienerClass kind σ f ↔ ∃ (M : ℕ) (η : ℕ → ℝ → ℝ) (g : Fin M → ℝ → L2Q Q),
       IsWienerMultiplierOn M η ∧ (∀ m : Fin M, InNNFourierClass kind σ (g m)) ∧
       ∀ θ ∈ Set.Icc (-Real.pi) Real.pi, f θ = nnSpectralKernel M η g θ := rfl.to_iff
@@ -1093,8 +1104,8 @@ theorem inNNSpectralWienerClass_spectralDensityKernel_neuralField
     exact ((Equiv.neg ℤ).summable_iff.mpr (N.summable_norm_covDiag ⟨m, hm⟩)).mul_left _
   · rw [spectralDensityKernel_neuralFieldProcess N θ, nnSpectralKernel_def]
     exact Finset.sum_congr rfl fun m _ ↦ by simp [η, m.isLt, ← N.xiSpectralDiag_eq_re]
-/-- **Theorem 2 Step 2 forward inclusion (`⊇` of `\eqref{e:alt-f}`)**: every neural random field
-satisfying Assumption 3 has spectral density kernel in $\mathcal{E}$. -/
+/-- **Theorem 3.2 Step 2 forward inclusion (`⊇` of Eq. (3.8))**: every neural random field
+satisfying Assumption 3.2 has spectral density kernel in $\mathcal{E}$. -/
 theorem inNNSpectralClass_spectralDensityKernel_neuralField
     (N : NeuralFieldProcess kind σ Q Ω μ) [IsFiniteMeasure μ] :
     InNNSpectralClass kind σ (spectralDensityKernel N.toL2QProcess) :=
@@ -1267,10 +1278,9 @@ private theorem exists_gaussianNeuralFieldProcess {M L k : ℕ} {η : ℕ → �
     refine Finset.sum_congr rfl fun m _ ↦ ?_
     rw [(N.hasSum_xiSpectralDiag m θ).unique (hasSum_spectralWeight_wiener
       (hη m m.isLt).1 (hη m m.isLt).2.1 (hη m m.isLt).2.2.2 hθ)]; rfl
-/-- **Sharp Repaired Theorem 2 (, `\eqref{e:alt-f}` on
-$\mathcal{A}^{\mathrm{Wiener}}$)**: every spectral kernel in $\mathcal{E}^{\mathrm{Wiener}}$ is
-realized identically on $[-\pi, \pi]$ by a canonical Gaussian `NeuralFieldProcess` constructed via
-`gaussianProcessLaw`. -/
+/-- **Sharp Repaired Theorem 3.2 (Eq. (3.8) on $\mathcal{A}^{\mathrm{Wiener}}$)**: every spectral
+kernel in $\mathcal{E}^{\mathrm{Wiener}}$ is realized identically on $[-\pi, \pi]$ by a
+canonical Gaussian `NeuralFieldProcess` constructed via `gaussianProcessLaw`. -/
 theorem exists_neuralFieldProcess_of_inNNSpectralWienerClass {kind : ArchKind} {σ : ℝ → ℝ}
     {f : ℝ → L2QQ Q} (hf : InNNSpectralWienerClass kind σ f) :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
@@ -1313,10 +1323,10 @@ theorem exists_neuralFieldProcess_of_inNNSpectralWienerClass {kind : ArchKind} {
   refine ⟨Ω, mΩ, μ, hμ, N, fun θ hθ ↦ ?_⟩
   rw [hspec θ hθ, hfeq θ hθ, nnSpectralKernel_def, nnSpectralKernel_def]
   exact Finset.sum_congr rfl fun m _ ↦ by rw [hg_eq m θ hθ]
-/-- **Sharp Repaired `\eqref{e:alt-f}` (Equivalence on $\mathcal{E}^{\mathrm{Wiener}}$)**:
+/-- **Sharp Repaired Eq. (3.8) (Equivalence on $\mathcal{E}^{\mathrm{Wiener}}$)**:
 a spectral kernel $f : [-\pi, \pi] \to L^2(\mathcal{Q} \times \mathcal{Q})$ belongs to
 $\mathcal{E}^{\mathrm{Wiener}}$ iff it is the spectral density kernel of a neural random
-field satisfying Assumption 3. -/
+field satisfying Assumption 3.2. -/
 theorem inNNSpectralWienerClass_iff_exists_neuralFieldProcess (kind : ArchKind) (σ : ℝ → ℝ)
     (f : ℝ → L2QQ Q) :
     InNNSpectralWienerClass kind σ f ↔

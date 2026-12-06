@@ -636,4 +636,7 @@ theorem stdBideSpanAll_eq_top (R : Type*) [CommRing R] (n m : ℕ) :
   exact stdBideSpan_le_stdBideSpanAll R n m L.length σ
     (theorem_18_straightening_law R σ hσ S T)
 
+attribute [nolint defsWithUnderscore]
+  RowMinor ShapeOfSize shapeLexGt stdBideSpan stdBideSpanAll
+
 end Papers.lipics_itcs_2026_49

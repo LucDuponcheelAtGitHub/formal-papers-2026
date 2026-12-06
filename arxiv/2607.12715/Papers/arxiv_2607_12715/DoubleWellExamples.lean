@@ -29,13 +29,14 @@ Theory, Algorithms, and Applications* (`arXiv:2607.12715v1`, https://arxiv.org/a
 
 ## Main declarations
 
-* 1D periodic (`\ref{compare_example1}`): `uniformZModWeights`, `periodicDiffOp`,
+* 1D periodic (Figure 1): `uniformZModWeights`, `periodicDiffOp`,
   `isMassConservingOperator_periodicDiffOp`, `glEnergy1D`, `compareExample1Init`,
   `dpacField_compareExample1Init_zero`, `dchField_compareExample1Init_zero`,
   `dpacField_ne_dchField_compareExample1Init`.
-* Linear double-well (`f_{ld}`, eqs. (250)--(259)): `linDoubleWell`, `linDoubleWellDeriv`,
-  `hasDerivAt_linDoubleWell`, `continuous_linDoubleWellDeriv`, `contDiff_one_linDoubleWell`,
-  `linDoubleWellEnergy`, `contDiff_one_linDoubleWellEnergy`, `wGrad_linDoubleWellEnergy_apply`.
+* Linear double-well (`f_{ld}`, `cas-sc-template.tex:250-259`): `linDoubleWell`,
+  `linDoubleWellDeriv`, `hasDerivAt_linDoubleWell`, `continuous_linDoubleWellDeriv`,
+  `contDiff_one_linDoubleWell`, `linDoubleWellEnergy`, `contDiff_one_linDoubleWellEnergy`,
+  `wGrad_linDoubleWellEnergy_apply`.
 * 4-point operators & equilibria: `uniformFourWeights`, `neumannFourDiffOp`, `periodicFourDiffOp`,
   `isMassConservingOperator_neumannFourDiffOp`, `isMassConservingOperator_periodicFourDiffOp`,
   `doubleWellInit`, `doubleWellEq1Paper`, `doubleWellEq1`, `doubleWellEq2`,
@@ -49,10 +50,10 @@ Theory, Algorithms, and Applications* (`arXiv:2607.12715v1`, https://arxiv.org/a
   `hasDerivWithinAt_dchDoubleWellTraj_periodic`, `antitoneOn_linDoubleWellEnergy_dchDoubleWellTraj`,
   `tendsto_dchDoubleWellTraj`, `eq_dchDoubleWellTraj_on_Ici_switchTime`,
   `doubleWell_dpac_vs_dch_divergence`.
-* Multiplier witness (`\eqref{v_d_eps}`): `finThree_unnormalized_multiplier_witness`.
+* Multiplier witness (Eq. (13)): `finThree_unnormalized_multiplier_witness`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open Filter Set
 open scoped InnerProductSpace Matrix Topology
@@ -100,9 +101,9 @@ section PeriodicDoubleWell1D
 /-- Normalized uniform weights `fun _ ↦ 1 / N` on `ZMod N`. -/
 def uniformZModWeights (N : ℕ) : ZMod N → ℝ := fun _ ↦ 1 / (N : ℝ)
 theorem uniformZModWeights_def (N : ℕ) :
-    uniformZModWeights N = fun _ : ZMod N ↦ 1 / (N : ℝ) := rfl
+    uniformZModWeights N = fun _ : ZMod N ↦ 1 / (N : ℝ) := by rfl
 @[simp, grind =] theorem uniformZModWeights_apply (N : ℕ) (i : ZMod N) :
-    uniformZModWeights N i = 1 / (N : ℝ) := rfl
+    uniformZModWeights N i = 1 / (N : ℝ) := by rfl
 
 /-- Each entry of `uniformZModWeights N` is strictly positive when `[NeZero N]`. -/
 theorem uniformZModWeights_pos (N : ℕ) [NeZero N] (i : ZMod N) : 0 < uniformZModWeights N i := by
@@ -118,7 +119,7 @@ def periodicDiffOp (N : ℕ) [NeZero N] :
     EuclideanSpace ℝ (ZMod N) →L[ℝ] EuclideanSpace ℝ (ZMod N) :=
   Matrix.toEuclideanCLM (𝕜 := ℝ) (Matrix.periodicLaplacian N)
 theorem periodicDiffOp_def (N : ℕ) [NeZero N] :
-    periodicDiffOp N = Matrix.toEuclideanCLM (𝕜 := ℝ) (Matrix.periodicLaplacian N) := rfl
+    periodicDiffOp N = Matrix.toEuclideanCLM (𝕜 := ℝ) (Matrix.periodicLaplacian N) := by rfl
 @[simp, grind =] theorem periodicDiffOp_apply (N : ℕ) [NeZero N] (u : EuclideanSpace ℝ (ZMod N))
     (i : ZMod N) : periodicDiffOp N u i = 2 * u i - u (i + 1) - u (i - 1) := by
   rw [periodicDiffOp_def]
@@ -140,7 +141,7 @@ def glEnergy1D (ε h : ℝ) (N : ℕ) [NeZero N] (u : EuclideanSpace ℝ (ZMod N
 theorem glEnergy1D_def (ε h : ℝ) (N : ℕ) [NeZero N] (u : EuclideanSpace ℝ (ZMod N)) :
     glEnergy1D ε h N u =
       (ε ^ 2 / (2 * h ^ 2)) * ∑ i : ZMod N, (Matrix.periodicDiffMatrix N *ᵥ u.ofLp) i ^ 2 +
-        (1 / 4 : ℝ) * ∑ i : ZMod N, (u i ^ 2 - 1) ^ 2 := rfl
+        (1 / 4 : ℝ) * ∑ i : ZMod N, (u i ^ 2 - 1) ^ 2 := by rfl
 
 /-- The gradient term in `glEnergy1D` agrees with `uᵀ (periodicLaplacian N *ᵥ u)`. -/
 theorem glEnergy1D_eq_dotProduct (ε h : ℝ) (N : ℕ) [NeZero N] (u : EuclideanSpace ℝ (ZMod N)) :
@@ -220,9 +221,9 @@ theorem wGrad_glEnergy1D_apply (ε h : ℝ) (N : ℕ) [NeZero N] (w : ZMod N →
 def compareExample1Init : EuclideanSpace ℝ (ZMod 128) := WithLp.toLp 2 fun i : ZMod 128 ↦
   if (0.4 : ℝ) ≤ (i.val : ℝ) / 128 ∧ (i.val : ℝ) / 128 < 0.6 then (1.5 : ℝ) else -1
 theorem compareExample1Init_def : compareExample1Init = WithLp.toLp 2 fun i : ZMod 128 ↦
-    if (0.4 : ℝ) ≤ (i.val : ℝ) / 128 ∧ (i.val : ℝ) / 128 < 0.6 then (1.5 : ℝ) else -1 := rfl
+    if (0.4 : ℝ) ≤ (i.val : ℝ) / 128 ∧ (i.val : ℝ) / 128 < 0.6 then (1.5 : ℝ) else -1 := by rfl
 @[simp, grind =] theorem compareExample1Init_apply (i : ZMod 128) : compareExample1Init i =
-    if (0.4 : ℝ) ≤ (i.val : ℝ) / 128 ∧ (i.val : ℝ) / 128 < 0.6 then (1.5 : ℝ) else -1 := rfl
+    if (0.4 : ℝ) ≤ (i.val : ℝ) / 128 ∧ (i.val : ℝ) / 128 < 0.6 then (1.5 : ℝ) else -1 := by rfl
 
 /-- Exact index-range characterization of `compareExample1Init`: `1.5` on `52 ≤ i.val ≤ 76` and
 `-1` elsewhere. -/
@@ -332,7 +333,7 @@ theorem linDoubleWell_def (ε u : ℝ) : linDoubleWell ε u =
     if u < -1 - ε then -(u + 1 + ε / 2) else if u < -1 + ε then (u + 1) ^ 2 / (2 * ε)
     else if u < -ε then u + 1 - ε / 2 else if u < ε then -(u ^ 2 / (2 * ε)) + 1 - ε
     else if u < 1 - ε then -u + 1 - ε / 2 else if u < 1 + ε then (u - 1) ^ 2 / (2 * ε)
-    else u - 1 - ε / 2 := rfl
+    else u - 1 - ε / 2 := by rfl
 
 /-- The continuous piecewise-linear derivative of `linDoubleWell ε`. -/
 def linDoubleWellDeriv (ε u : ℝ) : ℝ :=
@@ -343,7 +344,7 @@ def linDoubleWellDeriv (ε u : ℝ) : ℝ :=
 theorem linDoubleWellDeriv_def (ε u : ℝ) : linDoubleWellDeriv ε u =
     if u < -1 - ε then -1 else if u < -1 + ε then (u + 1) / ε else if u < -ε then 1
     else if u < ε then -(u / ε) else if u < 1 - ε then -1 else if u < 1 + ε then (u - 1) / ε
-    else 1 := rfl
+    else 1 := by rfl
 
 private theorem linDoubleWell_piece_one {ε u : ℝ} (hε₀ : 0 < ε) (hu : u ≤ -1 - ε) :
     linDoubleWell ε u = -(u + 1 + ε / 2) := by
@@ -592,7 +593,7 @@ theorem contDiff_one_linDoubleWell {ε : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1
 def linDoubleWellEnergy (ε : ℝ) (u : EuclideanSpace ℝ (Fin 4)) : ℝ :=
   ∑ i : Fin 4, linDoubleWell ε (u i)
 theorem linDoubleWellEnergy_def (ε : ℝ) (u : EuclideanSpace ℝ (Fin 4)) :
-    linDoubleWellEnergy ε u = ∑ i : Fin 4, linDoubleWell ε (u i) := rfl
+    linDoubleWellEnergy ε u = ∑ i : Fin 4, linDoubleWell ε (u i) := by rfl
 
 /-- For `0 < ε < 1 / 2`, `linDoubleWellEnergy ε` is `C¹` on `EuclideanSpace ℝ (Fin 4)`. -/
 theorem contDiff_one_linDoubleWellEnergy {ε : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1 / 2) :
@@ -617,14 +618,15 @@ theorem hasFDerivAt_linDoubleWellEnergy {ε : ℝ} (hε₀ : 0 < ε) (hε₁ : �
 
 end ModifiedLinearDoubleWell
 
-/-! ### 3. 4-Point Discrete Laplacians, Steady States, and Erratum Disproof -/
+/-! ### 3. 4-Point Discrete Laplacians, Steady States, and Discrepancy Disproof -/
 
 section FourPointOperatorsAndEquilibria
 
 /-- Normalized uniform weights `fun _ ↦ 1 / 4` on `Fin 4`. -/
 def uniformFourWeights : Fin 4 → ℝ := fun _ ↦ (1 / 4 : ℝ)
-theorem uniformFourWeights_def : uniformFourWeights = fun _ : Fin 4 ↦ (1 / 4 : ℝ) := rfl
-@[simp, grind =] theorem uniformFourWeights_apply (i : Fin 4) : uniformFourWeights i = 1 / 4 := rfl
+theorem uniformFourWeights_def : uniformFourWeights = fun _ : Fin 4 ↦ (1 / 4 : ℝ) := by rfl
+@[simp, grind =] theorem uniformFourWeights_apply (i : Fin 4) : uniformFourWeights i = 1 / 4 := by
+  rfl
 /-- Each entry of `uniformFourWeights` is strictly positive. -/
 theorem uniformFourWeights_pos (i : Fin 4) : 0 < uniformFourWeights i := by
   rw [uniformFourWeights_apply]; norm_num
@@ -634,7 +636,7 @@ theorem uniformFourWeights_sum : ∑ i : Fin 4, uniformFourWeights i = 1 := by
 /-- Index equivalence `ZMod 4 ≃ Fin 4` transporting the 4-point periodic Laplacian to `Fin 4`. -/
 def zmodFourEquivFinFour : ZMod 4 ≃ Fin 4 := (ZMod.finEquiv 4).symm.toEquiv
 @[simp, grind =] theorem zmodFourEquivFinFour_apply (i : ZMod 4) :
-    zmodFourEquivFinFour i = ⟨i.val, i.val_lt⟩ := rfl
+    zmodFourEquivFinFour i = ⟨i.val, i.val_lt⟩ := by rfl
 @[simp, grind =] theorem zmodFourEquivFinFour_symm_apply (i : Fin 4) :
     zmodFourEquivFinFour.symm i = (i.val : ZMod 4) :=
   Fin.ext (by
@@ -643,20 +645,20 @@ def zmodFourEquivFinFour : ZMod 4 ≃ Fin 4 := (ZMod.finEquiv 4).symm.toEquiv
 def neumannFourDiffOp : EuclideanSpace ℝ (Fin 4) →L[ℝ] EuclideanSpace ℝ (Fin 4) :=
   Matrix.toEuclideanCLM (𝕜 := ℝ) (Matrix.neumannLaplacian1D 4)
 theorem neumannFourDiffOp_def :
-    neumannFourDiffOp = Matrix.toEuclideanCLM (𝕜 := ℝ) (Matrix.neumannLaplacian1D 4) := rfl
+    neumannFourDiffOp = Matrix.toEuclideanCLM (𝕜 := ℝ) (Matrix.neumannLaplacian1D 4) := by rfl
 @[simp, grind =] theorem ofLp_neumannFourDiffOp (u : EuclideanSpace ℝ (Fin 4)) :
-    (neumannFourDiffOp u).ofLp = Matrix.neumannLaplacian1D 4 *ᵥ u.ofLp := rfl
+    (neumannFourDiffOp u).ofLp = Matrix.neumannLaplacian1D 4 *ᵥ u.ofLp := by rfl
 /-- The 4-point 1D periodic discrete Laplacian on `EuclideanSpace ℝ (Fin 4)`. -/
 def periodicFourDiffOp : EuclideanSpace ℝ (Fin 4) →L[ℝ] EuclideanSpace ℝ (Fin 4) :=
   Matrix.toEuclideanCLM (𝕜 := ℝ)
     ((Matrix.periodicLaplacian 4).reindex zmodFourEquivFinFour zmodFourEquivFinFour)
 theorem periodicFourDiffOp_def :
     periodicFourDiffOp = Matrix.toEuclideanCLM (𝕜 := ℝ)
-      ((Matrix.periodicLaplacian 4).reindex zmodFourEquivFinFour zmodFourEquivFinFour) := rfl
+      ((Matrix.periodicLaplacian 4).reindex zmodFourEquivFinFour zmodFourEquivFinFour) := by rfl
 @[simp, grind =] theorem ofLp_periodicFourDiffOp (u : EuclideanSpace ℝ (Fin 4)) :
     (periodicFourDiffOp u).ofLp =
       ((Matrix.periodicLaplacian 4).reindex zmodFourEquivFinFour zmodFourEquivFinFour) *ᵥ
-        u.ofLp := rfl
+        u.ofLp := by rfl
 private theorem periodicLaplacian4_reindex_mulVec (v : Fin 4 → ℝ) (i : Fin 4) :
     (((Matrix.periodicLaplacian 4).reindex zmodFourEquivFinFour zmodFourEquivFinFour) *ᵥ v) i =
       (Matrix.periodicLaplacian 4 *ᵥ (v ∘ zmodFourEquivFinFour))
@@ -714,9 +716,9 @@ theorem neumannFourDiffOp_ne_periodicFourDiffOp : neumannFourDiffOp ≠ periodic
   linarith
 /-- The 4-point initial state `u⁰ = (0.5, 0.1, -0.8, 0.8)` (`sum = 0.6`). -/
 def doubleWellInit : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![0.5, 0.1, -0.8, 0.8]
-theorem doubleWellInit_def : doubleWellInit = WithLp.toLp 2 ![0.5, 0.1, -0.8, 0.8] := rfl
+theorem doubleWellInit_def : doubleWellInit = WithLp.toLp 2 ![0.5, 0.1, -0.8, 0.8] := by rfl
 @[simp, grind =] theorem doubleWellInit_apply (i : Fin 4) :
-    doubleWellInit i = (![0.5, 0.1, -0.8, 0.8] : Fin 4 → ℝ) i := rfl
+    doubleWellInit i = (![0.5, 0.1, -0.8, 0.8] : Fin 4 → ℝ) i := by rfl
 /-- The coordinate sum of `doubleWellInit` is `0.6`. -/
 theorem sum_doubleWellInit : ∑ i : Fin 4, doubleWellInit i = 0.6 := by
   rw [Fin.sum_univ_four]; simp [doubleWellInit_apply]; norm_num
@@ -727,10 +729,10 @@ theorem wMean_doubleWellInit : wMean uniformFourWeights doubleWellInit = 0.15 :=
 def doubleWellEq1Paper (ε : ℝ) : EuclideanSpace ℝ (Fin 4) :=
   WithLp.toLp 2 ![0.5 + (2 + ε) / 3, 0.1 + (2 + ε) / 3, -1 - ε, 0.8 + (2 + ε) / 3]
 theorem doubleWellEq1Paper_def (ε : ℝ) : doubleWellEq1Paper ε =
-    WithLp.toLp 2 ![0.5 + (2 + ε) / 3, 0.1 + (2 + ε) / 3, -1 - ε, 0.8 + (2 + ε) / 3] := rfl
+    WithLp.toLp 2 ![0.5 + (2 + ε) / 3, 0.1 + (2 + ε) / 3, -1 - ε, 0.8 + (2 + ε) / 3] := by rfl
 @[simp, grind =] theorem doubleWellEq1Paper_apply (ε : ℝ) (i : Fin 4) :
     doubleWellEq1Paper ε i =
-      (![0.5 + (2 + ε) / 3, 0.1 + (2 + ε) / 3, -1 - ε, 0.8 + (2 + ε) / 3] : Fin 4 → ℝ) i := rfl
+      (![0.5 + (2 + ε) / 3, 0.1 + (2 + ε) / 3, -1 - ε, 0.8 + (2 + ε) / 3] : Fin 4 → ℝ) i := by rfl
 /-- Discrepancy witness: the paper's `doubleWellEq1Paper ε` has coordinate sum `2.4 ≠ 0.6`. -/
 theorem sum_doubleWellEq1Paper_ne (ε : ℝ) :
     ∑ i : Fin 4, doubleWellEq1Paper ε i = 2.4 ∧ ∑ i : Fin 4, doubleWellEq1Paper ε i ≠ 0.6 := by
@@ -760,10 +762,10 @@ theorem dpacField_doubleWellEq1Paper_ne_zero {M₁ : ℝ} (hM₁ : M₁ ≠ 0) :
 def doubleWellEq1 (ε : ℝ) : EuclideanSpace ℝ (Fin 4) :=
   WithLp.toLp 2 ![0.5 + (0.2 + ε) / 3, 0.1 + (0.2 + ε) / 3, -1 - ε, 0.8 + (0.2 + ε) / 3]
 theorem doubleWellEq1_def (ε : ℝ) : doubleWellEq1 ε =
-    WithLp.toLp 2 ![0.5 + (0.2 + ε) / 3, 0.1 + (0.2 + ε) / 3, -1 - ε, 0.8 + (0.2 + ε) / 3] := rfl
+    WithLp.toLp 2 ![0.5 + (0.2 + ε) / 3, 0.1 + (0.2 + ε) / 3, -1 - ε, 0.8 + (0.2 + ε) / 3] := by rfl
 @[simp, grind =] theorem doubleWellEq1_apply (ε : ℝ) (i : Fin 4) :
     doubleWellEq1 ε i =
-      (![0.5 + (0.2 + ε) / 3, 0.1 + (0.2 + ε) / 3, -1 - ε, 0.8 + (0.2 + ε) / 3] : Fin 4 → ℝ) i :=
+      (![0.5 + (0.2 + ε) / 3, 0.1 + (0.2 + ε) / 3, -1 - ε, 0.8 + (0.2 + ε) / 3] : Fin 4 → ℝ) i := by
   rfl
 /-- The repaired D-PAC equilibrium `doubleWellEq1 ε` conserves total sum `0.6`. -/
 theorem sum_doubleWellEq1 (ε : ℝ) : ∑ i : Fin 4, doubleWellEq1 ε i = 0.6 := by
@@ -788,9 +790,9 @@ theorem dpacField_doubleWellEq1_eq_zero {ε : ℝ} (hε₀ : 0 < ε) (hε₁ : �
 def doubleWellEq2 (ε : ℝ) : EuclideanSpace ℝ (Fin 4) :=
   WithLp.toLp 2 ![0.5, 0.2 + ε / 2, -1 - ε, 0.9 + ε / 2]
 theorem doubleWellEq2_def (ε : ℝ) :
-    doubleWellEq2 ε = WithLp.toLp 2 ![0.5, 0.2 + ε / 2, -1 - ε, 0.9 + ε / 2] := rfl
+    doubleWellEq2 ε = WithLp.toLp 2 ![0.5, 0.2 + ε / 2, -1 - ε, 0.9 + ε / 2] := by rfl
 @[simp, grind =] theorem doubleWellEq2_apply (ε : ℝ) (i : Fin 4) :
-    doubleWellEq2 ε i = (![0.5, 0.2 + ε / 2, -1 - ε, 0.9 + ε / 2] : Fin 4 → ℝ) i := rfl
+    doubleWellEq2 ε i = (![0.5, 0.2 + ε / 2, -1 - ε, 0.9 + ε / 2] : Fin 4 → ℝ) i := by rfl
 /-- `doubleWellEq2 ε` conserves total sum `0.6`. -/
 theorem sum_doubleWellEq2 (ε : ℝ) : ∑ i : Fin 4, doubleWellEq2 ε i = 0.6 := by
   rw [Fin.sum_univ_four]; simp [doubleWellEq2_apply]; ring
@@ -945,7 +947,7 @@ private theorem wGrad_phase1_eq {ε : ℝ} (hε₀ : 0 < ε) (hε₂ : ε < 1 / 
 
 /-- Switching time `t₁ = (0.2 - ε) / (6 * M₁)` along the D-PAC flow. -/
 def dpacSwitchTime (ε M₁ : ℝ) : ℝ := (0.2 - ε) / (6 * M₁)
-theorem dpacSwitchTime_def (ε M₁ : ℝ) : dpacSwitchTime ε M₁ = (0.2 - ε) / (6 * M₁) := rfl
+theorem dpacSwitchTime_def (ε M₁ : ℝ) : dpacSwitchTime ε M₁ = (0.2 - ε) / (6 * M₁) := by rfl
 private abbrev dpacVel (M₁ : ℝ) : EuclideanSpace ℝ (Fin 4) :=
   WithLp.toLp 2 ![2 * M₁, 2 * M₁, -6 * M₁, 2 * M₁]
 private abbrev dpacCoeff (ε : ℝ) : EuclideanSpace ℝ (Fin 4) :=
@@ -1056,7 +1058,9 @@ theorem sum_dpacDoubleWellTraj {ε M₁ : ℝ} (hε₀ : 0 < ε) (hε₁ : ε �
       ∑ i : Fin 4, dpacDoubleWellTraj ε M₁ t i = 0.6 := by
   have hm := wMean_eq_of_discreteGradFlow
     (IsMassConservingOperator.massProj uniformFourWeights_pos uniformFourWeights_sum)
-    ordConnected_Ici (hasDerivWithinAt_dpacDoubleWellTraj hε₀ hε₁ hM₁) (Set.mem_Ici.mpr le_rfl) ht
+    ordConnected_Ici
+    (by simpa only [dpacField_def] using hasDerivWithinAt_dpacDoubleWellTraj hε₀ hε₁ hM₁)
+    (Set.mem_Ici.mpr le_rfl) ht
   rw [dpacDoubleWellTraj_zero hε₁ hM₁, wMean_doubleWellInit] at hm; exact sum_four_eq_of_wMean hm
 
 /-- Energy dissipation along `dpacDoubleWellTraj` via `antitoneOn_comp_discreteGradFlow`. -/
@@ -1065,7 +1069,8 @@ theorem antitoneOn_linDoubleWellEnergy_dpacDoubleWellTraj {ε M₁ : ℝ} (hε�
     AntitoneOn (linDoubleWellEnergy ε ∘ dpacDoubleWellTraj ε M₁) (Set.Ici 0) :=
   antitoneOn_comp_discreteGradFlow uniformFourWeights_pos
     (IsMassConservingOperator.massProj uniformFourWeights_pos uniformFourWeights_sum) hM₁.le
-    ordConnected_Ici (hasDerivWithinAt_dpacDoubleWellTraj hε₀ hε₁ hM₁)
+    ordConnected_Ici
+    (by simpa only [dpacField_def] using hasDerivWithinAt_dpacDoubleWellTraj hε₀ hε₁ hM₁)
     fun _ _ ↦ (contDiff_one_linDoubleWellEnergy hε₀ (by linarith)).differentiable one_ne_zero _
 
 /-- Asymptotic convergence: `dpacDoubleWellTraj ε M₁ t → doubleWellEq1 ε` as `t → ∞`. -/
@@ -1136,7 +1141,7 @@ theorem eq_dpacDoubleWellTraj_on_Ici_switchTime {ε M₁ : ℝ} (hε₀ : 0 < ε
 
 /-- Switching time `t₁ = (0.2 - ε) / (16 * M₂)` along the 4-point D-CH flow. -/
 def dchSwitchTime (ε M₂ : ℝ) : ℝ := (0.2 - ε) / (16 * M₂)
-theorem dchSwitchTime_def (ε M₂ : ℝ) : dchSwitchTime ε M₂ = (0.2 - ε) / (16 * M₂) := rfl
+theorem dchSwitchTime_def (ε M₂ : ℝ) : dchSwitchTime ε M₂ = (0.2 - ε) / (16 * M₂) := by rfl
 private abbrev dchVel (M₂ : ℝ) : EuclideanSpace ℝ (Fin 4) :=
   WithLp.toLp 2 ![0, 8 * M₂, -16 * M₂, 8 * M₂]
 private abbrev dchCoeff (ε : ℝ) : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![0, -ε, 2 * ε, -ε]
@@ -1294,7 +1299,8 @@ theorem sum_dchDoubleWellTraj {ε M₂ : ℝ} (hε₀ : 0 < ε) (hε₁ : ε ≤
     {t : ℝ} (ht : 0 ≤ t) : wMean uniformFourWeights (dchDoubleWellTraj ε M₂ t) = 0.15 ∧
       ∑ i : Fin 4, dchDoubleWellTraj ε M₂ t i = 0.6 := by
   have hm := wMean_eq_of_discreteGradFlow isMassConservingOperator_neumannFourDiffOp
-    ordConnected_Ici (hasDerivWithinAt_dchDoubleWellTraj_neumann hε₀ hε₁ hM₂)
+    ordConnected_Ici
+    (by simpa only [dchField_def] using hasDerivWithinAt_dchDoubleWellTraj_neumann hε₀ hε₁ hM₂)
     (Set.mem_Ici.mpr le_rfl) ht
   rw [dchDoubleWellTraj_zero hε₁ hM₂, wMean_doubleWellInit] at hm; exact sum_four_eq_of_wMean hm
 
@@ -1304,7 +1310,7 @@ theorem antitoneOn_linDoubleWellEnergy_dchDoubleWellTraj {ε M₂ : ℝ} (hε₀
     AntitoneOn (linDoubleWellEnergy ε ∘ dchDoubleWellTraj ε M₂) (Set.Ici 0) :=
   antitoneOn_comp_discreteGradFlow uniformFourWeights_pos
     isMassConservingOperator_neumannFourDiffOp hM₂.le ordConnected_Ici
-    (hasDerivWithinAt_dchDoubleWellTraj_neumann hε₀ hε₁ hM₂)
+    (by simpa only [dchField_def] using hasDerivWithinAt_dchDoubleWellTraj_neumann hε₀ hε₁ hM₂)
     fun _ _ ↦ (contDiff_one_linDoubleWellEnergy hε₀ (by linarith)).differentiable one_ne_zero _
 
 /-- Asymptotic convergence: `dchDoubleWellTraj ε M₂ t → doubleWellEq2 ε` as `t → ∞`. -/

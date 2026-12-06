@@ -46,6 +46,7 @@ section ShiftBridge
 
 /-- Shift a pair `(i, j) ∈ Fin m × Fin m` up by `1` in both coordinates into `Fin n × Fin n`
 for `m + 1 ≤ n`. -/
+@[nolint defsWithUnderscore]
 def shiftPairUp {m n : ℕ} (hmn : m + 1 ≤ n) : (Fin m × Fin m) ↪ (Fin n × Fin n) where
   toFun p := (⟨p.1.val + 1, by omega⟩, ⟨p.2.val + 1, by omega⟩)
   inj' p q h := Prod.ext (Fin.ext (by have := congrArg (fun r ↦ r.1.val) h; dsimp at this; omega))
@@ -79,6 +80,7 @@ theorem map_shiftPairUp_eq_map_embedTopLeft {t n : ℕ} (ht : 1 ≤ t) (htn : t 
     exact ⟨q, hq, rfl⟩
 
 /-- Map a restricted permutation graph on `[1, n)` down to `Fin (n - 1) × Fin (n - 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def graphToMatchDown {n : ℕ} (hn : 1 ≤ n) (σ : Equiv.Perm (Fin n)) :
     Finset (Fin (n - 1) × Fin (n - 1)) :=
   (restGraph n σ).preimage (shiftPairUp (m := n - 1) (n := n) (by omega))
@@ -257,6 +259,7 @@ theorem graphToMatchDown_bijective {n : ℕ} (hn : 1 ≤ n) :
       fun hq ↦ ⟨q, hq, rfl⟩⟩
 
 /-- Map `restGraph n ρ \ diagInterval n t n` down into `Fin (t - 1) × Fin (t - 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def graphToPartialDown {n t : ℕ} (ht : 1 ≤ t) (htn : t ≤ n)
     (ρ : Equiv.Perm (Fin n)) : Finset (Fin (t - 1) × Fin (t - 1)) :=
   (restGraph n ρ \ diagInterval n t n).preimage (shiftPairUp (m := t - 1) (n := n) (by omega))
@@ -755,6 +758,7 @@ end SharedHelpers
 section AvoidDiagCount
 
 /-- Number of permutations fixing `0` and avoiding `diagInterval n m n` for `1 ≤ m ≤ n`. -/
+@[nolint defsWithUnderscore]
 def avoidDiagCount (n m : ℕ) : ℕ :=
   ∑ i ∈ Finset.range m, (m - 1).choose i * numDerangements (n - 1 - i)
 

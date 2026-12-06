@@ -37,21 +37,18 @@ wealth trajectories witnessing the statement discrepancies recorded in
    `x` on `[1, 2]`, `2 + log(x - 1)` on `[2, ∞)`), every pointwise-admissible wealth process has
    expected utility `≤ flatSegmentVal x` and the pure-bond portfolio achieves `flatSegmentVal x`.
    Hence the primal value function is `flatSegmentVal`, refuting strict concavity of `u(t, ·)`,
-   differentiability of `v(t, ·)` at `y = 1`
-   (`\eqref{eq:deriv of v}`), uniqueness of the conjugate maximizer `i(t, 1)`, and `g(t, Y(t, x))
-   = x` on `(1, 2)` when `θ = 0`.
+   differentiability of `v(t, ·)` at `y = 1` (Eq. (5.13)), uniqueness of the conjugate maximizer
+   `i(t, 1)`, and `g(t, Y(t, x)) = x` on `(1, 2)` when `θ = 0`.
 3. **Non-zero left endpoint (`L ≠ 0`)**:
    - On `posRateMarket` (`T = 1, r = 1, μ = 2, σ = 1`) with `shiftedLogUtility 1`,
-     `dualMultiplierRange = (0, (1 - e⁻¹)⁻¹) ≠ (0, ∞)`, refuting `\mathcal{D}_I = (0, ∞)` for
-     `L ≥ 0`.
+     `dualMultiplierRange = (0, (1 - e⁻¹)⁻¹) ≠ (0, ∞)`, refuting `D_I = (0, ∞)` for `L ≥ 0`.
    - On `negRateMarket` (`T = 1, r = -1, μ = 0, σ = 1`) with `shiftedLogUtility 1`,
      `dualDom = (e, ∞)` and `dualMultiplierRange = (0, ∞)`, yet at `(t, y) = (1/2, 10)`,
      `g(1/2, 10) = e^{1/2} + 1/10 < e`, so `g(1/2, 10) ∉ dualDom`, the conjugate maximizer set
      on `dualDom` is empty, `dynConjPoint ≠ dualExpectation`, and
-     `dynConjFun < expectedUtilityConj`, refuting Theorem `\ref{prop of V}` on static
-     `\mathcal{D}_U`.
+     `dynConjFun < expectedUtilityConj`, refuting Theorem 4.2 on static `D_U`.
    - On `posRateMarket` with `shiftedLogUtility 1` and `x₀ = 2 ∈ dualDom`, the optimal wealth
-     process `X^*` of Theorem `\ref{thm-opt-value}` is discounted-admissible yet exits
+     process `X^*` of Theorem 4.4 is discounted-admissible yet exits
      `effDom (shiftedLogUtility 1) = (1, ∞)` at `t = 1/2` with strictly positive probability, so
      `¬ IsPointwiseAdmissibleWealth`.
 4. **Non-symmetric volatility matrix (`d = 2`)**: on `nonSymmMarket` (`T = 1, r = 0, μ = (1, 0)`,
@@ -61,9 +58,9 @@ wealth trajectories witnessing the statement discrepancies recorded in
    with strictly suboptimal expected log utility (`0 < 1/2`).
 
 Additional discrepancies are witnessed directly in companion modules:
-* Unbounded concavification gap without Inada (`\label{lem:enve properties}`(c)):
+* Unbounded concavification gap without Inada (Lemma 3.1(c)):
   `not_exists_bounded_disjoint_Ioo_stepGapUtility` in `EnvelopeDuality.lean`.
-* Failure of `\eqref{eq:distributional derivative}` for Cantor-singular `I`:
+* Failure of Eq. (5.6) for Cantor-singular `I`:
   `deriv_dualExpectation_cantorUtility_lt_ac_integral` in `CantorCounterexample.lean`.
 * Failure of upper semicontinuity at `x = 1` for the literal Section 6 display:
   `not_isAdmissibleUtility_benchmarkUtilityLiteral` in `BenchmarkUtility.lean`.
@@ -93,9 +90,8 @@ Additional discrepancies are witnessed directly in companion modules:
 ## Source correspondence
 
 Counterexamples to statement discrepancies in `main.tex`
-(`arXiv:2604.14924v1`): `\label{lem:concavity of value function}`, `\eqref{eq:deriv of v}`,
-`\eqref{eq:domain_new}` (line 568), `\eqref{eq:classic_port}`, and
-`\label{thm-opt-value}`. See `Papers/arxiv_2604_14924/README.md` (`## Formalization Notes`).
+(`arXiv:2604.14924v1`): Lemma 5.2, Eq. (5.13), Eq. (3.6) (line 568), Eq. (3.9), and
+Theorem 4.4. See `Papers/arxiv_2604_14924/README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -108,7 +104,8 @@ open Filter MeasureTheory Metric ProbabilityTheory Real Set Topology
 open TauCeti TauCeti.Probability
 open scoped ENNReal NNReal RealInnerProductSpace SchwartzMap
 
-private lemma oneDimMarket_ellipticity :
+/-- Uniform ellipticity witness for 1D Black–Scholes markets with unit volatility `σ = 1`. -/
+theorem oneDimMarket_ellipticity :
     ∃ ε : ℝ, 0 < ε ∧ ∀ η : EuclideanSpace ℝ (Fin 1),
       ε * ‖η‖ ^ 2 ≤ ⟪η, Matrix.toEuclideanLin (Matrix.of ![![(1 : ℝ)]] *
         (Matrix.of ![![(1 : ℝ)]]).transpose) η⟫ :=
@@ -119,8 +116,7 @@ private lemma oneDimMarket_ellipticity :
       simp only [Matrix.toLpLin_apply, Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply,
         dotProduct, RCLike.inner_apply, conj_trivial, Finset.univ_unique, Fin.default_eq_zero,
         Fin.isValue, Finset.sum_singleton, Matrix.of_apply, Matrix.cons_val',
-        Matrix.cons_val_fin_one]
-      ring
+        Matrix.cons_val_fin_one]; ring
     rw [h, EuclideanSpace.norm_sq_eq]; simp⟩
 
 /-! ### 1. Shifted Logarithmic Admissible Utility (`shiftedLogUtility L`) -/
@@ -141,8 +137,7 @@ theorem shiftedLogUtility_of_gt {L x : ℝ} (hx : L < x) :
   simp [shiftedLogUtility_def, hx]
 
 theorem shiftedLogUtility_of_le {L x : ℝ} (hx : x ≤ L) :
-    shiftedLogUtility L x = ⊥ := by
-  simp [shiftedLogUtility_def, not_lt.mpr hx]
+    shiftedLogUtility L x = ⊥ := by simp [shiftedLogUtility_def, not_lt.mpr hx]
 
 theorem realVal_shiftedLogUtility_of_gt {L x : ℝ} (hx : L < x) :
     realVal (shiftedLogUtility L) x = Real.log (x - L) := by
@@ -165,7 +160,7 @@ private lemma hasDerivAt_realVal_shiftedLogUtility {L x : ℝ} (hx : L < x) :
   (hasDerivAt_log_sub hx).congr_of_eventuallyEq <| by
     filter_upwards [Ioi_mem_nhds hx] with _ hz; exact realVal_shiftedLogUtility_of_gt hz
 
-/-- `shiftedLogUtility L` satisfies Assumption `\ref{assp:utility}` for every `L : ℝ`. -/
+/-- `shiftedLogUtility L` satisfies Assumption 1 for every `L : ℝ`. -/
 theorem isAdmissibleUtility_shiftedLogUtility (L : ℝ) :
     IsAdmissibleUtility (shiftedLogUtility L) L := by
   refine ⟨Or.inr (effDom_shiftedLogUtility L), fun x ↦ ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -291,10 +286,10 @@ theorem conjDualPoint_shiftedLogUtility (L : ℝ) {x : ℝ} (hx : L < x) :
   rw [conjDualPoint_eq_rightDeriv (isAdmissibleUtility_shiftedLogUtility L)
     (hasEnvelopeInada_shiftedLogUtility L) hx, concaveEnvRightDeriv_shiftedLogUtility L hx]
 
-/-- `shiftedLogUtility L` satisfies Assumption `\ref{assp}` (polynomial dual growth) for every
+/-- `shiftedLogUtility L` satisfies Assumption 3 (polynomial dual growth) for every
 `L : ℝ`. -/
 theorem hasPolynomialDualGrowth_shiftedLogUtility (L : ℝ) :
-    HasPolynomialDualGrowth (shiftedLogUtility L) L := by
+    HasPolynomialDualGrowth (shiftedLogUtility L) L := (hasPolynomialDualGrowth_def _ _).2 <| by
   refine ⟨1 / 2, |L| + 1, 1, by norm_num, by positivity, one_pos, fun y hy ↦ ?_, fun x hx ↦ ?_⟩
   · rw [conjPoint_shiftedLogUtility L hy.1]; simp only [Nat.cast_one, zpow_neg_one]
     have h1 : (1 / 2 : ℝ)⁻¹ < y⁻¹ := inv_strictAnti₀ hy.1 hy.2
@@ -337,7 +332,8 @@ theorem dualMultiplier_shiftedLogUtility {d : ℕ} (M : BlackScholesMarket d)
     (hx : x ∈ discountedDom L M t) :
     dualMultiplier M (shiftedLogUtility L) t x =
       (x - L * Real.exp (-M.rate * (M.horizon - t)))⁻¹ := by
-  have hy : 0 < (x - L * Real.exp (-M.rate * (M.horizon - t)))⁻¹ := inv_pos.mpr (sub_pos.mpr hx)
+  have hy : 0 < (x - L * Real.exp (-M.rate * (M.horizon - t)))⁻¹ :=
+    inv_pos.mpr (sub_pos.mpr ((mem_discountedDom_iff ..).1 hx))
   have hgx : dualExpectation M (shiftedLogUtility L) t
       (x - L * Real.exp (-M.rate * (M.horizon - t)))⁻¹ = x := by
     rw [dualExpectation_shiftedLogUtility M hθ L ht hy, inv_inv]; ring
@@ -371,6 +367,12 @@ def zeroRiskPremiumMarket : BlackScholesMarket 1 where
   drift := 0
   vol := Matrix.of ![![(1 : ℝ)]]
   ellipticity_exists := oneDimMarket_ellipticity
+
+/-- Definitional unfolding of `zeroRiskPremiumMarket`. -/
+theorem zeroRiskPremiumMarket_def : zeroRiskPremiumMarket =
+    { horizon := 1, horizon_pos := zero_lt_one, rate := 0, drift := 0,
+      vol := Matrix.of ![![(1 : ℝ)]], ellipticity_exists := oneDimMarket_ellipticity } := by
+  unfold zeroRiskPremiumMarket; rfl
 
 @[simp]
 theorem zeroRiskPremiumMarket_horizon : zeroRiskPremiumMarket.horizon = 1 := by
@@ -532,7 +534,7 @@ theorem monotoneOn_flatSegmentVal : MonotoneOn flatSegmentVal (Set.Ici 0) := by
   · have : 0 < x - 1 := by linarith
     positivity
 
-/-- `flatSegmentUtility` satisfies Assumption `\ref{assp:utility}` with `L = 0`. -/
+/-- `flatSegmentUtility` satisfies Assumption 1 with `L = 0`. -/
 theorem isAdmissibleUtility_flatSegmentUtility : IsAdmissibleUtility flatSegmentUtility 0 := by
   refine ⟨Or.inl effDom_flatSegmentUtility, fun x ↦ ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [flatSegmentUtility_def]; split_ifs <;> [exact EReal.coe_ne_top _; exact bot_ne_top]
@@ -691,9 +693,9 @@ theorem conjPoint_flatSegmentUtility {y : ℝ} (hy : 0 < y) :
         · exact (inv_le_one_of_one_le₀ (by linarith)).trans hyge
     rw [conjPoint_def, hset, csInf_Ici]
 
-/-- `flatSegmentUtility` satisfies Assumption `\ref{assp}` (polynomial dual growth). -/
+/-- `flatSegmentUtility` satisfies Assumption 3 (polynomial dual growth). -/
 theorem hasPolynomialDualGrowth_flatSegmentUtility :
-    HasPolynomialDualGrowth flatSegmentUtility 0 := by
+    HasPolynomialDualGrowth flatSegmentUtility 0 := (hasPolynomialDualGrowth_def _ _).2 <| by
   refine ⟨1 / 2, 2, 1, by norm_num, by norm_num, one_pos, fun y hy ↦ ?_, fun x hx ↦ ?_⟩
   · rw [conjPoint_flatSegmentUtility hy.1, ite_eq_left (by linarith [hy.2])]
     simp only [Nat.cast_one, zpow_neg_one]
@@ -725,7 +727,8 @@ theorem zeroRiskPremium_expected_utility_le_flatSegmentVal {Ω : Type*} {mΩ : M
   have hXT_int : Integrable (fun ω ↦ X T ω) P := hZ1 ▸ hbud.1
   have hXT_le : ∫ ω, X T ω ∂P ≤ x := hZ1 ▸ hbud.2.2.1
   have hXT_nn : ∀ᵐ ω ∂P, X T ω ∈ Set.Ici (0 : ℝ) :=
-    hX.2.mono fun _ hω ↦ effDom_flatSegmentUtility ▸ hω T ⟨ht₀T, le_rfl⟩
+    ((isPointwiseAdmissibleWealth_def ..).1 hX).2.mono fun _ hω ↦
+      effDom_flatSegmentUtility ▸ hω T ⟨ht₀T, le_rfl⟩
   have hU_eq : (fun ω ↦ realVal flatSegmentUtility (X T ω)) =ᵐ[P] fun ω ↦ flatSegmentVal (X T ω) :=
     hXT_nn.mono fun _ hω ↦ realVal_flatSegmentUtility_of_nonneg hω
   rw [integral_congr_ae hU_eq]
@@ -744,6 +747,7 @@ theorem zeroRiskPremium_pureBond_pointwiseAdmissible {Ω : Type*} {mΩ : Measura
       ∫ ω, realVal flatSegmentUtility ((fun (_ : ℝ≥0) (_ : Ω) ↦ x) T ω) ∂P =
         flatSegmentVal x := by
   have := hW.isProbabilityMeasure
+  rw [isPointwiseAdmissibleWealth_def]
   refine ⟨⟨?_, .of_forall fun _ _ _ ↦ by rw [effDom_flatSegmentUtility]; exact hx.le⟩, ?_⟩
   · simpa [zeroRiskPremiumMarket_rate] using
       IsWealthProcess.pureBond zeroRiskPremiumMarket hW hc t₀ T x
@@ -751,7 +755,7 @@ theorem zeroRiskPremium_pureBond_pointwiseAdmissible {Ω : Type*} {mΩ : Measura
 
 /-- Thus in `zeroRiskPremiumMarket`, the exact primal value function `u(t, x) = flatSegmentVal x`
 is affine on `[1, 2]` and fails strict concavity on `(0, ∞)` (falsifying
-`\label{lem:concavity of value function}` when `θ = 0`). -/
+Lemma 5.2 when `θ = 0`). -/
 theorem not_strictConcaveOn_flatSegmentVal :
     ¬ StrictConcaveOn ℝ (Set.Ioi 0) flatSegmentVal := fun hsc ↦ by
   have h := hsc.2 (show (1 : ℝ) ∈ Set.Ioi 0 by norm_num) (show (2 : ℝ) ∈ Set.Ioi 0 by norm_num)
@@ -769,6 +773,7 @@ theorem not_unique_isDynConjMaximizer_flatSegment :
     · nlinarith [sq_nonneg (Real.sqrt z - 1), Real.sq_sqrt hz.le]
     · linarith
     · linarith [Real.log_le_sub_one_of_pos (show 0 < z - 1 by linarith)]
+  simp only [isDynConjMaximizer_def]
   refine ⟨⟨by norm_num, fun z hz ↦ ?_⟩, ⟨by norm_num, fun z hz ↦ ?_⟩⟩
   · rw [show flatSegmentVal 1 - 1 * 1 = 0 by norm_num [flatSegmentVal_def]]; exact hle z hz
   · rw [show flatSegmentVal 2 - 2 * 1 = 0 by norm_num [flatSegmentVal_def]]; exact hle z hz
@@ -800,9 +805,8 @@ theorem dynConjFun_flatSegment {t y : ℝ} (ht : t < 1) (hy : 0 < y) :
         simp only [flatSegmentVal_def, show ¬ 1 + y⁻¹ ≤ 1 by linarith,
           show ¬ 1 + y⁻¹ ≤ 2 by linarith, ↓reduceIte, add_sub_cancel_left, Real.log_inv]
         field_simp [hy.ne']; ring⟩
-    refine le_antisymm (csSup_le ⟨_, hmem⟩ ?_) (le_csSup ⟨1 - Real.log y - y, ?_⟩ hmem)
-    · rintro _ ⟨z, hz, rfl⟩; exact hmax z hz
-    · rintro _ ⟨z, hz, rfl⟩; exact hmax z hz
+    refine le_antisymm (csSup_le ⟨_, hmem⟩ fun _ ⟨_, hz, h⟩ ↦ by subst h; exact hmax _ hz)
+      (le_csSup ⟨_, fun _ ⟨_, hz, h⟩ ↦ by subst h; exact hmax _ hz⟩ hmem)
   · have hle1 : (y ^ 2)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by nlinarith [not_lt.mp hy1])
     have hrt : Real.sqrt (y ^ 2)⁻¹ = y⁻¹ := by rw [Real.sqrt_inv, Real.sqrt_sq hy.le]
     have hmax : ∀ z ∈ Set.Ioi (0 : ℝ), flatSegmentVal z - z * y ≤ y⁻¹ - 1 := fun z hz ↦ by
@@ -819,12 +823,11 @@ theorem dynConjFun_flatSegment {t y : ℝ} (ht : t < 1) (hy : 0 < y) :
     have hmem : (y⁻¹ - 1) ∈ (fun x ↦ flatSegmentVal x - x * y) '' Set.Ioi 0 :=
       ⟨(y ^ 2)⁻¹, Set.mem_Ioi.mpr (by positivity), by
         simp only [flatSegmentVal_def, hle1, ↓reduceIte, hrt]; field_simp [hy.ne']; ring⟩
-    refine le_antisymm (csSup_le ⟨_, hmem⟩ ?_) (le_csSup ⟨y⁻¹ - 1, ?_⟩ hmem)
-    · rintro _ ⟨z, hz, rfl⟩; exact hmax z hz
-    · rintro _ ⟨z, hz, rfl⟩; exact hmax z hz
+    refine le_antisymm (csSup_le ⟨_, hmem⟩ fun _ ⟨_, hz, h⟩ ↦ by subst h; exact hmax _ hz)
+      (le_csSup ⟨_, fun _ ⟨_, hz, h⟩ ↦ by subst h; exact hmax _ hz⟩ hmem)
 
 /-- The dynamic conjugate `v(t, ·)` of `u(t, ·) = flatSegmentVal` fails differentiability at
-`y = 1` (left derivative `-2`, right derivative `-1`), falsifying `\eqref{eq:deriv of v}` when
+`y = 1` (left derivative `-2`, right derivative `-1`), falsifying Eq. (5.13) when
 `θ = 0`. -/
 theorem not_differentiableAt_dynConjFun_flatSegment {t : ℝ} (ht : t < 1) :
     ¬ DifferentiableAt ℝ
@@ -899,8 +902,7 @@ theorem zeroRiskPremium_dualExpectation_ne {Ω : Type*} {mΩ : MeasurableSpace �
   refine ⟨by rw [dynConjDual_of_lt _ _ _ ht, hset, csInf_singleton], ?_⟩
   simp only [pricingRatio_zeroRiskPremiumMarket, one_mul,
     conjPoint_flatSegmentUtility zero_lt_one, lt_irrefl, ↓reduceIte, one_pow, inv_one,
-    integral_const, probReal_univ, one_smul]
-  norm_num
+    integral_const, probReal_univ, one_smul]; norm_num
 
 end ZeroRiskPremiumCounterexample
 
@@ -917,6 +919,13 @@ def posRateMarket : BlackScholesMarket 1 where
   vol := Matrix.of ![![(1 : ℝ)]]
   ellipticity_exists := oneDimMarket_ellipticity
 
+/-- Definitional unfolding of `posRateMarket`. -/
+theorem posRateMarket_def : posRateMarket =
+    { horizon := 1, horizon_pos := zero_lt_one, rate := 1,
+      drift := WithLp.toLp 2 (fun _ : Fin 1 ↦ (2 : ℝ)),
+      vol := Matrix.of ![![(1 : ℝ)]], ellipticity_exists := oneDimMarket_ellipticity } := by
+  unfold posRateMarket; rfl
+
 theorem posRateMarket_marketPriceOfRisk_ne_zero : posRateMarket.marketPriceOfRisk ≠ 0 := by
   rw [BlackScholesMarket.marketPriceOfRisk_ne_zero_iff]; intro h
   have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 1) ↦ v 0) h
@@ -930,6 +939,12 @@ def negRateMarket : BlackScholesMarket 1 where
   drift := 0
   vol := Matrix.of ![![(1 : ℝ)]]
   ellipticity_exists := oneDimMarket_ellipticity
+
+/-- Definitional unfolding of `negRateMarket`. -/
+theorem negRateMarket_def : negRateMarket =
+    { horizon := 1, horizon_pos := zero_lt_one, rate := -1, drift := 0,
+      vol := Matrix.of ![![(1 : ℝ)]], ellipticity_exists := oneDimMarket_ellipticity } := by
+  unfold negRateMarket; rfl
 
 theorem negRateMarket_marketPriceOfRisk_ne_zero : negRateMarket.marketPriceOfRisk ≠ 0 := by
   rw [BlackScholesMarket.marketPriceOfRisk_ne_zero_iff]; intro h
@@ -997,7 +1012,7 @@ theorem dualExpectation_negRate_notMem_dualDom :
 
 /-- Consequently, on the static domain `dualDom 1 negRateMarket = (e, ∞)`, the conjugate maximizer
 set at `(t, y) = (1/2, 10)` is empty, `dynConjPoint = 0 ≠ dualExpectation`, and
-`dynConjFun < expectedUtilityConj`, refuting Theorem `\ref{prop of V}` on static `\mathcal{D}_U`. -/
+`dynConjFun < expectedUtilityConj`, refuting Theorem 4.2 on static `\mathcal{D}_U`. -/
 theorem dynConj_negRate_failure :
     {x : ℝ | IsDynConjMaximizer (dualDom 1 negRateMarket)
         (dualValueFun negRateMarket (shiftedLogUtility 1) (1 / 2)) 10 x} = ∅ ∧
@@ -1031,7 +1046,8 @@ theorem dynConj_negRate_failure :
       (fun x ↦ dualValueFun negRateMarket (shiftedLogUtility 1) (1 / 2) x - x * 10)
       (Set.Ici (dualExpectation negRateMarket (shiftedLogUtility 1) (1 / 2) 10)) := by
     have hsub : Set.Ici (dualExpectation negRateMarket (shiftedLogUtility 1) (1 / 2) 10) ⊆
-        discountedDom 1 negRateMarket (1 / 2) := fun _ hz ↦ lt_of_lt_of_le hg_disc hz
+        discountedDom 1 negRateMarket (1 / 2) := fun _ hz ↦
+      (mem_discountedDom_iff ..).2 (lt_of_lt_of_le ((mem_discountedDom_iff ..).1 hg_disc) hz)
     refine strictAntiOn_of_deriv_neg (convex_Ici _)
       (fun z hz ↦ (hderiv_obj z (hsub hz)).continuousAt.continuousWithinAt) fun z hz ↦ ?_
     rw [interior_Ici] at hz
@@ -1042,7 +1058,8 @@ theorem dynConj_negRate_failure :
     linarith
   have hempty : {x : ℝ | IsDynConjMaximizer (dualDom 1 negRateMarket)
       (dualValueFun negRateMarket (shiftedLogUtility 1) (1 / 2)) 10 x} = ∅ := by
-    ext x; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+    ext x
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, isDynConjMaximizer_def]
     rintro ⟨hx, hmax⟩; rw [hdom_eq, Set.mem_Ioi] at hx
     let z : ℝ := (Real.exp 1 + x) / 2
     have hze : Real.exp 1 < z := by dsimp only [z]; linarith
@@ -1072,7 +1089,7 @@ theorem dynConj_negRate_failure :
     rw [hV_eq]; exact lt_of_le_of_lt hsup_le (hstrict_anti le_rfl hg_lt_e.le hg_lt_e)
 
 /-- **Part 2c (`L = 1 > 0, r = 1 > 0, x₀ = 2 ∈ dualDom`)**: the optimal wealth process `X^*` of
-Theorem `\ref{thm-opt-value}` exits `effDom (shiftedLogUtility 1) = (1, ∞)` at `t = 1/2` with
+Theorem 4.4 exits `effDom (shiftedLogUtility 1) = (1, ∞)` at `t = 1/2` with
 strictly positive probability, so `¬ IsPointwiseAdmissibleWealth`, whereas
 `IsDiscountedAdmissibleWealth` holds. -/
 theorem probReal_optimalWealth_posRate_notMem_effDom_pos {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -1153,9 +1170,7 @@ theorem probReal_optimalWealth_posRate_notMem_effDom_pos {Ω : Type*} {mΩ : Mea
       exact (inv_le_comm₀ (mul_pos hy₀ hZpos) (sub_pos.mpr he_half_lt)).mpr h1
     have hexp_eq : (1 : ℝ) * Real.exp (-posRateMarket.rate *
         (posRateMarket.horizon - ((1 / 2 : ℝ≥0) : ℝ))) = Real.exp (-(1 / 2 : ℝ)) := by
-      have hr : posRateMarket.rate = 1 := rfl
-      have hH : posRateMarket.horizon = 1 := rfl
-      rw [hr, hH, one_mul]; congr 1; norm_num
+      simp [posRateMarket]; norm_num
     rw [hexp_eq]; linarith
   have hpos_exit : 0 < P.real
       {ω | optimalWealthProcess posRateMarket (shiftedLogUtility 1) hW hθ 0 1 2 (1 / 2 : ℝ≥0) ω ∉
@@ -1165,7 +1180,7 @@ theorem probReal_optimalWealth_posRate_notMem_effDom_pos {Ω : Type*} {mΩ : Mea
   have hzero : P {ω | optimalWealthProcess posRateMarket (shiftedLogUtility 1) hW hθ 0 1 2
       (1 / 2 : ℝ≥0) ω ∉ effDom (shiftedLogUtility 1)} = 0 := by
     rw [← ae_iff]
-    exact hpw.2.mono fun _ hω ↦ by
+    exact ((isPointwiseAdmissibleWealth_def ..).1 hpw).2.mono fun _ hω ↦ by
       simpa only [not_not] using hω (1 / 2 : ℝ≥0) ⟨zero_le, by norm_num⟩
   rw [measureReal_def, hzero, ENNReal.toReal_zero] at hpos_exit; exact lt_irrefl 0 hpos_exit
 
@@ -1175,6 +1190,22 @@ end NonZeroLeftEndpointCounterexamples
 
 section NonSymmetricVolCounterexample
 
+/-- Uniform ellipticity witness for `nonSymmMarket` (`σ = [[1, 1], [0, 1]]`). -/
+theorem nonSymmMarket_ellipticity :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ η : EuclideanSpace ℝ (Fin 2),
+      ε * ‖η‖ ^ 2 ≤ ⟪η, Matrix.toEuclideanLin (Matrix.of ![![(1 : ℝ), 1], ![0, 1]] *
+        (Matrix.of ![![(1 : ℝ), 1], ![0, 1]]).transpose) η⟫ :=
+  ⟨1 / 5, by norm_num, fun η ↦ by
+    have hquad : ⟪η, Matrix.toEuclideanLin (Matrix.of ![![(1 : ℝ), 1], ![0, 1]] *
+        (Matrix.of ![![(1 : ℝ), 1], ![0, 1]]).transpose) η⟫ =
+        2 * (η 0) ^ 2 + 2 * (η 0) * (η 1) + (η 1) ^ 2 := by
+      rw [PiLp.inner_apply, Fin.sum_univ_two]
+      simp only [Matrix.toLpLin_apply, Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply,
+        dotProduct, Fin.sum_univ_two, RCLike.inner_apply, conj_trivial, Matrix.of_apply,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]; ring
+    rw [hquad, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
+    simp only [Real.norm_eq_abs, sq_abs]; nlinarith [sq_nonneg (2 * η 0 + η 1)]⟩
+
 /-- Concrete 2D Black–Scholes market with non-symmetric volatility `σ = [[1, 1], [0, 1]]`,
 `T = 1, r = 0, μ = (1, 0)`. -/
 def nonSymmMarket : BlackScholesMarket 2 where
@@ -1183,30 +1214,22 @@ def nonSymmMarket : BlackScholesMarket 2 where
   rate := 0
   drift := WithLp.toLp 2 ![1, 0]
   vol := Matrix.of ![![(1 : ℝ), 1], ![0, 1]]
-  ellipticity_exists := ⟨1 / 5, by norm_num, fun η ↦ by
-    have hquad : ⟪η, Matrix.toEuclideanLin (Matrix.of ![![(1 : ℝ), 1], ![0, 1]] *
-        (Matrix.of ![![(1 : ℝ), 1], ![0, 1]]).transpose) η⟫ =
-        2 * (η 0) ^ 2 + 2 * (η 0) * (η 1) + (η 1) ^ 2 := by
-      rw [PiLp.inner_apply, Fin.sum_univ_two]
-      simp only [Matrix.toLpLin_apply, Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply,
-        dotProduct, Fin.sum_univ_two, RCLike.inner_apply, conj_trivial, Matrix.of_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-      ring
-    have hnorm : ‖η‖ ^ 2 = (η 0) ^ 2 + (η 1) ^ 2 := by
-      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]; simp [Real.norm_eq_abs, sq_abs]
-    rw [hquad, hnorm]; nlinarith [sq_nonneg (2 * η 0 + η 1)]⟩
+  ellipticity_exists := nonSymmMarket_ellipticity
+
+/-- Definitional unfolding of `nonSymmMarket`. -/
+theorem nonSymmMarket_def : nonSymmMarket =
+    { horizon := 1, horizon_pos := zero_lt_one, rate := 0, drift := WithLp.toLp 2 ![1, 0],
+      vol := Matrix.of ![![(1 : ℝ), 1], ![0, 1]],
+      ellipticity_exists := nonSymmMarket_ellipticity } := by
+  unfold nonSymmMarket; rfl
 
 theorem nonSymmMarket_vol_inv :
     nonSymmMarket.vol⁻¹ = Matrix.of ![![(1 : ℝ), -1], ![0, 1]] := by
   have hmul : nonSymmMarket.vol * Matrix.of ![![(1 : ℝ), -1], ![0, 1]] = 1 := by
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [nonSymmMarket, Matrix.mul_apply, Fin.sum_univ_two]
-  calc nonSymmMarket.vol⁻¹ = nonSymmMarket.vol⁻¹ * 1 := (Matrix.mul_one _).symm
-    _ = nonSymmMarket.vol⁻¹ * (nonSymmMarket.vol * Matrix.of ![![(1 : ℝ), -1], ![0, 1]]) := by
-        rw [hmul]
-    _ = (nonSymmMarket.vol⁻¹ * nonSymmMarket.vol) * Matrix.of ![![(1 : ℝ), -1], ![0, 1]] := by
-        rw [Matrix.mul_assoc]
-    _ = Matrix.of ![![(1 : ℝ), -1], ![0, 1]] := by rw [nonSymmMarket.inv_mul_vol, Matrix.one_mul]
+  rw [← Matrix.mul_one nonSymmMarket.vol⁻¹, ← hmul, ← Matrix.mul_assoc,
+    nonSymmMarket.inv_mul_vol, Matrix.one_mul]
 
 theorem nonSymmMarket_vol_transpose_inv :
     nonSymmMarket.vol.transpose⁻¹ = Matrix.of ![![(1 : ℝ), 0], ![-1, 1]] := by
@@ -1222,7 +1245,7 @@ theorem nonSymmMarket_marketPriceOfRisk_ne_zero : nonSymmMarket.marketPriceOfRis
   have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h
   rw [nonSymmMarket_marketPriceOfRisk] at h0; norm_num at h0
 
-/-- The un-transposed portfolio formula `\eqref{eq:classic_port}` / Theorem `\ref{thm-opt-value}`:
+/-- The un-transposed portfolio formula (Eq. (3.9) / Theorem 4.4):
 `-\sigma^{-1} \theta Y(t, x) \partial_y g(t, Y(t, x))` (missing the transpose on `\sigma`). -/
 def paperUntransposedPortfolio {d : ℕ} (M : BlackScholesMarket d) (U : ℝ → EReal) (t x : ℝ) :
     EuclideanSpace ℝ (Fin d) :=
@@ -1236,8 +1259,7 @@ theorem paperUntransposedPortfolio_def {d : ℕ} (M : BlackScholesMarket d) (U :
     paperUntransposedPortfolio M U t x =
       WithLp.toLp 2 (M.vol⁻¹.mulVec
         (-(dualMultiplier M U t x * deriv (dualExpectation M U t) (dualMultiplier M U t x)) •
-          M.marketPriceOfRisk.ofLp)) := by
-  unfold paperUntransposedPortfolio; rfl
+          M.marketPriceOfRisk.ofLp)) := by rfl
 
 /-- In `nonSymmMarket` with `shiftedLogUtility 0`, `dualOptimalPortfolio` is `(x, -x)` whereas
 `paperUntransposedPortfolio` is `(x, 0)`, which disagrees and fails the diffusion-matching identity
@@ -1291,8 +1313,7 @@ def untransposedWealth {Ω : Type*} (W : Fin 2 → ℝ≥0 → Ω → ℝ) (s : 
 
 /-- Definitional unfolding of `untransposedWealth`. -/
 theorem untransposedWealth_def {Ω : Type*} (W : Fin 2 → ℝ≥0 → Ω → ℝ) (s : ℝ≥0) (ω : Ω) :
-    untransposedWealth W s ω = Real.exp (W 0 s ω + W 1 s ω) := by
-  unfold untransposedWealth; rfl
+    untransposedWealth W s ω = Real.exp (W 0 s ω + W 1 s ω) := by unfold untransposedWealth; rfl
 
 /-- Raw-filtration predictable un-transposed feedback portfolio `(X_{s⁻}, 0)` matching
 `paperUntransposedPortfolio` at every continuous path. -/
@@ -1324,23 +1345,16 @@ private def unitAuxMarket : BlackScholesMarket 2 where
 
 private lemma unitAuxMarket_marketPriceOfRisk :
     unitAuxMarket.marketPriceOfRisk = WithLp.toLp 2 ![-1, -1] := by
-  ext i
-  have hvol := congrFun unitAuxMarket.vol_mulVec_marketPriceOfRisk i
-  have hlhs : unitAuxMarket.vol.mulVec unitAuxMarket.marketPriceOfRisk.ofLp i =
-      unitAuxMarket.marketPriceOfRisk i := by
-    have hv : unitAuxMarket.vol = 1 := rfl
-    rw [hv, Matrix.one_mulVec]
-  rw [hlhs] at hvol; rw [hvol]
-  fin_cases i <;> simp [unitAuxMarket, onesVec_apply] <;> norm_num
+  ext i; have hvol := congrFun unitAuxMarket.vol_mulVec_marketPriceOfRisk i
+  rw [show unitAuxMarket.vol = 1 from rfl, Matrix.one_mulVec] at hvol
+  rw [hvol]; fin_cases i <;> simp [unitAuxMarket, onesVec_apply] <;> norm_num
 
 private lemma pricingKernel_unitAuxMarket {Ω : Type*} (W : Fin 2 → ℝ≥0 → Ω → ℝ) :
     pricingKernel unitAuxMarket W = untransposedWealth W := by
-  ext s ω
-  rw [pricingKernel_apply, untransposedWealth_def, unitAuxMarket_marketPriceOfRisk]
+  ext s ω; rw [pricingKernel_apply, untransposedWealth_def, unitAuxMarket_marketPriceOfRisk]
   have hnorm : ‖(WithLp.toLp 2 ![-1, -1] : EuclideanSpace ℝ (Fin 2))‖ ^ 2 = 2 := by
     rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]; norm_num
-  have hr : unitAuxMarket.rate = -1 := rfl
-  rw [hnorm, hr, Fin.sum_univ_two]; congr 1; norm_num; ring
+  rw [hnorm, show unitAuxMarket.rate = -1 from rfl, Fin.sum_univ_two]; congr 1; norm_num; ring
 
 /-- In `nonSymmMarket`, `(untransposedPortfolio W, untransposedWealth W)` is a pointwise-admissible
 wealth process for `shiftedLogUtility 0` starting at `(0, 1)` implementing the un-transposed
@@ -1374,8 +1388,8 @@ theorem untransposed_strictly_suboptimal {Ω : Type*} {mΩ : MeasurableSpace Ω}
   have hX_pred : LocallyBrownianIntegrable ℱ P (predictableLeftSample (untransposedWealth W)) := by
     rw [hX_eq]
     exact locallyBrownianIntegrable_predictableLeftSample_pricingKernel unitAuxMarket hW hc
-  have hπ_adm : IsAdmissiblePortfolio ℱ P (untransposedPortfolio W) := fun i ↦ by
-    fin_cases i
+  have hπ_adm : IsAdmissiblePortfolio ℱ P (untransposedPortfolio W) := by
+    rw [isAdmissiblePortfolio_def]; intro i; fin_cases i
     · have h0 : (fun s ω ↦ (untransposedPortfolio W s ω).ofLp 0) =
           predictableLeftSample (untransposedWealth W) := by
         ext s ω; simp [untransposedPortfolio_def]
@@ -1427,8 +1441,9 @@ theorem untransposed_strictly_suboptimal {Ω : Type*} {mΩ : MeasurableSpace Ω}
       simp [nonSymmMarket, Fin.sum_univ_two]
     rw [hstoch, hdrift] at h1; rw [h0z, sub_zero]; linarith
   have hpw : IsPointwiseAdmissibleWealth nonSymmMarket (shiftedLogUtility 0) hW 0 1 1
-      (untransposedPortfolio W) (untransposedWealth W) :=
-    ⟨hwealth, .of_forall fun _ _ _ ↦ by
+      (untransposedPortfolio W) (untransposedWealth W) := by
+    rw [isPointwiseAdmissibleWealth_def]
+    exact ⟨hwealth, .of_forall fun _ _ _ ↦ by
       rw [effDom_shiftedLogUtility, Set.mem_Ioi, untransposedWealth_def]; exact Real.exp_pos _⟩
   have hfeedback : ∀ᵐ ω ∂P, ∀ s ∈ Set.Ico (0 : ℝ≥0) 1,
       untransposedPortfolio W s ω =
@@ -1477,5 +1492,7 @@ theorem untransposed_strictly_suboptimal {Ω : Type*} {mΩ : MeasurableSpace Ω}
   exact ⟨hpw, hfeedback, hint_untrans, hint_opt⟩
 
 end NonSymmetricVolCounterexample
-
+attribute [nolint defsWithUnderscore]
+  shiftedLogUtility zeroRiskPremiumMarket flatSegmentVal flatSegmentUtility posRateMarket
+  negRateMarket nonSymmMarket paperUntransposedPortfolio untransposedWealth untransposedPortfolio
 end Papers.arxiv_2604_14924

@@ -12,19 +12,18 @@ module
 
 public import Papers.arxiv_2605_01695.TikhonovHigherDerivGlobal
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Higher-Order Quantitative Tikhonov Convergence: Error Polynomial Algebra (Section 3)
 
 Error-basis polynomials (`ErrPoly`, `TrigErrPoly`, `FieldDiffPoly`) and trigonometric difference
-bounds supporting Proposition 3.5(3) (`\label{prop:mto0quant}`, `\eqref{eq:tik-higher}`).
+bounds supporting Proposition 3.5(3) (Eq. (23)).
 
 ## Source correspondence
 
 * `main_v2.tex` (`arXiv:2605.01695`, Section 3):
-  - Supporting infrastructure for Proposition 3.5(3) (`\label{prop:mto0quant}`,
-    `\eqref{eq:tik-higher}`).
+  - Supporting infrastructure for Proposition 3.5(3) (Eq. (23)).
 
 ## Formalization Notes
 
@@ -99,7 +98,7 @@ lemma norm_sub_sol_le {N : ℕ} {ν : Fin N → ℝ} {κ m : ℝ} (hκ : 0 < κ)
     ‖θm t - θ0 t‖ ≤
       MvPolynomial.eval ![m * κ, m * ‖ν‖, m * ‖ω₀‖] zeroErrPoly * Real.exp (4 * κ * t) := by
   have h1 := (tikhonov_phase_bound hκ hm hθm hθ0 ht).le
-  have h2 : m * (‖ω₀ - ν‖ + 6 * κ) ≤
+  have h2 : m * (‖ω₀ - ν‖ + 2 * κ) ≤
       MvPolynomial.eval ![m * κ, m * ‖ν‖, m * ‖ω₀‖] zeroErrPoly := by
     simp only [zeroErrPoly, map_add, map_mul, MvPolynomial.eval_X, MvPolynomial.eval_C,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
@@ -212,6 +211,7 @@ noncomputable def ErrPoly.smulNat {d : ℕ} (c : ℕ) (A : ErrPoly d) : ErrPoly 
 lemma ErrPoly.evalAt_smulNat {d : ℕ} (c : ℕ) (A : ErrPoly d) (m κ t : ℝ)
     (v : Fin 3 → ℝ) (u : Fin 2 → ℝ) :
     (A.smulNat c).evalAt m κ t v u = (c : ℝ) * A.evalAt m κ t v u := by
+  cases A
   simp only [ErrPoly.evalAt, ErrPoly.smulNat, map_mul, MvPolynomial.eval_C]; ring
 
 /-- Re-indexes the degree bound of an `ErrPoly` along an equality `d₁ = d₂`. -/
@@ -221,7 +221,7 @@ noncomputable def ErrPoly.cast {d₁ d₂ : ℕ} (h : d₁ = d₂) (A : ErrPoly 
 
 lemma ErrPoly.evalAt_cast {d₁ d₂ : ℕ} (h : d₁ = d₂) (A : ErrPoly d₁) (m κ t : ℝ)
     (v : Fin 3 → ℝ) (u : Fin 2 → ℝ) :
-    (A.cast h).evalAt m κ t v u = A.evalAt m κ t v u := by subst h; rfl
+    (A.cast h).evalAt m κ t v u = A.evalAt m κ t v u := by subst h; cases A; rfl
 
 lemma ErrPoly.evalAt_sum {ι : Type*} (I : Finset ι) {d : ℕ}
     (F : ι → ErrPoly d) (m κ t : ℝ) (v : Fin 3 → ℝ) (u : Fin 2 → ℝ) :
@@ -519,11 +519,12 @@ noncomputable def TrigErrPoly.cast {d₁ d₂ : ℕ} (h : d₁ = d₂) (A : Trig
 
 lemma TrigErrPoly.evalAt_cast {d₁ d₂ : ℕ} (h : d₁ = d₂) (A : TrigErrPoly d₁) (m κ t : ℝ)
     (v : Fin 3 → ℝ) (u : Fin 2 → ℝ) :
-    (A.cast h).evalAt m κ t v u = A.evalAt m κ t v u := by subst h; rfl
+    (A.cast h).evalAt m κ t v u = A.evalAt m κ t v u := by subst h; cases A; rfl
 
 lemma TrigErrPoly.evalAt_smulNat {d : ℕ} (c : ℕ) (A : TrigErrPoly d) (m κ t : ℝ)
     (v : Fin 3 → ℝ) (u : Fin 2 → ℝ) :
     (A.smulNat c).evalAt m κ t v u = (c : ℝ) * A.evalAt m κ t v u := by
+  cases A
   simp only [TrigErrPoly.evalAt, TrigErrPoly.smulNat, map_mul, MvPolynomial.eval_C]; ring
 
 lemma TrigErrPoly.evalAt_sum {ι : Type*} (I : Finset ι) {d : ℕ}
@@ -947,6 +948,7 @@ lemma FieldDiffPoly.evalAt_add {k : ℕ} (A B : FieldDiffPoly k) (m κ s : ℝ)
 lemma FieldDiffPoly.evalAt_smulNat {k : ℕ} (c : ℕ) (A : FieldDiffPoly k) (m κ s : ℝ)
     (v : Fin 3 → ℝ) (u : Fin 2 → ℝ) :
     (A.smulNat c).evalAt m κ s v u = (c : ℝ) * A.evalAt m κ s v u := by
+  cases A
   simp only [FieldDiffPoly.evalAt, FieldDiffPoly.smulNat, map_mul, MvPolynomial.eval_C]; ring
 
 lemma FieldDiffPoly.evalAt_sum {ι : Type*} (I : Finset ι) {k : ℕ}
@@ -1257,7 +1259,7 @@ noncomputable def FieldDiffPoly.cast {k₁ k₂ : ℕ} (h : k₁ = k₂) (W : Fi
 
 lemma FieldDiffPoly.evalAt_cast {k₁ k₂ : ℕ} (h : k₁ = k₂) (W : FieldDiffPoly k₁)
     (m κ s : ℝ) (v : Fin 3 → ℝ) (u : Fin 2 → ℝ) :
-    (W.cast h).evalAt m κ s v u = W.evalAt m κ s v u := by subst h; rfl
+    (W.cast h).evalAt m κ s v u = W.evalAt m κ s v u := by subst h; cases W; rfl
 
 /-- Partial sum `∑ r ∈ range n, f r` in `FieldDiffPoly k`. -/
 noncomputable def FieldDiffPoly.sumRange (k : ℕ) (f : ℕ → FieldDiffPoly k) :

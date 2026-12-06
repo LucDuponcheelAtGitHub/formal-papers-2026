@@ -34,6 +34,7 @@ open PaperLib
 section Diversity
 
 /-- The star of a permutation family `ℱ` at `p = (x, y)`, i.e. `{σ ∈ ℱ | σ x = y}`. -/
+@[nolint defsWithUnderscore]
 def permStar {n : ℕ} (ℱ : Finset (Equiv.Perm (Fin n))) (p : Fin n × Fin n) :
     Finset (Equiv.Perm (Fin n)) := ℱ.filter fun σ ↦ σ p.1 = p.2
 /-- Definitional unfolding of `permStar`. -/
@@ -45,6 +46,7 @@ theorem permStar_def {n : ℕ} (ℱ : Finset (Equiv.Perm (Fin n))) (p : Fin n ×
     σ ∈ permStar ℱ p ↔ σ ∈ ℱ ∧ σ p.1 = p.2 := by simp [permStar_def]
 
 /-- The degree of a permutation family `ℱ` at a pair `p = (x, y)`. -/
+@[nolint defsWithUnderscore]
 def permDegree {n : ℕ} (ℱ : Finset (Equiv.Perm (Fin n))) (p : Fin n × Fin n) : ℕ :=
   #(permStar ℱ p)
 /-- Definitional unfolding of `permDegree`. -/
@@ -55,6 +57,7 @@ theorem permDegree_le_card {n : ℕ} (ℱ : Finset (Equiv.Perm (Fin n))) (p : Fi
     permDegree ℱ p ≤ #ℱ := by rw [permDegree_def, permStar_def]; exact Finset.card_filter_le _ _
 
 /-- The maximum degree `Δ(ℱ) = max_p |ℱ[p]|` of a permutation family `ℱ`. -/
+@[nolint defsWithUnderscore]
 def permMaxDegree {n : ℕ} (ℱ : Finset (Equiv.Perm (Fin n))) : ℕ :=
   (Finset.univ : Finset (Fin n × Fin n)).sup (permDegree ℱ)
 /-- Definitional unfolding of `permMaxDegree`. -/
@@ -79,6 +82,7 @@ theorem exists_permDegree_eq_permMaxDegree {n : ℕ} (hn : 0 < n)
   exact ⟨p, hp.symm⟩
 
 /-- The diversity `γ(ℱ) = |ℱ| - Δ(ℱ)` of a permutation family `ℱ`. -/
+@[nolint defsWithUnderscore]
 def permDiversity {n : ℕ} (ℱ : Finset (Equiv.Perm (Fin n))) : ℕ := #ℱ - permMaxDegree ℱ
 /-- Definitional unfolding of `permDiversity`. -/
 theorem permDiversity_def {n : ℕ} (ℱ : Finset (Equiv.Perm (Fin n))) :
@@ -139,6 +143,7 @@ end Diversity
 section Isomorphism
 
 /-- Two families `ℱ₁, ℱ₂` on `Fin n` are isomorphic if `ℱ₂ = {π * σ * ρ | σ ∈ ℱ₁}`. -/
+@[nolint defsWithUnderscore]
 def PermFamilyIsomorphic {n : ℕ} (ℱ₁ ℱ₂ : Finset (Equiv.Perm (Fin n))) : Prop :=
   ∃ π ρ : Equiv.Perm (Fin n), ℱ₁.image (fun σ ↦ π * σ * ρ) = ℱ₂
 /-- Definitional unfolding of `PermFamilyIsomorphic`. -/
@@ -224,6 +229,7 @@ end Isomorphism
 section PartialPerm
 
 /-- A subset `S ⊆ Fin n × Fin n` is a partial permutation if functional in both coordinates. -/
+@[nolint defsWithUnderscore]
 def IsPartialPerm (n : ℕ) (S : Finset (Fin n × Fin n)) : Prop :=
   (∀ p ∈ S, ∀ q ∈ S, p.1 = q.1 → p.2 = q.2) ∧ (∀ p ∈ S, ∀ q ∈ S, p.2 = q.2 → p.1 = q.1)
 /-- Definitional unfolding of `IsPartialPerm`. -/
@@ -231,7 +237,7 @@ theorem isPartialPerm_def (n : ℕ) (S : Finset (Fin n × Fin n)) :
     IsPartialPerm n S = ((∀ p ∈ S, ∀ q ∈ S, p.1 = q.1 → p.2 = q.2) ∧
       (∀ p ∈ S, ∀ q ∈ S, p.2 = q.2 → p.1 = q.1)) := by rfl
 /-- Characterization of `IsPartialPerm`. -/
-@[simp, grind =] theorem isPartialPerm_iff {n : ℕ} {S : Finset (Fin n × Fin n)} :
+@[grind =] theorem isPartialPerm_iff {n : ℕ} {S : Finset (Fin n × Fin n)} :
     IsPartialPerm n S ↔ (∀ p ∈ S, ∀ q ∈ S, p.1 = q.1 → p.2 = q.2) ∧
       (∀ p ∈ S, ∀ q ∈ S, p.2 = q.2 → p.1 = q.1) := by rw [isPartialPerm_def]
 /-- Every full permutation graph is a partial permutation. -/
@@ -250,6 +256,7 @@ theorem IsPartialPerm.card_image_snd {n : ℕ} {S : Finset (Fin n × Fin n)}
   Finset.card_image_of_injOn fun p hp q hq h ↦ Prod.ext ((isPartialPerm_iff.mp hS).2 p hp q hq h) h
 
 /-- All permutations `σ : Equiv.Perm (Fin n)` whose graph contains `X`. -/
+@[nolint defsWithUnderscore]
 def permWith (n : ℕ) (X : Finset (Fin n × Fin n)) : Finset (Equiv.Perm (Fin n)) :=
   Finset.univ.filter fun σ ↦ X ⊆ BooleanFunction.permGraph n σ
 /-- Definitional unfolding of `permWith`. -/
@@ -324,6 +331,7 @@ theorem card_permWith_eq_factorial {n : ℕ} {X : Finset (Fin n × Fin n)}
     Fintype.card_fin, Fintype.card_coe D, hX.card_image_fst]
 
 /-- Permutations containing `X` and avoiding all pairs in `Y`. -/
+@[nolint defsWithUnderscore]
 def permWithAvoid (n : ℕ) (X Y : Finset (Fin n × Fin n)) : Finset (Equiv.Perm (Fin n)) :=
   Finset.univ.filter fun σ ↦
     X ⊆ BooleanFunction.permGraph n σ ∧ Disjoint (BooleanFunction.permGraph n σ) Y
@@ -355,6 +363,7 @@ theorem card_permWithAvoid_empty_permGraph_one (n : ℕ) :
   exact ⟨fun h i hi ↦ h (i, i) (by simp) hi, fun h p hp heq ↦ h p.1 (heq.trans hp.symm)⟩
 
 /-- Permutations containing `p` and `q` while avoiding both partial permutations `S` and `T`. -/
+@[nolint defsWithUnderscore]
 def permAvoidTwo (n : ℕ) (S T : Finset (Fin n × Fin n)) (p q : Fin n × Fin n) :
     Finset (Equiv.Perm (Fin n)) := permWithAvoid n {p, q} (S ∪ T)
 /-- Definitional unfolding of `permAvoidTwo`. -/
@@ -377,6 +386,7 @@ theorem mem_permAvoidTwo_iff_forall {n : ℕ} {S T : Finset (Fin n × Fin n)}
     fun ⟨h1, h2, hS, hT⟩ ↦ ⟨h1, h2, fun _ hτ ha ↦ hS _ ha hτ, fun _ hτ hb ↦ hT _ hb hτ⟩⟩
 
 /-- Diagonal partial permutation `{(i, i) | a ≤ i.val ∧ i.val < b}` on `Fin n`. -/
+@[nolint defsWithUnderscore]
 def diagInterval (n a b : ℕ) : Finset (Fin n × Fin n) :=
   (Finset.univ.filter fun i : Fin n ↦ a ≤ i.val ∧ i.val < b).image (fun i ↦ (i, i))
 /-- Definitional unfolding of `diagInterval`. -/
@@ -413,6 +423,7 @@ end PartialPerm
 section ExtremalFamilies
 
 /-- The diversity part `ℋ_k` of `E_k`: permutations moving `0` and fixing all `i ≥ k`. -/
+@[nolint defsWithUnderscore]
 def HFamily (n k : ℕ) : Finset (Equiv.Perm (Fin n)) :=
   if hn : 0 < n then
     Finset.univ.filter fun σ ↦ σ ⟨0, hn⟩ ≠ ⟨0, hn⟩ ∧ ∀ i : Fin n, k ≤ i.val → σ i = i
@@ -455,6 +466,7 @@ theorem card_hFamily {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
     card_diagInterval hkn le_rfl]; congr 2 <;> omega
 
 /-- The hitting family `𝒩(𝒢)` of permutations fixing `0` and intersecting every `σ ∈ 𝒢`. -/
+@[nolint defsWithUnderscore]
 def hittingPermFamily (n : ℕ) (𝒢 : Finset (Equiv.Perm (Fin n))) :
     Finset (Equiv.Perm (Fin n)) :=
   if hn : 0 < n then
@@ -526,6 +538,7 @@ theorem mem_hittingPermFamily_hFamily_iff {n k : ℕ} [NeZero n] (hk : 2 ≤ k) 
   exact hσ_ne v hv.symm
 
 /-- The extremal Frankl-type family `E_k = ℋ_k ∪ 𝒩(ℋ_k)` on `Fin n`. -/
+@[nolint defsWithUnderscore]
 def EFamily (n k : ℕ) : Finset (Equiv.Perm (Fin n)) :=
   HFamily n k ∪ hittingPermFamily n (HFamily n k)
 /-- Definitional unfolding of `EFamily`. -/
@@ -652,6 +665,7 @@ theorem permDiversity_eFamily {n k : ℕ} (hn : 4 ≤ n) (hk : 2 ≤ k) (hkn : k
 
 /-- Two families of permutations on `Fin n` are cross-intersecting if every `σ ∈ ℱ₁` intersects
 every `π ∈ ℱ₂`. -/
+@[nolint defsWithUnderscore]
 def CrossIntersecting {n : ℕ} (ℱ₁ ℱ₂ : Finset (Equiv.Perm (Fin n))) : Prop :=
   ∀ ⦃σ⦄, σ ∈ ℱ₁ → ∀ ⦃π⦄, π ∈ ℱ₂ → Equiv.Perm.Intersecting σ π
 /-- Definitional unfolding of `CrossIntersecting`. -/
@@ -678,6 +692,7 @@ theorem intersecting_iff_not_disjoint_permGraph {n : ℕ} {σ π : Equiv.Perm (F
 
 /-- Two families in `Finset (Finset (Fin n × Fin n))` are cross-intersecting if no set in the
 first is disjoint from any set in the second. -/
+@[nolint defsWithUnderscore]
 def CrossIntersectingGraph {n : ℕ} (𝒜 ℬ : Finset (Finset (Fin n × Fin n))) : Prop :=
   Set.CrossIntersecting (𝒜 : Set (Finset (Fin n × Fin n))) (ℬ : Set (Finset (Fin n × Fin n)))
 /-- Definitional unfolding of `CrossIntersectingGraph`. -/

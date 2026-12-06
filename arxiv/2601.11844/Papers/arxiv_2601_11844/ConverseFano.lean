@@ -44,8 +44,8 @@ Information-theoretic building blocks for the Section V non-cooperative sub-IVA 
 ## Source correspondence
 
 In `isit2026_ver7.tex` (`arXiv:2601.11844v1`):
-- Section V, Lemma 2 (`\eqref{eq:p1_new_full}`, `\eqref{eq:fano_Vr_full}`,
-  `\eqref{eq:fano_Vt_full}`): sequential Fano and AWGN KL primitives.
+- Section V, Lemma 2 (Eq. (41), `isit2026_ver7.tex:833–919`): sequential Fano and AWGN KL
+  primitives.
 
 ## Formalization Notes
 

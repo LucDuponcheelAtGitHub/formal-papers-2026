@@ -51,7 +51,7 @@ hard-ball gases* (`arXiv:2608.29694`). All results are proved under standard Lea
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2608.29694`), Section 4,
-equations `\eqref{eq:ball-reflection}` and `\eqref{eq:period}` inside `\label{lem:exchange}`:
+Eq. (4.1) and Eq. (4.2) inside Lemma 4:
 - `sphereReflect`, `IsDiscBilliardInvariant`: formal disc-billiard dynamics in `‖x‖ ≤ a`
   coupled with free `(y, w)` motion.
 - `discBilliard_iterate`, `dense_periodic_discBilliard`, `dense_antipodal_discBilliard`: planar
@@ -59,10 +59,10 @@ equations `\eqref{eq:ball-reflection}` and `\eqref{eq:period}` inside `\label{le
 - `eval_add_smul_eq_of_norm_le_of_discBilliardInvariant`,
   `eval_neg_of_norm_le_of_discBilliardInvariant`,
   `eval_add_smul_eq_of_discBilliardInvariant`, `eval_neg_of_discBilliardInvariant`: derivation
-  of `\eqref{eq:period}` and $F(-x, y, -v, w) = F(x, y, v, w)$.
+  of Eq. (4.2) and $F(-x, y, -v, w) = F(x, y, v, w)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_29694
 
@@ -76,6 +76,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Elastic reflection of a velocity vector `v` across the tangent hyperplane to the origin-centered
 sphere through `x`, given by `v - (2 * ⟪v, x⟫_ℝ / ‖x‖ ^ 2) • x`. -/
+@[expose]
 noncomputable def sphereReflect (x v : E) : E :=
   v - (2 * ⟪v, x⟫_ℝ / ‖x‖ ^ 2) • x
 
@@ -137,6 +138,7 @@ section Invariance
 /-- A real-valued function `F x y v w` is invariant under the formal disc billiard of radius `a`
 coupled with free motion `(y, w) ↦ (y + t • w, w)` if it is constant along coupled free flights
 and invariant under spherical velocity reflection `sphereReflect x v` whenever `‖x‖ = a`. -/
+@[expose]
 def IsDiscBilliardInvariant {E Y : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [AddCommGroup Y] [Module ℝ Y] (a : ℝ) (F : E → Y → E → Y → ℝ) : Prop :=
   (∀ x v : E, ∀ y w : Y, ∀ t : ℝ, F (x + t • v) (y + t • w) v w = F x y v w) ∧
@@ -172,20 +174,41 @@ section PlanarChord
 
 /-- Point on the circle of radius `a` in the orthonormal plane spanned by `e₁` and `e₂` at
 polar angle `φ`. -/
+@[expose]
 noncomputable def discBdryPt {E : Type*} [AddCommGroup E] [Module ℝ E]
     (a : ℝ) (e₁ e₂ : E) (φ : ℝ) : E :=
   a • (Real.cos φ • e₁ + Real.sin φ • e₂)
 
+/-- Definitional unfolding of `discBdryPt`. -/
+theorem discBdryPt_def {E : Type*} [AddCommGroup E] [Module ℝ E]
+    (a : ℝ) (e₁ e₂ : E) (φ : ℝ) :
+    discBdryPt a e₁ e₂ φ = a • (Real.cos φ • e₁ + Real.sin φ • e₂) :=
+  rfl
+
 /-- Incoming/outgoing billiard velocity of speed `s` at boundary angle `φ` and incidence angle `θ`
 measured from the inward normal in the orthonormal plane `(e₁, e₂)`. -/
+@[expose]
 noncomputable def discBdryVel {E : Type*} [AddCommGroup E] [Module ℝ E]
     (s : ℝ) (e₁ e₂ : E) (φ θ : ℝ) : E :=
   s • (Real.cos (φ + Real.pi - θ) • e₁ + Real.sin (φ + Real.pi - θ) • e₂)
 
+/-- Definitional unfolding of `discBdryVel`. -/
+theorem discBdryVel_def {E : Type*} [AddCommGroup E] [Module ℝ E]
+    (s : ℝ) (e₁ e₂ : E) (φ θ : ℝ) :
+    discBdryVel s e₁ e₂ φ θ =
+      s • (Real.cos (φ + Real.pi - θ) • e₁ + Real.sin (φ + Real.pi - θ) • e₂) :=
+  rfl
+
 /-- Chord flight time `2 * a * cos θ / s` between consecutive reflections in a disc of radius `a`
 at speed `s` and incidence angle `θ`. -/
+@[expose]
 noncomputable def discChordTime (a s θ : ℝ) : ℝ :=
   2 * a * Real.cos θ / s
+
+/-- Definitional unfolding of `discChordTime`. -/
+theorem discChordTime_def (a s θ : ℝ) :
+    discChordTime a s θ = 2 * a * Real.cos θ / s :=
+  rfl
 
 /-- Adding an integer multiple of `2 * π` to `φ` preserves `discBdryPt`. -/
 lemma discBdryPt_add_int_mul_two_pi {E : Type*} [AddCommGroup E] [Module ℝ E]

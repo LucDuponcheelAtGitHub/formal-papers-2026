@@ -68,6 +68,7 @@ namespace Papers.arxiv_2609_00917
 /-! ### General `n`-Gons and Triangles (`n = 3`) -/
 
 /-- Fan triangle signed area `A_k(z) = (1/2) Im(conj(P_k - z) * (P_{k+1} - z))` for an `n`-gon. -/
+@[nolint defsWithUnderscore]
 noncomputable def triSignedAreaN (n : ℕ) [NeZero n] (P : Polygon ℂ n) (z : ℂ) (k : Fin n) : ℝ :=
   (1 / 2 : ℝ) * (star (P k - z) * (P (k + 1) - z)).im
 
@@ -76,6 +77,7 @@ theorem triSignedAreaN_def (n : ℕ) [NeZero n] (P : Polygon ℂ n) (z : ℂ) (k
     triSignedAreaN n P z k = (1 / 2 : ℝ) * (star (P k - z) * (P (k + 1) - z)).im := by rfl
 
 /-- Kernel `K = {z ∈ ℂ | ∀ k, 0 < A_k(z)}` of an `n`-gon. -/
+@[nolint defsWithUnderscore]
 def kernelN (n : ℕ) [NeZero n] (P : Polygon ℂ n) : Set ℂ :=
   {z : ℂ | ∀ k : Fin n, 0 < triSignedAreaN n P z k}
 
@@ -90,6 +92,7 @@ theorem mem_kernelN_iff {n : ℕ} [NeZero n] {P : Polygon ℂ n} {z : ℂ} :
 
 /-- Gradient coefficient `c_k = u (P_{k+1} - P_k) - f_k (P_{k+1} - z) + f_{k+1} (P_k - z)` for
 an `n`-gon. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradCoeffN (n : ℕ) [NeZero n] (P : Polygon ℂ n) (z : ℂ) (u : ℝ) (f : Fin n → ℝ)
     (k : Fin n) : ℂ :=
   (u : ℂ) * (P (k + 1) - P k) - (f k : ℂ) * (P (k + 1) - z) + (f (k + 1) : ℂ) * (P k - z)
@@ -103,6 +106,7 @@ theorem gradCoeffN_def (n : ℕ) [NeZero n] (P : Polygon ℂ n) (z : ℂ) (u : �
   rfl
 
 /-- Fan Dirichlet energy `E_D(z, u; f)` for an `n`-gon. -/
+@[nolint defsWithUnderscore]
 noncomputable def dirichletEnergyN (n : ℕ) [NeZero n] (P : Polygon ℂ n) (z : ℂ) (u : ℝ)
     (f : Fin n → ℝ) : ℝ :=
   ∑ k : Fin n, ‖gradCoeffN n P z u f k‖ ^ 2 / (4 * triSignedAreaN n P z k)
@@ -114,6 +118,7 @@ theorem dirichletEnergyN_def (n : ℕ) [NeZero n] (P : Polygon ℂ n) (z : ℂ) 
       ∑ k : Fin n, ‖gradCoeffN n P z u f k‖ ^ 2 / (4 * triSignedAreaN n P z k) := by rfl
 
 /-- Cotangent spoke weight `ω_k` for an `n`-gon. -/
+@[nolint defsWithUnderscore]
 noncomputable def spokeWeightN (n : ℕ) [NeZero n] (P : Polygon ℂ n) (z : ℂ) (k : Fin n) : ℝ :=
   (star (P (k + 1) - P k) * (P (k + 1) - z)).re / (4 * triSignedAreaN n P z k) +
     (star (-(P k - P (k - 1))) * (P (k - 1) - z)).re / (4 * triSignedAreaN n P z (k - 1))
@@ -127,6 +132,7 @@ theorem spokeWeightN_def (n : ℕ) [NeZero n] (P : Polygon ℂ n) (z : ℂ) (k :
   rfl
 
 /-- Sum of spoke weights `ℓ(z)` for an `n`-gon. -/
+@[nolint defsWithUnderscore]
 noncomputable def cotWeightSumN (n : ℕ) [NeZero n] (P : Polygon ℂ n) (z : ℂ) : ℝ :=
   ∑ k : Fin n, spokeWeightN n P z k
 
@@ -135,6 +141,7 @@ theorem cotWeightSumN_def (n : ℕ) [NeZero n] (P : Polygon ℂ n) (z : ℂ) :
     cotWeightSumN n P z = ∑ k : Fin n, spokeWeightN n P z k := by rfl
 
 /-- Discrete harmonic center value `u^*(z; f)` for an `n`-gon. -/
+@[nolint defsWithUnderscore]
 noncomputable def optValueN (n : ℕ) [NeZero n] (P : Polygon ℂ n) (z : ℂ) (f : Fin n → ℝ) : ℝ :=
   (∑ k : Fin n, spokeWeightN n P z k * f k) / cotWeightSumN n P z
 
@@ -144,6 +151,7 @@ theorem optValueN_def (n : ℕ) [NeZero n] (P : Polygon ℂ n) (z : ℂ) (f : Fi
 
 /-- Optimal star-triangulation Dirichlet energy `E^*(z; f) = E_D(z, u^*(z; f); f)` for an
 `n`-gon. -/
+@[nolint defsWithUnderscore]
 noncomputable def optEnergyN (n : ℕ) [NeZero n] (P : Polygon ℂ n) (z : ℂ) (f : Fin n → ℝ) : ℝ :=
   dirichletEnergyN n P z (optValueN n P z f) f
 
@@ -425,6 +433,7 @@ theorem optEnergyN_three_const_on_kernel {T : Polygon ℂ 3}
 
 /-- Linear evaluation map sending `L : ℂ →ᵃ[ℝ] ℝ` to `(L (P 0), ..., L (P (n - 1)))` in
 `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def affineEvalMapN (n : ℕ) (P : Polygon ℂ n) :
     (ℂ →ᵃ[ℝ] ℝ) →ₗ[ℝ] EuclideanSpace ℝ (Fin n) where
   toFun L := WithLp.toLp 2 (fun i ↦ L (P i))
@@ -438,6 +447,7 @@ theorem affineEvalMapN_apply (n : ℕ) (P : Polygon ℂ n) (L : ℂ →ᵃ[ℝ] 
 
 /-- Subspace of corner evaluations of real affine functions `L : ℂ →ᵃ[ℝ] ℝ` on an `n`-gon `P`,
 viewed in `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def affineSubspaceN (n : ℕ) (P : Polygon ℂ n) :
     Submodule ℝ (EuclideanSpace ℝ (Fin n)) :=
   LinearMap.range (affineEvalMapN n P)
@@ -500,7 +510,8 @@ private lemma injective_affineEvalMapN {n : ℕ} {P : Polygon ℂ n}
     have hz : z = z.re • (1 : ℂ) + z.im • Complex.I := by
       apply Complex.ext <;> simp [Complex.real_smul]
     change L.linear 1 * complexToPlane z 0 + L.linear Complex.I * complexToPlane z 1 = L.linear z
-    rw [show complexToPlane z 0 = z.re from rfl, show complexToPlane z 1 = z.im from rfl]
+    rw [complexToPlane_apply z 0, complexToPlane_apply z 1]
+    simp only [Fin.isValue, ite_true, one_ne_zero, ite_false]
     conv_rhs => rw [hz]
     rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]; ring
   have hvspan := AffineSubspace.vectorSpan_eq_top_of_affineSpan_eq_top ℝ _ _ hspan
@@ -548,6 +559,7 @@ theorem two_le_finrank_ortho_affineEval2D {n : ℕ} (hn : 5 ≤ n) {P : Polygon 
 
 /-- Explicit strictly positively convex pentagon with Gaussian-integer vertices
 `2, 1 + i, -1 + i, -1 - i, 1 - i`. -/
+@[nolint defsWithUnderscore]
 def pentagonP5 : Polygon ℂ 5 :=
   ⟨![2, 1 + Complex.I, -1 + Complex.I, -1 - Complex.I, 1 - Complex.I]⟩
 
@@ -615,9 +627,11 @@ theorem kernelN_pentagonP5_nonempty : (kernelN 5 pentagonP5).Nonempty :=
   ⟨0, zero_mem_kernelN_pentagonP5⟩
 
 /-- First boundary data vector `(1, 0, 0, 0, 0)` on `pentagonP5` (conjugation-even). -/
+@[nolint defsWithUnderscore]
 def pentagonData₁ : Fin 5 → ℝ := ![1, 0, 0, 0, 0]
 
 /-- Second boundary data vector `(0, 1, 0, 0, -1)` on `pentagonP5` (conjugation-odd). -/
+@[nolint defsWithUnderscore]
 def pentagonData₂ : Fin 5 → ℝ := ![0, 1, 0, 0, -1]
 
 private lemma star_pentagonP5 (k : Fin 5) : star (pentagonP5 k) = pentagonP5 (-k) := by

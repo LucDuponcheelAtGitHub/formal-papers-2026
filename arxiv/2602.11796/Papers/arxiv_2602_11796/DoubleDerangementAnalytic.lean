@@ -14,7 +14,7 @@ public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! # Alternating-Sum Analytic Bounds for the Double-Derangement Estimate
 Finite-sum alternating-series monotonicity bounds, exponential tail estimates, and explicit
-`e⁻²` approximations for `altSum` used in the proof of Lemma `\ref{doubleder}` (standard Lean
+`e⁻²` approximations for `altSum` used in the proof of Lemma 5 (standard Lean
 axioms).
 -/
 
@@ -257,6 +257,7 @@ end Helpers
 section AltSum
 
 /-- The `k`-th Bonferroni ratio term `binom(E', k) * (M' - k)! / M'!`. -/
+@[nolint defsWithUnderscore]
 noncomputable def altTerm (E' M' k : ℕ) : ℝ :=
   (E'.choose k : ℝ) * ((M' - k).factorial : ℝ) / (M'.factorial : ℝ)
 
@@ -266,6 +267,7 @@ theorem altTerm_def (E' M' k : ℕ) :
   rfl
 
 /-- Truncated alternating sum `∑ j < K, (-1)^j * altTerm E' M' j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def altSum (K E' M' : ℕ) : ℝ :=
   ∑ k ∈ Finset.range K, (-1 : ℝ) ^ k * altTerm E' M' k
 

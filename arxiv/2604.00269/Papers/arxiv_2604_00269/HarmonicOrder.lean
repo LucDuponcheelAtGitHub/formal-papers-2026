@@ -16,9 +16,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2604_00269.ExampleFamily
-public import PaperLib.Analysis.Complex.UnivalentDistortion.Nehari
+public import Papers.arxiv_2604_00269.Defs
 
+import PaperLib.Analysis.Complex.UnivalentDistortion.Nehari
+import Papers.arxiv_2604_00269.ExampleFamily
 import Mathlib.Analysis.Calculus.FDeriv.Analytic
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Complex.Schwarz
@@ -57,11 +58,11 @@ theorem. All results hold under standard Lean axioms (`propext`, `Classical.choi
 
 ## Source correspondence
 
-* Section 4 (`\label{lem-om}`, L259–271): `lemma_hyperbolicDeriv_second_bound`.
+* Section 4 (Lemma 1, L259–271): `lemma_hyperbolicDeriv_second_bound`.
 * Section 4 (L280–308): `harmonicOrder_add_conj_schwarzian_identity`,
   `hyperbolicDeriv_harmonicDilatation_add_const_mul_conj`,
   `norm_hyperbolicDeriv_harmonicDilatation_add_const_mul_conj`.
-* Section 4 (`\label{thm-h-order}`, L273–309): `theorem_harmonicOrder_univalence`,
+* Section 4 (Theorem 2, L273–309): `theorem_harmonicOrder_univalence`,
   `theorem_harmonicOrder_univalence_of_isLocallyUnivalentOn`,
   `theorem_harmonicOrder_univalence_add_conj`.
 -/
@@ -221,7 +222,7 @@ private lemma iteratedDeriv_two_schwarzPickConjugate_zero_eq {ω : ℂ → ℂ}
   field_simp [hrb_ne]
   ring
 
-/-- **Second-order Schwarz–Pick bound** (`\label{lem-om}`, Section 4): for any holomorphic self-map
+/-- **Second-order Schwarz–Pick bound** (Lemma 1, Section 4): for any holomorphic self-map
 `ω` of the unit disc `Metric.ball (0 : ℂ) 1` and every `z ∈ Metric.ball (0 : ℂ) 1`,
 `‖(1 - ‖z‖^2)^2 * iteratedDeriv 2 ω z / (2 * (1 - ‖ω z‖^2)) - conj z * ω^* z +`
 `conj (ω z) * (ω^* z)^2‖ ≤ 1 - ‖ω^* z‖^2`. -/
@@ -624,7 +625,7 @@ private lemma injOn_analytic_part_of_harmonicOrder_bound {F H G : ℂ → ℂ}
     exact hS_bound
   exact Complex.injOn_of_schwarzianNorm_le_two hH.differentiableOn hderiv_H hS_norm
 
-/-- **Harmonic-order univalence criterion** (`\label{thm-h-order}`, Section 4): if `f : ℂ → ℂ` is
+/-- **Harmonic-order univalence criterion** (Theorem 2, Section 4): if `f : ℂ → ℂ` is
 harmonic and sense-preserving on the unit disc `Metric.ball (0 : ℂ) 1` and satisfies
 `(1 - ‖z‖^2)^2 * ‖S_f z‖ + 2 * ‖ω^* z * A_f z‖ ≤ (1 / 2) * ‖ω^* z‖^2` on `Metric.ball 0 1`,
 where `ω = Complex.harmonicDilatation f`, then `f` is injective on `Metric.ball (0 : ℂ) 1`. -/
@@ -780,7 +781,7 @@ theorem theorem_harmonicOrder_univalence {f : ℂ → ℂ}
         norm_conj] at h0_lt
     linarith
 
-/-- Literal-hypothesis form of Theorem 2 (`\label{thm-h-order}`, L273–279): if `f : ℂ → ℂ` is
+/-- Literal-hypothesis form of Theorem 2 (Section 4, L273–279): if `f : ℂ → ℂ` is
 harmonic and locally univalent on `Metric.ball (0 : ℂ) 1` with dilatation
 `ω = Complex.harmonicDilatation f` mapping `Metric.ball (0 : ℂ) 1` into `Metric.ball (0 : ℂ) 1`,
 and `(1 - ‖z‖^2)^2 * ‖S_f z‖ + 2 * ‖ω^* z * A_f z‖ ≤ (1 / 2) * ‖ω^* z‖^2` on `Metric.ball 0 1`,

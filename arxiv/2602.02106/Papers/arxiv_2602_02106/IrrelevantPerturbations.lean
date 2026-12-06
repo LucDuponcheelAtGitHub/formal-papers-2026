@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeff Murugan, Hendrik J. R. van Zyl, "A
-   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v1),
+   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v2),
    https://arxiv.org/abs/2602.02106. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,9 +34,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 /-!
 # Irrelevant Perturbations of the Linear Chaotic Fixed Point
 
-Formalization of Section 5.2, Classes 1 and 2 (irrelevant constant shifts `b(n) = α * (n + c)`
+Formalization of Section 6.2, Classes 1 and 2 (irrelevant constant shifts `b(n) = α * (n + c)`
 with `O(1 / n)` corrections, the `SU(1, 1)` Lanczos realization, and irrelevant logarithmic drift
-`b(n) = α * n + β * log n`), of Murugan and van Zyl (`arXiv:2602.02106v1`), *A Schwinger-Keldysh
+`b(n) = α * n + β * log n`), of Murugan and van Zyl (`arXiv:2602.02106v2`), *A Schwinger-Keldysh
 Formulation of Semiclassical Operator Dynamics*, under standard Lean axioms.
 
 ## Main Results
@@ -320,6 +320,7 @@ theorem logDrift_ode_equiv {α β : ℝ} {y : ℝ → ℝ} (hy : ∀ t : ℝ, 0 
           rw [hexp1, mul_one]
 
 /-- First-order iterative integral `y₁(t)` for the logarithmic drift equation. -/
+@[nolint defsWithUnderscore]
 def logDriftFirstIterate (α β n₀ t : ℝ) : ℝ :=
   n₀ + (β / α) *
     ((1 + Real.log n₀) * (1 - Real.exp (-2 * α * t)) - 2 * α * t * Real.exp (-2 * α * t))

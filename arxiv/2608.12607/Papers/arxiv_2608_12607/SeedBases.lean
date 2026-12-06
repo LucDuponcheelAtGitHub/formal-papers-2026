@@ -45,13 +45,11 @@ quantum Latin square construction:
 ## Source correspondence
 
 From `QLS6_cardinality_29.tex` (`arXiv:2608.12607`), Section 3:
-- : `alphaParam` through `etaParam`, `NConst`, `kappaParam`.
-- , , : `YVec`, `ZVec`, `PVec`, `QVec`, `RVec`,
-  `SVec`.
-- , , , : `UVec`, `WVec`, `HVec`,
-  `key_WU`.
-- : `cross134` and `cross134_orthonormal`.
-- : `completionPair` and its orthonormality/scaling lemmas.
+- Eq. (2): `alphaParam` through `etaParam`, `NConst`, `kappaParam`.
+- Eqs. (3), (4), (5): `YVec`, `ZVec`, `PVec`, `QVec`, `RVec`, `SVec`.
+- Eqs. (6), (7), (8), (9): `UVec`, `WVec`, `HVec`, `key_WU`.
+- Section 3.3 (`QLS6_cardinality_29.tex:326-335`): `cross134` and `cross134_orthonormal`.
+- Eq. (18): `completionPair` and its orthonormality/scaling lemmas.
 
 ## Formalization Notes
 
@@ -65,6 +63,7 @@ namespace Papers.arxiv_2608_12607
 /-! ### 5-dimensional Euclidean vector helpers and standard basis -/
 
 /-- Construct a vector in `EuclideanSpace ℝ (Fin 5)` from its five coordinates. -/
+@[nolint defsWithUnderscore]
 def vec5 (x₀ x₁ x₂ x₃ x₄ : ℝ) : EuclideanSpace ℝ (Fin 5) :=
   WithLp.toLp 2 (fun i : Fin 5 ↦
     match i with
@@ -158,6 +157,7 @@ theorem norm_sq_vec5 (x₀ x₁ x₂ x₃ x₄ : ℝ) :
   simp
 
 /-- Standard basis vector `e_k` in `EuclideanSpace ℝ (Fin 5)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stdBasis (k : Fin 5) : EuclideanSpace ℝ (Fin 5) :=
   EuclideanSpace.single k (1 : ℝ)
 
@@ -201,6 +201,7 @@ theorem inner_stdBasis_right (u : EuclideanSpace ℝ (Fin 5)) (k : Fin 5) :
 /-! ### Tuple constructors and orthonormality characterizations -/
 
 /-- Two-element family indexed by `Fin 2`. -/
+@[nolint defsWithUnderscore]
 def pairVec {α : Type*} (x y : α) : Fin 2 → α := fun i ↦
   match i with
   | 0 => x
@@ -210,6 +211,7 @@ def pairVec {α : Type*} (x y : α) : Fin 2 → α := fun i ↦
 @[simp] theorem pairVec_one {α : Type*} (x y : α) : pairVec x y 1 = y := by rfl
 
 /-- Three-element family indexed by `Fin 3`. -/
+@[nolint defsWithUnderscore]
 def tripleVec {α : Type*} (x y z : α) : Fin 3 → α := fun i ↦
   match i with
   | 0 => x
@@ -221,6 +223,7 @@ def tripleVec {α : Type*} (x y z : α) : Fin 3 → α := fun i ↦
 @[simp] theorem tripleVec_two {α : Type*} (x y z : α) : tripleVec x y z 2 = z := by rfl
 
 /-- Four-element family indexed by `Fin 4`. -/
+@[nolint defsWithUnderscore]
 def quadVec {α : Type*} (w x y z : α) : Fin 4 → α := fun i ↦
   match i with
   | 0 => w
@@ -234,6 +237,7 @@ def quadVec {α : Type*} (w x y z : α) : Fin 4 → α := fun i ↦
 @[simp] theorem quadVec_three {α : Type*} (w x y z : α) : quadVec w x y z 3 = z := by rfl
 
 /-- Five-element family indexed by `Fin 5`. -/
+@[nolint defsWithUnderscore]
 def quintVec {α : Type*} (v w x y z : α) : Fin 5 → α := fun i ↦
   match i with
   | 0 => v
@@ -305,11 +309,13 @@ theorem orthonormal_quint_iff {v₀ v₁ v₂ v₃ v₄ : EuclideanSpace ℝ (Fi
 /-! ### Normalized rotations, orthogonal completions, and `cross134` -/
 
 /-- First vector of the normalized orthogonal rotation `(a x + b y) / √(a² + b²)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rotNormVec1 (a b : ℝ) (x y : EuclideanSpace ℝ (Fin 5)) :
     EuclideanSpace ℝ (Fin 5) :=
   (1 / Real.sqrt (a ^ 2 + b ^ 2)) • (a • x + b • y)
 
 /-- Second vector of the normalized orthogonal rotation `(b x - a y) / √(a² + b²)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rotNormVec2 (a b : ℝ) (x y : EuclideanSpace ℝ (Fin 5)) :
     EuclideanSpace ℝ (Fin 5) :=
   (1 / Real.sqrt (a ^ 2 + b ^ 2)) • (b • x - a • y)
@@ -380,7 +386,8 @@ theorem rotNormPair_inner_eq_zero {a b : ℝ} {x y w : EuclideanSpace ℝ (Fin 5
     inner ℝ (rotNormVec1 a b x y) w = 0 ∧ inner ℝ (rotNormVec2 a b x y) w = 0 := by
   simp [rotNormVec1_inner_left, rotNormVec2_inner_left, hxw, hyw]
 
-/-- Orthogonal completion operator `𝒞_z(x, y)` in . -/
+/-- Orthogonal completion operator `𝒞_z(x, y)` in Eq. (18). -/
+@[nolint defsWithUnderscore]
 noncomputable def completionPair (z x y : EuclideanSpace ℝ (Fin 5)) :
     EuclideanSpace ℝ (Fin 5) × EuclideanSpace ℝ (Fin 5) :=
   (rotNormVec2 (inner ℝ z x) (inner ℝ z y) x y,
@@ -459,6 +466,7 @@ theorem completionPair_smul_left {s : ℝ} (hs : 0 < s) (z x y : EuclideanSpace 
     field_simp
 
 /-- Oriented 3-dimensional cross product on `span {e₁, e₃, e₄}`. -/
+@[nolint defsWithUnderscore]
 def cross134 (u v : EuclideanSpace ℝ (Fin 5)) : EuclideanSpace ℝ (Fin 5) :=
   vec5 0 (u 3 * v 4 - u 4 * v 3) 0 (u 4 * v 1 - u 1 * v 4) (u 1 * v 3 - u 3 * v 1)
 
@@ -521,30 +529,42 @@ theorem cross134_triple_orthonormal {u v : EuclideanSpace ℝ (Fin 5)}
 
 /-! ### Rational parameters and normalization constants -/
 
-/-- Rational parameter `α = 80 / 89` from . -/
+/-- Rational parameter `α = 80 / 89` from Eq. (2). -/
+@[nolint defsWithUnderscore]
 noncomputable def alphaParam : ℝ := 80 / 89
-/-- Rational parameter `β = 39 / 89` from . -/
+/-- Rational parameter `β = 39 / 89` from Eq. (2). -/
+@[nolint defsWithUnderscore]
 noncomputable def betaParam : ℝ := 39 / 89
-/-- Rational parameter `ε = 5 / 13` from . -/
+/-- Rational parameter `ε = 5 / 13` from Eq. (2). -/
+@[nolint defsWithUnderscore]
 noncomputable def epsParam : ℝ := 5 / 13
-/-- Rational parameter `φ = 12 / 13` from . -/
+/-- Rational parameter `φ = 12 / 13` from Eq. (2). -/
+@[nolint defsWithUnderscore]
 noncomputable def phiParam : ℝ := 12 / 13
-/-- Rational parameter `γ = 55 / 73` from . -/
+/-- Rational parameter `γ = 55 / 73` from Eq. (2). -/
+@[nolint defsWithUnderscore]
 noncomputable def gammaParam : ℝ := 55 / 73
-/-- Rational parameter `δ = 48 / 73` from . -/
+/-- Rational parameter `δ = 48 / 73` from Eq. (2). -/
+@[nolint defsWithUnderscore]
 noncomputable def deltaParam : ℝ := 48 / 73
-/-- Rational parameter `μ = 36 / 85` from . -/
+/-- Rational parameter `μ = 36 / 85` from Eq. (2). -/
+@[nolint defsWithUnderscore]
 noncomputable def muParam : ℝ := 36 / 85
-/-- Rational parameter `ν = 77 / 85` from . -/
+/-- Rational parameter `ν = 77 / 85` from Eq. (2). -/
+@[nolint defsWithUnderscore]
 noncomputable def nuParam : ℝ := 77 / 85
-/-- Rational parameter `ξ = 84 / 85` from . -/
+/-- Rational parameter `ξ = 84 / 85` from Eq. (2). -/
+@[nolint defsWithUnderscore]
 noncomputable def xiParam : ℝ := 84 / 85
-/-- Rational parameter `η = 13 / 85` from . -/
+/-- Rational parameter `η = 13 / 85` from Eq. (2). -/
+@[nolint defsWithUnderscore]
 noncomputable def etaParam : ℝ := 13 / 85
 
 /-- Normalization constant `N = √(φ² + α² ε²) = 4√481 / 89`. -/
+@[nolint defsWithUnderscore]
 noncomputable def NConst : ℝ := Real.sqrt (phiParam ^ 2 + alphaParam ^ 2 * epsParam ^ 2)
 /-- Ratio constant `κ = α ε / φ = 100 / 267`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kappaParam : ℝ := alphaParam * epsParam / phiParam
 
 theorem alphaParam_eq : alphaParam = 80 / 89 := by rfl
@@ -609,42 +629,51 @@ theorem NConst_div_phi_sq : (NConst / phiParam) ^ 2 = 1 + kappaParam ^ 2 := by
 /-! ### Seed vectors and orthonormal systems -/
 
 /-- Seed unit vector `Y = α e₀ + β e₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def YVec : EuclideanSpace ℝ (Fin 5) :=
   alphaParam • stdBasis 0 + betaParam • stdBasis 2
 
 /-- Seed unit vector `Z = β e₀ - α e₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ZVec : EuclideanSpace ℝ (Fin 5) :=
   betaParam • stdBasis 0 - alphaParam • stdBasis 2
 
 /-- Seed unit vector `P = γ e₁ + δ e₄`. -/
+@[nolint defsWithUnderscore]
 noncomputable def PVec : EuclideanSpace ℝ (Fin 5) :=
   gammaParam • stdBasis 1 + deltaParam • stdBasis 4
 
 /-- Seed unit vector `Q = δ e₁ - γ e₄`. -/
+@[nolint defsWithUnderscore]
 noncomputable def QVec : EuclideanSpace ℝ (Fin 5) :=
   deltaParam • stdBasis 1 - gammaParam • stdBasis 4
 
 /-- Seed unit vector `R = ε e₂ + φ e₃`. -/
+@[nolint defsWithUnderscore]
 noncomputable def RVec : EuclideanSpace ℝ (Fin 5) :=
   epsParam • stdBasis 2 + phiParam • stdBasis 3
 
 /-- Seed unit vector `S = φ e₂ - ε e₃`. -/
+@[nolint defsWithUnderscore]
 noncomputable def SVec : EuclideanSpace ℝ (Fin 5) :=
   phiParam • stdBasis 2 - epsParam • stdBasis 3
 
 /-- Seed unit vector `U = (β φ e₀ - α φ e₂ + α ε e₃) / N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def UVec : EuclideanSpace ℝ (Fin 5) :=
   (1 / NConst) •
     ((betaParam * phiParam) • stdBasis 0 - (alphaParam * phiParam) • stdBasis 2 +
       (alphaParam * epsParam) • stdBasis 3)
 
 /-- Seed unit vector `W = (-α β ε e₀ + α² ε e₂ + φ e₃) / N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def WVec : EuclideanSpace ℝ (Fin 5) :=
   (1 / NConst) •
     (-(alphaParam * betaParam * epsParam) • stdBasis 0 +
       (alphaParam ^ 2 * epsParam) • stdBasis 2 + phiParam • stdBasis 3)
 
 /-- Seed unit vector `H = (α e₀ + β φ² e₂ - β ε φ e₃) / N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def HVec : EuclideanSpace ℝ (Fin 5) :=
   (1 / NConst) •
     (alphaParam • stdBasis 0 + (betaParam * phiParam ^ 2) • stdBasis 2 -

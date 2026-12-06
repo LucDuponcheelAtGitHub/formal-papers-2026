@@ -64,7 +64,7 @@ all downstream results using the amended formulation.
 
 ---
 
-### 2. Section 6 (Two-Sphere `U_S2 ⊂ S²` with Round Metric `dθ² + sin² θ dφ²`)
+### 2. Section 6 (Two-Sphere `uS2 ⊂ S²` with Round Metric `dθ² + sin² θ dφ²`)
 
 ### 2.1 Omitted `sin² θ` factor on `B₀` in `P_φ` (`ReebCosy.tex:1463, 1466, 1489, 1493`)
 - **Location**: Example 6.1 (`ReebCosy.tex:1463, 1466`) and Example 6.2 (`ReebCosy.tex:1489, 1493`).
@@ -75,13 +75,15 @@ all downstream results using the amended formulation.
   closedness condition `d(\flat(T_0)) = 0` at lines 1466 and 1493.
 - **Counterexample**: `Papers.arxiv_2607_17407.erratum_sec6_Pphi_sinSq_L1463_L1489`
   (`TwoSphereExample62.lean`), taking `A_0 = 0`, `B_0 = \csc² \theta`: this satisfies `d(\flat(T_0)) = 0`
-  globally on `U_S2`, yet the literal printed maps (`ex61SharpMap` and `ex62Map`) fail to be
+  globally on `uS2`, yet the literal printed maps (`ex61SharpMap` and `ex62Map`) fail to be
   fouling maps for every `a_1, a_3 ∈ ℝ`, while restoring `\sin² \theta` on `B_0` (`ex61Map` and
   `ex62VecMap`) yields fouling maps for all `a_1, a_3 ∈ ℝ`.
 - **Formalization**: Both the vector-field convention (`ex61Map`, `ex62VecMap`, characterized by
   `d(\flat(T_0)) = 0`) and the 1-form convention (`ex61SharpMap`, `ex62Map`, characterized by
-  `\partial_\theta B_0 - \partial_\phi A_0 = 0`) and their trace invariants are formalized in
-  `TwoSphereExamples.lean` and `TwoSphereExample62.lean`.
+  `\partial_\theta B_0 - \partial_\phi A_0 = 0`) and their trace invariants are formalized on
+  `uS2` in `TwoSphereExamples.lean` and `TwoSphereExample62.lean`, and lifted globally across both
+  poles to `(S², gS2Global)` and `T* S²` in `TwoSphereGlobal.lean`,
+  `TwoSphereGlobalSystems.lean`, and `TwoSphereGlobalExamples.lean`.
 
 ---
 
@@ -128,9 +130,8 @@ all downstream results using the amended formulation.
 
 ## Overview
 
-All declarations live in `namespace Papers.arxiv_2607_17407` and are exported via the umbrella
-module `Papers/arxiv_2607_17407.lean`. The formalization uses canonical differential-geometric and
-symplectic carriers from `Mathlib`, `TauCeti`, and `PaperLib`:
+All declarations live in `namespace Papers.arxiv_2607_17407`. The formalization uses canonical
+differential-geometric and symplectic carriers from `Mathlib`, `TauCeti`, and `PaperLib`:
 
 - `TauCeti.CotangentBundle I Q`, `CotangentBundle.liouvilleForm I Q`,
   `CotangentBundle.symplecticForm I Q`
@@ -138,8 +139,10 @@ symplectic carriers from `Mathlib`, `TauCeti`, and `PaperLib`:
   `mextDerivₗ` (`PaperLib.Geometry.Manifold.CartanCalculus`)
 - `SmoothTwoForm.hamiltonianVectorField`, `SmoothTwoForm.poissonBracket`
 - `TauCeti.Manifold.ContMDiffNondegenerateMetric`, `g.flat`, `g.sharp`, `g.leviCivitaConnection`
-- `Geometry.Sphere.colatUnitRadial` (`PaperLib.Geometry.Sphere.ColatitudeChart`) and open
-  submanifolds `TopologicalSpace.Opens (ℝ × ℝ)`, `TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 2))`
+- `Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1`, `TauCeti.sphereRoundMetric` (global `S²` with
+  analytic round metric), `Geometry.Sphere.colatUnitRadial`
+  (`PaperLib.Geometry.Sphere.ColatitudeChart`), and open submanifolds
+  `TopologicalSpace.Opens (ℝ × ℝ)`, `TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 2))`
 
 Every compiled definition, lemma, proposition, theorem, corollary, remark, example, and appendix
 computation of `ReebCosy.tex` (`arXiv:2607.17407v2`) is formalized with zero `sorry`s under
@@ -163,11 +166,14 @@ sharp amended theorem.
 | `EuclideanPlaneBasis.lean` | §5 (lines 968–1221) | Tensor basis extensionality, coordinate formulas for `planeSymmTensor`, `foulingObstruction`, and `contractFirst` |
 | `EuclideanPlaneSystems.lean` | §§5.1–5.3 (lines 968–1200) | Degree 0–3 fouling PDE systems (`isFoulingMap_plane_deg{0,1,2,3}_iff`) and obstruction tables `R_{T_1}`, `R_{T_2}`, `R_{T_3}` |
 | `EuclideanPlaneExamples.lean` | §5 (lines 1019–1221) | Examples 5.1–5.4 (harmonic oscillator degrees 1–3, linear potential `V(x,y) = x`), trace first integrals, eigenvalues, and functional independence |
-| `TwoSphere.lean` | §6 (lines 1227–1265) | Spherical chart `U_S2 = (0, π) × ℝ ⊂ S²`, round metric `g_S2 = dθ² + sin² θ dφ²`, Levi-Civita connection, Christoffel symbols, and mechanical Hamiltonian |
-| `TwoSphereBasis.lean` | §§6.1–6.3 (lines 1268–1435) | Symmetric tensor basis `sphereSymmTensor`, covariant derivative basis formulas, and slice ODE solvers on `U_S2` |
+| `TwoSphere.lean` | §6 (lines 1227–1265) | Spherical chart `uS2 = (0, π) × ℝ ⊂ S²`, round metric `gS2 = dθ² + sin² θ dφ²`, Levi-Civita connection, Christoffel symbols, and mechanical Hamiltonian |
+| `TwoSphereBasis.lean` | §§6.1–6.3 (lines 1268–1435) | Symmetric tensor basis `sphereSymmTensor`, covariant derivative basis formulas, and slice ODE solvers on `uS2` |
 | `TwoSphereSystems.lean` | §§6.1–6.3 (lines 1268–1435) | Degree 0–3 obstruction characterizations (`foulingObstruction_sphereSymmTensor{1,2,3}_eq_zero_iff`) and polynomial fouling theorems (`isFoulingMap_S2_deg{0,1,3}_iff`) |
-| `TwoSphereExamples.lean` | §6 (lines 1436–1477) | Fiberwise trace & vertical-derivative helpers on `T* U_S2`, Example 6.1 (`V = sin² θ`) for general `(a₁, a₃)` (`ex61Map`, `ex61SharpMap`, `ex61GenF1`, `ex61GenF2`) as well as canonical/rescaled specializations, trace first integrals, and functional independence |
+| `TwoSphereExamples.lean` | §6 (lines 1436–1477) | Fiberwise trace & vertical-derivative helpers on `T* uS2`, Example 6.1 (`V = sin² θ`) for general `(a₁, a₃)` (`ex61Map`, `ex61SharpMap`, `ex61GenF1`, `ex61GenF2`) as well as canonical/rescaled specializations, trace first integrals, and functional independence |
 | `TwoSphereExample62.lean` | §6 (lines 1479–1524) | Example 6.2 (`V = 1 - sin² θ cos² φ`), `ex62Map` / `ex62VecMap`, trace first integrals, Killing vector field `J₁` identities (Eq. (6.25) and the ensuing identities in Example 6.2), functional independence on `ex62IndepLocus`, and Section 6 `P_φ` `sin² θ` counterexample (`erratum_sec6_Pphi_sinSq_L1463_L1489`) |
+| `TwoSphereGlobal.lean` | §6 (lines 1227–1297) | Global unit sphere `(S², gS2Global)` via `Metric.sphere 0 1` & `TauCeti.sphereRoundMetric`, dense chart immersion `ιS2` (`dense_range_ι_S2`, `ι_S2_isLocalIsometry`), `pullbackTensorS2`, and Levi-Civita / obstruction naturality across the poles |
+| `TwoSphereGlobalSystems.lean` | §§6.1–6.3 (lines 1298–1435) | Global `(S², gS2Global)` degree 0–3 obstruction vanishing (`foulingObstruction_S2_global_{two,three,four}_eq_zero_iff`) and polynomial fouling classifications (`isFoulingMap_S2_global_deg{0,1,2,3}_iff`) |
+| `TwoSphereGlobalExamples.lean` | §6 (lines 1436–1524) | Global cotangent-bundle (`T* S²`) lifts of Examples 6.1 (`V = x₀² + x₁²`, `globalJ3`, `globalEx61Map`, `globalEx61F{1,2}`) and 6.2 (`V = x₁² + x₂²`, `globalJ1`, `globalEx62Map`, `globalEx62F{1,2}`), trace first integrals, and functional independence on `globalEx6{1,2}IndepLocus` |
 | `LiouvilleManifold.lean` | §7 (lines 1534–1551) | `IsLiouvilleMetricForm`, `IsLocalLiouvilleMetric`, `liouvilleOpen`, `halfPlaneOpen`, coordinate diffeomorphism `Φ(x, y) = (x + y, x - y)`, pullback metric `g_M' = (u/2)(du² + dv²)`, and Christoffel symbols |
 | `LiouvilleTensors.lean` | §7 (lines 1552–1575) | Symmetric tensor basis `halfPlaneSymmTensor`, covariant derivative formulas, and slice ODE integrators on `halfPlaneOpen` |
 | `LiouvilleFouling.lean` | §7 (lines 1552–1575) | Degree 0–3 obstruction equations (`R_{T_3} = 0`, `R_{T_2} = 0`, `liouvilleT1`, `R_{T_0} = 0`) on `(halfPlaneOpen, g_M')` |

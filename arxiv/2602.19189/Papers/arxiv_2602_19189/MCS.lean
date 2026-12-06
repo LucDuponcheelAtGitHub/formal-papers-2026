@@ -73,6 +73,7 @@ variable {V : Type*} {G : SimpleGraph V}
 /-- A function `α : V → ℕ` on a finite vertex type `V` is a **node ordering** if `α` is a bijection
 from `V` onto `{1, …, |V|}` (equivalently, `α` is injective and takes values in
 `[1, Fintype.card V]`). -/
+@[nolint defsWithUnderscore]
 def IsNodeOrdering (V : Type*) [Fintype V] (α : V → ℕ) : Prop :=
   Function.Injective α ∧ ∀ v : V, 1 ≤ α v ∧ α v ≤ Fintype.card V
 
@@ -138,6 +139,7 @@ theorem IsNodeOrdering.exists_apply_eq_card [Fintype V] [Nonempty V] {α : V →
 
 /-- The suffix set $\mathcal{L}_i = \{w \in V \mid i \le \alpha(w)\}$ of vertices with label at
 least `i`. -/
+@[nolint defsWithUnderscore]
 def mcsSuffix (α : V → ℕ) (i : ℕ) : Set V := {w : V | i ≤ α w}
 
 lemma mcsSuffix_def (α : V → ℕ) (i : ℕ) : mcsSuffix α i = {w : V | i ≤ α w} := by rfl
@@ -165,6 +167,7 @@ theorem mcsSuffix_eq_insert_of_apply_eq {α : V → ℕ} (hα : Function.Injecti
 
 /-- The set $\mathcal{L}_{\alpha(u)+1} = \{w \in V \mid \alpha(u) < \alpha(w)\}$ of vertices already
 numbered at time $u^-$ (before `u` receives its number). -/
+@[nolint defsWithUnderscore]
 def mcsBefore (α : V → ℕ) (u : V) : Set V := {w : V | α u < α w}
 
 lemma mcsBefore_def (α : V → ℕ) (u : V) : mcsBefore α u = {w : V | α u < α w} := by rfl
@@ -177,6 +180,7 @@ theorem mcsBefore_eq_mcsSuffix (α : V → ℕ) (u : V) :
 
 /-- The set $\mathcal{L}_{\alpha(u)} = \{w \in V \mid \alpha(u) \le \alpha(w)\}$ of vertices
 numbered at time $u^+$ (when `u` completes its numbering). -/
+@[nolint defsWithUnderscore]
 def mcsAfter (α : V → ℕ) (u : V) : Set V := {w : V | α u ≤ α w}
 
 lemma mcsAfter_def (α : V → ℕ) (u : V) : mcsAfter α u = {w : V | α u ≤ α w} := by rfl
@@ -197,6 +201,7 @@ theorem mcsAfter_eq_insert_mcsBefore {α : V → ℕ} (hα : Function.Injective 
 
 /-- The weight $w_{u^-}(v) = |N_G(v) \cap \mathcal{L}_{\alpha(u)+1}|$ of vertex `v` at time
 $u^-$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mcsWeightBefore (G : SimpleGraph V) (α : V → ℕ) (u v : V) : ℕ :=
   Set.ncard (G.neighborSet v ∩ mcsBefore α u)
 
@@ -206,6 +211,7 @@ lemma mcsWeightBefore_def (G : SimpleGraph V) (α : V → ℕ) (u v : V) :
 /-- The weight $w_{u^+}(v) = |N_G(v) \cap \mathcal{L}_{\alpha(u)}|$ of vertex `v` at time $u^+$.
 For every unnumbered vertex `v` (`α v < α u`), `mcsWeightAfter G α u v` equals the algorithm's
 maintained weight `w(v)` at time $u^+$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mcsWeightAfter (G : SimpleGraph V) (α : V → ℕ) (u v : V) : ℕ :=
   Set.ncard (G.neighborSet v ∩ mcsAfter α u)
 
@@ -214,6 +220,7 @@ lemma mcsWeightAfter_def (G : SimpleGraph V) (α : V → ℕ) (u v : V) :
 
 /-- The set weight $w_{u^-}(A) = \max \{w_{u^-}(v) \mid v \in A,\ \alpha(v) \le \alpha(u)\}$, the
 highest weight among unnumbered vertices in `A` at time $u^-$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mcsSetWeightBefore (G : SimpleGraph V) (α : V → ℕ) (u : V) (A : Set V) : ℕ :=
   sSup (mcsWeightBefore G α u '' {v ∈ A | α v ≤ α u})
 
@@ -222,6 +229,7 @@ lemma mcsSetWeightBefore_def (G : SimpleGraph V) (α : V → ℕ) (u : V) (A : S
 
 /-- The set weight $w_{u^+}(A) = \max \{w_{u^+}(v) \mid v \in A,\ \alpha(v) < \alpha(u)\}$, the
 highest weight among unnumbered vertices in `A` at time $u^+$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mcsSetWeightAfter (G : SimpleGraph V) (α : V → ℕ) (u : V) (A : Set V) : ℕ :=
   sSup (mcsWeightAfter G α u '' {v ∈ A | α v < α u})
 
@@ -266,6 +274,7 @@ theorem mcsWeightAfter_eq_of_not_adj {α : V → ℕ} (hα : Function.Injective 
 /-- One step of the weight update in Algorithm 1 (lines 218–220): when vertex `v`
 receives label `i`, every unnumbered neighbor `x ∈ N_G(v) \cap (V \setminus \mathcal{L}_i)` has
 its weight incremented by `1`, while all other vertices retain their weight. -/
+@[nolint defsWithUnderscore]
 noncomputable def mcsStepWeightUpdate (G : SimpleGraph V) (α : V → ℕ) (v : V) (i : ℕ)
     (w : V → ℕ) (x : V) : ℕ := by
   classical
@@ -360,6 +369,7 @@ theorem mcsSetWeightAfter_le_iff [Finite V] {α : V → ℕ} {u : V} {A : Set V}
 (Algorithm 1) if `α` is a node ordering of `V` and at each selection time $u^-$, the chosen vertex
 `u` has maximum weight $w_{u^-}(u) \ge w_{u^-}(v)$ among all unnumbered vertices `v`
 ($\alpha(v) \le \alpha(u)$). -/
+@[nolint defsWithUnderscore]
 def IsMCSOrdering (G : SimpleGraph V) [Fintype V] (α : V → ℕ) : Prop :=
   IsNodeOrdering V α ∧ ∀ u v : V, α v ≤ α u → mcsWeightBefore G α u v ≤ mcsWeightBefore G α u u
 
@@ -488,15 +498,16 @@ section Fig3Example
 
 /-- The five-vertex graph `G` from Example 2.1 / Figure 1, with vertices
 `a = 0, b = 1, c = 2, d = 3, e = 4` and edges `(a, b), (d, e), (b, d), (a, e), (b, c), (c, e)`. -/
-@[expose] def fig3Graph : SimpleGraph (Fin 5) :=
+@[expose, nolint defsWithUnderscore] def fig3Graph : SimpleGraph (Fin 5) :=
   SimpleGraph.fromRel fun u v ↦
     (u = 0 ∧ v = 1) ∨ (u = 3 ∧ v = 4) ∨ (u = 1 ∧ v = 3) ∨
       (u = 0 ∧ v = 4) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 4)
 
 /-- The MCS node ordering `α` on `fig3Graph` from Figure 1, assigning
 `α(a) = 1, α(b) = 2, α(c) = 3, α(d) = 4, α(e) = 5`. -/
-@[expose] def fig3Alpha : Fin 5 → ℕ := ![1, 2, 3, 4, 5]
+@[expose, nolint defsWithUnderscore] def fig3Alpha : Fin 5 → ℕ := ![1, 2, 3, 4, 5]
 
+@[nolint defsWithUnderscore]
 instance : DecidableRel fig3Graph.Adj := fun u v ↦ by
   unfold fig3Graph SimpleGraph.fromRel; infer_instance
 

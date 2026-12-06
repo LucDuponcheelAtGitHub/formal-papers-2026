@@ -84,19 +84,19 @@ https://arxiv.org/abs/2604.09092):
 ## Source correspondence
 
 `Contrexample-engl.tex` (`arXiv:2604.09092v1`):
-* `\label{good}` and Section 2 scale ratio (lines 198, 315): `ProbabilityTheory.gaussianHullScale`,
+* Eq. (1) and Section 2 scale ratio (lines 198, 315): `ProbabilityTheory.gaussianHullScale`,
   `ProbabilityTheory.tendsto_gaussianHullScale_mul_div`,
   `ProbabilityTheory.tendsto_gaussianHullScale_nat_mul_div`.
 * Section 2 positive-density partition of $\mathbb{N}$ (line 242): `Nat.HasAsymptoticDensity`,
   `Nat.dyadicBlock`, `Nat.dyadicDensity`, `Nat.hasSum_dyadicDensity`,
   `Nat.hasAsymptoticDensity_dyadicBlock`.
-* `\label{comp3}` and Gaussian quadratic-exponential tail summability (lines 265, 276–283):
+* Eq. (6) and Gaussian quadratic-exponential tail summability (lines 265, 276–283):
   `ProbabilityTheory.integrable_exp_mul_sq_gaussianReal_zero_one`,
   `ProbabilityTheory.measureReal_abs_gt_gaussianHullScale_le`,
   `ProbabilityTheory.summable_measureReal_abs_gt_gaussianHullScale`,
   `ProbabilityTheory.tsum_measure_abs_gt_gaussianHullScale_ne_top`,
   `ProbabilityTheory.ae_eventually_abs_le_one_add_mul_gaussianHullScale`.
-* `\label{conv1}`, `\label{supp1}`, `\label{supp2}` scalar subsequence maxima (lines 205, 315–337):
+* Eq. (2) and Eqs. (8)–(9) scalar subsequence maxima (lines 205, 315–337):
   `ProbabilityTheory.subseqMax`, `ProbabilityTheory.tendsto_subseqMax_div_gaussianHullScale_ae`,
   `ProbabilityTheory.tendsto_subseqMax_neg_div_gaussianHullScale_ae`,
   `ProbabilityTheory.tendsto_max_div_gaussianHullScale_ae`,

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rafael Pass, "Matrix Multiplication from
-   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627,
+   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v1),
    https://arxiv.org/abs/2610.28627. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,6 +12,7 @@ module
 public import CslibFrontier.Foundations.LinearAlgebra.Tensor.Polynomial
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Papers.arxiv_2610_28627.PackingBridge
+import Batteries.Tactic.Lint
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -25,9 +26,9 @@ import Mathlib.Tactic.Ring
 Formalizes effort properties (eqs. (4)–(5)), Lemma 2.3 (`lem:evaluation`), Lemma 2.4 (`lem:bini`),
 Observation 2.5 (`obs:elementary`), and Lemma 2.9 (`lem:composition`) from Section 2.2 of Rafael
 Pass, *"Matrix Multiplication from Polynomial Packings: A Constructive and Elementary Proof of
-$\omega \le 9/4$"* (`arXiv:2610.28627`, `MM-rewritten-updated.tex:814–852,919–926`), under standard
-Lean axioms, building on `CslibFrontier.Foundations.LinearAlgebra.Tensor.{Basic,Degeneration,
-Polynomial}`.
+$\omega \le 9/4$"* (`arXiv:2610.28627v1`, `MM-rewritten-updated.tex:814–852,919–926`), under
+standard Lean axioms, building on `CslibFrontier.Foundations.LinearAlgebra.Tensor.{Basic,
+Degeneration,Polynomial}`.
 
 ## Main definitions
 
@@ -1131,5 +1132,8 @@ theorem compressionRate_repeatFamily {k m n : ℕ} (hk : 1 ≤ k) (T : Fin m →
   have hkne : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   simp only [compressionRate_eq, totalEffort_repeatFamily, Nat.cast_mul,
     mul_div_mul_left _ _ hkne]
+
+attribute [nolint defsWithUnderscore]
+  invSuppEquiv renameSuppEquiv repeatFamily tpowSuppEquiv tprodSuppEquiv
 
 end Papers.arxiv_2610_28627

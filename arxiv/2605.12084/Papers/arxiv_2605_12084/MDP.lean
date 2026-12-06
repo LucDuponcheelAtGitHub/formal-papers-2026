@@ -40,9 +40,8 @@ Liu, *Learning What Matters: Adaptive Information-Theoretic Objectives for Robot
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2605.12084v1`): `\label{eq:traj-dist}`, Appendix B
-  `\label{apdx:deri-traj-log-likelihood}`,
-  `\label{eq:apdx-traj-score}`.
+* `main.tex` (`arXiv:2605.12084v1`): Eq. (1)–(6), Definition 1, and Appendix B
+  (trajectory log-likelihood and additive score decomposition).
 
 ## Formalization Notes
 

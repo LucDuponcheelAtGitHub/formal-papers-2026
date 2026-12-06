@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
 This module formalizes the Hahn–Banach Stieltjes positivity engine, the transmission-operator
 positivity (`transmissionOp_nonneg`), and the genuine Section 5 / Appendix A technical lemma
 analyses (both sharp positive theorems and counterexamples to the unamended appendix bounds)
-under standard Lean axioms for `Papers/arxiv-2604.11031`:
+under standard Lean axioms for `Papers/arxiv_2604_11031`:
 
 1. **Hahn–Banach Stieltjes positivity and `transmissionOp_nonneg`**:
    `integral_smul_delayVectorMeasure_nonneg`, `delayVectorMeasure_apply_nonneg`, and
@@ -47,23 +47,23 @@ under standard Lean axioms for `Papers/arxiv-2604.11031`:
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.11031».integral_smul_delayVectorMeasure_nonneg`
-* `Papers.«arxiv-2604.11031».delayVectorMeasure_apply_nonneg`
-* `Papers.«arxiv-2604.11031».transmissionOp_nonneg`
-* `Papers.«arxiv-2604.11031».tendsto_stieltjesExpCLM_zero_of_uniform_left_continuous`
-* `Papers.«arxiv-2604.11031».tendsto_delayExpCLM_zero_strong`
-* `Papers.«arxiv-2604.11031».counterexample_appendix_uniform_stieltjes_decay`
-* `Papers.«arxiv-2604.11031».counterexample_appendix_resolvent_lower_bound`
+* `Papers.arxiv_2604_11031.integral_smul_delayVectorMeasure_nonneg`
+* `Papers.arxiv_2604_11031.delayVectorMeasure_apply_nonneg`
+* `Papers.arxiv_2604_11031.transmissionOp_nonneg`
+* `Papers.arxiv_2604_11031.tendsto_stieltjesExpCLM_zero_of_uniform_left_continuous`
+* `Papers.arxiv_2604_11031.tendsto_delayExpCLM_zero_strong`
+* `Papers.arxiv_2604_11031.counterexample_appendix_uniform_stieltjes_decay`
+* `Papers.arxiv_2604_11031.counterexample_appendix_resolvent_lower_bound`
 
 ## Source correspondence
 
-* `Yassine_ISS.tex`, `\label{App1}` (lines 1207–1304):
+* `Yassine_ISS.tex`, Appendix A (lines 1207–1304):
   Appendix technical lemmas on resolvent lower bounds and Laplace–Stieltjes variation decay.
 
 ## Formalization notes
 
 Documents and formalizes the genuine counterexamples and sharp repairs for Appendix Lemmas
-`\ref{resolvent-estimates}` (eqs. `(A.1)–(A.2)`) and `\ref{tool}` (eq. `(A.6)`).
+Appendix Lemma A.1 (eqs. `(A.1)`–`(A.2)`) and Appendix Lemma A.2 (eq. `(A.6)`).
 -/
 
 public section
@@ -282,11 +282,12 @@ theorem transmissionOp_nonneg {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
   rw [lp.nonneg_iff] at h1 ⊢
   intro j
   rw [transmissionOp_apply, stieltjesExpCLM_def]
-  exact integral_smul_delayVectorMeasure_nonneg (fun k ↦ (hr k).le) hη.bv hη_pos j
-    measurableSet_Icc
-    (by simp only [zero_mul, Real.exp_zero]; exact integrableOn_const (measure_ne_top _ _))
-    (fun _ _ ↦ Real.exp_nonneg _)
-    (scatterCLM_nonneg hvmin hv hcoeff.β_memLp_top hcoeff.β_nonneg j (h1 j))
+  exact invVelCLM_nonneg hvmin hv
+    (integral_smul_delayVectorMeasure_nonneg (fun k ↦ (hr k).le) hη.bv hη_pos j
+      measurableSet_Icc
+      (by simp only [zero_mul, Real.exp_zero]; exact integrableOn_const (measure_ne_top _ _))
+      (fun _ _ ↦ Real.exp_nonneg _)
+      (fluxScatterCLM_nonneg hvmin hv hcoeff.β_memLp_top hcoeff.β_nonneg j (h1 j)))
 
 /-! ### 2. Laplace–Stieltjes Decay: Sharp Positive Theorem, Strong Convergence, Counterexample -/
 
@@ -419,7 +420,7 @@ private lemma norm_stieltjesExpCLM_le_split {J : Type*} {r : J → ℝ} {vmin vm
         (hint_s measurableSet_Icc hsub1) (hint_s measurableSet_Ioc hsub2)]
     exact (norm_add_le _ _).trans (by linarith [hnorm1, hnorm2])
 
-/-- **Uniform Laplace–Stieltjes variation decay (sharp repair of Appendix Lemma `\ref{tool}`)**:
+/-- **Uniform Laplace–Stieltjes variation decay (sharp repair of Appendix Lemma A.2)**:
 if $\overline{\mathrm{Var}} < \infty$ and the clamped extension `clampedEta η r j` is uniformly
 left-continuous in variation at $0$, then
 $\sup_{j \in J} \| \int_{-r_j}^0 e^{\lambda \theta}\,d\eta_j(\theta) \| \to 0$ as
@@ -567,19 +568,20 @@ theorem tendsto_delayExpCLM_zero_strong {J : Type*} {r : J → ℝ} {vmin vmax :
     (h : JunctionSpace J vmin vmax) :
     Tendsto (fun lam : ℝ ↦ ‖delayExpCLM hvmin hv hr hr_bdd hβ hβ_bdd hη hvar_bdd lam h‖)
       atTop (𝓝 0) := by
-  let C_sc := betaSup vmin vmax β * vmax * Real.log (vmax / vmin)
+  let C_sc := betaSup vmin vmax β * vmax * ((vmax - vmin) / vmin)
   let Vbar := varSup η r
   have h_norm : ∀ lam : ℝ,
       ‖delayExpCLM hvmin hv hr hr_bdd hβ hβ_bdd hη hvar_bdd lam h‖ =
-        ∑' j : J, ‖stieltjesExpCLM η r j lam (scatterCLM hvmin hv hβ j (h j))‖ := fun lam ↦ by
+        ∑' j : J, ‖invVelCLM hvmin hv
+          (stieltjesExpCLM η r j lam (fluxScatterCLM hvmin hv hβ j (h j)))‖ := fun lam ↦ by
     simpa [ENNReal.toReal_one, delayExpCLM_apply] using
       (lp.hasSum_norm (by simp : 0 < (1 : ℝ≥0∞).toReal)
         (delayExpCLM hvmin hv hr hr_bdd hβ hβ_bdd hη hvar_bdd lam h)).tsum_eq.symm
   simp_rw [h_norm]
   have hbound : ∀ (lam : ℝ) (j : J), 0 ≤ lam →
-      ‖stieltjesExpCLM η r j lam (scatterCLM hvmin hv hβ j (h j))‖ ≤
+      ‖invVelCLM hvmin hv (stieltjesExpCLM η r j lam (fluxScatterCLM hvmin hv hβ j (h j)))‖ ≤
         (Vbar * C_sc) * ‖h j‖ := fun lam j hlam ↦ by
-    refine ((stieltjesExpCLM η r j lam).le_opNorm _).trans ?_
+    refine ((invVelCLM hvmin hv).le_opNorm _).trans ?_
     have hst : ‖stieltjesExpCLM η r j lam‖ ≤ Vbar := by
       have hBl : ‖(lsmul ℝ ℝ : ℝ →L[ℝ]
           (VelocitySpace vmin vmax →L[ℝ] VelocitySpace vmin vmax) →L[ℝ]
@@ -604,21 +606,30 @@ theorem tendsto_delayExpCLM_zero_strong {J : Type*} {r : J → ℝ} {vmin vmax :
           ≤ 1 * 1 * Vbar := mul_le_mul (mul_le_mul_of_nonneg_left hBl zero_le_one) hvar_j
             ENNReal.toReal_nonneg (by positivity)
         _ = Vbar := by ring
-    have hsc := (scatterCLM hvmin hv hβ j).le_opNorm (h j) |>.trans
-      (mul_le_mul_of_nonneg_right (norm_scatterCLM_le hvmin hv hβ hβ_bdd j) (norm_nonneg _))
-    exact (mul_le_mul hst hsc (norm_nonneg _)
-      (le_trans ENNReal.toReal_nonneg (le_varSup hvar_bdd j))).trans_eq (by ring)
+    have hfs := (fluxScatterCLM hvmin hv hβ j).le_opNorm (h j) |>.trans
+      (mul_le_mul_of_nonneg_right (norm_fluxScatterCLM_le hvmin hv hβ hβ_bdd j) (norm_nonneg _))
+    have hmid : ‖stieltjesExpCLM η r j lam (fluxScatterCLM hvmin hv hβ j (h j))‖ ≤
+        Vbar * (betaSup vmin vmax β * vmax * (vmax - vmin) * ‖h j‖) :=
+      ((stieltjesExpCLM η r j lam).le_opNorm _).trans
+        (mul_le_mul hst hfs (norm_nonneg _)
+          (le_trans ENNReal.toReal_nonneg (le_varSup hvar_bdd j)))
+    refine (mul_le_mul (norm_invVelCLM_le hvmin hv) hmid (norm_nonneg _)
+      (inv_nonneg.mpr hvmin.le)).trans_eq ?_
+    dsimp [C_sc]; ring
   have hsum_h : Summable (fun j : J ↦ (Vbar * C_sc) * ‖h j‖) := by
     have hs : Summable (fun j : J ↦ ‖h j‖) := by
       simpa [ENNReal.toReal_one] using (lp.hasSum_norm (by simp : 0 < (1 : ℝ≥0∞).toReal) h).summable
     exact hs.mul_left (Vbar * C_sc)
   have h_tend_j : ∀ j : J,
-      Tendsto (fun lam : ℝ ↦ ‖stieltjesExpCLM η r j lam (scatterCLM hvmin hv hβ j (h j))‖)
+      Tendsto (fun lam : ℝ ↦ ‖invVelCLM hvmin hv
+          (stieltjesExpCLM η r j lam (fluxScatterCLM hvmin hv hβ j (h j)))‖)
         atTop (𝓝 0) := fun j ↦ by
     refine squeeze_zero (fun _ ↦ norm_nonneg _)
-      (fun lam ↦ (stieltjesExpCLM η r j lam).le_opNorm _) ?_
-    simpa only [zero_mul] using (tendsto_stieltjesExpCLM_zero_strong hr hη j).mul_const
-      ‖scatterCLM hvmin hv hβ j (h j)‖
+      (fun lam ↦ ((invVelCLM hvmin hv).le_opNorm _).trans
+        (mul_le_mul_of_nonneg_left ((stieltjesExpCLM η r j lam).le_opNorm _) (norm_nonneg _))) ?_
+    simpa only [zero_mul, mul_zero] using (tendsto_const_nhds (x := ‖invVelCLM hvmin hv‖)).mul
+      ((tendsto_stieltjesExpCLM_zero_strong hr hη j).mul_const
+        ‖fluxScatterCLM hvmin hv hβ j (h j)‖)
   simpa only [tsum_zero] using tendsto_tsum_of_dominated_convergence hsum_h h_tend_j
     (eventually_ge_atTop (0 : ℝ) |>.mono fun lam hlam j ↦ by
       rw [Real.norm_of_nonneg (norm_nonneg _)]; exact hbound lam j hlam)
@@ -838,9 +849,9 @@ private lemma stieltjesExpCLM_exp_id (j : ℕ) {lam : ℝ} (hlam : 0 < lam)
   field_simp [show lam + (j : ℝ) + 1 ≠ 0 by linarith]
   ring
 
-/-- **Counterexample to unamended Appendix Lemma `\ref{tool}` (eq. `(A.6)`)**:
+/-- **Counterexample to unamended Appendix Lemma A.2 (eq. `(A.6)`)**:
 with $J = \mathbb{N}$, $r_j = 1$, $V = L^1(1, 2)$, and $\eta_j(\theta) := e^{(j+1)\theta} I_V$ on
-$[-1, 0]$, all standing assumptions of Lemma `\ref{tool}` hold (`DelayMeasureAssumptions`,
+$[-1, 0]$, all standing assumptions of Lemma A.2 hold (`DelayMeasureAssumptions`,
 `IsPositiveStieltjesFamily`, $\bar{r} = 1 < \infty$, $\overline{\mathrm{Var}} \le 1 < \infty$),
 yet for every $\lambda > 0$,
 $\sup_{j \in \mathbb{N}} \|\int_{-r_j}^0 e^{\lambda \theta}\,d\eta_j(\theta)\|_{\mathcal{L}(V)}
@@ -980,7 +991,7 @@ theorem counterexample_appendix_uniform_stieltjes_decay :
       ⟨1, by rintro _ ⟨k, rfl⟩; exact hpt_le_one k⟩
     linarith [le_ciSup hbdd j]
 
-/-! ### 3. Outflow Sharpness Counterexample for `R(λ, A)` (`Lemma \ref{resolvent-estimates}`) -/
+/-! ### 3. Outflow Sharpness Counterexample for `R(λ, A)` (Appendix Lemma A.1) -/
 
 private lemma integral_one_sub_exp_shift_Ioc {ε lam θ : ℝ} (hε : 0 < ε) (hlam : 0 < lam)
     (hθ2 : θ ≤ -1 + ε) :
@@ -1002,34 +1013,45 @@ private lemma integral_one_sub_exp_shift_Ioc {ε lam θ : ℝ} (hε : 0 < ε) (h
   rw [hex0, Real.exp_zero, mul_one]
   ring
 
-/-- **Sharpness counterexample to Appendix Lemma `\ref{resolvent-estimates}`
-(eqs. `(A.1)–(A.2)`)**: on the kinetic transport network state space
-$X = X^{\mathsf{e}} \times X^o$ (for a single edge/history unit $J = \mathrm{Unit}$, $l = r = 1$,
-$v_{\min} = 1$, $v_{\max} = 2$, $q = 0$, $\beta = 0$), for every $\lambda > 0$ and every $c > 0$,
-there exists a state $\zeta = (0, \varphi) \in
-D(A) := \ker G \subset D(\tilde{A})$ such that
+/-- **Sharpness counterexample to Appendix Lemma A.1
+(eqs. `(A.1)–(A.2)`) on `J = ℕ`**: on the infinite kinetic transport network state space
+$X = X^{\mathsf{e}} \times X^o$ ($J = \mathbb{N}$, $l_j = r_j = 1$,
+$v_{\min} = 1$, $v_{\max} = 2$, $q_j = 0$, $\beta_j = 0$), all standing hypotheses of
+Appendix Lemma A.1 hold (`KineticCoeffAssumptions`, $\bar{l}, \bar{r} < \infty$), yet for every
+$\lambda > 0$ and every $c > 0$, there exists a state $\zeta = (0, \varphi) \in
+D(A) := \ker G \subset D(\tilde{A})$ (supported on edge `0` and zero on `j ≥ 1`) such that
 $z := (\lambda I - \tilde{A})\zeta \in X_+$ has $\|z\|_X = 1$, yet
 $\|\zeta\|_X = \|R(\lambda, A) z\|_X < c$.
 Hence $\inf_{z \in X_+, \|z\| = 1} \|R(\lambda, A) z\|_X = 0$, so the uniform lower bound
 eq. `(A.2)` fails (the mass concentrated within distance $\varepsilon$ of the outflow boundary
-$\theta = -r = -1$ leaves the domain in time $\varepsilon$). -/
+$\theta = -r_0 = -1$ leaves the domain in time $\varepsilon$). -/
 theorem counterexample_appendix_resolvent_lower_bound :
     let vmin : ℝ := 1
     let vmax : ℝ := 2
-    let l : Unit → ℝ := fun _ ↦ 1
-    let r : Unit → ℝ := fun _ ↦ 1
-    let hl : ∀ j : Unit, 0 < l j := fun _ ↦ one_pos
-    let hr : ∀ j : Unit, 0 < r j := fun _ ↦ one_pos
-    let q : Unit → ℝ × ℝ → ℝ := fun _ _ ↦ 0
-    let β : Unit → ℝ × ℝ → ℝ := fun _ _ ↦ 0
-    ∀ (hcoeff : KineticCoeffAssumptions l vmin vmax q β) (lam : ℝ), 0 < lam → ∀ c > 0,
-      ∃ ζ : (networkMaxOp hl hr hcoeff).domain,
-        networkTraceG hl hr hcoeff ζ = 0 ∧
-        0 ≤ (ζ : NetworkStateSpace Unit l r vmin vmax) ∧
-        0 ≤ lam • (ζ : NetworkStateSpace Unit l r vmin vmax) - networkMaxOp hl hr hcoeff ζ ∧
-        ‖lam • (ζ : NetworkStateSpace Unit l r vmin vmax) - networkMaxOp hl hr hcoeff ζ‖ = 1 ∧
-        ‖(ζ : NetworkStateSpace Unit l r vmin vmax)‖ < c := by
-  intro vmin vmax l r hl hr q β hcoeff lam hlam c hc
+    let l : ℕ → ℝ := fun _ ↦ 1
+    let r : ℕ → ℝ := fun _ ↦ 1
+    let hl : ∀ j : ℕ, 0 < l j := fun _ ↦ one_pos
+    let hr : ∀ j : ℕ, 0 < r j := fun _ ↦ one_pos
+    let q : ℕ → ℝ × ℝ → ℝ := fun _ _ ↦ 0
+    let β : ℕ → ℝ × ℝ → ℝ := fun _ _ ↦ 0
+    ∃ hcoeff : KineticCoeffAssumptions l vmin vmax q β,
+      BddAbove (Set.range l) ∧ BddAbove (Set.range r) ∧
+      ∀ (lam : ℝ), 0 < lam → ∀ c > 0,
+        ∃ ζ : (networkMaxOp hl hr hcoeff).domain,
+          networkTraceG hl hr hcoeff ζ = 0 ∧
+          0 ≤ (ζ : NetworkStateSpace ℕ l r vmin vmax) ∧
+          0 ≤ lam • (ζ : NetworkStateSpace ℕ l r vmin vmax) - networkMaxOp hl hr hcoeff ζ ∧
+          ‖lam • (ζ : NetworkStateSpace ℕ l r vmin vmax) - networkMaxOp hl hr hcoeff ζ‖ = 1 ∧
+          ‖(ζ : NetworkStateSpace ℕ l r vmin vmax)‖ < c := by
+  intro vmin vmax l r hl hr q β
+  have hcoeff : KineticCoeffAssumptions l vmin vmax q β :=
+    { q_measurable := fun _ ↦ aestronglyMeasurable_const
+      q_bounded := ⟨0, 0, fun _ ↦ Eventually.of_forall fun _ ↦ ⟨le_rfl, le_rfl⟩⟩
+      β_measurable := fun _ ↦ aestronglyMeasurable_const
+      β_nonneg := fun _ ↦ Eventually.of_forall fun _ ↦ le_rfl
+      β_memLp_top := fun _ ↦ memLp_const 0 }
+  refine ⟨hcoeff, ⟨1, by rintro _ ⟨_, rfl⟩; rfl⟩, ⟨1, by rintro _ ⟨_, rfl⟩; rfl⟩, ?_⟩
+  intro lam hlam c hc
   let ε : ℝ := min (1 / 2) (c / 2)
   have hε_pos : 0 < ε := lt_min (by norm_num) (by linarith)
   have hε_le_half : ε ≤ 1 / 2 := min_le_left _ _
@@ -1094,66 +1116,77 @@ theorem counterexample_appendix_resolvent_lower_bound :
       dsimp only [z0]; split_ifs
       · rw [Real.norm_of_nonneg (by positivity)]
       · rw [norm_zero]; exact inv_nonneg.mpr hε_pos.le)
-  let φ_Lp : HistorySpace Unit r vmin vmax :=
-    ⟨fun _ ↦ hφ0_mem.toLp φ0, memℓp_gen (Summable.of_finite)⟩
-  let dφ_Lp : HistorySpace Unit r vmin vmax :=
-    ⟨fun _ ↦ hdφ0_mem.toLp dφ0, memℓp_gen (Summable.of_finite)⟩
-  let z_Lp : HistorySpace Unit r vmin vmax :=
-    ⟨fun _ ↦ hz0_mem.toLp z0, memℓp_gen (Summable.of_finite)⟩
+  let φ_Lp : HistorySpace ℕ r vmin vmax :=
+    lp.single (E := fun j : ℕ ↦ ↥(MeasureTheory.Lp ℝ 1 (historyMeasure (r j) vmin vmax)))
+      1 0 (hφ0_mem.toLp φ0)
+  let dφ_Lp : HistorySpace ℕ r vmin vmax :=
+    lp.single (E := fun j : ℕ ↦ ↥(MeasureTheory.Lp ℝ 1 (historyMeasure (r j) vmin vmax)))
+      1 0 (hdφ0_mem.toLp dφ0)
+  let z_Lp : HistorySpace ℕ r vmin vmax :=
+    lp.single (E := fun j : ℕ ↦ ↥(MeasureTheory.Lp ℝ 1 (historyMeasure (r j) vmin vmax)))
+      1 0 (hz0_mem.toLp z0)
   have hrep : IsHistoryACRep φ_Lp 0 dφ_Lp := fun j ↦ by
-    cases j
-    filter_upwards [hφ0_mem.coeFn_toLp,
-      ae_history_of_ae_velocity (rj := 1) (Lp.coeFn_zero ℝ 1 (velocityMeasure vmin vmax)),
-      ae_history_of_ae_velocity (rj := 1) (ae_slice_eq_of_ae_prod hdφ0_mem.coeFn_toLp),
-      MeasureTheory.QuasiMeasurePreserving.ae Measure.quasiMeasurePreserving_fst
-        (ae_restrict_mem isOpen_Ioo.measurableSet)] with p hpφ hp0 hpd hpin
-    have hsub : Set.Ioc p.1 0 ⊆ Set.Icc (-1) 0 := fun _ hσ ↦ ⟨hpin.1.le.trans hσ.1.le, hσ.2⟩
-    have hp0' : ((0 : JunctionSpace Unit vmin vmax) () p.2) = 0 := hp0
-    change (hφ0_mem.toLp φ0) p = (0 : JunctionSpace Unit vmin vmax) () p.2 -
-      ∫ σ in Set.Ioc p.1 0, (hdφ0_mem.toLp dφ0) (σ, p.2)
-    rw [hpφ, hp0', zero_sub, hpd (Set.Ioc p.1 0) measurableSet_Ioc hsub]
-    dsimp only [φ0, dφ0]
-    split_ifs with hle
-    · have hIoc_split : Set.Ioc p.1 0 = Set.Ioc p.1 (-1 + ε) ∪ Set.Ioc (-1 + ε) 0 := by
-        ext σ; simp only [mem_Ioc, mem_union]
-        exact ⟨fun h ↦ if hs : σ ≤ -1 + ε then Or.inl ⟨h.1, hs⟩
-            else Or.inr ⟨lt_of_not_ge hs, h.2⟩,
-          fun h ↦ h.elim (fun h1 ↦ ⟨h1.1, h1.2.trans h_one_m.le⟩)
-            (fun h2 ↦ ⟨hle.trans_lt h2.1, h2.2⟩)⟩
-      have hdisj : Disjoint (Set.Ioc p.1 (-1 + ε)) (Set.Ioc (-1 + ε) 0) :=
-        Set.disjoint_left.mpr fun _ h1 h2 ↦ not_lt_of_ge h1.2 h2.1
-      have h_int1 : IntegrableOn (fun σ ↦ if σ ≤ -1 + ε then -(ε⁻¹ * Real.exp ((σ + 1 - ε) * lam))
-          else 0) (Set.Ioc p.1 (-1 + ε)) volume :=
-        ((Continuous.integrableOn_Icc (by fun_prop) :
-          IntegrableOn (fun σ ↦ -(ε⁻¹ * Real.exp ((σ + 1 - ε) * lam))) (Set.Icc p.1 (-1 + ε))
-            volume).mono_set Ioc_subset_Icc_self).congr_fun
-          (fun σ hσ ↦ (ite_eq_left_iff.mpr fun hnot ↦ False.elim (hnot hσ.2)).symm)
-          measurableSet_Ioc
-      have h_int2 : IntegrableOn (fun σ ↦ if σ ≤ -1 + ε then -(ε⁻¹ * Real.exp ((σ + 1 - ε) * lam))
-          else 0) (Set.Ioc (-1 + ε) 0) volume :=
-        (integrableOn_zero).congr_fun
-          (fun σ hσ ↦ (ite_eq_right_iff.mpr fun hle' ↦ False.elim (not_le_of_gt hσ.1 hle')).symm)
-          measurableSet_Ioc
-      rw [hIoc_split, setIntegral_union hdisj measurableSet_Ioc h_int1 h_int2]
-      have h_i2 : (∫ σ in Set.Ioc (-1 + ε) 0,
-          if σ ≤ -1 + ε then -(ε⁻¹ * Real.exp ((σ + 1 - ε) * lam)) else 0) = 0 := by
-        rw [setIntegral_congr_fun measurableSet_Ioc
-          (fun σ hσ ↦ ite_eq_right_iff.mpr fun hle' ↦ False.elim (not_le_of_gt hσ.1 hle')),
-          integral_zero]
-      have h_i1 : (∫ σ in Set.Ioc p.1 (-1 + ε),
-          if σ ≤ -1 + ε then -(ε⁻¹ * Real.exp ((σ + 1 - ε) * lam)) else 0) =
-          ∫ σ in Set.Ioc p.1 (-1 + ε), -(ε⁻¹ * Real.exp ((σ + 1 - ε) * lam)) :=
-        setIntegral_congr_fun measurableSet_Ioc
-          fun σ hσ ↦ ite_eq_left_iff.mpr fun hnot ↦ False.elim (hnot hσ.2)
-      rw [h_i2, add_zero, h_i1]
-      simp_rw [← neg_mul]
-      rw [integral_one_sub_exp_shift_Ioc hε_pos hlam hle, neg_neg]
-    · rw [setIntegral_congr_fun measurableSet_Ioc (fun σ hσ ↦
-        ite_eq_right_iff.mpr fun hle' ↦
-          False.elim (not_le_of_gt ((not_le.mp hle).trans hσ.1) hle')),
-        integral_zero, neg_zero]
+    rcases eq_or_ne j 0 with rfl | hj0
+    · filter_upwards [hφ0_mem.coeFn_toLp,
+        ae_history_of_ae_velocity (rj := 1) (Lp.coeFn_zero ℝ 1 (velocityMeasure vmin vmax)),
+        ae_history_of_ae_velocity (rj := 1) (ae_slice_eq_of_ae_prod hdφ0_mem.coeFn_toLp),
+        MeasureTheory.QuasiMeasurePreserving.ae Measure.quasiMeasurePreserving_fst
+          (ae_restrict_mem isOpen_Ioo.measurableSet)] with p hpφ hp0 hpd hpin
+      have hsub : Set.Ioc p.1 0 ⊆ Set.Icc (-1) 0 := fun _ hσ ↦ ⟨hpin.1.le.trans hσ.1.le, hσ.2⟩
+      have hp0' : ((0 : JunctionSpace ℕ vmin vmax) 0 p.2) = 0 := hp0
+      change φ_Lp 0 p = (0 : JunctionSpace ℕ vmin vmax) 0 p.2 -
+        ∫ σ in Set.Ioc p.1 0, dφ_Lp 0 (σ, p.2)
+      simp only [φ_Lp, dφ_Lp, lp.single_apply_self]
+      rw [hpφ, hp0', zero_sub, hpd (Set.Ioc p.1 0) measurableSet_Ioc hsub]
+      dsimp only [φ0, dφ0]
+      split_ifs with hle
+      · have hIoc_split : Set.Ioc p.1 0 = Set.Ioc p.1 (-1 + ε) ∪ Set.Ioc (-1 + ε) 0 := by
+          ext σ; simp only [mem_Ioc, mem_union]
+          exact ⟨fun h ↦ if hs : σ ≤ -1 + ε then Or.inl ⟨h.1, hs⟩
+              else Or.inr ⟨lt_of_not_ge hs, h.2⟩,
+            fun h ↦ h.elim (fun h1 ↦ ⟨h1.1, h1.2.trans h_one_m.le⟩)
+              (fun h2 ↦ ⟨hle.trans_lt h2.1, h2.2⟩)⟩
+        have hdisj : Disjoint (Set.Ioc p.1 (-1 + ε)) (Set.Ioc (-1 + ε) 0) :=
+          Set.disjoint_left.mpr fun _ h1 h2 ↦ not_lt_of_ge h1.2 h2.1
+        have h_int1 : IntegrableOn (fun σ ↦ if σ ≤ -1 + ε then
+            -(ε⁻¹ * Real.exp ((σ + 1 - ε) * lam)) else 0) (Set.Ioc p.1 (-1 + ε)) volume :=
+          ((Continuous.integrableOn_Icc (by fun_prop) :
+            IntegrableOn (fun σ ↦ -(ε⁻¹ * Real.exp ((σ + 1 - ε) * lam))) (Set.Icc p.1 (-1 + ε))
+              volume).mono_set Ioc_subset_Icc_self).congr_fun
+            (fun σ hσ ↦ (ite_eq_left_iff.mpr fun hnot ↦ False.elim (hnot hσ.2)).symm)
+            measurableSet_Ioc
+        have h_int2 : IntegrableOn (fun σ ↦ if σ ≤ -1 + ε then
+            -(ε⁻¹ * Real.exp ((σ + 1 - ε) * lam)) else 0) (Set.Ioc (-1 + ε) 0) volume :=
+          (integrableOn_zero).congr_fun
+            (fun σ hσ ↦ (ite_eq_right_iff.mpr fun hle' ↦ False.elim (not_le_of_gt hσ.1 hle')).symm)
+            measurableSet_Ioc
+        rw [hIoc_split, setIntegral_union hdisj measurableSet_Ioc h_int1 h_int2]
+        have h_i2 : (∫ σ in Set.Ioc (-1 + ε) 0,
+            if σ ≤ -1 + ε then -(ε⁻¹ * Real.exp ((σ + 1 - ε) * lam)) else 0) = 0 := by
+          rw [setIntegral_congr_fun measurableSet_Ioc
+            (fun σ hσ ↦ ite_eq_right_iff.mpr fun hle' ↦ False.elim (not_le_of_gt hσ.1 hle')),
+            integral_zero]
+        have h_i1 : (∫ σ in Set.Ioc p.1 (-1 + ε),
+            if σ ≤ -1 + ε then -(ε⁻¹ * Real.exp ((σ + 1 - ε) * lam)) else 0) =
+            ∫ σ in Set.Ioc p.1 (-1 + ε), -(ε⁻¹ * Real.exp ((σ + 1 - ε) * lam)) :=
+          setIntegral_congr_fun measurableSet_Ioc
+            fun σ hσ ↦ ite_eq_left_iff.mpr fun hnot ↦ False.elim (hnot hσ.2)
+        rw [h_i2, add_zero, h_i1]
+        simp_rw [← neg_mul]
+        rw [integral_one_sub_exp_shift_Ioc hε_pos hlam hle, neg_neg]
+      · rw [setIntegral_congr_fun measurableSet_Ioc (fun σ hσ ↦
+          ite_eq_right_iff.mpr fun hle' ↦
+            False.elim (not_le_of_gt ((not_le.mp hle).trans hσ.1) hle')),
+          integral_zero, neg_zero]
+    · filter_upwards [IsHistoryACRep.zero (J := ℕ) (r := r) (vmin := vmin) (vmax := vmax) j]
+        with p hp
+      change φ_Lp j p = (0 : JunctionSpace ℕ vmin vmax) j p.2 -
+        ∫ σ in Set.Ioc p.1 0, dφ_Lp j (σ, p.2)
+      rw [show φ_Lp j = 0 from lp.single_apply_ne _ _ _ hj0,
+        show dφ_Lp j = 0 from lp.single_apply_ne _ _ _ hj0]
+      exact hp
   obtain ⟨hφ_dom, htr_φ, hder_φ⟩ := historyTraceZero_and_historyDeriv_eq_of_isHistoryACRep hr hrep
-  let ζ_val : NetworkStateSpace Unit l r vmin vmax := WithLp.toLp 1 (0, φ_Lp)
+  let ζ_val : NetworkStateSpace ℕ l r vmin vmax := WithLp.toLp 1 (0, φ_Lp)
   have hζ_mem : ζ_val ∈ (networkMaxOp hl hr hcoeff).domain := by
     rw [mem_networkMaxOp_domain_iff]
     exact ⟨Submodule.zero_mem _, hφ_dom⟩
@@ -1161,51 +1194,69 @@ theorem counterexample_appendix_resolvent_lower_bound :
   have h_diff : lam • ζ_val - networkMaxOp hl hr hcoeff ζ = WithLp.toLp 1 (0, z_Lp) := by
     rw [networkMaxOp_apply]
     refine WithLp.ofLp_injective 1 <| Prod.ext ?_ ?_
-    · change lam • (0 : EdgeSpace Unit l vmin vmax) -
+    · change lam • (0 : EdgeSpace ℕ l vmin vmax) -
         edgeTransportOp hl hcoeff 0 = 0
       rw [smul_zero, LinearPMap.map_zero, sub_zero]
     · change lam • φ_Lp -
           historyShiftOp hr ⟨φ_Lp, by rw [historyShiftOp_domain]; exact hφ_dom⟩ = z_Lp
       rw [historyShiftOp_apply hr ⟨φ_Lp, hφ_dom⟩, hder_φ]
-      refine lp.ext <| funext fun j ↦ Lp.ext_iff.mpr ?_
-      cases j
-      filter_upwards [Lp.coeFn_sub (lam • hφ0_mem.toLp φ0) (hdφ0_mem.toLp dφ0),
-        Lp.coeFn_smul lam (hφ0_mem.toLp φ0), hφ0_mem.coeFn_toLp, hdφ0_mem.coeFn_toLp,
-        hz0_mem.coeFn_toLp] with p hsub hsm hpφ hpd hpz
-      change (lam • hφ0_mem.toLp φ0 - hdφ0_mem.toLp dφ0 : ↥(MeasureTheory.Lp ℝ 1 _)) p =
-        (hz0_mem.toLp z0) p
-      rw [hsub, Pi.sub_apply, hsm, Pi.smul_apply, smul_eq_mul, hpφ, hpd, hpz]
-      dsimp only [φ0, dφ0, z0]
-      split_ifs
-      · field_simp [hlam.ne', hε_pos.ne']; ring
-      · simp
+      refine lp.ext <| funext fun j ↦ ?_
+      rcases eq_or_ne j 0 with rfl | hj0
+      · refine Lp.ext_iff.mpr ?_
+        have h0eq : (lam • φ_Lp - dφ_Lp) 0 = lam • hφ0_mem.toLp φ0 - hdφ0_mem.toLp dφ0 := by
+          change lam • φ_Lp 0 - dφ_Lp 0 = _
+          simp only [φ_Lp, dφ_Lp, lp.single_apply_self]
+        have hz0eq : z_Lp 0 = hz0_mem.toLp z0 := by
+          simp only [z_Lp, lp.single_apply_self]
+        rw [h0eq, hz0eq]
+        filter_upwards [Lp.coeFn_sub (lam • hφ0_mem.toLp φ0) (hdφ0_mem.toLp dφ0),
+          Lp.coeFn_smul lam (hφ0_mem.toLp φ0), hφ0_mem.coeFn_toLp, hdφ0_mem.coeFn_toLp,
+          hz0_mem.coeFn_toLp] with p hsub hsm hpφ hpd hpz
+        rw [hsub, Pi.sub_apply, hsm, Pi.smul_apply, smul_eq_mul, hpφ, hpd, hpz]
+        dsimp only [φ0, dφ0, z0]
+        split_ifs
+        · field_simp [hlam.ne', hε_pos.ne']; ring
+        · simp
+      · have hj_lhs : (lam • φ_Lp - dφ_Lp) j = 0 := by
+          change lam • φ_Lp j - dφ_Lp j = 0
+          simp [φ_Lp, dφ_Lp, hj0]
+        have hj_rhs : z_Lp j = 0 := by simp [z_Lp, hj0]
+        rw [hj_lhs, hj_rhs]
   refine ⟨ζ, ?_, ?_, ?_, ?_, ?_⟩
   · rw [networkTraceG_apply]
     refine WithLp.ofLp_injective 1 <| Prod.ext ?_ htr_φ
     change edgeTraceZero hl 0 = 0
     exact map_zero (edgeTraceZero hl)
-  · change (0 : EdgeSpace Unit l vmin vmax × HistorySpace Unit r vmin vmax) ≤ (0, φ_Lp)
+  · change (0 : EdgeSpace ℕ l vmin vmax × HistorySpace ℕ r vmin vmax) ≤ (0, φ_Lp)
     refine ⟨le_rfl, ?_⟩
-    change (0 : HistorySpace Unit r vmin vmax) ≤ φ_Lp
-    rw [lp.nonneg_iff]; rintro ⟨⟩; rw [← Lp.coeFn_nonneg]
-    filter_upwards [hφ0_mem.coeFn_toLp,
-      MeasureTheory.QuasiMeasurePreserving.ae Measure.quasiMeasurePreserving_fst
-        (ae_restrict_mem isOpen_Ioo.measurableSet)] with p hp hp_in
-    rw [hp, Pi.zero_apply]; exact (hφ0_nn p hp_in).1
+    change (0 : HistorySpace ℕ r vmin vmax) ≤ φ_Lp
+    rw [lp.nonneg_iff]; intro j
+    rcases eq_or_ne j 0 with rfl | hj0
+    · simp only [φ_Lp, lp.single_apply_self]
+      rw [← Lp.coeFn_nonneg]
+      filter_upwards [hφ0_mem.coeFn_toLp,
+        MeasureTheory.QuasiMeasurePreserving.ae Measure.quasiMeasurePreserving_fst
+          (ae_restrict_mem isOpen_Ioo.measurableSet)] with p hp hp_in
+      rw [hp, Pi.zero_apply]; exact (hφ0_nn p hp_in).1
+    · simp [φ_Lp, hj0]
   · rw [h_diff]
-    change (0 : EdgeSpace Unit l vmin vmax × HistorySpace Unit r vmin vmax) ≤ (0, z_Lp)
+    change (0 : EdgeSpace ℕ l vmin vmax × HistorySpace ℕ r vmin vmax) ≤ (0, z_Lp)
     refine ⟨le_rfl, ?_⟩
-    change (0 : HistorySpace Unit r vmin vmax) ≤ z_Lp
-    rw [lp.nonneg_iff]; rintro ⟨⟩; rw [← Lp.coeFn_nonneg]
-    filter_upwards [hz0_mem.coeFn_toLp] with p hpz
-    rw [hpz, Pi.zero_apply]; dsimp only [z0]; split_ifs <;> positivity
+    change (0 : HistorySpace ℕ r vmin vmax) ≤ z_Lp
+    rw [lp.nonneg_iff]; intro j
+    rcases eq_or_ne j 0 with rfl | hj0
+    · simp only [z_Lp, lp.single_apply_self]
+      rw [← Lp.coeFn_nonneg]
+      filter_upwards [hz0_mem.coeFn_toLp] with p hpz
+      rw [hpz, Pi.zero_apply]; dsimp only [z0]; split_ifs <;> positivity
+    · simp [z_Lp, hj0]
   · rw [h_diff, WithLp.prod_norm_eq_of_L1, WithLp.toLp_fst, WithLp.toLp_snd, norm_zero, zero_add]
-    have hnorm_z : ‖z_Lp‖ = ‖z_Lp ()‖ := by
-      simpa [ENNReal.toReal_one] using
-        (lp.hasSum_norm (by simp : 0 < (1 : ℝ≥0∞).toReal) z_Lp).tsum_eq.symm
-    rw [hnorm_z]
-    change ‖hz0_mem.toLp z0‖ = 1
-    rw [Lp.norm_toLp, eLpNorm_one_eq_lintegral_eNorm hz0_mem.aestronglyMeasurable,
+    have hnorm_z : ‖z_Lp‖ = ‖hz0_mem.toLp z0‖ := by
+      dsimp [z_Lp]
+      exact lp.norm_single
+        (E := fun j : ℕ ↦ ↥(MeasureTheory.Lp ℝ 1 (historyMeasure (r j) vmin vmax)))
+        zero_lt_one 0 (hz0_mem.toLp z0)
+    rw [hnorm_z, Lp.norm_toLp, eLpNorm_one_eq_lintegral_eNorm hz0_mem.aestronglyMeasurable,
       ← integral_norm_eq_lintegral_eNorm hz0_mem.aestronglyMeasurable]
     have hprod : (∫ p : ℝ × ℝ, ‖z0 p‖ ∂(historyMeasure 1 vmin vmax)) =
         (∫ θ in Set.Ioo (-1 : ℝ) 0, if θ ≤ -1 + ε then ε⁻¹ else 0) *
@@ -1253,12 +1304,12 @@ theorem counterexample_appendix_resolvent_lower_bound :
       norm_num [vmin, vmax]
     rw [hI1, hI2, mul_one]
   · rw [WithLp.prod_norm_eq_of_L1, WithLp.toLp_fst, WithLp.toLp_snd, norm_zero, zero_add]
-    have hnorm_φ : ‖φ_Lp‖ = ‖φ_Lp ()‖ := by
-      simpa [ENNReal.toReal_one] using
-        (lp.hasSum_norm (by simp : 0 < (1 : ℝ≥0∞).toReal) φ_Lp).tsum_eq.symm
-    rw [hnorm_φ]
-    change ‖hφ0_mem.toLp φ0‖ < c
-    rw [Lp.norm_toLp, eLpNorm_one_eq_lintegral_eNorm hφ0_mem.aestronglyMeasurable,
+    have hnorm_φ : ‖φ_Lp‖ = ‖hφ0_mem.toLp φ0‖ := by
+      dsimp [φ_Lp]
+      exact lp.norm_single
+        (E := fun j : ℕ ↦ ↥(MeasureTheory.Lp ℝ 1 (historyMeasure (r j) vmin vmax)))
+        zero_lt_one 0 (hφ0_mem.toLp φ0)
+    rw [hnorm_φ, Lp.norm_toLp, eLpNorm_one_eq_lintegral_eNorm hφ0_mem.aestronglyMeasurable,
       ← integral_norm_eq_lintegral_eNorm hφ0_mem.aestronglyMeasurable]
     have hle_z : (∫ p : ℝ × ℝ, ‖φ0 p‖ ∂(historyMeasure 1 vmin vmax)) ≤
         ∫ p : ℝ × ℝ, (if p.1 ≤ -1 + ε then (1 : ℝ) else 0) ∂(historyMeasure 1 vmin vmax) := by

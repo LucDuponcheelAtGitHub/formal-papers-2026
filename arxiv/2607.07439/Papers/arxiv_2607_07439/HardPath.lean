@@ -959,6 +959,9 @@ theorem setup_segment {x : ℕ} (hx : 2 ≤ x) :
 
 end HoleMatchingsAndSetup
 
+attribute [nolint defsWithUnderscore] hardPathGraph hardPathSimpleGraph
+  hardPathSimpleGraphIsoPathGraph hardPathMaxMatching holeMatching setupCost
+
 end Papers.arxiv_2607_07439
 
 end

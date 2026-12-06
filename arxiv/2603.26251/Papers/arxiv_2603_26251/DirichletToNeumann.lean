@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiangdong Ai, Yizhe Ji, Xiaopan Lian, Kun
    Yang, "Effect of edge-stretching on Steklov eigenvalues and sharp Steklov eigenvalue bounds
-   on leaf--boundary trees", arXiv:2603.26251, https://arxiv.org/abs/2603.26251. Original paper
+   on leaf--boundary trees", arXiv:2603.26251v2, https://arxiv.org/abs/2603.26251. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,8 +24,8 @@ import Mathlib.LinearAlgebra.Matrix.SchurComplement
 This module connects the variational Steklov eigenvalues `SimpleGraph.steklovEigenvalue`
 (`PaperLib.Combinatorics.SpectralGraph.Steklov`) to the block-Laplacian Schur complement
 (Dirichlet-to-Neumann operator / Kron reduction) on finite connected simple graphs with
-nonempty boundary, and establishes the preliminary results in Section 2.1 (`subsec:prelim`)
-of `arXiv:2603.26251`.
+nonempty boundary, and establishes the preliminary results in Section 2.1 (`final2.tex:361-420`)
+of `arXiv:2603.26251v2`.
 
 ## Main declarations
 
@@ -44,25 +44,27 @@ of `arXiv:2603.26251`.
   `isSteklovEigenfunction_iff_dtnMatrix`, `eigenvaluesInc_dtnMatrix_eq_steklovEigenvalue`:
   Dirichlet-to-Neumann Schur complement formula and spectral equivalence.
 - `Papers.arxiv_2603_26251.dtnMatrix_le_one_of_isTree`,
-  `steklovEigenvalue_le_one_of_isTree`:
-  `0 ⪯ Λ ⪯ I` and `λ_k(T, δΩ) ≤ 1` for finite trees `T` with `3 ≤ Fintype.card V` and leaf
-  boundary `δΩ = T.leafFinset`.
+  `dtnMatrix_le_one_of_isTree_of_isIndepSet`, `steklovEigenvalue_le_one_of_isTree`,
+  `steklovEigenvalue_le_one_of_isTree_of_isIndepSet`:
+  `0 ⪯ Λ ⪯ I` and `λ_k(T, δΩ) ≤ 1` for finite trees `T` with `3 ≤ Fintype.card V` (or
+  equivalently independent leaf boundary `δΩ = T.leafFinset`).
 
 ## Source correspondence
 
-- `\label{lem:harmmin}` (`final2.tex:370-377`): `edgeDirichletEnergy_harmonicExt_le`,
+- Lemma 2.1 (`final2.tex:370-377`): `edgeDirichletEnergy_harmonicExt_le`,
   `edgeDirichletEnergy_eq_harmonicExt_iff`.
-- `\label{prop:schur}`, `\label{eq:schur}` (`final2.tex:398-409`): `posDef_lapII`,
-  `isUnit_lapII`, `dtnMatrix`, `isHermitian_dtnMatrix`, `isSteklovEigenfunction_iff_dtnMatrix`,
+- Proposition 2.2, Eq. (12) (`final2.tex:398-409`): `posDef_lapII`, `isUnit_lapII`, `dtnMatrix`,
+  `isHermitian_dtnMatrix`, `isSteklovEigenfunction_iff_dtnMatrix`,
   `eigenvaluesInc_dtnMatrix_eq_steklovEigenvalue`.
-- `\label{cor:leq1}` (`final2.tex:411-420`): `dtnMatrix_le_one_of_isTree`,
-  `steklovEigenvalue_le_one_of_isTree`.
+- Corollary 2.3 (`final2.tex:362, 411-420`): `dtnMatrix_le_one_of_isTree`,
+  `dtnMatrix_le_one_of_isTree_of_isIndepSet`, `steklovEigenvalue_le_one_of_isTree`,
+  `steklovEigenvalue_le_one_of_isTree_of_isIndepSet`.
 
 ## Formalization Notes
 
-- For a tree `T` with leaf boundary `δΩ = T.leafFinset`, `cor:leq1` requires `3 ≤ Fintype.card V`
-  (equivalently, no two leaves are adjacent); on `K_2` (`Fintype.card V = 2`), both vertices are
-  adjacent leaves and `λ_2(K_2, δΩ) = 2 > 1`.
+- For a tree `T` with leaf boundary `δΩ = T.leafFinset`, Corollary 2.3 requires
+  `3 ≤ Fintype.card V` (equivalently, no two leaves are adjacent); on `K_2`
+  (`Fintype.card V = 2`), both vertices are adjacent leaves and `λ_2(K_2, δΩ) = 2 > 1`.
 -/
 
 public section
@@ -77,7 +79,7 @@ variable {V : Type*} [DecidableEq V]
 
 /-- Equivalence partitioning `V` into boundary subtype `{x : V // x ∈ δΩ}` and interior
 subtype `{x : V // x ∉ δΩ}`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def bndIntrEquiv (δΩ : Finset V) : {x : V // x ∈ δΩ} ⊕ {x : V // x ∉ δΩ} ≃ V :=
   Equiv.sumCompl (· ∈ δΩ)
 
@@ -106,7 +108,7 @@ section BlockLaplacian
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Reindexed `(δΩ ⊕ Ω) × (δΩ ⊕ Ω)` block form of `G.lapMatrix ℝ`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def lapBlocks (G : SimpleGraph V) [DecidableRel G.Adj] (δΩ : Finset V) :
     Matrix ({x : V // x ∈ δΩ} ⊕ {x : V // x ∉ δΩ})
       ({x : V // x ∈ δΩ} ⊕ {x : V // x ∉ δΩ}) ℝ :=
@@ -116,25 +118,25 @@ theorem lapBlocks_def (G : SimpleGraph V) [DecidableRel G.Adj] (δΩ : Finset V)
     lapBlocks G δΩ = (G.lapMatrix ℝ).submatrix (bndIntrEquiv δΩ) (bndIntrEquiv δΩ) := rfl
 
 /-- Boundary-boundary block `L_{δΩ, δΩ}` of the graph Laplacian. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def lapBB (G : SimpleGraph V) [DecidableRel G.Adj] (δΩ : Finset V) :
     Matrix {x : V // x ∈ δΩ} {x : V // x ∈ δΩ} ℝ :=
   (lapBlocks G δΩ).toBlocks₁₁
 
 /-- Boundary-interior block `L_{δΩ, Ω}` of the graph Laplacian. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def lapBI (G : SimpleGraph V) [DecidableRel G.Adj] (δΩ : Finset V) :
     Matrix {x : V // x ∈ δΩ} {x : V // x ∉ δΩ} ℝ :=
   (lapBlocks G δΩ).toBlocks₁₂
 
 /-- Interior-boundary block `L_{Ω, δΩ}` of the graph Laplacian. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def lapIB (G : SimpleGraph V) [DecidableRel G.Adj] (δΩ : Finset V) :
     Matrix {x : V // x ∉ δΩ} {x : V // x ∈ δΩ} ℝ :=
   (lapBlocks G δΩ).toBlocks₂₁
 
 /-- Interior-interior block `L_{Ω, Ω}` of the graph Laplacian. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def lapII (G : SimpleGraph V) [DecidableRel G.Adj] (δΩ : Finset V) :
     Matrix {x : V // x ∉ δΩ} {x : V // x ∉ δΩ} ℝ :=
   (lapBlocks G δΩ).toBlocks₂₂
@@ -241,7 +243,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Harmonic extension of boundary values `g : {x : V // x ∈ δΩ} → ℝ` to all of `V`:
 `g` on `δΩ` and `-(L_{Ω,Ω}⁻¹ * L_{Ω,δΩ} *ᵥ g)` on `Ω`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def harmonicExt (G : SimpleGraph V) [DecidableRel G.Adj] (δΩ : Finset V)
     (g : {x : V // x ∈ δΩ} → ℝ) : V → ℝ :=
   Sum.elim g (-((lapII G δΩ)⁻¹ *ᵥ (lapIB G δΩ *ᵥ g))) ∘ (bndIntrEquiv δΩ).symm
@@ -263,7 +265,7 @@ theorem harmonicExt_apply_notMem (G : SimpleGraph V) [DecidableRel G.Adj] (δΩ 
   simp [harmonicExt_def, hx]
 
 /-- Harmonic extension as a linear map `(↥δΩ → ℝ) →ₗ[ℝ] (V → ℝ)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def harmonicExtLin (G : SimpleGraph V) [DecidableRel G.Adj] (δΩ : Finset V) :
     ({x : V // x ∈ δΩ} → ℝ) →ₗ[ℝ] (V → ℝ) where
   toFun := harmonicExt G δΩ
@@ -346,7 +348,7 @@ theorem harmonicExt_unique {G : SimpleGraph V} [DecidableRel G.Adj] {δΩ : Fins
 
 /-- The Dirichlet-to-Neumann (DtN) matrix `Λ = L_{δΩ,δΩ} - L_{δΩ,Ω} L_{Ω,Ω}⁻¹ L_{Ω,δΩ}`
 via Kron reduction / Schur complement. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def dtnMatrix (G : SimpleGraph V) [DecidableRel G.Adj] (δΩ : Finset V) :
     Matrix {x : V // x ∈ δΩ} {x : V // x ∈ δΩ} ℝ :=
   lapBB G δΩ - lapBI G δΩ * (lapII G δΩ)⁻¹ * lapIB G δΩ
@@ -704,6 +706,51 @@ theorem dtnMatrix_le_one_of_isTree {T : SimpleGraph V} [DecidableRel T.Adj]
   rw [hsub_eq]
   exact hII_inv_psd.mul_mul_conjTranspose_same (lapBI T T.leafFinset)
 
+/-- `1 - dtnMatrix T T.leafFinset` is positive semidefinite for any finite tree `T` whose leaves
+form an independent set (the standing assumption `final2.tex:362` of Corollary 2.3). -/
+theorem dtnMatrix_le_one_of_isTree_of_isIndepSet {T : SimpleGraph V} [DecidableRel T.Adj]
+    (hT : T.IsTree) (hindep : T.IsIndepSet (T.leafFinset : Set V)) :
+    (1 - dtnMatrix T T.leafFinset).PosSemidef := by
+  by_cases hne : T.leafFinset.Nonempty
+  · have hB_diag : lapBB T T.leafFinset = 1 := by
+      ext ⟨u, hu⟩ ⟨v, hv⟩
+      rw [lapBB_apply, SimpleGraph.lapMatrix, Matrix.sub_apply, SimpleGraph.degMatrix,
+        Matrix.diagonal_apply, SimpleGraph.adjMatrix_apply]
+      have hu_deg : T.degree u = 1 :=
+        (T.isLeaf_iff_degree_eq_one).mp ((T.mem_leafFinset).mp hu)
+      by_cases huv : u = v
+      · subst huv; simp [hu_deg]
+      · have hne' : (⟨u, hu⟩ : {x : V // x ∈ T.leafFinset}) ≠ ⟨v, hv⟩ := fun h ↦
+          huv (congrArg Subtype.val h)
+        have hnadj : ¬ T.Adj u v := hindep hu hv huv
+        simp [huv, hne', hnadj]
+    have hII_pos : (lapII T T.leafFinset).PosDef := posDef_lapII hT.connected hne
+    have hII_inv_psd : (lapII T T.leafFinset)⁻¹.PosSemidef := by
+      refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg (isHermitian_lapII T T.leafFinset).inv
+        fun y ↦ ?_
+      have hiim : lapII T T.leafFinset * (lapII T T.leafFinset)⁻¹ = 1 :=
+        Matrix.mul_nonsing_inv _
+          ((Matrix.isUnit_iff_isUnit_det _).mp (isUnit_lapII hT.connected hne))
+      let z := (lapII T T.leafFinset)⁻¹ *ᵥ y
+      have hzy : lapII T T.leafFinset *ᵥ z = y := by
+        simp only [z, Matrix.mulVec_mulVec, hiim, Matrix.one_mulVec]
+      have hpsd := hII_pos.posSemidef.dotProduct_mulVec_nonneg z
+      rw [star_trivial] at hpsd ⊢
+      calc 0 ≤ z ⬝ᵥ (lapII T T.leafFinset *ᵥ z) := hpsd
+        _ = z ⬝ᵥ y := by rw [hzy]
+        _ = y ⬝ᵥ z := dotProduct_comm z y
+    have hsub_eq : 1 - dtnMatrix T T.leafFinset =
+        (lapBI T T.leafFinset) * (lapII T T.leafFinset)⁻¹ * (lapBI T T.leafFinset)ᴴ := by
+      rw [dtnMatrix_def, hB_diag, lapIB_eq_conjTranspose_lapBI]; abel
+    rw [hsub_eq]
+    exact hII_inv_psd.mul_mul_conjTranspose_same (lapBI T T.leafFinset)
+  · rw [Finset.not_nonempty_iff_eq_empty] at hne
+    have hempty : (Finset.univ : Finset {x : V // x ∈ T.leafFinset}) = ∅ :=
+      Finset.eq_empty_of_forall_notMem fun x _ ↦ by have := x.2; simp [hne] at this
+    refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun x ↦ ?_
+    · exact (Matrix.isHermitian_one).sub (isHermitian_dtnMatrix T T.leafFinset)
+    · simp [dotProduct, hempty]
+
 end HarmonicAndDtN
 
 /-- **Corollary `cor:leq1`** (`final2.tex:411-420`): for any finite tree `T` with
@@ -717,6 +764,32 @@ theorem steklovEigenvalue_le_one_of_isTree {V : Type*} [Fintype V] {T : SimpleGr
   have hindep : T.IsIndepSet (T.leafFinset : Set V) := by
     rw [T.coe_leafFinset]
     exact hT.connected.isIndepSet_leafSet (by simpa using hcard)
+  let e : Fin T.leafFinset.card ≃ T.leafFinset := T.leafFinset.equivFin.symm
+  have hmono : Monotone fun i : Fin T.leafFinset.card ↦ T.degree (e i).1 := by
+    intro i j _
+    have hi : T.degree (e i).1 = 1 :=
+      (T.isLeaf_iff_degree_eq_one).mp ((T.mem_leafFinset).mp (e i).2)
+    have hj : T.degree (e j).1 = 1 :=
+      (T.isLeaf_iff_degree_eq_one).mp ((T.mem_leafFinset).mp (e j).2)
+    dsimp only
+    rw [hi, hj]
+  let idx : Fin T.leafFinset.card := ⟨k - 1, by omega⟩
+  have hle := T.steklovEigenvalue_le_degree_of_isIndepSet hindep e hmono idx
+  have hidx : idx.1 + 1 = k := by simp [idx]; omega
+  have hdeg : T.degree (e idx).1 = 1 :=
+    (T.isLeaf_iff_degree_eq_one).mp ((T.mem_leafFinset).mp (e idx).2)
+  rw [hidx, hdeg] at hle
+  simpa using hle
+
+/-- **Corollary 2.3 under the standing non-adjacency assumption** (`final2.tex:362, 411-420`):
+for any finite graph `T` whose leaf set `T.leafFinset` is independent, every Steklov eigenvalue
+satisfies `λ_k(T, T.leafFinset) ≤ 1`. -/
+theorem steklovEigenvalue_le_one_of_isTree_of_isIndepSet {V : Type*} [Fintype V]
+    {T : SimpleGraph V} [DecidableRel T.Adj]
+    (hindep : T.IsIndepSet (T.leafFinset : Set V)) {k : ℕ}
+    (hk1 : 1 ≤ k) (hk2 : k ≤ T.leafFinset.card) :
+    T.steklovEigenvalue T.leafFinset k ≤ 1 := by
+  classical
   let e : Fin T.leafFinset.card ≃ T.leafFinset := T.leafFinset.equivFin.symm
   have hmono : Monotone fun i : Fin T.leafFinset.card ↦ T.degree (e i).1 := by
     intro i j _

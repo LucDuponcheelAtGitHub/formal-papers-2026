@@ -69,7 +69,7 @@ uniform terminally differentiated (TD) mortality (`arXiv:2603.12713`), inside
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_12713
 
@@ -82,13 +82,13 @@ noncomputable def payoffP (F : LineageFeedback) (δ : ℝ) (z : ℝ × ℝ) : �
 
 /-- Definitional unfolding of `payoffP`. -/
 theorem payoffP_def (F : LineageFeedback) (δ : ℝ) (z : ℝ × ℝ) :
-    payoffP F δ z = (reducedField F δ z).1 / z.1 :=
+    payoffP F δ z = (reducedField F δ z).1 / z.1 := by
   rfl
 
 /-- Evaluation lemma for `payoffP`. -/
 @[simp, grind =]
 theorem payoffP_apply (F : LineageFeedback) (δ : ℝ) (z : ℝ × ℝ) :
-    payoffP F δ z = (reducedField F δ z).1 / z.1 :=
+    payoffP F δ z = (reducedField F δ z).1 / z.1 := by
   rfl
 
 /-- Per-capita net growth rate (payoff) $F_W(\bar P, \bar W) = \dot{\bar W} / \bar W$ of the
@@ -98,13 +98,13 @@ noncomputable def payoffW (F : LineageFeedback) (δ : ℝ) (z : ℝ × ℝ) : �
 
 /-- Definitional unfolding of `payoffW`. -/
 theorem payoffW_def (F : LineageFeedback) (δ : ℝ) (z : ℝ × ℝ) :
-    payoffW F δ z = (reducedField F δ z).2 / z.2 :=
+    payoffW F δ z = (reducedField F δ z).2 / z.2 := by
   rfl
 
 /-- Evaluation lemma for `payoffW`. -/
 @[simp, grind =]
 theorem payoffW_apply (F : LineageFeedback) (δ : ℝ) (z : ℝ × ℝ) :
-    payoffW F δ z = (reducedField F δ z).2 / z.2 :=
+    payoffW F δ z = (reducedField F δ z).2 / z.2 := by
   rfl
 
 /-- Explicit formula for `payoffP F δ z` when `z.1 ≠ 0`. -/
@@ -138,12 +138,12 @@ noncomputable def stemFrequency (z : ℝ × ℝ) : ℝ :=
   z.1 / (z.1 + z.2)
 
 /-- Definitional unfolding of `stemFrequency`. -/
-theorem stemFrequency_def (z : ℝ × ℝ) : stemFrequency z = z.1 / (z.1 + z.2) :=
+theorem stemFrequency_def (z : ℝ × ℝ) : stemFrequency z = z.1 / (z.1 + z.2) := by
   rfl
 
 /-- Evaluation lemma for `stemFrequency`. -/
 @[simp, grind =]
-theorem stemFrequency_apply (z : ℝ × ℝ) : stemFrequency z = z.1 / (z.1 + z.2) :=
+theorem stemFrequency_apply (z : ℝ × ℝ) : stemFrequency z = z.1 / (z.1 + z.2) := by
   rfl
 
 /-- Positivity of `stemFrequency z` when `0 < z.1` and `0 ≤ z.2`. -/
@@ -663,5 +663,9 @@ theorem propPayoffCoeffs_equal_nonzero_payoffs :
   intro heq
   have h0 := (isInteriorEquilibrium_iff_payoff_eq_zero _ _ (by norm_num) (by norm_num)).mp heq
   linarith [hp, h0.1]
+
+attribute [nolint defsWithUnderscore]
+  payoffP payoffW stemFrequency SatisfiesEqualizationLaw SatisfiesRatioLaw
+  eqLawCoeffs propPayoffCoeffs
 
 end Papers.arxiv_2603_12713

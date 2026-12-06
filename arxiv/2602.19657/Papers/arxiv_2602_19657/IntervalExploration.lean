@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Duncan Adamson, Paul G Spirakis,
-   "Exploration of Always $S$-Connected Temporal Graphs", arXiv:2602.19657,
+   "Exploration of Always $S$-Connected Temporal Graphs", arXiv:2602.19657v1,
    https://arxiv.org/abs/2602.19657. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -489,7 +489,8 @@ theorem exists_interval_clique_threshold [Fintype V] (G : SimpleGraph V)
     exact le_of_lt hmax
   have hSp : (n : ℝ) ^ ((2 : ℝ) / 3) < S (maximalCliques G).card := by
     have hfilt : Finset.univ.filter
-        (fun i : Fin (maximalCliques G).card ↦ i.val < (maximalCliques G).card) = Finset.univ := by
+        (fun i : Fin (maximalCliques G).card ↦ i.val < (maximalCliques G).card) =
+        Finset.univ := by
       ext i; simp
     dsimp only [S]
     rw [hfilt]
@@ -510,7 +511,8 @@ theorem exists_interval_clique_threshold [Fintype V] (G : SimpleGraph V)
   refine ⟨m₀ - 1, by omega, by omega, ?_, ?_⟩
   · have hmin := Nat.find_min hex (show m₀ - 1 < m₀ by omega)
     exact not_lt.mp hmin
-  · have hfilt : Finset.univ.filter (fun i : Fin (maximalCliques G).card ↦ i.val ≤ m₀ - 1) =
+  · have hfilt : Finset.univ.filter
+        (fun i : Fin (maximalCliques G).card ↦ i.val ≤ m₀ - 1) =
         Finset.univ.filter (fun i : Fin (maximalCliques G).card ↦ i.val < m₀) := by
       ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; omega
     rw [hfilt]
@@ -522,7 +524,8 @@ cliques by size, and `k` (`1 ≤ k ≤ p`) such that the largest clique has size
 `∑_{i < k} χ_i ≤ n^(2/3)`. Letting `χ_k := (e ⟨k - 1, _⟩).val.card`, `G` admits a strict
 `(4 ⌈n^(2/3)⌉, 2 χ_k)`-division with strictness constant `8`. -/
 theorem exists_strictDivision_intervalGraph [Fintype V] (G : SimpleGraph V)
-    (hn2 : 2 ≤ Fintype.card V) (hG : IsIntervalGraph G)
+    (hn2 : 2 ≤ Fintype.card V)
+    (hG : PaperLib.Combinatorics.IntervalGraph.IsIntervalGraph G)
     (e : Fin (maximalCliques G).card ≃ {C // C ∈ maximalCliques G})
     (hanti : Antitone fun i ↦ (e i).val.card)
     {k : ℕ} (hk1 : 1 ≤ k) (hkp : k ≤ (maximalCliques G).card)
@@ -731,7 +734,7 @@ theorem exists_strictDivision_intervalGraph [Fintype V] (G : SimpleGraph V)
     have hnn : 0 ≤ (n : ℝ) / (s : ℝ) * (χ : ℝ) := by positivity
     linarith
 
-/-- Corollary (Interval Graphs, `main.tex:484-486`):
+/-- Corollary (`main.tex:484-486`):
 let `G` be an always-connected temporal interval graph on `n ≥ 2` vertices (`T ≥ 1`), with
 antitone maximal clique sizes `χ_1 ≥ ... ≥ χ_p` satisfying `χ_1 < n^(2/3)` and
 `∑_{i < k} χ_i ≤ n^(2/3)`. Letting `χ_k := (e ⟨k - 1, _⟩).val.card`, `G` can be explored by a
@@ -740,7 +743,7 @@ theorem intervalGraph_exploration :
     ∃ C : ℝ, 0 < C ∧
       ∀ {V : Type u} [Fintype V] {T : ℕ} (G : TemporalGraph V T),
         2 ≤ Fintype.card V → 1 ≤ T →
-        IsIntervalGraph G.underlying →
+        PaperLib.Combinatorics.IntervalGraph.IsIntervalGraph G.underlying →
         ∀ (e : Fin (maximalCliques G.underlying).card ≃
             {C // C ∈ maximalCliques G.underlying}),
           Antitone (fun i ↦ (e i).val.card) →
@@ -766,7 +769,7 @@ theorem intervalGraph_exploration :
   set χ := (e ⟨k - 1, by omega⟩).val.card
   set b := 2 * χ
   have : Nonempty V := Fintype.card_pos_iff.mp (by omega)
-  have hχ1 : 1 ≤ χ := (mem_maximalCliques.mp (e ⟨k - 1, by omega⟩).property).nonempty.card_pos
+  have hχ1 : 1 ≤ χ := (mem_maximalCliques_nonempty (e ⟨k - 1, by omega⟩).property).card_pos
   have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
   have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 1 ≤ n)
   have hχ1_r : (1 : ℝ) ≤ (χ : ℝ) := by exact_mod_cast hχ1

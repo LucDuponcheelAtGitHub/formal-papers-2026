@@ -10,38 +10,40 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2610_03460.Miranda
+public import Papers.arxiv_2610_03460.Defs
 public import Mathlib.Data.ZMod.Basic
+import Papers.arxiv_2610_03460.GeneralBounds
+import Papers.arxiv_2610_03460.GabidulinAddRemove
 
 /-!
-# Section 5, Example 13 (`\label{ex:f8}`): Explicit $\mathbb{F}_8$ Matrix Gabidulin Codes
+# Section 5, Example 13: Explicit $\mathbb{F}_8$ Matrix Gabidulin Codes
 
-This module formalizes Example 13 (`\label{ex:f8}`) from Section 5 (`\label{sec:crypto}`) of
+This module formalizes Example 13 from Section 5 of
 *"Code distances of matrix rank-metric codes under Add-and-Remove transformations"*
 (`arXiv:2610.03460v1`) by Gianira N. Alfarano, Rakhi Pratihar, and Adrien Vinçotte.
 
 ## Main Definitions and Results
 
-* `Papers.«arxiv-2610.03460».F8`, `f8Theta`, `f8Theta_cubed_add_theta_add_one`, `f8Basis`:
+* `Papers.arxiv_2610_03460.F8`, `f8Theta`, `f8Theta_cubed_add_theta_add_one`, `f8Basis`:
   explicit construction of the finite field $\mathbb{F}_8 = \mathbb{F}_2[\theta]/(\theta^3 +
   \theta + 1)$ as an $\mathbb{F}_2$-field extension equipped with the ordered $\mathbb{F}_2$-basis
   $\gamma = (1, \theta, \theta^2)$ and evaluation tuple $g = (1, \theta, \theta^2)$.
-* `Papers.«arxiv-2610.03460».f8GabidulinC`, `finrank_f8GabidulinC`, `minRankDist_f8GabidulinC`,
+* `Papers.arxiv_2610_03460.f8GabidulinC`, `finrank_f8GabidulinC`, `minRankDist_f8GabidulinC`,
   `subcodeDist_f8GabidulinC`: $\mathcal{C} = \Psi_\gamma(\mathrm{Gab}(g, 2)) \le
   \mathbb{F}_2^{3 \times 3}$ has dimension $6$, minimum rank distance $2$, and subcode distance
   profile $(\alpha_1(\mathcal{C}), \ldots, \alpha_6(\mathcal{C})) = (3, 3, 3, 2, 2, 2)$.
-* `Papers.«arxiv-2610.03460».f8E11`, `basisCoordMatrix_single_zero`,
+* `Papers.arxiv_2610_03460.f8E11`, `basisCoordMatrix_single_zero`,
   `no_qPolyEval_two_theta_zero_one_one`, `f8E11_notMem_f8GabidulinC`: the rank-$1$ matrix
   $A = E_{11} = \Psi_\gamma(1, 0, 0)$ satisfies $A \notin \mathcal{C}$ via the paper's
   linearized-polynomial kernel-dimension proof.
-* `Papers.«arxiv-2610.03460».f8CodeC0`, `f8CodeD`, `f8AddRemoveD`, `minRankDist_f8CodeD`,
+* `Papers.arxiv_2610_03460.f8CodeC0`, `f8CodeD`, `f8AddRemoveD`, `minRankDist_f8CodeD`,
   `subcodeDist_f8CodeD`: for the first $5$-dimensional hyperplane $\mathcal{C}_0 =
   \Psi_\gamma(\mathrm{ev}_g(\mathcal{L}_0))$ containing
   $\Psi_\gamma(\mathrm{Gab}(g, 1))$,
   $\mathcal{D} = \mathcal{C}_0 \oplus \langle E_{11} \rangle_{\mathbb{F}_2} \in
   \mathrm{AddRemove}(\mathcal{C}, 1, 1)$ has $d(\mathcal{D}) = 1$ and
   $(\alpha_1(\mathcal{D}), \ldots, \alpha_6(\mathcal{D})) = (3, 3, 3, 2, 2, 1)$.
-* `Papers.«arxiv-2610.03460».f8CodeC0Prime`, `f8CodeDPrime`, `f8AddRemoveDPrime`,
+* `Papers.arxiv_2610_03460.f8CodeC0Prime`, `f8CodeDPrime`, `f8AddRemoveDPrime`,
   `no_three_dim_dist_three_subcode_in_f8CodeDPrime`, `subcodeDist_f8CodeC0Prime_three`,
   `subcodeDist_f8CodeDPrime`: for the second $5$-dimensional hyperplane $\mathcal{C}_0'$ defined by
   $(a_0)_0 = (a_1)_0$, $\mathcal{D}' = \mathcal{C}_0' \oplus \langle E_{11} \rangle_{\mathbb{F}_2}
@@ -50,7 +52,7 @@ This module formalizes Example 13 (`\label{ex:f8}`) from Section 5 (`\label{sec:
   that the decrease by one in Case 2 of Corollary 9 is strictly attained.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_03460
 
@@ -69,42 +71,64 @@ structure F8 where
   c1 : ZMod 2
   /-- Coordinate of $\theta^2$. -/
   c2 : ZMod 2
-  deriving DecidableEq
+
+attribute [nolint defsWithUnderscore] F8.c0 F8.c1 F8.c2
+
+@[nolint defsWithUnderscore]
+instance instDecidableEqF8 : DecidableEq F8
+  | ⟨a0, a1, a2⟩, ⟨b0, b1, b2⟩ =>
+    if h0 : a0 = b0 then
+      if h1 : a1 = b1 then
+        if h2 : a2 = b2 then isTrue (by subst h0 h1 h2; rfl)
+        else isFalse (fun h => h2 (congrArg F8.c2 h))
+      else isFalse (fun h => h1 (congrArg F8.c1 h))
+    else isFalse (fun h => h0 (congrArg F8.c0 h))
 
 /-- Explicit equivalence between `F8` and `ZMod 2 × ZMod 2 × ZMod 2`. -/
+@[expose, nolint defsWithUnderscore]
 def f8EquivProd : F8 ≃ ZMod 2 × ZMod 2 × ZMod 2 where
   toFun x := (x.c0, x.c1, x.c2)
   invFun p := ⟨p.1, p.2.1, p.2.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
+@[nolint defsWithUnderscore]
 instance instFintypeF8 : Fintype F8 :=
   Fintype.ofEquiv (ZMod 2 × ZMod 2 × ZMod 2) f8EquivProd.symm
 
 @[simp]
 theorem card_f8 : Fintype.card F8 = 8 := by decide
 
+@[nolint defsWithUnderscore]
 instance instZeroF8 : Zero F8 := ⟨⟨0, 0, 0⟩⟩
+@[nolint defsWithUnderscore]
 instance instOneF8 : One F8 := ⟨⟨1, 0, 0⟩⟩
+@[nolint defsWithUnderscore]
 instance instAddF8 : Add F8 := ⟨fun a b ↦ ⟨a.c0 + b.c0, a.c1 + b.c1, a.c2 + b.c2⟩⟩
+@[nolint defsWithUnderscore]
 instance instNegF8 : Neg F8 := ⟨fun a ↦ ⟨-a.c0, -a.c1, -a.c2⟩⟩
+@[nolint defsWithUnderscore]
 instance instSubF8 : Sub F8 := ⟨fun a b ↦ ⟨a.c0 - b.c0, a.c1 - b.c1, a.c2 - b.c2⟩⟩
 
 /-- Multiplication in $\mathbb{F}_8 = \mathbb{F}_2[\theta]/(\theta^3 + \theta + 1)$ using
 $\theta^3 = \theta + 1$ and $\theta^4 = \theta^2 + \theta$. -/
+@[expose, nolint defsWithUnderscore]
 def f8Mul (a b : F8) : F8 :=
   ⟨a.c0 * b.c0 + a.c1 * b.c2 + a.c2 * b.c1,
    a.c0 * b.c1 + a.c1 * b.c0 + a.c1 * b.c2 + a.c2 * b.c1 + a.c2 * b.c2,
    a.c0 * b.c2 + a.c1 * b.c1 + a.c2 * b.c0 + a.c2 * b.c2⟩
 
+@[nolint defsWithUnderscore]
 instance instMulF8 : Mul F8 := ⟨f8Mul⟩
 
 /-- Inversion $x \mapsto x^6$ in $\mathbb{F}_8$. -/
+@[expose, nolint defsWithUnderscore]
 def f8Inv (x : F8) : F8 :=
   let x2 := x * x
   let x4 := x2 * x2
   x2 * x4
 
+@[nolint defsWithUnderscore]
 instance instInvF8 : Inv F8 := ⟨f8Inv⟩
 
 @[simp] private lemma f8_zero_c0 : (0 : F8).c0 = 0 := rfl
@@ -129,6 +153,7 @@ instance instInvF8 : Inv F8 := ⟨f8Inv⟩
 @[simp] private lemma f8_mul_c2 (a b : F8) :
     (a * b).c2 = a.c0 * b.c2 + a.c1 * b.c1 + a.c2 * b.c0 + a.c2 * b.c2 := rfl
 
+@[nolint defsWithUnderscore]
 instance instCommRingF8 : CommRing F8 where
   add_assoc a b c := by ext <;> simp <;> ring
   zero_add a := by ext <;> simp
@@ -147,6 +172,7 @@ instance instCommRingF8 : CommRing F8 where
   mul_zero a := by ext <;> simp
   mul_comm a b := by ext <;> simp <;> ring
 
+@[nolint defsWithUnderscore]
 instance instFieldF8 : Field F8 where
   toCommRing := instCommRingF8
   div a b := a * b⁻¹
@@ -160,6 +186,7 @@ instance instFieldF8 : Field F8 where
   qsmul_def := fun _ _ ↦ rfl
 
 /-- The canonical inclusion $\mathbb{F}_2 \hookrightarrow \mathbb{F}_8$. -/
+@[expose, nolint defsWithUnderscore]
 def f8AlgebraMap : ZMod 2 →+* F8 where
   toFun c := ⟨c, 0, 0⟩
   map_zero' := rfl
@@ -167,6 +194,7 @@ def f8AlgebraMap : ZMod 2 →+* F8 where
   map_add' c₁ c₂ := by ext <;> simp
   map_mul' c₁ c₂ := by ext <;> simp
 
+@[nolint defsWithUnderscore]
 instance instAlgebraZMod2F8 : Algebra (ZMod 2) F8 :=
   RingHom.toAlgebra f8AlgebraMap
 
@@ -183,6 +211,7 @@ instance instAlgebraZMod2F8 : Algebra (ZMod 2) F8 :=
   simp [f8AlgebraMap]
 
 /-- The generator $\theta \in \mathbb{F}_8 = \mathbb{F}_2[\theta]/(\theta^3 + \theta + 1)$. -/
+@[expose, nolint defsWithUnderscore]
 def f8Theta : F8 := ⟨0, 1, 0⟩
 
 /-- In $\mathbb{F}_8$, $\theta^3 + \theta + 1 = 0$. -/
@@ -190,12 +219,14 @@ theorem f8Theta_cubed_add_theta_add_one :
     f8Theta ^ 3 + f8Theta + 1 = 0 := by decide
 
 /-- The explicit ordered tuple $\gamma = g = (1, \theta, \theta^2) \in \mathbb{F}_8^3$. -/
+@[expose, nolint defsWithUnderscore]
 def f8Gamma : Fin 3 → F8 := ![1, f8Theta, f8Theta ^ 2]
 
-theorem f8Gamma_def : f8Gamma = ![1, f8Theta, f8Theta ^ 2] := rfl
+theorem f8Gamma_def : f8Gamma = ![1, f8Theta, f8Theta ^ 2] := by rfl
 
 /-- The $\mathbb{F}_2$-linear equivalence $\mathbb{F}_8 \simeq_{\mathbb{F}_2} \mathbb{F}_2^3$
 with respect to $\gamma = (1, \theta, \theta^2)$. -/
+@[nolint defsWithUnderscore]
 def f8ReprEquiv : F8 ≃ₗ[ZMod 2] (Fin 3 → ZMod 2) where
   toFun x := ![x.c0, x.c1, x.c2]
   map_add' x y := by
@@ -212,13 +243,14 @@ def f8ReprEquiv : F8 ≃ₗ[ZMod 2] (Fin 3 → ZMod 2) where
 
 /-- The ordered $\mathbb{F}_2$-basis $\gamma = (1, \theta, \theta^2)$ of $\mathbb{F}_8$, which also
 serves as the evaluation vector $g = (1, \theta, \theta^2) \in \mathbb{F}_8^3$ in Example 13. -/
+@[nolint defsWithUnderscore]
 noncomputable def f8Basis : Module.Basis (Fin 3) (ZMod 2) F8 :=
   Module.Basis.ofRepr
     (f8ReprEquiv.trans (Finsupp.linearEquivFunOnFinite (ZMod 2) (ZMod 2) (Fin 3)).symm)
 
 @[simp]
 theorem f8Basis_repr_apply (x : F8) (i : Fin 3) :
-    f8Basis.repr x i = (![x.c0, x.c1, x.c2] : Fin 3 → ZMod 2) i := rfl
+    f8Basis.repr x i = (![x.c0, x.c1, x.c2] : Fin 3 → ZMod 2) i := by rfl
 
 @[simp] theorem f8Basis_zero : f8Basis 0 = 1 := by
   apply f8Basis.repr.injective; ext i; fin_cases i <;> simp [Module.Basis.repr_self]
@@ -239,10 +271,11 @@ theorem f8Basis_linearIndependent : LinearIndependent (ZMod 2) f8Basis :=
 
 /-- Example 13: $\mathcal{C} := \Psi_\gamma(\mathrm{Gab}(g, 2)) \le \mathbb{F}_2^{3 \times 3}$
 where $\gamma = g = (1, \theta, \theta^2)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def f8GabidulinC : Submodule (ZMod 2) (Matrix (Fin 3) (Fin 3) (ZMod 2)) :=
   matrixGabidulinCode f8Basis f8Basis 2
 
-theorem f8GabidulinC_def : f8GabidulinC = matrixGabidulinCode f8Basis f8Basis 2 := rfl
+theorem f8GabidulinC_def : f8GabidulinC = matrixGabidulinCode f8Basis f8Basis 2 := by rfl
 
 /-- Example 13: $\dim_{\mathbb{F}_2}(\mathcal{C}) = 6$. -/
 theorem finrank_f8GabidulinC : Module.finrank (ZMod 2) f8GabidulinC = 6 := by
@@ -276,6 +309,7 @@ theorem subcodeDist_f8GabidulinC :
 
 /-- Example 13: the matrix $A = E_{11} \in \mathbb{F}_2^{3 \times 3}$ having $1$ at entry $(0, 0)$
 and $0$ elsewhere. -/
+@[expose, nolint defsWithUnderscore]
 def f8E11 : Matrix (Fin 3) (Fin 3) (ZMod 2) :=
   Matrix.of fun i j : Fin 3 ↦ if i = 0 ∧ j = 0 then 1 else 0
 
@@ -371,6 +405,7 @@ theorem disjoint_span_f8E11_f8GabidulinC :
 /-- The $\mathbb{F}_2$-linear evaluation isomorphism $(\mathrm{Fin}\, 2 \to \mathbb{F}_8)
 \to_{\mathbb{F}_2} \mathbb{F}_2^{3 \times 3}$ sending $f = (a_0, a_1)$ to
 $\Psi_\gamma(\mathrm{ev}_g(a_0 x + a_1 x^2))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def f8GabidulinParamMap :
     (Fin 2 → F8) →ₗ[ZMod 2] Matrix (Fin 3) (Fin 3) (ZMod 2) :=
   (basisCoordMatrixLinearEquiv f8Basis).toLinearMap.comp
@@ -403,6 +438,7 @@ private lemma finrank_map_f8GabidulinParamMap
 /-- The linear functional $(a_0, a_1) \mapsto (a_1)_2$ on $\mathrm{Fin}\, 2 \to \mathbb{F}_8$ whose
 kernel is $\mathcal{L}_0 = \{a_0 x + a_1 x^2 : a_0 \in \mathbb{F}_8,\ a_1 \in \langle 1, \theta
 \rangle_{\mathbb{F}_2}\}$. -/
+@[nolint defsWithUnderscore]
 def f8L0Functional : (Fin 2 → F8) →ₗ[ZMod 2] ZMod 2 where
   toFun f := (f 1).c2
   map_add' _ _ := rfl
@@ -410,6 +446,7 @@ def f8L0Functional : (Fin 2 → F8) →ₗ[ZMod 2] ZMod 2 where
 
 /-- Example 13: the $5$-dimensional $\mathbb{F}_2$-hyperplane
 $\mathcal{C}_0 := \Psi_\gamma(\mathrm{ev}_g(\mathcal{L}_0)) \le \mathcal{C}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def f8CodeC0 : Submodule (ZMod 2) (Matrix (Fin 3) (Fin 3) (ZMod 2)) :=
   (LinearMap.ker f8L0Functional).map f8GabidulinParamMap
 
@@ -447,12 +484,14 @@ theorem matrixGabidulinCode_one_le_f8CodeC0 :
   simp
 
 /-- Example 13: $\mathcal{D} := \mathcal{C}_0 \oplus \langle E_{11} \rangle_{\mathbb{F}_2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def f8CodeD : Submodule (ZMod 2) (Matrix (Fin 3) (Fin 3) (ZMod 2)) :=
   f8CodeC0 ⊔ Submodule.span (ZMod 2) {f8E11}
 
 /-- Example 13: explicit `AddRemoveDecomposition` witnessing
 $\mathcal{D} = \mathcal{C}_0 \oplus \langle E_{11} \rangle_{\mathbb{F}_2} \in
 \mathrm{AddRemove}(\mathcal{C}, 1, 1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def f8AddRemoveD :
     AddRemoveDecomposition f8GabidulinC f8CodeD 1 1 where
   Cs := f8CodeC0
@@ -485,7 +524,7 @@ theorem minRankDist_f8CodeD :
     exact (minRankDist_le_rank_of_mem hmem f8E11_ne_zero).trans_eq rank_f8E11
   · exact minRankDist_pos_of_ne_bot hD_ne
 
-/-- **Example 13 (`\label{ex:f8}`, First Hyperplane $\mathcal{D}$)**:
+/-- **Example 13 (First Hyperplane $\mathcal{D}$)**:
 $(\alpha_1(\mathcal{D}), \ldots, \alpha_6(\mathcal{D})) = (3, 3, 3, 2, 2, 1)$. -/
 theorem subcodeDist_f8CodeD :
     (subcodeDist f8CodeD 1,
@@ -531,6 +570,7 @@ theorem subcodeDist_f8CodeD :
 
 /-- The linear functional $(a_0, a_1) \mapsto (a_0)_0 - (a_1)_0$ on $\mathrm{Fin}\, 2 \to
 \mathbb{F}_8$ whose kernel is $\mathcal{L}_0' = \{a_0 x + a_1 x^2 : (a_0)_0 = (a_1)_0\}$. -/
+@[nolint defsWithUnderscore]
 def f8L0PrimeFunctional : (Fin 2 → F8) →ₗ[ZMod 2] ZMod 2 where
   toFun f := (f 0).c0 - (f 1).c0
   map_add' f₁ f₂ := by
@@ -542,6 +582,7 @@ def f8L0PrimeFunctional : (Fin 2 → F8) →ₗ[ZMod 2] ZMod 2 where
 
 /-- Example 13: the second $5$-dimensional $\mathbb{F}_2$-hyperplane
 $\mathcal{C}_0' := \Psi_\gamma(\mathrm{ev}_g(\mathcal{L}_0')) \le \mathcal{C}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def f8CodeC0Prime : Submodule (ZMod 2) (Matrix (Fin 3) (Fin 3) (ZMod 2)) :=
   (LinearMap.ker f8L0PrimeFunctional).map f8GabidulinParamMap
 
@@ -564,12 +605,14 @@ theorem finrank_f8CodeC0Prime : Module.finrank (ZMod 2) f8CodeC0Prime = 5 := by
   omega
 
 /-- Example 13: $\mathcal{D}' := \mathcal{C}_0' \oplus \langle E_{11} \rangle_{\mathbb{F}_2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def f8CodeDPrime : Submodule (ZMod 2) (Matrix (Fin 3) (Fin 3) (ZMod 2)) :=
   f8CodeC0Prime ⊔ Submodule.span (ZMod 2) {f8E11}
 
 /-- Example 13: explicit `AddRemoveDecomposition` witnessing
 $\mathcal{D}' = \mathcal{C}_0' \oplus \langle E_{11} \rangle_{\mathbb{F}_2} \in
 \mathrm{AddRemove}(\mathcal{C}, 1, 1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def f8AddRemoveDPrime :
     AddRemoveDecomposition f8GabidulinC f8CodeDPrime 1 1 where
   Cs := f8CodeC0Prime
@@ -604,6 +647,7 @@ theorem minRankDist_f8CodeDPrime :
 
 /-- Explicit computable matrix $\Psi_\gamma(\mathrm{ev}_g(a_0 x + a_1 x^2)) + c E_{11}$ in
 $\mathbb{F}_2^{3 \times 3}$. -/
+@[expose, nolint defsWithUnderscore]
 def f8DPrimeExplicit (f : Fin 2 → F8) (c : ZMod 2) :
     Matrix (Fin 3) (Fin 3) (ZMod 2) :=
   Matrix.of (fun i j : Fin 3 ↦
@@ -614,7 +658,21 @@ theorem f8DPrimeExplicit_def (f : Fin 2 → F8) (c : ZMod 2) :
     f8DPrimeExplicit f c =
       Matrix.of (fun i j : Fin 3 ↦
         let y : F8 := f 0 * f8Gamma j + f 1 * (f8Gamma j * f8Gamma j)
-        (![y.c0, y.c1, y.c2] : Fin 3 → ZMod 2) i) + c • f8E11 := rfl
+        (![y.c0, y.c1, y.c2] : Fin 3 → ZMod 2) i) + c • f8E11 := by rfl
+
+theorem f8GabidulinParamMap_apply (f : Fin 2 → F8) (i j : Fin 3) :
+    f8GabidulinParamMap f i j = f8Basis.repr (qPolyEval (ZMod 2) f (f8Basis j)) i := by
+  rfl
+
+theorem mem_f8CodeC0Prime_iff {M : Matrix (Fin 3) (Fin 3) (ZMod 2)} :
+    M ∈ f8CodeC0Prime ↔
+      ∃ f : Fin 2 → F8, (f 0).c0 = (f 1).c0 ∧ f8GabidulinParamMap f = M := by
+  rw [f8CodeC0Prime, Submodule.mem_map]
+  constructor
+  · rintro ⟨f, hfker, rfl⟩
+    exact ⟨f, sub_eq_zero.mp (LinearMap.mem_ker.mp hfker), rfl⟩
+  · rintro ⟨f, hf0, rfl⟩
+    exact ⟨f, LinearMap.mem_ker.mpr (sub_eq_zero.mpr hf0), rfl⟩
 
 private lemma f8GabidulinParamMap_eq_explicit (f : Fin 2 → F8) :
     f8GabidulinParamMap f =
@@ -649,24 +707,27 @@ private lemma mem_f8CodeDPrime_iff_explicit {M : Matrix (Fin 3) (Fin 3) (ZMod 2)
 
 /-- Matrix in $\mathcal{D}'$ with first column $(1, 0, 0)^{\mathsf T}$ parameterized by
 $x = f(0) \in \mathbb{F}_8$. -/
+@[expose, nolint defsWithUnderscore]
 def f8DPrimeCol0_e0 (x : F8) : Matrix (Fin 3) (Fin 3) (ZMod 2) :=
   f8DPrimeExplicit ![x, x] 1
 
 /-- Matrix in $\mathcal{D}'$ with first column $(0, 1, 0)^{\mathsf T}$ parameterized by
 $x = f(0) \in \mathbb{F}_8$. -/
+@[expose, nolint defsWithUnderscore]
 def f8DPrimeCol0_e1 (x : F8) : Matrix (Fin 3) (Fin 3) (ZMod 2) :=
   f8DPrimeExplicit ![x, x + f8Theta] 0
 
 theorem f8DPrimeCol0_e1_def (x : F8) :
-    f8DPrimeCol0_e1 x = f8DPrimeExplicit ![x, x + f8Theta] 0 := rfl
+    f8DPrimeCol0_e1 x = f8DPrimeExplicit ![x, x + f8Theta] 0 := by rfl
 
 /-- Matrix in $\mathcal{D}'$ with first column $(0, 0, 1)^{\mathsf T}$ parameterized by
 $x = f(0) \in \mathbb{F}_8$. -/
+@[expose, nolint defsWithUnderscore]
 def f8DPrimeCol0_e2 (x : F8) : Matrix (Fin 3) (Fin 3) (ZMod 2) :=
   f8DPrimeExplicit ![x, x + f8Theta ^ 2] 0
 
 theorem f8DPrimeCol0_e2_def (x : F8) :
-    f8DPrimeCol0_e2 x = f8DPrimeExplicit ![x, x + f8Theta ^ 2] 0 := rfl
+    f8DPrimeCol0_e2 x = f8DPrimeExplicit ![x, x + f8Theta ^ 2] 0 := by rfl
 
 private lemma f8DPrimeExplicit_col0_eq_e0_iff (f : Fin 2 → F8) (c : ZMod 2)
     (hf : (f 0).c0 = (f 1).c0)
@@ -789,9 +850,9 @@ theorem subcodeDist_f8CodeC0Prime_three : subcodeDist f8CodeC0Prime 3 = 2 := by
       congrArg (fun p ↦ p.2.2.2.1) subcodeDist_f8GabidulinC
     rwa [hC4] at hlow
 
-/-- **Example 13 (`\label{ex:f8}`, Second Hyperplane $\mathcal{D}'$)**:
+/-- **Example 13 (Second Hyperplane $\mathcal{D}'$)**:
 $(\alpha_1(\mathcal{D}'), \ldots, \alpha_6(\mathcal{D}')) = (3, 3, 2, 2, 2, 1)$, so the smaller
-value $n - a = 2$ in Case 2 of Corollary 9 (`\label{cor:blocks}`) is attained. -/
+value $n - a = 2$ in Case 2 of Corollary 9 is attained. -/
 theorem subcodeDist_f8CodeDPrime :
     (subcodeDist f8CodeDPrime 1, subcodeDist f8CodeDPrime 2, subcodeDist f8CodeDPrime 3,
      subcodeDist f8CodeDPrime 4, subcodeDist f8CodeDPrime 5, subcodeDist f8CodeDPrime 6) =

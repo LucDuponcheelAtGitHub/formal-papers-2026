@@ -92,6 +92,23 @@ theorem exists_diagonalUnitary_of_pointwise_phase {S : Set (Fin n → Bool)} {g 
     (isDiagonalUnitary_diagonalUnitary diagEntry hdiag_norm), diagonalUnitary_apply_diag]
   simp only [diagEntry, Equiv.symm_apply_apply, hx, ↓reduceDIte]
 
+/-- **Pointwise-phase characterization of `Admissible` (`def:adm`, `main.tex:566-574`)**:
+for any basis-permuting gate `g`, if `d` agrees with `g` up to a unit-modulus phase on every
+basis state `x ∈ S` and produces identical output probabilities downstream on `reachableSubspace S`,
+then `d` is `Admissible` on `S`. -/
+theorem admissible_of_pointwise_phase {M : Finset (Fin n)} {S : Set (Fin n → Bool)}
+    {g : PlacedGate n} (hg : IsBasisPermGate g) {W d : Circuit n}
+    (hphase : ∀ x ∈ S, ∃ c : ℂ, ‖c‖ = 1 ∧ d.eval (ket x) = c • g.eval (ket x))
+    (hunobs : ∀ ψ ∈ reachableSubspace S, ‖ψ‖ = 1 →
+      ∀ y : M → Bool, stateOutputProb M (W.eval (d.eval ψ)) y =
+        stateOutputProb M (W.eval (g.eval ψ)) y) :
+    Admissible M S g W d := by
+  rcases exists_diagonalUnitary_of_pointwise_phase hg hphase with ⟨D, hD, hD_eq⟩
+  refine Admissible.of_phase D hD (fun x hx ↦ hD_eq (ket x) (ket_mem_reachableSubspace hx)) ?_
+  intro ψ hψ hnorm y
+  rw [← hD_eq ψ hψ]
+  exact hunobs ψ hψ hnorm y
+
 /-! ### Lemma 1 (`lem:gate`, `main.tex:588-627`): Gate soundness -/
 
 /-- **Lemma 1 (`lem:gate`) with arbitrary sound over-approximation `S`**: replacing a single gate
@@ -221,6 +238,7 @@ theorem reachable_overapprox_soundness_approx {M : Finset (Fin n)} {S S' : Set (
 
 /-- A single-gate bounded-approximate substitution step with reachable tolerance `ε`, possibly
 certified against a sound over-approximation `S ⊇ exactReachableBasis V R`. -/
+@[nolint defsWithUnderscore]
 def ApproxStep (M : Finset (Fin n)) (R : Set (Fin n → Bool))
     (C C' : Circuit n) (ε : ℝ) : Prop :=
   ∃ V W d : Circuit n, ∃ g : PlacedGate n, ∃ S : Set (Fin n → Bool),
@@ -278,6 +296,7 @@ theorem bounded_approx_composition {M : Finset (Fin n)} {R : Set (Fin n → Bool
 
 /-- Pure reachable-subspace norm-bound substitution step (special case of `ApproxStep` with
 `D = 1`). -/
+@[nolint defsWithUnderscore]
 def ApproxNormStep (R : Set (Fin n → Bool))
     (C C' : Circuit n) (ε : ℝ) : Prop :=
   ∃ V W d : Circuit n, ∃ g : PlacedGate n, ∃ S : Set (Fin n → Bool),
@@ -322,6 +341,7 @@ theorem bounded_approx_composition_dist {M : Finset (Fin n)} {R : Set (Fin n →
 
 /-- The all-exact decomposed circuit `C₀^{ex}` obtained by replacing every gate `g` in `C` with
 a chosen exact decomposition `exactDecomp g`. -/
+@[nolint defsWithUnderscore]
 def allExact (C : Circuit n) (exactDecomp : PlacedGate n → Circuit n) : Circuit n :=
   C.flatMap exactDecomp
 
@@ -350,6 +370,7 @@ theorem allExact_obsEquiv {M : Finset (Fin n)} {R : Set (Fin n → Bool)}
 
 /-- A single verified substitution step `C → C'` replacing one gate `g` by a decomposition `d`
 that is admissible against a sound over-approximation `S ⊇ exactReachableBasis V R`. -/
+@[nolint defsWithUnderscore]
 def AdmissibleStep (M : Finset (Fin n)) (R : Set (Fin n → Bool)) (C C' : Circuit n) : Prop :=
   ∃ V W d : Circuit n, ∃ g : PlacedGate n, ∃ S : Set (Fin n → Bool),
     C = V ++ [g] ++ W ∧ C' = V ++ d ++ W ∧

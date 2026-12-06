@@ -77,20 +77,20 @@ $x$.
   - Example 2.7 (line 269): `furthernessNat_eq_zero_of_indiscrete`,
     `furtherness_eq_zero_of_indiscrete`, `furthernessNat_eq_one_of_discrete`,
     `furtherness_eq_one_of_discrete`, `isMetricDist_furtherness_of_discrete`.
-  - Theorem 2 & singleton openness (lines 290–293):
+  - Theorem 2.8 & singleton openness (lines 290–293):
     `mem_nhdsKer_singleton_iff_furthernessNat_eq_zero`,
     `nhdsKer_singleton_eq_setOf_furtherness_eq_zero`,
     `isOpen_singleton_iff_furtherness_ne_zero`.
-  - Remark (line 299): `nhdsKer_pair_eq_union`, `nhdsKer_eq_biUnion`.
-  - Lemma 2.8 (line 308): `NestedOpenSeq.step_eq_union`.
+  - Remark 2.9 (line 299): `nhdsKer_pair_eq_union`, `nhdsKer_eq_biUnion`.
+  - Lemma 2.10 (line 308): `NestedOpenSeq.step_eq_union`.
   - Open-superset chain observation (line 317): `exists_nestedOpenSeq_eq_of_isOpen`.
-  - Theorem 2.9 (line 320): `exists_nestedOpenSeq_eq_nhdsKer_pair`.
-  - Corollary (line 351): `nestedOpenSeq_eq_nhdsKer_pair_of_mem`.
-  - Theorem 2.11 (line 363): `furthernessNat_triangle`, `furtherness_triangle`.
+  - Theorem 2.11 (line 320): `exists_nestedOpenSeq_eq_nhdsKer_pair`.
+  - Corollary 2.12 (line 351): `nestedOpenSeq_eq_nhdsKer_pair_of_mem`.
+  - Theorem 2.13 (line 363): `furthernessNat_triangle`, `furtherness_triangle`.
   - Remark 2.14 (line 380): `isQuasiPseudometric_furtherness`, `isT0QuasiMetric_furtherness`.
-  - Remark 2.13 (line 389): `nhdsKer_singleton_ne_of_ne`.
-  - Remark 2.13' (line 394): `NestedOpenSeq.ncard_sdiff_eq_one_of_t0`.
-  - Corollary 2.14 (line 401): `furthernessNat_eq_ncard_sdiff_of_t0`,
+  - Remark 2.15 (line 389): `nhdsKer_singleton_ne_of_ne`.
+  - Remark 2.16 (line 394): `NestedOpenSeq.ncard_sdiff_eq_one_of_t0`.
+  - Corollary 2.17 (line 401): `furthernessNat_eq_ncard_sdiff_of_t0`,
     `furtherness_eq_ncard_sdiff_of_t0`.
 
 ## Formalization Notes
@@ -619,8 +619,10 @@ theorem exists_nestedOpenSeq_mem_furthernessNat [Finite X] (x y : X) :
 at step `k`. -/
 theorem exists_nestedOpenSeq_mem_of_furthernessNat_eq [Finite X] {x y : X} {k : ℕ}
     (hk : furthernessNat x y = k) :
-    ∃ (seq : NestedOpenSeq X x) (hkl : k < seq.len + 1), y ∈ seq.sets ⟨k, hkl⟩ :=
-  hk ▸ exists_nestedOpenSeq_mem_furthernessNat x y
+    ∃ (seq : NestedOpenSeq X x) (hkl : k < seq.len + 1), y ∈ seq.sets ⟨k, hkl⟩ := by
+  obtain ⟨seq, hkl, hy⟩ := exists_nestedOpenSeq_mem_furthernessNat x y
+  subst hk
+  exact ⟨seq, hkl, hy⟩
 
 /-- Characterization of `furthernessNat x y ≤ k` in terms of maximal nested open sequences. -/
 theorem furthernessNat_le_iff [Finite X] {x y : X} {k : ℕ} :

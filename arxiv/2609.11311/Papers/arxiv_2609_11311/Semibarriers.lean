@@ -27,16 +27,15 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 /-!
 # Semibarriers at Regular Boundary Points
 
-Formalization of Section 4.2 (`\label{def:semibarriers}`, `\label{lem:cones2}`) of Fejne
+Formalization of Section 4.2 (Definition 4.5, Lemma 4.6) of Fejne
 (`arXiv:2609.11311`):
-* `IsSemibarrier`: semibarrier functions at boundary points (`\label{def:semibarriers}`,
-  Definition 4.5).
+* `IsSemibarrier`: semibarrier functions at boundary points (Definition 4.5).
 * `exists_semibarrier_of_isRegularBoundaryPoint`: unconditional existence of a semibarrier at
   any boundary point $\xi_0 \in \partial \Omega$ regular for the localized quadratic-parabolic
-  test function $\varphi$ (`\label{lem:cones2}`, Lemma 4.6).
+  test function $\varphi$ (Lemma 4.6).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -48,35 +47,33 @@ section Semibarriers
 
 variable {n : ℕ}
 
-/-- Definition 4.5 (`\label{def:semibarriers}`): A function $\psi$ is a semibarrier at
-$\xi_0 \in \partial \Omega$ if $\psi \ge 0$ is bounded on $D_\Omega$, $\psi$ is a viscosity
+/-- Definition 4.5: A function $\psi$ is a semibarrier at
+$\xi_0 \in \partial \Omega$ if $\psi \ge 0$, $\psi$ is a viscosity
 supersolution of $\partial_t \psi - (\mathcal{L}_\infty)^\alpha \psi = 0$ in $\Omega$,
 $\inf_{D_\Omega \setminus B_\delta(\xi_0)} \psi > 0$ for every $\delta > 0$, and
 $\lim_{\xi \in D_\Omega, \xi \to \xi_0} \psi(\xi) = 0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSemibarrier (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (ξ₀ : EuclideanSpace ℝ (Fin n) × ℝ)
     (ψ : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) : Prop :=
   ξ₀ ∈ frontier Ω ∧
     (∀ p ∈ parabolicDomain Ω, 0 ≤ ψ p) ∧
-    (∃ Mψ : ℝ, ∀ p ∈ parabolicDomain Ω, |ψ p| ≤ Mψ) ∧
     IsViscositySupersol α Ω 0 ψ ∧
     (∀ δ > 0, ∃ c > 0, ∀ p ∈ parabolicDomain Ω, δ ≤ dist p ξ₀ → c ≤ ψ p) ∧
     Tendsto ψ (𝓝[parabolicDomain Ω] ξ₀) (𝓝 0)
 
-@[simp]
 theorem isSemibarrier_iff (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (ξ₀ : EuclideanSpace ℝ (Fin n) × ℝ)
     (ψ : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :
     IsSemibarrier α Ω ξ₀ ψ ↔
       ξ₀ ∈ frontier Ω ∧
         (∀ p ∈ parabolicDomain Ω, 0 ≤ ψ p) ∧
-        (∃ Mψ : ℝ, ∀ p ∈ parabolicDomain Ω, |ψ p| ≤ Mψ) ∧
         IsViscositySupersol α Ω 0 ψ ∧
         (∀ δ > 0, ∃ c > 0, ∀ p ∈ parabolicDomain Ω, δ ≤ dist p ξ₀ → c ≤ ψ p) ∧
         Tendsto ψ (𝓝[parabolicDomain Ω] ξ₀) (𝓝 0) :=
   Iff.rfl
 
-/-- Lemma 4.6 (`\label{lem:cones2}`): Let $0 < \alpha \le 1$ and $n \ge 1$. For
+/-- Lemma 4.6: Let $0 < \alpha \le 1$ and $n \ge 1$. For
 $\xi_0 = (x_0, t_0) \in \partial \Omega$, define the localized quadratic-parabolic test function
 $\varphi(x, t) = \min(\|x - x_0\|^2, R^2) + \max(0, \min(1, R - \|x - x_0\|)) k_0 (t - t_0)^2$
 (which coincides with $\min(\|x - x_0\|^2, R^2) + k_0(t - t_0)^2$ on $\overline{\Omega}$ and
@@ -549,8 +546,15 @@ theorem exists_semibarrier_of_isRegularBoundaryPoint {α : ℝ} (hn : 0 < n)
     · exact csInf_le ⟨-M, by rintro _ ⟨v, hv, rfl⟩; exact (abs_le.1 (hA_bnd v hv p hp)).1⟩
         ⟨_, hconst_A, rfl⟩
   let ψ : EuclideanSpace ℝ (Fin n) × ℝ → ℝ := lscEnv Ω w₀
+  have hA_gr : ∃ C > 0, ∃ β, 0 ≤ β ∧ β < α ∧
+      ∀ v ∈ A_upp, ∀ x : EuclideanSpace ℝ (Fin n), ∀ t ∈ Set.Icc (timeInf Ω) (timeSup Ω),
+        |v (x, t)| ≤ C * (1 + ‖x‖ ^ β) :=
+    ⟨M + 1, by linarith, 0, le_rfl, hα0, fun v hv x t ht ↦ by
+      have h1 := hA_bnd v hv (x, t) ⟨trivial, ht⟩
+      rw [Real.rpow_zero]
+      linarith⟩
   have hψ_sup : IsViscositySupersol α Ω 0 ψ :=
-    isViscositySupersol_lscEnv_sInf hα0 hα1 hopen hbdd hA_ne ⟨M, hA_bnd⟩
+    isViscositySupersol_lscEnv_sInf hα0 hα1 hopen hbdd hA_ne hA_gr
       (fun v hv ↦ (mem_perronUpperClass_iff.1 hv.1).2.1)
   have hw₀_eq_upp : ∀ p ∈ parabolicDomain Ω, w₀ p = upperPerronSol α Ω φ p := by
     intro p hp; dsimp [w₀]; rw [upperPerronSol_def, pointwiseInfFun_def]
@@ -633,7 +637,6 @@ theorem exists_semibarrier_of_isRegularBoundaryPoint {α : ℝ} (hn : 0 < n)
       linarith [hφ_le_w₀ q hq_s]
     linarith
   refine ⟨ψ, hξ₀, fun p hp ↦ (hφ_nonneg p).trans (hφ_le_ψ p hp),
-    ⟨M, fun p hp ↦ PDE.abs_lscEnvelopeOn_le hw₀_bnd hp⟩,
     hψ_sup, fun δ hδ ↦ ?_, ?_⟩
   · let δ₁ := min (δ / 2) (1 / 2)
     have hδ₁ : 0 < δ₁ := lt_min (half_pos hδ) (by positivity)

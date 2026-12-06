@@ -1,0 +1,40 @@
+✔ [9104/9160] Built Papers.arxiv_2610_39637.AdmissibleTranslates (9.3s)
+✔ [9106/9160] Built Papers.arxiv_2610_39637.LinearOrderedSumsets (15s)
+✔ [9108/9160] Built Papers.arxiv_2610_39637.DensityRamseySums (17s)
+✔ [9110/9160] Built Papers.arxiv_2610_39637.PolynomialSumsets (17s)
+✔ [9112/9160] Built Papers.arxiv_2610_39637.RandomSumsetsHierarchy (17s)
+✔ [9114/9160] Built Papers.arxiv_2610_39637.LowerBanachConstruction (22s)
+✔ [9116/9160] Built Papers.arxiv_2610_39637.RationalDoubleFolner (20s)
+✔ [9118/9160] Built Papers.arxiv_2610_39637.ThmKBasic (22s)
+✔ [9120/9160] Built Papers.arxiv_2610_39637.LogEquidistLemmas (27s)
+✖ [9122/9160] Building Papers.arxiv_2610_39637.LogScaleSumProduct (27s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_39637/LogScaleSumProduct.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_39637/LogScaleSumProduct.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_39637/LogScaleSumProduct.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_39637/LogScaleSumProduct.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_39637/LogScaleSumProduct.setup.json --json
+error: Papers/arxiv_2610_39637/LogScaleSumProduct.lean:32:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+✔ [9124/9160] Built Papers.arxiv_2610_39637.FractionalPowerWindow (27s)
+✔ [9126/9160] Built Papers.arxiv_2610_39637.BohrBeattyLiouville (28s)
+✔ [9128/9160] Built Papers.arxiv_2610_39637.RandomSumsetsMonotone (8.3s)
+✖ [9130/9160] Building Papers.arxiv_2610_39637.AdmissibleExamples (20s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_39637/AdmissibleExamples.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_39637/AdmissibleExamples.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_39637/AdmissibleExamples.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_39637/AdmissibleExamples.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_39637/AdmissibleExamples.setup.json --json
+error: Papers/arxiv_2610_39637/AdmissibleExamples.lean:80:86: unsolved goals
+x : ℤ
+⊢ x ∈ AddCommGroup.twoSubgroup ℤ ↔ ∃ y, y + y = x
+✔ [9132/9160] Built Papers.arxiv_2610_39637.LowerBanachThresholds (11s)
+✔ [9134/9160] Built Papers.arxiv_2610_39637.RandomSumsetsAnalytic (5.6s)
+✔ [9136/9160] Built Papers.arxiv_2610_39637.ThmKHaarDisint (11s)
+✔ [9138/9160] Built Papers.arxiv_2610_39637.RandomSumsetsNonBorel (5.4s)
+✔ [9140/9160] Built Papers.arxiv_2610_39637.LogEquidistKR (16s)
+✔ [9142/9160] Built Papers.arxiv_2610_39637.ThmKRelativeProduct (8.7s)
+✔ [9144/9160] Built Papers.arxiv_2610_39637.FractionalPowerMoment (19s)
+✔ [9146/9160] Built Papers.arxiv_2610_39637.LogEquidistDrift (4.0s)
+✔ [9148/9160] Built Papers.arxiv_2610_39637.ThmKFactor (5.0s)
+✔ [9150/9160] Built Papers.arxiv_2610_39637.ThmKPairsA (14s)
+✔ [9152/9160] Built Papers.arxiv_2610_39637.ThmKPairsB (5.7s)
+✔ [9154/9160] Built Papers.arxiv_2610_39637.ThmKSupport (7.7s)
+✔ [9156/9160] Built Papers.arxiv_2610_39637.ThmKCriterion (5.9s)
+✔ [9158/9160] Built Papers.arxiv_2610_39637.ThmKMain (4.6s)
+Some required targets logged failures:
+- Papers.arxiv_2610_39637.LogScaleSumProduct
+- Papers.arxiv_2610_39637.AdmissibleExamples
+error: build failed

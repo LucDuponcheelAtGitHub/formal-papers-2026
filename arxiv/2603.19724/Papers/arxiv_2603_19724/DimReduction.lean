@@ -216,19 +216,18 @@ theorem mul_halfSpaceDistF_le {z₁ z₂ γ' : ℝ} (hz₁ : 0 < z₁) (hz₂ : 
 
 /-- Lift a Euclidean map `f : ℝ^m → ℝ^k` to `HyperbolicHalfSpace m → HyperbolicHalfSpace k`
 by keeping the positive height coordinate unchanged: `g(z, x) = (z, f(x))` (`main.tex:586`). -/
+@[nolint defsWithUnderscore]
 def liftHorizMap {m k : ℕ} (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin k))
     (p : HyperbolicHalfSpace m) : HyperbolicHalfSpace k :=
   ⟨p.height, f p.horiz, p.height_pos⟩
 
 @[simp]
 lemma liftHorizMap_height {m k : ℕ} (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin k))
-    (p : HyperbolicHalfSpace m) : (liftHorizMap f p).height = p.height := by
-  rw [liftHorizMap]
+    (p : HyperbolicHalfSpace m) : (liftHorizMap f p).height = p.height := by rfl
 
 @[simp]
 lemma liftHorizMap_horiz {m k : ℕ} (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin k))
-    (p : HyperbolicHalfSpace m) : (liftHorizMap f p).horiz = f p.horiz := by
-  rw [liftHorizMap]
+    (p : HyperbolicHalfSpace m) : (liftHorizMap f p).horiz = f p.horiz := by rfl
 
 /-- **Theorem `thm:JLproof` (`main.tex:585-588`)**:
 Given points `P` in `ℍ^{m+1}` and a Euclidean map `f : ℝ^m → ℝ^k` preserving pairwise horizontal
@@ -296,6 +295,29 @@ theorem not_hasStretchBounds_liftHorizMap_two_smul :
         liftHorizMap (fun x : EuclideanSpace ℝ (Fin 1) => (2 : ℝ) • x) q = q := by
       constructor <;> (ext <;> simp [liftHorizMap, p, q])
     rw [hfix.1, hfix.2] at hlo
+    have hpos : 0 < dist p q := dist_pos.mpr fun heq => by
+      have hht := congrArg HyperbolicHalfSpace.height heq
+      norm_num [p, q] at hht
+    linarith
+
+/-- Sharpness witness for Theorem `thm:hyperbolic-dr`: the condition `1 ≤ β` from
+Theorem `thm:JLproof` (`main.tex:585-588`) is also necessary, because scaling Euclidean space by
+`1 / 2` has stretch `(1 / 2, 1 / 2)` but fails upper stretch `1 / 2` on vertical hyperbolic pairs
+`(1, 0)` and `(2, 0)`. -/
+theorem not_hasStretchBounds_liftHorizMap_half_smul :
+    HasStretchBounds (fun x : EuclideanSpace ℝ (Fin 1) => (1 / 2 : ℝ) • x) (1 / 2) (1 / 2) ∧
+    ¬ HasStretchBounds
+      (liftHorizMap (fun x : EuclideanSpace ℝ (Fin 1) => (1 / 2 : ℝ) • x)) (1 / 2) (1 / 2) := by
+  refine ⟨⟨by norm_num, by norm_num, fun u v => ?_, fun u v => ?_⟩, fun h => ?_⟩
+  · rw [dist_eq_norm, dist_eq_norm, ← smul_sub, norm_smul, Real.norm_of_nonneg (by norm_num)]
+  · rw [dist_eq_norm, dist_eq_norm, ← smul_sub, norm_smul, Real.norm_of_nonneg (by norm_num)]
+  · let p : HyperbolicHalfSpace 1 := ⟨1, 0, one_pos⟩
+    let q : HyperbolicHalfSpace 1 := ⟨2, 0, two_pos⟩
+    have hhi := h.upper p q
+    have hfix : liftHorizMap (fun x : EuclideanSpace ℝ (Fin 1) => (1 / 2 : ℝ) • x) p = p ∧
+        liftHorizMap (fun x : EuclideanSpace ℝ (Fin 1) => (1 / 2 : ℝ) • x) q = q := by
+      constructor <;> (ext <;> simp [liftHorizMap, p, q])
+    rw [hfix.1, hfix.2] at hhi
     have hpos : 0 < dist p q := dist_pos.mpr fun heq => by
       have hht := congrArg HyperbolicHalfSpace.height heq
       norm_num [p, q] at hht

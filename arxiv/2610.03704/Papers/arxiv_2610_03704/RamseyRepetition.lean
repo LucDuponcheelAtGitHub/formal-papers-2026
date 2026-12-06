@@ -48,12 +48,12 @@ by a finite nonempty induced vertex-Ramsey witness.
 ## Source correspondence
 
 - `Vertex-Ramsey-ArXiv-v1.tex` (`arXiv:2610.03704v1`):
-  - Section 2, Lemma `\label{repetition}` (lines 174–195):
+  - Section 2, Lemma 2.1 (lines 174–195):
     `componentCompleteJoin`, `indepNum_componentCompleteJoin_lt_indepNum`,
     `hasRamseyRepetitionProperty_of_connected`, `connected_of_hasRamseyRepetitionProperty`,
     `hasRamseyRepetitionProperty_iff_connected`.
-  - Section 3 (`\label{proof-main}`, line 212): connected/disconnected reduction via Lemma
-    `\label{repetition}` (`exists_fin_inducedVertexRamsey_ne_of_connected_xor`,
+  - Section 3 (line 212): connected/disconnected reduction via Lemma 2.1
+    (`exists_fin_inducedVertexRamsey_ne_of_connected_xor`,
     `inducedVertexRamseyClass_ne_of_connected_xor`).
 
 ## Formalization Notes
@@ -80,6 +80,7 @@ variable {W : Type*}
 vertices in `Σ C : H.ConnectedComponent, C` are adjacent if and only if they lie in the same
 connected component with `H.Adj x.2.1 y.2.1`, or they lie in distinct connected components
 (`x.1 ≠ y.1`). -/
+@[nolint defsWithUnderscore]
 def componentCompleteJoin (H : SimpleGraph W) :
     SimpleGraph (Σ C : H.ConnectedComponent, C) where
   Adj x y := (x.1 = y.1 ∧ H.Adj x.2.1 y.2.1) ∨ x.1 ≠ y.1

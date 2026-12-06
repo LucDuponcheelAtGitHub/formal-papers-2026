@@ -24,10 +24,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 /-!
-# Proposition 4.1 and Theorem 4.1 Continuous-Forcing Counterexamples (`arXiv:2605.19992v1`)
+# Proposition 4.2 and Theorem 4.1 Continuous-Forcing Counterexamples (`arXiv:2605.19992v1`)
 
 Formalizes the counterexamples refuting the literal classical well-posedness claims of Proposition
-4.1 (`MAS_arxive_0515.tex:697`) and Theorem 4.1 (`:622`) under the paper's standing forcing
+4.2 (`MAS_arxive_0515.tex:697`) and Theorem 4.1 (`:622`) under the paper's standing forcing
 regularity $f \in C(\overline{Q}_\infty)$ (`:470`), both for pointwise $C^{2,1}$ solutions and
 for $C(\mathbb{R}_{\ge 0}; H^2(0, 1)) \cap C^1(\mathbb{R}_{\ge 0}; L^2(0, 1))$ solutions
 (`prop_4_1_continuous_forcing_counterexample`, `theorem_4_1_continuous_forcing_counterexample`),
@@ -53,7 +53,7 @@ private lemma integral_mul_eq_scalarL2_inner_wpe {f g : ℝ → ℝ} {u v : Scal
   exact integral_congr_ae <| hf.mp <| hg.mono fun _ hgt hft ↦ by
     simp [hft, hgt, RCLike.inner_apply, mul_comm]
 
-/-! ### Section 1: Proposition 4.1 and Theorem 4.1 $C(\overline{Q}_\infty)$ disproofs -/
+/-! ### Section 1: Proposition 4.2 and Theorem 4.1 $C(\overline{Q}_\infty)$ disproofs -/
 
 private lemma orthonormal_erratum3Modes1 :
     Orthonormal ℝ (fun k ↦ toScalarL2 (drMode 1 zero_lt_one (erratum3Subseq k))) := by
@@ -194,7 +194,8 @@ private lemma erratum3_bessel_contradiction
             ae_restrict_mem measurableSet_Ioo] with x ha hb hc h0 h1 hf hp hx
           simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at ha hb hc
           rw [ha, hb, hc, h0, h1, hf, hp]; linarith [hsum_q x (Ioo_subset_Icc_self hx) s hs_icc]
-        change ⟪e k, toScalarL2 _ + toScalarL2 _⟫_ℝ = _
+        change ⟪e k, (toStateSpaceL2 _) 0 + (toStateSpaceL2 _) 1⟫_ℝ = _
+        simp only [toStateSpaceL2_apply]
         conv_lhs => rw [real_inner_comm]
         rw [hsum_L2, inner_add_left, inner_smul_left, conj_trivial,
           inner_erratum3Forcing_drMode1, ← integral_mul_eq_scalarL2_inner_wpe (toScalarL2_ae_eq
@@ -324,7 +325,7 @@ private lemma erratum3_bessel_contradiction
   exact absurd (hgoal_bound K) (not_le_of_gt hK)
 
 /-- Counterexample refuting the literal classical $C([0, \infty); D(\mathcal{A})) \cap
-C^1((0, \infty); X)$ solvability claim of Proposition 4.1 (`MAS_arxive_0515.tex:697`) under the
+C^1((0, \infty); X)$ solvability claim of Proposition 4.2 (`MAS_arxive_0515.tex:697`) under the
 paper's standing assumption $f \in C(\overline{Q}_\infty)$. -/
 theorem prop_4_1_continuous_forcing_counterexample :
     (¬ ∃ Φ : ℝ → StateSpaceL2 2, Φ 0 = 0 ∧ ContinuousOn Φ (Ici 0) ∧
@@ -373,8 +374,12 @@ private lemma hasDerivWithinAt_toScalarL2_wpe {u : ℝ → ℝ → ℝ} (hu : Is
       (hb : b ∈ Icc (0 : ℝ) 1) (hd : ∀ r ∈ Ioo a b, |r - t| < δ) :
       |(b - a)⁻¹ * (u x b - u x a) - partialT u x t| ≤ ε / 2 := by
     obtain ⟨ξ, hξ, hξeq⟩ := exists_hasDerivAt_eq_slope (fun r ↦ u x r) (partialT u x) hab
-      (hu.differentiable_t x).continuous.continuousOn
-      fun r _ ↦ by rw [partialT_def]; exact (hu.differentiable_t x r).hasDerivAt
+      (hu.differentiable_t x hx |>.continuousOn.mono fun _ hr ↦ ha.1.trans hr.1)
+      fun r hr ↦ by
+        have hnhds : Ici (0 : ℝ) ∈ 𝓝 r := Ici_mem_nhds (ha.1.trans_lt hr.1)
+        rw [partialT_def]
+        exact (hu.differentiable_t x hx r (ha.1.trans hr.1.le)).hasDerivWithinAt.hasDerivAt
+          hnhds
     rw [← div_eq_inv_mul, ← hξeq]
     refine (huc_bd (x, ξ) ⟨hx, ha.1.trans hξ.1.le, hξ.2.le.trans hb.2⟩ (x, t) ⟨hx, ht⟩ ?_).le
     rw [Prod.dist_eq, max_eq_right (by rw [dist_self]; exact dist_nonneg)]
@@ -422,41 +427,58 @@ theorem contradiction_of_isLiftedTrackingSolution
     rw [toStateSpaceL2_apply, PiLp.zero_apply, h1, h2, hlift.ic i x (Ioo_subset_Icc_self hx)]; rfl
   have hΦ_d : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt ΦL2
       (toStateSpaceL2 (fun i x ↦ partialT (Φ i) x t)) (Icc 0 1) t := fun t ht ↦
-    ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 2 ↦
+    (((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 2 ↦
       ScalarL2)).symm.toContinuousLinearMap.hasFDerivAt.comp_hasDerivWithinAt t
-      (hasDerivWithinAt_pi.2 fun i ↦ hasDerivWithinAt_toScalarL2_wpe (hlift.regularity i) ht))
+      (hasDerivWithinAt_pi.2 fun i ↦ hasDerivWithinAt_toScalarL2_wpe (hlift.regularity i) ht)
+      ).congr_of_eventuallyEq
+      (Eventually.of_forall fun _ ↦ PiLp.ext fun i ↦ by rw [toStateSpaceL2_apply]; rfl)
+      (PiLp.ext fun i ↦ by rw [toStateSpaceL2_apply]; rfl)).congr_deriv
+      (PiLp.ext fun i ↦ by rw [toStateSpaceL2_apply]; rfl)
   refine erratum3_bessel_contradiction hΦ0 (fun t ht ↦ (hΦ_d t ht).continuousWithinAt)
     hq_cont hb₀ hb₁ hb₂ hsum_q fun t ht ↦ ?_
   have hdom : InOperatorDomain erratum3Params (fun i x ↦ Φ i x t) :=
-    ⟨fun i ↦ (hlift.regularity i).differentiable_x t,
-     fun i ↦ (hlift.regularity i).differentiable_xx t,
-     fun i ↦ continuousOn_partialXX_slice_wpe (hlift.regularity i) ht.1.le,
-     fun i ↦ hlift.bc_left i t ht.1, fun i ↦ hlift.bc_right i t ht.1⟩
+    ⟨fun i ↦ (hlift.regularity i).differentiable_x t ht.1.le,
+     fun i ↦ ((hlift.regularity i).differentiable_xx t ht.1.le).congr fun _ _ ↦
+       (partialX_def _ _ _).symm,
+     fun i ↦ by
+       simpa only [partialXX_def, partialX_def] using
+         continuousOn_partialXX_slice_wpe (hlift.regularity i) ht.1.le,
+     fun i ↦ hlift.bc_left i t ht.1,
+     fun i ↦ by simpa only [partialX_def] using hlift.bc_right i t ht.1⟩
   refine ⟨hdom.mem_opAL2_domain erratum3Params, ?_⟩
   have heq_rhs : opAL2 erratum3Params ⟨ΦL2 t, hdom.mem_opAL2_domain erratum3Params⟩ +
       toStateSpaceL2 (fun i x ↦ erratum3Forcing x t + quadTerm i x t) =
       toStateSpaceL2 (fun i x ↦ partialT (Φ i) x t) := by
     rw [hdom.opAL2_apply_eq erratum3Params]; refine PiLp.ext fun i ↦ Lp.ext ?_
-    have hA_c : ContinuousOn (operatorA erratum3Params (fun j x ↦ Φ j x t) i) (Icc 0 1) := by
-      rw [show operatorA erratum3Params (fun j x ↦ Φ j x t) i = fun x ↦
-        erratum3Params.α * partialXX (Φ i) x t - erratum3Params.lam * Φ i x t from
-        funext fun x ↦ operatorA_def erratum3Params _ i x]
-      exact ((continuousOn_partialXX_slice_wpe (hlift.regularity i) ht.1.le).const_mul _).fun_sub
+    have hA_c : ContinuousOn
+        (fun x ↦ erratum3Params.α * partialXX (Φ i) x t - erratum3Params.lam * Φ i x t)
+        (Icc 0 1) :=
+      ((continuousOn_partialXX_slice_wpe (hlift.regularity i) ht.1.le).const_mul _).fun_sub
         (((hlift.regularity i).continuousOn_slice ht.1.le).const_mul _)
+    have hpxx {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
+        deriv (deriv (fun y ↦ Φ i y t)) x = partialXX (Φ i) x t := by
+      have hev : deriv (fun y ↦ Φ i y t) =ᶠ[𝓝 x] fun y ↦ partialX (Φ i) y t := by
+        filter_upwards [Ioo_mem_nhds hx.1 hx.2] with y hy
+        rw [partialX_def]; exact (derivWithin_of_mem_nhds (Icc_mem_nhds hy.1 hy.2)).symm
+      rw [partialXX_def, derivWithin_of_mem_nhds (Icc_mem_nhds hx.1 hx.2), ← hev.deriv_eq]
+    have hA_eq : toScalarL2 (operatorA erratum3Params (fun j x ↦ Φ j x t) i) =
+        toScalarL2
+          (fun x ↦ erratum3Params.α * partialXX (Φ i) x t - erratum3Params.lam * Φ i x t) :=
+      toScalarL2_eq_of_eqOn_Ioo_right hA_c fun x hx ↦ by rw [operatorA_def, hpxx hx]
     have hg_c : ContinuousOn (fun x ↦ erratum3Forcing x t + quadTerm i x t) (Icc 0 1) :=
       (erratum3Forcing_continuous.comp (continuous_id.prodMk continuous_const)).continuousOn.fun_add
         (hq_cont i t (Ioc_subset_Icc_self ht))
-    rw [PiLp.add_apply, toStateSpaceL2_apply, toStateSpaceL2_apply, toStateSpaceL2_apply]
+    rw [PiLp.add_apply, toStateSpaceL2_apply, toStateSpaceL2_apply, toStateSpaceL2_apply, hA_eq]
     filter_upwards [Lp.coeFn_add (toScalarL2 _) (toScalarL2 _), toScalarL2_ae_eq hA_c,
       toScalarL2_ae_eq hg_c, toScalarL2_ae_eq (continuousOn_partialT_slice_wpe (hlift.regularity i)
         ht.1.le), ae_restrict_mem measurableSet_Ioo] with x hsum h1 h2 h3 hx
-    rw [hsum, Pi.add_apply, h1, h2, h3, operatorA_def, ← partialXX_def, ← hF i x t,
-      ← hlift.pde i x hx t ht.1]
+    rw [hsum, Pi.add_apply, h1, h2, h3, ← hF i x t, ← hlift.pde i x hx t ht.1]
   rw [heq_rhs]; exact hΦ_d t (Ioc_subset_Icc_self ht)
 
 theorem continuousOn_deriv_zero_wpe (i : Fin 2) :
-    ContinuousOn (deriv ((0 : Fin 2 → ℝ → ℝ) i)) (Ici 0) := by
-  rw [show deriv ((0 : Fin 2 → ℝ → ℝ) i) = fun _ ↦ 0 from funext fun _ ↦ deriv_const _ 0]
+    ContinuousOn (derivWithin ((0 : Fin 2 → ℝ → ℝ) i) (Ici 0)) (Ici 0) := by
+  rw [show derivWithin ((0 : Fin 2 → ℝ → ℝ) i) (Ici 0) = fun _ ↦ 0 from
+    funext fun _ ↦ by simp]
   exact continuousOn_const
 
 theorem erratum3_lift_of_tracking {uTilde qHat : Fin 2 → ℝ → ℝ → ℝ}
@@ -467,8 +489,10 @@ theorem erratum3_lift_of_tracking {uTilde qHat : Fin 2 → ℝ → ℝ → ℝ}
       (trackingLiftedF erratum3Params qHat (fun _ ↦ erratum3Forcing) 0 0 0)
       (trackingLiftedInit erratum3Params uTilde₀ 0 0 0 qHat) :=
   ((trackingLiftedPhi_iff_isTrackingErrorSolution erratum3Params (fun _ ↦ continuousOn_const)
-    (fun _ ↦ continuousOn_const) (fun _ ↦ continuousOn_const) (fun _ ↦ differentiable_const 0)
-    (fun _ ↦ differentiable_const 0) (fun _ ↦ differentiable_const 0)
+    (fun _ ↦ continuousOn_const) (fun _ ↦ continuousOn_const)
+    (fun _ ↦ (differentiable_const 0).differentiableOn)
+    (fun _ ↦ (differentiable_const 0).differentiableOn)
+    (fun _ ↦ (differentiable_const 0).differentiableOn)
     continuousOn_deriv_zero_wpe continuousOn_deriv_zero_wpe continuousOn_deriv_zero_wpe
     hqHat_reg).mp hsol).1
 
@@ -479,7 +503,7 @@ C^1(\mathbb{R}_{\ge 0}; L^2(0, 1))$ solutions. -/
 theorem theorem_4_1_continuous_forcing_counterexample :
     (¬ ∃ uTilde : Fin 2 → ℝ → ℝ → ℝ,
       IsTrackingErrorSolution erratum3Params uTilde 0 (fun _ ↦ erratum3Forcing) 0 0 0 0) ∧
-    (¬ ∃ uTilde : Fin 2 → ℝ → SobolevH2_01,
+    (¬ ∃ uTilde : Fin 2 → ℝ → SobolevH201,
       IsH2TrackingErrorSolution erratum3Params uTilde 0
         (fun _ t ↦ toScalarL2 (fun x ↦ erratum3Forcing x t)) 0 0 0 0) := by
   refine ⟨?_, ?_⟩
@@ -496,7 +520,7 @@ theorem theorem_4_1_continuous_forcing_counterexample :
       (fun _ _ _ ↦ continuousOn_const) (fun i x t ↦ by
         rw [trackingLiftedF_def, show trackingLiftH erratum3Params 0 0 0 0 i = fun _ _ ↦ 0 from
           funext fun _ ↦ funext fun _ ↦ by simp [trackingLiftH_def, trackingBoundaryQ_def],
-          partialXX_def, partialT_def]; simp)
+          partialXX_def, partialT_def]; simp_rw [partialX_def]; simp)
       (b₀ := 0) (b₁ := 0) (b₂ := 0) continuousOn_const continuousOn_const continuousOn_const
       fun _ _ _ _ ↦ by simp
   · rintro ⟨uTilde, hsol⟩
@@ -516,7 +540,7 @@ theorem theorem_4_1_continuous_forcing_counterexample :
       rw [trackingLiftedFL2_def, PiLp.toLp_apply, hH i t, htd i t, map_zero, map_zero, smul_zero,
         smul_zero, sub_zero, sub_zero, add_zero, toStateSpaceL2_apply]
     have hinit_eq : (WithLp.toLp 2 fun i ↦
-        valH2L ((0 : Fin 2 → SobolevH2_01) i - trackingLiftH2 erratum3Params 0 0 0 0 i 0)) = 0 :=
+        valH2L ((0 : Fin 2 → SobolevH201) i - trackingLiftH2 erratum3Params 0 0 0 0 i 0)) = 0 :=
       PiLp.ext fun i ↦ by rw [PiLp.toLp_apply, hH i 0, sub_zero, Pi.zero_apply, map_zero,
         PiLp.zero_apply]
     rw [hF_eq, hinit_eq] at hcls

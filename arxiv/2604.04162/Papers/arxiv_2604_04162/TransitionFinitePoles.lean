@@ -40,7 +40,7 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
 ## Source correspondence
 
 - `Revised_Laplace_ghosts.tex`:
-  - Lemma `\label{lem:transitionforfinite}` (L339–417), equation `\eqref{eq:transitionformula}`
+  - Lemma 3.4 (L339–417), Eq. (10)
     (L344–346): `finitePoleKer`, `residue_sub_one_cexp_mul_div_of_laurent`,
     `hasDerivAt_residue_cexp_mul_div_of_laurent`, `lem_transitionforfinite_primitive`,
     `lem_transitionforfinite_ae`, `lem_transitionforfinite_of_continuousAt`,
@@ -48,12 +48,11 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
 
 ## Source notes
 
-In `Revised_Laplace_ghosts.tex` (`arXiv:2604.04162v2`, L339–417), equation
-`\eqref{eq:transitionformula}` at L345 reads `e^{i p_n t}`, whereas `\eqref{eq_finite_transition}`
-at L367 divides by `(i p_n)^{m+1}` (invalid at `p_n = 0`), L411–414 omits the `e^{i t p_n}` factor
-in the final equality of `\eqref{eq:differentiationofresidues}`, and for locally integrable
-`(f_l, f_r)` the identity holds almost everywhere and at every continuity point of `f_r - f_l`.
-The formalized statements incorporate these standard corrections.
+In `Revised_Laplace_ghosts.tex` (`arXiv:2604.04162v2`, L339–417), Eq. (10) at L345 reads
+`e^{i p_n t}`, whereas the unnumbered display at L360–372 (L367) divides by `(i p_n)^{m+1}`
+(invalid at `p_n = 0`), L411–414 omits the `e^{i t p_n}` factor in the final equality of Eq. (12),
+and for locally integrable `(f_l, f_r)` the identity holds almost everywhere and at every
+continuity point of `f_r - f_l`. The formalized statements incorporate these standard corrections.
 -/
 
 public section

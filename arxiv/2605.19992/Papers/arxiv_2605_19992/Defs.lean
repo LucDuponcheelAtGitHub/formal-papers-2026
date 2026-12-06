@@ -55,8 +55,7 @@ with observable and unobservable disturbances* (`arXiv:2605.19992v1`):
 ## Source correspondence
 
 * `MAS_arxive_0515.tex`, Section 1 (Notation, lines 217–234),
-  Section 2 (`\label{Sec. II}`, lines 236–265), and Section 3 (`\label{Sec. III}`, lines
-  509–584).
+  Section 2 (lines 236–265), and Section 3 (lines 509–584).
 
 ## Formalization Notes
 
@@ -64,7 +63,7 @@ None in this module (see `Papers.arxiv_2605_19992.ExamplesAndErrata` and
 `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -75,22 +74,22 @@ namespace Papers.arxiv_2605_19992
 /-! ### Section 1: Space-time domains and continuous max-norms -/
 
 /-- The open spatial-temporal cylinder $Q_\tau := (0, 1) \times (0, \tau)$ for $\tau > 0$. -/
-def qTau (τ : ℝ) : Set (ℝ × ℝ) := Ioo 0 1 ×ˢ Ioo 0 τ
+@[expose] def qTau (τ : ℝ) : Set (ℝ × ℝ) := Ioo 0 1 ×ˢ Ioo 0 τ
 
 /-- The closed spatial-temporal cylinder $\overline{Q}_\tau := [0, 1] \times [0, \tau]$. -/
-def qBarTau (τ : ℝ) : Set (ℝ × ℝ) := Icc 0 1 ×ˢ Icc 0 τ
+@[expose] def qBarTau (τ : ℝ) : Set (ℝ × ℝ) := Icc 0 1 ×ˢ Icc 0 τ
 
 /-- The open semi-infinite spatial-temporal cylinder $Q_\infty := (0, 1) \times (0, \infty)$. -/
-def qInfty : Set (ℝ × ℝ) := Ioo 0 1 ×ˢ Ioi 0
+@[expose] def qInfty : Set (ℝ × ℝ) := Ioo 0 1 ×ˢ Ioi 0
 
 /-- The closed semi-infinite spatial-temporal cylinder
 $\overline{Q}_\infty := [0, 1] \times [0, \infty)$. -/
-def qBarInfty : Set (ℝ × ℝ) := Icc 0 1 ×ˢ Ici 0
+@[expose] def qBarInfty : Set (ℝ × ℝ) := Icc 0 1 ×ˢ Ici 0
 
-theorem qTau_def (τ : ℝ) : qTau τ = Ioo 0 1 ×ˢ Ioo 0 τ := rfl
-theorem qBarTau_def (τ : ℝ) : qBarTau τ = Icc 0 1 ×ˢ Icc 0 τ := rfl
-theorem qInfty_def : qInfty = Ioo 0 1 ×ˢ Ioi 0 := rfl
-theorem qBarInfty_def : qBarInfty = Icc 0 1 ×ˢ Ici 0 := rfl
+theorem qTau_def (τ : ℝ) : qTau τ = Ioo 0 1 ×ˢ Ioo 0 τ := by unfold qTau; rfl
+theorem qBarTau_def (τ : ℝ) : qBarTau τ = Icc 0 1 ×ˢ Icc 0 τ := by unfold qBarTau; rfl
+theorem qInfty_def : qInfty = Ioo 0 1 ×ˢ Ioi 0 := by unfold qInfty; rfl
+theorem qBarInfty_def : qBarInfty = Icc 0 1 ×ˢ Ici 0 := by unfold qBarInfty; rfl
 
 /-- The maximum norm $\|h\|_{C([0,1])} := \sup_{x \in [0, 1]} |h(x)|$ on $[0, 1]$. -/
 def normC01 (h : ℝ → ℝ) : ℝ := sSup ((fun x ↦ |h x|) '' Icc (0 : ℝ) 1)
@@ -102,11 +101,12 @@ def normC0T (T : ℝ) (d : ℝ → ℝ) : ℝ := sSup ((fun s ↦ |d s|) '' Icc 
 on $\overline{Q}_T = [0, 1] \times [0, T]$. -/
 def normCQt (T : ℝ) (f : ℝ → ℝ → ℝ) : ℝ := sSup ((fun p : ℝ × ℝ ↦ |f p.1 p.2|) '' qBarTau T)
 
-theorem normC01_def (h : ℝ → ℝ) : normC01 h = sSup ((fun x ↦ |h x|) '' Icc (0 : ℝ) 1) := rfl
+theorem normC01_def (h : ℝ → ℝ) : normC01 h = sSup ((fun x ↦ |h x|) '' Icc (0 : ℝ) 1) := by
+  unfold normC01; rfl
 theorem normC0T_def (T : ℝ) (d : ℝ → ℝ) :
-    normC0T T d = sSup ((fun s ↦ |d s|) '' Icc (0 : ℝ) T) := rfl
+    normC0T T d = sSup ((fun s ↦ |d s|) '' Icc (0 : ℝ) T) := by unfold normC0T; rfl
 theorem normCQt_def (T : ℝ) (f : ℝ → ℝ → ℝ) :
-    normCQt T f = sSup ((fun p : ℝ × ℝ ↦ |f p.1 p.2|) '' qBarTau T) := rfl
+    normCQt T f = sSup ((fun p : ℝ × ℝ ↦ |f p.1 p.2|) '' qBarTau T) := by unfold normCQt; rfl
 
 @[simp] theorem normC01_nonneg (h : ℝ → ℝ) : 0 ≤ normC01 h := by
   apply Real.sSup_nonneg; rintro _ ⟨x, _, rfl⟩; exact abs_nonneg (h x)
@@ -255,7 +255,7 @@ theorem normCQt_le {T : ℝ} (hT : 0 ≤ T) {f : ℝ → ℝ → ℝ} {M : ℝ}
   simp only [normCQt, abs_neg]
 
 /-- Monotonicity of $\|f\|_{C(\overline{Q}_t)}$ with respect to the time horizon $0 \le t \le T$
-(Equation (30) in the source paper). -/
+(Equation (48) in the source paper). -/
 theorem normCQt_mono {t T : ℝ} (ht : 0 ≤ t) (htT : t ≤ T) {f : ℝ → ℝ → ℝ}
     (hf : ContinuousOn (Function.uncurry f) (qBarTau T)) :
     normCQt t f ≤ normCQt T f :=
@@ -294,13 +294,14 @@ def shiftAgent {N : ℕ} [NeZero N] (i : Fin N) (m : ℕ) : Fin N :=
   ⟨(i.val + N * (m + 1) - m) % N, Nat.mod_lt _ (NeZero.pos N)⟩
 
 theorem prevAgent_def {N : ℕ} [NeZero N] (i : Fin N) :
-    prevAgent i = ⟨(i.val + N - 1) % N, Nat.mod_lt _ (NeZero.pos N)⟩ := rfl
+    prevAgent i = ⟨(i.val + N - 1) % N, Nat.mod_lt _ (NeZero.pos N)⟩ := by unfold prevAgent; rfl
 
 theorem nextAgent_def {N : ℕ} [NeZero N] (i : Fin N) :
-    nextAgent i = ⟨(i.val + 1) % N, Nat.mod_lt _ (NeZero.pos N)⟩ := rfl
+    nextAgent i = ⟨(i.val + 1) % N, Nat.mod_lt _ (NeZero.pos N)⟩ := by unfold nextAgent; rfl
 
 theorem shiftAgent_def {N : ℕ} [NeZero N] (i : Fin N) (m : ℕ) :
-    shiftAgent i m = ⟨(i.val + N * (m + 1) - m) % N, Nat.mod_lt _ (NeZero.pos N)⟩ := rfl
+    shiftAgent i m = ⟨(i.val + N * (m + 1) - m) % N, Nat.mod_lt _ (NeZero.pos N)⟩ := by
+  unfold shiftAgent; rfl
 
 @[simp] theorem shiftAgent_zero {N : ℕ} [NeZero N] (i : Fin N) : shiftAgent i 0 = i := by
   ext; simp [shiftAgent, Nat.mod_eq_of_lt i.isLt]
@@ -396,7 +397,7 @@ variable {N : ℕ} (P : MASParams N)
 Theorem 3.2. -/
 def calN : ℝ := (∏ i : Fin N, P.k i) / |P.l| ^ N
 
-theorem calN_def : P.calN = (∏ i : Fin N, P.k i) / |P.l| ^ N := rfl
+theorem calN_def : P.calN = (∏ i : Fin N, P.k i) / |P.l| ^ N := by unfold calN; rfl
 
 theorem calN_eq_div_pow : P.calN = (∏ i : Fin N, P.k i) / P.l ^ N := by
   rw [calN, abs_of_pos P.l_pos]
@@ -466,13 +467,14 @@ theorem one_sub_calN_pos : 0 < 1 - P.calN :=
 
 /-- The $N$-step cyclic gain sum $\mathcal{M}_i^{\mathrm{cyc}} :=
 \sum_{m=0}^{N-1} \frac{\prod_{r=0}^{m-1} k_{i-r}}{l^m}$ arising from $N$ steps of cyclic
-substitution in Equation (33). -/
+substitution in Equation (51). -/
 def calMCyclic (i : Fin N) : ℝ :=
   ∑ m ∈ Finset.range N, (∏ r ∈ Finset.range m, P.k (shiftAgent i r)) / P.l ^ m
 
 theorem calMCyclic_def (i : Fin N) :
     P.calMCyclic i =
-      ∑ m ∈ Finset.range N, (∏ r ∈ Finset.range m, P.k (shiftAgent i r)) / P.l ^ m := rfl
+      ∑ m ∈ Finset.range N, (∏ r ∈ Finset.range m, P.k (shiftAgent i r)) / P.l ^ m := by
+  unfold calMCyclic; rfl
 
 /-- The split-sum gain constant
 $\mathcal{M}_i := 1 + \sum_{m=1}^{i} \frac{\prod_{r=0}^{m-1} k_{i-r}}{l^m} +
@@ -494,8 +496,8 @@ theorem calM_def (i : Fin N) :
         (∑ m ∈ Finset.Icc (i.val + 1 + 1) (N - 1),
           ((∏ r ∈ Finset.range (i.val + 1), P.k (shiftAgent i r)) *
             (∏ s ∈ Finset.range (m - (i.val + 1)),
-              P.k (shiftAgent ⟨N - 1, Nat.sub_lt (NeZero.pos N) zero_lt_one⟩ s))) / P.l ^ m) :=
-  rfl
+              P.k (shiftAgent ⟨N - 1, Nat.sub_lt (NeZero.pos N) zero_lt_one⟩ s))) / P.l ^ m) := by
+  unfold calM; rfl
 
 theorem calMCyclic_pos (i : Fin N) : 0 < P.calMCyclic i := by
   apply Finset.sum_pos
@@ -584,9 +586,9 @@ def calC (i : Fin N) : ℝ := P.calM i / (1 - P.calN)
 from Theorem 3.2. -/
 def tildeCalC (i : Fin N) : ℝ := 1 + (P.k i / P.l) * P.calC (prevAgent i)
 
-theorem calC_def (i : Fin N) : P.calC i = P.calM i / (1 - P.calN) := rfl
+theorem calC_def (i : Fin N) : P.calC i = P.calM i / (1 - P.calN) := by unfold calC; rfl
 theorem tildeCalC_def (i : Fin N) :
-    P.tildeCalC i = 1 + (P.k i / P.l) * P.calC (prevAgent i) := rfl
+    P.tildeCalC i = 1 + (P.k i / P.l) * P.calC (prevAgent i) := by unfold tildeCalC; rfl
 
 theorem calC_pos (i : Fin N) : 0 < P.calC i := div_pos (P.calM_pos i) P.one_sub_calN_pos
 
@@ -608,7 +610,7 @@ def calK (j : Fin N) (m : ℕ) : ℝ :=
 /-- The $N$-step cyclic gain-difference sum
 $\mathcal{H}_{i,j}^{\mathrm{cyc}} := \sum_{m=0}^{N-1}
 \frac{(\prod_{r=0}^{m-1} k_{j-r}) |k_{i-m} - k_{j-m}|}{l^{m+1}}$ arising from $N$ steps of
-cyclic substitution in Equation (36). -/
+cyclic substitution in Equation (57). -/
 def calHCyclic (i j : Fin N) : ℝ :=
   ∑ m ∈ Finset.range N,
     ((∏ r ∈ Finset.range m, P.k (shiftAgent j r)) *
@@ -618,7 +620,8 @@ theorem calHCyclic_def (i j : Fin N) :
     P.calHCyclic i j =
       ∑ m ∈ Finset.range N,
         ((∏ r ∈ Finset.range m, P.k (shiftAgent j r)) *
-          |P.k (shiftAgent i m) - P.k (shiftAgent j m)|) / P.l ^ (m + 1) := rfl
+          |P.k (shiftAgent i m) - P.k (shiftAgent j m)|) / P.l ^ (m + 1) := by
+  unfold calHCyclic; rfl
 
 /-- The split-sum gain-difference constant $\mathcal{H}_{i,j}$ from Theorem 3.3. -/
 def calH (i j : Fin N) : ℝ :=
@@ -640,7 +643,8 @@ theorem calK_def (j : Fin N) (m : ℕ) :
     P.calK j m =
       (∏ r ∈ Finset.range (j.val + 1), P.k (shiftAgent j r)) *
         (∏ s ∈ Finset.range (m - (j.val + 1)),
-          P.k (shiftAgent ⟨N - 1, Nat.sub_lt (NeZero.pos N) zero_lt_one⟩ s)) := rfl
+          P.k (shiftAgent ⟨N - 1, Nat.sub_lt (NeZero.pos N) zero_lt_one⟩ s)) := by
+  unfold calK; rfl
 
 theorem calH_def (i j : Fin N) :
     P.calH i j =
@@ -649,12 +653,13 @@ theorem calH_def (i j : Fin N) :
           ((∏ r ∈ Finset.range m, P.k (shiftAgent j r)) *
             |P.k (shiftAgent i m) - P.k (shiftAgent j m)|) / P.l ^ (m + 1)) +
         (∑ m ∈ Finset.Icc (j.val + 1 + 1) (N - 1),
-          (P.calK j m * |P.k (shiftAgent i m) - P.k (shiftAgent j m)|) / P.l ^ (m + 1)) := rfl
+          (P.calK j m * |P.k (shiftAgent i m) - P.k (shiftAgent j m)|) / P.l ^ (m + 1)) := by
+  unfold calH; rfl
 
 theorem tildeCalH_def (i j : Fin N) :
     P.tildeCalH i j =
       (P.k j * P.calH (prevAgent i) (prevAgent j)) / (P.l * (1 - P.calN)) +
-        |P.k i - P.k j| / P.l := rfl
+        |P.k i - P.k j| / P.l := by unfold tildeCalH; rfl
 
 theorem calHCyclic_nonneg (i j : Fin N) : 0 ≤ P.calHCyclic i j :=
   Finset.sum_nonneg fun _ _ ↦ div_nonneg
@@ -717,11 +722,11 @@ def maxAgentPair {N : ℕ} [NeZero N] (g : Fin N → Fin N → ℝ) : ℝ :=
     (fun p : Fin N × Fin N ↦ g p.1 p.2)
 
 theorem maxAgent_def {N : ℕ} [NeZero N] (g : Fin N → ℝ) :
-    maxAgent g = Finset.univ.sup' Finset.univ_nonempty g := rfl
+    maxAgent g = Finset.univ.sup' Finset.univ_nonempty g := by unfold maxAgent; rfl
 
 theorem maxAgentPair_def {N : ℕ} [NeZero N] (g : Fin N → Fin N → ℝ) :
     maxAgentPair g = (Finset.univ : Finset (Fin N × Fin N)).sup' Finset.univ_nonempty
-      (fun p : Fin N × Fin N ↦ g p.1 p.2) := rfl
+      (fun p : Fin N × Fin N ↦ g p.1 p.2) := by unfold maxAgentPair; rfl
 
 theorem le_maxAgent {N : ℕ} [NeZero N] (g : Fin N → ℝ) (i : Fin N) : g i ≤ maxAgent g :=
   Finset.le_sup' g (Finset.mem_univ i)
@@ -745,6 +750,14 @@ theorem maxAgentPair_le {N : ℕ} [NeZero N] {g : Fin N → Fin N → ℝ} {M : 
 theorem maxAgentPair_nonneg {N : ℕ} [NeZero N] {g : Fin N → Fin N → ℝ}
     (h : ∀ i j : Fin N, 0 ≤ g i j) : 0 ≤ maxAgentPair g :=
   (h ⟨0, NeZero.pos N⟩ ⟨0, NeZero.pos N⟩).trans (le_maxAgentPair g _ _)
+
+attribute [nolint defsWithUnderscore]
+  qTau qBarTau qInfty qBarInfty normC01 normC0T normCQt
+  prevAgent nextAgent shiftAgent
+  MASParams.α MASParams.lam MASParams.l MASParams.k
+  MASParams.calN MASParams.calMCyclic MASParams.calM MASParams.calC MASParams.tildeCalC
+  MASParams.calK MASParams.calHCyclic MASParams.calH MASParams.tildeCalH
+  maxAgent maxAgentPair
 
 end Papers.arxiv_2605_19992
 

@@ -85,7 +85,7 @@ scheme from Rosemeier and Klein (`arXiv:2606.13807`), under standard Lean axioms
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_13807
 
@@ -97,6 +97,7 @@ private lemma two_pi_pos : (0 : ℝ) < 2 * Real.pi := by positivity
 
 /-- Extract the polar amplitude $a = \frac{1}{\sqrt{2}} \sqrt{y_1^2 + y_2^2}$ from Cartesian
 coordinates $(y_1, y_2)$. -/
+@[expose]
 noncomputable def findAmplitude (y1 y2 : ℝ) : ℝ :=
   (1 / Real.sqrt 2) * Real.sqrt (y1 ^ 2 + y2 ^ 2)
 
@@ -139,6 +140,7 @@ theorem findAmplitude_polar_neg (a θ : ℝ) (ha : 0 ≤ a) :
 
 /-- Four-quadrant wrapped angle $\mathrm{arctan2}(y_2, y_1) \in (-\pi, \pi]$ from Cartesian
 coordinates $(y_1, y_2)$. -/
+@[expose]
 noncomputable def findWrappedAngle (y1 y2 : ℝ) : ℝ := Real.arctan2 y2 y1
 
 /-- Definitional unfolding of `findWrappedAngle`. -/
@@ -183,6 +185,7 @@ theorem tan_findWrappedAngle_neg_snd {y1 : ℝ} (hy1 : y1 ≠ 0) (y2 : ℝ) :
 /-- Single step of $2\pi$-phase unwrapping: given previous unwrapped angle `uPrev` and next wrapped
 angle `wNext`, adjust `wNext` by an integer multiple of $2\pi$ so the increment lies in
 $(-\pi, \pi]$. -/
+@[expose]
 noncomputable def unwrapStep (uPrev wNext : ℝ) : ℝ :=
   uPrev + toIocMod (by positivity : (0 : ℝ) < 2 * Real.pi) (-Real.pi) (wNext - uPrev)
 
@@ -198,6 +201,7 @@ lemma unwrapStep_apply (uPrev wNext : ℝ) :
       uPrev + toIocMod (by positivity : (0 : ℝ) < 2 * Real.pi) (-Real.pi) (wNext - uPrev) := rfl
 
 /-- Sequential $2\pi$-phase unwrapping of a sequence of wrapped angles `w : ℕ → ℝ`. -/
+@[expose]
 noncomputable def unwrapAngles (w : ℕ → ℝ) : ℕ → ℝ
   | 0 => w 0
   | k + 1 => unwrapStep (unwrapAngles w k) (w (k + 1))
@@ -259,6 +263,7 @@ theorem unwrapAngles_recover {w phi : ℕ → ℝ}
 /-- Extract and unwrap the scaled phase
 $\phi_k = \varepsilon \cdot \mathrm{Unwrap}(\mathrm{arctan2}(y_{2,k}, y_{1,k}))$
 from a Cartesian trajectory `(y1, y2)` and scale parameter `eps`. -/
+@[expose]
 noncomputable def findPhi (y1 y2 : ℕ → ℝ) (eps : ℝ) (k : ℕ) : ℝ :=
   eps * unwrapAngles (fun j ↦ findWrappedAngle (y1 j) (y2 j)) k
 
@@ -345,6 +350,7 @@ section LinearLeastSquares
 
 /-- Design matrix $A \in \mathbb{R}^{M \times 2}$ with first column $1$ and second column `t` for
 fitting the affine model $y_j \approx c_0 + c_1 t_j$. -/
+@[expose]
 def linearDesignMatrix {M : ℕ} (t : Fin M → ℝ) : Matrix (Fin M) (Fin 2) ℝ :=
   Matrix.of fun j k ↦ if k = 0 then 1 else t j
 
@@ -364,6 +370,7 @@ lemma linearDesignMatrix_apply_one {M : ℕ} (t : Fin M → ℝ) (j : Fin M) :
 
 /-- Predicate stating that intercept `c₀` and slope `c₁` form a Euclidean linear least-squares fit
 for data `(t, y)` with respect to `linearDesignMatrix t`. -/
+@[expose]
 def IsLinearLeastSquaresFit {M : ℕ} (t y : Fin M → ℝ) (c₀ c₁ : ℝ) : Prop :=
   (linearDesignMatrix t).IsLeastSquaresSol (WithLp.toLp 2 y) (WithLp.toLp 2 ![c₀, c₁])
 
@@ -380,12 +387,14 @@ lemma isLinearLeastSquaresFit_iff {M : ℕ} (t y : Fin M → ℝ) (c₀ c₁ : �
   Iff.rfl
 
 /-- Arithmetic sample mean $\bar{x} = \frac{1}{M} \sum_{j=0}^{M-1} x_j$ (`0` when `M = 0`). -/
+@[expose]
 noncomputable def sampleMean {M : ℕ} (x : Fin M → ℝ) : ℝ := (∑ j : Fin M, x j) / (M : ℝ)
 
 /-- Definitional unfolding of `sampleMean`. -/
 lemma sampleMean_def {M : ℕ} (x : Fin M → ℝ) : sampleMean x = (∑ j : Fin M, x j) / (M : ℝ) := rfl
 
 /-- Centered sum of squares $S_{tt} = \sum_{j=0}^{M-1} (t_j - \bar{t})^2$. -/
+@[expose]
 noncomputable def linearFitVariance {M : ℕ} (t : Fin M → ℝ) : ℝ :=
   ∑ j : Fin M, (t j - sampleMean t) ^ 2
 
@@ -399,6 +408,7 @@ theorem linearFitVariance_nonneg {M : ℕ} (t : Fin M → ℝ) : 0 ≤ linearFit
   exact Finset.sum_nonneg fun j _ ↦ sq_nonneg (t j - sampleMean t)
 
 /-- Centered cross-product sum $S_{ty} = \sum_{j=0}^{M-1} (t_j - \bar{t})(y_j - \bar{y})$. -/
+@[expose]
 noncomputable def linearFitCovariance {M : ℕ} (t y : Fin M → ℝ) : ℝ :=
   ∑ j : Fin M, (t j - sampleMean t) * (y j - sampleMean y)
 
@@ -407,6 +417,7 @@ lemma linearFitCovariance_def {M : ℕ} (t y : Fin M → ℝ) :
     linearFitCovariance t y = ∑ j : Fin M, (t j - sampleMean t) * (y j - sampleMean y) := rfl
 
 /-- Ordinary least-squares slope $c_1 = S_{ty} / S_{tt}$. -/
+@[expose]
 noncomputable def linearFitSlope {M : ℕ} (t y : Fin M → ℝ) : ℝ :=
   linearFitCovariance t y / linearFitVariance t
 
@@ -415,6 +426,7 @@ lemma linearFitSlope_def {M : ℕ} (t y : Fin M → ℝ) :
     linearFitSlope t y = linearFitCovariance t y / linearFitVariance t := rfl
 
 /-- Ordinary least-squares intercept $c_0 = \bar{y} - c_1 \bar{t}$. -/
+@[expose]
 noncomputable def linearFitIntercept {M : ℕ} (t y : Fin M → ℝ) : ℝ :=
   sampleMean y - linearFitSlope t y * sampleMean t
 
@@ -812,6 +824,7 @@ section ClassicalRK4
 /-- Classical 4-stage explicit fourth-order Runge–Kutta (RK4) Butcher tableau with nodes
 `c = (0, 1/2, 1/2, 1)`, weights `b = (1/6, 1/3, 1/3, 1/6)`, and subdiagonal entries
 `a_{10} = 1/2`, `a_{21} = 1/2`, `a_{32} = 1`. -/
+@[expose]
 noncomputable def rk4Tableau : ButcherTableau 4 where
   matrix := Matrix.of fun i j ↦
     match i.1, j.1 with | 1, 0 => 1 / 2 | 2, 1 => 1 / 2 | 3, 2 => 1 | _, _ => 0
@@ -935,6 +948,7 @@ variable {E : Type*} [AddCommMonoid E] [Module ℝ E]
 
 /-- One step of the classical fourth-order Runge–Kutta method `rk4Tableau.explicitStep rhs dt x`.
 -/
+@[expose]
 noncomputable def rk4Step (rhs : E → E) (dt : ℝ) (x : E) : E :=
   rk4Tableau.explicitStep rhs dt x
 
@@ -994,6 +1008,7 @@ theorem rk4Step_eq_explicit (rhs : E → E) (dt : ℝ) (x : E) :
 
 /-- Constant-step RK4 time-integration trajectory generated by repeated evaluation of `rk4Step`
 with step size `dt` starting from initial state `x₀`. -/
+@[expose]
 noncomputable def rk4Integrate (rhs : E → E) (x₀ : E) (dt : ℝ) : ℕ → E :=
   rk4Tableau.explicitRollout rhs (fun _ ↦ dt) x₀
 
@@ -1043,5 +1058,10 @@ theorem rk4Step_hasLipschitzIncrement {rhs : E → E} {L : ℝ} (hL : 0 ≤ L)
 end RK4Normed
 
 end ClassicalRK4
+
+attribute [nolint defsWithUnderscore]
+  IsLinearLeastSquaresFit findAmplitude findPhi findWrappedAngle linearDesignMatrix
+  linearFitCovariance linearFitIntercept linearFitSlope linearFitVariance rk4Integrate rk4Step
+  rk4Tableau sampleMean unwrapAngles unwrapStep
 
 end Papers.arxiv_2606_13807

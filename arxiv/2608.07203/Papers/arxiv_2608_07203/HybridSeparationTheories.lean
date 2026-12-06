@@ -15,10 +15,10 @@ public import Papers.arxiv_2608_07203.MultiUnitFrame
 /-!
 # Hybrid Separation Theories (Table 2), Observation 6.2, and Binder Extension
 
-This module formalizes Section 6.1 Table 2 (`\label{Table:Separation_Theories}`,
-`main_archive_version.tex` L882–929) and Observation 6.2 (`main_archive_version.tex` L878–880) of
-Daniele Sansoni and Ranald Clouston, "Embedding Modal Logics into Logics of Bunched Implications"
-(`arXiv:2608.07203v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This module formalizes Section 6.1 Table 2 (`main_archive_version.tex` L882–929) and
+Observation 6.2 (`main_archive_version.tex` L878–880) of Daniele Sansoni and Ranald Clouston,
+"Embedding Modal Logics into Logics of Bunched Implications" (`arXiv:2608.07203v1`), under
+standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
@@ -34,19 +34,18 @@ Daniele Sansoni and Ranald Clouston, "Embedding Modal Logics into Logics of Bunc
 - Unconditional `t`-embeddings for strict-rooted-preorder separation axioms:
   `hybrid_embedding_iff_sepDiv`, `hybrid_embedding_iff_sepIndivUnit`,
   `hybrid_embedding_iff_sepIndivUnitNom`.
-- Errata counterexamples: `isDivisibleRaw_always`, `exists_isDivisibleRaw_not_sepDiv`,
+- Counterexamples: `isDivisibleRaw_always`, `exists_isDivisibleRaw_not_sepDiv`,
   `not_hyBBIDerives_sepSingleUnit`, `not_hyS4_toModal_sepSingleUnit`,
   `not_hy_embedding_sepSingleUnit`.
 
 ## Source correspondence
 
-- `main_archive_version.tex` (Section 6.1, Table 2 `\label{Table:Separation_Theories}`,
-  L882–929): formulas `sepDiv`, `sepIndivUnit`, `sepIndivUnitNom`, `sepFunc`, `sepCancel`,
-  `sepSingleUnit`, `sepDisjoint`, `sepCrossSplit`, semantic predicates
-  `ResourceFrame.IsDivisible`, `ResourceFrame.IsIndivisibleUnits`, `ResourceFrame.IsFunctional`,
-  `ResourceFrame.IsCancellative`, `MultiUnitResourceFrame.IsSingleUnit`, `ResourceFrame.IsDisjoint`,
-  `ResourceFrame.IsCrossSplit`, and correspondence theorems `validOnFrame_sep*_iff`,
-  `validOnMultiUnitFrame_sepSingleUnit_iff`.
+- `main_archive_version.tex` (Section 6.1, Table 2, L882–929): formulas `sepDiv`,
+  `sepIndivUnit`, `sepIndivUnitNom`, `sepFunc`, `sepCancel`, `sepSingleUnit`, `sepDisjoint`,
+  `sepCrossSplit`, semantic predicates `ResourceFrame.IsDivisible`,
+  `ResourceFrame.IsIndivisibleUnits`, `ResourceFrame.IsFunctional`, `ResourceFrame.IsCancellative`,
+  `MultiUnitResourceFrame.IsSingleUnit`, `ResourceFrame.IsDisjoint`, `ResourceFrame.IsCrossSplit`,
+  and correspondence theorems `validOnFrame_sep*_iff`, `validOnMultiUnitFrame_sepSingleUnit_iff`.
 - `main_archive_version.tex` (Section 6.1, Observation 6.2, L878–880): `obs_6_2_sepDiv`,
   `obs_6_2_sepIndivUnit`, `obs_6_2_sepIndivUnitNom`, `obs_6_2_sepFunc`, `obs_6_2_sepCancel`,
   `obs_6_2_sepDisjoint`, `hyBindToBBI`, `hyBindToModal`,
@@ -79,7 +78,8 @@ universe u v w
 section Table2FormulasAndPredicates
 
 /-- Divisibility axiom $\neg I \to (\neg I * \neg I)$. -/
-@[expose] def sepDiv {K : Type u} {N : Type v} : HyBBIFormula K N :=
+@[expose, nolint defsWithUnderscore]
+def sepDiv {K : Type u} {N : Type v} : HyBBIFormula K N :=
   HyBBIFormula.unitI.neg.imp (HyBBIFormula.unitI.neg.sepConj HyBBIFormula.unitI.neg)
 
 /-- Definitional expansion of `sepDiv`. -/
@@ -88,7 +88,8 @@ lemma sepDiv_def {K : Type u} {N : Type v} :
       HyBBIFormula.unitI.neg.imp (HyBBIFormula.unitI.neg.sepConj HyBBIFormula.unitI.neg) := rfl
 
 /-- Indivisible Units general schema $(I \land (\alpha * \beta)) \to \alpha$. -/
-@[expose] def sepIndivUnit {K : Type u} {N : Type v} (α β : HyBBIFormula K N) :
+@[expose, nolint defsWithUnderscore]
+def sepIndivUnit {K : Type u} {N : Type v} (α β : HyBBIFormula K N) :
     HyBBIFormula K N :=
   (HyBBIFormula.unitI.and (α.sepConj β)).imp α
 
@@ -97,7 +98,8 @@ lemma sepIndivUnit_def {K : Type u} {N : Type v} (α β : HyBBIFormula K N) :
     sepIndivUnit α β = (HyBBIFormula.unitI.and (α.sepConj β)).imp α := rfl
 
 /-- Indivisible Units nominal schema $(I \land (l_1 * l_2)) \to l_1$. -/
-@[expose] def sepIndivUnitNom {K : Type u} {N : Type v} (l₁ l₂ : N) : HyBBIFormula K N :=
+@[expose, nolint defsWithUnderscore]
+def sepIndivUnitNom {K : Type u} {N : Type v} (l₁ l₂ : N) : HyBBIFormula K N :=
   (HyBBIFormula.unitI.and ((HyBBIFormula.nom l₁).sepConj (.nom l₂))).imp (.nom l₁)
 
 /-- Definitional expansion of `sepIndivUnitNom`. -/
@@ -106,7 +108,8 @@ lemma sepIndivUnitNom_def {K : Type u} {N : Type v} (l₁ l₂ : N) :
       (HyBBIFormula.unitI.and ((HyBBIFormula.nom l₁).sepConj (.nom l₂))).imp (.nom l₁) := rfl
 
 /-- Functionality axiom $@_l (j * k) \land @_{l'} (j * k) \to @_l l'$. -/
-@[expose] def sepFunc {K : Type u} {N : Type v} (l l' j k : N) : HyBBIFormula K N :=
+@[expose, nolint defsWithUnderscore]
+def sepFunc {K : Type u} {N : Type v} (l l' j k : N) : HyBBIFormula K N :=
   ((HyBBIFormula.at l ((HyBBIFormula.nom j).sepConj (.nom k))).and
     (.at l' ((HyBBIFormula.nom j).sepConj (.nom k)))).imp (.at l (.nom l'))
 
@@ -117,7 +120,8 @@ lemma sepFunc_def {K : Type u} {N : Type v} (l l' j k : N) :
         (.at l' ((HyBBIFormula.nom j).sepConj (.nom k)))).imp (.at l (.nom l')) := rfl
 
 /-- Cancellativity axiom $(l * j) \land (l * k) \to @_j k$. -/
-@[expose] def sepCancel {K : Type u} {N : Type v} (l j k : N) : HyBBIFormula K N :=
+@[expose, nolint defsWithUnderscore]
+def sepCancel {K : Type u} {N : Type v} (l j k : N) : HyBBIFormula K N :=
   (((HyBBIFormula.nom l).sepConj (.nom j)).and
     ((HyBBIFormula.nom l).sepConj (.nom k))).imp (.at j (.nom k))
 
@@ -128,7 +132,8 @@ lemma sepCancel_def {K : Type u} {N : Type v} (l j k : N) :
         ((HyBBIFormula.nom l).sepConj (.nom k))).imp (.at j (.nom k)) := rfl
 
 /-- Single Unit axiom $@_{l_1} I \land @_{l_2} I \to @_{l_1} l_2$. -/
-@[expose] def sepSingleUnit {K : Type u} {N : Type v} (l₁ l₂ : N) : HyBBIFormula K N :=
+@[expose, nolint defsWithUnderscore]
+def sepSingleUnit {K : Type u} {N : Type v} (l₁ l₂ : N) : HyBBIFormula K N :=
   ((HyBBIFormula.at l₁ .unitI).and (.at l₂ .unitI)).imp (.at l₁ (.nom l₂))
 
 /-- Definitional expansion of `sepSingleUnit`. -/
@@ -137,7 +142,8 @@ lemma sepSingleUnit_def {K : Type u} {N : Type v} (l₁ l₂ : N) :
       ((HyBBIFormula.at l₁ .unitI).and (.at l₂ .unitI)).imp (.at l₁ (.nom l₂)) := rfl
 
 /-- Disjointness axiom $(l * l) \to (I \land l)$. -/
-@[expose] def sepDisjoint {K : Type u} {N : Type v} (l : N) : HyBBIFormula K N :=
+@[expose, nolint defsWithUnderscore]
+def sepDisjoint {K : Type u} {N : Type v} (l : N) : HyBBIFormula K N :=
   ((HyBBIFormula.nom l).sepConj (.nom l)).imp (HyBBIFormula.unitI.and (.nom l))
 
 /-- Definitional expansion of `sepDisjoint`. -/
@@ -146,7 +152,8 @@ lemma sepDisjoint_def {K : Type u} {N : Type v} (l : N) :
       ((HyBBIFormula.nom l).sepConj (.nom l)).imp (HyBBIFormula.unitI.and (.nom l)) := rfl
 
 /-- Cross-split axiom in `HyBindBBIFormula K N` using satisfaction operators `@_a` and `@_b`. -/
-@[expose] def sepCrossSplit {K : Type u} {N : Type v}
+@[expose, nolint defsWithUnderscore]
+def sepCrossSplit {K : Type u} {N : Type v}
     (a b c d ac ad bc bd : N) : HyBindBBIFormula K N :=
   (((HyBindBBIFormula.nom a).sepConj (.nom b)).and
       ((HyBindBBIFormula.nom c).sepConj (.nom d))).imp
@@ -172,7 +179,8 @@ lemma sepCrossSplit_def {K : Type u} {N : Type v} (a b c d ac ad bc bd : N) :
 namespace ResourceFrame
 
 /-- Unconstrained divisibility predicate omitting `w₁ ≠ F.e ∧ w₂ ≠ F.e`. -/
-@[expose] def IsDivisibleRaw {M : Type w} (F : ResourceFrame M) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsDivisibleRaw {M : Type w} (F : ResourceFrame M) : Prop :=
   ∀ w : M, w ≠ F.e → ∃ w₁ w₂ : M, F.rel w₁ w₂ w
 
 /-- Definitional unfolding of `ResourceFrame.IsDivisibleRaw`. -/
@@ -180,7 +188,8 @@ lemma isDivisibleRaw_def {M : Type w} (F : ResourceFrame M) :
     F.IsDivisibleRaw = (∀ w : M, w ≠ F.e → ∃ w₁ w₂ : M, F.rel w₁ w₂ w) := rfl
 
 /-- Repaired divisibility semantic condition: every non-unit splits into two non-units. -/
-@[expose] def IsDivisible {M : Type w} (F : ResourceFrame M) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsDivisible {M : Type w} (F : ResourceFrame M) : Prop :=
   ∀ w : M, w ≠ F.e → ∃ w₁ w₂ : M, F.rel w₁ w₂ w ∧ w₁ ≠ F.e ∧ w₂ ≠ F.e
 
 /-- Definitional unfolding of `ResourceFrame.IsDivisible`. -/
@@ -189,7 +198,8 @@ lemma isDivisible_def {M : Type w} (F : ResourceFrame M) :
       (∀ w : M, w ≠ F.e → ∃ w₁ w₂ : M, F.rel w₁ w₂ w ∧ w₁ ≠ F.e ∧ w₂ ≠ F.e) := rfl
 
 /-- Indivisible-units semantic condition: $w, w' \triangleright e \implies w = e$. -/
-@[expose] def IsIndivisibleUnits {M : Type w} (F : ResourceFrame M) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsIndivisibleUnits {M : Type w} (F : ResourceFrame M) : Prop :=
   ∀ w w' : M, F.rel w w' F.e → w = F.e
 
 /-- Definitional unfolding of `ResourceFrame.IsIndivisibleUnits`. -/
@@ -197,7 +207,8 @@ lemma isIndivisibleUnits_def {M : Type w} (F : ResourceFrame M) :
     F.IsIndivisibleUnits = (∀ w w' : M, F.rel w w' F.e → w = F.e) := rfl
 
 /-- Functionality semantic condition: composition is at most single-valued. -/
-@[expose] def IsFunctional {M : Type w} (F : ResourceFrame M) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsFunctional {M : Type w} (F : ResourceFrame M) : Prop :=
   ∀ w w' w₁ w₂ : M, F.rel w₁ w₂ w → F.rel w₁ w₂ w' → w = w'
 
 /-- Definitional unfolding of `ResourceFrame.IsFunctional`. -/
@@ -206,7 +217,8 @@ lemma isFunctional_def {M : Type w} (F : ResourceFrame M) :
 
 /-- Cancellativity semantic condition: $u \in (w \circ w_1) \cap (w \circ w_2)
 \implies w_1 = w_2$. -/
-@[expose] def IsCancellative {M : Type w} (F : ResourceFrame M) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsCancellative {M : Type w} (F : ResourceFrame M) : Prop :=
   ∀ w w₁ w₂ u : M, F.rel w w₁ u → F.rel w w₂ u → w₁ = w₂
 
 /-- Definitional unfolding of `ResourceFrame.IsCancellative`. -/
@@ -214,7 +226,8 @@ lemma isCancellative_def {M : Type w} (F : ResourceFrame M) :
     F.IsCancellative = (∀ w w₁ w₂ u : M, F.rel w w₁ u → F.rel w w₂ u → w₁ = w₂) := rfl
 
 /-- Disjointness semantic condition: $w \circ w \neq \varnothing \implies w = e$. -/
-@[expose] def IsDisjoint {M : Type w} (F : ResourceFrame M) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsDisjoint {M : Type w} (F : ResourceFrame M) : Prop :=
   ∀ w u : M, F.rel w w u → w = F.e
 
 /-- Definitional unfolding of `ResourceFrame.IsDisjoint`. -/
@@ -222,7 +235,8 @@ lemma isDisjoint_def {M : Type w} (F : ResourceFrame M) :
     F.IsDisjoint = (∀ w u : M, F.rel w w u → w = F.e) := rfl
 
 /-- Cross-split semantic condition on a `ResourceFrame`. -/
-@[expose] def IsCrossSplit {M : Type w} (F : ResourceFrame M) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsCrossSplit {M : Type w} (F : ResourceFrame M) : Prop :=
   ∀ t u v w x : M, F.rel t u x → F.rel v w x →
     ∃ tv tw uv uw : M, F.rel tv tw t ∧ F.rel uv uw u ∧ F.rel tv uv v ∧ F.rel tw uw w
 
@@ -236,7 +250,8 @@ lemma isCrossSplit_def {M : Type w} (F : ResourceFrame M) :
 end ResourceFrame
 
 /-- Single-unit semantic condition $|E| = 1$ on a `MultiUnitResourceFrame`. -/
-@[expose] def MultiUnitResourceFrame.IsSingleUnit {M : Type w} (F : MultiUnitResourceFrame M) :
+@[expose, nolint defsWithUnderscore]
+def MultiUnitResourceFrame.IsSingleUnit {M : Type w} (F : MultiUnitResourceFrame M) :
     Prop :=
   ∃ e : M, F.E = {e}
 
@@ -245,7 +260,8 @@ lemma MultiUnitResourceFrame.isSingleUnit_def {M : Type w} (F : MultiUnitResourc
     F.IsSingleUnit = (∃ e : M, F.E = {e}) := rfl
 
 /-- Model validity of `HyBindBBIFormula`. -/
-@[expose] def HyBindBBIFormula.ValidInModel {K : Type u} {N : Type v} {M : Type w}
+@[expose, nolint defsWithUnderscore]
+def HyBindBBIFormula.ValidInModel {K : Type u} {N : Type v} {M : Type w}
     (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (φ : HyBindBBIFormula K N) : Prop :=
   ∀ r : M, φ.Forces F v ρ r
 
@@ -254,7 +270,8 @@ lemma MultiUnitResourceFrame.isSingleUnit_def {M : Type w} (F : MultiUnitResourc
     φ.ValidInModel F v ρ ↔ ∀ r : M, φ.Forces F v ρ r := Iff.rfl
 
 /-- Frame validity of `HyBindBBIFormula` on a `ResourceFrame`. -/
-@[expose] def HyBindBBIFormula.ValidOnFrame {K : Type u} {N : Type v} {M : Type w}
+@[expose, nolint defsWithUnderscore]
+def HyBindBBIFormula.ValidOnFrame {K : Type u} {N : Type v} {M : Type w}
     (F : ResourceFrame M) (φ : HyBindBBIFormula K N) : Prop :=
   ∀ (v : K → Set M) (ρ : N → M), φ.ValidInModel F v ρ
 
@@ -263,7 +280,8 @@ lemma MultiUnitResourceFrame.isSingleUnit_def {M : Type w} (F : MultiUnitResourc
     φ.ValidOnFrame F ↔ ∀ (v : K → Set M) (ρ : N → M) (r : M), φ.Forces F v ρ r := Iff.rfl
 
 /-- Model validity of `HyBindModalFormula`. -/
-@[expose] def HyBindModalFormula.ValidInModel {K : Type u} {N : Type v} {W : Type w}
+@[expose, nolint defsWithUnderscore]
+def HyBindModalFormula.ValidInModel {K : Type u} {N : Type v} {W : Type w}
     (R : SetRel W W) (V : K → Set W) (ρ : N → W) (φ : HyBindModalFormula K N) : Prop :=
   ∀ w : W, φ.Satisfies R V ρ w
 
@@ -272,7 +290,8 @@ lemma MultiUnitResourceFrame.isSingleUnit_def {M : Type w} (F : MultiUnitResourc
     φ.ValidInModel R V ρ ↔ ∀ w : W, φ.Satisfies R V ρ w := Iff.rfl
 
 /-- Frame validity of `HyBindModalFormula` on a Kripke frame `(W, R)`. -/
-@[expose] def HyBindModalFormula.ValidOnFrame {K : Type u} {N : Type v} {W : Type w}
+@[expose, nolint defsWithUnderscore]
+def HyBindModalFormula.ValidOnFrame {K : Type u} {N : Type v} {W : Type w}
     (R : SetRel W W) (φ : HyBindModalFormula K N) : Prop :=
   ∀ (V : K → Set W) (ρ : N → W), φ.ValidInModel R V ρ
 
@@ -788,7 +807,8 @@ theorem hybrid_embedding_iff_sepIndivUnitNom {K : Type u} {N : Type v} [Infinite
 
 /-- Extended embedding translation $t(-) : \mathcal{L}_{\mathcal{H}(@, \downarrow)} \to
 \mathcal{L}_{\mathbf{HyBBI}(\downarrow)}$. -/
-@[expose] def hyBindToBBI {K : Type u} {N : Type v} :
+@[expose, nolint defsWithUnderscore]
+def hyBindToBBI {K : Type u} {N : Type v} :
     HyBindModalFormula K N → HyBindBBIFormula K N
   | .var k => .var k
   | .nom i => .nom i
@@ -829,7 +849,8 @@ theorem hybrid_embedding_iff_sepIndivUnitNom {K : Type u} {N : Type v} [Infinite
 
 /-- Extended reverse translation $[-]' : \mathcal{L}_{\mathbf{HyBBI}(\downarrow)} \to
 \mathcal{L}_{\mathcal{H}(@, \downarrow)}$. -/
-@[expose] def hyBindToModal {K : Type u} {N : Type v} :
+@[expose, nolint defsWithUnderscore]
+def hyBindToModal {K : Type u} {N : Type v} :
     HyBindBBIFormula K N → HyBindModalFormula K N
   | .var k => .var k
   | .nom i => .nom i

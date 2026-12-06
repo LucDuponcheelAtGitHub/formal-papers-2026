@@ -10,10 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Combinatorics.GirthRamseyTheory.InducedVertexRamsey
 public import PaperLib.Combinatorics.Hypergraph.HighGirthMulticolor
 public import PaperLib.Combinatorics.SimpleGraph.BlockOrder
 public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import Papers.arxiv_2610_03704.Defs
 
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
@@ -93,6 +93,7 @@ variable {V W : Type*} [Finite W] {r : ℕ}
 
 /-- Chosen bijection between the vertex type `W` of a finite target graph `H` of cardinality `r`
 and a hyperedge `e : E(ℋ)` of an `r`-uniform hypergraph `ℋ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def edgeEquiv (ℋ : Hypergraph V) (_ : SimpleGraph W) (hu : ℋ.IsUniform r)
     (hcard : Nat.card W = r) (e : E(ℋ)) : W ≃ e.1 := by
   have : Finite e.1 := (hu.finite_of_mem e.2).to_subtype
@@ -102,6 +103,7 @@ noncomputable def edgeEquiv (ℋ : Hypergraph V) (_ : SimpleGraph W) (hu : ℋ.I
 
 /-- The simple graph obtained by placing a copy of `H` along `edgeEquiv ℋ H hu hcard e` inside
 each hyperedge `e ∈ E(ℋ)` of an `r`-uniform hypergraph `ℋ`. -/
+@[nolint defsWithUnderscore]
 def hypergraphCopyGraph (ℋ : Hypergraph V) (H : SimpleGraph W) (hu : ℋ.IsUniform r)
     (hcard : Nat.card W = r) : SimpleGraph V where
   Adj u v := u ≠ v ∧ ∃ (e : E(ℋ)) (hu_e : u ∈ e.1) (hv_e : v ∈ e.1),
@@ -135,6 +137,7 @@ theorem hypergraphCopyGraph_adj {ℋ : Hypergraph V} {H : SimpleGraph W} {hu : �
 
 /-- When `(3 : ℕ∞) ≤ ℋ.egirth`, `ℋ` is linear, so each hyperedge `e : E(ℋ)` induces an isomorphic
 embedded copy of `H` inside `hypergraphCopyGraph ℋ H hu hcard`. -/
+@[nolint defsWithUnderscore]
 noncomputable def edgeEmbedding (ℋ : Hypergraph V) (H : SimpleGraph W) (hu : ℋ.IsUniform r)
     (hcard : Nat.card W = r) (hgirth : (3 : ℕ∞) ≤ ℋ.egirth) (e : E(ℋ)) :
     H ↪g hypergraphCopyGraph ℋ H hu hcard where

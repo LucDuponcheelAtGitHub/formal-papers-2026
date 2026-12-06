@@ -33,7 +33,7 @@ import Mathlib.Topology.Semicontinuity.Basic
 This module formalizes Section 2 of Tien-Son Pham, *"The local minimality of differentiable
 functions"*, `arXiv:2602.13965v1`, under standard Lean axioms on `EuclideanSpace ℝ (Fin n)`.
 Taylor polynomials, horn-neighbourhoods, `Σ`-flat perturbations, and Lemma 3.1
-are formalized in `Papers.arxiv-2602.13965.TaylorFlatness`.
+are formalized in `Papers.arxiv_2602_13965.TaylorFlatness`.
 
 ## Main declarations
 
@@ -86,18 +86,18 @@ are formalized in `Papers.arxiv-2602.13965.TaylorFlatness`.
   `limitingSubdiffReal_eq_singleton_gradient_of_contDiffAt`,
   `exists_mem_ball_frechetSubdiffRn_nonempty`,
   `effectiveDomain_subset_closure_frechetSubdiffRn_nonempty`.
-- Section 2.2, Lemma 2.3 (`\label{Lemma2.7}`, lines 163–172): `limitingSubdiffReal_norm_sub_self`,
+- Section 2.2, Lemma 2.3 (lines 163–172): `limitingSubdiffReal_norm_sub_self`,
   `limitingSubdiffReal_norm_sub_of_ne`, `limitingSubdiffReal_norm_sub`.
-- Section 2.2, Lemma 2.4 (`\label{Lemma2.8}`, lines 174–176):
+- Section 2.2, Lemma 2.4 (lines 174–176):
   `zero_mem_limitingSubdiffReal_of_isLocalMinOn`, `zero_mem_limitingSubdiffReal_of_isLocalMin`,
   `zero_mem_limitingSubdiffRn_extend_of_isLocalMin`.
-- Section 2.2, Lemma 2.5 (`\label{Lemma2.9}`, lines 178–183): `limitingSubdiffReal_sum_subset`,
+- Section 2.2, Lemma 2.5 (lines 178–183): `limitingSubdiffReal_sum_subset`,
   `limitingSubdiffReal_sum_subset_of_exists`, `limitingSubdiffReal_add_subset`,
   `limitingSubdiffReal_add_of_contDiffAt`.
 
 ## Formalization Notes
 
-- **Lemma 2.5 (`\label{Lemma2.9}`, line 179, `arXiv:2602.13965v1`)**: The statement assumes each
+- **Lemma 2.5 (line 179, `arXiv:2602.13965v1`)**: The statement assumes each
   `f_i` is *"lower semicontinuous at `\overline{x}`"* rather than lower semicontinuous in a
   neighbourhood of `\overline{x}` (contrasting *"at `\overline{x}`"* with *"around
   `\overline{x}`"* in the same sentence). Pointwise lower semicontinuity at `\overline{x}` alone
@@ -109,7 +109,7 @@ are formalized in `Papers.arxiv-2602.13965.TaylorFlatness`.
   summands are `C^r` around `\overline{x}`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Asymptotics
 open scoped Topology NNReal Pointwise InnerProductSpace ContDiff ENNReal
@@ -126,6 +126,7 @@ private lemma toDual_eq_innerSL {H : Type*} [NormedAddCommGroup H] [InnerProduct
 
 /-- Extended-real distance `dist(x, Ω) = ⨅ y ∈ Ω, ‖x - y‖` from `x : EuclideanSpace ℝ (Fin n)` to
 `Ω ⊆ EuclideanSpace ℝ (Fin n)`, taking value `⊤` when `Ω = ∅`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def edistToSet {n : ℕ} (x : EuclideanSpace ℝ (Fin n))
     (Ω : Set (EuclideanSpace ℝ (Fin n))) : ℝ≥0∞ :=
   ⨅ y ∈ Ω, ENNReal.ofReal ‖x - y‖
@@ -167,6 +168,7 @@ theorem infDist_eq_sInf_norm_sub_of_nonempty {n : ℕ} (x : EuclideanSpace ℝ (
 
 /-- A set `Ω ⊆ EuclideanSpace ℝ (Fin n)` is locally closed at `x` if `Ω ∩ V` is closed for some
 closed neighbourhood `V` of `x`. -/
+@[nolint defsWithUnderscore]
 def IsLocallyClosedAt {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (x : EuclideanSpace ℝ (Fin n)) : Prop :=
   ∃ V ∈ 𝓝 x, IsClosed V ∧ IsClosed (Ω ∩ V)
@@ -209,6 +211,7 @@ theorem IsLocallyClosedAt.of_isClosed {n : ℕ} {Ω : Set (EuclideanSpace ℝ (F
   ⟨Set.univ, univ_mem, isClosed_univ, by simpa using hΩ⟩
 
 /-- Effective domain `{x | f x < ⊤}` of an extended-real function `f : ℝ^n → EReal`. -/
+@[expose, nolint defsWithUnderscore]
 def effectiveDomain {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → EReal) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   {x | f x < ⊤}
@@ -225,6 +228,7 @@ theorem mem_effectiveDomain_iff {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → ER
 
 /-- An extended-real function `f : ℝ^n → EReal` taking values in `ℝ ∪ {∞}` (`∀ x, f x ≠ ⊥`) is
 proper if its effective domain is nonempty. -/
+@[nolint defsWithUnderscore]
 def IsProperExtended {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → EReal) : Prop :=
   (∀ x, f x ≠ ⊥) ∧ (effectiveDomain f).Nonempty
 
@@ -247,6 +251,7 @@ theorem lowerSemicontinuous_iff_forall_le_liminf {n : ℕ}
 /-! ### Section 2.2: Fréchet and Limiting Subdifferentials on Euclidean Space -/
 
 /-- Primal Fréchet subdifferential `widehat{∂} f(x)` of `f : ℝ^n → EReal` at `x`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def frechetSubdiffRn {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → EReal)
     (x : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
   VariationalAnalysis.innerFrechetSubdiff f x
@@ -272,6 +277,7 @@ theorem frechetSubdiffRn_of_notMem_effectiveDomain {n : ℕ}
   exact (VariationalAnalysis.mem_innerFrechetSubdiff_iff_exists_pos.1 hv).2.1 htop
 
 /-- Primal Mordukhovich limiting subdifferential `∂ f(x)` of `f : ℝ^n → EReal` at `x`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def limitingSubdiffRn {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → EReal)
     (x : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
   VariationalAnalysis.innerLimitingSubdiff f x
@@ -294,6 +300,7 @@ theorem frechetSubdiffRn_subset_limitingSubdiffRn {n : ℕ}
   VariationalAnalysis.innerFrechetSubdiff_subset_innerLimitingSubdiff f x
 
 /-- Primal Fréchet subdifferential of a real-valued function `f : ℝ^n → ℝ` at `x`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def frechetSubdiffReal {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
   frechetSubdiffRn (fun y ↦ (f y : EReal)) x
@@ -311,6 +318,7 @@ theorem mem_frechetSubdiffReal_iff {n : ℕ} {f : EuclideanSpace ℝ (Fin n) →
       v ∈ VariationalAnalysis.innerFrechetSubdiff (fun y ↦ (f y : EReal)) x := Iff.rfl
 
 /-- Primal Mordukhovich limiting subdifferential of a real-valued function `f : ℝ^n → ℝ` at `x`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def limitingSubdiffReal {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
   limitingSubdiffRn (fun y ↦ (f y : EReal)) x

@@ -289,7 +289,7 @@ theorem evalFromToRestrict_eq (A : MlABP X F)
         ∑ w : Fin A.size, if A.edge w v = true ∧ keep w v = true then
           A.evalFromToRestrict keep u w * (A.label w v).toMvPolynomial else 0 := by
   conv_lhs => unfold evalFromToRestrict
-  rw [WellFounded.fix_eq]
+  rw [WellFounded.fix_eq A.wf_edge]
   rfl
 
 /-- Sum of products of edge labels over all directed paths from `u` to `v` in `A`. -/
@@ -847,5 +847,14 @@ structure SetMultilinearABP (X F : Type*) (N : ℕ) [Fintype X] [CommSemiring F]
       i ≠ j → ∀ (x : X) (a b : Fin N),
         (label p[i] p[i + 1]).coeff (x, a) ≠ 0 →
         (label p[j] p[j + 1]).coeff (x, b) = 0
+
+attribute [nolint defsWithUnderscore]
+  ArithFormula.eval ArithFormula.vars ArithFormula.size ArithFormula.leaves
+  ArithFormula.IsSyntacticMultilinear AffineLinear.const AffineLinear.coeff
+  AffineLinear.toMvPolynomial AffineLinear.varSet IsDagPath MlABP.size MlABP.src MlABP.snk
+  MlABP.edge MlABP.label MlABP.evalFromToRestrict MlABP.evalFromTo MlABP.eval MlABP.varsTo
+  MlABP.varsFrom IntervalMlABP.π IntervalMlABP.abp IntervalMlABP.layer IntervalMlABP.vset
+  SumIntervalMlABP.size SumIntervalMlABP.eval smCoeffMatrix IsSetMultilinear IsSMFullRank
+  IsSMAlmostFullRank
 
 end Papers.lipics_ccc_2026_22

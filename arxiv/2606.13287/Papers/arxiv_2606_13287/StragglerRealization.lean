@@ -19,7 +19,7 @@ import Mathlib.Probability.ConditionalExpectation
 import Mathlib.Probability.Independence.InfinitePi
 
 /-!
-# Straggler Realizations, Per-Worker Oracle Bridges, and Sub-Weibull MGF Erratum
+# Straggler Realizations, Per-Worker Oracle Bridges, and Sub-Weibull MGF Domain
 
 This module completes the asynchronous execution foundations, per-worker stochastic gradient
 oracle bridges, infinite-horizon heavy-tailed straggler realizations, and stretched-exponential
@@ -50,20 +50,19 @@ Federated Asynchronous SGD Robust to Stragglers* (`arXiv:2606.13287v1`).
 
 ## Source correspondence
 
-* Assumption 3.3 (`\label{asmp:sub-weibull}`, `main.tex:448-455`), Algorithm 1
-  (`\label{algo:asgd_hom}`, `main.tex:496-519`), Lemma 4.1 (`\label{lem:virtual-seq}`,
-  `main.tex:563-570`), and Lemma B.1 (`\label{lem:virtual-ineq}`, `main.tex:1040-1068`):
+* Assumption 3.2 (`main.tex:448-455`), Algorithm 1 (`main.tex:496-519`), Lemma 4.1
+  (`main.tex:563-570`), and Lemma B.1 (`main.tex:1040-1068`):
   `InitialPoolSchedule`, `HomogeneousWorkerSchedule`, `stragglerAsyncSchedule`,
   `condExp_rawGrad_of_adapted_homogeneous`, `isCondSubWeibull_of_adapted_worker`.
-* Algorithm 2 (`\label{algo:asgd_het}`, `main.tex:668-684`) and Assumption 5.1
-  (`\label{asmp:het}`, `main.tex:697-700`): `condExp_rawGrad_of_indep_uniform_worker`,
+* Algorithm 2 (`main.tex:668-684`) and Assumption 5.1 (`main.tex:697-700`):
+  `condExp_rawGrad_of_indep_uniform_worker`,
   `isCondSubWeibull_of_indep_uniform_worker`, `stragglerClippedASGDRun`.
-* Theorem A.1(iii) (`\label{thm:sub-weibull}`, `main.tex:978-980`):
+* Theorem A.1(iii) (`main.tex:978-980`):
   `not_literal_thm_a1_iii_Ioo_weibullMeasure`, `not_literal_thm_a1_iii_weibullMeasure`.
 
 ## Formalization Notes
 
-* In Theorem A.1(iii) (`\label{thm:sub-weibull}`, `main.tex:978-980`, `arXiv:2606.13287v1`), the
+* In Theorem A.1(iii) (`main.tex:978-980`, `arXiv:2606.13287v1`), the
   sub-Weibull MGF characterization omits the bounded-$\lambda$ condition
   $0 < \lambda \le (\log 2)^\theta / K_3$ (cf. Vladimirova et al., 2020, Theorem 1). On
   `μ = TauCeti.Probability.weibullMeasure 1 1` with $\theta = 1$ and $X = \mathrm{id}$, all four
@@ -647,11 +646,19 @@ theorem stragglerIterates_zero {E : Type*} [NormedAddCommGroup E] [InnerProductS
     (D : ℕ) (x₀ : E) (η c : ℝ) (oracle : ℕ → E → E) :
     stragglerIterates D x₀ η c oracle 0 = x₀ := by rfl
 
+theorem stragglerIterates_succ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (D : ℕ) (x₀ : E) (η c : ℝ) (oracle : ℕ → E → E) (t : ℕ) :
+    stragglerIterates D x₀ η c oracle (t + 1) =
+      let x_t := stragglerIterates D x₀ η c oracle t
+      if D = 0 then x_t - η • clip c (oracle t x_t) else if t = 0 then x₀
+      else if t = D then x_t - η • clip c (oracle 0 x₀)
+      else x_t - η • clip c (oracle t x_t) := by rfl
+
 /-- Completed task set at step `t` in the straggler schedule with delay `D`. -/
-def stragglerCompleted (D t : ℕ) : Finset ℕ :=
+@[nolint defsWithUnderscore] def stragglerCompleted (D t : ℕ) : Finset ℕ :=
   if D = 0 then {t} else if t = 0 then ∅ else if t = D then {0} else {t}
 /-- In-flight task pool at the start of step `t` in the straggler schedule with delay `D`. -/
-def stragglerInFlight (D t : ℕ) : Finset ℕ :=
+@[nolint defsWithUnderscore] def stragglerInFlight (D t : ℕ) : Finset ℕ :=
   if D = 0 ∨ t = 0 then ∅ else if t ≤ D then {0} else {D}
 
 /-- Explicit two-worker asynchronous schedule (`n = 2`, `τ_C = 2`) parameterized by arbitrary
@@ -992,12 +999,12 @@ theorem isCondSubWeibull_of_indep_uniform_worker
 
 /-- Per-step coin triple `(b_worker, b_sign, b_mag)` driving worker selection, noise sign, and
 heavy-tailed noise magnitude at iteration `t`. -/
-abbrev StepSample : Type := Bool × Bool × Bool
+@[nolint defsWithUnderscore] abbrev StepSample : Type := Bool × Bool × Bool
 /-- Uniform probability measure `(1 / 8) • Measure.count` on the 8-element space `StepSample`. -/
 def stepMeasure : Measure StepSample := (1 / 8 : ℝ≥0∞) • Measure.count
 theorem stepMeasure_def : stepMeasure = (1 / 8 : ℝ≥0∞) • Measure.count := by rfl
 
-instance instIsProbabilityMeasureStepMeasure : IsProbabilityMeasure stepMeasure := by
+scoped instance instIsProbabilityMeasureStepMeasure : IsProbabilityMeasure stepMeasure := by
   constructor
   rw [stepMeasure_def, smul_apply, smul_eq_mul, Measure.count_univ, ENat.card_eq_coe_fintype_card]
   have hcard : Fintype.card StepSample = 8 := by decide
@@ -1012,12 +1019,13 @@ theorem integral_stepMeasure {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ
   rw [hto]; congr 1; exact Finset.sum_congr rfl fun s _ ↦ by simp [Measure.real]
 
 /-- Countable-horizon trajectory sample space `ℕ → StepSample`. -/
-abbrev StragglerSampleSpace : Type := ℕ → StepSample
+@[nolint defsWithUnderscore] abbrev StragglerSampleSpace : Type := ℕ → StepSample
 /-- Product probability measure on `StragglerSampleSpace` making all step coins i.i.d. uniform. -/
 def stragglerMeasure : Measure StragglerSampleSpace := Measure.infinitePi (fun _ : ℕ ↦ stepMeasure)
 theorem stragglerMeasure_def :
     stragglerMeasure = Measure.infinitePi (fun _ : ℕ ↦ stepMeasure) := by rfl
-instance instIsProbabilityMeasureStragglerMeasure : IsProbabilityMeasure stragglerMeasure := by
+scoped instance instIsProbabilityMeasureStragglerMeasure :
+    IsProbabilityMeasure stragglerMeasure := by
   rw [stragglerMeasure_def]; infer_instance
 
 /-- Agreement between `Measure.infinitePi` and `Measure.infinitePiNat` on `StragglerSampleSpace`. -/
@@ -1078,9 +1086,9 @@ theorem condExp_comp_eval_stragglerFiltration
   exact ⟨hint_eq, hce.trans (ae_of_all _ fun _ ↦ hint_eq)⟩
 
 /-- First standard basis vector $e_0 = (1, 0) \in \mathbb{R}^2$, used as initial point $x_0$. -/
-def stragglerE0 : EuclideanVec 2 := EuclideanSpace.single 0 (1 : ℝ)
+@[nolint defsWithUnderscore] def stragglerE0 : EuclideanVec 2 := EuclideanSpace.single 0 (1 : ℝ)
 /-- Second standard basis vector $e_1 = (0, 1) \in \mathbb{R}^2$, carrying worker heterogeneity. -/
-def stragglerE1 : EuclideanVec 2 := EuclideanSpace.single 1 (1 : ℝ)
+@[nolint defsWithUnderscore] def stragglerE1 : EuclideanVec 2 := EuclideanSpace.single 1 (1 : ℝ)
 
 @[simp, grind =] theorem norm_stragglerE0 : ‖stragglerE0‖ = 1 := by simp [stragglerE0]
 @[simp, grind =] theorem norm_stragglerE1 : ‖stragglerE1‖ = 1 := by simp [stragglerE1]
@@ -1097,6 +1105,8 @@ def stragglerGradFi (ζ : ℝ) (i : Fin 2) (x : EuclideanVec 2) : EuclideanVec 2
     stragglerGradFi ζ 0 x = x + ζ • stragglerE1 := by rfl
 @[simp, grind =] theorem stragglerGradFi_one_worker (ζ : ℝ) (x : EuclideanVec 2) :
     stragglerGradFi ζ 1 x = x - ζ • stragglerE1 := by rfl
+theorem stragglerGradFi_def (ζ : ℝ) (i : Fin 2) (x : EuclideanVec 2) :
+    stragglerGradFi ζ i x = if i = 0 then x + ζ • stragglerE1 else x - ζ • stragglerE1 := by rfl
 
 theorem norm_stragglerGradFi_sub (ζ : ℝ) (hζ : 0 ≤ ζ) (i : Fin 2) (x : EuclideanVec 2) :
     ‖stragglerGradFi ζ i x - x‖ = ζ := by
@@ -1110,10 +1120,10 @@ theorem isBoundedHeterogeneity_stragglerGradFi {ζ : ℝ} (hζ : 0 ≤ ζ) :
   ext j; simp only [PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]; ring
 
 /-- Random heavy-tailed sub-Weibull noise magnitude: `σ * (log 3) ^ θ` on `true`, `0` on `false`. -/
-def stragglerNoiseMag (θ σ : ℝ) (b_mag : Bool) : ℝ :=
+@[nolint defsWithUnderscore] def stragglerNoiseMag (θ σ : ℝ) (b_mag : Bool) : ℝ :=
   if b_mag then σ * (Real.log 3) ^ θ else 0
 /-- Mean-zero sub-Weibull noise vector along `stragglerE0`. -/
-def stragglerNoiseVec (θ σ : ℝ) (s : StepSample) : EuclideanVec 2 :=
+@[nolint defsWithUnderscore] def stragglerNoiseVec (θ σ : ℝ) (s : StepSample) : EuclideanVec 2 :=
   (if s.2.1 then stragglerNoiseMag θ σ s.2.2 else -stragglerNoiseMag θ σ s.2.2) • stragglerE0
 /-- Step worker selection `worker t ω : Fin 2` driven by the first coin `(ω t).1`. -/
 def stragglerWorker (t : ℕ) (ω : StragglerSampleSpace) : Fin 2 := if (ω t).1 then 1 else 0
@@ -1125,6 +1135,18 @@ def stragglerOracle (θ σ ζ : ℝ) (t : ℕ) (ω : StragglerSampleSpace)
     (x : EuclideanVec 2) : EuclideanVec 2 :=
   stragglerGradFi ζ (stragglerWorker t ω) x + stragglerNoiseVec θ σ (ω t)
 
+theorem stragglerNoiseMag_def (θ σ : ℝ) (b : Bool) :
+    stragglerNoiseMag θ σ b = if b then σ * (Real.log 3) ^ θ else 0 := by rfl
+theorem stragglerNoiseVec_def (θ σ : ℝ) (s : StepSample) :
+    stragglerNoiseVec θ σ s =
+      (if s.2.1 then stragglerNoiseMag θ σ s.2.2 else -stragglerNoiseMag θ σ s.2.2) •
+        stragglerE0 := by rfl
+theorem stragglerWorker_def (t : ℕ) (ω : StragglerSampleSpace) :
+    stragglerWorker t ω = if (ω t).1 then 1 else 0 := by rfl
+theorem stragglerOracle_def (θ σ ζ : ℝ) (t : ℕ) (ω : StragglerSampleSpace) (x : EuclideanVec 2) :
+    stragglerOracle θ σ ζ t ω x =
+      stragglerGradFi ζ (stragglerWorker t ω) x + stragglerNoiseVec θ σ (ω t) := by rfl
+
 private lemma stragglerOracle_eq_add_perturbation (θ σ ζ : ℝ) (t : ℕ)
     (ω : StragglerSampleSpace) (x : EuclideanVec 2) :
     stragglerOracle θ σ ζ t ω x = x + stragglerStepPerturbation θ σ ζ (ω t) := by
@@ -1132,9 +1154,8 @@ private lemma stragglerOracle_eq_add_perturbation (θ σ ζ : ℝ) (t : ℕ)
   cases (ω t).1 <;> simp [sub_eq_add_neg, neg_smul, add_assoc]
 private lemma stragglerNoiseMag_nonneg {θ σ : ℝ} (hσ : 0 < σ) (b : Bool) :
     0 ≤ stragglerNoiseMag θ σ b := by
-  cases b
-  · simp [stragglerNoiseMag]
-  · exact mul_nonneg hσ.le (Real.rpow_nonneg (Real.log_nonneg (by norm_num)) θ)
+  cases b <;> [simp [stragglerNoiseMag]; exact mul_nonneg hσ.le
+    (Real.rpow_nonneg (Real.log_nonneg (by norm_num)) θ)]
 private lemma norm_stragglerNoiseVec {θ σ : ℝ} (hσ : 0 < σ) (s : StepSample) :
     ‖stragglerNoiseVec θ σ s‖ = stragglerNoiseMag θ σ s.2.2 := by
   dsimp [stragglerNoiseVec]; rw [norm_smul, norm_stragglerE0, mul_one, Real.norm_eq_abs]
@@ -1227,14 +1248,17 @@ private lemma norm_stragglerIterates_le (D : ℕ) (θ σ ζ : ℝ) {η c : ℝ}
     split_ifs
     · exact hstep _
     · rw [norm_stragglerE0]; linarith [show 0 ≤ ((t + 1 : ℕ) : ℝ) * (η * c) by positivity]
-    · exact hstep _
-    · exact hstep _
+    all_goals exact hstep _
 
 /-- Sample-path asynchronous schedule for `stragglerClippedASGDRun` on trajectory `ω`. -/
 def stragglerPathSchedule (D : ℕ) (θ σ ζ η c : ℝ) (hη : 0 ≤ η) (hc : 0 ≤ c)
     (ω : StragglerSampleSpace) : AsyncSchedule (EuclideanVec 2) 2 2 :=
   stragglerAsyncSchedule D stragglerE0 η c hη hc
     (fun t ↦ stragglerWorker t ω) (fun t x ↦ stragglerOracle θ σ ζ t ω x)
+theorem stragglerPathSchedule_def (D : ℕ) (θ σ ζ η c : ℝ) (hη : 0 ≤ η) (hc : 0 ≤ c)
+    (ω : StragglerSampleSpace) : stragglerPathSchedule D θ σ ζ η c hη hc ω =
+      stragglerAsyncSchedule D stragglerE0 η c hη hc (fun t ↦ stragglerWorker t ω)
+        (fun t x ↦ stragglerOracle θ σ ζ t ω x) := by rfl
 
 /-- **Infinite-horizon heavy-tailed straggler realization of `ClippedASGDRun`**:
 on `StragglerSampleSpace = ℕ → Bool × Bool × Bool` equipped with `stragglerMeasure` and
@@ -1262,16 +1286,13 @@ def stragglerClippedASGDRun (D : ℕ) (θ σ ζ η c : ℝ)
     exact hx1.add hp1
   have hmeas_tilde : ∀ t, StronglyMeasurable[stragglerFiltration t] (tildeSeq t) := fun t ↦ by
     induction t with
-    | zero =>
-      change StronglyMeasurable[stragglerFiltration 0]
-        (fun ω : StragglerSampleSpace ↦ virtualSeq stragglerE0 η (fun s ↦ gSeq s ω) 0)
-      simp only [virtualSeq_zero]; exact stronglyMeasurable_const
+    | zero => simpa [tildeSeq, virtualSeq_zero] using stronglyMeasurable_const
     | succ s ih =>
       have ih1 := ih.mono (stragglerFiltration.mono (Nat.le_succ s))
       have hg1 := (continuous_clip hc.le).comp_stronglyMeasurable (hmeas_raw s)
-      change StronglyMeasurable[stragglerFiltration (s + 1)]
-        (fun ω : StragglerSampleSpace ↦ virtualSeq stragglerE0 η (fun k ↦ gSeq k ω) (s + 1))
-      simp_rw [virtualSeq_succ]; exact ih1.sub (hg1.const_smul η)
+      rw [show tildeSeq (s + 1) = fun ω ↦ tildeSeq s ω - η • gSeq s ω from
+        funext fun ω ↦ virtualSeq_succ _ _ _ s]
+      exact ih1.sub (hg1.const_smul η)
   have hmeas_noise : ∀ t, Measurable (fun ω ↦
       ‖rawSeq t ω - stragglerGradFi ζ (stragglerWorker t ω) (xSeq t ω)‖) := fun t ↦ by
     rw [show (fun ω ↦ ‖rawSeq t ω - stragglerGradFi ζ (stragglerWorker t ω) (xSeq t ω)‖) =
@@ -1288,9 +1309,8 @@ def stragglerClippedASGDRun (D : ℕ) (θ σ ζ η c : ℝ)
   have hnorm_x : ∀ t ω, ‖xSeq t ω‖ ≤ 1 + (t : ℝ) * (η * c) := fun t ω ↦
     norm_stragglerIterates_le D θ σ ζ hη.le hc.le ω t
   have hnorm_tilde : ∀ t ω, ‖tildeSeq t ω‖ ≤ 1 + (t : ℝ) * (η * c) + η * c * 2 := fun t ω ↦ by
-    have htri : ‖tildeSeq t ω‖ ≤ ‖tildeSeq t ω - xSeq t ω‖ + ‖xSeq t ω‖ := by
-      simpa only [sub_add_cancel] using norm_add_le (tildeSeq t ω - xSeq t ω) (xSeq t ω)
-    linarith [htri, hvirt_bound t ω, hnorm_x t ω]
+    have htri := norm_add_le (tildeSeq t ω - xSeq t ω) (xSeq t ω)
+    rw [sub_add_cancel] at htri; linarith [htri, hvirt_bound t ω, hnorm_x t ω]
   have hint_grad : ∀ t, Integrable (xSeq t) stragglerMeasure := fun t ↦
     Integrable.of_bound ((hmeas_x t).mono (stragglerFiltration.le t)).aestronglyMeasurable
       (1 + (t : ℝ) * (η * c)) (ae_of_all _ (hnorm_x t))
@@ -1307,11 +1327,9 @@ def stragglerClippedASGDRun (D : ℕ) (θ σ ζ η c : ℝ)
       ((1 + (t : ℝ) * (η * c)) ^ 2) (ae_of_all _ fun ω ↦ by
         rw [Real.norm_of_nonneg (sq_nonneg _)]
         exact pow_le_pow_left₀ (norm_nonneg _) (hnorm_x t ω) 2)
-  have hint_f_tilde : ∀ t, Integrable
-      (fun ω ↦ (1 / 2 : ℝ) * ‖tildeSeq t ω‖ ^ 2) stragglerMeasure := fun t ↦
-    Integrable.of_bound
-      (((((hmeas_tilde t).mono (stragglerFiltration.le t)).norm).pow 2).const_mul
-        (1 / 2 : ℝ)).aestronglyMeasurable
+  have hint_f_tilde : ∀ t, Integrable (fun ω ↦ (1 / 2 : ℝ) * ‖tildeSeq t ω‖ ^ 2) stragglerMeasure :=
+    fun t ↦ Integrable.of_bound (((((hmeas_tilde t).mono (stragglerFiltration.le t)).norm).pow
+        2).const_mul (1 / 2 : ℝ)).aestronglyMeasurable
       ((1 / 2 : ℝ) * (1 + (t : ℝ) * (η * c) + η * c * 2) ^ 2) (ae_of_all _ fun ω ↦ by
         rw [Real.norm_of_nonneg (by positivity)]
         exact mul_le_mul_of_nonneg_left
@@ -1340,21 +1358,12 @@ def stragglerClippedASGDRun (D : ℕ) (θ σ ζ η c : ℝ)
     have hce := (condExp_comp_eval_stragglerFiltration ψ t).2
     rw [show ∫ s, ψ s ∂stepMeasure = 2 from integral_orlicz_stragglerNoise hθ hσ] at hce
     exact hce.le
-  exact
-    { μ := stragglerMeasure, ℱ := stragglerFiltration
-      f := fun x ↦ (1 / 2 : ℝ) * ‖x‖ ^ 2, grad_f := fun x ↦ x, grad_fi := stragglerGradFi ζ
-      L := 1, f_star := 0, θ := θ, σ := σ, ζ := ζ, η := η, c := c
-      x := xSeq, x_tilde := tildeSeq, worker := stragglerWorker, rawGrad := rawSeq, g := gSeq
-      smooth := isSmoothObjective_half_norm_sq, het := isBoundedHeterogeneity_stragglerGradFi hζ
-      η_pos := hη, c_pos := hc, τ_C_pos := by omega
-      stronglyMeasurable_x := hmeas_x, stronglyMeasurable_x_tilde := hmeas_tilde
-      stronglyMeasurable_rawGrad := hmeas_raw, measurable_noiseNorm := hmeas_noise
-      integrable_rawGrad := hint_raw, integrable_grad_x := hint_grad
-      integrable_norm_grad_x_sq := hint_grad_sq, integrable_f_x_tilde := hint_f_tilde
-      g_eq_clip := fun _ _ ↦ rfl, x_tilde_zero := fun _ ↦ by simp [tildeSeq, xSeq]
-      x_tilde_succ := fun _ _ ↦ by simp [tildeSeq, virtualSeq_succ]
-      norm_x_tilde_sub_x_le := hvirt_bound
-      condExp_rawGrad := hcond_raw, condSubWeibull_noise := hcond_sw }
+  exact ⟨⟨stragglerMeasure, stragglerFiltration, fun x ↦ (1 / 2 : ℝ) * ‖x‖ ^ 2, fun x ↦ x,
+    stragglerGradFi ζ, 1, 0, θ, σ, ζ, η, c, xSeq, tildeSeq, stragglerWorker, rawSeq, gSeq,
+    isSmoothObjective_half_norm_sq, isBoundedHeterogeneity_stragglerGradFi hζ, hη, hc, by omega,
+    hmeas_x, hmeas_tilde, hmeas_raw, hmeas_noise, hint_raw, hint_grad, hint_grad_sq,
+    hint_f_tilde, fun _ _ ↦ rfl, fun _ _ ↦ by simp [tildeSeq, virtualSeq_succ], hvirt_bound,
+    hcond_raw, hcond_sw⟩, fun _ ↦ by simp [tildeSeq, xSeq]⟩
 
 section StragglerClippedASGDRunSimp
 variable (D : ℕ) (θ σ ζ η c : ℝ) (hθ : 0 < θ) (hσ : 0 < σ) (hζ : 0 ≤ ζ) (hη : 0 < η) (hc : 0 < c)
@@ -1365,14 +1374,14 @@ variable (D : ℕ) (θ σ ζ η c : ℝ) (hθ : 0 < θ) (hσ : 0 < σ) (hζ : 0 
 @[simp, grind =] theorem stragglerClippedASGDRun_f_apply (x : EuclideanVec 2) :
     (stragglerClippedASGDRun D θ σ ζ η c hθ hσ hζ hη hc).f x = (1 / 2 : ℝ) * ‖x‖ ^ 2 := by rfl
 @[simp, grind =] theorem stragglerClippedASGDRun_grad_f_apply (x : EuclideanVec 2) :
-    (stragglerClippedASGDRun D θ σ ζ η c hθ hσ hζ hη hc).grad_f x = x := by rfl
+    (stragglerClippedASGDRun D θ σ ζ η c hθ hσ hζ hη hc).gradF x = x := by rfl
 @[simp, grind =] theorem stragglerClippedASGDRun_grad_fi_apply (i : Fin 2) (x : EuclideanVec 2) :
-    (stragglerClippedASGDRun D θ σ ζ η c hθ hσ hζ hη hc).grad_fi i x =
+    (stragglerClippedASGDRun D θ σ ζ η c hθ hσ hζ hη hc).gradFi i x =
       stragglerGradFi ζ i x := by rfl
 @[simp, grind =] theorem stragglerClippedASGDRun_L :
     (stragglerClippedASGDRun D θ σ ζ η c hθ hσ hζ hη hc).L = 1 := by rfl
 @[simp, grind =] theorem stragglerClippedASGDRun_f_star :
-    (stragglerClippedASGDRun D θ σ ζ η c hθ hσ hζ hη hc).f_star = 0 := by rfl
+    (stragglerClippedASGDRun D θ σ ζ η c hθ hσ hζ hη hc).fStar = 0 := by rfl
 @[simp, grind =] theorem stragglerClippedASGDRun_θ :
     (stragglerClippedASGDRun D θ σ ζ η c hθ hσ hζ hη hc).θ = θ := by rfl
 @[simp, grind =] theorem stragglerClippedASGDRun_σ :
@@ -1404,7 +1413,7 @@ suboptimality gap `f (x 0 ω) - f_star = 1 / 2`. -/
 theorem stragglerClippedASGDRun_initial_nondegenerate (D : ℕ) (θ σ ζ η c : ℝ)
     (hθ : 0 < θ) (hσ : 0 < σ) (hζ : 0 ≤ ζ) (hη : 0 < η) (hc : 0 < c) (ω : StragglerSampleSpace) :
     let run := stragglerClippedASGDRun D θ σ ζ η c hθ hσ hζ hη hc
-    run.x 0 ω ≠ 0 ∧ run.f (run.x 0 ω) - run.f_star = 1 / 2 := by
+    run.x 0 ω ≠ 0 ∧ run.f (run.x 0 ω) - run.fStar = 1 / 2 := by
   dsimp only; simp [stragglerE0_ne_zero]
 
 /-- At `ζ = 0`, `stragglerClippedASGDRun` satisfies `ClippedASGDRun.IsHomogeneous`. -/
@@ -1421,7 +1430,7 @@ theorem stragglerClippedASGDRun_heterogeneous_exact (D : ℕ) (θ σ ζ η c : �
     (hθ : 0 < θ) (hσ : 0 < σ) (hζ : 0 < ζ) (hη : 0 < η) (hc : 0 < c)
     (i : Fin 2) (x : EuclideanVec 2) :
     let run := stragglerClippedASGDRun D θ σ ζ η c hθ hσ hζ.le hη hc
-    ‖run.grad_fi i x - run.grad_f x‖ = ζ ∧ 0 < ‖run.grad_fi i x - run.grad_f x‖ := by
+    ‖run.gradFi i x - run.gradF x‖ = ζ ∧ 0 < ‖run.gradFi i x - run.gradF x‖ := by
   dsimp only
   rw [stragglerClippedASGDRun_grad_fi_apply, stragglerClippedASGDRun_grad_f_apply,
     norm_stragglerGradFi_sub ζ hζ.le i x]
@@ -1435,18 +1444,18 @@ theorem stragglerClippedASGDRun_sharp_subWeibull_noise (D : ℕ) (θ σ ζ η c 
     (hθ : 0 < θ) (hσ : 0 < σ) (hζ : 0 ≤ ζ) (hη : 0 < η) (hc : 0 < c) (t : ℕ) :
     let run := stragglerClippedASGDRun D θ σ ζ η c hθ hσ hζ hη hc
     (∃ ω₀ : StragglerSampleSpace,
-      ‖run.rawGrad t ω₀ - run.grad_fi (run.worker t ω₀) (run.x t ω₀)‖ = 0) ∧
+      ‖run.rawGrad t ω₀ - run.gradFi (run.worker t ω₀) (run.x t ω₀)‖ = 0) ∧
       (∃ ω₁ : StragglerSampleSpace,
-        ‖run.rawGrad t ω₁ - run.grad_fi (run.worker t ω₁) (run.x t ω₁)‖ =
+        ‖run.rawGrad t ω₁ - run.gradFi (run.worker t ω₁) (run.x t ω₁)‖ =
           σ * (Real.log 3) ^ θ ∧ 0 < σ * (Real.log 3) ^ θ) ∧
       (∫ ω, Real.exp
-          ((|‖run.rawGrad t ω - run.grad_fi (run.worker t ω) (run.x t ω)‖| / σ) ^ (1 / θ))
+          ((|‖run.rawGrad t ω - run.gradFi (run.worker t ω) (run.x t ω)‖| / σ) ^ (1 / θ))
         ∂run.μ) = 2 := by
   intro run
   have hlog3 : 0 < Real.log 3 := Real.log_pos (by norm_num)
   have hmag_pos : 0 < σ * (Real.log 3) ^ θ := mul_pos hσ (Real.rpow_pos_of_pos hlog3 θ)
   have hnoise_pt : ∀ ω : StragglerSampleSpace,
-      ‖run.rawGrad t ω - run.grad_fi (run.worker t ω) (run.x t ω)‖ =
+      ‖run.rawGrad t ω - run.gradFi (run.worker t ω) (run.x t ω)‖ =
         stragglerNoiseMag θ σ (ω t).2.2 := fun ω ↦ by
     simp [run, stragglerOracle, norm_stragglerNoiseVec hσ]
   refine ⟨⟨fun _ ↦ (false, false, false), by simp [hnoise_pt, stragglerNoiseMag]⟩,
@@ -1454,7 +1463,7 @@ theorem stragglerClippedASGDRun_sharp_subWeibull_noise (D : ℕ) (θ σ ζ η c 
   let ψ : StepSample → ℝ := fun s ↦ Real.exp ((|‖stragglerNoiseVec θ σ s‖| / σ) ^ (1 / θ))
   have hfun : (fun ω : StragglerSampleSpace ↦
       Real.exp
-        ((|‖run.rawGrad t ω - run.grad_fi (run.worker t ω) (run.x t ω)‖| / σ) ^ (1 / θ))) =
+        ((|‖run.rawGrad t ω - run.gradFi (run.worker t ω) (run.x t ω)‖| / σ) ^ (1 / θ))) =
       fun ω ↦ ψ (ω t) := funext fun ω ↦ by simp [ψ, hnoise_pt, norm_stragglerNoiseVec hσ]
   have hμ : run.μ = stragglerMeasure := by simp [run]
   rw [hμ, hfun, (condExp_comp_eval_stragglerFiltration ψ t).1]
@@ -1462,23 +1471,27 @@ theorem stragglerClippedASGDRun_sharp_subWeibull_noise (D : ℕ) (θ σ ζ η c 
 
 /-- For any positive delay `D ≥ 1`, at step `t = D` every sample path of `stragglerClippedASGDRun`
 applies the stale clipped gradient `run.g 0 ω` launched `D` steps earlier at `t = 0`, while the
-perturbation bound `‖run.x_tilde t ω - run.x t ω‖ ≤ η * c * 2` holds uniformly in `D`. -/
+perturbation bound `‖run.xTilde t ω - run.x t ω‖ ≤ η * c * 2` holds uniformly in `D`. -/
 theorem stragglerClippedASGDRun_stale_update_at_delay {D : ℕ} (hD : 1 ≤ D) (θ σ ζ η c : ℝ)
     (hθ : 0 < θ) (hσ : 0 < σ) (hζ : 0 ≤ ζ) (hη : 0 < η) (hc : 0 < c)
     (ω : StragglerSampleSpace) :
     let run := stragglerClippedASGDRun D θ σ ζ η c hθ hσ hζ hη hc
     run.x (D + 1) ω = run.x D ω - η • run.g 0 ω ∧
-      ∀ t, ‖run.x_tilde t ω - run.x t ω‖ ≤ η * c * 2 := by
+      ∀ t, ‖run.xTilde t ω - run.x t ω‖ ≤ η * c * 2 := by
   intro run
   have hprop := (stragglerAsyncSchedule_delay_properties hD stragglerE0 hη.le hc.le
     (fun t ↦ stragglerWorker t ω) (fun t x ↦ stragglerOracle θ σ ζ t ω x)).2.1
   simp only [stragglerAsyncSchedule_x, stragglerAsyncSchedule_g, stragglerIterates_zero] at hprop
-  refine ⟨?_, fun t ↦ ?_⟩
-  · simpa [run] using hprop
-  · have hv := run.norm_x_tilde_sub_x_le t ω
-    dsimp only [run] at hv ⊢
-    simpa only [stragglerClippedASGDRun_η, stragglerClippedASGDRun_c, Nat.cast_ofNat] using hv
+  refine ⟨by simpa [run] using hprop, fun t ↦ ?_⟩
+  simpa only [run, stragglerClippedASGDRun_η, stragglerClippedASGDRun_c, Nat.cast_ofNat] using
+    run.norm_x_tilde_sub_x_le t ω
 
+attribute [nolint defsWithUnderscore] HomogeneousWorkerSchedule.activeWorkers InitialPoolSchedule.x₀
+  HomogeneousWorkerSchedule.nextWorker HomogeneousWorkerSchedule.taskWorker InitialPoolSchedule.done
+  InitialPoolSchedule.toAsyncSchedule InitialPoolSchedule.pendingPool InitialPoolSchedule.inFlight
+  InitialPoolSchedule.taskGrad stragglerStepPerturbation stragglerClippedASGDRun stragglerFiltration
+  InitialPoolSchedule.C₀ InitialPoolSchedule.g₀ stragglerAsyncSchedule InitialPoolSchedule.η
+  InitialPoolSchedule.c InitialPoolSchedule.g InitialPoolSchedule.x stragglerPathSchedule
+  stragglerIterates stragglerMeasure stragglerGradFi stragglerWorker stragglerOracle stepMeasure
 end Papers.arxiv_2606_13287
-
 end

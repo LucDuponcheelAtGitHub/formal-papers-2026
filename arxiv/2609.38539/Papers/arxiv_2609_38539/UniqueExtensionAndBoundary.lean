@@ -1,18 +1,9 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: James Tian, "UCP Extension in Dimension
-   Three", arXiv:2609.38539, https://arxiv.org/abs/2609.38539. Original paper copyright (c) 2026
-   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: James Tian,
-"UCP Extension in Dimension Three", arXiv:2609.38539 (v1),
+"UCP Extension in Dimension Three", arXiv:2609.38539v1,
 https://arxiv.org/abs/2609.38539. Original paper copyright (c) 2026 James Tian,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -43,15 +34,16 @@ Three* (`arXiv:2609.38539v1`, Section 3). All declarations live inside
   extension property if and only if $\widehat{\phi} : R(S) \to M_{3r}(B)$ has the unique
   extension property.
 - `isIrreducible_amplifyStarAlgHom_iff`, `IsBoundaryRepresentation`, `isBoundaryRepresentation_def`,
-  `isBoundaryRepresentation_reducedSystem_iff` (`\label{cor:3-2}`, first assertion): irreducibility
-  and the boundary-representation property are preserved under passing from $S \subset A$ to
-  $R(S) \subset M_{3r}(A)$.
+  `isBoundaryRepresentation_reducedSystem_iff` (Corollary 3.2, `ucp.tex:1073-1079`, first
+  assertion): irreducibility and the boundary-representation property are preserved under passing
+  from $S \subset A$ to $R(S) \subset M_{3r}(A)$.
 
 ## Source correspondence
 
 Cites `ucp.tex` (`arXiv:2609.38539v1`):
-- `\label{cor:3-1}`: `HasUniqueExtensionProperty`, `hasUniqueExtensionProperty_reducedMap_iff`.
-- `\label{cor:3-2}`: `amplifyStarAlgHom`, `isIrreducible_amplifyStarAlgHom_iff`,
+- Corollary 3.1 (`ucp.tex:1042-1046`): `HasUniqueExtensionProperty`,
+  `hasUniqueExtensionProperty_reducedMap_iff`.
+- Corollary 3.2 (`ucp.tex:1073-1079`): `amplifyStarAlgHom`, `isIrreducible_amplifyStarAlgHom_iff`,
   `IsBoundaryRepresentation`, `isBoundaryRepresentation_reducedSystem_iff`.
 
 ## Formalization Notes
@@ -59,7 +51,7 @@ Cites `ucp.tex` (`arXiv:2609.38539v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -73,8 +65,10 @@ open scoped CStarAlgebra ComplexOrder InnerProductSpace Matrix
 section MatrixOpEquiv
 
 /-- Underlying `R`-linear map of a $\star$-algebra equivalence. -/
-def starAlgEquivToLinearMap {R B₁ B₂ : Type*} [CommSemiring R] [Semiring B₁] [Semiring B₂]
-    [Algebra R B₁] [Algebra R B₂] [Star B₁] [Star B₂] (e : B₁ ≃⋆ₐ[R] B₂) : B₁ →ₗ[R] B₂ :=
+@[expose, nolint defsWithUnderscore]
+def starAlgEquivToLinearMap {R B₁ B₂ : Type*} [CommSemiring R] [Semiring B₁]
+    [Semiring B₂] [Algebra R B₁] [Algebra R B₂] [Star B₁] [Star B₂] (e : B₁ ≃⋆ₐ[R] B₂) :
+    B₁ →ₗ[R] B₂ :=
   e.toStarAlgHom.toAlgHom.toLinearMap
 
 /-- Pointwise extensionality for completely positive maps. -/
@@ -84,6 +78,7 @@ lemma cp_ext {A B : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
   cases Φ; cases Ψ; congr 1; exact LinearMap.ext h
 
 /-- Coordinate inclusion $H \to H^m$ into the $j$-th summand of `PiLp 2`. -/
+@[expose, nolint defsWithUnderscore]
 def coordIncl {m : ℕ} {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] (j : Fin m) :
     H →L[ℂ] PiLp 2 (fun _ : Fin m ↦ H) :=
@@ -102,6 +97,7 @@ private lemma coordIncl_apply {m : ℕ} {H : Type*} [NormedAddCommGroup H]
     coordIncl j ξ = PiLp.single 2 j ξ := rfl
 
 /-- Coordinate projection $H^m \to H$ onto the $i$-th summand of `PiLp 2`. -/
+@[expose, nolint defsWithUnderscore]
 def coordProj {m : ℕ} {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] (i : Fin m) :
     PiLp 2 (fun _ : Fin m ↦ H) →L[ℂ] H :=
@@ -120,6 +116,7 @@ private lemma coordProj_apply {m : ℕ} {H : Type*} [NormedAddCommGroup H]
     coordProj i x = x.ofLp i := rfl
 
 /-- Block operator on $H^m$ associated to a matrix `M : CStarMatrix (Fin m) (Fin m) (H →L[ℂ] H)`. -/
+@[expose, nolint defsWithUnderscore]
 def opBlock {m : ℕ} {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H]
     (M : CStarMatrix (Fin m) (Fin m) (H →L[ℂ] H)) :
@@ -157,6 +154,7 @@ lemma opBlock_apply {m : ℕ} {H : Type*} [NormedAddCommGroup H]
     (opBlock M x).ofLp i = ∑ j : Fin m, M i j (x.ofLp j) := rfl
 
 /-- Canonical $\star$-algebra isomorphism $M_m(\mathcal{B}(H)) \simeq^\star \mathcal{B}(H^m)$. -/
+@[expose, nolint defsWithUnderscore]
 def blockOpEquiv (m : ℕ) (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] :
     CStarMatrix (Fin m) (Fin m) (H →L[ℂ] H) ≃⋆ₐ[ℂ]
@@ -208,6 +206,7 @@ def blockOpEquiv (m : ℕ) (H : Type*) [NormedAddCommGroup H]
     exact ContinuousLinearMap.adjoint_inner_left (M i j) (y.ofLp j) (x.ofLp i)
 
 /-- Entrywise application of a unital $\star$-homomorphism on `Fin m × Fin m` matrices. -/
+@[expose, nolint defsWithUnderscore]
 def entryMapHom {m : ℕ} {B C : Type*} [CStarAlgebra B] [CStarAlgebra C]
     (ρ : B →⋆ₐ[ℂ] C) :
     CStarMatrix (Fin m) (Fin m) B →⋆ₐ[ℂ] CStarMatrix (Fin m) (Fin m) C where
@@ -229,6 +228,7 @@ def entryMapHom {m : ℕ} {B C : Type*} [CStarAlgebra B] [CStarAlgebra C]
 
 /-- The $m$-fold matrix amplification $\mathrm{id}_{M_m} \otimes \pi : M_m(A) \to
 \mathcal{B}(H^m)$ of a unital $\star$-representation $\pi : A \to \mathcal{B}(H)$. -/
+@[expose, nolint defsWithUnderscore]
 def amplifyStarAlgHom (m : ℕ) {A H : Type*} [CStarAlgebra A]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) :
@@ -253,8 +253,9 @@ section UniqueExtensionProperty
 into a unital C⋆-algebra `B` has the **unique extension property** if `ucpExtensionSet S φ`
 consists of a single UCP map `ψ`, and every UCP extension `ψ ∈ ucpExtensionSet S φ` is a unital
 $\star$-homomorphism `A →⋆ₐ[ℂ] B`. -/
-def HasUniqueExtensionProperty {A B : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
-    [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
+@[expose, nolint defsWithUnderscore]
+def HasUniqueExtensionProperty {A B : Type*} [CStarAlgebra A] [PartialOrder A]
+    [StarOrderedRing A] [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
     (S : OperatorSubsystem A) (φ : S →ₗ[ℂ] B) : Prop :=
   (∃! ψ : A →CP B, ψ ∈ ucpExtensionSet S φ) ∧
     ∀ ψ ∈ ucpExtensionSet S φ,
@@ -516,8 +517,9 @@ theorem isIrreducible_amplifyStarAlgHom_iff (m : ℕ) [NeZero m] {A H : Type*}
 /-- An irreducible unital $\star$-representation $\pi : A \to \mathcal{B}(H)$ is a **boundary
 representation** for a concrete operator subsystem $S \subset A$ if $\pi$ is irreducible and
 $\pi|_S$ has the unique extension property. -/
-def IsBoundaryRepresentation {A H : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
-    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+@[expose, nolint defsWithUnderscore]
+def IsBoundaryRepresentation {A H : Type*} [CStarAlgebra A] [PartialOrder A]
+    [StarOrderedRing A] [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (S : OperatorSubsystem A) (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) : Prop :=
   π.toNonUnitalStarAlgHom.IsIrreducible ∧
     HasUniqueExtensionProperty S (π.toAlgHom.toLinearMap.comp S.subtype)
@@ -592,9 +594,10 @@ theorem hasUniqueExtensionProperty_conj_equiv {M B₁ B₂ : Type*}
       change e.symm (mapCP Φ a) = e.symm (πM a)
       exact congrArg e.symm (DFunLike.congr_fun hπM a)
 
-/-- **Boundary representation equivalence** (`\label{cor:3-2}`, first assertion): an irreducible
-unital $\star$-representation $\pi : A \to \mathcal{B}(H)$ is a boundary representation for $S$ if
-and only if $\mathrm{id}_{M_{3r}} \otimes \pi$ is a boundary representation for $R(S)$. -/
+/-- **Boundary representation equivalence** (Corollary 3.2, `ucp.tex:1073-1079`, first assertion):
+an irreducible unital $\star$-representation $\pi : A \to \mathcal{B}(H)$ is a boundary
+representation for $S$ if and only if $\mathrm{id}_{M_{3r}} \otimes \pi$ is a boundary
+representation for $R(S)$. -/
 theorem isBoundaryRepresentation_reducedSystem_iff {A H : Type*} [CStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (S : OperatorSubsystem A) [FiniteDimensional ℂ S] (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) :

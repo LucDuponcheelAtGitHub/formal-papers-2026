@@ -49,14 +49,13 @@ Locality* (`arXiv:2602.12334v1`), together with their basic algebraic properties
 - Jacopo Surace, *"Reconstruction of finite Quasi-Probability and Probability from Principles:
   The Role of Syntactic Locality"*, `arXiv:2602.12334v1`
   (`main.tex`):
-  - Section VI (`Pre-probabilities`, Theorem 1 `\label{th:sum-rule}`, lines 884–898):
+  - Section VI (`Pre-probabilities`, Theorem 1, lines 883–898):
     `IsPreProbability`, `IsPreProbabilityMapping`, `isPreProbability_iff_isAdditiveValuation`.
-  - Section VI (Lemma 2 `\label{lem:a-freedom}`, lines 910–915) and Appendix B.2
-    (`\label{proof:a-freedom}`, lines 2568–2579): `IsAFunction`, `IsAFunction.qLinear`,
-    `IsPreProbability.comp_aFunction`.
+  - Section VI (Lemma 2, lines 909–915) and Appendix B.2 (lines 2568–2579): `IsAFunction`,
+    `IsAFunction.qLinear`, `IsPreProbability.comp_aFunction`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_12334
 
@@ -160,6 +159,7 @@ section MappingsAndAFunctions
 /-- A pre-probability mapping for a valuation system `sys`: a bijection `ϕ : ℂ → ℂ` such that
 `ϕ ∘ V` is a pre-probability for every finite syntactic universe `L` and every admissible
 valuation `V ∈ sys.admissible L`. -/
+@[expose]
 def IsPreProbabilityMapping (sys : ValuationSystem.{u}) (ϕ : ℂ → ℂ) : Prop :=
   Function.Bijective ϕ ∧
     ∀ (L : Type u) [BooleanAlgebra L] [Finite L] (V : L → ℂ),
@@ -167,6 +167,7 @@ def IsPreProbabilityMapping (sys : ValuationSystem.{u}) (ϕ : ℂ → ℂ) : Pro
 
 /-- An `a`-function (additive gauge reparametrisation): a bijection `a : ℂ → ℂ` satisfying Cauchy's
 functional equation `a (x + y) = a x + a y`. -/
+@[expose]
 def IsAFunction (a : ℂ → ℂ) : Prop :=
   Function.Bijective a ∧ ∀ x y : ℂ, a (x + y) = a x + a y
 
@@ -180,6 +181,7 @@ theorem IsAFunction.comp {a₁ a₂ : ℂ → ℂ} (h₁ : IsAFunction a₁) (h�
   ⟨h₁.1.comp h₂.1, fun x y ↦ by simp only [Function.comp_apply, h₂.2, h₁.2]⟩
 
 /-- Every `a`-function promotes to an additive equivalence `ℂ ≃+ ℂ`. -/
+@[expose]
 noncomputable def IsAFunction.toAddEquiv {a : ℂ → ℂ} (ha : IsAFunction a) : ℂ ≃+ ℂ :=
   AddEquiv.ofBijective (AddMonoidHom.mk' a ha.2) ha.1
 

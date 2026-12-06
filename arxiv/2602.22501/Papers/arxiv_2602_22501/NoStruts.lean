@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Absence of Axis Struts for Symmetric Periodic Multi-Horizon Data (`Proposition 1`)
 
-Formalizes **Proposition 1** (`\label{prop_no_struts}`, `double_periodic_Kerr.tex:305-327`),
+Formalizes **Proposition 1** (`double_periodic_Kerr.tex:305-327`),
 establishing regularity along every axis component ($q(\rho, z) \to 0$ as $\rho \to 0^+$) for
 periodic stationary and axisymmetric multi-horizon black hole data with reflection symmetries.
 
@@ -48,7 +48,7 @@ periodic stationary and axisymmetric multi-horizon black hole data with reflecti
   $N$ midpoint-even Einstein data via the `REE2` energy-flux divergence identity.
 * `Papers.arxiv_2602_22501.midpoint_even_symmetry_alone_not_vanishing`,
   `prop_no_struts_nonvacuity`: analytic counterexample showing `REE2` cannot be omitted in the
-  even-$N$ midpoint-even case, and joint non-vacuity wiring through `periodicHorizons_two_witness`.
+  even-$N$ midpoint-even case, and joint non-vacuity wiring through `periodicHorizonsTwoWitness`.
 
 ## Source correspondence
 
@@ -132,14 +132,10 @@ theorem isZOddOnHalfPlane_iff_isZShiftedOddOnHalfPlane_zero (f : ℝ × ℝ → 
     IsZOddOnHalfPlane f z₀ ↔ IsZShiftedOddOnHalfPlane f z₀ 0 :=
   ⟨fun h ρ δ hρ ↦ by rw [h ρ δ hρ]; ring, fun h ρ δ hρ ↦ by linarith only [h ρ δ hρ]⟩
 
-private lemma deriv_const_sub_const_mul {g : ℝ → ℝ} {s C x : ℝ} (hs : s ≠ 0) :
+private lemma deriv_const_sub_const_mul {g : ℝ → ℝ} {s C x : ℝ} (_hs : s ≠ 0) :
     deriv (fun t ↦ C - s * g t) x = -s * deriv g x := by
-  by_cases hd : DifferentiableAt ℝ g x
-  · simp [hd]
-  · have hnd : ¬ DifferentiableAt ℝ (fun t ↦ C - s * g t) x := fun hsub ↦
-      hd ((show g = fun t ↦ s⁻¹ * (C - (C - s * g t)) by ext t; field_simp [hs]; ring) ▸
-        ((differentiableAt_const C).sub hsub).const_mul s⁻¹)
-    rw [deriv_zero_of_not_differentiableAt hd, deriv_zero_of_not_differentiableAt hnd, mul_zero]
+  rw [deriv_const_sub, deriv_const_mul_field]
+  ring
 
 private lemma partialRho_reflect_of_sum_const {f : ℝ × ℝ → ℝ} {z₀ s C : ℝ} (hs : s ≠ 0)
     (hf : ∀ ρ δ : ℝ, 0 < ρ → f (ρ, z₀ + δ) + s * f (ρ, z₀ - δ) = C)
@@ -432,7 +428,7 @@ private lemma integral_qOneFormRho_eq_sub {σ ω q : ℝ × ℝ → ℝ}
       rwa [← partialRho_def, ((isQQuadratureOn_def _ _ _ _).mp hq_quad (r, z) hrm).1] at hd
   exact intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont.intervalIntegrable
 
-/-- **Axis constancy (`:317`)**: if $q$ solves `\eqref{quad_q}` on $\{\rho > 0\}$, the axial
+/-- **Axis constancy (`:317`)**: if $q$ solves `Eq. (14)` on $\{\rho > 0\}$, the axial
 integral $\int_{z_1}^{z_2} q_z(\rho, z)\,dz \to 0$ as $\rho \to 0^+$, and $q(\rho, z_1) \to q_1$,
 $q(\rho, z_2) \to q_2$, then $q_1 = q_2$. -/
 theorem q_const_on_axis_component_of_tendsto_integral
@@ -669,7 +665,7 @@ private lemma tendsto_q_on_axis_of_midpoints {N : ℕ} (ph : PeriodicHorizons N)
     rw [integral_qOneFormZ_eq_sub hq_cd hq_quad (mem_Ioi.mp hρ)]; ring
   simpa using ((hlim_mid k).add hint_seg).congr' hev.symm
 
-/-- **Proposition 1 (`\label{prop_no_struts}`, shifted-odd / center-odd branch)**:
+/-- **Proposition 1 (`:305-327`, shifted-odd / center-odd branch)**:
 given `Definition 1` data with $\sigma$ $z$-even around every center $z_i$ ($i : \mathrm{Fin}\,N$),
 $\omega$ shifted-$z$-odd around every lifted center $z_k$ ($k \in \mathbb{Z}$), and $O(\rho)$
 axial $1$-form decay on compact subintervals of each axis component, $q(\rho, z) \to 0$ as
@@ -699,7 +695,7 @@ theorem prop_no_struts_shifted_odd {N : ℕ} (ph : PeriodicHorizons N)
     dsimp [δ, cyclicAxisMid]; rw [sub_add_cancel]; linarith only [hs_eq k]
   simpa [hplus, hminus] using hq_sym ρ δ hρ
 
-/-- **Proposition 1 (`\label{prop_no_struts}`, center-odd branch)**:
+/-- **Proposition 1 (`:305-327`, center-odd branch)**:
 given `Definition 1` data with $\sigma$ $z$-even and $\omega$ $z$-odd around every fundamental
 horizon center $z_i$ ($i : \mathrm{Fin}\,N$), plus $O(\rho)$ axial $1$-form decay on compact
 subintervals of each axis component, the centers are equidistant ($z_{k+1} - z_k = L / N$),
@@ -771,7 +767,7 @@ private lemma alternating_constants_of_midpoint_even {N : ℕ} (ph : PeriodicHor
   · exact (alternating_spins_of_midpoint_even ph hstat'.2.2.2.2.2.2.1 hc_per hc_alt).2
       ⟨m, hm_odd⟩ |>.1
 
-/-- **Proposition 1 (`\label{prop_no_struts}`, odd-$N$ midpoint-even branch)**:
+/-- **Proposition 1 (`:305-327`, odd-$N$ midpoint-even branch)**:
 for odd $N$, `Definition 1` data that is $\sigma$-even around every center $z_i$ and $\omega$-even
 around every center midpoint $(z_k + z_{k+1}) / 2$ automatically satisfies $J_T = 0$, $J_i = 0$
 for all $i$, $\omega$-evenness around every center $z_k$ on $\{\rho > 0\}$, and $q(\rho, z) \to 0$
@@ -912,7 +908,7 @@ private lemma contDiffOn_invEtaSq {σ : ℝ × ℝ → ℝ} (hσ : ContDiffOn �
     ((((contDiffOn_fst.pow 2).mul hσ.exp).congr fun q _ ↦ wlpEta_def σ q).pow 2)
     fun q hq ↦ pow_ne_zero 2 (wlpEta_ne_zero (show 0 < q.1 from hq).ne')
 
-/-- Divergence identity for any $(C^1, C^2)$ solution $(\sigma, W)$ of `\eqref{REE2}` on
+/-- Divergence identity for any $(C^1, C^2)$ solution $(\sigma, W)$ of `Eq. (10)` on
 `meridionalHalfPlane`:
 $$\frac{\rho}{\eta^2}((\partial_\rho W)^2 + (\partial_z W)^2) =
 \partial_\rho\left(W \frac{\rho}{\eta^2}\partial_\rho W\right) +
@@ -1187,8 +1183,8 @@ private lemma grad_eq_zero_of_ree2_periodic_vanishing_flux {σ W : ℝ × ℝ �
   exact ⟨by nlinarith [hsq, sq_nonneg (partialZ W p)],
     by nlinarith [hsq, sq_nonneg (partialRho W p)]⟩
 
-/-- **Proposition 1 (`\label{prop_no_struts}`, arbitrary-$N$ midpoint-even energy branch)**:
-given `Definition 1` data solving `\eqref{REE2}` (`IsReducedEinsteinOn`), $\sigma$ $z$-even
+/-- **Proposition 1 (`:305-327`, arbitrary-$N$ midpoint-even energy branch)**:
+given `Definition 1` data solving Eq. (10) (`IsReducedEinsteinOn`), $\sigma$ $z$-even
 around every center $z_i$, $\omega$ $z$-even around every center midpoint $(z_k + z_{k+1})/2$,
 vanishing radial energy flux as $\varepsilon \to 0^+$ and $R \to +\infty$ for
 `reflectedTwistDiff ph c ω k`, and $O(\rho)$ axial $1$-form decay on compact subintervals of each
@@ -1288,7 +1284,7 @@ $(z_k + z_{k+1}) / 2$. Nevertheless $\omega$ fails shifted-$z$-oddness around $z
 vertical contour integral $\int_0^4 q_z(1, z)\,dz = -4 \neq 0$, showing that `REE2` cannot be
 omitted in the even-$N$ midpoint-even branch. -/
 theorem midpoint_even_symmetry_alone_not_vanishing :
-    let ph := periodicHorizons_two_witness
+    let ph := periodicHorizonsTwoWitness
     let σ : ℝ × ℝ → ℝ := fun _ ↦ 0
     let ω : ℝ × ℝ → ℝ := fun p ↦ p.1 ^ 4 * (Real.cos (Real.pi * p.2 / 4) +
       Real.cos (Real.pi * p.2 / 2))
@@ -1300,7 +1296,7 @@ theorem midpoint_even_symmetry_alone_not_vanishing :
     (∀ k : ℤ, IsZEvenAt ω ((cyclicCenter ph k + cyclicCenter ph (k + 1)) / 2)) ∧
     (∀ C : ℝ, ¬ IsZShiftedOddAt ω (ph.zc 0) C) ∧
     (∫ z in (0 : ℝ)..4, qOneFormZ σ ω (1, z)) = -4 := by
-  dsimp only; set ph := periodicHorizons_two_witness
+  dsimp only; set ph := periodicHorizonsTwoWitness
   let σ : ℝ × ℝ → ℝ := fun _ ↦ 0
   let ω : ℝ × ℝ → ℝ := fun p ↦ p.1 ^ 4 * (Real.cos (Real.pi * p.2 / 4) +
     Real.cos (Real.pi * p.2 / 2))
@@ -1395,31 +1391,31 @@ theorem midpoint_even_symmetry_alone_not_vanishing :
 
 /-- **Joint non-vacuity wiring for Proposition 1**: instantiates
 `prop_no_struts_even_midpoints_energy` on the explicit two-horizon static periodic solution
-`(periodicHorizons_two_witness, periodicTwoHorizonSigma, 0, periodicTwoHorizonQ)`, proving
+`(periodicHorizonsTwoWitness, periodicTwoHorizonSigma, 0, periodicTwoHorizonQ)`, proving
 $q(\rho, z) \to 0$ as $\rho \to 0^+$ on every axis component $k \in \mathbb{Z}$. -/
 theorem prop_no_struts_nonvacuity :
     ∀ k : ℤ, ∀ z ∈ Ioo
-      (cyclicCenter periodicHorizons_two_witness k + cyclicMass periodicHorizons_two_witness k)
-      (cyclicCenter periodicHorizons_two_witness (k + 1) -
-        cyclicMass periodicHorizons_two_witness (k + 1)),
+      (cyclicCenter periodicHorizonsTwoWitness k + cyclicMass periodicHorizonsTwoWitness k)
+      (cyclicCenter periodicHorizonsTwoWitness (k + 1) -
+        cyclicMass periodicHorizonsTwoWitness (k + 1)),
       Tendsto (fun ρ ↦ periodicTwoHorizonQ (ρ, z)) (𝓝[>] 0) (𝓝 0) := by
   rcases stationary_two_horizon_nonvacuity with ⟨hstat, hree, _, hσ_neg2, hσ_2, _, _⟩
   have hσ_even : ∀ i : Fin 2, IsZEvenOnHalfPlane periodicTwoHorizonSigma
-      (periodicHorizons_two_witness.zc i) := fun i ↦ by
+      (periodicHorizonsTwoWitness.zc i) := fun i ↦ by
     fin_cases i
     · simpa [periodicHorizons_two_witness_zc_zero] using hσ_neg2.toHalfPlane
     · simpa [periodicHorizons_two_witness_zc_one] using hσ_2.toHalfPlane
   have hflux0 : ∀ (k : ℤ) (r : ℝ),
-      (∫ z in (0 : ℝ)..periodicHorizons_two_witness.L,
-        reflectedTwistDiff periodicHorizons_two_witness (fun _ ↦ 0) (fun _ ↦ 0) k (r, z) *
+      (∫ z in (0 : ℝ)..periodicHorizonsTwoWitness.L,
+        reflectedTwistDiff periodicHorizonsTwoWitness (fun _ ↦ 0) (fun _ ↦ 0) k (r, z) *
           (r / wlpEta periodicTwoHorizonSigma (r, z) ^ 2) * partialRho (reflectedTwistDiff
-            periodicHorizons_two_witness (fun _ ↦ 0) (fun _ ↦ 0) k) (r, z)) = 0 :=
+            periodicHorizonsTwoWitness (fun _ ↦ 0) (fun _ ↦ 0) k) (r, z)) = 0 :=
     fun _ _ ↦ by simp [reflectedTwistDiff_def]
   have haxis_bd : ∀ k : ℤ, ∀ a b : ℝ,
-      cyclicCenter periodicHorizons_two_witness k + cyclicMass periodicHorizons_two_witness k < a →
+      cyclicCenter periodicHorizonsTwoWitness k + cyclicMass periodicHorizonsTwoWitness k < a →
       a ≤ b →
-      b < cyclicCenter periodicHorizons_two_witness (k + 1) -
-        cyclicMass periodicHorizons_two_witness (k + 1) →
+      b < cyclicCenter periodicHorizonsTwoWitness (k + 1) -
+        cyclicMass periodicHorizonsTwoWitness (k + 1) →
       ∃ C : ℝ, ∃ ρ₀ > 0, ∀ ρ ∈ Ioc 0 ρ₀, ∀ z ∈ Icc a b,
         |qOneFormZ periodicTwoHorizonSigma (fun _ ↦ 0) (ρ, z)| ≤ C * ρ := by
     intro k a b ha hab hb
@@ -1478,7 +1474,7 @@ theorem prop_no_struts_nonvacuity :
       (div_pos hρ.1 two_pos).le).trans_eq (by ring)).trans
       (mul_le_mul_of_nonneg_left (mul_le_of_le_one_right hρ.1.le hρ.2)
         (div_nonneg (sq_nonneg C) zero_le_two))
-  exact (prop_no_struts_even_midpoints_energy periodicHorizons_two_witness hstat hree hσ_even
+  exact (prop_no_struts_even_midpoints_energy periodicHorizonsTwoWitness hstat hree hσ_even
     (fun _ _ _ _ ↦ rfl) (fun k ↦ by simp_rw [hflux0 k]; exact tendsto_const_nhds)
     (fun k ↦ by simp_rw [hflux0 k]; exact tendsto_const_nhds) haxis_bd).2.2.2
 

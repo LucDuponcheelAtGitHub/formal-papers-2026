@@ -51,7 +51,8 @@ namespace Papers.arxiv_2609_13738
 section Cutoff
 
 /-- Smooth-interior polynomial cut-off `η(x) = max (1 - (3R/4)⁻² ‖x - x₀‖²) 0 ^ k` (`dfi-eta`). -/
-@[expose] def etaCutoff {N : ℕ} (x₀ : EuclideanSpace ℝ (Fin N)) (R : ℝ) (k : ℕ)
+@[expose]
+def etaCutoff {N : ℕ} (x₀ : EuclideanSpace ℝ (Fin N)) (R : ℝ) (k : ℕ)
     (x : EuclideanSpace ℝ (Fin N)) : ℝ :=
   (max (1 - ((3 * R / 4)⁻¹) ^ 2 * ‖x - x₀‖ ^ 2) 0) ^ k
 

@@ -11,23 +11,22 @@ module
 -/
 
 public import Mathlib.Analysis.Convex.Basic
-public import Papers.arxiv_2608_29694.OrthogonalInvariants
 public import Papers.arxiv_2608_29694.PolynomialContinuation
 public import Papers.arxiv_2608_29694.PolytopeGeometry
 
 import Mathlib.Analysis.Convex.PathConnected
 import Mathlib.Topology.Connected.Basic
+import Papers.arxiv_2608_29694.OrthogonalInvariants
 
 /-!
 # Birkhoff Billiards in Polytopes and Polynomial-in-Momentum First Integrals
 
-Formalizes Section 3 and Theorem 1.1 (`\label{thm:birkhoff}`) of Gleb Smirnov's *First integrals
-of dense hard-ball gases* (`arXiv:2608.29694`): Birkhoff billiard trajectories in polytope unions
-with elastic specular reflection at regular facet boundary points, polynomial-in-momentum first
-integrals, conservation of kinetic energy, Lemma 3.1 (`\label{lem:reflection}`) on global facet
-reflection symmetry of the polynomial continuation, Theorem 1.1 on position-independence and
-$O(d)$ / reflection-group invariance, and a concrete non-convex L-shaped polytope witness. All
-results are proved under standard Lean axioms.
+Formalizes Section 3 and Theorem 1 of Gleb Smirnov's *First integrals of dense hard-ball gases*
+(`arXiv:2608.29694`): Birkhoff billiard trajectories in polytope unions with elastic specular
+reflection at regular facet boundary points, polynomial-in-momentum first integrals, conservation of
+kinetic energy, Lemma 2 on global facet reflection symmetry of the polynomial continuation,
+Theorem 1 on position-independence and $O(d)$ / reflection-group invariance, and a concrete
+non-convex L-shaped polytope witness. All results are proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,10 +38,9 @@ results are proved under standard Lean axioms.
 * `Papers.«arxiv-2608.29694».birkhoffKineticEnergy`,
   `Papers.«arxiv-2608.29694».isBirkhoffFirstIntegral_kineticEnergy`: kinetic energy and proof that
   it is a polynomial-in-momentum Birkhoff billiard first integral.
-* `Papers.«arxiv-2608.29694».birkhoff_facet_reflection_symmetry`: Lemma 3.1
-  (`\label{lem:reflection}`) on global affine/linear facet reflection symmetry of the polynomial
-  continuation.
-* Theorem 1.1 (`\label{thm:birkhoff}`): `birkhoff_firstIntegral_position_independent`,
+* `Papers.«arxiv-2608.29694».birkhoff_facet_reflection_symmetry`: Lemma 2 on global affine/linear
+  facet reflection symmetry of the polynomial continuation.
+* Theorem 1: `birkhoff_firstIntegral_position_independent`,
   `birkhoff_firstIntegral_facetReflectionGroup_invariant`, and
   `birkhoff_firstIntegral_eq_poly_kineticEnergy_of_facetReflectionGroup_eq_top`.
 * `Papers.«arxiv-2608.29694».lShapePolytope`,
@@ -53,15 +51,15 @@ results are proved under standard Lean axioms.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2608.29694`):
-  - Section 1 (lines 111--159, `\label{thm:birkhoff}`): `IsRegularFacetPoint`,
+  - Section 1 (lines 111--159, Theorem 1): `IsRegularFacetPoint`,
     `IsBirkhoffTrajectoryPartition`, `BirkhoffTrajectory`, `IsBirkhoffFirstIntegral`,
     `birkhoffKineticEnergy`, `isBirkhoffFirstIntegral_kineticEnergy`,
     `birkhoff_firstIntegral_position_independent`,
     `birkhoff_firstIntegral_facetReflectionGroup_invariant`,
     `birkhoff_firstIntegral_eq_poly_kineticEnergy_of_facetReflectionGroup_eq_top`.
-  - Section 3 (lines 396--571, `\label{lem:reflection}` and proof of `\label{thm:birkhoff}`):
+  - Section 3 (lines 396--571, Lemma 2 and proof of Theorem 1):
     `birkhoff_facet_reflection_symmetry` and chamber reduction + Motzkin--Schoenberg walk
-    application in Theorem 1.1.
+    application in Theorem 1.
 -/
 
 public section
@@ -79,7 +77,8 @@ section Dynamics
 /-- A point `x` is a regular facet boundary point of `K` along `{y | ⟪n, y⟫_ℝ = c}` with unit
 normal `n` if `‖n‖ = 1`, `x ∈ K`, `⟪n, x⟫_ℝ = c`, and `K` coincides with the closed half-space
 `{y | ⟪n, y⟫_ℝ ≤ c}` on some open ball `Metric.ball x ε` (`ε > 0`). -/
-@[expose] def IsRegularFacetPoint {d : ℕ} (K : Set (EuclideanSpace ℝ (Fin d)))
+@[expose]
+def IsRegularFacetPoint {d : ℕ} (K : Set (EuclideanSpace ℝ (Fin d)))
     (n : EuclideanSpace ℝ (Fin d)) (c : ℝ) (x : EuclideanSpace ℝ (Fin d)) : Prop :=
   ‖n‖ = 1 ∧ x ∈ K ∧ ⟪n, x⟫_ℝ = c ∧
     ∃ ε > 0, Metric.ball x ε ∩ K = Metric.ball x ε ∩ {y | ⟪n, y⟫_ℝ ≤ c}
@@ -125,7 +124,8 @@ theorem IsRegularFacetPoint.normal_ne_zero {d : ℕ} {K : Set (EuclideanSpace �
 /-- Partition witness for a piecewise-linear Birkhoff billiard trajectory `(q, p)` on `[a, b]`
 inside `K` with `k ≥ 1` free-flight segments in `interior K` and elastic specular reflections
 `v_{r+1} = hyperplaneReflection n hn v_r` at regular facet boundary points `q(t_{r+1})`. -/
-@[expose] def IsBirkhoffTrajectoryPartition {d : ℕ} (K : Set (EuclideanSpace ℝ (Fin d)))
+@[expose]
+def IsBirkhoffTrajectoryPartition {d : ℕ} (K : Set (EuclideanSpace ℝ (Fin d)))
     (a b : ℝ) (q p : ℝ → EuclideanSpace ℝ (Fin d))
     (k : ℕ) (t : Fin (k + 1) → ℝ) (v : Fin k → EuclideanSpace ℝ (Fin d)) : Prop :=
   1 ≤ k ∧ StrictMono t ∧ t 0 = a ∧ t (Fin.last k) = b ∧ ContinuousOn q (Set.Icc a b) ∧
@@ -144,7 +144,8 @@ inside `K` with `k ≥ 1` free-flight segments in `interior K` and elastic specu
 /-- A curve `(q, p)` on `[a, b]` is a Birkhoff billiard trajectory in `K` if it admits a finite
 partition into free-flight segments in `interior K` separated by elastic specular reflections at
 regular facet points. -/
-@[expose] def BirkhoffTrajectory {d : ℕ} (K : Set (EuclideanSpace ℝ (Fin d)))
+@[expose]
+def BirkhoffTrajectory {d : ℕ} (K : Set (EuclideanSpace ℝ (Fin d)))
     (a b : ℝ) (q p : ℝ → EuclideanSpace ℝ (Fin d)) : Prop :=
   ∃ (k : ℕ) (t : Fin (k + 1) → ℝ) (v : Fin k → EuclideanSpace ℝ (Fin d)),
     IsBirkhoffTrajectoryPartition K a b q p k t v
@@ -159,7 +160,8 @@ theorem birkhoffTrajectory_iff {d : ℕ} (K : Set (EuclideanSpace ℝ (Fin d)))
 
 /-- A phase-space function `f(q, p)` is a Birkhoff billiard first integral on `K` if it is
 constant along the union of open free-flight intervals of every Birkhoff trajectory in `K`. -/
-@[expose] def IsBirkhoffFirstIntegral {d : ℕ} (K : Set (EuclideanSpace ℝ (Fin d)))
+@[expose]
+def IsBirkhoffFirstIntegral {d : ℕ} (K : Set (EuclideanSpace ℝ (Fin d)))
     (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ∀ (a b : ℝ) (q p : ℝ → EuclideanSpace ℝ (Fin d)) (k : ℕ) (t : Fin (k + 1) → ℝ)
     (v : Fin k → EuclideanSpace ℝ (Fin d)),
@@ -193,7 +195,8 @@ theorem isBirkhoffFirstIntegral_iff {d : ℕ} (K : Set (EuclideanSpace ℝ (Fin 
   Iff.rfl
 
 /-- Kinetic energy `(1 / 2) * ‖p‖ ^ 2` of a single point particle with momentum `p`. -/
-@[expose] def birkhoffKineticEnergy {d : ℕ} (p : EuclideanSpace ℝ (Fin d)) : ℝ :=
+@[expose]
+def birkhoffKineticEnergy {d : ℕ} (p : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (1 / 2 : ℝ) * ‖p‖ ^ 2
 
 /-- Definitional unfolding of `birkhoffKineticEnergy`. -/
@@ -314,7 +317,7 @@ theorem satisfiesFreeFlightOn_of_isBirkhoffFirstIntegral {d : ℕ}
 
 end Dynamics
 
-/-! ### 2. Lemma 3.1: Facet Reflection Symmetry of the Polynomial Continuation -/
+/-! ### 2. Lemma 2: Facet Reflection Symmetry of the Polynomial Continuation -/
 
 section ReflectionLemma
 
@@ -671,7 +674,7 @@ private lemma evalJointEuclidPoly_reflection_at_hyperplane {d : ℕ}
   dsimp [evalDiff] at hev0
   exact sub_eq_zero.mp hev0
 
-/-- **Lemma 3.1 (`\label{lem:reflection}`)**: Let `K` be a polytope union and let `P` be the
+/-- **Lemma 2**: Let `K` be a polytope union and let `P` be the
 unique joint polynomial continuation of a polynomial-in-momentum Birkhoff billiard first integral
 `f` on `interior K`. For every facet hyperplane `{y | ⟪n, y⟫_ℝ = c}` of `K`, `P` is globally
 invariant under the joint affine reflection on `q` and linear reflection on `p`. -/
@@ -777,7 +780,7 @@ theorem birkhoff_facet_reflection_symmetry {d : ℕ} {K : Set (EuclideanSpace �
 
 end ReflectionLemma
 
-/-! ### 3. Theorem 1.1: Birkhoff Billiards in Polytopes -/
+/-! ### 3. Theorem 1: Birkhoff Billiards in Polytopes -/
 
 section BirkhoffTheorem
 
@@ -796,7 +799,7 @@ private lemma evalEuclidPoly_eval₂_zero_X {d : ℕ} (P : MvPolynomial (Fin d �
       simp only [MvPolynomial.eval₂_mul, MvPolynomial.eval₂_X, Sum.elim_inr,
         MvPolynomial.eval_mul, MvPolynomial.eval_X, h₁]
 
-/-- **Theorem 1.1 (`\label{thm:birkhoff}`, part 1)**: Every polynomial-in-momentum first integral
+/-- **Theorem 1 (part 1)**: Every polynomial-in-momentum first integral
 `f(q, p)` of the Birkhoff billiard in a polytope union `K ⊆ EuclideanSpace ℝ (Fin d)` (`d ≥ 2`)
 is independent of position `q` on `interior K`. -/
 theorem birkhoff_firstIntegral_position_independent {d : ℕ} (_hd : 2 ≤ d)
@@ -844,7 +847,7 @@ theorem birkhoff_firstIntegral_position_independent {d : ℕ} (_hd : 2 ≤ d)
   rw [hP q hq p, evalEuclidPoly_eval₂_zero_X P p]
   exact bounded_poly_of_reflection_invariance u b hu_norm (hK₁_eq ▸ hK₁_comp) hx₀' hinv q p
 
-/-- **Theorem 1.1 (`\label{thm:birkhoff}`, part 2)**: Any momentum polynomial `Q` representing a
+/-- **Theorem 1 (part 2)**: Any momentum polynomial `Q` representing a
 Birkhoff billiard first integral on a polytope union `K` is invariant under the entire closed
 reflection group `facetReflectionGroup K ≤ O(d)`. -/
 theorem birkhoff_firstIntegral_facetReflectionGroup_invariant {d : ℕ}
@@ -865,7 +868,7 @@ theorem birkhoff_firstIntegral_facetReflectionGroup_invariant {d : ℕ}
   have href := birkhoff_facet_reflection_symmetry hK hf_int hP hn hfacet 0 p
   simpa [hP_eval] using href
 
-/-- **Theorem 1.1 (`\label{thm:birkhoff}`, part 3)**: If `facetReflectionGroup K = ⊤` (the full
+/-- **Theorem 1 (part 3)**: If `facetReflectionGroup K = ⊤` (the full
 orthogonal group `O(d)`) with `2 ≤ d`, then every polynomial-in-momentum first integral of the
 Birkhoff billiard in `K` is a univariate polynomial in the kinetic energy `(1 / 2) * ‖p‖ ^ 2`. -/
 theorem birkhoff_firstIntegral_eq_poly_kineticEnergy_of_facetReflectionGroup_eq_top {d : ℕ}
@@ -894,9 +897,17 @@ private def box2D (a b : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
 
 /-- Concrete non-convex L-shaped polytope in `EuclideanSpace ℝ (Fin 2)`, formed as the union of
 the two overlapping rectangles `[0, 2] × [0, 1]` and `[0, 1] × [0, 2]`. -/
+@[expose]
 def lShapePolytope : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | (0 ≤ x 0 ∧ x 0 ≤ 2 ∧ 0 ≤ x 1 ∧ x 1 ≤ 1) ∨
        (0 ≤ x 0 ∧ x 0 ≤ 1 ∧ 0 ≤ x 1 ∧ x 1 ≤ 2)}
+
+/-- Definitional unfolding of `lShapePolytope`. -/
+theorem lShapePolytope_def :
+    lShapePolytope =
+      {x : EuclideanSpace ℝ (Fin 2) | (0 ≤ x 0 ∧ x 0 ≤ 2 ∧ 0 ≤ x 1 ∧ x 1 ≤ 1) ∨
+        (0 ≤ x 0 ∧ x 0 ≤ 1 ∧ 0 ≤ x 1 ∧ x 1 ≤ 2)} :=
+  rfl
 
 private lemma lShapePolytope_eq_union : lShapePolytope = box2D 2 1 ∪ box2D 1 2 := by
   ext x; simp [lShapePolytope, box2D]
@@ -1043,7 +1054,7 @@ theorem not_convex_lShapePolytope : ¬ Convex ℝ lShapePolytope := by
   · linarith [h.2.2.2]
   · linarith [h.2.1]
 
-/-- Joint non-vacuity witness for Theorem 1.1: `lShapePolytope` is a non-convex polytope union
+/-- Joint non-vacuity witness for Theorem 1: `lShapePolytope` is a non-convex polytope union
 in `EuclideanSpace ℝ (Fin 2)` supporting `birkhoffKineticEnergy` as a polynomial-in-momentum
 first integral, to which `birkhoff_firstIntegral_position_independent` applies. -/
 theorem birkhoff_nonconvex_witness :

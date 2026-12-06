@@ -48,16 +48,16 @@ the Product-of-Logistics and Comparison with Weighted-Sum Formulations* (`arXiv:
 
 From `journal_paper.tex` (`arXiv:2606.04709`):
 
-- `\label{subsec:linearisation}`, `\label{eq:eigenvalue_map}`:
+- Section 6.2, Proposition 11, Eq. (60)–(63) (`journal_paper.tex:2298–2381`):
   `RegulatoryNetwork.bcwJacobian_eq_slopeRatioDiag_mul`,
   `RegulatoryNetwork.bcwJacobian_offDiag_eq`,
   `RegulatoryNetwork.bcwJacobian_trace_eq_of_no_self_reg`,
   `RegulatoryNetwork.bcwJacobian_homogeneous`,
   `RegulatoryNetwork.aeval_bcwJacobian_homogeneous_iff`, `RegulatoryNetwork.prop_linearisation`.
-- `\label{cor:stability_dichotomy}`, `\label{eq:stability_shift}`:
+- Corollary 7, Eq. (64) (`journal_paper.tex:2394–2439`):
   `stability_margin_shift`, `RegulatoryNetwork.prodJacobian_homogeneous`,
   `RegulatoryNetwork.cor_stability_dichotomy`.
-- `\label{ex:3node_eigenvalues}`:
+- Example 1 (`journal_paper.tex:2453–2486`):
   `repressilatorAdj`, `repressilatorActivator3`, `repressilatorAdj_charpoly`,
   `repressilatorActivator3_prodJacobian`, `repressilatorActivator3_bcwJacobian`,
   `repressilatorActivator3_eigenvalues`.
@@ -67,7 +67,7 @@ From `journal_paper.tex` (`arXiv:2606.04709`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Matrix Polynomial Set
 open scoped BigOperators Topology
@@ -491,6 +491,7 @@ section RepressilatorExample
 
 /-- Signed adjacency matrix `A` for the 3-node repressilator-with-activator cyclic motif
 (`ex:3node_eigenvalues`): `A_{12} = A_{23} = A_{31} = +1` and `A_{13} = A_{21} = A_{32} = -1`. -/
+@[nolint defsWithUnderscore]
 def repressilatorAdj : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
     match i, j with
@@ -504,6 +505,7 @@ def repressilatorAdj : Matrix (Fin 3) (Fin 3) ℝ :=
 
 /-- 3-node repressilator-with-activator network (`ex:3node_eigenvalues`) with uniform kinetic
 rates `κ, γ`, steepness `lam`, and self-consistent thresholds `θ_{ij} = κ / (4 γ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def repressilatorActivator3 (κ γ lam : ℝ) : RegulatoryNetwork 3 where
   κ := fun _ ↦ κ
   γ := fun _ ↦ γ

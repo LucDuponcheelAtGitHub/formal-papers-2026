@@ -18,9 +18,9 @@ public import Papers.arxiv_2605_04660.NodalSolver
 /-!
 # Piecewise 1D Riemann Wave Structure and Flux Equivalence
 
-Formalization of Section 5.1 (`\label{chap:Lag:Nodal}`, lines 1471–1619) of Zhang, Wang, Shen,
-and Yang, *A third-order multi-moment cell-centered Lagrangian scheme for hydrodynamics with an
-accurate 2D nodal solver* (`main.tex`).
+Formalization of Section 5.1 (lines 1471–1619) of Zhang, Wang, Shen, and Yang, *A third-order
+multi-moment cell-centered Lagrangian scheme for hydrodynamics with an accurate 2D nodal solver*
+(`main.tex`).
 
 ## Main declarations
 
@@ -41,13 +41,12 @@ accurate 2D nodal solver* (`main.tex`).
   `integral_riemannStarEnergyFluxLeft_half_left`/`half_right`/`eq`,
   `viaVolRHS_eq_sum_integral_riemannContactVel`, `viaMomRHS_eq_sum_integral_riemannStarPressure`,
   `viaEnergyRHS_eq_sum_integral_riemannStarEnergyFlux`.
-- **Errata counterexamples**: `riemannStarPressureRight_line1598_erratum_counterexample`,
+- **Discrepancy counterexamples**: `riemannStarPressureRight_line1598_erratum_counterexample`,
   `riemannStarPressureRight_line1600_erratum_counterexample`.
 
 ## Source correspondence
 
-- `main.tex`: Sec. 5.1 (`\label{chap:Lag:Nodal}`, lines 1471–1619,
-  eqs. 1478, 1490–1492, 1502, 1509–1617).
+- `main.tex`: Sec. 5.1 (lines 1471–1619, eqs. 1478, 1490–1492, 1502, 1509–1617).
 
 ## Formalization Notes
 
@@ -67,7 +66,7 @@ accurate 2D nodal solver* (`main.tex`).
   1600 formulas against eq. (1240) and eq. (1492).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2605_04660
@@ -88,12 +87,12 @@ def riemannI3 : Set ℝ := Set.Ioc (1 / 2) (5 / 6)
 /-- Fourth subinterval `I₄ = (5/6, 1]` of `[0, 1]` (disjoint refinement of eq. 1502). -/
 def riemannI4 : Set ℝ := Set.Ioc (5 / 6) 1
 
-@[simp, grind =] theorem mem_riemannI1_iff (ζ : ℝ) : ζ ∈ riemannI1 ↔ 0 ≤ ζ ∧ ζ ≤ 1 / 6 := Iff.rfl
+@[simp, grind =] theorem mem_riemannI1_iff (ζ : ℝ) : ζ ∈ riemannI1 ↔ 0 ≤ ζ ∧ ζ ≤ 1 / 6 := by rfl
 @[simp, grind =] theorem mem_riemannI2_iff (ζ : ℝ) : ζ ∈ riemannI2 ↔ 1 / 6 < ζ ∧ ζ ≤ 1 / 2 :=
-  Iff.rfl
+  by rfl
 @[simp, grind =] theorem mem_riemannI3_iff (ζ : ℝ) : ζ ∈ riemannI3 ↔ 1 / 2 < ζ ∧ ζ ≤ 5 / 6 :=
-  Iff.rfl
-@[simp, grind =] theorem mem_riemannI4_iff (ζ : ℝ) : ζ ∈ riemannI4 ↔ 5 / 6 < ζ ∧ ζ ≤ 1 := Iff.rfl
+  by rfl
+@[simp, grind =] theorem mem_riemannI4_iff (ζ : ℝ) : ζ ∈ riemannI4 ↔ 5 / 6 < ζ ∧ ζ ≤ 1 := by rfl
 
 /-- Pairwise disjointness of `I₁, I₂, I₃, I₄` (eq. 1502). -/
 theorem riemannI_disjoint :
@@ -376,9 +375,9 @@ private lemma branch_rh_left {ρL uL vL EL PL αL uStar pTarget : ℝ}
       (uL - αL / ρL) • (hllc1DState rL uStar vL eL - hllc1DState ρL uL vL EL) := by
   intro p0 rL eL
   have hm : rL * (ρL * (uStar - uL) + αL) = ρL * αL := by
-    dsimp [rL, hllc1DStarDensityLeft_def]; rw [div_mul_cancel₀ _ hdenL]
+    dsimp [rL]; rw [hllc1DStarDensityLeft_def, div_mul_cancel₀ _ hdenL]
   have he : αL * (eL - EL) = PL * uL - p0 * uStar := by
-    dsimp [eL, hllc1DStarEnergyLeft_def]; field_simp [hαL]; ring
+    dsimp [eL]; rw [hllc1DStarEnergyLeft_def]; field_simp [hαL]; ring
   have hd : ρL * (uL - αL / ρL) = ρL * uL - αL := by field_simp [hρL]
   ext i; fin_cases i <;>
     simp only [Fin.reduceFinMk, Fin.isValue, Pi.sub_apply, Pi.add_apply, Pi.smul_apply,
@@ -402,9 +401,9 @@ private lemma branch_rh_right {ρR uR vR ER PR αR uStar pTarget : ℝ}
       (uR + αR / ρR) • (hllc1DState rR uStar vR eR - hllc1DState ρR uR vR ER) := by
   intro p0 rR eR
   have hm : rR * (ρR * (uR - uStar) + αR) = ρR * αR := by
-    dsimp [rR, hllc1DStarDensityRight_def]; rw [div_mul_cancel₀ _ hdenR]
+    dsimp [rR]; rw [hllc1DStarDensityRight_def, div_mul_cancel₀ _ hdenR]
   have he : αR * (eR - ER) = p0 * uStar - PR * uR := by
-    dsimp [eR, hllc1DStarEnergyRight_def]; field_simp [hαR]; ring
+    dsimp [eR]; rw [hllc1DStarEnergyRight_def]; field_simp [hαR]; ring
   have hd : ρR * (uR + αR / ρR) = ρR * uR + αR := by field_simp [hρR]
   ext i; fin_cases i <;>
     simp only [Fin.reduceFinMk, Fin.isValue, Pi.sub_apply, Pi.add_apply, Pi.smul_apply,

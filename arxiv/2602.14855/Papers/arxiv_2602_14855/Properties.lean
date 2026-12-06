@@ -90,7 +90,7 @@ with Overlaps and Outliers*):
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_14855
 
@@ -102,6 +102,7 @@ variable {α β ι ι' ι₁ ι₁' ι₂ ι₂' : Type*}
 
 /-- Construct a `Clustering α` from a finite index set `S : Finset ι` and a labelling
 `L : ι → Finset α` assigning a nonempty subset to every label `i ∈ S`. -/
+@[expose, nolint defsWithUnderscore]
 def clusteringOfLabeling [DecidableEq α] (S : Finset ι) (L : ι → Finset α)
     (hL : ∀ i ∈ S, (L i).Nonempty) : Clustering α where
   clusters := S.image L
@@ -271,6 +272,7 @@ section OutliersVsSingletons
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 /-- Convert every outlier of a clustering `C` into a separate singleton cluster `{x}`. -/
+@[expose, nolint defsWithUnderscore]
 def singletonizeOutliers (C : Clustering α) : Clustering α where
   clusters := C.clusters ∪ C.outliers.image (fun x ↦ ({x} : Finset α))
   nonempty_mem c hc := by
@@ -455,6 +457,7 @@ section NonMetricity
 variable {α β : Type*}
 
 /-- Complement dissimilarity $1 - F^*_{wo}(\mathcal{C}^{(1)}, \mathcal{C}^{(2)})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fStarWODist [Fintype α] [DecidableEq α] (C₁ C₂ : Clustering α) : ℝ :=
   1 - fStarWO C₁ C₂
 
@@ -482,7 +485,7 @@ lemma fStarWODist_comm [Fintype α] [DecidableEq α] (C₁ C₂ : Clustering α)
 /-- `fStarWODist C C = 0` on any nonempty finite object set. -/
 lemma fStarWODist_self [Fintype α] [DecidableEq α] [Nonempty α] (C : Clustering α) :
     fStarWODist C C = 0 := by
-  rw [fStarWODist_def, fStarWO_self, sub_self]
+  rw [fStarWODist_def, fStarWO_self C, sub_self]
 
 /-- On a nonempty finite object set, `fStarWODist C₁ C₂ = 0` if and only if `C₁ = C₂`. -/
 lemma fStarWODist_eq_zero_iff [Fintype α] [DecidableEq α] [Nonempty α] (C₁ C₂ : Clustering α) :
@@ -498,6 +501,7 @@ lemma fStarWODist_map_equiv [Fintype α] [Fintype β] [DecidableEq α] [Decidabl
   rw [fStarWODist_def, fStarWODist_def, fStarWO_map_equiv]
 
 /-- Complement dissimilarity $1 - F^*_w(\mathcal{C}^{(1)}, \mathcal{C}^{(2)})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fStarWDist [DecidableEq α] (C₁ C₂ : Clustering α) : ℝ :=
   1 - symWeightedFStar C₁ C₂
 
@@ -672,6 +676,7 @@ theorem fStarWODist_map_of_outliers_eq_empty [Fintype α] [Fintype β] [Decidabl
     norm_num
 
 /-- First clustering on `Fin 3` in the triangle-inequality counterexample: `{{0, 1, 2}}`. -/
+@[expose, nolint defsWithUnderscore]
 def metricC1 : Clustering (Fin 3) where
   clusters := {({0, 1, 2} : Finset (Fin 3))}
   nonempty_mem c hc := by
@@ -683,6 +688,7 @@ def metricC1 : Clustering (Fin 3) where
 lemma metricC1_def : metricC1.clusters = {({0, 1, 2} : Finset (Fin 3))} := rfl
 
 /-- Second clustering on `Fin 3` in the triangle-inequality counterexample: `{{0}, {0, 1, 2}}`. -/
+@[expose, nolint defsWithUnderscore]
 def metricC2 : Clustering (Fin 3) where
   clusters := {({0} : Finset (Fin 3)), {0, 1, 2}}
   nonempty_mem c hc := by
@@ -695,6 +701,7 @@ def metricC2 : Clustering (Fin 3) where
 lemma metricC2_def : metricC2.clusters = {({0} : Finset (Fin 3)), {0, 1, 2}} := rfl
 
 /-- Third clustering on `Fin 3` in the triangle-inequality counterexample: `{{0}, {1, 2}}`. -/
+@[expose, nolint defsWithUnderscore]
 def metricC3 : Clustering (Fin 3) where
   clusters := {({0} : Finset (Fin 3)), {1, 2}}
   nonempty_mem c hc := by

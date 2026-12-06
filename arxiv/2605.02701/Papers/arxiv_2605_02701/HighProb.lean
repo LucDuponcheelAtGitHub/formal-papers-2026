@@ -10,29 +10,18 @@ module
    authors is implied. See README.md.
 -/
 
-/-
-Source paper attribution (adapted work):
-Adapted from Davide Nobile and Philipp Grohs, "Robust and Fast Training via Per-Sample Clipping",
-arXiv:2605.02701 (v1, 2026-06-23), https://arxiv.org/abs/2605.02701.
-Copyright (c) 2026 Davide Nobile, Philipp Grohs. Licensed under Creative Commons Attribution 4.0
-International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
-(legal code: https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
-per Section 5 (Disclaimer of Warranties and Limitation of Liability).
-Modification notice: this file is an AI-generated Lean 4 formalization adapted from the source
-preprint, with no endorsement by the original authors implied.
--/
-
 public import Papers.arxiv_2605_02701.Defs
-public import Papers.arxiv_2605_02701.VectorBernstein
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.MeasureTheory.Measure.Real
+public import Mathlib.Probability.Independence.Basic
 
+import Papers.arxiv_2605_02701.VectorBernstein
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Measure.Prod
-import Mathlib.MeasureTheory.Measure.Real
 
 /-!
 # High-Probability Convergence of Per-Sample Clipped SGD
@@ -60,21 +49,28 @@ This module formalizes the high-probability convergence guarantees for per-sampl
 - `psClipSGD_high_prob_convergence`, `psClipSGD_high_prob_convergence_one_step`: `Theorem 3.3`.
 - `psClipSGD_high_prob_convergence_const_step`: constant step-size and batch-size (`Corollary 3.4`).
 - `psClipSGD_high_prob_convergence_delta_indep`,
+  `psClipSGD_high_prob_convergence_delta_indep_const_step_tight`,
   `psClipSGD_high_prob_convergence_delta_indep_const_step`: `α = σ` (`Remark 3.5`).
 
 ## Source correspondence
 
 - `neurips_2026.tex`: `Lemma C.1`, `Corollary C.2`, `Theorem 3.3`, `Corollary 3.4`, and `Remark
-  3.5`.
+  3.5` (including `Eq. (5)` at line 340).
 
 ## Formalization Notes
 
-- In `Theorem 3.3`, the source statement writes `α = σ / (log(1/δ) + 1/4)^(1/p)` while its proof
-  uses `log(T/δ) + 1/4 = log(1/δ) + log(T) + 1/4` across `T` steps; we prove the `T`-step result
-  with `log(T)` included and provide the `T = 1` corollary where `log(T) = 0`.
-- In `Corollary 3.4` and `Remark 3.5`, the source writes `3 + 49(...)` without `+ 1/4` inside the
-  logarithm; the exact constant from `2 Δ₁ / (T / (2L))` and the union-bound shift is
-  `4 + 49(log(δ⁻¹) + log(T) + 1/4)^(...)`.
+- In `Theorem 3.3` and `Corollary 3.4`, the source statements write `α = σ / (log(1/δ) + 1/4)^(1/p)`
+  while the Appendix C proof applies `Corollary C.2` with `log(T/δ) + 1/4 = log(1/δ) + log(T) + 1/4`
+  across `T` steps; we prove the `T`-step result with `log(T)` included and provide the `T = 1`
+  corollary where `log(T) = 0`.
+- In `Corollary 3.4` (line 320), the literal displayed RHS `(3 + 49(log(δ⁻¹) + log(T)))^{2(p-1)/p}
+  (Δ₁ L / T)` is false (see `ExamplesAndErrata.lean`) and is repaired to
+  `(4 + 49(log(δ⁻¹) + log(T) + 1/4)^{2(p-1)/p}) (Δ₁ L / T)`.
+- In `Remark 3.5` (`Eq. (5)`, line 340), the derived bound
+  `(4 + 49(log(δ⁻¹) + log(T) + 1/4)^2) (Δ₁ L / T)`
+  (`psClipSGD_high_prob_convergence_delta_indep_const_step_tight`) directly implies the literal
+  displayed bound `(3 + 49(log(δ⁻¹) + log(T)))^2 (Δ₁ L / T)`
+  (`psClipSGD_high_prob_convergence_delta_indep_const_step`).
 -/
 
 public section
@@ -798,7 +794,7 @@ theorem psClipSGD_high_prob_convergence_const_step
     Real.div_rpow hL'_pos.le (Nat.cast_nonneg _),
     div_eq_mul_inv (L' ^ (2 * (p - 1) / p)), ← Real.rpow_neg (Nat.cast_nonneg _), ← mul_assoc]
 
-/-- **`δ`-independent clipping scale `α = σ` under `δ ≤ exp(-3/4)` (`Remark 3.5`, Eq. (336)).** -/
+/-- **`δ`-independent clipping scale `α = σ` (line 336 of `Remark 3.5`).** -/
 theorem psClipSGD_high_prob_convergence_delta_indep
     (hT : 1 ≤ T) (hn : 1 ≤ n) (hass : OracleAssumptions 𝒟 F gradF p σ L FStar)
     (hδ₀ : 0 < δ) (hδ_exp : δ ≤ Real.exp (-3 / 4))
@@ -828,9 +824,9 @@ theorem psClipSGD_high_prob_convergence_delta_indep
   simp only [mem_ofPred_eq] at hω ⊢
   exact psClipSGD_weighted_bound_of_sq_error_le hT hass hη_pos hη_lt x₁ (fun s k ↦ samples s k ω) hω
 
-/-- **`δ`-independent clipping scale `α = σ` with constant step and batch size (`Remark 3.5`,
-Eq. (340)).** -/
-theorem psClipSGD_high_prob_convergence_delta_indep_const_step
+/-- **Sharper `δ`-independent constant-step bound (`Remark 3.5`).** Gives
+`(4 + 49 (log δ⁻¹ + log T + 1/4)^2) (Δ₁ L / T)`, strictly tighter than `Eq. (5)` at line 340. -/
+theorem psClipSGD_high_prob_convergence_delta_indep_const_step_tight
     (hT : 1 ≤ T) (hass : OracleAssumptions 𝒟 F gradF p σ L FStar)
     (hδ₀ : 0 < δ) (hδ_exp : δ ≤ Real.exp (-3 / 4))
     {x₁ : EuclideanSpace ℝ (Fin d)} (hgap_pos : 0 < initGap F FStar x₁) :
@@ -851,6 +847,39 @@ theorem psClipSGD_high_prob_convergence_delta_indep_const_step
     hgap_pos hass.hp_gt (by rw [show Real.log (1 / δ) = Real.log δ⁻¹ by rw [one_div]])
     (psClipSGD_high_prob_convergence_delta_indep
       hT hn hass hδ₀ hδ_exp hη_pos hη_lt x₁ h_indep h_meas h_dist)
+
+/-- **`δ`-independent clipping scale `α = σ` with constant step and batch size (`Remark 3.5`,
+`Eq. (5)`, line 340).** Matches the literal displayed bound
+`(3 + 49 (log δ⁻¹ + log T))^2 (Δ₁ L / T)`. -/
+theorem psClipSGD_high_prob_convergence_delta_indep_const_step
+    (hT : 1 ≤ T) (hass : OracleAssumptions 𝒟 F gradF p σ L FStar)
+    (hδ₀ : 0 < δ) (hδ_exp : δ ≤ Real.exp (-3 / 4))
+    {x₁ : EuclideanSpace ℝ (Fin d)} (hgap_pos : 0 < initGap F FStar x₁) :
+    let η : ℕ → ℝ := fun _ ↦ 1 / (2 * L)
+    let n : ℕ := Nat.ceil (max 1 ((σ ^ 2 * (T : ℝ) / (initGap F FStar x₁ * L)) ^
+      (p / (2 * (p - 1)))))
+    ∀ {samples : ℕ → Fin n → Ω → Ξ}, iIndepFun (fun (tk : ℕ × Fin n) ω ↦ samples tk.1 tk.2 ω) P →
+      (∀ t k, Measurable (samples t k)) → (∀ t k, Measure.map (samples t k) P = 𝒟) →
+      1 - δ ≤ P.real {ω | (T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, ‖gradient F
+                (psClipSGDIterate gradF σ p η x₁ (fun s k ↦ samples s k ω) t)‖ ^ 2 ≤
+            (3 + 49 * (Real.log δ⁻¹ + Real.log T)) ^ 2 *
+              (initGap F FStar x₁ * L / (T : ℝ))} := by
+  intro η n samples h_indep h_meas h_dist
+  have : IsProbabilityMeasure P := h_indep.isProbabilityMeasure
+  have hδ_lt_one : δ < 1 := hδ_exp.trans_lt (Real.exp_lt_one_iff.mpr (by norm_num))
+  have hlogδ_nonneg : 0 ≤ Real.log δ⁻¹ :=
+    Real.log_nonneg (one_le_inv₀ hδ₀ |>.mpr hδ_lt_one.le)
+  have hlogT_nonneg : 0 ≤ Real.log T := Real.log_nonneg (by exact_mod_cast hT : (1 : ℝ) ≤ T)
+  have hX_nonneg : 0 ≤ Real.log δ⁻¹ + Real.log T := add_nonneg hlogδ_nonneg hlogT_nonneg
+  have h_coeff : 4 + 49 * (Real.log δ⁻¹ + Real.log T + 1 / 4) ^ 2 ≤
+      (3 + 49 * (Real.log δ⁻¹ + Real.log T)) ^ 2 := by nlinarith
+  have h_rate_nonneg : 0 ≤ initGap F FStar x₁ * L / (T : ℝ) :=
+    div_nonneg (mul_nonneg hgap_pos.le hass.hL_pos.le) (Nat.cast_nonneg _)
+  have h_tight := psClipSGD_high_prob_convergence_delta_indep_const_step_tight
+    hT hass hδ₀ hδ_exp hgap_pos h_indep h_meas h_dist
+  refine h_tight.trans (measureReal_mono (h₂ := measure_ne_top P _) fun ω hω ↦ ?_)
+  simp only [mem_ofPred_eq] at hω ⊢
+  exact hω.trans (mul_le_mul_of_nonneg_right h_coeff h_rate_nonneg)
 end HighProbConvergence
 end Papers.arxiv_2605_02701
 end

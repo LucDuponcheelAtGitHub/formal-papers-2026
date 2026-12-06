@@ -10,6 +10,8 @@ Systems* (`arXiv:2603.20641v1`), verified under standard Lean axioms (`propext`,
    - **Compiled claim**: Theorem 3.8 states that for the linear system $\dot{u}(t) = A u(t)$, $y(t) = B u(t)$ ($A \in \mathbb{R}^{n \times n}$, $B \in \mathbb{R}^{m \times n}$, $m \le n$, full rank) with Krylov stabilization index $r$, for almost all choices of distinct delays $0 \le \tau_1 < \cdots < \tau_{r+1}$, there exist *unique* matrices $W_1, \dots, W_{r+1} \in \mathbb{R}^{m \times m}$ such that every observable trajectory $y \in \mathcal{S}$ satisfies $\dot{y}(t) = \sum_{k=1}^{r+1} W_k y(t - \tau_k)$ for all $t$.
    - **Note**: In Appendix A, the stacked delay vector $(y(t-\tau_1), \dots, y(t-\tau_{r+1}))^\top = M(\tau) Y(t)$ expresses $Y(t) = (y(t), \dot{y}(t), \dots, y^{(r)}(t))^\top \in \mathbb{R}^{m(r+1)}$, which uniquely determines $[W_1 \cdots W_{r+1}] = P_1 M(\tau)^{-1}$ on the full companion state space $\mathbb{R}^{m(r+1)}$ whenever $\det M(\tau) \ne 0$. However, as $u(0)$ varies over $\mathbb{R}^n$, $Y(0) = [B^\top, A^\top B^\top, \dots, (A^\top)^r B^\top]^\top u(0)$ spans a subspace of dimension $\dim \mathcal{V}_r \le n$. Whenever $m > 1$ and $\dim \mathcal{V}_r < m(r + 1)$ (in particular, whenever $m \nmid \dim \mathcal{V}_r$), the delay vectors of observable trajectories lie in a proper subspace of $\mathbb{R}^{m(r+1)}$ of dimension $\dim \mathcal{V}_r < m(r + 1)$, so adding any perturbation $\Delta W$ annihilating that subspace yields distinct weight matrices $W'_k = W_k + \Delta W_k$ realizing the exact same derivative identity on all of $\mathcal{S}$. (In the scalar case $m = 1$ of Theorem 3.6, $\dim \mathcal{V}_r = r + 1 = m(r + 1)$ always holds, so uniqueness on $\mathcal{S}$ is unconditional.)
    - **Counterexample and formalization**: In `Papers/arxiv_2603_20641/DelayRepresentation.lean`, `benchmark_delay_weights_not_unique` exhibits distinct weight families $W \ne W'$ satisfying $\dot{y}(t) = \sum_{k=0}^1 W_k y(t - \tau_k) = \sum_{k=0}^1 W'_k y(t - \tau_k)$ for all $y \in \mathcal{S}$ on the full-rank $n = 3, m = 2$ system (`benchmarkA`, `benchmarkB`, `benchmarkC`, where $r = 1$ and $\dim \mathcal{V}_1 = 3 < 4 = m(r+1)$). `vector_discrete_delay_representation` establishes almost-everywhere existence together with uniqueness of the companion-system weights $[W_1 \cdots W_{r+1}] M(\tau) = P_1$, and `vector_discrete_delay_representation_unique_of_finrank_eq` proves uniqueness on $\mathcal{S}$ under the sharp rank condition $\dim \mathcal{V}_r = m(r + 1)$.
+2. **Entrywise signed measure representation in Corollary 3.9 (`vector_continuous_delay_representation`, Section 3.2.2)**:
+   - Mathlib's `VectorMeasure.vintegral` integrates functions against a vector measure via scalar multiplication, whereas $\int_0^h d\mu(s)\,y(t-s)$ multiplies a matrix-valued measure $\mu$ by a vector $y(t-s)$. `vector_continuous_delay_representation` therefore packages both the finite atomic matrix-valued measure $\mu$ and its entrywise signed measures $\mu_{ij}$, linked explicitly by $\mu(E)_{ij} = \mu_{ij}(E)$ for all $E, i, j$, so that $\dot{y}_i(t) = \sum_{j=1}^m \int_0^h y_j(t-s)\,d\mu_{ij}(s)$.
 
 ## Source & Attribution
 
@@ -53,14 +55,13 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms
   `lieDeriv`, Definition 4.1 (`IsHistoryDeterministic`), Proposition 4.2
   (`isHistoryDeterministic_of_contDiff`) plus a non-$C^1$ sharpness counterexample, Definition 4.3
   (`HasDiminishingAmbiguityWith`, `HasDiminishingAmbiguity`), Theorem 4.4
-  (`exists_observable_dynamics_of_diminishingAmbiguity`), and a nonlinear contracting-spiral
-  benchmark on the compact unit disk.
+  (`exists_observable_dynamics_of_diminishingAmbiguity`), and nonlinear benchmarks on compact
+  forward-invariant balls (`dampedCubicSpiralVec` and the global limit-cycle `stuartLandauVec`).
 
 ## Module Structure
 
 | Module | Source Section | Main Formalized Results |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2603_20641.lean` | Overview | Root module re-exporting all submodules |
 | `Papers/arxiv_2603_20641/Preliminaries.lean` | Sections 1–2 | Observable examples, `IsTrajectory`, `IsForwardInvariant`, `historySegment`, Definition 2.1 |
 | `Papers/arxiv_2603_20641/LinearClosure.lean` | Section 3.1 | `observableKrylov`, Lemma 3.1, Theorem 3.2, Remarks 3.3–3.4, Corollary 3.5 |
 | `Papers/arxiv_2603_20641/DelayRepresentation.lean` | Section 3.2, Appendix A | `blockCompanionMatrix`, Theorem 3.6, Corollary 3.7, Theorem 3.8, Corollary 3.9 |

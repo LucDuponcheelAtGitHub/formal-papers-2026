@@ -64,10 +64,14 @@ inductive TokenColor : Type where
   | yellow : TokenColor
   deriving DecidableEq, Repr
 
+attribute [nolint defsWithUnderscore]
+  instDecidableEqTokenColor instReprTokenColor instReprTokenColor.repr
+
 namespace TokenColor
 
 /-- Equivalence between `TokenColor` and `Bool` (`red ↦ true`, `yellow ↦ false`). -/
-@[expose] def equivBool : TokenColor ≃ Bool where
+@[expose, nolint defsWithUnderscore]
+def equivBool : TokenColor ≃ Bool where
   toFun
     | .red => true
     | .yellow => false
@@ -77,6 +81,7 @@ namespace TokenColor
   left_inv c := by cases c <;> rfl
   right_inv b := by cases b <;> rfl
 
+@[nolint defsWithUnderscore]
 instance : Fintype TokenColor :=
   Fintype.ofEquiv Bool equivBool.symm
 
@@ -85,7 +90,8 @@ theorem card_eq_two : Fintype.card TokenColor = 2 := by
   rw [Fintype.card_congr equivBool, Fintype.card_bool]
 
 /-- Color inversion swapping `red` and `yellow`. -/
-@[expose] def invert : TokenColor ≃ TokenColor where
+@[expose, nolint defsWithUnderscore]
+def invert : TokenColor ≃ TokenColor where
   toFun
     | .red => .yellow
     | .yellow => .red
@@ -116,11 +122,13 @@ private instance instDecidableEqFreeMonoidTokenColor : DecidableEq (FreeMonoid T
 /-- A position on an `n`-column infinitely-tall board, modeled as an element of the `n`-fold
 direct power `(FreeMonoid TokenColor)^n` under column-wise concatenation (bottom-to-top stacking).
 -/
+@[nolint defsWithUnderscore]
 abbrev Position (n : ℕ) : Type :=
   Fin n → FreeMonoid TokenColor
 
 /-- Total number of tokens (size) in a position `P`. -/
-@[expose] def size {n : ℕ} (P : Position n) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def size {n : ℕ} (P : Position n) : ℕ :=
   ∑ j : Fin n, (P j).toList.length
 
 theorem size_def {n : ℕ} : (size (n := n)) = fun P ↦ ∑ j : Fin n, (P j).toList.length :=
@@ -153,7 +161,8 @@ theorem size_eq_zero_iff {n : ℕ} {P : Position n} : size P = 0 ↔ P = 1 := by
   · simp [h j]
 
 /-- Number of red tokens in a position `P`. -/
-@[expose] def redCount {n : ℕ} (P : Position n) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def redCount {n : ℕ} (P : Position n) : ℕ :=
   ∑ j : Fin n, (P j).toList.count .red
 
 theorem redCount_def {n : ℕ} :
@@ -181,7 +190,8 @@ theorem redCount_mulSingle {n : ℕ} (j : Fin n) (w : FreeMonoid TokenColor) :
     apply_ite (fun x : FreeMonoid TokenColor ↦ x.toList.count .red)]
 
 /-- Number of yellow tokens in a position `P`. -/
-@[expose] def yellowCount {n : ℕ} (P : Position n) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def yellowCount {n : ℕ} (P : Position n) : ℕ :=
   ∑ j : Fin n, (P j).toList.count .yellow
 
 theorem yellowCount_def {n : ℕ} :
@@ -216,7 +226,8 @@ theorem redCount_add_yellowCount {n : ℕ} (P : Position n) :
 
 /-- A position of size `k` is color-balanced when it contains `⌈k / 2⌉ = (k + 1) / 2` red
 tokens. -/
-@[expose] def IsColorBalanced {n : ℕ} (P : Position n) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsColorBalanced {n : ℕ} (P : Position n) : Prop :=
   redCount P = (size P + 1) / 2
 
 theorem isColorBalanced_def {n : ℕ} :
@@ -238,7 +249,8 @@ theorem IsColorBalanced.yellowCount_eq {n : ℕ} {P : Position n} (h : IsColorBa
   omega
 
 /-- Color inversion `P ↦ P̄` swapping red and yellow on every token in every column. -/
-@[expose] def colorInvertPos {n : ℕ} : Position n ≃* Position n where
+@[expose, nolint defsWithUnderscore]
+def colorInvertPos {n : ℕ} : Position n ≃* Position n where
   toFun P j := FreeMonoid.map TokenColor.invert (P j)
   invFun P j := FreeMonoid.map TokenColor.invert (P j)
   left_inv P := by
@@ -296,7 +308,8 @@ theorem yellowCount_colorInvertPos {n : ℕ} (P : Position n) :
   simp [redCount_apply, yellowCount_apply, FreeMonoid.toList_map, list_count_invert_yellow]
 
 /-- Color placed on the `t`-th move (0-indexed: red on even `t`, yellow on odd `t`). -/
-@[expose] def moveColor (t : ℕ) : TokenColor :=
+@[expose, nolint defsWithUnderscore]
+def moveColor (t : ℕ) : TokenColor :=
   if Even t then .red else .yellow
 
 theorem moveColor_def : moveColor = fun t ↦ if Even t then .red else .yellow :=
@@ -328,12 +341,14 @@ theorem invert_moveColor (t : ℕ) :
 
 /-- Position obtained from the empty board by playing column choices `moves` in order,
 inserting `moveColor t` into the lowest empty cell of column `moves[t]` at step `t`. -/
-@[expose] def applyMovesAux (n : ℕ) : ℕ → List (Fin n) → Position n
+@[expose, nolint defsWithUnderscore]
+def applyMovesAux (n : ℕ) : ℕ → List (Fin n) → Position n
   | _, [] => 1
   | t, j :: js => Pi.mulSingle j (FreeMonoid.of (moveColor t)) * applyMovesAux n (t + 1) js
 
 /-- Position reached from the empty board after playing the column sequence `moves`. -/
-@[expose] def applyMoves (n : ℕ) (moves : List (Fin n)) : Position n :=
+@[expose, nolint defsWithUnderscore]
+def applyMoves (n : ℕ) (moves : List (Fin n)) : Position n :=
   applyMovesAux n 0 moves
 
 theorem applyMoves_def (n : ℕ) : applyMoves n = applyMovesAux n 0 :=
@@ -435,7 +450,8 @@ theorem redCount_applyMoves (n : ℕ) (moves : List (Fin n)) :
 
 /-- A position `P` is reachable if it can be realized from the empty board by a finite
 color-alternating move sequence starting with a red token. -/
-@[expose] def Reachable {n : ℕ} (P : Position n) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def Reachable {n : ℕ} (P : Position n) : Prop :=
   ∃ moves : List (Fin n), applyMoves n moves = P
 
 theorem reachable_def {n : ℕ} :
@@ -463,7 +479,8 @@ theorem reachable_mul_single_of_reachable {n : ℕ} {P : Position n} (hP : Reach
   rw [applyMoves_concat, size_applyMoves]
 
 /-- Set of nonempty column indices of a position `P`. -/
-@[expose] def supportCols {n : ℕ} (P : Position n) : Finset (Fin n) :=
+@[expose, nolint defsWithUnderscore]
+def supportCols {n : ℕ} (P : Position n) : Finset (Fin n) :=
   Finset.univ.filter fun j ↦ !(P j).toList.isEmpty
 
 theorem supportCols_def {n : ℕ} :
@@ -528,7 +545,8 @@ instance instFinitePositionOfSize (n k : ℕ) :
   Finite.of_injective (positionOfSizeEmbed n k) (positionOfSizeEmbed_injective n k)
 
 /-- `F n k` is the number of reachable positions of size `k` on an `n`-column board. -/
-@[expose] noncomputable def F (n k : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def F (n k : ℕ) : ℕ :=
   Nat.card {P : Position n // size P = k ∧ Reachable P}
 
 theorem F_def : F = fun n k ↦ Nat.card {P : Position n // size P = k ∧ Reachable P} :=
@@ -536,7 +554,8 @@ theorem F_def : F = fun n k ↦ Nat.card {P : Position n // size P = k ∧ Reach
 
 /-- `T k i` is the number of reachable positions of size `k` on an `i`-column board in which
 every column is nonempty. -/
-@[expose] noncomputable def T (k i : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def T (k i : ℕ) : ℕ :=
   Nat.card {P : Position i // size P = k ∧ Reachable P ∧ ∀ j : Fin i, P j ≠ 1}
 
 theorem T_def :
@@ -545,7 +564,8 @@ theorem T_def :
 
 /-- Exponential growth rate `λ_n = inf_{k ≥ 1} F(n, k)^{1/k}` (proved equal to
 `lim_{k → ∞} F(n, k)^{1/k}` in `GrowthRate.lean`). -/
-@[expose] noncomputable def growthRate (n : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def growthRate (n : ℕ) : ℝ :=
   ⨅ k : {k : ℕ // 0 < k}, (F n k.1 : ℝ) ^ ((k.1 : ℝ)⁻¹)
 
 theorem growthRate_def :

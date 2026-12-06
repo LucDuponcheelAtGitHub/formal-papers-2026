@@ -47,7 +47,7 @@ Bendixson's criterion (`subsec:comp_feedback_global`, `arXiv:2603.12713`), insid
   `not_nonconst_periodic_sol_reducedField`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_12713
 
@@ -162,9 +162,9 @@ private lemma hasDerivAt_hillMap_sq_zero (a : ℝ) : HasDerivAt (hillMap a (1 / 
   have hden : HasDerivAt (fun x : ℝ ↦ (1 : ℝ) + (x / 2) ^ 2) 0 0 := by
     simpa using (((hasDerivAt_id (0 : ℝ)).div_const 2).pow 2).const_add 1
   rw [heq]; exact ((hasDerivAt_const (0 : ℝ) a).fun_div hden (by norm_num)).congr_deriv (by ring)
-/-- Errata boundary witness: for `refHillCoeffs` (`m₁ = m₂ = 2`), the right-hand derivative of
-`Δ = p₂ - p₁` at `W̄ = 0` vanishes (`Δ'(0) = 0`), so `Δ'(W̄) < 0` in `tab:params` fails at `0`
-while holding on `(0, ∞)`. -/
+/-- Boundary counterexample witness: for `refHillCoeffs` (`m₁ = m₂ = 2`), the right-hand
+derivative of `Δ = p₂ - p₁` at `W̄ = 0` vanishes (`Δ'(0) = 0`), so `Δ'(W̄) < 0` in Table 2
+(`tab:params`) fails at `0` while holding on `(0, ∞)`. -/
 theorem refHillCoeffs_deriv_diffGap_zero :
     HasDerivWithinAt refHillCoeffs.toFeedback.diffGap 0 (Ici 0) 0 ∧
     deriv refHillCoeffs.toFeedback.diffGap 0 = 0 := by
@@ -198,12 +198,12 @@ noncomputable def reducedFieldDivergence (F : LineageFeedback) (δ : ℝ) (z : �
 theorem reducedFieldDivergence_def (F : LineageFeedback) (δ : ℝ) (z : ℝ × ℝ) :
     reducedFieldDivergence F δ z = ((F.p₁ z.2 - F.p₂ z.2) * F.«λP» z.2 + deriv F.«λR» z.1 * z.2) +
       (((deriv F.p₂ z.2 - deriv F.p₁ z.2) * F.«λP» z.2 +
-        (1 - F.p₁ z.2 + F.p₂ z.2) * deriv F.«λP» z.2) * z.1 - (δ + F.«λR» z.1)) := rfl
+        (1 - F.p₁ z.2 + F.p₂ z.2) * deriv F.«λP» z.2) * z.1 - (δ + F.«λR» z.1)) := by rfl
 /-- Evaluation lemma for `reducedFieldDivergence`. -/
 @[simp, grind =] theorem reducedFieldDivergence_apply (F : LineageFeedback) (δ : ℝ) (z : ℝ × ℝ) :
     reducedFieldDivergence F δ z = ((F.p₁ z.2 - F.p₂ z.2) * F.«λP» z.2 + deriv F.«λR» z.1 * z.2) +
       (((deriv F.p₂ z.2 - deriv F.p₁ z.2) * F.«λP» z.2 +
-        (1 - F.p₁ z.2 + F.p₂ z.2) * deriv F.«λP» z.2) * z.1 - (δ + F.«λR» z.1)) := rfl
+        (1 - F.p₁ z.2 + F.p₂ z.2) * deriv F.«λP» z.2) * z.1 - (δ + F.«λR» z.1)) := by rfl
 
 private lemma hasFDerivAt_comp_re {f : ℝ → ℝ} {z : ℂ} (hf : DifferentiableAt ℝ f z.re) :
     HasFDerivAt (fun w : ℂ ↦ f w.re) (deriv f z.re • Complex.reCLM) z := by
@@ -532,6 +532,8 @@ theorem no_cycles_cryptHillCoeffs : (∀ (γ : ℝ → ℂ) (a b : ℝ), a < b �
       ¬ ∃ t₁ t₂ : ℝ, z t₁ ≠ z t₂) :=
   no_cycles_hill cryptHillCoeffs cryptDelta_pos
 end CompensatoryAndBendixson
+
+attribute [nolint defsWithUnderscore] reducedFieldDivergence
 
 end Papers.arxiv_2603_12713
 end

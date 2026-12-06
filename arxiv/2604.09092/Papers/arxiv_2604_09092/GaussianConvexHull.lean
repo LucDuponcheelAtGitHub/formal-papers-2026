@@ -29,10 +29,10 @@ set `V ⊆ B`:
    (`ConvexBody.exists_denseRange_sphere_supportFun_eq_sSup_radialFun_mul`).
 2. **Dyadically multiplexed Gaussian sequence (`ProbabilityTheory.davydovSeq`)**:
    independence, centered Gaussian laws, `L²` membership, exact second moments, distance tail
-   summability (`\label{comp3}`), envelope distance convergence (`\label{comp2}`), thickening
-   containment (`\label{comp1}`), support convergence (`\label{supp1}`, `\label{supp2}`), and
+   summability (Eq. (6)), envelope distance convergence (Eq. (5)), thickening
+   containment (Eq. (4)), support convergence (Eqs. (8)–(9)), and
    almost-sure Hausdorff convergence via `exists_convexBody_tendsto_ae_of_supportFun_tendsto_ae`.
-3. **Unconditional Banach-space main theorem (`\label{1}`) & Hilbert-cube witness**:
+3. **Unconditional Banach-space main theorem (Theorem 1) & Hilbert-cube witness**:
    realized over arbitrary i.i.d. Gaussian spaces and on `(ℕ → ℝ, stdGaussianSeqMeasure)` for both
    `ConvexBody B` and `Set B`, and instantiated on `ConvexBody.hilbertCube` in `ℓ²(ℕ, ℝ)`.
 
@@ -77,19 +77,19 @@ set `V ⊆ B`:
 
 Source file: `Contrexample-engl.tex` (`arXiv:2604.09092v1`).
 
-- Lines 226–238 (`\label{1}`, Theorem 1):
+- Lines 226–238 (Theorem 1):
   `ProbabilityTheory.exists_indep_gaussian_tendsto_sampleConvexHull_of_iid`,
   `ProbabilityTheory.exists_indep_gaussian_tendsto_sampleConvexHullIcc`,
   `ProbabilityTheory.exists_indep_gaussian_tendsto_sampleConvexHullIcc_of_symm`,
   `ProbabilityTheory.exists_indep_gaussian_tendsto_hilbertCube`.
-- Lines 246–283 (`\label{comp1}`, `\label{comp2}`, `\label{comp3}`, moments):
+- Lines 246–283 (Eqs. (4)–(6), moments):
   `Convex.sSup_pos_smul_mem_eq_radialFun`, `ProbabilityTheory.davydovSeq`,
   `ProbabilityTheory.iIndepFun_davydovSeq`, `ProbabilityTheory.hasGaussianLaw_davydovSeq`,
   `ProbabilityTheory.integral_norm_sq_davydovSeq`,
   `ProbabilityTheory.summable_measureReal_infDist_davydovSeq_gt`,
   `ProbabilityTheory.ae_forall_tendsto_infDist_davydovSeq`,
   `ProbabilityTheory.ae_totallyBounded_davydovSeq`.
-- Lines 303–368 (`\label{supp1}`, `\label{supp2}`, `\label{L5}` application):
+- Lines 303–368 (Eqs. (8)–(9), Lemma 2 application):
   `ConvexBody.supportFun_eq_sSup_radialFun_mul_of_zero_mem_interior`,
   `ConvexBody.exists_denseRange_sphere_radialFun_unitSegment_eq_zero`,
   `ConvexBody.exists_denseRange_sphere_supportFun_eq_sSup_radialFun_mul`,
@@ -135,6 +135,11 @@ section RadialBridge
 
 variable {B : Type*} [NormedAddCommGroup B] [NormedSpace ℝ B]
 
+private lemma sSup_eq_sSup_insert_zero_of_not_bddAbove {S : Set ℝ} (hnbdd : ¬ BddAbove S) :
+    sSup S = sSup (insert (0 : ℝ) S) := by
+  have hnbdd0 : ¬ BddAbove (insert (0 : ℝ) S) := fun h ↦ hnbdd (h.mono (subset_insert 0 S))
+  rw [Real.sSup_of_not_bddAbove hnbdd, Real.sSup_of_not_bddAbove hnbdd0]
+
 /-- Positive-ray supremum `sSup {t : ℝ | 0 < t ∧ t • u ∈ L}` equals `Convex.radialFun L u`. -/
 theorem sSup_pos_smul_mem_eq_radialFun (L : Set B) (u : B) :
     sSup {t : ℝ | 0 < t ∧ t • u ∈ L} = radialFun L u := by
@@ -151,10 +156,9 @@ theorem sSup_pos_smul_mem_eq_radialFun (L : Set B) (u : B) :
     rw [hEq]
     rcases Spos.eq_empty_or_nonempty with hSe | ⟨t₀, ht₀⟩
     · rw [hSe, insert_empty_eq, Real.sSup_empty, csSup_singleton]
-    · by_cases hbdd : BddAbove Spos
+    · rcases Classical.em (BddAbove Spos) with hbdd | hnbdd
       · rw [csSup_insert hbdd ⟨t₀, ht₀⟩, max_eq_right (ht₀.1.le.trans (le_csSup hbdd ht₀))]
-      · have hnbdd0 : ¬ BddAbove (insert 0 Spos) := fun h ↦ hbdd (h.mono (subset_insert 0 Spos))
-        rw [Real.sSup_of_not_bddAbove hbdd, Real.sSup_of_not_bddAbove hnbdd0]
+      · exact sSup_eq_sSup_insert_zero_of_not_bddAbove hnbdd
   · congr 1; ext c; simp only [Spos, Snonneg, mem_ofPred_eq]
     refine ⟨fun ⟨hc, hcu⟩ ↦ ⟨hc.le, hcu⟩, fun ⟨hc, hcu⟩ ↦ ⟨hc.lt_of_ne' ?_, hcu⟩⟩
     rintro rfl; exact h0 (by simpa using hcu)
@@ -741,7 +745,7 @@ variable {V : ConvexBody B} (hV_symm : ∀ x ∈ V, -x ∈ V) {v : ℕ → B} (h
 
 include hV_symm hv hξ_meas hξ_law
 
-/-- Distance tail series summability (`\label{comp3}`) for `davydovSeq v ξ`. -/
+/-- Distance tail series summability (Eq. (6)) for `davydovSeq v ξ`. -/
 theorem summable_measureReal_infDist_davydovSeq_gt {ε : ℝ} (hε : 0 < ε) :
     Summable (fun n : ℕ ↦ P.real {ω | ε < Metric.infDist (davydovSeq v ξ n ω)
       (((1 + ε) * gaussianHullScale n) • (V : Set B))}) := by
@@ -754,7 +758,7 @@ theorem summable_measureReal_infDist_davydovSeq_gt {ε : ℝ} (hε : 0 < ε) :
   exact measureReal_mono (infDist_gt_subset_abs_gt hV_symm (hv _) (ξ n) hε.le n)
     (hmap ▸ measure_ne_top _ _)
 
-/-- Extended-nonnegative-real form of distance tail summability (`\label{comp3}`). -/
+/-- Extended-nonnegative-real form of distance tail summability (Eq. (6)). -/
 theorem tsum_measure_infDist_davydovSeq_gt_ne_top {ε : ℝ} (hε : 0 < ε) :
     (∑' n : ℕ, P {ω | ε < Metric.infDist (davydovSeq v ξ n ω)
       (((1 + ε) * gaussianHullScale n) • (V : Set B))}) ≠ ⊤ :=
@@ -762,14 +766,14 @@ theorem tsum_measure_infDist_davydovSeq_gt_ne_top {ε : ℝ} (hε : 0 < ε) :
     (tsum_le_tsum fun n ↦
       measure_mono (infDist_gt_subset_abs_gt hV_symm (hv (Nat.dyadicBlockIdx n)) (ξ n) hε.le n))
 
-/-- Almost-sure convergence of distances to dilated envelopes (`\label{comp2}`). -/
+/-- Almost-sure convergence of distances to dilated envelopes (Eq. (5)). -/
 theorem ae_forall_tendsto_infDist_davydovSeq :
     ∀ᵐ ω ∂P, ∀ ε > 0, Tendsto (fun n : ℕ ↦
       Metric.infDist (davydovSeq v ξ n ω) (((1 + ε) * gaussianHullScale n) • (V : Set B)))
       atTop (𝓝 0) :=
   ae_forall_tendsto_infDist_of_seq hV_symm (fun n ↦ hv (Nat.dyadicBlockIdx n)) hξ_meas hξ_law
 
-/-- Thickened-envelope containment (`\label{comp1}`, 0-indexed). -/
+/-- Thickened-envelope containment (Eq. (4), 0-indexed). -/
 theorem ae_eventually_smul_sampleConvexHull_davydovSeq_subset_cthickening :
     ∀ᵐ ω ∂P, ∀ ε > 0, ∀ᶠ n : ℕ in atTop,
       (gaussianHullScale n)⁻¹ • sampleConvexHull (davydovSeq v ξ · ω) n ⊆
@@ -778,7 +782,7 @@ theorem ae_eventually_smul_sampleConvexHull_davydovSeq_subset_cthickening :
   exact eventually_smul_sampleConvexHull_subset_cthickening (V.zero_mem_of_symmetric hV_symm)
     tendsto_gaussianHullScale_nat_atTop ⟨1, monotoneOn_gaussianHullScale_nat⟩ hω hε
 
-/-- Thickened-envelope containment (`\label{comp1}`, 1-indexed). -/
+/-- Thickened-envelope containment (Eq. (4), 1-indexed). -/
 theorem ae_eventually_smul_sampleConvexHullIcc_davydovSeq_subset_cthickening :
     ∀ᵐ ω ∂P, ∀ ε > 0, ∀ᶠ n : ℕ in atTop,
       (gaussianHullScale n)⁻¹ • sampleConvexHullIcc (davydovSeq v ξ · ω) n ⊆
@@ -946,7 +950,7 @@ private lemma tendsto_supportFun_ae_of_pos_density {V : ConvexBody B}
     refine ⟨N, fun n hn ↦ ?_⟩
     rcases hN n hn with ⟨hlo, hhi⟩; rw [Real.dist_eq, abs_lt]; exact ⟨by linarith, by linarith⟩
 
-/-- Almost-sure pointwise support-function convergence (`\label{supp1}`, `\label{supp2}`). -/
+/-- Almost-sure pointwise support-function convergence (Eqs. (8)–(9)). -/
 theorem tendsto_supportFun_davydovSeq_ae {V : ConvexBody B} (hV_symm : ∀ x ∈ V, -x ∈ V)
     {v : ℕ → B} (hv : ∀ m : ℕ, v m ∈ V)
     (hv_supp : ∀ xstar : StrongDual ℝ B,

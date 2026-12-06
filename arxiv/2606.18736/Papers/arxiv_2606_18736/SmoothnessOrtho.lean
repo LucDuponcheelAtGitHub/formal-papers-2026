@@ -160,7 +160,7 @@ theorem isPureRotation_not_isSmoothPoint
   have h10 : (1 : ℂ) = 0 := hsub T h1_mem h0_mem
   exact one_ne_zero h10
 
-/-- **Source Erratum (Proposition 3.1 when $\mathcal{H} = \{0\}$)**: When $\mathcal{H}$ is
+/-- **Degenerate case (Proposition 3.1 when $\mathcal{H} = \{0\}$)**: When $\mathcal{H}$ is
 subsingleton, $\mathcal{H} \oplus \mathbb{C}$ is one-dimensional, so every $M \in M(\mathcal{H})$
 is a pure rotation and a smooth point of $\mathcal{B}(\mathcal{H} \oplus \mathbb{C})$. -/
 theorem subsingleton_isPureRotation_isSmoothPoint

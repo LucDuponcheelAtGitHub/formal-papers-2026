@@ -28,9 +28,8 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 /-!
 # Uniform Exponential Tail Decay Rates in Homothetic Coordinates
 
-Formalization of Section V (`\label{sec:rates}`), Sections VI.C, VI.D, and VI.F
-(`\label{sec:computational-efficiency}`, `\label{sec:noncompact-scri-data}`,
-`\label{sec:non-generic-counterexample}`), and a joint non-vacuity witness on an exact focusing
+Formalization of Section V ("Uniform exponential decay rates in homothetic coordinates"),
+Sections VI.C, VI.D, and VI.F, and a joint non-vacuity witness on an exact focusing
 cubic wave solution from `arXiv:2608.08863v1` under standard Lean axioms.
 
 ## Main declarations

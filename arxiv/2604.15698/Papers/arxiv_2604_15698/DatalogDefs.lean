@@ -18,10 +18,11 @@ public import Papers.arxiv_2604_15698.LimitedInference
 Formalization of Appendix B.1 of Jianfeng Xu,
 *Rate-Distortion Theory for Deductive Sources under Closure Fidelity* (`arXiv:2604.15698v1`):
 
-- **Finite active-domain Datalog syntax and semantics** (Definition B.1):
+- **Finite active-domain Datalog syntax and semantics** (Definition 10.1, Appendix B.1):
   `DatalogGroundAtom`, `card_datalogGroundAtom`, `GroundRule`, `FiniteDatalogInstance`,
   `datalogImmediateConsequence`, `datalogStep`.
-- **Finite-step stabilization, deductive closure, and step dynamics** (Proposition B.1):
+- **Finite-step stabilization, deductive closure, and step dynamics** (Proposition 10.1,
+  Appendix B.1):
   `datalogStep_monotone`, `subset_datalogStep`, `datalogStep_iterate_subset_succ`,
   `subset_datalogStep_iterate`, `datalogStep_iterate_monotone_left`,
   `datalogStep_iterate_monotone_right`, `datalogStep_iterate_eq_of_fixpoint`,
@@ -46,7 +47,8 @@ Formalization of Appendix B.1 of Jianfeng Xu,
 
 ## Source correspondence
 
-- `\label{app:datalog-classes}`, `\label{prop:datalog-basic-assumptions}`.
+- Appendix B.1 (`main.tex:3195-3253`): Definition 10.1, Proposition 10.1.
+- Appendix B.2 (`main.tex:3256-3280`): Definition 10.2 (`TagSeededDatalog`).
 -/
 
 public section
@@ -61,7 +63,7 @@ section FiniteActiveDomainDatalog
 
 /-- Ground atoms `\mathbb{S}_O` over a finite predicate signature `Pred` with arity function
 `arity : Pred → ℕ` and a finite active domain `Dom`
-(**Definition B.1**). -/
+(**Definition 10.1**, Appendix B.1). -/
 abbrev DatalogGroundAtom (Pred Dom : Type*) (arity : Pred → ℕ) : Type _ :=
   Σ p : Pred, Fin (arity p) → Dom
 
@@ -83,7 +85,7 @@ structure GroundRule (S : Type*) where
   head : S
   deriving DecidableEq
 
-/-- **Definition B.1**: a finite active-domain Datalog
+/-- **Definition 10.1** (Appendix B.1): a finite active-domain Datalog
 instance over a ground-atom universe `S`, consisting of a finite set `rules` of ground Datalog
 rules and a finite stored knowledge base `S_O`. -/
 @[ext]
@@ -91,7 +93,7 @@ structure FiniteDatalogInstance (S : Type*) where
   /-- Finite set of ground rules of the function-free Datalog program over the active domain. -/
   rules : Finset (GroundRule S)
   /-- Finite stored knowledge base `S_O ⊆ \mathbb{S}_O`. -/
-  S_O : Finset S
+  sO : Finset S
 
 variable {S : Type*} [DecidableEq S]
 
@@ -103,10 +105,9 @@ premises are contained in `B`. -/
 
 theorem datalogImmediateConsequence_def (inst : FiniteDatalogInstance S) (B : Finset S) :
     datalogImmediateConsequence inst B =
-      (inst.rules.filter fun r ↦ r.body ⊆ B).image GroundRule.head := by
-  unfold datalogImmediateConsequence; rfl
+      (inst.rules.filter fun r ↦ r.body ⊆ B).image GroundRule.head := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_datalogImmediateConsequence_iff {inst : FiniteDatalogInstance S}
     {B : Finset S} {s : S} :
     s ∈ datalogImmediateConsequence inst B ↔
@@ -121,23 +122,22 @@ theorem datalogImmediateConsequence_monotone (inst : FiniteDatalogInstance S) :
   exact mem_datalogImmediateConsequence_iff.mpr ⟨r, hr, hbody.trans hB, rfl⟩
 
 /-- Inflationary one-step Datalog consequence operator `T_{\mathsf{PS}}(B) := B ∪ T_P(B)`
-(**Proposition B.1**). -/
+(**Proposition 10.1**, Appendix B.1). -/
 @[expose] def datalogStep (inst : FiniteDatalogInstance S) (B : Finset S) : Finset S :=
   B ∪ datalogImmediateConsequence inst B
 
 theorem datalogStep_def (inst : FiniteDatalogInstance S) (B : Finset S) :
-    datalogStep inst B = B ∪ datalogImmediateConsequence inst B := by
-  unfold datalogStep; rfl
+    datalogStep inst B = B ∪ datalogImmediateConsequence inst B := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_datalogStep_iff {inst : FiniteDatalogInstance S} {B : Finset S} {s : S} :
     s ∈ datalogStep inst B ↔
       s ∈ B ∨ ∃ r ∈ inst.rules, r.body ⊆ B ∧ r.head = s := by
   rw [datalogStep_def, mem_union, mem_datalogImmediateConsequence_iff]
 
 theorem subset_datalogStep (inst : FiniteDatalogInstance S) (B : Finset S) :
-    B ⊆ datalogStep inst B :=
-  subset_union_left
+    B ⊆ datalogStep inst B := by
+  rw [datalogStep_def (inst := inst)]; exact subset_union_left
 
 theorem datalogStep_monotone (inst : FiniteDatalogInstance S) :
     Monotone (datalogStep inst) :=
@@ -173,7 +173,7 @@ theorem datalogStep_iterate_monotone_right (inst : FiniteDatalogInstance S) (k :
 theorem datalogStep_iterate_eq_of_fixpoint (inst : FiniteDatalogInstance S) (k : ℕ)
     {C : Finset S} (hC : datalogStep inst C = C) :
     (datalogStep inst)^[k] C = C :=
-  Function.iterate_fixed hC k
+  Function.iterate_fixed (f := datalogStep inst) hC k
 
 theorem datalogStep_iterate_eq_of_step_eq (inst : FiniteDatalogInstance S) {B : Finset S}
     {j k : ℕ} (hfix : (datalogStep inst)^[j + 1] B = (datalogStep inst)^[j] B) (hjk : j ≤ k) :
@@ -206,7 +206,7 @@ theorem exists_le_card_datalogStep_iterate_eq (inst : FiniteDatalogInstance S) (
     Finset.card_le_univ _
   omega
 
-/-- **Proposition B.1 (Finite-step stabilization)**:
+/-- **Proposition 10.1 (Finite-step stabilization, Appendix B.1)**:
 over a finite active domain, iterating `datalogStep inst` `Fintype.card S` times reaches a least
 fixpoint. -/
 @[simp, grind =]
@@ -227,8 +227,8 @@ theorem datalogStep_iterate_eq_card_of_ge (inst : FiniteDatalogInstance S) (B : 
     (datalogStep inst)^[k] B = (datalogStep inst)^[Fintype.card S] B :=
   datalogStep_iterate_eq_of_step_eq inst (datalogStep_iterate_stable inst B) hk
 
-/-- **Proposition B.1 (Deductive closure operator of finite active-domain Datalog)**: the
-least-fixpoint Datalog consequence operator forms a
+/-- **Proposition 10.1 (Deductive closure operator of finite active-domain Datalog, Appendix B.1)**:
+the least-fixpoint Datalog consequence operator forms a
 `ClosureOperator (Finset S)` satisfying Assumptions 2.1–2.3. -/
 @[expose] def datalogClosure (inst : FiniteDatalogInstance S) : ClosureOperator (Finset S) where
   toFun B := (datalogStep inst)^[Fintype.card S] B
@@ -238,8 +238,7 @@ least-fixpoint Datalog consequence operator forms a
     (datalogStep_iterate_card_is_fixpoint inst B)
 
 theorem datalogClosure_apply (inst : FiniteDatalogInstance S) (B : Finset S) :
-    datalogClosure inst B = (datalogStep inst)^[Fintype.card S] B := by
-  unfold datalogClosure; rfl
+    datalogClosure inst B = (datalogStep inst)^[Fintype.card S] B := rfl
 
 @[simp, grind =]
 theorem datalogStep_datalogClosure (inst : FiniteDatalogInstance S) (B : Finset S) :
@@ -262,8 +261,8 @@ theorem datalogStep_eq_self_iff_datalogClosure_eq_self (inst : FiniteDatalogInst
     ((datalogClosure inst).le_closure B),
    fun h ↦ h ▸ datalogStep_datalogClosure inst B⟩
 
-/-- **Proposition B.1 (Finite-step closure dynamics of finite active-domain Datalog)**: every
-finite active-domain Datalog instance induces a
+/-- **Proposition 10.1 (Finite-step closure dynamics of finite active-domain Datalog,
+Appendix B.1)**: every finite active-domain Datalog instance induces a
 canonical `FiniteStepClosure S` satisfying Assumption 6.1. -/
 def datalogFiniteStepClosure (inst : FiniteDatalogInstance S) : FiniteStepClosure S where
   Cn := datalogClosure inst
@@ -278,18 +277,18 @@ def datalogFiniteStepClosure (inst : FiniteDatalogInstance S) : FiniteStepClosur
 @[simp, grind =]
 theorem datalogFiniteStepClosure_Cn (inst : FiniteDatalogInstance S) :
     (datalogFiniteStepClosure inst).Cn = datalogClosure inst := by
-  unfold datalogFiniteStepClosure; rfl
+  cases inst; unfold datalogFiniteStepClosure; rfl
 
 @[simp, grind =]
 theorem datalogFiniteStepClosure_step (inst : FiniteDatalogInstance S) :
     (datalogFiniteStepClosure inst).step = datalogStep inst := by
-  unfold datalogFiniteStepClosure; rfl
+  cases inst; unfold datalogFiniteStepClosure; rfl
 
 @[simp, grind =]
 theorem stepClosure_datalogFiniteStepClosure (inst : FiniteDatalogInstance S) (k : ℕ)
     (B : Finset S) :
     stepClosure (datalogFiniteStepClosure inst) k B = (datalogStep inst)^[k] B := by
-  rw [stepClosure_def]; unfold datalogFiniteStepClosure; rfl
+  rw [stepClosure_def, datalogFiniteStepClosure_step inst]
 
 theorem mem_datalogClosure_iff_exists_iterate (inst : FiniteDatalogInstance S) (B : Finset S)
     (s : S) :
@@ -298,38 +297,51 @@ theorem mem_datalogClosure_iff_exists_iterate (inst : FiniteDatalogInstance S) (
 
 end FiniteActiveDomainDatalog
 
-/-- **Definition B.2**: a finite active-domain Datalog
+/-- **Definition 10.2** (Appendix B.2): a finite active-domain Datalog
 instance is **tag-seeded** with respect to `A = \Atom(S_O)` if there is an injective tag map
-`τ : A → Dom` and a distinguished tag position `hasTag : S → Dom → Prop` satisfying
-`(TS1)`–`(TS3)`. -/
+`τ : A → Dom` and a distinguished tag relation `tagRel : Set (S × Dom)` satisfying `(TS1)`–`(TS3)`.
+-/
 structure TagSeededDatalog (S Dom : Type*) [Fintype S] [DecidableEq S]
     (inst : FiniteDatalogInstance S) (order : List S) where
   /-- Map assigning a unique domain tag `τ a` to each core fact `a ∈ \Atom(S_O)`. -/
   τ : S → Dom
-  /-- Predicate recording that a ground atom `s` carries tag `t` in the distinguished argument
-  position. -/
-  hasTag : S → Dom → Prop
+  /-- Relation recording pairs `(s, t)` where ground atom `s` carries tag `t` in the
+  distinguished argument position. -/
+  tagRel : Set (S × Dom)
   /-- Injectivity of `τ` on the irredundant core `\Atom(S_O)`. -/
-  τ_injOn : Set.InjOn τ (atomCore (datalogClosure inst) inst.S_O order : Set S)
+  τ_injOn : Set.InjOn τ (atomCore (datalogClosure inst) inst.sO order : Set S)
   /-- Uniqueness of the tag in the distinguished argument position of a ground atom. -/
-  tag_unique : ∀ s t₁ t₂, hasTag s t₁ → hasTag s t₂ → t₁ = t₂
+  tag_unique : ∀ s t₁ t₂, (s, t₁) ∈ tagRel → (s, t₂) ∈ tagRel → t₁ = t₂
   /-- `(TS1a)` Each core fact `a ∈ \Atom(S_O)` appears with tag `τ a`. -/
-  ts1_core : ∀ a ∈ atomCore (datalogClosure inst) inst.S_O order, hasTag a (τ a)
+  ts1_core : ∀ a ∈ atomCore (datalogClosure inst) inst.sO order, (a, τ a) ∈ tagRel
   /-- `(TS1b)` No other stored fact in `S_O` carries tag `τ a`. -/
   ts1_unique_in_store :
-    ∀ a ∈ atomCore (datalogClosure inst) inst.S_O order,
-      ∀ s ∈ inst.S_O, hasTag s (τ a) → s = a
+    ∀ a ∈ atomCore (datalogClosure inst) inst.sO order,
+      ∀ s ∈ inst.sO, (s, τ a) ∈ tagRel → s = a
   /-- `(TS2a)` Every instantiated rule propagates a common body tag `t` to its head. -/
-  ts2_propagate : ∀ r ∈ inst.rules, ∀ t : Dom, (∀ b ∈ r.body, hasTag b t) → hasTag r.head t
+  ts2_propagate : ∀ r ∈ inst.rules, ∀ t : Dom, (∀ b ∈ r.body, (b, t) ∈ tagRel) →
+    (r.head, t) ∈ tagRel
   /-- `(TS2b)` A fact carrying tag `t` can be derived only from premises of which at least one
   already carries tag `t`. -/
-  ts2_no_create : ∀ r ∈ inst.rules, ∀ t : Dom, hasTag r.head t → ∃ b ∈ r.body, hasTag b t
+  ts2_no_create : ∀ r ∈ inst.rules, ∀ t : Dom, (r.head, t) ∈ tagRel →
+    ∃ b ∈ r.body, (b, t) ∈ tagRel
   /-- `(TS3)` For every `a ∈ \Atom(S_O)`, there exists at least one witness fact
   `w_a ∈ \Cn(S_O)` carrying tag `τ a` such that `w_a ∉ \Cn(S_O \ {a})`. -/
   ts3_witness :
-    ∀ a ∈ atomCore (datalogClosure inst) inst.S_O order,
-      ∃ w_a ∈ datalogClosure inst inst.S_O,
-        hasTag w_a (τ a) ∧ w_a ∉ datalogClosure inst (inst.S_O.erase a)
+    ∀ a ∈ atomCore (datalogClosure inst) inst.sO order,
+      ∃ w_a ∈ datalogClosure inst inst.sO,
+        (w_a, τ a) ∈ tagRel ∧ w_a ∉ datalogClosure inst (inst.sO.erase a)
+
+/-- Predicate view `ts.hasTag s t := (s, t) ∈ ts.tagRel` for a `TagSeededDatalog` instance. -/
+@[expose] def TagSeededDatalog.hasTag {S Dom : Type*} [Fintype S] [DecidableEq S]
+    {inst : FiniteDatalogInstance S} {order : List S}
+    (ts : TagSeededDatalog S Dom inst order) (s : S) (t : Dom) : Prop :=
+  (s, t) ∈ ts.tagRel
+
+theorem TagSeededDatalog.hasTag_def {S Dom : Type*} [Fintype S] [DecidableEq S]
+    {inst : FiniteDatalogInstance S} {order : List S}
+    (ts : TagSeededDatalog S Dom inst order) (s : S) (t : Dom) :
+    ts.hasTag s t = ((s, t) ∈ ts.tagRel) := rfl
 
 end Papers.arxiv_2604_15698
 

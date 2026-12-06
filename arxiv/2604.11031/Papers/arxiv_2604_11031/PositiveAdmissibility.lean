@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,14 +30,14 @@ under standard Lean axioms.
 ## Source correspondence
 
 Reference: `Yassine_ISS.tex`, Proof of Theorem 3.1
-(`\cite[Thm. 2.7]{ELLC}`).
+(El Gantouh–Liu–Lu–Cao 2025, Theorem 2.7).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -46,7 +46,7 @@ open scoped NNReal ENNReal
 
 namespace Papers.arxiv_2604_11031
 
-/-! ### 6. Positive Control Admissibility (`L¹`-Criterion and Lemma 4.5 `\label{Lem-admi}`) -/
+/-! ### 6. Positive Control Admissibility (`L¹`-Criterion and Lemma 4.6) -/
 
 section PositiveAdmissibility
 
@@ -704,7 +704,7 @@ private theorem isLpAdmissible_one_of_continuous_norm_bound
     exact le_of_tendsto_of_tendsto hnorm_tendsto hint_tendsto (Eventually.of_forall hx_bd)
   exact ⟨x, hx_emb_lim, hx_norm⟩
 
-/-- **El Gantouh–Laasri–Lhachimi (`\cite[Thm. 2.7]{ELLC}`)**: On Banach lattices $X, Y$, if $T$ is a
+/-- **El Gantouh–Liu–Lu–Cao (2025, Theorem 2.7)**: On Banach lattices $X, Y$, if $T$ is a
 positive $C_0$-semigroup whose resolvent satisfies the inverse cone estimate
 $\|R(\lambda_0, A) x\|_X \ge c \|x\|_X$ for all $x \in X_+$ and $B \ge 0$, then $(T, B)$ is
 Weiss $L^1$-admissible. -/

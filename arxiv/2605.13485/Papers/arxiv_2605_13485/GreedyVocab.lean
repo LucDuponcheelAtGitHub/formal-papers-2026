@@ -11,7 +11,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2605_13485.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.MeasureTheory.MeasurableSpace.Defs
+public import Mathlib.Order.Lattice.Nat
+
+import Papers.arxiv_2605_13485.Defs
 
 /-!
 # Greedy Vocabulary, Greedy Parser, and Worst-Case Source Span
@@ -41,7 +47,7 @@ prefix-tree tokenization example from Section 4 of `arXiv:2605.13485v1`.
 In `main.tex` (Section 4, lines 719–938):
 - Greedy tokenization paragraph (`main.tex:719-744`): `GreedyVocab`, `Token`, `decodeToken`,
   `decodeTokens`, `greedyMatchAux`, `greedyMatch`, `greedyParse`, `decodeTokens_greedyParse`.
-- Figure `\label{fig:greedy_tokenization}` (`main.tex:782-852`): `figGreedyVocab`,
+- Figure 4 (`main.tex:782-852`): `figGreedyVocab`,
   `figGreedyParse_eq`.
 - Source span and worst-case span (`main.tex:854-868, 909-923`): `sourceSpan`, `IsGreedyAdjacent`,
   `IsValidTokenWindow`, `greedyParse_decodeTokens_iff`, `worstCaseSpan`, `le_worstCaseSpan`.
@@ -179,12 +185,11 @@ lemma decodeTokens_nil (𝒵 : GreedyVocab 𝒴) : decodeTokens ([] : List (Toke
 
 @[simp]
 lemma decodeTokens_cons {𝒵 : GreedyVocab 𝒴} (z : Token 𝒵) (zs : List (Token 𝒵)) :
-    decodeTokens (z :: zs) = decodeToken z ++ decodeTokens zs := by
-  simp [decodeTokens_def]
+    decodeTokens (z :: zs) = decodeToken z ++ decodeTokens zs := by rfl
 
 lemma decodeTokens_singleton {𝒵 : GreedyVocab 𝒴} (z : Token 𝒵) :
     decodeTokens [z] = decodeToken z := by
-  simp
+  rw [decodeTokens_cons z [], decodeTokens_nil, List.append_nil]
 
 @[simp]
 lemma decodeTokens_append {𝒵 : GreedyVocab 𝒴} (zs₁ zs₂ : List (Token 𝒵)) :
@@ -206,11 +211,11 @@ lemma sourceSpan_nil (𝒵 : GreedyVocab 𝒴) : sourceSpan ([] : List (Token �
 @[simp]
 lemma sourceSpan_cons {𝒵 : GreedyVocab 𝒴} (z : Token 𝒵) (zs : List (Token 𝒵)) :
     sourceSpan (z :: zs) = (decodeToken z).length + sourceSpan zs := by
-  simp [sourceSpan_def]
+  rw [sourceSpan_def, decodeTokens_cons z zs, List.length_append, sourceSpan_def]
 
 lemma sourceSpan_singleton {𝒵 : GreedyVocab 𝒴} (z : Token 𝒵) :
     sourceSpan [z] = (decodeToken z).length := by
-  simp [sourceSpan_def]
+  rw [sourceSpan_def, decodeTokens_singleton z]
 
 @[simp]
 lemma sourceSpan_append {𝒵 : GreedyVocab 𝒴} (zs₁ zs₂ : List (Token 𝒵)) :
@@ -275,7 +280,8 @@ def extSet [Fintype 𝒴] (𝒵 : GreedyVocab 𝒴) (z : Token 𝒵) : Finset �
 lemma mem_extSet_iff [Fintype 𝒴] (𝒵 : GreedyVocab 𝒴) (z : Token 𝒵) (a : 𝒴) :
     a ∈ extSet 𝒵 z ↔ decodeToken z ++ [a] ∈ 𝒵.vocab := by
   classical
-  simp [extSet]
+  change a ∈ Finset.univ.filter (fun b ↦ decodeToken z ++ [b] ∈ 𝒵.vocab) ↔ _
+  simp
 
 end VocabAndTokens
 
@@ -373,9 +379,6 @@ lemma greedyMatchAux_append_of_mem (𝒵 : GreedyVocab 𝒴) (cur : List 𝒴)
 def greedyMatch (𝒵 : GreedyVocab 𝒴) : List 𝒴 → Option (Token 𝒵 × List 𝒴)
   | [] => none
   | a :: rest => some (greedyMatchAux 𝒵 [a] (𝒵.singletons_mem a) rest)
-
-@[simp]
-lemma greedyMatch_nil (𝒵 : GreedyVocab 𝒴) : greedyMatch 𝒵 [] = none := by rfl
 
 @[simp]
 lemma greedyMatch_cons (𝒵 : GreedyVocab 𝒴) (a : 𝒴) (rest : List 𝒴) :
@@ -633,7 +636,7 @@ lemma tokOffset_zero {𝒵 : GreedyVocab 𝒴} (zs : List (Token 𝒵)) : tokOff
 
 lemma tokOffset_cons_succ {𝒵 : GreedyVocab 𝒴} (z : Token 𝒵) (zs : List (Token 𝒵)) (j : ℕ) :
     tokOffset (z :: zs) (j + 1) = (decodeToken z).length + tokOffset zs j := by
-  simp [tokOffset]
+  rw [tokOffset, List.take_succ_cons, sourceSpan_cons z, tokOffset]
 
 lemma tokOffset_succ {𝒵 : GreedyVocab 𝒴} (zs : List (Token 𝒵)) {j : ℕ} (hj : j < zs.length) :
     tokOffset zs (j + 1) = tokOffset zs j + (decodeToken zs[j]).length := by

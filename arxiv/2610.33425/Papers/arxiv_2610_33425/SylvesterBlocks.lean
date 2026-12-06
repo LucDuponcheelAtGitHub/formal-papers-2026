@@ -17,8 +17,8 @@ import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 # Sylvester Eigenvalue Criteria, Twisted Jordan Intertwiners, and Commutative Annihilators
 
 This module formalizes the linear-algebraic Sylvester and Jordan-block dimension formulas for
-`arXiv:2610.33425v1` (Section 3, Lemma `\label{sylvester}`, and Section 4, equations
-`\label{dimC}`, and the commutative zero-locus fiber dimension):
+`arXiv:2610.33425v1` (Section 3, Lemma 3.1, and Section 4, Eq. (4.5),
+and the commutative zero-locus fiber dimension):
 
 1. **Unique solvability of `A * X + X * B = C`**:
    `existsUnique_sylvester_add_iff_not_hasEigenvalue` characterizes unique solvability of
@@ -64,10 +64,10 @@ This module formalizes the linear-algebraic Sylvester and Jordan-block dimension
 
 ## Source correspondence
 
-* Section 3, Lemma `\label{sylvester}` (lines 158–160):
+* Section 3, Lemma 3.1 (lines 158–160):
   `existsUnique_sylvester_add_iff_not_hasEigenvalue`.
-* Section 4, Case 1 / Case 1' / Case 2 / Case 2' block decompositions and equations
-  `\label{diag}`, `\label{general}` (lines 247–249, 307–365, 383–409):
+* Section 4, Case 1 / Case 1' / Case 2 / Case 2' block decompositions and Eq. (4.1),
+  Eq. (4.18) (lines 247–249, 307–365, 383–409):
   `twistedSylvesterKer`, `twistedSylvesterKer_upperJordanBlock_eq_bot_of_ne`,
   `twistedSylvesterKerUpperJordanBlockEquiv`,
   `finrank_twistedSylvesterKer_upperJordanBlock`, `matBlockEquiv`,
@@ -988,5 +988,15 @@ theorem finrank_commAnnihilatorKer {d : ℕ} {K : Type*} [Field K]
   rw [hq_dim, hk_dim, sq]
 
 end CommAnnihilator
+
+attribute [nolint defsWithUnderscore]
+  twistedSylvesterKer
+  twistedSylvesterKerUpperJordanBlockEquiv
+  matBlockEquiv
+  twistedSylvesterKerSigmaBlockDiagEquiv
+  twistedSylvesterKerJordanNormalEquiv
+  twistedSylvesterKerConjEquiv
+  commAnnihilatorKer
+  commAnnihilatorKerEquiv
 
 end Papers.arxiv_2610_33425

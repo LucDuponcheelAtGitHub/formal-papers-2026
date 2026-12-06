@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2606.12529"
+  description: "Lean 4 formalization of \"Analytic approaches to perturbations of strongly coupled Yang-Mills plasma\" (arXiv:2606.12529)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Analytic approaches to perturbations of strongly coupled Yang-Mills plasma"
+    authors:
+      - "Inês Aniceto"
+      - "Paolo Arnaudo"
+      - "Alex Ratcliffe"
+      - "Michał Spaliński"
+    id: "https://arxiv.org/abs/2606.12529"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2606.12529"
+    source_category: "arxiv"
+    arxiv: "2606.12529"
+    arxiv_version: "v1"
+    submitted_date: "2026-07-20"
+    updated_date: "2026-07-21"
+    venue: "arXiv hep-th (2026)"
+    note: "source_tarball_sha256=7e63b3812b5c2eb751a07ddc4b33c8722e641dbea3a5959069a1a0aa89d79e53"
+
+classification:
+  arxiv:
+    - "hep-th"
+    - "gr-qc"
+    - "math-ph"
+    - "math.CA"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

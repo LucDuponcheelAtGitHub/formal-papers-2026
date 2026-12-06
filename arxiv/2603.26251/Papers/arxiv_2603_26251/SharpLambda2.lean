@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiangdong Ai, Yizhe Ji, Xiaopan Lian, Kun
    Yang, "Effect of edge-stretching on Steklov eigenvalues and sharp Steklov eigenvalue bounds
-   on leaf--boundary trees", arXiv:2603.26251, https://arxiv.org/abs/2603.26251. Original paper
+   on leaf--boundary trees", arXiv:2603.26251v2, https://arxiv.org/abs/2603.26251. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,18 +11,19 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Combinatorics.Caterpillar.Basic
 public import PaperLib.Combinatorics.SimpleGraph.TotalMutualVisibility.GeneralizedComplete
+public import PaperLib.Combinatorics.SpectralGraph.Steklov
 public import PaperLib.Combinatorics.VertexSpan.BridgeMetric
-public import Papers.arxiv_2603_26251.DirichletToNeumann
 
+import Papers.arxiv_2603_26251.DirichletToNeumann
 import PaperLib.Combinatorics.SimpleGraph.TreeSplitting
 
 /-!
 # Sharp Upper Bound on `λ_2` and Star Characterization for Leaf--Boundary Trees
 
-This module formalizes Section 2.4 (`subsec:sharp`, `lem:cut`, `lem:centroid`,
-`lem:vertex2value`) and `\label{thm:lambda2sharp}` (`final2.tex:233-241, 555-658`) of
-`arXiv:2603.26251`.
+This module formalizes Section 2.4 (Lemma 2.9, Lemma 2.10, Lemma 2.11) and Theorem 1.4
+(`final2.tex:233-241, 555-658`) of `arXiv:2603.26251v2`.
 
 ## Main declarations
 
@@ -41,23 +42,23 @@ This module formalizes Section 2.4 (`subsec:sharp`, `lem:cut`, `lem:centroid`,
 
 ## Source correspondence
 
-- `\label{lem:cut}` (`final2.tex:557-570`): `cutEdgeCount`, `steklovEigenvalue_two_le_cut`
+- Lemma 2.9 (`final2.tex:557-570`): `cutEdgeCount`, `steklovEigenvalue_two_le_cut`
   (generalizes the statement by dropping the unused connectedness hypothesis).
-- `\label{lem:centroid}` (`final2.tex:572-580`): `exists_boundaryCentroid`, `exists_leafCentroid`,
+- Lemma 2.10 (`final2.tex:572-580`): `exists_boundaryCentroid`, `exists_leafCentroid`,
   `exists_leafCentroid_component`, `exists_interior_leafCentroid`.
-- `\label{lem:vertex2value}` (`final2.tex:582-613`): `vertexTwoValueFn`,
+- Lemma 2.11 (`final2.tex:582-613`): `vertexTwoValueFn`,
   `steklovEigenvalue_two_le_vertexTwoValue`, `vertexTwoValue_harmonic_of_eq`.
-- `\label{thm:lambda2sharp}` (`final2.tex:233-241, 615-658`):
+- Theorem 1.4 (`final2.tex:233-241, 615-658`):
   `steklovEigenvalue_two_le_maxDegree_div_card_leafFinset`,
   `steklovEigenvalue_two_eq_maxDegree_div_card_leafFinset_iff_isStar`.
 
 ## Formalization Notes
 
-- In `final2.tex:616-623`, the proof of `thm:lambda2sharp` applies `lem:vertex2value` (which
-  requires `2 ≤ deg(v)`) directly to a leaf centroid `v` from `lem:centroid`. For trees with
-  `ℓ = 2` leaves (paths on `≥ 3` vertices), a leaf is itself a valid leaf centroid of degree `1`.
-  When `D ≥ 2` (equivalently `|V| ≥ 3`), `exists_interior_leafCentroid` supplies a leaf centroid
-  with `2 ≤ deg(v)` so the argument goes through without gap.
+- In `final2.tex:616-623`, the proof of Theorem 1.4 applies Lemma 2.11 (which requires
+  `2 ≤ deg(v)`) directly to a leaf centroid `v` from Lemma 2.10. For trees with `ℓ = 2` leaves
+  (paths on `≥ 3` vertices), a leaf is itself a valid leaf centroid of degree `1`. When `D ≥ 2`
+  (equivalently `|V| ≥ 3`), `exists_interior_leafCentroid` supplies a leaf centroid with
+  `2 ≤ deg(v)` so the argument goes through without gap.
 -/
 
 public section
@@ -69,7 +70,7 @@ open Finset SimpleGraph
 section CutBound
 
 /-- Number of edges in `G` crossing between `S` and `Sᶜ`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def cutEdgeCount {V : Type*} (G : SimpleGraph V) (S : Finset V) : ℕ :=
   {e ∈ G.edgeSet | ∃ u ∈ S, ∃ v ∉ S, e = s(u, v)}.ncard
 
@@ -168,7 +169,7 @@ end CutBound
 section LeafCentroid
 
 /-- Number of boundary vertices of `δΩ` lying in the bridge component `T.bridgeReachSet y x`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def bridgeBranchBoundaryCard {V : Type*} (T : SimpleGraph V) (δΩ : Finset V)
     (y x : V) : ℕ :=
   (T.bridgeReachSet y x ∩ (δΩ : Set V)).ncard
@@ -343,7 +344,7 @@ section VertexTwoValue
 /-- Explicit two-value test function (`lem:vertex2value`, `final2.tex:594-601`): takes value
 `1` on `T.bridgeReachSet y₀ v`, `-α` (`α = s / (ℓ - s)`) off `{v} ∪ T.bridgeReachSet y₀ v`,
 and `(1 - (r - 1) * α) / r` (`r = T.degree v`) at `v`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def vertexTwoValueFn {V : Type*} [Fintype V] (T : SimpleGraph V)
     [DecidableRel T.Adj] (v y₀ : V) (s ℓ : ℕ) (x : V) : ℝ := by
   classical

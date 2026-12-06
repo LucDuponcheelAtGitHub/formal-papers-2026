@@ -42,11 +42,11 @@ Integer Matrices* by Lindsay Dever, Eva G. Goedhart, Gregory S. Heilbrunn, and T
 
 ## Source correspondence
 
-- Section 1 (`TheoremBaethAtoms` parts (1)–(3)): `theoremBaethAtoms_part1`,
-  `theoremBaethAtoms_part2`, `theoremBaethAtoms_part3`.
-- Section 3 (`PropBaethAtoms`, `lem:balanced`, `LemmaNoZeroes`, `lem:bookends`):
-  `prop_baeth_atoms`, `doublyBalanced_relPrime_of_irreducible_pos`, `prop_balanced`,
-  `lemma_no_zeroes`, `cor_bookends`.
+- Section 1 (Theorem 1.1 parts (1)–(3), `Atoms_in_Matrix_Semigroups.tex:92-98`):
+  `theoremBaethAtoms_part1`, `theoremBaethAtoms_part2`, `theoremBaethAtoms_part3`.
+- Section 3 (Proposition 3.1, Proposition 3.2, Lemma 3.3, Corollary 3.4,
+  `Atoms_in_Matrix_Semigroups.tex:186-239`): `prop_baeth_atoms`,
+  `doublyBalanced_relPrime_of_irreducible_pos`, `prop_balanced`, `lemma_no_zeroes`, `cor_bookends`.
 
 ## Formalization Notes
 

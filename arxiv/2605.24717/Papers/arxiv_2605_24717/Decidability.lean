@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+import Papers.arxiv_2605_24717.Completeness
 public import Papers.arxiv_2605_24717.Tableaux
 
 /-!

@@ -29,7 +29,7 @@ independent of the analytic proof in Section 2.
 
 ## Source correspondence
 
-* Section 3.3 (`\label{eq master bivariate}` of arXiv:2606.11011): `SignedAugmented`,
+* Section 3.3 (Eq. (1.8) of arXiv:2606.11011): `SignedAugmented`,
   `masterInvolution`, `masterInvolution_involutive`, `masterInvolution_sign_reversing`,
   `masterInvolution_fixedPoints`, `master_coeff_relation_combinatorial`,
   `master_bivariate_formal_combinatorial`.
@@ -61,8 +61,11 @@ inductive SignedAugmented (n r : ℕ) : Type
       (hr : nonCompulsoryCount p = r)
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore]
+  instDecidableEqSignedAugmented instDecidableEqSignedAugmented.decEq
+
 /-- Sign (`+1` for `ℬ`-objects, `-1` for `𝒜`-objects) of an element of `SignedAugmented n r`. -/
-@[expose] def SignedAugmented.sign {n r : ℕ} : SignedAugmented n r → ℤ
+@[expose, nolint defsWithUnderscore] def SignedAugmented.sign {n r : ℕ} : SignedAugmented n r → ℤ
   | .posB1 .. => 1
   | .posBq2 .. => 1
   | .negA1 .. => -1
@@ -82,6 +85,7 @@ inductive SignedAugmented (n r : ℕ) : Type
     (hp : IsA2Partition p) (hr : nonCompulsoryCount p = r) :
     (SignedAugmented.negAq hn p hp hr).sign = -1 := rfl
 
+@[nolint defsWithUnderscore]
 noncomputable instance instFintypeSignedAugmented (n r : ℕ) : Fintype (SignedAugmented n r) := by
   let S1 := b2RefinedFinset n r
   let S2 : Finset (PLift (2 ≤ n) × Nat.Partition (n - 2)) :=
@@ -502,6 +506,7 @@ private theorem bq2Part_nc {n : ℕ} (hn : 2 ≤ n) (p : Nat.Partition (n - 2)) 
 
 /-- The explicit weight-preserving, sign-reversing involution of Section 3.3
 proving equation (1.6). -/
+@[nolint defsWithUnderscore]
 def masterInvolution (n r : ℕ) : SignedAugmented n r → SignedAugmented n r
   | .posB1 p hp hr =>
     if htop : 2 * paramL p - 1 ∈ p.parts then

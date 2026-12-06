@@ -67,12 +67,10 @@ lid-driven cavity* (`arXiv:2610.38814v1`).
 
 ## Source correspondence
 
-* `main.tex`, Section 2 (`\label{eq:rx}`, `\label{eq:ry}`,
-  `\label{eq:lid}`, `\label{eq:unsteady_expanded}`, `\label{eq:pressure_poisson_expanded}`,
-  `\label{eq:vorticity_expanded}`, `\label{eq:vort_transport_expanded}`, and Fig. 2).
+* `main.tex`, Section 2 (Eqs. (2)--(8) and Fig. 2).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_38814
 
@@ -112,7 +110,7 @@ class IsPhysicalCavity (G : CavityDomain) : Prop where
 
 /-- Benchmark deep-cavity configuration `W = 1`, `D = 5` (`D/W = 5`), `δ_x = √0.001 W`,
 `δ_y = 0.1 W` at Reynolds number `Re`. -/
-noncomputable def standardCavityDomain (Re : ℝ) : CavityDomain where
+@[expose] noncomputable def standardCavityDomain (Re : ℝ) : CavityDomain where
   W := 1
   D := 5
   Re := Re
@@ -166,7 +164,7 @@ def cavitySet (G : CavityDomain) : Set (ℝ × ℝ) :=
 
 @[simp, grind =]
 lemma mem_cavitySet_iff (G : CavityDomain) (x y : ℝ) :
-    (x, y) ∈ cavitySet G ↔ 0 ≤ x ∧ x ≤ G.W ∧ 1 - G.D ≤ y ∧ y ≤ 1 := Iff.rfl
+    (x, y) ∈ cavitySet G ↔ 0 ≤ x ∧ x ≤ G.W ∧ 1 - G.D ≤ y ∧ y ≤ 1 := by rfl
 
 /-- Open rectangular cavity interior `(0, W) × (1 - D, 1)` in implementation coordinates. -/
 def cavityInterior (G : CavityDomain) : Set (ℝ × ℝ) :=
@@ -174,7 +172,7 @@ def cavityInterior (G : CavityDomain) : Set (ℝ × ℝ) :=
 
 @[simp, grind =]
 lemma mem_cavityInterior_iff (G : CavityDomain) (x y : ℝ) :
-    (x, y) ∈ cavityInterior G ↔ 0 < x ∧ x < G.W ∧ 1 - G.D < y ∧ y < 1 := Iff.rfl
+    (x, y) ∈ cavityInterior G ↔ 0 < x ∧ x < G.W ∧ 1 - G.D < y ∧ y < 1 := by rfl
 
 /-- The cavity interior `(0, W) × (1 - D, 1)` is an open subset of `ℝ × ℝ`. -/
 theorem isOpen_cavityInterior (G : CavityDomain) : IsOpen (cavityInterior G) := by
@@ -185,32 +183,42 @@ theorem isOpen_cavityInterior (G : CavityDomain) : IsOpen (cavityInterior G) := 
   exact isOpen_Ioo.prod isOpen_Ioo
 
 /-- Height `h = y + D - 1` measured upward from the cavity floor (`h ∈ [0, D]`). -/
-def heightFromFloor (G : CavityDomain) (y : ℝ) : ℝ := y + G.D - 1
+@[expose] def heightFromFloor (G : CavityDomain) (y : ℝ) : ℝ := y + G.D - 1
 
 lemma heightFromFloor_def (G : CavityDomain) (y : ℝ) :
     heightFromFloor G y = y + G.D - 1 := rfl
 
 /-- Implementation vertical coordinate `y = h + 1 - D` recovered from floor height `h`. -/
-def yFromHeight (G : CavityDomain) (h : ℝ) : ℝ := h + 1 - G.D
+@[expose] def yFromHeight (G : CavityDomain) (h : ℝ) : ℝ := h + 1 - G.D
 
 lemma yFromHeight_def (G : CavityDomain) (h : ℝ) :
     yFromHeight G h = h + 1 - G.D := rfl
 
 /-- Equivalence between implementation vertical coordinate `y ∈ [1 - D, 1]` and floor height
 `h ∈ [0, D]`. -/
-def heightEquiv (G : CavityDomain) : ℝ ≃ ℝ where
+@[expose] def heightEquiv (G : CavityDomain) : ℝ ≃ ℝ where
   toFun := heightFromFloor G
   invFun := yFromHeight G
   left_inv y := by simp [heightFromFloor, yFromHeight]
   right_inv h := by simp [heightFromFloor, yFromHeight]
 
+lemma heightEquiv_apply (G : CavityDomain) (y : ℝ) :
+    heightEquiv G y = heightFromFloor G y := rfl
+
+lemma heightEquiv_symm_apply (G : CavityDomain) (h : ℝ) :
+    (heightEquiv G).symm h = yFromHeight G h := rfl
+
 @[simp]
 lemma heightFromFloor_floor (G : CavityDomain) : heightFromFloor G (1 - G.D) = 0 := by
-  simp [heightFromFloor]
+  calc
+    heightFromFloor G (1 - G.D) = (1 - G.D) + G.D - 1 := rfl
+    _ = 0 := by ring
 
 @[simp]
 lemma heightFromFloor_lid (G : CavityDomain) : heightFromFloor G 1 = G.D := by
-  simp [heightFromFloor]
+  calc
+    heightFromFloor G 1 = 1 + G.D - 1 := rfl
+    _ = G.D := by ring
 
 lemma heightFromFloor_mem_Icc_iff (G : CavityDomain) (y : ℝ) :
     heightFromFloor G y ∈ Set.Icc 0 G.D ↔ y ∈ Set.Icc (1 - G.D) 1 := by
@@ -229,18 +237,25 @@ theorem curriedPartialY_comp_yFromHeight (G : CavityDomain) (f : ℝ → ℝ →
 /-! ### Nondimensionalization Scaling -/
 
 /-- Width-based Reynolds number `Re = U W / ν`. -/
-noncomputable def reynoldsNumber (U W nu : ℝ) : ℝ := U * W / nu
+@[expose] noncomputable def reynoldsNumber (U W nu : ℝ) : ℝ := U * W / nu
 
 lemma reynoldsNumber_def (U W nu : ℝ) : reynoldsNumber U W nu = U * W / nu := rfl
 
 /-- Nondimensional spatial coordinate `x / W`. -/
-noncomputable def nondimCoord (W xStar : ℝ) : ℝ := xStar / W
+@[expose] noncomputable def nondimCoord (W xStar : ℝ) : ℝ := xStar / W
+
+lemma nondimCoord_def (W xStar : ℝ) : nondimCoord W xStar = xStar / W := rfl
 
 /-- Nondimensional velocity component `u / U`. -/
-noncomputable def nondimVel (U uStar : ℝ) : ℝ := uStar / U
+@[expose] noncomputable def nondimVel (U uStar : ℝ) : ℝ := uStar / U
+
+lemma nondimVel_def (U uStar : ℝ) : nondimVel U uStar = uStar / U := rfl
 
 /-- Nondimensional pressure `(p* - p₀) / (ρ U²)`. -/
-noncomputable def nondimPressure (rho U p0 pStar : ℝ) : ℝ := (pStar - p0) / (rho * U ^ 2)
+@[expose] noncomputable def nondimPressure (rho U p0 pStar : ℝ) : ℝ := (pStar - p0) / (rho * U ^ 2)
+
+lemma nondimPressure_def (rho U p0 pStar : ℝ) :
+    nondimPressure rho U p0 pStar = (pStar - p0) / (rho * U ^ 2) := rfl
 
 /-- Shifting the dimensional reference pressure `p₀ ↦ p₀ + c` shifts `nondimPressure` by
 a spatially constant offset `-c / (ρ U²)`. -/
@@ -254,7 +269,7 @@ theorem nondimPressure_add_const (rho U p0 c pStar : ℝ) :
 
 /-- Steady horizontal momentum residual
 `R_x = u ∂_x u + v ∂_y u + ∂_x p - Re⁻¹ (∂_{xx} u + ∂_{yy} u)`. -/
-noncomputable def steadyMomentumResidualX (Re : ℝ) (u v p : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
+@[expose] noncomputable def steadyMomentumResidualX (Re : ℝ) (u v p : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
   curriedConvectiveDeriv2D u v u x y + curriedPartialX p x y -
     Re⁻¹ * curriedLaplacian2D u x y
 
@@ -271,7 +286,7 @@ lemma steadyMomentumResidualX_apply (Re : ℝ) (u v p : ℝ → ℝ → ℝ) (x 
 
 /-- Steady vertical momentum residual
 `R_y = u ∂_x v + v ∂_y v + ∂_y p - Re⁻¹ (∂_{xx} v + ∂_{yy} v)`. -/
-noncomputable def steadyMomentumResidualY (Re : ℝ) (u v p : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
+@[expose] noncomputable def steadyMomentumResidualY (Re : ℝ) (u v p : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
   curriedConvectiveDeriv2D u v v x y + curriedPartialY p x y -
     Re⁻¹ * curriedLaplacian2D v x y
 
@@ -305,7 +320,7 @@ theorem steadyMomentumResidualY_pressure_add_const (Re : ℝ) (u v p : ℝ → �
 /-- Classical steady incompressible Navier--Stokes solution predicate on `cavityInterior G`:
 `C²` velocity `(u, v)` and `C¹` pressure `p` on `(0, W) × (1 - D, 1)` with vanishing planar
 divergence `∂_x u + ∂_y v = 0` and vanishing momentum residuals `R_x = 0`, `R_y = 0`. -/
-def IsSteadyNavierStokesSolution (G : CavityDomain) (u v p : ℝ → ℝ → ℝ) : Prop :=
+@[expose] def IsSteadyNavierStokesSolution (G : CavityDomain) (u v p : ℝ → ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 2 (Function.uncurry u) (cavityInterior G) ∧
   ContDiffOn ℝ 2 (Function.uncurry v) (cavityInterior G) ∧
   ContDiffOn ℝ 1 (Function.uncurry p) (cavityInterior G) ∧
@@ -322,16 +337,16 @@ lemma isSteadyNavierStokesSolution_def (G : CavityDomain) (u v p : ℝ → ℝ �
       ∀ x y, (x, y) ∈ cavityInterior G →
         curriedDiv2D u v x y = 0 ∧
         steadyMomentumResidualX G.Re u v p x y = 0 ∧
-        steadyMomentumResidualY G.Re u v p x y = 0 := Iff.rfl
+        steadyMomentumResidualY G.Re u v p x y = 0 := by rfl
 
 /-- Lift a planar velocity pair `(u, v)` to
 `EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)`. -/
-noncomputable def toTauCetiVelocity (u v : ℝ → ℝ → ℝ) :
+@[expose] noncomputable def toTauCetiVelocity (u v : ℝ → ℝ → ℝ) :
     EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
   fun q ↦ (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![u (q 0) (q 1), v (q 0) (q 1)]
 
 /-- Lift a planar scalar pressure `p` to `EuclideanSpace ℝ (Fin 2) → ℝ`. -/
-noncomputable def toTauCetiPressure (p : ℝ → ℝ → ℝ) : EuclideanSpace ℝ (Fin 2) → ℝ :=
+@[expose] noncomputable def toTauCetiPressure (p : ℝ → ℝ → ℝ) : EuclideanSpace ℝ (Fin 2) → ℝ :=
   fun q ↦ p (q 0) (q 1)
 
 @[simp]
@@ -910,7 +925,7 @@ theorem isClassicalNavierStokesOn_of_isSteadyNavierStokesSolution
 
 /-- Gaussian-regularized horizontal lid velocity profile
 `U_lid(x) = [1 - exp(-x² / δ_x²)] [1 - exp(-(x - W)² / δ_x²)]`. -/
-noncomputable def lidSpeed (W dx x : ℝ) : ℝ :=
+@[expose] noncomputable def lidSpeed (W dx x : ℝ) : ℝ :=
   (1 - Real.exp (-x ^ 2 / dx ^ 2)) * (1 - Real.exp (-(x - W) ^ 2 / dx ^ 2))
 
 lemma lidSpeed_def (W dx x : ℝ) :
@@ -1213,7 +1228,7 @@ theorem pressurePoisson_of_isSteadyNavierStokes (G : CavityDomain) {u v p : ℝ 
     (fun x' y' hmem ↦ (hsol.2.2.2 x' y' hmem).2.2) hxy
 
 /-- Out-of-plane scalar vorticity `ω = ∂_x v - ∂_y u` of a planar velocity field `(u, v)`. -/
-noncomputable def scalarVorticity (u v : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
+@[expose] noncomputable def scalarVorticity (u v : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
   curriedScalarCurl2D u v x y
 
 lemma scalarVorticity_def (u v : ℝ → ℝ → ℝ) :
@@ -1224,8 +1239,11 @@ lemma scalarVorticity_apply (u v : ℝ → ℝ → ℝ) (x y : ℝ) :
     scalarVorticity u v x y = curriedPartialX v x y - curriedPartialY u x y := rfl
 
 /-- Streamfunction vorticity `ω = -∇² ψ` for velocity `(u, v) = (∂_y ψ, -∂_x ψ)`. -/
-noncomputable def streamVorticity (ψ : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
+@[expose] noncomputable def streamVorticity (ψ : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
   scalarVorticity (streamVelU ψ) (streamVelV ψ) x y
+
+lemma streamVorticity_def (ψ : ℝ → ℝ → ℝ) (x y : ℝ) :
+    streamVorticity ψ x y = scalarVorticity (streamVelU ψ) (streamVelV ψ) x y := rfl
 
 /-- Equivalence between streamfunction vorticity `∂_x (-∂_x ψ) - ∂_y (∂_y ψ)` and `-∇² ψ`. -/
 @[simp, grind =]
@@ -1443,5 +1461,12 @@ theorem vorticityTransport_of_isSteadyNavierStokes (G : CavityDomain) {u v p : �
     (fun x' y' hmem ↦ (hsol.2.2.2 x' y' hmem).1)
     (fun x' y' hmem ↦ (hsol.2.2.2 x' y' hmem).2.1)
     (fun x' y' hmem ↦ (hsol.2.2.2 x' y' hmem).2.2) hxy
+
+attribute [nolint defsWithUnderscore]
+  CavityDomain.W CavityDomain.D CavityDomain.Re CavityDomain.dx CavityDomain.dy
+  standardCavityDomain cavitySet cavityInterior heightFromFloor yFromHeight heightEquiv
+  reynoldsNumber nondimCoord nondimVel nondimPressure
+  steadyMomentumResidualX steadyMomentumResidualY IsSteadyNavierStokesSolution
+  toTauCetiVelocity toTauCetiPressure lidSpeed scalarVorticity streamVorticity
 
 end Papers.arxiv_2610_38814

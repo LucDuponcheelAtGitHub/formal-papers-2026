@@ -19,7 +19,7 @@ import Mathlib.Data.Set.Card
 # Equality Profile and Halved-Cube Two-Fold Packings
 
 Formalizes the neighbourhood-profile setup, equality-profile lemma, and halved-cube two-fold
-packing / degree identities from  of
+packing / degree identities from Section 4 of
 *Pair-Defensive Silver Colourings of Hypercubes* (`arXiv:2609.38993v1`) under standard Lean
 axioms: open and closed neighbourhood profiles in the odd critical dimension `d = 2q - 3`,
 the singleton-defender perfect matching between `I` and `D`, the equivalence between two-fold
@@ -44,7 +44,7 @@ induced degree-sum identity.
 
 - Section setup (L991–1024): `attackedBlock`, `defenderBlock`, `openBlockCount`,
   `openProfileCount`, `IsOrderedNearPartition`.
-- : `closedProfile_multiset_odd_critical`,
+- Lemma 4.1: `closedProfile_multiset_odd_critical`,
   `openProfile_multiset_odd_critical`, `existsUnique_ne_self_isSingletonIncidence_odd_critical`,
   `existsUnique_openProfileCount_eq_one_odd_critical`, `singletonDefenderEquiv`,
   `singletonDefenderSubgraph`, `isPerfectMatching_singletonDefenderSubgraph`.
@@ -636,7 +636,7 @@ theorem singletonDefenderEquiv_symm_apply_eq_iff {q : ℕ} (hq : 2 ≤ q) [Finty
     (singletonDefenderEquiv hq hα hc).symm u = x ↔
       (hypercubeGraph (2 * q - 3)).Adj x.1 u.1 ∧
         IsSingletonIncidence (hypercubeGraph (2 * q - 3)) c x.1 (c u.1) := by
-  rw [Equiv.symm_apply_eq, eq_comm, singletonDefenderEquiv_apply_eq_iff]
+  rw [Equiv.symm_apply_eq, eq_comm, singletonDefenderEquiv_apply_eq_iff hq hα hc]
 
 /-- Spanning subgraph of `Q_{2q-3}` formed by the singleton-defender edges between
 `evenParity (2q - 3)` and `oddParity (2q - 3)`. -/

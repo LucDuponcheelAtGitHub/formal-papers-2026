@@ -18,11 +18,12 @@ Marian Codreanu, and Hamid R. Sadjadpour (`arXiv:2608.01006v1`).
 
 This formalization covers all compiled definitions, equations, remarks, lemmas, theorems, and
 analytical comparisons from Sections I–IV of `arXiv:2608.01006v1` inside
-`namespace Papers.arxiv_2608_01006` across eight leaf modules and the top-level umbrella
-`Papers/arxiv-2608.01006.lean`, including a genuine first-principles stochastic construction of the
-stationary ergodic M/G/1/1 queue with probabilistic preemption and zero bridge hypotheses:
+`namespace Papers.arxiv_2608_01006` across eight leaf modules and the umbrella
+`Papers/arxiv_2608_01006/Umbrella.lean`, including a genuine first-principles stochastic
+construction of the stationary ergodic M/G/1/1 queue with probabilistic preemption and zero bridge
+hypotheses:
 
-- **Section I & Section II-A (`Papers/arxiv-2608.01006/AgeDispersion.lean`)**:
+- **Section I & Section II-A (`Papers/arxiv_2608_01006/AgeDispersion.lean`)**:
   - Sample-path status update delivery index $N(\tau) = \max\{i : t'_i \le \tau\}$
     (`mostRecentIndex`), freshest received timestamp $U(\tau) = t_{N(\tau)}$
     (`mostRecentTimestamp`), Age of Information $\Delta(\tau) = \tau - t_{N(\tau)}$
@@ -44,7 +45,7 @@ stationary ergodic M/G/1/1 queue with probabilistic preemption and zero bridge h
     interarrival decomposition $X_i = Y_i + T_{i-1} - T_i$
     (`interarrivalTime_eq_interdepartureTime_add_systemTime_sub`), and independence reduction
     $\overline{D} = \mathbb{E}[Y_i]$ (`avgAgeDispersion_eq_integral_of_indepFun`).
-- **Section III (`Papers/arxiv-2608.01006/HigherOrderAoi.lean`)**:
+- **Section III (`Papers/arxiv_2608_01006/HigherOrderAoi.lean`)**:
   - $k$-th order age dispersion $D^{(k)}(\tau) = t_{N(\tau)} - t_{N(\tau)-k}$ (`kthAgeDispersion`),
     prior age dispersion $D_j(\tau) = t_{N(\tau)-j+1} - t_{N(\tau)-j}$ (`priorAgeDispersion`),
     telescoping sum $D^{(k)}(\tau) = \sum_{j=1}^k D_j(\tau)$
@@ -65,18 +66,21 @@ stationary ergodic M/G/1/1 queue with probabilistic preemption and zero bridge h
     (`ae_tendsto_timeAvgAoiFrom_of_ergodic`, `ae_tendsto_timeAvgKthAoi_of_ergodic`), and
     higher-order dispersion collapse $\overline{D}^{(k-1)} = (k - 1)\mathbb{E}[Y]$
     (`avgKthAgeDispersion_eq_sub_one_mul_integral`).
-- **Section II-B & Section III Closed-Form Formulas (`Papers/arxiv-2608.01006/MG11Preemption.lean`)**:
+- **Section II-B & Section III Closed-Form Formulas (`Papers/arxiv_2608_01006/MG11Preemption.lean`)**:
   - Service-time Laplace transform $L_S(s) = \mathbb{E}[e^{-s S}]$ (`serviceLaplace`) and weighted
     Laplace transform $L'_S(s) = \mathbb{E}[S e^{-s S}]$ (`serviceWeightedLaplace`) on any
     nonnegative probability measure $\nu$, mean interdeparture time
     $\mathbb{E}[Y] = \frac{L_S(\lambda\theta)(\theta - 1) + 1}{\lambda\theta L_S(\lambda\theta)}$
     (`mg11MeanInterdeparture`), Remark 1 specializations to preemptive ($\theta = 1$,
     $\overline{D}_{\mathrm{P}} = \frac{1}{\lambda L_S(\lambda)}$, `mg11PreemptiveDispersion`) and
-    non-preemptive ($\theta \to 0$, $\overline{D}_{\mathrm{NP}} = \mathbb{E}[S] + \frac{1}{\lambda}$,
-    `mg11NonPreemptiveDispersion`, `tendsto_mg11MeanInterdeparture_nhdsNE_zero`) policies,
+    non-preemptive ($\theta \to 0^+$, $\overline{D}_{\mathrm{NP}} = \mathbb{E}[S] + \frac{1}{\lambda}$,
+    `mg11NonPreemptiveDispersion`, `hasDerivWithinAt_serviceLaplace_Ici_zero`,
+    `tendsto_mg11MeanInterdeparture_nhdsGT_zero`,
+    `tendsto_mg11MeanInterdeparture_nhdsGT_zero_of_hasDerivWithinAt`,
+    `tendsto_mg11MeanInterdeparture_nhdsNE_zero`) policies,
     average AoI $\Delta$ (`mg11MeanAoi`), $k$-th order AoI $\Delta^{(k)}$ (`mg11MeanKthAoi`),
     and weighted sum objective $\Delta + \alpha\overline{D}$ (`mg11WeightedObjective`).
-- **First-Principles Stochastic M/G/1/1 Queue & Ergodic Process (`MG11Thinning.lean`, `MG11Cycle.lean`, `MG11CycleMoments.lean`, `MG11Process.lean`, `Papers/arxiv-2608.01006.lean`)**:
+- **First-Principles Stochastic M/G/1/1 Queue & Ergodic Process (`MG11Thinning.lean`, `MG11Cycle.lean`, `MG11CycleMoments.lean`, `MG11Process.lean`, `Papers/arxiv_2608_01006/Umbrella.lean`)**:
   - Poisson $\theta$-thinning of marked arrival streams (`mg11PreemptStreamLaw`,
     `mg11ThinnedClock`, `hasLaw_mg11ThinnedClock_expMeasure`).
   - Renewal cycle construction (`MG11Cycle`, `mg11CycleLaw`), raw-stream pushforward coupling
@@ -86,11 +90,11 @@ stationary ergodic M/G/1/1 queue with probabilistic preemption and zero bridge h
   - Stationary ergodic infinite-product M/G/1/1 process (`mg11ProcessLaw`,
     `ergodic_shift_mg11ProcessLaw`) and non-preemptive ($\theta = 0$) process
     (`mg11NonPreemptiveProcessLaw`), proving zero-bridge-hypothesis headline theorems for Eq. (9)
-    (`avgAgeDispersion_mg11_eq`), Eq. (20) (`avgKthAgeDispersion_mg11_eq`), Theorem 1
+    (`avgAgeDispersion_mg11_eq`), Eq. (23) (`avgKthAgeDispersion_mg11_eq`), Theorem 1 / Eqs. (21)–(22)
     (`avgKthAoi_mg11_eq`, `ae_tendsto_timeAvgKthAoi_mg11`), Remark 1
     (`avgAgeDispersion_mg11_nonPreemptive_eq`), and an unconditional Gamma stochastic witness
     (`exists_stationary_mg11_gamma_witness`).
-- **Section IV (`Papers/arxiv-2608.01006/GammaAnalysis.lean`)**:
+- **Section IV (`Papers/arxiv_2608_01006/GammaAnalysis.lean`)**:
   - Gamma service-time distribution (`TauCeti.Probability.gammaMeasure κ β`): PDF, mean
     $\mathbb{E}[S] = \kappa/\beta$, service rate $\mu = \beta/\kappa$, variance $\kappa/\beta^2$,
     Laplace transform $L_S(s) = (\beta/(\beta + s))^\kappa$, and weighted Laplace transform
@@ -105,17 +109,15 @@ stationary ergodic M/G/1/1 queue with probabilistic preemption and zero bridge h
 
 | Paper Section (`arXiv:2608.01006v1`) | Lean Module(s) |
 | :--- | :--- |
-| Section I (Introduction) & Section II-A (Age Dispersion) | `Papers/arxiv-2608.01006/AgeDispersion.lean` |
-| Section II-B (M/G/1/1 with Probabilistic Preemption) | `Papers/arxiv-2608.01006/AgeDispersion.lean`, `Papers/arxiv-2608.01006/MG11Preemption.lean`, `Papers/arxiv-2608.01006/MG11Thinning.lean`, `Papers/arxiv-2608.01006/MG11Cycle.lean`, `Papers/arxiv-2608.01006/MG11CycleMoments.lean`, `Papers/arxiv-2608.01006/MG11Process.lean`, `Papers/arxiv-2608.01006.lean` |
-| Section III ($k$-th Order Age Dispersion & $k$-th Order AoI) | `Papers/arxiv-2608.01006/HigherOrderAoi.lean`, `Papers/arxiv-2608.01006/MG11Preemption.lean`, `Papers/arxiv-2608.01006/MG11Process.lean`, `Papers/arxiv-2608.01006.lean` |
-| Section IV (Numerical Results & Gamma Service-Time Analysis) | `Papers/arxiv-2608.01006/GammaAnalysis.lean`, `Papers/arxiv-2608.01006.lean` |
+| Section I (Introduction) & Section II-A (Age Dispersion) | `Papers/arxiv_2608_01006/AgeDispersion.lean` |
+| Section II-B (M/G/1/1 with Probabilistic Preemption) | `Papers/arxiv_2608_01006/AgeDispersion.lean`, `Papers/arxiv_2608_01006/MG11Preemption.lean`, `Papers/arxiv_2608_01006/MG11Thinning.lean`, `Papers/arxiv_2608_01006/MG11Cycle.lean`, `Papers/arxiv_2608_01006/MG11CycleMoments.lean`, `Papers/arxiv_2608_01006/MG11Process.lean`, `Papers/arxiv_2608_01006/Umbrella.lean` |
+| Section III ($k$-th Order Age Dispersion & $k$-th Order AoI) | `Papers/arxiv_2608_01006/HigherOrderAoi.lean`, `Papers/arxiv_2608_01006/MG11Preemption.lean`, `Papers/arxiv_2608_01006/MG11Process.lean`, `Papers/arxiv_2608_01006/Umbrella.lean` |
+| Section IV (Numerical Results & Gamma Service-Time Analysis) | `Papers/arxiv_2608_01006/GammaAnalysis.lean`, `Papers/arxiv_2608_01006/Umbrella.lean` |
 
 ## Formalization Notes
 
-Two qualitative monotonicity remarks in Section IV of `Age_Dispersion.tex` (`arXiv:2608.01006v1`)
-have sharp boundary thresholds when evaluated on the full positive half-line; both counterexamples
-and sharp repairs are proved under standard Lean axioms in
-`Papers/arxiv-2608.01006/GammaAnalysis.lean`:
+Clarifications, counterexamples with sharp threshold repairs, and technical Lean adaptations for
+`Age_Dispersion.tex` (`arXiv:2608.01006v1`), all proved under standard Lean axioms:
 
 1. **Arrival-rate monotonicity of $\overline{D}_{\mathrm{P}}(\lambda)$ for $\kappa > 1$**
    (`Age_Dispersion.tex:743-745`, `arXiv:2608.01006v1`, discussion of Figure 6): the prose states
@@ -136,6 +138,19 @@ and sharp repairs are proved under standard Lean axioms in
    prose states that for $\kappa > 1$, increasing $\theta$ increases the average $(\alpha+1)$-th
    order AoI $\Delta(\theta) + \alpha\overline{D}(\theta)$. At $(\kappa, \beta) = (2, 2)$ and
    $\lambda = 2$, the $\alpha = 0$ curve $\Delta(\theta)$ is not monotone increasing on $(0, 1]$
-   (`Papers.arxiv_2608_01006.not_monotoneOn_mg11WeightedObjective_gamma_two_two_zero`), whereas
-   the weighted objective is strictly increasing in $\theta$ on $(0, \infty)$ whenever $\alpha \ge 1$
+   (`Papers.arxiv_2608_01006.not_monotoneOn_mg11WeightedObjective_gamma_two_two_zero`), and in
+   fact non-monotonicity on $(0, 1]$ holds for every $0 \le \alpha < 1$
+   (`Papers.arxiv_2608_01006.not_monotoneOn_mg11WeightedObjective_gamma_two_two_of_lt_one`),
+   whereas the weighted objective is strictly increasing in $\theta$ on $(0, \infty)$ whenever
+   $\alpha \ge 1$
    (`Papers.arxiv_2608_01006.strictMonoOn_mg11WeightedObjective_gamma_two_two_of_one_le`).
+3. **Unconditional right-hand $\theta \to 0^+$ limit in Remark 1 (`Age_Dispersion.tex:295-303`)**:
+   In `Papers/arxiv_2608_01006/MG11Preemption.lean`, `tendsto_mg11MeanInterdeparture_nhdsGT_zero`
+   establishes the $\theta \to 0^+$ limit $\overline{D}_{\mathrm{NP}} = \mathbb{E}[S] + 1/\lambda$
+   for any nonnegative probability measure $\nu$ with finite mean (`Integrable id ν`), using
+   `hasDerivWithinAt_serviceLaplace_Ici_zero` on $[0, \infty)$ without assuming a finite left-hand
+   moment-generating function or two-sided differentiability at $0$.
+4. **Natural-number index guards on stationary $k$-th order identities**:
+   In `HigherOrderAoi.lean`, `MG11Process.lean`, and `Umbrella.lean`, the stationary $k$-th order
+   formulas carry explicit hypotheses `1 ≤ k` and `k - 1 ≤ i` so that expressions involving
+   `k - 1` and `i - j + 1` do not clamp under Lean's truncating natural-number subtraction.

@@ -24,9 +24,8 @@ import Mathlib.Tactic.Ring
 
 This module develops the foundational objects, duality theory, algebraic representations, and
 subspace-restriction machinery for Boolean degree one functions on the Grassmann scheme $J_q(n, k)$
-over a finite field $F$, formalizing Section 1, Definition
-`\label{def:trivial}`, and the duality and subspace-restriction prerequisites of Section 4 of
-`arXiv:2606.23465`.
+over a finite field $F$, formalizing Section 1, Definition 1.1 (`exposition.tex:69-77`), and the
+duality and subspace-restriction prerequisites of Section 4 of `arXiv:2606.23465v2`.
 
 ## Main declarations
 
@@ -44,11 +43,11 @@ over a finite field $F$, formalizing Section 1, Definition
 
 ## Source correspondence
 
-From `exposition.tex` (`arXiv:2606.23465`):
+From `exposition.tex` (`arXiv:2606.23465v2`):
 - Section 1: Grassmann scheme $J_q(n, k)$, points $x_p$, dual
   indicators $y_r$, Boolean and degree-one functions, $\sum_p x_p = \binom{k}{1}_q$, the
   representation of $y_r$ in terms of $x_p$, and the duality $f \mapsto f^\perp$.
-- Definition `\label{def:trivial}`: `IsTrivial` and `IsDegreeOneTrivial`.
+- Definition 1.1 (`exposition.tex:69-77`): `IsTrivial` and `IsDegreeOneTrivial`.
 - Section 4: `dot_duality` and subspace
   restriction machinery `restrictToSubspace`.
 
@@ -57,7 +56,7 @@ From `exposition.tex` (`arXiv:2606.23465`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_23465
 
@@ -66,14 +65,17 @@ open scoped BigOperators
 section GrassmannPoints
 
 /-- The Grassmann scheme $J_q(n, k)$ of $k$-dimensional subspaces of $F^n$. -/
+@[nolint defsWithUnderscore]
 abbrev GrassmannScheme (F : Type*) [Field F] (n k : ℕ) :=
   Grassmann.Slice F (Fin n → F) k
 
 /-- The set of points (one-dimensional subspaces) of $F^n$. -/
+@[nolint defsWithUnderscore]
 abbrev GrassmannPoint (F : Type*) [Field F] (n : ℕ) :=
   Grassmann.Slice F (Fin n → F) 1
 
 /-- The point (one-dimensional subspace) spanned by a nonzero vector `v : Fin n → F`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def spanPoint (F : Type*) [Field F] {n : ℕ} (v : Fin n → F) (hv : v ≠ 0) :
     GrassmannPoint F n :=
   ⟨Submodule.span F {v}, finrank_span_singleton hv⟩
@@ -98,6 +100,7 @@ theorem spanPoint_eq_iff {F : Type*} [Field F] {n : ℕ} {u v : Fin n → F} (hu
     exact ⟨Units.mk0 c hc0, hc⟩
 
 /-- Equivalence between `Projectivization F (Fin n → F)` and `GrassmannPoint F n`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def pointEquivProjectivization (F : Type*) [Field F] (n : ℕ) :
     Projectivization F (Fin n → F) ≃ GrassmannPoint F n :=
   Projectivization.equivSubmodule F (Fin n → F)
@@ -135,6 +138,7 @@ section OrthogonalComplement
 
 /-- The orthogonal complement of a subspace `W ≤ (Fin n → F)` with respect to the standard
 dot product. -/
+@[expose, nolint defsWithUnderscore]
 def orthSubmodule {F : Type*} [Field F] {n : ℕ} (W : Submodule F (Fin n → F)) :
     Submodule F (Fin n → F) where
   carrier := {v | ∀ u ∈ W, u ⬝ᵥ v = 0}
@@ -250,6 +254,7 @@ section Duality
 
 /-- Orthogonal dual of a $k$-dimensional subspace $U \in J_q(n, k)$ as an
 $(n - k)$-dimensional subspace $U^\perp \in J_q(n, n - k)$. -/
+@[expose, nolint defsWithUnderscore]
 def dualSlice {F : Type*} [Field F] {n k : ℕ} (U : GrassmannScheme F n k) :
     GrassmannScheme F n (n - k) :=
   ⟨orthSubmodule U.1, by rw [finrank_orthSubmodule, U.2]⟩
@@ -279,6 +284,7 @@ theorem dualSlice_dualSlice {F : Type*} [Field F] {n k : ℕ} (hk : k ≤ n)
 
 /-- Dual function $f^\perp : J_q(n, n - k) \to \mathbb{R}$ defined by
 $f^\perp(W) = f(W^\perp)$. -/
+@[expose, nolint defsWithUnderscore]
 def dualFun {F : Type*} [Field F] {n k : ℕ} (hk : k ≤ n)
     (f : GrassmannScheme F n k → ℝ) (W : GrassmannScheme F n (n - k)) : ℝ :=
   f ⟨orthSubmodule W.1, by rw [finrank_orthSubmodule, W.2, Nat.sub_sub_self hk]⟩
@@ -322,6 +328,7 @@ end Duality
 section Indicators
 
 /-- Orthogonality relation $p \perp r$ between points `p, r : GrassmannPoint F n`. -/
+@[expose, nolint defsWithUnderscore]
 def AreOrthogonal {F : Type*} [Field F] {n : ℕ} (p r : GrassmannPoint F n) : Prop :=
   p.1 ≤ orthSubmodule r.1
 
@@ -348,11 +355,13 @@ theorem areOrthogonal_spanPoint_iff {F : Type*} [Field F] {n : ℕ}
     rw [smul_dotProduct, dotProduct_comm, huv, smul_zero]
 
 /-- Point containment indicator $x_p(U) = [p \le U]$ on $J_q(n, k)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def xPoint {F : Type*} [Field F] {n k : ℕ}
     (p : GrassmannPoint F n) (U : GrassmannScheme F n k) : ℝ :=
   @ite ℝ (p.1 ≤ U.1) (Classical.propDecidable _) 1 0
 
 /-- Dual point indicator $y_r(U) = [U \le r^\perp]$ on $J_q(n, k)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def yPoint {F : Type*} [Field F] {n k : ℕ}
     (r : GrassmannPoint F n) (U : GrassmannScheme F n k) : ℝ :=
   @ite ℝ (U.1 ≤ orthSubmodule r.1) (Classical.propDecidable _) 1 0
@@ -544,6 +553,7 @@ section PredicatesAndClosure
 
 /-- A real-valued function $f : \alpha \to \mathbb{R}$ is Boolean if $f(x) \in \{0, 1\}$ for all
 $x$. -/
+@[expose, nolint defsWithUnderscore]
 def IsBoolean {α : Type*} (f : α → ℝ) : Prop :=
   ∀ x, f x = 0 ∨ f x = 1
 
@@ -552,6 +562,7 @@ theorem isBoolean_def {α : Type*} (f : α → ℝ) :
 
 /-- A function $f : J_q(n, k) \to \mathbb{R}$ has degree one if $f = \sum_p c_p x_p$ for some
 point weights $c : \text{GrassmannPoint}\,F\,n \to \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsDegreeOne {F : Type*} [Field F] [Fintype F] {n k : ℕ}
     (f : GrassmannScheme F n k → ℝ) : Prop :=
   ∃ c : GrassmannPoint F n → ℝ, ∀ U, f U = ∑ p : GrassmannPoint F n, c p * xPoint p U
@@ -565,6 +576,7 @@ theorem isDegreeOne_def {F : Type*} [Field F] [Fintype F] {n k : ℕ}
 /-- A function $f : J_q(n, k) \to \mathbb{R}$ is trivial if it is one of
 $0, 1, x_p, 1 - x_p, y_r, 1 - y_r, x_p + y_r, 1 - x_p - y_r$, with $p \not\perp r$ in the last
 two cases. -/
+@[expose, nolint defsWithUnderscore]
 def IsTrivial {F : Type*} [Field F] {n k : ℕ} (f : GrassmannScheme F n k → ℝ) : Prop :=
   f = 0 ∨ f = (fun _ ↦ 1) ∨ (∃ p, f = xPoint p) ∨ (∃ p, f = fun U ↦ 1 - xPoint p U) ∨
     (∃ r, f = yPoint r) ∨ (∃ r, f = fun U ↦ 1 - yPoint r U) ∨
@@ -581,6 +593,7 @@ theorem isTrivial_def {F : Type*} [Field F] {n k : ℕ} (f : GrassmannScheme F n
 
 /-- The Grassmann scheme $J_q(n, k)$ is degree-one trivial (DOT) if every Boolean degree one
 function on $J_q(n, k)$ is trivial. -/
+@[expose, nolint defsWithUnderscore]
 def IsDegreeOneTrivial (F : Type*) [Field F] [Fintype F] (n k : ℕ) : Prop :=
   ∀ f : GrassmannScheme F n k → ℝ, IsBoolean f → IsDegreeOne f → IsTrivial f
 
@@ -846,11 +859,13 @@ end PredicatesAndClosure
 section SubspaceRestriction
 
 /-- Grassmann slice of $k$-dimensional subspaces of a subspace $V \le F^n$. -/
+@[nolint defsWithUnderscore]
 abbrev SubspaceGrassmann (F : Type*) [Field F] {n : ℕ}
     (V : Submodule F (Fin n → F)) (k : ℕ) :=
   Grassmann.Slice F V k
 
 /-- Embedding of a $k$-dimensional subspace of $V$ into $J_q(n, k)$. -/
+@[expose, nolint defsWithUnderscore]
 def embedSlice {F : Type*} [Field F] {n k : ℕ} {V : Submodule F (Fin n → F)}
     (W : SubspaceGrassmann F V k) : GrassmannScheme F n k :=
   ⟨W.1.map V.subtype, (Submodule.finrank_map_subtype_eq V W.1).trans W.2⟩
@@ -881,6 +896,7 @@ theorem embedSlice_injective {F : Type*} [Field F] {n k : ℕ}
   exact Submodule.map_injective_of_injective V.injective_subtype (congrArg Subtype.val h)
 
 /-- Restriction of $f : J_q(n, k) \to \mathbb{R}$ to subspaces of $V \le F^n$. -/
+@[expose, nolint defsWithUnderscore]
 def restrictToSubspace {F : Type*} [Field F] {n k : ℕ} (V : Submodule F (Fin n → F))
     (f : GrassmannScheme F n k → ℝ) (W : SubspaceGrassmann F V k) : ℝ :=
   f (embedSlice W)
@@ -896,6 +912,7 @@ theorem restrictToSubspace_apply {F : Type*} [Field F] {n k : ℕ} (V : Submodul
 
 /-- Equivalence between `SubspaceGrassmann F V k` and `GrassmannScheme F m k` induced by a
 linear equivalence `e : V ≃ₗ[F] (Fin m → F)`. -/
+@[expose, nolint defsWithUnderscore]
 def subspaceSliceEquiv {F : Type*} [Field F] {n m : ℕ} {V : Submodule F (Fin n → F)}
     (e : V ≃ₗ[F] (Fin m → F)) (k : ℕ) :
     SubspaceGrassmann F V k ≃ GrassmannScheme F m k where

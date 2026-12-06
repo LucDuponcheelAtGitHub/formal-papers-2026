@@ -18,12 +18,12 @@ This Lean 4 formalization covers the mathematical formulations, asymptotic expan
 
 ## Module Structure and Section Mapping
 
-All declarations live under `namespace Papers.arxiv_2608_17664` and are re-exported from [`Papers/arxiv_2608_17664.lean`](Papers/arxiv_2608_17664/).
+All declarations live under `namespace Papers.arxiv_2608_17664` across the six Lean 4 modules in [`Papers/arxiv_2608_17664/`](Papers/arxiv_2608_17664/) and compile with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 | Module | Paper Section(s) | Key Formalized Contents |
 | :--- | :--- | :--- |
-| [`FiniteVolumeScheme.lean`](Papers/arxiv_2608_17664/FiniteVolumeScheme.lean) | Section 2 | Steady conservation PDE (`steadyConservationPDE`), mixed-element unstructured grids (`MeshFace`, `BoundaryFace`, `CellCenteredGrid`), discrete conservation & free-stream preservation (`fvmCellResidual`, `sum_cellVolume_smul_fvmCellResidual`, `fvmCellResidual_constFlux_eq_zero_of_closed`), linear reconstruction and `alphaDampingFaceGrad` ($\alpha = 4/3$ and $\alpha = 1$), `sutherlandViscosity`, and `DefectCorrectionLinearization`. |
-| [`MixedElementMesh.lean`](Papers/arxiv_2608_17664/MixedElementMesh.lean) | Sections 2, 5 | Weak no-slip isothermal wall boundary states (`PrimitiveFlowState`, `weakWallRightState`, `flatPlateWallWitness`), FC vs. EM jump comparison metrics (`jumpDiffAtFace`, `fcLargerCount`, `fcLargerFraction`), concrete 2D mixed-element mesh witness `mixed2DMesh` (`isNonInverted`, `isProperlyOriented`, `isCellClosed`, non-orthogonality, `mixed2DMesh_alphaDamping_eval`), and uniquely solvable two-cell linearization `twoCellDiffusionLinearization`. |
+| [`FiniteVolumeScheme.lean`](Papers/arxiv_2608_17664/FiniteVolumeScheme.lean) | Section 2 | Steady conservation PDE (`steadyConservationPDE`, `steadyConservationPDE_neg_vis`), mixed-element unstructured grids (`MeshFace`, `BoundaryFace`, `CellCenteredGrid`), discrete conservation & free-stream preservation (`fvmCellResidual`, `sum_cellVolume_smul_fvmCellResidual`, `fvmCellResidual_constFlux_eq_zero_of_closed`), linear reconstruction and `alphaDampingFaceGrad` ($\alpha = 4/3$ and $\alpha = 1$), `sutherlandViscosity`, and `DefectCorrectionLinearization`. |
+| [`MixedElementMesh.lean`](Papers/arxiv_2608_17664/MixedElementMesh.lean) | Sections 2, 5 | Weak no-slip isothermal wall boundary states (`PrimitiveFlowState`, `flatPlateWallTemp`, `flatPlateWallTempNondim`, `weakWallRightState`, `flatPlateWallWitness`), FC vs. EM jump comparison metrics (`jumpDiffAtFace`, `fcLargerCount`, `fcLargerFraction`), concrete 2D mixed-element mesh witness `mixed2DMesh` (`isNonInverted`, `isProperlyOriented`, `isCellClosed`, non-orthogonality, `mixed2DMesh_alphaDamping_eval`), and uniquely solvable two-cell linearization `twoCellDiffusionLinearization`. |
 | [`OneDimDiffusionScheme.lean`](Papers/arxiv_2608_17664/OneDimDiffusionScheme.lean) | Section 3 | Uniform 1D grid (`gridStep1D`, `cellCenter1D`), central difference operators (`centralDiffGrad1D`, `centralDiffSecond1D`), linear (`alphaFlux1D`), quadratic (`alphaFluxQuad1D`), and unreconstructed (`alphaFluxUnreconNoGrad1D`, `alphaFluxUnreconWithGrad1D`) schemes, 5-point 4th-order stencil at $\alpha = 4/3$, $\mathcal{O}(h^5)$ leading jump expansions (`linReconJump1D_taylor_isBigO`, `quadReconJump1D_taylor_isBigO`), spatial consistency orders ($\mathcal{O}(h^2)$, $\mathcal{O}(h^4)$ at $\alpha = 4/3$, and non-consistency for $\alpha \ne 1$ unreconstructed), and manufactured solution `uExact1D`. |
 | [`OneDimFourierStability.lean`](Papers/arxiv_2608_17664/OneDimFourierStability.lean) | Section 3 | 1D Jacobian operator (`jacobianOp1D`, `IsDefectCorrectionStep1D`), complex operators and eigenfunction identities on `fourierMode1D` and `fourierModeShift1D`, Fourier symbols (`lambdaLHS`, `lambdaRHSLin`, `lambdaRHSQuad`, `lambdaRHSUnreconNoGrad`), amplification factors (`ampLin`, `ampQuad`, `ampUnreconNoGrad`), sharp stability characterizations (`stable_ampLin_iff`, `stable_ampLin_Ioc_iff`, `stable_ampLin_four_thirds_iff`, `stable_ampQuad_iff`, `stable_ampUnreconNoGrad_iff`), $h$-ellipticity (`isHEllipticSymbol_alphaLinearWeights_iff`), parameter benchmarks ($\alpha = 4/3, \alpha_{\mathrm{Jac}} \in \{4/3, 5, 3/5\}$; $\alpha = 0$; $\alpha = 1, \alpha_{\mathrm{Jac}} \in \{2/5, 3/2\}$), and Section 3 formalization-note counterexamples. |
 | [`EdgeMidpointAnalysis.lean`](Papers/arxiv_2608_17664/EdgeMidpointAnalysis.lean) | Section 4 | Directional Hessian symmetry (`directionalHessian_comm`), path-Taylor expansion (`linearReconstruction_taylor_error_bound`), multivariable Hessian and gradient-error jump decomposition (`solutionJumpAt_hessian_decomp_bound`), upper bounds (`abs_solutionJumpAt_le`, `abs_solutionJumpAt_quadraticLSQ_le`), Hessian elimination at the edge midpoint (`abs_edgeMidpointJump_le`), symmetric bilinear quadratic cancellation (`solutionJumpAt_quadraticForm_eq`, `edgeMidpointJump_quadraticForm_eq_zero`), geometric distance-sum optimality (`edgeMidpoint_minimizes_dist_sum`), `IsBigO` asymptotics (`solutionJumpAt_linearLSQ_isBigO_sq`, `solutionJumpAt_taylor_isBigO`, `solutionJumpAt_quadraticLSQ_taylor_isBigO`, `edgeMidpointJump_quadraticLSQ_isBigO`), and the sharpness witness `mixed2DMesh_fc_smaller_than_em_witness` ($|\Delta u_{\mathrm{FC}}| = 0 < |\Delta u_{\mathrm{EM}}|$). |
@@ -31,7 +31,7 @@ All declarations live under `namespace Papers.arxiv_2608_17664` and are re-expor
 
 ## Formalization Notes
 
-Four mathematical statement discrepancies in Section 3 of the compiled LaTeX source `main.tex` (`arXiv:2608.17664`, dated `2026-08-18`) are documented below alongside compiling Lean 4 counterexamples on canonical carriers satisfying the paper's standing assumptions and the repaired formalized statements.
+Four mathematical statement discrepancies in Section 3 and two sign/unit convention clarifications in Sections 2 and 5 of the compiled LaTeX source `main.tex` (`arXiv:2608.17664`, dated `2026-08-18`) are documented below alongside compiling Lean 4 counterexamples on canonical carriers satisfying the paper's standing assumptions and the repaired formalized statements (under standard Lean axioms).
 
 ---
 
@@ -52,7 +52,7 @@ Four mathematical statement discrepancies in Section 3 of the compiled LaTeX sou
 
 ### 2. Magnitude-only stability condition $|\lambda_{\mathrm{RHS}}| < |\lambda_{\mathrm{LHS}}|$ (`main.tex`, Section 3, line 445)
 
-- **Compiled source statement**: Following $s(\beta) = 1 - \lambda_{\mathrm{RHS}}/\lambda_{\mathrm{LHS}}$ and the stability requirement $\max_{\beta \in [0,\pi]} |s(\beta)| < 1$, Section 3 states: *"It is important to note in Equation (\ref{s_beta}) that if $|\lambda_{RHS}| < |\lambda_{LHS}|$, then the solver is stable."*
+- **Compiled source statement**: Following $s(\beta) = 1 - \lambda_{\mathrm{RHS}}/\lambda_{\mathrm{LHS}}$ and the stability requirement $\max_{\beta \in [0,\pi]} |s(\beta)| < 1$, Section 3 states: *"It is important to note in Equation (3.6) that if $|\lambda_{RHS}| < |\lambda_{LHS}|$, then the solver is stable."*
 - **Discrepancy**: The inequality $|\lambda_{\mathrm{RHS}}| < |\lambda_{\mathrm{LHS}}|$ without sign and nonvanishing conditions does not guarantee $|1 - \lambda_{\mathrm{RHS}}/\lambda_{\mathrm{LHS}}| < 1$:
   1. If $\lambda_{\mathrm{RHS}}$ and $\lambda_{\mathrm{LHS}}$ have opposite signs, $|1 - \lambda_{\mathrm{RHS}}/\lambda_{\mathrm{LHS}}| = 1 + |\lambda_{\mathrm{RHS}}/\lambda_{\mathrm{LHS}}| > 1$.
   2. Even when signs do not conflict, if $\lambda_{\mathrm{RHS}}(\beta) = 0$ while $\lambda_{\mathrm{LHS}}(\beta) \neq 0$, strict inequality $|\lambda_{\mathrm{RHS}}(\beta)| < |\lambda_{\mathrm{LHS}}(\beta)|$ holds yet $s(\beta) = 1$. Specifically, for the zero-damping case $\alpha = 0$ with $\alpha_{\mathrm{Jac}} = 4/3$ and $h = 1$, $|\lambda_{\mathrm{RHS}}^{\mathrm{lin}}(0, 1, \beta)| < |\lambda_{\mathrm{LHS}}(4/3, 1, \beta)|$ holds for every $\beta \in (0, \pi]$, while $s(\pi) = 1$ (consistent with the paper's own observation later in Section 3 that $s_{\max} = 1$ at $\alpha = 0$).
@@ -95,6 +95,20 @@ Four mathematical statement discrepancies in Section 3 of the compiled LaTeX sou
   - `Papers.arxiv_2608_17664.alphaFluxUnreconNoGradDiff1D_one_sub_iteratedDeriv_isBigO_sq` ([`OneDimDiffusionScheme.lean`](Papers/arxiv_2608_17664/OneDimDiffusionScheme.lean))
   - `Papers.arxiv_2608_17664.one_sub_div_lambdaLHS_eq_ampUnreconNoGrad` ([`OneDimFourierStability.lean`](Papers/arxiv_2608_17664/OneDimFourierStability.lean))
   - `Papers.arxiv_2608_17664.stable_ampUnreconNoGrad_one_iff` ([`OneDimFourierStability.lean`](Papers/arxiv_2608_17664/OneDimFourierStability.lean))
+
+---
+
+### 5. Steady conservation PDE viscous-flux sign convention and differentiability guard (`main.tex`, Section 2, line 308)
+
+- **Compiled source statement**: Equation (2.1) (`main.tex`, line 308) writes $\operatorname{div}[\mathcal{F}^{\mathrm{inv}}(\mathbf{w}) + \mathcal{F}^{\mathrm{vis}}(\mathbf{w}, \nabla \mathbf{w})] = \mathbf{0}$, matching the discrete flux sum $\Phi_{jk}^{\mathrm{inv}} + \Phi_{jk}^{\mathrm{vis}}$ in Equation (2.2) (`main.tex`, line 314).
+- **Clarification**: `Papers.arxiv_2608_17664.steadyConservationPDE` preserves this $+ \mathcal{F}^{\mathrm{vis}}$ convention (which is equivalent to the $- \mathcal{F}^{\mathrm{vis}}$ convention via negating $\mathcal{F}^{\mathrm{vis}}$, formalized in `Papers.arxiv_2608_17664.steadyConservationPDE_neg_vis`) and includes explicit `DifferentiableAt` guards on $\mathbf{w}$ and the composite flux at $x$ so `fderiv` does not vanish by totalization on non-differentiable fields.
+
+---
+
+### 6. Dimensional vs. nondimensional wall temperature in the flat-plate weak boundary condition (`main.tex`, Section 5.1, line 673)
+
+- **Compiled source statement**: Section 5.1 (`main.tex`, line 673) defines the ghost wall density by $\rho_R = \gamma p_L / T_{\mathrm{wall}}$, where $\gamma = 1.4$ and $T_{\mathrm{wall}} = 300\,\mathrm{[K]}$.
+- **Clarification**: The expression $\gamma p_L / T_{\mathrm{wall}}$ uses nondimensional variables normalized by freestream reference values ($\rho_\infty = 1$, $a_\infty = 1$, $T_\infty = 300\,\mathrm{[K]}$, so $p_\infty = 1/\gamma$ and $T_{\mathrm{wall}} = 300/300 = 1$). [`MixedElementMesh.lean`](Papers/arxiv_2608_17664/MixedElementMesh.lean) keeps `flatPlateWallTemp := 300` for the quoted Kelvin figure and defines `flatPlateWallTempNondim := 1` for the consistent nondimensional wall temperature paired with the nondimensional witness `flatPlateWallWitness` (`p_L = 1/\gamma`, giving $\rho_R = 1$) in `flatPlateWallWitness_properties`.
 
 ## Verification
 

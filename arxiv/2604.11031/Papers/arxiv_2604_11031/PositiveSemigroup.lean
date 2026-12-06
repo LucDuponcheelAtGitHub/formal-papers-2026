@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 # Positive Semigroups, Resolvent Positivity, and Weis's AL-Space Theorem
 
 This module formalizes the Banach-lattice and positive-semigroup foundations under standard
-Lean axioms for `Papers/arxiv-2604.11031`:
+Lean axioms for `Papers/arxiv_2604_11031`:
 
 1. **`L¹` Banach-lattice products (`WithLp 1 (E × F)`)**: solid-norm and abstract `L`-norm
    (`HasALNorm`) scoped instances together with coordinatewise order and norm simp lemmas.
@@ -44,20 +44,20 @@ Lean axioms for `Papers/arxiv-2604.11031`:
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.11031».instHasSolidNormWithLpOneProd`,
-  `Papers.«arxiv-2604.11031».instHasALNormWithLpOneProd`,
-  `Papers.«arxiv-2604.11031».norm_toLp_one_prod`,
-  `Papers.«arxiv-2604.11031».toLp_prod_nonneg_iff`
-* `Papers.«arxiv-2604.11031».classicalGrowthBound`,
-  `Papers.«arxiv-2604.11031».IsExponentiallyStable`,
-  `Papers.«arxiv-2604.11031».HasSpectrumDeterminedGrowth`,
-  `Papers.«arxiv-2604.11031».complexSpectralBound_complexify_le_classicalGrowthBound`,
-  `Papers.«arxiv-2604.11031».classicalGrowthBound_le_growthBound`
-* `Papers.«arxiv-2604.11031».IsResolventPositive`,
-  `Papers.«arxiv-2604.11031».IsResolventPositive.mem_resolventSet_and_resolvent_nonneg`,
-  `Papers.«arxiv-2604.11031».spectralBound_eq_complexSpectralBound_of_isPositive`,
-  `Papers.«arxiv-2604.11031».classicalGrowthBound_eq_spectralBound_of_isPositive`,
-  `Papers.«arxiv-2604.11031».growthBound_eq_spectralBound_of_isPositive_hasALNorm`
+* `Papers.arxiv_2604_11031.instHasSolidNormWithLpOneProd`,
+  `Papers.arxiv_2604_11031.instHasALNormWithLpOneProd`,
+  `Papers.arxiv_2604_11031.norm_toLp_one_prod`,
+  `Papers.arxiv_2604_11031.toLp_prod_nonneg_iff`
+* `Papers.arxiv_2604_11031.classicalGrowthBound`,
+  `Papers.arxiv_2604_11031.IsExponentiallyStable`,
+  `Papers.arxiv_2604_11031.HasSpectrumDeterminedGrowth`,
+  `Papers.arxiv_2604_11031.complexSpectralBound_complexify_le_classicalGrowthBound`,
+  `Papers.arxiv_2604_11031.classicalGrowthBound_le_growthBound`
+* `Papers.arxiv_2604_11031.IsResolventPositive`,
+  `Papers.arxiv_2604_11031.IsResolventPositive.mem_resolventSet_and_resolvent_nonneg`,
+  `Papers.arxiv_2604_11031.spectralBound_eq_complexSpectralBound_of_isPositive`,
+  `Papers.arxiv_2604_11031.classicalGrowthBound_eq_spectralBound_of_isPositive`,
+  `Papers.arxiv_2604_11031.growthBound_eq_spectralBound_of_isPositive_hasALNorm`
 
 ## Source correspondence
 

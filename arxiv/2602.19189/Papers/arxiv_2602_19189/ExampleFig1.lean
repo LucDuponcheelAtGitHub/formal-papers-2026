@@ -61,19 +61,20 @@ section EightVertexExample
 /-- The eight-vertex undirected graph with vertex encoding
 `a = 0, t = 1, l = 2, s = 3, b = 4, r = 5, x = 6, d = 7` and ten edges
 `(a, t), (t, l), (t, r), (l, s), (l, r), (r, x), (d, r), (b, d), (r, b), (s, b)`. -/
-@[expose] def fig1Graph : SimpleGraph (Fin 8) :=
+@[expose, nolint defsWithUnderscore] def fig1Graph : SimpleGraph (Fin 8) :=
   SimpleGraph.fromRel fun u v ↦
     (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 1 ∧ v = 5) ∨
       (u = 2 ∧ v = 3) ∨ (u = 2 ∧ v = 5) ∨ (u = 5 ∧ v = 6) ∨
       (u = 7 ∧ v = 5) ∨ (u = 4 ∧ v = 7) ∨ (u = 5 ∧ v = 4) ∨
       (u = 3 ∧ v = 4)
 
+@[nolint defsWithUnderscore]
 instance : DecidableRel fig1Graph.Adj := fun u v ↦ by
   unfold fig1Graph SimpleGraph.fromRel; infer_instance
 
 /-- The MCS node ordering `α = {x, d, b, s, r, l, t, a}` on `fig1Graph`, assigning
 `α(x) = 1, α(d) = 2, α(b) = 3, α(s) = 4, α(r) = 5, α(l) = 6, α(t) = 7, α(a) = 8`. -/
-@[expose] def fig1Alpha : Fin 8 → ℕ := ![8, 7, 6, 4, 3, 5, 1, 2]
+@[expose, nolint defsWithUnderscore] def fig1Alpha : Fin 8 → ℕ := ![8, 7, 6, 4, 3, 5, 1, 2]
 
 /-- The eight-vertex graph `fig1Graph` is connected. -/
 theorem connected_fig1Graph : fig1Graph.Connected := by
@@ -107,55 +108,55 @@ theorem isMCSOrdering_fig1 : IsMCSOrdering fig1Graph fig1Alpha := by
     fin_cases u <;> fin_cases v <;> decide
 
 /-- Active vertex set $V_1 = V$ at the start of the first RDA iteration on `fig1Graph`. -/
-@[expose] def fig1Verts1 : Set (Fin 8) := Set.univ
+@[expose, nolint defsWithUnderscore] def fig1Verts1 : Set (Fin 8) := Set.univ
 
 lemma fig1Verts1_def : fig1Verts1 = (Set.univ : Set (Fin 8)) := by rfl
 
 /-- Active vertex set $V_2 = V \setminus \{x\} = \{a, t, l, s, b, r, d\}$ at the start of the
 second RDA iteration on `fig1Graph`. -/
-@[expose] def fig1Verts2 : Set (Fin 8) := {0, 1, 2, 3, 4, 5, 7}
+@[expose, nolint defsWithUnderscore] def fig1Verts2 : Set (Fin 8) := {0, 1, 2, 3, 4, 5, 7}
 
 lemma fig1Verts2_def : fig1Verts2 = ({0, 1, 2, 3, 4, 5, 7} : Set (Fin 8)) := by rfl
 
 /-- Active vertex set $V_3 = V \setminus \{x, d\} = \{a, t, l, s, b, r\}$ at the start of the third
 RDA iteration on `fig1Graph`. -/
-@[expose] def fig1Verts3 : Set (Fin 8) := {0, 1, 2, 3, 4, 5}
+@[expose, nolint defsWithUnderscore] def fig1Verts3 : Set (Fin 8) := {0, 1, 2, 3, 4, 5}
 
 lemma fig1Verts3_def : fig1Verts3 = ({0, 1, 2, 3, 4, 5} : Set (Fin 8)) := by rfl
 
 /-- Active vertex set $V_4 = V \setminus \{x, d, b, s\} = \{a, t, l, r\}$ at the start of the
 fourth RDA iteration on `fig1Graph`. -/
-@[expose] def fig1Verts4 : Set (Fin 8) := {0, 1, 2, 5}
+@[expose, nolint defsWithUnderscore] def fig1Verts4 : Set (Fin 8) := {0, 1, 2, 5}
 
 lemma fig1Verts4_def : fig1Verts4 = ({0, 1, 2, 5} : Set (Fin 8)) := by rfl
 
 /-- Active vertex set $V_5 = \{a, t\}$ at the start of the fifth RDA iteration on `fig1Graph`. -/
-@[expose] def fig1Verts5 : Set (Fin 8) := {0, 1}
+@[expose, nolint defsWithUnderscore] def fig1Verts5 : Set (Fin 8) := {0, 1}
 
 lemma fig1Verts5_def : fig1Verts5 = ({0, 1} : Set (Fin 8)) := by rfl
 
 /-- First atom $\{x, r\} = \{5, 6\}$ extracted from `fig1Graph`. -/
-@[expose] def fig1Atom1 : Set (Fin 8) := {5, 6}
+@[expose, nolint defsWithUnderscore] def fig1Atom1 : Set (Fin 8) := {5, 6}
 
 lemma fig1Atom1_def : fig1Atom1 = ({5, 6} : Set (Fin 8)) := by rfl
 
 /-- Second atom $\{d, r, b\} = \{4, 5, 7\}$ extracted from `fig1Graph`. -/
-@[expose] def fig1Atom2 : Set (Fin 8) := {4, 5, 7}
+@[expose, nolint defsWithUnderscore] def fig1Atom2 : Set (Fin 8) := {4, 5, 7}
 
 lemma fig1Atom2_def : fig1Atom2 = ({4, 5, 7} : Set (Fin 8)) := by rfl
 
 /-- Third atom $\{b, r, s, l\} = \{2, 3, 4, 5\}$ extracted from `fig1Graph`. -/
-@[expose] def fig1Atom3 : Set (Fin 8) := {2, 3, 4, 5}
+@[expose, nolint defsWithUnderscore] def fig1Atom3 : Set (Fin 8) := {2, 3, 4, 5}
 
 lemma fig1Atom3_def : fig1Atom3 = ({2, 3, 4, 5} : Set (Fin 8)) := by rfl
 
 /-- Fourth atom $\{r, t, l\} = \{1, 2, 5\}$ extracted from `fig1Graph`. -/
-@[expose] def fig1Atom4 : Set (Fin 8) := {1, 2, 5}
+@[expose, nolint defsWithUnderscore] def fig1Atom4 : Set (Fin 8) := {1, 2, 5}
 
 lemma fig1Atom4_def : fig1Atom4 = ({1, 2, 5} : Set (Fin 8)) := by rfl
 
 /-- Fifth atom $\{a, t\} = \{0, 1\}$ extracted from `fig1Graph`. -/
-@[expose] def fig1Atom5 : Set (Fin 8) := {0, 1}
+@[expose, nolint defsWithUnderscore] def fig1Atom5 : Set (Fin 8) := {0, 1}
 
 lemma fig1Atom5_def : fig1Atom5 = ({0, 1} : Set (Fin 8)) := by rfl
 

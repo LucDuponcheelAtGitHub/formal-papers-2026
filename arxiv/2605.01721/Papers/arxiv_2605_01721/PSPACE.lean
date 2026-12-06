@@ -10,8 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2605_01721.ModelCheckPSPACE
+public import Papers.arxiv_2605_01721.CompModelCheckPSPACE
 public import CslibFrontier.Computability.Complexity.Reduction
+import Papers.arxiv_2605_01721.LTLModelCheckHardness
 import CslibFrontier.Computability.Complexity.Classes.Space.Closure
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Captured
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
@@ -22,21 +23,24 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 /-!
 # PSPACE Membership of R-∃ASP (`thm:easp-pspace`)
 
-This module proves genuine Turing-machine `Cslib.Complexity.PSPACE` membership for the attack
-synthesis problem **R-∃ASP** (`thm:easp-pspace`, `main.tex:477-494`) by constructing a
-polynomial-time reduction `reduceRExistsASP` from `RExistsASP` to `LTLModelCheckViolation` via
-the single-process Daisy realization `composeDaisies`, and composing with
-`ltlModelCheckViolation_mem_PSPACE` from `ModelCheckPSPACE`.
+This module proves genuine Turing-machine `Cslib.Complexity.PSPACE` membership for the full attack
+synthesis problem **R-∃ASP** (`def:threat`, `main.tex:432-453`; `thm:easp-pspace`,
+`main.tex:477-494`), deciding whether an explicit instance `(P, (Qᵢ)ᵢ₌₀ᵐ, φ)` is a valid threat
+model (`P ∥ Q₀ ∥ ⋯ ∥ Qₘ ⊨ φ` and non-triviality `HasInfiniteRun`) that admits a Daisy attack
+(`P ∥ Daisy(Q₀) ∥ ⋯ ∥ Daisy(Qₘ) ⊭ φ`). Each of the three semantic obligations is discharged in
+`PSPACE` via polynomial-time reductions to `CompMCValid`, `CompMCViolation`, and
+`LTLModelCheckViolation` (`composeDaisies`), and combined via `inter_mem_PSPACE`.
 
 ## Main definitions
 
 * `Papers.arxiv_2605_01721.RExistsASPInstance`, `Papers.arxiv_2605_01721.encRExistsASP`:
   explicit finite-state R-∃ASP instance `(P, (Qᵢ)ᵢ₌₀ᵐ, φ)` and its bit-string encoding.
 * `Papers.arxiv_2605_01721.RExistsASPInstance.WellFormed`,
-  `Papers.arxiv_2605_01721.RExistsASPInstance.checkWellFormed`:
-  well-formedness predicate and computable Boolean checker.
-* `Papers.arxiv_2605_01721.RExistsASPInstance.daisySystem`,
-  `Papers.arxiv_2605_01721.RExistsASP`: semantic Daisy system and R-∃ASP decision problem.
+  `Papers.arxiv_2605_01721.RExistsASPInstance.IsThreatModel`:
+  structural well-formedness and full `def:threat` validity predicate.
+* `Papers.arxiv_2605_01721.RExistsASPCleanValid`, `Papers.arxiv_2605_01721.RExistsASPNontrivial`,
+  `Papers.arxiv_2605_01721.RExistsASPDaisy`, `Papers.arxiv_2605_01721.RExistsASP`:
+  individual `def:threat` obligations and the full R-∃ASP decision problem.
 * `Papers.arxiv_2605_01721.composeDaisies`: linear-size polynomial-time realization of
   `P ∥ Daisy(Q₀) ∥ ⋯ ∥ Daisy(Qₘ)` on the exact state space of `P`.
 
@@ -44,12 +48,14 @@ the single-process Daisy realization `composeDaisies`, and composing with
 
 * `Papers.arxiv_2605_01721.models_composeDaisies_iff_daisySystem`: exact trace equivalence
   between `composeDaisies` and `RExistsASPInstance.daisySystem`.
-* `Papers.arxiv_2605_01721.mem_rExistsASP_iff_hasAttack`: exact correspondence between
-  `RExistsASP` membership and `ThreatModel.HasAttack` (`def:threat`).
-* `Papers.arxiv_2605_01721.rExistsASP_polyTimeReducible_ltlModelCheck`: polynomial-time
-  reduction from `RExistsASP` to `LTLModelCheckViolation`.
+* `Papers.arxiv_2605_01721.mem_rExistsASP_iff_hasAttack`: unconditional exact correspondence
+  between `RExistsASP` membership and `ThreatModel.HasAttack` (`def:threat`).
+* `Papers.arxiv_2605_01721.rExistsASPDaisy_polyTimeReducible_ltlModelCheck`: polynomial-time
+  reduction from `RExistsASPDaisy` to `LTLModelCheckViolation`.
 * `Papers.arxiv_2605_01721.rExistsASP_mem_PSPACE`: `RExistsASP ∈ PSPACE encRExistsASP`
   (`thm:easp-pspace`, `main.tex:477-494`).
+* `Papers.arxiv_2605_01721.rExistsASP_polyTimeReducible_ltlModelCheck`: polynomial-time
+  reduction from `RExistsASP` to `LTLModelCheckViolation`.
 -/
 
 public section
@@ -156,12 +162,14 @@ theorem RExistsASPInstance.env_idx_lt {inst : RExistsASPInstance} (h : inst.Well
   have hpos : 0 < inst.envs.length := List.length_pos_of_ne_nil h.envs_ne_nil
   omega
 
-private theorem RExistsASPInstance.WellFormed.env_wf {inst : RExistsASPInstance}
+/-- Environment well-formedness extracted from `RExistsASPInstance.WellFormed`. -/
+theorem RExistsASPInstance.WellFormed.env_wf {inst : RExistsASPInstance}
     (h : inst.WellFormed) (i : Fin (inst.envs.length - 1 + 1)) :
     (inst.envs[i.val]'(env_idx_lt h i)).WellFormed :=
   (h.2.2.1 _ (List.getElem_mem (env_idx_lt h i))).1
 
-private lemma RExistsASPInstance.env_ap_empty {inst : RExistsASPInstance} (h : inst.WellFormed)
+/-- Empty atomic proposition set for each environment process in `RExistsASPInstance`. -/
+lemma RExistsASPInstance.env_ap_empty {inst : RExistsASPInstance} (h : inst.WellFormed)
     (i : Fin (inst.envs.length - 1 + 1)) :
     ((inst.envs[i.val]'(env_idx_lt h i)).toProcess (h.env_wf i)).ap = ∅ := by
   ext p
@@ -172,7 +180,8 @@ private lemma RExistsASPInstance.env_ap_empty {inst : RExistsASPInstance} (h : i
   subst hnil
   exact List.not_mem_nil hp
 
-private lemma RExistsASPInstance.disjoint_proto_env {inst : RExistsASPInstance}
+/-- Output disjointness between protocol and each environment process in `RExistsASPInstance`. -/
+lemma RExistsASPInstance.disjoint_proto_env {inst : RExistsASPInstance}
     (h : inst.WellFormed) (i : Fin (inst.envs.length - 1 + 1)) :
     Disjoint (inst.proto.toProcess h.proto_wf).outputs
       ((inst.envs[i.val]'(env_idx_lt h i)).toProcess (h.env_wf i)).outputs := by
@@ -181,7 +190,8 @@ private lemma RExistsASPInstance.disjoint_proto_env {inst : RExistsASPInstance}
   rw [FinProcess.toProcess_outputs] at ha hmem
   exact h.2.2.2.1 _ (List.getElem_mem (env_idx_lt h i)) a ha hmem
 
-private lemma RExistsASPInstance.pairwise_disjoint_env {inst : RExistsASPInstance}
+/-- Pairwise output disjointness across environment processes in `RExistsASPInstance`. -/
+lemma RExistsASPInstance.pairwise_disjoint_env {inst : RExistsASPInstance}
     (h : inst.WellFormed) :
     Pairwise fun i j : Fin (inst.envs.length - 1 + 1) =>
       Disjoint
@@ -193,6 +203,26 @@ private lemma RExistsASPInstance.pairwise_disjoint_env {inst : RExistsASPInstanc
   rw [FinProcess.toProcess_outputs] at ha hmem
   exact h.2.2.2.2 i.val j.val (env_idx_lt h i) (env_idx_lt h j) (Fin.val_ne_of_ne hij) a ha hmem
 
+/-- Pairwise atomic proposition disjointness across environment processes in
+`RExistsASPInstance`. -/
+lemma RExistsASPInstance.pairwise_disjoint_env_ap {inst : RExistsASPInstance}
+    (h : inst.WellFormed) :
+    Pairwise fun i j : Fin (inst.envs.length - 1 + 1) =>
+      Disjoint
+        ((inst.envs[i.val]'(env_idx_lt h i)).toProcess (h.env_wf i)).ap
+        ((inst.envs[j.val]'(env_idx_lt h j)).toProcess (h.env_wf j)).ap := by
+  intro i _ _
+  rw [RExistsASPInstance.env_ap_empty h i]
+  exact disjoint_bot_left
+
+/-- Protocol-environment atomic proposition disjointness in `RExistsASPInstance`. -/
+lemma RExistsASPInstance.disjoint_proto_env_ap {inst : RExistsASPInstance}
+    (h : inst.WellFormed) (i : Fin (inst.envs.length - 1 + 1)) :
+    Disjoint (inst.proto.toProcess h.proto_wf).ap
+      ((inst.envs[i.val]'(env_idx_lt h i)).toProcess (h.env_wf i)).ap := by
+  rw [RExistsASPInstance.env_ap_empty h i]
+  exact disjoint_bot_right
+
 /-- The clean composite system `P ∥ Q₀ ∥ ⋯ ∥ Qₘ` of a well-formed `RExistsASPInstance`. -/
 def RExistsASPInstance.cleanSystem (inst : RExistsASPInstance) (h : inst.WellFormed) :
     Process ℕ ℕ (ComposeState (Fin inst.proto.labels.length)
@@ -202,8 +232,18 @@ def RExistsASPInstance.cleanSystem (inst : RExistsASPInstance) (h : inst.WellFor
     (fun i => (inst.envs[i.val]'(env_idx_lt h i)).toProcess (h.env_wf i))
     (disjoint_proto_env h)
     (pairwise_disjoint_env h)
-    (fun i => by rw [env_ap_empty h i]; exact disjoint_bot_right)
-    (fun i _ _ => by dsimp only; rw [env_ap_empty h i]; exact disjoint_bot_left)
+    (disjoint_proto_env_ap h)
+    (pairwise_disjoint_env_ap h)
+
+/-- Unfolding equation for `RExistsASPInstance.cleanSystem`. -/
+theorem RExistsASPInstance.cleanSystem_eq (inst : RExistsASPInstance) (h : inst.WellFormed) :
+    inst.cleanSystem h =
+      composeFin (inst.proto.toProcess h.proto_wf)
+        (fun i => (inst.envs[i.val]'(env_idx_lt h i)).toProcess (h.env_wf i))
+        (RExistsASPInstance.disjoint_proto_env h)
+        (RExistsASPInstance.pairwise_disjoint_env h)
+        (RExistsASPInstance.disjoint_proto_env_ap h)
+        (RExistsASPInstance.pairwise_disjoint_env_ap h) := by rfl
 
 /-- The semantic Daisy-instrumented system `P ∥ Daisy(Q₀) ∥ ⋯ ∥ Daisy(Qₘ)` of a well-formed
 `RExistsASPInstance`, matching `ThreatModel.daisySystem` definitionally. -/
@@ -233,10 +273,33 @@ def RExistsASPInstance.daisySystem (inst : RExistsASPInstance) (h : inst.WellFor
     (fun _ => disjoint_bot_right)
     (fun _ _ _ => disjoint_bot_left)
 
-/-- The explicit **R-∃ASP** decision problem (`def:threat`, `thm:easp-pspace`):
-does `P ∥ Daisy(Q₀) ∥ ⋯ ∥ Daisy(Qₘ) ⊭ φ`? -/
-@[expose] def RExistsASP : Set RExistsASPInstance :=
+/-- A `RExistsASPInstance` is a valid threat model (`def:threat`, `main.tex:432-443`) iff it is
+structurally well-formed, its clean composite system satisfies `inst.formula`, and its clean
+composite system admits an infinite run (non-triviality). -/
+@[expose] def RExistsASPInstance.IsThreatModel (inst : RExistsASPInstance) : Prop :=
+  ∃ h : inst.WellFormed,
+    (inst.cleanSystem h).Models inst.formula ∧ (inst.cleanSystem h).HasInfiniteRun
+
+/-- Clean-system correctness obligation of `def:threat`: `P ∥ Q₀ ∥ ⋯ ∥ Qₘ ⊨ φ`. -/
+@[expose] def RExistsASPCleanValid : Set RExistsASPInstance :=
+  { inst | ∃ h : inst.WellFormed, (inst.cleanSystem h).Models inst.formula }
+
+/-- Non-triviality obligation of `def:threat`: `P ∥ Q₀ ∥ ⋯ ∥ Qₘ` admits an infinite run. -/
+@[expose] def RExistsASPNontrivial : Set RExistsASPInstance :=
+  { inst | ∃ h : inst.WellFormed, (inst.cleanSystem h).HasInfiniteRun }
+
+/-- Daisy attack obligation of R-∃ASP: `P ∥ Daisy(Q₀) ∥ ⋯ ∥ Daisy(Qₘ) ⊭ φ`. -/
+@[expose] def RExistsASPDaisy : Set RExistsASPInstance :=
   { inst | ∃ h : inst.WellFormed, ¬ (inst.daisySystem h).Models inst.formula }
+
+/-- The explicit **R-∃ASP** decision problem (`def:threat`, `thm:easp-pspace`):
+does `(P, (Q₀, …, Qₘ), φ)` satisfy `clean_models` (`P ∥ Q₀ ∥ ⋯ ∥ Qₘ ⊨ φ`), non-triviality
+(`HasInfiniteRun`), and Daisy attackability (`P ∥ Daisy(Q₀) ∥ ⋯ ∥ Daisy(Qₘ) ⊭ φ`)? -/
+@[expose] def RExistsASP : Set RExistsASPInstance :=
+  { inst | ∃ h : inst.WellFormed,
+      (inst.cleanSystem h).Models inst.formula ∧
+      (inst.cleanSystem h).HasInfiniteRun ∧
+      ¬ (inst.daisySystem h).Models inst.formula }
 
 /-- Build a `ThreatModel` from a well-formed `RExistsASPInstance` satisfying the clean-system
 correctness and non-triviality obligations of `def:threat`. -/
@@ -254,16 +317,27 @@ def RExistsASPInstance.toThreatModel (inst : RExistsASPInstance) (h : inst.WellF
   clean_models := hclean
   nontrivial := hnontriv
 
-/-- Exact bridge between explicit `RExistsASP` membership and `ThreatModel.HasAttack`
+/-- Unconditional exact bridge between explicit `RExistsASP` membership and `ThreatModel.HasAttack`
 (`def:threat`, `main.tex:432-453`). -/
-theorem mem_rExistsASP_iff_hasAttack (inst : RExistsASPInstance) (h : inst.WellFormed)
+theorem mem_rExistsASP_iff_hasAttack (inst : RExistsASPInstance) :
+    inst ∈ RExistsASP ↔
+      ∃ (h : inst.WellFormed) (hclean : (inst.cleanSystem h).Models inst.formula)
+        (hnontriv : (inst.cleanSystem h).HasInfiniteRun),
+        (inst.toThreatModel h hclean hnontriv).HasAttack := by
+  simp only [RExistsASP, Set.mem_ofPred_eq, ThreatModel.hasAttack_iff, ThreatModel.daisySystem_eq]
+  exact ⟨fun ⟨h, hc, hn, hnot⟩ => ⟨h, hc, hn, hnot⟩,
+    fun ⟨h, hc, hn, hnot⟩ => ⟨h, hc, hn, hnot⟩⟩
+
+/-- Promise-form bridge on a fixed `ThreatModel` witness. -/
+theorem mem_rExistsASP_iff_hasAttack_of_promise (inst : RExistsASPInstance) (h : inst.WellFormed)
     (hclean : (inst.cleanSystem h).Models inst.formula)
     (hnontriv : (inst.cleanSystem h).HasInfiniteRun) :
     inst ∈ RExistsASP ↔ (inst.toThreatModel h hclean hnontriv).HasAttack := by
-  rw [RExistsASP, Set.mem_ofPred_eq, ThreatModel.hasAttack_iff, ThreatModel.daisySystem_eq]
-  change (∃ h' : inst.WellFormed, ¬ (inst.daisySystem h').Models inst.formula) ↔
-    ¬ (inst.daisySystem h).Models inst.formula
-  exact ⟨fun ⟨_, hnot⟩ => hnot, fun hnot => ⟨h, hnot⟩⟩
+  rw [mem_rExistsASP_iff_hasAttack]
+  exact ⟨fun ⟨_, _, _, hnot⟩ => by
+    rw [ThreatModel.hasAttack_iff, ThreatModel.daisySystem_eq] at hnot ⊢
+    exact hnot,
+    fun hnot => ⟨h, hclean, hnontriv, hnot⟩⟩
 
 /-- Whether a visible action `a` of `P` survives iterated composition
 `P ∥ Daisy(Q₀) ∥ ⋯ ∥ Daisy(Qₘ)`: at each step `k`, `a` is not blocked as a shared input with
@@ -908,9 +982,9 @@ private theorem composeDaisies_polyTime :
     (ComputableInPolyTime.listAppend encTr).comp (hfilt.prod hselfIf)
   exact encFinProcess_mk_polyTime hinit hin hout hlbl htrans
 
-/-- **Polynomial-Time Reduction of R-∃ASP to LTL Model Checking (`thm:easp-pspace`)**. -/
-theorem rExistsASP_polyTimeReducible_ltlModelCheck :
-    PolyTimeReducible encRExistsASP encMCInstance RExistsASP LTLModelCheckViolation := by
+/-- **Polynomial-Time Reduction of Daisy Attackability to LTL Model Checking**. -/
+theorem rExistsASPDaisy_polyTimeReducible_ltlModelCheck :
+    PolyTimeReducible encRExistsASP encMCInstance RExistsASPDaisy LTLModelCheckViolation := by
   refine ⟨reduceRExistsASP, ?_, fun inst => ?_⟩
   · unfold reduceRExistsASP
     exact ComputableInPolyTime.ite checkRExistsASPWF_polyTime
@@ -926,7 +1000,7 @@ theorem rExistsASP_polyTimeReducible_ltlModelCheck :
     · simp only [ite_true]
       have hWF : inst.WellFormed := (RExistsASPInstance.checkWellFormed_eq_true_iff inst).mp hwf
       rw [mem_ltlModelCheckViolation_iff]
-      simp only [RExistsASP, Set.mem_ofPred_eq]
+      simp only [RExistsASPDaisy, Set.mem_ofPred_eq]
       constructor
       · rintro ⟨_, hnot⟩
         refine ⟨composeDaisies_wellFormed hWF.proto_wf inst.envs, ?_⟩
@@ -935,11 +1009,199 @@ theorem rExistsASP_polyTimeReducible_ltlModelCheck :
         refine ⟨hWF, ?_⟩
         rwa [← models_composeDaisies_iff_daisySystem inst hWF]
 
-/-- **Theorem (`thm:easp-pspace`, `main.tex:477-494`)**: The attack synthesis problem R-∃ASP
-belongs to `PSPACE` (`Cslib.Complexity.PSPACE encRExistsASP`). -/
-theorem rExistsASP_mem_PSPACE :
-    RExistsASP ∈ PSPACE encRExistsASP :=
-  PolyTimeReducible.mem_PSPACE rExistsASP_polyTimeReducible_ltlModelCheck
+/-- Daisy attackability belongs to `PSPACE`. -/
+theorem rExistsASPDaisy_mem_PSPACE :
+    RExistsASPDaisy ∈ PSPACE encRExistsASP :=
+  PolyTimeReducible.mem_PSPACE rExistsASPDaisy_polyTimeReducible_ltlModelCheck
     ltlModelCheckViolation_mem_PSPACE
+
+private def toCompMCWith (inst : RExistsASPInstance) (ψ : LTLFormula ℕ) : CompMCInstance :=
+  ⟨inst.proto, inst.envs, ψ⟩
+
+private theorem toCompMCWith_wellFormed {inst : RExistsASPInstance} (h : inst.WellFormed)
+    (ψ : LTLFormula ℕ) : (toCompMCWith inst ψ).WellFormed := by
+  refine ⟨h.1, fun Q hQ => (h.2.2.1 Q hQ).1, h.2.2.2.1, h.2.2.2.2, ?_, ?_⟩
+  · intro Q hQ _ _ L₂ hL₂ p _ hp2
+    rw [(h.2.2.1 Q hQ).2 L₂ hL₂] at hp2
+    exact List.not_mem_nil hp2
+  · intro i j hi hj _ _ _ L₂ hL₂ p _ hp2
+    rw [(h.2.2.1 _ (List.getElem_mem hj)).2 L₂ hL₂] at hp2
+    exact List.not_mem_nil hp2
+
+private lemma cleanSystem_models_iff_aux (P : FinProcess) (hP1 hP2 : P.WellFormed)
+    (Qs : List FinProcess) (m n : ℕ) (hm : m = n) (hn : n = Qs.length)
+    (hQ1 : ∀ i : Fin m, (Qs[i.val]'(by omega)).WellFormed)
+    (hQ2 : ∀ i : Fin n, (Qs[i.val]'(by omega)).WellFormed)
+    (hPO1 : ∀ i : Fin m, Disjoint (P.toProcess hP1).outputs
+      ((Qs[i.val]'(by omega)).toProcess (hQ1 i)).outputs)
+    (hQQO1 : Pairwise fun i j : Fin m => Disjoint
+      ((Qs[i.val]'(by omega)).toProcess (hQ1 i)).outputs
+      ((Qs[j.val]'(by omega)).toProcess (hQ1 j)).outputs)
+    (hPAP1 : ∀ i : Fin m, Disjoint (P.toProcess hP1).ap
+      ((Qs[i.val]'(by omega)).toProcess (hQ1 i)).ap)
+    (hQQAP1 : Pairwise fun i j : Fin m => Disjoint
+      ((Qs[i.val]'(by omega)).toProcess (hQ1 i)).ap
+      ((Qs[j.val]'(by omega)).toProcess (hQ1 j)).ap)
+    (hPO2 : ∀ i : Fin n, Disjoint (P.toProcess hP2).outputs
+      ((Qs[i.val]'(by omega)).toProcess (hQ2 i)).outputs)
+    (hQQO2 : Pairwise fun i j : Fin n => Disjoint
+      ((Qs[i.val]'(by omega)).toProcess (hQ2 i)).outputs
+      ((Qs[j.val]'(by omega)).toProcess (hQ2 j)).outputs)
+    (hPAP2 : ∀ i : Fin n, Disjoint (P.toProcess hP2).ap
+      ((Qs[i.val]'(by omega)).toProcess (hQ2 i)).ap)
+    (hQQAP2 : Pairwise fun i j : Fin n => Disjoint
+      ((Qs[i.val]'(by omega)).toProcess (hQ2 i)).ap
+      ((Qs[j.val]'(by omega)).toProcess (hQ2 j)).ap)
+    (φ : LTLFormula ℕ) :
+    (composeFin (P.toProcess hP1)
+      (fun i : Fin m => (Qs[i.val]'(by omega)).toProcess (hQ1 i))
+      hPO1 hQQO1 hPAP1 hQQAP1).Models φ ↔
+    (composeFin (P.toProcess hP2)
+      (fun i : Fin n => (Qs[i.val]'(by omega)).toProcess (hQ2 i))
+      hPO2 hQQO2 hPAP2 hQQAP2).Models φ := by
+  subst hm
+  rfl
+
+private theorem cleanSystem_models_iff (inst : RExistsASPInstance) (h : inst.WellFormed)
+    (ψ : LTLFormula ℕ) (hc : (toCompMCWith inst ψ).WellFormed) (φ : LTLFormula ℕ) :
+    (inst.cleanSystem h).Models φ ↔ ((toCompMCWith inst ψ).system hc).Models φ := by
+  have hm : inst.envs.length - 1 + 1 = inst.envs.length :=
+    Nat.sub_add_cancel (List.length_pos_of_ne_nil h.envs_ne_nil)
+  rw [RExistsASPInstance.cleanSystem_eq, CompMCInstance.system_eq]
+  dsimp only [toCompMCWith]
+  exact cleanSystem_models_iff_aux inst.proto h.proto_wf hc.proto_wf inst.envs
+    (inst.envs.length - 1 + 1) inst.envs.length hm rfl
+    h.env_wf hc.comp_wf _ _ _ _ _ _ _ _ φ
+
+private lemma hasInfiniteRun_iff_not_models_bot {PropVar Act State : Type*}
+    (P : Process PropVar Act State) :
+    P.HasInfiniteRun ↔ ¬ P.Models (.neg .top) := by
+  rw [Process.hasInfiniteRun_iff, Process.models_iff]
+  simp only [LTLFormula.modelsWord_iff, LTLFormula.sat_neg_iff, LTLFormula.sat_top,
+    not_true_eq_false, imp_false, not_forall, not_not]
+
+private def trivialNoValidCompMC : CompMCInstance :=
+  ⟨{ init := 0, inputs := [], outputs := [], labels := [], transitions := [] }, [], .top⟩
+
+private theorem trivialNoValidCompMC_notMem : trivialNoValidCompMC ∉ CompMCValid := by
+  rintro ⟨hWF, _⟩
+  exact Nat.not_lt_zero 0 hWF.1.1
+
+private def trivialNoViolCompMC : CompMCInstance :=
+  ⟨{ init := 0, inputs := [], outputs := [], labels := [[]], transitions := [] }, [], .top⟩
+
+private theorem trivialNoViolCompMC_notMem : trivialNoViolCompMC ∉ CompMCViolation := by
+  rintro ⟨_, hnot⟩
+  apply hnot
+  rw [Process.models_iff]
+  intro ss αs _
+  rw [LTLFormula.modelsWord_iff]
+  exact LTLFormula.sat_top _ 0
+
+private def reduceRExistsASPCleanValid (inst : RExistsASPInstance) : CompMCInstance :=
+  if inst.checkWellFormed then toCompMCWith inst inst.formula else trivialNoValidCompMC
+
+private def reduceRExistsASPNontrivial (inst : RExistsASPInstance) : CompMCInstance :=
+  if inst.checkWellFormed then toCompMCWith inst (.neg .top) else trivialNoViolCompMC
+
+/-- Clean-system correctness obligation (`def:threat`) reduces in polynomial time to `CompMCValid`
+and therefore belongs to `PSPACE`. -/
+theorem rExistsASPCleanValid_mem_PSPACE :
+    RExistsASPCleanValid ∈ PSPACE encRExistsASP := by
+  refine PolyTimeReducible.mem_PSPACE ?_ compMCValid_mem_PSPACE
+  refine ⟨reduceRExistsASPCleanValid, ?_, fun inst => ?_⟩
+  · have hcomp : ComputableInPolyTime (fun inst => toCompMCWith inst inst.formula)
+        encRExistsASP encCompMC :=
+      encCompMC_mk_polyTime
+        (encRExistsASP_proto_polyTime ComputableInPolyTime.id')
+        (encRExistsASP_envs_polyTime ComputableInPolyTime.id')
+        (encRExistsASP_formula_polyTime ComputableInPolyTime.id')
+    unfold reduceRExistsASPCleanValid
+    exact ComputableInPolyTime.ite checkRExistsASPWF_polyTime hcomp
+      (ComputableInPolyTime.const trivialNoValidCompMC)
+  · unfold reduceRExistsASPCleanValid
+    cases hwf : inst.checkWellFormed
+    · simp only [Bool.false_eq_true, ite_false]
+      have hnotWF : ¬ inst.WellFormed := fun h => by
+        rw [(RExistsASPInstance.checkWellFormed_eq_true_iff inst).mpr h] at hwf
+        exact absurd hwf (by decide)
+      exact ⟨fun ⟨h, _⟩ => (hnotWF h).elim, fun h => (trivialNoValidCompMC_notMem h).elim⟩
+    · simp only [ite_true]
+      have hWF : inst.WellFormed := (RExistsASPInstance.checkWellFormed_eq_true_iff inst).mp hwf
+      have hCWF : (toCompMCWith inst inst.formula).WellFormed :=
+        toCompMCWith_wellFormed hWF inst.formula
+      change (∃ h : inst.WellFormed, (inst.cleanSystem h).Models inst.formula) ↔
+        (∃ hc : (toCompMCWith inst inst.formula).WellFormed,
+          ((toCompMCWith inst inst.formula).system hc).Models inst.formula)
+      exact ⟨fun ⟨_, hm⟩ => ⟨hCWF, (cleanSystem_models_iff inst hWF _ hCWF _).mp hm⟩,
+        fun ⟨_, hm⟩ => ⟨hWF, (cleanSystem_models_iff inst hWF _ hCWF _).mpr hm⟩⟩
+
+/-- Clean-system non-triviality obligation (`def:threat`) reduces in polynomial time to
+`CompMCViolation` (testing `⊭ ¬⊤`) and therefore belongs to `PSPACE`. -/
+theorem rExistsASPNontrivial_mem_PSPACE :
+    RExistsASPNontrivial ∈ PSPACE encRExistsASP := by
+  refine PolyTimeReducible.mem_PSPACE ?_ compMCViolation_mem_PSPACE
+  refine ⟨reduceRExistsASPNontrivial, ?_, fun inst => ?_⟩
+  · have hbot : ComputableInPolyTime
+        (fun inst : RExistsASPInstance => toCompMCWith inst (.neg .top))
+        encRExistsASP encCompMC :=
+      encCompMC_mk_polyTime
+        (encRExistsASP_proto_polyTime ComputableInPolyTime.id')
+        (encRExistsASP_envs_polyTime ComputableInPolyTime.id')
+        (ComputableInPolyTime.const (LTLFormula.neg .top))
+    unfold reduceRExistsASPNontrivial
+    exact ComputableInPolyTime.ite checkRExistsASPWF_polyTime hbot
+      (ComputableInPolyTime.const trivialNoViolCompMC)
+  · unfold reduceRExistsASPNontrivial
+    cases hwf : inst.checkWellFormed
+    · simp only [Bool.false_eq_true, ite_false]
+      have hnotWF : ¬ inst.WellFormed := fun h => by
+        rw [(RExistsASPInstance.checkWellFormed_eq_true_iff inst).mpr h] at hwf
+        exact absurd hwf (by decide)
+      exact ⟨fun ⟨h, _⟩ => (hnotWF h).elim, fun h => (trivialNoViolCompMC_notMem h).elim⟩
+    · simp only [ite_true]
+      have hWF : inst.WellFormed := (RExistsASPInstance.checkWellFormed_eq_true_iff inst).mp hwf
+      have hCWF : (toCompMCWith inst (.neg .top)).WellFormed :=
+        toCompMCWith_wellFormed hWF (.neg .top)
+      rw [mem_compMCViolation_iff]
+      change (∃ h : inst.WellFormed, (inst.cleanSystem h).HasInfiniteRun) ↔
+        (∃ hc : (toCompMCWith inst (.neg .top)).WellFormed,
+          ¬ ((toCompMCWith inst (.neg .top)).system hc).Models (.neg .top))
+      constructor
+      · rintro ⟨_, hinf⟩
+        refine ⟨hCWF, ?_⟩
+        rw [← cleanSystem_models_iff inst hWF (LTLFormula.neg .top) hCWF (LTLFormula.neg .top),
+          ← hasInfiniteRun_iff_not_models_bot]
+        exact hinf
+      · rintro ⟨_, hnot⟩
+        refine ⟨hWF, ?_⟩
+        rw [hasInfiniteRun_iff_not_models_bot,
+          cleanSystem_models_iff inst hWF (LTLFormula.neg .top) hCWF (LTLFormula.neg .top)]
+        exact hnot
+
+/-- **Theorem (`thm:easp-pspace`, `main.tex:477-494`)**: The full R-∃ASP problem (including
+`def:threat` clean-system correctness, non-triviality, and Daisy attackability) belongs to `PSPACE`
+(`Cslib.Complexity.PSPACE encRExistsASP`). -/
+theorem rExistsASP_mem_PSPACE :
+    RExistsASP ∈ PSPACE encRExistsASP := by
+  have hInter := inter_mem_PSPACE rExistsASPCleanValid_mem_PSPACE
+    (inter_mem_PSPACE rExistsASPNontrivial_mem_PSPACE rExistsASPDaisy_mem_PSPACE)
+  convert hInter using 1
+  ext inst
+  simp only [RExistsASP, RExistsASPCleanValid, RExistsASPNontrivial, RExistsASPDaisy,
+    Set.mem_inter_iff, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨h, hc, hn, hd⟩
+    exact ⟨⟨h, hc⟩, ⟨h, hn⟩, ⟨h, hd⟩⟩
+  · rintro ⟨⟨h, hc⟩, ⟨_, hn⟩, ⟨_, hd⟩⟩
+    exact ⟨h, hc, hn, hd⟩
+
+/-- **Polynomial-Time Reduction of `RExistsASP` to `LTLModelCheckViolation`**: since
+`RExistsASP ∈ PSPACE` (`rExistsASP_mem_PSPACE`) and `LTLModelCheckViolation` is `PSPACE`-hard
+(`ltlModelCheckViolation_pspaceHard`), `RExistsASP` reduces in polynomial time to
+`LTLModelCheckViolation`. -/
+theorem rExistsASP_polyTimeReducible_ltlModelCheck :
+    PolyTimeReducible encRExistsASP encMCInstance RExistsASP LTLModelCheckViolation :=
+  ltlModelCheckViolation_pspaceHard encRExistsASP RExistsASP rExistsASP_mem_PSPACE
 
 end Papers.arxiv_2605_01721

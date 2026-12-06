@@ -29,8 +29,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 # Chebyshev Approximation Rates, Bernstein-Ellipse Analyticity, and C-Order Convergence
 
 This module formalizes the approximation-theoretic results and $C$-order convergence classification
-from Section 1 (`\label{sec:intro}`, lines 83--117) of Nicolae Suciu, *"Programming with Chebfun.
-Case study: Richards equation"*, `arXiv:2606.18118`, under standard Lean axioms:
+from Section 1 (Introduction, lines 86--119) of Nicolae Suciu, *"Programming with Chebfun.
+Case study: Richards equation"*, `arXiv:2606.18118v3`, under standard Lean axioms:
 
 1. **Chebyshev series, algebraic Clenshaw--Curtis rates, and Bernstein-ellipse analyticity**:
    - Normalized Chebyshev coefficients `chebyshevSeriesCoeff`, closed-form weighted inner-product
@@ -57,7 +57,7 @@ Case study: Richards equation"*, `arXiv:2606.18118`, under standard Lean axioms:
      (`hasCOrder_geomError_one_and_lt_one_iff`), and sharpness witnesses at $C = 1$ and $C = 1 / 2$.
 
 For Section 1's nonlinear two-point BVP formulation, Fréchet Newton linearization, stopping
-criteria, and Birkisson--Driscoll benchmark (lines 118--148), see
+criteria, and Birkisson--Driscoll benchmark (lines 121--151), see
 `Papers.arxiv_2606_18118.NonlinearBVP`.
 
 ## Main declarations
@@ -91,12 +91,11 @@ criteria, and Birkisson--Driscoll benchmark (lines 118--148), see
 
 ## Source correspondence
 
-`ProgrammingChebfun.tex`, Section 1 (`\label{sec:intro}`,
-lines 83--117):
-* Lines 89--90: `chebyshevSeriesCoeff`, `chebyshevSeriesCoeff_zero_eq_integral_measureT`,
+`ProgammingChebfun_v3.tex`, Section 1 (Introduction, lines 86--119):
+* Lines 92--93: `chebyshevSeriesCoeff`, `chebyshevSeriesCoeff_zero_eq_integral_measureT`,
   `chebyshevSeriesCoeff_eq_integral_measureT`, `eq_chebyshevSeriesCoeff_of_hasSum`,
   `existsUnique_chebyshevSeries_of_lipschitzOnWith`.
-* Lines 92--96:
+* Lines 95--99:
   `algebraic_clenshawCurtis_rate_of_boundedVariation`, `algebraic_clenshawCurtis_rate_of_holder`,
   `geometric_clenshawCurtis_rate_of_bernsteinEllipse`,
   `bernsteinEllipse_of_geometric_bestUniformError`,
@@ -104,7 +103,7 @@ lines 83--117):
   `exists_geometric_clenshawCurtis_iff_bernsteinEllipse`, `rungeFun`, `rungeContinuousMap`,
   `complexRungeFun`, `one_add_twentyFive_mul_sq_ne_zero_of_norm_im_lt`,
   `exists_geometric_clenshawCurtis_runge_of_lt`, `exists_geometric_clenshawCurtis_runge`.
-* Lines 98--105: `refinedMesh`, `geomError`,
+* Lines 101--108: `refinedMesh`, `geomError`,
   `discretization_error_geometric_recast`, `HasCOrder`, `geomError_ratio_rpow`,
   `hasCOrder_geomError_one`, `tendsto_geomError_ratio_atTop_of_one_lt`,
   `tendsto_geomError_ratio_zero_of_lt_one`, `exists_pos_tendsto_geomError_ratio_iff`,
@@ -113,8 +112,8 @@ lines 83--117):
 
 ## Formalization Notes
 
-None (minor typographical notations in `\label{eq:Cord}`—such as the dummy index $n$ for $s$ and
-using the standing condition $C > 1$ from lines 96 and 98 in $Q_1 = C^{-1} < 1$—are formalized
+None (minor typographical notations in Equation (1)—such as the dummy index $n$ for $s$ and
+using the standing condition $C > 1$ from lines 98 and 101 in $Q_1 = C^{-1} < 1$—are formalized
 directly under their intended mathematical meaning).
 -/
 

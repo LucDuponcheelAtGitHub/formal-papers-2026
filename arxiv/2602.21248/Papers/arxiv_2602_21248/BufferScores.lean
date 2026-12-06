@@ -18,6 +18,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -108,6 +109,24 @@ noncomputable def fennelScore (G : SimpleGraph V) [DecidableRel G.Adj] {k : ℕ}
     (assign : V → Option (Fin k)) (α γ : ℝ) (v : V) (i : Fin k) : ℝ :=
   ((G.neighborFinset v ∩ partialBlock assign i).card : ℝ) -
     α * γ * ((partialBlock assign i).card : ℝ) ^ (γ - 1)
+
+/-- Fennel block assignment (`main.tex:178, 206`): assigns vertex `v` to a block `i ∈ Fin k`
+maximizing `fennelScore G assign α γ v i`. -/
+noncomputable def fennelAssign (G : SimpleGraph V) [DecidableRel G.Adj] {k : ℕ} (hk : 0 < k)
+    (α γ : ℝ) (assign : V → Option (Fin k)) (v : V) : Fin k :=
+  Classical.choose (Finset.exists_max_image Finset.univ
+    (fun i : Fin k ↦ fennelScore G assign α γ v i)
+    (Finset.univ_nonempty_iff.mpr ⟨⟨0, hk⟩⟩))
+
+/-- `fennelAssign` achieves the global maximum of `fennelScore` over all `k` blocks
+(`main.tex:178, 206`). -/
+theorem fennelScore_le_fennelAssign (G : SimpleGraph V) [DecidableRel G.Adj] {k : ℕ}
+    (hk : 0 < k) (α γ : ℝ) (assign : V → Option (Fin k)) (v : V) (j : Fin k) :
+    fennelScore G assign α γ v j ≤
+      fennelScore G assign α γ v (fennelAssign G hk α γ assign v) :=
+  (Classical.choose_spec (Finset.exists_max_image Finset.univ
+    (fun i : Fin k ↦ fennelScore G assign α γ v i)
+    (Finset.univ_nonempty_iff.mpr ⟨⟨0, hk⟩⟩))).2 j (Finset.mem_univ j)
 
 /-- Assigned Neighbors Ratio `ANR(v) = |N(v) ∩ A| / d(v)` (Section 3.3, Eq. `score:anr`,
 `main.tex:361-365`). -/
@@ -635,5 +654,8 @@ theorem discretizeScore_mono {B : ℕ} (hB : 0 < B) {discFactor s₁ s₂ : ℝ}
     rw [round_eq, round_eq]
     exact Int.floor_mono (by linarith)
   exact Int.toNat_le_toNat hround
+
+attribute [nolint defsWithUnderscore] fennelScore fennelAssign normDeg anr cbs haa nss cms
+  discretizeScore
 
 end Papers.arxiv_2602_21248

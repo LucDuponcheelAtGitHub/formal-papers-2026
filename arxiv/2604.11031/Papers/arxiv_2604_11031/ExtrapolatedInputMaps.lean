@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,7 +43,7 @@ Reference: `Yassine_ISS.tex`, Section 2.2 (`(2.6)`–`(2.7)`),
 Definition 2.1, and Remark 2.1.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,14 +69,14 @@ theorem extrapolatedGeneratorCLM_def (T : StronglyContinuousSemigroup X) :
     extrapolatedGeneratorCLM T =
       T.extrapolationShift • ExtrapolationSpace.embed T -
         ((ExtrapolationSpace.canonicalResolventLi T).symm.toContinuousLinearEquiv :
-          X →L[ℝ] ExtrapolationSpace T) :=
+          X →L[ℝ] ExtrapolationSpace T) := by
   rfl
 
 @[simp, grind =]
 theorem extrapolatedGeneratorCLM_apply (T : StronglyContinuousSemigroup X) (x : X) :
     extrapolatedGeneratorCLM T x =
       T.extrapolationShift • ExtrapolationSpace.embed T x -
-        (ExtrapolationSpace.canonicalResolventLi T).symm x :=
+        (ExtrapolationSpace.canonicalResolventLi T).symm x := by
   rfl
 
 private theorem extrapolatedSemigroup_eq_similar (T : StronglyContinuousSemigroup X) :
@@ -338,14 +338,14 @@ end ExtrapolatedGenerator
 section InputMaps
 
 /-- Lebesgue measure restricted to the open positive half-line $(0, \infty)$. -/
-def posRayMeasure : Measure ℝ := volume.restrict (Set.Ioi 0)
+@[expose] def posRayMeasure : Measure ℝ := volume.restrict (Set.Ioi 0)
 
-theorem posRayMeasure_def : posRayMeasure = volume.restrict (Set.Ioi 0) := rfl
+theorem posRayMeasure_def : posRayMeasure = volume.restrict (Set.Ioi 0) := by rfl
 
 /-- Lebesgue measure restricted to the finite half-open interval $(0, t]$. -/
-def intervalMeasure (t : ℝ) : Measure ℝ := volume.restrict (Set.Ioc 0 t)
+@[expose] def intervalMeasure (t : ℝ) : Measure ℝ := volume.restrict (Set.Ioc 0 t)
 
-theorem intervalMeasure_def (t : ℝ) : intervalMeasure t = volume.restrict (Set.Ioc 0 t) := rfl
+theorem intervalMeasure_def (t : ℝ) : intervalMeasure t = volume.restrict (Set.Ioc 0 t) := by rfl
 
 scoped instance instIsFiniteMeasureIntervalMeasure (t : ℝ) :
     IsFiniteMeasure (intervalMeasure t) := by
@@ -384,11 +384,11 @@ variable {Y : Type*} [NormedAddCommGroup Y]
 
 /-- Local $L^p$-integrability on $\mathbb{R}_+$: membership in $L^p(0, \tau; Y)$ for all
 $\tau > 0$. -/
-def MemLpLoc (p : ℝ≥0∞) (v : ℝ → Y) : Prop :=
+@[expose] def MemLpLoc (p : ℝ≥0∞) (v : ℝ → Y) : Prop :=
   ∀ τ : ℝ, 0 < τ → MemLp v p (intervalMeasure τ)
 
 theorem memLpLoc_def (p : ℝ≥0∞) (v : ℝ → Y) :
-    MemLpLoc p v = ∀ τ : ℝ, 0 < τ → MemLp v p (intervalMeasure τ) := rfl
+    MemLpLoc p v = ∀ τ : ℝ, 0 < τ → MemLp v p (intervalMeasure τ) := by rfl
 
 @[simp, grind =]
 theorem memLpLoc_iff (p : ℝ≥0∞) (v : ℝ → Y) :
@@ -435,18 +435,18 @@ theorem MemLpLoc.integrableOn_Ioc {p : ℝ≥0∞} [Fact (1 ≤ p)] {v : ℝ →
   exact (hv.memLp_intervalMeasure t).mono_exponent Fact.out
 
 /-- Finite-horizon $L^p(0, t; Y)$ seminorm `(eLpNorm v p (intervalMeasure t)).toReal`. -/
-def lpNormOn (p : ℝ≥0∞) (t : ℝ) (v : ℝ → Y) : ℝ :=
+@[expose] def lpNormOn (p : ℝ≥0∞) (t : ℝ) (v : ℝ → Y) : ℝ :=
   (eLpNorm v p (intervalMeasure t)).toReal
 
 theorem lpNormOn_def (p : ℝ≥0∞) (t : ℝ) (v : ℝ → Y) :
-    lpNormOn p t v = (eLpNorm v p (intervalMeasure t)).toReal := rfl
+    lpNormOn p t v = (eLpNorm v p (intervalMeasure t)).toReal := by rfl
 
 /-- Half-line $L^p(\mathbb{R}_+; Y)$ seminorm `(eLpNorm v p posRayMeasure).toReal`. -/
-def lpNormPosRay (p : ℝ≥0∞) (v : ℝ → Y) : ℝ :=
+@[expose] def lpNormPosRay (p : ℝ≥0∞) (v : ℝ → Y) : ℝ :=
   (eLpNorm v p posRayMeasure).toReal
 
 theorem lpNormPosRay_def (p : ℝ≥0∞) (v : ℝ → Y) :
-    lpNormPosRay p v = (eLpNorm v p posRayMeasure).toReal := rfl
+    lpNormPosRay p v = (eLpNorm v p posRayMeasure).toReal := by rfl
 
 @[simp, grind =]
 theorem lpNormPosRay_coe_lp {p : ℝ≥0∞} (v : Lp Y p posRayMeasure) :
@@ -568,14 +568,14 @@ variable {X Y U : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpa
   [NormedAddCommGroup U] [NormedSpace ℝ U]
 
 /-- The extrapolated input map $\Phi_t^A v := \int_0^t T_{-1}(t - s) B v(s) \, \mathrm{d}s$. -/
-def inputMap (T : StronglyContinuousSemigroup X) (B : Y →L[ℝ] ExtrapolationSpace T)
+@[expose] def inputMap (T : StronglyContinuousSemigroup X) (B : Y →L[ℝ] ExtrapolationSpace T)
     (t : ℝ) (v : ℝ → Y) : ExtrapolationSpace T :=
   ∫ s in Set.Ioc 0 t, (ExtrapolationSpace.semigroup T).realOperator (t - s) (B (v s))
 
 theorem inputMap_def (T : StronglyContinuousSemigroup X) (B : Y →L[ℝ] ExtrapolationSpace T)
     (t : ℝ) (v : ℝ → Y) :
     inputMap T B t v =
-      ∫ s in Set.Ioc 0 t, (ExtrapolationSpace.semigroup T).realOperator (t - s) (B (v s)) := rfl
+      ∫ s in Set.Ioc 0 t, (ExtrapolationSpace.semigroup T).realOperator (t - s) (B (v s)) := by rfl
 
 /-- Extrapolated mild trajectory $z(t) = \mathrm{embed}(T(t) z_0) + \Phi_t^A(K u)$. -/
 def mildTrajectoryExtrapolated (T : StronglyContinuousSemigroup X)
@@ -587,7 +587,7 @@ theorem mildTrajectoryExtrapolated_def (T : StronglyContinuousSemigroup X)
     (B : Y →L[ℝ] ExtrapolationSpace T) (K : U →L[ℝ] Y)
     (z₀ : X) (u : ℝ → U) (t : ℝ) :
     mildTrajectoryExtrapolated T B K z₀ u t =
-      ExtrapolationSpace.embed T (T.realOperator t z₀) + inputMap T (B.comp K) t u := rfl
+      ExtrapolationSpace.embed T (T.realOperator t z₀) + inputMap T (B.comp K) t u := by rfl
 
 @[simp]
 theorem inputMap_of_nonpos (T : StronglyContinuousSemigroup X) (B : Y →L[ℝ] ExtrapolationSpace T)
@@ -656,13 +656,8 @@ theorem resolventEquiv_inputMap (T : StronglyContinuousSemigroup X)
   let e := ExtrapolationSpace.resolventEquiv T μ hμ
   let f : ℝ → ExtrapolationSpace T :=
     fun s ↦ (ExtrapolationSpace.semigroup T).realOperator (t - s) (B (v s))
-  have hcomm : e (∫ s in Set.Ioc 0 t, f s) = ∫ s in Set.Ioc 0 t, e (f s) := by
-    by_cases hint : Integrable f (volume.restrict (Set.Ioc 0 t))
-    · exact (e.toContinuousLinearMap.integral_comp_comm hint).symm
-    · have hint' : ¬ Integrable (fun s ↦ e (f s)) (volume.restrict (Set.Ioc 0 t)) := fun h ↦
-        hint ((e.symm.toContinuousLinearMap.integrable_comp h).congr
-          (Eventually.of_forall fun s ↦ e.symm_apply_apply (f s)))
-      rw [MeasureTheory.integral_undef hint, MeasureTheory.integral_undef hint', map_zero]
+  have hcomm : e (∫ s in Set.Ioc 0 t, f s) = ∫ s in Set.Ioc 0 t, e (f s) :=
+    (e.integral_comp_comm f).symm
   rw [inputMap_def, hcomm]
   exact MeasureTheory.setIntegral_congr_fun measurableSet_Ioc fun s _ ↦
     resolventEquiv_extrapolatedSemigroup_realOperator T hμ (t - s) (B (v s))
@@ -891,9 +886,9 @@ theorem inputMap_truncateToPosRayLp (T : StronglyContinuousSemigroup X)
   · exact (inputMap_congr_ae_posRay T B t (coeFn_truncateToPosRayLp_of_pos hv ht)).trans
       (inputMap_indicator_Ioc_self T B t v)
 
-/-- **Definition 2.1 (`\label{Def.B-admi}`)**: Weiss $L^p$-admissibility of $(A, B)$:
+/-- **Definition 2.1**: Weiss $L^p$-admissibility of $(A, B)$:
 for all $t > 0$ and $v \in L^p(\mathbb{R}_+; Y)$, $\Phi_t^A v \in \mathrm{ran}(\mathrm{embed})$. -/
-def IsLpAdmissible (T : StronglyContinuousSemigroup X) (B : Y →L[ℝ] ExtrapolationSpace T)
+@[expose] def IsLpAdmissible (T : StronglyContinuousSemigroup X) (B : Y →L[ℝ] ExtrapolationSpace T)
     (p : ℝ≥0∞) : Prop :=
   ∀ t : ℝ, 0 < t → ∀ v : Lp Y p posRayMeasure,
     inputMap T B t v ∈ Set.range (ExtrapolationSpace.embed T)
@@ -901,7 +896,7 @@ def IsLpAdmissible (T : StronglyContinuousSemigroup X) (B : Y →L[ℝ] Extrapol
 theorem isLpAdmissible_def (T : StronglyContinuousSemigroup X) (B : Y →L[ℝ] ExtrapolationSpace T)
     (p : ℝ≥0∞) :
     IsLpAdmissible T B p = (∀ t : ℝ, 0 < t → ∀ v : Lp Y p posRayMeasure,
-      inputMap T B t v ∈ Set.range (ExtrapolationSpace.embed T)) := rfl
+      inputMap T B t v ∈ Set.range (ExtrapolationSpace.embed T)) := by rfl
 
 @[simp, grind =]
 theorem isLpAdmissible_iff (T : StronglyContinuousSemigroup X) (B : Y →L[ℝ] ExtrapolationSpace T)

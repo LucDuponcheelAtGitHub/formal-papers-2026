@@ -29,7 +29,7 @@ Formalizes the remainder of Section 3 and the main theorem of Inozemtsev and Kup
 2. **Main theorem and non-vacuity**: `diversity` and
    `diversity_nonvacuous_witness` on `EFamily (2 ^ 1000) 2`.
 3. **Literal source counterexamples**: `numDerangements_l134_literal_counterexample`
-   (`diversity.tex` L134) and `spreadtheorem_unguarded_counterexample` (`\label{spreadtheorem}`
+   (`diversity.tex:134`) and `spreadtheorem_unguarded_counterexample` (Theorem 7
    without `1 < rδ`) (standard Lean axioms).
 -/
 
@@ -931,7 +931,7 @@ end CaseThreeLt35
 
 section MainTheorem
 
-/-- **Frankl's diversity theorem for permutations** (`\label{diversity}`, `diversity.tex:147-150`):
+/-- **Frankl's diversity theorem for permutations** (Theorem 2, `diversity.tex:147-150`):
 for `2 ^ 1000 ≤ n`, `2 ≤ k ≤ n - 3`, and an intersecting family `ℱ ⊆ Equiv.Perm (Fin n)` with
 `permDiversity ℱ ≥ k! - (k - 1)!`, we have
 `#ℱ ≤ #(EFamily n k) = (n - 1)! - ∑ i < k, (k - 1).choose i * d_{n-1-i} + k! - (k - 1)!`.
@@ -1020,7 +1020,7 @@ theorem diversity_nonvacuous_witness :
 
 end MainTheorem
 
-/-! ### 3. Literal Source Counterexamples (`diversity.tex:134` and `\label{spreadtheorem}`) -/
+/-! ### 3. Literal Source Counterexamples (`diversity.tex:134` and Theorem 7) -/
 
 section LiteralCounterexamples
 

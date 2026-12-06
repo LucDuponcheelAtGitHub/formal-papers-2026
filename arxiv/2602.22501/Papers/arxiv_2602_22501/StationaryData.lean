@@ -43,7 +43,7 @@ consequences (`double_periodic_Kerr.tex:189-304, 405-415`).
   `even_horizon_reflection_params`, `equidistant_centers_of_center_reflections`,
   `alternating_spins_of_midpoint_even`, `equal_spins_of_center_shifted_odd`: algebraic and
   geometric consequences of reflection parities (`:294-315`).
-* `Papers.arxiv_2602_22501.periodicHorizons_two_witness`,
+* `Papers.arxiv_2602_22501.periodicHorizonsTwoWitness`,
   `periodicHorizons_two_witness_poles`: concrete non-degenerate $N = 2$ configuration
   (inhabited by the periodic double-Schwarzschild solution in `PeriodicTwoHorizon.lean`).
 
@@ -258,7 +258,7 @@ theorem cyclicCenter_natCast {N : ℕ} (ph : PeriodicHorizons N) (i : Fin N) :
 
 theorem cyclicMass_natCast {N : ℕ} (ph : PeriodicHorizons N) (i : Fin N) :
     cyclicMass ph (i : ℤ) = ph.m i := by
-  rw [cyclicMass, cyclicMod_natCast]
+  rw [cyclicMass, cyclicMod_natCast ph]
 
 theorem cyclicCenter_add_period {N : ℕ} (ph : PeriodicHorizons N) (k : ℤ) :
     cyclicCenter ph (k + N) = cyclicCenter ph k + ph.L := by
@@ -270,7 +270,7 @@ theorem cyclicCenter_add_period {N : ℕ} (ph : PeriodicHorizons N) (k : ℤ) :
 
 theorem cyclicMass_add_period {N : ℕ} (ph : PeriodicHorizons N) (k : ℤ) :
     cyclicMass ph (k + N) = cyclicMass ph k := by
-  rw [cyclicMass, cyclicMass, cyclicMod_add_period]
+  rw [cyclicMass, cyclicMass, cyclicMod_add_period ph]
 
 theorem cyclicCenter_strictMono {N : ℕ} (ph : PeriodicHorizons N) :
     StrictMono (fun k : ℤ ↦ cyclicCenter ph k) := by
@@ -389,7 +389,7 @@ def horizonArea (γH : ℝ → ℝ) (a b : ℝ) : ℝ :=
 theorem horizonArea_def (γH : ℝ → ℝ) (a b : ℝ) :
     horizonArea γH a b = 2 * Real.pi * ∫ z in a..b, Real.exp (γH z) := by rfl
 
-/-- **Definition 1** (`\label{definition_stat_data}`, `:225-251`, with repaired conformal factor
+/-- **Definition 1** (`:225-251`, with repaired conformal factor
 `wlpGamma` and repaired horizon boundary condition $\rho\,\partial_\rho\sigma \to -2$):
 periodic stationary and axisymmetric black hole data on $\mathbb{R}_{\ge 0} \times S^1_z$.
 Here `c : ℤ → ℝ` records the axis twist-potential constants on each axis component $\mathcal{A}_k$,
@@ -445,8 +445,9 @@ theorem isPeriodicStationaryAxisymmetric_def {N : ℕ} (ph : PeriodicHorizons N)
         Tendsto (fun ρ ↦ wlpGamma q σ (ρ, z)) (𝓝[>] 0) (𝓝 (γH i z))) ∧
       (∀ i : Fin N,
         IntervalIntegrable (fun z ↦ Real.exp (γH i z)) volume (southPole ph i) (northPole ph i) ∧
-        horizonArea (γH i) (southPole ph i) (northPole ph i) = A i) :=
-  Iff.rfl
+        horizonArea (γH i) (southPole ph i) (northPole ph i) = A i) := by
+  have _ := ph.L
+  exact Iff.rfl
 
 end Definition1
 
@@ -546,13 +547,7 @@ theorem IsZShiftedOddAt.partialRho {f : ℝ × ℝ → ℝ} {z₀ C : ℝ} (hf :
   rw [partialRho_def, partialRho_def]
   dsimp only
   rw [hfun]
-  by_cases hd : DifferentiableAt ℝ (fun r ↦ f (r, z₀ - δ)) ρ
-  · simp
-  · have hnd : ¬ DifferentiableAt ℝ (fun r ↦ 2 * C - f (r, z₀ - δ)) ρ := fun hsub ↦ by
-      have : (fun r ↦ f (r, z₀ - δ)) = fun r ↦ 2 * C - (2 * C - f (r, z₀ - δ)) := by
-        ext r; ring
-      exact hd (this ▸ (differentiableAt_const (2 * C)).sub hsub)
-    rw [deriv_zero_of_not_differentiableAt hd, deriv_zero_of_not_differentiableAt hnd, neg_zero]
+  exact deriv_const_sub (2 * C)
 
 theorem IsZShiftedOddAt.partialZ {f : ℝ × ℝ → ℝ} {z₀ C : ℝ} (hf : IsZShiftedOddAt f z₀ C) :
     IsZEvenAt (partialZ f) z₀ := by
@@ -573,14 +568,7 @@ theorem IsZShiftedOddAt.partialZ {f : ℝ × ℝ → ℝ} {z₀ C : ℝ} (hf : I
     linarith
   rw [partialZ_def, partialZ_def]
   dsimp only
-  rw [h1, h2, href]
-  by_cases hd : DifferentiableAt ℝ (fun z ↦ f (ρ, z₀ - δ - z)) 0
-  · simp
-  · have hnd : ¬ DifferentiableAt ℝ (fun z ↦ 2 * C - f (ρ, z₀ - δ - z)) 0 := fun hsub ↦ by
-      have : (fun z ↦ f (ρ, z₀ - δ - z)) = fun z ↦ 2 * C - (2 * C - f (ρ, z₀ - δ - z)) := by
-        ext z; ring
-      exact hd (this ▸ (differentiableAt_const (2 * C)).sub hsub)
-    rw [deriv_zero_of_not_differentiableAt hd, deriv_zero_of_not_differentiableAt hnd, neg_zero]
+  rw [h1, h2, href, deriv_const_sub]
 
 /-- **Erratum witness for `Definition 2` (`:286`, `:290`)**: the literal equations
 `f(z - z₀) = f(-z + z₀)` (respectively `-f(-z + z₀)`) test parity around `0` independently of
@@ -1166,16 +1154,10 @@ theorem even_horizon_reflection_params
           filter_upwards [eventually_gt_nhds hρ] with r hr
           exact hω_ref r z hr
         rw [hfun.deriv_eq]
-        by_cases hd : DifferentiableAt ℝ (fun r ↦ ω (r, z)) ρ
-        · simp
-        · have hnd : ¬ DifferentiableAt ℝ (fun r ↦ -ω (r, z) + 8 * totalAngularMomentum J) ρ :=
-            fun hadd ↦ by
-              have : (fun r ↦ ω (r, z)) =
-                  fun r ↦ -((-ω (r, z) + 8 * totalAngularMomentum J) -
-                    8 * totalAngularMomentum J) := by ext r; ring
-              exact hd (this ▸ (hadd.sub_const _).neg)
-          rw [deriv_zero_of_not_differentiableAt hd,
-            deriv_zero_of_not_differentiableAt hnd, neg_zero]
+        have hd : DifferentiableAt ℝ (fun r ↦ ω (r, z)) ρ :=
+          hω_cd.differentiableAt_fst isOpen_meridionalHalfPlane (by norm_num : (1 : WithTop ℕ∞) ≤ 2)
+            (show (ρ, z) ∈ meridionalHalfPlane from hρ)
+        simp [hd]
     have hωz_ref : ∀ ρ z : ℝ, 0 < ρ → partialZ ω (ρ, ph.L - z) = partialZ ω (ρ, z) :=
       fun ρ z hρ ↦ by
         rw [partialZ_def, partialZ_def]; dsimp only
@@ -1395,7 +1377,7 @@ section NonVacuity
 
 /-- Concrete non-degenerate $N = 2$ symmetric horizon configuration with period $L = 8$,
 centers $z_0 = -2, z_1 = 2$, and half-lengths $m_0 = m_1 = 1$. -/
-def periodicHorizons_two_witness : PeriodicHorizons 2 where
+def periodicHorizonsTwoWitness : PeriodicHorizons 2 where
   hn := by norm_num
   L := 8
   hL := by norm_num
@@ -1407,54 +1389,54 @@ def periodicHorizons_two_witness : PeriodicHorizons 2 where
   hwrap := by norm_num
 
 theorem periodicHorizons_two_witness_poles :
-    southPole periodicHorizons_two_witness 0 = -3 ∧
-    northPole periodicHorizons_two_witness 0 = -1 ∧
-    southPole periodicHorizons_two_witness 1 = 1 ∧
-    northPole periodicHorizons_two_witness 1 = 3 ∧
-    axisLeft periodicHorizons_two_witness 0 = -1 ∧
-    axisRight periodicHorizons_two_witness 0 = 1 := by
-  have h0 : axisRight periodicHorizons_two_witness 0 =
-      southPole periodicHorizons_two_witness ⟨1, by decide⟩ :=
-    axisRight_lt periodicHorizons_two_witness (by decide)
+    southPole periodicHorizonsTwoWitness 0 = -3 ∧
+    northPole periodicHorizonsTwoWitness 0 = -1 ∧
+    southPole periodicHorizonsTwoWitness 1 = 1 ∧
+    northPole periodicHorizonsTwoWitness 1 = 3 ∧
+    axisLeft periodicHorizonsTwoWitness 0 = -1 ∧
+    axisRight periodicHorizonsTwoWitness 0 = 1 := by
+  have h0 : axisRight periodicHorizonsTwoWitness 0 =
+      southPole periodicHorizonsTwoWitness ⟨1, by decide⟩ :=
+    axisRight_lt periodicHorizonsTwoWitness (by decide)
   rw [h0]
-  simp [periodicHorizons_two_witness, southPole_def, northPole_def, axisLeft_def]
+  simp [periodicHorizonsTwoWitness, southPole_def, northPole_def, axisLeft_def]
   norm_num
 
 @[simp]
-theorem periodicHorizons_two_witness_L : periodicHorizons_two_witness.L = 8 := by rfl
+theorem periodicHorizons_two_witness_L : periodicHorizonsTwoWitness.L = 8 := by rfl
 
 @[simp]
 theorem periodicHorizons_two_witness_m (i : Fin 2) :
-    periodicHorizons_two_witness.m i = 1 := by
+    periodicHorizonsTwoWitness.m i = 1 := by
   fin_cases i <;> rfl
 
 @[simp]
 theorem periodicHorizons_two_witness_zc_zero :
-    periodicHorizons_two_witness.zc 0 = -2 := by rfl
+    periodicHorizonsTwoWitness.zc 0 = -2 := by rfl
 
 @[simp]
 theorem periodicHorizons_two_witness_zc_one :
-    periodicHorizons_two_witness.zc 1 = 2 := by rfl
+    periodicHorizonsTwoWitness.zc 1 = 2 := by rfl
 
 theorem cyclicMod_periodicHorizons_two_witness_even {k : ℤ} (hk : k % 2 = 0) :
-    cyclicMod periodicHorizons_two_witness k = 0 := by
+    cyclicMod periodicHorizonsTwoWitness k = 0 := by
   ext; simp [cyclicMod, hk]
 
 theorem cyclicMod_periodicHorizons_two_witness_odd {k : ℤ} (hk : k % 2 = 1) :
-    cyclicMod periodicHorizons_two_witness k = 1 := by
+    cyclicMod periodicHorizonsTwoWitness k = 1 := by
   ext; simp [cyclicMod, hk]
 
 theorem cyclicMass_periodicHorizons_two_witness (k : ℤ) :
-    cyclicMass periodicHorizons_two_witness k = 1 := by
+    cyclicMass periodicHorizonsTwoWitness k = 1 := by
   rw [cyclicMass_def, periodicHorizons_two_witness_m]
 
 theorem cyclicCenter_periodicHorizons_two_witness_even {k : ℤ} (hk : k % 2 = 0) :
-    cyclicCenter periodicHorizons_two_witness k = -2 + ((k / 2 : ℤ) : ℝ) * 8 := by
+    cyclicCenter periodicHorizonsTwoWitness k = -2 + ((k / 2 : ℤ) : ℝ) * 8 := by
   rw [cyclicCenter_def, cyclicMod_periodicHorizons_two_witness_even hk]
   simp
 
 theorem cyclicCenter_periodicHorizons_two_witness_odd {k : ℤ} (hk : k % 2 = 1) :
-    cyclicCenter periodicHorizons_two_witness k = 2 + ((k / 2 : ℤ) : ℝ) * 8 := by
+    cyclicCenter periodicHorizonsTwoWitness k = 2 + ((k / 2 : ℤ) : ℝ) * 8 := by
   rw [cyclicCenter_def, cyclicMod_periodicHorizons_two_witness_odd hk]
   simp
 

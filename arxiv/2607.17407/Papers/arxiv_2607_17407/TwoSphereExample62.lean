@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Two-Sphere Example 6.2 and Section 6 `P_φ` Formalization Note
 
 This module formalizes Section 6 Example 6.2 (`ReebCosy.tex`, lines 1479–1524, `arXiv:2607.17407v2`)
-on `(U_S2, g_S2)`, together with trace first integrals, the Killing vector field `J₁`
+on `(uS2, gS2)`, together with trace first integrals, the Killing vector field `J₁`
 identities, functional independence on an
 open dense locus, and the counterexample for the missing `sin² θ` factor in the degree-0 term of
 `P_φ` at lines 1463 and 1489.
@@ -40,7 +40,7 @@ open scoped ContDiff Manifold Topology
 
 local notation "I_S2" => 𝓘(ℝ, ℝ × ℝ)
 local notation "F_S2" => (ℝ × ℝ) →L[ℝ] ℝ
-local notation "T*U_S2" => CotangentBundle 𝓘(ℝ, ℝ × ℝ) U_S2
+local notation "T*U_S2" => CotangentBundle 𝓘(ℝ, ℝ × ℝ) uS2
 local notation "I_cotS2" => ModelWithCorners.prod 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, (ℝ × ℝ) →L[ℝ] ℝ)
 
 /-! ### Example 6.2: `V(θ, φ) = sin² φ + cos² θ cos² φ = 1 - sin² θ cos² φ` -/
@@ -48,43 +48,43 @@ local notation "I_cotS2" => ModelWithCorners.prod 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ
 section Example62
 
 /-- Potential `V(θ, φ) = sin² φ + cos² θ cos² φ` of Example 6.2. -/
-def ex62Potential : C^∞⟮I_S2, U_S2; ℝ⟯ :=
+def ex62Potential : C^∞⟮I_S2, uS2; ℝ⟯ :=
   ⟨fun q ↦ Real.sin q.1.2 ^ 2 + Real.cos q.1.1 ^ 2 * Real.cos q.1.2 ^ 2,
     (contMDiff_sin_φ.pow 2).add ((contMDiff_cos_θ.pow 2).mul (contMDiff_cos_φ.pow 2))⟩
-theorem ex62Potential_def : (⇑ex62Potential : U_S2 → ℝ) =
+theorem ex62Potential_def : (⇑ex62Potential : uS2 → ℝ) =
     fun q ↦ Real.sin q.1.2 ^ 2 + Real.cos q.1.1 ^ 2 * Real.cos q.1.2 ^ 2 := by rfl
-@[simp] theorem ex62Potential_apply (q : U_S2) :
+@[simp] theorem ex62Potential_apply (q : uS2) :
     ex62Potential q = Real.sin q.1.2 ^ 2 + Real.cos q.1.1 ^ 2 * Real.cos q.1.2 ^ 2 := by rfl
 
 /-- Equivalent representation `V(θ, φ) = 1 - sin² θ cos² φ` of `ex62Potential`. -/
-theorem ex62Potential_eq_one_sub (q : U_S2) :
+theorem ex62Potential_eq_one_sub (q : uS2) :
     ex62Potential q = 1 - Real.sin q.1.1 ^ 2 * Real.cos q.1.2 ^ 2 := by
   rw [ex62Potential_apply]; nlinarith [Real.sin_sq_add_cos_sq q.1.1, Real.sin_sq_add_cos_sq q.1.2]
 
 /-- Tensor coefficient `A₁(θ, φ) = a₁ + a₃ (3 cos² θ cos² φ + sin² φ)` of Example 6.2. -/
-def ex62A1 (a₁ a₃ : ℝ) : C^∞⟮I_S2, U_S2; ℝ⟯ :=
+def ex62A1 (a₁ a₃ : ℝ) : C^∞⟮I_S2, uS2; ℝ⟯ :=
   ⟨fun q ↦ a₁ + a₃ * (3 * Real.cos q.1.1 ^ 2 * Real.cos q.1.2 ^ 2 + Real.sin q.1.2 ^ 2),
     contMDiff_const.add (contMDiff_const.mul
       (((contMDiff_const.mul (contMDiff_cos_θ.pow 2)).mul (contMDiff_cos_φ.pow 2)).add
         (contMDiff_sin_φ.pow 2)))⟩
-theorem ex62A1_def (a₁ a₃ : ℝ) : (⇑(ex62A1 a₁ a₃) : U_S2 → ℝ) =
+theorem ex62A1_def (a₁ a₃ : ℝ) : (⇑(ex62A1 a₁ a₃) : uS2 → ℝ) =
     fun q ↦ a₁ + a₃ * (3 * Real.cos q.1.1 ^ 2 * Real.cos q.1.2 ^ 2 + Real.sin q.1.2 ^ 2) := by rfl
-@[simp] theorem ex62A1_apply (a₁ a₃ : ℝ) (q : U_S2) : ex62A1 a₁ a₃ q =
+@[simp] theorem ex62A1_apply (a₁ a₃ : ℝ) (q : uS2) : ex62A1 a₁ a₃ q =
     a₁ + a₃ * (3 * Real.cos q.1.1 ^ 2 * Real.cos q.1.2 ^ 2 + Real.sin q.1.2 ^ 2) := by rfl
 
 /-- Tensor coefficient `B₁(θ, φ) = -2 a₃ cot θ sin φ cos φ` of Example 6.2. -/
-def ex62B1 (a₃ : ℝ) : C^∞⟮I_S2, U_S2; ℝ⟯ :=
+def ex62B1 (a₃ : ℝ) : C^∞⟮I_S2, uS2; ℝ⟯ :=
   ⟨fun q ↦ -2 * a₃ * (Real.cos q.1.1 / Real.sin q.1.1) * Real.sin q.1.2 * Real.cos q.1.2,
     ((contMDiff_const.mul (contMDiff_cos_θ.div₀ contMDiff_sin_θ sin_ne_zero_of_mem_U_S2)).mul
       contMDiff_sin_φ).mul contMDiff_cos_φ⟩
-theorem ex62B1_def (a₃ : ℝ) : (⇑(ex62B1 a₃) : U_S2 → ℝ) = fun q ↦
+theorem ex62B1_def (a₃ : ℝ) : (⇑(ex62B1 a₃) : uS2 → ℝ) = fun q ↦
     -2 * a₃ * (Real.cos q.1.1 / Real.sin q.1.1) * Real.sin q.1.2 * Real.cos q.1.2 := by rfl
-@[simp] theorem ex62B1_apply (a₃ : ℝ) (q : U_S2) : ex62B1 a₃ q =
+@[simp] theorem ex62B1_apply (a₃ : ℝ) (q : uS2) : ex62B1 a₃ q =
     -2 * a₃ * (Real.cos q.1.1 / Real.sin q.1.1) * Real.sin q.1.2 * Real.cos q.1.2 := by rfl
 
 /-- Tensor coefficient `C₁(θ, φ) = a₁ csc² θ + a₃ csc² θ (3 sin² φ + cos² θ cos² φ)` of
 Example 6.2. -/
-def ex62C1 (a₁ a₃ : ℝ) : C^∞⟮I_S2, U_S2; ℝ⟯ :=
+def ex62C1 (a₁ a₃ : ℝ) : C^∞⟮I_S2, uS2; ℝ⟯ :=
   ⟨fun q ↦ a₁ / Real.sin q.1.1 ^ 2 +
       a₃ / Real.sin q.1.1 ^ 2 * (3 * Real.sin q.1.2 ^ 2 + Real.cos q.1.1 ^ 2 * Real.cos q.1.2 ^ 2),
     (contMDiff_const.div₀ (contMDiff_sin_θ.pow 2)
@@ -93,14 +93,14 @@ def ex62C1 (a₁ a₃ : ℝ) : C^∞⟮I_S2, U_S2; ℝ⟯ :=
           fun q ↦ pow_ne_zero 2 (sin_ne_zero_of_mem_U_S2 q)).mul
         ((contMDiff_const.mul (contMDiff_sin_φ.pow 2)).add
           ((contMDiff_cos_θ.pow 2).mul (contMDiff_cos_φ.pow 2))))⟩
-theorem ex62C1_def (a₁ a₃ : ℝ) : (⇑(ex62C1 a₁ a₃) : U_S2 → ℝ) = fun q ↦
+theorem ex62C1_def (a₁ a₃ : ℝ) : (⇑(ex62C1 a₁ a₃) : uS2 → ℝ) = fun q ↦
     a₁ / Real.sin q.1.1 ^ 2 + a₃ / Real.sin q.1.1 ^ 2 *
       (3 * Real.sin q.1.2 ^ 2 + Real.cos q.1.1 ^ 2 * Real.cos q.1.2 ^ 2) := by rfl
-@[simp] theorem ex62C1_apply (a₁ a₃ : ℝ) (q : U_S2) : ex62C1 a₁ a₃ q =
+@[simp] theorem ex62C1_apply (a₁ a₃ : ℝ) (q : uS2) : ex62C1 a₁ a₃ q =
     a₁ / Real.sin q.1.1 ^ 2 + a₃ / Real.sin q.1.1 ^ 2 *
       (3 * Real.sin q.1.2 ^ 2 + Real.cos q.1.1 ^ 2 * Real.cos q.1.2 ^ 2) := by rfl
 
-private theorem partials_ex62Potential (q : U_S2) :
+private theorem partials_ex62Potential (q : uS2) :
     partialTheta ex62Potential q = -2 * Real.sin q.1.1 * Real.cos q.1.1 * Real.cos q.1.2 ^ 2 ∧
       partialPhi ex62Potential q = 2 * Real.sin q.1.1 ^ 2 * Real.sin q.1.2 * Real.cos q.1.2 := by
   have h := partials_of_hasFDerivAt ex62Potential_eq_one_sub ((hasFDerivAt_const (1 : ℝ) q.1).sub
@@ -109,7 +109,7 @@ private theorem partials_ex62Potential (q : U_S2) :
     ContinuousLinearMap.coe_snd', smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat] at h
   exact ⟨by rw [h.1]; ring, by rw [h.2]; ring⟩
 
-private theorem partials_ex62A1 (a₁ a₃ : ℝ) (q : U_S2) :
+private theorem partials_ex62A1 (a₁ a₃ : ℝ) (q : uS2) :
     partialTheta (ex62A1 a₁ a₃) q =
         -6 * a₃ * Real.sin q.1.1 * Real.cos q.1.1 * Real.cos q.1.2 ^ 2 ∧
       partialPhi (ex62A1 a₁ a₃) q =
@@ -121,7 +121,7 @@ private theorem partials_ex62A1 (a₁ a₃ : ℝ) (q : U_S2) :
     ContinuousLinearMap.coe_snd', smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat] at h
   exact ⟨by rw [h.1]; ring, by rw [h.2]; ring⟩
 
-private theorem partials_ex62B1 (a₃ : ℝ) (q : U_S2) :
+private theorem partials_ex62B1 (a₃ : ℝ) (q : uS2) :
     partialTheta (ex62B1 a₃) q =
         2 * a₃ * (Real.sin q.1.1 ^ 2)⁻¹ * Real.sin q.1.2 * Real.cos q.1.2 ∧
       partialPhi (ex62B1 a₃) q = -2 * a₃ * (Real.cos q.1.1 / Real.sin q.1.1) *
@@ -133,7 +133,7 @@ private theorem partials_ex62B1 (a₃ : ℝ) (q : U_S2) :
     ContinuousLinearMap.coe_snd', smul_eq_mul] at h
   exact ⟨by rw [h.1]; ring, by rw [h.2]; ring⟩
 
-private theorem partials_ex62C1 (a₁ a₃ : ℝ) (q : U_S2) :
+private theorem partials_ex62C1 (a₁ a₃ : ℝ) (q : uS2) :
     partialTheta (ex62C1 a₁ a₃) q = -2 * a₁ * Real.cos q.1.1 / Real.sin q.1.1 ^ 3 +
         a₃ * (-2 * Real.cos q.1.1 / Real.sin q.1.1 ^ 3 *
           (3 * Real.sin q.1.2 ^ 2 + Real.cos q.1.1 ^ 2 * Real.cos q.1.2 ^ 2) -
@@ -152,7 +152,7 @@ private theorem partials_ex62C1 (a₁ a₃ : ℝ) (q : U_S2) :
 
 /-- Obstruction identity `R_{T₁} = i_{dV} T₃` for Example 6.2. -/
 theorem foulingObstruction_ex62 (a₁ a₃ : ℝ) :
-    foulingObstruction g_S2 (sphereSymmTensor1 (ex62A1 a₁ a₃) (ex62B1 a₃) (ex62C1 a₁ a₃)) =
+    foulingObstruction gS2 (sphereSymmTensor1 (ex62A1 a₁ a₃) (ex62B1 a₃) (ex62C1 a₁ a₃)) =
       contractFirst (mextDerivₗ I_S2 0 (SmoothForm.ofFunction ex62Potential)) (sphereT3 a₃) := by
   rw [foulingObstruction_sphereSymmTensor1_eq_contractFirst_sphereT3_iff]; intro q
   have hsin := sin_ne_zero_of_mem_U_S2 q
@@ -164,20 +164,20 @@ theorem foulingObstruction_ex62 (a₁ a₃ : ℝ) :
 
 /-- Closedness condition `d(♭(i_{dV} T₁)) = 0` for Example 6.2. -/
 theorem isClosed_flat_contractFirst_ex62 (a₁ a₃ : ℝ) :
-    (flatTensorOne g_S2 (contractFirst (mextDerivₗ I_S2 0 (SmoothForm.ofFunction ex62Potential))
+    (flatTensorOne gS2 (contractFirst (mextDerivₗ I_S2 0 (SmoothForm.ofFunction ex62Potential))
       (sphereSymmTensor1 (ex62A1 a₁ a₃) (ex62B1 a₃) (ex62C1 a₁ a₃)))).IsClosed := by
   rw [isClosed_flat_contractFirst_sphereSymmTensor1_iff]; intro q
   let V₀ : ℝ × ℝ → ℝ := fun p ↦ 1 - Real.sin p.1 ^ 2 * Real.cos p.2 ^ 2
   have hC := (hasFDerivAt_const a₁ q.1).add (((hasFDerivAt_const (1 : ℝ) q.1).sub
     (((hasFDerivAt_sin_fst q.1).pow 2).mul ((hasFDerivAt_cos_snd q.1).pow 2))).const_mul (3 * a₃))
-  have hfn1 : ∀ y : U_S2, ex62B1 a₃ y * partialTheta ex62Potential y +
+  have hfn1 : ∀ y : uS2, ex62B1 a₃ y * partialTheta ex62Potential y +
       ex62C1 a₁ a₃ y * partialPhi ex62Potential y =
       (a₁ + 3 * a₃ * V₀ y.1) * (2 * Real.sin y.1.2 * Real.cos y.1.2) := fun y ↦ by
     have hs := sin_ne_zero_of_mem_U_S2 y; obtain ⟨hVθ, hVφ⟩ := partials_ex62Potential y
     simp only [V₀, ex62B1_apply, ex62C1_apply, hVθ, hVφ]; field_simp [hs]
     rw [eq_sub_of_add_eq' (Real.sin_sq_add_cos_sq y.1.1),
       eq_sub_of_add_eq' (Real.sin_sq_add_cos_sq y.1.2)]; ring
-  have hfn2 : ∀ y : U_S2, ex62A1 a₁ a₃ y * partialTheta ex62Potential y +
+  have hfn2 : ∀ y : uS2, ex62A1 a₁ a₃ y * partialTheta ex62Potential y +
       ex62B1 a₃ y * partialPhi ex62Potential y =
       (a₁ + 3 * a₃ * V₀ y.1) * (-2 * Real.sin y.1.1 * Real.cos y.1.1 * Real.cos y.1.2 ^ 2) :=
     fun y ↦ by
@@ -196,17 +196,17 @@ theorem isClosed_flat_contractFirst_ex62 (a₁ a₃ : ℝ) :
     nsmul_eq_mul, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]; ring
 
 /-- Polynomial degree-3 bundle map of Example 6.2. -/
-def ex62Map (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ⟯) (a₁ a₃ : ℝ) : BundleMapOverId I_S2 U_S2 :=
-  bundleMapOfTensor g_S2 (ofVectorField (sharpOneForm g_S2 (A₀ • dθ + B₀ • dφ))) +
-    bundleMapOfTensor g_S2 (sphereSymmTensor1 (ex62A1 a₁ a₃) (ex62B1 a₃) (ex62C1 a₁ a₃)) +
-    bundleMapOfTensor g_S2 (sphereT3 a₃)
-theorem ex62Map_def (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ⟯) (a₁ a₃ : ℝ) : ex62Map A₀ B₀ a₁ a₃ =
-    bundleMapOfTensor g_S2 (ofVectorField (sharpOneForm g_S2 (A₀ • dθ + B₀ • dφ))) +
-      bundleMapOfTensor g_S2 (sphereSymmTensor1 (ex62A1 a₁ a₃) (ex62B1 a₃) (ex62C1 a₁ a₃)) +
-      bundleMapOfTensor g_S2 (sphereT3 a₃) := by rfl
+def ex62Map (A₀ B₀ : C^∞⟮I_S2, uS2; ℝ⟯) (a₁ a₃ : ℝ) : BundleMapOverId I_S2 uS2 :=
+  bundleMapOfTensor gS2 (ofVectorField (sharpOneForm gS2 (A₀ • dθ + B₀ • dφ))) +
+    bundleMapOfTensor gS2 (sphereSymmTensor1 (ex62A1 a₁ a₃) (ex62B1 a₃) (ex62C1 a₁ a₃)) +
+    bundleMapOfTensor gS2 (sphereT3 a₃)
+theorem ex62Map_def (A₀ B₀ : C^∞⟮I_S2, uS2; ℝ⟯) (a₁ a₃ : ℝ) : ex62Map A₀ B₀ a₁ a₃ =
+    bundleMapOfTensor gS2 (ofVectorField (sharpOneForm gS2 (A₀ • dθ + B₀ • dφ))) +
+      bundleMapOfTensor gS2 (sphereSymmTensor1 (ex62A1 a₁ a₃) (ex62B1 a₃) (ex62C1 a₁ a₃)) +
+      bundleMapOfTensor gS2 (sphereT3 a₃) := by rfl
 
 /-- Coordinate formulas `(P_θ, P_φ)` for `ex62Map A₀ B₀ a₁ a₃`. -/
-theorem ex62Map_coord (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ⟯) (a₁ a₃ : ℝ) (α : T*U_S2) :
+theorem ex62Map_coord (A₀ B₀ : C^∞⟮I_S2, uS2; ℝ⟯) (a₁ a₃ : ℝ) (α : T*U_S2) :
     (ex62Map A₀ B₀ a₁ a₃ α).proj = α.proj ∧
       pθ (ex62Map A₀ B₀ a₁ a₃ α) = A₀ α.proj +
         (a₁ + a₃ * (3 * Real.cos α.proj.1.1 ^ 2 * Real.cos α.proj.1.2 ^ 2 +
@@ -226,33 +226,33 @@ theorem ex62Map_coord (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ⟯) (a₁ a₃ : ℝ)
     h.2.2.trans (by simp only [ex62B1_apply, ex62C1_apply]; field_simp [hsin]; ring)⟩
 
 /-- Characterization of when `ex62Map A₀ B₀ a₁ a₃` is a fouling map for Example 6.2. -/
-theorem isFoulingMap_ex62Map_iff (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ⟯) (a₁ a₃ : ℝ) :
-    IsFoulingMap (mechanicalHamiltonian g_S2 ex62Potential) (ex62Map A₀ B₀ a₁ a₃) ↔
-      ∀ q : U_S2, partialTheta B₀ q - partialPhi A₀ q = 0 := by
+theorem isFoulingMap_ex62Map_iff (A₀ B₀ : C^∞⟮I_S2, uS2; ℝ⟯) (a₁ a₃ : ℝ) :
+    IsFoulingMap (mechanicalHamiltonian gS2 ex62Potential) (ex62Map A₀ B₀ a₁ a₃) ↔
+      ∀ q : uS2, partialTheta B₀ q - partialPhi A₀ q = 0 := by
   rw [ex62Map_def, isFoulingMap_S2_deg3_sharp_iff]
   exact ⟨fun ⟨h, _, _⟩ ↦ h,
     fun h ↦ ⟨h, foulingObstruction_ex62 a₁ a₃, isClosed_flat_contractFirst_ex62 a₁ a₃⟩⟩
 
 /-- Closed-form reformulation of the fouling condition for `ex62Map`. -/
-theorem isFoulingMap_ex62Map_iff_isClosed (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ⟯) (a₁ a₃ : ℝ) :
-    IsFoulingMap (mechanicalHamiltonian g_S2 ex62Potential) (ex62Map A₀ B₀ a₁ a₃) ↔
+theorem isFoulingMap_ex62Map_iff_isClosed (A₀ B₀ : C^∞⟮I_S2, uS2; ℝ⟯) (a₁ a₃ : ℝ) :
+    IsFoulingMap (mechanicalHamiltonian gS2 ex62Potential) (ex62Map A₀ B₀ a₁ a₃) ↔
       (A₀ • dθ + B₀ • dφ).IsClosed :=
   (isFoulingMap_ex62Map_iff A₀ B₀ a₁ a₃).trans (isClosed_dθ_dφ_iff A₀ B₀).symm
 
 /-- Polynomial degree-3 bundle map `Ψ_{A₀ ∂_θ + B₀ ∂_φ} + Ψ_{T₁} + Ψ_{T₃}` of Example 6.2
-(vector-field `T₀` with `P_φ = sin² θ B₀ + ...`, satisfying the `\label{T0S}` fouling condition
+(vector-field `T₀` with `P_φ = sin² θ B₀ + ...`, satisfying the Eq. (6.7) fouling condition
 at `ReebCosy.tex` v2, line 1493). -/
-def ex62VecMap (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ⟯) (a₁ a₃ : ℝ) : BundleMapOverId I_S2 U_S2 :=
-  bundleMapOfTensor g_S2 (ofVectorField (A₀ • dθ_vf + B₀ • dφ_vf)) +
-    bundleMapOfTensor g_S2 (sphereSymmTensor1 (ex62A1 a₁ a₃) (ex62B1 a₃) (ex62C1 a₁ a₃)) +
-    bundleMapOfTensor g_S2 (sphereT3 a₃)
-theorem ex62VecMap_def (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ⟯) (a₁ a₃ : ℝ) : ex62VecMap A₀ B₀ a₁ a₃ =
-    bundleMapOfTensor g_S2 (ofVectorField (A₀ • dθ_vf + B₀ • dφ_vf)) +
-      bundleMapOfTensor g_S2 (sphereSymmTensor1 (ex62A1 a₁ a₃) (ex62B1 a₃) (ex62C1 a₁ a₃)) +
-      bundleMapOfTensor g_S2 (sphereT3 a₃) := by rfl
+def ex62VecMap (A₀ B₀ : C^∞⟮I_S2, uS2; ℝ⟯) (a₁ a₃ : ℝ) : BundleMapOverId I_S2 uS2 :=
+  bundleMapOfTensor gS2 (ofVectorField (A₀ • dθVf + B₀ • dφVf)) +
+    bundleMapOfTensor gS2 (sphereSymmTensor1 (ex62A1 a₁ a₃) (ex62B1 a₃) (ex62C1 a₁ a₃)) +
+    bundleMapOfTensor gS2 (sphereT3 a₃)
+theorem ex62VecMap_def (A₀ B₀ : C^∞⟮I_S2, uS2; ℝ⟯) (a₁ a₃ : ℝ) : ex62VecMap A₀ B₀ a₁ a₃ =
+    bundleMapOfTensor gS2 (ofVectorField (A₀ • dθVf + B₀ • dφVf)) +
+      bundleMapOfTensor gS2 (sphereSymmTensor1 (ex62A1 a₁ a₃) (ex62B1 a₃) (ex62C1 a₁ a₃)) +
+      bundleMapOfTensor gS2 (sphereT3 a₃) := by rfl
 
 /-- Coordinate formulas `(P_θ, P_φ)` for `ex62VecMap A₀ B₀ a₁ a₃`. -/
-theorem ex62VecMap_coord (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ⟯) (a₁ a₃ : ℝ) (α : T*U_S2) :
+theorem ex62VecMap_coord (A₀ B₀ : C^∞⟮I_S2, uS2; ℝ⟯) (a₁ a₃ : ℝ) (α : T*U_S2) :
     (ex62VecMap A₀ B₀ a₁ a₃ α).proj = α.proj ∧
       pθ (ex62VecMap A₀ B₀ a₁ a₃ α) = A₀ α.proj +
         (a₁ + a₃ * (3 * Real.cos α.proj.1.1 ^ 2 * Real.cos α.proj.1.2 ^ 2 +
@@ -272,9 +272,9 @@ theorem ex62VecMap_coord (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ⟯) (a₁ a₃ : �
     h.2.2.trans (by simp only [ex62B1_apply, ex62C1_apply]; field_simp [hsin]; ring)⟩
 
 /-- Fouling characterization for `ex62VecMap A₀ B₀ a₁ a₃` (`ReebCosy.tex` v2, line 1493). -/
-theorem isFoulingMap_ex62VecMap_iff (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ⟯) (a₁ a₃ : ℝ) :
-    IsFoulingMap (mechanicalHamiltonian g_S2 ex62Potential) (ex62VecMap A₀ B₀ a₁ a₃) ↔
-      ∀ q : U_S2, partialPhi A₀ q - Real.sin q.1.1 ^ 2 * partialTheta B₀ q -
+theorem isFoulingMap_ex62VecMap_iff (A₀ B₀ : C^∞⟮I_S2, uS2; ℝ⟯) (a₁ a₃ : ℝ) :
+    IsFoulingMap (mechanicalHamiltonian gS2 ex62Potential) (ex62VecMap A₀ B₀ a₁ a₃) ↔
+      ∀ q : uS2, partialPhi A₀ q - Real.sin q.1.1 ^ 2 * partialTheta B₀ q -
         Real.sin (2 * q.1.1) * B₀ q = 0 := by
   rw [ex62VecMap_def, isFoulingMap_S2_deg3_vec_iff]
   exact ⟨fun ⟨h, _, _⟩ ↦ h,
@@ -301,25 +301,25 @@ theorem ex62I2_def : ex62I2 = fun α ↦
 /-- Linear trace invariant `f₁ = 4 (a₁ + 2 a₃ H)` for Example 6.2
 (`ReebCosy.tex` v2, line 1497). -/
 def ex62F1 (a₁ a₃ : ℝ) (α : T*U_S2) : ℝ :=
-  4 * a₁ + 8 * a₃ * mechanicalHamiltonian g_S2 ex62Potential α
+  4 * a₁ + 8 * a₃ * mechanicalHamiltonian gS2 ex62Potential α
 theorem ex62F1_def (a₁ a₃ : ℝ) :
-    ex62F1 a₁ a₃ = fun α ↦ 4 * a₁ + 8 * a₃ * mechanicalHamiltonian g_S2 ex62Potential α := by rfl
+    ex62F1 a₁ a₃ = fun α ↦ 4 * a₁ + 8 * a₃ * mechanicalHamiltonian gS2 ex62Potential α := by rfl
 @[simp] theorem ex62F1_apply (a₁ a₃ : ℝ) (α : T*U_S2) :
-    ex62F1 a₁ a₃ α = 4 * a₁ + 8 * a₃ * mechanicalHamiltonian g_S2 ex62Potential α := by rfl
+    ex62F1 a₁ a₃ α = 4 * a₁ + 8 * a₃ * mechanicalHamiltonian gS2 ex62Potential α := by rfl
 
 /-- Quadratic trace invariant `f₂ = (1/4) f₁² + 4 a₃² (D² + E²)` for Example 6.2
 (`ReebCosy.tex` v2, line 1501). -/
 def ex62F2 (a₁ a₃ : ℝ) (α : T*U_S2) : ℝ :=
-  4 * (a₁ + 2 * a₃ * mechanicalHamiltonian g_S2 ex62Potential α) ^ 2 + 4 * a₃ ^ 2 * ex62I2 α
+  4 * (a₁ + 2 * a₃ * mechanicalHamiltonian gS2 ex62Potential α) ^ 2 + 4 * a₃ ^ 2 * ex62I2 α
 theorem ex62F2_def (a₁ a₃ : ℝ) : ex62F2 a₁ a₃ = fun α ↦
-    4 * (a₁ + 2 * a₃ * mechanicalHamiltonian g_S2 ex62Potential α) ^ 2 +
+    4 * (a₁ + 2 * a₃ * mechanicalHamiltonian gS2 ex62Potential α) ^ 2 +
       4 * a₃ ^ 2 * ex62I2 α := by rfl
 @[simp] theorem ex62F2_apply (a₁ a₃ : ℝ) (α : T*U_S2) : ex62F2 a₁ a₃ α =
-    4 * (a₁ + 2 * a₃ * mechanicalHamiltonian g_S2 ex62Potential α) ^ 2 +
+    4 * (a₁ + 2 * a₃ * mechanicalHamiltonian gS2 ex62Potential α) ^ 2 +
       4 * a₃ ^ 2 * ex62I2 α := by rfl
 
 /-- Trace formula `\mathrm{Tr}(L_Ψ) = 4 a₁ + 8 a₃ H` for `ex62Map A₀ B₀ a₁ a₃`. -/
-theorem trace_foulingOperator_ex62Map (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ⟯) (a₁ a₃ : ℝ) (α : T*U_S2) :
+theorem trace_foulingOperator_ex62Map (A₀ B₀ : C^∞⟮I_S2, uS2; ℝ⟯) (a₁ a₃ : ℝ) (α : T*U_S2) :
     traceCotangentEnd (foulingOperator (ex62Map A₀ B₀ a₁ a₃)) α = ex62F1 a₁ a₃ α := by
   have h := (deg3_sharp_traces A₀ B₀ (ex62A1 a₁ a₃) (ex62B1 a₃) (ex62C1 a₁ a₃) a₃ α).1
   have hsin := sin_ne_zero_of_mem_U_S2 α.proj; rw [← ex62Map_def] at h
@@ -328,7 +328,7 @@ theorem trace_foulingOperator_ex62Map (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ⟯) (
 
 /-- Quadratic trace formula `\mathrm{Tr}(L_Ψ²) = (1/4) f₁² + 4 a₃² (D² + E²)` for
 `ex62Map A₀ B₀ a₁ a₃`. -/
-theorem trace_foulingOperator_sq_ex62Map (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ⟯) (a₁ a₃ : ℝ)
+theorem trace_foulingOperator_sq_ex62Map (A₀ B₀ : C^∞⟮I_S2, uS2; ℝ⟯) (a₁ a₃ : ℝ)
     (α : T*U_S2) :
     traceCotangentEnd (cotangentEndPow (foulingOperator (ex62Map A₀ B₀ a₁ a₃)) 2) α =
       ex62F2 a₁ a₃ α := by
@@ -338,7 +338,7 @@ theorem trace_foulingOperator_sq_ex62Map (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ⟯
   simp only [ex62A1_apply, ex62B1_apply, ex62C1_apply]; field_simp [hsin]; ring
 
 /-- Trace formula `\mathrm{Tr}(L_Ψ) = 4 a₁ + 8 a₃ H` for `ex62VecMap A₀ B₀ a₁ a₃`. -/
-theorem trace_foulingOperator_ex62VecMap (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ⟯) (a₁ a₃ : ℝ)
+theorem trace_foulingOperator_ex62VecMap (A₀ B₀ : C^∞⟮I_S2, uS2; ℝ⟯) (a₁ a₃ : ℝ)
     (α : T*U_S2) :
     traceCotangentEnd (foulingOperator (ex62VecMap A₀ B₀ a₁ a₃)) α = ex62F1 a₁ a₃ α := by
   have h := (deg3_vec_traces A₀ B₀ (ex62A1 a₁ a₃) (ex62B1 a₃) (ex62C1 a₁ a₃) a₃ α).1
@@ -348,7 +348,7 @@ theorem trace_foulingOperator_ex62VecMap (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ⟯
 
 /-- Quadratic trace formula `\mathrm{Tr}(L_Ψ²) = (1/4) f₁² + 4 a₃² (D² + E²)` for
 `ex62VecMap A₀ B₀ a₁ a₃`. -/
-theorem trace_foulingOperator_sq_ex62VecMap (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ⟯) (a₁ a₃ : ℝ)
+theorem trace_foulingOperator_sq_ex62VecMap (A₀ B₀ : C^∞⟮I_S2, uS2; ℝ⟯) (a₁ a₃ : ℝ)
     (α : T*U_S2) :
     traceCotangentEnd (cotangentEndPow (foulingOperator (ex62VecMap A₀ B₀ a₁ a₃)) 2) α =
       ex62F2 a₁ a₃ α := by
@@ -359,24 +359,24 @@ theorem trace_foulingOperator_sq_ex62VecMap (A₀ B₀ : C^∞⟮I_S2, U_S2; ℝ
 
 /-- Killing vector field `J₁ = -(sin φ ∂_θ + cot θ cos φ ∂_φ)` generating rotations about the
 `x₁`-axis (`ReebCosy.tex` v2, line 1509). -/
-def ex62J1 : Cₛ^∞⟮I_S2; ℝ × ℝ, (TangentSpace I_S2 : U_S2 → Type _)⟯ :=
-  let cθ : C^∞⟮I_S2, U_S2; ℝ⟯ := ⟨fun q ↦ -Real.sin q.1.2, contMDiff_sin_φ.neg⟩
-  let cφ : C^∞⟮I_S2, U_S2; ℝ⟯ :=
+def ex62J1 : Cₛ^∞⟮I_S2; ℝ × ℝ, (TangentSpace I_S2 : uS2 → Type _)⟯ :=
+  let cθ : C^∞⟮I_S2, uS2; ℝ⟯ := ⟨fun q ↦ -Real.sin q.1.2, contMDiff_sin_φ.neg⟩
+  let cφ : C^∞⟮I_S2, uS2; ℝ⟯ :=
     ⟨fun q ↦ -(Real.cos q.1.1 / Real.sin q.1.1) * Real.cos q.1.2,
       ((contMDiff_cos_θ.div₀ contMDiff_sin_θ sin_ne_zero_of_mem_U_S2).neg).mul contMDiff_cos_φ⟩
-  cθ • dθ_vf + cφ • dφ_vf
+  cθ • dθVf + cφ • dφVf
 
-/-- Linear function `J₁^ℓ = -(sin φ p_θ + cot θ cos φ p_φ)` on `T* U_S2`
+/-- Linear function `J₁^ℓ = -(sin φ p_θ + cot θ cos φ p_φ)` on `T* uS2`
 (`ReebCosy.tex` v2, line 1513). -/
 theorem linearFunction_ex62J1_apply (α : T*U_S2) :
     linearFunction ex62J1 α =
       -(Real.sin α.proj.1.2 * pθ α +
         (Real.cos α.proj.1.1 / Real.sin α.proj.1.1) * Real.cos α.proj.1.2 * pφ α) := by
-  let cθ : C^∞⟮I_S2, U_S2; ℝ⟯ := ⟨fun q ↦ -Real.sin q.1.2, contMDiff_sin_φ.neg⟩
-  let cφ : C^∞⟮I_S2, U_S2; ℝ⟯ :=
+  let cθ : C^∞⟮I_S2, uS2; ℝ⟯ := ⟨fun q ↦ -Real.sin q.1.2, contMDiff_sin_φ.neg⟩
+  let cφ : C^∞⟮I_S2, uS2; ℝ⟯ :=
     ⟨fun q ↦ -(Real.cos q.1.1 / Real.sin q.1.1) * Real.cos q.1.2,
       ((contMDiff_cos_θ.div₀ contMDiff_sin_θ sin_ne_zero_of_mem_U_S2).neg).mul contMDiff_cos_φ⟩
-  rw [linearFunction_apply, show ex62J1 = cθ • dθ_vf + cφ • dφ_vf from rfl,
+  rw [linearFunction_apply, show ex62J1 = cθ • dθVf + cφ • dφVf from rfl,
     ContMDiffSection.coe_add, Pi.add_apply, ContMDiffSection.smul_apply,
     ContMDiffSection.smul_apply, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul,
     ← pθ_apply, ← pφ_apply]
@@ -387,7 +387,7 @@ theorem linearFunction_ex62J1_apply (α : T*U_S2) :
 /-- Algebraic identity `D² + E² = H² - 2 (J₁^ℓ)²` for Example 6.2
 (`ReebCosy.tex` v2, line 1517). -/
 theorem ex62I2_eq_H_sq_sub_two_J1_sq (α : T*U_S2) :
-    ex62I2 α = mechanicalHamiltonian g_S2 ex62Potential α ^ 2 -
+    ex62I2 α = mechanicalHamiltonian gS2 ex62Potential α ^ 2 -
       2 * linearFunction ex62J1 α ^ 2 := by
   have hsin := sin_ne_zero_of_mem_U_S2 α.proj
   rw [ex62I2_apply, mechanicalHamiltonian_S2_apply, ex62Potential_apply,
@@ -407,40 +407,40 @@ theorem ex62I2_eq_H_sq_sub_two_J1_sq (α : T*U_S2) :
 (`ReebCosy.tex` v2, line 1521). -/
 theorem ex62F2_eq_f1_sq_add_H_J1 (a₁ a₃ : ℝ) (α : T*U_S2) :
     ex62F2 a₁ a₃ α = 4⁻¹ * ex62F1 a₁ a₃ α ^ 2 +
-      4 * a₃ ^ 2 * (mechanicalHamiltonian g_S2 ex62Potential α ^ 2 -
+      4 * a₃ ^ 2 * (mechanicalHamiltonian gS2 ex62Potential α ^ 2 -
         2 * linearFunction ex62J1 α ^ 2) := by
   rw [ex62F2_apply, ex62F1_apply, ex62I2_eq_H_sq_sub_two_J1_sq]; ring
 
 private theorem isFoulingMap_ex62_zero (a₁ a₃ : ℝ) :
-    IsFoulingMap (mechanicalHamiltonian g_S2 ex62Potential) (ex62Map 0 0 a₁ a₃) :=
+    IsFoulingMap (mechanicalHamiltonian gS2 ex62Potential) (ex62Map 0 0 a₁ a₃) :=
   (isFoulingMap_ex62Map_iff 0 0 a₁ a₃).mpr fun _ ↦ by rw [partialTheta_zero, partialPhi_zero,
     sub_zero]
 
 /-- First-integral invariance `X_H(ex62F1 a₁ a₃) = 0` for Example 6.2. -/
 theorem isFirstIntegral_ex62F1 (a₁ a₃ : ℝ) (α : T*U_S2) :
     mvfderiv I_cotS2 (ex62F1 a₁ a₃) α
-        (hamiltonianSection (mechanicalHamiltonian g_S2 ex62Potential) α) = 0 :=
+        (hamiltonianSection (mechanicalHamiltonian gS2 ex62Potential) α) = 0 :=
   isFirstIntegral_of_eq_trace_pow _ (isFoulingMap_ex62_zero a₁ a₃) 1 (fun z ↦ by
     rw [traceCotangentEnd_def, cotangentEndPow_one_apply, ← traceCotangentEnd_def]
     exact trace_foulingOperator_ex62Map 0 0 a₁ a₃ z) α
 
 /-- Poisson bracket `{ex62F1 a₁ a₃, H} = 0` for Example 6.2. -/
 theorem poissonBracket_ex62F1_eq_zero (a₁ a₃ : ℝ) :
-    (CotangentBundle.symplecticForm I_S2 U_S2).poissonBracket
-        (ex62F1 a₁ a₃) (mechanicalHamiltonian g_S2 ex62Potential) = 0 :=
+    (CotangentBundle.symplecticForm I_S2 uS2).poissonBracket
+        (ex62F1 a₁ a₃) (mechanicalHamiltonian gS2 ex62Potential) = 0 :=
   poissonBracket_eq_zero_of_isFirstIntegral (isFirstIntegral_ex62F1 a₁ a₃)
 
 /-- First-integral invariance `X_H(ex62F2 a₁ a₃) = 0` for Example 6.2. -/
 theorem isFirstIntegral_ex62F2 (a₁ a₃ : ℝ) (α : T*U_S2) :
     mvfderiv I_cotS2 (ex62F2 a₁ a₃) α
-        (hamiltonianSection (mechanicalHamiltonian g_S2 ex62Potential) α) = 0 :=
+        (hamiltonianSection (mechanicalHamiltonian gS2 ex62Potential) α) = 0 :=
   isFirstIntegral_of_eq_trace_pow _ (isFoulingMap_ex62_zero a₁ a₃) 2
     (trace_foulingOperator_sq_ex62Map 0 0 a₁ a₃) α
 
 /-- Poisson bracket `{ex62F2 a₁ a₃, H} = 0` for Example 6.2. -/
 theorem poissonBracket_ex62F2_eq_zero (a₁ a₃ : ℝ) :
-    (CotangentBundle.symplecticForm I_S2 U_S2).poissonBracket
-        (ex62F2 a₁ a₃) (mechanicalHamiltonian g_S2 ex62Potential) = 0 :=
+    (CotangentBundle.symplecticForm I_S2 uS2).poissonBracket
+        (ex62F2 a₁ a₃) (mechanicalHamiltonian gS2 ex62Potential) = 0 :=
   poissonBracket_eq_zero_of_isFirstIntegral (isFirstIntegral_ex62F2 a₁ a₃)
 
 private theorem mdifferentiableAt_ex62I2 (α : T*U_S2) :
@@ -466,10 +466,10 @@ private theorem mvfderiv_const_smul_S2 (c : ℝ) {f : T*U_S2 → ℝ} {α : T*U_
 
 private theorem mvfderiv_ex62F2 (a₁ a₃ : ℝ) (α : T*U_S2) :
     mvfderiv I_cotS2 (ex62F2 a₁ a₃) α =
-      (16 * a₃ * (a₁ + 2 * a₃ * mechanicalHamiltonian g_S2 ex62Potential α)) •
-        mvfderiv I_cotS2 (mechanicalHamiltonian g_S2 ex62Potential) α +
+      (16 * a₃ * (a₁ + 2 * a₃ * mechanicalHamiltonian gS2 ex62Potential α)) •
+        mvfderiv I_cotS2 (mechanicalHamiltonian gS2 ex62Potential) α +
       (4 * a₃ ^ 2) • mvfderiv I_cotS2 ex62I2 α := by
-  let H₀ := mechanicalHamiltonian g_S2 ex62Potential
+  let H₀ := mechanicalHamiltonian gS2 ex62Potential
   let g : T*U_S2 → ℝ := (fun _ : T*U_S2 ↦ a₁) + (fun _ : T*U_S2 ↦ 2 * a₃) • ⇑H₀
   have hH : MDifferentiableAt I_cotS2 𝓘(ℝ, ℝ) H₀ α := H₀.contMDiff.mdifferentiableAt (by simp)
   have hg : MDifferentiableAt I_cotS2 𝓘(ℝ, ℝ) g α :=
@@ -490,12 +490,12 @@ private theorem mvfderiv_ex62F2 (a₁ a₃ : ℝ) (α : T*U_S2) :
 
 /-- First-integral invariance `X_H(ex62I2) = 0` for Example 6.2. -/
 theorem isFirstIntegral_ex62I2 (α : T*U_S2) :
-    mvfderiv I_cotS2 ex62I2 α (hamiltonianSection (mechanicalHamiltonian g_S2 ex62Potential) α) =
+    mvfderiv I_cotS2 ex62I2 α (hamiltonianSection (mechanicalHamiltonian gS2 ex62Potential) α) =
       0 := by
-  let H₀ := mechanicalHamiltonian g_S2 ex62Potential; let X := hamiltonianSection H₀ α
+  let H₀ := mechanicalHamiltonian gS2 ex62Potential; let X := hamiltonianSection H₀ α
   have hHX : mvfderiv I_cotS2 H₀ α X = 0 := by
     have hnd :=
-      (CotangentBundle.isSymplectic_symplecticForm (I := I_S2) (M := U_S2)).isNondegenerate
+      (CotangentBundle.isSymplectic_symplecticForm (I := I_S2) (M := uS2)).isNondegenerate
     rw [show X = hamiltonianSection H₀ α from rfl, hamiltonianSection_apply,
       ← hnd.poissonBracket_eq_mvfderiv, SmoothTwoForm.poissonBracket_self]
   dsimp only [H₀] at hHX
@@ -505,8 +505,8 @@ theorem isFirstIntegral_ex62I2 (α : T*U_S2) :
 
 /-- Poisson bracket `{ex62I2, H} = 0` for Example 6.2. -/
 theorem poissonBracket_ex62I2_eq_zero :
-    (CotangentBundle.symplecticForm I_S2 U_S2).poissonBracket
-        ex62I2 (mechanicalHamiltonian g_S2 ex62Potential) = 0 :=
+    (CotangentBundle.symplecticForm I_S2 uS2).poissonBracket
+        ex62I2 (mechanicalHamiltonian gS2 ex62Potential) = 0 :=
   poissonBracket_eq_zero_of_isFirstIntegral isFirstIntegral_ex62I2
 
 /-- Open dense functional-independence locus for Example 6.2 where the vertical Jacobian
@@ -597,7 +597,7 @@ theorem dense_ex62IndepLocus : Dense ex62IndepLocus := by
   have hsqz (a : ℝ) (f : ℕ → ℝ) (h1 : ∀ n, a ≤ f n) (h2 : ∀ n, f n ≤ a + 2 * δ n) :
       Tendsto f atTop (𝓝 a) :=
     tendsto_squeeze_div f a 2 (Real.pi / 8) (tendsto_div_add_one _) h1 h2
-  let qn : ℕ → U_S2 :=
+  let qn : ℕ → uS2 :=
     fun n ↦ ⟨(θ₀, φn n), (mem_U_S2_iff _).mpr ((mem_U_S2_iff z₀.proj.1).mp z₀.proj.2)⟩
   refine mem_closure_of_tendsto (tendsto_mkCotS2_coords (q := qn)
     (by
@@ -642,9 +642,9 @@ private theorem hasDerivAt_ex62I2_vert (α : T*U_S2) :
 /-- Functional independence of `H` and `ex62I2` on `ex62IndepLocus`. -/
 theorem linearIndependent_mvfderiv_ex62_I2 {α : T*U_S2} (hα : α ∈ ex62IndepLocus) :
     LinearIndependent ℝ
-      ![mvfderiv I_cotS2 (mechanicalHamiltonian g_S2 ex62Potential) α,
+      ![mvfderiv I_cotS2 (mechanicalHamiltonian gS2 ex62Potential) α,
         mvfderiv I_cotS2 ex62I2 α] := by
-  let H₀ := mechanicalHamiltonian g_S2 ex62Potential
+  let H₀ := mechanicalHamiltonian gS2 ex62Potential
   obtain ⟨hI1, hI2⟩ := hasDerivAt_ex62I2_vert α
   let s := Real.sin α.proj.1.1; let c := Real.cos α.proj.1.1
   let sf := Real.sin α.proj.1.2; let cf := Real.cos α.proj.1.2
@@ -683,7 +683,7 @@ theorem linearIndependent_mvfderiv_ex62 (a₁ : ℝ) {a₃ : ℝ} (ha₃ : a₃ 
     (hα : α ∈ ex62IndepLocus) :
     LinearIndependent ℝ
       ![mvfderiv I_cotS2 (ex62F1 a₁ a₃) α, mvfderiv I_cotS2 (ex62F2 a₁ a₃) α] := by
-  let H₀ := mechanicalHamiltonian g_S2 ex62Potential
+  let H₀ := mechanicalHamiltonian gS2 ex62Potential
   have hH_md : MDifferentiableAt I_cotS2 𝓘(ℝ, ℝ) H₀ α := H₀.contMDiff.mdifferentiableAt (by simp)
   have hdF1 : mvfderiv I_cotS2 (ex62F1 a₁ a₃) α = (8 * a₃) • mvfderiv I_cotS2 H₀ α := by
     have hF1_eq : ex62F1 a₁ a₃ =
@@ -717,29 +717,29 @@ section Section6FormalizationNote
 4. restoring the `sin² θ` factor on `B₀` in `P_φ` (`ex61Map` and `ex62VecMap`) makes both maps
    fouling maps for all `a₁, a₃`. -/
 theorem erratum_sec6_Pphi_sinSq_L1463_L1489 :
-    let A₀ : C^∞⟮I_S2, U_S2; ℝ⟯ := 0
-    let B₀ : C^∞⟮I_S2, U_S2; ℝ⟯ := invSinSq
-    (∀ q : U_S2, partialPhi A₀ q - Real.sin q.1.1 ^ 2 * partialTheta B₀ q -
+    let A₀ : C^∞⟮I_S2, uS2; ℝ⟯ := 0
+    let B₀ : C^∞⟮I_S2, uS2; ℝ⟯ := invSinSq
+    (∀ q : uS2, partialPhi A₀ q - Real.sin q.1.1 ^ 2 * partialTheta B₀ q -
         Real.sin (2 * q.1.1) * B₀ q = 0) ∧
       (∀ a₁ a₃ : ℝ,
-        ¬ IsFoulingMap (mechanicalHamiltonian g_S2 ex61Potential) (ex61SharpMap A₀ B₀ a₁ a₃)) ∧
+        ¬ IsFoulingMap (mechanicalHamiltonian gS2 ex61Potential) (ex61SharpMap A₀ B₀ a₁ a₃)) ∧
       (∀ a₁ a₃ : ℝ,
-        ¬ IsFoulingMap (mechanicalHamiltonian g_S2 ex62Potential) (ex62Map A₀ B₀ a₁ a₃)) ∧
+        ¬ IsFoulingMap (mechanicalHamiltonian gS2 ex62Potential) (ex62Map A₀ B₀ a₁ a₃)) ∧
       (∀ a₁ a₃ : ℝ,
-        IsFoulingMap (mechanicalHamiltonian g_S2 ex61Potential) (ex61Map A₀ B₀ a₁ a₃) ∧
-          IsFoulingMap (mechanicalHamiltonian g_S2 ex62Potential) (ex62VecMap A₀ B₀ a₁ a₃)) := by
+        IsFoulingMap (mechanicalHamiltonian gS2 ex61Potential) (ex61Map A₀ B₀ a₁ a₃) ∧
+          IsFoulingMap (mechanicalHamiltonian gS2 ex62Potential) (ex62VecMap A₀ B₀ a₁ a₃)) := by
   intro A₀ B₀
-  have hBθ (q : U_S2) : partialTheta B₀ q = -(2 * Real.cos q.1.1 / Real.sin q.1.1 ^ 3) := by
+  have hBθ (q : uS2) : partialTheta B₀ q = -(2 * Real.cos q.1.1 / Real.sin q.1.1 ^ 3) := by
     have h := (partials_of_hasFDerivAt (f := ⇑B₀) (fun y ↦ invSinSq_apply y)
       (hasFDerivAt_inv_sinSq_fst (sin_ne_zero_of_mem_U_S2 q))).1
     simpa only [smul_apply, ContinuousLinearMap.coe_fst', smul_eq_mul, mul_one] using h
-  have hT0 : ∀ q : U_S2, partialPhi A₀ q - Real.sin q.1.1 ^ 2 * partialTheta B₀ q -
+  have hT0 : ∀ q : uS2, partialPhi A₀ q - Real.sin q.1.1 ^ 2 * partialTheta B₀ q -
       Real.sin (2 * q.1.1) * B₀ q = 0 := fun q ↦ by
     have hsin := sin_ne_zero_of_mem_U_S2 q
     rw [partialPhi_zero, hBθ q, invSinSq_apply, Real.sin_two_mul]
     field_simp [hsin]; ring
-  have hnot_closed : ¬ ∀ q : U_S2, partialTheta B₀ q - partialPhi A₀ q = 0 := fun h ↦ by
-    let q : U_S2 := ⟨(Real.pi / 4, 0), mem_U_S2_quarter_pi 0⟩
+  have hnot_closed : ¬ ∀ q : uS2, partialTheta B₀ q - partialPhi A₀ q = 0 := fun h ↦ by
+    let q : uS2 := ⟨(Real.pi / 4, 0), mem_U_S2_quarter_pi 0⟩
     have hq := h q
     rw [hBθ q, partialPhi_zero, sub_zero] at hq
     have hsin_pos : 0 < Real.sin (Real.pi / 4) := sin_pos_of_mem_U_S2 q

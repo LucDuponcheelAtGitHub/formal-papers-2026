@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yeonseok Lee, "Separation Logic for
-   Verifying Physical Collisions of CNC Programs", arXiv:2605.10437,
+   Verifying Physical Collisions of CNC Programs", arXiv:2605.10437v1,
    https://arxiv.org/abs/2605.10437. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Tauto
 
 This module formalizes Section 9 (Multi-Axis Kinematics via Dual-Mutable Spatial Resources) of
 Yeonseok Lee, *"Separation Logic for Verifying Physical Collisions of CNC Programs"*
-(`arXiv:2605.10437`, `main.tex`).
+(`arXiv:2605.10437v1`, `main.tex`).
 
 ## Main definitions
 
@@ -54,11 +54,11 @@ Yeonseok Lee, *"Separation Logic for Verifying Physical Collisions of CNC Progra
   analysis for corner-anchored vs. centered unit voxels.
 - `frame_rule_5axis`, `g00_5axis_rule`: soundness of the Frame Rule and the verbatim 5-axis
   dual-motion `G00` inference rule (Section 9.2, `main.tex:1144-1167`).
-- `g01_5axis_rule`: sharp repaired 5-axis material-removal `G01` inference rule (Section 9.3,
-  `main.tex:1179-1198`).
+- `g01_5axis_rule`, `g01_5axis_rule_verbatim_post`: sharp repaired 5-axis material-removal `G01`
+  inference rule and verbatim Section 9.3 recovery corollary (`main.tex:1179-1198`).
 - `counterexample_g01_5axis_env_collision`, `counterexample_g01_5axis_literal_postcondition`:
   compiling counterexamples to the literal Section 9.3 rule documented in
-  `Papers/arxiv_2605_10437/README.md` (`## Formalization Notes`).
+  `README.md` (`## Formalization Notes`).
 - `nonvacuity_5axis_rules`: non-degenerate 3D joint-hypothesis witness for both 5-axis rules.
 -/
 
@@ -437,7 +437,7 @@ theorem cAxisSweep_voxels :
 
 /-! ### 5-Axis Dual-Motion Commands, Semantics, and Verification Rules (§9.2–§9.3) -/
 
-/-- Dual-mutable 5-axis CNC motion commands (Sections 8.2–8.3, `main.tex:1158, 1189`). -/
+/-- Dual-mutable 5-axis CNC motion commands (Sections 9.2–9.3, `main.tex:1158, 1189`). -/
 inductive DualMotionCmd : Type
   | g00 (vStart vFinal vPath stockStart stockFinal stockPath : Finset Voxel)
   | g01 (vStart vFinal vPath stockStart stockFinal stockPath : Finset Voxel)
@@ -994,6 +994,60 @@ theorem g01_5axis_rule
                 tauto
               exact Finmap.lookup_eq_none.mpr (fun hm ↦ hnot_dom (Finmap.mem_keys.mpr hm))
 
+/-- Verbatim Section 9.3 postcondition (`main.tex:1192-1193`) recovered from `g01_5axis_rule`
+whenever `stockFinal` is already post-cut (`Disjoint stockFinal vCut`), `vFinal` and `stockFinal`
+are disjoint from `cEmpty`, and `vFinal` is disjoint from `vCut`. -/
+theorem g01_5axis_rule_verbatim_post
+    {vStart vFinal vPath stockStart stockFinal stockPath cEmpty cEnv : Finset Voxel}
+    (hvStart : vStart ⊆ vPath) (hvFinal : vFinal ⊆ vPath)
+    (hsStart : stockStart ⊆ stockPath) (hsFinal : stockFinal ⊆ stockPath)
+    (hprem : vPath ∪ stockPath ⊆ vStart ∪ stockStart ∪ cEmpty)
+    (hdisjSC : Disjoint stockFinal (vPath ∩ stockPath))
+    (hdisjVE : Disjoint vFinal cEmpty)
+    (hdisjVC : Disjoint vFinal (vPath ∩ stockPath))
+    (hdisjSE : Disjoint stockFinal cEmpty) :
+    let vCut := vPath ∩ stockPath
+    ValidTriple5Axis
+      (sepConj
+        (sepConj
+          (sepConj (region vStart .tool) (region stockStart .stock))
+          (region cEmpty .empty))
+        (region cEnv .environment))
+      (.g01 vStart vFinal vPath stockStart stockFinal stockPath)
+      (sepConj
+        (sepConj
+          (sepConj (region vFinal .tool) (region stockFinal .stock))
+          (region cEnv .environment))
+        (region (cEmpty ∪ (vPath \ vFinal) ∪ (stockPath \ stockFinal) ∪ vCut) .empty)) := by
+  intro vCut
+  have hrem : stockFinal \ (vPath ∩ stockPath) = stockFinal :=
+    Finset.sdiff_eq_self_of_disjoint hdisjSC
+  have hemp :
+      (cEmpty ∪ vPath ∪ stockPath) \ (vFinal ∪ stockFinal) =
+        cEmpty ∪ (vPath \ vFinal) ∪ (stockPath \ stockFinal) ∪ (vPath ∩ stockPath) := by
+    ext c
+    simp only [Finset.mem_sdiff, Finset.mem_union, Finset.mem_inter]
+    have hvc : c ∈ vPath ∧ c ∈ stockPath → c ∉ vFinal :=
+      fun hc ↦ Finset.disjoint_right.mp hdisjVC (Finset.mem_inter.mpr hc)
+    have hsc : c ∈ vPath ∧ c ∈ stockPath → c ∉ stockFinal :=
+      fun hc ↦ Finset.disjoint_right.mp hdisjSC (Finset.mem_inter.mpr hc)
+    have hve : c ∈ cEmpty → c ∉ vFinal := fun hc ↦ Finset.disjoint_right.mp hdisjVE hc
+    have hse : c ∈ cEmpty → c ∉ stockFinal := fun hc ↦ Finset.disjoint_right.mp hdisjSE hc
+    constructor
+    · rintro ⟨(hce | hvp) | hsp, hnf⟩
+      · exact Or.inl (Or.inl (Or.inl hce))
+      · exact Or.inl (Or.inl (Or.inr ⟨hvp, fun hv ↦ hnf (Or.inl hv)⟩))
+      · exact Or.inl (Or.inr ⟨hsp, fun hs ↦ hnf (Or.inr hs)⟩)
+    · rintro (((hce | ⟨hvp, hnv⟩) | ⟨hsp, hns⟩) | ⟨hvp, hsp⟩)
+      · exact ⟨Or.inl (Or.inl hce), fun h ↦ h.elim (hve hce) (hse hce)⟩
+      · exact ⟨Or.inl (Or.inr hvp), fun h ↦ h.elim hnv (fun hs ↦ hsc ⟨hvp, hsFinal hs⟩ hs)⟩
+      · exact ⟨Or.inr hsp, fun h ↦ h.elim (fun hv ↦ hvc ⟨hvFinal hv, hsp⟩ hv) hns⟩
+      · exact ⟨Or.inl (Or.inr hvp), fun h ↦ h.elim (hvc ⟨hvp, hsp⟩) (hsc ⟨hvp, hsp⟩)⟩
+  have h := g01_5axis_rule (cEnv := cEnv) hvStart hvFinal hsStart hsFinal hprem
+  dsimp only at h
+  rw [hrem, hemp] at h
+  exact h
+
 /-! ### Formalization-Note Counterexamples for Section 9.3 & Joint Non-Vacuity Witness -/
 
 /-- **Counterexample 1 to the literal Section 9.3 rule (`main.tex:1179-1198`)**:
@@ -1190,5 +1244,10 @@ theorem nonvacuity_5axis_rules :
     · rw [heapDisjoint_iff_keys, heapUnion_keys, keys_mkRegionHeap, keys_mkRegionHeap,
         keys_mkRegionHeap]; decide
     · rw [heapDisjoint_iff_keys, keys_mkRegionHeap, keys_mkRegionHeap]; decide
+
+attribute [nolint defsWithUnderscore]
+  rotA rotB rotC instReprRotAxis instDecidableEqRotAxis instReprRotAxis.repr rotMatrix
+  compositeRot voxelToVec unitVoxel centeredUnitVoxel rotationalStockPath cAxisSweepPoint
+  G005AxisSafe g005AxisUpdate G015AxisSafe g015AxisUpdate ValidTriple5Axis
 
 end Papers.arxiv_2605_10437

@@ -56,7 +56,7 @@ This module formalizes the stochastic-order, regularity, and Chebyshev inequalit
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology ContDiff
@@ -67,6 +67,7 @@ namespace Papers.arxiv_2607_02511
 
 /-- Usual stochastic order $P_2 \le_{\mathrm{st}} P_1$ on an ordered support $J \subseteq \alpha$:
 for every $t \in J$, $P_2([t, \infty) \cap J) \le P_1([t, \infty) \cap J)$. -/
+@[expose, nolint defsWithUnderscore]
 def StochasticLe {α : Type*} [Preorder α] [MeasurableSpace α] (J : Set α) (P₂ P₁ : Measure α) :
     Prop :=
   ∀ t ∈ J, P₂ (Set.Ici t ∩ J) ≤ P₁ (Set.Ici t ∩ J)
@@ -324,6 +325,7 @@ theorem integral_comp_le_of_stochasticLe {α Ω₁ Ω₂ : Type*} [TopologicalSp
 \mathbb{R}$ on $J$: the extended-real ratio $\mathrm{ofReal}(p_1(t)) / \mathrm{ofReal}(p_2(t))$ is
 nondecreasing on $\{t \in J \mid p_1(t) > 0 \lor p_2(t) > 0\}$, with the conventions $0 / 0 = 0$
 and $c / 0 = +\infty$ for $c > 0$. -/
+@[expose, nolint defsWithUnderscore]
 def DensityLikelihoodRatioLe {α : Type*} [Preorder α] (J : Set α) (p₂ p₁ : α → ℝ) : Prop :=
   MonotoneOn (fun t ↦ ENNReal.ofReal (p₁ t) / ENNReal.ofReal (p₂ t))
     {t ∈ J | 0 < p₁ t ∨ 0 < p₂ t}

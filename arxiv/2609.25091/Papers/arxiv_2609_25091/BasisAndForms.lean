@@ -34,42 +34,45 @@ Mersenne Basis* (`arXiv:2609.25091v1`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2609.25091».mersenneNorm`: normalized Mersenne basis elements
+* `Papers.arxiv_2609_25091.mersenneNorm`: normalized Mersenne basis elements
   $M_k = (2^k - 1) / 3 \in \mathbb{Q}$, bridged to Mathlib's `mersenne` sequence (`A000225`).
-* `Papers.«arxiv-2609.25091».alternatingBitmask`: alternating binary bitmasks
+* `Papers.arxiv_2609_25091.alternatingBitmask`: alternating binary bitmasks
   $\sum_{i=0}^{m-1} 4^i$ (`A002450`), with `mersenneNorm_two_mul` and
   `not_exists_int_eq_mersenneNorm_two_mul_add_one`.
-* `Papers.«arxiv-2609.25091».three_mul_mersenneNorm_eq_split`: splitting identity
+* `Papers.arxiv_2609_25091.three_mul_mersenneNorm_eq_split`: splitting identity
   $3 M_k = M_{k+1} + 2 M_{k-1}$ for $k \ge 1$, together with its homogeneous recurrence,
   characteristic polynomial factorization, boundary identity $2 M_{k-1} = M_k - M_1$, and
   closed-form interval sums `sum_mersenneNorm_Icc`.
-* `Papers.«arxiv-2609.25091».evalSignedSum`, `Papers.«arxiv-2609.25091».IsSpectralForm`,
-  `Papers.«arxiv-2609.25091».spectralDiff`: signed basis sums, spectral representations over
+* `Papers.arxiv_2609_25091.evalSignedSum`, `Papers.arxiv_2609_25091.IsSpectralForm`,
+  `Papers.arxiv_2609_25091.spectralDiff`: signed basis sums, spectral representations over
   $\{-1, 0, 1\}$, and the binary first-difference operator $c_k = b_{k-1} - b_k$.
-* `Papers.«arxiv-2609.25091».eq_evalSignedSum_spectralDiff`,
-  `Papers.«arxiv-2609.25091».isSpectralForm_spectralDiff`,
-  `Papers.«arxiv-2609.25091».isSpectralForm_spectralCoeff`: correctness of the spectral form for
+* `Papers.arxiv_2609_25091.eq_evalSignedSum_spectralDiff`,
+  `Papers.arxiv_2609_25091.isSpectralForm_spectralDiff`,
+  `Papers.arxiv_2609_25091.isSpectralForm_spectralCoeff`: correctness of the spectral form for
   any binary expansion of $3x$ and canonical spectral representation for every $x \in \mathbb{N}$.
-* `Papers.«arxiv-2609.25091».evalBasisSum`, `Papers.«arxiv-2609.25091».evalFinsupp`,
-  `Papers.«arxiv-2609.25091».IsCanonicalForm`, `Papers.«arxiv-2609.25091».IsCanonicalSeq`,
-  `Papers.«arxiv-2609.25091».IsCanonicalFinsupp`,
-  `Papers.«arxiv-2609.25091».IsTruncatedCanonicalForm`: canonical representations over $\{0, 1, 2\}$
+* `Papers.arxiv_2609_25091.evalBasisSum`, `Papers.arxiv_2609_25091.evalFinsupp`,
+  `Papers.arxiv_2609_25091.IsCanonicalForm`, `Papers.arxiv_2609_25091.IsCanonicalSeq`,
+  `Papers.arxiv_2609_25091.IsCanonicalFinsupp`,
+  `Papers.arxiv_2609_25091.IsTruncatedCanonicalForm`: canonical representations over $\{0, 1, 2\}$
   in bounded-sum, sequence, and `Finsupp` presentations, with zero-padding invariance and bridges.
 
 ## Source correspondence
 
-* Section 1, Equation (1) (`\label{eq:mersenne_norm}`), and Appendix A basis values:
+* Section 1, Equation (1) (`dyachenko_norm_mersenn_eng.tex:44-47`), and Appendix A basis values:
   `mersenneNorm`, `mersenneNorm_eq_mersenne_div_three`, `mersenne_eq_sum_two_pow`,
   `alternatingBitmask`, `mersenneNorm_two_mul`, `not_exists_int_eq_mersenneNorm_two_mul_add_one`,
   `mersenneNorm_succ`, and `mersenneNorm_zero` through `mersenneNorm_seven`.
-* Section 2.1, Equations (2)–(5) (`\label{eq:splitting}`), and Section 2.2, Equation (6):
-  `three_mul_mersenneNorm`, `three_mul_mersenneNorm_eq_split`, `mersenneNorm_homogeneous_rec`,
-  `mersenneNorm_charPoly_factor`, `mersenneNorm_succ_eq_three_mul_sub`, `two_mul_mersenneNorm`,
-  `mersenneNorm_succ_lt_three_mul`, `mersenneNorm_succ_le_three_mul`, and `sum_mersenneNorm_Icc`.
-* Section 3.1, Equation (7) (`\label{eq:spectral_diff}`), Definition 3.1, and Lemma 3.2:
-  `evalSignedSum`, `IsSpectralForm`, `spectralDiff`, `sum_spectralDiff_Icc`,
-  `eq_evalSignedSum_spectralDiff`, `isSpectralForm_spectralDiff`, `isSpectralForm_spectralCoeff`.
-* Section 3.2, Definition 3.3, Equations (14)–(15) (`\label{eq:canonicity}`):
+* Section 2.1, Equations (2)–(5) (`dyachenko_norm_mersenn_eng.tex:67-85`), and Section 2.2,
+  Equation (6): `three_mul_mersenneNorm`, `three_mul_mersenneNorm_eq_split`,
+  `mersenneNorm_homogeneous_rec`, `mersenneNorm_charPoly_factor`,
+  `mersenneNorm_succ_eq_three_mul_sub`, `two_mul_mersenneNorm`, `mersenneNorm_succ_lt_three_mul`,
+  `mersenneNorm_succ_le_three_mul`, and `sum_mersenneNorm_Icc`.
+* Section 3.1, Equation (7) (`dyachenko_norm_mersenn_eng.tex:114-117`), Definition 3.1
+  (`dyachenko_norm_mersenn_eng.tex:120-125`), and Lemma 3.2
+  (`dyachenko_norm_mersenn_eng.tex:129-134`): `evalSignedSum`, `IsSpectralForm`, `spectralDiff`,
+  `sum_spectralDiff_Icc`, `eq_evalSignedSum_spectralDiff`, `isSpectralForm_spectralDiff`,
+  `isSpectralForm_spectralCoeff`.
+* Section 3.2, Definition 3.3, Equations (14)–(15) (`dyachenko_norm_mersenn_eng.tex:161-171`):
   `evalBasisSum`, `evalFinsupp`, `IsCanonicalForm`, `IsCanonicalSeq`, `IsCanonicalFinsupp`, and
   `IsTruncatedCanonicalForm`.
 -/
@@ -696,8 +699,11 @@ theorem evalFinsupp_eq_evalBasisSum {K : ℕ} {a : ℕ →₀ ℕ} (h : ∀ k �
     ext k; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
   rw [hIcc, Finset.sum_insert (by simp), mersenneNorm_zero, mul_zero, zero_add]
 
-/-- Canonical form of `x : ℕ` of length `K`: digits in `{0, 1, 2}`, strict prefix capacity bound
-`∑_{j=1}^{k-1} a_j M_j < M_k` for all `1 ≤ k ≤ K + 1`, and value `x = ∑_{k=1}^K a_k M_k`. -/
+/-- Canonical form of `x : ℕ` of length `K` (Section 3.2, Definition 3.3,
+`dyachenko_norm_mersenn_eng.tex:161-171`, Eq. (15)): digits in `{0, 1, 2}`, strict prefix
+capacity bound `∑_{j=1}^{k-1} a_j M_j < M_k` for all `1 ≤ k ≤ K + 1` (capturing the zero-padding
+step in Theorem 4.2 and Corollary 4.3; see `IsTruncatedCanonicalForm` for the unpadded
+`1 ≤ k ≤ K` bound), and value `x = ∑_{k=1}^K a_k M_k`. -/
 def IsCanonicalForm (x K : ℕ) (a : ℕ → ℕ) : Prop :=
   (∀ k ∈ Finset.Icc 1 K, a k ≤ 2) ∧
     (∀ k ∈ Finset.Icc 1 (K + 1), evalBasisSum (k - 1) a < mersenneNorm k) ∧
@@ -889,8 +895,8 @@ theorem IsCanonicalForm.isCanonicalFinsupp_finsuppOfBasis {x K : ℕ} {a : ℕ �
   rw [isCanonicalFinsupp_iff_isCanonicalForm (fun _ hk ↦ finsuppOfBasis_support_le hk)]
   exact ⟨by simp, h.congr fun k hk ↦ by simp [hk]⟩
 
-/-- Literal truncated-bound variant of canonical form checking `evalBasisSum (k - 1) a < M_k` only
-for `1 ≤ k ≤ K` (omitting `k = K + 1`). -/
+/-- Literal unpadded variant of Definition 3.3 (`dyachenko_norm_mersenn_eng.tex:166-170`, Eq. (15)),
+checking `evalBasisSum (k - 1) a < M_k` only for `1 ≤ k ≤ K` (omitting `k = K + 1`). -/
 def IsTruncatedCanonicalForm (x K : ℕ) (a : ℕ → ℕ) : Prop :=
   (∀ k ∈ Finset.Icc 1 K, a k ≤ 2) ∧
     (∀ k ∈ Finset.Icc 1 K, evalBasisSum (k - 1) a < mersenneNorm k) ∧
@@ -924,5 +930,10 @@ theorem isCanonicalForm_iff_isTruncatedCanonicalForm_and_lt {x K : ℕ} {a : ℕ
   · exact hpre k (Finset.mem_Icc.mpr ⟨hk.1, hkK⟩)
   · obtain rfl : k = K + 1 := by omega
     simpa [← heval] using hlt
+
+attribute [nolint defsWithUnderscore]
+  mersenneNorm alternatingBitmask evalSignedSum IsSpectralForm spectralDiff spectralBit
+  spectralCoeff spectralLen evalBasisSum evalFinsupp IsCanonicalForm IsCanonicalSeq
+  IsCanonicalFinsupp finsuppOfBasis IsTruncatedCanonicalForm
 
 end Papers.arxiv_2609_25091

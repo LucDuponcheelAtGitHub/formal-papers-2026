@@ -97,7 +97,7 @@ Source file: `Huffing-s_regular_t_distinct_in_3_colors.tex`
   `huffingThree_qVar_zpow_sub_two_mul_eulerProd_div`, `dissect_three_one_X_pow_mul_eulerProd`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_11499
 

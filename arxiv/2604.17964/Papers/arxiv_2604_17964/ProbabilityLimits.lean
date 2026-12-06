@@ -15,7 +15,7 @@ public import Papers.arxiv_2604_17964.Defs
 /-!
 # Information-Spectrum Limits, Operational Capacities, and Uniform Integrability
 
-Formalizes tail probabilities, information-spectrum limits in probability (`\label{Def:plim}`,
+Formalizes tail probabilities, information-spectrum limits in probability (Definition 4
 and Han's `limsup` repair), spectral matched and
 mismatched information rates, operational channel and mismatch capacities, strong converse and
 `\varepsilon`-mismatch capacity definitions, and PMF-sequence
@@ -39,6 +39,7 @@ uniform integrability from Sections 2–3 of Molina and Guillén i Fàbregas,
   `Papers.arxiv_2604_17964.spectralSupMismatchRateHan`,
   `Papers.arxiv_2604_17964.epsSpectralInfMismatchRate`.
 - `Papers.arxiv_2604_17964.IsStochAchievableRate`, `Papers.arxiv_2604_17964.mismatchCapacity`,
+  `Papers.arxiv_2604_17964.isStochAchievableRate_iff_injective`,
   `Papers.arxiv_2604_17964.IsDetAchievableRate`, `Papers.arxiv_2604_17964.channelCapacity`,
   `Papers.arxiv_2604_17964.IsEpsStochAchievableRate`,
   `Papers.arxiv_2604_17964.epsMismatchCapacity`,
@@ -49,11 +50,11 @@ uniform integrability from Sections 2–3 of Molina and Guillén i Fàbregas,
 ## Source correspondence
 
 In `TIT_vsub.tex`:
-- `\label{Def:plim}`, `\label{eq:plimsupDef}`: `pliminf`, `plimsup`
-  (literal `\liminf` text), `plimsupHan` (Han's `\limsup` repair).
-- `\label{Def:C}`, `\label{Def:CM}`: `IsDetAchievableRate`, `channelCapacity`,
-  `IsStochAchievableRate`, `mismatchCapacity`.
-- `\label{eq:Def_SpectralInfrate}`, `\label{eq:Def_SpectralSuprate}`:
+- Definition 4, Eq. (7): `pliminf`, `plimsup`
+  (literal `liminf` text), `plimsupHan` (Han's `limsup` repair).
+- Definition 5, Definition 6: `IsDetAchievableRate`, `channelCapacity`,
+  `IsStochAchievableRate`, `isStochAchievableRate_iff_injective`, `mismatchCapacity`.
+- Eqs. (12)–(13):
   `spectralInfMismatchRate`, `spectralSupMismatchRate`, `spectralSupMismatchRateHan`.
 - Section 3 Obs. 3–4: `HasStrongConverse`, `epsPliminf`, `epsSpectralInfMismatchRate`,
   `IsEpsStochAchievableRate`, `epsMismatchCapacity`.
@@ -83,6 +84,7 @@ section TailProbabilities
 variable {α : Type*}
 
 /-- Probability `Pr_μ[f ≤ r]` for an `EReal`-valued random variable under `μ : PMF α`. -/
+@[nolint defsWithUnderscore]
 def probLe (μ : PMF α) (f : α → EReal) (r : ℝ) : ℝ :=
   (μ.toOuterMeasure {x | f x ≤ (r : EReal)}).toReal
 
@@ -91,6 +93,7 @@ theorem probLe_def (μ : PMF α) (f : α → EReal) (r : ℝ) :
     probLe μ f r = (μ.toOuterMeasure {x | f x ≤ (r : EReal)}).toReal := by rfl
 
 /-- Probability `Pr_μ[r ≤ f]` for an `EReal`-valued random variable under `μ : PMF α`. -/
+@[nolint defsWithUnderscore]
 def probGe (μ : PMF α) (f : α → EReal) (r : ℝ) : ℝ :=
   (μ.toOuterMeasure {x | (r : EReal) ≤ f x}).toReal
 
@@ -99,6 +102,7 @@ theorem probGe_def (μ : PMF α) (f : α → EReal) (r : ℝ) :
     probGe μ f r = (μ.toOuterMeasure {x | (r : EReal) ≤ f x}).toReal := by rfl
 
 /-- Probability `Pr_μ[r < f]` for an `EReal`-valued random variable under `μ : PMF α`. -/
+@[nolint defsWithUnderscore]
 def probGt (μ : PMF α) (f : α → EReal) (r : ℝ) : ℝ :=
   (μ.toOuterMeasure {x | (r : EReal) < f x}).toReal
 
@@ -107,6 +111,7 @@ theorem probGt_def (μ : PMF α) (f : α → EReal) (r : ℝ) :
     probGt μ f r = (μ.toOuterMeasure {x | (r : EReal) < f x}).toReal := by rfl
 
 /-- Probability `Pr_μ[f < r]` for an `EReal`-valued random variable under `μ : PMF α`. -/
+@[nolint defsWithUnderscore]
 def probLt (μ : PMF α) (f : α → EReal) (r : ℝ) : ℝ :=
   (μ.toOuterMeasure {x | f x < (r : EReal)}).toReal
 
@@ -327,6 +332,7 @@ theorem frequently_le_of_lt_limsup {u : ℕ → ℝ} {c₀ : ℝ} (hc₀ : ∀ n
   exact not_lt_of_ge hsup_le hc
 
 /-- Limit inferior in probability `\pliminf X_n`. -/
+@[nolint defsWithUnderscore]
 def pliminf {Ω : ℕ → Type*} (μ : ∀ n, PMF (Ω n)) (X : ∀ n, Ω n → EReal) : EReal :=
   sSup ((fun α : ℝ ↦ (α : EReal)) ''
     {α : ℝ | Filter.limsup (fun n ↦ probLe (μ n) (X n) α) atTop = 0})
@@ -337,6 +343,7 @@ theorem pliminf_def {Ω : ℕ → Type*} (μ : ∀ n, PMF (Ω n)) (X : ∀ n, Ω
       {α : ℝ | Filter.limsup (fun n ↦ probLe (μ n) (X n) α) atTop = 0}) := by rfl
 
 /-- Literal paper `\plimsup X_n` using `\liminf`. -/
+@[nolint defsWithUnderscore]
 def plimsup {Ω : ℕ → Type*} (μ : ∀ n, PMF (Ω n)) (X : ∀ n, Ω n → EReal) : EReal :=
   sInf ((fun α : ℝ ↦ (α : EReal)) ''
     {α : ℝ | Filter.liminf (fun n ↦ probGe (μ n) (X n) α) atTop = 0})
@@ -347,6 +354,7 @@ theorem plimsup_def {Ω : ℕ → Type*} (μ : ∀ n, PMF (Ω n)) (X : ∀ n, Ω
       {α : ℝ | Filter.liminf (fun n ↦ probGe (μ n) (X n) α) atTop = 0}) := by rfl
 
 /-- Han's standard limit superior in probability using `\limsup` (`\cite[pp. 14]{HanInfoSpec}`). -/
+@[nolint defsWithUnderscore]
 def plimsupHan {Ω : ℕ → Type*} (μ : ∀ n, PMF (Ω n)) (X : ∀ n, Ω n → EReal) : EReal :=
   sInf ((fun α : ℝ ↦ (α : EReal)) ''
     {α : ℝ | Filter.limsup (fun n ↦ probGe (μ n) (X n) α) atTop = 0})
@@ -358,6 +366,7 @@ theorem plimsupHan_def {Ω : ℕ → Type*} (μ : ∀ n, PMF (Ω n)) (X : ∀ n,
 
 /-- `\varepsilon`-limit inferior in probability (`\pliminf` with asymptotic tail threshold
 `\varepsilon`). -/
+@[nolint defsWithUnderscore]
 def epsPliminf (ε : ℝ) {Ω : ℕ → Type*} (μ : ∀ n, PMF (Ω n)) (X : ∀ n, Ω n → EReal) : EReal :=
   sSup ((fun α : ℝ ↦ (α : EReal)) ''
     {α : ℝ | Filter.limsup (fun n ↦ probLe (μ n) (X n) α) atTop ≤ ε})
@@ -564,6 +573,7 @@ section SpectralRatesAndCapacities
 variable {X Y : Type*}
 
 /-- Spectral inf-information rate `\underline{I}(X; Y) = \pliminf (1/n) i(X^n, Y^n)`. -/
+@[nolint defsWithUnderscore]
 def spectralInfInfoRate (W : ChannelSeq X Y) (P : InputDistSeq X) : EReal :=
   pliminf (fun n ↦ channelJointPMF (P n) (W n)) (normMatchedDensity W P)
 
@@ -573,6 +583,7 @@ theorem spectralInfInfoRate_def (W : ChannelSeq X Y) (P : InputDistSeq X) :
       pliminf (fun n ↦ channelJointPMF (P n) (W n)) (normMatchedDensity W P) := by rfl
 
 /-- Spectral sup-information rate `\overline{I}(X; Y)` (literal `eq:plimsupDef`). -/
+@[nolint defsWithUnderscore]
 def spectralSupInfoRate (W : ChannelSeq X Y) (P : InputDistSeq X) : EReal :=
   plimsup (fun n ↦ channelJointPMF (P n) (W n)) (normMatchedDensity W P)
 
@@ -582,6 +593,7 @@ theorem spectralSupInfoRate_def (W : ChannelSeq X Y) (P : InputDistSeq X) :
       plimsup (fun n ↦ channelJointPMF (P n) (W n)) (normMatchedDensity W P) := by rfl
 
 /-- Han's spectral sup-information rate `\overline{I}_{Han}(X; Y)`. -/
+@[nolint defsWithUnderscore]
 def spectralSupInfoRateHan (W : ChannelSeq X Y) (P : InputDistSeq X) : EReal :=
   plimsupHan (fun n ↦ channelJointPMF (P n) (W n)) (normMatchedDensity W P)
 
@@ -591,6 +603,7 @@ theorem spectralSupInfoRateHan_def (W : ChannelSeq X Y) (P : InputDistSeq X) :
       plimsupHan (fun n ↦ channelJointPMF (P n) (W n)) (normMatchedDensity W P) := by rfl
 
 /-- Spectral mismatched inf-information rate `\underline{I}_q(X; Y)`. -/
+@[nolint defsWithUnderscore]
 def spectralInfMismatchRate (W : ChannelSeq X Y) (q : MetricSeq X Y) (P : InputDistSeq X) :
     EReal :=
   pliminf (fun n ↦ channelJointPMF (P n) (W n)) (normMismatchDensity q P)
@@ -602,6 +615,7 @@ theorem spectralInfMismatchRate_def (W : ChannelSeq X Y) (q : MetricSeq X Y)
       pliminf (fun n ↦ channelJointPMF (P n) (W n)) (normMismatchDensity q P) := by rfl
 
 /-- Spectral mismatched sup-information rate `\overline{I}_q(X; Y)` (literal `eq:plimsupDef`). -/
+@[nolint defsWithUnderscore]
 def spectralSupMismatchRate (W : ChannelSeq X Y) (q : MetricSeq X Y) (P : InputDistSeq X) :
     EReal :=
   plimsup (fun n ↦ channelJointPMF (P n) (W n)) (normMismatchDensity q P)
@@ -613,6 +627,7 @@ theorem spectralSupMismatchRate_def (W : ChannelSeq X Y) (q : MetricSeq X Y)
       plimsup (fun n ↦ channelJointPMF (P n) (W n)) (normMismatchDensity q P) := by rfl
 
 /-- Han's spectral mismatched sup-information rate `\overline{I}_{q,Han}(X; Y)`. -/
+@[nolint defsWithUnderscore]
 def spectralSupMismatchRateHan (W : ChannelSeq X Y) (q : MetricSeq X Y) (P : InputDistSeq X) :
     EReal :=
   plimsupHan (fun n ↦ channelJointPMF (P n) (W n)) (normMismatchDensity q P)
@@ -624,6 +639,7 @@ theorem spectralSupMismatchRateHan_def (W : ChannelSeq X Y) (q : MetricSeq X Y)
       plimsupHan (fun n ↦ channelJointPMF (P n) (W n)) (normMismatchDensity q P) := by rfl
 
 /-- `\varepsilon`-spectral mismatched inf-information rate `\underline{I}_q^\varepsilon(X; Y)`. -/
+@[nolint defsWithUnderscore]
 def epsSpectralInfMismatchRate (ε : ℝ) (W : ChannelSeq X Y) (q : MetricSeq X Y)
     (P : InputDistSeq X) : EReal :=
   epsPliminf ε (fun n ↦ channelJointPMF (P n) (W n)) (normMismatchDensity q P)
@@ -660,6 +676,7 @@ private lemma normMismatchDensity_matched_fun (W : ChannelSeq X Y) (P : InputDis
 
 /-- A rate `R ≥ 0` is achievable under mismatched stochastic likelihood decoding `(W, q)` if there
 exist `(n, M_n)` codes with `liminf (1/n) log M_n ≥ R` and `stochErrorProb → 0`. -/
+@[nolint defsWithUnderscore]
 def IsStochAchievableRate (W : ChannelSeq X Y) (q : MetricSeq X Y) (R : ℝ) : Prop :=
   0 ≤ R ∧ ∃ (M : ℕ → ℕ) (hM : ∀ n, 0 < M n) (C : ∀ n, StochasticCode X n (M n)),
     (R : EReal) ≤ Filter.liminf (fun n ↦ (codeRate n (M n) : EReal)) atTop ∧
@@ -673,6 +690,7 @@ theorem isStochAchievableRate_def (W : ChannelSeq X Y) (q : MetricSeq X Y) (R : 
         Tendsto (fun n ↦ stochErrorProb (W n) (q n) (hM n) (C n).encoder) atTop (𝓝 0)) := by rfl
 
 /-- Operational mismatch capacity `\widetilde{C}_q(W)` in `EReal`. -/
+@[nolint defsWithUnderscore]
 def mismatchCapacity (W : ChannelSeq X Y) (q : MetricSeq X Y) : EReal :=
   sSup ((fun R : ℝ ↦ (R : EReal)) '' {R : ℝ | IsStochAchievableRate W q R})
 
@@ -683,6 +701,7 @@ theorem mismatchCapacity_def (W : ChannelSeq X Y) (q : MetricSeq X Y) :
 
 /-- A rate `R ≥ 0` is achievable over `W` under arbitrary deterministic decoding if there exist
 codes with `liminf (1/n) log M_n ≥ R` and `detErrorProb → 0`. -/
+@[nolint defsWithUnderscore]
 def IsDetAchievableRate (W : ChannelSeq X Y) (R : ℝ) : Prop :=
   0 ≤ R ∧ ∃ (M : ℕ → ℕ) (hM : ∀ n, 0 < M n) (C : ∀ n, StochasticCode X n (M n))
     (dec : ∀ n, (Fin n → Y) → Fin (M n)),
@@ -698,6 +717,7 @@ theorem isDetAchievableRate_def (W : ChannelSeq X Y) (R : ℝ) :
   rfl
 
 /-- Operational general channel capacity `C(W)` in `EReal`. -/
+@[nolint defsWithUnderscore]
 def channelCapacity (W : ChannelSeq X Y) : EReal :=
   sSup ((fun R : ℝ ↦ (R : EReal)) '' {R : ℝ | IsDetAchievableRate W R})
 
@@ -707,6 +727,7 @@ theorem channelCapacity_def (W : ChannelSeq X Y) :
       sSup ((fun R : ℝ ↦ (R : EReal)) '' {R : ℝ | IsDetAchievableRate W R}) := by rfl
 
 /-- A rate `R ≥ 0` is `\varepsilon`-achievable under stochastic decoding if `limsup Pe ≤ ε`. -/
+@[nolint defsWithUnderscore]
 def IsEpsStochAchievableRate (ε : ℝ) (W : ChannelSeq X Y) (q : MetricSeq X Y) (R : ℝ) : Prop :=
   0 ≤ R ∧ ∃ (M : ℕ → ℕ) (hM : ∀ n, 0 < M n) (C : ∀ n, StochasticCode X n (M n)),
     (R : EReal) ≤ Filter.liminf (fun n ↦ (codeRate n (M n) : EReal)) atTop ∧
@@ -721,6 +742,7 @@ theorem isEpsStochAchievableRate_def (ε : ℝ) (W : ChannelSeq X Y) (q : Metric
           atTop ≤ ε) := by rfl
 
 /-- `\varepsilon`-mismatch capacity `\widetilde{C}_q^\varepsilon(W)` in `EReal`. -/
+@[nolint defsWithUnderscore]
 def epsMismatchCapacity (ε : ℝ) (W : ChannelSeq X Y) (q : MetricSeq X Y) : EReal :=
   sSup ((fun R : ℝ ↦ (R : EReal)) '' {R : ℝ | IsEpsStochAchievableRate ε W q R})
 
@@ -731,6 +753,7 @@ theorem epsMismatchCapacity_def (ε : ℝ) (W : ChannelSeq X Y) (q : MetricSeq X
 
 /-- Strong converse property for `(W, q)`: every code sequence with rate strictly above
 `mismatchCapacity W q` has `stochErrorProb → 1`. -/
+@[nolint defsWithUnderscore]
 def HasStrongConverse (W : ChannelSeq X Y) (q : MetricSeq X Y) : Prop :=
   ∀ (M : ℕ → ℕ) (hM : ∀ n, 0 < M n) (C : ∀ n, StochasticCode X n (M n)),
     mismatchCapacity W q < Filter.liminf (fun n ↦ (codeRate n (M n) : EReal)) atTop →
@@ -763,6 +786,327 @@ theorem isEpsStochAchievableRate_zero_iff (W : ChannelSeq X Y) (q : MetricSeq X 
     epsMismatchCapacity 0 W q = mismatchCapacity W q := by
   simp [epsMismatchCapacity_def, mismatchCapacity_def, isEpsStochAchievableRate_zero_iff]
 
+/-- Operational stochastic achievability is unchanged when codebooks are restricted to
+distinct codewords (`Function.Injective (C n).encoder`), as in Definition 1 (`TIT_vsub.tex:188`).
+-/
+theorem isStochAchievableRate_iff_injective (W : ChannelSeq X Y) (q : MetricSeq X Y) (R : ℝ) :
+    IsStochAchievableRate W q R ↔
+      (0 ≤ R ∧ ∃ (M : ℕ → ℕ) (hM : ∀ n, 0 < M n) (C : ∀ n, StochasticCode X n (M n)),
+        (∀ n, Function.Injective (C n).encoder) ∧
+        (R : EReal) ≤ Filter.liminf (fun n ↦ (codeRate n (M n) : EReal)) atTop ∧
+        Tendsto (fun n ↦ stochErrorProb (W n) (q n) (hM n) (C n).encoder) atTop (𝓝 0)) := by
+  classical
+  constructor
+  · rintro ⟨hR, M, hM, C, hR_lim, herr⟩
+    let U : ∀ n : ℕ, Finset (Fin (M n)) := fun n ↦
+      Finset.univ.filter fun m ↦ ∀ m', (C n).encoder m' = (C n).encoder m → m' = m
+    have hU_bound : ∀ n : ℕ,
+        ((M n : ℝ) - ((U n).card : ℝ)) / (2 * (M n : ℝ)) ≤
+          stochErrorProb (W n) (q n) (hM n) (C n).encoder := fun n ↦ by
+      let enc := (C n).encoder
+      have hdup : ∀ m : Fin (M n), m ∉ U n →
+          (2 : ℝ≥0∞)⁻¹ ≤ ∑' y : Fin n → Y,
+            W n (enc m) y * (1 - stochDecoderProb (q n) enc m y) := fun m hm ↦ by
+        simp only [U, Finset.mem_filter, Finset.mem_univ, true_and, not_forall] at hm
+        rcases hm with ⟨m', hm'_eq, hm'_ne⟩
+        have hpt : ∀ y : Fin n → Y,
+            (2 : ℝ≥0∞)⁻¹ ≤ 1 - stochDecoderProb (q n) enc m y := fun y ↦ by
+          by_cases hq0 : q n (enc m) y = 0
+          · rw [stochDecoderProb_eq_zero_of_metric_zero (q n) enc hq0, tsub_zero]
+            exact ENNReal.inv_le_one.mpr (by norm_num)
+          · have hq_pos : (0 : ℝ≥0∞) < (q n (enc m) y : ℝ≥0∞) :=
+              ENNReal.coe_pos.mpr (pos_iff_ne_zero.mpr hq0)
+            have hden_ge : (2 : ℝ≥0∞) * (q n (enc m) y : ℝ≥0∞) ≤
+                (stochDecoderDenom (q n) enc y : ℝ≥0∞) := by
+              calc (2 : ℝ≥0∞) * (q n (enc m) y : ℝ≥0∞)
+                  = (q n (enc m) y : ℝ≥0∞) + (q n (enc m') y : ℝ≥0∞) := by
+                    rw [two_mul, show enc m' = enc m from hm'_eq]
+                _ ≤ (stochDecoderDenom (q n) enc y : ℝ≥0∞) := by
+                    rw [stochDecoderDenom_def, ENNReal.ofNNReal_finsetSum]
+                    exact Finset.add_le_sum (f := fun j : Fin (M n) ↦ (q n (enc j) y : ℝ≥0∞))
+                      (fun _ _ ↦ zero_le) (Finset.mem_univ m) (Finset.mem_univ m')
+                      (Ne.symm hm'_ne)
+            have hp_le : stochDecoderProb (q n) enc m y ≤ (2 : ℝ≥0∞)⁻¹ := by
+              rw [stochDecoderProb_def, ENNReal.div_le_iff_le_mul
+                (Or.inl (lt_of_lt_of_le (ENNReal.mul_pos (by norm_num) hq_pos.ne') hden_ge).ne')
+                (Or.inl ENNReal.coe_ne_top)]
+              calc (q n (enc m) y : ℝ≥0∞)
+                  = (2 : ℝ≥0∞)⁻¹ * ((2 : ℝ≥0∞) * (q n (enc m) y : ℝ≥0∞)) := by
+                    rw [← mul_assoc, ENNReal.inv_mul_cancel (by norm_num) (by norm_num), one_mul]
+                _ ≤ (2 : ℝ≥0∞)⁻¹ * (stochDecoderDenom (q n) enc y : ℝ≥0∞) :=
+                    mul_le_mul_of_nonneg_left hden_ge zero_le
+            have h1 : (2 : ℝ≥0∞)⁻¹ + (2 : ℝ≥0∞)⁻¹ = 1 := by
+              rw [← two_mul, ENNReal.mul_inv_cancel (by norm_num) (by norm_num)]
+            have hp_ne_top : stochDecoderProb (q n) enc m y ≠ ⊤ :=
+              ne_top_of_le_ne_top (by norm_num) hp_le
+            exact ENNReal.le_sub_of_add_le_left hp_ne_top (h1 ▸ add_le_add_left hp_le _)
+        calc (2 : ℝ≥0∞)⁻¹
+            = ∑' y : Fin n → Y, W n (enc m) y * (2 : ℝ≥0∞)⁻¹ := by
+              rw [ENNReal.tsum_mul_right, (W n (enc m)).tsum_coe, one_mul]
+          _ ≤ ∑' y : Fin n → Y, W n (enc m) y * (1 - stochDecoderProb (q n) enc m y) :=
+              tsum_le_tsum fun y ↦ mul_le_mul_of_nonneg_left (hpt y) zero_le
+      let errE : ℝ≥0∞ := (M n : ℝ≥0∞)⁻¹ * ∑ m : Fin (M n), ∑' y : Fin n → Y,
+        W n (enc m) y * (1 - stochDecoderProb (q n) enc m y)
+      have herr_eq : stochErrorProb (W n) (q n) (hM n) enc = errE.toReal :=
+        stochErrorProb_eq_tsum (W n) (q n) (hM n) enc
+      have herr_top : errE ≠ ⊤ := by
+        have h1 : errE ≤ 1 := by
+          calc errE
+              ≤ (M n : ℝ≥0∞)⁻¹ * ∑ _m : Fin (M n), (1 : ℝ≥0∞) := by
+                refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun m _ ↦ ?_) zero_le
+                exact (tsum_le_tsum fun y ↦ mul_le_of_le_one_right zero_le tsub_le_self).trans_eq
+                  (W n (enc m)).tsum_coe
+            _ = 1 := by
+                simp [ENNReal.inv_mul_cancel (Nat.cast_ne_zero.mpr (hM n).ne')
+                  (ENNReal.natCast_ne_top (M n))]
+        exact ne_top_of_le_ne_top ENNReal.one_ne_top h1
+      have hcard_le : (U n).card ≤ M n :=
+        (Finset.card_le_univ (U n)).trans_eq (Fintype.card_fin (M n))
+      have hcompl_card : (Finset.univ \ U n).card = M n - (U n).card := by
+        rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin]
+      have hsum_ge : (((M n - (U n).card : ℕ) : ℝ≥0∞) * (2 : ℝ≥0∞)⁻¹) *
+          (M n : ℝ≥0∞)⁻¹ ≤ errE := by
+        have h1 : (∑ m ∈ Finset.univ \ U n, (2 : ℝ≥0∞)⁻¹) ≤
+            ∑ m : Fin (M n), ∑' y : Fin n → Y,
+              W n (enc m) y * (1 - stochDecoderProb (q n) enc m y) := by
+          calc (∑ m ∈ Finset.univ \ U n, (2 : ℝ≥0∞)⁻¹)
+              ≤ ∑ m ∈ Finset.univ \ U n, ∑' y : Fin n → Y,
+                  W n (enc m) y * (1 - stochDecoderProb (q n) enc m y) :=
+                Finset.sum_le_sum fun m hm ↦ hdup m (Finset.mem_sdiff.mp hm).2
+            _ ≤ ∑ m : Fin (M n), ∑' y : Fin n → Y,
+                  W n (enc m) y * (1 - stochDecoderProb (q n) enc m y) :=
+                Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+        rw [Finset.sum_const, hcompl_card, nsmul_eq_mul] at h1
+        rw [mul_comm _ (M n : ℝ≥0∞)⁻¹]
+        exact mul_le_mul_of_nonneg_left h1 zero_le
+      have hreal := ENNReal.toReal_mono herr_top hsum_ge
+      rw [herr_eq]
+      refine le_trans ?_ hreal
+      rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_natCast,
+        ENNReal.toReal_inv, ENNReal.toReal_inv, ENNReal.toReal_natCast,
+        show (2 : ℝ≥0∞).toReal = 2 from rfl, Nat.cast_sub hcard_le]
+      have hM_ne : (M n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hM n).ne'
+      field_simp [hM_ne]
+      exact le_rfl
+    have hgood : ∀ n : ℕ, stochErrorProb (W n) (q n) (hM n) (C n).encoder < 1 / 4 →
+        (M n : ℝ) / 2 < ((U n).card : ℝ) ∧ 0 < (U n).card := fun n hn ↦ by
+      have hb := (hU_bound n).trans_lt hn
+      have hMpos : (0 : ℝ) < M n := Nat.cast_pos.mpr (hM n)
+      have hlt : (M n : ℝ) / 2 < ((U n).card : ℝ) := by
+        rw [div_lt_iff₀ (by positivity)] at hb
+        linarith
+      have hcard_pos : 0 < (U n).card := by
+        by_contra h0
+        have h0' : ((U n).card : ℝ) = 0 := by exact_mod_cast Nat.eq_zero_of_not_pos h0
+        linarith
+      exact ⟨hlt, hcard_pos⟩
+    let M' : ℕ → ℕ := fun n ↦
+      if stochErrorProb (W n) (q n) (hM n) (C n).encoder < 1 / 4 then (U n).card else 1
+    have hM' : ∀ n, 0 < M' n := fun n ↦ by
+      dsimp only [M']
+      split_ifs with h
+      · exact (hgood n h).2
+      · exact zero_lt_one
+    let eOf : ∀ n, stochErrorProb (W n) (q n) (hM n) (C n).encoder < 1 / 4 →
+        Fin (M' n) ≃ U n := fun n h ↦
+      (Equiv.cast (congrArg Fin
+        (show M' n = (U n).card by dsimp only [M']; simp only [h, ↓reduceIte]))).trans
+        (U n).equivFin.symm
+    let C' : ∀ n, StochasticCode X n (M' n) := fun n ↦
+      if h : stochErrorProb (W n) (q n) (hM n) (C n).encoder < 1 / 4 then
+        ⟨fun i ↦ (C n).encoder (eOf n h i).1⟩
+      else ⟨fun _ ↦ (C n).encoder ⟨0, hM n⟩⟩
+    refine ⟨hR, M', hM', C', ?_, ?_, ?_⟩
+    · intro n
+      dsimp only [C']
+      split_ifs with h
+      · intro i j hij
+        have hi : (eOf n h i).1 ∈ U n := (eOf n h i).2
+        have huniq := (Finset.mem_filter.mp hi).2 (eOf n h j).1 hij.symm
+        exact (eOf n h).injective (Subtype.ext huniq.symm)
+      · intro i j _
+        have hM'1 : M' n = 1 := by dsimp only [M']; simp only [h, ↓reduceIte]
+        have hi0 : i.1 = 0 := by omega
+        have hj0 : j.1 = 0 := by omega
+        exact Fin.ext (hi0.trans hj0.symm)
+    · have hev_rate : ∀ᶠ n : ℕ in atTop,
+          ((codeRate n (M n) - (n : ℝ)⁻¹ * Real.log 2 : ℝ) : EReal) ≤
+            (codeRate n (M' n) : EReal) := by
+        refine ((eventually_ge_atTop 1).and
+            (herr.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1 / 4)))).mono
+          fun n ⟨hn1, herr_lt⟩ ↦ ?_
+        rw [EReal.coe_le_coe_iff]
+        have hM'n : M' n = (U n).card := by dsimp only [M']; simp only [herr_lt, ↓reduceIte]
+        have hhalf : (M n : ℝ) / 2 ≤ (M' n : ℝ) := by
+          rw [hM'n]; exact (hgood n herr_lt).1.le
+        have hlog := Real.log_le_log (div_pos (Nat.cast_pos.mpr (hM n)) zero_lt_two) hhalf
+        rw [Real.log_div (Nat.cast_ne_zero.mpr (hM n).ne') (by norm_num)] at hlog
+        have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn1
+        rw [codeRate_def, codeRate_def]
+        have hmul := mul_le_mul_of_nonneg_left hlog (inv_nonneg.mpr hn_pos.le)
+        linarith
+      by_contra hnot
+      have hlt : Filter.liminf (fun n ↦ (codeRate n (M' n) : EReal)) atTop < (R : EReal) :=
+        lt_of_not_ge hnot
+      have hex : ∃ r : ℝ, Filter.liminf (fun n ↦ (codeRate n (M' n) : EReal)) atTop < (r : EReal) ∧
+          r < R := by
+        cases hlim : Filter.liminf (fun n ↦ (codeRate n (M' n) : EReal)) atTop with
+        | bot => exact ⟨R - 1, hlim ▸ EReal.bot_lt_coe _, sub_one_lt R⟩
+        | top => exact absurd (hlim ▸ hlt) (not_lt_of_ge le_top)
+        | coe b =>
+          have hbR : b < R := EReal.coe_lt_coe_iff.mp (hlim ▸ hlt)
+          refine ⟨(b + R) / 2, ?_, by linarith⟩
+          rw [EReal.coe_lt_coe_iff]
+          linarith
+      rcases hex with ⟨r, hr_gt, hrR⟩
+      set δ : ℝ := (R - r) / 2
+      have hδ : 0 < δ := half_pos (sub_pos.mpr hrR)
+      have hrδ : (r + δ : EReal) < (R : EReal) := EReal.coe_lt_coe_iff.mpr (by dsimp [δ]; linarith)
+      have hev_M : ∀ᶠ n : ℕ in atTop, (r + δ : EReal) < (codeRate n (M n) : EReal) :=
+        Filter.eventually_lt_of_lt_liminf (hrδ.trans_le hR_lim)
+          ⟨⊥, Eventually.of_forall fun _ ↦ bot_le⟩
+      have hev_log : ∀ᶠ n : ℕ in atTop, (n : ℝ)⁻¹ * Real.log 2 ≤ δ := by
+        have ht : Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ * Real.log 2) atTop (𝓝 0) := by
+          simpa using (tendsto_inv_atTop_zero.comp
+            (tendsto_natCast_atTop_atTop (R := ℝ))).mul_const (Real.log 2)
+        exact ht.eventually (Iic_mem_nhds hδ)
+      have hev_le : ∀ᶠ n : ℕ in atTop, (r : EReal) ≤ (codeRate n (M' n) : EReal) :=
+        (hev_rate.and (hev_M.and hev_log)).mono fun n ⟨hrate, hM_gt, hlog⟩ ↦ by
+          have hM_gt' : r + δ < codeRate n (M n) := EReal.coe_lt_coe_iff.mp hM_gt
+          have hrate' : codeRate n (M n) - (n : ℝ)⁻¹ * Real.log 2 ≤ codeRate n (M' n) :=
+            EReal.coe_le_coe_iff.mp hrate
+          exact EReal.coe_le_coe_iff.mpr (by linarith)
+      have hle_lim : (r : EReal) ≤ Filter.liminf (fun n ↦ (codeRate n (M' n) : EReal)) atTop :=
+        Filter.le_liminf_of_le ⟨⊤, fun _ _ ↦ le_top⟩ hev_le
+      exact not_lt_of_ge hle_lim hr_gt
+    · have herr_bound : ∀ᶠ n in atTop,
+          stochErrorProb (W n) (q n) (hM' n) (C' n).encoder ≤
+            2 * stochErrorProb (W n) (q n) (hM n) (C n).encoder := by
+        refine (herr.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1 / 4))).mono
+          fun n herr_lt ↦ ?_
+        have hM'n : M' n = (U n).card := by dsimp only [M']; simp only [herr_lt, ↓reduceIte]
+        let e : Fin (M' n) ≃ U n := eOf n herr_lt
+        have hC'eq : (C' n).encoder = fun i ↦ (C n).encoder (e i).1 := by
+          funext i
+          dsimp only [C', e]
+          split_ifs with h
+          · rfl
+          · exact absurd herr_lt h
+        have hden_le : ∀ y : Fin n → Y,
+            (stochDecoderDenom (q n) (C' n).encoder y : ℝ≥0∞) ≤
+              (stochDecoderDenom (q n) (C n).encoder y : ℝ≥0∞) := fun y ↦ by
+          rw [stochDecoderDenom_def, stochDecoderDenom_def, hC'eq,
+            ENNReal.ofNNReal_finsetSum, ENNReal.ofNNReal_finsetSum]
+          have hsum_eq : (∑ i : Fin (M' n), (q n ((C n).encoder (e i).1) y : ℝ≥0∞)) =
+              ∑ m ∈ U n, (q n ((C n).encoder m) y : ℝ≥0∞) := by
+            rw [← Finset.sum_coe_sort (U n)]
+            exact Fintype.sum_equiv e _ (fun m ↦ (q n ((C n).encoder m.1) y : ℝ≥0∞))
+              fun _ ↦ rfl
+          rw [hsum_eq]
+          exact Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+        have hprob_ge : ∀ (i : Fin (M' n)) (y : Fin n → Y),
+            stochDecoderProb (q n) (C n).encoder (e i).1 y ≤
+              stochDecoderProb (q n) (C' n).encoder i y := fun i y ↦ by
+          by_cases hq0 : q n ((C' n).encoder i) y = 0
+          · have hq0' : q n ((C n).encoder (e i).1) y = 0 := by
+              rw [hC'eq] at hq0; exact hq0
+            rw [stochDecoderProb_eq_zero_of_metric_zero (q n) _ hq0']
+            exact zero_le
+          · have hq_pos : (0 : ℝ≥0∞) < (q n ((C' n).encoder i) y : ℝ≥0∞) :=
+              ENNReal.coe_pos.mpr (pos_iff_ne_zero.mpr hq0)
+            have hden'_pos : (0 : ℝ≥0∞) < (stochDecoderDenom (q n) (C' n).encoder y : ℝ≥0∞) := by
+              rw [stochDecoderDenom_def, ENNReal.ofNNReal_finsetSum]
+              exact hq_pos.trans_le (Finset.single_le_sum
+                (f := fun j : Fin (M' n) ↦ (q n ((C' n).encoder j) y : ℝ≥0∞))
+                (fun _ _ ↦ zero_le) (Finset.mem_univ i))
+            have hden' : (stochDecoderDenom (q n) (fun i ↦ (C n).encoder (e i).1) y : ℝ≥0∞) ≤
+                (stochDecoderDenom (q n) (C n).encoder y : ℝ≥0∞) := hC'eq ▸ hden_le y
+            rw [stochDecoderProb_def, stochDecoderProb_def, hC'eq]
+            exact ENNReal.div_le_div_left hden' _
+        let errE' : ℝ≥0∞ := (M' n : ℝ≥0∞)⁻¹ * ∑ i : Fin (M' n), ∑' y : Fin n → Y,
+          W n ((C' n).encoder i) y * (1 - stochDecoderProb (q n) (C' n).encoder i y)
+        let errE : ℝ≥0∞ := (M n : ℝ≥0∞)⁻¹ * ∑ m : Fin (M n), ∑' y : Fin n → Y,
+          W n ((C n).encoder m) y * (1 - stochDecoderProb (q n) (C n).encoder m y)
+        have hsum_le : (∑ i : Fin (M' n), ∑' y : Fin n → Y,
+              W n ((C' n).encoder i) y * (1 - stochDecoderProb (q n) (C' n).encoder i y)) ≤
+            ∑ m : Fin (M n), ∑' y : Fin n → Y,
+              W n ((C n).encoder m) y * (1 - stochDecoderProb (q n) (C n).encoder m y) := by
+          have h1 : (∑ i : Fin (M' n), ∑' y : Fin n → Y,
+                W n ((C' n).encoder i) y * (1 - stochDecoderProb (q n) (C' n).encoder i y)) ≤
+              ∑ i : Fin (M' n), ∑' y : Fin n → Y,
+                W n ((C n).encoder (e i).1) y *
+                  (1 - stochDecoderProb (q n) (C n).encoder (e i).1 y) := by
+            refine Finset.sum_le_sum fun i _ ↦ tsum_le_tsum fun y ↦ ?_
+            have hsub := tsub_le_tsub_left (hprob_ge i y) 1
+            rw [hC'eq] at hsub ⊢
+            exact mul_le_mul_of_nonneg_left hsub zero_le
+          refine h1.trans ?_
+          have h2 : (∑ i : Fin (M' n), ∑' y : Fin n → Y,
+                W n ((C n).encoder (e i).1) y *
+                  (1 - stochDecoderProb (q n) (C n).encoder (e i).1 y)) =
+              ∑ m ∈ U n, ∑' y : Fin n → Y,
+                W n ((C n).encoder m) y * (1 - stochDecoderProb (q n) (C n).encoder m y) := by
+            rw [← Finset.sum_coe_sort (U n)]
+            exact Fintype.sum_equiv e _
+              (fun m ↦ ∑' y : Fin n → Y,
+                W n ((C n).encoder m.1) y * (1 - stochDecoderProb (q n) (C n).encoder m.1 y))
+              fun _ ↦ rfl
+          rw [h2]
+          exact Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+        have herr_top : errE ≠ ⊤ := by
+          have h1 : errE ≤ 1 := by
+            calc errE
+                ≤ (M n : ℝ≥0∞)⁻¹ * ∑ _m : Fin (M n), (1 : ℝ≥0∞) := by
+                  refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun m _ ↦ ?_) zero_le
+                  exact (tsum_le_tsum fun y ↦ mul_le_of_le_one_right zero_le tsub_le_self).trans_eq
+                    (W n ((C n).encoder m)).tsum_coe
+              _ = 1 := by
+                  simp [ENNReal.inv_mul_cancel (Nat.cast_ne_zero.mpr (hM n).ne')
+                    (ENNReal.natCast_ne_top (M n))]
+          exact ne_top_of_le_ne_top ENNReal.one_ne_top h1
+        have hM_le : (M n : ℝ≥0∞) ≤ 2 * (M' n : ℝ≥0∞) := by
+          have hreal : (M n : ℝ) ≤ 2 * (M' n : ℝ) := by
+            rw [hM'n]; linarith [(hgood n herr_lt).1]
+          have h1 : ENNReal.ofReal (M n : ℝ) ≤ ENNReal.ofReal (2 * (M' n : ℝ)) :=
+            ENNReal.ofReal_le_ofReal hreal
+          simpa [ENNReal.ofReal_mul] using h1
+        have hinv_le : (M' n : ℝ≥0∞)⁻¹ ≤ 2 * (M n : ℝ≥0∞)⁻¹ := by
+          have hM'ne0 : (M' n : ℝ≥0∞) ≠ 0 := Nat.cast_ne_zero.mpr (hM' n).ne'
+          have hM'top : (M' n : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
+          have hMne0 : (M n : ℝ≥0∞) ≠ 0 := Nat.cast_ne_zero.mpr (hM n).ne'
+          have hMtop : (M n : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
+          have hM'_mul : (1 : ℝ≥0∞) ≤ (M' n : ℝ≥0∞) * (2 * (M n : ℝ≥0∞)⁻¹) := by
+            calc (1 : ℝ≥0∞)
+                = (M n : ℝ≥0∞) * (M n : ℝ≥0∞)⁻¹ := (ENNReal.mul_inv_cancel hMne0 hMtop).symm
+              _ ≤ (2 * (M' n : ℝ≥0∞)) * (M n : ℝ≥0∞)⁻¹ := mul_le_mul_of_nonneg_right hM_le zero_le
+              _ = (M' n : ℝ≥0∞) * (2 * (M n : ℝ≥0∞)⁻¹) := by ring
+          calc (M' n : ℝ≥0∞)⁻¹
+              = (M' n : ℝ≥0∞)⁻¹ * 1 := (mul_one _).symm
+            _ ≤ (M' n : ℝ≥0∞)⁻¹ * ((M' n : ℝ≥0∞) * (2 * (M n : ℝ≥0∞)⁻¹)) :=
+                mul_le_mul_of_nonneg_left hM'_mul zero_le
+            _ = 2 * (M n : ℝ≥0∞)⁻¹ := by
+                rw [← mul_assoc, ENNReal.inv_mul_cancel hM'ne0 hM'top, one_mul]
+        have herr'_le : errE' ≤ 2 * errE := by
+          calc errE'
+              ≤ (M' n : ℝ≥0∞)⁻¹ * ∑ m : Fin (M n), ∑' y : Fin n → Y,
+                  W n ((C n).encoder m) y * (1 - stochDecoderProb (q n) (C n).encoder m y) :=
+                mul_le_mul_of_nonneg_left hsum_le zero_le
+            _ ≤ (2 * (M n : ℝ≥0∞)⁻¹) * ∑ m : Fin (M n), ∑' y : Fin n → Y,
+                  W n ((C n).encoder m) y * (1 - stochDecoderProb (q n) (C n).encoder m y) :=
+                mul_le_mul_of_nonneg_right hinv_le zero_le
+            _ = 2 * errE := by dsimp [errE]; ring
+        have h2top : 2 * errE ≠ ⊤ := ENNReal.mul_ne_top (by norm_num) herr_top
+        have htoReal : (2 * errE).toReal = 2 * errE.toReal := by
+          rw [ENNReal.toReal_mul]; norm_num
+        rw [stochErrorProb_eq_tsum (W n) (q n) (hM' n) (C' n).encoder,
+          stochErrorProb_eq_tsum (W n) (q n) (hM n) (C n).encoder]
+        exact (ENNReal.toReal_mono h2top herr'_le).trans_eq htoReal
+      refine squeeze_zero' (Eventually.of_forall fun n ↦ stochErrorProb_nonneg _ _ _ _)
+        herr_bound ?_
+      simpa using herr.const_mul (2 : ℝ)
+  · rintro ⟨hR, M, hM, C, _, hR_lim, herr⟩
+    exact ⟨hR, M, hM, C, hR_lim, herr⟩
+
 end SpectralRatesAndCapacities
 
 /-! ### Uniform integrability for sequences of PMF-induced random variables -/
@@ -771,6 +1115,7 @@ section UniformIntegrabilityDefs
 
 /-- Uniform integrability of a sequence of real-valued random variables `Z n` on varying discrete
 spaces `Ω n` equipped with probability mass functions `μ n`. -/
+@[nolint defsWithUnderscore]
 def IsPMFSeqUniformIntegrable {Ω : ℕ → Type*} (μ : ∀ n, PMF (Ω n))
     (Z : ∀ n, Ω n → ℝ) : Prop :=
   ∀ ε > 0, ∃ K > (0 : ℝ), ∀ n : ℕ,
@@ -784,6 +1129,7 @@ theorem isPMFSeqUniformIntegrable_def {Ω : ℕ → Type*} (μ : ∀ n, PMF (Ω 
 
 /-- Uniform integrability and a.s. finiteness of normalized mismatched information densities under
 `P_{X^n} W^n` for `n ≥ 1`. -/
+@[nolint defsWithUnderscore]
 def IsNormMismatchUI {X Y : Type*} (W : ChannelSeq X Y) (q : MetricSeq X Y)
     (P : InputDistSeq X) : Prop :=
   (∀ n : ℕ, 1 ≤ n → ∀ x y, P n x * W n x y ≠ 0 →

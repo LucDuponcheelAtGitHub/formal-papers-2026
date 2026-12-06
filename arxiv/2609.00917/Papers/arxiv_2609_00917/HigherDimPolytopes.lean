@@ -89,6 +89,7 @@ private lemma normSq_div_convex_comb_sub {E : Type*} [SeminormedAddCommGroup E]
   rw [hlin s t v w, hsub, show t = 1 - s by linarith]; ring
 
 /-- Real affine function `x ↦ ⟪a, x⟫ + b` on `EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def innerAffineMap {d : ℕ} (a : EuclideanSpace ℝ (Fin d)) (b : ℝ) :
     EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] ℝ where
   toFun x := ⟪a, x⟫ + b
@@ -157,6 +158,7 @@ private lemma injective_affineEvalMapGen {d m : ℕ} {V : Fin m → EuclideanSpa
 
 /-- Linear evaluation map sending `L : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] ℝ` to its vertex values on
 `V : Fin (d + 2) → EuclideanSpace ℝ (Fin d)` in `EuclideanSpace ℝ (Fin (d + 2))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def affineEvalMapHD (d : ℕ) (V : Fin (d + 2) → EuclideanSpace ℝ (Fin d)) :
     (EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] ℝ) →ₗ[ℝ] EuclideanSpace ℝ (Fin (d + 2)) :=
   affineEvalMapGen d (d + 2) V
@@ -168,6 +170,7 @@ theorem affineEvalMapHD_apply (d : ℕ) (V : Fin (d + 2) → EuclideanSpace ℝ 
     affineEvalMapHD d V L i = L (V i) := by rfl
 
 /-- Subspace of affine vertex evaluations on `V : Fin (d + 2) → EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def affineSubspaceHD (d : ℕ) (V : Fin (d + 2) → EuclideanSpace ℝ (Fin d)) :
     Submodule ℝ (EuclideanSpace ℝ (Fin (d + 2))) :=
   LinearMap.range (affineEvalMapHD d V)
@@ -263,8 +266,12 @@ structure BoundaryCycle (d : ℕ) [NeZero d] (V : Fin (d + 2) → EuclideanSpace
     ∀ p : Fin numFacets × Fin d,
       (-1 : ℤ) ^ ((partner p).2 : ℕ) * (Equiv.Perm.sign (perm p) : ℤ) = -((-1 : ℤ) ^ (p.2 : ℕ))
 
+attribute [nolint defsWithUnderscore]
+  BoundaryCycle.numFacets BoundaryCycle.facets BoundaryCycle.partner BoundaryCycle.perm
+
 /-- Edge matrix of cone `d`-simplex `k` with apex `x`, whose `j`-th row is
 `V (C.facets k j) - x`. -/
+@[nolint defsWithUnderscore]
 def coneEdgeMatrix {d : ℕ} [NeZero d] {V : Fin (d + 2) → EuclideanSpace ℝ (Fin d)}
     (C : BoundaryCycle d V) (x : EuclideanSpace ℝ (Fin d)) (k : Fin C.numFacets) :
     Matrix (Fin d) (Fin d) ℝ :=
@@ -283,6 +290,7 @@ theorem coneEdgeMatrix_apply {d : ℕ} [NeZero d] {V : Fin (d + 2) → Euclidean
     coneEdgeMatrix C x k j c = V (C.facets k j) c - x c := by rfl
 
 /-- Oriented determinant of cone `d`-simplex `k` with apex `x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coneDet {d : ℕ} [NeZero d] {V : Fin (d + 2) → EuclideanSpace ℝ (Fin d)}
     (C : BoundaryCycle d V) (x : EuclideanSpace ℝ (Fin d)) (k : Fin C.numFacets) : ℝ :=
   (coneEdgeMatrix C x k).det
@@ -293,6 +301,7 @@ theorem coneDet_def {d : ℕ} [NeZero d] {V : Fin (d + 2) → EuclideanSpace ℝ
     coneDet C x k = (coneEdgeMatrix C x k).det := by rfl
 
 /-- Oriented Euclidean `d`-volume `coneDet / d!` of cone `d`-simplex `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coneVol {d : ℕ} [NeZero d] {V : Fin (d + 2) → EuclideanSpace ℝ (Fin d)}
     (C : BoundaryCycle d V) (x : EuclideanSpace ℝ (Fin d)) (k : Fin C.numFacets) : ℝ :=
   coneDet C x k / (Nat.factorial d : ℝ)
@@ -303,6 +312,7 @@ theorem coneVol_def {d : ℕ} [NeZero d] {V : Fin (d + 2) → EuclideanSpace ℝ
     coneVol C x k = coneDet C x k / (Nat.factorial d : ℝ) := by rfl
 
 /-- Open polytope kernel `{x ∈ ℝ^d | ∀ k, 0 < coneDet C x k}` of valid interior star centers. -/
+@[nolint defsWithUnderscore]
 def polytopeKernel {d : ℕ} [NeZero d] {V : Fin (d + 2) → EuclideanSpace ℝ (Fin d)}
     (C : BoundaryCycle d V) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ k : Fin C.numFacets, 0 < coneDet C x k}
@@ -319,6 +329,7 @@ theorem mem_polytopeKernel_iff {d : ℕ} [NeZero d] {V : Fin (d + 2) → Euclide
     x ∈ polytopeKernel C ↔ ∀ k : Fin C.numFacets, 0 < coneDet C x k := by rfl
 
 /-- Outward facet cofactor vector of facet `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def baseCofactor {d : ℕ} [NeZero d] {V : Fin (d + 2) → EuclideanSpace ℝ (Fin d)}
     (C : BoundaryCycle d V) (k : Fin C.numFacets) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 ((coneEdgeMatrix C 0 k).adjugate *ᵥ fun _ ↦ 1)
@@ -336,6 +347,7 @@ theorem baseCofactor_apply {d : ℕ} [NeZero d] {V : Fin (d + 2) → EuclideanSp
 
 /-- Unnormalized numerator `(coneEdgeMatrix C x k).adjugate *ᵥ (f_k - u)` of the piecewise-linear
 gradient on cone `d`-simplex `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradNum {d : ℕ} [NeZero d] {V : Fin (d + 2) → EuclideanSpace ℝ (Fin d)}
     (C : BoundaryCycle d V) (x : EuclideanSpace ℝ (Fin d)) (u : ℝ) (f : Fin (d + 2) → ℝ)
     (k : Fin C.numFacets) : EuclideanSpace ℝ (Fin d) :=
@@ -358,6 +370,7 @@ theorem gradNum_apply {d : ℕ} [NeZero d] {V : Fin (d + 2) → EuclideanSpace �
 
 /-- Exact piecewise-linear gradient on cone `d`-simplex
 `(x, V (facets k 0), ..., V (facets k (d - 1)))` for center value `u` and boundary values `f`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coneSimplexGrad {d : ℕ} [NeZero d] {V : Fin (d + 2) → EuclideanSpace ℝ (Fin d)}
     (C : BoundaryCycle d V) (x : EuclideanSpace ℝ (Fin d)) (u : ℝ) (f : Fin (d + 2) → ℝ)
     (k : Fin C.numFacets) : EuclideanSpace ℝ (Fin d) :=
@@ -585,6 +598,7 @@ private lemma gradNum_eq_sub_smul {d : ℕ} [NeZero d] {V : Fin (d + 2) → Eucl
   rw [hvec, Matrix.mulVec_sub, Matrix.mulVec_smul]; rfl
 
 /-- Piecewise-linear star-triangulation Dirichlet energy `∑ k, coneVol_k ‖coneSimplexGrad_k‖^2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def starPolytopeEnergy {d : ℕ} [NeZero d]
     {V : Fin (d + 2) → EuclideanSpace ℝ (Fin d)} (C : BoundaryCycle d V)
     (x : EuclideanSpace ℝ (Fin d)) (u : ℝ) (f : Fin (d + 2) → ℝ) : ℝ :=
@@ -598,6 +612,7 @@ theorem starPolytopeEnergy_def {d : ℕ} [NeZero d] {V : Fin (d + 2) → Euclide
 
 /-- Center stiffness weight `A(x) = ∑ k, ‖baseCofactor_k‖^2 / (d! * coneDet_k(x))` governing the
 quadratic dependence of `starPolytopeEnergy` on `u`. -/
+@[nolint defsWithUnderscore]
 noncomputable def polytopeWeightSum {d : ℕ} [NeZero d]
     {V : Fin (d + 2) → EuclideanSpace ℝ (Fin d)} (C : BoundaryCycle d V)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -608,10 +623,13 @@ theorem polytopeWeightSum_def {d : ℕ} [NeZero d]
     {V : Fin (d + 2) → EuclideanSpace ℝ (Fin d)} (C : BoundaryCycle d V)
     (x : EuclideanSpace ℝ (Fin d)) :
     polytopeWeightSum C x =
-      ∑ k : Fin C.numFacets, ‖baseCofactor C k‖ ^ 2 / ((Nat.factorial d : ℝ) * coneDet C x k) := by
-  rfl
+      ∑ k : Fin C.numFacets,
+        ‖baseCofactor C k‖ ^ 2 / ((Nat.factorial d : ℝ) * coneDet C x k) := by
+  have _ := C.numFacets_pos
+  exact rfl
 
 /-- Optimal harmonic center value `u^*(x; f)` minimizing `u ↦ starPolytopeEnergy C x u f`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optStarPolytopeValue {d : ℕ} [NeZero d]
     {V : Fin (d + 2) → EuclideanSpace ℝ (Fin d)} (C : BoundaryCycle d V)
     (x : EuclideanSpace ℝ (Fin d)) (f : Fin (d + 2) → ℝ) : ℝ :=
@@ -629,6 +647,7 @@ theorem optStarPolytopeValue_def {d : ℕ} [NeZero d]
         polytopeWeightSum C x := by rfl
 
 /-- Reduced star-triangulation Dirichlet energy `E^*(x; f) = E(x, u^*(x; f); f)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optStarPolytopeEnergy {d : ℕ} [NeZero d]
     {V : Fin (d + 2) → EuclideanSpace ℝ (Fin d)} (C : BoundaryCycle d V)
     (x : EuclideanSpace ℝ (Fin d)) (f : Fin (d + 2) → ℝ) : ℝ :=

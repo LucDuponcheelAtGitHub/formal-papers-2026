@@ -50,7 +50,7 @@ All definitions and theorems are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* Theorem 1.3 (`\label{thm:arbitrary_m}`, Section 1 lines 267–271 & Section 4 lines 540–578):
+* Theorem 1.3 (Section 1 lines 267–271 & Section 4 lines 540–578):
   `exists_monoBalancedSchur_two_pow`, `isLeast_arbitraryMThreshold`,
   `two_pow_le_balancedSchurNumber`.
 * Section 1 affine obstruction equivalence (lines 277–278): `InNonzeroResidueClass`,
@@ -60,10 +60,10 @@ All definitions and theorems are proved under standard Lean axioms.
 * Section 4 `2`-adic valuation lower-bound coloring (lines 527–531): `dyadicValColoring`,
   `not_hasMonoBalancedSchur_dyadicValColoring`,
   `exists_coloring_forall_not_hasMonoBalancedSchur_of_lt_two_pow`.
-* Theorem 4.1 (`\label{thm:AP_covers}`, lines 536–538):
+* Theorem 4.1 (lines 536–538):
   `Int.crittenden_vanden_eynden`, `Int.crittenden_vanden_eynden_finset`
   (`PaperLib.Data.Int.ArithmeticProgressionCover`).
-* Section 4 Claim (`\label{claim:colors_invariant_mod_d}`, Equations `(3)`–`(4)`, lines 543–575):
+* Section 4 Claim (Equations `(5)`–`(6)`, lines 543–575):
   `inNonzeroResidueClass_of_forall_not_hasBalancedSchurSolution`,
   `colorClass_inNonzeroResidueClass_of_forall_not_hasMonoBalancedSchur`.
 
@@ -96,6 +96,7 @@ theorem padicValNat_two_lt_of_mem_Icc {r n : ℕ} (hn : n ∈ Finset.Icc 1 (2 ^ 
 
 /-- The `2`-adic valuation `r`-coloring `n ↦ ν₂(n)` on `[2 ^ r - 1] = Finset.Icc 1 (2 ^ r - 1)`.
 -/
+@[nolint defsWithUnderscore]
 def dyadicValColoring (r : ℕ) : ↥(Finset.Icc 1 (2 ^ r - 1)) → Fin r :=
   fun n ↦ ⟨padicValNat 2 n.1, padicValNat_two_lt_of_mem_Icc n.2⟩
 
@@ -185,6 +186,7 @@ theorem exists_coloring_forall_not_hasMonoBalancedSchur_of_lt_two_pow {r N : ℕ
 
 /-- `InNonzeroResidueClass A` holds when `A ⊆ ℕ` is contained in a nonzero residue class
 `dℤ + r₀` for integers `1 < d` and `0 < r₀ < d`. -/
+@[nolint defsWithUnderscore]
 def InNonzeroResidueClass (A : Set ℕ) : Prop :=
   ∃ d r₀ : ℕ, 1 < d ∧ 0 < r₀ ∧ r₀ < d ∧
     ∀ a ∈ A, (a : ℤ) ∈ {z : ℤ | ∃ q : ℤ, z = (d : ℤ) * q + (r₀ : ℤ)}

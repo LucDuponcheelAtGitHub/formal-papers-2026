@@ -1,0 +1,139 @@
+ℹ [8309/8353] Replayed PaperLib.Analysis.Fourier.RieszFourierEnergy
+info: PaperLib/Analysis/Fourier/RieszFourierEnergy.lean:956:27: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [8315/8353] Replayed PaperLib.Analysis.Fourier.LogPotentialPairing
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:176:82: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:183:86: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:239:48: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:243:73: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:283:48: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:287:73: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:440:90: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [8317/8353] Replayed PaperLib.Analysis.Fourier.TrigPolyLift
+info: PaperLib/Analysis/Fourier/TrigPolyLift.lean:1214:47: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [8319/8353] Replayed PaperLib.NumberTheory.Equidistribution.AlgebraicRootEnergy
+info: PaperLib/NumberTheory/Equidistribution/AlgebraicRootEnergy.lean:807:11: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [8332/8396] Replayed PaperLib.NumberTheory.Equidistribution.TorusQuantitative
+info: PaperLib/NumberTheory/Equidistribution/TorusQuantitative.lean:696:24: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/NumberTheory/Equidistribution/TorusQuantitative.lean:789:24: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✔ [8382/8396] Built Papers.arxiv_2610_33631.BlaschkeCyclotomic (13s)
+✖ [8384/8396] Building Papers.arxiv_2610_33631.ResidueTwoAndThree (15s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_33631/ResidueTwoAndThree.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_33631/ResidueTwoAndThree.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_33631/ResidueTwoAndThree.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_33631/ResidueTwoAndThree.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_33631/ResidueTwoAndThree.setup.json --json
+error: Papers/arxiv_2610_33631/ResidueTwoAndThree.lean:781:34: Unused tactic linter: `ring` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+error: Papers/arxiv_2610_33631/ResidueTwoAndThree.lean:869:34: Unused tactic linter: `ring` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+✔ [8388/8396] Built Papers.arxiv_2610_33631.SmallMahlerEquidistribution (14s)
+ℹ [8390/8396] Built Papers.arxiv_2610_33631.IrreducibleFamilies (19s)
+info: Papers/arxiv_2610_33631/IrreducibleFamilies.lean:433:57: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✖ [8394/8396] Building Papers.arxiv_2610_33631.TwoResidueClasses (29s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_33631/TwoResidueClasses.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_33631/TwoResidueClasses.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_33631/TwoResidueClasses.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_33631/TwoResidueClasses.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_33631/TwoResidueClasses.setup.json --json
+error: Papers/arxiv_2610_33631/TwoResidueClasses.lean:465:27: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (?p - ?q).coeff ?n
+in the target expression
+  -(fun₀ | 0 => 3) 0 - (2 * X).coeff 0 + (2 * X ^ 2).coeff 0 - (X ^ d * (2 - 2 * X - 3 * X ^ 2)).coeff 0 = 0
+
+d : ℕ
+hd : 4 ≤ d
+P : ℤ[X]
+hmon : P.Monic
+hirr : Irreducible P
+hrec : IsReciprocal P
+hdeg : P.natDegree = d
+hnc : HasNoCyclotomicFactors P
+heven_mod : ∀ (j : ℕ), 1 ≤ j → j ≤ d - 1 → Even j → P.coeff j ≡ 2 [ZMOD 5]
+hodd_mod : ∀ (i : ℕ), 1 ≤ i → i ≤ d - 1 → Odd i → P.coeff i ≡ -1 [ZMOD 5]
+k : ℕ
+hk_eq : d = k + k
+hd_eq : d = 2 * k
+hk2 : 2 ≤ k
+R : ℤ[X] := twoClassFamilyPoly k (-1) 2
+hc0 : P.coeff 0 = 1
+hP_top : P.coeff (2 * k) = 1
+hdvd : ∀ (n : ℕ), 5 ∣ (P - R).coeff n
+S : ℤ[X]
+hS : P - R = C 5 * S
+hP_eq : P = R + C 5 * S
+A_Z : ℤ[X] := (1 - X + X ^ 2) * (1 - X ^ d)
+B_Z : ℤ[X] := -3 - 2 * X + 2 * X ^ 2 - X ^ d * (2 - 2 * X - 3 * X ^ 2)
+hA_R : A_Z = (1 - X ^ 2) * R
+hA_cong : A_Z = (1 - X ^ 2) * P + C 5 * (-(1 - X ^ 2) * S)
+hB_cong : B_Z = 2 * (1 - X ^ 2) * P + C 5 * (X ^ (d + 2) - 1 - 2 * (1 - X ^ 2) * S)
+hdvd_A : 5 ^ d ∣ P.resultant A_Z
+hdvd_B : 5 ^ d ∣ P.resultant B_Z
+hne_A : P.resultant A_Z ≠ 0
+hne_B : P.resultant B_Z ≠ 0
+hAZ_ne : A_Z ≠ 0
+h0 : B_Z = 0
+hc : -(fun₀ | 0 => 3) 0 - (2 * X).coeff 0 + (2 * X ^ 2).coeff 0 - (X ^ d * (2 - 2 * X - 3 * X ^ 2)).coeff 0 = 0
+⊢ False
+Some required targets logged failures:
+- Papers.arxiv_2610_33631.ResidueTwoAndThree
+- Papers.arxiv_2610_33631.TwoResidueClasses
+error: build failed

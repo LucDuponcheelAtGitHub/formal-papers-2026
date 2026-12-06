@@ -77,12 +77,10 @@ neural networks (PINNs) for recirculation in a deep lid-driven cavity* (`arXiv:2
 
 ## Source correspondence
 
-* `main.tex`, Section 3.1 (`\label{eq:ansatz}`, `\label{eq:uv}`,
-  `\label{eq:b}`, `\label{eq:lifting}`, `\label{eq:e}`, `\label{eq:product_velocity_expanded}`,
-  `\label{eq:envelope_derivative_expanded}`).
+* `main.tex`, Section 3.1 (Eqs. (9)--(13), Eq. (16), and Eq. (17)).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_38814
 
@@ -91,18 +89,18 @@ open scoped ContDiff
 /-! ### Normalized Cavity Coordinates and Boundary Factor -/
 
 /-- Normalized horizontal cavity coordinate `ξ = x / W` spanning `[0, 1]` across `[0, W]`. -/
-noncomputable def normXi (W x : ℝ) : ℝ := x / W
+@[expose] noncomputable def normXi (W x : ℝ) : ℝ := x / W
 
 lemma normXi_def (W x : ℝ) : normXi W x = x / W := rfl
 
 /-- Normalized vertical cavity coordinate `η = (y - (1 - D)) / D` spanning `[0, 1]` from
 the cavity floor `y = 1 - D` to the lid `y = 1`. -/
-noncomputable def normEta (D y : ℝ) : ℝ := (y - (1 - D)) / D
+@[expose] noncomputable def normEta (D y : ℝ) : ℝ := (y - (1 - D)) / D
 
 lemma normEta_def (D y : ℝ) : normEta D y = (y - (1 - D)) / D := rfl
 
 /-- Wall-vanishing boundary factor `B(x, y) = 16 ξ(1 - ξ)η(1 - η)`. -/
-noncomputable def boundaryFactor (W D x y : ℝ) : ℝ :=
+@[expose] noncomputable def boundaryFactor (W D x y : ℝ) : ℝ :=
   16 * normXi W x * (1 - normXi W x) * normEta D y * (1 - normEta D y)
 
 lemma boundaryFactor_def (W D x y : ℝ) :
@@ -234,7 +232,7 @@ theorem partialY_boundaryFactorSq_eq_zero_on_walls {G : CavityDomain} [IsPhysica
 
 /-- Analytic lid-lifting streamfunction
 `ψ_lid(x, y) = (y - 1) η² [1 - exp(-(x - W)²/δ_x²)] [1 - exp(-x²/δ_x²)] exp(-(1 - y)²/δ_y²)`. -/
-noncomputable def lidLifting (W D dx dy x y : ℝ) : ℝ :=
+@[expose] noncomputable def lidLifting (W D dx dy x y : ℝ) : ℝ :=
   (y - 1) * normEta D y ^ 2 *
     (1 - Real.exp (-(x - W) ^ 2 / dx ^ 2)) *
     (1 - Real.exp (-x ^ 2 / dx ^ 2)) *
@@ -404,7 +402,7 @@ theorem streamVel_lidLifting_stationary_walls (W D dx dy x y : ℝ)
 /-! ### Smooth Softplus and Depth Envelope -/
 
 /-- Scaled smooth softplus activation `s_β(z) = β⁻¹ log(1 + exp(β z))`. -/
-noncomputable def softplusBeta (beta z : ℝ) : ℝ :=
+@[expose] noncomputable def softplusBeta (beta z : ℝ) : ℝ :=
   Real.log (1 + Real.exp (beta * z)) / beta
 
 lemma softplusBeta_def (beta z : ℝ) :
@@ -442,7 +440,7 @@ theorem hasDerivAt_softplusBeta {beta : ℝ} (hbeta : beta ≠ 0) (z : ℝ) :
 
 /-- Depth attenuation envelope
 `E(y) = exp(-κ [s_β(1 - y - d₀) - s_β(-d₀)])`. -/
-noncomputable def depthEnvelope (beta d0 kappa y : ℝ) : ℝ :=
+@[expose] noncomputable def depthEnvelope (beta d0 kappa y : ℝ) : ℝ :=
   Real.exp (-kappa * (softplusBeta beta (1 - y - d0) - softplusBeta beta (-d0)))
 
 lemma depthEnvelope_def (beta d0 kappa y : ℝ) :
@@ -507,7 +505,7 @@ theorem depthEnvelope_le_one_of_le_one {beta kappa : ℝ} (hbeta : 0 < beta) (hk
 
 /-- Architecture predicate characterizing the 6-hidden-layer, width-64 two-output MLP
 with dimension tuple `[2, 64, 64, 64, 64, 64, 64, 2]`. -/
-def IsDeepCavityMLP (Φ : NeuralNetwork.ANN) : Prop :=
+@[expose] def IsDeepCavityMLP (Φ : NeuralNetwork.ANN) : Prop :=
   Φ.dims = [2, 64, 64, 64, 64, 64, 64, 2]
 
 lemma isDeepCavityMLP_def (Φ : NeuralNetwork.ANN) :
@@ -575,7 +573,7 @@ structure CavityPINNConfig where
 
 /-- Standard deep-cavity representation configuration with `D / W = 5`, `β = 10`, `d₀ = 0.25`,
 `κ = 4.212`, and `r_m = 0.01` at Reynolds number `Re`. -/
-noncomputable def standardPINNConfig (Re : ℝ) : CavityPINNConfig where
+@[expose] noncomputable def standardPINNConfig (Re : ℝ) : CavityPINNConfig where
   domain := standardCavityDomain Re
   beta := 10
   d0 := 0.25
@@ -583,12 +581,23 @@ noncomputable def standardPINNConfig (Re : ℝ) : CavityPINNConfig where
   rm := 0.01
 
 /-- Half-envelope representation configuration replacing `κ = 4.212` by `κ = 2.106`. -/
-noncomputable def halfEnvelopePINNConfig (Re : ℝ) : CavityPINNConfig where
+@[expose] noncomputable def halfEnvelopePINNConfig (Re : ℝ) : CavityPINNConfig where
   domain := standardCavityDomain Re
   beta := 10
   d0 := 0.25
   kappa := 2.106
   rm := 0.01
+
+lemma halfEnvelopePINNConfig_domain (Re : ℝ) :
+    (halfEnvelopePINNConfig Re).domain = standardCavityDomain Re := rfl
+
+lemma halfEnvelopePINNConfig_beta (Re : ℝ) : (halfEnvelopePINNConfig Re).beta = 10 := rfl
+
+lemma halfEnvelopePINNConfig_d0 (Re : ℝ) : (halfEnvelopePINNConfig Re).d0 = 0.25 := rfl
+
+lemma halfEnvelopePINNConfig_kappa_eq (Re : ℝ) : (halfEnvelopePINNConfig Re).kappa = 2.106 := rfl
+
+lemma halfEnvelopePINNConfig_rm (Re : ℝ) : (halfEnvelopePINNConfig Re).rm = 0.01 := rfl
 
 lemma halfEnvelopePINNConfig_kappa (Re : ℝ) :
     (halfEnvelopePINNConfig Re).kappa = (standardPINNConfig Re).kappa / 2 := by
@@ -596,15 +605,23 @@ lemma halfEnvelopePINNConfig_kappa (Re : ℝ) :
 
 /-- Scalar neural streamfunction output `N_ψ(x, y; θ)` extracted from coordinate `0` of a
 `Real.tanh`-activated `NeuralNetwork.ANN`. -/
-noncomputable def netStreamOutput (Φ : NeuralNetwork.ANN)
+@[expose] noncomputable def netStreamOutput (Φ : NeuralNetwork.ANN)
     (hin : Φ.inDim = 2) (hout : Φ.outDim = 2) (x y : ℝ) : ℝ :=
   Φ.realizeAt Real.tanh hin hout ![x, y] 0
 
+lemma netStreamOutput_def (Φ : NeuralNetwork.ANN)
+    (hin : Φ.inDim = 2) (hout : Φ.outDim = 2) (x y : ℝ) :
+    netStreamOutput Φ hin hout x y = Φ.realizeAt Real.tanh hin hout ![x, y] 0 := rfl
+
 /-- Scalar neural pressure output `N_p(x, y; θ)` extracted from coordinate `1` of a
 `Real.tanh`-activated `NeuralNetwork.ANN`. -/
-noncomputable def netPressureOutput (Φ : NeuralNetwork.ANN)
+@[expose] noncomputable def netPressureOutput (Φ : NeuralNetwork.ANN)
     (hin : Φ.inDim = 2) (hout : Φ.outDim = 2) (x y : ℝ) : ℝ :=
   Φ.realizeAt Real.tanh hin hout ![x, y] 1
+
+lemma netPressureOutput_def (Φ : NeuralNetwork.ANN)
+    (hin : Φ.inDim = 2) (hout : Φ.outDim = 2) (x y : ℝ) :
+    netPressureOutput Φ hin hout x y = Φ.realizeAt Real.tanh hin hout ![x, y] 1 := rfl
 
 /-- Smoothness (`C^∞`) of the neural streamfunction output `N_ψ(x, y; θ)` on `ℝ²`. -/
 theorem contDiff_netStreamOutput (Φ : NeuralNetwork.ANN)
@@ -634,7 +651,7 @@ theorem contDiff_netPressureOutput (Φ : NeuralNetwork.ANN)
 
 /-- Hard-constrained transformed streamfunction
 `ψ(x, y) = ψ_lid(x, y) + B(x, y)² E(y) N_ψ(x, y; θ)`. -/
-noncomputable def transformedStreamfunction (cfg : CavityPINNConfig)
+@[expose] noncomputable def transformedStreamfunction (cfg : CavityPINNConfig)
     (Npsi : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
   lidLifting cfg.domain.W cfg.domain.D cfg.domain.dx cfg.domain.dy x y +
     boundaryFactor cfg.domain.W cfg.domain.D x y ^ 2 *
@@ -647,7 +664,7 @@ lemma transformedStreamfunction_def (cfg : CavityPINNConfig) (Npsi : ℝ → ℝ
           depthEnvelope cfg.beta cfg.d0 cfg.kappa y * Npsi x y := rfl
 
 /-- Depth-envelope-scaled neural pressure `p(x, y) = E(y) N_p(x, y; θ)`. -/
-noncomputable def transformedPressure (cfg : CavityPINNConfig)
+@[expose] noncomputable def transformedPressure (cfg : CavityPINNConfig)
     (Np : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
   depthEnvelope cfg.beta cfg.d0 cfg.kappa y * Np x y
 
@@ -657,13 +674,21 @@ lemma transformedPressure_def (cfg : CavityPINNConfig) (Np : ℝ → ℝ → ℝ
 
 /-- Horizontal physical velocity component `u = ∂_y ψ` derived from the transformed
 streamfunction. -/
-noncomputable def ansatzVelU (cfg : CavityPINNConfig) (Npsi : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
+@[expose] noncomputable def ansatzVelU (cfg : CavityPINNConfig)
+    (Npsi : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
   streamVelU (transformedStreamfunction cfg Npsi) x y
+
+lemma ansatzVelU_def (cfg : CavityPINNConfig) (Npsi : ℝ → ℝ → ℝ) (x y : ℝ) :
+    ansatzVelU cfg Npsi x y = streamVelU (transformedStreamfunction cfg Npsi) x y := rfl
 
 /-- Vertical physical velocity component `v = -∂_x ψ` derived from the transformed
 streamfunction. -/
-noncomputable def ansatzVelV (cfg : CavityPINNConfig) (Npsi : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
+@[expose] noncomputable def ansatzVelV (cfg : CavityPINNConfig)
+    (Npsi : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
   streamVelV (transformedStreamfunction cfg Npsi) x y
+
+lemma ansatzVelV_def (cfg : CavityPINNConfig) (Npsi : ℝ → ℝ → ℝ) (x y : ℝ) :
+    ansatzVelV cfg Npsi x y = streamVelV (transformedStreamfunction cfg Npsi) x y := rfl
 
 /-- Regularity preservation: if `N_ψ` is `ContDiff ℝ k`, then `transformedStreamfunction cfg Npsi`
 is `ContDiff ℝ k` on `ℝ²`. -/
@@ -909,5 +934,12 @@ theorem ansatz_net_hard_constraints (cfg : CavityPINNConfig) [IsPhysicalCavity c
   obtain ⟨htop, hstat⟩ := ansatz_boundary_conditions cfg hN1
   exact ⟨contDiff_transformedStreamfunction cfg hNtop,
     fun x y ↦ ansatz_div_eq_zero cfg hN2 x y, htop, hstat⟩
+
+attribute [nolint defsWithUnderscore]
+  normXi normEta boundaryFactor lidLifting softplusBeta depthEnvelope IsDeepCavityMLP
+  CavityPINNConfig.domain CavityPINNConfig.beta CavityPINNConfig.d0
+  CavityPINNConfig.kappa CavityPINNConfig.rm
+  standardPINNConfig halfEnvelopePINNConfig netStreamOutput netPressureOutput
+  transformedStreamfunction transformedPressure ansatzVelU ansatzVelV
 
 end Papers.arxiv_2610_38814

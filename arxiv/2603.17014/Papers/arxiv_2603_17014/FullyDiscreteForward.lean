@@ -26,7 +26,7 @@ formulation and SAT, Eqs. (39)–(41); auxiliary first-order velocity system, Eq
 discrete energy Eq. (44), stability Lemma 2 (Eq. (45)), Theorems 9 and 10 (Eqs. (47)–(48)); and
 penalized time derivative formulation, Eqs. (49)–(50)) of Wiratama–Duru–Kim, *A space-time
 dual-pairing summation-by-parts framework for forward and adjoint wave equations*
-(`arXiv:2603.17014`), proved under standard Lean axioms.
+(`arXiv:2603.17014v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ dual-pairing summation-by-parts framework for forward and adjoint wave equations
   `fullyDiscreteForward_trapezoidal_witness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_17014
 
@@ -60,6 +60,7 @@ section SpaceTimeKronecker
 
 /-- Extract the spatial vector $\mathbf{U}_k \in \mathbb{R}^N$ at time level $k \in \mathrm{Fin}\,M$
 from a space-time vector $\mathbf{U} \in \mathbb{R}^{MN}$. -/
+@[expose, nolint defsWithUnderscore]
 def timeSlice {M N : ℕ} (U : Fin M × Fin N → ℝ) (k : Fin M) : Fin N → ℝ := fun i ↦ U (k, i)
 theorem timeSlice_def {M N : ℕ} (U : Fin M × Fin N → ℝ) (k : Fin M) :
     timeSlice U k = fun i ↦ U (k, i) := rfl
@@ -76,6 +77,7 @@ theorem timeSlice_def {M N : ℕ} (U : Fin M × Fin N → ℝ) (k : Fin M) :
 
 /-- Space-time quadrature weights $(h_k \Delta t) w_i$ corresponding to $H_t \otimes H_x$ with
 $H_t = \mathrm{diag}(h_1 \Delta t, \dots, h_M \Delta t)$. -/
+@[expose, nolint defsWithUnderscore]
 def spaceTimeWeights {M N : ℕ} (h : Fin M → ℝ) (Δt : ℝ) (wx : Fin N → ℝ) : Fin M × Fin N → ℝ :=
   fun ki ↦ (h ki.1 * Δt) * wx ki.2
 theorem spaceTimeWeights_def {M N : ℕ} (h : Fin M → ℝ) (Δt : ℝ) (wx : Fin N → ℝ) :
@@ -166,6 +168,7 @@ section TimeUpwind
 
 /-- Symmetric part $S_t^{(j)} = Q_t^{(j)} + (Q_t^{(j)})^\top$ of the shifted stiffness matrix
 $Q_t^{(j)} = H_t D_t^{(j)} - \frac{1}{2}(e_M e_M^\top - e_1 e_1^\top)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def timeSOp {M : ℕ} (ht : Fin M → ℝ) (Dt : Matrix (Fin M) (Fin M) ℝ) :
     Matrix (Fin M) (Fin M) ℝ :=
   shiftedStiffness ht Dt + (shiftedStiffness ht Dt)ᵀ
@@ -174,6 +177,7 @@ theorem timeSOp_def {M : ℕ} (ht : Fin M → ℝ) (Dt : Matrix (Fin M) (Fin M) 
 
 /-- Time upwind positivity condition $\mathbf{f}^\top S_t^{(j)} \mathbf{f} \ge 0$ for all
 $\mathbf{f} \in \mathbb{R}^M$. -/
+@[expose, nolint defsWithUnderscore]
 def IsTimeUpwindOperator {M : ℕ} (ht : Fin M → ℝ) (Dt : Matrix (Fin M) (Fin M) ℝ) : Prop :=
   ∀ f : Fin M → ℝ, 0 ≤ f ⬝ᵥ (timeSOp ht Dt *ᵥ f)
 theorem isTimeUpwindOperator_def {M : ℕ} (ht : Fin M → ℝ) (Dt : Matrix (Fin M) (Fin M) ℝ) :
@@ -228,6 +232,7 @@ section FullyDiscreteFormulation
 
 /-- Pad a spatial initial vector $\mathbf{f} \in \mathbb{R}^N$ to
 $(e_1 \otimes I_x)\mathbf{f} \in \mathbb{R}^{MN}$. -/
+@[expose, nolint defsWithUnderscore]
 def padInit {M N : ℕ} (f : Fin N → ℝ) : Fin M × Fin N → ℝ := fun ki ↦ stdBasisFirst M ki.1 * f ki.2
 theorem padInit_def {M N : ℕ} (f : Fin N → ℝ) :
     padInit f = fun ki ↦ stdBasisFirst M ki.1 * f ki.2 := rfl
@@ -256,6 +261,7 @@ theorem projFirst_kron_one_mulVec {M N : ℕ} (hM : 0 < M) (U : Fin M × Fin N �
 /-- Simultaneous approximation term $\mathrm{SAT}$ imposing initial conditions weakly in time,
 parameterized by the temporal diagonal norm entries `ht`
 (where $H_t = \mathrm{diag}(h_1 \Delta t, \dots, h_M \Delta t)$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fullyDiscreteSAT {M N : ℕ} (ht : Fin M → ℝ) (wx c σ : Fin N → ℝ)
     (Dti Dtj : Matrix (Fin M) (Fin M) ℝ) (αL βL αR βR μ1 μ2 μ3 μ4 : ℝ)
     (f g : Fin N → ℝ) (U : Fin M × Fin N → ℝ) : Fin M × Fin N → ℝ :=
@@ -281,6 +287,7 @@ theorem fullyDiscreteSAT_def {M N : ℕ} (ht : Fin M → ℝ) (wx c σ : Fin N �
         (1 : Matrix (Fin N) (Fin N) ℝ)) *ᵥ (U - padInit f)) := rfl
 
 /-- Fully discrete space-time DP-SBP forward wave system. -/
+@[expose, nolint defsWithUnderscore]
 def IsFullyDiscreteForwardSol {M N : ℕ} (ht : Fin M → ℝ) (wx c σ : Fin N → ℝ)
     (Dti Dtj : Matrix (Fin M) (Fin M) ℝ) (Dmx : Matrix (Fin N) (Fin N) ℝ)
     (αL βL αR βR μ1 μ2 μ3 μ4 : ℝ) (f g : Fin N → ℝ)
@@ -302,6 +309,7 @@ theorem isFullyDiscreteForwardSol_def {M N : ℕ} (ht : Fin M → ℝ) (wx c σ 
 
 /-- Auxiliary velocity field $\mathbf{V} = (D_t^{(j)} \otimes I_x)\mathbf{U} -
 \mu_1 (H_t^{-1} e_1 e_1^\top \otimes I_x)(\mathbf{U} - \mathbf{F})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def auxVelocity {M N : ℕ} (ht : Fin M → ℝ) (Dtj : Matrix (Fin M) (Fin M) ℝ)
     (μ1 : ℝ) (f : Fin N → ℝ) (U : Fin M × Fin N → ℝ) : Fin M × Fin N → ℝ :=
   ((Dtj ⊗ₖ (1 : Matrix (Fin N) (Fin N) ℝ)) *ᵥ U) -
@@ -313,6 +321,7 @@ theorem auxVelocity_def {M N : ℕ} (ht : Fin M → ℝ) (Dtj : Matrix (Fin M) (
         (U - padInit f)) := rfl
 
 /-- Auxiliary first-order-in-time space-time wave system. -/
+@[expose, nolint defsWithUnderscore]
 def IsFullyDiscreteAuxSol {M N : ℕ} (ht : Fin M → ℝ) (wx c σ : Fin N → ℝ)
     (Dti Dtj : Matrix (Fin M) (Fin M) ℝ) (Dmx : Matrix (Fin N) (Fin N) ℝ)
     (αL βL αR βR μ1 μ3 : ℝ) (f g : Fin N → ℝ)
@@ -338,10 +347,10 @@ theorem isFullyDiscreteAuxSol_def {M N : ℕ} (ht : Fin M → ℝ) (wx c σ : Fi
 
 /-- Equivalence between the second-order fully discrete forward equation and the auxiliary
 first-order-in-time system when $\mu_2 = \mu_1$ and $\mu_4 = -\mu_1\mu_3$. -/
-theorem fullyDiscreteForward_iff_aux {M N : ℕ} (ht : Fin M → ℝ) (wx c σ : Fin N → ℝ)
-    (Dti Dtj : Matrix (Fin M) (Fin M) ℝ) (Dmx : Matrix (Fin N) (Fin N) ℝ)
-    (αL βL αR βR μ1 μ2 μ3 μ4 : ℝ) (hμ2 : μ2 = μ1) (hμ4 : μ4 = -(μ1 * μ3))
-    (f g : Fin N → ℝ) (Sbar U : Fin M × Fin N → ℝ) :
+theorem fullyDiscreteForward_iff_aux {M N : ℕ} (ht : Fin M → ℝ) (_hht : ∀ k, ht k ≠ 0)
+    (wx c σ : Fin N → ℝ) (Dti Dtj : Matrix (Fin M) (Fin M) ℝ) (Dmx : Matrix (Fin N) (Fin N) ℝ)
+    (αL βL αR βR μ1 μ2 μ3 μ4 : ℝ) (_hαL : αL ≠ 0) (_hαR : αR ≠ 0)
+    (hμ2 : μ2 = μ1) (hμ4 : μ4 = -(μ1 * μ3)) (f g : Fin N → ℝ) (Sbar U : Fin M × Fin N → ℝ) :
     IsFullyDiscreteForwardSol ht wx c σ Dti Dtj Dmx αL βL αR βR μ1 μ2 μ3 μ4 f g Sbar U ↔
       IsFullyDiscreteAuxSol ht wx c σ Dti Dtj Dmx αL βL αR βR μ1 μ3 f g Sbar U
         (auxVelocity ht Dtj μ1 f U) := by
@@ -394,6 +403,7 @@ section FullyDiscreteEnergy
 
 /-- Fully discrete energy $\mathcal{E}_k$, where $k = 0$ gives the initial data energy
 $\mathcal{E}_0$ and $1 \le k \le M$ gives the energy at time index $k - 1$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fullyDiscreteEnergy {M N : ℕ} (wx c : Fin N → ℝ) (Dmx : Matrix (Fin N) (Fin N) ℝ)
     (f g : Fin N → ℝ) (U V : Fin M × Fin N → ℝ) (k : ℕ) : ℝ :=
   if k = 0 then (1 / 2 : ℝ) * (weightedNormSq wx (diagInv c *ᵥ g) + weightedNormSq wx (Dmx *ᵥ f))
@@ -424,6 +434,7 @@ theorem fullyDiscreteEnergy_zero_nonneg {M N : ℕ} {wx : Fin N → ℝ} (hwx : 
 
 /-- Boundary dissipation term
 $\mathrm{BT}_{hk} = \frac{\beta_R}{\alpha_R} V_{kN}^2 - \frac{\beta_L}{\alpha_L} V_{k1}^2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fullyDiscreteBT {N : ℕ} (αL βL αR βR : ℝ) (Vk : Fin N → ℝ) : ℝ :=
   if hN : 0 < N then
     (βR / αR) * (Vk ⟨N - 1, by omega⟩) ^ 2 - (βL / αL) * (Vk ⟨0, hN⟩) ^ 2
@@ -467,7 +478,7 @@ theorem fullyDiscrete_energy_identity {M N px : ℕ} (hM : 2 ≤ M) (hN : 2 ≤ 
     {Δt : ℝ} {xx wx c σ : Fin N → ℝ} {h : Fin M → ℝ} (hht : ∀ k, 0 < h k * Δt)
     {Dpx Dmx : Matrix (Fin N) (Fin N) ℝ} {Dti Dtj : Matrix (Fin M) (Fin M) ℝ}
     (hx : IsDPSBPOperator (polySubspace px) xx wx Dpx Dmx)
-    (hc : ∀ i, c i ≠ 0) {αL βL αR βR μ1 μ2 μ3 μ4 : ℝ}
+    (hc : ∀ i, c i ≠ 0) {αL βL αR βR μ1 μ2 μ3 μ4 : ℝ} (hαL : αL ≠ 0) (hαR : αR ≠ 0)
     (hμ1 : 2 * μ1 + 1 ≠ 0) (hμ3 : 2 * μ3 + 1 ≠ 0) (hμ2 : μ2 = μ1) (hμ4 : μ4 = -(μ1 * μ3))
     {f g : Fin N → ℝ} {Sbar U : Fin M × Fin N → ℝ}
     (hsol : IsFullyDiscreteForwardSol (fun k ↦ h k * Δt) wx c σ Dti Dtj Dmx αL βL αR βR
@@ -491,11 +502,11 @@ theorem fullyDiscrete_energy_identity {M N px : ℕ} (hM : 2 ≤ M) (hN : 2 ≤ 
         weightedNormSq wx (diagInv c *ᵥ (timeSlice V ⟨0, by omega⟩ - (μ3 / (2 * μ3 + 1)) • g)) -
       (1 / 2 : ℝ) * (μ3 ^ 2 / (2 * μ3 + 1)) * weightedNormSq wx (diagInv c *ᵥ g) := by
   intro ht V Mx Mc
-  have haux := (fullyDiscreteForward_iff_aux ht wx c σ Dti Dtj Dmx αL βL αR βR μ1 μ2 μ3 μ4
-    hμ2 hμ4 f g Sbar U).mp hsol
+  have hht_ne : ∀ k, ht k ≠ 0 := fun k ↦ (hht k).ne'
+  have haux := (fullyDiscreteForward_iff_aux ht hht_ne wx c σ Dti Dtj Dmx αL βL αR βR
+    μ1 μ2 μ3 μ4 hαL hαR hμ2 hμ4 f g Sbar U).mp hsol
   have hMpos : 0 < M := by omega
   have hNpos : 0 < N := by omega
-  have hht_ne : ∀ k, ht k ≠ 0 := fun k ↦ (hht k).ne'
   have hwx_ne : ∀ i, wx i ≠ 0 := fun i ↦ (hx.weight_pos i).ne'
   let Ht := Matrix.diagonal ht
   let Hx := Matrix.diagonal wx
@@ -732,7 +743,7 @@ theorem fullyDiscrete_energy_lemma {M N px : ℕ} (hM : 2 ≤ M) (hN : 2 ≤ N)
   have hbt_nn : ∀ k : Fin M, 0 ≤ fullyDiscreteBT αL βL αR βR (timeSlice V k) :=
     fun k ↦ fullyDiscreteBT_nonneg hαL hαR hL hR (timeSlice V k)
   have hid := fullyDiscrete_energy_identity hM hN (fun k ↦ mul_pos (hh k) hΔt) hx hc
-    h2μ1.ne h2μ3.ne hμ2 hμ4 hsol
+    hαL hαR h2μ1.ne h2μ3.ne hμ2 hμ4 hsol
   dsimp only at hid
   let Mx := Dmxᵀ * Matrix.diagonal wx * Dmx
   let Mc := diagInvSq c * Matrix.diagonal wx
@@ -944,6 +955,7 @@ section PenalizedTimeFormulation
 
 /-- Penalized time derivative operator $\widetilde{D}_t^{(j)} = D_t^{(j)} + H_t^{-1} e_1 e_1^\top$
 for the stable parameter choice $\mu_1 = \mu_3 = -1$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def penalizedTimeOp {M : ℕ} (ht : Fin M → ℝ) (Dt : Matrix (Fin M) (Fin M) ℝ) :
     Matrix (Fin M) (Fin M) ℝ :=
   Dt + diagInv ht * projFirst M
@@ -951,6 +963,7 @@ theorem penalizedTimeOp_def {M : ℕ} (ht : Fin M → ℝ) (Dt : Matrix (Fin M) 
     penalizedTimeOp ht Dt = Dt + diagInv ht * projFirst M := rfl
 
 /-- Compact initial-data forcing $\widetilde{\mathrm{SAT}}$ for the penalized-time formulation. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fullyDiscreteTildeSAT {M N : ℕ} (ht : Fin M → ℝ) (wx c σ : Fin N → ℝ)
     (Dti : Matrix (Fin M) (Fin M) ℝ) (αL βL αR βR : ℝ) (f g : Fin N → ℝ) : Fin M × Fin N → ℝ :=
   (((penalizedTimeOp ht Dti * (diagInv ht * projFirst M)) ⊗ₖ (1 : Matrix (Fin N) (Fin N) ℝ)) *ᵥ
@@ -967,6 +980,7 @@ theorem fullyDiscreteTildeSAT_def {M N : ℕ} (ht : Fin M → ℝ) (wx c σ : Fi
       (((diagInv ht * projFirst M) ⊗ₖ (1 : Matrix (Fin N) (Fin N) ℝ)) *ᵥ padInit g) := rfl
 
 /-- Compact penalized-time fully discrete forward wave formulation. -/
+@[expose, nolint defsWithUnderscore]
 def IsFullyDiscretePenalizedSol {M N : ℕ} (ht : Fin M → ℝ) (wx c σ : Fin N → ℝ)
     (Dti Dtj : Matrix (Fin M) (Fin M) ℝ) (Dmx : Matrix (Fin N) (Fin N) ℝ)
     (αL βL αR βR : ℝ) (f g : Fin N → ℝ) (Sbar U : Fin M × Fin N → ℝ) : Prop :=
@@ -987,9 +1001,10 @@ theorem isFullyDiscretePenalizedSol_def {M N : ℕ} (ht : Fin M → ℝ) (wx c �
 
 /-- Equivalence between the second-order fully discrete forward formulation with
 $\mu_1 = \mu_2 = \mu_3 = \mu_4 = -1$ and the penalized-time formulation. -/
-theorem fullyDiscreteForward_iff_penalized {M N : ℕ} (ht : Fin M → ℝ) (wx c σ : Fin N → ℝ)
-    (Dti Dtj : Matrix (Fin M) (Fin M) ℝ) (Dmx : Matrix (Fin N) (Fin N) ℝ)
-    (αL βL αR βR : ℝ) (f g : Fin N → ℝ) (Sbar U : Fin M × Fin N → ℝ) :
+theorem fullyDiscreteForward_iff_penalized {M N : ℕ} (ht : Fin M → ℝ) (_hht : ∀ k, ht k ≠ 0)
+    (wx c σ : Fin N → ℝ) (Dti Dtj : Matrix (Fin M) (Fin M) ℝ) (Dmx : Matrix (Fin N) (Fin N) ℝ)
+    (αL βL αR βR : ℝ) (_hαL : αL ≠ 0) (_hαR : αR ≠ 0) (f g : Fin N → ℝ)
+    (Sbar U : Fin M × Fin N → ℝ) :
     IsFullyDiscreteForwardSol ht wx c σ Dti Dtj Dmx αL βL αR βR (-1) (-1) (-1) (-1) f g Sbar U ↔
       IsFullyDiscretePenalizedSol ht wx c σ Dti Dtj Dmx αL βL αR βR f g Sbar U := by
   let P := diagInv ht * projFirst M
@@ -1127,9 +1142,11 @@ theorem fullyDiscreteForward_trapezoidal_witness :
     rw [hl1, hσB0, hl3, Matrix.kronecker_zero, Matrix.kronecker_zero, Matrix.zero_mulVec,
       Matrix.zero_mulVec, padInit_zero, Matrix.mulVec_zero, add_zero, sub_zero, zero_add,
       zero_add, add_zero]
-  refine ⟨hup, hpen_sol, (fullyDiscreteForward_iff_penalized trapezoidalWeights trapezoidalWeights
-    (fun _ ↦ 1) (fun _ ↦ 0) trapezoidalDiff trapezoidalDiff trapezoidalDiff 1 0 1 0 f g 0 U).mpr
-    hpen_sol, ?_, ?_⟩
+  have htrap_ne : ∀ k : Fin 2, trapezoidalWeights k ≠ 0 := fun k ↦ by
+    fin_cases k <;> simp [trapezoidalWeights_def]
+  refine ⟨hup, hpen_sol, (fullyDiscreteForward_iff_penalized trapezoidalWeights htrap_ne
+    trapezoidalWeights (fun _ ↦ 1) (fun _ ↦ 0) trapezoidalDiff trapezoidalDiff trapezoidalDiff
+    1 0 1 0 one_ne_zero one_ne_zero f g 0 U).mpr hpen_sol, ?_, ?_⟩
   · rw [fullyDiscreteEnergy_zero, Matrix.mulVec_zero, weightedNormSq_def, weightedInner_def,
       weightedNormSq_def, weightedInner_def, trapezoidalWeights_def]
     simp only [Fin.sum_univ_two, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, g,

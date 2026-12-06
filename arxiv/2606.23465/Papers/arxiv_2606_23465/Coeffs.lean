@@ -11,16 +11,16 @@ module
 -/
 
 public import Papers.arxiv_2606_23465.Defs
-public import Papers.arxiv_2606_23465.AffineRamsey
-public import PaperLib.Combinatorics.Ramsey.VectorSpace
 
+import Papers.arxiv_2606_23465.AffineRamsey
+import Papers.arxiv_2606_23465.ProjectiveRamsey
 import PaperLib.LinearAlgebra.FiniteDimensional.GaussianBinomialBounds
 
 /-!
 # Isolating Coefficient Values for Boolean Degree One Functions on Lines
 
-This module formalizes Section 2 (`\label{sec:coeffs}`, `exposition.tex:137-288`) of Yuval Filmus,
-*Boolean degree one functions on the Grassmann scheme* (`arXiv:2606.23465`), proving under
+This module formalizes Section 2 (`exposition.tex:141-292`) of Yuval Filmus,
+*Boolean degree one functions on the Grassmann scheme* (`arXiv:2606.23465v2`), proving under
 standard Lean axioms that for large $n$ and every Boolean degree one function
 $f : J_q(n, 2) \to \mathbb{R}$, either $f$ or $1 - f$ admits a representation
 $f = \sum_p c_p x_p$ with all coefficients $c_p \in \{-\frac{q-1}{q}, 0, \frac{1}{q}, 1\}$.
@@ -47,13 +47,12 @@ $f = \sum_p c_p x_p$ with all coefficients $c_p \in \{-\frac{q-1}{q}, 0, \frac{1
 
 ## Source correspondence
 
-Corresponds to `exposition.tex` (`arXiv:2606.23465`),
-Section 2:
-- `\label{lem:quantization}`: `Papers.arxiv_2606_23465.exists_coeff_mem_quantizationSet`.
-- `\label{lem:homogeneous}`: `Papers.arxiv_2606_23465.exists_homogeneous_subspace`.
-- `\label{lem:ramsey-induction}`: `Papers.arxiv_2606_23465.exists_mono_subspace_cosets_units`.
-- `\label{lem:ramsey-conclusion}`: `Papers.arxiv_2606_23465.exists_mono_subspace_cosets_all`.
-- `\label{pro:step1}`: `Papers.arxiv_2606_23465.exists_coeff_four_values`.
+Corresponds to `exposition.tex` (`arXiv:2606.23465v2`), Section 2:
+- Lemma 2.2 (`exposition.tex:176-178`): `Papers.arxiv_2606_23465.exists_coeff_mem_quantizationSet`.
+- Lemma 2.3 (`exposition.tex:206-208`): `Papers.arxiv_2606_23465.exists_homogeneous_subspace`.
+- Lemma 2.4 (`exposition.tex:223-227`): `Papers.arxiv_2606_23465.exists_mono_subspace_cosets_units`.
+- Lemma 2.5 (`exposition.tex:248-256`): `Papers.arxiv_2606_23465.exists_mono_subspace_cosets_all`.
+- Proposition 2.1 (`exposition.tex:146-154`): `Papers.arxiv_2606_23465.exists_coeff_four_values`.
 
 ## Formalization Notes
 
@@ -64,7 +63,7 @@ public section
 
 namespace Papers.arxiv_2606_23465
 
-open scoped BigOperators LinearAlgebra.Projectivization
+open scoped BigOperators
 
 /-! ### 1. Subspace Dimension Helpers and Line Evaluation -/
 
@@ -416,24 +415,17 @@ theorem exists_homogeneous_subspace (F : Type*) [Field F] [Fintype F] (m : ℕ) 
   obtain ⟨C, hC_ne, hC⟩ := exists_coeff_mem_quantizationSet F
   let κ := {x : ℝ // x ∈ C}
   have : Nonempty κ := ⟨⟨hC_ne.choose, hC_ne.choose_spec⟩⟩
-  obtain ⟨N_ram, hN_ram⟩ := Combinatorics.exists_isVectorSpaceRamsey F m κ
+  obtain ⟨N_ram, hN_ram⟩ := exists_mono_projective_subspace_grassmann F κ m
   refine ⟨max N_ram 3, fun n hn f hf c hc ↦ ?_⟩
   have hn3 : 3 ≤ n := le_trans (le_max_right N_ram 3) hn
   have hn_ram : N_ram ≤ n := le_trans (le_max_left N_ram 3) hn
-  let col : ℙ F (Fin n → F) → κ := fun x ↦
-    ⟨c (pointEquivProjectivization F n x), hC n hn3 f hf c hc _⟩
-  have hram : Combinatorics.IsVectorSpaceRamsey F m κ n := hN_ram.mono hn_ram
-  rw [Combinatorics.isVectorSpaceRamsey_iff, Projectivization.isSubspaceRamsey_iff] at hram
-  obtain ⟨i, U, hU_dim, hU_mono⟩ := hram col
+  let col : GrassmannPoint F n → κ := fun p ↦ ⟨c p, hC n hn3 f hf c hc p⟩
+  obtain ⟨i, U, hU_dim, hU_mono⟩ := hN_ram n hn_ram col
   refine ⟨U, i.1, hU_dim, ?_, fun p hpU ↦ ?_⟩
   · obtain ⟨ℓ, hℓU, hℓ_dim⟩ := exists_submodule_le_finrank_eq hm hU_dim
     let L : GrassmannScheme F n 2 := ⟨ℓ, hℓ_dim⟩
-    have hconst : ∀ p : GrassmannPoint F n, p.1 ≤ U → c p = i.1 := by
-      intro p hp
-      obtain ⟨v, hv, rfl⟩ := exists_rep_point p
-      have hvU : v ∈ U := (Submodule.span_singleton_le_iff_mem v U).mp hp
-      have hcol := Projectivization.isMonoSubspace_mk_iff.mp hU_mono v hv hvU
-      simpa [col, pointEquivProjectivization_mk] using congrArg Subtype.val hcol
+    have hconst : ∀ p : GrassmannPoint F n, p.1 ≤ U → c p = i.1 := fun p hp ↦
+      congrArg Subtype.val (hU_mono p hp)
     have hfL : f L = i.1 * ((Fintype.card F : ℝ) + 1) := by
       rw [hc L]
       have hsum : ∑ p : GrassmannPoint F n, c p * xPoint p L =
@@ -451,10 +443,7 @@ theorem exists_homogeneous_subspace (F : Type*) [Field F] [Fintype F] (m : ℕ) 
     · right
       rw [h1] at hfL
       exact eq_inv_of_mul_eq_one_left hfL.symm
-  · obtain ⟨v, hv, rfl⟩ := exists_rep_point p
-    have hvU : v ∈ U := (Submodule.span_singleton_le_iff_mem v U).mp hpU
-    have hcol := Projectivization.isMonoSubspace_mk_iff.mp hU_mono v hv hvU
-    simpa [col, pointEquivProjectivization_mk] using congrArg Subtype.val hcol
+  · exact congrArg Subtype.val (hU_mono p hpU)
 
 end HomogeneousSubspace
 

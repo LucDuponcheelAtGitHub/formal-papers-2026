@@ -39,8 +39,8 @@ import TauCeti.Probability.Distributions.Gaussian.PolynomialMemLp
 /-!
 # Lévy–Khintchine Formula and Constant-Coefficient Semigroup Generators
 
-Formalization of Chapter 8 (`\label{thm:leviKhinchinFormula}` in Section 8.2 and
-`\label{thm:mainPosGenerators}` in Section 8.3) of Philipp J. di Dio, *Linear Operators on
+Formalization of Chapter 8 (Theorem 108 in Section 8.2 and
+Theorem 115 in Section 8.3) of Philipp J. di Dio, *Linear Operators on
 Polynomials and $K$-Positivity Preserver -- A journey from analysis to algebra and back*
 (`arXiv:2602.10926v1`), proved under standard Lean axioms.
 
@@ -56,27 +56,27 @@ Polynomials and $K$-Positivity Preserver -- A journey from analysis to algebra a
   `Papers.«arxiv-2602.10926».two_smul_dirac_zero_not_exists_levyKhintchine_exp`,
   `Papers.«arxiv-2602.10926».stdGaussianRn_not_exists_self_jump_levyKhintchine`,
   `Papers.«arxiv-2602.10926».volume_not_integrable_ballLevyKernel`: counterexamples documenting the
-  statement conditions for `\label{thm:leviKhinchinFormula}`.
+  statement conditions for Theorem 108.
 - `Papers.«arxiv-2602.10926».levyKhintchineFormula_prob_iff`,
   `Papers.«arxiv-2602.10926».levyKhintchineFormula_iff`,
   `Papers.«arxiv-2602.10926».levyKhintchineFormula_log_iff`: the multivariate Lévy–Khintchine
-  characterization with unit-ball truncation (`\label{thm:leviKhinchinFormula}`).
+  characterization with unit-ball truncation (Theorem 108).
 - `Papers.«arxiv-2602.10926».HasConstCoeffLevyKhintchineRepr`,
   `Papers.«arxiv-2602.10926».constCoeffGenOfSeq`,
   `Papers.«arxiv-2602.10926».mainPosGenerators`,
   `Papers.«arxiv-2602.10926».mem_constCoeffPosGenCone_iff_hasConstCoeffLevyKhintchineRepr`,
   `Papers.«arxiv-2602.10926».constCoeffGenOfSeq_mem_posGenCone_iff`: complete Lévy–Khintchine
-  characterization of $\mathfrak{d}_{c,+}$ (`\label{thm:mainPosGenerators}`).
+  characterization of $\mathfrak{d}_{c,+}$ (Theorem 115).
 
 ## Source correspondence
 
-Chapter 8 (`\label{ch:generatorsConstant}`), lines 4174–4191 (`\label{thm:leviKhinchinFormula}`)
-and lines 4389–4480 (`\label{thm:mainPosGenerators}`) of `arXiv:2602.10926v1`.
+Chapter 8, lines 4174–4191 (Theorem 108)
+and lines 4389–4480 (Theorem 115) of `arXiv:2602.10926v1`.
 
 See `README.md#formalization-notes` for notes on Theorem 108.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2602_10926
 
@@ -99,18 +99,19 @@ private abbrev fromEucMeasEquiv (n : ℕ) : EuclideanSpace ℝ (Fin n) ≃ᵐ (F
   (eucEquiv n).toHomeomorph.toMeasurableEquiv
 
 private lemma toEucMeasEquiv_apply (x : Fin n → ℝ) :
-    toEucMeasEquiv n x = WithLp.toLp 2 x := rfl
+    toEucMeasEquiv n x = WithLp.toLp 2 x := by rfl
 
 private lemma fromEucMeasEquiv_apply (z : EuclideanSpace ℝ (Fin n)) :
-    fromEucMeasEquiv n z = z.ofLp := rfl
+    fromEucMeasEquiv n z = z.ofLp := by rfl
 
 /-- The Euclidean $\ell^2$ norm $\|x\|_2 = \sqrt{\sum_{i=1}^n x_i^2}$ on `Fin n → ℝ`. -/
+@[nolint defsWithUnderscore]
 def euclideanNorm (x : Fin n → ℝ) : ℝ :=
   ‖WithLp.toLp 2 x‖
 
 /-- Definitional formula for `euclideanNorm`. -/
 theorem euclideanNorm_def (x : Fin n → ℝ) :
-    euclideanNorm x = ‖WithLp.toLp 2 x‖ := rfl
+    euclideanNorm x = ‖WithLp.toLp 2 x‖ := by rfl
 
 @[simp, grind =]
 theorem euclideanNorm_zero : euclideanNorm (0 : Fin n → ℝ) = 0 := by
@@ -152,12 +153,13 @@ private lemma inner_toLp_eq_dotProduct (x t : Fin n → ℝ) :
 
 /-- The Fourier characteristic function $\widehat{\mu}(t) = \int_{\mathbb{R}^n} e^{i t \cdot x}
 \,\mathrm{d}\mu(x)$ of a Borel measure $\mu$ on `Fin n → ℝ`. -/
+@[nolint defsWithUnderscore]
 def rnCharFun (μ : Measure (Fin n → ℝ)) (t : Fin n → ℝ) : ℂ :=
   ∫ x : Fin n → ℝ, Complex.exp (((t ⬝ᵥ x : ℝ) : ℂ) * Complex.I) ∂μ
 
 /-- Definitional formula for `rnCharFun`. -/
 theorem rnCharFun_def (μ : Measure (Fin n → ℝ)) (t : Fin n → ℝ) :
-    rnCharFun μ t = ∫ x : Fin n → ℝ, Complex.exp (((t ⬝ᵥ x : ℝ) : ℂ) * Complex.I) ∂μ := rfl
+    rnCharFun μ t = ∫ x : Fin n → ℝ, Complex.exp (((t ⬝ᵥ x : ℝ) : ℂ) * Complex.I) ∂μ := by rfl
 
 @[simp, grind =]
 theorem rnCharFun_zero_right (μ : Measure (Fin n → ℝ)) :
@@ -179,6 +181,7 @@ theorem rnCharFun_eq_charFun_map (μ : Measure (Fin n → ℝ)) (t : Fin n → �
 
 /-- The unit-ball-compensated Lévy–Khintchine integrand
 $e^{i t \cdot x} - 1 - i (t \cdot x) \chi_{\|x\|_2 < 1}(x)$ on `Fin n → ℝ`. -/
+@[nolint defsWithUnderscore]
 def ballLevyKernel (t x : Fin n → ℝ) : ℂ :=
   Complex.exp (((t ⬝ᵥ x : ℝ) : ℂ) * Complex.I) - 1 -
     ((((t ⬝ᵥ x) * {y : Fin n → ℝ | euclideanNorm y < 1}.indicator 1 x : ℝ) : ℂ) * Complex.I)
@@ -188,7 +191,7 @@ theorem ballLevyKernel_def (t x : Fin n → ℝ) :
     ballLevyKernel t x =
       Complex.exp (((t ⬝ᵥ x : ℝ) : ℂ) * Complex.I) - 1 -
         ((((t ⬝ᵥ x) * {y : Fin n → ℝ | euclideanNorm y < 1}.indicator 1 x : ℝ) : ℂ) *
-          Complex.I) := rfl
+          Complex.I) := by rfl
 
 @[simp, grind =]
 theorem ballLevyKernel_zero_left (x : Fin n → ℝ) :
@@ -203,6 +206,7 @@ theorem ballLevyKernel_zero_right (t : Fin n → ℝ) :
 /-- The unit-ball-compensated Lévy–Khintchine characteristic exponent
 $i (t \cdot b) - \frac{1}{2} t^T \Sigma t + \int \mathrm{ballLevyKernel}(t, x)\,\mathrm{d}\nu(x)$
 on `Fin n → ℝ`. -/
+@[nolint defsWithUnderscore]
 def ballLevyExponent (b : Fin n → ℝ) (S : Matrix (Fin n) (Fin n) ℝ)
     (ν : Measure (Fin n → ℝ)) (t : Fin n → ℝ) : ℂ :=
   ((t ⬝ᵥ b : ℝ) : ℂ) * Complex.I -
@@ -215,7 +219,7 @@ theorem ballLevyExponent_def (b : Fin n → ℝ) (S : Matrix (Fin n) (Fin n) ℝ
     ballLevyExponent b S ν t =
       ((t ⬝ᵥ b : ℝ) : ℂ) * Complex.I -
         (((1 / 2 : ℝ) * (t ⬝ᵥ S.mulVec t) : ℝ) : ℂ) +
-        ∫ x : Fin n → ℝ, ballLevyKernel t x ∂ν := rfl
+        ∫ x : Fin n → ℝ, ballLevyKernel t x ∂ν := by rfl
 
 @[simp, grind =]
 theorem ballLevyExponent_zero (b : Fin n → ℝ) (S : Matrix (Fin n) (Fin n) ℝ)
@@ -374,7 +378,7 @@ private lemma ballLevyExponent_eq_levyKhintchineExponent
 
 end EuclideanAndKernel
 
-/-! ### 2. Counterexamples for Unnormalized and Unrepaired `\label{thm:leviKhinchinFormula}` -/
+/-! ### 2. Counterexamples for Unnormalized and Unrepaired Theorem 108 -/
 
 section LevyKhintchineCounterexamples
 variable {n : ℕ}
@@ -692,7 +696,7 @@ private lemma volume_ballLevyKernel_compl_nonIntegrable (n : ℕ) [NeZero n] :
   · exact hmeas_union_lt_top {x | 1 ≤ min (1 : ℝ) (euclideanNorm x ^ 2)}
       (fun k x hx ↦ (hge_norm k x hx).2.ge) (hint.measure_ge_lt_top zero_lt_one)
 
-/-- Counterexample (Lévy integrability condition in `\label{thm:leviKhinchinFormula}`): for $n \ge
+/-- Counterexample (Lévy integrability condition in Theorem 108): for $n \ge
 1$, Lebesgue measure `volume` on `Fin n → ℝ` has `volume {0} = 0` yet fails the Lévy
 integrability condition, and `ballLevyKernel (Pi.single 0 1)` is not `volume`-integrable. -/
 theorem volume_not_integrable_ballLevyKernel (n : ℕ) [NeZero n] :
@@ -705,12 +709,12 @@ theorem volume_not_integrable_ballLevyKernel (n : ℕ) [NeZero n] :
 
 end LevyKhintchineCounterexamples
 
-/-! ### 3. Multivariate Lévy–Khintchine Formula (`\label{thm:leviKhinchinFormula}`) -/
+/-! ### 3. Multivariate Lévy–Khintchine Formula (Theorem 108) -/
 
 section LevyKhintchineTheorem
 variable {n : ℕ}
 
-/-- **Multivariate Lévy–Khintchine Theorem (`\label{thm:leviKhinchinFormula}`, probability
+/-- **Multivariate Lévy–Khintchine Theorem (Theorem 108, probability
 measures)**: a probability measure $\mu$ on $\mathbb{R}^n$ is infinitely divisible iff there exist
 $b \in \mathbb{R}^n$, a symmetric positive semidefinite matrix $\Sigma \in \mathbb{R}^{n\times n}$,
 and a Lévy measure $\nu$ ($\nu(\{0\}) = 0$, $\int \min(1, \|x\|_2^2)\,\mathrm{d}\nu < \infty$)
@@ -769,7 +773,7 @@ theorem levyKhintchineFormula_prob_iff {μ : Measure (Fin n → ℝ)} [IsProbabi
       hμE_eq ▸ isInfinitelyDivisible_levyKhintchineSemigroup τ 1
     exact isInfinitelyDivisibleMeasure_iff_map_euclideanSpace.mpr hμE_id
 
-/-- **Multivariate Lévy–Khintchine Theorem (`\label{thm:leviKhinchinFormula}`)**: a Borel measure
+/-- **Multivariate Lévy–Khintchine Theorem (Theorem 108)**: a Borel measure
 $\mu$ on `Fin n → ℝ` is a probability infinitely divisible measure
 (`ProbabilityTheory.IsInfinitelyDivisible μ`) iff it admits a $(b, \Sigma, \nu)$
 unit-ball-truncated Lévy–Khintchine representation. -/
@@ -792,7 +796,7 @@ theorem levyKhintchineFormula_iff {μ : Measure (Fin n → ℝ)} :
     exact isInfinitelyDivisible_iff_prob_and_measure.mpr
       ⟨hprob, levyKhintchineFormula_prob_iff.mpr ⟨b, S, ν, hsymm, hS, hν0, hν_int, hchar⟩⟩
 
-/-- **Logarithmic Lévy–Khintchine Formula (`\label{thm:leviKhinchinFormula}`)**:
+/-- **Logarithmic Lévy–Khintchine Formula (Theorem 108)**:
 `IsInfinitelyDivisible μ` iff there exists a continuous normalized logarithm $\psi$ of
 $\widehat{\mu}$ equal to `ballLevyExponent b S ν`. -/
 theorem levyKhintchineFormula_log_iff {μ : Measure (Fin n → ℝ)} :
@@ -821,7 +825,7 @@ theorem levyKhintchineFormula_log_iff {μ : Measure (Fin n → ℝ)} :
 
 end LevyKhintchineTheorem
 
-/-! ### 4. Characterization of Constant-Coefficient Generators (`\label{thm:mainPosGenerators}`) -/
+/-! ### 4. Characterization of Constant-Coefficient Generators (Theorem 115) -/
 
 section MainPosGenerators
 variable {n : ℕ}
@@ -830,7 +834,8 @@ variable {n : ℕ}
 Lévy–Khintchine generator representation if $a_0 = 0$ and there exist $b \in \mathbb{R}^n$,
 a symmetric positive semidefinite matrix $\Sigma$, and a measure $\nu$ with $\nu(\{0\}) = 0$ and
 finite $\nu$-moments $\int |x^\alpha|\,\mathrm{d}\nu < \infty$ for all $|\alpha| \ge 2$
-matching $(a_\alpha)_{\alpha \ne 0}$ as in `\label{thm:mainPosGenerators}`. -/
+matching $(a_\alpha)_{\alpha \ne 0}$ as in Theorem 115. -/
+@[nolint defsWithUnderscore]
 def HasConstCoeffLevyKhintchineRepr {n : ℕ} (a : (Fin n →₀ ℕ) → ℝ) : Prop :=
   a 0 = 0 ∧
     ∃ (b : Fin n → ℝ) (S : Matrix (Fin n) (Fin n) ℝ) (ν : Measure (Fin n → ℝ)),
@@ -861,7 +866,7 @@ theorem hasConstCoeffLevyKhintchineRepr_def {n : ℕ} (a : (Fin n →₀ ℕ) �
               a (Finsupp.single i 1 + Finsupp.single j 1) =
                 S i j + ∫ x : Fin n → ℝ, x i * x j ∂ν) ∧
             ∀ α : Fin n →₀ ℕ, 3 ≤ multiDeg α →
-              a α = ∫ x : Fin n → ℝ, (∏ i : Fin n, x i ^ α i) ∂ν) := rfl
+              a α = ∫ x : Fin n → ℝ, (∏ i : Fin n, x i ^ α i) ∂ν) := by rfl
 
 /-- Characterization of `HasConstCoeffLevyKhintchineRepr`. -/
 @[simp, grind =]
@@ -879,11 +884,12 @@ theorem hasConstCoeffLevyKhintchineRepr_iff {n : ℕ} (a : (Fin n →₀ ℕ) �
               a (Finsupp.single i 1 + Finsupp.single j 1) =
                 S i j + ∫ x : Fin n → ℝ, x i * x j ∂ν) ∧
             ∀ α : Fin n →₀ ℕ, 3 ≤ multiDeg α →
-              a α = ∫ x : Fin n → ℝ, (∏ i : Fin n, x i ^ α i) ∂ν := Iff.rfl
+              a α = ∫ x : Fin n → ℝ, (∏ i : Fin n, x i ^ α i) ∂ν := by exact Iff.rfl
 
 /-- Constant-coefficient differential operator
 $A = \sum_{\alpha \ne 0} \frac{a_\alpha}{\alpha!}\,\partial^\alpha \in \mathfrak{d}_c$
 associated with a coefficient sequence $a$ satisfying $a_0 = 0$. -/
+@[nolint defsWithUnderscore]
 def constCoeffGenOfSeq {n : ℕ} (a : (Fin n →₀ ℕ) → ℝ) (ha0 : a 0 = 0) : constCoeffLieAlg n :=
   ⟨seqEquivMvPowerSeries n ℝ (fun α ↦ a α / (multiFactorial α : ℝ)), by
     rw [mem_constCoeffLieAlg_iff, ← coeff_zero_eq_constantCoeff, seqEquivMvPowerSeries_apply,
@@ -892,7 +898,7 @@ def constCoeffGenOfSeq {n : ℕ} (a : (Fin n →₀ ℕ) → ℝ) (ha0 : a 0 = 0
 /-- Definitional formula for the underlying power series of `constCoeffGenOfSeq`. -/
 theorem constCoeffGenOfSeq_def {n : ℕ} (a : (Fin n →₀ ℕ) → ℝ) (ha0 : a 0 = 0) :
     (constCoeffGenOfSeq a ha0).1 =
-      seqEquivMvPowerSeries n ℝ (fun α ↦ a α / (multiFactorial α : ℝ)) := rfl
+      seqEquivMvPowerSeries n ℝ (fun α ↦ a α / (multiFactorial α : ℝ)) := by rfl
 
 /-- Coefficient formula for `constCoeffGenOfSeq`: $(A)_\alpha = a_\alpha / \alpha!$. -/
 @[simp, grind =]
@@ -943,7 +949,7 @@ private lemma exists_single_add_single_of_multiDeg_eq_two {α : Fin n →₀ ℕ
   exact ⟨i, j, by rw [← add_tsub_cancel_of_le hle, hj]⟩
 
 /-- **Lévy–Khintchine Characterization of $\mathfrak{d}_{c,+}$
-(`\label{thm:mainPosGenerators}`)**: an element $A \in \mathfrak{d}_c$ belongs to the cone
+(Theorem 115)**: an element $A \in \mathfrak{d}_c$ belongs to the cone
 $\mathfrak{d}_{c,+}$ iff its rescaled sequence $a_\alpha = \alpha!\, A_\alpha$ satisfies
 `HasConstCoeffLevyKhintchineRepr`. -/
 theorem mem_constCoeffPosGenCone_iff_hasConstCoeffLevyKhintchineRepr {n : ℕ}
@@ -1099,7 +1105,7 @@ theorem constCoeffGenOfSeq_mem_posGenCone_iff {n : ℕ} (a : (Fin n →₀ ℕ) 
     mem_constCoeffPosGenCone_iff_hasConstCoeffLevyKhintchineRepr (constCoeffGenOfSeq a ha0)
 
 /-- **Characterization of Positivity-Preserving Constant-Coefficient Semigroup Generators
-(`Main Thm. 4.11`, `\label{thm:mainPosGenerators}`)**: for $n \in \mathbb{N}$ and a sequence
+(`Main Thm. 4.11`, Theorem 115)**: for $n \in \mathbb{N}$ and a sequence
 $a = (a_\alpha)_{\alpha \in \mathbb{N}_0^n}$ with $a_0 = 0$, the formal differential operator
 $A = \sum_{\alpha \ne 0} \frac{a_\alpha}{\alpha!} \partial^\alpha$ belongs to $\mathfrak{d}_{c,+}$
 iff there exist $b \in \mathbb{R}^n$, a symmetric positive semidefinite matrix

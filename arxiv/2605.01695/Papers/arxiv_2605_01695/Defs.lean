@@ -52,7 +52,7 @@ Winfree oscillator models.
   - Lemma 4.1: `setOsc`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped NNReal
@@ -65,11 +65,11 @@ section OrderParameters
 
 /-- The partial order parameter $R_{\mathcal{B}}(\Theta) = \frac{1}{N}\sum_{j \in \mathcal{B}}
 (1 + \cos \theta_j)$ associated with a subset $\mathcal{B} \subseteq \mathrm{Fin}\, N$. -/
-noncomputable def partialOrderParam {N : ℕ} (ℬ : Finset (Fin N)) (θ : Fin N → ℝ) : ℝ :=
+@[expose] noncomputable def partialOrderParam {N : ℕ} (ℬ : Finset (Fin N)) (θ : Fin N → ℝ) : ℝ :=
   (1 / (N : ℝ)) * ∑ j ∈ ℬ, (1 + Real.cos (θ j))
 
 /-- The full Winfree order parameter $R(\Theta) = \frac{1}{N}\sum_{j=1}^N (1 + \cos \theta_j)$. -/
-noncomputable def orderParam {N : ℕ} (θ : Fin N → ℝ) : ℝ :=
+@[expose] noncomputable def orderParam {N : ℕ} (θ : Fin N → ℝ) : ℝ :=
   partialOrderParam Finset.univ θ
 
 theorem partialOrderParam_def {N : ℕ} (ℬ : Finset (Fin N)) (θ : Fin N → ℝ) :
@@ -184,7 +184,7 @@ theorem hasDerivAt_orderParam {N : ℕ} {θ : ℝ → Fin N → ℝ} {θ' : Fin 
 
 /-- The subset $\ell^\infty$ norm $\|\Theta_{\mathcal{B}}\|_\infty = \max_{i \in \mathcal{B}}
 |\theta_i|$ (defined to be `0` when $\mathcal{B} = \emptyset$). -/
-noncomputable def subsetSupNorm {N : ℕ} (ℬ : Finset (Fin N)) (θ : Fin N → ℝ) : ℝ :=
+@[expose] noncomputable def subsetSupNorm {N : ℕ} (ℬ : Finset (Fin N)) (θ : Fin N → ℝ) : ℝ :=
   if h : ℬ.Nonempty then ℬ.sup' h (fun i ↦ |θ i|) else 0
 
 theorem subsetSupNorm_nonneg {N : ℕ} (ℬ : Finset (Fin N)) (θ : Fin N → ℝ) :
@@ -224,7 +224,8 @@ end OrderParameters
 section WinfreeDynamics
 
 /-- The Winfree mean-field vector field $F_i(\Theta) = \nu_i - \kappa R(\Theta)\sin \theta_i$. -/
-noncomputable def winfreeField {N : ℕ} (ν : Fin N → ℝ) (κ : ℝ) (θ : Fin N → ℝ) : Fin N → ℝ :=
+@[expose] noncomputable def winfreeField {N : ℕ} (ν : Fin N → ℝ) (κ : ℝ) (θ : Fin N → ℝ) :
+    Fin N → ℝ :=
   fun i ↦ ν i - κ * orderParam θ * Real.sin (θ i)
 
 theorem winfreeField_apply {N : ℕ} (ν : Fin N → ℝ) (κ : ℝ) (θ : Fin N → ℝ) (i : Fin N) :
@@ -238,12 +239,13 @@ theorem continuous_winfreeField {N : ℕ} (ν : Fin N → ℝ) (κ : ℝ) :
   fun_prop
 
 /-- The uniform $\ell^\infty$ bound $M_F = \|\mathcal{V}\|_\infty + 2\kappa$. -/
-noncomputable def fieldBound {N : ℕ} (ν : Fin N → ℝ) (κ : ℝ) : ℝ :=
+@[expose] noncomputable def fieldBound {N : ℕ} (ν : Fin N → ℝ) (κ : ℝ) : ℝ :=
   ‖ν‖ + 2 * κ
 
 /-- The cluster $\ell^\infty$ bound $M_{F,\mathcal{B}} = \|\mathcal{V}_{\mathcal{B}}\|_\infty +
 2\kappa$. -/
-noncomputable def partialFieldBound {N : ℕ} (ℬ : Finset (Fin N)) (ν : Fin N → ℝ) (κ : ℝ) : ℝ :=
+@[expose] noncomputable def partialFieldBound {N : ℕ} (ℬ : Finset (Fin N)) (ν : Fin N → ℝ)
+    (κ : ℝ) : ℝ :=
   subsetSupNorm ℬ ν + 2 * κ
 
 theorem fieldBound_def {N : ℕ} (ν : Fin N → ℝ) (κ : ℝ) :
@@ -336,14 +338,14 @@ theorem lipschitzWith_winfreeField {N : ℕ} (ν : Fin N → ℝ) {κ : ℝ} (h�
 /-- Predicate asserting that `θ : ℝ → Fin N → ℝ` is a global solution on `ℝ` to the first-order
 Winfree system $\dot{\theta}_i = \nu_i - \kappa R(\Theta)\sin\theta_i$ with initial position
 $\theta(0) = \theta_0$. -/
-def IsFirstOrderWinfreeSol {N : ℕ} (ν : Fin N → ℝ) (κ : ℝ) (θ₀ : Fin N → ℝ)
+@[expose] def IsFirstOrderWinfreeSol {N : ℕ} (ν : Fin N → ℝ) (κ : ℝ) (θ₀ : Fin N → ℝ)
     (θ : ℝ → Fin N → ℝ) : Prop :=
   θ 0 = θ₀ ∧ ∀ t : ℝ, HasDerivAt θ (winfreeField ν κ (θ t)) t
 
 /-- Predicate asserting that `θ : ℝ → Fin N → ℝ` is a global solution on `ℝ` to the second-order
 inertial Winfree system $m\ddot{\theta}_i + \dot{\theta}_i = \nu_i - \kappa R(\Theta)\sin\theta_i$
 with initial data $(\theta(0), \dot{\theta}(0)) = (\theta_0, \omega_0)$. -/
-def IsInertialWinfreeSol {N : ℕ} (ν : Fin N → ℝ) (κ m : ℝ) (θ₀ ω₀ : Fin N → ℝ)
+@[expose] def IsInertialWinfreeSol {N : ℕ} (ν : Fin N → ℝ) (κ m : ℝ) (θ₀ ω₀ : Fin N → ℝ)
     (θ : ℝ → Fin N → ℝ) : Prop :=
   θ 0 = θ₀ ∧ deriv θ 0 = ω₀ ∧
     ∀ t : ℝ, HasDerivAt θ (deriv θ t) t ∧
@@ -351,7 +353,7 @@ def IsInertialWinfreeSol {N : ℕ} (ν : Fin N → ℝ) (κ m : ℝ) (θ₀ ω�
 
 /-- Phase-space vector field on `(Fin N → ℝ) × (Fin N → ℝ)` for the first-order reformulation of
 the inertial Winfree model with inertia `m > 0`. -/
-noncomputable def inertialPhaseField {N : ℕ} (ν : Fin N → ℝ) (κ m : ℝ)
+@[expose] noncomputable def inertialPhaseField {N : ℕ} (ν : Fin N → ℝ) (κ m : ℝ)
     (z : (Fin N → ℝ) × (Fin N → ℝ)) : (Fin N → ℝ) × (Fin N → ℝ) :=
   (z.2, m⁻¹ • (winfreeField ν κ z.1 - z.2))
 
@@ -515,7 +517,7 @@ section OscillatorDeathAndOscillation
 /-- **Asymptotic oscillator death**: every oscillator phase $\theta_i(t)$ converges to a finite
 limit $\theta_i^\infty$ and every instantaneous frequency $\dot{\theta}_i(t)$ converges to $0$ as
 $t \to +\infty$. -/
-def HasOscillatorDeath {N : ℕ} (θ : ℝ → Fin N → ℝ) : Prop :=
+@[expose] def HasOscillatorDeath {N : ℕ} (θ : ℝ → Fin N → ℝ) : Prop :=
   ∃ θInf : Fin N → ℝ, ∀ i : Fin N,
     Tendsto (fun t ↦ θ t i) atTop (𝓝 (θInf i)) ∧
       Tendsto (fun t ↦ deriv θ t i) atTop (𝓝 0)
@@ -527,7 +529,7 @@ theorem hasOscillatorDeath_def {N : ℕ} (θ : ℝ → Fin N → ℝ) :
 
 /-- Oscillation $\mathrm{osc}_I f = \sup_{t \in I} f(t) - \inf_{t \in I} f(t)$ on a set
 `I : Set ℝ`. -/
-noncomputable def setOsc (I : Set ℝ) (f : ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def setOsc (I : Set ℝ) (f : ℝ → ℝ) : ℝ :=
   sSup (f '' I) - sInf (f '' I)
 
 theorem setOsc_def (I : Set ℝ) (f : ℝ → ℝ) :

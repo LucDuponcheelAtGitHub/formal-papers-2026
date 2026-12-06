@@ -76,7 +76,7 @@ $\frac{d}{d\theta} E_{\mu_\theta}(H(\cdot, \theta)) = E_{\mu_\theta}(H_\theta(\c
     is differentiable at $0$ or $1$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_23255
 
@@ -90,7 +90,9 @@ variable {α : Type*} [MeasurableSpace α]
 /-- Base finite measure $f(x)^p \mathbf{1}_{\{0 < f(x) \land 0 < g(x)\}}\,d\mu(x)$ on the joint
 positivity support of $f$ and $g$, representing the exponential family of $F^{1-\theta} G^\theta$
 for $\theta \in (0, 1)$. -/
-noncomputable def holderSupportMeasure (μ : Measure α) (f g : α → ℝ) (p : ℝ) : Measure α :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def holderSupportMeasure (μ : Measure α) (f g : α → ℝ) (p : ℝ) :
+    Measure α :=
   μ.withDensity (fun x ↦
     ENNReal.ofReal (Set.indicator {x | 0 < f x ∧ 0 < g x} (fun y ↦ f y ^ p) x))
 

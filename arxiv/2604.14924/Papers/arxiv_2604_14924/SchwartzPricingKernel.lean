@@ -27,7 +27,7 @@ import TauCeti.Analysis.Distribution.SchwartzSpace.Basic
 # Half-Line Schwartz Space, Tempered Distributions, and Lognormal Schwartz Membership
 
 Formalization of the half-line Schwartz space $\mathcal{S}_0(0,\infty)$, tempered distributions
-on $(0,\infty)$ with scaling differentiation (`\eqref{eq:exchange diff and int}`), and Schwartz
+on $(0,\infty)$ with scaling differentiation (Eq. (5.2)), and Schwartz
 membership of the pricing kernel ratio density $f_{Z_{t,T}}$ and $\psi(z) = z f_{Z_{t,T}}(z)$
 from `main.tex` (Section 5.1).
 
@@ -49,7 +49,7 @@ from `main.tex` (Section 5.1).
 
 ## Source correspondence
 
-* `\label{sec:technical discussion}` (lines 1032–1066) and `\eqref{eq:exchange diff and int}`
+* Section 5.1 (lines 1032–1066) and Eq. (5.2)
   (lines 1125–1153): `S₀(0, ∞)`, tempered distribution pairing on `(0, ∞)` under the
   polynomial-growth condition `|z^{α₀} H(z)| → 0` as `z ↓ 0` and `|z^{-α₀} H(z)| → 0` as
   `z ↑ ∞`, scaling differentiation, and membership of `f_{Z_{t,T}}` and `ψ` in `S₀(0, ∞)`.
@@ -60,7 +60,7 @@ None (see `Papers/arxiv_2604_14924/README.md` (`## Formalization Notes`) for pap
 formalization notes).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,7 +78,7 @@ def schwartzHalfLine : Submodule ℝ 𝓢(ℝ, ℝ) :=
   SchwartzMap.flatSubmodule ℝ (Set.Iic (0 : ℝ))
 
 theorem schwartzHalfLine_def :
-    schwartzHalfLine = SchwartzMap.flatSubmodule ℝ (Set.Iic (0 : ℝ)) := rfl
+    schwartzHalfLine = SchwartzMap.flatSubmodule ℝ (Set.Iic (0 : ℝ)) := by rfl
 
 theorem isClosed_schwartzHalfLine : IsClosed (schwartzHalfLine : Set 𝓢(ℝ, ℝ)) :=
   SchwartzMap.isClosed_flatSubmodule _
@@ -193,7 +193,7 @@ def scaleHalfLine (y : ℝ) (hy : 0 < y) : schwartzHalfLine →L[ℝ] schwartzHa
 
 @[simp]
 theorem scaleHalfLine_apply_coe (y : ℝ) (hy : 0 < y) (φ : schwartzHalfLine) (z : ℝ) :
-    ((scaleHalfLine y hy φ : schwartzHalfLine) : 𝓢(ℝ, ℝ)) z = (φ : 𝓢(ℝ, ℝ)) (z / y) := rfl
+    ((scaleHalfLine y hy φ : schwartzHalfLine) : 𝓢(ℝ, ℝ)) z = (φ : 𝓢(ℝ, ℝ)) (z / y) := by rfl
 
 /-- The `y`-derivative test function `z ↦ -(z / y²) φ'(z / y)` in `𝓢(ℝ, ℝ)`. -/
 def scaleSchwartzDeriv (y : ℝ) (hy : 0 < y) (φ : 𝓢(ℝ, ℝ)) : 𝓢(ℝ, ℝ) :=
@@ -661,6 +661,15 @@ def HasHalfLineTemperedGrowth (H : ℝ → ℝ) : Prop :=
       Tendsto (fun z : ℝ ↦ |z ^ α₀ * H z|) (𝓝[>] 0) (𝓝 0) ∧
       Tendsto (fun z : ℝ ↦ |z ^ (-(α₀ : ℤ)) * H z|) atTop (𝓝 0)
 
+/-- Definitional unfolding of `HasHalfLineTemperedGrowth`. -/
+theorem hasHalfLineTemperedGrowth_def (H : ℝ → ℝ) :
+    HasHalfLineTemperedGrowth H ↔
+      LocallyIntegrableOn H (Set.Ioi 0) volume ∧
+        ∃ α₀ : ℕ, 0 < α₀ ∧
+          Tendsto (fun z : ℝ ↦ |z ^ α₀ * H z|) (𝓝[>] 0) (𝓝 0) ∧
+          Tendsto (fun z : ℝ ↦ |z ^ (-(α₀ : ℤ)) * H z|) atTop (𝓝 0) :=
+  Iff.rfl
+
 theorem HasHalfLineTemperedGrowth.integrableOn_mul_and_bound {H : ℝ → ℝ}
     (hH : HasHalfLineTemperedGrowth H) :
     ∃ (α₀ : ℕ) (C : ℝ), 0 ≤ C ∧
@@ -846,7 +855,7 @@ def halfLineDistribution (H : ℝ → ℝ) (hH : HasHalfLineTemperedGrowth H) :
 @[simp]
 theorem halfLineDistribution_apply {H : ℝ → ℝ} (hH : HasHalfLineTemperedGrowth H)
     (φ : schwartzHalfLine) :
-    halfLineDistribution H hH φ = ∫ z in Set.Ioi 0, H z * (φ : 𝓢(ℝ, ℝ)) z := rfl
+    halfLineDistribution H hH φ = ∫ z in Set.Ioi 0, H z * (φ : 𝓢(ℝ, ℝ)) z := by rfl
 
 private def halfLineScaleGen (φ : schwartzHalfLine) : schwartzHalfLine :=
   φ + ⟨SchwartzMap.smulLeftCLM ℝ id (SchwartzMap.derivCLM ℝ ℝ (φ : 𝓢(ℝ, ℝ))),
@@ -1281,5 +1290,10 @@ theorem hasHalfLineTemperedGrowth_inv : HasHalfLineTemperedGrowth (fun z : ℝ �
     rw [hpow, abs_of_pos (inv_pos.mpr (pow_pos hz 3))]
 
 end Witnesses
+
+attribute [nolint defsWithUnderscore]
+  schwartzHalfLine scaleSchwartz scaleHalfLine scaleSchwartzDeriv scaleHalfLineDeriv
+  HasHalfLineTemperedGrowth halfLineDistribution lognormalKernel pricingRatioSchwartz
+  weightedPricingRatioSchwartz
 
 end Papers.arxiv_2604_14924

@@ -21,8 +21,8 @@ import Mathlib.Tactic.Ring
 # Pairwise, Cyclic, and Open-Chain Minimum-Sum Sequence Inequalities
 
 This module formalizes the finite sequence inequalities for sums of pairwise minima used to bound
-orbit-strata dimensions of `X Y - q Y X = 0` in `arXiv:2610.33425v1` (Section 3, Lemmas
-`\label{inequality}` and `\label{geninequality}`, and Section 4, proof of `\label{q nru}`).
+orbit-strata dimensions of `X Y - q Y X = 0` in `arXiv:2610.33425v1` (Section 3, Lemmas 3.3
+and 3.4, and Section 4, proof of Lemma 1.2).
 
 Using the discrete layer-cake decomposition `min a b = ∑ t < B, [t < a] · [t < b]`, the difference
 between the self-minimum sums and twice the cross-minimum sum of `m : Fin k → ℕ` and
@@ -60,19 +60,19 @@ sum-of-squares identity we obtain:
 
 ## Source correspondence
 
-* Section 3, Lemma `\label{inequality}` (lines 195–201):
+* Section 3, Lemma 3.3 (lines 195–201):
   `sum_min_self_add_sum_min_self_ge`, `sum_min_self_add_sum_min_self_eq_iff`,
   `sum_min_self_add_sum_min_self_eq_iff_exists_equiv`.
-* Section 3, Lemma `\label{geninequality}` (lines 231–239) and Section 4, equation `\label{general}`
+* Section 3, Lemma 3.4 (lines 231–239) and Section 4, Eq. (4.18)
   (lines 395–406): `sum_cycle_min_le_sum_self`, `sum_cycle_min_eq_sum_self_iff`,
   `sum_cycle_min_lt_sum_self_of_exists_eq_zero`,
   `sum_cycle_min_lt_sum_self_of_exists_empty`.
-* Section 4, Proof of Theorem 2 (`\label{q nru}`, lines 423–425):
+* Section 4, Proof of Lemma 1.2 (lines 423–425):
   `sum_chain_min_le_sum_self`, `sum_chain_min_lt_sum_self`.
 
 ## Formalization Notes
 
-* In Lemma `\label{inequality}` (line 200 of `arXiv:2610.33425v1`), the prose states that equality
+* In Lemma 3.3 (line 200 of `arXiv:2610.33425v1`), the prose states that equality
   holds only when `k = l` and `m_i = n_i` for all `i`, whereas the proof immediately notes (line
   204) that appending zeros and permuting entries leave both sides invariant. Exact equality holds
   if and only if the multisets of strictly positive entries of `m` and `n` coincide

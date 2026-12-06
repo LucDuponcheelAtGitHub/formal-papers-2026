@@ -33,11 +33,13 @@ from Bingham (`arXiv:2609.26171v1`, Section 4, lines 287–331).
 - `topOneProb`, `topOneProb_le_inv_card`, `linearExtensions`, and
   `linearExtensions_topOne_card_le`: tie-broken fractional top-1 probability and linear-extension
   permutation counting bounds `≤ 1 / |C|` for candidates indistinguishable from the true owner.
-- `isolatedSwap`, `isolatedSwap_mem_entityStab`,
+- `isolatedSwap`, `isolatedSwap_mem_entityStab`, `isolatedPerm`, `isolatedPerm_injective`,
+  `isolatedPermOfNotMem`, `isolatedPermOfNotMem_injective`,
   `isolatedClass_diff_singleton_subset_indistClass`, `isolatedClass_eq_indistClass`,
   `isolation_floor_empiricalAuc_eq_half`, and `isolation_floor_distributionalAuc_eq_half`:
-  transpositions of isolated vertices of common type in `entityStab G e`, collapse of isolated
-  nodes into a single indistinguishability class, and exact `1 / 2` isolation ROC-AUC floor.
+  transpositions and full symmetric-group embedding of isolated vertices of common type into
+  `entityStab G e`, collapse of isolated nodes into a single indistinguishability class, and exact
+  `1 / 2` isolation ROC-AUC floor.
 - `LeakNodeType`, `leakWitnessGraph`, `exists_nondegenerate_isolation_floor`, and
   `exists_disconnected_not_isolated`: non-degenerate 6-vertex offshore-leak witness and
   separation between observed-graph disconnection and vertex isolation.
@@ -45,8 +47,8 @@ from Bingham (`arXiv:2609.26171v1`, Section 4, lines 287–331).
 ## Source correspondence
 - `main.tex`, Section 4.1 (`Setup`, lines 272–286): footprint degree $d_{\mathrm{obs}}(v)$,
   isolated officers vs. disconnected pairs, $\mathrm{Stab}(e)$, and $H \cdot o$.
-- `main.tex`, Section 4.2 (`Main theorem`, lines 287–331): Indistinguishability floor and
-  Isolation floor.
+- `main.tex`, Section 4.2 (`Main theorem`, lines 288–322): Theorem 1 (Indistinguishability floor)
+  and Corollary 1 (Isolation floor).
 
 ## Formalization Notes
 None.
@@ -165,7 +167,8 @@ section TopOneRanking
 /-- Tie-broken fractional top-1 probability of candidate `o` within a finite candidate pool `S`:
 if `o ∈ S` attains the maximum score on `S`, `o` shares the top rank uniformly among all tied
 maximizers; otherwise the top-1 probability is `0`. -/
-@[expose] noncomputable def topOneProb {V : Type u} (score : V → ℝ) (S : Finset V) (o : V) : ℝ := by
+@[expose] noncomputable def topOneProb {V : Type u}
+    (score : V → ℝ) (S : Finset V) (o : V) : ℝ := by
   classical
   exact if o ∈ S ∧ ∀ w ∈ S, score w ≤ score o then
     1 / ((S.filter (fun w ↦ score w = score o)).card : ℝ)
@@ -234,8 +237,8 @@ theorem topOneProb_le_inv_card {V : Type u} {T : Type v}
 /-- The set of all linear-extension permutations `σ : Equiv.Perm S` (assigning rank
 `S.equivFin (σ w) ∈ Fin |S|`) compatible with strict score order
 `score v < score u → S.equivFin (σ u) < S.equivFin (σ v)`. -/
-@[expose] noncomputable def linearExtensions {V : Type u} [DecidableEq V]
-    (score : V → ℝ) (S : Finset V) : Finset (Equiv.Perm S) :=
+@[expose] noncomputable def linearExtensions {V : Type u}
+    [DecidableEq V] (score : V → ℝ) (S : Finset V) : Finset (Equiv.Perm S) :=
   Finset.univ.filter fun σ : Equiv.Perm S ↦
     ∀ u v : S, score v.1 < score u.1 → S.equivFin (σ u) < S.equivFin (σ v)
 
@@ -424,8 +427,161 @@ theorem isolatedSwap_mem_entityStab {V : Type u} {T : Type v} [DecidableEq V]
     (hu : u ∈ isolatedClass G t) (hv : v ∈ isolatedClass G t)
     (hue : u ≠ e) (hve : v ≠ e) :
     isolatedSwap G t hu hv ∈ entityStab G e := by
-  rw [mem_entityStab_iff, isolatedSwap_apply]
+  rw [mem_entityStab_iff, isolatedSwap_apply G t hu hv]
   exact Equiv.swap_apply_of_ne_of_ne hue.symm hve.symm
+
+private noncomputable def isolatedPermEquiv {V : Type u} {T : Type v}
+    (G : TypedGraph V T) (t : T) (e : V)
+    (σ : Equiv.Perm {w : V // w ∈ isolatedClass G t \ {e}}) : Equiv.Perm V where
+  toFun w :=
+    let _ := Classical.propDecidable (w ∈ isolatedClass G t \ {e})
+    if hw : w ∈ isolatedClass G t \ {e} then (σ ⟨w, hw⟩).1 else w
+  invFun w :=
+    let _ := Classical.propDecidable (w ∈ isolatedClass G t \ {e})
+    if hw : w ∈ isolatedClass G t \ {e} then (σ⁻¹ ⟨w, hw⟩).1 else w
+  left_inv w := by
+    classical
+    by_cases hw : w ∈ isolatedClass G t \ {e}
+    · have hσ : (σ ⟨w, hw⟩).1 ∈ isolatedClass G t \ {e} := (σ ⟨w, hw⟩).2
+      simp [hw, hσ]
+    · simp [hw]
+  right_inv w := by
+    classical
+    by_cases hw : w ∈ isolatedClass G t \ {e}
+    · have _ : (σ⁻¹ ⟨w, hw⟩).1 ∈ isolatedClass G t \ {e} := (σ⁻¹ ⟨w, hw⟩).2
+      simp [hw]
+    · simp [hw]
+
+/-- **Corollary 1 (Symmetric-group embedding)**: extending any permutation of
+`isolatedClass G t \ {e}` by the identity outside embeds the symmetric group on isolated vertices
+of type `t` (distinct from `e`) as a subgroup of `entityStab G e`. -/
+noncomputable def isolatedPerm {V : Type u} {T : Type v}
+    (G : TypedGraph V T) (t : T) (e : V) :
+    Equiv.Perm {w : V // w ∈ isolatedClass G t \ {e}} →* entityStab G e where
+  toFun σ :=
+    ⟨{ toIso :=
+        { toEquiv := isolatedPermEquiv G t e σ
+          map_rel_iff' := by
+            intro a b
+            classical
+            change G.graph.Adj (isolatedPermEquiv G t e σ a) (isolatedPermEquiv G t e σ b) ↔
+              G.graph.Adj a b
+            simp only [isolatedPermEquiv, Equiv.coe_fn_mk]
+            split_ifs with ha hb hb
+            · exact ⟨fun h ↦ False.elim ((σ ⟨a, ha⟩).2.1.2 _ h),
+                fun h ↦ False.elim (ha.1.2 _ h)⟩
+            · exact ⟨fun h ↦ False.elim ((σ ⟨a, ha⟩).2.1.2 _ h),
+                fun h ↦ False.elim (ha.1.2 _ h)⟩
+            · exact ⟨fun h ↦ False.elim ((σ ⟨b, hb⟩).2.1.2 _ h.symm),
+                fun h ↦ False.elim (hb.1.2 _ h.symm)⟩
+            · rfl }
+       type_eq := fun w ↦ by
+        classical
+        change G.nodeType (isolatedPermEquiv G t e σ w) = G.nodeType w
+        simp only [isolatedPermEquiv, Equiv.coe_fn_mk]
+        split_ifs with hw
+        · exact (σ ⟨w, hw⟩).2.1.1.trans hw.1.1.symm
+        · rfl },
+      by
+        classical
+        change isolatedPermEquiv G t e σ e = e
+        simp [isolatedPermEquiv]⟩
+  map_one' := by
+    ext w
+    classical
+    change isolatedPermEquiv G t e 1 w = w
+    simp [isolatedPermEquiv]
+  map_mul' σ τ := by
+    ext w
+    classical
+    change isolatedPermEquiv G t e (σ * τ) w =
+      isolatedPermEquiv G t e σ (isolatedPermEquiv G t e τ w)
+    simp only [isolatedPermEquiv, Equiv.coe_fn_mk]
+    by_cases hw : w ∈ isolatedClass G t \ {e}
+    · have hτw : (τ ⟨w, hw⟩).1 ∈ isolatedClass G t \ {e} := (τ ⟨w, hw⟩).2
+      simp [hw, hτw]
+    · simp [hw]
+
+theorem isolatedPerm_apply_mem {V : Type u} {T : Type v}
+    (G : TypedGraph V T) (t : T) (e : V)
+    (σ : Equiv.Perm {w : V // w ∈ isolatedClass G t \ {e}}) {w : V}
+    (hw : w ∈ isolatedClass G t \ {e}) :
+    ((isolatedPerm G t e σ : TypedAut G) w) = (σ ⟨w, hw⟩).1 := by
+  classical
+  have h_eq : ((isolatedPerm G t e σ : TypedAut G) w) = isolatedPermEquiv G t e σ w := by
+    simp only [isolatedPerm]
+    rfl
+  rw [h_eq]
+  simp only [isolatedPermEquiv, Equiv.coe_fn_mk]
+  split_ifs
+  rfl
+
+theorem isolatedPerm_apply_notMem {V : Type u} {T : Type v}
+    (G : TypedGraph V T) (t : T) (e : V)
+    (σ : Equiv.Perm {w : V // w ∈ isolatedClass G t \ {e}}) {w : V}
+    (hw : w ∉ isolatedClass G t \ {e}) :
+    ((isolatedPerm G t e σ : TypedAut G) w) = w := by
+  classical
+  have h_eq : ((isolatedPerm G t e σ : TypedAut G) w) = isolatedPermEquiv G t e σ w := by
+    simp only [isolatedPerm]
+    rfl
+  rw [h_eq]
+  simp only [isolatedPermEquiv, Equiv.coe_fn_mk]
+  split_ifs
+  rfl
+
+theorem isolatedPerm_injective {V : Type u} {T : Type v}
+    (G : TypedGraph V T) (t : T) (e : V) :
+    Function.Injective (isolatedPerm G t e) := by
+  intro σ τ h
+  ext ⟨w, hw⟩
+  have hw_eq := congrArg (fun φ : entityStab G e ↦ (φ : TypedAut G) w) h
+  rw [isolatedPerm_apply_mem G t e σ hw, isolatedPerm_apply_mem G t e τ hw] at hw_eq
+  exact hw_eq
+
+/-- When `e ∉ isolatedClass G t` (in particular, when `e` is non-isolated or of a different type),
+the full symmetric group `Equiv.Perm (isolatedClass G t)` embeds injectively into
+`entityStab G e`. -/
+noncomputable def isolatedPermOfNotMem {V : Type u} {T : Type v}
+    (G : TypedGraph V T) (t : T) {e : V} (he : e ∉ isolatedClass G t) :
+    Equiv.Perm {w : V // w ∈ isolatedClass G t} →* entityStab G e :=
+  let eSub : {w : V // w ∈ isolatedClass G t} ≃ {w : V // w ∈ isolatedClass G t \ {e}} :=
+    Equiv.subtypeEquivRight fun w ↦
+      ⟨fun hw ↦ ⟨hw, fun heq ↦ he (heq ▸ hw)⟩, fun hw ↦ hw.1⟩
+  (isolatedPerm G t e).comp
+    { toFun := Equiv.permCongr eSub
+      map_one' := by ext x; simp
+      map_mul' := fun σ τ ↦ by ext x; simp }
+
+theorem isolatedPermOfNotMem_apply_mem {V : Type u} {T : Type v}
+    (G : TypedGraph V T) (t : T) {e : V} (he : e ∉ isolatedClass G t)
+    (σ : Equiv.Perm {w : V // w ∈ isolatedClass G t}) {w : V}
+    (hw : w ∈ isolatedClass G t) :
+    ((isolatedPermOfNotMem G t he σ : TypedAut G) w) = (σ ⟨w, hw⟩).1 := by
+  have hwe : w ≠ e := fun heq ↦ he (heq ▸ hw)
+  have hw' : w ∈ isolatedClass G t \ {e} := ⟨hw, hwe⟩
+  change ((isolatedPerm G t e (Equiv.permCongr _ σ) : TypedAut G) w) = _
+  rw [isolatedPerm_apply_mem G t e _ hw']
+  rfl
+
+theorem isolatedPermOfNotMem_apply_notMem {V : Type u} {T : Type v}
+    (G : TypedGraph V T) (t : T) {e : V} (he : e ∉ isolatedClass G t)
+    (σ : Equiv.Perm {w : V // w ∈ isolatedClass G t}) {w : V}
+    (hw : w ∉ isolatedClass G t) :
+    ((isolatedPermOfNotMem G t he σ : TypedAut G) w) = w := by
+  have hw' : w ∉ isolatedClass G t \ {e} := fun h ↦ hw h.1
+  change ((isolatedPerm G t e (Equiv.permCongr _ σ) : TypedAut G) w) = _
+  exact isolatedPerm_apply_notMem G t e _ hw'
+
+theorem isolatedPermOfNotMem_injective {V : Type u} {T : Type v}
+    (G : TypedGraph V T) (t : T) {e : V} (he : e ∉ isolatedClass G t) :
+    Function.Injective (isolatedPermOfNotMem G t he) := by
+  intro σ τ h
+  ext ⟨w, hw⟩
+  have hw_eq := congrArg (fun φ : entityStab G e ↦ (φ : TypedAut G) w) h
+  rw [isolatedPermOfNotMem_apply_mem G t he σ hw,
+    isolatedPermOfNotMem_apply_mem G t he τ hw] at hw_eq
+  exact hw_eq
 
 /-- Every isolated vertex of type `t` distinct from `e` lies in the indistinguishability class
 `indistClass G e o` of any isolated vertex `o ∈ isolatedClass G t \ {e}`. -/
@@ -550,7 +706,8 @@ isolated officers (`4` and `5`) of common type `.officer`. -/
     | 4 => .officer
     | 5 => .officer
 
-instance instFintypeNeighborSetLeakWitnessGraph (w : Fin 6) :
+/-- Finite neighbor-set instance for `leakWitnessGraph`. -/
+scoped instance instFintypeNeighborSetLeakWitnessGraph (w : Fin 6) :
     Fintype (leakWitnessGraph.graph.neighborSet w) :=
   @Subtype.fintype (Fin 6) (· ∈ leakWitnessGraph.graph.neighborSet w)
     (fun z ↦ by simp only [SimpleGraph.mem_neighborSet, leakWitnessGraph]; infer_instance)
@@ -638,7 +795,8 @@ theorem exists_nondegenerate_isolation_floor :
 /-- Two-component 4-vertex typed graph on `Fin 4` separating disconnection from isolation:
 edges join `{0, 1}` and `{2, 3}`, so officer `2` has footprint degree `1` (`¬ IsIsolated`) yet
 is unreachable from target entity `0`. -/
-@[expose] def disconnectionWitnessGraph : TypedGraph (Fin 4) LeakNodeType where
+@[expose] def disconnectionWitnessGraph :
+    TypedGraph (Fin 4) LeakNodeType where
   graph :=
     { Adj := fun u v ↦ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨ (u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 2)
       symm := ⟨fun u v h ↦ by omega⟩

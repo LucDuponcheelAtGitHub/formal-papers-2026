@@ -20,6 +20,7 @@ public import PaperLib.Optimization.SubmodularityRatio.Greedy
 public import Papers.arxiv_2606_19695.EquilibriumSeeking
 public import Papers.arxiv_2606_19695.WeakSubmodularity
 
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -37,11 +38,11 @@ Theorem 3 (`sensorPlacement.tex:96-115`, `algorithm2.tex:1-16`), and Appendix D
      assigned to at most one location $\ell \in \mathcal{L}$ on $\mathcal{Q} = \mathcal{V} \times
      \mathcal{L}$), and equivalences `isUniqueSensorAssignment_iff_partitionMatroid_indep`,
      `isUniqueSensorAssignment_iff_injOn`, and `isUniqueSensorAssignment_prod_iff`.
-   - Feasible placements `IsFeasiblePlacement` (`\label{eq:matroid_constr}`), equivalence
+   - Feasible placements `IsFeasiblePlacement` (Equation `(10)`), equivalence
      `isFeasiblePlacement_iff_matroid_intersection` with the intersection of
      `sensorPartitionMatroid` and the uniform budget matroid `Matroid.unifOn Set.univ B`
      (`sensorPlacement.tex:19`), product specialization `IsProductFeasiblePlacement` on
-     $\mathcal{Q} = \mathcal{V} \times \mathcal{L}$, and **Problem 2 (`\label{prob:sense_prob}`)**
+     $\mathcal{Q} = \mathcal{V} \times \mathcal{L}$, and **Problem 2**
      optimal placement predicate `IsOptimalSensorPlacement` with finite existence
      `exists_isOptimalSensorPlacement`.
 2. **Section 4.2, Algorithm 2 & Theorem 3 (`algorithm2.tex:1-16`, `sensorPlacement.tex:96-115`,
@@ -49,7 +50,7 @@ Theorem 3 (`sensorPlacement.tex:96-115`, `algorithm2.tex:1-16`), and Appendix D
    - Feasible candidate pool `feasibleCandidatePool` at each greedy iteration, relational trajectory
      predicate `IsGreedyPlacementTrajectory`, and canonical rollout `canonicalGreedyPlacementSeq`
      and `greedySensorPlacement`.
-   - **Theorem 3 (`\label{thm:greedy}`, `\label{eq:greedy_bound}`, Appendix D
+   - **Theorem 3 (Equation `(15)`, Appendix D
      `appendix.tex:541-549`)**:
      `greedy_partitionMatroid_approx_sdiff`, `greedy_partitionMatroid_approx`,
      `greedy_partitionMatroid_schedulingGameValue_bound`,
@@ -59,9 +60,20 @@ Theorem 3 (`sensorPlacement.tex:96-115`, `algorithm2.tex:1-16`), and Appendix D
      `greedySensorPlacement_boundedConst_bound`:
      $$v(\mathcal{S}^g) \ge \frac{1}{2}\big(v(\mathcal{S}^{\mathrm{OPT}}) -
        (B - 1) \epsilon_{v, B}\big).$$
+
+## Formalization notes
+
+See `## Formalization Notes` in `README.md`:
+- Line 4 of Algorithm 2 (`algorithm2.tex:7`) prints `While |\mathcal{S}^g| \le B` whereas Line 2
+  (`algorithm2.tex:5`) and `sensorPlacement.tex:96` require termination once $|\mathcal{S}^g| = B$,
+  and Line 5 (`algorithm2.tex:10`, Eq. `(14)`) prints `argmax` over $\mathcal{Q} \setminus
+  \mathcal{S}^g$ without explicitly restricting to `feasibleCandidatePool` (preserving
+  `IsUniqueSensorAssignment` as required by Eq. `(10)` and Appendix D). Both issues are resolved
+  in `IsGreedyPlacementTrajectory` / `greedySensorPlacement` and witnessed by
+  `literalAlgorithm2_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_19695
 
@@ -86,7 +98,7 @@ noncomputable def sensorPartitionMatroid (sensorId : Q → V) : Matroid Q :=
 $\mathcal{S} \subseteq \mathcal{Q}$ assigns each sensor $s \in \mathcal{V}$ to at most one location
 under the sensor-identity map $\mathrm{sensorId} : \mathcal{Q} \to \mathcal{V}$ (where
 $\mathrm{sensorId} = \mathrm{Prod.fst}$ when $\mathcal{Q} = \mathcal{V} \times \mathcal{L}$). -/
-def IsUniqueSensorAssignment [DecidableEq V] (sensorId : Q → V) (S : Finset Q) : Prop :=
+@[expose] def IsUniqueSensorAssignment [DecidableEq V] (sensorId : Q → V) (S : Finset Q) : Prop :=
   ∀ s : V, ({q ∈ S | sensorId q = s}).card ≤ 1
 
 /-- Unique sensor-assignment of $\mathcal{S}$ is equivalent to injectivity of `sensorId` on
@@ -186,10 +198,11 @@ theorem isUniqueSensorAssignment_insert_iff [DecidableEq Q] [DecidableEq V]
   rintro ⟨p, hp, hid⟩
   exact h p hp hid
 
-/-- **Feasible placement predicate (`\label{eq:matroid_constr}`, `sensorPlacement.tex:14-19`)**:
+/-- **Feasible placement predicate (Equation `(10)`, `sensorPlacement.tex:14-19`)**:
 a placement $\mathcal{S} \subseteq \mathcal{Q}$ belongs to $\mathcal{I}$ if each sensor is assigned
 to at most one location (`IsUniqueSensorAssignment sensorId S`) and $|\mathcal{S}| \le B$. -/
-def IsFeasiblePlacement [DecidableEq V] (sensorId : Q → V) (B : ℕ) (S : Finset Q) : Prop :=
+@[expose] def IsFeasiblePlacement [DecidableEq V] (sensorId : Q → V) (B : ℕ) (S : Finset Q) :
+    Prop :=
   IsUniqueSensorAssignment sensorId S ∧ S.card ≤ B
 
 /-- Definitional formula for `IsFeasiblePlacement`. -/
@@ -261,11 +274,11 @@ theorem feasiblePlacements_nonempty [Fintype Q] [DecidableEq V]
     (feasiblePlacements Q sensorId B).Nonempty :=
   ⟨∅, mem_feasiblePlacements_iff.mpr (isFeasiblePlacement_empty sensorId B)⟩
 
-/-- **Problem 2 (`\label{prob:sense_prob}`, `sensorPlacement.tex:21-27`)**: a sensor placement
+/-- **Problem 2 (`sensorPlacement.tex:21-27`)**: a sensor placement
 $\mathcal{S}^\star \subseteq \mathcal{Q}$ is an optimal solution to the `SENSE` problem if
 $\mathcal{S}^\star \in \mathcal{I}$ and $v(\mathcal{S}) \le v(\mathcal{S}^\star)$ for every
 feasible placement $\mathcal{S} \in \mathcal{I}$. -/
-def IsOptimalSensorPlacement {Θ J : Type*} [DecidableEq Q] [DecidableEq V]
+@[expose] def IsOptimalSensorPlacement {Θ J : Type*} [DecidableEq Q] [DecidableEq V]
     [Fintype Θ] [Fintype J]
     (M : SensingModel Q Θ J) (sensorId : Q → V) (B : ℕ) (S_opt : Finset Q) : Prop :=
   IsFeasiblePlacement sensorId B S_opt ∧
@@ -333,7 +346,7 @@ step $r < B$ (terminating once $|S_B| = B$, per `sensorPlacement.tex:96`),
 $s_r \in \mathrm{feasibleCandidatePool}\ \mathrm{sensorId}\ (S_r)$,
 $S_{r+1} = \mathrm{insert}\ s_r\ S_r$, and $s_r$ maximizes the marginal gain
 $f(S_r \cup \{q\}) - f(S_r)$ over all $q \in \mathrm{feasibleCandidatePool}\ \mathrm{sensorId}\
-(S_r)$ (`\label{eq:greedy_step}`). -/
+(S_r)$ (Equation `(14)`). -/
 abbrev IsGreedyPlacementTrajectory [Fintype Q]
     (f : Finset Q → ℝ) (sensorId : Q → V) (B : ℕ)
     (S_seq : ℕ → Finset Q) (s_seq : ℕ → Q) : Prop :=
@@ -428,7 +441,7 @@ omit [DecidableEq V] in
 /-- **Greedy sensor placement $\mathcal{S}^g$ returned by Line 9 of Algorithm 2
 (`algorithm2.tex:14`, `sensorPlacement.tex:105`)** for the scheduling game value
 $v(\mathcal{S}) = \mathrm{schedulingGameValue}\ M\ \mathcal{S}$ under budget $B$. -/
-noncomputable def greedySensorPlacement {Θ J : Type*} [Fintype Q] [Fintype Θ] [Fintype J]
+@[expose] noncomputable def greedySensorPlacement {Θ J : Type*} [Fintype Q] [Fintype Θ] [Fintype J]
     (M : SensingModel Q Θ J) (sensorId : Q → V) (B : ℕ) : Finset Q :=
   canonicalGreedyPlacementSeq (schedulingGameValue M) sensorId B
 
@@ -507,8 +520,8 @@ theorem greedy_partitionMatroid_approx [Fintype Q]
     ((isUniqueSensorAssignment_iff_injOn sensorId S_opt).mp hopt.1) hopt.2 hε0
     (fun _ _ hST _ huT ↦ hweak hST huT)
 
-/-- **Theorem 3 with global additive weak-submodularity bound (`\label{thm:greedy}`,
-`\label{eq:greedy_bound}`, `sensorPlacement.tex:103-111`, Appendix D `appendix.tex:541-549`)**:
+/-- **Theorem 3 with global additive weak-submodularity bound (Equation `(15)`,
+`sensorPlacement.tex:103-111`, Appendix D `appendix.tex:541-549`)**:
 for a candidate set $\mathcal{Q}$, budget $B \ge 1$, any $B$-step greedy trajectory of Algorithm 2,
 any feasible placement $\mathcal{S}^{\mathrm{OPT}}$, and any global additive weak-submodularity
 bound $\epsilon \ge 0$,
@@ -527,7 +540,7 @@ theorem greedy_partitionMatroid_schedulingGameValue_bound
     hB hgreedy hopt hε0 hweak
 
 /-- **Theorem 3 with the exact set-difference cardinality-$B$ weak-submodularity constant
-(`\label{thm:greedy}`, `\label{eq:greedy_bound}`, `sensorPlacement.tex:103-111`, Appendix D
+(Equation `(15)`, `sensorPlacement.tex:103-111`, Appendix D
 `appendix.tex:541-549`)**:
 $$v(\mathcal{S}^g) \ge \frac{1}{2}\big(v(\mathcal{S}^{\mathrm{OPT}}) -
   (B - 1) \epsilon^{\Delta}_{v, B}\big).$$ -/
@@ -546,9 +559,8 @@ theorem greedy_partitionMatroid_schedulingGameValue_sdiffConst_bound
     (fun _ _ hST hcard _ huT ↦
       marginalReturn_sub_le_sdiffWeakSubmodularityConst (schedulingGameValue M) hST hcard huT)
 
-/-- **Theorem 3 with the Lemma 1 top-$B$ sensor contribution bound (`\label{thm:greedy}`,
-`\label{eq:greedy_bound}`, `\label{eq:submod_const_bound}`, `sensorPlacement.tex:88-111`,
-Appendix C–D `appendix.tex:527-549`)**:
+/-- **Theorem 3 with the Lemma 1 top-$B$ sensor contribution bound (Equations `(13)` and `(15)`,
+`sensorPlacement.tex:88-111`, Appendix C–D `appendix.tex:527-549`)**:
 $$v(\mathcal{S}^g) \ge \frac{1}{2}\Big(v(\mathcal{S}^{\mathrm{OPT}}) -
   (B - 1) \cdot 2 \sum_{s \in \mathcal{S}^B} \xi(s)\Big).$$ -/
 theorem greedy_partitionMatroid_schedulingGameValue_topB_bound
@@ -570,7 +582,7 @@ theorem greedy_partitionMatroid_schedulingGameValue_topB_bound
   linarith
 
 /-- **Theorem 3 with the literal cardinality-bounded weak-submodularity constants
-$\epsilon_{v, B - 1}$ and $\epsilon_{v, B}$ (`\label{thm:greedy}`, `\label{eq:greedy_bound}`,
+$\epsilon_{v, B - 1}$ and $\epsilon_{v, B}$ (Equation `(15)`,
 `sensorPlacement.tex:103-111`, Appendix D `appendix.tex:541-549`)**:
 using superadditivity of `schedulingGameValue M` on disjoint sensor placements
 (`schedulingGameValue_superadditive`), any $B$-step greedy trajectory of Algorithm 2 satisfies both
@@ -597,7 +609,7 @@ theorem greedy_partitionMatroid_schedulingGameValue_boundedConst_bound
     hB hgreedy ((isUniqueSensorAssignment_iff_injOn sensorId S_opt).mp hopt.1) hopt.2
 
 /-- **Unconditional Theorem 3 for `greedySensorPlacement` with literal $\epsilon_{v, B - 1}$ and
-$\epsilon_{v, B}$ (`\label{thm:greedy}`, `\label{eq:greedy_bound}`, `sensorPlacement.tex:103-111`,
+$\epsilon_{v, B}$ (Equation `(15)`, `sensorPlacement.tex:103-111`,
 Appendix D `appendix.tex:541-549`)**: holds for all $B \ge 1$ and every feasible placement
 $\mathcal{S}^{\mathrm{OPT}}$ (`IsFeasiblePlacement sensorId B S_opt`) without requiring
 $B \le |\mathrm{sensorId}(\mathcal{Q})|$. -/
@@ -618,6 +630,284 @@ theorem greedySensorPlacement_boundedConst_bound
 
 end GreedySensorPlacement
 
+/-! ### Algorithm 2 counterexample witness (see `## Formalization Notes` in `README.md`) -/
+
+section Algorithm2Counterexamples
+
+/-- Literal unconstrained greedy step from Line 5 (`algorithm2.tex:10`, Eq. `(14)`) maximizing
+`marginalReturn f · S` over all remaining candidates $\mathcal{Q} \setminus S$ without enforcing
+the partition-matroid constraint `feasibleCandidatePool`. -/
+noncomputable def literalUnconstrainedGreedyStep {Q : Type*} [Fintype Q] [DecidableEq Q]
+    (f : Finset Q → ℝ) (S : Finset Q) : Finset Q :=
+  greedyPoolStep (marginalReturn f) ((Finset.univ : Finset Q) \ S) S
+
+/-- Iterated greedy sequence starting from $\emptyset$ using `literalUnconstrainedGreedyStep`. -/
+noncomputable def literalUnconstrainedGreedySeq {Q : Type*} [Fintype Q] [DecidableEq Q]
+    (f : Finset Q → ℝ) : ℕ → Finset Q
+  | 0 => ∅
+  | t + 1 => literalUnconstrainedGreedyStep f (literalUnconstrainedGreedySeq f t)
+
+/-- Concrete $[0, 1]$-normalized `SensingModel` on $\mathcal{Q} = \mathrm{Fin}\ 2 \times
+\mathrm{Fin}\ 2$ with $\Theta = \mathrm{Fin}\ 1$, $J = \mathrm{Fin}\ 1$, uniform detection
+probability $p_{\mathrm{detect}} = 1 - e^{-1/8}$, and coverage counts $V_{(0,0)} = 3$,
+$V_{(0,1)} = 2$, $V_{(1,0)} = 1$, $V_{(1,1)} = 0$. -/
+noncomputable def greedyViolationSensingModel :
+    SensingModel (Fin 2 × Fin 2) (Fin 1) (Fin 1) where
+  pMin _ := 1 / 16
+  pMax _ := 1 - Real.exp (-1 / 2)
+  pDetect _ := 1 - Real.exp (-1 / 8)
+  coverageCount q _ _ :=
+    if q = (0, 0) then 3 else if q = (0, 1) then 2 else if q = (1, 0) then 1 else 0
+  pMin_pos _ := by norm_num
+  pMin_lt_pMax _ := by
+    have h1 : Real.exp (-1 / 2 : ℝ) ≤ 2 / 3 := by
+      rw [show (-1 / 2 : ℝ) = -(1 / 2) by norm_num, Real.exp_neg]
+      exact inv_le_of_inv_le₀ (by norm_num) (by linarith [Real.add_one_le_exp (1 / 2 : ℝ)])
+    linarith
+  pMax_lt_one _ := sub_lt_self 1 (Real.exp_pos (-1 / 2))
+  pMin_le_pDetect _ := by
+    have h1 : Real.exp (-1 / 8 : ℝ) ≤ 8 / 9 := by
+      rw [show (-1 / 8 : ℝ) = -(1 / 8) by norm_num, Real.exp_neg]
+      exact inv_le_of_inv_le₀ (by norm_num) (by linarith [Real.add_one_le_exp (1 / 8 : ℝ)])
+    linarith
+  pDetect_le_pMax _ := by
+    have h1 : Real.exp (-1 / 2 : ℝ) ≤ Real.exp (-1 / 8 : ℝ) :=
+      Real.exp_le_exp.mpr (by norm_num)
+    linarith
+
+private lemma subGameMatrix_greedyViolationSensingModel (q : Fin 2 × Fin 2) (k j : Fin 1) :
+    subGameMatrix greedyViolationSensingModel q k j =
+      if q = (0, 0) then 3 / 8
+      else if q = (0, 1) then 2 / 8
+      else if q = (1, 0) then 1 / 8
+      else 0 := by
+  rw [subGameMatrix_def]
+  have hlog : Real.log (1 - greedyViolationSensingModel.pDetect q) = -1 / 8 := by
+    change Real.log (1 - (1 - Real.exp (-1 / 8))) = -1 / 8
+    rw [sub_sub_cancel, Real.log_exp]
+  rw [hlog]
+  dsimp [greedyViolationSensingModel]
+  split_ifs <;> norm_num
+
+private lemma schedulingGameValue_greedyViolationSensingModel (S : Finset (Fin 2 × Fin 2)) :
+    schedulingGameValue greedyViolationSensingModel S =
+      ∑ q ∈ S, subGameMatrix greedyViolationSensingModel q 0 0 := by
+  let A := defenderPayoffMatrix greedyViolationSensingModel S
+  have hA : ∀ (i : S → Fin 1) (j : Fin 1),
+      A i j = ∑ q ∈ S, subGameMatrix greedyViolationSensingModel q 0 0 := by
+    intro i j
+    dsimp [A]
+    rw [defenderPayoffMatrix_eq_sum_subGameMatrix]
+    calc
+      ∑ q : S, subGameMatrix greedyViolationSensingModel q.1 (i q) j
+          = ∑ q : S, subGameMatrix greedyViolationSensingModel q.1 0 0 := by
+            refine Finset.sum_congr rfl fun q _ ↦ ?_
+            rw [Subsingleton.elim (i q) 0, Subsingleton.elim j 0]
+      _ = ∑ q ∈ S, subGameMatrix greedyViolationSensingModel q 0 0 :=
+            Finset.sum_coe_sort S (fun q ↦ subGameMatrix greedyViolationSensingModel q 0 0)
+  obtain ⟨xStar, yStar, _, hval⟩ := exists_isZeroSumNashEquilibrium_and_value A
+  rw [schedulingGameValue_def, hval, expectedGamePayoff_def]
+  simp_rw [hA, ← Finset.mul_sum, yStar.total_of_fintype, mul_one, ← Finset.sum_mul,
+    xStar.total_of_fintype, one_mul]
+
+private lemma marginalReturn_greedyViolationSensingModel
+    (S : Finset (Fin 2 × Fin 2)) (q : Fin 2 × Fin 2) :
+    marginalReturn (schedulingGameValue greedyViolationSensingModel) q S =
+      if q ∈ S then 0 else subGameMatrix greedyViolationSensingModel q 0 0 := by
+  rw [marginalReturn_def, schedulingGameValue_greedyViolationSensingModel,
+    schedulingGameValue_greedyViolationSensingModel]
+  split_ifs with hq
+  · rw [Finset.insert_eq_of_mem hq, sub_self]
+  · rw [Finset.sum_insert hq, add_sub_cancel_right]
+
+/-- **Counterexample 3 (Note 3 in `## Formalization Notes` of `README.md`: Algorithm 2 loop
+bound and partition-matroid candidate filter, `algorithm2.tex:7,10`, `sensorPlacement.tex:96`)**:
+on `greedyViolationSensingModel` with budget $B = 2$ and `sensorId = Prod.fst`:
+1. Running $B$ unconstrained greedy steps over $\mathcal{Q} \setminus \mathcal{S}$ returns
+   $\{(0, 0), (0, 1)\}$, assigning sensor $0$ to two locations and violating
+   `IsUniqueSensorAssignment Prod.fst` (hence `¬ IsProductFeasiblePlacement 2`).
+2. Executing the extra step triggered by `While |\mathcal{S}^g| \le B` (`algorithm2.tex:7`,
+   reaching $B + 1 = 3$ steps) returns a placement of cardinality $3 > 2$, violating both the
+   budget constraint $|\mathcal{S}^g| \le 2$ (`algorithm2.tex:5`, `sensorPlacement.tex:96`) and
+   `IsProductFeasiblePlacement 2`.
+3. By contrast, the repaired `greedySensorPlacement greedyViolationSensingModel Prod.fst 2`
+   terminates after $2$ steps at $\{(0, 0), (1, 0)\}$, which satisfies
+   `IsProductFeasiblePlacement 2` and achieves value $1 / 2$. -/
+theorem literalAlgorithm2_counterexample :
+    let M := greedyViolationSensingModel
+    let S₂_uncon := literalUnconstrainedGreedySeq (schedulingGameValue M) 2
+    let S₃_uncon := literalUnconstrainedGreedySeq (schedulingGameValue M) 3
+    let S₂_rep := greedySensorPlacement M Prod.fst 2
+    S₂_uncon = {(0, 0), (0, 1)} ∧
+      ¬ IsUniqueSensorAssignment Prod.fst S₂_uncon ∧
+      ¬ IsProductFeasiblePlacement 2 S₂_uncon ∧
+      S₃_uncon.card = 3 ∧
+      ¬ IsProductFeasiblePlacement 2 S₃_uncon ∧
+      S₂_rep = {(0, 0), (1, 0)} ∧
+      IsProductFeasiblePlacement 2 S₂_rep ∧
+      schedulingGameValue M S₂_rep = 1 / 2 := by
+  intro M S₂_uncon S₃_uncon S₂_rep
+  have step_empty_uncon :
+      literalUnconstrainedGreedyStep (schedulingGameValue M) ∅ = {(0, 0)} := by
+    let D : Finset (Fin 2 × Fin 2) := Finset.univ \ ∅
+    have hD : D.Nonempty := ⟨(0, 0), by decide⟩
+    obtain ⟨m, hmD, heq, hmax⟩ := exists_mem_greedyPoolStep
+      (score := marginalReturn (schedulingGameValue M)) (S := ∅) hD
+    have h00_mem : ((0 : Fin 2), (0 : Fin 2)) ∈ D := by decide
+    have hle := hmax (0, 0) h00_mem
+    have hm_eq : m = (0, 0) := by
+      rcases m with ⟨a, b⟩
+      fin_cases a <;> fin_cases b
+      · rfl
+      · rw [marginalReturn_greedyViolationSensingModel, marginalReturn_greedyViolationSensingModel,
+          subGameMatrix_greedyViolationSensingModel, subGameMatrix_greedyViolationSensingModel]
+          at hle
+        simp only [Finset.notMem_empty, ↓reduceIte, Prod.mk.injEq, Fin.isValue, Fin.zero_eta,
+          Fin.mk_one, one_ne_zero, and_false] at hle
+        exact False.elim (by norm_num at hle)
+      · rw [marginalReturn_greedyViolationSensingModel, marginalReturn_greedyViolationSensingModel,
+          subGameMatrix_greedyViolationSensingModel, subGameMatrix_greedyViolationSensingModel]
+          at hle
+        simp only [Finset.notMem_empty, ↓reduceIte, Prod.mk.injEq, Fin.isValue, Fin.zero_eta,
+          Fin.mk_one, zero_ne_one, one_ne_zero, and_true, and_self] at hle
+        exact False.elim (by norm_num at hle)
+      · rw [marginalReturn_greedyViolationSensingModel, marginalReturn_greedyViolationSensingModel,
+          subGameMatrix_greedyViolationSensingModel, subGameMatrix_greedyViolationSensingModel]
+          at hle
+        simp only [Finset.notMem_empty, ↓reduceIte, Prod.mk.injEq, Fin.isValue,
+          Fin.mk_one, one_ne_zero, and_false, and_true, and_self] at hle
+        exact False.elim (by norm_num at hle)
+    change greedyPoolStep (marginalReturn (schedulingGameValue M)) D ∅ = {(0, 0)}
+    rw [heq, hm_eq]
+    rfl
+  have hS1_uncon : literalUnconstrainedGreedySeq (schedulingGameValue M) 1 = {(0, 0)} := by
+    change literalUnconstrainedGreedyStep (schedulingGameValue M) ∅ = {(0, 0)}
+    exact step_empty_uncon
+  have hS2_uncon : S₂_uncon = {(0, 0), (0, 1)} := by
+    change literalUnconstrainedGreedyStep (schedulingGameValue M)
+      (literalUnconstrainedGreedySeq (schedulingGameValue M) 1) = {(0, 0), (0, 1)}
+    rw [hS1_uncon]
+    let D : Finset (Fin 2 × Fin 2) := Finset.univ \ {(0, 0)}
+    have hD : D.Nonempty := ⟨(0, 1), by decide⟩
+    obtain ⟨m, hmD, heq, hmax⟩ := exists_mem_greedyPoolStep
+      (score := marginalReturn (schedulingGameValue M)) (S := {(0, 0)}) hD
+    have h01_mem : ((0 : Fin 2), (1 : Fin 2)) ∈ D := by decide
+    have hle := hmax (0, 1) h01_mem
+    have hm_ne : m ≠ (0, 0) := (Finset.mem_sdiff.mp hmD).2 ∘ Finset.mem_singleton.mpr
+    have hm_eq : m = (0, 1) := by
+      rcases m with ⟨a, b⟩
+      fin_cases a <;> fin_cases b
+      · exact False.elim (hm_ne rfl)
+      · rfl
+      · rw [marginalReturn_greedyViolationSensingModel, marginalReturn_greedyViolationSensingModel,
+          subGameMatrix_greedyViolationSensingModel, subGameMatrix_greedyViolationSensingModel]
+          at hle
+        simp only [Finset.mem_singleton, Prod.mk.injEq, Fin.isValue, Fin.zero_eta, Fin.mk_one,
+          zero_ne_one, one_ne_zero, and_false, and_true, and_self, ↓reduceIte] at hle
+        exact False.elim (by norm_num at hle)
+      · rw [marginalReturn_greedyViolationSensingModel, marginalReturn_greedyViolationSensingModel,
+          subGameMatrix_greedyViolationSensingModel, subGameMatrix_greedyViolationSensingModel]
+          at hle
+        simp only [Finset.mem_singleton, Prod.mk.injEq, Fin.isValue, Fin.mk_one,
+          one_ne_zero, and_false, and_true, and_self, ↓reduceIte] at hle
+        exact False.elim (by norm_num at hle)
+    change greedyPoolStep (marginalReturn (schedulingGameValue M)) D {(0, 0)} = _
+    rw [heq, hm_eq]
+    ext x
+    simp [Finset.mem_insert, Finset.mem_singleton, or_comm]
+  have hnot_inj : ¬ IsUniqueSensorAssignment Prod.fst S₂_uncon := by
+    rw [hS2_uncon]
+    intro h
+    have h1 := h 0
+    have hcard : ({q ∈ ({(0, 0), (0, 1)} : Finset (Fin 2 × Fin 2)) | q.1 = 0} :
+        Finset (Fin 2 × Fin 2)).card = 2 := by decide
+    omega
+  have hnot_feas2 : ¬ IsProductFeasiblePlacement 2 S₂_uncon := fun h ↦ hnot_inj h.1
+  have hS3_card : S₃_uncon.card = 3 := by
+    change (literalUnconstrainedGreedyStep (schedulingGameValue M) S₂_uncon).card = 3
+    rw [hS2_uncon]
+    let D : Finset (Fin 2 × Fin 2) := Finset.univ \ {(0, 0), (0, 1)}
+    have hD : D.Nonempty := ⟨(1, 0), by decide⟩
+    obtain ⟨m, hmD, heq, _⟩ := exists_mem_greedyPoolStep
+      (score := marginalReturn (schedulingGameValue M)) (S := {(0, 0), (0, 1)}) hD
+    have hm_not : m ∉ ({(0, 0), (0, 1)} : Finset (Fin 2 × Fin 2)) := (Finset.mem_sdiff.mp hmD).2
+    change (greedyPoolStep (marginalReturn (schedulingGameValue M)) D
+      {(0, 0), (0, 1)}).card = 3
+    rw [heq, Finset.card_insert_of_notMem hm_not]
+    decide
+  have hnot_feas3 : ¬ IsProductFeasiblePlacement 2 S₃_uncon := by
+    intro h
+    have hc := h.2
+    omega
+  have hpool0 :
+      Optimization.feasiblePartitionPool (Prod.fst : Fin 2 × Fin 2 → Fin 2) ∅ =
+        (Finset.univ : Finset (Fin 2 × Fin 2)) \ ∅ := by
+    ext q
+    simp [Optimization.mem_feasiblePartitionPool_iff]
+  have hS1_rep :
+      canonicalGreedyPlacementSeq (schedulingGameValue M) Prod.fst 1 = {(0, 0)} := by
+    change canonicalGreedyStep (schedulingGameValue M) Prod.fst ∅ = {(0, 0)}
+    rw [canonicalGreedyStep, Optimization.canonicalPartitionGreedyStep, hpool0]
+    exact step_empty_uncon
+  have hpool1 :
+      Optimization.feasiblePartitionPool (Prod.fst : Fin 2 × Fin 2 → Fin 2) {(0, 0)} =
+        {(1, 0), (1, 1)} := by
+    ext q
+    rw [Optimization.mem_feasiblePartitionPool_iff_forall_ne (by simp)]
+    rcases q with ⟨a, b⟩
+    fin_cases a <;> fin_cases b <;> simp
+  have hS2_rep : S₂_rep = {(0, 0), (1, 0)} := by
+    change canonicalGreedyStep (schedulingGameValue M) Prod.fst
+      (canonicalGreedyPlacementSeq (schedulingGameValue M) Prod.fst 1) = {(0, 0), (1, 0)}
+    rw [hS1_rep, canonicalGreedyStep, Optimization.canonicalPartitionGreedyStep, hpool1]
+    let D : Finset (Fin 2 × Fin 2) := {(1, 0), (1, 1)}
+    have hD : D.Nonempty := ⟨(1, 0), by decide⟩
+    obtain ⟨m, hmD, heq, hmax⟩ := exists_mem_greedyPoolStep
+      (score := marginalReturn (schedulingGameValue M)) (S := {(0, 0)}) hD
+    have h10_mem : ((1 : Fin 2), (0 : Fin 2)) ∈ D := by decide
+    have hle := hmax (1, 0) h10_mem
+    have hm_eq : m = (1, 0) := by
+      rcases Finset.mem_insert.mp hmD with rfl | hm11
+      · rfl
+      · rw [Finset.mem_singleton.mp hm11, marginalReturn_greedyViolationSensingModel,
+          marginalReturn_greedyViolationSensingModel, subGameMatrix_greedyViolationSensingModel,
+          subGameMatrix_greedyViolationSensingModel] at hle
+        simp only [Finset.mem_singleton, Prod.mk.injEq, Fin.isValue,
+          one_ne_zero, zero_ne_one, and_false, and_true, and_self, ↓reduceIte] at hle
+        exact False.elim (by norm_num at hle)
+    rw [heq, hm_eq]
+    ext x
+    simp [Finset.mem_insert, Finset.mem_singleton, or_comm]
+  have hfeas_rep : IsProductFeasiblePlacement 2 S₂_rep := by
+    rw [hS2_rep]
+    refine ⟨fun s ↦ ?_, by decide⟩
+    fin_cases s <;> decide
+  have hval_rep : schedulingGameValue M S₂_rep = 1 / 2 := by
+    rw [hS2_rep, schedulingGameValue_greedyViolationSensingModel,
+      Finset.sum_pair (by decide), subGameMatrix_greedyViolationSensingModel,
+      subGameMatrix_greedyViolationSensingModel]
+    norm_num
+  exact ⟨hS2_uncon, hnot_inj, hnot_feas2, hS3_card, hnot_feas3, hS2_rep, hfeas_rep, hval_rep⟩
+
+end Algorithm2Counterexamples
+
+attribute [nolint defsWithUnderscore]
+  sensorPartitionMatroid
+  IsUniqueSensorAssignment
+  IsFeasiblePlacement
+  IsProductFeasiblePlacement
+  feasiblePlacements
+  IsOptimalSensorPlacement
+  feasibleCandidatePool
+  IsGreedyPlacementTrajectory
+  canonicalGreedyStep
+  canonicalGreedyPlacementSeq
+  greedySensorPlacement
+  literalUnconstrainedGreedyStep
+  literalUnconstrainedGreedySeq
+  greedyViolationSensingModel
+
 end Papers.arxiv_2606_19695
 
 end
+

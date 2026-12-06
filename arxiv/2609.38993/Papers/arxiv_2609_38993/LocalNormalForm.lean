@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 
 Formalizes the defender-side local normal form, the local
 matching field and homogeneous extremal colourings, and the constant-defect coordinate-deletion
-reduction from  of
+reduction from Section 5 of
 *Pair-Defensive Silver Colourings of Hypercubes* (`arXiv:2609.38993v1`) under standard Lean
 axioms.
 
@@ -52,7 +52,7 @@ axioms.
 
 ## Source correspondence
 
-- : `defenderColoringLink`, `IsLocalNormalForm`,
+- Corollary 5.4: `defenderColoringLink`, `IsLocalNormalForm`,
   `isLocalNormalForm_restrictOdd`, `isOddExtremalPartition_preimage_of_isLocalNormalForm`,
   `localNormalFormEquiv`, `localNormalFormEquiv_symm_apply_even_iff`,
   `eq_localNormalFormEquiv_symm_of_restrictOdd_eq`, `localDefectCoord`,
@@ -62,7 +62,7 @@ axioms.
   `hasConstantDefect_iff_defectCoord_eq`, `exists_hasConstantDefect_of_isHomogeneousExtremal`,
   `localMatchingField_binaryLinearColoring_adj`, `isHomogeneousExtremal_binaryLinearColoring`,
   `isHomogeneousExtremal_q5LinearLabels`.
-- : `eq_coord_of_reachable_of_hasConstantDefect`,
+- Proposition 5.5: `eq_coord_of_reachable_of_hasConstantDefect`,
   `insertCoordIdx`, `insertCoordEquiv`, `deleteOddCoord`, `deleteOddCoord_symm_flipCoord`,
   `deleteOddCoord_symm_flipCoord_flipCoord`, `reducedLinkGraph`, `IsConstantDefectReduced`,
   `isConstantDefectReduced_of_hasConstantDefect`,

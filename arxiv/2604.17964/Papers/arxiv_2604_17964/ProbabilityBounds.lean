@@ -16,9 +16,9 @@ public import Mathlib.Analysis.MeanInequalitiesPow
 /-!
 # Finite-Blocklength Error Probability Bounds and Spectral Rate Inequalities
 
-Formalizes the spectral mismatch-vs.-matched rate inequalities (`\label{lemma:Iq}`, Appendix A),
+Formalizes the spectral mismatch-vs.-matched rate inequalities (Lemma 1, Appendix A),
 tilted mismatched information densities and Feinstein-type random-coding achievability bounds
-(`\label{Th:PeAchiev}`, `\eqref{eq:rcu_s}`, `\eqref{eq:feinstein_s}`), the mismatched
+(Theorem 1, Eq. (25), Eq. (27)), the mismatched
 Verdú–Han-type converse, and the deterministic matched specializations
 (Section 3, Observation 1) from Molina and Guillén i Fàbregas,
 *Mismatch Capacity under Stochastic Decoding* (`arXiv:2604.17964v1`).
@@ -31,10 +31,14 @@ Verdú–Han-type converse, and the deterministic matched specializations
 - `Papers.arxiv_2604_17964.tiltedMismatchDenom`,
   `Papers.arxiv_2604_17964.tiltedMismatchInfoDensity`,
   `Papers.arxiv_2604_17964.normTiltedMismatchDensity`,
+  `Papers.arxiv_2604_17964.ensembleStochErrorProb`,
   `Papers.arxiv_2604_17964.exists_code_rcu_s`,
   `Papers.arxiv_2604_17964.exists_code_feinstein_s`,
+  `Papers.arxiv_2604_17964.exists_code_feinstein_s_ensemble`,
   `Papers.arxiv_2604_17964.exists_code_feinstein_s_seq`,
-  `Papers.arxiv_2604_17964.exists_code_pe_achiev`.
+  `Papers.arxiv_2604_17964.exists_code_feinstein_s_ensemble_seq`,
+  `Papers.arxiv_2604_17964.exists_code_pe_achiev`,
+  `Papers.arxiv_2604_17964.exists_code_pe_achiev_ensemble`.
 - `Papers.arxiv_2604_17964.pe_converse_oneShot`,
   `Papers.arxiv_2604_17964.pe_converse`.
 - `Papers.arxiv_2604_17964.exists_det_code_feinstein`,
@@ -43,24 +47,26 @@ Verdú–Han-type converse, and the deterministic matched specializations
 ## Source correspondence
 
 In `TIT_vsub.tex`:
-- `\label{lemma:Iq}`, Appendix `\label{app:Iq}`:
+- Lemma 1, Appendix A:
   `spectralInfMismatchRate_le_spectralInfInfoRate`,
   `spectralSupMismatchRate_le_spectralSupInfoRate`,
   `spectralSupMismatchRateHan_le_spectralSupInfoRateHan`.
-- `\eqref{eq:rcu_s}`–`\eqref{eq:feinstein_s}`, `\label{Th:PeAchiev}`:
-  `exists_code_rcu_s`, `exists_code_feinstein_s`, `exists_code_feinstein_s_seq`,
-  `exists_code_pe_achiev`.
-- `\label{Th:PeConverse}`: `pe_converse_oneShot`, `pe_converse`.
+- Eqs. (25)–(27), Theorem 1:
+  `ensembleStochErrorProb`, `exists_code_rcu_s`, `exists_code_feinstein_s`,
+  `exists_code_feinstein_s_ensemble`, `exists_code_feinstein_s_seq`,
+  `exists_code_feinstein_s_ensemble_seq`, `exists_code_pe_achiev`,
+  `exists_code_pe_achiev_ensemble`.
+- Theorem 2: `pe_converse_oneShot`, `pe_converse`.
 - Section 3 Observation 1: `exists_det_code_feinstein`, `det_pe_converse`.
 
 ## Formalization Notes
 
-- In `\label{Th:PeAchiev}`, the random-coding union bound `\eqref{eq:rcu_s}` divides by
+- In Theorem 1, the random-coding union bound Eq. (25) divides by
   `q(x, y)^s`, which requires `q(x, y) ≠ 0` on the joint support `P(x) W(y | x) ≠ 0`
   (`exists_code_rcu_s`), whereas the Feinstein-type bounds (`exists_code_feinstein_s`,
   `exists_code_pe_achiev`) hold unconditionally for all `q` since `q(x, y) = 0` yields `i_q = ⊥`.
-- In the proof of `\label{Th:PeConverse}`, the decomposition assumes `\xi > 0` in prose while
-  applying `\xi = R_n - \gamma`; `pe_converse_oneShot` holds for arbitrary `\xi : ℝ`.
+- In the proof of Theorem 2, the decomposition assumes `ξ > 0` in prose while
+  applying `ξ = R_n - γ`; `pe_converse_oneShot` holds for arbitrary `ξ : ℝ`.
 -/
 
 public section
@@ -461,6 +467,7 @@ section TiltedMismatchAchievability
 variable {α β X Y : Type*}
 
 /-- Tilted mismatched normalizing expectation `∑_x P(x) q(x, y)^s` in `ℝ≥0∞`. -/
+@[nolint defsWithUnderscore]
 def tiltedMismatchDenom (P : PMF α) (q : StochasticMetric α β) (s : ℝ) (y : β) : ℝ≥0∞ :=
   ∑' x : α, P x * (q x y : ℝ≥0∞) ^ s
 
@@ -474,6 +481,7 @@ theorem tiltedMismatchDenom_def (P : PMF α) (q : StochasticMetric α β) (s : �
   simp [tiltedMismatchDenom_def, mismatchedDenom_def]
 
 /-- `s`-tilted mismatched information density `log (q(x, y)^s / E[q(Xbar, y)^s])` in `EReal`. -/
+@[nolint defsWithUnderscore]
 def tiltedMismatchInfoDensity (P : PMF α) (q : StochasticMetric α β) (s : ℝ) (x : α) (y : β) :
     EReal :=
   ENNReal.log ((q x y : ℝ≥0∞) ^ s / tiltedMismatchDenom P q s y)
@@ -491,6 +499,7 @@ theorem tiltedMismatchInfoDensity_def (P : PMF α) (q : StochasticMetric α β) 
   simp [tiltedMismatchInfoDensity_def, mismatchedInfoDensity_def]
 
 /-- Normalized `n`-letter `s`-tilted mismatched information density `(1/n) i_{q^n,s}(x^n, y^n)`. -/
+@[nolint defsWithUnderscore]
 def normTiltedMismatchDensity (q : MetricSeq X Y) (P : InputDistSeq X) (s : ℝ) (n : ℕ)
     (z : (Fin n → X) × (Fin n → Y)) : EReal :=
   ((n : ℝ)⁻¹ : EReal) * tiltedMismatchInfoDensity (P n) (q n) s z.1 z.2
@@ -583,16 +592,30 @@ private lemma one_sub_stochDecoderProb_le {M : ℕ} (q : StochasticMetric α β)
     (rpow_finset_sum_le Finset.univ (fun j : {j : Fin M // j ≠ m} ↦ (q (enc j.1) y : ℝ≥0∞))
       hs0 hs1) _
 
-private lemma exists_of_tsum_pmf_le {Ω : Type*} (μ : PMF Ω) (f : Ω → ℝ≥0∞) {B : ℝ≥0∞}
-    (hB : (∑' ω : Ω, μ ω * f ω) ≤ B) (hBtop : B ≠ ⊤) :
-    ∃ ω : Ω, f ω ≤ B := by
+/-- Ensemble-average error probability when `M` codewords are drawn i.i.d. from `P`. -/
+@[nolint defsWithUnderscore]
+def ensembleStochErrorProb {α β : Type*} {M : ℕ} (hM : 0 < M) (P : PMF α)
+    (W : DiscreteChannel α β) (q : StochasticMetric α β) : ℝ :=
+  (∑' enc : Fin M → α, (PMF.pi (fun _ : Fin M ↦ P)) enc *
+    ENNReal.ofReal (stochErrorProb W q hM enc)).toReal
+
+/-- Definitional unfolding of `ensembleStochErrorProb`. -/
+theorem ensembleStochErrorProb_def {α β : Type*} {M : ℕ} (hM : 0 < M) (P : PMF α)
+    (W : DiscreteChannel α β) (q : StochasticMetric α β) :
+    ensembleStochErrorProb hM P W q =
+      (∑' enc : Fin M → α, (PMF.pi (fun _ : Fin M ↦ P)) enc *
+        ENNReal.ofReal (stochErrorProb W q hM enc)).toReal := by rfl
+
+private lemma exists_mem_support_of_tsum_pmf_le {Ω : Type*} (μ : PMF Ω) (f : Ω → ℝ≥0∞)
+    {B : ℝ≥0∞} (hB : (∑' ω : Ω, μ ω * f ω) ≤ B) (hBtop : B ≠ ⊤) :
+    ∃ ω ∈ μ.support, f ω ≤ B := by
   classical
   by_contra hnot
   push Not at hnot
   obtain ⟨ω₀, hω₀⟩ := μ.support_nonempty
   have hμ₀ : μ ω₀ ≠ 0 := hω₀
   have hμtop : μ ω₀ ≠ ⊤ := μ.apply_ne_top ω₀
-  have hlt₀ : μ ω₀ * B < μ ω₀ * f ω₀ := ENNReal.mul_lt_mul_right hμ₀ hμtop (hnot ω₀)
+  have hlt₀ : μ ω₀ * B < μ ω₀ * f ω₀ := ENNReal.mul_lt_mul_right hμ₀ hμtop (hnot ω₀ hω₀)
   have hsplit_eq : ∀ g : Ω → ℝ≥0∞,
       (∑' ω : Ω, g ω) = g ω₀ + ∑' ω : Ω, if ω = ω₀ then 0 else g ω := fun g ↦ by
     have hpt : ∀ ω : Ω, g ω = (if ω = ω₀ then g ω₀ else 0) + (if ω = ω₀ then 0 else g ω) :=
@@ -608,7 +631,9 @@ private lemma exists_of_tsum_pmf_le {Ω : Type*} (μ : PMF Ω) (f : Ω → ℝ�
     refine tsum_le_tsum fun ω ↦ ?_
     split_ifs with h
     · exact le_rfl
-    · exact mul_le_mul_of_nonneg_left (hnot ω).le zero_le
+    · by_cases hμ : μ ω = 0
+      · simp [hμ]
+      · exact mul_le_mul_of_nonneg_left (hnot ω ((PMF.mem_support_iff μ ω).mpr hμ)).le zero_le
   have hsumB : (∑' ω : Ω, μ ω * B) = B := by
     rw [ENNReal.tsum_mul_right, μ.tsum_coe, one_mul]
   have hrest_top : (∑' ω : Ω, if ω = ω₀ then 0 else μ ω * B) ≠ ⊤ := by
@@ -626,14 +651,15 @@ private lemma exists_of_tsum_pmf_le {Ω : Type*} (μ : PMF Ω) (f : Ω → ℝ�
       _ = ∑' ω : Ω, μ ω * f ω := (hsplit_eq (fun ω ↦ μ ω * f ω)).symm
   exact not_lt_of_ge hB hlt
 
-private lemma exists_code_rcu_s_raw {α β : Type*} {M : ℕ} (hM : 0 < M) (P : PMF α)
+private lemma exists_code_rcu_s_raw_ensemble {α β : Type*} {M : ℕ} (hM : 0 < M) (P : PMF α)
     (W : DiscreteChannel α β) (q : StochasticMetric α β) {s : ℝ} (hs0 : 0 < s) (hs1 : s ≤ 1) :
-    ∃ enc : Fin M → α,
-      stochErrorProb W q hM enc ≤
-        (∑' z : α × β, channelJointPMF P W z *
-          if q z.1 z.2 = 0 then 1 else
-            min 1 (((((M : ℝ≥0∞) - 1) / ENNReal.ofReal s) *
-              tiltedMismatchDenom P q s z.2) / (q z.1 z.2 : ℝ≥0∞) ^ s)).toReal := by
+    let bound : ℝ := (∑' z : α × β, channelJointPMF P W z *
+      if q z.1 z.2 = 0 then 1 else
+        min 1 (((((M : ℝ≥0∞) - 1) / ENNReal.ofReal s) *
+          tiltedMismatchDenom P q s z.2) / (q z.1 z.2 : ℝ≥0∞) ^ s)).toReal
+    ensembleStochErrorProb hM P W q ≤ bound ∧
+      ∃ enc : Fin M → α, (∀ m : Fin M, enc m ∈ P.support) ∧
+        stochErrorProb W q hM enc ≤ bound := by
   let μ : PMF (Fin M → α) := PMF.pi (fun _ : Fin M ↦ P)
   let errE : (Fin M → α) → ℝ≥0∞ := fun enc ↦
     (M : ℝ≥0∞)⁻¹ * ∑ m : Fin M, ∑' y : β, W (enc m) y * (1 - stochDecoderProb q enc m y)
@@ -739,12 +765,50 @@ private lemma exists_code_rcu_s_raw {α β : Type*} {M : ℕ} (hM : 0 < M) (P : 
       _ = bound := by
           simp [Finset.sum_const, nsmul_eq_mul, ← mul_assoc,
             ENNReal.inv_mul_cancel (Nat.cast_ne_zero.mpr hM.ne') (ENNReal.natCast_ne_top M)]
-  obtain ⟨enc, henc⟩ := exists_of_tsum_pmf_le μ errE havg hbound_top
-  refine ⟨enc, ?_⟩
+  have hens : ensembleStochErrorProb hM P W q ≤ bound.toReal := by
+    rw [ensembleStochErrorProb_def]
+    have havg' : (∑' enc : Fin M → α, μ enc * ENNReal.ofReal (stochErrorProb W q hM enc)) ≤
+        bound := by
+      have hpt_err : ∀ enc : Fin M → α,
+          ENNReal.ofReal (stochErrorProb W q hM enc) = errE enc := fun enc ↦ by
+        have herr_le : errE enc ≤ 1 := by
+          calc errE enc
+              ≤ (M : ℝ≥0∞)⁻¹ * ∑ _m : Fin M, (1 : ℝ≥0∞) := by
+                refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun m _ ↦ ?_) zero_le
+                exact (tsum_le_tsum fun y ↦ mul_le_of_le_one_right zero_le tsub_le_self).trans_eq
+                  (W (enc m)).tsum_coe
+            _ = 1 := by
+                simp [ENNReal.inv_mul_cancel (Nat.cast_ne_zero.mpr hM.ne')
+                  (ENNReal.natCast_ne_top M)]
+        rw [stochErrorProb_eq_tsum W q hM enc,
+          ENNReal.ofReal_toReal (ne_top_of_le_ne_top ENNReal.one_ne_top herr_le)]
+      simpa [μ, hpt_err] using havg
+    exact ENNReal.toReal_mono hbound_top havg'
+  obtain ⟨enc, henc_mem, henc⟩ := exists_mem_support_of_tsum_pmf_le μ errE havg hbound_top
+  have hsupp : ∀ m : Fin M, enc m ∈ P.support := fun m ↦ by
+    have hpi : μ enc ≠ 0 := (PMF.mem_support_iff μ enc).mp henc_mem
+    have hm : P (enc m) ≠ 0 := by
+      intro h0
+      apply hpi
+      rw [PMF.pi_apply]
+      exact Finset.prod_eq_zero (Finset.mem_univ m) h0
+    exact (PMF.mem_support_iff P (enc m)).mpr hm
+  refine ⟨hens, enc, hsupp, ?_⟩
   rw [stochErrorProb_eq_tsum W q hM enc]
   exact ENNReal.toReal_mono hbound_top henc
 
-/-- Random-coding union bound (`\eqref{eq:rcu_s}`) for mismatched stochastic decoding with exponent
+private lemma exists_code_rcu_s_raw {α β : Type*} {M : ℕ} (hM : 0 < M) (P : PMF α)
+    (W : DiscreteChannel α β) (q : StochasticMetric α β) {s : ℝ} (hs0 : 0 < s) (hs1 : s ≤ 1) :
+    ∃ enc : Fin M → α,
+      stochErrorProb W q hM enc ≤
+        (∑' z : α × β, channelJointPMF P W z *
+          if q z.1 z.2 = 0 then 1 else
+            min 1 (((((M : ℝ≥0∞) - 1) / ENNReal.ofReal s) *
+              tiltedMismatchDenom P q s z.2) / (q z.1 z.2 : ℝ≥0∞) ^ s)).toReal :=
+  let ⟨_, enc, _, henc⟩ := exists_code_rcu_s_raw_ensemble hM P W q hs0 hs1
+  ⟨enc, henc⟩
+
+/-- Random-coding union bound (Eq. (25)) for mismatched stochastic decoding with exponent
 parameter `s ∈ (0, 1]`, assuming `q(x, y) ≠ 0` on the joint support `P(x) W(y | x) ≠ 0`. -/
 theorem exists_code_rcu_s {α β : Type*} {M : ℕ} (hM : 0 < M) (P : PMF α)
     (W : DiscreteChannel α β) (q : StochasticMetric α β) {s : ℝ} (hs0 : 0 < s) (hs1 : s ≤ 1)
@@ -760,17 +824,15 @@ theorem exists_code_rcu_s {α β : Type*} {M : ℕ} (hM : 0 < M) (P : PMF α)
   · simp [channelJointPMF_apply, hp]
   · simp [hq x y hp]
 
-/-- Unconditional one-shot `s`-tilted Feinstein bound (`\eqref{eq:feinstein_s}`) for arbitrary
-channels and decoding metrics (`0 < s ≤ 1`, `0 < δ`). -/
-theorem exists_code_feinstein_s {α β : Type*} {M : ℕ} (hM : 0 < M) (P : PMF α)
-    (W : DiscreteChannel α β) (q : StochasticMetric α β) {s : ℝ} (hs0 : 0 < s) (hs1 : s ≤ 1)
+private lemma rcu_bound_le_feinstein {α β : Type*} {M : ℕ} (hM : 0 < M) (P : PMF α)
+    (W : DiscreteChannel α β) (q : StochasticMetric α β) {s : ℝ} (hs0 : 0 < s)
     {δ : ℝ} (hδ : 0 < δ) :
-    ∃ enc : Fin M → α,
-      stochErrorProb W q hM enc ≤
-        probLe (channelJointPMF P W) (fun z ↦ tiltedMismatchInfoDensity P q s z.1 z.2)
-          (Real.log M - Real.log s - Real.log δ) + δ := by
-  obtain ⟨enc, henc⟩ := exists_code_rcu_s_raw hM P W q hs0 hs1
-  refine ⟨enc, henc.trans ?_⟩
+    (∑' z : α × β, channelJointPMF P W z *
+        if q z.1 z.2 = 0 then 1 else
+          min 1 (((((M : ℝ≥0∞) - 1) / ENNReal.ofReal s) *
+            tiltedMismatchDenom P q s z.2) / (q z.1 z.2 : ℝ≥0∞) ^ s)).toReal ≤
+      probLe (channelJointPMF P W) (fun z ↦ tiltedMismatchInfoDensity P q s z.1 z.2)
+        (Real.log M - Real.log s - Real.log δ) + δ := by
   let r : ℝ := Real.log M - Real.log s - Real.log δ
   let S : Set (α × β) := {z | tiltedMismatchInfoDensity P q s z.1 z.2 ≤ (r : EReal)}
   have hpt : ∀ z : α × β,
@@ -861,29 +923,95 @@ theorem exists_code_feinstein_s {α β : Type*} {M : ℕ} (hM : 0 < M) (P : PMF 
   rw [ENNReal.toReal_add (pmf_outer_ne_top _ S) ENNReal.ofReal_ne_top,
     ENNReal.toReal_ofReal hδ.le, probLe_def]
 
-/-- `n`-letter `s`-tilted Feinstein achievability bound (`\eqref{eq:feinstein_s}`) with
+/-- Ensemble-average and support-restricted one-shot `s`-tilted Feinstein bound. -/
+theorem exists_code_feinstein_s_ensemble {α β : Type*} {M : ℕ} (hM : 0 < M) (P : PMF α)
+    (W : DiscreteChannel α β) (q : StochasticMetric α β) {s : ℝ} (hs0 : 0 < s) (hs1 : s ≤ 1)
+    {δ : ℝ} (hδ : 0 < δ) :
+    let rhs : ℝ := probLe (channelJointPMF P W)
+      (fun z ↦ tiltedMismatchInfoDensity P q s z.1 z.2)
+      (Real.log M - Real.log s - Real.log δ) + δ
+    ensembleStochErrorProb hM P W q ≤ rhs ∧
+      ∃ enc : Fin M → α, (∀ m : Fin M, enc m ∈ P.support) ∧
+        stochErrorProb W q hM enc ≤ rhs := by
+  obtain ⟨hens, enc, hsupp, henc⟩ := exists_code_rcu_s_raw_ensemble hM P W q hs0 hs1
+  have hfein := rcu_bound_le_feinstein hM P W q hs0 hδ
+  exact ⟨hens.trans hfein, enc, hsupp, henc.trans hfein⟩
+
+/-- Unconditional one-shot `s`-tilted Feinstein bound (Eq. (27)) for arbitrary
+channels and decoding metrics (`0 < s ≤ 1`, `0 < δ`). -/
+theorem exists_code_feinstein_s {α β : Type*} {M : ℕ} (hM : 0 < M) (P : PMF α)
+    (W : DiscreteChannel α β) (q : StochasticMetric α β) {s : ℝ} (hs0 : 0 < s) (hs1 : s ≤ 1)
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∃ enc : Fin M → α,
+      stochErrorProb W q hM enc ≤
+        probLe (channelJointPMF P W) (fun z ↦ tiltedMismatchInfoDensity P q s z.1 z.2)
+          (Real.log M - Real.log s - Real.log δ) + δ :=
+  let ⟨_, enc, _, henc⟩ := exists_code_feinstein_s_ensemble hM P W q hs0 hs1 hδ
+  ⟨enc, henc⟩
+
+/-- `n`-letter `s`-tilted Feinstein ensemble and support-restricted achievability bound with
+`δ = exp(-n γ)`. -/
+theorem exists_code_feinstein_s_ensemble_seq {X Y : Type*} {n M : ℕ} (hn : 1 ≤ n) (hM : 0 < M)
+    (P : InputDistSeq X) (W : ChannelSeq X Y) (q : MetricSeq X Y)
+    {s : ℝ} (hs0 : 0 < s) (hs1 : s ≤ 1) {γ : ℝ} (_hγ : 0 < γ) :
+    let rhs : ℝ := probLe (channelJointPMF (P n) (W n)) (normTiltedMismatchDensity q P s n)
+      (codeRate n M - (n : ℝ)⁻¹ * Real.log s + γ) + Real.exp (-(n : ℝ) * γ)
+    ensembleStochErrorProb hM (P n) (W n) (q n) ≤ rhs ∧
+      ∃ C : StochasticCode X n M, (∀ m : Fin M, C.encoder m ∈ (P n).support) ∧
+        stochErrorProb (W n) (q n) hM C.encoder ≤ rhs := by
+  obtain ⟨hens, enc, hsupp, henc⟩ := exists_code_feinstein_s_ensemble hM (P n) (W n) (q n)
+    hs0 hs1 (Real.exp_pos (-(n : ℝ) * γ))
+  have hrhs_eq :
+      probLe (channelJointPMF (P n) (W n))
+          (fun z ↦ tiltedMismatchInfoDensity (P n) (q n) s z.1 z.2)
+          (Real.log M - Real.log s - Real.log (Real.exp (-(n : ℝ) * γ))) +
+        Real.exp (-(n : ℝ) * γ) =
+      probLe (channelJointPMF (P n) (W n)) (normTiltedMismatchDensity q P s n)
+        (codeRate n M - (n : ℝ)⁻¹ * Real.log s + γ) + Real.exp (-(n : ℝ) * γ) := by
+    congr 1
+    rw [probLe_def, probLe_def]
+    refine congrArg ENNReal.toReal (congrArg _ (Set.ext fun z ↦ ?_))
+    simp only [Set.mem_ofPred_eq, normTiltedMismatchDensity_def, inv_nat_mul_le_coe_iff hn]
+    have hn0 : (n : ℝ) ≠ 0 := (Nat.cast_pos.mpr hn).ne'
+    have hthr : (n : ℝ) * (codeRate n M - (n : ℝ)⁻¹ * Real.log s + γ) =
+        Real.log M - Real.log s - Real.log (Real.exp (-(n : ℝ) * γ)) := by
+      rw [codeRate_def, Real.log_exp]
+      field_simp
+      ring
+    rw [hthr]
+  exact ⟨hens.trans_eq hrhs_eq, ⟨enc⟩, hsupp, henc.trans_eq hrhs_eq⟩
+
+/-- `n`-letter `s`-tilted Feinstein achievability bound (Eq. (27)) with
 `δ = exp(-n γ)`. -/
 theorem exists_code_feinstein_s_seq {X Y : Type*} {n M : ℕ} (hn : 1 ≤ n) (hM : 0 < M)
     (P : InputDistSeq X) (W : ChannelSeq X Y) (q : MetricSeq X Y)
-    {s : ℝ} (hs0 : 0 < s) (hs1 : s ≤ 1) {γ : ℝ} (_hγ : 0 < γ) :
+    {s : ℝ} (hs0 : 0 < s) (hs1 : s ≤ 1) {γ : ℝ} (hγ : 0 < γ) :
     ∃ C : StochasticCode X n M,
       stochErrorProb (W n) (q n) hM C.encoder ≤
         probLe (channelJointPMF (P n) (W n)) (normTiltedMismatchDensity q P s n)
-          (codeRate n M - (n : ℝ)⁻¹ * Real.log s + γ) + Real.exp (-(n : ℝ) * γ) := by
-  obtain ⟨enc, henc⟩ := exists_code_feinstein_s hM (P n) (W n) (q n) hs0 hs1
-    (Real.exp_pos (-(n : ℝ) * γ))
-  refine ⟨⟨enc⟩, henc.trans_eq ?_⟩
-  congr 1
-  rw [probLe_def, probLe_def]
-  refine congrArg ENNReal.toReal (congrArg _ (Set.ext fun z ↦ ?_))
-  simp only [Set.mem_ofPred_eq, normTiltedMismatchDensity_def, inv_nat_mul_le_coe_iff hn]
-  have hn0 : (n : ℝ) ≠ 0 := (Nat.cast_pos.mpr hn).ne'
-  have hthr : (n : ℝ) * (codeRate n M - (n : ℝ)⁻¹ * Real.log s + γ) =
-      Real.log M - Real.log s - Real.log (Real.exp (-(n : ℝ) * γ)) := by
-    rw [codeRate_def, Real.log_exp]
-    field_simp
-    ring
-  rw [hthr]
+          (codeRate n M - (n : ℝ)⁻¹ * Real.log s + γ) + Real.exp (-(n : ℝ) * γ) :=
+  let ⟨_, C, _, hC⟩ := exists_code_feinstein_s_ensemble_seq hn hM P W q hs0 hs1 hγ
+  ⟨C, hC⟩
+
+/-- Ensemble-average and support-restricted Feinstein random-coding bound at `s = 1`. -/
+theorem exists_code_pe_achiev_ensemble {X Y : Type*} {n M : ℕ} (hn : 1 ≤ n) (hM : 0 < M)
+    (P : InputDistSeq X) (W : ChannelSeq X Y) (q : MetricSeq X Y) {γ : ℝ} (hγ : 0 < γ) :
+    let rhs : ℝ := probLe (channelJointPMF (P n) (W n)) (normMismatchDensity q P n)
+      (codeRate n M + γ) + Real.exp (-(n : ℝ) * γ)
+    ensembleStochErrorProb hM (P n) (W n) (q n) ≤ rhs ∧
+      ∃ C : StochasticCode X n M, (∀ m : Fin M, C.encoder m ∈ (P n).support) ∧
+        stochErrorProb (W n) (q n) hM C.encoder ≤ rhs := by
+  obtain ⟨hens, C, hsupp, hC⟩ := exists_code_feinstein_s_ensemble_seq hn hM P W q zero_lt_one
+    le_rfl hγ
+  have hnorm : normTiltedMismatchDensity q P 1 n = normMismatchDensity q P n :=
+    funext fun z ↦ normTiltedMismatchDensity_one q P n z
+  have hrhs_eq :
+      probLe (channelJointPMF (P n) (W n)) (normTiltedMismatchDensity q P 1 n)
+          (codeRate n M - (n : ℝ)⁻¹ * Real.log 1 + γ) + Real.exp (-(n : ℝ) * γ) =
+        probLe (channelJointPMF (P n) (W n)) (normMismatchDensity q P n)
+          (codeRate n M + γ) + Real.exp (-(n : ℝ) * γ) := by
+    rw [hnorm, Real.log_one, mul_zero, sub_zero]
+  exact ⟨hens.trans_eq hrhs_eq, C, hsupp, hC.trans_eq hrhs_eq⟩
 
 /-- Feinstein-type random-coding achievability bound for mismatched stochastic decoding. -/
 theorem exists_code_pe_achiev {X Y : Type*} {n M : ℕ} (hn : 1 ≤ n) (hM : 0 < M)
@@ -891,12 +1019,9 @@ theorem exists_code_pe_achiev {X Y : Type*} {n M : ℕ} (hn : 1 ≤ n) (hM : 0 <
     ∃ C : StochasticCode X n M,
       stochErrorProb (W n) (q n) hM C.encoder ≤
         probLe (channelJointPMF (P n) (W n)) (normMismatchDensity q P n)
-          (codeRate n M + γ) + Real.exp (-(n : ℝ) * γ) := by
-  obtain ⟨C, hC⟩ := exists_code_feinstein_s_seq hn hM P W q zero_lt_one le_rfl hγ
-  refine ⟨C, hC.trans_eq ?_⟩
-  have hnorm : normTiltedMismatchDensity q P 1 n = normMismatchDensity q P n :=
-    funext fun z ↦ normTiltedMismatchDensity_one q P n z
-  rw [hnorm, Real.log_one, mul_zero, sub_zero]
+          (codeRate n M + γ) + Real.exp (-(n : ℝ) * γ) :=
+  let ⟨_, C, _, hC⟩ := exists_code_pe_achiev_ensemble hn hM P W q hγ
+  ⟨C, hC⟩
 
 end TiltedMismatchAchievability
 

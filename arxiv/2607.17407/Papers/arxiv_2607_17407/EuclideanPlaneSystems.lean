@@ -22,8 +22,8 @@ with mechanical Hamiltonian `H = (1 / 2)(p_x^2 + p_y^2) + V(x, y)`:
 1. **Degree 0 (`T_0`)**: closedness of `\flat T_0`, vanishing of `R_{T_0}`, and fouling
    characterization `\partial_x B_0 - \partial_y A_0 = 0`.
 2. **Degree 1 (`T_0 + T_1`)**: obstruction table `R_{T_1}`, constancy of
-   `(A_1, B_1, C_1)`, closedness condition `d(\flat(i_{dV} T_1)) = 0` (`\label{condT1}` and
-   `\label{dVT1}`), coordinate map `Ψ_{T_0} + Ψ_{T_1}`, and `isFoulingMap_plane_deg1_iff`.
+   `(A_1, B_1, C_1)`, closedness condition `d(\flat(i_{dV} T_1)) = 0` (Eq. (5.5) and
+   Eq. (5.19)), coordinate map `Ψ_{T_0} + Ψ_{T_1}`, and `isFoulingMap_plane_deg1_iff`.
 3. **Degree 2 (`T_0 + T_1 + T_2`)**: obstruction table `R_{T_2}`,
    constancy of `(A_2, B_2, C_2, D_2)`, algebraic system `i_{dV} T_2 = 0`,
    and `isFoulingMap_plane_deg2_iff`.
@@ -158,7 +158,7 @@ theorem foulingObstruction_plane_ofVectorField_eq_zero_iff (A₀ B₀ : C^∞⟮
   rw [foulingObstruction_ofVectorField, neg_eq_zero,
     vectorObstruction_eq_zero_iff_isClosed_flat, isClosed_flatVectorField_plane_iff]
 
-/-- Degree-0 fouling characterization on `E^2` (`\label{condT0}`, lines 981–983). -/
+/-- Degree-0 fouling characterization on `E^2` (Eq. (5.2), lines 981–983). -/
 theorem isFoulingMap_plane_deg0_iff (V A₀ B₀ : C^∞⟮I₂, E²; ℝ⟯) :
     IsFoulingMap (mechanicalHamiltonian euclideanMetric2 V)
         (bundleMapOfTensor euclideanMetric2 (ofVectorField (A₀ • vecX + B₀ • vecY))) ↔
@@ -930,7 +930,7 @@ theorem foulingObstruction_planeSymmTensor1_eq_contractFirst_planeSymmTensor3_if
     · exact (hL.2.2.2.2.2.2.2).trans h6
 
 /-- Compatibility relations `\partial_y A₁ = \partial_x B₁` and `\partial_x C₁ = \partial_y B₁`
-implied by `\label{T1T3}` (`ReebCosy.tex`, line 1191). -/
+implied by Eq. (5.18) (`ReebCosy.tex`, line 1191). -/
 theorem partialY_partialX_compat_of_T1T3 {V A₁ B₁ C₁ : C^∞⟮I₂, E²; ℝ⟯} {b₃ c₃ d₃ : ℝ}
     (h2 : (2 : ℝ) • partialX B₁ - partialY A₁ = b₃ • partialX V + c₃ • partialY V)
     (h3 : partialY A₁ = b₃ • partialX V + c₃ • partialY V)

@@ -70,7 +70,7 @@ set $F(x) = f(x)^p$ and $G(x) = g(x)^q$, and study:
     `holderDeficit`, `holderDeficit_eq_log_sub`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_23255
 
@@ -85,6 +85,7 @@ variable {α : Type*}
 
 /-- Pointwise exponential interpolation density $(f(x)^p)^{1-\theta} (g(x)^q)^\theta$ between
 $F = f^p$ and $G = g^q$ at parameter $\theta \in \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def holderInterpDensity (f g : α → ℝ) (p q θ : ℝ) (x : α) : ℝ :=
   (f x ^ p) ^ (1 - θ) * (g x ^ q) ^ θ
 
@@ -98,6 +99,7 @@ theorem holderInterpDensity_apply (f g : α → ℝ) (p q θ : ℝ) (x : α) :
   rfl
 
 /-- Pointwise logarithmic density ratio $\log(g(x)^q) - \log(f(x)^p)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def holderLogRatio (f g : α → ℝ) (p q : ℝ) (x : α) : ℝ :=
   Real.log (g x ^ q) - Real.log (f x ^ p)
 
@@ -211,6 +213,7 @@ variable {α : Type*} [MeasurableSpace α]
 
 /-- Partition function $Z(\theta) = \int (f(x)^p)^{1-\theta} (g(x)^q)^\theta\,d\mu(x)$ along the
 exponential interpolation path. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def holderPartitionZ (μ : Measure α) (f g : α → ℝ) (p q θ : ℝ) : ℝ :=
   ∫ x, holderInterpDensity f g p q θ x ∂μ
 
@@ -225,7 +228,9 @@ theorem holderPartitionZ_apply (μ : Measure α) (f g : α → ℝ) (p q θ : �
 
 /-- Normalized exponential-interpolation measure
 $d\mu_\theta(x) = Z(\theta)^{-1} (f(x)^p)^{1-\theta} (g(x)^q)^\theta\,d\mu(x)$. -/
-noncomputable def holderInterpMeasure (μ : Measure α) (f g : α → ℝ) (p q θ : ℝ) : Measure α :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def holderInterpMeasure (μ : Measure α) (f g : α → ℝ) (p q θ : ℝ) :
+    Measure α :=
   μ.withDensity (fun x ↦
     ENNReal.ofReal (holderInterpDensity f g p q θ x / holderPartitionZ μ f g p q θ))
 
@@ -245,6 +250,7 @@ theorem holderInterpMeasure_apply (μ : Measure α) (f g : α → ℝ) (p q θ :
 
 /-- Logarithmic Hölder deficit
 $\log\bigl(((\int f^p\,d\mu)^{1/p} (\int g^q\,d\mu)^{1/q}) / \int f g\,d\mu\bigr)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def holderDeficit (μ : Measure α) (f g : α → ℝ) (p q : ℝ) : ℝ :=
   Real.log (((∫ x, f x ^ p ∂μ) ^ (1 / p) * (∫ x, g x ^ q ∂μ) ^ (1 / q)) / ∫ x, f x * g x ∂μ)
 

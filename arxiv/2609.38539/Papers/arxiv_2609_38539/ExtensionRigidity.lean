@@ -39,7 +39,7 @@ Cites `ucp.tex` (`arXiv:2609.38539v1`):
   `eq_scalarStarAlgHom_of_extends_reducedMap`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -363,9 +363,10 @@ private lemma scalarStarAlgHom_blockThree_decomp {r : ℕ} (A : Type*) [CStarAlg
   have h := congrArg (blockThreeEquiv r A) hraw
   rwa [(blockThreeEquiv r A).apply_symm_apply] at h
 
-/-- **Scalar-matrix multiplicative-domain rigidity** (`\label{lem:2-3}`, first conclusion): for any
-UCP extension `Ψ : M_{3r}(A) →CP M_{3r}(B)` of `reducedMap S φ`, the entire scalar matrix algebra
-$M_{3r}(\mathbb{C}) \otimes 1_A$ is contained in the multiplicative domain of `Ψ`. -/
+/-- **Scalar-matrix multiplicative-domain rigidity** (Lemma 2.3, `ucp.tex:547-579`, first
+conclusion): for any UCP extension `Ψ : M_{3r}(A) →CP M_{3r}(B)` of `reducedMap S φ`, the entire
+scalar matrix algebra $M_{3r}(\mathbb{C}) \otimes 1_A$ is contained in the multiplicative domain of
+`Ψ`. -/
 theorem scalarStarAlgHom_mem_cstarMultiplicativeDomain_of_extends_reducedMap
     {A B : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
@@ -383,9 +384,10 @@ theorem scalarStarAlgHom_mem_cstarMultiplicativeDomain_of_extends_reducedMap
     (Ψ.cstarMultiplicativeDomain hΨ.1).toSubmodule.sum_mem fun j _ ↦
       (singleBlock_mem_md_and_map S hφ1 hΨ i j ((blockThreeEquiv r ℂ).symm z i j)).1
 
-/-- **Scalar-matrix multiplicative-domain rigidity** (`\label{lem:2-3}`, second conclusion): for
-any UCP extension `Ψ : M_{3r}(A) →CP M_{3r}(B)` of `reducedMap S φ`, `Ψ` acts as the identity on
-scalar matrices: $\Psi(z \otimes 1_A) = z \otimes 1_B$ for every $z \in M_{3r}(\mathbb{C})$. -/
+/-- **Scalar-matrix multiplicative-domain rigidity** (Lemma 2.3, `ucp.tex:547-579`, second
+conclusion): for any UCP extension `Ψ : M_{3r}(A) →CP M_{3r}(B)` of `reducedMap S φ`, `Ψ` acts as
+the identity on scalar matrices: $\Psi(z \otimes 1_A) = z \otimes 1_B$ for every
+$z \in M_{3r}(\mathbb{C})$. -/
 theorem eq_scalarStarAlgHom_of_extends_reducedMap
     {A B : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]

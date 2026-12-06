@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Duncan Adamson, Paul G Spirakis,
-   "Exploration of Always $S$-Connected Temporal Graphs", arXiv:2602.19657,
+   "Exploration of Always $S$-Connected Temporal Graphs", arXiv:2602.19657v1,
    https://arxiv.org/abs/2602.19657. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Exploration via Strict `(r, b)`-Divisions (Section 4)
 
 This module formalizes Section 4 (`main.tex:381-412`) of *"Exploration of Always $S$-Connected
-Temporal Graphs"* (`arXiv:2602.19657`):
+Temporal Graphs"* (`arXiv:2602.19657v1`):
 
 * `regionBoundary`, `RBDivision`, and `RBDivision.IsStrict` — `(r, b)`-divisions and strict
   `(r, b)`-divisions (`main.tex:383-391`).
@@ -53,7 +53,8 @@ variable {V : Type u}
 
 /-- The boundary of a region `R ⊆ V` inside a separator `S ⊆ V` with respect to a graph `G`:
 the vertices in `S` adjacent in `G` to at least one vertex of `R` (`main.tex:387`). -/
-noncomputable def regionBoundary (G : SimpleGraph V) (S R : Finset V) : Finset V :=
+@[nolint defsWithUnderscore] noncomputable def regionBoundary
+    (G : SimpleGraph V) (S R : Finset V) : Finset V :=
   let _ := Classical.decRel G.Adj
   S.filter fun s ↦ ∃ v ∈ R, G.Adj v s
 
@@ -101,6 +102,7 @@ structure RBDivision (G : SimpleGraph V) (r b : ℕ) where
   /-- No edge connects vertices in distinct regions. -/
   no_cross_edges : ∀ R₁ ∈ regions, ∀ R₂ ∈ regions, R₁ ≠ R₂ →
     ∀ u ∈ R₁, ∀ v ∈ R₂, ¬ G.Adj u v
+attribute [nolint defsWithUnderscore] RBDivision.sep RBDivision.regions
 
 namespace RBDivision
 
@@ -118,8 +120,8 @@ theorem adj_mem_union_boundary [DecidableEq V] {G : SimpleGraph V} {r b : ℕ} (
 
 /-- An `(r, b)`-division of `G₂` restricts directly to an `(r, b)`-division of any subgraph
 `G₁ ≤ G₂`. -/
-def ofLe {G₁ G₂ : SimpleGraph V} (hle : G₁ ≤ G₂) {r b : ℕ} (D : RBDivision G₂ r b) :
-    RBDivision G₁ r b where
+@[nolint defsWithUnderscore] def ofLe {G₁ G₂ : SimpleGraph V} (hle : G₁ ≤ G₂) {r b : ℕ}
+    (D : RBDivision G₂ r b) : RBDivision G₁ r b where
   sep := D.sep
   regions := D.regions
   disjoint_sep := D.disjoint_sep
@@ -133,19 +135,18 @@ def ofLe {G₁ G₂ : SimpleGraph V} (hle : G₁ ≤ G₂) {r b : ℕ} (D : RBDi
 
 @[simp]
 theorem ofLe_sep {G₁ G₂ : SimpleGraph V} (hle : G₁ ≤ G₂) {r b : ℕ} (D : RBDivision G₂ r b) :
-    (D.ofLe hle).sep = D.sep := by
-  unfold ofLe; rfl
+    (D.ofLe hle).sep = D.sep := by unfold ofLe; exact (rfl : D.sep = D.sep)
 
 @[simp]
 theorem ofLe_regions {G₁ G₂ : SimpleGraph V} (hle : G₁ ≤ G₂) {r b : ℕ} (D : RBDivision G₂ r b) :
-    (D.ofLe hle).regions = D.regions := by
-  unfold ofLe; rfl
+    (D.ofLe hle).regions = D.regions := by unfold ofLe; exact (rfl : D.regions = D.regions)
 
 /-- Strictness of an `(r, b)`-division with constant `c`: the number of regions is at most
 `c * n / r`, and the separator size is at most `c * (n / r) * b` (as implied when every separator
 vertex is a boundary vertex of some region, preventing degenerate `S = V` divisions; see
 `README.md`, Formalization Notes). -/
-def IsStrict [Fintype V] {G : SimpleGraph V} {r b : ℕ} (D : RBDivision G r b) (c : ℝ) : Prop :=
+@[nolint defsWithUnderscore] def IsStrict [Fintype V] {G : SimpleGraph V} {r b : ℕ}
+    (D : RBDivision G r b) (c : ℝ) : Prop :=
   (D.regions.card : ℝ) ≤ c * (Fintype.card V : ℝ) / (r : ℝ) ∧
   (D.sep.card : ℝ) ≤ c * (Fintype.card V : ℝ) / (r : ℝ) * (b : ℝ)
 
@@ -153,11 +154,44 @@ def IsStrict [Fintype V] {G : SimpleGraph V} {r b : ℕ} (D : RBDivision G r b) 
 theorem isStrict_iff [Fintype V] {G : SimpleGraph V} {r b : ℕ} (D : RBDivision G r b) (c : ℝ) :
     D.IsStrict c ↔
       (D.regions.card : ℝ) ≤ c * (Fintype.card V : ℝ) / (r : ℝ) ∧
-      (D.sep.card : ℝ) ≤ c * (Fintype.card V : ℝ) / (r : ℝ) * (b : ℝ) := Iff.rfl
+      (D.sep.card : ℝ) ≤ c * (Fintype.card V : ℝ) / (r : ℝ) * (b : ℝ) := by rfl
 
 /-- Strictness is preserved under subgraph restriction. -/
 theorem IsStrict.ofLe [Fintype V] {G₁ G₂ : SimpleGraph V} (hle : G₁ ≤ G₂) {r b : ℕ}
     {D : RBDivision G₂ r b} {c : ℝ} (h : D.IsStrict c) : (D.ofLe hle).IsStrict c := h
+
+/-- Whenever every separator vertex is a boundary vertex of some region, the region-count bound
+`|regions| ≤ c * n / r` automatically implies the separator-size bound `|sep| ≤ c * (n / r) * b`
+(`main.tex:383-391`). -/
+theorem sep_card_le_of_subset_biUnion_boundary [Fintype V] {G : SimpleGraph V}
+    {r b : ℕ} (D : RBDivision G r b) {c : ℝ}
+    (hreg : (D.regions.card : ℝ) ≤ c * (Fintype.card V : ℝ) / (r : ℝ))
+    (hbdry : ∀ s ∈ D.sep, ∃ R ∈ D.regions, s ∈ regionBoundary G D.sep R) :
+    (D.sep.card : ℝ) ≤ c * (Fintype.card V : ℝ) / (r : ℝ) * (b : ℝ) := by
+  classical
+  exact (show (D.sep.card : ℝ) ≤ (D.regions.card : ℝ) * (b : ℝ) from by
+    exact_mod_cast (Finset.card_le_card fun s hs ↦ Finset.mem_biUnion.mpr (hbdry s hs)).trans
+      (Finset.card_biUnion_le.trans
+        ((Finset.sum_le_sum fun R hR ↦ D.card_boundary_le R hR).trans (by simp)))).trans
+    (mul_le_mul_of_nonneg_right hreg (Nat.cast_nonneg b))
+
+/-- Without the separator-size bound in `IsStrict`, every finite graph admits the degenerate
+`(r, b)`-division `sep = Finset.univ`, `regions = ∅` with `|regions| = 0 ≤ c * n / r`. -/
+@[nolint defsWithUnderscore] def degenerateUniv [Fintype V] (G : SimpleGraph V) (r b : ℕ) :
+    RBDivision G r b where
+  sep := Finset.univ
+  regions := ∅
+  disjoint_sep := by simp
+  pairwise_disjoint := by simp
+  cover := fun v hv ↦ absurd (Finset.mem_univ v) hv
+  card_region_le := by simp
+  card_boundary_le := by simp
+  no_cross_edges := by simp
+
+@[simp]
+theorem degenerateUniv_regions [Fintype V] (G : SimpleGraph V) (r b : ℕ) :
+    (degenerateUniv G r b).regions = ∅ := by
+  unfold degenerateUniv; rfl
 
 end RBDivision
 
@@ -1158,15 +1192,10 @@ theorem exploration_of_strictDivision_multi_agent (c : ℝ) (hc : 0 < c) :
   obtain ⟨C₀, hC₀_pos, hsharp⟩ := exploration_of_strictDivision_multi_agent_sharp.{u} c hc
   refine ⟨4 * C₀, by linarith, ?_⟩
   intro V _ T r b G D hn2 hr2 hb1 hconn hstrict hT
-  have hT_pos : 1 ≤ T := one_le_of_pos_le_natCast (by
+  have hT_pos : 1 ≤ T := by
     have hlog_pos : 0 < Real.log (r : ℝ) := Real.log_pos (by exact_mod_cast hr2)
-    have hΔ_nn : 0 ≤ G.avgDegree ^ ((3 : ℝ) / 2) := Real.rpow_nonneg G.avgDegree_nonneg _
-    have hn_pos : (0 : ℝ) < (Fintype.card V : ℝ) := Nat.cast_pos.mpr (by omega)
-    have hr_pos : (0 : ℝ) < (r : ℝ) := Nat.cast_pos.mpr (by omega)
-    have h1 : 0 ≤ (Fintype.card V : ℝ) * Real.sqrt (r : ℝ) * (b : ℝ) ^ 3 *
-        (G.avgDegree ^ ((3 : ℝ) / 2)) * (Real.log (r : ℝ) ^ ((3 : ℝ) / 2)) := by positivity
-    have h2 : 0 < (Fintype.card V : ℝ) ^ 2 / (r : ℝ) := by positivity
-    nlinarith) hT
+    have := G.avgDegree_nonneg
+    exact one_le_of_pos_le_natCast (by positivity) hT
   have hΔ1 : 1 ≤ G.avgDegree := hconn.one_le_avgDegree hT_pos hn2
   have hΔ_le : Real.sqrt G.avgDegree ≤ G.avgDegree ^ ((3 : ℝ) / 2) := by
     rw [Real.sqrt_eq_rpow]
@@ -1228,16 +1257,10 @@ theorem exploration_of_strictDivision_single_agent_sharp (c : ℝ) (hc : 0 < c) 
   refine ⟨3 * (C₀ + 2), by linarith, ?_⟩
   intro V _ T r b G D hn2 hr1 hb1 hconn hstrict hT
   set n := Fintype.card V
-  have hT_pos : 1 ≤ T := one_le_of_pos_le_natCast (by
+  have hT_pos : 1 ≤ T := by
     have hlogn : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast hn2)
-    have hn_rpos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-    have hr_rpos : (0 : ℝ) < (r : ℝ) := Nat.cast_pos.mpr (by omega)
-    have hb_rpos : (0 : ℝ) < (b : ℝ) := Nat.cast_pos.mpr (by omega)
-    have h1 : 0 ≤ (n : ℝ) * Real.sqrt (r : ℝ) * (b : ℝ) ^ 4 *
-        Real.sqrt G.avgDegree * Real.sqrt ((Nat.log 2 r + 1 : ℕ) : ℝ) * Real.log (n : ℝ) := by
-      have := G.avgDegree_nonneg; positivity
-    have h2 : 0 < (n : ℝ) ^ 2 * (b : ℝ) * Real.log (n : ℝ) / (r : ℝ) := by positivity
-    nlinarith) hT
+    have := G.avgDegree_nonneg
+    exact one_le_of_pos_le_natCast (by positivity) hT
   have hΔ1 : 1 ≤ G.avgDegree := hconn.one_le_avgDegree hT_pos hn2
   set Lreal : ℝ := C₀ * ((n : ℝ) * Real.sqrt (r : ℝ) * (b : ℝ) ^ 3 *
     Real.sqrt G.avgDegree * Real.sqrt ((Nat.log 2 r + 1 : ℕ) : ℝ) +
@@ -1327,19 +1350,11 @@ theorem exploration_of_strictDivision_single_agent (c : ℝ) (hc : 0 < c) :
   obtain ⟨C₀, hC₀_pos, hsharp⟩ := exploration_of_strictDivision_single_agent_sharp.{u} c hc
   refine ⟨4 * C₀, by linarith, ?_⟩
   intro V _ T r b G D hn2 hr2 hb1 hconn hstrict hT
-  have hT_pos : 1 ≤ T := one_le_of_pos_le_natCast (by
+  have hT_pos : 1 ≤ T := by
     have hlogr : 0 < Real.log (r : ℝ) := Real.log_pos (by exact_mod_cast hr2)
     have hlogn : 0 < Real.log (Fintype.card V : ℝ) := Real.log_pos (by exact_mod_cast hn2)
-    have hΔ_nn : 0 ≤ G.avgDegree ^ ((3 : ℝ) / 2) := Real.rpow_nonneg G.avgDegree_nonneg _
-    have hn_pos : (0 : ℝ) < (Fintype.card V : ℝ) := Nat.cast_pos.mpr (by omega)
-    have hr_pos : (0 : ℝ) < (r : ℝ) := Nat.cast_pos.mpr (by omega)
-    have hb_pos : (0 : ℝ) < (b : ℝ) := Nat.cast_pos.mpr (by omega)
-    have h1 : 0 ≤ (Fintype.card V : ℝ) * Real.sqrt (r : ℝ) * (b : ℝ) ^ 4 *
-        (G.avgDegree ^ ((3 : ℝ) / 2)) * (Real.log (r : ℝ) ^ ((3 : ℝ) / 2)) *
-        Real.log (Fintype.card V : ℝ) := by positivity
-    have h2 : 0 < (Fintype.card V : ℝ) ^ 2 * (b : ℝ) * Real.log (Fintype.card V : ℝ) / (r : ℝ) := by
-      positivity
-    nlinarith) hT
+    have := G.avgDegree_nonneg
+    exact one_le_of_pos_le_natCast (by positivity) hT
   have hΔ1 : 1 ≤ G.avgDegree := hconn.one_le_avgDegree hT_pos hn2
   have hΔ_le : Real.sqrt G.avgDegree ≤ G.avgDegree ^ ((3 : ℝ) / 2) := by
     rw [Real.sqrt_eq_rpow]
@@ -1407,17 +1422,11 @@ theorem exploration_of_strictDivision_single_agent_literal (c : ℝ) (hc : 0 < c
   refine ⟨5 * C₀, by linarith, ?_⟩
   intro V _ T r b G D hn2 hr2 hb1 hbal hconn hstrict hT
   set n := Fintype.card V
-  have hT_pos : 1 ≤ T := one_le_of_pos_le_natCast (by
+  have hT_pos : 1 ≤ T := by
     have hlogr : 0 < Real.log (r : ℝ) := Real.log_pos (by exact_mod_cast hr2)
     have hlogn : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast hn2)
-    have hΔ_nn : 0 ≤ G.avgDegree ^ ((3 : ℝ) / 2) := Real.rpow_nonneg G.avgDegree_nonneg _
-    have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-    have hr_pos : (0 : ℝ) < (r : ℝ) := Nat.cast_pos.mpr (by omega)
-    have h1 : 0 ≤ (n : ℝ) * Real.sqrt (r : ℝ) * (b : ℝ) ^ 4 *
-        (G.avgDegree ^ ((3 : ℝ) / 2)) * (Real.log (r : ℝ) ^ ((3 : ℝ) / 2)) *
-        Real.log (n : ℝ) := by positivity
-    have h2 : 0 < (n : ℝ) ^ 2 * Real.log (n : ℝ) / (r : ℝ) := by positivity
-    nlinarith) hT
+    have := G.avgDegree_nonneg
+    exact one_le_of_pos_le_natCast (by positivity) hT
   have hΔ1 : 1 ≤ G.avgDegree := hconn.one_le_avgDegree hT_pos hn2
   have hΔ32 : (1 : ℝ) ≤ G.avgDegree ^ ((3 : ℝ) / 2) := Real.one_le_rpow hΔ1 (by norm_num)
   have hlogr : (1 / 2 : ℝ) ≤ Real.log (r : ℝ) := by
@@ -1428,15 +1437,11 @@ theorem exploration_of_strictDivision_single_agent_literal (c : ℝ) (hc : 0 < c
   have hlogr32 : (1 / 4 : ℝ) ≤ Real.log (r : ℝ) ^ ((3 : ℝ) / 2) := by
     have h1 : ((1 / 2 : ℝ) ^ ((3 : ℝ) / 2)) ≤ Real.log (r : ℝ) ^ ((3 : ℝ) / 2) :=
       Real.rpow_le_rpow (by norm_num) hlogr (by norm_num)
-    have h2 : (1 / 4 : ℝ) ≤ (1 / 2 : ℝ) ^ ((3 : ℝ) / 2) := by
-      have hsq : ((1 / 4 : ℝ)) ^ 2 ≤ ((1 / 2 : ℝ) ^ ((3 : ℝ) / 2)) ^ 2 := by
-        rw [← Real.rpow_natCast ((1 / 2 : ℝ) ^ ((3 : ℝ) / 2)) 2, ← Real.rpow_mul (by norm_num)]
-        norm_num
-      by_contra hlt
-      push Not at hlt
-      have hnn : (0 : ℝ) ≤ (1 / 2 : ℝ) ^ ((3 : ℝ) / 2) := Real.rpow_nonneg (by norm_num) _
-      exact absurd (sq_lt_sq' (by linarith) hlt) (not_lt.mpr hsq)
-    exact h2.trans h1
+    have hsq : ((1 / 4 : ℝ)) ^ 2 ≤ ((1 / 2 : ℝ) ^ ((3 : ℝ) / 2)) ^ 2 := by
+      rw [← Real.rpow_natCast ((1 / 2 : ℝ) ^ ((3 : ℝ) / 2)) 2, ← Real.rpow_mul (by norm_num)]
+      norm_num
+    have hnn := Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) ((3 : ℝ) / 2)
+    exact le_trans (by by_contra hlt; push Not at hlt; nlinarith) h1
   have hr_pos : (0 : ℝ) < (r : ℝ) := Nat.cast_pos.mpr (by omega)
   have hr32 : (r : ℝ) ^ ((3 : ℝ) / 2) = (r : ℝ) * Real.sqrt (r : ℝ) := by
     rw [Real.sqrt_eq_rpow, ← Real.rpow_one_add' (le_of_lt hr_pos) (by norm_num)]

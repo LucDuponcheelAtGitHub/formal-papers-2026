@@ -45,21 +45,22 @@ Weighted-Sum Formulations* (`arXiv:2606.04709`).
 
 From `journal_paper.tex` (`arXiv:2606.04709`):
 
-- `\label{lem:critical_values}`: `RegulatoryNetwork.wgtReg_at_criticalPoint`,
+- Lemma 1 (`journal_paper.tex:724–740`): `RegulatoryNetwork.wgtReg_at_criticalPoint`,
   `RegulatoryNetwork.prodReg_eq_wgtReg_at_criticalPoint_iff`.
-- `\label{lem:limits}`: `RegulatoryNetwork.tendstoUniformlyOn_prodReg_nhdsGT_zero`,
+- Lemma 2 (`journal_paper.tex:742–782`): `RegulatoryNetwork.tendstoUniformlyOn_prodReg_nhdsGT_zero`,
   `RegulatoryNetwork.tendstoUniformlyOn_wgtReg_nhdsGT_zero`,
   `RegulatoryNetwork.tendsto_prodReg_of_tendsto_atTop`,
   `RegulatoryNetwork.tendsto_wgtReg_of_tendsto_atTop`,
   `RegulatoryNetwork.tendsto_prodReg_of_tendsto_atBot`,
   `RegulatoryNetwork.tendsto_wgtReg_of_tendsto_atBot`,
   `RegulatoryNetwork.non_joint_saturation_counterexample`.
-- `\label{def:bcw_model}`, `\label{eq:bcw_compact}`: `RegulatoryNetwork.bcwReg_eq_sigmoid_sub_log`,
+- Definition 2, Eq. (14) (`journal_paper.tex:799–819`):
+  `RegulatoryNetwork.bcwReg_eq_sigmoid_sub_log`,
   `RegulatoryNetwork.bcwReg_eq_one_div`, `RegulatoryNetwork.bcwReg_eq_exp_div`,
   `RegulatoryNetwork.bcwBias_of_inDegree_eq_one`,
   `RegulatoryNetwork.bcwReg_eq_wgtReg_of_inDegree_eq_one`,
   `RegulatoryNetwork.bcwReg_at_criticalPoint`.
-- `\label{prop:bias_canonicity}`, `\label{eq:bias_unique_cp}`:
+- Proposition 2, Eq. (15)–(16) (`journal_paper.tex:834–905`):
   `RegulatoryNetwork.shiftedWgtReg_eq_prodReg_at_criticalPoint_iff`,
   `RegulatoryNetwork.shiftedWgtVecField_canonicalEquilibrium_eq_zero_iff`,
   `RegulatoryNetwork.bcwBias_congr`.
@@ -69,7 +70,7 @@ From `journal_paper.tex` (`arXiv:2606.04709`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped BigOperators NNReal Topology

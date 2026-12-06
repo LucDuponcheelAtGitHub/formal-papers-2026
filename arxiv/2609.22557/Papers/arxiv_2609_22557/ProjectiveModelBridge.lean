@@ -1488,4 +1488,8 @@ theorem notMem_valueSemigroup_of_generators_ord_ge (P : Place k F) {S : Set F} {
 
 end LocalRingCriteria
 
+attribute [nolint defsWithUnderscore] chartEvalAlgHom genericProjMap projMorphismOfTuple
+  imageCurve toImageCurve imageCurveι instOverImageCurve placeChartEvalAlgHom chartSubalgebra
+  chartOpenOnImageCurve imageCurveFunctionFieldHom imageCurveFunctionFieldEquiv
+  twoChartModelIsoNormalization stalkSubalgebra nonSplitNodeSubalgebra
 end Papers.arxiv_2609_22557

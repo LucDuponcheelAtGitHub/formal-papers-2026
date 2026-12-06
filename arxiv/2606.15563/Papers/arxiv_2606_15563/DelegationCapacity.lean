@@ -18,7 +18,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Governed Delegation Channel, Single-Letter Capacity, and Quality Target
 
 Formalizes the single-node information-theoretic channel model and coding theorem of
-`arXiv:2606.15563v1` (Section 2, *Delegation capacity*):
+`arXiv:2606.15563v1` (Section 1, *Delegation capacity*):
 
 - **Governed delegation channel (Definition 1)**: `governedActionPMF` models a stationary
   symbolwise Bernoulli($q$) review action $A \sim \mathrm{Bern}(q)$ ($q \le B$),
@@ -79,7 +79,7 @@ the DAG cut-set bound live in `Papers.arxiv_2606_15563.SerialChannels`, `Delegat
 In `paper_complete.tex` (`arXiv:2606.15563v1`):
 - Definition 1 (lines 703–731): `governedActionPMF`, `governedNodeActionChannels`,
   `governedNodeChannel`, `unreviewedCrossover`, `reviewedCrossover`.
-- `\label{eq:single_letter}` (lines 755–784): `delegationRate`, `delegationCapacity`,
+- Eq. (13) (lines 755–784): `delegationRate`, `delegationCapacity`,
   `infoCapacity_governedNodeChannel`, `delegationRate_le_delegationCapacity`,
   `unloggedNodeChannel`, `unloggedNodeChannel_eq_binarySymmetricChannel`,
   `infoCapacity_unloggedNodeChannel_le`, `infoCapacity_unloggedNodeChannel_eq`.

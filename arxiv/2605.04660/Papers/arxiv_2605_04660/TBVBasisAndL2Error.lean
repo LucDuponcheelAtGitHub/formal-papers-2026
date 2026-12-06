@@ -53,15 +53,15 @@ scheme for hydrodynamics with an accurate 2D nodal solver*
 ## Source correspondence
 
 - `main.tex`:
-  - Section 6.1 (`\label{chap:Lag:LMCV:limiter}`, lines 1811–1820, 1864–1866);
-  - Section 7 (`\label{chap:Lag:Test}`, lines 1915–1927).
+  - Section 6.1 (lines 1811–1820, 1864–1866);
+  - Section 7 (lines 1915–1927).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -89,7 +89,7 @@ def edgeJumpAvg (φ_i φ_j : EuclideanSpace ℝ (Fin 2) → ℝ)
 theorem edgeJumpAvg_def (φ_i φ_j : EuclideanSpace ℝ (Fin 2) → ℝ)
     (a b : EuclideanSpace ℝ (Fin 2)) :
     edgeJumpAvg φ_i φ_j a b =
-      ∫ s in (0 : ℝ)..1, (φ_i (a + s • (b - a)) - φ_j (a + s • (b - a))) := rfl
+      ∫ s in (0 : ℝ)..1, (φ_i (a + s • (b - a)) - φ_j (a + s • (b - a))) := by rfl
 @[simp, grind =] theorem edgeJumpAvg_self (φ : EuclideanSpace ℝ (Fin 2) → ℝ)
     (a b : EuclideanSpace ℝ (Fin 2)) : edgeJumpAvg φ φ a b = 0 := by simp [edgeJumpAvg_def]
 
@@ -179,7 +179,7 @@ def flowAlignedBasis (v : EuclideanSpace ℝ (Fin 2)) : Fin 2 → EuclideanSpace
 theorem flowAlignedBasis_def (v : EuclideanSpace ℝ (Fin 2)) :
     flowAlignedBasis v =
       if v = 0 then fun i ↦ EuclideanSpace.single i 1
-      else ![‖v‖⁻¹ • v, ‖v‖⁻¹ • WithLp.toLp 2 ![-v 1, v 0]] := rfl
+      else ![‖v‖⁻¹ • v, ‖v‖⁻¹ • WithLp.toLp 2 ![-v 1, v 0]] := by rfl
 theorem flowAlignedBasis_zero :
     flowAlignedBasis 0 = fun i : Fin 2 ↦ EuclideanSpace.single i (1 : ℝ) := by
   simp [flowAlignedBasis_def]
@@ -262,7 +262,7 @@ def discreteWeightedL2Error {ι : Type*} (s : Finset ι) (vol φ_avg φ_ref : ι
   Real.sqrt ((∑ i ∈ s, vol i * (φ_avg i - φ_ref i) ^ 2) / ∑ i ∈ s, vol i)
 theorem discreteWeightedL2Error_def {ι : Type*} (s : Finset ι) (vol φ_avg φ_ref : ι → ℝ) :
     discreteWeightedL2Error s vol φ_avg φ_ref =
-      Real.sqrt ((∑ i ∈ s, vol i * (φ_avg i - φ_ref i) ^ 2) / ∑ i ∈ s, vol i) := rfl
+      Real.sqrt ((∑ i ∈ s, vol i * (φ_avg i - φ_ref i) ^ 2) / ∑ i ∈ s, vol i) := by rfl
 
 /-- Nonnegativity of `discreteWeightedL2Error`. -/
 theorem discreteWeightedL2Error_nonneg {ι : Type*} (s : Finset ι) (vol φ_avg φ_ref : ι → ℝ) :

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,20 +13,20 @@ module
 public import Papers.arxiv_2604_11031.KineticNetworkScalarInput
 
 /-!
-# Kinetic Transport Networks: Literal Scalar `V`-Input Corollary 5.2 & Worked Examples
+# Kinetic Transport Networks: Literal Scalar `V`-Input Corollary 5.1 & Worked Examples
 
 This module establishes the literal velocity-space disturbance input
 (`U = VelocitySpace vmin vmax`, `u(t) := u(t, ·) ∈ V`, `K = networkScalarInputK vmin vmax M
-hrow`) versions of repaired Corollary 5.2 (`\label{Result2}`) and worked Examples 5.1 & 5.2 in
+hrow`) versions of repaired Corollary 5.1 and worked Examples 5.1 & 5.2 in
 Section 5 of `arXiv:2604.11031v1` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
-1. **Repaired Corollary 5.2 for literal `V`-inputs**:
+1. **Repaired Corollary 5.1 for literal `V`-inputs**:
    - `networkScalar_iss_estimate_of_hasGrowthBound`: unconditional explicit ISS gain estimate
      with gain `rowSumL1Norm M * (max vmax 1 / (1 - C)) * checkCp N a 1 p` (matching the exact
      operator norm `‖networkScalarInputK vmin vmax M hrow‖ ≤ rowSumL1Norm M` rather than the
-     refuted `(5.27)` bound `‖K‖ ≤ colNormSup M`).
-   - `networkScalar_iss_of_mass_conservation`: bundled Corollary 5.2 across all `p ∈ [1, ∞]`
+     refuted `(5.19)` bound `‖K‖ ≤ colNormSup M`).
+   - `networkScalar_iss_of_mass_conservation`: bundled Corollary 5.1 across all `p ∈ [1, ∞]`
      and $L^\infty$ specialization.
 2. **Literal `V`-input worked Examples 5.1 & 5.2**:
    - `example51_scalar_isExpLpISS`: Dirac delay small-gain ISS on `u ∈ L^p(ℝ₊; V)`.
@@ -36,27 +36,27 @@ Section 5 of `arXiv:2604.11031v1` under standard Lean axioms (`propext`, `Classi
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.11031».networkScalar_iss_estimate_of_hasGrowthBound`
-* `Papers.«arxiv-2604.11031».networkScalar_iss_of_mass_conservation`
-* `Papers.«arxiv-2604.11031».example51_scalar_isExpLpISS`
-* `Papers.«arxiv-2604.11031».example52_scalar_isExpLpISS`
-* `Papers.«arxiv-2604.11031».example52_scalar_iss_estimate`
+* `Papers.arxiv_2604_11031.networkScalar_iss_estimate_of_hasGrowthBound`
+* `Papers.arxiv_2604_11031.networkScalar_iss_of_mass_conservation`
+* `Papers.arxiv_2604_11031.example51_scalar_isExpLpISS`
+* `Papers.arxiv_2604_11031.example52_scalar_isExpLpISS`
+* `Papers.arxiv_2604_11031.example52_scalar_iss_estimate`
 
 ## Source correspondence
 
-* `Yassine_ISS.tex`, Section 5 (`\label{Result2}`, lines
+* `Yassine_ISS.tex`, Section 5 (Corollary 5.1, lines
   1124–1202, Examples 5.1 & 5.2).
 
 ## Formalization notes
 
-* On `U = V`, `(5.27)` claims `‖K‖ ≤ ‖M‖`, which fails for row-heavy matrices (`colNormSup M <
-  rowSumL1Norm M = ‖K‖` in `exists_networkScalarInputK_norm_gt_colNormSup`), and `(5.25)` relies on
+* On `U = V`, `(5.19)` claims `‖K‖ ≤ ‖M‖`, which fails for row-heavy matrices (`colNormSup M <
+  rowSumL1Norm M = ‖K‖` in `exists_networkScalarInputK_norm_gt_colNormSup`), and `(5.17)` relies on
   Appendix Lemma A.1's unachievable `c`. `networkScalar_iss_of_mass_conservation` states the exact
   repaired gain `rowSumL1Norm M * (max vmax 1 / (1 - C))` derived unconditionally from the
   large-`λ` Dirichlet resolvent decay.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -65,7 +65,7 @@ open scoped ENNReal NNReal Papers.arxiv_2604_11031
 
 namespace Papers.arxiv_2604_11031
 
-/-! ### 1. Repaired Corollary 5.2 (`\label{Result2}`) for Literal `V`-Valued Inputs -/
+/-! ### 1. Repaired Corollary 5.1 for Literal `V`-Valued Inputs -/
 
 section ScalarCorollary52
 
@@ -113,7 +113,10 @@ theorem networkScalar_iss_estimate_of_hasGrowthBound {J : Type*} {l r : J → �
   have h := network_mildSolution_iss_estimate_of_hasGrowthBound hvmin hv hl hl_inf hl_bdd hr hr_bdd
     hcoeff hβ_bdd hη hη_pos hvar_bdd hM hM_pos hq_bounds hmass hC_lt ha hb
     (networkScalarInputK vmin vmax M hrow) p f₀ φ₀ u ht
-  refine ⟨h.1, h.2.trans ?_⟩
+  refine ⟨norm_networkScalarEdgeSolution_le hvmin hv hl hl_inf hl_bdd hr hr_bdd hcoeff hβ_bdd hη
+      hη_pos hvar_bdd hM hM_pos hrow p f₀ φ₀ (lp_memLpLoc u) t, ?_⟩
+  rw [networkScalarMildState_def]
+  refine h.2.trans ?_
   have hC_pos : 0 < 1 - max ((vmax / vmin) * varSup η r)
       (Real.exp (lSup l * max |γ₁| |γ₂| / vmin) * colNormSup M) := sub_pos.mpr hC_lt
   have hK_le := norm_networkScalarInputK_le vmin vmax M hrow
@@ -121,7 +124,7 @@ theorem networkScalar_iss_estimate_of_hasGrowthBound {J : Type*} {l r : J → �
     (checkCp_pos (lt_of_lt_of_le zero_lt_one hb.one_le) ha zero_lt_one).le
   gcongr
 
-/-- **Repaired Corollary 5.2 (`\label{Result2}`) for literal `V`-valued inputs**: under mass
+/-- **Repaired Corollary 5.1 for literal `V`-valued inputs**: under mass
 conservation, `HasRowSumL1Bound M`, and `C < 1`, we have:
 1. `‖P D_0‖ ≤ C < 1`,
 2. `gelfandRadius Λ < 1`,
@@ -293,7 +296,7 @@ theorem example52_scalar_isExpLpISS {J : Type*} {l r : J → ℝ} {vmin vmax : �
 
 /-- **Example 5.2 explicit ISS gain estimate for literal `V`-valued inputs**: when
 `colNormSup M < exp (-lSup l * γbar / vmin)` and `rSup r < vmin / vmax`, under `HasRowSumL1Bound M`
-repaired Corollary 5.2 yields explicit exponential decay and $L^p$/$L^\infty$ ISS estimates on
+repaired Corollary 5.1 yields explicit exponential decay and $L^p$/$L^\infty$ ISS estimates on
 `networkScalarMildState` and `networkScalarEdgeSolution` with gain constant `rowSumL1Norm M`. -/
 theorem example52_scalar_iss_estimate {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     (hvmin : 0 < vmin) (hv : vmin ≤ vmax)

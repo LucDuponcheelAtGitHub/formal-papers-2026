@@ -15,8 +15,8 @@ public import Papers.arxiv_2610_15006.Disintegration
 /-!
 # Probability Cooperad, Symmetric Group Action, Counit, and Coassociativity
 
-Formalizes Section 6 (`def:cooperad`, counit, and coassociativity) of Xuexing Lu, *DisCo Algebra:
-Why Disintegration and Combination Are Not Inverses* (`arXiv:2610.15006`, `Disco___1.tex`), under
+Formalizes Section 6 (Definition 6.1, counit, and coassociativity) of Xuexing Lu, *DisCo Algebra:
+Why Disintegration and Combination Are Not Inverses* (`arXiv:2610.15006v1`, `Disco___1.tex`), under
 standard Lean axioms:
 
 * Symmetric group action `permAct` on `ProbCube n`, coordinate permutation on partitions
@@ -35,7 +35,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* Definition `\label{def:cooperad}` (`Disco___1.tex:285-303`): `permAct`, `permAct_one`,
+* Definition 6.1 (`Disco___1.tex:285-303`): `permAct`, `permAct_one`,
   `permAct_mul`, `CoordPartition.permPartition`, `CoordPartition.relabelBlocks`,
   `CoordPartition.disintegrate`, `CoordPartition.disintegrate_permAct`,
   `CoordPartition.skeleton_relabelBlocks`.
@@ -81,11 +81,12 @@ private theorem measurable_pi_reindex {α : Type*} [MeasurableSpace α] {m₁ m�
     (f : Fin m₁ → Fin m₂) : Measurable (fun (v : Fin m₂ → α) r ↦ v (f r)) :=
   measurable_pi_iff.2 fun r ↦ measurable_pi_apply (f r)
 
-/-! ### Section 6: Symmetric group action and cooperad cocomposition (`def:cooperad`) -/
+/-! ### Section 6: Symmetric group action and cooperad cocomposition (Definition 6.1) -/
 
 section SymmetricGroupAction
 
-/-- Left symmetric group action `permAct g μ = (g⁻¹)_* μ` on `ProbCube n` (`def:cooperad`). -/
+/-- Left symmetric group action `permAct g μ = (g⁻¹)_* μ` on `ProbCube n` (Definition 6.1). -/
+@[nolint defsWithUnderscore]
 def permAct {n : ℕ} (g : Equiv.Perm (Fin n)) (μ : ProbCube n) : ProbCube n :=
   μ.map (fun u i ↦ u (g⁻¹ i))
 
@@ -124,6 +125,7 @@ namespace CoordPartition
 section PermPartition
 
 /-- Action of a coordinate permutation `g : Equiv.Perm (Fin n)` on a partition `P`. -/
+@[nolint defsWithUnderscore]
 def permPartition {n k : ℕ} (g : Equiv.Perm (Fin n)) (P : CoordPartition n k) :
     CoordPartition n k where
   blocks j := (P.blocks j).map g.toEmbedding
@@ -138,8 +140,7 @@ def permPartition {n k : ℕ} (g : Equiv.Perm (Fin n)) (P : CoordPartition n k) 
 @[simp]
 theorem permPartition_blocks {n k : ℕ} (g : Equiv.Perm (Fin n)) (P : CoordPartition n k)
     (j : Fin k) :
-    (P.permPartition g).blocks j = (P.blocks j).map g.toEmbedding := by
-  rfl
+    (P.permPartition g).blocks j = (P.blocks j).map g.toEmbedding := by rfl
 
 @[simp]
 theorem permPartition_blockSize {n k : ℕ} (g : Equiv.Perm (Fin n)) (P : CoordPartition n k)
@@ -149,6 +150,7 @@ theorem permPartition_blockSize {n k : ℕ} (g : Equiv.Perm (Fin n)) (P : CoordP
 
 /-- Canonical equivalence between the coordinate indices of block `j` in `P` and
 `P.permPartition g`. -/
+@[nolint defsWithUnderscore]
 def permBlockEquiv {n k : ℕ} (g : Equiv.Perm (Fin n)) (P : CoordPartition n k) (j : Fin k) :
     Fin (P.blockSize j) ≃ Fin ((P.permPartition g).blockSize j) :=
   P.blockMapEquiv j (P.permPartition g) j g g.injective
@@ -162,6 +164,7 @@ theorem permPartition_coordAt {n k : ℕ} (g : Equiv.Perm (Fin n)) (P : CoordPar
   P.coordAt_blockMapEquiv j (P.permPartition g) j g _ _ _ r
 
 /-- Induced permutation on `Fin (P.blockSize j)` coming from `g : Equiv.Perm (Fin n)`. -/
+@[nolint defsWithUnderscore]
 def permBlockPerm {n k : ℕ} (g : Equiv.Perm (Fin n)) (P : CoordPartition n k) (j : Fin k) :
     Equiv.Perm (Fin (P.blockSize j)) :=
   (P.permBlockEquiv g j).trans (Fin.castOrderIso (P.permPartition_blockSize g j)).toEquiv
@@ -179,6 +182,7 @@ theorem permPartition_blockProj_symm {n k : ℕ} (g : Equiv.Perm (Fin n)) (P : C
 
 /-- Relabel the block order of `P : CoordPartition n k` by a permutation `ρ : Equiv.Perm (Fin k)`.
 -/
+@[nolint defsWithUnderscore]
 def relabelBlocks {n k : ℕ} (ρ : Equiv.Perm (Fin k)) (P : CoordPartition n k) :
     CoordPartition n k where
   blocks j := P.blocks (ρ⁻¹ j)
@@ -191,8 +195,7 @@ def relabelBlocks {n k : ℕ} (ρ : Equiv.Perm (Fin k)) (P : CoordPartition n k)
 @[simp]
 theorem relabelBlocks_blocks {n k : ℕ} (ρ : Equiv.Perm (Fin k)) (P : CoordPartition n k)
     (j : Fin k) :
-    (P.relabelBlocks ρ).blocks j = P.blocks (ρ⁻¹ j) := by
-  rfl
+    (P.relabelBlocks ρ).blocks j = P.blocks (ρ⁻¹ j) := by rfl
 
 @[simp]
 theorem relabelBlocks_blockSize {n k : ℕ} (ρ : Equiv.Perm (Fin k)) (P : CoordPartition n k)
@@ -201,6 +204,7 @@ theorem relabelBlocks_blockSize {n k : ℕ} (ρ : Equiv.Perm (Fin k)) (P : Coord
   rw [blockSize_def, blockSize_def, relabelBlocks_blocks]
 
 /-- Canonical coordinate equivalence for `P.relabelBlocks ρ` at block `j`. -/
+@[nolint defsWithUnderscore]
 def relabelBlockEquiv {n k : ℕ} (ρ : Equiv.Perm (Fin k)) (P : CoordPartition n k) (j : Fin k) :
     Fin (P.blockSize (ρ⁻¹ j)) ≃ Fin ((P.relabelBlocks ρ).blockSize j) :=
   P.blockMapEquiv (ρ⁻¹ j) (P.relabelBlocks ρ) j id Function.injective_id
@@ -229,7 +233,8 @@ section CooperadCocomposition
 variable {n k : ℕ} (P : CoordPartition n k)
 
 /-- The cooperad cocomposition map
-$\Delta_{\mathcal{I}}(\mu) = (\mu_1, \dots, \mu_k; \Phi_k)$ (`def:cooperad`). -/
+$\Delta_{\mathcal{I}}(\mu) = (\mu_1, \dots, \mu_k; \Phi_k)$ (Definition 6.1). -/
+@[nolint defsWithUnderscore]
 def disintegrate (μ : ProbCube n) : (∀ j : Fin k, ProbCube (P.blockSize j)) × ProbCube k :=
   (P.blockMeasure μ, P.skeleton μ)
 
@@ -247,7 +252,7 @@ theorem disintegrate_snd (μ : ProbCube n) : (P.disintegrate μ).2 = P.skeleton 
   rfl
 
 /-- Block marginals under `permPartition g` and `permAct g` match `permAct` of the original
-block marginals (`def:cooperad` equivariance, block component). -/
+block marginals (Definition 6.1 equivariance, block component). -/
 theorem blockMeasure_permPartition_permAct (g : Equiv.Perm (Fin n)) (μ : ProbCube n)
     (j : Fin k) :
     ((P.permPartition g).blockMeasure (permAct g μ) j).map
@@ -266,7 +271,7 @@ theorem blockMeasure_permPartition_permAct (g : Equiv.Perm (Fin n)) (μ : ProbCu
   rw [hcast, P.permPartition_coordAt]; simp
 
 /-- The skeleton of `permAct g μ` under `P.permPartition g` equals `P.skeleton μ`
-(`def:cooperad` equivariance, skeleton component). -/
+(Definition 6.1 equivariance, skeleton component). -/
 theorem skeleton_permPartition_permAct (g : Equiv.Perm (Fin n)) (μ : ProbCube n) :
     (P.permPartition g).skeleton (permAct g μ) = P.skeleton μ := by
   have hmap : ∀ j : Fin k, (P.permPartition g).blockMeasure (permAct g μ) j =
@@ -285,7 +290,7 @@ theorem skeleton_permPartition_permAct (g : Equiv.Perm (Fin n)) (μ : ProbCube n
   rw [← permAct_def, hmap j, hproj u j]
   exact cdfSummary_map_equiv (P.permBlockEquiv g j).symm (P.blockMeasure μ j) (P.blockProj j u)
 
-/-- Full equivariance of `disintegrate` under `permAct g` (`def:cooperad`). -/
+/-- Full equivariance of `disintegrate` under `permAct g` (Definition 6.1). -/
 theorem disintegrate_permAct (g : Equiv.Perm (Fin n)) (μ : ProbCube n) :
     (∀ j : Fin k,
       (((P.permPartition g).disintegrate (permAct g μ)).1 j).map
@@ -295,7 +300,7 @@ theorem disintegrate_permAct (g : Equiv.Perm (Fin n)) (μ : ProbCube n) :
   ⟨fun j ↦ P.blockMeasure_permPartition_permAct g μ j, P.skeleton_permPartition_permAct g μ⟩
 
 /-- Relabeling the blocks of `P` by `ρ : Equiv.Perm (Fin k)` acts on `P.skeleton μ` by
-`permAct ρ` (`def:cooperad` block-order equivariance). -/
+`permAct ρ` (Definition 6.1 block-order equivariance). -/
 theorem skeleton_relabelBlocks (ρ : Equiv.Perm (Fin k)) (μ : ProbCube n) :
     (P.relabelBlocks ρ).skeleton μ = permAct ρ (P.skeleton μ) := by
   have hmap : ∀ j : Fin k, (P.relabelBlocks ρ).blockMeasure μ j =
@@ -323,6 +328,7 @@ section Counit
 
 /-- Canonical coordinate equivalence `Fin n ≃ Fin ((CoordPartition.indiscrete hn).blockSize 0)`.
 -/
+@[nolint defsWithUnderscore]
 def indiscreteCoordEquiv {n : ℕ} (hn : 0 < n) :
     Fin n ≃ Fin ((CoordPartition.indiscrete hn).blockSize 0) :=
   let g : Fin n → Fin ((CoordPartition.indiscrete hn).blockSize 0) := fun i ↦
@@ -432,7 +438,7 @@ namespace CoordPartition
 section Coassociativity
 
 /-- Leaf marginals at left indices `j < r` of `P.refineAt r Q` recover `P.blockMeasure μ j`
-unconditionally (`def:cooperad`). -/
+unconditionally (Definition 6.1). -/
 theorem refineAt_blockMeasure_left {n k kr : ℕ} (P : CoordPartition n k) (r : Fin k)
     (Q : CoordPartition (P.blockSize r) kr) (μ : ProbCube n) (j : Fin k) (hj : j < r) :
     ((P.refineAt r Q).blockMeasure μ (refineLeft r kr j hj)).map
@@ -441,7 +447,7 @@ theorem refineAt_blockMeasure_left {n k kr : ℕ} (P : CoordPartition n k) (r : 
   congr 1; funext u t; simp [blockProj_apply, P.refineAt_coordAt_left]
 
 /-- Leaf marginals at middle indices `s : Fin kr` of `P.refineAt r Q` recover
-`Q.blockMeasure (P.blockMeasure μ r) s` unconditionally (`def:cooperad`). -/
+`Q.blockMeasure (P.blockMeasure μ r) s` unconditionally (Definition 6.1). -/
 theorem refineAt_blockMeasure_mid {n k kr : ℕ} (P : CoordPartition n k) (r : Fin k)
     (Q : CoordPartition (P.blockSize r) kr) (μ : ProbCube n) (s : Fin kr) :
     ((P.refineAt r Q).blockMeasure μ (refineMid r kr s)).map
@@ -452,7 +458,7 @@ theorem refineAt_blockMeasure_mid {n k kr : ℕ} (P : CoordPartition n k) (r : F
   congr 1; funext u t; simp [blockProj_apply, P.refineAt_coordAt_mid]
 
 /-- Leaf marginals at right indices `r < j` of `P.refineAt r Q` recover `P.blockMeasure μ j`
-unconditionally (`def:cooperad`). -/
+unconditionally (Definition 6.1). -/
 theorem refineAt_blockMeasure_right {n k kr : ℕ} (P : CoordPartition n k) (r : Fin k)
     (Q : CoordPartition (P.blockSize r) kr) (μ : ProbCube n) (j : Fin k) (hj : r < j) :
     ((P.refineAt r Q).blockMeasure μ (refineRight r kr j hj)).map
@@ -479,6 +485,7 @@ private theorem mem_outerBlocks_cases {k kr : ℕ} {r j : Fin k} {i : Fin (k - 1
 
 /-- Coarse-graining partition on the refined skeleton space `Fin (k - 1 + kr)` keeping `j ≠ r` as
 singletons and grouping the `kr` sub-block coordinates `refineMid r kr s` into block `r`. -/
+@[nolint defsWithUnderscore]
 def outerPartition {k : ℕ} (r : Fin k) (kr : ℕ) (hkr : 0 < kr) :
     CoordPartition (k - 1 + kr) k where
   blocks := outerBlocks r kr
@@ -552,6 +559,7 @@ theorem outerPartition_blockSize_self {k : ℕ} (r : Fin k) (kr : ℕ) (hkr : 0 
 
 /-- Canonical equivalence between `Fin kr` and the `r`-th block coordinates of
 `outerPartition r kr hkr`. -/
+@[nolint defsWithUnderscore]
 def outerMidBlockEquiv {k : ℕ} (r : Fin k) (kr : ℕ) (hkr : 0 < kr) :
     Fin kr ≃ Fin ((outerPartition r kr hkr).blockSize r) :=
   let g : Fin kr → Fin ((outerPartition r kr hkr).blockSize r) := fun s ↦

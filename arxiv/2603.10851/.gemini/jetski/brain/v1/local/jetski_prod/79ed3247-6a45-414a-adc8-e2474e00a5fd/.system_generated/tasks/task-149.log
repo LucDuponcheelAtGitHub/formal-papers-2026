@@ -1,0 +1,7 @@
+Build completed successfully (4289 jobs).
+duplicate-declarations: checked 4 local modules and 4556 dependency modules; no duplicate declarations.
+axioms: audited 242 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 3 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.SimpleGraph.cliqueRamsey_four_five_le","PaperLib.SimpleGraph.multicolorCliqueRamsey_four_three_le","PaperLib.SimpleGraph.multicolorCliqueRamsey_three_three_four_le"]
+[«arxiv-2603-10851»/Papers_arxiv_2603_10851:default] Axiom audit: 815 declarations checked; axioms used: [_private.PaperLib.Combinatorics.Ramsey.ExactBoundsPillars.0.PaperLib.SimpleGraph.multicolorCliqueRamsey_four_three_le.megatheoremAx, Quot.sound, _private.PaperLib.Combinatorics.Ramsey.ExactBoundsPillars.0.PaperLib.SimpleGraph.cliqueRamsey_four_five_le.megatheoremAx, Classical.choice, _private.PaperLib.Combinatorics.Ramsey.ExactBoundsPillars.0.PaperLib.SimpleGraph.multicolorCliqueRamsey_three_three_four_le.megatheoremAx, propext]
+-- Linting passed for «arxiv-2603-10851»/Papers_arxiv_2603_10851:default.
+eligible for public

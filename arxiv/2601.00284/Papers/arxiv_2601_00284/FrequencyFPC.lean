@@ -13,6 +13,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Papers.arxiv_2601_00284.SpectralProcess
+public import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.Basic
 
 import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -29,28 +30,28 @@ large domains"* (`arXiv:2601.00284v1`).
 ## Main declarations
 
 * `SpectralDecomposition`, `exists_pointwise_spectralDecomposition`,
-  `truncatedSpectralDensityKernel`: spectral expansion (`\eqref{eq:s:dec}`, `\eqref{e:FXdec}`) and
+  `truncatedSpectralDensityKernel`: spectral expansion (Eq. (2.4), Eq. (C.1)) and
   rank-$M$ kernel truncation $f_M^X(\theta)$.
 * `freqEigenCoeffs`, `IsFourierTransformable`, `isFourierTransformable_of_finiteSupport`,
   `isFourierTransformable_freqEigenCoeffs`: filter coefficients $\varphi_{m,h}$
-  (`\eqref{eq:varphi}`), Definition 1, and completeness (`\eqref{e:L}`).
+  (Eq. (C.3)), Definition 2.1, and completeness (Eq. (2.5)).
 * `partialFPCScore`, `fpcScore`, `DynamicFPCRepresentation`,
-  `dynamicFPCRepresentation_of_const_eigfun`: dynamic FPC scores $Y_{m,t}$ and mean-square
-  inversion (`\eqref{eq:x:ret}`, `\eqref{eq:X:inv}`).
+  `dynamicFPCRepresentationOfConstEigfun`: dynamic FPC scores $Y_{m,t}$ and mean-square
+  inversion (Eq. (2.6), Eq. (C.4)).
 * `BoundedNonnegMultiplierOn`, `BoundedNonnegMultiplier`, `BoundedNonnegMultiplier.nonneg`,
   `BoundedNonnegMultiplier.bddAbove`, `boundedNonnegMultiplierOn_range_of_boundedNonnegMultiplier`:
-  classes $\mathcal{A}_{\mathbb{D}}$ and $\mathcal{A}$ (`\eqref{e:cA}`).
+  classes $\mathcal{A}_{\mathbb{D}}$ and $\mathcal{A}$ (Eq. (2.8)).
 * `eigval_le_norm_spectralDensityOp`, `continuous_eigval`, `eigval_periodic`, `eigval_neg`,
   `boundedNonnegMultiplier_eigval`, `hasSum_integral_eigval`,
   `exists_integral_norm_spectralDensityKernel_sub_truncated_lt`:
-  Lemmas 1, 2, and 3.
+  Lemma 2.1, Lemma B.1, and Lemma B.2.
 
 ## Source correspondence
 
 * `spectral_NN.tex` (lines 354–430, 616–627, 1242–1315):
-  `\eqref{eq:s:dec}`, `\eqref{e:FXdec}`, `\eqref{eq:varphi}`, `\eqref{eq:ph^2}`, `\eqref{e:L}`,
-  , `\eqref{eq:FT}`, `\eqref{eq:x:ret}`, `\eqref{eq:X:inv}`, `\eqref{e:cA}`,
-  , , , .
+  Eq. (2.4), Eq. (C.1), Eq. (C.3), Eq. (C.2), Eq. (2.5),
+  Definition 2.1, Eq. (2.7), Eq. (2.6), Eq. (C.4), Eq. (2.8),
+  Lemma 2.1, Lemma B.1, Lemma B.2, Remark 3.1.
 
 ## Formalization Notes
 
@@ -70,7 +71,7 @@ section SpectralDecompositionSection
 
 variable {d : ℕ} {Q : Set (EuclideanDomain d)} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
-/-- Spectral decomposition (`\eqref{eq:s:dec}`, `\eqref{e:FXdec}`) of $f^X(\theta)$ and
+/-- Spectral decomposition (Eq. (2.4), Eq. (C.1)) of $f^X(\theta)$ and
 $F^X(\theta)$. The index `m : ℕ` is `0`-based, representing the paper's $1$-indexed pair
 $(\lambda_{m+1}(\theta), \varphi^{\dagger}_{m+1}(\theta))$ ($m + 1 \ge 1$) in antitone eigenvalue
 order. -/
@@ -99,13 +100,13 @@ noncomputable def truncatedSpectralDensityKernel {P : L2QProcess Q Ω μ}
 theorem truncatedSpectralDensityKernel_def {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) (M : ℕ) (θ : ℝ) :
     truncatedSpectralDensityKernel D M θ =
-      ∑ m ∈ Finset.range M, (D.eigval m θ : ℂ) • tensorKernel (D.eigfun m θ) (D.eigfun m θ) := by
-  rfl
+      ∑ m ∈ Finset.range M,
+        (D.eigval m θ : ℂ) • tensorKernel (D.eigfun m θ) (D.eigfun m θ) := by rfl
 
 @[simp]
 theorem truncatedSpectralDensityKernel_zero {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) (θ : ℝ) : truncatedSpectralDensityKernel D 0 θ = 0 := by
-  simp [truncatedSpectralDensityKernel]
+  simp [truncatedSpectralDensityKernel_def D]
 
 @[simp]
 theorem SpectralDecomposition.norm_eigfun {P : L2QProcess Q Ω μ}
@@ -277,7 +278,7 @@ private theorem exists_injective_antitone_of_tendsto_cofinite {α : Type*} [Infi
   obtain ⟨j, -, hji⟩ := Finset.mem_image.mp hm
   exact hnr ⟨j.1, hji⟩
 
-/-- **Pointwise Spectral Decomposition (`\eqref{eq:s:dec}`, `\eqref{e:FXdec}`)**: under
+/-- **Pointwise Spectral Decomposition (Eq. (2.4), Eq. (C.1))**: under
 `SummableAutocovKernel P` on an infinite-dimensional $L^2(\mathcal{Q})$, at every $\theta \in
 \mathbb{R}$ the spectral density kernel $f^X(\theta)$ and operator $F^X(\theta)$ admit an
 orthonormal series expansion with non-negative antitone eigenvalues. -/
@@ -427,8 +428,8 @@ private theorem tsum_lintegral_norm_sq_inner_eq {α : Type*} [MeasurableSpace α
   rw [← hsum.tsum_eq, ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ sq_nonneg _) hsum.summable]
 
 /-- Time-domain filter / Fourier coefficients $\varphi_{m+1, h} \in L^2(\mathcal{Q})$
-(`\eqref{eq:varphi}`, lines 365 & 1294). The full-measure set $A_m \subseteq \mathcal{Q}$ in
-`\eqref{eq:varphi}` selects a pointwise representative of the same `L2Q Q` Bochner class. -/
+(Eq. (C.3), lines 365 & 1294). The full-measure set $A_m \subseteq \mathcal{Q}$ in
+Eq. (C.3) selects a pointwise representative of the same `L2Q Q` Bochner class. -/
 noncomputable def freqEigenCoeffs {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) (m : ℕ) (h : ℤ) : L2Q Q :=
   ((2 * Real.pi : ℝ)⁻¹ : ℂ) • ∫ θ in (-Real.pi)..Real.pi,
@@ -439,14 +440,14 @@ theorem freqEigenCoeffs_def {P : L2QProcess Q Ω μ}
     freqEigenCoeffs D m h = ((2 * Real.pi : ℝ)⁻¹ : ℂ) • ∫ θ in (-Real.pi)..Real.pi,
       Complex.exp (-((h : ℂ) * (θ : ℂ) * Complex.I)) • D.eigfun m θ := by rfl
 
-/-- Integrated squared norm identity `\eqref{eq:ph^2}`:
+/-- Integrated squared norm identity Eq. (C.2):
 $\int_{-\pi}^{\pi} \|\varphi^{\dagger}_{m+1}(\theta)\|_{L^2(\mathcal{Q})}^2 \, d\theta = 2\pi$. -/
 theorem integral_norm_sq_eigfun {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) (m : ℕ) :
     ∫ θ in (-Real.pi)..Real.pi, ‖D.eigfun m θ‖ ^ 2 = 2 * Real.pi := by
   simp only [D.norm_eigfun, one_pow, intervalIntegral.integral_const, smul_eq_mul, mul_one]; ring
 
-/-- **Definition 1 (, `\eqref{eq:FT}`)**: Fourier transformability in
+/-- **Definition 2.1 (Eq. (2.7))**: Fourier transformability in
 $L^2([-\pi, \pi]; L^2(\mathcal{Q}))$. -/
 def IsFourierTransformable (g : ℤ → L2Q Q) (gDagger : ℝ → L2Q Q) : Prop :=
   MemLp gDagger 2 (volume.restrict (Set.Ioc (-Real.pi) Real.pi)) ∧
@@ -716,7 +717,7 @@ private theorem hasSum_norm_sq_fCoeff {F : ℝ → L2Q Q} (hF : MemLp F 2 freqMu
   simp_rw [hh_eq]; rw [_root_.tsum_comm]; simp_rw [hi_eq]
   exact tsum_lintegral_norm_sq_inner_eq hF.aestronglyMeasurable hF_sq b hI_ae
 
-/-- Every $L^2([-\pi, \pi]; L^2(\mathcal{Q}))$ family is Fourier transformable (`\eqref{e:L}`). -/
+/-- Every $L^2([-\pi, \pi]; L^2(\mathcal{Q}))$ family is Fourier transformable (Eq. (2.5)). -/
 theorem isFourierTransformable_of_memLp {φ : ℝ → L2Q Q}
     (hφ : MemLp φ 2 (volume.restrict (Set.Ioc (-Real.pi) Real.pi))) :
     IsFourierTransformable
@@ -743,7 +744,7 @@ theorem isFourierTransformable_of_memLp {φ : ℝ → L2Q Q}
   rw [fPartial]; refine Finset.sum_congr rfl fun h _ ↦ ?_
   rw [expMode, fCoeff, intervalIntegral.integral_of_le hle]; simp only [expMode_neg]
 
-/-- **Completeness of Fourier-domain eigenfunction expansions (`\eqref{e:L}`)**: for every mode
+/-- **Completeness of Fourier-domain eigenfunction expansions (Eq. (2.5))**: for every mode
 $m \in \mathbb{N}$, $\{\varphi_{m+1, h}\}_{h \in \mathbb{Z}}$ is Fourier transformable with limit
 $\varphi^{\dagger}_{m+1}(\theta)$. -/
 theorem isFourierTransformable_freqEigenCoeffs {P : L2QProcess Q Ω μ}
@@ -754,7 +755,7 @@ theorem isFourierTransformable_freqEigenCoeffs {P : L2QProcess Q Ω μ}
     ((D.aestronglyMeasurable_eigfun m).mono_set Set.Ioc_subset_Icc_self) 1
     (Eventually.of_forall fun θ ↦ (D.norm_eigfun m θ).le))
 
-/-- Truncated lag-$L$ dynamic FPC score $Y_{m+1, t}^{(L)}(\omega)$ (`\eqref{eq:X:inv}`). -/
+/-- Truncated lag-$L$ dynamic FPC score $Y_{m+1, t}^{(L)}(\omega)$ (Eq. (C.4)). -/
 noncomputable def partialFPCScore (P : L2QProcess Q Ω μ) (D : SpectralDecomposition P)
     (L : ℕ) (m : ℕ) (t : ℤ) (ω : Ω) : ℂ :=
   ∑ h ∈ Finset.Icc (-(L : ℤ)) (L : ℤ), l2Inner (P.X (t - h) ω) (freqEigenCoeffs D m h)
@@ -762,11 +763,10 @@ noncomputable def partialFPCScore (P : L2QProcess Q Ω μ) (D : SpectralDecompos
 theorem partialFPCScore_def (P : L2QProcess Q Ω μ) (D : SpectralDecomposition P)
     (L : ℕ) (m : ℕ) (t : ℤ) (ω : Ω) :
     partialFPCScore P D L m t ω =
-      ∑ h ∈ Finset.Icc (-(L : ℤ)) (L : ℤ), l2Inner (P.X (t - h) ω) (freqEigenCoeffs D m h) := by
-  rfl
+      ∑ h ∈ Finset.Icc (-(L : ℤ)) (L : ℤ), l2Inner (P.X (t - h) ω) (freqEigenCoeffs D m h) := by rfl
 
 /-- Series dynamic FPC score $Y_{m+1, t}(\omega) = \sum_{h \in \mathbb{Z}}
-\langle X_{t - h}(\omega), \varphi_{m+1, h} \rangle$ (`\eqref{eq:x:ret}`, `\eqref{eq:X:inv}`). -/
+\langle X_{t - h}(\omega), \varphi_{m+1, h} \rangle$ (Eq. (2.6), Eq. (C.4)). -/
 noncomputable def fpcScore (P : L2QProcess Q Ω μ) (D : SpectralDecomposition P)
     (m : ℕ) (t : ℤ) (ω : Ω) : ℂ :=
   ∑' h : ℤ, l2Inner (P.X (t - h) ω) (freqEigenCoeffs D m h)
@@ -775,7 +775,7 @@ theorem fpcScore_def (P : L2QProcess Q Ω μ) (D : SpectralDecomposition P)
     (m : ℕ) (t : ℤ) (ω : Ω) :
     fpcScore P D m t ω = ∑' h : ℤ, l2Inner (P.X (t - h) ω) (freqEigenCoeffs D m h) := by rfl
 
-/-- Dynamic Karhunen–Loève / FPC representation (`\eqref{eq:x:ret}`, `\eqref{eq:X:inv}`):
+/-- Dynamic Karhunen–Loève / FPC representation (Eq. (2.6), Eq. (C.4)):
 mean-square score limits, cross-component uncorrelatedness at all lags, and mean-square inversion.
 -/
 structure DynamicFPCRepresentation (P : L2QProcess Q Ω μ) (D : SpectralDecomposition P) where
@@ -792,13 +792,13 @@ structure DynamicFPCRepresentation (P : L2QProcess Q Ω μ) (D : SpectralDecompo
 
 end FourierTransformabilitySection
 
-/-! ### Section 3: Multiplier Class $\mathcal{A}$, Lemmas 1–3, and Dynamic FPC Construction -/
+/-! ### Section 3: Multiplier Class $\mathcal{A}$, Lemmas 2.1, B.1, B.2, and Dynamic FPC -/
 
 section MultiplierAndLemmasSection
 
 variable {d : ℕ} {Q : Set (EuclideanDomain d)} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
-/-- Multiplier subclass $\mathcal{A}_{\mathbb{D}}$ (`\eqref{e:cA}`, line 415), zero-extended outside
+/-- Multiplier subclass $\mathcal{A}_{\mathbb{D}}$ (Eq. (2.8), line 415), zero-extended outside
 $\mathbb{D}$ on $[-\pi, \pi]$. -/
 def BoundedNonnegMultiplierOn (D_set : Set ℕ) (η : ℕ → ℝ → ℝ) : Prop :=
   (∀ m ∈ D_set, ∀ θ ∈ Set.Icc (-Real.pi) Real.pi, 0 ≤ η m θ) ∧
@@ -812,7 +812,7 @@ theorem boundedNonnegMultiplierOn_iff (D_set : Set ℕ) (η : ℕ → ℝ → �
         BddAbove {x : ℝ | ∃ m ∈ D_set, ∃ θ ∈ Set.Icc (-Real.pi) Real.pi, x = η m θ} := by rfl
 
 /-- Multiplier class $\mathcal{A} = \bigcup_{\mathbb{D} \subseteq \mathbb{N}}
-\mathcal{A}_{\mathbb{D}}$ (`\eqref{e:cA}`, line 404). -/
+\mathcal{A}_{\mathbb{D}}$ (Eq. (2.8), line 404). -/
 def BoundedNonnegMultiplier (η : ℕ → ℝ → ℝ) : Prop :=
   ∃ D_set : Set ℕ, BoundedNonnegMultiplierOn D_set η
 
@@ -853,7 +853,7 @@ theorem eigval_zero_eq_norm_spectralDensityOp {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) (θ : ℝ) : D.eigval 0 θ = ‖spectralDensityOp P θ‖ := by
   rw [D.eigval_eq_singularValue 0 θ, ContinuousLinearMap.singularValue_zero, coe_nnNorm]
 
-/-- **Lemma 1 (operator-norm bound, )**:
+/-- **Lemma 2.1 (operator-norm bound)**:
 $\lambda_{m+1}(\theta) \le \|F^X(\theta)\|_{\mathrm{op}}$. -/
 theorem eigval_le_norm_spectralDensityOp {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) (m : ℕ) (θ : ℝ) : D.eigval m θ ≤ ‖spectralDensityOp P θ‖ := by
@@ -867,8 +867,8 @@ theorem eigval_le_tsum_autocovKernel {P : L2QProcess Q Ω μ}
   (eigval_le_norm_spectralDensityOp D m θ).trans
     ((norm_kernelCLM_le _).trans (norm_spectralDensityKernel_le hP θ))
 
-/-- **Lemma 1 (continuity, )**: continuity of $\theta \mapsto
-\lambda_{m+1}(\theta)$ under Assumption 1. -/
+/-- **Lemma 2.1 (continuity)**: continuity of $\theta \mapsto
+\lambda_{m+1}(\theta)$ under Assumption 2.1. -/
 theorem continuous_eigval {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) (hP : SummableAutocovKernel P) (m : ℕ) :
     Continuous (D.eigval m) := by
@@ -916,10 +916,10 @@ noncomputable def eigvalSup {P : L2QProcess Q Ω μ} (D : SpectralDecomposition 
   sSup {x : ℝ | ∃ m : ℕ, ∃ θ ∈ Set.Icc (-Real.pi) Real.pi, x = D.eigval m θ}
 
 theorem eigvalSup_def {P : L2QProcess Q Ω μ} (D : SpectralDecomposition P) :
-    eigvalSup D = sSup {x : ℝ | ∃ m : ℕ, ∃ θ ∈ Set.Icc (-Real.pi) Real.pi, x = D.eigval m θ} := by
-  rfl
+    eigvalSup D =
+      sSup {x : ℝ | ∃ m : ℕ, ∃ θ ∈ Set.Icc (-Real.pi) Real.pi, x = D.eigval m θ} := by rfl
 
-/-- **Lemma 1**: $\lambda_{\cdot}(\cdot) \in \mathcal{A}_{\mathbb{N}}$. -/
+/-- **Lemma 2.1**: $\lambda_{\cdot}(\cdot) \in \mathcal{A}_{\mathbb{N}}$. -/
 theorem boundedNonnegMultiplierOn_univ_eigval {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) (hP : SummableAutocovKernel P) :
     BoundedNonnegMultiplierOn Set.univ D.eigval := by
@@ -927,14 +927,13 @@ theorem boundedNonnegMultiplierOn_univ_eigval {P : L2QProcess Q Ω μ}
     ⟨(2 * Real.pi)⁻¹ * ∑' h : ℤ, ‖autocovKernel P h‖, ?_⟩⟩
   rintro x ⟨m, -, θ, -, rfl⟩; exact eigval_le_tsum_autocovKernel D hP m θ
 
-/-- **Lemma 1**: $\lambda_{\cdot}(\cdot) \in \mathcal{A}$. -/
+/-- **Lemma 2.1**: $\lambda_{\cdot}(\cdot) \in \mathcal{A}$. -/
 theorem boundedNonnegMultiplier_eigval {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) (hP : SummableAutocovKernel P) :
     BoundedNonnegMultiplier D.eigval :=
   (boundedNonnegMultiplierOn_univ_eigval D hP).boundedNonnegMultiplier
 
-/-- **Lemma 1 (, line 427)**: $\Lambda^* = \sup_{\theta \in [-\pi, \pi]}
-\lambda_1(\theta)$. -/
+/-- **Lemma 2.1 (line 427)**: $\Lambda^* = \sup_{\theta \in [-\pi, \pi]} \lambda_1(\theta)$. -/
 theorem eigvalSup_eq_sSup_zero {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) (hP : SummableAutocovKernel P) :
     eigvalSup D = sSup {x : ℝ | ∃ θ ∈ Set.Icc (-Real.pi) Real.pi, x = D.eigval 0 θ} := by
@@ -1040,7 +1039,7 @@ theorem integral_eigval_of_const_eigfun {P : L2QProcess Q Ω μ}
   refine intervalIntegral.integral_congr fun θ hθ ↦ ?_
   rw [Set.uIcc_of_le hle] at hθ; rw [hφ θ hθ]
 
-/-- **Lemma 2 (, arbitrary time $t$)**:
+/-- **Lemma B.1 (arbitrary time $t$)**:
 $\sum_{m \ge 0} \int_{-\pi}^{\pi} \lambda_{m+1}(\theta) \, d\theta =
 \mathbb{E}\|X_t - \mathrm{mean}\|_{L^2(\mathcal{Q})}^2$. -/
 theorem hasSum_integral_eigval_sub_mean {P : L2QProcess Q Ω μ}
@@ -1144,14 +1143,14 @@ theorem hasSum_integral_eigval_sub_mean {P : L2QProcess Q Ω μ}
   exact tsum_lintegral_norm_sq_inner_eq hY_meas hY_sq_int b
     (hI₁_ae.mono fun ω hω i hi ↦ hω i fun h₁ ↦ hi (Set.mem_union_left _ h₁))
 
-/-- **Lemma 2 (, centered form)**:
+/-- **Lemma B.1 (centered form)**:
 $\sum_{m \ge 0} \int_{-\pi}^{\pi} \lambda_{m+1}(\theta) \, d\theta = \mathrm{varianceL2Q}(P)$. -/
 theorem hasSum_integral_eigval_varianceL2Q {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) (hP : SummableAutocovKernel P) :
     HasSum (fun m : ℕ ↦ ∫ θ in (-Real.pi)..Real.pi, D.eigval m θ) (varianceL2Q P) :=
   hasSum_integral_eigval_sub_mean D hP 0
 
-/-- **Lemma 2**: for a mean-zero weakly stationary process under Assumption 1,
+/-- **Lemma B.1**: for a mean-zero weakly stationary process under Assumption 2.1,
 $\sum_{m \ge 0} \int_{-\pi}^{\pi} \lambda_{m+1}(\theta) \, d\theta = \mathbb{E}\|X_0\|^2 < \infty$.
 -/
 theorem hasSum_integral_eigval {P : L2QProcess Q Ω μ}
@@ -1161,7 +1160,7 @@ theorem hasSum_integral_eigval {P : L2QProcess Q Ω μ}
   have hm : P.mean = 0 := h0
   simpa only [varianceL2Q_def, hm, sub_zero] using hasSum_integral_eigval_varianceL2Q D hP
 
-/-- **Lemma 2 (summability, )**: $\sum_{m \ge 0} \int_{-\pi}^{\pi}
+/-- **Lemma B.1 (summability)**: $\sum_{m \ge 0} \int_{-\pi}^{\pi}
 \lambda_{m+1}(\theta) \, d\theta < \infty$. -/
 theorem summable_integral_eigval {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) (hP : SummableAutocovKernel P) :
@@ -1179,7 +1178,7 @@ private theorem continuous_tensorKernel_self : Continuous (fun f : L2Q Q ↦ ten
   exact (norm_tensorKernel_self_sub_le g f).trans_lt
     (by rwa [mul_div_cancel₀ _ (by positivity)] at hlt)
 
-/-- Strong limit form of **Lemma 3**: $\lim_{M \to \infty} \int_{-\pi}^{\pi}
+/-- Strong limit form of **Lemma B.2**: $\lim_{M \to \infty} \int_{-\pi}^{\pi}
 \|f^X(\theta) - f_M^X(\theta)\|_{\mathcal{S}} \, d\theta = 0$. -/
 theorem tendsto_integral_norm_spectralDensityKernel_sub_truncated {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) (hP : SummableAutocovKernel P) :
@@ -1242,8 +1241,8 @@ theorem tendsto_integral_norm_spectralDensityKernel_sub_truncated {P : L2QProces
     (fun M ↦ Eventually.of_forall fun θ ↦ by
       rw [Real.norm_of_nonneg (norm_nonneg _)]; exact hbd M θ) (Eventually.of_forall hlim)
 
-/-- **Lemma 3**: under Assumption 1 (`SummableAutocovKernel P`), for every
-$\epsilon > 0$ there exists $M \in \mathbb{N}$ such that $\int_{-\pi}^{\pi} \|f^X(\theta) -
+/-- **Lemma B.2**: under Assumption 2.1 (`SummableAutocovKernel P`), for every $\epsilon > 0$ there
+exists $M \in \mathbb{N}$ such that $\int_{-\pi}^{\pi} \|f^X(\theta) -
 f_M^X(\theta)\|_{\mathcal{S}} \, d\theta < \epsilon$. -/
 theorem exists_integral_norm_spectralDensityKernel_sub_truncated_lt {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) (hP : SummableAutocovKernel P) {ε : ℝ} (hε : 0 < ε) :
@@ -1251,10 +1250,10 @@ theorem exists_integral_norm_spectralDensityKernel_sub_truncated_lt {P : L2QProc
       ‖spectralDensityKernel P θ - truncatedSpectralDensityKernel D M θ‖) < ε :=
   ((tendsto_integral_norm_spectralDensityKernel_sub_truncated D hP).eventually_lt_const hε).exists
 
-/-- Construction of a genuine `DynamicFPCRepresentation` (`\eqref{eq:x:ret}`, `\eqref{eq:X:inv}`)
-for any mean-zero weakly stationary process under Assumption 1 with frequency-invariant
+/-- Construction of a genuine `DynamicFPCRepresentation` (Eq. (2.6), Eq. (C.4))
+for any mean-zero weakly stationary process under Assumption 2.1 with frequency-invariant
 eigenfunctions (including functional white noise and commuting-lag ARMA processes). -/
-noncomputable def dynamicFPCRepresentation_of_const_eigfun {P : L2QProcess Q Ω μ}
+noncomputable def dynamicFPCRepresentationOfConstEigfun {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) (h0 : IsMeanZeroWeaklyStationary P)
     (hP : SummableAutocovKernel P) {φ : ℕ → L2Q Q} (hφ : ∀ m θ, D.eigfun m θ = φ m) :
     DynamicFPCRepresentation P D := by

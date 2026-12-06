@@ -1,18 +1,9 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: James Tian, "UCP Extension in Dimension
-   Three", arXiv:2609.38539, https://arxiv.org/abs/2609.38539. Original paper copyright (c) 2026
-   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: James Tian,
-"UCP Extension in Dimension Three", arXiv:2609.38539 (v1),
+"UCP Extension in Dimension Three", arXiv:2609.38539v1,
 https://arxiv.org/abs/2609.38539. Original paper copyright (c) 2026 James Tian,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -50,9 +41,9 @@ declarations live inside `namespace Papers.arxiv_2609_38539`.
 ## Source correspondence
 
 Cites `ucp.tex` (`arXiv:2609.38539v1`):
-- `\label{lem:2-4}`: `existsUnique_ucp_of_scalarMatrix_rigidity`.
-- `\label{thm:2-1}`: `existsUnique_ucpExtension_of_extends_reducedMap`, `ucpExtensionEquiv`,
-  `bijOn_amplifyCP_ucpExtensionSet`, `affine_bijOn_amplifyCP_ucpExtensionSet`,
+- Lemma 2.4 (`ucp.tex:877-898`): `existsUnique_ucp_of_scalarMatrix_rigidity`.
+- Theorem 2.1 (`ucp.tex:224-260`): `existsUnique_ucpExtension_of_extends_reducedMap`,
+  `ucpExtensionEquiv`, `bijOn_amplifyCP_ucpExtensionSet`, `affine_bijOn_amplifyCP_ucpExtensionSet`,
   `ucp_extension_reduction_dim_three`.
 
 ## Formalization Notes
@@ -60,7 +51,7 @@ Cites `ucp.tex` (`arXiv:2609.38539v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -189,6 +180,7 @@ theorem existsUnique_ucpExtension_of_extends_reducedMap
 /-- Explicit bijection `ucpExtensionEquiv : ucpExtensionSet S φ ≃
 ucpExtensionSet (reducedSystem S) (reducedMap S φ)` sending $\psi \mapsto \mathrm{id}_{M_{3r}}
 \otimes \psi$. -/
+@[expose, nolint defsWithUnderscore]
 def ucpExtensionEquiv (S : OperatorSubsystem A) [FiniteDimensional ℂ S]
     {φ : S →ₗ[ℂ] B} (hφ : IsSubsystemUCP S φ) :
     ucpExtensionSet S φ ≃ ucpExtensionSet (reducedSystem S) (reducedMap S φ) where

@@ -19,8 +19,8 @@ import Mathlib.Topology.Order.LeftRightNhds
 /-!
 # Reversibly Càdlàg Functions and Compactness in Hausdorff Spaces
 
-This module formalizes Section 5 (`\label{Sec:Hausdorff}`, lines 555–677) of Adam Jakubowski,
-*Càdlàguity and compactness in submetric spaces* (`arXiv:2609.33841`), establishing the
+This module formalizes Section 5 (`Cadlaguity_ArXiv.tex:555–677`) of Adam Jakubowski,
+*Càdlàguity and compactness in submetric spaces* (`arXiv:2609.33841v1`), establishing the
 elementary covering criterion for the compactness of the extended value set $K_x$ of a reversibly
 càdlàg trajectory in an arbitrary Hausdorff space, together with its application to completely
 regular spaces.
@@ -28,42 +28,44 @@ regular spaces.
 ## Main declarations
 
 - `Papers.arxiv_2609_33841.leftLimitFun`: the left-limit trajectory $y_x$ defined by
-  $y_x(t) = x(t-)$ for $t > 0$ and $y_x(t) = x(0)$ for $t \le 0$ (`\eqref{eq:revers}`).
+  $y_x(t) = x(t-)$ for $t > 0$ and $y_x(t) = x(0)$ for $t \le 0$ (Eq. (15), Definition 5.1).
 - `Papers.arxiv_2609_33841.IsCagladOn`, `Papers.arxiv_2609_33841.IsReversiblyCadlagOn`:
   càglàd functions on $[0, T]$ and reversibly càdlàg functions (`IsCadlagOn T x` with
   `leftLimitFun x` càglàd on $[0, T]$).
 - `Papers.arxiv_2609_33841.extendCadlag`, `Papers.arxiv_2609_33841.isGoodInterval`,
   `Papers.arxiv_2609_33841.goodIntervalUnion`, `Papers.arxiv_2609_33841.cadlagBadSet`,
   `Papers.arxiv_2609_33841.finite_cadlagBadSet`: constant extension of $x$ outside $[0, T]$, good
-  open intervals, and finiteness of the exceptional set $B = [0, T] \setminus S$ (Lemma
-  `\ref{Lem1}`).
+  open intervals, and finiteness of the exceptional set $B = [0, T] \setminus S$ (Lemma 5.3).
 - `Papers.arxiv_2609_33841.exists_finset_cover_cadlagValues`,
   `Papers.arxiv_2609_33841.exists_finset_cover_cagladValues`,
   `Papers.arxiv_2609_33841.isCompact_extendedCadlagValues_of_isReversiblyCadlagOn`: finite
   subcovers of $V_x$ and $V_{y_x}$ and $\tau$-compactness of $K_x$ in any Hausdorff space for
-  reversibly càdlàg functions (Theorem `\ref{Th:revers}`).
+  reversibly càdlàg functions (Theorem 5.2).
 - `Papers.arxiv_2609_33841.not_isReversiblyCadlagOn_of_not_isCompact_extendedCadlagValues`:
   contrapositive showing that any trajectory in a Hausdorff space whose extended value set $K_x$ is
-  not compact fails to be reversibly càdlàg (Example `\ref{Ex:Jans}` revisited).
+  not compact fails to be reversibly càdlàg (Example 5.4, revisiting Example 4.4).
 - `Papers.arxiv_2609_33841.isReversiblyCadlagOn_of_completelyRegularSpace`,
   `Papers.arxiv_2609_33841.isCompact_extendedCadlagValues_of_completelyRegularSpace`: every
   càdlàg trajectory in a completely regular Hausdorff space is reversibly càdlàg and has compact
-  extended value set $K_x$ (Corollary at L662–677).
+  extended value set $K_x$ (Corollary 5.5, `Cadlaguity_ArXiv.tex:662–677`).
 
 ## Source correspondence
 
-- `\eqref{eq:revers}` and Definition at L562–567: `Papers.arxiv_2609_33841.leftLimitFun`,
+- Definition 5.1 and Eq. (15) (`Cadlaguity_ArXiv.tex:562–567`):
+  `Papers.arxiv_2609_33841.leftLimitFun`,
   `Papers.arxiv_2609_33841.IsCagladOn`, `Papers.arxiv_2609_33841.IsReversiblyCadlagOn`.
-- Extension and good-interval setup (L573–593): `Papers.arxiv_2609_33841.extendCadlag`,
-  `Papers.arxiv_2609_33841.isGoodInterval`, `Papers.arxiv_2609_33841.goodIntervalUnion`,
-  `Papers.arxiv_2609_33841.cadlagBadSet`.
-- `\label{Lem1}` (L595–627): `Papers.arxiv_2609_33841.finite_cadlagBadSet`.
-- `\label{Th:revers}` (L570–656): `Papers.arxiv_2609_33841.exists_finset_cover_cadlagValues`,
+- Extension and good-interval setup (`Cadlaguity_ArXiv.tex:573–593`):
+  `Papers.arxiv_2609_33841.extendCadlag`, `Papers.arxiv_2609_33841.isGoodInterval`,
+  `Papers.arxiv_2609_33841.goodIntervalUnion`, `Papers.arxiv_2609_33841.cadlagBadSet`.
+- Lemma 5.3 (`Cadlaguity_ArXiv.tex:595–627`): `Papers.arxiv_2609_33841.finite_cadlagBadSet`.
+- Theorem 5.2 (`Cadlaguity_ArXiv.tex:570–656`):
+  `Papers.arxiv_2609_33841.exists_finset_cover_cadlagValues`,
   `Papers.arxiv_2609_33841.exists_finset_cover_cagladValues`,
   `Papers.arxiv_2609_33841.isCompact_extendedCadlagValues_of_isReversiblyCadlagOn`.
-- Example `\ref{Ex:Jans}` revisited (L658–660):
+- Example 5.4 (`Cadlaguity_ArXiv.tex:658–660`, revisiting Example 4.4):
   `Papers.arxiv_2609_33841.not_isReversiblyCadlagOn_of_not_isCompact_extendedCadlagValues`.
-- Corollary at L662–677: `Papers.arxiv_2609_33841.isReversiblyCadlagOn_of_completelyRegularSpace`,
+- Corollary 5.5 (`Cadlaguity_ArXiv.tex:662–677`):
+  `Papers.arxiv_2609_33841.isReversiblyCadlagOn_of_completelyRegularSpace`,
   `Papers.arxiv_2609_33841.isCompact_extendedCadlagValues_of_completelyRegularSpace`.
 
 ## Formalization Notes
@@ -80,9 +82,10 @@ open scoped Topology Uniformity
 
 section ReversiblyCadlagDefinitions
 
-/-- The left-limit trajectory `y_x` (`\eqref{eq:revers}`), given by `y_x(t) = x(t-)` for `t > 0`
-and `y_x(t) = x(0)` for `t ≤ 0`. -/
-@[expose] noncomputable def leftLimitFun {X : Type*} [TopologicalSpace X] [Nonempty X] (x : ℝ → X)
+/-- The left-limit trajectory `y_x` (Eq. (15), Definition 5.1), given by `y_x(t) = x(t-)` for
+`t > 0` and `y_x(t) = x(0)` for `t ≤ 0`. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def leftLimitFun {X : Type*} [TopologicalSpace X] [Nonempty X] (x : ℝ → X)
     (t : ℝ) : X :=
   if 0 < t then leftLimitVal x t else x 0
 
@@ -107,6 +110,7 @@ lemma leftLimitFun_of_nonpos {X : Type*} [TopologicalSpace X] [Nonempty X] (x : 
 
 /-- A function `y : ℝ → X` is *càglàd on `[0, T]`* if it is left-continuous at every `t ∈ (0, T]`
 and admits a right limit at every `t ∈ [0, T)`. -/
+@[nolint defsWithUnderscore]
 def IsCagladOn {X : Type*} [TopologicalSpace X] (T : ℝ) (y : ℝ → X) : Prop :=
   (∀ t ∈ Set.Ioc (0 : ℝ) T, ContinuousWithinAt y (Set.Iio t) t) ∧
     (∀ t ∈ Set.Ico (0 : ℝ) T, ∃ r : X, Tendsto y (𝓝[>] t) (𝓝 r))
@@ -120,6 +124,7 @@ lemma isCagladOn_def {X : Type*} [TopologicalSpace X] (T : ℝ) (y : ℝ → X) 
 
 /-- A function `x : ℝ → X` is *reversibly càdlàg on `[0, T]`* if `x` is càdlàg on `[0, T]` and its
 left-limit trajectory `leftLimitFun x` is càglàd on `[0, T]`. -/
+@[nolint defsWithUnderscore]
 def IsReversiblyCadlagOn {X : Type*} [TopologicalSpace X] [Nonempty X] (T : ℝ) (x : ℝ → X) : Prop :=
   IsCadlagOn T x ∧ IsCagladOn T (leftLimitFun x)
 
@@ -191,7 +196,8 @@ private lemma exists_Ioo_left_of_isCadlagOn {X : Type*} [TopologicalSpace X] [T2
 
 /-- Constant extension of `x` from `[0, T]` to `ℝ` (`x(t) = x(0)` for `t < 0` and `x(t) = x(T)`
 for `t > T`). -/
-@[expose] noncomputable def extendCadlag {X : Type*} (T : ℝ) (x : ℝ → X) (t : ℝ) : X :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def extendCadlag {X : Type*} (T : ℝ) (x : ℝ → X) (t : ℝ) : X :=
   if t < 0 then x 0 else if T < t then x T else x t
 
 /-- Explicit unfolding of `extendCadlag`. -/
@@ -255,6 +261,7 @@ lemma extendedCadlagValues_extendCadlag {X : Type*} [TopologicalSpace X] [Nonemp
 
 /-- An open interval `I ⊆ ℝ` is *good* for `x` and an open cover `U` if `extendCadlag T x '' I`
 is contained in some cover member `U α`. -/
+@[nolint defsWithUnderscore]
 def isGoodInterval {X : Type*} {ι : Type*} (U : ι → Set X) (T : ℝ) (x : ℝ → X)
     (I : Set ℝ) : Prop :=
   IsOpen I ∧ Set.OrdConnected I ∧ ∃ α : ι, extendCadlag T x '' I ⊆ U α
@@ -267,6 +274,7 @@ lemma isGoodInterval_def {X : Type*} {ι : Type*} (U : ι → Set X) (T : ℝ) (
   Iff.rfl
 
 /-- The union `S` of all good open intervals for `x` and `U`. -/
+@[nolint defsWithUnderscore]
 def goodIntervalUnion {X : Type*} {ι : Type*} (U : ι → Set X) (T : ℝ) (x : ℝ → X) : Set ℝ :=
   ⋃ (I : Set ℝ) (_ : isGoodInterval U T x I), I
 
@@ -299,10 +307,11 @@ lemma Ioi_subset_goodIntervalUnion {X : Type*} {ι : Type*} (U : ι → Set X) {
 
 /-- The exceptional set `B = [0, T] \ S` of points in `[0, T]` not belonging to any good open
 interval. -/
+@[nolint defsWithUnderscore]
 def cadlagBadSet {X : Type*} {ι : Type*} (U : ι → Set X) (T : ℝ) (x : ℝ → X) : Set ℝ :=
   Set.Icc (0 : ℝ) T \ goodIntervalUnion U T x
 
-/-- Lemma `\ref{Lem1}`: for a càdlàg function `x` in a Hausdorff space `X` and an open cover `U`
+/-- Lemma 5.3: for a càdlàg function `x` in a Hausdorff space `X` and an open cover `U`
 of `extendedCadlagValues T x`, the exceptional set `B = [0, T] \ S` is finite. -/
 theorem finite_cadlagBadSet {X : Type*} [TopologicalSpace X] [T2Space X] [Nonempty X]
     {T : ℝ} {x : ℝ → X} (hx : IsCadlagOn T x)
@@ -562,7 +571,7 @@ theorem exists_finset_cover_cagladValues {X : Type*} [TopologicalSpace X] [T2Spa
   rw [← hzt]
   exact hs hmem_z
 
-/-- Theorem `\ref{Th:revers}`: if `x` is reversibly càdlàg on `[0, T]` with values in a Hausdorff
+/-- Theorem 5.2: if `x` is reversibly càdlàg on `[0, T]` with values in a Hausdorff
 space `X`, then `extendedCadlagValues T x` (`K_x`) is compact. -/
 theorem isCompact_extendedCadlagValues_of_isReversiblyCadlagOn {X : Type*} [TopologicalSpace X]
     [T2Space X] [Nonempty X] {T : ℝ} (hT : 0 ≤ T) {x : ℝ → X}
@@ -586,7 +595,7 @@ theorem isCompact_extendedCadlagValues_of_isReversiblyCadlagOn {X : Type*} [Topo
     rcases Set.mem_iUnion₂.mp hv₂ with ⟨α, hα, hvα⟩
     exact Set.mem_iUnion₂.mpr ⟨α, Finset.mem_union_right _ hα, hvα⟩
 
-/-- Example `\ref{Ex:Jans}` revisited: any trajectory in a Hausdorff space whose extended value
+/-- Example 4.4 revisited: any trajectory in a Hausdorff space whose extended value
 set `K_x` is not compact fails to be reversibly càdlàg. -/
 theorem not_isReversiblyCadlagOn_of_not_isCompact_extendedCadlagValues {X : Type*}
     [TopologicalSpace X] [T2Space X] [Nonempty X] {T : ℝ} (hT : 0 ≤ T) {x : ℝ → X}
@@ -594,13 +603,23 @@ theorem not_isReversiblyCadlagOn_of_not_isCompact_extendedCadlagValues {X : Type
     ¬ IsReversiblyCadlagOn T x :=
   fun hrev ↦ hnot (isCompact_extendedCadlagValues_of_isReversiblyCadlagOn hT hrev)
 
-/-- Example `\ref{Ex:Jans}` revisited (L658–660): Janson's càdlàg trajectory `jansonTrajectory`
+/-- Example 4.4 revisited (L658–660): Janson's càdlàg trajectory `jansonTrajectory`
 into the Hausdorff space `SmirnovReal` is not reversibly càdlàg. -/
 theorem not_isReversiblyCadlagOn_jansonTrajectory :
     ¬ @IsReversiblyCadlagOn SmirnovReal smirnovTopology inferInstance 1 jansonTrajectory :=
   @not_isReversiblyCadlagOn_of_not_isCompact_extendedCadlagValues SmirnovReal smirnovTopology
     t2Space_smirnovReal inferInstance 1 zero_le_one jansonTrajectory
     not_isCompact_extendedCadlagValues_jansonTrajectory
+
+/-- Example 5.4 (`Cadlaguity_ArXiv.tex:658–660`, revisiting Example 4.4): the literal endpoint
+trajectory `jansonLiteralTrajectory` (`x(1) = 1`) into `SmirnovReal` is also not reversibly
+càdlàg. -/
+theorem not_isReversiblyCadlagOn_jansonLiteralTrajectory :
+    ¬ @IsReversiblyCadlagOn SmirnovReal smirnovTopology inferInstance 1
+      jansonLiteralTrajectory :=
+  @not_isReversiblyCadlagOn_of_not_isCompact_extendedCadlagValues SmirnovReal smirnovTopology
+    t2Space_smirnovReal inferInstance 1 zero_le_one jansonLiteralTrajectory
+    not_isCompact_extendedCadlagValues_jansonLiteralTrajectory
 
 end TheoremReversiblyCadlag
 

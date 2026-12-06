@@ -48,8 +48,9 @@ Combinatorial Bandits* (`arXiv:2602.02087v1`), under standard Lean axioms.
 ## Formalization Notes
 
 - As established in `SpectralVariance.lean`
-  (`exists_uniformCombActionSet_spanner_minEigenvalue_lt`), the spanner minimum-eigenvalue bound
-  $1 / (4 d^3)$ requires the John-type condition
+  (`exists_uniformCombActionSet_spanner_minEigenvalue_lt`) and `ComBCPCounterexample.lean`
+  (`exists_uniformCombActionSet_john_inv_dim_not_mem_polytope`), the spanner minimum-eigenvalue
+  bound $1 / (4 d^3)$ requires the John-type condition
   $\exists \mu', 1/d \le \lambda_{\min}(\Sigma(\mu'))$, and Algorithm 2's initialization
   $q_0 = [1/d, \dots, 1/d]$ requires $q_0 \in \mathcal{P}$; both are included in
   `swapComBCP_noSwapRegret`, and discharged unconditionally for $m$-sets in
@@ -64,6 +65,7 @@ namespace Papers.arxiv_2602_02087
 
 /-- Per-interval external-regret scaling factor $g(m, d) = 3 d^3 m^{3/2} \log d$ of
 `Swap-ComBCP` (`appendix.tex:639`). -/
+@[nolint defsWithUnderscore]
 noncomputable def swapComBCP_g (m d : ℕ) : ℝ :=
   3 * (d : ℝ) ^ 3 * (m : ℝ) ^ ((3 : ℝ) / 2) * Real.log (d : ℝ)
 
@@ -74,6 +76,7 @@ theorem swapComBCP_g_def (m d : ℕ) :
 
 /-- Meta-day base parameter $H = \max(2, \lfloor \lfloor \log T \rfloor^3 g(m, d)^3 \rfloor)$
 of `Swap-ComBCP`. -/
+@[nolint defsWithUnderscore]
 noncomputable def swapComBCPH (T m d : ℕ) : ℕ :=
   max 2 (Nat.floor ((Nat.floor (Real.log (T : ℝ)) : ℝ) ^ 3 * (swapComBCP_g m d) ^ 3))
 
@@ -92,6 +95,7 @@ theorem one_le_swapComBCPH (T m d : ℕ) : 1 ≤ swapComBCPH T m d :=
   le_trans (by decide : 1 ≤ 2) (two_le_swapComBCPH T m d)
 
 /-- Number of scales $K = \max(1, \lfloor \log T / \log H \rfloor)$ of `Swap-ComBCP`. -/
+@[nolint defsWithUnderscore]
 noncomputable def swapComBCPK (T H : ℕ) : ℕ :=
   max 1 (Nat.floor (Real.log (T : ℝ) / Real.log (H : ℝ)))
 
@@ -106,6 +110,7 @@ theorem one_le_swapComBCPK (T H : ℕ) : 1 ≤ swapComBCPK T H :=
 
 /-- `Swap-ComBCP` learner instantiated with horizon-dependent parameters
 `H = swapComBCPH T m d` and `K = swapComBCPK T H`. -/
+@[nolint defsWithUnderscore]
 noncomputable def swapComBCPOfHorizon {d : ℕ} (m : ℕ) {A : Finset (Fin d → ℝ)} (hd : 1 ≤ d)
     (T : ℕ) {C : ℝ} {b : Fin d → Fin d → ℝ}
     (hb : Optimization.IsApproxBarycentricSpanner C (A : Set (Fin d → ℝ)) b)
@@ -479,6 +484,7 @@ theorem swapComBCP_noSwapRegret {d m T : ℕ} {A : Finset (Fin d → ℝ)}
 
 /-- Explicit $2$-approximate barycentric spanner for $m$-sets constructed via the
 Awerbuch–Kleinberg algorithm with greedy linear maximization oracle `mSetLinearMaxOracle`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mSetTwoApproxSpanner {d m : ℕ} (hm : 1 ≤ m) (hmd : m ≤ d) :
     Fin d → Fin d → ℝ :=
   Optimization.awerbuchKleinbergSpanner (mSetLinearMaxOracle hm hmd) 2

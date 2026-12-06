@@ -89,7 +89,7 @@ Source file: `main.tex` (`arXiv:2607.25950v1`):
   (`wedmdDiagDeriv_testFunc_eq`, `wedmdDiagDeriv_index_typo_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_25950
 
@@ -102,30 +102,32 @@ section LinearFlowAndDict
 
 /-- Canonical coordinate observable dictionary $f_l(\mathbf{x}) = x_l$ lifted into `[RCLike 𝕜]`.
 -/
+@[nolint defsWithUnderscore]
 def canonicalCoordDict {d : ℕ} (𝕜 : Type*) [RCLike 𝕜] (x : EuclideanSpace ℝ (Fin d))
     (l : Fin d) : 𝕜 :=
   algebraMap ℝ 𝕜 (x l)
 
 lemma canonicalCoordDict_def {d : ℕ} (𝕜 : Type*) [RCLike 𝕜] (x : EuclideanSpace ℝ (Fin d))
     (l : Fin d) :
-    canonicalCoordDict 𝕜 x l = algebraMap ℝ 𝕜 (x l) := rfl
+    canonicalCoordDict 𝕜 x l = algebraMap ℝ 𝕜 (x l) := by rfl
 
 @[simp, grind =] lemma canonicalCoordDict_apply {d : ℕ} (𝕜 : Type*) [RCLike 𝕜]
     (x : EuclideanSpace ℝ (Fin d)) (l : Fin d) :
-    canonicalCoordDict 𝕜 x l = algebraMap ℝ 𝕜 (x l) := rfl
+    canonicalCoordDict 𝕜 x l = algebraMap ℝ 𝕜 (x l) := by rfl
 
 lemma canonicalCoordDict_real_apply {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (l : Fin d) :
-    canonicalCoordDict ℝ x l = x l := rfl
+    canonicalCoordDict ℝ x l = x l := by rfl
 
 /-- Exact continuous-time linear ODE trajectory $\Phi_t(\mathbf{x}) = e^{t \mathbf{A}}
 \mathbf{x}$ on `EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def linearSystemFlow {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   Matrix.toEuclideanLin (NormedSpace.exp (t • A)) x
 
 lemma linearSystemFlow_def {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
-    linearSystemFlow A t x = Matrix.toEuclideanLin (NormedSpace.exp (t • A)) x := rfl
+    linearSystemFlow A t x = Matrix.toEuclideanLin (NormedSpace.exp (t • A)) x := by rfl
 
 @[simp, grind =] lemma linearSystemFlow_apply {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
@@ -231,7 +233,7 @@ theorem vecFieldKoopmanGen_canonicalCoordDict {d : ℕ} (𝕜 : Type*) [RCLike �
       ∑ m : Fin d, algebraMap ℝ 𝕜 (A l m) * canonicalCoordDict 𝕜 x m := by
   let P : EuclideanSpace ℝ (Fin d) →L[ℝ] 𝕜 :=
     (RCLike.ofRealCLM (K := 𝕜)).comp (EuclideanSpace.proj (𝕜 := ℝ) l)
-  have hP_eq : (fun z ↦ canonicalCoordDict 𝕜 z l) = ⇑P := rfl
+  have hP_eq : (fun z ↦ canonicalCoordDict 𝕜 z l) = ⇑P := by rfl
   rw [hP_eq, vecFieldKoopmanGen_eq_of_hasFDerivAt (P.hasFDerivAt (x := x))]
   change algebraMap ℝ 𝕜 ((Matrix.toEuclideanLin A x) l) = _
   simp [Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, map_sum, map_mul]
@@ -448,21 +450,23 @@ section DiagonalizableLinearSystems
 
 /-- Modal initial-coordinate vector $\tilde{\mathbf{x}} = \mathbf{V}^{-1}\mathbf{x}$ for a
 similarity diagonalization $\mathbf{A} = \mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def linearDiagCoord {d : ℕ} {𝕜 : Type*} [RCLike 𝕜] (V : Matrix (Fin d) (Fin d) 𝕜)
     (x : EuclideanSpace ℝ (Fin d)) : Fin d → 𝕜 :=
   V⁻¹ *ᵥ fun i ↦ canonicalCoordDict 𝕜 x i
 
 lemma linearDiagCoord_def {d : ℕ} {𝕜 : Type*} [RCLike 𝕜] (V : Matrix (Fin d) (Fin d) 𝕜)
     (x : EuclideanSpace ℝ (Fin d)) :
-    linearDiagCoord V x = V⁻¹ *ᵥ fun i ↦ canonicalCoordDict 𝕜 x i := rfl
+    linearDiagCoord V x = V⁻¹ *ᵥ fun i ↦ canonicalCoordDict 𝕜 x i := by rfl
 
 @[simp, grind =] lemma linearDiagCoord_apply {d : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (V : Matrix (Fin d) (Fin d) 𝕜) (x : EuclideanSpace ℝ (Fin d)) (n : Fin d) :
-    linearDiagCoord V x n = (V⁻¹ *ᵥ fun i ↦ canonicalCoordDict 𝕜 x i) n := rfl
+    linearDiagCoord V x n = (V⁻¹ *ᵥ fun i ↦ canonicalCoordDict 𝕜 x i) n := by rfl
 
 /-- Diagonalized weak Gram matrix $\tilde{\mathbf{G}} = \int_0^{t_f} \boldsymbol{\Psi}(t)
 \tilde{\mathbf{x}}^T e^{\boldsymbol{\Lambda} t}\,dt$ with entries
 $\tilde{\mathbf{G}}_{k n} = \int_0^{t_f} \psi_k(t)\,\tilde{x}_n e^{\lambda_n t}\,dt$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdDiagGram {d : ℕ} {κ : Type*} {𝕜 : Type*} [RCLike 𝕜]
     (tf : ℝ) (ψ : κ → ℝ → ℝ) (lam xTilde : Fin d → 𝕜) : Matrix κ (Fin d) 𝕜 :=
   Matrix.of fun k n ↦ ∫ t in (0 : ℝ)..tf, (ψ k t) • (xTilde n * NormedSpace.exp ((t : 𝕜) * lam n))
@@ -471,16 +475,17 @@ lemma wedmdDiagGram_def {d : ℕ} {κ : Type*} {𝕜 : Type*} [RCLike 𝕜]
     (tf : ℝ) (ψ : κ → ℝ → ℝ) (lam xTilde : Fin d → 𝕜) :
     wedmdDiagGram tf ψ lam xTilde =
       Matrix.of fun k n ↦
-        ∫ t in (0 : ℝ)..tf, (ψ k t) • (xTilde n * NormedSpace.exp ((t : 𝕜) * lam n)) := rfl
+        ∫ t in (0 : ℝ)..tf, (ψ k t) • (xTilde n * NormedSpace.exp ((t : 𝕜) * lam n)) := by rfl
 
 @[simp, grind =] lemma wedmdDiagGram_apply {d : ℕ} {κ : Type*} {𝕜 : Type*} [RCLike 𝕜]
     (tf : ℝ) (ψ : κ → ℝ → ℝ) (lam xTilde : Fin d → 𝕜) (k : κ) (n : Fin d) :
     wedmdDiagGram tf ψ lam xTilde k n =
-      ∫ t in (0 : ℝ)..tf, (ψ k t) • (xTilde n * NormedSpace.exp ((t : 𝕜) * lam n)) := rfl
+      ∫ t in (0 : ℝ)..tf, (ψ k t) • (xTilde n * NormedSpace.exp ((t : 𝕜) * lam n)) := by rfl
 
 /-- Diagonalized weak derivative matrix $\tilde{\mathbf{D}} = \int_0^{t_f}
 \dot{\boldsymbol{\Psi}}(t) \tilde{\mathbf{x}}^T e^{\boldsymbol{\Lambda} t}\,dt$ with entries
 $\tilde{\mathbf{D}}_{k n} = \int_0^{t_f} \dot{\psi}_k(t)\,\tilde{x}_n e^{\lambda_n t}\,dt$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdDiagDeriv {d : ℕ} {κ : Type*} {𝕜 : Type*} [RCLike 𝕜]
     (tf : ℝ) (ψ : κ → ℝ → ℝ) (lam xTilde : Fin d → 𝕜) : Matrix κ (Fin d) 𝕜 :=
   Matrix.of fun k n ↦
@@ -490,12 +495,13 @@ lemma wedmdDiagDeriv_def {d : ℕ} {κ : Type*} {𝕜 : Type*} [RCLike 𝕜]
     (tf : ℝ) (ψ : κ → ℝ → ℝ) (lam xTilde : Fin d → 𝕜) :
     wedmdDiagDeriv tf ψ lam xTilde =
       Matrix.of fun k n ↦
-        ∫ t in (0 : ℝ)..tf, (deriv (ψ k) t) • (xTilde n * NormedSpace.exp ((t : 𝕜) * lam n)) := rfl
+        ∫ t in (0 : ℝ)..tf, (deriv (ψ k) t) • (xTilde n * NormedSpace.exp ((t : 𝕜) * lam n)) := by
+  rfl
 
 @[simp, grind =] lemma wedmdDiagDeriv_apply {d : ℕ} {κ : Type*} {𝕜 : Type*} [RCLike 𝕜]
     (tf : ℝ) (ψ : κ → ℝ → ℝ) (lam xTilde : Fin d → 𝕜) (k : κ) (n : Fin d) :
     wedmdDiagDeriv tf ψ lam xTilde k n =
-      ∫ t in (0 : ℝ)..tf, (deriv (ψ k) t) • (xTilde n * NormedSpace.exp ((t : 𝕜) * lam n)) := rfl
+      ∫ t in (0 : ℝ)..tf, (deriv (ψ k) t) • (xTilde n * NormedSpace.exp ((t : 𝕜) * lam n)) := by rfl
 
 /-- Similarity exponential formula: if `A.map (algebraMap ℝ 𝕜) = V * diagonal lam * V⁻¹` with
 `IsUnit V`, then `exp (t • A.map (algebraMap ℝ 𝕜)) = V * diagonal (fun n ↦ exp ((t : 𝕜) * lam n))
@@ -607,8 +613,9 @@ theorem wedmdGramMatrix_linearSystem_eq_diag_mul_transpose {d : ℕ} {κ : Type*
     (hV : IsUnit V) (hdiag : A.map (algebraMap ℝ 𝕜) = V * Matrix.diagonal lam * V⁻¹)
     (x : EuclideanSpace ℝ (Fin d)) :
     wedmdGramMatrix tf ψ (canonicalCoordDict 𝕜) (fun t ↦ linearSystemFlow A t x) =
-      wedmdDiagGram tf ψ lam (linearDiagCoord V x) * Vᵀ :=
-  wedmdMatrix_linearSystem_eq_diag_mul_transpose_aux hψ A V lam hV hdiag x
+      wedmdDiagGram tf ψ lam (linearDiagCoord V x) * Vᵀ := by
+  rw [wedmdGramMatrix_def, wedmdDiagGram_def]
+  exact wedmdMatrix_linearSystem_eq_diag_mul_transpose_aux hψ A V lam hV hdiag x
 
 /-- **Similarity factorization of the WEDMD derivative matrix** ($\mathbf{D} =
 \tilde{\mathbf{D}}\mathbf{V}^T$). -/
@@ -618,8 +625,9 @@ theorem wedmdDerivMatrix_linearSystem_eq_diag_mul_transpose {d : ℕ} {κ : Type
     (hV : IsUnit V) (hdiag : A.map (algebraMap ℝ 𝕜) = V * Matrix.diagonal lam * V⁻¹)
     (x : EuclideanSpace ℝ (Fin d)) :
     wedmdDerivMatrix tf ψ (canonicalCoordDict 𝕜) (fun t ↦ linearSystemFlow A t x) =
-      wedmdDiagDeriv tf ψ lam (linearDiagCoord V x) * Vᵀ :=
-  wedmdMatrix_linearSystem_eq_diag_mul_transpose_aux
+      wedmdDiagDeriv tf ψ lam (linearDiagCoord V x) * Vᵀ := by
+  rw [wedmdDerivMatrix_def, wedmdDiagDeriv_def]
+  exact wedmdMatrix_linearSystem_eq_diag_mul_transpose_aux
     (fun k ↦ (hψ k).continuous_deriv_one) A V lam hV hdiag x
 
 /-- **Transformed generalized eigenvalue pencil equivalence (ll. 331–335).** Under $\mathbf{A} =
@@ -767,8 +775,14 @@ open scoped ComplexOrder
 
 private lemma planarBumpTest_contDiff (k : Fin 2) : ContDiff ℝ 1 (planarBumpTest k) := by
   fin_cases k
-  · change ContDiff ℝ 1 (fun t : ℝ ↦ t ^ 2 * (1 - t) ^ 2); fun_prop
-  · change ContDiff ℝ 1 (fun t : ℝ ↦ t ^ 3 * (1 - t) ^ 2); fun_prop
+  · change ContDiff ℝ 1 (planarBumpTest 0)
+    rw [show planarBumpTest 0 = fun t : ℝ ↦ t ^ 2 * (1 - t) ^ 2 from
+      funext planarBumpTest_zero_apply]
+    fun_prop
+  · change ContDiff ℝ 1 (planarBumpTest 1)
+    rw [show planarBumpTest 1 = fun t : ℝ ↦ t ^ 3 * (1 - t) ^ 2 from
+      funext planarBumpTest_one_apply]
+    fun_prop
 
 private lemma planarBumpTest_zero (k : Fin 2) : planarBumpTest k 0 = 0 := by
   fin_cases k <;> simp
@@ -779,8 +793,12 @@ private lemma planarBumpTest_one (k : Fin 2) : planarBumpTest k 1 = 0 := by
 private lemma planarBumpTest_nonneg (k : Fin 2) (t : ℝ) (ht : t ∈ Set.Icc 0 1) :
     0 ≤ planarBumpTest k t := by
   fin_cases k
-  · exact mul_nonneg (sq_nonneg t) (sq_nonneg _)
-  · exact mul_nonneg (pow_nonneg ht.1 3) (sq_nonneg _)
+  · change 0 ≤ planarBumpTest 0 t
+    rw [planarBumpTest_zero_apply]
+    exact mul_nonneg (sq_nonneg t) (sq_nonneg _)
+  · change 0 ≤ planarBumpTest 1 t
+    rw [planarBumpTest_one_apply]
+    exact mul_nonneg (pow_nonneg ht.1 3) (sq_nonneg _)
 
 /-- **Full-rank $2 \times 2$ deterministic linear-system joint witness.** On
 `EuclideanSpace ℝ (Fin 2)` with $\mathbf{A} = \mathrm{diag}(-1, -2)$, $\mathbf{x} = (1, 1)$, and
@@ -1051,7 +1069,8 @@ theorem wedmdDiagDeriv_index_typo_counterexample :
   have hp1 : 1 < p := by norm_num [p]
   have hp0 : 0 < p := by norm_num [p]
   have hr0 : 0 < r := by norm_num [r]
-  have hψ_cd : ∀ i : Fin 2, ContDiff ℝ 1 (ψ i) := fun i ↦ contDiff_one_wedmdTestFunc hp1 r (c i)
+  have hψ_cd : ∀ i : Fin 2, ContDiff ℝ 1 (ψ i) :=
+    fun i ↦ contDiff_one_wedmdTestFunc hp1 r hr0 (c i)
   have hψ0 : ∀ i : Fin 2, ψ i 0 = 0 := fun i ↦ wedmdTestFunc_zero_of_mem_Icc hp0 hr0 (hc_bnds i).1
   have hψtf : ∀ i : Fin 2, ψ i tf = 0 :=
     fun i ↦ wedmdTestFunc_tf_of_mem_Icc hp0 hr0 (hc_bnds i).2
@@ -1063,12 +1082,12 @@ theorem wedmdDiagDeriv_index_typo_counterexample :
       simp [ψ, xTilde, n, lam, Real.exp_eq_exp_ℝ]
     rw [hdiag0]
     refine intervalIntegral.integral_pos (by norm_num [tf])
-      ((continuous_wedmdTestFunc hp0 r (c k)).mul
+      ((continuous_wedmdTestFunc hp0 r hr0 (c k)).mul
         (Real.continuous_exp.comp continuous_neg)).continuousOn
-      (fun t _ ↦ mul_nonneg (wedmdTestFunc_nonneg p r (c k) t) (Real.exp_nonneg _))
+      (fun t _ ↦ mul_nonneg (wedmdTestFunc_nonneg p r hp0.le hr0 (c k) t) (Real.exp_nonneg _))
       ⟨3 / 2, by norm_num [tf], ?_⟩
     have hck : c k = 3 / 2 := by simp [c, k]
-    rw [hck, wedmdTestFunc_self]
+    rw [hck, wedmdTestFunc_self p r hr0]
     positivity
   have hD_pos : 0 < wedmdDiagDeriv tf ψ lam xTilde k n := by
     rw [wedmdDiagDeriv_eq_neg_lam_mul_diagGram hψ_cd hψ0 hψtf lam xTilde k n]

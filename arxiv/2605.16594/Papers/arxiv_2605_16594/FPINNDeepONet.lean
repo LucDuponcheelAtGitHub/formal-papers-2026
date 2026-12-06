@@ -27,11 +27,13 @@ Formalizes Section 3 of Lu–Hao–Moya–Lin (`arXiv:2605.16594v1`) inside
    (`abs_fpinnDiscreteResidual_sub_continuous_le`,
    `abs_fpinnDiscreteResidual_deepONet_tanh_sub_continuous_le`).
 2. **Loss functionals & relative $\ell^2$ error**: `fpinnResidualLoss`,
-   `fpinnDiscreteResidualLoss`, `fpinnInitialLoss`, `fpinnBoundaryLoss`, `fpinnPhysicalLoss`,
-   `fpinnDiscretePhysicalLoss`, `fpinnDataLoss`, `fpinnTotalLoss`, `fpinnDiscreteTotalLoss`,
-   and `fpinnRelativeError`, bridged to `DeepOperator.piDeepONetPhysicalLoss` and
-   `DeepOperator.piDeepONetTotalLoss`, with nonnegativity, exact-zero characterizations, `IsMinOn`
-   optimality, and relative error control.
+   `fpinnDiscreteResidualLoss`, `fpinnInitialLoss`, `fpinnInitialVelocityLoss`,
+   `fpinnTwoTermInitialLoss`, `fpinnBoundaryLoss`, `fpinnPhysicalLoss`,
+   `fpinnTwoTermPhysicalLoss`, `fpinnDiscretePhysicalLoss`, `fpinnTwoTermDiscretePhysicalLoss`,
+   `fpinnDataLoss`, `fpinnTotalLoss`, `fpinnTwoTermTotalLoss`, `fpinnDiscreteTotalLoss`,
+   `fpinnTwoTermDiscreteTotalLoss`, and `fpinnRelativeError`, bridged to
+   `DeepOperator.piDeepONetPhysicalLoss` and `DeepOperator.piDeepONetTotalLoss`, with
+   nonnegativity, exact-zero characterizations, `IsMinOn` optimality, and relative error control.
 3. **Algorithms 1 & 2 (fixed- and variable-order frameworks)**: `SensorDeepONet`,
    `fixedOrderDeepONetPred`, `fixedOrderApproxForcing`, `fixedOrderEpochObjective`,
    `pairOrderInput`, `variableOrderDeepONetPred`, `variableOrderApproxForcing`,
@@ -48,18 +50,23 @@ Formalizes Section 3 of Lu–Hao–Moya–Lin (`arXiv:2605.16594v1`) inside
   `Papers.arxiv_2605_16594.abs_fpinnDiscreteResidual_deepONet_tanh_sub_continuous_le`.
 - `Papers.arxiv_2605_16594.fpinnResidualLoss`,
   `Papers.arxiv_2605_16594.fpinnDiscreteResidualLoss`,
-  `Papers.arxiv_2605_16594.fpinnInitialLoss`, `Papers.arxiv_2605_16594.fpinnBoundaryLoss`,
-  `Papers.arxiv_2605_16594.fpinnPhysicalLoss`,
+  `Papers.arxiv_2605_16594.fpinnInitialLoss`, `Papers.arxiv_2605_16594.fpinnInitialVelocityLoss`,
+  `Papers.arxiv_2605_16594.fpinnTwoTermInitialLoss`,
+  `Papers.arxiv_2605_16594.fpinnBoundaryLoss`, `Papers.arxiv_2605_16594.fpinnPhysicalLoss`,
+  `Papers.arxiv_2605_16594.fpinnTwoTermPhysicalLoss`,
   `Papers.arxiv_2605_16594.fpinnDiscretePhysicalLoss`,
+  `Papers.arxiv_2605_16594.fpinnTwoTermDiscretePhysicalLoss`,
   `Papers.arxiv_2605_16594.fpinnDataLoss`, `Papers.arxiv_2605_16594.fpinnTotalLoss`,
+  `Papers.arxiv_2605_16594.fpinnTwoTermTotalLoss`,
   `Papers.arxiv_2605_16594.fpinnDiscreteTotalLoss`,
+  `Papers.arxiv_2605_16594.fpinnTwoTermDiscreteTotalLoss`,
   `Papers.arxiv_2605_16594.fpinnRelativeError`,
-  `Papers.arxiv_2605_16594.fpinnPhysicalLoss_nonneg`,
-  `Papers.arxiv_2605_16594.fpinnTotalLoss_nonneg`,
-  `Papers.arxiv_2605_16594.fpinnRelativeError_nonneg`,
   `Papers.arxiv_2605_16594.fpinnTotalLoss_eq_zero_iff`,
+  `Papers.arxiv_2605_16594.fpinnTwoTermTotalLoss_eq_zero_iff`,
   `Papers.arxiv_2605_16594.isMinOn_fpinnTotalLoss_of_exact`,
-  `Papers.arxiv_2605_16594.fpinnRelativeError_le_of_totalLoss`.
+  `Papers.arxiv_2605_16594.isMinOn_fpinnTwoTermTotalLoss_of_exact`,
+  `Papers.arxiv_2605_16594.fpinnRelativeError_le_of_totalLoss`,
+  `Papers.arxiv_2605_16594.fpinnRelativeError_le_of_twoTermTotalLoss`.
 - `Papers.arxiv_2605_16594.SensorDeepONet`,
   `Papers.arxiv_2605_16594.fixedOrderDeepONetPred`,
   `Papers.arxiv_2605_16594.fixedOrderApproxForcing`,
@@ -75,39 +82,53 @@ Formalizes Section 3 of Lu–Hao–Moya–Lin (`arXiv:2605.16594v1`) inside
   `Papers.arxiv_2605_16594.variableOrderEpochObjective_eq_fixedOrderEpochObjective_of_const`,
   `Papers.arxiv_2605_16594.variableOrderEpoch_iterate_le`,
   `Papers.arxiv_2605_16594.exists_smooth_variableOrderDeepONetPred_of_discontinuous_orders`,
-  `Papers.arxiv_2605_16594.exists_exact_and_perturbed_fpinnTotalLoss_and_epoch_step`.
+  `Papers.arxiv_2605_16594.exists_exact_and_perturbed_fpinnTotalLoss_and_epoch_step`,
+  `Papers.arxiv_2605_16594.exists_exact_and_perturbed_fpinnTwoTermTotalLoss`.
 
 ## Source correspondence
 
 From `main_arxiv.tex` (Section 3, `arXiv:2605.16594v1`):
-- `\label{fig:DeepONet framework}` (Eqs. `(19)`–`(21)`): `SensorDeepONet`, `fpinnContinuousOp`,
-  `fpinnContinuousResidual`, `fpinnDiscreteOp`, `fpinnDiscreteResidual`,
+- Fig. 1 and surrounding displays (Section 3): `SensorDeepONet`,
+  `fpinnContinuousOp`, `fpinnContinuousResidual`, `fpinnDiscreteOp`, `fpinnDiscreteResidual`,
   `abs_fpinnDiscreteResidual_sub_continuous_le`,
   `abs_fpinnDiscreteResidual_deepONet_tanh_sub_continuous_le`, `fpinnResidualLoss`,
-  `fpinnDiscreteResidualLoss`, `fpinnInitialLoss`, `fpinnBoundaryLoss`, `fpinnPhysicalLoss`,
-  `fpinnDiscretePhysicalLoss`, `fpinnDataLoss`.
-- `\label{fPINN-DeepONet loss function}` (Eq. `(22)`): `fpinnTotalLoss`,
-  `fpinnDiscreteTotalLoss`, `fpinnTotalLoss_nonneg`, `fpinnTotalLoss_eq_zero_iff`,
-  `isMinOn_fpinnTotalLoss_of_exact`.
-- `\label{mse_error}` (Eq. `(23)`): `fpinnRelativeError`, `fpinnRelativeError_nonneg`,
-  `fpinnRelativeError_le_of_totalLoss`, `fpinnRelativeError_le_of_discreteTotalLoss`.
-- `\label{alg:fixed-fpde}`: `fixedOrderDeepONetPred`, `fixedOrderApproxForcing`,
+  `fpinnDiscreteResidualLoss`, `fpinnInitialLoss`, `fpinnInitialVelocityLoss`,
+  `fpinnTwoTermInitialLoss`, `fpinnBoundaryLoss`, `fpinnPhysicalLoss`,
+  `fpinnTwoTermPhysicalLoss`, `fpinnDiscretePhysicalLoss`, `fpinnTwoTermDiscretePhysicalLoss`,
+  `fpinnDataLoss`.
+- Eq. (32) (Section 3 total loss): `fpinnTotalLoss`, `fpinnTwoTermTotalLoss`,
+  `fpinnDiscreteTotalLoss`, `fpinnTwoTermDiscreteTotalLoss`, `fpinnTotalLoss_nonneg`,
+  `fpinnTotalLoss_eq_zero_iff`, `fpinnTwoTermTotalLoss_eq_zero_iff`,
+  `isMinOn_fpinnTotalLoss_of_exact`, `isMinOn_fpinnTwoTermTotalLoss_of_exact`.
+- Eq. (33) (Section 3 relative error): `fpinnRelativeError`, `fpinnRelativeError_nonneg`,
+  `fpinnRelativeError_le_of_totalLoss`, `fpinnRelativeError_le_of_discreteTotalLoss`,
+  `fpinnRelativeError_le_of_twoTermTotalLoss`,
+  `fpinnRelativeError_le_of_twoTermDiscreteTotalLoss`.
+- Algorithm 1 (Section 3): `fixedOrderDeepONetPred`, `fixedOrderApproxForcing`,
   `fixedOrderEpochObjective`, `contDiff_fixedOrderDeepONetPred`,
   `fixedOrderDeepONetPred_congr_sensors`, `fixedOrderEpoch_iterate_le`.
-- `\label{alg:variable-fpde}`: `pairOrderInput`, `variableOrderDeepONetPred`,
+- Algorithm 2 (Section 3): `pairOrderInput`, `variableOrderDeepONetPred`,
   `variableOrderApproxForcing`, `variableOrderEpochObjective`,
   `contDiff_variableOrderDeepONetPred_tanh`,
   `variableOrderEpochObjective_eq_fixedOrderEpochObjective_of_const`,
   `variableOrderEpoch_iterate_le`,
   `exists_smooth_variableOrderDeepONetPred_of_discontinuous_orders`,
-  `exists_exact_and_perturbed_fpinnTotalLoss_and_epoch_step`.
+  `exists_exact_and_perturbed_fpinnTotalLoss_and_epoch_step`,
+  `exists_exact_and_perturbed_fpinnTwoTermTotalLoss`.
 
 ## Formalization Notes
 
-None.
+- Section 3 prose (`main_arxiv.tex`) states only $u(x, 0)$ for the initial condition loss
+  $\mathcal{L}_{ic}$, which `fpinnInitialLoss` / `fpinnPhysicalLoss` / `fpinnTotalLoss` formalize
+  directly (bridging to `DeepOperator.piDeepONetPhysicalLoss` and `piDeepONetTotalLoss`).
+  For general superdiffusive orders $\beta \in (1, 2)$ in Section 2 Eq. (2), which
+  also prescribes $u_t(x, 0) = \phi_1(x)$, `fpinnInitialVelocityLoss`, `fpinnTwoTermInitialLoss`,
+  `fpinnTwoTermPhysicalLoss`, `fpinnTwoTermTotalLoss`, `fpinnTwoTermDiscretePhysicalLoss`, and
+  `fpinnTwoTermDiscreteTotalLoss` incorporate the matching derivative-trace initial-velocity
+  penalty.
 -/
 
-@[expose] public section
+public section
 
 open NeuralNetwork DeepOperator
 
@@ -132,9 +153,8 @@ namespace SensorDeepONet
 variable {X : Type*} {m d q : ℕ}
 
 /-- Discretize an input function `u : X → ℝ` at the `m` sensor locations of `S`. -/
-def encode (S : SensorDeepONet X m d q) (u : X → ℝ) : Fin m → ℝ :=
+@[expose] def encode (S : SensorDeepONet X m d q) (u : X → ℝ) : Fin m → ℝ :=
   fun j ↦ u (S.sensors j)
-
 /-- Definitional expansion of `SensorDeepONet.encode`. -/
 theorem encode_def (S : SensorDeepONet X m d q) (u : X → ℝ) :
     S.encode u = fun j ↦ u (S.sensors j) := rfl
@@ -146,13 +166,13 @@ lemma encode_apply (S : SensorDeepONet X m d q) (u : X → ℝ) (j : Fin m) :
 /-- Sensor encoding depends only on the values of `u` at `S.sensors`. -/
 theorem encode_congr (S : SensorDeepONet X m d q) {u₁ u₂ : X → ℝ}
     (h : ∀ j, u₁ (S.sensors j) = u₂ (S.sensors j)) :
-    S.encode u₁ = S.encode u₂ := funext h
+    S.encode u₁ = S.encode u₂ := by rw [S.encode_def u₁, S.encode_def u₂]; exact funext h
 
 /-- `(1 + 1)`-dimensional spatiotemporal scalar prediction `G_θ(u)(x, t)` of `S` with scalar
 activation `a : ℝ → ℝ`. -/
-def evalSpaceTime1D (S : SensorDeepONet X m 2 q) (a : ℝ → ℝ) (u : X → ℝ) (p : ℝ × ℝ) : ℝ :=
+@[expose] def evalSpaceTime1D (S : SensorDeepONet X m 2 q) (a : ℝ → ℝ) (u : X → ℝ)
+    (p : ℝ × ℝ) : ℝ :=
   S.net.evalScalarSpaceTime a (S.encode u) p
-
 /-- Definitional expansion of `SensorDeepONet.evalSpaceTime1D`. -/
 theorem evalSpaceTime1D_def (S : SensorDeepONet X m 2 q) (a : ℝ → ℝ) (u : X → ℝ) (p : ℝ × ℝ) :
     S.evalSpaceTime1D a u p = S.net.evalScalarSpaceTime a (S.encode u) p := rfl
@@ -183,7 +203,7 @@ theorem contDiff_evalSpaceTime1D_tanh (S : SensorDeepONet X m 2 q) {k : WithTop 
 
 /-- Construct a single-layer branch and trunk `SensorDeepONet X m d q` on canonical
 `DeepOperator.DeepONet`. -/
-def singleLayer (sensors : Fin m → X) (Lb : AffineLayer m q) (Lt : AffineLayer d q) :
+@[expose] def singleLayer (sensors : Fin m → X) (Lb : AffineLayer m q) (Lt : AffineLayer d q) :
     SensorDeepONet X m d q where
   sensors := sensors
   net :=
@@ -193,6 +213,8 @@ def singleLayer (sensors : Fin m → X) (Lb : AffineLayer m q) (Lt : AffineLayer
       trunk_inDim := rfl
       branch_outDim := rfl
       trunk_outDim := rfl }
+
+attribute [nolint defsWithUnderscore] sensors net encode evalSpaceTime1D singleLayer
 
 end SensorDeepONet
 
@@ -204,12 +226,11 @@ section Residuals
 
 /-- Continuous two-term variable-order time-fractional mixed diffusion-wave operator
 `K₁ * {}_0^C D_t^α u(x, t) + K₂ * {}_0^C D_t^{2, β} u(x, t) - ∂_x^2 u(x, t)` on `ℝ × ℝ`. -/
-noncomputable def fpinnContinuousOp (K₁ K₂ : ℝ) (α β : ℝ × ℝ → ℝ) (u : ℝ × ℝ → ℝ)
+@[expose] noncomputable def fpinnContinuousOp (K₁ K₂ : ℝ) (α β : ℝ × ℝ → ℝ) (u : ℝ × ℝ → ℝ)
     (p : ℝ × ℝ) : ℝ :=
   K₁ * MeasureTheory.caputoDeriv (α p) 0 (fun s ↦ u (p.1, s)) p.2 +
     K₂ * MeasureTheory.caputoDerivOrder 2 (β p) 0 (fun s ↦ u (p.1, s)) p.2 -
     iteratedDeriv 2 (fun ξ ↦ u (ξ, p.2)) p.1
-
 /-- Definitional expansion of `fpinnContinuousOp`. -/
 theorem fpinnContinuousOp_def (K₁ K₂ : ℝ) (α β : ℝ × ℝ → ℝ) (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     fpinnContinuousOp K₁ K₂ α β u p =
@@ -219,12 +240,11 @@ theorem fpinnContinuousOp_def (K₁ K₂ : ℝ) (α β : ℝ × ℝ → ℝ) (u 
 
 /-- Pointwise continuous two-term fPINN PDE residual
 `K₁ * {}_0^C D_t^α u(x, t) + K₂ * {}_0^C D_t^{2, β} u(x, t) - ∂_x^2 u(x, t) - f(x, t)`. -/
-noncomputable def fpinnContinuousResidual (K₁ K₂ : ℝ) (α β f : ℝ × ℝ → ℝ)
+@[expose] noncomputable def fpinnContinuousResidual (K₁ K₂ : ℝ) (α β f : ℝ × ℝ → ℝ)
     (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   K₁ * MeasureTheory.caputoDeriv (α p) 0 (fun s ↦ u (p.1, s)) p.2 +
     K₂ * MeasureTheory.caputoDerivOrder 2 (β p) 0 (fun s ↦ u (p.1, s)) p.2 -
     iteratedDeriv 2 (fun ξ ↦ u (ξ, p.2)) p.1 - f p
-
 /-- Definitional expansion of `fpinnContinuousResidual`. -/
 theorem fpinnContinuousResidual_def (K₁ K₂ : ℝ) (α β f : ℝ × ℝ → ℝ)
     (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
@@ -250,14 +270,13 @@ theorem fpinnContinuousResidual_eq_physicsResidual (K₁ K₂ : ℝ) (α β f : 
 
 /-- Discrete $L_1$/modified-$L_2$ fPINN operator at `(q.1, q.2 * τ)` using exact spatial second
 differentiation `iteratedDeriv 2` and initial velocity `deriv (fun s ↦ u (q.1, s)) 0`. -/
-noncomputable def fpinnDiscreteOp (K₁ K₂ τ : ℝ) (α β : ℝ × ℝ → ℝ) (u : ℝ × ℝ → ℝ)
+@[expose] noncomputable def fpinnDiscreteOp (K₁ K₂ τ : ℝ) (α β : ℝ × ℝ → ℝ) (u : ℝ × ℝ → ℝ)
     (q : ℝ × ℕ) : ℝ :=
   let p : ℝ × ℝ := (q.1, (q.2 : ℝ) * τ)
   K₁ * NumericalAnalysis.caputoL1Diff (α p) τ (fun k ↦ u (q.1, (k : ℝ) * τ)) q.2 +
     K₂ * NumericalAnalysis.caputoL2Approx (β p) τ (fun k ↦ u (q.1, (k : ℝ) * τ))
       (deriv (fun s ↦ u (q.1, s)) 0) q.2 -
     iteratedDeriv 2 (fun ξ ↦ u (ξ, p.2)) q.1
-
 /-- Definitional expansion of `fpinnDiscreteOp`. -/
 theorem fpinnDiscreteOp_def (K₁ K₂ τ : ℝ) (α β : ℝ × ℝ → ℝ) (u : ℝ × ℝ → ℝ) (q : ℝ × ℕ) :
     fpinnDiscreteOp K₁ K₂ τ α β u q =
@@ -268,10 +287,9 @@ theorem fpinnDiscreteOp_def (K₁ K₂ τ : ℝ) (α β : ℝ × ℝ → ℝ) (u
         iteratedDeriv 2 (fun ξ ↦ u (ξ, (q.2 : ℝ) * τ)) q.1 := rfl
 
 /-- Discrete $L_1$/modified-$L_2$ fPINN physics residual at `(x, n)`. -/
-noncomputable def fpinnDiscreteResidual (K₁ K₂ τ : ℝ) (α β f : ℝ × ℝ → ℝ)
+@[expose] noncomputable def fpinnDiscreteResidual (K₁ K₂ τ : ℝ) (α β f : ℝ × ℝ → ℝ)
     (u : ℝ × ℝ → ℝ) (q : ℝ × ℕ) : ℝ :=
   fpinnDiscreteOp K₁ K₂ τ α β u q - f (q.1, (q.2 : ℝ) * τ)
-
 /-- Definitional expansion of `fpinnDiscreteResidual`. -/
 theorem fpinnDiscreteResidual_def (K₁ K₂ τ : ℝ) (α β f : ℝ × ℝ → ℝ)
     (u : ℝ × ℝ → ℝ) (q : ℝ × ℕ) :
@@ -426,7 +444,7 @@ variable (pts_ic : ι_ic → ℝ × ℝ) (pts_bc : ι_bc → ℝ × ℝ)
 variable (obs_pts : ι_d → ℝ × ℝ) (obs_u : ι_d → ℝ) (u : ℝ × ℝ → ℝ)
 
 /-- Continuous fPINN PDE residual loss `L_res(u)` on `pts_res` (`0` when `ι_res` is empty). -/
-noncomputable def fpinnResidualLoss : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def fpinnResidualLoss : ℝ :=
   physicsLoss (fpinnContinuousOp K₁ K₂ α β) f pts_res u
 /-- Definitional expansion of `fpinnResidualLoss`. -/
 theorem fpinnResidualLoss_def :
@@ -445,7 +463,7 @@ theorem fpinnResidualLoss_nonneg : 0 ≤ fpinnResidualLoss K₁ K₂ α β f pts
   physicsLoss_nonneg _ f pts_res u
 
 /-- Discrete $L_1$/modified-$L_2$ fPINN PDE residual MSE loss on `pts_disc : ι_res → ℝ × ℕ`. -/
-noncomputable def fpinnDiscreteResidualLoss : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def fpinnDiscreteResidualLoss : ℝ :=
   (∑ i : ι_res, (fpinnDiscreteResidual K₁ K₂ τ α β f u (pts_disc i)) ^ 2) /
     (Fintype.card ι_res : ℝ)
 /-- Definitional expansion of `fpinnDiscreteResidualLoss`. -/
@@ -462,7 +480,7 @@ theorem fpinnDiscreteResidualLoss_eq_zero_iff [Nonempty ι_res] :
       ∀ i, fpinnDiscreteResidual K₁ K₂ τ α β f u (pts_disc i) = 0 := meanSqReal_eq_zero_iff _
 
 /-- Initial-condition MSE loss `L_ic(u)` via `dirichletBoundaryLoss`. -/
-noncomputable def fpinnInitialLoss : ℝ := dirichletBoundaryLoss φ_ic pts_ic u
+@[expose] noncomputable def fpinnInitialLoss : ℝ := dirichletBoundaryLoss φ_ic pts_ic u
 /-- Definitional expansion of `fpinnInitialLoss`. -/
 theorem fpinnInitialLoss_def :
     fpinnInitialLoss φ_ic pts_ic u = dirichletBoundaryLoss φ_ic pts_ic u := rfl
@@ -470,8 +488,63 @@ theorem fpinnInitialLoss_def :
 theorem fpinnInitialLoss_nonneg : 0 ≤ fpinnInitialLoss φ_ic pts_ic u :=
   dirichletBoundaryLoss_nonneg φ_ic pts_ic u
 
+/-- Initial-velocity MSE loss `L_{ic,1}(u)` penalizing $u_t(x, t) = \phi_1(x, t)$ on `pts_ic1`,
+complementing `fpinnInitialLoss` for the superdiffusive initial velocity condition $u_t(x, 0) =
+\phi_1(x)$ in Section 2 Eq. (2) ($\beta \in (1, 2)$). -/
+@[expose, nolint defsWithUnderscore] noncomputable def fpinnInitialVelocityLoss
+    {ι_ic1 : Type*} [Fintype ι_ic1]
+    (φ_ic1 : ℝ × ℝ → ℝ) (pts_ic1 : ι_ic1 → ℝ × ℝ) (u : ℝ × ℝ → ℝ) : ℝ :=
+  boundaryLoss (fun v p ↦ deriv (fun s ↦ v (p.1, s)) p.2) φ_ic1 pts_ic1 u
+/-- Definitional expansion of `fpinnInitialVelocityLoss`. -/
+theorem fpinnInitialVelocityLoss_def {ι_ic1 : Type*} [Fintype ι_ic1]
+    (φ_ic1 : ℝ × ℝ → ℝ) (pts_ic1 : ι_ic1 → ℝ × ℝ) (u : ℝ × ℝ → ℝ) :
+    fpinnInitialVelocityLoss φ_ic1 pts_ic1 u =
+      boundaryLoss (fun v p ↦ deriv (fun s ↦ v (p.1, s)) p.2) φ_ic1 pts_ic1 u := rfl
+/-- `fpinnInitialVelocityLoss` is always nonnegative. -/
+theorem fpinnInitialVelocityLoss_nonneg {ι_ic1 : Type*} [Fintype ι_ic1]
+    (φ_ic1 : ℝ × ℝ → ℝ) (pts_ic1 : ι_ic1 → ℝ × ℝ) (u : ℝ × ℝ → ℝ) :
+    0 ≤ fpinnInitialVelocityLoss φ_ic1 pts_ic1 u :=
+  boundaryLoss_nonneg _ φ_ic1 pts_ic1 u
+/-- Exact-zero characterization for `fpinnInitialVelocityLoss` on nonempty collocation points. -/
+theorem fpinnInitialVelocityLoss_eq_zero_iff {ι_ic1 : Type*} [Fintype ι_ic1] [Nonempty ι_ic1]
+    (φ_ic1 : ℝ × ℝ → ℝ) (pts_ic1 : ι_ic1 → ℝ × ℝ) (u : ℝ × ℝ → ℝ) :
+    fpinnInitialVelocityLoss φ_ic1 pts_ic1 u = 0 ↔
+      ∀ j, deriv (fun s ↦ u ((pts_ic1 j).1, s)) (pts_ic1 j).2 = φ_ic1 (pts_ic1 j) := by
+  rw [fpinnInitialVelocityLoss_def, boundaryLoss_eq_zero_iff]
+
+/-- Combined two-term initial-condition MSE loss `fpinnInitialLoss + fpinnInitialVelocityLoss`
+encoding both $u(x, 0) = \phi_0(x)$ and $u_t(x, 0) = \phi_1(x)$ for general $\beta \in (1, 2)$. -/
+@[expose, nolint defsWithUnderscore] noncomputable def fpinnTwoTermInitialLoss
+    {ι_ic1 : Type*} [Fintype ι_ic1]
+    (φ_ic0 φ_ic1 : ℝ × ℝ → ℝ) (pts_ic0 : ι_ic → ℝ × ℝ) (pts_ic1 : ι_ic1 → ℝ × ℝ)
+    (u : ℝ × ℝ → ℝ) : ℝ :=
+  fpinnInitialLoss φ_ic0 pts_ic0 u + fpinnInitialVelocityLoss φ_ic1 pts_ic1 u
+/-- Definitional expansion of `fpinnTwoTermInitialLoss`. -/
+theorem fpinnTwoTermInitialLoss_def {ι_ic1 : Type*} [Fintype ι_ic1]
+    (φ_ic0 φ_ic1 : ℝ × ℝ → ℝ) (pts_ic0 : ι_ic → ℝ × ℝ) (pts_ic1 : ι_ic1 → ℝ × ℝ)
+    (u : ℝ × ℝ → ℝ) :
+    fpinnTwoTermInitialLoss φ_ic0 φ_ic1 pts_ic0 pts_ic1 u =
+      fpinnInitialLoss φ_ic0 pts_ic0 u + fpinnInitialVelocityLoss φ_ic1 pts_ic1 u := rfl
+/-- `fpinnTwoTermInitialLoss` is always nonnegative. -/
+theorem fpinnTwoTermInitialLoss_nonneg {ι_ic1 : Type*} [Fintype ι_ic1]
+    (φ_ic0 φ_ic1 : ℝ × ℝ → ℝ) (pts_ic0 : ι_ic → ℝ × ℝ) (pts_ic1 : ι_ic1 → ℝ × ℝ)
+    (u : ℝ × ℝ → ℝ) :
+    0 ≤ fpinnTwoTermInitialLoss φ_ic0 φ_ic1 pts_ic0 pts_ic1 u :=
+  add_nonneg (fpinnInitialLoss_nonneg φ_ic0 pts_ic0 u)
+    (fpinnInitialVelocityLoss_nonneg φ_ic1 pts_ic1 u)
+/-- Exact-zero characterization for `fpinnTwoTermInitialLoss` on nonempty grids. -/
+theorem fpinnTwoTermInitialLoss_eq_zero_iff {ι_ic1 : Type*} [Fintype ι_ic1]
+    [Nonempty ι_ic] [Nonempty ι_ic1] (φ_ic0 φ_ic1 : ℝ × ℝ → ℝ)
+    (pts_ic0 : ι_ic → ℝ × ℝ) (pts_ic1 : ι_ic1 → ℝ × ℝ) (u : ℝ × ℝ → ℝ) :
+    fpinnTwoTermInitialLoss φ_ic0 φ_ic1 pts_ic0 pts_ic1 u = 0 ↔
+      (∀ i, u (pts_ic0 i) = φ_ic0 (pts_ic0 i)) ∧
+      (∀ j, deriv (fun s ↦ u ((pts_ic1 j).1, s)) (pts_ic1 j).2 = φ_ic1 (pts_ic1 j)) := by
+  rw [fpinnTwoTermInitialLoss_def, add_eq_zero_iff_of_nonneg (fpinnInitialLoss_nonneg _ _ _)
+    (fpinnInitialVelocityLoss_nonneg _ _ _), fpinnInitialLoss_def,
+    dirichletBoundaryLoss_eq_zero_iff, fpinnInitialVelocityLoss_eq_zero_iff]
+
 /-- Boundary-condition MSE loss `L_bc(u)` via `dirichletBoundaryLoss`. -/
-noncomputable def fpinnBoundaryLoss : ℝ := dirichletBoundaryLoss φ_bc pts_bc u
+@[expose] noncomputable def fpinnBoundaryLoss : ℝ := dirichletBoundaryLoss φ_bc pts_bc u
 /-- Definitional expansion of `fpinnBoundaryLoss`. -/
 theorem fpinnBoundaryLoss_def :
     fpinnBoundaryLoss φ_bc pts_bc u = dirichletBoundaryLoss φ_bc pts_bc u := rfl
@@ -480,7 +553,7 @@ theorem fpinnBoundaryLoss_nonneg : 0 ≤ fpinnBoundaryLoss φ_bc pts_bc u :=
   dirichletBoundaryLoss_nonneg φ_bc pts_bc u
 
 /-- Observational MSE data loss `L_data(u) = (∑ i, |u(obs_pts i) - obs_u i|^2) / |ι_d|`. -/
-noncomputable def fpinnDataLoss : ℝ := dataLoss obs_pts obs_u u
+@[expose, nolint defsWithUnderscore] noncomputable def fpinnDataLoss : ℝ := dataLoss obs_pts obs_u u
 /-- Definitional expansion of `fpinnDataLoss`. -/
 theorem fpinnDataLoss_def : fpinnDataLoss obs_pts obs_u u = dataLoss obs_pts obs_u u := rfl
 /-- Explicit mean-squared-error formula for `fpinnDataLoss`. -/
@@ -501,7 +574,7 @@ variable (pts_ic : ι_ic → ℝ × ℝ) (pts_bc : ι_bc → ℝ × ℝ)
 variable (obs_pts : ι_d → ℝ × ℝ) (obs_u : ι_d → ℝ) (u : ℝ × ℝ → ℝ)
 
 /-- Continuous composite physical loss `L_phy = L_res + L_ic + L_bc`. -/
-noncomputable def fpinnPhysicalLoss : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def fpinnPhysicalLoss : ℝ :=
   fpinnResidualLoss K₁ K₂ α β f pts_res u + fpinnInitialLoss φ_ic pts_ic u +
     fpinnBoundaryLoss φ_bc pts_bc u
 /-- Definitional expansion of `fpinnPhysicalLoss`. -/
@@ -524,7 +597,7 @@ theorem fpinnPhysicalLoss_nonneg :
   exact piDeepONetPhysicalLoss_nonneg _ f φ_ic φ_bc pts_res pts_ic pts_bc u
 
 /-- Continuous fPINN-DeepONet total loss `L = L_phy + L_data`. -/
-noncomputable def fpinnTotalLoss : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def fpinnTotalLoss : ℝ :=
   fpinnPhysicalLoss K₁ K₂ α β f φ_ic φ_bc pts_res pts_ic pts_bc u +
     fpinnDataLoss obs_pts obs_u u
 /-- Definitional expansion of `fpinnTotalLoss`. -/
@@ -575,7 +648,7 @@ theorem isMinOn_fpinnTotalLoss_of_exact {u : ℝ × ℝ → ℝ}
     pts_res pts_ic pts_bc obs_pts obs_u hres' hic hbc hdata trivial
 
 /-- Discrete $L_1$/modified-$L_2$ composite physical loss `L_phy^disc`. -/
-noncomputable def fpinnDiscretePhysicalLoss : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def fpinnDiscretePhysicalLoss : ℝ :=
   fpinnDiscreteResidualLoss K₁ K₂ τ α β f pts_disc u + fpinnInitialLoss φ_ic pts_ic u +
     fpinnBoundaryLoss φ_bc pts_bc u
 /-- Definitional expansion of `fpinnDiscretePhysicalLoss`. -/
@@ -590,7 +663,7 @@ theorem fpinnDiscretePhysicalLoss_nonneg :
     (fpinnInitialLoss_nonneg φ_ic pts_ic u)) (fpinnBoundaryLoss_nonneg φ_bc pts_bc u)
 
 /-- Discrete $L_1$/modified-$L_2$ fPINN-DeepONet total loss `L^disc = L_phy^disc + L_data`. -/
-noncomputable def fpinnDiscreteTotalLoss : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def fpinnDiscreteTotalLoss : ℝ :=
   fpinnDiscretePhysicalLoss K₁ K₂ τ α β f φ_ic φ_bc pts_disc pts_ic pts_bc u +
     fpinnDataLoss obs_pts obs_u u
 /-- Definitional expansion of `fpinnDiscreteTotalLoss`. -/
@@ -648,9 +721,181 @@ theorem isMinOn_fpinnDiscreteTotalLoss_of_exact {u : ℝ × ℝ → ℝ}
 
 end CompositeLosses
 
+section TwoTermICLosses
+
+variable {ι_ic1 : Type*} [Fintype ι_ic1]
+variable (K₁ K₂ τ : ℝ) (α β f φ_ic φ_ic1 φ_bc : ℝ × ℝ → ℝ)
+variable (pts_res : ι_res → ℝ × ℝ) (pts_disc : ι_res → ℝ × ℕ)
+variable (pts_ic : ι_ic → ℝ × ℝ) (pts_ic1 : ι_ic1 → ℝ × ℝ) (pts_bc : ι_bc → ℝ × ℝ)
+variable (obs_pts : ι_d → ℝ × ℝ) (obs_u : ι_d → ℝ) (u : ℝ × ℝ → ℝ)
+
+/-- Continuous composite physical loss including both $u(x, 0) = \phi_0(x)$ and
+$u_t(x, 0) = \phi_1(x)$ for general $\beta \in (1, 2)$ in Section 2 Eq. (2). -/
+@[expose, nolint defsWithUnderscore] noncomputable def fpinnTwoTermPhysicalLoss : ℝ :=
+  fpinnResidualLoss K₁ K₂ α β f pts_res u +
+    fpinnTwoTermInitialLoss φ_ic φ_ic1 pts_ic pts_ic1 u + fpinnBoundaryLoss φ_bc pts_bc u
+/-- Definitional expansion of `fpinnTwoTermPhysicalLoss`. -/
+theorem fpinnTwoTermPhysicalLoss_def :
+    fpinnTwoTermPhysicalLoss K₁ K₂ α β f φ_ic φ_ic1 φ_bc pts_res pts_ic pts_ic1 pts_bc u =
+      fpinnResidualLoss K₁ K₂ α β f pts_res u +
+        fpinnTwoTermInitialLoss φ_ic φ_ic1 pts_ic pts_ic1 u + fpinnBoundaryLoss φ_bc pts_bc u := rfl
+/-- Decomposition relating `fpinnTwoTermPhysicalLoss` to `fpinnPhysicalLoss`. -/
+theorem fpinnTwoTermPhysicalLoss_eq_fpinnPhysicalLoss_add :
+    fpinnTwoTermPhysicalLoss K₁ K₂ α β f φ_ic φ_ic1 φ_bc pts_res pts_ic pts_ic1 pts_bc u =
+      fpinnPhysicalLoss K₁ K₂ α β f φ_ic φ_bc pts_res pts_ic pts_bc u +
+        fpinnInitialVelocityLoss φ_ic1 pts_ic1 u := by
+  rw [fpinnTwoTermPhysicalLoss_def, fpinnTwoTermInitialLoss_def, fpinnPhysicalLoss_def]; ring
+/-- `fpinnTwoTermPhysicalLoss` is always nonnegative. -/
+theorem fpinnTwoTermPhysicalLoss_nonneg :
+    0 ≤ fpinnTwoTermPhysicalLoss K₁ K₂ α β f φ_ic φ_ic1 φ_bc pts_res pts_ic pts_ic1 pts_bc u := by
+  rw [fpinnTwoTermPhysicalLoss_eq_fpinnPhysicalLoss_add]
+  exact add_nonneg (fpinnPhysicalLoss_nonneg K₁ K₂ α β f φ_ic φ_bc pts_res pts_ic pts_bc u)
+    (fpinnInitialVelocityLoss_nonneg φ_ic1 pts_ic1 u)
+
+/-- Continuous fPINN-DeepONet total loss including both initial position and initial velocity. -/
+@[expose, nolint defsWithUnderscore] noncomputable def fpinnTwoTermTotalLoss : ℝ :=
+  fpinnTwoTermPhysicalLoss K₁ K₂ α β f φ_ic φ_ic1 φ_bc pts_res pts_ic pts_ic1 pts_bc u +
+    fpinnDataLoss obs_pts obs_u u
+/-- Definitional expansion of `fpinnTwoTermTotalLoss`. -/
+theorem fpinnTwoTermTotalLoss_def :
+    fpinnTwoTermTotalLoss K₁ K₂ α β f φ_ic φ_ic1 φ_bc pts_res pts_ic pts_ic1 pts_bc
+        obs_pts obs_u u =
+      fpinnTwoTermPhysicalLoss K₁ K₂ α β f φ_ic φ_ic1 φ_bc pts_res pts_ic pts_ic1 pts_bc u +
+        fpinnDataLoss obs_pts obs_u u := rfl
+/-- Decomposition relating `fpinnTwoTermTotalLoss` to `fpinnTotalLoss`. -/
+theorem fpinnTwoTermTotalLoss_eq_fpinnTotalLoss_add :
+    fpinnTwoTermTotalLoss K₁ K₂ α β f φ_ic φ_ic1 φ_bc pts_res pts_ic pts_ic1 pts_bc
+        obs_pts obs_u u =
+      fpinnTotalLoss K₁ K₂ α β f φ_ic φ_bc pts_res pts_ic pts_bc obs_pts obs_u u +
+        fpinnInitialVelocityLoss φ_ic1 pts_ic1 u := by
+  rw [fpinnTwoTermTotalLoss_def, fpinnTwoTermPhysicalLoss_eq_fpinnPhysicalLoss_add,
+    fpinnTotalLoss_def]; ring
+/-- `fpinnTwoTermTotalLoss` is always nonnegative. -/
+theorem fpinnTwoTermTotalLoss_nonneg :
+    0 ≤ fpinnTwoTermTotalLoss K₁ K₂ α β f φ_ic φ_ic1 φ_bc pts_res pts_ic pts_ic1 pts_bc
+      obs_pts obs_u u := by
+  rw [fpinnTwoTermTotalLoss_eq_fpinnTotalLoss_add]
+  exact add_nonneg (fpinnTotalLoss_nonneg _ _ _ _ _ _ _ _ _ _ _ _ u)
+    (fpinnInitialVelocityLoss_nonneg φ_ic1 pts_ic1 u)
+/-- Exact-zero characterization for `fpinnTwoTermTotalLoss` on nonempty grids. -/
+theorem fpinnTwoTermTotalLoss_eq_zero_iff
+    [Nonempty ι_res] [Nonempty ι_ic] [Nonempty ι_ic1] [Nonempty ι_bc] [Nonempty ι_d] :
+    fpinnTwoTermTotalLoss K₁ K₂ α β f φ_ic φ_ic1 φ_bc pts_res pts_ic pts_ic1 pts_bc
+        obs_pts obs_u u = 0 ↔
+      (∀ i, fpinnContinuousResidual K₁ K₂ α β f u (pts_res i) = 0) ∧
+      (∀ j, u (pts_ic j) = φ_ic (pts_ic j)) ∧
+      (∀ m, deriv (fun s ↦ u ((pts_ic1 m).1, s)) (pts_ic1 m).2 = φ_ic1 (pts_ic1 m)) ∧
+      (∀ k, u (pts_bc k) = φ_bc (pts_bc k)) ∧ (∀ l, u (obs_pts l) = obs_u l) := by
+  rw [fpinnTwoTermTotalLoss_eq_fpinnTotalLoss_add,
+    add_eq_zero_iff_of_nonneg (fpinnTotalLoss_nonneg _ _ _ _ _ _ _ _ _ _ _ _ u)
+      (fpinnInitialVelocityLoss_nonneg φ_ic1 pts_ic1 u),
+    fpinnTotalLoss_eq_zero_iff, fpinnInitialVelocityLoss_eq_zero_iff]; tauto
+/-- Global optimality of exact two-term IBVP solutions for `fpinnTwoTermTotalLoss`. -/
+theorem isMinOn_fpinnTwoTermTotalLoss_of_exact {u : ℝ × ℝ → ℝ}
+    (hres : ∀ i, fpinnContinuousResidual K₁ K₂ α β f u (pts_res i) = 0)
+    (hic : ∀ j, u (pts_ic j) = φ_ic (pts_ic j))
+    (hic1 : ∀ m, deriv (fun s ↦ u ((pts_ic1 m).1, s)) (pts_ic1 m).2 = φ_ic1 (pts_ic1 m))
+    (hbc : ∀ k, u (pts_bc k) = φ_bc (pts_bc k)) (hdata : ∀ l, u (obs_pts l) = obs_u l) :
+    IsMinOn (fpinnTwoTermTotalLoss K₁ K₂ α β f φ_ic φ_ic1 φ_bc pts_res pts_ic pts_ic1 pts_bc
+      obs_pts obs_u) Set.univ u := by
+  intro w _
+  have h1 := isMinOn_fpinnTotalLoss_of_exact K₁ K₂ α β f φ_ic φ_bc pts_res pts_ic pts_bc
+    obs_pts obs_u hres hic hbc hdata (Set.mem_univ w)
+  have h2 : fpinnInitialVelocityLoss φ_ic1 pts_ic1 u = 0 :=
+    boundaryLoss_eq_zero_of_exact _ φ_ic1 pts_ic1 hic1
+  change fpinnTwoTermTotalLoss _ _ _ _ _ _ _ _ _ _ _ _ _ _ u ≤ _
+  rw [fpinnTwoTermTotalLoss_eq_fpinnTotalLoss_add, fpinnTwoTermTotalLoss_eq_fpinnTotalLoss_add,
+    h2, add_zero]
+  exact h1.trans (le_add_of_nonneg_right (fpinnInitialVelocityLoss_nonneg φ_ic1 pts_ic1 w))
+
+/-- Discrete $L_1$/modified-$L_2$ composite physical loss with both $u(x, 0)$ and $u_t(x, 0)$. -/
+@[expose, nolint defsWithUnderscore] noncomputable def fpinnTwoTermDiscretePhysicalLoss : ℝ :=
+  fpinnDiscreteResidualLoss K₁ K₂ τ α β f pts_disc u +
+    fpinnTwoTermInitialLoss φ_ic φ_ic1 pts_ic pts_ic1 u + fpinnBoundaryLoss φ_bc pts_bc u
+/-- Definitional expansion of `fpinnTwoTermDiscretePhysicalLoss`. -/
+theorem fpinnTwoTermDiscretePhysicalLoss_def :
+    fpinnTwoTermDiscretePhysicalLoss K₁ K₂ τ α β f φ_ic φ_ic1 φ_bc
+        pts_disc pts_ic pts_ic1 pts_bc u =
+      fpinnDiscreteResidualLoss K₁ K₂ τ α β f pts_disc u +
+        fpinnTwoTermInitialLoss φ_ic φ_ic1 pts_ic pts_ic1 u + fpinnBoundaryLoss φ_bc pts_bc u := rfl
+/-- Decomposition relating `fpinnTwoTermDiscretePhysicalLoss` to `fpinnDiscretePhysicalLoss`. -/
+theorem fpinnTwoTermDiscretePhysicalLoss_eq_fpinnDiscretePhysicalLoss_add :
+    fpinnTwoTermDiscretePhysicalLoss K₁ K₂ τ α β f φ_ic φ_ic1 φ_bc
+        pts_disc pts_ic pts_ic1 pts_bc u =
+      fpinnDiscretePhysicalLoss K₁ K₂ τ α β f φ_ic φ_bc pts_disc pts_ic pts_bc u +
+        fpinnInitialVelocityLoss φ_ic1 pts_ic1 u := by
+  rw [fpinnTwoTermDiscretePhysicalLoss_def, fpinnTwoTermInitialLoss_def,
+    fpinnDiscretePhysicalLoss_def]; ring
+/-- `fpinnTwoTermDiscretePhysicalLoss` is always nonnegative. -/
+theorem fpinnTwoTermDiscretePhysicalLoss_nonneg :
+    0 ≤ fpinnTwoTermDiscretePhysicalLoss K₁ K₂ τ α β f φ_ic φ_ic1 φ_bc
+      pts_disc pts_ic pts_ic1 pts_bc u := by
+  rw [fpinnTwoTermDiscretePhysicalLoss_eq_fpinnDiscretePhysicalLoss_add]
+  exact add_nonneg (fpinnDiscretePhysicalLoss_nonneg _ _ _ _ _ _ _ _ _ _ _ _)
+    (fpinnInitialVelocityLoss_nonneg φ_ic1 pts_ic1 u)
+
+/-- Discrete $L_1$/modified-$L_2$ total loss with both $u(x, 0)$ and $u_t(x, 0)$. -/
+@[expose, nolint defsWithUnderscore] noncomputable def fpinnTwoTermDiscreteTotalLoss : ℝ :=
+  fpinnTwoTermDiscretePhysicalLoss K₁ K₂ τ α β f φ_ic φ_ic1 φ_bc
+      pts_disc pts_ic pts_ic1 pts_bc u + fpinnDataLoss obs_pts obs_u u
+/-- Definitional expansion of `fpinnTwoTermDiscreteTotalLoss`. -/
+theorem fpinnTwoTermDiscreteTotalLoss_def :
+    fpinnTwoTermDiscreteTotalLoss K₁ K₂ τ α β f φ_ic φ_ic1 φ_bc
+        pts_disc pts_ic pts_ic1 pts_bc obs_pts obs_u u =
+      fpinnTwoTermDiscretePhysicalLoss K₁ K₂ τ α β f φ_ic φ_ic1 φ_bc
+          pts_disc pts_ic pts_ic1 pts_bc u + fpinnDataLoss obs_pts obs_u u := rfl
+/-- Decomposition relating `fpinnTwoTermDiscreteTotalLoss` to `fpinnDiscreteTotalLoss`. -/
+theorem fpinnTwoTermDiscreteTotalLoss_eq_fpinnDiscreteTotalLoss_add :
+    fpinnTwoTermDiscreteTotalLoss K₁ K₂ τ α β f φ_ic φ_ic1 φ_bc
+        pts_disc pts_ic pts_ic1 pts_bc obs_pts obs_u u =
+      fpinnDiscreteTotalLoss K₁ K₂ τ α β f φ_ic φ_bc pts_disc pts_ic pts_bc obs_pts obs_u u +
+        fpinnInitialVelocityLoss φ_ic1 pts_ic1 u := by
+  rw [fpinnTwoTermDiscreteTotalLoss_def,
+    fpinnTwoTermDiscretePhysicalLoss_eq_fpinnDiscretePhysicalLoss_add,
+    fpinnDiscreteTotalLoss_def]; ring
+/-- `fpinnTwoTermDiscreteTotalLoss` is always nonnegative. -/
+theorem fpinnTwoTermDiscreteTotalLoss_nonneg :
+    0 ≤ fpinnTwoTermDiscreteTotalLoss K₁ K₂ τ α β f φ_ic φ_ic1 φ_bc
+      pts_disc pts_ic pts_ic1 pts_bc obs_pts obs_u u := by
+  rw [fpinnTwoTermDiscreteTotalLoss_eq_fpinnDiscreteTotalLoss_add]
+  exact add_nonneg (fpinnDiscreteTotalLoss_nonneg _ _ _ _ _ _ _ _ _ _ _ _ _ u)
+    (fpinnInitialVelocityLoss_nonneg φ_ic1 pts_ic1 u)
+/-- Exact-zero characterization for `fpinnTwoTermDiscreteTotalLoss` on nonempty grids. -/
+theorem fpinnTwoTermDiscreteTotalLoss_eq_zero_iff
+    [Nonempty ι_res] [Nonempty ι_ic] [Nonempty ι_ic1] [Nonempty ι_bc] [Nonempty ι_d] :
+    fpinnTwoTermDiscreteTotalLoss K₁ K₂ τ α β f φ_ic φ_ic1 φ_bc
+        pts_disc pts_ic pts_ic1 pts_bc obs_pts obs_u u = 0 ↔
+      (∀ i, fpinnDiscreteResidual K₁ K₂ τ α β f u (pts_disc i) = 0) ∧
+      (∀ j, u (pts_ic j) = φ_ic (pts_ic j)) ∧
+      (∀ m, deriv (fun s ↦ u ((pts_ic1 m).1, s)) (pts_ic1 m).2 = φ_ic1 (pts_ic1 m)) ∧
+      (∀ k, u (pts_bc k) = φ_bc (pts_bc k)) ∧ (∀ l, u (obs_pts l) = obs_u l) := by
+  rw [fpinnTwoTermDiscreteTotalLoss_eq_fpinnDiscreteTotalLoss_add,
+    add_eq_zero_iff_of_nonneg (fpinnDiscreteTotalLoss_nonneg _ _ _ _ _ _ _ _ _ _ _ _ _ u)
+      (fpinnInitialVelocityLoss_nonneg φ_ic1 pts_ic1 u),
+    fpinnDiscreteTotalLoss_eq_zero_iff, fpinnInitialVelocityLoss_eq_zero_iff]; tauto
+/-- Global optimality of exact discrete solutions for `fpinnTwoTermDiscreteTotalLoss`. -/
+theorem isMinOn_fpinnTwoTermDiscreteTotalLoss_of_exact {u : ℝ × ℝ → ℝ}
+    (hres : ∀ i, fpinnDiscreteResidual K₁ K₂ τ α β f u (pts_disc i) = 0)
+    (hic : ∀ j, u (pts_ic j) = φ_ic (pts_ic j))
+    (hic1 : ∀ m, deriv (fun s ↦ u ((pts_ic1 m).1, s)) (pts_ic1 m).2 = φ_ic1 (pts_ic1 m))
+    (hbc : ∀ k, u (pts_bc k) = φ_bc (pts_bc k)) (hdata : ∀ l, u (obs_pts l) = obs_u l) :
+    IsMinOn (fpinnTwoTermDiscreteTotalLoss K₁ K₂ τ α β f φ_ic φ_ic1 φ_bc
+      pts_disc pts_ic pts_ic1 pts_bc obs_pts obs_u) Set.univ u := by
+  intro w _
+  have h1 := isMinOn_fpinnDiscreteTotalLoss_of_exact K₁ K₂ τ α β f φ_ic φ_bc
+    pts_disc pts_ic pts_bc obs_pts obs_u hres hic hbc hdata (Set.mem_univ w)
+  have h2 : fpinnInitialVelocityLoss φ_ic1 pts_ic1 u = 0 :=
+    boundaryLoss_eq_zero_of_exact _ φ_ic1 pts_ic1 hic1
+  change fpinnTwoTermDiscreteTotalLoss _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ u ≤ _
+  rw [fpinnTwoTermDiscreteTotalLoss_eq_fpinnDiscreteTotalLoss_add,
+    fpinnTwoTermDiscreteTotalLoss_eq_fpinnDiscreteTotalLoss_add, h2, add_zero]
+  exact h1.trans (le_add_of_nonneg_right (fpinnInitialVelocityLoss_nonneg φ_ic1 pts_ic1 w))
+
+end TwoTermICLosses
+
 /-- Discrete relative $\ell^2$ testing error `‖ · ‖_r` comparing `u_approx` against `u_true` on
 `test_pts` (`u_true ∘ test_pts ≠ 0` is required for non-degenerate normalization). -/
-noncomputable def fpinnRelativeError (test_pts : ι_d → ℝ × ℝ)
+@[expose, nolint defsWithUnderscore] noncomputable def fpinnRelativeError (test_pts : ι_d → ℝ × ℝ)
     (u_true u_approx : ℝ × ℝ → ℝ) : ℝ :=
   NumericalAnalysis.relativeL2Error (u_true ∘ test_pts) (u_approx ∘ test_pts)
 /-- Definitional expansion of `fpinnRelativeError`. -/
@@ -702,6 +947,38 @@ theorem fpinnRelativeError_le_of_discreteTotalLoss (K₁ K₂ τ : ℝ) (α β f
   exact le_add_of_nonneg_left
     (fpinnDiscretePhysicalLoss_nonneg K₁ K₂ τ α β f φ_ic φ_bc pts_res pts_ic pts_bc u_approx)
 
+/-- Relative $\ell^2$ testing error bound controlled by `fpinnTwoTermTotalLoss`. -/
+theorem fpinnRelativeError_le_of_twoTermTotalLoss {ι_ic1 : Type*} [Fintype ι_ic1]
+    (K₁ K₂ : ℝ) (α β f φ_ic0 φ_ic1 φ_bc : ℝ × ℝ → ℝ)
+    (pts_res : ι_res → ℝ × ℝ) (pts_ic0 : ι_ic → ℝ × ℝ) (pts_ic1 : ι_ic1 → ℝ × ℝ)
+    (pts_bc : ι_bc → ℝ × ℝ) (test_pts : ι_d → ℝ × ℝ) (u_true u_approx : ℝ × ℝ → ℝ) :
+    fpinnRelativeError test_pts u_true u_approx ≤
+      Real.sqrt (fpinnTwoTermTotalLoss K₁ K₂ α β f φ_ic0 φ_ic1 φ_bc pts_res pts_ic0 pts_ic1
+          pts_bc test_pts (u_true ∘ test_pts) u_approx * (Fintype.card ι_d : ℝ)) /
+        NumericalAnalysis.l2GridNorm (u_true ∘ test_pts) := by
+  refine (fpinnRelativeError_le_of_totalLoss K₁ K₂ α β f φ_ic0 φ_bc pts_res pts_ic0 pts_bc
+    test_pts u_true u_approx).trans ?_
+  refine div_le_div_of_nonneg_right (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_right ?_
+    (Nat.cast_nonneg _))) (NumericalAnalysis.l2GridNorm_nonneg _)
+  rw [fpinnTwoTermTotalLoss_eq_fpinnTotalLoss_add]
+  exact le_add_of_nonneg_right (fpinnInitialVelocityLoss_nonneg φ_ic1 pts_ic1 u_approx)
+
+/-- Relative $\ell^2$ testing error bound controlled by `fpinnTwoTermDiscreteTotalLoss`. -/
+theorem fpinnRelativeError_le_of_twoTermDiscreteTotalLoss {ι_ic1 : Type*} [Fintype ι_ic1]
+    (K₁ K₂ τ : ℝ) (α β f φ_ic0 φ_ic1 φ_bc : ℝ × ℝ → ℝ)
+    (pts_res : ι_res → ℝ × ℕ) (pts_ic0 : ι_ic → ℝ × ℝ) (pts_ic1 : ι_ic1 → ℝ × ℝ)
+    (pts_bc : ι_bc → ℝ × ℝ) (test_pts : ι_d → ℝ × ℝ) (u_true u_approx : ℝ × ℝ → ℝ) :
+    fpinnRelativeError test_pts u_true u_approx ≤
+      Real.sqrt (fpinnTwoTermDiscreteTotalLoss K₁ K₂ τ α β f φ_ic0 φ_ic1 φ_bc pts_res pts_ic0
+          pts_ic1 pts_bc test_pts (u_true ∘ test_pts) u_approx * (Fintype.card ι_d : ℝ)) /
+        NumericalAnalysis.l2GridNorm (u_true ∘ test_pts) := by
+  refine (fpinnRelativeError_le_of_discreteTotalLoss K₁ K₂ τ α β f φ_ic0 φ_bc pts_res pts_ic0
+    pts_bc test_pts u_true u_approx).trans ?_
+  refine div_le_div_of_nonneg_right (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_right ?_
+    (Nat.cast_nonneg _))) (NumericalAnalysis.l2GridNorm_nonneg _)
+  rw [fpinnTwoTermDiscreteTotalLoss_eq_fpinnDiscreteTotalLoss_add]
+  exact le_add_of_nonneg_right (fpinnInitialVelocityLoss_nonneg φ_ic1 pts_ic1 u_approx)
+
 end LossFunctionals
 
 /-! ### Algorithm 1: Fixed Fractional-Order fPINN-DeepONet Framework -/
@@ -710,7 +987,7 @@ section FixedOrderFramework
 
 /-- Fixed-order fPINN-DeepONet prediction `u_approx(x, t) = G_θ(f)(x, t)` encoding source `f` at
 `m` spacetime sensors and evaluating the trunk network at `[x, t] : ℝ × ℝ`. -/
-def fixedOrderDeepONetPred {m q : ℕ} (S : SensorDeepONet (ℝ × ℝ) m 2 q)
+@[expose] def fixedOrderDeepONetPred {m q : ℕ} (S : SensorDeepONet (ℝ × ℝ) m 2 q)
     (a : ℝ → ℝ) (f : ℝ × ℝ → ℝ) : ℝ × ℝ → ℝ :=
   S.evalSpaceTime1D a f
 /-- Definitional expansion of `fixedOrderDeepONetPred`. -/
@@ -725,7 +1002,7 @@ theorem fixedOrderDeepONetPred_apply {m q : ℕ} (S : SensorDeepONet (ℝ × ℝ
 
 /-- Discrete $L_1$/modified-$L_2$ approximate forcing `f_approx` computed from
 `u_approx = fixedOrderDeepONetPred S a f` for fixed orders `(α, β)`. -/
-noncomputable def fixedOrderApproxForcing {m q : ℕ} (K₁ K₂ τ α β : ℝ)
+@[expose] noncomputable def fixedOrderApproxForcing {m q : ℕ} (K₁ K₂ τ α β : ℝ)
     (S : SensorDeepONet (ℝ × ℝ) m 2 q) (a : ℝ → ℝ) (f : ℝ × ℝ → ℝ) : ℝ × ℕ → ℝ :=
   fpinnDiscreteOp K₁ K₂ τ (fun _ ↦ α) (fun _ ↦ β) (fixedOrderDeepONetPred S a f)
 /-- Definitional expansion of `fixedOrderApproxForcing`. -/
@@ -763,7 +1040,7 @@ variable (pts_res : ι_res → ℝ × ℕ) (pts_ic : ι_ic → ℝ × ℝ) (pts_
 variable (obs_pts : ι_d → ℝ × ℝ) (obs_u : ι_d → ℝ) (a : ℝ → ℝ)
 
 /-- Per-epoch total objective minimized in Algorithm 1 for fixed orders `(α, β)`. -/
-noncomputable def fixedOrderEpochObjective (S : SensorDeepONet (ℝ × ℝ) m 2 q) : ℝ :=
+@[expose] noncomputable def fixedOrderEpochObjective (S : SensorDeepONet (ℝ × ℝ) m 2 q) : ℝ :=
   fpinnDiscreteTotalLoss K₁ K₂ τ (fun _ ↦ α) (fun _ ↦ β) f φ_ic φ_bc
     pts_res pts_ic pts_bc obs_pts obs_u (fixedOrderDeepONetPred S a f)
 /-- Definitional expansion of `fixedOrderEpochObjective`. -/
@@ -776,7 +1053,7 @@ theorem fixedOrderEpochObjective_def (S : SensorDeepONet (ℝ × ℝ) m 2 q) :
 theorem fixedOrderEpochObjective_nonneg (S : SensorDeepONet (ℝ × ℝ) m 2 q) :
     0 ≤ fixedOrderEpochObjective K₁ K₂ τ α β f φ_ic φ_bc pts_res pts_ic pts_bc
       obs_pts obs_u a S :=
-  fpinnDiscreteTotalLoss_nonneg K₁ K₂ τ _ _ f φ_ic φ_bc pts_res pts_ic pts_bc obs_pts obs_u _
+  fpinnDiscreteTotalLoss_nonneg _ _ _ _ _ _ _ _ _ _ _ _ _ (fixedOrderDeepONetPred S a f)
 
 /-- Monotone epoch-descent invariance for Algorithm 1: iterating a non-increasing parameter update
 for `I` epochs yields `objective (step^[I] S₀) ≤ objective S₀`. -/
@@ -806,7 +1083,7 @@ section VariableOrderFramework
 
 /-- Tagged branch input pairing variable fractional-order functions `α, β : ℝ × ℝ → ℝ` on
 `Bool × (ℝ × ℝ)`: `false` indexes `α` and `true` indexes `β`. -/
-def pairOrderInput (α β : ℝ × ℝ → ℝ) : Bool × (ℝ × ℝ) → ℝ
+@[expose, nolint defsWithUnderscore] def pairOrderInput (α β : ℝ × ℝ → ℝ) : Bool × (ℝ × ℝ) → ℝ
   | (false, p) => α p
   | (true, p) => β p
 /-- Definitional expansion of `pairOrderInput`. -/
@@ -822,7 +1099,7 @@ theorem pairOrderInput_true (α β : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
 
 /-- Variable-order fPINN-DeepONet prediction `u_approx(x, t) = G_θ(α, β)(x, t)` encoding both
 variable orders `(α, β)` via `pairOrderInput` at `m` tagged sensors. -/
-def variableOrderDeepONetPred {m q : ℕ} (S : SensorDeepONet (Bool × (ℝ × ℝ)) m 2 q)
+@[expose] def variableOrderDeepONetPred {m q : ℕ} (S : SensorDeepONet (Bool × (ℝ × ℝ)) m 2 q)
     (a : ℝ → ℝ) (α β : ℝ × ℝ → ℝ) : ℝ × ℝ → ℝ :=
   S.evalSpaceTime1D a (pairOrderInput α β)
 /-- Definitional expansion of `variableOrderDeepONetPred`. -/
@@ -838,7 +1115,7 @@ theorem variableOrderDeepONetPred_apply {m q : ℕ} (S : SensorDeepONet (Bool ×
 
 /-- Discrete $L_1$/modified-$L_2$ approximate forcing `f_approx` computed from
 `variableOrderDeepONetPred` for variable orders `α(x, t), β(x, t)`. -/
-noncomputable def variableOrderApproxForcing {m q : ℕ} (K₁ K₂ τ : ℝ)
+@[expose] noncomputable def variableOrderApproxForcing {m q : ℕ} (K₁ K₂ τ : ℝ)
     (S : SensorDeepONet (Bool × (ℝ × ℝ)) m 2 q) (a : ℝ → ℝ)
     (α β : ℝ × ℝ → ℝ) : ℝ × ℕ → ℝ :=
   fpinnDiscreteOp K₁ K₂ τ α β (variableOrderDeepONetPred S a α β)
@@ -907,7 +1184,8 @@ variable (pts_res : ι_res → ℝ × ℕ) (pts_ic : ι_ic → ℝ × ℝ) (pts_
 variable (obs_pts : ι_d → ℝ × ℝ) (obs_u : ι_d → ℝ) (a : ℝ → ℝ)
 
 /-- Per-epoch total objective minimized in Algorithm 2 for variable orders `(α, β)`. -/
-noncomputable def variableOrderEpochObjective (S : SensorDeepONet (Bool × (ℝ × ℝ)) m 2 q) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def variableOrderEpochObjective
+    (S : SensorDeepONet (Bool × (ℝ × ℝ)) m 2 q) : ℝ :=
   fpinnDiscreteTotalLoss K₁ K₂ τ α β f φ_ic φ_bc
     pts_res pts_ic pts_bc obs_pts obs_u (variableOrderDeepONetPred S a α β)
 /-- Definitional expansion of `variableOrderEpochObjective`. -/
@@ -920,7 +1198,7 @@ theorem variableOrderEpochObjective_def (S : SensorDeepONet (Bool × (ℝ × ℝ
 theorem variableOrderEpochObjective_nonneg (S : SensorDeepONet (Bool × (ℝ × ℝ)) m 2 q) :
     0 ≤ variableOrderEpochObjective K₁ K₂ τ α β f φ_ic φ_bc pts_res pts_ic pts_bc
       obs_pts obs_u a S :=
-  fpinnDiscreteTotalLoss_nonneg K₁ K₂ τ α β f φ_ic φ_bc pts_res pts_ic pts_bc obs_pts obs_u _
+  fpinnDiscreteTotalLoss_nonneg _ _ _ _ _ _ _ _ _ _ _ _ _ (variableOrderDeepONetPred S a α β)
 
 /-- Monotone epoch-descent invariance for Algorithm 2: iterating a non-increasing parameter update
 for `I` epochs yields `objective (step^[I] S₀) ≤ objective S₀`. -/
@@ -1008,11 +1286,9 @@ theorem exists_smooth_variableOrderDeepONetPred_of_discontinuous_orders :
     ⟨Matrix.of fun _ j ↦ if j = 0 then 1 else 0, fun _ ↦ 0⟩
   have hdis_β : ¬ Continuous β := fun hcont ↦ by
     have hsub : Continuous (fun p : ℝ × ℝ ↦ β p - 1) := hcont.sub continuous_const
-    have heq : (fun p : ℝ × ℝ ↦ β p - 1) = fun p ↦ discontinuousAlphaTrue p.2 := by
-      ext p; simp [β]
+    have heq : (fun p : ℝ × ℝ ↦ β p - 1) = fun p ↦ discontinuousAlphaTrue p.2 := by ext p; simp [β]
     rw [heq] at hsub; exact not_continuous_left_comp_discontinuousAlphaTrue hsub
-  have hval : discontinuousAlphaTrue (1 / 2) = 9 / 10 := by
-    norm_num [discontinuousAlphaTrue_def]
+  have hval : discontinuousAlphaTrue (1 / 2) = 9 / 10 := by norm_num [discontinuousAlphaTrue_def]
   have hα0 : 0 < α (1, ((1 : ℕ) : ℝ) * (1 / 2)) := by
     dsimp [α]; rw [Nat.cast_one, one_mul, hval]; norm_num
   have hα1 : α (1, ((1 : ℕ) : ℝ) * (1 / 2)) < 1 := by
@@ -1102,8 +1378,7 @@ theorem exists_exact_and_perturbed_fpinnTotalLoss_and_epoch_step :
     simp [fpinnDiscreteResidual_apply, u_true, f, pts_d, NumericalAnalysis.caputoL1Diff_const,
       hd0, NumericalAnalysis.caputoL2Approx_const, h2]
   have hu_nz : u_true ∘ pts_c ≠ 0 := fun h ↦ by simpa [u_true, pts_c] using congrFun h 0
-  have hpert_ne :
-      variableOrderDeepONetPred S_pert Real.tanh α β ∘ pts_c ≠ u_true ∘ pts_c := by
+  have hpert_ne : variableOrderDeepONetPred S_pert Real.tanh α β ∘ pts_c ≠ u_true ∘ pts_c := by
     intro h; have h0 := congrFun h 0
     simp only [Function.comp_apply, pts_c, u_true] at h0; linarith [hpert_at]
   have h_tot_exact : fpinnTotalLoss 1 1 α β f u_true u_true pts_c pts_c pts_c pts_c
@@ -1135,6 +1410,89 @@ theorem exists_exact_and_perturbed_fpinnTotalLoss_and_epoch_step :
       pts_d pts_c pts_c pts_c (u_true ∘ pts_c) Real.tanh S
   · rw [Function.iterate_one, variableOrderEpochObjective_def]; exact h_disc_exact
 
+/-- Joint non-vacuity witness for `fpinnInitialVelocityLoss`, `fpinnTwoTermTotalLoss`, and
+`fpinnTwoTermDiscreteTotalLoss` (exact solution vs. velocity-perturbed field). -/
+theorem exists_exact_and_perturbed_fpinnTwoTermTotalLoss :
+    ∃ (α β f φ_ic0 φ_ic1 φ_bc u_true : ℝ × ℝ → ℝ)
+      (pts_res_c pts_ic0 pts_ic1 pts_bc test_pts : Fin 1 → ℝ × ℝ)
+      (pts_res_d : Fin 1 → ℝ × ℕ)
+      (S_exact S_pert : SensorDeepONet (Bool × (ℝ × ℝ)) 2 2 1),
+      u_true ∘ test_pts ≠ 0 ∧
+      fpinnTwoTermTotalLoss 1 1 α β f φ_ic0 φ_ic1 φ_bc pts_res_c pts_ic0 pts_ic1 pts_bc
+        test_pts (u_true ∘ test_pts) (variableOrderDeepONetPred S_exact Real.tanh α β) = 0 ∧
+      fpinnTwoTermDiscreteTotalLoss 1 1 (1 / 2) α β f φ_ic0 φ_ic1 φ_bc pts_res_d pts_ic0
+        pts_ic1 pts_bc test_pts (u_true ∘ test_pts)
+        (variableOrderDeepONetPred S_exact Real.tanh α β) = 0 ∧
+      0 < fpinnInitialVelocityLoss φ_ic1 pts_ic1
+        (variableOrderDeepONetPred S_pert Real.tanh α β) ∧
+      0 < fpinnTwoTermTotalLoss 1 1 α β f φ_ic0 φ_ic1 φ_bc pts_res_c pts_ic0 pts_ic1 pts_bc
+        test_pts (u_true ∘ test_pts) (variableOrderDeepONetPred S_pert Real.tanh α β) ∧
+      0 < fpinnTwoTermDiscreteTotalLoss 1 1 (1 / 2) α β f φ_ic0 φ_ic1 φ_bc pts_res_d pts_ic0
+        pts_ic1 pts_bc test_pts (u_true ∘ test_pts)
+        (variableOrderDeepONetPred S_pert Real.tanh α β) := by
+  let α : ℝ × ℝ → ℝ := fun _ ↦ 1 / 2
+  let β : ℝ × ℝ → ℝ := fun _ ↦ 3 / 2
+  let u_true : ℝ × ℝ → ℝ := fun p ↦ p.1
+  let sensors : Fin 2 → Bool × (ℝ × ℝ) := fun j ↦ if j = 0 then (false, (0, 0)) else (true, (0, 0))
+  let W_b : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of fun _ j ↦ if j = 0 then 2 else 0
+  let S_exact : SensorDeepONet (Bool × (ℝ × ℝ)) 2 2 1 :=
+    SensorDeepONet.singleLayer sensors ⟨W_b, fun _ ↦ 0⟩
+      ⟨Matrix.of fun _ j ↦ if j = 0 then 1 else 0, fun _ ↦ 0⟩
+  let S_pert : SensorDeepONet (Bool × (ℝ × ℝ)) 2 2 1 :=
+    SensorDeepONet.singleLayer sensors ⟨W_b, fun _ ↦ 0⟩ ⟨Matrix.of fun _ _ ↦ 1, fun _ ↦ 1⟩
+  let pts_c : Fin 1 → ℝ × ℝ := fun _ ↦ (2, 1 / 2)
+  let pts_ic : Fin 1 → ℝ × ℝ := fun _ ↦ (2, 0)
+  let pts_d : Fin 1 → ℝ × ℕ := fun _ ↦ (2, 1)
+  have hexact_eq : variableOrderDeepONetPred S_exact Real.tanh α β = u_true := by
+    ext ⟨x, t⟩; simp [variableOrderDeepONetPred_apply, S_exact, W_b, sensors, α, β, u_true,
+      SensorDeepONet.singleLayer, SensorDeepONet.encode, DeepONet.evalScalarSpaceTime_apply,
+      DeepONet.evalScalar_def, DeepONet.branchEval_def, DeepONet.trunkEval_def,
+      Matrix.mulVec, dotProduct]
+  have hpert_eq : variableOrderDeepONetPred S_pert Real.tanh α β =
+      fun p : ℝ × ℝ ↦ p.1 + p.2 + 1 := by
+    ext ⟨x, t⟩; simp [variableOrderDeepONetPred_apply, S_pert, W_b, sensors, α, β,
+      SensorDeepONet.singleLayer, SensorDeepONet.encode, DeepONet.evalScalarSpaceTime_apply,
+      DeepONet.evalScalar_def, DeepONet.branchEval_def, DeepONet.trunkEval_def,
+      Matrix.mulVec, dotProduct]
+  have h2 : ∀ z : ℝ, iteratedDeriv 2 (fun ξ : ℝ ↦ ξ) z = 0 := fun z ↦ by
+    have hd1 : deriv (fun ξ : ℝ ↦ ξ) = fun _ ↦ 1 := by ext ξ; simp
+    rw [iteratedDeriv_succ, iteratedDeriv_one, hd1, deriv_const]
+  have hres_c : ∀ i : Fin 1, fpinnContinuousResidual 1 1 α β 0 u_true (pts_c i) = 0 := fun _ ↦ by
+    simp [fpinnContinuousResidual_apply, u_true, MeasureTheory.caputoDeriv_const,
+      MeasureTheory.caputoDerivOrder_const, h2]
+  have hres_d : ∀ i : Fin 1,
+      fpinnDiscreteResidual 1 1 (1 / 2) α β 0 u_true (pts_d i) = 0 := fun _ ↦ by
+    simp [fpinnDiscreteResidual_apply, u_true, pts_d, NumericalAnalysis.caputoL1Diff_const,
+      NumericalAnalysis.caputoL2Approx_const, h2]
+  have hvel_pos : 0 < fpinnInitialVelocityLoss 0 pts_ic
+      (variableOrderDeepONetPred S_pert Real.tanh α β) := by
+    rw [hpert_eq, fpinnInitialVelocityLoss_def, boundaryLoss_def]
+    have hd : deriv (fun s : ℝ ↦ (2 : ℝ) + s + 1) 0 = 1 := by simp
+    simp [pts_ic, hd]
+  have h_tot : fpinnTwoTermTotalLoss 1 1 α β 0 u_true 0 u_true pts_c pts_ic pts_ic pts_c
+      pts_c (u_true ∘ pts_c) (variableOrderDeepONetPred S_exact Real.tanh α β) = 0 := by
+    rw [hexact_eq, fpinnTwoTermTotalLoss_eq_zero_iff]
+    exact ⟨hres_c, fun _ ↦ rfl, fun _ ↦ by simp [u_true], fun _ ↦ rfl, fun _ ↦ rfl⟩
+  have h_disc : fpinnTwoTermDiscreteTotalLoss 1 1 (1 / 2) α β 0 u_true 0 u_true pts_d
+      pts_ic pts_ic pts_c pts_c (u_true ∘ pts_c)
+      (variableOrderDeepONetPred S_exact Real.tanh α β) = 0 := by
+    rw [hexact_eq, fpinnTwoTermDiscreteTotalLoss_eq_zero_iff]
+    exact ⟨hres_d, fun _ ↦ rfl, fun _ ↦ by simp [u_true], fun _ ↦ rfl, fun _ ↦ rfl⟩
+  refine ⟨α, β, 0, u_true, 0, u_true, u_true, pts_c, pts_ic, pts_ic, pts_c, pts_c, pts_d,
+    S_exact, S_pert, fun h ↦ by simpa [u_true, pts_c] using congrFun h 0, h_tot, h_disc, hvel_pos,
+    ?_, ?_⟩
+  · rw [fpinnTwoTermTotalLoss_eq_fpinnTotalLoss_add]
+    exact lt_of_lt_of_le hvel_pos
+      (le_add_of_nonneg_left (fpinnTotalLoss_nonneg _ _ _ _ _ _ _ _ _ _ _ _ _))
+  · rw [fpinnTwoTermDiscreteTotalLoss_eq_fpinnDiscreteTotalLoss_add]
+    exact lt_of_lt_of_le hvel_pos
+      (le_add_of_nonneg_left (fpinnDiscreteTotalLoss_nonneg _ _ _ _ _ _ _ _ _ _ _ _ _ _))
+
 end Witnesses
+
+attribute [nolint defsWithUnderscore]
+  fpinnContinuousOp fpinnContinuousResidual fpinnDiscreteOp fpinnDiscreteResidual
+  fpinnInitialLoss fpinnBoundaryLoss fixedOrderDeepONetPred fixedOrderApproxForcing
+  fixedOrderEpochObjective variableOrderDeepONetPred variableOrderApproxForcing
 
 end Papers.arxiv_2605_16594

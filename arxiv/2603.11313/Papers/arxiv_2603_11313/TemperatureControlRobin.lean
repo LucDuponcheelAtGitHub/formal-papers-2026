@@ -32,36 +32,33 @@ as $(n, \alpha) \to (\infty, +\infty)$.
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.11313».costJ3Robin_eq`, `discreteCostJ3Robin_eq`: explicit polynomial
+* `Papers.arxiv_2603_11313.costJ3Robin_eq`, `discreteCostJ3Robin_eq`: explicit polynomial
   representations of $J_{3\alpha}(b)$ and $J_{3\alpha}^h(b)$.
-* `Papers.«arxiv-2603.11313».bRobinOp`, `costJ3Robin_unique_minimizer`, `bRobinHop`,
+* `Papers.arxiv_2603_11313.bRobinOp`, `costJ3Robin_unique_minimizer`, `bRobinHop`,
   `discreteCostJ3Robin_unique_minimizer`: continuous and discrete Robin optimal boundary
   temperatures and their unique global optimality.
-* `Papers.«arxiv-2603.11313».c12RobinStated`, `c12RobinCorr`, `c13Robin`, `f1Robin`, `f2Robin`,
+* `Papers.arxiv_2603_11313.c12RobinStated`, `c12RobinCorr`, `c13Robin`, `f1Robin`, `f2Robin`,
   `f3Robin`, `c14Robin`, `c15Robin`, `c16RobinStated`, `c16RobinCorr`: first-order error constants
   and `α → ∞` limits `tendsto_c12RobinCorr_atTop`..`tendsto_c16RobinCorr_atTop`.
-* `Papers.«arxiv-2603.11313».tendsto_bRobinHop_prod_atTop`,
+* `Papers.arxiv_2603_11313.tendsto_bRobinHop_prod_atTop`,
   `tendsto_discreteCostJ3Robin_opt_prod_atTop`,
   `tendsto_hNorm_discreteRobinState_bRobinHop_sub_exactState_bop_prod_atTop`: all diagram edges and
   joint double convergence along `Filter.atTop ×ˢ Filter.atTop`.
 
 ## Source correspondence
 
-* `arXiv:2603.11313v1`, Subsection 5.2 (`\label{sec5}`):
-  Equations `\label{J3alpha-explicito}`, `\label{balphaop}`, `\label{ualpha-balphaop}`,
-  `\label{J3halpha-Explicito}`, `\label{J3halpha-J3alpha}`, `\label{bhalphaop}`–
-  `\label{J3halphabhalphaop-J3alphabalphaop}`, `\label{difu-problema3alpha}`, and the convergence
-  diagram concluding Section 5.
+* `arXiv:2603.11313v1`, Subsection 5.2: Equations (81)–(90), Lemma 18, Lemma 19, Lemma 20, and
+  Remarks 9–10 concluding Section 5.
 
 ## Formalization notes
 
-1. In the display for $C_{12\alpha}$ accompanying Equation `\label{J3halpha-J3alpha}`, the term
-   $-b(x_0 / 2 + 2 / \alpha + h / 6)$ retains $+ h / 6$ from Equation `\label{J3halpha-Explicito}`.
+1. In the display for $C_{12\alpha}$ accompanying Equation (86) (Lemma 18), the term
+   $-b(x_0 / 2 + 2 / \alpha + h / 6)$ retains $+ h / 6$ from Equation (85).
    Dropping $+ h / 6$ yields the true $h$-independent rate `c12RobinCorr`; `c12RobinStated` is
    refuted by `c12RobinStated_ne_of_meshStep` ($h$-dependence) and
    `not_tendsto_c12RobinStated_atTop_c12` (failure to converge to $C_{12}$ as $\alpha \to \infty$
    for fixed $h = 1$).
-2. Equation `\label{difu-problema3alpha}` part (b) sets $C_{16\alpha} = C_{16}$; using the repaired
+2. Equation (90) (Lemma 20(b)) sets $C_{16\alpha} = C_{16}$; using the repaired
    value $|g|\sqrt{x_0 y_0 / 3}$ (`c16RobinCorr`) gives the true rate, whereas
    $|g|\sqrt{x_0 y_0 / 2}$ (`c16RobinStated`) is refuted by `counterexample_c16RobinStated`.
 -/
@@ -118,6 +115,7 @@ theorem costJ3Robin_eq {x₀ y₀ α : ℝ} (hx₀ : 0 < x₀) (hy₀ : 0 ≤ y�
 
 /-- Continuous optimal boundary temperature
 $b_{\alpha_{op}} = b_{op} - \frac{g x_0 - q}{\alpha (1 + M_3 / x_0)}$ for $(P_{3\alpha})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bRobinOp (x₀ α g q zd M₃ : ℝ) : ℝ :=
   bop x₀ g q zd M₃ - (g * x₀ - q) / (α * (1 + M₃ / x₀))
 
@@ -187,7 +185,7 @@ theorem tendsto_bRobinOp_atTop (x₀ g q zd M₃ : ℝ) :
   refine tendsto_cont_inv_alpha P (by dsimp [P]; fun_prop) (by dsimp [P]; ring) fun α ↦ ?_
   rw [bRobinOp_def]; dsimp [P]; simp only [div_eq_mul_inv, mul_inv]; ring
 
-/-! ### Discrete Robin problem $(P_{3\alpha}^h)$, cost rate, and the $C_{12\alpha}$ erratum -/
+/-! ### Discrete Robin problem $(P_{3\alpha}^h)$, cost rate, and the $C_{12\alpha}$ discrepancy -/
 
 /-- Explicit polynomial representation of the discrete Robin boundary temperature functional
 $J_{3\alpha}^h(b)$ as a perturbation of $J_{3\alpha}(b)$ in powers of $h = x_0 / n$. -/
@@ -211,6 +209,7 @@ theorem discreteCostJ3Robin_eq {x₀ y₀ α : ℝ} {n : ℕ} (hx₀ : 0 < x₀)
 
 /-- Literal printed expression for $C_{12\alpha}$ retaining $+ h / 6$ inside
 $-b (x_0 / 2 + 2 / \alpha + h / 6)$, which still depends on the spatial mesh step $h$. -/
+@[nolint defsWithUnderscore]
 noncomputable def c12RobinStated (x₀ y₀ α h g q b zd : ℝ) : ℝ :=
   (x₀ * y₀ / 2) * |g| *
     |-b * (x₀ / 2 + 2 / α + h / 6) +
@@ -228,6 +227,7 @@ theorem c12RobinStated_def (x₀ y₀ α h g q b zd : ℝ) :
 
 /-- Repaired $h$-independent asymptotic first-order constant $C_{12\alpha}$ for
 $|J_{3\alpha}^h(b) - J_{3\alpha}(b)|$. -/
+@[nolint defsWithUnderscore]
 noncomputable def c12RobinCorr (x₀ y₀ α g q b zd : ℝ) : ℝ :=
   (x₀ * y₀ / 2) * |g| *
     |-b * (x₀ / 2 + 2 / α) +
@@ -303,6 +303,7 @@ theorem not_tendsto_c12RobinStated_atTop_c12 :
 /-- Discrete optimal boundary temperature
 $b_{\alpha_{op}}^h = b_{\alpha_{op}} + E_1 g x_0 h \left(1 + \frac{4}{\alpha x_0} +
   \frac{h}{3 x_0}\right)$ for problem $(P_{3\alpha}^h)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bRobinHop (x₀ : ℝ) (n : ℕ) (α g q zd M₃ : ℝ) : ℝ :=
   bRobinOp x₀ α g q zd M₃ +
     e1Temp x₀ M₃ * g * x₀ * meshStep x₀ n * (1 + 4 / (α * x₀) + meshStep x₀ n / (3 * x₀))
@@ -356,6 +357,7 @@ theorem discreteCostJ3Robin_unique_minimizer {x₀ y₀ α M₃ : ℝ} {n : ℕ}
 /-- Asymptotic first-order constant
 $C_{13\alpha} = |E_1| |g| x_0 \left|1 + \frac{4}{\alpha x_0}\right|$ for
 $|b_{\alpha_{op}}^h - b_{\alpha_{op}}|$. -/
+@[nolint defsWithUnderscore]
 noncomputable def c13Robin (x₀ α g M₃ : ℝ) : ℝ :=
   |e1Temp x₀ M₃| * |g| * x₀ * |1 + 4 / (α * x₀)|
 
@@ -380,6 +382,7 @@ theorem tendsto_abs_bRobinHop_sub_bRobinOp_div_meshStep {x₀ : ℝ} (hx₀ : 0 
 
 /-- Auxiliary first-order expansion term $F_{1\alpha}$ for
 $J_{3\alpha}^h(b_{\alpha_{op}}^h) - J_{3\alpha}(b_{\alpha_{op}}^h)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def f1Robin (x₀ y₀ α g q zd M₃ : ℝ) : ℝ :=
   let bα := bRobinOp x₀ α g q zd M₃
   (1 / 2) * x₀ ^ 2 * y₀ * g *
@@ -397,6 +400,7 @@ theorem f1Robin_def (x₀ y₀ α g q zd M₃ : ℝ) :
 
 /-- Auxiliary first-order expansion term $F_{2\alpha}$ for
 $(J_{3\alpha} - J_3)(b_{\alpha_{op}}^h) - (J_{3\alpha} - J_3)(b_{\alpha_{op}})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def f2Robin (x₀ y₀ α g q M₃ : ℝ) : ℝ :=
   (x₀ ^ 2 * y₀ * g / α) * e1Temp x₀ M₃ * (-q + g * x₀) * (1 + 4 / (α * x₀))
 
@@ -406,6 +410,7 @@ theorem f2Robin_def (x₀ y₀ α g q M₃ : ℝ) :
 
 /-- Auxiliary first-order expansion term $F_{3\alpha}$ for
 $J_3(b_{\alpha_{op}}^h) - J_3(b_{\alpha_{op}})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def f3Robin (x₀ y₀ α g q zd M₃ : ℝ) : ℝ :=
   let bα := bRobinOp x₀ α g q zd M₃
   (x₀ ^ 2 * y₀ * g / 2) * e1Temp x₀ M₃ * (1 + 4 / (α * x₀)) *
@@ -419,6 +424,7 @@ theorem f3Robin_def (x₀ y₀ α g q zd M₃ : ℝ) :
 
 /-- Asymptotic first-order constant $C_{14\alpha} = |F_{1\alpha} + F_{2\alpha} + F_{3\alpha}|$ for
 $|J_{3\alpha}^h(b_{\alpha_{op}}^h) - J_{3\alpha}(b_{\alpha_{op}})|$. -/
+@[nolint defsWithUnderscore]
 noncomputable def c14Robin (x₀ y₀ α g q zd M₃ : ℝ) : ℝ :=
   |f1Robin x₀ y₀ α g q zd M₃ + f2Robin x₀ y₀ α g q M₃ + f3Robin x₀ y₀ α g q zd M₃|
 
@@ -499,6 +505,7 @@ theorem tendsto_abs_discreteCostJ3Robin_opt_sub_div_meshStep {x₀ y₀ α M₃ 
 
 /-- Asymptotic first-order constant $C_{15\alpha}$ for
 $\|u^h_{\alpha, b_{\alpha_{op}}^h} - u_{\alpha, b_{\alpha_{op}}}\|_H$. -/
+@[nolint defsWithUnderscore]
 noncomputable def c15Robin (x₀ y₀ α g M₃ : ℝ) : ℝ :=
   let E₁ := e1Temp x₀ M₃
   x₀ * |g| * Real.sqrt (x₀ * y₀ / 2) *
@@ -571,6 +578,7 @@ theorem tendsto_hNorm_discreteRobinState_bRobinHop_sub_div_meshStep {x₀ y₀ �
 
 /-- Literal printed constant $C_{16\alpha}^{\mathrm{stated}} = C_{16}^{\mathrm{stated}} =
 |g|\sqrt{x_0 y_0 / 2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def c16RobinStated (x₀ y₀ g : ℝ) : ℝ :=
   c16Stated x₀ y₀ g
 
@@ -578,6 +586,7 @@ theorem c16RobinStated_def (x₀ y₀ g : ℝ) : c16RobinStated x₀ y₀ g = c1
 
 /-- True asymptotic first-order constant $C_{16\alpha} = C_{16} = |g|\sqrt{x_0 y_0 / 3}$ for
 $\|\partial_x u^h_{\alpha, b_{\alpha_{op}}^h} - \partial_x u_{\alpha, b_{\alpha_{op}}}\|_H$. -/
+@[nolint defsWithUnderscore]
 noncomputable def c16RobinCorr (x₀ y₀ g : ℝ) : ℝ :=
   c16Corr x₀ y₀ g
 

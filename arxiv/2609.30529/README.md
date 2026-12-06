@@ -71,8 +71,8 @@ under standard Lean axioms, leaving every downstream result intact.
   correct large-`x` asymptotic is `Γ(x) ~ (x / e)^x √(2π / x)` (equivalently
   `Γ(x + 1) ~ (x / e)^x √(2π x)`); with `√(2π x)` in the denominator for `Γ(x)`, the ratio
   tends to `0` rather than `1`. In the subsequent ratio `Γ((ν+1)/2) / Γ(ν/2)`, the missing factor
-  of `((ν + 1)/2)^{-1/2} / (ν/2)^{-1/2} → 1` cancels asymptotically, so the limiting constant
-  `1 / √(2π)` remains valid.
+  of `((ν + 1)/2)^{-1} / (ν/2)^{-1} = ν / (ν + 1) → 1` cancels asymptotically, so the limiting
+  constant `1 / √(2π)` remains valid.
   - Counterexamples: `Papers.arxiv_2609_30529.stirling_exact_equality_counterexample`,
     `Papers.arxiv_2609_30529.stirling_wrong_sqrt_factor_counterexample`
   - Repaired asymptotics and limit: `Papers.arxiv_2609_30529.gamma_stirling_asymptotic_tendsto`,
@@ -90,7 +90,8 @@ The following notational slips appear in intermediate display equations where ad
 - `change.tex:403`: duplicated `(√u)'` factor.
 - `change.tex:496`: support written `0 ≤ x ≤ ∞` instead of `0 < y < ∞`.
 - `change.tex:509`: `1/(2π)` instead of `1/√(2π)` (corrected on `change.tex:511`).
-- `change.tex:564`: intermediate exponent `(ν + 1)/ν` for `(ν + 1)/2` (corrected on `change.tex:565`).
+- `change.tex:564`: intermediate exponent `(ν + 1)/ν` for `ν/2` (which combines with the trailing
+  `((ν + 1)/ν)^{1/2}` to give `(ν + 1)/2` on `change.tex:565`).
 
 ## Source & Attribution
 
@@ -100,7 +101,7 @@ The following notational slips appear in intermediate display equations where ad
 - **Source**: https://arxiv.org/abs/2609.30529 (`arXiv:2609.30529v1`); arXiv math-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -113,27 +114,24 @@ counterexamples and amended theorems in `## Formalization Notes`.
 
 ## Module Map
 
-- `Papers/arxiv-2609.30529.lean`: Public root module re-exporting all four paper sections.
-- `Papers/arxiv-2609.30529/ChangeOfVariables.lean`: General `n`-dimensional, `1`-, `2`-, and
+- `Papers/arxiv_2609_30529/ChangeOfVariables.lean`: General `n`-dimensional, `1`-, `2`-, and
   `3`-dimensional change-of-variables theorems (`eq:change`, `change1`, `eq:change2`, `eq:change3`),
   Example 1 (`∫₀¹ (x(1-x))⁻¹/² dx = π`), the polar coordinate transformation and disk integral
   (`eq:polar`, `fig:polar`), and the planar probability density change-of-variables theorem
   (`eq:independent`).
-- `Papers/arxiv-2609.30529/GammaBeta.lean`: Gamma integral representation and integration-by-parts
+- `Papers/arxiv_2609_30529/GammaBeta.lean`: Gamma integral representation and integration-by-parts
   recurrence (`eq:gamma`, `eq:gamma1`), factorial values `Γ(n+1) = n!`, Beta integral (`eq:beta`),
   the trapezoidal transformation (`eq:trapezoid`, `fig:beta`) and its proof of
   `B(a, b) = Γ(a)Γ(b)/Γ(a+b)` (`eq:beta_gamma`), `Γ(1/2) = √π`, and half-integer recurrences.
-- `Papers/arxiv-2609.30529/ChiSquared.lean`: Derivations of the chi-squared PDFs for `n = 1`
+- `Papers/arxiv_2609_30529/ChiSquared.lean`: Derivations of the chi-squared PDFs for `n = 1`
   (`eq:chi1`), `n = 2` via polar coordinates (`eq:chi2`), and `n = 3` via spherical coordinates
   (`eq:spherical`, `eq:chi3`), plus the Gamma-scaling derivation for arbitrary degrees of freedom
   (`eq:chipdf`, `eq:chipdf1`) and all simplified formulas in Table 1 (`tab:chi`, `n = 1..6`).
-- `Papers/arxiv-2609.30529/StudentT.lean`: The almost-parabolic transformation (`eq:student`,
+- `Papers/arxiv_2609_30529/StudentT.lean`: The almost-parabolic transformation (`eq:student`,
   `fig:student`), derivation of the joint density of `(X / √(Y/n), Y)` and marginalization via
   `t = (v/2)(u²/n + 1)` to `TauCeti.Probability.studentTPDFReal`, special cases `ν = 1, 2, 3`, and
   the Stirling-based proof that Student's `t` PDF converges pointwise to the standard Gaussian PDF
   as `ν → ∞` (`eq:tz1`, `eq:tz2`).
-- `## Formalization Notes`: Formalized counterexamples and repairs for statement and
-  figure discrepancies in `arXiv:2609.30529v1`.
 
 ## Source Correspondence
 

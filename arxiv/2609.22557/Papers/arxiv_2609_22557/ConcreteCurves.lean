@@ -559,148 +559,148 @@ private theorem natCard_rationalPlaces_zmod3_of_eval_eq_one {f : (ZMod 3)[X]}
     sqCountWeight_of_sq (r := 1) one_ne_zero (by rw [hev x, one_pow])
   simp [hw]
 /-- Defining polynomial `X² + 1 ∈ 𝔽_3[X]` of `𝔽_9` for the trigonal and genus-four models. -/
-noncomputable def polyF9_trig : (ZMod 3)[X] := X ^ 2 + 1
-theorem polyF9_trig_def : polyF9_trig = X ^ 2 + 1 := by rfl
-theorem irreducible_polyF9_trig : Irreducible polyF9_trig :=
+noncomputable def polyF9Trig : (ZMod 3)[X] := X ^ 2 + 1
+theorem polyF9_trig_def : polyF9Trig = X ^ 2 + 1 := by rfl
+theorem irreducible_polyF9_trig : Irreducible polyF9Trig :=
   irreducible_of_eq_quad (by rw [polyF9_trig_def]; simp)
     ((by decide : (0 : ZMod 3) ^ 2 - 4 * 1 = 2) ▸ not_isSquare_two_zmod3)
-instance instFactIrreduciblePolyF9Trig : Fact (Irreducible polyF9_trig) := ⟨irreducible_polyF9_trig⟩
+instance instFactIrreduciblePolyF9Trig : Fact (Irreducible polyF9Trig) := ⟨irreducible_polyF9_trig⟩
 /-- Quadratic extension `𝔽_9 = 𝔽_3[α] / (α² + 1)`. -/
-noncomputable abbrev F9_trig : Type := AdjoinRoot polyF9_trig
-instance instFiniteF9Trig : Finite F9_trig := adjoinRoot_finite
-/-- Canonical generator `α` of `F9_trig` satisfying `α² = -1`. -/
-noncomputable def α_F3trig : F9_trig := AdjoinRoot.root polyF9_trig
-theorem α_F3trig_def : (α_F3trig : F9_trig) = AdjoinRoot.root polyF9_trig := by rfl
-@[simp] theorem α_F3trig_sq : (α_F3trig : F9_trig) ^ 2 = -1 := by
+noncomputable abbrev F9Trig : Type := AdjoinRoot polyF9Trig
+instance instFiniteF9Trig : Finite F9Trig := adjoinRoot_finite
+/-- Canonical generator `α` of `F9Trig` satisfying `α² = -1`. -/
+noncomputable def αF3trig : F9Trig := AdjoinRoot.root polyF9Trig
+theorem α_F3trig_def : (αF3trig : F9Trig) = AdjoinRoot.root polyF9Trig := by rfl
+@[simp] theorem α_F3trig_sq : (αF3trig : F9Trig) ^ 2 = -1 := by
   have h := aeval_eq_zero_of_eq_root α_F3trig_def polyF9_trig_def
   rw [map_add, map_pow, aeval_X, map_one] at h; linear_combination h
-theorem finrank_F9_trig : Module.finrank (ZMod 3) F9_trig = 2 :=
+theorem finrank_F9_trig : Module.finrank (ZMod 3) F9Trig = 2 :=
   finrank_adjoinRoot_eq polyF9_trig_def (by compute_degree!)
-theorem natCard_F9_trig : Nat.card F9_trig = 9 := card_adjoinRoot_zmod finrank_F9_trig rfl
-theorem α_F3trig_notMem_range : α_F3trig ∉ Set.range (algebraMap (ZMod 3) F9_trig) :=
+theorem natCard_F9_trig : Nat.card F9Trig = 9 := card_adjoinRoot_zmod finrank_F9_trig rfl
+theorem α_F3trig_notMem_range : αF3trig ∉ Set.range (algebraMap (ZMod 3) F9Trig) :=
   α_F3trig_def ▸ adjoinRoot_root_notMem_range finrank_F9_trig
 /-- Defining polynomial `f(X) = X⁵ - X + 1 ∈ 𝔽_3[X]` of the trigonal two-node genus-two curve. -/
-noncomputable def f_F3trig : (ZMod 3)[X] := X ^ 5 - X + 1
-theorem f_F3trig_def : f_F3trig = X ^ 5 - X + 1 := by rfl
-@[simp] theorem natDegree_f_F3trig : f_F3trig.natDegree = 5 := by rw [f_F3trig_def]; compute_degree!
-instance instFactOddNatDegreeFF3Trig : Fact (Odd f_F3trig.natDegree) := ⟨⟨2, natDegree_f_F3trig⟩⟩
-theorem squarefree_f_F3trig : Squarefree f_F3trig :=
+noncomputable def fF3trig : (ZMod 3)[X] := X ^ 5 - X + 1
+theorem f_F3trig_def : fF3trig = X ^ 5 - X + 1 := by rfl
+@[simp] theorem natDegree_f_F3trig : fF3trig.natDegree = 5 := by rw [f_F3trig_def]; compute_degree!
+instance instFactOddNatDegreeFF3Trig : Fact (Odd fF3trig.natDegree) := ⟨⟨2, natDegree_f_F3trig⟩⟩
+theorem squarefree_f_F3trig : Squarefree fF3trig :=
   Separable.squarefree ⟨X ^ 3 - X ^ 2 + X - 1, X ^ 4 - X ^ 3 + X ^ 2 - X + 1, by
     rw [f_F3trig_def]; simp only [derivative_add, derivative_sub, derivative_X_pow, derivative_X,
       derivative_one, C_eq_natCast, add_zero]; norm_num only
     linear_combination (X ^ 4 - X ^ 3 + X ^ 2 - X + 1) * (2 * X ^ 4 - 1) * p3_0⟩
-theorem genus_f_F3trig : genus (ZMod 3) (HyperellipticFF f_F3trig) = 2 :=
+theorem genus_f_F3trig : genus (ZMod 3) (HyperellipticFF fF3trig) = 2 :=
   genus_hyperellipticFF two_ne_zero_zmod3 squarefree_f_F3trig natDegree_f_F3trig
-/-- The `y`-coordinate `β = 1 ∈ 𝔽_3 ⊂ F9_trig` over `α_F3trig` on `y² = X⁵ - X + 1`. -/
-noncomputable def β_F3trig : F9_trig := 1
-theorem β_F3trig_def : (β_F3trig : F9_trig) = 1 := by rfl
-theorem β_F3trig_mem_range : β_F3trig ∈ Set.range (algebraMap (ZMod 3) F9_trig) := ⟨1, map_one _⟩
+/-- The `y`-coordinate `β = 1 ∈ 𝔽_3 ⊂ F9Trig` over `αF3trig` on `y² = X⁵ - X + 1`. -/
+noncomputable def βF3trig : F9Trig := 1
+theorem β_F3trig_def : (βF3trig : F9Trig) = 1 := by rfl
+theorem β_F3trig_mem_range : βF3trig ∈ Set.range (algebraMap (ZMod 3) F9Trig) := ⟨1, map_one _⟩
 theorem interpolation_f_F3trig :
-    β_F3trig ^ 2 = aeval α_F3trig f_F3trig ∧ aeval α_F3trig f_F3trig ≠ 0 ∧
-      minpoly (ZMod 3) α_F3trig = polyF9_trig ∧ quadTrace finrank_F9_trig α_F3trig = 0 ∧
-      quadNorm finrank_F9_trig α_F3trig = 1 ∧
-      interpPoly finrank_F9_trig α_F3trig_notMem_range β_F3trig = 1 ∧
-      quotientPoly finrank_F9_trig α_F3trig_notMem_range f_F3trig β_F3trig = X ^ 3 - X := by
+    βF3trig ^ 2 = aeval αF3trig fF3trig ∧ aeval αF3trig fF3trig ≠ 0 ∧
+      minpoly (ZMod 3) αF3trig = polyF9Trig ∧ quadTrace finrank_F9_trig αF3trig = 0 ∧
+      quadNorm finrank_F9_trig αF3trig = 1 ∧
+      interpPoly finrank_F9_trig α_F3trig_notMem_range βF3trig = 1 ∧
+      quotientPoly finrank_F9_trig α_F3trig_notMem_range fF3trig βF3trig = X ^ 3 - X := by
   refine quadInterpolation_eq finrank_F9_trig α_F3trig_notMem_range
     (by rw [β_F3trig_def]; exact one_ne_zero) (by simp [polyF9_trig_def])
     (by simp [α_F3trig_sq]) (by simp) (by rw [β_F3trig_def, map_one]) ?_
   rw [f_F3trig_def]; simp only [map_zero, zero_mul, sub_zero, map_one]; ring
 theorem natCard_rationalPlaces_f_F3trig :
-    Nat.card {P : Place (ZMod 3) (HyperellipticFF f_F3trig) | P.degree = 1} = 7 :=
+    Nat.card {P : Place (ZMod 3) (HyperellipticFF fF3trig) | P.degree = 1} = 7 :=
   natCard_rationalPlaces_zmod3_of_eval_eq_one squarefree_f_F3trig fun x ↦ by
     rw [f_F3trig_def]; simp only [eval_add, eval_sub, eval_pow, eval_X, eval_one]
     fin_cases x <;> decide
 /-- Defining polynomial `X² - X - 1 ∈ 𝔽_3[X]` of `𝔽_9` for the tetragonal genus-two model. -/
-noncomputable def polyF9_tet : (ZMod 3)[X] := X ^ 2 - X - 1
-theorem polyF9_tet_def : polyF9_tet = X ^ 2 - X - 1 := by rfl
-theorem irreducible_polyF9_tet : Irreducible polyF9_tet :=
+noncomputable def polyF9Tet : (ZMod 3)[X] := X ^ 2 - X - 1
+theorem polyF9_tet_def : polyF9Tet = X ^ 2 - X - 1 := by rfl
+theorem irreducible_polyF9_tet : Irreducible polyF9Tet :=
   irreducible_of_eq_quad (by rw [polyF9_tet_def]; simp [sub_eq_add_neg, add_assoc])
     ((by decide : (-1 : ZMod 3) ^ 2 - 4 * (-1) = 2) ▸ not_isSquare_two_zmod3)
-instance instFactIrreduciblePolyF9Tet : Fact (Irreducible polyF9_tet) := ⟨irreducible_polyF9_tet⟩
+instance instFactIrreduciblePolyF9Tet : Fact (Irreducible polyF9Tet) := ⟨irreducible_polyF9_tet⟩
 /-- Quadratic extension `𝔽_9 = 𝔽_3[α] / (α² - α - 1)`. -/
-noncomputable abbrev F9_tet : Type := AdjoinRoot polyF9_tet
-instance instFiniteF9Tet : Finite F9_tet := adjoinRoot_finite
-/-- Canonical generator `α` of `F9_tet` satisfying `α² = α + 1`. -/
-noncomputable def α_F3tet : F9_tet := AdjoinRoot.root polyF9_tet
-theorem α_F3tet_def : (α_F3tet : F9_tet) = AdjoinRoot.root polyF9_tet := by rfl
-@[simp] theorem α_F3tet_sq : (α_F3tet : F9_tet) ^ 2 = α_F3tet + 1 := by
+noncomputable abbrev F9Tet : Type := AdjoinRoot polyF9Tet
+instance instFiniteF9Tet : Finite F9Tet := adjoinRoot_finite
+/-- Canonical generator `α` of `F9Tet` satisfying `α² = α + 1`. -/
+noncomputable def αF3tet : F9Tet := AdjoinRoot.root polyF9Tet
+theorem α_F3tet_def : (αF3tet : F9Tet) = AdjoinRoot.root polyF9Tet := by rfl
+@[simp] theorem α_F3tet_sq : (αF3tet : F9Tet) ^ 2 = αF3tet + 1 := by
   have h := aeval_eq_zero_of_eq_root α_F3tet_def polyF9_tet_def
   rw [map_sub, map_sub, map_pow, aeval_X, map_one] at h; linear_combination h
-theorem finrank_F9_tet : Module.finrank (ZMod 3) F9_tet = 2 :=
+theorem finrank_F9_tet : Module.finrank (ZMod 3) F9Tet = 2 :=
   finrank_adjoinRoot_eq polyF9_tet_def (by compute_degree!)
-theorem natCard_F9_tet : Nat.card F9_tet = 9 := card_adjoinRoot_zmod finrank_F9_tet rfl
-theorem α_F3tet_notMem_range : α_F3tet ∉ Set.range (algebraMap (ZMod 3) F9_tet) :=
+theorem natCard_F9_tet : Nat.card F9Tet = 9 := card_adjoinRoot_zmod finrank_F9_tet rfl
+theorem α_F3tet_notMem_range : αF3tet ∉ Set.range (algebraMap (ZMod 3) F9Tet) :=
   α_F3tet_def ▸ adjoinRoot_root_notMem_range finrank_F9_tet
 /-- Defining polynomial `f(X) = X⁵ - X³ - 1 ∈ 𝔽_3[X]` of the tetragonal genus-two curve. -/
-noncomputable def f_F3tet : (ZMod 3)[X] := X ^ 5 - X ^ 3 - 1
-theorem f_F3tet_def : f_F3tet = X ^ 5 - X ^ 3 - 1 := by rfl
-@[simp] theorem natDegree_f_F3tet : f_F3tet.natDegree = 5 := by rw [f_F3tet_def]; compute_degree!
-instance instFactOddNatDegreeFF3Tet : Fact (Odd f_F3tet.natDegree) := ⟨⟨2, natDegree_f_F3tet⟩⟩
-theorem squarefree_f_F3tet : Squarefree f_F3tet :=
+noncomputable def fF3tet : (ZMod 3)[X] := X ^ 5 - X ^ 3 - 1
+theorem f_F3tet_def : fF3tet = X ^ 5 - X ^ 3 - 1 := by rfl
+@[simp] theorem natDegree_f_F3tet : fF3tet.natDegree = 5 := by rw [f_F3tet_def]; compute_degree!
+instance instFactOddNatDegreeFF3Tet : Fact (Odd fF3tet.natDegree) := ⟨⟨2, natDegree_f_F3tet⟩⟩
+theorem squarefree_f_F3tet : Squarefree fF3tet :=
   Separable.squarefree ⟨X ^ 3 - 1, X ^ 4 - X ^ 2 - X, by
     rw [f_F3tet_def]; simp only [derivative_sub, derivative_X_pow, derivative_one, C_eq_natCast,
       sub_zero]; norm_num only
     linear_combination (X ^ 4 - X ^ 2 - X) * (2 * X ^ 4 - X ^ 2) * p3_0⟩
-theorem genus_f_F3tet : genus (ZMod 3) (HyperellipticFF f_F3tet) = 2 :=
+theorem genus_f_F3tet : genus (ZMod 3) (HyperellipticFF fF3tet) = 2 :=
   genus_hyperellipticFF two_ne_zero_zmod3 squarefree_f_F3tet natDegree_f_F3tet
-/-- The `y`-coordinate `β = 1 ∈ 𝔽_3 ⊂ F9_tet` over `α_F3tet` on `y² = X⁵ - X³ - 1`. -/
-noncomputable def β_F3tet : F9_tet := 1
-theorem β_F3tet_def : (β_F3tet : F9_tet) = 1 := by rfl
-theorem β_F3tet_mem_range : β_F3tet ∈ Set.range (algebraMap (ZMod 3) F9_tet) := ⟨1, map_one _⟩
+/-- The `y`-coordinate `β = 1 ∈ 𝔽_3 ⊂ F9Tet` over `αF3tet` on `y² = X⁵ - X³ - 1`. -/
+noncomputable def βF3tet : F9Tet := 1
+theorem β_F3tet_def : (βF3tet : F9Tet) = 1 := by rfl
+theorem β_F3tet_mem_range : βF3tet ∈ Set.range (algebraMap (ZMod 3) F9Tet) := ⟨1, map_one _⟩
 theorem interpolation_f_F3tet :
-    β_F3tet ^ 2 = aeval α_F3tet f_F3tet ∧ aeval α_F3tet f_F3tet ≠ 0 ∧
-      minpoly (ZMod 3) α_F3tet = polyF9_tet ∧ quadTrace finrank_F9_tet α_F3tet = 1 ∧
-      quadNorm finrank_F9_tet α_F3tet = -1 ∧
-      interpPoly finrank_F9_tet α_F3tet_notMem_range β_F3tet = 1 ∧
-      quotientPoly finrank_F9_tet α_F3tet_notMem_range f_F3tet β_F3tet =
+    βF3tet ^ 2 = aeval αF3tet fF3tet ∧ aeval αF3tet fF3tet ≠ 0 ∧
+      minpoly (ZMod 3) αF3tet = polyF9Tet ∧ quadTrace finrank_F9_tet αF3tet = 1 ∧
+      quadNorm finrank_F9_tet αF3tet = -1 ∧
+      interpPoly finrank_F9_tet α_F3tet_notMem_range βF3tet = 1 ∧
+      quotientPoly finrank_F9_tet α_F3tet_notMem_range fF3tet βF3tet =
         X ^ 3 + X ^ 2 + X - 1 := by
   refine quadInterpolation_eq finrank_F9_tet α_F3tet_notMem_range
     (by rw [β_F3tet_def]; exact one_ne_zero) (by simp [polyF9_tet_def, sub_eq_add_neg, add_assoc])
     (by simp [α_F3tet_sq]) (by simp) (by rw [β_F3tet_def, map_one]) ?_
   rw [f_F3tet_def]; simp only [map_one, map_neg]; linear_combination -(X ^ 2 - 1) * p3_0
 theorem rationalPlaces_f_F3tet_eq_singleton :
-    {P : Place (ZMod 3) (HyperellipticFF f_F3tet) | P.degree = 1} =
-      {placeInfty instFactOddNatDegreeFF3Tet.out (adjoin_hyperellipticY f_F3tet)
-        (hyperellipticY_sq f_F3tet)} := by
+    {P : Place (ZMod 3) (HyperellipticFF fF3tet) | P.degree = 1} =
+      {placeInfty instFactOddNatDegreeFF3Tet.out (adjoin_hyperellipticY fF3tet)
+        (hyperellipticY_sq fF3tet)} := by
   ext P; simp only [Set.mem_singleton_iff]; change P.degree = 1 ↔ _
   refine ⟨fun hP ↦ ?_, fun hEq ↦ hEq ▸ degree_placeInfty _ _ _⟩
   by_contra hne; let p := affineCoordsOfDegreeOnePlace instFactOddNatDegreeFF3Tet.out
-    (adjoin_hyperellipticY f_F3tet) (hyperellipticY_sq f_F3tet) hP hne
-  have hev (x : ZMod 3) : f_F3tet.eval x = 2 := by
+    (adjoin_hyperellipticY fF3tet) (hyperellipticY_sq fF3tet) hP hne
+  have hev (x : ZMod 3) : fF3tet.eval x = 2 := by
     rw [f_F3tet_def]; simp only [eval_sub, eval_pow, eval_X, eval_one]; fin_cases x <;> decide
   exact not_isSquare_two_zmod3 ⟨p.1.2, by rw [← sq, p.2, hev p.1.1]⟩
 theorem natCard_rationalPlaces_f_F3tet :
-    Nat.card {P : Place (ZMod 3) (HyperellipticFF f_F3tet) | P.degree = 1} = 1 := by
+    Nat.card {P : Place (ZMod 3) (HyperellipticFF fF3tet) | P.degree = 1} = 1 := by
   rw [rationalPlaces_f_F3tet_eq_singleton, Nat.card_unique]
 /-- Defining polynomial `f(X) = X⁹ - X + 1 ∈ 𝔽_3[X]` of the genus-four witness curve. -/
-noncomputable def f_g4 : (ZMod 3)[X] := X ^ 9 - X + 1
-theorem f_g4_def : f_g4 = X ^ 9 - X + 1 := by rfl
-@[simp] theorem natDegree_f_g4 : f_g4.natDegree = 9 := by rw [f_g4_def]; compute_degree!
-instance instFactOddNatDegreeFG4 : Fact (Odd f_g4.natDegree) := ⟨⟨4, natDegree_f_g4⟩⟩
-theorem squarefree_f_g4 : Squarefree f_g4 :=
+noncomputable def fG4 : (ZMod 3)[X] := X ^ 9 - X + 1
+theorem f_g4_def : fG4 = X ^ 9 - X + 1 := by rfl
+@[simp] theorem natDegree_f_g4 : fG4.natDegree = 9 := by rw [f_g4_def]; compute_degree!
+instance instFactOddNatDegreeFG4 : Fact (Odd fG4.natDegree) := ⟨⟨4, natDegree_f_g4⟩⟩
+theorem squarefree_f_g4 : Squarefree fG4 :=
   Separable.squarefree ⟨0, -1, by
     rw [f_g4_def]; simp only [derivative_add, derivative_sub, derivative_X_pow, derivative_X,
       derivative_one, C_eq_natCast, zero_mul, zero_add, add_zero]; norm_num only
     linear_combination -3 * X ^ 8 * p3_0⟩
-theorem genus_f_g4 : genus (ZMod 3) (HyperellipticFF f_g4) = 4 :=
+theorem genus_f_g4 : genus (ZMod 3) (HyperellipticFF fG4) = 4 :=
   genus_hyperellipticFF two_ne_zero_zmod3 squarefree_f_g4 natDegree_f_g4
-/-- The `y`-coordinate `β = 1 ∈ 𝔽_3 ⊂ F9_trig` over `α_F3trig` on `y² = X⁹ - X + 1`. -/
-noncomputable def β_g4 : F9_trig := 1
-theorem β_g4_def : (β_g4 : F9_trig) = 1 := by rfl
-theorem β_g4_mem_range : β_g4 ∈ Set.range (algebraMap (ZMod 3) F9_trig) := ⟨1, map_one _⟩
+/-- The `y`-coordinate `β = 1 ∈ 𝔽_3 ⊂ F9Trig` over `αF3trig` on `y² = X⁹ - X + 1`. -/
+noncomputable def βG4 : F9Trig := 1
+theorem β_g4_def : (βG4 : F9Trig) = 1 := by rfl
+theorem β_g4_mem_range : βG4 ∈ Set.range (algebraMap (ZMod 3) F9Trig) := ⟨1, map_one _⟩
 theorem interpolation_f_g4 :
-    β_g4 ^ 2 = aeval α_F3trig f_g4 ∧ aeval α_F3trig f_g4 ≠ 0 ∧
-      minpoly (ZMod 3) α_F3trig = polyF9_trig ∧ quadTrace finrank_F9_trig α_F3trig = 0 ∧
-      quadNorm finrank_F9_trig α_F3trig = 1 ∧
-      interpPoly finrank_F9_trig α_F3trig_notMem_range β_g4 = 1 ∧
-      quotientPoly finrank_F9_trig α_F3trig_notMem_range f_g4 β_g4 =
+    βG4 ^ 2 = aeval αF3trig fG4 ∧ aeval αF3trig fG4 ≠ 0 ∧
+      minpoly (ZMod 3) αF3trig = polyF9Trig ∧ quadTrace finrank_F9_trig αF3trig = 0 ∧
+      quadNorm finrank_F9_trig αF3trig = 1 ∧
+      interpPoly finrank_F9_trig α_F3trig_notMem_range βG4 = 1 ∧
+      quotientPoly finrank_F9_trig α_F3trig_notMem_range fG4 βG4 =
         X ^ 7 - X ^ 5 + X ^ 3 - X := by
   refine quadInterpolation_eq finrank_F9_trig α_F3trig_notMem_range
     (by rw [β_g4_def]; exact one_ne_zero) (by simp [polyF9_trig_def])
     (by simp [α_F3trig_sq]) (by simp) (by rw [β_g4_def, map_one]) ?_
   rw [f_g4_def]; simp only [map_zero, zero_mul, sub_zero, map_one]; ring
 theorem natCard_rationalPlaces_f_g4 :
-    Nat.card {P : Place (ZMod 3) (HyperellipticFF f_g4) | P.degree = 1} = 7 :=
+    Nat.card {P : Place (ZMod 3) (HyperellipticFF fG4) | P.degree = 1} = 7 :=
   natCard_rationalPlaces_zmod3_of_eval_eq_one squarefree_f_g4 fun x ↦ by
     rw [f_g4_def]; simp only [eval_add, eval_sub, eval_pow, eval_X, eval_one]
     fin_cases x <;> decide
@@ -773,56 +773,56 @@ theorem finrank_F625 : Module.finrank F25 F625 = 2 :=
 theorem natCard_F625 : Nat.card F625 = 625 := by
   rw [adjoinRoot_natCard finrank_F625, natCard_F25]; rfl
 /-- Defining polynomial `f(X) = X³ + 1 ∈ 𝔽_25[X]` of the maximal elliptic curve over `𝔽_25`. -/
-noncomputable def f_g1max : F25[X] := X ^ 3 + 1
-theorem f_g1max_def : f_g1max = X ^ 3 + 1 := by rfl
-@[simp] theorem natDegree_f_g1max : f_g1max.natDegree = 3 := by rw [f_g1max_def]; compute_degree!
-instance instFactOddNatDegreeFG1Max : Fact (Odd f_g1max.natDegree) := ⟨⟨1, natDegree_f_g1max⟩⟩
-theorem squarefree_f_g1max : Squarefree f_g1max := by
+noncomputable def fG1max : F25[X] := X ^ 3 + 1
+theorem f_g1max_def : fG1max = X ^ 3 + 1 := by rfl
+@[simp] theorem natDegree_f_g1max : fG1max.natDegree = 3 := by rw [f_g1max_def]; compute_degree!
+instance instFactOddNatDegreeFG1Max : Fact (Odd fG1max.natDegree) := ⟨⟨1, natDegree_f_g1max⟩⟩
+theorem squarefree_f_g1max : Squarefree fG1max := by
   rw [f_g1max_def]; refine squarefree_X_pow_add_one 3 (by decide) ?_
   rw [Nat.cast_ofNat, ← map_ofNat (algebraMap (ZMod 5) F25) 3]
   exact (_root_.map_ne_zero _).mpr (by decide)
-theorem genus_f_g1max : genus F25 (HyperellipticFF f_g1max) = 1 :=
+theorem genus_f_g1max : genus F25 (HyperellipticFF fG1max) = 1 :=
   genus_hyperellipticFF two_ne_zero_F25 squarefree_f_g1max natDegree_f_g1max
 /-- Quadratic `x`-coordinate `α = n b ∈ 𝔽_625 \ 𝔽_25` on `y² = X³ + 1`. -/
-noncomputable def α_g1max : F625 := algebraMap F25 F625 n25 * b625
-theorem α_g1max_def : α_g1max = algebraMap F25 F625 n25 * b625 := by rfl
-theorem α_g1max_notMem_range : α_g1max ∉ Set.range (algebraMap F25 F625) := by
+noncomputable def αG1max : F625 := algebraMap F25 F625 n25 * b625
+theorem α_g1max_def : αG1max = algebraMap F25 F625 n25 * b625 := by rfl
+theorem α_g1max_notMem_range : αG1max ∉ Set.range (algebraMap F25 F625) := by
   rw [α_g1max_def, b625_def]
   simpa using (adjoinRoot_linear_mem_range_iff finrank_F625 n25 0).not.mpr n25_ne_zero
-theorem α_g1max_sq : α_g1max ^ 2 = algebraMap F25 F625 (-(a25 + 3)) := by
+theorem α_g1max_sq : αG1max ^ 2 = algebraMap F25 F625 (-(a25 + 3)) := by
   have hn3 : n25 ^ 3 = -(a25 + 3) := by
     linear_combination n25 * n25_sq + 2 * n25_def + (a25 + 1) * f5_0
   rw [α_g1max_def, mul_pow, b625_sq, ← map_pow, ← map_mul, ← pow_succ, hn3]
-/-- Minimal polynomial `X² + (a + 3) ∈ 𝔽_25[X]` of `α_g1max`. -/
-noncomputable def φ_g1max : F25[X] := X ^ 2 + C (a25 + 3)
-theorem φ_g1max_def : φ_g1max = X ^ 2 + C (a25 + 3) := by rfl
-/-- Linear interpolation polynomial `λ(X) = (4a + 1) X + a ∈ 𝔽_25[X]` for `β_g1max`. -/
-noncomputable def lam_g1max : F25[X] := C (4 * a25 + 1) * X + C a25
-theorem lam_g1max_def : lam_g1max = C (4 * a25 + 1) * X + C a25 := by rfl
+/-- Minimal polynomial `X² + (a + 3) ∈ 𝔽_25[X]` of `αG1max`. -/
+noncomputable def φG1max : F25[X] := X ^ 2 + C (a25 + 3)
+theorem φ_g1max_def : φG1max = X ^ 2 + C (a25 + 3) := by rfl
+/-- Linear interpolation polynomial `λ(X) = (4a + 1) X + a ∈ 𝔽_25[X]` for `βG1max`. -/
+noncomputable def lamG1max : F25[X] := C (4 * a25 + 1) * X + C a25
+theorem lam_g1max_def : lamG1max = C (4 * a25 + 1) * X + C a25 := by rfl
 /-- Quotient polynomial `h(X) = X + 3a ∈ 𝔽_25[X]` satisfying `f - λ² = φ h`. -/
-noncomputable def h_g1max : F25[X] := X + C (3 * a25)
-theorem h_g1max_def : h_g1max = X + C (3 * a25) := by rfl
+noncomputable def hG1max : F25[X] := X + C (3 * a25)
+theorem h_g1max_def : hG1max = X + C (3 * a25) := by rfl
 /-- Quadratic `y`-coordinate `β = (4a + 1) α + a ∈ 𝔽_625 \ 𝔽_25` on `y² = X³ + 1`. -/
-noncomputable def β_g1max : F625 :=
-  algebraMap F25 F625 (4 * a25 + 1) * α_g1max + algebraMap F25 F625 a25
+noncomputable def βG1max : F625 :=
+  algebraMap F25 F625 (4 * a25 + 1) * αG1max + algebraMap F25 F625 a25
 theorem β_g1max_def :
-    β_g1max = algebraMap F25 F625 (4 * a25 + 1) * α_g1max + algebraMap F25 F625 a25 := by rfl
-theorem β_g1max_notMem_range : β_g1max ∉ Set.range (algebraMap F25 F625) := by
+    βG1max = algebraMap F25 F625 (4 * a25 + 1) * αG1max + algebraMap F25 F625 a25 := by rfl
+theorem β_g1max_notMem_range : βG1max ∉ Set.range (algebraMap F25 F625) := by
   have h4a1 : 4 * a25 + 1 ≠ 0 := fun h0 ↦
     two_ne_zero_F25 (by linear_combination -((a25 + 2) * h0) + 4 * a25_sq + a25 * f5_0)
-  rw [show β_g1max = algebraMap F25 F625 ((4 * a25 + 1) * n25) * AdjoinRoot.root polyF625 +
+  rw [show βG1max = algebraMap F25 F625 ((4 * a25 + 1) * n25) * AdjoinRoot.root polyF625 +
       algebraMap F25 F625 a25 by rw [β_g1max_def, α_g1max_def, b625_def, map_mul, mul_assoc]]
   exact (adjoinRoot_linear_mem_range_iff finrank_F625 _ a25).not.mpr
     (mul_ne_zero h4a1 n25_ne_zero)
-theorem β_g1max_ne_zero : β_g1max ≠ 0 := fun h0 ↦
+theorem β_g1max_ne_zero : βG1max ≠ 0 := fun h0 ↦
   β_g1max_notMem_range ⟨0, (map_zero _).trans h0.symm⟩
 
 theorem interpolation_f_g1max :
-    β_g1max ^ 2 = aeval α_g1max f_g1max ∧ aeval α_g1max f_g1max ≠ 0 ∧
-      minpoly F25 α_g1max = φ_g1max ∧ quadTrace finrank_F625 α_g1max = 0 ∧
-      quadNorm finrank_F625 α_g1max = a25 + 3 ∧
-      interpPoly finrank_F625 α_g1max_notMem_range β_g1max = lam_g1max ∧
-      quotientPoly finrank_F625 α_g1max_notMem_range f_g1max β_g1max = h_g1max := by
+    βG1max ^ 2 = aeval αG1max fG1max ∧ aeval αG1max fG1max ≠ 0 ∧
+      minpoly F25 αG1max = φG1max ∧ quadTrace finrank_F625 αG1max = 0 ∧
+      quadNorm finrank_F625 αG1max = a25 + 3 ∧
+      interpPoly finrank_F625 α_g1max_notMem_range βG1max = lamG1max ∧
+      quotientPoly finrank_F625 α_g1max_notMem_range fG1max βG1max = hG1max := by
   have hc2 : (4 * a25 + 1) ^ 2 = -(3 * a25) := by
     linear_combination 16 * a25_sq - (a25 + 3) * f5_0
   have hc1 : 2 * (4 * a25 + 1) * a25 = -(a25 + 3) := by
@@ -842,13 +842,13 @@ theorem interpolation_f_g1max :
     _ = _ := by simp only [C_neg, C_sub, C_pow, C_mul, C_1, C_ofNat]; ring
 
 theorem natCard_rationalPlaces_f_g1max :
-    Nat.card {P : Place F25 (HyperellipticFF f_g1max) | P.degree = 1} = 36 := by
+    Nat.card {P : Place F25 (HyperellipticFF fG1max) | P.degree = 1} = 36 := by
   classical
   let _ : Fintype F25 := Fintype.ofFinite F25
   rw [natCard_rationalPlaces_oddModel two_ne_zero_F25 squarefree_f_g1max
-      instFactOddNatDegreeFG1Max.out (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max),
-    natCard_affineSolutions_eq_sum two_ne_zero_F25 f_g1max]
-  have hev (x : F25) : f_g1max.eval x = x ^ 3 + 1 := by simp [f_g1max_def]
+      instFactOddNatDegreeFG1Max.out (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max),
+    natCard_affineSolutions_eq_sum two_ne_zero_F25 fG1max]
+  have hev (x : F25) : fG1max.eval x = x ^ 3 + 1 := by simp [f_g1max_def]
   simp_rw [hev]
   have ha0 : a25 ≠ 0 := fun h0 ↦ by
     have h := a25_cube; rw [h0, zero_pow (by decide)] at h; exact zero_ne_one h
@@ -894,8 +894,8 @@ theorem natCard_rationalPlaces_f_g1max :
   rw [sum_sqCountWeight_pow_add_one (by decide) (by decide) hζ0 hcard hord w hw,
     (by decide : (∑ i : Fin (3 * 8), w ⟨(i : ℕ) % 8, Nat.mod_lt _ (by decide)⟩) = 33)]
 theorem f_g1max_attains_serreBound :
-    Nat.card {P : Place F25 (HyperellipticFF f_g1max) | P.degree = 1} =
-      FunctionField.serreBound (Nat.card F25) (genus F25 (HyperellipticFF f_g1max)) := by
+    Nat.card {P : Place F25 (HyperellipticFF fG1max) | P.degree = 1} =
+      FunctionField.serreBound (Nat.card F25) (genus F25 (HyperellipticFF fG1max)) := by
   rw [natCard_rationalPlaces_f_g1max, natCard_F25, genus_f_g1max,
     show (25 : ℕ) = 5 ^ 2 by rfl, FunctionField.serreBound_sq]; rfl
 
@@ -903,7 +903,7 @@ theorem f_g1max_attains_serreBound :
 point `(α, b)` with `α ∈ k₂ \ 𝔽_25` and `b ∈ 𝔽_25` (`α^72 = 1` vs `gcd(72, 624) = 24`). -/
 theorem no_rational_beta_f_g1max_quad {k₂ : Type*} [Field k₂] [Algebra F25 k₂]
     (hfin : Module.finrank F25 k₂ = 2) (α : k₂) (hα : α ∉ Set.range (algebraMap F25 k₂))
-    (b : F25) : aeval α f_g1max ≠ algebraMap F25 k₂ (b ^ 2) := by
+    (b : F25) : aeval α fG1max ≠ algebraMap F25 k₂ (b ^ 2) := by
   intro heq; rw [f_g1max_def, map_add, map_pow, aeval_X, map_one] at heq
   have hc : α ^ 3 = algebraMap F25 k₂ (b ^ 2 - 1) := by
     rw [map_sub, map_one]; linear_combination heq
@@ -1045,19 +1045,19 @@ theorem θ81_pow_eighty : (θ81 : F81) ^ 80 = 1 := by
 theorem θ81_ne_zero : (θ81 : F81) ≠ 0 := fun h0 ↦ by
   have := θ81_pow_eighty; rw [h0, zero_pow (by decide)] at this; exact zero_ne_one this
 /-- Defining polynomial `f(X) = X⁵ + 1 ∈ 𝔽_81[X]` of the maximal genus-two curve over `𝔽_81`. -/
-noncomputable def f_g2max : F81[X] := X ^ 5 + 1
-theorem f_g2max_def : f_g2max = X ^ 5 + 1 := by rfl
-@[simp] theorem natDegree_f_g2max : f_g2max.natDegree = 5 := by rw [f_g2max_def]; compute_degree!
-instance instFactOddNatDegreeFG2Max : Fact (Odd f_g2max.natDegree) := ⟨⟨2, natDegree_f_g2max⟩⟩
-theorem squarefree_f_g2max : Squarefree f_g2max := by
+noncomputable def fG2max : F81[X] := X ^ 5 + 1
+theorem f_g2max_def : fG2max = X ^ 5 + 1 := by rfl
+@[simp] theorem natDegree_f_g2max : fG2max.natDegree = 5 := by rw [f_g2max_def]; compute_degree!
+instance instFactOddNatDegreeFG2Max : Fact (Odd fG2max.natDegree) := ⟨⟨2, natDegree_f_g2max⟩⟩
+theorem squarefree_f_g2max : Squarefree fG2max := by
   rw [f_g2max_def]; refine squarefree_X_pow_add_one 5 (by decide) ?_
   rw [show ((5 : ℕ) : F81) = 2 by push_cast; linear_combination f3_0]; exact two_ne_zero_F81
-theorem genus_f_g2max : genus F81 (HyperellipticFF f_g2max) = 2 :=
+theorem genus_f_g2max : genus F81 (HyperellipticFF fG2max) = 2 :=
   genus_hyperellipticFF two_ne_zero_F81 squarefree_f_g2max natDegree_f_g2max
 /-- Irreducible quadratic polynomial `X² - θ^68 X + θ^30 ∈ 𝔽_81[X]` defining `𝔽_6561`. -/
-noncomputable def φ_g2max : F81[X] := X ^ 2 - C (θ81 ^ 68) * X + C (θ81 ^ 30)
-theorem φ_g2max_def : (φ_g2max : F81[X]) = X ^ 2 - C (θ81 ^ 68) * X + C (θ81 ^ 30) := by rfl
-theorem irreducible_φ_g2max : Irreducible φ_g2max := by
+noncomputable def φG2max : F81[X] := X ^ 2 - C (θ81 ^ 68) * X + C (θ81 ^ 30)
+theorem φ_g2max_def : (φG2max : F81[X]) = X ^ 2 - C (θ81 ^ 68) * X + C (θ81 ^ 30) := by rfl
+theorem irreducible_φ_g2max : Irreducible φG2max := by
   obtain ⟨-, -, -, -, -, h30, h40, -, h51, h68, -⟩ := θ81_pow_reductions
   refine irreducible_of_eq_quad (b := -(θ81 ^ 68)) (c := θ81 ^ 30)
     (by rw [φ_g2max_def]; simp [sub_eq_add_neg])
@@ -1066,43 +1066,43 @@ theorem irreducible_φ_g2max : Irreducible φ_g2max := by
     linear_combination (θ81 ^ 68 - θ81 - 1) * h68 - 4 * h30 - h51 -
       (θ81 ^ 3 + θ81 ^ 2 - θ81) * f3_0
   rw [hd, show (θ81 ^ 51) ^ 40 = (θ81 ^ 40) ^ 51 by ring, h40]; norm_num
-instance instFactIrreduciblePhiG2Max : Fact (Irreducible φ_g2max) := ⟨irreducible_φ_g2max⟩
-/-- Quadratic extension `𝔽_6561 = 𝔽_81[α] / (φ_g2max(α))`. -/
-noncomputable abbrev F6561 : Type := AdjoinRoot φ_g2max
+instance instFactIrreduciblePhiG2Max : Fact (Irreducible φG2max) := ⟨irreducible_φ_g2max⟩
+/-- Quadratic extension `𝔽_6561 = 𝔽_81[α] / (φG2max(α))`. -/
+noncomputable abbrev F6561 : Type := AdjoinRoot φG2max
 instance instFiniteF6561 : Finite F6561 := adjoinRoot_finite
-/-- Canonical generator `α ∈ 𝔽_6561 \ 𝔽_81` with minimal polynomial `φ_g2max`. -/
-noncomputable def α_g2max : F6561 := AdjoinRoot.root φ_g2max
-theorem α_g2max_def : (α_g2max : F6561) = AdjoinRoot.root φ_g2max := by rfl
+/-- Canonical generator `α ∈ 𝔽_6561 \ 𝔽_81` with minimal polynomial `φG2max`. -/
+noncomputable def αG2max : F6561 := AdjoinRoot.root φG2max
+theorem α_g2max_def : (αG2max : F6561) = AdjoinRoot.root φG2max := by rfl
 theorem finrank_F6561 : Module.finrank F81 F6561 = 2 :=
   finrank_adjoinRoot_eq φ_g2max_def (natDegree_X_sq_sub_C_mul_X_add_C _ _)
 theorem natCard_F6561 : Nat.card F6561 = 6561 := by
   rw [adjoinRoot_natCard finrank_F6561, natCard_F81]; rfl
-theorem α_g2max_notMem_range : α_g2max ∉ Set.range (algebraMap F81 F6561) :=
+theorem α_g2max_notMem_range : αG2max ∉ Set.range (algebraMap F81 F6561) :=
   α_g2max_def ▸ adjoinRoot_root_notMem_range finrank_F6561
-/-- Linear interpolation polynomial `λ(X) = θ^50 X + θ^70 ∈ 𝔽_81[X]` for `β_g2max`. -/
-noncomputable def lam_g2max : F81[X] := C (θ81 ^ 50) * X + C (θ81 ^ 70)
-theorem lam_g2max_def : lam_g2max = C (θ81 ^ 50) * X + C (θ81 ^ 70) := by rfl
+/-- Linear interpolation polynomial `λ(X) = θ^50 X + θ^70 ∈ 𝔽_81[X]` for `βG2max`. -/
+noncomputable def lamG2max : F81[X] := C (θ81 ^ 50) * X + C (θ81 ^ 70)
+theorem lam_g2max_def : lamG2max = C (θ81 ^ 50) * X + C (θ81 ^ 70) := by rfl
 /-- Quotient polynomial `h(X) = X³ + θ^68 X² + θ^51 X + θ^40 ∈ 𝔽_81[X]` with `f - λ² = φ h`. -/
-noncomputable def h_g2max : F81[X] :=
+noncomputable def hG2max : F81[X] :=
   X ^ 3 + C (θ81 ^ 68) * X ^ 2 + C (θ81 ^ 51) * X + C (θ81 ^ 40)
 theorem h_g2max_def :
-    h_g2max = X ^ 3 + C (θ81 ^ 68) * X ^ 2 + C (θ81 ^ 51) * X + C (θ81 ^ 40) := by rfl
+    hG2max = X ^ 3 + C (θ81 ^ 68) * X ^ 2 + C (θ81 ^ 51) * X + C (θ81 ^ 40) := by rfl
 /-- Quadratic `y`-coordinate `β = θ^50 α + θ^70 ∈ 𝔽_6561 \ 𝔽_81` on `y² = X⁵ + 1`. -/
-noncomputable def β_g2max : F6561 := aeval α_g2max lam_g2max
-theorem β_g2max_def : β_g2max = aeval α_g2max lam_g2max := by rfl
-theorem β_g2max_notMem_range : β_g2max ∉ Set.range (algebraMap F81 F6561) := by
-  rw [show β_g2max = algebraMap F81 F6561 (θ81 ^ 50) * AdjoinRoot.root φ_g2max +
+noncomputable def βG2max : F6561 := aeval αG2max lamG2max
+theorem β_g2max_def : βG2max = aeval αG2max lamG2max := by rfl
+theorem β_g2max_notMem_range : βG2max ∉ Set.range (algebraMap F81 F6561) := by
+  rw [show βG2max = algebraMap F81 F6561 (θ81 ^ 50) * AdjoinRoot.root φG2max +
       algebraMap F81 F6561 (θ81 ^ 70) by simp [β_g2max_def, lam_g2max_def, α_g2max_def]]
   exact (adjoinRoot_linear_mem_range_iff finrank_F6561 _ _).not.mpr (pow_ne_zero 50 θ81_ne_zero)
-theorem β_g2max_ne_zero : β_g2max ≠ 0 := fun h0 ↦
+theorem β_g2max_ne_zero : βG2max ≠ 0 := fun h0 ↦
   β_g2max_notMem_range ⟨0, (map_zero _).trans h0.symm⟩
 
 theorem interpolation_f_g2max :
-    β_g2max ^ 2 = aeval α_g2max f_g2max ∧ aeval α_g2max f_g2max ≠ 0 ∧
-      minpoly F81 α_g2max = φ_g2max ∧ quadTrace finrank_F6561 α_g2max = θ81 ^ 68 ∧
-      quadNorm finrank_F6561 α_g2max = θ81 ^ 30 ∧
-      interpPoly finrank_F6561 α_g2max_notMem_range β_g2max = lam_g2max ∧
-      quotientPoly finrank_F6561 α_g2max_notMem_range f_g2max β_g2max = h_g2max := by
+    βG2max ^ 2 = aeval αG2max fG2max ∧ aeval αG2max fG2max ≠ 0 ∧
+      minpoly F81 αG2max = φG2max ∧ quadTrace finrank_F6561 αG2max = θ81 ^ 68 ∧
+      quadNorm finrank_F6561 αG2max = θ81 ^ 30 ∧
+      interpPoly finrank_F6561 α_g2max_notMem_range βG2max = lamG2max ∧
+      quotientPoly finrank_F6561 α_g2max_notMem_range fG2max βG2max = hG2max := by
   set t := θ81; obtain ⟨-, -, -, h20, -, h30, h40, -, h51, h68, -⟩ := θ81_pow_reductions
   have h80 := θ81_pow_eighty
   have hc3 : t ^ 51 - (t ^ 68) ^ 2 + t ^ 30 = 0 := by
@@ -1115,7 +1115,7 @@ theorem interpolation_f_g2max :
   have hc0 : t ^ 30 * t ^ 40 = 1 - (t ^ 70) ^ 2 := by
     linear_combination t ^ 30 * h40 - h30 + t ^ 60 * h80 + t ^ 20 * h40 - h20
   refine quadInterpolation_eq finrank_F6561 α_g2max_notMem_range β_g2max_ne_zero φ_g2max_def
-    (by rw [← φ_g2max_def, α_g2max_def]; exact aeval_adjoinRoot_root φ_g2max)
+    (by rw [← φ_g2max_def, α_g2max_def]; exact aeval_adjoinRoot_root φG2max)
     (by rw [lam_g2max_def]; exact natDegree_C_mul_X_add_C_le _ _) β_g2max_def.symm ?_
   rw [h_g2max_def, f_g2max_def, lam_g2max_def]
   calc (X ^ 2 - C (t ^ 68) * X + C (t ^ 30)) *
@@ -1129,14 +1129,14 @@ theorem interpolation_f_g2max :
     _ = _ := by simp only [map_zero, C_neg, C_sub, C_pow, C_mul, C_1, C_ofNat]; ring
 
 theorem natCard_rationalPlaces_f_g2max :
-    Nat.card {P : Place F81 (HyperellipticFF f_g2max) | P.degree = 1} = 118 := by
+    Nat.card {P : Place F81 (HyperellipticFF fG2max) | P.degree = 1} = 118 := by
   classical
   let _ : Fintype F81 := Fintype.ofFinite F81
   set t := θ81; obtain ⟨h5, h10, h16, h20, h25, h30, h40, h50, h51, -, h70⟩ := θ81_pow_reductions
   rw [natCard_rationalPlaces_oddModel two_ne_zero_F81 squarefree_f_g2max
-      instFactOddNatDegreeFG2Max.out (adjoin_hyperellipticY f_g2max) (hyperellipticY_sq f_g2max),
-    natCard_affineSolutions_eq_sum two_ne_zero_F81 f_g2max]
-  have hev (x : F81) : f_g2max.eval x = x ^ 5 + 1 := by simp [f_g2max_def]
+      instFactOddNatDegreeFG2Max.out (adjoin_hyperellipticY fG2max) (hyperellipticY_sq fG2max),
+    natCard_affineSolutions_eq_sum two_ne_zero_F81 fG2max]
+  have hev (x : F81) : fG2max.eval x = x ^ 5 + 1 := by simp [f_g2max_def]
   simp_rw [hev]
   have hθ40_ne : t ^ 40 ≠ 1 := fun h ↦ two_ne_zero_F81 (by rw [h40] at h; linear_combination -h)
   have hθ16_ne : t ^ 16 ≠ 1 := fun h ↦ mul_ne_zero two_ne_zero_F81 θ81_ne_zero
@@ -1188,11 +1188,15 @@ theorem natCard_rationalPlaces_f_g2max :
   rw [sum_sqCountWeight_pow_add_one (by decide) (by decide) θ81_ne_zero hcard81 hord w hw,
     (by decide : (∑ i : Fin (5 * 16), w ⟨(i : ℕ) % 16, Nat.mod_lt _ (by decide)⟩) = 115)]
 theorem f_g2max_attains_serreBound :
-    Nat.card {P : Place F81 (HyperellipticFF f_g2max) | P.degree = 1} =
-      FunctionField.serreBound (Nat.card F81) (genus F81 (HyperellipticFF f_g2max)) := by
+    Nat.card {P : Place F81 (HyperellipticFF fG2max) | P.degree = 1} =
+      FunctionField.serreBound (Nat.card F81) (genus F81 (HyperellipticFF fG2max)) := by
   rw [natCard_rationalPlaces_f_g2max, natCard_F81, genus_f_g2max,
     show (81 : ℕ) = 9 ^ 2 by rfl, FunctionField.serreBound_sq]; rfl
 
 end F81GenusTwoModel
 
+attribute [nolint defsWithUnderscore] hyperellipticPoly HyperellipticFF hyperellipticY
+  degreeOnePlaceEquivOptionAffinePoint polyF9Trig F9Trig αF3trig fF3trig βF3trig polyF9Tet F9Tet
+  αF3tet fF3tet βF3tet fG4 βG4 polyF25 F25 a25 n25 polyF625 F625 b625 fG1max αG1max φG1max
+  lamG1max hG1max βG1max polyF81 F81 θ81 fG2max φG2max F6561 αG2max lamG2max hG2max βG2max
 end Papers.arxiv_2609_22557

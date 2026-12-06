@@ -39,11 +39,10 @@ import TauCeti.MeasureTheory.Function.Lusin
 # Measurable and Hermitian Dynamic FPC Spectral Decompositions
 
 This module formalizes the infinite-dimensionality of $L^2(\mathcal{Q})$, the existence of
-measurable and Hermitian spectral decompositions (`\eqref{eq:s:dec}`, `\eqref{e:FXdec}`,
-), and the Remark 1 real-valuedness identities for eigenfunction filter
-coefficients and dynamic FPC scores from Section 2 and Section 3 of Neda Mohammadi, Soham
-Sarkar, and Piotr Kokoszka, *"Deep learning estimation of the spectral density of functional time
-series on large domains"* (`arXiv:2601.00284v1`).
+measurable and Hermitian spectral decompositions (Eq. (2.4) and Eq. (C.1)), and the Remark 3.1
+real-valuedness identities for eigenfunction filter coefficients and dynamic FPC scores from
+Sections 2 and 3 of Neda Mohammadi, Soham Sarkar, and Piotr Kokoszka, *"Deep learning estimation
+of the spectral density of functional time series on large domains"* (`arXiv:2601.00284v1`).
 
 ## Main declarations
 
@@ -53,16 +52,14 @@ series on large domains"* (`arXiv:2601.00284v1`).
   ($d \ge 1$).
 * `exists_spectralDecomposition`, `exists_hermitian_spectralDecomposition`: existence of
   measurable and Hermitian measurable spectral decompositions via Lusin's theorem and
-  Kuratowski–Ryll-Nardzewski measurable selection (`\eqref{eq:s:dec}`, `\eqref{e:FXdec}`,
-  ).
+  Kuratowski–Ryll-Nardzewski measurable selection (Eq. (2.4) and Eq. (C.1)).
 * `star_freqEigenCoeffs_of_hermitian_ae`, `star_freqEigenCoeffs_of_hermitian`,
   `star_partialFPCScore_of_real`, `star_fpcScore_of_real`, `ae_star_score_eq_of_real`: Remark 1
   real-valuedness identities for filter coefficients and dynamic FPC scores.
 
 ## Source correspondence
 
-* `spectral_NN.tex` (lines 354–380, 616–628): `\eqref{eq:s:dec}`,
-  `\eqref{e:FXdec}`, .
+* `spectral_NN.tex` (lines 354–380, 616–628, 1268–1273): Eq. (2.4), Eq. (C.1), Remark 3.1.
 
 ## Formalization Notes
 
@@ -1025,7 +1022,7 @@ private theorem exists_measurable_eigfun_on {P : L2QProcess Q Ω μ}
   rw [h1, h2, orthonormal_iff_ite.mp ((step N).orth θ)]
   by_cases hmn : m = n <;> simp [hmn]
 
-/-- **Existence of a measurable spectral decomposition (`\eqref{eq:s:dec}`, `\eqref{e:FXdec}`)**:
+/-- **Existence of a measurable spectral decomposition (Eq. (2.4), Eq. (C.1))**:
 on an infinite-dimensional $L^2(\mathcal{Q})$, every stationary process satisfying Assumption 1
 admits a measurable `SpectralDecomposition`. -/
 theorem exists_spectralDecomposition {P : L2QProcess Q Ω μ}
@@ -1300,9 +1297,9 @@ theorem exists_hermitian_spectralDecomposition {P : L2QProcess Q Ω μ}
     fun θ ↦ ((hsumK θ).mapL (kernelCLMMap (Q := Q))).congr_fun fun m ↦ by
       rw [kernelCLMMap_apply, kernelCLM_smul], hmeas⟩, hherm⟩
 
-/-- **Remark 1**: if $\varphi^{\dagger}_{m+1}(-\theta) =
+/-- **Remark 3.1**: if $\varphi^{\dagger}_{m+1}(-\theta) =
 \overline{\varphi^{\dagger}_{m+1}(\theta)}$ for almost every $\theta \in [-\pi, \pi]$, then the
-filter coefficients $\varphi_{m+1, h}$ (`\eqref{eq:varphi}`) are real-valued
+filter coefficients $\varphi_{m+1, h}$ (Eq. (C.3)) are real-valued
 ($\overline{\varphi_{m+1, h}} = \varphi_{m+1, h}$). -/
 theorem star_freqEigenCoeffs_of_hermitian_ae {P : L2QProcess Q Ω μ}
     (D : SpectralDecomposition P) (m : ℕ)

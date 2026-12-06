@@ -40,10 +40,10 @@ analysis to algebra and back* (`arXiv:2602.10926v1`), under standard Lean axioms
   - `Papers.«arxiv-2602.10926».scalingOp`,
     `Papers.«arxiv-2602.10926».isDiagonalOp_scalingOp`,
     `Papers.«arxiv-2602.10926».diagonalSeq_scalingOp`,
-    `Papers.«arxiv-2602.10926».scalingOp_eq_diffOpOfCoeffs` (`\label{prob:scaling}`).
+    `Papers.«arxiv-2602.10926».scalingOp_eq_diffOpOfCoeffs` (Ch. 3, Problem 3).
   - `Papers.«arxiv-2602.10926».charZeroCanonicalCoeffs`,
     `Papers.«arxiv-2602.10926».existsUnique_diffOpOfCoeffs_charZero`,
-    `Papers.«arxiv-2602.10926».complex_canonicalReprEquiv`,
+    `Papers.«arxiv-2602.10926».complexCanonicalReprEquiv`,
     `Papers.«arxiv-2602.10926».complex_isDiagonalOp_iff_existsUnique_diffOp` (`L1785(a)`).
   - `Papers.«arxiv-2602.10926».not_exists_diffOpOfCoeffs_of_char_pos`,
     `Papers.«arxiv-2602.10926».hasseOpOfCoeffs`,
@@ -153,8 +153,9 @@ theorem infinite_support_canonicalCoeffs_of_finiteRank (n : ℕ) [NeZero n] :
   exact Infinite.of_injective (fun m : ℕ ↦ Finsupp.single k0 m) fun a b h ↦ by
     simpa using congrArg (fun f : Fin n →₀ ℕ ↦ f k0) h
 
-/-- **Ch. 3 Problem `\label{prob:scaling}`**: the scaling operator
+/-- **Ch. 3, Problem 3**: the scaling operator
 `S_y f(x) = f(x_1 y_1,...,x_n y_n)` on `ℝ[x_1,...,x_n]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def scalingOp {n : ℕ} (y : Fin n → ℝ) :
     MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ :=
   (MvPolynomial.aeval (fun i : Fin n ↦ C (y i) * X i)).toLinearMap
@@ -225,7 +226,7 @@ private lemma prod_pow_eq_sum_multiChoose {n : ℕ} (y : Fin n → ℝ) (α : Fi
       simp [f]
     rw [hattach, Finset.prod_mul_distrib, multiChoose_def, Nat.cast_prod]
 
-/-- **Ch. 3 Problem `\label{prob:scaling}` (b)**: canonical differential representation of
+/-- **Ch. 3, Problem 3 (b)**: canonical differential representation of
 `scalingOp y`, with `c_α = ∏ i, (y i - 1)^(α i)`. -/
 theorem scalingOp_eq_diffOpOfCoeffs {n : ℕ} (y : Fin n → ℝ) :
     scalingOp y =
@@ -246,6 +247,7 @@ theorem canonicalCoeffs_scalingOp {n : ℕ} (y : Fin n → ℝ) (α : Fin n →�
 
 /-- Recursive canonical differential operator coefficients over any characteristic-zero field `𝕜`
 (in particular `𝕜 = ℂ` for `L1785(a)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def charZeroCanonicalCoeffs {𝕜 : Type*} [Field 𝕜] {n : ℕ}
     (T : MvPolynomial (Fin n) 𝕜 →ₗ[𝕜] MvPolynomial (Fin n) 𝕜)
     (α : Fin n →₀ ℕ) : MvPolynomial (Fin n) 𝕜 :=
@@ -328,7 +330,8 @@ theorem existsUnique_diffOpOfCoeffs_charZero {𝕜 : Type*} [Field 𝕜] [CharZe
 
 /-- **Ch. 3 Problem (`L1785(a)` over `ℂ`)**: linear equivalence between `ℂ`-linear endomorphisms
 of `ℂ[x_1,...,x_n]` and coefficient families `(q_α)`. -/
-noncomputable def complex_canonicalReprEquiv (n : ℕ) :
+@[nolint defsWithUnderscore]
+noncomputable def complexCanonicalReprEquiv (n : ℕ) :
     (MvPolynomial (Fin n) ℂ →ₗ[ℂ] MvPolynomial (Fin n) ℂ) ≃ₗ[ℂ]
       ((Fin n →₀ ℕ) → MvPolynomial (Fin n) ℂ) where
   toFun := charZeroCanonicalCoeffs
@@ -471,6 +474,7 @@ private lemma sum_hasseOpOfCoeffs_eq_of_le {R : Type*} [CommSemiring R] {n : ℕ
 
 /-- Differential-type operator `∑ α, q_α • MvPolynomial.hasseDeriv α` using Hasse derivatives,
 well-defined over any commutative ring (in particular every field of finite characteristic). -/
+@[nolint defsWithUnderscore]
 noncomputable def hasseOpOfCoeffs {R : Type*} [CommSemiring R] {n : ℕ}
     (q : (Fin n →₀ ℕ) → MvPolynomial (Fin n) R) :
     MvPolynomial (Fin n) R →ₗ[R] MvPolynomial (Fin n) R where
@@ -551,6 +555,7 @@ theorem hasseOpOfCoeffs_monomial_one {R : Type*} [CommSemiring R] {n : ℕ}
 /-- Recursive Hasse canonical coefficients of any `R`-linear operator on `MvPolynomial (Fin n) R`
 over an arbitrary commutative ring `R` (without factorial division, hence valid in positive
 characteristic). -/
+@[nolint defsWithUnderscore]
 noncomputable def hasseCanonicalCoeffs {R : Type*} [CommRing R] {n : ℕ}
     (T : MvPolynomial (Fin n) R →ₗ[R] MvPolynomial (Fin n) R)
     (α : Fin n →₀ ℕ) : MvPolynomial (Fin n) R :=
@@ -1074,7 +1079,7 @@ theorem exists_isFrechetSpace_and_isStrictLFSpace_polyEnd (n : ℕ) :
     have hrank_end :
         Module.rank ℂ (MvPolynomial (Fin n) ℂ →ₗ[ℂ] MvPolynomial (Fin n) ℂ) =
           Module.rank ℂ (ℕ → ℂ) := by
-      rw [(complex_canonicalReprEquiv n).rank_eq, hrank_seq, rank_nat_seq_eq_continuum]
+      rw [(complexCanonicalReprEquiv n).rank_eq, hrank_seq, rank_nat_seq_eq_continuum]
     let e : (MvPolynomial (Fin n) ℂ →ₗ[ℂ] MvPolynomial (Fin n) ℂ) ≃ₗ[ℂ] (ℕ → ℂ) :=
       LinearEquiv.ofRankEq _ _ hrank_end
     let u := (inferInstance : UniformSpace (ℕ → ℂ)).comap e
@@ -1088,6 +1093,7 @@ theorem exists_isFrechetSpace_and_isStrictLFSpace_polyEnd (n : ℕ) :
 (`L2140–2162`) -/
 
 /-- Standard basis vector `δ_α : (Fin n →₀ ℕ) → ℂ` taking value `1` at `α` and `0` elsewhere. -/
+@[nolint defsWithUnderscore]
 def deltaSeq {n : ℕ} (α : Fin n →₀ ℕ) : (Fin n →₀ ℕ) → ℂ :=
   fun β ↦ if β = α then 1 else 0
 
@@ -1206,6 +1212,7 @@ theorem continuous_seqEnd_matrix_finite_rows {n : ℕ}
 
 /-- The rank-one continuous operator `s ↦ (fun _ ↦ s 0)` on `ℂ^{ℕ₀^n}` whose `0`-th matrix column
 is identically `1`. -/
+@[nolint defsWithUnderscore]
 def rankOneConstSeqOp (n : ℕ) :
     ((Fin n →₀ ℕ) → ℂ) →L[ℂ] ((Fin n →₀ ℕ) → ℂ) where
   toFun s _ := s 0
@@ -1306,6 +1313,7 @@ theorem exists_discontinuous_seqEnd_no_adjoint (n : ℕ) [NeZero n] :
 /-! #### 2.3 Duality Pairing and Biduality `S** = S`, `T** = T` (`L2165–2182`) -/
 
 /-- Dual pairing `⟨s, p⟩ := L_s(p)` between `ℂ^{ℕ₀^n}` and `ℂ[x₁,...,xₙ]`. -/
+@[nolint defsWithUnderscore]
 def seqPolyPairing (n : ℕ) (s : (Fin n →₀ ℕ) → ℂ) (p : MvPolynomial (Fin n) ℂ) : ℂ :=
   polyRieszFunctional ℂ s p
 
@@ -1321,6 +1329,7 @@ theorem seqPolyPairing_monomial (n : ℕ) (s : (Fin n →₀ ℕ) → ℂ) (α :
 `S* : ℂ[x₁,...,xₙ] →ₗ[ℂ] ℂ[x₁,...,xₙ]` of a continuous linear endomorphism
 `S : ℂ^{ℕ₀^n} →L[ℂ] ℂ^{ℕ₀^n}`, sending `monomial α 1` to the polynomial `p_α` representing
 `s ↦ (S s) α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def seqDualOp {n : ℕ}
     (S : ((Fin n →₀ ℕ) → ℂ) →L[ℂ] ((Fin n →₀ ℕ) → ℂ)) :
     MvPolynomial (Fin n) ℂ →ₗ[ℂ] MvPolynomial (Fin n) ℂ :=
@@ -1364,6 +1373,7 @@ theorem seqDualOp_adjoint {n : ℕ}
 /-- The dual operator `T* : ℂ^{ℕ₀^n} →L[ℂ] ℂ^{ℕ₀^n}` of any (automatically LF-continuous)
 linear operator `T : ℂ[x₁,...,xₙ] →ₗ[ℂ] ℂ[x₁,...,xₙ]`, defined by
 `(T* s)_α = ⟨s, T x^α⟩`. -/
+@[nolint defsWithUnderscore]
 noncomputable def polyDualOp {n : ℕ}
     (T : MvPolynomial (Fin n) ℂ →ₗ[ℂ] MvPolynomial (Fin n) ℂ) :
     ((Fin n →₀ ℕ) → ℂ) →L[ℂ] ((Fin n →₀ ℕ) → ℂ) where

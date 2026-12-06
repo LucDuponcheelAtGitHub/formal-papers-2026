@@ -30,17 +30,19 @@ general position of the threshold hyperplane arrangement is omitted, under stand
   most $2n + 1$ full-dimensional regions while admitting at least $2^n$ feasible integer threshold
   patterns `(zM, zP)`.
 * `Papers.arxiv_2604_11584.erratum4_minEigWeight_eq_quarter`,
-  `Papers.arxiv_2604_11584.erratum4_bnb_exponential`: for every $n \ge 1$, every optimal
-  variable-dichotomy branch-and-bound tree satisfying all hypotheses of Proposition 5 explores
-  at least $2^n$ leaves and $2^{n+1} - 1$ nodes, refuting every polynomial bound $C n^2$.
+  `Papers.arxiv_2604_11584.erratum4_bnb_exponential`,
+  `Papers.arxiv_2604_11584.erratum4_exists_optimalBnBTree`: for every $n \ge 1$, optimal
+  variable-dichotomy branch-and-bound trees satisfying all hypotheses of Proposition 5 exist and
+  every such tree explores at least $2^n$ leaves and $2^{n+1} - 1$ nodes, refuting every
+  polynomial bound $C n^2$.
 
 ## Source correspondence
 
 Read against `Sections/Mathemetical_Formulation.tex` (lines
 232–260):
-* `Mathemetical_Formulation.tex`, `\label{prop:complexity}` (Proposition 5, lines 232–259):
+* `Mathemetical_Formulation.tex`, `prop:complexity` (Proposition 5, lines 232–259):
   `erratum4X`, `erratum4y`, `erratum4_card_thresholdArr_le`, `erratum4_thresholdPatterns_lower`,
-  `erratum4_bnb_exponential`.
+  `erratum4_bnb_exponential`, `erratum4_exists_optimalBnBTree`.
 
 ## Formalization Notes
 
@@ -54,7 +56,7 @@ Read against `Sections/Mathemetical_Formulation.tex` (lines
   to have at least $2^{n+1} - 1$ nodes.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open HyperplaneArrangement
@@ -298,6 +300,7 @@ private lemma erratum4_opt_frac {r : ℝ} (hr0 : 3 / 4 < r) (hr1 : r < 5 / 4)
   have hlt_half := (phiBar_lt_half_sq_and_mu hμ hd0 hd1 ha_lt hb_gt).1
   have hlt_mu := (phiBar_lt_half_sq_and_mu hμ hd0 hd1 ha_lt hb_gt).2
   have hval_eq : phi1DObj r (1 / 2) (1 / 4) wM wP zM zP = phi1D r (1 / 2) 0 0 1 1 (1 / 4) := by
+    rw [phi1D_def]
     apply le_antisymm
     · exact le_sInf fun v ⟨wM', wP', zM', zP', hf', hv'⟩ ↦ hv' ▸ hopt wM' wP' zM' zP' hf'
     · exact sInf_le ⟨wM, wP, zM, zP, hfeas, rfl⟩
@@ -785,13 +788,8 @@ private lemma unfixedPCount_fixZero_true {n : ℕ} {b : NodeBox n} {i : Fin n}
     rw [Finset.mem_erase, Finset.mem_filter, Finset.mem_filter, fixZero_true]
     simp only [Finset.mem_univ, true_and]
     by_cases hj : j = i
-    · subst hj
-      rw [Function.update_self]
-      constructor
-      · rintro ⟨_, h1⟩; norm_num at h1
-      · rintro ⟨hne, _⟩; exact False.elim (hne rfl)
-    · rw [Function.update_of_ne hj]
-      exact ⟨fun h ↦ ⟨hj, h⟩, fun h ↦ h.2⟩
+    · subst hj; rw [Function.update_self]; exact ⟨fun h ↦ by norm_num at h, fun h ↦ absurd rfl h.1⟩
+    · rw [Function.update_of_ne hj]; exact ⟨fun h ↦ ⟨hj, h⟩, fun h ↦ h.2⟩
   dsimp only [unfixedPCount]; rw [heq]
   have hmem : i ∈ Finset.univ.filter (fun j : Fin n ↦ b.lP j = 0 ∧ b.uP j = 1) :=
     Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩
@@ -809,13 +807,8 @@ private lemma unfixedPCount_fixOne_true {n : ℕ} {b : NodeBox n} {i : Fin n}
     rw [Finset.mem_erase, Finset.mem_filter, Finset.mem_filter, fixOne_true]
     simp only [Finset.mem_univ, true_and]
     by_cases hj : j = i
-    · subst hj
-      rw [Function.update_self]
-      constructor
-      · rintro ⟨h0, _⟩; norm_num at h0
-      · rintro ⟨hne, _⟩; exact False.elim (hne rfl)
-    · rw [Function.update_of_ne hj]
-      exact ⟨fun h ↦ ⟨hj, h⟩, fun h ↦ h.2⟩
+    · subst hj; rw [Function.update_self]; exact ⟨fun h ↦ by norm_num at h, fun h ↦ absurd rfl h.1⟩
+    · rw [Function.update_of_ne hj]; exact ⟨fun h ↦ ⟨hj, h⟩, fun h ↦ h.2⟩
   dsimp only [unfixedPCount]; rw [heq]
   have hmem : i ∈ Finset.univ.filter (fun j : Fin n ↦ b.lP j = 0 ∧ b.uP j = 1) :=
     Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩
@@ -1076,9 +1069,9 @@ theorem erratum4_bnb_exponential (n : ℕ) [NeZero n] :
       · rw [isUnfixed_iff] at hunf
         dsimp only at hunf
         have hlM0 : ∀ i, (fixZero b' (i₀, true)).lM i = 0 ∧ (fixZero b' (i₀, true)).uM i = 1 :=
-          fun i ↦ hlM i
+          fun i ↦ by rw [fixZero_true]; exact hlM i
         have hlM1 : ∀ i, (fixOne b' (i₀, true)).lM i = 0 ∧ (fixOne b' (i₀, true)).uM i = 1 :=
-          fun i ↦ hlM i
+          fun i ↦ by rw [fixOne_true]; exact hlM i
         have hc0 := unfixedPCount_fixZero_true hunf
         have hc1 := unfixedPCount_fixOne_true hunf
         have hpow : 2 ^ unfixedPCount b' =
@@ -1093,12 +1086,410 @@ theorem erratum4_bnb_exponential (n : ℕ) [NeZero n] :
         have hR := ihr (hb.fixOne hunf) hlM1
         rw [hpow, BnBTree.numLeaves_branch]
         exact Nat.add_le_add hL hR
-  have hleaves := hsub (isBinaryBox_rootBox n) (fun _ ↦ ⟨rfl, rfl⟩) hopt
+  have hleaves := hsub (isBinaryBox_rootBox n)
+    (fun _ ↦ by rw [rootBox_def]; exact ⟨rfl, rfl⟩) hopt
   rw [unfixedPCount_rootBox] at hleaves
   have hnodes := T.numNodes_add_one_eq_two_mul_numLeaves
   refine ⟨hleaves, ?_⟩
   have h2 : 2 * 2 ^ n ≤ T.numNodes + 1 := by linarith
   have hpow : 2 ^ (n + 1) = 2 * 2 ^ n := by rw [pow_succ, mul_comm]
   omega
+
+private lemma erratum4_phiBar_mid_eq {r : ℝ} (hr0 : 3 / 4 ≤ r) (hr1 : r ≤ 5 / 4) :
+    phiBar (1 / 2 : ℝ) (1 / 4) r = -(1 / 2 : ℝ) * r ^ 2 + Real.sqrt 2 * r - 1 / 2 := by
+  have habs : |r| = r := abs_of_pos (by linarith)
+  have hnot1 : ¬ |r| ≤ 2 * Real.sqrt ((1 / 2 : ℝ) * (1 / 4)) := by
+    rw [habs, not_le]
+    have hsq : (2 * Real.sqrt ((1 / 2 : ℝ) * (1 / 4))) ^ 2 < r ^ 2 := by
+      rw [mul_pow, Real.sq_sqrt (by norm_num)]; nlinarith
+    nlinarith [Real.sqrt_nonneg ((1 / 2 : ℝ) * (1 / 4))]
+  have hle2 : |r| ≤ Real.sqrt ((1 / 2 : ℝ) / (1 / 4)) := by
+    rw [habs, show (1 / 2 : ℝ) / (1 / 4) = 2 by norm_num]
+    have hsq : r ^ 2 ≤ (Real.sqrt 2) ^ 2 := by rw [Real.sq_sqrt (by norm_num)]; nlinarith
+    nlinarith [Real.sqrt_nonneg (2 : ℝ)]
+  have hrt8 : 4 * Real.sqrt ((1 / 2 : ℝ) * (1 / 4)) = Real.sqrt 2 := by
+    have h : (4 * Real.sqrt ((1 / 2 : ℝ) * (1 / 4))) ^ 2 = (Real.sqrt 2) ^ 2 := by
+      rw [mul_pow, Real.sq_sqrt (by norm_num), Real.sq_sqrt (by norm_num)]; norm_num
+    nlinarith [Real.sqrt_nonneg ((1 / 2 : ℝ) * (1 / 4)), Real.sqrt_nonneg (2 : ℝ)]
+  rw [phiBar_def, ite_eq_right hnot1, ite_eq_left hle2, habs]
+  calc (-(1 / 4) * r ^ 2 + 2 * Real.sqrt ((1 / 2 : ℝ) * (1 / 4)) * r -
+          2 * (1 / 2) * (1 / 4)) / (1 - 2 * (1 / 4))
+      = -(1 / 2 : ℝ) * r ^ 2 + (4 * Real.sqrt ((1 / 2 : ℝ) * (1 / 4))) * r - 1 / 2 := by ring
+    _ = -(1 / 2 : ℝ) * r ^ 2 + Real.sqrt 2 * r - 1 / 2 := by rw [hrt8]
+
+private lemma erratum4_phi1D_mid_attain {r : ℝ} (hr0 : 3 / 4 ≤ r) (hr1 : r ≤ 5 / 4) :
+    ∃ wP zP : ℝ, IsPhi1DFeasible r (1 / 2) 0 0 1 1 0 wP 0 zP ∧ 0 < zP ∧ zP < 1 ∧
+      phi1DObj r (1 / 2) (1 / 4) 0 wP 0 zP = (phiBar (1 / 2 : ℝ) (1 / 4) r : EReal) := by
+  have hsq2 : (Real.sqrt 2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hrt2_gt1 : 1 < Real.sqrt 2 := by nlinarith [Real.sqrt_nonneg (2 : ℝ)]
+  have hw_lt : r < Real.sqrt 2 := by
+    have : r ^ 2 < (Real.sqrt 2) ^ 2 := by rw [hsq2]; nlinarith
+    nlinarith [Real.sqrt_nonneg (2 : ℝ)]
+  let zP : ℝ := Real.sqrt 2 * r - 1
+  let wP : ℝ := Real.sqrt 2 * zP
+  have hz_lo : 0 < zP := by
+    have : (1 : ℝ) ^ 2 < (Real.sqrt 2 * r) ^ 2 := by rw [mul_pow, hsq2]; nlinarith
+    have : 0 ≤ Real.sqrt 2 * r := mul_nonneg (Real.sqrt_nonneg _) (by linarith)
+    dsimp only [zP]; nlinarith
+  have hz_hi : zP < 1 := by
+    have : (Real.sqrt 2 * r) ^ 2 < 2 ^ 2 := by rw [mul_pow, hsq2]; nlinarith
+    dsimp only [zP]; nlinarith [Real.sqrt_nonneg (2 : ℝ)]
+  have hwP_ge : zP ≤ wP := by dsimp only [wP]; nlinarith
+  have hband : |r - wP + 0| ≤ Real.sqrt (2 * (1 / 2)) * (1 - 0 - zP) := by
+    have hid1 : r - wP = Real.sqrt 2 - r := by dsimp only [wP, zP]; nlinarith [hsq2]
+    have hid2 : 1 - zP = Real.sqrt 2 * (Real.sqrt 2 - r) := by dsimp only [zP]; nlinarith [hsq2]
+    rw [add_zero, hid1, abs_of_pos (sub_pos.mpr hw_lt), show Real.sqrt (2 * (1 / 2 : ℝ)) = 1 by
+      norm_num, one_mul, sub_zero, hid2]
+    nlinarith [sub_pos.mpr hw_lt]
+  refine ⟨wP, zP, ⟨le_rfl, by linarith, by simp, by
+    rw [show Real.sqrt (2 * (1 / 2 : ℝ)) = 1 by norm_num, one_mul]; exact hwP_ge,
+    hband, le_rfl, zero_le_one, hz_lo.le, hz_hi.le, le_rfl, hz_lo.le, by linarith⟩,
+    hz_lo, hz_hi, ?_⟩
+  rw [erratum4_phiBar_mid_eq hr0 hr1, phi1DObj_def, perspSq_zero_zero, perspSq_of_pos hz_lo]
+  norm_cast
+  have hwsq : wP ^ 2 = 2 * zP ^ 2 := by dsimp only [wP]; rw [mul_pow, hsq2]
+  have hwdiv : wP ^ 2 / zP = 2 * zP := by rw [hwsq]; field_simp [hz_lo.ne']
+  have hzsq : zP ^ 2 = 2 * r ^ 2 - 2 * Real.sqrt 2 * r + 1 := by
+    dsimp only [zP]; nlinarith [hsq2]
+  have hrw : r - wP = Real.sqrt 2 - r := by dsimp only [wP, zP]; nlinarith [hsq2]
+  have hrw2 : (r - wP) ^ 2 = 2 - 2 * Real.sqrt 2 * r + r ^ 2 := by rw [hrw]; nlinarith [hsq2]
+  rw [hwdiv]
+  have hsub : (r - wP + 0) ^ 2 = (r - wP) ^ 2 := by ring
+  dsimp only [zP] at hzsq ⊢; linarith [hwsq, hzsq, hrw2, hsub]
+
+private lemma erratum4_exists_node_opt {n : ℕ} [NeZero n] {b : NodeBox n} (hb : IsBinaryBox b)
+    (hlM_zero : ∀ i, b.lM i = 0 ∧ b.uM i = 1) :
+    let S : ℝ := ∑ i : Fin n, ((i : ℝ) + 1) ^ 2
+    let tildeLam : ℝ := 16 * (n : ℝ) ^ 4
+    let lam : ℝ := tildeLam + S
+    let d : Fin n → ℝ := minEigWeight (erratum4X n) lam tildeLam
+    ∃ (β : EuclideanSpace ℝ (Fin 1)) (w z wM wP zM zP : Fin n → ℝ),
+      IsPerspHARelaxFeasible (erratum4X n) (erratum4y n) (1 / 2) β w z wM wP zM zP ∧
+      InBox b zM zP ∧ (∀ i, zM i = 0 → wM i = 0) ∧ (∀ i, zP i = 0 → wP i = 0) ∧
+      ∀ β' w' z' wM' wP' zM' zP',
+        IsPerspHARelaxFeasible (erratum4X n) (erratum4y n) (1 / 2) β' w' z' wM' wP' zM' zP' →
+        InBox b zM' zP' →
+          perspHAObj (erratum4X n) (erratum4y n) lam (1 / 2) d β w z wM wP zM zP ≤
+            perspHAObj (erratum4X n) (erratum4y n) lam (1 / 2) d β' w' z' wM' wP' zM' zP' := by
+  classical
+  intro S tildeLam lam d
+  have hn_pos : 1 ≤ n := NeZero.one_le
+  have hd_eq : d = fun _ ↦ (1 / 4 : ℝ) := erratum4_minEigWeight_eq_quarter
+  have hd_pos : ∀ i, 0 < d i := fun i ↦ by rw [hd_eq]; norm_num
+  have hsqrt : Real.sqrt (2 * (1 / 2 : ℝ)) = 1 := by norm_num
+  let rB : ℝ := 1 / (4 * (n : ℝ))
+  let K : Set (EuclideanSpace ℝ (Fin 1)) := {β | |β 0| ≤ rB ∧
+    (∀ i, b.lP i = 1 → 1 ≤ residual (erratum4X n) (erratum4y n) β i) ∧
+    (∀ i, b.uP i = 0 → residual (erratum4X n) (erratum4y n) β i ≤ 1)}
+  have hcont_res : ∀ i : Fin n, Continuous fun β : EuclideanSpace ℝ (Fin 1) ↦
+      residual (erratum4X n) (erratum4y n) β i := fun i ↦ by
+    have heq : (fun β : EuclideanSpace ℝ (Fin 1) ↦
+        residual (erratum4X n) (erratum4y n) β i) = fun β ↦ 1 - ((i : ℝ) + 1) * β 0 := by
+      ext β; simp [residual_def, inner_rowVec_left, erratum4X, erratum4y]
+    rw [heq]; exact continuous_const.sub (continuous_const.mul
+      (PiLp.continuous_apply 2 (fun _ : Fin 1 ↦ ℝ) 0))
+  have hK_closed : IsClosed K := by
+    rw [show K = {β : EuclideanSpace ℝ (Fin 1) | |β 0| ≤ rB} ∩
+        ((⋂ i, if b.lP i = 1 then {β | 1 ≤ residual (erratum4X n) (erratum4y n) β i}
+          else Set.univ) ∩
+        (⋂ i, if b.uP i = 0 then {β | residual (erratum4X n) (erratum4y n) β i ≤ 1}
+          else Set.univ)) by ext β; simp [K]]
+    refine (isClosed_le (PiLp.continuous_apply 2 (fun _ : Fin 1 ↦ ℝ) 0).abs
+      continuous_const).inter ((isClosed_iInter fun i ↦ ?_).inter (isClosed_iInter fun i ↦ ?_))
+    · split_ifs with h
+      · exact isClosed_le continuous_const (hcont_res i)
+      · exact isClosed_univ
+    · split_ifs with h
+      · exact isClosed_le (hcont_res i) continuous_const
+      · exact isClosed_univ
+  have hK_sub : K ⊆ Metric.closedBall 0 rB := fun β hβ ↦ by
+    rw [Metric.mem_closedBall, dist_zero_right]
+    have hnorm : ‖β‖ ^ 2 = |β 0| ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_one]; simp [sq]
+    have hsq : ‖β‖ ^ 2 ≤ rB ^ 2 := by rw [hnorm]; exact pow_le_pow_left₀ (abs_nonneg _) hβ.1 2
+    nlinarith [norm_nonneg β, show 0 ≤ rB by dsimp [rB]; positivity]
+  have hK_comp : IsCompact K := (isCompact_closedBall 0 rB).of_isClosed_subset hK_closed hK_sub
+  have h0_mem : (0 : EuclideanSpace ℝ (Fin 1)) ∈ K := by
+    refine ⟨by simp [rB], fun i _ ↦ ?_, fun i _ ↦ ?_⟩ <;> simp [residual_def, erratum4y]
+  let term : Fin n → ℝ → ℝ := fun i r ↦ if b.lP i = 1 then (1 / 2 : ℝ)
+    else if b.uP i = 0 then (1 / 2 : ℝ) * r ^ 2 else phiBar (1 / 2) (1 / 4) r
+  let g : EuclideanSpace ℝ (Fin 1) → ℝ := fun β ↦
+    (lam / 2) * ‖β‖ ^ 2 + ∑ i : Fin n, term i (residual (erratum4X n) (erratum4y n) β i)
+  have hcont_phiBar : Continuous (phiBar (1 / 2 : ℝ) (1 / 4)) :=
+    continuous_iff_continuousAt.mpr fun r ↦
+      (hasDerivAt_phiBar (by norm_num) (by norm_num) (by norm_num) r).continuousAt
+  have hsum_cont : ∀ s : Finset (Fin n), Continuous fun β : EuclideanSpace ℝ (Fin 1) ↦
+      ∑ i ∈ s, term i (residual (erratum4X n) (erratum4y n) β i) := fun s ↦ by
+    induction s using Finset.induction_on with
+    | empty => simpa using continuous_const
+    | insert a s ha ih =>
+      have hterm_c : Continuous fun β : EuclideanSpace ℝ (Fin 1) ↦
+          term a (residual (erratum4X n) (erratum4y n) β a) := by
+        dsimp only [term]; split_ifs
+        · exact continuous_const
+        · exact continuous_const.mul ((hcont_res a).pow 2)
+        · exact hcont_phiBar.comp (hcont_res a)
+      exact (hterm_c.add ih).congr fun β ↦ by simp [Finset.sum_insert ha]
+  have hg_cont : Continuous g :=
+    (continuous_const.mul (continuous_norm.pow 2)).add (hsum_cont Finset.univ)
+  obtain ⟨β, hβ_mem, hβ_min⟩ := hK_comp.exists_isMinOn ⟨0, h0_mem⟩ hg_cont.continuousOn
+  have hres_bounds : ∀ (β' : EuclideanSpace ℝ (Fin 1)), |β' 0| ≤ rB → ∀ i : Fin n,
+      3 / 4 ≤ residual (erratum4X n) (erratum4y n) β' i ∧
+        residual (erratum4X n) (erratum4y n) β' i ≤ 5 / 4 := fun β' hβ' i ↦ by
+    have hri_eq : residual (erratum4X n) (erratum4y n) β' i = 1 - ((i : ℝ) + 1) * β' 0 := by
+      simp [residual_def, inner_rowVec_left, erratum4X, erratum4y]
+    have hi_le : ((i : ℝ) + 1) ≤ (n : ℝ) := by exact_mod_cast i.isLt
+    have hprod_le : |((i : ℝ) + 1) * β' 0| ≤ 1 / 4 := by
+      rw [abs_mul, abs_of_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) i.1])]
+      calc ((i : ℝ) + 1) * |β' 0| ≤ (n : ℝ) * rB :=
+            mul_le_mul hi_le hβ' (abs_nonneg _) (by positivity)
+        _ = 1 / 4 := by dsimp [rB]; field_simp
+    rw [hri_eq]; exact ⟨by linarith [(abs_le.mp hprod_le).2], by linarith [(abs_le.mp hprod_le).1]⟩
+  have hcoord_att : ∀ i : Fin n, ∃ q : ℝ × ℝ × ℝ × ℝ,
+      IsPhi1DFeasible (residual (erratum4X n) (erratum4y n) β i) (1 / 2)
+        (b.lM i) (b.lP i) (b.uM i) (b.uP i) q.1 q.2.1 q.2.2.1 q.2.2.2 ∧
+      (q.2.2.1 = 0 → q.1 = 0) ∧ (q.2.2.2 = 0 → q.2.1 = 0) ∧
+      phi1DObj (residual (erratum4X n) (erratum4y n) β i) (1 / 2) (1 / 4)
+        q.1 q.2.1 q.2.2.1 q.2.2.2 =
+        ((term i (residual (erratum4X n) (erratum4y n) β i) : ℝ) : EReal) := by
+    intro i
+    set r := residual (erratum4X n) (erratum4y n) β i
+    have hr_bd := hres_bounds β hβ_mem.1 i
+    rcases (hb i).2.2.2.1 with hl0 | hl1 <;> rcases (hb i).2.2.2.2.1 with hu0 | hu1
+    · have hr_le : r ≤ 1 := hβ_mem.2.2 i hu0
+      refine ⟨(0, 0, 0, 0), ?_, fun _ ↦ rfl, fun _ ↦ rfl, ?_⟩
+      · refine ⟨le_rfl, le_rfl, by simp, by simp, ?_, ?_, ?_, ?_, ?_, le_rfl, le_rfl, by norm_num⟩
+        · rwa [sub_zero, add_zero, sub_zero, sub_zero, mul_one, hsqrt, abs_of_nonneg (by linarith)]
+        all_goals linarith [(hlM_zero i).1, (hlM_zero i).2, hl0, hu0]
+      · simp [term, hl0, hu0, zero_ne_one, phi1DObj_def, perspSq_zero_zero]
+    · obtain ⟨wP, zP, hf, hz0, hz1, hobj⟩ := erratum4_phi1D_mid_attain hr_bd.1 hr_bd.2
+      refine ⟨(0, wP, 0, zP), ?_, fun _ ↦ rfl, fun h ↦ absurd h hz0.ne', ?_⟩
+      · rwa [(hlM_zero i).1, (hlM_zero i).2, hl0, hu1]
+      · dsimp only [term]; rwa [ite_eq_right (by linarith [hl0]), ite_eq_right (by linarith [hu1])]
+    · exfalso; linarith [(hb i).2.2.2.2.2]
+    · have hr_ge : 1 ≤ r := hβ_mem.2.1 i hl1
+      refine ⟨(0, r, 0, 1), ?_, fun _ ↦ rfl, fun h ↦ absurd h one_ne_zero, ?_⟩
+      · refine ⟨le_rfl, by linarith, by simp, ?_, ?_, ?_, ?_, ?_, ?_, le_rfl, zero_le_one,
+          by norm_num⟩
+        · simpa [hsqrt] using hr_ge
+        · simp
+        all_goals linarith [(hlM_zero i).1, (hlM_zero i).2, hl1, hu1]
+      · simp only [term, hl1, ↓reduceIte, phi1DObj_def, perspSq_zero_zero,
+          perspSq_of_pos zero_lt_one]
+        norm_cast; ring
+  let q : Fin n → ℝ × ℝ × ℝ × ℝ := fun i ↦ (hcoord_att i).choose
+  let wM : Fin n → ℝ := fun i ↦ (q i).1
+  let wP : Fin n → ℝ := fun i ↦ (q i).2.1
+  let zM : Fin n → ℝ := fun i ↦ (q i).2.2.1
+  let zP : Fin n → ℝ := fun i ↦ (q i).2.2.2
+  let w : Fin n → ℝ := fun i ↦ wP i - wM i
+  let z : Fin n → ℝ := fun i ↦ zP i + zM i
+  have hq_spec := fun i ↦ (hcoord_att i).choose_spec
+  have hfeas : IsPerspHARelaxFeasible (erratum4X n) (erratum4y n) (1 / 2) β w z wM wP zM zP := by
+    refine ⟨fun i ↦ ?_, fun i ↦ ⟨(hq_spec i).1.1, (hq_spec i).1.2.1⟩,
+      fun i ↦ ⟨(hq_spec i).1.2.2.1, (hq_spec i).1.2.2.2.1⟩, fun i ↦ ?_, fun _ ↦ ⟨rfl, rfl⟩⟩
+    · rcases (hq_spec i).1 with ⟨_, _, _, _, _, _, _, _, _, hzM0, hzP0, hzsum⟩
+      exact ⟨⟨by linarith, by linarith⟩, ⟨hzM0, by linarith⟩, ⟨hzP0, by linarith⟩⟩
+    · rcases (hq_spec i).1 with ⟨_, _, _, _, hband, _⟩
+      have h1 : residual (erratum4X n) (erratum4y n) β i - w i =
+          residual (erratum4X n) (erratum4y n) β i - wP i + wM i := by dsimp [w]; ring
+      rw [h1]; exact hband
+  have hbox : InBox b zM zP := fun i ↦ by
+    rcases (hq_spec i).1 with ⟨_, _, _, _, _, hlM, huM, hlP, huP, _⟩
+    exact ⟨hlM, huM, hlP, huP⟩
+  have hM0 : ∀ i, zM i = 0 → wM i = 0 := fun i ↦ (hq_spec i).2.1
+  have hP0 : ∀ i, zP i = 0 → wP i = 0 := fun i ↦ (hq_spec i).2.2.1
+  have hobj_real_sum : ∀ (β' : EuclideanSpace ℝ (Fin 1)) (w' z' wM' wP' zM' zP' : Fin n → ℝ),
+      (∀ i, z' i = zP' i + zM' i) → (∀ i, w' i = wP' i - wM' i) →
+      (∀ i, 0 ≤ zP' i) → (∀ i, 0 ≤ zM' i) →
+      (∀ i, zM' i = 0 → wM' i = 0) → (∀ i, zP' i = 0 → wP' i = 0) →
+      perspHAObj (erratum4X n) (erratum4y n) lam (1 / 2) d β' w' z' wM' wP' zM' zP' =
+        (((lam / 2) * ‖β'‖ ^ 2 + ∑ i : Fin n,
+          ((1 / 2 : ℝ) * (residual (erratum4X n) (erratum4y n) β' i - wP' i + wM' i) ^ 2 +
+            (1 / 2 : ℝ) * (zM' i + zP' i) - (1 / 4 : ℝ) * (wP' i - wM' i) ^ 2 +
+            (1 / 4 : ℝ) * (if zP' i = 0 then 0 else (wP' i) ^ 2 / zP' i) +
+            (1 / 4 : ℝ) * (if zM' i = 0 then 0 else (wM' i) ^ 2 / zM' i)) : ℝ) : EReal) := by
+    intro β' w' z' wM' wP' zM' zP' hz' hw' hzP' hzM' hM0' hP0'
+    rw [perspHAObj_eq_coe_real (erratum4X n) (erratum4y n) lam (1 / 2) d β' w' z' wM' wP' zM' zP'
+      hzP' hzM' hP0' hM0']
+    congr 1
+    have htq' : tildeQuadPart (erratum4X n) (erratum4y n) lam d β' w' = (lam / 2) * ‖β'‖ ^ 2 +
+        (1 / 2 : ℝ) * ∑ i, (residual (erratum4X n) (erratum4y n) β' i - w' i) ^ 2 -
+        ∑ i, d i * (w' i) ^ 2 := by
+      linarith [tildeQuadPart_add_sum_sq (erratum4X n) (erratum4y n) lam d β' w']
+    rw [perspHAObjReal_def, htq', Finset.mul_sum, add_sub_assoc, add_assoc,
+      ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+    congr 1; refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [hz' i, hw' i, hd_eq]; dsimp only; ring
+  have hobj_eq : perspHAObj (erratum4X n) (erratum4y n) lam (1 / 2) d β w z wM wP zM zP =
+      ((g β : ℝ) : EReal) := by
+    rw [hobj_real_sum β w z wM wP zM zP (fun _ ↦ rfl) (fun _ ↦ rfl)
+      (fun i ↦ (hfeas.1 i).2.2.1) (fun i ↦ (hfeas.1 i).2.1.1) hM0 hP0]
+    congr 1; dsimp only [g]; congr 1
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    have hi := (hq_spec i).2.2.2
+    have hp1 : perspSq (wP i) (zP i) =
+        ((if zP i = 0 then 0 else (wP i) ^ 2 / zP i : ℝ) : EReal) := by
+      rcases eq_or_lt_of_le (hfeas.1 i).2.2.1 with h0 | hp
+      · simp [← h0, hP0 i h0.symm]
+      · simp [hp.ne', perspSq_of_pos hp]
+    have hm1 : perspSq (wM i) (zM i) =
+        ((if zM i = 0 then 0 else (wM i) ^ 2 / zM i : ℝ) : EReal) := by
+      rcases eq_or_lt_of_le (hfeas.1 i).2.1.1 with h0 | hp
+      · simp [← h0, hM0 i h0.symm]
+      · simp [hp.ne', perspSq_of_pos hp]
+    rw [phi1DObj_def, hp1, hm1] at hi; norm_cast at hi
+  refine ⟨β, w, z, wM, wP, zM, zP, hfeas, hbox, hM0, hP0, fun β' w' z' wM' wP' zM' zP' hf' hb' ↦ ?_⟩
+  by_cases hfin' : (∀ i, zM' i = 0 → wM' i = 0) ∧ (∀ i, zP' i = 0 → wP' i = 0)
+  · rw [hobj_eq, hobj_real_sum β' w' z' wM' wP' zM' zP' (fun i ↦ (hf'.2.2.2.2 i).1)
+      (fun i ↦ (hf'.2.2.2.2 i).2) (fun i ↦ (hf'.1 i).2.2.1) (fun i ↦ (hf'.1 i).2.1.1)
+      hfin'.1 hfin'.2, EReal.coe_le_coe_iff]
+    by_cases hball : |β' 0| ≤ rB
+    · have hr_bd' := hres_bounds β' hball
+      have hβ'_mem : β' ∈ K := by
+        refine ⟨hball, fun i hl1 ↦ ?_, fun i hu0 ↦ ?_⟩
+        · have hzP1 : zP' i = 1 := le_antisymm (hf'.1 i).2.2.2 (by linarith [(hb' i).2.2.1, hl1])
+          have hzM0 : zM' i = 0 := by
+            linarith [(hf'.1 i).2.1.1, (hf'.1 i).1.2, (hf'.2.2.2.2 i).1]
+          have hband := hf'.2.2.2.1 i
+          rw [(hf'.2.2.2.2 i).2, hfin'.1 i hzM0, sub_zero, hzP1, hzM0, sub_zero, sub_self,
+            mul_zero, abs_nonpos_iff, sub_eq_zero] at hband
+          have hwP_ge := (hf'.2.2.1 i).2; rw [hsqrt, hzP1, mul_one] at hwP_ge; linarith
+        · have hzP0 : zP' i = 0 := le_antisymm (by linarith [(hb' i).2.2.2, hu0]) (hf'.1 i).2.2.1
+          have hband := (abs_le.mp (hf'.2.2.2.1 i)).2
+          rw [hsqrt, (hf'.2.2.2.2 i).2, hfin'.2 i hzP0, zero_sub, sub_neg_eq_add,
+            hzP0, sub_zero] at hband
+          nlinarith [(hf'.2.1 i).1, (hf'.1 i).2.1.1]
+      have hterm_le : ∀ i : Fin n, term i (residual (erratum4X n) (erratum4y n) β' i) ≤
+          (1 / 2 : ℝ) * (residual (erratum4X n) (erratum4y n) β' i - wP' i + wM' i) ^ 2 +
+            (1 / 2 : ℝ) * (zM' i + zP' i) - (1 / 4 : ℝ) * (wP' i - wM' i) ^ 2 +
+            (1 / 4 : ℝ) * (if zP' i = 0 then 0 else (wP' i) ^ 2 / zP' i) +
+            (1 / 4 : ℝ) * (if zM' i = 0 then 0 else (wM' i) ^ 2 / zM' i) := fun i ↦ by
+        have hzsum : zM' i + zP' i ≤ 1 := by linarith [(hf'.1 i).1.2, (hf'.2.2.2.2 i).1]
+        have hq := (real_persp_quad_sub_nonneg_shared (by norm_num : (0 : ℝ) ≤ 1 / 4)
+          (hf'.1 i).2.1.1 (hf'.1 i).2.2.1 hzsum (hfin'.1 i) (hfin'.2 i)).1
+        rcases (hb i).2.2.2.1 with hl0 | hl1 <;> rcases (hb i).2.2.2.2.1 with hu0 | hu1
+        · have hzP0 : zP' i = 0 := le_antisymm (by linarith [(hb' i).2.2.2, hu0]) (hf'.1 i).2.2.1
+          have hwP0 : wP' i = 0 := hfin'.2 i hzP0
+          dsimp only [term]
+          rw [ite_eq_right (by linarith [hl0]), ite_eq_left hu0]
+          simp [hzP0, hwP0] at hq ⊢
+          nlinarith [mul_nonneg (by linarith [(hr_bd' i).1] :
+            0 ≤ residual (erratum4X n) (erratum4y n) β' i) (hf'.2.1 i).1,
+            sq_nonneg (wM' i), (hf'.1 i).2.1.1]
+        · dsimp only [term]
+          rw [ite_eq_right (by linarith [hl0]), ite_eq_right (by linarith [hu1])]
+          exact phiBar_real_lower (by norm_num) (by norm_num) (by norm_num)
+            (hf'.1 i).2.1.1 (hf'.1 i).2.2.1 hzsum (hfin'.2 i) (hfin'.1 i)
+        · exfalso; linarith [(hb i).2.2.2.2.2]
+        · have hzP1 : zP' i = 1 := le_antisymm (hf'.1 i).2.2.2 (by linarith [(hb' i).2.2.1, hl1])
+          have hzM0 : zM' i = 0 := by
+            linarith [(hf'.1 i).2.1.1, (hf'.1 i).1.2, (hf'.2.2.2.2 i).1]
+          dsimp only [term]; rw [ite_eq_left hl1, hzP1, hzM0, hfin'.1 i hzM0]
+          simp only [zero_add, mul_one, div_one, sub_zero, add_zero, one_ne_zero, ↓reduceIte]
+          nlinarith [sq_nonneg (residual (erratum4X n) (erratum4y n) β' i - wP' i)]
+      exact (hβ_min hβ'_mem).trans
+        (add_le_add le_rfl (Finset.sum_le_sum fun i _ ↦ hterm_le i))
+    · have hrB_lt : rB < |β' 0| := not_le.mp hball
+      have hnorm_ge : rB ^ 2 ≤ ‖β'‖ ^ 2 := by
+        have hnorm : ‖β'‖ ^ 2 = |β' 0| ^ 2 := by
+          rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_one]; simp [sq]
+        rw [hnorm]; exact pow_le_pow_left₀ (by dsimp [rB]; positivity) hrB_lt.le 2
+      have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn_pos
+      have hn3 : (n : ℝ) ≤ (n : ℝ) ^ 2 := by nlinarith
+      have hS_nn : 0 ≤ S := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
+      have hlam_lb : (n : ℝ) / 2 ≤ (lam / 2) * ‖β'‖ ^ 2 := by
+        have h1 : (n : ℝ) ≤ lam * rB ^ 2 := by
+          have hlam_ge : 16 * (n : ℝ) ^ 4 ≤ lam := by dsimp [lam, tildeLam]; linarith
+          calc (n : ℝ) ≤ (n : ℝ) ^ 2 := hn3
+            _ = (16 * (n : ℝ) ^ 4) * rB ^ 2 := by dsimp [rB]; field_simp; norm_num
+            _ ≤ lam * rB ^ 2 := mul_le_mul_of_nonneg_right hlam_ge (sq_nonneg _)
+        nlinarith [mul_le_mul_of_nonneg_left hnorm_ge (by positivity : 0 ≤ lam / 2)]
+      have hsum_nn : 0 ≤ ∑ i : Fin n,
+          ((1 / 2 : ℝ) * (residual (erratum4X n) (erratum4y n) β' i - wP' i + wM' i) ^ 2 +
+            (1 / 2 : ℝ) * (zM' i + zP' i) - (1 / 4 : ℝ) * (wP' i - wM' i) ^ 2 +
+            (1 / 4 : ℝ) * (if zP' i = 0 then 0 else (wP' i) ^ 2 / zP' i) +
+            (1 / 4 : ℝ) * (if zM' i = 0 then 0 else (wM' i) ^ 2 / zM' i)) := by
+        refine Finset.sum_nonneg fun i _ ↦ ?_
+        have hzsum : zM' i + zP' i ≤ 1 := by linarith [(hf'.1 i).1.2, (hf'.2.2.2.2 i).1]
+        have hq := (real_persp_quad_sub_nonneg_shared (by norm_num : (0 : ℝ) ≤ 1 / 4)
+          (hf'.1 i).2.1.1 (hf'.1 i).2.2.1 hzsum (hfin'.1 i) (hfin'.2 i)).1
+        nlinarith [sq_nonneg (residual (erratum4X n) (erratum4y n) β' i - wP' i + wM' i),
+          (hf'.1 i).2.1.1, (hf'.1 i).2.2.1, hq]
+      have hg0_le : g 0 ≤ (n : ℝ) / 2 := by
+        dsimp only [g, term]
+        simp only [norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
+          zero_add, residual_def, inner_rowVec_left, erratum4y, PiLp.zero_apply,
+          Finset.sum_const_zero, sub_zero]
+        have hphi1 : phiBar (1 / 2 : ℝ) (1 / 4) 1 ≤ 1 / 2 := by
+          have hsq2 : (Real.sqrt 2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+          have hle : Real.sqrt 2 ≤ 3 / 2 := by nlinarith [Real.sqrt_nonneg (2 : ℝ)]
+          linarith [erratum4_phiBar_mid_eq (by norm_num : (3 / 4 : ℝ) ≤ 1) (by norm_num)]
+        have h1 : ∀ i : Fin n, (if b.lP i = 1 then (1 / 2 : ℝ)
+            else if b.uP i = 0 then (1 / 2 : ℝ) * 1 ^ 2 else phiBar (1 / 2) (1 / 4) 1) ≤
+            (1 / 2 : ℝ) := fun i ↦ by split_ifs <;> linarith [hphi1]
+        calc ∑ i : Fin n, (if b.lP i = 1 then (1 / 2 : ℝ)
+              else if b.uP i = 0 then (1 / 2 : ℝ) * 1 ^ 2 else phiBar (1 / 2) (1 / 4) 1)
+            ≤ ∑ _ : Fin n, (1 / 2 : ℝ) := Finset.sum_le_sum fun i _ ↦ h1 i
+          _ = (n : ℝ) / 2 := by
+              rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
+      have h0_le : g β ≤ g 0 := hβ_min h0_mem; linarith
+  · have htop : perspHAObj (erratum4X n) (erratum4y n) lam (1 / 2) d
+        β' w' z' wM' wP' zM' zP' = ⊤ := by
+      by_contra hnt
+      exact hfin' (perspHAObj_ne_top_imp_zero (erratum4X n) (erratum4y n) lam (1 / 2) (by norm_num)
+        hd_pos (fun i ↦ (hf'.1 i).1.1) hnt)
+    rw [htop]; exact le_top
+
+/-- Non-vacuity witness for `erratum4_bnb_exponential`: for every `n ≥ 1`, there exists an
+optimal variable-dichotomy branch-and-bound tree `T` satisfying `IsOptimalBnBTree` on
+`(erratum4X n, erratum4y n)` starting from `rootBox n`. -/
+theorem erratum4_exists_optimalBnBTree (n : ℕ) [NeZero n] :
+    let S : ℝ := ∑ i : Fin n, ((i : ℝ) + 1) ^ 2
+    let tildeLam : ℝ := 16 * (n : ℝ) ^ 4
+    let lam : ℝ := tildeLam + S
+    let d : Fin n → ℝ := minEigWeight (erratum4X n) lam tildeLam
+    ∃ T : BnBTree n,
+      IsOptimalBnBTree (erratum4X n) (erratum4y n) lam (1 / 2) d T (rootBox n) := by
+  classical
+  intro S tildeLam lam d
+  have hind : ∀ (k : ℕ) (b : NodeBox n),
+      IsBinaryBox b → (∀ i, b.lM i = 0 ∧ b.uM i = 1) → unfixedPCount b = k →
+      ∃ T : BnBTree n, IsOptimalBnBTree (erratum4X n) (erratum4y n) lam (1 / 2) d T b := by
+    intro k; induction k with
+    | zero =>
+      intro b hb hlM hk
+      obtain ⟨β, w, z, wM, wP, zM, zP, hfeas, hbox, hM0, hP0, hopt⟩ :=
+        erratum4_exists_node_opt hb hlM
+      have hnp := (erratum4_node_props hb hlM).2 hfeas hbox hM0 hP0 hopt
+      have hzP_bin : IsBinaryVec zP := fun i ↦ by
+        have hnot : ¬ (b.lP i = 0 ∧ b.uP i = 1) := fun hi ↦
+          absurd (Finset.card_pos.mpr ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩⟩)
+            (by change ¬ 0 < unfixedPCount b; omega)
+        rcases (hb i).2.2.2.1 with hl0 | hl1 <;> rcases (hb i).2.2.2.2.1 with hu0 | hu1
+        · exact Or.inl (le_antisymm (by linarith [(hbox i).2.2.2, hu0]) (hfeas.1 i).2.2.1)
+        · exact absurd ⟨hl0, hu1⟩ hnot
+        · exfalso; linarith [(hb i).2.2.2.2.2]
+        · exact Or.inr (le_antisymm (hfeas.1 i).2.2.2 (by linarith [(hbox i).2.2.1, hl1]))
+      exact ⟨.leaf b true, .leaf_true hfeas hbox (fun i ↦ Or.inl (hnp i).1) hzP_bin hM0 hP0 hopt⟩
+    | succ k ih =>
+      intro b hb hlM hk
+      obtain ⟨i₀, hi₀⟩ := Finset.card_pos.mp (show 0 < unfixedPCount b by omega)
+      have hunf : b.lP i₀ = 0 ∧ b.uP i₀ = 1 := (Finset.mem_filter.mp hi₀).2
+      obtain ⟨l, hl⟩ := ih (fixZero b (i₀, true)) (hb.fixZero hunf)
+        (fun i ↦ by rw [fixZero_true]; exact hlM i)
+        (by have := unfixedPCount_fixZero_true hunf; omega)
+      obtain ⟨r, hr⟩ := ih (fixOne b (i₀, true)) (hb.fixOne hunf)
+        (fun i ↦ by rw [fixOne_true]; exact hlM i)
+        (by have := unfixedPCount_fixOne_true hunf; omega)
+      obtain ⟨β, w, z, wM, wP, zM, zP, hfeas, hbox, hM0, hP0, hopt⟩ :=
+        erratum4_exists_node_opt hb hlM
+      have hnp := (erratum4_node_props hb hlM).2 hfeas hbox hM0 hP0 hopt
+      exact ⟨.branch b (i₀, true) l r,
+        .branch hfeas hbox hM0 hP0 hopt ((hnp i₀).2 hunf) hunf hl hr⟩
+  exact hind n (rootBox n) (isBinaryBox_rootBox n)
+    (fun _ ↦ by rw [rootBox_def]; exact ⟨rfl, rfl⟩) (unfixedPCount_rootBox n)
+
+attribute [nolint defsWithUnderscore] erratum4X erratum4y
 
 end Papers.arxiv_2604_11584

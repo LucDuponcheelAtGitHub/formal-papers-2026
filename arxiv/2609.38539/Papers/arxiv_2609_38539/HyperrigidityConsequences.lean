@@ -1,18 +1,9 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: James Tian, "UCP Extension in Dimension
-   Three", arXiv:2609.38539, https://arxiv.org/abs/2609.38539. Original paper copyright (c) 2026
-   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: James Tian,
-"UCP Extension in Dimension Three", arXiv:2609.38539 (v1),
+"UCP Extension in Dimension Three", arXiv:2609.38539v1,
 https://arxiv.org/abs/2609.38539. Original paper copyright (c) 2026 James Tian,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,6 +15,7 @@ See README.md.
 public import Papers.arxiv_2609_38539.UniqueExtensionAndBoundary
 
 import PaperLib.Analysis.CStarAlgebra.PureState
+import Papers.arxiv_2609_38539.HyperrigidityCounterexample
 import TauCeti.Analysis.CStarAlgebra.Quotient
 
 /-!
@@ -38,25 +30,25 @@ $S = M_2(\mathbb{C})$. All declarations live inside `namespace Papers.arxiv_2609
 ## Main declarations
 
 - `IsHyperrigid`, `isHyperrigid_iff_forall_hasUniqueExtensionProperty`,
-  `isHyperrigid_reducedSystem_iff` (`\label{cor:3-2}`, second assertion): a finite-dimensional
-  operator subsystem $S \subset A = C^*(S)$ of a nontrivial unital C⋆-algebra $A$ is hyperrigid in
-  $A$ if and only if $R(S)$ is hyperrigid in $M_{3r}(A)$.
+  `isHyperrigid_reducedSystem_iff` (Corollary 3.2, second assertion, `ucp.tex:1077-1078`): a
+  finite-dimensional operator subsystem $S \subset A = C^*(S)$ of a nontrivial unital C⋆-algebra
+  $A$ is hyperrigid in $A$ if and only if $R(S)$ is hyperrigid in $M_{3r}(A)$.
 - `ArvesonHyperrigidityConjecture`, `ArvesonHyperrigidityConjectureDimThree`,
-  `SchererFiniteDimCounterexampleExists`,
   `not_arvesonHyperrigidityConjectureDimThree_of_counterexample`,
-  `not_arvesonHyperrigidityConjectureDimThree`: failure of Arveson's
-  hyperrigidity conjecture for three-dimensional operator systems via Scherer's finite-dimensional
-  counterexample (`\cite{MR4956742}`).
+  `not_arvesonHyperrigidityConjectureDimThree`, `not_arvesonHyperrigidityConjecture`:
+  unconditional failure of Arveson's hyperrigidity conjecture for three-dimensional operator
+  systems via the explicit finite-dimensional counterexample in
+  `Papers.arxiv_2609_38539.HyperrigidityCounterexample`.
 - `exists_dim_three_reduction_on_mat_two`: explicit non-vacuity witness instantiating the
   dimension-three reduction on $S = M_2(\mathbb{C})$.
 
 ## Source correspondence
 
 Cites `ucp.tex` (`arXiv:2609.38539v1`):
-- `\label{cor:3-2}`: `IsHyperrigid`, `isHyperrigid_iff_forall_hasUniqueExtensionProperty`,
-  `isHyperrigid_reducedSystem_iff`.
-- `\label{cor:3-3}`: `ArvesonHyperrigidityConjecture`, `ArvesonHyperrigidityConjectureDimThree`,
-  `SchererFiniteDimCounterexampleExists`,
+- Corollary 3.2 (`ucp.tex:1073-1079`): `IsHyperrigid`,
+  `isHyperrigid_iff_forall_hasUniqueExtensionProperty`, `isHyperrigid_reducedSystem_iff`.
+- Corollary 3.3 (`ucp.tex:1097-1108`): `ArvesonHyperrigidityConjecture`,
+  `ArvesonHyperrigidityConjectureDimThree`,
   `not_arvesonHyperrigidityConjectureDimThree_of_counterexample`,
   `not_arvesonHyperrigidityConjectureDimThree`.
 
@@ -65,7 +57,7 @@ Cites `ucp.tex` (`arXiv:2609.38539v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -82,6 +74,7 @@ is **hyperrigid** in `A` (`\cite{MR2823981}`, Definition 1.1) if for every Hilbe
 sequence of UCP maps $\Phi_n : A \to \mathcal{B}(H)$, convergence
 $\|\Phi_n(x) - \pi(x)\| \to 0$ for all $x \in S$ implies $\|\Phi_n(a) - \pi(a)\| \to 0$ for
 all $a \in A$. -/
+@[expose, nolint defsWithUnderscore]
 def IsHyperrigid {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     (S : OperatorSubsystem A) : Prop :=
   S.cstarClosure = ⊤ ∧
@@ -853,9 +846,9 @@ private lemma exists_unitary_amplifyStarAlgHom_of_matrix_rep {m : ℕ} [NeZero m
     ∑ j : Fin m, E j i₀ (πM (singleEntry i₀ i₀ (M j l)) (x.ofLp l).1)
   simpa [E, map_mul, map_sum] using happ
 
-/-- **Hyperrigidity equivalence** (`\label{cor:3-2}`, second assertion): a finite-dimensional
-operator subsystem $S \subset A = C^*(S)$ of a nontrivial unital C⋆-algebra $A$ is hyperrigid in
-$A$ if and only if $R(S)$ is hyperrigid in $M_{3r}(A)$. -/
+/-- **Hyperrigidity equivalence** (Corollary 3.2, second assertion, `ucp.tex:1077-1078`): a
+finite-dimensional operator subsystem $S \subset A = C^*(S)$ of a nontrivial unital C⋆-algebra $A$
+is hyperrigid in $A$ if and only if $R(S)$ is hyperrigid in $M_{3r}(A)$. -/
 theorem isHyperrigid_reducedSystem_iff {A : Type*} [CStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] [Nontrivial A] (S : OperatorSubsystem A) [FiniteDimensional ℂ S] :
     IsHyperrigid.{uH} S ↔ IsHyperrigid.{uH} (reducedSystem S) := by
@@ -983,6 +976,7 @@ universe uA
 /-- **Arveson's hyperrigidity conjecture** (`\cite{MR2823981}`, Conjecture 4.3): every concrete
 operator subsystem $S \subset A = C^*(S)$ for which every irreducible unital
 $\star$-representation of $A$ is a boundary representation for $S$ is hyperrigid in $A$. -/
+@[expose, nolint defsWithUnderscore]
 def ArvesonHyperrigidityConjecture : Prop :=
   ∀ {A : Type uA} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] [Nontrivial A]
     (S : OperatorSubsystem A),
@@ -995,6 +989,7 @@ def ArvesonHyperrigidityConjecture : Prop :=
 /-- **Arveson's hyperrigidity conjecture in dimension three**: every three-dimensional concrete
 operator subsystem $S \subset A = C^*(S)$ for which every irreducible unital
 $\star$-representation of $A$ is a boundary representation for $S$ is hyperrigid in $A$. -/
+@[expose, nolint defsWithUnderscore]
 def ArvesonHyperrigidityConjectureDimThree : Prop :=
   ∀ {A : Type uA} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] [Nontrivial A]
     (S : OperatorSubsystem A),
@@ -1004,20 +999,6 @@ def ArvesonHyperrigidityConjectureDimThree : Prop :=
       (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)),
       π.toNonUnitalStarAlgHom.IsIrreducible → IsBoundaryRepresentation S π) →
     IsHyperrigid.{uA} S
-
-/-- Existence of Scherer's finite-dimensional counterexample to Arveson's hyperrigidity
-conjecture (M. Scherer, *Bull. Lond. Math. Soc.* 57 (2025), 2731–2737, `\cite{MR4956742}`):
-there exists a finite-dimensional operator subsystem $S \subset A = C^*(S)$ such that every
-irreducible unital $\star$-representation of $A$ is a boundary representation for $S$, yet $S$
-is not hyperrigid in $A$. -/
-def SchererFiniteDimCounterexampleExists : Prop :=
-  ∃ (A : Type uA) (_ : CStarAlgebra A) (_ : PartialOrder A) (_ : StarOrderedRing A)
-    (_ : Nontrivial A) (S : OperatorSubsystem A) (_ : FiniteDimensional ℂ S),
-    S.cstarClosure = ⊤ ∧
-    (∀ {H : Type uA} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-      (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)),
-      π.toNonUnitalStarAlgHom.IsIrreducible → IsBoundaryRepresentation S π) ∧
-    ¬ IsHyperrigid.{uA} S
 
 /-- Unconditional reduction of any finite-dimensional counterexample `S` to a three-dimensional
 counterexample `reducedSystem S`. -/
@@ -1095,14 +1076,25 @@ theorem not_arvesonHyperrigidityConjectureDimThree_of_counterexample
   have hhyp3 : IsHyperrigid.{uA} (reducedSystem S) := hconj (reducedSystem S) hdim3 hgen3 hbnd3
   exact hnot_hyp ((isHyperrigid_reducedSystem_iff S).mpr hhyp3)
 
-/-- **Failure of Arveson's hyperrigidity conjecture in dimension three**:
-assuming Scherer's finite-dimensional counterexample (`\cite{MR4956742}`), Arveson's
-hyperrigidity conjecture fails for three-dimensional operator systems. -/
-theorem not_arvesonHyperrigidityConjectureDimThree
-    (hScherer : SchererFiniteDimCounterexampleExists.{uA}) :
+/-- **Failure of Arveson's hyperrigidity conjecture in dimension three**
+(Corollary 3.3, `ucp.tex:1097-1100`): Arveson's hyperrigidity conjecture fails for
+three-dimensional operator systems. -/
+theorem not_arvesonHyperrigidityConjectureDimThree :
     ¬ ArvesonHyperrigidityConjectureDimThree.{uA} := by
-  obtain ⟨A, _, _, _, _, S, _, hgen, hbnd, hnot_hyp⟩ := hScherer
+  obtain ⟨A, _, _, _, _, S, _, hgen, hbnd, H₀, _, _, _, σ, hnot_uep⟩ :=
+    exists_finiteDim_boundary_all_irreps_not_uep.{uA}
+  have hnot_hyp : ¬ IsHyperrigid.{uA} S := fun hhyp ↦
+    hnot_uep (((isHyperrigid_iff_forall_hasUniqueExtensionProperty S).mp hhyp).2 σ)
   exact not_arvesonHyperrigidityConjectureDimThree_of_counterexample S hgen hbnd hnot_hyp
+
+/-- Arveson's hyperrigidity conjecture fails for finite-dimensional operator systems. -/
+theorem not_arvesonHyperrigidityConjecture :
+    ¬ ArvesonHyperrigidityConjecture.{uA} := by
+  intro hconj
+  obtain ⟨A, _, _, _, _, S, _, hgen, hbnd, H₀, _, _, _, σ, hnot_uep⟩ :=
+    exists_finiteDim_boundary_all_irreps_not_uep.{uA}
+  exact hnot_uep (((isHyperrigid_iff_forall_hasUniqueExtensionProperty S).mp
+    (hconj S hgen hbnd)).2 σ)
 
 end CounterexampleDimThree
 

@@ -57,7 +57,7 @@ João Areias and Jorge Picado, CC0 1.0).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_06285
 
@@ -84,7 +84,7 @@ section HeytingOpenDef
 
 /-- A map `f : H₁ → H₂` between Heyting semilattices is *open* if the image of every open set
 `openSet a` is an open set `openSet b` of `H₂`. -/
-def HeytingSemilattice.IsOpen {H₁ : Type u} {H₂ : Type v}
+@[expose] def HeytingSemilattice.IsOpen {H₁ : Type u} {H₂ : Type v}
     [HeytingSemilattice H₁] [HeytingSemilattice H₂] (f : H₁ → H₂) : Prop :=
   ∀ a : H₁, f '' HeytingSemilattice.openSet a ∈ Set.range HeytingSemilattice.openSet
 
@@ -189,7 +189,7 @@ section Section9JoyalTierney
 
 /-- The canonical order isomorphism `a ↦ openSet a` from a Heyting semilattice `H` onto
 `(B0Space.ofHeytingSemilattice H).opens`. -/
-noncomputable def openSetOrderIso (H : Type u) [HeytingSemilattice H] :
+@[expose] noncomputable def openSetOrderIso (H : Type u) [HeytingSemilattice H] :
     H ≃o (B0Space.ofHeytingSemilattice H).opens :=
   OrderIso.ofSurjective
     { toFun := fun a ↦ ⟨HeytingSemilattice.openSet a,
@@ -378,7 +378,7 @@ private lemma basicImage_openElem_approx_ofHeytingContinuous {H₁ : Type u} {H�
 
 /-- The open domain `openSet a ∩ f_←[openSet b]` inside
 `(B0Space.ofHeytingSemilattice H₁).opens`. -/
-noncomputable def openInfPreimage {H₁ : Type u} {H₂ : Type v}
+@[expose] noncomputable def openInfPreimage {H₁ : Type u} {H₂ : Type v}
     [HeytingSemilattice H₁] [HeytingSemilattice H₂]
     {fStar : H₂ → H₁} {f : H₁ → H₂}
     (gc : GaloisConnection fStar f) (hf : HeytingSemilattice.IsContinuous f)
@@ -547,7 +547,7 @@ section Section11ClosedMaps
 
 /-- A map `f : H₁ → H₂` between Heyting semilattices is *closed* if the image of every closed set
 `closedSet a` is a closed set `closedSet b` of `H₂`. -/
-def HeytingSemilattice.IsClosed {H₁ : Type u} {H₂ : Type v}
+@[expose] def HeytingSemilattice.IsClosed {H₁ : Type u} {H₂ : Type v}
     [HeytingSemilattice H₁] [HeytingSemilattice H₂] (f : H₁ → H₂) : Prop :=
   ∀ a : H₁, f '' HeytingSemilattice.closedSet a ∈ Set.range HeytingSemilattice.closedSet
 
@@ -621,7 +621,7 @@ theorem isBasicClosed_ofHeytingAlgebra_iff {H₁ : Type u} {H₂ : Type v}
 
 /-- The canonical order anti-isomorphism `a ↦ closedSet a` from `Hᵒᵈ` onto
 `(B0Space.ofHeytingSemilattice H).closeds`. -/
-noncomputable def closedSetOrderIso (H : Type u) [HeytingSemilattice H] :
+@[expose] noncomputable def closedSetOrderIso (H : Type u) [HeytingSemilattice H] :
     Hᵒᵈ ≃o (B0Space.ofHeytingSemilattice H).closeds :=
   OrderIso.ofSurjective
     { toFun := fun a ↦
@@ -808,7 +808,7 @@ private noncomputable def finGenClosedsOrderIsoCloseds (H : Type u) [HeytingAlge
 
 /-- The closed domain `closedSet a ∩ f_←[closedSet b]` inside
 `(B0Space.ofHeytingSemilattice H₁).closeds`. -/
-noncomputable def closedSupPreimage {H₁ : Type u} {H₂ : Type v}
+@[expose] noncomputable def closedSupPreimage {H₁ : Type u} {H₂ : Type v}
     [HeytingAlgebra H₁] [HeytingAlgebra H₂]
     {fStar : H₂ → H₁} {f : H₁ → H₂}
     (gc : GaloisConnection fStar f) (hf : HeytingSemilattice.IsContinuous f)

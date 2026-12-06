@@ -1,10 +1,11 @@
 module
 
-public import Papers.arxiv_2602_11796.SpreadLemma
 public import Papers.arxiv_2602_11796.CaseTwo
 public import Papers.arxiv_2602_11796.WangXiao
 public import Papers.arxiv_2602_11796.DoubleDerangement
+public import PaperLib.Combinatorics.SetFamily.MaximalIntersecting
 
+import Papers.arxiv_2602_11796.SpreadLemma
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /- Source paper attribution (adapted work):
@@ -19,11 +20,11 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! # Hilton–Milner/Frankl Equivalences and Case 1 (`t ≥ 4k`)
 Formalizes the Larose–Malvenuto / Hilton–Milner permutation family `hiltonMilnerPermFamily`
-(`\eqref{eqhmper}`) and its isomorphism with `EFamily n 2`, the literal Frankl set family
-`franklFamily` (`\m A_k`) and its `Fin 7` equality counterexample to `\label{thmfrdiv}`, and
-Case 1 (`t ≥ 4k`, `case_one_card_lt`) of Theorem `\ref{diversity}` via double-derangement lower
-bounds (`doubleder`), `sum_choose_mul_numDerangements_div_factorial_le`, and the Wang–Xiao
-diversity bound (`wang_xiao_diversity_le`) (standard Lean axioms).
+(Eq. (1.1)) and its isomorphism with `EFamily n 2`, the literal Frankl set family `franklFamily`
+(`𝒜_k`) and its `Fin 7` equality counterexample to Theorem 1, and Case 1 (`t ≥ 4k`,
+`case_one_card_lt`) of Theorem 2 via double-derangement lower bounds (`doubleder`),
+`sum_choose_mul_numDerangements_div_factorial_le`, and the Wang–Xiao diversity bound
+(`wang_xiao_diversity_le`) (standard Lean axioms).
 -/
 
 public section
@@ -33,12 +34,13 @@ namespace Papers.arxiv_2602_11796
 open scoped Finset
 open PaperLib
 
-/-! ### 1. Hilton–Milner Permutation Family (`\eqref{eqhmper}`) and `EFamily n 2` -/
+/-! ### 1. Hilton–Milner Permutation Family (Eq. (1.1)) and `EFamily n 2` -/
 
 section HiltonMilnerPerm
 
-/-- The Larose–Malvenuto / Hilton–Milner permutation family (`\eqref{eqhmper}`): `{σ}` together
+/-- The Larose–Malvenuto / Hilton–Milner permutation family (Eq. (1.1)): `{σ}` together
 with all permutations fixing `0` and intersecting `σ`. -/
+@[nolint defsWithUnderscore]
 def hiltonMilnerPermFamily (n : ℕ) (σ : Equiv.Perm (Fin n)) :
     Finset (Equiv.Perm (Fin n)) :=
   if hn : 0 < n then
@@ -109,7 +111,7 @@ private lemma hFamily_two_eq {n : ℕ} (hn : 2 ≤ n) :
     have hio : i ≠ o := Fin.ne_of_val_ne (by simp only [o]; omega)
     exact Equiv.swap_apply_of_ne_of_ne hiz hio
 
-/-- Every Hilton–Milner permutation family (`\eqref{eqhmper}`) with `σ 0 ≠ 0` is isomorphic to
+/-- Every Hilton–Milner permutation family (Eq. (1.1)) with `σ 0 ≠ 0` is isomorphic to
 `EFamily n 2` (`diversity.tex:145`). -/
 theorem permFamilyIsomorphic_hiltonMilnerPermFamily_eFamily {n : ℕ} (hn : 2 ≤ n)
     {σ : Equiv.Perm (Fin n)} (hσ : σ ⟨0, by omega⟩ ≠ ⟨0, by omega⟩) :
@@ -154,12 +156,13 @@ theorem permFamilyIsomorphic_hiltonMilnerPermFamily_eFamily {n : ℕ} (hn : 2 �
 
 end HiltonMilnerPerm
 
-/-! ### 2. Literal Frankl Family (`\m A_k`, `diversity.tex:113`) -/
+/-! ### 2. Literal Frankl Family (`𝒜_k`, `diversity.tex:113`) -/
 
 section FranklFamily
 
-/-- The Frankl family `\m A_k` of `m`-element subsets of `Fin n` either containing `0` and
+/-- The Frankl family `𝒜_k` of `m`-element subsets of `Fin n` either containing `0` and
 intersecting `{1, ..., k}` or containing `{1, ..., k}`. -/
+@[nolint defsWithUnderscore]
 def franklFamily (n m k : ℕ) : Finset (Finset (Fin n)) :=
   if hn : 0 < n then
     let B := Finset.univ.filter fun i : Fin n ↦ 1 ≤ i.val ∧ i.val ≤ k
@@ -218,7 +221,7 @@ theorem franklFamily_seven_three_three_eq :
       rw [← hB, Finset.mem_filter] at hiB
       exact ⟨i, hiF, hiB.2.1, hiB.2.2⟩
 
-/-- Literal `Fin 7` counterexample to the equality clause of Theorem `\ref{thmfrdiv}`:
+/-- Literal `Fin 7` counterexample to the equality clause of Theorem 1 (`diversity.tex:115-119`):
 the `3`-uniform intersecting family `{F ∈ [7]^(3) | 2 ≤ |F ∩ {0, 1, 2}|}` attains equality
 (`#ℱ = 13`) yet is not isomorphic to `franklFamily 7 3 3`. -/
 theorem thmfrdiv_equality_literal_counterexample_fin_seven :

@@ -23,20 +23,21 @@ import Mathlib.Tactic.Ring
 /-!
 # Bellman Trajectory Optimality, Asymptotic Attainability, and Sharpness
 
-Formalization of asymptotic attainability (`Appendix A.1`), multi-step discrete Bellman trajectory
-optimality (`\eqref{eq:V}`, Lemma 1 `prop:dp`), non-vacuity, and sharpness of the discrete-debt-cap
-condition from Sadeghi and Feinstein, *Liquidation Dynamics in DeFi and the Role of Transaction
-Fees* (`arXiv:2602.12104v1`), proved under standard Lean axioms.
+Formalization of asymptotic attainability (Appendix A.1, `arxiv.tex:622`), multi-step discrete
+Bellman trajectory optimality (Eq. (2) and Lemma 1, `arxiv.tex:273,324`), non-vacuity, and
+sharpness of the discrete-debt-cap condition from Sadeghi and Feinstein, *Liquidation Dynamics in
+DeFi and the Role of Transaction Fees* (`arXiv:2602.12104v1`), proved under standard Lean axioms.
 
 ## Main declarations
 - `exists_admissibleDiscreteTrajectory_near_algoProfitDiscrete`,
   `exists_admissibleDiscreteTrajectory_near_algoProfit`: asymptotic attainability of
   `algoProfitDiscrete` and `algoProfit` (under `stageTwoCap ≤ stageTwoCapDiscrete`).
 - `bellmanTrajectoryValue`, `bellmanTrajectoryValue_def`,
-  `bellmanTrajectoryValue_eq_algoProfitDiscrete`, `bellmanTrajectoryValue_bounds`:
-  supremum value over admissible finite discrete liquidation trajectories, its unconditional
-  equality with `algoProfitDiscrete` under `0 ≤ cfGamma`, and its sandwich bounds.
-- `lemma1_bellman_trajectory_optimality`: Lemma 1 (`prop:dp`) equality when
+  `bellmanTrajectoryValue_bellman_eq`, `bellmanTrajectoryValue_eq_algoProfitDiscrete`,
+  `bellmanTrajectoryValue_bounds`: supremum value over admissible finite discrete liquidation
+  trajectories, its Bellman fixed-point recursion (Eq. (2)), its unconditional equality with
+  `algoProfitDiscrete` under `0 ≤ cfGamma`, and its sandwich bounds.
+- `lemma1_bellman_trajectory_optimality`: Lemma 1 (`arxiv.tex:324`) equality when
   `stageTwoCap ≤ stageTwoCapDiscrete`.
 - `exists_lemma1_bellman_trajectory_instance`: non-vacuity witness in the active two-stage regime.
 - `erratum7_algo1_step5_discrete_debt_cap`: sharpness counterexample where
@@ -1031,12 +1032,13 @@ theorem exists_admissibleDiscreteTrajectory_near_algoProfit {pos : LendingPositi
   rw [algoProfit_eq_algoProfitDiscrete hpos hpool hparams hcap]
   exact exists_admissibleDiscreteTrajectory_near_algoProfitDiscrete hpos hpool hparams hliq hε
 
-/-- Multi-step discrete Bellman trajectory value function (`\eqref{eq:V}`, Lemma 1):
-supremum of cumulative profit `trajectoryProfit pool params.ℓ xs` over all admissible finite
-sequences `xs : List ℝ` of discrete liquidation steps. -/
+/-- Multi-step discrete Bellman trajectory value function (Eq. (2) and Lemma 1,
+`arxiv.tex:273,324`): `0` when `HF > CF`, and otherwise the supremum of cumulative profit
+`trajectoryProfit pool params.ℓ xs` over all admissible finite sequences `xs : List ℝ` of discrete
+liquidation steps. -/
 @[expose] noncomputable def bellmanTrajectoryValue (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : ℝ :=
-  if healthFactor pos pool > params.CF ∨ pool.γ ≥ feeThreshold params.ℓ then
+  if healthFactor pos pool > params.CF then
     0
   else
     sSup (trajectoryProfit pool params.ℓ '' {xs | AdmissibleDiscreteTrajectory pos pool params xs})
@@ -1045,23 +1047,95 @@ sequences `xs : List ℝ` of discrete liquidation steps. -/
 theorem bellmanTrajectoryValue_def (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) :
     bellmanTrajectoryValue pos pool params =
-      if healthFactor pos pool > params.CF ∨ pool.γ ≥ feeThreshold params.ℓ then
+      if healthFactor pos pool > params.CF then
         (0 : ℝ)
       else
         sSup (trajectoryProfit pool params.ℓ ''
           {xs | AdmissibleDiscreteTrajectory pos pool params xs}) :=
   rfl
 
-/-- Unconditional discrete-debt-cap Bellman trajectory optimality (Lemma 1 `prop:dp`): under
-Remark 1's liquidity condition `0 ≤ cfGamma pos pool params`, `bellmanTrajectoryValue` equals
-`algoProfitDiscrete pos pool params` without requiring `stageTwoCap ≤ stageTwoCapDiscrete`. -/
+/-- Bellman fixed-point recursion (Eq. (2), `arxiv.tex:273`) for `bellmanTrajectoryValue`: under
+Remark 1's liquidity condition `0 ≤ cfGamma pos pool params`, `bellmanTrajectoryValue` satisfies
+the exact single-step Bellman equation (with the `HF = CF` boundary repair and discrete single-step
+debt cap `discreteStepDebt pool x ≤ params.κ * pos.b`). -/
+theorem bellmanTrajectoryValue_bellman_eq {pos : LendingPosition} (hpos : pos.Valid)
+    {pool : CpmmPool} (hpool : pool.Valid) {params : LiquidationParams} (hparams : params.Valid)
+    (hliq : 0 ≤ cfGamma pos pool params) :
+    bellmanTrajectoryValue pos pool params =
+      if healthFactor pos pool > params.CF then
+        (0 : ℝ)
+      else
+        sSup {v : ℝ | ∃ x : ℝ,
+          0 ≤ x ∧
+          x ≤ collateralCap pos params ∧
+          discreteStepDebt pool x ≤ params.κ * pos.b ∧
+          v = singleStepProfit pool params.ℓ x +
+            bellmanTrajectoryValue (discretePostPosition pos pool params x)
+              (discretePostPool pool params x) params} := by
+  by_cases hhf : healthFactor pos pool > params.CF
+  · rw [bellmanTrajectoryValue_def]; simp only [hhf, ↓reduceIte]
+  · have hhf_le : healthFactor pos pool ≤ params.CF := not_lt.mp hhf
+    simp only [hhf, ↓reduceIte]
+    set S : Set ℝ :=
+      trajectoryProfit pool params.ℓ '' {xs | AdmissibleDiscreteTrajectory pos pool params xs}
+    set T : Set ℝ :=
+      {v : ℝ | ∃ x : ℝ,
+        0 ≤ x ∧
+        x ≤ collateralCap pos params ∧
+        discreteStepDebt pool x ≤ params.κ * pos.b ∧
+        v = singleStepProfit pool params.ℓ x +
+          bellmanTrajectoryValue (discretePostPosition pos pool params x)
+            (discretePostPool pool params x) params}
+    have hval_eq : bellmanTrajectoryValue pos pool params = sSup S := by
+      rw [bellmanTrajectoryValue_def]; simp only [hhf, ↓reduceIte]; rfl
+    have hS_bdd : BddAbove S :=
+      ⟨algoProfitDiscrete pos pool params, fun _ ⟨_, hy, hEq⟩ =>
+        hEq ▸ discreteTrajectoryProfit_le_algoProfitDiscrete hpos hpool hparams hliq hy⟩
+    have hmem : bellmanTrajectoryValue pos pool params ∈ T := by
+      refine ⟨0, le_refl 0, div_nonneg hpos.c_nonneg hparams.one_add_ℓ_pos.le, ?_, ?_⟩
+      · rw [discreteStepDebt_def, mul_zero, zero_div]
+        exact mul_nonneg hparams.κ_pos.le hpos.b_pos.le
+      · have hd0 := discretePost_zero pos hpool.A_pos.ne' params
+        rw [hd0.1, hd0.2, singleStepProfit_zero, zero_add]
+    have hle : ∀ v ∈ T, v ≤ bellmanTrajectoryValue pos pool params := by
+      rintro v ⟨x, hx0, hxc, hxb, rfl⟩
+      rw [hval_eq]
+      set pos' := discretePostPosition pos pool params x
+      set pool' := discretePostPool pool params x
+      have hpool'_eq : pool' = contPostPool pool params.ℓ x := rfl
+      have hstep : ∀ ys : List ℝ, AdmissibleDiscreteTrajectory pos' pool' params ys →
+          singleStepProfit pool params.ℓ x + trajectoryProfit pool' params.ℓ ys ≤ sSup S := by
+        intro ys hys
+        have hadm : AdmissibleDiscreteTrajectory pos pool params (x :: ys) :=
+          ⟨hhf_le, hx0, hxc, hxb, hys⟩
+        rw [hpool'_eq, ← trajectoryProfit_cons pool params.ℓ x ys]
+        exact le_csSup hS_bdd ⟨x :: ys, hadm, rfl⟩
+      rw [bellmanTrajectoryValue_def]
+      split_ifs with hhf'
+      · simpa [trajectoryProfit_nil] using hstep [] trivial
+      · set S' : Set ℝ :=
+          trajectoryProfit pool' params.ℓ ''
+            {ys | AdmissibleDiscreteTrajectory pos' pool' params ys}
+        have hS'_ne : S'.Nonempty := ⟨0, [], trivial, trajectoryProfit_nil _ _⟩
+        have hS'_le : sSup S' ≤ sSup S - singleStepProfit pool params.ℓ x := by
+          refine csSup_le hS'_ne ?_
+          rintro w ⟨ys, hys, rfl⟩
+          linarith [hstep ys hys]
+        linarith
+    exact le_antisymm (le_csSup ⟨bellmanTrajectoryValue pos pool params, hle⟩ hmem)
+      (csSup_le ⟨bellmanTrajectoryValue pos pool params, hmem⟩ hle)
+
+/-- Unconditional discrete-debt-cap Bellman trajectory optimality (Lemma 1, `arxiv.tex:324`):
+under Remark 1's liquidity condition `0 ≤ cfGamma pos pool params`, `bellmanTrajectoryValue`
+equals `algoProfitDiscrete pos pool params` without requiring
+`stageTwoCap ≤ stageTwoCapDiscrete`. -/
 theorem bellmanTrajectoryValue_eq_algoProfitDiscrete {pos : LendingPosition} (hpos : pos.Valid)
     {pool : CpmmPool} (hpool : pool.Valid) {params : LiquidationParams} (hparams : params.Valid)
     (hliq : 0 ≤ cfGamma pos pool params) :
     bellmanTrajectoryValue pos pool params = algoProfitDiscrete pos pool params := by
   rw [bellmanTrajectoryValue_def]
-  split_ifs with hcond
-  · rw [algoProfitDiscrete_def, ite_eq_left_iff.mpr (fun h => absurd hcond h)]
+  split_ifs with hhf
+  · rw [algoProfitDiscrete_def, ite_eq_left_iff.mpr (fun h => absurd (Or.inl hhf) h)]
   · have hbdd : BddAbove (trajectoryProfit pool params.ℓ ''
         {ys | AdmissibleDiscreteTrajectory pos pool params ys}) :=
       ⟨algoProfitDiscrete pos pool params, fun _ ⟨_, hy, hEq⟩ =>
@@ -1085,8 +1159,8 @@ theorem bellmanTrajectoryValue_bounds {pos : LendingPosition} (hpos : pos.Valid)
   rw [bellmanTrajectoryValue_eq_algoProfitDiscrete hpos hpool hparams hliq]
   exact ⟨le_refl _, algoProfitDiscrete_le_algoProfit hpos hpool hparams⟩
 
-/-- **Lemma 1 (`prop:dp`, multi-step discrete trajectory optimality)**: whenever the terminal step
-respects the discrete debt cap (`stageTwoCap ≤ stageTwoCapDiscrete`), the supremum value
+/-- **Lemma 1 (`arxiv.tex:324`, multi-step discrete trajectory optimality)**: whenever the terminal
+step respects the discrete debt cap (`stageTwoCap ≤ stageTwoCapDiscrete`), the supremum value
 `bellmanTrajectoryValue` over arbitrary finite sequences of discrete liquidation steps equals
 `algoProfit pos pool params`. -/
 theorem lemma1_bellman_trajectory_optimality {pos : LendingPosition} (hpos : pos.Valid)
@@ -1310,10 +1384,7 @@ theorem erratum7_algo1_step5_discrete_debt_cap :
               nlinarith [sq_nonneg x]
         rw [trajectoryProfit_cons, hys_zero, add_zero]; exact hprof_x
   have hval_le : bellmanTrajectoryValue pos pool params ≤ 490 / 51 := by
-    rw [bellmanTrajectoryValue_def]
-    have hnot : ¬(healthFactor pos pool > params.CF ∨ pool.γ ≥ feeThreshold params.ℓ) :=
-      not_or.mpr ⟨not_lt.mpr hhf.le, not_le.mpr hfee⟩
-    rw [ite_eq_right_iff.mpr (fun h => absurd h hnot)]
+    rw [bellmanTrajectoryValue_def, ite_eq_right_iff.mpr (fun h => absurd h (not_lt.mpr hhf.le))]
     exact csSup_le ⟨0, [], trivial, trajectoryProfit_nil _ _⟩ fun _ ⟨xs, hadm, hEq⟩ =>
       hEq ▸ htraj_le xs hadm
   exact ⟨hpos, hpool, hparams, hhf, by linarith, hfee, by linarith, hdebt_exceeds, by linarith⟩

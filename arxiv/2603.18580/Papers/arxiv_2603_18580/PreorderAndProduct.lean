@@ -81,33 +81,33 @@ formulas for furtherness on binary and arbitrary finite products.
   - Subsection 2.1 preorder (lines 410–433): `specializes_iff_furthernessNat_eq_zero`,
     `specialization_toEquiv_le_iff_furthernessNat_eq_zero`, `furthernessNat_eq_zero_refl`,
     `furthernessNat_eq_zero_trans`, `furthernessNat_eq_zero_antisymm`.
-  - Proposition 3.8 (line 436): `continuous_iff_furtherness_eq_zero`.
-  - Homotopy proposition (line 446): `homotopic_of_furtherness_eq_zero`.
-  - Contractibility proposition (line 450): `contractibleSpace_of_exists_furtherness_eq_zero`.
-  - Proposition 3..8 (line 454): `inseparable_iff_furtherness_eq_zero`,
+  - Proposition 2.18 (line 436): `continuous_iff_furtherness_eq_zero`.
+  - Proposition 2.19 (line 446): `homotopic_of_furtherness_eq_zero`.
+  - Proposition 2.20 (line 450): `contractibleSpace_of_exists_furtherness_eq_zero`.
+  - Proposition 2.21 (line 454): `inseparable_iff_furtherness_eq_zero`,
     `t0Space_separationQuotient`, `separationQuotientHomotopyEquiv`,
     `separationQuotient_homotopyEquiv`.
-  - Theorem 3..9 (line 463): `furthernessNat_separationQuotient`,
+  - Theorem 2.22 (line 463): `furthernessNat_separationQuotient`,
     `furtherness_separationQuotient`.
-  - Corollary (line 474): `furthernessNat_eq_ncard_sdiff_separationQuotient`,
+  - Corollary 2.23 (line 474): `furthernessNat_eq_ncard_sdiff_separationQuotient`,
     `furtherness_eq_ncard_sdiff_separationQuotient`.
-  - Remark 3.9 (lines 484–489): `IsDownBeatPoint`, `IsUpBeatPoint`, `IsMinimalFiniteSpace`,
+  - Remark 2.24 (lines 484–489): `IsDownBeatPoint`, `IsUpBeatPoint`, `IsMinimalFiniteSpace`,
     `isDownBeatPoint_iff_furtherness`, `isUpBeatPoint_iff_furtherness`.
-  - Rigidity proposition (line 492): `continuousMap_eq_id_of_isMinimalFiniteSpace`.
+  - Proposition 2.25 (line 492): `continuousMap_eq_id_of_isMinimalFiniteSpace`.
   - Subsection 2.2 definition & permanence (lines 504–508): `IsFurthernessPreserving`,
     `IsFurthernessPreserving.continuous`, `isFurthernessPreserving_of_indiscrete`,
     `isFurthernessPreserving_of_discrete_injective`, `Homeomorph.isFurthernessPreserving`.
-  - Theorem 4.1 (line 514): `furthernessNat_prod_of_t0`, `furtherness_prod_of_t0`.
-  - Example (line 522): `Sierpinski`, `Sierpinski.furthernessNat_zero_one`,
+  - Theorem 2.27 (line 514): `furthernessNat_prod_of_t0`, `furtherness_prod_of_t0`.
+  - Example 2.28 (line 522): `Sierpinski`, `Sierpinski.furthernessNat_zero_one`,
     `furthernessNat_sierpinski_prod`.
   - Product separation quotient homeomorphism (line 529): `separationQuotientProdHomeomorph`.
-  - Theorem 4.1' (line 537): `furthernessNat_prod`, `furtherness_prod`.
-  - Indexed product homeomorphism & Corollary (lines 549–554):
+  - Theorem 2.29 (line 537): `furthernessNat_prod`, `furtherness_prod`.
+  - Indexed product homeomorphism & Corollary 2.30 (lines 549–554):
     `separationQuotientPiHomeomorph`, `furthernessNat_pi`, `furtherness_pi`.
 
 ## Formalization Notes
 
-- Remark 3.9 (`Paper_2.2.tex`, lines 484–489) omits the
+- Remark 2.24 (`Paper_2.2.tex`, lines 484–489) omits the
   distinctness conditions $y \ne x$ and $z \notin \{x, y\}$ when characterizing down and up beat
   points via furtherness: taking $z = x$ makes $\Psi(x, z) = 0$ and $\Psi(z, y) = 0$ hold
   whenever $\Psi(x, y) = 0$, so the literal condition holds for no point of any finite space
@@ -115,7 +115,7 @@ formulas for furtherness on binary and arbitrary finite products.
   `not_exists_literal_downBeat_sierpinski`), and even with $z \notin \{x, y\}$ inserted,
   allowing $y = x$ makes every point of discrete `Bool` satisfy the condition
   (`existsUnique_literal_downBeat_bool`). Requiring $y \ne x$ and $z \ne x \land z \ne y$ repairs
-  Remark 3.9 in `isDownBeatPoint_iff_furtherness` and `isUpBeatPoint_iff_furtherness`.
+  Remark 2.24 in `isDownBeatPoint_iff_furtherness` and `isUpBeatPoint_iff_furtherness`.
 -/
 
 public section
@@ -672,6 +672,92 @@ theorem not_isMinimalFiniteSpace_of_exists_beatPoint {X : Type*} [TopologicalSpa
   · exact hX.not_isDownBeatPoint x hx
   · exact hX.not_isUpBeatPoint x hx
 
+@[instance_reducible]
+private def crownTop : TopologicalSpace (Fin 4) where
+  IsOpen s := ((2 : Fin 4) ∈ s → 0 ∈ s ∧ 1 ∈ s) ∧ ((3 : Fin 4) ∈ s → 0 ∈ s ∧ 1 ∈ s)
+  isOpen_univ := ⟨fun _ ↦ ⟨trivial, trivial⟩, fun _ ↦ ⟨trivial, trivial⟩⟩
+  isOpen_inter _ _ hs ht :=
+    ⟨fun ⟨h2s, h2t⟩ ↦ ⟨⟨(hs.1 h2s).1, (ht.1 h2t).1⟩, ⟨(hs.1 h2s).2, (ht.1 h2t).2⟩⟩,
+     fun ⟨h3s, h3t⟩ ↦ ⟨⟨(hs.2 h3s).1, (ht.2 h3t).1⟩, ⟨(hs.2 h3s).2, (ht.2 h3t).2⟩⟩⟩
+  isOpen_sUnion _ hS :=
+    ⟨fun ⟨s, hs, h2s⟩ ↦ ⟨⟨s, hs, ((hS s hs).1 h2s).1⟩, ⟨s, hs, ((hS s hs).1 h2s).2⟩⟩,
+     fun ⟨s, hs, h3s⟩ ↦ ⟨⟨s, hs, ((hS s hs).2 h3s).1⟩, ⟨s, hs, ((hS s hs).2 h3s).2⟩⟩⟩
+
+/-- There exists a non-discrete minimal finite space (the four-point crown on `Fin 4` with
+`0, 1 < 2, 3`). -/
+theorem exists_nonDiscrete_isMinimalFiniteSpace :
+    ∃ t : TopologicalSpace (Fin 4),
+      @IsMinimalFiniteSpace (Fin 4) t ∧ ¬ @DiscreteTopology (Fin 4) t := by
+  let _ : TopologicalSpace (Fin 4) := crownTop
+  have hopen0 : IsOpen ({0} : Set (Fin 4)) :=
+    ⟨fun h ↦ by simp at h, fun h ↦ by simp at h⟩
+  have hopen1 : IsOpen ({1} : Set (Fin 4)) :=
+    ⟨fun h ↦ by simp at h, fun h ↦ by simp at h⟩
+  have hopen012 : IsOpen ({0, 1, 2} : Set (Fin 4)) :=
+    ⟨fun _ ↦ by simp, fun h ↦ by simp at h⟩
+  have hopen013 : IsOpen ({0, 1, 3} : Set (Fin 4)) :=
+    ⟨fun h ↦ by simp at h, fun _ ↦ by simp⟩
+  have hspec : ∀ x y : Fin 4, x ⤳ y ↔ x = y ∨ ((x = 0 ∨ x = 1) ∧ (y = 2 ∨ y = 3)) := by
+    intro x y
+    rw [specializes_iff_furthernessNat_eq_zero, ← mem_nhdsKer_singleton_iff_furthernessNat_eq_zero,
+      mem_nhdsKer]
+    constructor
+    · intro h
+      have hsub : ∀ {s : Set (Fin 4)}, y ∈ s → ({y} : Set (Fin 4)) ⊆ s :=
+        fun hy ↦ Set.singleton_subset_iff.mpr hy
+      fin_cases y
+      · have hx : x ∈ ({0} : Set (Fin 4)) := h {0} hopen0 (hsub rfl)
+        simp only [Set.mem_singleton_iff] at hx
+        exact Or.inl hx
+      · have hx : x ∈ ({1} : Set (Fin 4)) := h {1} hopen1 (hsub rfl)
+        simp only [Set.mem_singleton_iff] at hx
+        exact Or.inl hx
+      · have hx : x ∈ ({0, 1, 2} : Set (Fin 4)) := h {0, 1, 2} hopen012 (hsub (by simp))
+        rcases hx with rfl | rfl | rfl
+        · exact Or.inr ⟨Or.inl rfl, Or.inl rfl⟩
+        · exact Or.inr ⟨Or.inr rfl, Or.inl rfl⟩
+        · exact Or.inl rfl
+      · have hx : x ∈ ({0, 1, 3} : Set (Fin 4)) := h {0, 1, 3} hopen013 (hsub (by simp))
+        rcases hx with rfl | rfl | rfl
+        · exact Or.inr ⟨Or.inl rfl, Or.inr rfl⟩
+        · exact Or.inr ⟨Or.inr rfl, Or.inr rfl⟩
+        · exact Or.inl rfl
+    · rintro (rfl | ⟨hx, hy⟩) U hU hyU
+      · exact hyU rfl
+      · have hy' : y ∈ U := hyU rfl
+        rcases hy with rfl | rfl
+        · rcases hx with rfl | rfl
+          · exact (hU.1 hy').1
+          · exact (hU.1 hy').2
+        · rcases hx with rfl | rfl
+          · exact (hU.2 hy').1
+          · exact (hU.2 hy').2
+  have ht0 : T0Space (Fin 4) := by
+    rw [t0Space_iff_inseparable]
+    intro x y hxy
+    have h1 := (hspec x y).mp hxy.specializes
+    have h2 := (hspec y x).mp hxy.symm.specializes
+    fin_cases x <;> fin_cases y <;> simp at h1 h2 ⊢
+  refine ⟨crownTop, ⟨inferInstance, ht0, fun x ↦ ⟨?_, ?_⟩⟩, ?_⟩
+  · rintro ⟨m, ⟨hmx, hm_spec⟩, hmax⟩
+    have hm' := (hspec m x).mp hm_spec
+    fin_cases x <;> fin_cases m <;> simp at hmx hm'
+    · have := (hspec 1 0).mp (hmax 1 (by decide) ((hspec 1 2).mpr (by simp))); simp at this
+    · have := (hspec 0 1).mp (hmax 0 (by decide) ((hspec 0 2).mpr (by simp))); simp at this
+    · have := (hspec 1 0).mp (hmax 1 (by decide) ((hspec 1 3).mpr (by simp))); simp at this
+    · have := (hspec 0 1).mp (hmax 0 (by decide) ((hspec 0 3).mpr (by simp))); simp at this
+  · rintro ⟨m, ⟨hmx, hm_spec⟩, hmin⟩
+    have hm' := (hspec x m).mp hm_spec
+    fin_cases x <;> fin_cases m <;> simp at hmx hm'
+    · have := (hspec 2 3).mp (hmin 3 (by decide) ((hspec 0 3).mpr (by simp))); simp at this
+    · have := (hspec 3 2).mp (hmin 2 (by decide) ((hspec 0 2).mpr (by simp))); simp at this
+    · have := (hspec 2 3).mp (hmin 3 (by decide) ((hspec 1 3).mpr (by simp))); simp at this
+    · have := (hspec 3 2).mp (hmin 2 (by decide) ((hspec 1 2).mpr (by simp))); simp at this
+  · intro hdisc
+    have h2 : IsOpen ({2} : Set (Fin 4)) := isOpen_discrete {2}
+    have : (0 : Fin 4) ∈ ({2} : Set (Fin 4)) := (h2.1 rfl).1
+    simp at this
+
 end BeatPointsAndMinimal
 
 /-! ### Furtherness-Preserving Maps and Product Formulas -/
@@ -880,7 +966,8 @@ instance instFintype : Fintype Sierpinski :=
   inferInstanceAs (Fintype (Fin 2))
 
 /-- Sierpiński topology on `Sierpinski`: open sets are `∅`, `{0}`, and `Set.univ`. -/
-@[instance_reducible] instance instTopologicalSpace : TopologicalSpace Sierpinski where
+@[instance_reducible]
+instance instTopologicalSpace : TopologicalSpace Sierpinski where
   IsOpen s := (1 : Sierpinski) ∈ s → (0 : Sierpinski) ∈ s
   isOpen_univ _ := trivial
   isOpen_inter _ _ hs ht := fun ⟨h1s, h1t⟩ ↦ ⟨hs h1s, ht h1t⟩

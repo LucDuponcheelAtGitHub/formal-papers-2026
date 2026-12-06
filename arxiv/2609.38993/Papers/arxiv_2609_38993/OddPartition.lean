@@ -19,7 +19,7 @@ import Mathlib.Tactic.FinCases
 # The Odd Extremal Partition Theorem
 
 Formalizes the odd extremal partition theorem and the explicit
-`Q_3` `(2, 2, 0)` empty-block example from  of
+`Q_3` `(2, 2, 0)` empty-block example from Section 4 of
 *Pair-Defensive Silver Colourings of Hypercubes* (`arXiv:2609.38993v1`) under standard Lean
 axioms: extremal pair-defensive `q`-colourings of `Q_{2q-3}` with attacked parity `I` are in
 canonical bijection with ordered near-partitions `B_1, ..., B_q` of `D` whose every nonempty
@@ -46,7 +46,7 @@ each attacked vertex `x ∈ I` receiving the unique colour `i` satisfying `N(x) 
 
 ## Source correspondence
 
-- : `IsOddExtremalPartition`,
+- Theorem 4.2: `IsOddExtremalPartition`,
   `isOddExtremalPartition_defenderBlock`,
   `existsUnique_openBlockCount_eq_zero_of_isOddExtremalPartition`,
   `extendOddPartition`, `isDefensiveSilver_extendOddPartition`,

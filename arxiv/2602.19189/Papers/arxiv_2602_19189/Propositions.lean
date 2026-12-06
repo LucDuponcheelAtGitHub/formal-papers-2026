@@ -63,6 +63,7 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-- The cut weight $|N_G(x) \cap \{w \in V \mid k < \alpha(w)\}|$ of vertex `x` at label threshold
 `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mcsCutWeight (G : SimpleGraph V) (α : V → ℕ) (k : ℕ) (x : V) : ℕ :=
   Set.ncard (G.neighborSet x ∩ {w : V | k < α w})
 
@@ -362,6 +363,7 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-- The candidate atom hull $H_u = \mathrm{monophonicHull}_{G_U}(N_{G_U}[u])$ at an RDA/PRDA step
 on active vertex set `U ⊆ V` with chosen minimum-label vertex `u : U`. -/
+@[nolint defsWithUnderscore]
 def rdaStepHull (G : SimpleGraph V) (U : Set V) (u : U) : Set V :=
   Subtype.val '' (G.induce U).monophonicHull ((G.induce U).closedNeighborSet u)
 
@@ -371,6 +373,7 @@ lemma rdaStepHull_def (G : SimpleGraph V) (U : Set V) (u : U) :
 
 /-- The next active vertex set $U' = N_{G_U}[U \setminus H]$ after removing the interior of `H` in
 `G_U`. -/
+@[nolint defsWithUnderscore]
 def rdaNextVerts (G : SimpleGraph V) (U H : Set V) : Set V :=
   Subtype.val '' ((G.induce U).setClosedNeighborSet (Subtype.val ⁻¹' (U \ H)))
 

@@ -42,7 +42,7 @@ affine general position of the threshold hyperplane arrangement, under standard 
 
 Read against `Sections/Mathemetical_Formulation.tex` (lines
 228–260):
-* `Mathemetical_Formulation.tex`, `\label{prop:complexity}` (Proposition 5, lines 232–259):
+* `Mathemetical_Formulation.tex`, `prop:complexity` (Proposition 5, lines 232–259):
   `NodeBox`, `IsNodeRelaxFeasible`, `BnBTree`, `IsValidBnBTree`, `IsOptimalBnBTree`,
   `prop_complexity`.
 
@@ -55,7 +55,7 @@ Read against `Sections/Mathemetical_Formulation.tex` (lines
   (`README.md#formalization-notes` §4).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open HyperplaneArrangement
@@ -90,9 +90,10 @@ def rootBox (n : ℕ) : NodeBox n where
   uP := fun _ ↦ 1
 
 theorem rootBox_def (n : ℕ) :
-    rootBox n = { lM := fun _ ↦ 0, lP := fun _ ↦ 0, uM := fun _ ↦ 1, uP := fun _ ↦ 1 } := rfl
+    rootBox n = { lM := fun _ ↦ 0, lP := fun _ ↦ 0, uM := fun _ ↦ 1, uP := fun _ ↦ 1 } := by rfl
 
 /-- Membership of `(zM, zP)` in the node box `b`. -/
+@[expose]
 def InBox {n : ℕ} (b : NodeBox n) (zM zP : Fin n → ℝ) : Prop :=
   ∀ i, b.lM i ≤ zM i ∧ zM i ≤ b.uM i ∧ b.lP i ≤ zP i ∧ zP i ≤ b.uP i
 
@@ -111,27 +112,29 @@ def fixOne {n : ℕ} (b : NodeBox n) (v : Fin n × Bool) : NodeBox n :=
   else { b with lM := Function.update b.lM v.1 1 }
 
 theorem fixZero_false {n : ℕ} (b : NodeBox n) (i : Fin n) :
-    fixZero b (i, false) = { b with uM := Function.update b.uM i 0 } := rfl
+    fixZero b (i, false) = { b with uM := Function.update b.uM i 0 } := by rfl
 
 theorem fixZero_true {n : ℕ} (b : NodeBox n) (i : Fin n) :
-    fixZero b (i, true) = { b with uP := Function.update b.uP i 0 } := rfl
+    fixZero b (i, true) = { b with uP := Function.update b.uP i 0 } := by rfl
 
 theorem fixOne_false {n : ℕ} (b : NodeBox n) (i : Fin n) :
-    fixOne b (i, false) = { b with lM := Function.update b.lM i 1 } := rfl
+    fixOne b (i, false) = { b with lM := Function.update b.lM i 1 } := by rfl
 
 theorem fixOne_true {n : ℕ} (b : NodeBox n) (i : Fin n) :
-    fixOne b (i, true) = { b with lP := Function.update b.lP i 1 } := rfl
+    fixOne b (i, true) = { b with lP := Function.update b.lP i 1 } := by rfl
 
 /-- A variable `(i, isPlus)` is unfixed in `b` when its lower bound is `0` and upper bound is `1`.
 -/
+@[expose]
 def isUnfixed {n : ℕ} (b : NodeBox n) (v : Fin n × Bool) : Prop :=
   if v.2 then b.lP v.1 = 0 ∧ b.uP v.1 = 1 else b.lM v.1 = 0 ∧ b.uM v.1 = 1
 
 theorem isUnfixed_iff {n : ℕ} (b : NodeBox n) (v : Fin n × Bool) :
     isUnfixed b v ↔
-      (if v.2 then b.lP v.1 = 0 ∧ b.uP v.1 = 1 else b.lM v.1 = 0 ∧ b.uM v.1 = 1) := Iff.rfl
+      (if v.2 then b.lP v.1 = 0 ∧ b.uP v.1 = 1 else b.lM v.1 = 0 ∧ b.uM v.1 = 1) := by rfl
 
 /-- Well-formed binary branching box: every bound coordinate is `0` or `1` with `l ≤ u`. -/
+@[expose]
 def IsBinaryBox {n : ℕ} (b : NodeBox n) : Prop :=
   ∀ i, (b.lM i = 0 ∨ b.lM i = 1) ∧ (b.uM i = 0 ∨ b.uM i = 1) ∧ b.lM i ≤ b.uM i ∧
     (b.lP i = 0 ∨ b.lP i = 1) ∧ (b.uP i = 0 ∨ b.uP i = 1) ∧ b.lP i ≤ b.uP i
@@ -298,6 +301,7 @@ theorem unfixedCount_fixOne {n : ℕ} {b : NodeBox n} {v : Fin n × Bool} (hv : 
     ⟨v, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hv⟩⟩)
 
 /-- Finite-objective continuous relaxation feasibility at node box `b`. -/
+@[expose]
 def IsNodeRelaxFeasible {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (μ : ℝ)
     (b : NodeBox n) : Prop :=
   ∃ (β : EuclideanSpace ℝ (Fin p)) (w z wM wP zM zP : Fin n → ℝ),
@@ -569,12 +573,12 @@ def BnBTree.numLeaves {n : ℕ} : BnBTree n → ℕ
 
 @[simp]
 theorem BnBTree.numLeaves_leaf {n : ℕ} (b : NodeBox n) (f : Bool) :
-    (BnBTree.leaf b f).numLeaves = 1 := rfl
+    (BnBTree.leaf b f).numLeaves = 1 := by rfl
 
 @[simp]
 theorem BnBTree.numLeaves_branch {n : ℕ} (b : NodeBox n) (v : Fin n × Bool)
     (l r : BnBTree n) :
-    (BnBTree.branch b v l r).numLeaves = l.numLeaves + r.numLeaves := rfl
+    (BnBTree.branch b v l r).numLeaves = l.numLeaves + r.numLeaves := by rfl
 
 /-- Number of feasible (`true`) leaves in a branch-and-bound tree. -/
 def BnBTree.numTrueLeaves {n : ℕ} : BnBTree n → ℕ
@@ -950,5 +954,9 @@ theorem prop_complexity {n p : ℕ} {X : Matrix (Fin n) (Fin p) ℝ} {y : Fin n 
       _ ≤ 2 * ((2 * n + 1) * (2 * n + 1) ^ p) :=
           Nat.mul_le_mul_left 2 (Nat.mul_le_mul_left _ hT.2)
       _ = 2 * (2 * n + 1) ^ (p + 1) := by rw [pow_succ']
+
+attribute [nolint defsWithUnderscore] BnBTree.numFalseLeaves BnBTree.numLeaves BnBTree.numNodes
+  BnBTree.numTrueLeaves BnBTree.trueLeafBoxes InBox IsBinaryBox IsNodeRelaxFeasible NodeBox.lM
+  NodeBox.lP NodeBox.uM NodeBox.uP fixOne fixZero isUnfixed rootBox unfixedCount
 
 end Papers.arxiv_2604_11584

@@ -37,7 +37,7 @@ Transaction Fees* (`arXiv:2602.12104v1`), proved under standard Lean axioms.
 - `CpmmPool.sandwichMid`, `CpmmPool.sandwichPost`: three-stage sandwich-attack pool states.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_12104
 
@@ -55,13 +55,12 @@ structure CpmmPool where
 namespace CpmmPool
 
 /-- A CPMM pool is valid when both asset reserves are strictly positive and `γ ∈ [0, 1)`. -/
-def Valid (pool : CpmmPool) : Prop :=
+@[expose] def Valid (pool : CpmmPool) : Prop :=
   0 < pool.A ∧ 0 < pool.B ∧ 0 ≤ pool.γ ∧ pool.γ < 1
 
 @[simp]
 theorem valid_iff (pool : CpmmPool) :
-    pool.Valid ↔ 0 < pool.A ∧ 0 < pool.B ∧ 0 ≤ pool.γ ∧ pool.γ < 1 :=
-  Iff.rfl
+    pool.Valid ↔ 0 < pool.A ∧ 0 < pool.B ∧ 0 ≤ pool.γ ∧ pool.γ < 1 := by rfl
 
 /-- Collateral reserve positivity extracted from pool validity. -/
 theorem Valid.A_pos {pool : CpmmPool} (h : pool.Valid) : 0 < pool.A :=
@@ -100,7 +99,7 @@ example : CpmmPool.Valid ⟨1000, 2000000, 3 / 1000⟩ := by
   norm_num
 
 /-- Spot price of collateral in units of the debt asset, `B / A`. -/
-noncomputable def spotPrice (pool : CpmmPool) : ℝ :=
+@[expose] noncomputable def spotPrice (pool : CpmmPool) : ℝ :=
   pool.B / pool.A
 
 /-- Unfolding lemma for `CpmmPool.spotPrice`. -/
@@ -116,7 +115,7 @@ theorem spotPrice_mul_A {pool : CpmmPool} (h : pool.Valid) : pool.spotPrice * po
   rw [spotPrice_def, div_mul_cancel₀ _ h.A_pos.ne']
 
 /-- Constant-product invariant `A * B`. -/
-def invariant (pool : CpmmPool) : ℝ :=
+@[expose] def invariant (pool : CpmmPool) : ℝ :=
   pool.A * pool.B
 
 /-- Unfolding lemma for `CpmmPool.invariant`. -/
@@ -128,7 +127,7 @@ theorem invariant_pos {pool : CpmmPool} (h : pool.Valid) : 0 < pool.invariant :=
   mul_pos h.A_pos h.B_pos
 
 /-- Amount of debt asset received when selling `a` units of collateral into the CPMM. -/
-noncomputable def swapOutA (pool : CpmmPool) (a : ℝ) : ℝ :=
+@[expose] noncomputable def swapOutA (pool : CpmmPool) (a : ℝ) : ℝ :=
   pool.B * a * (1 - pool.γ) / (pool.A + a * (1 - pool.γ))
 
 /-- Unfolding lemma for `CpmmPool.swapOutA`. -/
@@ -226,7 +225,7 @@ theorem swapOutA_le_spotPrice_mul {pool : CpmmPool} (h : pool.Valid) {a : ℝ} (
   nlinarith [mul_nonneg hB.le ha]
 
 /-- Updated CPMM pool state after selling `a` units of collateral token `A`. -/
-noncomputable def swapA (pool : CpmmPool) (a : ℝ) : CpmmPool where
+@[expose] noncomputable def swapA (pool : CpmmPool) (a : ℝ) : CpmmPool where
   A := pool.A + a * (1 - pool.γ)
   B := pool.A * pool.B / (pool.A + a * (1 - pool.γ))
   γ := pool.γ
@@ -364,7 +363,7 @@ theorem swapA_spotPrice_le_of_le {pool : CpmmPool} (h : pool.Valid) {a₁ a₂ :
   exact swapA_spotPrice_le (swapA_valid h ha₁) ha
 
 /-- Debt-asset cost required to purchase `Δ` units of collateral out of the pool. -/
-noncomputable def buyInCostA (pool : CpmmPool) (Δ : ℝ) : ℝ :=
+@[expose] noncomputable def buyInCostA (pool : CpmmPool) (Δ : ℝ) : ℝ :=
   pool.B * Δ / ((1 - pool.γ) * (pool.A - Δ))
 
 /-- Unfolding lemma for `CpmmPool.buyInCostA`. -/
@@ -418,16 +417,15 @@ theorem roundtrip_loss_eq (pool : CpmmPool) (Δ : ℝ)
   field_simp [hret, hden, hrem']
   ring
 
-/-- With zero fee (`γ = 0`), a sell-then-buy roundtrip breaks even identically. -/
+/-- With zero fee (`γ = 0`), a sell-then-buy roundtrip breaks even whenever the initial and
+intermediate pool collateral reserves are nonzero (`A ≠ 0` and `A + Δ ≠ 0`). -/
 theorem roundtrip_loss_eq_zero_of_fee_zero (pool : CpmmPool) (Δ : ℝ)
-    (hγ : pool.γ = 0) (hA : pool.A ≠ 0) :
+    (hγ : pool.γ = 0) (hA : pool.A ≠ 0) (hden : pool.A + Δ ≠ 0) :
     pool.swapOutA Δ - (pool.swapA Δ).buyInCostA Δ = 0 := by
   rw [swapOutA_def, buyInCostA_def, swapA_A, swapA_B, swapA_γ, hγ]
   simp only [sub_zero, mul_one, one_mul, add_sub_cancel_right]
-  by_cases hden : pool.A + Δ = 0
-  · simp [hden]
-  · field_simp [hA, hden]
-    ring
+  field_simp [hA, hden]
+  ring
 
 /-- Selling `Δ ≥ 0` and immediately repurchasing `Δ` yields non-positive net profit. -/
 theorem roundtrip_loss_le {pool : CpmmPool} (h : pool.Valid) {Δ : ℝ}
@@ -465,7 +463,7 @@ theorem roundtrip_loss_lt {pool : CpmmPool} (h : pool.Valid) (hγ : 0 < pool.γ)
   exact div_neg_of_neg_of_pos (neg_lt_zero.mpr hnum) hden_pos
 
 /-- Intermediate CPMM pool `(A₁(Δ), B₁(Δ))` after frontrunning sale of `Δ` collateral. -/
-noncomputable def sandwichMid (pool : CpmmPool) (Δ : ℝ) : CpmmPool :=
+@[expose] noncomputable def sandwichMid (pool : CpmmPool) (Δ : ℝ) : CpmmPool :=
   pool.swapA Δ
 
 /-- Unfolding lemma for `CpmmPool.sandwichMid`. -/
@@ -503,7 +501,7 @@ theorem sandwichMid_invariant (pool : CpmmPool) {Δ : ℝ}
 
 /-- Post-liquidation CPMM pool `(A₂(Δ, x), B₂(Δ, x))` after frontrunning `Δ` and liquidating
 `x` base collateral units (transferred with bonus `(1 + ℓ)`). -/
-noncomputable def sandwichPost (pool : CpmmPool) (Δ x ℓ : ℝ) : CpmmPool :=
+@[expose] noncomputable def sandwichPost (pool : CpmmPool) (Δ x ℓ : ℝ) : CpmmPool :=
   (pool.swapA Δ).swapA (x * (1 + ℓ))
 
 /-- Unfolding lemma for `CpmmPool.sandwichPost`. -/

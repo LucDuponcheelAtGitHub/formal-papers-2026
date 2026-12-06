@@ -1,0 +1,20 @@
+✔ [14728/14732] Built Papers.arxiv_2606_29295.MainTheorem (3.0s)
+✖ [14730/14732] Building Papers.arxiv_2606_29295.Supersoluble (2.4s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2606_29295/Supersoluble.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2606_29295/Supersoluble.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2606_29295/Supersoluble.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2606_29295/Supersoluble.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2606_29295/Supersoluble.setup.json --json
+error: Papers/arxiv_2606_29295/Supersoluble.lean:252:46: Application type mismatch: The argument
+  hs0
+has type
+  s 0 = ⊥
+but is expected to have type
+  ?m.293 0 = ?m.299
+in the application
+  Eq.trans (Fin.snoc_castSucc ?m.291 ?m.293 0) hs0
+error: Papers/arxiv_2606_29295/Supersoluble.lean:253:50: Type mismatch
+  Fin.snoc_last ?m.314 ?m.316
+has type
+  Fin.snoc ?m.316 ?m.314 (Fin.last ?m.312) = ?m.314
+but is expected to have type
+  s' (Fin.last (n + 1)) = M
+Some required targets logged failures:
+- Papers.arxiv_2606_29295.Supersoluble
+error: build failed

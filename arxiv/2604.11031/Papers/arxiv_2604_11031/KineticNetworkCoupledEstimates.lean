@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,9 +12,9 @@ module
 
 public import Papers.arxiv_2604_11031.KineticNetworkSemigroup
 
-import all Papers.arxiv_2604_11031.KineticNetworkOperators
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
 
 This module establishes the evaluation API, positivity properties, and large-$\lambda$
 operator-norm bounds for the kinetic transport network lifts and boundary feedback operators
-under standard Lean axioms for `Papers/arxiv-2604.11031`:
+under standard Lean axioms for `Papers/arxiv_2604_11031`:
 
 1. **Bridging API and positivity**: `_apply` lemmas for `networkCouplingP`, `networkInputK`,
    `dirichletNetworkCLM`, and `boundaryFeedbackCLM`, together with positivity of `edgeTraceZero`,
@@ -38,23 +38,23 @@ under standard Lean axioms for `Papers/arxiv-2604.11031`:
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.11031».networkCouplingP_apply`,
-  `Papers.«arxiv-2604.11031».networkInputK_apply`,
-  `Papers.«arxiv-2604.11031».dirichletNetworkCLM_apply`,
-  `Papers.«arxiv-2604.11031».boundaryFeedbackCLM_apply`
-* `Papers.«arxiv-2604.11031».delayOp_nonneg`,
-  `Papers.«arxiv-2604.11031».networkCouplingP_nonneg`,
-  `Papers.«arxiv-2604.11031».boundaryFeedbackCLM_nonneg`
-* `Papers.«arxiv-2604.11031».tendsto_norm_routingXiCLM_zero`,
-  `Papers.«arxiv-2604.11031».norm_delayExpCLM_le_of_nonneg`,
-  `Papers.«arxiv-2604.11031».exists_gelfandRadius_boundaryFeedbackCLM_lt_one`,
-  `Papers.«arxiv-2604.11031».norm_XiCLM_le_of_gt`,
-  `Papers.«arxiv-2604.11031».norm_expLiftCLM_le_of_pos`,
-  `Papers.«arxiv-2604.11031».norm_dirichletNetworkCLM_le_of_gt`
+* `Papers.arxiv_2604_11031.networkCouplingP_apply`,
+  `Papers.arxiv_2604_11031.networkInputK_apply`,
+  `Papers.arxiv_2604_11031.dirichletNetworkCLM_apply`,
+  `Papers.arxiv_2604_11031.boundaryFeedbackCLM_apply`
+* `Papers.arxiv_2604_11031.delayOp_nonneg`,
+  `Papers.arxiv_2604_11031.networkCouplingP_nonneg`,
+  `Papers.arxiv_2604_11031.boundaryFeedbackCLM_nonneg`
+* `Papers.arxiv_2604_11031.tendsto_norm_routingXiCLM_zero`,
+  `Papers.arxiv_2604_11031.norm_delayExpCLM_le_of_nonneg`,
+  `Papers.arxiv_2604_11031.exists_gelfandRadius_boundaryFeedbackCLM_lt_one`,
+  `Papers.arxiv_2604_11031.norm_XiCLM_le_of_gt`,
+  `Papers.arxiv_2604_11031.norm_expLiftCLM_le_of_pos`,
+  `Papers.arxiv_2604_11031.norm_dirichletNetworkCLM_le_of_gt`
 
 ## Source correspondence
 
-* `Yassine_ISS.tex`, Section 5 (`\label{Sec:4}`, `(5.1)`–`(5.15)`).
+* `Yassine_ISS.tex`, Section 5 (eqs. `(5.1)`–`(5.11b)`).
 
 ## Formalization notes
 
@@ -75,33 +75,11 @@ namespace Papers.arxiv_2604_11031
 
 /-! ### 1. Bridging Evaluation API and Positivity of Trace, Delay, and Feedback Operators -/
 
-/-- Evaluation of `networkCouplingP`. -/
-@[simp, grind =]
-theorem networkCouplingP_apply {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
-    (hvmin : 0 < vmin) (hv : vmin ≤ vmax) (hl : ∀ j : J, 0 < l j) (hr : ∀ j : J, 0 < r j)
-    {q β : J → ℝ × ℝ → ℝ} (hcoeff : KineticCoeffAssumptions l vmin vmax q β)
-    (hβ_bdd : BddAbove (Set.range fun j : J ↦
-      (eLpNorm (β j) ⊤ (velocityPairMeasure vmin vmax)).toReal))
-    {η : J → ℝ → (VelocitySpace vmin vmax →L[ℝ] VelocitySpace vmin vmax)}
-    (hη : DelayMeasureAssumptions r vmin vmax η)
-    (hvar_bdd : BddAbove (Set.range fun j : J ↦
-      (eVariationOn (η j) (Set.Icc (-(r j)) 0)).toReal))
-    {M : J → J → ℝ} (hM : HasColumnL1Bound M)
-    (ζ : (networkMaxOp hl hr hcoeff).domain) :
-    networkCouplingP hvmin hv hl hr hcoeff hβ_bdd hη hvar_bdd hM ζ =
-      WithLp.toLp 1
-        (delayOp hvmin hv hr hcoeff.β_memLp_top hβ_bdd hη hvar_bdd
-           ⟨ζ.1.snd, ((mem_networkMaxOp_domain_iff hl hr hcoeff ζ.1).mp ζ.2).2⟩,
-         routingTraceF hl hM
-           ⟨ζ.1.fst, ((mem_networkMaxOp_domain_iff hl hr hcoeff ζ.1).mp ζ.2).1⟩) := by
-  rfl
-
 /-- Evaluation of `networkInputK`. -/
 @[simp, grind =]
 theorem networkInputK_apply {J : Type*} (vmin vmax : ℝ) (M : J → J → ℝ)
     (hM : HasColumnL1Bound M) (u : JunctionSpace J vmin vmax) :
-    networkInputK vmin vmax M hM u = WithLp.toLp 1 (routingCLM vmin vmax M hM u, 0) := by
-  rfl
+    networkInputK vmin vmax M hM u = WithLp.toLp 1 (routingCLM vmin vmax M hM u, 0) := by rfl
 
 /-- Evaluation of `dirichletNetworkCLM`. -/
 @[simp, grind =]
@@ -112,8 +90,8 @@ theorem dirichletNetworkCLM_apply {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ
     (y : NetworkBoundarySpace J vmin vmax) :
     dirichletNetworkCLM hvmin hl hl_bdd hr hr_bdd hcoeff lam y =
       WithLp.toLp 1 (XiCLM hvmin hl hl_bdd hcoeff lam y.fst,
-        expLiftCLM (vmin := vmin) (vmax := vmax) hr hr_bdd lam y.snd) := by
-  rfl
+        expLiftCLM (vmin := vmin) (vmax := vmax) hr hr_bdd lam y.snd) :=
+  (rfl : dirichletNetworkCLM hvmin hl hl_bdd hr hr_bdd hcoeff lam y = _)
 
 /-- Evaluation of `boundaryFeedbackCLM`. -/
 @[simp, grind =]
@@ -133,8 +111,7 @@ theorem boundaryFeedbackCLM_apply {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ
     boundaryFeedbackCLM hvmin hv hl hl_bdd hr hr_bdd hcoeff hβ_bdd hη hvar_bdd hM lam y =
       blockAntiDiag
         (delayExpCLM hvmin hv hr hr_bdd hcoeff.β_memLp_top hβ_bdd hη hvar_bdd lam)
-        (routingXiCLM hvmin hl hl_bdd hcoeff hM lam) y := by
-  rfl
+        (routingXiCLM hvmin hl hl_bdd hcoeff hM lam) y := by rfl
 
 /-- Operator norm bound `‖networkInputK vmin vmax M hM‖ ≤ colNormSup M`. -/
 theorem norm_networkInputK_le {J : Type*} (vmin vmax : ℝ) (M : J → J → ℝ)
@@ -194,9 +171,10 @@ theorem delayExpCLM_nonneg {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
   rw [lp.nonneg_iff] at hh ⊢
   intro j
   rw [delayExpCLM_apply, stieltjesExpCLM_def]
-  exact integral_smul_delayVectorMeasure_nonneg (fun k ↦ (hr k).le) hη.bv hη_pos j
-    measurableSet_Icc ((Continuous.continuousOn (by fun_prop)).integrableOn_Icc)
-    (fun _ _ ↦ Real.exp_nonneg _) (scatterCLM_nonneg hvmin hv hβ hβ_nn j (hh j))
+  exact invVelCLM_nonneg hvmin hv
+    (integral_smul_delayVectorMeasure_nonneg (fun k ↦ (hr k).le) hη.bv hη_pos j
+      measurableSet_Icc ((Continuous.continuousOn (by fun_prop)).integrableOn_Icc)
+      (fun _ _ ↦ Real.exp_nonneg _) (fluxScatterCLM_nonneg hvmin hv hβ hβ_nn j (hh j)))
 
 /-- Positivity of `dirichletNetworkCLM`. -/
 theorem dirichletNetworkCLM_nonneg {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
@@ -631,14 +609,15 @@ theorem delayOp_nonneg {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
   let : NormedSpace ℝ F := inferInstance
   let B : VelocitySpace vmin vmax →L[ℝ] F := (ContinuousLinearMap.id ℝ LV).flip
   have hB_norm : ‖B‖ ≤ 1 := opNorm_flip_id_le_one (VelocitySpace vmin vmax)
-  exact vectorMeasure_setIntegral_nonneg_of_continuous (neg_lt_zero.mpr (hr j)) B hB_norm
-    (delayVectorMeasure η r j)
-    (instIsFiniteMeasureVariationDelayVectorMeasure η r j)
-    (fun hs _ hw ↦ delayVectorMeasure_apply_nonneg (fun k ↦ (hr k).le) hη.bv hη_pos j hs hw)
-    ((scatterCLM hvmin hv hβ j).continuous.comp (continuous_historyContinuousRep hr φ j))
-    (fun θ hθ ↦ scatterCLM_nonneg hvmin hv hβ hβ_nn j
-      (historyContinuousRep_nonneg_of_mem_Icc hr hφ j hθ))
-    (integrable_delayOp_path hvmin hv hr hβ η φ j).integrableOn
+  exact invVelCLM_nonneg hvmin hv
+    (vectorMeasure_setIntegral_nonneg_of_continuous (neg_lt_zero.mpr (hr j)) B hB_norm
+      (delayVectorMeasure η r j)
+      (instIsFiniteMeasureVariationDelayVectorMeasure η r j)
+      (fun hs _ hw ↦ delayVectorMeasure_apply_nonneg (fun k ↦ (hr k).le) hη.bv hη_pos j hs hw)
+      ((fluxScatterCLM hvmin hv hβ j).continuous.comp (continuous_historyContinuousRep hr φ j))
+      (fun θ hθ ↦ fluxScatterCLM_nonneg hvmin hv hβ hβ_nn j
+        (historyContinuousRep_nonneg_of_mem_Icc hr hφ j hθ))
+      (integrable_delayOp_path hvmin hv hr hβ η φ j).integrableOn)
 
 /-- Positivity of `networkCouplingP` under `IsPositiveStieltjesFamily` and `0 ≤ M i j`. -/
 theorem networkCouplingP_nonneg {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
@@ -859,8 +838,8 @@ theorem norm_delayExpCLM_le_of_nonneg {J : Type*} {r : J → ℝ} {vmin vmax : �
       (eVariationOn (η j) (Set.Icc (-(r j)) 0)).toReal))
     (hr_bdd : BddAbove (Set.range r)) {lam : ℝ} (hlam : 0 ≤ lam) :
     ‖delayExpCLM hvmin hv hr hr_bdd hβ hβ_bdd hη hvar_bdd lam‖ ≤
-      max 0 (varSup η r * (betaSup vmin vmax β * vmax * Real.log (vmax / vmin))) := by
-  let C_del : ℝ := max 0 (varSup η r * (betaSup vmin vmax β * vmax * Real.log (vmax / vmin)))
+      max 0 (varSup η r * (betaSup vmin vmax β * vmax * ((vmax - vmin) / vmin))) := by
+  let C_del : ℝ := max 0 (varSup η r * (betaSup vmin vmax β * vmax * ((vmax - vmin) / vmin)))
   refine ContinuousLinearMap.opNorm_le_bound _ (le_max_left _ _) fun h ↦ ?_
   have hh_sum : HasSum (fun j : J ↦ ‖h j‖) ‖h‖ := by
     simpa [ENNReal.toReal_one] using lp.hasSum_norm (by simp : 0 < (1 : ℝ≥0∞).toReal) h
@@ -873,15 +852,22 @@ theorem norm_delayExpCLM_le_of_nonneg {J : Type*} {r : J → ℝ} {vmin vmax : �
   rw [delayExpCLM_apply]
   have hst := norm_stieltjesExpCLM_le_of_nonneg hr hη hvar_bdd j hlam
   have hvar_nn : 0 ≤ varSup η r := le_trans ENNReal.toReal_nonneg (le_varSup hvar_bdd j)
-  calc ‖stieltjesExpCLM η r j lam (scatterCLM hvmin hv hβ j (h j))‖
-      ≤ ‖stieltjesExpCLM η r j lam‖ * (‖scatterCLM hvmin hv hβ j‖ * ‖h j‖) :=
-        ((stieltjesExpCLM η r j lam).le_opNorm _).trans
-          (mul_le_mul_of_nonneg_left ((scatterCLM hvmin hv hβ j).le_opNorm _) (norm_nonneg _))
-    _ ≤ varSup η r * ((betaSup vmin vmax β * vmax * Real.log (vmax / vmin)) * ‖h j‖) :=
-        mul_le_mul hst (mul_le_mul_of_nonneg_right
-          (norm_scatterCLM_le hvmin hv hβ hβ_bdd j) (norm_nonneg _))
-          (mul_nonneg (norm_nonneg _) (norm_nonneg _)) hvar_nn
-    _ = (varSup η r * (betaSup vmin vmax β * vmax * Real.log (vmax / vmin))) * ‖h j‖ := by ring
+  have hmid :
+      ‖stieltjesExpCLM η r j lam (fluxScatterCLM hvmin hv hβ j (h j))‖ ≤
+        varSup η r * ((betaSup vmin vmax β * vmax * (vmax - vmin)) * ‖h j‖) :=
+    ((stieltjesExpCLM η r j lam).le_opNorm _).trans
+      (mul_le_mul hst
+        (((fluxScatterCLM hvmin hv hβ j).le_opNorm _).trans
+          (mul_le_mul_of_nonneg_right (norm_fluxScatterCLM_le hvmin hv hβ hβ_bdd j)
+            (norm_nonneg _)))
+        (norm_nonneg _) hvar_nn)
+  calc ‖invVelCLM hvmin hv (stieltjesExpCLM η r j lam (fluxScatterCLM hvmin hv hβ j (h j)))‖
+      ≤ ‖invVelCLM hvmin hv‖ *
+          ‖stieltjesExpCLM η r j lam (fluxScatterCLM hvmin hv hβ j (h j))‖ :=
+        (invVelCLM hvmin hv).le_opNorm _
+    _ ≤ vmin⁻¹ * (varSup η r * ((betaSup vmin vmax β * vmax * (vmax - vmin)) * ‖h j‖)) :=
+        mul_le_mul (norm_invVelCLM_le hvmin hv) hmid (norm_nonneg _) (inv_nonneg.mpr hvmin.le)
+    _ = (varSup η r * (betaSup vmin vmax β * vmax * ((vmax - vmin) / vmin))) * ‖h j‖ := by ring
     _ ≤ C_del * ‖h j‖ := mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _)
 
 /-- Square-norm decay of `boundaryFeedbackCLM` for large `lam`: `‖(P D_lam)^2‖ → 0`. -/
@@ -898,7 +884,7 @@ theorem norm_boundaryFeedbackCLM_sq_le {J : Type*} {l r : J → ℝ} {vmin vmax 
       (eVariationOn (η j) (Set.Icc (-(r j)) 0)).toReal))
     {M : J → J → ℝ} (hM : HasColumnL1Bound M) {lam : ℝ} (hlam : 0 ≤ lam) :
     ‖boundaryFeedbackCLM hvmin hv hl hl_bdd hr hr_bdd hcoeff hβ_bdd hη hvar_bdd hM lam ^ 2‖ ≤
-      max 0 (varSup η r * (betaSup vmin vmax β * vmax * Real.log (vmax / vmin))) *
+      max 0 (varSup η r * (betaSup vmin vmax β * vmax * ((vmax - vmin) / vmin))) *
         ‖routingXiCLM hvmin hl hl_bdd hcoeff hM lam‖ := by
   let B₁ := delayExpCLM hvmin hv hr hr_bdd hcoeff.β_memLp_top hβ_bdd hη hvar_bdd lam
   let B₂ := routingXiCLM hvmin hl hl_bdd hcoeff hM lam
@@ -913,7 +899,7 @@ theorem norm_boundaryFeedbackCLM_sq_le {J : Type*} {l r : J → ℝ} {vmin vmax 
   rw [hsq y, norm_toLp_one_prod]
   have hB₁_le := norm_delayExpCLM_le_of_nonneg hvmin hv hr hcoeff.β_memLp_top hβ_bdd hη hvar_bdd
     hr_bdd hlam
-  let C_del := max 0 (varSup η r * (betaSup vmin vmax β * vmax * Real.log (vmax / vmin)))
+  let C_del := max 0 (varSup η r * (betaSup vmin vmax β * vmax * ((vmax - vmin) / vmin)))
   have h1 : ‖B₁ (B₂ y.fst)‖ ≤ C_del * ‖B₂‖ * ‖y.fst‖ :=
     (B₁.le_opNorm _).trans <|
       (mul_le_mul_of_nonneg_right hB₁_le (norm_nonneg _)).trans <|
@@ -949,7 +935,7 @@ theorem exists_gelfandRadius_boundaryFeedbackCLM_lt_one {J : Type*} {l r : J →
       ‖invOneSub
         (boundaryFeedbackCLM hvmin hv hl hl_bdd hr hr_bdd hcoeff hβ_bdd hη hvar_bdd hM lam)‖ ≤
         C_inv := by
-  let C_del : ℝ := max 0 (varSup η r * (betaSup vmin vmax β * vmax * Real.log (vmax / vmin)))
+  let C_del : ℝ := max 0 (varSup η r * (betaSup vmin vmax β * vmax * ((vmax - vmin) / vmin)))
   have hC_del_nn : 0 ≤ C_del := le_max_left _ _
   have hlim := tendsto_norm_routingXiCLM_zero hvmin hv hl hl_inf hl_bdd hcoeff hM
   have hlim_prod : Tendsto (fun lam : ℝ ↦ C_del * ‖routingXiCLM hvmin hl hl_bdd hcoeff hM lam‖)

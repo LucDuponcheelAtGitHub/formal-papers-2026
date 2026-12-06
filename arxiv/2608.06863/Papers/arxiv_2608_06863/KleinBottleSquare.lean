@@ -23,21 +23,23 @@ barycentric chart cover corresponding to Cervone's 8-vertex Klein bottle triangu
 
 ## Main declarations
 
-- `Papers.arxiv_2608_06863.kleinSquareRel`: the Klein bottle side-pairing relation on $[0, 1]^2$.
-- `Papers.arxiv_2608_06863.KleinBottleQuotient`: the quotient topological space
-  $[0, 1]^2 / {\sim}$.
+- `Papers.arxiv_2608_06863.kbTriVert`: vertex ordering of the 16 triangles of `kleinBottle8`.
+- `Papers.arxiv_2608_06863.kbVertCoord`, `Papers.arxiv_2608_06863.kbBary`,
+  `Papers.arxiv_2608_06863.kbTriSet`, `Papers.arxiv_2608_06863.kbTriVec`,
+  `Papers.arxiv_2608_06863.kbTriVecRealization`, `Papers.arxiv_2608_06863.kbTriVec_agree`:
+  16 barycentric charts on $[0, 1]^2$ glued into `KleinBottleQuotient`.
 
 ## Source correspondence
 
-- Section 4 (, `TriangulationsV274.tex` lines 427–447): `kleinSquareRel`,
-  `KleinBottleQuotient`, and the 16 barycentric charts covering $[0, 1]^2$.
+- Section 4 (`TriangulationsV274.tex` lines 427–447): the 16 barycentric charts covering $[0, 1]^2$
+  and inducing the side-pairing quotient map to `KleinBottleQuotient`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_06863
 
@@ -45,18 +47,8 @@ open AbstractSimplicialComplex PreAbstractSimplicialComplex unitInterval
 
 section SquareSubdivision
 
-/-- The Klein bottle side-pairing relation on $[0, 1]^2$ (`TriangulationsV274.tex` line 428):
-$(x, 0) \sim (x, 1)$ and $(0, y) \sim (1, 1 - y)$. -/
-inductive kleinSquareRel : (I × I) → (I × I) → Prop
-  | topBot (x : I) : kleinSquareRel (x, 0) (x, 1)
-  | leftRight (y : I) : kleinSquareRel (0, y) (1, unitInterval.symm y)
-
-/-- The topological Klein bottle $[0, 1]^2 / {\sim}$ endowed with the quotient topology. -/
-abbrev KleinBottleQuotient : Type :=
-  Quot kleinSquareRel
-
 /-- Ordered triple of vertices in `Fin 8` for each of the 16 triangles of `kleinBottle8`. -/
-def kbTriVert (k : Fin 16) : Fin 3 → Fin 8 :=
+@[expose, nolint defsWithUnderscore] def kbTriVert (k : Fin 16) : Fin 3 → Fin 8 :=
   match k.1 with
   | 0 => ![0, 1, 2]
   | 1 => ![0, 1, 3]
@@ -76,7 +68,7 @@ def kbTriVert (k : Fin 16) : Fin 3 → Fin 8 :=
   | _ => ![4, 5, 6]
 
 /-- Unit-square coordinates of the three vertices of chart `k : Fin 16`. -/
-noncomputable def kbVertCoord (k : Fin 16) : Fin 3 → ℝ × ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def kbVertCoord (k : Fin 16) : Fin 3 → ℝ × ℝ :=
   match k.1 with
   | 0 => ![((2 / 3 : ℝ), (1 / 3 : ℝ)), ((1 : ℝ), (2 / 3 : ℝ)), ((1 / 3 : ℝ), (2 / 3 : ℝ))]
   | 1 => ![((2 / 3 : ℝ), (1 / 3 : ℝ)), ((1 : ℝ), (2 / 3 : ℝ)), ((1 : ℝ), (1 / 3 : ℝ))]
@@ -96,7 +88,7 @@ noncomputable def kbVertCoord (k : Fin 16) : Fin 3 → ℝ × ℝ :=
   | _ => ![((1 / 3 : ℝ), (1 / 3 : ℝ)), ((2 / 3 : ℝ), (0 : ℝ)), ((1 / 3 : ℝ), (0 : ℝ))]
 
 /-- Zeroth barycentric coordinate on chart `k : Fin 16`. -/
-noncomputable def kbBary0 (k : Fin 16) (p : ℝ × ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def kbBary0 (k : Fin 16) (p : ℝ × ℝ) : ℝ :=
   match k.1 with
   | 0 => 2 - 3 * p.2
   | 1 => 3 - 3 * p.1
@@ -116,7 +108,7 @@ noncomputable def kbBary0 (k : Fin 16) (p : ℝ × ℝ) : ℝ :=
   | _ => 3 * p.2
 
 /-- First barycentric coordinate on chart `k : Fin 16`. -/
-noncomputable def kbBary1 (k : Fin 16) (p : ℝ × ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def kbBary1 (k : Fin 16) (p : ℝ × ℝ) : ℝ :=
   match k.1 with
   | 0 => (3 / 2) * (p.1 + p.2 - 1)
   | 1 => 3 * p.2 - 1
@@ -136,7 +128,7 @@ noncomputable def kbBary1 (k : Fin 16) (p : ℝ × ℝ) : ℝ :=
   | _ => 3 * p.1 - 1
 
 /-- Second barycentric coordinate on chart `k : Fin 16`. -/
-noncomputable def kbBary2 (k : Fin 16) (p : ℝ × ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def kbBary2 (k : Fin 16) (p : ℝ × ℝ) : ℝ :=
   match k.1 with
   | 0 => (3 / 2) * (-p.1 + p.2 + 1 / 3)
   | 1 => 3 * p.1 - 3 * p.2 - 1
@@ -156,7 +148,7 @@ noncomputable def kbBary2 (k : Fin 16) (p : ℝ × ℝ) : ℝ :=
   | _ => 2 - 3 * p.1 - 3 * p.2
 
 /-- Barycentric coordinate tuple on chart `k : Fin 16`. -/
-noncomputable def kbBary (k : Fin 16) (p : ℝ × ℝ) : Fin 3 → ℝ
+@[expose, nolint defsWithUnderscore] noncomputable def kbBary (k : Fin 16) (p : ℝ × ℝ) : Fin 3 → ℝ
   | 0 => kbBary0 k p
   | 1 => kbBary1 k p
   | 2 => kbBary2 k p
@@ -169,7 +161,7 @@ lemma kbBary_one (k : Fin 16) (p : ℝ × ℝ) : kbBary k p 1 = kbBary1 k p := r
 lemma kbBary_two (k : Fin 16) (p : ℝ × ℝ) : kbBary k p 2 = kbBary2 k p := rfl
 
 /-- Vertex support in `Finset (Fin 8)` of chart `k : Fin 16`. -/
-def kbTriSupport (k : Fin 16) : Finset (Fin 8) :=
+@[expose, nolint defsWithUnderscore] def kbTriSupport (k : Fin 16) : Finset (Fin 8) :=
   {kbTriVert k 0, kbTriVert k 1, kbTriVert k 2}
 
 /-- Definitional unfolding of `kbTriSupport`. -/
@@ -190,7 +182,7 @@ lemma kbTriSupport_inj : ∀ a b : Fin 16, kbTriSupport a = kbTriSupport b → a
   decide
 
 /-- The 24 edges of `kleinBottle8` paired with their two incident chart indices. -/
-def kbEdges : List (Fin 8 × Fin 8 × Fin 16 × Fin 16) :=
+@[expose, nolint defsWithUnderscore] def kbEdges : List (Fin 8 × Fin 8 × Fin 16 × Fin 16) :=
   [(0, 1, 0, 1), (0, 2, 0, 2), (0, 3, 1, 3), (0, 4, 2, 4), (0, 5, 3, 4),
    (1, 2, 0, 5), (1, 3, 1, 6), (1, 4, 6, 7), (1, 5, 5, 8), (1, 6, 7, 9),
    (1, 7, 8, 9), (2, 3, 10, 11), (2, 4, 2, 10), (2, 5, 5, 12), (2, 6, 12, 13),
@@ -474,7 +466,7 @@ attribute [local simp]
   kbBary2_6 kbBary2_7 kbBary2_8 kbBary2_9 kbBary2_10 kbBary2_11
   kbBary2_12 kbBary2_13 kbBary2_14 kbBary2_15
 
-attribute [irreducible] kbVertCoord kbBary0 kbBary1 kbBary2
+attribute [local irreducible] kbVertCoord kbBary0 kbBary1 kbBary2
 
 /-- Barycentric coordinates on chart `k` sum to `1`. -/
 lemma kbBary_sum (k : Fin 16) (p : ℝ × ℝ) :
@@ -518,6 +510,7 @@ lemma kbBary_unique (k : Fin 16) (p : ℝ × ℝ) (w0 w1 w2 : ℝ)
      exact ⟨by linarith, by linarith, by linarith⟩)
 
 /-- Closed triangle subset of $I \times I$ covered by chart `k : Fin 16`. -/
+@[nolint defsWithUnderscore]
 def kbTriSet (k : Fin 16) : Set (I × I) :=
   {q | 0 ≤ kbBary k (q.1, q.2) 0 ∧ 0 ≤ kbBary k (q.1, q.2) 1 ∧ 0 ≤ kbBary k (q.1, q.2) 2}
 
@@ -635,7 +628,8 @@ lemma kbTriSet_cover (q : I × I) : ∃ k : Fin 16, q ∈ kbTriSet k := by
             exact ⟨by linarith, by linarith, by linarith⟩
 
 /-- Affine embedding of chart `k : Fin 16` into `Fin 8 →₀ ℝ`. -/
-noncomputable def kbTriVec (k : Fin 16) (p : ℝ × ℝ) : Fin 8 →₀ ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def kbTriVec (k : Fin 16) (p : ℝ × ℝ) :
+    Fin 8 →₀ ℝ :=
   kbBary k p 0 • Finsupp.single (kbTriVert k 0) 1 +
   kbBary k p 1 • Finsupp.single (kbTriVert k 1) 1 +
   kbBary k p 2 • Finsupp.single (kbTriVert k 2) 1
@@ -649,6 +643,7 @@ lemma kbTriVec_def (k : Fin 16) (p : ℝ × ℝ) :
   rfl
 
 /-- Lift of a point in `kbTriSet k` to `Realization kleinBottle8`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def kbTriVecRealization {k : Fin 16} {q : I × I} (hq : q ∈ kbTriSet k) :
     Realization kleinBottle8 := by
   refine ⟨kbTriVec k (q.1, q.2), mem_realization_iff.mpr

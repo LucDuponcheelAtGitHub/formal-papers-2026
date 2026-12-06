@@ -50,7 +50,7 @@ achievability theorem underlying Section VII.A and Appendix A.6 of Jianfeng Xu,
 
 ## Source correspondence
 
-- `\label{subsec:separation}`, `\label{app:proof-separation}`.
+- Section VII.A (`main.tex:1723-1855`) and Appendix A.6 (`main.tex:2929-2974`).
 -/
 
 public section

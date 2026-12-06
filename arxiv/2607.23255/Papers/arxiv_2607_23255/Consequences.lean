@@ -10,7 +10,6 @@ README.md. -/
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Papers.arxiv_2607_23255.Defs
-public import Papers.arxiv_2607_23255.Green
 public import Papers.arxiv_2607_23255.Representation
 public import Papers.arxiv_2607_23255.VarianceIdentity
 
@@ -19,6 +18,7 @@ import Mathlib.Probability.Moments.Basic
 import Mathlib.Probability.Moments.MGFAnalytic
 import Mathlib.Probability.Moments.Tilted
 import Mathlib.Probability.Moments.Variance
+import Papers.arxiv_2607_23255.Green
 
 /-!
 # Consequences of the Variance Representation Formula
@@ -74,7 +74,7 @@ variance representation formula in `Papers.«arxiv-2607.23255».Representation`:
   full closed interval $[0, 1]$ whenever $\int f g\,d\mu > 0$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_23255
 

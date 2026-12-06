@@ -30,7 +30,7 @@ import TauCeti.Analysis.Calculus.Gradient
 /-!
 # Convergence to the Central Flow, Loss Monotonicity, and Moving-EoS Witness (`arXiv:2609.01034v1`)
 
-This module formalizes Section 3 (`\label{sec:cf}`, Results 3.1 and 3.2) of Raphaël Berthier,
+This module formalizes Section 3 (Results 3.1 and 3.2) of Raphaël Berthier,
 *"The Multiple Timescales of Gradient Descent on the Edge of Stability: A Perturbative Derivation
 of the Central Flow"* (`arXiv:2609.01034v1`), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
@@ -59,10 +59,13 @@ of the Central Flow"* (`arXiv:2609.01034v1`), under standard Lean axioms (`prope
   edge-of-stability GD trajectory converging as $\varepsilon \to 0^+$ to a non-stationary central
   flow.
 
-## Source correspondence & errata
+## Source correspondence & Formalization Notes
 
-* `notes.tex`, Section 3 (`sec:cf`, `result:conv-cf`,
-  `result:conv-cf-general`, lines 90--150). Source discrepancies: none in this module.
+* `notes.tex`, Section 3 (Result 3.1, Result 3.2, lines 90--150). Consistent with `notes.tex:114`
+  (acknowledging formal derivations), `result_conv_cf*` are conditioned on `IsMultiscaleExpansion2`
+  with $C^3$/$C^1$ regularity and valley strict positivity (`notes.tex:82`), and
+  `result_conv_cf*_of_rescaledIterates` bridge `rescaledIterates` convergence via local uniform
+  bounds `hbdd` and vanishing multiscale remainder `hrem`.
 -/
 
 public section

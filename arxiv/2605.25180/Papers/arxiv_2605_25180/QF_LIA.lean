@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leyi Cui, Shrey Tiwari, Rohan Padhye,
-   "DateSAT: A Framework for Solving Date and Period Constraints", arXiv:2605.25180,
+   "DateSAT: A Framework for Solving Date and Period Constraints", arXiv:2605.25180v1,
    https://arxiv.org/abs/2605.25180. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Quantifier-Free Linear Integer Arithmetic with Constant Division/Modulo and ITE
 
 This module formalizes the target SMT theory `𝒯_LIA` used throughout Section 4 of
-*DateSAT: A Framework for Solving Date and Period Constraints* (`arXiv:2605.25180`,
+*DateSAT: A Framework for Solving Date and Period Constraints* (`arXiv:2605.25180v1`,
 `main.tex:559-560`): quantifier-free linear integer arithmetic extended with Euclidean division
 and non-negative modulo by positive integer constants, conditional (`ITE`) terms, and boolean
 variables/connectives.

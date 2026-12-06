@@ -16,45 +16,45 @@ public import PaperLib.Analysis.GeneralizedFrame.Perturbation
 /-!
 # Pollard–Hilding-Type and Mixed-Power Stability of Hilbert–Schmidt Frames
 
-Formalizes Section 4 (`\label{secp}`) of Jyoti, Ruchi, and Lalit Kumar Vashisht,
-*Nagy and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames* (`arXiv:2609.22528`),
+Formalizes Section 4 of Jyoti, Ruchi, and Lalit Kumar Vashisht,
+*Nagy and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames* (`arXiv:2609.22528v2`),
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
-- Pollard–Hilding nonlinear $k$-power perturbation of HS-frame operators (`\label{gp3}`,
-  `\label{eqp1}`):
+- Pollard–Hilding nonlinear $k$-power perturbation of HS-frame operators (Theorem 4.1,
+  Eq. (4.1)):
   `IsHSFrameWithBounds.of_pollardHilding_frame_perturbation`,
   `hsFrame_of_pollardHilding_frame_perturbation`,
   `IsHSFrameWithBounds.of_pollardHilding_frame_perturbation_of_one_le`,
   `IsHSFrameWithBounds.of_pollardHilding_frame_perturbation_of_le_one`.
-- Pollard–Hilding nonlinear $k$-power perturbation of HS-pre-frame operators (`\label{th3}`,
-  `\label{eqp2}`):
+- Pollard–Hilding nonlinear $k$-power perturbation of HS-pre-frame operators (Theorem 4.4,
+  Eq. (4.2)):
   `IsHSFrameWithBounds.of_pollardHilding_preframe_perturbation`,
   `hsFrame_of_pollardHilding_preframe_perturbation`,
   `IsHSFrameWithBounds.of_pollardHilding_preframe_perturbation_of_one_le`,
   `IsHSFrameWithBounds.of_pollardHilding_preframe_perturbation_of_le_one`.
-- Mixed-power perturbation of HS-frame operators (`\label{pq}`, `\label{eqp3}`):
+- Mixed-power perturbation of HS-frame operators (Theorem 4.6, Eq. (4.3)):
   `IsHSFrameWithBounds.of_mixedPower_frame_perturbation`,
   `hsFrame_of_mixedPower_frame_perturbation`.
-- Mixed-power perturbation of HS-pre-frame operators (`\label{pq1}`):
+- Mixed-power perturbation of HS-pre-frame operators (Theorem 4.7):
   `IsHSFrameWithBounds.of_mixedPower_preframe_perturbation`,
   `hsFrame_of_mixedPower_preframe_perturbation`.
 
 ## Source correspondence
 
-From `LalitKV.tex` (`arXiv:2609.22528`), Section 4 (`\label{secp}`):
+From `LalitKV.tex` (`arXiv:2609.22528v2`), Section 4:
 
-- Theorem 4.1 (`\label{gp3}`, `\label{eqp1}`, lines 463–493):
+- Theorem 4.1 (Eq. (4.1), lines 463–493):
   `IsHSFrameWithBounds.of_pollardHilding_frame_perturbation` and
   `hsFrame_of_pollardHilding_frame_perturbation`.
-- Theorem 4.4 (`\label{th3}`, `\label{eqp2}`, lines 529–552):
+- Theorem 4.4 (Eq. (4.2), lines 529–552):
   `IsHSFrameWithBounds.of_pollardHilding_preframe_perturbation` and
   `hsFrame_of_pollardHilding_preframe_perturbation`.
-- Theorem 4.6 (`\label{pq}`, `\label{eqp3}`, lines 581–611):
+- Theorem 4.6 (Eq. (4.3), lines 581–611):
   `IsHSFrameWithBounds.of_mixedPower_frame_perturbation` and
   `hsFrame_of_mixedPower_frame_perturbation`.
-- Theorem 4.7 (`\label{pq1}`, lines 613–623, proof omitted in source and supplied in full):
+- Theorem 4.7 (lines 613–623, proof omitted in source and supplied in full):
   `IsHSFrameWithBounds.of_mixedPower_preframe_perturbation` and
   `hsFrame_of_mixedPower_preframe_perturbation`.
 -/

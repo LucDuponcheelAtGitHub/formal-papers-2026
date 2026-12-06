@@ -29,7 +29,7 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Cauchy--Schwarz Inequality for Hybrid and Arbitrary Sequences
 
-Formalizes the sequence Cauchy--Schwarz bound (`\eqref{e:CS}`) for arbitrary and hybrid
+Formalizes the sequence Cauchy--Schwarz bound (Equation (2)) for arbitrary and hybrid
 interpolation sequences together with Rademacher non-vacuity witnesses, from
 Jnaneshwar Baslingker and Bálint Virág, *The Efron-Stein inequality for identically distributed
 pairs* (`arXiv:2605.05388`, `Efron-Stein.tex`, lines 113--116).
@@ -51,7 +51,7 @@ pairs* (`arXiv:2605.05388`, `Efron-Stein.tex`, lines 113--116).
 
 ## Source correspondence
 
-* `Efron-Stein.tex` (`\eqref{e:CS}`, lines 113--116):
+* `Efron-Stein.tex` (Equation (2), lines 113--116):
   `Papers.arxiv_2605_05388.lintegral_sub_sq_le_mul_sum_sq`,
   `Papers.arxiv_2605_05388.lintegral_hybridInterp_last_sub_zero_sq_le`,
   `Papers.arxiv_2605_05388.integral_norm_sub_sq_le_mul_sum_sq`,
@@ -63,7 +63,7 @@ pairs* (`arXiv:2605.05388`, `Efron-Stein.tex`, lines 113--116).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05388
 

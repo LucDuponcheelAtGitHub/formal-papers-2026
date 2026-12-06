@@ -17,7 +17,7 @@ public import Papers.arxiv_2604_17964.ProbabilityLimits
 
 Constructs explicit counterexamples under standard Lean axioms for two source-statement errata:
 
-1. **Literal `\label{eq:plimsupDef}` (`\liminf`) strong-converse criterion**:
+1. **Literal Eq. (7) (`liminf`) strong-converse criterion**:
    `plimsup_lit_strong_converse_false` exhibits an alternating noiseless/uniform binary channel
    with matched metric satisfying `⨆ P, spectralInfMismatchRate = ⨆ P, spectralSupMismatchRate`
    and `mismatchCapacity = 0`, yet rate `log 2` codes achieve `0` error at all odd blocklengths.
@@ -26,7 +26,7 @@ Constructs explicit counterexamples under standard Lean axioms for two source-st
    `mismatchCapacity_zero_metric`, and `thCM_achievability_zero_metric_false` show that when
    `q ≡ 0`, every code has `stochErrorProb = 1` at every blocklength and
    `spectralInfMismatchRate = mismatchCapacity = ⊥`, refuting unrestricted achievability in
-   `\label{Th:CM}`.
+   Theorem 3.
 
 ## Main declarations
 
@@ -39,17 +39,17 @@ Constructs explicit counterexamples under standard Lean axioms for two source-st
 ## Source correspondence
 
 In `TIT_vsub.tex`:
-- `\label{eq:plimsupDef}`, Section 3 Observation 3: `plimsup_lit_strong_converse_false`.
-- `\label{Th:CM}` (Achievability): `stochErrorProb_zero_metric`,
+- Eq. (7), Section 3 Observation 3: `plimsup_lit_strong_converse_false`.
+- Theorem 3 (Achievability): `stochErrorProb_zero_metric`,
   `spectralInfMismatchRate_zero_metric`, `mismatchCapacity_zero_metric`,
   `thCM_achievability_zero_metric_false`.
 
 ## Formalization Notes
 
-- Definition 4 (`\label{eq:plimsupDef}`, `TIT_vsub.tex`, line 234) writes `\liminf` instead of
-  `\limsup`; under that literal definition, equality of the suprema of inf- and sup-spectral rates
+- Definition 4 (Eq. (7), `TIT_vsub.tex`, line 234) writes `liminf` instead of
+  `limsup`; under that literal definition, equality of the suprema of inf- and sup-spectral rates
   fails to imply `HasStrongConverse`.
-- Theorem 3 (`\label{Th:CM}`, `TIT_vsub.tex`, line 404) states an unrestricted achievability
+- Theorem 3 (`TIT_vsub.tex`, line 404) states an unrestricted achievability
   clause with `liminf (1/n) log M_n ≤ ⨆ P, I_q` and `limsup Pe = 0`; when `q ≡ 0`,
   `⨆ P, I_q = ⊥` (so `⊥ ≤ ⊥` holds trivially for a trivial or impossible rate bound, yet
   every code has `Pe = 1`).
@@ -108,7 +108,7 @@ private lemma liminf_codeRate_pow_two :
 
 end Helpers
 
-/-! ### Literal `\label{eq:plimsupDef}` (`liminf`) strong converse failure -/
+/-! ### Literal Eq. (7) (`liminf`) strong converse failure -/
 
 section LiteralPlimsupStrongConverse
 
@@ -388,8 +388,8 @@ private lemma sc_mismatchCapacity_eq_zero :
       simp_rw [herr0]
       exact tendsto_const_nhds
 
-/-- Explicit counterexample (`\label{eq:plimsupDef}` strong-converse criterion): under the
-literal `\liminf` definition of `plimsup`, an alternating noiseless/uniform binary channel with
+/-- Explicit counterexample (Eq. (7) strong-converse criterion): under the
+literal `liminf` definition of `plimsup`, an alternating noiseless/uniform binary channel with
 matched metric satisfies `⨆ P, spectralInfMismatchRate = ⨆ P, spectralSupMismatchRate = 0` and
 `mismatchCapacity = 0`, yet rate `Real.log 2` codes achieve zero error at all odd blocklengths,
 refuting `HasStrongConverse W q`. -/
@@ -509,7 +509,7 @@ theorem mismatchCapacity_zero_metric {X Y : Type*} (W : ChannelSeq X Y) :
     exact one_ne_zero (tendsto_const_nhds_iff.mp herr)
   rw [hempty, Set.image_empty, sSup_empty]
 
-/-- Explicit counterexample (`\label{Th:CM}` achievability for `q ≡ 0`): for the constant binary
+/-- Explicit counterexample (Theorem 3 achievability for `q ≡ 0`): for the constant binary
 channel and zero decoding metric `q ≡ 0`, every code sequence has error probability `1` at every
 blocklength and `⨆ P, spectralInfMismatchRate = ⊥`, refuting unrestricted achievability without
 positive metric / finite rate assumptions. -/

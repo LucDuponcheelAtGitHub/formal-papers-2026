@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2611.12558"
+  description: "Lean 4 formalization of \"Gelfand and sampling numbers of weighted Wiener spaces\" (arXiv:2611.12558)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Gelfand and sampling numbers of weighted Wiener spaces"
+    authors:
+      - "Moritz Moeller"
+    id: "https://arxiv.org/abs/2611.12558"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2611.12558"
+    source_category: "arxiv"
+    arxiv: "2611.12558"
+    arxiv_version: "v1"
+    submitted_date: "2026-11-09"
+    updated_date: "2026-11-10"
+    note: "source_tarball_sha256=c0601d02ffc9d8ae37375fc3281756c66b84b9a498b5e31079369f99a7b9ea8f"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.MeasureTheory.haviv_regev_orthonormal_l2_discretization
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

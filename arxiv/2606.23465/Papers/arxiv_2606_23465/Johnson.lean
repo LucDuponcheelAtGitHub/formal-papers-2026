@@ -18,7 +18,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 # Boolean Degree One Functions on the Johnson Scheme
 
 This module formalizes Appendix A of Yuval Filmus,
-*Boolean degree one functions on the Grassmann scheme* (`arXiv:2606.23465`), establishing that
+*Boolean degree one functions on the Grassmann scheme* (`arXiv:2606.23465v2`), establishing that
 every Boolean degree one function on the Johnson scheme $J(n, k)$ is trivial (`0`, `1`,
 $x_i$, or $1 - x_i$) whenever $\min(k, n - k) \ge 2$:
 
@@ -26,16 +26,16 @@ $x_i$, or $1 - x_i$) whenever $\min(k, n - k) \ge 2$:
    `IsJohnsonDegreeOne`, `IsJohnsonTrivial`, `IsJohnsonDOT`, the equivalence
    `isJohnsonDegreeOne_iff_mem_inclSubspace_one` with `Johnson.inclSubspace`, and complement
    duality `johnson_dot_duality`.
-2. **Direct proof of `\label{thm:main-johnson}` (`johnson_dot_of_two_le_min`)**: swaps of one
+2. **Direct proof of Theorem A.1 (`johnson_dot_of_two_le_min`)**: swaps of one
    and two elements show that shifted coefficients $\delta_i = c_i - \min_j c_j$ take values in
    $\{0, 1\}$ with either at most one `1` or at most one `0`.
-3. **Restriction step `\label{pro:step3-johnson}` (`johnson_dot_step`)**: for $n \ge k + 2$,
+3. **Restriction step Proposition A.2 (`johnson_dot_step`)**: for $n \ge k + 2$,
    restrictions to $n$-subsets and $(n - 1)$-subsets together with connectivity of
    `johnsonGraph` propagate sign and support across $J(n', n)$ and its stars $G_{i_0}$; the
    boundary case $n = k + 1 < n'$ is discharged directly via `johnson_dot_of_two_le_min`.
 4. **Alternative deduction from $J(4, 2)$**: direct classification `johnson_dot_four_two` on
    $J(4, 2)$, two-parameter induction `johnson_dot_step_both`, and the inductive proof
-   `johnson_dot_of_two_le_min_via_step` of `\label{thm:main-johnson}`.
+   `johnson_dot_of_two_le_min_via_step` of Theorem A.1.
 
 ## Main declarations
 
@@ -60,12 +60,12 @@ From `exposition.tex`, Appendix A:
 - Definitions of $J(n, k)$, $x_i$, Boolean degree one functions, trivial functions, and DOT:
   `JohnsonScheme`, `johnsonCoord`, `IsJohnsonBoolean`, `IsJohnsonDegreeOne`, `IsJohnsonTrivial`,
   `IsJohnsonDOT`.
-- `\label{thm:main-johnson}`: `johnson_dot_of_two_le_min` (direct proof) and
+- Theorem A.1 (`exposition.tex:577-579`): `johnson_dot_of_two_le_min` (direct proof) and
   `johnson_dot_of_two_le_min_via_step` (deduction from `johnson_dot_four_two`,
   `johnson_dot_step`, and `johnson_dot_duality`).
-- `\label{pro:step3-johnson}`: `johnson_dot_step` (via `johnson_dot_step_of_add_two_le` using
-  `johnsonGraph` and `johnsonGraph_connected` for $k + 2 \le n$, and `johnson_dot_of_two_le_min`
-  when $n = k + 1 < n'$).
+- Proposition A.2 (`exposition.tex:596-598`): `johnson_dot_step` (via
+  `johnson_dot_step_of_add_two_le` using `johnsonGraph` and `johnsonGraph_connected` for
+  $k + 2 \le n$, and `johnson_dot_of_two_le_min` when $n = k + 1 < n'$).
 
 ## Formalization Notes
 
@@ -81,10 +81,12 @@ open Finset
 /-! ### 1. Definitions, Basic API, and Duality -/
 
 /-- The Johnson scheme `J(n, k)` of `k`-element subsets of `Fin n`. -/
+@[nolint defsWithUnderscore]
 abbrev JohnsonScheme (n k : ℕ) := Johnson.Slice (Fin n) k
 
 /-- The coordinate indicator `x_i` on `JohnsonScheme n k`: `1` if `i ∈ S` and `0` otherwise. -/
-@[expose] noncomputable def johnsonCoord {n k : ℕ} (i : Fin n) (S : JohnsonScheme n k) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def johnsonCoord {n k : ℕ} (i : Fin n) (S : JohnsonScheme n k) : ℝ :=
   if i ∈ S.1 then 1 else 0
 
 /-- Definitional unfolding of `johnsonCoord`. -/
@@ -121,6 +123,7 @@ private lemma sum_mul_johnsonCoord {n k : ℕ} (c : Fin n → ℝ) (S : JohnsonS
   rw [Finset.sum_ite_mem, Finset.univ_inter]
 
 /-- A real-valued function on `JohnsonScheme n k` is Boolean if all its values lie in `{0, 1}`. -/
+@[nolint defsWithUnderscore]
 def IsJohnsonBoolean {n k : ℕ} (f : JohnsonScheme n k → ℝ) : Prop :=
   ∀ S, f S = 0 ∨ f S = 1
 
@@ -134,6 +137,7 @@ theorem isJohnsonBoolean_one_sub {n k : ℕ} {f : JohnsonScheme n k → ℝ}
   · left; simp [h1]
 
 /-- A function on `JohnsonScheme n k` has degree one if it is a linear combination of `x_i`. -/
+@[nolint defsWithUnderscore]
 def IsJohnsonDegreeOne {n k : ℕ} (f : JohnsonScheme n k → ℝ) : Prop :=
   ∃ c : Fin n → ℝ, ∀ S, f S = ∑ i : Fin n, c i * johnsonCoord i S
 
@@ -167,6 +171,7 @@ theorem isJohnsonDegreeOne_one_sub {n k : ℕ} (hk : 1 ≤ k) {f : JohnsonScheme
       exact Finset.sum_congr rfl fun i _ ↦ by ring
 
 /-- A function on `JohnsonScheme n k` is trivial if it is `0`, `1`, `x_i`, or `1 - x_i`. -/
+@[nolint defsWithUnderscore]
 def IsJohnsonTrivial {n k : ℕ} (f : JohnsonScheme n k → ℝ) : Prop :=
   f = 0 ∨ f = (fun _ ↦ 1) ∨ (∃ i : Fin n, f = johnsonCoord i) ∨
     (∃ i : Fin n, f = fun S ↦ 1 - johnsonCoord i S)
@@ -203,6 +208,7 @@ theorem isJohnsonTrivial_one_sub_iff {n k : ℕ} (f : JohnsonScheme n k → ℝ)
 
 /-- `J(n, k)` is degree-one trivial (DOT) if every Boolean degree-one function on it is trivial.
 -/
+@[nolint defsWithUnderscore]
 def IsJohnsonDOT (n k : ℕ) : Prop :=
   ∀ f : JohnsonScheme n k → ℝ, IsJohnsonBoolean f → IsJohnsonDegreeOne f → IsJohnsonTrivial f
 
@@ -276,7 +282,7 @@ theorem johnson_dot_duality {n k : ℕ} (hkn : k ≤ n) (hdot : IsJohnsonDOT n k
       · have : i ∈ (uncomplS T).1 := by simp [uncomplS, hiT]
         simp [hiT, this]
 
-/-! ### 2. Subset Construction Helpers and Direct Proof of Theorem `\label{thm:main-johnson}` -/
+/-! ### 2. Subset Construction Helpers and Direct Proof of Theorem A.1 -/
 
 private lemma exists_slice_subset_disjoint {α : Type*}
     {U A D : Finset α} (hAU : A ⊆ U) (hdisj : Disjoint A D)
@@ -341,7 +347,7 @@ private lemma swap_two_diff {n k : ℕ} (c : Fin n → ℝ) (S : JohnsonScheme n
     rw [Finset.sum_insert hu_ins, Finset.sum_insert hv_R]; ring
   linarith
 
-/-- **Theorem `\label{thm:main-johnson}`**: If `2 ≤ k` and `2 ≤ n - k`, then `J(n, k)` is DOT.
+/-- **Theorem A.1** (`exposition.tex:577-579`): If `2 ≤ k` and `2 ≤ n - k`, then `J(n, k)` is DOT.
 Direct proof via single-element and two-element swaps. -/
 theorem johnson_dot_of_two_le_min {n k : ℕ} (hk : 2 ≤ k) (hnk : 2 ≤ n - k) :
     IsJohnsonDOT n k := by
@@ -524,10 +530,11 @@ theorem johnson_dot_of_two_le_min {n k : ℕ} (hk : 2 ≤ k) (hnk : 2 ≤ n - k)
     right; right; right; refine ⟨i₀, ?_⟩
     funext S; rw [hf_eq S, hc1]
 
-/-! ### 3. Johnson Graph, Restriction Table, and Proposition `\label{pro:step3-johnson}` -/
+/-! ### 3. Johnson Graph, Restriction Table, and Proposition A.2 -/
 
 /-- The Johnson graph `G(n, r)` on `JohnsonScheme n r`, where two `r`-subsets are adjacent iff
 their intersection has cardinality `r - 1`. -/
+@[nolint defsWithUnderscore]
 abbrev johnsonGraph (n r : ℕ) : SimpleGraph (JohnsonScheme n r) :=
   SimpleGraph.johnsonGraph (Fin n) r
 
@@ -873,7 +880,7 @@ theorem johnson_dot_step_of_add_two_le {n k : ℕ} (hk : 2 ≤ k) (hkn : k + 2 �
       (hS_dich S).resolve_left (hex S)
     exact (isJohnsonTrivial_one_sub_iff f).mp (johnson_dot_step_pos hk hkn hnn' hall_neg)
 
-/-- **Proposition `\label{pro:step3-johnson}`**: If `2 ≤ k < n` and `J(n, k)` is DOT, then
+/-- **Proposition A.2** (`exposition.tex:596-598`): If `2 ≤ k < n` and `J(n, k)` is DOT, then
 `J(n', k)` is DOT for all `n' ≥ n`. Uses the restriction-table proof when `k + 2 ≤ n` and
 discharges `n = k + 1 < n'` via `johnson_dot_of_two_le_min`. -/
 theorem johnson_dot_step {n k : ℕ} (hk : 2 ≤ k) (hkn : k < n) (hdot : IsJohnsonDOT n k) :
@@ -885,7 +892,7 @@ theorem johnson_dot_step {n k : ℕ} (hk : 2 ≤ k) (hkn : k < n) (hdot : IsJohn
     · exact johnson_dot_step_of_add_two_le hk hkn2 hdot n' hnn'
     · exact johnson_dot_of_two_le_min hk (by omega)
 
-/-! ### 4. Base Case `J(4, 2)` and Alternative Deduction of Theorem `\label{thm:main-johnson}` -/
+/-! ### 4. Base Case `J(4, 2)` and Alternative Deduction of Theorem A.1 -/
 
 private lemma fin4_pair_mem_sum {c : Fin 4 → ℝ} (S : JohnsonScheme 4 2) :
     ∑ x ∈ S.1, c x = c 0 * johnsonCoord 0 S + c 1 * johnsonCoord 1 S +
@@ -1023,8 +1030,8 @@ theorem johnson_dot_step_both {a b a' b' : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b)
     johnson_dot_step_of_add_two_le (by omega) (by omega) h2 (a' + b') (by omega)
   simpa [Nat.add_sub_cancel_left] using johnson_dot_duality (by omega : a' ≤ a' + b') h3
 
-/-- Alternative deduction of Theorem `\label{thm:main-johnson}` from `johnson_dot_four_two` and
-`johnson_dot_step` (via `johnson_dot_step_both`). -/
+/-- Alternative deduction of Theorem A.1 (`exposition.tex:577-579`) from
+`johnson_dot_four_two` and `johnson_dot_step` (via `johnson_dot_step_both`). -/
 theorem johnson_dot_of_two_le_min_via_step {n k : ℕ} (hk : 2 ≤ k) (hnk : 2 ≤ n - k) :
     IsJohnsonDOT n k := by
   have h := johnson_dot_step_both (a := 2) (b := 2) (a' := n - k) (b' := k)

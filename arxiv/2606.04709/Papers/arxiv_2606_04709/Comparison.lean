@@ -45,14 +45,14 @@ Weighted-Sum Formulations* (`arXiv:2606.04709`).
 
 From `journal_paper.tex` (`arXiv:2606.04709`):
 
-- `\label{sec:samuilik_comparison}`,
-  `\label{eq:mixed_samuilik}`: `samuilikSingleRep`, `samuilikSingleRep_eq_half_iff`,
+- Section 3, Eq. (21)–(23) (`journal_paper.tex:1052–1164`): `samuilikSingleRep`,
+  `samuilikSingleRep_eq_half_iff`,
   `samuilikSingleRep_midpoint_neg`, `samuilikSingleRep_lt_half_of_nonneg`,
   `samuilikSingleRep_concrete_zero`, `samuilikSingleRep_concrete_le`,
   `RegulatoryNetwork.bcwReg_mixed_two`, `RegulatoryNetwork.bcwReg_mixed_two_at_thresholds`,
   `samuilikCanonicalThreshold_mixed_two`, `samuilikReg_mixed_two_canonical`,
   `samuilikReg_mixed_two_eq_half_iff`.
-- `\label{sec:weight_rescaling}`, `\label{rem:identifiability}`:
+- Section 5, Proposition 9, Eq. (44)–(46), Remark 7 (`journal_paper.tex:1978–2053`):
   `weightedProdGeneRhs`, `weightedProdRescaledPos`, `weightedProdGeneRhs_eq_rescaled`,
   `weightedProdGeneRhs_scale_invariant`, `weightedProdGeneTrajectory_eq_rescaled`,
   `weightedProdTwoReg`, `weightedProdTwoVecField`, `rescaledTwoReg`, `rescaledTwoVecField`,
@@ -65,7 +65,7 @@ From `journal_paper.tex` (`arXiv:2606.04709`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -76,6 +76,7 @@ namespace Papers.arxiv_2606_04709
 section SamuilikComparison
 
 /-- Single-repressor Samuilik regulatory output `f^S(x) = σ(μ (w^S x - θ^S))`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def samuilikSingleRep (μ wS θS x : ℝ) : ℝ :=
   Real.sigmoid (μ * (wS * x - θS))
 
@@ -228,8 +229,9 @@ section WeightRescaling
 `n`-gene network regulated by activator `j` (`w_{ij} > 0`, steepness `λ_{ij}`, threshold `θ_{ij}`)
 and repressor `k` (`w_{ik} > 0`, steepness `λ_{ik}`, threshold `θ_{ik}`):
 `κ_i [σ(λ_{ij}(w_{ij} x_j - θ_{ij})) · σ(λ_{ik}(θ_{ik} - w_{ik} x_k))] - γ_i x_i`. -/
-noncomputable def weightedProdGeneRhs {n : ℕ} (κ_i γ_i lam_ij w_ij θ_ij lam_ik w_ik θ_ik : ℝ)
-    (i j k : Fin n) (x : Fin n → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def weightedProdGeneRhs {n : ℕ}
+    (κ_i γ_i lam_ij w_ij θ_ij lam_ik w_ik θ_ik : ℝ) (i j k : Fin n) (x : Fin n → ℝ) : ℝ :=
   κ_i * (Real.sigmoid (lam_ij * (w_ij * x j - θ_ij)) *
       Real.sigmoid (lam_ik * (θ_ik - w_ik * x k))) - γ_i * x i
 
@@ -303,6 +305,7 @@ theorem weightedProdGeneTrajectory_eq_rescaled {n : ℕ}
 /-- Two-gene positive-weight product-of-logistics regulatory function: gene `0` (`x_1`) is
 activated by `x_1` (`w_{11} > 0`) and repressed by `x_2` (`w_{12} > 0`), while gene `1` (`x_2`) is
 activated by `x_1` (`w_{21} > 0`) and self-repressed by `x_2` (`w_{22} > 0`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def weightedProdTwoReg (lam : ℝ) (w θ : Matrix (Fin 2) (Fin 2) ℝ)
     (x : Fin 2 → ℝ) : Fin 2 → ℝ
   | 0 => Real.sigmoid (lam * (w 0 0 * x 0 - θ 0 0)) *
@@ -311,6 +314,7 @@ noncomputable def weightedProdTwoReg (lam : ℝ) (w θ : Matrix (Fin 2) (Fin 2) 
       Real.sigmoid (lam * (θ 1 1 - w 1 1 * x 1))
 
 /-- Two-gene positive-weight product-of-logistics ODE right-hand side. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def weightedProdTwoVecField (κ γ : Fin 2 → ℝ) (lam : ℝ)
     (w θ : Matrix (Fin 2) (Fin 2) ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   fun i ↦ κ i * weightedProdTwoReg lam w θ x i - γ i * x i
@@ -322,6 +326,7 @@ lemma weightedProdTwoVecField_def (κ γ : Fin 2 → ℝ) (lam : ℝ)
 
 /-- Rescaled unit-weight product-of-logistics factor output with per-interaction steepness
 `λ̃_{ij} = λ w_{ij}` and rescaled threshold `θ̃_{ij} = θ_{ij} / w_{ij}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rescaledTwoReg (lamTilde θTilde : Matrix (Fin 2) (Fin 2) ℝ)
     (x : Fin 2 → ℝ) : Fin 2 → ℝ
   | 0 => logisticAct (x 0) (θTilde 0 0) (lamTilde 0 0) *
@@ -330,6 +335,7 @@ noncomputable def rescaledTwoReg (lamTilde θTilde : Matrix (Fin 2) (Fin 2) ℝ)
       logisticRep (x 1) (θTilde 1 1) (lamTilde 1 1)
 
 /-- Rescaled unit-weight two-gene product-of-logistics ODE right-hand side. -/
+@[nolint defsWithUnderscore]
 noncomputable def rescaledTwoVecField (κ γ : Fin 2 → ℝ)
     (lamTilde θTilde : Matrix (Fin 2) (Fin 2) ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   fun i ↦ κ i * rescaledTwoReg lamTilde θTilde x i - γ i * x i
@@ -375,6 +381,7 @@ theorem weightedProdTwoTrajectory_eq_rescaled (κ γ : Fin 2 → ℝ) (lam : ℝ
 
 /-- General `n`-gene positive-weight product-of-logistics regulatory function with activator set
 `𝒜`, repressor set `ℛ`, positive weights `w_{ij} > 0`, and raw thresholds `θ_{ij}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedProdMultiReg {n : ℕ} (𝒜 ℛ : Finset (Fin n)) (lam : ℝ)
     (w θ : Fin n → ℝ) (x : Fin n → ℝ) : ℝ :=
   (∏ j ∈ 𝒜, Real.sigmoid (lam * (w j * x j - θ j))) *

@@ -36,9 +36,9 @@ torsion-free abelian groups:
    instantiations of Lemma 4.1 (`isHomological_tfAb`), Theorem 4.4
    (`torsionRadical_factorization_of_complete_wellPowered`), and Theorem 4.9
    (`torsionRadical_factorization_of_isIdempotent`).
-2. A concrete erratum counterexample in torsion-free abelian groups
+2. A concrete counterexample in torsion-free abelian groups
    `TfAb := torsionRadical.TorsionFree` disproving the literal normality clause of Theorem 3.1
-   (, line 281): the subgroups `ℤ(1, 0)` and `ℤ(1, 2)` of `ℤ × ℤ` are disjoint
+   (`Factorization_system.tex:281`): the subgroups `ℤ(1, 0)` and `ℤ(1, 2)` of `ℤ × ℤ` are disjoint
    normal subobjects in the homological category `TfAb`, yet the unique induced monomorphism
    `t : ℤ × ℤ ⟶ ℤ × ℤ`, `(a, b) ↦ (a + b, 2b)`, is not a normal monomorphism in `TfAb`.
 
@@ -52,7 +52,7 @@ torsion-free abelian groups:
 - `Papers.arxiv_2607_23105.torsionRadical_factorization_of_complete_wellPowered`
 - `Papers.arxiv_2607_23105.torsionRadical_factorization_of_isIdempotent`
 - `Papers.arxiv_2607_23105.TfAb`, `Papers.arxiv_2607_23105.isHomological_tfAb`
-- `Papers.arxiv_2607_23105.Z_obj`, `Papers.arxiv_2607_23105.Z2_obj`,
+- `Papers.arxiv_2607_23105.zObj`, `Papers.arxiv_2607_23105.z2Obj`,
   `Papers.arxiv_2607_23105.m₁`, `Papers.arxiv_2607_23105.m₂`
 - `Papers.arxiv_2607_23105.isNormalMono_m₁`, `Papers.arxiv_2607_23105.isNormalMono_m₂`,
   `Papers.arxiv_2607_23105.isZero_pullback_m₁_m₂`
@@ -63,11 +63,11 @@ torsion-free abelian groups:
 - `Papers.arxiv_2607_23105.not_forall_isNormalMono_prod_desc_in_homological_category`
 
 ## Source correspondence
-- `Factorization_system.tex` Section 3: Theorem 3.1 (, lines 275--282)
+- `Factorization_system.tex` Section 3: Theorem 3.1 (lines 275--282)
 - `Factorization_system.tex` Section 4: Lemma 4.1, Theorem 4.4, Theorem 4.9
 
 ## Formalization Notes
-- Theorem 3.1 (, `Factorization_system.tex`, line 281): disproved in its literal
+- Theorem 3.1 (`Factorization_system.tex:281`): disproved in its literal
   normality clause via `TfAb`, `m₁(a) = (a, 0)`, `m₂(b) = (b, 2b)`.
 -/
 
@@ -157,6 +157,7 @@ private lemma isZero_torsionFunctor_of_isCokernel {A Q : AddCommGrpCat.{0}} {q :
 /-- The classical torsion radical `(T, μ)` on the abelian (hence homological) category
 `AddCommGrpCat.{0}`, sending an abelian group `A` to its torsion subgroup `AddCommGroup.torsion A`
 with the canonical inclusion `μ_A : AddCommGroup.torsion A ↪ A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def torsionRadical :
     HomologicalRadical AddCommGrpCat.{0} (isHomological_of_abelian AddCommGrpCat.{0}) where
   R := torsionFunctor
@@ -278,6 +279,7 @@ end TorsionRadical
 section Theorem31Counterexample
 
 /-- The full subcategory `TfAb` of torsion-free abelian groups. -/
+@[nolint defsWithUnderscore]
 abbrev TfAb : Type 1 := torsionRadical.TorsionFree
 
 /-- By Lemma 4.1, the category `TfAb` of torsion-free abelian groups is a
@@ -286,10 +288,12 @@ theorem isHomological_tfAb : IsHomological TfAb :=
   isHomological_torsionFree torsionRadical
 
 /-- The object `ℤ` in `TfAb`. -/
-abbrev Z_obj : TfAb := ⟨AddCommGrpCat.of ℤ, torsionFree_int⟩
+@[nolint defsWithUnderscore]
+abbrev zObj : TfAb := ⟨AddCommGrpCat.of ℤ, torsionFree_int⟩
 
 /-- The object `ℤ × ℤ` in `TfAb`. -/
-abbrev Z2_obj : TfAb := ⟨AddCommGrpCat.of (ℤ × ℤ), torsionFree_int_prod_int⟩
+@[nolint defsWithUnderscore]
+abbrev z2Obj : TfAb := ⟨AddCommGrpCat.of (ℤ × ℤ), torsionFree_int_prod_int⟩
 
 private def m₁Hom : ℤ →+ ℤ × ℤ where
   toFun a := (a, 0)
@@ -327,20 +331,22 @@ private def uHom : ℤ →+ ℤ × ℤ where
   map_add' _ _ := by ext <;> simp
 
 /-- The normal inclusion `m₁ : ℤ ⟶ ℤ × ℤ`, `a ↦ (a, 0)` in `TfAb`. -/
-def m₁ : Z_obj ⟶ Z2_obj := ObjectProperty.homMk (AddCommGrpCat.ofHom m₁Hom)
+@[nolint defsWithUnderscore]
+def m₁ : zObj ⟶ z2Obj := ObjectProperty.homMk (AddCommGrpCat.ofHom m₁Hom)
 
 /-- The normal inclusion `m₂ : ℤ ⟶ ℤ × ℤ`, `b ↦ (b, 2b)` in `TfAb`. -/
-def m₂ : Z_obj ⟶ Z2_obj := ObjectProperty.homMk (AddCommGrpCat.ofHom m₂Hom)
+@[nolint defsWithUnderscore]
+def m₂ : zObj ⟶ z2Obj := ObjectProperty.homMk (AddCommGrpCat.ofHom m₂Hom)
 
-private def fstTf : Z2_obj ⟶ Z_obj := ObjectProperty.homMk (AddCommGrpCat.ofHom fstHom)
+private def fstTf : z2Obj ⟶ zObj := ObjectProperty.homMk (AddCommGrpCat.ofHom fstHom)
 
-private def sndTf : Z2_obj ⟶ Z_obj := ObjectProperty.homMk (AddCommGrpCat.ofHom sndHom)
+private def sndTf : z2Obj ⟶ zObj := ObjectProperty.homMk (AddCommGrpCat.ofHom sndHom)
 
-private def q₂Tf : Z2_obj ⟶ Z_obj := ObjectProperty.homMk (AddCommGrpCat.ofHom q₂Hom)
+private def q₂Tf : z2Obj ⟶ zObj := ObjectProperty.homMk (AddCommGrpCat.ofHom q₂Hom)
 
-private def t₀Tf : Z2_obj ⟶ Z2_obj := ObjectProperty.homMk (AddCommGrpCat.ofHom t₀Hom)
+private def t₀Tf : z2Obj ⟶ z2Obj := ObjectProperty.homMk (AddCommGrpCat.ofHom t₀Hom)
 
-private def uTf : Z_obj ⟶ Z2_obj := ObjectProperty.homMk (AddCommGrpCat.ofHom uHom)
+private def uTf : zObj ⟶ z2Obj := ObjectProperty.homMk (AddCommGrpCat.ofHom uHom)
 
 private lemma m₁_comp_sndTf : m₁ ≫ sndTf = 0 := by
   apply ObjectProperty.hom_ext
@@ -357,7 +363,7 @@ private lemma m₂_comp_q₂Tf : m₂ ≫ q₂Tf = 0 := by
 /-- The inclusion `m₁ : ℤ ⟶ ℤ × ℤ`, `a ↦ (a, 0)`, is a normal monomorphism in `TfAb`, being the
 kernel of the second projection `(x, y) ↦ y`. -/
 theorem isNormalMono_m₁ : IsNormalMono m₁ := by
-  refine ⟨{ Z := Z_obj, g := sndTf, w := m₁_comp_sndTf, isLimit := ?_ }⟩
+  refine ⟨{ Z := zObj, g := sndTf, w := m₁_comp_sndTf, isLimit := ?_ }⟩
   refine KernelFork.IsLimit.ofι _ _
     (fun {W} k _ ↦ ObjectProperty.homMk (AddCommGrpCat.ofHom (fstHom.comp k.hom.hom)))
     (fun {W} k hk ↦ ?_)
@@ -366,18 +372,18 @@ theorem isNormalMono_m₁ : IsNormalMono m₁ := by
     apply AddCommGrpCat.ext
     intro w
     have hw : (k.hom w).2 = 0 := by
-      have h := congrArg (fun f : W ⟶ Z_obj ↦ f.hom w) hk
+      have h := congrArg (fun f : W ⟶ zObj ↦ f.hom w) hk
       exact h
     exact Prod.ext rfl hw.symm
   · apply ObjectProperty.hom_ext
     apply AddCommGrpCat.ext
     intro w
-    exact congrArg (fun f : W ⟶ Z2_obj ↦ (f.hom w).1) hv
+    exact congrArg (fun f : W ⟶ z2Obj ↦ (f.hom w).1) hv
 
 /-- The inclusion `m₂ : ℤ ⟶ ℤ × ℤ`, `b ↦ (b, 2b)`, is a normal monomorphism in `TfAb`, being the
 kernel of `(x, y) ↦ 2x - y`. -/
 theorem isNormalMono_m₂ : IsNormalMono m₂ := by
-  refine ⟨{ Z := Z_obj, g := q₂Tf, w := m₂_comp_q₂Tf, isLimit := ?_ }⟩
+  refine ⟨{ Z := zObj, g := q₂Tf, w := m₂_comp_q₂Tf, isLimit := ?_ }⟩
   refine KernelFork.IsLimit.ofι _ _
     (fun {W} k _ ↦ ObjectProperty.homMk (AddCommGrpCat.ofHom (fstHom.comp k.hom.hom)))
     (fun {W} k hk ↦ ?_)
@@ -386,7 +392,7 @@ theorem isNormalMono_m₂ : IsNormalMono m₂ := by
     apply AddCommGrpCat.ext
     intro w
     have hw : 2 * (k.hom w).1 - (k.hom w).2 = 0 := by
-      have h := congrArg (fun f : W ⟶ Z_obj ↦ f.hom w) hk
+      have h := congrArg (fun f : W ⟶ zObj ↦ f.hom w) hk
       exact h
     refine Prod.ext rfl ?_
     change 2 * (k.hom w).1 = (k.hom w).2
@@ -394,7 +400,7 @@ theorem isNormalMono_m₂ : IsNormalMono m₂ := by
   · apply ObjectProperty.hom_ext
     apply AddCommGrpCat.ext
     intro w
-    exact congrArg (fun f : W ⟶ Z2_obj ↦ (f.hom w).1) hv
+    exact congrArg (fun f : W ⟶ z2Obj ↦ (f.hom w).1) hv
 
 /-- The pullback intersection of `m₁` and `m₂` in `TfAb` is a zero object. -/
 theorem isZero_pullback_m₁_m₂ (hlim : HasFiniteLimits TfAb) :
@@ -407,7 +413,7 @@ theorem isZero_pullback_m₁_m₂ (hlim : HasFiniteLimits TfAb) :
     intro w
     let x : ℤ := (pullback.fst m₁ m₂).hom w
     let y : ℤ := (pullback.snd m₁ m₂).hom w
-    have hcond := congrArg (fun f : pullback m₁ m₂ ⟶ Z2_obj ↦ f.hom w)
+    have hcond := congrArg (fun f : pullback m₁ m₂ ⟶ z2Obj ↦ f.hom w)
       (pullback.condition (f := m₁) (g := m₂))
     have h1 : x = y := congrArg Prod.fst hcond
     have h2 : (0 : ℤ) = 2 * y := congrArg Prod.snd hcond
@@ -418,7 +424,7 @@ theorem isZero_pullback_m₁_m₂ (hlim : HasFiniteLimits TfAb) :
     apply AddCommGrpCat.ext
     intro w
     let y : ℤ := (pullback.snd m₁ m₂).hom w
-    have hcond := congrArg (fun f : pullback m₁ m₂ ⟶ Z2_obj ↦ f.hom w)
+    have hcond := congrArg (fun f : pullback m₁ m₂ ⟶ z2Obj ↦ f.hom w)
       (pullback.condition (f := m₁) (g := m₂))
     have h2 : (0 : ℤ) = 2 * y := congrArg Prod.snd hcond
     change y = 0
@@ -437,88 +443,89 @@ private def isLimit_Z2_binaryFan :
       apply ObjectProperty.hom_ext
       apply AddCommGrpCat.ext
       intro w
-      have h1 := congrArg (fun k : _ ⟶ Z_obj ↦ k.hom w) hm₁
-      have h2 := congrArg (fun k : _ ⟶ Z_obj ↦ k.hom w) hm₂
+      have h1 := congrArg (fun k : _ ⟶ zObj ↦ k.hom w) hm₁
+      have h2 := congrArg (fun k : _ ⟶ zObj ↦ k.hom w) hm₂
       exact Prod.ext h1 h2)
 
 private noncomputable def prodIsoZ2 (hlim : HasFiniteLimits TfAb) :
     let _ := hlim
-    Z_obj ⨯ Z_obj ≅ Z2_obj :=
+    zObj ⨯ zObj ≅ z2Obj :=
   let _ := hlim
-  IsLimit.conePointUniqueUpToIso (prodIsProd Z_obj Z_obj) isLimit_Z2_binaryFan
+  IsLimit.conePointUniqueUpToIso (prodIsProd zObj zObj) isLimit_Z2_binaryFan
 
 private lemma prodIsoZ2_hom_comp_fst (hlim : HasFiniteLimits TfAb) :
     let _ := hlim
     (prodIsoZ2 hlim).hom ≫ fstTf = prod.fst :=
   let _ := hlim
-  IsLimit.conePointUniqueUpToIso_hom_comp (prodIsProd Z_obj Z_obj) isLimit_Z2_binaryFan
+  IsLimit.conePointUniqueUpToIso_hom_comp (prodIsProd zObj zObj) isLimit_Z2_binaryFan
     ⟨WalkingPair.left⟩
 
 private lemma prodIsoZ2_hom_comp_snd (hlim : HasFiniteLimits TfAb) :
     let _ := hlim
     (prodIsoZ2 hlim).hom ≫ sndTf = prod.snd :=
   let _ := hlim
-  IsLimit.conePointUniqueUpToIso_hom_comp (prodIsProd Z_obj Z_obj) isLimit_Z2_binaryFan
+  IsLimit.conePointUniqueUpToIso_hom_comp (prodIsProd zObj zObj) isLimit_Z2_binaryFan
     ⟨WalkingPair.right⟩
 
-/-- The induced morphism `t : Z_obj ⨯ Z_obj ⟶ Z2_obj` sending `(a, b) ↦ (a + b, 2b)` in `TfAb`. -/
+/-- The induced morphism `t : zObj ⨯ zObj ⟶ z2Obj` sending `(a, b) ↦ (a + b, 2b)` in `TfAb`. -/
+@[nolint defsWithUnderscore]
 noncomputable def prodDescCounterexample (hlim : HasFiniteLimits TfAb) :
     let _ := hlim
-    Z_obj ⨯ Z_obj ⟶ Z2_obj :=
+    zObj ⨯ zObj ⟶ z2Obj :=
   let _ := hlim
   (prodIsoZ2 hlim).hom ≫ t₀Tf
 
 theorem leftIncl_comp_prodDescCounterexample (hlim : HasFiniteLimits TfAb) :
     let _ := hlim
-    leftIncl Z_obj Z_obj ≫ prodDescCounterexample hlim = m₁ := by
+    leftIncl zObj zObj ≫ prodDescCounterexample hlim = m₁ := by
   have := hlim
-  have h1 : (leftIncl Z_obj Z_obj ≫ (prodIsoZ2 hlim).hom) ≫ fstTf = 𝟙 Z_obj := by
+  have h1 : (leftIncl zObj zObj ≫ (prodIsoZ2 hlim).hom) ≫ fstTf = 𝟙 zObj := by
     rw [Category.assoc, prodIsoZ2_hom_comp_fst hlim, leftIncl_fst]
-  have h2 : (leftIncl Z_obj Z_obj ≫ (prodIsoZ2 hlim).hom) ≫ sndTf = 0 := by
+  have h2 : (leftIncl zObj zObj ≫ (prodIsoZ2 hlim).hom) ≫ sndTf = 0 := by
     rw [Category.assoc, prodIsoZ2_hom_comp_snd hlim, leftIncl_snd]
   apply ObjectProperty.hom_ext
   apply AddCommGrpCat.ext
   intro a
-  have ha1 : ((leftIncl Z_obj Z_obj ≫ (prodIsoZ2 hlim).hom).hom a).1 = a :=
-    congrArg (fun k : Z_obj ⟶ Z_obj ↦ k.hom a) h1
-  have ha2 : ((leftIncl Z_obj Z_obj ≫ (prodIsoZ2 hlim).hom).hom a).2 = 0 :=
-    congrArg (fun k : Z_obj ⟶ Z_obj ↦ k.hom a) h2
-  have hval : (leftIncl Z_obj Z_obj ≫ prodDescCounterexample hlim).hom a =
-      t₀Hom ((leftIncl Z_obj Z_obj ≫ (prodIsoZ2 hlim).hom).hom a) := rfl
+  have ha1 : ((leftIncl zObj zObj ≫ (prodIsoZ2 hlim).hom).hom a).1 = a :=
+    congrArg (fun k : zObj ⟶ zObj ↦ k.hom a) h1
+  have ha2 : ((leftIncl zObj zObj ≫ (prodIsoZ2 hlim).hom).hom a).2 = 0 :=
+    congrArg (fun k : zObj ⟶ zObj ↦ k.hom a) h2
+  have hval : (leftIncl zObj zObj ≫ prodDescCounterexample hlim).hom a =
+      t₀Hom ((leftIncl zObj zObj ≫ (prodIsoZ2 hlim).hom).hom a) := rfl
   rw [hval]
   ext
-  · change ((leftIncl Z_obj Z_obj ≫ (prodIsoZ2 hlim).hom).hom a).1 +
-        ((leftIncl Z_obj Z_obj ≫ (prodIsoZ2 hlim).hom).hom a).2 = a
+  · change ((leftIncl zObj zObj ≫ (prodIsoZ2 hlim).hom).hom a).1 +
+        ((leftIncl zObj zObj ≫ (prodIsoZ2 hlim).hom).hom a).2 = a
     rw [ha1, ha2, add_zero]
-  · change 2 * ((leftIncl Z_obj Z_obj ≫ (prodIsoZ2 hlim).hom).hom a).2 = 0
+  · change 2 * ((leftIncl zObj zObj ≫ (prodIsoZ2 hlim).hom).hom a).2 = 0
     rw [ha2, mul_zero]
 
 theorem rightIncl_comp_prodDescCounterexample (hlim : HasFiniteLimits TfAb) :
     let _ := hlim
-    rightIncl Z_obj Z_obj ≫ prodDescCounterexample hlim = m₂ := by
+    rightIncl zObj zObj ≫ prodDescCounterexample hlim = m₂ := by
   have := hlim
-  have h1 : (rightIncl Z_obj Z_obj ≫ (prodIsoZ2 hlim).hom) ≫ fstTf = 0 := by
+  have h1 : (rightIncl zObj zObj ≫ (prodIsoZ2 hlim).hom) ≫ fstTf = 0 := by
     rw [Category.assoc, prodIsoZ2_hom_comp_fst hlim, rightIncl_fst]
-  have h2 : (rightIncl Z_obj Z_obj ≫ (prodIsoZ2 hlim).hom) ≫ sndTf = 𝟙 Z_obj := by
+  have h2 : (rightIncl zObj zObj ≫ (prodIsoZ2 hlim).hom) ≫ sndTf = 𝟙 zObj := by
     rw [Category.assoc, prodIsoZ2_hom_comp_snd hlim, rightIncl_snd]
   apply ObjectProperty.hom_ext
   apply AddCommGrpCat.ext
   intro b
-  have hb1 : ((rightIncl Z_obj Z_obj ≫ (prodIsoZ2 hlim).hom).hom b).1 = 0 :=
-    congrArg (fun k : Z_obj ⟶ Z_obj ↦ k.hom b) h1
-  have hb2 : ((rightIncl Z_obj Z_obj ≫ (prodIsoZ2 hlim).hom).hom b).2 = b :=
-    congrArg (fun k : Z_obj ⟶ Z_obj ↦ k.hom b) h2
-  have hval : (rightIncl Z_obj Z_obj ≫ prodDescCounterexample hlim).hom b =
-      t₀Hom ((rightIncl Z_obj Z_obj ≫ (prodIsoZ2 hlim).hom).hom b) := rfl
+  have hb1 : ((rightIncl zObj zObj ≫ (prodIsoZ2 hlim).hom).hom b).1 = 0 :=
+    congrArg (fun k : zObj ⟶ zObj ↦ k.hom b) h1
+  have hb2 : ((rightIncl zObj zObj ≫ (prodIsoZ2 hlim).hom).hom b).2 = b :=
+    congrArg (fun k : zObj ⟶ zObj ↦ k.hom b) h2
+  have hval : (rightIncl zObj zObj ≫ prodDescCounterexample hlim).hom b =
+      t₀Hom ((rightIncl zObj zObj ≫ (prodIsoZ2 hlim).hom).hom b) := rfl
   rw [hval]
   ext
-  · change ((rightIncl Z_obj Z_obj ≫ (prodIsoZ2 hlim).hom).hom b).1 +
-        ((rightIncl Z_obj Z_obj ≫ (prodIsoZ2 hlim).hom).hom b).2 = b
+  · change ((rightIncl zObj zObj ≫ (prodIsoZ2 hlim).hom).hom b).1 +
+        ((rightIncl zObj zObj ≫ (prodIsoZ2 hlim).hom).hom b).2 = b
     rw [hb1, hb2, zero_add]
-  · change 2 * ((rightIncl Z_obj Z_obj ≫ (prodIsoZ2 hlim).hom).hom b).2 = 2 * b
+  · change 2 * ((rightIncl zObj zObj ≫ (prodIsoZ2 hlim).hom).hom b).2 = 2 * b
     rw [hb2]
 
-/-- The induced morphism `prodDescCounterexample : Z_obj ⨯ Z_obj ⟶ Z2_obj` is NOT a normal
+/-- The induced morphism `prodDescCounterexample : zObj ⨯ zObj ⟶ z2Obj` is NOT a normal
 monomorphism in `TfAb`, refuting the literal normality assertion in Theorem 3.1.
 -/
 theorem not_isNormalMono_prodDescCounterexample (hlim : HasFiniteLimits TfAb) :
@@ -532,9 +539,9 @@ theorem not_isNormalMono_prodDescCounterexample (hlim : HasFiniteLimits TfAb) :
   have hm₂g : m₂ ≫ nm.g = 0 := by
     rw [← rightIncl_comp_prodDescCounterexample hlim, Category.assoc, nm.w, comp_zero]
   have hg10 : nm.g.hom (1, 0) = 0 :=
-    congrArg (fun f : Z_obj ⟶ nm.Z ↦ f.hom (1 : ℤ)) hm₁g
+    congrArg (fun f : zObj ⟶ nm.Z ↦ f.hom (1 : ℤ)) hm₁g
   have hg12 : nm.g.hom (1, 2) = 0 :=
-    congrArg (fun f : Z_obj ⟶ nm.Z ↦ f.hom (1 : ℤ)) hm₂g
+    congrArg (fun f : zObj ⟶ nm.Z ↦ f.hom (1 : ℤ)) hm₂g
   have h2g01 : (2 : ℕ) • nm.g.hom (0, 1) = 0 := by
     have hsub_eq : (2 : ℕ) • ((0 : ℤ), (1 : ℤ)) = (1, 2) - (1, 0) := by
       ext <;> decide
@@ -561,12 +568,12 @@ theorem not_isNormalMono_prodDescCounterexample (hlim : HasFiniteLimits TfAb) :
   obtain ⟨v, hv⟩ := KernelFork.IsLimit.lift' nm.isLimit uTf hug
   let p : ℤ × ℤ := (v ≫ (prodIsoZ2 hlim).hom).hom (1 : ℤ)
   have hp : t₀Hom p = (0, 1) :=
-    congrArg (fun f : Z_obj ⟶ Z2_obj ↦ f.hom (1 : ℤ)) hv
+    congrArg (fun f : zObj ⟶ z2Obj ↦ f.hom (1 : ℤ)) hv
   have h2p : 2 * p.2 = 1 := congrArg Prod.snd hp
   omega
 
-/-- **Disproof of the literal normality clause of Theorem 3.1 (,
-`Factorization_system.tex`, line 281)**: There exists a homological category `C` (namely `TfAb`,
+/-- **Disproof of the literal normality clause of Theorem 3.1
+(`Factorization_system.tex:281`)**: There exists a homological category `C` (namely `TfAb`,
 the category of torsion-free abelian groups) and two disjoint normal monomorphisms
 `m₁ : A₁ ⟶ X` and `m₂ : A₂ ⟶ X` (namely `a ↦ (a, 0)` and `b ↦ (b, 2b)` from `ℤ` into `ℤ × ℤ`)
 such that the unique induced morphism `t : A₁ ⨯ A₂ ⟶ X` satisfying `leftIncl ≫ t = m₁` and
@@ -586,21 +593,21 @@ theorem not_forall_isNormalMono_prod_desc_in_homological_category :
   let hlim : HasFiniteLimits TfAb := hC.hasFiniteLimits
   have := hlim
   have hzero : IsZero (pullback m₁ m₂) := isZero_pullback_m₁_m₂ hlim
-  have hl : leftIncl Z_obj Z_obj ≫ prodDescCounterexample hlim = m₁ :=
+  have hl : leftIncl zObj zObj ≫ prodDescCounterexample hlim = m₁ :=
     leftIncl_comp_prodDescCounterexample hlim
-  have hr : rightIncl Z_obj Z_obj ≫ prodDescCounterexample hlim = m₂ :=
+  have hr : rightIncl zObj zObj ≫ prodDescCounterexample hlim = m₂ :=
     rightIncl_comp_prodDescCounterexample hlim
   have hmono : Mono (prodDescCounterexample hlim) :=
     (mono_and_isLUB_of_prod_desc_of_disjoint_normalMonos hC isNormalMono_m₁ isNormalMono_m₂
       hzero hl hr).1
-  have huniq : ∀ t' : Z_obj ⨯ Z_obj ⟶ Z2_obj,
-      leftIncl Z_obj Z_obj ≫ t' = m₁ → rightIncl Z_obj Z_obj ≫ t' = m₂ →
+  have huniq : ∀ t' : zObj ⨯ zObj ⟶ z2Obj,
+      leftIncl zObj zObj ≫ t' = m₁ → rightIncl zObj zObj ≫ t' = m₂ →
       t' = prodDescCounterexample hlim := by
     obtain ⟨t₀, _, ht₀_uniq⟩ := existsUnique_prod_desc_of_disjoint_normalMonos hC m₁ m₂
       isNormalMono_m₁ isNormalMono_m₂ hzero
     intro t' hl' hr'
     exact (ht₀_uniq t' ⟨hl', hr'⟩).trans (ht₀_uniq (prodDescCounterexample hlim) ⟨hl, hr⟩).symm
-  refine ⟨TfAb, inferInstance, inferInstance, hC, Z_obj, Z_obj, Z2_obj, m₁, m₂,
+  refine ⟨TfAb, inferInstance, inferInstance, hC, zObj, zObj, z2Obj, m₁, m₂,
     isNormalMono_m₁, isNormalMono_m₂, hzero, ?_, prodDescCounterexample hlim, hl, hr, huniq,
     hmono, not_isNormalMono_prodDescCounterexample hlim⟩
   intro P p₁ p₂ hpb

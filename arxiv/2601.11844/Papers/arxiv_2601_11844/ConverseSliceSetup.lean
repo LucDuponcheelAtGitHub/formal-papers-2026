@@ -32,7 +32,7 @@ in `arXiv:2601.11844v1`:
 ## Source correspondence
 
 In `isit2026_ver7.tex` (`arXiv:2601.11844v1`):
-- Section V, Lemma 2 proof (`\eqref{eq:inc}`, `\eqref{eq:fano_Vr_full}`, `\eqref{eq:Vt_chain_ae}`).
+- Section V, Lemma 2 proof (Eq. (39), Eq. (41), and `isit2026_ver7.tex:889–891`).
 
 ## Formalization Notes
 
@@ -415,9 +415,7 @@ lemma subsysTxSig_eq_other {K r n : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx K r → �
     (a1 : SubsysA1 K r hK L σ) (a2 : SubsysA2 K r L σ)
     {t : Fin K} (ht : t ≠ σ ⟨0, by omega⟩) :
     subsysTxSig hK code σ a3H (a1, a2) t = subsysTxOther hK hL code σ a3H.1 a3H.2 a1 t := by
-  dsimp only [subsysTxSig, subsysTxOther]
-  congr 1
-  funext a
+  refine congrArg (fun f ↦ code.enc t f a3H.2) (funext fun a ↦ ?_)
   have hnot2 : a.1 ∉ SubsysP2 r σ := notMem_txSubIvaSet_of_tx_ne hK (a.2.symm ▸ ht)
   change subsysMsgInv hK L σ (a3H.1, (a1, a2)) a.1 = _
   by_cases h1 : a.1 ∈ SubsysP1 r hK σ

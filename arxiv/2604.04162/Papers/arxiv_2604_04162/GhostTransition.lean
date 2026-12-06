@@ -10,7 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2604_04162.GhostEulerMascheroni
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Papers.arxiv_2604_04162.GhostLaplace
 
 import Mathlib.Analysis.Complex.HasPrimitives
@@ -19,11 +19,12 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2604_04162.GhostEulerMascheroni
 
 /-!
 # Third Derivative at Zero and the Ghost Transition Theorem (`thm:ghost`)
 
-This module completes the proof of Theorem `thm:ghost` (Section 6, L1051–1103) of
+This module completes the proof of Theorem `thm:ghost` (Section 6, L1049–1101) of
 Fontinha–Buescu–Ramalho (`arXiv:2604.04162`):
 - `iteratedDeriv_three_ghostKernel_zero`: $f^{(3)}(0) = \gamma / 2$, proved by substituting
   $w = -\zeta^2$ via an entire primitive on disks and taking the limit $L \to +\infty$ to reduce to
@@ -31,14 +32,14 @@ Fontinha–Buescu–Ramalho (`arXiv:2604.04162`):
 - `iteratedDeriv_three_ghostKernel_zero_ne_zero`: $f^{(3)}(0) \neq 0$,
 - `measure_ghostRightFn_ne_ghostLeftFn_pos`: $f_r - f_l$ is nonzero on a set of positive Lebesgue
   measure,
-- `thm_ghost`: full existence theorem for the ghost transition (`\label{thm:ghost}`).
+- `thm_ghost`: full existence theorem for the ghost transition (Theorem 6.4).
 
 All theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
 - `Revised_Laplace_ghosts.tex`:
-  - Theorem `\label{thm:ghost}` (L1049–1101): `iteratedDeriv_three_ghostKernel_zero`,
+  - Theorem 6.4 (L1049–1101): `iteratedDeriv_three_ghostKernel_zero`,
     `iteratedDeriv_three_ghostKernel_zero_ne_zero`, `measure_ghostRightFn_ne_ghostLeftFn_pos`,
     `thm_ghost`.
 -/
@@ -607,7 +608,7 @@ theorem measure_ghostRightFn_ne_ghostLeftFn_pos :
     exact iteratedDeriv_three_ghostKernel_zero_ne_zero h3
   exact hopen.measure_pos volume hne
 
-/-- **Ghost Transition Theorem** (`thm:ghost`, L1051–1103): the entire function `ghostEntire`
+/-- **Ghost Transition Theorem** (`thm:ghost`, L1049–1101): the entire function `ghostEntire`
 defines an absolutely continuous ghost transition `(ghostLeftFn, ghostRightFn)` over $\mathbb{C}$
 with separatrix $\mathrm{Re}\,s = 0$, together with the induced cumulative ghost transition,
 everywhere difference `ghostRightFn t - ghostLeftFn t = ghostKernel t`, and real-analytic

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -37,17 +37,17 @@ tree-expansion identities for $\check{x}^k$ and $\check{z}^k$.
   $\Gamma(T)$, $\check{x}(T)$, edge multiplicity $\phi(T)_{jl}$, merged graph
   $\boldsymbol{G}(T_1, \ldots, T_b)$, and variance support sets $\mathcal{K}, \mathcal{K}_i$.
 - `Papers.arxiv_2604_25535.cxIter_eq_sum_checkTrees`, `czIter_eq_sum_nbtTrees`: exact tree
-  expansions of $\check{x}^k_i$ and $\check{z}^k_i$ (`article.tex`, lines 1635--1639).
+  expansions of $\check{x}^k_i$ and $\check{z}^k_i$ (`arxiv.tex`, lines 1715--1720).
 - `Papers.arxiv_2604_25535.HasBacktrackingPath3`, `HasBacktrackingStar`,
   `exists_edgeMult_ge_three_of_backtracking`: backtracking path/star structures and edge
-  multiplicity $\ge 3$ (`article.tex`, lines 1739--1754, 1767--1770).
+  multiplicity $\ge 3$ (`arxiv.tex`, lines 1848--1864, 1877--1880).
 
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`, Section 2.2:
-  - Planted tree formalism and expansions (`article.tex`, lines 1597--1662).
-  - Backtracking path/star structures (`article.tex`, lines 1739--1754, 1767--1770).
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`, Section 2.3:
+  - Planted tree formalism and expansions (`arxiv.tex`, lines 1673--1770).
+  - Backtracking path/star structures (`arxiv.tex`, lines 1848--1864, 1877--1880).
 
 ## Formalization Notes
 
@@ -104,14 +104,11 @@ noncomputable instance instFintypeSubtreeShape (d : ℕ) : ∀ h : ℕ, Fintype 
           left_inv := fun | ⟨_, _⟩ => rfl
           right_inv := fun | .node _ _ => rfl }
 
-@[expose] public section
-
 /-- Non-root vertices of the planted tree associated with `S : SubtreeShape d h`. -/
+@[expose]
 def SubtreeShape.NonRoot {d h : ℕ} : SubtreeShape d h → Type
   | .leaf _ => Unit
   | .node m ch => Option (Σ a : Fin m.1, (ch a).NonRoot)
-
-end
 
 instance instDecidableEqSubtreeNonRoot {d h : ℕ} :
     ∀ (S : SubtreeShape d h), DecidableEq S.NonRoot
@@ -131,8 +128,6 @@ noncomputable instance instFintypeSubtreeNonRoot {d h : ℕ} :
         instFintypeSubtreeNonRoot (ch a)
       inferInstanceAs (Fintype (Option (Σ a : Fin m.1, (ch a).NonRoot)))
 
-@[expose] public section
-
 /-- Unmarked planted tree shape of maximum degree `d` and depth bound `k` (`Empty` when `k = 0`,
 since every planted tree has root $\circ$ and its unique child at depth `1`). -/
 abbrev PlantedShape (d : ℕ) : ℕ → Type
@@ -143,8 +138,6 @@ abbrev PlantedShape (d : ℕ) : ℕ → Type
 abbrev PlantedShape.NonRoot {d : ℕ} : ∀ {k : ℕ}, PlantedShape d k → Type
   | 0, s => s.elim
   | _ + 1, S => SubtreeShape.NonRoot S
-
-end
 
 instance instDecidableEqPlantedShape (d : ℕ) : ∀ k : ℕ, DecidableEq (PlantedShape d k)
   | 0 => inferInstanceAs (DecidableEq Empty)
@@ -169,21 +162,22 @@ the planted root $\circ$. -/
 abbrev PlantedShape.Vertex {d k : ℕ} (S : PlantedShape d k) : Type :=
   Option S.NonRoot
 
-@[expose] public section
-
 /-- Unique child $u_1$ of the planted root $\circ$ for `S : SubtreeShape d h`. -/
+@[expose]
 def SubtreeShape.rootChild {d h : ℕ} : ∀ (S : SubtreeShape d h), S.NonRoot
   | .leaf _ => ()
   | .node _ _ => none
 
 /-- Embedding of vertices of the `a`-th sub-planted-tree into `SubtreeShape.node m ch`, mapping
 the sub-planted-tree's root `none` to `some none` ($u_1$). -/
+@[expose]
 def embedBranchVertex {d h : ℕ} {m : Fin (d + 1)} {ch : Fin m.1 → SubtreeShape d h}
     (a : Fin m.1) : Option (ch a).NonRoot → Option (SubtreeShape.node m ch).NonRoot
   | none => some none
   | some v => some (some ⟨a, v⟩)
 
 /-- Parent map $\pi : V(T) \setminus \{\circ\} \to V(T)$ on `SubtreeShape`. -/
+@[expose]
 def SubtreeShape.parent {d h : ℕ} :
     ∀ (S : SubtreeShape d h), S.NonRoot → Option S.NonRoot
   | .leaf _ => fun _ ↦ none
@@ -192,11 +186,13 @@ def SubtreeShape.parent {d h : ℕ} :
       | some ⟨a, u⟩ => embedBranchVertex a ((ch a).parent u)
 
 /-- Parent map $\pi : V(T) \setminus \{\circ\} \to V(T)$ oriented towards the root $\circ$. -/
+@[expose]
 def PlantedShape.parent {d : ℕ} : ∀ {k : ℕ} (S : PlantedShape d k), S.NonRoot → S.Vertex
   | 0, s => s.elim
   | _ + 1, S => SubtreeShape.parent S
 
 /-- Distance $|v|$ of a vertex $v \in V(T)$ from the planted root $\circ$ on `SubtreeShape`. -/
+@[expose]
 def SubtreeShape.depth {d h : ℕ} :
     ∀ (S : SubtreeShape d h), Option S.NonRoot → ℕ
   | .leaf _ => fun
@@ -208,11 +204,13 @@ def SubtreeShape.depth {d h : ℕ} :
       | some (some ⟨a, u⟩) => (ch a).depth (some u) + 1
 
 /-- Distance $|v|$ of a vertex $v \in V(T)$ from the planted root $\circ$. -/
+@[expose]
 def PlantedShape.depth {d : ℕ} : ∀ {k : ℕ} (S : PlantedShape d k), S.Vertex → ℕ
   | 0, s => s.elim
   | _ + 1, S => SubtreeShape.depth S
 
 /-- Child count $c(u) \in \{0, \ldots, d\}$ on `SubtreeShape`. -/
+@[expose]
 def SubtreeShape.childCount {d h : ℕ} : ∀ (S : SubtreeShape d h), S.NonRoot → ℕ
   | .leaf c => fun _ ↦ c.1
   | .node m ch => fun
@@ -220,12 +218,14 @@ def SubtreeShape.childCount {d h : ℕ} : ∀ (S : SubtreeShape d h), S.NonRoot 
       | some ⟨a, u⟩ => (ch a).childCount u
 
 /-- Child count $c(u) \in \{0, \ldots, d\}$ of a non-root vertex $u \in V(T) \setminus \{\circ\}$
-(`article.tex`, lines 1603--1608). -/
+(`arxiv.tex`, lines 1685--1690). -/
+@[expose]
 def PlantedShape.childCount {d : ℕ} : ∀ {k : ℕ} (S : PlantedShape d k), S.NonRoot → ℕ
   | 0, s => s.elim
   | _ + 1, S => SubtreeShape.childCount S
 
 /-- Boolean leaf predicate $u \in L(T)$ on `SubtreeShape`. -/
+@[expose]
 def SubtreeShape.isLeaf {d h : ℕ} : ∀ (S : SubtreeShape d h), S.NonRoot → Bool
   | .leaf _ => fun _ ↦ true
   | .node m ch => fun
@@ -233,12 +233,14 @@ def SubtreeShape.isLeaf {d h : ℕ} : ∀ (S : SubtreeShape d h), S.NonRoot → 
       | some ⟨a, u⟩ => (ch a).isLeaf u
 
 /-- Boolean leaf predicate $u \in L(T)$ on non-root vertices ($\circ \notin L(T)$). -/
+@[expose]
 def PlantedShape.isLeaf {d : ℕ} : ∀ {k : ℕ} (S : PlantedShape d k), S.NonRoot → Bool
   | 0, s => s.elim
   | _ + 1, S => SubtreeShape.isLeaf S
 
 /-- Root-to-vertex path $\circ = v_1 \leftarrow v_2 \leftarrow \cdots \leftarrow v_m = v$ on
 `SubtreeShape`. -/
+@[expose]
 def SubtreeShape.pathTo {d h : ℕ} :
     ∀ (S : SubtreeShape d h), Option S.NonRoot → List (Option S.NonRoot)
   | .leaf _ => fun
@@ -251,11 +253,10 @@ def SubtreeShape.pathTo {d h : ℕ} :
           none :: ((ch a).pathTo (some u)).map (embedBranchVertex a)
 
 /-- Root-to-vertex path $\circ = v_1 \leftarrow v_2 \leftarrow \cdots \leftarrow v_m = v$. -/
+@[expose]
 def PlantedShape.pathTo {d : ℕ} : ∀ {k : ℕ} (S : PlantedShape d k), S.Vertex → List S.Vertex
   | 0, s => s.elim
   | _ + 1, S => SubtreeShape.pathTo S
-
-end
 
 theorem SubtreeShape.rootChild_leaf {d : ℕ} (c : Fin (d + 1)) :
     (SubtreeShape.leaf c).rootChild = () := rfl
@@ -426,7 +427,7 @@ theorem PlantedTree.childLabel_ne_rootLabel {d h n : ℕ} (T : PlantedTree d (h 
         SubtreeShape.rootChild, SubtreeShape.parent] using hne none
 
 /-- Set $\overline{\mathcal{T}}^k_i$ of planted labeled trees of max degree `d`, depth at most `k`,
-and root label $\ell(\circ) = i$ (`article.tex`, lines 1609--1622). -/
+and root label $\ell(\circ) = i$ (`arxiv.tex`, lines 1691--1706). -/
 noncomputable def barTrees (d k n : ℕ) (i : Fin n) : Finset (PlantedTree d k n) :=
   Finset.univ.filter fun T ↦ T.rootLabel = i
 
@@ -435,7 +436,7 @@ theorem mem_barTrees {d k n : ℕ} {i : Fin n} {T : PlantedTree d k n} :
     T ∈ barTrees d k n i ↔ T.rootLabel = i := by simp [barTrees]
 
 /-- Non-backtracking condition on a sequence of labels: adjacent labels are distinct and every
-consecutive triple $(x, y, z)$ is pairwise distinct (`article.tex`, lines 1616--1618). -/
+consecutive triple $(x, y, z)$ is pairwise distinct (`arxiv.tex`, lines 1699--1700). -/
 def ListNoBacktrack {α : Type*} : List α → Prop
   | x :: y :: z :: rest => x ≠ y ∧ y ≠ z ∧ x ≠ z ∧ ListNoBacktrack (y :: z :: rest)
   | [x, y] => x ≠ y
@@ -453,33 +454,34 @@ private lemma nodup_imp_listNoBacktrack {α : Type*} :
         fun hxz ↦ hx (by simp [hxz]), nodup_imp_listNoBacktrack hyz⟩
 
 /-- A planted labeled tree is a non-backtracking tree (NBT) if along every root-to-node path,
-consecutive triples of labels are pairwise distinct (`article.tex`, lines 1614--1623). -/
+consecutive triples of labels are pairwise distinct (`arxiv.tex`, lines 1696--1706). -/
 def IsNBTTree {d k n : ℕ} (T : PlantedTree d k n) : Prop :=
   ∀ u : T.shape.NonRoot, ListNoBacktrack ((T.shape.pathTo (some u)).map T.label)
 
 theorem isNBTTree_iff {d k n : ℕ} (T : PlantedTree d k n) :
     IsNBTTree T ↔
-      ∀ u : T.shape.NonRoot, ListNoBacktrack ((T.shape.pathTo (some u)).map T.label) := Iff.rfl
+      ∀ u : T.shape.NonRoot, ListNoBacktrack ((T.shape.pathTo (some u)).map T.label) :=
+  by rfl
 
 /-- A planted labeled tree belongs to $\widecheck{\mathcal{T}}^k$ if no root-to-node path contains
-two identical labels (`article.tex`, lines 1610--1613). -/
+two identical labels (`arxiv.tex`, lines 1692--1695). -/
 def IsCheckTree {d k n : ℕ} (T : PlantedTree d k n) : Prop :=
   ∀ u : T.shape.NonRoot, ((T.shape.pathTo (some u)).map T.label).Nodup
 
 theorem isCheckTree_iff {d k n : ℕ} (T : PlantedTree d k n) :
     IsCheckTree T ↔ ∀ u : T.shape.NonRoot, ((T.shape.pathTo (some u)).map T.label).Nodup :=
-  Iff.rfl
+  by rfl
 
 theorem IsCheckTree.isNBTTree {d k n : ℕ} {T : PlantedTree d k n} (hT : IsCheckTree T) :
     IsNBTTree T := fun u ↦ nodup_imp_listNoBacktrack (hT u)
 
 /-- Set $\mathcal{T}^k_i \subseteq \overline{\mathcal{T}}^k_i$ of non-backtracking planted labeled
-trees rooted at `i` (`article.tex`, lines 1618--1623). -/
+trees rooted at `i` (`arxiv.tex`, lines 1701--1706). -/
 noncomputable def nbtTrees (d k n : ℕ) (i : Fin n) : Finset (PlantedTree d k n) := by
   classical exact (barTrees d k n i).filter IsNBTTree
 
 /-- Set $\widecheck{\mathcal{T}}^k_i \subseteq \mathcal{T}^k_i$ of path-self-avoiding planted
-labeled trees rooted at `i` (`article.tex`, lines 1610--1622). -/
+labeled trees rooted at `i` (`arxiv.tex`, lines 1692--1706). -/
 noncomputable def checkTrees (d k n : ℕ) (i : Fin n) : Finset (PlantedTree d k n) := by
   classical exact (barTrees d k n i).filter IsCheckTree
 
@@ -491,7 +493,7 @@ theorem mem_nbtTrees {d k n : ℕ} {i : Fin n} {T : PlantedTree d k n} :
 theorem mem_checkTrees {d k n : ℕ} {i : Fin n} {T : PlantedTree d k n} :
     T ∈ checkTrees d k n i ↔ T.rootLabel = i ∧ IsCheckTree T := by classical simp [checkTrees]
 
-/-- Inclusion $\widecheck{\mathcal{T}}^k_i \subseteq \mathcal{T}^k_i$ (`article.tex`, line 1622). -/
+/-- Inclusion $\widecheck{\mathcal{T}}^k_i \subseteq \mathcal{T}^k_i$ (`arxiv.tex`, line 1705). -/
 theorem checkTrees_subset_nbtTrees (d k n : ℕ) (i : Fin n) :
     checkTrees d k n i ⊆ nbtTrees d k n i := by
   intro T hT
@@ -507,7 +509,7 @@ theorem nbtTrees_subset_barTrees (d k n : ℕ) (i : Fin n) :
 merged graph $\boldsymbol{G}(T_1, \ldots, T_b)$ -/
 
 /-- Edge-product matrix weight $W(T) = \prod_{(u \to v) \in E(T)} W_{\ell(u) \ell(v)}$
-(`article.tex`, line 1627). -/
+(`arxiv.tex`, line 1710). -/
 noncomputable def treeWeightW {d k n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ)
     (T : PlantedTree d k n) : ℝ :=
   ∏ u : T.shape.NonRoot, W (T.label (some u)) (T.label (T.shape.parent u))
@@ -518,7 +520,7 @@ theorem treeWeightW_def {d k n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ)
       ∏ u : T.shape.NonRoot, W (T.label (some u)) (T.label (T.shape.parent u)) := by rfl
 
 /-- Polynomial coefficient product $\Gamma(T) = \prod_{(u \to v) \in E(T)} \alpha_{c(u)}$
-(`article.tex`, line 1628). -/
+(`arxiv.tex`, line 1711). -/
 noncomputable def treeGamma {d k n : ℕ} (f : Polynomial ℝ) (T : PlantedTree d k n) : ℝ :=
   ∏ u : T.shape.NonRoot, f.coeff (T.shape.childCount u)
 
@@ -526,7 +528,7 @@ theorem treeGamma_def {d k n : ℕ} (f : Polynomial ℝ) (T : PlantedTree d k n)
     treeGamma f T = ∏ u : T.shape.NonRoot, f.coeff (T.shape.childCount u) := by rfl
 
 /-- Leaf initialization product $\check{x}(T) = \prod_{v \in L(T)} (x^0_{\ell(v)})^{c(v)}$
-(`article.tex`, line 1629; specialized at `x₀ = 0` since $\check{x}^0 = 0$). -/
+(`arxiv.tex`, line 1712; specialized at `x₀ = 0` since $\check{x}^0 = 0$). -/
 noncomputable def treeCx {d k n : ℕ} (x₀ : Fin n → ℝ) (T : PlantedTree d k n) : ℝ :=
   ∏ u ∈ Finset.univ.filter (fun u : T.shape.NonRoot ↦ T.shape.isLeaf u = true),
     (x₀ (T.label (some u))) ^ (T.shape.childCount u)
@@ -538,7 +540,7 @@ theorem treeCx_def {d k n : ℕ} (x₀ : Fin n → ℝ) (T : PlantedTree d k n) 
 
 /-- Undirected edge multiplicity
 $\phi(T)_{jl} = |\{(u \to v) \in E(T) : \{\ell(u), \ell(v)\} = \{j, l\}\}|$
-(`article.tex`, lines 1650--1652). -/
+(`arxiv.tex`, lines 1758--1762). -/
 noncomputable def edgeMult {d k n : ℕ} (T : PlantedTree d k n) (j l : Fin n) : ℕ :=
   (Finset.univ.filter fun u : T.shape.NonRoot ↦
     s(T.label (some u), T.label (T.shape.parent u)) = s(j, l)).card
@@ -550,7 +552,8 @@ theorem edgeMult_def {d k n : ℕ} (T : PlantedTree d k n) (j l : Fin n) :
 
 theorem edgeMult_comm {d k n : ℕ} (T : PlantedTree d k n) (j l : Fin n) :
     edgeMult T j l = edgeMult T l j := by
-  simp only [edgeMult, Sym2.eq_swap]
+  rw [edgeMult_def T j l, edgeMult_def T l j]
+  simp only [Sym2.eq_swap]
 
 theorem edgeMult_self {d k n : ℕ} (T : PlantedTree d k n) (j : Fin n) :
     edgeMult T j j = 0 := by
@@ -575,7 +578,7 @@ theorem tupleEdgeMult_comm {d k n b : ℕ} (Ts : Fin b → PlantedTree d k n) (j
   Finset.sum_congr rfl fun m _ ↦ edgeMult_comm (Ts m) j l
 
 /-- Vertex set $V(\boldsymbol{G}(T_1, \ldots, T_b)) \subseteq [n]$ of the merged quotient graph
-obtained by identifying vertices with equal labels (`article.tex`, lines 1640--1647). -/
+obtained by identifying vertices with equal labels (`arxiv.tex`, lines 1749--1756). -/
 noncomputable def mergedVertices {d k n b : ℕ} (Ts : Fin b → PlantedTree d k n) :
     Finset (Fin n) :=
   Finset.univ.biUnion fun m : Fin b ↦ Finset.univ.image (Ts m).label
@@ -586,7 +589,7 @@ theorem mem_mergedVertices {d k n b : ℕ} {Ts : Fin b → PlantedTree d k n} {i
   simp [mergedVertices]
 
 /-- Unweighted undirected edge set $E(\boldsymbol{G}(T_1, \ldots, T_b))$ of unordered pairs
-$\{j, l\}$ with $\sum_{m=1}^b \phi(T_m)_{jl} > 0$ (`article.tex`, lines 1640--1647, 1728). -/
+$\{j, l\}$ with $\sum_{m=1}^b \phi(T_m)_{jl} > 0$ (`arxiv.tex`, lines 1749--1756, 1838). -/
 noncomputable def mergedEdges {d k n b : ℕ} (Ts : Fin b → PlantedTree d k n) :
     Finset (Sym2 (Fin n)) :=
   Finset.univ.filter fun e : Sym2 (Fin n) ↦
@@ -599,7 +602,7 @@ theorem mem_mergedEdges {d k n b : ℕ} {Ts : Fin b → PlantedTree d k n} {e : 
   simp [mergedEdges]
 
 /-- Variance-profile support edge set $\mathcal{K} = \{\{i, j\} \subset [n] : s_{ij} > 0\}$
-(`article.tex`, line 1656). -/
+(`arxiv.tex`, line 1765). -/
 noncomputable def supportEdges {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ) : Finset (Sym2 (Fin n)) := by
   classical
   exact Finset.univ.filter fun e : Sym2 (Fin n) ↦
@@ -612,7 +615,7 @@ theorem mem_supportEdges {n : ℕ} {S : Matrix (Fin n) (Fin n) ℝ} {e : Sym2 (F
   simp [supportEdges]
 
 /-- Variance-profile support section $\mathcal{K}_i = \{j \in [n] : s_{ij} > 0\}$
-(`article.tex`, line 1660). -/
+(`arxiv.tex`, line 1769). -/
 noncomputable def supportSection {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) :
     Finset (Fin n) := by
   classical
@@ -626,10 +629,9 @@ theorem mem_supportSection {n : ℕ} {S : Matrix (Fin n) (Fin n) ℝ} {i j : Fin
 
 /-! ### Branch constructors/destructors and recursive factorization -/
 
-@[expose] public section
-
 /-- Construct a depth-`1` planted labeled tree with root `i`, unique child `r ≠ i`, and maximal
 leaf count `c : Fin (d + 1)`. -/
+@[expose]
 def leafPlantedTree {d n : ℕ} (i r : Fin n) (hr : r ≠ i) (c : Fin (d + 1)) :
     PlantedTree d 1 n where
   shape := SubtreeShape.leaf c
@@ -653,6 +655,7 @@ theorem leafPlantedTree_childLabel {d n : ℕ} (i r : Fin n) (hr : r ≠ i) (c :
 /-- Construct a depth-`(h + 2)` planted labeled tree with root `i`, root-child `r ≠ i` of arity
 `m : Fin (d + 1)`, and sub-planted-trees `Ts : Fin m.1 → PlantedTree d (h + 1) n` all rooted at
 `r`. -/
+@[expose]
 def consPlantedTree {d h n : ℕ} (i r : Fin n) (hr : r ≠ i) (m : Fin (d + 1))
     (Ts : Fin m.1 → PlantedTree d (h + 1) n) (hroot : ∀ a : Fin m.1, (Ts a).rootLabel = r) :
     PlantedTree d (h + 2) n where
@@ -683,6 +686,7 @@ abbrev PlantedTree.rootArity {d h n : ℕ} (T : PlantedTree d (h + 2) n) : Fin (
   T.shape.arity
 
 /-- Helper extracting the `a`-th branch on `SubtreeShape d (h + 1)`. -/
+@[expose]
 def subtreeBranch {d h n : ℕ} :
     (S : SubtreeShape d (h + 1)) → (ℓ : Option S.NonRoot → Fin n) →
     (∀ u : S.NonRoot, ℓ (some u) ≠ ℓ (S.parent u)) →
@@ -697,11 +701,10 @@ def subtreeBranch {d h n : ℕ} :
 
 /-- Extract the `a`-th sub-planted-tree (rooted at `T.childLabel`) of `T : PlantedTree d (h + 2) n`.
 -/
+@[expose]
 def PlantedTree.branch {d h n : ℕ} (T : PlantedTree d (h + 2) n) :
     Fin T.rootArity.1 → PlantedTree d (h + 1) n :=
   subtreeBranch T.shape T.label T.edge_ne
-
-end
 
 @[simp]
 theorem PlantedTree.branch_label_apply {d h n : ℕ} (m : Fin (d + 1))
@@ -929,7 +932,7 @@ theorem treeCx_zero_branch_decomp {d h n : ℕ} (T : PlantedTree d (h + 2) n) :
   exact treeCx_zero_consPlantedTree T.rootLabel T.childLabel T.childLabel_ne_rootLabel
     T.rootArity T.branch (PlantedTree.branch_rootLabel T)
 
-/-! ### Exact tree expansions of $\check{x}^k$ and $\check{z}^k$ (`article.tex`, lines 1635--1639)
+/-! ### Exact tree expansions of $\check{x}^k$ and $\check{z}^k$ (`arxiv.tex`, lines 1715--1720)
 -/
 
 /-- Subset of `checkTrees d k n i` whose vertex labels all avoid the cavity set `A`. -/
@@ -1170,8 +1173,8 @@ private lemma sum_barTrees_partition {d h n : ℕ} (i : Fin n)
       ⟨T.rootArity, T.childLabel,
         ⟨(mem_barTrees.mp hroot) ▸ T.childLabel_ne_rootLabel, hch⟩, hroot, rfl, rfl, hbr⟩⟩
 
-/-- Tree expansion of $\check{x}^k_{(A), i}$ for an arbitrary cavity set `A` (`article.tex`,
-line 1638). -/
+/-- Tree expansion of $\check{x}^k_{(A), i}$ for an arbitrary cavity set `A` (`arxiv.tex`,
+line 1719). -/
 theorem cxIter_eq_sum_checkTreesAvoiding {d k n : ℕ} {f : Polynomial ℝ} (hf : f.natDegree ≤ d)
     {W : Matrix (Fin n) (Fin n) ℝ} (hW : W.IsSymm) (A : Finset (Fin n)) (i : Fin n) :
     cxIter f W k A i =
@@ -1325,7 +1328,7 @@ theorem cxIter_eq_sum_checkTreesAvoiding {d k n : ℕ} {f : Polynomial ℝ} (hf 
             refine Finset.sum_congr rfl fun Ts _ ↦ ?_
             rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib]; ring
 
-/-- **Tree expansion of $\check{x}^k_i$** (`article.tex`, line 1638):
+/-- **Tree expansion of $\check{x}^k_i$** (`arxiv.tex`, line 1719):
 $\check{x}^k_i = \sum_{T \in \widecheck{\mathcal{T}}^k_i} W(T) \Gamma(T) \check{x}(T)$. -/
 theorem cxIter_eq_sum_checkTrees {d k n : ℕ} {f : Polynomial ℝ} (hf : f.natDegree ≤ d)
     {W : Matrix (Fin n) (Fin n) ℝ} (hW : W.IsSymm) (i : Fin n) :
@@ -1449,7 +1452,7 @@ theorem czCavityIter_eq_sum_nbtTreesAvoiding {d k n : ℕ} {f : Polynomial ℝ} 
       rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib]
       ring
 
-/-- **Tree expansion of $\check{z}^k_i$** (`article.tex`, line 1636):
+/-- **Tree expansion of $\check{z}^k_i$** (`arxiv.tex`, line 1717):
 $\check{z}^k_i = \sum_{T \in \mathcal{T}^k_i} W(T) \Gamma(T) \check{x}(T)$. -/
 theorem czIter_eq_sum_nbtTrees {d k n : ℕ} {f : Polynomial ℝ} (hf : f.natDegree ≤ d)
     {W : Matrix (Fin n) (Fin n) ℝ} (hW : W.IsSymm) (hdiag : ∀ r : Fin n, W r r = 0)

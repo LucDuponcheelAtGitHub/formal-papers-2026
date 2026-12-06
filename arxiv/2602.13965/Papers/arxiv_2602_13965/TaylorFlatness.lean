@@ -64,7 +64,7 @@ axioms on `EuclideanSpace ℝ (Fin n)`.
 - Section 3 (lines 189–193): `taylorPoly`, `taylorPolyReduced`, `taylorPoly_eq_sum_single`.
 - Section 3 (lines 195–198): `hornNhd`, `mem_hornNhd_iff`.
 - Section 3 (lines 201–202): `flatPerturbSet`, `mem_flatPerturbSet_iff`.
-- Section 3, Lemma 3.1 (`\label{BD31}`, lines 205–215): `flatPerturbSet_bounds`,
+- Section 3, Lemma 3.1 (lines 205–215): `flatPerturbSet_bounds`,
   `flatPerturbSet_edist_bounds`.
 
 ## Formalization Notes
@@ -79,7 +79,7 @@ axioms on `EuclideanSpace ℝ (Fin n)`.
   totalized `Metric.infDist x ∅ = 0`.)
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Asymptotics Metric
 open scoped Topology NNReal ContDiff InnerProductSpace
@@ -237,6 +237,7 @@ private lemma iteratedFDeriv_fderiv_apply_at {E F : Type*} [NormedAddCommGroup E
 
 /-- The `r`-th Taylor polynomial of `f : ℝ^n → ℝ` at `z`,
 `T^r f(z)(x) = ∑ j ∈ Finset.range (r + 1), (j ! : ℝ)⁻¹ * iteratedFDeriv ℝ j f z (fun _ ↦ x - z)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def taylorPoly {n : ℕ} (r : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (z x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ j ∈ Finset.range (r + 1), (j.factorial : ℝ)⁻¹ * iteratedFDeriv ℝ j f z (fun _ ↦ x - z)
@@ -250,6 +251,7 @@ theorem taylorPoly_def {n : ℕ} (r : ℕ) (f : EuclideanSpace ℝ (Fin n) → �
 
 /-- The reduced (`j = 1 .. r`) homogeneous Taylor sum omitting the constant `j = 0` term:
 `∑ j ∈ Finset.Icc 1 r, (j ! : ℝ)⁻¹ * iteratedFDeriv ℝ j f z (fun _ ↦ x - z)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def taylorPolyReduced {n : ℕ} (r : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (z x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ j ∈ Finset.Icc 1 r, (j.factorial : ℝ)⁻¹ * iteratedFDeriv ℝ j f z (fun _ ↦ x - z)
@@ -910,6 +912,7 @@ theorem gradient_taylorPoly_isLittleO_remainder {n r : ℕ} (hr : 1 ≤ r)
 
 /-- The horn-neighbourhood `H_r^Σ(f, x̄; w̄) = {x ∈ ℝ^n | |f x - f x̄| ≤ w̄ · dist(x, Σ)^r}`
 relative to `Σ` of degree `r` and width `w̄`. -/
+@[expose, nolint defsWithUnderscore]
 def hornNhd {n : ℕ} («Σ» : Set (EuclideanSpace ℝ (Fin n))) (r : ℕ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (xBar : EuclideanSpace ℝ (Fin n)) (wBar : ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
@@ -944,6 +947,7 @@ theorem hornNhd_mono_width {n : ℕ} {«Σ» : Set (EuclideanSpace ℝ (Fin n))}
 
 /-- The set `F_r^Σ(x̄)` of functions `g : ℝ^n → ℝ` that are `C^r` on some open neighbourhood `U`
 of `x̄` and satisfy `T^r g(z) ≡ 0` for all `z ∈ Σ ∩ U`. -/
+@[expose, nolint defsWithUnderscore]
 def flatPerturbSet {n : ℕ} («Σ» : Set (EuclideanSpace ℝ (Fin n))) (r : ℕ)
     (xBar : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n) → ℝ) :=
   {g | ∃ U : Set (EuclideanSpace ℝ (Fin n)), IsOpen U ∧ xBar ∈ U ∧ ContDiffOn ℝ r g U ∧

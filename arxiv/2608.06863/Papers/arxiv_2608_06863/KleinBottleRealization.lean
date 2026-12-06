@@ -24,18 +24,20 @@ $(x, 0) \sim (x, 1)$ and $(0, y) \sim (1, 1 - y)$ with the polyhedron $|T|$ of `
 
 - `Papers.arxiv_2608_06863.kleinBottle8RealizationHomeomorph`: explicit homeomorphism
   `KleinBottleQuotient ≃ₜ AbstractSimplicialComplex.Realization kleinBottle8`.
+- `Papers.arxiv_2608_06863.isKleinBottleTriangulation_kleinBottle8`: proof that `kleinBottle8`
+  is a topological triangulation of `KleinBottleQuotient`.
 
 ## Source correspondence
 
-- Section 4 (, `TriangulationsV274.tex` lines 427–447):
-  `kleinBottle8RealizationHomeomorph`.
+- Section 4 (`TriangulationsV274.tex` lines 427–450):
+  `kleinBottle8RealizationHomeomorph` and `isKleinBottleTriangulation_kleinBottle8`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_06863
 
@@ -765,10 +767,10 @@ private lemma kbQuotToRealization_rightInverse_of (z : Realization kleinBottle8)
     rw [← hsupp_sum, Finset.sum_subset (Finset.subset_univ _) (fun v _ hv ↦ hk v hv), hsum_all]
   have hw_eq := kbBary_unique k (q.1, q.2) (z.1 (kbTriVert k 0)) (z.1 (kbTriVert k 1))
     (z.1 (kbTriVert k 2)) hsum3 rfl rfl
-  have hqk : q ∈ kbTriSet k :=
-    ⟨hw_eq.1 ▸ (kbRealization_nonneg_and_sum z _).1,
-     hw_eq.2.1 ▸ (kbRealization_nonneg_and_sum z _).1,
-     hw_eq.2.2 ▸ (kbRealization_nonneg_and_sum z _).1⟩
+  have hqk : q ∈ kbTriSet k := (mem_kbTriSet_iff k q).mpr
+    ⟨by rw [← kbBary_zero, ← hw_eq.1]; exact (kbRealization_nonneg_and_sum z _).1,
+     by rw [← kbBary_one, ← hw_eq.2.1]; exact (kbRealization_nonneg_and_sum z _).1,
+     by rw [← kbBary_two, ← hw_eq.2.2]; exact (kbRealization_nonneg_and_sum z _).1⟩
   rw [kbSquareToRealizationAux_eq_of_mem hqk]
   ext v
   simp only [kbTriVecRealization_val, kbTriVec_def, ← kbBary_zero, ← kbBary_one, ← kbBary_two,
@@ -809,12 +811,19 @@ namespace Papers.arxiv_2608_06863
 
 /-- Explicit homeomorphism $[0, 1]^2 / {\sim} \simeq |T|$ between the topological Klein bottle
 quotient and the geometric realization of `kleinBottle8` (`TriangulationsV274.tex` line 446). -/
+@[nolint defsWithUnderscore]
 noncomputable def kleinBottle8RealizationHomeomorph :
     KleinBottleQuotient ≃ₜ AbstractSimplicialComplex.Realization kleinBottle8 :=
   Continuous.homeoOfEquivCompactToT2
     (f := ⟨kbQuotToRealization, kbRealizationToQuotAux,
       kbQuotToRealization_leftInverse, kbQuotToRealization_rightInverse⟩)
     continuous_kbQuotToRealization
+
+/-- `kleinBottle8` is a topological Klein bottle triangulation (`Realization kleinBottle8 ≃ₜ
+KleinBottleQuotient`). -/
+theorem isKleinBottleTriangulation_kleinBottle8 :
+    IsKleinBottleTriangulation kleinBottle8 :=
+  isKleinBottleTriangulation_iff.mpr ⟨inferInstance, ⟨kleinBottle8RealizationHomeomorph.symm⟩⟩
 
 end Papers.arxiv_2608_06863
 

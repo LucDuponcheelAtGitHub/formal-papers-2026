@@ -12,13 +12,13 @@ module
 -/
 
 public import PaperLib.InformationTheory.QuantumEntropy.Gibbs
-public import TauCeti.Analysis.Matrix.EuclideanLin
 public import TauCeti.Probability.Distributions.Beta.Basic
 public import TauCeti.Probability.Distributions.Uniform.Sphere.Dirichlet
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
+import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
@@ -33,7 +33,7 @@ bound for arbitrary density matrices, repaired exponential bound `exp(q (q + 1) 
 `exp(q^2 / (2 (m - q)))` bound (see `README.md` and `Errata.lean`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open MeasureTheory Metric ProbabilityTheory Set TauCeti.Probability

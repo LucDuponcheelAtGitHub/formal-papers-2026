@@ -1,0 +1,13 @@
+✖ [6918/6930] Building Papers.arxiv_2605_23120.SymplecticCounting (6.2s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2605_23120/SymplecticCounting.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2605_23120/SymplecticCounting.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2605_23120/SymplecticCounting.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2605_23120/SymplecticCounting.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2605_23120/SymplecticCounting.setup.json --json
+error: Papers/arxiv_2605_23120/SymplecticCounting.lean:348:39: Invalid field `IsIsotropic`: The environment does not contain `LinearMap.IsIsotropic`, so it is not possible to project the field `IsIsotropic` from an expression
+  ω
+of type `W →ₗ[F] W →ₗ[F] F`
+error: Papers/arxiv_2605_23120/SymplecticCounting.lean:356:8: Unknown constant `LinearMap.BilinForm.isIsotropic_iff_forall`
+error: Papers/arxiv_2605_23120/SymplecticCounting.lean:428:33: Invalid field `IsIsotropic`: The environment does not contain `LinearMap.IsIsotropic`, so it is not possible to project the field `IsIsotropic` from an expression
+  ω
+of type `W →ₗ[F] W →ₗ[F] F`
+✔ [6928/6930] Built Papers.arxiv_2605_23120.Complexity (15s)
+Some required targets logged failures:
+- Papers.arxiv_2605_23120.SymplecticCounting
+error: build failed

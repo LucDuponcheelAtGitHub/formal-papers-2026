@@ -32,7 +32,7 @@ import TauCeti.Probability.Moments.ConvolutionPower
 /-!
 # Moment Transfer and All-Orders Integrability for Constant-Coefficient Lévy Generators
 
-Auxiliary analytical lemmas supporting Section 8.3b (`\label{thm:mainPosGenerators}`) of
+Auxiliary analytical lemmas supporting Section 8.3b (Theorem 115) of
 Philipp J. di Dio, *Linear Operators on Polynomials and $K$-Positivity Preserver -- A journey from
 analysis to algebra and back* (`arXiv:2602.10926v1`), proved under standard Lean axioms.
 
@@ -52,7 +52,7 @@ analysis to algebra and back* (`arXiv:2602.10926v1`), proved under standard Lean
 
 ## Source correspondence
 
-Supports Chapter 8 (`\label{ch:generatorsConstant}`), Section 8.3 (`\label{thm:mainPosGenerators}`,
+Supports Chapter 8, Section 8.3 (Theorem 115,
 lines 4406–4472) of `arXiv:2602.10926v1`.
 
 ## Formalization notes
@@ -277,6 +277,7 @@ theorem isLevyMeasure_map_toLp_of_integrable_abs_monomials {ν : Measure (Fin n 
   nlinarith [norm_nonneg (WithLp.toLp 2 x)]
 
 /-- Multi-indices in $\mathbb{N}_0^n$ of exact total degree $k$. -/
+@[nolint defsWithUnderscore]
 def multiIndexEq (n k : ℕ) : Finset (Fin n →₀ ℕ) :=
   (multiIndexLe n k).filter fun α ↦ multiDeg α = k
 

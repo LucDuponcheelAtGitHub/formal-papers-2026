@@ -26,10 +26,10 @@ import TauCeti.Geometry.Manifold.RegularValue.Level
 /-!
 # Three-Point Matching, Exact Algebraic Discrepancy, and Vanishing Set (§§4.1–4.2)
 
-Formalization of Sections 4.1–4.2 (`thm:three_point`, `thm:algebraic_identity`, `cor:ratio`,
-`cor:vanishing`) of Ismail Belgacem, *A Bias-Corrected Weighted Logistic Model for Gene Regulatory
-Networks: Functional Equivalence with the Product-of-Logistics and Comparison with Weighted-Sum
-Formulations* (`arXiv:2606.04709`).
+Formalization of Sections 4.1–4.2 (Theorem 2, Theorem 3, Corollary 2, Corollary 3,
+`journal_paper.tex:1245–1499`) of Ismail Belgacem, *A Bias-Corrected Weighted Logistic Model for
+Gene Regulatory Networks: Functional Equivalence with the Product-of-Logistics and Comparison with
+Weighted-Sum Formulations* (`arXiv:2606.04709`).
 
 ## Main declarations
 
@@ -43,44 +43,53 @@ Formulations* (`arXiv:2606.04709`).
   `RegulatoryNetwork.prodReg_div_bcwReg_at_criticalPoint`,
   `RegulatoryNetwork.tendsto_prodReg_div_bcwReg_of_tendsto_atTop`,
   `RegulatoryNetwork.tendsto_prodReg_div_bcwReg_of_tendsto_atBot`.
-- **Vanishing set and analytic submanifold (`cor:vanishing`)**: `discrepancyPhi`,
-  `discrepancyPhiVec`, `RegulatoryNetwork.prodReg_eq_bcwReg_iff_discrepancyPhi_eq_zero`,
+- **Vanishing set and analytic submanifold (Corollary 3, `journal_paper.tex:1445–1499`)**:
+  `discrepancyPhi`, `discrepancyPhiVec`,
+  `RegulatoryNetwork.prodReg_eq_bcwReg_iff_discrepancyPhi_eq_zero`,
   `discrepancyPhi_zero`, `discrepancyPhi_eq_zero_forall_iff`,
   `discrepancyPhi_pos_of_nonneg_ne_zero`, `discrepancyPhi_neg_of_nonpos_ne_zero`,
   `isRegularValue_discrepancyPhiVec_zero`, `isAnalyticSubmanifold_discrepancyPhiVec_zero`,
-  `discrepancyPhiVec_atTop_counterexample`, `discrepancyPhiVec_atBot_counterexample`.
+  `discrepancyPhiVec_atTop_counterexample`, `discrepancyPhiVec_atBot_counterexample`,
+  `discrepancyPhi_tendsto_atTop`, `discrepancyPhi_tendsto_atBot`,
+  `RegulatoryNetwork.tendsto_prodReg_sub_bcwReg_of_tendsto_atTop`,
+  `RegulatoryNetwork.tendsto_prodReg_sub_bcwReg_of_tendsto_atBot`.
 
 ## Source correspondence
 
 From `journal_paper.tex` (`arXiv:2606.04709`):
 
-- `\label{subsec:three_point}`, `\label{thm:three_point}`:
+- Section 4.1, Theorem 2 (`journal_paper.tex:1242–1264`):
   `RegulatoryNetwork.tendstoUniformlyOn_bcwReg_nhdsGT_zero`,
   `RegulatoryNetwork.tendsto_bcwReg_of_tendsto_atTop`,
   `RegulatoryNetwork.tendsto_bcwReg_of_tendsto_atBot`, `RegulatoryNetwork.thm_three_point`.
-- `\label{thm:algebraic_identity}`, `\label{eq:algebraic_identity}`: `properNonemptySubsets`,
+- Theorem 3, Eq. (27) (`journal_paper.tex:1351–1365`): `properNonemptySubsets`,
   `prodSigmoid_sub_bcw_eq`, `RegulatoryNetwork.prodReg_sub_bcwReg_eq`.
-- `\label{cor:ratio}`, `\label{eq:ratio_identity}`: `RegulatoryNetwork.prodReg_div_bcwReg_eq`,
+- Corollary 2, Eq. (28) (`journal_paper.tex:1403–1416`): `RegulatoryNetwork.prodReg_div_bcwReg_eq`,
   `RegulatoryNetwork.prodReg_div_bcwReg_at_criticalPoint`,
   `RegulatoryNetwork.tendsto_prodReg_div_bcwReg_of_tendsto_atTop`,
   `RegulatoryNetwork.tendsto_prodReg_div_bcwReg_of_tendsto_atBot`.
-- `\label{cor:vanishing}`, `\label{eq:Phi_zero}`: `discrepancyPhi`, `discrepancyPhiVec`,
+- Corollary 3, Eq. (29) (`journal_paper.tex:1445–1476`): `discrepancyPhi`, `discrepancyPhiVec`,
   `RegulatoryNetwork.prodReg_eq_bcwReg_iff_discrepancyPhi_eq_zero`,
   `discrepancyPhi_pos_of_nonneg_ne_zero`, `discrepancyPhi_neg_of_nonpos_ne_zero`,
   `isRegularValue_discrepancyPhiVec_zero`, `isAnalyticSubmanifold_discrepancyPhiVec_zero`,
-  `discrepancyPhiVec_atTop_counterexample`, `discrepancyPhiVec_atBot_counterexample`.
+  `discrepancyPhiVec_atTop_counterexample`, `discrepancyPhiVec_atBot_counterexample`,
+  `discrepancyPhi_tendsto_atTop`, `discrepancyPhi_tendsto_atBot`,
+  `RegulatoryNetwork.tendsto_prodReg_sub_bcwReg_of_tendsto_atTop`,
+  `RegulatoryNetwork.tendsto_prodReg_sub_bcwReg_of_tendsto_atBot`.
 
 ## Formalization Notes
 
-- In `\label{cor:vanishing}` items (ii)–(iii) (`arXiv:2606.04709`), the unnormalized sum
-  `\Phi_i(u) = \sum_{T \in \mathcal{T}_i} (e^{u_T} - 1)` does not tend to `0` when `m_i \ge 2`:
-  it diverges to `+\infty` under `u_j \to +\infty` and converges to `-(2^{m_i} - 2) < 0` under
-  `u_j \to -\infty`; it is the discrepancy `f_i^{prod} - f_i^{wgt,bc}` that tends to `0`. See
-  `discrepancyPhiVec_atTop_counterexample`, `discrepancyPhiVec_atBot_counterexample`, and
-  `RegulatoryNetwork.tendsto_bcwReg_of_tendsto_atTop`.
+- In Corollary 3 items (ii)–(iii) (`journal_paper.tex:1459–1463`, `arXiv:2606.04709`), the
+  unnormalized sum `Φ_i(u) = ∑_{T ∈ 𝒯_i} (e^{u_T} - 1)` does not tend to `0` when `m_i ≥ 2`:
+  it diverges to `+∞` under `u_j → +∞` and converges to `-(2^{m_i} - 2) < 0` under
+  `u_j → -∞`; it is the regulatory discrepancy `f_i^{prod} - f_i^{wgt,bc}` that tends to `0`. See
+  `discrepancyPhiVec_atTop_counterexample`, `discrepancyPhiVec_atBot_counterexample`,
+  `discrepancyPhi_tendsto_atTop`, `discrepancyPhi_tendsto_atBot`,
+  `RegulatoryNetwork.tendsto_prodReg_sub_bcwReg_of_tendsto_atTop`, and
+  `RegulatoryNetwork.tendsto_prodReg_sub_bcwReg_of_tendsto_atBot`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set
 open scoped BigOperators ContDiff Manifold NNReal Topology
@@ -231,6 +240,7 @@ end ThreePointMatching
 section AlgebraicDiscrepancy
 
 /-- Collection `𝒯_s` of proper non-empty subsets of a finite set `s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def properNonemptySubsets {ι : Type*} (s : Finset ι) : Finset (Finset ι) := by
   classical exact s.powerset.filter fun T ↦ T.Nonempty ∧ T ≠ s
 
@@ -283,6 +293,7 @@ theorem card_properNonemptySubsets {ι : Type*} {s : Finset ι} (hs : s.Nonempty
   omega
 
 /-- Product of sigmoids `∏_{j ∈ s} σ(u_j)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def prodSigmoid {ι : Type*} (s : Finset ι) (u : ι → ℝ) : ℝ :=
   ∏ j ∈ s, Real.sigmoid (u j)
 
@@ -477,6 +488,7 @@ end AlgebraicDiscrepancy
 section VanishingSet
 
 /-- Inner discrepancy sum `Φ_s(u) = ∑_{T ∈ 𝒯_s} (exp (∑_{j ∈ T} u_j) - 1)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def discrepancyPhi {ι : Type*} (s : Finset ι) (u : ι → ℝ) : ℝ :=
   ∑ T ∈ properNonemptySubsets s, (Real.exp (∑ j ∈ T, u j) - 1)
 
@@ -484,6 +496,7 @@ lemma discrepancyPhi_def {ι : Type*} (s : Finset ι) (u : ι → ℝ) :
     discrepancyPhi s u = ∑ T ∈ properNonemptySubsets s, (Real.exp (∑ j ∈ T, u j) - 1) := rfl
 
 /-- Vector-space specialization `Φ_m : ℝ^m → ℝ` on `Fin m → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def discrepancyPhiVec (m : ℕ) (u : Fin m → ℝ) : ℝ :=
   discrepancyPhi Finset.univ u
 
@@ -536,6 +549,15 @@ theorem discrepancyPhi_eq_zero_forall_iff {ι : Type*} {s : Finset ι} (hm : 2 �
     rw [Finset.sum_eq_zero fun j hj ↦ hu j ((mem_properNonemptySubsets_iff.mp ‹_›).1 hj),
       Real.exp_zero, sub_self]
 
+private lemma singleton_mem_properNonemptySubsets {ι : Type*}
+    {s : Finset ι} (hm : 2 ≤ s.card) {j₀ : ι} (hj₀ : j₀ ∈ s) :
+    {j₀} ∈ properNonemptySubsets s := by
+  refine mem_properNonemptySubsets_iff.mpr ⟨Finset.singleton_subset_iff.mpr hj₀,
+    Finset.singleton_nonempty j₀, fun heq ↦ ?_⟩
+  have hcard := congrArg Finset.card heq
+  rw [Finset.card_singleton] at hcard
+  omega
+
 /-- Nonnegative-orthant exclusion (`cor:vanishing`): for `|s| ≥ 2`, if `u_j ≥ 0` on `s` and `u` is
 not identically zero on `s`, then `0 < discrepancyPhi s u` (so `u ∉ {Φ = 0}`). -/
 theorem discrepancyPhi_pos_of_nonneg_ne_zero {ι : Type*} {s : Finset ι} (hm : 2 ≤ s.card)
@@ -543,12 +565,7 @@ theorem discrepancyPhi_pos_of_nonneg_ne_zero {ι : Type*} {s : Finset ι} (hm : 
     0 < discrepancyPhi s u := by
   obtain ⟨j₀, hj₀, hj₀ne⟩ := hne
   have hj₀pos : 0 < u j₀ := lt_of_le_of_ne (hnonneg j₀ hj₀) hj₀ne.symm
-  have hsing : {j₀} ∈ properNonemptySubsets s := by
-    refine mem_properNonemptySubsets_iff.mpr ⟨Finset.singleton_subset_iff.mpr hj₀,
-      Finset.singleton_nonempty j₀, fun heq ↦ ?_⟩
-    have hcard := congrArg Finset.card heq
-    rw [Finset.card_singleton] at hcard
-    omega
+  have hsing : {j₀} ∈ properNonemptySubsets s := singleton_mem_properNonemptySubsets hm hj₀
   rw [discrepancyPhi_def]
   refine Finset.sum_pos' (fun T hT ↦ ?_) ⟨{j₀}, hsing, ?_⟩
   · have hsum : 0 ≤ ∑ j ∈ T, u j :=
@@ -564,12 +581,7 @@ theorem discrepancyPhi_neg_of_nonpos_ne_zero {ι : Type*} {s : Finset ι} (hm : 
     discrepancyPhi s u < 0 := by
   obtain ⟨j₀, hj₀, hj₀ne⟩ := hne
   have hj₀neg : u j₀ < 0 := lt_of_le_of_ne (hnonpos j₀ hj₀) hj₀ne
-  have hsing : {j₀} ∈ properNonemptySubsets s := by
-    refine mem_properNonemptySubsets_iff.mpr ⟨Finset.singleton_subset_iff.mpr hj₀,
-      Finset.singleton_nonempty j₀, fun heq ↦ ?_⟩
-    have hcard := congrArg Finset.card heq
-    rw [Finset.card_singleton] at hcard
-    omega
+  have hsing : {j₀} ∈ properNonemptySubsets s := singleton_mem_properNonemptySubsets hm hj₀
   rw [discrepancyPhi_def]
   rw [← neg_pos, ← Finset.sum_neg_distrib]
   refine Finset.sum_pos' (fun T hT ↦ ?_) ⟨{j₀}, hsing, ?_⟩
@@ -699,8 +711,9 @@ theorem isAnalyticSubmanifold_discrepancyPhiVec_zero {m : ℕ} (hm : 2 ≤ m) :
       (ContinuousLinearEquiv.refl ℝ (Fin m → ℝ))
   exact ⟨hsub, instC, hman, hemb⟩
 
-/-- Erratum counterexample (`cor:vanishing`(ii)): when `m ≥ 2`, `Φ_m` does NOT tend to `0` under
-joint positive saturation `u_j → +∞`; along the diagonal `u_j = t`, `Φ_m(t, …, t) → +∞`. -/
+/-- Counterexample to literal Corollary 3(ii) (`journal_paper.tex:1459–1461`): when `m ≥ 2`, `Φ_m`
+does NOT tend to `0` under joint positive saturation `u_j → +∞`; along the diagonal `u_j = t`,
+`Φ_m(t, …, t) → +∞`. -/
 theorem discrepancyPhiVec_atTop_counterexample {m : ℕ} (hm : 2 ≤ m) :
     Tendsto (fun t : ℝ ↦ discrepancyPhiVec m (fun _ ↦ t)) atTop atTop ∧
       ¬ Tendsto (fun t : ℝ ↦ discrepancyPhiVec m (fun _ ↦ t)) atTop (𝓝 0) := by
@@ -733,8 +746,9 @@ private lemma tendsto_finset_sum_nhds' {α ι : Type*} {l : Filter α} (s : Fins
     exact (hf j (Finset.mem_insert_self j t)).add
       (ih fun k hk ↦ hf k (Finset.mem_insert_of_mem hk))
 
-/-- Erratum counterexample (`cor:vanishing`(iii)): when `m ≥ 2`, `Φ_m` does NOT tend to `0` under
-joint negative saturation `u_j → -∞`; along `u_j = t`, `Φ_m(t, …, t) → -(2^m - 2) < 0`. -/
+/-- Counterexample to literal Corollary 3(iii) (`journal_paper.tex:1462–1463`): when `m ≥ 2`, `Φ_m`
+does NOT tend to `0` under joint negative saturation `u_j → -∞`; along `u_j = t`,
+`Φ_m(t, …, t) → -(2^m - 2) < 0`. -/
 theorem discrepancyPhiVec_atBot_counterexample {m : ℕ} (hm : 2 ≤ m) :
     Tendsto (fun t : ℝ ↦ discrepancyPhiVec m (fun _ ↦ t)) atBot (𝓝 (-((2 : ℝ) ^ m - 2))) ∧
       -((2 : ℝ) ^ m - 2) < 0 ∧
@@ -771,6 +785,93 @@ theorem discrepancyPhiVec_atBot_counterexample {m : ℕ} (hm : 2 ≤ m) :
   rw [hlim] at hsum
   have hneg : -((2 : ℝ) ^ m - 2) < 0 := by linarith
   refine ⟨hsum, hneg, fun h0 ↦ hneg.ne (tendsto_nhds_unique hsum h0)⟩
+
+/-- General joint positive-saturation behavior of `Φ_s` (Corollary 3(ii),
+`journal_paper.tex:1459–1461`): whenever `|s| ≥ 2` and `u_j → +∞` for every `j ∈ s`, `Φ_s(u)`
+diverges to `+∞` (and does not tend to `0` when the filter is nontrivial). -/
+theorem discrepancyPhi_tendsto_atTop {α ι : Type*} {l : Filter α} {s : Finset ι}
+    (hm : 2 ≤ s.card) (u : α → ι → ℝ) (hu : ∀ j ∈ s, Tendsto (fun a ↦ u a j) l atTop) :
+    Tendsto (fun a ↦ discrepancyPhi s (u a)) l atTop := by
+  classical
+  obtain ⟨j₀, hj₀⟩ := Finset.card_pos.mp (by omega : 0 < s.card)
+  have hsing : {j₀} ∈ properNonemptySubsets s := singleton_mem_properNonemptySubsets hm hj₀
+  have hev : ∀ᶠ a in l, ∀ j ∈ s, 0 ≤ u a j := by
+    have hind : ∀ t : Finset ι, (∀ j ∈ t, j ∈ s) → ∀ᶠ a in l, ∀ j ∈ t, 0 ≤ u a j := by
+      intro t ht
+      induction t using Finset.induction with
+      | empty => exact Eventually.of_forall fun _ _ h ↦ by simp at h
+      | insert a t hat ih =>
+        have ha := (hu a (ht a (Finset.mem_insert_self a t))).eventually (eventually_ge_atTop 0)
+        have ht' := ih fun j hj ↦ ht j (Finset.mem_insert_of_mem hj)
+        filter_upwards [ha, ht'] with x hxa hxt j hj
+        rcases Finset.mem_insert.mp hj with rfl | hjt
+        · exact hxa
+        · exact hxt j hjt
+    exact hind s fun _ h ↦ h
+  have hle : ∀ᶠ a in l, Real.exp (u a j₀) - 1 ≤ discrepancyPhi s (u a) := by
+    filter_upwards [hev] with a ha
+    rw [discrepancyPhi_def]
+    refine Finset.single_le_sum (fun T hT ↦ ?_) hsing |>.trans_eq' (by simp)
+    have hnonneg : 0 ≤ ∑ j ∈ T, u a j :=
+      Finset.sum_nonneg fun j hj ↦ ha j ((mem_properNonemptySubsets_iff.mp hT).1 hj)
+    linarith [Real.one_le_exp hnonneg]
+  exact tendsto_atTop_mono' l hle
+    ((Real.tendsto_exp_atTop.comp (hu j₀ hj₀)).atTop_add (tendsto_const_nhds (x := (-1 : ℝ))))
+
+/-- General joint negative-saturation behavior of `Φ_s` (Corollary 3(iii),
+`journal_paper.tex:1462–1463`): whenever `|s| ≥ 2` and `u_j → -∞` for every `j ∈ s`, `Φ_s(u)`
+converges to `-(2^{|s|} - 2) < 0`. -/
+theorem discrepancyPhi_tendsto_atBot {α ι : Type*} {l : Filter α} {s : Finset ι}
+    (hm : 2 ≤ s.card) (u : α → ι → ℝ) (hu : ∀ j ∈ s, Tendsto (fun a ↦ u a j) l atBot) :
+    Tendsto (fun a ↦ discrepancyPhi s (u a)) l (𝓝 (-((2 : ℝ) ^ s.card - 2))) ∧
+      -((2 : ℝ) ^ s.card - 2) < 0 := by
+  classical
+  have hterm : ∀ T ∈ properNonemptySubsets s,
+      Tendsto (fun a ↦ Real.exp (∑ j ∈ T, u a j) - 1) l (𝓝 (-1)) := by
+    intro T hT
+    obtain ⟨hsub, hne, _⟩ := mem_properNonemptySubsets_iff.mp hT
+    have hsum : Tendsto (fun a ↦ ∑ j ∈ T, u a j) l atBot :=
+      tendsto_sum_atBot_of_nonempty' hne fun j hj ↦ hu j (hsub hj)
+    simpa using (Real.tendsto_exp_atBot.comp hsum).sub_const 1
+  have hsum : Tendsto (fun a ↦ discrepancyPhi s (u a)) l
+      (𝓝 (∑ _T ∈ properNonemptySubsets s, (-1 : ℝ))) := by
+    simp_rw [discrepancyPhi_def]
+    exact tendsto_finset_sum_nhds' _ hterm
+  have hsne : s.Nonempty := Finset.card_pos.mp (by omega)
+  have hcard : (properNonemptySubsets s).card = 2 ^ s.card - 2 := card_properNonemptySubsets hsne
+  have hpow : (2 : ℝ) ^ s.card ≥ 4 := by
+    calc (2 : ℝ) ^ s.card ≥ (2 : ℝ) ^ 2 := pow_le_pow_right₀ (by norm_num) hm
+      _ = 4 := by norm_num
+  have hlim : (∑ _T ∈ properNonemptySubsets s, (-1 : ℝ)) = -((2 : ℝ) ^ s.card - 2) := by
+    rw [Finset.sum_const, hcard, nsmul_eq_mul, mul_neg_one]
+    have hcast : ((2 ^ s.card - 2 : ℕ) : ℝ) = (2 : ℝ) ^ s.card - 2 := by
+      have h2m : 2 ≤ 2 ^ s.card := by
+        calc 2 ≤ 2 ^ 2 := by norm_num
+          _ ≤ 2 ^ s.card := Nat.pow_le_pow_right (by norm_num) hm
+      rw [Nat.cast_sub h2m]; push_cast; rfl
+    rw [hcast]
+  rw [hlim] at hsum
+  exact ⟨hsum, by linarith⟩
+
+/-- Repaired Corollary 3(ii) (`journal_paper.tex:1459–1461`): under joint positive saturation
+`u_j → +∞`, the regulatory discrepancy `f_i^{prod} - f_i^{wgt,bc}` tends to `0`. -/
+theorem RegulatoryNetwork.tendsto_prodReg_sub_bcwReg_of_tendsto_atTop {n : ℕ} {α : Type*}
+    {l : Filter α} (G : RegulatoryNetwork n) {i : Fin n} (hm : 1 ≤ G.inDegree i)
+    (hlam : G.lam ≠ 0) (x : α → Fin n → ℝ)
+    (hu : ∀ j ∈ G.regulators i, Tendsto (fun a ↦ G.scaledInput i j (x a)) l atTop) :
+    Tendsto (fun a ↦ G.prodReg i (x a) - G.bcwReg i (x a)) l (𝓝 0) := by
+  simpa using (G.tendsto_prodReg_of_tendsto_atTop hu).sub
+    (G.tendsto_bcwReg_of_tendsto_atTop hm hlam hu)
+
+/-- Repaired Corollary 3(iii) (`journal_paper.tex:1462–1463`): under joint negative saturation
+`u_j → -∞`, the regulatory discrepancy `f_i^{prod} - f_i^{wgt,bc}` tends to `0`. -/
+theorem RegulatoryNetwork.tendsto_prodReg_sub_bcwReg_of_tendsto_atBot {n : ℕ} {α : Type*}
+    {l : Filter α} (G : RegulatoryNetwork n) {i : Fin n} (hm : 1 ≤ G.inDegree i)
+    (hlam : G.lam ≠ 0) (x : α → Fin n → ℝ)
+    (hu : ∀ j ∈ G.regulators i, Tendsto (fun a ↦ G.scaledInput i j (x a)) l atBot) :
+    Tendsto (fun a ↦ G.prodReg i (x a) - G.bcwReg i (x a)) l (𝓝 0) := by
+  simpa using (G.tendsto_prodReg_of_tendsto_atBot hm hu).sub
+    (G.tendsto_bcwReg_of_tendsto_atBot hm hlam hu)
 
 end VanishingSet
 

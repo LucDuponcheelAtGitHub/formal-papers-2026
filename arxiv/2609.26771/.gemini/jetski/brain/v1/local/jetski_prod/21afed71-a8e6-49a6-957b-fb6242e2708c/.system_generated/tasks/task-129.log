@@ -1,0 +1,38 @@
+✔ [9520/9534] Built Papers.arxiv_2609_26771.Defs (3.4s)
+✔ [9522/9534] Built Papers.arxiv_2609_26771.FlipAndReciprocalTail (3.8s)
+✔ [9524/9534] Built Papers.arxiv_2609_26771.Rigidity (9.7s)
+✔ [9526/9534] Built Papers.arxiv_2609_26771.Separation (10s)
+✔ [9528/9534] Built Papers.arxiv_2609_26771.CyclotomicDivisors (10s)
+✔ [9530/9534] Built Papers.arxiv_2609_26771.ReciprocalFactor (7.1s)
+✔ [9532/9534] Built Papers.arxiv_2609_26771.MainTheorems (6.1s)
+Build completed successfully (9534 jobs).
+duplicate-declarations: checked 7 local modules and 6472 dependency modules; no duplicate declarations.
+axioms: audited 891 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]
+✔ [39/72] Built Batteries.Tactic.Lint:c.o (170ms)
+✔ [44/72] Built Batteries.Tactic.Unreachable:c.o (218ms)
+✔ [45/72] Built Batteries.Lean.TagAttribute:c.o (148ms)
+✔ [46/72] Built Batteries.Linter:c.o (119ms)
+✔ [51/72] Built Batteries.Util.LibraryNote:c.o (437ms)
+✔ [52/72] Built Batteries.Tactic.Basic:c.o (94ms)
+✔ [53/72] Built Batteries.Classes.Order:c.o (139ms)
+✔ [54/72] Built Batteries.Data.UInt:c.o (127ms)
+✔ [55/72] Built Batteries.Lean.AttributeExtra:c.o (448ms)
+✔ [56/72] Built Batteries.Tactic.Lint.TypeClass:c.o (668ms)
+✔ [57/72] Built Batteries.Tactic.Init:c.o (541ms)
+✔ [58/72] Built Batteries.Tactic.SeqFocus:c.o (530ms)
+✔ [59/72] Built Batteries.CodeAction.Deprecated:c.o (790ms)
+✔ [60/72] Built Batteries.Tactic.Lint.Misc:c.o (1.0s)
+✔ [61/72] Built Batteries.Linter.UnnecessarySeqFocus:c.o (919ms)
+✔ [62/72] Built Batteries.Tactic.Lint.Basic:c.o (1.2s)
+✔ [63/72] Built Batteries.Linter.UnreachableTactic:c.o (1.2s)
+✔ [64/72] Built Batteries.Data.Array.Basic:c.o (970ms)
+✔ [65/72] Built Batteries.Tactic.Lint.Simp:c.o (1.9s)
+✔ [66/72] Built runLinter (2.7s)
+✔ [68/72] Built Batteries.Tactic.Alias:c.o (3.1s)
+✔ [69/72] Built Batteries.Tactic.Lint.Frontend:c.o (3.4s)
+✔ [70/72] Built Batteries.Util.ProofWanted:c.o (4.0s)
+✔ [71/72] Built runLinter:c.o (2.8s)
+✔ [72/72] Built runLinter:exe (1.9s)
+[«arxiv-2609-26771»/Papers_arxiv_2609_26771:default] Axiom audit: 3609 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]
+-- Linting passed for «arxiv-2609-26771»/Papers_arxiv_2609_26771:default.

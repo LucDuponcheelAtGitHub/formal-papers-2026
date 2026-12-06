@@ -18,12 +18,15 @@ public import TauCeti.Analysis.Semigroups.Generator.Similarity
 public import TauCeti.Analysis.Semigroups.Generator.ComplexLinear
 public import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
 public import PaperLib.Analysis.Semigroups.Duhamel
+public import PaperLib.Analysis.Sobolev.LipschitzGaussGreen.NormalTrace
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 
+import PaperLib.Analysis.Sobolev.LipschitzGaussGreen.SmoothGaussGreen
 import TauCeti.MeasureTheory.Function.WeightL2Isometry
 import TauCeti.MeasureTheory.Measure.WithDensity
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -42,45 +45,47 @@ Perturbation Theory (TDLPT) from del Valle, Bergold, and Kropielnicka (`arXiv:26
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.14812».weightedMeasure`, `Papers.«arxiv-2604.14812».WeightedL2`: the
+* `Papers.arxiv_2604_14812.weightedMeasure`, `Papers.arxiv_2604_14812.WeightedL2`: the
   ground-state weighted measure `ψ₀^2 dx` on `Ω` and its complex `L²(Ω, ψ₀² dx)` Hilbert space.
-* `Papers.«arxiv-2604.14812».gaugeEquiv`: unitary multiplication isomorphism
+* `Papers.arxiv_2604_14812.gaugeEquiv`: unitary multiplication isomorphism
   `WeightedL2 (fun x ↦ Real.exp (-φ₀ x)) Ω ≃ₗᵢ[ℂ] Lp ℂ 2 (volume.restrict Ω)` mapping
   `u ↦ e^{-φ₀} u`.
-* `Papers.«arxiv-2604.14812».gaugeSemigroup`: the gauge-rotated strongly continuous semigroup
+* `Papers.arxiv_2604_14812.gaugeSemigroup`: the gauge-rotated strongly continuous semigroup
   `t ↦ e^{φ₀} U(t) e^{-φ₀}` on `WeightedL2`, together with its complex linearity, unitarity,
   unit operator norm on nontrivial spaces, and generator conjugation formula.
-* `Papers.«arxiv-2604.14812».tdlpt_duhamel_solution`,
-  `Papers.«arxiv-2604.14812».tdlpt_duhamel_solution_zero_init`,
-  `Papers.«arxiv-2604.14812».tdlpt_duhamel_isClassicalSolution`: closed Duhamel integral
+* `Papers.arxiv_2604_14812.tdlpt_duhamel_solution`,
+  `Papers.arxiv_2604_14812.tdlpt_duhamel_solution_zero_init`,
+  `Papers.arxiv_2604_14812.tdlpt_duhamel_isClassicalSolution`: closed Duhamel integral
   representations for inhomogeneous classical solutions and classical solvability.
-* `Papers.«arxiv-2604.14812».constOneWeighted`,
-  `Papers.«arxiv-2604.14812».weightedExpectation_eq_inner`,
-  `Papers.«arxiv-2604.14812».weighted_expectation_gaugeSemigroup_eq`,
-  `Papers.«arxiv-2604.14812».expectation_duhamel_integral_eq`,
-  `Papers.«arxiv-2604.14812».expectation_evolution_ode`: ground-state expectation invariance
+* `Papers.arxiv_2604_14812.constOneWeighted`,
+  `Papers.arxiv_2604_14812.weightedExpectation_eq_inner`,
+  `Papers.arxiv_2604_14812.weighted_expectation_gaugeSemigroup_eq`,
+  `Papers.arxiv_2604_14812.expectation_duhamel_integral_eq`,
+  `Papers.arxiv_2604_14812.expectation_evolution_ode`: ground-state expectation invariance
   under the gauge-rotated semigroup and the expectation-value evolution ODE.
-* `Papers.«arxiv-2604.14812».volume_divergence_eq_zero_of_expectation_ode`,
-  `Papers.«arxiv-2604.14812».box_boundary_flux_eq_zero`: vanishing volume divergence and
-  vanishing outward boundary particle flux across coordinate boxes via the Gauss--Ostrogradsky
-  divergence theorem.
-* `Papers.«arxiv-2604.14812».recover_ti_energy_correction`,
-  `Papers.«arxiv-2604.14812».instantaneousEnergyShift_const`,
-  `Papers.«arxiv-2604.14812».dynamicEnergyShift_const`: recovery of time-independent LPT energy
+* `Papers.arxiv_2604_14812.volume_divergence_eq_zero_of_expectation_ode`,
+  `Papers.arxiv_2604_14812.box_divergence_eq_boundary_flux`,
+  `Papers.arxiv_2604_14812.box_boundary_flux_eq_zero`,
+  `Papers.arxiv_2604_14812.boundedLipschitz_divergence_eq_boundary_flux`,
+  `Papers.arxiv_2604_14812.boundedLipschitz_boundary_flux_eq_zero`,
+  `Papers.arxiv_2604_14812.boundedLipschitz_boundary_flux_nonvacuity_witness`: vanishing volume
+  divergence and vanishing outward boundary particle flux across both coordinate boxes and general
+  bounded Lipschitz domains `Ω ⊆ ℝ^d` via the Gauss--Ostrogradsky divergence theorem.
+* `Papers.arxiv_2604_14812.recover_ti_energy_correction`,
+  `Papers.arxiv_2604_14812.instantaneousEnergyShift_const`,
+  `Papers.arxiv_2604_14812.dynamicEnergyShift_const`: recovery of time-independent LPT energy
   corrections and constant-forcing instantaneous and dynamic energy shifts.
 
 ## Source correspondence
 
-* `TDLPT-revised_v2.tex` Section 3.3 (`\label{solutions}`, `lines 410–479`, `eq:L`, `eq:formula_LR`,
-  `eq:alternative`, `eq:arb_ini`, `eq:formal_sol`): Duhamel variation-of-constants integral
-  representation for `Φ_n`.
-* `TDLPT-revised_v2.tex` Section 3.4 (`lines 482–561`, `eq:condition_expval`, `eq:expectation`,
-  `eq:exp_Qn`): expectation-value conservation, ODE, and vanishing boundary particle current.
-* `TDLPT-revised_v2.tex` Sections 3.5–3.6 (`lines 564–639`, `eq:TI`, `eq:LPT_energy_integral`,
-  `eq:instantaneous_energy`, `eq:average_energy_correction`): time-independent LPT recovery and
-  dynamic energy shifts.
-* `TDLPT-revised_v2.tex` Appendix A (`\label{sec:representation}`, `lines 1165–1236`): weighted
-  `L²(Ω, ψ₀² dx)` space, unitary gauge rotation `M`, and norm invariance.
+* `TDLPT-revised_v2.tex` Section 3.3 (`lines 410–479`, Eqs. (III.14), (III.18)–(III.21)): Duhamel
+  variation-of-constants integral representation for `Φ_n`.
+* `TDLPT-revised_v2.tex` Section 3.4 (`lines 482–561`, Eqs. (III.22), (III.23), (III.25)):
+  expectation-value conservation, ODE, and vanishing boundary particle current.
+* `TDLPT-revised_v2.tex` Sections 3.5–3.6 (`lines 564–639`, Eqs. (III.36), (I.6),
+  (III.37)–(III.38)): time-independent LPT recovery and dynamic energy shifts.
+* `TDLPT-revised_v2.tex` Appendix A (`lines 1165–1236`): weighted `L²(Ω, ψ₀² dx)` space, unitary
+  gauge rotation `M`, and norm invariance.
 -/
 
 public section
@@ -998,6 +1003,369 @@ theorem box_boundary_flux_eq_zero {n : ℕ} (a b : Fin (n + 1) → ℝ) (hle : a
   have hflux := box_divergence_eq_boundary_flux a b hle (fun x ↦ Real.exp (-φ₀ x))
     (fun z ↦ Φ z t) ∅ countable_empty Hc hHd h_div_int
   exact hflux.symm.trans h_div0
+
+private lemma integrableOn_partialDir_of_contDiffOn {d : ℕ}
+    {Ω U : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsBoundedLipschitzDomain Ω)
+    (hU : IsOpen U) (hsub : closure Ω ⊆ U) {F : EuclideanSpace ℝ (Fin d) → ℂ}
+    (hF : ContDiffOn ℝ 1 F U) (i : Fin d) :
+    IntegrableOn (partialDir i F) Ω := by
+  have hKc : IsCompact (closure Ω) :=
+    (isBoundedLipschitzDomain_iff.mp hΩ).1.isCompact_closure
+  have hcont_within : ContinuousOn (fun x ↦ fderivWithin ℝ F U x (stdBasis i)) U :=
+    (hF.continuousOn_fderivWithin hU.uniqueDiffOn le_rfl).clm_apply continuousOn_const
+  have hcont_U : ContinuousOn (partialDir i F) U := by
+    refine hcont_within.congr fun x hx ↦ ?_
+    dsimp only
+    rw [partialDir_def, fderivWithin_of_isOpen hU hx]
+  exact ((hcont_U.mono hsub).integrableOn_compact hKc).mono_set subset_closure
+
+private lemma integrableOn_real_partialDir_of_contDiffOn {d : ℕ}
+    {Ω U : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsBoundedLipschitzDomain Ω)
+    (hU : IsOpen U) (hsub : closure Ω ⊆ U) {f : EuclideanSpace ℝ (Fin d) → ℝ}
+    (hf : ContDiffOn ℝ 1 f U) (i : Fin d) :
+    IntegrableOn (fun x ↦ fderiv ℝ f x (EuclideanSpace.single i 1)) Ω := by
+  have hKc : IsCompact (closure Ω) :=
+    (isBoundedLipschitzDomain_iff.mp hΩ).1.isCompact_closure
+  have hcont_within :
+      ContinuousOn (fun x ↦ fderivWithin ℝ f U x (EuclideanSpace.single i 1)) U :=
+    (hf.continuousOn_fderivWithin hU.uniqueDiffOn le_rfl).clm_apply continuousOn_const
+  have hcont_U : ContinuousOn (fun x ↦ fderiv ℝ f x (EuclideanSpace.single i 1)) U := by
+    refine hcont_within.congr fun x hx ↦ ?_
+    dsimp only
+    rw [fderivWithin_of_isOpen hU hx]
+  exact ((hcont_U.mono hsub).integrableOn_compact hKc).mono_set subset_closure
+
+private lemma integrableOn_frontier_mul_outerNormal {d : ℕ}
+    {Ω U : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsBoundedLipschitzDomain Ω)
+    (_hU : IsOpen U) (hsub : closure Ω ⊆ U) {F : EuclideanSpace ℝ (Fin d) → ℂ}
+    (hF : ContDiffOn ℝ 1 F U) (i : Fin d) :
+    IntegrableOn (fun y ↦ F y * ((lipschitzOutwardNormal Ω y i : ℝ) : ℂ))
+      (frontier Ω) (μHE[d - 1] : Measure (EuclideanSpace ℝ (Fin d))) := by
+  have hKc : IsCompact (closure Ω) :=
+    (isBoundedLipschitzDomain_iff.mp hΩ).1.isCompact_closure
+  have hF_cont : ContinuousOn F (closure Ω) := hF.continuousOn.mono hsub
+  obtain ⟨C, hC⟩ := hKc.exists_bound_of_continuousOn hF_cont
+  have hfin : IsFiniteMeasure
+      ((μHE[d - 1] : Measure (EuclideanSpace ℝ (Fin d))).restrict (frontier Ω)) := by
+    refine ⟨?_⟩
+    rw [Measure.restrict_apply_univ]
+    have hlt := TauCeti.PDE.euclideanSurfaceMeasure_frontier_lt_top_of_isBoundedLipschitzDomain hΩ
+    rwa [TauCeti.PDE.euclideanSurfaceMeasure_def,
+      Measure.restrict_apply isClosed_frontier.measurableSet, Set.inter_self] at hlt
+  have hmeas_F : AEStronglyMeasurable F
+      ((μHE[d - 1] : Measure (EuclideanSpace ℝ (Fin d))).restrict (frontier Ω)) :=
+    (hF_cont.mono frontier_subset_closure).aestronglyMeasurable isClosed_frontier.measurableSet
+  have hmeas_n : AEStronglyMeasurable
+      (fun y ↦ ((lipschitzOutwardNormal Ω y i : ℝ) : ℂ))
+      ((μHE[d - 1] : Measure (EuclideanSpace ℝ (Fin d))).restrict (frontier Ω)) :=
+    ((Complex.continuous_ofReal.comp
+      (PiLp.continuous_apply 2 (fun _ : Fin d ↦ ℝ) i)).measurable.comp
+      (measurable_lipschitzOutwardNormal Ω)).aestronglyMeasurable
+  refine Integrable.of_bound (hmeas_F.mul hmeas_n) (max C 0) ?_
+  filter_upwards [ae_restrict_mem isClosed_frontier.measurableSet] with y hy
+  have hFy : ‖F y‖ ≤ max C 0 := (hC y (frontier_subset_closure hy)).trans (le_max_left C 0)
+  have hny : ‖((lipschitzOutwardNormal Ω y i : ℝ) : ℂ)‖ ≤ 1 := by
+    rw [Complex.norm_real]
+    exact (PiLp.norm_apply_le (lipschitzOutwardNormal Ω y) i).trans
+      (norm_lipschitzOutwardNormal_le_one Ω y)
+  rw [norm_mul]
+  exact (mul_le_of_le_one_right (norm_nonneg _) hny).trans hFy
+
+private lemma integrableOn_frontier_real_mul_outerNormal {d : ℕ}
+    {Ω U : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsBoundedLipschitzDomain Ω)
+    (hU : IsOpen U) (hsub : closure Ω ⊆ U) {f : EuclideanSpace ℝ (Fin d) → ℝ}
+    (hf : ContDiffOn ℝ 1 f U) (i : Fin d) :
+    IntegrableOn (fun y ↦ f y * lipschitzOutwardNormal Ω y i)
+      (frontier Ω) (μHE[d - 1] : Measure (EuclideanSpace ℝ (Fin d))) := by
+  have hC := integrableOn_frontier_mul_outerNormal hΩ hU hsub
+    (Complex.ofRealCLM.contDiff.comp_contDiffOn hf) i
+  exact (Complex.reCLM.integrable_comp hC).congr
+    (ae_of_all _ fun y ↦ by simp)
+
+private lemma single_partialDir_eq_frontier_surface {d : ℕ}
+    {Ω U : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsBoundedLipschitzDomain Ω)
+    (hU : IsOpen U) (hsub : closure Ω ⊆ U) {F : EuclideanSpace ℝ (Fin d) → ℂ}
+    (hF : ContDiffOn ℝ 1 F U) (i : Fin d) :
+    ∫ x in Ω, partialDir i F x =
+      ∫ y in frontier Ω, F y * ((lipschitzOutwardNormal Ω y i : ℝ) : ℂ)
+        ∂(μHE[d - 1] : Measure (EuclideanSpace ℝ (Fin d))) := by
+  let Fre : EuclideanSpace ℝ (Fin d) → ℝ := fun x ↦ (F x).re
+  let Fim : EuclideanSpace ℝ (Fin d) → ℝ := fun x ↦ (F x).im
+  have hFre : ContDiffOn ℝ 1 Fre U := Complex.reCLM.contDiff.comp_contDiffOn hF
+  have hFim : ContDiffOn ℝ 1 Fim U := Complex.imCLM.contDiff.comp_contDiffOn hF
+  have hgg_re := hΩ.integral_fderiv_single_eq_integral_outerNormal hU hsub hFre i
+  have hgg_im := hΩ.integral_fderiv_single_eq_integral_outerNormal hU hsub hFim i
+  have hrhs_conv : ∀ (g : EuclideanSpace ℝ (Fin d) → ℝ),
+      (∫ y in TauCeti.reducedBoundary volume
+            (⊤ : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin d))) Ω,
+          g y * TauCeti.outerNormal volume
+            (⊤ : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin d))) Ω y i
+          ∂(μHE[d - 1] : Measure (EuclideanSpace ℝ (Fin d)))) =
+        ∫ y in frontier Ω, g y * lipschitzOutwardNormal Ω y i
+          ∂(μHE[d - 1] : Measure (EuclideanSpace ℝ (Fin d))) := by
+    intro g
+    have hcongr :
+        (∫ y in TauCeti.reducedBoundary volume
+              (⊤ : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin d))) Ω,
+            g y * TauCeti.outerNormal volume
+              (⊤ : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin d))) Ω y i
+            ∂(μHE[d - 1] : Measure (EuclideanSpace ℝ (Fin d)))) =
+          ∫ y in TauCeti.reducedBoundary volume
+              (⊤ : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin d))) Ω,
+            g y * lipschitzOutwardNormal Ω y i
+            ∂(μHE[d - 1] : Measure (EuclideanSpace ℝ (Fin d))) := by
+      refine setIntegral_congr_fun TauCeti.measurableSet_reducedBoundary_measurability ?_
+      intro y hy
+      dsimp only
+      rw [lipschitzOutwardNormal_apply, TauCeti.outerNormalBorel_of_mem hy]
+    rw [hcongr]
+    change ∫ y, g y * lipschitzOutwardNormal Ω y i
+        ∂((μHE[d - 1] : Measure (EuclideanSpace ℝ (Fin d))).restrict
+          (TauCeti.reducedBoundary volume ⊤ Ω)) = _
+    rw [hΩ.restrict_reducedBoundary_eq_euclideanSurfaceMeasure,
+      TauCeti.PDE.euclideanSurfaceMeasure_def]
+  rw [hrhs_conv Fre] at hgg_re
+  rw [hrhs_conv Fim] at hgg_im
+  have h_pt_lhs : EqOn (partialDir i F) (fun x ↦
+      ((fderiv ℝ Fre x (EuclideanSpace.single i 1) : ℝ) : ℂ) +
+        Complex.I * ((fderiv ℝ Fim x (EuclideanSpace.single i 1) : ℝ) : ℂ)) Ω := by
+    intro x hx
+    have hFx : DifferentiableAt ℝ F x :=
+      (hF.differentiableOn one_ne_zero x (hsub (subset_closure hx))).differentiableAt
+        (hU.mem_nhds (hsub (subset_closure hx)))
+    have hre_f : fderiv ℝ Fre x = Complex.reCLM.comp (fderiv ℝ F x) :=
+      (Complex.reCLM.hasFDerivAt.comp x hFx.hasFDerivAt).fderiv
+    have him_f : fderiv ℝ Fim x = Complex.imCLM.comp (fderiv ℝ F x) :=
+      (Complex.imCLM.hasFDerivAt.comp x hFx.hasFDerivAt).fderiv
+    dsimp only
+    rw [partialDir_def, stdBasis_def, hre_f, him_f]
+    simp only [ContinuousLinearMap.comp_apply, Complex.reCLM_apply, Complex.imCLM_apply,
+      mul_comm Complex.I]
+    exact (Complex.re_add_im _).symm
+  have hint_re_lhs := integrableOn_real_partialDir_of_contDiffOn hΩ hU hsub hFre i
+  have hint_im_lhs := integrableOn_real_partialDir_of_contDiffOn hΩ hU hsub hFim i
+  have hint_re_rhs := integrableOn_frontier_real_mul_outerNormal hΩ hU hsub hFre i
+  have hint_im_rhs := integrableOn_frontier_real_mul_outerNormal hΩ hU hsub hFim i
+  have hi_re_lhs := Complex.ofRealCLM.integral_comp_comm hint_re_lhs
+  have hi_im_lhs := Complex.ofRealCLM.integral_comp_comm hint_im_lhs
+  simp only [Complex.ofRealCLM_apply] at hi_re_lhs hi_im_lhs
+  have hint_re_lhsC : IntegrableOn (fun x ↦ ((fderiv ℝ Fre x (EuclideanSpace.single i 1) : ℝ) : ℂ))
+      Ω := by
+    simpa only [IntegrableOn, Complex.ofRealCLM_apply, Function.comp_def] using
+      Complex.ofRealCLM.integrable_comp hint_re_lhs
+  have hint_im_lhsC : IntegrableOn (fun x ↦ ((fderiv ℝ Fim x (EuclideanSpace.single i 1) : ℝ) : ℂ))
+      Ω := by
+    simpa only [IntegrableOn, Complex.ofRealCLM_apply, Function.comp_def] using
+      Complex.ofRealCLM.integrable_comp hint_im_lhs
+  rw [setIntegral_congr_fun hΩ.isOpen.measurableSet h_pt_lhs,
+    integral_add hint_re_lhsC (hint_im_lhsC.const_mul Complex.I),
+    integral_const_mul, hi_re_lhs, hi_im_lhs]
+  have h_pt_rhs : ∀ y : EuclideanSpace ℝ (Fin d),
+      F y * ((lipschitzOutwardNormal Ω y i : ℝ) : ℂ) =
+        ((Fre y * lipschitzOutwardNormal Ω y i : ℝ) : ℂ) +
+          Complex.I * ((Fim y * lipschitzOutwardNormal Ω y i : ℝ) : ℂ) := by
+    intro y
+    apply Complex.ext <;> simp [Fre, Fim]
+  simp_rw [h_pt_rhs]
+  have hi_re_rhs := Complex.ofRealCLM.integral_comp_comm hint_re_rhs
+  have hi_im_rhs := Complex.ofRealCLM.integral_comp_comm hint_im_rhs
+  simp only [Complex.ofRealCLM_apply] at hi_re_rhs hi_im_rhs
+  have hint_re_rhsC : IntegrableOn (fun y ↦ ((Fre y * lipschitzOutwardNormal Ω y i : ℝ) : ℂ))
+      (frontier Ω) μHE[d - 1] := by
+    simpa only [IntegrableOn, Complex.ofRealCLM_apply, Function.comp_def] using
+      Complex.ofRealCLM.integrable_comp hint_re_rhs
+  have hint_im_rhsC : IntegrableOn (fun y ↦ ((Fim y * lipschitzOutwardNormal Ω y i : ℝ) : ℂ))
+      (frontier Ω) μHE[d - 1] := by
+    simpa only [IntegrableOn, Complex.ofRealCLM_apply, Function.comp_def] using
+      Complex.ofRealCLM.integrable_comp hint_im_rhs
+  rw [integral_add hint_re_rhsC (hint_im_rhsC.const_mul Complex.I),
+    integral_const_mul, hi_re_rhs, hi_im_rhs, hgg_re, hgg_im]
+
+private lemma integrableOn_finset_sum' {α ι : Type*} [MeasurableSpace α] {μ : Measure α}
+    {s : Set α} (t : Finset ι) (f : ι → α → ℂ) (hf : ∀ i ∈ t, IntegrableOn (f i) s μ) :
+    IntegrableOn (fun x ↦ ∑ i ∈ t, f i x) s μ := by
+  classical
+  induction t using Finset.induction_on with
+  | empty => simp
+  | @insert a t ha ih =>
+    simp only [Finset.sum_insert ha]
+    exact (hf a (Finset.mem_insert_self a t)).add
+      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
+private lemma setIntegral_finset_sum' {α ι : Type*} [MeasurableSpace α] {μ : Measure α}
+    {s : Set α} (t : Finset ι) (f : ι → α → ℂ) (hf : ∀ i ∈ t, IntegrableOn (f i) s μ) :
+    ∫ x in s, ∑ i ∈ t, f i x ∂μ = ∑ i ∈ t, ∫ x in s, f i x ∂μ := by
+  classical
+  induction t using Finset.induction_on with
+  | empty => simp
+  | @insert a t ha ih =>
+    simp only [Finset.sum_insert ha]
+    rw [integral_add (hf a (Finset.mem_insert_self a t))
+        (integrableOn_finset_sum' t f fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)),
+      ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
+
+/-- Gauss--Ostrogradsky divergence identity on an arbitrary bounded Lipschitz domain `Ω ⊆ ℝ^d`
+(`TDLPT-revised_v2.tex`, Section 3.4, lines 551–556): for any `C¹` flux `ψ₀^2 ∇u` on an open
+neighborhood `U ⊇ closure Ω`, the volume integral of `div (ψ₀^2 ∇u)` equals the boundary surface
+integral `∫_{∂Ω} ψ₀^2 (∇u · n) dS` against `(d - 1)`-dimensional Euclidean Hausdorff measure
+and the outward unit normal `lipschitzOutwardNormal Ω`. -/
+theorem boundedLipschitz_divergence_eq_boundary_flux
+    {Ω U : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsBoundedLipschitzDomain Ω)
+    (hU : IsOpen U) (hsub : closure Ω ⊆ U)
+    (ψ₀ : EuclideanSpace ℝ (Fin d) → ℝ) (u : EuclideanSpace ℝ (Fin d) → ℂ)
+    (hflux : ∀ i : Fin d, ContDiffOn ℝ 1
+      (fun x ↦ ((ψ₀ x ^ 2 : ℝ) : ℂ) * partialDir i u x) U) :
+    ∫ x in Ω, ∑ i : Fin d, partialDir i
+        (fun y ↦ ((ψ₀ y ^ 2 : ℝ) : ℂ) * partialDir i u y) x =
+      ∫ y in frontier Ω, ∑ i : Fin d,
+        ((ψ₀ y ^ 2 : ℝ) : ℂ) * partialDir i u y *
+          ((lipschitzOutwardNormal Ω y i : ℝ) : ℂ)
+        ∂(μHE[d - 1] : Measure (EuclideanSpace ℝ (Fin d))) := by
+  have hint_lhs : ∀ i ∈ (Finset.univ : Finset (Fin d)),
+      IntegrableOn (partialDir i (fun y ↦ ((ψ₀ y ^ 2 : ℝ) : ℂ) * partialDir i u y)) Ω :=
+    fun i _ ↦ integrableOn_partialDir_of_contDiffOn hΩ hU hsub (hflux i) i
+  have hint_rhs : ∀ i ∈ (Finset.univ : Finset (Fin d)),
+      IntegrableOn (fun y ↦ ((ψ₀ y ^ 2 : ℝ) : ℂ) * partialDir i u y *
+          ((lipschitzOutwardNormal Ω y i : ℝ) : ℂ))
+        (frontier Ω) (μHE[d - 1] : Measure (EuclideanSpace ℝ (Fin d))) :=
+    fun i _ ↦ integrableOn_frontier_mul_outerNormal hΩ hU hsub (hflux i) i
+  rw [setIntegral_finset_sum' _ _ hint_lhs, setIntegral_finset_sum' _ _ hint_rhs]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  exact single_partialDir_eq_frontier_surface hΩ hU hsub (hflux i) i
+
+/-- Vanishing of the outward boundary particle flux of `ψ₀^2 ∇Φ_n` across `∂Ω` for any bounded
+Lipschitz domain `Ω ⊆ ℝ^d` (`TDLPT-revised_v2.tex`, Section 3.4, lines 551–558), with
+`‖lipschitzOutwardNormal Ω y‖ = 1` almost everywhere on `∂Ω`. -/
+theorem boundedLipschitz_boundary_flux_eq_zero
+    {Ω U : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsBoundedLipschitzDomain Ω)
+    (hU : IsOpen U) (hsub : closure Ω ⊆ U)
+    (φ₀ : EuclideanSpace ℝ (Fin d) → ℝ)
+    (Φ Q : EuclideanSpace ℝ (Fin d) → ℝ → ℂ) (t : ℝ)
+    (h_ode : Complex.I * deriv (fun τ ↦
+        weightedExpectation (fun x ↦ Real.exp (-φ₀ x)) Ω (fun x ↦ Φ x τ)) t =
+      weightedExpectation (fun x ↦ Real.exp (-φ₀ x)) Ω (fun x ↦ Q x t))
+    (h_comm : ∫ x in Ω, Complex.I * deriv (fun τ ↦ Φ x τ) t *
+        ((Real.exp (-φ₀ x) ^ 2 : ℝ) : ℂ) =
+      Complex.I * deriv (fun τ ↦
+        weightedExpectation (fun x ↦ Real.exp (-φ₀ x)) Ω (fun x ↦ Φ x τ)) t)
+    (h_pde : ∀ x ∈ Ω, Complex.I * deriv (fun τ ↦ Φ x τ) t =
+      gaugeOp φ₀ (fun y ↦ Φ y t) x + Q x t)
+    (hφ_diff : ∀ x ∈ Ω, DifferentiableAt ℝ φ₀ x)
+    (hΦ_diff : ∀ x ∈ Ω, ∀ i : Fin d,
+      DifferentiableAt ℝ (partialDir i (fun y ↦ Φ y t)) x)
+    (hflux : ∀ i : Fin d, ContDiffOn ℝ 1
+      (fun x ↦ ((Real.exp (-φ₀ x) ^ 2 : ℝ) : ℂ) * partialDir i (fun z ↦ Φ z t) x) U)
+    (hQ_int : IntegrableOn (fun x ↦ Q x t * ((Real.exp (-φ₀ x) ^ 2 : ℝ) : ℂ)) Ω) :
+    (∫ y in frontier Ω, ∑ i : Fin d,
+        ((Real.exp (-φ₀ y) ^ 2 : ℝ) : ℂ) * partialDir i (fun z ↦ Φ z t) y *
+          ((lipschitzOutwardNormal Ω y i : ℝ) : ℂ)
+        ∂(μHE[d - 1] : Measure (EuclideanSpace ℝ (Fin d))) = 0) ∧
+    (∀ᵐ y ∂(μHE[d - 1] : Measure (EuclideanSpace ℝ (Fin d))).restrict (frontier Ω),
+      ‖lipschitzOutwardNormal Ω y‖ = 1) := by
+  have h_div_int : IntegrableOn (fun x ↦ ∑ i : Fin d, partialDir i
+      (fun y ↦ ((Real.exp (-φ₀ y) ^ 2 : ℝ) : ℂ) * partialDir i (fun z ↦ Φ z t) y) x) Ω :=
+    integrableOn_finset_sum' _ _ fun i _ ↦
+      integrableOn_partialDir_of_contDiffOn hΩ hU hsub (hflux i) i
+  have h_div0 := volume_divergence_eq_zero_of_expectation_ode φ₀ Ω hΩ.isOpen.measurableSet
+    Φ Q t h_ode h_comm h_pde hφ_diff hΦ_diff h_div_int hQ_int
+  have h_flux := boundedLipschitz_divergence_eq_boundary_flux hΩ hU hsub
+    (fun x ↦ Real.exp (-φ₀ x)) (fun z ↦ Φ z t) hflux
+  have hnorm := hΩ.norm_lipschitzOutwardNormal_ae
+  rw [TauCeti.PDE.euclideanSurfaceMeasure_def] at hnorm
+  exact ⟨h_flux.symm.trans h_div0, hnorm⟩
+
+/-- Unconditional non-vacuity witness for `boundedLipschitz_boundary_flux_eq_zero` on the open
+planar unit ball `Metric.ball 0 1 ⊆ ℝ²` with non-constant phase `Φ x _ = (x 0 : ℂ)`
+(`∂₀ Φ = 1 ≠ 0`), `φ₀ = 0`, and `Q = 0`. -/
+theorem boundedLipschitz_boundary_flux_nonvacuity_witness :
+    let Ω : Set (EuclideanSpace ℝ (Fin 2)) := Metric.ball 0 1
+    let φ₀ : EuclideanSpace ℝ (Fin 2) → ℝ := fun _ ↦ 0
+    let Φ : EuclideanSpace ℝ (Fin 2) → ℝ → ℂ := fun x _ ↦ (x 0 : ℂ)
+    let Q : EuclideanSpace ℝ (Fin 2) → ℝ → ℂ := fun _ _ ↦ 0
+    IsBoundedLipschitzDomain Ω ∧
+      (Complex.I * deriv (fun τ ↦
+          weightedExpectation (fun x ↦ Real.exp (-φ₀ x)) Ω (fun x ↦ Φ x τ)) 0 =
+        weightedExpectation (fun x ↦ Real.exp (-φ₀ x)) Ω (fun x ↦ Q x 0)) ∧
+      (∀ x ∈ Ω, Complex.I * deriv (fun τ ↦ Φ x τ) 0 =
+        gaugeOp φ₀ (fun y ↦ Φ y 0) x + Q x 0) ∧
+      (∀ i : Fin 2, ContDiffOn ℝ 1
+        (fun x ↦ ((Real.exp (-φ₀ x) ^ 2 : ℝ) : ℂ) * partialDir i (fun z ↦ Φ z 0) x)
+        Set.univ) ∧
+      (∫ y in frontier Ω, ∑ i : Fin 2,
+          ((Real.exp (-φ₀ y) ^ 2 : ℝ) : ℂ) * partialDir i (fun z ↦ Φ z 0) y *
+            ((lipschitzOutwardNormal Ω y i : ℝ) : ℂ)
+          ∂(μHE[2 - 1] : Measure (EuclideanSpace ℝ (Fin 2))) = 0) ∧
+      (∀ᵐ y ∂(μHE[2 - 1] : Measure (EuclideanSpace ℝ (Fin 2))).restrict (frontier Ω),
+        ‖lipschitzOutwardNormal Ω y‖ = 1) := by
+  intro Ω φ₀ Φ Q
+  have hΩ : IsBoundedLipschitzDomain Ω :=
+    isBoundedLipschitzDomain_ball (by decide) 0 one_pos
+  let L : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℂ :=
+    Complex.ofRealCLM.comp (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2))
+  have hΦ_eq : (fun y : EuclideanSpace ℝ (Fin 2) ↦ Φ y 0) = L := rfl
+  have h_partial : ∀ i : Fin 2, ∀ y : EuclideanSpace ℝ (Fin 2),
+      partialDir i (fun z ↦ Φ z 0) y = L (stdBasis i) := fun i y ↦ by
+    rw [partialDir_def, hΦ_eq, L.hasFDerivAt.fderiv]
+  have hflux : ∀ i : Fin 2, ContDiffOn ℝ 1
+      (fun x ↦ ((Real.exp (-φ₀ x) ^ 2 : ℝ) : ℂ) * partialDir i (fun z ↦ Φ z 0) x)
+      Set.univ := fun i ↦ by
+    have hfun : (fun x ↦ ((Real.exp (-φ₀ x) ^ 2 : ℝ) : ℂ) * partialDir i (fun z ↦ Φ z 0) x) =
+        fun _ ↦ L (stdBasis i) := funext fun y ↦ by
+      simp [φ₀, h_partial i y]
+    rw [hfun]
+    exact contDiffOn_const
+  have hΦ_diff : ∀ x ∈ Ω, ∀ i : Fin 2,
+      DifferentiableAt ℝ (partialDir i (fun y ↦ Φ y 0)) x := fun x _ i ↦ by
+    have hfun : partialDir i (fun y ↦ Φ y 0) = fun _ ↦ L (stdBasis i) := funext (h_partial i)
+    rw [hfun]
+    exact differentiableAt_const _
+  have h_pde : ∀ x ∈ Ω, Complex.I * deriv (fun τ ↦ Φ x τ) 0 =
+      gaugeOp φ₀ (fun y ↦ Φ y 0) x + Q x 0 := fun x _ ↦ by
+    have hlap : laplacian (fun y ↦ Φ y 0) x = 0 := by
+      rw [laplacian_def]
+      refine Finset.sum_eq_zero fun i _ ↦ ?_
+      have hfun : partialDir i (fun y ↦ Φ y 0) = fun _ ↦ L (stdBasis i) := funext (h_partial i)
+      rw [partialDir_congr_eventuallyEq (Eventually.of_forall (congrFun hfun)),
+        partialDir_def, (hasFDerivAt_const (L (stdBasis i)) x).fderiv]
+      simp
+    have hgrad : gradDot (fun y ↦ (φ₀ y : ℂ)) (fun y ↦ Φ y 0) x = 0 := by
+      rw [gradDot_def]
+      refine Finset.sum_eq_zero fun i _ ↦ ?_
+      simp [φ₀, partialDir_def]
+    simp [Φ, Q, gaugeOp_def, hlap, hgrad]
+  have h_int_zero : ∫ x in Ω, (x 0 : ℂ) = 0 := by
+    have hmp : MeasurePreserving (fun x : EuclideanSpace ℝ (Fin 2) ↦ -x) volume volume :=
+      Measure.measurePreserving_neg volume
+    have hemb : MeasurableEmbedding (fun x : EuclideanSpace ℝ (Fin 2) ↦ -x) :=
+      (MeasurableEquiv.neg (EuclideanSpace ℝ (Fin 2))).measurableEmbedding
+    have hpre : (fun x : EuclideanSpace ℝ (Fin 2) ↦ -x) ⁻¹' Ω = Ω := by
+      ext x
+      simp [Ω, Metric.mem_ball, dist_zero_right]
+    have hneg_eq : ∫ x in Ω, (x 0 : ℂ) = ∫ x in Ω, -(x 0 : ℂ) := by
+      have hi := hmp.setIntegral_preimage_emb hemb (fun x ↦ (x 0 : ℂ)) Ω
+      rw [hpre] at hi
+      exact hi.symm.trans (setIntegral_congr_fun Metric.isOpen_ball.measurableSet fun x _ ↦ by
+        simp [Complex.ofReal_neg])
+    rw [integral_neg] at hneg_eq
+    exact mul_left_cancel₀ (by norm_num : (2 : ℂ) ≠ 0) (by linear_combination hneg_eq)
+  have h_wexp : ∀ τ : ℝ,
+      weightedExpectation (fun x ↦ Real.exp (-φ₀ x)) Ω (fun x ↦ Φ x τ) = 0 := fun τ ↦ by
+    simp [weightedExpectation_def, φ₀, Φ, h_int_zero]
+  have h_ode : Complex.I * deriv (fun τ ↦
+      weightedExpectation (fun x ↦ Real.exp (-φ₀ x)) Ω (fun x ↦ Φ x τ)) 0 =
+      weightedExpectation (fun x ↦ Real.exp (-φ₀ x)) Ω (fun x ↦ Q x 0) := by
+    simp_rw [h_wexp]
+    simp [weightedExpectation_def, Q]
+  have h_comm : ∫ x in Ω, Complex.I * deriv (fun τ ↦ Φ x τ) 0 *
+      ((Real.exp (-φ₀ x) ^ 2 : ℝ) : ℂ) =
+      Complex.I * deriv (fun τ ↦
+        weightedExpectation (fun x ↦ Real.exp (-φ₀ x)) Ω (fun x ↦ Φ x τ)) 0 := by
+    simp_rw [h_wexp]
+    simp [Φ]
+  have h_res := boundedLipschitz_boundary_flux_eq_zero hΩ isOpen_univ (subset_univ _) φ₀ Φ Q 0
+    h_ode h_comm h_pde (fun _ _ ↦ differentiableAt_const _) hΦ_diff hflux
+    (integrableOn_zero.congr_fun (fun _ _ ↦ by simp [Q]) Metric.isOpen_ball.measurableSet)
+  exact ⟨hΩ, h_ode, h_pde, hflux, h_res.1, h_res.2⟩
 
 end ExpectationEvolutionAndBoundaryCurrent
 

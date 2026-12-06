@@ -44,7 +44,7 @@ on $\mathbb{R} / 2\pi\mathbb{Z}$.
 
 ## Source correspondence
 
-* `spectral_NN.tex` (, lines 1591–1708;
+* `spectral_NN.tex` (Proposition C.1, lines 1591–1708;
   Appendix C spectral-filter regularity infrastructure).
 
 ## Formalization Notes

@@ -10,55 +10,67 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2608_06863.Defs
+public import Papers.arxiv_2608_06863.TopologicalBridge
 
 import Mathlib.Order.LiminfLimsup
 import Mathlib.Topology.Algebra.Order.LiminfLimsup
 import Mathlib.Topology.Instances.Real.Lemmas
+import Papers.arxiv_2608_06863.KleinBottleRealization
 
 /-!
 # Proof of Chen and Lawrencenko's Second Conjecture
 
 Complete formalization of Section 3 and Section 5 of
 John M. Campbell, *On two conjectures on triangulations of 2-manifolds* (`arXiv:2608.06863`):
-every closed surface triangulation $T$ admits a cyclic face coloration using at most
-$|V(T)| + C(\chi(T))$ colors, where $K_M = 18(1 + |\chi(T)|)$ and $C(M) = K_M^2 + 3 K_M$,
-and consequently $\limsup_{|V(T)| \to \infty} \xi(T) / |V(T)| = 1$.
+every finite simplicial triangulation $T$ of a connected, closed $2$-manifold $M$ admits a cyclic
+face coloration using at most $|V(T)| + C(M)$ colors, where $K_M = 18(1 + |\chi(M)|)$ and
+$C(M) = K_M^2 + 3 K_M$, and consequently $\limsup_{|V(T)| \to \infty} \xi(T) / |V(T)| = 1$.
 
 ## Main declarations
 
 - `Papers.arxiv_2608_06863.sum_faceDegree_eq_six_mul_sub_eulerChar`: handshaking identity
-  $\sum_{v} d(v) = 6(|V(T)| - \chi(T))$ (`\eqref{fromhandshake}`).
+  $\sum_{v} d(v) = 6(|V(T)| - \chi(T))$ (Eq. (10)).
 - `Papers.arxiv_2608_06863.ncard_highDegreeVertices_le_campbellKappa`: high-degree vertex count
-  bound $|H(T)| \le K_M$ (`\eqref{HTleqKM}`).
+  bound $|H(T)| \le K_M$ (Eq. (14)).
 - `Papers.arxiv_2608_06863.exists_isCyclicColoration_of_isClosedSurfaceTriangulation`,
-  `Papers.arxiv_2608_06863.cyclicChromaticNumber_le_natCard_add_campbellBound`:
-  Theorem 1, $\xi(T) \le |V(T)| + C(\chi(T))$.
-- `Papers.arxiv_2608_06863.limsup_le_one_of_eulerChar_eq`:
-  asymptotic upper bound $\limsup_{|V(T)| \to \infty} \xi(T) / |V(T)| \le 1$ (`\eqref{limsup1}`).
+  `Papers.arxiv_2608_06863.cyclicChromaticNumber_le_natCard_add_campbellBound`,
+  `Papers.arxiv_2608_06863.cyclicChromaticNumber_le_natCard_add_campbellBound_of_chartedSpace`,
+  and `cyclicChromaticNumber_le_natCard_add_campbellBound_of_isTopologicalSurface`
+  (Theorem 1, $\xi(T) \le |V(T)| + C(M)$ for both combinatorial closed surface triangulations and
+  topological triangulations (`IsTriangulationOf M T`)).
+- `Papers.arxiv_2608_06863.ManifoldTriangulation`,
+  `Papers.arxiv_2608_06863.limsup_le_one_of_eulerChar_eq`,
+  `Papers.arxiv_2608_06863.limsup_cyclicChromaticNumber_div_eq_one`,
+  `Papers.arxiv_2608_06863.limsup_cyclicChromaticNumber_div_kleinBottle_eq_one`:
+  asymptotic upper bound $\limsup \le 1$ and exact equality
+  $\limsup_{|V(T)| \to \infty} \xi(T) / |V(T)| = 1$ (Eq. (31)).
 
 ## Source correspondence
 
-- Section 3 (, `TriangulationsV274.tex` lines 191–384):
-  - `\eqref{fromhandshake}`: `sum_faceDegree_eq_six_mul_sub_eulerChar`.
-  - `\eqref{boundhandshake}`, `\eqref{boundHT}`, `\eqref{HTleqKM}`:
-    `ncard_highDegreeVertices_mul_le`, `ncard_highDegreeVertices_le_rat`,
-    `ncard_highDegreeVertices_le_campbellKappa`.
-  - `\eqref{double2sets}`, `\eqref{boundexceptional}`: `card_exceptionalFaces_le_two_mul_choose`,
+- Section 3 (`TriangulationsV274.tex` lines 191–384):
+  - Eq. (10): `sum_faceDegree_eq_six_mul_sub_eulerChar`.
+  - Eq. (12), Eq. (13), Eq. (14): `ncard_highDegreeVertices_mul_le`,
+    `ncard_highDegreeVertices_le_rat`, `ncard_highDegreeVertices_le_campbellKappa`.
+  - Eq. (15), Eq. (16): `card_exceptionalFaces_le_two_mul_choose`,
     `card_exceptionalFaces_le_campbellKappa_mul`.
-  - Theorem 1 (, `\eqref{equivalentconj}`):
-    `exists_isCyclicColoration_of_isClosedSurfaceTriangulation`,
+  - Theorem 1 (Eq. (4)): `exists_isCyclicColoration_of_isClosedSurfaceTriangulation`,
     `cyclicChromaticNumber_le_natCard_add_campbellBound`,
-    `exists_const_cyclicChromaticNumber_le`.
+    `cyclicChromaticNumber_le_natCard_add_campbellBound_of_chartedSpace`,
+    `cyclicChromaticNumber_le_natCard_add_campbellBound_of_isTopologicalSurface`,
+    `exists_const_cyclicChromaticNumber_le`,
+    `exists_const_cyclicChromaticNumber_le_of_chartedSpace`,
+    `exists_const_cyclicChromaticNumber_le_of_isTopologicalSurface`.
 - Section 5 (`TriangulationsV274.tex` lines 525–538):
-  - `\eqref{limsup1}`: `limsup_le_one_of_eulerChar_eq`.
+  - Eq. (31): `limsup_le_one_of_eulerChar_eq`, `limsup_cyclicChromaticNumber_div_eq_one`,
+    `limsup_cyclicChromaticNumber_div_of_chartedSpace_eq_one`,
+    `limsup_cyclicChromaticNumber_div_kleinBottle_eq_one`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_06863
 
@@ -70,7 +82,7 @@ section HighDegreeBounds
 
 variable {ι : Type*}
 
-/-- Handshaking identity (`\eqref{fromhandshake}`): on a closed surface triangulation,
+/-- Handshaking identity (Eq. (10)): on a closed surface triangulation,
 $\sum_{v \in V(T)} d(v) = 6(|V(T)| - \chi(T))$. -/
 theorem sum_faceDegree_eq_six_mul_sub_eulerChar [Fintype ι]
     {K : AbstractSimplicialComplex ι} (hK : K.IsClosedSurfaceTriangulation) :
@@ -80,7 +92,7 @@ theorem sum_faceDegree_eq_six_mul_sub_eulerChar [Fintype ι]
   rw [K.faceCount_zero_eq_natCard, Nat.card_eq_fintype_card] at hf2
   omega
 
-/-- Product bound (`\eqref{boundhandshake}`): $|H(T)| \cdot |V(T)| \le 18(|V(T)| - \chi(T))$. -/
+/-- Product bound (Eq. (12)): $|H(T)| \cdot |V(T)| \le 18(|V(T)| - \chi(T))$. -/
 theorem ncard_highDegreeVertices_mul_le [Fintype ι]
     {K : AbstractSimplicialComplex ι} (hK : K.IsClosedSurfaceTriangulation) :
     ((highDegreeVertices K).ncard * Fintype.card ι : ℤ) ≤
@@ -109,7 +121,7 @@ theorem ncard_highDegreeVertices_mul_le [Fintype ι]
   rw [hH_ncard]
   omega
 
-/-- Rational bound (`\eqref{boundHT}`): $|H(T)| \le 18(1 - \chi(T) / |V(T)|)$. -/
+/-- Rational bound (Eq. (13)): $|H(T)| \le 18(1 - \chi(T) / |V(T)|)$. -/
 theorem ncard_highDegreeVertices_le_rat [Fintype ι]
     {K : AbstractSimplicialComplex ι} (hK : K.IsClosedSurfaceTriangulation) :
     ((highDegreeVertices K).ncard : ℚ) ≤
@@ -126,7 +138,7 @@ theorem ncard_highDegreeVertices_le_rat [Fintype ι]
     rw [sub_mul, one_mul, div_mul_cancel₀ _ hVpos.ne']
   nlinarith
 
-/-- High-degree vertex count bound (`\eqref{HTleqKM}`): $|H(T)| \le K_M$. -/
+/-- High-degree vertex count bound (Eq. (14)): $|H(T)| \le K_M$. -/
 theorem ncard_highDegreeVertices_le_campbellKappa
     {K : AbstractSimplicialComplex ι} (hK : K.IsClosedSurfaceTriangulation) :
     (highDegreeVertices K).ncard ≤ campbellKappa K.eulerChar := by
@@ -166,7 +178,7 @@ private lemma mem_exceptionalFaces_iff [DecidableEq ι] {K : AbstractSimplicialC
   dsimp only [exceptionalFaces]
   simp
 
-/-- Bound (`\eqref{double2sets}`): $|\mathcal{E}| \le 2 \binom{|H(T)|}{2}$. -/
+/-- Bound (Eq. (15)): $|\mathcal{E}| \le 2 \binom{|H(T)|}{2}$. -/
 private lemma card_exceptionalFaces_le_two_mul_choose [DecidableEq ι]
     {K : AbstractSimplicialComplex ι} [Fintype (Face2 K)]
     (hK : K.IsClosedSurfaceTriangulation) (Hfin : Finset ι) :
@@ -216,7 +228,7 @@ private lemma card_exceptionalFaces_le_two_mul_choose [DecidableEq ι]
     _ = 2 * Hfin.card.choose 2 := by
         rw [Finset.sum_const, Finset.card_powersetCard, smul_eq_mul, mul_comm]
 
-/-- Bound (`\eqref{boundexceptional}`): $|\mathcal{E}| \le K_M(K_M - 1)$. -/
+/-- Bound (Eq. (16)): $|\mathcal{E}| \le K_M(K_M - 1)$. -/
 private lemma card_exceptionalFaces_le_campbellKappa_mul [DecidableEq ι]
     {K : AbstractSimplicialComplex ι} [Fintype (Face2 K)]
     (hK : K.IsClosedSurfaceTriangulation) {Hfin : Finset ι}
@@ -696,7 +708,7 @@ private lemma stageThree_coloring [DecidableEq ι] [Fintype ι]
   refine ⟨c₃, (isCyclicColoration_iff_disjoint K c₃).mpr fun σ₁ σ₂ hne hcol ↦ ?_⟩
   exact hc₃ σ₁ (Finset.mem_univ σ₁) σ₂ (Finset.mem_univ σ₂) hne hcol
 
-/-- Theorem 1 (, constructive coloring): every closed surface triangulation
+/-- Theorem 1 (constructive coloring): every closed surface triangulation
 `K` admits a cyclic coloration using `Nat.card ι + campbellConstant K.eulerChar` colors. -/
 theorem exists_isCyclicColoration_of_isClosedSurfaceTriangulation
     {K : AbstractSimplicialComplex ι} (hK : K.IsClosedSurfaceTriangulation) :
@@ -720,7 +732,7 @@ theorem exists_isCyclicColoration_of_isClosedSurfaceTriangulation
   exact stageThree_coloring hK
     (fun v ↦ by simp [Hfin, mem_highDegreeVertices_iff]) hc₂ hdom₂
 
-/-- Theorem 1 (, `\eqref{equivalentconj}`): for every closed surface
+/-- Theorem 1 (Eq. (4)): for every closed surface
 triangulation `K`, $\xi(K) \le |V(K)| + C(\chi(K))$ where $C(M) = K_M^2 + 3 K_M$ and
 $K_M = 18(1 + |\chi(M)|)$. -/
 theorem cyclicChromaticNumber_le_natCard_add_campbellBound
@@ -740,13 +752,74 @@ theorem exists_const_cyclicChromaticNumber_le (chi : ℤ) :
   ⟨campbellConstant chi, fun hK hchi ↦
     hchi ▸ cyclicChromaticNumber_le_natCard_add_campbellBound hK⟩
 
+/-- **Theorem 1** (topological closed $2$-manifold formulation with `ChartedSpace`):
+for every connected, closed topological $2$-manifold $M$ and every finite simplicial triangulation
+`K` of $M$ (`IsTriangulationOf M K`), $\xi(K) \le |V(K)| + C(M)$ where
+$C(M) = K_M^2 + 3 K_M$ and $K_M = 18(1 + |\chi(M)|)$. -/
+theorem cyclicChromaticNumber_le_natCard_add_campbellBound_of_chartedSpace
+    {M : Type*} [TopologicalSpace M] [ConnectedSpace M]
+    [ChartedSpace (EuclideanSpace ℝ (Fin 2)) M]
+    {ι : Type*} {K : AbstractSimplicialComplex ι} (hK : IsTriangulationOf M K) :
+    cyclicChromaticNumber K ≤ Nat.card ι + campbellConstant (topEulerChar M) := by
+  obtain ⟨_, ⟨e⟩⟩ := isTriangulationOf_iff.mp hK
+  rw [← eulerChar_eq_topEulerChar_of_homeomorph e]
+  exact cyclicChromaticNumber_le_natCard_add_campbellBound
+    (isClosedSurfaceTriangulation_of_homeomorph_chartedSpace e)
+
+/-- **Theorem 1** (topological closed surface formulation with `IsTopologicalSurface`):
+for every connected closed topological surface $M$ and every finite simplicial triangulation `K` of
+$M$ (`IsTriangulationOf M K`), $\xi(K) \le |V(K)| + C(M)$ where $C(M) = K_M^2 + 3 K_M$ and
+$K_M = 18(1 + |\chi(M)|)$. -/
+theorem cyclicChromaticNumber_le_natCard_add_campbellBound_of_isTopologicalSurface
+    {M : Type*} [TopologicalSpace M] [ConnectedSpace M] [IsTopologicalSurface M]
+    {ι : Type*} {K : AbstractSimplicialComplex ι} (hK : IsTriangulationOf M K) :
+    cyclicChromaticNumber K ≤ Nat.card ι + campbellConstant (topEulerChar M) := by
+  obtain ⟨_, ⟨e⟩⟩ := isTriangulationOf_iff.mp hK
+  rw [← eulerChar_eq_topEulerChar_of_homeomorph e]
+  exact cyclicChromaticNumber_le_natCard_add_campbellBound
+    (isClosedSurfaceTriangulation_of_isTopologicalSurface e)
+
+/-- **Theorem 1** (`ChartedSpace` existential form): for every connected, closed $2$-manifold $M$,
+there exists a constant $C$ depending only on $M$ such that every finite simplicial triangulation
+`K` of $M$ satisfies $\xi(K) \le |V(K)| + C$. -/
+theorem exists_const_cyclicChromaticNumber_le_of_chartedSpace
+    (M : Type*) [TopologicalSpace M] [ConnectedSpace M]
+    [ChartedSpace (EuclideanSpace ℝ (Fin 2)) M] :
+    ∃ C : ℕ, ∀ {ι : Type*} {K : AbstractSimplicialComplex ι},
+      IsTriangulationOf M K → cyclicChromaticNumber K ≤ Nat.card ι + C :=
+  ⟨campbellConstant (topEulerChar M),
+    fun hK ↦ cyclicChromaticNumber_le_natCard_add_campbellBound_of_chartedSpace hK⟩
+
+/-- **Theorem 1** (`IsTopologicalSurface` existential form): for every connected closed
+topological surface $M$, there exists a constant $C$ depending only on $M$ such that every finite
+simplicial triangulation `K` of $M$ satisfies $\xi(K) \le |V(K)| + C$. -/
+theorem exists_const_cyclicChromaticNumber_le_of_isTopologicalSurface
+    (M : Type*) [TopologicalSpace M] [ConnectedSpace M] [IsTopologicalSurface M] :
+    ∃ C : ℕ, ∀ {ι : Type*} {K : AbstractSimplicialComplex ι},
+      IsTriangulationOf M K → cyclicChromaticNumber K ≤ Nat.card ι + C :=
+  ⟨campbellConstant (topEulerChar M),
+    fun hK ↦ cyclicChromaticNumber_le_natCard_add_campbellBound_of_isTopologicalSurface hK⟩
+
+/-- **Theorem 1** (`TauCeti.FiniteCWType` Euler characteristic formulation):
+when $M$ carries `[TauCeti.FiniteCWType M]` in the same universe as `ι`, the additive constant
+can be written directly using `TauCeti.eulerChar M`. -/
+theorem cyclicChromaticNumber_le_natCard_add_campbellBound_of_finiteCWType
+    {ι M : Type*} [TopologicalSpace M] [ConnectedSpace M] [IsTopologicalSurface M]
+    [TauCeti.FiniteCWType M] {K : AbstractSimplicialComplex ι} (hK : IsTriangulationOf M K)
+    (hchi : K.eulerChar = TauCeti.eulerChar M) :
+    cyclicChromaticNumber K ≤ Nat.card ι + campbellConstant (TauCeti.eulerChar M) := by
+  obtain ⟨_, ⟨e⟩⟩ := isTriangulationOf_iff.mp hK
+  rw [← hchi]
+  exact cyclicChromaticNumber_le_natCard_add_campbellBound
+    (isClosedSurfaceTriangulation_of_isTopologicalSurface e)
+
 end GreedyColoring
 
-/-! ### 3. Asymptotic cyclic chromatic ratio (`\eqref{limsup1}`) -/
+/-! ### 3. Asymptotic cyclic chromatic ratio (Eq. (31)) -/
 
 section AsymptoticRatio
 
-/-- Upper bound for `\eqref{limsup1}`: for any sequence of closed surface triangulations with fixed
+/-- Upper bound for Eq. (31): for any sequence of closed surface triangulations with fixed
 Euler characteristic $\chi$ and $|V(T_n)| \to \infty$,
 $\limsup_{n \to \infty} \xi(T_n) / |V(T_n)| \le 1$. -/
 theorem limsup_le_one_of_eulerChar_eq {ι : ℕ → Type*}
@@ -783,6 +856,183 @@ theorem limsup_le_one_of_eulerChar_eq {ι : ℕ → Type*}
     htend_rhs.isBoundedUnder_le
   exact (Filter.limsup_le_limsup (Filter.Eventually.of_forall hbound) hcobdd hbdd).trans_eq
     htend_rhs.limsup_eq
+
+/-- Sigma-type indexing all finite simplicial triangulations of a topological space `M` on canonical
+vertex sets `Fin n`, ordered by vertex count `T.1 = n`. -/
+@[nolint defsWithUnderscore]
+abbrev ManifoldTriangulation (M : Type*) [TopologicalSpace M] : Type _ :=
+  Σ n : ℕ, {K : AbstractSimplicialComplex (Fin n) // IsTriangulationOf M K}
+
+private lemma exists_large_subdivision_triangulation
+    {M : Type*} [TopologicalSpace M]
+    {ι₀ : Type*} {K₀ : AbstractSimplicialComplex ι₀} (hK₀ : IsTriangulationOf M K₀)
+    (hclosed₀ : K₀.IsClosedSurfaceTriangulation) :
+    ∃ (n₀ d₀ : ℕ), ∀ n : ℕ, ∃ (T : ManifoldTriangulation M),
+      T.1 = n₀ + n ∧ d₀ + n ≤ cyclicChromaticNumber T.2.1 := by
+  classical
+  obtain ⟨hfin₀, ⟨e₀⟩⟩ := isTriangulationOf_iff.mp hK₀
+  have : Finite ι₀ := hfin₀
+  obtain ⟨v₀⟩ := hclosed₀.isSurfaceTriangulation.nonempty
+  obtain ⟨τ₀, hτ₀, _, hcard₀⟩ :=
+    hclosed₀.isSurfaceTriangulation.isPure_two.exists_coface (K₀.singleton_mem v₀)
+  obtain ⟨a₀, b₀, c₀, hab, hac, hbc, rfl⟩ := Finset.card_eq_three.mp hcard₀
+  refine ⟨Nat.card ι₀, faceDegree K₀ a₀, fun n ↦ ?_⟩
+  obtain ⟨K, ⟨eh⟩, hdeg⟩ := exists_stellarEdgeSubdivide_iter K₀ hab hac hbc hτ₀ n
+  refine ⟨⟨Nat.card ι₀ + n, K, isTriangulationOf_iff.mpr ⟨inferInstance, ⟨eh.trans e₀⟩⟩⟩,
+    rfl, hdeg⟩
+
+private lemma limsup_cyclicChromaticNumber_div_eq_one_aux
+    {M : Type*} [TopologicalSpace M]
+    (htri : ∀ {n : ℕ} {K : AbstractSimplicialComplex (Fin n)},
+      IsTriangulationOf M K → K.IsClosedSurfaceTriangulation)
+    {ι₀ : Type*} {K₀ : AbstractSimplicialComplex ι₀} (hK₀ : IsTriangulationOf M K₀)
+    (hclosed₀ : K₀.IsClosedSurfaceTriangulation) :
+    Filter.limsup
+      (fun T : ManifoldTriangulation M ↦ (cyclicChromaticNumber T.2.1 : ℝ) / (T.1 : ℝ))
+      (Filter.comap (fun T : ManifoldTriangulation M ↦ T.1) Filter.atTop) = 1 := by
+  let F : Filter (ManifoldTriangulation M) :=
+    Filter.comap (fun T : ManifoldTriangulation M ↦ T.1) Filter.atTop
+  let ratio : ManifoldTriangulation M → ℝ :=
+    fun T ↦ (cyclicChromaticNumber T.2.1 : ℝ) / (T.1 : ℝ)
+  obtain ⟨n₀, d₀, hsub⟩ := exists_large_subdivision_triangulation hK₀ hclosed₀
+  have hnebot : F.NeBot := Filter.comap_neBot fun s hs ↦ by
+    obtain ⟨N, hN⟩ := Filter.mem_atTop_sets.mp hs
+    obtain ⟨T, hT1, _⟩ := hsub N
+    exact ⟨T, hN T.1 (by omega)⟩
+  let C : ℕ := campbellConstant (topEulerChar M)
+  have hbound_C : ∀ T : ManifoldTriangulation M, cyclicChromaticNumber T.2.1 ≤ T.1 + C := by
+    intro T
+    obtain ⟨eT⟩ := (isTriangulationOf_iff.mp T.2.2).2
+    have hchi : T.2.1.eulerChar = topEulerChar M := eulerChar_eq_topEulerChar_of_homeomorph eT
+    simpa [C, hchi] using cyclicChromaticNumber_le_natCard_add_campbellBound (htri T.2.2)
+  have hupper_ev : ∀ᶠ T in F, ratio T ≤ 1 + (C : ℝ) / (T.1 : ℝ) := by
+    refine Filter.eventually_comap.mpr ?_
+    filter_upwards [Filter.eventually_ge_atTop 1] with n hn T hTn
+    have hVpos : (0 : ℝ) < (T.1 : ℝ) := by
+      have : 1 ≤ T.1 := hTn ▸ hn
+      exact_mod_cast (by omega : 0 < T.1)
+    have hle : (cyclicChromaticNumber T.2.1 : ℝ) ≤ (T.1 : ℝ) + (C : ℝ) := by
+      exact_mod_cast hbound_C T
+    dsimp [ratio]
+    rw [div_le_iff₀ hVpos, add_mul, one_mul, div_mul_cancel₀ _ hVpos.ne']
+    exact hle
+  have hcobdd : F.IsCoboundedUnder (· ≤ ·) ratio := by
+    refine ⟨0, fun a ha ↦ ?_⟩
+    obtain ⟨T, hT⟩ := (Filter.eventually_map.mp ha).frequently.exists
+    exact le_trans (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) hT
+  have hbdd : F.IsBoundedUnder (· ≤ ·) ratio := by
+    refine ⟨1 + (C : ℝ), Filter.eventually_map.mpr ?_⟩
+    have hT_ge1_ev : ∀ᶠ T in F, 1 ≤ T.1 := by
+      refine Filter.eventually_comap.mpr ?_
+      filter_upwards [Filter.eventually_ge_atTop 1] with n hn T hTn
+      exact hTn ▸ hn
+    filter_upwards [hupper_ev, hT_ge1_ev] with T hT_up hT_ge1
+    have hT1 : (1 : ℝ) ≤ (T.1 : ℝ) := by exact_mod_cast hT_ge1
+    have hdiv : (C : ℝ) / (T.1 : ℝ) ≤ (C : ℝ) := div_le_self (Nat.cast_nonneg C) hT1
+    linarith
+  have hle_one : Filter.limsup ratio F ≤ 1 := by
+    refine (Filter.limsup_le_iff hcobdd hbdd).mpr fun y hy ↦ ?_
+    have hypos : 0 < y - 1 := sub_pos.mpr hy
+    obtain ⟨N, hN⟩ := exists_nat_gt ((C : ℝ) / (y - 1))
+    refine Filter.eventually_comap.mpr ?_
+    filter_upwards [Filter.eventually_ge_atTop (max N 1)] with n hn T hTn
+    have hTn1 : 1 ≤ T.1 := le_trans (le_max_right N 1) (hTn ▸ hn)
+    have hTnN : (N : ℝ) ≤ (T.1 : ℝ) := by
+      exact_mod_cast le_trans (le_max_left N 1) (hTn ▸ hn)
+    have hTpos : (0 : ℝ) < (T.1 : ℝ) := by exact_mod_cast (by omega : 0 < T.1)
+    have hle : (cyclicChromaticNumber T.2.1 : ℝ) ≤ (T.1 : ℝ) + (C : ℝ) := by
+      exact_mod_cast hbound_C T
+    have hratio : ratio T ≤ 1 + (C : ℝ) / (T.1 : ℝ) := by
+      dsimp [ratio]
+      rw [div_le_iff₀ hTpos, add_mul, one_mul, div_mul_cancel₀ _ hTpos.ne']
+      exact hle
+    have hCdiv : (C : ℝ) / (T.1 : ℝ) < y - 1 := by
+      rw [div_lt_iff₀ hTpos]
+      have hlt : (C : ℝ) < (y - 1) * (N : ℝ) := by
+        rwa [div_lt_iff₀ hypos, mul_comm (N : ℝ)] at hN
+      have hle_mul : (y - 1) * (N : ℝ) ≤ (y - 1) * (T.1 : ℝ) :=
+        mul_le_mul_of_nonneg_left hTnN hypos.le
+      exact hlt.trans_le hle_mul
+    linarith
+  have hone_le : 1 ≤ Filter.limsup ratio F := by
+    refine (Filter.le_limsup_iff hcobdd hbdd).mpr fun y hy ↦ ?_
+    have hypos : 0 < 1 - y := sub_pos.mpr hy
+    obtain ⟨N, hN⟩ := exists_nat_gt ((n₀ : ℝ) * y / (1 - y))
+    rw [Filter.frequently_iff]
+    intro s hs
+    obtain ⟨N₀, hN₀⟩ := Filter.mem_comap.mp hs
+    obtain ⟨M, hM⟩ := Filter.mem_atTop_sets.mp hN₀.1
+    let n : ℕ := max N (max M 1)
+    obtain ⟨T, hT1, hTdeg⟩ := hsub n
+    refine ⟨T, hN₀.2 (hM T.1 (by omega)), ?_⟩
+    have hn_pos : (0 : ℝ) < (n : ℝ) := by
+      have : 1 ≤ n := le_trans (le_max_right M 1) (le_max_right N _)
+      exact_mod_cast (by omega : 0 < n)
+    have hTpos : (0 : ℝ) < (T.1 : ℝ) := by
+      have : 1 ≤ T.1 := by omega
+      exact_mod_cast (by omega : 0 < T.1)
+    have hN_lt : (n₀ : ℝ) * y < (1 - y) * (n : ℝ) := by
+      have hN_le : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast le_max_left N (max M 1)
+      have hlt : (n₀ : ℝ) * y < (1 - y) * (N : ℝ) := by
+        rwa [div_lt_iff₀ hypos, mul_comm (N : ℝ)] at hN
+      exact hlt.trans_le (mul_le_mul_of_nonneg_left hN_le hypos.le)
+    have hyn : y * (T.1 : ℝ) < (d₀ + n : ℕ) := by
+      have hT_cast : (T.1 : ℝ) = (n₀ : ℝ) + (n : ℝ) := by exact_mod_cast hT1
+      have hdn_cast : ((d₀ + n : ℕ) : ℝ) = (d₀ : ℝ) + (n : ℝ) := by push_cast; ring
+      have hd0 : (0 : ℝ) ≤ (d₀ : ℝ) := Nat.cast_nonneg d₀
+      nlinarith
+    have hdeg_cast : ((d₀ + n : ℕ) : ℝ) ≤ (cyclicChromaticNumber T.2.1 : ℝ) := by
+      exact_mod_cast hTdeg
+    dsimp [ratio]
+    rw [lt_div_iff₀ hTpos]
+    exact hyn.trans_le hdeg_cast
+  exact le_antisymm hle_one hone_le
+
+/-- **Exact asymptotic equality (Section 5, Eq. (31))**:
+for every connected, closed topological surface `M` admitting at least one finite simplicial
+triangulation,
+$$\limsup_{|V(T)| \to \infty} \frac{\xi(T)}{|V(T)|} = 1$$
+over all finite simplicial triangulations `T : ManifoldTriangulation M`. -/
+theorem limsup_cyclicChromaticNumber_div_eq_one
+    {M : Type*} [TopologicalSpace M] [ConnectedSpace M] [IsTopologicalSurface M]
+    {ι₀ : Type*} {K₀ : AbstractSimplicialComplex ι₀} (hK₀ : IsTriangulationOf M K₀) :
+    Filter.limsup
+      (fun T : ManifoldTriangulation M ↦ (cyclicChromaticNumber T.2.1 : ℝ) / (T.1 : ℝ))
+      (Filter.comap (fun T : ManifoldTriangulation M ↦ T.1) Filter.atTop) = 1 := by
+  obtain ⟨_, ⟨e₀⟩⟩ := isTriangulationOf_iff.mp hK₀
+  exact limsup_cyclicChromaticNumber_div_eq_one_aux
+    (fun hT ↦ isClosedSurfaceTriangulation_of_isTopologicalSurface
+      (isTriangulationOf_iff.mp hT).2.some)
+    hK₀ (isClosedSurfaceTriangulation_of_isTopologicalSurface e₀)
+
+/-- **Exact asymptotic equality (`ChartedSpace` formulation, Section 5, Eq. (31))**:
+for every connected, closed $2$-manifold `M` (`ChartedSpace (EuclideanSpace ℝ (Fin 2)) M`)
+admitting at least one finite simplicial triangulation,
+$\limsup_{|V(T)| \to \infty} \xi(T) / |V(T)| = 1$. -/
+theorem limsup_cyclicChromaticNumber_div_of_chartedSpace_eq_one
+    {M : Type*} [TopologicalSpace M] [ConnectedSpace M]
+    [ChartedSpace (EuclideanSpace ℝ (Fin 2)) M]
+    {ι₀ : Type*} {K₀ : AbstractSimplicialComplex ι₀} (hK₀ : IsTriangulationOf M K₀) :
+    Filter.limsup
+      (fun T : ManifoldTriangulation M ↦ (cyclicChromaticNumber T.2.1 : ℝ) / (T.1 : ℝ))
+      (Filter.comap (fun T : ManifoldTriangulation M ↦ T.1) Filter.atTop) = 1 := by
+  obtain ⟨_, ⟨e₀⟩⟩ := isTriangulationOf_iff.mp hK₀
+  exact limsup_cyclicChromaticNumber_div_eq_one_aux
+    (fun hT ↦ isClosedSurfaceTriangulation_of_homeomorph_chartedSpace
+      (isTriangulationOf_iff.mp hT).2.some)
+    hK₀ (isClosedSurfaceTriangulation_of_homeomorph_chartedSpace e₀)
+
+/-- **Exact asymptotic equality for the Klein bottle (Section 5, Eq. (31))**:
+unconditionally, over all finite simplicial triangulations `T` of `KleinBottleQuotient`
+(witnessed by `kleinBottle8`), $\limsup_{|V(T)| \to \infty} \xi(T) / |V(T)| = 1$. -/
+theorem limsup_cyclicChromaticNumber_div_kleinBottle_eq_one :
+    Filter.limsup
+      (fun T : ManifoldTriangulation KleinBottleQuotient ↦
+        (cyclicChromaticNumber T.2.1 : ℝ) / (T.1 : ℝ))
+      (Filter.comap (fun T : ManifoldTriangulation KleinBottleQuotient ↦ T.1) Filter.atTop) = 1 :=
+  limsup_cyclicChromaticNumber_div_eq_one
+    (isTriangulationOf_iff.mpr
+      (isKleinBottleTriangulation_iff.mp isKleinBottleTriangulation_kleinBottle8))
 
 end AsymptoticRatio
 

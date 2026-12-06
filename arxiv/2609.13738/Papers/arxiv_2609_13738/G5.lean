@@ -33,23 +33,22 @@ import TauCeti.Analysis.Calculus.Gradient
 /-!
 # Gradient Estimates and Liouville Theorem in Region `G_5` (`arXiv:2609.13738` v1)
 
-This module formalizes Section 3.4 (`\subsubsection{Proof of Theorem \ref{them:0<p<,q>}}`,
-TeX lines 445–459 and 1205–1261 of `Sum-LiangZhang.tex`,
-`arXiv:2609.13738` v1, `CC BY 4.0`), covering the parameter region
-`G_5 = {(p, q) | 0 < p < (N + 3) / (N - 1), q ≥ (N + 1) / (N - 1)}` for `N ≥ 2`:
+This module formalizes Section 3.4 (Proof of Theorem `them:0<p<,q>`, TeX lines 445–459 and
+1205–1261 of `Sum-LiangZhang.tex`, `arXiv:2609.13738` v1, `CC BY 4.0`), covering the parameter
+region `G_5 = {(p, q) | 0 < p < (N + 3) / (N - 1), q ≥ (N + 1) / (N - 1)}` for `N ≥ 2`:
 
 ## Main declarations
 
-* `Papers.«arxiv-2609.13738».theorem_G5_estimate`: interior logarithmic gradient estimate
+* `Papers.arxiv_2609_13738.theorem_G5_estimate`: interior logarithmic gradient estimate
   `‖∇u(x)‖ / u(x) ≤ C(N, p, q) dist(x, ∂Ω)^{-1}` (with `c, C` independent of `M`) on proper
   open domains `Ω ≠ ⊤`, under `u ≤ c M^{2/(2p - (p+1)q)}` for `q ≤ 2` or
   `u ≥ c M^{2/(2p - (p+1)q)}` for `q > 2`.
-* `Papers.«arxiv-2609.13738».theorem_G5_liouville`: nonexistence of positive weak solutions of
+* `Papers.arxiv_2609_13738.theorem_G5_liouville`: nonexistence of positive weak solutions of
   `-Δu = u^p + M |∇u|^q` on `ℝ^N` satisfying the corresponding threshold bound in `G_5`.
-* `Papers.«arxiv-2609.13738».theorem_G5`: combined estimate and Liouville statement matching
+* `Papers.arxiv_2609_13738.theorem_G5`: combined estimate and Liouville statement matching
   `them:0<p<,q>`.
 
-## Source correspondence & errata
+## Source correspondence & formalization notes
 
 * Corresponds to `them:0<p<,q>` (TeX lines 445–459, proof at lines 1205–1261).
 * In TeX line 1214 (`(N + 1) / (N - 1) ≤ q < 2`), the Young factor inside `[...]^{2/q}` is `w^q`

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,6 +13,7 @@ module
 public import Papers.arxiv_2604_18526.FirstOrderCut
 public import Papers.arxiv_2604_18526.FirstOrderSemantics
 import Papers.arxiv_2604_18526.Completeness
+import Papers.arxiv_2604_18526.FirstOrderSoundness
 
 /-!
 # Equivalences, Replacement, and Alphabetic Variants in $QLET_F^+$
@@ -38,13 +39,12 @@ alphabetic variant equivalence (**Proposition 5.5**) for $QLET_F^+$.
 ## Source correspondence
 
 `QLETF+.tex`:
-- **Section 5** (`\label{sec.prop.qf}`, lines 3168–3371):
-  - **Definition 5.1** (`\label{def.compl.prop1}`): `QFormula.complexity` (defined in
-    `FirstOrderSyntax`).
-  - **Proposition 5.2** (`\label{prop.equiv.repl.qf}`, lines 3209–3239).
-  - **Proposition 5.3** (`\label{prop.equiv.prenex}`, lines 3241–3256).
-  - **Theorem 5.4** (`\label{th.replacement.qf}`, lines 3263–3344).
-  - **Proposition 5.5** (`\label{prop.alphab.var}`, lines 3360–3370).
+- **Section 5** (lines 3168–3371):
+  - **Definition 5.1**: `QFormula.complexity` (defined in `FirstOrderSyntax`).
+  - **Proposition 5.2** (lines 3209–3239).
+  - **Proposition 5.3** (lines 3241–3256).
+  - **Theorem 5.4** (lines 3263–3344).
+  - **Proposition 5.5** (lines 3360–3370).
 -/
 
 universe u v w
@@ -53,7 +53,7 @@ namespace Papers.arxiv_2604_18526
 
 open FirstOrder
 
-@[expose] public section
+public section
 
 /-! ### 1. Quantifier Equivalences (Propositions 5.2 and 5.3) -/
 
@@ -726,7 +726,7 @@ theorem QFormula.IsAlphaEquiv.noVoidQuantifiers_iff {A B : QFormula L}
   induction h with
   | refl _ => exact Iff.rfl
   | symm _ ih => exact ih.symm
-  | trans h1 _ ih1 ih2 => exact ih1.trans ih2
+  | trans _ _ ih1 ih2 => exact ih1.trans ih2
   | neg _ ih | con _ ih => exact ih
   | and _ _ ih1 ih2 | or _ _ ih1 ih2 =>
     simp only [QFormula.noVoidQuantifiers_and, QFormula.noVoidQuantifiers_or, ih1, ih2]

@@ -49,15 +49,15 @@ algebra and back* (`arXiv:2602.10926v1`), proved under standard Lean axioms.
   $A_y \in \mathfrak{d}_+$ and `HasConstCoeffLevyKhintchineRepr` of
   $(a_\alpha(y))_{\alpha \ne 0}$.
 * `Papers.«arxiv-2602.10926».kPosGeneratorSet_diffOpOfCoeffs_of_frozenCoeffOp`: frozen-coefficient
-  sufficiency for closed $K \subseteq \mathbb{R}^n$ (`\label{prop:genK}`).
+  sufficiency for closed $K \subseteq \mathbb{R}^n$ (Theorem 134).
 * `Papers.«arxiv-2602.10926».posGeneratorSet_diffOpOfCoeffs_iff`,
   `Papers.«arxiv-2602.10926».mainPosGeneratorsGeneral`: complete Lévy–Khintchine characterization
-  of degree-preserving generators in $\mathfrak{d}_+$ (`\label{thm:PosGeneratorsGeneral}`).
+  of degree-preserving generators in $\mathfrak{d}_+$ (Theorem 135).
 * `Papers.«arxiv-2602.10926».smul_eulerDeriv1_mem_kPosGeneratorSet_Ici`,
   `Papers.«arxiv-2602.10926».neg_pderiv_notMem_kPosGeneratorSet_Ici`,
   `Papers.«arxiv-2602.10926».frozenCoeffOp_smul_eulerDeriv1_notMem_kPosGeneratorSet_Ici`:
   scaling generator $a x\partial_x$ on $[0, \infty)$ showing frozen-coefficient failure for
-  $a < 0$ (`\label{rem:shift}`).
+  $a < 0$ (Remark 136).
 * `Papers.«arxiv-2602.10926».neg_eulerDeriv1_mem_kPosGeneratorSet_Icc`,
   `Papers.«arxiv-2602.10926».neg_pderiv_notMem_kPosGeneratorSet_Icc`,
   `Papers.«arxiv-2602.10926».chapter10_problem_counterexample`: Chapter 10 Problem
@@ -67,11 +67,11 @@ algebra and back* (`arXiv:2602.10926v1`), proved under standard Lean axioms.
 
 * `2026-02-10_MomenteOperators.tex` (`arXiv:2602.10926v1`,
   Ch. 10, §10.2 & Problems, lines 5444–5743):
-  - `\label{prop:genK}` (lines 5462–5555): `kPosGeneratorSet_diffOpOfCoeffs_of_frozenCoeffOp`,
+  - Theorem 134 (lines 5462–5555): `kPosGeneratorSet_diffOpOfCoeffs_of_frozenCoeffOp`,
     `kPosGeneratorSet_diffOpOfCoeffs_div_factorial_of_frozenCoeffOp`.
-  - `\label{thm:PosGeneratorsGeneral}` (lines 5561–5687): `posGeneratorSet_diffOpOfCoeffs_iff`,
+  - Theorem 135 (lines 5561–5687): `posGeneratorSet_diffOpOfCoeffs_iff`,
     `mainPosGeneratorsGeneral`.
-  - `\label{rem:shift}` (lines 5690–5728): `smul_eulerDeriv1_mem_kPosGeneratorSet_Ici`,
+  - Remark 136 (lines 5690–5728): `smul_eulerDeriv1_mem_kPosGeneratorSet_Ici`,
     `neg_pderiv_notMem_kPosGeneratorSet_Ici`,
     `frozenCoeffOp_smul_eulerDeriv1_notMem_kPosGeneratorSet_Ici`.
   - Chapter 10 Problem (lines 5736–5742): `neg_eulerDeriv1_mem_kPosGeneratorSet_Icc`,
@@ -112,6 +112,7 @@ private lemma mvPolynomial_eq_C_of_totalDegree_le_zero {f : Poly n} (hf : f.tota
     change multiDeg α ≤ 0 at hle; omega
 
 /-- Replacing the zero-th coefficient family entry `q 0` with `0`. -/
+@[nolint defsWithUnderscore]
 def zeroConstCoeffs (q : (Fin n →₀ ℕ) → MvPolynomial (Fin n) ℝ) (α : Fin n →₀ ℕ) :
     MvPolynomial (Fin n) ℝ :=
   if α = 0 then 0 else q α
@@ -126,6 +127,7 @@ theorem zeroConstCoeffs_apply (q : (Fin n →₀ ℕ) → MvPolynomial (Fin n) �
     zeroConstCoeffs q α = if α = 0 then 0 else q α := by rfl
 
 /-- Zeroing the constant-term differential coefficient of a `DegPreservingDiffSeries`. -/
+@[nolint defsWithUnderscore]
 def zeroConstDegPreserving (p : DegPreservingDiffSeries n ℝ) : DegPreservingDiffSeries n ℝ where
   coeffs := zeroConstCoeffs p.coeffs
   totalDegree_le α := by by_cases h0 : α = 0 <;> simp [h0, p.totalDegree_le α]
@@ -503,7 +505,7 @@ private lemma canonOnSub_restrict_eq_canonicalCoeffs {d : ℕ} {T : PolyEnd n}
 
 end FiniteDimEulerAndCanon
 
-/-! ### 3. Frozen-Coefficient Sufficiency for Closed $K$ (`\label{prop:genK}`) -/
+/-! ### 3. Frozen-Coefficient Sufficiency for Closed $K$ (Theorem 134) -/
 
 section PropGenK
 
@@ -565,16 +567,25 @@ private lemma pow_frozenCoeffOp_zeroConst_eq_zero {p₀ : DegPreservingDiffSerie
     intro f hf; rw [pow_succ, mul_apply_eq_comp]
     exact ih _ ((frozenCoeffOp_zeroConst_totalDegree_lt hp0 y f).2 d hf)
 
+private lemma frozenCoeffOp_preserves_totalDegree (q : (Fin n →₀ ℕ) → Poly n)
+    (y : Fin n → ℝ) (d : ℕ) (f : Poly n) (hf : f.totalDegree ≤ d) :
+    (frozenCoeffOp q y f).totalDegree ≤ d := by
+  rw [frozenCoeffOp_def, diffOpOfCoeffs_apply]
+  refine (MvPolynomial.totalDegree_finsetSum _ _).trans (Finset.sup_le fun α _ ↦ ?_)
+  refine (MvPolynomial.totalDegree_mul _ _).trans ?_
+  rw [MvPolynomial.totalDegree_C, zero_add]
+  exact ((totalDegree_iterPDeriv_le α f).trans (Nat.sub_le _ _)).trans hf
+
 private lemma fdExp_frozenCoeffOp_zeroConst_eq_sum {p₀ : DegPreservingDiffSeries n ℝ}
     (hp0 : p₀.coeffs 0 = 0) (y : Fin n → ℝ) {d : ℕ} {f : Poly n} (hf : f.totalDegree ≤ d)
     (t : ℝ) : fdExp (frozenCoeffOp p₀.coeffs y)
       (preserves_totalDegree_mem_fdSet fun D g hg ↦
-        constCoeffToPolyOp_preserves_totalDegree _ D g hg) t f =
+        frozenCoeffOp_preserves_totalDegree p₀.coeffs y D g hg) t f =
       ∑ k ∈ Finset.range (d + 1),
         (t ^ k / (k.factorial : ℝ)) • (((frozenCoeffOp p₀.coeffs y) ^ k) f) := by
   let By := frozenCoeffOp p₀.coeffs y
   have hBy : By ∈ fdSet n := preserves_totalDegree_mem_fdSet fun D g hg ↦
-    constCoeffToPolyOp_preserves_totalDegree _ D g hg
+    frozenCoeffOp_preserves_totalDegree p₀.coeffs y D g hg
   ext α; rw [MvPolynomial.coeff_sum]
   have hzero_out : ∀ k ∉ Finset.range (d + 1),
       (t ^ k / (k.factorial : ℝ)) * ((By ^ k) f).coeff α = 0 := fun k hk ↦ by
@@ -608,7 +619,7 @@ private lemma pow_frozenCoeffOp_eq_sum_tuples (q : (Fin n →₀ ℕ) → Poly n
       | zero => simpa using hf
       | succ j ihj =>
         rw [pow_succ', mul_apply_eq_comp]
-        exact constCoeffToPolyOp_preserves_totalDegree _ d _ ihj
+        exact frozenCoeffOp_preserves_totalDegree q y d _ ihj
     conv_lhs => arg 1; rw [frozenCoeffOp_def]
     rw [diffOpOfCoeffs_eq_sum_le _ _ hf_deg, ih f hf,
       ← Finset.sum_attach (multiIndexLe n d), ← Finset.univ_eq_attach]
@@ -824,7 +835,7 @@ private lemma isKPositivityPreserver_diagExpOp {K : Set (Fin n → ℝ)}
         MvPolynomial.eval x ((t ^ k / (k.factorial : ℝ)) • diagIterEnd p₀ k f)) =
       MvPolynomial.eval x (fdExp (frozenCoeffOp p₀.coeffs x)
         (preserves_totalDegree_mem_fdSet fun D g hg ↦
-          constCoeffToPolyOp_preserves_totalDegree _ D g hg) t f) := by
+          frozenCoeffOp_preserves_totalDegree p₀.coeffs x D g hg) t f) := by
     rw [fdExp_frozenCoeffOp_zeroConst_eq_sum hp0 x le_rfl t, map_sum]
     exact Finset.sum_congr rfl fun k _ ↦ by
       rw [MvPolynomial.smul_eq_C_mul, MvPolynomial.smul_eq_C_mul, map_mul, map_mul,
@@ -890,7 +901,7 @@ private lemma tendsto_diagExpOp_pow {p₀ : DegPreservingDiffSeries n ℝ} (hp0 
   dsimp only [e, V] at hpow_eq h
   simpa only [← hpow_eq, exp_endToFinCLM_eq_fdExp hB_fd (hB_inv d) t] using h
 
-/-- **Proposition `\label{prop:genK}` (`didio25KPosPresGen`, Thm. 6.11)**: let $K \subseteq
+/-- **Theorem 134 (`didio25KPosPresGen`, Thm. 6.11)**: let $K \subseteq
 \mathbb{R}^n$ be closed and let $A = \sum_\alpha p_\alpha \partial^\alpha$ preserve every degree
 subspace (`p : DegPreservingDiffSeries n ℝ`). If the frozen-coefficient operator
 $A_y = \sum_\alpha p_\alpha(y) \partial^\alpha$ belongs to $\mathfrak{d}_{\mathrm{Pos}(K)}$ for
@@ -950,11 +961,11 @@ theorem kPosGeneratorSet_diffOpOfCoeffs_of_frozenCoeffOp {K : Set (Fin n → ℝ
     have hval_m : ∀ m : ℕ, (degPreservingDiffSeriesEquiv n ℝ).toHomeomorph (q_m m) ⟨(α, β), hβα⟩ =
         φ (e (((diagExpOp p₀ (t / (m : ℝ))) ^ m).restrict (hGm_inv m))) := fun m ↦ by
       rw [hφ_apply, canonOnSub_restrict_eq_canonicalCoeffs (hGm_inv m) (le_rfl : multiDeg α ≤ d)]
-      rfl
+      simp only [ContinuousLinearEquiv.coe_toHomeomorph, degPreservingDiffSeriesEquiv_apply, q_m]
     have hval_lim : (degPreservingDiffSeriesEquiv n ℝ).toHomeomorph q_lim ⟨(α, β), hβα⟩ =
         φ (e ((fdExp B hB_fd t).restrict hExp_inv)) := by
       rw [hφ_apply, canonOnSub_restrict_eq_canonicalCoeffs hExp_inv (le_rfl : multiDeg α ≤ d)]
-      rfl
+      simp only [ContinuousLinearEquiv.coe_toHomeomorph, degPreservingDiffSeriesEquiv_apply, q_lim]
     change Tendsto (fun m : ℕ ↦
       (degPreservingDiffSeriesEquiv n ℝ).toHomeomorph (q_m m) ⟨(α, β), hβα⟩) atTop
       (𝓝 ((degPreservingDiffSeriesEquiv n ℝ).toHomeomorph q_lim ⟨(α, β), hβα⟩))
@@ -965,7 +976,7 @@ theorem kPosGeneratorSet_diffOpOfCoeffs_of_frozenCoeffOp {K : Set (Fin n → ℝ
   change IsKPositivityPreserver K (diffOpOfCoeffs (canonicalCoeffs (fdExp B hB_fd t))) at hlim_mem
   rwa [diffOpOfCoeffs_canonicalCoeffs] at hlim_mem
 
-/-- Variant of `\label{prop:genK}` for a family `a : (Fin n →₀ ℕ) → MvPolynomial (Fin n) ℝ`
+/-- Variant of Theorem 134 for a family `a : (Fin n →₀ ℕ) → MvPolynomial (Fin n) ℝ`
 with $\deg a_\alpha \le |\alpha|$ representing
 $A = \sum_{\alpha} \frac{a_\alpha}{\alpha!} \partial^\alpha$. -/
 theorem kPosGeneratorSet_diffOpOfCoeffs_div_factorial_of_frozenCoeffOp {K : Set (Fin n → ℝ)}
@@ -979,7 +990,7 @@ theorem kPosGeneratorSet_diffOpOfCoeffs_div_factorial_of_frozenCoeffOp {K : Set 
 
 end PropGenK
 
-/-! ### 4. Complete Degree-Preserving Characterization (`\label{thm:PosGeneratorsGeneral}`) -/
+/-! ### 4. Complete Degree-Preserving Characterization (Theorem 135) -/
 
 section PosGeneratorsGeneral
 
@@ -1013,8 +1024,8 @@ private lemma isPositivityPreserver_frozenCoeffOp_canonicalCoeffs_of_posPreserve
 private lemma frozenCoeffOp_invariant_mvPolyDegreeLE (q : (Fin n →₀ ℕ) → Poly n)
     (y : Fin n → ℝ) (d : ℕ) :
     ∀ f ∈ mvPolyDegreeLE n d, frozenCoeffOp q y f ∈ mvPolyDegreeLE n d := fun f hf ↦ by
-  rw [mem_mvPolyDegreeLE_iff] at hf ⊢; rw [frozenCoeffOp_def]
-  exact constCoeffToPolyOp_preserves_totalDegree _ d f hf
+  rw [mem_mvPolyDegreeLE_iff] at hf ⊢
+  exact frozenCoeffOp_preserves_totalDegree q y d f hf
 
 private noncomputable def freezeEndOnSub (d : ℕ) (y : Fin n → ℝ) :
     Module.End ℝ (mvPolyDegreeLE n d) →ₗ[ℝ] Module.End ℝ (mvPolyDegreeLE n d) where
@@ -1164,7 +1175,7 @@ theorem posGeneratorSet_diffOpOfCoeffs_iff_frozenCoeffOp (p : DegPreservingDiffS
   rw [← kPosGeneratorSet_univ] at h ⊢
   exact kPosGeneratorSet_diffOpOfCoeffs_of_frozenCoeffOp isClosed_univ p fun y _ ↦ h y
 
-/-- **Main Theorem (`\label{thm:PosGeneratorsGeneral}`, deg-preserving form)**: for a
+/-- **Main Theorem (Theorem 135, deg-preserving form)**: for a
 degree-preserving differential series `p : DegPreservingDiffSeries n ℝ`, `diffOpOfCoeffs p.coeffs`
 generates a positivity preserving semigroup (`∈ posGeneratorSet n`) if and only if at every
 $y \in \mathbb{R}^n$ the frozen-coefficient sequence
@@ -1225,7 +1236,7 @@ private lemma single_add_single_ne_zero (i j : Fin n) :
   simp only [Finsupp.add_apply, Finsupp.single_eq_same, Finsupp.zero_apply] at hval; omega
 
 /-- **Characterization of Degree-Preserving Generators of Positivity-Preserving Semigroups
-(`Main Thm. 6.12`, `\label{thm:PosGeneratorsGeneral}`)**: for $n \in \mathbb{N}$ and a polynomial
+(`Main Thm. 6.12`, Theorem 135)**: for $n \in \mathbb{N}$ and a polynomial
 coefficient family $a = (a_\alpha)_{\alpha \in \mathbb{N}_0^n}$ with $\deg a_\alpha \le |\alpha|$,
 $A = \sum_{\alpha} \frac{a_\alpha}{\alpha!} \partial^\alpha$ belongs to $\mathfrak{d}_+$ if and
 only if for every $y \in \mathbb{R}^n$, there exist $b(y) \in \mathbb{R}^n$, a symmetric positive
@@ -1279,12 +1290,12 @@ theorem mainPosGeneratorsGeneral (n : ℕ) (a : (Fin n →₀ ℕ) → MvPolynom
 
 end PosGeneratorsGeneral
 
-/-! ### 5. Remark `\label{rem:shift}` and Chapter 10 Problem -/
+/-! ### 5. Remark 136 and Chapter 10 Problem -/
 
 section RemarkAndProblem
 
 /-- Monomial eigenfunction power identity $(a x\partial_x)^k x^m = (a m)^k x^m$
-(`\label{rem:shift}`). -/
+(Remark 136). -/
 theorem smul_eulerDeriv1_pow_X_pow (a : ℝ) (k m : ℕ) :
     ((a • eulerDeriv1) ^ k) (MvPolynomial.X (0 : Fin 1) ^ m) =
       (a * (m : ℝ)) ^ k • (MvPolynomial.X (0 : Fin 1) ^ m) := by
@@ -1295,13 +1306,13 @@ theorem smul_eulerDeriv1_pow_X_pow (a : ℝ) (k m : ℕ) :
       eulerDeriv1_X_pow, smul_smul, smul_smul, pow_succ']; congr 1; ring
 
 /-- Explicit semigroup formula $(e^{t a x\partial_x} p)(x) = p(e^{at} x)$
-(`\label{rem:shift}`). -/
+(Remark 136). -/
 theorem eval_fdExp_smul_eulerDeriv1 (a t : ℝ) (x : Fin 1 → ℝ) (p : MvPolynomial (Fin 1) ℝ) :
     MvPolynomial.eval x (fdExp (a • eulerDeriv1) (smul_mem_fdSet a eulerDeriv1_mem_fdSet) t p) =
       MvPolynomial.eval (fun _ ↦ Real.exp (a * t) * x 0) p := by
   rw [fdExp_smul_gen eulerDeriv1_mem_fdSet a t, eval_fdExp_eulerDeriv1, mul_comm t a]
 
-/-- **Remark `\label{rem:shift}` (part 1)**: for every $a \in \mathbb{R}$, $a x\partial_x$
+/-- **Remark 136 (part 1)**: for every $a \in \mathbb{R}$, $a x\partial_x$
 generates a $[0, \infty)$-positivity preserving semigroup. -/
 theorem smul_eulerDeriv1_mem_kPosGeneratorSet_Ici (a : ℝ) :
     a • eulerDeriv1 ∈ kPosGeneratorSet {x : Fin 1 → ℝ | 0 ≤ x 0} := by
@@ -1330,7 +1341,7 @@ theorem frozenCoeffOp_smul_eulerDeriv1 (a : ℝ) (y : Fin 1 → ℝ) :
   · intro α _ hα; simp [Pi.single_eq_of_ne hα]
   · exact fun hn ↦ absurd (mem_multiIndexLe.mpr (by simp)) hn
 
-/-- **Remark `\label{rem:shift}` (part 2)**: for $a = -1$ and $y = 1$, the frozen-coefficient
+/-- **Remark 136 (part 2)**: for $a = -1$ and $y = 1$, the frozen-coefficient
 operator of $-x\partial_x$ at $y = 1$ equals $-\partial_x$. -/
 theorem frozenCoeffOp_neg_eulerDeriv1_one :
     frozenCoeffOp (canonicalCoeffs (-eulerDeriv1)) (fun _ : Fin 1 ↦ (1 : ℝ)) =
@@ -1380,14 +1391,14 @@ theorem smul_pderiv_notMem_kPosGeneratorSet_Ici {c : ℝ} (hc : c < 0) :
   rw [fdExp_smul_pderiv_X c 1, map_add, MvPolynomial.eval_X, MvPolynomial.eval_C,
     Pi.zero_apply, zero_add, one_mul] at hev; linarith
 
-/-- **Remark `\label{rem:shift}` (part 3)**: $-\partial_x \notin \mathfrak{d}_{\mathrm{Pos}([0,
+/-- **Remark 136 (part 3)**: $-\partial_x \notin \mathfrak{d}_{\mathrm{Pos}([0,
 \infty))}$. -/
 theorem neg_pderiv_notMem_kPosGeneratorSet_Ici :
     -(MvPolynomial.pderiv (0 : Fin 1)).toLinearMap ∉
       kPosGeneratorSet {x : Fin 1 → ℝ | 0 ≤ x 0} := by
   rw [← neg_one_smul ℝ]; exact smul_pderiv_notMem_kPosGeneratorSet_Ici (by norm_num)
 
-/-- **Remark `\label{rem:shift}` (general $a < 0$)**: for every $a < 0$ and $y > 0$, the frozen
+/-- **Remark 136 (general $a < 0$)**: for every $a < 0$ and $y > 0$, the frozen
 operator $(a x \partial_x)_y = (a y)\partial_x$ does not lie in
 $\mathfrak{d}_{\mathrm{Pos}([0, \infty))}$. -/
 theorem frozenCoeffOp_smul_eulerDeriv1_notMem_kPosGeneratorSet_Ici {a : ℝ} (ha : a < 0)
@@ -1396,7 +1407,7 @@ theorem frozenCoeffOp_smul_eulerDeriv1_notMem_kPosGeneratorSet_Ici {a : ℝ} (ha
   rw [frozenCoeffOp_smul_eulerDeriv1]
   exact smul_pderiv_notMem_kPosGeneratorSet_Ici (mul_neg_of_neg_of_pos ha hy)
 
-/-- Failure of translation invariance of $[0, \infty)$ (`\label{rem:shift}`): the shift
+/-- Failure of translation invariance of $[0, \infty)$ (Remark 136): the shift
 $e^{-\partial_x}$ does not preserve $\mathrm{Pos}([0, \infty))$. -/
 theorem translationOp_neg_notMem_conePreserverSet_Ici :
     translationOp (fun _ : Fin 1 ↦ (-1 : ℝ)) ∉
@@ -1455,7 +1466,7 @@ theorem neg_pderiv_notMem_kPosGeneratorSet_Icc :
 $A = -x \partial_x \in \mathfrak{d}$ preserves total degree and generates a $K$-positivity
 preserving semigroup, whereas at $y = 1 \in K$ its frozen-coefficient operator $A_1 = -\partial_x$
 is not in $\mathfrak{d}_{\mathrm{Pos}(K)}$ (showing the frozen-coefficient characterization of
-`\label{thm:PosGeneratorsGeneral}` and the converse of `\label{prop:genK}` fail on $[-1, 1]$). -/
+Theorem 135 and the converse of Theorem 134 fail on $[-1, 1]$). -/
 theorem chapter10_problem_counterexample : let K : Set (Fin 1 → ℝ) := {x | x 0 ∈ Set.Icc (-1) 1}
     let y : Fin 1 → ℝ := fun _ ↦ 1
     IsClosed K ∧ (-eulerDeriv1 ∈ fdSet 1) ∧ (∀ (d : ℕ) (p : MvPolynomial (Fin 1) ℝ),

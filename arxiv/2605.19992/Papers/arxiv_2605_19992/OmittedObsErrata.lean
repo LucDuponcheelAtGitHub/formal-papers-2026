@@ -22,10 +22,11 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Omitted Observer Initial-Data Hypotheses and $C^1$ Lifting Counterexamples
 
 Formalizes the counterexamples showing that:
-1. Even when all stated compatibility conditions `\eqref{CC}` hold, omitting $\hat{q}_0^{(i)} \in
-   H^2(0, 1)$, left Neumann compatibility $\hat{q}_{0x}^{(i)}(0) = u_{0x}^{(i)}(0) -
-   v_{0x}^{(i)}(0)$, or right Robin compatibility $\hat{q}_{0x}^{(i)}(1) = -l \hat{q}_0^{(i)}(1)$
-   prevents $H^2(0, 1) \cap C^1_t$ closed-loop solvability in Theorem 4.2 (`:808`).
+1. Even when all stated compatibility conditions (Equations (11a)–(11d)) hold, omitting
+   $\hat{q}_0^{(i)} \in H^2(0, 1)$, left Neumann compatibility $\hat{q}_{0x}^{(i)}(0) =
+   u_{0x}^{(i)}(0) - v_{0x}^{(i)}(0)$, or right Robin compatibility $\hat{q}_{0x}^{(i)}(1) =
+   -l \hat{q}_0^{(i)}(1)$ prevents $H^2(0, 1) \cap C^1_t$ closed-loop solvability in Theorem
+   4.3 (`:808`).
 2. Mere $C^1(\mathbb{R}_{\ge 0})$ boundary signals (`:470`) do not yield $C^1([0, \infty); X)$
    lifted forcing in `trackingLiftedFL2` (`prop_4_1_c1_boundary_lifted_forcing_not_c1`).
 -/
@@ -51,13 +52,13 @@ private lemma integral_mul_eq_scalarL2_inner_ooe {f g : ℝ → ℝ} {u v : Scal
 
 /-- Counterexample showing that the literal assumptions in Section 3.2 (`MAS_arxive_0515.tex:470-
 481`) omit $\hat{q}_0^{(i)} \in H^2(0, 1)$: even with zero smooth initial/boundary data satisfying
-all stated compatibility conditions `\eqref{CC}`, $\hat{q}_0^{(i)}(x) = |x - 1/2| - 1/2$ lies
-outside $H^2(0, 1)$. -/
+all stated compatibility conditions (Equations (11a)–(11d)), $\hat{q}_0^{(i)}(x) = |x - 1/2| - 1/2$
+lies outside $H^2(0, 1)$. -/
 theorem theorem_4_2_omitted_obs_h2_counterexample :
     let qHat₀Fun : Fin 2 → ℝ → ℝ := fun _ x ↦ |x - 1 / 2| - 1 / 2
     SatisfiesCompatibilityConditions erratum3Params 0 0 qHat₀Fun 0 0 0 0 0 ∧
       ¬ MemH2 (toScalarL2 (qHat₀Fun 0)) ∧
-      ¬ ∃ qHat₀ : SobolevH2_01, valH2L qHat₀ = toScalarL2 (qHat₀Fun 0) := by
+      ¬ ∃ qHat₀ : SobolevH201, valH2L qHat₀ = toScalarL2 (qHat₀Fun 0) := by
   intro qHat₀Fun
   have hcc : SatisfiesCompatibilityConditions erratum3Params 0 0 qHat₀Fun 0 0 0 0 0 := by
     have h0 : ∀ j : Fin 2, trackingErrorInit (0 : Fin 2 → ℝ → ℝ) 0 j = 0 := fun j ↦ by
@@ -97,18 +98,18 @@ theorem theorem_4_2_omitted_obs_h2_counterexample :
       hdL hdR (by norm_num) ⟨w, hae⟩
   exact ⟨hcc, hnot, fun ⟨qHat₀, hq⟩ ↦ hnot ⟨qHat₀, by rw [← valH2L_apply, hq]⟩⟩
 
-/-- Counterexample showing Theorem 4.2 (`MAS_arxive_0515.tex:808`) omits left Neumann compatibility
+/-- Counterexample showing Theorem 4.3 (`MAS_arxive_0515.tex:808`) omits left Neumann compatibility
 $\hat{q}_{0x}^{(i)}(0) = u_{0x}^{(i)}(0) - v_{0x}^{(i)}(0)$: even with smooth $H^2$ initial data
 satisfying (11a)–(11d) and the right Robin condition, no $C(\mathbb{R}_{\ge 0}; (H^2)^4) \cap
 C^1(\mathbb{R}_{\ge 0}; (L^2)^4)$ solution exists. -/
 theorem theorem_4_2_omitted_obs_left_bc_counterexample :
-    ∃ (qHat₀ : Fin 2 → SobolevH2_01) (qHat₀Fun : Fin 2 → ℝ → ℝ),
+    ∃ (qHat₀ : Fin 2 → SobolevH201) (qHat₀Fun : Fin 2 → ℝ → ℝ),
       (∀ i, valH2L (qHat₀ i) = toScalarL2 (qHat₀Fun i)) ∧
       H2CompatibilityConditions erratum3Params 0 0 qHat₀ 0 0 0 0 0 ∧
       SatisfiesCompatibilityConditions erratum3Params 0 0 qHat₀Fun 0 0 0 0 0 ∧
       (∀ i, evalOneDerivH2L (qHat₀ i) = -erratum3Params.l * evalOneH2L (qHat₀ i)) ∧
-      ¬ ∃ (u : Fin 2 → ℝ → SobolevH2_01) (uRef : ℝ → SobolevH2_01)
-        (v qHat : Fin 2 → ℝ → SobolevH2_01),
+      ¬ ∃ (u : Fin 2 → ℝ → SobolevH201) (uRef : ℝ → SobolevH201)
+        (v qHat : Fin 2 → ℝ → SobolevH201),
         IsH2ClosedLoopSolution erratum3Params u uRef v qHat 0 0 0 0 0 0 0 0 qHat₀ := by
   let φ : ℝ → ℝ := fun x ↦ x - (3 / 4 : ℝ) * x ^ 2
   have hφ : Differentiable ℝ φ := differentiable_id.sub ((differentiable_id.pow 2).const_mul _)
@@ -122,7 +123,7 @@ theorem theorem_4_2_omitted_obs_left_bc_counterexample :
       ((hasDerivAt_id' x).const_mul (3 / 2 : ℝ))).congr_deriv (by ring)).deriv
   have hφ'' : ContinuousOn (deriv (deriv φ)) (Icc 0 1) := by
     rw [hd2]; exact continuousOn_const
-  let w₀ : SobolevH2_01 := ofC2H2 hφ hφ' hφ''
+  let w₀ : SobolevH201 := ofC2H2 hφ hφ' hφ''
   have hw₀ := ofC2H2_spec hφ hφ' hφ''
   change valH2L w₀ = toScalarL2 φ ∧ secondDerivH2L w₀ = toScalarL2 (deriv (deriv φ)) ∧
     evalZeroH2L w₀ = φ 0 ∧ evalOneH2L w₀ = φ 1 ∧
@@ -131,7 +132,7 @@ theorem theorem_4_2_omitted_obs_left_bc_counterexample :
   have hz1 : evalOneH2L w₀ = 1 / 4 := by rw [hw₀.2.2.2.1]; dsimp only [φ]; ring
   have hd0_0 : evalZeroDerivH2L w₀ = 1 := by rw [hw₀.2.2.2.2.1, hd1]; ring
   have hd0_1 : evalOneDerivH2L w₀ = -1 / 2 := by rw [hw₀.2.2.2.2.2, hd1]; ring
-  let qHat₀ : Fin 2 → SobolevH2_01 := fun _ ↦ w₀
+  let qHat₀ : Fin 2 → SobolevH201 := fun _ ↦ w₀
   let qHat₀Fun : Fin 2 → ℝ → ℝ := fun _ ↦ φ
   have hcc_h2 : H2CompatibilityConditions erratum3Params 0 0 qHat₀ 0 0 0 0 0 :=
     ⟨fun _ ↦ by simp [qHat₀, hz0], fun _ ↦ by simp, by simp, by simp,
@@ -155,18 +156,18 @@ theorem theorem_4_2_omitted_obs_left_bc_counterexample :
   simp only [Pi.zero_apply, map_zero, sub_zero, qHat₀, hd0_0] at heq
   norm_num at heq
 
-/-- Counterexample showing Theorem 4.2 (`MAS_arxive_0515.tex:808`) omits right Robin compatibility
+/-- Counterexample showing Theorem 4.3 (`MAS_arxive_0515.tex:808`) omits right Robin compatibility
 $\hat{q}_{0x}^{(i)}(1) = -l \hat{q}_0^{(i)}(1)$: even with smooth $H^2$ initial data satisfying
 (11a)–(11d) and the left Neumann condition, no $C(\mathbb{R}_{\ge 0}; (H^2)^4) \cap
 C^1(\mathbb{R}_{\ge 0}; (L^2)^4)$ solution exists. -/
 theorem theorem_4_2_omitted_obs_right_bc_counterexample :
-    ∃ (qHat₀ : Fin 2 → SobolevH2_01) (qHat₀Fun : Fin 2 → ℝ → ℝ),
+    ∃ (qHat₀ : Fin 2 → SobolevH201) (qHat₀Fun : Fin 2 → ℝ → ℝ),
       (∀ i, valH2L (qHat₀ i) = toScalarL2 (qHat₀Fun i)) ∧
       H2CompatibilityConditions erratum3Params 0 0 qHat₀ 0 0 0 0 0 ∧
       SatisfiesCompatibilityConditions erratum3Params 0 0 qHat₀Fun 0 0 0 0 0 ∧
       (∀ i, evalZeroDerivH2L (qHat₀ i) = evalZeroDerivH2L (0 - 0)) ∧
-      ¬ ∃ (u : Fin 2 → ℝ → SobolevH2_01) (uRef : ℝ → SobolevH2_01)
-        (v qHat : Fin 2 → ℝ → SobolevH2_01),
+      ¬ ∃ (u : Fin 2 → ℝ → SobolevH201) (uRef : ℝ → SobolevH201)
+        (v qHat : Fin 2 → ℝ → SobolevH201),
         IsH2ClosedLoopSolution erratum3Params u uRef v qHat 0 0 0 0 0 0 0 0 qHat₀ := by
   let φ : ℝ → ℝ := fun x ↦ x ^ 2
   have hφ : Differentiable ℝ φ := differentiable_id.pow 2
@@ -176,7 +177,7 @@ theorem theorem_4_2_omitted_obs_right_bc_counterexample :
   have hd2 : deriv (deriv φ) = fun _ ↦ 2 := by
     rw [hd1]; exact funext fun x ↦ (((hasDerivAt_id' x).const_mul 2).congr_deriv (by ring)).deriv
   have hφ'' : ContinuousOn (deriv (deriv φ)) (Icc 0 1) := by rw [hd2]; exact continuousOn_const
-  let w₀ : SobolevH2_01 := ofC2H2 hφ hφ' hφ''
+  let w₀ : SobolevH201 := ofC2H2 hφ hφ' hφ''
   have hw₀ := ofC2H2_spec hφ hφ' hφ''
   change valH2L w₀ = toScalarL2 φ ∧ secondDerivH2L w₀ = toScalarL2 (deriv (deriv φ)) ∧
     evalZeroH2L w₀ = φ 0 ∧ evalOneH2L w₀ = φ 1 ∧
@@ -185,7 +186,7 @@ theorem theorem_4_2_omitted_obs_right_bc_counterexample :
   have hz1 : evalOneH2L w₀ = 1 := by rw [hw₀.2.2.2.1]; dsimp only [φ]; ring
   have hd0_0 : evalZeroDerivH2L w₀ = 0 := by rw [hw₀.2.2.2.2.1, hd1]; ring
   have hd0_1 : evalOneDerivH2L w₀ = 2 := by rw [hw₀.2.2.2.2.2, hd1]; ring
-  let qHat₀ : Fin 2 → SobolevH2_01 := fun _ ↦ w₀
+  let qHat₀ : Fin 2 → SobolevH201 := fun _ ↦ w₀
   let qHat₀Fun : Fin 2 → ℝ → ℝ := fun _ ↦ φ
   have hcc_h2 : H2CompatibilityConditions erratum3Params 0 0 qHat₀ 0 0 0 0 0 :=
     ⟨fun _ ↦ by simp [qHat₀, hz0], fun _ ↦ by simp, by simp, by simp,
@@ -210,7 +211,7 @@ theorem theorem_4_2_omitted_obs_right_bc_counterexample :
   norm_num at heq
 
 /-- Counterexample showing that $C^1(\mathbb{R}_{\ge 0})$ boundary signals (`MAS_arxive_0515.tex:
-470`) do not yield $C^1([0, \infty); X)$ lifted forcing for Proposition 4.1 (`:697`): choosing
+470`) do not yield $C^1([0, \infty); X)$ lifted forcing for Proposition 4.2 (`:697`): choosing
 $q^{(i)}(t) = \mathrm{sgn}(t - 1)(t - 1)^2 \in C^1([0, \infty))$ gives $q'(t) = 2|t - 1|$,
 whose corner at $t = 1$ prevents the quadratic-lifting time derivative in `trackingLiftedFL2`
 from being differentiable on `[0, ∞)`. -/

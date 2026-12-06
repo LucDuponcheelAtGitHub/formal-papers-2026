@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,11 +17,11 @@ import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Two-Site Gaussian Conditioning for Lemma 8 (`\eqref{p2}`)
+# Two-Site Gaussian Conditioning for Lemma 8 (Equation (11))
 
 Normalized inner-product Cauchy--Schwarz bound, two-site cavity difference and removal bounds, and
 the two-site Gaussian conditioning expectation bound `r12_canonical_two_site_expect`
-(`\eqref{p2}`), used in `FreeEnergyOverlap.lean` to prove **Lemma 8**.
+(Equation (11)), used in `FreeEnergyOverlap.lean` to prove **Lemma 8**.
 
 ## Main declarations
 
@@ -31,13 +31,13 @@ the two-site Gaussian conditioning expectation bound `r12_canonical_two_site_exp
   $|\frac{1}{n}\langle u, v \rangle| \le \|u\|_n \|v\|_n$.
 - `Papers.arxiv_2604_25535.r12_canonical_two_site_diff_sq`, `r12_two_site_p_remove_bound`,
   `r12_canonical_two_site_expect`: two-site cavity difference, removal, and expectation bounds
-  (`\eqref{p2}`).
+  (Equation (11)).
 
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`:
-  - Section 2.1 (`article.tex`, lines 740--805): Step 2b (`\eqref{p2}`) of Lemma 8.
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`:
+  - Section 2.1 (`arxiv.tex`, lines 819--878): Step 2b (Equation (11)) of Lemma 8.
 
 ## Formalization Notes
 
@@ -88,7 +88,7 @@ theorem abs_inv_mul_dotProduct_le_normN {n : ℕ} (hn : 0 < n) (u v : Fin n → 
     _ = ((∑ i : Fin n, u i ^ 2) / (n : ℝ)) * ((∑ i : Fin n, v i ^ 2) / (n : ℝ)) := by
         field_simp [hn'.ne']
 
-/-! ### Two-site cavity difference, removal, and Gaussian conditioning (`\eqref{p2}`) -/
+/-! ### Two-site cavity difference, removal, and Gaussian conditioning (Equation (11)) -/
 
 theorem r12_canonical_two_site_diff_sq {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : ℕ → ℝ}
     {Cs t : ℝ} (hK : SatisfiesAssK S K Cs) (ht : SatisfiesAssHTNonneg t S) (h : ℝ) :

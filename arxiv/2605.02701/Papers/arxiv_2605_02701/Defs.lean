@@ -10,24 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-/-
-Source paper attribution (adapted work):
-Adapted from Davide Nobile and Philipp Grohs, "Robust and Fast Training via Per-Sample Clipping",
-arXiv:2605.02701 (v1, 2026-06-23), https://arxiv.org/abs/2605.02701.
-Copyright (c) 2026 Davide Nobile, Philipp Grohs. Licensed under Creative Commons Attribution 4.0
-International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
-(legal code: https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
-per Section 5 (Disclaimer of Warranties and Limitation of Liability).
-Modification notice: this file is an AI-generated Lean 4 formalization adapted from the source
-preprint, with no endorsement by the original authors implied.
--/
-
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.Probability.Independence.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -106,11 +93,11 @@ structure OracleAssumptions {d : ℕ} {Ξ : Type*} [MeasurableSpace Ξ]
     ∫ z, ‖gradF x z‖ ^ p ∂𝒟 ≤ σ ^ p
 
 /-- Initialization gap `Δ₁ := F(x₁) - F*` (`Assumptions 2.1`). -/
-@[expose] def initGap {d : ℕ} (F : EuclideanSpace ℝ (Fin d) → ℝ) (FStar : ℝ)
+@[expose, nolint defsWithUnderscore]
+def initGap {d : ℕ} (F : EuclideanSpace ℝ (Fin d) → ℝ) (FStar : ℝ)
     (x₁ : EuclideanSpace ℝ (Fin d)) : ℝ :=
   F x₁ - FStar
 
-@[simp]
 theorem initGap_def {d : ℕ} (F : EuclideanSpace ℝ (Fin d) → ℝ) (FStar : ℝ)
     (x₁ : EuclideanSpace ℝ (Fin d)) :
     initGap F FStar x₁ = F x₁ - FStar := rfl
@@ -150,7 +137,8 @@ theorem OracleAssumptions.integrable_gradF {d : ℕ} {Ξ : Type*} [MeasurableSpa
 /-! ### 2. Per-Sample Clipping Operator and PS-Clip-SGD Recursion -/
 
 /-- Euclidean ball projection / norm-clipping operator `min(1, R / ‖v‖) • v`. -/
-@[expose] def clipVec {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (R : ℝ) (v : E) : E :=
+@[expose, nolint defsWithUnderscore]
+def clipVec {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (R : ℝ) (v : E) : E :=
   min 1 (R / ‖v‖) • v
 
 theorem clipVec_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (R : ℝ) (v : E) :
@@ -213,7 +201,8 @@ theorem measurable_clipVec {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
 
 /-- Per-sample clipping factor `γ_t^{(k)} = min(1, α (k + 1)^{1/β} / ‖v‖)` for 0-indexed sample
 `k : ℕ` (`Equation (2)`). -/
-@[expose] def psClipFactor {d : ℕ} (α β : ℝ) (k : ℕ) (v : EuclideanSpace ℝ (Fin d)) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def psClipFactor {d : ℕ} (α β : ℝ) (k : ℕ) (v : EuclideanSpace ℝ (Fin d)) : ℝ :=
   min 1 (α * ((k + 1 : ℝ) ^ (1 / β)) / ‖v‖)
 
 theorem psClipFactor_smul_eq_clipVec {d : ℕ} (α β : ℝ) (k : ℕ) (v : EuclideanSpace ℝ (Fin d)) :
@@ -221,7 +210,8 @@ theorem psClipFactor_smul_eq_clipVec {d : ℕ} (α β : ℝ) (k : ℕ) (v : Eucl
 
 /-- Per-sample clipped gradient estimator `G(x, α, β) = (1 / n) ∑_{k=1}^n γ^{(k)} ∇f(x, ξ^{(k)})`
 (`Equation (2)`). -/
-@[expose] def psClipEstimator {d n : ℕ} {Ξ : Type*}
+@[expose, nolint defsWithUnderscore]
+def psClipEstimator {d n : ℕ} {Ξ : Type*}
     (gradF : EuclideanSpace ℝ (Fin d) → Ξ → EuclideanSpace ℝ (Fin d))
     (α β : ℝ) (x : EuclideanSpace ℝ (Fin d)) (samples : Fin n → Ξ) :
     EuclideanSpace ℝ (Fin d) :=
@@ -236,7 +226,8 @@ theorem psClipEstimator_def {d n : ℕ} {Ξ : Type*}
 
 /-- Iterates `x_t` of per-sample clipped SGD (`PS-Clip-SGD`, Section 3): `x_0 = x₁` and
 `x_{t+1} = x_t - η_t G(x_t, α, β)`. -/
-@[expose] def psClipSGDIterate {d n : ℕ} {Ξ : Type*}
+@[expose, nolint defsWithUnderscore]
+def psClipSGDIterate {d n : ℕ} {Ξ : Type*}
     (gradF : EuclideanSpace ℝ (Fin d) → Ξ → EuclideanSpace ℝ (Fin d))
     (α β : ℝ) (η : ℕ → ℝ) (x₁ : EuclideanSpace ℝ (Fin d))
     (samples : ℕ → Fin n → Ξ) : ℕ → EuclideanSpace ℝ (Fin d)

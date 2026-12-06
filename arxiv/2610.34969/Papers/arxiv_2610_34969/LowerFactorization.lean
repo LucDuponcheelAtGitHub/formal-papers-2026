@@ -61,19 +61,19 @@ All references are to `Idempotent_radicals3.tex`, Section 3
 - Lines 268–277: `CondI`, `CondII`, `CondII'`,
   `CondIII`, `condIII_iff_isZero`,
   `condI_and_condII_iff_condI_and_condII'`.
-- Lines 280–305 (`\label{theo3.1}`, Theorem 3.1, Remark 3.2):
+- Lines 280–305 (Theorem 3.1, Remark 3.2):
   `preradicalOfOrthFactorization`,
   `idempotentPreradicalOrderIsoOrthFactorization`,
   `idempotentRadicalOrderIsoOrthFactorization`,
   `exists_condI_condII_not_condIII`.
-- Lines 309–355 (Proposition 3.3 `\label{prop3.2}`, Theorem 3.4): `CondIV`,
+- Lines 309–355 (Proposition 3.3, Theorem 3.4): `CondIV`,
   `CondV`, `condV_iff_exists`, `condIV_iff_condV`,
   `isHereditary_iff_lowerCondIV`, `isHereditary_iff_lowerCondV`,
   `hereditaryPreradicalOrderIsoOrthFactorization`,
   `hereditaryPreradicalOrderIsoOrthFactorizationV`,
   `hereditaryRadicalOrderIsoOrthFactorization`,
   `hereditaryRadicalOrderIsoOrthFactorizationV`.
-- Lines 359–401 (Proposition 3.5 `\label{prop3.3}`, Theorem 3.6): `CondVI`,
+- Lines 359–401 (Proposition 3.5, Theorem 3.6): `CondVI`,
   `condVI_iff_exists`, `isCohereditary_iff_lowerCondVI_of_isIdempotent`,
   `isCohereditary_iff_lowerCondVI`, `condIII_of_condI_condII_condVI`,
   `cohereditaryIdempotentRadicalOrderIsoOrthFactorization`.
@@ -83,11 +83,10 @@ All references are to `Idempotent_radicals3.tex`, Section 3
   for `$e \in \mathbb{E}_1$`; line 263 prints `$\mathbb{M}$-submodule` for
   `$\mathbb{M}_1$-submodule`.
 - Line 317 prints "into $N$ and $M$ respectively" instead of "into $M$ and $M'$ respectively".
-- Line 388 cites "condition (v)" where condition (vi) is meant (and labels Proposition 3.5 as
-  `\label{prop3.3}` and Proposition 3.3 as `\label{prop3.2}`).
+- Line 388 cites "condition (v)" where condition (vi) is meant (in Proposition 3.5).
 -/
 
-@[expose] public section
+public section
 
 universe v u
 
@@ -101,6 +100,7 @@ variable {Λ : Type u} [Ring Λ]
 
 /-- The lower closure operator `c_R` associated to a module preradical `R` on `ModuleCat.{v} Λ`,
 sending each submodule `N ≤ M` to `N ⊔ R M`. -/
+@[expose]
 def lowerClosure (R : ModulePreradical.{v, u} Λ) : ModuleClosureOperator.{v, u} Λ where
   cl M N := N ⊔ R M
   le_cl _ _ := le_sup_left
@@ -180,6 +180,7 @@ variable {Λ : Type u} [Ring Λ]
 
 /-- The lower orthogonal factorization system `(E₁, M₁) = G(c_R)` associated to an idempotent
 preradical `R` on `ModuleCat.{v} Λ` via `closureOrderIsoOrthFactorization`. -/
+@[expose]
 def lowerOrthFactorization (R : ModulePreradical.{v, u} Λ) (hR : R.IsIdempotent) :
     OrthFactorization (ModuleCat.{v} Λ) :=
   (OrderDual.ofDual (closureOrderIsoOrthFactorization
@@ -237,6 +238,7 @@ theorem map_subtype_range_sup_preradical_eq {R : ModulePreradical.{v, u} Λ}
 
 /-- Explicit `((lowerOrthFactorization R hR).left, (lowerOrthFactorization R hR).right)`-
 factorization of `f : M ⟶ M'` through `ModuleCat.of Λ ↥(LinearMap.range f.hom ⊔ R M')`. -/
+@[expose]
 def lowerFactorizationData (R : ModulePreradical.{v, u} Λ) (hR : R.IsIdempotent)
     {M M' : ModuleCat.{v} Λ} (f : M ⟶ M') :
     MapFactorizationData (lowerOrthFactorization R hR).left
@@ -310,6 +312,7 @@ variable {Λ : Type u} [Ring Λ]
 
 /-- Condition (i) on a morphism property `M_prop` in `ModuleCat.{v} Λ`: every morphism in
 `M_prop` is a monomorphism. -/
+@[expose]
 def CondI (M_prop : MorphismProperty (ModuleCat.{v} Λ)) : Prop :=
   M_prop ≤ monomorphisms (ModuleCat.{v} Λ)
 
@@ -336,6 +339,7 @@ theorem CondI.mono {M_prop : MorphismProperty (ModuleCat.{v} Λ)} (hI : CondI M_
 
 /-- Condition (ii) on a morphism property `M_prop` in `ModuleCat.{v} Λ`: whenever `f ≫ m' = m`
 with `m ∈ M_prop` and `Mono m'`, one has `m' ∈ M_prop`. -/
+@[expose]
 def CondII (M_prop : MorphismProperty (ModuleCat.{v} Λ)) : Prop :=
   ∀ {A B C : ModuleCat.{v} Λ} (m : A ⟶ C) (m' : B ⟶ C) (f : A ⟶ B),
     M_prop m → Mono m' → f ≫ m' = m → M_prop m'
@@ -353,6 +357,7 @@ theorem condII_iff (M_prop : MorphismProperty (ModuleCat.{v} Λ)) :
 
 /-- Condition (ii') on a morphism property `M_prop` in `ModuleCat.{v} Λ`: a submodule of `M` is
 an `M_prop`-submodule if and only if it contains `smallestMSubmodule M_prop M`. -/
+@[expose]
 def CondII' (M_prop : MorphismProperty (ModuleCat.{v} Λ)) : Prop :=
   ∀ (M : ModuleCat.{v} Λ) (N : Submodule Λ M),
     IsMSubmodule M_prop M N ↔ smallestMSubmodule M_prop M ≤ N
@@ -370,6 +375,7 @@ theorem condII'_iff (M_prop : MorphismProperty (ModuleCat.{v} Λ)) :
 
 /-- Condition (iii) on a morphism property `M_prop` in `ModuleCat.{v} Λ`: for every module `M`,
 the zero embedding `0 ↪ M ⧸ smallestMSubmodule M_prop M` lies in `M_prop`. -/
+@[expose]
 def CondIII (M_prop : MorphismProperty (ModuleCat.{v} Λ)) : Prop :=
   ∀ M : ModuleCat.{v} Λ,
     M_prop (ModuleCat.ofHom (⊥ : Submodule Λ (M ⧸ smallestMSubmodule M_prop M)).subtype)
@@ -484,6 +490,7 @@ theorem lowerOrthFactorization_condIII {R : ModulePreradical.{v, u} Λ}
 
 /-- The preradical on `ModuleCat.{v} Λ` induced by an orthogonal factorization system `(E, M_prop)`
 via `M ↦ smallestMSubmodule M_prop M`. -/
+@[expose]
 def preradicalOfOrthFactorization (E M_prop : MorphismProperty (ModuleCat.{v} Λ))
     [IsOrthogonalFactorization E M_prop] : ModulePreradical.{v, u} Λ where
   obj M := smallestMSubmodule M_prop M
@@ -575,6 +582,7 @@ theorem lowerOrthFactorization_preradicalOfOrthFactorization
 
 /-- Order-reversing bijection between idempotent preradicals on `ModuleCat.{v} Λ` and orthogonal
 factorization systems satisfying conditions (i) and (ii). -/
+@[expose]
 def idempotentPreradicalOrderIsoOrthFactorization :
     { R : ModulePreradical.{v, u} Λ // R.IsIdempotent } ≃o
       ({ fs : OrthFactorization (ModuleCat.{v} Λ) // CondI fs.right ∧ CondII fs.right })ᵒᵈ where
@@ -610,6 +618,7 @@ theorem idempotentPreradicalOrderIsoOrthFactorization_symm_apply
 
 /-- Order-reversing bijection between idempotent radicals on `ModuleCat.{v} Λ` and orthogonal
 factorization systems satisfying conditions (i), (ii), and (iii). -/
+@[expose]
 def idempotentRadicalOrderIsoOrthFactorization :
     { R : ModulePreradical.{v, u} Λ // R.IsIdempotent ∧ R.IsRadical } ≃o
       ({ fs : OrthFactorization (ModuleCat.{v} Λ) //
@@ -719,6 +728,7 @@ variable {Λ : Type u} [Ring Λ]
 /-- Condition (iv) on a morphism property `M_prop` in `ModuleCat.{v} Λ`: for every monomorphism
 `f : M ⟶ M'`, the inverse image of `smallestMSubmodule M_prop M'` under `f` equals
 `smallestMSubmodule M_prop M`. -/
+@[expose]
 def CondIV (M_prop : MorphismProperty (ModuleCat.{v} Λ)) : Prop :=
   ∀ {M M' : ModuleCat.{v} Λ} (f : M ⟶ M'),
     Mono f → (smallestMSubmodule M_prop M').comap f.hom = smallestMSubmodule M_prop M
@@ -737,6 +747,7 @@ theorem condIV_iff (M_prop : MorphismProperty (ModuleCat.{v} Λ)) :
 /-- Condition (v) on `(E, M_prop)` in `ModuleCat.{v} Λ`: for every monomorphism `f : M ⟶ M'`
 and `(E, M_prop)`-factorizations `d` of `0 ⟶ M` and `d'` of `0 ⟶ M'`, the unique comparison
 square between `d.p`, `d'.p`, and `f` is a pullback. -/
+@[expose]
 def CondV (E M_prop : MorphismProperty (ModuleCat.{v} Λ)) : Prop :=
   ∀ {M M' : ModuleCat.{v} Λ} (f : M ⟶ M'), Mono f →
     ∀ (d : MapFactorizationData E M_prop (0 : ModuleCat.of Λ (ULift.{v} PUnit) ⟶ M))
@@ -924,6 +935,7 @@ theorem isHereditary_iff_lowerCondV (R : ModulePreradical.{v, u} Λ) (hR : R.IsI
 
 /-- Order-reversing bijection between hereditary preradicals on `ModuleCat.{v} Λ` and orthogonal
 factorization systems satisfying conditions (i), (ii), and (iv). -/
+@[expose]
 def hereditaryPreradicalOrderIsoOrthFactorization :
     { R : ModulePreradical.{v, u} Λ // R.IsHereditary } ≃o
       ({ fs : OrthFactorization (ModuleCat.{v} Λ) //
@@ -968,6 +980,7 @@ theorem hereditaryPreradicalOrderIsoOrthFactorization_symm_apply
 
 /-- Order-reversing bijection between hereditary preradicals on `ModuleCat.{v} Λ` and orthogonal
 factorization systems satisfying conditions (i), (ii), and (v). -/
+@[expose]
 def hereditaryPreradicalOrderIsoOrthFactorizationV :
     { R : ModulePreradical.{v, u} Λ // R.IsHereditary } ≃o
       ({ fs : OrthFactorization (ModuleCat.{v} Λ) //
@@ -1003,6 +1016,7 @@ theorem hereditaryPreradicalOrderIsoOrthFactorizationV_symm_apply
 
 /-- Order-reversing bijection between hereditary radicals on `ModuleCat.{v} Λ` and orthogonal
 factorization systems satisfying conditions (i), (ii), (iii), and (iv). -/
+@[expose]
 def hereditaryRadicalOrderIsoOrthFactorization :
     { R : ModulePreradical.{v, u} Λ // R.IsHereditary ∧ R.IsRadical } ≃o
       ({ fs : OrthFactorization (ModuleCat.{v} Λ) //
@@ -1051,6 +1065,7 @@ theorem hereditaryRadicalOrderIsoOrthFactorization_symm_apply
 
 /-- Order-reversing bijection between hereditary radicals on `ModuleCat.{v} Λ` and orthogonal
 factorization systems satisfying conditions (i), (ii), (iii), and (v). -/
+@[expose]
 def hereditaryRadicalOrderIsoOrthFactorizationV :
     { R : ModulePreradical.{v, u} Λ // R.IsHereditary ∧ R.IsRadical } ≃o
       ({ fs : OrthFactorization (ModuleCat.{v} Λ) //
@@ -1095,6 +1110,7 @@ variable {Λ : Type u} [Ring Λ]
 and `(E, M_prop)`-factorization `d` of `f`, the induced morphism
 `h : d.Z ⧸ LinearMap.range d.i.hom ⟶ M' ⧸ LinearMap.range f.hom` making the quotient square
 commute belongs to `M_prop`. -/
+@[expose]
 def CondVI (E M_prop : MorphismProperty (ModuleCat.{v} Λ)) : Prop :=
   ∀ {M M' : ModuleCat.{v} Λ} (f : M ⟶ M'), Mono f →
     ∀ (d : MapFactorizationData E M_prop f)
@@ -1276,6 +1292,7 @@ theorem condIII_of_condI_condII_condVI (E M_prop : MorphismProperty (ModuleCat.{
 
 /-- Order-reversing bijection between cohereditary idempotent radicals on `ModuleCat.{v} Λ` and
 orthogonal factorization systems satisfying conditions (i), (ii), and (vi). -/
+@[expose]
 def cohereditaryIdempotentRadicalOrderIsoOrthFactorization :
     { R : ModulePreradical.{v, u} Λ // R.IsIdempotent ∧ R.IsCohereditary ∧ R.IsRadical } ≃o
       ({ fs : OrthFactorization (ModuleCat.{v} Λ) //

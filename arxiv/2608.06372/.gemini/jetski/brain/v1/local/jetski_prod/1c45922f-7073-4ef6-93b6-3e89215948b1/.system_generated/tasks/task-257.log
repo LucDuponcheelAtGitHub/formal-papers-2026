@@ -1,0 +1,17 @@
+ M Papers/arxiv_2608_06372/CycleExtraction.lean
+ M Papers/arxiv_2608_06372/Defs.lean
+ M Papers/arxiv_2608_06372/Examples.lean
+ M Papers/arxiv_2608_06372/InclusionExclusion.lean
+ M Papers/arxiv_2608_06372/LogDet.lean
+ M Papers/arxiv_2608_06372/LowOrder.lean
+ M Papers/arxiv_2608_06372/OddCycles.lean
+ M Papers/arxiv_2608_06372/SquarefreeDefs.lean
+ M README.md
+ M formalization.yaml
+ M google-status.yaml
+?? .gemini/
+?? google-audits/2026-12-06-mega-repair.yaml
+Build completed successfully (9338 jobs).
+duplicate-declarations: checked 8 local modules and 7076 dependency modules; no duplicate declarations.
+axioms: audited 954 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.KnotTheory.PDCode.TaitGraph.cwrPair_eq_of_reidemeisterEquiv"]

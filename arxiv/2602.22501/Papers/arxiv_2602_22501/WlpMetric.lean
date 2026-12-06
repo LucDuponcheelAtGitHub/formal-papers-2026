@@ -54,15 +54,15 @@ Ortiz and Peraza (`arXiv:2602.22501v1`).
 
 ## Source correspondence
 
-* `double_periodic_Kerr.tex:129-169` (`\label{asm}`–`\label{REE2}`): WLP metric, algebraic
+* `double_periodic_Kerr.tex:129-169` (`Eqs. (1)-(10)`): WLP metric, algebraic
   relations, quadratures, and reduced Einstein equations.
-* `double_periodic_Kerr.tex:170-187` (`\label{qfunction}`–`\label{quad_q}`): axis regularity
+* `double_periodic_Kerr.tex:170-187` (`Eqs. (13)-(14)`): axis regularity
   condition and $q$-quadrature.
 * `double_periodic_Kerr.tex:253-279`: spatial quotient metric, null generator, and horizon lapse.
 
 ## Formalization Notes
 
-* Line 245 (`definition_stat_data`): $\gamma = q + \ln\rho + \frac{1}{2}\sigma$ omits a second
+* Line 245 (`Definition 1`): $\gamma = q + \ln\rho + \frac{1}{2}\sigma$ omits a second
   $\frac{1}{2}\sigma$ and should be $\gamma = q + \ln\rho + \sigma$
   (`literal_def1_gamma_inconsistent`).
 * Lines 232 and 278: $\rho\,\partial_\rho\sigma \to 2$ has the wrong sign and should be $-2$
@@ -87,7 +87,7 @@ open scoped Interval Matrix Topology
 
 section AlgebraicMetric
 
-/-- Metric coefficient $\eta(\rho, z) = \rho^2 e^{\sigma(\rho, z)}$ (`\eqref{eta}`). -/
+/-- Metric coefficient $\eta(\rho, z) = \rho^2 e^{\sigma(\rho, z)}$ (`Eq. (6)`). -/
 def wlpEta (σ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   p.1 ^ 2 * Real.exp (σ p)
 
@@ -107,14 +107,14 @@ theorem wlpEta_ne_zero {σ : ℝ × ℝ → ℝ} {p : ℝ × ℝ} (hp : p.1 ≠ 
     wlpEta σ p ≠ 0 :=
   (wlpEta_pos hp).ne'
 
-/-- Cross-term metric coefficient $W = \eta \Omega$ (`\eqref{W}`). -/
+/-- Cross-term metric coefficient $W = \eta \Omega$ (`Eq. (3)`). -/
 def wlpW (σ Ω : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   wlpEta σ p * Ω p
 
 theorem wlpW_def (σ Ω : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     wlpW σ Ω p = wlpEta σ p * Ω p := by rfl
 
-/-- Lapse-related metric coefficient $V = (\rho^2 - W^2) / \eta$ (`\eqref{asm}`, `:140`). -/
+/-- Lapse-related metric coefficient $V = (\rho^2 - W^2) / \eta$ (`Eq. (1)`, `:140`). -/
 def wlpV (σ Ω : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   (p.1 ^ 2 - wlpW σ Ω p ^ 2) / wlpEta σ p
 
@@ -134,14 +134,14 @@ theorem wlpExpTwoU_def (σ γ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     wlpExpTwoU σ γ p = Real.exp (2 * γ p) / wlpEta σ p := by rfl
 
 /-- Repaired conformal relation $\gamma = q + \ln\rho + \sigma$ (consistent with `:141`, `:142`,
-`\eqref{qfunction}`, and `\eqref{quadgamma}`–`\eqref{quad_q}`). -/
+`Eq. (13)`, and `Eq. (8)` / `q`-quadrature `:180`). -/
 def wlpGamma (q σ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   q p + Real.log p.1 + σ p
 
 theorem wlpGamma_def (q σ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     wlpGamma q σ p = q p + Real.log p.1 + σ p := by rfl
 
-/-- Axis-regularity exponent $u = q + \sigma / 2$ (`\eqref{qfunction}`). -/
+/-- Axis-regularity exponent $u = q + \sigma / 2$ (`Eq. (13)`). -/
 def wlpU (q σ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   q p + σ p / 2
 
@@ -164,7 +164,7 @@ theorem wlpExpTwoU_wlpGamma {q σ : ℝ × ℝ → ℝ} {p : ℝ × ℝ} (hp : 0
   have hp2 : p.1 ^ 2 ≠ 0 := pow_ne_zero 2 hp.ne'
   field_simp [hp2]
 
-/-- Four-dimensional WLP spacetime metric matrix in coordinates `(t, ρ, z, φ)` (`\eqref{asm}`):
+/-- Four-dimensional WLP spacetime metric matrix in coordinates `(t, ρ, z, φ)` (`Eq. (1)`):
 `ds² = -V dt² + 2 W dt dφ + η dφ² + e^{2u}(dρ² + dz²)`. -/
 def wlpMetric (V W η expTwoU : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of ![
@@ -296,7 +296,7 @@ end AlgebraicMetric
 
 section QuadraturesAndREE
 
-/-- Quadrature system `\eqref{quadOmega}` for the twist potential `Ω` on `D`:
+/-- Quadrature system `Eq. (7)` (`:146`) for the twist potential `Ω` on `D`:
 `∂_z Ω = ρ ∂_ρ ω / η²` and `∂_ρ Ω = -ρ ∂_z ω / η²`. -/
 def IsOmegaQuadratureOn (σ ω Ω : ℝ × ℝ → ℝ) (D : Set (ℝ × ℝ)) : Prop :=
   ∀ p ∈ D,
@@ -310,7 +310,7 @@ theorem isOmegaQuadratureOn_def (σ ω Ω : ℝ × ℝ → ℝ) (D : Set (ℝ ×
           partialRho Ω p = -(p.1 * partialZ ω p / wlpEta σ p ^ 2) :=
   Iff.rfl
 
-/-- Quadrature system `\eqref{quadgamma}` for `γ` on `D`. -/
+/-- Quadrature system `Eq. (8)` (`:148-150`) for `γ` on `D`. -/
 def IsGammaQuadratureOn (σ ω γ : ℝ × ℝ → ℝ) (D : Set (ℝ × ℝ)) : Prop :=
   ∀ p ∈ D,
     partialZ γ p =
@@ -334,7 +334,7 @@ theorem isGammaQuadratureOn_def (σ ω γ : ℝ × ℝ → ℝ) (D : Set (ℝ ×
                 partialRho ω p ^ 2 - partialZ ω p ^ 2) :=
   Iff.rfl
 
-/-- Radial component of the $1$-form `\eqref{quad_q}` defining $q$. -/
+/-- Radial component of the $1$-form (`Eq. (14)`, `:180-182`) defining $q$. -/
 def qOneFormRho (σ ω : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   p.1 / 4 * (partialRho σ p ^ 2 - partialZ σ p ^ 2) +
     p.1 / (4 * wlpEta σ p ^ 2) * (partialRho ω p ^ 2 - partialZ ω p ^ 2)
@@ -344,7 +344,7 @@ theorem qOneFormRho_def (σ ω : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
       p.1 / 4 * (partialRho σ p ^ 2 - partialZ σ p ^ 2) +
         p.1 / (4 * wlpEta σ p ^ 2) * (partialRho ω p ^ 2 - partialZ ω p ^ 2) := by rfl
 
-/-- Axial component of the $1$-form `\eqref{quad_q}` defining $q$. -/
+/-- Axial component of the $1$-form (`Eq. (14)`, `:180-182`) defining $q$. -/
 def qOneFormZ (σ ω : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   p.1 / 2 * (partialZ σ p * partialRho σ p +
     partialZ ω p * partialRho ω p / wlpEta σ p ^ 2)
@@ -354,7 +354,7 @@ theorem qOneFormZ_def (σ ω : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
       p.1 / 2 * (partialZ σ p * partialRho σ p +
         partialZ ω p * partialRho ω p / wlpEta σ p ^ 2) := by rfl
 
-/-- Quadrature system `\eqref{quad_q}` for $q$ on $D$. -/
+/-- Quadrature system (`Eq. (14)`, `:180-182`) for $q$ on $D$. -/
 def IsQQuadratureOn (σ ω q : ℝ × ℝ → ℝ) (D : Set (ℝ × ℝ)) : Prop :=
   ∀ p ∈ D, partialRho q p = qOneFormRho σ ω p ∧ partialZ q p = qOneFormZ σ ω p
 
@@ -363,7 +363,7 @@ theorem isQQuadratureOn_def (σ ω q : ℝ × ℝ → ℝ) (D : Set (ℝ × ℝ)
       ∀ p ∈ D, partialRho q p = qOneFormRho σ ω p ∧ partialZ q p = qOneFormZ σ ω p :=
   Iff.rfl
 
-/-- First reduced Einstein equation `\eqref{REE1}` at $p$:
+/-- First reduced Einstein equation `Eq. (9)` (`:156`) at $p$:
 $\Delta \sigma = - e^{-2\sigma} \|\partial \omega\|^2 / \rho^4$. -/
 def IsREE1At (σ ω : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : Prop :=
   axisymmetricLaplacian σ p =
@@ -386,7 +386,7 @@ theorem isREE1At_iff_eta {σ ω : ℝ × ℝ → ℝ} {p : ℝ × ℝ} (hp : p.1
   have he : Real.exp (σ p) ≠ 0 := Real.exp_ne_zero _
   field_simp [hp, he]
 
-/-- Second reduced Einstein equation `\eqref{REE2}` at $p$:
+/-- Second reduced Einstein equation `Eq. (10)` (`:158-159`) at $p$:
 $\Delta \omega = \frac{4}{\rho} \partial_\rho \omega + 2 \nabla \omega \cdot \nabla \sigma$. -/
 def IsREE2At (σ ω : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : Prop :=
   axisymmetricLaplacian ω p =
@@ -400,7 +400,7 @@ theorem isREE2At_def (σ ω : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
           2 * (partialRho ω p * partialRho σ p + partialZ ω p * partialZ σ p) :=
   Iff.rfl
 
-/-- Reduced axisymmetric stationary vacuum Einstein system (`\eqref{REE1}`–`\eqref{REE2}`)
+/-- Reduced axisymmetric stationary vacuum Einstein system (`Eqs. (9)–(10)`)
 on $D$. -/
 def IsReducedEinsteinOn (σ ω : ℝ × ℝ → ℝ) (D : Set (ℝ × ℝ)) : Prop :=
   ∀ p ∈ D, IsREE1At σ ω p ∧ IsREE2At σ ω p
@@ -509,8 +509,8 @@ private lemma partialRho_inv_eta_sq {σ : ℝ × ℝ → ℝ} {D : Set (ℝ × �
   · rw [partialZ_def, hz.deriv, hexp_eq, wlpEta_def]
     field_simp [hp0, he]
 
-/-- Integrability of `\eqref{quadOmega}` (`∂_ρ (ρ ω_ρ / η²) = ∂_z (-ρ ω_z / η²)`) on an open
-domain `D ⊆ meridionalHalfPlane` is equivalent to `\eqref{REE2}`. -/
+/-- Integrability of `Eq. (7)` (`∂_ρ (ρ ω_ρ / η²) = ∂_z (-ρ ω_z / η²)`) on an open
+domain `D ⊆ meridionalHalfPlane` is equivalent to `Eq. (10)`. -/
 theorem isOmegaQuadrature_integrable_iff
     {σ ω : ℝ × ℝ → ℝ} {D : Set (ℝ × ℝ)} (hD : IsOpen D) (hDsub : D ⊆ meridionalHalfPlane)
     (hσ : ContDiffOn ℝ 1 σ D) (hω : ContDiffOn ℝ 2 ω D) {p : ℝ × ℝ} (hp : p ∈ D) :
@@ -579,7 +579,7 @@ theorem isOmegaQuadrature_integrable_iff
         3 * partialRho ω p / p.1 by ring]
     rw [h']; ring
 
-/-- Equivalence between `\eqref{quadgamma}` for `γ = wlpGamma q σ` and `\eqref{quad_q}` for `q` on
+/-- Equivalence between `Eq. (8)` (`:148-150`) for `γ = wlpGamma q σ` and `Eq. (14)` for `q` on
 an open domain `D ⊆ meridionalHalfPlane`. -/
 theorem isGammaQuadrature_iff_isQQuadrature
     {σ ω q : ℝ × ℝ → ℝ} {D : Set (ℝ × ℝ)} (hD : IsOpen D) (hDsub : D ⊆ meridionalHalfPlane)
@@ -637,8 +637,8 @@ theorem isGammaQuadrature_iff_isQQuadrature
     · field_simp [hp_ne, hη_ne]; ring
     · field_simp [hp_ne, hη_ne]; ring
 
-/-- Closedness of the $q$ $1$-form (`\eqref{quad_q}`) on an open domain `D ⊆ meridionalHalfPlane`:
-if `(σ, ω)` is `C²` and solves `\eqref{REE1}` and `\eqref{REE2}`, then
+/-- Closedness of the $q$ $1$-form (`Eq. (14)`, `:180-182`) on an open domain
+`D ⊆ meridionalHalfPlane`: if `(σ, ω)` is `C²` and solves `Eq. (9)` and `Eq. (10)`, then
 `∂_z (qOneFormRho σ ω) = ∂_ρ (qOneFormZ σ ω)`. -/
 theorem qOneForm_closed_of_isReducedEinstein
     {σ ω : ℝ × ℝ → ℝ} {D : Set (ℝ × ℝ)} (hD : IsOpen D) (hDsub : D ⊆ meridionalHalfPlane)
@@ -963,10 +963,10 @@ end AxisAndHorizon
 section ErrataWitnesses
 
 /-- **Erratum witness for `Definition 1` (`:245`)**: the literal formula
-`γ_bad = q + log ρ + (1/2) σ` violates the quadrature relation `\eqref{quadgamma}` and makes
+`γ_bad = q + log ρ + (1/2) σ` violates the quadrature relation `Eq. (8)` and makes
 `e^{2γ_bad} / η = e^{2q} ≠ e^{2u}` whenever `σ ≠ 0`. Here `σ(ρ, z) = 2ρ`, `ω = 0`, `q(ρ, z) = ρ²/2`
-satisfies `\eqref{quad_q}` and `wlpGamma` satisfies `\eqref{quadgamma}`, while `γ_bad` fails
-`\eqref{quadgamma}` at `(1, 0)`. -/
+satisfies `Eq. (14)` and `wlpGamma` satisfies `Eq. (8)`, while `γ_bad` fails
+`Eq. (8)` at `(1, 0)`. -/
 theorem literal_def1_gamma_inconsistent :
     let σ : ℝ × ℝ → ℝ := fun p ↦ 2 * p.1
     let ω : ℝ × ℝ → ℝ := fun _ ↦ 0

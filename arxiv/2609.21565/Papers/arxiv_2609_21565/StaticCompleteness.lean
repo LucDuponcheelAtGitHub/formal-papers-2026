@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Data.FinEnum
 public import Papers.arxiv_2609_21565.StaticHilbert
 
 /-!
@@ -48,16 +49,16 @@ Section 2.4 of Li and Yan's *Logics of Filter Bubbles* (`arXiv:2609.21565v1`):
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2.4 (Lemma 2.3 , ,
-    , $C_{\mathrm{t}}$, Theorem 2.4
-    , Corollary 2.5 )
+  - Section 2.4 (Lemma 2.3, $C_{\mathrm{t}}$, Theorem 2.4, Corollary 2.5)
 
 ## Formalization Notes
 
-None.
+Computable translations and decision procedures (`tauProp`, `rhoProp`, `groundingDerivWith`,
+`frameAxiomProp`, `decideStaticSatisfiable`, `decideStaticValid`) take `[FinEnum Ω]` to enumerate
+the finite nominal set $\Omega$ computably.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_21565
 
@@ -82,14 +83,14 @@ inductive GroundVar (P : Type uP) (Ω : Type uO) (m : ℕ) : Type (max uP uO) wh
   deriving DecidableEq
 
 /-- Interpreting a ground variable back into $\mathcal{L}_0$. -/
-def GroundVar.toStatic {P : Type uP} {Ω : Type uO} {m : ℕ} :
+@[expose] def GroundVar.toStatic {P : Type uP} {Ω : Type uO} {m : ℕ} :
     GroundVar P Ω m → StaticFormula P Ω m
   | .nom i => .nom i
   | .atAtom i p => .at i (.atom p)
   | .atRel i r j => .at i (.dia r (.nom j))
 
 /-- Predicate checking that a `GroundVar` lies in $\mathsf{GFm}$ (i.e., is not a bare nominal). -/
-def GroundVar.isGFm {P : Type uP} {Ω : Type uO} {m : ℕ} : GroundVar P Ω m → Bool
+@[expose] def GroundVar.isGFm {P : Type uP} {Ω : Type uO} {m : ℕ} : GroundVar P Ω m → Bool
   | .nom _ => false
   | .atAtom _ _ => true
   | .atRel _ _ _ => true
@@ -97,7 +98,7 @@ def GroundVar.isGFm {P : Type uP} {Ω : Type uO} {m : ℕ} : GroundVar P Ω m �
 section GroundingDef
 
 /-- Propositional biconditional $(A \to B) \land (B \to A)$ in `PropForm α`. -/
-def propIff {α : Type*} (A B : PropForm α) : PropForm α :=
+@[expose] def propIff {α : Type*} (A B : PropForm α) : PropForm α :=
   (A.imp B).and (B.imp A)
 
 @[simp]
@@ -107,7 +108,7 @@ lemma eval_propIff {α : Type*} (v : α → Bool) (A B : PropForm α) :
   cases A.eval v <;> cases B.eval v <;> rfl
 
 /-- Finite list disjunction in `PropForm α`, defaulting to $\bot$ on `[]`. -/
-def propDisjList {α : Type*} : List (PropForm α) → PropForm α
+@[expose] def propDisjList {α : Type*} : List (PropForm α) → PropForm α
   | [] => .bot
   | A :: tl => A.or (propDisjList tl)
 
@@ -126,7 +127,7 @@ lemma eval_propForm_disjList {α : Type*} (v : α → Bool) (L : List (PropForm 
   | cons A tl ih => simp [ih]
 
 /-- Finite list conjunction in `PropForm α`, defaulting to $\top$ on `[]`. -/
-def propConjList {α : Type*} : List (PropForm α) → PropForm α
+@[expose] def propConjList {α : Type*} : List (PropForm α) → PropForm α
   | [] => .top
   | A :: tl => A.and (propConjList tl)
 
@@ -144,10 +145,19 @@ lemma eval_propForm_conjList {α : Type*} (v : α → Bool) (L : List (PropForm 
   | nil => simp
   | cons A tl ih => simp [ih]
 
-variable {P : Type uP} {Ω : Type uO} {m : ℕ} [Fintype Ω] [DecidableEq Ω]
+/-- Computable exhaustive list of all threshold grid points in `ThresholdGrid m`. -/
+@[expose] def thresholdGridList (m : ℕ) [NeZero m] : List (ThresholdGrid m) :=
+  (List.finRange (m + 1)).map (ThresholdGrid.equivFin m).symm
+
+lemma mem_thresholdGridList (m : ℕ) [NeZero m] (r : ThresholdGrid m) :
+    r ∈ thresholdGridList m :=
+  List.mem_map.mpr
+    ⟨ThresholdGrid.equivFin m r, List.mem_finRange _, (ThresholdGrid.equivFin m).symm_apply_apply r⟩
+
+variable {P : Type uP} {Ω : Type uO} {m : ℕ} [FinEnum Ω]
 
 /-- Recursive grounding translation $\tau_i(\varphi)$ over nominals and $\mathsf{GFm}$. -/
-noncomputable def tauProp (i : Ω) : StaticFormula P Ω m → PropForm (GroundVar P Ω m)
+@[expose] def tauProp (i : Ω) : StaticFormula P Ω m → PropForm (GroundVar P Ω m)
   | .atom p => PropForm.var (GroundVar.atAtom i p)
   | .nom j => if i = j then .top else .bot
   | .neg φ => (tauProp i φ).neg
@@ -155,7 +165,7 @@ noncomputable def tauProp (i : Ω) : StaticFormula P Ω m → PropForm (GroundVa
   | .at j φ => tauProp j φ
   | .dia r φ =>
     propDisjList
-      (Finset.univ.toList.map fun j ↦ (PropForm.var (GroundVar.atRel i r j)).and (tauProp j φ))
+      ((FinEnum.toList Ω).map fun j ↦ (PropForm.var (GroundVar.atRel i r j)).and (tauProp j φ))
 
 /-- Every variable occurring in $\tau_i(\varphi)$ belongs to $\mathsf{GFm}$ (no bare nominals). -/
 theorem tauProp_varSet_subset_isGFm (i : Ω) (φ : StaticFormula P Ω m) :
@@ -202,36 +212,37 @@ theorem tauProp_varSet_subset_isGFm (i : Ω) (φ : StaticFormula P Ω m) :
 
 /-- Global grounding translation $\rho_\varphi := \bigvee_{i \in \Omega} (i \land \tau_i(\varphi))$
 as a propositional formula over nominals and $\mathsf{GFm}$. -/
-noncomputable def rhoProp (φ : StaticFormula P Ω m) : PropForm (GroundVar P Ω m) :=
+@[expose] def rhoProp (φ : StaticFormula P Ω m) : PropForm (GroundVar P Ω m) :=
   propDisjList
-    (Finset.univ.toList.map fun i ↦ (PropForm.var (GroundVar.nom i)).and (tauProp i φ))
+    ((FinEnum.toList Ω).map fun i ↦ (PropForm.var (GroundVar.nom i)).and (tauProp i φ))
 
 /-- Static formula version of $\tau_i(\varphi)$ using `p₀ : P` for $\bot$. -/
-noncomputable def tauWith (p₀ : P) (i : Ω) (φ : StaticFormula P Ω m) : StaticFormula P Ω m :=
+@[expose] def tauWith (p₀ : P) (i : Ω) (φ : StaticFormula P Ω m) : StaticFormula P Ω m :=
   StaticFormula.ofPropFormWith p₀ GroundVar.toStatic (tauProp i φ)
 
 /-- Static formula version of $\rho_\varphi$ using `p₀ : P` for $\bot$. -/
-noncomputable def rhoWith (p₀ : P) (φ : StaticFormula P Ω m) : StaticFormula P Ω m :=
+@[expose] def rhoWith (p₀ : P) (φ : StaticFormula P Ω m) : StaticFormula P Ω m :=
   StaticFormula.ofPropFormWith p₀ GroundVar.toStatic (rhoProp φ)
 
 /-- Static formula version of $\tau_i(\varphi)$. -/
-noncomputable def groundTau [Nonempty P] (i : Ω) (φ : StaticFormula P Ω m) :
+@[expose] noncomputable def groundTau [Nonempty P] (i : Ω) (φ : StaticFormula P Ω m) :
     StaticFormula P Ω m :=
   StaticFormula.ofPropForm GroundVar.toStatic (tauProp i φ)
 
 /-- Static formula version of $\rho_\varphi$. -/
-noncomputable def groundRho [Nonempty P] (φ : StaticFormula P Ω m) : StaticFormula P Ω m :=
+@[expose] noncomputable def groundRho [Nonempty P] (φ : StaticFormula P Ω m) :
+    StaticFormula P Ω m :=
   StaticFormula.ofPropForm GroundVar.toStatic (rhoProp φ)
 
 /-- Induced propositional valuation $v_M$ on nominals and $\mathsf{GFm}$ relative to evaluation
 point `a : M.Agent`. -/
-noncomputable def groundValuationFor (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent) :
+@[expose] noncomputable def groundValuationFor (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent) :
     GroundVar P Ω m → Bool
   | .nom i => @decide (a = M.denote i) (Classical.propDecidable _)
   | .atAtom i p => @decide (M.denote i ∈ M.valAtom p) (Classical.propDecidable _)
   | .atRel i r j => @decide ((M.denote i, M.denote j) ∈ M.rel r) (Classical.propDecidable _)
 
-/-- **Lemma 2.3 (`lem:grounding`), semantic clause (eq \eqref{eq:groundingtruth})**:
+/-- **Lemma 2.3 (`lem:grounding`), semantic clause (Eq. (2.5))**:
 for every static model $M$, evaluation point $a$, nominal $i \in \Omega$, and $\varphi \in
 \mathcal{L}_0$, $M, a_i \models \varphi \iff v_M \models \tau_i(\varphi)$. -/
 theorem satisfies_iff_tauProp_eval (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent)
@@ -259,7 +270,7 @@ theorem satisfies_iff_tauProp_eval (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.
     refine ⟨fun ⟨b, hab, hb⟩ ↦ ?_, fun ⟨A, hA, hAv⟩ ↦ ?_⟩
     · refine ⟨(PropForm.var (GroundVar.atRel i r (M.denote.symm b))).and
           (tauProp (M.denote.symm b) ψ),
-        List.mem_map.mpr ⟨M.denote.symm b, Finset.mem_toList.mpr (Finset.mem_univ _), rfl⟩, ?_⟩
+        List.mem_map.mpr ⟨M.denote.symm b, FinEnum.mem_toList _, rfl⟩, ?_⟩
       rw [PropForm.eval_and, PropForm.eval_var, groundValuationFor, M.denote.apply_symm_apply,
         @decide_eq_true _ (Classical.propDecidable _) hab, Bool.true_and, ← ih (M.denote.symm b)]
       simpa using hb
@@ -277,7 +288,7 @@ theorem satisfies_iff_rhoProp_eval (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.
   refine ⟨fun h ↦ ?_, fun ⟨A, hA, hAv⟩ ↦ ?_⟩
   · refine ⟨(PropForm.var (GroundVar.nom (M.denote.symm a))).and
         (tauProp (M.denote.symm a) φ),
-      List.mem_map.mpr ⟨M.denote.symm a, Finset.mem_toList.mpr (Finset.mem_univ _), rfl⟩, ?_⟩
+      List.mem_map.mpr ⟨M.denote.symm a, FinEnum.mem_toList _, rfl⟩, ?_⟩
     rw [PropForm.eval_and, PropForm.eval_var, groundValuationFor, M.denote.apply_symm_apply,
       @decide_eq_true _ (Classical.propDecidable _) rfl, Bool.true_and,
       ← satisfies_iff_tauProp_eval M a (M.denote.symm a) φ]
@@ -292,10 +303,10 @@ end GroundingDef
 
 section GroundingProof
 
-variable {P : Type uP} {Ω : Type uO} {m : ℕ} [Nonempty P] [Fintype Ω] [DecidableEq Ω] [NeZero m]
+variable {P : Type uP} {Ω : Type uO} {m : ℕ} [Nonempty P] [Fintype Ω] [FinEnum Ω] [NeZero m]
 
 /-- Negation homomorphism in $H_0$ for embedded `PropForm` formulas. -/
-def h0TreeOfPropFormNeg (p₀ : P) (σ : GroundVar P Ω m → StaticFormula P Ω m)
+@[expose] def h0TreeOfPropFormNeg (p₀ : P) (σ : GroundVar P Ω m → StaticFormula P Ω m)
     (A : PropForm (GroundVar P Ω m)) :
     H0DerivTree ((StaticFormula.ofPropFormWith p₀ σ A.neg).iff
       (.neg (StaticFormula.ofPropFormWith p₀ σ A))) :=
@@ -305,7 +316,7 @@ def h0TreeOfPropFormNeg (p₀ : P) (σ : GroundVar P Ω m → StaticFormula P Ω
     cases A.eval (fun x ↦ (σ x).propEval w) <;> rfl
 
 /-- Conjunction homomorphism in $H_0$ for embedded `PropForm` formulas. -/
-def h0TreeOfPropFormAnd (p₀ : P) (σ : GroundVar P Ω m → StaticFormula P Ω m)
+@[expose] def h0TreeOfPropFormAnd (p₀ : P) (σ : GroundVar P Ω m → StaticFormula P Ω m)
     (A B : PropForm (GroundVar P Ω m)) :
     H0DerivTree ((StaticFormula.ofPropFormWith p₀ σ (A.and B)).iff
       (.and (StaticFormula.ofPropFormWith p₀ σ A) (StaticFormula.ofPropFormWith p₀ σ B))) :=
@@ -315,21 +326,15 @@ def h0TreeOfPropFormAnd (p₀ : P) (σ : GroundVar P Ω m → StaticFormula P Ω
     cases A.eval (fun x ↦ (σ x).propEval w) <;>
       cases B.eval (fun x ↦ (σ x).propEval w) <;> rfl
 
-/-- List disjunction homomorphism in $H_0$ for embedded `PropForm` formulas. -/
-noncomputable def h0TreeOfPropFormDisjList (p₀ : P)
-    (σ : GroundVar P Ω m → StaticFormula P Ω m)
-    (L : List (PropForm (GroundVar P Ω m))) :
+/-- Computable list disjunction homomorphism in $H_0$ for embedded `PropForm` formulas. -/
+@[expose] def h0TreeOfPropFormDisjListWith (p₀ : P)
+    (σ : GroundVar P Ω m → StaticFormula P Ω m) :
+    (L : List (PropForm (GroundVar P Ω m))) →
     H0DerivTree ((StaticFormula.ofPropFormWith p₀ σ (propDisjList L)).iff
-      (StaticFormula.disjList (L.map (StaticFormula.ofPropFormWith p₀ σ)))) := by
-  induction L with
-  | nil =>
-    exact .taut fun w ↦ by
-      simp only [propDisjList_nil, StaticFormula.ofPropFormWith_bot, List.map_nil,
-        StaticFormula.disjList_nil, StaticFormula.propEval_iff,
-        StaticFormula.propEval_botWith, StaticFormula.propEval_bot]
-      rfl
-  | cons A tl ih =>
-    have hOr : H0DerivTree ((StaticFormula.ofPropFormWith p₀ σ (A.or (propDisjList tl))).iff
+      (StaticFormula.disjListWith p₀ (L.map (StaticFormula.ofPropFormWith p₀ σ))))
+  | [] => h0TreeIffRefl _
+  | A :: tl =>
+    let hOr : H0DerivTree ((StaticFormula.ofPropFormWith p₀ σ (A.or (propDisjList tl))).iff
         ((StaticFormula.ofPropFormWith p₀ σ A).or
           (StaticFormula.ofPropFormWith p₀ σ (propDisjList tl)))) :=
       .taut fun w ↦ by
@@ -337,15 +342,14 @@ noncomputable def h0TreeOfPropFormDisjList (p₀ : P)
           PropForm.eval_or, StaticFormula.propEval_or]
         cases A.eval (fun x ↦ (σ x).propEval w) <;>
           cases (propDisjList tl).eval (fun x ↦ (σ x).propEval w) <;> rfl
-    exact h0TreeIffTrans hOr (h0TreeOrCongr (h0TreeIffRefl _) ih)
+    h0TreeIffTrans hOr (h0TreeOrCongr (h0TreeIffRefl _) (h0TreeOfPropFormDisjListWith p₀ σ tl))
 
 /-- Derivation tree for $\vdash_{H_0} @_i \varphi \leftrightarrow \tau_i(\varphi)$. -/
-noncomputable def atGroundingDerivWith (p₀ : P) (i : Ω) (φ : StaticFormula P Ω m) :
-    H0DerivTree ((StaticFormula.at i φ).iff (tauWith p₀ i φ)) := by
-  induction φ generalizing i with
-  | atom p =>
-    exact h0TreeIffRefl (.at i (.atom p))
-  | nom j =>
+@[expose] def atGroundingDerivWith (p₀ : P) (i : Ω) :
+    (φ : StaticFormula P Ω m) →
+    H0DerivTree ((StaticFormula.at i φ).iff (tauWith p₀ i φ))
+  | .atom p => h0TreeIffRefl (.at i (.atom p))
+  | .nom j => by
     rw [tauWith, tauProp]
     by_cases hij : i = j
     · subst hij
@@ -362,102 +366,107 @@ noncomputable def atGroundingDerivWith (p₀ : P) (i : Ω) (φ : StaticFormula P
         StaticFormula.propEval_iff, StaticFormula.propEval_ofPropFormWith, PropForm.eval_bot,
         StaticFormula.propEval_at]
       cases w (.at i (.nom j)) <;> rfl
-  | neg ψ ih =>
+  | .neg ψ =>
     have h1 : H0DerivTree ((StaticFormula.at i (.neg ψ)).iff (.neg (.at i ψ))) :=
       h0TreeIffSymm (.axSelf i ψ)
     have h2 : H0DerivTree ((StaticFormula.neg (.at i ψ)).iff (.neg (tauWith p₀ i ψ))) :=
-      h0TreeNegCongr (ih i)
+      h0TreeNegCongr (atGroundingDerivWith p₀ i ψ)
     have h3 : H0DerivTree ((StaticFormula.neg (tauWith p₀ i ψ)).iff (tauWith p₀ i (.neg ψ))) :=
       h0TreeIffSymm (h0TreeOfPropFormNeg p₀ GroundVar.toStatic (tauProp i ψ))
-    exact h0TreeIffTrans h1 (h0TreeIffTrans h2 h3)
-  | and ψ χ ih₁ ih₂ =>
+    h0TreeIffTrans h1 (h0TreeIffTrans h2 h3)
+  | .and ψ χ =>
     have h1 : H0DerivTree ((StaticFormula.at i (.and ψ χ)).iff (.and (.at i ψ) (.at i χ))) :=
       .axConjAt i ψ χ
     have h2 : H0DerivTree ((StaticFormula.and (.at i ψ) (.at i χ)).iff
         (.and (tauWith p₀ i ψ) (tauWith p₀ i χ))) :=
-      h0TreeAndCongr (ih₁ i) (ih₂ i)
+      h0TreeAndCongr (atGroundingDerivWith p₀ i ψ) (atGroundingDerivWith p₀ i χ)
     have h3 : H0DerivTree ((StaticFormula.and (tauWith p₀ i ψ) (tauWith p₀ i χ)).iff
         (tauWith p₀ i (.and ψ χ))) :=
       h0TreeIffSymm (h0TreeOfPropFormAnd p₀ GroundVar.toStatic (tauProp i ψ) (tauProp i χ))
-    exact h0TreeIffTrans h1 (h0TreeIffTrans h2 h3)
-  | «at» j ψ ih =>
-    exact h0TreeIffTrans (.axAgree i j ψ) (ih j)
-  | dia r ψ ih =>
-    have hPaste : H0DerivTree ((StaticFormula.at i (.dia r ψ)).iff
-        (StaticFormula.bigOr Finset.univ fun j ↦ .and (.at i (.dia r (.nom j))) (.at j ψ))) :=
-      .axPaste r i ψ
+    h0TreeIffTrans h1 (h0TreeIffTrans h2 h3)
+  | .at j ψ =>
+    h0TreeIffTrans (.axAgree i j ψ) (atGroundingDerivWith p₀ j ψ)
+  | .dia r ψ =>
+    let hPaste : H0DerivTree ((StaticFormula.at i (.dia r ψ)).iff
+        (StaticFormula.disjListWith p₀ ((FinEnum.toList Ω).map fun j ↦
+          .and (.at i (.dia r (.nom j))) (.at j ψ)))) :=
+      .axPasteWith p₀ (FinEnum.toList Ω) FinEnum.mem_toList r i ψ
     let L₁ : List (StaticFormula P Ω m) :=
-      Finset.univ.toList.map fun j ↦ .and (.at i (.dia r (.nom j))) (.at j ψ)
+      (FinEnum.toList Ω).map fun j ↦ .and (.at i (.dia r (.nom j))) (.at j ψ)
     let L₂ : List (StaticFormula P Ω m) :=
-      (Finset.univ.toList.map fun j ↦
+      ((FinEnum.toList Ω).map fun j ↦
         (PropForm.var (GroundVar.atRel i r j)).and (tauProp j ψ)).map
           (StaticFormula.ofPropFormWith p₀ GroundVar.toStatic)
     have hlen : L₁.length = L₂.length := by simp [L₁, L₂]
-    have hcong : H0DerivTree ((StaticFormula.disjList L₁).iff (StaticFormula.disjList L₂)) := by
-      refine h0TreeDisjListCongr hlen fun k hk₁ hk₂ ↦ ?_
-      have hk : k < (Finset.univ : Finset Ω).toList.length := by simpa [L₁] using hk₁
-      let j := (Finset.univ : Finset Ω).toList[k]'hk
+    let hcong : H0DerivTree
+        ((StaticFormula.disjListWith p₀ L₁).iff (StaticFormula.disjListWith p₀ L₂)) := by
+      refine h0TreeDisjListWithCongr p₀ hlen fun k hk₁ hk₂ ↦ ?_
+      have hk : k < (FinEnum.toList Ω).length := by simpa [L₁] using hk₁
+      let j := (FinEnum.toList Ω)[k]'hk
       have hmem1 : L₁[k]'hk₁ = .and (.at i (.dia r (.nom j))) (.at j ψ) := by
         simp [L₁, j]
       have hmem2 : L₂[k]'hk₂ = StaticFormula.ofPropFormWith p₀ GroundVar.toStatic
           ((PropForm.var (GroundVar.atRel i r j)).and (tauProp j ψ)) := by
         simp [L₂, j]
       rw [hmem1, hmem2]
-      exact h0TreeIffTrans (h0TreeAndCongr (h0TreeIffRefl _) (ih j))
+      exact h0TreeIffTrans (h0TreeAndCongr (h0TreeIffRefl _) (atGroundingDerivWith p₀ j ψ))
         (h0TreeIffSymm (h0TreeOfPropFormAnd p₀ GroundVar.toStatic
           (PropForm.var (GroundVar.atRel i r j)) (tauProp j ψ)))
-    have hDisj : H0DerivTree ((StaticFormula.disjList L₂).iff (tauWith p₀ i (.dia r ψ))) :=
-      h0TreeIffSymm (h0TreeOfPropFormDisjList p₀ GroundVar.toStatic _)
-    exact h0TreeIffTrans hPaste (h0TreeIffTrans hcong hDisj)
+    let hDisj : H0DerivTree
+        ((StaticFormula.disjListWith p₀ L₂).iff (tauWith p₀ i (.dia r ψ))) :=
+      h0TreeIffSymm (h0TreeOfPropFormDisjListWith p₀ GroundVar.toStatic _)
+    h0TreeIffTrans hPaste (h0TreeIffTrans hcong hDisj)
 
-/-- Disjunction of `i ∧ ψ i` implies disjunction of nominals `i` in $H_0$. -/
-noncomputable def h0TreeConjImpDisj (ψ : Ω → StaticFormula P Ω m) :
+/-- Computable disjunction of `i ∧ ψ i` implies disjunction of nominals `i` in $H_0$. -/
+@[expose] def h0TreeConjImpDisjWith (p₀ : P) (ψ : Ω → StaticFormula P Ω m) :
     ∀ L : List Ω,
-      H0DerivTree ((StaticFormula.disjList (L.map fun j ↦ .and (.nom j) (ψ j))).imp
-        (StaticFormula.disjList (L.map StaticFormula.nom)))
+      H0DerivTree ((StaticFormula.disjListWith p₀ (L.map fun j ↦ .and (.nom j) (ψ j))).imp
+        (StaticFormula.disjListWith p₀ (L.map StaticFormula.nom)))
   | [] => .taut fun w ↦ by
-      simp only [List.map_nil, StaticFormula.disjList_nil, StaticFormula.propEval_imp]
-      cases (StaticFormula.bot : StaticFormula P Ω m).propEval w <;> rfl
+      simp only [List.map_nil, StaticFormula.disjListWith_nil, StaticFormula.propEval_imp]
+      cases (StaticFormula.botWith p₀ : StaticFormula P Ω m).propEval w <;> rfl
   | j :: tl =>
     .mp (.taut fun w ↦ by
-      simp only [List.map_cons, StaticFormula.disjList_cons, StaticFormula.propEval_imp,
+      simp only [List.map_cons, StaticFormula.disjListWith_cons, StaticFormula.propEval_imp,
         StaticFormula.propEval_or, StaticFormula.propEval_and, StaticFormula.propEval_nom]
       cases w (.nom j) <;> cases (ψ j).propEval w <;>
-        cases (StaticFormula.disjList (tl.map fun k ↦ .and (.nom k) (ψ k))).propEval w <;>
-        cases (StaticFormula.disjList (tl.map StaticFormula.nom)).propEval w <;> rfl)
-      (h0TreeConjImpDisj ψ tl)
+        cases (StaticFormula.disjListWith p₀ (tl.map fun k ↦ .and (.nom k) (ψ k))).propEval w <;>
+        cases (StaticFormula.disjListWith p₀ (tl.map StaticFormula.nom)).propEval w <;> rfl)
+      (h0TreeConjImpDisjWith p₀ ψ tl)
 
-/-- Covering equivalence helper: if each nominal $i$ implies $\varphi \leftrightarrow \psi_i$,
-then $\bigvee_{i \in L} i$ implies $\varphi \leftrightarrow \bigvee_{i \in L}(i \land \psi_i)$. -/
-noncomputable def h0TreeImpCoveringEquiv (φ : StaticFormula P Ω m)
+/-- Computable covering equivalence helper: if each nominal $i$ implies
+$\varphi \leftrightarrow \psi_i$, then $\bigvee_{i \in L} i$ implies
+$\varphi \leftrightarrow \bigvee_{i \in L}(i \land \psi_i)$. -/
+@[expose] def h0TreeImpCoveringEquivWith (p₀ : P) (φ : StaticFormula P Ω m)
     (ψ : Ω → StaticFormula P Ω m) :
     ∀ L : List Ω,
       (∀ i ∈ L, H0DerivTree ((StaticFormula.nom i).imp (φ.iff (ψ i)))) →
-      H0DerivTree ((StaticFormula.disjList (L.map StaticFormula.nom)).imp
-        (φ.iff (StaticFormula.disjList (L.map fun i ↦ .and (.nom i) (ψ i)))))
+      H0DerivTree ((StaticFormula.disjListWith p₀ (L.map StaticFormula.nom)).imp
+        (φ.iff (StaticFormula.disjListWith p₀ (L.map fun i ↦ .and (.nom i) (ψ i)))))
   | [], _ =>
     .taut fun w ↦ by
-      simp only [List.map_nil, StaticFormula.disjList_nil, StaticFormula.propEval_imp,
-        StaticFormula.propEval_bot]
+      simp only [List.map_nil, StaticFormula.disjListWith_nil, StaticFormula.propEval_imp,
+        StaticFormula.propEval_botWith]
       rfl
   | i :: tl, hloc =>
     have hi := hloc i List.mem_cons_self
-    have htl := h0TreeImpCoveringEquiv φ ψ tl fun j hj ↦ hloc j (List.mem_cons_of_mem i hj)
+    have htl := h0TreeImpCoveringEquivWith p₀ φ ψ tl fun j hj ↦ hloc j (List.mem_cons_of_mem i hj)
     .mp (.mp (.mp (.taut fun w ↦ by
-      simp only [List.map_cons, StaticFormula.disjList_cons, StaticFormula.propEval_imp,
+      simp only [List.map_cons, StaticFormula.disjListWith_cons, StaticFormula.propEval_imp,
         StaticFormula.propEval_or, StaticFormula.propEval_iff, StaticFormula.propEval_and,
         StaticFormula.propEval_nom]
       cases φ.propEval w <;> cases w (.nom i) <;> cases (ψ i).propEval w <;>
-        cases (StaticFormula.disjList (tl.map StaticFormula.nom)).propEval w <;>
-        cases (StaticFormula.disjList (tl.map fun j ↦ .and (.nom j) (ψ j))).propEval w <;> rfl)
-      hi) htl) (h0TreeConjImpDisj ψ tl)
+        cases (StaticFormula.disjListWith p₀ (tl.map StaticFormula.nom)).propEval w <;>
+        cases (StaticFormula.disjListWith p₀
+          (tl.map fun j ↦ .and (.nom j) (ψ j))).propEval w <;> rfl)
+      hi) htl) (h0TreeConjImpDisjWith p₀ ψ tl)
 
 /-- **Lemma 2.3 (`lem:grounding`), syntactic derivation**: given `p₀ : P` and
-$\varphi \in \mathcal{L}_0$, constructs an $H_0$-derivation of
+$\varphi \in \mathcal{L}_0$, computably constructs an $H_0$-derivation of
 $\varphi \leftrightarrow \rho_\varphi$. -/
-noncomputable def groundingDerivWith (p₀ : P) (φ : StaticFormula P Ω m) :
+@[expose] def groundingDerivWith (p₀ : P) (φ : StaticFormula P Ω m) :
     H0DerivTree (φ.iff (rhoWith p₀ φ)) := by
-  have hloc : ∀ i ∈ Finset.univ.toList,
+  have hloc : ∀ i ∈ FinEnum.toList Ω,
       H0DerivTree ((StaticFormula.nom i).imp (φ.iff (tauWith p₀ i φ))) := fun i _ ↦
     .mp (.mp (.taut fun w ↦ by
       simp only [StaticFormula.propEval_imp, StaticFormula.propEval_iff,
@@ -466,34 +475,35 @@ noncomputable def groundingDerivWith (p₀ : P) (φ : StaticFormula P Ω m) :
         cases w (.at i φ) <;> cases (tauWith p₀ i φ).propEval w <;> rfl)
       (.axLocality i φ)) (atGroundingDerivWith p₀ i φ)
   have hcov : H0DerivTree
-      (StaticFormula.disjList
-        (Finset.univ.toList.map (StaticFormula.nom : Ω → StaticFormula P Ω m))) :=
-    .axName
+      (StaticFormula.disjListWith p₀
+        ((FinEnum.toList Ω).map (StaticFormula.nom : Ω → StaticFormula P Ω m))) :=
+    .axNameWith p₀ (FinEnum.toList Ω) FinEnum.mem_toList
   have hdisj : H0DerivTree
-      (φ.iff (StaticFormula.disjList
-        (Finset.univ.toList.map fun i ↦ .and (.nom i) (tauWith p₀ i φ)))) :=
-    .mp (h0TreeImpCoveringEquiv φ (tauWith p₀ · φ) Finset.univ.toList hloc) hcov
+      (φ.iff (StaticFormula.disjListWith p₀
+        ((FinEnum.toList Ω).map fun i ↦ .and (.nom i) (tauWith p₀ i φ)))) :=
+    .mp (h0TreeImpCoveringEquivWith p₀ φ (tauWith p₀ · φ) (FinEnum.toList Ω) hloc) hcov
   let L₁ : List (StaticFormula P Ω m) :=
-    Finset.univ.toList.map fun i ↦ .and (.nom i) (tauWith p₀ i φ)
+    (FinEnum.toList Ω).map fun i ↦ .and (.nom i) (tauWith p₀ i φ)
   let L₂ : List (StaticFormula P Ω m) :=
-    (Finset.univ.toList.map fun i ↦ (PropForm.var (GroundVar.nom i)).and (tauProp i φ)).map
+    ((FinEnum.toList Ω).map fun i ↦ (PropForm.var (GroundVar.nom i)).and (tauProp i φ)).map
       (StaticFormula.ofPropFormWith p₀ GroundVar.toStatic)
   have hlen : L₁.length = L₂.length := by simp [L₁, L₂]
-  have hcong : H0DerivTree ((StaticFormula.disjList L₁).iff (StaticFormula.disjList L₂)) := by
-    refine h0TreeDisjListCongr hlen fun k hk₁ hk₂ ↦ ?_
-    have hk : k < (Finset.univ : Finset Ω).toList.length := by simpa [L₁] using hk₁
-    let i := (Finset.univ : Finset Ω).toList[k]'hk
+  have hcong : H0DerivTree
+      ((StaticFormula.disjListWith p₀ L₁).iff (StaticFormula.disjListWith p₀ L₂)) := by
+    refine h0TreeDisjListWithCongr p₀ hlen fun k hk₁ hk₂ ↦ ?_
+    have hk : k < (FinEnum.toList Ω).length := by simpa [L₁] using hk₁
+    let i := (FinEnum.toList Ω)[k]'hk
     have hmem1 : L₁[k]'hk₁ = .and (.nom i) (tauWith p₀ i φ) := by simp [L₁, i]
     have hmem2 : L₂[k]'hk₂ = StaticFormula.ofPropFormWith p₀ GroundVar.toStatic
         ((PropForm.var (GroundVar.nom i)).and (tauProp i φ)) := by simp [L₂, i]
     rw [hmem1, hmem2]
     exact h0TreeIffSymm
       (h0TreeOfPropFormAnd p₀ GroundVar.toStatic (PropForm.var (GroundVar.nom i)) (tauProp i φ))
-  have hProp : H0DerivTree ((StaticFormula.disjList L₂).iff (rhoWith p₀ φ)) :=
-    h0TreeIffSymm (h0TreeOfPropFormDisjList p₀ GroundVar.toStatic _)
+  have hProp : H0DerivTree ((StaticFormula.disjListWith p₀ L₂).iff (rhoWith p₀ φ)) :=
+    h0TreeIffSymm (h0TreeOfPropFormDisjListWith p₀ GroundVar.toStatic _)
   exact h0TreeIffTrans hdisj (h0TreeIffTrans hcong hProp)
 
-/-- **Lemma 2.3 (`lem:grounding`), syntactic clause (eq \eqref{eq:provablegrounding})**:
+/-- **Lemma 2.3 (`lem:grounding`), syntactic clause (Eq. (2.6))**:
 $\vdash_{H_0} \varphi \leftrightarrow \rho_\varphi$ for every $\varphi \in \mathcal{L}_0$. -/
 theorem h0Provable_grounding (φ : StaticFormula P Ω m) :
     H0Provable (φ.iff (groundRho φ)) :=
@@ -509,56 +519,56 @@ section FrameAxiomAndCompleteness
 
 section FrameAxiomDef
 
-variable {P : Type uP} {Ω : Type uO} {m : ℕ} [Fintype Ω] [NeZero m]
+variable {P : Type uP} {Ω : Type uO} {m : ℕ} [FinEnum Ω] [NeZero m]
 
 /-- Disjunctive naming conjunct $\bigvee_{i \in \Omega} i$ of $C_{\mathrm{t}}$. -/
-noncomputable def ctName : PropForm (GroundVar P Ω m) :=
-  propDisjList (Finset.univ.toList.map fun i ↦ .var (.nom i))
+@[expose] def ctName : PropForm (GroundVar P Ω m) :=
+  propDisjList ((FinEnum.toList Ω).map fun i ↦ .var (.nom i))
 
 /-- Distinctness conjuncts $\neg(i \land j)$ ($i \ne j$) of $C_{\mathrm{t}}$. -/
-noncomputable def ctDistList [DecidableEq Ω] : List (PropForm (GroundVar P Ω m)) :=
-  Finset.univ.toList.flatMap fun i ↦
-    Finset.univ.toList.flatMap fun j ↦
+@[expose] def ctDistList : List (PropForm (GroundVar P Ω m)) :=
+  (FinEnum.toList Ω).flatMap fun i ↦
+    (FinEnum.toList Ω).flatMap fun j ↦
       if i ≠ j then [((PropForm.var (.nom i)).and (.var (.nom j))).neg] else []
 
 /-- Reflexivity conjuncts $R^r_{ii}$ of $C_{\mathrm{t}}$. -/
-noncomputable def ctReflList : List (PropForm (GroundVar P Ω m)) :=
-  Finset.univ.toList.flatMap fun i ↦
-    (Finset.univ : Finset (ThresholdGrid m)).toList.map fun r ↦ .var (.atRel i r i)
+@[expose] def ctReflList : List (PropForm (GroundVar P Ω m)) :=
+  (FinEnum.toList Ω).flatMap fun i ↦
+    (thresholdGridList m).map fun r ↦ .var (.atRel i r i)
 
 /-- Symmetry conjuncts $R^r_{ij} \leftrightarrow R^r_{ji}$ of $C_{\mathrm{t}}$. -/
-noncomputable def ctSymmList : List (PropForm (GroundVar P Ω m)) :=
-  Finset.univ.toList.flatMap fun i ↦
-    Finset.univ.toList.flatMap fun j ↦
-      (Finset.univ : Finset (ThresholdGrid m)).toList.map fun r ↦
+@[expose] def ctSymmList : List (PropForm (GroundVar P Ω m)) :=
+  (FinEnum.toList Ω).flatMap fun i ↦
+    (FinEnum.toList Ω).flatMap fun j ↦
+      (thresholdGridList m).map fun r ↦
         propIff (.var (.atRel i r j)) (.var (.atRel j r i))
 
 /-- Monotonicity conjuncts $R^r_{ij} \to R^s_{ij}$ ($r \le s$) of $C_{\mathrm{t}}$. -/
-noncomputable def ctMonoList : List (PropForm (GroundVar P Ω m)) :=
-  Finset.univ.toList.flatMap fun i ↦
-    Finset.univ.toList.flatMap fun j ↦
-      (Finset.univ : Finset (ThresholdGrid m)).toList.flatMap fun r ↦
-        (Finset.univ : Finset (ThresholdGrid m)).toList.flatMap fun s ↦
+@[expose] def ctMonoList : List (PropForm (GroundVar P Ω m)) :=
+  (FinEnum.toList Ω).flatMap fun i ↦
+    (FinEnum.toList Ω).flatMap fun j ↦
+      (thresholdGridList m).flatMap fun r ↦
+        (thresholdGridList m).flatMap fun s ↦
           if r ≤ s then [(PropForm.var (.atRel i r j)).imp (.var (.atRel i s j))] else []
 
 /-- Triangle closure conjuncts $(R^r_{ij} \land R^s_{jk}) \to R^{r \oplus s}_{ik}$ of
 $C_{\mathrm{t}}$. -/
-noncomputable def ctTriList : List (PropForm (GroundVar P Ω m)) :=
-  Finset.univ.toList.flatMap fun i ↦
-    Finset.univ.toList.flatMap fun j ↦
-      Finset.univ.toList.flatMap fun k ↦
-        (Finset.univ : Finset (ThresholdGrid m)).toList.flatMap fun r ↦
-          (Finset.univ : Finset (ThresholdGrid m)).toList.map fun s ↦
+@[expose] def ctTriList : List (PropForm (GroundVar P Ω m)) :=
+  (FinEnum.toList Ω).flatMap fun i ↦
+    (FinEnum.toList Ω).flatMap fun j ↦
+      (FinEnum.toList Ω).flatMap fun k ↦
+        (thresholdGridList m).flatMap fun r ↦
+          (thresholdGridList m).map fun s ↦
             ((PropForm.var (.atRel i r j)).and (.var (.atRel j s k))).imp
               (.var (.atRel i (r ⊕ s) k))
 
 /-- Boundedness conjuncts $R^1_{ij}$ of $C_{\mathrm{t}}$. -/
-noncomputable def ctBdList : List (PropForm (GroundVar P Ω m)) :=
-  Finset.univ.toList.flatMap fun i ↦
-    Finset.univ.toList.map fun j ↦ .var (.atRel i 1 j)
+@[expose] def ctBdList : List (PropForm (GroundVar P Ω m)) :=
+  (FinEnum.toList Ω).flatMap fun i ↦
+    (FinEnum.toList Ω).map fun j ↦ .var (.atRel i 1 j)
 
 /-- Propositional frame axiom conjunction $C_{\mathrm{t}}$ over nominals and $\mathsf{GFm}$. -/
-noncomputable def frameAxiomProp [DecidableEq Ω] : PropForm (GroundVar P Ω m) :=
+@[expose] def frameAxiomProp : PropForm (GroundVar P Ω m) :=
   (ctName : PropForm (GroundVar P Ω m)).and
     ((propConjList ctDistList).and
       ((propConjList ctReflList).and
@@ -570,17 +580,17 @@ omit [NeZero m] in
 private theorem ctName_eval_iff (u : GroundVar P Ω m → Bool) :
     (ctName : PropForm (GroundVar P Ω m)).eval u = true ↔ ∃ k : Ω, u (.nom k) = true := by
   rw [ctName, eval_propForm_disjList]
-  simp only [List.mem_map, Finset.mem_toList, Finset.mem_univ, true_and]
+  simp only [List.mem_map, FinEnum.mem_toList, true_and]
   refine ⟨fun h ↦ ?_, fun ⟨k, hk⟩ ↦ ⟨_, ⟨k, rfl⟩, hk⟩⟩
   rcases h with ⟨A, ⟨k, rfl⟩, hk⟩
   exact ⟨k, hk⟩
 
 omit [NeZero m] in
-private theorem ctDistList_eval_iff [DecidableEq Ω] (u : GroundVar P Ω m → Bool) :
+private theorem ctDistList_eval_iff (u : GroundVar P Ω m → Bool) :
     (propConjList (ctDistList : List (PropForm (GroundVar P Ω m)))).eval u = true ↔
       ∀ i j : Ω, i ≠ j → ¬ (u (.nom i) = true ∧ u (.nom j) = true) := by
   rw [eval_propForm_conjList]
-  simp only [ctDistList, List.mem_flatMap, Finset.mem_toList, Finset.mem_univ, true_and]
+  simp only [ctDistList, List.mem_flatMap, FinEnum.mem_toList, true_and]
   refine ⟨fun h i j hij ⟨hi, hj⟩ ↦ ?_, fun h A ⟨i, j, hmem⟩ ↦ ?_⟩
   · let B : PropForm (GroundVar P Ω m) :=
       ((PropForm.var (GroundVar.nom i)).and (PropForm.var (GroundVar.nom j))).neg
@@ -598,7 +608,7 @@ private theorem ctReflList_eval_iff (u : GroundVar P Ω m → Bool) :
     (propConjList (ctReflList : List (PropForm (GroundVar P Ω m)))).eval u = true ↔
       ∀ i : Ω, ∀ r : ThresholdGrid m, u (.atRel i r i) = true := by
   rw [eval_propForm_conjList]
-  simp only [ctReflList, List.mem_flatMap, List.mem_map, Finset.mem_toList, Finset.mem_univ,
+  simp only [ctReflList, List.mem_flatMap, List.mem_map, FinEnum.mem_toList, mem_thresholdGridList,
     true_and]
   refine ⟨fun h i r ↦ h _ ⟨i, r, rfl⟩, fun h A hA ↦ ?_⟩
   rcases hA with ⟨i, r, rfl⟩
@@ -608,7 +618,7 @@ private theorem ctSymmList_eval_iff (u : GroundVar P Ω m → Bool) :
     (propConjList (ctSymmList : List (PropForm (GroundVar P Ω m)))).eval u = true ↔
       ∀ i j : Ω, ∀ r : ThresholdGrid m, (u (.atRel i r j) = true ↔ u (.atRel j r i) = true) := by
   rw [eval_propForm_conjList]
-  simp only [ctSymmList, List.mem_flatMap, List.mem_map, Finset.mem_toList, Finset.mem_univ,
+  simp only [ctSymmList, List.mem_flatMap, List.mem_map, FinEnum.mem_toList, mem_thresholdGridList,
     true_and]
   refine ⟨fun h i j r ↦ ?_, fun h A hA ↦ ?_⟩
   · have hev := h _ ⟨i, j, r, rfl⟩
@@ -623,7 +633,7 @@ private theorem ctMonoList_eval_iff (u : GroundVar P Ω m → Bool) :
       ∀ i j : Ω, ∀ r s : ThresholdGrid m, r ≤ s →
         u (.atRel i r j) = true → u (.atRel i s j) = true := by
   rw [eval_propForm_conjList]
-  simp only [ctMonoList, List.mem_flatMap, Finset.mem_toList, Finset.mem_univ, true_and]
+  simp only [ctMonoList, List.mem_flatMap, FinEnum.mem_toList, mem_thresholdGridList, true_and]
   refine ⟨fun h i j r s hrs hij ↦ ?_, fun h A ⟨i, j, r, s, hmem⟩ ↦ ?_⟩
   · let B : PropForm (GroundVar P Ω m) :=
       (PropForm.var (GroundVar.atRel i r j)).imp (PropForm.var (GroundVar.atRel i s j))
@@ -642,7 +652,7 @@ private theorem ctTriList_eval_iff (u : GroundVar P Ω m → Bool) :
       ∀ i j k : Ω, ∀ r s : ThresholdGrid m,
         u (.atRel i r j) = true → u (.atRel j s k) = true → u (.atRel i (r ⊕ s) k) = true := by
   rw [eval_propForm_conjList]
-  simp only [ctTriList, List.mem_flatMap, List.mem_map, Finset.mem_toList, Finset.mem_univ,
+  simp only [ctTriList, List.mem_flatMap, List.mem_map, FinEnum.mem_toList, mem_thresholdGridList,
     true_and]
   refine ⟨fun h i j k r s hij hjk ↦ ?_, fun h A hA ↦ ?_⟩
   · have hev := h _ ⟨i, j, k, r, s, rfl⟩
@@ -656,8 +666,7 @@ private theorem ctBdList_eval_iff (u : GroundVar P Ω m → Bool) :
     (propConjList (ctBdList : List (PropForm (GroundVar P Ω m)))).eval u = true ↔
       ∀ i j : Ω, u (.atRel i 1 j) = true := by
   rw [eval_propForm_conjList]
-  simp only [ctBdList, List.mem_flatMap, List.mem_map, Finset.mem_toList, Finset.mem_univ,
-    true_and]
+  simp only [ctBdList, List.mem_flatMap, List.mem_map, FinEnum.mem_toList, true_and]
   refine ⟨fun h i j ↦ h _ ⟨i, j, rfl⟩, fun h A hA ↦ ?_⟩
   rcases hA with ⟨i, j, rfl⟩
   exact h i j
@@ -666,9 +675,9 @@ end FrameAxiomDef
 
 section FrameAxiomProof
 
-variable {P : Type uP} {Ω : Type uO} {m : ℕ} [Nonempty P] [Fintype Ω] [DecidableEq Ω] [NeZero m]
+variable {P : Type uP} {Ω : Type uO} {m : ℕ} [Nonempty P] [Fintype Ω] [FinEnum Ω] [NeZero m]
 
-omit [DecidableEq Ω] in
+omit [FinEnum Ω] in
 private theorem h0Provable_ofPropForm_conjList (L : List (PropForm (GroundVar P Ω m)))
     (hL : ∀ A ∈ L, H0Provable (StaticFormula.ofPropForm GroundVar.toStatic A)) :
     H0Provable (StaticFormula.ofPropForm GroundVar.toStatic (propConjList L)) := by
@@ -685,7 +694,7 @@ private theorem h0Provable_ofPropForm_conjList (L : List (PropForm (GroundVar P 
       cases (propConjList tl).eval
         (fun x ↦ (x.toStatic : StaticFormula P Ω m).propEval w) <;> rfl
 
-omit [DecidableEq Ω] in
+omit [FinEnum Ω] in
 private theorem h0Provable_relSymm (i j : Ω) (r : ThresholdGrid m) :
     H0Provable ((StaticFormula.at i (.dia r (.nom j)) : StaticFormula P Ω m).imp
       (.at j (.dia r (.nom i)))) := by
@@ -733,20 +742,21 @@ theorem h0Provable_frameAxiom :
   have hName : H0Provable (StaticFormula.ofPropForm GroundVar.toStatic
       (ctName : PropForm (GroundVar P Ω m))) := by
     let LName : List (PropForm (GroundVar P Ω m)) :=
-      Finset.univ.toList.map fun i ↦ .var (.nom i)
-    refine ⟨.mp (h0TreeIffMpr (h0TreeOfPropFormDisjList (Classical.arbitrary P)
+      (FinEnum.toList Ω).map fun i ↦ .var (.nom i)
+    refine ⟨.mp (h0TreeIffMpr (h0TreeOfPropFormDisjListWith (Classical.arbitrary P)
       GroundVar.toStatic LName)) ?_⟩
-    have hEq : StaticFormula.disjList (LName.map
+    have hEq : StaticFormula.disjListWith (Classical.arbitrary P) (LName.map
           (StaticFormula.ofPropFormWith (Classical.arbitrary P) GroundVar.toStatic)) =
-        StaticFormula.bigOr Finset.univ (StaticFormula.nom : Ω → StaticFormula P Ω m) := by
-      rw [StaticFormula.bigOr_def, List.map_map]
+        StaticFormula.disjListWith (Classical.arbitrary P)
+          ((FinEnum.toList Ω).map (StaticFormula.nom : Ω → StaticFormula P Ω m)) := by
+      rw [List.map_map]
       rfl
     rw [hEq]
-    exact .axName
+    exact .axNameWith (Classical.arbitrary P) (FinEnum.toList Ω) FinEnum.mem_toList
   have hDist : H0Provable (StaticFormula.ofPropForm GroundVar.toStatic
       (propConjList (ctDistList : List (PropForm (GroundVar P Ω m))))) := by
     refine h0Provable_ofPropForm_conjList _ fun A hA ↦ ?_
-    simp only [ctDistList, List.mem_flatMap, Finset.mem_toList, Finset.mem_univ, true_and] at hA
+    simp only [ctDistList, List.mem_flatMap, FinEnum.mem_toList, true_and] at hA
     rcases hA with ⟨i, j, hmem⟩
     split_ifs at hmem with hij
     · rcases List.mem_singleton.mp hmem with rfl
@@ -760,8 +770,8 @@ theorem h0Provable_frameAxiom :
   have hRefl : H0Provable (StaticFormula.ofPropForm GroundVar.toStatic
       (propConjList (ctReflList : List (PropForm (GroundVar P Ω m))))) := by
     refine h0Provable_ofPropForm_conjList _ fun A hA ↦ ?_
-    simp only [ctReflList, List.mem_flatMap, List.mem_map, Finset.mem_toList, Finset.mem_univ,
-      true_and] at hA
+    simp only [ctReflList, List.mem_flatMap, List.mem_map, FinEnum.mem_toList,
+      mem_thresholdGridList, true_and] at hA
     rcases hA with ⟨i, r, rfl⟩
     have hDne : H0DerivTree
         ((StaticFormula.neg (.neg (.nom i)) : StaticFormula P Ω m).iff (.nom i)) :=
@@ -784,8 +794,8 @@ theorem h0Provable_frameAxiom :
   have hSymm : H0Provable (StaticFormula.ofPropForm GroundVar.toStatic
       (propConjList (ctSymmList : List (PropForm (GroundVar P Ω m))))) := by
     refine h0Provable_ofPropForm_conjList _ fun A hA ↦ ?_
-    simp only [ctSymmList, List.mem_flatMap, List.mem_map, Finset.mem_toList, Finset.mem_univ,
-      true_and] at hA
+    simp only [ctSymmList, List.mem_flatMap, List.mem_map, FinEnum.mem_toList,
+      mem_thresholdGridList, true_and] at hA
     rcases hA with ⟨i, j, r, rfl⟩
     rcases h0Provable_relSymm (P := P) i j r with ⟨d1⟩
     rcases h0Provable_relSymm (P := P) j i r with ⟨d2⟩
@@ -796,7 +806,8 @@ theorem h0Provable_frameAxiom :
   have hMono : H0Provable (StaticFormula.ofPropForm GroundVar.toStatic
       (propConjList (ctMonoList : List (PropForm (GroundVar P Ω m))))) := by
     refine h0Provable_ofPropForm_conjList _ fun A hA ↦ ?_
-    simp only [ctMonoList, List.mem_flatMap, Finset.mem_toList, Finset.mem_univ, true_and] at hA
+    simp only [ctMonoList, List.mem_flatMap, FinEnum.mem_toList, mem_thresholdGridList,
+      true_and] at hA
     rcases hA with ⟨i, j, r, s, hmem⟩
     split_ifs at hmem with hrs
     · rcases List.mem_singleton.mp hmem with rfl
@@ -820,8 +831,8 @@ theorem h0Provable_frameAxiom :
   have hTri : H0Provable (StaticFormula.ofPropForm GroundVar.toStatic
       (propConjList (ctTriList : List (PropForm (GroundVar P Ω m))))) := by
     refine h0Provable_ofPropForm_conjList _ fun A hA ↦ ?_
-    simp only [ctTriList, List.mem_flatMap, List.mem_map, Finset.mem_toList, Finset.mem_univ,
-      true_and] at hA
+    simp only [ctTriList, List.mem_flatMap, List.mem_map, FinEnum.mem_toList,
+      mem_thresholdGridList, true_and] at hA
     rcases hA with ⟨i, j, k, r, s, rfl⟩
     have hDne : H0DerivTree
         ((StaticFormula.neg (.neg (.nom k)) : StaticFormula P Ω m).iff (.nom k)) :=
@@ -888,8 +899,7 @@ theorem h0Provable_frameAxiom :
   have hBd : H0Provable (StaticFormula.ofPropForm GroundVar.toStatic
       (propConjList (ctBdList : List (PropForm (GroundVar P Ω m))))) := by
     refine h0Provable_ofPropForm_conjList _ fun A hA ↦ ?_
-    simp only [ctBdList, List.mem_flatMap, List.mem_map, Finset.mem_toList, Finset.mem_univ,
-      true_and] at hA
+    simp only [ctBdList, List.mem_flatMap, List.mem_map, FinEnum.mem_toList, true_and] at hA
     rcases hA with ⟨i, j, rfl⟩
     exact ⟨.axBd i j⟩
   rcases hName with ⟨d1⟩
@@ -921,12 +931,14 @@ end FrameAxiomProof
 
 section CountermodelConstruction
 
-variable {P : Type uP} {Ω : Type uO} {m : ℕ} [Fintype Ω] [DecidableEq Ω] [NeZero m]
+section CountermodelHelpers
+
+variable {P : Type uP} {Ω : Type uO} {m : ℕ} [FinEnum Ω] [NeZero m]
 
 /-- Canonical static model built from a propositional truth assignment `u : GroundVar P Ω m → Bool`
 by setting $A = \Omega$, $V(i) = \{i\}$, $i \in V(p) \iff u(@_i p) = \mathrm{true}$, and
 $i \sim_r j \iff u(@_i \langle r \rangle j) = \mathrm{true}$. -/
-def countermodelOfValuation (u : GroundVar P Ω m → Bool) :
+@[expose] def countermodelOfValuation (u : GroundVar P Ω m → Bool) :
     StaticModel.{uP, uO, uO} P Ω m where
   Agent := Ω
   denote := Equiv.refl Ω
@@ -948,7 +960,7 @@ private theorem isStaticNetworkModel_countermodelOfValuation {u : GroundVar P Ω
   rcases existsUnique_nom_of_frameAxiom hu with ⟨k, _, _⟩
   simp only [frameAxiomProp, PropForm.eval_and, Bool.and_eq_true] at hu
   refine
-    { finiteAgent := ‹Fintype Ω›.finite
+    { finiteAgent := Finite.of_fintype Ω
       nonemptyAgent := ⟨k⟩
       refl := fun r i ↦ (ctReflList_eval_iff u).mp hu.2.2.1 i r
       symm := fun r i j ↦ (ctSymmList_eval_iff u).mp hu.2.2.2.1 i j r
@@ -979,18 +991,21 @@ private theorem groundValuationFor_countermodelOfValuation {u : GroundVar P Ω m
     change @decide (u (.atRel i r j) = true) (Classical.propDecidable _) = u (.atRel i r j)
     cases huirj : u (.atRel i r j) <;> simp
 
-omit [DecidableEq Ω] in
+end CountermodelHelpers
+
 /-- **Theorem 2.4 (`thm:static-completeness`): Soundness and strong completeness of $H_0$**:
 for every $\Gamma \cup \{\varphi\} \subseteq \mathcal{L}_0$, $\Gamma \vdash_{H_0} \varphi$ if
 and only if $\Gamma \models \varphi$ over static network models. -/
-theorem h0Proves_iff_staticConsequence [Nonempty P]
+theorem h0Proves_iff_staticConsequence {P : Type uP} {Ω : Type uO} {m : ℕ}
+    [Nonempty P] [Fintype Ω] [NeZero m]
     (Γ : Set (StaticFormula P Ω m)) (φ : StaticFormula P Ω m) :
     H0Proves Γ φ ↔ StaticFormula.StaticConsequence Γ φ := by
-  let _ : DecidableEq Ω := Classical.decEq Ω
+  let instFE : FinEnum Ω := FinEnum.ofEquiv (Fin (Fintype.card Ω)) (Fintype.equivFin Ω)
   refine ⟨h0Proves_sound, fun hsem ↦ ?_⟩
   by_contra hnot
   let Δ : Set (PropForm (GroundVar P Ω m)) :=
-    insert frameAxiomProp (insert (rhoProp φ).neg (rhoProp '' Γ))
+    insert (@frameAxiomProp P Ω m instFE _)
+      (insert (@rhoProp P Ω m instFE φ).neg ((@rhoProp P Ω m instFE) '' Γ))
   have hcons : PropForm.IsConsistent Δ := by
     rintro ⟨d⟩
     have hbot0 : H0Proves (StaticFormula.ofPropForm GroundVar.toStatic '' Δ)
@@ -1002,15 +1017,16 @@ theorem h0Proves_iff_staticConsequence [Nonempty P]
         H0Proves (insert φ.neg Γ) χ := by
       rintro χ ⟨B, hB, rfl⟩
       rcases Set.mem_insert_iff.mp hB with rfl | hB1
-      · exact .thm h0Provable_frameAxiom
+      · exact .thm (@h0Provable_frameAxiom P Ω m _ ‹Fintype Ω› instFE _)
       · rcases Set.mem_insert_iff.mp hB1 with rfl | ⟨γ, hγ, rfl⟩
-        · rcases h0Provable_grounding φ with ⟨dg⟩
-          let dn := h0TreeOfPropFormNeg (Classical.arbitrary P) GroundVar.toStatic (rhoProp φ)
+        · rcases @h0Provable_grounding P Ω m _ ‹Fintype Ω› instFE _ φ with ⟨dg⟩
+          let dn := h0TreeOfPropFormNeg (Classical.arbitrary P) GroundVar.toStatic
+            (@rhoProp P Ω m instFE φ)
           have himp : H0Provable (φ.neg.imp
-              (StaticFormula.ofPropForm GroundVar.toStatic (rhoProp φ).neg)) :=
+              (StaticFormula.ofPropForm GroundVar.toStatic (@rhoProp P Ω m instFE φ).neg)) :=
             ⟨h0TreeIffMp (h0TreeIffTrans (h0TreeNegCongr dg) (h0TreeIffSymm dn))⟩
           exact .mp (.thm himp) (.hyp (Set.mem_insert φ.neg Γ))
-        · rcases h0Provable_grounding γ with ⟨dg⟩
+        · rcases @h0Provable_grounding P Ω m _ ‹Fintype Ω› instFE _ γ with ⟨dg⟩
           exact .mp (.thm ⟨h0TreeIffMp dg⟩) (.hyp (Set.mem_insert_of_mem φ.neg hγ))
     have hbot1 : H0Proves (insert φ.neg Γ) (StaticFormula.bot : StaticFormula P Ω m) :=
       hbot0.cut_set hsub
@@ -1019,22 +1035,24 @@ theorem h0Proves_iff_staticConsequence [Nonempty P]
     exact hnot (.mp (.thm ⟨.taut fun w ↦ by simp⟩) himpBot)
   rcases (PropForm.isConsistent_iff_isSatisfiable Δ).mp hcons with ⟨u, hu⟩
   rw [PropForm.satisfiesTheory_iff] at hu
-  have huFrame : (frameAxiomProp : PropForm (GroundVar P Ω m)).eval u = true :=
-    hu frameAxiomProp (Set.mem_insert _ _)
-  have huPhiNeg : (rhoProp φ).neg.eval u = true :=
-    hu (rhoProp φ).neg (Set.mem_insert_of_mem _ (Set.mem_insert _ _))
-  rcases existsUnique_nom_of_frameAxiom huFrame with ⟨k, hk, _⟩
+  have huFrame : (@frameAxiomProp P Ω m instFE _).eval u = true :=
+    hu _ (Set.mem_insert _ _)
+  have huPhiNeg : (@rhoProp P Ω m instFE φ).neg.eval u = true :=
+    hu _ (Set.mem_insert_of_mem _ (Set.mem_insert _ _))
+  rcases @existsUnique_nom_of_frameAxiom P Ω m instFE _ u huFrame with ⟨k, hk, _⟩
   let M := countermodelOfValuation u
-  have instM : IsStaticNetworkModel M := isStaticNetworkModel_countermodelOfValuation huFrame
+  have instM : IsStaticNetworkModel M :=
+    @isStaticNetworkModel_countermodelOfValuation P Ω m instFE _ u huFrame
   have hval : groundValuationFor M k = u :=
-    groundValuationFor_countermodelOfValuation huFrame hk
+    @groundValuationFor_countermodelOfValuation P Ω m instFE _ u huFrame k hk
   have hMΓ : ∀ γ ∈ Γ, M.Satisfies k γ := by
     intro γ hγ
-    have hkγ := satisfies_iff_rhoProp_eval (countermodelOfValuation u) k γ
+    have hkγ := @satisfies_iff_rhoProp_eval P Ω m instFE (countermodelOfValuation u) k γ
     rw [hkγ, hval]
-    exact hu (rhoProp γ) (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ ⟨γ, hγ, rfl⟩))
+    exact hu (@rhoProp P Ω m instFE γ)
+      (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ ⟨γ, hγ, rfl⟩))
   have hMPhi : M.Satisfies k φ := @hsem M instM k hMΓ
-  have hkφ := satisfies_iff_rhoProp_eval (countermodelOfValuation u) k φ
+  have hkφ := @satisfies_iff_rhoProp_eval P Ω m instFE (countermodelOfValuation u) k φ
   rw [hkφ, hval] at hMPhi
   rw [PropForm.eval_neg, hMPhi] at huPhiNeg
   exact Bool.noConfusion huPhiNeg
@@ -1048,7 +1066,7 @@ section Decidability
 variable {P : Type uP} {Ω : Type uO} {m : ℕ}
 
 /-- Computable `Finset P` of propositional atoms occurring in a static formula $\varphi$. -/
-def StaticFormula.atoms [DecidableEq P] : StaticFormula P Ω m → Finset P
+@[expose] def StaticFormula.atoms [DecidableEq P] : StaticFormula P Ω m → Finset P
   | .atom p => {p}
   | .nom _ => ∅
   | .neg φ => φ.atoms
@@ -1056,7 +1074,27 @@ def StaticFormula.atoms [DecidableEq P] : StaticFormula P Ω m → Finset P
   | .dia _ φ => φ.atoms
   | .at _ φ => φ.atoms
 
-private theorem mem_varSet_tauProp_atAtom [DecidableEq P] [Fintype Ω] [DecidableEq Ω]
+/-- Computable deduplicated list of propositional atoms occurring in a static formula $\varphi$. -/
+@[expose] def StaticFormula.atomsList [DecidableEq P] : StaticFormula P Ω m → List P
+  | .atom p => [p]
+  | .nom _ => []
+  | .neg φ => φ.atomsList
+  | .and φ ψ => (φ.atomsList ++ ψ.atomsList).dedup
+  | .dia _ φ => φ.atomsList
+  | .at _ φ => φ.atomsList
+
+private theorem StaticFormula.mem_atomsList_iff [DecidableEq P] (φ : StaticFormula P Ω m) (p : P) :
+    p ∈ φ.atomsList ↔ p ∈ φ.atoms := by
+  induction φ with
+  | atom q => simp [StaticFormula.atomsList, StaticFormula.atoms]
+  | nom j => simp [StaticFormula.atomsList, StaticFormula.atoms]
+  | neg ψ ih => exact ih
+  | and ψ χ ih₁ ih₂ =>
+    simp [StaticFormula.atomsList, StaticFormula.atoms, List.mem_dedup, ih₁, ih₂]
+  | dia _ ψ ih => exact ih
+  | «at» _ ψ ih => exact ih
+
+private theorem mem_varSet_tauProp_atAtom [DecidableEq P] [FinEnum Ω]
     (i : Ω) (φ : StaticFormula P Ω m) (j : Ω) (p : P)
     (hp : GroundVar.atAtom j p ∈ (tauProp i φ).varSet) :
     p ∈ φ.atoms := by
@@ -1098,7 +1136,7 @@ private theorem mem_varSet_tauProp_atAtom [DecidableEq P] [Fintype Ω] [Decidabl
     · cases hEq
     · exact ih k hψ
 
-private theorem mem_varSet_rhoProp_atAtom [DecidableEq P] [Fintype Ω] [DecidableEq Ω]
+private theorem mem_varSet_rhoProp_atAtom [DecidableEq P] [FinEnum Ω]
     (φ : StaticFormula P Ω m) (j : Ω) (p : P)
     (hp : GroundVar.atAtom j p ∈ (rhoProp φ).varSet) :
     p ∈ φ.atoms := by
@@ -1123,24 +1161,25 @@ private theorem mem_varSet_rhoProp_atAtom [DecidableEq P] [Fintype Ω] [Decidabl
   · cases hEq
   · exact mem_varSet_tauProp_atAtom i φ j p hτ
 
-/-- Finite list of ground variables supporting `frameAxiomProp` and `rhoProp φ`
+/-- Computable finite list of ground variables supporting `frameAxiomProp` and `rhoProp φ`
 (even when $P$ is infinite). -/
-noncomputable def groundSupportList [DecidableEq P] [Fintype Ω] [NeZero m]
+@[expose] def groundSupportList [DecidableEq P] [FinEnum Ω] [NeZero m]
     (φ : StaticFormula P Ω m) : List (GroundVar P Ω m) :=
-  (Finset.univ.toList.map GroundVar.nom) ++
-  (Finset.univ.toList.flatMap fun i ↦ φ.atoms.toList.map fun p ↦ GroundVar.atAtom i p) ++
-  (Finset.univ.toList.flatMap fun i ↦
-    (Finset.univ : Finset (ThresholdGrid m)).toList.flatMap fun r ↦
-      Finset.univ.toList.map fun j ↦ GroundVar.atRel i r j)
+  ((FinEnum.toList Ω).map GroundVar.nom) ++
+  ((FinEnum.toList Ω).flatMap fun i ↦ φ.atomsList.map fun p ↦ GroundVar.atAtom i p) ++
+  ((FinEnum.toList Ω).flatMap fun i ↦
+    (thresholdGridList m).flatMap fun r ↦
+      (FinEnum.toList Ω).map fun j ↦ GroundVar.atRel i r j)
 
-private theorem mem_groundSupportList [DecidableEq P] [Fintype Ω] [DecidableEq Ω] [NeZero m]
+private theorem mem_groundSupportList [DecidableEq P] [FinEnum Ω] [NeZero m]
     (φ : StaticFormula P Ω m) (x : GroundVar P Ω m)
     (hx : x ∈ ((frameAxiomProp : PropForm (GroundVar P Ω m)).and (rhoProp φ)).varSet) :
     x ∈ groundSupportList φ := by
   rcases x with i | ⟨i, p⟩ | ⟨i, r, j⟩
-  · simp [groundSupportList]
+  · simp [groundSupportList, FinEnum.mem_toList]
   · refine List.mem_append_left _ (List.mem_append_right _ ?_)
-    simp only [List.mem_flatMap, List.mem_map, Finset.mem_toList, Finset.mem_univ, true_and]
+    simp only [List.mem_flatMap, List.mem_map, FinEnum.mem_toList, true_and,
+      StaticFormula.mem_atomsList_iff]
     refine ⟨i, p, ?_, rfl⟩
     rw [PropForm.varSet_and, Set.mem_union] at hx
     rcases hx with hFrame | hRho
@@ -1162,8 +1201,8 @@ private theorem mem_groundSupportList [DecidableEq P] [Fintype Ω] [DecidableEq 
           GroundVar.atAtom i p ∉ A.varSet := by
         intro A hA
         simp only [List.mem_append, ctDistList, ctReflList, ctSymmList,
-          ctMonoList, ctTriList, ctBdList, List.mem_flatMap, List.mem_map, Finset.mem_toList,
-          Finset.mem_univ, true_and] at hA
+          ctMonoList, ctTriList, ctBdList, List.mem_flatMap, List.mem_map, FinEnum.mem_toList,
+          mem_thresholdGridList, true_and] at hA
         rcases hA with (((((⟨a, b, hab⟩ | ⟨a, r', rfl⟩) | ⟨a, b, r', rfl⟩) |
             ⟨a, b, r', s', hrs⟩) | ⟨a, b, c, r', s', rfl⟩) | ⟨a, b, rfl⟩)
         · split_ifs at hab
@@ -1200,7 +1239,8 @@ private theorem mem_groundSupportList [DecidableEq P] [Fintype Ω] [DecidableEq 
       · exact hConj _ (fun A hA ↦ hNoAt A (by simp [hA])) h7
     · exact mem_varSet_rhoProp_atAtom φ i p hRho
   · refine List.mem_append_right _ ?_
-    simp only [List.mem_flatMap, List.mem_map, Finset.mem_toList, Finset.mem_univ, true_and]
+    simp only [List.mem_flatMap, List.mem_map, FinEnum.mem_toList, mem_thresholdGridList,
+      true_and]
     exact ⟨i, r, j, rfl⟩
 
 private theorem propForm_eval_eq_of_eq_on_varSet {α : Type*} (A : PropForm α) (u v : α → Bool)
@@ -1214,7 +1254,7 @@ private theorem propForm_eval_eq_of_eq_on_varSet {α : Type*} (A : PropForm α) 
       ihC (fun x hx ↦ h x (Set.mem_union_right _ hx))]
 
 /-- Boolean truth-table search over a finite variable list `L : List α`. -/
-def existsEvalList {α : Type*} [DecidableEq α] (f : (α → Bool) → Bool) : List α → Bool
+@[expose] def existsEvalList {α : Type*} [DecidableEq α] (f : (α → Bool) → Bool) : List α → Bool
   | [] => f (fun _ ↦ false)
   | x :: xs =>
     existsEvalList (fun v ↦ f (fun y ↦ if y = x then true else v y)) xs ||
@@ -1268,24 +1308,24 @@ private theorem existsEvalList_eq_true_iff {α : Type*} [DecidableEq α] (f : (�
         · exact hyx ▸ hux.symm
         · rfl
 
-/-- Decision procedure for static satisfiability of $\varphi \in \mathcal{L}_0$
+/-- Computable decision procedure for static satisfiability of $\varphi \in \mathcal{L}_0$
 (works even when $P$ is infinite). -/
-noncomputable def decideStaticSatisfiable [DecidableEq P] [Fintype Ω] [DecidableEq Ω] [NeZero m]
+@[expose] def decideStaticSatisfiable [DecidableEq P] [FinEnum Ω] [NeZero m]
     (φ : StaticFormula P Ω m) : Bool :=
   existsEvalList
     (fun u ↦ ((frameAxiomProp : PropForm (GroundVar P Ω m)).and (rhoProp φ)).eval u)
     (groundSupportList φ)
 
-/-- Decision procedure for static validity of $\varphi \in \mathcal{L}_0$
+/-- Computable decision procedure for static validity of $\varphi \in \mathcal{L}_0$
 (works even when $P$ is infinite). -/
-noncomputable def decideStaticValid [DecidableEq P] [Fintype Ω] [DecidableEq Ω] [NeZero m]
+@[expose] def decideStaticValid [DecidableEq P] [FinEnum Ω] [NeZero m]
     (φ : StaticFormula P Ω m) : Bool :=
   !decideStaticSatisfiable (.neg φ)
 
 /-- Reduction of static satisfiability to propositional satisfiability of
 $C_{\mathrm{t}} \land \rho_\varphi$. -/
-theorem staticSatisfiable_iff_exists_eval [Nonempty P] [Fintype Ω] [DecidableEq Ω]
-    [NeZero m] (φ : StaticFormula P Ω m) :
+theorem staticSatisfiable_iff_exists_eval [Nonempty P] [FinEnum Ω] [NeZero m]
+    (φ : StaticFormula P Ω m) :
     StaticFormula.StaticSatisfiable φ ↔
       ∃ u : GroundVar P Ω m → Bool,
         ((frameAxiomProp : PropForm (GroundVar P Ω m)).and (rhoProp φ)).eval u = true := by
@@ -1314,8 +1354,8 @@ theorem staticSatisfiable_iff_exists_eval [Nonempty P] [Fintype Ω] [DecidableEq
 
 /-- **Corollary 2.5 (`cor:static-decidability`), satisfiability**:
 `decideStaticSatisfiable φ = true` iff $\varphi$ is satisfiable over static network models. -/
-theorem decideStaticSatisfiable_eq_true_iff [DecidableEq P] [Nonempty P] [Fintype Ω]
-    [DecidableEq Ω] [NeZero m] (φ : StaticFormula P Ω m) :
+theorem decideStaticSatisfiable_eq_true_iff [DecidableEq P] [Nonempty P] [FinEnum Ω] [NeZero m]
+    (φ : StaticFormula P Ω m) :
     decideStaticSatisfiable φ = true ↔ StaticFormula.StaticSatisfiable φ := by
   rw [decideStaticSatisfiable, existsEvalList_eq_true_iff, ← staticSatisfiable_iff_exists_eval]
   intro u v huv
@@ -1324,24 +1364,24 @@ theorem decideStaticSatisfiable_eq_true_iff [DecidableEq P] [Nonempty P] [Fintyp
 
 /-- **Corollary 2.5 (`cor:static-decidability`), validity**: `decideStaticValid φ = true` if and
 only if $\varphi$ is valid over static network models. -/
-theorem decideStaticValid_eq_true_iff [DecidableEq P] [Nonempty P] [Fintype Ω]
-    [DecidableEq Ω] [NeZero m] (φ : StaticFormula P Ω m) :
+theorem decideStaticValid_eq_true_iff [DecidableEq P] [Nonempty P] [FinEnum Ω] [NeZero m]
+    (φ : StaticFormula P Ω m) :
     decideStaticValid φ = true ↔ StaticFormula.StaticValid φ := by
   rw [decideStaticValid, Bool.not_eq_true',
     StaticFormula.staticValid_iff_not_staticSatisfiable_neg,
     ← decideStaticSatisfiable_eq_true_iff (.neg φ)]
   cases decideStaticSatisfiable (.neg φ) <;> simp
 
-/-- `DecidablePred` instance for `StaticFormula.StaticSatisfiable` via truth-table search. -/
-noncomputable instance decidableStaticSatisfiable [DecidableEq P] [Nonempty P] [Fintype Ω]
-    [DecidableEq Ω] [NeZero m] :
+/-- Computable `DecidablePred` instance for `StaticFormula.StaticSatisfiable` via truth-table
+search. -/
+instance decidableStaticSatisfiable [DecidableEq P] [Nonempty P] [FinEnum Ω] [NeZero m] :
     DecidablePred (StaticFormula.StaticSatisfiable (P := P) (Ω := Ω) (m := m)) :=
   fun φ ↦
     decidable_of_iff (decideStaticSatisfiable φ = true) (decideStaticSatisfiable_eq_true_iff φ)
 
-/-- `DecidablePred` instance for `StaticFormula.StaticValid` via truth-table search. -/
-noncomputable instance decidableStaticValid [DecidableEq P] [Nonempty P] [Fintype Ω]
-    [DecidableEq Ω] [NeZero m] :
+/-- Computable `DecidablePred` instance for `StaticFormula.StaticValid` via truth-table
+search. -/
+instance decidableStaticValid [DecidableEq P] [Nonempty P] [FinEnum Ω] [NeZero m] :
     DecidablePred (StaticFormula.StaticValid (P := P) (Ω := Ω) (m := m)) :=
   fun φ ↦ decidable_of_iff (decideStaticValid φ = true) (decideStaticValid_eq_true_iff φ)
 

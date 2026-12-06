@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Mohamed Amine Aouichaoui, Ryan O'Loughlin,
+   "Sharp spectral constants for scaled $q$-numerical ranges", arXiv:2608.09866 (v1),
+   https://arxiv.org/abs/2608.09866. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import PaperLib.Analysis.CrouzeixPalencia.ExtremalPair
 public import Papers.arxiv_2608_09866.SimilarityEnvelope
 
@@ -8,7 +17,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 /-!
 # Extremal Pairs, Similarity Amplification, and Abstract Transfer
 
-This module formalizes Section 3 of `arXiv:2608.09866` (*Sharp spectral constants for
+This module formalizes Section 3 of `arXiv:2608.09866v1` (*Sharp spectral constants for
 scaled $q$-numerical ranges*, by Mohamed Amine Aouichaoui and Ryan O'Loughlin):
 
 1. **Crouzeix--Bickel extremal pair lemma**: `lem_extremal_pair`
@@ -16,8 +25,8 @@ scaled $q$-numerical ranges*, by Mohamed Amine Aouichaoui and Ryan O'Loughlin):
    and orthogonal unit vectors $x, y \in \mathbb{C}^n$ satisfying
    $f(A) x = \mathcal{M}_D(A) y$ and $\langle x, y \rangle = 0$ whenever $\mathcal{M}_D(A) > 1$.
 2. **Sharp similarity amplification**:
-   `thm_similarity_amplification` (`\eqref{eq:sharp-amplification}`) and
-   `thm_similarity_amplification_sSup` (`\eqref{eq:max-amplification}`) show that for every
+   `thm_similarity_amplification` (Eq. (3.2)) and
+   `thm_similarity_amplification_sSup` (Eq. (3.3)) show that for every
    $\gamma \ge 1$ there exists a positive definite matrix $S$ with $\kappa(S) = \gamma$ such that
    $\mathcal{M}_D(S^{-1} A S) = \gamma \mathcal{M}_D(A) =
    \sup_{\kappa(R) \le \gamma} \mathcal{M}_D(R^{-1} A R)$.
@@ -34,13 +43,14 @@ scaled $q$-numerical ranges*, by Mohamed Amine Aouichaoui and Ryan O'Loughlin):
 
 ## Source correspondence
 
-- `sharp_similarity_transfer_scaled_q_numerical_ranges.tex`
-  (`arXiv:2608.09866`), Section 3:
-  - `\label{lem:extremal-pair}`: `lem_extremal_pair`.
-  - `\label{thm:similarity-amplification}` (`\eqref{eq:sharp-amplification}`,
-    `\eqref{eq:max-amplification}`): `thm_similarity_amplification`,
-    `thm_similarity_amplification_sSup`.
-  - `\label{thm:abstract-transfer}` (`\eqref{eq:transfer-hypothesis}`): `thm_abstract_transfer`.
+- `sharp_similarity_transfer_scaled_q_numerical_ranges.tex` (`arXiv:2608.09866v1`), Section 3:
+  - Lemma 3.1 (`sharp_similarity_transfer_scaled_q_numerical_ranges.tex:473-483`):
+    `lem_extremal_pair`.
+  - Theorem 3.2 / Eq. (3.2)–(3.3)
+    (`sharp_similarity_transfer_scaled_q_numerical_ranges.tex:486-498`):
+    `thm_similarity_amplification`, `thm_similarity_amplification_sSup`.
+  - Theorem 3.3 / Eq. (3.4) (`sharp_similarity_transfer_scaled_q_numerical_ranges.tex:531-545`):
+    `thm_abstract_transfer`.
 
 ## Formalization Notes
 
@@ -95,8 +105,8 @@ private lemma spectrum_conj_eq_of_isUnit {P A : Matrix n n ℂ} (hP : IsUnit P.d
 
 /-! ### 2. Sharp Similarity Amplification -/
 
-/-- **Sharp similarity amplification** (`\label{thm:similarity-amplification}`,
-`\eqref{eq:sharp-amplification}`): if $\mathcal{M}_D(A) > 1$, then for every $\gamma \ge 1$ there
+/-- **Sharp similarity amplification** (Theorem 3.2, Eq. (3.2)):
+if $\mathcal{M}_D(A) > 1$, then for every $\gamma \ge 1$ there
 exists a positive definite matrix $S$ with $\kappa(S) = \gamma$ such that
 $\mathcal{M}_D(S^{-1} A S) = \gamma \mathcal{M}_D(A)$. -/
 theorem thm_similarity_amplification {D : Set ℂ} (hD_open : IsOpen D) (hD_conv : Convex ℝ D)
@@ -230,8 +240,8 @@ theorem thm_similarity_amplification {D : Set ℂ} (hD_open : IsOpen D) (hD_conv
     exact hnorm_ge.trans hbound
   exact ⟨S, hS_posDef, hS_cond, le_antisymm hupper hlower⟩
 
-/-- **Maximum similarity amplification** (`\label{thm:similarity-amplification}`,
-`\eqref{eq:max-amplification}`): if $\mathcal{M}_D(A) > 1$ and $\gamma \ge 1$, then
+/-- **Maximum similarity amplification** (Theorem 3.2, Eq. (3.3)):
+if $\mathcal{M}_D(A) > 1$ and $\gamma \ge 1$, then
 $\sup_{\kappa(R) \le \gamma} \mathcal{M}_D(R^{-1} A R) = \gamma \mathcal{M}_D(A)$. -/
 theorem thm_similarity_amplification_sSup {D : Set ℂ} (hD_open : IsOpen D) (hD_conv : Convex ℝ D)
     (hD_bdd : Bornology.IsBounded D) {A : Matrix n n ℂ} (hAD : spectrum ℂ A ⊆ D)

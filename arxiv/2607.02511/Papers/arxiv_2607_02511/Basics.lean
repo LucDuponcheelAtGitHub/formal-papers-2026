@@ -43,9 +43,8 @@ $P_\theta$, topological supports, and Radon–Nikodym weight ratios in Lean with
 ## Source correspondence
 
 * Section 2, Preliminaries:
-  * Equations `\eqref{def.kernel}`, `\eqref{def.phi}`, `\eqref{def.law}`,
-    `\eqref{def.weight_ratio}`, `\eqref{def.density_ratio}`: `lambdaKernel`, `thetaKernel`,
-    `weightIntegral`, `inducedLaw`, `weightRatio`, `rnDeriv_inducedLaw_ae_eq`.
+  * Equations (2)–(6): `lambdaKernel`, `thetaKernel`, `weightIntegral`, `inducedLaw`,
+    `weightRatio`, `rnDeriv_inducedLaw_ae_eq`.
   * Lemma 2.6: `sgn_deriv_eq_sgn_deriv_log`.
   * Lemma 2.7: `sgn_mul_sub_mul_eq_sgn_div_sub_div`,
     `mul_sub_mul_nonneg_of_monotoneOn_div`, `mul_sub_mul_nonpos_of_antitoneOn_div`.
@@ -55,7 +54,7 @@ $P_\theta$, topological supports, and Radon–Nikodym weight ratios in Lean with
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped ENNReal NNReal Topology
@@ -66,6 +65,7 @@ namespace Papers.arxiv_2607_02511
 
 /-- The real sign function taking value $1$ on $(0, \infty)$, $-1$ on $(-\infty, 0)$, and $0$ at
 $0$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sgn (x : ℝ) : ℝ :=
   if 0 < x then 1 else if x < 0 then -1 else 0
 
@@ -199,6 +199,7 @@ theorem mul_sub_mul_nonpos_of_antitoneOn_div {α : Type*} [Preorder α] {I : Set
 
 /-- Signed direction indicator for two propositions `P` and `Q` (`1` when `P ∧ ¬Q`, `-1` when
 `Q ∧ ¬P`, `0` otherwise). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def twoPropSign (P Q : Prop) : ℝ := by
   classical
   exact if P ∧ ¬ Q then 1 else if Q ∧ ¬ P then -1 else 0
@@ -218,6 +219,7 @@ private theorem twoPropSign_swap (P Q : Prop) :
 /-- The monotonicity direction $\varepsilon_f \in \{-1, 0, 1\}$ of $f : \alpha \to \mathbb{R}$ on
 $J \subseteq \alpha$: equal to $1$ when $f$ is nondecreasing on $J$ and not nonincreasing on $J$,
 $-1$ when $f$ is nonincreasing on $J$ and not nondecreasing on $J$, and $0$ otherwise. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def monotonicitySignOn {α : Type*} [Preorder α] (J : Set α) (f : α → ℝ) : ℝ :=
   twoPropSign (MonotoneOn f J) (AntitoneOn f J)
 
@@ -351,6 +353,7 @@ theorem monotonicitySignOn_const_mul {α : Type*} [Preorder α] (J : Set α) (c 
     exact twoPropSign_congr hm ha
 
 /-- Global monotonicity direction of $f : \alpha \to \mathbb{R}$ on all of $\alpha$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def monotonicitySign {α : Type*} [Preorder α] (f : α → ℝ) : ℝ :=
   monotonicitySignOn Set.univ f
 
@@ -393,6 +396,7 @@ theorem monotonicitySign_neg {α : Type*} [Preorder α] (f : α → ℝ) :
 
 /-- Uniform monotonicity direction of a parameter-indexed kernel family $K : \beta \to \alpha \to
 \mathbb{R}$ over $\lambda \in \Lambda$ on support $J \subseteq \alpha$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def familyMonotonicitySignOn {β α : Type*} [Preorder α] (Λ : Set β) (J : Set α)
     (K : β → α → ℝ) : ℝ :=
   twoPropSign (∀ l ∈ Λ, MonotoneOn (K l) J) (∀ l ∈ Λ, AntitoneOn (K l) J)
@@ -486,6 +490,7 @@ variable {α : Type*}
 /-- Two-parameter weight integral $\Phi(\lambda, \theta) = \int_J w_{\lambda, \theta}(t)\,
 \mathrm{d}\mu(t)$, specializing to series $\sum_{n \in J} w_{\lambda, \theta}(n)$ when $\mu$ is
 counting measure. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def weightIntegral [MeasurableSpace α] (μ : Measure α) (J : Set α)
     (w : ℝ → ℝ → α → ℝ) (l θ : ℝ) : ℝ :=
   ∫ t in J, w l θ t ∂μ
@@ -501,14 +506,9 @@ theorem weightIntegral_def [MeasurableSpace α] (μ : Measure α) (J : Set α) (
 theorem weightIntegral_count_univ (w : ℝ → ℝ → ℕ → ℝ) (l θ : ℝ) :
     weightIntegral Measure.count Set.univ w l θ = ∑' n : ℕ, w l θ n := by
   rw [weightIntegral_def, Measure.restrict_univ]
-  by_cases hw : Summable (w l θ)
-  · have hnorm : Summable (fun n ↦ ‖w l θ n‖) := summable_norm_iff.mpr hw
-    have hint : Integrable (w l θ) Measure.count := integrable_count_iff.mpr hnorm
-    rw [integral_countable hint]
-    simp
-  · have hnint : ¬ Integrable (w l θ) Measure.count := fun hi ↦
-      hw (summable_norm_iff.mp (integrable_count_iff.mp hi))
-    rw [integral_undef hnint, tsum_eq_zero_of_not_summable hw]
+  simpa [Measure.count] using
+    integral_sum_dirac (E := ℝ) (f := w l θ) (x := id) (c := fun _ : ℕ ↦ (1 : ℝ≥0∞))
+      (fun _ ↦ ENNReal.one_ne_top)
 
 /-- Strict positivity of `weightIntegral` when $J$ has positive $\mu$-measure and $w_{\lambda,
 \theta}$ is integrable and strictly positive on $J$. -/
@@ -524,6 +524,7 @@ theorem weightIntegral_pos [MeasurableSpace α] {μ : Measure α} {J : Set α} (
   exact hμJ.trans_le (measure_mono hsub)
 
 /-- One-parameter weight integral $\Phi(\lambda) = \int_J w_\lambda(t)\,\mathrm{d}\mu(t)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def oneParamIntegral [MeasurableSpace α] (μ : Measure α) (J : Set α)
     (w : ℝ → α → ℝ) (l : ℝ) : ℝ :=
   ∫ t in J, w l t ∂μ
@@ -554,6 +555,7 @@ theorem oneParamIntegral_pos [MeasurableSpace α] {μ : Measure α} {J : Set α}
   exact weightIntegral_pos hJ hμJ hint hw
 
 /-- The $\lambda$-kernel $K_\lambda(t) = \partial_\lambda \log w_{\lambda, \theta}(t)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lambdaKernel (w : ℝ → ℝ → α → ℝ) (l θ : ℝ) (t : α) : ℝ :=
   deriv (fun r ↦ Real.log (w r θ t)) l
 
@@ -569,6 +571,7 @@ theorem lambdaKernel_apply (w : ℝ → ℝ → α → ℝ) (l θ : ℝ) (t : α
   rfl
 
 /-- The $\theta$-kernel $L_\theta(t) = \partial_\theta \log w_{\lambda, \theta}(t)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def thetaKernel (w : ℝ → ℝ → α → ℝ) (l θ : ℝ) (t : α) : ℝ :=
   deriv (fun r ↦ Real.log (w l r t)) θ
 
@@ -584,6 +587,7 @@ theorem thetaKernel_apply (w : ℝ → ℝ → α → ℝ) (l θ : ℝ) (t : α)
   rfl
 
 /-- The one-parameter kernel $K_\lambda(t) = \partial_\lambda \log w_\lambda(t)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def oneParamKernel (w : ℝ → α → ℝ) (l : ℝ) (t : α) : ℝ :=
   deriv (fun r ↦ Real.log (w r t)) l
 
@@ -647,6 +651,7 @@ theorem oneParamKernel_eq_lambdaKernel (w : ℝ → α → ℝ) (l : ℝ) (t : �
 
 /-- Normalized probability density $p_\theta(t) = \mathbf{1}_J(t)\, w_{\lambda, \theta}(t) /
 \Phi(\lambda, \theta)$ with respect to $\mu$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def inducedDensity [MeasurableSpace α] (μ : Measure α) (J : Set α)
     (w : ℝ → ℝ → α → ℝ) (l θ : ℝ) (t : α) : ℝ := by
   classical
@@ -679,6 +684,7 @@ theorem inducedDensity_of_notMem [MeasurableSpace α] {μ : Measure α} {J : Set
 
 /-- Induced probability measure $P_\theta(\mathrm{d}t) = \frac{w_{\lambda, \theta}(t)}{\Phi(\lambda,
 \theta)}\,\mathrm{d}\mu|_J(t)$ on $J$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def inducedLaw [MeasurableSpace α] (μ : Measure α) (J : Set α)
     (w : ℝ → ℝ → α → ℝ) (l θ : ℝ) : Measure α :=
   (μ.restrict J).withDensity (fun t ↦ ENNReal.ofReal (w l θ t / weightIntegral μ J w l θ))
@@ -691,6 +697,7 @@ theorem inducedLaw_def [MeasurableSpace α] (μ : Measure α) (J : Set α) (w : 
   rfl
 
 /-- Induced probability measure $P_\lambda$ for a one-parameter weight $w_\lambda$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def oneParamLaw [MeasurableSpace α] (μ : Measure α) (J : Set α) (w : ℝ → α → ℝ)
     (l : ℝ) : Measure α :=
   inducedLaw μ J (fun r _ t ↦ w r t) l 0
@@ -861,6 +868,7 @@ theorem mem_support_inducedLaw_of_isOpen [MeasurableSpace α] [TopologicalSpace 
 
 /-- Weight ratio $\ell_{\theta_1, \theta_2}(t) = w_{\lambda, \theta_1}(t) / w_{\lambda,
 \theta_2}(t)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def weightRatio (w : ℝ → ℝ → α → ℝ) (l θ₁ θ₂ : ℝ) (t : α) : ℝ :=
   w l θ₁ t / w l θ₂ t
 

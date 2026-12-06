@@ -26,20 +26,20 @@ Silver Colourings of Hypercubes* (`arXiv:2609.38993v1`) under standard Lean axio
 
 ## Source correspondence
 
-- : `binaryLinearColoring`,
+- Theorem 3.4: `binaryLinearColoring`,
   `isDefensiveSilver_binaryLinearColoring_evenParity_iff`,
   `isDefensiveSilver_binaryLinearColoring_oddParity_iff`,
   `isDefensiveSilver_binaryLinearColoring_both_iff`,
   `two_mul_two_pow_sub_three_le_of_binaryLinearColoring`,
   `exists_binaryLinearLabels_two_mul_two_pow_sub_three`.
-- : `q5LinearLabels`, `binaryLinearColoring_q5LinearLabels_apply`,
+- Example 3.5: `q5LinearLabels`, `binaryLinearColoring_q5LinearLabels_apply`,
   `isDefensiveSilver_q5LinearLabels_evenParity`, `isDefensiveSilver_q5LinearLabels_oddParity`,
   `defensiveSilverCube_five_two`.
-- : `oneParityLinearColoring`, `q7Labels`, `q7Coloring`,
+- Example 3.6: `oneParityLinearColoring`, `q7Labels`, `q7Coloring`,
   `isDefensiveSilver_q7Coloring`, `defensiveSilverCube_seven_two`.
-- : `foldCube`, `IsDefensiveSilver.comp_foldCube_evenParity`,
+- Proposition 3.7: `foldCube`, `IsDefensiveSilver.comp_foldCube_evenParity`,
   `IsDefensiveSilver.comp_foldCube_oddParity`, `defensiveSilverCube_le_succ`.
-- : `exists_oneParityLinearLabels_two_mul_two_pow_sub_one`,
+- Theorem 3.8: `exists_oneParityLinearLabels_two_mul_two_pow_sub_one`,
   `defensiveSilverCube_two_mul_two_pow_sub_three`,
   `defensiveSilverCube_two_mul_two_pow_sub_two`,
   `defensiveSilverCube_two_mul_two_pow_sub_one`,

@@ -53,13 +53,13 @@ basic measurability, overlap positivity, and conditional-independence factorizat
 
 Source: `main.tex` (`arXiv:2605.03285`).
 
-- Section 2.1 (`sec:set`), `\label{eqn:ate}`: `areaATE`, `realizedOutcome`.
+- Section 2.1 (`sec:set`), Equation (1): `areaATE`, `realizedOutcome`.
 - Section 2.2: `sampledMeasure`, `areaProb`, `IsSamplingProb`, `IsPopAreaProb`,
   `IsSampleAreaProb`, `IsSamplePropensity`.
-- Section 2.3 (`sec:iden`), `(A1)`–`(A4)`, `\label{eqn:de}`: `IsSamplingIgnorable`,
+- Section 2.3 (`sec:iden`), `(A1)`–`(A4)`, Equation (2): `IsSamplingIgnorable`,
   `IsSampleUnconfounded`, `HasAreaCausalOverlap`, `IsAreaIgnorable`, `IsAreaSamplePropensity`,
   `directIPWScore`, `crossAreaIPWScore`, `crossAreaIPWDirectPart`, `crossAreaIPWPooledPart`.
-- Section 2.4, `\label{eqn:if}`: `IsOutcomeRegression`, `drScore`.
+- Section 2.4, Equation (3): `IsOutcomeRegression`, `drScore`.
 - Section 3.3 (`subsec:est`): `drWeight₁`, `drWeight₂`, `drScore₁`, `drScore₂`,
   `drScore_eq_weighted`.
 

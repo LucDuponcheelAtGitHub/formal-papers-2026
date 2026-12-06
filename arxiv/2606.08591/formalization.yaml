@@ -22,7 +22,8 @@ sources:
     year: 2026
     url: "https://arxiv.org/abs/2606.08591v1"
     source_category: "arxiv"
-    arxiv: "2606.08591v1"
+    arxiv: "2606.08591"
+    arxiv_version: "v1"
     submitted_date: "2026-06-07"
     updated_date: "2026-06-09"
 
@@ -46,9 +47,10 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.GroupTheory.FiniteSimpleGroup.finite_isSimpleGroup_and_natCard_eq_iff
   sorry_count: 0
   sorry_in_definitions: 0
 

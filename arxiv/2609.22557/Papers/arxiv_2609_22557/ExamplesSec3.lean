@@ -31,21 +31,21 @@ instantiation of the Rosa–Stöhr cone model of Theorem 3.5:
 * **Degree-two place constructor** (`quadPlace`, `quadPlace_standing_hypotheses`): constructs the
   unique degree-two place `P` of `HyperellipticFF f` lying over a quadratic point `(α, β)` and
   verifies all standing hypotheses of Theorems 3.3, 3.4, and 3.5.
-* **Example 3.9**: `curve_g1max` (`y² = x³ + 1` over `𝔽_25` via the modified
+* **Example 3.9**: `curveG1max` (`y² = x³ + 1` over `𝔽_25` via the modified
   elliptic projection of Theorem 3.4) with explicit equations `(Ie)` and `(IIe)`, one non-split
   node, `g = 1`, `π = 2`, `#C_e(𝔽_25) = 37`, and Aubry–Perret maximality over `𝔽_25`.
-* **Example 3.10**: `curve_g1cusp` (`y² = x³ + 1` over `𝔽_25` via Theorem
+* **Example 3.10**: `curveG1cusp` (`y² = x³ + 1` over `𝔽_25` via Theorem
   3.3) with explicit equations `(I)` and `(II)`, one non-split node and one ordinary cusp
   `⟨2, 3⟩`, `g = 1`, `π = 3`, `#C(𝔽_25) = 37`, and non-maximality over `𝔽_25`.
-* **Example 3.11**: `curve_g2max` (`y² = x⁵ + 1` over `𝔽_81` via Theorem 3.3)
+* **Example 3.11**: `curveG2max` (`y² = x⁵ + 1` over `𝔽_81` via Theorem 3.3)
   with explicit equations `(I)` and `(II)`, one non-split node, `g = 2`, `π = 3`,
   `#C(𝔽_81) = 119`, and Aubry–Perret maximality over `𝔽_81`.
-* **Example 3.12**: `curve_g2twonodes` (`y² = x⁵ - x + 1` over `𝔽_3` via
+* **Example 3.12**: `curveG2twonodes` (`y² = x⁵ - x + 1` over `𝔽_3` via
   Theorem 3.3(d)) with explicit equations `(I)` and `(II)`, two non-split nodes `Q` and `Q⁻`,
   `g = 2`, `π = 4`, and `#C(𝔽_3) = 9`.
 * **Remark 3.13**: non-existence of any degree-two place of
-  `HyperellipticFF f_g1max` over `𝔽_25` with `𝔽_25`-rational `y`-residue.
-* **Genus-four Rosa–Stöhr cone witness**: `curve_g4cone` (`y² = x⁹ - x + 1` over `𝔽_3` via
+  `HyperellipticFF fG1max` over `𝔽_25` with `𝔽_25`-rational `y`-residue.
+* **Genus-four Rosa–Stöhr cone witness**: `curveG4cone` (`y² = x⁹ - x + 1` over `𝔽_3` via
   Theorem 3.5) with explicit Rosa–Stöhr normal form, unique non-split node at the vertex `Q'`,
   `g = 4`, `π = 5`, `#C'(𝔽_3) = 8`, Gorensteinness, conductor `𝔪_{P⁻}`, and the `g¹_3` cone-ruling
   pencil with unique base point `Q'`.
@@ -178,39 +178,39 @@ end PrivateHelpers
 
 section ExampleG1Max
 
-/-- The degree-two place `P` of `y² = x³ + 1` over `𝔽_25` lying over `(α_g1max, β_g1max)`. -/
-def place_g1max : Place F25 (HyperellipticFF f_g1max) :=
+/-- The degree-two place `P` of `y² = x³ + 1` over `𝔽_25` lying over `(αG1max, βG1max)`. -/
+def placeG1max : Place F25 (HyperellipticFF fG1max) :=
   quadPlace two_ne_zero_F25 finrank_F625 α_g1max_notMem_range (g := 1) le_rfl
     squarefree_f_g1max natDegree_f_g1max interpolation_f_g1max.1 interpolation_f_g1max.2.1
 
 theorem place_g1max_restrict :
-    place_g1max.restrict F25 (RatFunc F25) =
-      Place.adicOfIrreducible (irreducible_minpoly_quad finrank_F625 α_g1max) :=
+    placeG1max.restrict F25 (RatFunc F25) =
+      Place.adicOfIrreducible (irreducible_minpoly_quad finrank_F625 αG1max) :=
   quadPlace_restrict two_ne_zero_F25 finrank_F625 α_g1max_notMem_range (g := 1) le_rfl
     squarefree_f_g1max natDegree_f_g1max interpolation_f_g1max.1 interpolation_f_g1max.2.1
 
 theorem place_g1max_ord_shiftedY :
-    1 ≤ place_g1max.ord
-      (shiftedY finrank_F625 α_g1max_notMem_range β_g1max (hyperellipticY f_g1max)) :=
+    1 ≤ placeG1max.ord
+      (shiftedY finrank_F625 α_g1max_notMem_range βG1max (hyperellipticY fG1max)) :=
   quadPlace_ord_shiftedY two_ne_zero_F25 finrank_F625 α_g1max_notMem_range (g := 1) le_rfl
     squarefree_f_g1max natDegree_f_g1max interpolation_f_g1max.1 interpolation_f_g1max.2.1
 
 /-- The modified elliptic curve `C_e ⊂ ℙ³` of Example 3.9 (`y² = x³ + 1` over `𝔽_25`). -/
-abbrev curve_g1max : Scheme :=
-  ellipticCurve finrank_F625 α_g1max_notMem_range natDegree_f_g1max β_g1max
-    (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max)
+abbrev curveG1max : Scheme :=
+  ellipticCurve finrank_F625 α_g1max_notMem_range natDegree_f_g1max βG1max
+    (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max)
 
-/-- The unique non-split node `Q = Φ_e(P)` of `curve_g1max`. -/
-abbrev node_g1max : CodimensionOnePoint curve_g1max :=
-  ellipticPointOfPlace finrank_F625 α_g1max_notMem_range natDegree_f_g1max β_g1max
-    (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max) place_g1max
+/-- The unique non-split node `Q = Φ_e(P)` of `curveG1max`. -/
+abbrev nodeG1max : CodimensionOnePoint curveG1max :=
+  ellipticPointOfPlace finrank_F625 α_g1max_notMem_range natDegree_f_g1max βG1max
+    (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max) placeG1max
 
 /-- Explicit coordinate formula for `z` and equations `(Ie)` and `(IIe)` of Example 3.9. -/
 theorem example_g1max_equations :
-    let F := HyperellipticFF f_g1max
-    let u := polyToF F25 F (minpoly F25 α_g1max)
-    let t := shiftedY finrank_F625 α_g1max_notMem_range β_g1max (hyperellipticY f_g1max)
-    let z := ellipticZ finrank_F625 α_g1max_notMem_range β_g1max (hyperellipticY f_g1max)
+    let F := HyperellipticFF fG1max
+    let u := polyToF F25 F (minpoly F25 αG1max)
+    let t := shiftedY finrank_F625 α_g1max_notMem_range βG1max (hyperellipticY fG1max)
+    let z := ellipticZ finrank_F625 α_g1max_notMem_range βG1max (hyperellipticY fG1max)
     u = polyToF F25 F (X ^ 2 + C (a25 + 3)) ∧
       z = coordX F25 F * t + algebraMap F25 F (4 * a25 + 1) * u ∧
       t ^ 2 * u =
@@ -221,12 +221,12 @@ theorem example_g1max_equations :
   intro F u t z
   obtain ⟨hβ, -, hmin, hσ, hη, hlam, hquot⟩ := interpolation_f_g1max
   obtain ⟨hl0, hl1⟩ := interp_coeffs_of_linear (hlam.trans lam_g1max_def)
-  have hIe := elliptic_eq_Ie finrank_F625 α_g1max_notMem_range β_g1max (hyperellipticY f_g1max)
+  have hIe := elliptic_eq_Ie finrank_F625 α_g1max_notMem_range βG1max (hyperellipticY fG1max)
   have hIIe := elliptic_eq_IIe finrank_F625 α_g1max_notMem_range natDegree_f_g1max hβ
-    (hyperellipticY_sq f_g1max)
-  have hh1 : (quotientPoly finrank_F625 α_g1max_notMem_range f_g1max β_g1max).coeff 1 = 1 := by
+    (hyperellipticY_sq fG1max)
+  have hh1 : (quotientPoly finrank_F625 α_g1max_notMem_range fG1max βG1max).coeff 1 = 1 := by
     rw [hquot, h_g1max_def]; simp
-  have hh0 : (quotientPoly finrank_F625 α_g1max_notMem_range f_g1max β_g1max).coeff 0 = 3 * a25 :=
+  have hh0 : (quotientPoly finrank_F625 α_g1max_notMem_range fG1max βG1max).coeff 0 = 3 * a25 :=
     by rw [hquot, h_g1max_def]; simp
   refine ⟨by simp [u, hmin, φ_g1max_def], by dsimp only [z]; rw [ellipticZ_def, hl1], ?_, ?_⟩
   · dsimp only at hIe
@@ -241,27 +241,27 @@ theorem example_g1max_equations :
     rw [h2l1, h2l0] at hIIe
     linear_combination hIIe
 
-/-- **Example 3.9**: `curve_g1max` (`y² = x³ + 1` over `𝔽_25` via
-Theorem 3.4) has exact singular locus `{node_g1max}` consisting of one non-split node, geometric
+/-- **Example 3.9**: `curveG1max` (`y² = x³ + 1` over `𝔽_25` via
+Theorem 3.4) has exact singular locus `{nodeG1max}` consisting of one non-split node, geometric
 genus `1`, arithmetic genus `2`, `37` rational points over `𝔽_25`, and attains the Aubry–Perret
 bound. -/
 theorem example_g1max :
-    let _ : curve_g1max.IsCurveOver F25 :=
-      isCurveOver_ellipticCurve finrank_F625 α_g1max_notMem_range natDegree_f_g1max β_g1max
-        (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max)
-    IsNonSplitSingularity F25 curve_g1max node_g1max ∧
-      singularLocus F25 curve_g1max = {node_g1max} ∧
-      geometricGenus F25 curve_g1max = 1 ∧
-      arithmeticGenus F25 curve_g1max = 2 ∧
-      (curve_g1max ↘ Spec (.of F25)).numberOfRationalPoints F25 = 37 ∧
-      IsMaximalCurve F25 curve_g1max := by
+    let _ : curveG1max.IsCurveOver F25 :=
+      isCurveOver_ellipticCurve finrank_F625 α_g1max_notMem_range natDegree_f_g1max βG1max
+        (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max)
+    IsNonSplitSingularity F25 curveG1max nodeG1max ∧
+      singularLocus F25 curveG1max = {nodeG1max} ∧
+      geometricGenus F25 curveG1max = 1 ∧
+      arithmeticGenus F25 curveG1max = 2 ∧
+      (curveG1max ↘ Spec (.of F25)).numberOfRationalPoints F25 = 37 ∧
+      IsMaximalCurve F25 curveG1max := by
   intro _
   obtain ⟨hns, -, hsing, hgeom, harith, hpts, hmax⟩ :=
-    theorem_elliptic finrank_F625 α_g1max_notMem_range natDegree_f_g1max β_g1max
-      (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max)
+    theorem_elliptic finrank_F625 α_g1max_notMem_range natDegree_f_g1max βG1max
+      (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max)
       two_ne_zero_F25 squarefree_f_g1max interpolation_f_g1max.1 interpolation_f_g1max.2.1
       place_g1max_restrict place_g1max_ord_shiftedY
-  have hserre : Nat.card {R : Place F25 (HyperellipticFF f_g1max) | R.degree = 1} =
+  have hserre : Nat.card {R : Place F25 (HyperellipticFF fG1max) | R.degree = 1} =
       Nat.card F25 + 1 + 1 * Nat.floor (2 * Real.sqrt (Nat.card F25 : ℝ)) := by
     have h := f_g1max_attains_serreBound
     rwa [genus_f_g1max, FunctionField.serreBound_def] at h
@@ -275,24 +275,24 @@ end ExampleG1Max
 section ExampleG1Cusp
 
 /-- The curve `C ⊂ ℙ³` of Example 3.10 (`y² = x³ + 1` over `𝔽_25` via Theorem 3.3). -/
-abbrev curve_g1cusp : Scheme :=
-  mainCurve finrank_F625 α_g1max_notMem_range (g := 1) natDegree_f_g1max β_g1max
-    (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max)
+abbrev curveG1cusp : Scheme :=
+  mainCurve finrank_F625 α_g1max_notMem_range (g := 1) natDegree_f_g1max βG1max
+    (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max)
 
-/-- The non-split node `Q = Φ(P)` of `curve_g1cusp`. -/
-abbrev node_g1cusp : CodimensionOnePoint curve_g1cusp :=
-  pointQ finrank_F625 α_g1max_notMem_range (g := 1) natDegree_f_g1max β_g1max
-    (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max) place_g1max
+/-- The non-split node `Q = Φ(P)` of `curveG1cusp`. -/
+abbrev nodeG1cusp : CodimensionOnePoint curveG1cusp :=
+  pointQ finrank_F625 α_g1max_notMem_range (g := 1) natDegree_f_g1max βG1max
+    (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max) placeG1max
 
-/-- The ordinary cusp `Q_∞ = Φ(P_∞)` of `curve_g1cusp`. -/
-abbrev cusp_g1cusp : CodimensionOnePoint curve_g1cusp :=
-  pointQInfty finrank_F625 α_g1max_notMem_range (g := 1) natDegree_f_g1max β_g1max
-    (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max)
+/-- The ordinary cusp `Q_∞ = Φ(P_∞)` of `curveG1cusp`. -/
+abbrev cuspG1cusp : CodimensionOnePoint curveG1cusp :=
+  pointQInfty finrank_F625 α_g1max_notMem_range (g := 1) natDegree_f_g1max βG1max
+    (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max)
 
 /-- Explicit equations `(I)` and `(II)` of Example 3.10. -/
 theorem example_g1cusp_equations :
-    let F := HyperellipticFF f_g1max
-    let s := mainTuple finrank_F625 α_g1max_notMem_range β_g1max (hyperellipticY f_g1max)
+    let F := HyperellipticFF fG1max
+    let s := mainTuple finrank_F625 α_g1max_notMem_range βG1max (hyperellipticY fG1max)
     let u := s 0; let w := s 1; let t := s 2
     w ^ 2 + algebraMap F25 F (a25 + 3) * u ^ 2 = u ^ 3 ∧
       u * t ^ 2 + algebraMap F25 F (2 * a25) * u * t +
@@ -301,12 +301,12 @@ theorem example_g1cusp_equations :
   intro F s u w t
   obtain ⟨hβ, -, -, hσ, hη, hlam, hquot⟩ := interpolation_f_g1max
   obtain ⟨hl0, hl1⟩ := interp_coeffs_of_linear (hlam.trans lam_g1max_def)
-  have hI := relation_I finrank_F625 α_g1max_notMem_range β_g1max (hyperellipticY f_g1max)
+  have hI := relation_I finrank_F625 α_g1max_notMem_range βG1max (hyperellipticY fG1max)
   have hII := relation_II_genus_one finrank_F625 α_g1max_notMem_range natDegree_f_g1max hβ
-    (hyperellipticY_sq f_g1max)
-  have hh1 : (quotientPoly finrank_F625 α_g1max_notMem_range f_g1max β_g1max).coeff 1 = 1 := by
+    (hyperellipticY_sq fG1max)
+  have hh1 : (quotientPoly finrank_F625 α_g1max_notMem_range fG1max βG1max).coeff 1 = 1 := by
     rw [hquot, h_g1max_def]; simp
-  have hh0 : (quotientPoly finrank_F625 α_g1max_notMem_range f_g1max β_g1max).coeff 0 = 3 * a25 :=
+  have hh0 : (quotientPoly finrank_F625 α_g1max_notMem_range fG1max βG1max).coeff 0 = 3 * a25 :=
     by rw [hquot, h_g1max_def]; simp
   refine ⟨?_, ?_⟩
   · dsimp only at hI
@@ -321,45 +321,45 @@ theorem example_g1cusp_equations :
     rw [h2l0, h2l1] at hII
     exact hII
 
-/-- **Example 3.10**: `curve_g1cusp` (`y² = x³ + 1` over `𝔽_25` via
-Theorem 3.3) has exact singular locus `{node_g1cusp, cusp_g1cusp}` consisting of a non-split node
+/-- **Example 3.10**: `curveG1cusp` (`y² = x³ + 1` over `𝔽_25` via
+Theorem 3.3) has exact singular locus `{nodeG1cusp, cuspG1cusp}` consisting of a non-split node
 and an ordinary cusp (`⟨2, 3⟩`, `δ = 1`), geometric genus `1`, arithmetic genus `3`, `37` rational
 points over `𝔽_25`, and does not attain the Aubry–Perret bound. -/
 theorem example_g1cusp :
-    let _ : curve_g1cusp.IsCurveOver F25 :=
-      isCurveOver_mainCurve finrank_F625 α_g1max_notMem_range (g := 1) natDegree_f_g1max β_g1max
-        (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max)
+    let _ : curveG1cusp.IsCurveOver F25 :=
+      isCurveOver_mainCurve finrank_F625 α_g1max_notMem_range (g := 1) natDegree_f_g1max βG1max
+        (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max)
     let Pinf := placeInfty (odd_of_eq_two_mul_add_one (g := 1) natDegree_f_g1max)
-      (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max)
-    node_g1cusp ≠ cusp_g1cusp ∧
-      IsNonSplitSingularity F25 curve_g1cusp node_g1cusp ∧
-      IsOrdinaryCusp F25 curve_g1cusp cusp_g1cusp
-        (placeOfMainCurve finrank_F625 α_g1max_notMem_range (g := 1) natDegree_f_g1max β_g1max
-          (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max) Pinf) ∧
-      singularityDegree F25 curve_g1cusp cusp_g1cusp = 1 ∧
-      singularLocus F25 curve_g1cusp = {node_g1cusp, cusp_g1cusp} ∧
-      geometricGenus F25 curve_g1cusp = 1 ∧
-      arithmeticGenus F25 curve_g1cusp = 3 ∧
-      (curve_g1cusp ↘ Spec (.of F25)).numberOfRationalPoints F25 = 37 ∧
-      ¬ IsMaximalCurve F25 curve_g1cusp := by
+      (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max)
+    nodeG1cusp ≠ cuspG1cusp ∧
+      IsNonSplitSingularity F25 curveG1cusp nodeG1cusp ∧
+      IsOrdinaryCusp F25 curveG1cusp cuspG1cusp
+        (placeOfMainCurve finrank_F625 α_g1max_notMem_range (g := 1) natDegree_f_g1max βG1max
+          (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max) Pinf) ∧
+      singularityDegree F25 curveG1cusp cuspG1cusp = 1 ∧
+      singularLocus F25 curveG1cusp = {nodeG1cusp, cuspG1cusp} ∧
+      geometricGenus F25 curveG1cusp = 1 ∧
+      arithmeticGenus F25 curveG1cusp = 3 ∧
+      (curveG1cusp ↘ Spec (.of F25)).numberOfRationalPoints F25 = 37 ∧
+      ¬ IsMaximalCurve F25 curveG1cusp := by
   intro _ Pinf
   obtain ⟨hns, hsing, harith, hpts, -⟩ :=
-    thm_construction_c finrank_F625 α_g1max_notMem_range (g := 1) natDegree_f_g1max β_g1max
-      (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max) place_g1max_restrict
+    thm_construction_c finrank_F625 α_g1max_notMem_range (g := 1) natDegree_f_g1max βG1max
+      (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max) place_g1max_restrict
       two_ne_zero_F25 le_rfl squarefree_f_g1max interpolation_f_g1max.1 interpolation_f_g1max.2.1
       place_g1max_ord_shiftedY β_g1max_notMem_range
   obtain ⟨hcusp, hδ1, -⟩ :=
-    pointQInfty_genus_one finrank_F625 α_g1max_notMem_range (g := 1) natDegree_f_g1max β_g1max
-      (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max) rfl
+    pointQInfty_genus_one finrank_F625 α_g1max_notMem_range (g := 1) natDegree_f_g1max βG1max
+      (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max) rfl
   have hnotmax := (thm_construction_f_not_maximal finrank_F625 α_g1max_notMem_range (g := 1)
-    natDegree_f_g1max β_g1max (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max)
+    natDegree_f_g1max βG1max (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max)
     place_g1max_restrict two_ne_zero_F25 le_rfl squarefree_f_g1max interpolation_f_g1max.1
     interpolation_f_g1max.2.1 place_g1max_ord_shiftedY (Or.inl rfl)).1
   have hgeom := geometricGenus_mainCurve finrank_F625 α_g1max_notMem_range (g := 1)
-    natDegree_f_g1max β_g1max (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max)
+    natDegree_f_g1max βG1max (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max)
     two_ne_zero_F25 squarefree_f_g1max
   have hne := pointQ_ne_pointQInfty finrank_F625 α_g1max_notMem_range (g := 1) natDegree_f_g1max
-    β_g1max (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max) place_g1max_restrict
+    βG1max (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max) place_g1max_restrict
   refine ⟨hne, hns, hcusp, hδ1, ?_, hgeom, ?_, ?_, hnotmax⟩
   · simpa using hsing
   · rw [harith, hδ1]
@@ -371,37 +371,37 @@ end ExampleG1Cusp
 
 section ExampleG2Max
 
-/-- The degree-two place `P` of `y² = x⁵ + 1` over `𝔽_81` lying over `(α_g2max, β_g2max)`. -/
-def place_g2max : Place F81 (HyperellipticFF f_g2max) :=
+/-- The degree-two place `P` of `y² = x⁵ + 1` over `𝔽_81` lying over `(αG2max, βG2max)`. -/
+def placeG2max : Place F81 (HyperellipticFF fG2max) :=
   quadPlace two_ne_zero_F81 finrank_F6561 α_g2max_notMem_range (g := 2) (by decide)
     squarefree_f_g2max natDegree_f_g2max interpolation_f_g2max.1 interpolation_f_g2max.2.1
 
 theorem place_g2max_restrict :
-    place_g2max.restrict F81 (RatFunc F81) =
-      Place.adicOfIrreducible (irreducible_minpoly_quad finrank_F6561 α_g2max) :=
+    placeG2max.restrict F81 (RatFunc F81) =
+      Place.adicOfIrreducible (irreducible_minpoly_quad finrank_F6561 αG2max) :=
   quadPlace_restrict two_ne_zero_F81 finrank_F6561 α_g2max_notMem_range (g := 2) (by decide)
     squarefree_f_g2max natDegree_f_g2max interpolation_f_g2max.1 interpolation_f_g2max.2.1
 
 theorem place_g2max_ord_shiftedY :
-    1 ≤ place_g2max.ord
-      (shiftedY finrank_F6561 α_g2max_notMem_range β_g2max (hyperellipticY f_g2max)) :=
+    1 ≤ placeG2max.ord
+      (shiftedY finrank_F6561 α_g2max_notMem_range βG2max (hyperellipticY fG2max)) :=
   quadPlace_ord_shiftedY two_ne_zero_F81 finrank_F6561 α_g2max_notMem_range (g := 2) (by decide)
     squarefree_f_g2max natDegree_f_g2max interpolation_f_g2max.1 interpolation_f_g2max.2.1
 
 /-- The curve `C ⊂ ℙ³` of Example 3.11 (`y² = x⁵ + 1` over `𝔽_81` via Theorem 3.3). -/
-abbrev curve_g2max : Scheme :=
-  mainCurve finrank_F6561 α_g2max_notMem_range (g := 2) natDegree_f_g2max β_g2max
-    (adjoin_hyperellipticY f_g2max) (hyperellipticY_sq f_g2max)
+abbrev curveG2max : Scheme :=
+  mainCurve finrank_F6561 α_g2max_notMem_range (g := 2) natDegree_f_g2max βG2max
+    (adjoin_hyperellipticY fG2max) (hyperellipticY_sq fG2max)
 
-/-- The unique non-split node `Q = Φ(P)` of `curve_g2max`. -/
-abbrev node_g2max : CodimensionOnePoint curve_g2max :=
-  pointQ finrank_F6561 α_g2max_notMem_range (g := 2) natDegree_f_g2max β_g2max
-    (adjoin_hyperellipticY f_g2max) (hyperellipticY_sq f_g2max) place_g2max
+/-- The unique non-split node `Q = Φ(P)` of `curveG2max`. -/
+abbrev nodeG2max : CodimensionOnePoint curveG2max :=
+  pointQ finrank_F6561 α_g2max_notMem_range (g := 2) natDegree_f_g2max βG2max
+    (adjoin_hyperellipticY fG2max) (hyperellipticY_sq fG2max) placeG2max
 
 /-- Explicit equations `(I)` and `(II)` of Example 3.11. -/
 theorem example_g2max_equations :
-    let F := HyperellipticFF f_g2max
-    let s := mainTuple finrank_F6561 α_g2max_notMem_range β_g2max (hyperellipticY f_g2max)
+    let F := HyperellipticFF fG2max
+    let s := mainTuple finrank_F6561 α_g2max_notMem_range βG2max (hyperellipticY fG2max)
     let u := s 0; let w := s 1; let t := s 2
     w ^ 2 - algebraMap F81 F (θ81 ^ 68) * u * w + algebraMap F81 F (θ81 ^ 30) * u ^ 2 = u ^ 3 ∧
       u ^ 2 * t ^ 2 + algebraMap F81 F (θ81 ^ 30) * u ^ 2 * t +
@@ -411,9 +411,9 @@ theorem example_g2max_equations :
   intro F s u w t
   obtain ⟨hβ, -, -, hσ, hη, hlam, hquot⟩ := interpolation_f_g2max
   obtain ⟨hl0, hl1⟩ := interp_coeffs_of_linear (hlam.trans lam_g2max_def)
-  have hI := relation_I finrank_F6561 α_g2max_notMem_range β_g2max (hyperellipticY f_g2max)
+  have hI := relation_I finrank_F6561 α_g2max_notMem_range βG2max (hyperellipticY fG2max)
   have hII := relation_II finrank_F6561 α_g2max_notMem_range (g := 2) le_rfl natDegree_f_g2max hβ
-    (hyperellipticY_sq f_g2max)
+    (hyperellipticY_sq fG2max)
   refine ⟨?_, ?_⟩
   · dsimp only at hI; rw [hσ, hη] at hI; exact hI
   · dsimp only at hII
@@ -422,19 +422,19 @@ theorem example_g2max_equations :
       rw [← map_ofNat (algebraMap F81 F) 2, ← map_mul, two_mul_θ81_pow_70]
     have h2l1 : (2 : F) * algebraMap F81 F (θ81 ^ 50) = algebraMap F81 F (θ81 ^ 10) := by
       rw [← map_ofNat (algebraMap F81 F) 2, ← map_mul, two_mul_θ81_pow_50]
-    have hc0 : h_g2max.coeff 0 = θ81 ^ 40 := by
+    have hc0 : hG2max.coeff 0 = θ81 ^ 40 := by
       rw [h_g2max_def]
       simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C]
       norm_num
-    have hc1 : h_g2max.coeff 1 = θ81 ^ 51 := by
+    have hc1 : hG2max.coeff 1 = θ81 ^ 51 := by
       rw [h_g2max_def]
       simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C]
       norm_num
-    have hc2 : h_g2max.coeff 2 = θ81 ^ 68 := by
+    have hc2 : hG2max.coeff 2 = θ81 ^ 68 := by
       rw [h_g2max_def]
       simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C]
       norm_num
-    have hc3 : h_g2max.coeff 3 = 1 := by
+    have hc3 : hG2max.coeff 3 = 1 := by
       rw [h_g2max_def]
       simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C]
       norm_num
@@ -444,36 +444,36 @@ theorem example_g2max_equations :
     simp only [pow_zero, pow_one, mul_one, one_mul, map_one] at hII
     linear_combination hII
 
-/-- **Example 3.11**: `curve_g2max` (`y² = x⁵ + 1` over `𝔽_81` via
-Theorem 3.3) has exact singular locus `{node_g2max}` consisting of one non-split node, geometric
+/-- **Example 3.11**: `curveG2max` (`y² = x⁵ + 1` over `𝔽_81` via
+Theorem 3.3) has exact singular locus `{nodeG2max}` consisting of one non-split node, geometric
 genus `2`, arithmetic genus `3`, `119` rational points over `𝔽_81`, and attains the Aubry–Perret
 bound over `𝔽_81`. -/
 theorem example_g2max :
-    let _ : curve_g2max.IsCurveOver F81 :=
-      isCurveOver_mainCurve finrank_F6561 α_g2max_notMem_range (g := 2) natDegree_f_g2max β_g2max
-        (adjoin_hyperellipticY f_g2max) (hyperellipticY_sq f_g2max)
-    IsNonSplitSingularity F81 curve_g2max node_g2max ∧
-      singularLocus F81 curve_g2max = {node_g2max} ∧
-      geometricGenus F81 curve_g2max = 2 ∧
-      arithmeticGenus F81 curve_g2max = 3 ∧
-      (curve_g2max ↘ Spec (.of F81)).numberOfRationalPoints F81 = 119 ∧
-      IsMaximalCurve F81 curve_g2max := by
+    let _ : curveG2max.IsCurveOver F81 :=
+      isCurveOver_mainCurve finrank_F6561 α_g2max_notMem_range (g := 2) natDegree_f_g2max βG2max
+        (adjoin_hyperellipticY fG2max) (hyperellipticY_sq fG2max)
+    IsNonSplitSingularity F81 curveG2max nodeG2max ∧
+      singularLocus F81 curveG2max = {nodeG2max} ∧
+      geometricGenus F81 curveG2max = 2 ∧
+      arithmeticGenus F81 curveG2max = 3 ∧
+      (curveG2max ↘ Spec (.of F81)).numberOfRationalPoints F81 = 119 ∧
+      IsMaximalCurve F81 curveG2max := by
   intro _
   obtain ⟨hns, hsing, harith, hpts, -⟩ :=
-    thm_construction_c finrank_F6561 α_g2max_notMem_range (g := 2) natDegree_f_g2max β_g2max
-      (adjoin_hyperellipticY f_g2max) (hyperellipticY_sq f_g2max) place_g2max_restrict
+    thm_construction_c finrank_F6561 α_g2max_notMem_range (g := 2) natDegree_f_g2max βG2max
+      (adjoin_hyperellipticY fG2max) (hyperellipticY_sq fG2max) place_g2max_restrict
       two_ne_zero_F81 (by decide) squarefree_f_g2max interpolation_f_g2max.1
       interpolation_f_g2max.2.1 place_g2max_ord_shiftedY β_g2max_notMem_range
   have hδ0 := singularityDegree_pointQInfty_eq_zero finrank_F6561 α_g2max_notMem_range (g := 2)
-    natDegree_f_g2max β_g2max (adjoin_hyperellipticY f_g2max) (hyperellipticY_sq f_g2max)
+    natDegree_f_g2max βG2max (adjoin_hyperellipticY fG2max) (hyperellipticY_sq fG2max)
     le_rfl (by decide)
   have hgeom := geometricGenus_mainCurve finrank_F6561 α_g2max_notMem_range (g := 2)
-    natDegree_f_g2max β_g2max (adjoin_hyperellipticY f_g2max) (hyperellipticY_sq f_g2max)
+    natDegree_f_g2max βG2max (adjoin_hyperellipticY fG2max) (hyperellipticY_sq fG2max)
     two_ne_zero_F81 squarefree_f_g2max
-  have harith3 : arithmeticGenus F81 curve_g2max = 3 := by rw [harith, hδ0]
-  have hpts119 : (curve_g2max ↘ Spec (.of F81)).numberOfRationalPoints F81 = 119 := by
+  have harith3 : arithmeticGenus F81 curveG2max = 3 := by rw [harith, hδ0]
+  have hpts119 : (curveG2max ↘ Spec (.of F81)).numberOfRationalPoints F81 = 119 := by
     rw [hpts, natCard_rationalPlaces_f_g2max]
-  have hmax : IsMaximalCurve F81 curve_g2max := by
+  have hmax : IsMaximalCurve F81 curveG2max := by
     rw [isMaximalCurve_iff, hpts119, hgeom, harith3]
     have hserre := f_g2max_attains_serreBound
     rw [natCard_rationalPlaces_f_g2max, genus_f_g2max, FunctionField.serreBound_def] at hserre
@@ -486,50 +486,50 @@ end ExampleG2Max
 
 section ExampleG2TwoNodes
 
-/-- The degree-two place `P` of `y² = x⁵ - x + 1` over `𝔽_3` lying over `(α_F3trig, 1)`. -/
-def place_F3trig : Place (ZMod 3) (HyperellipticFF f_F3trig) :=
+/-- The degree-two place `P` of `y² = x⁵ - x + 1` over `𝔽_3` lying over `(αF3trig, 1)`. -/
+def placeF3trig : Place (ZMod 3) (HyperellipticFF fF3trig) :=
   quadPlace two_ne_zero_zmod3 finrank_F9_trig α_F3trig_notMem_range (g := 2) (by decide)
     squarefree_f_F3trig natDegree_f_F3trig interpolation_f_F3trig.1 interpolation_f_F3trig.2.1
 
 theorem place_F3trig_restrict :
-    place_F3trig.restrict (ZMod 3) (RatFunc (ZMod 3)) =
-      Place.adicOfIrreducible (irreducible_minpoly_quad finrank_F9_trig α_F3trig) :=
+    placeF3trig.restrict (ZMod 3) (RatFunc (ZMod 3)) =
+      Place.adicOfIrreducible (irreducible_minpoly_quad finrank_F9_trig αF3trig) :=
   quadPlace_restrict two_ne_zero_zmod3 finrank_F9_trig α_F3trig_notMem_range (g := 2) (by decide)
     squarefree_f_F3trig natDegree_f_F3trig interpolation_f_F3trig.1 interpolation_f_F3trig.2.1
 
 theorem place_F3trig_ord_shiftedY :
-    1 ≤ place_F3trig.ord
-      (shiftedY finrank_F9_trig α_F3trig_notMem_range β_F3trig (hyperellipticY f_F3trig)) :=
+    1 ≤ placeF3trig.ord
+      (shiftedY finrank_F9_trig α_F3trig_notMem_range βF3trig (hyperellipticY fF3trig)) :=
   quadPlace_ord_shiftedY two_ne_zero_zmod3 finrank_F9_trig α_F3trig_notMem_range (g := 2)
     (by decide) squarefree_f_F3trig natDegree_f_F3trig interpolation_f_F3trig.1
     interpolation_f_F3trig.2.1
 
 /-- The curve `C ⊂ ℙ³` of Example 3.12 (`y² = x⁵ - x + 1` over `𝔽_3` via Theorem 3.3(d)). -/
-abbrev curve_g2twonodes : Scheme :=
-  mainCurve finrank_F9_trig α_F3trig_notMem_range (g := 2) natDegree_f_F3trig β_F3trig
-    (adjoin_hyperellipticY f_F3trig) (hyperellipticY_sq f_F3trig)
+abbrev curveG2twonodes : Scheme :=
+  mainCurve finrank_F9_trig α_F3trig_notMem_range (g := 2) natDegree_f_F3trig βF3trig
+    (adjoin_hyperellipticY fF3trig) (hyperellipticY_sq fF3trig)
 
-/-- The non-split node `Q = Φ(P)` of `curve_g2twonodes`. -/
-abbrev nodeQ_g2twonodes : CodimensionOnePoint curve_g2twonodes :=
-  pointQ finrank_F9_trig α_F3trig_notMem_range (g := 2) natDegree_f_F3trig β_F3trig
-    (adjoin_hyperellipticY f_F3trig) (hyperellipticY_sq f_F3trig) place_F3trig
+/-- The non-split node `Q = Φ(P)` of `curveG2twonodes`. -/
+abbrev nodeQG2twonodes : CodimensionOnePoint curveG2twonodes :=
+  pointQ finrank_F9_trig α_F3trig_notMem_range (g := 2) natDegree_f_F3trig βF3trig
+    (adjoin_hyperellipticY fF3trig) (hyperellipticY_sq fF3trig) placeF3trig
 
-/-- The conjugate non-split node `Q⁻ = Φ(P⁻)` of `curve_g2twonodes`. -/
-abbrev nodeQConj_g2twonodes : CodimensionOnePoint curve_g2twonodes :=
-  pointQConj finrank_F9_trig α_F3trig_notMem_range (g := 2) natDegree_f_F3trig β_F3trig
-    (adjoin_hyperellipticY f_F3trig) (hyperellipticY_sq f_F3trig) place_F3trig
+/-- The conjugate non-split node `Q⁻ = Φ(P⁻)` of `curveG2twonodes`. -/
+abbrev nodeQConjG2twonodes : CodimensionOnePoint curveG2twonodes :=
+  pointQConj finrank_F9_trig α_F3trig_notMem_range (g := 2) natDegree_f_F3trig βF3trig
+    (adjoin_hyperellipticY fF3trig) (hyperellipticY_sq fF3trig) placeF3trig
 
 /-- Explicit equations `(I)` and `(II)` of Example 3.12. -/
 theorem example_g2twonodes_equations :
-    let s := mainTuple finrank_F9_trig α_F3trig_notMem_range β_F3trig (hyperellipticY f_F3trig)
+    let s := mainTuple finrank_F9_trig α_F3trig_notMem_range βF3trig (hyperellipticY fF3trig)
     let u := s 0; let w := s 1; let t := s 2
     w ^ 2 + u ^ 2 = u ^ 3 ∧ u ^ 2 * t ^ 2 + 2 * u ^ 2 * t = w ^ 3 + 2 * w * u ^ 2 := by
   intro s u w t
   obtain ⟨hβ, -, -, hσ, hη, hlam, hquot⟩ := interpolation_f_F3trig
   obtain ⟨hl0, hl1⟩ := interp_coeffs_of_one hlam
-  have hI := relation_I finrank_F9_trig α_F3trig_notMem_range β_F3trig (hyperellipticY f_F3trig)
+  have hI := relation_I finrank_F9_trig α_F3trig_notMem_range βF3trig (hyperellipticY fF3trig)
   have hII := relation_II finrank_F9_trig α_F3trig_notMem_range (g := 2) le_rfl natDegree_f_F3trig
-    hβ (hyperellipticY_sq f_F3trig)
+    hβ (hyperellipticY_sq fF3trig)
   refine ⟨?_, ?_⟩
   · dsimp only at hI
     rw [hσ, hη, map_zero, map_one, zero_mul, zero_mul, sub_zero, one_mul] at hI
@@ -551,35 +551,35 @@ theorem example_g2twonodes_equations :
       zero_add, one_mul, mul_one] at hII
     linear_combination hII
 
-/-- **Example 3.12**: `curve_g2twonodes` (`y² = x⁵ - x + 1` over `𝔽_3`
-via Theorem 3.3(d)) has exact singular locus `{nodeQ_g2twonodes, nodeQConj_g2twonodes}` consisting
+/-- **Example 3.12**: `curveG2twonodes` (`y² = x⁵ - x + 1` over `𝔽_3`
+via Theorem 3.3(d)) has exact singular locus `{nodeQG2twonodes, nodeQConjG2twonodes}` consisting
 of two distinct non-split nodes, geometric genus `2`, arithmetic genus `4`, and `9` rational points
 over `𝔽_3` (arising from `#C̃(𝔽_3) = 7`). -/
 theorem example_g2twonodes :
-    let _ : curve_g2twonodes.IsCurveOver (ZMod 3) :=
+    let _ : curveG2twonodes.IsCurveOver (ZMod 3) :=
       isCurveOver_mainCurve finrank_F9_trig α_F3trig_notMem_range (g := 2) natDegree_f_F3trig
-        β_F3trig (adjoin_hyperellipticY f_F3trig) (hyperellipticY_sq f_F3trig)
-    nodeQ_g2twonodes ≠ nodeQConj_g2twonodes ∧
-      IsNonSplitSingularity (ZMod 3) curve_g2twonodes nodeQ_g2twonodes ∧
-      IsNonSplitSingularity (ZMod 3) curve_g2twonodes nodeQConj_g2twonodes ∧
-      singularLocus (ZMod 3) curve_g2twonodes = {nodeQ_g2twonodes, nodeQConj_g2twonodes} ∧
-      geometricGenus (ZMod 3) curve_g2twonodes = 2 ∧
-      arithmeticGenus (ZMod 3) curve_g2twonodes = 4 ∧
-      (curve_g2twonodes ↘ Spec (.of (ZMod 3))).numberOfRationalPoints (ZMod 3) = 9 := by
+        βF3trig (adjoin_hyperellipticY fF3trig) (hyperellipticY_sq fF3trig)
+    nodeQG2twonodes ≠ nodeQConjG2twonodes ∧
+      IsNonSplitSingularity (ZMod 3) curveG2twonodes nodeQG2twonodes ∧
+      IsNonSplitSingularity (ZMod 3) curveG2twonodes nodeQConjG2twonodes ∧
+      singularLocus (ZMod 3) curveG2twonodes = {nodeQG2twonodes, nodeQConjG2twonodes} ∧
+      geometricGenus (ZMod 3) curveG2twonodes = 2 ∧
+      arithmeticGenus (ZMod 3) curveG2twonodes = 4 ∧
+      (curveG2twonodes ↘ Spec (.of (ZMod 3))).numberOfRationalPoints (ZMod 3) = 9 := by
   intro _
   obtain ⟨hnsQ, hnsQ', hsing, harith, hpts, -⟩ :=
-    thm_construction_d finrank_F9_trig α_F3trig_notMem_range (g := 2) natDegree_f_F3trig β_F3trig
-      (adjoin_hyperellipticY f_F3trig) (hyperellipticY_sq f_F3trig) place_F3trig_restrict
+    thm_construction_d finrank_F9_trig α_F3trig_notMem_range (g := 2) natDegree_f_F3trig βF3trig
+      (adjoin_hyperellipticY fF3trig) (hyperellipticY_sq fF3trig) place_F3trig_restrict
       two_ne_zero_zmod3 (by decide) squarefree_f_F3trig interpolation_f_F3trig.1
       interpolation_f_F3trig.2.1 place_F3trig_ord_shiftedY β_F3trig_mem_range
   have hδ0 := singularityDegree_pointQInfty_eq_zero finrank_F9_trig α_F3trig_notMem_range (g := 2)
-    natDegree_f_F3trig β_F3trig (adjoin_hyperellipticY f_F3trig) (hyperellipticY_sq f_F3trig)
+    natDegree_f_F3trig βF3trig (adjoin_hyperellipticY fF3trig) (hyperellipticY_sq fF3trig)
     le_rfl (by decide)
   have hgeom := geometricGenus_mainCurve finrank_F9_trig α_F3trig_notMem_range (g := 2)
-    natDegree_f_F3trig β_F3trig (adjoin_hyperellipticY f_F3trig) (hyperellipticY_sq f_F3trig)
+    natDegree_f_F3trig βF3trig (adjoin_hyperellipticY fF3trig) (hyperellipticY_sq fF3trig)
     two_ne_zero_zmod3 squarefree_f_F3trig
   have hne := pointQ_ne_pointQConj finrank_F9_trig α_F3trig_notMem_range (g := 2) natDegree_f_F3trig
-    β_F3trig (adjoin_hyperellipticY f_F3trig) (hyperellipticY_sq f_F3trig) place_F3trig_restrict
+    βF3trig (adjoin_hyperellipticY fF3trig) (hyperellipticY_sq fF3trig) place_F3trig_restrict
     two_ne_zero_zmod3 (by decide) squarefree_f_F3trig interpolation_f_F3trig.1
     interpolation_f_F3trig.2.1 place_F3trig_ord_shiftedY
   refine ⟨hne, hnsQ, hnsQ', by simpa using hsing, hgeom, ?_, ?_⟩
@@ -595,60 +595,60 @@ section RemarkCaseD
 /-- **Remark 3.13**: on the maximal elliptic curve `y² = x³ + 1` over `𝔽_25`,
 no place `P` of degree `2` has an `𝔽_25`-rational `y`-residue; equivalently, Theorem 3.3(d) cannot
 be realized on `y² = x³ + 1` over `𝔽_25`. -/
-theorem remark_cased_no_rational_y_residue (P : Place F25 (HyperellipticFF f_g1max))
+theorem remark_cased_no_rational_y_residue (P : Place F25 (HyperellipticFF fG1max))
     (hPdeg : P.degree = 2) :
-    ∃ hy : hyperellipticY f_g1max ∈ P.integers,
-      IsLocalRing.residue P.integers ⟨hyperellipticY f_g1max, hy⟩ ∉
+    ∃ hy : hyperellipticY fG1max ∈ P.integers,
+      IsLocalRing.residue P.integers ⟨hyperellipticY fG1max, hy⟩ ∉
         Set.range (algebraMap F25 P.ResidueField) := by
   have hodd := instFactOddNatDegreeFG1Max.out
-  have hPinf : P ≠ placeInfty hodd (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max) :=
+  have hPinf : P ≠ placeInfty hodd (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max) :=
     fun hEq ↦ by rw [hEq, degree_placeInfty] at hPdeg; omega
-  have hx_int : coordX F25 (HyperellipticFF f_g1max) ∈ P.integers :=
-    coordX_mem_integers_of_ne_placeInfty hodd (adjoin_hyperellipticY f_g1max)
-      (hyperellipticY_sq f_g1max) hPinf
-  have hy_int : hyperellipticY f_g1max ∈ P.integers :=
-    y_mem_integers_of_ne_placeInfty hodd (adjoin_hyperellipticY f_g1max)
-      (hyperellipticY_sq f_g1max) hPinf
+  have hx_int : coordX F25 (HyperellipticFF fG1max) ∈ P.integers :=
+    coordX_mem_integers_of_ne_placeInfty hodd (adjoin_hyperellipticY fG1max)
+      (hyperellipticY_sq fG1max) hPinf
+  have hy_int : hyperellipticY fG1max ∈ P.integers :=
+    y_mem_integers_of_ne_placeInfty hodd (adjoin_hyperellipticY fG1max)
+      (hyperellipticY_sq fG1max) hPinf
   refine ⟨hy_int, ?_⟩
   rintro ⟨b, hb⟩
-  let x_int : P.integers := ⟨coordX F25 (HyperellipticFF f_g1max), hx_int⟩
-  let y_int : P.integers := ⟨hyperellipticY f_g1max, hy_int⟩
+  let x_int : P.integers := ⟨coordX F25 (HyperellipticFF fG1max), hx_int⟩
+  let y_int : P.integers := ⟨hyperellipticY fG1max, hy_int⟩
   let xbar : P.ResidueField := IsLocalRing.residue P.integers x_int
-  have hsq_int : y_int ^ 2 = aeval x_int f_g1max := Subtype.ext (by
-    change hyperellipticY f_g1max ^ 2 = ((aeval x_int f_g1max : P.integers) : _)
+  have hsq_int : y_int ^ 2 = aeval x_int fG1max := Subtype.ext (by
+    change hyperellipticY fG1max ^ 2 = ((aeval x_int fG1max : P.integers) : _)
     rw [Place.coe_aeval_integers, ← polyToF_apply, polyToF_eq_algebraMap, hyperellipticY_sq])
-  have hsq_res : aeval xbar f_g1max = algebraMap F25 P.ResidueField (b ^ 2) := by
+  have hsq_res : aeval xbar fG1max = algebraMap F25 P.ResidueField (b ^ 2) := by
     have h := congrArg (IsLocalRing.residue P.integers) hsq_int
     rw [map_pow, Place.residue_aeval] at h
     rw [← h, ← hb, map_pow]
   by_cases hxrat : xbar ∈ Set.range (algebraMap F25 P.ResidueField)
   · rcases hxrat with ⟨a, ha⟩
-    have hab : b ^ 2 = f_g1max.eval a := by
+    have hab : b ^ 2 = fG1max.eval a := by
       apply (algebraMap F25 P.ResidueField).injective
       rw [← hsq_res, ← ha, aeval_algebraMap_apply]; rfl
-    have hx_sub_ne : coordX F25 (HyperellipticFF f_g1max) -
-        algebraMap F25 (HyperellipticFF f_g1max) a ≠ 0 := by
-      rw [show coordX F25 (HyperellipticFF f_g1max) -
-          algebraMap F25 (HyperellipticFF f_g1max) a =
-          polyToF F25 (HyperellipticFF f_g1max) (X - C a) by simp]
+    have hx_sub_ne : coordX F25 (HyperellipticFF fG1max) -
+        algebraMap F25 (HyperellipticFF fG1max) a ≠ 0 := by
+      rw [show coordX F25 (HyperellipticFF fG1max) -
+          algebraMap F25 (HyperellipticFF fG1max) a =
+          polyToF F25 (HyperellipticFF fG1max) (X - C a) by simp]
       exact polyToF_ne_zero (X_sub_C_ne_zero a)
-    have hx_ord : 0 < P.ord (polyToF F25 (HyperellipticFF f_g1max) (X - C a)) := by
+    have hx_ord : 0 < P.ord (polyToF F25 (HyperellipticFF fG1max) (X - C a)) := by
       have hsub : (x_int - algebraMap F25 P.integers a : P.integers).1 =
-          polyToF F25 (HyperellipticFF f_g1max) (X - C a) := by
-        change coordX F25 (HyperellipticFF f_g1max) -
-          algebraMap F25 (HyperellipticFF f_g1max) a = _
+          polyToF F25 (HyperellipticFF fG1max) (X - C a) := by
+        change coordX F25 (HyperellipticFF fG1max) -
+          algebraMap F25 (HyperellipticFF fG1max) a = _
         simp
       have hne : (x_int - algebraMap F25 P.integers a : P.integers).1 ≠ 0 := by
-        rwa [hsub, show polyToF F25 (HyperellipticFF f_g1max) (X - C a) =
-          coordX F25 (HyperellipticFF f_g1max) - algebraMap F25 _ a by simp]
+        rwa [hsub, show polyToF F25 (HyperellipticFF fG1max) (X - C a) =
+          coordX F25 (HyperellipticFF fG1max) - algebraMap F25 _ a by simp]
       have hpos := (P.residue_eq_zero_iff_ord_pos hne).mp (by
         rw [map_sub, ← Place.algebraMap_residueField, ha, sub_self])
       rwa [hsub] at hpos
     have hPr : P.restrict F25 (RatFunc F25) = Place.adicOfIrreducible (irreducible_X_sub_C a) := by
       rcases Place.eq_infty_or_exists_eq_adicOfIrreducible (P.restrict F25 (RatFunc F25)) with
         hinf | ⟨q, hq, hPq⟩
-      · exact absurd (eq_placeInfty_of_restrict_eq_infty hodd (adjoin_hyperellipticY f_g1max)
-          (hyperellipticY_sq f_g1max) P hinf) hPinf
+      · exact absurd (eq_placeInfty_of_restrict_eq_infty hodd (adjoin_hyperellipticY fG1max)
+          (hyperellipticY_sq fG1max) P hinf) hPinf
       · rw [polyToF_eq_algebraMap, Place.ord_algebraMap_eq_of_restrict_eq hq hPq] at hx_ord
         have hqdvd : q ∣ X - C a := by
           by_contra hnd; simp [multiplicity_eq_zero_of_not_dvd hnd] at hx_ord
@@ -656,149 +656,152 @@ theorem remark_cased_no_rational_y_residue (P : Place F25 (HyperellipticFF f_g1m
         have hu := ((irreducible_X_sub_C a).isUnit_or_isUnit hr).resolve_left hq.not_isUnit
         rw [hPq, Place.adicOfIrreducible_eq_adicOfIrreducible_iff]
         exact ⟨hu.unit, hr.symm⟩
-    have hy_sub_ne : hyperellipticY f_g1max - algebraMap F25 (HyperellipticFF f_g1max) b ≠ 0 :=
+    have hy_sub_ne : hyperellipticY fG1max - algebraMap F25 (HyperellipticFF fG1max) b ≠ 0 :=
       fun h0 ↦ by
         have hord := congrArg
-          (placeInfty hodd (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max)).ord
+          (placeInfty hodd (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max)).ord
           (sub_eq_zero.mp h0)
-        rw [ord_placeInfty_y (g := 1) natDegree_f_g1max (adjoin_hyperellipticY f_g1max)
-          (hyperellipticY_sq f_g1max), Place.ord_algebraMap] at hord
+        rw [ord_placeInfty_y (g := 1) natDegree_f_g1max (adjoin_hyperellipticY fG1max)
+          (hyperellipticY_sq fG1max), Place.ord_algebraMap] at hord
         norm_num at hord
-    have hy_ord : 0 < P.ord (hyperellipticY f_g1max - algebraMap F25 _ b) :=
+    have hy_ord : 0 < P.ord (hyperellipticY fG1max - algebraMap F25 _ b) :=
       (P.residue_eq_zero_iff_ord_pos (f := y_int - algebraMap F25 P.integers b) hy_sub_ne).mp
         (by rw [map_sub, ← Place.algebraMap_residueField, hb, sub_self])
     have hdeg1 := (existsUnique_place_over_X_sub_C two_ne_zero_F25 squarefree_f_g1max hodd
-      (adjoin_hyperellipticY f_g1max) (hyperellipticY_sq f_g1max) hab).2 P hPr hy_ord
+      (adjoin_hyperellipticY fG1max) (hyperellipticY_sq fG1max) hab).2 P hPr hy_ord
     omega
   · have hfin : Module.finrank F25 P.ResidueField = 2 := by
       rw [← Place.degree_eq_finrank, hPdeg]
     exact no_rational_beta_f_g1max_quad hfin xbar hxrat b hsq_res
 
-/-- **Remark 3.13 (`\label{rem:cased}`, combined algebraic and place-theoretic form)**: neither
-`𝔽_625 \ 𝔽_25` nor any degree-two place `P` of `HyperellipticFF f_g1max` admits an `𝔽_25`-rational
+/-- **Remark 3.13** (combined algebraic and place-theoretic form): neither
+`𝔽_625 \ 𝔽_25` nor any degree-two place `P` of `HyperellipticFF fG1max` admits an `𝔽_25`-rational
 `y`-coordinate. -/
 theorem remark_cased :
     (¬ ∃ (α : F625) (b : F25),
       α ∉ Set.range (algebraMap F25 F625) ∧ α ^ 3 + 1 = algebraMap F25 F625 (b ^ 2)) ∧
-      ∀ P : Place F25 (HyperellipticFF f_g1max), P.degree = 2 →
-        ∃ hy : hyperellipticY f_g1max ∈ P.integers,
-          IsLocalRing.residue P.integers ⟨hyperellipticY f_g1max, hy⟩ ∉
+      ∀ P : Place F25 (HyperellipticFF fG1max), P.degree = 2 →
+        ∃ hy : hyperellipticY fG1max ∈ P.integers,
+          IsLocalRing.residue P.integers ⟨hyperellipticY fG1max, hy⟩ ∉
             Set.range (algebraMap F25 P.ResidueField) :=
   ⟨no_rational_beta_f_g1max, remark_cased_no_rational_y_residue⟩
 
 end RemarkCaseD
 
-/-! ### Section 7: Genus-Four Rosa–Stöhr Cone Witness (`f_g4 = X^9 - X + 1` over `𝔽_3`) -/
+/-! ### Section 7: Genus-Four Rosa–Stöhr Cone Witness (`fG4 = X^9 - X + 1` over `𝔽_3`) -/
 
 section GenusFourConeWitness
 
-/-- The degree-two place `P` of `y² = x⁹ - x + 1` over `𝔽_3` lying over `(α_F3trig, 1)`. -/
-def place_g4 : Place (ZMod 3) (HyperellipticFF f_g4) :=
+/-- The degree-two place `P` of `y² = x⁹ - x + 1` over `𝔽_3` lying over `(αF3trig, 1)`. -/
+def placeG4 : Place (ZMod 3) (HyperellipticFF fG4) :=
   quadPlace two_ne_zero_zmod3 finrank_F9_trig α_F3trig_notMem_range (g := 4) (by decide)
     squarefree_f_g4 natDegree_f_g4 interpolation_f_g4.1 interpolation_f_g4.2.1
 
 theorem place_g4_restrict :
-    place_g4.restrict (ZMod 3) (RatFunc (ZMod 3)) =
-      Place.adicOfIrreducible (irreducible_minpoly_quad finrank_F9_trig α_F3trig) :=
+    placeG4.restrict (ZMod 3) (RatFunc (ZMod 3)) =
+      Place.adicOfIrreducible (irreducible_minpoly_quad finrank_F9_trig αF3trig) :=
   quadPlace_restrict two_ne_zero_zmod3 finrank_F9_trig α_F3trig_notMem_range (g := 4) (by decide)
     squarefree_f_g4 natDegree_f_g4 interpolation_f_g4.1 interpolation_f_g4.2.1
 
 theorem place_g4_ord_shiftedY :
-    1 ≤ place_g4.ord
-      (shiftedY finrank_F9_trig α_F3trig_notMem_range β_g4 (hyperellipticY f_g4)) :=
+    1 ≤ placeG4.ord
+      (shiftedY finrank_F9_trig α_F3trig_notMem_range βG4 (hyperellipticY fG4)) :=
   quadPlace_ord_shiftedY two_ne_zero_zmod3 finrank_F9_trig α_F3trig_notMem_range (g := 4)
     (by decide) squarefree_f_g4 natDegree_f_g4 interpolation_f_g4.1 interpolation_f_g4.2.1
 
 /-- The Rosa–Stöhr cone curve `C' ⊂ ℙ⁴` for `y² = x⁹ - x + 1` over `𝔽_3` (Theorem 3.5). -/
-abbrev curve_g4cone : Scheme :=
-  coneCurve finrank_F9_trig α_F3trig_notMem_range (g := 4) natDegree_f_g4 β_g4
-    (adjoin_hyperellipticY f_g4) (hyperellipticY_sq f_g4)
+abbrev curveG4cone : Scheme :=
+  coneCurve finrank_F9_trig α_F3trig_notMem_range (g := 4) natDegree_f_g4 βG4
+    (adjoin_hyperellipticY fG4) (hyperellipticY_sq fG4)
 
-/-- The cone vertex `Q' = Ψ(P⁻) = (0 : 0 : 0 : 0 : 1)` of `curve_g4cone`. -/
-abbrev vertex_g4cone : CodimensionOnePoint curve_g4cone :=
-  coneVertex finrank_F9_trig α_F3trig_notMem_range (g := 4) le_rfl natDegree_f_g4 β_g4
-    (adjoin_hyperellipticY f_g4) (hyperellipticY_sq f_g4) place_g4
+/-- The cone vertex `Q' = Ψ(P⁻) = (0 : 0 : 0 : 0 : 1)` of `curveG4cone`. -/
+abbrev vertexG4cone : CodimensionOnePoint curveG4cone :=
+  coneVertex finrank_F9_trig α_F3trig_notMem_range (g := 4) le_rfl natDegree_f_g4 βG4
+    (adjoin_hyperellipticY fG4) (hyperellipticY_sq fG4) placeG4
 
-/-- The point at infinity `Ψ(P_∞) = (0 : 0 : 0 : 1 : 0)` of `curve_g4cone`. -/
-abbrev infty_g4cone : CodimensionOnePoint curve_g4cone :=
-  conePointOfPlace finrank_F9_trig α_F3trig_notMem_range (g := 4) le_rfl natDegree_f_g4 β_g4
-    (adjoin_hyperellipticY f_g4) (hyperellipticY_sq f_g4)
+/-- The point at infinity `Ψ(P_∞) = (0 : 0 : 0 : 1 : 0)` of `curveG4cone`. -/
+abbrev inftyG4cone : CodimensionOnePoint curveG4cone :=
+  conePointOfPlace finrank_F9_trig α_F3trig_notMem_range (g := 4) le_rfl natDegree_f_g4 βG4
+    (adjoin_hyperellipticY fG4) (hyperellipticY_sq fG4)
     (placeInfty (odd_of_eq_two_mul_add_one (g := 4) natDegree_f_g4)
-      (adjoin_hyperellipticY f_g4) (hyperellipticY_sq f_g4))
+      (adjoin_hyperellipticY fG4) (hyperellipticY_sq fG4))
 
 /-- Explicit Rosa–Stöhr normal form equation `(x² + 1) Y² + 2 Y - (x⁷ - x⁵ + x³ - x) = 0` for
-`f_g4 = X^9 - X + 1` over `𝔽_3`. -/
+`fG4 = X^9 - X + 1` over `𝔽_3`. -/
 theorem witness_g4cone_equation :
-    let F := HyperellipticFF f_g4
+    let F := HyperellipticFF fG4
     let x := coordX (ZMod 3) F
-    let Y := coneY finrank_F9_trig α_F3trig_notMem_range β_g4 (hyperellipticY f_g4)
+    let Y := coneY finrank_F9_trig α_F3trig_notMem_range βG4 (hyperellipticY fG4)
     (x ^ 2 + 1) * Y ^ 2 + 2 * Y - (x ^ 7 - x ^ 5 + x ^ 3 - x) = 0 := by
   intro F x Y
   obtain ⟨hβ, -, hmin, -, -, hlam, hquot⟩ := interpolation_f_g4
-  have hRS := rosaStohr_equation finrank_F9_trig α_F3trig_notMem_range hβ (hyperellipticY_sq f_g4)
-  have hu : polyToF (ZMod 3) F (minpoly (ZMod 3) α_F3trig) = x ^ 2 + 1 := by
+  have hRS := rosaStohr_equation finrank_F9_trig α_F3trig_notMem_range hβ (hyperellipticY_sq fG4)
+  have hu : polyToF (ZMod 3) F (minpoly (ZMod 3) αF3trig) = x ^ 2 + 1 := by
     rw [hmin, polyF9_trig_def]; simp [x]
   rw [hu, hlam, hquot] at hRS
   simp only [map_add, map_sub, map_pow, map_one, polyToF_X, mul_one] at hRS
   exact hRS
 
-/-- **Genus-four Rosa–Stöhr cone witness** (joint non-vacuity of Theorem 3.5 `\label{thm:cone}`):
-on the genuine genus-four curve `y² = x⁹ - x + 1` over `𝔽_3` with `(α_F3trig, 1)`, the projective
-cone curve `curve_g4cone ⊂ ℙ⁴` satisfies every conclusion of Theorem 3.5: normalization is an
-isomorphism away from `vertex_g4cone`, `Sing C' = {vertex_g4cone}` is a single non-split node,
+/-- **Genus-four Rosa–Stöhr cone witness** (joint non-vacuity of Theorem 3.5):
+on the genuine genus-four curve `y² = x⁹ - x + 1` over `𝔽_3` with `(αF3trig, 1)`, the projective
+cone curve `curveG4cone ⊂ ℙ⁴` satisfies every conclusion of Theorem 3.5: normalization is an
+isomorphism away from `vertexG4cone`, `Sing C' = {vertexG4cone}` is a single non-split node,
 `g = 4`, `π = 5`, `#C'(𝔽_3) = 8 = #C̃(𝔽_3) + 1`, `C'` is Gorenstein with conductor `𝔪_{P⁻}` and
 Maroni invariant zero, and the cone rulings cut out a `g¹_3` with local degrees `2` at
-`infty_g4cone`, `1` at `vertex_g4cone`, `0` elsewhere, and unique base point `vertex_g4cone`. -/
+`inftyG4cone`, `1` at `vertexG4cone`, `0` elsewhere, and unique base point `vertexG4cone`. -/
 theorem witness_g4cone :
     let hodd := odd_of_eq_two_mul_add_one (g := 4) natDegree_f_g4
-    let hF := isFunctionField_of_oddModel hodd (adjoin_hyperellipticY f_g4) (hyperellipticY_sq f_g4)
-    let _ : curve_g4cone.IsCurveOver (ZMod 3) :=
+    let hF := isFunctionField_of_oddModel hodd (adjoin_hyperellipticY fG4) (hyperellipticY_sq fG4)
+    let _ : curveG4cone.IsCurveOver (ZMod 3) :=
       isCurveOver_coneCurve finrank_F9_trig α_F3trig_notMem_range (g := 4) le_rfl natDegree_f_g4
-        β_g4 (adjoin_hyperellipticY f_g4) (hyperellipticY_sq f_g4)
-    let Pconj := conjugatePlace hodd (adjoin_hyperellipticY f_g4) (hyperellipticY_sq f_g4) place_g4
-    let hs0 : coneTuple finrank_F9_trig α_F3trig_notMem_range 4 β_g4 (hyperellipticY f_g4) 0 ≠ 0 :=
+        βG4 (adjoin_hyperellipticY fG4) (hyperellipticY_sq fG4)
+    let Pconj := conjugatePlace hodd (adjoin_hyperellipticY fG4) (hyperellipticY_sq fG4) placeG4
+    let hs0 : coneTuple finrank_F9_trig α_F3trig_notMem_range 4 βG4 (hyperellipticY fG4) 0 ≠ 0 :=
       by rw [coneTuple_zero finrank_F9_trig α_F3trig_notMem_range (by decide)]; exact one_ne_zero
     let eC := imageCurveFunctionFieldEquiv hF (coordX_ne_zero (k := ZMod 3)) transcendental_coordX
-      (coneTuple finrank_F9_trig α_F3trig_notMem_range 4 β_g4 (hyperellipticY f_g4)) hs0 hs0
-      (cone_birational_chart0 finrank_F9_trig α_F3trig_notMem_range (g := 4) le_rfl β_g4
-        (adjoin_hyperellipticY f_g4))
-    have hcl : IsClosed ({(vertex_g4cone : curve_g4cone)} : Set curve_g4cone) :=
+      (coneTuple finrank_F9_trig α_F3trig_notMem_range 4 βG4 (hyperellipticY fG4)) hs0 hs0
+      (cone_birational_chart0 finrank_F9_trig α_F3trig_notMem_range (g := 4) le_rfl βG4
+        (adjoin_hyperellipticY fG4))
+    have hcl : IsClosed ({(vertexG4cone : curveG4cone)} : Set curveG4cone) :=
       TauCeti.isClosed_singleton_of_forall_coheight_le_one_of_coheight_eq_one
-        (Scheme.IsCurveOver.coheight_le_one (k := ZMod 3)) vertex_g4cone.2
-    IsIso ((toConeCurve finrank_F9_trig α_F3trig_notMem_range (g := 4) natDegree_f_g4 β_g4
-          (adjoin_hyperellipticY f_g4) (hyperellipticY_sq f_g4)) ∣_
-        (⟨{(vertex_g4cone : curve_g4cone)}ᶜ, hcl.isOpen_compl⟩ : curve_g4cone.Opens)) ∧
-      IsNonSplitSingularity (ZMod 3) curve_g4cone vertex_g4cone ∧
-      branches (ZMod 3) curve_g4cone vertex_g4cone = {Pconj.map eC.symm} ∧
-      singularLocus (ZMod 3) curve_g4cone = {vertex_g4cone} ∧
-      geometricGenus (ZMod 3) curve_g4cone = 4 ∧
-      arithmeticGenus (ZMod 3) curve_g4cone = 5 ∧
-      (curve_g4cone ↘ Spec (.of (ZMod 3))).numberOfRationalPoints (ZMod 3) = 8 ∧
-      (curve_g4cone ↘ Spec (.of (ZMod 3))).numberOfRationalPoints (ZMod 3) =
-        Nat.card {R : Place (ZMod 3) (HyperellipticFF f_g4) | R.degree = 1} + 1 ∧
-      (∀ Q : CodimensionOnePoint curve_g4cone, IsGorensteinPoint (ZMod 3) curve_g4cone Q) ∧
-      (∀ a : integralClosureLocal (ZMod 3) curve_g4cone vertex_g4cone,
-        a ∈ conductorSubmodule (ZMod 3) curve_g4cone vertex_g4cone ↔
+        (Scheme.IsCurveOver.coheight_le_one (k := ZMod 3)) vertexG4cone.2
+    IsIso ((toConeCurve finrank_F9_trig α_F3trig_notMem_range (g := 4) natDegree_f_g4 βG4
+          (adjoin_hyperellipticY fG4) (hyperellipticY_sq fG4)) ∣_
+        (⟨{(vertexG4cone : curveG4cone)}ᶜ, hcl.isOpen_compl⟩ : curveG4cone.Opens)) ∧
+      IsNonSplitSingularity (ZMod 3) curveG4cone vertexG4cone ∧
+      branches (ZMod 3) curveG4cone vertexG4cone = {Pconj.map eC.symm} ∧
+      singularLocus (ZMod 3) curveG4cone = {vertexG4cone} ∧
+      geometricGenus (ZMod 3) curveG4cone = 4 ∧
+      arithmeticGenus (ZMod 3) curveG4cone = 5 ∧
+      (curveG4cone ↘ Spec (.of (ZMod 3))).numberOfRationalPoints (ZMod 3) = 8 ∧
+      (curveG4cone ↘ Spec (.of (ZMod 3))).numberOfRationalPoints (ZMod 3) =
+        Nat.card {R : Place (ZMod 3) (HyperellipticFF fG4) | R.degree = 1} + 1 ∧
+      (∀ Q : CodimensionOnePoint curveG4cone, IsGorensteinPoint (ZMod 3) curveG4cone Q) ∧
+      (∀ a : integralClosureLocal (ZMod 3) curveG4cone vertexG4cone,
+        a ∈ conductorSubmodule (ZMod 3) curveG4cone vertexG4cone ↔
           eC a.1 = 0 ∨ 1 ≤ Pconj.ord (eC a.1)) ∧
-      pencilStalkLocalDeg (ZMod 3) curve_g4cone (eC.symm (coordX (ZMod 3) _)) infty_g4cone = 2 ∧
-      pencilStalkLocalDeg (ZMod 3) curve_g4cone (eC.symm (coordX (ZMod 3) _)) vertex_g4cone = 1 ∧
-      (∀ Q : CodimensionOnePoint curve_g4cone, Q ≠ infty_g4cone → Q ≠ vertex_g4cone →
-        pencilStalkLocalDeg (ZMod 3) curve_g4cone (eC.symm (coordX (ZMod 3) _)) Q = 0) ∧
-      (∀ Q : CodimensionOnePoint curve_g4cone,
-        IsPrincipalPencilStalk (ZMod 3) curve_g4cone (eC.symm (coordX (ZMod 3) _)) Q ↔
-          Q ≠ vertex_g4cone) ∧
+      pencilStalkLocalDeg (ZMod 3) curveG4cone (eC.symm (coordX (ZMod 3) _)) inftyG4cone = 2 ∧
+      pencilStalkLocalDeg (ZMod 3) curveG4cone (eC.symm (coordX (ZMod 3) _)) vertexG4cone = 1 ∧
+      (∀ Q : CodimensionOnePoint curveG4cone, Q ≠ inftyG4cone → Q ≠ vertexG4cone →
+        pencilStalkLocalDeg (ZMod 3) curveG4cone (eC.symm (coordX (ZMod 3) _)) Q = 0) ∧
+      (∀ Q : CodimensionOnePoint curveG4cone,
+        IsPrincipalPencilStalk (ZMod 3) curveG4cone (eC.symm (coordX (ZMod 3) _)) Q ↔
+          Q ≠ vertexG4cone) ∧
       maroniInvariant (ZMod 3) (riemannRochSpace
         (((4 : ℤ) - 1) • Divisor.poles hF (Units.mk0 (coordX (ZMod 3) _) (coordX_ne_zero)) +
           WeilDivisor.ofPoint Pconj)) (coordX (ZMod 3) _) = 0 := by
   intro hodd hF _ Pconj hs0 eC hcl
   obtain ⟨hiso, hns, hbr, hsing, hgeom, harith, hpts, -, hgor, hcond, hdeg2, hdeg1, hdeg0, hprin,
       hmar⟩ :=
-    theorem_cone finrank_F9_trig α_F3trig_notMem_range (g := 4) le_rfl natDegree_f_g4 β_g4
-      (adjoin_hyperellipticY f_g4) (hyperellipticY_sq f_g4) two_ne_zero_zmod3 squarefree_f_g4
+    theorem_cone finrank_F9_trig α_F3trig_notMem_range (g := 4) le_rfl natDegree_f_g4 βG4
+      (adjoin_hyperellipticY fG4) (hyperellipticY_sq fG4) two_ne_zero_zmod3 squarefree_f_g4
       interpolation_f_g4.1 interpolation_f_g4.2.1 place_g4_restrict place_g4_ord_shiftedY
   exact ⟨hiso, hns, hbr, hsing, hgeom, harith, by rw [hpts, natCard_rationalPlaces_f_g4], hpts,
     hgor, hcond, hdeg2, hdeg1, hdeg0, hprin, hmar⟩
 
 end GenusFourConeWitness
 
+attribute [nolint defsWithUnderscore] quadPlace placeG1max curveG1max nodeG1max curveG1cusp
+  nodeG1cusp cuspG1cusp placeG2max curveG2max nodeG2max placeF3trig curveG2twonodes
+  nodeQG2twonodes nodeQConjG2twonodes placeG4 curveG4cone vertexG4cone inftyG4cone
 end Papers.arxiv_2609_22557

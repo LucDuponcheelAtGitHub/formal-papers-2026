@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wai-Keong Mok, Tobias Haug, Wen Wei Ho,
    John Preskill, "Nature is stingy: Universality of Scrooge ensembles in quantum many-body
-   systems", arXiv:2601.00266 (v1), https://arxiv.org/abs/2601.00266, DOI:
+   systems", arXiv:2601.00266 (v3), https://arxiv.org/abs/2601.00266, DOI:
    https://doi.org/10.1103/tb52-jxmx. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,12 +12,12 @@ module
 -/
 
 public import PaperLib.InformationTheory.UnitaryDesign.HaarTwirl
-public import Mathlib.Probability.Distributions.Uniform
 public import Papers.arxiv_2601_00266.Defs
 public import Papers.arxiv_2601_00266.ScrambledOverlap
 public import Papers.arxiv_2601_00266.ScrambledUnitaryDesign
 public import Papers.arxiv_2601_00266.ThermalHamiltonian
 
+import Mathlib.Probability.Distributions.Uniform
 import Papers.arxiv_2601_00266.MomentApprox
 import Papers.arxiv_2601_00266.ScrambledProxyBounds
 import Papers.arxiv_2601_00266.ScrambledProxyTrace
@@ -29,15 +29,14 @@ import TauCeti.Probability.Distributions.Uniform.Finite
 /-!
 # Emergent Scrooge `k`-Designs from Scrambled Measurement Bases
 
-Formalization of `arXiv:2601.00266v1` (`main_v7.tex`, Sec. III.C `thm:ScroogeByMeasBasis`,
+Formalization of `arXiv:2601.00266v3` (`main_v8.tex`, Sec. III.C `thm:ScroogeByMeasBasis`,
 Sec. III.C.1, App. E `thm:2kdesign_meas`, App. E.1): integrability, relative `2k`-design trace
 bounds, Haar/exact-design/Markov corollaries, thermal Gibbs purifications on `dA × (dA × dB')`,
 Gaussian spectral-bulk bounds, and a concrete non-maximally-mixed witness.
 
-## Source correspondence & errata
-`main_v7.tex` (`arXiv:2601.00266v1`): Sec. III.C (l. 550–588),
-App. E (l. 2157–2359). See `README.md#formalization-notes` for Eq. (2202): `2k`-design transfer adds
-`O(D_{A,k} ε)`.
+## Source correspondence
+`main_v8.tex` (`arXiv:2601.00266v3`): Sec. III.C (l. 551–580),
+App. E (l. 2201–2403), matching the `O(D_{A,k} ε)` variance transfer term in `main_v8.tex:2204`.
 -/
 
 public section
@@ -147,7 +146,7 @@ private lemma integrable_traceNorm_proxy_sub_unnormalizedScrooge {Ω dA dB : Typ
   exact mul_le_of_le_one_right (pow_nonneg (Nat.cast_nonneg _) _)
     (pow_le_one₀ (projOutcomeProb_nonneg _ _) hp1)
 
-/-- **Emergent Scrooge `k`-design from a `2k`-design measurement basis (`arXiv:2601.00266v1`,
+/-- **Emergent Scrooge `k`-design from a `2k`-design measurement basis (`arXiv:2601.00266v3`,
 Sec. III.C `thm:ScroogeByMeasBasis` and App. E `thm:2kdesign_meas`).** -/
 theorem scrambledBasis_2kdesign_bound {Ω dA dB : Type*} [MeasurableSpace Ω] [Fintype dA]
     [DecidableEq dA] [Fintype dB] [DecidableEq dB] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -202,7 +201,7 @@ theorem scrambledBasis_2kdesign_bound {Ω dA dB : Type*} [MeasurableSpace Ω] [F
     (isDensityMatrix_partialTraceRight_pureStateProjector hψ) hk hsmall2k
   change ∫ ω, traceNorm (P ω - S) ∂μ ≤ _; linarith
 
-/-- **Unified effective-dimension bound (`arXiv:2601.00266v1`, Sec. III.C Eq. (562) and App. E
+/-- **Unified effective-dimension bound (`arXiv:2601.00266v3`, Sec. III.C Eq. (562) and App. E
 Eq. (2162)).** -/
 theorem scrambledBasis_effectiveDim_bound {Ω dA dB : Type*} [MeasurableSpace Ω] [Fintype dA]
     [DecidableEq dA] [Fintype dB] [DecidableEq dB] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -525,7 +524,7 @@ theorem partialTraceRight_gibbsPurificationState {dA dB' : Type*} [Fintype dA] [
         rw [star_mul, star_mul, ← hsq]; ring
     _ = _ := by rw [hφ_sum, mul_one, Complex.ofReal_inv]; ring
 
-/-- **Thermal Gibbs purification Scrooge `k`-design protocol (`arXiv:2601.00266v1`, Sec. III.C.1
+/-- **Thermal Gibbs purification Scrooge `k`-design protocol (`arXiv:2601.00266v3`, Sec. III.C.1
 and App. E.1).** -/
 theorem scrambledBasis_gibbs_thermal_bound {Ω dA dB' : Type*} [MeasurableSpace Ω] [Fintype dA]
     [DecidableEq dA] [Nonempty dA] [Fintype dB'] [DecidableEq dB'] {HA : Matrix dA dA ℂ}
@@ -608,7 +607,7 @@ theorem scrambledBasis_gibbs_infTemp_bound {Ω dA dB' : Type*} [MeasurableSpace 
   rw [hsc, hhs2, heff_eq, mul_inv_cancel₀ hDA_pos.ne', one_pow, one_mul, hhs_eq] at hbd
   simpa only [← div_eq_mul_inv, add_assoc] using hbd
 
-/-- **Local Pauli Hamiltonian Gaussian-spectrum regime (`arXiv:2601.00266v1`, Sec. III.C.1,
+/-- **Local Pauli Hamiltonian Gaussian-spectrum regime (`arXiv:2601.00266v3`, Sec. III.C.1,
 App. E.1 Eqs. (2340)–(2358)).** -/
 theorem thermalGibbs_pauli_gaussian_regime {ι J : Type*} [Fintype ι] [Fintype J] [DecidableEq J]
     {ab : ι → (J → ZMod 2) × (J → ZMod 2)} (hinj : Function.Injective ab)

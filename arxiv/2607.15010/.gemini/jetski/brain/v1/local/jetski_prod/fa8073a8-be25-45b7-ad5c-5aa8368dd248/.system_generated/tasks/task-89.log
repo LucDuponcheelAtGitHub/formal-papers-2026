@@ -1,0 +1,13 @@
+/paperlib/.lake/packages/mathlib/Mathlib/LinearAlgebra/Projectivization/PSL/Stabilizer.lean:107:lemma Matrix.SpecialLinearGroup.lineStab_fix_of_span
+/paperlib/.lake/packages/mathlib/Mathlib/LinearAlgebra/Projectivization/PSL/Stabilizer.lean-108-    (v : ι → F)
+/paperlib/.lake/packages/mathlib/Mathlib/LinearAlgebra/Projectivization/PSL/Stabilizer.lean-109-    (A : Matrix.SpecialLinearGroup ι F)
+/paperlib/.lake/packages/mathlib/Mathlib/LinearAlgebra/Projectivization/PSL/Stabilizer.lean-110-    (hA : A ∈ lineStab (Submodule.span F {v})) :
+/paperlib/.lake/packages/mathlib/Mathlib/LinearAlgebra/Projectivization/PSL/Stabilizer.lean-111-    A • v = v := by
+/paperlib/.lake/packages/mathlib/Mathlib/LinearAlgebra/Projectivization/PSL/Stabilizer.lean-112-  rcases eq_or_ne v 0 with rfl | hv
+/paperlib/.lake/packages/mathlib/Mathlib/LinearAlgebra/Projectivization/PSL/Stabilizer.lean-113-  · simp
+--
+/paperlib/.lake/packages/mathlib/Mathlib/LinearAlgebra/Projectivization/PSL/Stabilizer.lean:139:    smul_comm, lineStab_fix_of_span v A hA, smul_comm, lineStab_fix_of_span v B hB, add_comm]
+/paperlib/.lake/packages/mathlib/Mathlib/LinearAlgebra/Projectivization/PSL/Stabilizer.lean-140-
+/paperlib/.lake/packages/mathlib/Mathlib/LinearAlgebra/Projectivization/PSL/Stabilizer.lean-141-lemma Matrix.SpecialLinearGroup.lineStab_isMulCommutative_of_span
+/paperlib/.lake/packages/mathlib/Mathlib/LinearAlgebra/Projectivization/PSL/Stabilizer.lean-142-    (v : ι → F) : IsMulCommutative (lineStab (Submodule.span F {v})) :=
+/paperlib/.lake/packages/mathlib/Mathlib/LinearAlgebra/Projectivization/PSL/Stabilizer.lean-143-  ⟨⟨fun ⟨A, hA⟩ ⟨B, hB⟩ ↦ by simpa using lineStab_isMulCommutative_of_span' v A B hA hB⟩⟩

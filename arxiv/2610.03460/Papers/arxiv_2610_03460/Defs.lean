@@ -11,48 +11,45 @@ module
 -/
 
 public import PaperLib.InformationTheory.Coding.Gabidulin
-public import PaperLib.LinearAlgebra.FiniteDimensional.SubspaceCount
+import PaperLib.LinearAlgebra.FiniteDimensional.SubspaceCount
 
 /-!
 # Preliminaries: Matrix Rank-Metric Codes, Add-and-Remove Codes, and Subcode Distances
 
-This module formalizes Section 2 (`\label{sec:preliminaries}`) of
+This module formalizes Section 2 of
 *"Code distances of matrix rank-metric codes under Add-and-Remove transformations"*
 (`arXiv:2610.03460v1`) by Gianira N. Alfarano, Rakhi Pratihar, and Adrien Vinçotte.
 
 ## Main Definitions and Results
 
-* `Papers.«arxiv-2610.03460».rankWeight`: matrix rank weight $\mathrm{wt}_{\mathrm{rk}}(X) =
+* `Papers.arxiv_2610_03460.rankWeight`: matrix rank weight $\mathrm{wt}_{\mathrm{rk}}(X) =
   \mathrm{rk}(X)$.
 * `finrank_delsarteDual_eq`: Delsarte dual dimension identity
   $\dim_{\mathbb{F}_q}(\mathcal{C}^\perp) = mn - \dim_{\mathbb{F}_q}(\mathcal{C})$.
-* `Papers.«arxiv-2610.03460».psiExpansion`, `rank_psiExpansion`: the piecewise $\gamma$-expansion
-  isometry $\Psi_\gamma : \mathbb{F}_{q^\mu}^\nu \to \mathbb{F}_q^{m \times n}$
-  (`\eqref{eq:expansion}`).
-* `Papers.«arxiv-2610.03460».gabidulinSubcodeChain_mono`, `finrank_gabidulinSubcode`,
+* `Papers.arxiv_2610_03460.psiExpansion`, `rank_psiExpansion`: the piecewise $\gamma$-expansion
+  isometry $\Psi_\gamma : \mathbb{F}_{q^\mu}^\nu \to \mathbb{F}_q^{m \times n}$ (Eq. (3)).
+* `Papers.arxiv_2610_03460.gabidulinSubcodeChain_mono`, `finrank_gabidulinSubcode`,
   `minRankDist_gabidulinSubcode`: the nested chain of matrix Gabidulin subcodes
   $\mathcal{C}_1 \subseteq \cdots \subseteq \mathcal{C}_\kappa = \mathcal{C}$ with
-  $\dim_{\mathbb{F}_q}(\mathcal{C}_a) = m a$ and $d(\mathcal{C}_a) = n - a + 1$
-  (`\eqref{eq:gab-subcode}`).
-* `Papers.«arxiv-2610.03460».AddRemoveDecomposition`, `InAddRemove`: Definition 2
+  $\dim_{\mathbb{F}_q}(\mathcal{C}_a) = m a$ and $d(\mathcal{C}_a) = n - a + 1$ (Eq. (4)).
+* `Papers.arxiv_2610_03460.AddRemoveDecomposition`, `InAddRemove`: Definition 2
   ($\mathcal{D} = \mathcal{C}_s \oplus \mathcal{A} \in
   \mathrm{AddRemove}(\mathcal{C}, \ell_a, \ell_s)$), common subcode characterization
   $\mathcal{C} \cap \mathcal{D} = \mathcal{C}_s$ (`AddRemoveDecomposition.inf_eq_Cs`), and the
   converse codimension characterization (`inAddRemove_iff`, `inAddRemove_of_any_pair`).
-* `Papers.«arxiv-2610.03460».rankDistSubspace`, `subspaceRankDelta`, `subspaceRankDeltaNat`:
+* `Papers.arxiv_2610_03460.rankDistSubspace`, `subspaceRankDelta`, `subspaceRankDeltaNat`:
   point-to-subspace rank distance $d_{\mathrm{rk}}(X, \mathcal{U})$ and subspace-to-subspace
   minimum rank distance $\Delta(\mathcal{A}, \mathcal{U})$, together with the direct-sum
   characterization $\Delta(\mathcal{A}, \mathcal{U}) =
   \min\{\mathrm{rk}(Z) : Z \in (\mathcal{A} \oplus \mathcal{U}) \setminus \mathcal{U}\}$
   (`subspaceRankDeltaNat_eq_sInf_sup_diff`).
-* `Papers.«arxiv-2610.03460».subcodeDist`: Definition 3 (the $i$-th subcode distance
+* `Papers.arxiv_2610_03460.subcodeDist`: Definition 3 (the $i$-th subcode distance
   $\alpha_i(\mathcal{C})$), attainment, monotonicity (`subcodeDist_anti_index`,
-  `subcodeDist_mono_subcode`), Singleton bound (`subcodeDist_le_singleton_bound`,
-  `\eqref{eq:alpha-sing}`), and Proposition 4 (`subcodeDist_matrixGabidulinCode`,
-  `\label{prop:gab-alpha}`, `\eqref{eq:gab-alpha}`).
+  `subcodeDist_mono_subcode`), Singleton bound (`subcodeDist_le_singleton_bound`, Eq. (5)),
+  and Proposition 4 (`subcodeDist_matrixGabidulinCode`, Eq. (6)).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_03460
 
@@ -66,19 +63,20 @@ variable {m n F : Type*} [Fintype n] [Field F]
 
 /-- The matrix rank weight $\mathrm{wt}_{\mathrm{rk}}(X) := \mathrm{rk}(X)$ of a matrix
 $X \in \mathbb{F}_q^{m \times n}$ (Section 2.1). -/
+@[nolint defsWithUnderscore]
 noncomputable def rankWeight (X : Matrix m n F) : ℕ :=
   X.rank
 
 @[simp, grind =]
-theorem rankWeight_def (X : Matrix m n F) : rankWeight X = X.rank := rfl
+theorem rankWeight_def (X : Matrix m n F) : rankWeight X = X.rank := by rfl
 
 @[grind =]
 theorem rankDist_eq_rankWeight_sub (X Y : Matrix m n F) :
-    rankDist X Y = rankWeight (X - Y) := rfl
+    rankDist X Y = rankWeight (X - Y) := by rfl
 
 variable [Fintype m]
 
-/-- Equation `\eqref{eq:singleton-cardinality}`: for any nonzero linear matrix code
+/-- Eq. (1): for any nonzero linear matrix code
 $\mathcal{C} \le \mathbb{F}_q^{m \times n}$ of dimension $k$ and minimum rank distance $d$,
 $k \le \max\{m, n\}(\min\{m, n\} - d + 1)$. -/
 theorem singletonCardinalityBound {C : Submodule F (Matrix m n F)} (hC : C ≠ ⊥) :
@@ -87,7 +85,7 @@ theorem singletonCardinalityBound {C : Submodule F (Matrix m n F)} (hC : C ≠ �
         (min (Fintype.card m) (Fintype.card n) - minRankDist (C : Set (Matrix m n F)) + 1) :=
   finrank_le_singleton_bound hC
 
-/-- Equation `\eqref{eq:singleton-distance}`: for any nonzero linear matrix code
+/-- Eq. (2): for any nonzero linear matrix code
 $\mathcal{C} \le \mathbb{F}_q^{m \times n}$,
 $d(\mathcal{C}) \le \min\{m, n\} - \lceil \dim(\mathcal{C}) / \max\{m, n\} \rceil + 1$. -/
 theorem singletonDistanceBound {C : Submodule F (Matrix m n F)} (hC : C ≠ ⊥) :
@@ -121,16 +119,18 @@ variable {F E : Type*} [Field F] [Field E] [Algebra F E]
 variable (F) in
 /-- The vector rank distance $d_{\mathrm{rk}}(x, y) := \mathrm{wt}_{\mathrm{rk}}(x - y)$ on
 $E^\nu$ (Section 2.2). -/
+@[nolint defsWithUnderscore]
 noncomputable def vectorRankDist {ν : Type*} (x y : ν → E) : ℕ :=
   vectorRankWeight F (x - y)
 
 @[simp, grind =]
 theorem vectorRankDist_def {ν : Type*} (x y : ν → E) :
-    vectorRankDist F x y = vectorRankWeight F (x - y) := rfl
+    vectorRankDist F x y = vectorRankWeight F (x - y) := by rfl
 
-/-- Equation `\eqref{eq:expansion}`: the piecewise $\gamma$-expansion map
+/-- Eq. (3): the piecewise $\gamma$-expansion map
 $\Psi_\gamma : E^{\min(m, n)} \to \mathrm{Matrix}(\mathrm{Fin}\, m, \mathrm{Fin}\, n, F)$,
 returning $M_\gamma(x)$ when $m \ge n$ and $M_\gamma(x)^{\mathsf T}$ when $m < n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def psiExpansion {m n : ℕ}
     (γ : Module.Basis (Fin (max m n)) F E) (x : Fin (min m n) → E) :
     Matrix (Fin m) (Fin n) F :=
@@ -143,7 +143,7 @@ noncomputable def psiExpansion {m n : ℕ}
       (finCongr (Nat.min_eq_left (le_of_not_ge h)).symm)
       (finCongr (Nat.max_eq_right (le_of_not_ge h)).symm)
 
-/-- Section 2.2: the piecewise $\gamma$-expansion map `\eqref{eq:expansion}` is a rank-metric
+/-- Section 2.2: the piecewise $\gamma$-expansion map (Eq. (3)) is a rank-metric
 isometry: $\mathrm{rk}(\Psi_\gamma(x)) = \mathrm{wt}_{\mathrm{rk}}(x)$ for both
 $m \ge n$ and $m < n$. -/
 theorem rank_psiExpansion {m n : ℕ}
@@ -154,9 +154,10 @@ theorem rank_psiExpansion {m n : ℕ}
   · rw [(basisCoordMatrix γ x).rank_submatrix _ _, rank_basisCoordMatrix]
   · rw [(basisCoordMatrix γ x)ᵀ.rank_submatrix _ _, rank_transpose_basisCoordMatrix]
 
-/-- Section 2.2: the piecewise $\gamma$-expansion map `\eqref{eq:expansion}` as an
+/-- Section 2.2: the piecewise $\gamma$-expansion map (Eq. (3)) as an
 $\mathbb{F}_q$-linear equivalence
 $E^{\min(m, n)} \simeq_{\mathbb{F}_q} \mathbb{F}_q^{m \times n}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def psiExpansionLinearEquiv {m n : ℕ}
     (γ : Module.Basis (Fin (max m n)) F E) :
     (Fin (min m n) → E) ≃ₗ[F] Matrix (Fin m) (Fin n) F where
@@ -206,7 +207,7 @@ noncomputable def psiExpansionLinearEquiv {m n : ℕ}
 @[simp, grind =]
 theorem psiExpansionLinearEquiv_apply {m n : ℕ}
     (γ : Module.Basis (Fin (max m n)) F E) (x : Fin (min m n) → E) :
-    psiExpansionLinearEquiv γ x = psiExpansion γ x := rfl
+    psiExpansionLinearEquiv γ x = psiExpansion γ x := by rfl
 
 /-- Section 2.2: an $E$-linear code $\mathcal{C} \le E^{\min(m, n)}$ of $E$-dimension $\kappa$
 expands under $\Psi_\gamma$ to an $F$-linear matrix code of $F$-dimension
@@ -266,7 +267,7 @@ theorem finrank_gabidulinSubcode (γ : Module.Basis m F E) {g : n → E}
     Module.finrank F (matrixGabidulinCode γ g a) = Fintype.card m * a :=
   finrank_matrixGabidulinCode γ hg han
 
-/-- Equation `\eqref{eq:gab-subcode}`: for $1 \le a \le \kappa \le |n|$, the $a$-th Gabidulin
+/-- Eq. (4): for $1 \le a \le \kappa \le |n|$, the $a$-th Gabidulin
 subcode $\mathcal{C}_a = \Psi_\gamma(\mathrm{Gab}(g, a))$ has minimum rank distance
 $d(\mathcal{C}_a) = |n| - a + 1$. -/
 theorem minRankDist_gabidulinSubcode (γ : Module.Basis m F E) {g : n → E}
@@ -304,9 +305,12 @@ structure AddRemoveDecomposition (C D : Submodule F (Matrix m n F)) (la ls : ℕ
   /-- $\mathcal{D} = \mathcal{C}_s \oplus \mathcal{A}$. -/
   sup_eq_D : Cs ⊔ A = D
 
+attribute [nolint defsWithUnderscore] AddRemoveDecomposition.Cs AddRemoveDecomposition.A
+
 /-- **Definition 2 ($\mathcal{D} \in \mathrm{AddRemove}(\mathcal{C}, \ell_a, \ell_s)$)**:
 $\mathcal{D}$ is obtained from $\mathcal{C}$ by removing a codimension-$\ell_s$ subcode and adding a
 dimension-$\ell_a$ subspace disjoint from $\mathcal{C}$. -/
+@[expose, nolint defsWithUnderscore]
 def InAddRemove (C : Submodule F (Matrix m n F)) (la ls : ℕ)
     (D : Submodule F (Matrix m n F)) : Prop :=
   Nonempty (AddRemoveDecomposition C D la ls)
@@ -397,6 +401,7 @@ $\mathcal{C}, \mathcal{D} \le \mathbb{F}_q^{m \times n}$, taking $\mathcal{C}_s 
 \mathcal{D}$ and a complement $\mathcal{A}$ of $\mathcal{C}_s$ in $\mathcal{D}$ yields an
 `AddRemoveDecomposition` whenever $\ell_s$ and $\ell_a$ are the codimensions of
 $\mathcal{C} \cap \mathcal{D}$ in $\mathcal{C}$ and $\mathcal{D}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def addRemoveDecompositionOfCodim {C D : Submodule F (Matrix m n F)} {la ls : ℕ}
     (hls : Module.finrank F (C ⊓ D : Submodule F (Matrix m n F)) + ls = Module.finrank F C)
     (hla : Module.finrank F (C ⊓ D : Submodule F (Matrix m n F)) + la = Module.finrank F D) :
@@ -478,11 +483,12 @@ variable {m n F : Type*} [Fintype n] [Field F]
 
 /-- Section 2.3: point-to-subspace rank distance
 $d_{\mathrm{rk}}(X, \mathcal{U}) := \min_{U \in \mathcal{U}} \mathrm{rk}(X - U)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def rankDistSubspace (X : Matrix m n F) (U : Submodule F (Matrix m n F)) : ℕ :=
   sInf {d : ℕ | ∃ Y ∈ U, (X - Y).rank = d}
 
 theorem rankDistSubspace_def (X : Matrix m n F) (U : Submodule F (Matrix m n F)) :
-    rankDistSubspace X U = sInf {d : ℕ | ∃ Y ∈ U, (X - Y).rank = d} := rfl
+    rankDistSubspace X U = sInf {d : ℕ | ∃ Y ∈ U, (X - Y).rank = d} := by rfl
 
 /-- For every $Y \in \mathcal{U}$,
 $d_{\mathrm{rk}}(X, \mathcal{U}) \le \mathrm{rk}(X - Y)$. -/
@@ -522,16 +528,19 @@ theorem rankDistSubspace_add_mem (X : Matrix m n F) {U : Submodule F (Matrix m n
 /-- Section 2.3: the `ℕ`-valued subspace-to-subspace minimum rank distance
 $\Delta_{\mathbb{N}}(\mathcal{A}, \mathcal{U}) :=
 \min_{0 \ne X \in \mathcal{A}} d_{\mathrm{rk}}(X, \mathcal{U})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def subspaceRankDeltaNat (A U : Submodule F (Matrix m n F)) : ℕ :=
   sInf {d : ℕ | ∃ X ∈ A, X ≠ 0 ∧ rankDistSubspace X U = d}
 
 theorem subspaceRankDeltaNat_def (A U : Submodule F (Matrix m n F)) :
-    subspaceRankDeltaNat A U = sInf {d : ℕ | ∃ X ∈ A, X ≠ 0 ∧ rankDistSubspace X U = d} := rfl
+    subspaceRankDeltaNat A U = sInf {d : ℕ | ∃ X ∈ A, X ≠ 0 ∧ rankDistSubspace X U = d} := by
+  rfl
 
 /-- Section 2.3: the `WithTop ℕ`-valued subspace-to-subspace rank distance
 $\Delta(\mathcal{A}, \mathcal{U})$, equal to
 $\min_{0 \ne X \in \mathcal{A}} d_{\mathrm{rk}}(X, \mathcal{U})$ when $\mathcal{A} \ne \{0\}$ and
 $+\infty$ (`⊤`) when $\mathcal{A} = \{0\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def subspaceRankDelta (A U : Submodule F (Matrix m n F)) : WithTop ℕ :=
   if A = ⊥ then ⊤ else ↑(subspaceRankDeltaNat A U)
 
@@ -672,7 +681,7 @@ theorem subspaceRankDelta_eq_sInf_sup_diff {A U : Submodule F (Matrix m n F)}
 
 end SubspaceRankDistance
 
-/-! ### Section 2.4: Subcode Distances and Proposition 4 (`\label{prop:gab-alpha}`) -/
+/-! ### Section 2.4: Subcode Distances and Proposition 4 -/
 
 section SubcodeDistances
 
@@ -682,12 +691,14 @@ variable {m n F : Type*} [Fintype n] [Field F]
 $\mathcal{C} \le \mathbb{F}_q^{m \times n}$ and $i \in \mathbb{N}$, the $i$-th subcode distance is
 $\alpha_i(\mathcal{C}) := \max\{d(\mathcal{E}) : \mathcal{E} \le \mathcal{C},\
 \dim_{\mathbb{F}_q}(\mathcal{E}) = i\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def subcodeDist (C : Submodule F (Matrix m n F)) (i : ℕ) : ℕ :=
   sSup {d : ℕ | ∃ E ≤ C, Module.finrank F E = i ∧ minRankDist (E : Set (Matrix m n F)) = d}
 
 theorem subcodeDist_def (C : Submodule F (Matrix m n F)) (i : ℕ) :
     subcodeDist C i =
-      sSup {d : ℕ | ∃ E ≤ C, Module.finrank F E = i ∧ minRankDist (E : Set (Matrix m n F)) = d} :=
+      sSup {d : ℕ | ∃ E ≤ C, Module.finrank F E = i ∧
+        minRankDist (E : Set (Matrix m n F)) = d} := by
   rfl
 
 /-- Every $i$-dimensional subcode $\mathcal{E} \le \mathcal{C}$ has minimum rank distance at most
@@ -720,13 +731,9 @@ theorem minRankDist_le_subcodeDist_of_finrank_eq {C E : Submodule F (Matrix m n 
 $\alpha_i(\mathcal{C}_1) \le \alpha_i(\mathcal{C}_2)$. -/
 theorem subcodeDist_mono_subcode {C₁ C₂ : Submodule F (Matrix m n F)} (hle : C₁ ≤ C₂) (i : ℕ) :
     subcodeDist C₁ i ≤ subcodeDist C₂ i := by
-  by_cases hne : {d : ℕ | ∃ E ≤ C₁, Module.finrank F E = i ∧
-      minRankDist (E : Set (Matrix m n F)) = d}.Nonempty
-  · refine csSup_le_csSup (bddAbove_subcodeDist_set C₂ i) hne ?_
-    rintro d ⟨E, hE, hdim, rfl⟩
-    exact ⟨E, hE.trans hle, hdim, rfl⟩
-  · rw [subcodeDist_def, Set.not_nonempty_iff_eq_empty.mp hne, csSup_empty]
-    exact Nat.zero_le _
+  refine csSup_le' ?_
+  rintro d ⟨E, hE, hdim, rfl⟩
+  exact le_csSup (bddAbove_subcodeDist_set C₂ i) ⟨E, hE.trans hle, hdim, rfl⟩
 
 variable [Finite m]
 
@@ -785,14 +792,14 @@ subcode cannot decrease the minimum rank distance. -/
 theorem subcodeDist_anti_index {C : Submodule F (Matrix m n F)} {i j : ℕ}
     (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤ Module.finrank F C) :
     subcodeDist C j ≤ subcodeDist C i := by
-  obtain ⟨E, hEC, hdimE, hdE⟩ := exists_subcode_finrank_eq_and_minRankDist_eq_subcodeDist hj
+  obtain ⟨E, hEC, hdimE, hrkE⟩ := exists_subcode_finrank_eq_and_minRankDist_eq_subcodeDist hj
   obtain ⟨W, hWE, hdimW⟩ := Submodule.exists_le_and_finrank_eq E (hdimE ▸ hij)
   have hW_ne : W ≠ ⊥ := by
     intro hbot
     rw [hbot, finrank_bot] at hdimW
     omega
   calc subcodeDist C j
-    _ = minRankDist (E : Set (Matrix m n F)) := hdE.symm
+    _ = minRankDist (E : Set (Matrix m n F)) := hrkE.symm
     _ ≤ minRankDist (W : Set (Matrix m n F)) := minRankDist_anti hW_ne hWE
     _ ≤ subcodeDist C i := minRankDist_le_subcodeDist_of_finrank_eq (hWE.trans hEC) hdimW
 
@@ -802,7 +809,7 @@ section SubcodeSingletonAndGabidulin
 
 variable {m n F : Type*} [Fintype m] [Fintype n] [Field F]
 
-/-- Equation `\eqref{eq:alpha-sing}`: applying the Singleton bound `\eqref{eq:singleton-distance}`
+/-- Eq. (5): applying the Singleton bound (Eq. (2))
 to each $i$-dimensional subcode gives, for $1 \le i \le \dim_{\mathbb{F}_q}(\mathcal{C})$,
 $\alpha_i(\mathcal{C}) \le \min\{m, n\} - \lceil i / \max\{m, n\} \rceil + 1$. -/
 theorem subcodeDist_le_singleton_bound {C : Submodule F (Matrix m n F)} {i : ℕ}
@@ -821,7 +828,7 @@ theorem subcodeDist_le_singleton_bound {C : Submodule F (Matrix m n F)} {i : ℕ
 
 variable [Fintype F] {E : Type*} [Field E] [Algebra F E]
 
-/-- **Proposition 4 (`\label{prop:gab-alpha}`, `\eqref{eq:gab-alpha}`)**: let $m \ge n$ and
+/-- **Proposition 4, Eq. (6)**: let $m \ge n$ and
 $\mathcal{C} = \Psi_\gamma(\mathrm{Gab}(g, \kappa)) \le \mathbb{F}_q^{m \times n}$. Then for
 every $1 \le i \le m \kappa$,
 $$\alpha_i(\mathcal{C}) = n - \left\lceil \frac{i}{m} \right\rceil + 1.$$ -/

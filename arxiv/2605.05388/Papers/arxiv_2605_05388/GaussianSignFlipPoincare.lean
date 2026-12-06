@@ -79,7 +79,7 @@ Formalizes the sign-flipping Gaussian Poincaré inequality (lines 90--102 of
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05388
 
@@ -91,6 +91,7 @@ open scoped BigOperators NNReal ENNReal
 section SignFlipExchangeable
 
 /-- The two-point sign-flipping measure on `ℝ` assigning mass `p` to `1` and `1 - p` to `-1`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def signFlipMeasure (p : ℝ) : Measure ℝ :=
   ENNReal.ofReal p • Measure.dirac 1 + ENNReal.ofReal (1 - p) • Measure.dirac (-1)
 

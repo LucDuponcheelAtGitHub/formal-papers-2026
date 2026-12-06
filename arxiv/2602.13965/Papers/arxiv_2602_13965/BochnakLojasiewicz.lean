@@ -57,7 +57,7 @@ and polynomial boundedness of semialgebraic sets
 ## Source correspondence
 
 - `TaylorPolynomial.tex` (arXiv:2602.13965, Section 3, proof of
-  the main equivalence theorem `\label{DL1}`, lines 287–290, citing Bochnak & Łojasiewicz 1971).
+  Theorem 3.2, lines 287–290, citing Bochnak & Łojasiewicz 1971).
 
 ## Formalization Notes
 

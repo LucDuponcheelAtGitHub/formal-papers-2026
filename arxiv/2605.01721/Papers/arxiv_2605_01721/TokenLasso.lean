@@ -47,7 +47,7 @@ private lemma dEmpty_getD_false {d : List Bool} (hd : (d.all fun b => !b) = true
 
 /-- Along any infinite `tokStepOk`-valid sequence with infinitely many debt-empty states,
 `tokEval` agrees identically with `LTLFormula.Sat` for every subformula `θ` at offset `off`. -/
-private lemma tokEval_eq_true_iff_sat
+lemma tokEval_eq_true_iff_sat
     (L : ℕ → List ℕ) (x u d : ℕ → List Bool)
     (hinf : ∀ n, ∃ k ≥ n, ((d k).all fun b => !b) = true)
     (θ : LTLFormula ℕ) (off : ℕ)
@@ -225,7 +225,8 @@ private lemma tokEval_eq_true_iff_sat
         rw [show off + θ₂.tokens.length + θ₁.tokens.length = r from rfl, hunfold i, h1, h2]
         simp
 
-private lemma list_of_reflTransGen {α : Type*} {R : α → α → Prop} {a b : α}
+/-- Extract a concrete state list witnessing `Relation.ReflTransGen R a b`. -/
+lemma list_of_reflTransGen {α : Type*} {R : α → α → Prop} {a b : α}
     (h : Relation.ReflTransGen R a b) :
     ∃ l : List α, l.length ≥ 1 ∧ l.head? = some a ∧ l.getLast? = some b ∧
       ∀ (i : ℕ) (hi : i + 1 < l.length), R l[i] l[i + 1] := by
@@ -257,7 +258,8 @@ private lemma list_of_reflTransGen {α : Type*} {R : α → α → Prop} {a b : 
         rw [hlc]
         exact hcd
 
-private lemma cycle_of_transGen {α : Type*} {R : α → α → Prop} {c : α}
+/-- Extract a non-empty cyclic state list witnessing `Relation.TransGen R c c`. -/
+lemma cycle_of_transGen {α : Type*} {R : α → α → Prop} {c : α}
     (h : Relation.TransGen R c c) :
     ∃ cyc : List α, cyc.length ≥ 1 ∧ cyc.head? = some c ∧
       ∀ (i : ℕ) (hi : i < cyc.length),
@@ -293,7 +295,8 @@ private lemma cycle_of_transGen {α : Type*} {R : α → α → Prop} {c : α}
 
 section Completeness
 
-private noncomputable def mkXBits (w : ωSequence (Set ℕ)) (i : ℕ) : LTLFormula ℕ → List Bool
+/-- Semantic `X`-token bit vector for an infinite word `w` at position `i`. -/
+@[expose] noncomputable def mkXBits (w : ωSequence (Set ℕ)) (i : ℕ) : LTLFormula ℕ → List Bool
   | .top => [false]
   | .atom _ => [false]
   | .neg θ₁ => mkXBits w i θ₁ ++ [false]
@@ -302,7 +305,8 @@ private noncomputable def mkXBits (w : ωSequence (Set ℕ)) (i : ℕ) : LTLForm
     mkXBits w i θ₁ ++ [@decide (LTLFormula.Sat w i (.next θ₁)) (Classical.propDecidable _)]
   | .until θ₁ θ₂ => mkXBits w i θ₂ ++ mkXBits w i θ₁ ++ [false]
 
-private noncomputable def mkUBits (w : ωSequence (Set ℕ)) (i : ℕ) : LTLFormula ℕ → List Bool
+/-- Semantic `U`-token bit vector for an infinite word `w` at position `i`. -/
+@[expose] noncomputable def mkUBits (w : ωSequence (Set ℕ)) (i : ℕ) : LTLFormula ℕ → List Bool
   | .top => [false]
   | .atom _ => [false]
   | .neg θ₁ => mkUBits w i θ₁ ++ [false]
@@ -312,7 +316,8 @@ private noncomputable def mkUBits (w : ωSequence (Set ℕ)) (i : ℕ) : LTLForm
     mkUBits w i θ₂ ++ mkUBits w i θ₁ ++
       [@decide (LTLFormula.Sat w i (.until θ₁ θ₂)) (Classical.propDecidable _)]
 
-private noncomputable def mkDBitsStep (w : ωSequence (Set ℕ)) (i : ℕ)
+/-- One-step semantic Miyano–Hayashi breakpoint debt bit vector update. -/
+@[expose] noncomputable def mkDBitsStep (w : ωSequence (Set ℕ)) (i : ℕ)
     (dPrev : List Bool) (dEmpty : Bool) : LTLFormula ℕ → ℕ → List Bool
   | .top, _ => [false]
   | .atom _, _ => [false]
@@ -328,17 +333,20 @@ private noncomputable def mkDBitsStep (w : ωSequence (Set ℕ)) (i : ℕ)
       [if dEmpty then @decide (LTLFormula.Sat w (i + 1) (.until θ₁ θ₂)) (Classical.propDecidable _)
        else (dPrev.getD r false && !@decide (LTLFormula.Sat w i θ₂) (Classical.propDecidable _))]
 
-private noncomputable def mkDBitsSeq (w : ωSequence (Set ℕ)) (φ : LTLFormula ℕ) : ℕ → List Bool
+/-- Sequence of semantic Miyano–Hayashi breakpoint debt bit vectors along `w`. -/
+@[expose] noncomputable def mkDBitsSeq (w : ωSequence (Set ℕ)) (φ : LTLFormula ℕ) : ℕ → List Bool
   | 0 => List.replicate φ.tokens.length false
   | i + 1 =>
     let dPrev := mkDBitsSeq w φ i
     mkDBitsStep w i dPrev (dPrev.all fun b => !b) φ 0
 
-private lemma length_mkXBits (w : ωSequence (Set ℕ)) (i : ℕ) (θ : LTLFormula ℕ) :
+/-- Length of `mkXBits` equals token length. -/
+lemma length_mkXBits (w : ωSequence (Set ℕ)) (i : ℕ) (θ : LTLFormula ℕ) :
     (mkXBits w i θ).length = θ.tokens.length := by
   induction θ <;> simp [mkXBits, *] <;> omega
 
-private lemma length_mkUBits (w : ωSequence (Set ℕ)) (i : ℕ) (θ : LTLFormula ℕ) :
+/-- Length of `mkUBits` equals token length. -/
+lemma length_mkUBits (w : ωSequence (Set ℕ)) (i : ℕ) (θ : LTLFormula ℕ) :
     (mkUBits w i θ).length = θ.tokens.length := by
   induction θ <;> simp [mkUBits, *] <;> omega
 
@@ -347,7 +355,8 @@ private lemma length_mkDBitsStep (w : ωSequence (Set ℕ)) (i : ℕ)
     (mkDBitsStep w i dPrev dEmpty θ off).length = θ.tokens.length := by
   induction θ generalizing off <;> simp [mkDBitsStep, *] <;> omega
 
-private lemma length_mkDBitsSeq (w : ωSequence (Set ℕ)) (φ : LTLFormula ℕ) (i : ℕ) :
+/-- Length of `mkDBitsSeq` equals token length. -/
+lemma length_mkDBitsSeq (w : ωSequence (Set ℕ)) (φ : LTLFormula ℕ) (i : ℕ) :
     (mkDBitsSeq w φ i).length = φ.tokens.length := by
   cases i with
   | zero => simp [mkDBitsSeq]
@@ -365,7 +374,8 @@ private lemma getD_append_right_zero {α : Type*} (pre : List α) (a : α) (post
   simp only [Nat.add_zero, List.getD_cons_zero] at h
   exact h
 
-private lemma tokEval_mkBits
+/-- Semantic `tokEval` agrees with `LTLFormula.Sat` on `mkXBits`/`mkUBits`. -/
+lemma tokEval_mkBits
     (w : ωSequence (Set ℕ)) (L : List ℕ) (i : ℕ)
     (hL : ∀ p, L.contains p = true ↔ p ∈ w i)
     (θ : LTLFormula ℕ) (preX postX preU postU : List Bool)
@@ -412,7 +422,8 @@ private lemma tokEval_mkBits
       simp [length_mkUBits, hpreX, Nat.add_assoc]
     rw [← hlen, ← List.append_assoc, ← List.append_assoc, getD_append_right_zero]
 
-private lemma tokCanonOk_mkBits (w : ωSequence (Set ℕ)) (i : ℕ) (θ : LTLFormula ℕ)
+/-- Semantic `mkXBits`/`mkUBits` satisfies `tokCanonOk`. -/
+lemma tokCanonOk_mkBits (w : ωSequence (Set ℕ)) (i : ℕ) (θ : LTLFormula ℕ)
     (preX postX preU postU : List Bool) (hpreX : preX.length = preU.length) :
     tokCanonOk (preX ++ mkXBits w i θ ++ postX) (preU ++ mkUBits w i θ ++ postU) θ preX.length =
       true := by
@@ -501,7 +512,8 @@ private lemma tokCanonOk_mkBits (w : ωSequence (Set ℕ)) (i : ℕ) (θ : LTLFo
     rw [hx]
     rfl
 
-private def DebtValid (w : ωSequence (Set ℕ)) (i : ℕ) (d : List Bool) : LTLFormula ℕ → ℕ → Prop
+/-- Breakpoint debt invariant for `mkDBitsSeq`. -/
+def DebtValid (w : ωSequence (Set ℕ)) (i : ℕ) (d : List Bool) : LTLFormula ℕ → ℕ → Prop
   | .top, off => d.getD off false = false
   | .atom _, off => d.getD off false = false
   | .neg θ₁, off => DebtValid w i d θ₁ off ∧ d.getD (off + θ₁.tokens.length) false = false
@@ -607,7 +619,8 @@ private lemma debtValid_mkDBitsStep (w : ωSequence (Set ℕ)) (i : ℕ)
     · simp only [hdE, ite_true, decide_eq_true_eq] at hb
       exact hb
 
-private lemma debtValid_mkDBitsSeq (w : ωSequence (Set ℕ)) (φ : LTLFormula ℕ) (i : ℕ) :
+/-- `mkDBitsSeq` satisfies `DebtValid` at every step `i`. -/
+lemma debtValid_mkDBitsSeq (w : ωSequence (Set ℕ)) (φ : LTLFormula ℕ) (i : ℕ) :
     DebtValid w i (mkDBitsSeq w φ i) φ 0 := by
   induction i with
   | zero => exact debtValid_replicate_false w 0 φ.tokens.length φ 0
@@ -615,7 +628,8 @@ private lemma debtValid_mkDBitsSeq (w : ωSequence (Set ℕ)) (φ : LTLFormula �
     simpa [mkDBitsSeq] using
       debtValid_mkDBitsStep w i (mkDBitsSeq w φ i) ((mkDBitsSeq w φ i).all fun b => !b) φ [] [] ih
 
-private lemma tokStepOk_mkBits
+/-- Semantic `mkXBits`/`mkUBits`/`mkDBitsStep` satisfies `tokStepOk`. -/
+lemma tokStepOk_mkBits
     (w : ωSequence (Set ℕ)) (L L' : List ℕ) (i : ℕ)
     (hL : ∀ p, L.contains p = true ↔ p ∈ w i)
     (hL' : ∀ p, L'.contains p = true ↔ p ∈ w (i + 1))
@@ -961,7 +975,8 @@ private lemma exists_slice_debt_cleared (w : ωSequence (Set ℕ)) (φ : LTLForm
         subst heq
         simpa [r, Nat.add_assoc] using hclrR k (le_trans (le_max_right _ _) hk) hno
 
-private lemma mkDBitsSeq_inf_empty (w : ωSequence (Set ℕ)) (φ : LTLFormula ℕ) :
+/-- The semantic debt vector `mkDBitsSeq` empties infinitely often along any word `w`. -/
+lemma mkDBitsSeq_inf_empty (w : ωSequence (Set ℕ)) (φ : LTLFormula ℕ) :
     ∀ n, ∃ k ≥ n, ((mkDBitsSeq w φ k).all fun b => !b) = true := by
   intro n
   have hslice : ∀ i, ∃ pre post : List Bool, pre.length = 0 ∧

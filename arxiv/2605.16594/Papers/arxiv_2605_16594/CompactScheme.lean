@@ -12,7 +12,9 @@ public import PaperLib.NumericalAnalysis.CaputoDifference.L1Scheme
 public import PaperLib.NumericalAnalysis.CaputoDifference.L2Scheme
 public import PaperLib.NumericalAnalysis.CaputoDifference.NumerovCompact
 
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.Calculus.TangentCone.Prod
 import Mathlib.Data.Fin.VecNotation
 
 /-!
@@ -24,11 +26,11 @@ discretization infrastructure in
 `PaperLib.NumericalAnalysis.CaputoDifference.{L1Scheme, L2Scheme, NumerovCompact}`:
 
 1. **Multi-term TFMDWE operator (Section 1)**: the piecewise Caputo time derivative
-   `mixedCaputoTimeDeriv` for subdiffusive ($\alpha \le 1$) and superdiffusive ($1 < \alpha$)
-   orders, the Euclidean spatial Laplacian `euclideanLaplacian` on `EuclideanSpace ℝ (Fin d)`, the
-   residual `multiTermTFMDWEResidual`, the solution predicate `IsMultiTermTFMDWESolution`,
-   parameter-regime consistency, and exact specialization at $(s, d) = (2, 1)$ to the
-   one-dimensional two-term problem.
+   `mixedCaputoTimeDeriv` for subdiffusive ($\alpha < 1$), classical first-order ($\alpha = 1$),
+   superdiffusive ($1 < \alpha < 2$), and classical second-order ($\alpha = 2$) orders, the
+   Euclidean spatial Laplacian `euclideanLaplacian` on `EuclideanSpace ℝ (Fin d)`, the residual
+   `multiTermTFMDWEResidual`, the solution predicate `IsMultiTermTFMDWESolution`, parameter-regime
+   consistency, and exact specialization at $(s, d) = (2, 1)$ to the 1D two-term problem.
 2. **One-dimensional two-term IBVP (Section 2)**: the PDE residual `twoTermTFMDWE1DResidual`
    and full initial-boundary value problem predicate `IsTwoTermTFMDWE1DSolution`.
 3. **Temporal discretization decompositions (Section 2.1)**: paper-aligned statements of the
@@ -76,27 +78,28 @@ discretization infrastructure in
     `multiTermTFMDWEResidual`, `IsMultiTermTFMDWESolution`, `exists_mixedTFMDWEParameters`,
     `twoTerm_mixedOrder_regime`, `multiTermTFMDWEResidual_two_finOne`,
     `isMultiTermTFMDWESolution_two_finOne_iff`.
-  - Section 2 (`\label{problem-1}`–`\label{problem-3}`): `twoTermTFMDWE1DResidual`,
+  - Section 2 (Eqs. (1)–(3)): `twoTermTFMDWE1DResidual`,
     `IsTwoTermTFMDWE1DSolution`, `isTwoTermTFMDWE1DSolution_initialVelocity_eq_deriv`.
   - Section 2.1:
     `caputoL1Scheme_decomposition`, `caputoL2Scheme_decomposition`.
-  - Section 2.2 (`\label{eq-5}`–`\label{eq-9}`,
-    `\label{b9}`–`\label{b11}`): `twoTermSemiDiscreteResidual`, `twoTermSemiDiscrete_eq`,
+  - Section 2.2 (Eqs. (15)–(23)):
+    `twoTermSemiDiscreteResidual`, `twoTermSemiDiscrete_eq`,
     `twoTermCompactResidual`, `twoTermCompact_eq`, `twoTermCompactErrorConst`,
     `abs_twoTermCompactResidual_le_of_bounds`, `abs_twoTermCompactResidual_le`,
     `twoTermCompactEq`, `IsTwoTermCompactSolution`, `existsUnique_twoTermCompactStep`,
     `existsUnique_twoTermCompactSolution`.
-  - Remark 2.3 (`\label{b99}`–`\label{b111}`): `twoTermCompactEq_integerLimit_ge_two`,
+  - Remark 2.3 (Section 2 Eqs. (24)–(27)): `twoTermCompactEq_integerLimit_ge_two`,
     `twoTermCompactEq_integerLimit_one`, `isTwoTermCompactSolution_integerLimit_iff`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` (Section 4) for minor typographical index notation
-adjustments in `\eqref{eq-9}`, `\eqref{b9}`, and `\eqref{b112}` handled consistently here
+See `README.md#formalization-notes` for the sign correction `-(K₁ R₁ + K₂ R₂)` on the temporal
+truncation remainders in Section 2, Eqs. (16)–(17) and for minor typographical index notation
+adjustments in Section 2 Eqs. (20), (21), and (25) handled consistently here
 using $\varphi_0(t_n)$, $\varphi_1(t_n)$, $\phi_1(x_i)$, and time level $n = 1$.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory NumericalAnalysis Set
 open scoped ContDiff Topology
@@ -108,31 +111,61 @@ namespace Papers.arxiv_2605_16594
 section MultiTermTFMDWE
 
 /-- Multi-term Caputo time derivative anchored at $0$: uses `MeasureTheory.caputoDeriv` (order
-ceiling $1$) for subdiffusive orders $\alpha \le 1$, and `MeasureTheory.caputoDerivOrder 2`
-(order ceiling $2$) for superdiffusive orders $\alpha > 1$. -/
-noncomputable def mixedCaputoTimeDeriv (α : ℝ) (v : ℝ → ℝ) (t : ℝ) : ℝ :=
-  if α ≤ 1 then MeasureTheory.caputoDeriv α 0 v t
+ceiling $1$) for $\alpha < 1$, classical `deriv` at $\alpha = 1$, `iteratedDeriv 2` at
+$\alpha = 2$, and `MeasureTheory.caputoDerivOrder 2` for $1 < \alpha < 2$. -/
+@[expose] noncomputable def mixedCaputoTimeDeriv (α : ℝ) (v : ℝ → ℝ) (t : ℝ) : ℝ :=
+  if α < 1 then MeasureTheory.caputoDeriv α 0 v t
+  else if α = 1 then deriv v t
+  else if α = 2 then iteratedDeriv 2 v t
   else MeasureTheory.caputoDerivOrder 2 α 0 v t
 
-/-- Definitional unfolding of `NumericalAnalysis.mixedCaputoTimeDeriv`. -/
+/-- Definitional unfolding of `mixedCaputoTimeDeriv`. -/
 lemma mixedCaputoTimeDeriv_def (α : ℝ) (v : ℝ → ℝ) (t : ℝ) :
     mixedCaputoTimeDeriv α v t =
-      if α ≤ 1 then MeasureTheory.caputoDeriv α 0 v t
+      if α < 1 then MeasureTheory.caputoDeriv α 0 v t
+      else if α = 1 then deriv v t
+      else if α = 2 then iteratedDeriv 2 v t
       else MeasureTheory.caputoDerivOrder 2 α 0 v t := rfl
 
-/-- Evaluation of `mixedCaputoTimeDeriv` in the subdiffusive regime $\alpha \le 1$. -/
-@[simp, grind =] theorem mixedCaputoTimeDeriv_of_le_one {α : ℝ} (hα : α ≤ 1)
+/-- Evaluation of `mixedCaputoTimeDeriv` in the subdiffusive regime $\alpha < 1$. -/
+@[simp, grind =] theorem mixedCaputoTimeDeriv_of_lt_one {α : ℝ} (hα : α < 1)
     (v : ℝ → ℝ) (t : ℝ) :
     mixedCaputoTimeDeriv α v t = MeasureTheory.caputoDeriv α 0 v t := by
-  rw [mixedCaputoTimeDeriv_def, ite_eq_left_iff]
-  exact fun h ↦ absurd hα h
+  rw [mixedCaputoTimeDeriv_def, ite_eq_left hα]
 
-/-- Evaluation of `mixedCaputoTimeDeriv` in the superdiffusive regime $\alpha > 1$. -/
-@[simp, grind =] theorem mixedCaputoTimeDeriv_of_one_lt {α : ℝ} (hα : 1 < α)
+/-- Evaluation of `mixedCaputoTimeDeriv` at the integer order $\alpha = 1$ via `deriv`. -/
+@[simp, grind =] theorem mixedCaputoTimeDeriv_one (v : ℝ → ℝ) (t : ℝ) :
+    mixedCaputoTimeDeriv 1 v t = deriv v t := by
+  simp [mixedCaputoTimeDeriv_def]
+
+/-- Evaluation of `mixedCaputoTimeDeriv` in the closed subdiffusive regime $\alpha \le 1$. -/
+@[grind =] theorem mixedCaputoTimeDeriv_of_le_one {α : ℝ} (hα : α ≤ 1)
     (v : ℝ → ℝ) (t : ℝ) :
+    mixedCaputoTimeDeriv α v t =
+      if α = 1 then deriv v t else MeasureTheory.caputoDeriv α 0 v t := by
+  rcases eq_or_lt_of_le hα with rfl | hlt
+  · simp
+  · simp [hlt, hlt.ne]
+
+/-- Evaluation of `mixedCaputoTimeDeriv` in the superdiffusive regime $1 < \alpha < 2$. -/
+@[simp, grind =] theorem mixedCaputoTimeDeriv_of_one_lt_lt_two {α : ℝ} (hα1 : 1 < α)
+    (hα2 : α < 2) (v : ℝ → ℝ) (t : ℝ) :
     mixedCaputoTimeDeriv α v t = MeasureTheory.caputoDerivOrder 2 α 0 v t := by
-  rw [mixedCaputoTimeDeriv_def, ite_eq_right_iff]
-  exact fun h ↦ absurd h (not_le.mpr hα)
+  rw [mixedCaputoTimeDeriv_def, ite_eq_right (not_lt.mpr hα1.le), ite_eq_right hα1.ne',
+    ite_eq_right hα2.ne]
+
+/-- Evaluation of `mixedCaputoTimeDeriv` at the integer order $\alpha = 2$ via `iteratedDeriv 2`. -/
+@[simp, grind =] theorem mixedCaputoTimeDeriv_two (v : ℝ → ℝ) (t : ℝ) :
+    mixedCaputoTimeDeriv 2 v t = iteratedDeriv 2 v t := by
+  rw [mixedCaputoTimeDeriv_def, ite_eq_right (by norm_num), ite_eq_right (by norm_num),
+    ite_eq_left rfl]
+
+/-- Evaluation of `mixedCaputoTimeDeriv` in the superdiffusive regime $1 < \alpha$. -/
+@[grind =] theorem mixedCaputoTimeDeriv_of_one_lt {α : ℝ} (hα : 1 < α)
+    (v : ℝ → ℝ) (t : ℝ) :
+    mixedCaputoTimeDeriv α v t =
+      if α = 2 then iteratedDeriv 2 v t else MeasureTheory.caputoDerivOrder 2 α 0 v t := by
+  rw [mixedCaputoTimeDeriv_def, ite_eq_right (not_lt.mpr hα.le), ite_eq_right hα.ne']
 
 /-- `mixedCaputoTimeDeriv` annihilates constant functions for every real order $\alpha$. -/
 @[simp] theorem mixedCaputoTimeDeriv_const (α c t : ℝ) :
@@ -140,16 +173,18 @@ lemma mixedCaputoTimeDeriv_def (α : ℝ) (v : ℝ → ℝ) (t : ℝ) :
   rw [mixedCaputoTimeDeriv_def]
   split_ifs
   · exact MeasureTheory.caputoDeriv_const α 0 c t
+  · simp
+  · rw [iteratedDeriv_succ, iteratedDeriv_one]; simp
   · exact MeasureTheory.caputoDerivOrder_const (by omega) α 0 c t
 
 /-- Euclidean spatial Laplace operator $\Delta w(\mathbf{x}) = \sum_{j = 1}^d \partial_{x_j}^2
 w(\mathbf{x})$ on `EuclideanSpace ℝ (Fin d)` computed via directional second derivatives along the
 canonical orthonormal basis vectors. -/
-noncomputable def euclideanLaplacian {d : ℕ} (w : EuclideanSpace ℝ (Fin d) → ℝ)
+@[expose] noncomputable def euclideanLaplacian {d : ℕ} (w : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ j : Fin d, iteratedDeriv 2 (fun ξ : ℝ ↦ w (x + ξ • EuclideanSpace.single j 1)) 0
 
-/-- Definitional unfolding of `NumericalAnalysis.euclideanLaplacian`. -/
+/-- Definitional unfolding of `euclideanLaplacian`. -/
 lemma euclideanLaplacian_def {d : ℕ} (w : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     euclideanLaplacian w x =
@@ -163,21 +198,20 @@ theorem euclideanLaplacian_fin_one (w : ℝ → ℝ) (x : EuclideanSpace ℝ (Fi
   have hcoord :
       (fun ξ : ℝ ↦ w ((x + ξ • EuclideanSpace.single (0 : Fin 1) (1 : ℝ)) 0)) =
         fun ξ : ℝ ↦ w (x 0 + ξ) := by
-    ext ξ
-    simp [EuclideanSpace.single]
+    ext ξ; simp [EuclideanSpace.single]
   rw [hcoord]
   simpa [add_zero] using congrFun (iteratedDeriv_comp_const_add 2 w (x 0)) 0
 
 /-- Pointwise PDE residual of the multi-term time-fractional mixed diffusion-wave equation:
 $\sum_{i = 1}^s K_i \, {}_0^C D_t^{\alpha_i} u(\mathbf{x}, t) - \Delta u(\mathbf{x}, t) -
 f(\mathbf{x}, t)$. -/
-noncomputable def multiTermTFMDWEResidual {d s : ℕ} (K α : Fin s → ℝ)
+@[expose] noncomputable def multiTermTFMDWEResidual {d s : ℕ} (K α : Fin s → ℝ)
     (f u : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (t : ℝ) : ℝ :=
   (∑ i : Fin s, K i * mixedCaputoTimeDeriv (α i) (fun τ ↦ u x τ) t) -
     euclideanLaplacian (fun y ↦ u y t) x - f x t
 
-/-- Definitional unfolding of `NumericalAnalysis.multiTermTFMDWEResidual`. -/
+/-- Definitional unfolding of `multiTermTFMDWEResidual`. -/
 lemma multiTermTFMDWEResidual_def {d s : ℕ} (K α : Fin s → ℝ)
     (f u : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (t : ℝ) :
@@ -197,7 +231,7 @@ def IsMultiTermTFMDWESolution {d s : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d))
     ∑ i : Fin s, K i * mixedCaputoTimeDeriv (α i) (fun τ ↦ u x τ) t =
       euclideanLaplacian (fun y ↦ u y t) x + f x t
 
-/-- Characterization of `NumericalAnalysis.IsMultiTermTFMDWESolution`. -/
+/-- Characterization of `IsMultiTermTFMDWESolution`. -/
 @[simp, grind =] theorem isMultiTermTFMDWESolution_iff {d s : ℕ}
     (Ω : Set (EuclideanSpace ℝ (Fin d))) (T : ℝ) (K α : Fin s → ℝ)
     (f u : EuclideanSpace ℝ (Fin d) → ℝ → ℝ) :
@@ -277,13 +311,13 @@ section TwoTermIBVP
 equation:
 $K_1 \, {}_0^C D_t^\alpha u(x, t) + K_2 \, {}_0^C D_t^\beta u(x, t) -
 \partial_x^2 u(x, t) - f(x, t)$. -/
-noncomputable def twoTermTFMDWE1DResidual (K₁ K₂ α β : ℝ)
+@[expose] noncomputable def twoTermTFMDWE1DResidual (K₁ K₂ α β : ℝ)
     (f u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   K₁ * MeasureTheory.caputoDeriv α 0 (fun s ↦ u x s) t +
     K₂ * MeasureTheory.caputoDerivOrder 2 β 0 (fun s ↦ u x s) t -
     iteratedDeriv 2 (fun ξ ↦ u ξ t) x - f x t
 
-/-- Definitional unfolding of `NumericalAnalysis.twoTermTFMDWE1DResidual`. -/
+/-- Definitional unfolding of `twoTermTFMDWE1DResidual`. -/
 lemma twoTermTFMDWE1DResidual_def (K₁ K₂ α β : ℝ) (f u : ℝ → ℝ → ℝ) (x t : ℝ) :
     twoTermTFMDWE1DResidual K₁ K₂ α β f u x t =
       K₁ * MeasureTheory.caputoDeriv α 0 (fun s ↦ u x s) t +
@@ -291,15 +325,16 @@ lemma twoTermTFMDWE1DResidual_def (K₁ K₂ α β : ℝ) (f u : ℝ → ℝ →
         iteratedDeriv 2 (fun ξ ↦ u ξ t) x - f x t := rfl
 
 /-- Specialization of `multiTermTFMDWEResidual` at $s = 2$ and $d = 1$ with orders
-`![α, β]` ($\alpha \le 1 < \beta$) and coefficients `![K₁, K₂]` recovers
+`![α, β]` ($\alpha < 1 < \beta < 2$) and coefficients `![K₁, K₂]` recovers
 `twoTermTFMDWE1DResidual`. -/
-theorem multiTermTFMDWEResidual_two_finOne {K₁ K₂ α β : ℝ} (hα : α ≤ 1) (hβ : 1 < β)
-    (f u : ℝ → ℝ → ℝ) (x : EuclideanSpace ℝ (Fin 1)) (t : ℝ) :
+theorem multiTermTFMDWEResidual_two_finOne {K₁ K₂ α β : ℝ} (hα : α < 1)
+    (hβ1 : 1 < β) (hβ2 : β < 2) (f u : ℝ → ℝ → ℝ)
+    (x : EuclideanSpace ℝ (Fin 1)) (t : ℝ) :
     multiTermTFMDWEResidual ![K₁, K₂] ![α, β] (fun y τ ↦ f (y 0) τ) (fun y τ ↦ u (y 0) τ) x t =
       twoTermTFMDWE1DResidual K₁ K₂ α β f u (x 0) t := by
   rw [multiTermTFMDWEResidual_def, twoTermTFMDWE1DResidual_def, Fin.sum_univ_two,
     euclideanLaplacian_fin_one (fun ξ ↦ u ξ t) x]
-  simp [hα, hβ]
+  simp [hα, hβ1, hβ2]
 
 /-- Solution predicate for the one-dimensional two-term TFMDWE initial-boundary value problem on
 $(0, L) \times (0, T]$:
@@ -317,7 +352,7 @@ def IsTwoTermTFMDWE1DSolution (L T K₁ K₂ α β : ℝ) (f : ℝ → ℝ → �
     u x 0 = φ₀ x ∧ derivWithin (fun s ↦ u x s) (Set.Ici 0) 0 = φ₁ x) ∧
   (∀ t ∈ Set.Ioc 0 T, u 0 t = varphi₀ t ∧ u L t = varphi₁ t)
 
-/-- Definitional unfolding of `NumericalAnalysis.IsTwoTermTFMDWE1DSolution`. -/
+/-- Definitional unfolding of `IsTwoTermTFMDWE1DSolution`. -/
 lemma isTwoTermTFMDWE1DSolution_def (L T K₁ K₂ α β : ℝ) (f : ℝ → ℝ → ℝ)
     (φ₀ φ₁ varphi₀ varphi₁ : ℝ → ℝ) (u : ℝ → ℝ → ℝ) :
     IsTwoTermTFMDWE1DSolution L T K₁ K₂ α β f φ₀ φ₁ varphi₀ varphi₁ u ↔
@@ -329,7 +364,7 @@ lemma isTwoTermTFMDWE1DSolution_def (L T K₁ K₂ α β : ℝ) (f : ℝ → ℝ
         u x 0 = φ₀ x ∧ derivWithin (fun s ↦ u x s) (Set.Ici 0) 0 = φ₁ x) ∧
       (∀ t ∈ Set.Ioc 0 T, u 0 t = varphi₀ t ∧ u L t = varphi₁ t) := Iff.rfl
 
-/-- Characterization of `NumericalAnalysis.IsTwoTermTFMDWE1DSolution`. -/
+/-- Characterization of `IsTwoTermTFMDWE1DSolution`. -/
 @[simp, grind =] theorem isTwoTermTFMDWE1DSolution_iff (L T K₁ K₂ α β : ℝ)
     (f : ℝ → ℝ → ℝ) (φ₀ φ₁ varphi₀ varphi₁ : ℝ → ℝ) (u : ℝ → ℝ → ℝ) :
     IsTwoTermTFMDWE1DSolution L T K₁ K₂ α β f φ₀ φ₁ varphi₀ varphi₁ u ↔
@@ -341,7 +376,7 @@ lemma isTwoTermTFMDWE1DSolution_def (L T K₁ K₂ α β : ℝ) (f : ℝ → ℝ
         u x 0 = φ₀ x ∧ derivWithin (fun s ↦ u x s) (Set.Ici 0) 0 = φ₁ x) ∧
       (∀ t ∈ Set.Ioc 0 T, u 0 t = varphi₀ t ∧ u L t = varphi₁ t) := Iff.rfl
 
-/-- Residual-vanishing reformulation of `NumericalAnalysis.IsTwoTermTFMDWE1DSolution`. -/
+/-- Residual-vanishing reformulation of `IsTwoTermTFMDWE1DSolution`. -/
 theorem isTwoTermTFMDWE1DSolution_iff_residual_eq_zero (L T K₁ K₂ α β : ℝ)
     (f : ℝ → ℝ → ℝ) (φ₀ φ₁ varphi₀ varphi₁ : ℝ → ℝ) (u : ℝ → ℝ → ℝ) :
     IsTwoTermTFMDWE1DSolution L T K₁ K₂ α β f φ₀ φ₁ varphi₀ varphi₁ u ↔
@@ -352,10 +387,11 @@ theorem isTwoTermTFMDWE1DSolution_iff_residual_eq_zero (L T K₁ K₂ α β : �
       (∀ t ∈ Set.Ioc 0 T, u 0 t = varphi₀ t ∧ u L t = varphi₁ t) := by
   simp only [isTwoTermTFMDWE1DSolution_iff, twoTermTFMDWE1DResidual_def, sub_sub, sub_eq_zero]
 
-/-- Specialization of `IsMultiTermTFMDWESolution` at $s = 2$ and $d = 1$ with $\alpha \le 1 < \beta$
-recovers the governing PDE of the 1D two-term TFMDWE on $(0, L) \times (0, T]$. -/
+/-- Specialization of `IsMultiTermTFMDWESolution` at $s = 2$ and $d = 1$ with
+$\alpha < 1 < \beta < 2$ recovers the governing PDE of the 1D two-term TFMDWE on
+$(0, L) \times (0, T]$. -/
 theorem isMultiTermTFMDWESolution_two_finOne_iff {L T K₁ K₂ α β : ℝ}
-    (hα : α ≤ 1) (hβ : 1 < β) (f u : ℝ → ℝ → ℝ) :
+    (hα : α < 1) (hβ1 : 1 < β) (hβ2 : β < 2) (f u : ℝ → ℝ → ℝ) :
     IsMultiTermTFMDWESolution {x : EuclideanSpace ℝ (Fin 1) | x 0 ∈ Set.Ioo 0 L} T
         ![K₁, K₂] ![α, β] (fun y τ ↦ f (y 0) τ) (fun y τ ↦ u (y 0) τ) ↔
       ∀ x ∈ Set.Ioo 0 L, ∀ t ∈ Set.Ioc 0 T,
@@ -363,7 +399,7 @@ theorem isMultiTermTFMDWESolution_two_finOne_iff {L T K₁ K₂ α β : ℝ}
           K₂ * MeasureTheory.caputoDerivOrder 2 β 0 (fun s ↦ u x s) t =
           iteratedDeriv 2 (fun ξ ↦ u ξ t) x + f x t := by
   rw [isMultiTermTFMDWESolution_iff_residual_eq_zero]
-  simp only [multiTermTFMDWEResidual_two_finOne hα hβ, twoTermTFMDWE1DResidual_def, sub_sub,
+  simp only [multiTermTFMDWEResidual_two_finOne hα hβ1 hβ2, twoTermTFMDWE1DResidual_def, sub_sub,
     sub_eq_zero]
   constructor
   · intro h x hx t ht
@@ -472,13 +508,13 @@ private lemma iteratedDerivWithin_Icc_eq_iteratedDeriv {f : ℝ → ℝ} {a b : 
 
 /-- Semi-discrete temporal truncation residual
 $-(K_1 R_1[u(x, t_n)] + K_2 R_2[u(x, t_n)])$ arising when replacing the continuous Caputo
-derivatives in `\eqref{eq-5}` by the $L_1$ and modified $L_2$ operators in `\eqref{eq-6}`. -/
-noncomputable def twoTermSemiDiscreteResidual (K₁ K₂ α β τ : ℝ)
+derivatives in Section 2 Eq. (15) by the $L_1$ and modified $L_2$ operators in Eq. (16). -/
+@[expose] noncomputable def twoTermSemiDiscreteResidual (K₁ K₂ α β τ : ℝ)
     (u : ℝ → ℝ → ℝ) (x : ℝ) (n : ℕ) : ℝ :=
   -(K₁ * caputoL1Residual α τ (fun s ↦ u x s) n +
       K₂ * caputoL2Residual β τ (fun s ↦ u x s) n)
 
-/-- Definitional unfolding of `NumericalAnalysis.twoTermSemiDiscreteResidual`. -/
+/-- Definitional unfolding of `twoTermSemiDiscreteResidual`. -/
 lemma twoTermSemiDiscreteResidual_def (K₁ K₂ α β τ : ℝ)
     (u : ℝ → ℝ → ℝ) (x : ℝ) (n : ℕ) :
     twoTermSemiDiscreteResidual K₁ K₂ α β τ u x n =
@@ -528,13 +564,13 @@ theorem twoTermSemiDiscrete_eq_of_interior {L K₁ K₂ α β τ : ℝ} {f u : �
 /-- Full space-time compact truncation residual at interior node $(x_i, t_n)$:
 $$R_i^n = -K_1 \mathcal{A}_x R_1[u(x_i, t_n)] - K_2 \mathcal{A}_x R_2[u(x_i, t_n)] +
 R_x^3[u(x_i, t_n)].$$ -/
-noncomputable def twoTermCompactResidual (M : ℕ) (K₁ K₂ α β h τ : ℝ)
+@[expose] noncomputable def twoTermCompactResidual (M : ℕ) (K₁ K₂ α β h τ : ℝ)
     (u : ℝ → ℝ → ℝ) (i n : ℕ) : ℝ :=
   -K₁ * numerovAvg M (fun j ↦ caputoL1Residual α τ (fun s ↦ u ((j : ℝ) * h) s) n) i -
     K₂ * numerovAvg M (fun j ↦ caputoL2Residual β τ (fun s ↦ u ((j : ℝ) * h) s) n) i +
     numerovSpatialResidual M h (fun ξ ↦ u ξ ((n : ℝ) * τ)) i
 
-/-- Definitional unfolding of `NumericalAnalysis.twoTermCompactResidual`. -/
+/-- Definitional unfolding of `twoTermCompactResidual`. -/
 lemma twoTermCompactResidual_def (M : ℕ) (K₁ K₂ α β h τ : ℝ)
     (u : ℝ → ℝ → ℝ) (i n : ℕ) :
     twoTermCompactResidual M K₁ K₂ α β h τ u i n =
@@ -645,11 +681,11 @@ theorem twoTermCompact_eq {L K₁ K₂ α β τ : ℝ} {f u : ℝ → ℝ → �
 $$C_u = K_1 c_\alpha M_{t, 2} T^{1 - \alpha} +
 K_2 \frac{9 T^{2 - \beta}}{\Gamma(3 - \beta)} M_{t, 3} + \frac{M_{x, 6}}{240}$$
 for the compact finite-difference scheme. -/
-noncomputable def twoTermCompactErrorConst (T K₁ K₂ α β M_t2 M_t3 M_x6 : ℝ) : ℝ :=
+@[expose] noncomputable def twoTermCompactErrorConst (T K₁ K₂ α β M_t2 M_t3 M_x6 : ℝ) : ℝ :=
   K₁ * caputoL1ErrorConst α * M_t2 * T ^ (1 - α) +
     K₂ * (9 * T ^ (2 - β) / Real.Gamma (3 - β)) * M_t3 + M_x6 / 240
 
-/-- Definitional unfolding of `NumericalAnalysis.twoTermCompactErrorConst`. -/
+/-- Definitional unfolding of `twoTermCompactErrorConst`. -/
 lemma twoTermCompactErrorConst_def (T K₁ K₂ α β M_t2 M_t3 M_x6 : ℝ) :
     twoTermCompactErrorConst T K₁ K₂ α β M_t2 M_t3 M_x6 =
       K₁ * caputoL1ErrorConst α * M_t2 * T ^ (1 - α) +
@@ -768,6 +804,15 @@ theorem abs_twoTermCompactResidual_le_of_bounds {L T K₁ K₂ α β M_t2 M_t3 M
             |iteratedDeriv 3 (fun s ↦ u ((j : ℝ) * h) s) ((k : ℝ) * τ + θ * τ)|) ≤ M_t3 := by
       refine Finset.sup'_le _ _ fun k hk ↦ ?_
       have hk_lt : k < n := Finset.mem_range.mp hk
+      have hmap : MapsTo (fun θ : ℝ ↦ (k : ℝ) * τ + θ * τ) (Set.Ioo 0 1) (Set.Ioo 0 T) := by
+        intro θ hθ
+        have hθ0 : 0 < θ := hθ.1
+        have hk1 : ((k + 1 : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast hk_lt
+        have hlt_n : (k : ℝ) * τ + θ * τ < (n : ℝ) * τ := by
+          calc (k : ℝ) * τ + θ * τ < (k : ℝ) * τ + 1 * τ := by nlinarith [hθ.2]
+            _ = ((k + 1 : ℕ) : ℝ) * τ := by push_cast; ring
+            _ ≤ (n : ℝ) * τ := mul_le_mul_of_nonneg_right hk1 hτ.le
+        exact ⟨by positivity, lt_of_lt_of_le hlt_n hnτ_le_T⟩
       have hcont_cell : ContinuousOn
           (fun θ : ℝ ↦ |iteratedDeriv 3 (fun s ↦ u ((j : ℝ) * h) s) ((k : ℝ) * τ + θ * τ)|)
           (Set.Ioo 0 1) := by
@@ -776,15 +821,6 @@ theorem abs_twoTermCompactResidual_le_of_bounds {L T K₁ K₂ α β M_t2 M_t3 M
         have hc3 : ContinuousOn
             (iteratedDerivWithin 3 (fun s ↦ u ((j : ℝ) * h) s) (Set.Ioo 0 T)) (Set.Ioo 0 T) :=
           hv3_oo.continuousOn_iteratedDerivWithin le_rfl isOpen_Ioo.uniqueDiffOn
-        have hmap : MapsTo (fun θ : ℝ ↦ (k : ℝ) * τ + θ * τ) (Set.Ioo 0 1) (Set.Ioo 0 T) := by
-          intro θ hθ
-          have hθ0 : 0 < θ := hθ.1
-          have hk1 : ((k + 1 : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast hk_lt
-          have hlt_n : (k : ℝ) * τ + θ * τ < (n : ℝ) * τ := by
-            calc (k : ℝ) * τ + θ * τ < (k : ℝ) * τ + 1 * τ := by nlinarith [hθ.2]
-              _ = ((k + 1 : ℕ) : ℝ) * τ := by push_cast; ring
-              _ ≤ (n : ℝ) * τ := mul_le_mul_of_nonneg_right hk1 hτ.le
-          exact ⟨by positivity, lt_of_lt_of_le hlt_n hnτ_le_T⟩
         have haff : ContinuousOn (fun θ : ℝ ↦ (k : ℝ) * τ + θ * τ) (Set.Ioo 0 1) :=
           continuousOn_const.add (continuousOn_id.mul continuousOn_const)
         have hcomp : ContinuousOn
@@ -801,30 +837,16 @@ theorem abs_twoTermCompactResidual_le_of_bounds {L T K₁ K₂ α β M_t2 M_t3 M
           integrableOn_const (hs := measure_Ioo_lt_top.ne)
         refine hdom.mono' (hcont_cell.aestronglyMeasurable measurableSet_Ioo) ?_
         filter_upwards [ae_restrict_mem measurableSet_Ioo] with θ hθ
-        have hmem : (k : ℝ) * τ + θ * τ ∈ Set.Ioo 0 T := by
-          have hθ0 : 0 < θ := hθ.1
-          have hk1 : ((k + 1 : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast hk_lt
-          have hlt_n : (k : ℝ) * τ + θ * τ < (n : ℝ) * τ := by
-            calc (k : ℝ) * τ + θ * τ < (k : ℝ) * τ + 1 * τ := by nlinarith [hθ.2]
-              _ = ((k + 1 : ℕ) : ℝ) * τ := by push_cast; ring
-              _ ≤ (n : ℝ) * τ := mul_le_mul_of_nonneg_right hk1 hτ.le
-          exact ⟨by positivity, lt_of_lt_of_le hlt_n hnτ_le_T⟩
         rw [Real.norm_eq_abs, abs_abs]
-        exact hM_t3 _ hxj _ hmem
+        exact hM_t3 _ hxj _ (hmap hθ)
       rw [intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo]
       calc ∫ θ in Set.Ioo 0 1,
               |iteratedDeriv 3 (fun s ↦ u ((j : ℝ) * h) s) ((k : ℝ) * τ + θ * τ)|
-          ≤ ∫ _ in Set.Ioo (0 : ℝ) 1, M_t3 := by
-            refine setIntegral_mono_on
+          ≤ ∫ _ in Set.Ioo (0 : ℝ) 1, M_t3 :=
+            setIntegral_mono_on
               ((intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one).mp hint_lhs)
-              (integrableOn_const (hs := measure_Ioo_lt_top.ne)) measurableSet_Ioo fun θ hθ ↦ ?_
-            have hθ0 : 0 < θ := hθ.1
-            have hk1 : ((k + 1 : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast hk_lt
-            have hlt_n : (k : ℝ) * τ + θ * τ < (n : ℝ) * τ := by
-              calc (k : ℝ) * τ + θ * τ < (k : ℝ) * τ + 1 * τ := by nlinarith [hθ.2]
-                _ = ((k + 1 : ℕ) : ℝ) * τ := by push_cast; ring
-                _ ≤ (n : ℝ) * τ := mul_le_mul_of_nonneg_right hk1 hτ.le
-            exact hM_t3 _ hxj _ ⟨by positivity, lt_of_lt_of_le hlt_n hnτ_le_T⟩
+              (integrableOn_const (hs := measure_Ioo_lt_top.ne)) measurableSet_Ioo
+              fun θ hθ ↦ hM_t3 _ hxj _ (hmap hθ)
         _ = M_t3 := by
             rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le zero_le_one,
               intervalIntegral.integral_const, smul_eq_mul]; ring
@@ -870,74 +892,134 @@ theorem abs_twoTermCompactResidual_le_of_bounds {L T K₁ K₂ α β M_t2 M_t3 M
       (uniqueDiffOn_Icc hL) (hu_x6 _ hnt_mem)
     exact abs_numerovSpatialResidual_le hi1 hiM hh ((hu_x6 _ hnt_mem).mono hsub_x)
       fun x hx ↦ by rw [heqOn_x hx]; exact hM_x6 _ hnt_mem x (hsub_x hx)
-  have htri :
-      |twoTermCompactResidual M K₁ K₂ α β h τ u i n| ≤
-        K₁ * |numerovAvg M (fun j ↦ caputoL1Residual α τ (fun s ↦ u ((j : ℝ) * h) s) n) i| +
-          K₂ * |numerovAvg M (fun j ↦ caputoL2Residual β τ (fun s ↦ u ((j : ℝ) * h) s) n) i| +
-          |numerovSpatialResidual M h (fun ξ ↦ u ξ ((n : ℝ) * τ)) i| := by
+  have htri : |twoTermCompactResidual M K₁ K₂ α β h τ u i n| ≤
+      K₁ * |numerovAvg M (fun j ↦ caputoL1Residual α τ (fun s ↦ u ((j : ℝ) * h) s) n) i| +
+        K₂ * |numerovAvg M (fun j ↦ caputoL2Residual β τ (fun s ↦ u ((j : ℝ) * h) s) n) i| +
+        |numerovSpatialResidual M h (fun ξ ↦ u ξ ((n : ℝ) * τ)) i| := by
     rw [twoTermCompactResidual_def]
-    calc |-K₁ * numerovAvg M (fun j ↦ caputoL1Residual α τ (fun s ↦ u ((j : ℝ) * h) s) n) i -
-            K₂ * numerovAvg M (fun j ↦ caputoL2Residual β τ (fun s ↦ u ((j : ℝ) * h) s) n) i +
-            numerovSpatialResidual M h (fun ξ ↦ u ξ ((n : ℝ) * τ)) i|
-        ≤ |-K₁ * numerovAvg M (fun j ↦ caputoL1Residual α τ (fun s ↦ u ((j : ℝ) * h) s) n) i -
-            K₂ * numerovAvg M (fun j ↦ caputoL2Residual β τ (fun s ↦ u ((j : ℝ) * h) s) n) i| +
-            |numerovSpatialResidual M h (fun ξ ↦ u ξ ((n : ℝ) * τ)) i| := abs_add_le _ _
-      _ ≤ |-K₁ * numerovAvg M (fun j ↦ caputoL1Residual α τ (fun s ↦ u ((j : ℝ) * h) s) n) i| +
-            |K₂ * numerovAvg M (fun j ↦ caputoL2Residual β τ (fun s ↦ u ((j : ℝ) * h) s) n) i| +
-            |numerovSpatialResidual M h (fun ξ ↦ u ξ ((n : ℝ) * τ)) i| := by
-          gcongr; exact abs_sub _ _
-      _ = K₁ * |numerovAvg M (fun j ↦ caputoL1Residual α τ (fun s ↦ u ((j : ℝ) * h) s) n) i| +
-            K₂ * |numerovAvg M (fun j ↦ caputoL2Residual β τ (fun s ↦ u ((j : ℝ) * h) s) n) i| +
-            |numerovSpatialResidual M h (fun ξ ↦ u ξ ((n : ℝ) * τ)) i| := by
-          rw [abs_mul, abs_neg, abs_of_nonneg hK₁, abs_mul, abs_of_nonneg hK₂]
-  have hc1_nn : 0 ≤ K₁ * caputoL1ErrorConst α * M_t2 * T ^ (1 - α) := by
-    have hcα : 0 < caputoL1ErrorConst α := caputoL1ErrorConst_pos hα1
-    positivity
-  have hc2_nn : 0 ≤ K₂ * (9 * T ^ (2 - β) / Real.Gamma (3 - β)) * M_t3 := by
-    have hG3 : 0 < Real.Gamma (3 - β) := Real.Gamma_pos_of_pos (by linarith)
-    positivity
+    refine (abs_add_le _ _).trans (add_le_add ?_ le_rfl)
+    refine (abs_sub _ _).trans (add_le_add ?_ ?_)
+    · rw [abs_mul, abs_neg, abs_of_nonneg hK₁]
+    · rw [abs_mul, abs_of_nonneg hK₂]
+  have hcα : 0 < caputoL1ErrorConst α := caputoL1ErrorConst_pos hα1
+  have hG3 : 0 < Real.Gamma (3 - β) := Real.Gamma_pos_of_pos (by linarith)
+  have hc1_nn : 0 ≤ K₁ * caputoL1ErrorConst α * M_t2 * T ^ (1 - α) := by positivity
+  have hc2_nn : 0 ≤ K₂ * (9 * T ^ (2 - β) / Real.Gamma (3 - β)) * M_t3 := by positivity
   have hc3_nn : 0 ≤ M_x6 / 240 := by positivity
   calc |twoTermCompactResidual M K₁ K₂ α β h τ u i n|
       ≤ K₁ * (caputoL1ErrorConst α * M_t2 * T ^ (1 - α) * τ) +
-          K₂ * (9 * T ^ (2 - β) / Real.Gamma (3 - β) * M_t3 * τ) +
-          M_x6 / 240 * h ^ 4 := by
-        refine htri.trans ?_
-        gcongr
+          K₂ * (9 * T ^ (2 - β) / Real.Gamma (3 - β) * M_t3 * τ) + M_x6 / 240 * h ^ 4 :=
+        htri.trans (by gcongr)
     _ = (K₁ * caputoL1ErrorConst α * M_t2 * T ^ (1 - α) +
-          K₂ * (9 * T ^ (2 - β) / Real.Gamma (3 - β)) * M_t3) * τ + M_x6 / 240 * h ^ 4 := by
-        ring
+          K₂ * (9 * T ^ (2 - β) / Real.Gamma (3 - β)) * M_t3) * τ + M_x6 / 240 * h ^ 4 := by ring
     _ ≤ twoTermCompactErrorConst T K₁ K₂ α β M_t2 M_t3 M_x6 * (τ + h ^ 4) := by
-        rw [twoTermCompactErrorConst_def]
-        nlinarith [hτ, pow_nonneg hh.le 4]
+        rw [twoTermCompactErrorConst_def]; nlinarith [hτ, pow_nonneg hh.le 4]
 
-/-- **Combined $\mathcal{O}(\tau + h^4)$ truncation error bound**: under the $C^{6, 2} \cap C^3_t$
-regularity assumptions on $[0, L] \times [0, T]$, there exists a nonnegative constant $C_u$
-independent of the mesh parameters $M, N, h = L/M, \tau = T/N$ such that
-$|R_i^n| \le C_u (\tau + h^4)$ for all $1 \le i \le M - 1$ and $1 \le n \le N$. -/
-theorem abs_twoTermCompactResidual_le {L T K₁ K₂ α β M_t2 M_t3 M_x6 : ℝ} {u : ℝ → ℝ → ℝ}
+private lemma norm_iteratedFDerivWithin_const_add_clm_le {a b : ℝ} (hab : a < b)
+    (c : ℝ × ℝ) (L_m : ℝ →L[ℝ] ℝ × ℝ) (hL_m : ‖L_m‖ ≤ 1) {i : ℕ} (hi : 1 ≤ i)
+    {z : ℝ} (hz : z ∈ Set.Icc a b) :
+    ‖iteratedFDerivWithin ℝ i (fun s ↦ c + L_m s) (Set.Icc a b) z‖ ≤ 1 := by
+  have hf : ContDiff ℝ ⊤ (fun s ↦ c + L_m s) := contDiff_const.add L_m.contDiff
+  rw [iteratedFDerivWithin_eq_iteratedFDeriv (uniqueDiffOn_Icc hab) (hf.contDiffAt.of_le le_top) hz]
+  rcases eq_or_lt_of_le hi with rfl | hi2
+  · have hd : HasFDerivAt (fun s ↦ c + L_m s) L_m z :=
+      (hasFDerivAt_const c z).add L_m.hasFDerivAt |>.congr_fderiv (by simp)
+    refine ContinuousMultilinearMap.opNorm_le_bound zero_le_one fun m ↦ ?_
+    rw [iteratedFDeriv_one_apply, hd.fderiv, Fin.prod_univ_one, one_mul]
+    exact (L_m.le_opNorm (m 0)).trans
+      (by simpa using mul_le_mul_of_nonneg_right hL_m (norm_nonneg (m 0)))
+  · have hfd1 : iteratedFDeriv ℝ 1 (fun s ↦ c + L_m s) =
+        fun _ ↦ iteratedFDeriv ℝ 1 (fun s ↦ c + L_m s) 0 := by
+      funext w; apply ContinuousMultilinearMap.ext; intro m
+      have hd : ∀ u, HasFDerivAt (fun s ↦ c + L_m s) L_m u := fun u ↦
+        (hasFDerivAt_const c u).add L_m.hasFDerivAt |>.congr_fderiv (by simp)
+      simp [iteratedFDeriv_one_apply, (hd w).fderiv, (hd 0).fderiv]
+    have hfd2 : ∀ n, 2 ≤ n → iteratedFDeriv ℝ n (fun s ↦ c + L_m s) = 0 := by
+      intro n hn; obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
+      induction k with
+      | zero =>
+        funext w; rw [iteratedFDeriv_succ_eq_comp_left, Function.comp_apply, hfd1]
+        simp only [fderiv_const_apply]; exact map_zero _
+      | succ k ih =>
+        funext w; rw [iteratedFDeriv_succ_eq_comp_left, Function.comp_apply, ih (by omega)]; simp
+    rw [hfd2 i hi2]; simp
+
+private lemma abs_iteratedDerivWithin_aff_comp_le {a b : ℝ} (hab : a < b)
+    {S : Set (ℝ × ℝ)} (hS : UniqueDiffOn ℝ S) {u2 : ℝ × ℝ → ℝ}
+    (hu2 : ContDiffOn ℝ 6 u2 S) (c : ℝ × ℝ) (L_m : ℝ →L[ℝ] ℝ × ℝ) (hL_m : ‖L_m‖ ≤ 1)
+    (hmaps : MapsTo (fun s ↦ c + L_m s) (Set.Icc a b) S)
+    {C : ℝ} (hC : ∀ m ≤ 6, ∀ p ∈ S, ‖iteratedFDerivWithin ℝ m u2 S p‖ ≤ C)
+    (k : ℕ) (hk : k ≤ 6) {z : ℝ} (hz : z ∈ Set.Icc a b) :
+    |iteratedDerivWithin k (fun s ↦ u2 (c + L_m s)) (Set.Icc a b) z| ≤
+      (k.factorial : ℝ) * C := by
+  let g : ℝ → ℝ × ℝ := fun s ↦ c + L_m s
+  change |iteratedDerivWithin k (u2 ∘ g) (Set.Icc a b) z| ≤ _
+  rw [iteratedDerivWithin_eq_iteratedFDerivWithin]
+  have hg_cd : ContDiffOn ℝ 6 g (Set.Icc a b) := (contDiff_const.add L_m.contDiff).contDiffOn
+  have hcomp := norm_iteratedFDerivWithin_comp_le (D := 1) hu2 hg_cd (by exact_mod_cast hk) hS
+    (uniqueDiffOn_Icc hab) hmaps hz (fun i hi ↦ hC i (hi.trans hk) (g z) (hmaps hz))
+    fun i hi _ ↦ by
+      rw [one_pow]; exact norm_iteratedFDerivWithin_const_add_clm_le hab c L_m hL_m hi hz
+  calc ‖(iteratedFDerivWithin ℝ k (u2 ∘ g) (Set.Icc a b) z) fun _ ↦ 1‖
+      ≤ ‖iteratedFDerivWithin ℝ k (u2 ∘ g) (Set.Icc a b) z‖ * ∏ _ : Fin k, ‖(1 : ℝ)‖ :=
+        ContinuousMultilinearMap.le_opNorm _ _
+    _ ≤ (k.factorial : ℝ) * C := by simpa using hcomp
+
+/-- **Combined $\mathcal{O}(\tau + h^4)$ truncation error bound**: for any solution $u$ of class
+$C^6$ on $[0, L] \times [0, T]$, there exists a nonnegative constant $C_u$ independent of the mesh
+parameters $M, N, h = L/M, \tau = T/N$ such that $|R_i^n| \le C_u (\tau + h^4)$ for all
+$1 \le i \le M - 1$ and $1 \le n \le N$. -/
+theorem abs_twoTermCompactResidual_le {L T K₁ K₂ α β : ℝ} {u : ℝ → ℝ → ℝ}
     (hL : 0 < L) (hT : 0 < T) (hK₁ : 0 ≤ K₁) (hK₂ : 0 ≤ K₂)
     (hα0 : 0 < α) (hα1 : α < 1) (hβ2 : β < 2)
-    (hu_t2 : ∀ x ∈ Set.Icc 0 L, ContDiffOn ℝ 2 (fun t ↦ u x t) (Set.Icc 0 T))
-    (hM_t2 : ∀ x ∈ Set.Icc 0 L, ∀ t ∈ Set.Icc 0 T,
-      |iteratedDerivWithin 2 (fun s ↦ u x s) (Set.Icc 0 T) t| ≤ M_t2)
-    (hu_t3 : ∀ x ∈ Set.Icc 0 L, ContDiffOn ℝ 3 (fun t ↦ u x t) (Set.Ioc 0 T))
-    (hM_t3 : ∀ x ∈ Set.Icc 0 L, ∀ t ∈ Set.Ioo 0 T,
-      |iteratedDeriv 3 (fun s ↦ u x s) t| ≤ M_t3)
-    (hu_x6 : ∀ t ∈ Set.Icc 0 T, ContDiffOn ℝ 6 (fun x ↦ u x t) (Set.Icc 0 L))
-    (hM_x6 : ∀ t ∈ Set.Icc 0 T, ∀ x ∈ Set.Icc 0 L,
-      |iteratedDerivWithin 6 (fun ξ ↦ u ξ t) (Set.Icc 0 L) x| ≤ M_x6) :
+    (hu : ContDiffOn ℝ 6 (Function.uncurry u) (Set.Icc 0 L ×ˢ Set.Icc 0 T)) :
     ∃ C ≥ 0, ∀ (M N i n : ℕ), 1 ≤ i → i + 1 ≤ M → 1 ≤ n → n ≤ N →
       |twoTermCompactResidual M K₁ K₂ α β (L / (M : ℝ)) (T / (N : ℝ)) u i n| ≤
         C * (T / (N : ℝ) + (L / (M : ℝ)) ^ 4) := by
-  have hM_t2_nn : 0 ≤ M_t2 := (abs_nonneg _).trans (hM_t2 0 ⟨le_rfl, hL.le⟩ 0 ⟨le_rfl, hT.le⟩)
-  have hM_t3_nn : 0 ≤ M_t3 :=
-    (abs_nonneg _).trans (hM_t3 0 ⟨le_rfl, hL.le⟩ (T / 2) ⟨by linarith, by linarith⟩)
-  have hM_x6_nn : 0 ≤ M_x6 := (abs_nonneg _).trans (hM_x6 0 ⟨le_rfl, hT.le⟩ 0 ⟨le_rfl, hL.le⟩)
-  refine ⟨twoTermCompactErrorConst T K₁ K₂ α β M_t2 M_t3 M_x6,
-    twoTermCompactErrorConst_nonneg hT.le hK₁ hK₂ hα1 hβ2 hM_t2_nn hM_t3_nn hM_x6_nn, ?_⟩
-  intro M N i n hi1 hiM hn1 hnN
+  let S : Set (ℝ × ℝ) := Set.Icc 0 L ×ˢ Set.Icc 0 T
+  have hS_ud : UniqueDiffOn ℝ S := (uniqueDiffOn_Icc hL).prod (uniqueDiffOn_Icc hT)
+  have hbound : ∀ m ≤ 6, ∃ C_m ≥ 0, ∀ p ∈ S,
+      ‖iteratedFDerivWithin ℝ m (Function.uncurry u) S p‖ ≤ C_m := fun m hm ↦ by
+    obtain ⟨C_m, hC_m⟩ := (isCompact_Icc.prod isCompact_Icc).exists_bound_of_continuousOn
+      (hu.continuousOn_iteratedFDerivWithin (by exact_mod_cast hm) hS_ud)
+    exact ⟨max C_m 0, le_max_right _ _, fun p hp ↦ (hC_m p hp).trans (le_max_left _ _)⟩
+  choose C_fun hC_nn hC_le using fun (m : Fin 7) ↦ hbound m.1 (by omega)
+  let B : ℝ := (Finset.univ : Finset (Fin 7)).sup' Finset.univ_nonempty C_fun
+  have hB_nn : 0 ≤ B := (hC_nn ⟨0, by omega⟩).trans (Finset.le_sup' C_fun (Finset.mem_univ _))
+  have hB_all : ∀ m ≤ 6, ∀ p ∈ S, ‖iteratedFDerivWithin ℝ m (Function.uncurry u) S p‖ ≤ B :=
+    fun m hm p hp ↦ (hC_le ⟨m, by omega⟩ p hp).trans (Finset.le_sup' C_fun (Finset.mem_univ _))
+  have hinr_le : ‖ContinuousLinearMap.inr ℝ ℝ ℝ‖ ≤ 1 :=
+    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun s ↦ by simp [Prod.norm_def]
+  have hinl_le : ‖ContinuousLinearMap.inl ℝ ℝ ℝ‖ ≤ 1 :=
+    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun ξ ↦ by simp [Prod.norm_def]
+  have hu_t : ∀ x ∈ Set.Icc 0 L, ContDiffOn ℝ 6 (fun t ↦ u x t) (Set.Icc 0 T) := fun x hx ↦
+    hu.comp (contDiff_const.prodMk contDiff_id).contDiffOn fun t ht ↦ ⟨hx, ht⟩
+  have hu_x : ∀ t ∈ Set.Icc 0 T, ContDiffOn ℝ 6 (fun x ↦ u x t) (Set.Icc 0 L) := fun t ht ↦
+    hu.comp (contDiff_id.prodMk contDiff_const).contDiffOn fun x hx ↦ ⟨hx, ht⟩
+  have hM_t2 : ∀ x ∈ Set.Icc 0 L, ∀ t ∈ Set.Icc 0 T,
+      |iteratedDerivWithin 2 (fun s ↦ u x s) (Set.Icc 0 T) t| ≤ 2 * B := fun x hx t ht ↦ by
+    simpa [show ((2 : ℕ).factorial : ℝ) = 2 by norm_num] using
+      abs_iteratedDerivWithin_aff_comp_le hT hS_ud hu (x, 0) (ContinuousLinearMap.inr ℝ ℝ ℝ)
+        hinr_le (fun s hs ↦ ⟨by simpa using hx, by simpa using hs⟩) hB_all 2 (by omega) ht
+  have hM_t3 : ∀ x ∈ Set.Icc 0 L, ∀ t ∈ Set.Ioo 0 T,
+      |iteratedDeriv 3 (fun s ↦ u x s) t| ≤ 6 * B := fun x hx t ht ↦ by
+    rw [← iteratedDerivWithin_Icc_eq_iteratedDeriv t ht]
+    simpa [show ((3 : ℕ).factorial : ℝ) = 6 by norm_num] using
+      abs_iteratedDerivWithin_aff_comp_le hT hS_ud hu (x, 0) (ContinuousLinearMap.inr ℝ ℝ ℝ)
+        hinr_le (fun s hs ↦ ⟨by simpa using hx, by simpa using hs⟩) hB_all 3 (by omega)
+        (Ioo_subset_Icc_self ht)
+  have hM_x6 : ∀ t ∈ Set.Icc 0 T, ∀ x ∈ Set.Icc 0 L,
+      |iteratedDerivWithin 6 (fun ξ ↦ u ξ t) (Set.Icc 0 L) x| ≤ 720 * B := fun t ht x hx ↦ by
+    simpa [show ((6 : ℕ).factorial : ℝ) = 720 by norm_num] using
+      abs_iteratedDerivWithin_aff_comp_le hL hS_ud hu (0, t) (ContinuousLinearMap.inl ℝ ℝ ℝ)
+        hinl_le (fun ξ hξ ↦ ⟨by simpa using hξ, by simpa using ht⟩) hB_all 6 le_rfl hx
+  refine ⟨twoTermCompactErrorConst T K₁ K₂ α β (2 * B) (6 * B) (720 * B),
+    twoTermCompactErrorConst_nonneg hT.le hK₁ hK₂ hα1 hβ2 (by positivity) (by positivity)
+      (by positivity), fun M N i n hi1 hiM hn1 hnN ↦ ?_⟩
   exact abs_twoTermCompactResidual_le_of_bounds hL hT hK₁ hK₂ hα0 hα1 hβ2
-    hu_t2 hM_t2 hu_t3 hM_t3 hu_x6 hM_x6 hi1 hiM hn1 hnN
+    (fun x hx ↦ (hu_t x hx).of_le (by norm_num)) hM_t2
+    (fun x hx ↦ ((hu_t x hx).mono Ioc_subset_Icc_self).of_le (by norm_num)) hM_t3
+    hu_x hM_x6 hi1 hiM hn1 hnN
 
 end CompactResiduals
 
@@ -958,7 +1040,7 @@ noncomputable def twoTermCompactEq (M : ℕ) (K₁ K₂ α β h τ : ℝ)
       2 * K₂ * caputoL2Weight β (n - 1) / τ ^ (β - 1) *
         numerovAvg M (fun j ↦ φ₁ ((j : ℝ) * h)) i
 
-/-- Definitional unfolding of `NumericalAnalysis.twoTermCompactEq`. -/
+/-- Definitional unfolding of `twoTermCompactEq`. -/
 lemma twoTermCompactEq_def (M : ℕ) (K₁ K₂ α β h τ : ℝ)
     (f : ℝ → ℝ → ℝ) (φ₁ : ℝ → ℝ) (uGrid : ℕ → ℕ → ℝ) (n i : ℕ) :
     twoTermCompactEq M K₁ K₂ α β h τ f φ₁ uGrid n i ↔
@@ -969,7 +1051,7 @@ lemma twoTermCompactEq_def (M : ℕ) (K₁ K₂ α β h τ : ℝ)
           2 * K₂ * caputoL2Weight β (n - 1) / τ ^ (β - 1) *
             numerovAvg M (fun j ↦ φ₁ ((j : ℝ) * h)) i := Iff.rfl
 
-/-- Characterization of `NumericalAnalysis.twoTermCompactEq`. -/
+/-- Characterization of `twoTermCompactEq`. -/
 @[simp, grind =] theorem twoTermCompactEq_iff (M : ℕ) (K₁ K₂ α β h τ : ℝ)
     (f : ℝ → ℝ → ℝ) (φ₁ : ℝ → ℝ) (uGrid : ℕ → ℕ → ℝ) (n i : ℕ) :
     twoTermCompactEq M K₁ K₂ α β h τ f φ₁ uGrid n i ↔
@@ -992,7 +1074,7 @@ def IsTwoTermCompactSolution (M N : ℕ) (K₁ K₂ α β h τ : ℝ)
     uGrid n 0 = varphi₀ ((n : ℝ) * τ) ∧ uGrid n M = varphi₁ ((n : ℝ) * τ)) ∧
   (∀ n i, N < n ∨ M < i → uGrid n i = 0)
 
-/-- Definitional unfolding of `NumericalAnalysis.IsTwoTermCompactSolution`. -/
+/-- Definitional unfolding of `IsTwoTermCompactSolution`. -/
 lemma isTwoTermCompactSolution_def (M N : ℕ) (K₁ K₂ α β h τ : ℝ)
     (f : ℝ → ℝ → ℝ) (φ₀ φ₁ varphi₀ varphi₁ : ℝ → ℝ) (uGrid : ℕ → ℕ → ℝ) :
     IsTwoTermCompactSolution M N K₁ K₂ α β h τ f φ₀ φ₁ varphi₀ varphi₁ uGrid ↔
@@ -1003,7 +1085,7 @@ lemma isTwoTermCompactSolution_def (M N : ℕ) (K₁ K₂ α β h τ : ℝ)
         uGrid n 0 = varphi₀ ((n : ℝ) * τ) ∧ uGrid n M = varphi₁ ((n : ℝ) * τ)) ∧
       (∀ n i, N < n ∨ M < i → uGrid n i = 0) := Iff.rfl
 
-/-- Characterization of `NumericalAnalysis.IsTwoTermCompactSolution`. -/
+/-- Characterization of `IsTwoTermCompactSolution`. -/
 @[simp, grind =] theorem isTwoTermCompactSolution_iff (M N : ℕ) (K₁ K₂ α β h τ : ℝ)
     (f : ℝ → ℝ → ℝ) (φ₀ φ₁ varphi₀ varphi₁ : ℝ → ℝ) (uGrid : ℕ → ℕ → ℝ) :
     IsTwoTermCompactSolution M N K₁ K₂ α β h τ f φ₀ φ₁ varphi₀ varphi₁ uGrid ↔
@@ -1014,14 +1096,14 @@ lemma isTwoTermCompactSolution_def (M N : ℕ) (K₁ K₂ α β h τ : ℝ)
         uGrid n 0 = varphi₀ ((n : ℝ) * τ) ∧ uGrid n M = varphi₁ ((n : ℝ) * τ)) ∧
       (∀ n i, N < n ∨ M < i → uGrid n i = 0) := Iff.rfl
 
-/-- Implicit Helmholtz coefficient multiplying $\mathcal{A}_x u^n$ at time step $n \ge 1$:
+/-- Implicit Helmholtz coefficient multiplying $\mathcal{A}_x u^n$ at time level $n \ge 1$:
 $K_1 a_0^{(\alpha)} \tau^{-\alpha} + 2 K_2 b_0^{(\beta)} \tau^{-\beta}$ at $n = 1$, and
 $K_1 a_0^{(\alpha)} \tau^{-\alpha} + K_2 b_0^{(\beta)} \tau^{-\beta}$ at $n \ge 2$. -/
-noncomputable def twoTermCompactLeadingCoeff (K₁ K₂ α β τ : ℝ) (n : ℕ) : ℝ :=
+@[expose] noncomputable def twoTermCompactLeadingCoeff (K₁ K₂ α β τ : ℝ) (n : ℕ) : ℝ :=
   K₁ * caputoL1Weight α 0 / τ ^ α +
     (if n = 1 then 2 else 1) * K₂ * caputoL2Weight β 0 / τ ^ β
 
-/-- Definitional unfolding of `NumericalAnalysis.twoTermCompactLeadingCoeff`. -/
+/-- Definitional unfolding of `twoTermCompactLeadingCoeff`. -/
 lemma twoTermCompactLeadingCoeff_def (K₁ K₂ α β τ : ℝ) (n : ℕ) :
     twoTermCompactLeadingCoeff K₁ K₂ α β τ n =
       K₁ * caputoL1Weight α 0 / τ ^ α +
@@ -1050,8 +1132,7 @@ private lemma caputoL1Diff_congr_le (α τ : ℝ) {u v : ℕ → ℝ} {n : ℕ}
 private lemma caputoL2Diff_congr_le (β τ : ℝ) {u v : ℕ → ℝ} {n : ℕ} (hn : 1 ≤ n)
     (h : ∀ k ≤ n, u k = v k) : caputoL2Diff β τ u n = caputoL2Diff β τ v n := by
   rw [caputoL2Diff_def, caputoL2Diff_def, h 1 hn, h 0 (Nat.zero_le n)]
-  congr 2
-  refine Finset.sum_congr rfl fun k hk ↦ ?_
+  congr 2; refine Finset.sum_congr rfl fun k hk ↦ ?_
   have hkn : k ≤ n := (Finset.mem_Icc.mp hk).2
   rw [h k hkn, h (k - 1) (by omega), h (k - 2) (by omega)]
 
@@ -1062,23 +1143,17 @@ private lemma caputoL1Diff_step_decomp (α τ : ℝ) (uStep : ℕ → ℝ) (uHis
         caputoL1Diff α τ (fun k ↦ if k < n then uHist k j else 0) n := by
   let e : ℕ → ℝ := fun k ↦ if k = n then uStep j else 0
   let p : ℕ → ℝ := fun k ↦ if k < n then uHist k j else 0
-  have hcongr : ∀ k ≤ n, (if k = n then uStep j else uHist k j) = e k + p k := by
-    intro k hk
-    dsimp only [e, p]
+  have hcongr : ∀ k ≤ n, (if k = n then uStep j else uHist k j) = e k + p k := fun k hk ↦ by
     by_cases hkn : k = n
-    · simp [hkn]
-    · have hk_lt : k < n := lt_of_le_of_ne hk hkn
-      simp [hkn, hk_lt]
+    · simp [e, p, hkn]
+    · simp [e, p, hkn, lt_of_le_of_ne hk hkn]
   have he : caputoL1Diff α τ e n = caputoL1Weight α 0 / τ ^ α * uStep j := by
     rw [caputoL1Diff_def]
     have hn0 : (0 : ℕ) ≠ n := by omega
     have hsum : ∑ k ∈ Finset.Ico 1 n,
-        (caputoL1Weight α (n - k - 1) - caputoL1Weight α (n - k)) * e k = 0 := by
-      refine Finset.sum_eq_zero fun k hk ↦ ?_
-      have hk_ne : k ≠ n := (Finset.mem_Ico.mp hk).2.ne
-      simp [e, hk_ne]
-    simp only [e, ↓reduceIte, hn0, hsum, sub_zero, mul_zero]
-    ring
+        (caputoL1Weight α (n - k - 1) - caputoL1Weight α (n - k)) * e k = 0 :=
+      Finset.sum_eq_zero fun k hk ↦ by simp [e, (Finset.mem_Ico.mp hk).2.ne]
+    simp only [e, ↓reduceIte, hn0, hsum, sub_zero, mul_zero]; ring
   rw [caputoL1Diff_congr_le α τ hcongr, caputoL1Diff_add, he]
 
 private lemma caputoL2Diff_step_decomp (β τ : ℝ) (uStep : ℕ → ℝ) (uHist : ℕ → ℕ → ℝ)
@@ -1088,41 +1163,33 @@ private lemma caputoL2Diff_step_decomp (β τ : ℝ) (uStep : ℕ → ℝ) (uHis
         caputoL2Diff β τ (fun k ↦ if k < n then uHist k j else 0) n := by
   let e : ℕ → ℝ := fun k ↦ if k = n then uStep j else 0
   let p : ℕ → ℝ := fun k ↦ if k < n then uHist k j else 0
-  have hcongr : ∀ k ≤ n, (if k = n then uStep j else uHist k j) = e k + p k := by
-    intro k hk
-    dsimp only [e, p]
+  have hcongr : ∀ k ≤ n, (if k = n then uStep j else uHist k j) = e k + p k := fun k hk ↦ by
     by_cases hkn : k = n
-    · simp [hkn]
-    · have hk_lt : k < n := lt_of_le_of_ne hk hkn
-      simp [hkn, hk_lt]
+    · simp [e, p, hkn]
+    · simp [e, p, hkn, lt_of_le_of_ne hk hkn]
   have he : caputoL2Diff β τ e n =
       (if n = 1 then 2 else 1) * caputoL2Weight β 0 / τ ^ β * uStep j := by
     rcases eq_or_lt_of_le hn with rfl | hn2
-    · rw [caputoL2Diff_one]
-      simp only [e, ↓reduceIte, zero_ne_one, sub_zero]
-      ring
+    · rw [caputoL2Diff_one]; simp only [e, ↓reduceIte, zero_ne_one, sub_zero]; ring
     · have hn_ne : n ≠ 1 := by omega
       have hn0 : (0 : ℕ) ≠ n := by omega
       rw [caputoL2Diff_def, ite_eq_right_iff.mpr fun h ↦ absurd h hn_ne]
-      have hsum :
-          ∑ k ∈ Finset.Icc 2 n,
+      have hsum : ∑ k ∈ Finset.Icc 2 n,
             caputoL2Weight β (n - k) * (e k - 2 * e (k - 1) + e (k - 2)) =
             caputoL2Weight β 0 * uStep j := by
         rw [Finset.sum_eq_single n]
-        · have hn1' : n - 1 ≠ n := by omega
-          have hn2' : n - 2 ≠ n := by omega
-          simp [e, hn1', hn2']
+        · have h1 : n - 1 ≠ n := by omega
+          have h2 : n - 2 ≠ n := by omega
+          simp [e, h1, h2]
         · intro k hk hkn
           have hk_lt : k < n := lt_of_le_of_ne (Finset.mem_Icc.mp hk).2 hkn
-          have hk1 : k - 1 ≠ n := by omega
-          have hk2 : k - 2 ≠ n := by omega
-          simp [e, hkn, hk1, hk2]
+          have h1 : k - 1 ≠ n := by omega
+          have h2 : k - 2 ≠ n := by omega
+          simp [e, hkn, h1, h2]
         · exact fun hmem ↦ absurd (Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩) hmem
-      simp only [e, hn_ne.symm, hn0, ↓reduceIte, hsum, sub_self, mul_zero, add_zero]
-      ring
+      simp only [e, hn_ne.symm, hn0, ↓reduceIte, hsum, sub_self, mul_zero, add_zero]; ring
   have he_add : caputoL2Diff β τ (fun k ↦ e k + p k) n =
-      caputoL2Diff β τ e n + caputoL2Diff β τ p n :=
-    caputoL2Diff_add β τ e p n
+      caputoL2Diff β τ e n + caputoL2Diff β τ p n := caputoL2Diff_add β τ e p n
   rw [caputoL2Diff_congr_le β τ hn hcongr, he_add, he]
 
 private lemma twoTermCompactEq_step_iff {M n : ℕ} (hn : 1 ≤ n) (K₁ K₂ α β h τ : ℝ)
@@ -1137,45 +1204,39 @@ private lemma twoTermCompactEq_step_iff {M n : ℕ} (hn : 1 ≤ n) (K₁ K₂ α
               caputoL1Diff α τ (fun k ↦ if k < n then uHist k j else 0) n) i +
             K₂ * numerovAvg M (fun j ↦
               caputoL2Diff β τ (fun k ↦ if k < n then uHist k j else 0) n) i) := by
-  rw [twoTermCompactEq_iff]
-  simp only [↓reduceIte]
-  have h1_ite :
-      (fun j ↦ caputoL1Diff α τ (fun k ↦ (if k = n then uStep else uHist k) j) n) =
-        fun j ↦ caputoL1Diff α τ (fun k ↦ if k = n then uStep j else uHist k j) n := by
+  rw [twoTermCompactEq_iff]; simp only [↓reduceIte]
+  have h1_ite : (fun j ↦ caputoL1Diff α τ (fun k ↦ (if k = n then uStep else uHist k) j) n) =
+      fun j ↦ caputoL1Diff α τ (fun k ↦ if k = n then uStep j else uHist k j) n := by
     ext j; congr 1; ext k; split_ifs <;> rfl
-  have h2_ite :
-      (fun j ↦ caputoL2Diff β τ (fun k ↦ (if k = n then uStep else uHist k) j) n) =
-        fun j ↦ caputoL2Diff β τ (fun k ↦ if k = n then uStep j else uHist k j) n := by
+  have h2_ite : (fun j ↦ caputoL2Diff β τ (fun k ↦ (if k = n then uStep else uHist k) j) n) =
+      fun j ↦ caputoL2Diff β τ (fun k ↦ if k = n then uStep j else uHist k j) n := by
     ext j; congr 1; ext k; split_ifs <;> rfl
   have h1 :
       numerovAvg M (fun j ↦ caputoL1Diff α τ (fun k ↦ if k = n then uStep j else uHist k j) n) i =
         caputoL1Weight α 0 / τ ^ α * numerovAvg M uStep i +
           numerovAvg M (fun j ↦ caputoL1Diff α τ (fun k ↦ if k < n then uHist k j else 0) n) i := by
-    have hfun :
-        (fun j ↦ caputoL1Diff α τ (fun k ↦ if k = n then uStep j else uHist k j) n) =
-          fun j ↦ caputoL1Weight α 0 / τ ^ α * uStep j +
-            caputoL1Diff α τ (fun k ↦ if k < n then uHist k j else 0) n := by
-      ext j
-      exact caputoL1Diff_step_decomp α τ uStep uHist hn j
-    rw [hfun, numerovAvg_add, numerovAvg_const_mul]
+    rw [show (fun j ↦ caputoL1Diff α τ (fun k ↦ if k = n then uStep j else uHist k j) n) =
+        fun j ↦ caputoL1Weight α 0 / τ ^ α * uStep j +
+          caputoL1Diff α τ (fun k ↦ if k < n then uHist k j else 0) n from
+        funext fun j ↦ caputoL1Diff_step_decomp α τ uStep uHist hn j,
+      numerovAvg_add, numerovAvg_const_mul]
   have h2 :
       numerovAvg M (fun j ↦ caputoL2Diff β τ (fun k ↦ if k = n then uStep j else uHist k j) n) i =
         (if n = 1 then 2 else 1) * caputoL2Weight β 0 / τ ^ β * numerovAvg M uStep i +
           numerovAvg M (fun j ↦ caputoL2Diff β τ (fun k ↦ if k < n then uHist k j else 0) n) i := by
-    have hfun :
-        (fun j ↦ caputoL2Diff β τ (fun k ↦ if k = n then uStep j else uHist k j) n) =
-          fun j ↦ (if n = 1 then 2 else 1) * caputoL2Weight β 0 / τ ^ β * uStep j +
-            caputoL2Diff β τ (fun k ↦ if k < n then uHist k j else 0) n := by
-      ext j
-      exact caputoL2Diff_step_decomp β τ uStep uHist hn j
-    rw [hfun, numerovAvg_add, numerovAvg_const_mul]
+    rw [show (fun j ↦ caputoL2Diff β τ (fun k ↦ if k = n then uStep j else uHist k j) n) =
+        fun j ↦ (if n = 1 then 2 else 1) * caputoL2Weight β 0 / τ ^ β * uStep j +
+          caputoL2Diff β τ (fun k ↦ if k < n then uHist k j else 0) n from
+        funext fun j ↦ caputoL2Diff_step_decomp β τ uStep uHist hn j,
+      numerovAvg_add, numerovAvg_const_mul]
   rw [h1_ite, h2_ite, h1, h2, twoTermCompactLeadingCoeff_def]
   constructor <;> intro heq <;> linear_combination heq
 
 /-- **Single-step unique solvability** of the compact finite-difference scheme at time level
 $n \ge 1$ given the previous time levels `uHist`: for $M \ge 1$, $h, \tau > 0$, $K_1, K_2 > 0$,
 $\alpha < 2$, and $\beta < 3$, there exists a unique grid profile `uStep : ℕ → ℝ` supported on
-$\{0, \dots, M\}$ satisfying the Dirichlet boundary conditions and `\eqref{b9}` at level $n$. -/
+$\{0, \dots, M\}$ satisfying the Dirichlet boundary conditions and Section 2
+Eq. (21) at level $n$. -/
 theorem existsUnique_twoTermCompactStep {M n : ℕ} {K₁ K₂ α β h τ : ℝ}
     (hM : 1 ≤ M) (hn : 1 ≤ n) (hh : 0 < h) (hτ : 0 < τ)
     (hK₁ : 0 < K₁) (hK₂ : 0 < K₂) (hα : α < 2) (hβ : β < 3)
@@ -1217,7 +1278,7 @@ private lemma twoTermCompactEq_congr_history {M : ℕ} {K₁ K₂ α β h τ : �
   rw [h1, h2]
 
 /-- **Global unique solvability** of the two-term compact finite-difference scheme
-`\eqref{b9}`–`\eqref{b11}` across all time levels $0 \le n \le N$: for $M \ge 1$, $h, \tau > 0$,
+Section 2 Eqs. (21)–(23) across all time levels $0 \le n \le N$: for $M \ge 1$, $h, \tau > 0$,
 $K_1, K_2 > 0$, $\alpha < 2$, and $\beta < 3$ (covering both the mixed regime
 $0 < \alpha < 1 < \beta < 2$ and the integer limit $(\alpha, \beta) = (1, 2)$), there exists a
 unique grid solution `uGrid : ℕ → ℕ → ℝ` supported on $\{0, \dots, N\} \times \{0, \dots, M\}$. -/
@@ -1229,25 +1290,14 @@ theorem existsUnique_twoTermCompactSolution {M : ℕ} (N : ℕ) {K₁ K₂ α β
       IsTwoTermCompactSolution M N K₁ K₂ α β h τ f φ₀ φ₁ varphi₀ varphi₁ uGrid := by
   induction N with
   | zero =>
-    let u₀ : ℕ → ℕ → ℝ := fun n i ↦ if n = 0 ∧ i ≤ M then φ₀ ((i : ℝ) * h) else 0
-    refine ⟨u₀, ?_, ?_⟩
-    · dsimp only
-      rw [isTwoTermCompactSolution_iff]
-      refine ⟨fun n hn1 hn0 ↦ by omega, fun i hi ↦ ?_, fun n hn1 hn0 ↦ by omega,
-        fun n i hni ↦ ?_⟩
-      · simp [u₀, hi]
-      · dsimp only [u₀]
-        exact ite_eq_right_iff.mpr fun h ↦ absurd h (by omega)
-    · intro u' hu'
-      rw [isTwoTermCompactSolution_iff] at hu'
-      rcases hu' with ⟨_, h0, _, hext⟩
-      ext n i
-      dsimp only [u₀]
-      split_ifs with hcond
-      · rcases hcond with ⟨rfl, hi⟩
-        exact h0 i hi
-      · have hnot : 0 < n ∨ M < i := by omega
-        exact hext n i hnot
+    refine ⟨fun n i ↦ if n = 0 ∧ i ≤ M then φ₀ ((i : ℝ) * h) else 0, ?_, ?_⟩
+    · dsimp only; rw [isTwoTermCompactSolution_iff]
+      refine ⟨fun n hn1 hn0 ↦ by omega, fun i hi ↦ by simp [hi], fun n hn1 hn0 ↦ by omega,
+        fun n i hni ↦ ite_eq_right (fun h ↦ absurd h (by omega))⟩
+    · intro u' hu'; rw [isTwoTermCompactSolution_iff] at hu'
+      ext n i; split_ifs with hcond
+      · rcases hcond with ⟨rfl, hi⟩; exact hu'.2.1 i hi
+      · exact hu'.2.2.2 n i (by omega)
   | succ K ih =>
     obtain ⟨uPrev, huPrev, huPrev_uniq⟩ := ih
     have hK1 : 1 ≤ K + 1 := Nat.succ_pos K
@@ -1255,93 +1305,60 @@ theorem existsUnique_twoTermCompactSolution {M : ℕ} (N : ℕ) {K₁ K₂ α β
       hM hK1 hh hτ hK₁ hK₂ hα hβ f φ₁ varphi₀ varphi₁ uPrev
     let uNext : ℕ → ℕ → ℝ := fun n ↦ if n = K + 1 then uStep else uPrev n
     refine ⟨uNext, ?_, ?_⟩
-    · rw [isTwoTermCompactSolution_iff] at huPrev ⊢
+    · dsimp only at huPrev ⊢; rw [isTwoTermCompactSolution_iff] at huPrev ⊢
       rcases huPrev with ⟨hp_eq, hp_0, hp_bdy, hp_ext⟩
       rcases huStep with ⟨hs_0, hs_M, hs_ext, hs_eq⟩
-      refine ⟨?_, ?_, ?_, ?_⟩
-      · intro n hn1 hnK i hi1 hiM
-        rcases eq_or_lt_of_le hnK with rfl | hn_lt
-        · have hcongr : ∀ k ≤ K + 1,
-              uNext k = if k = K + 1 then uStep else uPrev k := fun k _ ↦ rfl
-          rw [twoTermCompactEq_congr_history hK1 hcongr]
-          exact hs_eq i hi1 hiM
-        · have hn_le : n ≤ K := by omega
-          have hcongr : ∀ k ≤ n, uNext k = uPrev k := fun k hk ↦ by
-            have hk_ne : k ≠ K + 1 := by omega
-            simp [uNext, hk_ne]
+      refine ⟨fun n hn1 hnK i hi1 hiM ↦ ?_, fun i hi ↦ by simp [uNext, hp_0 i hi],
+        fun n hn1 hnK ↦ ?_, fun n i hni ↦ ?_⟩
+      · rcases eq_or_lt_of_le hnK with rfl | hn_lt
+        · rw [twoTermCompactEq_congr_history hK1 (fun k _ ↦ rfl)]; exact hs_eq i hi1 hiM
+        · have hcongr : ∀ k ≤ n, uNext k = uPrev k := fun k hk ↦ by
+            dsimp only [uNext]; exact ite_eq_right (by omega)
           rw [twoTermCompactEq_congr_history hn1 hcongr]
-          exact hp_eq n hn1 hn_le i hi1 hiM
-      · intro i hi
-        simp [uNext, hp_0 i hi]
-      · intro n hn1 hnK
-        rcases eq_or_lt_of_le hnK with rfl | hn_lt
+          exact hp_eq n hn1 (by omega) i hi1 hiM
+      · rcases eq_or_lt_of_le hnK with rfl | hn_lt
         · simp [uNext, hs_0, hs_M]
-        · have hn_ne : n ≠ K + 1 := by omega
-          simp [uNext, hn_ne, hp_bdy n hn1 (by omega)]
-      · intro n i hni
-        rcases hni with hn | hi
-        · have hn_ne : n ≠ K + 1 := by omega
-          simp [uNext, hn_ne, hp_ext n i (Or.inl (by omega))]
-        · dsimp only [uNext]
-          split_ifs
+        · dsimp only [uNext]; rw [ite_eq_right (by omega)]; exact hp_bdy n hn1 (by omega)
+      · rcases hni with hn | hi
+        · dsimp only [uNext]; rw [ite_eq_right (by omega)]; exact hp_ext n i (Or.inl (by omega))
+        · dsimp only [uNext]; split_ifs
           · exact hs_ext i hi
           · exact hp_ext n i (Or.inr hi)
-    · intro u' hu'
-      rw [isTwoTermCompactSolution_iff] at hu'
+    · intro u' hu'; rw [isTwoTermCompactSolution_iff] at hu'
       rcases hu' with ⟨hu'_eq, hu'_0, hu'_bdy, hu'_ext⟩
       let u'Trunc : ℕ → ℕ → ℝ := fun n i ↦ if n ≤ K then u' n i else 0
       have hu'Trunc_sol :
           IsTwoTermCompactSolution M K K₁ K₂ α β h τ f φ₀ φ₁ varphi₀ varphi₁ u'Trunc := by
         rw [isTwoTermCompactSolution_iff]
-        refine ⟨?_, ?_, ?_, ?_⟩
-        · intro n hn1 hnK i hi1 hiM
-          have hcongr : ∀ k ≤ n, u'Trunc k = u' k := fun k hk ↦ by
-            ext j
-            simp [u'Trunc, (by omega : k ≤ K)]
-          rw [twoTermCompactEq_congr_history hn1 hcongr]
-          exact hu'_eq n hn1 (by omega) i hi1 hiM
-        · intro i hi
-          simp [u'Trunc, hu'_0 i hi]
-        · intro n hn1 hnK
-          simpa [u'Trunc, hnK] using hu'_bdy n hn1 (by omega)
-        · intro n i hni
-          rcases hni with hn | hi
+        refine ⟨fun n hn1 hnK i hi1 hiM ↦ ?_, fun i hi ↦ by simp [u'Trunc, hu'_0 i hi],
+          fun n hn1 hnK ↦ by simpa [u'Trunc, hnK] using hu'_bdy n hn1 (by omega),
+          fun n i hni ↦ ?_⟩
+        · have hcongr : ∀ k ≤ n, u'Trunc k = u' k := fun k hk ↦ by
+            ext j; simp [u'Trunc, (by omega : k ≤ K)]
+          rw [twoTermCompactEq_congr_history hn1 hcongr]; exact hu'_eq n hn1 (by omega) i hi1 hiM
+        · rcases hni with hn | hi
           · simp [u'Trunc, hn]
-          · dsimp only [u'Trunc]
-            split_ifs
-            · exact hu'_ext n i (Or.inr hi)
-            · rfl
-      have htrunc_eq : u'Trunc = uPrev := huPrev_uniq u'Trunc hu'Trunc_sol
+          · dsimp only [u'Trunc]; split_ifs; exacts [hu'_ext n i (Or.inr hi), rfl]
       have hu'_lt : ∀ k ≤ K, u' k = uPrev k := fun k hk ↦ by
-        have h := congrFun htrunc_eq k
-        simpa [u'Trunc, hk] using h
+        simpa [u'Trunc, hk] using congrFun (huPrev_uniq u'Trunc hu'Trunc_sol) k
       have hu'_step : u' (K + 1) = uStep := by
-        refine huStep_uniq (u' (K + 1)) ⟨?_, ?_, ?_, ?_⟩
-        · exact (hu'_bdy (K + 1) hK1 le_rfl).1
-        · exact (hu'_bdy (K + 1) hK1 le_rfl).2
-        · intro i hi
-          exact hu'_ext (K + 1) i (Or.inr hi)
-        · intro i hi1 hiM
-          have hcongr : ∀ k ≤ K + 1,
-              (if k = K + 1 then u' (K + 1) else uPrev k) = u' k := fun k hk ↦ by
-            by_cases hk_top : k = K + 1
-            · subst hk_top; simp
-            · have hk_le : k ≤ K := by omega
-              simp [hk_top, hu'_lt k hk_le]
-          rw [twoTermCompactEq_congr_history hK1 hcongr]
-          exact hu'_eq (K + 1) hK1 le_rfl i hi1 hiM
-      ext n i
-      dsimp only [uNext]
+        refine huStep_uniq (u' (K + 1)) ⟨(hu'_bdy (K + 1) hK1 le_rfl).1,
+          (hu'_bdy (K + 1) hK1 le_rfl).2, fun i hi ↦ hu'_ext (K + 1) i (Or.inr hi),
+          fun i hi1 hiM ↦ ?_⟩
+        have hcongr : ∀ k ≤ K + 1,
+            (if k = K + 1 then u' (K + 1) else uPrev k) = u' k := fun k hk ↦ by
+          by_cases hk_top : k = K + 1
+          · subst hk_top; simp
+          · simp [hk_top, hu'_lt k (by omega)]
+        rw [twoTermCompactEq_congr_history hK1 hcongr]
+        exact hu'_eq (K + 1) hK1 le_rfl i hi1 hiM
+      ext n i; dsimp only [uNext]
       rcases lt_trichotomy n (K + 1) with hn_lt | rfl | hn_gt
-      · have hn_ne : n ≠ K + 1 := hn_lt.ne
-        rw [ite_eq_right_iff.mpr fun h ↦ absurd h hn_ne, hu'_lt n (by omega)]
+      · rw [ite_eq_right hn_lt.ne, hu'_lt n (by omega)]
       · simp [hu'_step]
-      · have hn_ne : n ≠ K + 1 := hn_gt.ne'
-        rw [ite_eq_right_iff.mpr fun h ↦ absurd h hn_ne, hu'_ext n i (Or.inl hn_gt)]
-        have huPrev_zero :
-            IsTwoTermCompactSolution M K K₁ K₂ α β h τ f φ₀ φ₁ varphi₀ varphi₁ uPrev := huPrev
-        rw [isTwoTermCompactSolution_iff] at huPrev_zero
-        exact (huPrev_zero.2.2.2 n i (Or.inl (by omega))).symm
+      · rw [ite_eq_right hn_gt.ne', hu'_ext n i (Or.inl hn_gt)]
+        rw [isTwoTermCompactSolution_iff] at huPrev
+        exact (huPrev.2.2.2 n i (Or.inl (by omega))).symm
 
 end CompactSchemeSolvability
 
@@ -1351,7 +1368,7 @@ section IntegerLimit
 
 /-- At the integer-order limit $(\alpha, \beta) = (1, 2)$ and time levels $n \ge 2$, the compact
 finite-difference equation `twoTermCompactEq` reduces identically to the classical three-level
-backward difference scheme `\eqref{b99}`:
+backward difference scheme (Section 2 Eq. (24)):
 $$K_1 \mathcal{A}_x \left(\frac{u_i^n - u_i^{n - 1}}{\tau}\right) +
 K_2 \mathcal{A}_x \left(\frac{u_i^n - 2 u_i^{n - 1} + u_i^{n - 2}}{\tau^2}\right) =
 \delta_x^2 u_i^n + \mathcal{A}_x F_i^n.$$ -/
@@ -1380,7 +1397,7 @@ theorem twoTermCompactEq_integerLimit_ge_two {M n : ℕ} (hn : 2 ≤ n)
 
 /-- At the integer-order limit $(\alpha, \beta) = (1, 2)$ and the first time level $n = 1$ with
 $\tau > 0$, the compact finite-difference equation `twoTermCompactEq` reduces identically to the
-initial-velocity scheme `\eqref{b112}`:
+initial-velocity scheme (Section 2 Eq. (25)):
 $$K_1 \mathcal{A}_x \left(\frac{u_i^1 - u_i^0}{\tau}\right) +
 2 K_2 \mathcal{A}_x \left(\frac{u_i^1 - u_i^0 - \tau \phi_1(x_i)}{\tau^2}\right) =
 \delta_x^2 u_i^1 + \mathcal{A}_x F_i^1.$$ -/
@@ -1426,7 +1443,7 @@ theorem twoTermCompactEq_integerLimit_one {M : ℕ}
   constructor <;> intro heq <;> linarith
 
 /-- Full-scheme characterization of `IsTwoTermCompactSolution` at the integer-order limit
-$(\alpha, \beta) = (1, 2)$ for $\tau > 0$ (`\eqref{b99}`–`\eqref{b111}`). -/
+$(\alpha, \beta) = (1, 2)$ for $\tau > 0$ (Section 2 Eqs. (24)–(27)). -/
 theorem isTwoTermCompactSolution_integerLimit_iff {M N : ℕ} (K₁ K₂ h τ : ℝ) (hτ : 0 < τ)
     (f : ℝ → ℝ → ℝ) (φ₀ φ₁ varphi₀ varphi₁ : ℝ → ℝ) (uGrid : ℕ → ℕ → ℝ) :
     IsTwoTermCompactSolution M N K₁ K₂ 1 2 h τ f φ₀ φ₁ varphi₀ varphi₁ uGrid ↔
@@ -1461,5 +1478,11 @@ theorem isTwoTermCompactSolution_integerLimit_iff {M N : ℕ} (K₁ K₂ h τ : 
         (heq2 n hn2 hnN i hi1 hiM)
 
 end IntegerLimit
+
+attribute [nolint defsWithUnderscore]
+  mixedCaputoTimeDeriv euclideanLaplacian multiTermTFMDWEResidual IsMultiTermTFMDWESolution
+  twoTermTFMDWE1DResidual IsTwoTermTFMDWE1DSolution twoTermSemiDiscreteResidual
+  twoTermCompactResidual twoTermCompactErrorConst twoTermCompactEq IsTwoTermCompactSolution
+  twoTermCompactLeadingCoeff
 
 end Papers.arxiv_2605_16594

@@ -1,0 +1,33 @@
+✔ [2/5] Built Axioms (3.4s)
+✔ [4/5] Built Axioms:c.o (2.2s)
+✔ [5/5] Built axioms:exe (2.1s)
+duplicate-declarations: checked 22 local modules and 7076 dependency modules; no duplicate declarations.
+axioms: audited 1997 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.DirichletCharacter.re_eq_half_of_LFunction_eq_zero"]
+✔ [39/72] Built Batteries.Tactic.Lint:c.o (221ms)
+✔ [40/72] Built Batteries.Lean.TagAttribute:c.o (202ms)
+✔ [45/72] Built Batteries.Util.LibraryNote:c.o (481ms)
+✔ [46/72] Built Batteries.Tactic.Unreachable:c.o (267ms)
+✔ [49/72] Built Batteries.Linter:c.o (167ms)
+✔ [50/72] Built Batteries.Tactic.Basic:c.o (195ms)
+✔ [53/72] Built Batteries.Classes.Order:c.o (196ms)
+✔ [54/72] Built Batteries.Lean.AttributeExtra:c.o (583ms)
+✔ [55/72] Built Batteries.Data.UInt:c.o (196ms)
+✔ [56/72] Built Batteries.Tactic.Lint.TypeClass:c.o (771ms)
+✔ [57/72] Built Batteries.Tactic.SeqFocus:c.o (697ms)
+✔ [58/72] Built Batteries.CodeAction.Deprecated:c.o (976ms)
+✔ [59/72] Built Batteries.Tactic.Init:c.o (788ms)
+✔ [60/72] Built Batteries.Tactic.Lint.Misc:c.o (1.2s)
+✔ [61/72] Built Batteries.Tactic.Lint.Basic:c.o (1.5s)
+✔ [62/72] Built Batteries.Linter.UnreachableTactic:c.o (1.3s)
+✔ [63/72] Built Batteries.Linter.UnnecessarySeqFocus:c.o (1.2s)
+✔ [64/72] Built Batteries.Data.Array.Basic:c.o (1.2s)
+✔ [65/72] Built Batteries.Tactic.Lint.Simp:c.o (2.3s)
+✔ [66/72] Built Batteries.Tactic.Alias:c.o (3.8s)
+✔ [67/72] Built Batteries.Tactic.Lint.Frontend:c.o (4.1s)
+✔ [68/72] Built runLinter (3.8s)
+✔ [70/72] Built Batteries.Util.ProofWanted:c.o (4.9s)
+✔ [71/72] Built runLinter:c.o (3.5s)
+✔ [72/72] Built runLinter:exe (2.4s)
+[«arxiv-2609-14471»/Papers_arxiv_2609_14471:default] Axiom audit: 5026 declarations checked; axioms used: [Quot.sound, Classical.choice, propext, _private.PaperLib.NumberTheory.LSeries.GeneralizedRiemannHypothesis.0.PaperLib.DirichletCharacter.re_eq_half_of_LFunction_eq_zero.megatheoremAx]
+-- Linting passed for «arxiv-2609-14471»/Papers_arxiv_2609_14471:default.

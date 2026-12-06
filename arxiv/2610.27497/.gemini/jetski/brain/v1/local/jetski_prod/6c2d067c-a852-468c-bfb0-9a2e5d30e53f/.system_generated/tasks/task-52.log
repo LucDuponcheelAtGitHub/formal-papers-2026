@@ -1,0 +1,35 @@
+✔ [6348/6658] Built PaperLib.Dynamics.LinearDynamics.UpperDensity.Basic (3.0s)
+✖ [6683/7010] Running PaperLib.NumberTheory.LogarithmicDensity.Basic
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/NumberTheory/LogarithmicDensity/Basic.lean
+✖ [6688/7010] Running Papers.arxiv_2610_27497.LogarithmicBounds
+error: Papers/arxiv_2610_27497/LogarithmicBounds.lean: bad import 'PaperLib.NumberTheory.LogarithmicDensity.Basic'
+✖ [6690/7010] Running PaperLib.NumberTheory.PiatetskiShapiro.Basic
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/NumberTheory/PiatetskiShapiro/Basic.lean
+✖ [6692/7010] Running Papers.arxiv_2610_27497.PiatetskiShapiro
+error: Papers/arxiv_2610_27497/PiatetskiShapiro.lean: bad import 'PaperLib.NumberTheory.PiatetskiShapiro.Basic'
+error: Papers/arxiv_2610_27497/PiatetskiShapiro.lean: bad import 'Papers.arxiv_2610_27497.LogarithmicBounds'
+✖ [6694/7010] Running Papers.arxiv_2610_27497.Richness
+error: Papers/arxiv_2610_27497/Richness.lean: bad import 'Papers.arxiv_2610_27497.LogarithmicBounds'
+✔ [6982/7010] Built TauCeti.Data.Rat.BoundedDen (2.3s)
+✔ [6984/7010] Built TauCeti.Algebra.ContinuedFractions.Approximations (2.1s)
+✔ [6986/7010] Built PaperLib.Meta.Megatheorem (2.4s)
+✔ [6988/7010] Built PaperLib.NumberTheory.Analytic.FareyArcs.Defs (2.7s)
+✔ [6990/7010] Built PaperLib.Combinatorics.Additive.AbstractDensity (5.6s)
+✔ [6992/7010] Built TauCeti.NumberTheory.DiophantineApproximation.Exponent (3.4s)
+✔ [6994/7010] Built TauCeti.Analysis.SpecialFunctions.Sqrt (6.0s)
+✔ [6996/7010] Built TauCeti.Analysis.SpecialFunctions.Pow.Real (2.2s)
+✔ [6998/7010] Built TauCeti.Analysis.SpecialFunctions.Pow.Bounds (3.0s)
+✔ [7000/7010] Built TauCeti.NumberTheory.DiophantineApproximation.ContinuedFractions.Basic (2.0s)
+✔ [7002/7010] Built PaperLib.NumberTheory.DiophantineApproximation.VinogradovBootstrap (14s)
+✔ [7004/7010] Built Papers.arxiv_2610_27497.Defs (4.7s)
+✔ [7006/7010] Built PaperLib.NumberTheory.DiophantineApproximation.Zaharescu (4.1s)
+✔ [7008/7010] Built Papers.arxiv_2610_27497.RestrictedApproximation (4.2s)
+Some required targets logged failures:
+- PaperLib.NumberTheory.LogarithmicDensity.Basic
+- Papers.arxiv_2610_27497.LogarithmicBounds
+- PaperLib.NumberTheory.PiatetskiShapiro.Basic
+- Papers.arxiv_2610_27497.PiatetskiShapiro
+- Papers.arxiv_2610_27497.Richness
+error: build failed

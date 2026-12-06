@@ -29,10 +29,8 @@ This module connects the finite minimal GUB cover enumeration procedure `enumera
 
 ## Source correspondence
 
-Corresponds to Section 5.2 (`\label{section:cutting planes}`, Proposition 2
-`\label{prop:robust}`, Theorem 1 `\label{thm::GUB cover}`) and Electronic Companion Section B.5
-(Algorithm 6 `\label{alg:enumerate_gub_cuts}`) of `main.tex`
-(`arXiv:2605.04510v1`).
+Corresponds to Section 5.2 (Proposition 2, Theorem 1) and Electronic Companion Section B.5
+(Algorithm 6) of `main.tex` (`arXiv:2605.04510v1`).
 
 ## Formalization notes
 

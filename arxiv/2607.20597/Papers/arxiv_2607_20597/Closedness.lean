@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zbigniew Jelonek, "On mappings with
-   Jacobian one", arXiv:2607.20597, https://arxiv.org/abs/2607.20597. Original paper copyright
+   Jacobian one", arXiv:2607.20597v2, https://arxiv.org/abs/2607.20597. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,9 +23,9 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 /-!
 # Zariski Closedness of the Bounded-Degree Polynomial Automorphism Locus
 
-This module formalizes Jelonek's Main Lemma (`Lemma 2.1` in `arXiv:2607.20597`), proving that the
-set `AVar n d` (`A(n, d)`) of polynomial automorphisms `F : ℂⁿ → ℂⁿ` of total degree at most `d`
-with formal Jacobian determinant `1` is closed in the classical affine Zariski topology on
+This module formalizes Jelonek's Main Lemma (`Lemma 2.1` in `arXiv:2607.20597v2`), proving that
+the set `AVar n d` (`A(n, d)`) of polynomial automorphisms `F : ℂⁿ → ℂⁿ` of total degree at most
+`d` with formal Jacobian determinant `1` is closed in the classical affine Zariski topology on
 `OmegaSpace n d` (`Ω(n, d)`). Every declaration in this module uses only standard Lean axioms.
 
 Following Jelonek's two-part argument verbatim:
@@ -67,14 +67,14 @@ Following Jelonek's two-part argument verbatim:
 
 ## Source correspondence
 
-- Zbigniew Jelonek, *On mappings with Jacobian one*, `arXiv:2607.20597`
-  (`jacobian-copy.tex`, Section 2, Lemma 2.1, lines 77–105):
-  - Lines 82–85 (constructibility of `A(n, d)` via `S` and Chevalley's theorem):
+- Zbigniew Jelonek, *On mappings with Jacobian one*, `arXiv:2607.20597v2`
+  (`jacobian-copy.tex`, Section 2, Lemma 2.1, lines 90–118):
+  - Lines 95–97 (constructibility of `A(n, d)` via `S` and Chevalley's theorem):
     `rightInvPairSet`, `isClosed_affineZariski_rightInvPairSet`,
     `AVar_eq_proj_rightInvPairSet_inter_XVar`, `isConstructible_affineZariski_AVar`.
-  - Lines 88–105 (Euclidean closedness of `A(n, d)` via inverse degree bound, coefficient-norm
+  - Lines 101–117 (Euclidean closedness of `A(n, d)` via inverse degree bound, coefficient-norm
     normalization, compactness, and algebraic independence): `isClosed_AVar`.
-  - Lines 77–79 & 88 (Main Lemma — Zariski closedness of `A(n, d)`):
+  - Lines 90–92 & 101 (Main Lemma — Zariski closedness of `A(n, d)`):
     `isClosed_affineZariski_AVar`.
 
 ## Formalization Notes
@@ -91,6 +91,7 @@ namespace Papers.arxiv_2607_20597
 /-- The right-inverse pair locus `S = {(F, G) ∈ Ω(n, d) × Ω(n, d ^ (n - 1)) | F ∘ G = id}`,
 modeled on the finite-coordinate affine space
 `BoundedPolyCoord n d ⊕ BoundedPolyCoord n (d ^ (n - 1)) → ℂ`. -/
+@[nolint defsWithUnderscore]
 def rightInvPairSet (n d : ℕ) :
     Set (BoundedPolyCoord n d ⊕ BoundedPolyCoord n (d ^ (n - 1)) → ℂ) :=
   {FG | MvPolynomial.compPoly (polyOf (FG ∘ Sum.inl)) (polyOf (FG ∘ Sum.inr)) = MvPolynomial.X}
@@ -501,9 +502,9 @@ theorem isClosed_AVar (n d : ℕ) : IsClosed (AVar n d) := by
 
 /-! ### 3. Jelonek's Main Lemma: Zariski closedness of `A(n, d)` -/
 
-/-- **Jelonek's Main Lemma**: the set `AVar n d` (`A(n, d)`) of polynomial automorphisms
-`F : ℂⁿ → ℂⁿ` of total degree at most `d` with formal Jacobian determinant `1` is closed in the
-classical affine Zariski topology on `OmegaSpace n d`. -/
+/-- **Jelonek's Main Lemma** (`arXiv:2607.20597v2`, Section 2, Lemma 2.1): the set `AVar n d`
+(`A(n, d)`) of polynomial automorphisms `F : ℂⁿ → ℂⁿ` of total degree at most `d` with formal
+Jacobian determinant `1` is closed in the classical affine Zariski topology on `OmegaSpace n d`. -/
 theorem isClosed_affineZariski_AVar (n d : ℕ) :
     @IsClosed (OmegaSpace n d)
       (AlgebraicGeometry.affineZariskiTopology ℂ (BoundedPolyCoord n d)) (AVar n d) :=

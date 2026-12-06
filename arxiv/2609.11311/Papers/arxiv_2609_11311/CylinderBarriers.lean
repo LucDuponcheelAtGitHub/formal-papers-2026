@@ -31,15 +31,15 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Cylindrical Barriers, General Slab Barriers, and Existence on Cylinders
 
-Formalization of Section 4.3 (`\label{lem:barrierscyl}`, Corollary 4.8, `\label{lem:barriersgen}`)
+Formalization of Section 4.3 (Lemma 4.7, Corollary 4.8, Lemma 4.9)
 of Fejne (`arXiv:2609.11311`):
 * `parabolicCylReducedBoundary` and `exists_barrier_parabolicCyl`: explicit bottom quadratic-linear
   and lateral Hölder-quadratic barriers for space-time cylinders $\mathcal{Q}_T = E \times (T_0, T)$
-  (`\label{lem:barrierscyl}`, Lemma 4.7).
+  (Lemma 4.7).
 * `existence_uniqueness_viscositySol_parabolicCyl`: unconditional existence and uniqueness of
   viscosity solutions on space-time cylinders (Corollary 4.8).
 * `exists_barrier_general`: bottom and lateral barriers for general bounded open subsets
-  $\Omega \subseteq E \times (T_0, T)$ (`\label{lem:barriersgen}`, Lemma 4.9).
+  $\Omega \subseteq E \times (T_0, T)$ (Lemma 4.9).
 * `nonvacuity_unit_interval_cyl`: concrete non-vacuity witness instantiating
   `existence_uniqueness_viscositySol_parabolicCyl` on
   $B_1(0) \times (0, 1) \subset \mathbb{R}^1 \times \mathbb{R}$.
@@ -48,7 +48,7 @@ of Fejne (`arXiv:2609.11311`):
   omitted (`README.md#formalization-notes` §3).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -225,7 +225,7 @@ private lemma exists_rpow_ratio_bound {α β : ℝ} (hα0 : 0 < α) (hα1 : α �
         ((le_max_right M₂ (1 / 2)).trans (le_max_right _ _))
 
 /-- Radial Hölder cone estimate (cf. Chambolle–Lindgren–Monneau 2012, Lemma 8.3, used in
-Lemma 4.7 `\label{lem:barrierscyl}`): for $0 < \beta < \alpha \le 1$, $R > 0$, and
+Lemma 4.7): for $0 < \beta < \alpha \le 1$, $R > 0$, and
 $0 < \|x - x_0\| < R$,
 $(\mathcal{L}_\infty)^\alpha \min(\|\cdot - x_0\|^\beta, R^\beta)(x, t) \le
 -C(\alpha, \beta) \|x - x_0\|^{\beta - \alpha}$ for an explicit constant $C(\alpha, \beta) > 0$. -/
@@ -381,7 +381,8 @@ section CylinderAndGeneralBarriers
 variable {n : ℕ}
 
 /-- Reduced parabolic boundary $\partial \tilde{Q}_T = \overline{E} \times \{T_0\} \cup
-\partial E \times (T_0, T]$ of $\mathcal{Q}_T = E \times (T_0, T)$ (`\eqref{eq:cylbdy}`). -/
+\partial E \times (T_0, T]$ of $\mathcal{Q}_T = E \times (T_0, T)$ (Section 4.3). -/
+@[expose, nolint defsWithUnderscore]
 def parabolicCylReducedBoundary (E : Set (EuclideanSpace ℝ (Fin n))) (T₀ T : ℝ) :
     Set (EuclideanSpace ℝ (Fin n) × ℝ) :=
   closure E ×ˢ {T₀} ∪ frontier E ×ˢ Set.Ioc T₀ T
@@ -390,7 +391,7 @@ theorem parabolicCylReducedBoundary_def (E : Set (EuclideanSpace ℝ (Fin n))) (
     parabolicCylReducedBoundary E T₀ T =
       closure E ×ˢ {T₀} ∪ frontier E ×ˢ Set.Ioc T₀ T := rfl
 
-/-- Bottom quadratic-linear barrier `\eqref{eq:barrierbottomcyl}` for any bounded open
+/-- Bottom quadratic-linear barrier Eq. (4.8) for any bounded open
 $\Omega \subseteq E \times (T_0, T)$ with $T_0 \le \mathrm{timeInf}\,\Omega$ and
 $\mathrm{timeSup}\,\Omega \le T$ at
 $(x_0, T_0) \in \partial \Omega \cap (\overline{E} \times \{T_0\})$. -/
@@ -519,7 +520,7 @@ theorem exists_bottom_barrier_on_slab {α : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 
     exact (min_le_right _ _).trans
       (by dsimp [ψ]; nlinarith [le_min (sq_nonneg ‖p.1 - x₀‖) (sq_nonneg R)])
 
-/-- Lateral Hölder-quadratic barrier `\eqref{eq:x0notinOx}` for any bounded open
+/-- Lateral Hölder-quadratic barrier Eq. (4.9) for any bounded open
 $\Omega \subseteq E \times (T_0, T)$ ($E$ open, $n \ge 1$) with
 $T_0 \le \mathrm{timeInf}\,\Omega$ and $\mathrm{timeSup}\,\Omega \le T$ at
 $(x_0, t_0) \in \partial \Omega \cap (\partial E \times (T_0, T])$. -/
@@ -685,7 +686,7 @@ theorem exists_lateral_barrier_on_slab {α : ℝ} (hn : 0 < n) (hα0 : 0 < α) (
       le_min (Real.rpow_nonneg (norm_nonneg _) β) (Real.rpow_nonneg hR_pos.le β)
     exact (min_le_right _ _).trans (by dsimp [ψ]; nlinarith)
 
-/-- Lemma 4.7 (`\label{lem:barrierscyl}`): For $0 < \alpha \le 1$ and a bounded open cylinder
+/-- Lemma 4.7: For $0 < \alpha \le 1$ and a bounded open cylinder
 $\mathcal{Q}_T = E \times (T_0, T)$ ($E \neq \emptyset$, $T_0 < T$), there exists a barrier at
 every reduced boundary point $(x_0, t_0) \in \partial \tilde{Q}_T = \overline{E} \times \{T_0\} \cup
 \partial E \times (T_0, T]$. -/
@@ -792,7 +793,7 @@ theorem existence_uniqueness_viscositySol_parabolicCyl {α : ℝ} (hα0 : 0 < α
   exact ((isRegularBoundaryPoint_iff α Ω g ξ₀).1
     (isRegularBoundaryPoint_of_isBarrier hα0 hα1 hne hopen hbdd hg_cont hg_bdd hg_lim hψ)).2.2
 
-/-- Lemma 4.9 (`\label{lem:barriersgen}`): For $0 < \alpha \le 1$ and any bounded open domain
+/-- Lemma 4.9: For $0 < \alpha \le 1$ and any bounded open domain
 $\Omega \subseteq E \times (T_0, T)$ ($E$ bounded open, $T_0 \le \mathrm{timeInf}\,\Omega$,
 $\mathrm{timeSup}\,\Omega \le T$), there exist barriers at every boundary point
 $\xi_0 = (x_0, t_0) \in \partial \Omega$ belonging either to
@@ -883,8 +884,8 @@ theorem nonvacuity_unit_interval_cyl :
     hg_cont hg_bdd hg_lim
   exact ⟨hu_zero, hcor.2.1, hcor.2.2.2.1⟩
 
-/-- Counterexample to literal Proposition 4.3 (`\label{prop:regular}`, `main.tex:962-964`) under
-literal Definition 4.2 (`\label{def:barrier}`, `main.tex:953-960`), which omits
+/-- Counterexample to literal Proposition 4.3 (`main.tex:962-964`) under
+literal Definition 4.2 (`main.tex:953-960`), which omits
 $\lim_{\xi \in \Omega, \xi \to \xi_0} \psi(\xi) = 0$: on $\Omega = B_1(0) \times (0, 1) \subset
 \mathbb{R}^1 \times \mathbb{R}$ with $\alpha = 1/2$, continuous bounded boundary data
 $g(x, t) = \max(0, 1 - \|x\|) \, t$, and top boundary point $\xi_0 = (0, 1) \in \partial \Omega$,

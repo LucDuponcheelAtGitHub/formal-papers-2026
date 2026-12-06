@@ -939,4 +939,15 @@ structure HasStretchBounds {U V : Type*} [MetricSpace U] [MetricSpace V]
 `main.tex:582`). -/
 noncomputable def distortion (γ₁ γ₂ : ℝ) : ℝ := γ₂ / γ₁
 
+attribute [nolint defsWithUnderscore]
+  PoincareDisk2.toUnitDisc PoincareDisk2.origin PoincareDisk2.toComplex
+  PoincareDisk2.instMetricSpace minkowskiInner Hyperboloid2.x₀ Hyperboloid2.x₁
+  Hyperboloid2.x₂ Hyperboloid2.toVec Hyperboloid2.origin poincareToHyperboloidFun
+  hyperboloidToPoincareFun poincareToHyperboloid halfSpaceDistF
+  HyperbolicHalfSpace.height HyperbolicHalfSpace.horiz HyperbolicHalfSpace.basepoint
+  HyperbolicHalfSpace.halfSpaceRawDist HyperbolicHalfSpace.instMetricSpace
+  HyperbolicHalfSpace.similarity halfSpaceOneIsoUpperHalfPlane cayleyToPoincare
+  cayleyFromPoincare upperHalfPlaneIsoPoincareDisk2 halfSpaceOneIsoPoincareDisk2
+  lshRho IsApproxNearestNeighbor distortion
+
 end Papers.arxiv_2603_19724

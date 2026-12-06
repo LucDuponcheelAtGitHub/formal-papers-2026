@@ -75,13 +75,10 @@ neural networks (PINNs) for recirculation in a deep lid-driven cavity* (`arXiv:2
 
 ## Source correspondence
 
-* `main.tex`, Section 4 (`\label{eq:hp_expansion_expanded}`,
-  `\label{eq:velocity_correction_expanded}`, `\label{eq:weak_helmholtz_expanded}`,
-  `\label{eq:error}`, `\label{eq:matched-nrmse}`, `\label{eq:re-spatial-error-physical}`,
-  and Tables 3--6).
+* `main.tex`, Section 4 (Eq. (22), Eqs. (25)--(28), and Tables 4--6; Eq. (29) in Section 5).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_38814
 
@@ -91,7 +88,7 @@ open scoped InnerProductSpace
 
 /-- Tensor-product number of modes `(P + 1)²` on a quadrilateral spectral/hp element of polynomial
 degree `P` (`49` for `P = 6`, `81` for `P = 8`). -/
-def spectralTensorModeCount (P : ℕ) : ℕ := (P + 1) ^ 2
+@[expose] def spectralTensorModeCount (P : ℕ) : ℕ := (P + 1) ^ 2
 
 @[simp, grind =]
 lemma spectralTensorModeCount_def (P : ℕ) : spectralTensorModeCount P = (P + 1) ^ 2 := rfl
@@ -104,13 +101,19 @@ lemma spectralTensorModeCount_eight : spectralTensorModeCount 8 = 81 := by norm_
 
 /-- Elemental tensor-product spectral/hp expansion
 `f_h|_{Ω_e}(ζ₁, ζ₂) = ∑_{i=0}^P ∑_{j=0}^P f̂_{ij} φ_i(ζ₁) φ_j(ζ₂)`. -/
-def spectralTensorEval (P : ℕ) (coeff : Fin (P + 1) → Fin (P + 1) → ℝ)
+@[expose] def spectralTensorEval (P : ℕ) (coeff : Fin (P + 1) → Fin (P + 1) → ℝ)
     (basis : Fin (P + 1) → ℝ → ℝ) (zeta1 zeta2 : ℝ) : ℝ :=
   ∑ i : Fin (P + 1), ∑ j : Fin (P + 1), coeff i j * basis i zeta1 * basis j zeta2
 
+lemma spectralTensorEval_def (P : ℕ) (coeff : Fin (P + 1) → Fin (P + 1) → ℝ)
+    (basis : Fin (P + 1) → ℝ → ℝ) (zeta1 zeta2 : ℝ) :
+    spectralTensorEval P coeff basis zeta1 zeta2 =
+      ∑ i : Fin (P + 1), ∑ j : Fin (P + 1), coeff i j * basis i zeta1 * basis j zeta2 := rfl
+
 /-- Explicit second-order Adams--Bashforth / IMEX multistep convective combination
 `A = 2 u^n - (1/2) u^{n-1} - Δt [2 N(u^n) - N(u^{n-1})]`. -/
-noncomputable def imexConvectiveCombo (uPrev uCurr NPrev NCurr : ℝ → ℝ → ℝ) (dt x y : ℝ) : ℝ :=
+@[expose] noncomputable def imexConvectiveCombo (uPrev uCurr NPrev NCurr : ℝ → ℝ → ℝ)
+    (dt x y : ℝ) : ℝ :=
   2 * uCurr x y - (1 / 2 : ℝ) * uPrev x y - dt * (2 * NCurr x y - NPrev x y)
 
 @[simp, grind =]
@@ -247,7 +250,7 @@ structure WeakHelmholtzProblem (V G : Type*) [NormedAddCommGroup V] [InnerProduc
   forcing : V
 
 /-- Weak Helmholtz bilinear form `a(w, u) = (3/(2Δt)) ⟨w, u⟩ + Re⁻¹ ⟨∇w, ∇u⟩`. -/
-noncomputable def WeakHelmholtzProblem.bilin {V G : Type*} [NormedAddCommGroup V]
+@[expose] noncomputable def WeakHelmholtzProblem.bilin {V G : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] [NormedAddCommGroup G] [InnerProductSpace ℝ G]
     (P : WeakHelmholtzProblem V G) (w u : V) : ℝ :=
   (3 / (2 * P.dt)) * ⟪w, u⟫_ℝ + P.Re⁻¹ * ⟪P.gradOp w, P.gradOp u⟫_ℝ
@@ -259,8 +262,8 @@ lemma WeakHelmholtzProblem.bilin_def {V G : Type*} [NormedAddCommGroup V]
     P.bilin w u = (3 / (2 * P.dt)) * ⟪w, u⟫_ℝ + P.Re⁻¹ * ⟪P.gradOp w, P.gradOp u⟫_ℝ := rfl
 
 /-- Weak Helmholtz solution predicate `∀ w, a(w, u) = ⟨w, F⟩`. -/
-def WeakHelmholtzProblem.IsSolution {V G : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [NormedAddCommGroup G] [InnerProductSpace ℝ G]
+@[expose] def WeakHelmholtzProblem.IsSolution {V G : Type*} [NormedAddCommGroup V]
+    [InnerProductSpace ℝ V] [NormedAddCommGroup G] [InnerProductSpace ℝ G]
     (P : WeakHelmholtzProblem V G) (u : V) : Prop :=
   ∀ w : V, P.bilin w u = ⟪w, P.forcing⟫_ℝ
 
@@ -323,7 +326,7 @@ structure ComparisonGrid where
   hMax : ℝ
 
 /-- Uniform `j`-th horizontal grid coordinate `xMin + j * (xMax - xMin) / (nx - 1)`. -/
-noncomputable def ComparisonGrid.coordX (G : ComparisonGrid) (j : Fin G.nx) : ℝ :=
+@[expose] noncomputable def ComparisonGrid.coordX (G : ComparisonGrid) (j : Fin G.nx) : ℝ :=
   G.xMin + (j : ℝ) * ((G.xMax - G.xMin) / ((G.nx : ℝ) - 1))
 
 /-- Definitional unfolding of `ComparisonGrid.coordX`. -/
@@ -331,7 +334,7 @@ lemma ComparisonGrid.coordX_def (G : ComparisonGrid) (j : Fin G.nx) :
     G.coordX j = G.xMin + (j : ℝ) * ((G.xMax - G.xMin) / ((G.nx : ℝ) - 1)) := rfl
 
 /-- Uniform `i`-th vertical grid coordinate `hMin + i * (hMax - hMin) / (ny - 1)`. -/
-noncomputable def ComparisonGrid.coordH (G : ComparisonGrid) (i : Fin G.ny) : ℝ :=
+@[expose] noncomputable def ComparisonGrid.coordH (G : ComparisonGrid) (i : Fin G.ny) : ℝ :=
   G.hMin + (i : ℝ) * ((G.hMax - G.hMin) / ((G.ny : ℝ) - 1))
 
 /-- Definitional unfolding of `ComparisonGrid.coordH`. -/
@@ -339,7 +342,7 @@ lemma ComparisonGrid.coordH_def (G : ComparisonGrid) (i : Fin G.ny) :
     G.coordH i = G.hMin + (i : ℝ) * ((G.hMax - G.hMin) / ((G.ny : ℝ) - 1)) := rfl
 
 /-- Common `121 × 605` Reynolds-series evaluation grid over `[0.002, 0.998] × [0.002, 4.998]`. -/
-noncomputable def commonSeriesGrid : ComparisonGrid where
+@[expose] noncomputable def commonSeriesGrid : ComparisonGrid where
   nx := 121
   ny := 605
   xMin := 0.002
@@ -348,7 +351,7 @@ noncomputable def commonSeriesGrid : ComparisonGrid where
   hMax := 4.998
 
 /-- Detailed `161 × 801` workflow evaluation grid over `[0, 1] × [0, 5]`. -/
-noncomputable def detailedWorkflowGrid : ComparisonGrid where
+@[expose] noncomputable def detailedWorkflowGrid : ComparisonGrid where
   nx := 161
   ny := 801
   xMin := 0
@@ -375,7 +378,7 @@ lemma detailedWorkflowGrid_hMin : detailedWorkflowGrid.hMin = 0 := rfl
 lemma detailedWorkflowGrid_hMax : detailedWorkflowGrid.hMax = 5 := rfl
 
 /-- Common-time CFD sensitivity `201 × 1001` grid over `[0, 1] × [0, 5]` (`Δx = Δh = 0.005`). -/
-noncomputable def sensitivityGrid : ComparisonGrid where
+@[expose] noncomputable def sensitivityGrid : ComparisonGrid where
   nx := 201
   ny := 1001
   xMin := 0
@@ -383,8 +386,20 @@ noncomputable def sensitivityGrid : ComparisonGrid where
   hMin := 0
   hMax := 5
 
+lemma sensitivityGrid_nx : sensitivityGrid.nx = 201 := rfl
+
+lemma sensitivityGrid_ny : sensitivityGrid.ny = 1001 := rfl
+
+lemma sensitivityGrid_xMin : sensitivityGrid.xMin = 0 := rfl
+
+lemma sensitivityGrid_xMax : sensitivityGrid.xMax = 1 := rfl
+
+lemma sensitivityGrid_hMin : sensitivityGrid.hMin = 0 := rfl
+
+lemma sensitivityGrid_hMax : sensitivityGrid.hMax = 5 := rfl
+
 /-- Postprocessing `321 × 1601` interpolation probe grid over `[0, 1] × [0, 5]`. -/
-noncomputable def displayProbeGrid : ComparisonGrid where
+@[expose] noncomputable def displayProbeGrid : ComparisonGrid where
   nx := 321
   ny := 1601
   xMin := 0
@@ -392,22 +407,66 @@ noncomputable def displayProbeGrid : ComparisonGrid where
   hMin := 0
   hMax := 5
 
-/-- Interior evaluation mask excluding the `0.02 W` band along all four walls:
-`0.02 < x/W < 0.98` and `0.02 < h/W < 4.98` (for `W = 1, D = 5`). -/
-def inInteriorMask (x h : ℝ) : Prop :=
-  0.02 < x ∧ x < 0.98 ∧ 0.02 < h ∧ h < 4.98
+lemma displayProbeGrid_nx : displayProbeGrid.nx = 321 := rfl
 
-/-- Upper-left interior evaluation mask: `x/W < 0.25` and `h/W > 4.75` within the interior. -/
-def inUpperLeftMask (x h : ℝ) : Prop :=
-  inInteriorMask x h ∧ x < 0.25 ∧ 4.75 < h
+lemma displayProbeGrid_ny : displayProbeGrid.ny = 1601 := rfl
+
+lemma displayProbeGrid_xMin : displayProbeGrid.xMin = 0 := rfl
+
+lemma displayProbeGrid_xMax : displayProbeGrid.xMax = 1 := rfl
+
+lemma displayProbeGrid_hMin : displayProbeGrid.hMin = 0 := rfl
+
+lemma displayProbeGrid_hMax : displayProbeGrid.hMax = 5 := rfl
+
+/-- Interior evaluation mask excluding the `0.02 W` band along all four walls:
+`0.02 < x/W < 0.98` and `0.02 < h/W < D/W - 0.02`. -/
+@[expose] def inInteriorMask (W D x h : ℝ) : Prop :=
+  0.02 < x / W ∧ x / W < 0.98 ∧ 0.02 < h / W ∧ h / W < D / W - 0.02
+
+lemma inInteriorMask_iff (W D x h : ℝ) :
+    inInteriorMask W D x h ↔
+      0.02 < x / W ∧ x / W < 0.98 ∧ 0.02 < h / W ∧ h / W < D / W - 0.02 := Iff.rfl
+
+/-- Upper-left interior evaluation mask: `x/W < 0.25` and `h/W > D/W - 0.25` within the interior. -/
+@[expose] def inUpperLeftMask (W D x h : ℝ) : Prop :=
+  inInteriorMask W D x h ∧ x / W < 0.25 ∧ D / W - 0.25 < h / W
+
+lemma inUpperLeftMask_iff (W D x h : ℝ) :
+    inUpperLeftMask W D x h ↔
+      inInteriorMask W D x h ∧ x / W < 0.25 ∧ D / W - 0.25 < h / W := Iff.rfl
 
 /-- Common Reynolds-series floor mask: `0.02 < x/W < 0.98` and `0.02 < h/W < 0.65`. -/
-def inCommonFloorMask (x h : ℝ) : Prop :=
-  inInteriorMask x h ∧ h < 0.65
+@[expose] def inCommonFloorMask (W D x h : ℝ) : Prop :=
+  inInteriorMask W D x h ∧ h / W < 0.65
+
+lemma inCommonFloorMask_iff (W D x h : ℝ) :
+    inCommonFloorMask W D x h ↔ inInteriorMask W D x h ∧ h / W < 0.65 := Iff.rfl
 
 /-- Detailed workflow floor mask: `0.02 < x/W < 0.98` and `0.02 < h/W < 0.4`. -/
-def inDetailedFloorMask (x h : ℝ) : Prop :=
-  inInteriorMask x h ∧ h < 0.4
+@[expose] def inDetailedFloorMask (W D x h : ℝ) : Prop :=
+  inInteriorMask W D x h ∧ h / W < 0.4
+
+lemma inDetailedFloorMask_iff (W D x h : ℝ) :
+    inDetailedFloorMask W D x h ↔ inInteriorMask W D x h ∧ h / W < 0.4 := Iff.rfl
+
+lemma inInteriorMask_unit_five (x h : ℝ) :
+    inInteriorMask 1 5 x h ↔ 0.02 < x ∧ x < 0.98 ∧ 0.02 < h ∧ h < 4.98 := by
+  simp [inInteriorMask]
+  norm_num
+
+lemma inUpperLeftMask_unit_five (x h : ℝ) :
+    inUpperLeftMask 1 5 x h ↔ inInteriorMask 1 5 x h ∧ x < 0.25 ∧ 4.75 < h := by
+  simp [inUpperLeftMask]
+  norm_num
+
+lemma inCommonFloorMask_unit_five (x h : ℝ) :
+    inCommonFloorMask 1 5 x h ↔ inInteriorMask 1 5 x h ∧ h < 0.65 := by
+  simp [inCommonFloorMask]
+
+lemma inDetailedFloorMask_unit_five (x h : ℝ) :
+    inDetailedFloorMask 1 5 x h ↔ inInteriorMask 1 5 x h ∧ h < 0.4 := by
+  simp [inDetailedFloorMask]
 
 /-- Exact `j`-th horizontal coordinate `(20 + 83 j) / 10000` on the `121 × 605` grid. -/
 noncomputable def commonSeriesX (j : Fin 121) : ℝ :=
@@ -617,7 +676,7 @@ variable {ι : Type*}
 
 /-- Global interior pressure gauge alignment `p_g = p - ⟨p⟩_interior` subtracting the arithmetic
 mean of `p` over `interiorIdx`. -/
-noncomputable def gaugeAlignPressure (interiorIdx : Finset ι) (p : ι → ℝ) (i : ι) : ℝ :=
+@[expose] noncomputable def gaugeAlignPressure (interiorIdx : Finset ι) (p : ι → ℝ) (i : ι) : ℝ :=
   p i - (∑ j ∈ interiorIdx, p j) / (interiorIdx.card : ℝ)
 
 lemma gaugeAlignPressure_def (interiorIdx : Finset ι) (p : ι → ℝ) (i : ι) :
@@ -649,21 +708,34 @@ theorem gaugeAlignPressure_add_const {interiorIdx : Finset ι} (hne : interiorId
 /-- Regional vector velocity RMS discrepancy
 `E_u(R) = U [ N_R⁻¹ ∑_{i ∈ R} ((u_i - u_i^CFD)² + (v_i - v_i^CFD)²) ]^{1/2}`
 (without a factor of `1/2` between components). -/
-noncomputable def velocityRMS (U : ℝ) (R : Finset ι)
+@[expose] noncomputable def velocityRMS (U : ℝ) (R : Finset ι)
     (uPinn vPinn uCfd vCfd : ι → ℝ) : ℝ :=
   U * Real.sqrt ((∑ i ∈ R, ((uPinn i - uCfd i) ^ 2 + (vPinn i - vCfd i) ^ 2)) / (R.card : ℝ))
 
+lemma velocityRMS_def (U : ℝ) (R : Finset ι) (uPinn vPinn uCfd vCfd : ι → ℝ) :
+    velocityRMS U R uPinn vPinn uCfd vCfd =
+      U * Real.sqrt ((∑ i ∈ R, ((uPinn i - uCfd i) ^ 2 + (vPinn i - vCfd i) ^ 2)) /
+        (R.card : ℝ)) := rfl
+
 /-- Regional gauge-aligned pressure RMS discrepancy
 `E_p(R) = ρ U² [ N_R⁻¹ ∑_{i ∈ R} (p_{g,i} - p_{g,i}^CFD)² ]^{1/2}`. -/
-noncomputable def pressureRMS (rho U : ℝ) (R : Finset ι)
+@[expose] noncomputable def pressureRMS (rho U : ℝ) (R : Finset ι)
     (pPinn pCfd : ι → ℝ) : ℝ :=
   rho * U ^ 2 * Real.sqrt ((∑ i ∈ R, (pPinn i - pCfd i) ^ 2) / (R.card : ℝ))
 
+lemma pressureRMS_def (rho U : ℝ) (R : Finset ι) (pPinn pCfd : ι → ℝ) :
+    pressureRMS rho U R pPinn pCfd =
+      rho * U ^ 2 * Real.sqrt ((∑ i ∈ R, (pPinn i - pCfd i) ^ 2) / (R.card : ℝ)) := rfl
+
 /-- Regional sampled-vorticity RMS discrepancy
 `E_ω(R) = (U / W) [ N_R⁻¹ ∑_{i ∈ R} (ω_i - ω_i^CFD)² ]^{1/2}`. -/
-noncomputable def vorticityRMS (U W : ℝ) (R : Finset ι)
+@[expose] noncomputable def vorticityRMS (U W : ℝ) (R : Finset ι)
     (omegaPinn omegaCfd : ι → ℝ) : ℝ :=
   (U / W) * Real.sqrt ((∑ i ∈ R, (omegaPinn i - omegaCfd i) ^ 2) / (R.card : ℝ))
+
+lemma vorticityRMS_def (U W : ℝ) (R : Finset ι) (omegaPinn omegaCfd : ι → ℝ) :
+    vorticityRMS U W R omegaPinn omegaCfd =
+      (U / W) * Real.sqrt ((∑ i ∈ R, (omegaPinn i - omegaCfd i) ^ 2) / (R.card : ℝ)) := rfl
 
 /-- Bridge between regional `velocityRMS` on `Finset.univ` (`U = 1`) and
 `√2 * NeuralNetwork.overallRootMeanSquareError`. -/
@@ -689,17 +761,29 @@ theorem pressureRMS_univ_eq_rmse {κ : Type*} [Fintype κ] (pPinn pCfd : κ → 
 
 /-- Matched-reference velocity NRMSE dividing `E_u / U` by the CFD vector RMS on the same region
 `R`. -/
-noncomputable def velocityNRMSE (R : Finset ι) (uPinn vPinn uCfd vCfd : ι → ℝ) : ℝ :=
+@[expose] noncomputable def velocityNRMSE (R : Finset ι) (uPinn vPinn uCfd vCfd : ι → ℝ) : ℝ :=
   velocityRMS 1 R uPinn vPinn uCfd vCfd / velocityRMS 1 R uCfd vCfd 0 0
 
+lemma velocityNRMSE_def (R : Finset ι) (uPinn vPinn uCfd vCfd : ι → ℝ) :
+    velocityNRMSE R uPinn vPinn uCfd vCfd =
+      velocityRMS 1 R uPinn vPinn uCfd vCfd / velocityRMS 1 R uCfd vCfd 0 0 := rfl
+
 /-- Matched-reference vorticity NRMSE dividing `E_ω W / U` by the CFD vorticity RMS on `R`. -/
-noncomputable def vorticityNRMSE (R : Finset ι) (omegaPinn omegaCfd : ι → ℝ) : ℝ :=
+@[expose] noncomputable def vorticityNRMSE (R : Finset ι) (omegaPinn omegaCfd : ι → ℝ) : ℝ :=
   vorticityRMS 1 1 R omegaPinn omegaCfd / vorticityRMS 1 1 R omegaCfd 0
+
+lemma vorticityNRMSE_def (R : Finset ι) (omegaPinn omegaCfd : ι → ℝ) :
+    vorticityNRMSE R omegaPinn omegaCfd =
+      vorticityRMS 1 1 R omegaPinn omegaCfd / vorticityRMS 1 1 R omegaCfd 0 := rfl
 
 /-- Matched-reference pressure NRMSE dividing `E_p / (ρ U²)` by the globally gauge-aligned CFD
 pressure RMS on `R`. -/
-noncomputable def pressureNRMSE (R : Finset ι) (pPinn pCfd : ι → ℝ) : ℝ :=
+@[expose] noncomputable def pressureNRMSE (R : Finset ι) (pPinn pCfd : ι → ℝ) : ℝ :=
   pressureRMS 1 1 R pPinn pCfd / pressureRMS 1 1 R pCfd 0
+
+lemma pressureNRMSE_def (R : Finset ι) (pPinn pCfd : ι → ℝ) :
+    pressureNRMSE R pPinn pCfd =
+      pressureRMS 1 1 R pPinn pCfd / pressureRMS 1 1 R pCfd 0 := rfl
 
 /-- Nonnegativity of matched-reference velocity NRMSE. -/
 theorem velocityNRMSE_nonneg (R : Finset ι) (uPinn vPinn uCfd vCfd : ι → ℝ) :
@@ -724,7 +808,7 @@ end GaugeAndMetrics
 /-! ### Incompressible Stagnation-Point Jacobian Classification -/
 
 /-- Planar velocity Jacobian matrix `J(x, y) = [[∂_x u, ∂_y u], [∂_x v, ∂_y v]]`. -/
-noncomputable def velJacobian (u v : ℝ → ℝ → ℝ) (x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def velJacobian (u v : ℝ → ℝ → ℝ) (x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j : Fin 2 ↦ match i, j with
     | 0, 0 => curriedPartialX u x y
     | 0, 1 => curriedPartialY u x y
@@ -796,5 +880,19 @@ theorem det_velJacobian_streamVel_eq {ψ : ℝ → ℝ → ℝ} {x y : ℝ}
     curriedPartialX_curriedPartialY, curriedPartialY_curriedPartialY, curriedPartialX_neg,
     curriedPartialX_curriedPartialX, curriedPartialY_neg, curriedPartialY_curriedPartialX, hcomm]
   ring
+
+attribute [nolint defsWithUnderscore]
+  spectralTensorModeCount spectralTensorEval imexConvectiveCombo
+  WeakHelmholtzProblem.dt WeakHelmholtzProblem.Re
+  WeakHelmholtzProblem.gradOp WeakHelmholtzProblem.forcing
+  WeakHelmholtzProblem.bilin WeakHelmholtzProblem.IsSolution
+  ComparisonGrid.nx ComparisonGrid.ny ComparisonGrid.xMin ComparisonGrid.xMax
+  ComparisonGrid.hMin ComparisonGrid.hMax ComparisonGrid.coordX ComparisonGrid.coordH
+  commonSeriesGrid detailedWorkflowGrid sensitivityGrid displayProbeGrid
+  inInteriorMask inUpperLeftMask inCommonFloorMask inDetailedFloorMask
+  commonSeriesX commonSeriesH commonInteriorXSet commonInteriorHSet
+  commonFloorHSet commonUpperStripHSet commonNearLidHSet
+  gaugeAlignPressure velocityRMS pressureRMS vorticityRMS
+  velocityNRMSE vorticityNRMSE pressureNRMSE velJacobian
 
 end Papers.arxiv_2610_38814

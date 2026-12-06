@@ -10,8 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2602_22501.WlpMetric
+public import PaperLib.Analysis.PDE.AxisymmetricHarmonic.Basic
 
+import Papers.arxiv_2602_22501.WlpMetric
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt

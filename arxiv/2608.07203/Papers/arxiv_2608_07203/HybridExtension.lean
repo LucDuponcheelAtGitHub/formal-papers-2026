@@ -33,9 +33,8 @@ Daniele Sansoni and Ranald Clouston, "Embedding Modal Logics into Logics of Bunc
 
 ## Source correspondence
 
-- `main_archive_version.tex` (`\label{Sec:language_ext}`, Section 6.1, and Appendix A.2,
-  Hybrid BBI valuation and Axiomatic Hybrid S4): hybrid modal/BBI syntax with `@` and
-  $\downarrow$, semantics, and `HyS4ExtDerives`.
+- `main_archive_version.tex` (Section 6.1, and Appendix A.2, Defs. A.3–A.4, L1287–1345):
+  hybrid modal/BBI syntax with `@` and $\downarrow$, semantics, and `HyS4ExtDerives`.
 
 ## Formalization Notes
 
@@ -77,6 +76,7 @@ inductive HyModalFormula (K : Type u) (N : Type v) : Type (max u v)
 namespace HyModalFormula
 
 /-- Default hybrid modal formula $\top$. -/
+@[nolint defsWithUnderscore]
 instance instInhabited (K : Type u) (N : Type v) : Inhabited (HyModalFormula K N) := ⟨.top⟩
 
 /-- `HyModalFormula K N` is nontrivial (`⊤ ≠ ⊥`). -/
@@ -86,20 +86,23 @@ instance instNontrivial (K : Type u) (N : Type v) : Nontrivial (HyModalFormula K
 variable {K : Type u} {N : Type v} {W : Type w}
 
 /-- Derived material implication $\varphi \to \psi := \neg \varphi \lor \psi$. -/
-@[expose] def imp (φ ψ : HyModalFormula K N) : HyModalFormula K N := φ.neg.or ψ
+@[expose, nolint defsWithUnderscore]
+def imp (φ ψ : HyModalFormula K N) : HyModalFormula K N := φ.neg.or ψ
 
 /-- Definitional expansion of `HyModalFormula.imp`. -/
 lemma imp_def (φ ψ : HyModalFormula K N) : φ.imp ψ = φ.neg.or ψ := rfl
 
 /-- Derived biconditional
 $\varphi \leftrightarrow \psi := (\varphi \to \psi) \land (\psi \to \varphi)$. -/
-@[expose] def iff (φ ψ : HyModalFormula K N) : HyModalFormula K N := (φ.imp ψ).and (ψ.imp φ)
+@[expose, nolint defsWithUnderscore]
+def iff (φ ψ : HyModalFormula K N) : HyModalFormula K N := (φ.imp ψ).and (ψ.imp φ)
 
 /-- Definitional expansion of `HyModalFormula.iff`. -/
 lemma iff_def (φ ψ : HyModalFormula K N) : φ.iff ψ = (φ.imp ψ).and (ψ.imp φ) := rfl
 
 /-- Occurrence predicate stating that nominal `j` appears anywhere in a `HyModalFormula`. -/
-@[expose] def OccursNom (j : N) : HyModalFormula K N → Prop
+@[expose, nolint defsWithUnderscore]
+def OccursNom (j : N) : HyModalFormula K N → Prop
   | .var _ | .top | .bot => False
   | .nom i => j = i
   | .and φ ψ | .or φ ψ => φ.OccursNom j ∨ ψ.OccursNom j
@@ -135,7 +138,8 @@ theorem finite_occursNom (φ : HyModalFormula K N) : {j : N | φ.OccursNom j}.Fi
   | «at» i _ ih => exact (Set.finite_singleton i).union ih
 
 /-- Uniform nominal renaming $\varphi^\sigma$ on `HyModalFormula K N`. -/
-@[expose] def subst (σ : N → N) : HyModalFormula K N → HyModalFormula K N
+@[expose, nolint defsWithUnderscore]
+def subst (σ : N → N) : HyModalFormula K N → HyModalFormula K N
   | .var k => .var k
   | .nom i => .nom (σ i)
   | .top => .top
@@ -184,7 +188,8 @@ theorem subst_eq_self_of_occursNom {σ : N → N} {φ : HyModalFormula K N}
     simp only [subst_at, h i (Or.inl rfl), ih (fun j hj ↦ h j (Or.inr hj))]
 
 /-- Hybrid Kripke satisfaction $w \Vdash_\rho \varphi$ in a hybrid Kripke model $(R, V, \rho)$. -/
-@[expose] def Satisfies (R : SetRel W W) (V : K → Set W) (ρ : N → W) :
+@[expose, nolint defsWithUnderscore]
+def Satisfies (R : SetRel W W) (V : K → Set W) (ρ : N → W) :
     W → HyModalFormula K N → Prop
   | w, .var k => w ∈ V k
   | w, .nom i => ρ i = w
@@ -275,7 +280,8 @@ theorem satisfies_congr_nom (R : SetRel W W) (V : K → Set W) {ρ₁ ρ₂ : N 
     exact ih (fun j hj ↦ h j (Or.inr hj))
 
 /-- Hybrid model validity $(R, V, \rho) \models \varphi$. -/
-@[expose] def ValidInModel (R : SetRel W W) (V : K → Set W) (ρ : N → W)
+@[expose, nolint defsWithUnderscore]
+def ValidInModel (R : SetRel W W) (V : K → Set W) (ρ : N → W)
     (φ : HyModalFormula K N) : Prop :=
   ∀ w : W, φ.Satisfies R V ρ w
 
@@ -284,7 +290,8 @@ theorem satisfies_congr_nom (R : SetRel W W) (V : K → Set W) {ρ₁ ρ₂ : N 
     φ.ValidInModel R V ρ ↔ ∀ w : W, φ.Satisfies R V ρ w := Iff.rfl
 
 /-- Hybrid frame validity $R \models \varphi$. -/
-@[expose] def ValidOnFrame (R : SetRel W W) (φ : HyModalFormula K N) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def ValidOnFrame (R : SetRel W W) (φ : HyModalFormula K N) : Prop :=
   ∀ (V : K → Set W) (ρ : N → W), φ.ValidInModel R V ρ
 
 @[simp] theorem validOnFrame_iff {R : SetRel W W} {φ : HyModalFormula K N} :
@@ -320,6 +327,7 @@ inductive HyBBIFormula (K : Type u) (N : Type v) : Type (max u v)
 namespace HyBBIFormula
 
 /-- Default hybrid BBI formula $\top$. -/
+@[nolint defsWithUnderscore]
 instance instInhabited (K : Type u) (N : Type v) : Inhabited (HyBBIFormula K N) := ⟨.top⟩
 
 /-- `HyBBIFormula K N` is nontrivial (`⊤ ≠ ⊥`). -/
@@ -329,21 +337,24 @@ instance instNontrivial (K : Type u) (N : Type v) : Nontrivial (HyBBIFormula K N
 variable {K : Type u} {N : Type v} {M : Type w}
 
 /-- Derived material implication $\varphi \to \psi := \neg \varphi \lor \psi$. -/
-@[expose] def imp (φ ψ : HyBBIFormula K N) : HyBBIFormula K N := φ.neg.or ψ
+@[expose, nolint defsWithUnderscore]
+def imp (φ ψ : HyBBIFormula K N) : HyBBIFormula K N := φ.neg.or ψ
 
 /-- Definitional expansion of `HyBBIFormula.imp`. -/
 lemma imp_def (φ ψ : HyBBIFormula K N) : φ.imp ψ = φ.neg.or ψ := rfl
 
 /-- Derived biconditional
 $\varphi \leftrightarrow \psi := (\varphi \to \psi) \land (\psi \to \varphi)$. -/
-@[expose] def iff (φ ψ : HyBBIFormula K N) : HyBBIFormula K N := (φ.imp ψ).and (ψ.imp φ)
+@[expose, nolint defsWithUnderscore]
+def iff (φ ψ : HyBBIFormula K N) : HyBBIFormula K N := (φ.imp ψ).and (ψ.imp φ)
 
 /-- Definitional expansion of `HyBBIFormula.iff`. -/
 lemma iff_def (φ ψ : HyBBIFormula K N) : φ.iff ψ = (φ.imp ψ).and (ψ.imp φ) := rfl
 
 /-- Septraction
 $\varphi \mathrel{-\!\!\circledast} \psi := \neg(\varphi \mathrel{-\mkern-6mu*} \neg\psi)$. -/
-@[expose] def septraction (φ ψ : HyBBIFormula K N) : HyBBIFormula K N :=
+@[expose, nolint defsWithUnderscore]
+def septraction (φ ψ : HyBBIFormula K N) : HyBBIFormula K N :=
   (φ.magicWand ψ.neg).neg
 
 /-- Definitional expansion of `HyBBIFormula.septraction`. -/
@@ -351,7 +362,8 @@ lemma septraction_def (φ ψ : HyBBIFormula K N) :
     φ.septraction ψ = (φ.magicWand ψ.neg).neg := rfl
 
 /-- Occurrence predicate stating that nominal `j` appears anywhere in a `HyBBIFormula`. -/
-@[expose] def OccursNom (j : N) : HyBBIFormula K N → Prop
+@[expose, nolint defsWithUnderscore]
+def OccursNom (j : N) : HyBBIFormula K N → Prop
   | .var _ | .top | .bot | .unitI => False
   | .nom i => j = i
   | .and φ ψ | .or φ ψ | .sepConj φ ψ | .magicWand φ ψ => φ.OccursNom j ∨ ψ.OccursNom j
@@ -391,7 +403,8 @@ theorem finite_occursNom (φ : HyBBIFormula K N) : {j : N | φ.OccursNom j}.Fini
   | «at» i _ ih => exact (Set.finite_singleton i).union ih
 
 /-- Uniform nominal renaming $\varphi^\sigma$ on `HyBBIFormula K N`. -/
-@[expose] def subst (σ : N → N) : HyBBIFormula K N → HyBBIFormula K N
+@[expose, nolint defsWithUnderscore]
+def subst (σ : N → N) : HyBBIFormula K N → HyBBIFormula K N
   | .var k => .var k
   | .nom i => .nom (σ i)
   | .top => .top
@@ -429,7 +442,8 @@ theorem finite_occursNom (φ : HyBBIFormula K N) : {j : N | φ.OccursNom j}.Fini
 
 /-- Hybrid BBI forcing relation $r \Vdash_\rho \varphi$ in a hybrid resource model
 $(F, v, \rho)$. -/
-@[expose] def Forces (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) :
+@[expose, nolint defsWithUnderscore]
+def Forces (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) :
     M → HyBBIFormula K N → Prop
   | r, .var k => r ∈ v k
   | r, .nom i => ρ i = r
@@ -444,35 +458,46 @@ $(F, v, \rho)$. -/
   | _, .at i φ => φ.Forces F v ρ (ρ i)
 
 @[simp] lemma forces_var (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M) (k : K) :
-    (var k : HyBBIFormula K N).Forces F v ρ r ↔ r ∈ v k := Iff.rfl
+    (var k : HyBBIFormula K N).Forces F v ρ r ↔ r ∈ v k :=
+  @Iff.rfl ((var k : HyBBIFormula K N).Forces F v ρ r)
 @[simp] lemma forces_nom (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M) (i : N) :
-    (nom i : HyBBIFormula K N).Forces F v ρ r ↔ ρ i = r := Iff.rfl
+    (nom i : HyBBIFormula K N).Forces F v ρ r ↔ ρ i = r :=
+  @Iff.rfl ((nom i : HyBBIFormula K N).Forces F v ρ r)
 @[simp] lemma forces_top (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M) :
-    (top : HyBBIFormula K N).Forces F v ρ r := trivial
+    (top : HyBBIFormula K N).Forces F v ρ r :=
+  (trivial : (top : HyBBIFormula K N).Forces F v ρ r)
 @[simp] lemma forces_bot (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M) :
-    ¬ (bot : HyBBIFormula K N).Forces F v ρ r := id
+    ¬ (bot : HyBBIFormula K N).Forces F v ρ r :=
+  (id : ¬ (bot : HyBBIFormula K N).Forces F v ρ r)
 @[simp] lemma forces_and (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M)
     (φ ψ : HyBBIFormula K N) :
-    (φ.and ψ).Forces F v ρ r ↔ φ.Forces F v ρ r ∧ ψ.Forces F v ρ r := Iff.rfl
+    (φ.and ψ).Forces F v ρ r ↔ φ.Forces F v ρ r ∧ ψ.Forces F v ρ r :=
+  @Iff.rfl ((φ.and ψ).Forces F v ρ r)
 @[simp] lemma forces_or (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M)
     (φ ψ : HyBBIFormula K N) :
-    (φ.or ψ).Forces F v ρ r ↔ φ.Forces F v ρ r ∨ ψ.Forces F v ρ r := Iff.rfl
+    (φ.or ψ).Forces F v ρ r ↔ φ.Forces F v ρ r ∨ ψ.Forces F v ρ r :=
+  @Iff.rfl ((φ.or ψ).Forces F v ρ r)
 @[simp] lemma forces_neg (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M)
     (φ : HyBBIFormula K N) :
-    φ.neg.Forces F v ρ r ↔ ¬ φ.Forces F v ρ r := Iff.rfl
+    φ.neg.Forces F v ρ r ↔ ¬ φ.Forces F v ρ r :=
+  @Iff.rfl (φ.neg.Forces F v ρ r)
 @[simp] lemma forces_unitI (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M) :
-    (unitI : HyBBIFormula K N).Forces F v ρ r ↔ r = F.e := Iff.rfl
+    (unitI : HyBBIFormula K N).Forces F v ρ r ↔ r = F.e :=
+  @Iff.rfl ((unitI : HyBBIFormula K N).Forces F v ρ r)
 @[simp] lemma forces_sepConj (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M)
     (φ ψ : HyBBIFormula K N) :
     (φ.sepConj ψ).Forces F v ρ r ↔
-      ∃ r₁ r₂ : M, F.rel r₁ r₂ r ∧ φ.Forces F v ρ r₁ ∧ ψ.Forces F v ρ r₂ := Iff.rfl
+      ∃ r₁ r₂ : M, F.rel r₁ r₂ r ∧ φ.Forces F v ρ r₁ ∧ ψ.Forces F v ρ r₂ :=
+  @Iff.rfl ((φ.sepConj ψ).Forces F v ρ r)
 @[simp] lemma forces_magicWand (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M)
     (φ ψ : HyBBIFormula K N) :
     (φ.magicWand ψ).Forces F v ρ r ↔
-      ∀ r₁ r₂ : M, F.rel r r₁ r₂ → φ.Forces F v ρ r₁ → ψ.Forces F v ρ r₂ := Iff.rfl
+      ∀ r₁ r₂ : M, F.rel r r₁ r₂ → φ.Forces F v ρ r₁ → ψ.Forces F v ρ r₂ :=
+  @Iff.rfl ((φ.magicWand ψ).Forces F v ρ r)
 @[simp] lemma forces_at (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M) (i : N)
     (φ : HyBBIFormula K N) :
-    (HyBBIFormula.at i φ).Forces F v ρ r ↔ φ.Forces F v ρ (ρ i) := Iff.rfl
+    (HyBBIFormula.at i φ).Forces F v ρ r ↔ φ.Forces F v ρ (ρ i) :=
+  @Iff.rfl ((HyBBIFormula.at i φ).Forces F v ρ r)
 @[simp] theorem forces_imp (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M)
     (φ ψ : HyBBIFormula K N) :
     (φ.imp ψ).Forces F v ρ r ↔ (φ.Forces F v ρ r → ψ.Forces F v ρ r) := by
@@ -536,7 +561,8 @@ theorem forces_congr_nom (F : ResourceFrame M) (v : K → Set M) {ρ₁ ρ₂ : 
     exact ih (fun j hj ↦ h j (Or.inr hj))
 
 /-- Hybrid resource model validity $(F, v, \rho) \models \varphi$. -/
-@[expose] def ValidInModel (F : ResourceFrame M) (v : K → Set M) (ρ : N → M)
+@[expose, nolint defsWithUnderscore]
+def ValidInModel (F : ResourceFrame M) (v : K → Set M) (ρ : N → M)
     (φ : HyBBIFormula K N) : Prop :=
   ∀ r : M, φ.Forces F v ρ r
 
@@ -545,7 +571,8 @@ theorem forces_congr_nom (F : ResourceFrame M) (v : K → Set M) {ρ₁ ρ₂ : 
     φ.ValidInModel F v ρ ↔ ∀ r : M, φ.Forces F v ρ r := Iff.rfl
 
 /-- Hybrid resource frame validity $F \models \varphi$. -/
-@[expose] def ValidOnFrame (F : ResourceFrame M) (φ : HyBBIFormula K N) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def ValidOnFrame (F : ResourceFrame M) (φ : HyBBIFormula K N) : Prop :=
   ∀ (v : K → Set M) (ρ : N → M), φ.ValidInModel F v ρ
 
 @[simp] theorem validOnFrame_iff {F : ResourceFrame M} {φ : HyBBIFormula K N} :
@@ -581,6 +608,7 @@ inductive HyBindModalFormula (K : Type u) (N : Type v) : Type (max u v)
 namespace HyBindModalFormula
 
 /-- Default binder hybrid modal formula $\top$. -/
+@[nolint defsWithUnderscore]
 instance instInhabited (K : Type u) (N : Type v) : Inhabited (HyBindModalFormula K N) := ⟨.top⟩
 
 /-- `HyBindModalFormula K N` is nontrivial (`⊤ ≠ ⊥`). -/
@@ -590,13 +618,15 @@ instance instNontrivial (K : Type u) (N : Type v) : Nontrivial (HyBindModalFormu
 variable {K : Type u} {N : Type v} {W : Type w}
 
 /-- Derived material implication $\varphi \to \psi := \neg \varphi \lor \psi$. -/
-@[expose] def imp (φ ψ : HyBindModalFormula K N) : HyBindModalFormula K N := φ.neg.or ψ
+@[expose, nolint defsWithUnderscore]
+def imp (φ ψ : HyBindModalFormula K N) : HyBindModalFormula K N := φ.neg.or ψ
 
 /-- Definitional expansion of `HyBindModalFormula.imp`. -/
 lemma imp_def (φ ψ : HyBindModalFormula K N) : φ.imp ψ = φ.neg.or ψ := rfl
 
 /-- Hybrid Kripke satisfaction with the downarrow binder $\downarrow i. \varphi$. -/
-@[expose] noncomputable def Satisfies (R : SetRel W W) (V : K → Set W) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def Satisfies (R : SetRel W W) (V : K → Set W) :
     (N → W) → W → HyBindModalFormula K N → Prop
   | _, w, .var k => w ∈ V k
   | ρ, w, .nom i => ρ i = w
@@ -681,6 +711,7 @@ inductive HyBindBBIFormula (K : Type u) (N : Type v) : Type (max u v)
 namespace HyBindBBIFormula
 
 /-- Default binder hybrid BBI formula $\top$. -/
+@[nolint defsWithUnderscore]
 instance instInhabited (K : Type u) (N : Type v) : Inhabited (HyBindBBIFormula K N) := ⟨.top⟩
 
 /-- `HyBindBBIFormula K N` is nontrivial (`⊤ ≠ ⊥`). -/
@@ -690,14 +721,16 @@ instance instNontrivial (K : Type u) (N : Type v) : Nontrivial (HyBindBBIFormula
 variable {K : Type u} {N : Type v} {M : Type w}
 
 /-- Derived material implication $\varphi \to \psi := \neg \varphi \lor \psi$. -/
-@[expose] def imp (φ ψ : HyBindBBIFormula K N) : HyBindBBIFormula K N := φ.neg.or ψ
+@[expose, nolint defsWithUnderscore]
+def imp (φ ψ : HyBindBBIFormula K N) : HyBindBBIFormula K N := φ.neg.or ψ
 
 /-- Definitional expansion of `HyBindBBIFormula.imp`. -/
 lemma imp_def (φ ψ : HyBindBBIFormula K N) : φ.imp ψ = φ.neg.or ψ := rfl
 
 /-- Septraction
 $\varphi \mathrel{-\!\!\circledast} \psi := \neg(\varphi \mathrel{-\mkern-6mu*} \neg\psi)$. -/
-@[expose] def septraction (φ ψ : HyBindBBIFormula K N) : HyBindBBIFormula K N :=
+@[expose, nolint defsWithUnderscore]
+def septraction (φ ψ : HyBindBBIFormula K N) : HyBindBBIFormula K N :=
   (φ.magicWand ψ.neg).neg
 
 /-- Definitional expansion of `HyBindBBIFormula.septraction`. -/
@@ -705,7 +738,8 @@ lemma septraction_def (φ ψ : HyBindBBIFormula K N) :
     φ.septraction ψ = (φ.magicWand ψ.neg).neg := rfl
 
 /-- Hybrid BBI forcing with the downarrow binder $\downarrow i. \varphi$. -/
-@[expose] noncomputable def Forces (F : ResourceFrame M) (v : K → Set M) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def Forces (F : ResourceFrame M) (v : K → Set M) :
     (N → M) → M → HyBindBBIFormula K N → Prop
   | _, r, .var k => r ∈ v k
   | ρ, r, .nom i => ρ i = r
@@ -724,35 +758,46 @@ lemma septraction_def (φ ψ : HyBindBBIFormula K N) :
       φ.Forces F v (Function.update ρ i r) r
 
 @[simp] lemma forces_var (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M) (k : K) :
-    (var k : HyBindBBIFormula K N).Forces F v ρ r ↔ r ∈ v k := Iff.rfl
+    (var k : HyBindBBIFormula K N).Forces F v ρ r ↔ r ∈ v k :=
+  @Iff.rfl ((var k : HyBindBBIFormula K N).Forces F v ρ r)
 @[simp] lemma forces_nom (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M) (i : N) :
-    (nom i : HyBindBBIFormula K N).Forces F v ρ r ↔ ρ i = r := Iff.rfl
+    (nom i : HyBindBBIFormula K N).Forces F v ρ r ↔ ρ i = r :=
+  @Iff.rfl ((nom i : HyBindBBIFormula K N).Forces F v ρ r)
 @[simp] lemma forces_top (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M) :
-    (top : HyBindBBIFormula K N).Forces F v ρ r := trivial
+    (top : HyBindBBIFormula K N).Forces F v ρ r :=
+  (trivial : (top : HyBindBBIFormula K N).Forces F v ρ r)
 @[simp] lemma forces_bot (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M) :
-    ¬ (bot : HyBindBBIFormula K N).Forces F v ρ r := id
+    ¬ (bot : HyBindBBIFormula K N).Forces F v ρ r :=
+  (id : ¬ (bot : HyBindBBIFormula K N).Forces F v ρ r)
 @[simp] lemma forces_and (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M)
     (φ ψ : HyBindBBIFormula K N) :
-    (φ.and ψ).Forces F v ρ r ↔ φ.Forces F v ρ r ∧ ψ.Forces F v ρ r := Iff.rfl
+    (φ.and ψ).Forces F v ρ r ↔ φ.Forces F v ρ r ∧ ψ.Forces F v ρ r :=
+  @Iff.rfl ((φ.and ψ).Forces F v ρ r)
 @[simp] lemma forces_or (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M)
     (φ ψ : HyBindBBIFormula K N) :
-    (φ.or ψ).Forces F v ρ r ↔ φ.Forces F v ρ r ∨ ψ.Forces F v ρ r := Iff.rfl
+    (φ.or ψ).Forces F v ρ r ↔ φ.Forces F v ρ r ∨ ψ.Forces F v ρ r :=
+  @Iff.rfl ((φ.or ψ).Forces F v ρ r)
 @[simp] lemma forces_neg (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M)
     (φ : HyBindBBIFormula K N) :
-    φ.neg.Forces F v ρ r ↔ ¬ φ.Forces F v ρ r := Iff.rfl
+    φ.neg.Forces F v ρ r ↔ ¬ φ.Forces F v ρ r :=
+  @Iff.rfl (φ.neg.Forces F v ρ r)
 @[simp] lemma forces_unitI (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M) :
-    (unitI : HyBindBBIFormula K N).Forces F v ρ r ↔ r = F.e := Iff.rfl
+    (unitI : HyBindBBIFormula K N).Forces F v ρ r ↔ r = F.e :=
+  @Iff.rfl ((unitI : HyBindBBIFormula K N).Forces F v ρ r)
 @[simp] lemma forces_sepConj (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M)
     (φ ψ : HyBindBBIFormula K N) :
     (φ.sepConj ψ).Forces F v ρ r ↔
-      ∃ r₁ r₂ : M, F.rel r₁ r₂ r ∧ φ.Forces F v ρ r₁ ∧ ψ.Forces F v ρ r₂ := Iff.rfl
+      ∃ r₁ r₂ : M, F.rel r₁ r₂ r ∧ φ.Forces F v ρ r₁ ∧ ψ.Forces F v ρ r₂ :=
+  @Iff.rfl ((φ.sepConj ψ).Forces F v ρ r)
 @[simp] lemma forces_magicWand (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M)
     (φ ψ : HyBindBBIFormula K N) :
     (φ.magicWand ψ).Forces F v ρ r ↔
-      ∀ r₁ r₂ : M, F.rel r r₁ r₂ → φ.Forces F v ρ r₁ → ψ.Forces F v ρ r₂ := Iff.rfl
+      ∀ r₁ r₂ : M, F.rel r r₁ r₂ → φ.Forces F v ρ r₁ → ψ.Forces F v ρ r₂ :=
+  @Iff.rfl ((φ.magicWand ψ).Forces F v ρ r)
 @[simp] lemma forces_at (F : ResourceFrame M) (v : K → Set M) (ρ : N → M) (r : M) (i : N)
     (φ : HyBindBBIFormula K N) :
-    (HyBindBBIFormula.at i φ).Forces F v ρ r ↔ φ.Forces F v ρ (ρ i) := Iff.rfl
+    (HyBindBBIFormula.at i φ).Forces F v ρ r ↔ φ.Forces F v ρ (ρ i) :=
+  @Iff.rfl ((HyBindBBIFormula.at i φ).Forces F v ρ r)
 @[simp] lemma forces_bind [DecidableEq N] (F : ResourceFrame M) (v : K → Set M) (ρ : N → M)
     (r : M) (i : N) (φ : HyBindBBIFormula K N) :
     (bind i φ).Forces F v ρ r ↔ φ.Forces F v (Function.update ρ i r) r := by
@@ -863,6 +908,7 @@ inductive HyS4ExtDerives {K : Type u} {N : Type v} (Ax : Set (HyModalFormula K N
       HyS4ExtDerives Ax (.at i α.box)
 
 /-- Base axiomatic Hybrid S4 ($\mathbf{S4}_{\mathcal{H}(@)}$). -/
+@[nolint defsWithUnderscore]
 abbrev HyS4Derives {K : Type u} {N : Type v} (φ : HyModalFormula K N) : Prop :=
   HyS4ExtDerives (∅ : Set (HyModalFormula K N)) φ
 
@@ -902,7 +948,8 @@ theorem of_cpc {φ : HyModalFormula K N}
   | mp _ _ ih1 ih2 => exact .mp ih1 ih2
 
 /-- Structural embedding of a `HyModalFormula` as a `PropForm (HyModalFormula K N)`. -/
-@[expose] def toPropForm : HyModalFormula K N → PropForm (HyModalFormula K N)
+@[expose, nolint defsWithUnderscore]
+def toPropForm : HyModalFormula K N → PropForm (HyModalFormula K N)
   | .top => .top
   | .bot => .bot
   | .neg φ => (toPropForm φ).neg

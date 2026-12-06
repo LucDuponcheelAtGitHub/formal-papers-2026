@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,26 +43,27 @@ delay-measure examples at the end of Section 5 of `arXiv:2604.11031v1` under sta
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.11031».stieltjesExpCLM_zero`
-* `Papers.«arxiv-2604.11031».transmissionOp_coeFn_of_sub_eq_smul_id`
-* `Papers.«arxiv-2604.11031».diracDelayEta`,
-  `Papers.«arxiv-2604.11031».example51_isExpLpISS`
-* `Papers.«arxiv-2604.11031».expDelayEta`,
-  `Papers.«arxiv-2604.11031».example52_isExpLpISS`,
-  `Papers.«arxiv-2604.11031».example52_iss_estimate`
+* `Papers.arxiv_2604_11031.stieltjesExpCLM_zero`
+* `Papers.arxiv_2604_11031.transmissionOp_coeFn_of_sub_eq_smul_id`
+* `Papers.arxiv_2604_11031.diracDelayEta`,
+  `Papers.arxiv_2604_11031.example51_isExpLpISS`
+* `Papers.arxiv_2604_11031.expDelayEta`,
+  `Papers.arxiv_2604_11031.example52_isExpLpISS`,
+  `Papers.arxiv_2604_11031.example52_iss_estimate`
 
 ## Source correspondence
 
-* `Yassine_ISS.tex`, Section 5 (`\label{Sec:4}`, lines
-  1169–1203, Examples 5.1 & 5.2, eqs. `(5.28)`–`(5.29)`).
+* `Yassine_ISS.tex`, Section 5 (lines
+  1169–1202, Examples 5.1 & 5.2).
 
 ## Formalization notes
 
-* In `Yassine_ISS.tex` eqs. `(5.28)`–`(5.29)`, the integrands write $\beta_j(v, v')$ and
-  $g(v')$ instead of $\beta_i(v, v')$ and $g_j(v')$, and `(5.29)` places the $i$-th delay factor
-  $\vartheta_i^{-1}(1 - e^{-\vartheta_i r_i})$ with index $j$ outside the sum over $j \in J$.
-  `transmissionOp_diracDelayEta_coeFn` and `transmissionOp_expDelayEta_coeFn` state the exact
-  componentwise formulas matching $\Lambda = L e_0 \circ \mathcal{F} \Xi_0$ (`\eqref{Matrix-H}`).
+* In `Yassine_ISS.tex` Examples 5.1 & 5.2 (`lines 1177, 1195`), the componentwise displays
+  write $\beta_j(v, v')$ and $g(v')$ instead of $\beta_i(v, v')$ and $g_j(v')$, and Example 5.2
+  places the $i$-th delay factor $\vartheta_i^{-1}(1 - e^{-\vartheta_i r_i})$ with index $j$
+  outside the sum over $j \in J$. `transmissionOp_diracDelayEta_coeFn` and
+  `transmissionOp_expDelayEta_coeFn` state the exact componentwise formulas matching
+  $\Lambda = L e_0 \circ \mathcal{F} \Xi_0$ (eq. `(5.10)`).
 -/
 
 public section
@@ -197,7 +198,7 @@ theorem transmissionOp_coeFn_of_sub_eq_smul_id {J : Type*} [Countable J] {l r : 
   have htrans :
       transmissionOp hvmin hv hl hl_bdd hr hr_bdd hcoeff hβ_bdd hη hvar_bdd hM g i = c i • w := by
     rw [transmissionOp_apply, stieltjesExpCLM_zero hr hη i, hc i, smul_apply,
-      ContinuousLinearMap.id_apply]
+      ContinuousLinearMap.id_apply, map_smul, invVelCLM_fluxScatterCLM_apply]
   have hrxi := routingXiCLM_zero_coeFn_of_countable hvmin hl hl_bdd hcoeff hM g i
   rw [htrans]
   filter_upwards [Lp.coeFn_smul (c i) w,
@@ -271,7 +272,7 @@ theorem transmissionOp_coeFn_tsum_of_sub_eq_smul_id {J : Type*} [Countable J] {l
       transmissionOp hvmin hv hl hl_bdd hr hr_bdd hcoeff hβ_bdd hη hvar_bdd hM g i =
         c i • (∑' j : J, M i j • S (xi j)) := by
     rw [transmissionOp_apply, stieltjesExpCLM_zero hr hη i, hc i, smul_apply,
-      ContinuousLinearMap.id_apply, ← hS_tsum]
+      ContinuousLinearMap.id_apply, map_smul, invVelCLM_fluxScatterCLM_apply, ← hS_tsum]
   rw [htrans]
   filter_upwards [Lp.coeFn_smul (c i) (∑' j : J, M i j • S (xi j)), hcoe, hterm]
     with v hsm hc1 ht1
@@ -434,7 +435,7 @@ theorem stieltjesExpCLM_diracDelayEta_zero {J : Type*} (vmin vmax : ℝ) {r : J 
   · rw [sub_zero]
   · linarith
 
-/-- **Example 5.1 transmission formula (`\eqref{Matrix-H}` with $d\eta_j = \delta_{-r_j}$)**:
+/-- **Example 5.1 transmission formula (eq. `(5.10)` with $d\eta_j = \delta_{-r_j}$)**:
 pointwise a.e. expression for $(\Lambda g)_i(v)$ for countable `J`. -/
 theorem transmissionOp_diracDelayEta_coeFn {J : Type*} [Countable J] {l r : J → ℝ}
     {vmin vmax : ℝ} (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
@@ -512,7 +513,7 @@ theorem norm_transmissionOp_diracDelayEta_le {J : Type*} {l r : J → ℝ} {vmin
         B_sc * ‖h‖ := by
     refine hasSum_le_of_le hd_sum (hh_sum.mul_left B_sc) fun j ↦ ?_
     rw [transmissionOp_apply, stieltjesExpCLM_diracDelayEta_zero vmin vmax hr j,
-      ContinuousLinearMap.id_apply]
+      ContinuousLinearMap.id_apply, invVelCLM_fluxScatterCLM_apply]
     exact ((scatterCLM hvmin hv hcoeff.β_memLp_top j).le_opNorm (h j)).trans
       (mul_le_mul_of_nonneg_right (norm_scatterCLM_le hvmin hv hcoeff.β_memLp_top hβ_bdd j)
         (norm_nonneg (h j)))
@@ -727,7 +728,7 @@ theorem stieltjesExpCLM_expDelayEta_zero {J : Type*} (vmin vmax : ℝ) {r : J �
     mul_zero, Real.exp_zero, mul_neg, neg_mul, sub_div]
 
 /-- **Example 5.2 transmission formula
-(`\eqref{Matrix-H}` with $d\eta_j = e^{\vartheta_j \theta}$)**:
+(eq. `(5.10)` with $d\eta_j = e^{\vartheta_j \theta}$)**:
 pointwise a.e. expression for $(\Lambda g)_i(v)$ for countable `J`. -/
 theorem transmissionOp_expDelayEta_coeFn {J : Type*} [Countable J] {l r : J → ℝ}
     {vmin vmax : ℝ} (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
@@ -808,7 +809,8 @@ theorem norm_transmissionOp_expDelayEta_le_of_mass_conservation {J : Type*} {l r
       norm_scatterCLM_le_of_mass_conservation hvmin hv hcoeff.β_memLp_top hcoeff.β_nonneg j
         (hmass j)
     rw [transmissionOp_apply, stieltjesExpCLM_expDelayEta_zero vmin vmax hr (fun k ↦ (hϑ k).ne') j,
-      smul_apply, ContinuousLinearMap.id_apply, norm_smul, Real.norm_of_nonneg hcoeff_nn]
+      smul_apply, ContinuousLinearMap.id_apply, map_smul, invVelCLM_fluxScatterCLM_apply,
+      norm_smul, Real.norm_of_nonneg hcoeff_nn]
     calc ((1 - Real.exp (-ϑ j * r j)) / ϑ j) * ‖scatterCLM hvmin hv hcoeff.β_memLp_top j (h j)‖
         ≤ rSup r * (‖scatterCLM hvmin hv hcoeff.β_memLp_top j‖ * ‖h j‖) :=
           mul_le_mul hcoeff_le ((scatterCLM hvmin hv hcoeff.β_memLp_top j).le_opNorm (h j))
@@ -864,7 +866,7 @@ theorem example52_isExpLpISS {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
       hM_pos p).mpr hr_lt⟩
 
 /-- **Example 5.2 explicit ISS gain estimate**: when
-$\|M\| < e^{-\bar{\gamma}\bar{l}/v_{\min}}$ and $\bar{r} < v_{\min}/v_{\max}$, the Corollary 5.2
+$\|M\| < e^{-\bar{\gamma}\bar{l}/v_{\min}}$ and $\bar{r} < v_{\min}/v_{\max}$, the Corollary 5.1
 small-gain condition $C < 1$ holds and yields explicit exponential $L^p$ and $L^\infty$ ISS
 estimates across all $p \in [1, \infty]$. -/
 theorem example52_iss_estimate {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}

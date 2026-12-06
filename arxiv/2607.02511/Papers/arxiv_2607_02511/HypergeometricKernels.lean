@@ -48,7 +48,8 @@ namespace Papers.arxiv_2607_02511
 
 /-- Standard convergence regime for ${}_pF_q(\mathbf{a}; \mathbf{b}; x)$: either $p \le q$
 (entire convergence on $\mathbb{R}$) or $p = q + 1$ with $|x| < 1$. -/
-@[expose] def HypergeomConverges (p q : ℕ) (x : ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def HypergeomConverges (p q : ℕ) (x : ℝ) : Prop :=
   p ≤ q ∨ (p = q + 1 ∧ |x| < 1)
 
 /-- Unfolding identity for `HypergeomConverges`. -/
@@ -64,7 +65,8 @@ theorem hypergeomConverges_iff (p q : ℕ) (x : ℝ) :
 
 /-- Positive real convergence domain $\{x > 0 \mid \mathrm{HypergeomConverges}\ p\ q\ x\}$ of
 ${}_pF_q(\mathbf{a}; \mathbf{b}; x)$. -/
-@[expose] def hypergeomDomain (p q : ℕ) : Set ℝ :=
+@[expose, nolint defsWithUnderscore]
+def hypergeomDomain (p q : ℕ) : Set ℝ :=
   {x : ℝ | 0 < x ∧ HypergeomConverges p q x}
 
 /-- Unfolding identity for `hypergeomDomain`. -/
@@ -248,7 +250,8 @@ theorem generalized_pos {p q : ℕ} {a : Fin p → ℝ} {b : Fin q → ℝ} (ha 
 
 /-- Upper parameter kernel $K_\lambda^{\mathrm{up}}(n) = \psi(\lambda + n) - \psi(\lambda)$ of
 ${}_pF_q$. -/
-@[expose] noncomputable def hypergeomUpperKernel (l : ℝ) (n : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def hypergeomUpperKernel (l : ℝ) (n : ℕ) : ℝ :=
   Real.digamma (l + n) - Real.digamma l
 
 /-- Unfolding identity for `hypergeomUpperKernel`. -/
@@ -262,7 +265,8 @@ theorem hypergeomUpperKernel_apply (l : ℝ) (n : ℕ) :
 
 /-- Lower parameter kernel $K_\lambda^{\mathrm{low}}(n) = -(\psi(\lambda + n) - \psi(\lambda))$
 of ${}_pF_q$. -/
-@[expose] noncomputable def hypergeomLowerKernel (l : ℝ) (n : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def hypergeomLowerKernel (l : ℝ) (n : ℕ) : ℝ :=
   -(Real.digamma (l + n) - Real.digamma l)
 
 /-- Unfolding identity for `hypergeomLowerKernel`. -/
@@ -480,7 +484,8 @@ private lemma exists_nat_sq_mul_pow_le {x r : ℝ} (hx : 0 < x) (hxr : x < r) :
 
 /-- Signed Pochhammer factor: $(l)_n$ when `isUpper = true`, and $((l)_n)^{-1}$ when
 `isUpper = false`. -/
-@[expose] noncomputable def pochFactor (isUpper : Bool) (l : ℝ) (n : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def pochFactor (isUpper : Bool) (l : ℝ) (n : ℕ) : ℝ :=
   if isUpper then (ascPochhammer ℝ n).eval l else ((ascPochhammer ℝ n).eval l)⁻¹
 
 /-- Evaluation identity for `pochFactor`. -/
@@ -500,7 +505,8 @@ theorem pochFactor_false (l : ℝ) (n : ℕ) :
 
 /-- Signed hypergeometric parameter kernel: $K_l^{\mathrm{up}}(n)$ when `isUpper = true`, and
 $K_l^{\mathrm{low}}(n)$ when `isUpper = false`. -/
-@[expose] noncomputable def signedHypergeomKernel (isUpper : Bool) (l : ℝ) (n : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def signedHypergeomKernel (isUpper : Bool) (l : ℝ) (n : ℕ) : ℝ :=
   if isUpper then hypergeomUpperKernel l n else hypergeomLowerKernel l n
 
 /-- Positivity of `pochFactor isUpper l n` for `l > 0`. -/
@@ -933,7 +939,8 @@ private lemma lambdaKernel_poch_two_eq {C₀ : ℕ → ℝ} (hC₀ : ∀ n, 0 < 
 
 /-- Combined quotient-monotonicity, mixed-derivative, and $2 \times 2$ determinant sign property
 with sign factor `sg` for a two-parameter positive kernel family. -/
-@[expose] def TwoSlotSignProps (sg : ℝ) (Φ : ℝ → ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def TwoSlotSignProps (sg : ℝ) (Φ : ℝ → ℝ → ℝ) : Prop :=
   (∀ {l θ₁ θ₂ : ℝ}, 0 < l → 0 < θ₁ → 0 < θ₂ →
     0 ≤ sg * sgn (θ₁ - θ₂) * deriv (fun r ↦ Φ r θ₁ / Φ r θ₂) l) ∧
   (∀ l > 0, ∀ θ > 0,

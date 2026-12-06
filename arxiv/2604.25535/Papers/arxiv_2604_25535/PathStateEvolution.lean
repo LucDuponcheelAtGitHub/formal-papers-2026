@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,15 +19,15 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 /-!
 # State Evolution for Path-of-Indices Polynomial Iterates
 
-Uniform single-spin cavity perturbations (`\eqref{negl}`), uniform $L^2$ conditional-variance
+Uniform single-spin cavity perturbations (Equation (21)), uniform $L^2$ conditional-variance
 concentration, uniform $L^b$ row-weighted pseudo-Lipschitz concentration, and Proposition 13
-(`\label{AMP1}`, `\eqref{amp-cx}`) for the path-of-indices polynomial iterates $\check{x}^l_{(A)}$
+(Equation (20)) for the path-of-indices polynomial iterates $\check{x}^l_{(A)}$
 under standard Lean axioms.
 
 ## Main declarations
 
 - `Papers.arxiv_2604_25535.tendsto_sup_cxIter_remove_sq`: uniform $L^2$ single-spin cavity
-  removal bound (`\eqref{negl}`).
+  removal bound (Equation (21)).
 - `Papers.arxiv_2604_25535.tendsto_sup_condVar_sub_cqIter_sq`: uniform $L^2$ convergence of
   `cxCondVar` to `cqIter`.
 - `Papers.arxiv_2604_25535.prop_AMP1_weighted`: uniform $L^b$ concentration for general
@@ -35,14 +35,14 @@ under standard Lean axioms.
 - `Papers.arxiv_2604_25535.tendsto_sup_row_weighted_cxIter_pl`: uniform $L^b$ convergence of
   row-weighted pseudo-Lipschitz sums with weights $s_{ir}$.
 - `Papers.arxiv_2604_25535.tendsto_cxIter_weighted_pl`, `prop_AMP1`: **Proposition 13**
-  (`\label{AMP1}`, `\eqref{amp-cx}`) state-evolution convergence over growing spin sets.
+  (Equation (20)) state-evolution convergence over growing spin sets.
 
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`, Section 2.2,
-  Proposition 13 (`\label{AMP1}`, `article.tex`,
-  lines 1244--1465).
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`, Section 2.3,
+  Proposition 13 (`arxiv.tex`,
+  lines 1323--1546).
 
 ## Formalization Notes
 
@@ -56,7 +56,7 @@ namespace Papers.arxiv_2604_25535
 open MeasureTheory ProbabilityTheory Filter Matrix
 open scoped Topology ENNReal NNReal BigOperators
 
-/-! ### Uniform single-spin cavity removal (`\eqref{negl}`) -/
+/-! ### Uniform single-spin cavity removal (Equation (21)) -/
 
 /-- Uniform $L^2$ stability of $\varphi(\check{x}^l_{(B), r})$ under cavity perturbation,
 controlled by the square root of the $L^2$ difference of $\check{x}^l_{(B), r}$. -/
@@ -173,8 +173,8 @@ theorem integral_pl_sub_sq_le
         have := Real.sqrt_nonneg (∫ ω, (X₁ ω - X₂ ω) ^ 2 ∂P)
         dsimp [C]; linarith
 
-/-- Uniform single-spin cavity removal (`\eqref{negl}`, `article.tex`, lines 1299--1303,
-1348--1352, and 1422--1447): uniformly over all $B \subset [n]$, $i \notin B$, and
+/-- Uniform single-spin cavity removal (Equation (21), `arxiv.tex`, lines 1377--1381,
+1426--1430, and 1501--1526): uniformly over all $B \subset [n]$, $i \notin B$, and
 $r \notin B \cup \{i\}$, $\mathbb{E}[(\check{x}^l_{(B), r} - \check{x}^l_{(B \cup \{i\}), r})^2]
 \to 0$ as $n \to \infty$. -/
 theorem tendsto_sup_cxIter_remove_sq
@@ -1314,7 +1314,7 @@ private lemma prop_AMP1_weighted_all
         with n hn B hBM w hw_sum hw_max
       exact hn ⟨(B, w), hBM, hw_sum, hw_max⟩
 
-/-! ### Public state-evolution theorems (`condVar`, row-weighted, Prop. 13 `\label{AMP1}`) -/
+/-! ### Public state-evolution theorems (`condVar`, row-weighted, Proposition 13) -/
 
 /-- General weighted state-evolution concentration (`Proposition 13` in weighted form): uniformly
 over all cavity sets $B \subset [n]$ of bounded cardinality $|B| \le M$ and all weight vectors
@@ -1404,7 +1404,7 @@ theorem tendsto_cxIter_weighted_pl
     (Sset : ∀ n : ℕ, Finset (Fin n))
     (hSset : Tendsto (fun n ↦ ((Sset n).card : ℝ)) atTop atTop)
     (β : ∀ n : ℕ, Fin n → ℝ) (hβ : ∀ n : ℕ, ∀ i ∈ Sset n, |β n i| ≤ 1)
-    (A : ∀ n : ℕ, Finset (Fin n)) (hA : ∀ n : ℕ, (A n).card ≤ M)
+    (A : ∀ n : ℕ, Finset (Fin n)) (hA : ∀ᶠ n in atTop, (A n).card ≤ M)
     {b : ℝ} (hb : 0 < b) :
     Tendsto (fun n ↦ ∫ ω, |((Sset n).card : ℝ)⁻¹ * ∑ i ∈ Sset n,
       (β n i * φ (cxIter f (W n ω) l (A n) i) -
@@ -1416,7 +1416,7 @@ theorem tendsto_cxIter_weighted_pl
     Eventually.of_forall fun _ ↦ inv_nonneg.mpr (Nat.cast_nonneg _)
   have hpw := prop_AMP1_weighted hK ht hW f M l zero_le_one hδ0 hδ hφ hb
   rw [Metric.tendsto_nhds]; intro ε hε
-  filter_upwards [hSset.eventually_ge_atTop 1, hpw ε hε] with n hcard hpw_n
+  filter_upwards [hSset.eventually_ge_atTop 1, hpw ε hε, hA] with n hcard hpw_n hAn
   let w : Fin n → ℝ := fun i ↦ if i ∈ Sset n then ((Sset n).card : ℝ)⁻¹ * β n i else 0
   have hcard_pos : (0 : ℝ) < (Sset n).card := by linarith
   have hw_sum : ∑ i : Fin n, |w i| ≤ 1 := by
@@ -1458,13 +1458,13 @@ theorem tendsto_cxIter_weighted_pl
       congrArg (fun x ↦ |x| ^ b) (congrFun heq ω).symm)
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (integral_nonneg fun _ ↦
     Real.rpow_nonneg (abs_nonneg _) _), hint_eq]
-  exact hpw_n (A n) (hA n) w hw_sum hw_max
+  exact hpw_n (A n) hAn w hw_sum hw_max
 
-/-- **Proposition 13** (`\label{AMP1}`, `\eqref{amp-cx}`, `article.tex`, lines 1252--1263):
-for any pseudo-Lipschitz $\varphi \in \mathrm{PL}$, any $l \in \mathbb{N}$, any sequence of spin
+/-- **Proposition 13** (Equation (20), `arxiv.tex`, lines 1323--1343):
+for any pseudo-Lipschitz $\varphi \in \mathrm{PL}$, any $k, l \in \mathbb{N}$, any sequence of spin
 sets $\mathcal{S}^{(n)} \subset [n]$ with $|\mathcal{S}^{(n)}| \to \infty$, any weights
-$|\beta^{(n)}_i| \le 1$, any cavity sets $A^{(n)}_l \subset [n]$ of cardinality $k - l$, and any
-$b > 0$,
+$|\beta^{(n)}_i| \le 1$, any cavity sets $A^{(n)}_l \subset [n]$ with $|A^{(n)}_l| = k - l$
+eventually in $n$ (avoiding the finite-$n$ vacuity at $n < k - l$), and any $b > 0$,
 $\mathbb{E}\left| |\mathcal{S}^{(n)}|^{-1} \sum_{i \in \mathcal{S}^{(n)}}
   (\beta^{(n)}_i \varphi(\check{x}^{(n), l}_{(A_l^{(n)}), i}) -
    \beta^{(n)}_i \mathbb{E}\varphi(\widecheck{X}^{(n), l}_i)) \right|^b \to 0$. -/
@@ -1477,13 +1477,13 @@ theorem prop_AMP1
     (Sset : ∀ n : ℕ, Finset (Fin n))
     (hSset : Tendsto (fun n ↦ ((Sset n).card : ℝ)) atTop atTop)
     (β : ∀ n : ℕ, Fin n → ℝ) (hβ : ∀ n : ℕ, ∀ i ∈ Sset n, |β n i| ≤ 1)
-    (A : ∀ n : ℕ, Finset (Fin n)) (hA : ∀ n : ℕ, (A n).card = k - l)
+    (A : ∀ n : ℕ, Finset (Fin n)) (hA : ∀ᶠ n in atTop, (A n).card = k - l)
     {b : ℝ} (hb : 0 < b) :
     Tendsto (fun n ↦ ∫ ω, |((Sset n).card : ℝ)⁻¹ * ∑ i ∈ Sset n,
       (β n i * φ (cxIter f (W n ω) l (A n) i) -
         β n i * ∫ ξ, φ (Real.sqrt (cqIter t (S n) f l i) * ξ) ∂gaussianReal 0 1)| ^ b ∂(P n))
       atTop (𝓝 0) :=
   tendsto_cxIter_weighted_pl hK ht hW f hφ k l Sset hSset β hβ A
-    (fun n ↦ (hA n).le.trans (Nat.sub_le k l)) hb
+    (hA.mono fun _ hn ↦ hn.le.trans (Nat.sub_le k l)) hb
 
 end Papers.arxiv_2604_25535

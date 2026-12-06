@@ -62,7 +62,7 @@ and Eric Tsz Shun Chung, *An algebraic multiscale preconditioner for large spars
     `coarsePseudoinversePrecond`.
   * Section 3.2 (lines 412–438): `localEigenvalue`, `localEigenvector`,
     `isPencilEigenpair_localEigenvector`, `localEigenvector_orthonormal`.
-  * Section 4, Theorem 2 spectral projection step (lines 611–635): `localSpectralProj`,
+  * Section 4, Theorem 4 spectral projection step (lines 611–635): `localSpectralProj`,
     `sum_prolongation_localSpectralProj_mem_coarseSpace`,
     `localEigenvalue_mul_energyQuad_sub_localSpectralProj_le`,
     `exists_mem_multiscaleCoarseSpace_globalWeightMatrix_le`.
@@ -76,7 +76,7 @@ and Eric Tsz Shun Chung, *An algebraic multiscale preconditioner for large spars
   elliptic Galerkin counterexamples in `Papers/arxiv_2606_04864/Errata.lean`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix RealInnerProductSpace
 
@@ -95,11 +95,11 @@ noncomputable def localInvSqrtWeight (A : Matrix I I ℝ) (s : Finset I) : Matri
 
 /-- Definitional unfolding of `localInvSqrtWeight`. -/
 theorem localInvSqrtWeight_def (A : Matrix I I ℝ) (s : Finset I) :
-    localInvSqrtWeight A s = Matrix.diagonal fun u ↦ (Real.sqrt (localWeightDiag A s u))⁻¹ := rfl
+    localInvSqrtWeight A s = Matrix.diagonal fun u ↦ (Real.sqrt (localWeightDiag A s u))⁻¹ := by rfl
 
 /-- Symmetry of `localInvSqrtWeight A s`. -/
 @[simp] theorem isSymm_localInvSqrtWeight (A : Matrix I I ℝ) (s : Finset I) :
-    (localInvSqrtWeight A s).IsSymm := Matrix.isSymm_diagonal _
+    (localInvSqrtWeight A s).IsSymm := by exact Matrix.isSymm_diagonal _
 
 /-- Symmetrically rescaled standard local matrix
 $\widetilde{\mathsf{A}}_s = \mathsf{S}_s^{-1/2} \widehat{\mathsf{A}}_s \mathsf{S}_s^{-1/2}$. -/
@@ -109,7 +109,7 @@ noncomputable def standardLocalMatrix (A : Matrix I I ℝ) (s : Finset I) : Matr
 /-- Definitional unfolding of `standardLocalMatrix`. -/
 theorem standardLocalMatrix_def (A : Matrix I I ℝ) (s : Finset I) :
     standardLocalMatrix A s =
-      localInvSqrtWeight A s * localNeumannMatrix A s * localInvSqrtWeight A s := rfl
+      localInvSqrtWeight A s * localNeumannMatrix A s * localInvSqrtWeight A s := by rfl
 
 /-- Symmetry of `standardLocalMatrix A s` when `A` is symmetric. -/
 theorem isSymm_standardLocalMatrix {A : Matrix I I ℝ} (hA : A.IsSymm) (s : Finset I) :
@@ -186,9 +186,9 @@ when `localWeightMatrix A s` is positive definite. -/
 theorem isPencilEigenpair_iff_standard {A : Matrix I I ℝ} {s : Finset I}
     (hs : (localWeightMatrix A s).PosDef) (lam : ℝ) (z : s → ℝ) :
     (z ≠ 0 ∧ standardLocalMatrix A s *ᵥ z = lam • z) ↔
-      Matrix.IsPencilEigenpair (localNeumannMatrix A s) (localWeightMatrix A s) lam
+      PaperLib.Matrix.IsPencilEigenpair (localNeumannMatrix A s) (localWeightMatrix A s) lam
         (localInvSqrtWeight A s *ᵥ z) := by
-  rw [Matrix.isPencilEigenpair_iff]
+  rw [PaperLib.Matrix.isPencilEigenpair_iff]
   have hzero : (localInvSqrtWeight A s *ᵥ z = 0) ↔ z = 0 := by
     refine ⟨fun h ↦ ?_, fun h ↦ by simp [h]⟩
     calc z = localSqrtWeight A s *ᵥ (localInvSqrtWeight A s *ᵥ z) := by
@@ -221,7 +221,7 @@ noncomputable def localEigenvalue {A : Matrix I I ℝ} (hA : A.IsSymm) (s : Fins
 theorem localEigenvalue_def {A : Matrix I I ℝ} (hA : A.IsSymm) (s : Finset I) (k : Fin s.card) :
     localEigenvalue hA s k =
       (Matrix.isHermitian_iff_isSymm.mpr (isSymm_standardLocalMatrix hA s)).eigenvalues₀
-        ((Fin.cast (Fintype.card_coe s).symm k).rev) := rfl
+        ((Fin.cast (Fintype.card_coe s).symm k).rev) := by rfl
 
 /-- The $k$-th Euclidean unit eigenvector $z_k^{(s)}$ of `standardLocalMatrix A s`. -/
 noncomputable def localStdEigenvector {A : Matrix I I ℝ} (hA : A.IsSymm) (s : Finset I)
@@ -236,7 +236,7 @@ theorem localStdEigenvector_def {A : Matrix I I ℝ} (hA : A.IsSymm) (s : Finset
     localStdEigenvector hA s k =
       ⇑((Matrix.isHermitian_iff_isSymm.mpr (isSymm_standardLocalMatrix hA s)).eigenvectorBasis
         (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card s))
-          ((Fin.cast (Fintype.card_coe s).symm k).rev))) := rfl
+          ((Fin.cast (Fintype.card_coe s).symm k).rev))) := by rfl
 
 /-- The $k$-th local generalized eigenvector
 $\boldsymbol{\psi}_k^{(s)} = \mathsf{S}_s^{-1/2} z_k^{(s)}$ on subdomain $s$. -/
@@ -246,7 +246,7 @@ noncomputable def localEigenvector {A : Matrix I I ℝ} (hA : A.IsSymm) (s : Fin
 
 /-- Definitional unfolding of `localEigenvector`. -/
 theorem localEigenvector_def {A : Matrix I I ℝ} (hA : A.IsSymm) (s : Finset I) (k : Fin s.card) :
-    localEigenvector hA s k = localInvSqrtWeight A s *ᵥ localStdEigenvector hA s k := rfl
+    localEigenvector hA s k = localInvSqrtWeight A s *ᵥ localStdEigenvector hA s k := by rfl
 
 omit [Fintype I] in
 private noncomputable def localSpectralEquiv (s : Finset I) : Fin s.card ≃ s :=
@@ -311,7 +311,7 @@ theorem localStdEigenvector_ne_zero {A : Matrix I I ℝ} (hA : A.IsSymm) (s : Fi
 pencil eigenpair of `(localNeumannMatrix A s, localWeightMatrix A s)`. -/
 theorem isPencilEigenpair_localEigenvector {A : Matrix I I ℝ} (hA : A.IsSymm) {s : Finset I}
     (hs : (localWeightMatrix A s).PosDef) (k : Fin s.card) :
-    Matrix.IsPencilEigenpair (localNeumannMatrix A s) (localWeightMatrix A s)
+    PaperLib.Matrix.IsPencilEigenpair (localNeumannMatrix A s) (localWeightMatrix A s)
       (localEigenvalue hA s k) (localEigenvector hA s k) :=
   (isPencilEigenpair_iff_standard hs (localEigenvalue hA s k) (localStdEigenvector hA s k)).mp
     ⟨localStdEigenvector_ne_zero hA s k, standardLocalMatrix_mulVec_localStdEigenvector hA s k⟩
@@ -350,7 +350,7 @@ theorem localSpectralProj_def {A : Matrix I I ℝ} (hA : A.IsSymm) (s : Finset I
     localSpectralProj hA s m y = ∑ k : Fin s.card,
       if k.1 < m then
         dotProduct (localEigenvector hA s k) (localWeightMatrix A s *ᵥ y) • localEigenvector hA s k
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- `localSpectralProj` maps `0` to `0`. -/
 @[simp] theorem localSpectralProj_zero {A : Matrix I I ℝ} (hA : A.IsSymm) (s : Finset I) (m : ℕ) :
@@ -512,7 +512,7 @@ def coarseSystemMatrix {I J : Type*} [Fintype I] (A : Matrix I I ℝ) (R₀ : Ma
 
 /-- Definitional unfolding of `coarseSystemMatrix`. -/
 theorem coarseSystemMatrix_def {I J : Type*} [Fintype I] (A : Matrix I I ℝ) (R₀ : Matrix J I ℝ) :
-    coarseSystemMatrix A R₀ = R₀ * A * R₀ᵀ := rfl
+    coarseSystemMatrix A R₀ = R₀ * A * R₀ᵀ := by rfl
 
 /-- Symmetry of `coarseSystemMatrix A R₀` when `A` is symmetric. -/
 theorem isSymm_coarseSystemMatrix {I J : Type*} [Fintype I] {A : Matrix I I ℝ} (hA : A.IsSymm)
@@ -542,7 +542,7 @@ noncomputable def coarsePseudoinversePrecond {I J : Type*} [Fintype I] [Fintype 
 /-- Definitional unfolding of `coarsePseudoinversePrecond`. -/
 theorem coarsePseudoinversePrecond_def {I J : Type*} [Fintype I] [Fintype J]
     (A : Matrix I I ℝ) (R₀ : Matrix J I ℝ) :
-    coarsePseudoinversePrecond A R₀ = R₀ᵀ * (coarseSystemMatrix A R₀).pinv * R₀ := rfl
+    coarsePseudoinversePrecond A R₀ = R₀ᵀ * (coarseSystemMatrix A R₀).pinv * R₀ := by rfl
 
 /-- Action of `coarsePseudoinversePrecond A R₀` coincides with `Matrix.ritzProjection A R₀ᵀ`. -/
 theorem coarsePseudoinversePrecond_mulVec_eq_ritzProjection {I J : Type*} [Fintype I] [Fintype J]
@@ -571,7 +571,7 @@ theorem multiscaleProlongation_def {A : Matrix I I ℝ} (hA : A.IsSymm) (Ω : ι
     multiscaleProlongation hA Ω m = Matrix.of fun j idx ↦
       if hk : idx.2.1 < (Ω idx.1).card then
         ((subdomainRestriction (Ω idx.1))ᵀ *ᵥ localEigenvector hA (Ω idx.1) ⟨idx.2.1, hk⟩) j
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Column formula for `multiscaleProlongation hA Ω m`. -/
 theorem multiscaleProlongation_col {A : Matrix I I ℝ} (hA : A.IsSymm) (Ω : ι → Finset I)
@@ -588,12 +588,13 @@ noncomputable def multiscaleRestriction {A : Matrix I I ℝ} (hA : A.IsSymm) (Ω
 
 /-- Definitional unfolding of `multiscaleRestriction`. -/
 theorem multiscaleRestriction_def {A : Matrix I I ℝ} (hA : A.IsSymm) (Ω : ι → Finset I)
-    (m : ι → ℕ) : multiscaleRestriction hA Ω m = (multiscaleProlongation hA Ω m)ᵀ := rfl
+    (m : ι → ℕ) : multiscaleRestriction hA Ω m = (multiscaleProlongation hA Ω m)ᵀ := by rfl
 
 /-- Transpose of `multiscaleRestriction` recovers `multiscaleProlongation`. -/
 @[simp] theorem transpose_multiscaleRestriction {A : Matrix I I ℝ} (hA : A.IsSymm)
     (Ω : ι → Finset I) (m : ι → ℕ) :
-    (multiscaleRestriction hA Ω m)ᵀ = multiscaleProlongation hA Ω m := Matrix.transpose_transpose _
+    (multiscaleRestriction hA Ω m)ᵀ = multiscaleProlongation hA Ω m := by
+  exact Matrix.transpose_transpose _
 
 end MultiscaleDefs
 
@@ -608,13 +609,14 @@ noncomputable def multiscaleCoarseSpace {A : Matrix I I ℝ} (hA : A.IsSymm) (Ω
 /-- Definitional unfolding of `multiscaleCoarseSpace`. -/
 theorem multiscaleCoarseSpace_def {A : Matrix I I ℝ} (hA : A.IsSymm) (Ω : ι → Finset I)
     (m : ι → ℕ) :
-    multiscaleCoarseSpace hA Ω m = LinearMap.range (multiscaleProlongation hA Ω m).mulVecLin := rfl
+    multiscaleCoarseSpace hA Ω m =
+      LinearMap.range (multiscaleProlongation hA Ω m).mulVecLin := by rfl
 
 /-- Membership characterization for `multiscaleCoarseSpace`. -/
-@[simp, grind =] theorem mem_multiscaleCoarseSpace_iff {A : Matrix I I ℝ} (hA : A.IsSymm)
+@[grind =] theorem mem_multiscaleCoarseSpace_iff {A : Matrix I I ℝ} (hA : A.IsSymm)
     (Ω : ι → Finset I) (m : ι → ℕ) (w : I → ℝ) :
     w ∈ multiscaleCoarseSpace hA Ω m ↔
-      ∃ y : CoarseIdx m → ℝ, multiscaleProlongation hA Ω m *ᵥ y = w := Iff.rfl
+      ∃ y : CoarseIdx m → ℝ, multiscaleProlongation hA Ω m *ᵥ y = w := by exact Iff.rfl
 
 /-- Every global assembly $\sum_i \mathsf{R}_i^{\intercal} \Pi_i x_i$ of local spectral
 projections belongs to `multiscaleCoarseSpace hA Ω m`. -/
@@ -742,7 +744,7 @@ theorem transpose_multiscaleProlongation_mul_globalWeightMatrix [DecidableEq ι]
       simp [Matrix.one_apply, Sigma.ext_iff, Fin.ext_iff]
     · intro i _ hii₁
       rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-        subdomainRestriction_mulVec_transpose_of_disjoint (hpart.1 i i₁ hii₁)]; simp
+        subdomainRestriction_mulVec_transpose_of_disjoint (hpart.disjoint hii₁)]; simp
     · intro hmem; exact absurd (Finset.mem_univ i₁) hmem
   · rw [Finset.sum_eq_zero fun i _ ↦ ?_, Matrix.one_apply]; · simp [hi]
     by_cases hii₂ : i = i₂
@@ -750,9 +752,9 @@ theorem transpose_multiscaleProlongation_mul_globalWeightMatrix [DecidableEq ι]
       rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
         subdomainRestriction_mulVec_transpose_self, Matrix.dotProduct_mulVec,
         ← Matrix.vecMul_transpose, Matrix.transpose_transpose, Matrix.vecMul_vecMul,
-        subdomainRestriction_mul_transpose_of_disjoint (hpart.1 i₁ i hi)]; simp
+        subdomainRestriction_mul_transpose_of_disjoint (hpart.disjoint hi)]; simp
     · rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-        subdomainRestriction_mulVec_transpose_of_disjoint (hpart.1 i i₂ hii₂)]; simp
+        subdomainRestriction_mulVec_transpose_of_disjoint (hpart.disjoint hii₂)]; simp
 
 /-- Full column rank (`Function.Injective`) of `multiscaleProlongation hA Ω m` when `Ω` is a
 subdomain partition with PD local weights and `m i ≤ (Ω i).card`. -/

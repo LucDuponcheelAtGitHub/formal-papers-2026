@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,9 +35,9 @@ constant substitution (`substConst`) for $QLET_F^+$, over Mathlib's `FirstOrder.
 ## Source correspondence
 
 `QLETF+.tex`:
-- **Section 4.1** (`\label{sectQLETF+}`, lines 1424–1490): `QTerm`, `QFormula`,
+- **Section 4.1** (lines 1424–1490): `QTerm`, `QFormula`,
   `QFormula.NoVoidQuantifiers`, `QFormula.IsSent`, `QSent`, `QFormula.substConst`.
-- **Section 5** (`\label{def.compl.prop1}`, lines 3174–3205): `QFormula.complexity`.
+- **Section 5** (Definition 5.1, lines 3174–3205): `QFormula.complexity`.
 
 -/
 
@@ -47,7 +47,7 @@ namespace Papers.arxiv_2604_18526
 
 open FirstOrder
 
-@[expose] public section
+public section
 
 /-! ### 1. First-Order Terms (`QTerm`) -/
 
@@ -70,7 +70,7 @@ instance instDecidableEq [DecidableEq L.Constants] : DecidableEq (QTerm L)
     if h : c = d then isTrue (congrArg const h) else isFalse (fun e ↦ h (const.inj e))
 
 /-- Canonical embedding of `QTerm L` into Mathlib's `FirstOrder.Language.Term L ℕ`. -/
-def toTerm : QTerm L → L.Term ℕ
+@[expose] def toTerm : QTerm L → L.Term ℕ
   | .var x => .var x
   | .const c => .func (l := 0) c finZeroElim
 
@@ -79,13 +79,13 @@ def toTerm : QTerm L → L.Term ℕ
     (const c : QTerm L).toTerm = .func (l := 0) c finZeroElim := rfl
 
 /-- When `L` has only 0-ary function symbols, Mathlib terms `L.Term ℕ` restrict to `QTerm L`. -/
-def ofTerm [hfun : ∀ n, IsEmpty (L.Functions (n + 1))] : L.Term ℕ → QTerm L
+@[expose] def ofTerm [hfun : ∀ n, IsEmpty (L.Functions (n + 1))] : L.Term ℕ → QTerm L
   | .var x => .var x
   | @Language.Term.func _ _ 0 c _ => .const c
   | @Language.Term.func _ _ (n + 1) f _ => (hfun n).elim f
 
 /-- Equivalence between `L.Term ℕ` and `QTerm L` when `L` has no function symbols of arity `≥ 1`. -/
-def termEquiv [hfun : ∀ n, IsEmpty (L.Functions (n + 1))] : L.Term ℕ ≃ QTerm L where
+@[expose] def termEquiv [hfun : ∀ n, IsEmpty (L.Functions (n + 1))] : L.Term ℕ ≃ QTerm L where
   toFun := ofTerm
   invFun := toTerm
   left_inv t := by
@@ -100,7 +100,7 @@ def termEquiv [hfun : ∀ n, IsEmpty (L.Functions (n + 1))] : L.Term ℕ ≃ QTe
   right_inv t := by cases t <;> rfl
 
 /-- Variables occurring in a `QTerm`. -/
-def vars : QTerm L → Finset ℕ
+@[expose] def vars : QTerm L → Finset ℕ
   | .var x => {x}
   | .const _ => ∅
 
@@ -108,7 +108,7 @@ def vars : QTerm L → Finset ℕ
 @[simp] theorem vars_const (c : L.Constants) : (const c : QTerm L).vars = ∅ := rfl
 
 /-- Set of individual constants occurring in a `QTerm`. -/
-def consts : QTerm L → Set L.Constants
+@[expose] def consts : QTerm L → Set L.Constants
   | .var _ => ∅
   | .const c => {c}
 
@@ -119,7 +119,7 @@ def consts : QTerm L → Set L.Constants
 theorem consts_finite (t : QTerm L) : t.consts.Finite := by cases t <;> simp
 
 /-- Substitute constant `c` for variable `x` in a `QTerm`. -/
-def substConst (x : ℕ) (c : L.Constants) : QTerm L → QTerm L
+@[expose] def substConst (x : ℕ) (c : L.Constants) : QTerm L → QTerm L
   | .var y => if y = x then .const c else .var y
   | .const d => .const d
 
@@ -131,7 +131,7 @@ def substConst (x : ℕ) (c : L.Constants) : QTerm L → QTerm L
     (const d : QTerm L).substConst x c = .const d := rfl
 
 /-- Map constants of a `QTerm` along `f : L.Constants → L'.Constants`. -/
-def mapConst (f : L.Constants → L'.Constants) : QTerm L → QTerm L'
+@[expose] def mapConst (f : L.Constants → L'.Constants) : QTerm L → QTerm L'
   | .var x => .var x
   | .const c => .const (f c)
 
@@ -151,7 +151,7 @@ theorem mapConst_injective {f : L.Constants → L'.Constants} (hf : Function.Inj
   | .const _, .const _, h => congrArg const (hf (const.inj h))
 
 /-- Rename occurrences of variable `x` to `y` in a `QTerm`. -/
-def renameVar (x y : ℕ) : QTerm L → QTerm L
+@[expose] def renameVar (x y : ℕ) : QTerm L → QTerm L
   | .var z => if z = x then .var y else .var z
   | .const c => .const c
 
@@ -233,13 +233,13 @@ section Syntax
 variable {L : Language.{u, v}}
 
 /-- Reliable positive information formula $A^T := \circ A \land A$. -/
-def posRel (A : QFormula L) : QFormula L := .and (.con A) A
+@[expose] def posRel (A : QFormula L) : QFormula L := .and (.con A) A
 /-- Reliable negative information formula $A^F := \circ A \land \neg A$. -/
-def negRel (A : QFormula L) : QFormula L := .and (.con A) (.neg A)
+@[expose] def negRel (A : QFormula L) : QFormula L := .and (.con A) (.neg A)
 /-- Non-classicality operator $\bullet A := \neg \circ A$. -/
-def incon (A : QFormula L) : QFormula L := .neg (.con A)
+@[expose] def incon (A : QFormula L) : QFormula L := .neg (.con A)
 /-- Material implication $A \to B := \neg A \lor B$. -/
-def matImp (A B : QFormula L) : QFormula L := .or (.neg A) B
+@[expose] def matImp (A B : QFormula L) : QFormula L := .or (.neg A) B
 
 theorem posRel_def (A : QFormula L) : A.posRel = A.con.and A := rfl
 theorem negRel_def (A : QFormula L) : A.negRel = A.con.and A.neg := rfl
@@ -248,7 +248,7 @@ theorem matImp_def (A B : QFormula L) : A.matImp B = A.neg.or B := rfl
 
 /-- Syntactic complexity measure assigning `1` to atoms, `+1` to `¬, ∧, ∨, ∀, ∃`, and `+2` to
 `∘`. -/
-def complexity : QFormula L → ℕ
+@[expose] def complexity : QFormula L → ℕ
   | .pred _ _ => 1
   | .neg A => A.complexity + 1
   | .and A B => A.complexity + B.complexity + 1
@@ -279,7 +279,7 @@ def complexity : QFormula L → ℕ
 theorem complexity_pos (A : QFormula L) : 0 < A.complexity := by cases A <;> simp
 
 /-- Finset of free individual variables of a `QFormula`. -/
-def freeVars : QFormula L → Finset ℕ
+@[expose] def freeVars : QFormula L → Finset ℕ
   | .pred _ ts => Finset.univ.biUnion fun i ↦ (ts i).vars
   | .neg A => A.freeVars
   | .and A B => A.freeVars ∪ B.freeVars
@@ -307,7 +307,7 @@ def freeVars : QFormula L → Finset ℕ
 @[simp] theorem freeVars_incon (A : QFormula L) : A.incon.freeVars = A.freeVars := rfl
 
 /-- Finset of all individual variables (free or bound) occurring in a `QFormula`. -/
-def allVars : QFormula L → Finset ℕ
+@[expose] def allVars : QFormula L → Finset ℕ
   | .pred _ ts => Finset.univ.biUnion fun i ↦ (ts i).vars
   | .neg A => A.allVars
   | .and A B => A.allVars ∪ B.allVars
@@ -339,7 +339,7 @@ theorem freeVars_subset_allVars (A : QFormula L) : A.freeVars ⊆ A.allVars := b
     exact (Finset.erase_subset _ _).trans (ih.trans (Finset.subset_insert _ _))
 
 /-- Set of individual constants occurring in a `QFormula`. -/
-def consts : QFormula L → Set L.Constants
+@[expose] def consts : QFormula L → Set L.Constants
   | .pred _ ts => ⋃ i, (ts i).consts
   | .neg A => A.consts
   | .and A B => A.consts ∪ B.consts
@@ -370,7 +370,7 @@ theorem consts_finite (A : QFormula L) : A.consts.Finite := by
   | and _ _ ihA ihB | or _ _ ihA ihB => exact ihA.union ihB
 
 /-- Predicate characterizing formulas with no quantifiers. -/
-def IsQuantifierFree : QFormula L → Prop
+@[expose] def IsQuantifierFree : QFormula L → Prop
   | .pred _ _ => True
   | .neg A => A.IsQuantifierFree
   | .and A B => A.IsQuantifierFree ∧ B.IsQuantifierFree
@@ -396,7 +396,7 @@ def IsQuantifierFree : QFormula L → Prop
 
 /-- Well-formedness condition forbidding void quantifiers: in every `∀x A` and `∃x A` subformula,
 `x` occurs free in `A`. -/
-def NoVoidQuantifiers : QFormula L → Prop
+@[expose] def NoVoidQuantifiers : QFormula L → Prop
   | .pred _ _ => True
   | .neg A => A.NoVoidQuantifiers
   | .and A B => A.NoVoidQuantifiers ∧ B.NoVoidQuantifiers
@@ -427,7 +427,7 @@ def NoVoidQuantifiers : QFormula L → Prop
     A.incon.NoVoidQuantifiers ↔ A.NoVoidQuantifiers := Iff.rfl
 
 /-- A formula is a sentence of $QLET_F^+$ when it has no free variables and no void quantifiers. -/
-def IsSent (A : QFormula L) : Prop := A.freeVars = ∅ ∧ A.NoVoidQuantifiers
+@[expose] def IsSent (A : QFormula L) : Prop := A.freeVars = ∅ ∧ A.NoVoidQuantifiers
 
 theorem isSent_def (A : QFormula L) :
     A.IsSent = (A.freeVars = ∅ ∧ A.NoVoidQuantifiers) := rfl
@@ -452,7 +452,7 @@ abbrev QSent (L : Language.{u, v}) : Type (max u v) := { A : QFormula L // A.IsS
 /-! ### 3. Capture-Avoiding Constant Substitution (`substConst`) -/
 
 /-- Capture-avoiding substitution `A(c/x)` replacing every free occurrence of `x` in `A` by `c`. -/
-def substConst (x : ℕ) (c : L.Constants) : QFormula L → QFormula L
+@[expose] def substConst (x : ℕ) (c : L.Constants) : QFormula L → QFormula L
   | .pred P ts => .pred P fun i ↦ (ts i).substConst x c
   | .neg A => .neg (A.substConst x c)
   | .and A B => .and (A.substConst x c) (B.substConst x c)

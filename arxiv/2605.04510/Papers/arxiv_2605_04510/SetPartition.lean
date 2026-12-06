@@ -20,9 +20,8 @@ import Mathlib.Tactic.Linarith
 # Two-Sided Set Partitioning Formulation and Shared Network Helpers
 
 This module defines the shared path-based two-sided set partitioning formulation of Boussioux,
-Jacquillat, Reger, and Wachspress (`arXiv:2605.04510v1`, Section 4.3,
-Problem (1), `\label{obj2}`–`\label{fire integrality constr}`) and
-common time-support, walk-acyclicity, and integrality helper lemmas reused across
+Jacquillat, Reger, and Wachspress (`arXiv:2605.04510v1`, Section 4.3, Problem `(1)`,
+`(1a)–(1f)`) and common time-support, walk-acyclicity, and integrality helper lemmas reused across
 arc-equivalence, resource pooling, column generation, cutting planes, and branching.
 
 ## Main declarations
@@ -44,9 +43,7 @@ arc-equivalence, resource pooling, column generation, cutting planes, and branch
 
 ## Source correspondence
 
-Corresponds to Section 4.3 (`\label{subsec:SP}`, Problem (1),
-`\label{obj2}`–`\label{fire integrality constr}`) of `main.tex`
-(`arXiv:2605.04510v1`).
+Corresponds to Section 4.3 (Problem `(1)`, `(1a)–(1f)`) of `main.tex` (`arXiv:2605.04510v1`).
 
 ## Formalization notes
 
@@ -272,7 +269,9 @@ theorem isSetPartitionLPFeasible_def {T J : ℕ} {G : Type*}
         ∑ q : FirePlan (fires g), (fireDemand q t : ℝ) * y g q ≤
           ∑ j : Fin J, ∑ p : CrewRoute (crews j), (crewAssign p g t : ℝ) * z j p) ∧
       (∀ (j : Fin J) (p : CrewRoute (crews j)), 0 ≤ z j p) ∧
-      (∀ (g : G) (q : FirePlan (fires g)), 0 ≤ y g q) := by exact Iff.rfl
+      (∀ (g : G) (q : FirePlan (fires g)), 0 ≤ y g q) :=
+  ⟨fun h ↦ ⟨h.1, h.2.1, h.2.2.1, fun j p ↦ h.2.2.2.1 j p, fun g q ↦ h.2.2.2.2 g q⟩,
+    fun h ↦ h⟩
 
 /-- Linking constraint in difference form (`supply - demand ≥ 0`) on `t ∈ Finset.Icc 1 T`. -/
 theorem IsSetPartitionLPFeasible.linking_sub_nonneg {T J : ℕ} {G : Type*}
@@ -300,7 +299,8 @@ theorem isSetPartitionIPFeasible_def {T J : ℕ} {G : Type*}
     IsSetPartitionIPFeasible crews fires z y ↔
       IsSetPartitionLPFeasible crews fires z y ∧
       (∀ (j : Fin J) (p : CrewRoute (crews j)), z j p = 0 ∨ z j p = 1) ∧
-      (∀ (g : G) (q : FirePlan (fires g)), y g q = 0 ∨ y g q = 1) := by exact Iff.rfl
+      (∀ (g : G) (q : FirePlan (fires g)), y g q = 0 ∨ y g q = 1) :=
+  ⟨fun h ↦ ⟨h.1, fun j p ↦ h.2.1 j p, fun g q ↦ h.2.2 g q⟩, fun h ↦ h⟩
 
 /-- Every integer-feasible solution to the set partitioning formulation is LP-feasible. -/
 theorem isSetPartitionLPFeasible_of_IP {T J : ℕ} {G : Type*}

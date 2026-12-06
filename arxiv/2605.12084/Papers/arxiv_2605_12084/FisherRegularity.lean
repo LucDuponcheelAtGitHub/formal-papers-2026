@@ -48,8 +48,8 @@ with a concrete two-parameter Gaussian hidden-parameter MDP attaining Cramér–
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2605.12084v1`): `\label{assump:regularity}`,
-  `\label{apdx:proof-fim-direction-lemma}`.
+* `main.tex` (`arXiv:2605.12084v1`): Assumption 1, Lemma 1, Proposition 1, and
+  Appendix C.
 
 ## Formalization Notes
 
@@ -310,7 +310,7 @@ theorem ScoreRegularity.memLp_trajScore {d_s d_a m : ℕ} {M : HiddenParamMDP d_
 /-- Trajectory Fisher information matrix $\mathcal{F}_\phi(\pi)$ is symmetric. -/
 theorem isSymm_trajFIM {d_s d_a m : ℕ} (M : HiddenParamMDP d_s d_a m) (t : ℕ)
     (π : StochasticPolicy d_s d_a) (φ : ParamSpace m) : (M.trajFIM t π φ).IsSymm := by
-  rw [trajFIM_def]; exact isSymm_scoreOuterMatrix _ _
+  rw [M.trajFIM_def]; exact isSymm_scoreOuterMatrix _ _
 
 /-- Trajectory FIM $\mathcal{F}_\phi(\pi)$ is PSD whenever the score is square-integrable. -/
 theorem posSemidef_trajFIM {d_s d_a m : ℕ} {M : HiddenParamMDP d_s d_a m} {t : ℕ}

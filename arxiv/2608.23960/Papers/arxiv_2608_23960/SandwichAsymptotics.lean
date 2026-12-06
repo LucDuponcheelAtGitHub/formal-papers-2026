@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: You-Gan Wang, Jinran Wu, Geoffrey J.
    McLachlan, "Learning from Uncertainty-dependent Missing Labels for Semi-supervised
-   Classification", arXiv:2608.23960, https://arxiv.org/abs/2608.23960. Original paper copyright
+   Classification", arXiv:2608.23960v1, https://arxiv.org/abs/2608.23960. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,17 +13,17 @@ module
 
 public import PaperLib.Analysis.Matrix.Loewner.Basic
 public import PaperLib.Statistics.Asymptotic.MEstimator
-public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 public import Papers.arxiv_2608_23960.Misspecification
 public import TauCeti.Analysis.Matrix.EuclideanLin
 
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import PaperLib.Probability.CentralLimitTheorem.MultivariateDelta
 import TauCeti.Probability.Distributions.Gaussian.Affine
 
 /-!
 # Nuisance-Adjusted Schur Complements and Godambe Sandwich Asymptotics
 
-Section 3.2 of Wang, Wu, and McLachlan (`arXiv:2608.23960`) under
+Section 3.2 of Wang, Wu, and McLachlan (`arXiv:2608.23960v1`) under
 standard Lean axioms: nuisance-adjusted Schur complements (`schurComplementInfo`,
 `schurComplementInfo_le_topLeft`, `posDef_schurComplementInfo`,
 `inv_fromBlocks_topLeft_eq_inv_schurComplementInfo`, `inv_le_inv_schurComplementInfo`),
@@ -51,7 +51,7 @@ complement `\mathcal{I}_{\theta\theta \cdot \xi}`, Godambe sandwich covariance `
 its `\theta\theta` block, Bartlett collapse under correct specification, and asymptotic normality.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -74,7 +74,7 @@ def schurComplementInfo [Fintype ι₂] [DecidableEq ι₂] (I_θθ : Matrix ι�
 /-- Definitional unfolding of `schurComplementInfo`. -/
 lemma schurComplementInfo_def [Fintype ι₂] [DecidableEq ι₂] (I_θθ : Matrix ι₁ ι₁ ℝ)
     (I_θξ : Matrix ι₁ ι₂ ℝ) (I_ξθ : Matrix ι₂ ι₁ ℝ) (I_ξξ : Matrix ι₂ ι₂ ℝ) :
-    schurComplementInfo I_θθ I_θξ I_ξθ I_ξξ = I_θθ - I_θξ * I_ξξ⁻¹ * I_ξθ := rfl
+    schurComplementInfo I_θθ I_θξ I_ξθ I_ξξ = I_θθ - I_θξ * I_ξξ⁻¹ * I_ξθ := by rfl
 
 /-- When `I_{ξθ} = I_{θξ}ᵀ`, `schurComplementInfo` equals `I_{θθ} - quadOverLin I_{θξ}ᵀ I_{ξξ}`. -/
 lemma schurComplementInfo_eq_sub_quadOverLin [Fintype ι₂] [DecidableEq ι₂]
@@ -175,7 +175,7 @@ def sandwichCov [Fintype ι] [DecidableEq ι] (A B : Matrix ι ι ℝ) : Matrix 
 
 /-- Definitional unfolding of `sandwichCov`. -/
 lemma sandwichCov_def [Fintype ι] [DecidableEq ι] (A B : Matrix ι ι ℝ) :
-    sandwichCov A B = A⁻¹ * B * A⁻¹ := rfl
+    sandwichCov A B = A⁻¹ * B * A⁻¹ := by rfl
 
 /-- `sandwichCov 0 B = 0`. -/
 @[simp, grind =] lemma sandwichCov_zero_left [Fintype ι] [DecidableEq ι] (B : Matrix ι ι ℝ) :
@@ -197,12 +197,12 @@ def sandwichCovTheta [Fintype ι₁] [DecidableEq ι₁] [Fintype ι₂] [Decida
 /-- Definitional unfolding of `sandwichCovTheta`. -/
 lemma sandwichCovTheta_def [Fintype ι₁] [DecidableEq ι₁] [Fintype ι₂] [DecidableEq ι₂]
     (A B : Matrix (ι₁ ⊕ ι₂) (ι₁ ⊕ ι₂) ℝ) :
-    sandwichCovTheta A B = (sandwichCov A B).submatrix Sum.inl Sum.inl := rfl
+    sandwichCovTheta A B = (sandwichCov A B).submatrix Sum.inl Sum.inl := by rfl
 
 /-- Entrywise formula for `sandwichCovTheta`. -/
 @[simp, grind =] lemma sandwichCovTheta_apply [Fintype ι₁] [DecidableEq ι₁] [Fintype ι₂]
     [DecidableEq ι₂] (A B : Matrix (ι₁ ⊕ ι₂) (ι₁ ⊕ ι₂) ℝ) (i j : ι₁) :
-    sandwichCovTheta A B i j = sandwichCov A B (Sum.inl i) (Sum.inl j) := rfl
+    sandwichCovTheta A B i j = sandwichCov A B (Sum.inl i) (Sum.inl j) := by rfl
 
 /-- `sandwichCov A B` is PSD when `A` is symmetric and `B` is PSD. -/
 theorem posSemidef_sandwichCov_of_isSymm [Fintype ι] [DecidableEq ι] {A B : Matrix ι ι ℝ}
@@ -259,7 +259,7 @@ def estSampleMean (ψ : 𝒪 → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι
 /-- Definitional unfolding of `estSampleMean`. -/
 lemma estSampleMean_def (ψ : 𝒪 → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) {n : ℕ}
     (sample : Fin n → 𝒪) (ϑ : EuclideanSpace ℝ ι) :
-    estSampleMean ψ sample ϑ = ((n : ℝ)⁻¹) • ∑ j : Fin n, ψ (sample j) ϑ := rfl
+    estSampleMean ψ sample ϑ = ((n : ℝ)⁻¹) • ∑ j : Fin n, ψ (sample j) ϑ := by rfl
 
 /-- **Godambe sandwich asymptotic normality**: `√n (ϑ_hat - ϑ⋆) →ᵈ N(0, A⁻¹ B A⁻¹)`. -/
 theorem est_tendstoInDistribution_sandwich [Fintype ι] [DecidableEq ι]

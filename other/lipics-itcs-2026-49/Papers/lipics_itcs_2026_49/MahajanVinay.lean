@@ -1120,4 +1120,7 @@ theorem numVertices_mahajanVinayABP_le_cube (F : Type u) [CommRing F] {t : ℕ} 
     rw [mahajanVinayABP, numVertices_mahajanVinayABPGtOne]
     exact mv_vertex_bound (by omega)
 
+attribute [nolint defsWithUnderscore]
+  mahajanVinayABP mahajanVinayABPGtOne mahajanVinayABPOne mvStateEquiv mvStates
+
 end Papers.lipics_itcs_2026_49

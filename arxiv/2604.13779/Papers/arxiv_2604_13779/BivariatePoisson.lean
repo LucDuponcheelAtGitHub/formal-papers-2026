@@ -84,7 +84,7 @@ the dependence analysis of stationary Poisson integer-valued moving-average rand
 
 ## Source correspondence
 
-- `corollary: poisson inma dependence` (parts (ii)–(iv)):
+- Section 4, Corollary 4.2 (parts (ii)–(iv)) and Appendix A.3:
   - Part (ii) (bivariate PGF and characterization):
     `Papers.arxiv_2604_13779.pgf_bivariatePoissonMeasure`,
     `Papers.arxiv_2604_13779.pgf_bivariatePoissonMeasure_factored`,
@@ -123,6 +123,7 @@ namespace Papers.arxiv_2604_13779
 /-- The bivariate Poisson distribution on `ℕ × ℕ` with excess rates `r₁, r₂ : ℝ≥0` and common-shock
 rate `r₀ : ℝ≥0`, constructed by pushing the product of independent Poisson laws of rates `r₁`, `r₂`,
 and `r₀` forward along `((u₁, u₂), u₀) ↦ (u₁ + u₀, u₂ + u₀)`. -/
+@[nolint defsWithUnderscore]
 def bivariatePoissonMeasure (r₁ r₂ r₀ : ℝ≥0) : Measure (ℕ × ℕ) :=
   (((poissonMeasure r₁).prod (poissonMeasure r₂)).prod (poissonMeasure r₀)).map
     (fun u ↦ (u.1.1 + u.2, u.1.2 + u.2))
@@ -491,6 +492,7 @@ end Moments
 /-- The binomial success-probability parameter `r₀ / (r₂ + r₀) ∈ [0, 1]` governing the conditional
 distribution of the common shock given the second coordinate of `bivariatePoissonMeasure r₁ r₂ r₀`.
 At `r₂ = r₀ = 0`, division totalization evaluates to `0 ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 def bivPoissonCondParam (r₂ r₀ : ℝ≥0) : unitInterval :=
   ⟨(r₀ : ℝ) / (r₂ + r₀ : ℝ),
     div_nonneg r₀.coe_nonneg (by positivity),

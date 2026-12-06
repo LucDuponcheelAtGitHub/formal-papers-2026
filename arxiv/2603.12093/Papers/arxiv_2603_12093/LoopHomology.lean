@@ -53,8 +53,9 @@ develop:
    zero-sum node chains (`existsUnique_frameBoundary_eq_of_isTree`).
 5. **Tree-bar and cycle-rank counting rules**: `E(T).ncard = V(G).ncard - 1` for spanning trees,
    `Nat.card {e : G.edgeSet // e.1 ∉ E(T)} = G.cyclomaticNumber = E(G).ncard + 1 - V(G).ncard`
-   (with non-truncation guards), and `Module.finrank R (loopCycleSubmodule o R)` formulas for
-   general multigraphs and `Graph.ofSimpleGraph H`.
+   (`natCard_chordEdge_eq_cyclomaticNumber`, with non-truncation guards), and
+   `Module.finrank R (loopCycleSubmodule o R)` formulas for general multigraphs and
+   `Graph.ofSimpleGraph H`.
 
 Cut-face sign conventions and concrete 3D frame benchmarks are developed in the companion module
 `Papers.arxiv_2603_12093.CutsAndBenchmark`.

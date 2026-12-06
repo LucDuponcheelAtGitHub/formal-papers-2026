@@ -19,14 +19,16 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Codebooks, Stochastic Likelihood Decoders, and Information Densities
 
 Formalizes codebooks, stochastic likelihood decoders, channel/metric/input sequences, and
-`EReal`-valued matched and mismatched information densities from Section 2 (`\label{Def:Cn}`–
-`\label{Def:sequences}`) of Molina and Guillén i Fàbregas,
+`EReal`-valued matched and mismatched information densities from Section 2 (Definitions 1–3)
+of Molina and Guillén i Fàbregas,
 *Mismatch Capacity under Stochastic Decoding* (`arXiv:2604.17964v1`).
 
 ## Main declarations
 
 - `Papers.arxiv_2604_17964.StochasticCode`, `Papers.arxiv_2604_17964.codeRate`,
-  `Papers.arxiv_2604_17964.codebookPMF`, `Papers.arxiv_2604_17964.tsum_codebookPMF_mul`.
+  `Papers.arxiv_2604_17964.codebookPMF`,
+  `Papers.arxiv_2604_17964.codebookPMF_apply_of_injective`,
+  `Papers.arxiv_2604_17964.tsum_codebookPMF_mul`.
 - `Papers.arxiv_2604_17964.StochasticMetric`, `Papers.arxiv_2604_17964.matchedMetric`,
   `Papers.arxiv_2604_17964.prodMetric`, `Papers.arxiv_2604_17964.ChannelSeq`,
   `Papers.arxiv_2604_17964.MetricSeq`, `Papers.arxiv_2604_17964.InputDistSeq`.
@@ -42,11 +44,11 @@ Formalizes codebooks, stochastic likelihood decoders, channel/metric/input seque
 ## Source correspondence
 
 In `TIT_vsub.tex`:
-- `\label{Def:Cn}`: `StochasticCode`, `codeRate`, `codebookPMF`.
-- `\label{Def:Dec}`, `\label{back:PLD}`: `stochDecoderDenom`, `stochDecoderProb`.
-- `\label{PeCap:PcLD1}`–`\label{PeCap:PcLD3}`: `stochCorrectProb`, `stochErrorProb`.
-- `\label{Def:sequences}`: `ChannelSeq`, `MetricSeq`, `InputDistSeq`.
-- `\label{eq:mis_inf_dens}`: `mismatchedDenom`, `mismatchedInfoDensity`, `matchedInfoDensity`,
+- Definition 1: `StochasticCode`, `codeRate`, `codebookPMF`.
+- Definition 2, Eq. (2): `stochDecoderDenom`, `stochDecoderProb`.
+- Eqs. (21)–(23): `stochCorrectProb`, `stochErrorProb`.
+- Definition 3: `ChannelSeq`, `MetricSeq`, `InputDistSeq`.
+- Eq. (14): `mismatchedDenom`, `mismatchedInfoDensity`, `matchedInfoDensity`,
   `normMismatchDensity`, `normMismatchDensityReal`, `normMatchedDensity`.
 
 ## Formalization Notes
@@ -55,6 +57,10 @@ In `TIT_vsub.tex`:
   `0 < M` guards.
 - When the decoder denominator vanishes, `stochDecoderProb` evaluates to `0` (`0 / 0 = 0` in
   `ℝ≥0∞`, corresponding to an erasure).
+- `StochasticCode` models a message-indexed codebook `Fin M → (Fin n → X)` without requiring
+  distinct codewords (`Function.Injective encoder`), matching random-coding ensembles where
+  codewords are drawn i.i.d.; see `codebookPMF_apply_of_injective` and
+  `isStochAchievableRate_iff_injective`.
 -/
 
 public section
@@ -73,9 +79,11 @@ section CodesAndMetrics
 variable {α β X Y : Type*}
 
 /-- Non-negative stochastic decoding metric `q : α → β → ℝ≥0`. -/
+@[nolint defsWithUnderscore]
 abbrev StochasticMetric (α β : Type*) : Type _ := α → β → ℝ≥0
 
 /-- Single-letter discrete channel viewed as a non-negative decoding metric `q(x, y) = W(y | x)`. -/
+@[nolint defsWithUnderscore]
 def matchedMetric (W : DiscreteChannel α β) : StochasticMetric α β :=
   fun x y ↦ (W x y).toNNReal
 
@@ -93,6 +101,7 @@ theorem matchedMetric_apply (W : DiscreteChannel α β) (x : α) (y : β) :
   ENNReal.coe_toNNReal (PMF.apply_ne_top (W x) y)
 
 /-- `n`-fold product decoding metric `q^n(x^n, y^n) = ∏ i, q(x_i, y_i)`. -/
+@[nolint defsWithUnderscore]
 def prodMetric (n : ℕ) (q : StochasticMetric X Y) :
     StochasticMetric (Fin n → X) (Fin n → Y) :=
   fun x y ↦ ∏ i : Fin n, q (x i) (y i)
@@ -120,24 +129,33 @@ theorem coe_prodMetric_matchedMetric (n : ℕ) (W : DiscreteChannel X Y)
   simp [dmcExtend_apply, PMF.pi_apply]
 
 /-- `n`-letter channel sequence `W = {W^n}_{n ≥ 1}`. -/
+@[nolint defsWithUnderscore]
 abbrev ChannelSeq (X Y : Type*) : Type _ :=
   (n : ℕ) → DiscreteChannel (Fin n → X) (Fin n → Y)
 
 /-- `n`-letter decoding metric sequence `q = {q^n}_{n ≥ 1}`. -/
+@[nolint defsWithUnderscore]
 abbrev MetricSeq (X Y : Type*) : Type _ :=
   (n : ℕ) → StochasticMetric (Fin n → X) (Fin n → Y)
 
 /-- `n`-letter input probability distribution sequence `P_X = {P_{X^n}}_{n ≥ 1}`. -/
+@[nolint defsWithUnderscore]
 abbrev InputDistSeq (X : Type*) : Type _ :=
   (n : ℕ) → PMF (Fin n → X)
 
-/-- `(n, M)` codebook mapping each message `m : Fin M` to a codeword in `Fin n → X`. -/
+/-- `(n, M)` message-indexed codebook mapping each message `m : Fin M` to a codeword in
+`Fin n → X` (codewords need not be distinct, matching random-coding ensembles; operational
+achievability and capacity are unchanged under distinct-codeword restriction by
+`isStochAchievableRate_iff_injective`). -/
 @[ext]
 structure StochasticCode (X : Type*) (n M : ℕ) where
   /-- Codeword assignment for message index `m : Fin M`. -/
   encoder : Fin M → (Fin n → X)
 
+attribute [nolint defsWithUnderscore] StochasticCode.encoder
+
 /-- Rate `(1 / n) * log M` (in nats per channel use) of an `(n, M)` code. -/
+@[nolint defsWithUnderscore]
 def codeRate (n M : ℕ) : ℝ :=
   (n : ℝ)⁻¹ * Real.log (M : ℝ)
 
@@ -149,6 +167,7 @@ theorem codeRate_nonneg {n M : ℕ} (hM : 1 ≤ M) : 0 ≤ codeRate n M :=
   mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg n)) (Real.log_nonneg (by exact_mod_cast hM))
 
 /-- Induced equiprobable codebook distribution `P_{X^n}^{C_n}` for `0 < M`. -/
+@[nolint defsWithUnderscore]
 def codebookPMF {M : ℕ} (hM : 0 < M) (enc : Fin M → α) : PMF α :=
   let _ : Nonempty (Fin M) := Fin.pos_iff_nonempty.mp hM
   (PMF.uniformFintype (Fin M)).map enc
@@ -166,6 +185,24 @@ theorem codebookPMF_def {M : ℕ} (hM : 0 < M) (enc : Fin M → α) :
   let _ : Nonempty (Fin M) := Fin.pos_iff_nonempty.mp hM
   rw [codebookPMF_def, PMF.map_apply, tsum_fintype]
   exact Finset.sum_congr rfl fun m _ ↦ by simp [PMF.uniformFintype_apply]
+
+/-- For an injective (distinct-codeword) encoder, `codebookPMF` equals `(M : ℝ≥0∞)⁻¹` on
+`Set.range enc` and `0` elsewhere, matching `(1 / M) * 1{x ∈ C}` literally. -/
+theorem codebookPMF_apply_of_injective {M : ℕ} (hM : 0 < M) {enc : Fin M → α}
+    (hinj : Function.Injective enc) (x : α) [Decidable (x ∈ Set.range enc)] :
+    codebookPMF hM enc x = if x ∈ Set.range enc then (M : ℝ≥0∞)⁻¹ else 0 := by
+  let _ := Classical.decEq α
+  rw [codebookPMF_apply]
+  split_ifs with hx
+  · obtain ⟨m₀, rfl⟩ := hx
+    rw [Finset.sum_eq_single m₀]
+    · simp
+    · intro m _ hm
+      simp [hinj.ne hm.symm]
+    · intro hm₀
+      exact absurd (Finset.mem_univ m₀) hm₀
+  · refine Finset.sum_eq_zero fun m _ ↦ ?_
+    simp [show x ≠ enc m from fun h ↦ hx ⟨m, h.symm⟩]
 
 /-- Expectation of `f : α → ℝ≥0∞` under `codebookPMF hM enc` equals `(1/M) ∑ m, f (enc m)`. -/
 theorem tsum_codebookPMF_mul {M : ℕ} (hM : 0 < M) (enc : Fin M → α) (f : α → ℝ≥0∞) :
@@ -187,6 +224,7 @@ section StochasticDecoder
 variable {X Y α β : Type*}
 
 /-- Normalization denominator `∑_{m'} q(enc m', y)` of the stochastic likelihood decoder. -/
+@[nolint defsWithUnderscore]
 def stochDecoderDenom (q : StochasticMetric α β) {M : ℕ} (enc : Fin M → α) (y : β) : ℝ≥0 :=
   ∑ m : Fin M, q (enc m) y
 
@@ -196,6 +234,7 @@ theorem stochDecoderDenom_def (q : StochasticMetric α β) {M : ℕ} (enc : Fin 
 
 /-- Stochastic decoder posterior probability `q(enc m, y) / ∑_{m'} q(enc m', y)` (`0` when the
 denominator vanishes). -/
+@[nolint defsWithUnderscore]
 def stochDecoderProb (q : StochasticMetric α β) {M : ℕ} (enc : Fin M → α) (m : Fin M)
     (y : β) : ℝ≥0∞ :=
   (q (enc m) y : ℝ≥0∞) / (stochDecoderDenom q enc y : ℝ≥0∞)
@@ -250,6 +289,7 @@ theorem sum_stochDecoderProb (q : StochasticMetric α β) {M : ℕ} (enc : Fin M
     rw [hsum, ENNReal.inv_mul_cancel (by exact_mod_cast h0) ENNReal.coe_ne_top]
 
 /-- Average probability of correct decoding `P_c(C_n)` under stochastic likelihood decoding. -/
+@[nolint defsWithUnderscore]
 def stochCorrectProb (W : DiscreteChannel α β) (q : StochasticMetric α β) {M : ℕ}
     (_hM : 0 < M) (enc : Fin M → α) : ℝ :=
   ((M : ℝ≥0∞)⁻¹ * ∑ m : Fin M, ∑' y : β, W (enc m) y * stochDecoderProb q enc m y).toReal
@@ -262,6 +302,7 @@ theorem stochCorrectProb_def (W : DiscreteChannel α β) (q : StochasticMetric �
         ∑ m : Fin M, ∑' y : β, W (enc m) y * stochDecoderProb q enc m y).toReal := by rfl
 
 /-- Average probability of decoding error `P_e(C_n) = 1 - P_c(C_n)`. -/
+@[nolint defsWithUnderscore]
 def stochErrorProb (W : DiscreteChannel α β) (q : StochasticMetric α β) {M : ℕ}
     (hM : 0 < M) (enc : Fin M → α) : ℝ :=
   1 - stochCorrectProb W q hM enc
@@ -341,6 +382,7 @@ theorem stochErrorProb_eq_tsum (W : DiscreteChannel α β) (q : StochasticMetric
   linarith
 
 /-- Average block error probability for an arbitrary deterministic decoder `dec : β → Fin M`. -/
+@[nolint defsWithUnderscore]
 def detErrorProb (W : DiscreteChannel α β) {M : ℕ} (_hM : 0 < M) (enc : Fin M → α)
     (dec : β → Fin M) : ℝ :=
   1 - ((M : ℝ≥0∞)⁻¹ * ∑ m : Fin M, ∑' y : β, if dec y = m then W (enc m) y else 0).toReal
@@ -424,6 +466,7 @@ section InformationDensities
 variable {X Y α β : Type*}
 
 /-- Mismatched normalizing expectation `∑_{xbar} P(xbar) q(xbar, y)` in `ℝ≥0∞`. -/
+@[nolint defsWithUnderscore]
 def mismatchedDenom (P : PMF α) (q : StochasticMetric α β) (y : β) : ℝ≥0∞ :=
   ∑' x : α, P x * (q x y : ℝ≥0∞)
 
@@ -448,6 +491,7 @@ theorem mul_mismatchedDenom_codebookPMF {M : ℕ} (hM : 0 < M) (enc : Fin M → 
 
 /-- Mismatched information density `i_q(x, y) = log (q(x, y) / E[q(Xbar, y)])` in `EReal`
 (in nats, taking value `⊥` when `q(x, y) = 0` or the denominator is `⊤`). -/
+@[nolint defsWithUnderscore]
 def mismatchedInfoDensity (P : PMF α) (q : StochasticMetric α β) (x : α) (y : β) : EReal :=
   ENNReal.log ((q x y : ℝ≥0∞) / mismatchedDenom P q y)
 
@@ -457,6 +501,7 @@ theorem mismatchedInfoDensity_def (P : PMF α) (q : StochasticMetric α β) (x :
       ENNReal.log ((q x y : ℝ≥0∞) / mismatchedDenom P q y) := by rfl
 
 /-- Matched information density `i(x, y) = log (W(y | x) / P_Y(y))` in `EReal`. -/
+@[nolint defsWithUnderscore]
 def matchedInfoDensity (P : PMF α) (W : DiscreteChannel α β) (x : α) (y : β) : EReal :=
   ENNReal.log (W x y / channelOutputPMF P W y)
 
@@ -503,6 +548,7 @@ theorem matchedInfoDensity_finite_of_joint_pos (P : PMF α) (W : DiscreteChannel
   · exact PMF.apply_ne_top (channelOutputPMF P W) y htop
 
 /-- Normalized `n`-letter mismatched information density `(1/n) i_{q^n}(x^n, y^n)` in `EReal`. -/
+@[nolint defsWithUnderscore]
 def normMismatchDensity (q : MetricSeq X Y) (P : InputDistSeq X) (n : ℕ)
     (z : (Fin n → X) × (Fin n → Y)) : EReal :=
   ((n : ℝ)⁻¹ : EReal) * mismatchedInfoDensity (P n) (q n) z.1 z.2
@@ -514,6 +560,7 @@ theorem normMismatchDensity_def (q : MetricSeq X Y) (P : InputDistSeq X) (n : �
       ((n : ℝ)⁻¹ : EReal) * mismatchedInfoDensity (P n) (q n) z.1 z.2 := by rfl
 
 /-- Real-valued normalized mismatched information density `(1/n) (i_{q^n}(x^n, y^n)).toReal`. -/
+@[nolint defsWithUnderscore]
 def normMismatchDensityReal (q : MetricSeq X Y) (P : InputDistSeq X) (n : ℕ)
     (z : (Fin n → X) × (Fin n → Y)) : ℝ :=
   (n : ℝ)⁻¹ * (mismatchedInfoDensity (P n) (q n) z.1 z.2).toReal
@@ -525,6 +572,7 @@ theorem normMismatchDensityReal_def (q : MetricSeq X Y) (P : InputDistSeq X) (n 
       (n : ℝ)⁻¹ * (mismatchedInfoDensity (P n) (q n) z.1 z.2).toReal := by rfl
 
 /-- Normalized `n`-letter matched information density `(1/n) i(x^n, y^n)` in `EReal`. -/
+@[nolint defsWithUnderscore]
 def normMatchedDensity (W : ChannelSeq X Y) (P : InputDistSeq X) (n : ℕ)
     (z : (Fin n → X) × (Fin n → Y)) : EReal :=
   ((n : ℝ)⁻¹ : EReal) * matchedInfoDensity (P n) (W n) z.1 z.2

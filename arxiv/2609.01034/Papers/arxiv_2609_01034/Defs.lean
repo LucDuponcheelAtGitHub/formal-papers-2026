@@ -53,20 +53,24 @@ Gradient Descent on the Edge of Stability: A Perturbative Derivation of the Cent
 
 * `notes.tex`, Section 1 (lines 44--52): inverse-sharpness iterate
   equivalence and three timescales $(t_1, t_2, t_3)$.
-* `notes.tex`, Section 2 (`\label{sec:setting}`, lines 65--89):
+* `notes.tex`, Section 2 (lines 65--89):
   orthogonal decomposition $Z = X \oplus^\perp Y$, valley $V$, sharp Hessian $S(z)$, stable valley
   $V_{\mathrm{S}}$, and Euclidean operator conventions.
-* `notes.tex`, Section 3 (`\label{sec:cf}`, lines 95--137):
+* `notes.tex`, Section 3 (lines 95--137):
   rescaled iterates $z(t_3) = z(\lfloor t_3 / \varepsilon \rfloor)$ and differential $D_y S$.
-* `notes.tex`, Section 4.2 (`\label{sec:mms}`, lines 218--229) and
-  Appendix A (lines 618--660): multiscale expansions `eq:minimal-expansion` to orders
+* `notes.tex`, Section 4.2 (lines 218--229) and
+  Appendix A (lines 618--660): multiscale expansions Eq. (4.2) to orders
   $o(\varepsilon)$ and $o(\varepsilon^{3/2})$.
-* `notes.tex`, Section 6 (`\label{sec:general}`, lines 502--507):
+* `notes.tex`, Section 6 (lines 502--507):
   critical subspace $C(t_3)$ and operator $\Psi(t_3)$.
 
 ## Formalization Notes
 
-None in this module.
+* Consistent with `notes.tex:51, 114` (acknowledging that the method-of-multiple-scales
+  derivations are formal asymptotic expansions rather than uniform singular-perturbation proofs),
+  `IsMultiscaleExpansion2` and `IsMultiscaleExpansion3` formalize the multiscale ansatz directly
+  via $C^2$/$C^1$/$C^0$ regularity in $(t_2, t_3)$, $o(\varepsilon)$ / $o(\varepsilon^{3/2})$
+  gradient-step residuals as $\varepsilon \to 0^+$, and non-secular boundedness in $t_1, t_2$.
 -/
 
 public section

@@ -90,7 +90,7 @@ removal edits; see `Papers/arxiv_2602_14855/README.md` (`## Formalization Notes`
 `Counterexamples.lean` for compiling counterexamples to the unguarded statements.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_14855
 
@@ -101,6 +101,7 @@ section ClusterEdits
 variable {α β : Type*} [DecidableEq α] [DecidableEq β]
 
 /-- Replace cluster `c` in `C` with `insert x c`. If `c ∉ C`, inserts `insert x c` into `C`. -/
+@[expose, nolint defsWithUnderscore]
 def addToCluster (C : Clustering α) (c : Finset α) (x : α) : Clustering α where
   clusters := insert (insert x c) (C.clusters.erase c)
   nonempty_mem d hd := (Finset.mem_insert.mp hd).elim
@@ -154,6 +155,7 @@ lemma outliers_addToCluster [Fintype α] {C : Clustering α} {c : Finset α} {x 
     Finset.mem_erase]; rw [covered_addToCluster hc, Finset.mem_insert]; tauto
 
 /-- Replace cluster `c` in `C` with `c.erase x`, provided `c.erase x` is nonempty. -/
+@[expose, nolint defsWithUnderscore]
 def removeFromCluster (C : Clustering α) (c : Finset α) (x : α)
     (hce : (c.erase x).Nonempty) : Clustering α where
   clusters := insert (c.erase x) (C.clusters.erase c)
@@ -224,6 +226,7 @@ lemma removeFromCluster_map (f : α ↪ β) (C : Clustering α) (c : Finset α) 
     · exact ⟨a, Or.inr ⟨fun h ↦ hdc (congrArg (Finset.map f) h), haC⟩, rfl⟩
 
 /-- Insert the singleton cluster `{x}` into `C`. -/
+@[expose, nolint defsWithUnderscore]
 def addSingletonCluster (C : Clustering α) (x : α) : Clustering α where
   clusters := insert {x} C.clusters
   nonempty_mem d hd := (Finset.mem_insert.mp hd).elim
@@ -263,9 +266,10 @@ lemma covered_addSingletonCluster (C : Clustering α) (x : α) :
 lemma outliers_addSingletonCluster [Fintype α] (C : Clustering α) (x : α) :
     (addSingletonCluster C x).outliers = C.outliers.erase x := by
   ext y; simp only [Clustering.outliers_def, Finset.mem_sdiff, Finset.mem_univ, true_and,
-    Finset.mem_erase]; rw [covered_addSingletonCluster, Finset.mem_insert]; tauto
+    Finset.mem_erase]; rw [covered_addSingletonCluster C x, Finset.mem_insert]; tauto
 
 /-- Delete the singleton cluster `{x}` from `C`. -/
+@[expose, nolint defsWithUnderscore]
 def removeSingletonCluster (C : Clustering α) (x : α) : Clustering α where
   clusters := C.clusters.erase {x}
   nonempty_mem d hd := C.nonempty_mem d (Finset.mem_of_mem_erase hd)
@@ -575,6 +579,7 @@ theorem exists_const_asymWeightedFStar_move_le :
        (div_le_div_of_nonneg_right (by norm_num) (by positivity))⟩⟩
 
 /-- Number of clusters `d ∈ C₂` that either match with `c` in `C₁` or contain `x`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gammaAdd (C₁ C₂ : Clustering α) (c : Finset α) (x : α) : ℕ :=
   (C₂.clusters.filter (fun d ↦ fStar d c = clusterMatchScore d C₁ ∨ x ∈ d)).card
 
@@ -592,6 +597,7 @@ lemma gammaAdd_map (f : α ↪ β) (C₁ C₂ : Clustering α) (c : Finset α) (
 
 /-- Number of clusters `d ∈ C₂` affected when removing `x` from `c ∈ C₁`, defined as `gammaAdd`
 on the post-removal clustering `removeFromCluster C₁ c x hce` with `c.erase x`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gammaRemove (C₁ C₂ : Clustering α) (c : Finset α) (x : α)
     (hce : (c.erase x).Nonempty) : ℕ :=
   gammaAdd (removeFromCluster C₁ c x hce) C₂ (c.erase x) x
@@ -601,6 +607,7 @@ lemma gammaRemove_def (C₁ C₂ : Clustering α) (c : Finset α) (x : α) (hce 
     gammaRemove C₁ C₂ c x hce = gammaAdd (removeFromCluster C₁ c x hce) C₂ (c.erase x) x := rfl
 
 /-- Number of clusters in `C₂` containing `x`. -/
+@[expose, nolint defsWithUnderscore]
 def gammaSingleton (C₂ : Clustering α) (x : α) : ℕ := (C₂.clusters.filter (fun d ↦ x ∈ d)).card
 
 /-- Unfolding lemma for `gammaSingleton`. -/
@@ -869,6 +876,7 @@ variable {α : Type*}
 
 /-- The scaling expression $\frac{1}{n} \max\left(1, \frac{|X \setminus O^{(2)}| \cdot
 \mathrm{count}}{B}\right)$ appearing in the robustness bound for $F^*_{wo}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def robustBound (n nonOutliers₂ B count : ℕ) : ℝ :=
   (1 / (n : ℝ)) * max 1 (((nonOutliers₂ : ℝ) * (count : ℝ)) / (B : ℝ))
 
@@ -1212,7 +1220,11 @@ structure ValidSingleObjectEdit (α : Type*) [DecidableEq α] where
   /-- Proof that `C₁ ↦ Ctilde` is one of the four valid non-colliding single-object edits. -/
   valid : IsValidSingleObjectEdit C₁ C₂ x Ctilde gammaCount
 
+attribute [nolint defsWithUnderscore] ValidSingleObjectEdit.C₁ ValidSingleObjectEdit.C₂
+  ValidSingleObjectEdit.x ValidSingleObjectEdit.Ctilde ValidSingleObjectEdit.gammaCount
+
 /-- Alias for `ValidSingleObjectEdit`. -/
+@[nolint defsWithUnderscore]
 abbrev SingleObjectEdit (α : Type*) [DecidableEq α] := ValidSingleObjectEdit α
 
 /-- Pointwise `6 / C₁.totalSize` stability bound for $\hat{F}^*_w$ on any nonempty

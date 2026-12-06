@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wai-Keong Mok, Tobias Haug, Wen Wei Ho,
    John Preskill, "Nature is stingy: Universality of Scrooge ensembles in quantum many-body
-   systems", arXiv:2601.00266 (v1), https://arxiv.org/abs/2601.00266, DOI:
+   systems", arXiv:2601.00266 (v3), https://arxiv.org/abs/2601.00266, DOI:
    https://doi.org/10.1103/tb52-jxmx. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,19 +12,19 @@ module
 -/
 
 public import Papers.arxiv_2601_00266.Defs
-public import Papers.arxiv_2601_00266.ScroogeMomentProperties
 
 import PaperLib.InformationTheory.UnitaryDesign.HaarSphereMoment
+import Papers.arxiv_2601_00266.ScroogeMomentProperties
 
 /-!
 # Structural Obstructions, Moment Norm Equivalences, and Exact First-Moment Scrooge Identity
 
-Formalization of `arXiv:2601.00266v1` (`main_v7.tex`, Sec. IV, Sec. V Eq. (684), and App. F
-Eq. (2381)):
+Formalization of `arXiv:2601.00266v3` (`main_v8.tex`, Sec. IV, Sec. V l.679, and App. F
+l.2420–2427):
 1. Hilbert–Schmidt vs. trace distance equivalences for projected vs. Scrooge `k`-th moments
-   (App. F Eq. (2381)).
+   (App. F l.2425–2427).
 2. Exact vanishing of the `k = 1` projected-vs.-Scrooge trace distance for arbitrary bipartite
-   pure states (Sec. V Eq. (684)).
+   pure states (Sec. V l.679).
 3. Diagonal-scrambled maximally entangled obstruction (Sec. IV & Fig. 2): applying arbitrary
    diagonal unitaries `I_A ⊗ diag(u)` (including non-Clifford magic) to the maximally entangled
    state leaves every projected `k`-th moment invariant, giving an exact Scrooge `1`-design
@@ -34,8 +34,8 @@ Eq. (2381)):
 5. Concrete `Fin 2 × Fin 2` witness instantiating both obstructions jointly.
 
 ## Source correspondence
-`main_v7.tex` (`arXiv:2601.00266v1`): Sec. IV & Fig. 2, Sec. V
-Eq. (684), and App. F Eq. (2381).
+`main_v8.tex` (`arXiv:2601.00266v3`): Sec. IV & Fig. 2 (l.584–649), Sec. V
+(l.679), and App. F (l.2420–2427).
 
 ## Formalization Notes
 None.
@@ -54,7 +54,7 @@ namespace Papers.arxiv_2601_00266
 section MomentDistanceEquivalence
 
 /-- Hilbert–Schmidt distance lower-bounds trace distance between projected and Scrooge `k`-th
-moments (`arXiv:2601.00266v1`, App. F Eq. (2381)). -/
+moments (`arXiv:2601.00266v3`, App. F l.2426). -/
 theorem hsDist_scrooge_le_traceDist {dA dB : Type*} [Fintype dA] [DecidableEq dA] [Fintype dB]
     (ψ : dA × dB → ℂ) (σA : Matrix dA dA ℂ) (k : ℕ) :
     hsDist (projectedMoment ψ k) (scroogeMoment σA k) ≤
@@ -62,7 +62,7 @@ theorem hsDist_scrooge_le_traceDist {dA dB : Type*} [Fintype dA] [DecidableEq dA
   hsDist_le_traceDist _ _
 
 /-- Symmetric-subspace trace-to-Hilbert–Schmidt upper bound between projected and Scrooge `k`-th
-moments (`arXiv:2601.00266v1`, App. F Eq. (2381)). -/
+moments (`arXiv:2601.00266v3`, App. F l.2426). -/
 theorem traceDist_scrooge_le_sqrt_symSubspaceDim_mul_hsDist {dA dB : Type*} [Fintype dA]
     [DecidableEq dA] [Fintype dB] (ψ : dA × dB → ℂ) (σA : Matrix dA dA ℂ) (k : ℕ) :
     traceDist (projectedMoment ψ k) (scroogeMoment σA k) ≤
@@ -84,7 +84,7 @@ theorem projectedMoment_one_eq_scroogeMoment_one {dA dB : Type*} [Fintype dA] [D
   simpa [e] using congrFun (congrFun hsub (e.symm I)) (e.symm J)
 
 /-- Every bipartite pure state has vanishing first-moment Scrooge trace distance
-(`arXiv:2601.00266v1`, Sec. V Eq. (684)). -/
+(`arXiv:2601.00266v3`, Sec. V l.679). -/
 theorem traceDist_projectedMoment_scrooge_one_eq_zero {dA dB : Type*} [Fintype dA] [DecidableEq dA]
     [Fintype dB] (ψ : dA × dB → ℂ) :
     traceDist (projectedMoment ψ 1)
@@ -233,7 +233,7 @@ theorem projectedMoment_maximallyEntangledState (d : Type*) [Fintype d] [Decidab
   · simp
 
 /-- Applying any diagonal unitary `I_A ⊗ diag(u)` on `B` leaves every projected `k`-th moment of
-`maximallyEntangledState d` invariant (`arXiv:2601.00266v1`, Sec. IV & Fig. 2). -/
+`maximallyEntangledState d` invariant (`arXiv:2601.00266v3`, Sec. IV & Fig. 2). -/
 theorem projectedMoment_diagScrambledBell {d : Type*} [Fintype d] [DecidableEq d]
     (u : d → ℂ) (hu : ∀ z, ‖u z‖ = 1) (k : ℕ) :
     projectedMoment
@@ -262,7 +262,7 @@ theorem traceDist_diagScrambledBell_one_eq_zero {d : Type*} [Fintype d] [Decidab
 
 /-- For `2 ≤ |d|` and ANY diagonal unitary `I ⊗ diag u` (even non-Clifford magic), the second
 projected moment of `(I ⊗ diag u)|Φ⁺⟩` stays bounded away from the Scrooge `2`-nd moment by
-`(D - 1) / (D + 1) ≥ 1 / 3` (`arXiv:2601.00266v1`, Sec. IV & Fig. 2). -/
+`(D - 1) / (D + 1) ≥ 1 / 3` (`arXiv:2601.00266v3`, Sec. IV & Fig. 2). -/
 theorem traceDist_diagScrambledBell_two_ge {d : Type*} [Fintype d] [DecidableEq d]
     (hd : 2 ≤ Fintype.card d) (u : d → ℂ) (hu : ∀ z, ‖u z‖ = 1) :
     let ψ := ((1 : Matrix d d ℂ) ⊗ₖ Matrix.diagonal u).mulVec (maximallyEntangledState d)
@@ -382,7 +382,7 @@ private lemma symSubspaceDim_ge_self (D : ℕ) {k : ℕ} (hk : 1 ≤ k) :
 
 /-- Exact Haar `k`-design distance for any computational basis state `|a₀, b₀⟩`:
 `Δ_Haar^{(k)}(|a₀, b₀⟩) = 1 - D_{A,k}^{-1}`, hence `≥ 1 / 2` for `|dA| ≥ 2`, `k ≥ 1`
-(`arXiv:2601.00266v1`, Sec. IV & Fig. 2). -/
+(`arXiv:2601.00266v3`, Sec. IV & Fig. 2). -/
 theorem traceDist_compBasis_haarStateMoment {dA dB : Type*} [Fintype dA] [DecidableEq dA]
     [Fintype dB] [DecidableEq dB] (a₀ : dA) (b₀ : dB) (k : ℕ) :
     let e_ab : dA × dB → ℂ := fun p ↦ if p = (a₀, b₀) then 1 else 0

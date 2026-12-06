@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 /-!
 # Measurability, Event Integrability, and Onsager Preparation for Polynomial AMP
 
-Preparatory estimates for **Lemma 17** in `arXiv:2604.25535v1`:
+Preparatory estimates for **Lemma 17** in `arXiv:2604.25535v2`:
 matrix-level measurability and bounded-norm control for `ampXIter`, $L^2$ integrability of
 normalized differences on the bounded spectral-norm event $\mathcal{E} = \{ \|W\| \le C_W \}$,
 uniform $L^{2m}$ proximity between $q(z^l)$ and $q(\check{x}^l)$, and convergence to zero of the
@@ -45,8 +45,8 @@ centered Onsager row-sum term.
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`, Section 2.2, Proof of
-  Lemma 17 (`\label{z-x}`, `\eqref{ons}`, `article.tex`, lines 1837--1865).
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`, Section 2.3, Proof of
+  Lemma 17 (Equation (26), `arxiv.tex`, lines 1941--1975).
 
 ## Formalization Notes
 
@@ -479,7 +479,7 @@ theorem four_mul_sum_sq_le {a b c d : ℝ} :
 
 /-- Convergence to zero of the centered Onsager row-sum term
 $\mathbb{E}\|\mathrm{diag}(t S (p'(z^{l+1}) - \mathbb{E} p'(\widecheck{X}^{l+1}))) p(z^l)\|_n^2$
-(`article.tex`, lines 1858--1865). -/
+(`arxiv.tex`, lines 1968--1975). -/
 theorem onsager_row_centered_tendsto_zero
     {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : ℕ → ℝ} {Cs Ccard t : ℝ}
     (hC : SatisfiesAssCard S K Cs Ccard) (ht : 0 ≤ t)

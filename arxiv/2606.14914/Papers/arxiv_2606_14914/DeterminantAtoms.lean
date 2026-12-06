@@ -10,21 +10,22 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2606_14914.Preliminary
-public import Papers.arxiv_2606_14914.Bisymmetric
+public import Papers.arxiv_2606_14914.Basic
 public import Mathlib.Data.Nat.Prime.Basic
 
+import Papers.arxiv_2606_14914.Preliminary
+import Papers.arxiv_2606_14914.Bisymmetric
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
 # Determinant-Based Atom Criteria and Atomicity of `M₂(ℕ₀)•`
 
-This module formalizes part (4) of `TheoremBaethAtoms` from Section 1, the atomicity of
+This module formalizes part (4) of Theorem 1.1 from Section 1, the atomicity of
 `M₂(ℕ₀)•` from Section 2 (`Baeth21` Theorem 5.1), and all determinant-based atom criteria from
-Section 4 (`Sec. Determinant`) of *Atoms in the Semigroup of Non-Negative Integer Matrices* by
-Lindsay Dever, Eva G. Goedhart, Gregory S. Heilbrunn, and Tony W. H. Wong (`arXiv:2606.14914`,
-under standard Lean axioms).
+Section 4 (`Atoms_in_Matrix_Semigroups.tex:245-330`) of *Atoms in the Semigroup of Non-Negative
+Integer Matrices* by Lindsay Dever, Eva G. Goedhart, Gregory S. Heilbrunn, and Tony W. H. Wong
+(`arXiv:2606.14914`, under standard Lean axioms).
 
 ## Main declarations
 
@@ -44,24 +45,24 @@ under standard Lean axioms).
 
 ## Source correspondence
 
-- Section 1 (`TheoremBaethAtoms` part (4)): `theoremBaethAtoms_part4`.
-- Section 2 (`Baeth21` Theorem 5.1): `entrySum`, `entrySum_lt_mul_left`, `entrySum_lt_mul_right`,
-  `exists_atomic_factorization`.
-- Section 4 (`Sec. Determinant`): `minEntry`, `lem_det_min` (`lem:DetMin`),
-  `erratum_det124_units` and `lem_det_not_1_2_4` (`lem:Det124`), `thm_absdet_p_2p_4p`
-  (`thm:absdetp`), `thm_absdet_16_32` (`thm:absdet32`).
+- Section 1 (Theorem 1.1 part (4), `Atoms_in_Matrix_Semigroups.tex:99`): `theoremBaethAtoms_part4`.
+- Section 2 (`Baeth21` Theorem 5.1, `Atoms_in_Matrix_Semigroups.tex:149`): `entrySum`,
+  `entrySum_lt_mul_left`, `entrySum_lt_mul_right`, `exists_atomic_factorization`.
+- Section 4 (Lemma 4.1, Lemma 4.2, Theorem 4.3, Theorem 4.4,
+  `Atoms_in_Matrix_Semigroups.tex:253-330`): `minEntry`, `lem_det_min`, `erratum_det124_units`,
+  `lem_det_not_1_2_4`, `thm_absdet_p_2p_4p`, `thm_absdet_16_32`.
 
 ## Formalization Notes
 
-- Section 4 (`lem:Det124` in `arXiv:2606.14914`) states that every doubly-balanced matrix `X` in
-  `M₂(ℕ₀)•` with relatively prime adjacent entries satisfies `|det(X)| ∉ {1, 2, 4}`, omitting
-  the hypothesis that `X` is a non-unit (or has no zero entries) used in the proof. The two
-  units `1` and `exchangeMatrix` satisfy `DoublyBalanced` and `RelPrimeAdjacent` while having
-  `absDet = 1` (`erratum_det124_units`). Adding `¬IsUnit X` yields the repaired lemma
-  (`lem_det_not_1_2_4`).
+- Section 4 (Lemma 4.2, `Atoms_in_Matrix_Semigroups.tex:270-291`) states that every
+  doubly-balanced matrix `X` in `M₂(ℕ₀)•` with relatively prime adjacent entries satisfies
+  `|det(X)| ∉ {1, 2, 4}`, omitting the hypothesis that `X` is a non-unit (or has no zero entries)
+  used in the proof. The two units `1` and `exchangeMatrix` satisfy `DoublyBalanced` and
+  `RelPrimeAdjacent` while having `absDet = 1` (`erratum_det124_units`). Adding `¬IsUnit X` yields
+  the repaired lemma (`lem_det_not_1_2_4`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_14914
 
@@ -174,6 +175,7 @@ theorem theoremBaethAtoms_part4 {x : ℕ} (hp : Nat.Prime (2 * x + 1)) :
 /-! ### Entry Sum Monotonicity and Atomicity of `M₂(ℕ₀)•` -/
 
 /-- The sum of all four entries of a `2 × 2` matrix over `ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 def entrySum (A : Matrix (Fin 2) (Fin 2) ℕ) : ℕ :=
   A 0 0 + A 0 1 + A 1 0 + A 1 1
 
@@ -295,6 +297,7 @@ theorem exists_atomic_factorization (X : M2NatNz) (hnu : ¬IsUnit X) :
 /-! ### Minimum Entry and Determinant Lower Bound -/
 
 /-- Minimum entry of a `2 × 2` matrix over `ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 def minEntry (A : Matrix (Fin 2) (Fin 2) ℕ) : ℕ :=
   min (min (A 0 0) (A 0 1)) (min (A 1 0) (A 1 1))
 

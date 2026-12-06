@@ -46,16 +46,16 @@ This module introduces the foundational objects from Sections 1 and 2 of:
 
 ## Main declarations
 
-* `Papers.«arxiv-2609.13738».gradLevelSet`: the gradient level set `Ω_A = {x ∈ Ω | ‖∇u(x)‖ = A}`.
-* `Papers.«arxiv-2609.13738».IsWeakSolutionEq1`: `C¹` positive weak solutions of
+* `Papers.arxiv_2609_13738.gradLevelSet`: the gradient level set `Ω_A = {x ∈ Ω | ‖∇u(x)‖ = A}`.
+* `Papers.arxiv_2609_13738.IsWeakSolutionEq1`: `C¹` positive weak solutions of
   `-Δu = u^p + M |∇u|^q` (`N ≥ 2`, `M > 0`, `|∇u|^q ∈ L¹_loc(Ω)`, `volume Ω_0 = 0` for `q < 0`).
-* `Papers.«arxiv-2609.13738».IsWeakSolutionFG`: `C¹` nonnegative weak solutions of
+* `Papers.arxiv_2609_13738.IsWeakSolutionFG`: `C¹` nonnegative weak solutions of
   `-Δu = f(u) + g(∇u)` with continuous nonlinearities `f ∈ C([0, ∞))`, `g ∈ C(ℝ^N)`.
-* `Papers.«arxiv-2609.13738».scaleSol` and `scaleSol_isWeakSolutionEq1`: scaling
+* `Papers.arxiv_2609_13738.scaleSol` and `scaleSol_isWeakSolutionEq1`: scaling
   `u_λ(x) = λ^{2/(p-1)} u(λx)`, transformed PDE, and scale invariance iff `q = 2p/(p+1)`.
-* `Papers.«arxiv-2609.13738».inG1`..`inG6` and `mem_region_partition`: the six parameter regions
+* `Papers.arxiv_2609_13738.inG1`..`inG6` and `mem_region_partition`: the six parameter regions
   partitioning `ℝ²` (`N ≥ 2`).
-* `Papers.«arxiv-2609.13738».critM0`: the critical threshold `M_0(N, p)`.
+* `Papers.arxiv_2609_13738.critM0`: the critical threshold `M_0(N, p)`.
 -/
 
 public section
@@ -70,7 +70,8 @@ namespace Papers.arxiv_2609_13738
 section WeakSolutions
 
 /-- The gradient level set `Ω_A := {x ∈ Ω | ‖∇u(x)‖ = A}`. -/
-@[expose] def gradLevelSet {N : ℕ} (u : EuclideanSpace ℝ (Fin N) → ℝ)
+@[expose]
+def gradLevelSet {N : ℕ} (u : EuclideanSpace ℝ (Fin N) → ℝ)
     (Ω : Opens (EuclideanSpace ℝ (Fin N))) (A : ℝ) : Set (EuclideanSpace ℝ (Fin N)) :=
   {x ∈ (Ω : Set (EuclideanSpace ℝ (Fin N))) | ‖∇ u x‖ = A}
 
@@ -205,8 +206,9 @@ private lemma tsupport_gradient_subset {E : Type*} [NormedAddCommGroup E]
     simp
   exact hx (by simpa using hg0.eq_of_nhds)
 
-/-- Scaling of a function `u_λ(x) = λ^{2/(p-1)} u(λ x)` from (1.3). -/
-@[expose] def scaleSol {N : ℕ} (p lam : ℝ) (u : EuclideanSpace ℝ (Fin N) → ℝ) :
+/-- Scaling of a function `u_λ(x) = λ^{2/(p-1)} u(λ x)` from the introduction. -/
+@[expose]
+def scaleSol {N : ℕ} (p lam : ℝ) (u : EuclideanSpace ℝ (Fin N) → ℝ) :
     EuclideanSpace ℝ (Fin N) → ℝ :=
   fun x ↦ lam ^ (2 / (p - 1)) * u (lam • x)
 
@@ -348,7 +350,7 @@ theorem weak_eq_comp_add_smul {N : ℕ} {Ω U : Opens (EuclideanSpace ℝ (Fin N
           dsimp only
           rw [hψ_val, mul_assoc]
 
-/-- Scaling PDE (1.4): for `p ≠ 1` and `λ > 0`, `u_λ(x) = λ^{2/(p-1)} u(λx)` solves
+/-- Scaling PDE: for `p ≠ 1` and `λ > 0`, `u_λ(x) = λ^{2/(p-1)} u(λx)` solves
 `-Δ u_λ = u_λ^p + M λ^{(2p - q(p+1))/(p-1)} |∇ u_λ|^q` weakly on `U` whenever `λ • U ⊆ Ω`. -/
 theorem scaleSol_isWeakSolutionEq1 {N : ℕ} {M p q lam : ℝ} (hp : p ≠ 1) (hlam : 0 < lam)
     {Ω U : Opens (EuclideanSpace ℝ (Fin N))}
@@ -472,27 +474,33 @@ end Scaling
 section RegionsAndCriticalConstant
 
 /-- Parameter region `G_1 = {(p, q) | p ≥ (N+3)/(N-1), q < 2p/(p+1)}`. -/
-@[expose] def inG1 (N : ℕ) (p q : ℝ) : Prop :=
+@[expose]
+def inG1 (N : ℕ) (p q : ℝ) : Prop :=
   ((N : ℝ) + 3) / ((N : ℝ) - 1) ≤ p ∧ q < 2 * p / (p + 1)
 
 /-- Parameter region `G_2 = {(p, q) | p ≥ (N+3)/(N-1), q > 2p/(p+1)}`. -/
-@[expose] def inG2 (N : ℕ) (p q : ℝ) : Prop :=
+@[expose]
+def inG2 (N : ℕ) (p q : ℝ) : Prop :=
   ((N : ℝ) + 3) / ((N : ℝ) - 1) ≤ p ∧ 2 * p / (p + 1) < q
 
 /-- Parameter region `G_3 = {(p, q) | p < (N+3)/(N-1), q < (N+1)/(N-1)}`. -/
-@[expose] def inG3 (N : ℕ) (p q : ℝ) : Prop :=
+@[expose]
+def inG3 (N : ℕ) (p q : ℝ) : Prop :=
   p < ((N : ℝ) + 3) / ((N : ℝ) - 1) ∧ q < ((N : ℝ) + 1) / ((N : ℝ) - 1)
 
 /-- Parameter region `G_4 = {(p, q) | p ≤ 0, q ≥ (N+1)/(N-1)}`. -/
-@[expose] def inG4 (N : ℕ) (p q : ℝ) : Prop :=
+@[expose]
+def inG4 (N : ℕ) (p q : ℝ) : Prop :=
   p ≤ 0 ∧ ((N : ℝ) + 1) / ((N : ℝ) - 1) ≤ q
 
 /-- Parameter region `G_5 = {(p, q) | 0 < p < (N+3)/(N-1), q ≥ (N+1)/(N-1)}`. -/
-@[expose] def inG5 (N : ℕ) (p q : ℝ) : Prop :=
+@[expose]
+def inG5 (N : ℕ) (p q : ℝ) : Prop :=
   0 < p ∧ p < ((N : ℝ) + 3) / ((N : ℝ) - 1) ∧ ((N : ℝ) + 1) / ((N : ℝ) - 1) ≤ q
 
 /-- Parameter region `G_6 = {(p, q) | p > 1, q = 2p/(p+1)}`. -/
-@[expose] def inG6 (p q : ℝ) : Prop :=
+@[expose]
+def inG6 (p q : ℝ) : Prop :=
   1 < p ∧ q = 2 * p / (p + 1)
 
 /-- Partition of the `(p, q)` plane (`ℝ × ℝ = ⋃_{i=1}^6 G_i`) for `N ≥ 2`. -/
@@ -527,8 +535,9 @@ theorem two_mul_div_add_one_lt_of_lt_crit {N : ℕ} (hN : 2 ≤ N) {p : ℝ} (hp
   rw [div_lt_div_iff₀ hp1 hN1]
   nlinarith
 
-/-- Critical coefficient threshold `M_0` from (1.13). -/
-@[expose] def critM0 (N : ℕ) (p : ℝ) : ℝ :=
+/-- Critical coefficient threshold `M_0` from Eq. (1.11) (`defi-M0`). -/
+@[expose]
+def critM0 (N : ℕ) (p : ℝ) : ℝ :=
   (2 : ℝ) ^ (-((p - 1) / (p + 1))) * (6 * (N : ℝ)) ^ (p / (p + 1)) *
     ((N : ℝ) + 2) ^ ((p - 1) / (p + 1)) * (p - 1) ^ ((p - 1) / (p + 1)) *
     p ^ (-(p / (p + 1))) * (p + 1)

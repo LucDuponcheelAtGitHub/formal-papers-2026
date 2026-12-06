@@ -44,17 +44,16 @@ $n \le 6$.
 
 ## Source correspondence
 
-* Section 1 (`\label{eq zA-def}`, `\label{eq zB-def}` of arXiv:2606.11011):
+* Section 1 (Eqs. (1.3) and (1.5) of arXiv:2606.11011):
   `IsA2PartitionWith`, `IsB2PartitionWith`, `a2`, `b2`, `a2Signed`, `b2Signed`,
   `a2Refined`, `b2Refined`, `calA`, `calB`, `map_eval_one_calA`, `map_eval_one_calB`,
   `map_eval_neg_one_calA`, `map_eval_neg_one_calB`.
-* Section 1 (`\label{conj1}`, `\label{cor a2-0,1}`, `\label{cor exact formula for bpp}`,
-  `\label{eq mu-definition}` of arXiv:2606.11011): `chi`, `tri`, `beta`, `rho`, `muU`,
-  `falseThetaSeries`.
+* Section 1 (Conjecture 1, Corollary 1, Corollary 4, Eq. (1.15) of arXiv:2606.11011):
+  `chi`, `tri`, `beta`, `rho`, `muU`, `falseThetaSeries`.
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_11011
 
@@ -66,6 +65,7 @@ section PartitionPredicates
 
 /-- Unified interval-restricted partition predicate parameterized by `hasTopOdd`: when `false`,
 parts `> 1` lie in `[2k, 2l - 2]` (`a₂`); when `true`, in `[2k, 2l - 1]` (`b₂`). -/
+@[expose, nolint defsWithUnderscore]
 def IsIntervalWith (hasTopOdd : Bool) {n : ℕ} (l k : ℕ) (p : Nat.Partition n) : Prop :=
   2 ≤ l ∧ 1 ≤ k ∧ k ≤ l - 1 ∧ p.parts.count 1 = l - 1 ∧ 2 * k ∈ p.parts ∧
     (∀ m ∈ p.parts, 1 < m → 2 * k ≤ m ∧ m ≤ 2 * l - 2 + if hasTopOdd then 1 else 0) ∧
@@ -78,12 +78,14 @@ theorem isIntervalWith_def {hasTopOdd : Bool} {n l k : ℕ} {p : Nat.Partition n
         (∀ m ∈ p.parts, 1 < m → Odd m → p.parts.count m = 1) := Iff.rfl
 
 /-- `p` is an `a₂`-type partition of `n` with parameters `(l, k)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsA2PartitionWith {n : ℕ} (l k : ℕ) (p : Nat.Partition n) : Prop :=
   2 ≤ l ∧ 1 ≤ k ∧ k ≤ l - 1 ∧ p.parts.count 1 = l - 1 ∧ 2 * k ∈ p.parts ∧
     (∀ m ∈ p.parts, 1 < m → 2 * k ≤ m ∧ m ≤ 2 * l - 2) ∧
     (∀ m ∈ p.parts, 1 < m → Odd m → p.parts.count m = 1)
 
 /-- `p` is a `b₂`-type partition of `n` with parameters `(l, k)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsB2PartitionWith {n : ℕ} (l k : ℕ) (p : Nat.Partition n) : Prop :=
   2 ≤ l ∧ 1 ≤ k ∧ k ≤ l - 1 ∧ p.parts.count 1 = l - 1 ∧ 2 * k ∈ p.parts ∧
     (∀ m ∈ p.parts, 1 < m → 2 * k ≤ m ∧ m ≤ 2 * l - 1) ∧
@@ -112,9 +114,11 @@ theorem isB2PartitionWith_iff_isIntervalWith {n l k : ℕ} {p : Nat.Partition n}
   · have hm' := hbd m hm hm1; simp only [ite_true] at hm'; omega
 
 /-- `p` belongs to the `a₂`-family of partitions of `n`. -/
+@[expose, nolint defsWithUnderscore]
 def IsA2Partition {n : ℕ} (p : Nat.Partition n) : Prop := ∃ l k, IsA2PartitionWith l k p
 
 /-- `p` belongs to the `b₂`-family of partitions of `n`. -/
+@[expose, nolint defsWithUnderscore]
 def IsB2Partition {n : ℕ} (p : Nat.Partition n) : Prop := ∃ l k, IsB2PartitionWith l k p
 
 theorem isA2Partition_def {n : ℕ} {p : Nat.Partition n} :
@@ -164,12 +168,14 @@ theorem IsA2PartitionWith.unique_params {n l₁ k₁ l₂ k₂ : ℕ} {p : Nat.P
   h₁.isB2PartitionWith.unique_params h₂.isB2PartitionWith
 
 /-- The number `j` of parts strictly greater than `1` in a partition `p`. -/
+@[expose, nolint defsWithUnderscore]
 def partsGtOneCount {n : ℕ} (p : Nat.Partition n) : ℕ := (p.parts.filter (1 < ·)).card
 
 theorem partsGtOneCount_def {n : ℕ} (p : Nat.Partition n) :
     partsGtOneCount p = (p.parts.filter (1 < ·)).card := rfl
 
 /-- The number `r = j - 1` of non-compulsory parts strictly greater than `1` in `p`. -/
+@[expose, nolint defsWithUnderscore]
 def nonCompulsoryCount {n : ℕ} (p : Nat.Partition n) : ℕ := partsGtOneCount p - 1
 
 theorem nonCompulsoryCount_def {n : ℕ} (p : Nat.Partition n) :
@@ -192,12 +198,15 @@ theorem neg_one_pow_nonCompulsoryCount {n : ℕ} {p : Nat.Partition n} (hp : IsB
     (-1 : ℤ) ^ nonCompulsoryCount p = (-1 : ℤ) ^ (partsGtOneCount p + 1) := by
   rw [partsGtOneCount_eq_nonCompulsoryCount_add_one hp, add_assoc, pow_add]; norm_num
 
+@[nolint defsWithUnderscore]
 instance instDecidableIsIntervalWith {b : Bool} {n l k : ℕ} {p : Nat.Partition n} :
     Decidable (IsIntervalWith b l k p) := by unfold IsIntervalWith; infer_instance
 
+@[nolint defsWithUnderscore]
 instance instDecidableIsA2PartitionWith {n l k : ℕ} {p : Nat.Partition n} :
     Decidable (IsA2PartitionWith l k p) := by unfold IsA2PartitionWith; infer_instance
 
+@[nolint defsWithUnderscore]
 instance instDecidableIsB2PartitionWith {n l k : ℕ} {p : Nat.Partition n} :
     Decidable (IsB2PartitionWith l k p) := by unfold IsB2PartitionWith; infer_instance
 
@@ -211,17 +220,20 @@ theorem isIntervalWith_bounded_iff {b : Bool} {n : ℕ} {p : Nat.Partition n} :
     exact ⟨k, Finset.mem_Icc.mpr ⟨h.2.1, by omega⟩, hl ▸ h⟩
   · rintro ⟨k, _, h⟩; exact ⟨p.parts.count 1 + 1, k, h⟩
 
+@[nolint defsWithUnderscore]
 instance instDecidableExistsIsIntervalWith {b : Bool} {n : ℕ} :
     DecidablePred (fun p : Nat.Partition n ↦ ∃ l k, IsIntervalWith b l k p) :=
   fun p ↦ decidable_of_iff'
     (∃ k ∈ Finset.Icc 1 n, IsIntervalWith b (p.parts.count 1 + 1) k p)
     (isIntervalWith_bounded_iff (b := b) (p := p))
 
+@[nolint defsWithUnderscore]
 instance instDecidableIsA2Partition {n : ℕ} : DecidablePred (IsA2Partition (n := n)) :=
   fun p ↦ decidable_of_iff'
     (∃ k ∈ Finset.Icc 1 n, IsIntervalWith false (p.parts.count 1 + 1) k p)
     (isIntervalWith_bounded_iff (b := false) (p := p))
 
+@[nolint defsWithUnderscore]
 instance instDecidableIsB2Partition {n : ℕ} : DecidablePred (IsB2Partition (n := n)) :=
   fun p ↦ decidable_of_iff'
     (∃ k ∈ Finset.Icc 1 n, IsIntervalWith true (p.parts.count 1 + 1) k p) <| by
@@ -252,37 +264,49 @@ theorem isIntervalWith_bounds {b : Bool} {n l k : ℕ} {p : Nat.Partition n}
     Finset.mem_Icc.mpr ⟨h.2.1, h.2.2.1⟩⟩
 
 /-- Finset of all `a₂`-partitions of `n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def a2Finset (n : ℕ) : Finset (Nat.Partition n) := Finset.univ.filter IsA2Partition
 
 /-- Finset of all `b₂`-partitions of `n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def b2Finset (n : ℕ) : Finset (Nat.Partition n) := Finset.univ.filter IsB2Partition
 
 /-- Finset of `a₂`-partitions of `n` with `r` non-compulsory parts `> 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def a2RefinedFinset (n r : ℕ) : Finset (Nat.Partition n) :=
   Finset.univ.filter fun p ↦ IsA2Partition p ∧ nonCompulsoryCount p = r
 
 /-- Finset of `b₂`-partitions of `n` with `r` non-compulsory parts `> 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def b2RefinedFinset (n r : ℕ) : Finset (Nat.Partition n) :=
   Finset.univ.filter fun p ↦ IsB2Partition p ∧ nonCompulsoryCount p = r
 
 /-- Finset of `a₂`-partitions of `n` with parameters `(l, k)` and `r` non-compulsory parts. -/
+@[nolint defsWithUnderscore]
 noncomputable def a2SliceFinset (n r l k : ℕ) : Finset (Nat.Partition n) :=
   Finset.univ.filter fun p ↦ IsA2PartitionWith l k p ∧ nonCompulsoryCount p = r
 
 /-- Finset of `b₂`-partitions of `n` with parameters `(l, k)` and `r` non-compulsory parts. -/
+@[nolint defsWithUnderscore]
 noncomputable def b2SliceFinset (n r l k : ℕ) : Finset (Nat.Partition n) :=
   Finset.univ.filter fun p ↦ IsB2PartitionWith l k p ∧ nonCompulsoryCount p = r
 
-theorem a2Finset_def (n : ℕ) : a2Finset n = Finset.univ.filter IsA2Partition := rfl
-theorem b2Finset_def (n : ℕ) : b2Finset n = Finset.univ.filter IsB2Partition := rfl
+theorem a2Finset_def (n : ℕ) :
+    a2Finset n = Finset.univ.filter IsA2Partition := by unfold a2Finset; rfl
+theorem b2Finset_def (n : ℕ) :
+    b2Finset n = Finset.univ.filter IsB2Partition := by unfold b2Finset; rfl
 theorem a2RefinedFinset_def (n r : ℕ) : a2RefinedFinset n r =
-    Finset.univ.filter fun p ↦ IsA2Partition p ∧ nonCompulsoryCount p = r := rfl
+    Finset.univ.filter fun p ↦ IsA2Partition p ∧ nonCompulsoryCount p = r := by
+  unfold a2RefinedFinset; rfl
 theorem b2RefinedFinset_def (n r : ℕ) : b2RefinedFinset n r =
-    Finset.univ.filter fun p ↦ IsB2Partition p ∧ nonCompulsoryCount p = r := rfl
+    Finset.univ.filter fun p ↦ IsB2Partition p ∧ nonCompulsoryCount p = r := by
+  unfold b2RefinedFinset; rfl
 theorem a2SliceFinset_def (n r l k : ℕ) : a2SliceFinset n r l k =
-    Finset.univ.filter fun p ↦ IsA2PartitionWith l k p ∧ nonCompulsoryCount p = r := rfl
+    Finset.univ.filter fun p ↦ IsA2PartitionWith l k p ∧ nonCompulsoryCount p = r := by
+  unfold a2SliceFinset; rfl
 theorem b2SliceFinset_def (n r l k : ℕ) : b2SliceFinset n r l k =
-    Finset.univ.filter fun p ↦ IsB2PartitionWith l k p ∧ nonCompulsoryCount p = r := rfl
+    Finset.univ.filter fun p ↦ IsB2PartitionWith l k p ∧ nonCompulsoryCount p = r := by
+  unfold b2SliceFinset; rfl
 
 @[simp] theorem mem_a2Finset {n : ℕ} {p : Nat.Partition n} :
     p ∈ a2Finset n ↔ IsA2Partition p := by simp [a2Finset_def]
@@ -308,33 +332,43 @@ end PartitionPredicates
 section CountingFunctions
 
 /-- The refined partition count `a₂(n; r)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def a2Refined (n r : ℕ) : ℕ := (a2RefinedFinset n r).card
 
 /-- The refined partition count `b₂(n; r)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def b2Refined (n r : ℕ) : ℕ := (b2RefinedFinset n r).card
 
 /-- The ordinary partition count `a₂(n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def a2 (n : ℕ) : ℕ := (a2Finset n).card
 
 /-- The ordinary partition count `b₂(n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def b2 (n : ℕ) : ℕ := (b2Finset n).card
 
 /-- The signed partition count `a₂''(n) = ∑_{p ∈ a₂(n)} (-1)^{j(p) + 1}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def a2Signed (n : ℕ) : ℤ :=
   ∑ p ∈ a2Finset n, (-1 : ℤ) ^ (partsGtOneCount p + 1)
 
 /-- The signed partition count `b₂''(n) = ∑_{p ∈ b₂(n)} (-1)^{j(p) + 1}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def b2Signed (n : ℕ) : ℤ :=
   ∑ p ∈ b2Finset n, (-1 : ℤ) ^ (partsGtOneCount p + 1)
 
-theorem a2Refined_def (n r : ℕ) : a2Refined n r = (a2RefinedFinset n r).card := rfl
-theorem b2Refined_def (n r : ℕ) : b2Refined n r = (b2RefinedFinset n r).card := rfl
-theorem a2_def (n : ℕ) : a2 n = (a2Finset n).card := rfl
-theorem b2_def (n : ℕ) : b2 n = (b2Finset n).card := rfl
+theorem a2Refined_def (n r : ℕ) :
+    a2Refined n r = (a2RefinedFinset n r).card := by unfold a2Refined; rfl
+theorem b2Refined_def (n r : ℕ) :
+    b2Refined n r = (b2RefinedFinset n r).card := by unfold b2Refined; rfl
+theorem a2_def (n : ℕ) : a2 n = (a2Finset n).card := by unfold a2; rfl
+theorem b2_def (n : ℕ) : b2 n = (b2Finset n).card := by unfold b2; rfl
 theorem a2Signed_def (n : ℕ) :
-    a2Signed n = ∑ p ∈ a2Finset n, (-1 : ℤ) ^ (partsGtOneCount p + 1) := rfl
+    a2Signed n = ∑ p ∈ a2Finset n, (-1 : ℤ) ^ (partsGtOneCount p + 1) := by
+  unfold a2Signed; rfl
 theorem b2Signed_def (n : ℕ) :
-    b2Signed n = ∑ p ∈ b2Finset n, (-1 : ℤ) ^ (partsGtOneCount p + 1) := rfl
+    b2Signed n = ∑ p ∈ b2Finset n, (-1 : ℤ) ^ (partsGtOneCount p + 1) := by
+  unfold b2Signed; rfl
 
 private theorem multiset_two_mul_card_le_sum {s : Multiset ℕ} (hs : ∀ x ∈ s, 2 ≤ x) :
     2 * s.card ≤ s.sum := by
@@ -437,7 +471,7 @@ end CountingFunctions
 section ArithmeticFunctions
 
 /-- The `4`-periodic sign sequence `χ(n)`. -/
-def chi (n : ℕ) : ℤ := if n % 4 < 2 then -1 else 1
+@[expose, nolint defsWithUnderscore] def chi (n : ℕ) : ℤ := if n % 4 < 2 then -1 else 1
 
 theorem chi_def (n : ℕ) : chi n = if n % 4 < 2 then -1 else 1 := rfl
 theorem chi_add_four (n : ℕ) : chi (n + 4) = chi n := by simp [chi_def]
@@ -448,7 +482,7 @@ theorem chi_mod_four (n : ℕ) : chi n = chi (n % 4) := by simp [chi_def]
 @[simp] theorem chi_three : chi 3 = 1 := rfl
 
 /-- The `s`-th triangular number `T_s = (s + 1).choose 2`. -/
-def tri (s : ℕ) : ℕ := (s + 1).choose 2
+@[expose, nolint defsWithUnderscore] def tri (s : ℕ) : ℕ := (s + 1).choose 2
 
 theorem tri_def (s : ℕ) : tri s = (s + 1).choose 2 := rfl
 @[simp] theorem tri_zero : tri 0 = 0 := rfl
@@ -471,7 +505,8 @@ theorem tri_add_four_sub (j : ℕ) : tri (j + 4) - tri j = 4 * j + 10 := by
   rw [tri_succ, tri_succ, tri_succ, tri_succ]; omega
 
 /-- Index `s` of the unique triangular interval `T_s < n ≤ T_{s + 1}` containing `n ≥ 1`. -/
-def triIndex (n : ℕ) : ℕ := ((Finset.range n).filter fun s ↦ tri (s + 1) < n).card
+@[expose, nolint defsWithUnderscore] def triIndex (n : ℕ) : ℕ :=
+  ((Finset.range n).filter fun s ↦ tri (s + 1) < n).card
 
 theorem triIndex_def (n : ℕ) :
     triIndex n = ((Finset.range n).filter fun s ↦ tri (s + 1) < n).card := rfl
@@ -515,7 +550,8 @@ theorem triIndex_eq_of_lt_le {n s : ℕ} (h1 : tri s < n) (h2 : n ≤ tri (s + 1
   · exact absurd (tri_succ_lt_iff_lt_triIndex.mpr hgt) (by omega)
 
 /-- The triangular-interval parity rule `β(n)` (`a₂''(n) = β(n)` for `n ≥ 1`). -/
-def beta (n : ℕ) : ℤ := if n = 0 then 0 else if n % 2 = triIndex n % 2 then 1 else 0
+@[expose, nolint defsWithUnderscore] def beta (n : ℕ) : ℤ :=
+  if n = 0 then 0 else if n % 2 = triIndex n % 2 then 1 else 0
 
 theorem beta_def (n : ℕ) :
     beta n = if n = 0 then 0 else if n % 2 = triIndex n % 2 then 1 else 0 := rfl
@@ -554,7 +590,7 @@ theorem beta_of_odd_interval {k n : ℕ} (h1 : (2 * k + 1).choose 2 < n)
   · rw [ite_eq_right (fun h ↦ hn (Nat.even_iff.mpr h)), ite_eq_right hn]
 
 /-- The `12`-periodic function `ρ(n)` from the rational part of `B(q)`. -/
-def rho (n : ℕ) : ℤ :=
+@[expose, nolint defsWithUnderscore] def rho (n : ℕ) : ℤ :=
   match n % 12 with | 1 | 2 | 5 | 10 => 1 | 6 | 9 => 2 | 4 | 7 | 8 | 11 => -1 | _ => 0
 
 theorem rho_def (n : ℕ) : rho n =
@@ -575,7 +611,7 @@ theorem rho_mod_twelve (n : ℕ) : rho n = rho (n % 12) := by simp [rho_def]
 @[simp] theorem rho_eleven : rho 11 = -1 := rfl
 
 /-- The multiplicity function `μ_u(n)` for `1 ≤ u ≤ 8` in the exact formula for `b₂''(n)`. -/
-def muU (u n : ℕ) : ℤ :=
+@[expose, nolint defsWithUnderscore] def muU (u n : ℕ) : ℤ :=
   match u with
   | 1 | 7 => (1 - (-1 : ℤ) ^ n) / 2 | 2 | 6 => 1
   | 3 | 5 => 1 + (1 + (-1 : ℤ) ^ n) / 2 | 4 => 2 | _ => 0
@@ -600,51 +636,60 @@ end ArithmeticFunctions
 section FormalPowerSeries
 
 /-- Bivariate generating function `𝒜(z, q) = ∑_{n, r ≥ 0} a₂(n; r) z^r q^n` in `ℤ[z]⟦q⟧`. -/
+@[nolint defsWithUnderscore]
 noncomputable def calA : PowerSeries (Polynomial ℤ) :=
   PowerSeries.mk fun n ↦ ∑ r ∈ Finset.range n, Polynomial.monomial r (a2Refined n r : ℤ)
 
 /-- Bivariate generating function `ℬ(z, q) = ∑_{n, r ≥ 0} b₂(n; r) z^r q^n` in `ℤ[z]⟦q⟧`. -/
+@[nolint defsWithUnderscore]
 noncomputable def calB : PowerSeries (Polynomial ℤ) :=
   PowerSeries.mk fun n ↦ ∑ r ∈ Finset.range n, Polynomial.monomial r (b2Refined n r : ℤ)
 
 /-- Ordinary generating function `∑_{n ≥ 0} a₂(n) q^n` in `ℤ⟦q⟧`. -/
+@[nolint defsWithUnderscore]
 noncomputable def genA2 : PowerSeries ℤ := PowerSeries.mk fun n ↦ (a2 n : ℤ)
 
 /-- Ordinary generating function `∑_{n ≥ 0} b₂(n) q^n` in `ℤ⟦q⟧`. -/
+@[nolint defsWithUnderscore]
 noncomputable def genB2 : PowerSeries ℤ := PowerSeries.mk fun n ↦ (b2 n : ℤ)
 
 /-- Signed generating function `A(q) = ∑_{n ≥ 0} a₂''(n) q^n` in `ℤ⟦q⟧`. -/
+@[nolint defsWithUnderscore]
 noncomputable def genA2Signed : PowerSeries ℤ := PowerSeries.mk a2Signed
 
 /-- Signed generating function `B(q) = ∑_{n ≥ 0} b₂''(n) q^n` in `ℤ⟦q⟧`. -/
+@[nolint defsWithUnderscore]
 noncomputable def genB2Signed : PowerSeries ℤ := PowerSeries.mk b2Signed
 
 /-- Fixed-refinement generating function `A_r(q) = ∑_{n ≥ 0} a₂(n; r) q^n` in `ℤ⟦q⟧`. -/
+@[nolint defsWithUnderscore]
 noncomputable def genA2Refined (r : ℕ) : PowerSeries ℤ :=
   PowerSeries.mk fun n ↦ (a2Refined n r : ℤ)
 
 /-- Fixed-refinement generating function `B_r(q) = ∑_{n ≥ 0} b₂(n; r) q^n` in `ℤ⟦q⟧`. -/
+@[nolint defsWithUnderscore]
 noncomputable def genB2Refined (r : ℕ) : PowerSeries ℤ :=
   PowerSeries.mk fun n ↦ (b2Refined n r : ℤ)
 
 /-- False theta series `∑_{k ≥ 0} χ(k) q^{T_k}` in `ℤ⟦q⟧`. -/
+@[nolint defsWithUnderscore]
 noncomputable def falseThetaSeries : PowerSeries ℤ :=
   PowerSeries.mk fun n ↦ ∑ k ∈ Finset.range (n + 1), if tri k = n then chi k else 0
 
 theorem calA_def : calA = PowerSeries.mk fun n ↦
-    ∑ r ∈ Finset.range n, Polynomial.monomial r (a2Refined n r : ℤ) := rfl
+    ∑ r ∈ Finset.range n, Polynomial.monomial r (a2Refined n r : ℤ) := by unfold calA; rfl
 theorem calB_def : calB = PowerSeries.mk fun n ↦
-    ∑ r ∈ Finset.range n, Polynomial.monomial r (b2Refined n r : ℤ) := rfl
-theorem genA2_def : genA2 = PowerSeries.mk fun n ↦ (a2 n : ℤ) := rfl
-theorem genB2_def : genB2 = PowerSeries.mk fun n ↦ (b2 n : ℤ) := rfl
-theorem genA2Signed_def : genA2Signed = PowerSeries.mk a2Signed := rfl
-theorem genB2Signed_def : genB2Signed = PowerSeries.mk b2Signed := rfl
+    ∑ r ∈ Finset.range n, Polynomial.monomial r (b2Refined n r : ℤ) := by unfold calB; rfl
+theorem genA2_def : genA2 = PowerSeries.mk fun n ↦ (a2 n : ℤ) := by unfold genA2; rfl
+theorem genB2_def : genB2 = PowerSeries.mk fun n ↦ (b2 n : ℤ) := by unfold genB2; rfl
+theorem genA2Signed_def : genA2Signed = PowerSeries.mk a2Signed := by unfold genA2Signed; rfl
+theorem genB2Signed_def : genB2Signed = PowerSeries.mk b2Signed := by unfold genB2Signed; rfl
 theorem genA2Refined_def (r : ℕ) :
-    genA2Refined r = PowerSeries.mk fun n ↦ (a2Refined n r : ℤ) := rfl
+    genA2Refined r = PowerSeries.mk fun n ↦ (a2Refined n r : ℤ) := by unfold genA2Refined; rfl
 theorem genB2Refined_def (r : ℕ) :
-    genB2Refined r = PowerSeries.mk fun n ↦ (b2Refined n r : ℤ) := rfl
+    genB2Refined r = PowerSeries.mk fun n ↦ (b2Refined n r : ℤ) := by unfold genB2Refined; rfl
 theorem falseThetaSeries_def : falseThetaSeries = PowerSeries.mk fun n ↦
-    ∑ k ∈ Finset.range (n + 1), if tri k = n then chi k else 0 := rfl
+    ∑ k ∈ Finset.range (n + 1), if tri k = n then chi k else 0 := by unfold falseThetaSeries; rfl
 
 @[simp] theorem coeff_genA2 (n : ℕ) : PowerSeries.coeff n genA2 = (a2 n : ℤ) := by simp [genA2_def]
 @[simp] theorem coeff_genB2 (n : ℕ) : PowerSeries.coeff n genB2 = (b2 n : ℤ) := by simp [genB2_def]

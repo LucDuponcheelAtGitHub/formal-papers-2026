@@ -15,31 +15,29 @@ public import Papers.arxiv_2608_29694.HardBallCollisions
 import Mathlib.Analysis.Convex.PathConnected
 import Mathlib.Topology.Algebra.MvPolynomial
 import Papers.arxiv_2608_29694.DiscBilliard
+import Papers.arxiv_2608_29694.PolynomialContinuation
 
 /-!
 # Symmetries and First Integrals of the Boltzmann--Gibbs Hard-Ball Gas
 
-Formalizes Section 4 (`\label{lem:ball-wall}`, `\label{lem:exchange}`,
-`\label{lem:wall-propagation}`, `\label{thm:global}`), Theorem 1.2 (`\label{thm:gas}`), and the
-Figure 1 narrow-channel non-vacuity and disconnected-graph sharpness results from Gleb Smirnov's
-*First integrals of dense hard-ball gases* (`arXiv:2608.29694`). All results are proved under
-standard Lean axioms.
+Formalizes Section 4 (Lemma 3, Lemma 4, Lemma 5, Lemma 6), Theorem 2, and the Figure 1
+narrow-channel non-vacuity and disconnected-graph sharpness results from Gleb Smirnov's *First
+integrals of dense hard-ball gases* (`arXiv:2608.29694`). All results are proved under standard
+Lean axioms.
 
 ## Main declarations
 
 * `Papers.«arxiv-2608.29694».hardBall_wall_reflection_symmetry`: wall-reflection symmetry of the
-  global polynomial continuation when a ball can collide with a coordinate wall
-  (`\label{lem:ball-wall}`).
+  global polynomial continuation when a ball can collide with a coordinate wall (Lemma 3).
 * `Papers.«arxiv-2608.29694».hardBall_pair_exchange_symmetry`: particle-exchange symmetry along
-  edges of the collision graph via the coupled formal disc billiard (`\label{lem:exchange}`).
+  edges of the collision graph via the coupled formal disc billiard (Lemma 4).
 * `Papers.«arxiv-2608.29694».hardBall_wall_propagation`: propagation of wall-reflection symmetry
-  along edges of the collision graph (`\label{lem:wall-propagation}`).
+  along edges of the collision graph (Lemma 5).
 * `Papers.«arxiv-2608.29694».hardBall_global_symmetries`: full permutation symmetry and wall
-  reflection symmetry for every ball and every wall when `Γ_γ` is connected (`\label{thm:global}`).
-* `Papers.«arxiv-2608.29694».hardBallGas_firstIntegral_eq_poly_totalKineticEnergy`: Theorem 1.2
-  (`\label{thm:gas}`), showing every polynomial-in-momentum first integral of a Boltzmann--Gibbs
-  hard-ball gas with connected collision graph `Γ_γ` (`N ≥ 2`, `d ≥ 2`) is a polynomial in the
-  total kinetic energy.
+  reflection symmetry for every ball and every wall when `Γ_γ` is connected (Lemma 6).
+* `Papers.«arxiv-2608.29694».hardBallGas_firstIntegral_eq_poly_totalKineticEnergy`: Theorem 2,
+  showing every polynomial-in-momentum first integral of a Boltzmann--Gibbs hard-ball gas with
+  connected collision graph `Γ_γ` (`N ≥ 2`, `d ≥ 2`) is a polynomial in the total kinetic energy.
 * `Papers.«arxiv-2608.29694».narrowChannelConfigSpace`,
   `Papers.«arxiv-2608.29694».narrowChannelOrderedComponent`,
   `Papers.«arxiv-2608.29694».narrowChannel_disconnected_and_connectedComponent`,
@@ -62,7 +60,7 @@ standard Lean axioms.
     `hardBallGas_firstIntegral_eq_poly_totalKineticEnergy`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Set Topology
@@ -70,7 +68,7 @@ open scoped InnerProductSpace RealInnerProductSpace
 
 namespace Papers.arxiv_2608_29694
 
-/-! ### 1. Wall Symmetry (`\label{lem:ball-wall}`) -/
+/-! ### 1. Wall Symmetry (Lemma 3) -/
 
 section WallSymmetry
 
@@ -149,7 +147,7 @@ private lemma continuous_evalConfigJointPoly_right {N d : ℕ}
     Continuous (fun p' : ConfigSpace d N ↦ evalConfigJointPoly P q₀ p') :=
   (continuous_evalConfigJointPoly P).comp₂ continuous_const continuous_id
 
-/-- **Wall symmetry** (`\label{lem:ball-wall}`): if ball `i` can collide purely with the `k`-th
+/-- **Wall symmetry** (Lemma 3): if ball `i` can collide purely with the `k`-th
 coordinate wall (`upper = true` for `L k - ρ`, `upper = false` for `ρ`) in `closure Ω_γ`, then the
 global polynomial continuation `P` of a hard-ball first integral is invariant under the simultaneous
 wall reflection `(ballWallAffineReflect N d ρ L i k upper, ballWallLinearReflect N d i k)`. -/
@@ -221,7 +219,7 @@ theorem hardBall_wall_reflection_symmetry {N d : ℕ} {ρ : ℝ} {L : Fin d → 
 
 end WallSymmetry
 
-/-! ### 2. Pair Exchange Symmetry via Coupled Disc Billiard (`\label{lem:exchange}`) -/
+/-! ### 2. Pair Exchange Symmetry via Coupled Disc Billiard (Lemma 4) -/
 
 section PairExchange
 
@@ -345,7 +343,7 @@ private lemma eval_aeval_univ_poly {σ : Type*} (g : σ → Polynomial ℝ)
   | add p q hp hq => simp [hp, hq]
   | mul_X p i hp => simp [hp]
 
-/-- **Pair symmetry** (`\label{lem:exchange}`): when `2 ≤ d`, `0 < ρ`, and `(i, j)` is an edge of
+/-- **Pair symmetry** (Lemma 4): when `2 ≤ d`, `0 < ρ`, and `(i, j)` is an edge of
 the collision graph `collisionGraph N d ρ L Ω_γ`, the global polynomial continuation `P` of a
 hard-ball first integral is invariant under exchanging balls `i` and `j`. -/
 theorem hardBall_pair_exchange_symmetry {N d : ℕ} (hd : 2 ≤ d) {ρ : ℝ} (hρ : 0 < ρ)
@@ -438,7 +436,7 @@ theorem hardBall_pair_exchange_symmetry {N d : ℕ} (hd : 2 ≤ d) {ρ : ℝ} (h
 
 end PairExchange
 
-/-! ### 3. Wall Propagation and Global Symmetries (`\label{thm:global}`) -/
+/-! ### 3. Wall Propagation and Global Symmetries (Lemma 6) -/
 
 section GlobalSymmetries
 
@@ -481,7 +479,7 @@ private lemma permConfig_ballWallLinearReflect {N d : ℕ}
     · simp [permConfig_apply, ballWallLinearReflect_apply, haj, hai,
         Equiv.swap_apply_of_ne_of_ne hai haj]
 
-/-- **Wall propagation** (`\label{lem:wall-propagation}`): if `(i, j)` is an edge of the collision
+/-- **Wall propagation** (Lemma 5): if `(i, j)` is an edge of the collision
 graph and `P` is invariant under wall reflection of ball `i` against the `(k, upper)` wall, then
 `P` is also invariant under wall reflection of ball `j` against the same wall. -/
 theorem hardBall_wall_propagation {N d : ℕ} (hd : 2 ≤ d) {ρ : ℝ} (hρ : 0 < ρ)
@@ -708,7 +706,7 @@ private lemma exists_pureWallCollision_mem_closure {N d : ℕ} (hN : 1 ≤ N) {�
     rw [hdiff]
     exact hq₁_cf.2 a b hab
 
-/-- **Global symmetries** (`\label{thm:global}`): for `N ≥ 2` and `d ≥ 2`, if the collision graph
+/-- **Global symmetries** (Lemma 6): for `N ≥ 2` and `d ≥ 2`, if the collision graph
 `Γ_γ` of a connected component `Ω_γ` is connected, then the global polynomial continuation `P` of
 every polynomial-in-momentum hard-ball first integral is invariant under all particle permutations
 and under wall reflections for every ball `i` and every wall `(k, upper)`. -/
@@ -770,7 +768,7 @@ theorem hardBall_global_symmetries {N d : ℕ} (hN : 2 ≤ N) (hd : 2 ≤ d) {ρ
 
 end GlobalSymmetries
 
-/-! ### 4. Main Theorem for the Boltzmann--Gibbs Gas (`\label{thm:gas}`) -/
+/-! ### 4. Main Theorem for the Boltzmann--Gibbs Gas (Theorem 2) -/
 
 section MainTheorem
 
@@ -883,7 +881,7 @@ private lemma permConfig_pairCollideConfig {d N : ℕ} (π : Equiv.Perm (Fin N))
       have h2 : π a ≠ j₀ := fun h ↦ haj (π.symm_apply_eq.mpr h.symm).symm
       simp [permConfig_apply, pairCollideConfig_apply, hai', haj', h1, h2]
 
-/-- **Main theorem for the Boltzmann--Gibbs gas** (`\label{thm:gas}`): for `N ≥ 2` hard balls in a
+/-- **Main theorem for the Boltzmann--Gibbs gas** (Theorem 2): for `N ≥ 2` hard balls in a
 `d`-dimensional rectangular box (`d ≥ 2`, `ρ > 0`, `L k > 2 * ρ`), if the collision graph `Γ_γ`
 of a connected component `Ω_γ` is connected, then every polynomial-in-momentum first integral on
 `Ω_γ` is a univariate polynomial in the total kinetic energy `(1 / 2) * ∑ i, ‖p i‖^2`. -/
@@ -1014,17 +1012,34 @@ section NarrowChannelWitness
 
 /-- Box dimensions `L = (8, 3/2)` of the narrow two-dimensional channel (`2 * ρ < 3/2 < 4 * ρ`
 for `ρ = 1/2`), corresponding to Figure 1 of `arXiv:2608.29694`. -/
+@[expose]
 def narrowChannelBox : Fin 2 → ℝ := ![8, 3 / 2]
+
+/-- Definitional unfolding of `narrowChannelBox`. -/
+theorem narrowChannelBox_def : narrowChannelBox = ![8, 3 / 2] :=
+  rfl
 
 /-- Collision-free configuration space of two hard balls of radius `1/2` in the narrow
 two-dimensional channel `[0, 8] × [0, 3/2]`. -/
+@[expose]
 def narrowChannelConfigSpace : Set (ConfigSpace 2 2) :=
   collisionFreeConfig 2 2 (1 / 2) narrowChannelBox
 
+/-- Definitional unfolding of `narrowChannelConfigSpace`. -/
+theorem narrowChannelConfigSpace_def :
+    narrowChannelConfigSpace = collisionFreeConfig 2 2 (1 / 2) narrowChannelBox :=
+  rfl
+
 /-- The ordered connected component `{q ∈ narrowChannelConfigSpace | q 0 0 < q 1 0}` in which
 ball `0` remains strictly to the left of ball `1`. -/
+@[expose]
 def narrowChannelOrderedComponent : Set (ConfigSpace 2 2) :=
   {q ∈ narrowChannelConfigSpace | q 0 0 < q 1 0}
+
+/-- Definitional unfolding of `narrowChannelOrderedComponent`. -/
+theorem narrowChannelOrderedComponent_def :
+    narrowChannelOrderedComponent = {q ∈ narrowChannelConfigSpace | q 0 0 < q 1 0} :=
+  rfl
 
 private lemma narrowChannel_horiz_ne {q : ConfigSpace 2 2} (hq : q ∈ narrowChannelConfigSpace) :
     q 0 0 ≠ q 1 0 := by
@@ -1230,7 +1245,7 @@ theorem narrowChannel_collisionGraph_connected :
   · exact hadj01.symm.reachable
   · exact SimpleGraph.Reachable.refl 1
 
-/-- **Non-vacuous Figure 1 instantiation of Theorem 1.2**: every polynomial-in-momentum
+/-- **Non-vacuous Figure 1 instantiation of Theorem 2**: every polynomial-in-momentum
 first integral on `narrowChannelOrderedComponent` is a polynomial in `totalKineticEnergy`. -/
 theorem narrowChannel_firstIntegral_eq_poly_totalKineticEnergy
     {f : ConfigSpace 2 2 → ConfigSpace 2 2 → ℝ}
@@ -1244,17 +1259,19 @@ theorem narrowChannel_firstIntegral_eq_poly_totalKineticEnergy
     narrowChannel_disconnected_and_connectedComponent.2
     narrowChannel_collisionGraph_connected hf_poly hf_int
 
-/-- **Necessity of collision-graph connectedness**: when `1 ≤ N`, `1 ≤ d`, and
+/-- **Necessity of collision-graph connectedness**: when `1 ≤ N`, `1 ≤ d`, `Ω_γ` is nonempty, and
 `collisionGraph N d ρ L Ω_γ` is not connected, there exists a polynomial-in-momentum hard-ball
-first integral on `Ω_γ` that cannot be written as a polynomial in `totalKineticEnergy`. -/
+first integral on `Ω_γ` that cannot be written as a polynomial in `totalKineticEnergy` on
+`Ω_γ`. -/
 theorem exists_firstIntegral_not_poly_totalKineticEnergy_of_not_connected {N d : ℕ}
     (hN : 1 ≤ N) (hd : 1 ≤ d) {ρ : ℝ} {L : Fin d → ℝ} {Ω_γ : Set (ConfigSpace d N)}
+    (hΩ_ne : Ω_γ.Nonempty)
     (hnot : ¬ (collisionGraph N d ρ L Ω_γ).Connected) :
     ∃ f : ConfigSpace d N → ConfigSpace d N → ℝ,
       IsHardBallPolyInMomentum N d Ω_γ f ∧
       IsHardBallFirstIntegral N d ρ L Ω_γ f ∧
-      ¬ ∃ Φ : Polynomial ℝ, ∀ p : ConfigSpace d N,
-        f (WithLp.toLp 2 (fun _ ↦ 0)) p = Φ.eval (totalKineticEnergy p) := by
+      ¬ ∃ Φ : Polynomial ℝ, ∀ q ∈ Ω_γ, ∀ p : ConfigSpace d N,
+        f q p = Φ.eval (totalKineticEnergy p) := by
   let Γ := collisionGraph N d ρ L Ω_γ
   let i₀ : Fin N := ⟨0, by omega⟩
   let C : Set (Fin N) := {j : Fin N | Γ.Reachable i₀ j}
@@ -1282,8 +1299,11 @@ theorem exists_firstIntegral_not_poly_totalKineticEnergy_of_not_connected {N d :
     rw [EuclideanSpace.real_norm_sq_eq]
   refine ⟨fun _ p ↦ componentKineticEnergy C p,
     ⟨Q.totalDegree, fun _ ↦ Q, fun _ _ ↦ le_rfl, fun _ _ p ↦ (hQ_eval p).symm⟩,
-    isHardBallFirstIntegral_componentKineticEnergy N d ρ L Ω_γ C hC_comp,
-    not_exists_poly_totalKineticEnergy_of_componentKineticEnergy hd hC_ne hC_univ⟩
+    isHardBallFirstIntegral_componentKineticEnergy N d ρ L Ω_γ C hC_comp, ?_⟩
+  rintro ⟨Φ, hΦ⟩
+  obtain ⟨q₀, hq₀⟩ := hΩ_ne
+  exact not_exists_poly_totalKineticEnergy_of_componentKineticEnergy hd hC_ne hC_univ
+    ⟨Φ, hΦ q₀ hq₀⟩
 
 end NarrowChannelWitness
 

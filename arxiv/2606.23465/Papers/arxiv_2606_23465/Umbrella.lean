@@ -11,20 +11,16 @@ module
 -/
 
 public import Papers.arxiv_2606_23465.Defs
-public import Papers.arxiv_2606_23465.AffineRamsey
-public import Papers.arxiv_2606_23465.Johnson
-public import Papers.arxiv_2606_23465.BruenDrudge
-public import Papers.arxiv_2606_23465.Lines
-public import Papers.arxiv_2606_23465.Coeffs
-public import Papers.arxiv_2606_23465.Restriction
-public import Papers.arxiv_2606_23465.FieldTwo
+
+import Papers.arxiv_2606_23465.Restriction
+import Papers.arxiv_2606_23465.FieldTwo
 
 /-!
-# Boolean Degree One Functions on the Grassmann Scheme (`arXiv:2606.23465`)
+# Boolean Degree One Functions on the Grassmann Scheme (`arXiv:2606.23465v2`)
 
 Lean 4 formalization of Yuval Filmus, *"Boolean degree one functions on the Grassmann scheme"*
-(`arXiv:2606.23465`), proving under standard Lean axioms that for every prime power $q$ there exists
-$N_{\mathrm{main}}(q) \in \mathbb{N}$ such that every Boolean degree one function on the
+(`arXiv:2606.23465v2`), proving under standard Lean axioms that for every prime power $q$ there
+exists $N_{\mathrm{main}}(q) \in \mathbb{N}$ such that every Boolean degree one function on the
 Grassmann scheme $J_q(n, k)$ with $n \ge N_{\mathrm{main}}(q)$ and $\min(k, n - k) \ge 2$ is
 trivial, and that $N_{\mathrm{main}}(2) = 4$.
 -/
@@ -33,7 +29,7 @@ namespace Papers.arxiv_2606_23465
 
 /-- Over $\mathbb{F}_2$, the Grassmann scheme $J_2(n, k)$ is degree-one trivial whenever
 $n \ge 4$ and $\min(k, n - k) \ge 2$, establishing $N_{\mathrm{main}}(2) = 4$
-(`\label{sec:F2}`, `exposition.tex:527`). -/
+(Section 5, `exposition.tex:492-496`). -/
 public theorem isDegreeOneTrivial_zmod2 {n k : ℕ} (hn : 4 ≤ n) (hk : 2 ≤ min k (n - k)) :
     IsDegreeOneTrivial (ZMod 2) n k := by
   have hstep := dot_step_both (F := ZMod 2) (a := 2) (b := 2) le_rfl le_rfl

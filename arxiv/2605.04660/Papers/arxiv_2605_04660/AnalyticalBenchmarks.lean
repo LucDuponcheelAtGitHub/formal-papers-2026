@@ -11,6 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.Gradient.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Papers.arxiv_2605_04660.EulerGoverning
 
 import Mathlib.Analysis.Calculus.FDeriv.Pi
@@ -66,7 +69,7 @@ hydrodynamics with an accurate 2D nodal solver* (`main.tex`).
   and Rankine–Hugoniot formulas require `1 < γ` (`γ ≠ 1`) and `0 < ρ₀`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -91,25 +94,25 @@ def taylorGreenVelocity (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (F
     -Real.cos (Real.pi * x 0) * Real.sin (Real.pi * x 1)]
 theorem taylorGreenVelocity_def (x : EuclideanSpace ℝ (Fin 2)) :
     taylorGreenVelocity x = WithLp.toLp 2 ![Real.sin (Real.pi * x 0) * Real.cos (Real.pi * x 1),
-      -Real.cos (Real.pi * x 0) * Real.sin (Real.pi * x 1)] := rfl
+      -Real.cos (Real.pi * x 0) * Real.sin (Real.pi * x 1)] := by rfl
 @[simp, grind =] theorem taylorGreenVelocity_zero (x : EuclideanSpace ℝ (Fin 2)) :
-    taylorGreenVelocity x 0 = Real.sin (Real.pi * x 0) * Real.cos (Real.pi * x 1) := rfl
+    taylorGreenVelocity x 0 = Real.sin (Real.pi * x 0) * Real.cos (Real.pi * x 1) := by rfl
 @[simp, grind =] theorem taylorGreenVelocity_one (x : EuclideanSpace ℝ (Fin 2)) :
-    taylorGreenVelocity x 1 = -Real.cos (Real.pi * x 0) * Real.sin (Real.pi * x 1) := rfl
+    taylorGreenVelocity x 1 = -Real.cos (Real.pi * x 0) * Real.sin (Real.pi * x 1) := by rfl
 
 /-- Taylor–Green pressure field `(1 / 4) (cos(2π x) + cos(2π y)) + 1`. -/
 def taylorGreenPressure (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 / 4) * (Real.cos (2 * Real.pi * x 0) + Real.cos (2 * Real.pi * x 1)) + 1
 theorem taylorGreenPressure_def (x : EuclideanSpace ℝ (Fin 2)) :
     taylorGreenPressure x =
-      (1 / 4) * (Real.cos (2 * Real.pi * x 0) + Real.cos (2 * Real.pi * x 1)) + 1 := rfl
+      (1 / 4) * (Real.cos (2 * Real.pi * x 0) + Real.cos (2 * Real.pi * x 1)) + 1 := by rfl
 
 /-- Conservative Euler state of the Taylor–Green vortex (`ρ = 1`). -/
 def taylorGreenState (γ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : Fin 4 → ℝ :=
   eulerConservative γ 1 (taylorGreenVelocity x) (taylorGreenPressure x)
 theorem taylorGreenState_def (γ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     taylorGreenState γ x =
-      eulerConservative γ 1 (taylorGreenVelocity x) (taylorGreenPressure x) := rfl
+      eulerConservative γ 1 (taylorGreenVelocity x) (taylorGreenPressure x) := by rfl
 
 /-- Steady source term `S(x) = (0, 0, 0, π/(4(γ - 1)) (cos(3π x) cos(π y) - cos(3π y) cos(π x)))`
 balancing the compressible Taylor–Green vortex. -/
@@ -119,7 +122,7 @@ def taylorGreenSource (γ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : Fin 4 → �
 theorem taylorGreenSource_def (γ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     taylorGreenSource γ x = ![0, 0, 0,
       (Real.pi / (4 * (γ - 1))) * (Real.cos (3 * Real.pi * x 0) * Real.cos (Real.pi * x 1) -
-        Real.cos (3 * Real.pi * x 1) * Real.cos (Real.pi * x 0))] := rfl
+        Real.cos (3 * Real.pi * x 1) * Real.cos (Real.pi * x 0))] := by rfl
 
 private abbrev euclProj (j : Fin 2) : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ :=
   PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin 2 ↦ ℝ) j
@@ -176,14 +179,19 @@ private lemma hasFDerivAt_taylorGreenState (γ : ℝ) (x : EuclideanSpace ℝ (F
     refine (htot.congr_of_eventuallyEq (Eventually.of_forall fun y ↦ ?_)).congr_fderiv ?_
     · simp only [taylorGreenState_def, eulerConservative_three, norm_sq_euclideanSpace_fin2,
         Pi.add_apply]; ring
-    · ext h; simp only [add_apply, smul_apply, smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat]; ring
+    · refine ContinuousLinearMap.ext fun h ↦ ?_
+      simp only [add_apply, smul_apply, smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat]; ring
   refine hasFDerivAt_pi'' fun i ↦ ?_; fin_cases i
-  · exact (hasFDerivAt_const (1 : ℝ) x).congr_fderiv (by ext h; simp [taylorGreenStateFDeriv])
+  · exact ((hasFDerivAt_const (1 : ℝ) x).congr_of_eventuallyEq (Eventually.of_forall fun y ↦ by
+      simp [taylorGreenState_def])).congr_fderiv
+      (ContinuousLinearMap.ext fun h ↦ by simp [taylorGreenStateFDeriv])
   · exact (hvx.congr_of_eventuallyEq (Eventually.of_forall fun y ↦ by
-      simp [taylorGreenState_def])).congr_fderiv (by ext h; simp [taylorGreenStateFDeriv])
+      simp [taylorGreenState_def])).congr_fderiv
+      (ContinuousLinearMap.ext fun h ↦ by simp [taylorGreenStateFDeriv])
   · exact (hvy.congr_of_eventuallyEq (Eventually.of_forall fun y ↦ by
-      simp [taylorGreenState_def])).congr_fderiv (by ext h; simp [taylorGreenStateFDeriv])
-  · exact he.congr_fderiv (by ext h; simp [taylorGreenStateFDeriv])
+      simp [taylorGreenState_def])).congr_fderiv
+      (ContinuousLinearMap.ext fun h ↦ by simp [taylorGreenStateFDeriv])
+  · exact he.congr_fderiv (ContinuousLinearMap.ext fun h ↦ by simp [taylorGreenStateFDeriv])
 
 private lemma taylorGreen_steady_flux_eval {γ : ℝ} (hγ : γ ≠ 1) (x : EuclideanSpace ℝ (Fin 2)) :
     (eulerFluxJacobianX γ (taylorGreenState γ x)) *ᵥ
@@ -285,14 +293,14 @@ and `0` otherwise (`n = 6`). -/
 def greshoShape (s : ℝ) : ℝ :=
   if s ≤ 1 then (if 0 ≤ s then (2 : ℝ) ^ 12 * s ^ 6 * (1 - s) ^ 6 else 0) else 0
 theorem greshoShape_def (s : ℝ) : greshoShape s =
-    if s ≤ 1 then (if 0 ≤ s then (2 : ℝ) ^ 12 * s ^ 6 * (1 - s) ^ 6 else 0) else 0 := rfl
+    if s ≤ 1 then (if 0 ≤ s then (2 : ℝ) ^ 12 * s ^ 6 * (1 - s) ^ 6 else 0) else 0 := by rfl
 @[simp, grind =] theorem greshoShape_zero : greshoShape 0 = 0 := by simp [greshoShape_def]
 @[simp, grind =] theorem greshoShape_one : greshoShape 1 = 0 := by simp [greshoShape_def]
 
 /-- Radial pressure profile integral `h_v(s) = ∫₀ˢ g_v(ξ)² / ξ dξ`. -/
 def greshoPressureShape (s : ℝ) : ℝ := ∫ ξ in (0 : ℝ)..s, greshoShape ξ ^ 2 / ξ
 theorem greshoPressureShape_def (s : ℝ) :
-    greshoPressureShape s = ∫ ξ in (0 : ℝ)..s, greshoShape ξ ^ 2 / ξ := rfl
+    greshoPressureShape s = ∫ ξ in (0 : ℝ)..s, greshoShape ξ ^ 2 / ξ := by rfl
 @[simp, grind =] theorem greshoPressureShape_zero : greshoPressureShape 0 = 0 := by
   simp [greshoPressureShape_def]
 
@@ -301,7 +309,7 @@ def greshoVelocity (v₀ rᵥ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : Euclidea
   ((v₀ / ‖x‖) * greshoShape (‖x‖ / rᵥ)) • WithLp.toLp 2 ![-x 1, x 0]
 theorem greshoVelocity_def (v₀ rᵥ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     greshoVelocity v₀ rᵥ x =
-      ((v₀ / ‖x‖) * greshoShape (‖x‖ / rᵥ)) • WithLp.toLp 2 ![-x 1, x 0] := rfl
+      ((v₀ / ‖x‖) * greshoShape (‖x‖ / rᵥ)) • WithLp.toLp 2 ![-x 1, x 0] := by rfl
 @[simp, grind =] theorem greshoVelocity_zero (v₀ rᵥ : ℝ) : greshoVelocity v₀ rᵥ 0 = 0 := by
   simp [greshoVelocity_def]
 
@@ -309,7 +317,7 @@ theorem greshoVelocity_def (v₀ rᵥ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
 def greshoPressure (p₀ v₀ rᵥ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   p₀ + v₀ ^ 2 * greshoPressureShape (‖x‖ / rᵥ)
 theorem greshoPressure_def (p₀ v₀ rᵥ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
-    greshoPressure p₀ v₀ rᵥ x = p₀ + v₀ ^ 2 * greshoPressureShape (‖x‖ / rᵥ) := rfl
+    greshoPressure p₀ v₀ rᵥ x = p₀ + v₀ ^ 2 * greshoPressureShape (‖x‖ / rᵥ) := by rfl
 @[simp, grind =] theorem greshoPressure_zero (p₀ v₀ rᵥ : ℝ) : greshoPressure p₀ v₀ rᵥ 0 = p₀ := by
   simp [greshoPressure_def]
 

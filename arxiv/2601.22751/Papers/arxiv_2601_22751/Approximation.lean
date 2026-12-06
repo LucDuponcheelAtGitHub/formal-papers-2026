@@ -30,9 +30,16 @@ Bum Jun Kim, *Discovering Scaling Exponents with Physics-Informed Müntz-Szász 
 * `Papers.arxiv_2601_22751.universal_approximation_continuousMap`: uniform density of positive-
   exponent Müntz-Szász Networks in $\{f \in C([0, 1], \mathbb{R}) : f(0) = 0\}$ via Weierstrass
   polynomial approximation with constant-term removal.
-* `Papers.arxiv_2601_22751.universal_approximation_muntz_sequence`: uniform MSN approximation
-  from any injective exponent sequence bounded away from zero whose reciprocals diverge, derived
-  from `ContinuousMap.mem_topologicalClosure_span_muntzPower_iff_eval_zero_eq_zero`.
+* `Papers.arxiv_2601_22751.universal_approximation_muntz_sequence`,
+  `Papers.arxiv_2601_22751.universal_approximation_muntz_sequence_of_strictMono`,
+  `Papers.arxiv_2601_22751.universal_approximation_muntz_sequence_of_tendsto_atTop`: uniform MSN
+  approximation from injective exponent sequences bounded away from zero, strictly increasing
+  positive sequences, or positive sequences diverging to $+\infty$ whose reciprocals diverge,
+  derived from `ContinuousMap.mem_topologicalClosure_span_muntzPower_iff_eval_zero_eq_zero`.
+* `Papers.arxiv_2601_22751.muntz_geometric_decay_summable_full_condition`: witness showing why
+  non-monotone positive sequences without a positive floor ($\lambda_n = 2^{-(n+1)}$) fail the
+  Full Müntz condition $\sum \lambda_n / (\lambda_n^2 + 1) = \infty$ despite $\sum \lambda_n^{-1}
+  = \infty$.
 * `Papers.arxiv_2601_22751.powerLawL2Error`,
   `Papers.arxiv_2601_22751.optimalPowerLawCoeff`,
   `Papers.arxiv_2601_22751.reducedPowerLawLoss`: single-term $L^2([0, 1])$ power-law squared
@@ -53,17 +60,34 @@ Bum Jun Kim, *Discovering Scaling Exponents with Physics-Informed Müntz-Szász 
 
 ## Source correspondence
 
-* `msn_pinn_arxiv.tex`, `\label{thm:universal}` and following Müntz-Szász discussion
+* `msn_pinn_arxiv.tex`, Theorem 4.1 and following Müntz-Szász discussion
   (lines 524–531): `norm_sub_msnContinuousMap_eq_iSup`, `universal_approximation_continuousMap`,
-  `universal_approximation_muntz_sequence`.
-* `msn_pinn_arxiv.tex`, `\label{thm:rate}` (lines 536–552): `powerLawL2Error`,
+  `universal_approximation_muntz_sequence`, `universal_approximation_muntz_sequence_of_strictMono`,
+  `universal_approximation_muntz_sequence_of_tendsto_atTop`.
+* `msn_pinn_arxiv.tex`, Theorem 4.2 (lines 536–552): `powerLawL2Error`,
   `optimalPowerLawCoeff`, `reducedPowerLawLoss`, `optimalPowerLawCoeff_eq`, `powerLawL2Error_eq`,
   `isLeast_powerLawL2Error`, `reducedPowerLawLoss_eq`, `approximation_rate_power_law`.
-* `msn_pinn_arxiv.tex`, `\label{app:rate_proof}` (lines 851–863): `rpow_sub_rpow_eq`,
+* `msn_pinn_arxiv.tex`, Appendix B (lines 851–863): `rpow_sub_rpow_eq`,
   `rpow_sub_rpow_log_isBigO`, `uniform_powerLaw_error_lower_bound`.
-* `msn_pinn_arxiv.tex`, `\label{app:methods}` Geometric Interpretation (lines 963–966):
+* `msn_pinn_arxiv.tex`, Appendix G, Geometric Interpretation (lines 963–966):
   `reducedPowerLawLoss_nonneg`, `reducedPowerLawLoss_eq_zero_iff`,
   `isLeast_reducedPowerLawLoss_Ioi`.
+
+## Formalization Notes
+
+Theorem 4.1 is formalized verbatim by
+`universal_approximation_continuousMap`. In the prose discussion immediately following Theorem 4.1
+(`msn_pinn_arxiv.tex`, line 531), the Müntz-Szász theorem is stated with $\sum_{n=1}^\infty
+\lambda_n^{-1} = \infty$ for a sequence of positive exponents that "grows sufficiently slowly". For
+arbitrary non-monotone positive sequences without a uniform lower floor $\delta > 0$, divergence of
+$\sum \lambda_n^{-1}$ does not suffice for uniform completeness on $C([0, 1], \mathbb{R})$ (e.g.,
+$\lambda_n = 2^{-(n+1)}$ has $\sum \lambda_n^{-1} = \infty$ yet fails the Full Müntz condition
+$\sum \lambda_n / (\lambda_n^2 + 1) = \infty$, verified by
+`muntz_geometric_decay_summable_full_condition`). Accordingly,
+`universal_approximation_muntz_sequence` states the uniform floor `∃ δ > 0, ∀ n, δ ≤ lam n`, while
+`universal_approximation_muntz_sequence_of_strictMono` and
+`universal_approximation_muntz_sequence_of_tendsto_atTop` eliminate it under strict monotonicity
+or divergence to $+\infty$.
 -/
 
 public section
@@ -184,6 +208,88 @@ theorem universal_approximation_muntz_sequence {lam : ℕ → ℝ}
       ((f - msnContinuousMap (fun k ↦ lam (idx k)) (fun k ↦ (hμ k).le) c).norm_lt_iff
         hε).mp hdist ⟨x, hx⟩
 
+/-- Classical increasing-sequence Müntz-Szász corollary for MSN universal approximation: if
+$\lambda : \mathbb{N} \to \mathbb{R}$ is strictly increasing with $\lambda_0 > 0$ and
+$\sum_{n=0}^\infty \lambda_n^{-1} = \infty$, then every $f \in C([0, 1], \mathbb{R})$ with
+$f(0) = 0$ can be uniformly approximated within $\varepsilon$ by an MSN drawing pairwise distinct
+exponents from $\lambda$. -/
+theorem universal_approximation_muntz_sequence_of_strictMono {lam : ℕ → ℝ}
+    (hmono : StrictMono lam) (hpos : ∀ n, 0 < lam n)
+    (hdiv : ¬ Summable (fun n ↦ 1 / lam n))
+    (f : C(Set.Icc (0 : ℝ) 1, ℝ)) (hf₀ : f ⟨0, Set.left_mem_Icc.mpr zero_le_one⟩ = 0)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ (K : ℕ) (idx : Fin K → ℕ) (hμ : ∀ k, 0 < lam (idx k)) (c : Fin K → ℝ),
+      0 < K ∧ Function.Injective idx ∧
+        ‖f - msnContinuousMap (fun k ↦ lam (idx k)) (fun k ↦ (hμ k).le) c‖ < ε ∧
+        (⨆ x : Set.Icc (0 : ℝ) 1,
+          |f x - msnAnsatz (fun k ↦ lam (idx k)) c (x : ℝ)|) < ε ∧
+        ∀ (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1),
+          |f ⟨x, hx⟩ - msnAnsatz (fun k ↦ lam (idx k)) c x| < ε :=
+  universal_approximation_muntz_sequence hmono.injective
+    ⟨lam 0, hpos 0, fun n ↦ hmono.monotone (Nat.zero_le n)⟩ hdiv f hf₀ hε
+
+/-- Growing-sequence Müntz-Szász corollary for MSN universal approximation: if $\lambda : \mathbb{N}
+\to \mathbb{R}$ is injective, strictly positive, diverges to $+\infty$, and satisfies
+$\sum_{n=0}^\infty \lambda_n^{-1} = \infty$, then every $f \in C([0, 1], \mathbb{R})$ with
+$f(0) = 0$ can be uniformly approximated within $\varepsilon$ by an MSN drawing pairwise distinct
+exponents from $\lambda$. -/
+theorem universal_approximation_muntz_sequence_of_tendsto_atTop {lam : ℕ → ℝ}
+    (hinj : Function.Injective lam) (hpos : ∀ n, 0 < lam n)
+    (hgrow : Tendsto lam atTop atTop) (hdiv : ¬ Summable (fun n ↦ 1 / lam n))
+    (f : C(Set.Icc (0 : ℝ) 1, ℝ)) (hf₀ : f ⟨0, Set.left_mem_Icc.mpr zero_le_one⟩ = 0)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ (K : ℕ) (idx : Fin K → ℕ) (hμ : ∀ k, 0 < lam (idx k)) (c : Fin K → ℝ),
+      0 < K ∧ Function.Injective idx ∧
+        ‖f - msnContinuousMap (fun k ↦ lam (idx k)) (fun k ↦ (hμ k).le) c‖ < ε ∧
+        (⨆ x : Set.Icc (0 : ℝ) 1,
+          |f x - msnAnsatz (fun k ↦ lam (idx k)) c (x : ℝ)|) < ε ∧
+        ∀ (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1),
+          |f ⟨x, hx⟩ - msnAnsatz (fun k ↦ lam (idx k)) c x| < ε := by
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (Filter.tendsto_atTop.mp hgrow (1 : ℝ))
+  let s : Finset ℕ := Finset.range (N + 1)
+  have hs : s.Nonempty := ⟨0, Finset.mem_range.mpr (Nat.succ_pos N)⟩
+  let δ : ℝ := min 1 (s.inf' hs lam)
+  have hδ : 0 < δ := lt_min zero_lt_one ((Finset.lt_inf'_iff hs).mpr fun n _ ↦ hpos n)
+  have hle (n : ℕ) : δ ≤ lam n := by
+    by_cases hn : n ≤ N
+    · exact (min_le_right _ _).trans
+        (Finset.inf'_le lam (Finset.mem_range.mpr (Nat.lt_succ_of_le hn)))
+    · exact (min_le_left _ _).trans (hN n (Nat.le_of_not_ge hn))
+  exact universal_approximation_muntz_sequence hinj ⟨δ, hδ, hle⟩ hdiv f hf₀ hε
+
+/-- Witness showing why `universal_approximation_muntz_sequence` requires a uniform positive lower
+floor (or monotonicity / divergence to $+\infty$) beyond $0 < \lambda_n$ and $\sum \lambda_n^{-1}
+= \infty$: the geometrically decaying sequence $\lambda_n = 2^{-(n+1)}$ is injective, strictly
+positive, and satisfies $\sum_{n=0}^\infty \lambda_n^{-1} = \infty$, yet $\sum_{n=0}^\infty
+\frac{\lambda_n}{\lambda_n^2 + 1} < \infty$, failing the Full Müntz completeness condition in
+$C([0, 1], \mathbb{R})$. -/
+theorem muntz_geometric_decay_summable_full_condition :
+    let lam : ℕ → ℝ := fun n ↦ (1 / 2 : ℝ) ^ (n + 1)
+    Function.Injective lam ∧ (∀ n, 0 < lam n) ∧
+      ¬ Summable (fun n ↦ 1 / lam n) ∧
+      Summable (fun n ↦ lam n / (lam n ^ 2 + 1)) := by
+  intro lam
+  have hpos (n : ℕ) : 0 < lam n := by positivity
+  have hinj : Function.Injective lam := by
+    intro m n hmn
+    have hpow : ((1 / 2 : ℝ) ^ (m + 1)) = ((1 / 2 : ℝ) ^ (n + 1)) := hmn
+    have hanti : StrictAnti lam := fun a b hab ↦
+      pow_lt_pow_right_of_lt_one₀ (by norm_num) (by norm_num) (by omega)
+    exact hanti.injective hpow
+  have hdiv : ¬ Summable (fun n ↦ 1 / lam n) := by
+    intro hsum
+    have hlim := hsum.tendsto_atTop_zero
+    have hge (n : ℕ) : (1 : ℝ) ≤ 1 / lam n :=
+      (one_le_div (hpos n)).mpr (pow_le_one₀ (by norm_num) (by norm_num))
+    have hle0 := ge_of_tendsto hlim (Eventually.of_forall hge)
+    linarith
+  have hfull : Summable (fun n ↦ lam n / (lam n ^ 2 + 1)) := by
+    have hgeom : Summable (fun n : ℕ ↦ (1 / 2 : ℝ) ^ (n + 1)) :=
+      (summable_geometric_two).comp_injective Nat.succ_injective
+    refine Summable.of_nonneg_of_le (fun n ↦ div_nonneg (hpos n).le (by positivity))
+      (fun n ↦ div_le_self (hpos n).le (by linarith [sq_nonneg (lam n)])) hgeom
+  exact ⟨hinj, hpos, hdiv, hfull⟩
+
 end UniversalApproximation
 
 /-! ### 2. Power-Law $L^2([0, 1])$ Approximation Rate and Geometric Profile -/
@@ -193,6 +299,7 @@ section PowerLawRate
 /-- Single-term $L^2([0, 1])$ power-law squared approximation error
 $\int_0^1 (x^\alpha - c x^\mu)^2 \, dx$. For $\alpha > 0$ and $\mu > -1/2$, the integrand is
 Lebesgue integrable on $(0, 1]$ (`intervalIntegrable_powerLawSq`). -/
+@[nolint defsWithUnderscore]
 noncomputable def powerLawL2Error (α μ c : ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..1, (x ^ α - c * x ^ μ) ^ 2
 
@@ -218,6 +325,7 @@ theorem powerLawL2Error_eq_msnAnsatz (α μ c : ℝ) :
 /-- Optimal linear projection coefficient
 $c^*(\mu) = \frac{\int_0^1 x^{\alpha + \mu} \, dx}{\int_0^1 x^{2\mu} \, dx}$ minimizing
 `powerLawL2Error α μ` over $c \in \mathbb{R}$ when $\alpha > 0$ and $\mu > -1/2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def optimalPowerLawCoeff (α μ : ℝ) : ℝ :=
   (∫ x in (0 : ℝ)..1, x ^ (α + μ)) / ∫ x in (0 : ℝ)..1, x ^ (2 * μ)
 
@@ -231,6 +339,7 @@ theorem optimalPowerLawCoeff_def (α μ : ℝ) :
 $R(\mu) = \inf_{c \in \mathbb{R}} \int_0^1 (x^\alpha - c x^\mu)^2 \, dx$. For $\alpha > 0$ and
 $\mu > -1/2$, this infimum is attained uniquely at `optimalPowerLawCoeff α μ`
 (`isLeast_powerLawL2Error`). -/
+@[nolint defsWithUnderscore]
 noncomputable def reducedPowerLawLoss (α μ : ℝ) : ℝ :=
   sInf (Set.range (powerLawL2Error α μ))
 

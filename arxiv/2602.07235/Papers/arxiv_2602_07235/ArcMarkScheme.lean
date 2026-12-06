@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Sajani Vithana, Carol Xuan
    Long, Oliver Kosut, Lalitha Sankar, Flavio P. Calmon, "ArcMark: Distortion-Free Multi-Byte
-   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v1),
+   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v2),
    https://arxiv.org/abs/2602.07235. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,18 +27,18 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # The ArcMark Distortion-Free Multi-Bit Watermarking Scheme
 
-Formalizes the three-stage ArcMark watermarking scheme from Section 4 of `arXiv:2602.07235v1`:
+Formalizes the three-stage ArcMark watermarking scheme from Section 3 of `arXiv:2602.07235v2`:
 
-1. **Message encoding** (`\eqref{linear_code}`): binary-to-bit-vector bijection
+1. **Message encoding** (Eq. (2)): binary-to-bit-vector bijection
    `finPowTwoEquivBitVec` and linear encoding `arcMarkCodeword` over `ZMod p`.
-2. **Circular geometry** (`\eqref{eq:zt-map}`, `\eqref{lee}`): angles `tokenAngle`,
+2. **Circular geometry** (Eqs. (3)–(4)): angles `tokenAngle`,
    `codeSymbolAngle`, `secretShiftAngle`, and `targetAngle` on `AddCircle (2 * Real.pi)`,
    together with the Lee/circular distance identity `dist_addCircle_eq_min_abs`.
-3. **Optimal transport embedding** (`\eqref{ot}`, `\eqref{eq:cost_matrix}`): transport cost
+3. **Optimal transport embedding** (Eqs. (5)–(6)): transport cost
    `arcMarkCost`, existence and canonical selection of an optimal coupling `arcMarkOptimalPlan`
    via `TauCeti.exists_isOptimalCoupling`, conditional token distributions `couplingCondPMF`,
    and the marginal recovery identity `sum_couplingCondPMF_div_r`.
-4. **Minimum-score decoding** (`\eqref{eq:Dm_sum}`, `\eqref{cap_choice3}`): angle estimate
+4. **Minimum-score decoding** (Eqs. (11), (15)): angle estimate
    `estCodeAngle`, penalty scores `arcMarkPenaltyScore`, logarithmic penalty `arcMarkLogPenalty`,
    and minimum-penalty decoder `arcMarkDecode`.
 5. **Bundled `WatermarkScheme`**: `arcMarkWatermarkScheme` over
@@ -49,8 +49,8 @@ Formalizes the three-stage ArcMark watermarking scheme from Section 4 of `arXiv:
 
 ## Source correspondence
 
-- Section 4 (`\label{method}`, `\eqref{linear_code}`--`\eqref{eq:Dm_sum}`): all declarations.
-- Theorem 4.1 (`\label{cap_achieve}`, `\eqref{cap_choice3}`): `arcMarkLogPenalty`.
+- Section 3 (`mydraft.tex:270-353`, Eqs. (2)–(11)): all scheme declarations.
+- Theorem 4.3 (`mydraft.tex:402-408`, Eq. (15)): `arcMarkLogPenalty`.
 
 ## Formalization Notes
 
@@ -120,6 +120,7 @@ private lemma finPowTwoEquivBitVec_left_inv (k : ℕ) (m : Fin (2 ^ k)) :
 
 /-- Binary bit-decomposition equivalence between `Fin (2 ^ k)` and `k`-bit vectors
 `Fin k → ZMod 2`. -/
+@[nolint defsWithUnderscore]
 def finPowTwoEquivBitVec (k : ℕ) : Fin (2 ^ k) ≃ (Fin k → ZMod 2) where
   toFun m j := ((m.1.testBit j.1).toNat : ZMod 2)
   invFun b := ⟨∑ j : Fin k, (b j).val * 2 ^ j.1, sum_zmod_two_val_lt k b⟩
@@ -151,7 +152,8 @@ theorem finPowTwoEquivBitVec_zero (k : ℕ) : finPowTwoEquivBitVec k 0 = 0 := by
   ext j; simp
 
 /-- Random linear code word `C_m = m · G` over `ZMod p` for a `k`-bit message `m : Fin k → ZMod 2`
-and generator matrix `G : Matrix (Fin k) (Fin n) (ZMod p)` (`\eqref{linear_code}`). -/
+and generator matrix `G : Matrix (Fin k) (Fin n) (ZMod p)` (Eq. (2)). -/
+@[nolint defsWithUnderscore]
 def arcMarkCodeword {k n p : ℕ} (G : Matrix (Fin k) (Fin n) (ZMod p))
     (m : Fin k → ZMod 2) : Fin n → ZMod p :=
   fun t ↦ ∑ j : Fin k, ((m j).val : ZMod p) * G j t
@@ -176,6 +178,7 @@ section CircularGeometry
 
 /-- Circle angle `(2π * Π(i) / N) mod 2π` representing token `i : Fin N` under permutation
 `π : Equiv.Perm (Fin N)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tokenAngle (N : ℕ) (π : Equiv.Perm (Fin N)) (i : Fin N) :
     AddCircle (2 * Real.pi) :=
   ((2 * Real.pi * ((π i).1 : ℝ) / (N : ℝ) : ℝ) : AddCircle (2 * Real.pi))
@@ -190,7 +193,8 @@ theorem tokenAngle_apply (N : ℕ) (π : Equiv.Perm (Fin N)) (i : Fin N) :
       ((2 * Real.pi * ((π i).1 : ℝ) / (N : ℝ) : ℝ) : AddCircle (2 * Real.pi)) := by rfl
 
 /-- Offset code-symbol angle `(2π * c / p + φ) mod 2π` representing `C_m^{\text{ang}}(t)` in
-`\eqref{eq:zt-map}` and `\eqref{eq:Dm_sum}`. -/
+Eq. (3) and Eq. (11). -/
+@[nolint defsWithUnderscore]
 noncomputable def codeSymbolAngle (p : ℕ) (φ : ℝ) (c : ZMod p) : AddCircle (2 * Real.pi) :=
   ((2 * Real.pi * (c.val : ℝ) / (p : ℝ) : ℝ) : AddCircle (2 * Real.pi)) +
     (φ : AddCircle (2 * Real.pi))
@@ -212,6 +216,7 @@ theorem codeSymbolAngle_eq_coe (p : ℕ) (φ : ℝ) (c : ZMod p) :
   rw [codeSymbolAngle_apply, AddCircle.coe_add]
 
 /-- Circle angle `(2π * v / r) mod 2π` of the shared secret shift `v : ZMod r`. -/
+@[nolint defsWithUnderscore]
 noncomputable def secretShiftAngle (r : ℕ) (v : ZMod r) : AddCircle (2 * Real.pi) :=
   ((2 * Real.pi * (v.val : ℝ) / (r : ℝ) : ℝ) : AddCircle (2 * Real.pi))
 
@@ -224,7 +229,8 @@ theorem secretShiftAngle_apply (r : ℕ) (v : ZMod r) :
     secretShiftAngle r v =
       ((2 * Real.pi * (v.val : ℝ) / (r : ℝ) : ℝ) : AddCircle (2 * Real.pi)) := by rfl
 
-/-- Channel input angle `z_t = (2π * c / p + 2π * v / r + φ) mod 2π` (`\eqref{eq:zt-map}`). -/
+/-- Channel input angle `z_t = (2π * c / p + 2π * v / r + φ) mod 2π` (Eq. (3)). -/
+@[nolint defsWithUnderscore]
 noncomputable def targetAngle (p r : ℕ) (φ : ℝ) (c : ZMod p) (v : ZMod r) :
     AddCircle (2 * Real.pi) :=
   codeSymbolAngle p φ c + secretShiftAngle r v
@@ -246,7 +252,7 @@ theorem targetAngle_eq_coe (p r : ℕ) (φ : ℝ) (c : ZMod p) (v : ZMod r) :
   rw [targetAngle_def, codeSymbolAngle_eq_coe, secretShiftAngle_apply, ← AddCircle.coe_add]
   congr 1; ring
 
-/-- Circular/Lee distance identity (`\eqref{lee}`): for real representatives satisfying
+/-- Circular/Lee distance identity (Eq. (4)): for real representatives satisfying
 `|x - y| ≤ 2π`, the `AddCircle (2 * Real.pi)` metric equals
 `min |x - y| (2π - |x - y|)`. -/
 theorem dist_addCircle_eq_min_abs {x y : ℝ} (hxy : |x - y| ≤ 2 * Real.pi) :
@@ -260,8 +266,9 @@ end CircularGeometry
 section OptimalTransportEmbedding
 
 /-- Per-step optimal transport cost matrix entry
-`C_{i, v} = d(tokenAngle N π i, targetAngle p r φ c v)` (`\eqref{eq:cost_matrix}`) as an
+`C_{i, v} = d(tokenAngle N π i, targetAngle p r φ c v)` (Eq. (6)) as an
 `ℝ≥0∞`-valued cost on `Fin N × ZMod r`. -/
+@[nolint defsWithUnderscore]
 noncomputable def arcMarkCost (N p r : ℕ) (φ : ℝ) (π : Equiv.Perm (Fin N)) (c : ZMod p)
     (z : Fin N × ZMod r) : ℝ≥0∞ :=
   ENNReal.ofReal (dist (tokenAngle N π z.1) (targetAngle p r φ c z.2))
@@ -293,7 +300,7 @@ private lemma polishSpace_of_countable_discrete (α : Type*) [TopologicalSpace �
   { toSecondCountableTopology := inferInstance
     toIsCompletelyMetrizableSpace := TopologicalSpace.IsCompletelyMetrizableSpace.discrete }
 
-/-- Existence of an optimal transport coupling (`\eqref{ot}`) between any base token
+/-- Existence of an optimal transport coupling (Eq. (5)) between any base token
 distribution `q : PMF (Fin N)` and the uniform shift law `PMF.uniformFintype (ZMod r)`, via
 `TauCeti.exists_isOptimalCoupling`. -/
 theorem exists_arcMarkOptimalCoupling (N p r : ℕ) [NeZero r] (φ : ℝ) (π : Equiv.Perm (Fin N))
@@ -310,8 +317,9 @@ theorem exists_arcMarkOptimalCoupling (N p r : ℕ) [NeZero r] (φ : ℝ) (π : 
   exact TauCeti.exists_isOptimalCoupling q.toMeasure (PMF.uniformFintype (ZMod r)).toMeasure
     continuous_of_discreteTopology.lowerSemicontinuous
 
-/-- Canonical optimal transport plan solving `\eqref{ot}` for token distribution `q`,
+/-- Canonical optimal transport plan solving Eq. (5) for token distribution `q`,
 permutation `π`, and code symbol `c`. -/
+@[nolint defsWithUnderscore]
 noncomputable def arcMarkOptimalPlan (N p r : ℕ) [NeZero r] (φ : ℝ) (π : Equiv.Perm (Fin N))
     (c : ZMod p) (q : PMF (Fin N)) : Measure (Fin N × ZMod r) :=
   (exists_arcMarkOptimalCoupling N p r φ π c q).choose
@@ -410,6 +418,7 @@ theorem arcMarkOptimalPlan_col_sum (N p r : ℕ) [NeZero r] (φ : ℝ)
 
 /-- Conditional token distribution `Q*_{X_t | V_t = v}(i) = r · πOpt {(i, v)}` extracted from any
 coupling `πOpt` of `q` and the uniform distribution on `ZMod r`. -/
+@[nolint defsWithUnderscore]
 noncomputable def couplingCondPMF {N r : ℕ} [NeZero r] (πOpt : Measure (Fin N × ZMod r))
     {q : PMF (Fin N)}
     (hπ : TauCeti.IsCoupling πOpt q.toMeasure (PMF.uniformFintype (ZMod r)).toMeasure)
@@ -462,6 +471,7 @@ section Decoder
 
 /-- Estimated code-symbol angle `Ĉ(t) = (2π * Π(x) / N - 2π * v / r) mod 2π` recovered from
 the observed token `x` and shared secret `(v, π)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def estCodeAngle (N r : ℕ) (π : Equiv.Perm (Fin N)) (x : Fin N) (v : ZMod r) :
     AddCircle (2 * Real.pi) :=
   tokenAngle N π x - secretShiftAngle r v
@@ -484,8 +494,9 @@ theorem dist_targetAngle_tokenAngle (N p r : ℕ) (φ : ℝ) (π : Equiv.Perm (F
   rw [targetAngle_def, estCodeAngle_def, dist_eq_norm, dist_eq_norm]
   congr 1; abel
 
-/-- Logarithmic penalty `f(d) = -log(1 - d / d_max)` (`\eqref{cap_choice3}`) extended by `⊤`
+/-- Logarithmic penalty `f(d) = -log(1 - d / d_max)` (Eq. (15)) extended by `⊤`
 for `d ≥ d_max` in `WithTop ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def arcMarkLogPenalty (dMax d : ℝ) : WithTop ℝ :=
   if d < dMax then ((-Real.log (1 - d / dMax) : ℝ) : WithTop ℝ) else ⊤
 
@@ -520,6 +531,7 @@ theorem monotone_arcMarkLogPenalty {dMax : ℝ} (hd : 0 < dMax) :
     exact le_top
 
 /-- Lift of a real-valued penalty function `f : ℝ → ℝ` into `WithTop ℝ`. -/
+@[nolint defsWithUnderscore]
 def arcMarkRealPenalty (f : ℝ → ℝ) (d : ℝ) : WithTop ℝ :=
   (f d : WithTop ℝ)
 
@@ -534,8 +546,9 @@ theorem monotone_arcMarkRealPenalty {f : ℝ → ℝ} (hf : Monotone f) :
     Monotone (arcMarkRealPenalty f) :=
   fun _ _ h ↦ WithTop.coe_le_coe.mpr (hf h)
 
-/-- Total decoding score `D_m = ∑_{t=1}^n f(d(Ĉ(t), C_m^{\text{ang}}(t)))` (`\eqref{eq:Dm_sum}`)
+/-- Total decoding score `D_m = ∑_{t=1}^n f(d(Ĉ(t), C_m^{\text{ang}}(t)))` (Eq. (11))
 for candidate message `m : Fin (2 ^ k)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def arcMarkPenaltyScore {N p r k n : ℕ}
     (φ : ℝ) (G : Matrix (Fin k) (Fin n) (ZMod p)) (f : ℝ → WithTop ℝ)
     (x_vec : Fin n → Fin N) (s : Fin n → ZMod r × Equiv.Perm (Fin N))
@@ -574,6 +587,7 @@ theorem arcMarkPenaltyScore_realPenalty {N p r k n : ℕ}
   rw [arcMarkPenaltyScore_apply]; simp [WithTop.coe_sum]
 
 /-- Minimum-penalty message decoder `M̂ = \arg\min_m D_m` over `Fin (2 ^ k)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def arcMarkDecode {N p r k n : ℕ}
     (φ : ℝ) (G : Matrix (Fin k) (Fin n) (ZMod p)) (f : ℝ → WithTop ℝ)
     (x_vec : Fin n → Fin N) (s : Fin n → ZMod r × Equiv.Perm (Fin N)) : Fin (2 ^ k) :=
@@ -611,22 +625,27 @@ end Decoder
 section WatermarkSchemeAssembly
 
 /-- Per-token shared secret space `S = ZMod r × Equiv.Perm (Fin N)` of ArcMark. -/
-@[expose] def arcMarkSecretSpace (N r : ℕ) : Type :=
+@[expose, nolint defsWithUnderscore]
+def arcMarkSecretSpace (N r : ℕ) : Type :=
   ZMod r × Equiv.Perm (Fin N)
 
+@[nolint defsWithUnderscore]
 instance instMeasurableSpaceArcMarkSecretSpace (N r : ℕ) :
     MeasurableSpace (arcMarkSecretSpace N r) := ⊤
 
 instance instDiscreteMeasurableSpaceArcMarkSecretSpace (N r : ℕ) :
     DiscreteMeasurableSpace (arcMarkSecretSpace N r) := inferInstance
 
+@[nolint defsWithUnderscore]
 instance instFintypeArcMarkSecretSpace (N r : ℕ) [NeZero r] : Fintype (arcMarkSecretSpace N r) :=
   inferInstanceAs (Fintype (ZMod r × Equiv.Perm (Fin N)))
 
+@[nolint defsWithUnderscore]
 instance instDecidableEqArcMarkSecretSpace (N r : ℕ) :
     DecidableEq (arcMarkSecretSpace N r) :=
   inferInstanceAs (DecidableEq (ZMod r × Equiv.Perm (Fin N)))
 
+@[nolint defsWithUnderscore]
 instance instInhabitedArcMarkSecretSpace (N r : ℕ) :
     Inhabited (arcMarkSecretSpace N r) := ⟨((0 : ZMod r), (1 : Equiv.Perm (Fin N)))⟩
 
@@ -637,6 +656,7 @@ theorem card_arcMarkSecretSpace (N r : ℕ) [NeZero r] :
   simp [ZMod.card, Fintype.card_perm, Fintype.card_fin]
 
 /-- Uniform secret probability measure on `arcMarkSecretSpace N r`. -/
+@[nolint defsWithUnderscore]
 noncomputable def arcMarkSecretMeasure (N r : ℕ) [NeZero r] :
     Measure (arcMarkSecretSpace N r) :=
   (PMF.uniformFintype (arcMarkSecretSpace N r)).toMeasure
@@ -658,6 +678,7 @@ theorem arcMarkSecretMeasure_singleton (N r : ℕ) [NeZero r]
 
 /-- Complete ArcMark watermarking scheme bundled as a `WatermarkScheme` over vocabulary `Fin N`,
 per-token secret space `arcMarkSecretSpace N r`, blocklength `n`, and `2 ^ k` messages. -/
+@[nolint defsWithUnderscore]
 noncomputable def arcMarkWatermarkScheme (N p r : ℕ) [NeZero r] {k n : ℕ}
     (φ : ℝ) (G : Matrix (Fin k) (Fin n) (ZMod p)) (f : ℝ → WithTop ℝ) :
     WatermarkScheme (Fin N) (arcMarkSecretSpace N r) n (2 ^ k) where

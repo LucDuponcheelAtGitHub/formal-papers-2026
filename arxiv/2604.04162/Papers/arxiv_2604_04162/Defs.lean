@@ -31,7 +31,7 @@ This module defines the paper-specific predicates and basic properties from Sect
 - the Phragmén–Lindelöf vertical-strip growth condition (`def:PL`) and pole-localization remark
   (`def:containnopoles`).
 
-See `Papers.arxiv-2604.04162.Polarity` for co-positive/co-negative definite and polar functions
+See `Papers.arxiv_2604_04162.Polarity` for co-positive/co-negative definite and polar functions
 (`def_coco`) and their correspondence to Bochner's theorem.
 All theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -41,19 +41,19 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
   - `def_normalized` (L88–94) and Remark (L95–96): `Function.IsMidpointNormalized`,
     `hasBilateralLaplace_midpointNormalize`.
   - Definition (Laplace pair, L97–102): `IsLaplacePair`.
-  - Remark `\label{rem_polos_na_separatriz}` (L104–107): `IsLaplacePair.differentiableOn_left`,
+  - Remark 2.3 (L104–107): `IsLaplacePair.differentiableOn_left`,
     `IsLaplacePair.differentiableOn_right`, `IsLaplacePair.analyticAt_of_re_ne`,
     `IsLaplacePair.re_eq_of_isPoleAt`.
-  - Remark (L109–114): `absContPrimitive`, `IsAbsContLaplacePair`,
+  - Remark 2.4 (L109–114): `absContPrimitive`, `IsAbsContLaplacePair`,
     `IsAbsContLaplacePair.toIsLaplacePair`.
-  - Definition `\label{def:PL}` (L178–187) and Remark `\label{def:containnopoles}` (L189–191):
+  - Definition 2.10 (Eq. (4), L178–187) and Remark 2.11 (L189–191):
     `SatisfiesPLCondition`, `SatisfiesPLCondition.not_isPoleAt_of_abs_im_ge`,
     `SatisfiesPLCondition.isRemovableSingularityAt_of_abs_im_ge`,
     `SatisfiesPLCondition.analyticAt_of_abs_im_ge`.
 
 ## Source notes
 
-None in Section 2 definitions (see `Papers/arxiv-2604.04162/README.md`, `## Formalization Notes`,
+None in Section 2 definitions (see `README.md`, `## Formalization Notes`,
 for Sections 3–6).
 -/
 

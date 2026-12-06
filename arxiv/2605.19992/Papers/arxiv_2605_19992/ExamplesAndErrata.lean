@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 # Section 3 Counterexamples and Section 6 Non-Vacuity Benchmark
 
 Formalizes the compiling counterexamples to literal statements in Section 3 (Equations (12) and
-(14)) of `arXiv:2605.19992v1` and verifies simultaneous satisfaction of Theorems 3.1–3.4 on the
+(15)) of `arXiv:2605.19992v1` and verifies simultaneous satisfaction of Theorems 3.1–3.4 on the
 Section 6 five-agent closed-loop benchmark under standard Lean axioms. Section 4 well-posedness
 and compatibility counterexamples live in `ErratumForcing`, `WellPosednessErrata`,
 `ClosedLoopErrata`, and `OmittedObsErrata`.
@@ -125,7 +125,7 @@ theorem theorem_3_1_middle_term_counterexample :
     exact abs_pos.mpr (mul_pos (by norm_num) (Real.exp_pos _)).ne'
   exact hpos.trans_le (abs_le_normC01 hc ⟨zero_le_one, le_rfl⟩)
 
-/-! ### Section 2: Erratum #2 — Unmaximized $\widetilde{\mathcal{C}}_i$ in Theorem 3.3 (Eq. (14)) -/
+/-! ### Section 2: Erratum #2 — Unmaximized $\widetilde{\mathcal{C}}_i$ in Theorem 3.3 (Eq. (15)) -/
 
 private lemma hasDerivAt_sinh_scaled (B x : ℝ) : HasDerivAt
     (fun y ↦ B * (Real.exp y - Real.exp (-y))) (B * (Real.exp x + Real.exp (-x))) x :=
@@ -148,29 +148,41 @@ private lemma isC2On_sinh_scaled (B : ℝ) :
   · rw [hd2]; fun_prop
 
 private lemma isClassicalParabolicField_sinh_scaled (B : ℝ) :
-    IsClassicalParabolicField (fun x _ ↦ B * (Real.exp x - Real.exp (-x))) :=
-  have hd : deriv (fun z ↦ B * (Real.exp z - Real.exp (-z))) =
-      fun z ↦ B * (Real.exp z + Real.exp (-z)) :=
-    funext fun z ↦ (hasDerivAt_sinh_scaled B z).deriv
-  { continuousOn := by fun_prop
-    differentiable_x := fun _ y ↦ (hasDerivAt_sinh_scaled B y).differentiableAt
-    differentiable_xx := fun _ y ↦ by rw [hd]; exact (hasDerivAt_cosh_scaled B y).differentiableAt
-    differentiable_t := fun _ ↦ differentiable_const _
-    continuousOn_partialX := by
-      rw [show Function.uncurry (partialX (fun x _ ↦ B * (Real.exp x - Real.exp (-x)))) =
-        fun p : ℝ × ℝ ↦ B * (Real.exp p.1 + Real.exp (-p.1)) from funext fun ⟨x, _⟩ ↦ by
-          rw [Function.uncurry_apply_pair, partialX_def, (hasDerivAt_sinh_scaled B x).deriv]]
+    IsClassicalParabolicField (fun x _ ↦ B * (Real.exp x - Real.exp (-x))) where
+  continuousOn := by fun_prop
+  differentiable_x _ _ := fun y _ ↦
+    (hasDerivAt_sinh_scaled B y).differentiableAt.differentiableWithinAt
+  differentiable_xx _ _ :=
+    have hd1 : Set.EqOn (partialX (fun x _ ↦ B * (Real.exp x - Real.exp (-x))) · _)
+        (fun y ↦ B * (Real.exp y + Real.exp (-y))) (Icc 0 1) := fun y hy ↦
+      partialX_eq_of_hasDerivAt hy (hasDerivAt_sinh_scaled B y)
+    (show DifferentiableOn ℝ (fun y ↦ B * (Real.exp y + Real.exp (-y))) (Icc 0 1) from
+      fun y _ ↦ (hasDerivAt_cosh_scaled B y).differentiableAt.differentiableWithinAt).congr hd1
+  differentiable_t _ _ := differentiableOn_const _
+  continuousOn_partialX := by
+    have hc : ContinuousOn (fun p : ℝ × ℝ ↦ B * (Real.exp p.1 + Real.exp (-p.1))) qBarInfty := by
       fun_prop
-    continuousOn_partialXX := by
-      rw [show Function.uncurry (partialXX (fun x _ ↦ B * (Real.exp x - Real.exp (-x)))) =
-        fun p : ℝ × ℝ ↦ B * (Real.exp p.1 - Real.exp (-p.1)) from funext fun ⟨x, _⟩ ↦ by
-          rw [Function.uncurry_apply_pair, partialXX_def, hd, (hasDerivAt_cosh_scaled B x).deriv]]
+    exact hc.congr fun p hp ↦ by
+      dsimp only [Function.uncurry]
+      exact partialX_eq_of_hasDerivAt (u := fun x _ ↦ B * (Real.exp x - Real.exp (-x)))
+        (t := p.2) hp.1 (hasDerivAt_sinh_scaled B p.1)
+  continuousOn_partialXX := by
+    have hc : ContinuousOn (fun p : ℝ × ℝ ↦ B * (Real.exp p.1 - Real.exp (-p.1))) qBarInfty := by
       fun_prop
-    continuousOn_partialT := by
-      rw [show Function.uncurry (partialT (fun x _ ↦ B * (Real.exp x - Real.exp (-x)))) =
-        fun _ : ℝ × ℝ ↦ 0 from funext fun ⟨_, _⟩ ↦ by
-          rw [Function.uncurry_apply_pair, partialT_def, deriv_const]]
-      exact continuousOn_const }
+    refine hc.congr fun p hp ↦ ?_
+    dsimp only [Function.uncurry]; rw [partialXX_def]
+    have hd1 : Set.EqOn (fun y ↦ partialX (fun z _ ↦ B * (Real.exp z - Real.exp (-z))) y p.2)
+        (fun y ↦ B * (Real.exp y + Real.exp (-y))) (Icc 0 1) := fun y hy ↦
+      partialX_eq_of_hasDerivAt (u := fun x _ ↦ B * (Real.exp x - Real.exp (-x)))
+        hy (hasDerivAt_sinh_scaled B y)
+    rw [derivWithin_congr hd1 (hd1 hp.1)]
+    exact (hasDerivAt_cosh_scaled B p.1).hasDerivWithinAt.derivWithin
+      (uniqueDiffOn_Icc zero_lt_one p.1 hp.1)
+  continuousOn_partialT := by
+    refine (continuousOn_const (s := qBarInfty) (c := (0 : ℝ))).congr fun p hp ↦ ?_
+    dsimp only [Function.uncurry]
+    exact partialT_eq_of_hasDerivAt (u := fun x _ ↦ B * (Real.exp x - Real.exp (-x)))
+      (x := p.1) hp.2 (hasDerivAt_const p.2 _)
 
 private lemma normC01_sinh_scaled (B : ℝ) :
     normC01 (fun x ↦ B * (Real.exp x - Real.exp (-x))) = |B| * (Real.exp 1 - Real.exp (-1)) := by
@@ -182,7 +194,7 @@ private lemma normC01_sinh_scaled (B : ℝ) :
   · have hc : ContinuousOn (fun x ↦ B * (Real.exp x - Real.exp (-x))) (Icc 0 1) := by fun_prop
     simpa [abs_mul, abs_of_nonneg he1] using abs_le_normC01 hc ⟨zero_le_one, le_rfl⟩
 
-/-- Counterexample demonstrating the statement erratum in Theorem 3.3 (Equation (14)) under all
+/-- Counterexample demonstrating the statement erratum in Theorem 3.3 (Equation (15)) under all
 standing regularity and compatibility hypotheses. -/
 theorem theorem_3_3_unmaximized_tildeCalC_counterexample :
     ∃ (P : MASParams 4) (u v qHat : Fin 4 → ℝ → ℝ → ℝ) (uRef : ℝ → ℝ → ℝ)
@@ -252,19 +264,27 @@ theorem theorem_3_3_unmaximized_tildeCalC_counterexample :
     have hrec := hU_rec idx; dsimp only [L] at hrec; linarith
   have h0_reg : IsClassicalParabolicField (fun _ _ ↦ (0 : ℝ)) := by
     simpa [zero_mul] using isClassicalParabolicField_sinh_scaled 0
-  have h_pde (idx : Fin 4) (x t : ℝ) :
+  have h_pde (idx : Fin 4) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) {t : ℝ} (ht : 0 ≤ t) :
       partialT (u idx) x t = P.α * partialXX (u idx) x t - P.lam * u idx x t + 0 := by
-    dsimp only [u, P]; rw [partialT_def, deriv_const, partialXX_def,
-      show deriv (fun y ↦ B idx * (Real.exp y - Real.exp (-y))) = _ from
-        funext fun y ↦ (hasDerivAt_sinh_scaled (B idx) y).deriv,
-      (hasDerivAt_cosh_scaled (B idx) x).deriv]; ring
-  have h_bc1 (idx : Fin 4) (t : ℝ) : partialX (u idx) 1 t =
+    have hd1 : Set.EqOn (fun y ↦ partialX (u idx) y t)
+        (fun y ↦ B idx * (Real.exp y + Real.exp (-y))) (Icc 0 1) := fun y hy ↦
+      partialX_eq_of_hasDerivAt hy (hasDerivAt_sinh_scaled (B idx) y)
+    have hxx : partialXX (u idx) x t = B idx * (Real.exp x - Real.exp (-x)) := by
+      rw [partialXX_def, derivWithin_congr hd1 (hd1 hx)]
+      exact (hasDerivAt_cosh_scaled (B idx) x).hasDerivWithinAt.derivWithin
+        (uniqueDiffOn_Icc zero_lt_one x hx)
+    have htt : partialT (u idx) x t = 0 := partialT_eq_of_hasDerivAt ht (hasDerivAt_const t _)
+    dsimp only [u, P] at hxx htt ⊢; rw [htt, hxx]; ring
+  have h_bc1 (idx : Fin 4) {t : ℝ} : partialX (u idx) 1 t =
       -P.l * u idx 1 t + (P.k idx * (u (prevAgent idx) 1 t - (0 : ℝ)) + d₁ idx t) := by
-    rw [partialX_def, (hasDerivAt_sinh_scaled (B idx) 1).deriv]
+    rw [partialX_eq_of_hasDerivAt ⟨zero_le_one, le_rfl⟩ (hasDerivAt_sinh_scaled (B idx) 1)]
     dsimp only [u, d₁]; linarith [hbc_idx idx, show P.l = 20 from rfl]
   have hbc0 (idx : Fin 4) : deriv (u₀ idx) 1 =
       -P.l * u₀ idx 1 + P.k idx * (u₀ (prevAgent idx) 1 - 0) + d₁ idx 0 := by
-    have h := h_bc1 idx 0; rw [partialX_def] at h; dsimp only [u, u₀] at h ⊢; linarith
+    have h := h_bc1 idx (t := 0)
+    rw [partialX_eq_of_hasDerivAt ⟨zero_le_one, le_rfl⟩ (hasDerivAt_sinh_scaled (B idx) 1)] at h
+    rw [(hasDerivAt_sinh_scaled (B idx) 1).deriv]
+    dsimp only [u, u₀] at h ⊢; linarith
   have hc2_0 : IsC2On (Icc 0 1) (fun _ : ℝ ↦ (0 : ℝ)) := by
     simpa [mul_zero, zero_add] using isC2On_affine 0 0 0
   have hu_c2 (idx : Fin 4) : IsC2On (Icc 0 1) (u₀ idx) := isC2On_sinh_scaled (B idx)
@@ -283,16 +303,18 @@ theorem theorem_3_3_unmaximized_tildeCalC_counterexample :
     by norm_num, by dsimp only [P]; norm_num, by norm_num, ?_⟩
   · exact
       { agent_sol := fun idx ↦ ⟨isClassicalParabolicField_sinh_scaled (B idx), continuousOn_const,
-          fun x _ t _ ↦ h_pde idx x t,
+          fun x hx t ht ↦ h_pde idx (Ioo_subset_Icc_self hx) ht.le,
           fun _ _ ↦ by rw [controlU0_def]; dsimp only [u, f0, s0]; simp,
-          fun t _ ↦ by rw [controlU1_def]; exact h_bc1 idx t, fun _ _ ↦ rfl⟩
-        ref_sol := ⟨h0_reg, continuousOn_const, fun _ _ _ _ ↦ by simp [partialT_def, partialXX_def],
+          fun t _ ↦ by rw [controlU1_def]; exact h_bc1 idx, fun _ _ ↦ rfl⟩
+        ref_sol := ⟨h0_reg, continuousOn_const, fun _ _ _ _ ↦ by
+            simp [partialT_def, partialXX_def, partialX_def],
           fun _ _ ↦ rfl, fun _ _ ↦ by simp [partialX_def], fun _ _ ↦ rfl⟩
         aux_sol := fun idx ↦ ⟨isClassicalParabolicField_sinh_scaled (B idx),
-          fun x _ t _ ↦ by simpa using h_pde idx x t,
+          fun x hx t ht ↦ by simpa using h_pde idx (Ioo_subset_Icc_self hx) ht.le,
           fun _ _ ↦ by rw [controlU0_def]; dsimp only [u, f0, s0]; simp,
-          fun t _ ↦ by rw [controlU1_def]; exact h_bc1 idx t, fun _ _ ↦ rfl⟩
-        obs_sol := fun _ ↦ ⟨h0_reg, fun _ _ _ _ ↦ by simp [partialT_def, partialXX_def, f0],
+          fun t _ ↦ by rw [controlU1_def]; exact h_bc1 idx, fun _ _ ↦ rfl⟩
+        obs_sol := fun _ ↦ ⟨h0_reg, fun _ _ _ _ ↦ by
+            simp [partialT_def, partialXX_def, partialX_def, f0],
           fun _ _ ↦ by simp [agentOutputY_def, auxVOutputY_def, partialX_def, f0],
           fun _ _ ↦ by simp [partialX_def, f0], fun _ _ ↦ rfl⟩
         continuousOn_q := fun _ ↦ continuousOn_const, continuousOn_d₀ := fun _ ↦ continuousOn_const
@@ -300,8 +322,9 @@ theorem theorem_3_3_unmaximized_tildeCalC_counterexample :
   · refine ⟨fun _ ↦ by rw [trackingErrorInit_def]; dsimp only [u₀, s0]; simp, fun idx ↦ ?_, rfl,
       by simp, fun _ ↦ by dsimp only [u₀, s0]; simp, hbc0⟩
     rw [show trackingErrorInit u₀ 0 idx = u₀ idx from
-      funext fun _ ↦ by rw [trackingErrorInit_def]; dsimp only [u₀]; simp]
-    exact hbc0 idx
+      funext fun _ ↦ by rw [trackingErrorInit_def]; simp]
+    simp_rw [trackingErrorInit_def, Pi.zero_apply, sub_zero]
+    simpa using hbc0 idx
   · have hpair0 {g : Fin 4 → Fin 4 → ℝ} (hg : ∀ a b, g a b = 0) : maxAgentPair g = 0 :=
       le_antisymm (maxAgentPair_le fun a b ↦ (hg a b).le)
         (maxAgentPair_nonneg fun a b ↦ (hg a b).ge)
@@ -415,7 +438,7 @@ theorem theorem_3_3_unmaximized_tildeCalC_counterexample :
 
 /-! ### Section 3: Section 6 five-agent closed-loop benchmark -/
 
-/-- The 5-agent parabolic PDE parameters from Section 6 (`\label{Sec. VI}`, lines 1667–1671):
+/-- The 5-agent parabolic PDE parameters from Section 6 (lines 1667–1671):
 $N = 5$, $\alpha = 1$, $\lambda = 5$, $l = 1$, and $(k_1,\dots,k_5) = (0.1,\dots,0.5)$. -/
 @[expose] def section6Params : MASParams 5 :=
   { α := 1, lam := 5, l := 1, k := ![1 / 10, 2 / 10, 3 / 10, 4 / 10, 5 / 10]
@@ -494,6 +517,8 @@ theorem section6_closed_loop_nonvacuity :
     theorem_3_2_tracking_error_bound section6Params hcl i h0 hlam ht,
     theorem_3_3_sync_error_bound_repaired section6Params hcl i j h0 hlam ht,
     theorem_3_4_closed_loop_iss section6Params hcl i h0 hlam ht⟩
+
+attribute [nolint defsWithUnderscore] section6Params
 
 end Papers.arxiv_2605_19992
 end

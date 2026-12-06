@@ -43,7 +43,7 @@ on $L^1([0, \infty))$ for `arXiv:2603.12713`, inside `namespace Papers.arxiv_260
   `intFactorDeath`, `intFactorW`, `intFactorW_eq_integral_of_ge`, `dampedCharShift`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_12713
 
@@ -97,6 +97,7 @@ instance instIsStandingDeathProfileCryptDelta : IsStandingDeathProfile (fun _ : 
   isStandingDeathProfile_const cryptDelta_pos.le
 
 /-- Zero-extension of a damage death profile `δ` from `[0, ∞)` to `ℝ`. -/
+@[expose]
 noncomputable def deathZeroExt (δ : ℝ → ℝ) (x : ℝ) : ℝ :=
   (Set.Ici (0 : ℝ)).indicator δ x
 
@@ -147,6 +148,7 @@ private lemma intervalIntegrable_deathZeroExt (δ : ℝ → ℝ) [IsStandingDeat
 /-! ### Characteristics and Integrating Factors -/
 
 /-- Characteristic coordinate $X(s; t, x) = x - v(t - s)$ along transport velocity `v`. -/
+@[expose]
 def charPos (v s t x : ℝ) : ℝ := x - v * (t - s)
 
 /-- Definitional unfolding of `charPos`. -/
@@ -157,6 +159,7 @@ theorem charPos_def (v s t x : ℝ) : charPos v s t x = x - v * (t - s) := rfl
 theorem charPos_apply (v s t x : ℝ) : charPos v s t x = x - v * (t - s) := rfl
 
 /-- Stem division integrating factor $\Lambda_P(s; t) = \int_s^t \lambda_P(\bar W(\tau))\,d\tau$. -/
+@[expose]
 noncomputable def intFactorP (F : LineageFeedback) (W : ℝ → DamageDensity) (s t : ℝ) : ℝ :=
   ∫ τ in s..t, F.«λP» (totalMass (W τ))
 
@@ -171,6 +174,7 @@ theorem intFactorP_apply (F : LineageFeedback) (W : ℝ → DamageDensity) (s t 
 
 /-- Dedifferentiation integrating factor
 $\Lambda_R(s; t) = \int_s^t \lambda_R(\bar P(\tau))\,d\tau$. -/
+@[expose]
 noncomputable def intFactorR (F : LineageFeedback) (P : ℝ → DamageDensity) (s t : ℝ) : ℝ :=
   ∫ τ in s..t, F.«λR» (totalMass (P τ))
 
@@ -184,6 +188,7 @@ theorem intFactorR_apply (F : LineageFeedback) (P : ℝ → DamageDensity) (s t 
     intFactorR F P s t = ∫ τ in s..t, F.«λR» (totalMass (P τ)) := rfl
 
 /-- Integrated death hazard along a TD characteristic, using `deathZeroExt δ`. -/
+@[expose]
 noncomputable def intFactorDeath (δ : ℝ → ℝ) (vW s t x : ℝ) : ℝ :=
   ∫ τ in s..t, deathZeroExt δ (charPos vW τ t x)
 
@@ -198,6 +203,7 @@ theorem intFactorDeath_apply (δ : ℝ → ℝ) (vW s t x : ℝ) :
 
 /-- Total TD integrating factor
 $\Lambda_W(s; t, x) = \int_s^t \delta_0(X_W(\tau; t, x))\,d\tau + \Lambda_R(s; t)$. -/
+@[expose]
 noncomputable def intFactorW (F : LineageFeedback) (δ : ℝ → ℝ) (vW : ℝ)
     (P : ℝ → DamageDensity) (s t x : ℝ) : ℝ :=
   intFactorDeath δ vW s t x + intFactorR F P s t
@@ -396,12 +402,12 @@ private lemma norm_dampedDecayMulCLM_le (δ : ℝ → ℝ) [IsStandingDeathProfi
 $[\mathcal{S}_a^\delta f](x) = e^{-\int_0^a \delta_0(x - v_W(a-\tau))\,d\tau}
 f(x - v_W a)\mathbf{1}_{x \ge v_W a}$ for $a \ge 0$ (extended by the identity for $a \le 0$),
 bundled as a continuous linear operator on $L^1([0, \infty))$. -/
-@[no_expose]
 noncomputable def dampedCharShiftCLM (δ : ℝ → ℝ) [IsStandingDeathProfile δ]
     {vW : ℝ} (hvW : 0 < vW) (a : ℝ) : DamageDensity →L[ℝ] DamageDensity :=
   (dampedDecayMulCLM δ hvW a).comp (charShiftCLM (vW * max a 0))
 
 /-- Damped characteristic shift applied to a damage density $f \in L^1([0, \infty))$. -/
+@[expose]
 noncomputable def dampedCharShift (δ : ℝ → ℝ) [IsStandingDeathProfile δ]
     {vW : ℝ} (hvW : 0 < vW) (a : ℝ) (f : DamageDensity) : DamageDensity :=
   dampedCharShiftCLM δ hvW a f
@@ -410,7 +416,13 @@ noncomputable def dampedCharShift (δ : ℝ → ℝ) [IsStandingDeathProfile δ]
 @[simp, grind =]
 theorem dampedCharShiftCLM_apply (δ : ℝ → ℝ) [IsStandingDeathProfile δ]
     {vW : ℝ} (hvW : 0 < vW) (a : ℝ) (f : DamageDensity) :
-    dampedCharShiftCLM δ hvW a f = dampedCharShift δ hvW a f := rfl
+    dampedCharShiftCLM δ hvW a f = dampedCharShift δ hvW a f := by rfl
+
+private lemma dampedCharShift_eq (δ : ℝ → ℝ) [IsStandingDeathProfile δ]
+    {vW : ℝ} (hvW : 0 < vW) (a : ℝ) (f : DamageDensity) :
+    dampedCharShift δ hvW a f = dampedDecayMulCLM δ hvW a (charShift (vW * max a 0) f) := by
+  rw [← dampedCharShiftCLM_apply, dampedCharShiftCLM, ContinuousLinearMap.comp_apply,
+    charShiftCLM_apply]
 
 /-- Almost-everywhere formula for `dampedCharShift δ hvW a f` when `0 ≤ a`. -/
 theorem dampedCharShift_ae_eq (δ : ℝ → ℝ) [IsStandingDeathProfile δ]
@@ -419,8 +431,7 @@ theorem dampedCharShift_ae_eq (δ : ℝ → ℝ) [IsStandingDeathProfile δ]
       fun x ↦ if vW * a ≤ x then
         Real.exp (-intFactorDeath δ vW 0 a x) * (f : ℝ → ℝ) (x - vW * a)
       else 0 := by
-  dsimp only [dampedCharShift, dampedCharShiftCLM, ContinuousLinearMap.comp_apply,
-    charShiftCLM_apply]
+  rw [dampedCharShift_eq]
   filter_upwards [dampedDecayMulCLM_ae_eq δ hvW a (charShift (vW * max a 0) f),
     charShift_ae_eq (vW * max a 0) f] with x hx1 hx2
   rw [hx1, hx2, max_eq_left ha]; split_ifs <;> simp
@@ -468,16 +479,14 @@ theorem dampedCharShift_add (δ : ℝ → ℝ) [IsStandingDeathProfile δ]
 theorem norm_dampedCharShift_le (δ : ℝ → ℝ) [IsStandingDeathProfile δ]
     {vW : ℝ} (hvW : 0 < vW) (a : ℝ) (f : DamageDensity) :
     ‖dampedCharShift δ hvW a f‖ ≤ ‖f‖ := by
-  dsimp only [dampedCharShift, dampedCharShiftCLM, ContinuousLinearMap.comp_apply,
-    charShiftCLM_apply]
+  rw [dampedCharShift_eq]
   exact (norm_dampedDecayMulCLM_le δ hvW a _).trans (norm_charShift_le _ _)
 
 /-- `dampedCharShift` preserves the nonnegative cone $L^1_+([0, \infty))$. -/
 theorem isNonnegDensity_dampedCharShift (δ : ℝ → ℝ) [IsStandingDeathProfile δ]
     {vW : ℝ} (hvW : 0 < vW) (a : ℝ) {f : DamageDensity} (hf : IsNonnegDensity f) :
     IsNonnegDensity (dampedCharShift δ hvW a f) := by
-  dsimp only [dampedCharShift, dampedCharShiftCLM, ContinuousLinearMap.comp_apply,
-    charShiftCLM_apply, dampedDecayMulCLM]
+  rw [dampedCharShift_eq, dampedDecayMulCLM]
   exact isNonnegDensity_mulBoundedCLM _ _
     (Eventually.of_forall fun _ ↦ (Real.exp_pos _).le) (isNonnegDensity_charShift _ hf)
 
@@ -544,9 +553,9 @@ theorem continuous_dampedCharShift (δ : ℝ → ℝ) [IsStandingDeathProfile δ
   have hdecomp : dampedCharShift δ hvW p.1 p.2 - dampedCharShift δ hvW a₀ f₀ =
       dampedDecayMulCLM δ hvW p.1 (charShift (vW * max p.1 0) p.2 - g₀) +
         (dampedDecayMulCLM δ hvW p.1 g₀ - dampedDecayMulCLM δ hvW a₀ g₀) := by
-    change dampedDecayMulCLM δ hvW p.1 (charShift (vW * max p.1 0) p.2) -
-        dampedDecayMulCLM δ hvW a₀ g₀ = _
-    rw [map_sub]; abel
+    rw [dampedCharShift_eq, dampedCharShift_eq, map_sub]
+    dsimp [g₀]
+    abel
   rw [hdecomp]
   refine (norm_add_le _ _).trans (add_le_add (norm_dampedDecayMulCLM_le δ hvW p.1 _) ?_)
   exact (norm_dampedDecayMulCLM_sub_le hvW hM0 hM p.1 a₀ g₀).trans
@@ -566,5 +575,8 @@ theorem dampedCharShift_const {c : ℝ} [IsStandingDeathProfile (fun _ : ℝ ↦
   · simp only [hax, ↓reduceIte]; rw [intFactorDeath_const c hvW ha hax, neg_mul]
   · simp [hax]
 
+attribute [nolint defsWithUnderscore]
+  deathZeroExt charPos intFactorP intFactorR intFactorDeath intFactorW
+  dampedCharShiftCLM dampedCharShift
 
 end Papers.arxiv_2603_12713

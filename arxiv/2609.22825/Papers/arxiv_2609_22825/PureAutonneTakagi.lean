@@ -30,30 +30,29 @@ unit quaternion, proved under standard Lean axioms.
   $\ker(A - I q^{-1} \omega q) = \{ \boldsymbol{x} q \mid \boldsymbol{x} \in \ker(A - I \omega) \}$
   for $q \neq 0$ (`\cite[Lemma 3.1]{FHJ}`).
 * `exists_unitary_col_zero_eq`: extension of a unit quaternionic vector in $\mathbb{H}^{n+1}$ to
-  the first column of a quaternionic unitary matrix (`\label{114}`).
+  the first column of a quaternionic unitary matrix (Theorem 3.20).
 * `exists_unit_quatPhiConj_inv_mul_eq_sqrt`: solving $p \alpha (\overline{p}^{\phi})^{-1} =
   \sqrt{\lambda}$ with $|p| = 1$ when $\alpha \overline{\alpha}^{\phi} = \lambda \ge 0$
-  (`\label{113}`).
+  (Lemma 3.21).
 * `exists_unitary_upperTriangular_phiConjTranspose_iff`: a square quaternionic matrix $A$ admits
   a decomposition $A = U \Delta U^{*\phi}$ with $U$ unitary and $\Delta$ upper triangular with
   nonnegative real diagonal entries if and only if every right eigenvalue of $A \overline{A}^{\phi}$
-  is a nonnegative real number (`\label{1142}`).
+  is a nonnegative real number (Theorem 3.22).
 * `example_pure_unitary_upperTriangular_phiConjTranspose`: explicit $2 \times 2$ verification for
   $\phi = \mathbf{j}$.
 * `isPhiHermitian_rightEigenvalues_mul_phiConj_nonneg` and `autonneTakagi_of_isPhiHermitian`:
   generalized Autonne--Takagi factorization $A = U \Sigma U^{*\phi}$ with $U$ unitary and $\Sigma$
   nonnegative real diagonal for $\phi$-Hermitian matrices with $\phi \in \mathbb{S}$
-  (`\label{UIF1}`).
+  (Corollary 3.24).
 
 ## Source correspondence
 
 * `The_phi-conjugation_of_quaternionic_matrices.tex`:
-  - Section 3, Part 2 (`lines 917–1140`): `\cite[Lemma 3.1]{FHJ}`, Theorem `\label{114}`,
-    Lemma `\label{113}`, Theorem `\label{1142}`, Example (lines 1098–1114), and
-    Corollary `\label{UIF1}`.
+  - Section 3, Part 2 (`lines 917–1140`): `\cite[Lemma 3.1]{FHJ}`, Theorem 3.20,
+    Lemma 3.21, Theorem 3.22, Example 3.23 (lines 1098–1114), and Corollary 3.24.
 -/
 
-@[expose] public section
+public section
 
 open scoped Quaternion Matrix
 
@@ -91,7 +90,7 @@ theorem rightEigenspace_conj {n : Type*} [Fintype n] (A : Matrix n n ℍ[ℝ]) (
     simp only [mul_assoc]
     rw [← mul_assoc q q⁻¹, mul_inv_cancel₀ hq, one_mul]
 
-/-- **Unitary column extension (`\label{114}`)**: any unit column vector
+/-- **Unitary column extension (Theorem 3.20)**: any unit column vector
 $\boldsymbol{u}_1 \in \mathbb{H}^{n+1}$ with $\boldsymbol{u}_1^* \boldsymbol{u}_1 = 1$ extends to
 the $0$-th column of a quaternionic unitary matrix $U \in \mathrm{U}_{n+1}(\mathbb{H})$. -/
 theorem exists_unitary_col_zero_eq {n : ℕ} {u₁ : Fin (n + 1) → ℍ[ℝ]}
@@ -160,7 +159,7 @@ private theorem quatPhiConj_inv_of_mem_unit {φ : ℍ[ℝ]} (hφ : φ ∈ unitQu
     simpa using quatPhiConj_coe hφ 1
   exact (inv_eq_of_mul_eq_one_right h1).symm
 
-/-- **Lemma `\label{113}`**: for $\phi \in \mathbb{S}$, $\alpha \in \mathbb{H}$, and
+/-- **Lemma 3.21**: for $\phi \in \mathbb{S}$, $\alpha \in \mathbb{H}$, and
 $\lambda \ge 0$, if $\alpha \overline{\alpha}^{\phi} = \lambda$, then there exists a unit
 quaternion $p \in \mathbb{H}$ (`‖p‖ = 1`) such that
 $p \alpha (\overline{p}^{\phi})^{-1} = \sqrt{\lambda}$. -/
@@ -255,7 +254,7 @@ theorem exists_unit_quatPhiConj_inv_mul_eq_sqrt {φ : ℍ[ℝ]} (hφ : φ ∈ pu
 
 end Preliminaries
 
-/-! ### Main Theorem `\label{1142}`: Unitary $\phi$-congruence upper-triangularization -/
+/-! ### Main Theorem 3.22: Unitary $\phi$-congruence upper-triangularization -/
 
 section MainTheorem
 
@@ -622,7 +621,7 @@ private theorem block_decomp_step {n : ℕ} {φ : ℍ[ℝ]} (hφ : φ ∈ pureUn
   · have hij := congr_fun₂ hA₂ i' j'
     simpa [Matrix.mul_apply, Fin.sum_univ_succ] using hij
 
-/-- **Theorem `\label{1142}`**: let $\phi \in \mathbb{S}$ and $A \in M_n(\mathbb{H})$. Then
+/-- **Theorem 3.22**: let $\phi \in \mathbb{S}$ and $A \in M_n(\mathbb{H})$. Then
 there exist a unitary matrix $U \in \mathrm{U}_n(\mathbb{H})$ and an upper triangular matrix
 $\Delta \in M_n(\mathbb{H})$ with nonnegative real diagonal entries such that
 $A = U \Delta U^{*\phi}$ if and only if every right eigenvalue of $A \overline{A}^{\phi}$ is a
@@ -759,11 +758,11 @@ theorem exists_unitary_upperTriangular_phiConjTranspose_iff {n : ℕ} {φ : ℍ[
 
 end MainTheorem
 
-/-! ### Example and Corollary `\label{UIF1}`: Generalized Autonne--Takagi factorization -/
+/-! ### Example 3.23 and Corollary 3.24: Generalized Autonne--Takagi factorization -/
 
 section AutonneTakagi
 
-/-- **Example (lines 1098--1114)**: for $\phi = \mathbf{j}$,
+/-- **Example 3.23 (lines 1098--1114)**: for $\phi = \mathbf{j}$,
 $A = \begin{pmatrix} 1 & 0 \\ \mathbf{j} & 1 \end{pmatrix}$,
 $\Delta = \begin{pmatrix} 1 & \mathbf{j} \\ 0 & 1 \end{pmatrix}$, and
 $U = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, we have $\phi \in \mathbb{S}$,
@@ -789,7 +788,7 @@ theorem example_pure_unitary_upperTriangular_phiConjTranspose :
           Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, phiConjTranspose_apply]
         ext <;> norm_num
 
-/-- **Corollary `\label{UIF1}` (spectral step)**: if $A \in M_n(\mathbb{H})$ is
+/-- **Corollary 3.24 (spectral step)**: if $A \in M_n(\mathbb{H})$ is
 $\phi$-Hermitian, then every right eigenvalue of $A \overline{A}^{\phi} = A A^*$ is a
 nonnegative real number. -/
 theorem isPhiHermitian_rightEigenvalues_mul_phiConj_nonneg {n : ℕ} {φ : ℍ[ℝ]}
@@ -839,7 +838,7 @@ theorem isPhiHermitian_rightEigenvalues_mul_phiConj_nonneg {n : ℕ} {φ : ℍ[�
     _ = ((nx⁻¹ : ℝ) : ℍ[ℝ]) * (ny : ℍ[ℝ]) := by rw [heq]
     _ = ((nx⁻¹ * ny : ℝ) : ℍ[ℝ]) := (Quaternion.coe_mul nx⁻¹ ny).symm
 
-/-- **Corollary `\label{UIF1}` (Generalized Autonne--Takagi factorization)**: if
+/-- **Corollary 3.24 (Generalized Autonne--Takagi factorization)**: if
 $\phi \in \mathbb{S}$ and $A \in M_n(\mathbb{H})$ is $\phi$-Hermitian, then there exist a
 unitary matrix $U \in \mathrm{U}_n(\mathbb{H})$ and nonnegative real numbers
 $\sigma_1, \dots, \sigma_n \ge 0$ such that

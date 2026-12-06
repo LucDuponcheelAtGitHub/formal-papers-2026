@@ -37,10 +37,10 @@ Lean* (`arXiv:2606.27041`), covering both security-protocol applications:
 
 ## Main results
 
-- `BAN.nspk_mutual_authentication`: Needham–Schroeder Public Key mutual authentication proof.
+- `BAN.nspkMutualAuthentication`: Needham–Schroeder Public Key mutual authentication proof.
 - `BAN.banStandardFrame_mem_frClass` and `BAN.nspk_mutual_authentication_semantic`: soundness of
   BAN and NSPK via Theorem 1 (`soundness`).
-- `Protocols.oss_correct`: verification of the One-Sided Secrecy (`OSS`) protocol property.
+- `Protocols.ossCorrect`: verification of the One-Sided Secrecy (`OSS`) protocol property.
 - `Protocols.protStandardFrame_mem_frClass` and `Protocols.oss_correct_semantic`: soundness of
   the hybrid protocol logic and `OSS` via Theorem 1 (`soundness`).
 -/
@@ -200,7 +200,7 @@ def nvRule {i j : BANForm .agent} {m : BANForm .message}
 /-- Needham–Schroeder Public Key mutual authentication theorem (`NSPK_mutual_authentication`,
 Section 4.3): from `B ◁ ι ⦃nB⦄sk(A)`, `B |≡ ι pk(A)`, and `B |≡ #(nB)`, derive
 `B |≡ (A |≡ ι nB)`. -/
-def nspk_mutual_authentication {A B : BANForm .agent} {nB : BANForm .message}
+def nspkMutualAuthentication {A B : BANForm .agent} {nB : BANForm .message}
     (p₃ : BANProof (sees B (msg2Form (encrypt nB (secKey A)))))
     (a₁ : BANProof (believes B (msg2Form (pubKey A))))
     (a₂ : BANProof (believes B (nonce nB))) :
@@ -467,7 +467,7 @@ theorem nspk_mutual_authentication_semantic {A B : BANForm .agent} {nB : BANForm
     (a₂ : BANProof (believes B (nonce nB)))
     (M : Model.{0, 0} banSymbols) (hfr : M.fr = banStandardFrame) :
     ValidInModel M (believes B (believes A (msg2Form nB))) :=
-  soundness (nspk_mutual_authentication p₃ a₁ a₂) M (banStandardFrame_mem_frClass M hfr)
+  soundness (nspkMutualAuthentication p₃ a₁ a₂) M (banStandardFrame_mem_frClass M hfr)
 
 /-- Non-degeneracy witness for `banStandardFrame`: at the honest session world
 `(true, .msg (.atom "nB"))`, the NSPK premises hold and the conclusion
@@ -634,28 +634,44 @@ namespace Protocols
 @[expose] def explicitKnowledge (a : ProtForm .agent) (m : ProtForm .msg) : ProtForm .prot :=
   .appl ProtOp.explicitKnowledge (.cons a m)
 
+/-- Pure term fragment for `Protocols`: formulas built from nominals, state variables,
+disjunctions with a term branch, and total protocol constructors (`pk`, `encryption`, `send`,
+`recv`, `explicit`, `comp`), guaranteeing world-inhabitation in `protStandardFrame`. -/
+@[expose] def IsProtTerm : ∀ {ss : List ProtSort}, FormL protSymbols ss → Bool
+  | _, .nom _ => true
+  | _, .svar _ => true
+  | _, .cons φ ψs => IsProtTerm φ && IsProtTerm ψs
+  | _, .appl .pk arg => IsProtTerm arg
+  | _, .appl .encryption arg => IsProtTerm arg
+  | _, .appl .send arg => IsProtTerm arg
+  | _, .appl .recv arg => IsProtTerm arg
+  | _, .appl .explicit arg => IsProtTerm arg
+  | _, .appl .comp arg => IsProtTerm arg
+  | _, .or φ ψ => IsProtTerm φ || IsProtTerm ψ
+  | _, _ => false
+
 /-- Axioms for the One-Sided Secrecy (`OSS`) protocol in `Protocols` (Section 4.3).
-The responder agent `b` is a constant nominal `agentLit b` so that the RHS diamond is inhabited
-in every model without requiring a side hypothesis on `b`. -/
+Parameters not already constrained by the antecedent carry `IsProtTerm` guards so that the RHS
+modal applications remain satisfiable in `protStandardFrame`. -/
 inductive ProtAxiom : {s : ProtSort} → ProtForm s → Type
   /-- `OSS₁` (Section 4.3): sending `⦃m⦄pk(b)` makes initiator `a` believe `X b m`. -/
-  | oss1 (a : ProtForm .agent) (b : String) (m : ProtForm .msg) (γ : ProtForm .stNom) :
+  | oss1 (a b : ProtForm .agent) (hb : IsProtTerm b = true := by rfl)
+      (m : ProtForm .msg) (γ : ProtForm .stNom) :
       ProtAxiom
         ((config (comp (explicit a m) γ)).imp
-          (action (send a (agentLit b) (encryption m (pk (agentLit b))))
-            (believe a (explicitKnowledge (agentLit b) m))))
+          (action (send a b (encryption m (pk b))) (believe a (explicitKnowledge b m))))
   /-- Send transition preserves the initiator's explicit knowledge component `(a ◁ m) ⊔ γ`. -/
-  | ossSendConfig (a : ProtForm .agent) (b : String) (m : ProtForm .msg) (γ : ProtForm .stNom) :
+  | ossSendConfig (a b : ProtForm .agent) (hb : IsProtTerm b = true := by rfl)
+      (m : ProtForm .msg) (γ : ProtForm .stNom) :
       ProtAxiom
         ((config (comp (explicit a m) γ)).imp
-          (action (send a (agentLit b) (encryption m (pk (agentLit b))))
-            (config (comp (explicit a m) γ))))
-  /-- `OSS₂` (Section 4.3): receiving `m` in a configuration where `a ◁ m` yields
-  `B b (X a m)`. -/
-  | oss2 (a : ProtForm .agent) (b : String) (m : ProtForm .msg) (γ : ProtForm .stNom) :
+          (action (send a b (encryption m (pk b))) (config (comp (explicit a m) γ))))
+  /-- `OSS₂` (Section 4.3): receiving `m` in configuration `⟪γ⟫` yields `B b (X a m)`. -/
+  | oss2 (a b : ProtForm .agent) (ha : IsProtTerm a = true := by rfl)
+      (hb : IsProtTerm b = true := by rfl) (m : ProtForm .msg)
+      (hm : IsProtTerm m = true := by rfl) (γ : ProtForm .stNom) :
       ProtAxiom
-        ((config (comp (explicit a m) γ)).imp
-          (action (recv (agentLit b) m) (believe (agentLit b) (explicitKnowledge a m))))
+        ((config γ).imp (action (recv b m) (believe b (explicitKnowledge a m))))
   /-- Honest-channel epistemic promotion from belief to knowledge on explicit possession. -/
   | believeToKnow (b a : ProtForm .agent) (m : ProtForm .msg) :
       ProtAxiom
@@ -679,27 +695,27 @@ def actionMono {act : ProtForm .act} {φ ψ : ProtForm .prot}
 /-- **One-Sided Secrecy (`OSS`, Section 4.3)**: starting from `⟪(i ◁ n) ⊔ γ₀⟫`, after
 `send i r (⦃n⦄pk(r))` and `recv r n`, the responder `r` knows that the initiator `i` explicitly
 knows `n`: `K r (X i n)`. -/
-def oss_correct (i : ProtForm .agent) (r : String) (n : ProtForm .msg) (γ₀ : ProtForm .stNom) :
+def ossCorrect (i r : ProtForm .agent) (n : ProtForm .msg) (γ₀ : ProtForm .stNom)
+    (hi : IsProtTerm i = true := by rfl) (hr : IsProtTerm r = true := by rfl)
+    (hn : IsProtTerm n = true := by rfl) :
     ProtProof
       ((config (comp (explicit i n) γ₀)).imp
-        (action (send i (agentLit r) (encryption n (pk (agentLit r))))
-          (action (recv (agentLit r) n) (know (agentLit r) (explicitKnowledge i n))))) := by
+        (action (send i r (encryption n (pk r)))
+          (action (recv r n) (know r (explicitKnowledge i n))))) := by
   have hSend :
       ProtProof
         ((config (comp (explicit i n) γ₀)).imp
-          (action (send i (agentLit r) (encryption n (pk (agentLit r))))
-            (config (comp (explicit i n) γ₀)))) :=
-    .ax ⟨ProtAxiom.ossSendConfig i r n γ₀⟩
+          (action (send i r (encryption n (pk r))) (config (comp (explicit i n) γ₀)))) :=
+    .ax ⟨ProtAxiom.ossSendConfig i r hr n γ₀⟩
   have hRecv :
       ProtProof
         ((config (comp (explicit i n) γ₀)).imp
-          (action (recv (agentLit r) n) (believe (agentLit r) (explicitKnowledge i n)))) :=
-    .ax ⟨ProtAxiom.oss2 i r n γ₀⟩
+          (action (recv r n) (believe r (explicitKnowledge i n)))) :=
+    .ax ⟨ProtAxiom.oss2 i r hi hr n hn (comp (explicit i n) γ₀)⟩
   have hKnow :
       ProtProof
-        ((believe (agentLit r) (explicitKnowledge i n)).imp
-          (know (agentLit r) (explicitKnowledge i n))) :=
-    .ax ⟨ProtAxiom.believeToKnow (agentLit r) i n⟩
+        ((believe r (explicitKnowledge i n)).imp (know r (explicitKnowledge i n))) :=
+    .ax ⟨ProtAxiom.believeToKnow r i n⟩
   exact Proof.impTrans hSend (actionMono (Proof.impTrans hRecv (actionMono hKnow)))
 
 /-! ### Concrete Sound Kripke Frame for `Protocols` (`OSS`) -/
@@ -737,8 +753,8 @@ inductive SemProtWorld : Type
   | cfg : SemProtStNom → SemProtWorld
   /-- State after sending `m` from `a` to `b` while preserving `γ`. -/
   | sent : String → String → SemProtMsg → SemProtStNom → SemProtWorld
-  /-- State after `b` receives `m` knowing `a` explicitly has `m`. -/
-  | received : String → String → SemProtMsg → SemProtWorld
+  /-- State after `b` receives `m`. -/
+  | received : String → SemProtMsg → SemProtWorld
   /-- Epistemic world witnessing `X a m`. -/
   | xWorld : String → SemProtMsg → SemProtWorld
 
@@ -776,21 +792,20 @@ abbrev protStandardFrame : Frame.{0, 0} protSig where
         { p | p.1 = .xWorld p.2.1 p.2.2 }
     | .believe =>
         { p | (∃ b m γ, p.1 = .sent p.2.1 b m γ ∧ p.2.2 = .xWorld b m) ∨
-              (∃ a m, p.1 = .received a p.2.1 m ∧ p.2.2 = .xWorld a m) }
+              (∃ a m, p.1 = .received p.2.1 m ∧ p.2.2 = .xWorld a m) }
     | .know =>
         { p | (∃ b m γ, p.1 = .sent p.2.1 b m γ ∧ p.2.2 = .xWorld b m) ∨
-              (∃ a m, p.1 = .received a p.2.1 m ∧ p.2.2 = .xWorld a m) }
+              (∃ a m, p.1 = .received p.2.1 m ∧ p.2.2 = .xWorld a m) }
     | .action =>
         { p | (∃ a b m γ,
                 (p.1 = .cfg (.comp (.explicit a m) γ) ∨
                   ∃ a' b' m', p.1 = .sent a' b' m' (.comp (.explicit a m) γ)) ∧
                 p.2.1 = .send a b (.enc m (.pk b)) ∧
                 p.2.2 = .sent a b m (.comp (.explicit a m) γ)) ∨
-              (∃ a b m γ,
-                (p.1 = .cfg (.comp (.explicit a m) γ) ∨
-                  ∃ a' b' m', p.1 = .sent a' b' m' (.comp (.explicit a m) γ)) ∧
+              (∃ b m γ,
+                (p.1 = .cfg γ ∨ ∃ a' b' m', p.1 = .sent a' b' m' γ) ∧
                 p.2.1 = .recv b m ∧
-                p.2.2 = .received a b m) }
+                p.2.2 = .received b m) }
   ctVal := fun {s} c ↦
     match s, c with
     | .agent, a => a
@@ -798,6 +813,49 @@ abbrev protStandardFrame : Frame.{0, 0} protSig where
     | .stNom, γ => .atom γ
     | .st, s₀ => s₀
     | .prot, p₀ => .named p₀
+
+private theorem sat_isProtTerm_exists
+    (vp : ∀ {s : ProtSort}, protSymbols.prop s → Set (protStandardFrame.W s))
+    (vn : ∀ {s : ProtSort}, protSymbols.nom s → protStandardFrame.W s)
+    (g : Assignment protSymbols protStandardFrame) :
+    ∀ {ss : List ProtSort} (φ : FormL protSymbols ss), IsProtTerm φ = true →
+      ∃ w : WProd protStandardFrame.W ss,
+        Sat ({ fr := protStandardFrame, valProp := vp, valNom := vn } :
+          Model.{0, 0} protSymbols) g φ w
+  | _, .prop _, hφ => by cases hφ
+  | _, .nom j, _ =>
+    ⟨Model.evalNom ({ fr := protStandardFrame, valProp := vp, valNom := vn } :
+      Model.{0, 0} protSymbols) j, rfl⟩
+  | _, .svar x, _ => ⟨g _ x, rfl⟩
+  | _, .neg _, hφ => by cases hφ
+  | _, .or ψ₁ ψ₂, hφ => by
+    simp only [IsProtTerm, Bool.or_eq_true] at hφ
+    rcases hφ with h₁ | h₂
+    · obtain ⟨w, hw⟩ := sat_isProtTerm_exists vp vn g ψ₁ h₁
+      exact ⟨w, Or.inl hw⟩
+    · obtain ⟨w, hw⟩ := sat_isProtTerm_exists vp vn g ψ₂ h₂
+      exact ⟨w, Or.inr hw⟩
+  | _, .atNom _ _, hφ => by cases hφ
+  | _, .bind _ _, hφ => by cases hφ
+  | _, .cons φ₁ φ₂, hφ => by
+    simp only [IsProtTerm, Bool.and_eq_true] at hφ
+    obtain ⟨w₁, hw₁⟩ := sat_isProtTerm_exists vp vn g φ₁ hφ.1
+    obtain ⟨w₂, hw₂⟩ := sat_isProtTerm_exists vp vn g φ₂ hφ.2
+    exact ⟨(w₁, w₂), hw₁, hw₂⟩
+  | _, .appl op args, hφ => by
+    have ih := sat_isProtTerm_exists vp vn g args
+    cases op with
+    | pk => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.pk w', w', hw', rfl⟩
+    | encryption => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.enc w'.1 w'.2, w', hw', rfl⟩
+    | send => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.send w'.1 w'.2.1 w'.2.2, w', hw', rfl⟩
+    | recv => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.recv w'.1 w'.2, w', hw', rfl⟩
+    | explicit => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.explicit w'.1 w'.2, w', hw', rfl⟩
+    | comp => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.comp w'.1 w'.2, w', hw', rfl⟩
+    | believe => cases hφ
+    | know => cases hφ
+    | config => cases hφ
+    | action => cases hφ
+    | explicitKnowledge => cases hφ
 
 /-- Every model based on `protStandardFrame` belongs to $Fr(\Lambda_{\mathrm{OSS}})$. -/
 theorem protStandardFrame_mem_frClass (M : Model.{0, 0} protSymbols)
@@ -810,50 +868,52 @@ theorem protStandardFrame_mem_frClass (M : Model.{0, 0} protSymbols)
   dsimp only at hEqFr
   subst hEqFr
   cases hAx with
-  | oss1 a b m γ =>
+  | oss1 a b hb m γ =>
     rw [Sat.imp_iff]
     intro hCfg
     simp only [config, comp, explicit, Sat.appl_iff, Sat.cons_iff] at hCfg
     obtain ⟨γW, ⟨⟨eW, γ₀W⟩, ⟨⟨⟨aW, mW⟩, ⟨ha, hm⟩, heW⟩, hγ₀⟩, hγW⟩, hwCfg⟩ := hCfg
+    obtain ⟨bW, hbW⟩ := sat_isProtTerm_exists vp' vn' g b hb
     change eW = .explicit aW mW at heW
     change γW = .comp eW γ₀W at hγW
     subst heW hγW
-    simp only [action, send, agentLit, encryption, pk, believe, explicitKnowledge,
+    simp only [action, send, encryption, pk, believe, explicitKnowledge,
       Sat.appl_iff, Sat.cons_iff]
-    refine ⟨(.send aW b (.enc mW (.pk b)), .sent aW b mW (.comp (.explicit aW mW) γ₀W)),
-      ⟨⟨(aW, b, .enc mW (.pk b)), ⟨ha, rfl, ⟨(mW, .pk b), ⟨hm, ⟨b, rfl, rfl⟩⟩, rfl⟩⟩, rfl⟩,
-       ⟨(aW, .xWorld b mW), ⟨ha, ⟨(b, mW), ⟨rfl, hm⟩, rfl⟩⟩,
-        Or.inl ⟨b, mW, .comp (.explicit aW mW) γ₀W, rfl, rfl⟩⟩⟩,
-      Or.inl ⟨aW, b, mW, γ₀W, hwCfg, rfl, rfl⟩⟩
-  | ossSendConfig a b m γ =>
+    refine ⟨(.send aW bW (.enc mW (.pk bW)), .sent aW bW mW (.comp (.explicit aW mW) γ₀W)),
+      ⟨⟨(aW, bW, .enc mW (.pk bW)), ⟨ha, hbW, ⟨(mW, .pk bW), ⟨hm, ⟨bW, hbW, rfl⟩⟩, rfl⟩⟩, rfl⟩,
+       ⟨(aW, .xWorld bW mW), ⟨ha, ⟨(bW, mW), ⟨hbW, hm⟩, rfl⟩⟩,
+        Or.inl ⟨bW, mW, .comp (.explicit aW mW) γ₀W, rfl, rfl⟩⟩⟩,
+      Or.inl ⟨aW, bW, mW, γ₀W, hwCfg, rfl, rfl⟩⟩
+  | ossSendConfig a b hb m γ =>
     rw [Sat.imp_iff]
     intro hCfg
     simp only [config, comp, explicit, Sat.appl_iff, Sat.cons_iff] at hCfg
     obtain ⟨γW, ⟨⟨eW, γ₀W⟩, ⟨⟨⟨aW, mW⟩, ⟨ha, hm⟩, heW⟩, hγ₀⟩, hγW⟩, hwCfg⟩ := hCfg
+    obtain ⟨bW, hbW⟩ := sat_isProtTerm_exists vp' vn' g b hb
     change eW = .explicit aW mW at heW
     change γW = .comp eW γ₀W at hγW
     subst heW hγW
-    simp only [action, send, agentLit, encryption, pk, config, comp, explicit,
+    simp only [action, send, encryption, pk, config, comp, explicit,
       Sat.appl_iff, Sat.cons_iff]
-    refine ⟨(.send aW b (.enc mW (.pk b)), .sent aW b mW (.comp (.explicit aW mW) γ₀W)),
-      ⟨⟨(aW, b, .enc mW (.pk b)), ⟨ha, rfl, ⟨(mW, .pk b), ⟨hm, ⟨b, rfl, rfl⟩⟩, rfl⟩⟩, rfl⟩,
+    refine ⟨(.send aW bW (.enc mW (.pk bW)), .sent aW bW mW (.comp (.explicit aW mW) γ₀W)),
+      ⟨⟨(aW, bW, .enc mW (.pk bW)), ⟨ha, hbW, ⟨(mW, .pk bW), ⟨hm, ⟨bW, hbW, rfl⟩⟩, rfl⟩⟩, rfl⟩,
        ⟨.comp (.explicit aW mW) γ₀W,
         ⟨(.explicit aW mW, γ₀W), ⟨⟨(aW, mW), ⟨ha, hm⟩, rfl⟩, hγ₀⟩, rfl⟩,
-        Or.inr ⟨aW, b, mW, rfl⟩⟩⟩,
-      Or.inl ⟨aW, b, mW, γ₀W, hwCfg, rfl, rfl⟩⟩
-  | oss2 a b m γ =>
+        Or.inr ⟨aW, bW, mW, rfl⟩⟩⟩,
+      Or.inl ⟨aW, bW, mW, γ₀W, hwCfg, rfl, rfl⟩⟩
+  | oss2 a b ha hb m hm γ =>
     rw [Sat.imp_iff]
     intro hCfg
-    simp only [config, comp, explicit, Sat.appl_iff, Sat.cons_iff] at hCfg
-    obtain ⟨γW, ⟨⟨eW, γ₀W⟩, ⟨⟨⟨aW, mW⟩, ⟨ha, hm⟩, heW⟩, hγ₀⟩, hγW⟩, hwCfg⟩ := hCfg
-    change eW = .explicit aW mW at heW
-    change γW = .comp eW γ₀W at hγW
-    subst heW hγW
-    simp only [action, recv, agentLit, believe, explicitKnowledge, Sat.appl_iff, Sat.cons_iff]
-    refine ⟨(.recv b mW, .received aW b mW),
-      ⟨⟨(b, mW), ⟨rfl, hm⟩, rfl⟩,
-       ⟨(b, .xWorld aW mW), ⟨rfl, ⟨(aW, mW), ⟨ha, hm⟩, rfl⟩⟩, Or.inr ⟨aW, mW, rfl, rfl⟩⟩⟩,
-      Or.inr ⟨aW, b, mW, γ₀W, hwCfg, rfl, rfl⟩⟩
+    simp only [config, Sat.appl_iff] at hCfg
+    obtain ⟨γW, hγW, hwCfg⟩ := hCfg
+    obtain ⟨aW, haW⟩ := sat_isProtTerm_exists vp' vn' g a ha
+    obtain ⟨bW, hbW⟩ := sat_isProtTerm_exists vp' vn' g b hb
+    obtain ⟨mW, hmW⟩ := sat_isProtTerm_exists vp' vn' g m hm
+    simp only [action, recv, believe, explicitKnowledge, Sat.appl_iff, Sat.cons_iff]
+    refine ⟨(.recv bW mW, .received bW mW),
+      ⟨⟨(bW, mW), ⟨hbW, hmW⟩, rfl⟩,
+       ⟨(bW, .xWorld aW mW), ⟨hbW, ⟨(aW, mW), ⟨haW, hmW⟩, rfl⟩⟩, Or.inr ⟨aW, mW, rfl, rfl⟩⟩⟩,
+      Or.inr ⟨bW, mW, γW, hwCfg, rfl, rfl⟩⟩
   | believeToKnow b a m =>
     rw [Sat.imp_iff]
     intro hBel
@@ -862,13 +922,15 @@ theorem protStandardFrame_mem_frClass (M : Model.{0, 0} protSymbols)
 
 /-- Semantic corollary: in every model based on `protStandardFrame`, the `OSS` security property
 is valid by Theorem 1 (`soundness`). -/
-theorem oss_correct_semantic (i : ProtForm .agent) (r : String) (n : ProtForm .msg)
-    (γ₀ : ProtForm .stNom) (M : Model.{0, 0} protSymbols) (hfr : M.fr = protStandardFrame) :
+theorem oss_correct_semantic (i r : ProtForm .agent) (n : ProtForm .msg) (γ₀ : ProtForm .stNom)
+    (hi : IsProtTerm i = true := by rfl) (hr : IsProtTerm r = true := by rfl)
+    (hn : IsProtTerm n = true := by rfl)
+    (M : Model.{0, 0} protSymbols) (hfr : M.fr = protStandardFrame) :
     ValidInModel M
       ((config (comp (explicit i n) γ₀)).imp
-        (action (send i (agentLit r) (encryption n (pk (agentLit r))))
-          (action (recv (agentLit r) n) (know (agentLit r) (explicitKnowledge i n))))) :=
-  soundness (oss_correct i r n γ₀) M (protStandardFrame_mem_frClass M hfr)
+        (action (send i r (encryption n (pk r)))
+          (action (recv r n) (know r (explicitKnowledge i n))))) :=
+  soundness (ossCorrect i r n γ₀ hi hr hn) M (protStandardFrame_mem_frClass M hfr)
 
 /-- Non-degeneracy witness for `protStandardFrame`: at the initial configuration world
 `cfg ((i ◁ n) ⊔ γ₀)`, the `OSS` antecedent holds and `K r (X i n)` does not yet hold before the
@@ -899,11 +961,85 @@ theorem protStandardFrame_nondegenerate (M : Model.{0, 0} protSymbols)
     simp only [know, Sat.appl_iff, Sat.cons_iff] at hK
     obtain ⟨⟨_, _⟩, _, hR⟩ := hK
     rcases hR with ⟨_, _, _, hEq, _⟩ | ⟨_, _, hEq, _⟩ <;> cases hEq
-  · have hVal := oss_correct_semantic (agentLit "i") "r" (msgLit "n") (stNomLit "γ₀")
-      ⟨protStandardFrame, vp, vn⟩ rfl g
+  · have hVal := oss_correct_semantic (agentLit "i") (agentLit "r") (msgLit "n") (stNomLit "γ₀")
+      rfl rfl rfl ⟨protStandardFrame, vp, vn⟩ rfl g
       (SemProtWorld.cfg (.comp (.explicit "i" (.atom "n")) (.atom "γ₀")))
     rw [Sat.imp_iff] at hVal
     exact hVal hCfg
+
+/-! ### Counterexamples for Unguarded Section 4.3 (`OSS`) Schemas -/
+
+/-- Counterexample showing why `ProtAxiom.oss1` requires `IsProtTerm b = true`: when `b` is
+unsatisfiable (`⊥`), the antecedent `⟪(a ◁ m) ⊔ γ⟫` holds on `protStandardFrame` while the
+consequent `[send a b (⦃m⦄pk(b))] B a (X b m)` fails. -/
+theorem oss1_unrestricted_unsound :
+    let a : ProtForm .agent := agentLit "i"
+    let b : ProtForm .agent := FormL.and (.prop "p") (.neg (.prop "p"))
+    let m : ProtForm .msg := msgLit "n"
+    let γ : ProtForm .stNom := stNomLit "γ₀"
+    ∃ M : Model.{0, 0} protSymbols, M.fr = protStandardFrame ∧
+      ¬ ValidInModel M
+        ((config (comp (explicit a m) γ)).imp
+          (action (send a b (encryption m (pk b))) (believe a (explicitKnowledge b m)))) := by
+  let M : Model.{0, 0} protSymbols :=
+    { fr := protStandardFrame
+      valProp := fun _ ↦ ∅
+      valNom := fun {s} _ ↦
+        match s with
+        | .agent => "i"
+        | .msg => .atom "n"
+        | .act => .recv "r" (.atom "n")
+        | .stNom => .atom "γ₀"
+        | .st => "s₀"
+        | .prot => .named "p₀" }
+  refine ⟨M, rfl, fun hVal ↦ ?_⟩
+  let g : Assignment protSymbols protStandardFrame := fun s _ ↦ (protStandardFrame.wNonempty s).some
+  let w₀ : SemProtWorld := .cfg (.comp (.explicit "i" (.atom "n")) (.atom "γ₀"))
+  have hAt := hVal g w₀
+  rw [Sat.imp_iff] at hAt
+  have hCfg : Sat M g
+      (config (comp (explicit (agentLit "i") (msgLit "n")) (stNomLit "γ₀"))) w₀ := by
+    simp only [config, comp, explicit, agentLit, msgLit, stNomLit, Sat.appl_iff, Sat.cons_iff]
+    exact ⟨.comp (.explicit "i" (.atom "n")) (.atom "γ₀"),
+      ⟨(.explicit "i" (.atom "n"), .atom "γ₀"), ⟨⟨("i", .atom "n"), ⟨rfl, rfl⟩, rfl⟩, rfl⟩, rfl⟩,
+      Or.inl rfl⟩
+  obtain ⟨⟨_, _⟩, ⟨⟨⟨_, bW, _⟩, ⟨_, hbW, _⟩, _⟩, _⟩, _⟩ := hAt hCfg
+  simp only [Sat.and_iff, Sat.prop_iff, Sat.neg_iff] at hbW
+  exact hbW.2 hbW.1
+
+/-- Counterexample showing why `ProtAxiom.oss2` requires `IsProtTerm` on `a`, `b`, `m`: when
+`a = ⊥`, the antecedent `⟪γ⟫` holds on `protStandardFrame` while `[recv b m] B b (X a m)`
+fails. -/
+theorem oss2_unrestricted_unsound :
+    let a : ProtForm .agent := FormL.and (.prop "p") (.neg (.prop "p"))
+    let b : ProtForm .agent := agentLit "r"
+    let m : ProtForm .msg := msgLit "n"
+    let γ : ProtForm .stNom := stNomLit "γ₀"
+    ∃ M : Model.{0, 0} protSymbols, M.fr = protStandardFrame ∧
+      ¬ ValidInModel M
+        ((config γ).imp (action (recv b m) (believe b (explicitKnowledge a m)))) := by
+  let M : Model.{0, 0} protSymbols :=
+    { fr := protStandardFrame
+      valProp := fun _ ↦ ∅
+      valNom := fun {s} _ ↦
+        match s with
+        | .agent => "i"
+        | .msg => .atom "n"
+        | .act => .recv "r" (.atom "n")
+        | .stNom => .atom "γ₀"
+        | .st => "s₀"
+        | .prot => .named "p₀" }
+  refine ⟨M, rfl, fun hVal ↦ ?_⟩
+  let g : Assignment protSymbols protStandardFrame := fun s _ ↦ (protStandardFrame.wNonempty s).some
+  let w₀ : SemProtWorld := .cfg (.atom "γ₀")
+  have hAt := hVal g w₀
+  rw [Sat.imp_iff] at hAt
+  have hCfg : Sat M g (config (stNomLit "γ₀")) w₀ := by
+    simp only [config, stNomLit, Sat.appl_iff]
+    exact ⟨.atom "γ₀", rfl, Or.inl rfl⟩
+  obtain ⟨⟨_, _⟩, ⟨_, ⟨⟨_, _⟩, ⟨_, ⟨⟨aW, _⟩, ⟨haW, _⟩, _⟩⟩, _⟩⟩, _⟩ := hAt hCfg
+  simp only [Sat.and_iff, Sat.prop_iff, Sat.neg_iff] at haW
+  exact haW.2 haW.1
 
 end Protocols
 

@@ -63,6 +63,7 @@ namespace Papers.arxiv_2607_02511
 /-- Open positive real convergence domain of the four-parameter Prabhakar series
 $E_{\alpha,\beta}^{\gamma,q}(z)$: $(0, \infty)$ when $q < 1 + \alpha$, and
 $(0, \alpha^\alpha / (1 + \alpha)^{1 + \alpha})$ at the critical boundary $q = 1 + \alpha$. -/
+@[nolint defsWithUnderscore]
 noncomputable def prabhakarDomain (α q : ℝ) : Set ℝ :=
   if q < 1 + α then Set.Ioi 0
   else if q = 1 + α then Set.Ioo 0 (α ^ α / (1 + α) ^ (1 + α))
@@ -114,6 +115,7 @@ private theorem exists_gt_mem_prabhakarDomain {α q b : ℝ} (hb : b ∈ prabhak
 /-- Four-parameter Prabhakar series coefficient
 $a_k = \frac{(\gamma)_{qk}}{k!\,\Gamma(\alpha k + \beta)}
      = \frac{\Gamma(\gamma + q k)}{\Gamma(\gamma)\,k!\,\Gamma(\alpha k + \beta)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def prabhakarFourCoeff (α β γ q : ℝ) (k : ℕ) : ℝ :=
   (Real.Gamma (γ + q * k) / Real.Gamma γ) / ((k.factorial : ℝ) * Real.Gamma (α * k + β))
 
@@ -131,6 +133,7 @@ theorem prabhakarFourCoeff_apply (α β γ q : ℝ) (k : ℕ) :
   prabhakarFourCoeff_def α β γ q k
 
 /-- Four-parameter Prabhakar function $E_{\alpha,\beta}^{\gamma,q}(z) = \sum_{k \ge 0} a_k z^k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def prabhakarFour (α β γ q z : ℝ) : ℝ :=
   ∑' k : ℕ, prabhakarFourCoeff α β γ q k * z ^ k
 

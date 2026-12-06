@@ -24,9 +24,8 @@ import Mathlib.Tactic.Ring
 
 Formalizes the fire-demand and crew-supply branching disjunctions, master node interval and
 equality constraints, pricing digraph arc filtering, maximum-variance branching (Lemma EC.3
-`\label{lem:cut feasible}` and Proposition `\label{prop:min_var}`), and dual-aware perturbed
-maximum-variance selection (`arXiv:2605.04510v1`, Section 5.3 and Appendix B.8 (EC.2.8)) under
-standard Lean axioms.
+and Proposition 4), and dual-aware perturbed maximum-variance selection (`arXiv:2605.04510v1`,
+Section 5.3 and Appendix B.8 (EC.2.8)) under standard Lean axioms.
 
 ## Main declarations
 
@@ -57,10 +56,8 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Section 5.3 (`\label{section:branching}`, Equations
-`\label{fire_demand_b_rule}`–`\label{crew_supply_b_rule}`, Proposition `\label{prop:min_var}`,
-and dual-aware variable selection) and Appendix B.8 (EC.2.8: Lemma EC.3 `\label{lem:cut feasible}`
-and Proof of Proposition `\label{prop:min_var}`) of `main.tex`
+Corresponds to Section 5.3 (Equations (11)–(12), Proposition 4, and dual-aware variable
+selection) and Appendix B.8 (EC.2.8: Lemma EC.3 and Proof of Proposition 4) of `main.tex`
 (`arXiv:2605.04510v1`).
 
 ## Formalization notes

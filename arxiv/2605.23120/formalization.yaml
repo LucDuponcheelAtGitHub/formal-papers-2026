@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.23120"
+  description: "Lean 4 formalization of \"The Closure of LCD-to-GI Reductions via Generalized Inner Products\" (arXiv:2605.23120)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Closure of LCD-to-GI Reductions via Generalized Inner Products"
+    authors:
+      - "Keita Ishizuka"
+    id: "https://arxiv.org/abs/2605.23120"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.23120"
+    source_category: "arxiv"
+    arxiv: "2605.23120"
+    arxiv_version: "v2"
+    submitted_date: "2026-10-19"
+    updated_date: "2026-10-20"
+    note: "source_tarball_sha256=086a7ba5ee0f7e98aeadb77e9eb15acf5d52fdcf0642d98a7816527163cfdd09"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.CO"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.Computability.babai_graphIso_quasiPolyTime
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

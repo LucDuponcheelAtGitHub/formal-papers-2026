@@ -47,7 +47,7 @@ finite minimal non-nilpotent split extension `G = N ⋊[φ] K` with `|N| = p ^ �
 
 ## Source correspondence
 
-* Theorem 4.7 (`\label{Normal_subgroups_of_a_group_whose_all_subgroups_are_nipotent}`) →
+* Theorem 4.7 (`On_the_normal_subgroups_of_a_split_extension.tex:484-495`) →
   `thm_normal_subgroups_minimal_non_nilpotent`,
   `normal_and_lt_top_of_minimal_non_nilpotent_cases`,
   `thm_normal_subgroups_minimal_non_nilpotent_of_nonabelian`,
@@ -58,7 +58,7 @@ finite minimal non-nilpotent split extension `G = N ⋊[φ] K` with `|N| = p ^ �
 
 ## Formalization notes
 
-* In Theorem 4.7 (`\label{Normal_subgroups_of_a_group_whose_all_subgroups_are_nipotent}`),
+* In Theorem 4.7 (`On_the_normal_subgroups_of_a_split_extension.tex:488-490`),
   branches `(i)` and `(iii)` write `Z(N)` where O. J. Schmidt's structure theorem gives
   `\Phi(N) = C_N(K)`. When `N` is non-abelian, `\Phi(N) = Z(N)`
   (`frattini_eq_center_of_not_isMulCommutative`), so the published statement holds verbatim
@@ -73,7 +73,7 @@ public section
 
 namespace Papers.arxiv_2606_08591
 
-open SemidirectProduct
+open PaperLib SemidirectProduct
 open scoped commutatorElement
 
 section Helpers

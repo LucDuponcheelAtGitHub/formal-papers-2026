@@ -17,11 +17,10 @@ import Mathlib.Analysis.Convex.Deriv
 /-!
 # Meijer-$G$ Stieltjes Representation, Positive Families, Bounds, and Kalmykov–Karp Corollaries
 
-Formalization of the second half of Subsection 3.2 (`\label{cor:stieltjes-meijer-relaxation}`,
-and `\label{prop:stieltjes-bounds}`) and the
-Meijer-$G$ / partial-sum specializations of Subsection 3.5 of
-`arXiv:2607.02511` in Lean with standard axioms (see `MeijerGCounterexamples.lean` for the
-companion explicit $q = 1$ Beta evaluation and left-bent Mellin–Barnes counterexamples).
+Formalization of the second half of Subsection 3.2 (Corollary 3.1, Remark 3.2, and Proposition 3.3)
+and the Meijer-$G$ / partial-sum specializations of Subsection 3.5 of `arXiv:2607.02511` in Lean
+with standard axioms (see `MeijerGCounterexamples.lean` for the companion explicit $q = 1$ Beta
+evaluation and left-bent Mellin–Barnes counterexamples).
 
 ## Main declarations
 
@@ -34,27 +33,29 @@ All declarations live in `Papers.arxiv_2607_02511`:
   `meijerG_generalized_quotient_sign_rule`:
   positive Stieltjes representing families (Remark 3.2) and repaired Corollary 3.1 sign rules
   under $0 < \sum_{i=1}^q (b_i - a_i)$ and all $\sigma \in \mathbb{R}$.
-* `strictConvexOn_rpow_one_add_mul`, `stieltjes_two_sided_bounds`, `karpSitnik_stieltjes_bounds`,
-  `meijerG_stieltjes_bounds`: two-sided Jensen and Edmundson–Madansky bounds (Assertion 3.3).
+* `strictConvexOn_rpow_one_add_mul`, `stieltjes_two_sided_bounds`, `karpSitnikStieltjes_bounds`,
+  `karpSitnik_stieltjes_bounds`, `meijerGStieltjes_bounds`, `meijerG_stieltjes_bounds`:
+  two-sided Jensen and Edmundson–Madansky bounds (Proposition 3.3) on $(-1, \infty)$ and
+  $(-1, 1)$.
 * `convexOn_log_shiftedHypergeomSeries_of_meijerGDensity`,
   `kalmykovKarp_turan_of_meijerGDensity`, `kalmykovKarp_turan_of_meijerGDensity_subvector`,
   `karpPrilepkina_rpow_sum_nonneg_of_partial_sums`:
   Subsection 3.5 balanced ($p = q$) and unbalanced ($p \ge q$) Meijer-$G$ Turán corollaries and
   the ordered partial-sum condition for Karp–Prilepkina positivity.
 
-## Source correspondence and errata
+## Source correspondence
 
-* Subsection 3.2, Corollary: omits parameter
-  balance $\sum_{i=1}^q (b_i - a_i) > 0$; see `meijerG_quotient_sign_rule`,
-  `meijerG_generalized_quotient_sign_rule`, and `MeijerGCounterexamples.lean`.
-* Subsection 3.2, Remark: `HasPositiveStieltjesFamily`,
+* Subsection 3.2, Corollary 3.1: omits parameter balance $\sum_{i=1}^q (b_i - a_i) > 0$; see
+  `meijerG_quotient_sign_rule`, `meijerG_generalized_quotient_sign_rule`, and
+  `MeijerGCounterexamples.lean`.
+* Subsection 3.2, Remark 3.2: `HasPositiveStieltjesFamily`,
   `hasPositiveStieltjesFamily_karpSitnik`, `hasPositiveStieltjesFamily_meijerG`,
   `stieltjes_family_quotient_sign_rule`, `stieltjes_family_generalized_quotient_sign_rule`.
-* Subsection 3.2, Assertion: asserts the two-sided bounds
-  without $\sum_{i=1}^q (b_i - a_i) > 0$ or density nonnegativity on $(0, 1)$; see
-  `stieltjes_two_sided_bounds`, `karpSitnik_stieltjes_bounds`, `meijerG_stieltjes_bounds`,
-  and `MeijerGCounterexamples.lean`.
-* Subsection 3.5, A shifted hypergeometric transform criterion:
+* Subsection 3.2, Proposition 3.3: asserts the two-sided bounds without
+  $\sum_{i=1}^q (b_i - a_i) > 0$ on the Meijer-$G$ branch; see `stieltjes_two_sided_bounds`,
+  `karpSitnikStieltjes_bounds`, `karpSitnik_stieltjes_bounds`, `meijerGStieltjes_bounds`,
+  `meijerG_stieltjes_bounds`, and `MeijerGCounterexamples.lean`.
+* Subsection 3.5, Proposition 3.7 and corollaries:
   `convexOn_log_shiftedHypergeomSeries_of_meijerGDensity`,
   `kalmykovKarp_turan_of_meijerGDensity`, `kalmykovKarp_turan_of_meijerGDensity_subvector`,
   `karpPrilepkina_rpow_sum_nonneg_of_partial_sums`.
@@ -184,10 +185,18 @@ private theorem setIntegral_Icc_eq_Ioo_of_compl {μ : Measure ℝ}
 
 /-- The Karp–Sitnik Stieltjes measure family on $[0, 1]$ induced by the $(q + 1)$-fold
 multiplicative Beta convolution density. -/
+@[nolint defsWithUnderscore]
 noncomputable def karpSitnikStieltjesMeasure (q : ℕ) (a b : Fin (q + 1) → ℝ) (δ : ℝ) :
     Measure ℝ :=
   (volume.restrict (Set.Ioo (0 : ℝ) 1)).withDensity
     (fun s ↦ ENNReal.ofReal (karpSitnikDensity q (fun k ↦ a k + δ) (fun k ↦ b k + δ) s))
+
+/-- Unfolding identity for `karpSitnikStieltjesMeasure`. -/
+theorem karpSitnikStieltjesMeasure_def (q : ℕ) (a b : Fin (q + 1) → ℝ) (δ : ℝ) :
+    karpSitnikStieltjesMeasure q a b δ =
+      (volume.restrict (Set.Ioo (0 : ℝ) 1)).withDensity
+        (fun s ↦ ENNReal.ofReal (karpSitnikDensity q (fun k ↦ a k + δ) (fun k ↦ b k + δ) s)) := by
+  unfold karpSitnikStieltjesMeasure; rfl
 
 /-- The Karp–Sitnik Beta-convolution measure family satisfies `HasPositiveStieltjesFamily`
 whenever $0 < a_k < b_k$ for all $k$ (Remark 3.2). -/
@@ -290,11 +299,21 @@ private theorem meijerG_shift_hyps {q : ℕ} {a b : Fin q → ℝ}
 
 /-- The Meijer-$G$ Stieltjes measure family on $[0, 1]$ normalized by
 $\Gamma(\mathbf{b} + \delta) / \Gamma(\mathbf{a} + \delta)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def meijerGStieltjesMeasure (q : ℕ) (a b : Fin q → ℝ) (δ : ℝ) : Measure ℝ :=
   (volume.restrict (Set.Ioo (0 : ℝ) 1)).withDensity
     (fun s ↦ ENNReal.ofReal
       (((∏ i : Fin q, Real.Gamma (b i + δ)) / (∏ i : Fin q, Real.Gamma (a i + δ))) *
         (meijerGDensity q (fun i ↦ a i + δ) (fun i ↦ b i + δ) s / s)))
+
+/-- Unfolding identity for `meijerGStieltjesMeasure`. -/
+theorem meijerGStieltjesMeasure_def (q : ℕ) (a b : Fin q → ℝ) (δ : ℝ) :
+    meijerGStieltjesMeasure q a b δ =
+      (volume.restrict (Set.Ioo (0 : ℝ) 1)).withDensity
+        (fun s ↦ ENNReal.ofReal
+          (((∏ i : Fin q, Real.Gamma (b i + δ)) / (∏ i : Fin q, Real.Gamma (a i + δ))) *
+            (meijerGDensity q (fun i ↦ a i + δ) (fun i ↦ b i + δ) s / s))) := by
+  unfold meijerGStieltjesMeasure; rfl
 
 /-- The Meijer-$G$ measure family satisfies `HasPositiveStieltjesFamily` whenever
 $a_i, b_i > 0$, $0 < \sum_i (b_i - a_i)$, and $\rho_{\mathbf{a},\mathbf{b}} \ge 0$ on $(0, 1)$
@@ -725,10 +744,9 @@ theorem meijerG_quotient_sign_rule {q : ℕ} {a b : Fin q → ℝ}
       integral_meijerGStieltjesMeasure_eq haδ hbδ hsumδ hnnδ σ t,
       integral_meijerGStieltjesMeasure_eq ha hb hsum hnn σ t]] at hrule
 
-/-- **Repaired Corollary 3.1 (`\label{cor:stieltjes-meijer-relaxation}`, hypergeometric
-form)**: under $a_i, b_i > 0$, $0 < \sum_{i=1}^q (b_i - a_i)$, and
-$\rho_{\mathbf{a},\mathbf{b}}(s) \ge 0$ on $(0, 1)$, for every real $\sigma \in \mathbb{R}$,
-$\delta > 0$, and $x \in (-1, 1)$,
+/-- **Repaired Corollary 3.1 (hypergeometric form)**: under $a_i, b_i > 0$,
+$0 < \sum_{i=1}^q (b_i - a_i)$, and $\rho_{\mathbf{a},\mathbf{b}}(s) \ge 0$ on $(0, 1)$, for every
+real $\sigma \in \mathbb{R}$, $\delta > 0$, and $x \in (-1, 1)$,
 $$-\mathrm{sgn}(\sigma)\,\partial_x
   \frac{{}_{q+1}F_q(\sigma, \mathbf{a} + \delta; \mathbf{b} + \delta; -x)}
        {{}_{q+1}F_q(\sigma, \mathbf{a}; \mathbf{b}; -x)} \ge 0.$$ -/
@@ -745,7 +763,7 @@ theorem meijerG_generalized_quotient_sign_rule {q : ℕ} {a b : Fin q → ℝ}
 
 end PositiveStieltjesFamilies
 
-/-! ### 2. Two-Sided Jensen and Edmundson–Madansky Bounds (Assertion 3.3) -/
+/-! ### 2. Two-Sided Jensen and Edmundson–Madansky Bounds (Proposition 3.3) -/
 
 section TwoSidedStieltjesBounds
 
@@ -778,7 +796,7 @@ theorem strictConvexOn_rpow_one_add_mul {σ x : ℝ} (hσ : 0 < σ) (hx : -1 < x
     ((continuousOn_const.add (continuousOn_const.mul continuousOn_id)).rpow_const
       fun s hs ↦ Or.inl (hpos s hs).ne')
 
-/-- **General Two-Sided Stieltjes Bounds (Assertion 3.3)**:
+/-- **General Two-Sided Stieltjes Bounds (Proposition 3.3)**:
 for any nondegenerate probability measure $\beta$ supported on $(0, 1)$ with mean
 $\mu_0 \in (0, 1)$, $\sigma > 0$, and nonzero $x > -1$,
 $$(1 + x \mu_0)^{-\sigma} < \int_0^1 (1 + x s)^{-\sigma}\,\beta(\mathrm{d}s) <
@@ -878,19 +896,18 @@ private theorem not_ae_eq_const_of_withDensity_pos_on_Ioo {w : ℝ → ℝ}
     exact measure_mono fun s hs ↦ ⟨Classical.byContradiction fun h ↦ hs.2 ⟨hs.1, h⟩, hs.1⟩
   exact hpos_lint.ne' hmeas_zero
 
-/-- **Two-sided Karp–Sitnik Stieltjes bounds (Assertion 3.3)**:
-for $0 < a_k < b_k$ ($k = 0, \dots, q$), $\mu_0 = \prod_{k=0}^q a_k / b_k$, $\sigma > 0$, and
-nonzero $x \in (-1, 1)$,
-$$(1 + x \mu_0)^{-\sigma} < {}_{q+2}F_{q+1}(\sigma, \mathbf{a}; \mathbf{b}; -x) <
-  (1 - \mu_0) + \mu_0 (1 + x)^{-\sigma}.$$ -/
-theorem karpSitnik_stieltjes_bounds {q : ℕ} {a b : Fin (q + 1) → ℝ}
+/-- **Two-sided Karp–Sitnik Stieltjes bounds (Proposition 3.3, Stieltjes transform on
+$(-1, \infty)$)**: for $0 < a_k < b_k$ ($k = 0, \dots, q$),
+$\mu_0 = \prod_{k=0}^q a_k / b_k$, $\sigma > 0$, and nonzero $x > -1$,
+$$(1 + x \mu_0)^{-\sigma} < \int_0^1 (1 + s x)^{-\sigma}\,\rho_q(\mathbf{a}; \mathbf{b}; s)\,
+  \mathrm{d}s < (1 - \mu_0) + \mu_0 (1 + x)^{-\sigma}.$$ -/
+theorem karpSitnikStieltjes_bounds {q : ℕ} {a b : Fin (q + 1) → ℝ}
     (hab : ∀ k : Fin (q + 1), 0 < a k ∧ a k < b k)
-    {σ : ℝ} (hσ : 0 < σ) {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ) 1) (hx0 : x ≠ 0) :
+    {σ : ℝ} (hσ : 0 < σ) {x : ℝ} (hx : -1 < x) (hx0 : x ≠ 0) :
     let μ₀ : ℝ := ∏ k : Fin (q + 1), a k / b k
-    (1 + x * μ₀) ^ (-σ) < Hypergeometric.generalized (Fin.cons σ a) b (-x) ∧
-      Hypergeometric.generalized (Fin.cons σ a) b (-x) < (1 - μ₀) + μ₀ * (1 + x) ^ (-σ) := by
+    (1 + x * μ₀) ^ (-σ) < karpSitnikStieltjes q σ a b x ∧
+      karpSitnikStieltjes q σ a b x < (1 - μ₀) + μ₀ * (1 + x) ^ (-σ) := by
   intro μ₀; let β := karpSitnikStieltjesMeasure q a b 0
-  have hfam := hasPositiveStieltjesFamily_karpSitnik hab
   have hβ_eq : β = (volume.restrict (Ioo (0 : ℝ) 1)).withDensity
       (fun s ↦ ENNReal.ofReal (karpSitnikDensity q a b s)) := by
     simp only [β, karpSitnikStieltjesMeasure, add_zero]
@@ -915,27 +932,44 @@ theorem karpSitnik_stieltjes_bounds {q : ℕ} {a b : Fin (q + 1) → ℝ}
     hβ_eq ▸ not_ae_eq_const_of_withDensity_pos_on_Ioo
       (integrableOn_karpSitnikDensity_of_pos hab).aestronglyMeasurable
       zero_lt_one Subset.rfl (fun s hs ↦ karpSitnikDensity_pos hab hs) μ₀
-  have hbnds := stieltjes_two_sided_bounds hβ_compl hmean hndeg hσ hx.1 hx0
-  have hint_eq := hfam.integral_eq_generalized 0 le_rfl σ x hx
-  rw [setIntegral_Icc_eq_Ioo_of_compl hβ_compl] at hint_eq
-  simp only [add_zero] at hint_eq; rwa [hint_eq] at hbnds
+  have hbnds := stieltjes_two_sided_bounds hβ_compl hmean hndeg hσ hx hx0
+  have hint_eq : ∫ s in Ioo (0 : ℝ) 1, (1 + x * s) ^ (-σ) ∂β = karpSitnikStieltjes q σ a b x := by
+    rw [hβ_eq, setIntegral_withDensity_ofReal_eq measurableSet_Ioo
+      (integrableOn_karpSitnikDensity_of_pos hab).aestronglyMeasurable
+      (fun s hs ↦ karpSitnikDensity_nonneg hab hs), karpSitnikStieltjes_apply]
+    exact setIntegral_congr_fun measurableSet_Ioo fun s _ ↦ by simp only [mul_comm x s]
+  rwa [hint_eq] at hbnds
 
-/-- **Two-sided Meijer-$G$ Stieltjes bounds (repaired Assertion 3.3)**: for $a_i, b_i > 0$ with
-$0 < \sum_{i=1}^q (b_i - a_i)$,
-$\rho_{\mathbf{a},\mathbf{b}}(s) \ge 0$ on $(0, 1)$, $\mu_0 = \prod_{i=1}^q a_i / b_i$,
-$\sigma > 0$, and nonzero $x \in (-1, 1)$,
-$$(1 + x \mu_0)^{-\sigma} < {}_{q+1}F_q(\sigma, \mathbf{a}; \mathbf{b}; -x) <
+/-- **Two-sided Karp–Sitnik Stieltjes bounds (Proposition 3.3, power series on $(-1, 1)$)**:
+for $0 < a_k < b_k$ ($k = 0, \dots, q$), $\mu_0 = \prod_{k=0}^q a_k / b_k$, $\sigma > 0$, and
+nonzero $x \in (-1, 1)$,
+$$(1 + x \mu_0)^{-\sigma} < {}_{q+2}F_{q+1}(\sigma, \mathbf{a}; \mathbf{b}; -x) <
   (1 - \mu_0) + \mu_0 (1 + x)^{-\sigma}.$$ -/
-theorem meijerG_stieltjes_bounds {q : ℕ} {a b : Fin q → ℝ}
+theorem karpSitnik_stieltjes_bounds {q : ℕ} {a b : Fin (q + 1) → ℝ}
+    (hab : ∀ k : Fin (q + 1), 0 < a k ∧ a k < b k)
+    {σ : ℝ} (hσ : 0 < σ) {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ) 1) (hx0 : x ≠ 0) :
+    let μ₀ : ℝ := ∏ k : Fin (q + 1), a k / b k
+    (1 + x * μ₀) ^ (-σ) < Hypergeometric.generalized (Fin.cons σ a) b (-x) ∧
+      Hypergeometric.generalized (Fin.cons σ a) b (-x) < (1 - μ₀) + μ₀ * (1 + x) ^ (-σ) := by
+  simpa only [karpSitnikStieltjes_eq_generalized σ hab (abs_lt.mpr hx)] using
+    karpSitnikStieltjes_bounds hab hσ hx.1 hx0
+
+/-- **Two-sided Meijer-$G$ Stieltjes bounds (repaired Proposition 3.3, Stieltjes transform on
+$(-1, \infty)$)**: for $a_i, b_i > 0$ with $0 < \sum_{i=1}^q (b_i - a_i)$,
+$\rho_{\mathbf{a},\mathbf{b}}(s) \ge 0$ on $(0, 1)$, $\mu_0 = \prod_{i=1}^q a_i / b_i$,
+$\sigma > 0$, and nonzero $x > -1$,
+$$(1 + x \mu_0)^{-\sigma} < \frac{\Gamma(\mathbf{b})}{\Gamma(\mathbf{a})}
+  \int_0^1 (1 + x s)^{-\sigma}\,\rho_{\mathbf{a},\mathbf{b}}(s)\,\frac{\mathrm{d}s}{s} <
+  (1 - \mu_0) + \mu_0 (1 + x)^{-\sigma}.$$ -/
+theorem meijerGStieltjes_bounds {q : ℕ} {a b : Fin q → ℝ}
     (ha : ∀ i : Fin q, 0 < a i) (hb : ∀ i : Fin q, 0 < b i)
     (hsum : 0 < ∑ i : Fin q, (b i - a i))
     (hnn : ∀ s ∈ Set.Ioo (0 : ℝ) 1, 0 ≤ meijerGDensity q a b s)
-    {σ : ℝ} (hσ : 0 < σ) {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ) 1) (hx0 : x ≠ 0) :
+    {σ : ℝ} (hσ : 0 < σ) {x : ℝ} (hx : -1 < x) (hx0 : x ≠ 0) :
     let μ₀ : ℝ := ∏ i : Fin q, a i / b i
-    (1 + x * μ₀) ^ (-σ) < Hypergeometric.generalized (Fin.cons σ a) b (-x) ∧
-      Hypergeometric.generalized (Fin.cons σ a) b (-x) < (1 - μ₀) + μ₀ * (1 + x) ^ (-σ) := by
+    (1 + x * μ₀) ^ (-σ) < meijerGStieltjes q σ a b x ∧
+      meijerGStieltjes q σ a b x < (1 - μ₀) + μ₀ * (1 + x) ^ (-σ) := by
   intro μ₀; let β := meijerGStieltjesMeasure q a b 0
-  have hfam := hasPositiveStieltjesFamily_meijerG ha hb hsum hnn
   obtain ⟨hw₀_nn, hint_w₀, hval_w₀, hmean_w₀⟩ := meijerG_norm_density_props ha hb hsum hnn
   let w₀ : ℝ → ℝ := fun s ↦
     ((∏ i : Fin q, Real.Gamma (b i)) / (∏ i : Fin q, Real.Gamma (a i))) *
@@ -972,10 +1006,29 @@ theorem meijerG_stieltjes_bounds {q : ℕ} {a b : Fin q → ℝ}
         rw [Real.dist_eq, abs_lt]
         exact ⟨by linarith [min_le_left (ε / 2) (min (s₀ / 2) ((1 - s₀) / 2)), hs.1],
           by linarith [min_le_left (ε / 2) (min (s₀ / 2) ((1 - s₀) / 2)), hs.2]⟩)))) μ₀
-  have hbnds := stieltjes_two_sided_bounds hβ_compl hmean hndeg hσ hx.1 hx0
-  have hint_eq := hfam.integral_eq_generalized 0 le_rfl σ x hx
-  rw [setIntegral_Icc_eq_Ioo_of_compl hβ_compl] at hint_eq
-  simp only [add_zero] at hint_eq; rwa [hint_eq] at hbnds
+  have hbnds := stieltjes_two_sided_bounds hβ_compl hmean hndeg hσ hx hx0
+  have hint_eq : ∫ s in Ioo (0 : ℝ) 1, (1 + x * s) ^ (-σ) ∂β = meijerGStieltjes q σ a b x := by
+    rw [hβ_eq, setIntegral_withDensity_ofReal_eq measurableSet_Ioo
+      hint_w₀.aestronglyMeasurable hw₀_nn, meijerGStieltjes_apply, ← integral_const_mul]
+    exact setIntegral_congr_fun measurableSet_Ioo fun s _ ↦ by ring
+  rwa [hint_eq] at hbnds
+
+/-- **Two-sided Meijer-$G$ Stieltjes bounds (repaired Proposition 3.3, power series on
+$(-1, 1)$)**: for $a_i, b_i > 0$ with $0 < \sum_{i=1}^q (b_i - a_i)$,
+$\rho_{\mathbf{a},\mathbf{b}}(s) \ge 0$ on $(0, 1)$, $\mu_0 = \prod_{i=1}^q a_i / b_i$,
+$\sigma > 0$, and nonzero $x \in (-1, 1)$,
+$$(1 + x \mu_0)^{-\sigma} < {}_{q+1}F_q(\sigma, \mathbf{a}; \mathbf{b}; -x) <
+  (1 - \mu_0) + \mu_0 (1 + x)^{-\sigma}.$$ -/
+theorem meijerG_stieltjes_bounds {q : ℕ} {a b : Fin q → ℝ}
+    (ha : ∀ i : Fin q, 0 < a i) (hb : ∀ i : Fin q, 0 < b i)
+    (hsum : 0 < ∑ i : Fin q, (b i - a i))
+    (hnn : ∀ s ∈ Set.Ioo (0 : ℝ) 1, 0 ≤ meijerGDensity q a b s)
+    {σ : ℝ} (hσ : 0 < σ) {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ) 1) (hx0 : x ≠ 0) :
+    let μ₀ : ℝ := ∏ i : Fin q, a i / b i
+    (1 + x * μ₀) ^ (-σ) < Hypergeometric.generalized (Fin.cons σ a) b (-x) ∧
+      Hypergeometric.generalized (Fin.cons σ a) b (-x) < (1 - μ₀) + μ₀ * (1 + x) ^ (-σ) := by
+  simpa only [meijerGStieltjes_eq_generalized σ ha hb hsum hnn (abs_lt.mpr hx)] using
+    meijerGStieltjes_bounds ha hb hsum hnn hσ hx.1 hx0
 
 end TwoSidedStieltjesBounds
 
@@ -983,8 +1036,8 @@ end TwoSidedStieltjesBounds
 
 section KalmykovKarpCorollaries
 
-/-- Balanced ($p = q$) log-convexity specialization of Assertion 3.7 (`\label{sec:kk-conj}`,
-line 1055) via the Meijer-$G$ Mellin density $\rho_{\mathbf{a}, \mathbf{b}} \ge 0$ on $(0, 1)$. -/
+/-- Balanced ($p = q$) log-convexity specialization of Proposition 3.7 (Subsection 3.5) via the
+Meijer-$G$ Mellin density $\rho_{\mathbf{a}, \mathbf{b}} \ge 0$ on $(0, 1)$. -/
 theorem convexOn_log_shiftedHypergeomSeries_of_meijerGDensity {q : ℕ} {a b : Fin q → ℝ}
     (ha : ∀ i : Fin q, 0 < a i) (hb : ∀ j : Fin q, 0 < b j)
     (hsum : 0 < ∑ i : Fin q, (b i - a i))
@@ -1003,8 +1056,8 @@ theorem convexOn_log_shiftedHypergeomSeries_of_meijerGDensity {q : ℕ} {a b : F
     (fun _ hμ ↦ shiftedHypergeomSeries_pos (fun i ↦ add_pos (ha i) hμ)
       (fun j ↦ add_pos (hb j) hμ) hx (Or.inr (Or.inl le_rfl)))
 
-/-- Balanced ($p = q$) Kalmykov–Karp Turán inequality corollary (`\label{sec:kk-conj}`,
-line 1055) from the Meijer-$G$ Mellin representation. -/
+/-- Balanced ($p = q$) Kalmykov–Karp Turán inequality corollary (Subsection 3.5) from the
+Meijer-$G$ Mellin representation. -/
 theorem kalmykovKarp_turan_of_meijerGDensity {q : ℕ} {a b : Fin q → ℝ}
     (ha : ∀ i : Fin q, 0 < a i) (hb : ∀ j : Fin q, 0 < b j)
     (hsum : 0 < ∑ i : Fin q, (b i - a i))
@@ -1017,10 +1070,10 @@ theorem kalmykovKarp_turan_of_meijerGDensity {q : ℕ} {a b : Fin q → ℝ}
       (fun j ↦ add_pos (hb j) hr) hx (Or.inr (Or.inl le_rfl)))
     hμ hα hβ
 
-/-- Unbalanced ($p \ge q$) Kalmykov–Karp Turán inequality corollary (`\label{sec:kk-conj}`,
-line 1057): if a $q$-subvector $\mathbf{a}' = \mathbf{a} \circ e$ satisfies
-$0 < \sum_j (b_j - a'_j)$ and $\rho_{\mathbf{a}', \mathbf{b}} \ge 0$ on $(0, 1)$, then
-$\Delta_f(\mu; \alpha, \beta; x) \le 0$ for all $x \ge 0$ in the convergence domain. -/
+/-- Unbalanced ($p \ge q$) Kalmykov–Karp Turán inequality corollary (Subsection 3.5): if a
+$q$-subvector $\mathbf{a}' = \mathbf{a} \circ e$ satisfies $0 < \sum_j (b_j - a'_j)$ and
+$\rho_{\mathbf{a}', \mathbf{b}} \ge 0$ on $(0, 1)$, then $\Delta_f(\mu; \alpha, \beta; x) \le 0$
+for all $x \ge 0$ in the convergence domain. -/
 theorem kalmykovKarp_turan_of_meijerGDensity_subvector {p q : ℕ} {a : Fin p → ℝ} {b : Fin q → ℝ}
     (ha : ∀ i : Fin p, 0 < a i) (hb : ∀ j : Fin q, 0 < b j) (e : Fin q ↪ Fin p)
     (hsum : 0 < ∑ j : Fin q, (b j - a (e j)))
@@ -1039,9 +1092,9 @@ theorem kalmykovKarp_turan_of_meijerGDensity_subvector {p q : ℕ} {a : Fin p �
     (fun μ' hμ' ↦ by rw [shiftedGammaRatio_apply]; exact hg₀_rep hμ')
     hx0 hx hμ hα hβ
 
-/-- Karp–Prilepkina ordered partial-sum positivity condition (`\label{sec:kk-conj}`, line 1055):
-if $\mathbf{b}$ is nondecreasing and $\sum_{i \le k} a_i \le \sum_{i \le k} b_i$ for all
-$k < q$, then $\sum_{i=0}^{q-1} (t^{a_i} - t^{b_i}) \ge 0$ for every $t \in (0, 1)$. -/
+/-- Karp–Prilepkina ordered partial-sum positivity condition (Subsection 3.5): if $\mathbf{b}$ is
+nondecreasing and $\sum_{i \le k} a_i \le \sum_{i \le k} b_i$ for all $k < q$, then
+$\sum_{i=0}^{q-1} (t^{a_i} - t^{b_i}) \ge 0$ for every $t \in (0, 1)$. -/
 theorem karpPrilepkina_rpow_sum_nonneg_of_partial_sums {q : ℕ} {a b : Fin q → ℝ}
     (hb : Monotone b)
     (hpart : ∀ k : Fin q, ∑ i ∈ Finset.Iic k, a i ≤ ∑ i ∈ Finset.Iic k, b i)

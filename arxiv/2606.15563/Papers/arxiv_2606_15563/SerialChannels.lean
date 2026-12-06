@@ -19,7 +19,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Serial Channel Composition, Data Processing Inequality, and BSC Cascades
 
 Formalizes the serial discrete memoryless channel composition operator and Data Processing
-Inequality used for the multi-stage delegation cascade analysis of `arXiv:2606.15563v1` (Section 2,
+Inequality used for the multi-stage delegation cascade analysis of `arXiv:2606.15563v1` (Section 1,
 Theorem 1):
 
 - **Serial channel composition**: `channelComp`, associativity `channelComp_assoc`, and unit laws

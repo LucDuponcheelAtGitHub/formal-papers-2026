@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wai-Keong Mok, Tobias Haug, Wen Wei Ho,
    John Preskill, "Nature is stingy: Universality of Scrooge ensembles in quantum many-body
-   systems", arXiv:2601.00266 (v1), https://arxiv.org/abs/2601.00266, DOI:
+   systems", arXiv:2601.00266 (v3), https://arxiv.org/abs/2601.00266, DOI:
    https://doi.org/10.1103/tb52-jxmx. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,14 +13,13 @@ module
 
 public import PaperLib.InformationTheory.UnitaryDesign.HaarSphereMoment
 public import PaperLib.InformationTheory.UnitaryDesign.HaarTwirl
-public import Mathlib.Probability.Distributions.Uniform
 public import Papers.arxiv_2601_00266.Defs
-public import Papers.arxiv_2601_00266.MomentApprox
 public import Papers.arxiv_2601_00266.ScrambledOverlap
 public import Papers.arxiv_2601_00266.ScrambledUnitaryDesign
-public import Papers.arxiv_2601_00266.ScroogeMomentProperties
 
+import Papers.arxiv_2601_00266.MomentApprox
 import Papers.arxiv_2601_00266.ScroogeApprox
+import Papers.arxiv_2601_00266.ScroogeMomentProperties
 import TauCeti.Analysis.Matrix.L2OpNorm
 import TauCeti.RepresentationTheory.Compact.Averaging
 import TauCeti.Topology.Algebra.UnitaryGroup
@@ -29,7 +28,7 @@ import TauCeti.Topology.Instances.Matrix
 /-!
 # Proxy Hilbert–Schmidt Error Bounds under Haar and `2k`-Design Scrambling
 
-Formalization of `arXiv:2601.00266v1` (`main_v7.tex`, App. E Eqs. (2186)–(2238)): proxy
+Formalization of `arXiv:2601.00266v3` (`main_v8.tex`, App. E l.2228–2286): proxy
 Hilbert–Schmidt variance bounds comparing the uniform-weight unnormalized projected `k`-th moment
 under Haar or relative-error unitary `2k`-design scrambling on subsystem `B` against the
 unnormalized Scrooge `k`-th moment `unnormalizedScroogeMoment σA k`.
@@ -39,18 +38,17 @@ unnormalized Scrooge `k`-th moment `unnormalizedScroogeMoment σA k`.
   `factorial_mul_symSubspaceDim_le_two_mul_pow_of_low`, `one_add_choose_ratio_le_two`: shared
   combinatorial, effective-dimension, and relative-error nonnegativity helpers.
 * `scrambled_haar_proxy_hsNorm_sq_le`: Haar-scrambled proxy Hilbert–Schmidt variance bound
-  (`App. E Eqs. (2218)–(2234)`).
+  (`App. E l.2261–2280`).
 * `scrambled_2kdesign_proxy_hsNorm_sq_le`: transfer to any relative-error unitary `2k`-design
-  (`App. E Eqs. (2186)–(2214), (2238)`).
+  (`App. E l.2228–2260, l.2284`).
 
 ## Source correspondence
-`main_v7.tex` (`arXiv:2601.00266v1`): App. E Eqs. (2186)–(2238).
+`main_v8.tex` (`arXiv:2601.00266v3`): App. E l.2228–2286.
 
 ## Formalization Notes
-See `README.md#formalization-notes` regarding Eq. (2202) of `main_v7.tex`: transferring from
-exact Haar to a relative-error unitary `2k`-design via `projens_relerrorgens_bound_of_unit`
-contributes the additive `2 * ε` variance term alongside `O(k! ‖σA‖_2^{2k} ε)` because
-`1 ≤ |dB|^{2k - 2} E_U[(∑_z p_z^k)^2]`.
+Transferring from exact Haar to a relative-error unitary `2k`-design via
+`projens_relerrorgens_bound_of_unit` and `main_v8.tex:2245` contributes the `2 * ε` variance
+term alongside `O(k! ‖σA‖_2^{2k} ε)`, matching the `O(D_{A,k} ε)` bound in `main_v8.tex:2204`.
 -/
 
 public section
@@ -389,8 +387,8 @@ private lemma integral_haar_scrambled_hsNorm_sq_proxy_ub {dA dB : Type*}
       _ = Koff := mul_div_cancel₀ Koff (pow_ne_zero 2 hDB_pos.ne')
   linarith
 
-/-- **Haar-scrambled proxy Hilbert–Schmidt variance bound (`arXiv:2601.00266v1`, App. E
-Eqs. (2218)–(2234)).** Under `|dA| ≤ |dB|`, `4 \binom{2k}{2} ≤ |dB|`,
+/-- **Haar-scrambled proxy Hilbert–Schmidt variance bound (`arXiv:2601.00266v3`, App. E
+l.2261–2280).** Under `|dA| ≤ |dB|`, `4 \binom{2k}{2} ≤ |dB|`,
 `2 \binom{2k}{2} ‖σ_A‖_2 ≤ 1`, and `2 \binom{k}{2} (‖σ_A‖_4^2 / ‖σ_A‖_2^2) ≤ 1`, the Haar average
 of `‖\tilde{ρ}_{\mathcal{E}}^{(k)} - \tilde{ρ}_{\mathrm{Scrooge}}^{(k)}(σ_A)‖_2^2` is bounded by
 `2 k! ‖σ_A‖_2^{2k} k^2 D_{A,\mathrm{eff}}⁻¹ + 18 (k!)^2 k^2 / |dB|`. -/
@@ -550,8 +548,8 @@ theorem scrambled_haar_proxy_hsNorm_sq_le {dA dB : Type*}
     _ = 2 * (k.factorial : ℝ) * hsNorm σA ^ (2 * k) * (k : ℝ) ^ 2 * (effDim4 σA)⁻¹ +
           18 * (k.factorial : ℝ) ^ 2 * (k : ℝ) ^ 2 / DB := by ring
 
-/-- **Relative `2k`-design proxy Hilbert–Schmidt bound (`arXiv:2601.00266v1`, App. E
-Eqs. (2186)–(2214) & (2238)).** Transfers `scrambled_haar_proxy_hsNorm_sq_le` to any probability
+/-- **Relative `2k`-design proxy Hilbert–Schmidt bound (`arXiv:2601.00266v3`, App. E
+l.2228–2260 & l.2284).** Transfers `scrambled_haar_proxy_hsNorm_sq_le` to any probability
 measure `μ` and measurable `U : Ω → Matrix.unitaryGroup dB ℂ` forming a relative-error unitary
 `2k`-design with error `ε`. -/
 theorem scrambled_2kdesign_proxy_hsNorm_sq_le {Ω dA dB : Type*}

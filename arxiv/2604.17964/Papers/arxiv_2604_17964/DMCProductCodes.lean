@@ -39,14 +39,16 @@ achievability (Section 4.C, Observation 1) from Molina and Guillén i Fàbregas
   `Papers.arxiv_2604_17964.pmf_pi_chebyshev_le`.
 - `Papers.arxiv_2604_17964.gmiRate_le_mismatchCapacity`,
   `Papers.arxiv_2604_17964.gmiCapacity_le_mismatchCapacity`,
+  `Papers.arxiv_2604_17964.IsBlockIIDAchievableRate`,
   `Papers.arxiv_2604_17964.isStochAchievableRate_of_iid_o_n`.
 
 ## Source correspondence
 
 In `TIT_vsub.tex`:
-- `\label{Th:CM_DMCadd}` (`\eqref{CMadd:ach1}`): `gmiRate_le_mismatchCapacity`,
+- Theorem 4 (Eq. (93)): `gmiRate_le_mismatchCapacity`,
   `gmiCapacity_le_mismatchCapacity`.
-- Section 4.C Observation 1 (`k_n = o(n)` i.i.d. scaling): `isStochAchievableRate_of_iid_o_n`.
+- Section 4.C Observation 1 (`k_n = o(n)` i.i.d. scaling): `IsBlockIIDAchievableRate`,
+  `isStochAchievableRate_of_iid_o_n`.
 
 ## Formalization Notes
 
@@ -72,11 +74,13 @@ private lemma div_mul_add_mod_eq (k n : ℕ) : (n / k) * k + n % k = n := by
   rw [mul_comm]; exact Nat.div_add_mod n k
 
 /-- Index bijection `((Fin (n / k) × Fin k) ⊕ Fin (n % k)) ≃ Fin n`. -/
+@[nolint defsWithUnderscore]
 def blockPadIdxEquiv (k n : ℕ) : (Fin (n / k) × Fin k) ⊕ Fin (n % k) ≃ Fin n :=
   ((finProdFinEquiv.sumCongr (Equiv.refl _)).trans finSumFinEquiv).trans
     (finCongr (div_mul_add_mod_eq k n))
 
 /-- Vector bijection `((Fin (n / k) → Fin k → α) × (Fin (n % k) → α)) ≃ (Fin n → α)`. -/
+@[nolint defsWithUnderscore]
 def blockPadEquiv (k n : ℕ) (α : Type*) :
     ((Fin (n / k) → Fin k → α) × (Fin (n % k) → α)) ≃ (Fin n → α) where
   toFun uv t := Sum.elim (fun ij ↦ uv.1 ij.1 ij.2) uv.2 ((blockPadIdxEquiv k n).symm t)
@@ -132,6 +136,7 @@ theorem prodMetric_blockPadEquiv (k n : ℕ) (q : StochasticMetric X Y)
 
 /-- `n`-letter input PMF obtained by distributing `P_blk` on `n / k` blocks of length `k` and
 fixing the remaining `n % k` coordinates deterministically to `x₀`. -/
+@[nolint defsWithUnderscore]
 def padBlockPMF (k n : ℕ) (x₀ : X) (P_blk : PMF (Fin (n / k) → Fin k → X)) :
     PMF (Fin n → X) :=
   (P_blk.prod (PMF.pure (fun _ : Fin (n % k) ↦ x₀))).map (blockPadEquiv k n X)
@@ -964,18 +969,61 @@ theorem gmiCapacity_le_mismatchCapacity [Fintype X] [Fintype Y] [Nonempty X] [No
   obtain ⟨⟨s, hs⟩, hs_lt⟩ := exists_lt_of_lt_ciSup hP
   exact (EReal.coe_le_coe_iff.mpr hs_lt.le).trans (gmiRate_le_mismatchCapacity W q hq_pos hk P_k hs)
 
+/-- Rate `R ≥ 0` is achievable via `k_n`-block i.i.d. random coding over `Q n`: there exist a
+padding symbol `x₀`, codebook sizes `M n > 0` with `R ≤ liminf (1/n) log M n`, and codes `C n`
+whose codewords lie in the support of the block-i.i.d. input distribution
+`P_seq n = padBlockPMF (k n) n x₀ (PMF.pi fun _ : Fin (n / k n) ↦ Q n)`, such that both the
+ensemble-average error probability under `(P_seq n)^{⊗ M_n}` and `stochErrorProb (C n)` tend
+to `0`. -/
+@[nolint defsWithUnderscore]
+def IsBlockIIDAchievableRate {X Y : Type*} (W : DiscreteChannel X Y) (q : StochasticMetric X Y)
+    (k : ℕ → ℕ) (Q : ∀ n : ℕ, PMF (Fin (k n) → X)) (R : ℝ) : Prop :=
+  0 ≤ R ∧ ∃ (x₀ : X) (M : ℕ → ℕ) (hM : ∀ n, 0 < M n) (C : ∀ n, StochasticCode X n (M n)),
+    let P_seq : InputDistSeq X := fun n ↦
+      padBlockPMF (k n) n x₀ (PMF.pi fun _ : Fin (n / k n) ↦ Q n)
+    (R : EReal) ≤ Filter.liminf (fun n ↦ (codeRate n (M n) : EReal)) atTop ∧
+    Tendsto (fun n ↦ ensembleStochErrorProb (hM n) (P_seq n)
+      (dmcExtend n W) (prodMetric n q)) atTop (𝓝 0) ∧
+    (∀ᶠ n in atTop, ∀ m : Fin (M n), (C n).encoder m ∈ (P_seq n).support) ∧
+    Tendsto (fun n ↦ stochErrorProb (dmcExtend n W) (prodMetric n q)
+      (hM n) (C n).encoder) atTop (𝓝 0)
+
+/-- Definitional unfolding of `IsBlockIIDAchievableRate`. -/
+theorem isBlockIIDAchievableRate_def {X Y : Type*} (W : DiscreteChannel X Y)
+    (q : StochasticMetric X Y) (k : ℕ → ℕ) (Q : ∀ n : ℕ, PMF (Fin (k n) → X)) (R : ℝ) :
+    IsBlockIIDAchievableRate W q k Q R =
+      (0 ≤ R ∧ ∃ (x₀ : X) (M : ℕ → ℕ) (hM : ∀ n, 0 < M n)
+        (C : ∀ n, StochasticCode X n (M n)),
+        let P_seq : InputDistSeq X := fun n ↦
+          padBlockPMF (k n) n x₀ (PMF.pi fun _ : Fin (n / k n) ↦ Q n)
+        (R : EReal) ≤ Filter.liminf (fun n ↦ (codeRate n (M n) : EReal)) atTop ∧
+        Tendsto (fun n ↦ ensembleStochErrorProb (hM n) (P_seq n)
+          (dmcExtend n W) (prodMetric n q)) atTop (𝓝 0) ∧
+        (∀ᶠ n in atTop, ∀ m : Fin (M n), (C n).encoder m ∈ (P_seq n).support) ∧
+        Tendsto (fun n ↦ stochErrorProb (dmcExtend n W) (prodMetric n q)
+          (hM n) (C n).encoder) atTop (𝓝 0)) := by rfl
+
+/-- Any rate achievable via `k_n`-block i.i.d. random coding is stochastically achievable. -/
+theorem IsBlockIIDAchievableRate.isStochAchievableRate {X Y : Type*} {W : DiscreteChannel X Y}
+    {q : StochasticMetric X Y} {k : ℕ → ℕ} {Q : ∀ n : ℕ, PMF (Fin (k n) → X)} {R : ℝ}
+    (h : IsBlockIIDAchievableRate W q k Q R) :
+    IsStochAchievableRate (fun n ↦ dmcExtend n W) (fun n ↦ prodMetric n q) R := by
+  rw [isStochAchievableRate_def]
+  rcases h with ⟨hR, _, M, hM, C, hR_lim, _, _, herr⟩
+  exact ⟨hR, M, hM, C, hR_lim, herr⟩
+
 /-- **Section 4.C Observation 1 (`k_n = o(n)` i.i.d. scaling)**: for any blocklength sequence
 `k : ℕ → ℕ` with `∀ n, 1 ≤ k n` and `k n / n → 0` and any input distributions
 `Q n : PMF (Fin (k n) → X)`, every rate
 `0 ≤ R < liminf_{n → ∞} expectedMismatchRate W q (k n) (Q n)`
-is stochastically achievable via `o(n)` block-padded i.i.d. codes. -/
+is achievable via `o(n)` block-padded i.i.d. random coding over `Q n`. -/
 theorem isStochAchievableRate_of_iid_o_n [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
     (W : DiscreteChannel X Y) (q : StochasticMetric X Y)
     (hq_pos : ∀ x y, W x y ≠ 0 → 0 < q x y) (k : ℕ → ℕ) (hk : ∀ n, 1 ≤ k n)
     (hk_o : Tendsto (fun n : ℕ ↦ (k n : ℝ) / (n : ℝ)) atTop (𝓝 0))
     (Q : ∀ n : ℕ, PMF (Fin (k n) → X)) {R : ℝ} (hR : 0 ≤ R)
     (hR_lt : R < Filter.liminf (fun n ↦ expectedMismatchRate W q (k n) (Q n)) atTop) :
-    IsStochAchievableRate (fun n ↦ dmcExtend n W) (fun n ↦ prodMetric n q) R := by
+    IsBlockIIDAchievableRate W q k Q R := by
   classical
   let x₀ : X := Classical.arbitrary X
   let q_max : ℝ≥0 := Finset.univ.sup fun p : X × Y ↦ q p.1 p.2
@@ -1075,165 +1123,161 @@ theorem isStochAchievableRate_of_iid_o_n [Fintype X] [Fintype Y] [Nonempty X] [N
   let qseq : MetricSeq X Y := fun n ↦ prodMetric n q
   set γ : ℝ := (r₁ - R) / 2
   have hγ : 0 < γ := half_pos (sub_pos.mpr hRr1)
-  have hC_ex : ∀ n ≥ 1, ∃ C_n : StochasticCode X n (M n),
-      stochErrorProb (Wseq n) (qseq n) (hM n) C_n.encoder ≤
+  have hC_ex : ∀ n ≥ 1,
+      ensembleStochErrorProb (hM n) (P_seq n) (Wseq n) (qseq n) ≤
         probLe (channelJointPMF (P_seq n) (Wseq n)) (normMismatchDensity qseq P_seq n)
-          (codeRate n (M n) + γ) + Real.exp (-(n : ℝ) * γ) :=
-    fun n hn ↦ exists_code_pe_achiev hn (hM n) P_seq Wseq qseq hγ
+          (codeRate n (M n) + γ) + Real.exp (-(n : ℝ) * γ) ∧
+      ∃ C_n : StochasticCode X n (M n),
+        (∀ m : Fin (M n), C_n.encoder m ∈ (P_seq n).support) ∧
+        stochErrorProb (Wseq n) (qseq n) (hM n) C_n.encoder ≤
+          probLe (channelJointPMF (P_seq n) (Wseq n)) (normMismatchDensity qseq P_seq n)
+            (codeRate n (M n) + γ) + Real.exp (-(n : ℝ) * γ) :=
+    fun n hn ↦ exists_code_pe_achiev_ensemble hn (hM n) P_seq Wseq qseq hγ
   let C_seq : ∀ n, StochasticCode X n (M n)
     | 0 => ⟨fun _ i ↦ False.elim (Nat.not_lt_zero _ (by omega : i.1 < 0))⟩
-    | n + 1 => (hC_ex (n + 1) (Nat.succ_pos n)).choose
-  rw [isStochAchievableRate_def]
-  refine ⟨hR, M, hM, C_seq, ?_, ?_⟩
-  · refine Filter.le_liminf_of_le ⟨⊤, fun _ _ ↦ le_top⟩ ((eventually_ge_atTop 1).mono fun n hn ↦ ?_)
-    rw [EReal.coe_le_coe_iff, codeRate_def]
-    have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-    have hlog := Real.log_le_log (Real.exp_pos _) (Nat.le_ceil (Real.exp ((n : ℝ) * R)))
-    rw [Real.log_exp] at hlog
-    rw [le_inv_mul_iff₀ hn_pos]; linarith
-  · have hm_tendsto : Tendsto (fun n : ℕ ↦ ((n / k n : ℕ) : ℝ)) atTop atTop := by
-      have hdiv_atTop : Tendsto (fun n : ℕ ↦ (n : ℝ) / (k n : ℝ)) atTop atTop := by
-        have hpos : ∀ᶠ n in atTop, 0 < (k n : ℝ) / (n : ℝ) :=
-          (eventually_ge_atTop 1).mono fun n hn ↦
-            div_pos (Nat.cast_pos.mpr (hk n)) (Nat.cast_pos.mpr hn)
-        have h0plus : Tendsto (fun n : ℕ ↦ (k n : ℝ) / (n : ℝ)) atTop (𝓝[>] 0) :=
-          tendsto_nhdsWithin_iff.mpr ⟨hk_o, hpos⟩
-        exact (tendsto_inv_nhdsGT_zero.comp h0plus).congr fun n ↦ by simp [inv_div]
-      rw [tendsto_atTop_atTop] at hdiv_atTop ⊢
-      intro B
-      obtain ⟨N, hN⟩ := hdiv_atTop (B + 1)
-      refine ⟨N, fun n hn ↦ ?_⟩
-      have hdiv_lt : (n : ℝ) < ((n / k n : ℕ) + 1 : ℝ) * (k n : ℝ) := by
-        have h1 : n < (n / k n + 1) * k n := by
-          have := Nat.div_add_mod n (k n)
-          have := Nat.mod_lt n (hk n)
-          nlinarith
-        exact_mod_cast h1
-      have hk_pos : (0 : ℝ) < k n := Nat.cast_pos.mpr (hk n)
-      have h2 := (div_lt_iff₀ hk_pos).mpr hdiv_lt
-      linarith [hN n hn]
-    have hrat_tendsto :
-        Tendsto (fun n : ℕ ↦ ((n / k n * k n : ℕ) : ℝ) / (n : ℝ)) atTop (𝓝 1) := by
-      have h1 : ∀ᶠ n : ℕ in atTop, 1 - (k n : ℝ) / (n : ℝ) ≤
-          ((n / k n * k n : ℕ) : ℝ) / (n : ℝ) ∧ ((n / k n * k n : ℕ) : ℝ) / (n : ℝ) ≤ 1 :=
-        (eventually_ge_atTop 1).mono fun n hn ↦ by
-          have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-          have hle1 : ((n / k n * k n : ℕ) : ℝ) ≤ n := by
-            exact_mod_cast div_mul_le_self (k n) n
-          have hge1 : (n : ℝ) - k n ≤ ((n / k n * k n : ℕ) : ℝ) := by
-            have hnat : (n : ℝ) ≤ ((n / k n * k n : ℕ) : ℝ) + k n := by
-              exact_mod_cast self_le_div_mul_add (k n) n (hk n)
-            linarith
-          refine ⟨(le_div_iff₀ hn_pos).mpr ?_, (div_le_one hn_pos).mpr hle1⟩
-          calc (1 - (k n : ℝ) / (n : ℝ)) * (n : ℝ) = (n : ℝ) - k n := by field_simp [hn_pos.ne']
-            _ ≤ ((n / k n * k n : ℕ) : ℝ) := hge1
-      have hlim : Tendsto (fun n : ℕ ↦ 1 - (k n : ℝ) / (n : ℝ)) atTop (𝓝 1) := by
-        simpa using tendsto_const_nhds.sub hk_o
-      exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hlim tendsto_const_nhds
-        (h1.mono fun _ h ↦ h.1) (h1.mono fun _ h ↦ h.2)
-    have hev_rate : ∀ᶠ n : ℕ in atTop, codeRate n (M n) + γ ≤ r₁ := by
-      have ht : Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ * Real.log 2) atTop (𝓝 0) := by
-        simpa using (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop).mul_const (Real.log 2)
-      refine ((eventually_ge_atTop 1).and (ht.eventually (Iic_mem_nhds hγ))).mono
-        fun n ⟨hn, hlog⟩ ↦ ?_
-      have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-      have hceil : (M n : ℝ) ≤ 2 * Real.exp ((n : ℝ) * R) := by
-        have hp := Real.exp_pos ((n : ℝ) * R)
-        linarith [Nat.ceil_lt_add_one hp.le, Real.one_le_exp (mul_nonneg (Nat.cast_nonneg n) hR)]
-      have hl := Real.log_le_log (Nat.cast_pos.mpr (hM n)) hceil
-      rw [Real.log_mul (by norm_num) (Real.exp_pos _).ne', Real.log_exp] at hl
-      have hcr : codeRate n (M n) ≤ R + (n : ℝ)⁻¹ * Real.log 2 := by
-        rw [codeRate_def]
-        refine (mul_le_mul_of_nonneg_left hl (inv_nonneg.mpr hn_pos.le)).trans_eq ?_
-        rw [mul_add, ← mul_assoc, inv_mul_cancel₀ hn_pos.ne', one_mul, add_comm]
-      dsimp [γ] at hlog ⊢; linarith
-    have hev_m : ∀ᶠ n : ℕ in atTop, 1 ≤ n / k n :=
-      (hm_tendsto.eventually (eventually_ge_atTop (1 : ℝ))).mono fun n hn ↦ by
-        exact_mod_cast hn
-    have hev_rat : ∀ᶠ n : ℕ in atTop,
-        ((n / k n * k n : ℕ) : ℝ) / (n : ℝ) ∈ Set.Icc (1 / 2 : ℝ) 1 ∧
-          |(((n / k n * k n : ℕ) : ℝ) / (n : ℝ) - 1) * r₂| ≤ (r₂ - r₁) / 2 := by
-      have h1 : ∀ᶠ n : ℕ in atTop, (1 / 2 : ℝ) < ((n / k n * k n : ℕ) : ℝ) / (n : ℝ) :=
-        hrat_tendsto.eventually (Ioi_mem_nhds (by norm_num))
-      have h2 : ∀ᶠ n : ℕ in atTop, ((n / k n * k n : ℕ) : ℝ) / (n : ℝ) ≤ 1 :=
-        (eventually_ge_atTop 1).mono fun n hn ↦ (div_le_one (Nat.cast_pos.mpr hn)).mpr
-          (by exact_mod_cast div_mul_le_self (k n) n)
-      have h3 : ∀ᶠ n : ℕ in atTop,
-          |(((n / k n * k n : ℕ) : ℝ) / (n : ℝ) - 1) * r₂| ≤ (r₂ - r₁) / 2 := by
-        have hzero : |((1 : ℝ) - 1) * r₂| = 0 := by simp
-        have ht0 : Tendsto (fun n : ℕ ↦
-            |(((n / k n * k n : ℕ) : ℝ) / (n : ℝ) - 1) * r₂|) atTop (𝓝 0) :=
-          hzero ▸ ((hrat_tendsto.sub (tendsto_const_nhds (x := (1 : ℝ)))).mul_const r₂).abs
-        exact ht0.eventually (Iic_mem_nhds (half_pos (sub_pos.mpr hr12)))
-      exact (h1.and h2).and h3 |>.mono fun n ⟨⟨ha, hb⟩, hc⟩ ↦ ⟨⟨ha.le, hb⟩, hc⟩
-    have hev_mu : ∀ᶠ n : ℕ in atTop, r₃ ≤ μ_n n :=
-      (Filter.eventually_lt_of_lt_liminf hr3L hbdd_ge).mono fun _ h ↦ h.le
-    have hpe_bound : ∀ᶠ n : ℕ in atTop,
-        stochErrorProb (Wseq n) (qseq n) (hM n) (C_seq n).encoder ≤
-          C / (((n / k n : ℕ) : ℝ) * (r₃ - r₂) ^ 2) + Real.exp (-(n : ℝ) * γ) := by
-      refine ((eventually_ge_atTop 1).and (hev_rate.and (hev_m.and (hev_rat.and hev_mu)))).mono ?_
-      rintro n ⟨hn, hrate, hm, ⟨hrat, hclose⟩, hmu⟩
-      rcases n with _ | n'
-      · exact absurd hn (by decide)
-      · set m := (n' + 1) / k (n' + 1)
-        have hpe := (hC_ex (n' + 1) (Nat.succ_pos n')).choose_spec
-        change stochErrorProb (Wseq (n' + 1)) (qseq (n' + 1)) (hM (n' + 1))
-            (C_seq (n' + 1)).encoder ≤ _ at hpe
-        have hprob_mono := probLe_mono (μ := channelJointPMF (P_seq (n' + 1)) (Wseq (n' + 1)))
-          (f := normMismatchDensity qseq P_seq (n' + 1)) hrate
-        have hpad := probLe_padBlockPMF (k (n' + 1)) (n' + 1) x₀
-          (PMF.pi fun _ : Fin m ↦ Q (n' + 1)) W q hq_pos 1 r₁
-        have hpad_eq : probLe (channelJointPMF (P_seq (n' + 1)) (Wseq (n' + 1)))
-              (normMismatchDensity qseq P_seq (n' + 1)) r₁ =
-            probLe (channelJointPMF (padBlockPMF (k (n' + 1)) (n' + 1) x₀
-                (PMF.pi fun _ : Fin m ↦ Q (n' + 1))) (dmcExtend (n' + 1) W))
-              (fun z ↦ (((n' + 1 : ℕ) : ℝ)⁻¹ : EReal) *
-                tiltedMismatchInfoDensity (padBlockPMF (k (n' + 1)) (n' + 1) x₀
-                  (PMF.pi fun _ : Fin m ↦ Q (n' + 1))) (prodMetric (n' + 1) q) 1 z.1 z.2)
-              r₁ := by
-          congr 1; funext z
-          rw [normMismatchDensity_def]; simp only [qseq, P_seq, tiltedMismatchInfoDensity_one]
-          rfl
-        have hsub : ∀ z_blk : (Fin m → Fin (k (n' + 1)) → X) × (Fin m → Fin (k (n' + 1)) → Y),
-            PMF.pi (fun _ : Fin m ↦ Q (n' + 1)) z_blk.1 *
-              dmcExtend m (dmcExtend (k (n' + 1)) W) z_blk.1 z_blk.2 ≠ 0 →
-            (((n' + 1 : ℕ) : ℝ)⁻¹ : EReal) *
-              tiltedMismatchInfoDensity (PMF.pi fun _ : Fin m ↦ Q (n' + 1))
-                (prodMetric m (prodMetric (k (n' + 1)) q)) 1 z_blk.1 z_blk.2 ≤ (r₁ : EReal) →
-            (m : ℝ)⁻¹ * ∑ i : Fin m, f_n (n' + 1) (z_blk.1 i, z_blk.2 i) ≤
-              μ_n (n' + 1) - (r₃ - r₂) := by
-          intro z_blk hnz hle
-          rw [tiltedMismatchInfoDensity_pi (Q (n' + 1)) W q hq_pos zero_lt_one m hnz,
-            ereal_coe_mul_add_le_coe_iff (n' + 1)] at hle
-          have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr hm
-          have hn_pos : (0 : ℝ) < (n' + 1 : ℕ) := Nat.cast_pos.mpr (Nat.succ_pos n')
-          have hk_pos : (0 : ℝ) < k (n' + 1) := Nat.cast_pos.mpr (hk (n' + 1))
-          have hscale : ((n' + 1 : ℕ) : ℝ)⁻¹ * ∑ i : Fin m,
-                gmiIntegrand (Q (n' + 1)) (dmcExtend (k (n' + 1)) W)
-                  (prodMetric (k (n' + 1)) q) 1 (z_blk.1 i) (z_blk.2 i) =
-              (((m * k (n' + 1) : ℕ) : ℝ) / ((n' + 1 : ℕ) : ℝ)) *
-                ((m : ℝ)⁻¹ * ∑ i : Fin m, f_n (n' + 1) (z_blk.1 i, z_blk.2 i)) := by
-            dsimp only [f_n]; simp_rw [← Finset.mul_sum]; push_cast
-            field_simp [hn_pos.ne', hm_pos.ne', hk_pos.ne']
-          rw [hscale] at hle
-          set ρ := ((m * k (n' + 1) : ℕ) : ℝ) / ((n' + 1 : ℕ) : ℝ)
-          set A := (m : ℝ)⁻¹ * ∑ i : Fin m, f_n (n' + 1) (z_blk.1 i, z_blk.2 i)
-          have h12 : (1 / 2 : ℝ) ≤ ρ := hrat.1
-          have hle1 : -((r₂ - r₁) / 2) ≤ (ρ - 1) * r₂ := (abs_le.mp hclose).1
-          have hprod_le : ρ * (A - r₂) ≤ -((r₂ - r₁) / 2) := by
-            calc ρ * (A - r₂) = ρ * A - r₂ - (ρ - 1) * r₂ := by ring
-              _ ≤ r₁ - r₂ - -((r₂ - r₁) / 2) := by linarith
-              _ = -((r₂ - r₁) / 2) := by ring
-          have hA_le : A ≤ r₂ :=
-            le_of_sub_nonpos (nonpos_of_mul_nonpos_right
-              (hprod_le.trans (by linarith)) (by linarith))
+    | n + 1 => (hC_ex (n + 1) (Nat.succ_pos n)).2.choose
+  have hm_tendsto : Tendsto (fun n : ℕ ↦ ((n / k n : ℕ) : ℝ)) atTop atTop := by
+    have hdiv_atTop : Tendsto (fun n : ℕ ↦ (n : ℝ) / (k n : ℝ)) atTop atTop := by
+      have hpos : ∀ᶠ n in atTop, 0 < (k n : ℝ) / (n : ℝ) :=
+        (eventually_ge_atTop 1).mono fun n hn ↦
+          div_pos (Nat.cast_pos.mpr (hk n)) (Nat.cast_pos.mpr hn)
+      have h0plus : Tendsto (fun n : ℕ ↦ (k n : ℝ) / (n : ℝ)) atTop (𝓝[>] 0) :=
+        tendsto_nhdsWithin_iff.mpr ⟨hk_o, hpos⟩
+      exact (tendsto_inv_nhdsGT_zero.comp h0plus).congr fun n ↦ by simp [inv_div]
+    rw [tendsto_atTop_atTop] at hdiv_atTop ⊢
+    intro B
+    obtain ⟨N, hN⟩ := hdiv_atTop (B + 1)
+    refine ⟨N, fun n hn ↦ ?_⟩
+    have hdiv_lt : (n : ℝ) < ((n / k n : ℕ) + 1 : ℝ) * (k n : ℝ) := by
+      have h1 : n < (n / k n + 1) * k n := by
+        have := Nat.div_add_mod n (k n)
+        have := Nat.mod_lt n (hk n)
+        nlinarith
+      exact_mod_cast h1
+    have hk_pos : (0 : ℝ) < k n := Nat.cast_pos.mpr (hk n)
+    have h2 := (div_lt_iff₀ hk_pos).mpr hdiv_lt
+    linarith [hN n hn]
+  have hrat_tendsto :
+      Tendsto (fun n : ℕ ↦ ((n / k n * k n : ℕ) : ℝ) / (n : ℝ)) atTop (𝓝 1) := by
+    have h1 : ∀ᶠ n : ℕ in atTop, 1 - (k n : ℝ) / (n : ℝ) ≤
+        ((n / k n * k n : ℕ) : ℝ) / (n : ℝ) ∧ ((n / k n * k n : ℕ) : ℝ) / (n : ℝ) ≤ 1 :=
+      (eventually_ge_atTop 1).mono fun n hn ↦ by
+        have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+        have hle1 : ((n / k n * k n : ℕ) : ℝ) ≤ n := by
+          exact_mod_cast div_mul_le_self (k n) n
+        have hge1 : (n : ℝ) - k n ≤ ((n / k n * k n : ℕ) : ℝ) := by
+          have hnat : (n : ℝ) ≤ ((n / k n * k n : ℕ) : ℝ) + k n := by
+            exact_mod_cast self_le_div_mul_add (k n) n (hk n)
           linarith
-        have hcheb := pmf_pi_chebyshev_le (channelJointPMF (Q (n' + 1)) (dmcExtend (k (n' + 1)) W))
-          (f_n (n' + 1)) (hsecond (n' + 1)) hm (sub_pos.mpr hr23)
-        rw [hmean (n' + 1)] at hcheb
-        have hpi := probLe_channelJointPMF_pi_of_subset (Q (n' + 1)) W q 1 m (n' + 1) hsub
-        linarith [hpe, hprob_mono, hpad_eq, hpad, hpi, hcheb]
-    refine squeeze_zero' (Eventually.of_forall fun n ↦ stochErrorProb_nonneg _ _ _ _) hpe_bound ?_
+        refine ⟨(le_div_iff₀ hn_pos).mpr ?_, (div_le_one hn_pos).mpr hle1⟩
+        calc (1 - (k n : ℝ) / (n : ℝ)) * (n : ℝ) = (n : ℝ) - k n := by field_simp [hn_pos.ne']
+          _ ≤ ((n / k n * k n : ℕ) : ℝ) := hge1
+    have hlim : Tendsto (fun n : ℕ ↦ 1 - (k n : ℝ) / (n : ℝ)) atTop (𝓝 1) := by
+      simpa using tendsto_const_nhds.sub hk_o
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hlim tendsto_const_nhds
+      (h1.mono fun _ h ↦ h.1) (h1.mono fun _ h ↦ h.2)
+  have hev_rate : ∀ᶠ n : ℕ in atTop, codeRate n (M n) + γ ≤ r₁ := by
+    have ht : Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ * Real.log 2) atTop (𝓝 0) := by
+      simpa using (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop).mul_const (Real.log 2)
+    refine ((eventually_ge_atTop 1).and (ht.eventually (Iic_mem_nhds hγ))).mono
+      fun n ⟨hn, hlog⟩ ↦ ?_
+    have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+    have hceil : (M n : ℝ) ≤ 2 * Real.exp ((n : ℝ) * R) := by
+      have hp := Real.exp_pos ((n : ℝ) * R)
+      linarith [Nat.ceil_lt_add_one hp.le, Real.one_le_exp (mul_nonneg (Nat.cast_nonneg n) hR)]
+    have hl := Real.log_le_log (Nat.cast_pos.mpr (hM n)) hceil
+    rw [Real.log_mul (by norm_num) (Real.exp_pos _).ne', Real.log_exp] at hl
+    have hcr : codeRate n (M n) ≤ R + (n : ℝ)⁻¹ * Real.log 2 := by
+      rw [codeRate_def]
+      refine (mul_le_mul_of_nonneg_left hl (inv_nonneg.mpr hn_pos.le)).trans_eq ?_
+      rw [mul_add, ← mul_assoc, inv_mul_cancel₀ hn_pos.ne', one_mul, add_comm]
+    dsimp [γ] at hlog ⊢; linarith
+  have hev_m : ∀ᶠ n : ℕ in atTop, 1 ≤ n / k n :=
+    (hm_tendsto.eventually (eventually_ge_atTop (1 : ℝ))).mono fun n hn ↦ by
+      exact_mod_cast hn
+  have hev_rat : ∀ᶠ n : ℕ in atTop,
+      ((n / k n * k n : ℕ) : ℝ) / (n : ℝ) ∈ Set.Icc (1 / 2 : ℝ) 1 ∧
+        |(((n / k n * k n : ℕ) : ℝ) / (n : ℝ) - 1) * r₂| ≤ (r₂ - r₁) / 2 := by
+    have h1 : ∀ᶠ n : ℕ in atTop, (1 / 2 : ℝ) < ((n / k n * k n : ℕ) : ℝ) / (n : ℝ) :=
+      hrat_tendsto.eventually (Ioi_mem_nhds (by norm_num))
+    have h2 : ∀ᶠ n : ℕ in atTop, ((n / k n * k n : ℕ) : ℝ) / (n : ℝ) ≤ 1 :=
+      (eventually_ge_atTop 1).mono fun n hn ↦ (div_le_one (Nat.cast_pos.mpr hn)).mpr
+        (by exact_mod_cast div_mul_le_self (k n) n)
+    have h3 : ∀ᶠ n : ℕ in atTop,
+        |(((n / k n * k n : ℕ) : ℝ) / (n : ℝ) - 1) * r₂| ≤ (r₂ - r₁) / 2 := by
+      have hzero : |((1 : ℝ) - 1) * r₂| = 0 := by simp
+      have ht0 : Tendsto (fun n : ℕ ↦
+          |(((n / k n * k n : ℕ) : ℝ) / (n : ℝ) - 1) * r₂|) atTop (𝓝 0) :=
+        hzero ▸ ((hrat_tendsto.sub (tendsto_const_nhds (x := (1 : ℝ)))).mul_const r₂).abs
+      exact ht0.eventually (Iic_mem_nhds (half_pos (sub_pos.mpr hr12)))
+    exact (h1.and h2).and h3 |>.mono fun n ⟨⟨ha, hb⟩, hc⟩ ↦ ⟨⟨ha.le, hb⟩, hc⟩
+  have hev_mu : ∀ᶠ n : ℕ in atTop, r₃ ≤ μ_n n :=
+    (Filter.eventually_lt_of_lt_liminf hr3L hbdd_ge).mono fun _ h ↦ h.le
+  have hfein_bound : ∀ᶠ n : ℕ in atTop,
+      probLe (channelJointPMF (P_seq n) (Wseq n)) (normMismatchDensity qseq P_seq n)
+          (codeRate n (M n) + γ) + Real.exp (-(n : ℝ) * γ) ≤
+        C / (((n / k n : ℕ) : ℝ) * (r₃ - r₂) ^ 2) + Real.exp (-(n : ℝ) * γ) := by
+    refine ((eventually_ge_atTop 1).and (hev_rate.and (hev_m.and (hev_rat.and hev_mu)))).mono ?_
+    rintro n ⟨hn, hrate, hm, ⟨hrat, hclose⟩, hmu⟩
+    rcases n with _ | n'
+    · exact absurd hn (by decide)
+    · set m := (n' + 1) / k (n' + 1)
+      have hprob_mono := probLe_mono (μ := channelJointPMF (P_seq (n' + 1)) (Wseq (n' + 1)))
+        (f := normMismatchDensity qseq P_seq (n' + 1)) hrate
+      have hpad := probLe_padBlockPMF (k (n' + 1)) (n' + 1) x₀
+        (PMF.pi fun _ : Fin m ↦ Q (n' + 1)) W q hq_pos 1 r₁
+      have hpad_eq : probLe (channelJointPMF (P_seq (n' + 1)) (Wseq (n' + 1)))
+            (normMismatchDensity qseq P_seq (n' + 1)) r₁ =
+          probLe (channelJointPMF (padBlockPMF (k (n' + 1)) (n' + 1) x₀
+              (PMF.pi fun _ : Fin m ↦ Q (n' + 1))) (dmcExtend (n' + 1) W))
+            (fun z ↦ (((n' + 1 : ℕ) : ℝ)⁻¹ : EReal) *
+              tiltedMismatchInfoDensity (padBlockPMF (k (n' + 1)) (n' + 1) x₀
+                (PMF.pi fun _ : Fin m ↦ Q (n' + 1))) (prodMetric (n' + 1) q) 1 z.1 z.2)
+            r₁ := by
+        congr 1; funext z
+        rw [normMismatchDensity_def]; simp only [qseq, P_seq, tiltedMismatchInfoDensity_one]
+        rfl
+      have hsub : ∀ z_blk : (Fin m → Fin (k (n' + 1)) → X) × (Fin m → Fin (k (n' + 1)) → Y),
+          PMF.pi (fun _ : Fin m ↦ Q (n' + 1)) z_blk.1 *
+            dmcExtend m (dmcExtend (k (n' + 1)) W) z_blk.1 z_blk.2 ≠ 0 →
+          (((n' + 1 : ℕ) : ℝ)⁻¹ : EReal) *
+            tiltedMismatchInfoDensity (PMF.pi fun _ : Fin m ↦ Q (n' + 1))
+              (prodMetric m (prodMetric (k (n' + 1)) q)) 1 z_blk.1 z_blk.2 ≤ (r₁ : EReal) →
+          (m : ℝ)⁻¹ * ∑ i : Fin m, f_n (n' + 1) (z_blk.1 i, z_blk.2 i) ≤
+            μ_n (n' + 1) - (r₃ - r₂) := by
+        intro z_blk hnz hle
+        rw [tiltedMismatchInfoDensity_pi (Q (n' + 1)) W q hq_pos zero_lt_one m hnz,
+          ereal_coe_mul_add_le_coe_iff (n' + 1)] at hle
+        have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr hm
+        have hn_pos : (0 : ℝ) < (n' + 1 : ℕ) := Nat.cast_pos.mpr (Nat.succ_pos n')
+        have hk_pos : (0 : ℝ) < k (n' + 1) := Nat.cast_pos.mpr (hk (n' + 1))
+        have hscale : ((n' + 1 : ℕ) : ℝ)⁻¹ * ∑ i : Fin m,
+              gmiIntegrand (Q (n' + 1)) (dmcExtend (k (n' + 1)) W)
+                (prodMetric (k (n' + 1)) q) 1 (z_blk.1 i) (z_blk.2 i) =
+            (((m * k (n' + 1) : ℕ) : ℝ) / ((n' + 1 : ℕ) : ℝ)) *
+              ((m : ℝ)⁻¹ * ∑ i : Fin m, f_n (n' + 1) (z_blk.1 i, z_blk.2 i)) := by
+          dsimp only [f_n]; simp_rw [← Finset.mul_sum]; push_cast
+          field_simp [hn_pos.ne', hm_pos.ne', hk_pos.ne']
+        rw [hscale] at hle
+        set ρ := ((m * k (n' + 1) : ℕ) : ℝ) / ((n' + 1 : ℕ) : ℝ)
+        set A := (m : ℝ)⁻¹ * ∑ i : Fin m, f_n (n' + 1) (z_blk.1 i, z_blk.2 i)
+        have h12 : (1 / 2 : ℝ) ≤ ρ := hrat.1
+        have hle1 : -((r₂ - r₁) / 2) ≤ (ρ - 1) * r₂ := (abs_le.mp hclose).1
+        have hprod_le : ρ * (A - r₂) ≤ -((r₂ - r₁) / 2) := by
+          calc ρ * (A - r₂) = ρ * A - r₂ - (ρ - 1) * r₂ := by ring
+            _ ≤ r₁ - r₂ - -((r₂ - r₁) / 2) := by linarith
+            _ = -((r₂ - r₁) / 2) := by ring
+        have hA_le : A ≤ r₂ :=
+          le_of_sub_nonpos (nonpos_of_mul_nonpos_right
+            (hprod_le.trans (by linarith)) (by linarith))
+        linarith
+      have hcheb := pmf_pi_chebyshev_le (channelJointPMF (Q (n' + 1)) (dmcExtend (k (n' + 1)) W))
+        (f_n (n' + 1)) (hsecond (n' + 1)) hm (sub_pos.mpr hr23)
+      rw [hmean (n' + 1)] at hcheb
+      have hpi := probLe_channelJointPMF_pi_of_subset (Q (n' + 1)) W q 1 m (n' + 1) hsub
+      linarith [hprob_mono, hpad_eq, hpad, hpi, hcheb]
+  have ht_rhs : Tendsto (fun n : ℕ ↦
+      C / (((n / k n : ℕ) : ℝ) * (r₃ - r₂) ^ 2) + Real.exp (-(n : ℝ) * γ)) atTop (𝓝 0) := by
     have ht1 : Tendsto (fun n : ℕ ↦ C / (((n / k n : ℕ) : ℝ) * (r₃ - r₂) ^ 2)) atTop (𝓝 0) := by
       have hden : Tendsto (fun n : ℕ ↦ ((n / k n : ℕ) : ℝ) * (r₃ - r₂) ^ 2) atTop atTop :=
         hm_tendsto.atTop_mul_const (sq_pos_of_pos (sub_pos.mpr hr23))
@@ -1242,6 +1286,31 @@ theorem isStochAchievableRate_of_iid_o_n [Fintype X] [Fintype Y] [Nonempty X] [N
       Real.tendsto_exp_atBot.comp (Filter.Tendsto.atBot_mul_const hγ
         (tendsto_neg_atTop_atBot.comp tendsto_natCast_atTop_atTop))
     simpa using ht1.add ht2
+  rw [isBlockIIDAchievableRate_def]
+  refine ⟨hR, x₀, M, hM, C_seq, ?_, ?_, ?_, ?_⟩
+  · refine Filter.le_liminf_of_le ⟨⊤, fun _ _ ↦ le_top⟩ ((eventually_ge_atTop 1).mono fun n hn ↦ ?_)
+    rw [EReal.coe_le_coe_iff, codeRate_def]
+    have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+    have hlog := Real.log_le_log (Real.exp_pos _) (Nat.le_ceil (Real.exp ((n : ℝ) * R)))
+    rw [Real.log_exp] at hlog
+    rw [le_inv_mul_iff₀ hn_pos]; linarith
+  · refine squeeze_zero'
+      (Eventually.of_forall fun _ ↦ by
+        rw [ensembleStochErrorProb_def]; exact ENNReal.toReal_nonneg)
+      ?_ ht_rhs
+    exact ((eventually_ge_atTop 1).and hfein_bound).mono fun n ⟨hn, hfb⟩ ↦ by
+      rcases n with _ | n'
+      · omega
+      · exact (hC_ex (n' + 1) (Nat.succ_pos n')).1.trans hfb
+  · exact (eventually_ge_atTop 1).mono fun n hn ↦ by
+      rcases n with _ | n'
+      · omega
+      · exact (hC_ex (n' + 1) (Nat.succ_pos n')).2.choose_spec.1
+  · refine squeeze_zero' (Eventually.of_forall fun n ↦ stochErrorProb_nonneg _ _ _ _) ?_ ht_rhs
+    exact ((eventually_ge_atTop 1).and hfein_bound).mono fun n ⟨hn, hfb⟩ ↦ by
+      rcases n with _ | n'
+      · omega
+      · exact (hC_ex (n' + 1) (Nat.succ_pos n')).2.choose_spec.2.trans hfb
 
 end IIDAchievability
 

@@ -107,24 +107,21 @@ preconditioner for large sparse SPD matrices* (Yingjie Zhou, Shubin Fu, and Eric
 
 ## Source correspondence
 
-- `main-text.tex`, Section 1 (`\label{sec:introduction}`, lines 159–168): SPD linear system `A u
-  = f`, unique solvability, and
-  associated quadratic energy minimization.
-- `main-text.tex`, Section 2 (`\label{sec:model-problem}`, lines 237–276): Hilbert-space
-  elliptic variational formulation,
-  heterogeneous steady-state diffusion bilinear form and source functional, and Galerkin
-  discretization to `A u = f`.
-- `main-text.tex`, Section 5 (`\label{sec:experiments}`,
-  lines 656–678): steady-state diffusion / Darcy flow on the unit cube `Ω = [0, 1]^3`, mixed
-  saddle-point velocity elimination to the SPD pressure system, and two-point Darcy flux /
-  conductance SPD M-matrices.
+- `main-text.tex`, Section 1 (Introduction, lines 156–168): SPD linear system `A u = f`,
+  unique solvability, and associated quadratic energy minimization.
+- `main-text.tex`, Section 2 (Problem setting, lines 237–276): Hilbert-space elliptic
+  variational formulation, heterogeneous steady-state diffusion bilinear form and source
+  functional, and Galerkin discretization to `A u = f`.
+- `main-text.tex`, Section 5 (Numerical Experiments, lines 656–678): steady-state diffusion /
+  Darcy flow on the unit cube `Ω = [0, 1]^3`, mixed saddle-point velocity elimination to the SPD
+  pressure system, and two-point Darcy flux / conductance SPD M-matrices.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix InnerProductSpace RealInnerProductSpace
 open MeasureTheory
@@ -152,7 +149,7 @@ noncomputable def spdSolution (A : Matrix I I ℝ) (f : I → ℝ) : I → ℝ :
 
 /-- Definitional unfolding of `spdSolution`. -/
 theorem spdSolution_def (A : Matrix I I ℝ) (f : I → ℝ) :
-    spdSolution A f = A⁻¹ *ᵥ f :=
+    spdSolution A f = A⁻¹ *ᵥ f := by
   rfl
 
 /-- `spdSolution` maps the zero right-hand side vector to `0`. -/
@@ -217,7 +214,7 @@ noncomputable def systemEnergy (A : Matrix I I ℝ) (f u : I → ℝ) : ℝ :=
 
 /-- Definitional unfolding of `systemEnergy`. -/
 theorem systemEnergy_def (A : Matrix I I ℝ) (f u : I → ℝ) :
-    systemEnergy A f u = (1 / 2 : ℝ) * Matrix.energyQuad A u - dotProduct f u :=
+    systemEnergy A f u = (1 / 2 : ℝ) * Matrix.energyQuad A u - dotProduct f u := by
   rfl
 
 /-- At the zero vector, `systemEnergy A f 0 = 0`. -/
@@ -307,7 +304,7 @@ noncomputable def variationalSolution (ha : IsCoercive a) (l : V →L[ℝ] ℝ) 
 /-- Definitional unfolding of `variationalSolution`. -/
 theorem variationalSolution_def (ha : IsCoercive a) (l : V →L[ℝ] ℝ) :
     variationalSolution ha l =
-      ha.continuousLinearEquivOfBilin.symm ((InnerProductSpace.toDual ℝ V).symm l) :=
+      ha.continuousLinearEquivOfBilin.symm ((InnerProductSpace.toDual ℝ V).symm l) := by
   rfl
 
 /-- `variationalSolution ha l` satisfies the variational identity
@@ -386,31 +383,31 @@ def galerkinLoad (l : V →L[ℝ] ℝ) (Φ : I → V) : I → ℝ :=
 
 /-- Definitional unfolding of `galerkinLoad`. -/
 theorem galerkinLoad_def (l : V →L[ℝ] ℝ) (Φ : I → V) :
-    galerkinLoad l Φ = fun i ↦ l (Φ i) :=
+    galerkinLoad l Φ = fun i ↦ l (Φ i) := by
   rfl
 
 /-- Coordinate evaluation of `galerkinLoad`. -/
 @[simp, grind =]
 theorem galerkinLoad_apply (l : V →L[ℝ] ℝ) (Φ : I → V) (i : I) :
-    galerkinLoad l Φ i = l (Φ i) :=
+    galerkinLoad l Φ i = l (Φ i) := by
   rfl
 
 /-- `galerkinLoad` maps the zero functional to `0`. -/
 @[simp, grind =]
 theorem galerkinLoad_zero (Φ : I → V) :
-    galerkinLoad (0 : V →L[ℝ] ℝ) Φ = 0 :=
+    galerkinLoad (0 : V →L[ℝ] ℝ) Φ = 0 := by
   rfl
 
 /-- `galerkinLoad` is additive in the functional `l`. -/
 @[simp, grind =]
 theorem galerkinLoad_add (l₁ l₂ : V →L[ℝ] ℝ) (Φ : I → V) :
-    galerkinLoad (l₁ + l₂) Φ = galerkinLoad l₁ Φ + galerkinLoad l₂ Φ :=
+    galerkinLoad (l₁ + l₂) Φ = galerkinLoad l₁ Φ + galerkinLoad l₂ Φ := by
   rfl
 
 /-- `galerkinLoad` commutes with scalar multiplication in `l`. -/
 @[simp, grind =]
 theorem galerkinLoad_smul (r : ℝ) (l : V →L[ℝ] ℝ) (Φ : I → V) :
-    galerkinLoad (r • l) Φ = r • galerkinLoad l Φ :=
+    galerkinLoad (r • l) Φ = r • galerkinLoad l Φ := by
   rfl
 
 /-- If `a : V →L[ℝ] V →L[ℝ] ℝ` is symmetric and coercive (`IsCoercive a`) and `Φ : I → V` is a
@@ -525,14 +522,14 @@ noncomputable def spatialGrad (u : EuclideanSpace ℝ (Fin d) → ℝ)
 
 /-- Definitional unfolding of `spatialGrad`. -/
 theorem spatialGrad_def (u : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
-    spatialGrad u x = fun k ↦ fderiv ℝ u x (EuclideanSpace.single k 1) :=
+    spatialGrad u x = fun k ↦ fderiv ℝ u x (EuclideanSpace.single k 1) := by
   rfl
 
 /-- Coordinate formula `(∇u(x))_k = fderiv ℝ u x (EuclideanSpace.single k 1)`. -/
 @[simp, grind =]
 theorem spatialGrad_apply (u : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (k : Fin d) :
-    spatialGrad u x k = fderiv ℝ u x (EuclideanSpace.single k 1) :=
+    spatialGrad u x k = fderiv ℝ u x (EuclideanSpace.single k 1) := by
   rfl
 
 /-- The spatial gradient of the zero function vanishes identically. -/
@@ -556,7 +553,7 @@ theorem diffusionBilinear_def (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (κ : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ)
     (p v : EuclideanSpace ℝ (Fin d) → ℝ) :
     diffusionBilinear Ω κ p v =
-      ∫ x in Ω, dotProduct (spatialGrad p x) (κ x *ᵥ spatialGrad v x) :=
+      ∫ x in Ω, dotProduct (spatialGrad p x) (κ x *ᵥ spatialGrad v x) := by
   rfl
 
 /-- Distributed source linear functional `l(v) = ∫ x in Ω, f(x) * v(x)` on a Euclidean domain
@@ -568,7 +565,7 @@ noncomputable def diffusionSource (Ω : Set (EuclideanSpace ℝ (Fin d)))
 /-- Definitional unfolding of `diffusionSource`. -/
 theorem diffusionSource_def (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (f v : EuclideanSpace ℝ (Fin d) → ℝ) :
-    diffusionSource Ω f v = ∫ x in Ω, f x * v x :=
+    diffusionSource Ω f v = ∫ x in Ω, f x * v x := by
   rfl
 
 /-- Symmetry of `diffusionBilinear Ω κ` when `Ω` is measurable and the permeability tensor `κ x`
@@ -673,14 +670,14 @@ def unitCube3D : Set (EuclideanSpace ℝ (Fin 3)) :=
 
 /-- Definitional unfolding of `unitCube3D`. -/
 theorem unitCube3D_def :
-    unitCube3D = {x : EuclideanSpace ℝ (Fin 3) | ∀ k : Fin 3, x.ofLp k ∈ Set.Icc (0 : ℝ) 1} :=
+    unitCube3D = {x : EuclideanSpace ℝ (Fin 3) | ∀ k : Fin 3, x.ofLp k ∈ Set.Icc (0 : ℝ) 1} := by
   rfl
 
 /-- Membership characterization for `unitCube3D`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_unitCube3D_iff (x : EuclideanSpace ℝ (Fin 3)) :
-    x ∈ unitCube3D ↔ ∀ k : Fin 3, 0 ≤ x.ofLp k ∧ x.ofLp k ≤ 1 :=
-  Iff.rfl
+    x ∈ unitCube3D ↔ ∀ k : Fin 3, 0 ≤ x.ofLp k ∧ x.ofLp k ≤ 1 := by
+  exact Iff.rfl
 
 /-- `unitCube3D` is a measurable subset of `EuclideanSpace ℝ (Fin 3)`. -/
 theorem measurableSet_unitCube3D : MeasurableSet unitCube3D := by
@@ -707,7 +704,7 @@ theorem unitCube3D_volume_eq_one : volume unitCube3D = 1 := by
 theorem spatialGrad_coord_zero (x : EuclideanSpace ℝ (Fin 3)) :
     spatialGrad (fun y : EuclideanSpace ℝ (Fin 3) ↦ y.ofLp 0) x = Pi.single 0 1 := by
   have hfun : (fun y : EuclideanSpace ℝ (Fin 3) ↦ y.ofLp 0) =
-      ⇑(EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)) := rfl
+      ⇑(EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)) := by rfl
   ext k
   rw [spatialGrad_apply, hfun, ContinuousLinearMap.fderiv]
   fin_cases k <;> simp
@@ -746,7 +743,7 @@ noncomputable def mixedPressureMatrix (M : Matrix E E ℝ) (B : Matrix I E ℝ) 
 
 /-- Definitional unfolding of `mixedPressureMatrix`. -/
 theorem mixedPressureMatrix_def (M : Matrix E E ℝ) (B : Matrix I E ℝ) :
-    mixedPressureMatrix M B = B * M⁻¹ * Bᵀ :=
+    mixedPressureMatrix M B = B * M⁻¹ * Bᵀ := by
   rfl
 
 /-- Equivalence between the mixed Darcy saddle-point system `M *ᵥ q - Bᵀ *ᵥ p = 0 ∧ B *ᵥ q = f`
@@ -798,13 +795,13 @@ def darcyConductanceMatrix (c : Matrix I I ℝ) (b : I → ℝ) : Matrix I I ℝ
 /-- Definitional unfolding of `darcyConductanceMatrix`. -/
 theorem darcyConductanceMatrix_def (c : Matrix I I ℝ) (b : I → ℝ) :
     darcyConductanceMatrix c b =
-      Matrix.of fun j k ↦ if j = k then b j + ∑ l ∈ Finset.univ.erase j, c j l else -c j k :=
+      Matrix.of fun j k ↦ if j = k then b j + ∑ l ∈ Finset.univ.erase j, c j l else -c j k := by
   rfl
 
 /-- General entry formula for `darcyConductanceMatrix`. -/
 theorem darcyConductanceMatrix_apply (c : Matrix I I ℝ) (b : I → ℝ) (j k : I) :
     darcyConductanceMatrix c b j k =
-      if j = k then b j + ∑ l ∈ Finset.univ.erase j, c j l else -c j k :=
+      if j = k then b j + ∑ l ∈ Finset.univ.erase j, c j l else -c j k := by
   rfl
 
 /-- Diagonal entry formula
@@ -981,8 +978,8 @@ def ConductanceAdj (c : Matrix I I ℝ) (j k : I) : Prop :=
 
 /-- Definitional unfolding of `ConductanceAdj`. -/
 theorem conductanceAdj_def (c : Matrix I I ℝ) (j k : I) :
-    ConductanceAdj c j k ↔ j ≠ k ∧ 0 < c j k :=
-  Iff.rfl
+    ConductanceAdj c j k ↔ j ≠ k ∧ 0 < c j k := by
+  exact Iff.rfl
 
 /-- Reflexive-transitive connectivity along positive-conductance edges (`ConductanceAdj c`). -/
 def ConductanceConnected (c : Matrix I I ℝ) (j k : I) : Prop :=
@@ -990,8 +987,8 @@ def ConductanceConnected (c : Matrix I I ℝ) (j k : I) : Prop :=
 
 /-- Definitional unfolding of `ConductanceConnected`. -/
 theorem conductanceConnected_def (c : Matrix I I ℝ) (j k : I) :
-    ConductanceConnected c j k ↔ Relation.ReflTransGen (ConductanceAdj c) j k :=
-  Iff.rfl
+    ConductanceConnected c j k ↔ Relation.ReflTransGen (ConductanceAdj c) j k := by
+  exact Iff.rfl
 
 /-- **Connected-graph positive definiteness of `darcyConductanceMatrix c b` (SPD M-matrix
 theorem)**: if `c` is symmetric with nonnegative off-diagonal conductances, `b` is nonnegative, and
@@ -1055,6 +1052,8 @@ interior cells `1, 2` with zero direct boundary conductance: `darcyConductanceMa
 symmetric positive definite via `posDef_darcyConductanceMatrix_of_connected`. -/
 theorem exists_darcyConductanceMatrix_connected_fin_three {κ_hi : ℝ} (hκ : 0 < κ_hi) :
     ∃ (c : Matrix (Fin 3) (Fin 3) ℝ) (b : Fin 3 → ℝ),
+      c = !![0, 1, 0; 1, 0, κ_hi; 0, κ_hi, 0] ∧
+      c 1 2 = κ_hi ∧
       c.IsSymm ∧
       (∀ j k : Fin 3, j ≠ k → 0 ≤ c j k) ∧
       b = ![1, 0, 0] ∧
@@ -1081,7 +1080,7 @@ theorem exists_darcyConductanceMatrix_connected_fin_three {κ_hi : ℝ} (hκ : 0
     · exact Relation.ReflTransGen.refl
     · exact Relation.ReflTransGen.single hadj01
     · exact (Relation.ReflTransGen.single hadj01).tail hadj12
-  exact ⟨c, b, hc_symm, hc_nonneg, rfl, hconn,
+  exact ⟨c, b, rfl, by simp [c], hc_symm, hc_nonneg, rfl, hconn,
     posDef_darcyConductanceMatrix_of_connected hc_symm hc_nonneg hb_nonneg hb0 hconn⟩
 
 end ConductanceConnectivity

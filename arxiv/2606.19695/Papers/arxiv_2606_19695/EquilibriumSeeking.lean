@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 This module formalizes Section 3.2 (*Algorithm 1: Distributed Equilibrium Seeking* and *Theorem 2:
 Convergence to Nash Equilibrium*), Section 3.3 (*Runtime Analysis*), Appendix B (*Proof of
 Theorem 2*), and sharpness counterexample witnesses (summarized under `## Formalization Notes` in
-`Papers/arxiv-2606.19695/README.md`) of J. Bhargav, M. Ghasemi, and S. Sundaram,
+`README.md`) of J. Bhargav, M. Ghasemi, and S. Sundaram,
 *"A Unified Framework for Joint Sensor Placement and Scheduling for Intrusion Detection"*
 (`arXiv:2606.19695v1`).
 
@@ -36,15 +36,15 @@ Theorem 2*), and sharpness counterexample witnesses (summarized under `## Formal
 
 1. **Distributed Equilibrium Seeking (Algorithm 1) and Freund–Schapire multiplicative weights
    (`orientationScheduling.tex` §3.2, `algorithm1.tex`)**:
-   - Intruder loss vector $\ell_t = x_t^\top A^{\mathcal{S}}$ (`\label{eq:intruder_loss}`,
+   - Intruder loss vector $\ell_t = x_t^\top A^{\mathcal{S}}$ (Equation `(7)`,
      `intruderLoss`), multiplicative-weight dynamics (`wmaWeightSeq`, `wmaStrategy`),
      distributed product best responses (`IsDesTrajectory`), empirical averages $(\bar{x}, \bar{y})$
      and value $\bar{v} = \bar{x}^\top A^{\mathcal{S}} \bar{y}$ (`desEmpiricalValue`), rate
-     parameter $\beta = (1 + \sqrt{2 \ln |J| / \tilde{L}})^{-1}$ (`\label{eq:beta_wma}`,
+     parameter $\beta = (1 + \sqrt{2 \ln |J| / \tilde{L}})^{-1}$ (Equation `(8)`,
      `desBeta`), and convergence rate
      $\epsilon_T = \frac{\sqrt{2 \tilde{L} \ln |J|}}{T} + \frac{\ln |J|}{T}$
-     (`\label{eq:nashgap}`, `desEpsilon`).
-2. **Theorem 2 (`\label{thm:nashgap}`, `orientationScheduling.tex:96-114`, Appendix B)**:
+     (Equation `(9)`, `desEpsilon`).
+2. **Theorem 2 (`orientationScheduling.tex:96-114`, Appendix B)**:
    - Freund–Schapire cumulative regret bound (`wma_cumulative_loss_le_general`,
      `wma_cumulative_loss_le`), Nash value gap bound
      $v(\mathcal{S}) - \bar{v} \le \epsilon_T$ (`schedulingGameValue_sub_desEmpiricalValue_le`),
@@ -58,10 +58,9 @@ Theorem 2*), and sharpness counterexample witnesses (summarized under `## Formal
      Algorithm 1 runtime factor $T_{\mathrm{alg}}(\epsilon)$ (`desRuntimeScale`), and Section 5.1
      orientation space benchmark $4^{10} = 1048576$ vs $10 \times 4 = 40$
      (`card_jointOrientations_four_ten`).
-4. **Sharpness counterexample witnesses (see `## Formalization Notes` in
-   `Papers/arxiv-2606.19695/README.md`)**:
+4. **Sharpness counterexample witnesses (see `## Formalization Notes` in `README.md`)**:
    - `literalNegExpUpdate_counterexample`: shows that the negative exponent printed in
-     Equation `(7)` ($w_{t+1}(j) = w_t(j) \beta^{-\ell_t(j)}$ with $\beta \in (0, 1)$) amplifies
+     Equation `(6)` ($w_{t+1}(j) = w_t(j) \beta^{-\ell_t(j)}$ with $\beta \in (0, 1)$) amplifies
      high-loss paths on a $[0, 1]$-normalized `SensingModel`.
    - `unnormalizedPayoff_counterexample`: shows that without the $[0, 1]$ payoff normalization of
      `experiments.tex:39` Footnote 2, $v(\mathcal{S}) - \bar{v} > \epsilon_T$ on an unnormalized
@@ -69,48 +68,48 @@ Theorem 2*), and sharpness counterexample witnesses (summarized under `## Formal
 
 ## Main declarations
 
-- `Papers.«arxiv-2606.19695».intruderLoss`,
-  `Papers.«arxiv-2606.19695».desBeta`,
-  `Papers.«arxiv-2606.19695».desEpsilon`,
-  `Papers.«arxiv-2606.19695».wmaWeightSeq`,
-  `Papers.«arxiv-2606.19695».wmaStrategy`,
-  `Papers.«arxiv-2606.19695».wma_cumulative_loss_le`,
-  `Papers.«arxiv-2606.19695».IsDesTrajectory`,
-  `Papers.«arxiv-2606.19695».desEmpiricalValue`,
-  `Papers.«arxiv-2606.19695».schedulingGameValue_sub_desEmpiricalValue_le`,
-  `Papers.«arxiv-2606.19695».abs_schedulingGameValue_sub_desEmpiricalValue_le`,
-  `Papers.«arxiv-2606.19695».desEmpirical_isApproxNashEquilibrium`,
-  `Papers.«arxiv-2606.19695».desEmpirical_saddleGap_le`,
-  `Papers.«arxiv-2606.19695».lpRuntimeScale`,
-  `Papers.«arxiv-2606.19695».desRuntimeScale`,
-  `Papers.«arxiv-2606.19695».literalNegExpUpdate_counterexample`,
-  `Papers.«arxiv-2606.19695».unnormalizedPayoff_counterexample`
+- `Papers.arxiv_2606_19695.intruderLoss`,
+  `Papers.arxiv_2606_19695.desBeta`,
+  `Papers.arxiv_2606_19695.desEpsilon`,
+  `Papers.arxiv_2606_19695.wmaWeightSeq`,
+  `Papers.arxiv_2606_19695.wmaStrategy`,
+  `Papers.arxiv_2606_19695.wma_cumulative_loss_le`,
+  `Papers.arxiv_2606_19695.IsDesTrajectory`,
+  `Papers.arxiv_2606_19695.desEmpiricalValue`,
+  `Papers.arxiv_2606_19695.schedulingGameValue_sub_desEmpiricalValue_le`,
+  `Papers.arxiv_2606_19695.abs_schedulingGameValue_sub_desEmpiricalValue_le`,
+  `Papers.arxiv_2606_19695.desEmpirical_isApproxNashEquilibrium`,
+  `Papers.arxiv_2606_19695.desEmpirical_saddleGap_le`,
+  `Papers.arxiv_2606_19695.lpRuntimeScale`,
+  `Papers.arxiv_2606_19695.desRuntimeScale`,
+  `Papers.arxiv_2606_19695.literalNegExpUpdate_counterexample`,
+  `Papers.arxiv_2606_19695.unnormalizedPayoff_counterexample`
 
 ## Source correspondence
 
 - `orientationScheduling.tex`:
-  - `\label{eq:intruder_loss}` (lines 71–74)
-  - Algorithm 1 (`\label{alg:orient}`, `\label{eq:dist_weight}`, `algorithm1.tex` lines 1–26)
-  - Theorem 2 (`\label{thm:nashgap}`, `\label{eq:beta_wma}`, `\label{eq:nashgap}`, lines 96–114),
+  - Equation `(7)` (lines 71–74)
+  - Algorithm 1 (Equation `(6)`, `algorithm1.tex` lines 1–26)
+  - Theorem 2 (Equations `(8)`–`(9)`, lines 96–114),
     Appendix B (`appendix.tex` lines 88–91)
   - Section 3.3 (*Runtime Analysis*, lines 121–134)
 
 ## Formalization notes
 
-See `## Formalization Notes` in `Papers/arxiv-2606.19695/README.md`:
-1. In Line 7 of Algorithm 1 (`\label{eq:dist_weight}`, `algorithm1.tex:19` and
+See `## Formalization Notes` in `README.md`:
+1. In Line 7 of Algorithm 1 (Equation `(6)`, `algorithm1.tex:19` and
    `orientationScheduling.tex:50`), the multiplicative weight update for the minimizing intruder is
    printed with a negative exponent $w_{t+1}(j) = w_t(j) \beta^{-\ell_t(j)}$ ($\beta \in (0, 1)$)
    rather than the Freund–Schapire update $w_{t+1}(j) = w_t(j) \beta^{\ell_t(j)}$
    (`literalNegExpUpdate_counterexample`).
-2. Theorem 2 (`\label{thm:nashgap}`, `orientationScheduling.tex:96-114`) invokes Corollary 2 of
+2. Theorem 2 (`orientationScheduling.tex:96-114`) invokes Corollary 2 of
    Freund and Schapire (1996), which requires per-step losses $\ell_t(j) \in [0, 1]$ (corresponding
    to the $[0, 1]$ payoff matrix normalization stated in `experiments.tex:39`, Footnote 2); without
    this bound, the unscaled bound $v(\mathcal{S}) - \bar{v} \le \epsilon_T$ does not hold
    (`unnormalizedPayoff_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_19695
 
@@ -120,10 +119,10 @@ section DistributedEquilibriumSeeking
 
 variable {I J : Type*} [Fintype I]
 
-/-- **Equation `(5)` (`\label{eq:intruder_loss}`, `orientationScheduling.tex:71-74`)**: the
+/-- **Equation `(7)` (`orientationScheduling.tex:71-74`)**: the
 intruder's loss vector $\ell_t = x_t^\top A^{\mathcal{S}} \in \mathbb{R}^J$ at iteration $t$, with
 components $\ell_t(j) = \sum_{i \in I} x_t(i) A_{i j}$. -/
-def intruderLoss (A : I → J → ℝ) (x : Convexity.StdSimplex ℝ I) (j : J) : ℝ :=
+@[expose] def intruderLoss (A : I → J → ℝ) (x : Convexity.StdSimplex ℝ I) (j : J) : ℝ :=
   ∑ i : I, x.weights i * A i j
 
 /-- Definitional formula for `intruderLoss`. -/
@@ -203,7 +202,7 @@ theorem expectedGamePayoff_empiricalStrategy_right
   simp_rw [h1, ← Finset.sum_div]
   rw [Finset.sum_comm]
 
-/-- **Equation `(8)` (`\label{eq:beta_wma}`, `orientationScheduling.tex:100-102`)**: the
+/-- **Equation `(8)` (`orientationScheduling.tex:100-102`)**: the
 multiplicative penalty parameter
 $$\beta = \left(1 + \sqrt{\frac{2 \ln |J|}{\tilde{L}}}\right)^{-1}.$$ -/
 noncomputable abbrev desBeta (J' : Type*) [Fintype J'] (Ltilde : ℝ) : ℝ :=
@@ -219,7 +218,7 @@ theorem desBeta_pos (J' : Type*) [Fintype J'] (Ltilde : ℝ) :
     0 < desBeta J' Ltilde :=
   GameTheory.wmaBeta_pos J' Ltilde
 
-/-- **Equation `(9)` (`\label{eq:nashgap}`, `orientationScheduling.tex:106-113`)**: the convergence
+/-- **Equation `(9)` (`orientationScheduling.tex:106-113`)**: the convergence
 error bound after $T$ iterations of Algorithm 1:
 $$\epsilon_T = \frac{\sqrt{2 \tilde{L} \ln |J|}}{T} + \frac{\ln |J|}{T}.$$ -/
 noncomputable def desEpsilon (J' : Type*) [Fintype J'] (Ltilde : ℝ) (T : ℕ) : ℝ :=
@@ -321,7 +320,7 @@ $\sigma^{q\star}_t \in \argmax_{\sigma \in \Delta(\Theta)} \sigma^\top A^q y_t$,
 the product strategy $x_t = \bigotimes_{q \in \mathcal{S}} \sigma^{q\star}_t$, the intruder observes
 loss $\ell_t = x_t^\top A^{\mathcal{S}}$, and weights update via
 $w_{t+1}(j) = w_t(j) \beta^{\ell_t(j)}$. -/
-def IsDesTrajectory [Nonempty J]
+@[expose] def IsDesTrajectory [Nonempty J]
     (M : SensingModel Q Θ J) (S : Finset Q) {β : ℝ} (hβ : 0 < β)
     (σSeq : ℕ → S → Convexity.StdSimplex ℝ Θ)
     (xSeq : ℕ → Convexity.StdSimplex ℝ (S → Θ))
@@ -350,7 +349,7 @@ theorem isDesTrajectory_def [Nonempty J]
 
 /-- Empirical game value $\bar{v} = \bar{x}^\top A^{\mathcal{S}} \bar{y}$ returned by Line 9 of
 Algorithm 1 (`algorithm1.tex:23`). -/
-noncomputable def desEmpiricalValue
+@[expose] noncomputable def desEmpiricalValue
     (M : SensingModel Q Θ J) (S : Finset Q)
     (xSeq : ℕ → Convexity.StdSimplex ℝ (S → Θ))
     (ySeq : ℕ → Convexity.StdSimplex ℝ J) {T : ℕ} (hT : 1 ≤ T) : ℝ :=
@@ -522,7 +521,7 @@ theorem desEmpirical_saddleGap_le [Nonempty J]
     exact div_le_div_of_nonneg_right hwma hT_pos.le
   linarith
 
-/-- **Theorem 2 (`\label{thm:nashgap}`, `\label{eq:nashgap}`, `orientationScheduling.tex:96-114`,
+/-- **Theorem 2 (Equation `(9)`, `orientationScheduling.tex:96-114`,
 Appendix B `appendix.tex:88-91`)**: for a sensor placement $\mathcal{S} \subseteq \mathcal{Q}$, let
 $(\bar{x}, \bar{y})$ and $\bar{v} = \bar{x}^\top A^{\mathcal{S}} \bar{y}$ denote the empirical mixed
 strategies and game value returned by Algorithm 1 after $T \ge 1$ iterations on a
@@ -556,7 +555,7 @@ theorem schedulingGameValue_sub_desEmpiricalValue_le [Nonempty Θ] [Nonempty J]
   rw [desEmpiricalValue_def]
   linarith
 
-/-- **Two-sided Nash value gap bound for Algorithm 1 (`\label{thm:nashgap}`,
+/-- **Two-sided Nash value gap bound for Algorithm 1 (Theorem 2,
 `orientationScheduling.tex:96-116`)**: under the hypotheses of Theorem 2, the empirical value
 $\bar{v} = \bar{x}^\top A^{\mathcal{S}} \bar{y}$ satisfies the two-sided error bound
 $$|v(\mathcal{S}) - \bar{v}| \le \epsilon_T.$$ -/
@@ -587,7 +586,7 @@ theorem abs_schedulingGameValue_sub_desEmpiricalValue_le [Nonempty Θ] [Nonempty
   rw [desEmpiricalValue_def]
   linarith
 
-/-- **$\epsilon_T$-Nash equilibrium guarantee for Algorithm 1 (`\label{thm:nashgap}`,
+/-- **$\epsilon_T$-Nash equilibrium guarantee for Algorithm 1 (Theorem 2,
 `orientationScheduling.tex:96-116`)**: under the hypotheses of Theorem 2, the empirical strategy
 pair $(\bar{x}, \bar{y})$ is an $\epsilon_T$-Nash equilibrium of the zero-sum orientation
 scheduling game: for every defender mixed strategy $x \in \Delta(\mathcal{S} \to \Theta)$ and
@@ -650,7 +649,7 @@ section RuntimeAnalysis
 /-- **Centralized interior-point LP runtime scaling factor $T_{\mathrm{LP}}(\epsilon)$
 (`orientationScheduling.tex:124`)**:
 $$((|\Theta|^{|\mathcal{S}|} + |J|)^3) \log(1 / \epsilon).$$ -/
-noncomputable def lpRuntimeScale (cardTheta cardS cardJ : ℕ) (ε : ℝ) : ℝ :=
+@[expose] noncomputable def lpRuntimeScale (cardTheta cardS cardJ : ℕ) (ε : ℝ) : ℝ :=
   (((cardTheta ^ cardS + cardJ : ℕ) : ℝ) ^ 3) * Real.log (1 / ε)
 
 /-- Definitional formula for `lpRuntimeScale`. -/
@@ -662,7 +661,7 @@ theorem lpRuntimeScale_def (cardTheta cardS cardJ : ℕ) (ε : ℝ) :
 /-- **Distributed Equilibrium Seeking (Algorithm 1) runtime scaling factor
 $T_{\mathrm{alg}}(\epsilon)$ (`orientationScheduling.tex:128`)**:
 $$|\mathcal{S}| \, |\Theta|^3 / \epsilon^2.$$ -/
-noncomputable def desRuntimeScale (cardTheta cardS : ℕ) (ε : ℝ) : ℝ :=
+@[expose] noncomputable def desRuntimeScale (cardTheta cardS : ℕ) (ε : ℝ) : ℝ :=
   (cardS : ℝ) * ((cardTheta : ℝ) ^ 3) / (ε ^ 2)
 
 /-- Definitional formula for `desRuntimeScale`. -/
@@ -685,8 +684,8 @@ end RuntimeAnalysis
 
 section SharpnessCounterexamples
 
-/-- Literal negative-exponent weight sequence printed in Equation `(7)` (`\label{eq:dist_weight}`,
-`algorithm1.tex:19` and `orientationScheduling.tex:50`):
+/-- Literal negative-exponent weight sequence printed in Equation `(6)`
+(`algorithm1.tex:19` and `orientationScheduling.tex:50`):
 $w_0(j) = 1 / |J|$ and $w_{t+1}(j) = w_t(j) \beta^{-\ell_t(j)}$. -/
 noncomputable def literalNegExpWeightSeq {J : Type*} [Fintype J]
     (β : ℝ) (ℓ : ℕ → J → ℝ) : ℕ → J → ℝ
@@ -738,7 +737,7 @@ theorem defenderPayoffMatrix_diagonalUnitSensingModel
   split_ifs <;> norm_num
 
 /-- **Counterexample 1 (Note 1 in `## Formalization Notes` of `README.md`: sign of exponent in
-Equation `(7)`)**: on the
+Equation `(6)`)**: on the
 $[0, 1]$-normalized game `diagonalUnitSensingModel`, when the defender plays pure orientation $0$
 at $t = 0$ (so path $0$ incurs high detection loss $\ell_0(0) = 1$ while path $1$ incurs zero loss
 $\ell_0(1) = 0$), any $\beta \in (0, 1)$ in the literal negative-exponent update
@@ -1091,6 +1090,24 @@ theorem unnormalizedPayoff_counterexample :
   linarith
 
 end SharpnessCounterexamples
+
+attribute [nolint defsWithUnderscore]
+  intruderLoss
+  desBeta
+  desEpsilon
+  wmaWeightSeq
+  wmaStrategy
+  IsDesTrajectory
+  desEmpiricalValue
+  canonicalDesState
+  canonicalDesPerSensorSeq
+  canonicalDesDefenderSeq
+  canonicalDesIntruderSeq
+  lpRuntimeScale
+  desRuntimeScale
+  literalNegExpWeightSeq
+  diagonalUnitSensingModel
+  unnormalizedSensingModel
 
 end Papers.arxiv_2606_19695
 

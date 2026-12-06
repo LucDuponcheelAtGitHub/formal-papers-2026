@@ -39,6 +39,8 @@ axioms via the polynomial method over `ZMod p` and hypergeometric concentration.
 
 * `observation13_boundary_counterexample`: witnesses that at the literal boundary `|S| = 2k`
   stated in `paper.md` line 270, a single set (`m = 1`) suffices for every partition `f`.
+* `observation13_literal_false`: formal refutation of the literal `2k ≤ |S_i| ≤ n - 2k` claim
+  `m ≥ c · n / k` in Observation 13.
 * `alon_kumar_volk_unbalancing`: for even `n ≥ 400`, `k ≤ n / 5`, and `l ∈ [19n/40, 21n/40]`,
   every `k`-balancing family of `l`-sets over `Fin n` has size at least `n / (20000 (k + 1))`.
 * `observation13_balanced_chain_lower_bound`: every `k`-balanced-chain set system over `Fin n`
@@ -77,6 +79,43 @@ theorem observation13_boundary_counterexample {n k : ℕ} (hk : 2 * k ≤ n) :
   have hc : (icoFinset' n 0 (2 * k)).card = 2 * k := by
     simpa using card_icoFinset' (n := n) (Nat.zero_le _) hk
   exact ⟨icoFinset' n 0 (2 * k), hc, fun f => (partSum_abs_le_card f _).trans_eq hc⟩
+
+/-- **Formal refutation of the literal boundary claim in Observation 13** (`paper.md` line 270):
+for any constant `c > 0`, taking `k = 1` and for any threshold `N₀` choosing a sufficiently
+large even `n ≥ N₀` with `5k ≤ n` yields a nonempty singleton family `{S}` (`m = 1`) satisfying
+`2k ≤ |S| ≤ n - 2k` and `|f(S)| ≤ 2k` for every partition `f`, contradicting `m ≥ c · n / k`. -/
+theorem observation13_literal_false :
+    ¬ ∃ (c : ℝ), 0 < c ∧
+      ∀ (k : ℕ), 1 ≤ k → ∃ (N₀ : ℕ),
+        ∀ (n : ℕ), N₀ ≤ n → Even n → 5 * k ≤ n →
+          ∀ (ℱ : Finset (Finset (Fin n))), ℱ.Nonempty →
+            (∀ S ∈ ℱ, 2 * k ≤ S.card ∧ S.card ≤ n - 2 * k) →
+            (∀ f : Fin n → Bool, IsBalanced f → ∃ S ∈ ℱ, (partSum f S).natAbs ≤ 2 * k) →
+            c * (n : ℝ) / (k : ℝ) ≤ (ℱ.card : ℝ) := by
+  rintro ⟨c, hc, hmain⟩
+  obtain ⟨N₀, hN₀⟩ := hmain 1 le_rfl
+  let m : ℕ := max (max N₀ 3) (Nat.ceil (1 / c) + 1)
+  let n : ℕ := 2 * m
+  obtain ⟨S, hScard, hSbal⟩ := observation13_boundary_counterexample (n := n) (k := 1) (by omega)
+  have h1 : c * (n : ℝ) / ((1 : ℕ) : ℝ) ≤ (({S} : Finset (Finset (Fin n))).card : ℝ) := by
+    refine hN₀ n (by omega) ⟨m, by omega⟩ (by omega) {S} (Finset.singleton_nonempty S)
+      (fun T hT => ?_) (fun f _ => ⟨S, Finset.mem_singleton_self S, hSbal f⟩)
+    rw [Finset.mem_singleton.mp hT, hScard]
+    omega
+  have hceil : 1 / c ≤ (Nat.ceil (1 / c) : ℝ) := Nat.le_ceil _
+  have hm_ge : 1 / c + 1 ≤ (m : ℝ) := by
+    have : (Nat.ceil (1 / c) + 1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast le_max_right (max N₀ 3) _
+    linarith
+  have hn_ge : 2 / c + 2 ≤ (n : ℝ) := by
+    have hn_eq : (n : ℝ) = 2 * (m : ℝ) := by simp [n]
+    have h2c : 2 / c = 2 * (1 / c) := by ring
+    linarith
+  have hcn : 2 + 2 * c ≤ c * (n : ℝ) := by
+    have : c * (2 / c + 2) ≤ c * (n : ℝ) := mul_le_mul_of_nonneg_left hn_ge hc.le
+    have hmul : c * (2 / c + 2) = 2 + 2 * c := by field_simp
+    linarith
+  simp only [Finset.card_singleton, Nat.cast_one, div_one] at h1
+  linarith
 
 private theorem totalDegree_prod_le {ι σ R : Type*} [CommSemiring R] (s : Finset ι)
     (g : ι → MvPolynomial σ R) :

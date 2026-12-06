@@ -97,7 +97,7 @@ private lemma tendstoInMeasure_drWeight₁_emp_sqrt_zero
     (measurable_drWeight₁_theta_w hπS j hπAEval).sub
       ((measurable_drWeight₁_w hπS hπA₀ j).comp measurable_snd)
   obtain ⟨ε, hε, hπS_Ioo, hπA₀_Ioo, _⟩ := hasAreaCausalOverlap_iff.mp hov
-  obtain ⟨_, C_π, _, _, hC_π, _, _, _, _, _, _, _, hπA_bd⟩ := hSA2.1
+  obtain ⟨_, C_π, _, hC_π, _, _, _, _, _, hπA_bd⟩ := hSA2.1
   have hp_pos := areaProb_pos_of_overlap (hX 0) (hZ 0) (hA 0) (hS 0) hπS hπA₀ hov j
   have hΔw_pt : ∀ n k ω ω', Δw (θHat n k ω) (unitTuple Y X Z T A S 0 ω') =
       drWeight₁ πS (areaProb P (A 0)) (πAHat n k ω) j (X 0 ω') (Z 0 ω') (S 0 ω') -
@@ -207,7 +207,7 @@ theorem tendstoInMeasure_hajekWeightMean_sub_one
       (drWeight₁ πS (areaProb P (A 0)) (πAHat n (fold n i) ω) j (X 0 ω') (Z 0 ω') (S 0 ω') -
        drWeight₁ πS (areaProb P (A 0)) πA₀ j (X 0 ω') (Z 0 ω') (S 0 ω')) ∂P) atTop 0 := by
     obtain ⟨ε, hε, hπS_Ioo, hπA₀_Ioo, _⟩ := hasAreaCausalOverlap_iff.mp hov
-    obtain ⟨_, C_π, _, _, hC_π, _, _, _, hπA_m, _, _, _, hπA_bd⟩ := hSA2.1
+    obtain ⟨_, C_π, _, hC_π, _, _, hπA_m, _, _, hπA_bd⟩ := hSA2.1
     have hp_pos := areaProb_pos_of_overlap (hX 0) (hZ 0) (hA 0) (hS 0) hπS hπA₀ hov j
     let Cw := (ε * areaProb P (A 0) j)⁻¹
     have hfold_w : ∀ k : Fin K, TendstoInMeasure P
@@ -368,7 +368,7 @@ theorem sqrt_mul_hajekAreaATE_sub_linear_repr
     (hA2 : IsSampleUnconfounded P (X 0) (Z 0) (T 0) (S 0) (Y 0) (hX 0) (hZ 0))
     (hov : HasAreaCausalOverlap πS πA₀ e₀)
     (hA4 : IsAreaIgnorable P (X 0) (Z 0) (A 0) (T 0) (S 0) (Y 0) (hX 0) (hZ 0)) (j : 𝒜)
-    (hSA1 : HasSecondMoments P (Y 0))
+    (hSA1 : HasSecondMoments P (T 0) (Y 0))
     (hSA2 : HasQuarterRateConvergence P (X 0) (Z 0) (S 0) m₀ e₀ πA₀ mHat eHat πAHat j)
     (hθ_meas : ∀ n k, Measurable (θHat n k))
     (hSA3 : ∀ n, IsCrossFittedIndep P (fold n) (θHat n) (unitTuple Y X Z T A S))
@@ -744,7 +744,7 @@ theorem tendstoInDistribution_sqrt_mul_hajekAreaATE_sub
     (hA2 : IsSampleUnconfounded P (X 0) (Z 0) (T 0) (S 0) (Y 0) (hX 0) (hZ 0))
     (hov : HasAreaCausalOverlap πS πA₀ e₀)
     (hA4 : IsAreaIgnorable P (X 0) (Z 0) (A 0) (T 0) (S 0) (Y 0) (hX 0) (hZ 0)) (j : 𝒜)
-    (hSA1 : HasSecondMoments P (Y 0))
+    (hSA1 : HasSecondMoments P (T 0) (Y 0))
     (hSA2 : HasQuarterRateConvergence P (X 0) (Z 0) (S 0) m₀ e₀ πA₀ mHat eHat πAHat j)
     (hθ_meas : ∀ n k, Measurable (θHat n k))
     (hSA3 : ∀ n, IsCrossFittedIndep P (fold n) (θHat n) (unitTuple Y X Z T A S))

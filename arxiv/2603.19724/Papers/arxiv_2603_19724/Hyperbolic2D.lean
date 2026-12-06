@@ -72,13 +72,11 @@ open scoped ENNReal
 
 /-- Parametrization of de Sitter space `dS₂ = {v ∈ ℝ^{1,2} | ⟨v, v⟩ = 1}` in `(u, θ)` coordinates
 with `u = sinh t`, so that `du dθ = cosh t dt dθ` is Lebesgue measure. -/
-noncomputable def deSitterMap (p : ℝ × ℝ) : ℝ × ℝ × ℝ :=
+@[nolint defsWithUnderscore] noncomputable def deSitterMap (p : ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (p.1, √(1 + p.1 ^ 2) * Real.cos p.2, √(1 + p.1 ^ 2) * Real.sin p.2)
 
 @[fun_prop]
-theorem continuous_deSitterMap : Continuous deSitterMap := by
-  unfold deSitterMap
-  fun_prop
+theorem continuous_deSitterMap : Continuous deSitterMap := by unfold deSitterMap; fun_prop
 
 @[fun_prop]
 theorem measurable_deSitterMap : Measurable deSitterMap :=
@@ -104,12 +102,12 @@ theorem minkowskiInner_deSitterMap_self (p : ℝ × ℝ) :
 
 /-- Euclidean center `c = coth(t) e^{iθ}` of the Poincaré disk geodesic at polar coordinates
 `(t, θ)` (`main.tex:468`). -/
-noncomputable def diskCircleCenter (t θ : ℝ) : ℂ :=
+@[nolint defsWithUnderscore] noncomputable def diskCircleCenter (t θ : ℝ) : ℂ :=
   ((Real.cosh t / Real.sinh t : ℝ) : ℂ) * Complex.exp (θ * Complex.I)
 
 /-- Euclidean radius `b = 1 / sinh(t)` of the Poincaré disk geodesic at polar coordinates `(t, θ)`
 (`main.tex:468`). -/
-noncomputable def diskCircleRadius (t : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def diskCircleRadius (t : ℝ) : ℝ :=
   1 / Real.sinh t
 
 /-- Exact algebraic equivalence between the Poincaré disk circular-arc hash `‖x - c‖² - b²` and
@@ -235,20 +233,16 @@ theorem claim_integral (r : ℝ) :
 /-! ### `SO⁺(1,2)` Actions, Invariant Kinematic Measure, and Geodesic Separation -/
 
 /-- Rotation around the time-like axis in `ℝ^{1,2}` by angle `φ`. -/
-noncomputable def rot3 (φ : ℝ) (v : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
+@[nolint defsWithUnderscore] noncomputable def rot3 (φ : ℝ) (v : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (v.1, v.2.1 * Real.cos φ - v.2.2 * Real.sin φ, v.2.1 * Real.sin φ + v.2.2 * Real.cos φ)
 
 /-- Lorentz boost in the `(x₀, x₁)` plane of `ℝ^{1,2}` by rapidity `s`. -/
-noncomputable def boost3 (s : ℝ) (v : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
+@[nolint defsWithUnderscore] noncomputable def boost3 (s : ℝ) (v : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (v.1 * Real.cosh s + v.2.1 * Real.sinh s, v.1 * Real.sinh s + v.2.1 * Real.cosh s, v.2.2)
 
-@[fun_prop]
-lemma measurable_rot3 (φ : ℝ) : Measurable (rot3 φ) := by
-  unfold rot3; fun_prop
+@[fun_prop] lemma measurable_rot3 (φ : ℝ) : Measurable (rot3 φ) := by unfold rot3; fun_prop
 
-@[fun_prop]
-lemma measurable_boost3 (s : ℝ) : Measurable (boost3 s) := by
-  unfold boost3; fun_prop
+@[fun_prop] lemma measurable_boost3 (s : ℝ) : Measurable (boost3 s) := by unfold boost3; fun_prop
 
 lemma minkowskiInner_rot3 (φ : ℝ) (u v : ℝ × ℝ × ℝ) :
     minkowskiInner (rot3 φ u) (rot3 φ v) = minkowskiInner u v := by
@@ -272,20 +266,26 @@ noncomputable def fullGeodesicStrip : Set (ℝ × ℝ) := Set.univ ×ˢ Set.Ioo 
 
 /-- The `SO⁺(1,2)`-invariant kinematic measure `μ` on unoriented geodesics of `ℍ²`, realized as
 half the pushforward of `du dθ` from `ℝ × (0, 2π)` to `dS₂ ⊆ ℝ³`. -/
-noncomputable def kinematicMeasure : Measure (ℝ × ℝ × ℝ) :=
+@[nolint defsWithUnderscore] noncomputable def kinematicMeasure : Measure (ℝ × ℝ × ℝ) :=
   (ENNReal.ofReal (1 / 2)) • (volume.restrict fullGeodesicStrip).map deSitterMap
 
 /-- The set of de Sitter vectors representing geodesics intersecting the hyperbolic disk `B(0, R)`:
 `{v | |v₁| ≤ sinh R}`. -/
-def ballGeodesics (R : ℝ) : Set (ℝ × ℝ × ℝ) :=
+@[nolint defsWithUnderscore] def ballGeodesics (R : ℝ) : Set (ℝ × ℝ × ℝ) :=
   {v : ℝ × ℝ × ℝ | |v.1| ≤ Real.sinh R}
 
 /-- The normalized kinematic probability measure `μ_R` on geodesics intersecting `B(0, R)`
 (`main.tex:483`). -/
-noncomputable def kinematicProbMeasure (R : ℝ) : Measure (ℝ × ℝ × ℝ) :=
+@[nolint defsWithUnderscore] noncomputable def kinematicProbMeasure (R : ℝ) : Measure (ℝ × ℝ × ℝ) :=
   (ENNReal.ofReal (4 * Real.pi * Real.sinh R)⁻¹) •
     (volume.restrict (Set.Icc (-Real.sinh R) (Real.sinh R) ×ˢ
       Set.Ioo (0 : ℝ) (2 * Real.pi))).map deSitterMap
+
+/-- Unfolding lemma for `kinematicProbMeasure`. -/
+theorem kinematicProbMeasure_eq (R : ℝ) : kinematicProbMeasure R =
+    (ENNReal.ofReal (4 * Real.pi * Real.sinh R)⁻¹) • (volume.restrict
+      (Set.Icc (-Real.sinh R) (Real.sinh R) ×ˢ Set.Ioo (0 : ℝ) (2 * Real.pi))).map
+      deSitterMap := by rw [kinematicProbMeasure]
 
 /-- The random geodesic hash function `h_γ(x) ∈ Bool` assigning a point to one side of the
 geodesic `γ` (`main.tex:474`, `main.tex:485`). -/
@@ -295,6 +295,8 @@ noncomputable def geodesicHash (v : ℝ × ℝ × ℝ) (x : PoincareDisk2) : Boo
 theorem geodesicHash_eq_decide (v : ℝ × ℝ × ℝ) (x : PoincareDisk2) :
     geodesicHash v x = decide (0 ≤ minkowskiInner (poincareToHyperboloid x).toVec v) := by
   rw [geodesicHash]
+
+attribute [nolint defsWithUnderscore] fullGeodesicStrip geodesicHash
 
 lemma measurableSet_geodesicHash_eq (x y : PoincareDisk2) :
     MeasurableSet {v : ℝ × ℝ × ℝ | geodesicHash v x = geodesicHash v y} := by
@@ -1492,4 +1494,3 @@ theorem lsh_ub_2d {R r c : ℝ} (hR : 0 < R) (hr : 0 < r) (hc : 1 < c) :
   simpa only [p₁, p₂, mul_div_assoc] using h
 
 end Papers.arxiv_2603_19724
-

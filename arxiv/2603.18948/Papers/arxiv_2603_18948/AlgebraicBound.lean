@@ -61,26 +61,27 @@ Theorem 1.3.
 
 - `Improved_bound_on_s-saturated_families.tex`
   (`arXiv:2603.18948v1`):
-  - `\label{Cor:IncrGG}`:
+  - Corollary 4.1 (`Improved_bound_on_s-saturated_families.tex:622-624`):
     `Papers.arxiv_2603_18948.IsMatchingSaturated.isUpperSet_compls_sdiff_univ`,
     `Papers.arxiv_2603_18948.IsMatchingSaturated.isUpperSet_compls_compl`,
     `Papers.arxiv_2603_18948.IsMatchingSaturated.isUpperSet_iterDisjointOcc`.
-  - `\label{claim:PPPP}`:
+  - Claim 4.8 (`Improved_bound_on_s-saturated_families.tex:796-798`):
     `Papers.arxiv_2603_18948.decomposedPoly_mul_eq_zero_of_subset`,
     `Papers.arxiv_2603_18948.cubeInnerProd_decomposedPoly_eq_zero_of_subset`,
     `Papers.arxiv_2603_18948.supersetDecompPoly_mul_eq_zero_of_ne`,
     `Papers.arxiv_2603_18948.cubeInnerProd_supersetDecompPoly_eq_zero_of_ne`.
-  - `\label{Claim:PQPQ}`:
+  - Claim 4.9 (`Improved_bound_on_s-saturated_families.tex:809-812`):
     `Papers.arxiv_2603_18948.decomposedPoly_mul_initSegFin_eq_zero_of_subset`,
     `Papers.arxiv_2603_18948.cubeInnerProd_decomposedPoly_initSegFin_eq_zero_of_subset`,
     `Papers.arxiv_2603_18948.supersetDecompPoly_mul_decomposedPoly_eq_zero`,
     `Papers.arxiv_2603_18948.cubeInnerProd_supersetDecompPoly_decomposedPoly_eq_zero`.
-  - `\label{claim:FinalLinearInd}`:
+  - Proposition 4.7 (`Improved_bound_on_s-saturated_families.tex:791-793`):
     `Papers.arxiv_2603_18948.linearIndependent_supersetDecompPoly`.
-  - `\label{prop:Final}`:
+  - Lemma 4.6 (`Improved_bound_on_s-saturated_families.tex:766-768`):
     `Papers.arxiv_2603_18948.finrank_span_familyPolyLevel_ge`,
     `Papers.arxiv_2603_18948.finrank_span_familyPolyLevel_ge_threshold`.
-  - `\label{thm:main}`: `Papers.arxiv_2603_18948.card_ge_algebraic_threshold`.
+  - Theorem 1.3 (`Improved_bound_on_s-saturated_families.tex:169-172`):
+    `Papers.arxiv_2603_18948.card_ge_algebraic_threshold`.
 -/
 
 public section
@@ -122,6 +123,7 @@ section RefinedAlgebraic
 variable {α : Type*} [DecidableEq α]
 
 /-- Canonical $k$-element initial segment $\{j \in \mathrm{Fin}(m) : j < k\}$. -/
+@[nolint defsWithUnderscore]
 def initSegFin (m k : ℕ) : Finset (Fin m) :=
   Finset.univ.filter fun j : Fin m ↦ j.val < k
 
@@ -151,6 +153,7 @@ private lemma card_initSegFin {m k : ℕ} (hkm : k ≤ m) :
 
 /-- Extended decomposition $C^G$ of a superset $G \supseteq G_0 = \bigsqcup_j B_j$, placing
 $G \setminus G_0$ into the first block so $B_j \subseteq C_j^G$ for all $j$. -/
+@[nolint defsWithUnderscore]
 def extendDecomp {s : ℕ} (hs1 : 1 ≤ s - 1) (B : Fin (s - 1) → Finset α)
     (G₀ G : Finset α) (j : Fin (s - 1)) : Finset α :=
   if j = ⟨0, hs1⟩ then B j ∪ (G \ G₀) else B j
@@ -227,6 +230,7 @@ private lemma extendDecomp_biUnion {s : ℕ} (hs1 : 1 ≤ s - 1)
 
 /-- Polynomial $p_{G, k, S}$ associated with $G \in \mathcal{G}_0$ and
 $S \subseteq \mathrm{Fin}(s - 1)$ of size $k$ using the canonical extended decomposition. -/
+@[nolint defsWithUnderscore]
 def supersetDecompPoly {s : ℕ} (hs1 : 1 ≤ s - 1)
     (B : Fin (s - 1) → Finset α) (G₀ G : Finset α)
     (S : Finset (Fin (s - 1))) : (α → Bool) → ℝ :=
@@ -322,10 +326,10 @@ theorem cubeInnerProd_supersetDecompPoly_eq_zero_of_ne [Fintype α] {s k : ℕ}
   cubeInnerProd_decomposedPoly_eq_zero_of_subset hℱ hB
     (subset_extendDecomp hs1 B G₀ G) (subset_extendDecomp hs1 B G₀ G') hScard hS'card hSS'
 
-/-- Relabeling lemma (`\eqref{RelationBDBD}`): given pairwise disjoint $B_0, \dots, B_{s-2} \in
-\mathcal{F}$ and $D_0, \dots, D_{s-2} \in \mathcal{F}$, for any $k \le s - 1$ there exists a
-permutation $\sigma$ of $\mathrm{Fin}(s - 1)$ such that $\bigcup_{j < k} D_{\sigma(j)}$ meets
-every $B_h$ ($h < k$). -/
+/-- Relabeling lemma (Equation (12), `Improved_bound_on_s-saturated_families.tex:783`): given
+pairwise disjoint $B_0, \dots, B_{s-2} \in \mathcal{F}$ and $D_0, \dots, D_{s-2} \in
+\mathcal{F}$, for any $k \le s - 1$ there exists a permutation $\sigma$ of $\mathrm{Fin}(s - 1)$
+such that $\bigcup_{j < k} D_{\sigma(j)}$ meets every $B_h$ ($h < k$). -/
 private lemma exists_perm_hitting_initSeg {s : ℕ} {ℱ : Finset (Finset α)}
     (hℱ : IsMatchingSaturated s ℱ)
     {B D : Fin (s - 1) → Finset α} (hB : ∀ j, B j ∈ ℱ) (hD : ∀ j, D j ∈ ℱ)

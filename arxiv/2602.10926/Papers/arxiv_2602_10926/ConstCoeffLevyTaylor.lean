@@ -24,7 +24,7 @@ import Mathlib.RingTheory.PowerSeries.Substitution
 /-!
 # Directional Taylor Differentiation and Coefficient Matching for Lévy Generators
 
-Auxiliary analytical lemmas supporting Section 8.3b (`\label{thm:mainPosGenerators}`) of
+Auxiliary analytical lemmas supporting Section 8.3b (Theorem 115) of
 Philipp J. di Dio, *Linear Operators on Polynomials and $K$-Positivity Preserver -- A journey from
 analysis to algebra and back* (`arXiv:2602.10926v1`), proved under standard Lean axioms.
 
@@ -41,7 +41,7 @@ analysis to algebra and back* (`arXiv:2602.10926v1`), proved under standard Lean
 
 ## Source correspondence
 
-Supports Chapter 8 (`\label{ch:generatorsConstant}`), Section 8.3 (`\label{thm:mainPosGenerators}`,
+Supports Chapter 8, Section 8.3 (Theorem 115,
 lines 4430–4472) of `arXiv:2602.10926v1`.
 
 ## Formalization notes
@@ -532,6 +532,7 @@ private lemma taylorPS_charFunSlice {μ : Measure (Fin n → ℝ)} [IsProbabilit
 
 /-- The cumulant sequence $(a_\alpha)_{\alpha \in \mathbb{N}_0^n}$ associated to a
 unit-ball-truncated Lévy–Khintchine tuple $(b, \Sigma, \nu)$. -/
+@[nolint defsWithUnderscore]
 def levyCumulantSeq (b : Fin n → ℝ) (S : Matrix (Fin n) (Fin n) ℝ)
     (ν : Measure (Fin n → ℝ)) (α : Fin n →₀ ℕ) : ℝ :=
   if α = 0 then 0

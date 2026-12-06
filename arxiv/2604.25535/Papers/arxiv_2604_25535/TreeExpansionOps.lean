@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ combinators (`HasNodeExpansion`, `HasPairExpansion`, `assembleBranches`, `consFi
   `Papers.arxiv_2604_25535.HasBacktrackingStar`, `Papers.arxiv_2604_25535.IsBacktracking`,
   `Papers.arxiv_2604_25535.backtrackingTrees`,
   `Papers.arxiv_2604_25535.exists_edgeMult_ge_three_of_backtracking`: backtracking patterns,
-  $\mathcal{B}^k_i$, and edge multiplicity $\ge 3$ (`article.tex`, lines 1739--1754, 1767--1770).
+  $\mathcal{B}^k_i$, and edge multiplicity $\ge 3$ (`arxiv.tex`, lines 1848--1864, 1877--1880).
 - `Papers.arxiv_2604_25535.liftSubtree1`, `Papers.arxiv_2604_25535.liftPlantedTree1`,
   `Papers.arxiv_2604_25535.barTrees_card_le`, `Papers.arxiv_2604_25535.nbtTrees_card_le`,
   `Papers.arxiv_2604_25535.backtrackingTrees_card_le`: depth lifting and cardinality bounds.
@@ -37,8 +37,8 @@ combinators (`HasNodeExpansion`, `HasPairExpansion`, `assembleBranches`, `consFi
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`, Section 2.2
-  (`article.tex`, lines 1738--1754, 1767--1770) and Bayati--Lelarge--Montanari (2015, Lemma 3).
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`, Section 2.3
+  (`arxiv.tex`, lines 1848--1864, 1877--1880) and Bayati--Lelarge--Montanari (2015, Lemma 3).
 
 ## Formalization Notes
 
@@ -52,10 +52,10 @@ namespace Papers.arxiv_2604_25535
 open Matrix
 open scoped BigOperators
 
-/-! ### Backtracking paths of length 3 and backtracking stars (`article.tex`, lines 1739--1754) -/
+/-! ### Backtracking paths of length 3 and backtracking stars (`arxiv.tex`, lines 1848--1864) -/
 
-/-- A planted labeled tree `T` contains a backtracking path of length `3` (`article.tex`,
-lines 1741--1742): directed edges $a \to b \to c \to d$ with $\ell(a) = \ell(c)$ and
+/-- A planted labeled tree `T` contains a backtracking path of length `3` (`arxiv.tex`,
+lines 1851--1852): directed edges $a \to b \to c \to d$ with $\ell(a) = \ell(c)$ and
 $\ell(b) = \ell(d)$. -/
 def HasBacktrackingPath3 {d k n : ℕ} (T : PlantedTree d k n) : Prop :=
   ∃ a b c : T.shape.NonRoot,
@@ -71,9 +71,9 @@ theorem hasBacktrackingPath3_iff {d k n : ℕ} (T : PlantedTree d k n) :
         T.shape.parent b = some c ∧
         T.label (some a) = T.label (some c) ∧
         T.label (some b) = T.label (T.shape.parent c) :=
-  Iff.rfl
+  by rfl
 
-/-- A planted labeled tree `T` contains a backtracking star (`article.tex`, lines 1743--1744):
+/-- A planted labeled tree `T` contains a backtracking star (`arxiv.tex`, lines 1853--1854):
 distinct vertices $a \neq b$ with $a, b \to c \to d$ and $\ell(a) = \ell(b) = \ell(d)$. -/
 def HasBacktrackingStar {d k n : ℕ} (T : PlantedTree d k n) : Prop :=
   ∃ a b c : T.shape.NonRoot,
@@ -91,20 +91,20 @@ theorem hasBacktrackingStar_iff {d k n : ℕ} (T : PlantedTree d k n) :
         T.shape.parent b = some c ∧
         T.label (some a) = T.label (T.shape.parent c) ∧
         T.label (some b) = T.label (T.shape.parent c) :=
-  Iff.rfl
+  by rfl
 
 /-- Predicate expressing that `T` contains either a backtracking path of length `3` or a
-backtracking star (`article.tex`, lines 1752--1753). -/
+backtracking star (`arxiv.tex`, lines 1861--1863). -/
 def IsBacktracking {d k n : ℕ} (T : PlantedTree d k n) : Prop :=
   HasBacktrackingPath3 T ∨ HasBacktrackingStar T
 
 theorem isBacktracking_iff {d k n : ℕ} (T : PlantedTree d k n) :
     IsBacktracking T ↔ HasBacktrackingPath3 T ∨ HasBacktrackingStar T :=
-  Iff.rfl
+  by rfl
 
 /-- Set $\mathcal{B}^k_i \subseteq \overline{\mathcal{T}}^k_i$ of planted labeled trees rooted at
-`i` that contain at least one backtracking path of length `3` or backtracking star (`article.tex`,
-lines 1751--1753). -/
+`i` that contain at least one backtracking path of length `3` or backtracking star (`arxiv.tex`,
+lines 1861--1863). -/
 noncomputable def backtrackingTrees (d k n : ℕ) (i : Fin n) : Finset (PlantedTree d k n) := by
   classical
   exact (barTrees d k n i).filter fun T ↦ HasBacktrackingPath3 T ∨ HasBacktrackingStar T
@@ -128,7 +128,7 @@ theorem backtrackingTrees_subset_barTrees (d k n : ℕ) (i : Fin n) :
 
 /-- Every backtracking tree (`HasBacktrackingPath3` or `HasBacktrackingStar`) contains an
 undirected label pair `{j, l}` with `j < l` appearing with multiplicity at least `3`
-(`article.tex`, lines 1767--1770). -/
+(`arxiv.tex`, lines 1877--1880). -/
 theorem exists_edgeMult_ge_three_of_backtracking {d k n : ℕ} {T : PlantedTree d k n}
     (hbt : HasBacktrackingPath3 T ∨ HasBacktrackingStar T) :
     ∃ j l : Fin n, j < l ∧ 3 ≤ edgeMult T j l := by
@@ -180,14 +180,14 @@ theorem exists_edgeMult_ge_three_of_backtracking {d k n : ℕ} {T : PlantedTree 
 
 /-! ### Depth-lifting of planted trees (`k₁ ≤ k₂`) and cardinality bounds -/
 
-@[expose] public section
-
 /-- Lift an unmarked subtree shape of height bound `h` to height bound `h + 1`. -/
+@[expose]
 def liftSubtree1 {d : ℕ} : ∀ {h : ℕ}, SubtreeShape d h → SubtreeShape d (h + 1)
   | 0, .leaf _ => .node ⟨0, Nat.zero_lt_succ d⟩ Fin.elim0
   | _ + 1, .node m ch => .node m (fun a ↦ liftSubtree1 (ch a))
 
 /-- Bijection between non-root vertices of `S` and of `liftSubtree1 S`. -/
+@[expose]
 noncomputable def liftNonRootEquiv {d : ℕ} :
     ∀ {h : ℕ} (S : SubtreeShape d h), S.NonRoot ≃ (liftSubtree1 S).NonRoot
   | 0, .leaf _ =>
@@ -203,8 +203,6 @@ noncomputable def liftNonRootEquiv {d : ℕ} :
           invFun := fun ⟨a, v⟩ ↦ ⟨a, (liftNonRootEquiv (ch a)).symm v⟩
           left_inv := fun ⟨_, _⟩ ↦ by simp
           right_inv := fun ⟨_, _⟩ ↦ by simp }
-
-end
 
 @[simp]
 theorem liftSubtree1_leaf {d : ℕ} (c : Fin (d + 1)) :
@@ -244,10 +242,9 @@ theorem liftSubtree1_parent {d : ℕ} :
           cases (ch a).parent v <;> rfl
       exact hu u
 
-@[expose] public section
-
 /-- Lift a planted labeled tree of depth bound `h + 1` to depth bound `h + 2`, preserving labels
 and matrix weights `treeWeightW`. -/
+@[expose]
 noncomputable def liftPlantedTree1 {d h n : ℕ} (T : PlantedTree d (h + 1) n) :
     PlantedTree d (h + 2) n where
   shape := liftSubtree1 T.shape
@@ -270,8 +267,6 @@ noncomputable def liftPlantedTree1 {d h n : ℕ} (T : PlantedTree d (h + 1) n) :
           Equiv.optionCongr (liftNonRootEquiv T.shape) (some u) := rfl
       rw [heq, Equiv.symm_apply_apply]
     simpa [Function.comp_apply, hp, hsome] using h0
-
-end
 
 theorem liftPlantedTree1_label_map {d h n : ℕ} (T : PlantedTree d (h + 1) n)
     (v : Option T.shape.NonRoot) :
@@ -430,7 +425,7 @@ theorem subtreeShape_nonRoot_card_le (d : ℕ) :
       omega
 
 /-- Every planted shape of maximum degree `d` and depth bound `k` has at most
-$1 + d + \cdots + d^{k-1}$ non-root vertices (edges), matching `article.tex`, line 1696. -/
+$1 + d + \cdots + d^{k-1}$ non-root vertices (edges), matching `arxiv.tex`, line 1805. -/
 theorem plantedShape_nonRoot_card_le (d : ℕ) :
     ∀ (k : ℕ) (S : PlantedShape d k),
       Fintype.card S.NonRoot ≤ ∑ t ∈ Finset.range k, d ^ t

@@ -6,7 +6,7 @@ Lean 4 formalization of Dali Zangurashvili, *The factorization system of a radic
 
 The following minor discrepancy was found in `Factorization_system.tex` (`arXiv:2607.23105`) during formalization:
 
-### 1. Theorem 3.1 (, `Factorization_system.tex:281`) — Normality of the Induced Product Map
+### 1. Theorem 3.1 (`Factorization_system.tex:281`) — Normality of the Induced Product Map
 
 - **Source statement** (`Factorization_system.tex:275-282`):
   > Let $\mathcal{C}$ be a homological category. ... if $m$ and $m'$ are normal subobjects whose intersection is the zero subobject, then there exists a unique morphism $t : C \times C' \to D$ making the diagram commutative. Moreover, $t$ itself is a **normal subobject**, which is the supremum of $m$ and $m'$ in the partially ordered class of subobjects of $D$.
@@ -39,13 +39,12 @@ The following minor discrepancy was found in `Factorization_system.tex` (`arXiv:
 ## Scope
 
 - All definitions, propositions, lemmas, theorems, and corollaries of Sections 2–4 of `Factorization_system.tex` (`arXiv:2607.23105`) are formalized in `namespace Papers.arxiv_2607_23105` on canonical `Mathlib` and `PaperLib` categorical carriers (`CategoryTheory.IsHomological`, `CategoryTheory.IsNormalMono`, `CategoryTheory.MorphismProperty.IsOrthogonalFactorization`, `CategoryTheory.Reflective`, `CategoryTheory.Functor.IsFibered`, `CategoryTheory.WellPowered`). (Expository Example 4.5 and Remark 4.6 in Section 4 are non-theorem commentary and advance the shared LaTeX `[theo]` section counter.)
-- **Formalization note note**: Theorem 3.1 (, `Factorization_system.tex:281`) asserts literally that the induced product morphism `t : C × C' ⟶ D` of two disjoint normal subobjects is a *normal* subobject; this is false in a general homological category (counterexample in torsion-free abelian groups proved in `ExamplesAndErrata.lean`), and the sharp amended statement (`Mono t` and `IsLUB {m, m'} t`) is proved in `HomologicalPrelims.lean` and suffices for all downstream results in Sections 3–4. See [Formalization Notes](#formalization-notes).
+- **Formalization note**: Theorem 3.1 (`Factorization_system.tex:281`) asserts literally that the induced product morphism `t : C × C' ⟶ D` of two disjoint normal subobjects is a *normal* subobject; this is false in a general homological category (counterexample in torsion-free abelian groups proved in `ExamplesAndErrata.lean`), and the sharp amended statement (`Mono t` and `IsLUB {m, m'} t`) is proved in `HomologicalPrelims.lean` and suffices for all downstream results in Sections 3–4. See [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv_2607_23105.lean` | Root export module re-exporting all six submodules. |
 | `Papers/arxiv_2607_23105/Defs.lean` | Product inclusions (`leftIncl`, `rightIncl`), slice adjunction (`sliceRightAdjoint`, `sliceAdjunction`), `IsSemiLeftExact`, `IsTrivialCovering`, `HomologicalRadical`, `TorsionFree`, and `IsIdempotent`. |
 | `Papers/arxiv_2607_23105/TransportFactorization.lean` | Section 2 transport of orthogonal factorization systems (Theorems 2.1, 2.3, 2.6; Corollaries 2.2, 2.4; Proposition 2.5; Lemma 2.7; eq. `(2.6)`). |
 | `Papers/arxiv_2607_23105/HomologicalPrelims.lean` | Homological category preliminaries (Propositions 2.8, 2.9) and amended Theorem 3.1 (couniversal property of products). |
@@ -68,7 +67,7 @@ The following minor discrepancy was found in `Factorization_system.tex` (`arXiv:
 | Lemma 2.7 | `urlp_le_right_of_left_le`, `mem_urlp_iff_isIso_pullback` |
 | Proposition 2.8 | `normalMono_hasCokernel_and_isKernel`, `regularEpi_isCokernel_of_kernel` |
 | Proposition 2.9 | `mono_right_of_isPullback_left`, `isPullback_right_of_isIso_left`, `isRegularEpi_mid_of_isRegularEpi_outer` |
-| Theorem 3.1 (, repaired; see `## Formalization Notes`) | `isNormalMono_leftIncl`, `isNormalMono_rightIncl`, `isZero_pullback_leftIncl_rightIncl`, `existsUnique_prod_desc_of_disjoint_normalMonos`, `mono_and_isLUB_of_prod_desc_of_disjoint_normalMonos`, `not_forall_isNormalMono_prod_desc_in_homological_category` |
+| Theorem 3.1 (repaired; see [Formalization Notes](#formalization-notes)) | `isNormalMono_leftIncl`, `isNormalMono_rightIncl`, `isZero_pullback_leftIncl_rightIncl`, `existsUnique_prod_desc_of_disjoint_normalMonos`, `mono_and_isLUB_of_prod_desc_of_disjoint_normalMonos`, `not_forall_isNormalMono_prod_desc_in_homological_category` |
 | Proposition 3.2 | `intersection_isNormalMono`, `image_quotient_isNormalMono_and_disjoint`, `normalSup_diagram_isLUB`, `exists_normalSup` |
 | Proposition 3.3 | `cokernel_of_right_incl_in_normalSup`, `cokernel_of_left_incl_in_normalSup` |
 | Proposition 3.4 | `isRegularEpi_comp_cokernel_iff_isIso_sup`, `tfae_normalSup_isIso`, `isRegularEpi_comp_cokernel_iff_sup_eq_top` |

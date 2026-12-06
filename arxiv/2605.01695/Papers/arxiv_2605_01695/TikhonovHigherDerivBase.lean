@@ -31,8 +31,7 @@ for `Papers.arxiv_2605_01695.TikhonovHigherDeriv`.
 ## Source correspondence
 
 * `main_v2.tex` (`arXiv:2605.01695`, Section 3):
-  - Supporting infrastructure for Proposition 3.5(3) (`\label{prop:mto0quant}`,
-    `\eqref{eq:tik-higher}`).
+  - Supporting infrastructure for Proposition 3.5(3) (Eq. (23)).
 
 ## Formalization Notes
 

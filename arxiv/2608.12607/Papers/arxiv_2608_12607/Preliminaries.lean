@@ -42,11 +42,13 @@ equivalence, punctured orthonormal arrays, diagonal extension, and single-column
 ## Source correspondence
 
 From `QLS6_cardinality_29.tex` (`arXiv:2608.12607`):
-- Section : `QuantumLatinSquare`, `QuantumLatinSquare.IsReal`,
-  `QuantumLatinSquare.card`, `qlsSpectrum`, `PuncturedOrthonormalArray`.
-- Proposition : `diagonalExtension`, `diagonalExtension_card`,
-  `diagonalExtension_isReal`.
-- Lemma : `punctured_missing_column`, `punctured_missing_column_real`.
+- Section 2 (`QLS6_cardinality_29.tex:107-149`, Definitions 2.1–2.2): `QuantumLatinSquare`,
+  `QuantumLatinSquare.IsReal`, `QuantumLatinSquare.card`, `qlsSpectrum`,
+  `PuncturedOrthonormalArray`.
+- Proposition 2.3 (`QLS6_cardinality_29.tex:154-168`): `diagonalExtension`,
+  `diagonalExtension_card`, `diagonalExtension_isReal`.
+- Lemma 2.4 (`QLS6_cardinality_29.tex:182-187`): `punctured_missing_column`,
+  `punctured_missing_column_real`.
 
 ## Formalization Notes
 
@@ -63,6 +65,7 @@ open scoped Matrix
 
 /-- Canonical isometric `ℝ`-linear embedding of `EuclideanSpace ℝ (Fin m)` into
 `EuclideanSpace ℂ (Fin m)` via coordinatewise coercion `ℝ → ℂ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def realToComplex (m : ℕ) :
     EuclideanSpace ℝ (Fin m) →ₗᵢ[ℝ] EuclideanSpace ℂ (Fin m) where
   toLinearMap :=
@@ -216,8 +219,11 @@ structure QuantumLatinSquare (n : ℕ) where
   /-- Every column is an orthonormal family in `EuclideanSpace ℂ (Fin n)`. -/
   col_orthonormal : ∀ j : Fin n, Orthonormal ℂ (fun i : Fin n ↦ entries i j)
 
+attribute [nolint defsWithUnderscore] QuantumLatinSquare.entries
+
 namespace QuantumLatinSquare
 
+@[nolint defsWithUnderscore]
 instance instFunLike (n : ℕ) :
     FunLike (QuantumLatinSquare n) (Fin n) (Fin n → EuclideanSpace ℂ (Fin n)) where
   coe Φ := Φ.entries
@@ -246,6 +252,7 @@ theorem entry_ne_zero {n : ℕ} (Φ : QuantumLatinSquare n) (i j : Fin n) : Φ i
   norm_ne_zero_iff.mp ((Φ.norm_eq_one i j).trans_ne one_ne_zero)
 
 /-- The `i`-th row of `Φ` as an orthonormal basis of `EuclideanSpace ℂ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rowOrthonormalBasis {n : ℕ} (Φ : QuantumLatinSquare n) (i : Fin n) :
     OrthonormalBasis (Fin n) ℂ (EuclideanSpace ℂ (Fin n)) :=
   orthonormalBasisOfOrthonormal (Fintype.card_fin n) (Φ.row_orthonormal i)
@@ -256,6 +263,7 @@ theorem coe_rowOrthonormalBasis {n : ℕ} (Φ : QuantumLatinSquare n) (i : Fin n
   coe_orthonormalBasisOfOrthonormal (Fintype.card_fin n) (Φ.row_orthonormal i)
 
 /-- The `j`-th column of `Φ` as an orthonormal basis of `EuclideanSpace ℂ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def colOrthonormalBasis {n : ℕ} (Φ : QuantumLatinSquare n) (j : Fin n) :
     OrthonormalBasis (Fin n) ℂ (EuclideanSpace ℂ (Fin n)) :=
   orthonormalBasisOfOrthonormal (Fintype.card_fin n) (Φ.col_orthonormal j)
@@ -284,6 +292,7 @@ theorem isQuantumLatinSquare_iff_orthonormalBasis {n : ℕ}
 
 /-- A quantum Latin square is real if all coordinates of all its entries have zero imaginary
 part. -/
+@[nolint defsWithUnderscore]
 def IsReal {n : ℕ} (Φ : QuantumLatinSquare n) : Prop :=
   ∀ i j k, (Φ i j k).im = 0
 
@@ -301,6 +310,7 @@ theorem isReal_iff_exists_real {n : ℕ} (Φ : QuantumLatinSquare n) :
 
 /-- The cardinality of a quantum Latin square `Φ`, defined as the number of distinct projective
 rays represented by its entries. -/
+@[nolint defsWithUnderscore]
 noncomputable def card {n : ℕ} (Φ : QuantumLatinSquare n) : ℕ :=
   (@Finset.image _ _ (Classical.typeDecidableEq _)
     (fun p : Fin n × Fin n ↦ Projectivization.mk ℂ (Φ p.1 p.2) (Φ.entry_ne_zero p.1 p.2))
@@ -316,6 +326,7 @@ theorem card_def {n : ℕ} (Φ : QuantumLatinSquare n)
 end QuantumLatinSquare
 
 /-- The cardinality spectrum of quantum Latin squares of order `n`. -/
+@[nolint defsWithUnderscore]
 def qlsSpectrum (n : ℕ) : Set ℕ :=
   { c : ℕ | ∃ Φ : QuantumLatinSquare n, Φ.card = c }
 
@@ -338,6 +349,8 @@ structure PuncturedOrthonormalArray (𝕜 : Type*) [RCLike 𝕜] (n : ℕ) where
   /-- Every punctured column `(v_{ij})_{i ≠ j}` is orthonormal. -/
   col_orthonormal : ∀ j : Fin n,
     Orthonormal 𝕜 (fun i : { i : Fin n // i ≠ j } ↦ entries i.1 j i.2)
+
+attribute [nolint defsWithUnderscore] PuncturedOrthonormalArray.entries
 
 private theorem card_subtype_ne_fin (n : ℕ) (i : Fin n) :
     Fintype.card { j : Fin n // j ≠ i } = n - 1 := by
@@ -363,6 +376,7 @@ theorem entry_ne_zero {𝕜 : Type*} [RCLike 𝕜] {n : ℕ}
 
 /-- The `i`-th punctured row of `V` as an orthonormal basis of
 `EuclideanSpace 𝕜 (Fin (n - 1))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rowOrthonormalBasis {𝕜 : Type*} [RCLike 𝕜] {n : ℕ}
     (V : PuncturedOrthonormalArray 𝕜 n) (i : Fin n) :
     OrthonormalBasis { j : Fin n // j ≠ i } 𝕜 (EuclideanSpace 𝕜 (Fin (n - 1))) :=
@@ -376,6 +390,7 @@ theorem coe_rowOrthonormalBasis {𝕜 : Type*} [RCLike 𝕜] {n : ℕ}
 
 /-- The `j`-th punctured column of `V` as an orthonormal basis of
 `EuclideanSpace 𝕜 (Fin (n - 1))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def colOrthonormalBasis {𝕜 : Type*} [RCLike 𝕜] {n : ℕ}
     (V : PuncturedOrthonormalArray 𝕜 n) (j : Fin n) :
     OrthonormalBasis { i : Fin n // i ≠ j } 𝕜 (EuclideanSpace 𝕜 (Fin (n - 1))) :=
@@ -389,6 +404,7 @@ theorem coe_colOrthonormalBasis {𝕜 : Type*} [RCLike 𝕜] {n : ℕ}
 
 /-- Embed a real punctured orthonormal array into a complex punctured orthonormal array via
 `realToComplex (n - 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def toComplex {n : ℕ} (V : PuncturedOrthonormalArray ℝ n) :
     PuncturedOrthonormalArray ℂ n where
   entries i j hij := realToComplex (n - 1) (V.entries i j hij)
@@ -402,6 +418,7 @@ theorem toComplex_entries {n : ℕ} (V : PuncturedOrthonormalArray ℝ n)
 
 /-- The number of distinct projective rays in `ℙ ℂ (EuclideanSpace ℂ (Fin (n - 1)))` represented
 by the off-diagonal entries of `V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def offDiagRayCard {n : ℕ} (V : PuncturedOrthonormalArray ℂ n) : ℕ :=
   (@Finset.image _ _ (Classical.typeDecidableEq _)
     (fun p : { p : Fin n × Fin n // p.1 ≠ p.2 } ↦
@@ -413,7 +430,10 @@ theorem offDiagRayCard_def {n : ℕ} (V : PuncturedOrthonormalArray ℂ n)
     V.offDiagRayCard = (Finset.univ.image fun p : { p : Fin n × Fin n // p.1 ≠ p.2 } ↦
       Projectivization.mk ℂ (V.entries p.1.1 p.1.2 p.2)
         (V.entry_ne_zero p.1.1 p.1.2 p.2)).card := by
-  change (@Finset.image _ _ (Classical.typeDecidableEq _) _ Finset.univ).card = _
+  change (@Finset.image _ _ (Classical.typeDecidableEq _)
+    (fun p : { p : Fin n × Fin n // p.1 ≠ p.2 } ↦
+      Projectivization.mk ℂ (V.entries p.1.1 p.1.2 p.2)
+        (V.entry_ne_zero p.1.1 p.1.2 p.2)) Finset.univ).card = _
   congr 1; ext r; simp
 
 /-- If the off-diagonal cells are partitioned by a surjective labeling into `Fin k` whose fibers
@@ -464,6 +484,7 @@ end PuncturedOrthonormalArray
 
 /-- Isometric embedding `v ↦ (0, v)` of `EuclideanSpace ℂ (Fin (n - 1))` into the last `n - 1`
 coordinates of `EuclideanSpace ℂ (Fin n)` when `1 ≤ n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def embedTail {n : ℕ} (hn : 1 ≤ n) :
     EuclideanSpace ℂ (Fin (n - 1)) →ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n) where
   toLinearMap :=
@@ -530,6 +551,7 @@ private theorem orthonormal_insert_single_zero {n : ℕ} (hn : 1 ≤ n) (i : Fin
 
 /-- Adjoin a common diagonal unit vector `e_0` to a punctured orthonormal array `V` of order `n`
 to obtain a quantum Latin square of order `n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def diagonalExtension {n : ℕ} (hn : 1 ≤ n)
     (V : PuncturedOrthonormalArray ℂ n) : QuantumLatinSquare n where
   entries i j :=
@@ -556,13 +578,13 @@ theorem diagonalExtension_apply {n : ℕ} (hn : 1 ≤ n)
 theorem diagonalExtension_diag {n : ℕ} (hn : 1 ≤ n)
     (V : PuncturedOrthonormalArray ℂ n) (i : Fin n) :
     diagonalExtension hn V i i = EuclideanSpace.single ⟨0, hn⟩ (1 : ℂ) := by
-  simp [diagonalExtension_apply]
+  simp [diagonalExtension_apply hn V]
 
 @[simp]
 theorem diagonalExtension_offDiag {n : ℕ} (hn : 1 ≤ n)
     (V : PuncturedOrthonormalArray ℂ n) {i j : Fin n} (hij : i ≠ j) :
     diagonalExtension hn V i j = embedTail hn (V.entries i j hij) := by
-  simp [diagonalExtension_apply, hij]
+  simp [diagonalExtension_apply hn V, hij]
 
 /-- The ray cardinality of `diagonalExtension hn V` equals `1 + V.offDiagRayCard`. -/
 theorem diagonalExtension_card {n : ℕ} (hn : 1 ≤ n) (V : PuncturedOrthonormalArray ℂ n) :
@@ -616,7 +638,7 @@ square. -/
 theorem diagonalExtension_isReal {n : ℕ} (hn : 1 ≤ n) (V : PuncturedOrthonormalArray ℝ n) :
     (diagonalExtension hn V.toComplex).IsReal := by
   intro i j k
-  rw [diagonalExtension_apply]
+  rw [diagonalExtension_apply hn V.toComplex]
   split_ifs with hij
   · simp only [PiLp.single_apply]; split_ifs <;> simp
   · rw [embedTail_apply]; split_ifs <;> rfl

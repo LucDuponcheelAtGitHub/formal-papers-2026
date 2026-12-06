@@ -78,31 +78,38 @@ Analogous definitions using the complement $A^c$ define `quasiCenter A` and `qua
     `radius_pos_of_isOpen`.
   - Interior/closure/open-subspace monotonicity (lines 906–917): `radius_le_radius_interior`,
     `radius_le_radius_closure`, `radius_le_radius_subtype_of_isOpen`.
-  - Theorem 2.25 (lines 970–976): `IsSeparatedSets`, `centerShadow`,
+  - Theorem 4.12 (lines 970–976): `IsSeparatedSets`, `centerShadow`,
     `frontier_union_of_isSeparatedSets`, `radius_union_le_max`, `center_union_eq_of_radius_lt`,
     `radius_union_eq_of_radius_lt`, `center_union_eq_of_radius_eq`,
     `radius_union_eq_of_radius_eq`, `centerShadow_eq_empty_of_radius_le`,
     `radius_union_eq_of_radius_eq'`, `center_union_eq_union_of_radius_eq`.
-  - Theorem 2.26 (lines 996–1003): `radius_union_lt_of_radius_lt`,
+  - Theorem 4.13 (lines 996–1003): `radius_union_lt_of_radius_lt`,
     `radius_union_lt_of_radius_eq` (vacuous on finite spaces by
     `centerShadow_eq_empty_of_radius_le`).
-  - Theorem 3.37 (lines 1029–1038): `shadowFin`, `maxIndex`, `radius_iUnion_le_iSup`,
+  - Theorem 4.14 (lines 1029–1038): `shadowFin`, `maxIndex`, `radius_iUnion_le_iSup`,
     `center_iUnion_eq_of_nonempty`, `radius_iUnion_eq_iSup_of_nonempty`.
-  - Quasi-center, quasi-radius, and largest forward balls (lines 1049–1086): `quasiCenter`,
-    `quasiRadius`, `largest_forwardBall_subset_iff`.
+  - Quasi-center, quasi-radius, and largest forward balls (Theorem 4.18, lines 1049–1086):
+    `quasiCenter`, `quasiRadius`, `largest_forwardBall_subset_iff`.
 
 ## Formalization Notes
 
 - Line 917 (`arXiv:2603.18580`): the stated subspace inequality
   $\mathrm{rad}_X(A) \le \mathrm{rad}_Y(A)$ for $A \subseteq Y \subseteq X$ requires $Y$ to be
   open in $X$ (formalized here as `radius_le_radius_subtype_of_isOpen`).
-- Lines 974 and 1000 (`arXiv:2603.18580`, Theorem 2.25(ii) and Theorem 2.26(ii)): on every finite
+- Lines 974 and 1000 (`arXiv:2603.18580`, Theorem 4.12(ii) and Theorem 4.13(ii)): on every finite
   topological space, `centerShadow_eq_empty_of_radius_le` shows that `radius A ≤ radius B` forces
-  `centerShadow A B = ∅` for separated `A, B`. Thus Theorem 2.25(ii) holds unconditionally
+  `centerShadow A B = ∅` for separated `A, B`. Thus Theorem 4.12(ii) holds unconditionally
   without its nonemptiness hypothesis (`radius_union_eq_of_radius_eq'`,
   `center_union_eq_union_of_radius_eq`), while the equal-radius strict-decrease hypotheses of
-  Theorem 2.26(ii) (`radius_union_lt_of_radius_eq`) are mutually inconsistent in finite spaces
+  Theorem 4.13(ii) (`radius_union_lt_of_radius_eq`) are mutually inconsistent in finite spaces
   (`not_exists_thm226_ii_witness` in `Papers.arxiv_2603_18580.Errata`).
+- Lines 1084–1086 (`arXiv:2603.18580`, Theorem 4.18): in the paper, forward open balls
+  $B^+(x, n)$ are indexed by positive integers ($0 < n$). In `largest_forwardBall_subset_iff`,
+  the converse direction includes the positivity guard `0 < quasiRadius A` because when
+  `quasiRadius A = 0` (which occurs whenever `interior A = ∅`), the degenerate radius-`0` ball
+  `{y : X | (furthernessNat x y : ℕ∞) < 0} = ∅` is vacuously contained in `A` for every
+  `x : X` (including `x ∉ A`), as witnessed by `largest_forwardBall_zero_counterexample` in
+  `Papers.arxiv_2603_18580.Errata`.
 -/
 
 public section

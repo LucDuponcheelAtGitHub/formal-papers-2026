@@ -34,7 +34,10 @@ Information-Theoretic Objectives for Robot Exploration*, `arXiv:2605.12084v1`
 * `Papers.arxiv_2605_12084.observableLoadingRow`, `Papers.arxiv_2605_12084.cosineSim`,
   `Papers.arxiv_2605_12084.logDetSubspaceObj`,
   `Papers.arxiv_2605_12084.IsFeasibleCoordSelection`,
-  `Papers.arxiv_2605_12084.IsOptimalCoordSelection`
+  `Papers.arxiv_2605_12084.not_isFeasibleCoordSelection_empty`,
+  `Papers.arxiv_2605_12084.IsOptimalCoordSelection`,
+  `Papers.arxiv_2605_12084.exists_isOptimalCoordSelection`,
+  `Papers.arxiv_2605_12084.exists_isOptimalCoordSelection_of_orthog`
 * `Papers.arxiv_2605_12084.coordSelector`, `Papers.arxiv_2605_12084.coordProjector`,
   `Papers.arxiv_2605_12084.naive_trace_global_eig`,
   `Papers.arxiv_2605_12084.naive_trace_sub_eig`,
@@ -47,8 +50,8 @@ Information-Theoretic Objectives for Robot Exploration*, `arXiv:2605.12084v1`
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2605.12084v1`): `\label{eq:fim-split}`,
-  `\label{rem:coord-truncation}`.
+* `main.tex` (`arXiv:2605.12084v1`): Eq. (7)–(8), Lemma 2 (Appendix D), Proposition 3
+  (Appendix F), and Remark 2 (Appendix F).
 
 ## Formalization Notes
 
@@ -206,22 +209,28 @@ theorem det_mul_transpose_submatrixOnSets_eq_zero_of_card_lt {m : ℕ}
       (by simpa using Matrix.rank_le_card_width (submatrixOnSets W k o))
   omega
 
-/-- Feasibility of coordinate subset $\mathbf{k}$ for observable subspace $\mathbf{o}$ and cosine
-threshold $\delta_{\mathrm{cos}}$, guarding nonzero loading norms and strict Gram positivity. -/
+/-- Feasibility of nonempty coordinate subset $\mathbf{k}$ for observable subspace $\mathbf{o}$ and
+cosine threshold $\delta_{\mathrm{cos}}$, guarding nonzero loading norms and strict Gram
+positivity. -/
 def IsFeasibleCoordSelection {m : ℕ} (W : Matrix (Fin m) (Fin m) ℝ) (o : Finset (Fin m))
     (δ_cos : ℝ) (k : Finset (Fin m)) : Prop :=
-  k.card ≤ o.card ∧ (∀ i ∈ k, observableLoadingRow W o i ≠ 0) ∧
+  k.Nonempty ∧ k.card ≤ o.card ∧ (∀ i ∈ k, observableLoadingRow W o i ≠ 0) ∧
     (∀ i ∈ k, ∀ j ∈ k, i ≠ j →
       |cosineSim (observableLoadingRow W o i) (observableLoadingRow W o j)| ≤ δ_cos) ∧
     0 < (submatrixOnSets W k o * (submatrixOnSets W k o)ᵀ).det
 
-@[simp] theorem isFeasibleCoordSelection_iff {m : ℕ} (W : Matrix (Fin m) (Fin m) ℝ)
+theorem isFeasibleCoordSelection_iff {m : ℕ} (W : Matrix (Fin m) (Fin m) ℝ)
     (o : Finset (Fin m)) (δ_cos : ℝ) (k : Finset (Fin m)) :
     IsFeasibleCoordSelection W o δ_cos k ↔
-      k.card ≤ o.card ∧ (∀ i ∈ k, observableLoadingRow W o i ≠ 0) ∧
+      k.Nonempty ∧ k.card ≤ o.card ∧ (∀ i ∈ k, observableLoadingRow W o i ≠ 0) ∧
         (∀ i ∈ k, ∀ j ∈ k, i ≠ j →
           |cosineSim (observableLoadingRow W o i) (observableLoadingRow W o j)| ≤ δ_cos) ∧
         0 < (submatrixOnSets W k o * (submatrixOnSets W k o)ᵀ).det := by rfl
+
+/-- The empty coordinate set is never a feasible coordinate selection. -/
+theorem not_isFeasibleCoordSelection_empty {m : ℕ} (W : Matrix (Fin m) (Fin m) ℝ)
+    (o : Finset (Fin m)) (δ_cos : ℝ) : ¬ IsFeasibleCoordSelection W o δ_cos ∅ :=
+  fun h ↦ Finset.not_nonempty_empty h.1
 
 /-- Any parameter index $i_0$ with nonzero loading on nonempty $\mathbf{o}$ forms a feasible
 singleton coordinate selection. -/
@@ -231,7 +240,8 @@ theorem isFeasibleCoordSelection_singleton {m : ℕ} {W : Matrix (Fin m) (Fin m)
   let u : ({i₀} : Finset (Fin m)) := ⟨i₀, Finset.mem_singleton_self i₀⟩
   let _ : Unique ({i₀} : Finset (Fin m)) :=
     ⟨⟨u⟩, fun ⟨x, hx⟩ ↦ Subtype.ext (Finset.mem_singleton.mp hx)⟩
-  refine ⟨by simpa using Finset.card_pos.mpr ho, fun i hi ↦ ?_, fun i hi j hj hij ↦ ?_, ?_⟩
+  refine ⟨Finset.singleton_nonempty i₀, by simpa using Finset.card_pos.mpr ho,
+    fun i hi ↦ ?_, fun i hi j hj hij ↦ ?_, ?_⟩
   · rwa [Finset.mem_singleton.mp hi]
   · exact False.elim (hij ((Finset.mem_singleton.mp hi).trans (Finset.mem_singleton.mp hj).symm))
   · rw [Matrix.det_unique, Subsingleton.elim (default : ({i₀} : Finset (Fin m))) u]
@@ -248,22 +258,61 @@ def IsOptimalCoordSelection {m : ℕ} (W : Matrix (Fin m) (Fin m) ℝ) (o : Fins
   IsFeasibleCoordSelection W o δ_cos k_star ∧ ∀ k, IsFeasibleCoordSelection W o δ_cos k →
     logDetSubspaceObj W k o ≤ logDetSubspaceObj W k_star o
 
-@[simp] theorem isOptimalCoordSelection_iff {m : ℕ} (W : Matrix (Fin m) (Fin m) ℝ)
+theorem isOptimalCoordSelection_iff {m : ℕ} (W : Matrix (Fin m) (Fin m) ℝ)
     (o : Finset (Fin m)) (δ_cos : ℝ) (k_star : Finset (Fin m)) :
     IsOptimalCoordSelection W o δ_cos k_star ↔
       IsFeasibleCoordSelection W o δ_cos k_star ∧ ∀ k, IsFeasibleCoordSelection W o δ_cos k →
         logDetSubspaceObj W k o ≤ logDetSubspaceObj W k_star o := by rfl
 
-/-- Existence of an optimal coordinate selection for any `(W, o, δ_cos)`. -/
+/-- Existence of a nonempty optimal coordinate selection for `(W, o, δ_cos)` whenever $\mathbf{o}$
+is nonempty and at least one parameter has nonzero observable loading. -/
 theorem exists_isOptimalCoordSelection {m : ℕ} (W : Matrix (Fin m) (Fin m) ℝ)
-    (o : Finset (Fin m)) (δ_cos : ℝ) :
+    (o : Finset (Fin m)) (δ_cos : ℝ) (ho : o.Nonempty)
+    (hrow : ∃ i₀ : Fin m, observableLoadingRow W o i₀ ≠ 0) :
     ∃ k_star : Finset (Fin m), IsOptimalCoordSelection W o δ_cos k_star := by
   classical
+  obtain ⟨i₀, hi₀⟩ := hrow
   let feas := Finset.univ.filter fun k : Finset (Fin m) ↦ IsFeasibleCoordSelection W o δ_cos k
-  have hne : feas.Nonempty := ⟨∅, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp⟩⟩
+  have hne : feas.Nonempty := ⟨{i₀}, Finset.mem_filter.mpr
+    ⟨Finset.mem_univ _, isFeasibleCoordSelection_singleton ho δ_cos hi₀⟩⟩
   obtain ⟨k_star, hk_mem, hk_max⟩ := feas.exists_max_image (fun k ↦ logDetSubspaceObj W k o) hne
   exact ⟨k_star, (Finset.mem_filter.mp hk_mem).2, fun k hk ↦
     hk_max k (Finset.mem_filter.mpr ⟨Finset.mem_univ k, hk⟩)⟩
+
+/-- Existence of a nonempty optimal coordinate selection for any orthonormal matrix $W$
+($W^\top W = I_m$) and nonempty observable subspace $\mathbf{o}$. -/
+theorem exists_isOptimalCoordSelection_of_orthog {m : ℕ} {W : Matrix (Fin m) (Fin m) ℝ}
+    (hW : Wᵀ * W = 1) {o : Finset (Fin m)} (ho : o.Nonempty) (δ_cos : ℝ) :
+    ∃ k_star : Finset (Fin m), IsOptimalCoordSelection W o δ_cos k_star := by
+  obtain ⟨j₀, hj₀⟩ := ho
+  have hcol : ∃ i₀ : Fin m, W i₀ j₀ ≠ 0 := by
+    by_contra hzero
+    push Not at hzero
+    have h1 : (Wᵀ * W) j₀ j₀ = 1 := by rw [hW, Matrix.one_apply_eq]
+    have h0 : (Wᵀ * W) j₀ j₀ = 0 := by
+      rw [Matrix.mul_apply]
+      exact Finset.sum_eq_zero fun i _ ↦ by simp [hzero i]
+    linarith
+  obtain ⟨i₀, hi₀⟩ := hcol
+  refine exists_isOptimalCoordSelection W o δ_cos ⟨j₀, hj₀⟩ ⟨i₀, fun h ↦ hi₀ ?_⟩
+  have h0 := congr_arg (fun v : EuclideanSpace ℝ o ↦ v ⟨j₀, hj₀⟩) h
+  simpa [observableLoadingRow] using h0
+
+private example :
+    let s : ℝ := (Real.sqrt 2)⁻¹
+    let W : Matrix (Fin 2) (Fin 2) ℝ := !![s, -s; s, s]
+    let o : Finset (Fin 2) := {0}
+    ∃ k_star : Finset (Fin 2), k_star.Nonempty ∧ IsOptimalCoordSelection W o (1 / 2) k_star ∧
+      ¬ IsFeasibleCoordSelection W o (1 / 2) ∅ := by
+  intro s W o
+  have hs_sq : s * s = 2⁻¹ := by
+    dsimp [s]; rw [← mul_inv, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+  have hW_orth : Wᵀ * W = 1 := by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [W, Matrix.mul_apply, Fin.sum_univ_two] <;> linarith [hs_sq]
+  obtain ⟨k_star, hk_opt⟩ :=
+    exists_isOptimalCoordSelection_of_orthog hW_orth (Finset.singleton_nonempty 0) (1 / 2)
+  exact ⟨k_star, hk_opt.1.1, hk_opt, not_isFeasibleCoordSelection_empty W o (1 / 2)⟩
 
 /-! ### Equivalent Trace Forms of the Agnostic Objective -/
 

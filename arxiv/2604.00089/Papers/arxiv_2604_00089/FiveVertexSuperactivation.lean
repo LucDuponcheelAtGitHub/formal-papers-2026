@@ -38,21 +38,21 @@ source vertex `i + 1`.
 ## Source correspondence
 
 In `arXiv.tex` (`arXiv:2604.00089v1`):
-- Section 3.1 Eq. (`\label{penta}`, L366–422): `supportGraphS1` .. `supportGraphS6`,
+- Section 3.1 Eq. (37) (`arXiv.tex:366–422`): `supportGraphS1` .. `supportGraphS6`,
   `supportGraphS1_eq_cycleGraph`, `snfc_fiveVertex_unassisted_zero`.
-- Section 3.2 Question 2 (`\label{qu2}`, L460–468) and Section 3.3 Lemma 1 (`\label{lemma1}`,
-  L473–522): `lemma1_ciClassicalAssisted_S1`.
-- Section 3.3 Table 1 (`\label{tab1}`, L484–518): `table1_S1_decoder`.
-- Section 3.3 Remark 1 (`\label{remark1}`, L524–533): `properColoringS4`,
+- Section 3.2 Question 2 (`arXiv.tex:460–468`) and Section 3.3 Lemma 1 (`arXiv.tex:473–522`):
+  `lemma1_ciClassicalAssisted_S1`.
+- Section 3.3 Table 1 (`arXiv.tex:484–518`): `table1_S1_decoder`.
+- Section 3.3 Remark 1 (`arXiv.tex:524–533`): `properColoringS4`,
   `remark1_properColoring_S1toS4`.
-- Section 3.3 Remark 2 (`\label{remark2}`, L535–542): `remark2_case1`, `remark2_case2`.
-- Section 3.3 Observation 3 (`\label{obs3}`, L547–556): `obs3_S4_S5_comparison`.
-- Appendix A1 Table 2(a)–(b) (`\label{app:tab3}`, L1569–1675):
+- Section 3.3 Remark 2 (`arXiv.tex:535–542`): `remark2_case1`, `remark2_case2`.
+- Section 3.3 Observation 3 (`arXiv.tex:547–556`): `obs3_S4_S5_comparison`.
+- Appendix A1 Table 3(a)–(b) (`arXiv.tex:1569–1675`, third compiled table):
   `table2a_S4_decoder`, `table2b_S6_decoder`.
 
 ## Formalization notes
 
-- In Appendix A1 Table 2(b) (`\label{app:tab3}`, L1654–1658), input `4` (0-indexed `3`) has
+- In Appendix A1 Table 3(b) (`arXiv.tex:1654–1658`), input `4` (0-indexed `3`) has
   degree `4` in `S₆` and hence closed neighborhood `{1, 2, 3, 4, 5}`; row L1655 prints a
   duplicate `1` where output `2` (0-indexed `1`) is intended. `table2b_S6_decoder` verifies all
   five genuine outputs `0, 1, 2, 3, 4` for input `3`, all conclusively decoding to `some 3`.
@@ -80,6 +80,7 @@ private def addChord (G : SimpleGraph (Fin 5)) (a b : Fin 5) (hab : a ≠ b) :
 
 /-- Five-vertex cycle support graph $\mathtt{S}_1 \cong \mathtt{C}_5$ with edges
 `{0,1}, {1,2}, {2,3}, {3,4}, {4,0}`. -/
+@[nolint defsWithUnderscore]
 def supportGraphS1 : SimpleGraph (Fin 5) where
   Adj u v := u - v = 1 ∨ v - u = 1
   symm := ⟨fun _ _ h ↦ h.symm⟩
@@ -94,6 +95,7 @@ theorem supportGraphS1_def (u v : Fin 5) :
     supportGraphS1.Adj u v ↔ u - v = 1 ∨ v - u = 1 := by rfl
 
 /-- Decidable adjacency for `supportGraphS1`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelSupportGraphS1Adj : DecidableRel supportGraphS1.Adj :=
   fun u v ↦ decidable_of_iff (u - v = 1 ∨ v - u = 1) (supportGraphS1_adj u v).symm
 
@@ -102,6 +104,7 @@ theorem supportGraphS1_eq_cycleGraph : supportGraphS1 = SimpleGraph.cycleGraph 5
   ext u v; rw [supportGraphS1_adj, SimpleGraph.cycleGraph_adj]
 
 /-- Five-vertex support graph $\mathtt{S}_2$: $\mathtt{S}_1$ with chord `{0, 2}`. -/
+@[nolint defsWithUnderscore]
 def supportGraphS2 : SimpleGraph (Fin 5) := addChord supportGraphS1 0 2 (by decide)
 
 /-- Definitional unfolding of `supportGraphS2`. -/
@@ -115,10 +118,12 @@ theorem supportGraphS2_def (u v : Fin 5) :
   rfl
 
 /-- Decidable adjacency for `supportGraphS2`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelSupportGraphS2Adj : DecidableRel supportGraphS2.Adj :=
   fun u v ↦ decidable_of_iff _ (supportGraphS2_adj u v).symm
 
 /-- Five-vertex support graph $\mathtt{S}_3$: $\mathtt{S}_2$ with chord `{0, 3}`. -/
+@[nolint defsWithUnderscore]
 def supportGraphS3 : SimpleGraph (Fin 5) := addChord supportGraphS2 0 3 (by decide)
 
 /-- Definitional unfolding of `supportGraphS3`. -/
@@ -132,10 +137,12 @@ theorem supportGraphS3_def (u v : Fin 5) :
   rfl
 
 /-- Decidable adjacency for `supportGraphS3`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelSupportGraphS3Adj : DecidableRel supportGraphS3.Adj :=
   fun u v ↦ decidable_of_iff _ (supportGraphS3_adj u v).symm
 
 /-- Five-vertex support graph $\mathtt{S}_4$: $\mathtt{S}_3$ with chord `{1, 4}`. -/
+@[nolint defsWithUnderscore]
 def supportGraphS4 : SimpleGraph (Fin 5) := addChord supportGraphS3 1 4 (by decide)
 
 /-- Definitional unfolding of `supportGraphS4`. -/
@@ -149,11 +156,13 @@ theorem supportGraphS4_def (u v : Fin 5) :
   rfl
 
 /-- Decidable adjacency for `supportGraphS4`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelSupportGraphS4Adj : DecidableRel supportGraphS4.Adj :=
   fun u v ↦ decidable_of_iff _ (supportGraphS4_adj u v).symm
 
 /-- Five-vertex support graph $\mathtt{S}_5$: $\mathtt{S}_3$ with chord `{1, 3}` (equivalently
 $\mathtt{S}_1$ plus chords `{0,2}, {0,3}, {1,3}`, forming a 4-clique on `{0,1,2,3}`). -/
+@[nolint defsWithUnderscore]
 def supportGraphS5 : SimpleGraph (Fin 5) := addChord supportGraphS3 1 3 (by decide)
 
 /-- Definitional unfolding of `supportGraphS5`. -/
@@ -167,10 +176,12 @@ theorem supportGraphS5_def (u v : Fin 5) :
   rfl
 
 /-- Decidable adjacency for `supportGraphS5`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelSupportGraphS5Adj : DecidableRel supportGraphS5.Adj :=
   fun u v ↦ decidable_of_iff _ (supportGraphS5_adj u v).symm
 
 /-- Five-vertex support graph $\mathtt{S}_6$: $\mathtt{K}_5$ minus the single edge `{2, 4}`. -/
+@[nolint defsWithUnderscore]
 def supportGraphS6 : SimpleGraph (Fin 5) where
   Adj u v := u ≠ v ∧ ¬ ((u = 2 ∧ v = 4) ∨ (u = 4 ∧ v = 2))
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, fun h' ↦ h.2 (h'.elim (fun ⟨a, b⟩ ↦ Or.inr ⟨b, a⟩)
@@ -186,6 +197,7 @@ theorem supportGraphS6_def (u v : Fin 5) :
     supportGraphS6.Adj u v ↔ u ≠ v ∧ ¬ ((u = 2 ∧ v = 4) ∨ (u = 4 ∧ v = 2)) := by rfl
 
 /-- Decidable adjacency for `supportGraphS6`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelSupportGraphS6Adj : DecidableRel supportGraphS6.Adj :=
   fun u v ↦ decidable_of_iff _ (supportGraphS6_adj u v).symm
 
@@ -289,6 +301,7 @@ section ColoringsAndSuperactivation
 
 /-- Explicit 3-coloring map `Fin 5 → Fin 3` for `S₁..S₄`: `0 ↦ 0 (R)`, `1 ↦ 2 (B)`,
 `2 ↦ 1 (G)`, `3 ↦ 2 (B)`, `4 ↦ 1 (G)`. -/
+@[nolint defsWithUnderscore]
 def coloringS1toS4 : Fin 5 → Fin 3 := ![0, 2, 1, 2, 1]
 
 /-- Definitional unfolding of `coloringS1toS4`. -/
@@ -301,6 +314,7 @@ theorem coloringS1toS4_def : coloringS1toS4 = ![0, 2, 1, 2, 1] := by rfl
   exact ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- `coloringS1toS4` is a proper 3-coloring of `supportGraphS4`. -/
+@[nolint defsWithUnderscore]
 def properColoringS4 : supportGraphS4.Coloring (Fin 3) :=
   SimpleGraph.Coloring.mk coloringS1toS4 fun {u v} hadj ↦ by
     fin_cases u <;> fin_cases v <;> simp_all
@@ -369,6 +383,7 @@ theorem chromaticNumber_supportGraphS4 : supportGraphS4.chromaticNumber = 3 :=
 
 /-- Explicit 4-coloring map `Fin 5 → Fin 4` for `S₅` and `S₆`: `0 ↦ 0 (R)`, `1 ↦ 2 (B)`,
 `2 ↦ 1 (G)`, `3 ↦ 3 (M)`, `4 ↦ 1 (G)`. -/
+@[nolint defsWithUnderscore]
 def coloringS5toS6 : Fin 5 → Fin 4 := ![0, 2, 1, 3, 1]
 
 /-- Definitional unfolding of `coloringS5toS6`. -/
@@ -381,6 +396,7 @@ theorem coloringS5toS6_def : coloringS5toS6 = ![0, 2, 1, 3, 1] := by rfl
   exact ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- `coloringS5toS6` is a proper 4-coloring of `supportGraphS6`. -/
+@[nolint defsWithUnderscore]
 def properColoringS6 : supportGraphS6.Coloring (Fin 4) :=
   SimpleGraph.Coloring.mk coloringS5toS6 fun {u v} hadj ↦ by
     fin_cases u <;> fin_cases v <;> simp_all
@@ -616,7 +632,7 @@ theorem table2b_S6_decoder {N : DiscreteChannel (Fin 5) (Fin 5)}
       coloringDecoder N coloringS5toS6 (2, coloringS5toS6 2) = some 2 ∧
       coloringDecoder N coloringS5toS6 (3, coloringS5toS6 2) = none ∧
     -- Input 3 (source 4), color M (3): outputs 0, 1, 2, 3, 4
-    -- (Note: arXiv.tex Table 2(b) L1655 prints a duplicate `1` where output `2`, 0-indexed `1`,
+    -- (Note: arXiv.tex Table 3(b) L1655 prints a duplicate `1` where output `2`, 0-indexed `1`,
     -- is intended.)
       coloringDecoder N coloringS5toS6 (0, coloringS5toS6 3) = some 3 ∧
       coloringDecoder N coloringS5toS6 (1, coloringS5toS6 3) = some 3 ∧

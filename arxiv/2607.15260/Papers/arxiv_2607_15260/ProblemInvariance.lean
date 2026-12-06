@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Prantar Ghosh, Sahil Kuchlous, Shravan
    Mehra, Sagnik Mukhopadhyay, "The Power of the Score Sequence of a Tournament",
-   arXiv:2607.15260, https://arxiv.org/abs/2607.15260. Original paper copyright (c) 2026 the
+   arXiv:2607.15260v1, https://arxiv.org/abs/2607.15260v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,6 +17,7 @@ public import Mathlib.Data.Nat.Log
 public import Papers.arxiv_2607_15260.Defs
 public import Papers.arxiv_2607_15260.Problems
 public import Papers.arxiv_2607_15260.SublinearModels
+import Batteries.Tactic.Lint
 import Papers.arxiv_2607_15260.Characterization
 import Papers.arxiv_2607_15260.Reconstruction
 
@@ -26,7 +27,7 @@ import Papers.arxiv_2607_15260.Reconstruction
 This module proves cycle-reversal invariance for all nine classical digraph problems defined in
 `Papers.arxiv_2607_15260.Problems` (Section 2.3, `sec:probs` of Prantar Ghosh, Sahil Kuchlous,
 Shravan Mehra, and Sagnik Mukhopadhyay, *The Power of the Score Sequence of a Tournament*,
-`arXiv:2607.15260`), and combines these invariance theorems with `SublinearModels` and
+`arXiv:2607.15260v1`), and combines these invariance theorems with `SublinearModels` and
 `Reconstruction` to establish **Corollary 1.6** (`cor:quadcutq`) and the upper bounds of
 **Corollary 1.4** (`cor:algs`).
 
@@ -409,16 +410,49 @@ end CycleReversalInvariance
 
 section Corollary1_6
 
+/-- Parametric `O(n²)` directed cut-query algorithm for **Corollary 1.6** (`cor:quadcutq`,
+`s,t`-minimum cut): recovers `(skeleton G, inDeg G)` in `≤ 2 * n + 2 * n²` cut queries,
+reconstructs `G' ~ G` via `reconstructDigraphWith flowSolver`, and computes `stMinCutAlg G' s t`
+in polynomial time via `edmondsKarpDense`. -/
+noncomputable def quadCutQueryStMinCutAlgWith (n : ℕ)
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (s t : Fin n) : FreeM (ValueQuery (Fin n) ℕ) ℕ := do
+  let (S, d) ← recoverSkeletonAndInDeg n
+  pure (match reconstructDigraphWith flowSolver S d with
+    | some G' => @stMinCutAlg n G' (Classical.decRel G'.Adj) s t
+    | none => 0)
+
 /-- Executable `O(n²)` directed cut-query algorithm for **Corollary 1.6** (`cor:quadcutq`,
 `s,t`-minimum cut): recovers `(skeleton G, inDeg G)` in `≤ 2 * n + 2 * n²` cut queries,
 reconstructs `G' ~ G` in polynomial time via `reconstructDigraph`, and computes `stMinCutAlg G' s t`
 in polynomial time via `edmondsKarpDense`. -/
 noncomputable def quadCutQueryStMinCutAlg (n : ℕ) (s t : Fin n) :
-    FreeM (ValueQuery (Fin n) ℕ) ℕ := do
-  let (S, d) ← recoverSkeletonAndInDeg n
-  pure (match reconstructDigraph S d with
-    | some G' => @stMinCutAlg n G' (Classical.decRel G'.Adj) s t
-    | none => 0)
+    FreeM (ValueQuery (Fin n) ℕ) ℕ :=
+  quadCutQueryStMinCutAlgWith n
+    (fun N => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense N).flow) s t
+
+/-- **Corollary 1.6 (`cor:quadcutq`, `s,t`-Minimum Cut, parametric max-flow form)**: for any
+loopless digraph `G` on `Fin n` and any exact max-flow solver `flowSolver` on
+`demandNetwork (skeleton G) (inDeg G)`, solves directed `s,t`-minimum cut in `≤ 2 * n + 2 * n²`
+directed cut queries. -/
+theorem cor_quadcutq_stMinCut_with {n : ℕ}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (G : Digraph (Fin n)) [DecidableRel G.Adj]
+    (hG : IsLoopless G) (s t : Fin n)
+    (hmax : (flowSolver (demandNetwork (skeleton G) (inDeg G))).IsMaxFlow) :
+    (quadCutQueryStMinCutAlgWith n flowSolver s t).eval (ValueQuery.oracleOf (inCut G)) =
+      stMinCut G s t ∧
+    (quadCutQueryStMinCutAlgWith n flowSolver s t).countQueries (ValueQuery.oracleOf (inCut G)) ≤
+      2 * n + 2 * n * n := by
+  have hrec := recoverSkeletonAndInDeg_spec G hG
+  simp only [quadCutQueryStMinCutAlgWith, FreeM.eval_bind, FreeM.eval_pure,
+    FreeM.countQueries_bind, FreeM.countQueries_pure, hrec.1, add_zero]
+  refine ⟨?_, hrec.2⟩
+  obtain ⟨G', hG', hEq⟩ :=
+    solve_from_skel_inDeg_with flowSolver (stMinCut_cycleReversalInvariant s t) hG hmax
+  simp only [hG']
+  rw [stMinCutAlg_eq]
+  exact hEq
 
 /-- **Corollary 1.6 (`cor:quadcutq`, `s,t`-Minimum Cut)**: for any loopless digraph `G` on `Fin n`,
 `quadCutQueryStMinCutAlg n s t` solves directed `s,t`-minimum cut exactly in at most
@@ -427,25 +461,52 @@ theorem cor_quadcutq_stMinCut {n : ℕ} (G : Digraph (Fin n)) [DecidableRel G.Ad
     (hG : IsLoopless G) (s t : Fin n) :
     (quadCutQueryStMinCutAlg n s t).eval (ValueQuery.oracleOf (inCut G)) = stMinCut G s t ∧
     (quadCutQueryStMinCutAlg n s t).countQueries (ValueQuery.oracleOf (inCut G)) ≤
-      2 * n + 2 * n * n := by
-  have hrec := recoverSkeletonAndInDeg_spec G hG
-  simp only [quadCutQueryStMinCutAlg, FreeM.eval_bind, FreeM.eval_pure, FreeM.countQueries_bind,
-    FreeM.countQueries_pure, hrec.1, add_zero]
-  refine ⟨?_, hrec.2⟩
-  obtain ⟨G', hG', hEq⟩ := solve_from_skel_inDeg (stMinCut_cycleReversalInvariant s t) hG
-  simp only [hG']
-  rw [stMinCutAlg_eq]
-  exact hEq
+      2 * n + 2 * n * n :=
+  cor_quadcutq_stMinCut_with
+    (fun N => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense N).flow) G hG s t
+    (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense_correct
+      (demandNetwork_s_ne_t (skeleton G) (inDeg G))).1
+
+/-- Parametric `O(n²)` directed cut-query algorithm for **Corollary 1.6** (`cor:quadcutq`,
+global minimum cut): recovers `(skeleton G, inDeg G)` in `≤ 2 * n + 2 * n²` cut queries,
+reconstructs `G' ~ G` via `reconstructDigraphWith flowSolver`, and computes `globalMinCutAlg G'`. -/
+noncomputable def quadCutQueryGlobalMinCutAlgWith (n : ℕ)
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow) :
+    FreeM (ValueQuery (Fin n) ℕ) ℕ := do
+  let (S, d) ← recoverSkeletonAndInDeg n
+  pure (match reconstructDigraphWith flowSolver S d with
+    | some G' => @globalMinCutAlg n G' (Classical.decRel G'.Adj)
+    | none => 0)
 
 /-- Executable `O(n²)` directed cut-query algorithm for **Corollary 1.6** (`cor:quadcutq`,
 global minimum cut): recovers `(skeleton G, inDeg G)` in `≤ 2 * n + 2 * n²` cut queries,
 reconstructs `G' ~ G` in polynomial time via `reconstructDigraph`, and computes `globalMinCutAlg G'`
 in polynomial time via `2 * (n - 1)` calls to `edmondsKarpDense`. -/
-noncomputable def quadCutQueryGlobalMinCutAlg (n : ℕ) : FreeM (ValueQuery (Fin n) ℕ) ℕ := do
-  let (S, d) ← recoverSkeletonAndInDeg n
-  pure (match reconstructDigraph S d with
-    | some G' => @globalMinCutAlg n G' (Classical.decRel G'.Adj)
-    | none => 0)
+noncomputable def quadCutQueryGlobalMinCutAlg (n : ℕ) : FreeM (ValueQuery (Fin n) ℕ) ℕ :=
+  quadCutQueryGlobalMinCutAlgWith n
+    (fun N => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense N).flow)
+
+/-- **Corollary 1.6 (`cor:quadcutq`, Global Minimum Cut, parametric max-flow form)**: for any
+loopless digraph `G` on `Fin n` and any exact max-flow solver `flowSolver` on
+`demandNetwork (skeleton G) (inDeg G)`, solves directed global minimum cut in `≤ 2 * n + 2 * n²`
+directed cut queries. -/
+theorem cor_quadcutq_globalMinCut_with {n : ℕ}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (G : Digraph (Fin n)) [DecidableRel G.Adj] (hG : IsLoopless G)
+    (hmax : (flowSolver (demandNetwork (skeleton G) (inDeg G))).IsMaxFlow) :
+    (quadCutQueryGlobalMinCutAlgWith n flowSolver).eval (ValueQuery.oracleOf (inCut G)) =
+      globalMinCut G ∧
+    (quadCutQueryGlobalMinCutAlgWith n flowSolver).countQueries (ValueQuery.oracleOf (inCut G)) ≤
+      2 * n + 2 * n * n := by
+  have hrec := recoverSkeletonAndInDeg_spec G hG
+  simp only [quadCutQueryGlobalMinCutAlgWith, FreeM.eval_bind, FreeM.eval_pure,
+    FreeM.countQueries_bind, FreeM.countQueries_pure, hrec.1, add_zero]
+  refine ⟨?_, hrec.2⟩
+  obtain ⟨G', hG', hEq⟩ :=
+    solve_from_skel_inDeg_with flowSolver (globalMinCut_cycleReversalInvariant (n := n)) hG hmax
+  simp only [hG']
+  rw [globalMinCutAlg_eq]
+  exact hEq
 
 /-- **Corollary 1.6 (`cor:quadcutq`, Global Minimum Cut)**: for any loopless digraph `G` on `Fin n`,
 `quadCutQueryGlobalMinCutAlg n` solves directed global minimum cut exactly in at most
@@ -454,15 +515,11 @@ theorem cor_quadcutq_globalMinCut {n : ℕ} (G : Digraph (Fin n)) [DecidableRel 
     (hG : IsLoopless G) :
     (quadCutQueryGlobalMinCutAlg n).eval (ValueQuery.oracleOf (inCut G)) = globalMinCut G ∧
     (quadCutQueryGlobalMinCutAlg n).countQueries (ValueQuery.oracleOf (inCut G)) ≤
-      2 * n + 2 * n * n := by
-  have hrec := recoverSkeletonAndInDeg_spec G hG
-  simp only [quadCutQueryGlobalMinCutAlg, FreeM.eval_bind, FreeM.eval_pure, FreeM.countQueries_bind,
-    FreeM.countQueries_pure, hrec.1, add_zero]
-  refine ⟨?_, hrec.2⟩
-  obtain ⟨G', hG', hEq⟩ := solve_from_skel_inDeg (globalMinCut_cycleReversalInvariant (n := n)) hG
-  simp only [hG']
-  rw [globalMinCutAlg_eq]
-  exact hEq
+      2 * n + 2 * n * n :=
+  cor_quadcutq_globalMinCut_with
+    (fun N => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense N).flow) G hG
+    (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense_correct
+      (demandNetwork_s_ne_t (skeleton G) (inDeg G))).1
 
 end Corollary1_6
 
@@ -512,22 +569,110 @@ private theorem hasTournamentSublinearUpper_of_inv {n : ℕ} {β : Type}
   · rw [thm_cycinv_communication n P default hinv E_A E_B hdisj hT]
     exact hR (digraphOfArcs (E_A ∪ E_B)) hT
 
+/-- Cycle-reversal-invariant SCC decomposition on tournaments: reconstructs a tournament `T'` with
+the same score sequence as `T` and runs Kosaraju's algorithm `sccDecompAlg T'`. -/
+noncomputable def tournamentSCCDecomp {n : ℕ} (T : Digraph (Fin n)) : List (List (Fin n)) :=
+  let _ := Classical.decRel T.Adj
+  match reconstructTournament (inDeg T) with
+  | some T' => @sccDecompAlg n T' (Classical.decRel T'.Adj)
+  | none => @sccDecompAlg n T (Classical.decRel T.Adj)
+
+private theorem tournamentSCCDecomp_cycleReversalInvariant {n : ℕ} :
+    IsCycleReversalInvariantOn {T : Digraph (Fin n) | IsTournament T}
+      (tournamentSCCDecomp (n := n)) := by
+  rw [isCycleReversalInvariantOn_iff]
+  intro T₁ T₂ hT₁ _ hrev
+  classical
+  have hind :
+      @inDeg (Fin n) _ T₁ (Classical.decRel T₁.Adj) =
+      @inDeg (Fin n) _ T₂ (Classical.decRel T₂.Adj) :=
+    (reversesCycle_skelIndegEquiv hT₁.loopless hrev).inDeg_eq
+  obtain ⟨T', _, hrec, _, _⟩ := reconstructTournament_of_tournament T₁ hT₁
+  have hrec2 : reconstructTournament (@inDeg (Fin n) _ T₂ (Classical.decRel T₂.Adj)) = some T' := by
+    rw [← hind]
+    exact hrec
+  simp only [tournamentSCCDecomp, hrec, hrec2]
+
+private theorem stReachable_iff_of_cycleReversible {n : ℕ} {G₁ G₂ : Digraph (Fin n)}
+    (hrev : CycleReversible G₁ G₂) (u v : Fin n) :
+    stReachable G₁ u v ↔ stReachable G₂ u v := by
+  induction hrev with
+  | refl => exact Iff.rfl
+  | tail _ hstep ih => exact ih.trans (stReachable_iff_of_reversesCycle hstep u v)
+
+private theorem tournamentSCCDecomp_spec {n : ℕ} (T : Digraph (Fin n)) [dT : DecidableRel T.Adj]
+    (hT : IsTournament T) :
+    let L := tournamentSCCDecomp T
+    (L.map List.toFinset).toFinset = sccPartition T ∧
+    Cslib.Algorithms.Lean.DFS.IsSCCCondensation (adjList T) L ∧
+    ∀ i j : Fin L.length, (sccCondensationGraph T L).Adj i j ↔ i.1 < j.1 := by
+  have hsub : dT = Classical.decRel T.Adj := Subsingleton.elim _ _
+  subst hsub
+  classical
+  obtain ⟨T', dT', hrec, hT', hind'⟩ :=
+    @reconstructTournament_of_tournament n T (Classical.decRel T.Adj) hT
+  have hsub' : dT' = Classical.decRel T'.Adj := Subsingleton.elim _ _
+  subst hsub'
+  have hcrev : CycleReversible T' T :=
+    (tournament_inDeg_eq_iff_cycleReversible hT' hT).mp hind'
+  have hreach_eq : ∀ u v, stReachable T' u v ↔ stReachable T u v :=
+    stReachable_iff_of_cycleReversible hcrev
+  have hL_eq : tournamentSCCDecomp T = @sccDecompAlg n T' (Classical.decRel T'.Adj) := by
+    simp [tournamentSCCDecomp, hrec]
+  rw [hL_eq]
+  set L := @sccDecompAlg n T' (Classical.decRel T'.Adj)
+  have hL' :
+      Cslib.Algorithms.Lean.DFS.IsSCCCondensation (@adjList n T' (Classical.decRel T'.Adj)) L :=
+    @sccDecompAlg_isSCCCondensation n T' (Classical.decRel T'.Adj)
+  have hpart : (L.map List.toFinset).toFinset = sccPartition T := by
+    rw [@sccDecompAlg_toFinset_eq n T' (Classical.decRel T'.Adj)]
+    apply sccPartition_congr
+    ext u v
+    simp only [sccRel_iff, hreach_eq u v, hreach_eq v u]
+  have hcond : Cslib.Algorithms.Lean.DFS.IsSCCCondensation (adjList T) L :=
+    { ne_nil := hL'.ne_nil
+      nodup_flatten := hL'.nodup_flatten
+      mem_flatten := hL'.mem_flatten
+      same_comp_iff := fun u v => by
+        rw [hL'.same_comp_iff u v]
+        simp only [Cslib.Algorithms.Lean.DFS.StronglyConnected,
+          reflTransGen_edge_adjList_iff]
+        rw [← stReachable_iff, ← stReachable_iff, hreach_eq u v, hreach_eq v u,
+          stReachable_iff, stReachable_iff]
+      condensation_le := fun {i j} hi hj {u v} hu hv huv => by
+        have huv_adj : T.Adj u v := (edge_adjList_iff T u v).mp huv
+        have hreach : stReachable T' u v :=
+          (hreach_eq u v).mpr (stReachable_iff.mpr (Relation.ReflTransGen.single huv_adj))
+        have hreach' :
+            Relation.ReflTransGen (Cslib.Algorithms.Lean.DFS.Edge
+              (@adjList n T' (Classical.decRel T'.Adj))) u v :=
+          (@reflTransGen_edge_adjList_iff n T' (Classical.decRel T'.Adj) u v).mpr
+            (stReachable_iff.mp hreach)
+        have hle := hL'.indexComponents_le_of_reach hreach'
+        rwa [Cslib.Algorithms.Lean.DFS.indexComponents_eq_of_mem hL'.nodup_flatten hi hu,
+          Cslib.Algorithms.Lean.DFS.indexComponents_eq_of_mem hL'.nodup_flatten hj hv] at hle }
+  exact ⟨hpart, hcond, sccCondensationGraph_eq_lt_of_tournament T hT hcond⟩
+
 /-- **Corollary 1.4 (`cor:algs`, Upper Bounds in All Three Sublinear Models)**:
 every one of the nine classical digraph problems from Section 2.3 (`s,t`-reachability, strong
-connectivity, SCC decomposition, acyclicity testing, topological sorting, global minimum cut,
-`s,t`-minimum cut, cutwidth value & ordering, and OLA value & ordering) admits on `n`-node
-tournaments:
+connectivity, SCC decomposition & condensation SCC-graph, acyclicity testing, topological sorting,
+global minimum cut, `s,t`-minimum cut, cutwidth value & ordering, and OLA value & ordering) admits
+on `n`-node tournaments (for every `n : ℕ`):
 1. a deterministic single-pass `n * (Nat.log 2 n + 1)`-bit (`O(n log n)`) streaming algorithm,
 2. a deterministic `n`-query directed cut-query algorithm, and
 3. a deterministic single-round `n * (Nat.log 2 n + 1)`-bit (`O(n log n)`) one-way communication
    protocol, each with polynomial-time classical post-processing. -/
-theorem cor_algs_upper_bundle (n : ℕ) (s t : Fin n) :
+theorem cor_algs_upper_bundle (n : ℕ) :
     -- (1) `s,t`-reachability
-    HasTournamentSublinearUpper n (fun T _ b => b = true ↔ stReachable T s t) ∧
+    (∀ s t : Fin n,
+      HasTournamentSublinearUpper n (fun T _ b => b = true ↔ stReachable T s t)) ∧
     -- (2) Strong connectivity
     HasTournamentSublinearUpper n (fun T _ b => b = true ↔ IsStronglyConnected T) ∧
-    -- (3) SCC decomposition
-    HasTournamentSublinearUpper n (fun T _ P => P = sccPartition T) ∧
+    -- (3) SCC decomposition and condensation SCC-graph
+    HasTournamentSublinearUpper n (fun T _ (L : List (List (Fin n))) =>
+      (L.map List.toFinset).toFinset = sccPartition T ∧
+      Cslib.Algorithms.Lean.DFS.IsSCCCondensation (adjList T) L ∧
+      ∀ i j : Fin L.length, (sccCondensationGraph T L).Adj i j ↔ i.1 < j.1) ∧
     -- (4) Acyclicity testing
     HasTournamentSublinearUpper n (fun T _ b => b = true ↔ IsAcyclic T) ∧
     -- (5) Topological sorting (outputs valid topological ordering iff acyclic)
@@ -537,7 +682,8 @@ theorem cor_algs_upper_bundle (n : ℕ) (s t : Fin n) :
     -- (6) Global minimum cut
     HasTournamentSublinearUpper n (fun T _ v => v = globalMinCut T) ∧
     -- (7) `s,t`-minimum cut
-    HasTournamentSublinearUpper n (fun T _ v => v = stMinCut T s t) ∧
+    (∀ s t : Fin n,
+      HasTournamentSublinearUpper n (fun T _ v => v = stMinCut T s t)) ∧
     -- (8) Cutwidth value & optimal ordering
     HasTournamentSublinearUpper n (fun T _ (p : ℕ × Equiv.Perm (Fin n)) =>
       p.1 = cutwidth T ∧ IsOptimalCutwidthOrdering T p.2) ∧
@@ -546,6 +692,7 @@ theorem cor_algs_upper_bundle (n : ℕ) (s t : Fin n) :
       p.1 = olaValue T ∧ IsOLA T p.2) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · -- (1) `s,t`-reachability
+    intro s t
     let P : Digraph (Fin n) → Bool := fun G =>
       @decide (stReachable G s t) (Classical.propDecidable _)
     exact hasTournamentSublinearUpper_of_inv P false
@@ -557,10 +704,14 @@ theorem cor_algs_upper_bundle (n : ℕ) (s t : Fin n) :
     exact hasTournamentSublinearUpper_of_inv P false
       (inv_to_tournaments isStronglyConnected_cycleReversalInvariant)
       (fun T _ b => b = true ↔ IsStronglyConnected T) (fun T _ _ => by simp [P])
-  · -- (3) SCC decomposition
-    exact hasTournamentSublinearUpper_of_inv (sccPartition (n := n)) ∅
-      (inv_to_tournaments sccPartition_cycleReversalInvariant)
-      (fun T _ P => P = sccPartition T) (fun _ _ _ => rfl)
+  · -- (3) SCC decomposition and condensation SCC-graph
+    exact hasTournamentSublinearUpper_of_inv (tournamentSCCDecomp (n := n)) []
+      tournamentSCCDecomp_cycleReversalInvariant
+      (fun T _ L =>
+        (L.map List.toFinset).toFinset = sccPartition T ∧
+        Cslib.Algorithms.Lean.DFS.IsSCCCondensation (adjList T) L ∧
+        ∀ i j : Fin L.length, (sccCondensationGraph T L).Adj i j ↔ i.1 < j.1)
+      (fun T _ hT => tournamentSCCDecomp_spec T hT)
   · -- (4) Acyclicity
     let P : Digraph (Fin n) → Bool := fun G => @decide (IsAcyclic G) (Classical.propDecidable _)
     exact hasTournamentSublinearUpper_of_inv P false
@@ -577,6 +728,7 @@ theorem cor_algs_upper_bundle (n : ℕ) (s t : Fin n) :
       (inv_to_tournaments globalMinCut_cycleReversalInvariant)
       (fun T _ v => v = globalMinCut T) (fun _ _ _ => rfl)
   · -- (7) `s,t`-minimum cut
+    intro s t
     exact hasTournamentSublinearUpper_of_inv (fun G => stMinCut G s t) 0
       (inv_to_tournaments (stMinCut_cycleReversalInvariant s t))
       (fun T _ v => v = stMinCut T s t) (fun _ _ _ => rfl)
@@ -634,5 +786,9 @@ theorem cor_algs_upper_cutQuery_and_comm {n : ℕ} {β : Type} (P : Digraph (Fin
    fun E_A E_B hdisj hT => thm_cycinv_communication n P default hinv E_A E_B hdisj hT⟩
 
 end Corollary1_4Upper
+
+attribute [nolint defsWithUnderscore] HasTournamentSublinearUpper quadCutQueryGlobalMinCutAlg
+  quadCutQueryGlobalMinCutAlgWith quadCutQueryStMinCutAlg quadCutQueryStMinCutAlgWith
+  topologicalSortOpt tournamentOptOrdering tournamentSCCDecomp
 
 end Papers.arxiv_2607_15260

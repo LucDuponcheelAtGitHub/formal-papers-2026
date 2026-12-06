@@ -90,22 +90,22 @@ formulation of Principle V and the unclosed formulation of consistent partial va
 
 ## Formalization Notes
 
-- Principle V (`\label{prin:srigidity-under-symmetry}`, lines 858–863) quantifies over valuations
-  on the full ambient universe `L` while requiring constancy only on atoms below `s`. When
-  `s ≠ ⊤` (e.g. `s = stdAtom 2 0` in `StdUniverse 2`), atoms outside `s` remain unconstrained;
+- Principle V (`main.tex:858–863`) quantifies over valuations on the full ambient universe `L`
+  while requiring constancy only on atoms below `s`. When `s ≠ ⊤` (e.g. `s = stdAtom 2 0` in
+  `StdUniverse 2`), atoms outside `s` remain unconstrained;
   `errata_principle5_nonunique_counterexample` exhibits two distinct classical valuations with
   `V s = τ` agreeing on all atoms below `s`. Restricting to `relativeUniverse s` (matching
   Appendix A, lines 2368–2378) repairs the statement (`ValuationSystem.principle5_symmetry`).
-- Definition 4 (`\label{def:consistent}`, lines 717–738) and Principle IV
-  (`\label{prin:realisability}`, lines 748–754) test deduction rules only on sub-universes already
-  contained in `S`. On `StdUniverse 3`, `S = {⊥, a, b, c, ⊤}` contains no sub-universe with `≥ 2`
-  atoms, so `p(⊥) = φ, p(a) = p(b) = p(c) = τ, p(⊤) = φ` satisfies Definition 4 vacuously yet cannot
-  extend to any additive valuation (`errata_consistentPartialValuation_counterexample`).
-  Restricting Principle IV to `IsIndependentPartialDomain` repairs the statement while preserving
-  all applications in Appendix A.
+- Definition 4 (`main.tex:717–738`) and Principle IV (`main.tex:748–754`) test deduction rules
+  only on sub-universes already contained in `S`. On `StdUniverse 3`, `S = {⊥, a, b, c, ⊤}`
+  contains no sub-universe with `≥ 2` atoms, so `p(⊥) = φ, p(a) = p(b) = p(c) = τ, p(⊤) = φ`
+  satisfies Definition 4 vacuously yet cannot extend to any additive valuation
+  (`errata_consistentPartialValuation_counterexample`). Restricting Principle IV to
+  `IsIndependentPartialDomain` repairs the statement while preserving all applications in
+  Appendix A.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_12334
 
@@ -118,6 +118,7 @@ section ClassicalTruthAssignments
 /-- A classical truth assignment on a Boolean algebra `L`: either the degenerate all-false
 assignment `fun _ ↦ false` (which arises upon restricting to a sub-universe whose top element is
 evaluated as false) or a `BoundedLatticeHom L Bool`. -/
+@[expose]
 def IsClassicalTruthAssignment (L : Type u) [BooleanAlgebra L] (B : L → Bool) : Prop :=
   (∀ s : L, B s = false) ∨ ∃ h : BoundedLatticeHom L Bool, ∀ s : L, B s = h s
 
@@ -167,6 +168,7 @@ theorem IsClassicalTruthAssignment.restrict {L : Type u} [BooleanAlgebra L] {B :
 
 /-- For any atom `a` of `L`, the principal filter indicator `s ↦ decide (a ≤ s)` is a
 `BoundedLatticeHom L Bool`. -/
+@[expose]
 noncomputable def atomTruthHom {L : Type u} [BooleanAlgebra L] {a : L} (ha : IsAtom a) :
     BoundedLatticeHom L Bool := by
   classical
@@ -205,6 +207,7 @@ section AtomIncidence
 
 /-- The rational atom-incidence vector of a statement `s : L`, assigning `1` to atoms below `s`
 and `0` otherwise. -/
+@[expose]
 noncomputable def atomIndicator (L : Type u) [BooleanAlgebra L] (s : L)
     (a : {a : L // IsAtom a}) : ℚ := by
   classical
@@ -274,6 +277,7 @@ theorem linearIndependent_atomIndicator_atoms (L : Type u) [BooleanAlgebra L] :
 
 /-- A subset `S : Set L` is an independent partial domain if the `ℚ`-atom-incidence vectors of
 its non-bottom elements are linearly independent over `ℚ`. -/
+@[expose]
 def IsIndependentPartialDomain (L : Type u) [BooleanAlgebra L] (S : Set L) : Prop :=
   LinearIndependent ℚ (fun s : {x : S // x.1 ≠ ⊥} ↦ atomIndicator L s.1.1)
 
@@ -412,6 +416,7 @@ abbrev DeductionRuleFamily : Type :=
 respect to bottom value `φ` and deduction rules `D`) if `p ⊥ = φ` and for every syntactic
 sub-universe `L' ≤ L` contained in `S` with `atomCount L' ≥ 2`, `p` satisfies the deduction rule
 `D` at every non-bottom element of `L'`. -/
+@[expose]
 def IsConsistentPartialValuation (φ : ℂ) (D : DeductionRuleFamily)
     {L : Type u} [BooleanAlgebra L] [Finite L]
     (S : Set L) (hbot : ⊥ ∈ S) (p : S → ℂ) : Prop :=
@@ -578,6 +583,7 @@ section StandardValuationSystem
 
 /-- Standard finitely additive valuation predicate on a Boolean algebra `L`: `V ⊥ = 0` and
 `V (s ⊔ t) = V s + V t` for disjoint `s, t`. -/
+@[expose]
 def IsAdditiveValuation (L : Type u) [BooleanAlgebra L] (V : L → ℂ) : Prop :=
   V ⊥ = 0 ∧ ∀ {s t : L}, Disjoint s t → V (s ⊔ t) = V s + V t
 
@@ -622,6 +628,7 @@ theorem isAdditiveValuation_compl {L : Type u} [BooleanAlgebra L] {V : L → ℂ
 /-- Canonical additive deduction rule family on `StdUniverse n`: for `l < n`, expresses
 `V (stdLevelElem n l)` as `V (stdLevelElem n l ⊔ stdAtom n l) - V (stdAtom n l)`; for `l = n`,
 sums `V (stdAtom n i)` over all `i : Fin n`. -/
+@[expose]
 noncomputable def stdDeductionRule : DeductionRuleFamily :=
   fun n hn l _ hln f ↦
     if hlt : l < n then
@@ -779,6 +786,7 @@ theorem isAdditiveValuation_twoValued_iff {L : Type u} [BooleanAlgebra L]
 /-- The canonical finitely additive valuation system (`τ = 1`, `φ = 0`, `admissible L =
 IsAdditiveValuation L`), witnessing that `ValuationSystem` is inhabited by non-degenerate
 valuations. -/
+@[expose]
 noncomputable def standardValuationSystem : ValuationSystem.{u} where
   admissible L _ _ := {V : L → ℂ | IsAdditiveValuation L V}
   τ := 1

@@ -76,6 +76,9 @@ structure SemigroupFlow {E : Type*} (U : Set E) where
   /-- Positive-time invariance of the admissible state subset `U`. -/
   mapsTo' : ∀ t : ℝ, 0 ≤ t → MapsTo (toFun t) U U
 
+attribute [nolint defsWithUnderscore] SemigroupFlow.toFun
+
+@[nolint defsWithUnderscore]
 instance {E : Type*} {U : Set E} : CoeFun (SemigroupFlow U) (fun _ ↦ ℝ → E → E) where
   coe Φ := Φ.toFun
 
@@ -119,6 +122,7 @@ theorem SemigroupFlow.iterate_eq {E : Type*} {U : Set E} (Φ : SemigroupFlow U)
     rw [hstep, Φ.apply_add hΔt hk hu, ih, Function.iterate_succ_apply']
 
 /-- Recursive `n`-step rollout `F^[n] u₀` of a one-step map `F`. -/
+@[nolint defsWithUnderscore]
 def rolloutIterate {E : Type*} (F : E → E) (u₀ : E) (n : ℕ) : E :=
   F^[n] u₀
 
@@ -141,6 +145,7 @@ theorem rolloutIterate_succ {E : Type*} (F : E → E) (u₀ : E) (n : ℕ) :
   rw [rolloutIterate_apply, rolloutIterate_apply, Function.iterate_succ_apply']
 
 /-- Rollout error `e(t) = û_t - u_t` between predicted and exact states. -/
+@[nolint defsWithUnderscore]
 def rolloutError {E : Type*} [Sub E] (uHat u : ℕ → E) (n : ℕ) : E :=
   uHat n - u n
 
@@ -154,6 +159,7 @@ theorem rolloutError_apply {E : Type*} [Sub E] (uHat u : ℕ → E) (n : ℕ) :
     rolloutError uHat u n = uHat n - u n := by rfl
 
 /-- Local one-step approximation error `‖F(u_k) - Φ_step(u_k)‖`. -/
+@[nolint defsWithUnderscore]
 noncomputable def localApproxError {E : Type*} [NormedAddCommGroup E]
     (F ΦStep : E → E) (u : ℕ → E) (n : ℕ) : ℝ :=
   ‖F (u n) - ΦStep (u n)‖
@@ -170,6 +176,7 @@ theorem localApproxError_apply {E : Type*} [NormedAddCommGroup E]
     localApproxError F ΦStep u n = ‖F (u n) - ΦStep (u n)‖ := by rfl
 
 /-- Encoder-decoder reconstruction residual `r(u) = Dec(Enc(u)) - u`. -/
+@[nolint defsWithUnderscore]
 def reconResidualMap {E F : Type*} [Sub E] (Enc : E → F) (Dec : F → E) (u : E) : E :=
   Dec (Enc u) - u
 
@@ -189,6 +196,7 @@ end SemigroupAndRollout
 section LatentRollout
 
 /-- Explicit Euler update `ẑ ↦ ẑ + Δt • v(ẑ, b)` in latent space. -/
+@[nolint defsWithUnderscore]
 def eulerStep {F B : Type*} [Add F] [SMul ℝ F] (v : F → B → F) (b : B) (Δt : ℝ)
     (z : F) : F :=
   z + Δt • v z b
@@ -203,6 +211,7 @@ theorem eulerStep_apply {F B : Type*} [Add F] [SMul ℝ F] (v : F → B → F) (
     (z : F) : eulerStep v b Δt z = z + Δt • v z b := by rfl
 
 /-- Multi-step explicit Euler rollout in latent space starting from `z₀`. -/
+@[nolint defsWithUnderscore]
 def latentRollout {F B : Type*} [Add F] [SMul ℝ F] (v : F → B → F) (b : B) (Δt : ℝ)
     (z₀ : F) (n : ℕ) : F :=
   (eulerStep v b Δt)^[n] z₀
@@ -229,6 +238,7 @@ theorem latentRollout_succ {F B : Type*} [Add F] [SMul ℝ F] (v : F → B → F
   rw [latentRollout_apply, latentRollout_apply, Function.iterate_succ_apply']
 
 /-- Local latent consistency error `‖z_n + Δt • v(z_n, b) - Ψ(z_n)‖`. -/
+@[nolint defsWithUnderscore]
 noncomputable def latentConsistencyError {F B : Type*} [NormedAddCommGroup F] [SMul ℝ F]
     (v : F → B → F) (b : B) (Δt : ℝ) (Ψ : F → F) (z : ℕ → F) (n : ℕ) : ℝ :=
   ‖eulerStep v b Δt (z n) - Ψ (z n)‖
@@ -245,6 +255,7 @@ theorem latentConsistencyError_apply {F B : Type*} [NormedAddCommGroup F] [SMul 
     latentConsistencyError v b Δt Ψ z n = ‖eulerStep v b Δt (z n) - Ψ (z n)‖ := by rfl
 
 /-- Decoded physical-space difference `Dec(ẑ_n) - Dec(z_n)`. -/
+@[nolint defsWithUnderscore]
 def decodedError {E F : Type*} [Sub E] (Dec : F → E) (zHat z : ℕ → F) (n : ℕ) : E :=
   Dec (zHat n) - Dec (z n)
 
@@ -258,6 +269,7 @@ theorem decodedError_apply {E F : Type*} [Sub E] (Dec : F → E) (zHat z : ℕ �
     decodedError Dec zHat z n = Dec (zHat n) - Dec (z n) := by rfl
 
 /-- Reconstruction residual norm `‖Dec(z_n) - u_n‖` along a latent trajectory `z`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reconResidual {E F : Type*} [NormedAddCommGroup E]
     (Dec : F → E) (z : ℕ → F) (u : ℕ → E) (n : ℕ) : ℝ :=
   ‖Dec (z n) - u n‖
@@ -274,6 +286,7 @@ theorem reconResidual_apply {E F : Type*} [NormedAddCommGroup E]
     reconResidual Dec z u n = ‖Dec (z n) - u n‖ := by rfl
 
 /-- Induced one-step latent flow operator `Ψ = Enc ∘ Φ_step ∘ Dec`. -/
+@[nolint defsWithUnderscore]
 def inducedLatentFlow {E F : Type*} (Enc : E → F) (ΦStep : E → E) (Dec : F → E) :
     F → F :=
   Enc ∘ ΦStep ∘ Dec
@@ -297,11 +310,11 @@ variable (G V : Type*) [AddCommGroup G] [NormedAddCommGroup V] [NormedSpace ℂ 
 
 /-- Frequency-domain mode truncation predicate: `R` vanishes outside the active frequency
 mode set `M`. -/
+@[nolint defsWithUnderscore]
 def IsModeTruncated (M : Set (AddChar G ℂ)) (R : AddChar G ℂ → (V →L[ℂ] V)) : Prop :=
   ∀ χ : AddChar G ℂ, χ ∉ M → R χ = 0
 
 /-- Characterization of `IsModeTruncated`. -/
-@[simp]
 theorem isModeTruncated_iff (M : Set (AddChar G ℂ)) (R : AddChar G ℂ → (V →L[ℂ] V)) :
     IsModeTruncated G V M R ↔ ∀ χ : AddChar G ℂ, χ ∉ M → R χ = 0 := by rfl
 
@@ -313,6 +326,7 @@ variable (G V : Type*) [AddCommGroup G] [Fintype G] [NormedAddCommGroup V] [Norm
 
 /-- Spectral multiplier operator `u ↦ 𝓕⁻¹(χ ↦ R(χ)(𝓕 u(χ)))` on a finite abelian periodic
 grid `G` with values in `V`, equipped with the discrete `L²` norm `PiLp 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def spectralMultiplier (R : AddChar G ℂ → (V →L[ℂ] V))
     (u : PiLp 2 (fun _ : G ↦ V)) : PiLp 2 (fun _ : G ↦ V) :=
   toLp 2 (AddChar.dftInv fun χ ↦ R χ (AddChar.dft u.ofLp χ))
@@ -331,6 +345,7 @@ theorem spectralMultiplier_apply (R : AddChar G ℂ → (V →L[ℂ] V))
       AddChar.dftInv (fun χ ↦ R χ (AddChar.dft u.ofLp χ)) x := by rfl
 
 /-- Fourier integral convolution operator `(K u)(x) = W(u(x)) + 𝓕⁻¹(R(χ)(𝓕 u(χ)))(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def spectralConv (W : V →L[ℂ] V) (R : AddChar G ℂ → (V →L[ℂ] V))
     (u : PiLp 2 (fun _ : G ↦ V)) : PiLp 2 (fun _ : G ↦ V) :=
   toLp 2 fun x ↦ W (u x) + spectralMultiplier G V R u x
@@ -360,9 +375,13 @@ structure FourierLayer where
   /-- Pointwise nonlinear activation function `σ`. -/
   σ : V → V
 
+attribute [nolint defsWithUnderscore]
+  FourierLayer.W FourierLayer.R FourierLayer.B FourierLayer.σ
+
 variable {G V}
 
 /-- Action of a single `FourierLayer`: `h ↦ (x ↦ σ (K h x + B (h x)))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierLayerMap (L : FourierLayer G V)
     (h : PiLp 2 (fun _ : G ↦ V)) : PiLp 2 (fun _ : G ↦ V) :=
   toLp 2 fun x ↦ L.σ (spectralConv G V L.W L.R h x + L.B (h x))
@@ -378,6 +397,7 @@ theorem fourierLayerMap_apply (L : FourierLayer G V) (h : PiLp 2 (fun _ : G ↦ 
     fourierLayerMap L h x = L.σ (spectralConv G V L.W L.R h x + L.B (h x)) := by rfl
 
 /-- Stacked `L`-layer FNO encoder or decoder formed by composing a list of `FourierLayer`s. -/
+@[nolint defsWithUnderscore]
 noncomputable def stackedFourierLayers (layers : List (FourierLayer G V))
     (u : PiLp 2 (fun _ : G ↦ V)) : PiLp 2 (fun _ : G ↦ V) :=
   layers.foldl (fun h L ↦ fourierLayerMap L h) u
@@ -396,6 +416,7 @@ theorem stackedFourierLayers_cons (L : FourierLayer G V) (layers : List (Fourier
 
 /-- Residual spectral layer of the latent vector field network `g_θ`, formed with spectral
 convolution plus pointwise `1×1` convolution and activation `σ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def residualSpecLayer (conv1x1 : V →L[ℂ] V) (R : AddChar G ℂ → (V →L[ℂ] V))
     (σ : V → V) (h : PiLp 2 (fun _ : G ↦ V)) : PiLp 2 (fun _ : G ↦ V) :=
   fourierLayerMap ⟨0, R, conv1x1, σ⟩ h
@@ -422,6 +443,7 @@ section Losses
 
 /-- Discrete periodic central difference operator `(u(x + e_j) - u(x - e_j)) / (2 h)` along
 coordinate direction `j : Fin d` on a `d`-dimensional periodic grid `Π i, ZMod (N i)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def centralDiff {d : ℕ} {N : Fin d → ℕ} {V : Type*}
     [NormedAddCommGroup V] [NormedSpace ℝ V] (j : Fin d) (h : ℝ)
     (u : (∀ i : Fin d, ZMod (N i)) → V) (x : ∀ i : Fin d, ZMod (N i)) : V :=
@@ -443,6 +465,7 @@ theorem centralDiff_apply {d : ℕ} {N : Fin d → ℕ} {V : Type*}
 
 /-- Flow-matching velocity-alignment loss `L_flow` averaged over temporal indices `T_idx`
 with time step `Δt > 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def flowMatchingLoss {F B ι : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (TIdx : Finset ι) (v : F → B → F) (b : B) (Δt : ℝ) (z zNext : ι → F) : ℝ :=
   (TIdx.card : ℝ)⁻¹ * ∑ t ∈ TIdx, ‖v (z t) b - Δt⁻¹ • (zNext t - z t)‖ ^ 2
@@ -463,6 +486,7 @@ theorem flowMatchingLoss_nonneg {F B ι : Type*} [NormedAddCommGroup F] [NormedS
 
 /-- Autoencoder reconstruction loss `L_rec = ‖u - û‖² + wH1 * ∑_j ‖∇_j u - ∇_j û‖²`
 with `L²` field norm and central-difference `H¹` gradient penalty. -/
+@[nolint defsWithUnderscore]
 noncomputable def reconLoss {d : ℕ} {N : Fin d → ℕ} {V : Type*}
     [NormedAddCommGroup V] [NormedSpace ℝ V] [∀ i, NeZero (N i)]
     (wH1 hGrid : ℝ) (u uHat : PiLp 2 (fun _ : (∀ i : Fin d, ZMod (N i)) ↦ V)) : ℝ :=
@@ -491,6 +515,7 @@ theorem reconLoss_nonneg {d : ℕ} {N : Fin d → ℕ} {V : Type*}
 
 /-- Short-horizon rollout loss `L_roll` over `K` latent Euler updates starting from `u 0`,
 averaged over sample indices `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rolloutLoss {E F B ι : Type*} [NormedAddCommGroup E] [Add F] [SMul ℝ F]
     (S : Finset ι) (Enc : E → F) (Dec : F → E) (v : F → B → F) (b : ι → B) (Δt : ι → ℝ)
     (K : ℕ) (u : ι → ℕ → E) : ℝ :=
@@ -515,6 +540,7 @@ theorem rolloutLoss_nonneg {E F B ι : Type*} [NormedAddCommGroup E] [Add F] [SM
     (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
 
 /-- Combined training objective `L = wRec * L_rec + wFlow * L_flow + wRoll * L_roll`. -/
+@[nolint defsWithUnderscore]
 def totalLoss (wRec wFlow wRoll lRec lFlow lRoll : ℝ) : ℝ :=
   wRec * lRec + wFlow * lFlow + wRoll * lRoll
 

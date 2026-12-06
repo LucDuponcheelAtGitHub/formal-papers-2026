@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiangdong Ai, Yizhe Ji, Xiaopan Lian, Kun
    Yang, "Effect of edge-stretching on Steklov eigenvalues and sharp Steklov eigenvalue bounds
-   on leaf--boundary trees", arXiv:2603.26251, https://arxiv.org/abs/2603.26251. Original paper
+   on leaf--boundary trees", arXiv:2603.26251v2, https://arxiv.org/abs/2603.26251. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,33 +17,33 @@ public import Papers.arxiv_2603_26251.DirichletToNeumann
 /-!
 # Level-Regular Tree Boundaries, Symmetric Branch Flux, and Eigenfunction Construction
 
-This module formalizes the level-regular tree carrier and boundary API (`def:levelregular`), the
-symmetric branch harmonic potential and normal-derivative flux formula (`lem:flux`, `eq:rho`), and
-the individual zero-sum subtree Steklov eigenfunctions (`eq:muj`) in Section 2.3
-(`subsec:levelspec`, `final2.tex:253-322, 483-527`) of `arXiv:2603.26251`.
+This module formalizes the level-regular tree carrier and boundary API (Definition 1.5), the
+symmetric branch harmonic potential and normal-derivative flux formula (Lemma 2.7, Eq. (13)), and
+the individual zero-sum subtree Steklov eigenfunctions (Eq. (7)) in Section 2.3
+(`final2.tex:253-322, 483-527`) of `arXiv:2603.26251v2`.
 
 ## Main declarations
 
 - `Papers.arxiv_2603_26251.levelSpanProd`, `levelRegularBoundary`, `depthBoundary`,
   `levelCard_eq_prod`, `card_levelRegularBoundary`, `isBalancedTree_depthBoundary_eq_leafFinset`,
-  `levelRegularBoundary_eq_leafFinset` (`def:levelregular`).
+  `levelRegularBoundary_eq_leafFinset` (Definition 1.5).
 - `Papers.arxiv_2603_26251.fluxDenom`, `fluxRho`, `fluxRho_def`, `radialFluxSeq`, `branchTree`,
   `branchBoundary`, `branchPotential`, `branch_flux_normalDerivative`: symmetric branch potential
-  and flux (`lem:flux`, `eq:rho`).
+  and flux (Lemma 2.7, Eq. (13)).
 - `Papers.arxiv_2603_26251.branchSubVec`, `levelEigenvalue`, `levelEigenvalue_of_mem`,
   `levelEigenvalue_strictAnti`, `levelEigenfunction`, `levelEigenfunction_def`,
-  `isSteklovEigenfunction_levelEigenfunction`: eigenvalue formula (`eq:muj`) and Steklov
-  eigenfunctions supported below depth-`d` vertices (`thm:levelspec`, Steps 1–2).
+  `isSteklovEigenfunction_levelEigenfunction`: eigenvalue formula (Eq. (7)) and Steklov
+  eigenfunctions supported below depth-`d` vertices (Theorem 1.6, Steps 1–2).
 
 ## Source correspondence
 
-- `\label{def:levelregular}` (`final2.tex:255-261, 321`): `levelSpanProd`, `levelCard_eq_prod`,
+- Definition 1.5 (`final2.tex:255-261, 321`): `levelSpanProd`, `levelCard_eq_prod`,
   `levelRegularBoundary`, `card_levelRegularBoundary`, `depthBoundary`,
   `isBalancedTree_depthBoundary_eq_leafFinset`, `levelRegularBoundary_eq_leafFinset`.
-- `\label{lem:flux}`, `\label{eq:rho}` (`final2.tex:487-508`): `fluxDenom`, `fluxRho`,
+- Lemma 2.7, Eq. (13) (`final2.tex:487-508`): `fluxDenom`, `fluxRho`,
   `radialFluxSeq`, `branchTree`, `branchBoundary`, `branchPotential`,
   `branch_flux_normalDerivative`.
-- `\label{eq:muj}`, `\label{thm:levelspec}` Steps 1–2 (`final2.tex:317-320, 511-527`):
+- Eq. (7), Theorem 1.6 Steps 1–2 (`final2.tex:317-320, 511-527`):
   `levelEigenvalue`, `levelEigenvalue_one`, `levelEigenvalue_strictAnti`, `levelEigenfunction`,
   `isSteklovEigenfunction_levelEigenfunction`.
 
@@ -63,7 +63,7 @@ open Finset Matrix SimpleGraph
 section LevelRegularTrees
 
 /-- Product of branching factors `∏_{t = d}^{k - 1} c_t` across levels `[d, k)` (`1` above `h`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def levelSpanProd {h : ℕ} (c : Fin h → ℕ+) (d k : ℕ) : ℕ :=
   ∏ t ∈ Finset.Ico d k, if ht : t < h then (c ⟨t, ht⟩ : ℕ) else 1
 
@@ -113,7 +113,7 @@ theorem levelCard_eq_prod {h : ℕ} (c : Fin h → ℕ+) {d : ℕ} (hd : d ≤ h
   exact Finset.prod_congr rfl fun t _ ↦ dite_eq_left (lt_of_lt_of_le t.2 hd)
 
 /-- Boundary of `SimpleGraph.balancedTree h c` consisting of all vertices at depth `h`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def levelRegularBoundary (h : ℕ) (c : Fin h → ℕ+) : Finset (BalancedTreeVertex h c) :=
   Finset.univ.filter fun v ↦ v.level.val = h
 
@@ -151,7 +151,7 @@ theorem card_levelRegularBoundary (h : ℕ) (c : Fin h → ℕ+) :
   rw [levelRegularBoundary_def, card_level_eq_levelCard, ite_eq_left le_rfl]
 
 /-- Depth-`h` vertex set of an arbitrary finite rooted graph `(G, o)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def depthBoundary {V : Type*} [Fintype V] (G : SimpleGraph V) (o : V) (h : ℕ) :
     Finset V := by classical exact Finset.univ.filter fun v ↦ G.vertexLength o v = h
 
@@ -191,7 +191,7 @@ end LevelRegularTrees
 section SymmetricBranchFlux
 
 /-- Denominator `1 + b_{r-1} + ⋯ + b_0 b_1 ⋯ b_{r-1}` in `eq:rho`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def fluxDenom {r : ℕ} (b : Fin r → ℕ+) : ℝ :=
   ∑ t : Fin (r + 1), (levelSpanProd b t.1 r : ℝ)
 
@@ -204,7 +204,7 @@ theorem fluxDenom_pos {r : ℕ} (b : Fin r → ℕ+) : 0 < fluxDenom b :=
   lt_of_lt_of_le zero_lt_one (one_le_fluxDenom b)
 
 /-- Branch flux `ρ(b) = 1 / (1 + b_{r-1} + ⋯ + b_0 ⋯ b_{r-1})` (`eq:rho`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def fluxRho {r : ℕ} (b : Fin r → ℕ+) : ℝ := 1 / fluxDenom b
 
 theorem fluxRho_def {r : ℕ} (b : Fin r → ℕ+) : fluxRho b = 1 / fluxDenom b := rfl
@@ -220,7 +220,7 @@ theorem fluxRho_zero (b : Fin 0 → ℕ+) : fluxRho b = 1 := by simp [fluxRho, f
 
 /-- Radial harmonic sequence `a_t` (`0 ≤ t ≤ r + 1`) on an attached branch tree, with `a_0 = 0`,
 `a_{r+1} = 1`, and `a_{t+1} - a_t = ρ(b) ∏_{s = t}^{r - 1} b_s`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def radialFluxSeq {r : ℕ} (b : Fin r → ℕ+) (t : ℕ) : ℝ :=
   fluxRho b * ∑ s ∈ Finset.range t, (levelSpanProd b s r : ℝ)
 
@@ -247,7 +247,7 @@ theorem radialFluxSeq_harmonic {r : ℕ} (b : Fin r → ℕ+) {t : ℕ} (ht : t 
 
 /-- Attached-root branch tree of height `r` (`j - 1`) with an extra vertex `none` joined to the
 root `some (balancedTreeRoot r b)` (`lem:flux`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def branchTree (r : ℕ) (b : Fin r → ℕ+) : SimpleGraph (Option (BalancedTreeVertex r b)) where
   Adj x y := match x, y with
     | .some u, .some v => (balancedTree r b).Adj u v
@@ -258,6 +258,7 @@ def branchTree (r : ℕ) (b : Fin r → ℕ+) : SimpleGraph (Option (BalancedTre
   loopless := ⟨fun x h ↦ by
     cases x with | none => exact h | some u => exact (balancedTree r b).loopless.irrefl u h⟩
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelBranchTreeAdj (r : ℕ) (b : Fin r → ℕ+) :
     DecidableRel (branchTree r b).Adj := fun x y ↦ by
   cases x <;> cases y <;> simp only [branchTree] <;> infer_instance
@@ -278,7 +279,7 @@ theorem not_branchTree_adj_none_none {r : ℕ} {b : Fin r → ℕ+} :
     ¬ (branchTree r b).Adj .none .none := id
 
 /-- Boundary of `branchTree r b` consisting of `none` and all depth-`r` leaves `some x`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def branchBoundary (r : ℕ) (b : Fin r → ℕ+) : Finset (Option (BalancedTreeVertex r b)) :=
   insert .none ((levelRegularBoundary r b).map ⟨Option.some, Option.some_injective _⟩)
 
@@ -301,7 +302,7 @@ theorem connected_branchTree (r : ℕ) (b : Fin r → ℕ+) : (branchTree r b).C
 
 /-- Explicit harmonic potential on `branchTree r b` taking `0` at `none` and `radialFluxSeq b
 (v.level.val + 1)` at `some v`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def branchPotential (r : ℕ) (b : Fin r → ℕ+) :
     Option (BalancedTreeVertex r b) → ℝ :=
   fun z ↦ Option.elim z 0 (fun v ↦ radialFluxSeq b (v.level.val + 1))
@@ -446,7 +447,7 @@ end SymmetricBranchFlux
 section EigenvaluesAndEigenfunctions
 
 /-- Suffix branching vector `(c_{d+1}, …, c_{h-1})` of length `h - 1 - d` below depth `d`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def branchSubVec {h : ℕ} (c : Fin h → ℕ+) (d : Fin h) : Fin (h - 1 - d.1) → ℕ+ :=
   fun t ↦ c ⟨d.1 + 1 + t.1, by omega⟩
 
@@ -475,7 +476,7 @@ theorem fluxDenom_branchSubVec {h : ℕ} (c : Fin h → ℕ+) (d : Fin h) :
 /-- Explicit Steklov eigenvalue `μ_j(c)` (`eq:muj`) for `1 ≤ j ≤ h`:
 `μ_j(c) = 1 / (1 + c_{h-1} + ⋯ + ∏_{t = h - j + 1}^{h - 1} c_t)`, with `μ_1(c) = 1`
 (returning `0` outside `1 ≤ j ≤ h`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def levelEigenvalue {h : ℕ} (c : Fin h → ℕ+) (j : ℕ) : ℝ :=
   if _hj : 1 ≤ j ∧ j ≤ h then fluxRho (branchSubVec c ⟨h - j, by omega⟩) else 0
 
@@ -525,7 +526,7 @@ theorem levelEigenvalue_strictAnti {h : ℕ} (c : Fin h → ℕ+) {j₁ j₂ : �
 
 /-- Explicit Steklov eigenfunction (`thm:levelspec`) supported strictly below the depth-`d` vertex
 `vIdx` with zero-sum child weights `α : Fin (c d) → ℝ`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def levelEigenfunction {h : ℕ} (c : Fin h → ℕ+) (d : Fin h)
     (vIdx : Fin (levelCard h c d.1)) (α : Fin (c d) → ℝ) (w : BalancedTreeVertex h c) : ℝ :=
   if _hlt : d.1 < w.level.val ∧ w.idx.val / levelSpanProd c d.1 w.level.val = vIdx.1 then

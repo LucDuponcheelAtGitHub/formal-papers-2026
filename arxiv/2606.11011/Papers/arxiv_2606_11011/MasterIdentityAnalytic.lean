@@ -32,8 +32,7 @@ from Sections 1 and 2 of Andrews, El Bachraoui, Dhar, Goswami, and Li (arXiv:260
 
 ## Source correspondence
 
-* Section 1 (`\label{eq zA-closed}`, `\label{eq zB-closed}`, `\label{eq master bivariate}`,
-  `\label{eq weighted relation}`, `\label{eq weighted relation coeff}` of arXiv:2606.11011):
+* Section 1 (Eqs. (1.6)--(1.10) of arXiv:2606.11011):
   `mainTheorem_calA`, `mainTheorem_calB_reg`, `mainTheorem_calB`, `mainTheorem_master_analytic`,
   `mainTheorem_master_formal`, `mainTheorem_master_formal_inv`, `weighted_relation_analytic`,
   `weighted_relation_formal`, `weighted_relation_formal_inv`, `weighted_relation_coeff`.

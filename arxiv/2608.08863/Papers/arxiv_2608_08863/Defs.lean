@@ -199,7 +199,7 @@ theorem focusingWaveResidual_def (p : ℕ) (ϕ : ℝ × E → ℝ) :
 /-- Classical solution predicate for `□_η ϕ + ϕ^p = 0` with odd `p ≥ 3`. -/
 def IsFocusingWaveSolution (p : ℕ) (ϕ : ℝ × E → ℝ) : Prop :=
   Odd p ∧ 3 ≤ p ∧ ContDiff ℝ 2 ϕ ∧ ∀ z, minkowskiWaveOp ϕ z + ϕ z ^ p = 0
-@[simp, grind =] theorem isFocusingWaveSolution_iff (p : ℕ) (ϕ : ℝ × E → ℝ) :
+theorem isFocusingWaveSolution_iff (p : ℕ) (ϕ : ℝ × E → ℝ) :
     IsFocusingWaveSolution p ϕ ↔
       Odd p ∧ 3 ≤ p ∧ ContDiff ℝ 2 ϕ ∧ ∀ z, minkowskiWaveOp ϕ z + ϕ z ^ p = 0 := by rfl
 /-- Propositional equality characterization of `IsFocusingWaveSolution`. -/
@@ -208,7 +208,7 @@ theorem isFocusingWaveSolution_def (p : ℕ) (ϕ : ℝ × E → ℝ) : IsFocusin
 /-- Classical solution predicate for `□_η ϕ + ϕ^p = 0` with odd `p ≥ 3` on a spacetime set `s`. -/
 def IsFocusingWaveSolutionOn (p : ℕ) (s : Set (ℝ × E)) (ϕ : ℝ × E → ℝ) : Prop :=
   Odd p ∧ 3 ≤ p ∧ ContDiffOn ℝ 2 ϕ s ∧ ∀ z ∈ s, minkowskiWaveOp ϕ z + ϕ z ^ p = 0
-@[simp, grind =] theorem isFocusingWaveSolutionOn_iff (p : ℕ) (s : Set (ℝ × E)) (ϕ : ℝ × E → ℝ) :
+theorem isFocusingWaveSolutionOn_iff (p : ℕ) (s : Set (ℝ × E)) (ϕ : ℝ × E → ℝ) :
     IsFocusingWaveSolutionOn p s ϕ ↔
       Odd p ∧ 3 ≤ p ∧ ContDiffOn ℝ 2 ϕ s ∧ ∀ z ∈ s, minkowskiWaveOp ϕ z + ϕ z ^ p = 0 := by rfl
 /-- Propositional equality characterization of `IsFocusingWaveSolutionOn`. -/

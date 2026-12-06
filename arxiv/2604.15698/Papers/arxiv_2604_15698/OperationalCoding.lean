@@ -44,7 +44,7 @@ building on the definitions in `Papers.arxiv_2604_15698.OperationalCodingDefs`:
 
 ## Source correspondence
 
-- `\label{subsec:separation}`, `\label{app:proof-separation}`.
+- Section VII.A (`main.tex:1723-1855`) and Appendix A.6 (`main.tex:2929-2974`).
 -/
 
 public section

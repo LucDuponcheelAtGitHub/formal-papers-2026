@@ -34,7 +34,7 @@ Jianfeng Xu, *Rate-Distortion Theory for Deductive Sources under Closure Fidelit
 
 ## Source correspondence
 
-- `\label{subsec:separation}`, `\label{def:semantic-codebook}`.
+- Section VII.A (`main.tex:1723-1773`) and Definition 7.1 (Eqs. (7.1)–(7.2), `main.tex:1740-1764`).
 -/
 
 public section
@@ -70,7 +70,7 @@ def msgHammingError (W : DiscreteChannel X Y) (C : DeductiveBlockCode X Y S n) (
 theorem msgHammingError_def (W : DiscreteChannel X Y) (C : DeductiveBlockCode X Y S n) (m : S) :
     msgHammingError W C m =
       ∑ y : Fin n → Y, if C.decoder y ≠ m then (dmcExtend n W (C.encoder m) y).toReal else 0 := by
-  unfold msgHammingError; rfl
+  cases C; unfold msgHammingError; rfl
 
 /-- Deductive closure decoding error probability `\Pr[d_{\Cn}(m, g_n(Y^n) | S_O) > 0]` when message
 `m : S` is transmitted across `dmcExtend n W` using block code `C`. -/
@@ -85,11 +85,12 @@ theorem msgClosureError_def (Cn : ClosureOperator (Finset S)) (S_O : Finset S)
     msgClosureError Cn S_O W C m = ∑ y : Fin n → Y,
       if 0 < closureDistortion Cn S_O m (C.decoder y) then (dmcExtend n W (C.encoder m) y).toReal
       else 0 := by
-  unfold msgClosureError; rfl
+  cases C; unfold msgClosureError; rfl
 
 theorem msgHammingError_nonneg (W : DiscreteChannel X Y) (C : DeductiveBlockCode X Y S n)
-    (m : S) : 0 ≤ msgHammingError W C m :=
-  Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> [exact ENNReal.toReal_nonneg; exact le_rfl]
+    (m : S) : 0 ≤ msgHammingError W C m := by
+  rw [msgHammingError_def (C := C)]
+  exact Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> [exact ENNReal.toReal_nonneg; exact le_rfl]
 
 theorem msgHammingError_le_one (W : DiscreteChannel X Y) (C : DeductiveBlockCode X Y S n)
     (m : S) : msgHammingError W C m ≤ 1 := by
@@ -98,8 +99,9 @@ theorem msgHammingError_le_one (W : DiscreteChannel X Y) (C : DeductiveBlockCode
 
 theorem msgClosureError_nonneg (Cn : ClosureOperator (Finset S)) (S_O : Finset S)
     (W : DiscreteChannel X Y) (C : DeductiveBlockCode X Y S n) (m : S) :
-    0 ≤ msgClosureError Cn S_O W C m :=
-  Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> [exact ENNReal.toReal_nonneg; exact le_rfl]
+    0 ≤ msgClosureError Cn S_O W C m := by
+  rw [msgClosureError_def (C := C)]
+  exact Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> [exact ENNReal.toReal_nonneg; exact le_rfl]
 
 theorem msgClosureError_le_one (Cn : ClosureOperator (Finset S)) (S_O : Finset S)
     (W : DiscreteChannel X Y) (C : DeductiveBlockCode X Y S n) (m : S) :
@@ -112,7 +114,7 @@ error probability for any message `m` never exceeds its Hamming decoding error p
 theorem msgClosureError_le_msgHammingError (Cn : ClosureOperator (Finset S)) (S_O : Finset S)
     (W : DiscreteChannel X Y) (C : DeductiveBlockCode X Y S n) (m : S) :
     msgClosureError Cn S_O W C m ≤ msgHammingError W C m := by
-  rw [msgClosureError_def, msgHammingError_def]
+  rw [msgClosureError_def (C := C), msgHammingError_def (C := C)]
   refine Finset.sum_le_sum fun y _ ↦ ?_
   split_ifs with h₁ h₂ h₂
   · exact le_rfl
@@ -128,7 +130,7 @@ def avgHammingError (W : DiscreteChannel X Y) (C : DeductiveBlockCode X Y S n)
 theorem avgHammingError_def (W : DiscreteChannel X Y) (C : DeductiveBlockCode X Y S n)
     (M_set : Finset S) :
     avgHammingError W C M_set = (∑ m ∈ M_set, msgHammingError W C m) / (M_set.card : ℝ) := by
-  unfold avgHammingError; rfl
+  cases C; unfold avgHammingError; rfl
 
 /-- Maximum Hamming error probability `P_e^{(n)}` over a finite message set `M_set : Finset S`. -/
 def maxHammingError (W : DiscreteChannel X Y) (C : DeductiveBlockCode X Y S n)
@@ -138,7 +140,7 @@ def maxHammingError (W : DiscreteChannel X Y) (C : DeductiveBlockCode X Y S n)
 theorem maxHammingError_def (W : DiscreteChannel X Y) (C : DeductiveBlockCode X Y S n)
     (M_set : Finset S) :
     maxHammingError W C M_set = sSup ((msgHammingError W C) '' (M_set : Set S)) := by
-  unfold maxHammingError; rfl
+  cases C; unfold maxHammingError; rfl
 
 /-- Average closure error probability over a finite message set `M_set : Finset S`. -/
 def avgClosureError (Cn : ClosureOperator (Finset S)) (S_O : Finset S) (W : DiscreteChannel X Y)
@@ -149,7 +151,7 @@ theorem avgClosureError_def (Cn : ClosureOperator (Finset S)) (S_O : Finset S)
     (W : DiscreteChannel X Y) (C : DeductiveBlockCode X Y S n) (M_set : Finset S) :
     avgClosureError Cn S_O W C M_set =
       (∑ m ∈ M_set, msgClosureError Cn S_O W C m) / (M_set.card : ℝ) := by
-  unfold avgClosureError; rfl
+  cases C; unfold avgClosureError; rfl
 
 /-- Maximum closure error probability `P_{e,\Cn}^{(n)}` over a finite message set
 `M_set : Finset S`. -/
@@ -161,7 +163,7 @@ theorem maxClosureError_def (Cn : ClosureOperator (Finset S)) (S_O : Finset S)
     (W : DiscreteChannel X Y) (C : DeductiveBlockCode X Y S n) (M_set : Finset S) :
     maxClosureError Cn S_O W C M_set =
       sSup ((msgClosureError Cn S_O W C) '' (M_set : Set S)) := by
-  unfold maxClosureError; rfl
+  cases C; unfold maxClosureError; rfl
 
 private lemma bddAbove_image_msgHammingError (W : DiscreteChannel X Y)
     (C : DeductiveBlockCode X Y S n) (M_set : Finset S) :

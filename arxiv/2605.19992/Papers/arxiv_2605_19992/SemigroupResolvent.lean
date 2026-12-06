@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Spatial Operator $\mathcal{A}$, Agmon's Inequality, and Resolvent Matrix $M(\gamma)$
 
-Formalizes Proposition 4.1 and its classical Hilbert estimates and
+Formalizes Proposition 4.2 and its classical Hilbert estimates and
 variation-of-parameters resolvent theory from Section 4.1 of Yongchun Bi, Jun Zheng, Guchuan Zhu,
 and Jiye Zhang, *Robust synchronization for multi-agent systems governed by PDEs with observable
 and unobservable disturbances* (`arXiv:2605.19992v1`).
@@ -46,18 +46,19 @@ and unobservable disturbances* (`arXiv:2605.19992v1`).
 
 ## Source correspondence
 
-* `MAS_arxive_0515.tex`, Section 4.1 (`\label{matchala}`, lines 680–793).
+* `MAS_arxive_0515.tex`, Section 4.1 (Proposition 4.2, lines 680–793).
 
 ## Formalization Notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open Set MeasureTheory
+open scoped Topology
 
 namespace Papers.arxiv_2605_19992
 
@@ -68,52 +69,83 @@ namespace Papers.arxiv_2605_19992
 def operatorA {N : ℕ} (P : MASParams N) (Φ : Fin N → ℝ → ℝ) (i : Fin N) (x : ℝ) : ℝ :=
   P.α * deriv (deriv (Φ i)) x - P.lam * Φ i x
 theorem operatorA_def {N : ℕ} (P : MASParams N) (Φ : Fin N → ℝ → ℝ) (i : Fin N) (x : ℝ) :
-    operatorA P Φ i x = P.α * deriv (deriv (Φ i)) x - P.lam * Φ i x := rfl
+    operatorA P Φ i x = P.α * deriv (deriv (Φ i)) x - P.lam * Φ i x := by
+  unfold operatorA; rfl
+
+private lemma intervalIntegral_eq_of_eqOn_Ioo {f g : ℝ → ℝ} (h : Set.EqOn f g (Ioo 0 1)) :
+    (∫ x in (0 : ℝ)..1, f x) = ∫ x in (0 : ℝ)..1, g x := by
+  rw [intervalIntegral.integral_of_le zero_le_one, intervalIntegral.integral_of_le zero_le_one,
+    integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
+  exact setIntegral_congr_fun measurableSet_Ioo h
+
+private lemma deriv_eq_derivWithin_Ioo {f : ℝ → ℝ} {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
+    deriv f x = derivWithin f (Icc 0 1) x :=
+  (derivWithin_of_mem_nhds (Icc_mem_nhds hx.1 hx.2)).symm
+
+private lemma deriv2_eq_derivWithin2_Ioo {f : ℝ → ℝ} {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
+    deriv (deriv f) x = derivWithin (derivWithin f (Icc 0 1)) (Icc 0 1) x := by
+  have hev : deriv f =ᶠ[𝓝 x] derivWithin f (Icc 0 1) := by
+    filter_upwards [Ioo_mem_nhds hx.1 hx.2] with y hy
+    exact deriv_eq_derivWithin_Ioo hy
+  rw [hev.deriv_eq, derivWithin_of_mem_nhds (Icc_mem_nhds hx.1 hx.2)]
 
 /-- Pointwise Fundamental Theorem of Calculus identity $\phi(x)^2 = 2 \int_0^x \phi(\xi)
-\phi'(\xi)\,d\xi$ for $\phi \in C^1$ with $\phi(0) = 0$. -/
-theorem agmon_identity_pointwise {φ : ℝ → ℝ} (hφ : Differentiable ℝ φ)
-    (hφ' : ContinuousOn (deriv φ) (Icc 0 1)) (h0 : φ 0 = 0) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
-    φ x ^ 2 = 2 * ∫ ξ in (0 : ℝ)..x, φ ξ * deriv φ ξ := by
-  have hsub : uIcc (0 : ℝ) x ⊆ Icc 0 1 := by
-    rw [uIcc_of_le hx.1]; exact Icc_subset_Icc_right hx.2
-  have hderiv : ∀ ξ ∈ uIcc (0 : ℝ) x, HasDerivAt (fun y ↦ φ y ^ 2) (2 * (φ ξ * deriv φ ξ)) ξ :=
-    fun ξ _ ↦ ((hφ ξ).hasDerivAt.pow 2).congr_deriv (by push_cast; ring)
-  have hint : IntervalIntegrable (fun ξ ↦ 2 * (φ ξ * deriv φ ξ)) volume 0 x :=
-    (continuousOn_const.mul
-      ((hφ.continuous.continuousOn.mono hsub).mul (hφ'.mono hsub))).intervalIntegrable
-  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint
+\phi'(\xi)\,d\xi$ for $\phi \in C^1([0, 1])$ with $\phi(0) = 0$. -/
+theorem agmon_identity_pointwise {φ : ℝ → ℝ} (hφ : DifferentiableOn ℝ φ (Icc 0 1))
+    (hφ' : ContinuousOn (derivWithin φ (Icc 0 1)) (Icc 0 1)) (h0 : φ 0 = 0)
+    {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
+    φ x ^ 2 = 2 * ∫ ξ in (0 : ℝ)..x, φ ξ * derivWithin φ (Icc 0 1) ξ := by
+  rcases eq_or_lt_of_le hx.1 with rfl | _
+  · rw [h0, sq 0, mul_zero, intervalIntegral.integral_same, mul_zero]
+  have hsub : Icc (0 : ℝ) x ⊆ Icc 0 1 := Icc_subset_Icc_right hx.2
+  have hcont : ContinuousOn (fun y ↦ φ y ^ 2) (Icc 0 x) := (hφ.continuousOn.mono hsub).pow 2
+  have hderiv : ∀ ξ ∈ Ioo (0 : ℝ) x,
+      HasDerivAt (fun y ↦ φ y ^ 2) (2 * (φ ξ * derivWithin φ (Icc 0 1) ξ)) ξ :=
+    fun ξ hξ ↦ by
+      have hξ_Ioo : ξ ∈ Ioo (0 : ℝ) 1 := ⟨hξ.1, hξ.2.trans_le hx.2⟩
+      have hd : HasDerivAt φ (derivWithin φ (Icc 0 1) ξ) ξ :=
+        (hφ ξ (Ioo_subset_Icc_self hξ_Ioo)).hasDerivWithinAt.hasDerivAt
+          (Icc_mem_nhds hξ_Ioo.1 hξ_Ioo.2)
+      exact (hd.pow 2).congr_deriv (by push_cast; ring)
+  have hint : IntervalIntegrable (fun ξ ↦ 2 * (φ ξ * derivWithin φ (Icc 0 1) ξ)) volume 0 x :=
+    ContinuousOn.intervalIntegrable (by
+      rw [uIcc_of_le hx.1]
+      exact continuousOn_const.mul ((hφ.continuousOn.mono hsub).mul (hφ'.mono hsub)))
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hx.1 hcont hderiv hint
   rw [h0, sq 0, mul_zero, sub_zero] at hftc
   rw [← hftc, intervalIntegral.integral_const_mul]
 
 /-- Pointwise Agmon inequality on $[0, 1]$: for every $\phi \in C^1([0, 1])$ with $\phi(0) = 0$
 and every $x \in [0, 1]$, $\phi(x)^2 \le \left(\int_0^1 \phi(\xi)^2\,d\xi\right) +
 \left(\int_0^1 \phi'(\xi)^2\,d\xi\right)$. -/
-theorem agmon_ineq_pointwise {φ : ℝ → ℝ} (hφ : Differentiable ℝ φ)
-    (hφ' : ContinuousOn (deriv φ) (Icc 0 1)) (h0 : φ 0 = 0) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
-    φ x ^ 2 ≤ (∫ ξ in (0 : ℝ)..1, φ ξ ^ 2) + (∫ ξ in (0 : ℝ)..1, deriv φ ξ ^ 2) := by
+theorem agmon_ineq_pointwise {φ : ℝ → ℝ} (hφ : DifferentiableOn ℝ φ (Icc 0 1))
+    (hφ' : ContinuousOn (derivWithin φ (Icc 0 1)) (Icc 0 1)) (h0 : φ 0 = 0)
+    {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
+    φ x ^ 2 ≤
+      (∫ ξ in (0 : ℝ)..1, φ ξ ^ 2) + (∫ ξ in (0 : ℝ)..1, derivWithin φ (Icc 0 1) ξ ^ 2) := by
   have hsub : Icc (0 : ℝ) x ⊆ Icc 0 1 := Icc_subset_Icc_right hx.2
-  have hcont_φ : ContinuousOn φ (Icc 0 1) := hφ.continuous.continuousOn
-  have hint_prod : IntervalIntegrable (fun ξ ↦ 2 * (φ ξ * deriv φ ξ)) volume 0 x :=
+  have hcont_φ : ContinuousOn φ (Icc 0 1) := hφ.continuousOn
+  have hint_prod : IntervalIntegrable (fun ξ ↦ 2 * (φ ξ * derivWithin φ (Icc 0 1) ξ))
+      volume 0 x :=
     ContinuousOn.intervalIntegrable (by
       rw [uIcc_of_le hx.1]
       exact continuousOn_const.mul ((hcont_φ.mono hsub).mul (hφ'.mono hsub)))
   have hint_sq_1 : IntervalIntegrable (fun ξ ↦ φ ξ ^ 2) volume 0 1 :=
     ContinuousOn.intervalIntegrable (by rw [uIcc_of_le zero_le_one]; exact hcont_φ.pow 2)
-  have hint_dsq_1 : IntervalIntegrable (fun ξ ↦ deriv φ ξ ^ 2) volume 0 1 :=
+  have hint_dsq_1 : IntervalIntegrable (fun ξ ↦ derivWithin φ (Icc 0 1) ξ ^ 2) volume 0 1 :=
     ContinuousOn.intervalIntegrable (by rw [uIcc_of_le zero_le_one]; exact hφ'.pow 2)
   have hint_sum_1 := hint_sq_1.add hint_dsq_1
   have hint_sum_x := hint_sum_1.mono_set
     (by rw [uIcc_of_le hx.1, uIcc_of_le zero_le_one]; exact hsub)
-  have hle1 : (∫ ξ in (0 : ℝ)..x, 2 * (φ ξ * deriv φ ξ)) ≤
-      ∫ ξ in (0 : ℝ)..x, (φ ξ ^ 2 + deriv φ ξ ^ 2) :=
+  have hle1 : (∫ ξ in (0 : ℝ)..x, 2 * (φ ξ * derivWithin φ (Icc 0 1) ξ)) ≤
+      ∫ ξ in (0 : ℝ)..x, (φ ξ ^ 2 + derivWithin φ (Icc 0 1) ξ ^ 2) :=
     intervalIntegral.integral_mono_on hx.1 hint_prod hint_sum_x
-      fun ξ _ ↦ by nlinarith [sq_nonneg (φ ξ - deriv φ ξ)]
-  have hle2 : (∫ ξ in (0 : ℝ)..x, (φ ξ ^ 2 + deriv φ ξ ^ 2)) ≤
-      ∫ ξ in (0 : ℝ)..1, (φ ξ ^ 2 + deriv φ ξ ^ 2) := by
+      fun ξ _ ↦ by nlinarith [sq_nonneg (φ ξ - derivWithin φ (Icc 0 1) ξ)]
+  have hle2 : (∫ ξ in (0 : ℝ)..x, (φ ξ ^ 2 + derivWithin φ (Icc 0 1) ξ ^ 2)) ≤
+      ∫ ξ in (0 : ℝ)..1, (φ ξ ^ 2 + derivWithin φ (Icc 0 1) ξ ^ 2) := by
     have hsplit := intervalIntegral.integral_add_adjacent_intervals hint_sum_x (hint_sum_1.mono_set
       (by rw [uIcc_of_le hx.2, uIcc_of_le zero_le_one]; exact Icc_subset_Icc_left hx.1))
-    have hnonneg : 0 ≤ ∫ ξ in x..(1 : ℝ), (φ ξ ^ 2 + deriv φ ξ ^ 2) :=
+    have hnonneg : 0 ≤ ∫ ξ in x..(1 : ℝ), (φ ξ ^ 2 + derivWithin φ (Icc 0 1) ξ ^ 2) :=
       intervalIntegral.integral_nonneg hx.2 fun _ _ ↦ add_nonneg (sq_nonneg _) (sq_nonneg _)
     linarith
   rw [agmon_identity_pointwise hφ hφ' h0 hx, ← intervalIntegral.integral_const_mul]
@@ -122,32 +154,47 @@ theorem agmon_ineq_pointwise {φ : ℝ → ℝ} (hφ : Differentiable ℝ φ)
 /-- Agmon's inequality on $[0, 1]$ at $x = 1$ for $\phi \in C^1([0, 1])$ with $\phi(0) = 0$:
 $\phi(1)^2 = 2 \int_0^1 \phi(x) \phi'(x)\,dx \le \left(\int_0^1 \phi(x)^2\,dx\right) +
 \left(\int_0^1 \phi'(x)^2\,dx\right)$. -/
-theorem agmon_ineq_unit_interval {φ : ℝ → ℝ} (hφ : Differentiable ℝ φ)
-    (hφ' : ContinuousOn (deriv φ) (Icc 0 1)) (h0 : φ 0 = 0) :
-    φ 1 ^ 2 = 2 * (∫ x in (0 : ℝ)..1, φ x * deriv φ x) ∧
-      φ 1 ^ 2 ≤ (∫ x in (0 : ℝ)..1, φ x ^ 2) + (∫ x in (0 : ℝ)..1, deriv φ x ^ 2) :=
+theorem agmon_ineq_unit_interval {φ : ℝ → ℝ} (hφ : DifferentiableOn ℝ φ (Icc 0 1))
+    (hφ' : ContinuousOn (derivWithin φ (Icc 0 1)) (Icc 0 1)) (h0 : φ 0 = 0) :
+    φ 1 ^ 2 = 2 * (∫ x in (0 : ℝ)..1, φ x * derivWithin φ (Icc 0 1) x) ∧
+      φ 1 ^ 2 ≤
+        (∫ x in (0 : ℝ)..1, φ x ^ 2) + (∫ x in (0 : ℝ)..1, derivWithin φ (Icc 0 1) x ^ 2) :=
   ⟨agmon_identity_pointwise hφ hφ' h0 ⟨zero_le_one, le_rfl⟩,
     agmon_ineq_pointwise hφ hφ' h0 ⟨zero_le_one, le_rfl⟩⟩
 
 /-- Integration by parts for a single component on $[0, 1]$: $\int_0^1 \phi''(x) \phi(x)\,dx =
 \phi'(1)\phi(1) - \phi'(0)\phi(0) - \int_0^1 (\phi'(x))^2\,dx$. -/
 theorem integral_deriv_deriv_mul_self {φ : ℝ → ℝ}
-    (hφ : Differentiable ℝ φ) (hφ' : Differentiable ℝ (deriv φ))
-    (hφ'' : ContinuousOn (deriv (deriv φ)) (Icc 0 1)) :
-    (∫ x in (0 : ℝ)..1, deriv (deriv φ) x * φ x) =
-      deriv φ 1 * φ 1 - deriv φ 0 * φ 0 - ∫ x in (0 : ℝ)..1, deriv φ x ^ 2 := by
+    (hφ : DifferentiableOn ℝ φ (Icc 0 1))
+    (hφ' : DifferentiableOn ℝ (derivWithin φ (Icc 0 1)) (Icc 0 1))
+    (hφ'' : ContinuousOn (derivWithin (derivWithin φ (Icc 0 1)) (Icc 0 1)) (Icc 0 1)) :
+    (∫ x in (0 : ℝ)..1, derivWithin (derivWithin φ (Icc 0 1)) (Icc 0 1) x * φ x) =
+      derivWithin φ (Icc 0 1) 1 * φ 1 - derivWithin φ (Icc 0 1) 0 * φ 0 -
+        ∫ x in (0 : ℝ)..1, derivWithin φ (Icc 0 1) x ^ 2 := by
   have hsub : uIcc (0 : ℝ) 1 = Icc 0 1 := uIcc_of_le zero_le_one
-  have hderiv : ∀ x ∈ uIcc (0 : ℝ) 1,
-      HasDerivAt (fun y ↦ deriv φ y * φ y) (deriv (deriv φ) x * φ x + deriv φ x ^ 2) x :=
-    fun x _ ↦ ((hφ' x).hasDerivAt.mul (hφ x).hasDerivAt).congr_deriv (by ring)
-  have hint1 : IntervalIntegrable (fun x ↦ deriv (deriv φ) x * φ x) volume 0 1 :=
-    ContinuousOn.intervalIntegrable (by rw [hsub]; exact hφ''.mul hφ.continuous.continuousOn)
-  have hint2 : IntervalIntegrable (fun x ↦ deriv φ x ^ 2) volume 0 1 :=
-    ContinuousOn.intervalIntegrable (by rw [hsub]; exact hφ'.continuous.continuousOn.pow 2)
-  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv (hint1.add hint2)
+  have hcont : ContinuousOn (fun y ↦ derivWithin φ (Icc 0 1) y * φ y) (Icc 0 1) :=
+    hφ'.continuousOn.mul hφ.continuousOn
+  have hderiv : ∀ x ∈ Ioo (0 : ℝ) 1,
+      HasDerivAt (fun y ↦ derivWithin φ (Icc 0 1) y * φ y)
+        (derivWithin (derivWithin φ (Icc 0 1)) (Icc 0 1) x * φ x +
+          derivWithin φ (Icc 0 1) x ^ 2) x :=
+    fun x hx ↦ by
+      have h1 : HasDerivAt φ (derivWithin φ (Icc 0 1) x) x :=
+        (hφ x (Ioo_subset_Icc_self hx)).hasDerivWithinAt.hasDerivAt (Icc_mem_nhds hx.1 hx.2)
+      have h2 : HasDerivAt (derivWithin φ (Icc 0 1))
+          (derivWithin (derivWithin φ (Icc 0 1)) (Icc 0 1) x) x :=
+        (hφ' x (Ioo_subset_Icc_self hx)).hasDerivWithinAt.hasDerivAt (Icc_mem_nhds hx.1 hx.2)
+      exact (h2.mul h1).congr_deriv (by ring)
+  have hint1 : IntervalIntegrable
+      (fun x ↦ derivWithin (derivWithin φ (Icc 0 1)) (Icc 0 1) x * φ x) volume 0 1 :=
+    ContinuousOn.intervalIntegrable (by rw [hsub]; exact hφ''.mul hφ.continuousOn)
+  have hint2 : IntervalIntegrable (fun x ↦ derivWithin φ (Icc 0 1) x ^ 2) volume 0 1 :=
+    ContinuousOn.intervalIntegrable (by rw [hsub]; exact hφ'.continuousOn.pow 2)
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le zero_le_one hcont hderiv
+    (hint1.add hint2)
   rw [intervalIntegral.integral_add hint1 hint2] at hftc; linarith
 
-/-- Integration-by-parts inner product identity on $D(\mathcal{A})$ (Proposition 4.1 Step 1):
+/-- Integration-by-parts inner product identity on $D(\mathcal{A})$ (Proposition 4.2 Step 1):
 $\sum_{i=1}^N \int_0^1 (\mathcal{A}\Phi)_i(x) \Phi_i(x)\,dx = -\alpha \sum_{i=1}^N \int_0^1
 (\Phi_i'(x))^2\,dx - \lambda \sum_{i=1}^N \int_0^1 \Phi_i(x)^2\,dx + \alpha \sum_{i=1}^N (-l
 \Phi_i(1)^2 + k_i \Phi_{i-1}(1) \Phi_i(1))$. -/
@@ -162,16 +209,30 @@ theorem operatorA_inner_eq {N : ℕ} [NeZero N] (P : MASParams N) {Φ : Fin N �
       -P.α * (∫ x in (0 : ℝ)..1, deriv (Φ i) x ^ 2) -
         P.lam * (∫ x in (0 : ℝ)..1, Φ i x ^ 2) +
         P.α * (-P.l * Φ i 1 ^ 2 + P.k i * Φ (prevAgent i) 1 * Φ i 1) := fun i ↦ by
-    have hint1 : IntervalIntegrable (fun x ↦ deriv (deriv (Φ i)) x * Φ i x) volume 0 1 :=
-      ContinuousOn.intervalIntegrable
-        (by rw [hsub]; exact (hΦ.continuousOn_xx i).mul (hΦ.continuous_x i).continuousOn)
+    have h1_c : ContinuousOn (fun x ↦ derivWithin (derivWithin (Φ i) (Icc 0 1)) (Icc 0 1) x *
+        Φ i x) (Icc 0 1) := (hΦ.continuousOn_xx i).mul (hΦ.continuous_x i)
+    have h1_eq : Set.EqOn
+        (fun x ↦ deriv (deriv (Φ i)) x * Φ i x)
+        (fun x ↦ derivWithin (derivWithin (Φ i) (Icc 0 1)) (Icc 0 1) x * Φ i x)
+        (Ioo 0 1) := fun x hx ↦ by dsimp only; rw [deriv2_eq_derivWithin2_Ioo hx]
+    have hint1 : IntervalIntegrable (fun x ↦ deriv (deriv (Φ i)) x * Φ i x) volume 0 1 := by
+      rw [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one,
+        integrableOn_Ioc_iff_integrableOn_Ioo]
+      exact (h1_c.integrableOn_Icc.mono_set Ioo_subset_Icc_self).congr_fun
+        (fun x hx ↦ (h1_eq hx).symm) measurableSet_Ioo
     have hint2 : IntervalIntegrable (fun x ↦ Φ i x ^ 2) volume 0 1 :=
-      ContinuousOn.intervalIntegrable (by rw [hsub]; exact (hΦ.continuous_x i).continuousOn.pow 2)
+      ContinuousOn.intervalIntegrable (by rw [hsub]; exact (hΦ.continuous_x i).pow 2)
     have heq : (fun x ↦ operatorA P Φ i x * Φ i x) =
         fun x ↦ P.α * (deriv (deriv (Φ i)) x * Φ i x) - P.lam * (Φ i x ^ 2) := by
       ext x; rw [operatorA_def]; ring
+    have hd2_int : (∫ x in (0 : ℝ)..1, deriv (deriv (Φ i)) x * Φ i x) =
+        ∫ x in (0 : ℝ)..1, derivWithin (derivWithin (Φ i) (Icc 0 1)) (Icc 0 1) x * Φ i x :=
+      intervalIntegral_eq_of_eqOn_Ioo h1_eq
+    have hd1_int : (∫ x in (0 : ℝ)..1, deriv (Φ i) x ^ 2) =
+        ∫ x in (0 : ℝ)..1, derivWithin (Φ i) (Icc 0 1) x ^ 2 :=
+      intervalIntegral_eq_of_eqOn_Ioo fun x hx ↦ by rw [deriv_eq_derivWithin_Ioo hx]
     rw [heq, intervalIntegral.integral_sub (hint1.const_mul P.α) (hint2.const_mul P.lam),
-      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, hd2_int, hd1_int,
       integral_deriv_deriv_mul_self (hΦ.differentiable_x i) (hΦ.differentiable_xx i)
         (hΦ.continuousOn_xx i), hΦ.bc_left i, hΦ.bc_right i]
     ring
@@ -214,7 +275,7 @@ private lemma single_integral_sq_le_sum {N : ℕ} (f : Fin N → ℝ → ℝ) (i
     fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i)
 
 /-- Strict dissipativity of the spatial operator $\mathcal{A}$ on $D(\mathcal{A})$ (Proposition
-4.1 Step 1): $\sum_{i=1}^N \int_0^1 (\mathcal{A}\Phi)_i(x) \Phi_i(x)\,dx \le -\alpha
+4.2 Step 1): $\sum_{i=1}^N \int_0^1 (\mathcal{A}\Phi)_i(x) \Phi_i(x)\,dx \le -\alpha
 \sum_{i=1}^N \int_0^1 (\Phi_i'(x))^2\,dx - \lambda \sum_{i=1}^N \int_0^1 \Phi_i(x)^2\,dx \le
 0$. -/
 theorem operatorA_dissipative {N : ℕ} [NeZero N] (P : MASParams N) {Φ : Fin N → ℝ → ℝ}
@@ -240,7 +301,7 @@ resolvent equation $(\lambda_0 I - \mathcal{A})\Phi = \eta$. -/
 def resolventGamma {N : ℕ} (P : MASParams N) (lam0 : ℝ) : ℝ :=
   Real.sqrt ((P.lam + lam0) / P.α)
 theorem resolventGamma_def {N : ℕ} (P : MASParams N) (lam0 : ℝ) :
-    resolventGamma P lam0 = Real.sqrt ((P.lam + lam0) / P.α) := rfl
+    resolventGamma P lam0 = Real.sqrt ((P.lam + lam0) / P.α) := by unfold resolventGamma; rfl
 theorem resolventGamma_pos {N : ℕ} (P : MASParams N) {lam0 : ℝ} (hlam0 : 0 ≤ lam0) :
     0 < resolventGamma P lam0 :=
   Real.sqrt_pos.mpr (div_pos (by linarith [P.lam_pos]) P.α_pos)
@@ -252,13 +313,13 @@ theorem alpha_mul_resolventGamma_sq {N : ℕ} (P : MASParams N) {lam0 : ℝ} (hl
   rw [resolventGamma_sq P hlam0, mul_div_cancel₀ _ P.α_pos.ne']
 
 /-- The resolvent boundary matrix $M(\gamma) := \gamma \cosh(\gamma) I_N - \sinh(\gamma) B$
-from Step 2 of Proposition 4.1. -/
+from Step 2 of Proposition 4.2. -/
 def resolventMatrix {N : ℕ} [NeZero N] (P : MASParams N) (γ : ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   (γ * Real.cosh γ) • (1 : Matrix (Fin N) (Fin N) ℝ) - Real.sinh γ • boundaryCouplingMatrix P
 theorem resolventMatrix_def {N : ℕ} [NeZero N] (P : MASParams N) (γ : ℝ) :
     resolventMatrix P γ =
       (γ * Real.cosh γ) • (1 : Matrix (Fin N) (Fin N) ℝ) -
-        Real.sinh γ • boundaryCouplingMatrix P := rfl
+        Real.sinh γ • boundaryCouplingMatrix P := by unfold resolventMatrix; rfl
 theorem resolventMatrix_apply {N : ℕ} [NeZero N] (P : MASParams N) (γ : ℝ) (i j : Fin N) :
     resolventMatrix P γ i j = (if i = j then γ * Real.cosh γ + P.l * Real.sinh γ else 0) -
       (if j = prevAgent i then P.k i * Real.sinh γ else 0) := by
@@ -278,13 +339,13 @@ theorem resolventMatrix_apply {N : ℕ} [NeZero N] (P : MASParams N) (γ : ℝ) 
   ring
 
 /-- The cyclic determinant formula $\sinh^N(\gamma) \left((\gamma \coth(\gamma) + l)^N -
-\prod_{i=1}^N k_i\right)$ from Step 2 of Proposition 4.1. -/
+\prod_{i=1}^N k_i\right)$ from Step 2 of Proposition 4.2. -/
 def resolventDetFormula {N : ℕ} (P : MASParams N) (γ : ℝ) : ℝ :=
   Real.sinh γ ^ N * ((γ * (Real.cosh γ / Real.sinh γ) + P.l) ^ N - ∏ i : Fin N, P.k i)
 theorem resolventDetFormula_def {N : ℕ} (P : MASParams N) (γ : ℝ) :
     resolventDetFormula P γ =
-      Real.sinh γ ^ N * ((γ * (Real.cosh γ / Real.sinh γ) + P.l) ^ N - ∏ i : Fin N, P.k i) :=
-  rfl
+      Real.sinh γ ^ N * ((γ * (Real.cosh γ / Real.sinh γ) + P.l) ^ N - ∏ i : Fin N, P.k i) := by
+  unfold resolventDetFormula; rfl
 
 /-- Algebraic equivalence between the factored determinant expression and $(\gamma \cosh\gamma
 + l \sinh\gamma)^N - \left(\prod_{i=1}^N k_i\right) \sinh^N(\gamma)$ for $\gamma > 0$. -/
@@ -295,7 +356,7 @@ theorem resolventDetFormula_eq {N : ℕ} (P : MASParams N) {γ : ℝ} (hγ : 0 <
   rw [resolventDetFormula_def, mul_sub, ← mul_pow, mul_comm (Real.sinh γ ^ N) (∏ i : Fin N, P.k i)]
   congr 1; congr 1; field_simp [hsinh]
 
-/-- Strict positivity of the cyclic determinant formula for all $\gamma > 0$ (Proposition 4.1
+/-- Strict positivity of the cyclic determinant formula for all $\gamma > 0$ (Proposition 4.2
 Step 2). -/
 theorem resolventDetFormula_pos {N : ℕ} [NeZero N] (P : MASParams N) {γ : ℝ} (hγ : 0 < γ) :
     0 < resolventDetFormula P γ := by
@@ -478,18 +539,20 @@ def resolventSolution {N : ℕ} [NeZero N] (P : MASParams N) (lam0 : ℝ)
 
 theorem resolventParticular_def {N : ℕ} (P : MASParams N) (γ : ℝ) (η : Fin N → ℝ → ℝ)
     (i : Fin N) (x : ℝ) : resolventParticular P γ η i x =
-      -(1 / (P.α * γ)) * ∫ ξ in (0 : ℝ)..x, Real.sinh (γ * (x - ξ)) * η i ξ := rfl
+      -(1 / (P.α * γ)) * ∫ ξ in (0 : ℝ)..x, Real.sinh (γ * (x - ξ)) * η i ξ := by
+  unfold resolventParticular; rfl
 theorem resolventBoundaryCoeff_def {N : ℕ} [NeZero N] (P : MASParams N) (γ : ℝ)
     (η : Fin N → ℝ → ℝ) : resolventBoundaryCoeff P γ η = (resolventMatrix P γ)⁻¹.mulVec
       (fun i ↦ (boundaryCouplingMatrix P).mulVec (fun j ↦ resolventParticular P γ η j 1) i -
-        deriv (resolventParticular P γ η i) 1) := rfl
+        deriv (resolventParticular P γ η i) 1) := by unfold resolventBoundaryCoeff; rfl
 theorem resolventHomogeneous_def {N : ℕ} [NeZero N] (P : MASParams N) (γ : ℝ)
     (η : Fin N → ℝ → ℝ) (i : Fin N) (x : ℝ) :
-    resolventHomogeneous P γ η i x = resolventBoundaryCoeff P γ η i * Real.sinh (γ * x) := rfl
+    resolventHomogeneous P γ η i x = resolventBoundaryCoeff P γ η i * Real.sinh (γ * x) := by
+  unfold resolventHomogeneous; rfl
 theorem resolventSolution_def {N : ℕ} [NeZero N] (P : MASParams N) (lam0 : ℝ)
     (η : Fin N → ℝ → ℝ) (i : Fin N) (x : ℝ) :
     resolventSolution P lam0 η i x = resolventParticular P (resolventGamma P lam0) η i x +
-      resolventHomogeneous P (resolventGamma P lam0) η i x := rfl
+      resolventHomogeneous P (resolventGamma P lam0) η i x := by unfold resolventSolution; rfl
 @[simp] theorem resolventParticular_zero {N : ℕ} (P : MASParams N) (γ : ℝ)
     (η : Fin N → ℝ → ℝ) (i : Fin N) :
     resolventParticular P γ η i 0 = 0 := by rw [resolventParticular_def]; simp
@@ -603,7 +666,7 @@ theorem deriv_deriv_resolventHomogeneous {N : ℕ} [NeZero N] (P : MASParams N) 
     deriv (deriv (resolventHomogeneous P γ η i)) x = γ ^ 2 * resolventHomogeneous P γ η i x :=
   (hasDerivAt_deriv_resolventHomogeneous P γ η i x).deriv
 
-/-- Variation-of-parameters resolvent BVP theorem (Proposition 4.1 Step 2): for every
+/-- Variation-of-parameters resolvent BVP theorem (Proposition 4.2 Step 2): for every
 $\lambda_0 \ge 0$ and continuous $\eta : \mathrm{Fin}\;N \to \mathbb{R} \to \mathbb{R}$, $\Phi
 := \text{`resolventSolution P lam0 η`}$ belongs to $D(\mathcal{A})$, satisfies the resolvent
 equation $\lambda_0 \Phi_i(x) - (\mathcal{A}\Phi)_i(x) = \eta_i(x)$ for all $x \in \mathbb{R}$,
@@ -636,21 +699,37 @@ theorem resolvent_bvp_unique_solution {N : ℕ} [NeZero N] (P : MASParams N) {la
     rw [hderiv_sol i, deriv_fun_add (hdiff_dp i x) (hdiff_dh i x),
       deriv_deriv_resolventParticular P hγ_ne i (hη i) x,
       deriv_deriv_resolventHomogeneous P γ η i x, resolventSolution_def]; ring
+  have hdiff_sol : ∀ i, Differentiable ℝ (resolventSolution P lam0 η i) :=
+    fun i ↦ (hdiff_p i).add (hdiff_h i)
+  have hderivWithin_sol : ∀ i, Set.EqOn (derivWithin (resolventSolution P lam0 η i) (Icc 0 1))
+      (deriv (resolventSolution P lam0 η i)) (Icc 0 1) := fun i x hx ↦
+    (hdiff_sol i x).hasDerivAt.hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc zero_lt_one x hx)
+  have hdiff2_sol : ∀ i, Differentiable ℝ (deriv (resolventSolution P lam0 η i)) :=
+    fun i ↦ by rw [hderiv_sol i]; exact (hdiff_dp i).add (hdiff_dh i)
   have hdom : InOperatorDomain P (resolventSolution P lam0 η) := by
-    refine ⟨fun i ↦ (hdiff_p i).add (hdiff_h i),
-      fun i ↦ by rw [hderiv_sol i]; exact (hdiff_dp i).add (hdiff_dh i),
+    refine ⟨fun i ↦ (hdiff_sol i).differentiableOn,
+      fun i ↦ (hdiff2_sol i).differentiableOn.congr (hderivWithin_sol i),
       fun i ↦ ?_, fun i ↦ ?_, fun i ↦ ?_⟩
-    · rw [hderiv2_sol i]
-      exact ((continuous_const.mul ((hdiff_p i).add (hdiff_h i)).continuous).sub
-        (continuous_const.mul (hη i))).continuousOn
+    · have h2_eq : ∀ x ∈ Icc (0 : ℝ) 1,
+          derivWithin (derivWithin (resolventSolution P lam0 η i) (Icc 0 1)) (Icc 0 1) x =
+            deriv (deriv (resolventSolution P lam0 η i)) x := fun x hx ↦ by
+        rw [derivWithin_congr (hderivWithin_sol i) (hderivWithin_sol i hx)]
+        exact (hdiff2_sol i x).hasDerivAt.hasDerivWithinAt.derivWithin
+          (uniqueDiffOn_Icc zero_lt_one x hx)
+      rw [show (deriv (deriv (resolventSolution P lam0 η i))) = fun x ↦
+          γ ^ 2 * resolventSolution P lam0 η i x - (1 / P.α) * η i x from
+        hderiv2_sol i] at h2_eq
+      exact (((continuous_const.mul (hdiff_sol i).continuous).sub
+        (continuous_const.mul (hη i))).continuousOn).congr h2_eq
     · rw [resolventSolution_def, resolventParticular_zero, resolventHomogeneous_zero, add_zero]
     · have hM := congrFun (resolventMatrix_mulVec_inv_mulVec P hγ_pos
         (fun j ↦ (boundaryCouplingMatrix P).mulVec (fun k ↦ resolventParticular P γ η k 1) j -
           deriv (resolventParticular P γ η j) 1)) i
       change (resolventMatrix P γ).mulVec (resolventBoundaryCoeff P γ η) i = _ at hM
       rw [resolventMatrix_mulVec_apply, boundaryCouplingMatrix_mulVec_apply] at hM
-      rw [congrFun (hderiv_sol i) 1, deriv_resolventHomogeneous, resolventSolution_def,
-        resolventSolution_def, resolventHomogeneous_def, resolventHomogeneous_def, mul_one]
+      rw [hderivWithin_sol i ⟨zero_le_one, le_rfl⟩, congrFun (hderiv_sol i) 1,
+        deriv_resolventHomogeneous, resolventSolution_def, resolventSolution_def,
+        resolventHomogeneous_def, resolventHomogeneous_def, mul_one]
       linarith
   have heq : ∀ i : Fin N, ∀ x : ℝ, lam0 * resolventSolution P lam0 η i x -
       operatorA P (resolventSolution P lam0 η) i x = η i x := fun i x ↦ by
@@ -661,18 +740,32 @@ theorem resolvent_bvp_unique_solution {N : ℕ} [NeZero N] (P : MASParams N) {la
   refine ⟨hdom, heq, fun Ψ hΨ hΨeq i x hx ↦ ?_⟩
   let Δ : Fin N → ℝ → ℝ := fun j y ↦ Ψ j y - resolventSolution P lam0 η j y
   have hΔ_dom : InOperatorDomain P Δ := hΨ.sub hdom
-  have hΔ_eq : ∀ j : Fin N, ∀ y ∈ Icc (0 : ℝ) 1, operatorA P Δ j y = lam0 * Δ j y :=
+  have hΔ_eq : ∀ j : Fin N, ∀ y ∈ Ioo (0 : ℝ) 1, operatorA P Δ j y = lam0 * Δ j y :=
     fun j y hy ↦ by
-      have hd1 : deriv (Δ j) = fun z ↦ deriv (Ψ j) z - deriv (resolventSolution P lam0 η j) z :=
-        funext fun z ↦ deriv_sub (hΨ.differentiable_x j z) (hdom.differentiable_x j z)
+      have hnhds : Icc (0 : ℝ) 1 ∈ 𝓝 y := Icc_mem_nhds hy.1 hy.2
+      have hd1 : deriv (Δ j) =ᶠ[𝓝 y]
+          fun z ↦ deriv (Ψ j) z - deriv (resolventSolution P lam0 η j) z := by
+        filter_upwards [Ioo_mem_nhds hy.1 hy.2] with z hz
+        have hΨz : DifferentiableAt ℝ (Ψ j) z :=
+          (hΨ.differentiable_x j z (Ioo_subset_Icc_self hz)).differentiableAt
+            (Icc_mem_nhds hz.1 hz.2)
+        exact deriv_sub hΨz (hdiff_sol j z)
+      have hΨ'_y : DifferentiableAt ℝ (deriv (Ψ j)) y := by
+        have hev : deriv (Ψ j) =ᶠ[𝓝 y] derivWithin (Ψ j) (Icc 0 1) := by
+          filter_upwards [Ioo_mem_nhds hy.1 hy.2] with z hz
+          exact deriv_eq_derivWithin_Ioo hz
+        exact ((hΨ.differentiable_xx j y (Ioo_subset_Icc_self hy)).differentiableAt
+          hnhds).congr_of_eventuallyEq hev
       have hd2 : deriv (deriv (Δ j)) y =
           deriv (deriv (Ψ j)) y - deriv (deriv (resolventSolution P lam0 η j)) y := by
-        rw [hd1]; exact deriv_sub (hΨ.differentiable_xx j y) (hdom.differentiable_xx j y)
-      have h1 := hΨeq j y hy; have h2 := heq j y
+        rw [hd1.deriv_eq]; exact deriv_sub hΨ'_y (hdiff2_sol j y)
+      have h1 := hΨeq j y (Ioo_subset_Icc_self hy); have h2 := heq j y
       rw [operatorA_def] at h1 h2 ⊢; dsimp only [Δ]; rw [hd2]; linarith
   have hinner_nonneg : 0 ≤ ∑ j : Fin N, ∫ y in (0 : ℝ)..1, operatorA P Δ j y * Δ j y :=
-    Finset.sum_nonneg fun j _ ↦ intervalIntegral.integral_nonneg zero_le_one fun y hy ↦ by
-      rw [hΔ_eq j y hy]; nlinarith [sq_nonneg (Δ j y)]
+    Finset.sum_nonneg fun j _ ↦ by
+      rw [intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo]
+      exact setIntegral_nonneg measurableSet_Ioo fun y hy ↦ by
+        rw [hΔ_eq j y hy]; nlinarith [sq_nonneg (Δ j y)]
   have hdiss := (operatorA_dissipative P hΔ_dom).1
   have h1 := sum_integral_sq_nonneg (fun j ↦ deriv (Δ j))
   have h2 := sum_integral_sq_nonneg Δ
@@ -682,11 +775,15 @@ theorem resolvent_bvp_unique_solution {N : ℕ} [NeZero N] (P : MASParams N) {la
     nlinarith [P.α_pos, P.lam_pos]
   have htot_v : (∑ j : Fin N, ∫ y in (0 : ℝ)..1, Δ j y ^ 2) ≤ 0 := by
     nlinarith [P.α_pos, P.lam_pos]
+  have hderiv_int : (∫ y in (0 : ℝ)..1, derivWithin (Δ i) (Icc 0 1) y ^ 2) =
+      ∫ y in (0 : ℝ)..1, deriv (Δ i) y ^ 2 :=
+    intervalIntegral_eq_of_eqOn_Ioo fun y hy ↦ by rw [deriv_eq_derivWithin_Ioo hy]
   have hagmon := agmon_ineq_pointwise (hΔ_dom.differentiable_x i)
-    (hΔ_dom.continuous_deriv i).continuousOn (hΔ_dom.bc_left i) hx
+    (hΔ_dom.continuous_deriv i) (hΔ_dom.bc_left i) hx
+  rw [hderiv_int] at hagmon
   exact sub_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm (by linarith) (sq_nonneg _)))
 
-/-- Proposition 4.1 (`\label{matchala}` in Section 4.1): the spatial operator $\mathcal{A}$ on
+/-- Proposition 4.2 (Section 4.1): the spatial operator $\mathcal{A}$ on
 $D(\mathcal{A})$ is $m$-dissipative — it is strictly dissipative on $D(\mathcal{A})$ (Step 1)
 and for every $\lambda_0 \ge 0$ (in particular $\lambda_0 = 1$) and continuous right-hand side
 $\eta$, the resolvent boundary-value problem $(\lambda_0 I - \mathcal{A})\Phi = \eta$ admits a
@@ -704,6 +801,10 @@ theorem prop_4_1_m_dissipative_generator {N : ℕ} [NeZero N] (P : MASParams N) 
   ⟨fun _ hΦ ↦ (operatorA_dissipative P hΦ).1,
     fun _ hlam0 _ hη ↦ ⟨(resolvent_bvp_unique_solution P hlam0 hη).1,
       (resolvent_bvp_unique_solution P hlam0 hη).2.1⟩⟩
+
+attribute [nolint defsWithUnderscore]
+  operatorA resolventGamma resolventMatrix resolventDetFormula
+  resolventParticular resolventBoundaryCoeff resolventHomogeneous resolventSolution
 
 end Papers.arxiv_2605_19992
 

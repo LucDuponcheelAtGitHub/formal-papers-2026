@@ -62,21 +62,21 @@ Physics-Informed Müntz-Szász Networks* (`arXiv:2601.22751v1`), under standard 
 
 ## Source correspondence
 
-* `msn_pinn_arxiv.tex`, `\label{sec:constraint_aware}` and `\label{eq:constraint_loss}`
+* `msn_pinn_arxiv.tex`, Section 3.4 and Eq. (13)
   (lines 425–469): `planarPolarLaplacian_rpow_mul`, `wedgeHarmonicMode`, `wedgeAnsatz`,
   `msnResidualLoss_wedgeAnsatz_eq_zero`, `wedgeConstraintLoss`,
   `hasDerivAt_wedgeConstraintLoss_mu`.
-* `msn_pinn_arxiv.tex`, `\label{prop:pde_constraint}` (lines 616–624) and
-  `\label{app:pde_constraint_proof}` (lines 933–938): `singularPoissonSolution`,
+* `msn_pinn_arxiv.tex`, Proposition 4.7 (lines 616–624) and
+  Appendix E (lines 933–938): `singularPoissonSolution`,
   `singularPoissonCoeffs`, `pde_induced_exponent_constraints`.
-* `msn_pinn_arxiv.tex`, `\label{thm:constraint}` (lines 625–636) and
-  `\label{app:constraint_proof}` (lines 940–957): `wedgeAugmentedLoss`,
+* `msn_pinn_arxiv.tex`, Theorem 4.8 (lines 625–636) and
+  Appendix F (lines 940–957): `wedgeAugmentedLoss`,
   `constraint_aware_critical_points`, `frechet_constraint_aware_critical_points`,
   `wedgeAnsatz_constraint_aware_critical_points`, `hasDerivAt_wedgeAugmentedLoss_mu`.
-* `msn_pinn_arxiv.tex`, `\label{sec:exp3}`–`\label{sec:exp5}` (lines 674–745):
+* `msn_pinn_arxiv.tex`, Sections 5.1–5.3 (lines 674–745):
   `singular_ode_sqrt_solution`, `reentrant_corner_dd_exponents`,
   `kondratiev_reentrant_corner_critical_point`, `singular_forcing_half_solution`.
-* `msn_pinn_arxiv.tex`, `\label{app:exp6}` (lines 1233–1307): `wedge_dd_quantization_iff`,
+* `msn_pinn_arxiv.tex`, Appendix I.8 (lines 1233–1307): `wedge_dd_quantization_iff`,
   `wedge_nn_quantization_iff`, `wedge_dn_quantization_iff`, `wedge_nd_quantization_iff`.
 
 ## Formalization Notes
@@ -98,6 +98,7 @@ section SingularPDE
 of the singular Poisson boundary-value problem $-u''(x) = x^\beta$ on $(0, 1]$ with
 $u(0) = u(1) = 0$ for $\beta > -1$. At $\beta \in \{-1, -2\}$ real division totalizes the
 expression to $0$; all PDE theorems guard $\beta > -1$ explicitly. -/
+@[nolint defsWithUnderscore]
 noncomputable def singularPoissonSolution (β x : ℝ) : ℝ :=
   (x - x ^ (β + 2)) / ((β + 1) * (β + 2))
 
@@ -114,6 +115,7 @@ theorem singularPoissonSolution_apply (β x : ℝ) :
 /-- Coefficient pair $\left(\frac{1}{(\beta + 1)(\beta + 2)},
 -\frac{1}{(\beta + 1)(\beta + 2)}\right)$ expressing `singularPoissonSolution β` as a two-term
 MSN with exponent pair $(1, \beta + 2)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def singularPoissonCoeffs (β : ℝ) : Fin 2 → ℝ :=
   ![1 / ((β + 1) * (β + 2)), -1 / ((β + 1) * (β + 2))]
 
@@ -383,6 +385,7 @@ theorem planarPolarLaplacian_rpow_mul {μ r θ : ℝ} {Φ : ℝ → ℝ} (hr : 0
 
 /-- Sine polar harmonic wedge mode $u_\mu(r, \theta) = r^\mu \sin(\mu \theta)$ vanishing on the
 lower ray $\theta = 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedgeHarmonicMode (μ r θ : ℝ) : ℝ :=
   r ^ μ * Real.sin (μ * θ)
 
@@ -398,6 +401,7 @@ theorem wedgeHarmonicMode_apply (μ r θ : ℝ) :
 
 /-- Cosine polar harmonic wedge mode $v_\mu(r, \theta) = r^\mu \cos(\mu \theta)$ having zero
 angular derivative on the lower ray $\theta = 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedgeCosHarmonicMode (μ r θ : ℝ) : ℝ :=
   r ^ μ * Real.cos (μ * θ)
 
@@ -414,6 +418,7 @@ theorem wedgeCosHarmonicMode_apply (μ r θ : ℝ) :
 /-- Multi-term separable polar MSN wedge ansatz
 $u_{\mu, c}(r, \theta) = \sum_{k=1}^K c_k r^{\mu_k} \sin(\mu_k \theta)$ represented on polar
 coordinate pairs $p = (r, \theta) \in \mathbb{R} \times \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedgeAnsatz {K : ℕ} (μ c : Fin K → ℝ) (p : ℝ × ℝ) : ℝ :=
   ∑ k : Fin K, c k * p.1 ^ μ k * Real.sin (μ k * p.2)
 
@@ -684,6 +689,7 @@ theorem reentrant_corner_dd_exponents :
 /-- Weighted wedge quantization penalty
 $\mathcal{L}_{\mathrm{constraint}}(\mu) = \sum_{k=1}^K w_k \sin^2(\mu_k \omega)$ driving
 exponent parameters toward quantized edge-compatible values. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedgeConstraintLoss {K : ℕ} (ω : ℝ) (w μ : Fin K → ℝ) : ℝ :=
   ∑ k : Fin K, w k * Real.sin (μ k * ω) ^ 2
 
@@ -757,6 +763,7 @@ variable {ι_r ι_b : Type*} [Fintype ι_r] [Fintype ι_b]
 $\mathcal{L}(\mu, c) = \mathcal{L}_{\mathrm{res}}(\mu, c) + \mathcal{L}_{\mathrm{BC}}(\mu, c) +
 \lambda \sum_{k=1}^K |c_k| \sin^2(\mu_k \omega)$ on the parameter space
 $(\mathrm{Fin}\, K \to \mathbb{R}) \times (\mathrm{Fin}\, K \to \mathbb{R})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedgeAugmentedLoss {K : ℕ}
     (ansatz : (Fin K → ℝ) → (Fin K → ℝ) → X → ℝ)
     (D : (X → ℝ) → X → W) (f : X → W)

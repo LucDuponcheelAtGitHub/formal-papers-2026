@@ -1406,4 +1406,46 @@ theorem lsh_ub_general_d {d : ℕ} {R₀ r c : ℝ} (hR₀ : 0 ≤ R₀)
       (one_le_div (one_pos.trans hc)).mpr hc159.le
     exact ⟨ι, mι, seed, Y, hash, p₁, p₂, hlsh, hrho.le.trans hge1⟩
 
+/-- Finite-point-set version of **Theorem `thm:lsh-ub-general-d` (`main.tex:380-383`,
+Section 4 `main.tex:625`)**: for any `d : ℕ` (in particular `d ≥ 3`), finite point set
+`P : Finset (HyperbolicHalfSpace (d - 1))`, `r > 0`, and `c > 1`, choosing `R₀` large enough
+so `P ⊆ closedBall (basepoint (d - 1)) R₀` yields an `(r, c * r, p₁, p₂)`-sensitive LSH family
+on `{p : HyperbolicHalfSpace (d - 1) // p ∈ P}` with `0 < p₂ < p₁ < 1` and `ρ(p₁, p₂) ≤ 1.59 / c`.
+-/
+theorem lsh_ub_general_d_finset {d : ℕ} (P : Finset (HyperbolicHalfSpace (d - 1)))
+    {r c : ℝ} (hr : 0 < r) (hc : 1 < c) :
+    ∃ (ι : Type) (_ : MeasurableSpace ι) (seed : Measure ι) (Y : Type)
+      (hash : ι → {p : HyperbolicHalfSpace (d - 1) // p ∈ P} → Y) (p₁ p₂ : ℝ),
+      IsMetricLSH seed hash r c p₁ p₂ ∧ lshRho p₁ p₂ ≤ (159 / 100 : ℝ) / c := by
+  set R₀ : ℝ := P.sum (fun p => dist p (HyperbolicHalfSpace.basepoint (d - 1)))
+  have hR₀ : 0 ≤ R₀ := Finset.sum_nonneg fun _ _ => dist_nonneg
+  have hmem (p : HyperbolicHalfSpace (d - 1)) (hp : p ∈ P) :
+      p ∈ closedBall (HyperbolicHalfSpace.basepoint (d - 1)) R₀ :=
+    mem_closedBall.mpr
+      (Finset.single_le_sum (fun q _ => dist_nonneg (x := q)) hp)
+  obtain ⟨ι, mι, seed, Y, hash, p₁, p₂, hlsh, hrho⟩ := lsh_ub_general_d (d := d) hR₀ hr hc
+  let hash' : ι → {p : HyperbolicHalfSpace (d - 1) // p ∈ P} → Y :=
+    fun i p => hash i ⟨p.1, hmem p.1 p.2⟩
+  refine ⟨ι, mι, seed, Y, hash', p₁, p₂, {
+    isProb := hlsh.isProb
+    countable_codomain := hlsh.countable_codomain
+    measurable_collision := fun x y =>
+      hlsh.measurable_collision ⟨x.1, hmem x.1 x.2⟩ ⟨y.1, hmem y.1 y.2⟩
+    r_pos := hlsh.r_pos
+    one_lt_c := hlsh.one_lt_c
+    p₂_pos := hlsh.p₂_pos
+    p₂_lt_p₁ := hlsh.p₂_lt_p₁
+    p₁_lt_one := hlsh.p₁_lt_one
+    sensitive := {
+      le_of_near := fun x y hnear =>
+        hlsh.sensitive.le_of_near ⟨x.1, hmem x.1 x.2⟩ ⟨y.1, hmem y.1 y.2⟩ hnear
+      le_of_far := fun x y hfar =>
+        hlsh.sensitive.le_of_far ⟨x.1, hmem x.1 x.2⟩ ⟨y.1, hmem y.1 y.2⟩ hfar
+    }
+  }, hrho⟩
+
+attribute [nolint defsWithUnderscore]
+  halfNormalPDF alphaExact projectedCollisionIntegral projectTo2D
+  gaussianGeodesicMeasure gaussianGeodesicHash
+
 end Papers.arxiv_2603_19724

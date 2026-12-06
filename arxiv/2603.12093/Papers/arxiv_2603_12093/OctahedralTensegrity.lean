@@ -55,13 +55,14 @@ across all six joints, and purely 3D (`h = 0`) impossibility (`ZeroQuadAndImposs
   `Papers.arxiv_2603_12093.prismDualGrad_geometry`, `Papers.arxiv_2603_12093.prismDualPhi`,
   `Papers.arxiv_2603_12093.prismDualLift4D`, `Papers.arxiv_2603_12093.prismBarDualTriangle`,
   `Papers.arxiv_2603_12093.prismDual_ext_legendre_iff`,
+  `Papers.arxiv_2603_12093.prismDual_ext_legendre_unique`,
   `Papers.arxiv_2603_12093.prism_legendreOrigin_ne_neg_one`,
   `Papers.arxiv_2603_12093.prismBarDualTriangle_reciprocity_neg_quarter`,
   `Papers.arxiv_2603_12093.prismBarDualTriangle_ab_internalMoment_ne_zero_of_neg_one`
 
 ## Source correspondence
 
-Source file: `main.tex` (§3.2.1, lines 255–334, Figs. 8–10):
+Source file: `main.tex` (§3.2.1, lines 255–334, Figs. 7–10):
 
 * Spanning tree `{BE, BA, BC, ED, EF}`, 7 non-tree cuts, and `7 × 6 = 42` rigid-frame self-stresses
   (lines 281–283, Fig. 9b): `prismSpanningTree`, `prismSpanningTree_isSpanningTree`,
@@ -69,12 +70,13 @@ Source file: `main.tex` (§3.2.1, lines 255–334, Figs. 8–10):
 * Valence-4 no-three-coplanar axial uniqueness on the three-prism tensegrity (line 283):
   `prismPos`, `prism_isFourValent`, `prismAxialWitness`, `prism_finrank_axialSelfStress`.
 * Unit-cylinder Zero-Bar coning (`r = 1`, `z = ±0.5`, `f = 0.25` at the 6 nodes, `f(0) = 0`) and
-  9-node Legendre dual (lines 300–301, Figs. 7–9): `PrismDualNode`, `prismDualGrad`,
+  9-node Legendre dual (lines 300–301, Figs. 7–10): `PrismDualNode`, `prismDualGrad`,
   `prismDualGrad_geometry`, `prismDualPhi`, `prismDual_interior_legendre_origin`,
-  `prismDual_interior_legendre_face`, `prismBarDualTriangle`,
+  `prismDual_interior_legendre_face`, `prismDual_ext_legendre_unique`, `prismBarDualTriangle`,
   `prismBarDualTriangle_reciprocity_neg_quarter`.
-* §4 (`ZeroQuadAndImpossibility`: `prismZeroQuad*`, `prism_pyramid_bivector_sum_eq_zero`, and
-  `prism_no_3D_dual_polygons_for_axialSelfStress`) moved to
+* Ghost bow-tie quads, 5-faced pyramid closure, and purely 3D impossibility
+  (`ZeroQuadsAndPyramids`, `Impossibility3D`: `prismZeroQuad*`,
+  `prism_pyramid_bivector_sum_eq_zero`, and `prism_no_3D_dual_polygons_for_axialSelfStress`) in
   `Papers/arxiv_2603_12093/OctahedralDualFaces.lean`.
 
 ## Formalization Notes
@@ -86,7 +88,8 @@ Source file: `main.tex` (§3.2.1, lines 255–334, Figs. 8–10):
   at the origin dual node (`g = 0`, dual to the exterior cell where `f = 0.25` on the six outer
   vertices). Under the Legendre relation `g ⬝ x - φ = f` at `g = 0` and `f = 0.25`, the unique
   consistent intercept at the origin dual node is `φ = -0.25` (`-1 / 4`), verified in
-  `prismDual_ext_legendre_iff` and `prismBarDualTriangle_reciprocity_neg_quarter`, whereas
+  `prismDual_ext_legendre_iff`, `prismDual_ext_legendre_unique`, and
+  `prismBarDualTriangle_reciprocity_neg_quarter`, whereas
   `φ = -1` gives `0 - (-1) = 1 ≠ 1 / 4` (`prism_legendreOrigin_ne_neg_one`) and produces a nonzero
   internal bending/torsional moment at joint `A` on bar `ab`
   (`prismBarDualTriangle_ab_internalMoment_ne_zero_of_neg_one`).
@@ -905,7 +908,7 @@ end UnitCylinderGeometry
 
 /-! ### 3. Zero-Bar Coning (`f = 1/4`), 9-Node Legendre Dual, and Origin-Intercept Analysis -/
 
-section LegendreDualAndErratum
+section LegendreDual
 
 /-- The 9 dual nodes of the coned octahedral three-prism tensegrity:
 * `top`, `bot`: duals to the upper (`OABC`) and lower (`ODEF`) coned tetrahedra on the `z`-axis,
@@ -1098,6 +1101,31 @@ theorem prism_legendreOrigin_ne_neg_one (v : prismGraph.vertexSet) :
   rw [ne_eq, prismDual_ext_legendre_iff]
   norm_num
 
+/-- Even without fixing `g_ext = 0` in advance, the Legendre incidence equation
+`g ⬝ᵥ prismPos v - φ = 1 / 4` at all six octahedral vertices `A..F` uniquely forces
+`g = 0` and `φ = -1 / 4`. -/
+theorem prismDual_ext_legendre_unique (g : Fin 3 → ℝ) (φ : ℝ)
+    (h : ∀ v : prismGraph.vertexSet, g ⬝ᵥ prismPos v - φ = 1 / 4) :
+    g = 0 ∧ φ = -1 / 4 := by
+  have hA := h ⟨.A, Set.mem_univ _⟩
+  have hB := h ⟨.B, Set.mem_univ _⟩
+  have hC := h ⟨.C, Set.mem_univ _⟩
+  have hD := h ⟨.D, Set.mem_univ _⟩
+  simp only [prismPos_univ, Matrix.vec3_dotProduct, Matrix.cons_val_succ,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.vecHead,
+    Matrix.vecTail, Function.comp_apply] at hA hB hC hD
+  have hs : Real.sqrt 3 ≠ 0 := Real.sqrt_ne_zero'.mpr (by norm_num)
+  have hg1 : g 1 = 0 := by
+    have hBC : Real.sqrt 3 * g 1 = 0 := by linarith
+    exact (mul_eq_zero.mp hBC).resolve_left hs
+  rw [hg1] at hA hB hD
+  have hg0 : g 0 = 0 := by linarith
+  rw [hg0] at hA hD
+  have hg2 : g 2 = 0 := by linarith
+  have hφ : φ = -1 / 4 := by linarith
+  refine ⟨?_, hφ⟩
+  ext i; fin_cases i <;> assumption
+
 /-- Ordered triple `(ext, u₁, u₂)` of dual nodes bounding each structural bar `bar : PrismBar`. -/
 @[expose] def prismBarDualNodes : PrismBar → Fin 3 → PrismDualNode
   | .ab => ![.ext, .top, .abe]
@@ -1251,6 +1279,6 @@ theorem prismBarDualTriangle_ab_internalMoment_ne_zero_of_neg_one :
     Pi.zero_apply, prismPos_univ] at h2
   norm_num [prismBarDualNodes, prismDualLift4D_def, cross_apply] at h2
 
-end LegendreDualAndErratum
+end LegendreDual
 
 end Papers.arxiv_2603_12093

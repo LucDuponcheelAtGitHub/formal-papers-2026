@@ -24,7 +24,10 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.InnerProductSpace.Trace
 import Mathlib.Analysis.Normed.Lp.ProdLp
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.Analysis.Calculus.LineDeriv.IntegrationByParts
 import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
@@ -36,13 +39,14 @@ import TauCeti.LinearAlgebra.QuadraticForm.Signature
 /-!
 # Semilinear Wave Equation and Conformal Transformation
 
-Formalization of Section II (`\label{sec:wave}`) of `arXiv:2608.08863v1` under standard Lean
-axioms:
+Formalization of Section II ("Semilinear wave equation and conformal transformation") of
+`arXiv:2608.08863v1` under standard Lean axioms:
 - Minkowski metric geometry, scalar flatness, Lorentzian gradient and d'Alembertian bridge to
   `minkowskiWaveOp = -∂_t² + Δ`, and spherical-coordinate decomposition.
 - Stress-energy tensor `T`, conserved energy current `J`, pointwise local energy conservation,
-  global energy conservation for compactly supported focusing solutions, and indefiniteness of
-  the focusing energy.
+  global energy conservation for regular focusing solutions (with bounded-time locally compactly
+  supported corollaries and a non-zero Talenti instanton witness), and indefiniteness of the
+  focusing energy.
 - Conformal rescaling `g = Ω² η` in `n` and `4` spacetime dimensions: Yamabe operator
   conformal covariance, conformal scalar curvature formula, and equivalence of the physical and
   conformal semilinear wave equations (including conformal invariance for `p = 3`).
@@ -846,117 +850,367 @@ private theorem hasCompactSupport_of_eq_zero_notMem {α β : Type*} [Topological
     (hK.isClosed.closure_subset_iff.mpr fun x hx ↦ by by_contra h; exact hx (hf x h))
 
 private theorem minkowskiEnergyDensity_eq_zero_of_notMem {p : ℕ} {ϕ : Sp4 → ℝ} {K : Set Space3}
-    (hK : IsCompact K) (hsupp : ∀ s x, x ∉ K → ϕ (s, x) = 0) {s : ℝ} {x : Space3} (hx : x ∉ K) :
-    minkowskiEnergyDensity p ϕ s x = 0 := by
+    (hK : IsCompact K) {t : ℝ} {s : Set ℝ} (hs : s ∈ 𝓝 t)
+    (hsupp : ∀ r ∈ s, ∀ x ∉ K, ϕ (r, x) = 0) {x : Space3} (hx : x ∉ K) :
+    minkowskiEnergyDensity p ϕ t x = 0 := by
   have hKc : Kᶜ ∈ 𝓝 x := hK.isClosed.isOpen_compl.mem_nhds hx
-  have h0_t : (fun u ↦ ϕ (u, x)) = fun _ ↦ 0 := funext fun u ↦ hsupp u x hx
-  have h0_x : (fun y ↦ ϕ (s, y)) =ᶠ[𝓝 x] fun _ ↦ 0 := by
+  have h0_t : (fun u ↦ ϕ (u, x)) =ᶠ[𝓝 t] fun _ ↦ 0 := by
+    filter_upwards [hs] with r hr
+    exact hsupp r hr x hx
+  have h0_x : (fun y ↦ ϕ (t, y)) =ᶠ[𝓝 x] fun _ ↦ 0 := by
     filter_upwards [hKc] with y hy
-    exact hsupp s y hy
-  rw [minkowskiEnergyDensity_apply, h0_t, deriv_const', h0_x.gradient_eq, gradient_fun_const,
-    hsupp s x hx]
+    exact hsupp t (mem_of_mem_nhds hs) y hy
+  rw [minkowskiEnergyDensity_apply, h0_t.deriv_eq, deriv_const', h0_x.gradient_eq,
+    gradient_fun_const, hsupp t (mem_of_mem_nhds hs) x hx]
   simp
 
-private theorem minkowskiEnergyFlux_eq_zero_of_notMem {ϕ : Sp4 → ℝ} {K : Set Space3}
-    (hsupp : ∀ s x, x ∉ K → ϕ (s, x) = 0) {s : ℝ} {x : Space3} (hx : x ∉ K) :
-    minkowskiEnergyFlux ϕ s x = 0 := by
-  have h0_t : (fun u ↦ ϕ (u, x)) = fun _ ↦ 0 := funext fun u ↦ hsupp u x hx
-  rw [minkowskiEnergyFlux_apply, h0_t, deriv_const', neg_zero, zero_smul]
+private theorem minkowskiEnergyFlux_eq_zero_of_notMem {ϕ : Sp4 → ℝ} {K : Set Space3} {t : ℝ}
+    {s : Set ℝ} (hs : s ∈ 𝓝 t) (hsupp : ∀ r ∈ s, ∀ x ∉ K, ϕ (r, x) = 0) {x : Space3}
+    (hx : x ∉ K) : minkowskiEnergyFlux ϕ t x = 0 := by
+  have h0_t : (fun u ↦ ϕ (u, x)) =ᶠ[𝓝 t] fun _ ↦ 0 := by
+    filter_upwards [hs] with r hr
+    exact hsupp r hr x hx
+  rw [minkowskiEnergyFlux_apply, h0_t.deriv_eq, deriv_const', neg_zero, zero_smul]
 
-/-- Global energy conservation in differential form: for any compactly supported focusing wave
-solution, `d/dt E_p(t) = 0`. -/
+/-- Global energy conservation in differential form (`eq:E`): for any regular focusing wave
+solution with integrable energy density, integrable flux and flux derivative, and a locally
+uniform integrable domination of `∂_t e_p` near `t`, `d/dt E_p(t) = 0`. -/
 theorem hasDerivAt_minkowskiEnergy {p : ℕ} {ϕ : Sp4 → ℝ} (hsol : IsFocusingWaveSolution p ϕ)
-    {K : Set Space3} (hK : IsCompact K) (hsupp : ∀ s x, x ∉ K → ϕ (s, x) = 0) (t : ℝ) :
+    {t : ℝ}
+    (hE : Integrable (minkowskiEnergyDensity p ϕ t) volume)
+    (hF : Integrable (minkowskiEnergyFlux ϕ t) volume)
+    (hdF : Integrable (fun x ↦ fderiv ℝ (minkowskiEnergyFlux ϕ t) x) volume)
+    (hdom : ∃ s ∈ 𝓝 t, ∃ bound : Space3 → ℝ, Integrable bound volume ∧
+      ∀ x, ∀ r ∈ s, ‖deriv (fun u ↦ minkowskiEnergyDensity p ϕ u x) r‖ ≤ bound x) :
     HasDerivAt (minkowskiEnergy p ϕ) 0 t := by
   obtain ⟨hp_odd, _, hϕ, _⟩ := (isFocusingWaveSolution_iff p ϕ).1 hsol
-  have hE_eq : minkowskiEnergy p ϕ = fun s ↦ ∫ x in K, minkowskiEnergyDensity p ϕ s x := by
-    funext s
-    rw [minkowskiEnergy_apply, setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦
-      minkowskiEnergyDensity_eq_zero_of_notMem hK hsupp hx]
+  obtain ⟨s, hs, bound, hbound_int, hbound_le⟩ := hdom
   have hF_cd : ContDiff ℝ 1 (Function.uncurry (minkowskiEnergyDensity p ϕ)) :=
     contDiff_minkowskiEnergyDensity_of_odd hp_odd hϕ
-  have h_fd := hasFDerivAt_integral_of_contDiffOn
-    (Ioo_mem_nhds (sub_one_lt t) (lt_add_one t)) hK
-    (hK.measure_lt_top (μ := (volume : Measure Space3))).ne Set.Subset.rfl hF_cd.contDiffOn
+  have hE_meas : ∀ r, AEStronglyMeasurable (minkowskiEnergyDensity p ϕ r) volume := fun r ↦
+    (hF_cd.continuous.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
+  have hFlux_cd : ContDiff ℝ 1 (minkowskiEnergyFlux ϕ t) := contDiff_minkowskiEnergyFlux hϕ t
+  have hF'_meas : AEStronglyMeasurable
+      (fun x ↦ deriv (fun u ↦ minkowskiEnergyDensity p ϕ u x) t) volume := by
+    simp_rw [show ∀ x : Space3, deriv (fun u ↦ minkowskiEnergyDensity p ϕ u x) t =
+        -spatialDivergence (minkowskiEnergyFlux ϕ t) x from fun x ↦
+      eq_neg_of_add_eq_zero_left (local_energy_conservation_of_isFocusingWaveSolution hsol t x)]
+    have hdiv_cont : Continuous (fun x ↦ spatialDivergence (minkowskiEnergyFlux ϕ t) x) := by
+      rw [show (fun x ↦ spatialDivergence (minkowskiEnergyFlux ϕ t) x) =
+          fun x ↦ ∑ i : Fin (Module.finrank ℝ Space3), ⟪stdOrthonormalBasis ℝ Space3 i,
+            fderiv ℝ (minkowskiEnergyFlux ϕ t) x (stdOrthonormalBasis ℝ Space3 i)⟫_ℝ from
+        funext (spatialDivergence_eq_sum_inner _)]
+      exact continuous_finsetSum Finset.univ fun i _ ↦
+        (innerSL ℝ (stdOrthonormalBasis ℝ Space3 i)).continuous.comp
+          ((hFlux_cd.continuous_fderiv one_ne_zero).clm_apply continuous_const)
+    exact hdiv_cont.neg.aestronglyMeasurable
+  have hdiff : ∀ x, ∀ r ∈ s, HasDerivAt (fun u ↦ minkowskiEnergyDensity p ϕ u x)
+      (deriv (fun u ↦ minkowskiEnergyDensity p ϕ u x) r) r := fun x r _ ↦ by
+    have hd : DifferentiableAt ℝ (fun u ↦ minkowskiEnergyDensity p ϕ u x) r :=
+      (hF_cd.differentiable one_ne_zero).differentiableAt.comp r
+        (differentiableAt_id.prodMk (differentiableAt_const x))
+    exact hd.hasDerivAt
   have h_int_deriv : HasDerivAt (minkowskiEnergy p ϕ)
-      ((∫ x in K, fderiv ℝ (fun s ↦ minkowskiEnergyDensity p ϕ s x) t) 1) t := by
-    rw [hE_eq]; exact h_fd.hasDerivAt
-  have h_clm_int : IntegrableOn (fun x ↦ fderiv ℝ (fun s ↦ minkowskiEnergyDensity p ϕ s x) t)
-      K volume := by
-    have hcont : Continuous (fun x : Space3 ↦
-        fderiv ℝ (fun s ↦ minkowskiEnergyDensity p ϕ s x) t) := by
-      have heq_f : (fun x : Space3 ↦ fderiv ℝ (fun s ↦ minkowskiEnergyDensity p ϕ s x) t) =
-          fun x ↦ (fderiv ℝ (Function.uncurry (minkowskiEnergyDensity p ϕ)) (t, x)).comp
-            (ContinuousLinearMap.inl ℝ ℝ Space3) := by
-        funext x
-        have hd : DifferentiableAt ℝ (Function.uncurry (minkowskiEnergyDensity p ϕ)) (t, x) :=
-          (hF_cd.differentiable one_ne_zero).differentiableAt
-        have h1 := hd.hasFDerivAt.comp t
-          ((hasFDerivAt_id (𝕜 := ℝ) t).prodMk (hasFDerivAt_const x t))
-        rw [show (fun s ↦ minkowskiEnergyDensity p ϕ s x) =
-            Function.uncurry (minkowskiEnergyDensity p ϕ) ∘ fun s ↦ (id s, x) from rfl, h1.fderiv]
-        ext1
-        simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
-          ContinuousLinearMap.coe_id', id_eq, zero_apply, ContinuousLinearMap.inl_apply]
-      rw [heq_f]
-      let compInl :=
-        (ContinuousLinearMap.compL ℝ ℝ Sp4 ℝ).flip (ContinuousLinearMap.inl ℝ ℝ Space3)
-      exact compInl.continuous.comp
-        ((hF_cd.continuous_fderiv one_ne_zero).comp (continuous_const.prodMk continuous_id))
-    exact hcont.continuousOn.integrableOn_compact hK
-  have h_apply_int : (∫ x in K, fderiv ℝ (fun s ↦ minkowskiEnergyDensity p ϕ s x) t) 1 =
-      ∫ x, deriv (fun s ↦ minkowskiEnergyDensity p ϕ s x) t := by
-    rw [ContinuousLinearMap.integral_apply h_clm_int 1]
-    change ∫ x in K, deriv (fun s ↦ minkowskiEnergyDensity p ϕ s x) t =
-      ∫ x, deriv (fun s ↦ minkowskiEnergyDensity p ϕ s x) t
-    exact setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
-      have h0 : (fun s ↦ minkowskiEnergyDensity p ϕ s x) = fun _ ↦ 0 :=
-        funext fun s ↦ minkowskiEnergyDensity_eq_zero_of_notMem hK hsupp hx
-      rw [h0, deriv_const']
+      (∫ x : Space3, deriv (fun u ↦ minkowskiEnergyDensity p ϕ u x) t) t := by
+    rw [minkowskiEnergy_def]
+    exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le hs (.of_forall hE_meas) hE hF'_meas
+      (.of_forall hbound_le) hbound_int (.of_forall hdiff)).2
   have h_div_int : ∫ x : Space3, spatialDivergence (minkowskiEnergyFlux ϕ t) x = 0 := by
     let F := minkowskiEnergyFlux ϕ t
-    have hF_cd : ContDiff ℝ 1 F := contDiff_minkowskiEnergyFlux hϕ t
-    have hF_supp : HasCompactSupport F :=
-      hasCompactSupport_of_eq_zero_notMem hK fun x hx ↦
-        minkowskiEnergyFlux_eq_zero_of_notMem hsupp hx
     let e := stdOrthonormalBasis ℝ Space3
     let ui (i : Fin (Module.finrank ℝ Space3)) (y : Space3) : ℝ := ⟪e i, F y⟫_ℝ
-    have hui_cd (i) : ContDiff ℝ 1 (ui i) := (innerSL ℝ (e i)).contDiff.comp hF_cd
-    have hui_supp (i) : HasCompactSupport (ui i) := hF_supp.comp_left (inner_zero_right (e i))
-    have hui_fd (i) (x : Space3) : ⟪e i, fderiv ℝ F x (e i)⟫_ℝ = fderiv ℝ (ui i) x (e i) := by
-      have hF_diff : DifferentiableAt ℝ F x :=
-        (hF_cd.differentiable one_ne_zero).differentiableAt
-      exact ((innerSL ℝ (e i)).hasFDerivAt.comp x hF_diff.hasFDerivAt).fderiv.symm ▸ rfl
+    have hF_diff (x : Space3) : DifferentiableAt ℝ F x :=
+      (hFlux_cd.differentiable one_ne_zero).differentiableAt
+    have hui_diff (i) (x : Space3) : DifferentiableAt ℝ (ui i) x :=
+      (innerSL ℝ (e i)).differentiableAt.comp x (hF_diff x)
+    have hui_int (i) : Integrable (ui i) volume := (innerSL ℝ (e i)).integrable_comp hF
+    have hui_fd (i) (x : Space3) : ⟪e i, fderiv ℝ F x (e i)⟫_ℝ = fderiv ℝ (ui i) x (e i) :=
+      ((innerSL ℝ (e i)).hasFDerivAt.comp x (hF_diff x).hasFDerivAt).fderiv.symm ▸ rfl
+    have hdui_int (i) : Integrable (fun x ↦ fderiv ℝ (ui i) x (e i)) volume := by
+      simp_rw [← hui_fd i]
+      exact (innerSL ℝ (e i)).integrable_comp
+        ((ContinuousLinearMap.apply ℝ Space3 (e i)).integrable_comp hdF)
     rw [show (fun x ↦ spatialDivergence F x) =
         fun x ↦ ∑ i : Fin (Module.finrank ℝ Space3), ⟪e i, fderiv ℝ F x (e i)⟫_ℝ from
       funext (spatialDivergence_eq_sum_inner F)]
-    rw [integral_finsetSum _ fun i _ ↦ ?_]
-    · refine Finset.sum_eq_zero fun i _ ↦ ?_
-      simp_rw [hui_fd i]
-      exact TauCeti.integral_fderiv_apply_eq_zero_of_hasCompactSupport (hui_cd i) (hui_supp i)
-        (e i)
-    · simp_rw [hui_fd i]
-      exact TauCeti.integrable_fderiv_apply_of_hasCompactSupport (hui_cd i) (hui_supp i) (e i)
-  have h_rhs0 : (∫ x in K, fderiv ℝ (fun s ↦ minkowskiEnergyDensity p ϕ s x) t) 1 = 0 := by
-    rw [h_apply_int]
-    simp_rw [show ∀ x : Space3, deriv (fun s ↦ minkowskiEnergyDensity p ϕ s x) t =
+    rw [integral_finsetSum _ fun i _ ↦ by simp_rw [hui_fd i]; exact hdui_int i]
+    refine Finset.sum_eq_zero fun i _ ↦ ?_
+    simp_rw [hui_fd i]
+    have hibp := integral_smul_fderiv_eq_neg_fderiv_smul_of_integrable
+      (μ := (volume : Measure Space3)) (f := fun _ ↦ (1 : ℝ)) (g := ui i) (v := e i)
+      (by simp) (by simpa using hdui_int i) (by simpa using hui_int i)
+      (fun _ _ ↦ differentiableAt_const _) (fun x _ ↦ hui_diff i x)
+    simpa using hibp
+  have h_rhs0 : (∫ x : Space3, deriv (fun u ↦ minkowskiEnergyDensity p ϕ u x) t) = 0 := by
+    simp_rw [show ∀ x : Space3, deriv (fun u ↦ minkowskiEnergyDensity p ϕ u x) t =
         -spatialDivergence (minkowskiEnergyFlux ϕ t) x from fun x ↦
       eq_neg_of_add_eq_zero_left (local_energy_conservation_of_isFocusingWaveSolution hsol t x)]
     rw [integral_neg, h_div_int, neg_zero]
   rwa [h_rhs0] at h_int_deriv
 
-/-- Global energy conservation: `E_p(t₁) = E_p(t₂)` for compactly supported focusing solutions. -/
+/-- Global energy conservation (`eq:E`): `E_p(t₁) = E_p(t₂)` for regular focusing solutions. -/
 theorem minkowskiEnergy_eq {p : ℕ} {ϕ : Sp4 → ℝ} (hsol : IsFocusingWaveSolution p ϕ)
-    {K : Set Space3} (hK : IsCompact K) (hsupp : ∀ s x, x ∉ K → ϕ (s, x) = 0) (t₁ t₂ : ℝ) :
-    minkowskiEnergy p ϕ t₁ = minkowskiEnergy p ϕ t₂ :=
-  is_const_of_deriv_eq_zero (fun t ↦ (hasDerivAt_minkowskiEnergy hsol hK hsupp t).differentiableAt)
-    (fun t ↦ (hasDerivAt_minkowskiEnergy hsol hK hsupp t).deriv) t₁ t₂
+    {t₁ t₂ : ℝ}
+    (hE : ∀ t ∈ Set.uIcc t₁ t₂, Integrable (minkowskiEnergyDensity p ϕ t) volume)
+    (hF : ∀ t ∈ Set.uIcc t₁ t₂, Integrable (minkowskiEnergyFlux ϕ t) volume)
+    (hdF : ∀ t ∈ Set.uIcc t₁ t₂, Integrable (fun x ↦ fderiv ℝ (minkowskiEnergyFlux ϕ t) x) volume)
+    (hdom : ∀ t ∈ Set.uIcc t₁ t₂, ∃ s ∈ 𝓝 t, ∃ bound : Space3 → ℝ, Integrable bound volume ∧
+      ∀ x, ∀ r ∈ s, ‖deriv (fun u ↦ minkowskiEnergyDensity p ϕ u x) r‖ ≤ bound x) :
+    minkowskiEnergy p ϕ t₁ = minkowskiEnergy p ϕ t₂ := by
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun t ht ↦ hasDerivAt_minkowskiEnergy hsol (hE t ht) (hF t ht) (hdF t ht) (hdom t ht))
+    intervalIntegrable_const
+  exact (sub_eq_zero.mp (by simpa using h.symm)).symm
 
-/-- Global energy conservation relative to initial time: `E_p(t) = E_p(0)`. -/
+/-- Global energy conservation relative to initial time (`eq:E`): `E_p(t) = E_p(0)` for regular
+focusing solutions. -/
 theorem minkowskiEnergy_eq_zero {p : ℕ} {ϕ : Sp4 → ℝ} (hsol : IsFocusingWaveSolution p ϕ)
-    {K : Set Space3} (hK : IsCompact K) (hsupp : ∀ s x, x ∉ K → ϕ (s, x) = 0) (t : ℝ) :
+    {t : ℝ}
+    (hE : ∀ s ∈ Set.uIcc t 0, Integrable (minkowskiEnergyDensity p ϕ s) volume)
+    (hF : ∀ s ∈ Set.uIcc t 0, Integrable (minkowskiEnergyFlux ϕ s) volume)
+    (hdF : ∀ s ∈ Set.uIcc t 0, Integrable (fun x ↦ fderiv ℝ (minkowskiEnergyFlux ϕ s) x) volume)
+    (hdom : ∀ s ∈ Set.uIcc t 0, ∃ u ∈ 𝓝 s, ∃ bound : Space3 → ℝ, Integrable bound volume ∧
+      ∀ x, ∀ r ∈ u, ‖deriv (fun v ↦ minkowskiEnergyDensity p ϕ v x) r‖ ≤ bound x) :
     minkowskiEnergy p ϕ t = minkowskiEnergy p ϕ 0 :=
-  minkowskiEnergy_eq hsol hK hsupp t 0
+  minkowskiEnergy_eq hsol hE hF hdF hdom
+
+/-- Global energy conservation in differential form for solutions with locally uniform compact
+spatial support near `t` (covering finite-speed-of-propagation solutions with compactly supported
+initial data). -/
+theorem hasDerivAt_minkowskiEnergy_of_locallyCompactSupport {p : ℕ} {ϕ : Sp4 → ℝ}
+    (hsol : IsFocusingWaveSolution p ϕ) {t : ℝ} {K : Set Space3} (hK : IsCompact K)
+    {s : Set ℝ} (hs : s ∈ 𝓝 t) (hsupp : ∀ r ∈ s, ∀ x ∉ K, ϕ (r, x) = 0) :
+    HasDerivAt (minkowskiEnergy p ϕ) 0 t := by
+  obtain ⟨hp_odd, _, hϕ, _⟩ := (isFocusingWaveSolution_iff p ϕ).1 hsol
+  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp hs
+  let δ : ℝ := ε / 2
+  have hδ : 0 < δ := half_pos hε
+  let B : Set ℝ := Metric.closedBall t δ
+  have hB_comp : IsCompact B := isCompact_closedBall t δ
+  have hball_nhds : Metric.ball t δ ∈ 𝓝 t := Metric.ball_mem_nhds t hδ
+  have hball_sub : Metric.ball t δ ⊆ s :=
+    (Metric.ball_subset_ball (half_lt_self hε).le).trans hball
+  have hF_cd : ContDiff ℝ 1 (Function.uncurry (minkowskiEnergyDensity p ϕ)) :=
+    contDiff_minkowskiEnergyDensity_of_odd hp_odd hϕ
+  have hFlux_cd : ContDiff ℝ 1 (minkowskiEnergyFlux ϕ t) := contDiff_minkowskiEnergyFlux hϕ t
+  have hE : Integrable (minkowskiEnergyDensity p ϕ t) volume :=
+    (hF_cd.continuous.comp (continuous_const.prodMk continuous_id)).integrable_of_hasCompactSupport
+      (hasCompactSupport_of_eq_zero_notMem hK fun x hx ↦
+        minkowskiEnergyDensity_eq_zero_of_notMem hK hs hsupp hx)
+  have hF : Integrable (minkowskiEnergyFlux ϕ t) volume :=
+    hFlux_cd.continuous.integrable_of_hasCompactSupport
+      (hasCompactSupport_of_eq_zero_notMem hK fun x hx ↦
+        minkowskiEnergyFlux_eq_zero_of_notMem hs hsupp hx)
+  have hdF : Integrable (fun x ↦ fderiv ℝ (minkowskiEnergyFlux ϕ t) x) volume := by
+    refine (hFlux_cd.continuous_fderiv one_ne_zero).integrable_of_hasCompactSupport
+      (hasCompactSupport_of_eq_zero_notMem hK fun x hx ↦ ?_)
+    have hKc : Kᶜ ∈ 𝓝 x := hK.isClosed.isOpen_compl.mem_nhds hx
+    have hF_ev : minkowskiEnergyFlux ϕ t =ᶠ[𝓝 x] 0 := by
+      filter_upwards [hKc] with y hy
+      exact minkowskiEnergyFlux_eq_zero_of_notMem hs hsupp hy
+    rw [hF_ev.fderiv_eq]
+    simp
+  let G : Sp4 → ℝ := fun z ↦ fderiv ℝ (Function.uncurry (minkowskiEnergyDensity p ϕ)) z (1, 0)
+  have hG_cont : Continuous G :=
+    (ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : Space3))).continuous.comp
+      (hF_cd.continuous_fderiv one_ne_zero)
+  have hG_eq : ∀ r x, deriv (fun u ↦ minkowskiEnergyDensity p ϕ u x) r = G (r, x) := by
+    intro r x
+    have hd1 : DifferentiableAt ℝ (Function.uncurry (minkowskiEnergyDensity p ϕ)) (r, x) :=
+      (hF_cd.differentiable one_ne_zero).differentiableAt
+    exact (hasDerivAt_fst_slice hd1).deriv
+  obtain ⟨M, hM⟩ := (hB_comp.prod hK).exists_bound_of_continuousOn hG_cont.continuousOn
+  let M₀ : ℝ := max M 0
+  let bound : Space3 → ℝ := K.indicator (fun _ ↦ M₀)
+  have hbound_int : Integrable bound volume :=
+    (integrable_indicator_iff hK.measurableSet).mpr
+      (integrableOn_const (hs := hK.measure_lt_top.ne))
+  have hdom : ∃ s' ∈ 𝓝 t, ∃ b : Space3 → ℝ, Integrable b volume ∧
+      ∀ x, ∀ r ∈ s', ‖deriv (fun u ↦ minkowskiEnergyDensity p ϕ u x) r‖ ≤ b x := by
+    refine ⟨Metric.ball t δ, hball_nhds, bound, hbound_int, fun x r hr ↦ ?_⟩
+    by_cases hx : x ∈ K
+    · rw [hG_eq r x]
+      have hmem : (r, x) ∈ B ×ˢ K := ⟨Metric.ball_subset_closedBall hr, hx⟩
+      rw [show bound x = M₀ from Set.indicator_of_mem hx _]
+      exact (hM (r, x) hmem).trans (le_max_left M 0)
+    · have hball_nhds_r : Metric.ball t δ ∈ 𝓝 r := Metric.isOpen_ball.mem_nhds hr
+      have h0_u : (fun u ↦ minkowskiEnergyDensity p ϕ u x) =ᶠ[𝓝 r] fun _ ↦ 0 := by
+        filter_upwards [hball_nhds_r] with u hu
+        exact minkowskiEnergyDensity_eq_zero_of_notMem hK
+          (Filter.mem_of_superset (Metric.isOpen_ball.mem_nhds hu) hball_sub)
+          (fun w hw y hy ↦ hsupp w hw y hy) hx
+      rw [h0_u.deriv_eq, deriv_const', norm_zero]
+      simp [bound, hx]
+  exact hasDerivAt_minkowskiEnergy hsol hE hF hdF hdom
+
+/-- Global energy conservation `E_p(t₁) = E_p(t₂)` for solutions with compact spatial support on an
+open time interval `s` containing `Set.uIcc t₁ t₂` (matching finite speed of propagation for
+compactly supported initial data). -/
+theorem minkowskiEnergy_eq_of_locallyCompactSupport {p : ℕ} {ϕ : Sp4 → ℝ}
+    (hsol : IsFocusingWaveSolution p ϕ) {t₁ t₂ : ℝ} {K : Set Space3} (hK : IsCompact K)
+    {s : Set ℝ} (hs : IsOpen s) (hts : Set.uIcc t₁ t₂ ⊆ s)
+    (hsupp : ∀ r ∈ s, ∀ x ∉ K, ϕ (r, x) = 0) :
+    minkowskiEnergy p ϕ t₁ = minkowskiEnergy p ϕ t₂ := by
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun t ht ↦ hasDerivAt_minkowskiEnergy_of_locallyCompactSupport hsol hK
+      (hs.mem_nhds (hts ht)) hsupp)
+    intervalIntegrable_const
+  exact (sub_eq_zero.mp (by simpa using h.symm)).symm
+
+/-- Global energy conservation relative to initial time `E_p(t) = E_p(0)` for solutions with
+compact spatial support on an open time interval `s` containing `Set.uIcc t 0`. -/
+theorem minkowskiEnergy_eq_zero_of_locallyCompactSupport {p : ℕ} {ϕ : Sp4 → ℝ}
+    (hsol : IsFocusingWaveSolution p ϕ) {t : ℝ} {K : Set Space3} (hK : IsCompact K)
+    {s : Set ℝ} (hs : IsOpen s) (hts : Set.uIcc t 0 ⊆ s)
+    (hsupp : ∀ r ∈ s, ∀ x ∉ K, ϕ (r, x) = 0) :
+    minkowskiEnergy p ϕ t = minkowskiEnergy p ϕ 0 :=
+  minkowskiEnergy_eq_of_locallyCompactSupport hsol hK hs hts hsupp
+
+/-- Non-vacuity witness: the non-zero, non-constant static quintic (`p = 5`) Aubin–Talenti
+bubble `ϕ(t, x) = 3^{1/4} (1 + ‖x‖²)^{-1/2}` is a global classical focusing wave solution satisfying
+all hypotheses of `hasDerivAt_minkowskiEnergy`, `minkowskiEnergy_eq`, `minkowskiEnergy_eq_zero`. -/
+theorem talentiInstanton_minkowskiEnergy_conservation :
+    let ϕ : Sp4 → ℝ := fun p ↦ (3 : ℝ) ^ (1 / 4 : ℝ) * (1 + ‖p.2‖ ^ 2) ^ (-(1 / 2 : ℝ))
+    ϕ (0, 0) ≠ 0 ∧ (∃ x : Space3, ϕ (0, x) ≠ ϕ (0, 0)) ∧
+    IsFocusingWaveSolution 5 ϕ ∧
+    (∀ t : ℝ, Integrable (minkowskiEnergyDensity 5 ϕ t) volume ∧
+      Integrable (minkowskiEnergyFlux ϕ t) volume ∧
+      Integrable (fun x ↦ fderiv ℝ (minkowskiEnergyFlux ϕ t) x) volume ∧
+      (∃ s ∈ 𝓝 t, ∃ bound : Space3 → ℝ, Integrable bound volume ∧
+        ∀ x, ∀ r ∈ s, ‖deriv (fun u ↦ minkowskiEnergyDensity 5 ϕ u x) r‖ ≤ bound x) ∧
+      HasDerivAt (minkowskiEnergy 5 ϕ) 0 t ∧
+      minkowskiEnergy 5 ϕ t = minkowskiEnergy 5 ϕ 0) ∧
+    (∀ t₁ t₂ : ℝ, minkowskiEnergy 5 ϕ t₁ = minkowskiEnergy 5 ϕ t₂) := by
+  intro ϕ
+  have hϕ_cd : ContDiff ℝ 2 ϕ := (((contDiff_const (c := (3 : ℝ) ^ (1 / 4 : ℝ))).mul
+    (((contDiff_const (c := (1 : ℝ))).add ((contDiff_norm_sq ℝ).comp contDiff_snd)).rpow_const_of_ne
+      fun p ↦ ne_of_gt (by positivity : (0 : ℝ) < 1 + ‖p.2‖ ^ 2)) : ContDiff ℝ ∞ ϕ).of_le
+    (by norm_num))
+  have hϕ_sol : ∀ z : Sp4, minkowskiWaveOp ϕ z + ϕ z ^ 5 = 0 := fun ⟨t, x⟩ ↦ by
+    let F : ℝ → ℝ := fun u ↦ u ^ (-(1 / 2 : ℝ))
+    let q : Space3 → ℝ := fun y ↦ 1 + ‖y‖ ^ 2
+    have hu_pos : 0 < q x := by dsimp [q]; positivity
+    have hq_cd : ContDiffAt ℝ 2 q x := (contDiff_const.add (contDiff_norm_sq ℝ)).contDiffAt
+    have hF_cd : ContDiffAt ℝ 2 F (q x) := Real.contDiffAt_rpow_const_of_ne hu_pos.ne'
+    have hgrad_at : HasGradientAt q ((2 : ℝ) • x) x := hasGradientAt_iff_hasFDerivAt.2
+      (((hasFDerivAt_const (1 : ℝ) x).fun_add
+        (hasStrictFDerivAt_norm_sq x).hasFDerivAt).congr_fderiv
+        (ContinuousLinearMap.ext fun v ↦ by simp [InnerProductSpace.toDual_apply_apply, two_smul]))
+    have hΔq : laplacian q x = 6 := by
+      rw [show q = (fun _ ↦ (1 : ℝ)) + (fun y : Space3 ↦ ‖y‖ ^ 2) from rfl,
+        ContDiffAt.laplacian_add contDiffAt_const (contDiff_norm_sq ℝ).contDiffAt,
+        laplacian_const, TauCeti.laplacian_norm_sq x, finrank_euclideanSpace_fin]; norm_num
+    have hF_d1 : ∀ᶠ s in 𝓝 (q x), deriv F s = -(1 / 2 : ℝ) * s ^ (-(3 / 2 : ℝ)) :=
+      Filter.Eventually.mono (isOpen_Ioi.mem_nhds hu_pos) fun s hs ↦ by
+        have h := (Real.hasDerivAt_rpow_const (p := -(1 / 2 : ℝ)) (Or.inl hs.ne')).deriv
+        rw [show -(1 / 2 : ℝ) - 1 = -(3 / 2 : ℝ) by norm_num] at h; exact h
+    have hd2 : deriv (deriv F) (q x) = (3 / 4 : ℝ) * (q x) ^ (-(5 / 2 : ℝ)) := by
+      rw [Filter.EventuallyEq.deriv_eq hF_d1]
+      have h := ((Real.hasDerivAt_rpow_const (p := -(3 / 2 : ℝ))
+        (Or.inl hu_pos.ne')).const_mul (-(1 / 2 : ℝ))).deriv
+      rw [show -(3 / 2 : ℝ) - 1 = -(5 / 2 : ℝ) by norm_num] at h; rw [h]; ring
+    have hlap : laplacian (F ∘ q) x = -3 * (q x) ^ (-(5 / 2 : ℝ)) := by
+      rw [hF_cd.laplacian_comp hq_cd, hd2, hF_d1.self_of_nhds, hgrad_at.gradient, hΔq, norm_smul,
+        Real.norm_of_nonneg zero_le_two]
+      have hpow : (q x) ^ (-(3 / 2 : ℝ)) = q x * (q x) ^ (-(5 / 2 : ℝ)) := by
+        conv_rhs => lhs; rw [← Real.rpow_one (q x)]
+        rw [← Real.rpow_add hu_pos]; norm_num
+      rw [hpow]; dsimp [q]; ring
+    have hΔϕ : laplacian (fun y ↦ ϕ (t, y)) x =
+        -3 * (3 : ℝ) ^ (1 / 4 : ℝ) * (q x) ^ (-(5 / 2 : ℝ)) := by
+      rw [show (fun y ↦ ϕ (t, y)) = (3 : ℝ) ^ (1 / 4 : ℝ) • (F ∘ q) from rfl,
+        InnerProductSpace.laplacian_smul _ (hF_cd.comp x hq_cd), hlap, smul_eq_mul]; ring
+    have hpow5 : ϕ (t, x) ^ 5 = 3 * (3 : ℝ) ^ (1 / 4 : ℝ) * (q x) ^ (-(5 / 2 : ℝ)) := by
+      have h1 : (q x ^ (-(1 / 2 : ℝ))) ^ (5 : ℕ) = q x ^ (-(5 / 2 : ℝ)) := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hu_pos.le]; norm_num
+      have h2 : ((3 : ℝ) ^ (1 / 4 : ℝ)) ^ (5 : ℕ) = 3 * (3 : ℝ) ^ (1 / 4 : ℝ) := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num),
+          show (1 / 4 : ℝ) * (5 : ℕ) = 1 + (1 / 4 : ℝ) by norm_num, Real.rpow_add (by norm_num),
+          Real.rpow_one]
+      rw [show ϕ (t, x) = (3 : ℝ) ^ (1 / 4 : ℝ) * q x ^ (-(1 / 2 : ℝ)) from rfl, mul_pow, h1, h2]
+    have hdt : deriv (deriv (fun s ↦ ϕ (s, x))) t = 0 := by simp [ϕ]
+    rw [minkowskiWaveOp_apply, hdt, neg_zero, zero_add, hΔϕ, hpow5]; ring
+  have hsol : IsFocusingWaveSolution 5 ϕ :=
+    (isFocusingWaveSolution_iff 5 ϕ).mpr ⟨⟨2, rfl⟩, by omega, hϕ_cd, hϕ_sol⟩
+  have hbase : Integrable (fun x : Space3 ↦ (1 + ‖x‖ ^ 2) ^ (-2 : ℝ)) volume := by
+    simpa [show (-4 : ℝ) / 2 = -2 by norm_num] using integrable_rpow_neg_one_add_norm_sq
+      (E := Space3) (μ := volume) (r := 4) (by rw [finrank_euclideanSpace_fin]; norm_num)
+  have hE (t : ℝ) : Integrable (minkowskiEnergyDensity 5 ϕ t) volume := by
+    have hmeas : AEStronglyMeasurable (minkowskiEnergyDensity 5 ϕ t) volume :=
+      ((contDiff_minkowskiEnergyDensity_of_odd ⟨2, rfl⟩ hϕ_cd).continuous.comp
+        (continuous_const.prodMk continuous_id)).aestronglyMeasurable
+    refine (hbase.const_mul ((3 : ℝ) ^ (1 / 2 : ℝ) + (3 : ℝ) ^ (3 / 2 : ℝ))).mono' hmeas
+      (.of_forall fun x ↦ ?_)
+    have hpos : 0 < 1 + ‖x‖ ^ 2 := by positivity
+    have hdt : deriv (fun u ↦ ϕ (u, x)) t = 0 := by simp [ϕ]
+    have hgrad : ∇ (fun y ↦ ϕ (t, y)) x =
+        (-(3 : ℝ) ^ (1 / 4 : ℝ) * (1 + ‖x‖ ^ 2) ^ (-(3 / 2 : ℝ))) • x := by
+      have hq : HasFDerivAt (fun y : Space3 ↦ 1 + ‖y‖ ^ 2) ((2 : ℝ) • innerSL ℝ x) x := by
+        simpa [two_smul] using (hasFDerivAt_const (1 : ℝ) x).fun_add
+          (hasStrictFDerivAt_norm_sq x).hasFDerivAt
+      have hd := (Real.hasDerivAt_rpow_const (p := -(1 / 2 : ℝ)) (Or.inl hpos.ne')).comp_hasFDerivAt
+        x hq
+      rw [show -(1 / 2 : ℝ) - 1 = -(3 / 2 : ℝ) by norm_num] at hd
+      refine (hasFDerivAt_iff_hasGradientAt.mp
+        (hd.const_mul ((3 : ℝ) ^ (1 / 4 : ℝ)))).gradient.trans ?_
+      rw [map_smul, map_smul, map_smul, show innerSL ℝ x = InnerProductSpace.toDual ℝ Space3 x
+        from rfl, (InnerProductSpace.toDual ℝ Space3).symm_apply_apply]
+      rw [smul_smul, smul_smul]; congr 1; ring
+    have h1 : (1 + ‖x‖ ^ 2) ^ (-3 : ℝ) * ‖x‖ ^ 2 ≤ (1 + ‖x‖ ^ 2) ^ (-2 : ℝ) := by
+      have hle := mul_le_mul_of_nonneg_left (le_add_of_nonneg_left zero_le_one :
+        ‖x‖ ^ 2 ≤ 1 + ‖x‖ ^ 2) (Real.rpow_nonneg hpos.le (-3 : ℝ))
+      rwa [← Real.rpow_add_one hpos.ne', show (-3 : ℝ) + 1 = -2 by norm_num] at hle
+    have h2 : (1 + ‖x‖ ^ 2) ^ (-3 : ℝ) ≤ (1 + ‖x‖ ^ 2) ^ (-2 : ℝ) :=
+      Real.rpow_le_rpow_of_exponent_le (le_add_of_nonneg_right (sq_nonneg ‖x‖)) (by norm_num)
+    have hgrad_sq : ‖∇ (fun y ↦ ϕ (t, y)) x‖ ^ 2 =
+        (3 : ℝ) ^ (1 / 2 : ℝ) * ((1 + ‖x‖ ^ 2) ^ (-3 : ℝ) * ‖x‖ ^ 2) := by
+      rw [hgrad, norm_smul, Real.norm_eq_abs, abs_mul, abs_neg,
+        abs_of_pos (Real.rpow_pos_of_pos (by norm_num) _),
+        abs_of_pos (Real.rpow_pos_of_pos hpos _), mul_pow, mul_pow,
+        ← Real.rpow_natCast ((3 : ℝ) ^ (1 / 4 : ℝ)) 2, ← Real.rpow_mul (by norm_num),
+        ← Real.rpow_natCast ((1 + ‖x‖ ^ 2) ^ (-(3 / 2 : ℝ))) 2, ← Real.rpow_mul hpos.le]
+      norm_num; ring
+    have hpot_pow : |ϕ (t, x)| ^ (5 + 1) = (3 : ℝ) ^ (3 / 2 : ℝ) * (1 + ‖x‖ ^ 2) ^ (-3 : ℝ) := by
+      simp only [ϕ]
+      rw [abs_of_pos (mul_pos (Real.rpow_pos_of_pos (by norm_num) _)
+          (Real.rpow_pos_of_pos hpos _)), mul_pow,
+        ← Real.rpow_natCast ((3 : ℝ) ^ (1 / 4 : ℝ)) 6, ← Real.rpow_mul (by norm_num),
+        ← Real.rpow_natCast ((1 + ‖x‖ ^ 2) ^ (-(1 / 2 : ℝ))) 6, ← Real.rpow_mul hpos.le]
+      norm_num
+    rw [minkowskiEnergyDensity_apply, hdt, zero_pow two_ne_zero, mul_zero, zero_add, hgrad_sq,
+      hpot_pow, Real.norm_eq_abs]
+    refine (abs_sub _ _).trans ?_
+    rw [abs_of_nonneg (by positivity), abs_of_nonneg (by positivity), add_mul]
+    exact add_le_add
+      ((mul_le_mul_of_nonneg_right (by norm_num : (1 / 2 : ℝ) ≤ 1) (by positivity)).trans
+        (by rw [one_mul]; exact mul_le_mul_of_nonneg_left h1 (by positivity)))
+      ((mul_le_mul_of_nonneg_right (by norm_num : 1 / ((5 : ℝ) + 1) ≤ 1) (by positivity)).trans
+        (by rw [one_mul]; exact mul_le_mul_of_nonneg_left h2 (by positivity)))
+  have hF0 (t : ℝ) : minkowskiEnergyFlux ϕ t = 0 := by ext x; simp [minkowskiEnergyFlux_apply, ϕ]
+  have hF (t : ℝ) : Integrable (minkowskiEnergyFlux ϕ t) volume := hF0 t ▸ integrable_zero _ _ _
+  have hdF (t : ℝ) : Integrable (fun x ↦ fderiv ℝ (minkowskiEnergyFlux ϕ t) x) volume := by
+    simp_rw [hF0]; simp
+  have hdom : ∀ t : ℝ, ∃ s ∈ 𝓝 t, ∃ bound : Space3 → ℝ, Integrable bound volume ∧
+      ∀ x, ∀ r ∈ s, ‖deriv (fun u ↦ minkowskiEnergyDensity 5 ϕ u x) r‖ ≤ bound x := fun t ↦
+    ⟨Set.univ, Filter.univ_mem, 0, integrable_zero _ _ _, fun x r _ ↦ by
+      have hc : (fun u ↦ minkowskiEnergyDensity 5 ϕ u x) =
+          fun _ ↦ minkowskiEnergyDensity 5 ϕ 0 x := by ext u; simp [minkowskiEnergyDensity_apply, ϕ]
+      rw [hc, deriv_const', norm_zero]; rfl⟩
+  have hne0 : ϕ (0, 0) ≠ 0 := by simp [ϕ]
+  have hnc : ∃ x : Space3, ϕ (0, x) ≠ ϕ (0, 0) := by
+    let x : Space3 := WithLp.toLp 2 (fun _ : Fin 3 ↦ (1 : ℝ))
+    have hx : ‖x‖ ^ 2 = 3 := by rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]; norm_num
+    refine ⟨x, fun heq ↦ ?_⟩
+    simp only [ϕ, hx, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero,
+      Real.one_rpow, mul_one] at heq
+    rw [show (1 + (3 : ℝ)) = (2 : ℝ) ^ (2 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)] at heq
+    norm_num at heq
+  exact ⟨hne0, hnc, hsol, fun t ↦ ⟨hE t, hF t, hdF t, hdom t,
+    hasDerivAt_minkowskiEnergy hsol (hE t) (hF t) (hdF t) (hdom t),
+    minkowskiEnergy_eq_zero hsol (fun s _ ↦ hE s) (fun s _ ↦ hF s) (fun s _ ↦ hdF s)
+      (fun s _ ↦ hdom s)⟩,
+    fun t₁ t₂ ↦ minkowskiEnergy_eq hsol (fun s _ ↦ hE s) (fun s _ ↦ hF s) (fun s _ ↦ hdF s)
+      (fun s _ ↦ hdom s)⟩
 
 /-- Pointwise indefiniteness of the focusing energy density for every `p ≥ 3`. -/
 theorem exists_minkowskiEnergyDensity_neg {p : ℕ} (_hp : 3 ≤ p) :

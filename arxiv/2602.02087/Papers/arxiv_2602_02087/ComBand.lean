@@ -52,7 +52,7 @@ standard Lean axioms.
 - `appendix.tex:892–940`:
   `lazyComBand_externalRegret_le_of_card_le`, `lazyComBand_externalRegret_le`,
   `lazyComBand_externalRegret_le_of_two_le`.
-- `appendix.tex:945–984` (`\label{thm: swap_lazy_comband}` & Remark) & `6-Applications.tex:20–23`:
+- `appendix.tex:945–984` (Theorem G.5 & Remark) & `6-Applications.tex:20–23`:
   `swapComBand_combSwapRegret_le_explicit_of_card_le`,
   `swapComBand_combSwapRegret_le_explicit_gPaper_of_card_le`,
   `swapComBand_combSwapRegret_le_of_card_le`, `swapComBand_noSwapRegret`,
@@ -62,7 +62,8 @@ standard Lean axioms.
 ## Formalization Notes
 
 None in this module (note `appendix.tex:916` uses $|\mathcal{A}| \le d^m$, which requires either
-nonzero binary actions or $m \ge 2, d \ge 2$ when $0 \in \mathcal{A}$, and the barycentric
+nonzero binary actions or $m \ge 2, d \ge 2$ when $0 \in \mathcal{A}$ as witnessed by
+`exists_isCombActionSet_one_card_gt_pow` in `ComBCPCounterexample.lean`, and the barycentric
 spanner specialization uses the conditional $1 / (4 d^3)$ eigenvalue hypothesis established in
 `SpectralVariance.lean`).
 -/
@@ -73,7 +74,7 @@ open scoped BigOperators ENNReal Matrix
 
 namespace Papers.arxiv_2602_02087
 
-/-! ### 1. Online Mirror Descent on $\Delta(\mathcal{A})$ (Lemma F.3) -/
+/-! ### 1. Online Mirror Descent on $\Delta(\mathcal{A})$ (Lemma G.3) -/
 
 private theorem real_exp_le_one_add_add_sq {x : ℝ} (hx : |x| ≤ 1) :
     Real.exp x ≤ 1 + x + x ^ 2 := by
@@ -282,7 +283,7 @@ theorem lazyComBandTildePMF_omd_pointwise {d H : ℕ} {A : Finset (Fin d → ℝ
   rw [← omdL1_eq hA η X, ← omdL2_eq hA η X]
   linarith
 
-/-- Lemma F.3 (`lem: omd_comband`): expected Online Mirror Descent inequality on aggregated
+/-- Lemma G.3 (`lem: omd_comband`): expected Online Mirror Descent inequality on aggregated
 reward estimates $\widetilde{X}_{k,l,h}$ under `multiScaleMasterLearner`. -/
 theorem lazyComBand_omd_expectation {d T K H : ℕ} {A : Finset (Fin d → ℝ)}
     (hA : A.Nonempty) (hK : 1 ≤ K) (hH : 1 ≤ H)
@@ -322,10 +323,10 @@ theorem lazyComBand_omd_expectation {d T K H : ℕ} {A : Finset (Fin d → ℝ)}
           ← Finset.sum_mul, PMF.sum_toReal_eq_one, one_mul]
         dsimp only [master]
 
-/-! ### 2. `Lazy-ComBand` External Regret (Theorem F.4) -/
+/-! ### 2. `Lazy-ComBand` External Regret (Theorem G.4) -/
 
 /-- General per-interval external-regret guarantee for `Lazy-ComBand` when $|\mathcal{A}| \le
-d^m$ (Theorem F.4, `thm:comband_no_regret_`). -/
+d^m$ (Theorem G.4, `thm:comband_no_regret_`). -/
 theorem lazyComBand_externalRegret_le_of_card_le {d m T K H : ℕ}
     {A : Finset (Fin d → ℝ)} (hA : IsCombActionSet m A) (hd : 2 ≤ d) (hK : 1 ≤ K) (hH : 1 ≤ H)
     {scaleAlg : (k : Fin K) → (l : ℕ) → LazyIntervalPolicy A H}
@@ -620,7 +621,7 @@ theorem lazyComBand_externalRegret_le_of_card_le {d m T K H : ℕ}
     _ = (H : ℝ) ^ k.1 * (H : ℝ) ^ ((2 : ℝ) / 3) *
           ((m : ℝ) * (d : ℝ) + (m : ℝ) ^ 2 * Real.log (d : ℝ) / lamMin + 2) := by ring
 
-/-- Theorem F.4 (`thm:comband_no_regret_`) for `Lazy-ComBand` over nonzero binary actions:
+/-- Theorem G.4 (`thm:comband_no_regret_`) for `Lazy-ComBand` over nonzero binary actions:
 external regret of `Lazy-ComBand_{k,l}` is at most $H^k H^{2/3} (m d + m^2 \log d /
 \lambda_{\min} + 2)$. -/
 theorem lazyComBand_externalRegret_le {d m T K H : ℕ}
@@ -639,7 +640,7 @@ theorem lazyComBand_externalRegret_le {d m T K H : ℕ}
       rw [swapComBandScaleAlg_apply]
       exact mul_le_toReal_lazyComBandPolicy _ _ _ _ _ h' prev M) hR
 
-/-- Theorem F.4 (`thm:comband_no_regret_`) when $2 \le m$ and $2 \le d$ (allowing $0 \in A$). -/
+/-- Theorem G.4 (`thm:comband_no_regret_`) when $2 \le m$ and $2 \le d$ (allowing $0 \in A$). -/
 theorem lazyComBand_externalRegret_le_of_two_le {d m T K H : ℕ}
     {A : Finset (Fin d → ℝ)} (hA : IsCombActionSet m A) (hd : 2 ≤ d) (hm : 2 ≤ m)
     (hK : 1 ≤ K) (hH : 1 ≤ H) {μ : PMF A} (hμ : IsSpanningExplorationDist A μ)
@@ -656,7 +657,7 @@ theorem lazyComBand_externalRegret_le_of_two_le {d m T K H : ℕ}
       rw [swapComBandScaleAlg_apply]
       exact mul_le_toReal_lazyComBandPolicy _ _ _ _ _ h' prev M) hR
 
-/-! ### 3. `Swap-ComBand` Swap Regret, Spanner Bound, and Anytime Corollary (Theorem F.5) -/
+/-! ### 3. `Swap-ComBand` Swap Regret, Spanner Bound, and Anytime Corollary (Theorem G.5) -/
 
 private theorem log_three_gt_one' : 1 < Real.log 3 :=
   (Real.lt_log_iff_exp_lt (by norm_num)).mpr (by linarith [Real.exp_one_lt_d9])
@@ -1050,7 +1051,7 @@ theorem swapComBand_gPaper_combSwapRegret_le_of_card_le {d m T : ℕ}
         (minNonzeroEigenvalue_coOccurrenceMatrix_pos hμ)).trans
         (swapComBand_g_le_gPaper (hA.one_le_of_spanning hμ) _)))
 
-/-- Theorem F.5 (`thm: swap_lazy_comband`): `Swap-ComBand` achieves $O(T \log(d \log T) / \log T)$
+/-- Theorem G.5 (`thm: swap_lazy_comband`): `Swap-ComBand` achieves $O(T \log(d \log T) / \log T)$
 swap regret for nonzero binary combinatorial action sets. -/
 theorem swapComBand_noSwapRegret {d m : ℕ} {A : Finset (Fin d → ℝ)}
     (hA : IsCombActionSet m A) (hd : 2 ≤ d) (hnonzero : ∀ M ∈ A, M ≠ 0)
@@ -1073,7 +1074,7 @@ theorem swapComBand_noSwapRegret {d m : ℕ} {A : Finset (Fin d → ℝ)}
   exact swapComBand_combSwapRegret_le_of_card_le hA hd hT
     (card_le_pow_of_isCombActionSet_nonzero hA hm1 hnonzero) hμ hR
 
-/-- Theorem F.5 (`thm: swap_lazy_comband`) when $2 \le m$ and $2 \le d$ (allowing $0 \in A$). -/
+/-- Theorem G.5 (`thm: swap_lazy_comband`) when $2 \le m$ and $2 \le d$ (allowing $0 \in A$). -/
 theorem swapComBand_noSwapRegret_of_two_le {d m : ℕ} {A : Finset (Fin d → ℝ)}
     (hA : IsCombActionSet m A) (hd : 2 ≤ d) (hm : 2 ≤ m)
     {μ : PMF A} (hμ : IsSpanningExplorationDist A μ) :

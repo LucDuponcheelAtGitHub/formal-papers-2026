@@ -1,0 +1,40 @@
+✔ [4267/4289] Built PaperLib.Combinatorics.GirthRamseyTheory.RamseyArrows (4.3s)
+✔ [4269/4289] Built PaperLib.Meta.Megatheorem (2.4s)
+✔ [4271/4289] Built PaperLib.Combinatorics.Ramsey.DiagonalBounds (14s)
+✔ [4273/4289] Built PaperLib.Combinatorics.Ramsey.ExactBoundsPillars (3.0s)
+✔ [4275/4289] Built PaperLib.Combinatorics.Ramsey.ExactValues (4.0s)
+✔ [4277/4289] Built PaperLib.Combinatorics.ExtremalGraphTheory.RamseyAlteration (15s)
+✔ [4279/4289] Built Papers.arxiv_2603_10851.Basic (4.8s)
+✔ [4281/4289] Built Papers.arxiv_2603_10851.MainCriterion (3.4s)
+✖ [4283/4289] Building Papers.arxiv_2603_10851.ElevenColorBound (2.9s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2603_10851/ElevenColorBound.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2603_10851/ElevenColorBound.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2603_10851/ElevenColorBound.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2603_10851/ElevenColorBound.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2603_10851/ElevenColorBound.setup.json --json
+error: Papers/arxiv_2603_10851/ElevenColorBound.lean:206:46: Unknown identifier `multicolorCliqueRamsey_four_three_le`
+error: Papers/arxiv_2603_10851/ElevenColorBound.lean:207:8: Expected type must not contain metavariables
+  1 + (4 + 1) * ?m.11 - 4 ≤ 307
+error: Papers/arxiv_2603_10851/ElevenColorBound.lean:264:8: Unknown identifier `multicolorCliqueRamsey_three_three_four_le`
+error: Papers/arxiv_2603_10851/ElevenColorBound.lean:271:50: Unknown identifier `multicolorCliqueRamsey_four_three_le`
+error: Papers/arxiv_2603_10851/ElevenColorBound.lean:272:8: Expected type must not contain metavariables
+  Even ?m.16
+error: Papers/arxiv_2603_10851/ElevenColorBound.lean:272:20: Expected type must not contain metavariables
+  Even ((2 + 1) * 30 + ?m.16 - 2)
+error: Papers/arxiv_2603_10851/ElevenColorBound.lean:272:39: Expected type must not contain metavariables
+  (2 + 1) * 30 + ?m.16 - 2 - 1 ≤ 149
+✔ [4285/4289] Built PaperLib.Combinatorics.Ramsey.TriangleSixBound (47s)
+✖ [4287/4289] Building Papers.arxiv_2603_10851.SmallApplications (3.0s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2603_10851/SmallApplications.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2603_10851/SmallApplications.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2603_10851/SmallApplications.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2603_10851/SmallApplications.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2603_10851/SmallApplications.setup.json --json
+error: Papers/arxiv_2603_10851/SmallApplications.lean:116:8: Unknown identifier `cliqueRamsey_four_five_le`
+error: Papers/arxiv_2603_10851/SmallApplications.lean:143:17: Unknown identifier `multicolorCliqueRamsey_three_three_four_le`
+error: Papers/arxiv_2603_10851/SmallApplications.lean:177:17: Unknown identifier `multicolorCliqueRamsey_three_three_four_le`
+error: Papers/arxiv_2603_10851/SmallApplications.lean:215:18: Unknown identifier `multicolorCliqueRamsey_three_three_four_le`
+error: Papers/arxiv_2603_10851/SmallApplications.lean:202:56: unsolved goals
+k : Fin 3 → ℕ := fun x ↦ 4
+hk : ∀ (i : Fin 3), 2 ≤ k i
+hconst : ramseySumBound k = 3 * multicolorCliqueRamsey ![3, 4, 4] - 1
+h344_le : multicolorCliqueRamsey ![3, 4, 4] ≤ 77
+⊢ (multicolorCliqueRamsey fun x ↦ 4) ≤ 229
+error: Papers/arxiv_2603_10851/SmallApplications.lean:282:20: Unknown identifier `multicolorCliqueRamsey_three_three_four_le`
+error: Papers/arxiv_2603_10851/SmallApplications.lean:335:20: Unknown identifier `multicolorCliqueRamsey_three_three_four_le`
+Some required targets logged failures:
+- Papers.arxiv_2603_10851.ElevenColorBound
+- Papers.arxiv_2603_10851.SmallApplications
+error: build failed

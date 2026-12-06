@@ -1,0 +1,98 @@
+✖ [7306/7307] Building Papers.arxiv_2604_27951.SymmetricBarWitness (8.6s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2604_27951/SymmetricBarWitness.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2604_27951/SymmetricBarWitness.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2604_27951/SymmetricBarWitness.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2604_27951/SymmetricBarWitness.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2604_27951/SymmetricBarWitness.setup.json --json
+error: Papers/arxiv_2604_27951/SymmetricBarWitness.lean:188:2: linarith failed to find a contradiction
+case h1
+u v : ℝ
+hv : 0 < v
+hr : rad u v ≠ 0
+hs : sFun u v ≠ 0
+hsq : sFun u v ^ 2 = rad u v + v
+hq :
+  HasDerivAt (fun t ↦ sFun t v / rad t v)
+    ((u / (2 * rad u v * sFun u v) * rad u v - sFun u v * (u / rad u v)) / rad u v ^ 2) u
+he : HasDerivAt (fun t ↦ rexp (-rad t v - v)) (rexp (-rad u v - v) * -(u / rad u v)) u
+hmul :
+  HasDerivAt (fun t ↦ piFun t v)
+    ((√π)⁻¹ * ((u / (2 * rad u v * sFun u v) * rad u v - sFun u v * (u / rad u v)) / rad u v ^ 2) *
+        rexp (-rad u v - v) +
+      (√π)⁻¹ * (sFun u v / rad u v) * (rexp (-rad u v - v) * -(u / rad u v)))
+    u
+a✝ :
+  u * (rad u v - 2 * sFun u v ^ 2 + -(2 * rad u v * sFun u v ^ 2)) <
+    -(u * (rad u v + 2 * v + 2 * rad u v * (rad u v + v)))
+⊢ False
+failed
+error: Papers/arxiv_2604_27951/SymmetricBarWitness.lean:255:2: linarith failed to find a contradiction
+case h1
+u v : ℝ
+hv : 0 < v
+hr : rad u v ≠ 0
+hs : sFun u v ≠ 0
+hr_sq : rad u v ^ 2 = u ^ 2 + v ^ 2
+hs_sq : sFun u v ^ 2 = rad u v + v
+hden : HasDerivAt (fun t ↦ rad t v * sFun t v) (u / rad u v * sFun u v + rad u v * (u / (2 * rad u v * sFun u v))) u
+hq :
+  HasDerivAt (fun t ↦ t / (rad t v * sFun t v))
+    ((1 * (rad u v * sFun u v) - u * (u / rad u v * sFun u v + rad u v * (u / (2 * rad u v * sFun u v)))) /
+      (rad u v * sFun u v) ^ 2)
+    u
+he : HasDerivAt (fun t ↦ rexp (-rad t v - v)) (rexp (-rad u v - v) * -(u / rad u v)) u
+hmul :
+  HasDerivAt (fun t ↦ hFun t v)
+    ((√π)⁻¹ *
+          ((1 * (rad u v * sFun u v) - u * (u / rad u v * sFun u v + rad u v * (u / (2 * rad u v * sFun u v)))) /
+            (rad u v * sFun u v) ^ 2) *
+        rexp (-rad u v - v) +
+      (√π)⁻¹ * (u / (rad u v * sFun u v)) * (rexp (-rad u v - v) * -(u / rad u v)))
+    u
+hsub : u ^ 2 = rad u v ^ 2 - v ^ 2
+hmul_s : sFun u v ^ 4 = (rad u v + v) ^ 2
+a✝ :
+  rad u v ^ 2 * sFun u v ^ 2 * 2 - u ^ 2 * (sFun u v ^ 2 * 2 + rad u v) + -(rad u v * sFun u v ^ 2 * u ^ 2 * 2) <
+    -(sFun u v ^ 4 * (rad u v - 2 * v - rad u v * 2 * (rad u v + v) + rad u v ^ 2 * 2 ^ 2))
+⊢ False
+failed
+error: Papers/arxiv_2604_27951/SymmetricBarWitness.lean:406:17: don't know how to synthesize implicit argument `u`
+  @abs_piV_le_strip ε ?m.170 v hε hv
+context:
+ε u v : ℝ
+hε : 0 < ε
+hv : ε ≤ v
+⊢ ℝ
+error: Papers/arxiv_2604_27951/SymmetricBarWitness.lean:406:11: failed to infer `have` declaration type
+error: Papers/arxiv_2604_27951/SymmetricBarWitness.lean:405:13: unsolved goals
+ε u v : ℝ
+hε : 0 < ε
+hv : ε ≤ v
+⊢ |piV u v| + 2 * |piFun u v| ≤
+    ((√π)⁻¹ * (√2 * (3 / ε + 4) / (2 * √ε)) + 2 * ((√π)⁻¹ * √(2 / ε))) * (rexp (-|u|) * rexp (-v))
+error: Papers/arxiv_2604_27951/SymmetricBarWitness.lean:884:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2604_27951/SymmetricBarWitness.lean:918:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2604_27951/SymmetricBarWitness.lean:1095:15: typeclass instance problem is stuck
+  Zero ?m.2761
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `Zero` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+error: Papers/arxiv_2604_27951/SymmetricBarWitness.lean:1253:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+error: Papers/arxiv_2604_27951/SymmetricBarWitness.lean:1266:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+error: Papers/arxiv_2604_27951/SymmetricBarWitness.lean:1111:10: This simp argument is unused:
+  not_not
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Some required targets logged failures:
+- Papers.arxiv_2604_27951.SymmetricBarWitness
+error: build failed

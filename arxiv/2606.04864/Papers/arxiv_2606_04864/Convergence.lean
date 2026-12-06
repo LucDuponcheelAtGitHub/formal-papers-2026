@@ -10,14 +10,14 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.Order.Star.Real
-public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 public import Papers.arxiv_2606_04864.CoarseSpace
 public import Papers.arxiv_2606_04864.TwoLevelConvergence
-public import Papers.arxiv_2606_04864.VariationalModel
 
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Matrix.Order
 import PaperLib.Analysis.Matrix.Loewner.Basic
+import Papers.arxiv_2606_04864.VariationalModel
 import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 import TauCeti.Analysis.Matrix.Sqrt
 
@@ -43,8 +43,8 @@ matrices* (`arXiv:2606.04864`):
    subdomain is connected and `m_i ≥ 1`.
 4. **End-to-end non-vacuity witnesses**: `2 × 2` SPD two-level convergence witness and an
    explicit high-contrast 4-cell Darcy conductance network partitioned into two connected 2-node
-   subdomains satisfying all hypotheses of `\label{thm:convergence}` and `\label{thm:condition}`
-   jointly.
+   subdomains satisfying all hypotheses of Theorem 4 (`main-text.tex:596–608`) and Theorem 1
+   (`main-text.tex:459–468`) jointly.
 
 ## Main declarations
 
@@ -68,8 +68,7 @@ matrices* (`arXiv:2606.04864`):
 
 ## Source correspondence
 
-- `main-text.tex`, Section 4,
-  `\label{thm:convergence}` (lines 596–654): `coarseMinExcludedEigenvalue`,
+- `main-text.tex`, Section 4, Theorem 4 (`main-text.tex:596–654`): `coarseMinExcludedEigenvalue`,
   `twoLevel_multiscale_convergence`, `twoLevel_multiscale_convergence_minEigenvalue`,
   `twoLevel_multiscale_convergence_dampedJacobi`, `localEigenvalue_pos_of_connected`,
   `coarseMinExcludedEigenvalue_pos_of_connected`,
@@ -78,11 +77,12 @@ matrices* (`arXiv:2606.04864`):
 ## Formalization Notes
 
 - Inherits the repaired sign hypotheses (`hoff` and `hrow`) of Lemma 3
-  (`main-text.tex`, lines 540–593), as documented in
-  `README.md#formalization-notes`.
+  (`main-text.tex:540–593`) and includes the active-subdomain guard `hact`
+  (`∃ i₀, m i₀ < (Ω i₀).card`, `0 < μ_c`) for well-definedness of `μ_c` and `C / μ_c`, as
+  documented in `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Matrix.Norms.L2Operator InnerProductSpace RealInnerProductSpace MatrixOrder
 
@@ -146,7 +146,7 @@ noncomputable def scaledMaxEigenvalue {A S : Matrix I I ℝ} (hA : A.PosDef) (hS
 /-- Definitional expansion of `scaledMaxEigenvalue`. -/
 theorem scaledMaxEigenvalue_def {A S : Matrix I I ℝ} (hA : A.PosDef) (hS : S.PosDef) :
     scaledMaxEigenvalue hA hS =
-      (posDef_inv_sqrt_mul_mul_inv_sqrt hA hS).isHermitian.isSymm.maxEigenvalue := rfl
+      (posDef_inv_sqrt_mul_mul_inv_sqrt hA hS).isHermitian.isSymm.maxEigenvalue := by rfl
 
 /-- Strict positivity of `scaledMaxEigenvalue` on `[Nonempty I]`. -/
 theorem scaledMaxEigenvalue_pos [Nonempty I] {A S : Matrix I I ℝ} (hA : A.PosDef) (hS : S.PosDef) :
@@ -159,13 +159,14 @@ noncomputable def dampedJacobiSmoother {A S : Matrix I I ℝ} (hA : A.PosDef) (h
 
 /-- Definitional expansion of `dampedJacobiSmoother`. -/
 theorem dampedJacobiSmoother_def {A S : Matrix I I ℝ} (hA : A.PosDef) (hS : S.PosDef) (ω : ℝ) :
-    dampedJacobiSmoother hA hS ω = (ω / scaledMaxEigenvalue hA hS) • S⁻¹ := rfl
+    dampedJacobiSmoother hA hS ω = (ω / scaledMaxEigenvalue hA hS) • S⁻¹ := by rfl
 
 /-- Symmetry of `dampedJacobiSmoother hA hS ω`. -/
 theorem isSymm_dampedJacobiSmoother {A S : Matrix I I ℝ} (hA : A.PosDef) (hS : S.PosDef)
-    (ω : ℝ) : (dampedJacobiSmoother hA hS ω).IsSymm :=
-  (by rw [Matrix.IsSymm, Matrix.transpose_nonsing_inv, hS.isHermitian.isSymm.eq] : S⁻¹.IsSymm).smul
-    _
+    (ω : ℝ) : (dampedJacobiSmoother hA hS ω).IsSymm := by
+  have hSinv : S⁻¹.IsSymm := by
+    rw [Matrix.IsSymm, Matrix.transpose_nonsing_inv, hS.isHermitian.isSymm.eq]
+  exact hSinv.smul _
 
 private lemma sqrt_mul_symmetrizedSmoother_dampedJacobi {A S : Matrix I I ℝ}
     (hA : A.PosDef) (hS : S.PosDef) (ω : ℝ) :
@@ -190,41 +191,47 @@ private lemma sqrt_mul_symmetrizedSmoother_dampedJacobi {A S : Matrix I I ℝ}
       _ = _ := by rw [sqrt_mul_inv_eq_inv_sqrt hS, hSinv_Sqrt]
   rw [Matrix.mul_sub, Matrix.sub_mul, hlin1, hlin2]
 
-/-- For `ω ∈ (0, 2)` on `[Nonempty I]`, `symmetrizedSmoother A (dampedJacobiSmoother hA hS ω)` is
+/-- For `ω ∈ (0, 2)`, `symmetrizedSmoother A (dampedJacobiSmoother hA hS ω)` is
 symmetric positive definite. -/
-theorem posDef_symmetrizedSmoother_dampedJacobi [Nonempty I] {A S : Matrix I I ℝ}
+theorem posDef_symmetrizedSmoother_dampedJacobi {A S : Matrix I I ℝ}
     (hA : A.PosDef) (hS : S.PosDef) {ω : ℝ} (hω0 : 0 < ω) (hω2 : ω < 2) :
     (symmetrizedSmoother A (dampedJacobiSmoother hA hS ω)).PosDef := by
-  let Λ := scaledMaxEigenvalue hA hS
-  have hΛ_pos : 0 < Λ := scaledMaxEigenvalue_pos hA hS
-  let α := ω / Λ
-  let M := (CFC.sqrt S)⁻¹ * A * (CFC.sqrt S)⁻¹
-  have hM : M.PosDef := posDef_inv_sqrt_mul_mul_inv_sqrt hA hS
-  have hrhs_pd : ((2 * α) • (1 : Matrix I I ℝ) - (α ^ 2) • M).PosDef := by
+  by_cases hI : Nonempty I
+  · let Λ := scaledMaxEigenvalue hA hS
+    have hΛ_pos : 0 < Λ := scaledMaxEigenvalue_pos hA hS
+    let α := ω / Λ
+    let M := (CFC.sqrt S)⁻¹ * A * (CFC.sqrt S)⁻¹
+    have hM : M.PosDef := posDef_inv_sqrt_mul_mul_inv_sqrt hA hS
+    have hrhs_pd : ((2 * α) • (1 : Matrix I I ℝ) - (α ^ 2) • M).PosDef := by
+      refine Matrix.PosDef.of_dotProduct_mulVec_pos
+        (Matrix.isHermitian_iff_isSymm.mpr
+          ((Matrix.isSymm_one.smul (2 * α)).sub (hM.isHermitian.isSymm.smul (α ^ 2)))) fun x hx ↦ ?_
+      rw [star_trivial, Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec,
+        Matrix.smul_mulVec, dotProduct_sub, dotProduct_smul, dotProduct_smul, smul_eq_mul,
+        smul_eq_mul]
+      have hx_pos : 0 < x ⬝ᵥ x := by
+        simpa only [star_trivial] using (Matrix.dotProduct_self_star_pos_iff (v := x)).mpr hx
+      have hM_le : x ⬝ᵥ (M *ᵥ x) ≤ Λ * (x ⬝ᵥ x) :=
+        hM.isHermitian.isSymm.dotProduct_mulVec_le_maxEigenvalue_mul x
+      have hα2_le : α ^ 2 * (x ⬝ᵥ (M *ᵥ x)) ≤ (α ^ 2 * Λ) * (x ⬝ᵥ x) :=
+        (mul_le_mul_of_nonneg_left hM_le (sq_nonneg α)).trans_eq (by ring)
+      have hcoef_pos : 0 < 2 * α - α ^ 2 * Λ := by
+        rw [show 2 * α - α ^ 2 * Λ = α * (2 - α * Λ) by ring, div_mul_cancel₀ ω hΛ_pos.ne']
+        exact mul_pos (div_pos hω0 hΛ_pos) (sub_pos.mpr hω2)
+      linarith [mul_pos hcoef_pos hx_pos]
+    have hstar : star (CFC.sqrt S) = CFC.sqrt S := by
+      have hsymS : (CFC.sqrt S).IsSymm := by
+        rw [Matrix.IsSymm, ← Matrix.conjTranspose_eq_transpose_of_trivial]
+        exact (Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg S)).isHermitian.eq
+      rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial, hsymS.eq]
+    rw [← sqrt_mul_symmetrizedSmoother_dampedJacobi hA hS ω] at hrhs_pd
+    nth_rewrite 1 [← hstar] at hrhs_pd
+    exact (Matrix.IsUnit.posDef_star_left_conjugate_iff (isUnit_sqrt_of_posDef hS)).mp hrhs_pd
+  · have : IsEmpty I := not_nonempty_iff.mp hI
     refine Matrix.PosDef.of_dotProduct_mulVec_pos
       (Matrix.isHermitian_iff_isSymm.mpr
-        ((Matrix.isSymm_one.smul (2 * α)).sub (hM.isHermitian.isSymm.smul (α ^ 2)))) fun x hx ↦ ?_
-    rw [star_trivial, Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec,
-      Matrix.smul_mulVec, dotProduct_sub, dotProduct_smul, dotProduct_smul, smul_eq_mul,
-      smul_eq_mul]
-    have hx_pos : 0 < x ⬝ᵥ x := by
-      simpa only [star_trivial] using (Matrix.dotProduct_self_star_pos_iff (v := x)).mpr hx
-    have hM_le : x ⬝ᵥ (M *ᵥ x) ≤ Λ * (x ⬝ᵥ x) :=
-      hM.isHermitian.isSymm.dotProduct_mulVec_le_maxEigenvalue_mul x
-    have hα2_le : α ^ 2 * (x ⬝ᵥ (M *ᵥ x)) ≤ (α ^ 2 * Λ) * (x ⬝ᵥ x) :=
-      (mul_le_mul_of_nonneg_left hM_le (sq_nonneg α)).trans_eq (by ring)
-    have hcoef_pos : 0 < 2 * α - α ^ 2 * Λ := by
-      rw [show 2 * α - α ^ 2 * Λ = α * (2 - α * Λ) by ring, div_mul_cancel₀ ω hΛ_pos.ne']
-      exact mul_pos (div_pos hω0 hΛ_pos) (sub_pos.mpr hω2)
-    linarith [mul_pos hcoef_pos hx_pos]
-  have hstar : star (CFC.sqrt S) = CFC.sqrt S := by
-    have hsymS : (CFC.sqrt S).IsSymm := by
-      rw [Matrix.IsSymm, ← Matrix.conjTranspose_eq_transpose_of_trivial]
-      exact (Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg S)).isHermitian.eq
-    rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial, hsymS.eq]
-  rw [← sqrt_mul_symmetrizedSmoother_dampedJacobi hA hS ω] at hrhs_pd
-  nth_rewrite 1 [← hstar] at hrhs_pd
-  exact (Matrix.IsUnit.posDef_star_left_conjugate_iff (isUnit_sqrt_of_posDef hS)).mp hrhs_pd
+        (isSymm_symmetrizedSmoother hA.isHermitian.isSymm _)) fun x hx ↦ ?_
+    exact absurd (Subsingleton.elim x 0) hx
 
 /-- Sharp smoother comparison bound `smootherSpectralConst A S (dampedJacobiSmoother hA hS 1) ≤ Λ`.
 -/
@@ -321,7 +328,7 @@ theorem coarseMinExcludedEigenvalue_def {A : Matrix I I ℝ} (hA : A.IsSymm)
     (Ω : ι → Finset I) (m : ι → ℕ) :
     coarseMinExcludedEigenvalue hA Ω m =
       sInf {lam : ℝ | ∃ (i : ι) (hi : m i < (Ω i).card),
-        lam = localEigenvalue hA (Ω i) ⟨m i, hi⟩} := rfl
+        lam = localEigenvalue hA (Ω i) ⟨m i, hi⟩} := by rfl
 
 private lemma finite_excludedEigenvalues [Finite ι] {A : Matrix I I ℝ} (hA : A.IsSymm)
     (Ω : ι → Finset I) (m : ι → ℕ) :
@@ -431,7 +438,7 @@ theorem one_sub_coarseProjector_multiscale_ne_zero
           intro hmk; exact absurd (congrArg Fin.val hmk) (Nat.ne_of_lt k.2)
         · intro i' _ hi'i
           rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-            subdomainRestriction_mulVec_transpose_of_disjoint (hpart.1 i' i hi'i)]; simp
+            subdomainRestriction_mulVec_transpose_of_disjoint (hpart.disjoint hi'i)]; simp
         · intro hmem; exact absurd (Finset.mem_univ i) hmem
       · refine Finset.sum_eq_zero fun i' _ ↦ ?_
         by_cases hi'i₀ : i' = i₀
@@ -439,9 +446,9 @@ theorem one_sub_coarseProjector_multiscale_ne_zero
           rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
             subdomainRestriction_mulVec_transpose_self, Matrix.dotProduct_mulVec,
             ← Matrix.vecMul_transpose, Matrix.transpose_transpose, Matrix.vecMul_vecMul,
-            subdomainRestriction_mul_transpose_of_disjoint (hpart.1 i i' hii₀)]; simp
+            subdomainRestriction_mul_transpose_of_disjoint (hpart.disjoint hii₀)]; simp
         · rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-            subdomainRestriction_mulVec_transpose_of_disjoint (hpart.1 i' i₀ hi'i₀)]; simp
+            subdomainRestriction_mulVec_transpose_of_disjoint (hpart.disjoint hi'i₀)]; simp
     · simp
   intro hproj_zero
   have hfix : coarseProjector A W *ᵥ v₀ = v₀ := by
@@ -525,7 +532,7 @@ theorem twoLevel_multiscale_convergence_minEigenvalue
 /-- Closed-form two-level algebraic multiscale convergence bound using the canonical damped
 `S`-Jacobi smoother `R = dampedJacobiSmoother hA hS 1`, where `C ≤ Λ = λ_max(S^{-1/2} A S^{-1/2})`
 gives `‖E_TG‖_A^2 ≤ 1 - μ_c / Λ` and `κ(P_TL^{-1} A) ≤ Λ / μ_c`. -/
-theorem twoLevel_multiscale_convergence_dampedJacobi [Nonempty I]
+theorem twoLevel_multiscale_convergence_dampedJacobi
     {A : Matrix I I ℝ} (hA : A.PosDef) (hoff : ∀ j k : I, j ≠ k → A j k ≤ 0)
     (hrow : ∀ j : I, 0 ≤ ∑ k : I, A j k) {Ω : ι → Finset I} (hpart : IsSubdomainPartition Ω)
     (hs : ∀ i, (localWeightMatrix A (Ω i)).PosDef) (m : ι → ℕ)
@@ -541,6 +548,10 @@ theorem twoLevel_multiscale_convergence_dampedJacobi [Nonempty I]
       energyOpNorm A (twoLevelErrorOp A R W) ^ 2 ≤ 1 - μ_c / Λ ∧
       precondCondNumber hA (posDef_twoLevelPrecond hA hR W) ≤ Λ / μ_c := by
   intro hS R hR W Λ
+  have : Nonempty I := by
+    obtain ⟨i₀, hi₀⟩ := hact
+    obtain ⟨u, _⟩ := Finset.card_pos.mp (Nat.zero_lt_of_lt hi₀)
+    exact ⟨u⟩
   obtain ⟨hμC, herrC, hcondC⟩ :=
     twoLevel_multiscale_convergence hA hoff hrow hpart hs hR m hact hμ_pos hμ
   have hC_le_Λ : smootherSpectralConst A (globalWeightMatrix A Ω) R hA hS hR ≤ Λ :=
@@ -568,7 +579,7 @@ def SubdomainConductanceAdj (A : Matrix I I ℝ) (s : Finset I) (u v : s) : Prop
 
 /-- Definitional unfolding of `SubdomainConductanceAdj`. -/
 theorem subdomainConductanceAdj_def (A : Matrix I I ℝ) (s : Finset I) (u v : s) :
-    SubdomainConductanceAdj A s u v ↔ u ≠ v ∧ A u v < 0 := Iff.rfl
+    SubdomainConductanceAdj A s u v ↔ u ≠ v ∧ A u v < 0 := by exact Iff.rfl
 
 /-- Reflexive-transitive connectivity along positive-conductance edges inside subdomain `s`. -/
 def SubdomainConductanceConnected (A : Matrix I I ℝ) (s : Finset I) (u v : s) : Prop :=
@@ -577,7 +588,7 @@ def SubdomainConductanceConnected (A : Matrix I I ℝ) (s : Finset I) (u v : s) 
 /-- Definitional unfolding of `SubdomainConductanceConnected`. -/
 theorem subdomainConductanceConnected_def (A : Matrix I I ℝ) (s : Finset I) (u v : s) :
     SubdomainConductanceConnected A s u v ↔
-      Relation.ReflTransGen (SubdomainConductanceAdj A s) u v := Iff.rfl
+      Relation.ReflTransGen (SubdomainConductanceAdj A s) u v := by exact Iff.rfl
 
 section ConnectedSpectrumTheorems
 
@@ -645,12 +656,12 @@ theorem localEigenvalue_pos_of_connected {A : Matrix I I ℝ} (hA : A.IsSymm)
   obtain ⟨u₀_val, hu₀⟩ := Finset.card_pos.mp hk0_lt
   let u₀ : s := ⟨u₀_val, hu₀⟩
   have hker_k : localNeumannMatrix A s *ᵥ localEigenvector hA s k = 0 := by
-    have hp := Matrix.isPencilEigenpair_iff.mp
+    have hp := PaperLib.Matrix.isPencilEigenpair_iff.mp
       (isPencilEigenpair_localEigenvector hA hs k)
     rw [← hzero, zero_smul] at hp
     exact hp.2
   have hker_k₀ : localNeumannMatrix A s *ᵥ localEigenvector hA s k₀ = 0 := by
-    have hp := Matrix.isPencilEigenpair_iff.mp
+    have hp := PaperLib.Matrix.isPencilEigenpair_iff.mp
       (isPencilEigenpair_localEigenvector hA hs k₀)
     rw [hlam₀_zero, zero_smul] at hp
     exact hp.2
@@ -663,11 +674,11 @@ theorem localEigenvalue_pos_of_connected {A : Matrix I I ℝ} (hA : A.IsSymm)
   have h1_ne : (1 : s → ℝ) ≠ 0 := fun h1 ↦ by
     have := congrFun h1 u₀; simp at this
   have hc_ne : c ≠ 0 := fun hc0 ↦ by
-    have hp := Matrix.isPencilEigenpair_iff.mp
+    have hp := PaperLib.Matrix.isPencilEigenpair_iff.mp
       (isPencilEigenpair_localEigenvector hA hs k)
     apply hp.1; rw [hvec_k, hc0, zero_smul]
   have hc₀_ne : c₀ ≠ 0 := fun hc0 ↦ by
-    have hp := Matrix.isPencilEigenpair_iff.mp
+    have hp := PaperLib.Matrix.isPencilEigenpair_iff.mp
       (isPencilEigenpair_localEigenvector hA hs k₀)
     apply hp.1; rw [hvec_k₀, hc0, zero_smul]
   have horth := localEigenvector_orthonormal hA hs k₀ k
@@ -728,6 +739,7 @@ private def darcyFourCellPartition : Fin 2 → Finset (Fin 4)
 
 private lemma isSubdomainPartition_darcyFourCell :
     IsSubdomainPartition darcyFourCellPartition := by
+  rw [isSubdomainPartition_iff]
   refine ⟨fun i j hij ↦ ?_, fun u ↦ ?_⟩
   · fin_cases i <;> fin_cases j <;> simp_all [darcyFourCellPartition]
   · fin_cases u <;> [exact ⟨0, by decide⟩; exact ⟨0, by decide⟩;
@@ -736,19 +748,29 @@ private lemma isSubdomainPartition_darcyFourCell :
 /-- **End-to-end high-contrast Darcy non-vacuity witness**: for any positive high-conductivity
 parameter `κ_hi > 0`, the 4-cell Darcy conductance matrix with intra-subdomain conductances `κ_hi`
 on `Ω_0 = {0, 1}` and `Ω_1 = {2, 3}`, weak inter-subdomain coupling `1`, boundary anchoring
-`b = ![1, 0, 0, 0]`, and `m = ![1, 1]` jointly satisfies every hypothesis of
-`\label{thm:convergence}` and `\label{thm:condition}` with `0 < μ_c ≤ Λ`,
+`b = ![1, 0, 0, 0]`, and `m = ![1, 1]` jointly satisfies every hypothesis of Theorem 4
+(`main-text.tex:596–608`) and Theorem 1 (`main-text.tex:459–468`) with `0 < μ_c ≤ Λ`,
 `‖E_TG‖_A^2 ≤ 1 - μ_c / Λ < 1`, and `κ(P_TL^{-1} A) ≤ Λ / μ_c`. -/
 theorem exists_highContrast_darcy_twoLevel_convergence_witness {κ_hi : ℝ} (hκ : 0 < κ_hi) :
     ∃ (A : Matrix (Fin 4) (Fin 4) ℝ) (Ω : Fin 2 → Finset (Fin 4)) (m : Fin 2 → ℕ)
       (hA : A.PosDef) (hpart : IsSubdomainPartition Ω)
       (hs : ∀ i, (localWeightMatrix A (Ω i)).PosDef),
+      A = !![κ_hi + 1, -κ_hi, 0, 0;
+             -κ_hi, κ_hi + 1, -1, 0;
+             0, -1, κ_hi + 1, -κ_hi;
+             0, 0, -κ_hi, κ_hi] ∧
+      A 0 1 = -κ_hi ∧ A 2 3 = -κ_hi ∧ A 1 2 = -1 ∧
+      (∀ j k : Fin 4, j ≠ k → A j k ≤ 0) ∧
+      (∀ j : Fin 4, 0 ≤ ∑ k : Fin 4, A j k) ∧
+      Ω 0 = {0, 1} ∧ Ω 1 = {2, 3} ∧ m = ![1, 1] ∧
+      (∃ i₀, m i₀ < (Ω i₀).card) ∧
       let hS := posDef_globalWeightMatrix hpart hs
       let R := dampedJacobiSmoother hA hS 1
       let hR := posDef_symmetrizedSmoother_dampedJacobi hA hS zero_lt_one one_lt_two
       let W := multiscaleProlongation hA.isHermitian.isSymm Ω m
       let μ_c := coarseMinExcludedEigenvalue hA.isHermitian.isSymm Ω m
       let Λ := scaledMaxEigenvalue hA hS
+      1 - coarseProjector A W ≠ 0 ∧
       0 < μ_c ∧ μ_c ≤ Λ ∧
         energyOpNorm A (twoLevelErrorOp A R W) ^ 2 ≤ 1 - μ_c / Λ ∧
         energyOpNorm A (twoLevelErrorOp A R W) < 1 ∧
@@ -765,9 +787,12 @@ theorem exists_highContrast_darcy_twoLevel_convergence_witness {κ_hi : ℝ} (h�
     intro j k _; fin_cases j <;> fin_cases k <;> simp [c, hκ.le]
   have hb_nonneg : ∀ j : Fin 4, 0 ≤ b j := by
     intro j; fin_cases j <;> simp [b]
-  have hadj01 : ConductanceAdj c 0 1 := ⟨by decide, by simpa [c] using hκ⟩
-  have hadj12 : ConductanceAdj c 1 2 := ⟨by decide, by simp [c]⟩
-  have hadj23 : ConductanceAdj c 2 3 := ⟨by decide, by simpa [c] using hκ⟩
+  have hadj01 : ConductanceAdj c 0 1 := by
+    rw [conductanceAdj_def]; exact ⟨by decide, by simpa [c] using hκ⟩
+  have hadj12 : ConductanceAdj c 1 2 := by
+    rw [conductanceAdj_def]; exact ⟨by decide, by simp [c]⟩
+  have hadj23 : ConductanceAdj c 2 3 := by
+    rw [conductanceAdj_def]; exact ⟨by decide, by simpa [c] using hκ⟩
   have hconn_glob : ∀ j : Fin 4, ConductanceConnected c 0 j := by
     intro j; rw [conductanceConnected_def]; fin_cases j
     · exact Relation.ReflTransGen.refl
@@ -808,14 +833,27 @@ theorem exists_highContrast_darcy_twoLevel_convergence_witness {κ_hi : ℝ} (h�
     twoLevel_multiscale_convergence_dampedJacobi hA hoff hrow
       isSubdomainPartition_darcyFourCell hs m
       hact hμ_pos (coarseMinExcludedEigenvalue_le hA.isHermitian.isSymm Ω m)
-  refine ⟨A, Ω, m, hA, isSubdomainPartition_darcyFourCell, hs, ?_⟩
+  have hA_mat : A = !![κ_hi + 1, -κ_hi, 0, 0;
+      -κ_hi, κ_hi + 1, -1, 0;
+      0, -1, κ_hi + 1, -κ_hi;
+      0, 0, -κ_hi, κ_hi] := by
+    ext j k
+    fin_cases j <;> fin_cases k <;>
+      simp [A, Finset.sum_erase_eq_sub, Fin.sum_univ_four, c, b] <;>
+      ring
+  refine ⟨A, Ω, m, hA, isSubdomainPartition_darcyFourCell, hs, hA_mat,
+    by simp [hA_mat], by simp [hA_mat], by simp [hA_mat],
+    hoff, hrow, rfl, rfl, rfl, hact, ?_⟩
   intro hS R hR W μ_c Λ
+  have hproj_ne : 1 - coarseProjector A W ≠ 0 :=
+    one_sub_coarseProjector_multiscale_ne_zero
+      hA.isHermitian.isSymm isSubdomainPartition_darcyFourCell hs m hact
   have hΛ_pos : 0 < Λ := scaledMaxEigenvalue_pos hA hS
   have herr_lt_one : energyOpNorm A (twoLevelErrorOp A R W) < 1 := by
     have hnn := energyOpNorm_nonneg A (twoLevelErrorOp A R W)
     have hdiv_pos : 0 < μ_c / Λ := div_pos hμ_pos hΛ_pos
     nlinarith
-  exact ⟨hμ_pos, hμ_le_Λ, herr_sq, herr_lt_one, hcond⟩
+  exact ⟨hproj_ne, hμ_pos, hμ_le_Λ, herr_sq, herr_lt_one, hcond⟩
 
 end Witnesses
 

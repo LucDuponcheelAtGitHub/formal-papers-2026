@@ -76,14 +76,14 @@ theorem ucanTerm_eq {n : ℕ} (β : ℂ) (B : PauliWord n) (g h : PauliOp (Fin n
 @[simp] theorem word_ucanTerm {n : ℕ} (β : ℂ) (B : PauliWord n) (g h : PauliOp (Fin n))
     (s x : Bool) :
     (ucanTerm β B g h s x).word = PauliWord.ofPauliOp (g * B.toPauliOp * h) := by
-  rw [ucanTerm, PauliLim.word_smul, PauliLim.word_ofPauliOp]
+  cases B; rw [ucanTerm, PauliLim.word_smul, PauliLim.word_ofPauliOp]
 
 @[simp] theorem scalar_ucanTerm {n : ℕ} (β : ℂ) (B : PauliWord n) (g h : PauliOp (Fin n))
     (s x : Bool) :
     (ucanTerm β B g h s x).scalar =
       ((if s then (-1 : ℂ) else 1) * (if x then β⁻¹ else β)) *
         Complex.I ^ (PauliWord.localPhase (g * B.toPauliOp * h)).val := by
-  rw [ucanTerm, PauliLim.scalar_smul, PauliLim.scalar_ofPauliOp]
+  cases B; rw [ucanTerm, PauliLim.scalar_smul, PauliLim.scalar_ofPauliOp]
 
 theorem ucanTerm_negOne_mul {n : ℕ} (β : ℂ) (B : PauliWord n) (g h g' h' : PauliOp (Fin n))
     (s x : Bool) (hneg : g * B.toPauliOp * h = PauliOp.negOne * (g' * B.toPauliOp * h')) :
@@ -117,7 +117,7 @@ theorem isUcanMinimizer_iff {n : ℕ} (G₀ G₁ : StabilizerCode (Fin n)) (β :
       g ∈ G₀.stabilizer ∧ h ∈ G₁.stabilizer ∧ (sameChild = false → x = false) ∧
         ∀ g' ∈ G₀.stabilizer, ∀ h' ∈ G₁.stabilizer, ∀ s' x' : Bool,
           (sameChild = false → x' = false) →
-          ucanTerm β B g h s x ≤ ucanTerm β B g' h' s' x' := Iff.rfl
+          ucanTerm β B g h s x ≤ ucanTerm β B g' h' s' x' := ⟨id, id⟩
 
 /-- Existence of a minimizer for Eq. (1) (`eq:ucan`), since the search space is finite and
 nonempty (containing `(1, 1, false, false)`). -/

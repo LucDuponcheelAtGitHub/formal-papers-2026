@@ -11,8 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Calculus.Gradient.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.FDeriv.Pi
@@ -62,15 +63,14 @@ hydrodynamics with an accurate 2D nodal solver* (`main.tex`).
 
 ## Source correspondence
 
-- `main.tex`: Sec. 2 (`\label{chap:Lag:Govern}`, lines 300–350),
-  Sec. 3.4 (`\label{chap:Lag:LMCV:PVflux}`, lines 604–643), Sec. 4.3 (line 796).
+- `main.tex`: Sec. 2 (lines 300–350), Sec. 3.4 (lines 604–643), Sec. 4.3 (line 796).
 
 ## Formalization Notes
 
-None (analytical benchmark errata are documented in `AnalyticalBenchmarks.lean`).
+None (analytical benchmark notes are documented in `AnalyticalBenchmarks.lean`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -79,7 +79,7 @@ namespace Papers.arxiv_2605_04660
 namespace Euler2D
 
 open Filter Set
-open scoped Gradient Matrix RealInnerProductSpace Topology
+open scoped Matrix RealInnerProductSpace Topology
 
 private lemma norm_sq_euclideanSpace_fin2 (v : EuclideanSpace ℝ (Fin 2)) :
     ‖v‖ ^ 2 = v 0 ^ 2 + v 1 ^ 2 := by rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
@@ -100,29 +100,30 @@ private lemma hasFDerivAt_div_real {E : Type*} [NormedAddCommGroup E] [NormedSpa
 
 /-- Fluid density `ρ = U₀` extracted from a 2D conservative state `U : Fin 4 → ℝ`. -/
 def eulerDensity (U : Fin 4 → ℝ) : ℝ := U 0
-theorem eulerDensity_def (U : Fin 4 → ℝ) : eulerDensity U = U 0 := rfl
+theorem eulerDensity_def (U : Fin 4 → ℝ) : eulerDensity U = U 0 := by rfl
 
 /-- Fluid velocity `v = (U₁ / U₀, U₂ / U₀)` in `EuclideanSpace ℝ (Fin 2)`. -/
 def eulerVelocity (U : Fin 4 → ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![U 1 / U 0, U 2 / U 0]
 theorem eulerVelocity_def (U : Fin 4 → ℝ) :
-    eulerVelocity U = WithLp.toLp 2 ![U 1 / U 0, U 2 / U 0] := rfl
-@[simp, grind =] theorem eulerVelocity_zero (U : Fin 4 → ℝ) : eulerVelocity U 0 = U 1 / U 0 := rfl
-@[simp, grind =] theorem eulerVelocity_one (U : Fin 4 → ℝ) : eulerVelocity U 1 = U 2 / U 0 := rfl
+    eulerVelocity U = WithLp.toLp 2 ![U 1 / U 0, U 2 / U 0] := by rfl
+@[simp, grind =] theorem eulerVelocity_zero (U : Fin 4 → ℝ) : eulerVelocity U 0 = U 1 / U 0 :=
+  by rfl
+@[simp, grind =] theorem eulerVelocity_one (U : Fin 4 → ℝ) : eulerVelocity U 1 = U 2 / U 0 := by rfl
 
 /-- Specific total energy `E = U₃ / U₀` extracted from a conservative state `U`. -/
 def eulerEnergy (U : Fin 4 → ℝ) : ℝ := U 3 / U 0
-theorem eulerEnergy_def (U : Fin 4 → ℝ) : eulerEnergy U = U 3 / U 0 := rfl
+theorem eulerEnergy_def (U : Fin 4 → ℝ) : eulerEnergy U = U 3 / U 0 := by rfl
 
 /-- Specific internal energy `e = U₃ / U₀ - (1 / 2) * ‖v‖²`. -/
 def eulerInternalEnergy (U : Fin 4 → ℝ) : ℝ := U 3 / U 0 - (1 / 2) * ‖eulerVelocity U‖ ^ 2
 theorem eulerInternalEnergy_def (U : Fin 4 → ℝ) :
-    eulerInternalEnergy U = U 3 / U 0 - (1 / 2) * ‖eulerVelocity U‖ ^ 2 := rfl
+    eulerInternalEnergy U = U 3 / U 0 - (1 / 2) * ‖eulerVelocity U‖ ^ 2 := by rfl
 
 /-- Ideal-gas pressure `P = (γ - 1) * ρ * e`. -/
 def eulerPressure (γ : ℝ) (U : Fin 4 → ℝ) : ℝ := (γ - 1) * U 0 * eulerInternalEnergy U
 theorem eulerPressure_def (γ : ℝ) (U : Fin 4 → ℝ) :
-    eulerPressure γ U = (γ - 1) * U 0 * eulerInternalEnergy U := rfl
+    eulerPressure γ U = (γ - 1) * U 0 * eulerInternalEnergy U := by rfl
 
 /-- Squared Euclidean speed `‖eulerVelocity U‖² = (U₁ / U₀)² + (U₂ / U₀)²`. -/
 theorem norm_sq_eulerVelocity (U : Fin 4 → ℝ) :
@@ -139,24 +140,24 @@ def eulerConservative (γ ρ : ℝ) (v : EuclideanSpace ℝ (Fin 2)) (P : ℝ) :
   ![ρ, ρ * v 0, ρ * v 1, P / (γ - 1) + (1 / 2) * ρ * ‖v‖ ^ 2]
 theorem eulerConservative_def (γ ρ : ℝ) (v : EuclideanSpace ℝ (Fin 2)) (P : ℝ) :
     eulerConservative γ ρ v P =
-      ![ρ, ρ * v 0, ρ * v 1, P / (γ - 1) + (1 / 2) * ρ * ‖v‖ ^ 2] := rfl
+      ![ρ, ρ * v 0, ρ * v 1, P / (γ - 1) + (1 / 2) * ρ * ‖v‖ ^ 2] := by rfl
 @[simp, grind =] theorem eulerConservative_zero (γ ρ : ℝ) (v : EuclideanSpace ℝ (Fin 2))
-    (P : ℝ) : eulerConservative γ ρ v P 0 = ρ := rfl
+    (P : ℝ) : eulerConservative γ ρ v P 0 = ρ := by rfl
 @[simp, grind =] theorem eulerConservative_one (γ ρ : ℝ) (v : EuclideanSpace ℝ (Fin 2))
-    (P : ℝ) : eulerConservative γ ρ v P 1 = ρ * v 0 := rfl
+    (P : ℝ) : eulerConservative γ ρ v P 1 = ρ * v 0 := by rfl
 @[simp, grind =] theorem eulerConservative_two (γ ρ : ℝ) (v : EuclideanSpace ℝ (Fin 2))
-    (P : ℝ) : eulerConservative γ ρ v P 2 = ρ * v 1 := rfl
+    (P : ℝ) : eulerConservative γ ρ v P 2 = ρ * v 1 := by rfl
 @[simp, grind =] theorem eulerConservative_three (γ ρ : ℝ) (v : EuclideanSpace ℝ (Fin 2))
-    (P : ℝ) : eulerConservative γ ρ v P 3 = P / (γ - 1) + (1 / 2) * ρ * ‖v‖ ^ 2 := rfl
+    (P : ℝ) : eulerConservative γ ρ v P 3 = P / (γ - 1) + (1 / 2) * ρ * ‖v‖ ^ 2 := by rfl
 
 /-- Ideal-gas sound speed `c = √(γ * P / ρ)`. -/
 def soundSpeed (γ ρ P : ℝ) : ℝ := Real.sqrt (γ * P / ρ)
-theorem soundSpeed_def (γ ρ P : ℝ) : soundSpeed γ ρ P = Real.sqrt (γ * P / ρ) := rfl
+theorem soundSpeed_def (γ ρ P : ℝ) : soundSpeed γ ρ P = Real.sqrt (γ * P / ρ) := by rfl
 
 /-- Acoustic impedance `α = ρ * c`. -/
 def acousticImpedance (γ ρ P : ℝ) : ℝ := ρ * soundSpeed γ ρ P
 theorem acousticImpedance_def (γ ρ P : ℝ) :
-    acousticImpedance γ ρ P = ρ * soundSpeed γ ρ P := rfl
+    acousticImpedance γ ρ P = ρ * soundSpeed γ ρ P := by rfl
 
 /-- Squared sound speed identity `c² = γ * P / ρ` under `0 ≤ γ`, `0 < ρ`, and `0 ≤ P`. -/
 theorem soundSpeed_sq (γ ρ P : ℝ) (hγ : 0 ≤ γ) (hρ : 0 < ρ) (hP : 0 ≤ P) :
@@ -184,7 +185,7 @@ theorem acousticImpedance_pos (γ ρ P : ℝ) (hγ : 0 < γ) (hρ : 0 < ρ) (hP 
     0 < acousticImpedance γ ρ P := mul_pos hρ (soundSpeed_pos γ ρ P hγ hρ hP)
 
 @[simp, grind =] theorem eulerDensity_eulerConservative (γ ρ : ℝ) (v : EuclideanSpace ℝ (Fin 2))
-    (P : ℝ) : eulerDensity (eulerConservative γ ρ v P) = ρ := rfl
+    (P : ℝ) : eulerDensity (eulerConservative γ ρ v P) = ρ := by rfl
 
 /-- Recovery of velocity from `eulerConservative` when `ρ ≠ 0`. -/
 theorem eulerVelocity_eulerConservative (γ : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0)
@@ -218,14 +219,14 @@ def eulerFluxX (γ : ℝ) (U : Fin 4 → ℝ) : Fin 4 → ℝ :=
     (U 3 + eulerPressure γ U) * (U 1 / U 0)]
 theorem eulerFluxX_def (γ : ℝ) (U : Fin 4 → ℝ) :
     eulerFluxX γ U = ![U 1, U 1 * (U 1 / U 0) + eulerPressure γ U,
-      U 1 * (U 2 / U 0), (U 3 + eulerPressure γ U) * (U 1 / U 0)] := rfl
-@[simp, grind =] theorem eulerFluxX_zero (γ : ℝ) (U : Fin 4 → ℝ) : eulerFluxX γ U 0 = U 1 := rfl
+      U 1 * (U 2 / U 0), (U 3 + eulerPressure γ U) * (U 1 / U 0)] := by rfl
+@[simp, grind =] theorem eulerFluxX_zero (γ : ℝ) (U : Fin 4 → ℝ) : eulerFluxX γ U 0 = U 1 := by rfl
 @[simp, grind =] theorem eulerFluxX_one (γ : ℝ) (U : Fin 4 → ℝ) :
-    eulerFluxX γ U 1 = U 1 * (U 1 / U 0) + eulerPressure γ U := rfl
+    eulerFluxX γ U 1 = U 1 * (U 1 / U 0) + eulerPressure γ U := by rfl
 @[simp, grind =] theorem eulerFluxX_two (γ : ℝ) (U : Fin 4 → ℝ) :
-    eulerFluxX γ U 2 = U 1 * (U 2 / U 0) := rfl
+    eulerFluxX γ U 2 = U 1 * (U 2 / U 0) := by rfl
 @[simp, grind =] theorem eulerFluxX_three (γ : ℝ) (U : Fin 4 → ℝ) :
-    eulerFluxX γ U 3 = (U 3 + eulerPressure γ U) * (U 1 / U 0) := rfl
+    eulerFluxX γ U 3 = (U 3 + eulerPressure γ U) * (U 1 / U 0) := by rfl
 
 /-- Second spatial flux component `G(U) = ![ρ v_y, ρ v_x v_y, ρ v_y² + P, (ρ E + P) v_y]`. -/
 def eulerFluxY (γ : ℝ) (U : Fin 4 → ℝ) : Fin 4 → ℝ :=
@@ -233,23 +234,23 @@ def eulerFluxY (γ : ℝ) (U : Fin 4 → ℝ) : Fin 4 → ℝ :=
     (U 3 + eulerPressure γ U) * (U 2 / U 0)]
 theorem eulerFluxY_def (γ : ℝ) (U : Fin 4 → ℝ) :
     eulerFluxY γ U = ![U 2, U 1 * (U 2 / U 0),
-      U 2 * (U 2 / U 0) + eulerPressure γ U, (U 3 + eulerPressure γ U) * (U 2 / U 0)] := rfl
-@[simp, grind =] theorem eulerFluxY_zero (γ : ℝ) (U : Fin 4 → ℝ) : eulerFluxY γ U 0 = U 2 := rfl
+      U 2 * (U 2 / U 0) + eulerPressure γ U, (U 3 + eulerPressure γ U) * (U 2 / U 0)] := by rfl
+@[simp, grind =] theorem eulerFluxY_zero (γ : ℝ) (U : Fin 4 → ℝ) : eulerFluxY γ U 0 = U 2 := by rfl
 @[simp, grind =] theorem eulerFluxY_one (γ : ℝ) (U : Fin 4 → ℝ) :
-    eulerFluxY γ U 1 = U 1 * (U 2 / U 0) := rfl
+    eulerFluxY γ U 1 = U 1 * (U 2 / U 0) := by rfl
 @[simp, grind =] theorem eulerFluxY_two (γ : ℝ) (U : Fin 4 → ℝ) :
-    eulerFluxY γ U 2 = U 2 * (U 2 / U 0) + eulerPressure γ U := rfl
+    eulerFluxY γ U 2 = U 2 * (U 2 / U 0) + eulerPressure γ U := by rfl
 @[simp, grind =] theorem eulerFluxY_three (γ : ℝ) (U : Fin 4 → ℝ) :
-    eulerFluxY γ U 3 = (U 3 + eulerPressure γ U) * (U 2 / U 0) := rfl
+    eulerFluxY γ U 3 = (U 3 + eulerPressure γ U) * (U 2 / U 0) := by rfl
 
 /-- Directional normal flux `𝔽(U) n = n₀ F(U) + n₁ G(U)`. -/
 def eulerFluxNormal (γ : ℝ) (U : Fin 4 → ℝ) (n : EuclideanSpace ℝ (Fin 2)) : Fin 4 → ℝ :=
   n 0 • eulerFluxX γ U + n 1 • eulerFluxY γ U
 theorem eulerFluxNormal_def (γ : ℝ) (U : Fin 4 → ℝ) (n : EuclideanSpace ℝ (Fin 2)) :
-    eulerFluxNormal γ U n = n 0 • eulerFluxX γ U + n 1 • eulerFluxY γ U := rfl
+    eulerFluxNormal γ U n = n 0 • eulerFluxX γ U + n 1 • eulerFluxY γ U := by rfl
 @[simp, grind =] theorem eulerFluxNormal_apply (γ : ℝ) (U : Fin 4 → ℝ)
     (n : EuclideanSpace ℝ (Fin 2)) (i : Fin 4) :
-    eulerFluxNormal γ U n i = n 0 * eulerFluxX γ U i + n 1 * eulerFluxY γ U i := rfl
+    eulerFluxNormal γ U n i = n 0 * eulerFluxX γ U i + n 1 * eulerFluxY γ U i := by rfl
 
 /-- Explicit `x`-flux evaluation on a primitive-variable conservative state `eulerConservative`. -/
 theorem eulerFluxX_eulerConservative {γ ρ : ℝ} (hγ : γ ≠ 1) (hρ : ρ ≠ 0)
@@ -280,7 +281,7 @@ theorem eulerFluxJacobianX_def (γ : ℝ) (U : Fin 4 → ℝ) :
       let k := (1 / 2) * (vx ^ 2 + vy ^ 2); let H := (U 3 + eulerPressure γ U) / U 0
       Matrix.of ![ ![0, 1, 0, 0], ![(γ - 1) * k - vx ^ 2, (3 - γ) * vx, -(γ - 1) * vy, γ - 1],
         ![-vx * vy, vy, vx, 0],
-        ![vx * ((γ - 1) * k - H), H - (γ - 1) * vx ^ 2, -(γ - 1) * vx * vy, γ * vx] ] := rfl
+        ![vx * ((γ - 1) * k - H), H - (γ - 1) * vx ^ 2, -(γ - 1) * vx * vy, γ * vx] ] := by rfl
 
 /-- Flux Jacobian matrix `∂G / ∂U` of the `y`-flux `eulerFluxY γ` at `U`. -/
 def eulerFluxJacobianY (γ : ℝ) (U : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
@@ -295,7 +296,7 @@ theorem eulerFluxJacobianY_def (γ : ℝ) (U : Fin 4 → ℝ) :
       let k := (1 / 2) * (vx ^ 2 + vy ^ 2); let H := (U 3 + eulerPressure γ U) / U 0
       Matrix.of ![ ![0, 0, 1, 0], ![-vx * vy, vy, vx, 0],
         ![(γ - 1) * k - vy ^ 2, -(γ - 1) * vx, (3 - γ) * vy, γ - 1],
-        ![vy * ((γ - 1) * k - H), -(γ - 1) * vx * vy, H - (γ - 1) * vy ^ 2, γ * vy] ] := rfl
+        ![vy * ((γ - 1) * k - H), -(γ - 1) * vx * vy, H - (γ - 1) * vy ^ 2, γ * vy] ] := by rfl
 
 private abbrev stateProj (j : Fin 4) : (Fin 4 → ℝ) →L[ℝ] ℝ :=
   ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 ↦ ℝ) j
@@ -401,7 +402,7 @@ def eulerMovingFluxJacobian (γ : ℝ) (U : Fin 4 → ℝ) (n w : EuclideanSpace
 theorem eulerMovingFluxJacobian_def (γ : ℝ) (U : Fin 4 → ℝ) (n w : EuclideanSpace ℝ (Fin 2)) :
     eulerMovingFluxJacobian γ U n w =
       n 0 • (eulerFluxJacobianX γ U - w 0 • (1 : Matrix (Fin 4) (Fin 4) ℝ)) +
-        n 1 • (eulerFluxJacobianY γ U - w 1 • (1 : Matrix (Fin 4) (Fin 4) ℝ)) := rfl
+        n 1 • (eulerFluxJacobianY γ U - w 1 • (1 : Matrix (Fin 4) (Fin 4) ℝ)) := by rfl
 
 /-- Decomposition of the moving-frame Jacobian into normal flux Jacobian minus `⟨w, n⟩ I₄`. -/
 theorem eulerMovingFluxJacobian_eq_sub (γ : ℝ) (U : Fin 4 → ℝ) (n w : EuclideanSpace ℝ (Fin 2)) :
@@ -425,7 +426,7 @@ theorem eulerRightEigenvectors_def (γ : ℝ) (U : Fin 4 → ℝ) (n : Euclidean
       let H := (U 3 + eulerPressure γ U) / U 0; let vn := inner ℝ v n
       ![ ![1, v 0 - c * n 0, v 1 - c * n 1, H - c * vn], ![1, v 0, v 1, (1 / 2) * ‖v‖ ^ 2],
          ![0, -n 1, n 0, v 1 * n 0 - v 0 * n 1],
-         ![1, v 0 + c * n 0, v 1 + c * n 1, H + c * vn] ] := rfl
+         ![1, v 0 + c * n 0, v 1 + c * n 1, H + c * vn] ] := by rfl
 
 private lemma normalFluxJacobian_eigenvector {γ : ℝ} (hγ : 0 < γ) {U : Fin 4 → ℝ}
     (hρ : 0 < eulerDensity U) (hP : 0 < eulerPressure γ U)

@@ -702,8 +702,7 @@ theorem nonPhaseType_me_bv_uv_hypotheses_witness.{u} :
             (uvDMinusPlus (whOmega 1 5 1 q)) ∧
           (uvGenerator (uvALim 5 1 1 q cosineSqAlpha cosineSqMatrix)
               (uvBLim 5 1 1 q cosineSqAlpha cosineSqMatrix) cosineSqMatrix -
-            laplaceRightInverse ψUV q •
-              (1 : Matrix (Unit ⊕ Fin 3) (Unit ⊕ Fin 3) ℝ)).IsHurwitzStable ∧
+            laplaceRightInverse ψUV q • 1).IsHurwitzStable ∧
           (Tendsto (fun n : ℕ ↦ (uvABIter 1 5 1 q cosineSqAlpha cosineSqMatrix n).1) atTop
               (𝓝 (uvALim 5 1 1 q cosineSqAlpha cosineSqMatrix)) ∧
             Tendsto (fun n : ℕ ↦ (uvABIter 1 5 1 q cosineSqAlpha cosineSqMatrix n).2) atTop
@@ -733,11 +732,11 @@ theorem nonPhaseType_me_bv_uv_hypotheses_witness.{u} :
 
 /-- **Non-phase-type `IsScaleFunction` realization witness**: for the strictly non-phase-type
 order-3 matrix-exponential distribution `(cosineSqAlpha, cosineSqMatrix)` with `d = 5`, `λ = 1`,
-and any `q > 0`, both the bounded-variation (`σ = 0`) and unbounded-variation (`σ = 1`)
+and any `q ≥ 0`, both the bounded-variation (`σ = 0`) and unbounded-variation (`σ = 1`)
 scale-function formulas `bvScaleFunction` and `uvScaleFunction` satisfy `IsScaleFunction` via the
 explicit PRM/Wiener realizations (`exists_meLevyProcess_bv`, `exists_meLevyProcess_uv`) and
 Theorems 2.2–2.3 (`theorem_scaleFnBV`, `theorem_scaleFnUV`). -/
-theorem cosineSq_scaleFunction_bv_uv_witness {q : ℝ} (hq : 0 < q) :
+theorem cosineSq_scaleFunction_bv_uv_witness {q : ℝ} (hq : 0 ≤ q) :
     let t := -(cosineSqMatrix *ᵥ (1 : Fin 3 → ℝ))
     IsScaleFunction (meLaplaceExponent 5 0 1 cosineSqAlpha cosineSqMatrix t) q
         (bvScaleFunction 5 1 q cosineSqAlpha cosineSqMatrix) ∧
@@ -750,31 +749,26 @@ theorem cosineSq_scaleFunction_bv_uv_witness {q : ℝ} (hq : 0 < q) :
   have ht_eq : (-cosineSqMatrix *ᵥ (fun _ : Fin 3 ↦ (1 : ℝ))) =
       -(cosineSqMatrix *ᵥ (1 : Fin 3 → ℝ)) := by
     rw [Matrix.neg_mulVec]; rfl
-  obtain ⟨Ω₁, _, P₁, X₁, _, _, hWbv⟩ :=
+  obtain ⟨_, _, _, _, _, _, hWbv⟩ :=
     exists_meLevyProcess_bv hd5 zero_lt_one hME.isMatrixExponentialRep
-  obtain ⟨Ω₂, _, P₂, X₂, _, _, hWuv⟩ :=
+  obtain ⟨_, _, _, _, _, _, hWuv⟩ :=
     exists_meLevyProcess_uv 5 zero_lt_one zero_lt_one hME.isMatrixExponentialRep
-  have hWbv' := hWbv hq
-  have hWuv' := hWuv hq
+  obtain ⟨Wbv, hWbv', _⟩ := hWbv hq
+  obtain ⟨Wuv, hWuv', _⟩ := hWuv hq
   rw [ht_eq] at hWbv' hWuv'
   refine ⟨?_, ?_⟩
-  · have hfn : canonicalScaleFunction P₁ X₁
-        (meLaplaceExponent 5 0 1 cosineSqAlpha cosineSqMatrix (-(cosineSqMatrix *ᵥ 1))) q =
-        bvScaleFunction 5 1 q cosineSqAlpha cosineSqMatrix := by
+  · have hfn : Wbv = bvScaleFunction 5 1 q cosineSqAlpha cosineSqMatrix := by
       ext x
       by_cases hx : 0 ≤ x
-      · exact eq_bvScaleFunction_of_isScaleFunction hd5 zero_lt_one hq.le hME
-          (hBV.2.1 q hq.le) hWbv' hx
-      · rw [hWbv'.2.1 x (not_le.mp hx), bvScaleFunction_of_neg _ _ _ _ _ (not_le.mp hx)]
+      · exact eq_bvScaleFunction_of_isScaleFunction hd5 zero_lt_one hq hME (hBV.2.1 q hq) hWbv' hx
+      · rw [hWbv'.eq_zero_of_neg (not_le.mp hx), bvScaleFunction_of_neg _ _ _ _ _ (not_le.mp hx)]
     exact hfn ▸ hWbv'
-  · have hfn : canonicalScaleFunction P₂ X₂
-        (meLaplaceExponent 5 1 1 cosineSqAlpha cosineSqMatrix (-(cosineSqMatrix *ᵥ 1))) q =
-        uvScaleFunction 5 1 1 q cosineSqAlpha cosineSqMatrix := by
+  · have hfn : Wuv = uvScaleFunction 5 1 1 q cosineSqAlpha cosineSqMatrix := by
       ext x
       by_cases hx : 0 ≤ x
-      · exact eq_uvScaleFunction_of_isScaleFunction zero_lt_one zero_lt_one hq.le hME
-          (hUV.2.1 q hq.le) hWuv' x hx
-      · rw [hWuv'.2.1 x (not_le.mp hx), uvScaleFunction_of_neg _ _ _ _ _ _ (not_le.mp hx)]
+      · exact eq_uvScaleFunction_of_isScaleFunction zero_lt_one zero_lt_one hq hME (hUV.2.1 q hq)
+          hWuv' x hx
+      · rw [hWuv'.eq_zero_of_neg (not_le.mp hx), uvScaleFunction_of_neg _ _ _ _ _ _ (not_le.mp hx)]
     exact hfn ▸ hWuv'
 
 end CosineSqWitnesses

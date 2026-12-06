@@ -11,14 +11,15 @@ module
 -/
 
 public import PaperLib.Analysis.Matrix.HermitianInverse
-public import PaperLib.Analysis.Matrix.HermitianRayleigh
 public import PaperLib.Dynamics.KoopmanOperator.Basic
 public import PaperLib.Dynamics.KoopmanOperator.ContinuousFlow
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Dynamics.Flow
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import TauCeti.Analysis.ODE.GlobalSolution
 
+import PaperLib.Analysis.Matrix.HermitianRayleigh
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
 /-!
@@ -28,15 +29,15 @@ This module formalizes Section II (*Preliminaries*) and the optimization problem
 Section III (*Problem formulation*) of Cho and Sowers (`arXiv:2604.11715v1`):
 
 1. **Continuous-time flows and Koopman operator groups (Section II)**:
-   - The integral flow equation `\label{equ:flow}` on `EuclideanSpace ℝ (Fin D)` and its
+   - The integral flow equation Eq. (1) (`main.tex:128`) on `EuclideanSpace ℝ (Fin D)` and its
      equivalence with the differential initial-value problem `d/dt Φ_t(x) = V(Φ_t(x))`,
      `Φ_0(x) = x` for continuous vector fields `V`.
    - The Koopman composition operator family `{K_t}_{t ∈ ℝ}` acting on complex observables
      `f : X → ℂ` by `(K_t f)(x) = f(Φ_t(x))`, its group law under `IsFlowGroup`, canonical
      bridges to `_root_.Flow ℝ X`, `Flow.koopmanOp`, and `Flow.IsKoopmanEigenfunction`, and
      unitarity of `MeasureTheory.koopmanL2CLM` on `Lp ℂ 2 μ`.
-   - Koopman eigenpairs `(eeig, lam)` satisfying `\label{equ:almostKoopman}`
-     (`eeig(Φ_t(x)) = e^{lam * t} eeig(x)`) and multiplicative/semigroup closure of the point
+   - Koopman eigenpairs `(eeig, lam)` satisfying Eq. (2) (`main.tex:131`,
+     `eeig(Φ_t(x)) = e^{lam * t} eeig(x)`) and multiplicative/semigroup closure of the point
      spectrum under products, powers, and nonnegative integer linear combinations `n * γ + m * δ`.
 2. **Empirical Koopman residual loss and Hermitian matrix formulation (Section III)**:
    - Sampled time intervals `Δt_n = t_{n+1} - t_n`, the empirical residual loss `L(φ, lam)`,
@@ -47,9 +48,9 @@ Section III (*Problem formulation*) of Cho and Sowers (`arXiv:2604.11715v1`):
      form identity `L(a† G, lam) = a† C(lam) a`.
    - The real-imaginary parameterization `lam = α + i β`, Hermiticity and positive
      semidefiniteness of `C(α, β)`, nonnegativity of its spectrum, and the Rayleigh-quotient
-     reduction of the unit-norm constrained minimization problem `\label{eq:min_prob}` (both
+     reduction of the unit-norm constrained minimization problem Eq. (5) (both
      pointwise and jointly over `(α, β, a)`) to the smallest-eigenvalue problem
-     `\label{eq:eigenproblem}` using canonical `Matrix.IsHermitian.minEigenvalue`.
+     Eq. (6) using canonical `Matrix.IsHermitian.minEigenvalue`.
 
 ## Main declarations
 
@@ -63,42 +64,42 @@ Section III (*Problem formulation*) of Cho and Sowers (`arXiv:2604.11715v1`):
   `Papers.arxiv_2604_11715.isKoopmanEigenpair_iff_flow_isKoopmanEigenfunction`,
   `Papers.arxiv_2604_11715.koopmanL2CLM_mem_unitary_of_isFlowGroup`,
   `Papers.arxiv_2604_11715.IsKoopmanEigenpair.pow_mul_pow`: Koopman operator action, `L²`
-  unitarity, eigenpair equation `\label{equ:almostKoopman}`, and polynomial eigenvalue closure.
+  unitarity, eigenpair equation Eq. (2), and polynomial eigenvalue closure.
 - `Papers.arxiv_2604_11715.timeInterval`, `Papers.arxiv_2604_11715.empiricalKoopmanLoss`,
   `Papers.arxiv_2604_11715.empiricalKoopmanLoss_eq_zero_iff`,
   `Papers.arxiv_2604_11715.empiricalKoopmanLoss_eq_zero_of_isKoopmanEigenpair`: empirical loss
-  and equation `\label{eq:basicloss}`.
+  and Eq. (3).
 - `Papers.arxiv_2604_11715.dictObservable`,
   `Papers.arxiv_2604_11715.dictObservable_injective_of_linearIndependent`,
   `Papers.arxiv_2604_11715.dictResidual`, `Papers.arxiv_2604_11715.koopmanLossMatrix`,
   `Papers.arxiv_2604_11715.empiricalKoopmanLoss_dictObservable_eq`: dictionary observable,
-  residual matrix `\label{eq:bfCDef}`, and quadratic form identity `L(a† G, lam) = a† C(lam) a`.
+  residual matrix Eq. (4), and quadratic form identity `L(a† G, lam) = a† C(lam) a`.
 - `Papers.arxiv_2604_11715.matC`, `Papers.arxiv_2604_11715.paramLoss`,
   `Papers.arxiv_2604_11715.posSemidef_matC`, `Papers.arxiv_2604_11715.isHermitian_matC`,
   `Papers.arxiv_2604_11715.lambdaM`, `Papers.arxiv_2604_11715.uM`,
   `Papers.arxiv_2604_11715.star_dotProduct_uM`, `Papers.arxiv_2604_11715.mulVec_uM`,
   `Papers.arxiv_2604_11715.isLeast_paramLoss_unit_sphere`,
   `Papers.arxiv_2604_11715.isLeast_paramLoss_l2_unit_sphere`,
-  `Papers.arxiv_2604_11715.isLeast_paramLoss_joint_iff`: properties of `\label{eq:min_prob}`
-  and reduction to `\label{eq:eigenproblem}`.
+  `Papers.arxiv_2604_11715.isLeast_paramLoss_joint_iff`: properties of Eq. (5)
+  and reduction to Eq. (6).
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2604.11715v1`):
-  - Section II, `\label{equ:flow}` (lines 125–129): `IsIntegralFlow`, `IsDifferentialFlow`,
+  - Section II, Eq. (1) (lines 125–129): `IsIntegralFlow`, `IsDifferentialFlow`,
     `isIntegralFlow_iff_isDifferentialFlow`, `toFlow`, `isDifferentialFlow_globalSolution`,
     `isIntegralFlow_globalSolution`, `isFlowGroup_globalSolution`, `globalSolutionFlow`,
     `eq_globalSolution_of_isIntegralFlow`, `koopmanOp`.
-  - Section II, `\label{equ:almostKoopman}` (lines 130–133):
+  - Section II, Eq. (2) (lines 130–133):
     `koopmanL2CLM_mem_unitary_of_isFlowGroup`, `IsKoopmanEigenpair`,
     `isKoopmanEigenpair_iff_koopmanOp`, `IsKoopmanEigenpair.mul`,
     `IsKoopmanEigenpair.pow`, `IsKoopmanEigenpair.pow_mul_pow`.
-  - Section III, `\label{eq:basicloss}` (lines 136–144): `timeInterval`, `empiricalKoopmanLoss`,
+  - Section III, Eq. (3) (lines 136–144): `timeInterval`, `empiricalKoopmanLoss`,
     `empiricalKoopmanLoss_eq_zero_iff`, `empiricalKoopmanLoss_eq_zero_of_isKoopmanEigenpair`.
-  - Section III, `\label{eq:bfCDef}` (lines 149–164): `dictObservable`,
+  - Section III, Eq. (4) (lines 149–164): `dictObservable`,
     `dictObservable_injective_of_linearIndependent`, `dictResidual`, `koopmanLossMatrix`,
     `empiricalKoopmanLoss_dictObservable_eq`, `ofReal_empiricalKoopmanLoss_dictObservable_eq`.
-  - Section III, `\label{eq:min_prob}` and `\label{eq:eigenproblem}` (lines 173–189):
+  - Section III, Eq. (5) and Eq. (6) (lines 173–189):
     `complexEig`, `matC`, `paramLoss`, `posSemidef_matC`, `isHermitian_matC`,
     `smallestUnitEigenvector`, `lambdaM`, `uM`, `norm_toLp_sq_eq_one_iff`,
     `star_dotProduct_uM`, `mulVec_uM`, `lambdaM_le_paramLoss_of_unit`, `paramLoss_uM`,
@@ -126,9 +127,10 @@ section Preliminaries
 variable {D : ℕ}
 
 /-- A family of maps `Φ : ℝ → EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D)` satisfies the
-integral flow equation `\label{equ:flow}` for a vector field
+integral flow equation Eq. (1) (`main.tex:128`) for a vector field
 `V : EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D)` if `s ↦ V (Φ s x)` is interval-integrable
 on `[0, t]` and `Φ t x = x + ∫ s in 0..t, V (Φ s x)` for every `x` and `t`. -/
+@[nolint defsWithUnderscore]
 def IsIntegralFlow (V : EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D))
     (Φ : ℝ → EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D)) : Prop :=
   ∀ (x : EuclideanSpace ℝ (Fin D)) (t : ℝ),
@@ -164,6 +166,7 @@ theorem IsIntegralFlow.apply_zero {V : EuclideanSpace ℝ (Fin D) → EuclideanS
 
 /-- Differential formulation of a continuous-time flow: `Φ 0 x = x` and
 `d/dt Φ t x = V (Φ t x)` for all `x ∈ ℝ^D` and `t ∈ ℝ`. -/
+@[nolint defsWithUnderscore]
 def IsDifferentialFlow (V : EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D))
     (Φ : ℝ → EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D)) : Prop :=
   ∀ x : EuclideanSpace ℝ (Fin D),
@@ -187,7 +190,7 @@ lemma isDifferentialFlow_iff {V : EuclideanSpace ℝ (Fin D) → EuclideanSpace 
   Iff.rfl
 
 /-- By the Fundamental Theorem of Calculus, any differential flow of a continuous vector field
-`V` on `ℝ^D` satisfies the integral flow equation `\label{equ:flow}`. -/
+`V` on `ℝ^D` satisfies the integral flow equation Eq. (1) (`main.tex:128`). -/
 theorem IsDifferentialFlow.isIntegralFlow
     {V : EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D)}
     {Φ : ℝ → EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D)}
@@ -206,7 +209,7 @@ theorem IsDifferentialFlow.isIntegralFlow
   rw [hftc, (hΦ x).1, add_sub_cancel]
 
 /-- Conversely, for a continuous vector field `V` and time-continuous trajectory family `Φ`,
-the integral flow equation `\label{equ:flow}` implies the differential flow equation
+the integral flow equation Eq. (1) (`main.tex:128`) implies the differential flow equation
 `d/dt Φ t x = V (Φ t x)`. -/
 theorem IsIntegralFlow.isDifferentialFlow
     {V : EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D)}
@@ -231,7 +234,7 @@ theorem IsIntegralFlow.isDifferentialFlow
     (Filter.Eventually.of_forall fun u ↦ (hΦ x u).2)
 
 /-- For a continuous vector field `V` and time-continuous family `Φ`, the integral flow equation
-`\label{equ:flow}` is equivalent to the differential flow equation. -/
+Eq. (1) (`main.tex:128`) is equivalent to the differential flow equation. -/
 theorem isIntegralFlow_iff_isDifferentialFlow
     {V : EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D)}
     {Φ : ℝ → EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D)}
@@ -241,6 +244,7 @@ theorem isIntegralFlow_iff_isDifferentialFlow
 
 /-- A family of maps `Φ : ℝ → X → X` forms a continuous-time **flow group** if `Φ 0 x = x` and
 `Φ (s + t) x = Φ s (Φ t x)` for all `s, t ∈ ℝ` and `x ∈ X`. -/
+@[nolint defsWithUnderscore]
 def IsFlowGroup {X : Type*} (Φ : ℝ → X → X) : Prop :=
   (∀ x : X, Φ 0 x = x) ∧ ∀ (s t : ℝ) (x : X), Φ (s + t) x = Φ s (Φ t x)
 
@@ -279,6 +283,7 @@ theorem IsFlowGroup.of_flow {X : Type*} [TopologicalSpace X] (φ : Flow ℝ X) :
   ⟨fun x ↦ congrFun φ.map_zero x, φ.map_add⟩
 
 /-- Bundle a time-state continuous `IsFlowGroup` as a canonical `_root_.Flow ℝ X`. -/
+@[nolint defsWithUnderscore]
 def toFlow {X : Type*} [TopologicalSpace X] (Φ : ℝ → X → X) (hΦ : IsFlowGroup Φ)
     (hcont : Continuous (Function.uncurry Φ)) : Flow ℝ X where
   toFun := Φ
@@ -301,7 +306,7 @@ theorem isDifferentialFlow_globalSolution {V : EuclideanSpace ℝ (Fin D) → Eu
   fun x ↦ ⟨ODE.globalSolution_zero V hv x, fun t ↦ ODE.hasDerivAt_globalSolution V hv x t⟩
 
 /-- For a globally Lipschitz vector field `V : ℝ^D → ℝ^D`, `ODE.globalSolution V hv` solves the
-integral flow equation `\label{equ:flow}` (Section II, lines 126–128). -/
+integral flow equation Eq. (1) (`main.tex:128`) (Section II, lines 126–128). -/
 theorem isIntegralFlow_globalSolution {V : EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D)}
     {K : ℝ≥0} (hv : LipschitzWith K V) :
     IsIntegralFlow V (fun t x ↦ ODE.globalSolution V hv x t) :=
@@ -317,6 +322,7 @@ theorem isFlowGroup_globalSolution {V : EuclideanSpace ℝ (Fin D) → Euclidean
 
 /-- The canonical `_root_.Flow ℝ (EuclideanSpace ℝ (Fin D))` generated by a globally Lipschitz
 vector field `V` via `ODE.globalSolution`. -/
+@[nolint defsWithUnderscore]
 noncomputable def globalSolutionFlow {V : EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D)}
     {K : ℝ≥0} (hv : LipschitzWith K V) : Flow ℝ (EuclideanSpace ℝ (Fin D)) :=
   toFlow (fun t x ↦ ODE.globalSolution V hv x t) (isFlowGroup_globalSolution hv)
@@ -329,7 +335,7 @@ lemma globalSolutionFlow_apply {V : EuclideanSpace ℝ (Fin D) → EuclideanSpac
     globalSolutionFlow hv t x = ODE.globalSolution V hv x t := by
   rfl
 
-/-- Uniqueness of solutions to `\label{equ:flow}`: if `V` is Lipschitz continuous and `Φ` is
+/-- Uniqueness of solutions to Eq. (1) (`main.tex:128`): if `V` is Lipschitz continuous and `Φ` is
 time-continuous and solves `IsIntegralFlow V Φ`, then `Φ t x = ODE.globalSolution V hv x t`. -/
 theorem eq_globalSolution_of_isIntegralFlow
     {V : EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D)} {K : ℝ≥0} (hv : LipschitzWith K V)
@@ -344,6 +350,7 @@ theorem eq_globalSolution_of_isIntegralFlow
 
 /-- The **Koopman composition operator** `K_t` associated with a flow map `Φ : ℝ → X → X` at time
 `t ∈ ℝ`, acting `ℂ`-linearly on observables `f : X → ℂ` by `(K_t f)(x) = f(Φ_t(x))`. -/
+@[nolint defsWithUnderscore]
 def koopmanOp {X : Type*} (Φ : ℝ → X → X) (t : ℝ) : (X → ℂ) →ₗ[ℂ] (X → ℂ) where
   toFun f := f ∘ Φ t
   map_add' _ _ := rfl
@@ -419,8 +426,9 @@ theorem spectrum_koopmanL2CLM_subset_circle_of_isFlowGroup {X : Type*} [Measurab
 
 /-- A pair `(eeig, lam)` of an observable `eeig : X → ℂ` and complex scalar `lam ∈ ℂ` is a
 **Koopman eigenpair** of a continuous-time flow `Φ : ℝ → X → X`
-(equation `\label{equ:almostKoopman}`) if `eeig(Φ_t(x)) = e^{lam * t} eeig(x)` for all `t ∈ ℝ` and
+(equation Eq. (2) (`main.tex:131`)) if `eeig(Φ_t(x)) = e^{lam * t} eeig(x)` for all `t ∈ ℝ` and
 `x ∈ X`. -/
+@[nolint defsWithUnderscore]
 def IsKoopmanEigenpair {X : Type*} (Φ : ℝ → X → X) (eeig : X → ℂ) (lam : ℂ) : Prop :=
   ∀ (t : ℝ) (x : X), eeig (Φ t x) = Complex.exp (lam * (t : ℂ)) * eeig x
 
@@ -444,7 +452,7 @@ theorem isKoopmanEigenpair_iff_flow_isKoopmanEigenfunction {X : Type*} [Topologi
     IsKoopmanEigenpair ⇑φ eeig lam ↔ φ.IsKoopmanEigenfunction eeig lam := by
   rw [isKoopmanEigenpair_iff, Flow.isKoopmanEigenfunction_iff]
 
-/-- Equivalence between the pointwise eigenfunction equation `\label{equ:almostKoopman}`
+/-- Equivalence between the pointwise eigenfunction equation Eq. (2) (`main.tex:131`)
 (`eeig(Φ_t(x)) = e^{lam * t} eeig(x)`) and the Koopman operator equation
 `K_t eeig = e^{lam * t} • eeig` (Section II, lines 130–131). -/
 theorem isKoopmanEigenpair_iff_koopmanOp {X : Type*} (Φ : ℝ → X → X) (eeig : X → ℂ) (lam : ℂ) :
@@ -504,6 +512,7 @@ variable {X : Type*} {N M : ℕ}
 
 /-- The `n`-th sampling time interval `Δt_n = t_{n+1} - t_n` associated with a sequence of
 `N + 1` observation timestamps `t : Fin (N + 1) → ℝ` (Section III, line 173). -/
+@[nolint defsWithUnderscore]
 def timeInterval (t : Fin (N + 1) → ℝ) (n : Fin N) : ℝ :=
   t n.succ - t n.castSucc
 
@@ -516,6 +525,7 @@ lemma timeInterval_def (t : Fin (N + 1) → ℝ) (n : Fin N) :
 /-- The empirical Koopman invariance residual loss
 `L(φ, λ) = (1 / N) ∑_{n=1}^N |φ(x(t_{n+1})) - e^{λ (t_{n+1} - t_n)} φ(x(t_n))|^2`
 (Section III, lines 139–142). -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalKoopmanLoss (x : Fin (N + 1) → X) (t : Fin (N + 1) → ℝ)
     (φ : X → ℂ) (lam : ℂ) : ℝ :=
   (1 / (N : ℝ)) * ∑ n : Fin N,
@@ -536,7 +546,7 @@ theorem empiricalKoopmanLoss_nonneg (x : Fin (N + 1) → X) (t : Fin (N + 1) →
   mul_nonneg (div_nonneg zero_le_one (Nat.cast_nonneg N))
     (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
 
-/-- Equivalence `\label{eq:basicloss}` (Section III, lines 137–139): for `N > 0`, the empirical
+/-- Equivalence Eq. (3) (`main.tex:139`) (Section III, lines 137–139): for `N > 0`, the empirical
 Koopman loss vanishes if and only if `φ(x(t_{n+1})) = e^{λ (t_{n+1} - t_n)} φ(x(t_n))` for every
 sample transition `n ∈ {1, …, N}`. -/
 theorem empiricalKoopmanLoss_eq_zero_iff [NeZero N] (x : Fin (N + 1) → X)
@@ -580,6 +590,7 @@ theorem empiricalKoopmanLoss_eq_zero_of_trajectory {Φ : ℝ → X → X} (hΦ :
 /-- The linear combination observable `(a† G)(p) = ∑_{m=1}^M conj(a_m) g_m(p) = star a ⬝ᵥ G(p)`
 spanned by a dictionary `G : X → Fin M → ℂ` with coefficient vector `a ∈ ℂ^M`
 (Section III, lines 149–152). -/
+@[nolint defsWithUnderscore]
 def dictObservable (G : X → Fin M → ℂ) (a : Fin M → ℂ) (p : X) : ℂ :=
   star a ⬝ᵥ G p
 
@@ -611,6 +622,7 @@ theorem dictObservable_injective_of_linearIndependent {G : X → Fin M → ℂ}
 /-- The dictionary residual vector
 `G(x(t_{n+1})) - e^{λ (t_{n+1} - t_n)} G(x(t_n)) ∈ ℂ^M` at sample transition `n`
 (Section III, lines 161–163). -/
+@[nolint defsWithUnderscore]
 noncomputable def dictResidual (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
     (t : Fin (N + 1) → ℝ) (lam : ℂ) (n : Fin N) : Fin M → ℂ :=
   G (x n.succ) - Complex.exp (lam * (timeInterval t n : ℂ)) • G (x n.castSucc)
@@ -638,9 +650,10 @@ lemma dictObservable_residual_eq_dotProduct (G : X → Fin M → ℂ) (x : Fin (
       star a ⬝ᵥ dictResidual G x t lam n := by
   simp only [dictObservable_apply, dictResidual_def, dotProduct_sub, dotProduct_smul, smul_eq_mul]
 
-/-- The `M × M` complex matrix `C(λ)` defined in `\label{eq:bfCDef}` (Section III, lines 160–163):
+/-- The `M × M` complex matrix `C(λ)` defined in Eq. (4) (`main.tex:160-163`):
 `C(λ) = (1 / N) ∑_{n=1}^N r_n(λ) r_n(λ)†`, where
 `r_n(λ) = G(x(t_{n+1})) - e^{λ (t_{n+1} - t_n)} G(x(t_n))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def koopmanLossMatrix (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
     (t : Fin (N + 1) → ℝ) (lam : ℂ) : Matrix (Fin M) (Fin M) ℂ :=
   ((1 / (N : ℝ) : ℝ) : ℂ) • ∑ n : Fin N,
@@ -717,6 +730,7 @@ theorem isHermitian_koopmanLossMatrix (G : X → Fin M → ℂ) (x : Fin (N + 1)
 
 /-- Complex eigenvalue parameterization `λ(α, β) = α + i β` for `α, β ∈ ℝ`
 (Section III, line 173). -/
+@[nolint defsWithUnderscore]
 def complexEig (α β : ℝ) : ℂ :=
   (α : ℂ) + (β : ℂ) * Complex.I
 
@@ -739,6 +753,7 @@ lemma star_complexEig (α β : ℝ) : star (complexEig α β) = complexEig α (-
   apply Complex.ext <;> simp [complexEig]
 
 /-- The parameterized Hermitian matrix `C(α, β) = C(α + i β)` (Section III, lines 173–180). -/
+@[nolint defsWithUnderscore]
 noncomputable def matC (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
     (t : Fin (N + 1) → ℝ) (α β : ℝ) : Matrix (Fin M) (Fin M) ℂ :=
   koopmanLossMatrix G x t (complexEig α β)
@@ -757,8 +772,9 @@ lemma matC_apply (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
         star (dictResidual G x t (complexEig α β) n j) :=
   koopmanLossMatrix_apply G x t (complexEig α β) i j
 
-/-- The parameterized loss `L(α, β, a) = L(a† G, α + i β)` in `\label{eq:min_prob}`
+/-- The parameterized loss `L(α, β, a) = L(a† G, α + i β)` in Eq. (5) (`main.tex:175-179`)
 (Section III, lines 175–179). -/
+@[nolint defsWithUnderscore]
 noncomputable def paramLoss (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
     (t : Fin (N + 1) → ℝ) (α β : ℝ) (a : Fin M → ℂ) : ℝ :=
   empiricalKoopmanLoss x t (dictObservable G a) (complexEig α β)
@@ -802,6 +818,7 @@ theorem eigenvaluesInc_matC_nonneg (G : X → Fin M → ℂ) (x : Fin (N + 1) �
 /-- Canonical unit eigenvector `u_M(A) ∈ ℂ^M` associated with the smallest eigenvalue
 `hA.minEigenvalue` (`Matrix.IsHermitian.minEigenvalue`) of a Hermitian matrix `A`
 (Section III, line 184). -/
+@[nolint defsWithUnderscore]
 noncomputable def smallestUnitEigenvector [NeZero M] {A : Matrix (Fin M) (Fin M) ℂ}
     (hA : A.IsHermitian) : Fin M → ℂ :=
   ((isSymmetric_toEuclideanLin_iff.mpr hA).eigenvectorBasis finrank_euclideanSpace
@@ -862,9 +879,10 @@ theorem minEigenvalue_le_re_quadForm_of_unit [NeZero M] {A : Matrix (Fin M) (Fin
   simpa only [hsum, mul_one, RCLike.re_to_complex] using hA.minEigenvalue_mul_sum_norm_sq_le a
 
 /-- The objective function `λ_M(α, β) = λ_min(C(α, β))` of the reduced optimization problem
-`\label{eq:eigenproblem}` (Section III, lines 185–189), defined via
+Eq. (6) (`main.tex:185-188`) (Section III, lines 185–189), defined via
 `Matrix.IsHermitian.minEigenvalue`. Note that `main.tex` line 184 writes `λ_M : H(M) → ℂ`, while
 line 183 establishes that the spectrum is real and nonnegative. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaM [NeZero M] (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
     (t : Fin (N + 1) → ℝ) (α β : ℝ) : ℝ :=
   (isHermitian_matC G x t α β).minEigenvalue
@@ -877,6 +895,7 @@ lemma lambdaM_def [NeZero M] (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
 
 /-- The unit eigenvector `u_M(α, β) = u_M(C(α, β))` associated with `λ_M(α, β)`
 (Section III, lines 184–189). -/
+@[nolint defsWithUnderscore]
 noncomputable def uM [NeZero M] (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
     (t : Fin (N + 1) → ℝ) (α β : ℝ) : Fin M → ℂ :=
   smallestUnitEigenvector (isHermitian_matC G x t α β)
@@ -888,7 +907,7 @@ lemma uM_def [NeZero M] (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
   rfl
 
 /-- Unit Euclidean norm equivalence `‖a‖₂² = 1 ↔ a† a = 1` on `ℂ^M`
-(`\label{eq:min_prob}`, Section III, line 178). -/
+(Eq. (5) (`main.tex:175-179`), Section III, line 178). -/
 theorem norm_toLp_sq_eq_one_iff (a : Fin M → ℂ) :
     ‖(WithLp.toLp 2 a : EuclideanSpace ℂ (Fin M))‖ ^ 2 = 1 ↔ star a ⬝ᵥ a = 1 := by
   rw [EuclideanSpace.norm_sq_eq]
@@ -937,9 +956,9 @@ theorem paramLoss_uM [NeZero M] (G : X → Fin M → ℂ) (x : Fin (N + 1) → X
   rw [paramLoss_eq_quadForm, mulVec_uM, dotProduct_smul, star_dotProduct_uM, smul_eq_mul,
     mul_one, Complex.ofReal_re]
 
-/-- Equivalence between the constrained inner minimization over `‖a‖₂² = 1` in `\label{eq:min_prob}`
-and the smallest eigenvalue `λ_M(C(α, β))` in `\label{eq:eigenproblem}` for fixed `(α, β)`
-(Section III, lines 180–188). -/
+/-- Equivalence between the constrained inner minimization over `‖a‖₂² = 1` in Eq. (5)
+(`main.tex:175-179`) and the smallest eigenvalue `λ_M(C(α, β))` in Eq. (6) (`main.tex:185-188`)
+for fixed `(α, β)` (Section III, lines 180–188). -/
 theorem isLeast_paramLoss_unit_sphere [NeZero M] (G : X → Fin M → ℂ)
     (x : Fin (N + 1) → X) (t : Fin (N + 1) → ℝ) (α β : ℝ) :
     IsLeast {r : ℝ | ∃ a : Fin M → ℂ, star a ⬝ᵥ a = 1 ∧ paramLoss G x t α β a = r}
@@ -948,7 +967,7 @@ theorem isLeast_paramLoss_unit_sphere [NeZero M] (G : X → Fin M → ℂ)
     fun _ ⟨_, ha, hr⟩ ↦ hr ▸ lambdaM_le_paramLoss_of_unit G x t α β ha⟩
 
 /-- Form of `isLeast_paramLoss_unit_sphere` expressed directly with the Euclidean norm constraint
-`‖a‖₂² = 1` matching `\label{eq:min_prob}` (Section III, lines 176–188). -/
+`‖a‖₂² = 1` matching Eq. (5) (`main.tex:175-179`) (Section III, lines 176–188). -/
 theorem isLeast_paramLoss_l2_unit_sphere [NeZero M] (G : X → Fin M → ℂ)
     (x : Fin (N + 1) → X) (t : Fin (N + 1) → ℝ) (α β : ℝ) :
     IsLeast {r : ℝ | ∃ a : Fin M → ℂ,
@@ -957,8 +976,8 @@ theorem isLeast_paramLoss_l2_unit_sphere [NeZero M] (G : X → Fin M → ℂ)
   simp_rw [norm_toLp_sq_eq_one_iff]
   exact isLeast_paramLoss_unit_sphere G x t α β
 
-/-- Global infimum equality between `\label{eq:min_prob}` (jointly over `α, β ∈ ℝ` and
-`‖a‖₂² = 1`) and `\label{eq:eigenproblem}` (jointly over `α, β ∈ ℝ`). -/
+/-- Global infimum equality between Eq. (5) (`main.tex:175-179`) (jointly over `α, β ∈ ℝ` and
+`‖a‖₂² = 1`) and Eq. (6) (`main.tex:185-188`) (jointly over `α, β ∈ ℝ`). -/
 theorem sInf_paramLoss_unit_sphere_eq_sInf_lambdaM [NeZero M] (G : X → Fin M → ℂ)
     (x : Fin (N + 1) → X) (t : Fin (N + 1) → ℝ) :
     sInf {r : ℝ | ∃ (α β : ℝ) (a : Fin M → ℂ), star a ⬝ᵥ a = 1 ∧ paramLoss G x t α β a = r} =
@@ -983,7 +1002,7 @@ theorem sInf_paramLoss_unit_sphere_eq_sInf_lambdaM [NeZero M] (G : X → Fin M �
     rintro _ ⟨α, β, a, ha, rfl⟩
     exact (csInf_le hS₂_bdd ⟨α, β, rfl⟩).trans (lambdaM_le_paramLoss_of_unit G x t α β ha)
 
-/-- Global minimizer equivalence between `\label{eq:min_prob}` and `\label{eq:eigenproblem}`:
+/-- Global minimizer equivalence between Eq. (5) and Eq. (6) (`main.tex:175-188`):
 `(α₀, β₀)` extends to a global minimizer `(α₀, β₀, a₀)` with `‖a₀‖₂² = 1` of `paramLoss` if and
 only if `(α₀, β₀)` globally minimizes `lambdaM` over `ℝ × ℝ` (Section III, lines 175–188). -/
 theorem isLeast_paramLoss_joint_iff [NeZero M] (G : X → Fin M → ℂ)

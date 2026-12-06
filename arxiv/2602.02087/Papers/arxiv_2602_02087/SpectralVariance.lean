@@ -46,7 +46,7 @@ Combinatorial Bandits* (`arXiv:2602.02087v1`), under standard Lean axioms.
 - `Papers.arxiv_2602_02087.sum_pmf_dotProduct_pseudoInverse_sq_le`,
   `Papers.arxiv_2602_02087.expect_master_pseudoInverse_sq_le`: one-step and trajectory-level
   bounds on $\mathbb{E}[M^\top \Sigma^{+2} M] \le d \lambda_{\min}(\Sigma)^{-1}$.
-- `Papers.arxiv_2602_02087.spannerUniformPMF`,
+- `Papers.arxiv_2602_02087.spanner_mem`, `Papers.arxiv_2602_02087.spannerUniformPMF`,
   `Papers.arxiv_2602_02087.spanner_minEigenvalue_ge_div`,
   `Papers.arxiv_2602_02087.spanner_minEigenvalue_ge_inv_cube_of_exists`,
   `Papers.arxiv_2602_02087.exists_uniformCombActionSet_spanner_minEigenvalue_lt`: uniform
@@ -57,17 +57,15 @@ Combinatorial Bandits* (`arXiv:2602.02087v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `appendix.tex:744–746` (`\label{lem:projection}`, Lemma F.1):
+- `appendix.tex:744–746` (Lemma G.1):
   `range_toEuclideanLin_coOccurrenceMatrix`, `IsSpanningExplorationDist`,
   `coOccurrenceMatrix_mul_pseudoInverse_eq_orthProj`,
   `pseudoInverse_mul_coOccurrenceMatrix_eq_orthProj`,
   `dotProduct_pseudoInverse_mul_coOccurrenceMatrix_eq`.
-- `5-combcp.tex:146–150` (`\label{lem:key_}`, Lemma 3.8) & `appendix.tex:239–269`
-  (`\label{lem:key}`, Lemma D.1):
+- `5-combcp.tex:146–150` (Lemma 3.13) & `appendix.tex:239–269` (Lemma E.1):
   `sum_pmf_dotProduct_pseudoInverse_sq_le`, `sum_pmf_dotProduct_pseudoInverse_pow_two_le`,
   `expect_master_pseudoInverse_sq_le`.
-- `5-combcp.tex:61–65` (`\label{lem: 2016_lem_}`, Lemma 3.3) & `appendix.tex:311–352`
-  (`\label{lem: 2016_lem}`, Lemma E.3):
+- `5-combcp.tex:61–65` (Lemma 3.5) & `appendix.tex:311–352` (Lemma F.3):
   `spannerUniformPMF`, `spanner_minEigenvalue_ge_div`,
   `spanner_minEigenvalue_ge_inv_cube_of_exists`,
   `spanner_minEigenvalue_ge_inv_four_cube_of_exists`,
@@ -75,9 +73,9 @@ Combinatorial Bandits* (`arXiv:2602.02087v1`), under standard Lean axioms.
 
 ## Formalization Notes
 
-In `5-combcp.tex:61–65` (`\label{lem: 2016_lem_}`, Lemma 3.3) and `appendix.tex:311–352`
-(`\label{lem: 2016_lem}`, Lemma E.3), `arXiv:2602.02087v1` states $\lambda_{\min}(\mu) \ge
-1 / (C^2 d^3)$ (and $1 / (4 d^3)$ for $C = 2$) for the uniform distribution $\mu$ over any
+In `5-combcp.tex:61–65` (Lemma 3.5) and `appendix.tex:311–352` (Lemma F.3),
+`arXiv:2602.02087v1` states $\lambda_{\min}(\mu) \ge 1 / (C^2 d^3)$ (and $1 / (4 d^3)$ for
+$C = 2$) for the uniform distribution $\mu$ over any
 $C$-approximate barycentric spanner of $A \subseteq \mathbb{R}^d$. Its proof (`appendix.tex:348`)
 correctly establishes $\lambda_{\min}(\mu) \ge \lambda_{\min}(\mu') / (C^2 d^2)$ for every
 distribution $\mu'$ on $A$, and then invokes John's theorem on $A \subseteq \{0, 1\}^d$ to claim
@@ -102,6 +100,7 @@ namespace Papers.arxiv_2602_02087
 /-! ### 1. Eigenvalues and Moore–Penrose Pseudo-Inverse Spectral Bounds -/
 
 /-- Minimum eigenvalue of a real Hermitian $d \times d$ matrix for $d \ge 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def minEigenvalue {d : ℕ} (hd : 1 ≤ d) {S : Matrix (Fin d) (Fin d) ℝ}
     (hS : S.IsHermitian) : ℝ :=
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
@@ -141,6 +140,7 @@ theorem minEigenvalue_nonneg_of_posSemidef {d : ℕ} (hd : 1 ≤ d) {S : Matrix 
   (le_minEigenvalue_iff hd hS.isHermitian).mpr hS.eigenvalues_nonneg
 
 /-- Set of eigenpair indices with nonzero eigenvalues for a real Hermitian matrix. -/
+@[nolint defsWithUnderscore]
 noncomputable def nonzeroEigenvalueIndices {d : ℕ} {S : Matrix (Fin d) (Fin d) ℝ}
     (hS : S.IsHermitian) : Finset (Fin d) :=
   Finset.univ.filter fun i ↦ hS.eigenvalues i ≠ 0
@@ -157,6 +157,7 @@ theorem mem_nonzeroEigenvalueIndices_iff {d : ℕ} {S : Matrix (Fin d) (Fin d) �
 
 /-- Minimum nonzero eigenvalue of a real Hermitian matrix (equal to `0` when all eigenvalues
 vanish). -/
+@[nolint defsWithUnderscore]
 noncomputable def minNonzeroEigenvalue {d : ℕ} {S : Matrix (Fin d) (Fin d) ℝ}
     (hS : S.IsHermitian) : ℝ :=
   if hne : (nonzeroEigenvalueIndices hS).Nonempty then
@@ -604,6 +605,7 @@ theorem range_toEuclideanLin_coOccurrenceMatrix {d : ℕ} {A : Finset (Fin d →
 
 /-- A probability mass function $\mu$ on $A$ is a spanning exploration distribution if $A$
 contains at least one nonzero action and the support of $\mu$ has the same linear span as $A$. -/
+@[nolint defsWithUnderscore]
 def IsSpanningExplorationDist {d : ℕ} (A : Finset (Fin d → ℝ)) (μ : PMF A) : Prop :=
   (∃ M ∈ A, M ≠ 0) ∧
     Submodule.span ℝ {M : Fin d → ℝ | ∃ hM : M ∈ A, μ ⟨M, hM⟩ ≠ 0} =
@@ -1067,6 +1069,7 @@ private theorem isProbDist_spannerUniform {d : ℕ} {A : Finset (Fin d → ℝ)}
 
 /-- Uniform exploration probability mass function on $A$ supported on the $d$ vectors of a
 $C$-approximate barycentric spanner $b$ of a spanning action set $A \subseteq \mathbb{R}^d$. -/
+@[nolint defsWithUnderscore]
 noncomputable def spannerUniformPMF {d : ℕ} {A : Finset (Fin d → ℝ)} (hd : 1 ≤ d) {C : ℝ}
     {b : Fin d → Fin d → ℝ}
     (hb : Optimization.IsApproxBarycentricSpanner C (A : Set (Fin d → ℝ)) b)

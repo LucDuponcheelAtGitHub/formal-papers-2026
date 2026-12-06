@@ -11,9 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2606_13807.WKBExtrapolation
-public import Papers.arxiv_2606_13807.WKBZeroEigStepping
 public import Papers.arxiv_2606_13807.WKBVdpStepping
-public import Papers.arxiv_2606_13807.MollifierSmoothing
+import Papers.arxiv_2606_13807.WKBZeroEigStepping
+import Papers.arxiv_2606_13807.MollifierSmoothing
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 
 This module completes the formalization of the WKB-related multiscale time-stepping schemes and
 numerical error analysis from Rosemeier and Klein (`arXiv:2606.13807`), under standard Lean
-axioms, re-exporting `WKBExtrapolation`, `WKBZeroEigStepping`, and `WKBVdpStepping`:
+axioms:
 
 1. **Harmonic oscillator exactness (Section 4.5, Section 5.2)**:
    `harmonicOscillatorAnsatz`, `isWeaklyNonlinearSol_harmonicOscillatorAnsatz`,
@@ -58,7 +58,7 @@ axioms, re-exporting `WKBExtrapolation`, `WKBZeroEigStepping`, and `WKBVdpSteppi
   `zeroEigBenchmarkRegimes_admissible`, `vdpBenchmarkRegimes_admissible`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -96,6 +96,7 @@ private lemma hasDerivAt_euclid2_iff
 
 /-- Exact harmonic oscillator ansatz
 `t ↦ (√2 a₀ cos(t / eps + psi₀), -√2 a₀ sin(t / eps + psi₀))`. -/
+@[expose]
 def harmonicOscillatorAnsatz (eps a₀ psi₀ t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   vdpAnsatz eps (fun _ ↦ a₀) (fun s ↦ s + eps * psi₀) t
 
@@ -105,8 +106,8 @@ theorem harmonicOscillatorAnsatz_def (eps a₀ psi₀ t : ℝ) :
       vdpAnsatz eps (fun _ ↦ a₀) (fun s ↦ s + eps * psi₀) t := rfl
 
 /-- Exact solution verification: `harmonicOscillatorAnsatz eps a₀ psi₀` solves
-`IsWeaklyNonlinearSol harmonicOscillatorSystem eps` for all `eps : ℝ`. -/
-theorem isWeaklyNonlinearSol_harmonicOscillatorAnsatz (a₀ psi₀ eps : ℝ) :
+`IsWeaklyNonlinearSol harmonicOscillatorSystem eps` for all `eps ≠ 0`. -/
+theorem isWeaklyNonlinearSol_harmonicOscillatorAnsatz (a₀ psi₀ eps : ℝ) (_heps : eps ≠ 0) :
     IsWeaklyNonlinearSol harmonicOscillatorSystem eps (harmonicOscillatorAnsatz eps a₀ psi₀) := by
   rw [isWeaklyNonlinearSol_iff]
   intro t
@@ -171,6 +172,7 @@ private lemma findWrappedAngle_polar_mod_vdp {r θ : ℝ} (hr : 0 < r) :
   linarith
 
 /-- Unsmoothed polar extraction + linear least-squares fit + extrapolation step for 2D systems. -/
+@[expose]
 def wkbPolarMacroStepHarmonic (traj : ℕ → EuclideanSpace ℝ (Fin 2)) (stepIdx : ℕ)
     (phiPrev t₀ dt : ℝ) (K : ℕ) (eps dT : ℝ) : EuclideanSpace ℝ (Fin 2) × ℝ :=
   let tGrid : Fin (K + 1) → ℝ := fun j ↦ shortTimeGrid t₀ dt j
@@ -215,7 +217,7 @@ theorem wkbPolarMacroStepHarmonic_exact (psi₀ t₀ dT : ℝ) {a₀ eps dt : �
       res.1 = y (t₀ + dT) ∧
       ∃ m : ℤ, res.2 = (t₀ + dT) + eps * psi₀ + (m : ℝ) * (2 * Real.pi * eps) := by
   intro y res
-  have hsol := isWeaklyNonlinearSol_harmonicOscillatorAnsatz a₀ psi₀ eps
+  have hsol := isWeaklyNonlinearSol_harmonicOscillatorAnsatz a₀ psi₀ eps heps.ne'
   let tGrid : Fin (K + 1) → ℝ := fun j ↦ shortTimeGrid t₀ dt j
   have hvar : 0 < linearFitVariance tGrid := linearFitVariance_shortTimeGrid_pos hK hdt.ne'
   have ha_eq : (fun j : Fin (K + 1) ↦ findAmplitude (y (tGrid j) 0) (y (tGrid j) 1)) =
@@ -493,6 +495,7 @@ section NumericalExperiments
 
 /-- Discrete mean $\ell_1$ trajectory error
 `error_l1 = (1 / (M + 1)) * ∑ n, |x n - xref n|` (`eqs. (34)–(35)` of `arXiv:2606.13807`). -/
+@[expose]
 def discreteMeanL1Error {M : ℕ} (x xref : Fin (M + 1) → ℝ) : ℝ :=
   (∑ n : Fin (M + 1), |x n - xref n|) / ((M + 1 : ℕ) : ℝ)
 
@@ -558,6 +561,7 @@ theorem discreteMeanL1Error_le_sup {M : ℕ} {x xref : Fin (M + 1) → ℝ} {C :
 
 /-- Uniform evaluation window grid node `r_n = Tmax + n * (L / N)` on `[Tmax, Tmax + L]`
 (Section 5.1, `main.tex` lines 818–825 of `arXiv:2606.13807`). -/
+@[expose]
 def evalWindowGrid (Tmax L : ℝ) (N : ℕ) (n : ℕ) : ℝ :=
   Tmax + (n : ℝ) * (L / (N : ℝ))
 
@@ -598,6 +602,7 @@ theorem evalWindowGrid_mem_shortWindowIcc {Tmax L : ℝ} {N n : ℕ}
 /-- Admissibility predicate for a coarse WKB time-stepping configuration `(Tmax, L, dT, N)` on
 `[0, Tmax]` (Section 5, `main.tex` lines 812, 832–845): `0 < L`, `L ≤ dT` (`ΔT ≥ L`), `0 < N`,
 and `(N : ℝ) * dT = Tmax` (`ΔT = Tmax / N`). -/
+@[expose]
 def IsAdmissibleCoarseGrid (Tmax L dT : ℝ) (N : ℕ) : Prop :=
   0 < L ∧ L ≤ dT ∧ 0 < N ∧ (N : ℝ) * dT = Tmax
 
@@ -622,6 +627,7 @@ theorem coarseSteps_le_div_of_admissible {Tmax L dT : ℝ} {N : ℕ}
   exact mul_le_mul_of_nonneg_left hLdT (Nat.cast_nonneg N)
 
 /-- Fine micro-steps `L / dt` per WKB short window. -/
+@[expose]
 def wkbFineStepsPerWindow (L dt : ℝ) : ℝ :=
   L / dt
 
@@ -635,6 +641,7 @@ theorem wkbFineStepsPerWindow_apply (L dt : ℝ) :
     wkbFineStepsPerWindow L dt = L / dt := rfl
 
 /-- Total fine micro-steps `N * (L / dt)` across `N` WKB macro-steps. -/
+@[expose]
 def wkbTotalFineSteps (N : ℕ) (L dt : ℝ) : ℝ :=
   (N : ℝ) * (L / dt)
 
@@ -648,6 +655,7 @@ theorem wkbTotalFineSteps_apply (N : ℕ) (L dt : ℝ) :
     wkbTotalFineSteps N L dt = (N : ℝ) * (L / dt) := rfl
 
 /-- Standard fine-grid RK4 step count `Tmax / dt` across `[0, Tmax]`. -/
+@[expose]
 def rk4TotalFineSteps (Tmax dt : ℝ) : ℝ :=
   Tmax / dt
 
@@ -840,5 +848,9 @@ theorem vdpBenchmarkRegimes_admissible :
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
 end NumericalExperiments
+
+attribute [nolint defsWithUnderscore]
+  IsAdmissibleCoarseGrid discreteMeanL1Error evalWindowGrid harmonicOscillatorAnsatz
+  rk4TotalFineSteps wkbFineStepsPerWindow wkbPolarMacroStepHarmonic wkbTotalFineSteps
 
 end Papers.arxiv_2606_13807

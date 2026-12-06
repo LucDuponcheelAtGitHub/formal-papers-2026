@@ -29,10 +29,8 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Section II-B (`\label{mg11 analysis}`), Eqs. (7)–(10) (`\label{XYT-MG11}`,
-  `\label{Age_d_general_2}`, `\label{age_disp_mg11}`, `\label{Remark-1}`, `\label{Dbar_P}`).
-* Section III, Theorem 1 (`\label{coro_2}`), Eqs. (18)–(20) (`\label{K_AoI_MG}`,
-  `\label{hiorderdispersion}`).
+* Section II-B (`Age_Dispersion.tex:253-303`), Eqs. (7)–(10), Remark 1.
+* Section III, Theorem 1 (`Age_Dispersion.tex:462-484`), Eqs. (21)–(23).
 
 ## Formalization notes
 
@@ -75,6 +73,7 @@ private lemma indepFun_eval_succ_Iic {α : Type*} [MeasurableSpace α]
 /-! ### Section 1: Stationary Ergodic M/G/1/1 Process and Sample-Path Identities -/
 
 /-- Canonical stationary ergodic M/G/1/1 renewal process law on `ℕ → MG11Cycle`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11ProcessLaw (ν : Measure ℝ) (lam theta : ℝ) : Measure (ℕ → MG11Cycle) :=
   Measure.infinitePi (fun _ : ℕ ↦ mg11CycleLaw ν lam theta)
 /-- Definitional expansion of `mg11ProcessLaw`. -/
@@ -82,30 +81,35 @@ theorem mg11ProcessLaw_def (ν : Measure ℝ) (lam theta : ℝ) :
     mg11ProcessLaw ν lam theta =
       Measure.infinitePi (fun _ : ℕ ↦ mg11CycleLaw ν lam theta) := by rfl
 /-- Delivery timestamp $t'_n(\omega) = \sum_{m=0}^n Y_m(\omega)$ of the $n$-th delivered update. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11ProcessDelivTime (ω : ℕ → MG11Cycle) (n : ℕ) : ℝ :=
   ∑ m ∈ Finset.range (n + 1), mg11CycleInterdeparture (ω m)
 /-- Definitional expansion of `mg11ProcessDelivTime`. -/
 theorem mg11ProcessDelivTime_def (ω : ℕ → MG11Cycle) (n : ℕ) :
     mg11ProcessDelivTime ω n = ∑ m ∈ Finset.range (n + 1), mg11CycleInterdeparture (ω m) := by rfl
 /-- Generation timestamp $t_n(\omega) = t'_n(\omega) - T_n(\omega)$ of the $n$-th update. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11ProcessGenTime (ω : ℕ → MG11Cycle) (n : ℕ) : ℝ :=
   mg11ProcessDelivTime ω n - mg11CycleSystemTime (ω n)
 /-- Definitional expansion of `mg11ProcessGenTime`. -/
 theorem mg11ProcessGenTime_def (ω : ℕ → MG11Cycle) (n : ℕ) :
     mg11ProcessGenTime ω n = mg11ProcessDelivTime ω n - mg11CycleSystemTime (ω n) := by rfl
 /-- Sample-path interdeparture time $Y_i(\omega) = t'_i(\omega) - t'_{i-1}(\omega)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11ProcessInterdeparture (ω : ℕ → MG11Cycle) (i : ℕ) : ℝ :=
   interdepartureTime (mg11ProcessDelivTime ω) i
 /-- Definitional expansion of `mg11ProcessInterdeparture`. -/
 theorem mg11ProcessInterdeparture_def (ω : ℕ → MG11Cycle) (i : ℕ) :
     mg11ProcessInterdeparture ω i = interdepartureTime (mg11ProcessDelivTime ω) i := by rfl
 /-- Sample-path interarrival time $X_i(\omega) = t_i(\omega) - t_{i-1}(\omega)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11ProcessInterarrival (ω : ℕ → MG11Cycle) (i : ℕ) : ℝ :=
   interarrivalTime (mg11ProcessGenTime ω) i
 /-- Definitional expansion of `mg11ProcessInterarrival`. -/
 theorem mg11ProcessInterarrival_def (ω : ℕ → MG11Cycle) (i : ℕ) :
     mg11ProcessInterarrival ω i = interarrivalTime (mg11ProcessGenTime ω) i := by rfl
 /-- Sample-path system time $T_i(\omega) = t'_i(\omega) - t_i(\omega)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11ProcessSystemTime (ω : ℕ → MG11Cycle) (i : ℕ) : ℝ :=
   systemTime (mg11ProcessGenTime ω) (mg11ProcessDelivTime ω) i
 /-- Definitional expansion of `mg11ProcessSystemTime`. -/
@@ -357,14 +361,16 @@ theorem mg11Process_avgAgeDispersion_eq {i : ℕ} (hi : 1 ≤ i) :
       (by simp [integral_mg11ProcessSystemTime ν hν hlam htheta])
       (integral_Y_ne_zero ν hν hlam htheta (Nat.succ_pos i)),
     integral_mg11ProcessInterdeparture ν hν hlam htheta hi]
-/-- Zero-bridge stationary $(k-1)$-th order age dispersion for M/G/1/1 ($i \ge 1$). -/
-theorem mg11Process_avgKthAgeDispersion_eq {i : ℕ} (hi : 1 ≤ i) (k : ℕ) :
+/-- Zero-bridge stationary $(k-1)$-th order age dispersion for M/G/1/1
+($k \ge 1$, $k - 1 \le i$, $i \ge 1$). -/
+theorem mg11Process_avgKthAgeDispersion_eq {i : ℕ} (hi : 1 ≤ i) (k : ℕ)
+    (hk : 1 ≤ k) (hik : k - 1 ≤ i) :
     avgKthAgeDispersion (mg11ProcessLaw ν lam theta)
       (fun m ω ↦ mg11ProcessInterarrival ω m) (fun m ω ↦ mg11ProcessInterdeparture ω m) (k - 1) i =
-      ((k - 1 : ℕ) : ℝ) * mg11MeanInterdeparture ν lam theta := by
+      ((k : ℝ) - 1) * mg11MeanInterdeparture ν lam theta := by
   have hY := fun {m} hm ↦ integrable_mg11ProcessInterdeparture ν hν hlam htheta (i := m) hm
   have hT := integrable_mg11ProcessSystemTime ν hν hlam htheta
-  rw [avgKthAgeDispersion_eq_sub_one_mul_integral (T := fun m ω ↦ mg11ProcessSystemTime ω m)
+  rw [avgKthAgeDispersion_eq_sub_one_mul_integral hk hik (T := fun m ω ↦ mg11ProcessSystemTime ω m)
       (hY (Nat.succ_pos i))
       (fun j hj ↦ indepFun_mg11ProcessInterdeparture_succ_interarrival ν hlam htheta
         (Nat.succ_pos _) (by have := (Finset.mem_Icc.mp hj).1; omega))
@@ -423,16 +429,17 @@ theorem mg11Process_avgAoi_eq (i : ℕ) :
     ← integral_mg11CycleSystemTime ν hν hlam htheta,
     ← integral_mg11CycleInterdeparture ν hν hlam htheta]
   exact mg11Cycle_aoi_eq_mg11MeanAoi ν hν hlam htheta
-/-- Zero-bridge stationary average $k$-th order AoI for M/G/1/1 ($i \ge 1$). -/
-theorem mg11Process_avgKthAoi_eq {i : ℕ} (hi : 1 ≤ i) (k : ℕ) :
+/-- Zero-bridge stationary average $k$-th order AoI for M/G/1/1
+($k \ge 1$, $k - 1 \le i$, $i \ge 1$). -/
+theorem mg11Process_avgKthAoi_eq {i : ℕ} (hi : 1 ≤ i) (k : ℕ) (hk : 1 ≤ k) (hik : k - 1 ≤ i) :
     avgKthAoi (mg11ProcessLaw ν lam theta)
       (fun m ω ↦ mg11ProcessSystemTime ω m) (fun m ω ↦ mg11ProcessInterarrival ω m)
       (fun m ω ↦ mg11ProcessInterdeparture ω m) k i = mg11MeanKthAoi ν lam theta k := by
   rw [avgKthAoi_eq_avgAoi_add_avgKthAgeDispersion (integrable_aoiIntegrand ν hν hlam htheta i)
       (integrable_kthDispIntegrand ν hν hlam htheta hi k),
     mg11Process_avgAoi_eq ν hν hlam htheta i,
-    mg11Process_avgKthAgeDispersion_eq ν hν hlam htheta hi k,
-    ← mg11MeanKthAoi_eq_add_mul_mg11MeanInterdeparture]
+    mg11Process_avgKthAgeDispersion_eq ν hν hlam htheta hi k hk hik,
+    ← mg11MeanKthAoi_eq_of_one_le ν lam theta hk]
 
 /-! ### Section 4: Zero-Bridge-Hypothesis Almost-Sure Ergodic Convergence -/
 
@@ -477,8 +484,9 @@ theorem mg11Process_ae_tendsto_timeAvgKthAgeDispersion (k : ℕ) :
   have heq : avgKthAgeDispersion (mg11ProcessLaw ν lam theta)
       (fun m ω ↦ mg11ProcessInterarrival ω m) (fun m ω ↦ mg11ProcessInterdeparture ω m) k (k + 1) =
       (k : ℝ) * mg11MeanInterdeparture ν lam theta := by
-    simpa [Nat.add_sub_cancel] using
-      mg11Process_avgKthAgeDispersion_eq ν hν hlam htheta (i := k + 1) (Nat.succ_pos k) (k + 1)
+    have h := mg11Process_avgKthAgeDispersion_eq ν hν hlam htheta (i := k + 1) (Nat.succ_pos k)
+      (k + 1) (Nat.succ_pos k) (Nat.sub_le (k + 1) 1)
+    simpa [Nat.add_sub_cancel] using h
   rwa [heq] at hlim
 /-- Almost-sure ergodic convergence of $\overline{\Delta}_{k,n}(\omega)$ to $\Delta$. -/
 theorem mg11Process_ae_tendsto_timeAvgAoiFrom (k : ℕ) :
@@ -514,18 +522,20 @@ theorem mg11Process_ae_tendsto_timeAvgKthAoi {k : ℕ} (hk : 1 ≤ k) :
     (integrable_aoiIntegrand ν hν hlam htheta k) (integrable_kthDispIntegrand ν hν hlam htheta hk k)
     (integrable_mg11ProcessInterdeparture ν hν hlam htheta (Nat.succ_pos k))
     (integral_Y_ne_zero ν hν hlam htheta (Nat.succ_pos k))
-  rwa [mg11Process_avgKthAoi_eq ν hν hlam htheta hk k] at hlim
+  rwa [mg11Process_avgKthAoi_eq ν hν hlam htheta hk k hk (Nat.sub_le k 1)] at hlim
 end MG11ProcessTheory
 
 /-! ### Section 5: Non-Preemptive ($\theta = 0$) Stationary Ergodic M/G/1/1 Process -/
 
 /-- Single renewal cycle law $\mathrm{Exp}(\lambda) \otimes \nu$ of the non-preemptive queue. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11NonPreemptiveCycleLaw (ν : Measure ℝ) (lam : ℝ) : Measure (ℝ × ℝ) :=
   (expMeasure lam).prod ν
 /-- Definitional expansion of `mg11NonPreemptiveCycleLaw`. -/
 theorem mg11NonPreemptiveCycleLaw_def (ν : Measure ℝ) (lam : ℝ) :
     mg11NonPreemptiveCycleLaw ν lam = (expMeasure lam).prod ν := by rfl
 /-- Canonical stationary ergodic process law on `ℕ → ℝ × ℝ` of i.i.d. non-preemptive cycles. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11NonPreemptiveProcessLaw (ν : Measure ℝ) (lam : ℝ) : Measure (ℕ → ℝ × ℝ) :=
   Measure.infinitePi (fun _ : ℕ ↦ mg11NonPreemptiveCycleLaw ν lam)
 /-- Definitional expansion of `mg11NonPreemptiveProcessLaw`. -/
@@ -533,11 +543,21 @@ theorem mg11NonPreemptiveProcessLaw_def (ν : Measure ℝ) (lam : ℝ) :
     mg11NonPreemptiveProcessLaw ν lam =
       Measure.infinitePi (fun _ : ℕ ↦ mg11NonPreemptiveCycleLaw ν lam) := by rfl
 /-- Delivery timestamps $t'_n(\omega) = \sum_{m=0}^n (I_m + S_m)$ of the non-preemptive process. -/
+@[nolint defsWithUnderscore]
 def mg11NonPreemptiveProcessDelivTime (ω : ℕ → ℝ × ℝ) (n : ℕ) : ℝ :=
   ∑ m ∈ Finset.range (n + 1), ((ω m).1 + (ω m).2)
+/-- Definitional expansion of `mg11NonPreemptiveProcessDelivTime`. -/
+theorem mg11NonPreemptiveProcessDelivTime_def (ω : ℕ → ℝ × ℝ) (n : ℕ) :
+    mg11NonPreemptiveProcessDelivTime ω n = ∑ m ∈ Finset.range (n + 1), ((ω m).1 + (ω m).2) := by
+  rfl
 /-- Generation timestamps $t_n(\omega) = t'_n(\omega) - S_n$ of the non-preemptive process. -/
+@[nolint defsWithUnderscore]
 def mg11NonPreemptiveProcessGenTime (ω : ℕ → ℝ × ℝ) (n : ℕ) : ℝ :=
   mg11NonPreemptiveProcessDelivTime ω n - (ω n).2
+/-- Definitional expansion of `mg11NonPreemptiveProcessGenTime`. -/
+theorem mg11NonPreemptiveProcessGenTime_def (ω : ℕ → ℝ × ℝ) (n : ℕ) :
+    mg11NonPreemptiveProcessGenTime ω n = mg11NonPreemptiveProcessDelivTime ω n - (ω n).2 := by
+  rfl
 
 section NonPreemptive
 variable (ν : Measure ℝ) [IsProbabilityMeasure ν] {lam : ℝ}

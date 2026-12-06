@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Classification of Boolean Degree One Functions over $\mathbb{F}_2$
 
-This module formalizes Section 5 of `arXiv:2606.23465`, proving under standard
+This module formalizes Section 5 of `arXiv:2606.23465v2`, proving under standard
 Lean axioms that the Grassmann scheme $J_2(4, 2)$ is degree-one trivial (`IsDegreeOneTrivial`).
 
 ## Main declarations
@@ -38,16 +38,16 @@ Lean axioms that the Grassmann scheme $J_2(4, 2)$ is degree-one trivial (`IsDegr
 
 ## Source correspondence
 
-From `exposition.tex` (`arXiv:2606.23465`, Section 5):
-- Lemma `\label{lem:J232}`: `j232_classification` and `j232_plane_dichotomy`.
-- Proposition `\label{pro:F2}`: `isDegreeOneTrivial_zmod2_four_two`.
+From `exposition.tex` (`arXiv:2606.23465v2`, Section 5):
+- Lemma 5.2 (`exposition.tex:500-515`): `j232_classification` and `j232_plane_dichotomy`.
+- Proposition 5.1 (`exposition.tex:494-496`): `isDegreeOneTrivial_zmod2_four_two`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_23465
 
@@ -57,14 +57,17 @@ section CoefficientSets
 
 /-- The coefficient set $C_+ = \{-1/2, 0, 1/2, 1\}$ arising from trivial functions on $J_2(n, 2)$
 whose expansions omit the constant $1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def f2CPlus : Set ℝ := {-1 / 2, 0, 1 / 2, 1}
 
 /-- The coefficient set $C_- = \{-2/3, -1/6, 1/3, 5/6\}$ obtained from $C_+$ under the complement
 map $c \mapsto 1/3 - c$. -/
+@[nolint defsWithUnderscore]
 noncomputable def f2CMinus : Set ℝ := {-2 / 3, -1 / 6, 1 / 3, 5 / 6}
 
 /-- The coefficient set $D = \{-1/3, 1/6, 2/3\}$ arising from the non-trivial Boolean functions on
 $J_2(3, 2)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def f2D : Set ℝ := {-1 / 3, 1 / 6, 2 / 3}
 
 /-- Definitional characterization of `f2CPlus`. -/
@@ -409,6 +412,7 @@ section J232Classification
 /-- Explicit inversion formula recovering the degree-one point coefficient $c_p(f)$ for any
 function $f : J_2(3, 2) \to \mathbb{R}$:
 $c_p(f) = \frac{1}{6}\left(2 \sum_{L : p \le L} f(L) - \sum_{L : p \not\le L} f(L)\right)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def j232Coeff (f : GrassmannScheme (ZMod 2) 3 2 → ℝ)
     (p : GrassmannPoint (ZMod 2) 3) : ℝ :=
   (1 / 6 : ℝ) *
@@ -1361,8 +1365,8 @@ private lemma all_planes_typeC
       rw [h1, Finset.sum_const, nsmul_eq_mul, Nat.cast_id]
     omega
 
-/-- Proposition `\label{pro:F2}` of `arXiv:2606.23465`: the Grassmann scheme $J_2(4, 2)$ is
-degree-one trivial (`IsDegreeOneTrivial`). -/
+/-- Proposition 5.1 (`exposition.tex:494-496`) of `arXiv:2606.23465v2`: the Grassmann scheme
+$J_2(4, 2)$ is degree-one trivial (`IsDegreeOneTrivial`). -/
 theorem isDegreeOneTrivial_zmod2_four_two : IsDegreeOneTrivial (ZMod 2) 4 2 := by
   classical
   intro f hf hf_deg

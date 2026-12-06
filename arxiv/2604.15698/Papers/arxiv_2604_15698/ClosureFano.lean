@@ -31,6 +31,8 @@ Formalization of Section VII.B and Appendix A.7 of Jianfeng Xu,
     `log₂(|A| - 1)` Fano penalty.
   - `semantic_fano_tight_unconditional`: general erasure-allowing regime on `S_hat ⊆ Cn S_O` with
     the sharp `(|A| + 1)`-ary Fano penalty `ε_{\Cn} log₂ |A|`.
+  - `semantic_fano_classical_of_redundantPart_eq_empty`: reduction to the classical Fano
+    inequality when `J = ∅`, `S_hat = S_O`, and `R_{\Cn}(s) = {s}`.
 - **Example 11.2 counterexample** (`exFanoWeightNNReal`, `exFanoCounterexamplePMF`,
   `exFanoCounterexampleChannel`, `exMinimal_semantic_fano_counterexample`) showing that the
   unadjusted `log₂(|A| - 1)` penalty is violated by constant erasure outputs on redundant symbols.
@@ -46,11 +48,13 @@ Formalization of Section VII.B and Appendix A.7 of Jianfeng Xu,
   `Papers.arxiv_2604_15698.pmfEntropyBase_sub_channelMutualInfo_le_fano`,
   `Papers.arxiv_2604_15698.semantic_fano_tight_of_support_subset_biUnion`,
   `Papers.arxiv_2604_15698.semantic_fano_tight_unconditional`,
+  `Papers.arxiv_2604_15698.semantic_fano_classical_of_redundantPart_eq_empty`,
   `Papers.arxiv_2604_15698.exMinimal_semantic_fano_counterexample`.
 
 ## Source correspondence
 
-- Section VII.B, Theorem 7.4, Remark 7.5, Appendix A.7.
+- Section VII.B (`main.tex:2057-2124`): Theorem 7.4 (Eq. (7.11), `main.tex:2060-2113`), Remark 7.5
+  (`main.tex:2115-2124`), and Appendix A.7 (`main.tex:2975-3078`).
 
 ## Formalization notes
 
@@ -547,6 +551,55 @@ theorem semantic_fano_tight_unconditional {Cn : ClosureOperator (Finset S)}
     have hjensen := mul_binEntropyBits_div_le hPA (sourceMass_le_one P_O A)
       (closureErrorProb_nonneg Cn S_O P_O W) hε_le_PA
     exact ⟨h1, by linarith⟩
+
+/-- **Classical Fano specialization** (Theorem 7.4, `main.tex:2094-2097`): when `J = ∅`,
+`S_hat = S_O`, `2 ≤ |S_O|`, and `R_{\Cn}(s) = {s}` for every `s ∈ S_O`, Assumption 3.1 holds
+automatically, `closureErrorProb Cn S_O P_O W` equals the classical symbolwise error probability
+`expectedDistortion hammingDistortion P_O W`, and `semantic_fano_tight_of_support_subset_biUnion`
+reduces to `H(P_O) - h_b(ε) - ε log₂(|S_O| - 1) ≤ I(P_O; W)`. -/
+theorem semantic_fano_classical_of_redundantPart_eq_empty {Cn : ClosureOperator (Finset S)}
+    {S_O : Finset S} {order : List S} {P_O : PMF S} {W : DiscreteChannel S S}
+    (hsupp : P_O.support ⊆ (S_O : Set S))
+    (hW_supp : ∀ s, P_O s ≠ 0 → (W s).support ⊆ (S_O : Set S))
+    (hcard : 2 ≤ S_O.card) (hJ : redundantPart Cn S_O order = ∅)
+    (hR : ∀ s ∈ S_O, zeroDistortionSet Cn S_O S_O s = {s}) :
+    let ε := expectedDistortion hammingDistortion P_O W
+    closureErrorProb Cn S_O P_O W = ε ∧
+      pmfEntropyBase 2 P_O - binEntropyBits ε - ε * Real.logb 2 ((S_O.card : ℝ) - 1) ≤
+        channelMutualInfo P_O W := by
+  have hA_eq : atomCore Cn S_O order = S_O := by
+    have h := atomCore_union_redundantPart Cn S_O order
+    rwa [hJ, union_empty] at h
+  have hdisj : IsCoreDisjoint Cn S_O S_O order := isCoreDisjoint_iff.mpr fun a₁ ha₁ a₂ ha₂ hne ↦ by
+    rw [hA_eq] at ha₁ ha₂; rw [hR a₁ ha₁, hR a₂ ha₂]
+    exact Finset.disjoint_singleton.mpr hne
+  have hbiUnion : ∀ a ∈ atomCore Cn S_O order, P_O a ≠ 0 → (W a).support ⊆
+      (((atomCore Cn S_O order).biUnion (zeroDistortionSet Cn S_O S_O) : Finset S) : Set S) :=
+    fun a _ ha0 s_hat hs_hat ↦ by
+      have hs_SO : s_hat ∈ S_O := hW_supp a ha0 hs_hat
+      exact Finset.mem_coe.mpr (Finset.mem_biUnion.mpr
+        ⟨s_hat, hA_eq.symm ▸ hs_SO, self_mem_zeroDistortionSet hs_SO⟩)
+  have hε : closureErrorProb Cn S_O P_O W = expectedDistortion hammingDistortion P_O W := by
+    rw [closureErrorProb_eq_sum_atomCore (order := order) hsupp hW_supp (Cn.le_closure S_O), hA_eq,
+      expectedDistortion_def, ← Finset.sum_subset (subset_univ S_O)]
+    · refine Finset.sum_congr rfl fun s hs ↦ ?_
+      congr 1
+      rw [hR s hs, ← Finset.sum_subset (subset_univ ({s} : Finset S)ᶜ)]
+      · refine Finset.sum_congr rfl fun s_hat hsh ↦ ?_
+        have hne : s ≠ s_hat := Ne.symm (Finset.mem_singleton.not.mp (Finset.mem_compl.mp hsh))
+        simp [hne]
+      · intro s_hat _ hnot
+        have heq : s_hat = s := Finset.mem_singleton.mp (not_not.mp (by simpa using hnot))
+        simp [heq]
+    · intro s _ hs_not
+      have hs0 : P_O s = 0 := by
+        by_contra hne; exact hs_not (hsupp ((P_O.mem_support_iff s).mpr hne))
+      simp [hs0]
+  have hfano := (semantic_fano_tight_of_support_subset_biUnion hsupp hW_supp (Cn.le_closure S_O)
+    (by rwa [hA_eq]) hdisj hbiUnion).2
+  rw [hA_eq, sourceMass_eq_one_of_support_subset hsupp,
+    condPMF_eq_self_of_support_subset hsupp, one_mul, hε] at hfano
+  exact ⟨hε, hfano⟩
 
 /-! ### Concrete counterexample to the unadjusted `log₂(|A| - 1)` Fano penalty under erasure
 outputs -/

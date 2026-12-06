@@ -1,9 +1,10 @@
 module
 
-public import Mathlib.CategoryTheory.EqToHom
 public import Mathlib.CategoryTheory.Equivalence
-public import Mathlib.Data.Fintype.Order
 public import Papers.arxiv_2608_06285.OpenMaps
+import Mathlib.CategoryTheory.EqToHom
+import Mathlib.Data.Fintype.Order
+import Mathlib.Tactic.FinCases
 
 /-!
 # Basic Closed Maps, the Dual b0-Space, and the Duality Principle
@@ -62,10 +63,15 @@ continuity and openness* (`arXiv:2608.06285`, by João Areias and Jorge Picado, 
 
 ## Formalization Notes
 
-None.
+- **Remark 10.1(1) (`Basic_Zero_Spaces.tex:1141-1144`)**: Because `B0Space.ofClosureSystem` relies
+  on Proposition 3.6 (`Basic_Zero_Spaces.tex:536-540`), the domain closure space in
+  `isBasicClosed_ofClosureSystem_iff` carries the groundedness hypothesis `(h₁ : ∅ ∈ 𝒞₁)`
+  (strictly needed for `B0Space.ofClosureSystem 𝒞₁ h₁`; see
+  `exists_closureSystem_not_b0Space_of_not_empty_mem`). On the $T_D$ codomain `𝒞₂`, groundedness
+  `∅ ∈ 𝒞₂` holds automatically by `IsTDClosureSystem.empty_mem`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_06285
 
@@ -80,7 +86,7 @@ section BasicClosedDef
 /-- A basic continuous map `f : BasicContinuousMap S T` is a *basic closed map* if for every
 closed domain `B : S.closeds`, the basic image `(f.basicImage (S.closedElem B) : Set T)` belongs
 to `T.closeds`. -/
-def BasicContinuousMap.IsBasicClosed {S : B0Space.{u}} {T : B0Space.{v}}
+@[expose] def BasicContinuousMap.IsBasicClosed {S : B0Space.{u}} {T : B0Space.{v}}
     (f : BasicContinuousMap S T) : Prop :=
   ∀ B : S.closeds, (f.basicImage (S.closedElem B) : Set T) ∈ T.closeds
 
@@ -170,7 +176,7 @@ theorem isBasicClosed_ofTopologicalSpace_iff {X : Type u} {Y : Type v}
     f.IsBasicClosed ↔ IsClosedMap f := by
   rw [isBasicClosed_ofClosureSystem_iff (closedClosureSystem X) isClosed_empty
     (closedClosureSystem Y) isClosed_empty
-    ((isTDTopologicalSpace_iff_isTDClosureSystem Y).mp hY)]
+    ((isTDTopologicalSpace_iff_isTDClosureSystem Y).mp hY) f]
   rfl
 
 end TDClosedMaps
@@ -220,7 +226,7 @@ private lemma dual_basis_generates_aux (S : B0Space.{u}) (M : S.Bd) :
 
 /-- The *dual b0-space* `S.dual = (S.Carrier, S.opens, S.Bd)` whose closed domains are precisely
 the open domains of `S`. -/
-noncomputable def dual (S : B0Space.{u}) : B0Space.{u} where
+@[expose] noncomputable def dual (S : B0Space.{u}) : B0Space.{u} where
   Carrier := S.Carrier
   closeds := S.opens
   basicDomains := S.Bd
@@ -335,11 +341,11 @@ theorem dual_basisElem (S : B0Space.{u}) (C D : S.closeds) :
   rfl
 
 /-- View `C : S.closeds` as an open domain of `S.dual`. -/
-def toDualOpen {S : B0Space.{u}} (C : S.closeds) : S.dual.opens :=
+@[expose] def toDualOpen {S : B0Space.{u}} (C : S.closeds) : S.dual.opens :=
   ⟨C.1, (S.dual_opens.symm ▸ C.2 : C.1 ∈ S.dual.opens)⟩
 
 /-- View `U : S.dual.opens` as a closed domain of `S`. -/
-def ofDualOpen {S : B0Space.{u}} (U : S.dual.opens) : S.closeds :=
+@[expose] def ofDualOpen {S : B0Space.{u}} (U : S.dual.opens) : S.closeds :=
   ⟨U.1, (S.dual_opens ▸ U.2 : U.1 ∈ S.closeds)⟩
 
 @[simp]
@@ -361,7 +367,8 @@ variable {S : B0Space.{u}} {T : B0Space.{v}}
 /-- **Lemma 10.2**: Every basic continuous map `f : BasicContinuousMap S T` induces a dual basic
 continuous map `f.dual : BasicContinuousMap S.dual T.dual` with the same underlying function
 `⇑f` and basic preimage `f.basicPreimage`. -/
-noncomputable def dual (f : BasicContinuousMap S T) : BasicContinuousMap S.dual T.dual where
+@[expose] noncomputable def dual (f : BasicContinuousMap S T) :
+    BasicContinuousMap S.dual T.dual where
   toFun := f
   closedPreimage U := ⟨(f.basicPreimage (T.dual.closedElem U : T.Bd) : Set S), by
     rcases U.2 with ⟨C, hCU⟩
@@ -472,14 +479,15 @@ theorem dual_basicPreimage (f : BasicContinuousMap S T) (K : T.Bd) :
 @[simp]
 theorem dual_id (S : B0Space.{u}) :
     (BasicContinuousMap.id S).dual = BasicContinuousMap.id S.dual :=
-  DFunLike.coe_injective rfl
+  DFunLike.coe_injective (funext fun (_ : S.Carrier) ↦ rfl)
 
 /-- `dual` is functorial on composition. -/
 @[simp]
 theorem dual_comp {S₁ : B0Space.{u}} {S₂ : B0Space.{v}} {S₃ : B0Space.{w}}
     (g : BasicContinuousMap S₂ S₃) (f : BasicContinuousMap S₁ S₂) :
     (g.comp f).dual = g.dual.comp f.dual :=
-  DFunLike.coe_injective rfl
+  DFunLike.coe_injective
+    (show ((g.comp f).dual : S₁ → S₃) = (g.dual.comp f.dual : S₁ → S₃) from rfl)
 
 /-- Taking the dual map twice recovers `f` (under the canonical identity `S.dual.dual = S`). -/
 theorem dual_dual_heq (f : BasicContinuousMap S T) : HEq f.dual.dual f := by
@@ -526,7 +534,7 @@ section DualityFunctor
 
 /-- The self-inverse duality endofunctor `𝒟 : B0ds ⥤ B0ds` sending `S ↦ S.dual` and
 `f ↦ f.dual`. -/
-noncomputable def dualityFunctor : B0ds.{u} ⥤ B0ds.{u} where
+@[expose] noncomputable def dualityFunctor : B0ds.{u} ⥤ B0ds.{u} where
   obj S := S.dual
   map f := f.dual
   map_id S := BasicContinuousMap.dual_id S
@@ -603,7 +611,7 @@ namespace B0Space
 
 /-- The set `𝒞^𝔣(S)` of *finitely generated closed domains* of a b0-space `S`, formed as finite
 joins of finite meets of closed domains in `S.Bd`. -/
-def finGenCloseds (S : B0Space.{u}) : Set S.Bd :=
+@[expose] def finGenCloseds (S : B0Space.{u}) : Set S.Bd :=
   {M : S.Bd | ∃ (n : ℕ) (m : Fin n → ℕ) (C : ∀ i : Fin n, Fin (m i) → S.closeds),
     M = ⨆ i : Fin n, ⨅ j : Fin (m i), S.closedElem (C i j)}
 
@@ -697,7 +705,7 @@ theorem coe_inf_finGenCloseds (S : B0Space.{u}) (a b : S.finGenCloseds) :
     ((a ⊓ b : S.finGenCloseds) : S.Bd) = (a : S.Bd) ⊓ (b : S.Bd) := rfl
 
 /-- Canonical order isomorphism `S.dual.finGenOpens ≃o S.finGenCloseds`. -/
-noncomputable def dualFinGenOpensIso (S : B0Space.{u}) :
+@[expose] noncomputable def dualFinGenOpensIso (S : B0Space.{u}) :
     S.dual.finGenOpens ≃o S.finGenCloseds where
   toFun M := ⟨M.1, (S.dual_finGenOpens ▸ M.2 : (M.1 : S.Bd) ∈ S.finGenCloseds)⟩
   invFun M := ⟨M.1, (S.dual_finGenOpens.symm ▸ M.2 : (M.1 : S.Bd) ∈ S.dual.finGenOpens)⟩
@@ -735,7 +743,8 @@ theorem basicPreimage_mem_finGenCloseds (f : BasicContinuousMap S T) {K : T.Bd}
 
 /-- The finite closed restriction `f_←^{𝔣𝔠} : T.finGenCloseds → S.finGenCloseds` of
 `f.basicPreimage`. -/
-def finClosedPreimage (f : BasicContinuousMap S T) (C : T.finGenCloseds) : S.finGenCloseds :=
+@[expose] def finClosedPreimage (f : BasicContinuousMap S T)
+    (C : T.finGenCloseds) : S.finGenCloseds :=
   ⟨f.basicPreimage C.1, f.basicPreimage_mem_finGenCloseds C.2⟩
 
 /-- Unfolding formula for `BasicContinuousMap.finClosedPreimage`. -/
@@ -1049,27 +1058,34 @@ theorem exists_basicContinuous_preimage_closeds_not_preimage_opens :
         ⟨HeytingSemilattice.closedSet (1 : Fin 3), ⟨1, rfl⟩⟩
       refine ⟨C1, ?_⟩
       have h1 : (B0Space.ofLocale (Fin 3)).closedElem C1 =
-          sublocaleOrderIso (Fin 3) (closedSublocale (1 : Fin 3)) := rfl
+          sublocaleOrderIso (Fin 3) (Sublocale.closedSublocale (1 : Fin 3)) :=
+        Subtype.ext (Sublocale.coe_closedSublocale (1 : Fin 3)).symm
       have hcompl : IsCompl ((B0Space.ofLocale (Fin 3)).closedElem C1)
-          (sublocaleOrderIso (Fin 3) (openSublocale (1 : Fin 3)) :
+          (sublocaleOrderIso (Fin 3) (Sublocale.openSublocale (1 : Fin 3)) :
             (B0Space.ofLocale (Fin 3)).Bd) :=
         h1 ▸ (sublocaleOrderIso (Fin 3)).isCompl_iff.mp
-          (isCompl_closedSublocale_openSublocale (1 : Fin 3))
-      exact congrArg Subtype.val
-        ((B0Space.ofLocale (Fin 3)).openOfClosed_eq_of_isCompl hcompl)
+          (Sublocale.isCompl_closedSublocale_openSublocale (1 : Fin 3))
+      exact (congrArg Subtype.val
+        ((B0Space.ofLocale (Fin 3)).openOfClosed_eq_of_isCompl hcompl)).trans
+        (Set.ext fun _ ↦
+          Sublocale.mem_openSublocale_iff.trans HeytingSemilattice.mem_openSet_iff.symm)
     · rintro ⟨C, hC⟩
       rcases C.2 with ⟨a, ha⟩
       have hcompl : IsCompl ((B0Space.ofLocale (Set Bool)).closedElem C)
-          (sublocaleOrderIso (Set Bool) (openSublocale a) :
+          (sublocaleOrderIso (Set Bool) (Sublocale.openSublocale a) :
             (B0Space.ofLocale (Set Bool)).Bd) := by
         have hC' : (B0Space.ofLocale (Set Bool)).closedElem C =
-            sublocaleOrderIso (Set Bool) (closedSublocale a) := Subtype.ext ha.symm
+            sublocaleOrderIso (Set Bool) (Sublocale.closedSublocale a) :=
+          Subtype.ext (ha.symm.trans (Sublocale.coe_closedSublocale a).symm)
         rw [hC']
         exact (sublocaleOrderIso (Set Bool)).isCompl_iff.mp
-          (isCompl_closedSublocale_openSublocale a)
+          (Sublocale.isCompl_closedSublocale_openSublocale a)
       have hopen : ((B0Space.ofLocale (Set Bool)).openOfClosed C : Set (Set Bool)) =
           HeytingSemilattice.openSet a :=
-        congrArg Subtype.val ((B0Space.ofLocale (Set Bool)).openOfClosed_eq_of_isCompl hcompl)
+        (congrArg Subtype.val
+          ((B0Space.ofLocale (Set Bool)).openOfClosed_eq_of_isCompl hcompl)).trans
+          (Set.ext fun _ ↦
+            Sublocale.mem_openSublocale_iff.trans HeytingSemilattice.mem_openSet_iff.symm)
       have heq : HeytingSemilattice.openSet a =
           (BasicContinuousMap.ofLocalicMap note105FrameHom note105_gc) ⁻¹'
             HeytingSemilattice.openSet (1 : Fin 3) := by

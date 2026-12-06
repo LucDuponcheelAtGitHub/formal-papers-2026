@@ -52,7 +52,7 @@ analysis to algebra and back* (`arXiv:2602.10926v1`), under standard Lean axioms
 
 ## Source correspondence
 
-Supports Chapter 3 (`\label{ch:linOpRepr}`) and downstream Chapters 5, 7, 8, 9, and 10 of
+Supports Chapter 3 and downstream Chapters 5, 7, 8, 9, and 10 of
 `arXiv:2602.10926v1`.
 
 ## Formalization notes
@@ -60,7 +60,7 @@ Supports Chapter 3 (`\label{ch:linOpRepr}`) and downstream Chapters 5, 7, 8, 9, 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_10926
 
@@ -88,11 +88,11 @@ variable {n : ℕ}
 
 /-- The total degree (order) $|\alpha| = \sum_{i=1}^n \alpha_i$ of a multi-index
 `α : Fin n →₀ ℕ`. -/
-def multiDeg (α : Fin n →₀ ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def multiDeg (α : Fin n →₀ ℕ) : ℕ :=
   α.sum fun _ k ↦ k
 
 /-- Definitional expansion of `multiDeg`. -/
-theorem multiDeg_def (α : Fin n →₀ ℕ) : multiDeg α = α.sum fun _ k ↦ k := rfl
+theorem multiDeg_def (α : Fin n →₀ ℕ) : multiDeg α = α.sum fun _ k ↦ k := by rfl
 
 /-- `multiDeg` expressed as a finite sum over `Fin n`. -/
 theorem multiDeg_eq_sum (α : Fin n →₀ ℕ) : multiDeg α = ∑ i : Fin n, α i := by
@@ -147,12 +147,13 @@ theorem multiDeg_lt_of_lt {α β : Fin n →₀ ℕ} (h : α < β) : multiDeg α
   exact Finset.sum_lt_sum (fun j _ ↦ hle j) ⟨i, Finset.mem_univ i, hi⟩
 
 /-- The multi-index factorial $\alpha! = \prod_{i=1}^n (\alpha_i)!$ of `α : Fin n →₀ ℕ`. -/
+@[nolint defsWithUnderscore]
 def multiFactorial (α : Fin n →₀ ℕ) : ℕ :=
   ∏ i : Fin n, (α i).factorial
 
 /-- Definitional expansion of `multiFactorial`. -/
 theorem multiFactorial_def (α : Fin n →₀ ℕ) :
-    multiFactorial α = ∏ i : Fin n, (α i).factorial := rfl
+    multiFactorial α = ∏ i : Fin n, (α i).factorial := by rfl
 
 @[simp, grind =]
 theorem multiFactorial_zero : multiFactorial (0 : Fin n →₀ ℕ) = 1 := by
@@ -183,12 +184,13 @@ theorem multiFactorial_eq_finsupp_prod (α : Fin n →₀ ℕ) :
 
 /-- The multi-index binomial coefficient $\binom{\alpha}{\beta} = \prod_{i=1}^n
 \binom{\alpha_i}{\beta_i}$ for `α β : Fin n →₀ ℕ`. -/
+@[nolint defsWithUnderscore]
 def multiChoose (α β : Fin n →₀ ℕ) : ℕ :=
   ∏ i : Fin n, Nat.choose (α i) (β i)
 
 /-- Definitional expansion of `multiChoose`. -/
 theorem multiChoose_def (α β : Fin n →₀ ℕ) :
-    multiChoose α β = ∏ i : Fin n, Nat.choose (α i) (β i) := rfl
+    multiChoose α β = ∏ i : Fin n, Nat.choose (α i) (β i) := by rfl
 
 @[simp, grind =]
 theorem multiChoose_self (α : Fin n →₀ ℕ) : multiChoose α α = 1 := by
@@ -465,6 +467,7 @@ theorem multiChoose_inversion_symm {R : Type*} [CommRing R] {t c : (Fin n →₀
     _ = (multiChoose α β : R) * c β := by rw [hpow, one_mul]
 
 /-- The finite set of all multi-indices `α : Fin n →₀ ℕ` with total degree `multiDeg α ≤ d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def multiIndexLe (n d : ℕ) : Finset (Fin n →₀ ℕ) :=
   (Finset.Iic (Finsupp.equivFunOnFinite.symm (fun _ : Fin n ↦ d))).filter
     fun α ↦ multiDeg α ≤ d
@@ -473,7 +476,7 @@ noncomputable def multiIndexLe (n d : ℕ) : Finset (Fin n →₀ ℕ) :=
 theorem multiIndexLe_def (n d : ℕ) :
     multiIndexLe n d =
       (Finset.Iic (Finsupp.equivFunOnFinite.symm (fun _ : Fin n ↦ d))).filter
-        fun α ↦ multiDeg α ≤ d := rfl
+        fun α ↦ multiDeg α ≤ d := by rfl
 
 @[simp, grind =]
 theorem mem_multiIndexLe {n d : ℕ} {α : Fin n →₀ ℕ} :
@@ -518,13 +521,14 @@ variable {R : Type*} [CommSemiring R] {n : ℕ}
 /-- The iterated partial derivative $\partial^\alpha = \prod_{i=1}^n \partial_i^{\alpha_i}$
 on `MvPolynomial (Fin n) R`, defined via the Hasse derivative as
 $\alpha! \cdot \mathrm{hasseDeriv}\,\alpha$. -/
+@[nolint defsWithUnderscore]
 noncomputable def iterPDeriv (α : Fin n →₀ ℕ) :
     MvPolynomial (Fin n) R →ₗ[R] MvPolynomial (Fin n) R :=
   multiFactorial α • hasseDeriv α
 
 /-- Definitional expansion of `iterPDeriv`. -/
 theorem iterPDeriv_def (α : Fin n →₀ ℕ) :
-    iterPDeriv (R := R) α = multiFactorial α • hasseDeriv α := rfl
+    iterPDeriv (R := R) α = multiFactorial α • hasseDeriv α := by rfl
 
 @[simp, grind =]
 theorem iterPDeriv_zero :

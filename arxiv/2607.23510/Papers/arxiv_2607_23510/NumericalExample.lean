@@ -21,8 +21,7 @@ import PaperLib.LinearAlgebra.QuantumInformation.Basic
 # Numerical Example of Hierarchical Quantum Address Coding (`arXiv:2607.23510`, Section VI)
 
 This module formalizes the 13-node, 3-cluster hierarchical quantum network benchmark example,
-including Table I (`\label{source_messages table}`) and Table II
-(`\label{numerical_validation table}`), from Section VI of Dick Maryopi,
+including Table I and Table II, from Section VI of Dick Maryopi,
 *Lossless Address Coding for Quantum Networks* (`arXiv:2607.23510v1`).
 
 ## Main declarations
@@ -46,20 +45,24 @@ including Table I (`\label{source_messages table}`) and Table II
   and encoded cluster prefix states $|\kappa_j\rangle = K|v_{\mathrm{e}, j}\rangle$ satisfying
   $\langle \kappa_1, \kappa_2 \rangle_{\mathbb{C}} = 0$.
 - `Papers.arxiv_2607_23510.clusterOneState`, `Papers.arxiv_2607_23510.clusterOneVisibleSource`,
-  `Papers.arxiv_2607_23510.clusterOneSourceDensity`, `Papers.arxiv_2607_23510.clusterOneEigenBasis`,
+  `Papers.arxiv_2607_23510.clusterOneSourceDensity`, `Papers.arxiv_2607_23510.clusterOneEigenval`,
+  `Papers.arxiv_2607_23510.clusterOneEigenval_antitone`,
+  `Papers.arxiv_2607_23510.clusterOneEigenBasis`,
   `Papers.arxiv_2607_23510.clusterOneSuffixEncoder`:
   Cluster 1 node states in $\mathbb{C}^4$, exact $4 \times 4$ source density matrix $\rho_1$ with
   diagonal $(33/100, 22/100, 20/100, 25/100)$ and off-diagonal entries $3/100$ and $8/100$,
-  orthonormal spectral eigenbasis $\Phi_1$, and isometric Huffman suffix encoder $S_1$.
+  descending-ordered eigenvalues `clusterOneEigenval` and orthonormal eigenbasis $\Phi_1$, and
+  isometric Huffman suffix encoder $S_1$.
 - `Papers.arxiv_2607_23510.clusterTwoState`, `Papers.arxiv_2607_23510.clusterTwoVisibleSource`,
   `Papers.arxiv_2607_23510.clusterTwoSourceDensity`, `Papers.arxiv_2607_23510.clusterTwoEigenval`,
   `Papers.arxiv_2607_23510.clusterTwoEigenvec`, `Papers.arxiv_2607_23510.huffmanFourCode`,
   `Papers.arxiv_2607_23510.clusterTwoSuffixEncoder`:
   Cluster 2 node states in $\mathbb{C}^4$, exact $4 \times 4$ source density matrix $\rho_2$,
-  exact spectral decomposition with eigenvalues $(11/30, 4/15, 1/5, 1/6)$ and orthonormal
-  eigenvector matrix $\Phi_2$, 4-symbol prefix-free Huffman code
+  exact spectral decomposition with descending eigenvalues $(11/30, 4/15, 1/5, 1/6)$ and
+  orthonormal eigenvector matrix $\Phi_2$, 4-symbol prefix-free Huffman code
   $(|1\rangle, |01\rangle, |000\rangle, |001\rangle)$ in `BoundedFockSpace 3`, and isometric suffix
-  encoder $S_2$.
+  encoder $S_2$. (See `Papers.arxiv_2607_23510.ZefNumericalExample` for the ZEF fixed-length
+  register instantiation in $\mathbb{C}^8$ and $\mathbb{C}^{16}$ matching Table II.)
 - `Papers.arxiv_2607_23510.clusterOneHierarchicalEncoder`,
   `Papers.arxiv_2607_23510.clusterTwoHierarchicalEncoder`,
   `Papers.arxiv_2607_23510.twoClusterCombinedEncoder`,
@@ -76,8 +79,7 @@ including Table I (`\label{source_messages table}`) and Table II
 ## Source correspondence
 
 In `mainDoc.tex`:
-- Section VI (`\label{numerical_example}`), lines 975–982 and Table I
-  (`\label{source_messages table}`, lines 1022–1047):
+- Section VI, lines 975–982 and Table I (lines 1022–1047):
   `espClusterProb`, `espClusterProb_pos`, `sum_espClusterProb_eq_one`, `clusterOneCondProb`,
   `clusterOneCondProb_pos`, `sum_clusterOneCondProb_eq_one`, `clusterTwoCondProb`,
   `clusterTwoCondProb_pos`, `sum_clusterTwoCondProb_eq_one`, `tableOneNodeProb`,
@@ -99,20 +101,25 @@ In `mainDoc.tex`:
   `clusterOneState`, `isNormalizedState_clusterOneState`, `clusterOneVisibleSource`,
   `clusterOneSourceDensity`, `isDensityOperator_clusterOneSourceDensity`,
   `clusterOneDensityMatrix`, `clusterOneSourceDensity_apply`, `clusterOneSourceDensity_entry`,
-  `clusterOneEigenBasis`, `clusterOneSuffixEncoder`, `adjoint_comp_clusterOneSuffixEncoder`,
-  `isometryError_clusterOneSuffixEncoder`.
+  `clusterOneEigenval`, `clusterOneEigenval_antitone`,
+  `clusterOneSourceDensity_clusterOneEigenBasis`, `canonicalEigenProb_clusterOneSourceDensity`,
+  `clusterOneEigenval_nonneg`, `three_twentyfifths_le_clusterOneEigenval`, `clusterOneEigenval_pos`,
+  `sum_clusterOneEigenval_eq_one`, `clusterOneEigenBasis`, `clusterOneSuffixEncoder`,
+  `adjoint_comp_clusterOneSuffixEncoder`, `isometryError_clusterOneSuffixEncoder`.
 - Section VI "Suffix stage (cluster 2)", lines 1093–1123:
   `clusterTwoState`, `isNormalizedState_clusterTwoState`, `clusterTwoVisibleSource`,
   `clusterTwoSourceDensity`, `isDensityOperator_clusterTwoSourceDensity`,
   `clusterTwoDensityMatrix`, `clusterTwoSourceDensity_apply`, `clusterTwoSourceDensity_entry`,
   `clusterTwoEigenval`, `clusterTwoEigenval_pos`, `sum_clusterTwoEigenval_eq_one`,
-  `clusterTwoEigenvec`, `clusterTwoSourceDensity_clusterTwoEigenvec`,
-  `orthonormal_clusterTwoEigenvec`, `canonicalEigenProb_clusterTwoSourceDensity`,
-  `huffmanFourCode`, `isPrefixFreeCode_huffmanFourCode`, `orthonormal_fockKet_huffmanFourCode`,
+  `clusterTwoEigenval_antitone`, `clusterTwoEigenvec`,
+  `clusterTwoSourceDensity_clusterTwoEigenvec`, `orthonormal_clusterTwoEigenvec`,
+  `canonicalEigenProb_clusterTwoSourceDensity`, `huffmanFourCode`,
+  `isPrefixFreeCode_huffmanFourCode`, `huffmanFourCode_length_monotone`,
+  `huffmanFourCode_kraft_sum`, `orthonormal_fockKet_huffmanFourCode`,
   `clusterTwoSuffixEncoder`, `adjoint_comp_clusterTwoSuffixEncoder`,
   `isometryError_clusterTwoSuffixEncoder`.
 - Section VI "Hierarchical encoding" and "Decoding and Evaluation", lines 1124–1165, Table I and
-  Table II (`\label{numerical_validation table}`):
+  Table II:
   `clusterOneHierarchicalEncoder`, `clusterTwoHierarchicalEncoder`, `twoClusterPrefix`,
   `orthonormal_twoClusterPrefix`, `twoClusterSuffix`, `twoClusterCombinedEncoder`,
   `twoClusterDirectSumEncoder`, `recoveryFidelity_clusterOneState`,
@@ -125,7 +132,7 @@ In `mainDoc.tex`:
   `isometryError_twoClusterCombinedEncoder`, `isometryError_twoClusterDirectSumEncoder`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -141,7 +148,7 @@ section ProbabilityDistributions
 
 /-- Tier-2 ESP cluster probability distribution $p(v_{\mathrm{e}, j})$ for the 3 clusters in
 Section VI: $(0.5, 0.3, 0.2) = (1/2, 3/10, 1/5)$. -/
-def espClusterProb : Fin 3 → ℝ
+@[expose, nolint defsWithUnderscore] def espClusterProb : Fin 3 → ℝ
   | 0 => 1 / 2
   | 1 => 3 / 10
   | 2 => 1 / 5
@@ -167,7 +174,7 @@ theorem sum_espClusterProb_eq_one : ∑ j : Fin 3, espClusterProb j = 1 := by
 /-- Conditional node probability distribution $p(v_{i, 1} \mid v_{\mathrm{e}, 1})$ within Cluster 1
 (7 nodes: 1 ESP and 6 user nodes) from Table I:
 $(0.30, 0.14, 0.12, 0.12, 0.10, 0.10, 0.12) = (3/10, 7/50, 3/25, 3/25, 1/10, 1/10, 3/25)$. -/
-def clusterOneCondProb : Fin 7 → ℝ
+@[expose, nolint defsWithUnderscore] def clusterOneCondProb : Fin 7 → ℝ
   | 0 => 3 / 10
   | 1 => 7 / 50
   | 2 => 3 / 25
@@ -201,7 +208,7 @@ theorem sum_clusterOneCondProb_eq_one : ∑ i : Fin 7, clusterOneCondProb i = 1 
 /-- Conditional node probability distribution $p(v_{i, 2} \mid v_{\mathrm{e}, 2})$ within Cluster 2
 (5 nodes: 1 ESP and 4 user nodes) from Table I:
 $(4/15, 1/5, 1/6, 1/5, 1/6) \approx (0.267, 0.2, 0.167, 0.2, 0.167)$. -/
-def clusterTwoCondProb : Fin 5 → ℝ
+@[expose, nolint defsWithUnderscore] def clusterTwoCondProb : Fin 5 → ℝ
   | 0 => 4 / 15
   | 1 => 1 / 5
   | 2 => 1 / 6
@@ -232,7 +239,7 @@ theorem sum_clusterTwoCondProb_eq_one : ∑ i : Fin 5, clusterTwoCondProb i = 1 
 - Cluster 1 (nodes `0..6`): $(0.15, 0.07, 0.06, 0.06, 0.05, 0.05, 0.06)$;
 - Cluster 2 (nodes `7..11`): $(0.08, 0.06, 0.05, 0.06, 0.05)$;
 - Cluster 3 (node `12`): $0.20$. -/
-def tableOneNodeProb : Fin 13 → ℝ
+@[expose, nolint defsWithUnderscore] def tableOneNodeProb : Fin 13 → ℝ
   | 0 => 3 / 20
   | 1 => 7 / 100
   | 2 => 3 / 50
@@ -352,7 +359,7 @@ ESP nodes:
 - $|v_{\mathrm{e}, 1}\rangle = |0\rangle = (1, 0)$,
 - $|v_{\mathrm{e}, 2}\rangle = |1\rangle = (0, 1)$,
 - $|v_{\mathrm{e}, 3}\rangle = \frac{1}{\sqrt{2}}(|0\rangle + |1\rangle)$. -/
-def espState : Fin 3 → EuclideanSpace ℂ (Fin 2)
+@[expose, nolint defsWithUnderscore] def espState : Fin 3 → EuclideanSpace ℂ (Fin 2)
   | 0 => WithLp.toLp 2 fun i ↦ if i = 0 then 1 else 0
   | 1 => WithLp.toLp 2 fun i ↦ if i = 0 then 0 else 1
   | 2 => WithLp.toLp 2 fun _ ↦ ((Real.sqrt 2 : ℝ) : ℂ)⁻¹
@@ -385,7 +392,7 @@ def espVisibleSource : VisibleQuantumSource (Fin 3) (EuclideanSpace ℂ (Fin 2))
 /-- Local tier-2 ESP source density operator
 $\rho_{\mathrm{e}} = \sum_{j=1}^3 p(v_{\mathrm{e}, j}) |v_{\mathrm{e}, j}\rangle\langle
 v_{\mathrm{e}, j}|$. -/
-def espSourceDensity : EuclideanSpace ℂ (Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (Fin 2) :=
+@[expose] def espSourceDensity : EuclideanSpace ℂ (Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (Fin 2) :=
   sourceEnsembleDensity espClusterProb espState
 
 /-- Definitional expansion of `espSourceDensity`. -/
@@ -448,11 +455,11 @@ theorem espSourceDensity_entry_one_one :
 
 /-- Larger exact eigenvalue $\lambda_1 = \frac{1}{2} + \frac{\sqrt{2}}{10} \approx 0.6414$ of the
 ESP source density matrix $\rho_{\mathrm{e}}$. -/
-def espEigenval₁ : ℝ := 1 / 2 + Real.sqrt 2 / 10
+@[expose, nolint defsWithUnderscore] def espEigenval₁ : ℝ := 1 / 2 + Real.sqrt 2 / 10
 
 /-- Smaller exact eigenvalue $\lambda_2 = \frac{1}{2} - \frac{\sqrt{2}}{10} \approx 0.3586$ of the
 ESP source density matrix $\rho_{\mathrm{e}}$. -/
-def espEigenval₂ : ℝ := 1 / 2 - Real.sqrt 2 / 10
+@[expose, nolint defsWithUnderscore] def espEigenval₂ : ℝ := 1 / 2 - Real.sqrt 2 / 10
 
 /-- The two eigenvalues of $\rho_{\mathrm{e}}$ sum to $1$: $\lambda_1 + \lambda_2 = 1$. -/
 @[simp, grind =]
@@ -480,7 +487,7 @@ theorem espEigenval₁_pos : 0 < espEigenval₁ :=
 
 /-- Normalization denominator $\sqrt{4 + 2\sqrt{2}}$ for the exact eigenvectors of
 $\rho_{\mathrm{e}}$. -/
-def espEigenNorm : ℝ := Real.sqrt (4 + 2 * Real.sqrt 2)
+@[expose] def espEigenNorm : ℝ := Real.sqrt (4 + 2 * Real.sqrt 2)
 
 private lemma four_add_two_sqrt_two_pos : 0 < 4 + 2 * Real.sqrt 2 := by
   positivity
@@ -512,7 +519,7 @@ $\rho_{\mathrm{e}}$:
   \end{bmatrix} \approx \begin{bmatrix} 0.9239 \\ 0.3827 \end{bmatrix}$,
 - $|\omega_2\rangle = \frac{1}{\sqrt{4 + 2\sqrt{2}}}\begin{bmatrix} -1 \\ 1 + \sqrt{2}
   \end{bmatrix} \approx \begin{bmatrix} -0.3827 \\ 0.9239 \end{bmatrix}$. -/
-def espEigenvec : Fin 2 → EuclideanSpace ℂ (Fin 2)
+@[expose] def espEigenvec : Fin 2 → EuclideanSpace ℂ (Fin 2)
   | 0 => WithLp.toLp 2 fun i ↦
       if i = 0 then (((1 + Real.sqrt 2) / espEigenNorm : ℝ) : ℂ)
       else ((1 / espEigenNorm : ℝ) : ℂ)
@@ -683,7 +690,7 @@ theorem canonicalEigenProb_espSourceDensity_one :
 /-- Concrete prefix encoding isometry $K = |0\rangle\langle\omega_1| + |1\rangle\langle\omega_2|$
 mapping the ESP eigenbasis $\{|\omega_1\rangle, |\omega_2\rangle\}$ to the 1-qubit computational
 basis $\{|0\rangle, |1\rangle\}$. -/
-def espPrefixEncoder : EuclideanSpace ℂ (Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (Fin 2) :=
+@[expose] def espPrefixEncoder : EuclideanSpace ℂ (Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (Fin 2) :=
   basisCodeIsometry espEigenvec (EuclideanSpace.basisFun (Fin 2) ℂ)
 
 /-- Definitional expansion of `espPrefixEncoder`. -/
@@ -711,7 +718,7 @@ theorem isometryError_espPrefixEncoder : isometryError espPrefixEncoder = 0 :=
 
 /-- Encoded cluster prefix state $|\kappa_j\rangle := K|v_{\mathrm{e}, j}\rangle \in \mathbb{C}^2$
 assigned to cluster $j \in \mathrm{Fin}\,3$. -/
-def espClusterPrefix (j : Fin 3) : EuclideanSpace ℂ (Fin 2) :=
+@[expose, nolint defsWithUnderscore] def espClusterPrefix (j : Fin 3) : EuclideanSpace ℂ (Fin 2) :=
   espPrefixEncoder (espState j)
 
 /-- Definitional expansion of `espClusterPrefix`. -/
@@ -748,7 +755,7 @@ section SuffixStage
 
 /-- Four-coordinate constructor for vectors in $\mathbb{C}^4 = \mathrm{EuclideanSpace}\,\mathbb{C}\,
 (\mathrm{Fin}\,4)$. -/
-def vecFour (a₀ a₁ a₂ a₃ : ℂ) : EuclideanSpace ℂ (Fin 4) :=
+@[expose, nolint defsWithUnderscore] def vecFour (a₀ a₁ a₂ a₃ : ℂ) : EuclideanSpace ℂ (Fin 4) :=
   WithLp.toLp 2 fun j : Fin 4 ↦
     match j with
     | 0 => a₀
@@ -771,7 +778,7 @@ in Table I, expressed in the computational basis $\{|00\rangle, |01\rangle, |10\
 - $|v_{51}\rangle = \frac{1}{\sqrt{2}}(|01\rangle + |11\rangle)$,
 - $|v_{61}\rangle = \frac{1}{\sqrt{2}}(|10\rangle + |11\rangle)$,
 - $|v_{71}\rangle = \frac{1}{2}(|00\rangle + |01\rangle + |10\rangle + |11\rangle)$. -/
-def clusterOneState : Fin 7 → EuclideanSpace ℂ (Fin 4)
+@[expose] def clusterOneState : Fin 7 → EuclideanSpace ℂ (Fin 4)
   | 0 => vecFour 1 0 0 0
   | 1 => vecFour 0 1 0 0
   | 2 => vecFour 0 0 1 0
@@ -806,7 +813,7 @@ def clusterOneVisibleSource : VisibleQuantumSource (Fin 7) (EuclideanSpace ℂ (
 
 /-- Local Cluster 1 source density operator
 $\rho_1 = \sum_{i=1}^7 p(v_{i, 1} \mid v_{\mathrm{e}, 1}) |v_{i, 1}\rangle\langle v_{i, 1}|$. -/
-def clusterOneSourceDensity : EuclideanSpace ℂ (Fin 4) →ₗ[ℂ] EuclideanSpace ℂ (Fin 4) :=
+@[expose] def clusterOneSourceDensity : EuclideanSpace ℂ (Fin 4) →ₗ[ℂ] EuclideanSpace ℂ (Fin 4) :=
   sourceEnsembleDensity clusterOneCondProb clusterOneState
 
 /-- Definitional expansion of `clusterOneSourceDensity`. -/
@@ -829,7 +836,7 @@ $$\begin{bmatrix}
 3/100 & 3/100 & 20/100 & 8/100 \\
 3/100 & 8/100 & 8/100 & 25/100
 \end{bmatrix}.$$ -/
-def clusterOneDensityMatrix : Fin 4 → Fin 4 → ℂ
+@[expose] def clusterOneDensityMatrix : Fin 4 → Fin 4 → ℂ
   | 0, 0 => 33 / 100
   | 0, 1 => 3 / 100
   | 0, 2 => 3 / 100
@@ -891,7 +898,7 @@ in Table I, expressed in the computational basis $\{|00\rangle, |01\rangle, |10\
 - $|v_{32}\rangle = |10\rangle$,
 - $|v_{42}\rangle = |11\rangle$,
 - $|v_{52}\rangle = \frac{1}{\sqrt{2}}(|01\rangle + |11\rangle)$. -/
-def clusterTwoState : Fin 5 → EuclideanSpace ℂ (Fin 4)
+@[expose] def clusterTwoState : Fin 5 → EuclideanSpace ℂ (Fin 4)
   | 0 => vecFour 1 0 0 0
   | 1 => vecFour 0 1 0 0
   | 2 => vecFour 0 0 1 0
@@ -920,7 +927,7 @@ def clusterTwoVisibleSource : VisibleQuantumSource (Fin 5) (EuclideanSpace ℂ (
 
 /-- Local Cluster 2 source density operator
 $\rho_2 = \sum_{i=1}^5 p(v_{i, 2} \mid v_{\mathrm{e}, 2}) |v_{i, 2}\rangle\langle v_{i, 2}|$. -/
-def clusterTwoSourceDensity : EuclideanSpace ℂ (Fin 4) →ₗ[ℂ] EuclideanSpace ℂ (Fin 4) :=
+@[expose] def clusterTwoSourceDensity : EuclideanSpace ℂ (Fin 4) →ₗ[ℂ] EuclideanSpace ℂ (Fin 4) :=
   sourceEnsembleDensity clusterTwoCondProb clusterTwoState
 
 /-- Definitional expansion of `clusterTwoSourceDensity`. -/
@@ -946,7 +953,7 @@ $$\begin{bmatrix}
 0 & 0 & 0.17 & 0 \\
 0 & 0.08 & 0 & 0.28
 \end{bmatrix}.$$ -/
-def clusterTwoDensityMatrix : Fin 4 → Fin 4 → ℂ
+@[expose] def clusterTwoDensityMatrix : Fin 4 → Fin 4 → ℂ
   | 0, 0 => 4 / 15
   | 1, 1 => 17 / 60
   | 1, 3 => 1 / 12
@@ -993,7 +1000,7 @@ theorem clusterTwoSourceDensity_entry (i j : Fin 4) :
 /-- Exact eigenvalues $(\lambda_{1,2}, \lambda_{2,2}, \lambda_{3,2}, \lambda_{4,2}) =
 (11/30, 4/15, 1/5, 1/6) \approx (0.37, 0.27, 0.20, 0.17)$ of the Cluster 2 source density matrix
 $\rho_2$. -/
-def clusterTwoEigenval : Fin 4 → ℝ
+@[expose, nolint defsWithUnderscore] def clusterTwoEigenval : Fin 4 → ℝ
   | 0 => 11 / 30
   | 1 => 4 / 15
   | 2 => 1 / 5
@@ -1014,13 +1021,19 @@ theorem sum_clusterTwoEigenval_eq_one : ∑ k : Fin 4, clusterTwoEigenval k = 1 
   rw [Fin.sum_univ_four]
   norm_num
 
+/-- The Cluster 2 eigenvalues $\lambda_{k, 2}$ are ordered in descending order:
+$11/30 \ge 4/15 \ge 1/5 \ge 1/6$. -/
+theorem clusterTwoEigenval_antitone : Antitone clusterTwoEigenval := by
+  intro i j hij
+  fin_cases i <;> fin_cases j <;> simp_all [clusterTwoEigenval] <;> norm_num
+
 /-- Exact orthonormal eigenvectors $|\varphi_{2, k}\rangle \in \mathbb{C}^4$ of $\rho_2$, matching
 the columns of $\Phi_2$ in Section VI:
 - $|\varphi_{2, 1}\rangle = \frac{1}{\sqrt{2}}(|01\rangle + |11\rangle)$,
 - $|\varphi_{2, 2}\rangle = |00\rangle$,
 - $|\varphi_{2, 3}\rangle = \frac{1}{\sqrt{2}}(|01\rangle - |11\rangle)$,
 - $|\varphi_{2, 4}\rangle = -|10\rangle$. -/
-def clusterTwoEigenvec : Fin 4 → EuclideanSpace ℂ (Fin 4)
+@[expose] def clusterTwoEigenvec : Fin 4 → EuclideanSpace ℂ (Fin 4)
   | 0 => vecFour 0 ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ 0 ((Real.sqrt 2 : ℝ) : ℂ)⁻¹
   | 1 => vecFour 1 0 0 0
   | 2 => vecFour 0 ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ 0 (-((Real.sqrt 2 : ℝ) : ℂ)⁻¹)
@@ -1084,7 +1097,7 @@ theorem canonicalEigenProb_clusterTwoSourceDensity (k : Fin 4) :
 - $k = 1 \mapsto |01\rangle$ (`[false, true]`, length $2$),
 - $k = 2 \mapsto |000\rangle$ (`[false, false, false]`, length $3$),
 - $k = 3 \mapsto |001\rangle$ (`[false, false, true]`, length $3$). -/
-def huffmanFourCode : Fin 4 → BoundedBitstring 3
+@[expose, nolint defsWithUnderscore] def huffmanFourCode : Fin 4 → BoundedBitstring 3
   | 0 => ⟨[true], by decide⟩
   | 1 => ⟨[false, true], by decide⟩
   | 2 => ⟨[false, false, false], by decide⟩
@@ -1096,21 +1109,135 @@ theorem isPrefixFreeCode_huffmanFourCode :
     InformationTheory.IsPrefixFreeCode (fun k ↦ (huffmanFourCode k).1) :=
   InformationTheory.isPrefixFreeCode_iff_forall_prefix.mpr (by decide)
 
+/-- The codeword lengths of `huffmanFourCode` are nondecreasing ($1 \le 2 \le 3 \le 3$), so
+larger (earlier) eigenvalues receive shorter codewords. -/
+theorem huffmanFourCode_length_monotone :
+    Monotone (fun k ↦ (huffmanFourCode k).1.length) := by
+  intro i j hij
+  fin_cases i <;> fin_cases j <;> revert hij <;> decide
+
+/-- The 4-symbol Huffman code $(|1\rangle, |01\rangle, |000\rangle, |001\rangle)$ saturates the
+Kraft inequality: $2^{-1} + 2^{-2} + 2^{-3} + 2^{-3} = 1$. -/
+theorem huffmanFourCode_kraft_sum :
+    ∑ k : Fin 4, (2 : ℝ) ^ (-(huffmanFourCode k).1.length : ℤ) = 1 := by
+  rw [Fin.sum_univ_four]
+  norm_num [huffmanFourCode]
+
 /-- The quantum codeword kets $\{|h(k)\rangle\}_{k \in \mathrm{Fin}\,4}$ in `BoundedFockSpace 3`
 form an orthonormal family. -/
 theorem orthonormal_fockKet_huffmanFourCode :
     Orthonormal ℂ (fun k ↦ fockKet (huffmanFourCode k)) :=
   orthonormal_fockKet_of_isPrefixFreeCode isPrefixFreeCode_huffmanFourCode
 
+/-- Descending-ordered eigenvalues
+$\lambda_{1, 1} \ge \lambda_{2, 1} \ge \lambda_{3, 1} \ge \lambda_{4, 1}$ of the Cluster 1
+source density operator $\rho_1 = \mathrm{clusterOneSourceDensity}$. Mathlib's
+`IsSymmetric.eigenvalues` and `IsSymmetric.eigenvectorBasis` order the spectrum in descending
+order via `Tuple.sortDesc`. -/
+@[expose, nolint defsWithUnderscore] def clusterOneEigenval : Fin 4 → ℝ :=
+  isSymmetric_clusterOneSourceDensity.eigenvalues (by simp)
+
 /-- Orthonormal spectral eigenbasis $\Phi_1 = \{|\varphi_{1, k}\rangle\}_{k \in \mathrm{Fin}\,4}$
-of the Cluster 1 source density operator $\rho_1 = \mathrm{clusterOneSourceDensity}$. -/
-def clusterOneEigenBasis : OrthonormalBasis (Fin 4) ℂ (EuclideanSpace ℂ (Fin 4)) :=
+of the Cluster 1 source density operator $\rho_1 = \mathrm{clusterOneSourceDensity}$, ordered in
+descending order of the eigenvalues `clusterOneEigenval`. -/
+@[expose] def clusterOneEigenBasis : OrthonormalBasis (Fin 4) ℂ (EuclideanSpace ℂ (Fin 4)) :=
   isSymmetric_clusterOneSourceDensity.eigenvectorBasis (by simp)
+
+/-- The Cluster 1 eigenvalues $\lambda_{k, 1}$ are sorted in descending order:
+$\lambda_{1, 1} \ge \lambda_{2, 1} \ge \lambda_{3, 1} \ge \lambda_{4, 1}$. -/
+theorem clusterOneEigenval_antitone : Antitone clusterOneEigenval :=
+  isSymmetric_clusterOneSourceDensity.eigenvalues_antitone (by simp)
+
+/-- Exact spectral equation
+$\rho_1|\varphi_{1, k}\rangle = \lambda_{k, 1}|\varphi_{1, k}\rangle$ pairing
+`clusterOneEigenBasis k` with its descending-ordered eigenvalue `clusterOneEigenval k`. -/
+theorem clusterOneSourceDensity_clusterOneEigenBasis (k : Fin 4) :
+    clusterOneSourceDensity (clusterOneEigenBasis k) =
+      (clusterOneEigenval k : ℂ) • clusterOneEigenBasis k :=
+  isSymmetric_clusterOneSourceDensity.apply_eigenvectorBasis (by simp) k
+
+/-- For each $k \in \mathrm{Fin}\,4$, the canonical spectral probability
+`canonicalEigenProb clusterOneSourceDensity (clusterOneEigenBasis k)` equals the
+$k$-th descending eigenvalue `clusterOneEigenval k`. -/
+theorem canonicalEigenProb_clusterOneSourceDensity (k : Fin 4) :
+    canonicalEigenProb clusterOneSourceDensity (clusterOneEigenBasis k) = clusterOneEigenval k :=
+  canonicalEigenProb_orthonormalBasis_of_eigenvector clusterOneEigenBasis k
+    (clusterOneSourceDensity_clusterOneEigenBasis k)
+
+/-- Every Cluster 1 eigenvalue $\lambda_{k, 1}$ is nonnegative. -/
+theorem clusterOneEigenval_nonneg (k : Fin 4) : 0 ≤ clusterOneEigenval k := by
+  rw [← canonicalEigenProb_clusterOneSourceDensity]
+  exact canonicalEigenProb_nonneg isDensityOperator_clusterOneSourceDensity clusterOneEigenBasis k
+
+/-- Every Cluster 1 eigenvalue $\lambda_{k, 1}$ satisfies $\lambda_{k, 1} \ge 3/25 > 0$, since
+the first four node states in Cluster 1 form the computational basis with conditional probabilities
+$\ge 3/25 = 0.12$. -/
+theorem three_twentyfifths_le_clusterOneEigenval (k : Fin 4) :
+    (3 / 25 : ℝ) ≤ clusterOneEigenval k := by
+  rw [← canonicalEigenProb_clusterOneSourceDensity, canonicalEigenProb_apply,
+    clusterOneSourceDensity_def, sourceEnsembleDensity_apply]
+  have hre :
+      (⟪clusterOneEigenBasis k,
+        ∑ i : Fin 7, (clusterOneCondProb i : ℂ) •
+          (⟪clusterOneState i, clusterOneEigenBasis k⟫_ℂ • clusterOneState i)⟫_ℂ).re =
+        ∑ i : Fin 7,
+          clusterOneCondProb i * ‖⟪clusterOneState i, clusterOneEigenBasis k⟫_ℂ‖ ^ 2 := by
+    have hsum_c :
+        ⟪clusterOneEigenBasis k,
+          ∑ i : Fin 7, (clusterOneCondProb i : ℂ) •
+            (⟪clusterOneState i, clusterOneEigenBasis k⟫_ℂ • clusterOneState i)⟫_ℂ =
+          ((∑ i : Fin 7, clusterOneCondProb i *
+            ‖⟪clusterOneState i, clusterOneEigenBasis k⟫_ℂ‖ ^ 2 : ℝ) : ℂ) := by
+      simp only [inner_sum, inner_smul_right, Complex.ofReal_sum, Complex.ofReal_mul,
+        Complex.ofReal_pow]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      congr 1
+      rw [mul_comm, ← inner_conj_symm (clusterOneState i) (clusterOneEigenBasis k),
+        Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.ofReal_pow, Complex.norm_conj]
+    rw [hsum_c, Complex.ofReal_re]
+  rw [hre, Fin.sum_univ_seven]
+  have hnorm : ‖(clusterOneEigenBasis k).ofLp 0‖ ^ 2 + ‖(clusterOneEigenBasis k).ofLp 1‖ ^ 2 +
+      ‖(clusterOneEigenBasis k).ofLp 2‖ ^ 2 + ‖(clusterOneEigenBasis k).ofLp 3‖ ^ 2 = 1 := by
+    have h1 : ‖clusterOneEigenBasis k‖ ^ 2 = 1 := by
+      rw [clusterOneEigenBasis.orthonormal.norm_eq_one, one_pow]
+    rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_four] at h1
+    simpa [add_assoc] using h1
+  have hc0 : ‖⟪clusterOneState 0, clusterOneEigenBasis k⟫_ℂ‖ ^ 2 =
+      ‖(clusterOneEigenBasis k).ofLp 0‖ ^ 2 := by
+    simp [clusterOneState, PiLp.inner_apply, Fin.sum_univ_four]
+  have hc1 : ‖⟪clusterOneState 1, clusterOneEigenBasis k⟫_ℂ‖ ^ 2 =
+      ‖(clusterOneEigenBasis k).ofLp 1‖ ^ 2 := by
+    simp [clusterOneState, PiLp.inner_apply, Fin.sum_univ_four]
+  have hc2 : ‖⟪clusterOneState 2, clusterOneEigenBasis k⟫_ℂ‖ ^ 2 =
+      ‖(clusterOneEigenBasis k).ofLp 2‖ ^ 2 := by
+    simp [clusterOneState, PiLp.inner_apply, Fin.sum_univ_four]
+  have hc3 : ‖⟪clusterOneState 3, clusterOneEigenBasis k⟫_ℂ‖ ^ 2 =
+      ‖(clusterOneEigenBasis k).ofLp 3‖ ^ 2 := by
+    simp [clusterOneState, PiLp.inner_apply, Fin.sum_univ_four]
+  have hp : ∀ j : Fin 7,
+      0 ≤ clusterOneCondProb j * ‖⟪clusterOneState j, clusterOneEigenBasis k⟫_ℂ‖ ^ 2 :=
+    fun j ↦ mul_nonneg (clusterOneCondProb_nonneg j) (sq_nonneg _)
+  have h4 := hp 4; have h5 := hp 5; have h6 := hp 6
+  rw [hc0, hc1, hc2, hc3]
+  have hn : ∀ j : Fin 4, 0 ≤ ‖(clusterOneEigenBasis k).ofLp j‖ ^ 2 := fun _ ↦ sq_nonneg _
+  have hn0 := hn 0; have hn1 := hn 1; have hn2 := hn 2; have hn3 := hn 3
+  norm_num [clusterOneCondProb] at *
+  nlinarith
+
+/-- Every Cluster 1 eigenvalue $\lambda_{k, 1}$ is strictly positive. -/
+theorem clusterOneEigenval_pos (k : Fin 4) : 0 < clusterOneEigenval k :=
+  lt_of_lt_of_le (by norm_num) (three_twentyfifths_le_clusterOneEigenval k)
+
+/-- The descending eigenvalues of $\rho_1$ sum to $1$: $\sum_{k=1}^4 \lambda_{k, 1} = 1$. -/
+@[simp, grind =]
+theorem sum_clusterOneEigenval_eq_one : ∑ k : Fin 4, clusterOneEigenval k = 1 := by
+  simp_rw [← canonicalEigenProb_clusterOneSourceDensity]
+  exact sum_canonicalEigenProb_eq_one isDensityOperator_clusterOneSourceDensity clusterOneEigenBasis
 
 /-- Cluster 1 suffix encoding isometry
 $S_1 = \sum_{k=1}^4 |h_1(\varphi_{1, k})\rangle\langle\varphi_{1, k}| :
 \mathbb{C}^4 \to_{\mathbb{C}} \mathcal{H}^{\oplus 3}$. -/
-def clusterOneSuffixEncoder : EuclideanSpace ℂ (Fin 4) →ₗ[ℂ] BoundedFockSpace 3 :=
+@[expose] def clusterOneSuffixEncoder : EuclideanSpace ℂ (Fin 4) →ₗ[ℂ] BoundedFockSpace 3 :=
   basisCodeIsometry clusterOneEigenBasis (fun k ↦ fockKet (huffmanFourCode k))
 
 /-- Definitional expansion of `clusterOneSuffixEncoder`. -/
@@ -1135,7 +1262,7 @@ theorem isometryError_clusterOneSuffixEncoder :
 /-- Cluster 2 suffix encoding isometry
 $S_2 = \sum_{k=1}^4 |h_2(\varphi_{2, k})\rangle\langle\varphi_{2, k}| :
 \mathbb{C}^4 \to_{\mathbb{C}} \mathcal{H}^{\oplus 3}$. -/
-def clusterTwoSuffixEncoder : EuclideanSpace ℂ (Fin 4) →ₗ[ℂ] BoundedFockSpace 3 :=
+@[expose] def clusterTwoSuffixEncoder : EuclideanSpace ℂ (Fin 4) →ₗ[ℂ] BoundedFockSpace 3 :=
   basisCodeIsometry clusterTwoEigenvec (fun k ↦ fockKet (huffmanFourCode k))
 
 /-- Definitional expansion of `clusterTwoSuffixEncoder`. -/
@@ -1166,7 +1293,7 @@ section HierarchicalEvaluation
 
 /-- Local hierarchical encoder $\widehat{C}_1(|v\rangle) = |\kappa_1\rangle \otimes S_1|v\rangle$
 for Cluster 1. -/
-def clusterOneHierarchicalEncoder :
+@[expose, nolint defsWithUnderscore] def clusterOneHierarchicalEncoder :
     EuclideanSpace ℂ (Fin 4) →ₗ[ℂ] PrefixSuffixSpace (Fin 2) (BoundedBitstring 3) :=
   localClusterEncoder (espClusterPrefix 0) clusterOneSuffixEncoder
 
@@ -1177,7 +1304,7 @@ lemma clusterOneHierarchicalEncoder_def :
 
 /-- Local hierarchical encoder $\widehat{C}_2(|v\rangle) = |\kappa_2\rangle \otimes S_2|v\rangle$
 for Cluster 2. -/
-def clusterTwoHierarchicalEncoder :
+@[expose, nolint defsWithUnderscore] def clusterTwoHierarchicalEncoder :
     EuclideanSpace ℂ (Fin 4) →ₗ[ℂ] PrefixSuffixSpace (Fin 2) (BoundedBitstring 3) :=
   localClusterEncoder (espClusterPrefix 1) clusterTwoSuffixEncoder
 
@@ -1286,7 +1413,7 @@ theorem clusterOneHierarchicalEncoder_ne_clusterTwoHierarchicalEncoder
 
 /-- Prefix assignment `Fin 2 → EuclideanSpace ℂ (Fin 2)` for the two multi-node clusters (Cluster 1
 and Cluster 2) in Table II. -/
-def twoClusterPrefix : Fin 2 → EuclideanSpace ℂ (Fin 2)
+@[expose, nolint defsWithUnderscore] def twoClusterPrefix : Fin 2 → EuclideanSpace ℂ (Fin 2)
   | 0 => espClusterPrefix 0
   | 1 => espClusterPrefix 1
 
@@ -1306,7 +1433,7 @@ theorem orthonormal_twoClusterPrefix : Orthonormal ℂ twoClusterPrefix := by
     · exact False.elim (hij rfl)
 
 /-- Suffix encoder family $(S_1, S_2)$ for Clusters 1 and 2. -/
-def twoClusterSuffix : (j : Fin 2) → EuclideanSpace ℂ (Fin 4) →ₗ[ℂ] BoundedFockSpace 3
+@[expose] def twoClusterSuffix : (j : Fin 2) → EuclideanSpace ℂ (Fin 4) →ₗ[ℂ] BoundedFockSpace 3
   | 0 => clusterOneSuffixEncoder
   | 1 => clusterTwoSuffixEncoder
 
@@ -1321,14 +1448,14 @@ theorem adjoint_comp_twoClusterSuffix (j : Fin 2) :
 mapping $\mathcal{V}_1 \oplus \mathcal{V}_2 \cong \mathbb{C}^4 \oplus \mathbb{C}^4$ into the shared
 prefix-suffix address space $\mathcal{A}_{\mathrm{e}} \otimes \mathcal{A}_{\mathrm{s}}$ (Table II,
 row $\widehat{C}$). -/
-def twoClusterCombinedEncoder :
+@[expose, nolint defsWithUnderscore] def twoClusterCombinedEncoder :
     PiLp 2 (fun _ : Fin 2 ↦ EuclideanSpace ℂ (Fin 4)) →ₗ[ℂ]
       PrefixSuffixSpace (Fin 2) (BoundedBitstring 3) :=
   hierarchicalCombinedEncoder twoClusterPrefix twoClusterSuffix
 
 /-- Direct-sum global hierarchical encoder $\widehat{C}_{\oplus} = \widehat{C}_1 \oplus
 \widehat{C}_2$ for Clusters 1 and 2. -/
-def twoClusterDirectSumEncoder :
+@[expose, nolint defsWithUnderscore] def twoClusterDirectSumEncoder :
     PiLp 2 (fun _ : Fin 2 ↦ EuclideanSpace ℂ (Fin 4)) →ₗ[ℂ]
       PiLp 2 (fun _ : Fin 2 ↦ PrefixSuffixSpace (Fin 2) (BoundedBitstring 3)) :=
   hierarchicalDirectSumEncoder twoClusterPrefix twoClusterSuffix
@@ -1359,6 +1486,12 @@ theorem isometryError_twoClusterDirectSumEncoder :
     adjoint_comp_twoClusterSuffix
 
 end HierarchicalEvaluation
+
+attribute [nolint defsWithUnderscore]
+  espSourceDensity espVisibleSource espEigenNorm espEigenvec espPrefixEncoder clusterOneState
+  clusterOneVisibleSource clusterOneSourceDensity clusterTwoState clusterOneDensityMatrix
+  clusterTwoVisibleSource clusterTwoSourceDensity clusterTwoDensityMatrix clusterTwoEigenvec
+  clusterOneEigenBasis clusterOneSuffixEncoder clusterTwoSuffixEncoder twoClusterSuffix
 
 end Papers.arxiv_2607_23510
 

@@ -12,19 +12,26 @@ module
 
 public import PaperLib.Analysis.KineticTransport.VlasovPoisson
 public import Mathlib.Analysis.Matrix.Normed
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # Low-Rank Vlasov–Poisson Decomposition, Projector Splitting, and Continuous Conservation
 
-Formalizes the dynamical low-rank Vlasov–Poisson framework of Section 2 (`\label{sec:LRVP}`) and the
-continuous mass and momentum conservation properties referenced in Section 4 (`\label{sec:MMCPPS}`)
+Formalizes the dynamical low-rank Vlasov–Poisson framework of Section 2 and the
+continuous mass and momentum conservation properties referenced in Section 4
 of Kormann, Nazarov, and Wen (`arXiv:2606.31662v1`):
 
 1. **Continuous Vlasov–Poisson conservation laws**: total mass conservation
    $\int_{\mathbb{R}^d \times \mathbb{R}^d} f(t,x,v)\,dx\,dv = \int f(0,x,v)\,dx\,dv$ via
    `KineticTransport.IsClassicalVlasovPoissonOn.integral_uncurry_eq`, together with time-derivative
-   vanishing for smooth compactly supported / periodic Vlasov–Poisson mass and momentum integrals.
+   vanishing $\frac{d}{dt}\int_{\mathbb{R}}\int_{\mathbb{R}} f(t,x,v)\,dv\,dx = 0$ and
+   $\frac{d}{dt}\int_{\mathbb{R}}\int_{\mathbb{R}} v f(t,x,v)\,dv\,dx = 0$ derived from the 1D1V
+   Vlasov–Poisson PDE $\partial_t f + v\partial_x f + E\partial_v f = 0$, $E = -\partial_x\Phi$,
+   $-\partial_x^2\Phi = \rho = \int f\,dv$, Leibniz differentiation under the integral sign, and
+   integration by parts.
 2. **Continuous and discrete low-rank decompositions**: continuous rank-$r$ expansion
    $f_h(x,v) = \sum_{i,j=1}^r X_i(x) S_{ij} V_j(v) = \sum_{j=1}^r K_j(x) V_j(v) =
    \sum_{i=1}^r X_i(x) L_i(v)$, discrete low-rank matrix factorization
@@ -50,42 +57,43 @@ of Kormann, Nazarov, and Wen (`arXiv:2606.31662v1`):
 
 ## Main declarations
 
-- `Papers.«arxiv-2606.31662».vlasovPoisson_mass_conserved`,
-  `Papers.«arxiv-2606.31662».vlasov_continuousMass_deriv_eq_zero`,
-  `Papers.«arxiv-2606.31662».vlasov_continuousMomentum_deriv_eq_zero`.
-- `Papers.«arxiv-2606.31662».evalLowRankContinuous`, `Papers.«arxiv-2606.31662».factorKContinuous`,
-  `Papers.«arxiv-2606.31662».factorLContinuous`,
-  `Papers.«arxiv-2606.31662».evalLowRankContinuous_eq_sum_factorK`,
-  `Papers.«arxiv-2606.31662».evalLowRankContinuous_eq_sum_factorL`.
-- `Papers.«arxiv-2606.31662».EntrywiseLe`, `Papers.«arxiv-2606.31662».EntrywiseNonneg`,
-  `Papers.«arxiv-2606.31662».HasOrthonormalCols`,
-  `Papers.«arxiv-2606.31662».lowRankMatrix`, `Papers.«arxiv-2606.31662».factorK`,
-  `Papers.«arxiv-2606.31662».factorL`, `Papers.«arxiv-2606.31662».lowRankMatrix_eq_factorK_mul`,
-  `Papers.«arxiv-2606.31662».lowRankMatrix_eq_mul_factorL`,
-  `Papers.«arxiv-2606.31662».frobeniusInner`.
-- `Papers.«arxiv-2606.31662».frobeniusNorm_mul_transpose_of_hasOrthonormalCols`,
-  `Papers.«arxiv-2606.31662».frobeniusNorm_of_hasOrthonormalCols_mul`,
-  `Papers.«arxiv-2606.31662».frobeniusNorm_lowRankMatrix_eq`.
-- `Papers.«arxiv-2606.31662».projX`, `Papers.«arxiv-2606.31662».projV`,
-  `Papers.«arxiv-2606.31662».projXV`, `Papers.«arxiv-2606.31662».tangentProjector`,
-  `Papers.«arxiv-2606.31662».tangentProjector_idempotent`,
-  `Papers.«arxiv-2606.31662».frobeniusInner_tangentProjector_left`,
-  `Papers.«arxiv-2606.31662».mem_range_tangentProjector_iff`,
-  `Papers.«arxiv-2606.31662».existsUnique_gauge_tangent_decomp`.
-- `Papers.«arxiv-2606.31662».svdTailNormSq`, `Papers.«arxiv-2606.31662».frobeniusNorm_sq_diag`,
-  `Papers.«arxiv-2606.31662».svdTruncatedMatrix`,
-  `Papers.«arxiv-2606.31662».frobeniusNorm_svd_truncation_error_sq`,
-  `Papers.«arxiv-2606.31662».frobeniusNorm_svd_truncation_le`.
+- `Papers.arxiv_2606_31662.vlasovPoisson_mass_conserved`,
+  `Papers.arxiv_2606_31662.hasDerivAt_vlasov_continuousMass`,
+  `Papers.arxiv_2606_31662.vlasov_continuousMass_deriv_eq_zero`,
+  `Papers.arxiv_2606_31662.hasDerivAt_vlasov_continuousMomentum`,
+  `Papers.arxiv_2606_31662.vlasov_continuousMomentum_deriv_eq_zero`.
+- `Papers.arxiv_2606_31662.evalLowRankContinuous`, `Papers.arxiv_2606_31662.factorKContinuous`,
+  `Papers.arxiv_2606_31662.factorLContinuous`,
+  `Papers.arxiv_2606_31662.evalLowRankContinuous_eq_sum_factorK`,
+  `Papers.arxiv_2606_31662.evalLowRankContinuous_eq_sum_factorL`.
+- `Papers.arxiv_2606_31662.EntrywiseLe`, `Papers.arxiv_2606_31662.EntrywiseNonneg`,
+  `Papers.arxiv_2606_31662.HasOrthonormalCols`,
+  `Papers.arxiv_2606_31662.lowRankMatrix`, `Papers.arxiv_2606_31662.factorK`,
+  `Papers.arxiv_2606_31662.factorL`, `Papers.arxiv_2606_31662.lowRankMatrix_eq_factorK_mul`,
+  `Papers.arxiv_2606_31662.lowRankMatrix_eq_mul_factorL`,
+  `Papers.arxiv_2606_31662.frobeniusInner`.
+- `Papers.arxiv_2606_31662.frobeniusNorm_mul_transpose_of_hasOrthonormalCols`,
+  `Papers.arxiv_2606_31662.frobeniusNorm_of_hasOrthonormalCols_mul`,
+  `Papers.arxiv_2606_31662.frobeniusNorm_lowRankMatrix_eq`.
+- `Papers.arxiv_2606_31662.projX`, `Papers.arxiv_2606_31662.projV`,
+  `Papers.arxiv_2606_31662.projXV`, `Papers.arxiv_2606_31662.tangentProjector`,
+  `Papers.arxiv_2606_31662.tangentProjector_idempotent`,
+  `Papers.arxiv_2606_31662.frobeniusInner_tangentProjector_left`,
+  `Papers.arxiv_2606_31662.mem_range_tangentProjector_iff`,
+  `Papers.arxiv_2606_31662.existsUnique_gauge_tangent_decomp`.
+- `Papers.arxiv_2606_31662.svdTailNormSq`, `Papers.arxiv_2606_31662.frobeniusNorm_sq_diag`,
+  `Papers.arxiv_2606_31662.svdTruncatedMatrix`,
+  `Papers.arxiv_2606_31662.frobeniusNorm_svd_truncation_error_sq`,
+  `Papers.arxiv_2606_31662.frobeniusNorm_svd_truncation_le`.
 
 ## Source correspondence
 
 - `vlasov.tex` (`arXiv:2606.31662v1`):
-  - Section 2.1–2.3 (`\label{sec:LRVP}`, `\label{eq:vp}`–`\label{eq:Sstep}`, Algorithm 1
-    `\label{alg:RAMI}`).
-  - Section 4 (`\label{sec:MMCPPS}`, continuous mass and momentum conservation identities).
+  - Section 2.1–2.3 (Eqs. (2.1)–(2.7), Algorithm 1).
+  - Section 4 (continuous mass and momentum conservation identities).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_31662
 
@@ -96,8 +104,10 @@ open scoped BigOperators Matrix.Norms.Frobenius
 
 section ContinuousConservation
 
+open Filter Topology
+
 /-- Total phase-space mass conservation for classical Vlasov–Poisson solutions
-(`\label{eq:vp}`–`\label{eq:charge}`, Section 4 mass conservation):
+(Eqs. (2.1)–(2.3), Section 4 mass conservation):
 $\int_{\mathbb{R}^d \times \mathbb{R}^d} f(t,x,v)\,dx\,dv = \int f(0,x,v)\,dx\,dv$. -/
 theorem vlasovPoisson_mass_conserved {d : ℕ} {f : ℝ → EuclideanSpace ℝ (Fin d) →
     EuclideanSpace ℝ (Fin d) → ℝ} {I : Set ℝ}
@@ -106,102 +116,302 @@ theorem vlasovPoisson_mass_conserved {d : ℕ} {f : ℝ → EuclideanSpace ℝ (
       ∫ p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d), f 0 p.1 p.2 :=
   hf.integral_uncurry_eq ht
 
-/-- Differential form of mass conservation for the 1D1V Vlasov equation
-$\partial_t f + v \partial_x f + E(t, x) \partial_v f = 0$: if the spatial and velocity flux
-integrals vanish (e.g., periodic/decaying in $x$ and decaying in $v$), then
-$\frac{d}{dt}\int f\,dx\,dv = 0$. -/
-theorem vlasov_continuousMass_deriv_eq_zero
-    {dt_f dx_f dv_f : ℝ → ℝ → ℝ} {E : ℝ → ℝ}
-    (hvlasov : ∀ x v, dt_f x v + v * dx_f x v + E x * dv_f x v = 0)
-    (hflux_x : ∫ x : ℝ, ∫ v : ℝ, v * dx_f x v = 0)
-    (hflux_v : ∫ x : ℝ, ∫ v : ℝ, E x * dv_f x v = 0)
-    (hint_dt : Integrable (fun x : ℝ ↦ ∫ v : ℝ, dt_f x v) volume)
-    (hint_x : Integrable (fun x : ℝ ↦ ∫ v : ℝ, v * dx_f x v) volume)
-    (hint_v : Integrable (fun x : ℝ ↦ ∫ v : ℝ, E x * dv_f x v) volume)
-    (hint_in : ∀ x : ℝ, Integrable (dt_f x) volume)
-    (hint_vx : ∀ x : ℝ, Integrable (fun v : ℝ ↦ v * dx_f x v) volume)
-    (hint_Ev : ∀ x : ℝ, Integrable (fun v : ℝ ↦ E x * dv_f x v) volume) :
-    ∫ x : ℝ, ∫ v : ℝ, dt_f x v = 0 := by
-  have h12 : (∫ x : ℝ, ∫ v : ℝ, dt_f x v) + (∫ x : ℝ, ∫ v : ℝ, v * dx_f x v) =
-      ∫ x : ℝ, (∫ v : ℝ, dt_f x v) + (∫ v : ℝ, v * dx_f x v) :=
-    (integral_add hint_dt hint_x).symm
-  have h123 : (∫ x : ℝ, (∫ v : ℝ, dt_f x v) + (∫ v : ℝ, v * dx_f x v)) +
-      (∫ x : ℝ, ∫ v : ℝ, E x * dv_f x v) =
-      ∫ x : ℝ, ((∫ v : ℝ, dt_f x v) + (∫ v : ℝ, v * dx_f x v)) +
-        (∫ v : ℝ, E x * dv_f x v) :=
-    (integral_add (hint_dt.add hint_x) hint_v).symm
-  have hsum : (∫ x : ℝ, ∫ v : ℝ, dt_f x v) +
-      (∫ x : ℝ, ∫ v : ℝ, v * dx_f x v) +
-      (∫ x : ℝ, ∫ v : ℝ, E x * dv_f x v) = 0 := by
-    rw [h12, h123]
-    refine integral_eq_zero_of_ae (Filter.Eventually.of_forall fun x ↦ ?_)
-    dsimp only
-    have hi12 : (∫ v : ℝ, dt_f x v) + (∫ v : ℝ, v * dx_f x v) =
-        ∫ v : ℝ, dt_f x v + v * dx_f x v :=
-      (integral_add (hint_in x) (hint_vx x)).symm
-    have hi123 : (∫ v : ℝ, dt_f x v + v * dx_f x v) + (∫ v : ℝ, E x * dv_f x v) =
-        ∫ v : ℝ, dt_f x v + v * dx_f x v + E x * dv_f x v :=
-      (integral_add ((hint_in x).add (hint_vx x)) (hint_Ev x)).symm
-    rw [hi12, hi123]
+/-- Differential form (`HasDerivAt`) of mass conservation for the 1D1V Vlasov equation
+$\partial_t f + v \partial_x f + E(t, x) \partial_v f = 0$: under dominated time-differentiability
+and decay $f(t, x, v) \to 0$ as $|x|, |v| \to \infty$,
+$\frac{d}{dt}\int_{\mathbb{R}}\int_{\mathbb{R}} f(t, x, v)\,dv\,dx = 0$. -/
+theorem hasDerivAt_vlasov_continuousMass
+    {f : ℝ → ℝ → ℝ → ℝ} {E : ℝ → ℝ → ℝ} {t δ : ℝ} (hδ : 0 < δ)
+    (hft_diff : ∀ s ∈ Metric.ball t δ, ∀ x v, DifferentiableAt ℝ (fun r ↦ f r x v) s)
+    (hfx_diff : ∀ x v, DifferentiableAt ℝ (fun y ↦ f t y v) x)
+    (hfv_diff : ∀ x v, DifferentiableAt ℝ (fun u ↦ f t x u) v)
+    (hvlasov : ∀ x v, deriv (fun r ↦ f r x v) t + v * deriv (fun y ↦ f t y v) x +
+      E t x * deriv (fun u ↦ f t x u) v = 0)
+    (hf_int_nhds : ∀ᶠ s in 𝓝 t, Integrable (fun p : ℝ × ℝ ↦ f s p.1 p.2) volume)
+    (hdt_meas : AEStronglyMeasurable (fun p : ℝ × ℝ ↦ deriv (fun r ↦ f r p.1 p.2) t) volume)
+    {bound : ℝ × ℝ → ℝ} (hbound_int : Integrable bound volume)
+    (hbound : ∀ᵐ p ∂volume, ∀ s ∈ Metric.ball t δ,
+      ‖deriv (fun r ↦ f r p.1 p.2) s‖ ≤ bound p)
+    (hvx_int : Integrable (fun p : ℝ × ℝ ↦ p.2 * deriv (fun y ↦ f t y p.2) p.1) volume)
+    (hEv_int : Integrable (fun p : ℝ × ℝ ↦ E t p.1 * deriv (fun u ↦ f t p.1 u) p.2) volume)
+    (hdx_int : ∀ v, Integrable (fun x ↦ deriv (fun y ↦ f t y v) x) volume)
+    (hdv_int : ∀ x, Integrable (fun v ↦ deriv (fun u ↦ f t x u) v) volume)
+    (hdecay_x : ∀ v, Tendsto (fun x ↦ f t x v) atBot (𝓝 0) ∧
+      Tendsto (fun x ↦ f t x v) atTop (𝓝 0))
+    (hdecay_v : ∀ x, Tendsto (fun v ↦ f t x v) atBot (𝓝 0) ∧
+      Tendsto (fun v ↦ f t x v) atTop (𝓝 0)) :
+    HasDerivAt (fun s ↦ ∫ x : ℝ, ∫ v : ℝ, f s x v) 0 t := by
+  have hleibniz := hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (μ := (volume : Measure (ℝ × ℝ)))
+    (F := fun s (p : ℝ × ℝ) ↦ f s p.1 p.2)
+    (F' := fun s (p : ℝ × ℝ) ↦ deriv (fun r ↦ f r p.1 p.2) s)
+    (Metric.ball_mem_nhds t hδ)
+    (hf_int_nhds.mono fun s hs ↦ hs.aestronglyMeasurable)
+    hf_int_nhds.self_of_nhds
+    hdt_meas
+    hbound
+    hbound_int
+    (Filter.Eventually.of_forall fun p s hs ↦ (hft_diff s hs p.1 p.2).hasDerivAt)
+  have hdt_int : Integrable (fun p : ℝ × ℝ ↦ deriv (fun r ↦ f r p.1 p.2) t) volume :=
+    hleibniz.1
+  have hderiv_prod : HasDerivAt (fun s ↦ ∫ p : ℝ × ℝ, f s p.1 p.2)
+      (∫ p : ℝ × ℝ, deriv (fun r ↦ f r p.1 p.2) t) t := hleibniz.2
+  have heq : (fun s ↦ ∫ p : ℝ × ℝ, f s p.1 p.2) =ᶠ[𝓝 t]
+      (fun s ↦ ∫ x : ℝ, ∫ v : ℝ, f s x v) :=
+    hf_int_nhds.mono fun s hs ↦ by
+      simpa only [Measure.volume_eq_prod ℝ ℝ] using integral_prod (fun p : ℝ × ℝ ↦ f s p.1 p.2) hs
+  have hderiv_iter : HasDerivAt (fun s ↦ ∫ x : ℝ, ∫ v : ℝ, f s x v)
+      (∫ p : ℝ × ℝ, deriv (fun r ↦ f r p.1 p.2) t) t :=
+    hderiv_prod.congr_of_eventuallyEq heq.symm
+  have hflux_x : ∫ p : ℝ × ℝ, p.2 * deriv (fun y ↦ f t y p.2) p.1 = 0 := by
+    rw [show (volume : Measure (ℝ × ℝ)) = volume.prod volume from Measure.volume_eq_prod ℝ ℝ]
+    rw [integral_prod_symm _ (by simpa only [Measure.volume_eq_prod ℝ ℝ] using hvx_int)]
     refine integral_eq_zero_of_ae (Filter.Eventually.of_forall fun v ↦ ?_)
-    exact hvlasov x v
-  linarith
+    change (∫ x : ℝ, v * deriv (fun y ↦ f t y v) x) = 0
+    rw [integral_const_mul]
+    have hix : ∫ x : ℝ, deriv (fun y ↦ f t y v) x = 0 := by
+      have h := integral_of_hasDerivAt_of_tendsto (fun x ↦ (hfx_diff x v).hasDerivAt)
+        (hdx_int v) (hdecay_x v).1 (hdecay_x v).2
+      simpa using h
+    rw [hix, mul_zero]
+  have hflux_v : ∫ p : ℝ × ℝ, E t p.1 * deriv (fun u ↦ f t p.1 u) p.2 = 0 := by
+    rw [show (volume : Measure (ℝ × ℝ)) = volume.prod volume from Measure.volume_eq_prod ℝ ℝ]
+    rw [integral_prod _ (by simpa only [Measure.volume_eq_prod ℝ ℝ] using hEv_int)]
+    refine integral_eq_zero_of_ae (Filter.Eventually.of_forall fun x ↦ ?_)
+    change (∫ v : ℝ, E t x * deriv (fun u ↦ f t x u) v) = 0
+    rw [integral_const_mul]
+    have hiv : ∫ v : ℝ, deriv (fun u ↦ f t x u) v = 0 := by
+      have h := integral_of_hasDerivAt_of_tendsto (fun v ↦ (hfv_diff x v).hasDerivAt)
+        (hdv_int x) (hdecay_v x).1 (hdecay_v x).2
+      simpa using h
+    rw [hiv, mul_zero]
+  have hsum : ∫ p : ℝ × ℝ, (deriv (fun r ↦ f r p.1 p.2) t +
+      p.2 * deriv (fun y ↦ f t y p.2) p.1 +
+      E t p.1 * deriv (fun u ↦ f t p.1 u) p.2) = 0 := by
+    refine integral_eq_zero_of_ae (Filter.Eventually.of_forall fun p ↦ ?_)
+    exact hvlasov p.1 p.2
+  have hadd1 := integral_add hdt_int hvx_int
+  have hadd2 := integral_add (hdt_int.add hvx_int) hEv_int
+  change (∫ p : ℝ × ℝ, deriv (fun r ↦ f r p.1 p.2) t +
+      p.2 * deriv (fun y ↦ f t y p.2) p.1) =
+      (∫ p : ℝ × ℝ, deriv (fun r ↦ f r p.1 p.2) t) +
+      (∫ p : ℝ × ℝ, p.2 * deriv (fun y ↦ f t y p.2) p.1) at hadd1
+  change (∫ p : ℝ × ℝ, deriv (fun r ↦ f r p.1 p.2) t +
+      p.2 * deriv (fun y ↦ f t y p.2) p.1 +
+      E t p.1 * deriv (fun u ↦ f t p.1 u) p.2) =
+      (∫ p : ℝ × ℝ, deriv (fun r ↦ f r p.1 p.2) t +
+      p.2 * deriv (fun y ↦ f t y p.2) p.1) +
+      (∫ p : ℝ × ℝ, E t p.1 * deriv (fun u ↦ f t p.1 u) p.2) at hadd2
+  have hdt_zero : ∫ p : ℝ × ℝ, deriv (fun r ↦ f r p.1 p.2) t = 0 := by linarith
+  simpa [hdt_zero] using hderiv_iter
 
-/-- Differential form of momentum conservation for the 1D1V Vlasov–Poisson system:
-$\frac{d}{dt}\int v f\,dx\,dv = \int \rho(x) E(x)\,dx = 0$ when $\rho(x) = \int f\,dv$ and the
-field-density coupling integral $\int \rho(x) E(x)\,dx$ vanishes (as follows from Poisson's
-equation $-\partial_x^2 \Phi = \rho$, $E = -\partial_x \Phi$, and periodic/decaying boundary
-conditions). -/
-theorem vlasov_continuousMomentum_deriv_eq_zero
-    {f dt_f dx_f dv_f : ℝ → ℝ → ℝ} {E ρ : ℝ → ℝ}
-    (hvlasov : ∀ x v, dt_f x v + v * dx_f x v + E x * dv_f x v = 0)
-    (hrho : ∀ x, ρ x = ∫ v : ℝ, f x v)
-    (hibp_v : ∀ x, ∫ v : ℝ, v * dv_f x v = -∫ v : ℝ, f x v)
-    (hflux_x : ∫ x : ℝ, ∫ v : ℝ, v ^ 2 * dx_f x v = 0)
-    (hpoisson : ∫ x : ℝ, ρ x * E x = 0)
-    (hint_dt : Integrable (fun x : ℝ ↦ ∫ v : ℝ, v * dt_f x v) volume)
-    (hint_x : Integrable (fun x : ℝ ↦ ∫ v : ℝ, v ^ 2 * dx_f x v) volume)
-    (hint_v : Integrable (fun x : ℝ ↦ ∫ v : ℝ, E x * (v * dv_f x v)) volume)
-    (hint_in : ∀ x : ℝ, Integrable (fun v : ℝ ↦ v * dt_f x v) volume)
-    (hint_vx : ∀ x : ℝ, Integrable (fun v : ℝ ↦ v ^ 2 * dx_f x v) volume)
-    (hint_Ev : ∀ x : ℝ, Integrable (fun v : ℝ ↦ E x * (v * dv_f x v)) volume) :
-    ∫ x : ℝ, ∫ v : ℝ, v * dt_f x v = 0 := by
-  have hmom_v : ∫ x : ℝ, ∫ v : ℝ, E x * (v * dv_f x v) = 0 := by
-    have heq : (fun x : ℝ ↦ ∫ v : ℝ, E x * (v * dv_f x v)) = fun x : ℝ ↦ -(ρ x * E x) := by
+/-- Differential form of mass conservation for the 1D1V Vlasov equation (`vlasov.tex:440`):
+$\frac{d}{dt}\left(\int_{\mathbb{R}}\int_{\mathbb{R}} f(t, x, v)\,dv\,dx\right) = 0$. -/
+theorem vlasov_continuousMass_deriv_eq_zero
+    {f : ℝ → ℝ → ℝ → ℝ} {E : ℝ → ℝ → ℝ} {t δ : ℝ} (hδ : 0 < δ)
+    (hft_diff : ∀ s ∈ Metric.ball t δ, ∀ x v, DifferentiableAt ℝ (fun r ↦ f r x v) s)
+    (hfx_diff : ∀ x v, DifferentiableAt ℝ (fun y ↦ f t y v) x)
+    (hfv_diff : ∀ x v, DifferentiableAt ℝ (fun u ↦ f t x u) v)
+    (hvlasov : ∀ x v, deriv (fun r ↦ f r x v) t + v * deriv (fun y ↦ f t y v) x +
+      E t x * deriv (fun u ↦ f t x u) v = 0)
+    (hf_int_nhds : ∀ᶠ s in 𝓝 t, Integrable (fun p : ℝ × ℝ ↦ f s p.1 p.2) volume)
+    (hdt_meas : AEStronglyMeasurable (fun p : ℝ × ℝ ↦ deriv (fun r ↦ f r p.1 p.2) t) volume)
+    {bound : ℝ × ℝ → ℝ} (hbound_int : Integrable bound volume)
+    (hbound : ∀ᵐ p ∂volume, ∀ s ∈ Metric.ball t δ,
+      ‖deriv (fun r ↦ f r p.1 p.2) s‖ ≤ bound p)
+    (hvx_int : Integrable (fun p : ℝ × ℝ ↦ p.2 * deriv (fun y ↦ f t y p.2) p.1) volume)
+    (hEv_int : Integrable (fun p : ℝ × ℝ ↦ E t p.1 * deriv (fun u ↦ f t p.1 u) p.2) volume)
+    (hdx_int : ∀ v, Integrable (fun x ↦ deriv (fun y ↦ f t y v) x) volume)
+    (hdv_int : ∀ x, Integrable (fun v ↦ deriv (fun u ↦ f t x u) v) volume)
+    (hdecay_x : ∀ v, Tendsto (fun x ↦ f t x v) atBot (𝓝 0) ∧
+      Tendsto (fun x ↦ f t x v) atTop (𝓝 0))
+    (hdecay_v : ∀ x, Tendsto (fun v ↦ f t x v) atBot (𝓝 0) ∧
+      Tendsto (fun v ↦ f t x v) atTop (𝓝 0)) :
+    deriv (fun s ↦ ∫ x : ℝ, ∫ v : ℝ, f s x v) t = 0 :=
+  (hasDerivAt_vlasov_continuousMass hδ hft_diff hfx_diff hfv_diff hvlasov hf_int_nhds hdt_meas
+    hbound_int hbound hvx_int hEv_int hdx_int hdv_int hdecay_x hdecay_v).deriv
+
+/-- Differential form (`HasDerivAt`) of momentum conservation for the 1D1V Vlasov–Poisson system:
+from $\partial_t f + v \partial_x f + E \partial_v f = 0$, $E = -\partial_x \Phi$,
+$-\partial_x^2 \Phi = \rho = \int f\,dv$, decay $f, v f \to 0$, and symmetric asymptotic field
+$c_{\mathrm{top}}^2 = c_{\mathrm{bot}}^2$, we obtain
+$\frac{d}{dt}\int_{\mathbb{R}}\int_{\mathbb{R}} v f(t, x, v)\,dv\,dx = 0$. -/
+theorem hasDerivAt_vlasov_continuousMomentum
+    {f : ℝ → ℝ → ℝ → ℝ} {Φ E ρ : ℝ → ℝ → ℝ} {t δ : ℝ} (hδ : 0 < δ)
+    (hft_diff : ∀ s ∈ Metric.ball t δ, ∀ x v, DifferentiableAt ℝ (fun r ↦ f r x v) s)
+    (hfx_diff : ∀ x v, DifferentiableAt ℝ (fun y ↦ f t y v) x)
+    (hfv_diff : ∀ x v, DifferentiableAt ℝ (fun u ↦ f t x u) v)
+    (hvlasov : ∀ x v, deriv (fun r ↦ f r x v) t + v * deriv (fun y ↦ f t y v) x +
+      E t x * deriv (fun u ↦ f t x u) v = 0)
+    (hPhi'_diff : ∀ x, DifferentiableAt ℝ (fun y ↦ deriv (fun z ↦ Φ t z) y) x)
+    (hE_eq : ∀ x, E t x = -deriv (fun y ↦ Φ t y) x)
+    (hpoisson : ∀ x, -deriv (fun y ↦ deriv (fun z ↦ Φ t z) y) x = ρ t x)
+    (hrho : ∀ x, ρ t x = ∫ v : ℝ, f t x v)
+    (hvf_int_nhds : ∀ᶠ s in 𝓝 t, Integrable (fun p : ℝ × ℝ ↦ p.2 * f s p.1 p.2) volume)
+    (hvdt_meas : AEStronglyMeasurable (fun p : ℝ × ℝ ↦ p.2 * deriv (fun r ↦ f r p.1 p.2) t)
+      volume)
+    {bound : ℝ × ℝ → ℝ} (hbound_int : Integrable bound volume)
+    (hbound : ∀ᵐ p ∂volume, ∀ s ∈ Metric.ball t δ,
+      ‖p.2 * deriv (fun r ↦ f r p.1 p.2) s‖ ≤ bound p)
+    (hv2x_int : Integrable (fun p : ℝ × ℝ ↦ p.2 ^ 2 * deriv (fun y ↦ f t y p.2) p.1) volume)
+    (hEvdv_int : Integrable (fun p : ℝ × ℝ ↦ E t p.1 * (p.2 * deriv (fun u ↦ f t p.1 u) p.2))
+      volume)
+    (hdx_int : ∀ v, Integrable (fun x ↦ deriv (fun y ↦ f t y v) x) volume)
+    (hfv_int : ∀ x, Integrable (fun v ↦ f t x v) volume)
+    (hvdv_int : ∀ x, Integrable (fun v ↦ v * deriv (fun u ↦ f t x u) v) volume)
+    (hrhoE_int : Integrable (fun x ↦ ρ t x * E t x) volume)
+    (hdecay_x : ∀ v, Tendsto (fun x ↦ f t x v) atBot (𝓝 0) ∧
+      Tendsto (fun x ↦ f t x v) atTop (𝓝 0))
+    (hdecay_vf : ∀ x, Tendsto (fun v ↦ v * f t x v) atBot (𝓝 0) ∧
+      Tendsto (fun v ↦ v * f t x v) atTop (𝓝 0))
+    {c_bot c_top : ℝ} (hc_sq : c_top ^ 2 = c_bot ^ 2)
+    (hdecay_E : Tendsto (fun x ↦ E t x) atBot (𝓝 c_bot) ∧
+      Tendsto (fun x ↦ E t x) atTop (𝓝 c_top)) :
+    HasDerivAt (fun s ↦ ∫ x : ℝ, ∫ v : ℝ, v * f s x v) 0 t := by
+  have hleibniz := hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (μ := (volume : Measure (ℝ × ℝ)))
+    (F := fun s (p : ℝ × ℝ) ↦ p.2 * f s p.1 p.2)
+    (F' := fun s (p : ℝ × ℝ) ↦ p.2 * deriv (fun r ↦ f r p.1 p.2) s)
+    (Metric.ball_mem_nhds t hδ)
+    (hvf_int_nhds.mono fun s hs ↦ hs.aestronglyMeasurable)
+    hvf_int_nhds.self_of_nhds
+    hvdt_meas
+    hbound
+    hbound_int
+    (Filter.Eventually.of_forall fun p s hs ↦ (hft_diff s hs p.1 p.2).hasDerivAt.const_mul p.2)
+  have hvdt_int : Integrable (fun p : ℝ × ℝ ↦ p.2 * deriv (fun r ↦ f r p.1 p.2) t) volume :=
+    hleibniz.1
+  have hderiv_prod : HasDerivAt (fun s ↦ ∫ p : ℝ × ℝ, p.2 * f s p.1 p.2)
+      (∫ p : ℝ × ℝ, p.2 * deriv (fun r ↦ f r p.1 p.2) t) t := hleibniz.2
+  have heq : (fun s ↦ ∫ p : ℝ × ℝ, p.2 * f s p.1 p.2) =ᶠ[𝓝 t]
+      (fun s ↦ ∫ x : ℝ, ∫ v : ℝ, v * f s x v) :=
+    hvf_int_nhds.mono fun s hs ↦ by
+      simpa only [Measure.volume_eq_prod ℝ ℝ] using
+        integral_prod (fun p : ℝ × ℝ ↦ p.2 * f s p.1 p.2) hs
+  have hderiv_iter : HasDerivAt (fun s ↦ ∫ x : ℝ, ∫ v : ℝ, v * f s x v)
+      (∫ p : ℝ × ℝ, p.2 * deriv (fun r ↦ f r p.1 p.2) t) t :=
+    hderiv_prod.congr_of_eventuallyEq heq.symm
+  have hflux_x : ∫ p : ℝ × ℝ, p.2 ^ 2 * deriv (fun y ↦ f t y p.2) p.1 = 0 := by
+    rw [show (volume : Measure (ℝ × ℝ)) = volume.prod volume from Measure.volume_eq_prod ℝ ℝ]
+    rw [integral_prod_symm _ (by simpa only [Measure.volume_eq_prod ℝ ℝ] using hv2x_int)]
+    refine integral_eq_zero_of_ae (Filter.Eventually.of_forall fun v ↦ ?_)
+    change (∫ x : ℝ, v ^ 2 * deriv (fun y ↦ f t y v) x) = 0
+    rw [integral_const_mul]
+    have hix : ∫ x : ℝ, deriv (fun y ↦ f t y v) x = 0 := by
+      have h := integral_of_hasDerivAt_of_tendsto (fun x ↦ (hfx_diff x v).hasDerivAt)
+        (hdx_int v) (hdecay_x v).1 (hdecay_x v).2
+      simpa using h
+    rw [hix, mul_zero]
+  have hibp_v : ∀ x, ∫ v : ℝ, v * deriv (fun u ↦ f t x u) v = -∫ v : ℝ, f t x v := by
+    intro x
+    have hderiv_prod_v : ∀ v, HasDerivAt (fun u ↦ u * f t x u)
+        (f t x v + v * deriv (fun u ↦ f t x u) v) v := fun v ↦ by
+      have h : HasDerivAt (fun u ↦ u * f t x u)
+          (1 * f t x v + v * deriv (fun u ↦ f t x u) v) v :=
+        (hasDerivAt_id v).mul (hfv_diff x v).hasDerivAt
+      rwa [one_mul] at h
+    have hzero := integral_of_hasDerivAt_of_tendsto hderiv_prod_v
+      ((hfv_int x).add (hvdv_int x)) (hdecay_vf x).1 (hdecay_vf x).2
+    rw [sub_self, integral_add (hfv_int x) (hvdv_int x)] at hzero
+    linarith
+  have hE_deriv : ∀ x, HasDerivAt (fun y ↦ E t y) (ρ t x) x := fun x ↦ by
+    have h1 : HasDerivAt (fun y ↦ -deriv (fun z ↦ Φ t z) y)
+        (-deriv (fun y ↦ deriv (fun z ↦ Φ t z) y) x) x :=
+      (hPhi'_diff x).hasDerivAt.neg
+    have h2 : (fun y ↦ -deriv (fun z ↦ Φ t z) y) = fun y ↦ E t y :=
+      funext fun y ↦ (hE_eq y).symm
+    rw [h2, hpoisson x] at h1
+    exact h1
+  have hpoisson_int : ∫ x : ℝ, ρ t x * E t x = 0 := by
+    have hderiv_sq : ∀ x, HasDerivAt (fun y ↦ (1 / 2 : ℝ) * E t y ^ 2) (ρ t x * E t x) x :=
+      fun x ↦ by
+        have h := ((hE_deriv x).pow 2).const_mul (1 / 2 : ℝ)
+        refine h.congr_deriv ?_
+        ring
+    have hbot : Tendsto (fun x ↦ (1 / 2 : ℝ) * E t x ^ 2) atBot (𝓝 ((1 / 2 : ℝ) * c_bot ^ 2)) :=
+      ((hdecay_E.1.pow 2).const_mul (1 / 2 : ℝ))
+    have htop : Tendsto (fun x ↦ (1 / 2 : ℝ) * E t x ^ 2) atTop (𝓝 ((1 / 2 : ℝ) * c_top ^ 2)) :=
+      ((hdecay_E.2.pow 2).const_mul (1 / 2 : ℝ))
+    have h := integral_of_hasDerivAt_of_tendsto hderiv_sq hrhoE_int hbot htop
+    rw [hc_sq, sub_self] at h
+    exact h
+  have hmom_v : ∫ p : ℝ × ℝ, E t p.1 * (p.2 * deriv (fun u ↦ f t p.1 u) p.2) = 0 := by
+    rw [show (volume : Measure (ℝ × ℝ)) = volume.prod volume from Measure.volume_eq_prod ℝ ℝ]
+    rw [integral_prod _ (by simpa only [Measure.volume_eq_prod ℝ ℝ] using hEvdv_int)]
+    have heq_v' : (fun x : ℝ ↦ ∫ v : ℝ,
+          E t (x, v).1 * ((x, v).2 * deriv (fun u ↦ f t (x, v).1 u) (x, v).2)) =
+        fun x : ℝ ↦ -(ρ t x * E t x) := by
       ext x
+      change (∫ v : ℝ, E t x * (v * deriv (fun u ↦ f t x u) v)) = -(ρ t x * E t x)
       rw [integral_const_mul, hibp_v x, ← hrho x]
       ring
-    rw [heq, integral_neg, hpoisson, neg_zero]
-  have h12 : (∫ x : ℝ, ∫ v : ℝ, v * dt_f x v) + (∫ x : ℝ, ∫ v : ℝ, v ^ 2 * dx_f x v) =
-      ∫ x : ℝ, (∫ v : ℝ, v * dt_f x v) + (∫ v : ℝ, v ^ 2 * dx_f x v) :=
-    (integral_add hint_dt hint_x).symm
-  have h123 : (∫ x : ℝ, (∫ v : ℝ, v * dt_f x v) + (∫ v : ℝ, v ^ 2 * dx_f x v)) +
-      (∫ x : ℝ, ∫ v : ℝ, E x * (v * dv_f x v)) =
-      ∫ x : ℝ, ((∫ v : ℝ, v * dt_f x v) + (∫ v : ℝ, v ^ 2 * dx_f x v)) +
-        (∫ v : ℝ, E x * (v * dv_f x v)) :=
-    (integral_add (hint_dt.add hint_x) hint_v).symm
-  have hsum : (∫ x : ℝ, ∫ v : ℝ, v * dt_f x v) +
-      (∫ x : ℝ, ∫ v : ℝ, v ^ 2 * dx_f x v) +
-      (∫ x : ℝ, ∫ v : ℝ, E x * (v * dv_f x v)) = 0 := by
-    rw [h12, h123]
-    refine integral_eq_zero_of_ae (Filter.Eventually.of_forall fun x ↦ ?_)
-    dsimp only
-    have hi12 : (∫ v : ℝ, v * dt_f x v) + (∫ v : ℝ, v ^ 2 * dx_f x v) =
-        ∫ v : ℝ, v * dt_f x v + v ^ 2 * dx_f x v :=
-      (integral_add (hint_in x) (hint_vx x)).symm
-    have hi123 : (∫ v : ℝ, v * dt_f x v + v ^ 2 * dx_f x v) +
-        (∫ v : ℝ, E x * (v * dv_f x v)) =
-        ∫ v : ℝ, v * dt_f x v + v ^ 2 * dx_f x v + E x * (v * dv_f x v) :=
-      (integral_add ((hint_in x).add (hint_vx x)) (hint_Ev x)).symm
-    rw [hi12, hi123]
-    refine integral_eq_zero_of_ae (Filter.Eventually.of_forall fun v ↦ ?_)
-    have hmul := congrArg (v * ·) (hvlasov x v)
-    have hlin : v * dt_f x v + v ^ 2 * dx_f x v + E x * (v * dv_f x v) =
-        v * (dt_f x v + v * dx_f x v + E x * dv_f x v) := by ring
+    rw [heq_v', integral_neg, hpoisson_int, neg_zero]
+  have hsum : ∫ p : ℝ × ℝ, (p.2 * deriv (fun r ↦ f r p.1 p.2) t +
+      p.2 ^ 2 * deriv (fun y ↦ f t y p.2) p.1 +
+      E t p.1 * (p.2 * deriv (fun u ↦ f t p.1 u) p.2)) = 0 := by
+    refine integral_eq_zero_of_ae (Filter.Eventually.of_forall fun p ↦ ?_)
+    have hmul := congrArg (p.2 * ·) (hvlasov p.1 p.2)
+    have hlin : p.2 * deriv (fun r ↦ f r p.1 p.2) t +
+        p.2 ^ 2 * deriv (fun y ↦ f t y p.2) p.1 +
+        E t p.1 * (p.2 * deriv (fun u ↦ f t p.1 u) p.2) =
+        p.2 * (deriv (fun r ↦ f r p.1 p.2) t + p.2 * deriv (fun y ↦ f t y p.2) p.1 +
+          E t p.1 * deriv (fun u ↦ f t p.1 u) p.2) := by ring
     dsimp only
     rw [hlin, hmul, mul_zero]
     rfl
-  linarith
+  have hadd1 := integral_add hvdt_int hv2x_int
+  have hadd2 := integral_add (hvdt_int.add hv2x_int) hEvdv_int
+  change (∫ p : ℝ × ℝ, p.2 * deriv (fun r ↦ f r p.1 p.2) t +
+      p.2 ^ 2 * deriv (fun y ↦ f t y p.2) p.1) =
+      (∫ p : ℝ × ℝ, p.2 * deriv (fun r ↦ f r p.1 p.2) t) +
+      (∫ p : ℝ × ℝ, p.2 ^ 2 * deriv (fun y ↦ f t y p.2) p.1) at hadd1
+  change (∫ p : ℝ × ℝ, p.2 * deriv (fun r ↦ f r p.1 p.2) t +
+      p.2 ^ 2 * deriv (fun y ↦ f t y p.2) p.1 +
+      E t p.1 * (p.2 * deriv (fun u ↦ f t p.1 u) p.2)) =
+      (∫ p : ℝ × ℝ, p.2 * deriv (fun r ↦ f r p.1 p.2) t +
+      p.2 ^ 2 * deriv (fun y ↦ f t y p.2) p.1) +
+      (∫ p : ℝ × ℝ, E t p.1 * (p.2 * deriv (fun u ↦ f t p.1 u) p.2)) at hadd2
+  have hvdt_zero : ∫ p : ℝ × ℝ, p.2 * deriv (fun r ↦ f r p.1 p.2) t = 0 := by linarith
+  simpa [hvdt_zero] using hderiv_iter
+
+/-- Differential form of momentum conservation for the 1D1V Vlasov–Poisson system
+(`vlasov.tex:441`):
+$\frac{d}{dt}\left(\int_{\mathbb{R}}\int_{\mathbb{R}} v f(t, x, v)\,dv\,dx\right) = 0$. -/
+theorem vlasov_continuousMomentum_deriv_eq_zero
+    {f : ℝ → ℝ → ℝ → ℝ} {Φ E ρ : ℝ → ℝ → ℝ} {t δ : ℝ} (hδ : 0 < δ)
+    (hft_diff : ∀ s ∈ Metric.ball t δ, ∀ x v, DifferentiableAt ℝ (fun r ↦ f r x v) s)
+    (hfx_diff : ∀ x v, DifferentiableAt ℝ (fun y ↦ f t y v) x)
+    (hfv_diff : ∀ x v, DifferentiableAt ℝ (fun u ↦ f t x u) v)
+    (hvlasov : ∀ x v, deriv (fun r ↦ f r x v) t + v * deriv (fun y ↦ f t y v) x +
+      E t x * deriv (fun u ↦ f t x u) v = 0)
+    (hPhi'_diff : ∀ x, DifferentiableAt ℝ (fun y ↦ deriv (fun z ↦ Φ t z) y) x)
+    (hE_eq : ∀ x, E t x = -deriv (fun y ↦ Φ t y) x)
+    (hpoisson : ∀ x, -deriv (fun y ↦ deriv (fun z ↦ Φ t z) y) x = ρ t x)
+    (hrho : ∀ x, ρ t x = ∫ v : ℝ, f t x v)
+    (hvf_int_nhds : ∀ᶠ s in 𝓝 t, Integrable (fun p : ℝ × ℝ ↦ p.2 * f s p.1 p.2) volume)
+    (hvdt_meas : AEStronglyMeasurable (fun p : ℝ × ℝ ↦ p.2 * deriv (fun r ↦ f r p.1 p.2) t)
+      volume)
+    {bound : ℝ × ℝ → ℝ} (hbound_int : Integrable bound volume)
+    (hbound : ∀ᵐ p ∂volume, ∀ s ∈ Metric.ball t δ,
+      ‖p.2 * deriv (fun r ↦ f r p.1 p.2) s‖ ≤ bound p)
+    (hv2x_int : Integrable (fun p : ℝ × ℝ ↦ p.2 ^ 2 * deriv (fun y ↦ f t y p.2) p.1) volume)
+    (hEvdv_int : Integrable (fun p : ℝ × ℝ ↦ E t p.1 * (p.2 * deriv (fun u ↦ f t p.1 u) p.2))
+      volume)
+    (hdx_int : ∀ v, Integrable (fun x ↦ deriv (fun y ↦ f t y v) x) volume)
+    (hfv_int : ∀ x, Integrable (fun v ↦ f t x v) volume)
+    (hvdv_int : ∀ x, Integrable (fun v ↦ v * deriv (fun u ↦ f t x u) v) volume)
+    (hrhoE_int : Integrable (fun x ↦ ρ t x * E t x) volume)
+    (hdecay_x : ∀ v, Tendsto (fun x ↦ f t x v) atBot (𝓝 0) ∧
+      Tendsto (fun x ↦ f t x v) atTop (𝓝 0))
+    (hdecay_vf : ∀ x, Tendsto (fun v ↦ v * f t x v) atBot (𝓝 0) ∧
+      Tendsto (fun v ↦ v * f t x v) atTop (𝓝 0))
+    {c_bot c_top : ℝ} (hc_sq : c_top ^ 2 = c_bot ^ 2)
+    (hdecay_E : Tendsto (fun x ↦ E t x) atBot (𝓝 c_bot) ∧
+      Tendsto (fun x ↦ E t x) atTop (𝓝 c_top)) :
+    deriv (fun s ↦ ∫ x : ℝ, ∫ v : ℝ, v * f s x v) t = 0 :=
+  (hasDerivAt_vlasov_continuousMomentum hδ hft_diff hfx_diff hfv_diff hvlasov hPhi'_diff hE_eq
+    hpoisson hrho hvf_int_nhds hvdt_meas hbound_int hbound hv2x_int hEvdv_int hdx_int hfv_int
+    hvdv_int hrhoE_int hdecay_x hdecay_vf hc_sq hdecay_E).deriv
 
 end ContinuousConservation
 
@@ -210,20 +420,35 @@ end ContinuousConservation
 section LowRankDecomp
 
 /-- Continuous rank-$r$ low-rank approximation
-$f_h(x, v) = \sum_{i,j} X_i(x) S_{ij} V_j(v)$ (`\label{eq:dlrdecomp}`). -/
+$f_h(x, v) = \sum_{i,j} X_i(x) S_{ij} V_j(v)$ (Section 2.2). -/
+@[nolint defsWithUnderscore]
 def evalLowRankContinuous {α β ι κ R : Type*} [Fintype ι] [Fintype κ] [Semiring R]
     (X : ι → α → R) (S : Matrix ι κ R) (V : κ → β → R) (x : α) (v : β) : R :=
   ∑ i : ι, ∑ j : κ, X i x * S i j * V j v
 
+lemma evalLowRankContinuous_def {α β ι κ R : Type*} [Fintype ι] [Fintype κ] [Semiring R]
+    (X : ι → α → R) (S : Matrix ι κ R) (V : κ → β → R) (x : α) (v : β) :
+    evalLowRankContinuous X S V x v = ∑ i : ι, ∑ j : κ, X i x * S i j * V j v := by rfl
+
 /-- Continuous $K$-factor $K_j(x) = \sum_i X_i(x) S_{ij}$ (Section 2.3). -/
+@[nolint defsWithUnderscore]
 def factorKContinuous {α ι κ R : Type*} [Fintype ι] [Semiring R]
     (X : ι → α → R) (S : Matrix ι κ R) (j : κ) (x : α) : R :=
   ∑ i : ι, X i x * S i j
 
+lemma factorKContinuous_def {α ι κ R : Type*} [Fintype ι] [Semiring R]
+    (X : ι → α → R) (S : Matrix ι κ R) (j : κ) (x : α) :
+    factorKContinuous X S j x = ∑ i : ι, X i x * S i j := by rfl
+
 /-- Continuous $L$-factor $L_i(v) = \sum_j V_j(v) S_{ij}$ (Section 2.3). -/
+@[nolint defsWithUnderscore]
 def factorLContinuous {β ι κ R : Type*} [Fintype κ] [Semiring R]
     (V : κ → β → R) (S : Matrix ι κ R) (i : ι) (v : β) : R :=
   ∑ j : κ, V j v * S i j
+
+lemma factorLContinuous_def {β ι κ R : Type*} [Fintype κ] [Semiring R]
+    (V : κ → β → R) (S : Matrix ι κ R) (i : ι) (v : β) :
+    factorLContinuous V S i v = ∑ j : κ, V j v * S i j := by rfl
 
 /-- Factorization $f_h(x, v) = \sum_j K_j(x) V_j(v)$ (Section 2.3). -/
 theorem evalLowRankContinuous_eq_sum_factorK {α β ι κ R : Type*} [Fintype ι] [Fintype κ]
@@ -241,27 +466,28 @@ theorem evalLowRankContinuous_eq_sum_factorL {α β ι κ R : Type*} [Fintype ι
   ring
 
 /-- Entrywise matrix inequality $A \preceq B$ (`∀ i j, A i j ≤ B i j`). -/
+@[nolint defsWithUnderscore]
 def EntrywiseLe {m n α : Type*} [LE α] (A B : Matrix m n α) : Prop :=
   ∀ i j, A i j ≤ B i j
 
 lemma entrywiseLe_def {m n α : Type*} [LE α] (A B : Matrix m n α) :
-    EntrywiseLe A B = ∀ i j, A i j ≤ B i j := rfl
+    EntrywiseLe A B = ∀ i j, A i j ≤ B i j := by rfl
 
 @[simp, grind =] lemma entrywiseLe_iff {m n α : Type*} [LE α] {A B : Matrix m n α} :
-    EntrywiseLe A B ↔ ∀ i j, A i j ≤ B i j := Iff.rfl
+    EntrywiseLe A B ↔ ∀ i j, A i j ≤ B i j := by exact Iff.rfl
 
 /-- Entrywise matrix nonnegativity $A \succeq \mathbf{0}$ (`∀ i j, 0 ≤ A i j`). -/
+@[nolint defsWithUnderscore]
 def EntrywiseNonneg {m n α : Type*} [Zero α] [LE α] (A : Matrix m n α) : Prop :=
   ∀ i j, 0 ≤ A i j
 
 lemma entrywiseNonneg_def {m n α : Type*} [Zero α] [LE α] (A : Matrix m n α) :
-    EntrywiseNonneg A = ∀ i j, 0 ≤ A i j := rfl
+    EntrywiseNonneg A = ∀ i j, 0 ≤ A i j := by rfl
 
 @[simp, grind =] lemma entrywiseNonneg_iff {m n α : Type*} [Zero α] [LE α] {A : Matrix m n α} :
-    EntrywiseNonneg A ↔ ∀ i j, 0 ≤ A i j := Iff.rfl
+    EntrywiseNonneg A ↔ ∀ i j, 0 ≤ A i j := by exact Iff.rfl
 
-/-- Equivalence between $A + B \succeq \mathbf{0}$ and $-B \preceq A$ (`\label{eq:K_pp}`,
-`\label{eq:S_pp}`). -/
+/-- Equivalence between $A + B \succeq \mathbf{0}$ and $-B \preceq A$ (Eqs. (3.1), (4.1)). -/
 theorem entrywiseNonneg_add_iff_neg_le {m n α : Type*} [AddCommGroup α] [LE α]
     [AddRightMono α] [AddLeftMono α] (A B : Matrix m n α) :
     EntrywiseNonneg (A + B) ↔ EntrywiseLe (-B) A := by
@@ -276,50 +502,54 @@ theorem entrywiseNonneg_add_iff_neg_le {m n α : Type*} [AddCommGroup α] [LE α
     simpa [add_comm] using this
 
 /-- Orthonormal-column predicate $\mathbf{Q}^\top \mathbf{Q} = \mathbf{I}_r$ (Section 2.3). -/
+@[nolint defsWithUnderscore]
 def HasOrthonormalCols {m r R : Type*} [Fintype m] [DecidableEq r] [Mul R] [AddCommMonoid R]
     [One R] [Zero R] (Q : Matrix m r R) : Prop :=
   Qᵀ * Q = 1
 
 lemma hasOrthonormalCols_def {m r R : Type*} [Fintype m] [DecidableEq r] [Mul R]
     [AddCommMonoid R] [One R] [Zero R] (Q : Matrix m r R) :
-    HasOrthonormalCols Q = (Qᵀ * Q = 1) := rfl
+    HasOrthonormalCols Q = (Qᵀ * Q = 1) := by rfl
 
 @[simp, grind =] lemma hasOrthonormalCols_iff {m r R : Type*} [Fintype m] [DecidableEq r]
     [Mul R] [AddCommMonoid R] [One R] [Zero R] {Q : Matrix m r R} :
-    HasOrthonormalCols Q ↔ Qᵀ * Q = 1 := Iff.rfl
+    HasOrthonormalCols Q ↔ Qᵀ * Q = 1 := by exact Iff.rfl
 
 /-- Reconstructed discrete distribution matrix $\mathbf{F} = \mathbf{X}\mathbf{S}\mathbf{V}^\top$
 (Section 2.3). -/
+@[nolint defsWithUnderscore]
 def lowRankMatrix {nx nv rx rv R : Type*} [Fintype rx] [Fintype rv] [Mul R] [AddCommMonoid R]
     (X : Matrix nx rx R) (S : Matrix rx rv R) (V : Matrix nv rv R) : Matrix nx nv R :=
   X * S * Vᵀ
 
 lemma lowRankMatrix_def {nx nv rx rv R : Type*} [Fintype rx] [Fintype rv] [Mul R] [AddCommMonoid R]
     (X : Matrix nx rx R) (S : Matrix rx rv R) (V : Matrix nv rv R) :
-    lowRankMatrix X S V = X * S * Vᵀ := rfl
+    lowRankMatrix X S V = X * S * Vᵀ := by rfl
 
 /-- Discrete $K$-matrix $\mathbf{K} = \mathbf{X}\mathbf{S}$ (Section 2.3). -/
+@[nolint defsWithUnderscore]
 def factorK {nx rx rv R : Type*} [Fintype rx] [Mul R] [AddCommMonoid R]
     (X : Matrix nx rx R) (S : Matrix rx rv R) : Matrix nx rv R :=
   X * S
 
 lemma factorK_def {nx rx rv R : Type*} [Fintype rx] [Mul R] [AddCommMonoid R]
     (X : Matrix nx rx R) (S : Matrix rx rv R) :
-    factorK X S = X * S := rfl
+    factorK X S = X * S := by rfl
 
 /-- Discrete $L$-matrix $\mathbf{L} = \mathbf{V}\mathbf{S}^\top$ (Section 2.3). -/
+@[nolint defsWithUnderscore]
 def factorL {nv rx rv R : Type*} [Fintype rv] [Mul R] [AddCommMonoid R]
     (V : Matrix nv rv R) (S : Matrix rx rv R) : Matrix nv rx R :=
   V * Sᵀ
 
 lemma factorL_def {nv rx rv R : Type*} [Fintype rv] [Mul R] [AddCommMonoid R]
     (V : Matrix nv rv R) (S : Matrix rx rv R) :
-    factorL V S = V * Sᵀ := rfl
+    factorL V S = V * Sᵀ := by rfl
 
 /-- Identity $\mathbf{F} = \mathbf{K}\mathbf{V}^\top$ (Section 2.3). -/
 theorem lowRankMatrix_eq_factorK_mul {nx nv rx rv R : Type*} [Fintype rx] [Fintype rv]
     [Mul R] [AddCommMonoid R] (X : Matrix nx rx R) (S : Matrix rx rv R) (V : Matrix nv rv R) :
-    lowRankMatrix X S V = factorK X S * Vᵀ := rfl
+    lowRankMatrix X S V = factorK X S * Vᵀ := by rfl
 
 /-- Identity $\mathbf{F} = \mathbf{X}\mathbf{L}^\top$ (Section 2.3). -/
 theorem lowRankMatrix_eq_mul_factorL {nx nv rx rv R : Type*} [Fintype rx] [Fintype rv]
@@ -328,13 +558,14 @@ theorem lowRankMatrix_eq_mul_factorL {nx nv rx rv R : Type*} [Fintype rx] [Finty
   rw [lowRankMatrix, factorL, Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
 
 /-- Frobenius inner product $\langle A, B \rangle_F = \sum_{i,j} A_{ij} B_{ij}$. -/
+@[nolint defsWithUnderscore]
 def frobeniusInner {m n R : Type*} [Fintype m] [Fintype n] [Mul R] [AddCommMonoid R]
     (A B : Matrix m n R) : R :=
   ∑ i : m, ∑ j : n, A i j * B i j
 
 lemma frobeniusInner_def {m n R : Type*} [Fintype m] [Fintype n] [Mul R] [AddCommMonoid R]
     (A B : Matrix m n R) :
-    frobeniusInner A B = ∑ i : m, ∑ j : n, A i j * B i j := rfl
+    frobeniusInner A B = ∑ i : m, ∑ j : n, A i j * B i j := by rfl
 
 /-- Trace expression $\langle A, B \rangle_F = \mathrm{tr}(A^\top B)$. -/
 theorem frobeniusInner_eq_trace_transpose_mul {m n R : Type*} [Fintype m] [Fintype n]
@@ -416,30 +647,50 @@ section TangentProjector
 
 /-- Orthogonal column projector $P_{\mathcal{X}}(\mathbf{Z}) = \mathbf{X}\mathbf{X}^\top\mathbf{Z}$
 (Section 2.2). -/
+@[nolint defsWithUnderscore]
 def projX {nx nv r R : Type*} [Fintype nx] [Fintype r] [Mul R] [AddCommMonoid R]
     (X : Matrix nx r R) (Z : Matrix nx nv R) : Matrix nx nv R :=
   X * Xᵀ * Z
 
+lemma projX_def {nx nv r R : Type*} [Fintype nx] [Fintype r] [Mul R] [AddCommMonoid R]
+    (X : Matrix nx r R) (Z : Matrix nx nv R) :
+    projX X Z = X * Xᵀ * Z := by rfl
+
 /-- Orthogonal row projector $P_{\mathcal{V}}(\mathbf{Z}) = \mathbf{Z}\mathbf{V}\mathbf{V}^\top$
 (Section 2.2). -/
+@[nolint defsWithUnderscore]
 def projV {nx nv r R : Type*} [Fintype nv] [Fintype r] [Mul R] [AddCommMonoid R]
     (V : Matrix nv r R) (Z : Matrix nx nv R) : Matrix nx nv R :=
   Z * V * Vᵀ
 
+lemma projV_def {nx nv r R : Type*} [Fintype nv] [Fintype r] [Mul R] [AddCommMonoid R]
+    (V : Matrix nv r R) (Z : Matrix nx nv R) :
+    projV V Z = Z * V * Vᵀ := by rfl
+
 /-- Tensor-product projector $P_{\mathcal{X}\mathcal{V}}(\mathbf{Z}) =
 \mathbf{X}\mathbf{X}^\top \mathbf{Z}\mathbf{V}\mathbf{V}^\top$ (Section 2.2). -/
+@[nolint defsWithUnderscore]
 def projXV {nx nv rx rv R : Type*} [Fintype nx] [Fintype nv] [Fintype rx] [Fintype rv]
     [Mul R] [AddCommMonoid R] (X : Matrix nx rx R) (V : Matrix nv rv R) (Z : Matrix nx nv R) :
     Matrix nx nv R :=
   X * Xᵀ * Z * V * Vᵀ
 
+lemma projXV_def {nx nv rx rv R : Type*} [Fintype nx] [Fintype nv] [Fintype rx] [Fintype rv]
+    [Mul R] [AddCommMonoid R] (X : Matrix nx rx R) (V : Matrix nv rv R) (Z : Matrix nx nv R) :
+    projXV X V Z = X * Xᵀ * Z * V * Vᵀ := by rfl
+
 /-- Tangent-space projector splitting
 $P_{\mathcal{T}_f\mathcal{M}}(\mathbf{Z}) = P_{\mathcal{V}}(\mathbf{Z}) -
 P_{\mathcal{X}\mathcal{V}}(\mathbf{Z}) + P_{\mathcal{X}}(\mathbf{Z})$ (Section 2.2). -/
+@[nolint defsWithUnderscore]
 def tangentProjector {nx nv rx rv R : Type*} [Fintype nx] [Fintype nv] [Fintype rx]
     [Fintype rv] [Ring R] (X : Matrix nx rx R) (V : Matrix nv rv R) (Z : Matrix nx nv R) :
     Matrix nx nv R :=
   projV V Z - projXV X V Z + projX X Z
+
+lemma tangentProjector_def {nx nv rx rv R : Type*} [Fintype nx] [Fintype nv] [Fintype rx]
+    [Fintype rv] [Ring R] (X : Matrix nx rx R) (V : Matrix nv rv R) (Z : Matrix nx nv R) :
+    tangentProjector X V Z = projV V Z - projXV X V Z + projX X Z := by rfl
 
 /-- Idempotence of $P_{\mathcal{X}}$ when $\mathbf{X}^\top\mathbf{X} = \mathbf{I}_r$. -/
 theorem projX_idem {nx nv r R : Type*} [Fintype nx] [Fintype r] [DecidableEq r] [Semiring R]
@@ -740,8 +991,12 @@ end TangentProjector
 section RankAdaptiveSVD
 
 /-- Tail sum of squared singular values $\sum_{j \ge r_1} \sigma_j^2$ (Algorithm 1 Step 7). -/
+@[nolint defsWithUnderscore]
 def svdTailNormSq {m : ℕ} (σ : Fin m → ℝ) (r₁ : ℕ) : ℝ :=
   ∑ j : Fin m, if r₁ ≤ j.val then σ j ^ 2 else 0
+
+lemma svdTailNormSq_def {m : ℕ} (σ : Fin m → ℝ) (r₁ : ℕ) :
+    svdTailNormSq σ r₁ = ∑ j : Fin m, if r₁ ≤ j.val then σ j ^ 2 else 0 := by rfl
 
 /-- Squared Frobenius norm of a diagonal matrix $\mathrm{diag}(\sigma)$:
 $\|\mathrm{diag}(\sigma)\|_F^2 = \sum_j \sigma_j^2$. -/
@@ -754,9 +1009,15 @@ theorem frobeniusNorm_sq_diag {ι : Type*} [Fintype ι] [DecidableEq ι] (σ : �
 
 /-- Rank-$r_1$ truncated SVD approximation $\mathbf{P} \, \mathrm{diag}(\sigma_{< r_1}) \,
 \mathbf{Q}^\top$ (Algorithm 1 Step 8). -/
+@[nolint defsWithUnderscore]
 def svdTruncatedMatrix {nx nv : Type*} {m : ℕ} (P : Matrix nx (Fin m) ℝ) (σ : Fin m → ℝ)
     (Q : Matrix nv (Fin m) ℝ) (r₁ : ℕ) : Matrix nx nv ℝ :=
   P * Matrix.diagonal (fun j : Fin m ↦ if j.val < r₁ then σ j else 0) * Qᵀ
+
+lemma svdTruncatedMatrix_def {nx nv : Type*} {m : ℕ} (P : Matrix nx (Fin m) ℝ) (σ : Fin m → ℝ)
+    (Q : Matrix nv (Fin m) ℝ) (r₁ : ℕ) :
+    svdTruncatedMatrix P σ Q r₁ =
+      P * Matrix.diagonal (fun j : Fin m ↦ if j.val < r₁ then σ j else 0) * Qᵀ := by rfl
 
 /-- Exact Frobenius-norm squared truncation error identity for rank-adaptive SVD truncation:
 $\|\mathbf{P}\mathrm{diag}(\sigma)\mathbf{Q}^\top -

@@ -32,7 +32,7 @@ of Jianfeng Xu, *Rate-Distortion Theory for Deductive Sources under Closure Fide
 
 ## Source correspondence
 
-- `\label{subsec:separation}`, `\label{app:proof-separation}`.
+- Section VII.A (`main.tex:1723-1855`) and Appendix A.6 (`main.tex:2929-2974`).
 -/
 
 public section
@@ -66,7 +66,7 @@ def jscInducedChannel {X Y S : Type*} {m n : ℕ} (W : DiscreteChannel X Y)
 theorem jscInducedChannel_def {X Y S : Type*} {m n : ℕ} (W : DiscreteChannel X Y)
     (C : JointSourceChannelCode X Y S m n) :
     jscInducedChannel W C = fun x ↦ (dmcExtend n W (C.encoder x)).map C.decoder := by
-  unfold jscInducedChannel; rfl
+  cases C; unfold jscInducedChannel; rfl
 
 /-- Expected per-letter distortion achieved by `C : JointSourceChannelCode X Y S m n` under i.i.d.
 source `P_O^⊗m` and discrete memoryless channel `W^⊗n`. -/
@@ -81,7 +81,7 @@ theorem jscBlockExpectedDistortion_def {X Y S : Type*} [Fintype S] [Fintype Y] (
       ∑ x : Fin m → S, (PMF.pi (fun _ : Fin m ↦ P_O) x).toReal *
         ∑ y : Fin n → Y, (dmcExtend n W (C.encoder x) y).toReal *
           blockDistortion d m x (C.decoder y) := by
-  unfold jscBlockExpectedDistortion; rfl
+  cases C; unfold jscBlockExpectedDistortion; rfl
 
 /-- Operational achievability of distortion level `D` at channel-use ratio `κ = n / m` over channel
 `W` for i.i.d. source `P_O`, reconstruction alphabet `S_hat`, and single-letter distortion `d`. -/

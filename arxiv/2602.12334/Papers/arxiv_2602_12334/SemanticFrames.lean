@@ -83,24 +83,21 @@ Locality* (`arXiv:2602.12334v1`):
 - Jacopo Surace, *"Reconstruction of finite Quasi-Probability and Probability from Principles:
   The Role of Syntactic Locality"*, `arXiv:2602.12334v1`
   (`main.tex`):
-  - Section VI.A (`\label{subsec:semantic-frames}`, Definition 5 `\label{def:gauge-frame-dim}`,
-    lines 945–960): `IsSemanticFrame`, `isSemanticFrame_iff_span`, `semanticDim`,
-    `exists_semanticFrame`.
-  - Section VI.A and Appendix B.3 (Lemma 3 `\label{lem:ref-frame-from-lin-indep}`, lines 966–985;
-    proof `\label{proof:ref-frame-from-lin-indep}`, lines 2580–2676):
+  - Section VI.A (`Semantic frames and semantic dimension`, Definition 5, lines 945–960):
+    `IsSemanticFrame`, `isSemanticFrame_iff_span`, `semanticDim`, `exists_semanticFrame`.
+  - Section VI.A and Appendix B.3 (Lemma 3, lines 966–985; proof, lines 2580–2676):
     - Part 1: `IsSemanticFrame.ne_zero`
     - Part 2: `IsSemanticFrame.card_eq_semanticDim`, `IsSemanticFrame.card_eq`
     - Part 3: `isSemanticFrame_comp_aFunction`, `semanticDim_comp_aFunction`,
       `isSemanticFrame_preProbabilityMapping_iff`, `semanticDim_preProbabilityMapping_eq`
     - Part 4: `exists_atomic_semanticFrame`, `semanticDim_le_atomCount`
     - Part 5: `eq_of_eq_on_semanticFrame`
-  - Section VI.B (`\label{sec:communicating}`, Definition 6
-    `Synchronisation of pre-probability valuations`, lines 1008–1021; Lemma 4
-    `\label{lem:sychronise}`, lines 1041–1045): `IsSynchronisedWith`, `AreSynchronised`,
-    `areSynchronised_of_valuation_mappings`, `synchronise_of_eq_on_semanticFrame`.
-  - Section VI.C and Appendix B.4 (`\label{sec:rtp-for-ppf}`, Proposition 1
-    `\label{prop:rule-total-pre-prob}`, lines 1053–1095; proof
-    `\label{proof:rule-total-pre-prob}`, lines 2678–2724): `localise`, `coe_localise`,
+  - Section VI.B (`Embedding sub-universes in ambient universes`, Definition 6
+    `Synchronisation of pre-probability valuations`, lines 1008–1021; Lemma 4, lines 1041–1045):
+    `IsSynchronisedWith`, `AreSynchronised`, `areSynchronised_of_valuation_mappings`,
+    `synchronise_of_eq_on_semanticFrame`.
+  - Section VI.C and Appendix B.4 (`The Rule of Total Pre-Probability`, Proposition 1,
+    lines 1053–1095; proof, lines 2678–2724): `localise`, `coe_localise`,
     `condPreProb`, `rule_total_pre_prob`.
   - Section VI.D (`Generalised Bayes' Theorem`, lines 1096–1135): `generalised_bayes_pre_prob`,
     `generalised_bayes_pre_prob_AB`.
@@ -110,7 +107,7 @@ Locality* (`arXiv:2602.12334v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_12334
 
@@ -122,12 +119,14 @@ section SemanticFrames
 
 /-- A finite set `F : Finset L` is a semantic frame for `(L, R)` if the values `{R s | s ∈ F}`
 are `ℚ`-linearly independent in `ℂ` and `F` is maximal in `L` with this property. -/
+@[expose]
 def IsSemanticFrame (L : Type u) (R : L → ℂ) (F : Finset L) : Prop :=
   LinearIndependent ℚ (fun x : F ↦ R x.1) ∧
     ∀ s : L, s ∉ F → ¬ LinearIndependent ℚ (fun x : ↥(insert s (F : Set L)) ↦ R x.1)
 
 /-- The semantic dimension of `(L, R)`, defined as the `ℚ`-dimension of the `ℚ`-linear span of
 `Set.range R` in `ℂ`. -/
+@[expose]
 noncomputable def semanticDim (L : Type u) (R : L → ℂ) : ℕ :=
   Module.finrank ℚ (Submodule.span ℚ (Set.range R))
 
@@ -232,6 +231,7 @@ theorem IsSemanticFrame.card_eq {L : Type u}
   hF₁.card_eq_semanticDim.trans hF₂.card_eq_semanticDim.symm
 
 /-- Every `a`-function promotes to a `ℚ`-linear automorphism of `ℂ`. -/
+@[expose]
 noncomputable def IsAFunction.toQLinearEquiv {a : ℂ → ℂ} (ha : IsAFunction a) : ℂ ≃ₗ[ℚ] ℂ :=
   { ha.toAddEquiv with
     map_smul' := fun q z ↦ by
@@ -367,6 +367,7 @@ section Synchronisation
 
 /-- A local pre-probability `R_S : S → ℂ` on a syntactic sub-universe `S` is synchronised with
 an ambient pre-probability `R : L → ℂ` via an `a`-function `a : ℂ → ℂ` when `a ∘ R_S = R|_S`. -/
+@[expose]
 def IsSynchronisedWith (L : Type u) [BooleanAlgebra L] (R : L → ℂ)
     (S : SyntacticSubuniverse L) (R_S : S → ℂ) (a : ℂ → ℂ) : Prop :=
   IsAFunction a ∧ ∀ x : S, a (R_S x) = R x.1
@@ -374,6 +375,7 @@ def IsSynchronisedWith (L : Type u) [BooleanAlgebra L] (R : L → ℂ)
 /-- Two local pre-probabilities `R₁` on `S₁` and `R₂` on `S₂` are synchronised with respect to an
 ambient pre-probability `R : L → ℂ` when there exist `a`-functions `a₁, a₂` aligning `R₁` and `R₂`
 with the restrictions of `R` to `S₁` and `S₂`. -/
+@[expose]
 def AreSynchronised (L : Type u) [BooleanAlgebra L] (R : L → ℂ)
     (S₁ S₂ : SyntacticSubuniverse L) (R₁ : S₁ → ℂ) (R₂ : S₂ → ℂ) : Prop :=
   ∃ a₁ a₂ : ℂ → ℂ, IsSynchronisedWith L R S₁ R₁ a₁ ∧ IsSynchronisedWith L R S₂ R₂ a₂
@@ -445,6 +447,7 @@ end Synchronisation
 section RuleOfTotalPreProbability
 
 /-- The localisation map `[\cdot]_t : L → relativeUniverse t`, sending `s` to `s ⊓ t`. -/
+@[expose]
 def localise {L : Type u} [BooleanAlgebra L] (t s : L) :
     SyntacticSubuniverse.relativeUniverse t :=
   ⟨s ⊓ t, (SyntacticSubuniverse.mem_relativeUniverse_iff_le t (s ⊓ t)).mpr inf_le_right⟩
@@ -470,6 +473,7 @@ theorem localise_self {L : Type u} [BooleanAlgebra L] (t : L) :
 
 /-- Conditional pre-probability `R(s | t) := R_t([s]_t)` induced by a relative pre-probability
 `R_t` on `relativeUniverse t`. -/
+@[expose]
 def condPreProb {L : Type u} [BooleanAlgebra L] {t : L}
     (R_t : SyntacticSubuniverse.relativeUniverse t → ℂ) (s : L) : ℂ :=
   R_t (localise t s)

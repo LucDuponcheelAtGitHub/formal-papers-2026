@@ -23,7 +23,7 @@ and Appendix B.4 of Zheng and Jin (2026), *"Prediction Sets for Counterfactual D
 Optimality, and Conformal Prediction"* (`arXiv:2607.02206v1`):
 
 * Extended-real and real upper quantiles $Q^+_\alpha[Z]$ (`upperQuantileEReal`,
-  `upperQuantileVal`), right-continuity on $[0, 1)$ (Property `\ref{thm:right-con}`), boundedness,
+  `upperQuantileVal`), right-continuity on $[0, 1)$ (Property 1), boundedness,
   coverage/inversion bounds, and exact worst-case utility on threshold sets.
 * Action-wise conditional upper quantiles $\gamma(x, t, a)$, optimal conditional quantiles
   $\theta(x, t)$, and optimal actions $a(x, t)$ (`gamma`, `theta`, `optAction`), with monotonicity,
@@ -44,9 +44,9 @@ Optimality, and Conformal Prediction"* (`arXiv:2607.02206v1`):
 ## Source correspondence
 
 * `03_optimality.tex` & `06_appendix.tex`:
-  - Eq. `\eqref{eq:def_upp_qt}` (`03_optimality.tex:84-86`): `upperQuantileEReal`,
+  - Eq. (3.1) (`03_optimality.tex:84-86`): `upperQuantileEReal`,
     `upperQuantileVal`, `quantile_le_upperQuantileVal`.
-  - Property `\ref{thm:right-con}` (`06_appendix.tex:411-462`):
+  - Property 1 (`06_appendix.tex:411-462`):
     `tendsto_upperQuantileEReal_nhdsGT`, `continuousWithinAt_Ioi_upperQuantileVal`.
   - Conditional quantities (`03_optimality.tex:90-92`): `gamma`, `theta`, `optAction`.
   - Threshold infimum identity (`06_appendix.tex:1038-1059`):
@@ -67,7 +67,8 @@ namespace Papers.arxiv_2607_02206
 section UpperQuantile
 
 /-- Extended-real upper quantile $q(\alpha) := \sup \{z \in \mathbb{R} \mid F_\mu(z) \le \alpha\}$
-in `EReal` (Eq. `\eqref{eq:def_upp_qt}`, `03_optimality.tex:84`). -/
+in `EReal` (Eq. (3.1), `03_optimality.tex:84`). -/
+@[nolint defsWithUnderscore]
 noncomputable def upperQuantileEReal (μ : Measure ℝ) (α : ℝ) : EReal :=
   sSup ((fun z : ℝ ↦ (z : EReal)) '' {z : ℝ | cdf μ z ≤ α})
 
@@ -82,9 +83,9 @@ theorem upperQuantileEReal_monotone (μ : Measure ℝ) : Monotone (upperQuantile
   rw [upperQuantileEReal_def, upperQuantileEReal_def]
   exact sSup_le_sSup (Set.image_mono fun _ hz ↦ le_trans hz hαβ)
 
-/-- Property `\ref{thm:right-con}` (`06_appendix.tex:411-462`): for any measure `μ` on `ℝ`,
-`upperQuantileEReal μ` is right-continuous at every `α ∈ [0, 1)`. -/
-theorem tendsto_upperQuantileEReal_nhdsGT (μ : Measure ℝ) {α : ℝ} (_hα : α ∈ Set.Ico (0 : ℝ) 1) :
+/-- Property 1 (`06_appendix.tex:411-462`): for any measure `μ` on `ℝ`,
+`upperQuantileEReal μ` is right-continuous at every `α : ℝ` (and in particular on `[0, 1)`). -/
+theorem tendsto_upperQuantileEReal_nhdsGT (μ : Measure ℝ) (α : ℝ) :
     Tendsto (upperQuantileEReal μ) (𝓝[>] α) (𝓝 (upperQuantileEReal μ α)) := by
   refine tendsto_order.2 ⟨fun a ha ↦ ?_, fun b hb ↦ ?_⟩
   · filter_upwards [self_mem_nhdsWithin] with s hs
@@ -104,18 +105,18 @@ theorem tendsto_upperQuantileEReal_nhdsGT (μ : Measure ℝ) {α : ℝ} (_hα : 
     refine EReal.coe_le_coe_iff.mpr (le_of_not_gt fun hzw ↦ ?_)
     exact not_lt_of_ge ((monotone_cdf μ hzw.le).trans hw) hs.2
 
-/-- Property `\ref{thm:right-con}` restated as `ContinuousWithinAt` on `Set.Ici α`. -/
-theorem continuousWithinAt_Ici_upperQuantileEReal (μ : Measure ℝ)
-    {α : ℝ} (hα : α ∈ Set.Ico (0 : ℝ) 1) :
+/-- Property 1 restated as `ContinuousWithinAt` on `Set.Ici α`. -/
+theorem continuousWithinAt_Ici_upperQuantileEReal (μ : Measure ℝ) (α : ℝ) :
     ContinuousWithinAt (upperQuantileEReal μ) (Set.Ici α) α := by
   have hIci : Set.Ici α = insert α (Set.Ioi α) := by
     ext x
     simp [le_iff_eq_or_lt]
   rw [ContinuousWithinAt, hIci, nhdsWithin_insert]
-  exact tendsto_sup.2 ⟨tendsto_pure_nhds _ _, tendsto_upperQuantileEReal_nhdsGT μ hα⟩
+  exact tendsto_sup.2 ⟨tendsto_pure_nhds _ _, tendsto_upperQuantileEReal_nhdsGT μ α⟩
 
 /-- Real-valued upper quantile $Q^+_\alpha[\mu]$ with endpoint convention $Q^+_1[\mu] := u_{\max}$
-(Eq. `\eqref{eq:def_upp_qt}`, `03_optimality.tex:84-86`). -/
+(Eq. (3.1), `03_optimality.tex:84-86`). -/
+@[nolint defsWithUnderscore]
 noncomputable def upperQuantileVal (μ : Measure ℝ) (u_max α : ℝ) : ℝ := by
   classical
   exact if α < 1 then sSup {z : ℝ | cdf μ z ≤ α} else u_max
@@ -260,7 +261,7 @@ theorem continuousWithinAt_Ioi_upperQuantileVal (μ : Measure ℝ) [IsProbabilit
     ContinuousWithinAt (upperQuantileVal μ u_max) (Set.Ioi α) α := by
   rw [ContinuousWithinAt, ← EReal.tendsto_coe,
     ← upperQuantileEReal_eq_coe_upperQuantileVal hsupp hα]
-  refine (tendsto_upperQuantileEReal_nhdsGT μ hα).congr' ?_
+  refine (tendsto_upperQuantileEReal_nhdsGT μ α).congr' ?_
   filter_upwards [Ioo_mem_nhdsGT hα.2] with s hs
   exact upperQuantileEReal_eq_coe_upperQuantileVal hsupp ⟨hα.1.trans hs.1.le, hs.2⟩
 
@@ -392,6 +393,7 @@ variable {𝒳 𝒜 𝒴 : Type*}
 
 /-- Conditional distribution of action-specific utility $u(a, Y(a))$ given $X = x$ under
 conditional distribution $\kappa(x)$ of $(Y(a))_{a \in \mathcal{A}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def condUtilDist [MeasurableSpace 𝒴] (κ : 𝒳 → Measure (𝒜 → 𝒴))
     (u : 𝒜 → 𝒴 → ℝ) (x : 𝒳) (a : 𝒜) : Measure ℝ :=
   (κ x).map fun y ↦ u a (y a)
@@ -424,6 +426,7 @@ theorem ae_mem_Icc_condUtilDist [MeasurableSpace 𝒴] (κ : 𝒳 → Measure (�
 
 /-- Action-wise conditional upper quantile $\gamma(x, t, a) := Q^+_{1-t}[u(a, Y(a)) \mid X = x]$
 (`03_optimality.tex:90`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gamma [MeasurableSpace 𝒴] (κ : 𝒳 → Measure (𝒜 → 𝒴))
     (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (x : 𝒳) (t : ℝ) (a : 𝒜) : ℝ :=
   upperQuantileVal (condUtilDist κ u x a) u_max (1 - t)
@@ -503,6 +506,7 @@ variable [Fintype 𝒜] [Nonempty 𝒜] [MeasurableSpace 𝒴]
 
 /-- Optimal conditional quantile across actions
 $\theta(x, t) := \max_{a \in \mathcal{A}} \gamma(x, t, a)$ (`03_optimality.tex:91`). -/
+@[nolint defsWithUnderscore]
 noncomputable def theta (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
     (x : 𝒳) (t : ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun a ↦ gamma κ u u_max x t a
@@ -521,6 +525,7 @@ theorem theta_zero (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 �
 
 /-- Optimal action achieving $\theta(x, t)$ under canonical tie-breaking
 $a(x, t) := \arg\max_{a \in \mathcal{A}} \gamma(x, t, a)$ (`03_optimality.tex:92`). -/
+@[nolint defsWithUnderscore]
 noncomputable def optAction (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
     (x : 𝒳) (t : ℝ) : 𝒜 :=
   finiteArgmax fun a ↦ gamma κ u u_max x t a
@@ -534,8 +539,9 @@ theorem optAction_def (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴
 /-- `gamma κ u u_max x t a ≤ theta κ u u_max x t` for every action `a`. -/
 theorem gamma_le_theta (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
     (x : 𝒳) (t : ℝ) (a : 𝒜) :
-    gamma κ u u_max x t a ≤ theta κ u u_max x t :=
-  Finset.le_sup' (fun a' ↦ gamma κ u u_max x t a') (Finset.mem_univ a)
+    gamma κ u u_max x t a ≤ theta κ u u_max x t := by
+  rw [theta_def]
+  exact Finset.le_sup' (fun a' ↦ gamma κ u u_max x t a') (Finset.mem_univ a)
 
 /-- `optAction κ u u_max x t` attains `theta κ u u_max x t`. -/
 @[simp]

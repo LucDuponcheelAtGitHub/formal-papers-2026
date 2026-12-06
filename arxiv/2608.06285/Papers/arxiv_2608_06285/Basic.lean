@@ -7,12 +7,16 @@ import Mathlib.Data.Finset.Lattice.Fold
 /-!
 # Basic Zero-Dimensional Spaces and Basic Continuous Maps
 
-This module formalizes Definitions 3.1–3.3 and Propositions 3.2 and 3.4 of *Basic zero-dimensional
-spaces: a unifying framework for continuity and openness* (`arXiv:2608.06285`, by João Areias and
-Jorge Picado, CC0 1.0).
+This module formalizes Proposition 2.6.1, Definitions 3.1–3.3, and Propositions 3.2 and 3.4 of
+*Basic zero-dimensional spaces: a unifying framework for continuity and openness*
+(`arXiv:2608.06285`, by João Areias and Jorge Picado, CC0 1.0).
 
 ## Main declarations
 
+- `finSupSet`, `sInfFinSupClosureSet`, `instInfSetSInfFinSupClosureSet`,
+  `instCompleteLatticeSInfFinSupClosureSet`, `sInfFinSupSubcoframe`, `coe_sup_sInf_eq_biInf`,
+  `coe_sup_iInf_eq_biInf`: Erné's general coframe construction `T = Λ ℧^𝔣 M` and binary join
+  formula (2.6.1) for a set `M` of complemented elements in any distributive complete lattice.
 - `B0Space`: a basic zero-dimensional space `(X, 𝒞, Bd)` consisting of a carrier type `X`, a
   closure system `Bd` on `X` that is a distributive lattice, and a family `𝒞 ⊆ Bd` of closed
   domains whose members admit complements in `Bd` and whose pairwise joins `C ⊔ ¬D` generate `Bd`
@@ -32,6 +36,9 @@ Jorge Picado, CC0 1.0).
 ## Source correspondence
 
 - `Basic_Zero_Spaces.tex`:
+  - Section 2.6:
+    - Proposition 2.6.1: `finSupSet`, `sInfFinSupClosureSet`, `sInfFinSupSubcoframe`.
+    - Equation (2.6.1): `coe_sup_sInf_eq_biInf`, `coe_sup_iInf_eq_biInf`.
   - Section 3:
     - Definition 3.1: `B0Space`, `B0Space.Bd`, `B0Space.zeroDom`,
       `B0Space.closedElem`, `B0Space.openOfClosed`, `B0Space.isCompl_openOfClosed`,
@@ -48,13 +55,335 @@ Jorge Picado, CC0 1.0).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_06285
 
 universe u v w
 
 open Set CategoryTheory Order
+
+/-! ### Section 2.6: Coframes inside distributive complete lattices (Proposition 2.6.1) -/
+
+section ErneCoframe
+
+/-- `x ⊓ (y ⊔ z) = (x ⊓ y) ⊔ (x ⊓ z)` implies `(x ⊔ y) ⊓ (x ⊔ z) ≤ x ⊔ (y ⊓ z)`. -/
+private lemma le_sup_inf_of_inf_sup {L : Type*} [Lattice L]
+    (hinf_sup : ∀ a b c : L, a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c)) (x y z : L) :
+    (x ⊔ y) ⊓ (x ⊔ z) ≤ x ⊔ (y ⊓ z) := by
+  calc
+    (x ⊔ y) ⊓ (x ⊔ z) = ((x ⊔ y) ⊓ x) ⊔ ((x ⊔ y) ⊓ z) := hinf_sup (x ⊔ y) x z
+    _ = x ⊔ ((x ⊔ y) ⊓ z) := by rw [inf_comm (x ⊔ y) x, inf_sup_self]
+    _ = x ⊔ ((z ⊓ x) ⊔ (z ⊓ y)) := by rw [inf_comm (x ⊔ y) z, hinf_sup z x y]
+    _ = (x ⊔ (x ⊓ z)) ⊔ (y ⊓ z) := by rw [inf_comm z x, inf_comm z y, sup_assoc]
+    _ ≤ x ⊔ (y ⊓ z) := by rw [sup_inf_self]
+
+private lemma isCompl_residuation_of_inf_sup {L : Type*} [Lattice L] [BoundedOrder L]
+    (hinf_sup : ∀ a b c : L, a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c))
+    {a a' : L} (ha : IsCompl a a') (y z : L) : a ⊓ y ≤ z ↔ y ≤ a' ⊔ z := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · calc
+      y = (a ⊔ a') ⊓ y := by rw [ha.sup_eq_top, top_inf_eq]
+      _ = (a ⊓ y) ⊔ (a' ⊓ y) := by rw [inf_comm, hinf_sup, inf_comm y a, inf_comm y a']
+      _ ≤ z ⊔ a' := sup_le_sup h inf_le_left
+      _ = a' ⊔ z := sup_comm (a := z) (b := a')
+  · calc
+      a ⊓ y ≤ a ⊓ (a' ⊔ z) := inf_le_inf_left a h
+      _ = (a ⊓ a') ⊔ (a ⊓ z) := hinf_sup a a' z
+      _ = a ⊓ z := by rw [ha.inf_eq_bot, bot_sup_eq]
+      _ ≤ z := inf_le_right
+
+private lemma isCompl_sup_inf_distrib {L : Type*} [DistribLattice L] [BoundedOrder L]
+    {a a' b b' : L} (ha : IsCompl a a') (hb : IsCompl b b') :
+    IsCompl (a ⊔ b) (a' ⊓ b') := by
+  rw [isCompl_iff, disjoint_iff, codisjoint_iff]
+  refine ⟨?_, ?_⟩
+  · calc
+      (a ⊔ b) ⊓ (a' ⊓ b') = (a ⊓ (a' ⊓ b')) ⊔ (b ⊓ (a' ⊓ b')) := inf_sup_right a b (a' ⊓ b')
+      _ = ((a ⊓ a') ⊓ b') ⊔ ((b ⊓ b') ⊓ a') := by
+        rw [inf_assoc a a' b', inf_left_comm b a' b', inf_comm a' (b ⊓ b')]
+      _ = ⊥ := by rw [ha.inf_eq_bot, hb.inf_eq_bot, bot_inf_eq, bot_inf_eq, bot_sup_eq]
+  · calc
+      (a ⊔ b) ⊔ (a' ⊓ b') = ((a ⊔ b) ⊔ a') ⊓ ((a ⊔ b) ⊔ b') := sup_inf_left (a ⊔ b) a' b'
+      _ = ((a ⊔ a') ⊔ b) ⊓ (a ⊔ (b ⊔ b')) := by rw [sup_right_comm a b a', sup_assoc a b b']
+      _ = ⊤ := by rw [ha.sup_eq_top, hb.sup_eq_top, top_sup_eq, sup_top_eq, top_inf_eq]
+
+private lemma sup_sInf_eq_iInf_of_isCompl {L : Type*} [CompleteLattice L]
+    (hinf_sup : ∀ a b c : L, a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c))
+    {w w' : L} (hw : IsCompl w w') (U : Set L) : w ⊔ sInf U = ⨅ u ∈ U, w ⊔ u := by
+  refine le_antisymm (le_iInf₂ fun u hu ↦ sup_le_sup_left (sInf_le hu) w) ?_
+  rw [← isCompl_residuation_of_inf_sup hinf_sup hw.symm]
+  refine le_sInf fun u hu ↦ ?_
+  rw [isCompl_residuation_of_inf_sup hinf_sup hw.symm]
+  exact iInf₂_le u hu
+
+/-- The set `℧^𝔣 M = {sSup F | F ⊆ M, F.Finite}` of finite suprema of elements from `M : Set L`.
+-/
+@[expose]
+def finSupSet {L : Type*} [CompleteLattice L] (M : Set L) : Set L :=
+  {a : L | ∃ F ⊆ M, F.Finite ∧ sSup F = a}
+
+/-- The set `Λ ℧^𝔣 M = {sInf K | K ⊆ finSupSet M}` of arbitrary infima of finite suprema from
+`M : Set L`. -/
+@[expose]
+def sInfFinSupClosureSet {L : Type*} [CompleteLattice L] (M : Set L) : Set L :=
+  {sInf K | K ⊆ finSupSet M}
+
+@[simp]
+theorem mem_finSupSet_iff {L : Type*} [CompleteLattice L] {M : Set L} {a : L} :
+    a ∈ finSupSet M ↔ ∃ F ⊆ M, F.Finite ∧ sSup F = a := Iff.rfl
+
+@[simp]
+theorem mem_sInfFinSupClosureSet_iff {L : Type*} [CompleteLattice L] {M : Set L} {x : L} :
+    x ∈ sInfFinSupClosureSet M ↔ ∃ K ⊆ finSupSet M, sInf K = x := Iff.rfl
+
+/-- The bottom element `⊥` belongs to `finSupSet M` as `sSup ∅`. -/
+theorem bot_mem_finSupSet {L : Type*} [CompleteLattice L] (M : Set L) :
+    (⊥ : L) ∈ finSupSet M :=
+  ⟨∅, Set.empty_subset M, Set.finite_empty, sSup_empty⟩
+
+/-- Every generator `m ∈ M` belongs to `finSupSet M`. -/
+theorem mem_finSupSet_of_mem {L : Type*} [CompleteLattice L] {M : Set L} {m : L} (hm : m ∈ M) :
+    m ∈ finSupSet M :=
+  ⟨{m}, Set.singleton_subset_iff.mpr hm, Set.finite_singleton m, sSup_singleton⟩
+
+/-- `finSupSet M` is closed under binary joins `a ⊔ b`. -/
+theorem sup_mem_finSupSet {L : Type*} [CompleteLattice L] {M : Set L} {a b : L}
+    (ha : a ∈ finSupSet M) (hb : b ∈ finSupSet M) :
+    a ⊔ b ∈ finSupSet M := by
+  rcases ha with ⟨F₁, hF₁, hfin₁, rfl⟩
+  rcases hb with ⟨F₂, hF₂, hfin₂, rfl⟩
+  exact ⟨F₁ ∪ F₂, Set.union_subset hF₁ hF₂, hfin₁.union hfin₂, sSup_union⟩
+
+/-- The top element `⊤` belongs to `sInfFinSupClosureSet M` as `sInf ∅`. -/
+theorem top_mem_sInfFinSupClosureSet {L : Type*} [CompleteLattice L] (M : Set L) :
+    (⊤ : L) ∈ sInfFinSupClosureSet M :=
+  ⟨∅, Set.empty_subset _, sInf_empty⟩
+
+/-- Every `a ∈ finSupSet M` belongs to `sInfFinSupClosureSet M`. -/
+theorem mem_sInfFinSupClosureSet_of_mem_finSupSet {L : Type*} [CompleteLattice L] {M : Set L}
+    {a : L} (ha : a ∈ finSupSet M) : a ∈ sInfFinSupClosureSet M :=
+  ⟨{a}, Set.singleton_subset_iff.mpr ha, sInf_singleton⟩
+
+/-- The bottom element `⊥` belongs to `sInfFinSupClosureSet M`. -/
+theorem bot_mem_sInfFinSupClosureSet {L : Type*} [CompleteLattice L] (M : Set L) :
+    (⊥ : L) ∈ sInfFinSupClosureSet M :=
+  mem_sInfFinSupClosureSet_of_mem_finSupSet (bot_mem_finSupSet M)
+
+/-- `sInfFinSupClosureSet M` is closed under arbitrary meets `sInf S`. -/
+theorem sInf_mem_sInfFinSupClosureSet {L : Type*} [CompleteLattice L] {M : Set L} {S : Set L}
+    (hS : S ⊆ sInfFinSupClosureSet M) : sInf S ∈ sInfFinSupClosureSet M := by
+  classical
+  let K : S → Set L := fun s ↦ (hS s.2).choose
+  have hK : ∀ s : S, K s ⊆ finSupSet M := fun s ↦ (hS s.2).choose_spec.1
+  have hK_eq : ∀ s : S, sInf (K s) = s.1 := fun s ↦ (hS s.2).choose_spec.2
+  refine ⟨⋃ s : S, K s, Set.iUnion_subset hK, ?_⟩
+  refine le_antisymm (le_sInf fun s hs ↦ ?_) (le_sInf fun x hx ↦ ?_)
+  · have hseq : s = sInf (K ⟨s, hs⟩) := (hK_eq ⟨s, hs⟩).symm
+    rw [hseq]
+    exact sInf_le_sInf (Set.subset_iUnion K ⟨s, hs⟩)
+  · rcases Set.mem_iUnion.mp hx with ⟨s, hxs⟩
+    exact (sInf_le s.2).trans ((hK_eq s) ▸ sInf_le hxs)
+
+/-- `sInfFinSupClosureSet M` is closed under binary meets `x ⊓ y`. -/
+theorem inf_mem_sInfFinSupClosureSet {L : Type*} [CompleteLattice L] {M : Set L} {x y : L}
+    (hx : x ∈ sInfFinSupClosureSet M) (hy : y ∈ sInfFinSupClosureSet M) :
+    x ⊓ y ∈ sInfFinSupClosureSet M := by
+  rw [← sInf_pair]
+  exact sInf_mem_sInfFinSupClosureSet (Set.pair_subset hx hy)
+
+instance instInfSetSInfFinSupClosureSet {L : Type*} [CompleteLattice L] (M : Set L) :
+    InfSet {x : L // x ∈ sInfFinSupClosureSet M} where
+  sInf S :=
+    ⟨sInf (Subtype.val '' S), sInf_mem_sInfFinSupClosureSet fun _ ⟨x, _, hEq⟩ ↦ hEq ▸ x.2⟩
+
+/-- In any complete lattice `L`, the subtype `T := {x : L // x ∈ sInfFinSupClosureSet M}` forms a
+`CompleteLattice` whose meets (`sInf`, `⊓`, `⊤`) and `⊥` agree definitionally with `L`. -/
+instance instCompleteLatticeSInfFinSupClosureSet {L : Type*} [CompleteLattice L] (M : Set L) :
+    CompleteLattice {x : L // x ∈ sInfFinSupClosureSet M} :=
+  { completeLatticeOfInf {x : L // x ∈ sInfFinSupClosureSet M}
+      (fun _ ↦ ⟨fun _ hx ↦ sInf_le (Set.mem_image_of_mem Subtype.val hx),
+        fun _ hy ↦ le_sInf fun _ ⟨_, hx, hEq⟩ ↦ hEq ▸ hy hx⟩) with
+    top := ⟨⊤, top_mem_sInfFinSupClosureSet M⟩
+    le_top := fun _ ↦ le_top
+    bot := ⟨⊥, bot_mem_sInfFinSupClosureSet M⟩
+    bot_le := fun _ ↦ bot_le
+    inf := fun x y ↦ ⟨x.1 ⊓ y.1, inf_mem_sInfFinSupClosureSet x.2 y.2⟩
+    inf_le_left := fun _ _ ↦ inf_le_left
+    inf_le_right := fun _ _ ↦ inf_le_right
+    le_inf := fun _ _ _ h₁ h₂ ↦ le_inf h₁ h₂ }
+
+@[simp] theorem coe_sInf_sInfFinSup {L : Type*} [CompleteLattice L] (M : Set L)
+    (S : Set {x : L // x ∈ sInfFinSupClosureSet M}) :
+    ((sInf S : {x : L // x ∈ sInfFinSupClosureSet M}) : L) = sInf (Subtype.val '' S) := rfl
+
+@[simp] theorem coe_top_sInfFinSup {L : Type*} [CompleteLattice L] (M : Set L) :
+    ((⊤ : {x : L // x ∈ sInfFinSupClosureSet M}) : L) = ⊤ := rfl
+
+@[simp] theorem coe_bot_sInfFinSup {L : Type*} [CompleteLattice L] (M : Set L) :
+    ((⊥ : {x : L // x ∈ sInfFinSupClosureSet M}) : L) = ⊥ := rfl
+
+@[simp] theorem coe_inf_sInfFinSup {L : Type*} [CompleteLattice L] (M : Set L)
+    (x y : {x : L // x ∈ sInfFinSupClosureSet M}) :
+    ((x ⊓ y : {x : L // x ∈ sInfFinSupClosureSet M}) : L) = (x : L) ⊓ (y : L) := rfl
+
+/-- In a distributive complete lattice `L`, finite suprema of complemented elements are
+complemented. -/
+theorem isComplemented_of_mem_finSupSet {L : Type*} [CompleteLattice L]
+    (hinf_sup : ∀ a b c : L, a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c))
+    {M : Set L} (hM : ∀ m ∈ M, IsComplemented m) {a : L} (ha : a ∈ finSupSet M) :
+    IsComplemented a := by
+  classical
+  let _ : DistribLattice L :=
+    { ‹CompleteLattice L›.toLattice with
+      le_sup_inf := le_sup_inf_of_inf_sup hinf_sup }
+  rcases ha with ⟨F, hFM, hFfin, rfl⟩
+  rw [← hFfin.coe_toFinset, ← Finset.sup_id_eq_sSup]
+  have hs : (hFfin.toFinset : Set L) ⊆ M := by
+    intro x hx
+    exact hFM (hFfin.mem_toFinset.mp (Finset.mem_coe.mp hx))
+  revert hs
+  induction hFfin.toFinset using Finset.induction_on with
+  | empty => intro _; simp only [Finset.sup_empty]; exact ⟨⊤, isCompl_bot_top⟩
+  | @insert m s _ ih =>
+    intro hms
+    rw [Finset.sup_insert]
+    have hm_mem : m ∈ M := hms (Finset.mem_coe.mpr (Finset.mem_insert_self m s))
+    have hs_sub : (s : Set L) ⊆ M := fun x hx ↦
+      hms (Finset.mem_coe.mpr (Finset.mem_insert_of_mem (Finset.mem_coe.mp hx)))
+    rcases hM m hm_mem with ⟨m', hm'⟩
+    rcases ih hs_sub with ⟨s', hs'⟩
+    exact ⟨m' ⊓ s', isCompl_sup_inf_distrib hm' hs'⟩
+
+/-- **Proposition 2.6.1, eq. (2.6.1)**: In a distributive complete lattice `L`, if every element of
+`M : Set L` is complemented, then binary joins in `T = Λ ℧^𝔣 M` satisfy
+`(sInf K₁) ⊔_T (sInf K₂) = ⨅ a ∈ K₁, ⨅ b ∈ K₂, a ⊔ b` for `K₁, K₂ ⊆ finSupSet M`. -/
+theorem coe_sup_sInf_eq_biInf {L : Type*} [CompleteLattice L]
+    (hinf_sup : ∀ a b c : L, a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c))
+    {M : Set L} (hM : ∀ m ∈ M, IsComplemented m)
+    {K₁ K₂ : Set L} (hK₁ : K₁ ⊆ finSupSet M) (hK₂ : K₂ ⊆ finSupSet M) :
+    ((⟨sInf K₁, ⟨K₁, hK₁, rfl⟩⟩ ⊔ ⟨sInf K₂, ⟨K₂, hK₂, rfl⟩⟩ :
+      {x : L // x ∈ sInfFinSupClosureSet M}) : L) =
+      ⨅ a ∈ K₁, ⨅ b ∈ K₂, a ⊔ b := by
+  let K₁₂ : Set L := {c : L | ∃ a ∈ K₁, ∃ b ∈ K₂, a ⊔ b = c}
+  have hK₁₂ : K₁₂ ⊆ finSupSet M := by
+    rintro _ ⟨a, ha, b, hb, rfl⟩
+    exact sup_mem_finSupSet (hK₁ ha) (hK₂ hb)
+  have hsInf_K₁₂ : sInf K₁₂ = ⨅ a ∈ K₁, ⨅ b ∈ K₂, a ⊔ b :=
+    le_antisymm
+      (le_iInf₂ fun a ha ↦ le_iInf₂ fun b hb ↦ sInf_le ⟨a, ha, b, hb, rfl⟩)
+      (le_sInf fun _ ⟨a, ha, b, hb, hEq⟩ ↦ hEq ▸ iInf₂_le_of_le a ha (iInf₂_le b hb))
+  let s₀ : {x : L // x ∈ sInfFinSupClosureSet M} := ⟨sInf K₁₂, ⟨K₁₂, hK₁₂, rfl⟩⟩
+  let z : {x : L // x ∈ sInfFinSupClosureSet M} :=
+    ⟨sInf K₁, ⟨K₁, hK₁, rfl⟩⟩ ⊔ ⟨sInf K₂, ⟨K₂, hK₂, rfl⟩⟩
+  have hle : z ≤ s₀ := by
+    refine sup_le ?_ ?_
+    · change sInf K₁ ≤ sInf K₁₂
+      refine le_sInf ?_
+      rintro _ ⟨a, ha, b, hb, rfl⟩
+      exact (sInf_le ha).trans le_sup_left
+    · change sInf K₂ ≤ sInf K₁₂
+      refine le_sInf ?_
+      rintro _ ⟨a, ha, b, hb, rfl⟩
+      exact (sInf_le hb).trans le_sup_right
+  have hge : s₀ ≤ z := by
+    rcases z.2 with ⟨K₃, hK₃, hz⟩
+    change sInf K₁₂ ≤ z.1
+    rw [← hz]
+    refine le_sInf fun m hmK₃ ↦ ?_
+    rcases isComplemented_of_mem_finSupSet hinf_sup hM (hK₃ hmK₃) with ⟨m', hm'⟩
+    have hz₁ : (⟨sInf K₁, ⟨K₁, hK₁, rfl⟩⟩ : {x : L // x ∈ sInfFinSupClosureSet M}) ≤ z :=
+      le_sup_left
+    have hz₂ : (⟨sInf K₂, ⟨K₂, hK₂, rfl⟩⟩ : {x : L // x ∈ sInfFinSupClosureSet M}) ≤ z :=
+      le_sup_right
+    have hzm : z.1 ≤ m := hz ▸ sInf_le hmK₃
+    have hm₁ : sInf K₁ ≤ m := le_trans hz₁ hzm
+    have hm₂ : sInf K₂ ≤ m := le_trans hz₂ hzm
+    have h1 : m = ⨅ a ∈ K₁, m ⊔ a := by
+      calc
+        m = m ⊔ sInf K₁ := (sup_of_le_left hm₁).symm
+        _ = ⨅ a ∈ K₁, m ⊔ a := sup_sInf_eq_iInf_of_isCompl hinf_sup hm' K₁
+    have h2 : m = ⨅ b ∈ K₂, b ⊔ m := by
+      calc
+        m = m ⊔ sInf K₂ := (sup_of_le_left hm₂).symm
+        _ = ⨅ b ∈ K₂, m ⊔ b := sup_sInf_eq_iInf_of_isCompl hinf_sup hm' K₂
+        _ = ⨅ b ∈ K₂, b ⊔ m := iInf_congr fun b ↦ iInf_congr fun _ ↦ sup_comm m b
+    calc
+      sInf K₁₂ = ⨅ a ∈ K₁, ⨅ b ∈ K₂, a ⊔ b := hsInf_K₁₂
+      _ ≤ ⨅ b ∈ K₂, ⨅ a ∈ K₁, b ⊔ (m ⊔ a) := by
+          refine le_iInf₂ fun b hb ↦ le_iInf₂ fun a ha ↦ ?_
+          exact (iInf₂_le_of_le a ha (iInf₂_le b hb)).trans
+            (by rw [sup_comm a b]; exact sup_le_sup_left le_sup_right b)
+      _ = ⨅ b ∈ K₂, (b ⊔ ⨅ a ∈ K₁, m ⊔ a) := by
+          refine iInf_congr fun b ↦ iInf_congr fun hb ↦ ?_
+          rcases isComplemented_of_mem_finSupSet hinf_sup hM (hK₂ hb) with ⟨b', hb'⟩
+          have hsupU := (sup_sInf_eq_iInf_of_isCompl hinf_sup hb' ((fun a ↦ m ⊔ a) '' K₁)).symm
+          rwa [sInf_image, iInf_image] at hsupU
+      _ = m := by rw [← h1, ← h2]
+  exact (congrArg Subtype.val (le_antisymm hle hge)).trans hsInf_K₁₂
+
+/-- **Proposition 2.6.1, eq. (2.6.1) (indexed form)**: Binary joins in `T = Λ ℧^𝔣 M` satisfy
+`(⨅ i, a i) ⊔_T (⨅ j, b j) = ⨅ i, ⨅ j, a i ⊔ b j` for `a i, b j ∈ finSupSet M`. -/
+theorem coe_sup_iInf_eq_biInf {L : Type*} [CompleteLattice L]
+    (hinf_sup : ∀ a b c : L, a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c))
+    {M : Set L} (hM : ∀ m ∈ M, IsComplemented m)
+    {ι κ : Sort*} {a : ι → L} {b : κ → L}
+    (ha : ∀ i, a i ∈ finSupSet M) (hb : ∀ j, b j ∈ finSupSet M) :
+    ((⟨⨅ i, a i, ⟨Set.range a, Set.range_subset_iff.mpr ha, sInf_range⟩⟩ ⊔
+      ⟨⨅ j, b j, ⟨Set.range b, Set.range_subset_iff.mpr hb, sInf_range⟩⟩ :
+      {x : L // x ∈ sInfFinSupClosureSet M}) : L) =
+      ⨅ i, ⨅ j, a i ⊔ b j := by
+  have hset := coe_sup_sInf_eq_biInf hinf_sup hM
+    (Set.range_subset_iff.mpr ha) (Set.range_subset_iff.mpr hb)
+  have hL :
+      ((⟨sInf (Set.range a), ⟨Set.range a, Set.range_subset_iff.mpr ha, rfl⟩⟩ ⊔
+        ⟨sInf (Set.range b), ⟨Set.range b, Set.range_subset_iff.mpr hb, rfl⟩⟩ :
+        {x : L // x ∈ sInfFinSupClosureSet M}) : L) =
+      ((⟨⨅ i, a i, ⟨Set.range a, Set.range_subset_iff.mpr ha, sInf_range⟩⟩ ⊔
+        ⟨⨅ j, b j, ⟨Set.range b, Set.range_subset_iff.mpr hb, sInf_range⟩⟩ :
+        {x : L // x ∈ sInfFinSupClosureSet M}) : L) := by
+    simp only [sInf_range]
+  rw [← hL, hset]
+  simp only [iInf_range]
+
+/-- **Proposition 2.6.1 (Erné)**: For any distributive complete lattice `L` (satisfying
+`a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c)`) and any set `M : Set L` of complemented elements,
+`T = Λ ℧^𝔣 M` is an `Order.Coframe`. -/
+@[instance_reducible, expose]
+def sInfFinSupSubcoframe {L : Type*} [CompleteLattice L]
+    (hinf_sup : ∀ a b c : L, a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c))
+    {M : Set L} (hM : ∀ m ∈ M, IsComplemented m) :
+    Order.Coframe {x : L // x ∈ sInfFinSupClosureSet M} :=
+  Order.Coframe.ofMinimalAxioms
+    { iInf_sup_le_sup_sInf := fun a S ↦ by
+        rcases a.2 with ⟨K₁, hK₁, haK₁⟩
+        let Y : Set L := {m ∈ finSupSet M | ∃ b ∈ S, b.1 ≤ m}
+        have hY : Y ⊆ finSupSet M := fun _ hm ↦ hm.1
+        have hSY : sInf (Subtype.val '' S) = sInf Y := by
+          refine le_antisymm
+            (le_sInf fun _ ⟨_, b, hbS, hbm⟩ ↦
+              (sInf_le (Set.mem_image_of_mem Subtype.val hbS)).trans hbm)
+            (le_sInf fun _ ⟨b, hbS, hEq⟩ ↦ ?_)
+          rcases b.2 with ⟨Kb, hKb, hbKb⟩
+          rw [← hEq, ← hbKb]
+          exact le_sInf fun m hmKb ↦ sInf_le ⟨hKb hmKb, b, hbS, hbKb ▸ sInf_le hmKb⟩
+        have hjoin :
+            ((a ⊔ sInf S : {x : L // x ∈ sInfFinSupClosureSet M}) : L) =
+              ⨅ x ∈ K₁, ⨅ m ∈ Y, x ⊔ m := by
+          have ha_eq : a = ⟨sInf K₁, ⟨K₁, hK₁, rfl⟩⟩ := Subtype.ext haK₁.symm
+          have hsInf_eq : sInf S = ⟨sInf Y, ⟨Y, hY, rfl⟩⟩ := Subtype.ext hSY
+          rw [ha_eq, hsInf_eq]
+          exact coe_sup_sInf_eq_biInf hinf_sup hM hK₁ hY
+        rw [← Subtype.coe_le_coe, hjoin]
+        refine le_iInf₂ fun x hxK₁ ↦ le_iInf₂ fun m ⟨hmM, b, hbS, hbm⟩ ↦ ?_
+        let xm : {x : L // x ∈ sInfFinSupClosureSet M} :=
+          ⟨x ⊔ m, mem_sInfFinSupClosureSet_of_mem_finSupSet (sup_mem_finSupSet (hK₁ hxK₁) hmM)⟩
+        have haxm : a ≤ xm := (haK₁ ▸ sInf_le hxK₁).trans le_sup_left
+        have hbxm : b ≤ xm := hbm.trans le_sup_right
+        exact (iInf₂_le_of_le b hbS (sup_le haxm hbxm) :
+          (⨅ b ∈ S, a ⊔ b : {x : L // x ∈ sInfFinSupClosureSet M}) ≤ xm) }
+
+end ErneCoframe
 
 /-! ### Section 3: Basic zero-dimensional spaces -/
 
@@ -103,7 +432,7 @@ instance instDistribLatticeBd (S : B0Space.{u}) : DistribLattice S.Bd :=
         _ ≤ x ⊔ (y ⊓ z) := by rw [sup_inf_self] }
 
 /-- The bottom basic domain `O = ⊥` in `S.Bd`. -/
-def zeroDom (S : B0Space.{u}) : S.Bd := ⊥
+@[expose] def zeroDom (S : B0Space.{u}) : S.Bd := ⊥
 
 /-- Unfolding formula for `zeroDom`. -/
 theorem zeroDom_def (S : B0Space.{u}) : S.zeroDom = ⊥ := rfl
@@ -112,7 +441,7 @@ theorem zeroDom_def (S : B0Space.{u}) : S.zeroDom = ⊥ := rfl
 theorem zeroDom_eq_bot (S : B0Space.{u}) : S.zeroDom = ⊥ := rfl
 
 /-- View a closed domain `C : S.closeds` as an element of `S.Bd`. -/
-def closedElem {S : B0Space.{u}} (C : S.closeds) : S.Bd :=
+@[expose] def closedElem {S : B0Space.{u}} (C : S.closeds) : S.Bd :=
   ⟨C.1, S.closeds_subset C.2⟩
 
 /-- Unfolding formula for `closedElem`. -/
@@ -124,7 +453,7 @@ theorem coe_closedElem {S : B0Space.{u}} (C : S.closeds) :
     (S.closedElem C : Set S) = C.1 := rfl
 
 /-- The open domain `¬C` in `S.Bd` complementary to a closed domain `C : S.closeds`. -/
-noncomputable def openOfClosed {S : B0Space.{u}} (C : S.closeds) : S.Bd :=
+@[expose] noncomputable def openOfClosed {S : B0Space.{u}} (C : S.closeds) : S.Bd :=
   (S.exists_isCompl_closed C).choose
 
 /-- `S.openOfClosed C` is a complement of `S.closedElem C` in `S.Bd`. -/
@@ -143,7 +472,7 @@ theorem isCompl_closedElem_iff {S : B0Space.{u}} {C : S.closeds} {O : S.Bd} :
   ⟨fun h ↦ (S.openOfClosed_eq_of_isCompl h).symm, fun h ↦ h ▸ S.isCompl_openOfClosed C⟩
 
 /-- The family `𝒪(S) = {¬C | C ∈ 𝒞(S)}` of open domains of a b0-space `S`. -/
-noncomputable def opens (S : B0Space.{u}) : Set (Set S) :=
+@[expose] noncomputable def opens (S : B0Space.{u}) : Set (Set S) :=
   Set.range (fun C : S.closeds ↦ (S.openOfClosed C : Set S))
 
 /-- Unfolding formula for `opens`. -/
@@ -160,7 +489,7 @@ theorem opens_subset (S : B0Space.{u}) : S.opens ⊆ S.Bd := by
   exact (S.openOfClosed C).2
 
 /-- View an open domain `U : S.opens` as an element of `S.Bd`. -/
-def openElem {S : B0Space.{u}} (U : S.opens) : S.Bd :=
+@[expose] def openElem {S : B0Space.{u}} (U : S.opens) : S.Bd :=
   ⟨U.1, S.opens_subset U.2⟩
 
 /-- Unfolding formula for `openElem`. -/
@@ -172,7 +501,7 @@ theorem coe_openElem {S : B0Space.{u}} (U : S.opens) :
     (S.openElem U : Set S) = U.1 := rfl
 
 /-- The basic element `C ⊔ ¬D` in `S.Bd` formed from closed domains `C, D : S.closeds`. -/
-noncomputable def basisElem {S : B0Space.{u}} (C D : S.closeds) : S.Bd :=
+@[expose] noncomputable def basisElem {S : B0Space.{u}} (C D : S.closeds) : S.Bd :=
   S.closedElem C ⊔ S.openOfClosed D
 
 /-- Unfolding formula for `basisElem`. -/
@@ -180,7 +509,7 @@ theorem basisElem_def {S : B0Space.{u}} (C D : S.closeds) :
     S.basisElem C D = S.closedElem C ⊔ S.openOfClosed D := rfl
 
 /-- The basis `ℬ(S) = {C ⊔ ¬D | C, D ∈ 𝒞(S)}` of `S.Bd`. -/
-def basis (S : B0Space.{u}) : Set S.Bd :=
+@[expose] def basis (S : B0Space.{u}) : Set S.Bd :=
   {M : S.Bd | ∃ C D : S.closeds, M = S.basisElem C D}
 
 /-- Unfolding formula for `basis`. -/
@@ -215,21 +544,6 @@ theorem basis_generates' (S : B0Space.{u}) (M : S.Bd) :
     change x ∈ (⟨W, hW⟩ : ι).1
     rw [hW']; exact hx _ ⟨_, ⟨⟨W, hW⟩, rfl⟩, rfl⟩
 
-private lemma isCompl_residuation_of_inf_sup {L : Type*} [Lattice L] [BoundedOrder L]
-    (hinf_sup : ∀ a b c : L, a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c))
-    {a a' : L} (ha : IsCompl a a') (y z : L) : a ⊓ y ≤ z ↔ y ≤ a' ⊔ z := by
-  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · calc
-      y = (a ⊔ a') ⊓ y := by rw [ha.sup_eq_top, top_inf_eq]
-      _ = (a ⊓ y) ⊔ (a' ⊓ y) := by rw [inf_comm, hinf_sup, inf_comm y a, inf_comm y a']
-      _ ≤ z ⊔ a' := sup_le_sup h inf_le_left
-      _ = a' ⊔ z := sup_comm (a := z) (b := a')
-  · calc
-      a ⊓ y ≤ a ⊓ (a' ⊔ z) := inf_le_inf_left a h
-      _ = (a ⊓ a') ⊔ (a ⊓ z) := hinf_sup a a' z
-      _ = a ⊓ z := by rw [ha.inf_eq_bot, bot_sup_eq]
-      _ ≤ z := inf_le_right
-
 /-- Uniqueness of complements in any bounded lattice satisfying
 `a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c)`. -/
 theorem isCompl_unique_of_inf_sup {L : Type*} [Lattice L] [BoundedOrder L]
@@ -254,30 +568,6 @@ theorem isCompl_residuation_distrib {L : Type*} [DistribLattice L] [BoundedOrder
       _ = a ⊓ z := by rw [ha.inf_eq_bot, bot_sup_eq]
       _ ≤ z := inf_le_right
 
-private lemma isCompl_sup_inf_distrib {L : Type*} [DistribLattice L] [BoundedOrder L]
-    {a a' b b' : L} (ha : IsCompl a a') (hb : IsCompl b b') :
-    IsCompl (a ⊔ b) (a' ⊓ b') := by
-  rw [isCompl_iff, disjoint_iff, codisjoint_iff]
-  refine ⟨?_, ?_⟩
-  · calc
-      (a ⊔ b) ⊓ (a' ⊓ b') = (a ⊓ (a' ⊓ b')) ⊔ (b ⊓ (a' ⊓ b')) := inf_sup_right a b (a' ⊓ b')
-      _ = ((a ⊓ a') ⊓ b') ⊔ ((b ⊓ b') ⊓ a') := by
-        rw [inf_assoc a a' b', inf_left_comm b a' b', inf_comm a' (b ⊓ b')]
-      _ = ⊥ := by rw [ha.inf_eq_bot, hb.inf_eq_bot, bot_inf_eq, bot_inf_eq, bot_sup_eq]
-  · calc
-      (a ⊔ b) ⊔ (a' ⊓ b') = ((a ⊔ b) ⊔ a') ⊓ ((a ⊔ b) ⊔ b') := sup_inf_left (a ⊔ b) a' b'
-      _ = ((a ⊔ a') ⊔ b) ⊓ (a ⊔ (b ⊔ b')) := by rw [sup_right_comm a b a', sup_assoc a b b']
-      _ = ⊤ := by rw [ha.sup_eq_top, hb.sup_eq_top, top_sup_eq, sup_top_eq, top_inf_eq]
-
-private lemma sup_sInf_eq_iInf_of_isCompl {L : Type*} [CompleteLattice L]
-    (hinf_sup : ∀ a b c : L, a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c))
-    {w w' : L} (hw : IsCompl w w') (U : Set L) : w ⊔ sInf U = ⨅ u ∈ U, w ⊔ u := by
-  refine le_antisymm (le_iInf₂ fun u hu ↦ sup_le_sup_left (sInf_le hu) w) ?_
-  rw [← isCompl_residuation_of_inf_sup hinf_sup hw.symm]
-  refine le_sInf fun u hu ↦ ?_
-  rw [isCompl_residuation_of_inf_sup hinf_sup hw.symm]
-  exact iInf₂_le u hu
-
 /-- The complement of any finite join `⨆ i, (C i ⊔ ¬D i)` of basic elements in `S.Bd` is
 `⨅ i, (¬C i ⊓ D i)`. -/
 theorem isCompl_iSup_basisElem {S : B0Space.{u}} (n : ℕ) (C D : Fin n → S.closeds) :
@@ -299,72 +589,47 @@ theorem isCompl_iSup_basisElem {S : B0Space.{u}} (n : ℕ) (C D : Fin n → S.cl
       (isCompl_sup_inf_distrib (S.isCompl_openOfClosed (C k))
         (S.isCompl_openOfClosed (D k)).symm) ih
 
+private lemma isComplemented_basis {S : B0Space.{u}} {m : S.Bd} (hm : m ∈ S.basis) :
+    IsComplemented m := by
+  rcases hm with ⟨C, D, rfl⟩
+  exact ⟨_, isCompl_sup_inf_distrib (S.isCompl_openOfClosed C) (S.isCompl_openOfClosed D).symm⟩
+
+private lemma mem_sInfFinSupClosureSet_basis (S : B0Space.{u}) (x : S.Bd) :
+    x ∈ sInfFinSupClosureSet S.basis := by
+  classical
+  rcases S.basis_generates' x with ⟨ι, n, C, D, rfl⟩
+  refine ⟨Set.range (fun i : ι ↦ ⨆ j : Fin (n i), S.basisElem (C i j) (D i j)), ?_, sInf_range⟩
+  rintro _ ⟨i, rfl⟩
+  refine ⟨↑(Finset.univ.image (fun j : Fin (n i) ↦ S.basisElem (C i j) (D i j))), ?_,
+    Finset.finite_toSet _, ?_⟩
+  · rintro _ hmem
+    rw [Finset.mem_coe, Finset.mem_image] at hmem
+    rcases hmem with ⟨j, _, rfl⟩
+    exact ⟨C i j, D i j, rfl⟩
+  · rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, sSup_range]
+
 /-- **Proposition 3.2**: For every b0-space `S`, the lattice `S.Bd` of basic domains is an
-`Order.Coframe`. -/
+`Order.Coframe` (via Proposition 2.6.1 `sInfFinSupSubcoframe`). -/
 instance instCoframe (S : B0Space.{u}) : Order.Coframe S.Bd :=
   Order.Coframe.ofMinimalAxioms
     { iInf_sup_le_sup_sInf := fun a T ↦ by
-        let M : Set S.Bd := {m : S.Bd | ∃ m' : S.Bd, IsCompl m m'}
-        have hcomp_sup : ∀ m ∈ M, ∀ U : Set S.Bd, m ⊔ sInf U = ⨅ u ∈ U, m ⊔ u :=
-          fun _ ⟨_, hm'⟩ U ↦ sup_sInf_eq_iInf_of_isCompl S.inf_sup_left hm' U
-        have hcomp_iInf : ∀ m ∈ M, ∀ {ι : Type u} (f : ι → S.Bd),
-            m ⊔ (⨅ i, f i) = ⨅ i, (m ⊔ f i) := by
-          intro m hm ι f
-          rw [← sInf_range, hcomp_sup m hm (Set.range f)]
-          refine le_antisymm (le_iInf fun i ↦ iInf₂_le (f i) ⟨i, rfl⟩) ?_
-          refine le_iInf fun b ↦ le_iInf fun hmem ↦ ?_
-          rcases Set.mem_range.mp hmem with ⟨i, rfl⟩
-          exact iInf_le (fun j ↦ m ⊔ f j) i
-        have hmeet : ∀ x : S.Bd, x = sInf {m ∈ M | x ≤ m} := fun x ↦ by
-          refine le_antisymm (le_sInf fun _ hm ↦ hm.2) ?_
-          rcases S.basis_generates' x with ⟨ι, n, C, D, hx⟩
-          rw [hx]
-          refine le_iInf fun i ↦ sInf_le ⟨⟨_, isCompl_iSup_basisElem (n i) (C i) (D i)⟩, ?_⟩
-          exact iInf_le _ i
-        have hjoin : ∀ {ι κ : Type u} (f : ι → S.Bd) (g : κ → S.Bd),
-            (∀ i, f i ∈ M) → (∀ j, g j ∈ M) →
-              (⨅ i, f i) ⊔ (⨅ j, g j) = ⨅ i, ⨅ j, (f i ⊔ g j) := by
-          intro ι κ f g hf hg
-          refine le_antisymm
-            (le_iInf fun i ↦ le_iInf fun j ↦ sup_le_sup (iInf_le f i) (iInf_le g j)) ?_
-          rw [hmeet ((⨅ i, f i) ⊔ (⨅ j, g j))]
-          refine le_sInf fun m ⟨hmM, hfg⟩ ↦ ?_
-          have hfm : m = ⨅ i, (m ⊔ f i) := by
-            calc m = m ⊔ (⨅ i, f i) := (sup_of_le_left (le_sup_left.trans hfg)).symm
-              _ = ⨅ i, (m ⊔ f i) := hcomp_iInf m hmM f
-          have hgm : m = ⨅ j, (g j ⊔ m) := by
-            calc m = m ⊔ (⨅ j, g j) := (sup_of_le_left (le_sup_right.trans hfg)).symm
-              _ = ⨅ j, (m ⊔ g j) := hcomp_iInf m hmM g
-              _ = ⨅ j, (g j ⊔ m) := iInf_congr fun j ↦ sup_comm m (g j)
-          calc
-            (⨅ i, ⨅ j, (f i ⊔ g j))
-              ≤ ⨅ j, ⨅ i, (g j ⊔ (m ⊔ f i)) := by
-                refine le_iInf fun j ↦ le_iInf fun i ↦ ?_
-                exact (iInf_le_of_le i (iInf_le (fun j' ↦ f i ⊔ g j') j)).trans
-                  (by rw [sup_comm (f i) (g j)]; exact sup_le_sup_left le_sup_right (g j))
-            _ = ⨅ j, (g j ⊔ ⨅ i, (m ⊔ f i)) :=
-                iInf_congr fun j ↦ (hcomp_iInf (g j) (hg j) _).symm
-            _ = m := by rw [← hfm, ← hgm]
-        rcases S.basis_generates' a with ⟨ι, n, C, D, ha⟩
-        let W : ι → S.Bd := fun i ↦ ⨆ j : Fin (n i), S.basisElem (C i j) (D i j)
-        have hWM : ∀ i, W i ∈ M := fun i ↦ ⟨_, isCompl_iSup_basisElem (n i) (C i) (D i)⟩
-        let Y : Set S.Bd := {m ∈ M | ∃ t ∈ T, t ≤ m}
-        have hTY : sInf T = ⨅ m : Y, m.1 := by
-          rw [← sInf_range, Subtype.range_coe]
-          refine le_antisymm
-            (le_sInf fun _ ⟨_, t, htT, htm⟩ ↦ (sInf_le htT).trans htm)
-            (le_sInf fun t htT ↦ ?_)
-          rw [hmeet t]
-          exact le_sInf fun m ⟨hmM, htm⟩ ↦ sInf_le ⟨hmM, t, htT, htm⟩
-        have hjoin_aY : a ⊔ sInf T = ⨅ i : ι, ⨅ m : Y, (W i ⊔ m.1) := by
-          rw [ha, hTY]
-          exact hjoin W (fun m : Y ↦ m.1) hWM fun m ↦ m.2.1
-        rw [hjoin_aY]
-        refine le_iInf fun i ↦ le_iInf fun m ↦ ?_
-        rcases m.2.2 with ⟨t, htT, htm⟩
-        refine (iInf₂_le t htT).trans ?_
-        rw [ha]
-        exact (sup_le_sup_right (iInf_le W i) t).trans (sup_le_sup_left htm (W i)) }
+        let _ : Order.Coframe {x : S.Bd // x ∈ sInfFinSupClosureSet S.basis} :=
+          sInfFinSupSubcoframe S.inf_sup_left (fun _ hm ↦ isComplemented_basis hm)
+        let e : S.Bd ≃o {x : S.Bd // x ∈ sInfFinSupClosureSet S.basis} :=
+          { toFun := fun x ↦ ⟨x, mem_sInfFinSupClosureSet_basis S x⟩
+            invFun := Subtype.val
+            left_inv := fun _ ↦ rfl
+            right_inv := fun _ ↦ rfl
+            map_rel_iff' := Iff.rfl }
+        have h : (⨅ y ∈ e '' T, e a ⊔ y) ≤ e a ⊔ sInf (e '' T) := by
+          rw [← sup_sInf_eq]
+        rw [← e.map_rel_iff]
+        calc
+          e (⨅ b ∈ T, a ⊔ b) = ⨅ b ∈ T, e (a ⊔ b) := by simp only [map_iInf]
+          _ = ⨅ b ∈ T, e a ⊔ e b := by simp only [map_sup]
+          _ = ⨅ y ∈ e '' T, e a ⊔ y := iInf_image.symm
+          _ ≤ e a ⊔ sInf (e '' T) := h
+          _ = e (a ⊔ sInf T) := by rw [← map_sInf e, ← map_sup] }
 
 end B0Space
 
@@ -476,7 +741,7 @@ end BasicContinuousMap
 
 /-- Predicate stating that a function `f : S → T` between b0-spaces is *basic continuous*, i.e.,
 satisfies (BC1) and admits a closed-domain preimage map satisfying (BC2)–(BC4). -/
-def IsBasicContinuous {S : B0Space.{u}} {T : B0Space.{v}} (f : S → T) : Prop :=
+@[expose] def IsBasicContinuous {S : B0Space.{u}} {T : B0Space.{v}} (f : S → T) : Prop :=
   f ⁻¹' (T.zeroDom : Set T) = (S.zeroDom : Set S) ∧
     ∃ fCl : T.closeds → S.closeds,
       (∀ (B : S.closeds) (C : T.closeds), f '' B.1 ⊆ C.1 ↔ B.1 ⊆ (fCl C).1) ∧
@@ -517,7 +782,8 @@ theorem BasicContinuousMap.isBasicContinuous {S : B0Space.{u}} {T : B0Space.{v}}
     f.openOfClosed_closedPreimage_le_preimage, f.iSup_basisElem_closedPreimage_le_preimage⟩
 
 /-- Package a function satisfying `IsBasicContinuous` as a `BasicContinuousMap`. -/
-noncomputable def IsBasicContinuous.toBasicContinuousMap {S : B0Space.{u}} {T : B0Space.{v}}
+@[expose] noncomputable def IsBasicContinuous.toBasicContinuousMap
+    {S : B0Space.{u}} {T : B0Space.{v}}
     {f : S → T} (hf : IsBasicContinuous f) : BasicContinuousMap S T where
   toFun := f
   closedPreimage := hf.2.choose
@@ -533,7 +799,7 @@ theorem IsBasicContinuous.coe_toBasicContinuousMap {S : B0Space.{u}} {T : B0Spac
 namespace BasicContinuousMap
 
 /-- The identity basic continuous map on a b0-space `S`. -/
-def id (S : B0Space.{u}) : BasicContinuousMap S S where
+@[expose] def id (S : B0Space.{u}) : BasicContinuousMap S S where
   toFun := _root_.id
   closedPreimage := _root_.id
   preimage_zeroDom' := rfl
@@ -552,7 +818,7 @@ theorem id_closedPreimage (S : B0Space.{u}) : (id S).closedPreimage = _root_.id 
 
 /-- **Proposition 3.4**: Composition of two basic continuous maps is a basic continuous map, with
 `(g.comp f).closedPreimage = f.closedPreimage ∘ g.closedPreimage`. -/
-def comp {S₁ : B0Space.{u}} {S₂ : B0Space.{v}} {S₃ : B0Space.{w}}
+@[expose] def comp {S₁ : B0Space.{u}} {S₂ : B0Space.{v}} {S₃ : B0Space.{w}}
     (g : BasicContinuousMap S₂ S₃) (f : BasicContinuousMap S₁ S₂) : BasicContinuousMap S₁ S₃ where
   toFun := g ∘ f
   closedPreimage := f.closedPreimage ∘ g.closedPreimage

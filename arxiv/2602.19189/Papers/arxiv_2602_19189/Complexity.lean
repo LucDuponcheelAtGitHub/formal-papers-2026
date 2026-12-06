@@ -22,7 +22,8 @@ This module formalizes Proposition 3.4 from Section 3 (lines 338–343) of Pei H
 Yi Sun, and Jianhua Guo, *An efficient recursive decomposition algorithm for undirected graphs*
 (`arXiv:2602.19189v1`), proving `O(|V| * |E|)` trace complexity bounds for the Recursive
 Decomposition Algorithm (Algorithm 2, RDA) together with its single-atom prime worst-case analysis
-under standard Lean axioms.
+under standard Lean axioms. For the concrete computable `AdjGraph` + `TimeM ℕ` RAM-model
+implementation and `Cslib.CostIsBigO` `O(nm)` bounds, see `ComputableRDA.lean`.
 
 ## Main declarations
 
@@ -50,13 +51,15 @@ under standard Lean axioms.
   `Papers.arxiv_2602_19189.rdaTraceRemovedEdgeWork_le`,
   `Papers.arxiv_2602_19189.rdaTraceScanWork_le`,
   `Papers.arxiv_2602_19189.card_le_two_mul_edgeSet_ncard_of_connected`,
-  `Papers.arxiv_2602_19189.rdaTraceScanWork_le_connected`
+  `Papers.arxiv_2602_19189.rdaTraceScanWork_le_connected`,
+  `Papers.arxiv_2602_19189.rdaTraceScanWork_le_connected_max`
 - `Papers.arxiv_2602_19189.rdaStepHull_univ_eq_univ_of_isPrimeSubgraph_univ`,
   `Papers.arxiv_2602_19189.rdaTraceStates_eq_singleton_of_isPrimeSubgraph_univ`,
   `Papers.arxiv_2602_19189.rdaRemovedSets_eq_singleton_of_isPrimeSubgraph_univ`,
   `Papers.arxiv_2602_19189.rdaTraceRemovedEdgeWork_eq_of_isPrimeSubgraph_univ`,
   `Papers.arxiv_2602_19189.rdaAtoms_eq_singleton_univ_of_isPrimeSubgraph_univ`
 - `Papers.arxiv_2602_19189.prop_rda_complexity`,
+  `Papers.arxiv_2602_19189.prop_rda_complexity_trace_unguarded`,
   `Papers.arxiv_2602_19189.prop_rda_complexity_worst_case`
 
 ## Source correspondence
@@ -79,6 +82,7 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-- Auxiliary list of active vertex sets `U` visited across iterations of the Recursive
 Decomposition Algorithm (Algorithm 2, RDA) starting from `U`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rdaTraceStatesAux (G : SimpleGraph V) [Finite V] (α : V → ℕ)
     (U : Set V) : List (Set V) := by
   classical
@@ -100,6 +104,7 @@ theorem rdaTraceStatesAux_of_not_nonempty [Finite V] (α : V → ℕ) {U : Set V
   simp only [hU, ↓reduceDIte]
 
 /-- The list of active vertex sets visited across all iterations of RDA on `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rdaTraceStates (G : SimpleGraph V) [Finite V] (α : V → ℕ) : List (Set V) :=
   rdaTraceStatesAux G α Set.univ
 
@@ -108,6 +113,7 @@ lemma rdaTraceStates_def (G : SimpleGraph V) [Finite V] (α : V → ℕ) :
 
 /-- Auxiliary list of vertex sets `U \ U'` permanently removed at each iteration of RDA starting
 from `U`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rdaRemovedSetsAux (G : SimpleGraph V) [Finite V] (α : V → ℕ)
     (U : Set V) : List (Set V) := by
   classical
@@ -131,6 +137,7 @@ theorem rdaRemovedSetsAux_of_not_nonempty [Finite V] (α : V → ℕ) {U : Set V
   simp only [hU, ↓reduceDIte]
 
 /-- The list of permanently removed vertex sets across all iterations of RDA on `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rdaRemovedSets (G : SimpleGraph V) [Finite V] (α : V → ℕ) : List (Set V) :=
   rdaRemovedSetsAux G α Set.univ
 
@@ -143,6 +150,7 @@ theorem edgeSet_ncard_eq_edgeFinset_card [Fintype V] [DecidableRel G.Adj] :
   rw [Set.ncard_eq_toFinset_card' G.edgeSet, SimpleGraph.edgeFinset]
 
 /-- Total induced-edge count summed over all RDA iterations. -/
+@[nolint defsWithUnderscore]
 noncomputable def rdaTraceEdgeWork (G : SimpleGraph V) [Finite V] (α : V → ℕ) : ℕ :=
   ((rdaTraceStates G α).map fun U ↦ (G.induce U).edgeSet.ncard).sum
 
@@ -151,6 +159,7 @@ lemma rdaTraceEdgeWork_def (G : SimpleGraph V) [Finite V] (α : V → ℕ) :
   rfl
 
 /-- Total removed-vertex-weighted induced-edge work summed over all RDA iterations. -/
+@[nolint defsWithUnderscore]
 noncomputable def rdaTraceRemovedEdgeWork (G : SimpleGraph V) [Finite V] (α : V → ℕ) : ℕ :=
   (((rdaTraceStates G α).zip (rdaRemovedSets G α)).map
     fun p ↦ p.2.ncard * (G.induce p.1).edgeSet.ncard).sum
@@ -161,6 +170,7 @@ lemma rdaTraceRemovedEdgeWork_def (G : SimpleGraph V) [Finite V] (α : V → ℕ
         fun p ↦ p.2.ncard * (G.induce p.1).edgeSet.ncard).sum := by rfl
 
 /-- Total linear graph-scan work `|U| + |E(G_U)|` summed over all RDA iterations. -/
+@[nolint defsWithUnderscore]
 noncomputable def rdaTraceScanWork (G : SimpleGraph V) [Finite V] (α : V → ℕ) : ℕ :=
   ((rdaTraceStates G α).map fun U ↦ U.ncard + (G.induce U).edgeSet.ncard).sum
 
@@ -369,6 +379,38 @@ theorem rdaTraceScanWork_le_connected [Fintype V] (α : V → ℕ)
     _ ≤ Fintype.card V * (3 * G.edgeSet.ncard) := Nat.mul_le_mul_left _ h3
     _ = 3 * (Fintype.card V * G.edgeSet.ncard) := by ring
 
+/-- On any connected finite graph (including `K_1`), the normalized total linear scan work
+`rdaTraceScanWork G α` is at most `3 * (max 1 |V| * max 1 |E|)`. -/
+theorem rdaTraceScanWork_le_connected_max [Fintype V] (α : V → ℕ) (hconn : G.Connected) :
+    rdaTraceScanWork G α ≤ 3 * (max 1 (Fintype.card V) * max 1 G.edgeSet.ncard) := by
+  by_cases hcard : 2 ≤ Fintype.card V
+  · have h := rdaTraceScanWork_le_connected α hconn hcard
+    have hV : Fintype.card V ≤ max 1 (Fintype.card V) := le_max_right 1 _
+    have hE : G.edgeSet.ncard ≤ max 1 G.edgeSet.ncard := le_max_right 1 _
+    exact h.trans (Nat.mul_le_mul_left 3 (Nat.mul_le_mul hV hE))
+  · have hle1 : Fintype.card V ≤ 1 := by omega
+    have hscan := rdaTraceScanWork_le (G := G) α
+    have hedge : G.edgeSet.ncard = 0 := by
+      rw [Set.ncard_eq_zero (Set.toFinite G.edgeSet)]
+      ext e
+      simp only [Set.mem_empty_iff_false, iff_false]
+      intro he
+      induction e using Sym2.ind with
+      | _ u v =>
+        have huv : u ≠ v := G.ne_of_adj he
+        have : 2 ≤ Fintype.card V := Fintype.one_lt_card_iff.mpr ⟨u, v, huv⟩
+        omega
+    rw [hedge, add_zero] at hscan
+    have hV_le : Fintype.card V ≤ max 1 (Fintype.card V) := le_max_right 1 _
+    have hE_ge : 1 ≤ max 1 G.edgeSet.ncard := le_max_left 1 _
+    calc rdaTraceScanWork G α ≤ Fintype.card V * Fintype.card V := hscan
+      _ ≤ Fintype.card V * 1 := Nat.mul_le_mul_left _ hle1
+      _ = Fintype.card V := mul_one _
+      _ = Fintype.card V * 1 := (mul_one _).symm
+      _ ≤ max 1 (Fintype.card V) * max 1 G.edgeSet.ncard := Nat.mul_le_mul hV_le hE_ge
+      _ ≤ 3 * (max 1 (Fintype.card V) * max 1 G.edgeSet.ncard) :=
+        Nat.le_mul_of_pos_left _ (by decide)
+
 /-- In the single-atom prime worst case (`IsPrimeSubgraph G Set.univ`), the first RDA step hull is
 already all of `Set.univ`. -/
 theorem rdaStepHull_univ_eq_univ_of_isPrimeSubgraph_univ [Fintype V] {α : V → ℕ}
@@ -440,6 +482,19 @@ theorem prop_rda_complexity [Fintype V] (α : V → ℕ) :
         rdaTraceScanWork G α ≤ 3 * (Fintype.card V * G.edgeSet.ncard)) :=
   ⟨rdaTraceStates_length_le_card α, rdaStepHulls_length_le_card α, rdaTraceEdgeWork_le α,
     rdaTraceRemovedEdgeWork_le α, fun hconn hcard ↦ rdaTraceScanWork_le_connected α hconn hcard⟩
+
+/-- **Proposition 3.4 (unguarded normalized trace bounds)**: Same trace complexity bounds as
+`prop_rda_complexity`, with the connected scan-work bound normalized by `max 1 |V| * max 1 |E|`
+so it holds unconditionally for all connected graphs including `K_1` (no `2 ≤ |V|` guard). -/
+theorem prop_rda_complexity_trace_unguarded [Fintype V] (α : V → ℕ) :
+    (rdaTraceStates G α).length ≤ Fintype.card V ∧
+      (rdaStepHulls G α).length ≤ Fintype.card V ∧
+      rdaTraceEdgeWork G α ≤ Fintype.card V * G.edgeSet.ncard ∧
+      rdaTraceRemovedEdgeWork G α ≤ Fintype.card V * G.edgeSet.ncard ∧
+      (G.Connected →
+        rdaTraceScanWork G α ≤ 3 * (max 1 (Fintype.card V) * max 1 G.edgeSet.ncard)) :=
+  ⟨rdaTraceStates_length_le_card α, rdaStepHulls_length_le_card α, rdaTraceEdgeWork_le α,
+    rdaTraceRemovedEdgeWork_le α, fun hconn ↦ rdaTraceScanWork_le_connected_max α hconn⟩
 
 /-- **Proposition 3.4 (single-atom worst-case scenario)**: When `G` is prime
 (`IsPrimeSubgraph G Set.univ`), RDA executes in one iteration, removes all of `Set.univ`,

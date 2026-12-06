@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2607.10351"
+  description: "Lean 4 formalization of \"Matrix generators for the unit groups of $L_K(1,d)$\" (arXiv:2607.10351)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Matrix generators for the unit groups of $L_K(1,d)$"
+    authors:
+      - "Huynh Viet Khanh"
+      - "Vo Hoang Thanh"
+    id: "https://arxiv.org/abs/2607.10351"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2607.10351"
+    source_category: "arxiv"
+    arxiv: "2607.10351"
+    submitted_date: "2026-07-11"
+    updated_date: "2026-07-14"
+
+classification:
+  arxiv:
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.Algebra.KTheory.ara_brustenga_cortinas_exact_seq_k1_k2
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "In FinitePresentability.lean, all genuinely unconditional Section 8 results—including the finite-presentability equivalences among L_K(1, d)^*, L_K(1, d)^*/K^*, E_n(L_K(1, d)) across admissible ranks, and finite normal generation of K_2(n, L_K(1, d)) in St_n(L_K(1, d)); the sufficiency directions of Theorem 8.2 and Corollary 8.4; the universal central extension St_n(R)/[St_n(R), K_2(n, R)] -> E_n(R) and Schur-multiplier / H_2 identifications on K_2(n, R)/[St_n(R), K_2(n, R)]; Proposition 8.3; all of Corollary 8.4 part 2 (plus automatic centrality from injective stabilization); and Corollary 8.5 part 3 together with the forward direction of Corollary 8.5 part 2—are proved unconditionally. The remaining 11 Section 8 declarations asserting the unquotiented isomorphism K_2(n, L_K(1, d)) ≃* M(E_n(L_K(1, d))) or deducing finite generation of K_2(n, L_K(1, d)) from finite presentability in Theorem 8.2, Corollary 8.4 part 1, and Corollary 8.5 parts 1–2 take the explicit central-extension hypothesis `(hce : (AlgebraicKTheory.toElementary n (leavittAlgebra K d)).IsCentralExtension)` (or two-rank / existence variants), because the source paper cites van der Kallen (1977) / Weibel (2013, Prop. III.5.5.1), which establish central closedness of St_n(R) rather than centrality of K_2(n, R) for infinite-stable-rank noncommutative rings such as L_K(1, d)."
+
+review:
+  status: "agent-reviewed"

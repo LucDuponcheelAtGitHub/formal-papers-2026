@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wai-Keong Mok, Tobias Haug, Wen Wei Ho,
    John Preskill, "Nature is stingy: Universality of Scrooge ensembles in quantum many-body
-   systems", arXiv:2601.00266 (v1), https://arxiv.org/abs/2601.00266, DOI:
+   systems", arXiv:2601.00266 (v3), https://arxiv.org/abs/2601.00266, DOI:
    https://doi.org/10.1103/tb52-jxmx. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,8 +14,8 @@ module
 public import PaperLib.Analysis.Matrix.SchattenNorm
 public import PaperLib.InformationTheory.QuantumEntropy.Gibbs
 public import PaperLib.InformationTheory.UnitaryDesign.QuditPauli
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import TauCeti.Analysis.Matrix.Spectrum
 
 /-!
@@ -54,18 +54,18 @@ inverse temperature `β_c`, exponential suppression below `β_c`, and exact cons
 
 ## Source correspondence
 
-`main_v7.tex` (`arXiv:2601.00266v1`):
-- Section III.C.1 (lines 569–584, `\eqref{eq:ham_A_pauliexpansion}`, Eq. (20)):
+`main_v8.tex` (`arXiv:2601.00266v3`):
+- Section III.C.1 (lines 563–580, Eq. (21)):
   `qubitPauliHamiltonian_spectral_moments`, `gaussianSchattenNorm_eq`, `gaussianEffDim4_eq`,
   `le_criticalInvTemp_of_linear_variance`.
-- Appendix E.1 (lines 2288–2359): Eqs. (2292)–(2298) (`gaussianEffDim4`,
+- Appendix E.1 (lines 2333–2404): l.2337–2344 (`gaussianEffDim4`,
   `re_trace_gibbsDensity_pow`, `gibbsDensity_inv_zero`, `effDim4_gibbsDensity_inv_zero`);
-  Eqs. (2304)–(2320) (`gaussianSpectralDensity`, `integral_gaussianSpectralDensity`,
+  l.2348–2366 (`gaussianSpectralDensity`, `integral_gaussianSpectralDensity`,
   `spectralMean`, `spectralVariance`, `gaussianPartitionFn`,
-  `mul_integral_gaussianSpectralDensity_mul_exp`); Eqs. (2326)–(2328) (`gaussianGenPurity`,
+  `mul_integral_gaussianSpectralDensity_mul_exp`); l.2371–2373 (`gaussianGenPurity`,
   `gaussianPartitionFn_div_rpow`, `gaussianPartitionFn_div_pow`, `gaussianGenPurity_le_one_iff`);
-  Eqs. (2332)–(2340) (`isHermitian_pauliSum`, `spectralMean_pauliSum`, `spectralVariance_pauliSum`,
-  `spectralVariance_pauliSum_le_card`, `qubitPauliString`); Eqs. (2344)–(2358)
+  l.2377–2386 (`isHermitian_pauliSum`, `spectralMean_pauliSum`, `spectralVariance_pauliSum`,
+  `spectralVariance_pauliSum_le_card`, `qubitPauliString`); l.2389–2403
   (`gaussianSchattenNorm_two`, `gaussianSchattenNorm_four`, `gaussianSchattenNorm_four_div_two`,
   `criticalInvTemp`, `le_criticalInvTemp_of_sq_le`, `le_criticalInvTemp_of_linear_variance`,
   `sq_criticalInvTemp_mul_sq_le_self_consistency`, `gaussianSchattenNorm_four_div_two_lt_one`,
@@ -612,15 +612,9 @@ theorem effDim4_gibbsDensity_inv_zero_eq_gaussian [Nonempty d] (H : Matrix d d �
       gaussianEffDim4 (Fintype.card d) Δ 0 := by
   rw [effDim4_gibbsDensity_inv_zero, gaussianEffDim4_zero (Nat.cast_pos.mpr Fintype.card_pos)]
 
-/-- Intended-domain witness on two qubits (`D = 4`): `H = X₀ + Z₁` is Hermitian with spectral mean
-`0`, spectral variance `2`, valid Gibbs density matrix at every `β`, and `β = 0` effective
-dimension `4`. -/
-theorem exists_twoQubit_pauliHamiltonian_gibbs_witness :
-    ∃ H : Matrix (Fin 2 → Unit → ZMod 2) (Fin 2 → Unit → ZMod 2) ℂ,
-      H.IsHermitian ∧ spectralMean H = 0 ∧ spectralVariance H = 2 ∧
-      (∀ β : ℝ, (Matrix.gibbsDensity H β⁻¹).IsDensityMatrix) ∧
-      (Matrix.schattenNorm 2 (Matrix.gibbsDensity H (0 : ℝ)⁻¹) /
-        Matrix.schattenNorm 4 (Matrix.gibbsDensity H (0 : ℝ)⁻¹)) ^ (4 : ℕ) = 4 := by
+private lemma twoQubit_pauliHamiltonian_gibbs_aux :
+    ∃ H : Matrix (Fin 2 → ZMod 2) (Fin 2 → ZMod 2) ℂ,
+      H.IsHermitian ∧ spectralMean H = 0 ∧ spectralVariance H = 2 := by
   let ab : Fin 2 → (Fin 2 → ZMod 2) × (Fin 2 → ZMod 2) :=
     ![(![1, 0], ![0, 0]), (![0, 0], ![0, 1])]
   have hinj : Function.Injective ab := fun i j hij ↦ by
@@ -630,10 +624,38 @@ theorem exists_twoQubit_pauliHamiltonian_gibbs_witness :
     fin_cases m
     · exact fun h ↦ absurd (congrArg (fun p ↦ p.1 0) h) (by decide)
     · exact fun h ↦ absurd (congrArg (fun p ↦ p.2 1) h) (by decide)
-  obtain ⟨hHerm, hMean, hVar, -⟩ :=
+  obtain ⟨hHerm₀, hMean₀, hVar₀, -⟩ :=
     qubitPauliHamiltonian_spectral_moments hinj hne (c := fun _ ↦ 1) (fun _ ↦ by norm_num)
-  refine ⟨_, hHerm, hMean, by simpa using hVar,
-    fun β ↦ hHerm.isDensityMatrix_gibbsDensity β⁻¹, ?_⟩
+  set H₀ := ∑ m : Fin 2, ((1 : ℝ) : ℂ) • qubitPauliString (ab m).1 (ab m).2
+  let e : (Fin 2 → Unit → ZMod 2) ≃ (Fin 2 → ZMod 2) :=
+    Equiv.piCongrRight fun _ ↦ Equiv.funUnique Unit (ZMod 2)
+  let H : Matrix (Fin 2 → ZMod 2) (Fin 2 → ZMod 2) ℂ := H₀.reindex e e
+  have htrace (M : Matrix (Fin 2 → Unit → ZMod 2) (Fin 2 → Unit → ZMod 2) ℂ) :
+      (M.reindex e e).trace = M.trace := by
+    simp only [Matrix.trace, Matrix.diag_apply, Matrix.reindex_apply, Matrix.submatrix_apply]
+    exact Fintype.sum_equiv e.symm _ _ fun _ ↦ rfl
+  have hHerm : H.IsHermitian := by
+    rw [Matrix.IsHermitian, Matrix.conjTranspose_reindex, hHerm₀.eq]
+  have hMean : spectralMean H = 0 := by
+    rw [spectralMean_def, htrace]
+    simpa [spectralMean_def, Fintype.card_congr e] using hMean₀
+  have hmul : H * H = (H₀ * H₀).reindex e e := by simp [H]
+  have hVar : spectralVariance H = 2 := by
+    rw [spectralVariance_def, hmul, htrace, hMean]
+    simpa [spectralVariance_def, Fintype.card_congr e, hMean₀] using hVar₀
+  exact ⟨H, hHerm, hMean, hVar⟩
+
+/-- Intended-domain witness on two qubits (`D = 4`): `H = X₀ + Z₁` is Hermitian with spectral mean
+`0`, spectral variance `2`, valid Gibbs density matrix at every `β`, and `β = 0` effective
+dimension `4`. -/
+theorem exists_twoQubit_pauliHamiltonian_gibbs_witness :
+    ∃ H : Matrix (Fin 2 → ZMod 2) (Fin 2 → ZMod 2) ℂ,
+      H.IsHermitian ∧ spectralMean H = 0 ∧ spectralVariance H = 2 ∧
+      (∀ β : ℝ, (Matrix.gibbsDensity H β⁻¹).IsDensityMatrix) ∧
+      (Matrix.schattenNorm 2 (Matrix.gibbsDensity H (0 : ℝ)⁻¹) /
+        Matrix.schattenNorm 4 (Matrix.gibbsDensity H (0 : ℝ)⁻¹)) ^ (4 : ℕ) = 4 := by
+  obtain ⟨H, hHerm, hMean, hVar⟩ := twoQubit_pauliHamiltonian_gibbs_aux
+  refine ⟨H, hHerm, hMean, hVar, fun β ↦ hHerm.isDensityMatrix_gibbsDensity β⁻¹, ?_⟩
   rw [effDim4_gibbsDensity_inv_zero]; norm_num [Fintype.card_fun]
 
 end ExactGibbsWitness

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leyi Cui, Shrey Tiwari, Rohan Padhye,
-   "DateSAT: A Framework for Solving Date and Period Constraints", arXiv:2605.25180,
+   "DateSAT: A Framework for Solving Date and Period Constraints", arXiv:2605.25180v1,
    https://arxiv.org/abs/2605.25180. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Date and Period Semantics for DateSAT
 
 This module formalizes Section 3.1 of *DateSAT: A Framework for Solving Date and Period
-Constraints* (`arXiv:2605.25180`, `main.tex:349-455`):
+Constraints* (`arXiv:2605.25180v1`, `main.tex:349-455`):
 
 * Gregorian leap years, days-in-month `daysInMonth` (`\mathit{dim}`), raw date triples `RawDate`,
   and valid dates `Date` (Definition 1, `def:date`).
@@ -34,9 +34,9 @@ Constraints* (`arXiv:2605.25180`, `main.tex:349-455`):
   (Definition 4, `def:date-period-add`).
 * Exact order-preserving epoch bijection `dateOrderIsoEpoch : Date ≃o ℤ` relative to March 1, 2000
   (`|2000, 3, 1|`), using Euclidean division and modulo over the full proleptic Gregorian calendar.
-* Theorem 1 (`thm:normalization`: Normalization and Well-Formedness) and Properties 1–3
-  (Monotonicity, Non-commutativity, Non-associativity), plus equivalence with one-day-at-a-time
-  Naive day stepping.
+* Theorem 1 (`thm:normalization`: Normalization and Well-Formedness) and Properties 1–4
+  (Monotonicity, Non-commutativity, Non-associativity, and Non-invertibility), plus equivalence
+  with one-day-at-a-time Naive day stepping.
 -/
 
 public section
@@ -768,6 +768,7 @@ inductive Step : ArithExpr → ArithExpr → Prop where
 
 theorem step_date_false (r : RawDate) (e' : ArithExpr) : ¬ Step (.date r) e' := by
   intro h
+  cases r
   cases h
 
 theorem step_deterministic {e e₁ e₂ : ArithExpr} (h₁ : Step e e₁) (h₂ : Step e e₂) :
@@ -1158,22 +1159,20 @@ theorem addPeriod_mono {d₁ d₂ : Date} (h : d₁ ≤ d₂) (p : Period) :
 theorem addPeriod_eq_of_epoch (d d' : Date) (p : Period)
     (h : dateToEpoch (addMonthsDate d (12 * p.years + p.months)) + p.days = dateToEpoch d') :
     addPeriod d p = d' := by
-  unfold addPeriod addDaysDate
-  rw [h, epochToDate_dateToEpoch]
+  rw [show addPeriod d p =
+      epochToDate (dateToEpoch (addMonthsDate d (12 * p.years + p.months)) + p.days) from rfl,
+    h, epochToDate_dateToEpoch]
 
 /-- Remark at `main.tex:442`: monotonicity is not strict (witnessed by
 `|2020, 1, 30| < |2020, 1, 31|` and `⟨0, 1, 0⟩`). -/
 theorem addPeriod_not_strictMono :
     ¬ (∀ (d₁ d₂ : Date) (p : Period), d₁ < d₂ → addPeriod d₁ p < addPeriod d₂ p) := by
   intro h
-  let d₁ : Date := ⟨⟨2020, 1, 30⟩, by decide⟩
-  let d₂ : Date := ⟨⟨2020, 1, 31⟩, by decide⟩
-  let d₃ : Date := ⟨⟨2020, 2, 29⟩, by decide⟩
-  let p : Period := ⟨0, 1, 0⟩
-  have hlt : d₁ < d₂ := by decide
-  have h1 : addPeriod d₁ p = d₃ := addPeriod_eq_of_epoch d₁ d₃ p (by decide)
-  have h2 : addPeriod d₂ p = d₃ := addPeriod_eq_of_epoch d₂ d₃ p (by decide)
-  have hres := h d₁ d₂ p hlt
+  have h1 := addPeriod_eq_of_epoch ⟨⟨2020, 1, 30⟩, by decide⟩ ⟨⟨2020, 2, 29⟩, by decide⟩
+    ⟨0, 1, 0⟩ (by decide)
+  have h2 := addPeriod_eq_of_epoch ⟨⟨2020, 1, 31⟩, by decide⟩ ⟨⟨2020, 2, 29⟩, by decide⟩
+    ⟨0, 1, 0⟩ (by decide)
+  have hres := h ⟨⟨2020, 1, 30⟩, by decide⟩ ⟨⟨2020, 1, 31⟩, by decide⟩ ⟨0, 1, 0⟩ (by decide)
   rw [h1, h2] at hres
   exact lt_irrefl _ hres
 
@@ -1185,19 +1184,17 @@ theorem addPeriod_not_comm :
     ¬ (∀ (d : Date) (p₁ p₂ : Period),
       addPeriod (addPeriod d p₁) p₂ = addPeriod (addPeriod d p₂) p₁) := by
   intro h
-  let d : Date := ⟨⟨2020, 1, 30⟩, by decide⟩
-  let dFeb29 : Date := ⟨⟨2020, 2, 29⟩, by decide⟩
-  let dMar1 : Date := ⟨⟨2020, 3, 1⟩, by decide⟩
-  let dJan31 : Date := ⟨⟨2020, 1, 31⟩, by decide⟩
-  let p₁ : Period := ⟨0, 1, 0⟩
-  let p₂ : Period := ⟨0, 0, 1⟩
-  have h1 : addPeriod d p₁ = dFeb29 := addPeriod_eq_of_epoch d dFeb29 p₁ (by decide)
-  have h2 : addPeriod dFeb29 p₂ = dMar1 := addPeriod_eq_of_epoch dFeb29 dMar1 p₂ (by decide)
-  have h3 : addPeriod d p₂ = dJan31 := addPeriod_eq_of_epoch d dJan31 p₂ (by decide)
-  have h4 : addPeriod dJan31 p₁ = dFeb29 := addPeriod_eq_of_epoch dJan31 dFeb29 p₁ (by decide)
-  have hres := h d p₁ p₂
+  have h1 := addPeriod_eq_of_epoch ⟨⟨2020, 1, 30⟩, by decide⟩ ⟨⟨2020, 2, 29⟩, by decide⟩
+    ⟨0, 1, 0⟩ (by decide)
+  have h2 := addPeriod_eq_of_epoch ⟨⟨2020, 2, 29⟩, by decide⟩ ⟨⟨2020, 3, 1⟩, by decide⟩
+    ⟨0, 0, 1⟩ (by decide)
+  have h3 := addPeriod_eq_of_epoch ⟨⟨2020, 1, 30⟩, by decide⟩ ⟨⟨2020, 1, 31⟩, by decide⟩
+    ⟨0, 0, 1⟩ (by decide)
+  have h4 := addPeriod_eq_of_epoch ⟨⟨2020, 1, 31⟩, by decide⟩ ⟨⟨2020, 2, 29⟩, by decide⟩
+    ⟨0, 1, 0⟩ (by decide)
+  have hres := h ⟨⟨2020, 1, 30⟩, by decide⟩ ⟨0, 1, 0⟩ ⟨0, 0, 1⟩
   rw [h1, h2, h3, h4] at hres
-  exact (by decide : dMar1 ≠ dFeb29) hres
+  exact (by decide : (⟨⟨2020, 3, 1⟩, by decide⟩ : Date) ≠ ⟨⟨2020, 2, 29⟩, by decide⟩) hres
 
 /-- **Property 3 (Non-associativity)** (`main.tex:450-452`):
 It is not the case that for all dates `D ∈ 𝒟` and periods `P₁, P₂ ∈ 𝒫`,
@@ -1207,18 +1204,42 @@ theorem addPeriod_not_assoc :
     ¬ (∀ (d : Date) (p₁ p₂ : Period),
       addPeriod (addPeriod d p₁) p₂ = addPeriod d (p₁ + p₂)) := by
   intro h
-  let d : Date := ⟨⟨2020, 2, 29⟩, by decide⟩
-  let dFeb28 : Date := ⟨⟨2021, 2, 28⟩, by decide⟩
-  let dMar28 : Date := ⟨⟨2021, 3, 28⟩, by decide⟩
-  let dMar29 : Date := ⟨⟨2021, 3, 29⟩, by decide⟩
-  let p₁ : Period := ⟨1, 0, 0⟩
-  let p₂ : Period := ⟨0, 1, 0⟩
-  have h1 : addPeriod d p₁ = dFeb28 := addPeriod_eq_of_epoch d dFeb28 p₁ (by decide)
-  have h2 : addPeriod dFeb28 p₂ = dMar28 := addPeriod_eq_of_epoch dFeb28 dMar28 p₂ (by decide)
-  have h3 : addPeriod d (p₁ + p₂) = dMar29 := addPeriod_eq_of_epoch d dMar29 (p₁ + p₂) (by decide)
-  have hres := h d p₁ p₂
+  have h1 := addPeriod_eq_of_epoch ⟨⟨2020, 2, 29⟩, by decide⟩ ⟨⟨2021, 2, 28⟩, by decide⟩
+    ⟨1, 0, 0⟩ (by decide)
+  have h2 := addPeriod_eq_of_epoch ⟨⟨2021, 2, 28⟩, by decide⟩ ⟨⟨2021, 3, 28⟩, by decide⟩
+    ⟨0, 1, 0⟩ (by decide)
+  have h3 := addPeriod_eq_of_epoch ⟨⟨2020, 2, 29⟩, by decide⟩ ⟨⟨2021, 3, 29⟩, by decide⟩
+    (⟨1, 0, 0⟩ + ⟨0, 1, 0⟩) (by decide)
+  have hres := h ⟨⟨2020, 2, 29⟩, by decide⟩ ⟨1, 0, 0⟩ ⟨0, 1, 0⟩
   rw [h1, h2, h3] at hres
-  exact (by decide : dMar28 ≠ dMar29) hres
+  exact (by decide : (⟨⟨2021, 3, 28⟩, by decide⟩ : Date) ≠ ⟨⟨2021, 3, 29⟩, by decide⟩) hres
+
+/-- **Property 4 (Non-invertibility)** (PLDI 2026 / v2 revision):
+It is not the case that for all dates `D ∈ 𝒟` and periods `P ∈ 𝒫`, `(D +_𝒫 P) +_𝒫 (-P) = D`.
+Witnessed by `D = |2020, 1, 31|` and `P = ⟨0, 1, 0⟩`, where
+`(|2020, 1, 31| +_𝒫 ⟨0, 1, 0⟩) +_𝒫 ⟨0, -1, 0⟩ = |2020, 1, 29| ≠ |2020, 1, 31|`. -/
+theorem addPeriod_not_invertible :
+    ¬ (∀ (d : Date) (p : Period), addPeriod (addPeriod d p) (-p) = d) := by
+  intro h
+  have h1 := addPeriod_eq_of_epoch ⟨⟨2020, 1, 31⟩, by decide⟩ ⟨⟨2020, 2, 29⟩, by decide⟩
+    ⟨0, 1, 0⟩ (by decide)
+  have h2 := addPeriod_eq_of_epoch ⟨⟨2020, 2, 29⟩, by decide⟩ ⟨⟨2020, 1, 29⟩, by decide⟩
+    (-⟨0, 1, 0⟩) (by decide)
+  have hres := h ⟨⟨2020, 1, 31⟩, by decide⟩ ⟨0, 1, 0⟩
+  rw [h1, h2] at hres
+  exact (by decide : (⟨⟨2020, 1, 29⟩, by decide⟩ : Date) ≠ ⟨⟨2020, 1, 31⟩, by decide⟩) hres
+
+/-- Adding a fixed period `P` is not injective on dates (alternative form of non-invertibility):
+witnessed by `P = ⟨0, 1, 0⟩`, `D₁ = |2020, 1, 30|`, `D₂ = |2020, 1, 31|`. -/
+theorem addPeriod_not_injective :
+    ¬ (∀ (p : Period) (d₁ d₂ : Date), addPeriod d₁ p = addPeriod d₂ p → d₁ = d₂) := by
+  intro h
+  have h1 := addPeriod_eq_of_epoch ⟨⟨2020, 1, 30⟩, by decide⟩ ⟨⟨2020, 2, 29⟩, by decide⟩
+    ⟨0, 1, 0⟩ (by decide)
+  have h2 := addPeriod_eq_of_epoch ⟨⟨2020, 1, 31⟩, by decide⟩ ⟨⟨2020, 2, 29⟩, by decide⟩
+    ⟨0, 1, 0⟩ (by decide)
+  exact (by decide : (⟨⟨2020, 1, 30⟩, by decide⟩ : Date) ≠ ⟨⟨2020, 1, 31⟩, by decide⟩)
+    (h ⟨0, 1, 0⟩ _ _ (h1.trans h2.symm))
 
 /-! ## One-Day Stepping Equivalence for the Naive Encoding -/
 
@@ -1387,8 +1408,8 @@ theorem naiveAddDaysRaw_eq_addDaysDate (d : Date) (n : ℤ) :
 @[simp] theorem Date.day_eq (d : Date) : d.day = d.toRaw.day := rfl
 
 theorem validDate_iff (r : RawDate) :
-    ValidDate r ↔ 1 ≤ r.month ∧ r.month ≤ 12 ∧ 1 ≤ r.day ∧ r.day ≤ daysInMonth r.year r.month :=
-  Iff.rfl
+    ValidDate r ↔ 1 ≤ r.month ∧ r.month ≤ 12 ∧ 1 ≤ r.day ∧ r.day ≤ daysInMonth r.year r.month := by
+  cases r; exact Iff.rfl
 
 theorem isLeapYear_eq_decide (y : ℤ) :
     isLeapYear y = decide (y % 4 = 0 ∧ (y % 100 ≠ 0 ∨ y % 400 = 0)) := rfl
@@ -1396,12 +1417,9 @@ theorem isLeapYear_eq_decide (y : ℤ) :
 theorem daysInMonth_eq_ite (y m : ℤ) :
     daysInMonth y m =
       if m = 4 ∨ m = 6 ∨ m = 9 ∨ m = 11 then 30
-      else if m = 2 then if isLeapYear y then 29 else 28
-      else 31 := rfl
+      else if m = 2 then if isLeapYear y then 29 else 28 else 31 := rfl
 
-theorem dateToEpoch_eq_rawDateToEpoch (d : Date) :
-    dateToEpoch d = rawDateToEpoch d.toRaw := rfl
-
+theorem dateToEpoch_eq_rawDateToEpoch (d : Date) : dateToEpoch d = rawDateToEpoch d.toRaw := rfl
 theorem epochToDate_toRaw (z : ℤ) : (epochToDate z).toRaw = epochToRawDate z := rfl
 
 theorem rawDateToEpoch_formula (r : RawDate) :
@@ -1425,10 +1443,8 @@ theorem epochToRawDate_formula (z : ℤ) :
 
 @[simp] theorem addMonthsRaw_year (r : RawDate) (n : ℤ) :
     (addMonthsRaw r n).year = r.year + (r.month - 1 + n) / 12 := rfl
-
 @[simp] theorem addMonthsRaw_month (r : RawDate) (n : ℤ) :
     (addMonthsRaw r n).month = 1 + (r.month - 1 + n) % 12 := rfl
-
 @[simp] theorem addMonthsRaw_day (r : RawDate) (n : ℤ) :
     (addMonthsRaw r n).day =
       min r.day (daysInMonth (r.year + (r.month - 1 + n) / 12) (1 + (r.month - 1 + n) % 12)) := rfl
@@ -1438,57 +1454,43 @@ theorem addMonthsDate_toRaw (d : Date) (n : ℤ) :
 
 theorem addMonthsDate_zero (d : Date) : addMonthsDate d 0 = d := by
   apply Date.ext
-  have hv := d.valid
-  unfold ValidDate at hv
+  have hv := d.valid; unfold ValidDate at hv
   ext <;> dsimp only [addMonthsDate_toRaw, addMonthsRaw_year, addMonthsRaw_month, addMonthsRaw_day]
   · omega
   · omega
   · have h1 : d.toRaw.year + (d.toRaw.month - 1 + 0) / 12 = d.toRaw.year := by omega
     have h2 : 1 + (d.toRaw.month - 1 + 0) % 12 = d.toRaw.month := by omega
-    rw [h1, h2]
-    exact min_eq_left hv.2.2.2
+    rw [h1, h2]; exact min_eq_left hv.2.2.2
 
 theorem addDaysDate_eq_epochToDate (d : Date) (n : ℤ) :
     addDaysDate d n = epochToDate (dateToEpoch d + n) := rfl
-
 theorem addDaysDate_zero (d : Date) : addDaysDate d 0 = d := by
-  rw [addDaysDate_eq_epochToDate, add_zero, epochToDate_dateToEpoch]
-
+  rw [addDaysDate_eq_epochToDate d 0, add_zero, epochToDate_dateToEpoch d]
 theorem addPeriod_eq_addDaysDate (d : Date) (p : Period) :
     addPeriod d p = addDaysDate (addMonthsDate d (12 * p.years + p.months)) p.days := rfl
-
 theorem dateToEpoch_addPeriod (d : Date) (p : Period) :
     dateToEpoch (addPeriod d p) =
       dateToEpoch (addMonthsDate d (12 * p.years + p.months)) + p.days :=
-  dateToEpoch_epochToDate _
-
+  dateToEpoch_epochToDate (dateToEpoch (addMonthsDate d (12 * p.years + p.months)) + p.days)
 theorem addPeriod_days_zero (d : Date) {p : Period} (hd : p.days = 0) :
     addPeriod d p = addMonthsDate d (12 * p.years + p.months) := by
-  rw [addPeriod_eq_addDaysDate, hd, addDaysDate_zero]
-
+  rw [addPeriod_eq_addDaysDate d p, hd, addDaysDate_zero]
 theorem addPeriod_of_years_months_zero (d : Date) {p : Period} (hy : p.years = 0)
-    (hm : p.months = 0) :
-    addPeriod d p = addDaysDate d p.days := by
-  rw [addPeriod_eq_addDaysDate, hy, hm, mul_zero, add_zero, addMonthsDate_zero]
-
+    (hm : p.months = 0) : addPeriod d p = addDaysDate d p.days := by
+  rw [addPeriod_eq_addDaysDate d p, hy, hm, mul_zero, add_zero, addMonthsDate_zero d]
 theorem stepNextRaw_eq_ite (r : RawDate) :
     stepNextRaw r =
       if daysInMonth r.year r.month < r.day + 1 then
         if r.month = 12 then ⟨r.year + 1, 1, 1⟩ else ⟨r.year, r.month + 1, 1⟩
       else ⟨r.year, r.month, r.day + 1⟩ := rfl
-
 theorem stepPrevRaw_eq_ite (r : RawDate) :
     stepPrevRaw r =
       if 1 < r.day then ⟨r.year, r.month, r.day - 1⟩
       else if r.month = 1 then ⟨r.year - 1, 12, 31⟩
       else ⟨r.year, r.month - 1, daysInMonth r.year (r.month - 1)⟩ := rfl
-
 theorem naiveAddDaysRaw_nonneg {r : RawDate} {n : ℤ} (hn : 0 ≤ n) :
-    naiveAddDaysRaw r n = stepNextRaw^[n.toNat] r := by
-  unfold naiveAddDaysRaw; simp [hn]
-
+    naiveAddDaysRaw r n = stepNextRaw^[n.toNat] r := by unfold naiveAddDaysRaw; simp [hn]
 theorem naiveAddDaysRaw_neg {r : RawDate} {n : ℤ} (hn : ¬ 0 ≤ n) :
-    naiveAddDaysRaw r n = stepPrevRaw^[(-n).toNat] r := by
-  unfold naiveAddDaysRaw; simp [hn]
+    naiveAddDaysRaw r n = stepPrevRaw^[(-n).toNat] r := by unfold naiveAddDaysRaw; simp [hn]
 
 end Papers.arxiv_2605_25180

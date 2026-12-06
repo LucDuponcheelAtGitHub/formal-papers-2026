@@ -1,0 +1,263 @@
+✔ [7348/7384] Built Papers.arxiv_2610_12211.Model (10s)
+✔ [7350/7384] Built Papers.arxiv_2610_12211.Benchmark (5.6s)
+✔ [7352/7384] Built Papers.arxiv_2610_12211.SFRLCore (20s)
+✔ [7354/7384] Built Papers.arxiv_2610_12211.Converse (6.5s)
+✔ [7356/7384] Built Papers.arxiv_2610_12211.Duality (9.3s)
+✔ [7358/7384] Built Papers.arxiv_2610_12211.FixedSources (10s)
+✔ [7360/7384] Built Papers.arxiv_2610_12211.Calls (10s)
+✔ [7362/7384] Built Papers.arxiv_2610_12211.Frontier (13s)
+ℹ [7364/7384] Built Papers.arxiv_2610_12211.NoisySep (15s)
+info: Papers/arxiv_2610_12211/NoisySep.lean:689:87: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✖ [7366/7384] Building Papers.arxiv_2610_12211.GraphEntropy (5.4s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_12211/GraphEntropy.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_12211/GraphEntropy.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_12211/GraphEntropy.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_12211/GraphEntropy.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_12211/GraphEntropy.setup.json --json
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:319:10: Invalid field `stableSetPolytope`: The environment does not contain `SimpleGraph.stableSetPolytope`, so it is not possible to project the field `stableSetPolytope` from an expression
+  G
+of type `SimpleGraph Θ`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:332:6: Unknown constant `SimpleGraph.stableSetPolytope_def`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:321:87: unsolved goals
+Θ : Type u_1
+inst✝¹ : Fintype Θ
+inst✝ : DecidableEq Θ
+G : SimpleGraph Θ
+a : Θ → ℝ
+himg : (fun I ↦ I.indicator 1) '' {I | G.IsIndepSet I} = Set.range fun I θ ↦ if θ ∈ ↑I then 1 else 0
+⊢ a ∈ sorry ↔ ∃ μ, ∀ (θ : Θ), a θ = ∑ I, (μ I).toReal * if θ ∈ ↑I then 1 else 0
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:356:16: Invalid field `stableSetPolytope`: The environment does not contain `SimpleGraph.stableSetPolytope`, so it is not possible to project the field `stableSetPolytope` from an expression
+  G
+of type `SimpleGraph Θ`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:357:5: Invalid field `stableSetPolytope_subset_fractionalStableSetPolytope`: The environment does not contain `SimpleGraph.stableSetPolytope_subset_fractionalStableSetPolytope`, so it is not possible to project the field `stableSetPolytope_subset_fractionalStableSetPolytope` from an expression
+  G
+of type `SimpleGraph Θ`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:360:16: Invalid field `stableSetPolytope`: The environment does not contain `SimpleGraph.stableSetPolytope`, so it is not possible to project the field `stableSetPolytope` from an expression
+  G
+of type `SimpleGraph Θ`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:361:2: Unknown constant `SimpleGraph.le_one_of_mem_fractionalStableSetPolytope`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:365:16: Invalid field `stableSetPolytope`: The environment does not contain `SimpleGraph.stableSetPolytope`, so it is not possible to project the field `stableSetPolytope` from an expression
+  G
+of type `SimpleGraph Θ`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:367:18: Invalid field `stableSetPolytope_subset_fractionalStableSetPolytope`: The environment does not contain `SimpleGraph.stableSetPolytope_subset_fractionalStableSetPolytope`, so it is not possible to project the field `stableSetPolytope_subset_fractionalStableSetPolytope` from an expression
+  G
+of type `SimpleGraph Θ`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:365:82: unsolved goals
+Θ : Type u_1
+G : SimpleGraph Θ
+a : Θ → ℝ
+ha : a ∈ sorry
+u v : Θ
+huv : G.Adj u v
+⊢ a u + a v ≤ 1
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:374:24: Invalid field `stableSetPolytope`: The environment does not contain `SimpleGraph.stableSetPolytope`, so it is not possible to project the field `stableSetPolytope` from an expression
+  G
+of type `SimpleGraph Θ`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:374:65: Function expected at
+  a
+but this term has type
+  ?m.54 x
+
+Note: Expected a function because this term is being applied to the argument
+  θ
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:375:49: Function expected at
+  a
+but this term has type
+  ?m.54 x
+
+Note: Expected a function because this term is being applied to the argument
+  θ
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:379:28: Invalid field `stableSetPolytope`: The environment does not contain `SimpleGraph.stableSetPolytope`, so it is not possible to project the field `stableSetPolytope` from an expression
+  G
+of type `SimpleGraph Θ`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:379:69: Function expected at
+  a
+but this term has type
+  ?m.56 x
+
+Note: Expected a function because this term is being applied to the argument
+  θ
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:380:53: Function expected at
+  a
+but this term has type
+  ?m.56 x
+
+Note: Expected a function because this term is being applied to the argument
+  θ
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:383:27: Invalid field `stableSetPolytope`: The environment does not contain `SimpleGraph.stableSetPolytope`, so it is not possible to project the field `stableSetPolytope` from an expression
+  G
+of type `SimpleGraph Θ`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:383:68: Function expected at
+  a
+but this term has type
+  ?m.68 x✝ x
+
+Note: Expected a function because this term is being applied to the argument
+  θ
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:384:51: Function expected at
+  a
+but this term has type
+  ?m.68 x✝ x
+
+Note: Expected a function because this term is being applied to the argument
+  θ
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:389:26: Unknown identifier `stableSetPolytope_le_one`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:395:30: Invalid field `stableSetPolytope`: The environment does not contain `SimpleGraph.stableSetPolytope`, so it is not possible to project the field `stableSetPolytope` from an expression
+  G
+of type `SimpleGraph Θ`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:395:71: Function expected at
+  a
+but this term has type
+  ?m.54 x
+
+Note: Expected a function because this term is being applied to the argument
+  θ
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:396:51: Function expected at
+  a
+but this term has type
+  ?m.54 x
+
+Note: Expected a function because this term is being applied to the argument
+  θ
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:397:6: Unknown identifier `kornerEntropy_set_nonneg`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:401:47: Invalid field `stableSetPolytope`: The environment does not contain `SimpleGraph.stableSetPolytope`, so it is not possible to project the field `stableSetPolytope` from an expression
+  G
+of type `SimpleGraph Θ`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:404:10: Unknown identifier `mem_stableSetPolytope_iff`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:405:2: No goals to be solved
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:431:6: Unknown identifier `kornerEntropy_def`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:430:29: unsolved goals
+Θ : Type u_1
+inst✝ : Fintype Θ
+G : SimpleGraph Θ
+q : PMF Θ
+⊢ 0 ≤ kornerEntropy G q
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:435:28: Invalid field `stableSetPolytope`: The environment does not contain `SimpleGraph.stableSetPolytope`, so it is not possible to project the field `stableSetPolytope` from an expression
+  G
+of type `SimpleGraph Θ`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:437:12: Unknown identifier `kornerEntropy_set_bddBelow`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:437:44: Invalid `⟨...⟩` notation: The expected type `?m.40.1 ?m.41` is not an inductive type
+
+Note: This notation can only be used when the expected type is an inductive type with a single constructor
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:443:10: Unknown identifier `kornerEntropy_le_of_mem`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:445:2: No goals to be solved
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:462:24: Invalid field `stableSetPolytope`: The environment does not contain `SimpleGraph.stableSetPolytope`, so it is not possible to project the field `stableSetPolytope` from an expression
+  G₂
+of type `SimpleGraph Θ₂`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:464:24: Invalid field `stableSetPolytope`: The environment does not contain `SimpleGraph.stableSetPolytope`, so it is not possible to project the field `stableSetPolytope` from an expression
+  G₁
+of type `SimpleGraph Θ₁`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:462:74: Function expected at
+  b
+but this term has type
+  ?m.280 x
+
+Note: Expected a function because this term is being applied to the argument
+  θ₂
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:463:64: Function expected at
+  b
+but this term has type
+  ?m.280 x
+
+Note: Expected a function because this term is being applied to the argument
+  θ₂
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:464:66: Function expected at
+  a
+but this term has type
+  ?m.339 x
+
+Note: Expected a function because this term is being applied to the argument
+  θ₁
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:465:56: Function expected at
+  a
+but this term has type
+  ?m.339 x
+
+Note: Expected a function because this term is being applied to the argument
+  θ₁
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:449:55: unsolved goals
+Θ₁ : Type u_1
+Θ₂ : Type u_2
+inst✝¹ : Fintype Θ₁
+inst✝ : Fintype Θ₂
+G₁ : SimpleGraph Θ₁
+G₂ : SimpleGraph Θ₂
+e : G₁ ≃g G₂
+q : PMF Θ₁
+mapInd : GraphIndSet G₁ → GraphIndSet G₂ := fun I ↦ ⟨map e.toEmbedding ↑I, ⋯⟩
+invInd : GraphIndSet G₂ → GraphIndSet G₁ := fun J ↦ ⟨map e.symm.toEmbedding ↑J, ⋯⟩
+⊢ kornerEntropy G₂ (PMF.map (⇑e) q) = kornerEntropy G₁ q
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:571:25: Invalid field `stableSetPolytope`: The environment does not contain `SimpleGraph.stableSetPolytope`, so it is not possible to project the field `stableSetPolytope` from an expression
+  G
+of type `SimpleGraph Θ`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:575:6: Unknown identifier `mem_stableSetPolytope_iff`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:571:66: unsolved goals
+Θ : Type u_1
+inst✝¹ : Fintype Θ
+inst✝ : DecidableEq Θ
+G : SimpleGraph Θ
+a : Θ → ℝ
+x✝ : ∀ (θ : Θ), 0 < a θ
+⊢ (∃ μ, a = covVec (graphIndAcc G) 0 μ) ↔ a ∈ sorry
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:614:15: Unknown identifier `kornerEntropy_def`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:612:52: unsolved goals
+Θ : Type u_1
+inst✝¹ : Fintype Θ
+inst✝ : DecidableEq Θ
+G : SimpleGraph Θ
+q : PMF Θ
+hq : ∀ (θ : Θ), q θ ≠ 0
+hpoly :
+  sInf {x | ∃ a ∈ covPolytopePos (graphIndAcc G) 0, x = ∑ θ, (q θ).toReal * Real.logb 2 (1 / a θ)} =
+    Rn (graphIndAcc G) 0 q 1
+⊢ sInf {x | ∃ a ∈ covPolytopePos (graphIndAcc G) 0, x = ∑ θ, (q θ).toReal * Real.logb 2 (1 / a θ)} = kornerEntropy G q
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:625:11: typeclass instance problem is stuck
+  ConditionallyCompleteLattice ?m.22
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `ConditionallyCompleteLattice` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:724:25: Invalid field `stableSetPolytope`: The environment does not contain `SimpleGraph.stableSetPolytope`, so it is not possible to project the field `stableSetPolytope` from an expression
+  G
+of type `SimpleGraph Θ`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:805:23: Invalid field `stableSetPolytope`: The environment does not contain `SimpleGraph.stableSetPolytope`, so it is not possible to project the field `stableSetPolytope` from an expression
+  G
+of type `SimpleGraph Θ`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:805:64: Function expected at
+  a
+but this term has type
+  ?m.54 x
+
+Note: Expected a function because this term is being applied to the argument
+  θ
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:806:53: Function expected at
+  a
+but this term has type
+  ?m.54 x
+
+Note: Expected a function because this term is being applied to the argument
+  θ
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:812:23: Invalid field `stableSetPolytope`: The environment does not contain `SimpleGraph.stableSetPolytope`, so it is not possible to project the field `stableSetPolytope` from an expression
+  G
+of type `SimpleGraph Θ`
+error: Papers/arxiv_2610_12211/GraphEntropy.lean:807:29: unsolved goals
+Θ : Type u_1
+inst✝ : Fintype Θ
+G : SimpleGraph Θ
+q : PMF Θ
+W : DiscreteChannel Θ (ListCand (GraphIndSet G) 0)
+hW_cov : 1 ≤ listCov (graphIndAcc G) q W
+hW_I : channelMutualInfo q W = Rn (graphIndAcc G) 0 q 1
+μ : PMF (ListCand (GraphIndSet G) 0) := channelOutputPMF q W
+a : Θ → ℝ := covVec (graphIndAcc G) 0 μ
+⊢ IsLeast {x | ∃ a ∈ sorry, (∀ θ ∈ q.support, 0 < sorry) ∧ x = ∑ θ, (q θ).toReal * Real.logb 2 (1 / sorry)}
+    (kornerEntropy G q)
+✔ [7374/7384] Built Papers.arxiv_2610_12211.CallsEveryS (8.3s)
+✔ [7376/7384] Built Papers.arxiv_2610_12211.LinearRank (11s)
+✔ [7378/7384] Built Papers.arxiv_2610_12211.NoisyExamples (13s)
+✔ [7380/7384] Built Papers.arxiv_2610_12211.LinearQSP (13s)
+✔ [7382/7384] Built Papers.arxiv_2610_12211.LinearCoding (12s)
+Some required targets logged failures:
+- Papers.arxiv_2610_12211.GraphEntropy
+error: build failed

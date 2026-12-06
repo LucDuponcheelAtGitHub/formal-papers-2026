@@ -52,7 +52,7 @@ probabilistic sign-rule framework in Lean with standard axioms.
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory ProbabilityTheory Set
 open scoped ContDiff ENNReal NNReal Topology
@@ -63,6 +63,7 @@ section PowerSeriesWeights
 
 /-- Weight function $w_{x, \theta}(n) = c_n(\theta)\, x^n$ of a parameter-dependent power series
 on $\mathbb{N}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def powerSeriesWeight (c : ℝ → ℕ → ℝ) (x θ : ℝ) (n : ℕ) : ℝ :=
   c θ n * x ^ n
 
@@ -78,6 +79,7 @@ theorem powerSeriesWeight_apply (c : ℝ → ℕ → ℝ) (x θ : ℝ) (n : ℕ)
   rfl
 
 /-- Positive power series $\Phi(x, \theta) = \sum_{n \ge 0} c_n(\theta)\, x^n$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def powerSeriesSum (c : ℝ → ℕ → ℝ) (x θ : ℝ) : ℝ :=
   ∑' n : ℕ, c θ n * x ^ n
 
@@ -474,7 +476,7 @@ theorem powerSeries_quotient_sign_rule {c : ℝ → ℕ → ℝ} {X : Set ℝ} (
   rw [monotonicitySign_lambdaKernel_powerSeries hc₁ hx_pos, one_mul, hwr_eq] at hres
   simpa only [powerSeriesSum_eq_weightIntegral] using hres
 
-/-- Corollary 2.21 (`\label{cor:argument-mixed}`, $\partial_\theta \partial_x$ order): for a
+/-- Corollary 2.21 ($\partial_\theta \partial_x$ order): for a
 positive power series $\Phi(x, \theta) = \sum_{n \ge 0} c_n(\theta)\, x^n$ with $\theta$-kernel
 $L_\theta(n) = \partial_\theta \log c_n(\theta)$ of monotonicity sign $\varepsilon_L$,
 $\varepsilon_L\,\partial_\theta \partial_x \log \Phi(x, \theta) \ge 0$. -/

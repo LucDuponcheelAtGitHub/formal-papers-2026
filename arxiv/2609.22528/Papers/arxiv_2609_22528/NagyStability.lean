@@ -17,12 +17,12 @@ import PaperLib.Analysis.GeneralizedFrame.Perturbation
 /-!
 # Nagy-Type Stability of Hilbert–Schmidt Frames
 
-Formalizes Section 3 (`\label{seci}`) of Jyoti, Ruchi, and Lalit Kumar Vashisht,
-*Nagy and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames* (`arXiv:2609.22528`).
+Formalizes Section 3 of Jyoti, Ruchi, and Lalit Kumar Vashisht,
+*Nagy and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames* (`arXiv:2609.22528v2`).
 
 ## Main declarations
 
-- Frame-operator Nagy-type stability (`\label{gp2}`, `\label{gi}`):
+- Frame-operator Nagy-type stability (Theorem 3.1, Eq. (3.1)):
   `IsHSFrameWithBounds.of_nagy_frame_perturbation`,
   `IsHSFrame.of_nagy_frame_perturbation`, `hsFrame_of_nagy_frame_perturbation`.
 - Optimal $\epsilon$-parameterization and asymptotic frame bounds:
@@ -32,7 +32,7 @@ Formalizes Section 3 (`\label{seci}`) of Jyoti, Ruchi, and Lalit Kumar Vashisht,
   `max_lam_nu_nagyOptimalEps_eq`, `nagyOptimalParam_sq_le_max`,
   `nagyOptimalParam_lt_one_iff`, `IsHSFrameWithBounds.of_nagy_frame_perturbation_optimal`,
   `tendsto_nagy_optimal_lower_bound`, `tendsto_nagy_optimal_upper_bound`.
-- Pre-frame-operator Nagy-type stability (`\label{th2}`, `\label{enew}`):
+- Pre-frame-operator Nagy-type stability (Theorem 3.4, Eq. (3.3)):
   `IsHSFrameWithBounds.of_nagy_preframe_perturbation`,
   `IsHSFrame.of_nagy_preframe_perturbation`, `hsFrame_of_nagy_preframe_perturbation`,
   `IsHSFrameWithBounds.of_nagy_preframe_perturbation_optimal`,
@@ -40,9 +40,9 @@ Formalizes Section 3 (`\label{seci}`) of Jyoti, Ruchi, and Lalit Kumar Vashisht,
 
 ## Source correspondence
 
-From `LalitKV.tex` (`arXiv:2609.22528`):
+From `LalitKV.tex` (`arXiv:2609.22528v2`):
 
-- Theorem 3.1 (`\label{gp2}`, `\label{gi}`, lines 218–228): Nagy-type stability under mixed
+- Theorem 3.1 (Eq. (3.1), lines 218–228): Nagy-type stability under mixed
   quadratic perturbations of finite frame-operator sums
   (`IsHSFrameWithBounds.of_nagy_frame_perturbation`, `hsFrame_of_nagy_frame_perturbation`).
 - Remark 3.2 (lines 276–290): optimal parameter $\epsilon$ (`nagyOptimalEps`), unified
@@ -50,7 +50,7 @@ From `LalitKV.tex` (`arXiv:2609.22528`):
   `nagyOptimalParam_sq_le_max`), simplified frame bounds
   (`IsHSFrameWithBounds.of_nagy_frame_perturbation_optimal`), and convergence as $c \to 0$
   (`tendsto_nagy_optimal_lower_bound`, `tendsto_nagy_optimal_upper_bound`).
-- Theorem 3.4 (`\label{th2}`, `\label{enew}`, lines 349–359): Nagy-type stability under mixed
+- Theorem 3.4 (Eq. (3.3), lines 349–359): Nagy-type stability under mixed
   quadratic perturbations of finite pre-frame-operator sums
   (`IsHSFrameWithBounds.of_nagy_preframe_perturbation`, `hsFrame_of_nagy_preframe_perturbation`).
 -/
@@ -183,7 +183,8 @@ section OptimalNagyParameters
 
 /-- The optimal balancing parameter
 `ε = ((ν - λ) + √((ν - λ)^2 + μ^2)) / (2 * μ)` equalizing `λ + μ * ε` and `ν + μ / (4 * ε)`. -/
-@[expose] noncomputable def nagyOptimalEps (lam mu nu : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def nagyOptimalEps (lam mu nu : ℝ) : ℝ :=
   ((nu - lam) + Real.sqrt ((nu - lam) ^ 2 + mu ^ 2)) / (2 * mu)
 
 /-- Definitional formula for `nagyOptimalEps`. -/
@@ -193,7 +194,8 @@ theorem nagyOptimalEps_def (lam mu nu : ℝ) :
 
 /-- The unified Nagy contraction parameter
 `c = √((λ + ν + √((ν - λ)^2 + μ^2)) / 2)`. -/
-@[expose] noncomputable def nagyOptimalParam (lam mu nu : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def nagyOptimalParam (lam mu nu : ℝ) : ℝ :=
   Real.sqrt ((lam + nu + Real.sqrt ((nu - lam) ^ 2 + mu ^ 2)) / 2)
 
 /-- Definitional formula for `nagyOptimalParam`. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeff Murugan, Hendrik J. R. van Zyl, "A
-   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v1),
+   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v2),
    https://arxiv.org/abs/2602.02106. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,6 +36,7 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -45,13 +46,16 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 /-!
 # Short-Time Source Splitting, Lattice Weyl Symbol, and Keldysh Action
 
-Formalization of Section 4 (`main.tex:332-425`) and Appendix B.1 (`main.tex:1190-1211`) of Murugan
-and van Zyl (`arXiv:2602.02106v1`), proved under standard Lean axioms:
-* **Short-Time Source Splitting**: `exp_sub_source_splitting`, `exp_sub_source_splitting_right`,
-  and `exp_sub_krylovPosMatrix_splitting_entry`.
+Formalization of Section 4.1 (`main.tex:317-423`) and Appendix B.1 (`main.tex:1188-1225`) of
+Murugan and van Zyl (`arXiv:2602.02106v2`), proved under standard Lean axioms:
+* **Short-Time Source Splitting & Lie--Trotter Convergence**: `exp_sub_source_splitting`,
+  `exp_sub_source_splitting_right`, `exp_sub_krylovPosMatrix_splitting_entry`, and
+  `tendsto_trotter_source_splitting`.
 * **Lattice Fourier Kernel & Weyl Symbol Gradient Expansion**: `fourier_int_eq_ite`,
   `latticeWeylSymbol`, `latticeWeylSymbol_eq_trig`,
   `tightBindingMatrix_eq_fourier_latticeWeylSymbol`, `tightBindingMatrix_eq_fourier_symmetricCos`,
+  `exp_tightBindingMatrix_sub_fourier_weyl_isBigO`,
+  `exp_tightBindingMatrix_sub_fourier_symmetricCos_isBigO`,
   `latticeWeylSymbolStep`, `latticeWeylSymbolStep_asymptotics`, and
   `latticeWeylSymbol_gradient_bound`.
 * **Path-Integral Keldysh Action & Saddle Equations**: `singleBranchAction`, `keldyshAction`,
@@ -259,7 +263,273 @@ theorem exp_sub_krylovPosMatrix_splitting_entry {d : ℕ} (H : Matrix (Fin d) (F
   rw [← hdiag]
   exact (Matrix.norm_apply_le_linfty_opNorm _ m k).trans hΔt
 
+private lemma pow_sub_pow_eq_sum {R : Type*} [Ring R] (x y : R) :
+    ∀ M : ℕ, x ^ M - y ^ M = ∑ k ∈ Finset.range M, x ^ k * (x - y) * y ^ (M - 1 - k)
+  | 0 => by simp
+  | M + 1 => by
+    have hrec := pow_sub_pow_eq_sum x y M
+    have hadd : x ^ (M + 1) - y ^ (M + 1) = (x ^ M - y ^ M) * y + x ^ M * (x - y) := by
+      rw [sub_mul, mul_sub, ← pow_succ, ← pow_succ]; abel
+    rw [hadd, hrec, Finset.sum_mul, Finset.sum_range_succ, Nat.add_sub_cancel, Nat.sub_self,
+      pow_zero, mul_one]
+    congr 1
+    refine Finset.sum_congr rfl fun k hk ↦ ?_
+    have hkM : k < M := Finset.mem_range.mp hk
+    calc x ^ k * (x - y) * y ^ (M - 1 - k) * y
+        = x ^ k * (x - y) * (y ^ (M - 1 - k) * y) := by rw [mul_assoc]
+      _ = x ^ k * (x - y) * y ^ (M - k) := by
+          rw [← pow_succ, show M - 1 - k + 1 = M - k by omega]
+
+private lemma norm_pow_le_linfty {d : ℕ} (hd : 0 < d) (x : Matrix (Fin d) (Fin d) ℂ) :
+    ∀ n : ℕ, ‖x ^ n‖ ≤ ‖x‖ ^ n
+  | 0 => by
+    have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+    rw [pow_zero, pow_zero, norm_one]
+  | n + 1 => norm_pow_le' x (Nat.succ_pos n)
+
+private lemma norm_exp_le_exp_norm_linfty {d : ℕ} (hd : 0 < d) (x : Matrix (Fin d) (Fin d) ℂ) :
+    ‖NormedSpace.exp x‖ ≤ Real.exp ‖x‖ := by
+  have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  rw [NormedSpace.exp_eq_tsum ℝ, Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum ℝ]
+  have hs_real : Summable (fun n : ℕ ↦ (n.factorial : ℝ)⁻¹ • ‖x‖ ^ n) := by
+    simpa only [smul_eq_mul, inv_mul_eq_div] using Real.summable_pow_div_factorial ‖x‖
+  have hs : Summable (fun n : ℕ ↦ ‖(n.factorial : ℝ)⁻¹ • x ^ n‖) := by
+    refine hs_real.of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun n ↦ ?_
+    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)),
+      smul_eq_mul]
+    exact mul_le_mul_of_nonneg_left (norm_pow_le_linfty hd x n) (inv_nonneg.mpr (Nat.cast_nonneg _))
+  refine (norm_tsum_le_tsum_norm hs).trans (Summable.tsum_le_tsum (fun n ↦ ?_) hs hs_real)
+  rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)),
+    smul_eq_mul]
+  exact mul_le_mul_of_nonneg_left (norm_pow_le_linfty hd x n) (inv_nonneg.mpr (Nat.cast_nonneg _))
+
+private lemma tendsto_trotter_source_splitting_entry {d : ℕ}
+    (H N : Matrix (Fin d) (Fin d) ℂ) (J t : ℝ) :
+    ∀ (ε : ℝ) (_ : 0 < ε), ∃ N₀ : ℕ, ∀ M : ℕ, N₀ ≤ M → ∀ m k : Fin d,
+      ‖((NormedSpace.exp ((-Complex.I * ((t / M : ℝ) : ℂ)) • H) *
+          NormedSpace.exp ((Complex.I * (((t / M) * J : ℝ) : ℂ)) • N)) ^ M -
+        NormedSpace.exp ((-Complex.I * (t : ℂ)) • (H - (J : ℂ) • N))) m k‖ < ε := by
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · intro ε _hε; exact ⟨0, fun _ _ m _ ↦ Fin.elim0 m⟩
+  have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  have hten : Filter.Tendsto (fun M : ℕ ↦
+      (NormedSpace.exp ((-Complex.I * ((t / M : ℝ) : ℂ)) • H) *
+        NormedSpace.exp ((Complex.I * (((t / M) * J : ℝ) : ℂ)) • N)) ^ M)
+      Filter.atTop (nhds (NormedSpace.exp ((-Complex.I * (t : ℂ)) • (H - (J : ℂ) • N)))) := by
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    obtain ⟨C, hC⟩ := Asymptotics.isBigO_iff.mp (exp_sub_source_splitting_right H N J)
+    obtain ⟨δ, hδ0, hδ⟩ := Metric.nhds_basis_ball.eventually_iff.mp hC
+    let C' : ℝ := max C 0
+    let R₁ : ℝ := ‖H‖ * |t|
+    let R₂ : ℝ := ‖(J : ℂ) • N‖ * |t|
+    let R₃ : ℝ := ‖H - (J : ℂ) • N‖ * |t|
+    let R : ℝ := max (R₁ + R₂) R₃
+    have hR0 : 0 ≤ R := le_trans (add_nonneg (mul_nonneg (norm_nonneg _) (abs_nonneg _))
+      (mul_nonneg (norm_nonneg _) (abs_nonneg _))) (le_max_left _ _)
+    have hlim_zero : Filter.Tendsto (fun M : ℕ ↦ t / (M : ℝ)) Filter.atTop (nhds 0) :=
+      tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
+    have hM_ev : ∀ᶠ M : ℕ in Filter.atTop, 1 ≤ M ∧ |t / (M : ℝ)| < δ :=
+      (Filter.eventually_ge_atTop 1).and
+        (by simpa only [Real.dist_eq, sub_zero, Real.norm_eq_abs] using
+          hlim_zero.eventually (Metric.ball_mem_nhds 0 hδ0))
+    have hbound : ∀ᶠ M : ℕ in Filter.atTop,
+        ‖(NormedSpace.exp ((-Complex.I * ((t / M : ℝ) : ℂ)) • H) *
+            NormedSpace.exp ((Complex.I * (((t / M) * J : ℝ) : ℂ)) • N)) ^ M -
+          NormedSpace.exp ((-Complex.I * (t : ℂ)) • (H - (J : ℂ) • N))‖ ≤
+          (Real.exp R * C' * t ^ 2) / (M : ℝ) := by
+      filter_upwards [hM_ev] with M ⟨hM1, hMδ⟩
+      have hMpos : (0 : ℝ) < M := by exact_mod_cast hM1
+      let Δt : ℝ := t / (M : ℝ)
+      let A : Matrix (Fin d) (Fin d) ℂ :=
+        NormedSpace.exp ((-Complex.I * (Δt : ℂ)) • H) *
+          NormedSpace.exp ((Complex.I * ((Δt * J : ℝ) : ℂ)) • N)
+      let B : Matrix (Fin d) (Fin d) ℂ :=
+        NormedSpace.exp ((-Complex.I * (Δt : ℂ)) • (H - (J : ℂ) • N))
+      have hBM : B ^ M = NormedSpace.exp ((-Complex.I * (t : ℂ)) • (H - (J : ℂ) • N)) := by
+        dsimp [B]
+        rw [← NormedSpace.exp_nsmul, ← smul_assoc, nsmul_eq_mul]
+        congr 2
+        have hMc : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+        dsimp [Δt]; push_cast; field_simp
+      have hA_norm : ‖A‖ ≤ Real.exp (R / M) := by
+        have h1n : ‖(-Complex.I * (Δt : ℂ)) • H‖ = R₁ / M := by
+          rw [norm_smul, norm_mul, norm_neg, Complex.norm_I, one_mul,
+            Complex.norm_real, Real.norm_eq_abs, abs_div, Nat.abs_cast]
+          dsimp [R₁, Δt]; ring
+        have h2n : ‖(Complex.I * ((Δt * J : ℝ) : ℂ)) • N‖ = R₂ / M := by
+          have hrew : (Complex.I * ((Δt * J : ℝ) : ℂ)) • N =
+              (Complex.I * (Δt : ℂ)) • ((J : ℂ) • N) := by
+            rw [smul_smul]; congr 1; push_cast; ring
+          rw [hrew, norm_smul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
+            Real.norm_eq_abs, abs_div, Nat.abs_cast]
+          dsimp [R₂, Δt]; ring
+        calc ‖A‖ ≤ ‖NormedSpace.exp ((-Complex.I * (Δt : ℂ)) • H)‖ *
+                ‖NormedSpace.exp ((Complex.I * ((Δt * J : ℝ) : ℂ)) • N)‖ := norm_mul_le _ _
+          _ ≤ Real.exp ‖(-Complex.I * (Δt : ℂ)) • H‖ *
+                Real.exp ‖(Complex.I * ((Δt * J : ℝ) : ℂ)) • N‖ :=
+              mul_le_mul (norm_exp_le_exp_norm_linfty hd _) (norm_exp_le_exp_norm_linfty hd _)
+                (norm_nonneg _) (Real.exp_pos _).le
+          _ = Real.exp ((R₁ + R₂) / M) := by rw [h1n, h2n, ← Real.exp_add, add_div]
+          _ ≤ Real.exp (R / M) := Real.exp_le_exp.mpr
+              (div_le_div_of_nonneg_right (le_max_left _ _) hMpos.le)
+      have hB_norm : ‖B‖ ≤ Real.exp (R / M) := by
+        have h3n : ‖(-Complex.I * (Δt : ℂ)) • (H - (J : ℂ) • N)‖ = R₃ / M := by
+          rw [norm_smul, norm_mul, norm_neg, Complex.norm_I, one_mul,
+            Complex.norm_real, Real.norm_eq_abs, abs_div, Nat.abs_cast]
+          dsimp [R₃, Δt]; ring
+        calc ‖B‖ ≤ Real.exp ‖(-Complex.I * (Δt : ℂ)) • (H - (J : ℂ) • N)‖ :=
+              norm_exp_le_exp_norm_linfty hd _
+          _ = Real.exp (R₃ / M) := by rw [h3n]
+          _ ≤ Real.exp (R / M) := Real.exp_le_exp.mpr
+              (div_le_div_of_nonneg_right (le_max_right _ _) hMpos.le)
+      have hAB_diff : ‖A - B‖ ≤ C' * Δt ^ 2 := by
+        have hball : Δt ∈ Metric.ball (0 : ℝ) δ := by
+          simpa [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] using hMδ
+        have hle := hδ hball
+        rw [Real.norm_eq_abs, abs_sq, norm_sub_rev] at hle
+        exact hle.trans (mul_le_mul_of_nonneg_right (le_max_left C 0) (sq_nonneg Δt))
+      have hsum_eq : A ^ M - B ^ M =
+          ∑ k ∈ Finset.range M, A ^ k * (A - B) * B ^ (M - 1 - k) := pow_sub_pow_eq_sum A B M
+      have hterm_le (k : ℕ) (hk : k ∈ Finset.range M) :
+          ‖A ^ k * (A - B) * B ^ (M - 1 - k)‖ ≤ Real.exp R * (C' * Δt ^ 2) := by
+        have hkM : k < M := Finset.mem_range.mp hk
+        have h1exp : ‖A ^ k‖ ≤ Real.exp (R / M) ^ k :=
+          (norm_pow_le_linfty hd A k).trans (pow_le_pow_left₀ (norm_nonneg A) hA_norm k)
+        have h2exp : ‖B ^ (M - 1 - k)‖ ≤ Real.exp (R / M) ^ (M - 1 - k) :=
+          (norm_pow_le_linfty hd B (M - 1 - k)).trans (pow_le_pow_left₀ (norm_nonneg B) hB_norm _)
+        have hpow_prod : Real.exp (R / M) ^ k * Real.exp (R / M) ^ (M - 1 - k) ≤ Real.exp R := by
+          have hkm : k + (M - 1 - k) ≤ M := by omega
+          calc Real.exp (R / M) ^ k * Real.exp (R / M) ^ (M - 1 - k)
+              = Real.exp (R / M) ^ (k + (M - 1 - k)) := by rw [← pow_add]
+            _ ≤ Real.exp (R / M) ^ M := pow_le_pow_right₀
+                (Real.one_le_exp (div_nonneg hR0 hMpos.le)) hkm
+            _ = Real.exp R := by
+                rw [← Real.exp_nat_mul]; congr 1; field_simp
+        calc ‖A ^ k * (A - B) * B ^ (M - 1 - k)‖
+            ≤ ‖A ^ k‖ * ‖A - B‖ * ‖B ^ (M - 1 - k)‖ :=
+              (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
+          _ = (‖A ^ k‖ * ‖B ^ (M - 1 - k)‖) * ‖A - B‖ := by ring
+          _ ≤ (Real.exp (R / M) ^ k * Real.exp (R / M) ^ (M - 1 - k)) * (C' * Δt ^ 2) :=
+              mul_le_mul (mul_le_mul h1exp h2exp (norm_nonneg _) (by positivity))
+                hAB_diff (norm_nonneg _) (by positivity)
+          _ ≤ Real.exp R * (C' * Δt ^ 2) :=
+              mul_le_mul_of_nonneg_right hpow_prod (mul_nonneg (le_max_right C 0) (sq_nonneg Δt))
+      change ‖A ^ M - NormedSpace.exp ((-Complex.I * (t : ℂ)) • (H - (J : ℂ) • N))‖ ≤ _
+      rw [← hBM, hsum_eq]
+      calc ‖∑ k ∈ Finset.range M, A ^ k * (A - B) * B ^ (M - 1 - k)‖
+          ≤ ∑ k ∈ Finset.range M, ‖A ^ k * (A - B) * B ^ (M - 1 - k)‖ := norm_sum_le _ _
+        _ ≤ ∑ _k ∈ Finset.range M, Real.exp R * (C' * Δt ^ 2) := Finset.sum_le_sum hterm_le
+        _ = (M : ℝ) * (Real.exp R * (C' * (t / (M : ℝ)) ^ 2)) := by
+            rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+        _ = (Real.exp R * C' * t ^ 2) / (M : ℝ) := by field_simp
+    refine squeeze_zero' (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _) hbound ?_
+    simpa using (tendsto_const_nhds (x := Real.exp R * C' * t ^ 2)).div_atTop
+      tendsto_natCast_atTop_atTop
+  intro ε hε
+  obtain ⟨N₀, hN₀⟩ := Metric.tendsto_atTop.mp hten ε hε
+  refine ⟨N₀, fun M hM m k ↦ ?_⟩
+  have hM' := hN₀ M hM
+  rw [dist_eq_norm] at hM'
+  exact (Matrix.norm_apply_le_linfty_opNorm _ m k).trans_lt hM'
+
+private lemma hasDerivAt_exp_c_smul_entry {d : ℕ} (H : Matrix (Fin d) (Fin d) ℂ)
+    (m k : Fin d) (s : ℝ) :
+    HasDerivAt (fun u : ℝ ↦ NormedSpace.exp ((-Complex.I * (u : ℂ)) • H) m k)
+      ((((-Complex.I) • H) * NormedSpace.exp ((-Complex.I * (s : ℂ)) • H) :
+        Matrix (Fin d) (Fin d) ℂ) m k) s := by
+  let e : Matrix (Fin d) (Fin d) ℂ →L[ℝ] ℂ :=
+    { toFun := fun A ↦ A m k
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl
+      cont := by
+        refine Metric.continuous_iff.mpr fun A ε hε ↦ ⟨ε, hε, fun B hB ↦ ?_⟩
+        rw [dist_eq_norm] at hB
+        rw [dist_eq_norm, ← Matrix.sub_apply]
+        exact (Matrix.norm_apply_le_linfty_opNorm (B - A) m k).trans_lt hB }
+  exact e.hasFDerivAt.comp_hasDerivAt s (hasDerivAt_exp_c_smul' (-Complex.I) H s)
+
+private lemma differentiableAt_exp_c_smul_mul_entry {d : ℕ} (H : Matrix (Fin d) (Fin d) ℂ)
+    (m k : Fin d) (s : ℝ) :
+    DifferentiableAt ℝ
+      (fun u : ℝ ↦ (((-Complex.I) • H) * NormedSpace.exp ((-Complex.I * (u : ℂ)) • H) :
+        Matrix (Fin d) (Fin d) ℂ) m k) s := by
+  let L : Matrix (Fin d) (Fin d) ℂ →L[ℝ] ℂ :=
+    { toFun := fun A ↦ (((-Complex.I) • H) * A : Matrix (Fin d) (Fin d) ℂ) m k
+      map_add' := fun A B ↦ by
+        change (((-Complex.I) • H) * (A + B)) m k =
+          (((-Complex.I) • H) * A) m k + (((-Complex.I) • H) * B) m k
+        rw [Matrix.mul_add, Matrix.add_apply]
+      map_smul' := fun r A ↦ by
+        change (((-Complex.I) • H) * (r • A)) m k = r • (((-Complex.I) • H) * A) m k
+        rw [Matrix.mul_smul, Matrix.smul_apply]
+      cont := by
+        let C : ℝ := ‖(-Complex.I) • H‖ + 1
+        refine Metric.continuous_iff.mpr fun A ε hε ↦ ⟨ε / C, div_pos hε (by positivity),
+          fun B hB ↦ ?_⟩
+        rw [dist_eq_norm] at hB
+        have h1 : dist (((((-Complex.I) • H) * B) : Matrix (Fin d) (Fin d) ℂ) m k)
+            (((((-Complex.I) • H) * A) : Matrix (Fin d) (Fin d) ℂ) m k) =
+            ‖(((-Complex.I) • H) * (B - A)) m k‖ := by
+          rw [dist_eq_norm, ← Matrix.sub_apply, ← Matrix.mul_sub]
+        rw [h1]
+        have h2 := (Matrix.norm_apply_le_linfty_opNorm ((-Complex.I) • H * (B - A)) m k).trans
+          (norm_mul_le ((-Complex.I) • H) (B - A))
+        have hC : ‖(-Complex.I) • H‖ < C := by dsimp [C]; linarith
+        calc ‖(((-Complex.I) • H) * (B - A)) m k‖
+            ≤ ‖(-Complex.I) • H‖ * ‖B - A‖ := h2
+          _ ≤ C * ‖B - A‖ := mul_le_mul_of_nonneg_right hC.le (norm_nonneg _)
+          _ < C * (ε / C) := mul_lt_mul_of_pos_left hB (by positivity)
+          _ = ε := mul_div_cancel₀ ε (by positivity) }
+  exact (L.hasFDerivAt.comp_hasDerivAt s (hasDerivAt_exp_c_smul' (-Complex.I) H s)).differentiableAt
+
+private lemma exp_of_top_eq {𝔸 : Type*} [Ring 𝔸]
+    {t₁ t₂ : TopologicalSpace 𝔸} (ht : t₁ = t₂)
+    {h₁ : @IsTopologicalRing 𝔸 t₁ _} {h₂ : @IsTopologicalRing 𝔸 t₂ _} (x : 𝔸) :
+    @NormedSpace.exp 𝔸 _ t₁ h₁ x = @NormedSpace.exp 𝔸 _ t₂ h₂ x := by
+  subst ht; rfl
+
 end ShortTimeSplitting
+
+private lemma hasDerivAt_exp_c_smul_entry_pi {d : ℕ} (H : Matrix (Fin d) (Fin d) ℂ)
+    (m k : Fin d) (s : ℝ) :
+    HasDerivAt (fun u : ℝ ↦ NormedSpace.exp ((-Complex.I * (u : ℂ)) • H) m k)
+      ((((-Complex.I) • H) * NormedSpace.exp ((-Complex.I * (s : ℂ)) • H) :
+        Matrix (Fin d) (Fin d) ℂ) m k) s := by
+  have hd := hasDerivAt_exp_c_smul_entry H m k s
+  simp_rw [exp_of_top_eq (Matrix.linftyOpTopologicalSpace_eq (Fin d) (Fin d) ℂ)] at hd
+  exact hd
+
+private lemma differentiableAt_exp_c_smul_mul_entry_pi {d : ℕ} (H : Matrix (Fin d) (Fin d) ℂ)
+    (m k : Fin d) (s : ℝ) :
+    DifferentiableAt ℝ
+      (fun u : ℝ ↦ (((-Complex.I) • H) * NormedSpace.exp ((-Complex.I * (u : ℂ)) • H) :
+        Matrix (Fin d) (Fin d) ℂ) m k) s := by
+  have hd := differentiableAt_exp_c_smul_mul_entry H m k s
+  simp_rw [exp_of_top_eq (Matrix.linftyOpTopologicalSpace_eq (Fin d) (Fin d) ℂ)] at hd
+  exact hd
+
+/-- $N$-slice Lie--Trotter product convergence for short-time source splitting (`main.tex:321-340`):
+for any finite-dimensional matrices `H, N : Matrix (Fin d) (Fin d) ℂ` and `J t : ℝ`,
+`(exp(-i (t / M) H) * exp(i (t / M) J N)) ^ M → exp(-i t (H - J N))` as `M → ∞`. -/
+theorem tendsto_trotter_source_splitting {d : ℕ} (H N : Matrix (Fin d) (Fin d) ℂ) (J t : ℝ) :
+    Filter.Tendsto (fun M : ℕ ↦
+      (NormedSpace.exp ((-Complex.I * ((t / M : ℝ) : ℂ)) • H) *
+        NormedSpace.exp ((Complex.I * (((t / M) * J : ℝ) : ℂ)) • N)) ^ M)
+      Filter.atTop (nhds (NormedSpace.exp ((-Complex.I * (t : ℂ)) • (H - (J : ℂ) • N)))) := by
+  change Filter.Tendsto (fun M : ℕ ↦ fun (m k : Fin d) ↦
+      ((NormedSpace.exp ((-Complex.I * ((t / M : ℝ) : ℂ)) • H) *
+        NormedSpace.exp ((Complex.I * (((t / M) * J : ℝ) : ℂ)) • N)) ^ M) m k)
+      Filter.atTop (nhds (fun (m k : Fin d) ↦
+        (NormedSpace.exp ((-Complex.I * (t : ℂ)) • (H - (J : ℂ) • N))) m k))
+  rw [tendsto_pi_nhds]; intro m
+  rw [tendsto_pi_nhds]; intro k
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨N₀, hN₀⟩ := tendsto_trotter_source_splitting_entry H N J t ε hε
+  refine ⟨N₀, fun M hM ↦ ?_⟩
+  have hM' := hN₀ M hM m k
+  simp_rw [exp_of_top_eq (Matrix.linftyOpTopologicalSpace_eq (Fin d) (Fin d) ℂ)] at hM'
+  simpa only [dist_eq_norm, Matrix.sub_apply] using hM'
 
 /-- Lattice Fourier orthogonality kernel (`main.tex:344-354`):
 `(2π)⁻¹ ∫_{-π}^π exp(i p (m - k)) dp = δ_{m, k}` for `m k : ℤ`. -/
@@ -301,6 +571,7 @@ theorem fourier_int_eq_ite (m k : ℤ) :
     simp only [F, Complex.ofReal_neg, hexp_eq, sub_self]
 
 /-- Lattice Weyl symbol `H_eff(n, p) = b(n + 1/2) e^{ip} + b(n - 1/2) e^{-ip}` (`main.tex:357`). -/
+@[nolint defsWithUnderscore]
 noncomputable def latticeWeylSymbol (b : ℝ → ℝ) (n p : ℝ) : ℂ :=
   (b (n + 1 / 2) : ℂ) * Complex.exp (Complex.I * (p : ℂ)) +
     (b (n - 1 / 2) : ℂ) * Complex.exp (-Complex.I * (p : ℂ))
@@ -454,8 +725,142 @@ theorem tightBindingMatrix_eq_fourier_symmetricCos {d : ℕ} (b : ℕ → ℝ) (
       dsimp [c]; rw [hmid, hB m]
     · simp [ha, hb]
 
+private lemma exp_tightBindingMatrix_sub_fourier_isBigO_aux {d : ℕ} (b : ℕ → ℝ) (H : ℝ → ℂ)
+    (hH : ContDiff ℝ 1 H) (m k : Fin d)
+    (hTB : tightBindingMatrix b m k = ∫ p in (-Real.pi)..Real.pi,
+      Complex.exp (Complex.I * (p : ℂ) * (((m : ℤ) - (k : ℤ)) : ℂ)) * H p /
+        (2 * Real.pi : ℂ)) :
+    (fun Δt : ℝ ↦
+      NormedSpace.exp ((-Complex.I * (Δt : ℂ)) • tightBindingMatrix b) m k -
+        ∫ p in (-Real.pi)..Real.pi,
+          Complex.exp (Complex.I * (p : ℂ) * (((m : ℤ) - (k : ℤ)) : ℂ) -
+            Complex.I * (Δt : ℂ) * H p) / (2 * Real.pi : ℂ)) =O[nhds (0 : ℝ)]
+      (fun Δt : ℝ ↦ Δt ^ 2) := by
+  let Φ : ℝ → ℝ → ℂ := fun s p ↦
+    Complex.exp (Complex.I * (p : ℂ) * (((m : ℤ) - (k : ℤ)) : ℂ) -
+      Complex.I * (s : ℂ) * H p) / (2 * Real.pi : ℂ)
+  let Ψ : ℝ → ℝ → ℂ := fun s p ↦ -Complex.I * H p * Φ s p
+  let g : ℝ → ℂ := fun s ↦
+    NormedSpace.exp ((-Complex.I * (s : ℂ)) • tightBindingMatrix b) m k -
+      ∫ p in (-Real.pi)..Real.pi, Φ s p
+  let g' : ℝ → ℂ := fun s ↦
+    ((((-Complex.I) • tightBindingMatrix b) *
+        NormedSpace.exp ((-Complex.I * (s : ℂ)) • tightBindingMatrix b) :
+          Matrix (Fin d) (Fin d) ℂ) m k) -
+      ∫ p in (-Real.pi)..Real.pi, Ψ s p
+  have hofR1 : ContDiff ℝ 1 (fun x : ℝ ↦ (x : ℂ)) := Complex.ofRealCLM.contDiff
+  have harg : ContDiff ℝ 1 (fun q : ℝ × ℝ ↦
+      Complex.I * (q.2 : ℂ) * (((m : ℤ) - (k : ℤ)) : ℂ) -
+        Complex.I * (q.1 : ℂ) * H q.2) :=
+    ((contDiff_const.mul (hofR1.comp contDiff_snd)).mul contDiff_const).sub
+      ((contDiff_const.mul (hofR1.comp contDiff_fst)).mul (hH.comp contDiff_snd))
+  have hΦ : ContDiff ℝ 1 (Function.uncurry Φ) :=
+    (Complex.contDiff_exp.comp harg).div_const (2 * Real.pi : ℂ)
+  have hΨ : ContDiff ℝ 1 (Function.uncurry Ψ) :=
+    ((contDiff_const.mul (hH.comp contDiff_snd)).mul hΦ)
+  have hg0 : g 0 = 0 := by
+    dsimp [g, Φ]
+    rw [mul_zero, zero_smul, NormedSpace.exp_zero, Matrix.one_apply]
+    simp only [mul_zero, zero_mul, sub_zero]
+    have hf := fourier_int_eq_ite (m : ℤ) (k : ℤ)
+    push_cast at hf ⊢
+    rw [hf]
+    split_ifs with h1 h2 h2 <;> simp_all; omega
+  have hΦ_deriv (s : ℝ) :
+      HasDerivAt (fun u : ℝ ↦ ∫ p in (-Real.pi)..Real.pi, Φ u p)
+        (∫ p in (-Real.pi)..Real.pi, Ψ s p) s := by
+    have hfderiv := (intervalIntegral.hasFDerivAt_integral_of_contDiffOn
+      (μ := MeasureTheory.volume) (f := Φ) (x₀ := s) (a := -Real.pi) (b := Real.pi)
+      Filter.univ_mem hΦ.contDiffOn).hasDerivAt
+    have hpt (p : ℝ) : HasDerivAt (fun u : ℝ ↦ Φ u p) (Ψ s p) s := by
+      have hofRu : HasDerivAt (fun u : ℝ ↦ (u : ℂ)) 1 s := Complex.ofRealCLM.hasFDerivAt.hasDerivAt
+      have harg_u : HasDerivAt (fun u : ℝ ↦
+          Complex.I * (p : ℂ) * (((m : ℤ) - (k : ℤ)) : ℂ) - Complex.I * (u : ℂ) * H p)
+          (-Complex.I * H p) s := by
+        refine ((hasDerivAt_const s _).sub
+          ((hofRu.const_mul Complex.I).mul_const (H p))).congr_deriv ?_
+        ring
+      refine (harg_u.cexp.div_const (2 * Real.pi : ℂ)).congr_deriv ?_
+      dsimp [Ψ, Φ]; ring
+    have hfd_pt (p : ℝ) : fderiv ℝ (fun u : ℝ ↦ Φ u p) s =
+        (ContinuousLinearMap.id ℝ ℝ).smulRight (Ψ s p) := (hpt p).hasFDerivAt.fderiv
+    have hΨ_cont : Continuous (fun p : ℝ ↦ Ψ s p) :=
+      hΨ.continuous.comp (continuous_const.prodMk continuous_id)
+    have hint : IntervalIntegrable (fun p : ℝ ↦ fderiv ℝ (fun u : ℝ ↦ Φ u p) s)
+        MeasureTheory.volume (-Real.pi) Real.pi := by
+      simp_rw [hfd_pt]
+      exact ((ContinuousLinearMap.smulRightL ℝ ℝ ℂ (ContinuousLinearMap.id ℝ ℝ)).continuous.comp
+        hΨ_cont).intervalIntegrable _ _
+    have heval : (∫ p in (-Real.pi)..Real.pi, fderiv ℝ (fun u : ℝ ↦ Φ u p) s) 1 =
+        ∫ p in (-Real.pi)..Real.pi, Ψ s p := by
+      change (ContinuousLinearMap.apply ℝ ℂ (1 : ℝ))
+          (∫ p in (-Real.pi)..Real.pi, fderiv ℝ (fun u : ℝ ↦ Φ u p) s) = _
+      rw [← ContinuousLinearMap.intervalIntegral_comp_comm _ hint]
+      refine intervalIntegral.integral_congr fun p _ ↦ ?_
+      simp [hfd_pt p]
+    rwa [heval] at hfderiv
+  have hg_deriv (s : ℝ) : HasDerivAt g (g' s) s :=
+    (hasDerivAt_exp_c_smul_entry_pi (tightBindingMatrix b) m k s).sub (hΦ_deriv s)
+  have hg'0 : g' 0 = 0 := by
+    dsimp [g', Ψ, Φ]
+    rw [mul_zero, zero_smul, NormedSpace.exp_zero, Matrix.mul_one,
+      Matrix.smul_apply, smul_eq_mul]
+    simp only [zero_mul, mul_zero, sub_zero]
+    rw [hTB, ← intervalIntegral.integral_const_mul (-Complex.I)]
+    refine sub_eq_zero.mpr (intervalIntegral.integral_congr fun p _ ↦ ?_)
+    ring
+  have hg'_diff : DifferentiableAt ℝ g' 0 := by
+    have h1 := differentiableAt_exp_c_smul_mul_entry_pi (tightBindingMatrix b) m k 0
+    have h2 : DifferentiableAt ℝ (fun u : ℝ ↦ ∫ p in (-Real.pi)..Real.pi, Ψ u p) 0 :=
+      (intervalIntegral.hasFDerivAt_integral_of_contDiffOn (μ := MeasureTheory.volume)
+        (f := Ψ) (x₀ := 0) (a := -Real.pi) (b := Real.pi) Filter.univ_mem
+        hΨ.contDiffOn).differentiableAt
+    exact h1.sub h2
+  exact isBigO_sq_of_hasDerivAt hg0 hg_deriv hg'0 hg'_diff
+
+/-- Short-time Weyl lattice phase-space kernel approximation (`main.tex:348-354`):
+`⟨m | e^{-i Δt H_TB} | k⟩ - (2π)⁻¹ ∫_{-π}^π exp(i p (m - k) - i Δt H_eff(m + 1/2, p)) dp
+= O(Δt²)`. -/
+theorem exp_tightBindingMatrix_sub_fourier_weyl_isBigO {d : ℕ} (b : ℕ → ℝ) (B : ℝ → ℝ)
+    (hB : ∀ n : ℕ, B n = b n) (m k : Fin d) :
+    (fun Δt : ℝ ↦
+      NormedSpace.exp ((-Complex.I * (Δt : ℂ)) • tightBindingMatrix b) m k -
+        ∫ p in (-Real.pi)..Real.pi,
+          Complex.exp (Complex.I * (p : ℂ) * (((m : ℤ) - (k : ℤ)) : ℂ) -
+            Complex.I * (Δt : ℂ) * latticeWeylSymbol B ((m : ℝ) + 1 / 2) p) /
+            (2 * Real.pi : ℂ)) =O[nhds (0 : ℝ)]
+      (fun Δt : ℝ ↦ Δt ^ 2) := by
+  have hofR1 : ContDiff ℝ 1 (fun x : ℝ ↦ (x : ℂ)) := Complex.ofRealCLM.contDiff
+  have hH : ContDiff ℝ 1 (fun p : ℝ ↦ latticeWeylSymbol B ((m : ℝ) + 1 / 2) p) := by
+    simp_rw [latticeWeylSymbol_apply]
+    exact (contDiff_const.mul (Complex.contDiff_exp.comp (contDiff_const.mul hofR1))).add
+      (contDiff_const.mul (Complex.contDiff_exp.comp (contDiff_const.mul hofR1)))
+  exact exp_tightBindingMatrix_sub_fourier_isBigO_aux b _ hH m k
+    (tightBindingMatrix_eq_fourier_latticeWeylSymbol b B hB m k)
+
+/-- Short-time symmetric cosine phase-space kernel approximation (`main.tex:348-354`, `367`):
+`⟨m | e^{-i Δt H_TB} | k⟩ - (2π)⁻¹ ∫_{-π}^π exp(i p (m - k) - i Δt · 2 B((m+k)/2 + 1/2) cos p) dp
+= O(Δt²)`. -/
+theorem exp_tightBindingMatrix_sub_fourier_symmetricCos_isBigO {d : ℕ} (b : ℕ → ℝ) (B : ℝ → ℝ)
+    (hB : ∀ n : ℕ, B n = b n) (m k : Fin d) :
+    (fun Δt : ℝ ↦
+      NormedSpace.exp ((-Complex.I * (Δt : ℂ)) • tightBindingMatrix b) m k -
+        ∫ p in (-Real.pi)..Real.pi,
+          Complex.exp (Complex.I * (p : ℂ) * (((m : ℤ) - (k : ℤ)) : ℂ) -
+            Complex.I * (Δt : ℂ) *
+              (2 * (B (((m : ℝ) + (k : ℝ)) / 2 + 1 / 2) : ℂ) * (Real.cos p : ℂ))) /
+            (2 * Real.pi : ℂ)) =O[nhds (0 : ℝ)]
+      (fun Δt : ℝ ↦ Δt ^ 2) := by
+  have hofR1 : ContDiff ℝ 1 (fun x : ℝ ↦ (x : ℂ)) := Complex.ofRealCLM.contDiff
+  have hH : ContDiff ℝ 1 (fun p : ℝ ↦
+      2 * (B (((m : ℝ) + (k : ℝ)) / 2 + 1 / 2) : ℂ) * (Real.cos p : ℂ)) :=
+    (contDiff_const.mul (hofR1.comp Real.contDiff_cos))
+  exact exp_tightBindingMatrix_sub_fourier_isBigO_aux b _ hH m k
+    (tightBindingMatrix_eq_fourier_symmetricCos b B hB m k)
+
 /-- Step-parameterized lattice Weyl symbol `b(n + h) e^{ip} + b(n - h) e^{-ip}` (`h = 1/2` gives
 `latticeWeylSymbol`). -/
+@[nolint defsWithUnderscore]
 noncomputable def latticeWeylSymbolStep (b : ℝ → ℝ) (h n p : ℝ) : ℂ :=
   (b (n + h) : ℂ) * Complex.exp (Complex.I * (p : ℂ)) +
     (b (n - h) : ℂ) * Complex.exp (-Complex.I * (p : ℂ))
@@ -711,6 +1116,7 @@ theorem latticeWeylSymbol_gradient_bound {b : ℝ → ℝ} (hb : ContDiff ℝ 3 
 
 /-- Single-branch closed-time path-integral action `S[n, p] = ∫₀ᵀ (p n' - H(n, p)) dt`
 (`main.tex:388-398`). -/
+@[nolint defsWithUnderscore]
 noncomputable def singleBranchAction (H : ℝ → ℝ → ℝ) (n p : ℝ → ℝ) (T : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..T, (p t * deriv n t - H (n t) (p t))
 
@@ -724,7 +1130,8 @@ theorem singleBranchAction_def :
 
 /-- Keldysh action `S_K[n_c, n_q, p_c, p_q]` obtained by expanding `S[n_+, p_+] - S[n_-, p_-]`
 into classical `(n_c, p_c)` and quantum `(n_q, p_q)` coordinates (`main.tex:399-413`,
-`1190-1204`). -/
+`1200-1217`). -/
+@[nolint defsWithUnderscore]
 noncomputable def keldyshAction (H : ℝ → ℝ → ℝ) (n_c n_q p_c p_q : ℝ → ℝ) (T : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..T,
     (p_q t * deriv n_c t + p_c t * deriv n_q t -
@@ -800,7 +1207,7 @@ theorem singleBranchAction_sub_eq_keldyshAction {H : ℝ → ℝ → ℝ}
 
 /-- First variation of `keldyshAction` with respect to quantum fields `(n_q, p_q)` with boundary
 conditions `n_q 0 = 0`, `n_q T = 0`, yielding the Hamiltonian Euler--Lagrange equations
-`∫₀ᵀ [p_q (n_c' - ∂_p H) + n_q (-p_c' - ∂_n H)] dt` (`main.tex:422`, `1197-1211`). -/
+`∫₀ᵀ [p_q (n_c' - ∂_p H) + n_q (-p_c' - ∂_n H)] dt` (`main.tex:422`, `1207-1223`). -/
 theorem hasDerivAt_keldyshAction {H : ℝ → ℝ → ℝ}
     (hH : ContDiff ℝ 1 (Function.uncurry H)) {n_c p_c n_q p_q : ℝ → ℝ}
     (hnc : ContDiff ℝ 1 n_c) (hpc : ContDiff ℝ 1 p_c)

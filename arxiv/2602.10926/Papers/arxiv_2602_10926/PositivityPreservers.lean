@@ -49,29 +49,29 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Chapter 5 (`\label{ch:kPosPres}`), Sections 5.1–5.2 (lines 2196–2528) and Problems
-`\label{prob:odot}` and `\label{prob:emptyK}` (lines 2849–2857, 2888–2890) of `arXiv:2602.10926v1`:
+Corresponds to Chapter 5, Sections 5.1–5.2 (lines 2196–2528) and Problems
+Ch. 5, Problems 1–2 and Ch. 5, Problem 7 (lines 2849–2857, 2888–2890) of `arXiv:2602.10926v1`:
 - Section 5.1 Definition (lines 2225–2237): `IsKPositivityPreserver`, `IsPositivityPreserver`.
-- `\label{exm:simpleKposPres}` (lines 2243–2255): `isKPositivityPreserver_momentFunctional_smul`.
-- `\label{dfn:Ty}`, `\label{eq:Ty}` (lines 2258–2280): `frozenCoeffOp`,
+- Example 50 (lines 2243–2255): `isKPositivityPreserver_momentFunctional_smul`.
+- Definition 51, Eq. (19) (lines 2258–2280): `frozenCoeffOp`,
   `eval_frozenCoeffOp_self`.
-- `\label{lem:KposMomSeq}` (lines 2288–2344):
+- Lemma 52 (lines 2288–2344):
   `isMvMomentSeq_factorial_mul_eval_of_isKPositivityPreserver`.
-- `\label{lem:K-yMomSeqMeasure}` (lines 2347–2380): `eval_frozenCoeffOp_eq_integral_add`.
-- `\label{thm:kPosPresCara}` (lines 2386–2422): `isKPositivityPreserver_diffOpOfCoeffs_iff`,
+- Lemma 53 (lines 2347–2380): `eval_frozenCoeffOp_eq_integral_add`.
+- Theorem 54 (lines 2386–2422): `isKPositivityPreserver_diffOpOfCoeffs_iff`,
   `isKPositivityPreserver_canonicalCoeffs_iff`, `eval_diffOpOfCoeffs_eq_integral_add`.
-- Diagonal positivity preservers (`\label{eq:integralTdiagonal}`, lines 2428–2482):
+- Diagonal positivity preservers (Eq. (21), lines 2428–2482):
   `isPositivityPreserver_diagonalOp_iff`, `eval_diagonalOp_eq_integral_mul`.
-- `\label{cor:odot}` and `\label{prob:odot}` (lines 2485–2510, 2849–2857): `hadamardMeasure`,
+- Corollary 56 and Ch. 5, Problems 1–2 (lines 2485–2510, 2849–2857): `hadamardMeasure`,
   `isMvMomentMeasure_hadamardMeasure`, `isMvMomentSeq_mul`, `hadamardMeasure_dirac`.
-- `\label{prob:emptyK}` (lines 2888–2890): `posCone_empty`, `isKPositivityPreserver_empty`.
+- Ch. 5, Problem 7 (lines 2888–2890): `posCone_empty`, `isKPositivityPreserver_empty`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_10926
 
@@ -86,7 +86,7 @@ variable {n : ℕ}
 
 /-- A linear operator $T : \mathbb{R}[x_1,\dots,x_n] \to \mathbb{R}[x_1,\dots,x_n]$ is a
 *$K$-positivity preserver* if $T(\mathrm{Pos}(K)) \subseteq \mathrm{Pos}(K)$. -/
-def IsKPositivityPreserver (K : Set (Fin n → ℝ))
+@[expose, nolint defsWithUnderscore] def IsKPositivityPreserver (K : Set (Fin n → ℝ))
     (T : MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ) : Prop :=
   ∀ f ∈ MvPolynomial.posCone K, T f ∈ MvPolynomial.posCone K
 
@@ -94,13 +94,13 @@ def IsKPositivityPreserver (K : Set (Fin n → ℝ))
 theorem isKPositivityPreserver_def (K : Set (Fin n → ℝ))
     (T : MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ) :
     IsKPositivityPreserver K T =
-      (∀ f ∈ MvPolynomial.posCone K, T f ∈ MvPolynomial.posCone K) := rfl
+      (∀ f ∈ MvPolynomial.posCone K, T f ∈ MvPolynomial.posCone K) := by rfl
 
 /-- Characterization of `IsKPositivityPreserver` via `MvPolynomial.posCone`. -/
 theorem isKPositivityPreserver_iff_mapsTo {K : Set (Fin n → ℝ)}
     {T : MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ} :
     IsKPositivityPreserver K T ↔ ∀ f ∈ MvPolynomial.posCone K, T f ∈ MvPolynomial.posCone K :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Pointwise characterization of `IsKPositivityPreserver`. -/
 @[simp, grind =]
@@ -109,7 +109,7 @@ theorem isKPositivityPreserver_iff {K : Set (Fin n → ℝ)}
     IsKPositivityPreserver K T ↔
       ∀ f : MvPolynomial (Fin n) ℝ,
         (∀ x ∈ K, 0 ≤ MvPolynomial.eval x f) → ∀ x ∈ K, 0 ≤ MvPolynomial.eval x (T f) :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Applying a $K$-positivity preserver preserves membership in `MvPolynomial.posCone K`. -/
 theorem IsKPositivityPreserver.apply_mem {K : Set (Fin n → ℝ)}
@@ -129,14 +129,14 @@ theorem IsKPositivityPreserver.eval_nonneg {K : Set (Fin n → ℝ)}
 
 /-- A linear operator $T : \mathbb{R}[x_1,\dots,x_n] \to \mathbb{R}[x_1,\dots,x_n]$ is a
 *positivity preserver* if it is an $\mathbb{R}^n$-positivity preserver. -/
-def IsPositivityPreserver
+@[expose, nolint defsWithUnderscore] def IsPositivityPreserver
     (T : MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ) : Prop :=
   IsKPositivityPreserver Set.univ T
 
 /-- Definitional expansion of `IsPositivityPreserver`. -/
 theorem isPositivityPreserver_def
     (T : MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ) :
-    IsPositivityPreserver T = IsKPositivityPreserver Set.univ T := rfl
+    IsPositivityPreserver T = IsKPositivityPreserver Set.univ T := by rfl
 
 /-- Pointwise characterization of `IsPositivityPreserver`. -/
 @[simp, grind =]
@@ -213,6 +213,7 @@ theorem isKPositivityPreserver_momentFunctional_smul {K : Set (Fin n → ℝ)}
 /-- The frozen-coefficient differential operator
 $T_y := \sum_{\alpha \in \mathbb{N}_0^n} q_\alpha(y) \cdot \partial^\alpha$ obtained by evaluating
 the polynomial coefficients $q_\alpha$ at a fixed point $y \in \mathbb{R}^n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def frozenCoeffOp (q : (Fin n →₀ ℕ) → MvPolynomial (Fin n) ℝ)
     (y : Fin n → ℝ) : MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ :=
   diffOpOfCoeffs (fun α ↦ MvPolynomial.C (MvPolynomial.eval y (q α)))
@@ -220,14 +221,14 @@ noncomputable def frozenCoeffOp (q : (Fin n →₀ ℕ) → MvPolynomial (Fin n)
 /-- Definitional formula for `frozenCoeffOp`. -/
 theorem frozenCoeffOp_def (q : (Fin n →₀ ℕ) → MvPolynomial (Fin n) ℝ) (y : Fin n → ℝ) :
     frozenCoeffOp q y =
-      diffOpOfCoeffs (fun α ↦ MvPolynomial.C (MvPolynomial.eval y (q α))) := rfl
+      diffOpOfCoeffs (fun α ↦ MvPolynomial.C (MvPolynomial.eval y (q α))) := by rfl
 
 /-- Application formula for `frozenCoeffOp`. -/
 theorem frozenCoeffOp_apply (q : (Fin n →₀ ℕ) → MvPolynomial (Fin n) ℝ) (y : Fin n → ℝ)
     (f : MvPolynomial (Fin n) ℝ) :
     frozenCoeffOp q y f =
       ∑ α ∈ multiIndexLe n f.totalDegree,
-        MvPolynomial.C (MvPolynomial.eval y (q α)) * iterPDeriv α f := rfl
+        MvPolynomial.C (MvPolynomial.eval y (q α)) * iterPDeriv α f := by rfl
 
 /-- Evaluation of `frozenCoeffOp q y f` at any point $x \in \mathbb{R}^n$. -/
 theorem eval_frozenCoeffOp (q : (Fin n →₀ ℕ) → MvPolynomial (Fin n) ℝ)
@@ -559,13 +560,14 @@ theorem IsDiagonalOp.isPositivityPreserver_iff
 /-- The multiplicative convolution (Hadamard product) $\nu \odot \mu := (\nu \times \mu) \circ
 m^{-1}$ of two Borel measures on $\mathbb{R}^n$, pushed forward along coordinatewise multiplication
 $m(x, y) = (x_1 y_1, \dots, x_n y_n)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hadamardMeasure (ν μ : Measure (Fin n → ℝ)) : Measure (Fin n → ℝ) :=
   (ν.prod μ).map (fun p : (Fin n → ℝ) × (Fin n → ℝ) ↦ p.1 * p.2)
 
 /-- Definitional expansion of `hadamardMeasure`. -/
 theorem hadamardMeasure_def (ν μ : Measure (Fin n → ℝ)) :
     hadamardMeasure ν μ =
-      (ν.prod μ).map (fun p : (Fin n → ℝ) × (Fin n → ℝ) ↦ p.1 * p.2) := rfl
+      (ν.prod μ).map (fun p : (Fin n → ℝ) × (Fin n → ℝ) ↦ p.1 * p.2) := by rfl
 
 /-- If $\nu$ represents the moment sequence $s$ and $\mu$ represents $t$, then their Hadamard
 product measure `hadamardMeasure ν μ` represents the entrywise Hadamard product sequence

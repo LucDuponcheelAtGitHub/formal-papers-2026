@@ -10,27 +10,16 @@ module
    authors is implied. See README.md.
 -/
 
-/-
-Source paper attribution (adapted work):
-Adapted from Davide Nobile and Philipp Grohs, "Robust and Fast Training via Per-Sample Clipping",
-arXiv:2605.02701 (v1, 2026-06-23), https://arxiv.org/abs/2605.02701.
-Copyright (c) 2026 Davide Nobile, Philipp Grohs. Licensed under Creative Commons Attribution 4.0
-International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
-(legal code: https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
-per Section 5 (Disclaimer of Warranties and Limitation of Liability).
-Modification notice: this file is an AI-generated Lean 4 formalization adapted from the source
-preprint, with no endorsement by the original authors implied.
--/
-
-public import Papers.arxiv_2605_02701.InExpectation
-public import Papers.arxiv_2605_02701.HighProb
+public import Papers.arxiv_2605_02701.Defs
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Intended-Domain Non-Vacuity Witnesses and Source Discrepancy Counterexamples
@@ -62,7 +51,7 @@ This module provides:
 - `neurips_2026.tex`:
   - `Assumptions 2.1`:
     `exists_nontrivial_psClipSGD_witness`.
-  - `Corollary 3.4` (`\label{cor: high prob convergence}`, line 320):
+  - `Corollary 3.4` (lines 317–323):
     `corollary_3_4_literal_rhs_false`.
 
 ## Formalization Notes
@@ -85,6 +74,7 @@ namespace Papers.arxiv_2605_02701
 /-! ### 1. Smooth Pseudo-Huber Objective `F(x) = √(1 + ‖x‖^2) - 1` -/
 
 /-- Smooth pseudo-Huber objective `F(x) = √(1 + ‖x‖^2) - 1` on `EuclideanSpace ℝ (Fin d)`. -/
+@[expose, nolint defsWithUnderscore]
 def pseudoHuber (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Real.sqrt (1 + ‖x‖ ^ 2) - 1
 
@@ -360,10 +350,10 @@ theorem exists_nontrivial_psClipSGD_witness :
 
 /-! ### 3. Compiling Counterexample for `Corollary 3.4` (`neurips_2026.tex`, line 320) -/
 
-/-- **Counterexample to the literal displayed bound of `Corollary 3.4` (`\label{cor: high prob
-convergence}`, line 320 of `neurips_2026.tex`).** For the `1`-smooth deterministic oracle on
-`F(x) = √(1 + ‖x‖^2) - 1` (`d = 1`, `L = 1`, `FStar = 0`, `σ = 1`, `p = 101 / 100`) initialized at
-`x₁ = (1 / 10) e₀`, `T = 1`, and `δ = exp(-1 / 100) ∈ (0, 1)`, every sample realization violates
+/-- **Counterexample to the literal displayed bound of `Corollary 3.4` (`neurips_2026.tex`,
+lines 317–323).** For the `1`-smooth deterministic oracle on `F(x) = √(1 + ‖x‖^2) - 1` (`d = 1`,
+`L = 1`, `FStar = 0`, `σ = 1`, `p = 101 / 100`) initialized at `x₁ = (1 / 10) e₀`, `T = 1`, and
+`δ = exp(-1 / 100) ∈ (0, 1)`, every sample realization violates
 `(1 / T) ∑_{t < T} ‖∇F(x_t)‖^2 ≤ (3 + 49 (log(δ⁻¹) + log(T)))^{2(p-1)/p} (Δ₁ L / T)`. -/
 theorem corollary_3_4_literal_rhs_false :
     let p : ℝ := 101 / 100
@@ -379,7 +369,7 @@ theorem corollary_3_4_literal_rhs_false :
     let η : ℕ → ℝ := fun _ ↦ 1 / (2 * L)
     let n : ℕ := Nat.ceil (max 1 ((σ ^ 2 * (T : ℝ) / (initGap (pseudoHuber 1) FStar x₁ * L)) ^
       (p / (2 * (p - 1)))))
-    let α : ℝ := σ / (Real.log (1 / δ) + Real.log T + 1 / 4) ^ (1 / p)
+    let α : ℝ := σ / (Real.log (1 / δ) + 1 / 4) ^ (1 / p)
     OracleAssumptions 𝒟 (pseudoHuber 1) gradF p σ L FStar ∧
       0 < δ ∧ δ < 1 ∧ 0 < initGap (pseudoHuber 1) FStar x₁ ∧
       ∀ (samples : ℕ → Fin n → Unit),

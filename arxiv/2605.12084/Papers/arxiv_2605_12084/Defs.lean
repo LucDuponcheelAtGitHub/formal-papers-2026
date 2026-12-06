@@ -44,8 +44,7 @@ formalization of Youwei Yu, Jionghao Wang, Zhengming Yu, Wenping Wang, and Lanta
 ## Source correspondence
 
 * `main.tex` (`arXiv:2605.12084v1`):
-  `\label{eq:traj-dist}`,
-  `\label{eqn:naive-bonus}`.
+  Eq. (1)–(5) and Eq. (9).
 
 ## Formalization Notes
 
@@ -240,7 +239,7 @@ theorem trajDensity_def {d_s d_a m : ℕ} (M : HiddenParamMDP d_s d_a m) (t : �
 theorem trajDensity_zero {d_s d_a m : ℕ} (M : HiddenParamMDP d_s d_a m)
     (π : StochasticPolicy d_s d_a) (φ : ParamSpace m) (τ : TrajPrefix d_s d_a 0) :
     M.trajDensity 0 π φ τ = M.initDensity (initState τ) := by
-  simp [trajDensity]
+  simp [M.trajDensity_def]
 
 /-- Induced trajectory-prefix measure $p(\tau_t \mid \phi, \pi)\,d\nu_t(\tau_t)$. -/
 def trajMeasure {d_s d_a m : ℕ} (M : HiddenParamMDP d_s d_a m) (t : ℕ)
@@ -386,8 +385,7 @@ theorem isOptimalExplorationPolicy_iff {d_s d_a m : ℕ} (M : HiddenParamMDP d_s
     M.IsOptimalExplorationPolicy α bonus polSet π_star ↔
       π_star ∈ polSet ∧ ∀ π ∈ polSet,
         M.policyExplorationObjective α bonus π ≤
-          M.policyExplorationObjective α bonus π_star := by
-  rfl
+          M.policyExplorationObjective α bonus π_star := by rfl
 
 /-! ### Score Vectors, Fisher Information Matrices, and Eigendecompositions -/
 
@@ -458,7 +456,7 @@ def trajFIM {d_s d_a m : ℕ} (M : HiddenParamMDP d_s d_a m) (t : ℕ)
 theorem trajFIM_def {d_s d_a m : ℕ} (M : HiddenParamMDP d_s d_a m) (t : ℕ)
     (π : StochasticPolicy d_s d_a) (φ : ParamSpace m) :
     M.trajFIM t π φ = scoreOuterMatrix (M.trajMeasure t π φ) (fun τ ↦ M.trajScore t π τ φ) := by
-  rfl
+  exact Eq.refl (M.trajFIM t π φ)
 
 @[simp]
 theorem trajFIM_apply {d_s d_a m : ℕ} (M : HiddenParamMDP d_s d_a m) (t : ℕ)

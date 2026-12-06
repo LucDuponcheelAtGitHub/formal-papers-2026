@@ -42,8 +42,7 @@ Formalization of Sections VI.A and VI.B (distortion foundations) of Jianfeng Xu,
 
 ## Source correspondence
 
-- `\label{sec:limited-inference}`,
-  `\label{rem:dCn-delta-interpretation}`.
+- Sections VI.A–VI.B (`main.tex:1241-1356`) and Remark 6.2 (`main.tex:1340-1356`).
 -/
 
 public section
@@ -184,17 +183,17 @@ theorem derivationDepth_def (F : FiniteStepClosure S) (Γ : Finset S) (s : S) :
       if hs : s ∈ F.Cn Γ then
         (Nat.find ((mem_closure_iff_exists_mem_stepClosure F Γ s).mp hs) : ℕ∞)
       else ⊤ := by
-  unfold derivationDepth; rfl
+  cases F; unfold derivationDepth; rfl
 
 @[simp, grind =]
 theorem derivationDepth_eq_top_iff (F : FiniteStepClosure S) (Γ : Finset S) (s : S) :
     derivationDepth F Γ s = ⊤ ↔ s ∉ F.Cn Γ := by
-  rw [derivationDepth_def]
+  rw [derivationDepth_def (F := F)]
   split_ifs with hs <;> simp [hs]
 
 theorem derivationDepth_ne_top_iff (F : FiniteStepClosure S) (Γ : Finset S) (s : S) :
     derivationDepth F Γ s ≠ ⊤ ↔ s ∈ F.Cn Γ := by
-  rw [ne_eq, derivationDepth_eq_top_iff, not_not]
+  rw [ne_eq, derivationDepth_eq_top_iff (F := F), not_not]
 
 @[simp, grind =]
 theorem derivationDepth_le_coe_iff (F : FiniteStepClosure S) (Γ : Finset S) (s : S) (k : ℕ) :
@@ -244,11 +243,11 @@ def maxDerivationDepth (F : FiniteStepClosure S) (S_O : Finset S) (order : List 
 theorem maxDerivationDepth_def (F : FiniteStepClosure S) (S_O : Finset S) (order : List S) :
     maxDerivationDepth F S_O order =
       S_O.sup fun q ↦ (derivationDepth F (atomCore F.Cn S_O order) q).toNat := by
-  unfold maxDerivationDepth; rfl
+  cases F; unfold maxDerivationDepth; rfl
 
 theorem maxDerivationDepth_eq_zero_of_empty (F : FiniteStepClosure S) (order : List S) :
     maxDerivationDepth F ∅ order = 0 := by
-  rw [maxDerivationDepth_def, Finset.sup_empty, bot_eq_zero]
+  rw [maxDerivationDepth_def (F := F), Finset.sup_empty, bot_eq_zero]
 
 theorem derivationDepth_atomCore_ne_top_of_mem (F : FiniteStepClosure S) {S_O : Finset S}
     (order : List S) {q : S} (hq : q ∈ S_O) :
@@ -306,7 +305,7 @@ theorem deltaClosureDistortion_def (F : FiniteStepClosure S) (Δ : ℕ) (S_O : F
     (s_o s_hat : S) :
     deltaClosureDistortion F Δ S_O s_o s_hat =
       if S_O ⊆ stepClosure F Δ (insert s_hat (S_O.erase s_o)) then 0 else 1 := by
-  unfold deltaClosureDistortion; rfl
+  cases F; unfold deltaClosureDistortion; rfl
 
 /-- Binary `Δ`-step recovery fidelity `1 - deltaClosureDistortion F Δ S_O s_o s_hat`. -/
 def deltaClosureFidelity (F : FiniteStepClosure S) (Δ : ℕ) (S_O : Finset S)
@@ -317,15 +316,15 @@ theorem deltaClosureFidelity_def (F : FiniteStepClosure S) (Δ : ℕ) (S_O : Fin
     (s_o s_hat : S) :
     deltaClosureFidelity F Δ S_O s_o s_hat =
       1 - deltaClosureDistortion F Δ S_O s_o s_hat := by
-  unfold deltaClosureFidelity; rfl
+  cases F; unfold deltaClosureFidelity; rfl
 
 theorem deltaClosureDistortion_nonneg (F : FiniteStepClosure S) (Δ : ℕ) (S_O : Finset S)
     (s_o s_hat : S) : 0 ≤ deltaClosureDistortion F Δ S_O s_o s_hat := by
-  rw [deltaClosureDistortion_def]; split_ifs <;> positivity
+  rw [deltaClosureDistortion_def (F := F)]; split_ifs <;> positivity
 
 theorem deltaClosureDistortion_le_one (F : FiniteStepClosure S) (Δ : ℕ) (S_O : Finset S)
     (s_o s_hat : S) : deltaClosureDistortion F Δ S_O s_o s_hat ≤ 1 := by
-  rw [deltaClosureDistortion_def]; split_ifs <;> linarith
+  rw [deltaClosureDistortion_def (F := F)]; split_ifs <;> linarith
 
 @[simp, grind =]
 theorem deltaClosureDistortion_self (F : FiniteStepClosure S) (Δ : ℕ) (S_O : Finset S) (s : S) :
@@ -345,14 +344,14 @@ theorem deltaClosureDistortion_eq_zero_iff (F : FiniteStepClosure S) (Δ : ℕ) 
     (s_o s_hat : S) :
     deltaClosureDistortion F Δ S_O s_o s_hat = 0 ↔
       S_O ⊆ stepClosure F Δ (insert s_hat (S_O.erase s_o)) := by
-  rw [deltaClosureDistortion_def]
+  rw [deltaClosureDistortion_def (F := F)]
   split_ifs with h <;> simp [h]
 
 theorem deltaClosureDistortion_eq_one_iff (F : FiniteStepClosure S) (Δ : ℕ) (S_O : Finset S)
     (s_o s_hat : S) :
     deltaClosureDistortion F Δ S_O s_o s_hat = 1 ↔
       ¬S_O ⊆ stepClosure F Δ (insert s_hat (S_O.erase s_o)) := by
-  rw [deltaClosureDistortion_def]
+  rw [deltaClosureDistortion_def (F := F)]
   split_ifs with h <;> simp [h]
 
 /-- Increasing the inference depth budget `Δ` monotonically decreases `deltaClosureDistortion`. -/

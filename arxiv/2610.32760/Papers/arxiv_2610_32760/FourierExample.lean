@@ -21,15 +21,15 @@ import Mathlib.Topology.Algebra.Monoid
 # Section V Fourier Parameterization Under Recursive Polar Updates
 
 This module formalizes the trigonometric-polynomial density representation and its recursive
-preservation under the polar updates `\eqref{eq:PT1}`–`\eqref{eq:PT2}` from Section V of
+preservation under the polar updates (Equations (9)–(10)) from Section V of
 Sriramu, Gavalakis, Kontoyiannis, and Wagner (`arXiv:2610.32760v1`):
 
 - Every conditional density of the additive cosine channel (`p_Z(θ) = 1 + α cos(2π θ)`) is a
   degree-`1` Fourier trigonometric-polynomial density
   `1 + 2 Re(∑_{k=1}^d c_k exp(2π i k θ))`.
 - The degree-`d` trigonometric-polynomial family is preserved under both the `W₀` circular
-  convolution update (`\eqref{eq:PT1}`, degree `min d₁ d₂ ≤ d₁ + d₂`) and the `W₁` Bayes
-  conditioning update (`\eqref{eq:PT2}`, degree `d₁ + d₂`).
+  convolution update (Equation (9), degree `min d₁ d₂ ≤ d₁ + d₂`) and the `W₁` Bayes
+  conditioning update (Equation (10), degree `d₁ + d₂`).
 - By induction along the binary channel tree (`fourierTrigDegree_tree_bound`) and identification
   with the synthetic polar subchannels (`fourierTrigDegree_polarSubchannel_bound`), every
   subchannel `U_i | U_1^{i-1}, X^N` (`N = 2^n`) admits conditional densities represented by
@@ -43,8 +43,8 @@ Sriramu, Gavalakis, Kontoyiannis, and Wagner (`arXiv:2610.32760v1`):
 - `Papers.arxiv_2610_32760.cosineDensity_isFourierTrigDensity`: degree-`1` representation of
   the additive cosine channel density.
 - `Papers.arxiv_2610_32760.circConvDensity_isFourierTrigDensity`,
-  `Papers.arxiv_2610_32760.bayesCondDensity_isFourierTrigDensity`: closure under `\eqref{eq:PT1}`
-  and `\eqref{eq:PT2}`.
+  `Papers.arxiv_2610_32760.bayesCondDensity_isFourierTrigDensity`: closure under Equations (9)
+  and (10).
 - `Papers.arxiv_2610_32760.HasFourierDensities`,
   `Papers.arxiv_2610_32760.fourierTrigDegree_tree_bound`,
   `Papers.arxiv_2610_32760.fourierTrigDegree_polarSubchannel_bound`: recursive degree bound
@@ -59,7 +59,7 @@ Sriramu, Gavalakis, Kontoyiannis, and Wagner (`arXiv:2610.32760v1`):
 
 Corresponds to `template_ITW_2027.tex`,
 Section V, Fourier parameterization of subchannel densities
-`P(U_i | U_1^{i-1}, X^N)` under `\eqref{eq:PT1}`–`\eqref{eq:PT2}`.
+`P(U_i | U_1^{i-1}, X^N)` under Equations (9)–(10).
 -/
 
 public section
@@ -96,6 +96,7 @@ private lemma fourier_sub' (n : ℤ) (θ φ : AddCircle (1 : ℝ)) :
 
 /-- Degree-`d` Fourier trigonometric-polynomial density
 `1 + 2 Re(∑_{k=1}^d c_k exp(2π i k θ))` on `AddCircle (1 : ℝ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierTrigEval (d : ℕ) (c : Fin d → ℂ) (θ : AddCircle (1 : ℝ)) : ℝ :=
   1 + 2 * (∑ k : Fin d, c k * fourier (T := 1) (k.1 + 1 : ℤ) θ).re
 
@@ -149,6 +150,7 @@ theorem integral_fourierTrigEval (d : ℕ) (c : Fin d → ℂ) :
 
 /-- Predicate asserting that `p : AddCircle (1 : ℝ) → ℝ` is a nonnegative probability density of
 Fourier degree at most `d`: `p(θ) = 1 + 2 Re(∑_{k=1}^d c_k exp(2π i k θ))`. -/
+@[nolint defsWithUnderscore]
 def IsFourierTrigDensity (d : ℕ) (p : AddCircle (1 : ℝ) → ℝ) : Prop :=
   (∀ θ : AddCircle (1 : ℝ), 0 ≤ p θ) ∧
     ∃ c : Fin d → ℂ, ∀ θ : AddCircle (1 : ℝ), p θ = fourierTrigEval d c θ
@@ -337,6 +339,7 @@ theorem cosineDensity_isFourierTrigDensity {α : ℝ} (hα : |α| ≤ 1) :
 
 /-- Circular convolution of two densities on `AddCircle (1 : ℝ)`:
 `(p₁ * p₂)(θ) = ∫ φ, p₁(θ - φ) p₂(φ) dφ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def circConvDensity (p₁ p₂ : AddCircle (1 : ℝ) → ℝ) (θ : AddCircle (1 : ℝ)) : ℝ :=
   ∫ φ : AddCircle (1 : ℝ), p₁ (θ - φ) * p₂ φ ∂volume
 
@@ -426,7 +429,7 @@ private lemma circConvDensity_eq_sum_Icc {d₁ d₂ : ℕ} {p₁ p₂ : AddCircl
     omega
   rw [hinter]
 
-/-- **Preservation under `W₀` convolution update (`\eqref{eq:PT1}`)**: the circular convolution of
+/-- **Preservation under `W₀` convolution update (Equation (9))**: the circular convolution of
 two degree-`d₁` and degree-`d₂` Fourier trigonometric-polynomial densities is a Fourier
 trigonometric-polynomial density of degree `min d₁ d₂` (hence also of degree `d₁ + d₂`). -/
 theorem circConvDensity_isFourierTrigDensity {d₁ d₂ : ℕ} {p₁ p₂ : AddCircle (1 : ℝ) → ℝ}
@@ -448,12 +451,13 @@ theorem circConvDensity_isFourierTrigDensity {d₁ d₂ : ℕ} {p₁ p₂ : AddC
       simp [ha₂supp m h2]
 
 /-- Bayes conditional density `(u₁, θ) ↦ p₁(u₁ - θ) p₂(θ) / (p₁ * p₂)(u₁)` for `U₂ = Y₂` given
-`U₁ = Y₁ + Y₂ = u₁` (`\eqref{eq:PT2}`). -/
+`U₁ = Y₁ + Y₂ = u₁` (Equation (10)). -/
+@[nolint defsWithUnderscore]
 noncomputable def bayesCondDensity (p₁ p₂ : AddCircle (1 : ℝ) → ℝ)
     (u₁ θ : AddCircle (1 : ℝ)) : ℝ :=
   p₁ (u₁ - θ) * p₂ θ / circConvDensity p₁ p₂ u₁
 
-/-- **Preservation under `W₁` Bayes conditioning update (`\eqref{eq:PT2}`)**: whenever
+/-- **Preservation under `W₁` Bayes conditioning update (Equation (10))**: whenever
 `(p₁ * p₂)(u₁) > 0`, the conditional density `θ ↦ p₁(u₁ - θ) p₂(θ) / (p₁ * p₂)(u₁)` of `U₂`
 given `U₁ = u₁` is a Fourier trigonometric-polynomial density of degree `d₁ + d₂`. -/
 theorem bayesCondDensity_isFourierTrigDensity {d₁ d₂ : ℕ} {p₁ p₂ : AddCircle (1 : ℝ) → ℝ}
@@ -718,6 +722,7 @@ private lemma withDensity_conv_withDensity {p₁ p₂ : AddCircle (1 : ℝ) → 
 there exists a family `p : W.Input → AddCircle (1 : ℝ) → ℝ` with `Measurable (Function.uncurry p)`
 such that every `p z` satisfies `IsFourierTrigDensity d (p z)` and
 `W.kernel z = volume.withDensity (fun θ ↦ ENNReal.ofReal (p z θ))`. -/
+@[nolint defsWithUnderscore]
 def HasFourierDensities (d : ℕ) (W : Channel.{0, 0} (AddCircle (1 : ℝ))) : Prop :=
   ∃ p : W.Input → AddCircle (1 : ℝ) → ℝ,
     Measurable (Function.uncurry p) ∧
@@ -1113,7 +1118,7 @@ private lemma bayesStepChannel_hasFourierDensities (W' : Channel.{0, 0} (AddCirc
     rw [heq]
     exact isFourierTrigDensity_mono (Nat.zero_le (2 * d)) isFourierTrigDensity_one
 
-/-- **Recursive preservation of Fourier densities (`\eqref{eq:PT1}`–`\eqref{eq:PT2}`)**:
+/-- **Recursive preservation of Fourier densities (Equations (9)–(10))**:
 starting from any channel `W` on `AddCircle (1 : ℝ)` with degree-`1` Fourier densities (such as
 the additive cosine channel `additiveCosineKernel hα`), at every depth `K` of the binary polar
 tree and every branch `b : Fin K → Bool`, there is an equivalent version `W_b` of `W.treeChannel b`
@@ -1182,7 +1187,7 @@ theorem fourierTrigDegree_tree_bound (W : Channel.{0, 0} (AddCircle (1 : ℝ)))
         exact hrel_step.trans (hrel_step2.trans (Channel.Rel.refl _))
       exact ⟨W_next, hrel, hrel.entropy_eq, by simpa [pow_succ, mul_comm] using hF_next⟩
 
-/-- **Subchannel Fourier parameterization (`\eqref{eq:Four}`)**: for any channel `W` on
+/-- **Subchannel Fourier parameterization (Section V)**: for any channel `W` on
 `AddCircle (1 : ℝ)` with degree-`1` Fourier densities, every synthetic polar subchannel
 `polarSubchannel W n i` (`U_i | U_1^{i-1}, Z^N`, `N = 2^n`) is measurably equivalent to a
 channel `W_i` with degree-`N` Fourier trigonometric-polynomial densities. -/
@@ -1198,6 +1203,7 @@ theorem fourierTrigDegree_polarSubchannel_bound (W : Channel.{0, 0} (AddCircle (
 
 /-- The additive cosine channel `Y = X + Z mod 1` with `X ~ Unif[0, 1]` and noise density
 `p_Z(θ) = 1 + α cos(2π θ)` packaged directly as a `Channel` on `AddCircle (1 : ℝ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def additiveCosineChannel {α : ℝ} (hα : |α| ≤ 1) :
     Channel.{0, 0} (AddCircle (1 : ℝ)) where
   Input := AddCircle (1 : ℝ)
@@ -1244,7 +1250,7 @@ private lemma channel_rel_treeChannel {Y : Type} [AddCommGroup Y] [TopologicalSp
       · rw [Channel.step_true, Channel.step_true]
         exact channel_rel_oneChannel ih
 
-/-- **Additive cosine subchannel Fourier parameterization (`\eqref{eq:Four}`)**: every synthetic
+/-- **Additive cosine subchannel Fourier parameterization (Section V)**: every synthetic
 polar subchannel `jointSubchannel (additiveCosineJoint hα) n i` (`N = 2^n`) is measurably
 equivalent (with identical differential entropy) to a channel `W_i` satisfying
 `HasFourierDensities (2 ^ n) W_i`. -/

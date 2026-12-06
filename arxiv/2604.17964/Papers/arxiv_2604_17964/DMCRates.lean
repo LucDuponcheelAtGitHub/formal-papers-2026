@@ -22,9 +22,9 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Multi-Letter Mismatched Rates, Fekete Limit, and DMC Observations
 
 Formalizes the `k`-letter GMI and LM mismatched achievable rates and capacities
-(`\eqref{eq:GMIk}`, `\eqref{eq:LMk}`), the support-cardinality upper bound (Section 4.C
+(Eqs. (87)–(88)), the support-cardinality upper bound (Section 4.C
 Observation 4), superadditivity and Fekete convergence of the single-letterized expected
-mismatched information rate (`\eqref{eq:CM_DMCadd}`), the metric-induced joint distribution
+mismatched information rate (Eqs. (90)–(92)), the metric-induced joint distribution
 `metricJointPMF`, relative-entropy identity, and repaired capacity-gap bound (Section 4.C
 Observation 5), the binary symmetric channel `(p, p')` tilted-exponent witness (Section 4.C
 Observation 3), and the matched and erasures-only specializations (Section 4.C Observation 6)
@@ -62,9 +62,9 @@ from Section 4.C of Molina and Guillén i Fàbregas, *Mismatch Capacity under St
 ## Source correspondence
 
 In `TIT_vsub.tex`:
-- `\eqref{eq:GMIk}`, `\eqref{eq:LMk}`: `gmiIntegrand`, `lmIntegrand`, `gmiRate`, `lmRate`,
+- Eqs. (87)–(88): `gmiIntegrand`, `lmIntegrand`, `gmiRate`, `lmRate`,
   `gmiRateSup`, `lmRateSup`, `gmiCapacity`, `lmCapacity`.
-- `\eqref{eq:CM_DMCadd}`: `expectedMismatchRate`, `supExpectedMismatchRate`,
+- Eqs. (90)–(92): `expectedMismatchRate`, `supExpectedMismatchRate`,
   `superadditive_natCast_mul_supExpectedMismatchRate`, `tendsto_supExpectedMismatchRate`.
 - Section 4.C Observation 3: `bscMismatchExponent_mem_Ioc`, `gmiRate_bsc_uniform`.
 - Section 4.C Observation 4: `lmRate_le_inv_mul_pmfShannonEntropyReal`,
@@ -102,6 +102,7 @@ variable {α β X Y : Type*}
 /-- Blockwise LM log-ratio integrand
 `log ((q(x, y)^s * exp(a x)) / ∑ x', P(x') * (q(x', y)^s * exp(a x')))`,
 guarded to `0` whenever `P x * W x y = 0`. -/
+@[nolint defsWithUnderscore]
 def lmIntegrand [Fintype α] (P : PMF α) (W : DiscreteChannel α β) (q : StochasticMetric α β)
     (s : ℝ) (a : α → ℝ) (x : α) (y : β) : ℝ :=
   if P x * W x y = 0 then 0
@@ -122,6 +123,7 @@ theorem lmIntegrand_def [Fintype α] (P : PMF α) (W : DiscreteChannel α β)
     lmIntegrand P W q s a x y = 0 := by simp [lmIntegrand_def, h]
 
 /-- Blockwise GMI log-ratio integrand (`a = 0` specialization of `lmIntegrand`). -/
+@[nolint defsWithUnderscore]
 def gmiIntegrand [Fintype α] (P : PMF α) (W : DiscreteChannel α β) (q : StochasticMetric α β)
     (s : ℝ) (x : α) (y : β) : ℝ :=
   lmIntegrand P W q s 0 x y
@@ -141,6 +143,7 @@ theorem gmiIntegrand_def [Fintype α] (P : PMF α) (W : DiscreteChannel α β)
 
 /-- `k`-letter LM achievable rate `(1/k) * \widetilde{I}_{\mathrm{LM}}^{(k)}(P, s, a)`
 in nats per channel use. -/
+@[nolint defsWithUnderscore]
 def lmRate [Fintype X] [Fintype Y] (W : DiscreteChannel X Y) (q : StochasticMetric X Y)
     (k : ℕ) (P : PMF (Fin k → X)) (s : ℝ) (a : (Fin k → X) → ℝ) : ℝ :=
   (k : ℝ)⁻¹ * ∑ x : Fin k → X, ∑ y : Fin k → Y,
@@ -161,6 +164,7 @@ theorem lmRate_def [Fintype X] [Fintype Y] (W : DiscreteChannel X Y) (q : Stocha
 
 /-- `k`-letter GMI achievable rate `(1/k) * \widetilde{I}_{\mathrm{GMI}}^{(k)}(P, s)`
 (`a = 0`). -/
+@[nolint defsWithUnderscore]
 def gmiRate [Fintype X] [Fintype Y] (W : DiscreteChannel X Y) (q : StochasticMetric X Y)
     (k : ℕ) (P : PMF (Fin k → X)) (s : ℝ) : ℝ := lmRate W q k P s 0
 
@@ -186,6 +190,7 @@ theorem gmiRate_le_lmRate_zero [Fintype X] [Fintype Y] (W : DiscreteChannel X Y)
     gmiRate W q k P s ≤ lmRate W q k P s 0 := le_of_eq (gmiRate_def W q k P s)
 
 /-- Optimized `k`-letter LM rate over `s ∈ (0, 1]` and cost functions `a : (Fin k → X) → ℝ`. -/
+@[nolint defsWithUnderscore]
 def lmRateSup [Fintype X] [Fintype Y] (W : DiscreteChannel X Y) (q : StochasticMetric X Y)
     (k : ℕ) (P : PMF (Fin k → X)) : ℝ :=
   ⨆ s : Set.Ioc (0 : ℝ) 1, ⨆ a : (Fin k → X) → ℝ, lmRate W q k P s.1 a
@@ -197,6 +202,7 @@ theorem lmRateSup_def [Fintype X] [Fintype Y] (W : DiscreteChannel X Y)
   rfl
 
 /-- Optimized `k`-letter GMI rate over `s ∈ (0, 1]`. -/
+@[nolint defsWithUnderscore]
 def gmiRateSup [Fintype X] [Fintype Y] (W : DiscreteChannel X Y) (q : StochasticMetric X Y)
     (k : ℕ) (P : PMF (Fin k → X)) : ℝ := ⨆ s : Set.Ioc (0 : ℝ) 1, gmiRate W q k P s.1
 
@@ -206,6 +212,7 @@ theorem gmiRateSup_def [Fintype X] [Fintype Y] (W : DiscreteChannel X Y)
     gmiRateSup W q k P = ⨆ s : Set.Ioc (0 : ℝ) 1, gmiRate W q k P s.1 := by rfl
 
 /-- `k`-letter LM capacity `\widetilde{C}_{\mathrm{LM}}^{(k)}` maximized over `P_{X^k}`. -/
+@[nolint defsWithUnderscore]
 def lmCapacity [Fintype X] [Fintype Y] (W : DiscreteChannel X Y) (q : StochasticMetric X Y)
     (k : ℕ) : ℝ := ⨆ P : PMF (Fin k → X), lmRateSup W q k P
 
@@ -215,6 +222,7 @@ theorem lmCapacity_def [Fintype X] [Fintype Y] (W : DiscreteChannel X Y)
     lmCapacity W q k = ⨆ P : PMF (Fin k → X), lmRateSup W q k P := by rfl
 
 /-- `k`-letter GMI capacity `\widetilde{C}_{\mathrm{GMI}}^{(k)}` maximized over `P_{X^k}`. -/
+@[nolint defsWithUnderscore]
 def gmiCapacity [Fintype X] [Fintype Y] (W : DiscreteChannel X Y) (q : StochasticMetric X Y)
     (k : ℕ) : ℝ := ⨆ P : PMF (Fin k → X), gmiRateSup W q k P
 
@@ -225,6 +233,7 @@ theorem gmiCapacity_def [Fintype X] [Fintype Y] (W : DiscreteChannel X Y)
 
 /-- Single-letterized `k`-letter expected mismatched information density `(1/k) E[i_{q^k}]`
 (the `s = 1, a = 0` specialization of `lmRate`). -/
+@[nolint defsWithUnderscore]
 def expectedMismatchRate [Fintype X] [Fintype Y] (W : DiscreteChannel X Y)
     (q : StochasticMetric X Y) (k : ℕ) (P : PMF (Fin k → X)) : ℝ := gmiRate W q k P 1
 
@@ -240,6 +249,7 @@ theorem expectedMismatchRate_def [Fintype X] [Fintype Y] (W : DiscreteChannel X 
 
 /-- `k`-letter supremum of the single-letterized expected mismatched information rate over all
 input distributions `P : PMF (Fin k → X)`. -/
+@[nolint defsWithUnderscore]
 def supExpectedMismatchRate [Fintype X] [Fintype Y] (W : DiscreteChannel X Y)
     (q : StochasticMetric X Y) (k : ℕ) : ℝ :=
   ⨆ P : PMF (Fin k → X), expectedMismatchRate W q k P
@@ -964,6 +974,7 @@ variable {α β X Y : Type*}
 /-- Metric-induced joint distribution `\widetilde{P}_{XY}(x, y) =
 P(x) q(x, y) P_Y(y) / \mathbb{E}_P[q(\bar{X}, y)]`, falling back to `P(x) P_Y(y)` if the
 denominator vanishes or equals `⊤`. -/
+@[nolint defsWithUnderscore]
 def metricJointPMF (P : PMF α) (W : DiscreteChannel α β)
     (q : StochasticMetric α β) : PMF (α × β) :=
   ⟨fun z ↦
@@ -1411,6 +1422,7 @@ theorem supExpectedMismatchRate_matchedMetric [Fintype X] [Nonempty X] [Fintype 
     (fun _ _ hw ↦ matchedMetric_pos W hw) k) P_opt
 
 /-- Erasures-only decoding metric `q(x, y) = 1{W(y | x) > 0}`. -/
+@[nolint defsWithUnderscore]
 def erasureOnlyMetric (W : DiscreteChannel α β) : StochasticMetric α β :=
   fun x y ↦ if W x y = 0 then 0 else 1
 

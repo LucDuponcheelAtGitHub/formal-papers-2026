@@ -102,30 +102,30 @@ corollaries from Section 5 of Sholastica Luambano and David Ssevviiri, *Locally 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2602.18804v1`, Section 5, lines 705–761):
-  - Proposition 5.1 (`\label{Hom-reversed1}`, lines 707–712):
+  - Proposition 5.1 (lines 707–712):
     `Papers.arxiv_2602_18804.IsIdealPairCoprime.hom`,
     `Papers.arxiv_2602_18804.IsIdealCoprime.hom`,
     `Papers.arxiv_2602_18804.isIdealPairCoprime_of_isIdealPairPrime_hom`,
     `Papers.arxiv_2602_18804.isIdealPairPrime_hom_iff`,
     `Papers.arxiv_2602_18804.isIdealCoprime_of_isIdealPrime_hom`,
     `Papers.arxiv_2602_18804.isIdealPrime_hom_iff`.
-  - Proposition 5.2 (`\label{Hom-reversd2}`, lines 713–718):
+  - Proposition 5.2 (lines 713–718):
     `Papers.arxiv_2602_18804.IsIdealPairPrime.hom_isIdealPairCoprime`,
     `Papers.arxiv_2602_18804.IsIdealPrime.hom_isIdealCoprime`,
     `Papers.arxiv_2602_18804.isIdealPairCoprime_hom_iff`,
     `Papers.arxiv_2602_18804.isIdealCoprime_hom_iff`.
-  - Proposition 5.4 (`\label{Injcogenerator}`, lines 727–732):
+  - Proposition 5.4 (lines 727–732):
     `Papers.arxiv_2602_18804.isIdealCoreduced_of_isIdealReduced`,
     `Papers.arxiv_2602_18804.isIdealPairCoprime_of_isIdealPairPrime`,
     `Papers.arxiv_2602_18804.isIdealCoprime_of_isIdealPrime`.
-  - Proposition 5.5 (`\label{progenerator}`, lines 734–740):
+  - Proposition 5.5 (lines 734–740):
     `Papers.arxiv_2602_18804.isIdealReduced_of_isGenerator`,
     `Papers.arxiv_2602_18804.isIdealPairPrime_of_isGenerator`,
     `Papers.arxiv_2602_18804.isIdealPrime_of_isGenerator`,
     `Papers.arxiv_2602_18804.isIdealReduced_of_isProgenerator`,
     `Papers.arxiv_2602_18804.isIdealPairPrime_of_isProgenerator`,
     `Papers.arxiv_2602_18804.isIdealPrime_of_isProgenerator`.
-  - Corollary 5.1(1),(2),(4),(5) (`\label{did}`, lines 745–757) and Remark (lines 759–761):
+  - Corollary 5.1(1),(2),(4),(5) (lines 745–757) and Remark 5.1 (lines 759–761):
     `Papers.arxiv_2602_18804.IsCoprimeModule.hom`,
     `Papers.arxiv_2602_18804.isCoprimeModule_of_isPrimeModule_hom`,
     `Papers.arxiv_2602_18804.isPrimeModule_hom_iff`,

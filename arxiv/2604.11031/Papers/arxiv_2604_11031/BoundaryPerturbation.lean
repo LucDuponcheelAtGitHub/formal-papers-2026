@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,17 +34,16 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Reference: `Yassine_ISS.tex`, Section 2.3 (`\label{Sec:2.3}`),
-`(2.8)` (`\label{Def.checkA}`), Theorem 3.1 assumptions (`\label{Main1}`), Remark 3.1
-(`\label{Remark-on-well-posedness}`), and `(4.1)` (`\label{def:A}`).
+Reference: `Yassine_ISS.tex`, Section 3, eq. `(3.3)`,
+Theorem 3.1 assumptions, Remark 3.1, and Section 4, eq. `(4.1)`.
 
 ## Formalization notes
 
-* Assumption `(A1)` (`\label{inverse2}`) in `arXiv:2604.11031v1` states a uniform lower bound
+* Assumption `(A1)` (eq. `(3.4)`) in `arXiv:2604.11031v1` states a uniform lower bound
   `∀ λ ≥ λ₀, ...`; we formalize the sharp single-point Arendt condition at `λ₀ > s(A)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,7 +87,7 @@ theorem domain_eq_ker_sup_eigenSubmodule_of_mem_resolventSet
   have hz_diff_eig : z - z₀ ∈ eigenSubmodule tildeA μ := by
     rw [mem_eigenSubmodule_iff, tildeA.map_sub, Submodule.coe_sub, smul_sub]
     have hres := LinearPMap.smul_sub_apply_resolvent hμ (μ • (z : X) - tildeA z)
-    have hgen_z₀ : kerOp tildeA Γ ⟨x₀, hx₀_dom⟩ = tildeA z₀ := rfl
+    have hgen_z₀ : kerOp tildeA Γ ⟨x₀, hx₀_dom⟩ = tildeA z₀ := kerOp_apply tildeA Γ _
     rw [hgen_z₀] at hres
     have hsub0 : (μ • x₀ - tildeA z₀) - (μ • (z : X) - tildeA z) = 0 := sub_eq_zero.mpr hres
     exact sub_eq_zero.mp (by rw [← hsub0]; abel)
@@ -115,7 +114,7 @@ theorem bijective_gamma_domRestrict_eigenSubmodule_of_mem_resolventSet
 
 /-- Algebraic Dirichlet map $D_\mu := (\Gamma|_{\ker(\mu I - \tilde{A})})^{-1}$ at
 $\mu \in \rho(\tilde{A}|_{\ker \Gamma})$. -/
-def dirichletLinearMapOfResolvent (tildeA : X →ₗ.[ℝ] X) (Γ : tildeA.domain →ₗ[ℝ] Y)
+@[expose] def dirichletLinearMapOfResolvent (tildeA : X →ₗ.[ℝ] X) (Γ : tildeA.domain →ₗ[ℝ] Y)
     (hsurj : Function.Surjective Γ) (μ : ℝ) (hμ : μ ∈ (kerOp tildeA Γ).resolventSet) :
     Y →ₗ[ℝ] tildeA.domain :=
   (eigenSubmodule tildeA μ).subtype.comp
@@ -211,13 +210,13 @@ theorem dirichletMapFun_of_mem_resolventSet (tildeA : X →ₗ.[ℝ] X) (Γ : ti
   classical
   simp [dirichletMapFun, hμ]
 
-/-- **Coupled closed-loop operator `(4.1)` (`\label{def:A}`)**:
+/-- **Coupled closed-loop operator `(4.1)`**:
 $\mathcal{A} := \tilde{A}|_{\ker(G - P)}$ on domain $\{x \in D(\tilde{A}) : G x = P x\}$. -/
-def coupledOp (tildeA : X →ₗ.[ℝ] X) (G P : tildeA.domain →ₗ[ℝ] Y) : X →ₗ.[ℝ] X :=
+@[expose] def coupledOp (tildeA : X →ₗ.[ℝ] X) (G P : tildeA.domain →ₗ[ℝ] Y) : X →ₗ.[ℝ] X :=
   kerOp tildeA (G - P)
 
 theorem coupledOp_def (tildeA : X →ₗ.[ℝ] X) (G P : tildeA.domain →ₗ[ℝ] Y) :
-    coupledOp tildeA G P = kerOp tildeA (G - P) := rfl
+    coupledOp tildeA G P = kerOp tildeA (G - P) := by rfl
 
 theorem mem_coupledOp_domain_iff (tildeA : X →ₗ.[ℝ] X) (G P : tildeA.domain →ₗ[ℝ] Y) {x : X} :
     x ∈ (coupledOp tildeA G P).domain ↔ ∃ hx : x ∈ tildeA.domain, G ⟨x, hx⟩ = P ⟨x, hx⟩ := by
@@ -226,7 +225,8 @@ theorem mem_coupledOp_domain_iff (tildeA : X →ₗ.[ℝ] X) (G P : tildeA.domai
 
 theorem coupledOp_apply (tildeA : X →ₗ.[ℝ] X) (G P : tildeA.domain →ₗ[ℝ] Y)
     (x : (coupledOp tildeA G P).domain) :
-    coupledOp tildeA G P x = tildeA ⟨x.1, (mem_coupledOp_domain_iff tildeA G P).mp x.2 |>.1⟩ := rfl
+    coupledOp tildeA G P x =
+      tildeA ⟨x.1, (mem_coupledOp_domain_iff tildeA G P).mp x.2 |>.1⟩ := by rfl
 
 end ResolventGreiner
 
@@ -264,7 +264,7 @@ theorem dirichlet_nonneg_of_base {tildeA : X →ₗ.[ℝ] X} {G : tildeA.domain 
     (smul_nonneg (sub_nonneg.mpr hμ_le_ν) (hR_pos _ (hν_pos y hy)))
 
 /-- Continuous operator $D_\mu : Y \toL[\mathbb{R}] X$ for $\mu > s(A)$ (Remark 3.1). -/
-def dirichletCLMOfBase {tildeA : X →ₗ.[ℝ] X} {G : tildeA.domain →ₗ[ℝ] Y}
+@[expose] def dirichletCLMOfBase {tildeA : X →ₗ.[ℝ] X} {G : tildeA.domain →ₗ[ℝ] Y}
     (hres : IsResolventPositive (kerOp tildeA G)) (hsurj : Function.Surjective G)
     (hD_ev : ∃ μ₂ : ℝ, ∀ μ : ℝ, μ₂ ≤ μ → ∃ hμ : μ ∈ (kerOp tildeA G).resolventSet,
       ∀ y : Y, 0 ≤ y → 0 ≤ (dirichletLinearMapOfResolvent tildeA G hsurj μ hμ y : X))
@@ -284,11 +284,11 @@ theorem dirichletCLMOfBase_apply {tildeA : X →ₗ.[ℝ] X} {G : tildeA.domain 
     (μ : ℝ) (hμ : spectralBound (kerOp tildeA G) < (μ : EReal)) (y : Y) :
     dirichletCLMOfBase hres hsurj hD_ev μ hμ y =
       (dirichletLinearMapOfResolvent tildeA G hsurj μ
-        (hres.mem_resolventSet_and_resolvent_nonneg hμ).1 y : X) := rfl
+        (hres.mem_resolventSet_and_resolvent_nonneg hμ).1 y : X) := by rfl
 
 /-- Continuous positive feedback operator $P D_\mu \in \mathcal{L}(Y)$ for $\mu > s(A)$
 (Remark 3.1). -/
-def pdCLMOfBase {tildeA : X →ₗ.[ℝ] X} {G P : tildeA.domain →ₗ[ℝ] Y}
+@[expose] def pdCLMOfBase {tildeA : X →ₗ.[ℝ] X} {G P : tildeA.domain →ₗ[ℝ] Y}
     (hres : IsResolventPositive (kerOp tildeA G)) (hsurj : Function.Surjective G)
     (hD_ev : ∃ μ₂ : ℝ, ∀ μ : ℝ, μ₂ ≤ μ → ∃ hμ : μ ∈ (kerOp tildeA G).resolventSet,
       ∀ y : Y, 0 ≤ y → 0 ≤ (dirichletLinearMapOfResolvent tildeA G hsurj μ hμ y : X))
@@ -309,9 +309,9 @@ theorem pdCLMOfBase_apply {tildeA : X →ₗ.[ℝ] X} {G P : tildeA.domain →�
     (μ : ℝ) (hμ : spectralBound (kerOp tildeA G) < (μ : EReal)) (y : Y) :
     pdCLMOfBase hres hsurj hD_ev hP μ hμ y =
       P (dirichletLinearMapOfResolvent tildeA G hsurj μ
-        (hres.mem_resolventSet_and_resolvent_nonneg hμ).1 y) := rfl
+        (hres.mem_resolventSet_and_resolvent_nonneg hμ).1 y) := by rfl
 
-/-- **Standing Assumptions `(A1)`–`(A4)` of Theorem 3.1 (`\label{Main1}`)**:
+/-- **Standing Assumptions `(A1)`–`(A4)` of Theorem 3.1**:
 - `(A1)`: $A := \tilde{A}|_{\ker G}$ is densely defined, resolvent positive, and satisfies the
   Arendt cone resolvent lower bound $\|R(\lambda_0, A) x\| \ge c \|x\|$ at some
   $\lambda_0 > s(A)$.
@@ -415,14 +415,15 @@ theorem resolvent_kerOp_nonneg (hca : BoundaryCouplingAssumptions tildeA G P)
   (hca.resolventPositive_ker.mem_resolventSet_and_resolvent_nonneg hμ).2 x hx
 
 /-- Bounded Dirichlet operator $D_\mu \in \mathcal{L}(Y, X)$ for $\mu > s(A)$. -/
-def dirichletCLM (μ : ℝ) (hμ : spectralBound (kerOp tildeA G) < (μ : EReal)) : Y →L[ℝ] X :=
+@[expose] def dirichletCLM (μ : ℝ) (hμ : spectralBound (kerOp tildeA G) < (μ : EReal)) :
+    Y →L[ℝ] X :=
   dirichletCLMOfBase hca.resolventPositive_ker hca.surjective_G hca.dirichlet_nonneg_eventually μ hμ
 
 @[simp, grind =]
 theorem dirichletCLM_apply (μ : ℝ) (hμ : spectralBound (kerOp tildeA G) < (μ : EReal)) (y : Y) :
     hca.dirichletCLM μ hμ y =
       (dirichletLinearMapOfResolvent tildeA G hca.surjective_G μ
-        (hca.mem_resolventSet_kerOp hμ) y : X) := rfl
+        (hca.mem_resolventSet_kerOp hμ) y : X) := by rfl
 
 /-- Positivity of $D_\mu$ for all $\mu > s(A)$ (Remark 3.1). -/
 theorem dirichletCLM_nonneg {μ : ℝ} (hμ : spectralBound (kerOp tildeA G) < (μ : EReal))
@@ -462,7 +463,7 @@ theorem dirichletCLM_eq_greinerDirichletCLM
   ext y; simp [dirichletLinearMap_eq_dirichletLinearMapOfResolvent]
 
 /-- Boundary control operator $B \in \mathcal{L}(Y, X_{-1, A})$ associated with $(A, G)$. -/
-def boundaryControlOp : Y →L[ℝ] ExtrapolationSpace hca.uncoupledSemigroup :=
+@[expose] def boundaryControlOp : Y →L[ℝ] ExtrapolationSpace hca.uncoupledSemigroup :=
   Papers.arxiv_2604_11031.boundaryControlOp tildeA G hca.uncoupledSemigroup_generator
     hca.surjective_G (hca.mem_resolventSet_uncoupled hca.spectralBound_lt_lambda0)
     hca.cont_dirichlet_lambda0
@@ -497,7 +498,7 @@ theorem boundaryControlOp_mem_nonnegCone {y : Y} (hy : 0 ≤ y) :
   exact hres ▸ hca.dirichletCLM_nonneg hω hy
 
 /-- Bounded positive feedback operator $P D_\mu \in \mathcal{L}(Y)$ for $\mu > s(A)$. -/
-def pdCLM (μ : ℝ) (hμ : spectralBound (kerOp tildeA G) < (μ : EReal)) : Y →L[ℝ] Y :=
+@[expose] def pdCLM (μ : ℝ) (hμ : spectralBound (kerOp tildeA G) < (μ : EReal)) : Y →L[ℝ] Y :=
   pdCLMOfBase hca.resolventPositive_ker hca.surjective_G hca.dirichlet_nonneg_eventually
     hca.P_nonneg μ hμ
 
@@ -505,7 +506,7 @@ def pdCLM (μ : ℝ) (hμ : spectralBound (kerOp tildeA G) < (μ : EReal)) : Y �
 theorem pdCLM_apply (μ : ℝ) (hμ : spectralBound (kerOp tildeA G) < (μ : EReal)) (y : Y) :
     hca.pdCLM μ hμ y =
       P (dirichletLinearMapOfResolvent tildeA G hca.surjective_G μ
-        (hca.mem_resolventSet_kerOp hμ) y) := rfl
+        (hca.mem_resolventSet_kerOp hμ) y) := by rfl
 
 theorem pdCLM_nonneg {μ : ℝ} (hμ : spectralBound (kerOp tildeA G) < (μ : EReal))
     {y : Y} (hy : 0 ≤ y) : 0 ≤ hca.pdCLM μ hμ y :=
@@ -533,7 +534,7 @@ theorem gelfandRadius_pdCLM_lt_one_of_le {μ : ℝ} (hμ : hca.lambda1 ≤ μ) :
       hca.gelfandRadius_pdCLM_lambda1_lt_one
 
 /-- Bounded operator $P R(\mu, A) \in \mathcal{L}(X, Y)$ for $\mu > s(A)$. -/
-def prCLM (μ : ℝ) (hμ : spectralBound (kerOp tildeA G) < (μ : EReal)) : X →L[ℝ] Y :=
+@[expose] def prCLM (μ : ℝ) (hμ : spectralBound (kerOp tildeA G) < (μ : EReal)) : X →L[ℝ] Y :=
   let hμ_res := hca.mem_resolventSet_kerOp hμ
   let R_toDom : X →ₗ[ℝ] tildeA.domain :=
     { toFun := fun x ↦ ⟨(kerOp tildeA G).resolvent μ x,
@@ -548,7 +549,7 @@ def prCLM (μ : ℝ) (hμ : spectralBound (kerOp tildeA G) < (μ : EReal)) : X �
 theorem prCLM_apply (μ : ℝ) (hμ : spectralBound (kerOp tildeA G) < (μ : EReal)) (x : X) :
     hca.prCLM μ hμ x = P ⟨(kerOp tildeA G).resolvent μ x,
       (mem_kerOp_domain_iff tildeA G).mp
-        (LinearPMap.resolvent_mem_domain (hca.mem_resolventSet_kerOp hμ) x) |>.1⟩ := rfl
+        (LinearPMap.resolvent_mem_domain (hca.mem_resolventSet_kerOp hμ) x) |>.1⟩ := by rfl
 
 theorem prCLM_nonneg {μ : ℝ} (hμ : spectralBound (kerOp tildeA G) < (μ : EReal))
     {x : X} (hx : 0 ≤ x) : 0 ≤ hca.prCLM μ hμ x :=
@@ -558,61 +559,132 @@ end BoundaryCouplingAssumptions
 
 section CheckOp
 
-/-- **Extrapolated coupled operator `(2.8)` (`\label{Def.checkA}`)**:
+theorem checkOp_zero_mem {tildeA : X →ₗ.[ℝ] X} {G P : tildeA.domain →ₗ[ℝ] Y}
+    (hca : BoundaryCouplingAssumptions tildeA G P) :
+    ∃ hx : (0 : X) ∈ tildeA.domain,
+      extrapolatedGeneratorCLM hca.uncoupledSemigroup 0 +
+          hca.boundaryControlOp (P ⟨0, hx⟩) ∈
+        Set.range (ExtrapolationSpace.embed hca.uncoupledSemigroup) :=
+  ⟨tildeA.domain.zero_mem, 0, by
+    simp [show (⟨0, tildeA.domain.zero_mem⟩ : tildeA.domain) = 0 from rfl]⟩
+
+theorem checkOp_add_mem {tildeA : X →ₗ.[ℝ] X} {G P : tildeA.domain →ₗ[ℝ] Y}
+    (hca : BoundaryCouplingAssumptions tildeA G P) {x₁ x₂ : X}
+    (hx₁_mem : ∃ hx : x₁ ∈ tildeA.domain,
+      extrapolatedGeneratorCLM hca.uncoupledSemigroup x₁ +
+          hca.boundaryControlOp (P ⟨x₁, hx⟩) ∈
+        Set.range (ExtrapolationSpace.embed hca.uncoupledSemigroup))
+    (hx₂_mem : ∃ hx : x₂ ∈ tildeA.domain,
+      extrapolatedGeneratorCLM hca.uncoupledSemigroup x₂ +
+          hca.boundaryControlOp (P ⟨x₂, hx⟩) ∈
+        Set.range (ExtrapolationSpace.embed hca.uncoupledSemigroup)) :
+    ∃ hx : x₁ + x₂ ∈ tildeA.domain,
+      extrapolatedGeneratorCLM hca.uncoupledSemigroup (x₁ + x₂) +
+          hca.boundaryControlOp (P ⟨x₁ + x₂, hx⟩) ∈
+        Set.range (ExtrapolationSpace.embed hca.uncoupledSemigroup) := by
+  obtain ⟨hx₁, w₁, hw₁⟩ := hx₁_mem
+  obtain ⟨hx₂, w₂, hw₂⟩ := hx₂_mem
+  refine ⟨tildeA.domain.add_mem hx₁ hx₂, w₁ + w₂, ?_⟩
+  have hsub : (⟨x₁ + x₂, tildeA.domain.add_mem hx₁ hx₂⟩ : tildeA.domain) =
+      ⟨x₁, hx₁⟩ + ⟨x₂, hx₂⟩ := Subtype.ext rfl
+  rw [hsub, P.map_add, (extrapolatedGeneratorCLM hca.uncoupledSemigroup).map_add,
+    hca.boundaryControlOp.map_add, (ExtrapolationSpace.embed hca.uncoupledSemigroup).map_add]
+  calc ExtrapolationSpace.embed hca.uncoupledSemigroup w₁ +
+          ExtrapolationSpace.embed hca.uncoupledSemigroup w₂
+      = (extrapolatedGeneratorCLM hca.uncoupledSemigroup x₁ +
+            hca.boundaryControlOp (P ⟨x₁, hx₁⟩)) +
+          (extrapolatedGeneratorCLM hca.uncoupledSemigroup x₂ +
+            hca.boundaryControlOp (P ⟨x₂, hx₂⟩)) := by rw [hw₁, hw₂]
+    _ = extrapolatedGeneratorCLM hca.uncoupledSemigroup x₁ +
+          extrapolatedGeneratorCLM hca.uncoupledSemigroup x₂ +
+          (hca.boundaryControlOp (P ⟨x₁, hx₁⟩) +
+            hca.boundaryControlOp (P ⟨x₂, hx₂⟩)) := by abel
+
+theorem checkOp_smul_mem {tildeA : X →ₗ.[ℝ] X} {G P : tildeA.domain →ₗ[ℝ] Y}
+    (hca : BoundaryCouplingAssumptions tildeA G P) (c : ℝ) {x : X}
+    (hx_mem : ∃ hx : x ∈ tildeA.domain,
+      extrapolatedGeneratorCLM hca.uncoupledSemigroup x +
+          hca.boundaryControlOp (P ⟨x, hx⟩) ∈
+        Set.range (ExtrapolationSpace.embed hca.uncoupledSemigroup)) :
+    ∃ hx : c • x ∈ tildeA.domain,
+      extrapolatedGeneratorCLM hca.uncoupledSemigroup (c • x) +
+          hca.boundaryControlOp (P ⟨c • x, hx⟩) ∈
+        Set.range (ExtrapolationSpace.embed hca.uncoupledSemigroup) := by
+  obtain ⟨hx, w, hw⟩ := hx_mem
+  refine ⟨tildeA.domain.smul_mem c hx, c • w, ?_⟩
+  have hsub : (⟨c • x, tildeA.domain.smul_mem c hx⟩ : tildeA.domain) =
+      c • ⟨x, hx⟩ := Subtype.ext rfl
+  rw [hsub, P.map_smul, (extrapolatedGeneratorCLM hca.uncoupledSemigroup).map_smul,
+    hca.boundaryControlOp.map_smul, (ExtrapolationSpace.embed hca.uncoupledSemigroup).map_smul,
+    ← smul_add, hw]
+
+/-- **Extrapolated coupled operator `(3.3)`**:
 $\check{\mathcal{A}} x := (A_{-1} + B P) x$ on
 $D(\check{\mathcal{A}}) := \{x \in D(\tilde{A}) : (A_{-1} + B P) x \in X\}$. -/
-def checkOp {tildeA : X →ₗ.[ℝ] X} {G P : tildeA.domain →ₗ[ℝ] Y}
+@[expose] def checkOp {tildeA : X →ₗ.[ℝ] X} {G P : tildeA.domain →ₗ[ℝ] Y}
     (hca : BoundaryCouplingAssumptions tildeA G P) : X →ₗ.[ℝ] X where
   domain :=
     { carrier := {x : X | ∃ hx : x ∈ tildeA.domain,
         extrapolatedGeneratorCLM hca.uncoupledSemigroup x +
-          hca.boundaryControlOp (P ⟨x, hx⟩) ∈ Set.range (ExtrapolationSpace.embed _)}
-      zero_mem' := ⟨tildeA.domain.zero_mem, ⟨0, by
-        simp [show (⟨0, tildeA.domain.zero_mem⟩ : tildeA.domain) = 0 from rfl]⟩⟩
-      add_mem' := by
-        rintro x₁ x₂ ⟨hx₁, w₁, hw₁⟩ ⟨hx₂, w₂, hw₂⟩
-        refine ⟨tildeA.domain.add_mem hx₁ hx₂, w₁ + w₂, ?_⟩
-        have hsub : (⟨x₁ + x₂, tildeA.domain.add_mem hx₁ hx₂⟩ : tildeA.domain) =
-            ⟨x₁, hx₁⟩ + ⟨x₂, hx₂⟩ := rfl
-        rw [hsub, P.map_add, map_add, map_add, map_add,
-          show extrapolatedGeneratorCLM hca.uncoupledSemigroup x₁ +
-              extrapolatedGeneratorCLM hca.uncoupledSemigroup x₂ +
-              (hca.boundaryControlOp (P ⟨x₁, hx₁⟩) + hca.boundaryControlOp (P ⟨x₂, hx₂⟩)) =
-            (extrapolatedGeneratorCLM hca.uncoupledSemigroup x₁ +
-              hca.boundaryControlOp (P ⟨x₁, hx₁⟩)) +
-            (extrapolatedGeneratorCLM hca.uncoupledSemigroup x₂ +
-              hca.boundaryControlOp (P ⟨x₂, hx₂⟩)) by abel, hw₁, hw₂]
-      smul_mem' := by
-        rintro c x ⟨hx, w, hw⟩
-        refine ⟨tildeA.domain.smul_mem c hx, c • w, ?_⟩
-        have hsub : (⟨c • x, tildeA.domain.smul_mem c hx⟩ : tildeA.domain) =
-            c • ⟨x, hx⟩ := rfl
-        rw [hsub, P.map_smul, map_smul, map_smul, map_smul, ← smul_add, hw] }
+          hca.boundaryControlOp (P ⟨x, hx⟩) ∈
+          Set.range (ExtrapolationSpace.embed hca.uncoupledSemigroup)}
+      zero_mem' := checkOp_zero_mem hca
+      add_mem' := fun hx₁ hx₂ ↦ checkOp_add_mem hca hx₁ hx₂
+      smul_mem' := fun c _ hx ↦ checkOp_smul_mem hca c hx }
   toFun :=
     { toFun := fun x ↦ x.2.choose_spec.choose
       map_add' := fun x₁ x₂ ↦ by
         apply ExtrapolationSpace.embed_injective hca.uncoupledSemigroup
-        have h12 := (x₁ + x₂).2.choose_spec.choose_spec
-        have h1 := x₁.2.choose_spec.choose_spec
-        have h2 := x₂.2.choose_spec.choose_spec
         have hsub : (⟨(x₁ + x₂).1, (x₁ + x₂).2.choose⟩ : tildeA.domain) =
-            ⟨x₁.1, x₁.2.choose⟩ + ⟨x₂.1, x₂.2.choose⟩ := rfl
-        rw [map_add, h12, h1, h2, hsub, P.map_add, Submodule.coe_add, map_add, map_add]; abel
+            ⟨x₁.1, x₁.2.choose⟩ + ⟨x₂.1, x₂.2.choose⟩ := Subtype.ext rfl
+        calc ExtrapolationSpace.embed hca.uncoupledSemigroup (x₁ + x₂).2.choose_spec.choose
+            = extrapolatedGeneratorCLM hca.uncoupledSemigroup (x₁ + x₂).1 +
+                hca.boundaryControlOp (P ⟨(x₁ + x₂).1, (x₁ + x₂).2.choose⟩) :=
+              (x₁ + x₂).2.choose_spec.choose_spec
+          _ = (extrapolatedGeneratorCLM hca.uncoupledSemigroup x₁.1 +
+                  extrapolatedGeneratorCLM hca.uncoupledSemigroup x₂.1) +
+                (hca.boundaryControlOp (P ⟨x₁.1, x₁.2.choose⟩) +
+                  hca.boundaryControlOp (P ⟨x₂.1, x₂.2.choose⟩)) := by
+              rw [hsub, P.map_add, Submodule.coe_add,
+                (extrapolatedGeneratorCLM hca.uncoupledSemigroup).map_add,
+                hca.boundaryControlOp.map_add]
+          _ = (extrapolatedGeneratorCLM hca.uncoupledSemigroup x₁.1 +
+                  hca.boundaryControlOp (P ⟨x₁.1, x₁.2.choose⟩)) +
+                (extrapolatedGeneratorCLM hca.uncoupledSemigroup x₂.1 +
+                  hca.boundaryControlOp (P ⟨x₂.1, x₂.2.choose⟩)) := by abel
+          _ = ExtrapolationSpace.embed hca.uncoupledSemigroup x₁.2.choose_spec.choose +
+                ExtrapolationSpace.embed hca.uncoupledSemigroup x₂.2.choose_spec.choose :=
+              congrArg₂ (· + ·) x₁.2.choose_spec.choose_spec.symm
+                x₂.2.choose_spec.choose_spec.symm
+          _ = ExtrapolationSpace.embed hca.uncoupledSemigroup
+                (x₁.2.choose_spec.choose + x₂.2.choose_spec.choose) :=
+              ((ExtrapolationSpace.embed hca.uncoupledSemigroup).map_add _ _).symm
       map_smul' := fun c x ↦ by
         apply ExtrapolationSpace.embed_injective hca.uncoupledSemigroup
-        have hcx := (c • x).2.choose_spec.choose_spec
-        have hx := x.2.choose_spec.choose_spec
         have hsub : (⟨(c • x).1, (c • x).2.choose⟩ : tildeA.domain) =
-            c • ⟨x.1, x.2.choose⟩ := rfl
-        rw [RingHom.id_apply, map_smul, hcx, hx, hsub, P.map_smul, Submodule.coe_smul_of_tower,
-          map_smul, map_smul, smul_add] }
+            c • ⟨x.1, x.2.choose⟩ := Subtype.ext rfl
+        rw [RingHom.id_apply]
+        calc ExtrapolationSpace.embed hca.uncoupledSemigroup (c • x).2.choose_spec.choose
+            = extrapolatedGeneratorCLM hca.uncoupledSemigroup (c • x).1 +
+                hca.boundaryControlOp (P ⟨(c • x).1, (c • x).2.choose⟩) :=
+              (c • x).2.choose_spec.choose_spec
+          _ = c • (extrapolatedGeneratorCLM hca.uncoupledSemigroup x.1 +
+                  hca.boundaryControlOp (P ⟨x.1, x.2.choose⟩)) := by
+              rw [hsub, P.map_smul, Submodule.coe_smul_of_tower,
+                (extrapolatedGeneratorCLM hca.uncoupledSemigroup).map_smul,
+                hca.boundaryControlOp.map_smul, smul_add]
+          _ = c • ExtrapolationSpace.embed hca.uncoupledSemigroup x.2.choose_spec.choose :=
+              congrArg (c • ·) x.2.choose_spec.choose_spec.symm
+          _ = ExtrapolationSpace.embed hca.uncoupledSemigroup (c • x.2.choose_spec.choose) :=
+              ((ExtrapolationSpace.embed hca.uncoupledSemigroup).map_smul _ _).symm }
 
 theorem checkOp_embed_apply {tildeA : X →ₗ.[ℝ] X} {G P : tildeA.domain →ₗ[ℝ] Y}
     (hca : BoundaryCouplingAssumptions tildeA G P) (x : (checkOp hca).domain) :
     ExtrapolationSpace.embed hca.uncoupledSemigroup (checkOp hca x) =
       extrapolatedGeneratorCLM hca.uncoupledSemigroup (x : X) +
         hca.boundaryControlOp (P ⟨x.1, x.2.choose⟩) :=
-  x.2.choose_spec.choose_spec
+  (x.2.choose_spec.choose_spec :
+    ExtrapolationSpace.embed hca.uncoupledSemigroup (checkOp hca x) = _)
 
 /-- Operator identity $\check{\mathcal{A}} = \mathcal{A}$ (`(4.15)`). -/
 theorem checkOp_eq_coupledOp {tildeA : X →ₗ.[ℝ] X} {G P : tildeA.domain →ₗ[ℝ] Y}
@@ -647,7 +719,7 @@ theorem checkOp_eq_coupledOp {tildeA : X →ₗ.[ℝ] X} {G P : tildeA.domain �
     apply ExtrapolationSpace.embed_injective hca.uncoupledSemigroup
     rw [checkOp_embed_apply hca ⟨x, hx₁⟩, coupledOp_apply]
     have hx_sub : (⟨x, hx₁.choose⟩ : tildeA.domain) =
-        ⟨x, (mem_coupledOp_domain_iff tildeA G P).mp hx₂ |>.1⟩ := rfl
+        ⟨x, (mem_coupledOp_domain_iff tildeA G P).mp hx₂ |>.1⟩ := by rfl
     have hGP : G ⟨x, (mem_coupledOp_domain_iff tildeA G P).mp hx₂ |>.1⟩ =
         P ⟨x, (mem_coupledOp_domain_iff tildeA G P).mp hx₂ |>.1⟩ :=
       (mem_coupledOp_domain_iff tildeA G P).mp hx₂ |>.2

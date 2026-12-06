@@ -1,0 +1,8 @@
+Build completed successfully (6736 jobs).
+duplicate-declarations: checked 9 local modules and 5774 dependency modules; no duplicate declarations.
+axioms: audited 989 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 3 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.FreeGroup.hananyMeiriPuder_commutatorPow_wordProfinitelyRigid","PaperLib.FreeGroup.parzanchevskiPuder_isFreeFactor_of_uniform_measure","PaperLib.FreeGroup.wilton_orientableSurfaceWord_wordProfinitelyRigid"]
+[«arxiv-2602-12815»/Papers_arxiv_2602_12815:default] Axiom audit: 4494 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.GroupTheory.Profinite.FreeFactorPillar.0.PaperLib.FreeGroup.wilton_orientableSurfaceWord_wordProfinitelyRigid.megatheoremAx, _private.PaperLib.GroupTheory.Profinite.FreeFactorPillar.0.PaperLib.FreeGroup.parzanchevskiPuder_isFreeFactor_of_uniform_measure.megatheoremAx, propext, _private.PaperLib.GroupTheory.Profinite.FreeFactorPillar.0.PaperLib.FreeGroup.hananyMeiriPuder_commutatorPow_wordProfinitelyRigid.megatheoremAx]
+-- Linting passed for «arxiv-2602-12815»/Papers_arxiv_2602_12815:default.
+OK   /work/paper/formalization.yaml
+eligible for public

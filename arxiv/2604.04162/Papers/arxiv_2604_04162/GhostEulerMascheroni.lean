@@ -37,7 +37,7 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
 ## Source correspondence
 
 - `Revised_Laplace_ghosts.tex`:
-  - Theorem `\label{thm:ghost}` (L1096–1099): `integrableOn_exp_neg_exp_Ioi`,
+  - Theorem 6.4 (L1096–1099): `integrableOn_exp_neg_exp_Ioi`,
     `integrableOn_one_sub_exp_neg_exp_Iic`, `integral_one_sub_exp_neg_exp_Iic_sub_Ioi`.
 -/
 

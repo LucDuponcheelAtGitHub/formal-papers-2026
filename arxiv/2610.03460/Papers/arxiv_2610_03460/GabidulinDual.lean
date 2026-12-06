@@ -10,7 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2610_03460.Defs
+public import PaperLib.InformationTheory.Coding.Gabidulin
 public import Mathlib.RingTheory.Trace.Basic
 import PaperLib.FieldTheory.Finite.NormalBasis
 import Mathlib.FieldTheory.Finite.Basic

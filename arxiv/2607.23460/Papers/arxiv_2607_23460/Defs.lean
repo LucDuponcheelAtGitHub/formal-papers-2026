@@ -185,6 +185,11 @@ def generalHeavyBaseThreshold (L V W : ℕ) : ℕ :=
 def HasHeavyBase {n : ℕ} (B : ℕ) (a : Fin n → ℕ) : Prop :=
   ∀ c : Fin n, B ≤ a c
 
+attribute [nolint defsWithUnderscore] horizCover coverCount BlockCover.t BlockCover.s BlockCover.f
+  BlockCover.wCost BlockCover.totalHoriz optCost colCost wPeriod foldStep foldArraySub foldArray
+  residueShift tailReachSub residueBoundSub residueBound classSum minClassWCost classResidueBound
+  heavyBaseB1 heavyBaseB2 heavyBaseThreshold generalHeavyBaseThreshold HasHeavyBase
+
 /-! ### Semantic API lemmas -/
 
 /-- Horizontal coverage as a filtered finite sum. -/

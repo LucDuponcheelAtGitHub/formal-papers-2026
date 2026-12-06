@@ -45,12 +45,12 @@ derivation of the central flow at the edge of stability.
   `eq_zero_of_tendsto_discreteDiff_of_isBounded`,
   `eq_zero_of_discreteDiff_eq_const_add_alternating_of_isBounded`): Sections 4.2, 5, 6, and
   Appendices A–C (`notes.tex`, lines 365–379, 689–695, 926–933).
-* Lemma 4.2 (`\label{lem:secular}`, `notes.tex`, lines 342–357): `secular_iff`,
+* Lemma 4.2 (`notes.tex`, lines 342--357): `secular_iff`,
   `exists_isBounded_secular_iff`, `beta_eq_zero_of_isBounded_secular`.
-* Lemma C.1 (`\label{lem:secular-general}`, `notes.tex`, lines 886–918): `secular_general_iff`,
+* Lemma C.1 (`notes.tex`, lines 886--918): `secular_general_iff`,
   `exists_isBounded_secular_general_iff`, `beta_eq_zero_of_isBounded_secular_general`, and the
   inner-product vector extension `beta_eq_zero_of_isBounded_secular_euclidean`.
-* Lemma A.1 (`\label{lem:periodic}`, `notes.tex`, lines 709–740):
+* Lemma A.1 (`notes.tex`, lines 709--740):
   `periodic_exists_isBounded_primitive_iff`,
   `periodAverage_eq_zero_of_hasDerivAt_of_isBounded`, `periodAverage_deriv_eq_zero_of_periodic`.
 * Long-time ergodic averaging and compactness extraction (`notes.tex`, lines 965–977):

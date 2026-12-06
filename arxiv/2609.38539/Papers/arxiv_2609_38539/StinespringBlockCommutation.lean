@@ -1,18 +1,9 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: James Tian, "UCP Extension in Dimension
-   Three", arXiv:2609.38539, https://arxiv.org/abs/2609.38539. Original paper copyright (c) 2026
-   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: James Tian,
-"UCP Extension in Dimension Three", arXiv:2609.38539 (v1),
+"UCP Extension in Dimension Three", arXiv:2609.38539v1,
 https://arxiv.org/abs/2609.38539. Original paper copyright (c) 2026 James Tian,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -29,7 +20,7 @@ import PaperLib.Analysis.CStarAlgebra.Stinespring
 /-!
 # Stinespring Dilation Block-Projection Commutation
 
-This module proves Step 1 (`\label{eq:2-5}`, `\label{eq:2-6}`–`\label{eq:2-9}`)
+This module proves Step 1 (`ucp.tex:615-721`)
 of Lemma 2.3 in James Tian, *UCP Extension in Dimension Three* (`arXiv:2609.38539v1`, Section 2):
 for any UCP extension $\Psi : M_{3r}(A) \to M_{3r}(B)$ of $\widehat{\phi} : R(S) \to M_{3r}(B)$,
 representing $B$ faithfully on $H_0$ and taking a Stinespring dilation $(\rho, W, L)$ of $\Psi$ on
@@ -45,15 +36,14 @@ $j = 1, 2, 3$. All declarations live inside `namespace Papers.arxiv_2609_38539`.
 ## Source correspondence
 
 Cites `ucp.tex` (`arXiv:2609.38539v1`):
-- `\label{eq:2-5}`,
-  `\label{eq:2-9}`: `blockProj_map_and_mem_md`.
+- Step 1 of Lemma 2.3 (`ucp.tex:615-721`): `blockProj_map_and_mem_md`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

@@ -11,11 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Dynamics.Birkhoff.BochnerErgodic
+public import Mathlib.Dynamics.Ergodic.Ergodic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Probability.Independence.Basic
 
+import PaperLib.Dynamics.Birkhoff.BochnerErgodic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Probability.Independence.Integration
 
@@ -25,7 +26,7 @@ import Mathlib.Probability.Independence.Integration
 This module formalizes the sample-path and stationary ergodic theory of first-order age dispersion
 in single-source single-sink status update systems from arXiv:2608.01006 (v1) (Sections I, II-A,
 and II-B). Higher-order age dispersion and higher-order Age of Information (Section III) are
-formalized in `Papers.«arxiv-2608.01006».HigherOrderAoi`.
+formalized in `Papers.arxiv_2608_01006.HigherOrderAoi`.
 
 - **Sample-path AoI and first-order age dispersion**: For delivered status updates with generation
   timestamps $t_i$ and delivery timestamps $t'_i$, we define the most recently received update
@@ -46,27 +47,27 @@ formalized in `Papers.«arxiv-2608.01006».HigherOrderAoi`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2608.01006».mostRecentIndex`, `Papers.«arxiv-2608.01006».mostRecentTimestamp`,
-  `Papers.«arxiv-2608.01006».aoiProcess`, `Papers.«arxiv-2608.01006».ageDispersion`:
+- `Papers.arxiv_2608_01006.mostRecentIndex`, `Papers.arxiv_2608_01006.mostRecentTimestamp`,
+  `Papers.arxiv_2608_01006.aoiProcess`, `Papers.arxiv_2608_01006.ageDispersion`:
   sample-path update index $N(\tau)$, timestamp $U(\tau)$, AoI $\Delta(\tau)$, and first-order
   age dispersion $D(\tau)$.
-- `Papers.«arxiv-2608.01006».interdepartureTime`, `Papers.«arxiv-2608.01006».interarrivalTime`,
-  `Papers.«arxiv-2608.01006».dispersionParallelogramArea`,
-  `Papers.«arxiv-2608.01006».timeAvgAgeDispersion`,
-  `Papers.«arxiv-2608.01006».intervalIntegral_eq_of_const_on_Ioo`,
-  `Papers.«arxiv-2608.01006».dispersionParallelogramArea_eq`,
-  `Papers.«arxiv-2608.01006».timeAvgAgeDispersion_eq_sum_integral`,
-  `Papers.«arxiv-2608.01006».timeAvgAgeDispersion_eq_sum_area_div`,
-  `Papers.«arxiv-2608.01006».timeAvgAgeDispersion_eq_sum_mul_div_sum`:
+- `Papers.arxiv_2608_01006.interdepartureTime`, `Papers.arxiv_2608_01006.interarrivalTime`,
+  `Papers.arxiv_2608_01006.dispersionParallelogramArea`,
+  `Papers.arxiv_2608_01006.timeAvgAgeDispersion`,
+  `Papers.arxiv_2608_01006.intervalIntegral_eq_of_const_on_Ioo`,
+  `Papers.arxiv_2608_01006.dispersionParallelogramArea_eq`,
+  `Papers.arxiv_2608_01006.timeAvgAgeDispersion_eq_sum_integral`,
+  `Papers.arxiv_2608_01006.timeAvgAgeDispersion_eq_sum_area_div`,
+  `Papers.arxiv_2608_01006.timeAvgAgeDispersion_eq_sum_mul_div_sum`:
   interdeparture times $Y_i$, interarrival times $X_i$, parallelogram areas $Q_i = X_i Y_{i+1}$,
   and closed-form partition formulas for $\overline{D}_n$.
-- `Papers.«arxiv-2608.01006».avgAgeDispersion`,
-  `Papers.«arxiv-2608.01006».tendsto_timeAvgAgeDispersion_of_cesaro`,
-  `Papers.«arxiv-2608.01006».ae_tendsto_timeAvgAgeDispersion_of_ergodic`,
-  `Papers.«arxiv-2608.01006».systemTime`,
-  `Papers.«arxiv-2608.01006».interarrivalTime_eq_interdepartureTime_add_systemTime_sub`,
-  `Papers.«arxiv-2608.01006».avgAgeDispersion_eq_of_interarrival_decomp`,
-  `Papers.«arxiv-2608.01006».avgAgeDispersion_eq_integral_of_indepFun`:
+- `Papers.arxiv_2608_01006.avgAgeDispersion`,
+  `Papers.arxiv_2608_01006.tendsto_timeAvgAgeDispersion_of_cesaro`,
+  `Papers.arxiv_2608_01006.ae_tendsto_timeAvgAgeDispersion_of_ergodic`,
+  `Papers.arxiv_2608_01006.systemTime`,
+  `Papers.arxiv_2608_01006.interarrivalTime_eq_interdepartureTime_add_systemTime_sub`,
+  `Papers.arxiv_2608_01006.avgAgeDispersion_eq_of_interarrival_decomp`,
+  `Papers.arxiv_2608_01006.avgAgeDispersion_eq_integral_of_indepFun`:
   ensemble average age dispersion $\overline{D}$, Cesàro and almost-sure ergodic limits, system
   time $T_i$, interarrival decomposition $X_i = Y_i + T_{i-1} - T_i$, and reduction to
   $\mathbb{E}[Y_i]$.
@@ -76,27 +77,27 @@ formalized in `Papers.«arxiv-2608.01006».HigherOrderAoi`.
 Corresponds to `Age_Dispersion.tex` (Sections I, II-A, II-B,
 and Figure 2):
 
-- `\label{System Model}` (Section I & Section II-A, lines 108–175):
+- System Model (Section I & Section II-A, `Age_Dispersion.tex:108-175`):
   `mostRecentTimestamp`, `aoiProcess`, `ageDispersion`, `aoiProcess_add_ageDispersion`,
   `sub_aoiProcess_eq_ageDispersion`, `ageDispersion_nonneg`.
-- `\label{mnb00}` (Eq. (1), line 165):
+- Eq. (1) (`Age_Dispersion.tex:165`):
   `mostRecentIndex`, `mostRecentIndex_def`, `mostRecentIndex_eq_of_le_of_forall_gt`,
   `mostRecentIndex_eq_of_mem_Ico`, `mostRecentIndex_eq_of_mem_Ioo`,
   `le_mostRecentIndex`, `delivery_mostRecentIndex_le`.
-- `\label{oointr}` (Eq. (3), line 183): `timeAvgAgeDispersion`, `timeAvgAgeDispersion_def`.
-- `\label{oointr-partition}` (Eq. (4), line 190):
+- Eq. (3) (`Age_Dispersion.tex:183`): `timeAvgAgeDispersion`, `timeAvgAgeDispersion_def`.
+- Eq. (4) (`Age_Dispersion.tex:190`):
   `dispersionParallelogramArea`, `timeAvgAgeDispersion_eq_sum_integral`,
   `integral_aoiProcess_add_ageDispersion_sub_aoiProcess`.
-- `\label{oointr01}` (Eq. (5), line 199):
+- Eq. (5) (`Age_Dispersion.tex:199`):
   `interdepartureTime`, `interarrivalTime`, `dispersionParallelogramArea_eq`,
   `sub_delivery_two_eq_sum_interdepartureTime`, `timeAvgAgeDispersion_eq_sum_area_div`,
   `timeAvgAgeDispersion_eq_sum_mul_div_sum`.
-- `\label{oointr02}` (Eq. (6), line 215):
+- Eq. (6) (`Age_Dispersion.tex:214`):
   `avgAgeDispersion`, `avgAgeDispersion_shift_invariant`,
   `tendsto_timeAvgAgeDispersion_of_cesaro`, `ae_tendsto_timeAvgAgeDispersion_of_ergodic`.
-- `\label{XYT-MG11}` (Eq. (7), line 260):
+- Eq. (7) (`Age_Dispersion.tex:259`):
   `systemTime`, `interarrivalTime_eq_interdepartureTime_add_systemTime_sub`.
-- `\label{Age_d_general_2}` (Eq. (8), line 265):
+- Eq. (8) (`Age_Dispersion.tex:265`):
   `avgAgeDispersion_eq_of_interarrival_decomp`, `avgAgeDispersion_eq_integral_of_indepFun`.
 
 ## Formalization notes
@@ -115,6 +116,7 @@ namespace Papers.arxiv_2608_01006
 
 /-- The index $N(\tau) = \sup\{i \in \mathbb{N} \mid t'_i \le \tau\}$ of the most recently received
 status update packet at time $\tau$, given delivery timestamps $t' : \mathbb{N} \to \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mostRecentIndex (t' : ℕ → ℝ) (τ : ℝ) : ℕ := sSup {i : ℕ | t' i ≤ τ}
 
 /-- Definitional expansion of `mostRecentIndex`. -/
@@ -179,6 +181,7 @@ theorem delivery_mostRecentIndex_le_of_strictMono {t' : ℕ → ℝ} (ht' : Stri
   delivery_mostRecentIndex_le hi (bddAbove_setOf_delivery_le_of_strictMono ht' hM)
 
 /-- The generation timestamp $U(\tau) = t_{N(\tau)}$ of the most recently received update. -/
+@[nolint defsWithUnderscore]
 noncomputable def mostRecentTimestamp (t t' : ℕ → ℝ) (τ : ℝ) : ℝ := t (mostRecentIndex t' τ)
 
 /-- Definitional expansion of `mostRecentTimestamp`. -/
@@ -196,6 +199,7 @@ theorem mostRecentTimestamp_eq_of_mem_Ioo {t t' : ℕ → ℝ} (ht' : StrictMono
   mostRecentTimestamp_eq_of_mem_Ico ht' ⟨hτ.1.le, hτ.2⟩
 
 /-- The Age of Information (AoI) process $\Delta(\tau) = \tau - U(\tau) = \tau - t_{N(\tau)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def aoiProcess (t t' : ℕ → ℝ) (τ : ℝ) : ℝ := τ - t (mostRecentIndex t' τ)
 
 /-- Definitional expansion of `aoiProcess`. -/
@@ -220,6 +224,7 @@ theorem aoiProcess_eq_of_mem_Ioo {t t' : ℕ → ℝ} (ht' : StrictMono t') {i :
   aoiProcess_eq_of_mem_Ico ht' ⟨hτ.1.le, hτ.2⟩
 
 /-- The age dispersion process $D(\tau) = t_{N(\tau)} - t_{N(\tau)-1}$ at the sink. -/
+@[nolint defsWithUnderscore]
 noncomputable def ageDispersion (t t' : ℕ → ℝ) (τ : ℝ) : ℝ :=
   t (mostRecentIndex t' τ) - t (mostRecentIndex t' τ - 1)
 
@@ -249,6 +254,7 @@ theorem abs_age_diff_eq_ageDispersion {t t' : ℕ → ℝ} (ht : Monotone t) (τ
   rw [sub_aoiProcess_eq_ageDispersion, abs_of_nonneg (ageDispersion_nonneg ht τ)]
 
 /-- The $i$-th interdeparture time $Y_i = t'_i - t'_{i-1}$ between deliveries $i - 1$ and $i$. -/
+@[nolint defsWithUnderscore]
 def interdepartureTime (t' : ℕ → ℝ) (i : ℕ) : ℝ := t' i - t' (i - 1)
 
 /-- Definitional expansion of `interdepartureTime`. -/
@@ -268,6 +274,7 @@ theorem interdepartureTime_pos {t' : ℕ → ℝ} (ht' : StrictMono t') {i : ℕ
 
 /-- The $i$-th interarrival time $X_i = t_i - t_{i-1}$ between generation of delivered updates
 $i - 1$ and $i$. -/
+@[nolint defsWithUnderscore]
 def interarrivalTime (t : ℕ → ℝ) (i : ℕ) : ℝ := t i - t (i - 1)
 
 /-- Definitional expansion of `interarrivalTime`. -/
@@ -297,6 +304,7 @@ theorem ageDispersion_eq_of_mem_Ioo {t t' : ℕ → ℝ} (ht' : StrictMono t') {
 
 /-- The finite-horizon time-average age dispersion
 $\overline{D}_n = \frac{1}{t'_n - t'_2} \int_{t'_2}^{t'_n} D(\tau)\,\mathrm{d}\tau$. -/
+@[nolint defsWithUnderscore]
 noncomputable def timeAvgAgeDispersion (t t' : ℕ → ℝ) (n : ℕ) : ℝ :=
   (1 / (t' n - t' 2)) * ∫ τ in t' 2..t' n, ageDispersion t t' τ
 
@@ -307,6 +315,7 @@ theorem timeAvgAgeDispersion_def (t t' : ℕ → ℝ) (n : ℕ) :
 
 /-- The parallelogram area $Q_i = \int_{t'_i}^{t'_{i+1}} D(\tau)\,\mathrm{d}\tau$ over
 $(t'_i, t'_{i+1})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dispersionParallelogramArea (t t' : ℕ → ℝ) (i : ℕ) : ℝ :=
   ∫ τ in t' i..t' (i + 1), ageDispersion t t' τ
 
@@ -523,6 +532,7 @@ theorem timeAvgAgeDispersion_eq_sum_mul_div_sum (t : ℕ → ℝ) {t' : ℕ → 
 
 /-- The stationary ensemble average age dispersion
 $\overline{D} = \mathbb{E}[X_i Y_{i+1}] / \mathbb{E}[Y_{i+1}]$ on $(\Omega, P)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def avgAgeDispersion {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (X Y : ℕ → Ω → ℝ) (i : ℕ) : ℝ :=
   (∫ ω, X i ω * Y (i + 1) ω ∂P) / (∫ ω, Y (i + 1) ω ∂P)
@@ -620,6 +630,7 @@ theorem ae_tendsto_timeAvgAgeDispersion_of_ergodic {Ω : Type*} [MeasurableSpace
   exact mul_div_mul_left _ _ (inv_ne_zero hsub_ne)
 
 /-- The system time $T_i = t'_i - t_i$ of the $i$-th delivered status update packet. -/
+@[nolint defsWithUnderscore]
 def systemTime (t t' : ℕ → ℝ) (i : ℕ) : ℝ := t' i - t i
 
 /-- Definitional expansion of `systemTime`. -/

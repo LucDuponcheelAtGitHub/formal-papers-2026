@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,8 +17,8 @@ import Mathlib.Algebra.Polynomial.BigOperators
 /-!
 # Backtracking Tree Expansion of Polynomial AMP Iterates
 
-Formalization of the Bayati--Lelarge--Montanari backtracking-tree expansion (`article.tex`,
-lines 1747--1754) expressing the difference $z^k_i - \check{z}^k_i$ between polynomial AMP iterates
+Formalization of the Bayati--Lelarge--Montanari backtracking-tree expansion (`arxiv.tex`,
+lines 1848--1864) expressing the difference $z^k_i - \check{z}^k_i$ between polynomial AMP iterates
 and non-backtracking iterates as a $W$-independent bounded-weight sum over planted labeled trees in
 $\mathcal{B}^k_i$ (trees containing at least one backtracking path of length $3$ or backtracking
 star).
@@ -28,15 +28,15 @@ star).
 - `Papers.arxiv_2604_25535.ampZIter_eq_sum_barTrees`: bounded-weight planted-tree expansion of
   polynomial AMP iterates $z^k_i$ over $\overline{\mathcal{T}}^k_i$.
 - `Papers.arxiv_2604_25535.ampZIter_sub_czIter_eq_sum_backtrackingTrees`: bounded-weight
-  expansion of $z^k_i - \check{z}^k_i$ over $\mathcal{B}^k_i$ (`article.tex`, lines 1747--1754).
+  expansion of $z^k_i - \check{z}^k_i$ over $\mathcal{B}^k_i$ (`arxiv.tex`, lines 1848--1864).
 - `Papers.arxiv_2604_25535.czIter_sub_ampZIter_eq_sum_backtrackingTrees`: negated form for
   $\check{z}^k_i - z^k_i$ used directly in Proposition 16.
 
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`, Section 2.2
-  (`article.tex`, lines 1738--1754), proving and specializing Lemma 3 of Bayati, Lelarge, and
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`, Section 2.3
+  (`arxiv.tex`, lines 1848--1864), proving and specializing Lemma 3 of Bayati, Lelarge, and
   Montanari (2015) to the planted labeled tree formalism $\mathcal{B}^k_i \subseteq
   \overline{\mathcal{T}}^k_i$.
 
@@ -800,7 +800,7 @@ private lemma ampZ_sub_cz_backtracking_ind {d : ℕ} (hd : 0 < d) {f : Polynomia
       simp only [deltaPair, edgeCav]
       ring
 
-/-- **Bayati--Lelarge--Montanari Backtracking Expansion** (`article.tex`, lines 1747--1754):
+/-- **Bayati--Lelarge--Montanari Backtracking Expansion** (`arxiv.tex`, lines 1848--1864):
 for every polynomial $f$ of degree at most $d$ and every $k \in \mathbb{N}$, there exists a
 constant $M > 0$ such that for every dimension $n$, there exist $W$-independent real weights
 $\widetilde{\Gamma} : \mathrm{PlantedTree}\; d\; k\; n \to \mathbb{R}$ bounded by
@@ -842,7 +842,7 @@ theorem ampZIter_sub_czIter_eq_sum_backtrackingTrees {d : ℕ} {f : Polynomial �
     simp [hγ0]
 
 /-- Negated form of `ampZIter_sub_czIter_eq_sum_backtrackingTrees` for $\check{z}^k_i - z^k_i$,
-matching Proposition 16 (`\label{indep-amp}`, `article.tex`, line 1683). -/
+matching Proposition 16 (`arxiv.tex`, line 1791). -/
 theorem czIter_sub_ampZIter_eq_sum_backtrackingTrees {d : ℕ} {f : Polynomial ℝ}
     (hf : f.natDegree ≤ d) (k : ℕ) :
     ∃ M > 0, ∀ n : ℕ, ∃ γ : PlantedTree d k n → ℝ,

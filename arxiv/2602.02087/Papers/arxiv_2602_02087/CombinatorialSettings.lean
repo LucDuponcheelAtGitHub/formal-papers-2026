@@ -85,6 +85,7 @@ private theorem isProbDist_uniformAction {d : ℕ} {A : Finset (Fin d → ℝ)} 
   exact ⟨fun _ ↦ inv_nonneg.mpr (Nat.cast_nonneg _), by simp [hc]⟩
 
 /-- The uniform probability mass function over a nonempty finite action set $A$. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformActionPMF {d : ℕ} {A : Finset (Fin d → ℝ)} (hA : A.Nonempty) : PMF A :=
   (isProbDist_uniformAction hA).toPMF
 @[simp] theorem toReal_uniformActionPMF_apply {d : ℕ} {A : Finset (Fin d → ℝ)}
@@ -95,7 +96,8 @@ noncomputable def uniformActionPMF {d : ℕ} {A : Finset (Fin d → ℝ)} (hA : 
 
 /-- Two-bit offset $(x, y) \mapsto 2 \cdot \mathbf{1}_x + \mathbf{1}_y \in \{0, 1, 2, 3\}$
 indexing the 4 internal edges between consecutive layers of the `CombEXP` counterexample DAG. -/
-@[expose] def combExpEdgeOffset (x y : Bool) : ℕ := (if x then 2 else 0) + (if y then 1 else 0)
+@[expose, nolint defsWithUnderscore]
+def combExpEdgeOffset (x y : Bool) : ℕ := (if x then 2 else 0) + (if y then 1 else 0)
 theorem combExpEdgeOffset_def (x y : Bool) :
     combExpEdgeOffset x y = (if x then 2 else 0) + (if y then 1 else 0) := rfl
 private theorem combExpEdgeOffset_lt_four (x y : Bool) : combExpEdgeOffset x y < 4 := by
@@ -105,7 +107,8 @@ private theorem combExpEdgeOffset_eq_iff {x₁ y₁ x₂ y₂ : Bool} :
   cases x₁ <;> cases y₁ <;> cases x₂ <;> cases y₂ <;> decide
 
 /-- Incidence vector of the length-$1$ shortcut path $(S, D)$ at edge coordinate $0$. -/
-@[expose] def combExpShortcutPath (n : ℕ) : Fin (4 * n + 1) → ℝ := Pi.single 0 1
+@[expose, nolint defsWithUnderscore]
+def combExpShortcutPath (n : ℕ) : Fin (4 * n + 1) → ℝ := Pi.single 0 1
 theorem combExpShortcutPath_def (n : ℕ) : combExpShortcutPath n = Pi.single 0 1 := rfl
 @[simp] theorem combExpShortcutPath_apply (n : ℕ) (e : Fin (4 * n + 1)) :
     combExpShortcutPath n e = if e = 0 then 1 else 0 := by
@@ -113,6 +116,7 @@ theorem combExpShortcutPath_def (n : ℕ) : combExpShortcutPath n = Pi.single 0 
 
 /-- Incidence vector of the length-$(n + 1)$ $S$-$D$ path encoded by $\sigma : \mathrm{Fin}\,n \to
 \mathrm{Bool}$. -/
+@[nolint defsWithUnderscore]
 def combExpLongPath (n : ℕ) (σ : Fin n → Bool) (e : Fin (4 * n + 1)) : ℝ :=
   if hn : 1 ≤ n then
     if e.1 = 0 then 0 else if e.1 = 1 then (if σ ⟨0, hn⟩ = false then 1 else 0)
@@ -138,6 +142,7 @@ private theorem combExpLongPath_internal_apply {n : ℕ} (hn : 1 ≤ n) (σ : Fi
     show (3 + 4 * s + r - 3) % 4 = r by omega]
 
 /-- The family of all $2^n + 1$ $S$-$D$ path incidence vectors in the $(4n + 1)$-edge DAG. -/
+@[nolint defsWithUnderscore]
 noncomputable def combExpDAGPaths (n : ℕ) : Finset (Fin (4 * n + 1) → ℝ) := by
   classical exact insert (combExpShortcutPath n) (Finset.univ.image (combExpLongPath n))
 theorem combExpShortcutPath_mem (n : ℕ) : combExpShortcutPath n ∈ combExpDAGPaths n := by
@@ -345,6 +350,7 @@ theorem card_combExpDAGPaths_internalEdge {n : ℕ} (hn : 2 ≤ n) {e : Fin (4 *
 /-- Initial coordinate vector
 $\mu^0(i) = \frac{1}{(n + 1)|\mathcal{A}|} \sum_{M \in \mathcal{A}} M_i$
 of `CombEXP` (`alg:CombEXP`). -/
+@[nolint defsWithUnderscore]
 noncomputable def combExpInitCoord (n : ℕ) (i : Fin (4 * n + 1)) : ℝ :=
   ((n + 1 : ℝ) * ((combExpDAGPaths n).card : ℝ))⁻¹ * ∑ M ∈ combExpDAGPaths n, M i
 theorem combExpInitCoord_def (n : ℕ) :
@@ -420,6 +426,7 @@ theorem combExp_decomp_shortcut_prob {n : ℕ} (hn : 1 ≤ n) {p : PMF (combExpD
 
 /-- Generalized KL divergence
 $D_{\mathrm{KL}}(p \| q) = \sum_i (p_i \log(p_i / q_i) - p_i + q_i)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def genKLDivergence {d : ℕ} (p q : Fin d → ℝ) : ℝ :=
   ∑ i : Fin d, (p i * Real.log (p i / q i) - p i + q i)
 theorem genKLDivergence_def {d : ℕ} (p q : Fin d → ℝ) :
@@ -428,6 +435,7 @@ theorem genKLDivergence_def {d : ℕ} (p q : Fin d → ℝ) :
 
 /-- Predicate stating that `decomp` decomposes scaled polytope vectors into action distributions.
 -/
+@[nolint defsWithUnderscore]
 def IsPolytopeDecomp {d : ℕ} (m : ℕ) (A : Finset (Fin d → ℝ))
     (decomp : (Fin d → ℝ) → PMF A) : Prop :=
   ∀ q ∈ scaledActionPolytope m A, ∑ M : A, (decomp q M).toReal • M.1 = (m : ℝ) • q
@@ -449,6 +457,7 @@ theorem isPolytopeDecomp_iff {d m : ℕ} {A : Finset (Fin d → ℝ)}
 
 /-- Predicate stating that `proj` is a generalized-KL Bregman projection onto
 `scaledActionPolytope m A` for strictly positive dual iterates. -/
+@[nolint defsWithUnderscore]
 def IsPolytopeKLProj {d : ℕ} (m : ℕ) (A : Finset (Fin d → ℝ))
     (proj : (Fin d → ℝ) → (Fin d → ℝ)) : Prop :=
   ∀ qtilde : Fin d → ℝ, (∀ i, 0 < qtilde i) →
@@ -564,6 +573,7 @@ theorem exists_isPolytopeKLProj {d m : ℕ} {A : Finset (Fin d → ℝ)} (hA : I
 
 /-- Recursive iterate $q_t \in \mathcal{P}$ of `CombEXP` (`alg:CombEXP`) after $t$ bandit rounds.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def combExpState (n : ℕ) (γ η : ℝ)
     (decomp : (Fin (4 * n + 1) → ℝ) → PMF (combExpDAGPaths n))
     (proj : (Fin (4 * n + 1) → ℝ) → (Fin (4 * n + 1) → ℝ)) :
@@ -577,6 +587,7 @@ noncomputable def combExpState (n : ℕ) (γ η : ℝ)
       proj (fun i ↦ qPrev i * Real.exp (η * rEst i))
 
 /-- Causal bandit learner implementing Algorithm `CombEXP`. -/
+@[nolint defsWithUnderscore]
 noncomputable def combExpLearner (n T : ℕ) (γ η : ℝ)
     (decomp : (Fin (4 * n + 1) → ℝ) → PMF (combExpDAGPaths n))
     (proj : (Fin (4 * n + 1) → ℝ) → (Fin (4 * n + 1) → ℝ)) :
@@ -586,6 +597,7 @@ noncomputable def combExpLearner (n T : ℕ) (γ η : ℝ)
 
 /-- Constant valid reward sequence $R_t = e_0$ assigning reward $1$ solely to the shortcut edge.
 -/
+@[nolint defsWithUnderscore]
 def combExpConstReward (n T : ℕ) : Fin T → Fin (4 * n + 1) → ℝ := fun _ ↦ Pi.single 0 1
 theorem combExpConstReward_def (n T : ℕ) :
     combExpConstReward n T = fun _ ↦ Pi.single 0 1 := by
@@ -601,6 +613,7 @@ theorem isValidRewardSeq_combExpConstReward {n : ℕ} (hn : 1 ≤ n) (T : ℕ) :
   have hb := (isCombActionSet_combExpDAGPaths hn).isBinary hM; exact ⟨hb.nonneg 0, hb.le_one 0⟩
 
 /-- Event of trajectories never selecting `combExpShortcutPath n` over horizon $T$. -/
+@[nolint defsWithUnderscore]
 noncomputable def combExpNoShortcutEvent (n T : ℕ) : Finset (Fin T → combExpDAGPaths n) := by
   classical exact Finset.univ.filter fun ω : Fin T → combExpDAGPaths n ↦
     ∀ t : Fin T, (ω t).1 ≠ combExpShortcutPath n
@@ -781,6 +794,7 @@ theorem combExp_swapRegret_lower_bound {n T : ℕ} (hn : 1 ≤ n) (γ η : ℝ)
 
 /-- Binary indicator vector $\mathbf{1}_S \in \{0, 1\}^d$ of a subset
 $S \subseteq \mathrm{Fin}\,d$. -/
+@[nolint defsWithUnderscore]
 def mSetIndicator {d : ℕ} (S : Finset (Fin d)) (i : Fin d) : ℝ := if i ∈ S then 1 else 0
 theorem mSetIndicator_def {d : ℕ} (S : Finset (Fin d)) :
     mSetIndicator S = fun i ↦ if i ∈ S then 1 else 0 := by
@@ -793,6 +807,7 @@ private theorem mSetIndicator_injective {d : ℕ} : Function.Injective (@mSetInd
   by_cases hs : i ∈ S <;> by_cases ht : i ∈ T <;> simp_all
 
 /-- The $m$-set combinatorial action space $\{M \in \{0, 1\}^d \mid \sum_i M_i = m\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mSetActions (d m : ℕ) : Finset (Fin d → ℝ) := by
   classical exact (Finset.powersetCard m (Finset.univ : Finset (Fin d))).image mSetIndicator
 @[simp] theorem mem_mSetActions_iff {d m : ℕ} {M : Fin d → ℝ} :
@@ -818,6 +833,7 @@ theorem isUniformCombActionSet_mSetActions {d m : ℕ} (hm : 1 ≤ m) (hmd : m �
 
 /-- Explicit greedy linear maximization oracle on `mSetActions d m` selecting the top $m$
 coordinates via `Tuple.sort`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mSetLinearMaxOracle {d m : ℕ} (hm : 1 ≤ m) (hmd : m ≤ d) :
     Optimization.LinearMaxOracle d (mSetActions d m : Set (Fin d → ℝ)) where
   maximizer c :=
@@ -910,6 +926,7 @@ theorem span_mSetActions_eq_top {d m : ℕ} (h : (1 ≤ m ∧ m < d) ∨ (m = 1 
     simpa [smul_smul, hm0] using Submodule.smul_mem W (m : ℝ)⁻¹ hsm
 
 /-- The uniform probability mass function over `mSetActions d m` for $1 \le m \le d$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mSetUniformPMF {d m : ℕ} (hm : 1 ≤ m) (hmd : m ≤ d) : PMF (mSetActions d m) :=
   uniformActionPMF (isUniformCombActionSet_mSetActions hm hmd).nonempty
 @[simp] theorem toReal_mSetUniformPMF_apply {d m : ℕ} (hm : 1 ≤ m) (hmd : m ≤ d)
@@ -1070,6 +1087,7 @@ theorem mSet_coOccurrenceMatrix_dotProduct_ge {d m : ℕ} (hm : 1 ≤ m) (hmd : 
 
 /-- Edge-subset indicator vector in $\mathbb{R}^d$ under edge indexing
 `eEquiv : Fin d ≃ G.edgeFinset`. -/
+@[nolint defsWithUnderscore]
 noncomputable def edgeSetIndicator {V : Type*} {G : SimpleGraph V} [Fintype G.edgeSet] {d : ℕ}
     (eEquiv : Fin d ≃ G.edgeFinset) (F : Finset (Sym2 V)) (i : Fin d) : ℝ :=
   (F : Set (Sym2 V)).indicator 1 (eEquiv i).1
@@ -1101,6 +1119,7 @@ private theorem sum_edgeSetIndicator_of_subset {V : Type*} {G : SimpleGraph V}
     Finset.sum_const, nsmul_eq_mul, mul_one]
 
 /-- Spanning-tree combinatorial action set of a finite graph $G$. -/
+@[nolint defsWithUnderscore]
 noncomputable def spanningTreeActions {V : Type*} (G : SimpleGraph V) [Fintype G.edgeSet] {d : ℕ}
     (eEquiv : Fin d ≃ G.edgeFinset) : Finset (Fin d → ℝ) := by
   classical exact (G.edgeFinset.powerset.filter fun T' : Finset (Sym2 V) ↦
@@ -1140,6 +1159,7 @@ theorem isUniformCombActionSet_spanningTreeActions {V : Type*} [Fintype V] {G : 
 
 /-- Linear maximization oracle on `spanningTreeActions G eEquiv` via Kruskal's algorithm sorting
 edges by negated objective weight `-c`. -/
+@[nolint defsWithUnderscore]
 noncomputable def spanningTreeLinearMaxOracle {V : Type*} (G : SimpleGraph V)
     [Fintype G.edgeSet] {d : ℕ} (eEquiv : Fin d ≃ G.edgeFinset) (hG : G.Connected) :
     Optimization.LinearMaxOracle d (spanningTreeActions G eEquiv : Set (Fin d → ℝ)) where
@@ -1189,6 +1209,7 @@ noncomputable def spanningTreeLinearMaxOracle {V : Type*} (G : SimpleGraph V)
     exact neg_le_neg hmin
 
 /-- The $k$-forest (truncated graphic matroid) combinatorial action set of a graph $G$. -/
+@[nolint defsWithUnderscore]
 noncomputable def kForestActions {V : Type*} (G : SimpleGraph V) [Fintype G.edgeSet] {d : ℕ}
     (eEquiv : Fin d ≃ G.edgeFinset) (k : ℕ) : Finset (Fin d → ℝ) := by
   classical exact ((G.edgeFinset.powersetCard k).filter fun F : Finset (Sym2 V) ↦
@@ -1274,6 +1295,7 @@ end
 
 /-- Linear maximization oracle on `kForestActions G eEquiv k` via greedy optimization over the
 $k$-truncated graphic matroid of $G$. -/
+@[nolint defsWithUnderscore]
 noncomputable def kForestLinearMaxOracle {V : Type*} (G : SimpleGraph V) [Fintype G.edgeSet]
     {d k : ℕ} (eEquiv : Fin d ≃ G.edgeFinset) (hne : (kForestActions G eEquiv k).Nonempty) :
     Optimization.LinearMaxOracle d (kForestActions G eEquiv k : Set (Fin d → ℝ)) where
@@ -1350,6 +1372,7 @@ noncomputable def kForestLinearMaxOracle {V : Type*} (G : SimpleGraph V) [Fintyp
 
 /-- Flattened binary incidence vector in $\mathbb{R}^{k n}$ of a $k$-truncated permutation
 $\sigma : \mathrm{Fin}\,k \hookrightarrow \mathrm{Fin}\,n$. -/
+@[nolint defsWithUnderscore]
 def truncatedPermVector {k n : ℕ} (σ : Fin k ↪ Fin n) (idx : Fin (k * n)) : ℝ :=
   Optimization.assignmentMatrix σ (finProdFinEquiv.symm idx).1 (finProdFinEquiv.symm idx).2
 theorem truncatedPermVector_def {k n : ℕ} (σ : Fin k ↪ Fin n) :
@@ -1372,6 +1395,7 @@ private theorem truncatedPermVector_injective {k n : ℕ} :
   · norm_num at h
 
 /-- Action set of all $k$-truncated permutations of $n$ items in $\mathbb{R}^{k n}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncatedPermActions (k n : ℕ) : Finset (Fin (k * n) → ℝ) := by
   classical exact Finset.univ.image truncatedPermVector
 @[simp] theorem mem_truncatedPermActions_iff {k n : ℕ} {M : Fin (k * n) → ℝ} :
@@ -1380,6 +1404,7 @@ noncomputable def truncatedPermActions (k n : ℕ) : Finset (Fin (k * n) → ℝ
 
 /-- Action set of all permutations (perfect bipartite matchings in $K_{n,n}$) in
 $\mathbb{R}^{n^2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def permActions (n : ℕ) : Finset (Fin (n * n) → ℝ) := truncatedPermActions n n
 theorem permActions_def (n : ℕ) : permActions n = truncatedPermActions n n := by
   unfold permActions; rfl
@@ -1417,6 +1442,7 @@ theorem isUniformCombActionSet_permActions {n : ℕ} (hn : 1 ≤ n) :
 
 /-- Linear maximization oracle on `truncatedPermActions k n` via bipartite assignment
 optimization. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncatedPermLinearMaxOracle {k n : ℕ} (hkn : k ≤ n) :
     Optimization.LinearMaxOracle (k * n) (truncatedPermActions k n : Set (Fin (k * n) → ℝ)) where
   maximizer c := truncatedPermVector (Classical.choose
@@ -1439,6 +1465,7 @@ noncomputable def truncatedPermLinearMaxOracle {k n : ℕ} (hkn : k ≤ n) :
     rw [hdot τ, hdot _]; exact hspec
 
 /-- Linear maximization oracle on `permActions n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def permLinearMaxOracle (n : ℕ) :
     Optimization.LinearMaxOracle (n * n) (permActions n : Set (Fin (n * n) → ℝ)) :=
   truncatedPermLinearMaxOracle le_rfl

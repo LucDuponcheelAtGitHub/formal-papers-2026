@@ -2,10 +2,10 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Trajan Murphy, "Karhunen Loève Expansions
-   of Hilbert Space-Valued Random Elements", arXiv:2604.12042, https://arxiv.org/abs/2604.12042.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
-   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   of Hilbert Space-Valued Random Elements", arXiv:2604.12042 (v1),
+   https://arxiv.org/abs/2604.12042. Original paper copyright (c) 2026 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
@@ -51,19 +51,20 @@ tight finite Borel measures are almost everywhere separably valued.
 ## Source correspondence
 
 - `H-valued_functions/Borel-measurable_functions.tex`:
-  - `\label{measurable functions on separable metric spaces are ESV}` (finite-measure form under
-    CH without requiring `BorelSpace Ω`): `isAESeparablyValued_of_separable_of_ch`
-  - Definition (Tight Measure): `IsTightBorelMeasure`, `isTightBorelMeasure_iff_isTightMeasureSet`
-  - Proposition (tight Borel measure implies ESV): `isAESeparablyValued_of_compactSpace`,
-    `isAESeparablyValued_of_isTightMeasure`, `isAESeparablyValued_of_isTightMeasureSet`
+  - Lemma 2.2 (lines 71–73; finite-measure form under CH without requiring `BorelSpace Ω`):
+    `isAESeparablyValued_of_separable_of_ch`
+  - Definition 2.6 (Tight Measure, lines 90–91): `IsTightBorelMeasure`,
+    `isTightBorelMeasure_iff_isTightMeasureSet`
+  - Proposition 2.2 (tight Borel measure implies ESV, lines 93–95):
+    `isAESeparablyValued_of_compactSpace`, `isAESeparablyValued_of_isTightMeasure`,
+    `isAESeparablyValued_of_isTightMeasureSet`
 
 ## Formalization notes
 
-None for the tight-measure Proposition itself: although the source proof invokes Lemma
-`\label{measurable functions on separable metric spaces are ESV}` on the $\sigma$-compact union
-$K_\infty = \bigcup_n K_n$ (writing $1 / n$ for $n \in \mathbb{N}$, i.e. $1 / (n + 1)$), whose
-Borel-cardinality proof uses `Cardinal.ContinuumHypothesis`, the tight-measure Proposition holds
-unconditionally under standard Lean axioms (`isAESeparablyValued_of_isTightMeasure`) without
+None for Proposition 2.2 itself: although the source proof invokes Lemma 2.2 on the
+$\sigma$-compact union $K_\infty = \bigcup_n K_n$ (writing $1 / n$ for $n \in \mathbb{N}$, i.e.
+$1 / (n + 1)$), whose Borel-cardinality proof uses `Cardinal.ContinuumHypothesis`, Proposition 2.2
+holds unconditionally under standard Lean axioms (`isAESeparablyValued_of_isTightMeasure`) without
 assuming `Cardinal.ContinuumHypothesis`, while Ulam's $\omega_1$-matrix theorem
 (`isAESeparablyValued_of_separable_of_ch`) covers general separable metric domains under CH.
 -/

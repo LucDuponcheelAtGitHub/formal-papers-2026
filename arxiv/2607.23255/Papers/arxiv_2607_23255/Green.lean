@@ -59,7 +59,7 @@ $[0, 1]$ and for continuous convex functions on $[0, 1]$ that are twice differen
     formulation avoids requiring endpoint differentiability at $0$ and $1$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_23255
 
@@ -72,6 +72,7 @@ section Kernel
 
 /-- One-dimensional Dirichlet Green kernel for $-d^2 / ds^2$ on $[0, 1]$, given by
 $(1 - \theta) s$ for $s \le \theta$ and $\theta (1 - s)$ for $\theta < s$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def holderGreenKernel (θ s : ℝ) : ℝ :=
   if s ≤ θ then (1 - θ) * s else θ * (1 - s)
 

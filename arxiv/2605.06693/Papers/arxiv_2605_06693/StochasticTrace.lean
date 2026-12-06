@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2605_06693.Defs
+public import Papers.arxiv_2605_06693.RieszReduction
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.ProductMeasure
@@ -23,6 +24,7 @@ import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Moments.Variance
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
+import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 
 /-!
 # Gaussian Generalized Sources and Prescribed-Covariance Stochastic Trace Identity
@@ -51,13 +53,15 @@ Trace from Codimension-Three Riesz Reduction*):
   `regulatedSource_covariance_inner`, the brane Green multiplier `greenMultiplier` ($g L_B^{-1}$),
   and the regulated brane interaction energy `regulatedInteractionEnergy`
   ($U_\tau = \frac{1}{2}\langle \sigma_\tau, g L_B^{-1} \sigma_\tau \rangle$).
-- **Theorem 5.1** (`stochastic_trace_identity`):
+- **Theorem 5.2** (`stochastic_trace_identity`):
   $\mathbb{E}[U_\tau] = \frac{\hbar c}{2} \mathrm{Tr}(L_B^{1/2} e^{-\tau L_B})$ for all
   $\tau > 0$.
 - **Definitions 6.1–6.2** (`renormCasimirTrace`, `renormStochasticEnergy`) and
   **Proposition 6.3** (`renormalized_equality`):
   $\mathbb{E}[U_{\mathcal{R}}] = E_{\mathrm{Cas},\mathcal{R}}(L_B)$ for every heat-kernel
   finite-part prescription $\mathcal{R}$.
+- Bridge between continuous-functional-calculus resolvents (`RieszReduction`) and eigenbasis
+  multipliers (`greenMultiplier`, `fractionalPowerOp`, `stochastic_trace_identity_of_mediator`).
 
 ## Main declarations
 
@@ -75,19 +79,22 @@ Trace from Codimension-Three Riesz Reduction*):
   `stochastic_trace_identity`
 - `Papers.arxiv_2605_06693.renormCasimirTrace`, `renormStochasticEnergy`,
   `renormalized_equality`, `renormCasimirTrace_scheme_shift`
+- `Papers.arxiv_2605_06693.greenMultiplier_eq_smul_resolvent`,
+  `braneRestrictedMediator_eq_greenMultiplier`, `invPower_eq_fractionalPowerOp`,
+  `stochastic_trace_identity_of_mediator`
 
 ## Source correspondence
 
 Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v1`):
 - Section 2: compact-resolvent spectral hypotheses and heat-trace summability.
-- Section 5: Hilbert scale `\eqref{eq:white-noise-expansion}`,
+- Section 5: Hilbert scale `eq:white-noise-expansion`,
   unregularized generalized source pairing (L835–850), heat-regularized source
-  `\eqref{eq:sigma-tau}`–`\eqref{eq:sigma-covariance}`, regulated interaction energy
-  `\eqref{eq:regulated-U}`, and Theorem 5.1 (`\label{thm:stochastic-trace}`,
-  `\eqref{eq:stochastic-trace-identity}`).
-- Section 6: Definition 6.1 (`\eqref{eq:renorm-casimir}`),
-  Definition 6.2 (`\eqref{eq:renorm-stochastic-energy}`), Proposition 6.3
-  (`\label{prop:renormalized-equality}`, `\eqref{eq:renormalized-equality}`), and Remark 6.4.
+  `eq:sigma-tau`–`eq:sigma-covariance`, regulated interaction energy
+  `eq:regulated-U`, and Theorem 5.2 (`thm:stochastic-trace`,
+  `eq:stochastic-trace-identity`).
+- Section 6: Definition 6.1 (`eq:renorm-casimir`),
+  Definition 6.2 (`eq:renorm-stochastic-energy`), Proposition 6.3
+  (`prop:renormalized-equality`, `eq:renormalized-equality`), and Remark 6.4.
 
 ## Formalization Notes
 
@@ -475,8 +482,7 @@ private theorem integrable_and_integral_tsum_of_nonneg
   exact ⟨hae_sum, hg_int, hint_g⟩
 
 /-- Negative Sobolev $L^2(\Omega; \mathcal{H}_B^{-r})$ convergence of white noise when
-$\mathrm{Tr}(L_B^{-r}) = \sum_j \lambda_j^{-r} < \infty$ (Section 5.1, eq.
-`\eqref{eq:white-noise-expansion}`). -/
+$\mathrm{Tr}(L_B^{-r}) = \sum_j \lambda_j^{-r} < \infty$ (Section 5.1, white-noise expansion). -/
 theorem negativeSobolev_secondMoment
     {ι Ω : Type*} [Countable ι] [MeasurableSpace Ω] {P : Measure Ω}
     {eigval : ι → ℝ} (heig : ∀ j, 0 ≤ eigval j) {r : ℝ}
@@ -562,7 +568,7 @@ theorem memLp_whiteNoisePairing {ι H Ω : Type*}
   Lp.memLp (whiteNoisePairingLp b ξ P v)
 
 /-- Isonormal covariance $\mathbb{E}[\xi(u)\overline{\xi(v)}] = \langle u, v \rangle_{H_B}$
-for all $u, v \in H_B$ (Section 5.1, eq. `\eqref{eq:white-noise-expansion}`). -/
+for all $u, v \in H_B$ (Section 5.1, white-noise expansion). -/
 theorem whiteNoisePairing_inner {ι H Ω : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [MeasurableSpace Ω] {P : Measure Ω}
     (b : HilbertBasis ι ℂ H) {ξ : ι → Ω → ℂ} (hξ : IsWhiteNoiseModes ξ P) (u v : H) :
@@ -750,7 +756,7 @@ theorem generalizedSourcePairing_covariance_tsum
 
 /-- Spectral basis component
 $\sigma_{\tau, j}(\omega) = (\hbar c / g)^{1/2} \lambda_j^{3/4} e^{-\tau \lambda_j / 2}
-\xi_j(\omega)$ of the heat-regularized source (`\eqref{eq:sigma-components}`). -/
+\xi_j(\omega)$ of the heat-regularized source (Section 5.1). -/
 noncomputable def regulatedSourceCoeff {ι Ω : Type*} (eigval : ι → ℝ) (hbar c g τ : ℝ)
     (ξ : ι → Ω → ℂ) (ω : Ω) (j : ι) : ℂ :=
   ((Real.sqrt (hbar * c / g) * (eigval j) ^ (3 / 4 : ℝ) *
@@ -784,8 +790,7 @@ theorem norm_sq_regulatedSourceCoeff {ι Ω : Type*} {eigval : ι → ℝ} (heig
   ring
 
 /-- Heat-regularized Gaussian source
-$\sigma_\tau = (\hbar c / g)^{1/2} L_B^{3/4} e^{-\tau L_B / 2} \xi \in H_B$
-(`\eqref{eq:sigma-tau}`). -/
+$\sigma_\tau = (\hbar c / g)^{1/2} L_B^{3/4} e^{-\tau L_B / 2} \xi \in H_B$ (Section 5.1). -/
 noncomputable def regulatedSource {ι H Ω : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (b : HilbertBasis ι ℂ H) (eigval : ι → ℝ) (hbar c g τ : ℝ)
@@ -822,7 +827,7 @@ theorem norm_sq_regulatedSource_of_memℓp {ι H Ω : Type*}
   simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using hlp
 
 /-- Almost-sure $\ell^2$-summability of the heat-regularized source coefficients and second
-moment identity (`\eqref{eq:sigma-tau}`, L858–863). -/
+moment identity (Section 5.1, L858–863). -/
 theorem ae_memℓp_and_integral_norm_sq_regulatedSource
     {ι H Ω : Type*} [Countable ι]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
@@ -872,7 +877,7 @@ theorem ae_memℓp_and_integral_norm_sq_regulatedSource
   refine ⟨hae_mem, hint_tsum.congr hae_norm.symm, ?_⟩
   rw [integral_congr_ae hae_norm, heq_tsum, hint_j, tsum_mul_left, spectralHeatPowerTrace_def]
 
-/-- Second moment of the heat-regularized source (`\eqref{eq:sigma-tau}`, L860–861):
+/-- Second moment of the heat-regularized source (Section 5.1, L860–861):
 $\mathbb{E}\|\sigma_\tau\|_{H_B}^2 =
 \frac{\hbar c}{g} \mathrm{Tr}(L_B^{3/2} e^{-\tau L_B})$. -/
 theorem integral_norm_sq_regulatedSource
@@ -888,8 +893,7 @@ theorem integral_norm_sq_regulatedSource
       (hbar * c / g) * spectralHeatPowerTrace eigval (3 / 2) τ :=
   (ae_memℓp_and_integral_norm_sq_regulatedSource b hellB heig hheat hhbar hc hg hτ hξ).2.2
 
-/-- Prescribed covariance quadratic form of the heat-regularized source
-(`\eqref{eq:sigma-covariance}`, L870–875):
+/-- Prescribed covariance quadratic form of the heat-regularized source (Section 5.1, L870–875):
 $\mathbb{E}[\langle \varphi, \sigma_\tau \rangle \overline{\langle \psi, \sigma_\tau \rangle}]
 = \frac{\hbar c}{g} \sum_j \lambda_j^{3/2} e^{-\tau \lambda_j} \overline{\varphi_j} \psi_j$. -/
 theorem regulatedSource_covariance_inner
@@ -1060,60 +1064,45 @@ theorem regulatedSource_covariance_inner
     · intro i _
       refine integrable_finsetSum s fun j _ ↦ ?_
       have hi_mem : MemLp (coeff i) 2 P := (hξ.1 i).const_mul _
-      have hj_mem : MemLp (fun ω ↦ star (coeff j ω)) 2 P :=
-        (Complex.conjCLE : ℂ →L[ℝ] ℂ).comp_memLp' ((hξ.1 j).const_mul _)
-      exact (hi_mem.integrable_mul hj_mem).const_mul _
+      exact (((hξ.1 i).const_mul _).integrable_mul
+        ((Complex.conjCLE : ℂ →L[ℝ] ℂ).comp_memLp' ((hξ.1 j).const_mul _))).const_mul _
     refine Finset.sum_congr rfl fun i hi ↦ ?_
     rw [integral_finsetSum]
     swap
     · intro j _
-      have hi_mem : MemLp (coeff i) 2 P := (hξ.1 i).const_mul _
-      have hj_mem : MemLp (fun ω ↦ star (coeff j ω)) 2 P :=
-        (Complex.conjCLE : ℂ →L[ℝ] ℂ).comp_memLp' ((hξ.1 j).const_mul _)
-      exact (hi_mem.integrable_mul hj_mem).const_mul _
+      exact (((hξ.1 i).const_mul _).integrable_mul
+        ((Complex.conjCLE : ℂ →L[ℝ] ℂ).comp_memLp' ((hξ.1 j).const_mul _))).const_mul _
     have hdiag : ∀ j ∈ s, ∫ ω, (star (b.repr φ i) * b.repr ψ j) *
         (coeff i ω * star (coeff j ω)) ∂P =
-        if j = i then
-          ((hbar * c / g : ℝ) : ℂ) *
+        if j = i then ((hbar * c / g : ℝ) : ℂ) *
             (((eigval i) ^ (3 / 2 : ℝ) * Real.exp (-τ * eigval i) : ℝ) : ℂ) *
             (star (b.repr φ i) * b.repr ψ i)
         else 0 := by
-      intro j _
-      rw [integral_const_mul]
+      intro j _; rw [integral_const_mul]
       by_cases hji : j = i
-      · subst hji
-        rw [ite_eq_left_iff.mpr (fun h ↦ (h rfl).elim)]
+      · subst hji; rw [ite_eq_left_iff.mpr (fun h ↦ (h rfl).elim)]
         have hself : (fun ω ↦ coeff j ω * star (coeff j ω)) = fun ω ↦
-            ((‖coeff j ω‖ ^ 2 : ℝ) : ℂ) := by
-          ext ω
+            Complex.ofRealCLM (‖coeff j ω‖ ^ 2) := by
+          ext ω; change coeff j ω * star (coeff j ω) = ((‖coeff j ω‖ ^ 2 : ℝ) : ℂ)
           rw [RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.ofReal_pow]
-        rw [hself]
-        have hsq_eq : (fun ω ↦ ((‖coeff j ω‖ ^ 2 : ℝ) : ℂ)) = fun ω ↦
-            Complex.ofRealCLM (‖coeff j ω‖ ^ 2) := rfl
         have hint_sq : Integrable (fun ω ↦ ‖coeff j ω‖ ^ 2) P :=
           MemLp.integrable_norm_sq' ((hξ.1 j).const_mul _)
-        rw [hsq_eq, ContinuousLinearMap.integral_comp_comm Complex.ofRealCLM hint_sq]
+        rw [hself, ContinuousLinearMap.integral_comp_comm Complex.ofRealCLM hint_sq]
         have hval : ∫ ω, ‖coeff j ω‖ ^ 2 ∂P =
             (hbar * c / g) * ((eigval j) ^ (3 / 2 : ℝ) * Real.exp (-τ * eigval j)) := by
-          have hterm : (fun ω ↦ ‖coeff j ω‖ ^ 2) = fun ω ↦
-              ((hbar * c / g) * ((eigval j) ^ (3 / 2 : ℝ) * Real.exp (-τ * eigval j))) *
-                ‖ξ j ω‖ ^ 2 :=
-            funext (norm_sq_regulatedSourceCoeff heig0 hhbar hc hg τ ξ · j)
-          rw [hterm, integral_const_mul, hξ.2.2.1 j, mul_one]
-        rw [hval, Complex.ofRealCLM_apply]
-        push_cast
-        ring
+          rw [show (fun ω ↦ ‖coeff j ω‖ ^ 2) = fun ω ↦ ((hbar * c / g) *
+              ((eigval j) ^ (3 / 2 : ℝ) * Real.exp (-τ * eigval j))) * ‖ξ j ω‖ ^ 2 from
+            funext (norm_sq_regulatedSourceCoeff heig0 hhbar hc hg τ ξ · j),
+            integral_const_mul, hξ.2.2.1 j, mul_one]
+        rw [hval, Complex.ofRealCLM_apply]; push_cast; ring
       · rw [ite_eq_right_iff.mpr (fun h ↦ (hji h).elim)]
         have hcross : (fun ω ↦ coeff i ω * star (coeff j ω)) = fun ω ↦
             (((Real.sqrt (hbar * c / g) * (eigval i) ^ (3 / 4 : ℝ) *
               Real.exp (-τ * eigval i / 2) : ℝ) : ℂ) *
               ((Real.sqrt (hbar * c / g) * (eigval j) ^ (3 / 4 : ℝ) *
-                Real.exp (-τ * eigval j / 2) : ℝ) : ℂ)) *
-              (star (ξ j ω) * ξ i ω) := by
-          ext ω
-          simp only [coeff, regulatedSourceCoeff_def, star_mul, RCLike.star_def,
-            Complex.conj_ofReal]
-          ring
+                Real.exp (-τ * eigval j / 2) : ℝ) : ℂ)) * (star (ξ j ω) * ξ i ω) := by
+          ext ω; simp only [coeff, regulatedSourceCoeff_def, star_mul, RCLike.star_def,
+            Complex.conj_ofReal]; ring
         rw [hcross, integral_const_mul, hξ.2.2.2 j i hji, mul_zero, mul_zero]
     rw [Finset.sum_congr rfl hdiag, Finset.sum_ite_eq' s i,
       ite_eq_left_iff.mpr (fun h ↦ (h hi).elim)]
@@ -1125,19 +1114,16 @@ theorem regulatedSource_covariance_inner
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,
       abs_of_nonneg (mul_nonneg (Real.rpow_nonneg (heig0 j) _) (Real.exp_nonneg _)),
       norm_mul, norm_star]
-    have hφ_le : ‖b.repr φ j‖ ≤ ‖φ‖ := by
+    have hle_b : ∀ x : H, ‖b.repr x j‖ ≤ ‖x‖ := fun x ↦ by
       rw [b.repr_apply_apply]
-      exact (norm_inner_le_norm (b j) φ).trans (by simp [b.orthonormal.1 j])
-    have hψ_le : ‖b.repr ψ j‖ ≤ ‖ψ‖ := by
-      rw [b.repr_apply_apply]
-      exact (norm_inner_le_norm (b j) ψ).trans (by simp [b.orthonormal.1 j])
-    calc
-      (eigval j) ^ (3 / 2 : ℝ) * Real.exp (-τ * eigval j) * (‖b.repr φ j‖ * ‖b.repr ψ j‖)
-          ≤ (eigval j) ^ (3 / 2 : ℝ) * Real.exp (-τ * eigval j) * (‖φ‖ * ‖ψ‖) :=
-            mul_le_mul_of_nonneg_left
-              (mul_le_mul hφ_le hψ_le (norm_nonneg _) (norm_nonneg φ))
-              (mul_nonneg (Real.rpow_nonneg (heig0 j) _) (Real.exp_nonneg _))
-      _ = ‖φ‖ * ‖ψ‖ * ((eigval j) ^ (3 / 2 : ℝ) * Real.exp (-τ * eigval j)) := by ring
+      exact (norm_inner_le_norm (b j) x).trans (by simp [b.orthonormal.1 j])
+    have hbd : (eigval j) ^ (3 / 2 : ℝ) * Real.exp (-τ * eigval j) * (‖b.repr φ j‖ * ‖b.repr ψ j‖) ≤
+        ‖φ‖ * ‖ψ‖ * ((eigval j) ^ (3 / 2 : ℝ) * Real.exp (-τ * eigval j)) := by
+      rw [mul_comm (‖φ‖ * ‖ψ‖)]
+      exact mul_le_mul_of_nonneg_left
+        (mul_le_mul (hle_b φ) (hle_b ψ) (norm_nonneg _) (norm_nonneg φ))
+        (mul_nonneg (Real.rpow_nonneg (heig0 j) _) (Real.exp_nonneg _))
+    exact hbd
   have ht_rhs : Tendsto (fun s : Finset ι ↦ ∫ ω, F s ω * G s ω ∂P) atTop
       (𝓝 (((hbar * c / g : ℝ) : ℂ) *
         ∑' j, (((eigval j) ^ (3 / 2 : ℝ) * Real.exp (-τ * eigval j) : ℝ) : ℂ) *
@@ -1146,10 +1132,7 @@ theorem regulatedSource_covariance_inner
         ((hbar * c / g : ℝ) : ℂ) *
           ∑ j ∈ s, (((eigval j) ^ (3 / 2 : ℝ) * Real.exp (-τ * eigval j) : ℝ) : ℂ) *
             (star (b.repr φ j) * b.repr ψ j) := by
-      ext s
-      rw [hfin_eq s, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
-      ring
+      ext s; rw [hfin_eq s, Finset.mul_sum]; refine Finset.sum_congr rfl fun j _ ↦ by ring
     rw [hrew]
     exact hsum_rhs.hasSum.const_mul _
   exact tendsto_nhds_unique ht_dom ht_rhs
@@ -1216,7 +1199,7 @@ theorem inner_greenMultiplier_self_re {ι H : Type*}
 
 /-- Regulated brane interaction energy
 $U_\tau(\omega) = \frac{1}{2} \mathrm{Re}\langle \sigma_\tau(\omega),
-g L_B^{-1} \sigma_\tau(\omega) \rangle$ (`\eqref{eq:regulated-U}`). -/
+g L_B^{-1} \sigma_\tau(\omega) \rangle$ (Section 5.2). -/
 noncomputable def regulatedInteractionEnergy {ι H Ω : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (b : HilbertBasis ι ℂ H) (eigval : ι → ℝ) (hbar c g τ : ℝ)
@@ -1235,7 +1218,7 @@ theorem regulatedInteractionEnergy_def {ι H Ω : Type*}
   rfl
 
 /-- Nonnegativity of $U_\tau(\omega)$ whenever $g \ge 0$ and $\lambda_j \ge \ell_B > 0$
-(Remark 5.2, L948–950). -/
+(Remark 5.3, L948–950). -/
 theorem regulatedInteractionEnergy_nonneg {ι H Ω : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (b : HilbertBasis ι ℂ H) {eigval : ι → ℝ} {ellB : ℝ}
@@ -1246,7 +1229,7 @@ theorem regulatedInteractionEnergy_nonneg {ι H Ω : Type*}
   refine mul_nonneg (by norm_num) (tsum_nonneg fun j ↦ ?_)
   exact mul_nonneg (div_nonneg hg (hellB.trans_le (heig j)).le) (sq_nonneg _)
 
-/-- **Theorem 5.1** (`thm:stochastic-trace`, eq. `\eqref{eq:stochastic-trace-identity}`, L912–920):
+/-- **Theorem 5.2** (`thm:stochastic-trace`, Section 5.2, L912–920):
 under the prescribed Gaussian source covariance, the expected regulated brane interaction energy
 equals the regularized scalar Casimir trace for every $\tau > 0$:
 $$\mathbb{E}[U_\tau] = \frac{\hbar c}{2} \mathrm{Tr}\!\left(L_B^{1/2} e^{-\tau L_B}\right).$$ -/
@@ -1311,7 +1294,7 @@ theorem stochastic_trace_identity
 
 /-! ### 5. Renormalized Finite Parts (Section 6) -/
 
-/-- **Definition 6.1** (`\eqref{eq:renorm-casimir}`, L996–1004): renormalized scalar Casimir trace
+/-- **Definition 6.1** (Section 6, L996–1004): renormalized scalar Casimir trace
 $E_{\mathrm{Cas},\mathcal{R}}(L_B) := \mathrm{FP}_{\mathcal{R}, \tau \to 0^+}
 \frac{\hbar c}{2} \mathrm{Tr}(L_B^{1/2} e^{-\tau L_B})$. -/
 noncomputable def renormCasimirTrace {ι : Type*} (R : FinitePartPrescription) (hbar c : ℝ)
@@ -1323,9 +1306,9 @@ theorem renormCasimirTrace_def {ι : Type*} (R : FinitePartPrescription) (hbar c
     renormCasimirTrace R hbar c eigval =
       finitePart R (regularizedCasimirTrace hbar c eigval) := by
   unfold renormCasimirTrace
-  rfl
+  exact Eq.refl (finitePart R (regularizedCasimirTrace hbar c eigval))
 
-/-- **Definition 6.2** (`\eqref{eq:renorm-stochastic-energy}`, L1006–1014): renormalized expected
+/-- **Definition 6.2** (Section 6, L1006–1014): renormalized expected
 stochastic interaction $\mathbb{E}[U_{\mathcal{R}}] :=
 \mathrm{FP}_{\mathcal{R}, \tau \to 0^+} \mathbb{E}[U_\tau]$. -/
 noncomputable def renormStochasticEnergy {ι H Ω : Type*}
@@ -1341,11 +1324,11 @@ theorem renormStochasticEnergy_def {ι H Ω : Type*}
     renormStochasticEnergy R b eigval hbar c g ξ P =
       finitePart R (fun τ ↦ ∫ ω, regulatedInteractionEnergy b eigval hbar c g τ ξ ω ∂P) := by
   unfold renormStochasticEnergy
-  rfl
+  exact Eq.refl (finitePart R _)
 
-/-- **Proposition 6.3** (`prop:renormalized-equality`, eq. `\eqref{eq:renormalized-equality}`,
-L1016–1023): for every heat-kernel finite-part prescription $\mathcal{R}$ applied identically to
-both sides, $\mathbb{E}[U_{\mathcal{R}}] = E_{\mathrm{Cas},\mathcal{R}}(L_B)$. -/
+/-- **Proposition 6.3** (`prop:renormalized-equality`, Section 6, L1016–1023): for every
+heat-kernel finite-part prescription $\mathcal{R}$ applied identically to both sides,
+$\mathbb{E}[U_{\mathcal{R}}] = E_{\mathrm{Cas},\mathcal{R}}(L_B)$. -/
 theorem renormalized_equality
     {ι H Ω : Type*} [Countable ι]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
@@ -1357,12 +1340,9 @@ theorem renormalized_equality
     {ξ : ι → Ω → ℂ} (hξ : IsWhiteNoiseModes ξ P) :
     renormStochasticEnergy R b eigval hbar c g ξ P =
       renormCasimirTrace R hbar c eigval := by
-  rw [renormStochasticEnergy_def, renormCasimirTrace_def, finitePart_def, finitePart_def,
-    minimalFinitePart_def, minimalFinitePart_def]
-  congr 1
-  simp only [limUnder]
-  congr 1
-  refine Filter.map_congr ?_
+  rw [renormStochasticEnergy_def R, renormCasimirTrace_def R, finitePart_def R, finitePart_def R,
+    minimalFinitePart_def R, minimalFinitePart_def R]
+  congr 1; simp only [limUnder]; congr 1; refine Filter.map_congr ?_
   filter_upwards [self_mem_nhdsWithin] with τ (hτ : 0 < τ)
   rw [(stochastic_trace_identity b hellB heig hheat hhbar hc hg hτ hξ).2]
 
@@ -1377,7 +1357,140 @@ theorem renormCasimirTrace_scheme_shift {ι : Type*}
     renormCasimirTrace R₂ hbar c eigval - renormCasimirTrace R₁ hbar c eigval =
       R₂.localCounterterm - R₁.localCounterterm := by
   simp only [renormCasimirTrace_def, finitePart_def, minimalFinitePart_def, hexp, hcoeff, hlog,
-    href]
-  ring
+    href]; ring
 
+/-! ### 6. Bridge Between Functional-Calculus Resolvents and Eigenbasis Multipliers -/
+
+section ResolventBridge
+variable {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+omit [CompleteSpace H] in
+private lemma inv_eigval_mem_spectrum (b : HilbertBasis ι ℂ H) {R : H →L[ℂ] H}
+    {eigval : ι → ℝ} (hR_eig : ∀ j, R (b j) = (((eigval j)⁻¹ : ℝ) : ℂ) • b j) (j : ι) :
+    (eigval j)⁻¹ ∈ spectrum ℝ R := by
+  rw [spectrum.mem_iff]; rintro ⟨u, hu⟩
+  have h1 : (algebraMap ℝ (H →L[ℂ] H) (eigval j)⁻¹ - R) (b j) = 0 := by
+    rw [sub_apply, Algebra.algebraMap_eq_smul_one, smul_apply, one_apply_eq_self, hR_eig j,
+      RCLike.real_smul_eq_coe_smul (K := ℂ), sub_eq_zero]
+    congr 1
+  have h2 := congrArg (fun T : H →L[ℂ] H ↦ T (b j)) u.inv_mul
+  rw [hu, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, h1, map_zero,
+    one_apply_eq_self] at h2
+  exact one_ne_zero (by rw [← b.orthonormal.1 j, ← h2, norm_zero])
+
+private lemma cfcHom_apply_basis (b : HilbertBasis ι ℂ H) {R : H →L[ℂ] H}
+    (hR_sa : IsSelfAdjoint R) {eigval : ι → ℝ}
+    (hR_eig : ∀ j, R (b j) = (((eigval j)⁻¹ : ℝ) : ℂ) • b j) (j : ι)
+    (f : C(spectrum ℝ R, ℝ)) :
+    cfcHom hR_sa f (b j) =
+      ((f ⟨(eigval j)⁻¹, inv_eigval_mem_spectrum b hR_eig j⟩ : ℝ) : ℂ) • b j := by
+  let x₀ : spectrum ℝ R := ⟨(eigval j)⁻¹, inv_eigval_mem_spectrum b hR_eig j⟩
+  let A : Subalgebra ℝ C(spectrum ℝ R, ℝ) :=
+    { carrier := {g | cfcHom hR_sa g (b j) = ((g x₀ : ℝ) : ℂ) • b j}
+      mul_mem' := fun {g₁ g₂} hg₁ hg₂ ↦ by
+        change cfcHom hR_sa (g₁ * g₂) (b j) = _
+        rw [map_mul, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, hg₂, map_smul,
+          hg₁, smul_smul]; simp [mul_comm]
+      one_mem' := by simp
+      add_mem' := fun {g₁ g₂} hg₁ hg₂ ↦ by
+        change cfcHom hR_sa (g₁ + g₂) (b j) = _
+        rw [map_add, add_apply, hg₁, hg₂, ContinuousMap.add_apply, Complex.ofReal_add, add_smul]
+      zero_mem' := by simp
+      algebraMap_mem' := fun r ↦ by
+        change cfcHom hR_sa (algebraMap ℝ _ r) (b j) = _
+        rw [AlgHomClass.commutes, Algebra.algebraMap_eq_smul_one, smul_apply, one_apply_eq_self,
+          RCLike.real_smul_eq_coe_smul (K := ℂ)]; simp }
+  have hclosed : IsClosed (A : Set C(spectrum ℝ R, ℝ)) := isClosed_eq
+    ((ContinuousLinearMap.apply ℂ H (b j)).continuous.comp (cfcHom_continuous hR_sa))
+    ((Complex.continuous_ofReal.comp (continuous_eval_const x₀)).smul continuous_const)
+  have hid : (ContinuousMap.id ℝ).restrict (spectrum ℝ R) ∈ A := by
+    change cfcHom hR_sa ((ContinuousMap.id ℝ).restrict (spectrum ℝ R)) (b j) = _
+    rw [cfcHom_id]; exact hR_eig j
+  have htop : A = ⊤ := (SetLike.coe_injective hclosed.closure_eq).symm.trans
+    (ContinuousMap.subalgebra_topologicalClosure_eq_top_of_separatesPoints A
+      fun x y hxy ↦ ⟨_, ⟨_, hid, rfl⟩, Subtype.coe_ne_coe.mpr hxy⟩)
+  have hmem : f ∈ A := by rw [htop]; trivial
+  exact hmem
+
+private lemma repr_cfc_of_basis (b : HilbertBasis ι ℂ H) {R : H →L[ℂ] H}
+    (hR_sa : IsSelfAdjoint R) {eigval : ι → ℝ}
+    (hR_eig : ∀ j, R (b j) = (((eigval j)⁻¹ : ℝ) : ℂ) • b j)
+    {f : ℝ → ℝ} (hf : ContinuousOn f (spectrum ℝ R)) (v : H) (j : ι) :
+    b.repr (cfc (p := IsSelfAdjoint) f R v) j = ((f (eigval j)⁻¹ : ℝ) : ℂ) * b.repr v j := by
+  have hbj : cfc (p := IsSelfAdjoint) f R (b j) = ((f (eigval j)⁻¹ : ℝ) : ℂ) • b j := by
+    rw [cfc_apply f R]; exact cfcHom_apply_basis b hR_sa hR_eig j _
+  have hsa : IsSelfAdjoint (cfc (p := IsSelfAdjoint) f R) := by
+    change star (cfc (p := IsSelfAdjoint) f R) = cfc (p := IsSelfAdjoint) f R
+    rw [← cfc_star f R]; simp
+  rw [b.repr_apply_apply, b.repr_apply_apply, ← ContinuousLinearMap.adjoint_inner_left,
+    ContinuousLinearMap.isSelfAdjoint_iff'.mp hsa, hbj, inner_smul_left, Complex.conj_ofReal]
+
+/-- Equivalence between `greenMultiplier b eigval g` and `g • R` when `R` is diagonalized on `b`
+with eigenvalues `(eigval j)⁻¹`. -/
+theorem greenMultiplier_eq_smul_resolvent (b : HilbertBasis ι ℂ H) {R : H →L[ℂ] H}
+    (hR_sa : IsSelfAdjoint R) {eigval : ι → ℝ} {ellB : ℝ}
+    (hellB : 0 < ellB) (heig : ∀ j, ellB ≤ eigval j)
+    (hR_eig : ∀ j, R (b j) = (((eigval j)⁻¹ : ℝ) : ℂ) • b j) (g : ℝ) (v : H) :
+    greenMultiplier b eigval g v = g • R v := by
+  apply b.repr.injective; ext j
+  rw [greenMultiplier_repr b hellB heig g v j, RCLike.real_smul_eq_coe_smul (K := ℂ),
+    map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+  conv_rhs => rw [← cfc_id ℝ R, repr_cfc_of_basis b hR_sa hR_eig continuousOn_id v j]
+  simp [div_eq_mul_inv, mul_assoc]
+
+/-- Codimension-three brane restriction `braneRestrictedMediator κ (5 / 2) R` (`RieszReduction`)
+equals `greenMultiplier b eigval (couplingConstant κ)` (`StochasticTrace`). -/
+theorem braneRestrictedMediator_eq_greenMultiplier (b : HilbertBasis ι ℂ H) {R : H →L[ℂ] H}
+    {eigval : ι → ℝ} {ellB : ℝ} (hellB : 0 < ellB) (heig : ∀ j, ellB ≤ eigval j)
+    (hR_sa : IsSelfAdjoint R) (hR_nonneg : 0 ≤ R) (hR_le : R ≤ (ellB⁻¹ : ℂ) • 1)
+    (hR_eig : ∀ j, R (b j) = (((eigval j)⁻¹ : ℝ) : ℂ) • b j) (κ : ℝ) (v : H) :
+    braneRestrictedMediator κ (5 / 2) R v = greenMultiplier b eigval (couplingConstant κ) v := by
+  rw [(brane_restriction_codim_three hellB hR_sa hR_nonneg hR_le).2 κ, smul_apply,
+    greenMultiplier_eq_smul_resolvent b hR_sa hellB heig hR_eig]
+
+/-- Bridge between `invPower R p` (`cfc`) and `fractionalPowerOp b eigval (-p)` for `p ≥ 0`. -/
+theorem invPower_eq_fractionalPowerOp (b : HilbertBasis ι ℂ H) {R : H →L[ℂ] H}
+    {eigval : ι → ℝ} {ellB : ℝ} (hellB : 0 < ellB) (heig : ∀ j, ellB ≤ eigval j)
+    (hR_sa : IsSelfAdjoint R) (hR_nonneg : 0 ≤ R)
+    (hR_eig : ∀ j, R (b j) = (((eigval j)⁻¹ : ℝ) : ℂ) • b j) {p : ℝ} (hp : 0 ≤ p) (v : H) :
+    invPower R p v = fractionalPowerOp b eigval (-p) v := by
+  have heig0 : ∀ j, 0 ≤ eigval j := fun j ↦ (hellB.trans_le (heig j)).le
+  have hmem : MemComplexHilbertScale b eigval (2 * (-p)) v :=
+    Summable.of_nonneg_of_le (fun j ↦ mul_nonneg (Real.rpow_nonneg (heig0 j) _) (sq_nonneg _))
+      (fun j ↦ mul_le_mul_of_nonneg_right (by
+        rw [show 2 * (-p) = -(2 * p) by ring, Real.rpow_neg (heig0 j), Real.rpow_neg hellB.le]
+        exact inv_anti₀ (Real.rpow_pos_of_pos hellB _)
+          (Real.rpow_le_rpow hellB.le (heig j) (by positivity))) (sq_nonneg _))
+      ((hilbertBasis_summable_norm_sq b v).mul_left (ellB ^ (2 * (-p))))
+  apply b.repr.injective; ext j
+  rw [invPower_def, repr_cfc_of_basis b hR_sa hR_eig ((continuousOn_rpowInvFn hp).mono
+    fun x hx ↦ spectrum_nonneg_of_nonneg hR_nonneg hx) v j,
+    fractionalPowerOp_repr b heig0 hmem j, rpowInvFn_inv_eq p (heig0 j)]
+
+/-- Theorem 5.2 expressed directly with `braneRestrictedMediator κ (5 / 2) R` (`RieszReduction`). -/
+theorem stochastic_trace_identity_of_mediator {Ω : Type*} [Countable ι]
+    [MeasurableSpace Ω] {P : Measure Ω} (b : HilbertBasis ι ℂ H) {R : H →L[ℂ] H}
+    {eigval : ι → ℝ} {ellB : ℝ} (hellB : 0 < ellB) (heig : ∀ j, ellB ≤ eigval j)
+    (hheat : ∀ τ > 0, Summable (fun j ↦ Real.exp (-τ * eigval j)))
+    (hR_sa : IsSelfAdjoint R) (hR_nonneg : 0 ≤ R) (hR_le : R ≤ (ellB⁻¹ : ℂ) • 1)
+    (hR_eig : ∀ j, R (b j) = (((eigval j)⁻¹ : ℝ) : ℂ) • b j)
+    {hbar c κ τ : ℝ} (hhbar : 0 ≤ hbar) (hc : 0 ≤ c) (hκ : 0 < κ) (hτ : 0 < τ)
+    {ξ : ι → Ω → ℂ} (hξ : IsWhiteNoiseModes ξ P) :
+    let g := couplingConstant κ
+    let U : Ω → ℝ := fun ω ↦ (1 / 2 : ℝ) *
+      (⟪regulatedSource b eigval hbar c g τ ξ ω,
+        braneRestrictedMediator κ (5 / 2) R (regulatedSource b eigval hbar c g τ ξ ω)⟫).re
+    Integrable U P ∧ ∫ ω, U ω ∂P = regularizedCasimirTrace hbar c eigval τ := by
+  have heq : (fun ω ↦ (1 / 2 : ℝ) * (⟪regulatedSource b eigval hbar c (couplingConstant κ) τ ξ ω,
+      braneRestrictedMediator κ (5 / 2) R
+        (regulatedSource b eigval hbar c (couplingConstant κ) τ ξ ω)⟫).re) =
+      regulatedInteractionEnergy b eigval hbar c (couplingConstant κ) τ ξ := by
+    ext ω; rw [regulatedInteractionEnergy_def,
+      braneRestrictedMediator_eq_greenMultiplier b hellB heig hR_sa hR_nonneg hR_le hR_eig]
+  dsimp only; rw [heq]
+  have hgpos : 0 < couplingConstant κ := by
+    rw [couplingConstant_def]; exact div_pos hκ (by positivity)
+  exact stochastic_trace_identity b hellB heig hheat hhbar hc hgpos hτ hξ
+
+end ResolventBridge
 end Papers.arxiv_2605_06693

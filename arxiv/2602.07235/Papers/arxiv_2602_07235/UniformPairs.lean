@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Sajani Vithana, Carol Xuan
    Long, Oliver Kosut, Lalitha Sankar, Flavio P. Calmon, "ArcMark: Distortion-Free Multi-Byte
-   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v1),
+   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v2),
    https://arxiv.org/abs/2602.07235. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,9 +24,9 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Watermarking Capacity for Uniform Distributions on Token Pairs
 
-Formalizes Corollary 3.1 (`\label{dist_class}`, `main.tex:541-557`), Appendix B
-(`main.tex:1277-1465`, Table 1 3-token example, and repaired Claim `\ref{cl1}`), and Remark 3.2
-(`main.tex:559-564`) of `arXiv:2602.07235v1`.
+Formalizes Corollary 4.2 (`mydraft.tex:389-396`), Appendix D (`mydraft.tex:732-864`, Table 2
+3-token example, and repaired Claim D.1), and the Section 4 asymptotic limit (`mydraft.tex:396`)
+of `arXiv:2602.07235v2`.
 
 ## Main declarations
 
@@ -41,17 +41,17 @@ Formalizes Corollary 3.1 (`\label{dist_class}`, `main.tex:541-557`), Appendix B
 - `singleLetterMI_le_pairCapacityFormula`, `exists_validChannelRule_pairCapacityFormula`:
   converse upper bound and unit-interval inverse-CDF attainment for `I(W; X)`.
 - `singleLetterCapacity_uniformPairMeasure`, `watermarkOperationalCapacity_uniformPairMeasure`,
-  `watermarkOperationalCapacity_uniformPairMeasure_three`: Corollary 3.1 and Table 1 `N = 3`
+  `watermarkOperationalCapacity_uniformPairMeasure_three`: Corollary 4.2 and Table 2 `N = 3`
   capacity value `2 / 3`.
 - `tendsto_pairCapacityFormula`, `tendsto_watermarkOperationalCapacity_uniformPair`,
-  `logb_two_div_sqrt_e_bounds`: Remark 3.2 asymptotic limit `log₂ (2 / exp(1 / 2)) ≈ 0.2787`.
+  `logb_two_div_sqrt_e_bounds`: Section 4 asymptotic limit `log₂ (2 / exp(1 / 2)) ≈ 0.2787`.
 
 ## Source correspondence
 
-- Section 3 (`\label{dist_class}`, `main.tex:541-564`): `OrderedPair`, `pairTokenPMF`,
+- Section 4 (`mydraft.tex:380-396`): `OrderedPair`, `pairTokenPMF`,
   `uniformPairMeasure`, `watermarkOperationalCapacity_uniformPairMeasure`,
   `tendsto_watermarkOperationalCapacity_uniformPair`, `logb_two_div_sqrt_e_bounds`.
-- Appendix B (`\label{proof_dist_class}`, Table 1, Claim `\ref{cl1}`, `main.tex:1277-1465`):
+- Appendix D (Table 2, Claim D.1, `mydraft.tex:732-864`):
   `avg_pairTokenPMF_apply`, `shannonEntropyReal_avg_pairTokenPMF`, `majorizedBy_rowCounts`,
   `rowEntropy_ge_pairTargetEntropy`, `singleLetterMI_le_pairCapacityFormula`,
   `exists_validChannelRule_pairCapacityFormula`,
@@ -59,9 +59,9 @@ Formalizes Corollary 3.1 (`\label{dist_class}`, `main.tex:541-557`), Appendix B
 
 ## Formalization Notes
 
-Claim `\ref{cl1}` (`main.tex:1407`) omits the leading minus sign in the formula for
-`\min H(X | W)`; `pairTargetEntropy` formalizes the positive repaired minimum conditional entropy
-matching `main.tex:1420, 1459` and Corollary `\ref{dist_class}` (`main.tex:553`).
+Claim D.1 (`mydraft.tex:815-820`) omits the leading minus sign in the formula for
+`min H(X | W)`; `pairTargetEntropy` formalizes the positive repaired minimum conditional entropy
+matching `mydraft.tex:804-806, 858` and Corollary 4.2 (`mydraft.tex:392`).
 -/
 
 public section
@@ -77,16 +77,20 @@ section PairDistributions
 
 /-- Ordered pair `(i, j)` of distinct tokens `i < j` in `Fin N`, indexing the uniform two-token
 distributions in the class of unordered token pairs. -/
-@[expose] def OrderedPair (N : ℕ) : Type := {p : Fin N × Fin N // p.1 < p.2}
+@[expose, nolint defsWithUnderscore]
+def OrderedPair (N : ℕ) : Type := {p : Fin N × Fin N // p.1 < p.2}
 
+@[nolint defsWithUnderscore]
 instance instMeasurableSpaceOrderedPair (N : ℕ) : MeasurableSpace (OrderedPair N) := ⊤
 
 instance instDiscreteMeasurableSpaceOrderedPair (N : ℕ) :
     DiscreteMeasurableSpace (OrderedPair N) := inferInstance
 
+@[nolint defsWithUnderscore]
 instance instFintypeOrderedPair (N : ℕ) : Fintype (OrderedPair N) :=
   inferInstanceAs (Fintype {p : Fin N × Fin N // p.1 < p.2})
 
+@[nolint defsWithUnderscore]
 instance instDecidableEqOrderedPair (N : ℕ) : DecidableEq (OrderedPair N) :=
   inferInstanceAs (DecidableEq {p : Fin N × Fin N // p.1 < p.2})
 
@@ -141,6 +145,7 @@ private lemma choose_two_cast_real {N : ℕ} :
   exact (eq_div_iff (by norm_num : (2 : ℝ) ≠ 0)).mpr (by exact_mod_cast Nat.div_mul_cancel hdvd)
 
 /-- Uniform two-token probability mass function supported on `{p.1.1, p.1.2}` in `Fin N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pairTokenPMF {N : ℕ} (p : OrderedPair N) : PMF (Fin N) :=
   PMF.ofFintype (fun x : Fin N ↦ if x = p.1.1 ∨ x = p.1.2 then (2 : ℝ≥0∞)⁻¹ else 0) <| by
     classical
@@ -176,6 +181,7 @@ theorem isMeasurableTokenDist_pairTokenPMF (N : ℕ) :
 
 /-- Uniform probability measure over the class of unordered pairs of distinct tokens in `Fin N`
 (defaulting to `0` when `N < 2`, where no distinct pairs exist). -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformPairMeasure (N : ℕ) : Measure (OrderedPair N) :=
   if h : 2 ≤ N then
     @PMF.toMeasure (OrderedPair N) ⊤
@@ -306,6 +312,7 @@ section RowEntropyBound
 
 /-- Repaired minimum conditional entropy `H(X | W)` (in bits/token) for uniform token pairs on
 `Fin N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pairTargetEntropy (N : ℕ) : ℝ :=
   - ∑ t ∈ Finset.Ico 1 N, ((t : ℝ) / (N.choose 2 : ℝ)) * Real.logb 2 ((t : ℝ) / (N.choose 2 : ℝ))
 
@@ -315,6 +322,7 @@ lemma pairTargetEntropy_def (N : ℕ) :
         ((t : ℝ) / (N.choose 2 : ℝ)) * Real.logb 2 ((t : ℝ) / (N.choose 2 : ℝ)) := by rfl
 
 /-- Closed-form capacity expression (in bits/token) for uniform token pairs on `Fin N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pairCapacityFormula (N : ℕ) : ℝ := Real.logb 2 N - pairTargetEntropy N
 
 lemma pairCapacityFormula_def (N : ℕ) :

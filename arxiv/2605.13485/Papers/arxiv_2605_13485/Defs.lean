@@ -50,15 +50,17 @@ and Birkhoff almost-sure convergence of normalized empirical log-loss.
 
 ## Source correspondence
 
-In `main.tex`:
-- `\label{eq:kth-order-markov}`: `IsKthOrderMarkov`, `IsKthOrderMarkov.condExp_indicator_eq`.
-- `\label{eq:cyclostationarity}`: `IsTwoSidedCyclostationary`.
-- `\label{eq:population-log-loss}`: `ContextPredictor`, `sourceLossENNReal`, `sourceLossReal`.
-- `\label{eq:optimal-population-loss}`: `optimalSourceLoss`.
-- `\label{eq:empirical-to-population-loss}`: `empiricalLossENNReal`, `empiricalLossReal`,
-  `tendsto_ae_empiricalSourceLoss`.
-- `\label{eq:optimal-loss-entropy}`: `optimalSourceLoss_eq_condEntropy2`.
-- `\label{eq:markov-loss-saturation}`: `optimalSourceLoss_antitone`,
+In `main.tex` (Section 2, lines 284–370):
+- `k`-th order Markov definition (`main.tex:287-294`): `IsKthOrderMarkov`,
+  `IsKthOrderMarkov.condExp_indicator_eq`.
+- Cyclostationarity definition (`main.tex:296-305`): `IsTwoSidedCyclostationary`.
+- Population log-loss (`main.tex:320-329`): `ContextPredictor`, `sourceLossENNReal`,
+  `sourceLossReal`.
+- Eq. (1) (`main.tex:331-336`): `optimalSourceLoss`.
+- Empirical-to-population log-loss (`main.tex:337-350`): `empiricalLossENNReal`,
+  `empiricalLossReal`, `tendsto_ae_empiricalSourceLoss`.
+- Optimal loss equals conditional entropy (`main.tex:355-360`): `optimalSourceLoss_eq_condEntropy2`.
+- Markov loss saturation (`main.tex:362-368`): `optimalSourceLoss_antitone`,
   `optimalSourceLoss_eq_of_isKthOrderMarkov`.
 
 ## Formalization Notes

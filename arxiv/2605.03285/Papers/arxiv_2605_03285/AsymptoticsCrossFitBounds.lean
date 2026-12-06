@@ -389,10 +389,14 @@ theorem memLp_drScore_zero [StandardBorelSpace Ω] [MeasurableSingletonClass �
     (he₀ : IsSamplePropensity P (X 0) (Z 0) (T 0) (S 0) e₀)
     (hm₀ : IsOutcomeRegression P (X 0) (Z 0) (T 0) (S 0) (realizedOutcome (T 0) (Y 0)) m₀)
     (hA2 : IsSampleUnconfounded P (X 0) (Z 0) (T 0) (S 0) (Y 0) hX₀ hZ₀)
-    (hov : HasAreaCausalOverlap πS πA₀ e₀) (j : 𝒜) (hSA1 : HasSecondMoments P (Y 0)) :
+    (hov : HasAreaCausalOverlap πS πA₀ e₀) (j : 𝒜) (hSA1 : HasSecondMoments P (T 0) (Y 0)) :
     MemLp (fun ω ↦ drScore πS (areaProb P (A 0)) m₀ e₀ πA₀ j
       (realizedOutcome (T 0) (Y 0) ω) (X 0 ω) (Z 0 ω) (T 0 ω) (A 0 ω) (S 0 ω)) 2 P :=
-  memLp_two_drScore hX₀ hZ₀ hA₀ hT₀ hS₀ hY₀_meas hY₁_meas hSA1.1 hSA1.2 hπS hπA₀ he₀ hm₀ hA2 hov j
+  have hY_2Q : ∀ t, MemLp (Y 0 t) 2 (sampledMeasure P (S 0)) := fun t ↦
+    memLp_two_potential_sampled_of_realized hX₀ hZ₀ hA₀ hT₀ hS₀ hY₀_meas hY₁_meas hSA1
+      hπS he₀ hA2 hov t
+  memLp_two_drScore_of_sampled hX₀ hZ₀ hA₀ hT₀ hS₀ hY₀_meas hY₁_meas (hY_2Q false) (hY_2Q true)
+    hπS hπA₀ he₀ hm₀ hA2 hov j
 
 /-- Unbiasedness of the oracle score `drScore` at unit `0` under `(A1)`–`(A4)`. -/
 theorem integral_drScore_zero_eq_areaATE [StandardBorelSpace Ω] [MeasurableSingletonClass 𝒜]
@@ -407,15 +411,18 @@ theorem integral_drScore_zero_eq_areaATE [StandardBorelSpace Ω] [MeasurableSing
     (hA2 : IsSampleUnconfounded P (X 0) (Z 0) (T 0) (S 0) (Y 0) hX₀ hZ₀)
     (hov : HasAreaCausalOverlap πS πA₀ e₀)
     (hA4 : IsAreaIgnorable P (X 0) (Z 0) (A 0) (T 0) (S 0) (Y 0) hX₀ hZ₀)
-    (j : 𝒜) (hSA1 : HasSecondMoments P (Y 0)) :
+    (j : 𝒜) (hSA1 : HasSecondMoments P (T 0) (Y 0)) :
     ∫ ω, drScore πS (areaProb P (A 0)) m₀ e₀ πA₀ j
       (realizedOutcome (T 0) (Y 0) ω) (X 0 ω) (Z 0 ω) (T 0 ω) (A 0 ω) (S 0 ω) ∂P =
       areaATE P (A 0) (Y 0) j := by
   obtain ⟨ε, hε, _, hπA₀_Ioo, he₀_Ioo⟩ := hasAreaCausalOverlap_iff.mp hov
   have hS0 := sampling_measure_ne_zero_of_overlap hX₀ hA₀ hS₀ hπS hov
   have : IsProbabilityMeasure (sampledMeasure P (S 0)) := isProbabilityMeasure_sampledMeasure hS0
+  have hY_2 : ∀ t, MemLp (Y 0 t) 2 P := fun t ↦
+    memLp_two_potential_of_realized hX₀ hZ₀ hA₀ hT₀ hS₀ hY₀_meas hY₁_meas hSA1
+      hπS he₀ hA1 hA2 hov t
   exact (drScore_expectation_eq_of_outcome hX₀ hZ₀ hA₀ hT₀ hS₀ hY₀_meas hY₁_meas
-    (hSA1.1.integrable one_le_two) (hSA1.2.integrable one_le_two)
+    ((hY_2 false).integrable one_le_two) ((hY_2 true).integrable one_le_two)
     hπS hπA₀ he₀ hm₀ hA1 hA2 hov hA4 j
     (isOutcomeRegression_meas hm₀) (isSamplePropensity_meas he₀) (isSampleAreaProb_meas hπA₀ j)
     hε (Eventually.of_forall fun ω ↦

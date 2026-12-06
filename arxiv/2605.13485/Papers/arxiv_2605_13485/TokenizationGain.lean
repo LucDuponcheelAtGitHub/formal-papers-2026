@@ -20,7 +20,7 @@ public import Papers.arxiv_2605_13485.PredictorTransfer
 /-!
 # Typical Source Span and Tokenization Gain
 
-Formalizes Section 5 and
+Formalizes Section 4 and
 Appendix Proof A.4 of `arXiv:2605.13485v1`:
 
 - Defines the `(ε, w, w_s)`-typical source-span condition `IsTypicalSourceSpan` via the lower-tail
@@ -50,16 +50,15 @@ Appendix Proof A.4 of `arXiv:2605.13485v1`:
 
 ## Source correspondence
 
-In `main.tex` (Section 5 and Appendix A.4, lines 1022–1093 and
+In `main.tex` (Section 4 and Appendix A.4, lines 1022–1093 and
 1891–2125):
-- Definition `\label{def:context_extending}` (`main.tex:1030-1047`): `IsTypicalSourceSpan`.
+- Definition 4.1 (`main.tex:1030-1047`): `IsTypicalSourceSpan`.
 - Span-switched token predictor `\tilde q_{\mathrm{typ},\eta}` (`main.tex:1947-1964`):
   `typicalContextPredictor`.
 - Population loss decomposition (`main.tex:1966-2060`):
   `tokPopulationLossReal_typicalContextPredictor_le`.
-- Theorem `\label{thm:tokenization_gain}` and Proof `\label{proof:tokenization_gain}`
-  (`main.tex:1071-1084, 1892-2124`): `tokenization_gain_unnormalized`, `tokenization_gain`,
-  `tokenization_gain_of_isKthOrderMarkov`.
+- Theorem 4.3 and Appendix A.4 (`main.tex:1071-1084, 1892-2124`):
+  `tokenization_gain_unnormalized`, `tokenization_gain`, `tokenization_gain_of_isKthOrderMarkov`.
 
 ## Formalization Notes
 

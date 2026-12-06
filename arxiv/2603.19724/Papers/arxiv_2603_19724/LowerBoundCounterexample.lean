@@ -480,6 +480,477 @@ theorem lsh_lower_bound_counterexample_tiny_p2 (d : ℕ) {c r ε : ℝ}
     mul_le_mul_of_nonneg_left hlog_p2 hε.le
   linarith
 
+/-! ### Finite-Set and Global Versions of Theorems `thm:lsh-ub-2d` & `thm:lsh-ub-general-d` -/
+
+/-- Finite-point-set version of **Theorem `thm:lsh-ub-2d` (`main.tex:363-366`, Section 2
+Algorithm `main.tex:480-487`)**: for any finite point set `P : Finset PoincareDisk2`, `r > 0`,
+and `c > 1`, choosing `R'` large enough so `P ⊆ closedBall origin R'` yields an
+`(r, c * r, p₁, p₂)`-sensitive geodesic LSH family on `{x : PoincareDisk2 // x ∈ P}` with
+`0 < p₂ < p₁ < 1` and `ρ(p₁, p₂) ≤ 1 / c`. -/
+theorem lsh_ub_2d_finset (P : Finset PoincareDisk2) {r c : ℝ} (hr : 0 < r) (hc : 1 < c) :
+    ∃ R' : ℝ, 0 < R' ∧
+      let p₁ := 1 - r / (Real.pi * Real.sinh R')
+      let p₂ := 1 - c * r / (Real.pi * Real.sinh R')
+      IsMetricLSH (kinematicProbMeasure R')
+        (fun v (x : {x : PoincareDisk2 // x ∈ P}) => geodesicHash v x.1) r c p₁ p₂ ∧
+      lshRho p₁ p₂ ≤ 1 / c := by
+  set R : ℝ := 1 + P.sum (fun x => dist x PoincareDisk2.origin)
+  have hR : 0 < R := by
+    have hsum : 0 ≤ P.sum (fun x => dist x PoincareDisk2.origin) :=
+      Finset.sum_nonneg fun _ _ => dist_nonneg
+    linarith
+  have hmem (x : PoincareDisk2) (hx : x ∈ P) : x ∈ closedBall PoincareDisk2.origin R := by
+    rw [mem_closedBall]
+    have hle := Finset.single_le_sum (f := fun y => dist y PoincareDisk2.origin)
+      (fun y _ => dist_nonneg) hx
+    dsimp only [R]
+    linarith
+  obtain ⟨hlsh, hrho⟩ := lsh_ub_2d hR hr hc
+  refine ⟨max R (c * r), lt_of_lt_of_le hR (le_max_left _ _), {
+    isProb := hlsh.isProb
+    countable_codomain := hlsh.countable_codomain
+    measurable_collision := fun x y =>
+      hlsh.measurable_collision ⟨x.1, hmem x.1 x.2⟩ ⟨y.1, hmem y.1 y.2⟩
+    r_pos := hlsh.r_pos
+    one_lt_c := hlsh.one_lt_c
+    p₂_pos := hlsh.p₂_pos
+    p₂_lt_p₁ := hlsh.p₂_lt_p₁
+    p₁_lt_one := hlsh.p₁_lt_one
+    sensitive := {
+      le_of_near := fun x y hnear =>
+        hlsh.sensitive.le_of_near ⟨x.1, hmem x.1 x.2⟩ ⟨y.1, hmem y.1 y.2⟩ hnear
+      le_of_far := fun x y hfar =>
+        hlsh.sensitive.le_of_far ⟨x.1, hmem x.1 x.2⟩ ⟨y.1, hmem y.1 y.2⟩ hfar
+    }
+  }, hrho⟩
+
+/-- **Necessity of bounded-ball domain for the Section 2 geodesic LSH family**:
+For every fixed radius `R > 0`, parameters `r, c, p₁, p₂`, the normalized geodesic hash family
+`(kinematicProbMeasure R, geodesicHash)` is NOT `(r, c * r, p₁, p₂)`-sensitive on ALL of
+`PoincareDisk2` (`ℍ²`), because for pairs `(x, y)` at distance `c * r` pushed far from the origin,
+the separation probability under `μ_R` decays exponentially to `0`, forcing their collision
+probability above `p₂ < 1`. -/
+theorem not_isMetricLSH_geodesicHash_global {R r c p₁ p₂ : ℝ} (hR : 0 < R) :
+    ¬ IsMetricLSH (kinematicProbMeasure R) geodesicHash r c p₁ p₂ := by
+  intro hlsh
+  have hr : 0 < r := hlsh.r_pos
+  have hc : 1 < c := hlsh.one_lt_c
+  have hp₂₁ : p₂ < p₁ := hlsh.p₂_lt_p₁
+  have hp₁ : p₁ < 1 := hlsh.p₁_lt_one
+  have hp₂_lt1 : p₂ < 1 := hp₂₁.trans hp₁
+  have h1mp₂ : 0 < 1 - p₂ := sub_pos.mpr hp₂_lt1
+  have hd_pos : 0 < c * r := mul_pos (one_pos.trans hc) hr
+  have hshR : 0 < Real.sinh R := Real.sinh_pos_iff.mpr hR
+  have hchR : 1 ≤ Real.cosh R := Real.one_le_cosh R
+  set C : ℝ := 4 * Real.cosh R ^ 3 / Real.sinh R + 1
+  have hC_pos : 0 < C := by positivity
+  set s : ℝ := max 0 (Real.log (C / (1 - p₂)) / 2)
+  have hs0 : 0 ≤ s := le_max_left _ _
+  have hs_log : Real.log (C / (1 - p₂)) ≤ 2 * s := by
+    have h := le_max_right (0 : ℝ) (Real.log (C / (1 - p₂)) / 2)
+    linarith
+  have hC_exp : C * Real.exp (-2 * s) ≤ 1 - p₂ := by
+    have hexp_le : Real.exp (-2 * s) ≤ (1 - p₂) / C := by
+      calc Real.exp (-2 * s)
+          = (Real.exp (2 * s))⁻¹ := by rw [neg_mul, Real.exp_neg]
+        _ ≤ (Real.exp (Real.log (C / (1 - p₂))))⁻¹ :=
+            inv_anti₀ (Real.exp_pos _) (Real.exp_le_exp.mpr hs_log)
+        _ = (C / (1 - p₂))⁻¹ := by rw [Real.exp_log (div_pos hC_pos h1mp₂)]
+        _ = (1 - p₂) / C := inv_div C (1 - p₂)
+    calc C * Real.exp (-2 * s)
+        ≤ C * ((1 - p₂) / C) := mul_le_mul_of_nonneg_left hexp_le hC_pos.le
+      _ = 1 - p₂ := mul_div_cancel₀ _ hC_pos.ne'
+  set d : ℝ := c * r
+  let hx_h : Hyperboloid2 :=
+    ⟨Real.cosh s, Real.sinh s, 0, Real.cosh_pos s, by
+      have hcs := Real.cosh_sq_sub_sinh_sq s; linarith⟩
+  let hy_h : Hyperboloid2 :=
+    ⟨Real.cosh (s + d), Real.sinh (s + d), 0, Real.cosh_pos (s + d), by
+      have hcs := Real.cosh_sq_sub_sinh_sq (s + d); linarith⟩
+  let x : PoincareDisk2 := poincareToHyperboloid.symm hx_h
+  let y : PoincareDisk2 := poincareToHyperboloid.symm hy_h
+  have hx_vec : (poincareToHyperboloid x).toVec = (Real.cosh s, Real.sinh s, 0) := by
+    dsimp only [x]; rw [poincareToHyperboloid.apply_symm_apply, Hyperboloid2.toVec_eq]
+  have hy_vec : (poincareToHyperboloid y).toVec = (Real.cosh (s + d), Real.sinh (s + d), 0) := by
+    dsimp only [y]; rw [poincareToHyperboloid.apply_symm_apply, Hyperboloid2.toVec_eq]
+  have hdist : dist x y = d := by
+    rw [← Real.cosh_injOn.eq_iff dist_nonneg hd_pos.le,
+      ← neg_minkowskiInner_poincareToHyperboloid x y, hx_vec, hy_vec, minkowskiInner_eq]
+    have hsub := Real.cosh_sub (s + d) s
+    rw [show s + d - s = d by ring] at hsub
+    linarith
+  have hfar := hlsh.sensitive.le_of_far x y (by dsimp only [d] at hdist; exact hdist.ge)
+  -- Bound the separation measure `(kinematicProbMeasure R) {v | geodesicHash v x ≠ geodesicHash v
+  -- y}`
+  set S : Set (ℝ × ℝ × ℝ) := {v | geodesicHash v x ≠ geodesicHash v y}
+  have hS_meas : MeasurableSet S := (measurableSet_geodesicHash_eq x y).compl
+  have hprob := isProbabilityMeasure_kinematicProbMeasure hR
+  have hcp_eq : Cslib.Probability.measureCollisionProb (kinematicProbMeasure R) geodesicHash x y =
+      1 - (kinematicProbMeasure R).real S := by
+    rw [Cslib.Probability.measureCollisionProb]
+    have hcompl : {v : ℝ × ℝ × ℝ | geodesicHash v x = geodesicHash v y} = Sᶜ := by
+      ext v; simp [S]
+    rw [hcompl, measureReal_compl hS_meas, measureReal_def, measure_univ, ENNReal.toReal_one]
+  -- Algebraic Lipschitz bound for `g(u) = u / √(1 + u²)` on `[-sinh R, sinh R]`
+  let g : ℝ → ℝ := fun u => u / √(1 + u ^ 2)
+  have hg_lip (u₁ u₂ : ℝ) (hu₁ : |u₁| ≤ Real.sinh R) (hu₂ : |u₂| ≤ Real.sinh R) :
+      |u₁ - u₂| ≤ Real.cosh R ^ 3 * |g u₁ - g u₂| := by
+    set a₁ : ℝ := √(1 + u₁ ^ 2)
+    set a₂ : ℝ := √(1 + u₂ ^ 2)
+    have ha₁_pos : 0 < a₁ := Real.sqrt_pos.mpr (by positivity)
+    have ha₂_pos : 0 < a₂ := Real.sqrt_pos.mpr (by positivity)
+    have ha₁_ge1 : 1 ≤ a₁ := by
+      rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (by linarith [sq_nonneg u₁])
+    have ha₂_ge1 : 1 ≤ a₂ := by
+      rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (by linarith [sq_nonneg u₂])
+    have ha₁_le : a₁ ≤ Real.cosh R := by
+      have hsq : 1 + u₁ ^ 2 ≤ Real.cosh R ^ 2 := by
+        have h1 : u₁ ^ 2 ≤ Real.sinh R ^ 2 := by nlinarith [sq_abs u₁, abs_nonneg u₁]
+        have hcs := Real.cosh_sq_sub_sinh_sq R
+        linarith
+      calc a₁ ≤ √(Real.cosh R ^ 2) := Real.sqrt_le_sqrt hsq
+        _ = Real.cosh R := Real.sqrt_sq (Real.cosh_pos R).le
+    have ha₂_le : a₂ ≤ Real.cosh R := by
+      have hsq : 1 + u₂ ^ 2 ≤ Real.cosh R ^ 2 := by
+        have h1 : u₂ ^ 2 ≤ Real.sinh R ^ 2 := by nlinarith [sq_abs u₂, abs_nonneg u₂]
+        have hcs := Real.cosh_sq_sub_sinh_sq R
+        linarith
+      calc a₂ ≤ √(Real.cosh R ^ 2) := Real.sqrt_le_sqrt hsq
+        _ = Real.cosh R := Real.sqrt_sq (Real.cosh_pos R).le
+    have ha₁₂_le : a₁ * a₂ ≤ Real.cosh R ^ 2 := by nlinarith
+    have hch_cube : Real.cosh R ≤ Real.cosh R ^ 3 := by nlinarith [hchR]
+    rcases le_or_gt (u₁ * u₂) 0 with hopp | hsame
+    · have hg_opp : g u₁ * g u₂ ≤ 0 := by
+        dsimp only [g]
+        rw [div_mul_div_comm]
+        exact div_nonpos_of_nonpos_of_nonneg hopp (by positivity)
+      have hsum_abs : |g u₁ - g u₂| = |g u₁| + |g u₂| := by
+        rcases le_total 0 (g u₁) with h1 | h1
+        · rcases h1.eq_or_lt with h10 | h1p
+          · rw [← h10, zero_sub, abs_neg, abs_zero, zero_add]
+          · have h2 : g u₂ ≤ 0 := nonpos_of_mul_nonpos_right hg_opp h1p
+            rw [abs_of_nonneg (sub_nonneg.mpr (h2.trans h1)), abs_of_nonneg h1, abs_of_nonpos h2]
+            ring
+        · rcases h1.eq_or_lt with h10 | h1n
+          · rw [h10, zero_sub, abs_neg, abs_zero, zero_add]
+          · have h2 : 0 ≤ g u₂ := nonneg_of_mul_nonpos_right hg_opp h1n
+            rw [abs_of_nonpos (sub_nonpos.mpr (h1.trans h2)), abs_of_nonpos h1, abs_of_nonneg h2]
+            ring
+      have hlb1 : |u₁| ≤ Real.cosh R * |g u₁| := by
+        dsimp only [g]
+        rw [abs_div, abs_of_pos ha₁_pos, mul_div_assoc', le_div_iff₀ ha₁_pos,
+          mul_comm (Real.cosh R)]
+        exact mul_le_mul_of_nonneg_left ha₁_le (abs_nonneg u₁)
+      have hlb2 : |u₂| ≤ Real.cosh R * |g u₂| := by
+        dsimp only [g]
+        rw [abs_div, abs_of_pos ha₂_pos, mul_div_assoc', le_div_iff₀ ha₂_pos,
+          mul_comm (Real.cosh R)]
+        exact mul_le_mul_of_nonneg_left ha₂_le (abs_nonneg u₂)
+      have htri : |u₁ - u₂| ≤ |u₁| + |u₂| := abs_sub u₁ u₂
+      have h1 : |u₁ - u₂| ≤ Real.cosh R * |g u₁ - g u₂| := by rw [hsum_abs]; linarith
+      exact h1.trans (mul_le_mul_of_nonneg_right hch_cube (abs_nonneg _))
+    · have hprod_sq : (u₁ * a₂ - u₂ * a₁) * (u₁ * a₂ + u₂ * a₁) =
+          (u₁ - u₂) * (u₁ + u₂) := by
+        have ha1sq : a₁ ^ 2 = 1 + u₁ ^ 2 := Real.sq_sqrt (by positivity)
+        have ha2sq : a₂ ^ 2 = 1 + u₂ ^ 2 := Real.sq_sqrt (by positivity)
+        linear_combination u₁ ^ 2 * ha2sq - u₂ ^ 2 * ha1sq
+      have hne0 : u₁ + u₂ ≠ 0 := by
+        intro h0
+        have : u₁ = -u₂ := eq_neg_of_add_eq_zero_left h0
+        rw [this] at hsame
+        nlinarith [sq_nonneg u₂]
+      have hsum_eq : |u₁ + u₂| = |u₁| + |u₂| := by
+        have hsq : |u₁ + u₂| ^ 2 = (|u₁| + |u₂|) ^ 2 := by
+          rw [sq_abs, add_sq, add_sq, sq_abs, sq_abs]
+          have : |u₁| * |u₂| = u₁ * u₂ := by rw [← abs_mul, abs_of_pos hsame]
+          linarith
+        nlinarith [abs_nonneg (u₁ + u₂), abs_nonneg u₁, abs_nonneg u₂]
+      have hother : |u₁ * a₂ + u₂ * a₁| ≤ |u₁ + u₂| * Real.cosh R := by
+        calc |u₁ * a₂ + u₂ * a₁|
+            ≤ |u₁ * a₂| + |u₂ * a₁| := abs_add_le _ _
+          _ = |u₁| * a₂ + |u₂| * a₁ := by
+              rw [abs_mul, abs_mul, abs_of_pos ha₂_pos, abs_of_pos ha₁_pos]
+          _ ≤ |u₁| * Real.cosh R + |u₂| * Real.cosh R :=
+              add_le_add (mul_le_mul_of_nonneg_left ha₂_le (abs_nonneg _))
+                (mul_le_mul_of_nonneg_left ha₁_le (abs_nonneg _))
+          _ = (|u₁| + |u₂|) * Real.cosh R := by ring
+          _ = |u₁ + u₂| * Real.cosh R := by rw [hsum_eq]
+      have hmul_abs : |u₁ - u₂| * |u₁ + u₂| ≤
+          (|u₁ + u₂| * Real.cosh R) * |u₁ * a₂ - u₂ * a₁| := by
+        rw [← abs_mul, ← hprod_sq, abs_mul, mul_comm |u₁ * a₂ - u₂ * a₁|]
+        exact mul_le_mul_of_nonneg_right hother (abs_nonneg _)
+      have hdiv_abs : |u₁ - u₂| ≤ Real.cosh R * |u₁ * a₂ - u₂ * a₁| := by
+        have hpos : 0 < |u₁ + u₂| := abs_pos.mpr hne0
+        nlinarith
+      have hg_diff : |g u₁ - g u₂| = |u₁ * a₂ - u₂ * a₁| / (a₁ * a₂) := by
+        dsimp only [g]
+        have h1 : u₁ / a₁ - u₂ / a₂ = (u₁ * a₂ - u₂ * a₁) / (a₁ * a₂) := by
+          field_simp
+        rw [h1, abs_div, abs_of_pos (mul_pos ha₁_pos ha₂_pos)]
+      rw [hg_diff]
+      have h3 : |u₁ * a₂ - u₂ * a₁| ≤ Real.cosh R ^ 2 * (|u₁ * a₂ - u₂ * a₁| / (a₁ * a₂)) := by
+        rw [mul_div_assoc', le_div_iff₀ (mul_pos ha₁_pos ha₂_pos), mul_comm (Real.cosh R ^ 2)]
+        exact mul_le_mul_of_nonneg_left ha₁₂_le (abs_nonneg _)
+      calc |u₁ - u₂|
+          ≤ Real.cosh R * |u₁ * a₂ - u₂ * a₁| := hdiv_abs
+        _ ≤ Real.cosh R * (Real.cosh R ^ 2 * (|u₁ * a₂ - u₂ * a₁| / (a₁ * a₂))) :=
+            mul_le_mul_of_nonneg_left h3 (Real.cosh_pos R).le
+        _ = Real.cosh R ^ 3 * (|u₁ * a₂ - u₂ * a₁| / (a₁ * a₂)) := by ring
+  -- Bound `tanh (s + d) - tanh s ≤ 2 * exp (-2 * s)`
+  have htanh_gap : Real.tanh (s + d) - Real.tanh s ≤ 2 * Real.exp (-2 * s) := by
+    have hlt1 : Real.tanh (s + d) < 1 := Real.tanh_lt_one (s + d)
+    have h1mt : 1 - Real.tanh s = Real.exp (-s) / Real.cosh s := by
+      rw [Real.tanh_eq_sinh_div_cosh, one_sub_div (Real.cosh_pos s).ne',
+        Real.cosh_sub_sinh, div_left_inj₀ (Real.cosh_pos s).ne']
+    have hch_ge : Real.exp s / 2 ≤ Real.cosh s := by
+      rw [Real.cosh_eq]; linarith [Real.exp_pos (-s)]
+    have hdiv_le : Real.exp (-s) / Real.cosh s ≤ 2 * Real.exp (-2 * s) := by
+      have h1 : Real.exp (-s) / Real.cosh s ≤ Real.exp (-s) / (Real.exp s / 2) :=
+        div_le_div_of_nonneg_left (Real.exp_pos (-s)).le (by positivity) hch_ge
+      have h2 : Real.exp (-s) / (Real.exp s / 2) = 2 * Real.exp (-2 * s) := by
+        rw [div_div_eq_mul_div, mul_comm, Real.exp_neg, ← div_eq_mul_inv, div_div,
+          ← Real.exp_add, div_eq_mul_inv, ← Real.exp_neg]
+        congr 2; ring
+      linarith
+    linarith
+  -- Compute section bound for every `θ`
+  have hdeSitter_eq (u θ : ℝ) :
+      deSitterMap (u, θ) = (u, √(1 + u ^ 2) * Real.cos θ, √(1 + u ^ 2) * Real.sin θ) := by
+    have hsinh : Real.sinh (Real.arsinh u) = u := Real.sinh_arsinh u
+    have hcosh : Real.cosh (Real.arsinh u) = √(1 + u ^ 2) := by
+      have hsq : Real.cosh (Real.arsinh u) ^ 2 = 1 + u ^ 2 := by
+        have hcs := Real.cosh_sq_sub_sinh_sq (Real.arsinh u)
+        rw [hsinh] at hcs
+        linarith
+      rw [← hsq, Real.sqrt_sq (Real.cosh_pos _).le]
+    have h := deSitterMap_sinh (Real.arsinh u) θ
+    rwa [hsinh, hcosh] at h
+  have hmem_band (u θ : ℝ) (_hu : u ∈ Set.Icc (-Real.sinh R) (Real.sinh R))
+      (hsep : geodesicHash (deSitterMap (u, θ)) x ≠ geodesicHash (deSitterMap (u, θ)) y) :
+      |g u - Real.tanh s * Real.cos θ| ≤ 2 * Real.exp (-2 * s) := by
+    have ha_pos : 0 < √(1 + u ^ 2) := Real.sqrt_pos.mpr (by positivity)
+    have hfx : minkowskiInner (poincareToHyperboloid x).toVec (deSitterMap (u, θ)) =
+        Real.cosh s * √(1 + u ^ 2) * (Real.tanh s * Real.cos θ - g u) := by
+      rw [hx_vec, minkowskiInner_eq, hdeSitter_eq, Real.tanh_eq_sinh_div_cosh]
+      dsimp only [g]
+      have hchs : Real.cosh s ≠ 0 := (Real.cosh_pos s).ne'
+      have hap : √(1 + u ^ 2) ≠ 0 := ha_pos.ne'
+      field_simp; ring
+    have hfy : minkowskiInner (poincareToHyperboloid y).toVec (deSitterMap (u, θ)) =
+        Real.cosh (s + d) * √(1 + u ^ 2) * (Real.tanh (s + d) * Real.cos θ - g u) := by
+      rw [hy_vec, minkowskiInner_eq, hdeSitter_eq, Real.tanh_eq_sinh_div_cosh]
+      dsimp only [g]
+      have hchs : Real.cosh (s + d) ≠ 0 := (Real.cosh_pos (s + d)).ne'
+      have hap : √(1 + u ^ 2) ≠ 0 := ha_pos.ne'
+      field_simp; ring
+    have hx_iff : g u ≤ Real.tanh s * Real.cos θ ↔
+        0 ≤ minkowskiInner (poincareToHyperboloid x).toVec (deSitterMap (u, θ)) := by
+      rw [hfx]
+      have hpos : 0 < Real.cosh s * √(1 + u ^ 2) := mul_pos (Real.cosh_pos s) ha_pos
+      exact ⟨fun h => mul_nonneg hpos.le (sub_nonneg.mpr h),
+        fun h => sub_nonneg.mp (nonneg_of_mul_nonneg_right h hpos)⟩
+    have hy_iff : g u ≤ Real.tanh (s + d) * Real.cos θ ↔
+        0 ≤ minkowskiInner (poincareToHyperboloid y).toVec (deSitterMap (u, θ)) := by
+      rw [hfy]
+      have hpos : 0 < Real.cosh (s + d) * √(1 + u ^ 2) := mul_pos (Real.cosh_pos (s + d)) ha_pos
+      exact ⟨fun h => mul_nonneg hpos.le (sub_nonneg.mpr h),
+        fun h => sub_nonneg.mp (nonneg_of_mul_nonneg_right h hpos)⟩
+    have hgap_cos : |Real.tanh (s + d) * Real.cos θ - Real.tanh s * Real.cos θ| ≤
+        2 * Real.exp (-2 * s) := by
+      rw [← sub_mul, abs_mul]
+      have ht_nn : 0 ≤ Real.tanh (s + d) - Real.tanh s := by
+        rw [Real.tanh_eq_sinh_div_cosh, Real.tanh_eq_sinh_div_cosh,
+          div_sub_div _ _ (Real.cosh_pos _).ne' (Real.cosh_pos _).ne']
+        refine div_nonneg ?_ (mul_pos (Real.cosh_pos _) (Real.cosh_pos _)).le
+        have hsub := Real.sinh_sub (s + d) s
+        rw [show s + d - s = d by ring] at hsub
+        rw [← hsub]
+        exact (Real.sinh_pos_iff.mpr hd_pos).le
+      rw [abs_of_nonneg ht_nn]
+      calc (Real.tanh (s + d) - Real.tanh s) * |Real.cos θ|
+          ≤ (Real.tanh (s + d) - Real.tanh s) * 1 :=
+            mul_le_mul_of_nonneg_left (Real.abs_cos_le_one θ) ht_nn
+        _ = Real.tanh (s + d) - Real.tanh s := mul_one _
+        _ ≤ 2 * Real.exp (-2 * s) := htanh_gap
+    rw [geodesicHash_eq_decide, geodesicHash_eq_decide] at hsep
+    by_cases h1 : g u ≤ Real.tanh s * Real.cos θ <;>
+      by_cases h2 : g u ≤ Real.tanh (s + d) * Real.cos θ
+    · exfalso; apply hsep
+      rw [decide_eq_true (hx_iff.mp h1), decide_eq_true (hy_iff.mp h2)]
+    · have h2' : Real.tanh (s + d) * Real.cos θ < g u := lt_of_not_ge h2
+      have habs : |g u - Real.tanh s * Real.cos θ| ≤
+          |Real.tanh (s + d) * Real.cos θ - Real.tanh s * Real.cos θ| := by
+        rw [abs_of_nonpos (sub_nonpos.mpr h1),
+          abs_of_nonpos (sub_nonpos.mpr (h2'.le.trans h1))]
+        linarith
+      exact habs.trans hgap_cos
+    · have h1' : Real.tanh s * Real.cos θ < g u := lt_of_not_ge h1
+      have habs : |g u - Real.tanh s * Real.cos θ| ≤
+          |Real.tanh (s + d) * Real.cos θ - Real.tanh s * Real.cos θ| := by
+        rw [abs_of_nonneg (sub_nonneg.mpr h1'.le),
+          abs_of_nonneg (sub_nonneg.mpr (h1'.le.trans h2))]
+        linarith
+      exact habs.trans hgap_cos
+    · exfalso; apply hsep
+      rw [decide_eq_false (mt hx_iff.mpr h1), decide_eq_false (mt hy_iff.mpr h2)]
+  -- Bound `(kinematicProbMeasure R) S` via Tonelli
+  have hmeas_strip : MeasurableSet (Set.Icc (-Real.sinh R) (Real.sinh R) ×ˢ
+      Set.Ioo (0 : ℝ) (2 * Real.pi)) := measurableSet_Icc.prod measurableSet_Ioo
+  have hE_meas : MeasurableSet (deSitterMap ⁻¹' S ∩
+      (Set.Icc (-Real.sinh R) (Real.sinh R) ×ˢ Set.Ioo (0 : ℝ) (2 * Real.pi))) :=
+    (measurable_deSitterMap hS_meas).inter hmeas_strip
+  have hprob_S_eq : (kinematicProbMeasure R) S =
+      ENNReal.ofReal (4 * Real.pi * Real.sinh R)⁻¹ *
+        volume (deSitterMap ⁻¹' S ∩
+          (Set.Icc (-Real.sinh R) (Real.sinh R) ×ˢ Set.Ioo (0 : ℝ) (2 * Real.pi))) := by
+    rw [kinematicProbMeasure_eq, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
+      Measure.map_apply measurable_deSitterMap hS_meas, Measure.restrict_apply
+      (measurable_deSitterMap hS_meas)]
+  set δ : ℝ := 4 * Real.cosh R ^ 3 * Real.exp (-2 * s)
+  have hδ_nn : 0 ≤ δ := by positivity
+  have hsec_bound (θ : ℝ) :
+      volume (Prod.mk θ ⁻¹' (Prod.swap ⁻¹' (deSitterMap ⁻¹' S ∩
+        (Set.Icc (-Real.sinh R) (Real.sinh R) ×ˢ Set.Ioo (0 : ℝ) (2 * Real.pi))))) ≤
+        (Set.Ioo (0 : ℝ) (2 * Real.pi)).indicator (fun _ => ENNReal.ofReal (2 * δ)) θ := by
+    by_cases hθ : θ ∈ Set.Ioo (0 : ℝ) (2 * Real.pi)
+    · rw [Set.indicator_of_mem hθ]
+      set S_θ : Set ℝ := Prod.mk θ ⁻¹' (Prod.swap ⁻¹' (deSitterMap ⁻¹' S ∩
+        (Set.Icc (-Real.sinh R) (Real.sinh R) ×ˢ Set.Ioo (0 : ℝ) (2 * Real.pi))))
+      by_cases hne : S_θ.Nonempty
+      · obtain ⟨u₀, hu₀⟩ := hne
+        have hu₀_Icc : u₀ ∈ Set.Icc (-Real.sinh R) (Real.sinh R) := by
+          simpa [S_θ] using hu₀.2.1
+        have hu₀_sep : geodesicHash (deSitterMap (u₀, θ)) x ≠
+            geodesicHash (deSitterMap (u₀, θ)) y := by
+          simpa [S_θ, S] using hu₀.1
+        have hu₀_band := hmem_band u₀ θ hu₀_Icc hu₀_sep
+        have hsub : S_θ ⊆ Set.Icc (u₀ - δ) (u₀ + δ) := by
+          intro u hu
+          have hu_Icc : u ∈ Set.Icc (-Real.sinh R) (Real.sinh R) := by simpa [S_θ] using hu.2.1
+          have hu_sep : geodesicHash (deSitterMap (u, θ)) x ≠
+              geodesicHash (deSitterMap (u, θ)) y := by simpa [S_θ, S] using hu.1
+          have hu_band := hmem_band u θ hu_Icc hu_sep
+          have hg_diff : |g u - g u₀| ≤ 4 * Real.exp (-2 * s) := by
+            calc |g u - g u₀|
+                = |(g u - Real.tanh s * Real.cos θ) - (g u₀ - Real.tanh s * Real.cos θ)| := by
+                  ring_nf
+              _ ≤ |g u - Real.tanh s * Real.cos θ| + |g u₀ - Real.tanh s * Real.cos θ| :=
+                  abs_sub _ _
+              _ ≤ 4 * Real.exp (-2 * s) := by linarith
+          have hu_diff : |u - u₀| ≤ δ := by
+            calc |u - u₀|
+                ≤ Real.cosh R ^ 3 * |g u - g u₀| :=
+                  hg_lip u u₀ (abs_le.mpr hu_Icc) (abs_le.mpr hu₀_Icc)
+              _ ≤ Real.cosh R ^ 3 * (4 * Real.exp (-2 * s)) :=
+                  mul_le_mul_of_nonneg_left hg_diff (by positivity)
+              _ = δ := by dsimp only [δ]; ring
+          have hab := abs_le.mp hu_diff
+          exact ⟨by linarith, by linarith⟩
+        refine (measure_mono hsub).trans ?_
+        rw [Real.volume_Icc]
+        exact ENNReal.ofReal_le_ofReal (by linarith)
+      · rw [Set.not_nonempty_iff_eq_empty.mp hne, measure_empty]
+        exact zero_le
+    · rw [Set.indicator_of_notMem hθ]
+      have hemp : Prod.mk θ ⁻¹' (Prod.swap ⁻¹' (deSitterMap ⁻¹' S ∩
+          (Set.Icc (-Real.sinh R) (Real.sinh R) ×ˢ Set.Ioo (0 : ℝ) (2 * Real.pi)))) = ∅ := by
+        ext u; simp [hθ]
+      rw [hemp, measure_empty]
+  have hvol_le : volume (deSitterMap ⁻¹' S ∩
+      (Set.Icc (-Real.sinh R) (Real.sinh R) ×ˢ Set.Ioo (0 : ℝ) (2 * Real.pi))) ≤
+      ENNReal.ofReal (4 * Real.pi * δ) := by
+    rw [Measure.volume_eq_prod, ← Measure.prod_swap,
+      Measure.map_apply measurable_swap hE_meas,
+        Measure.prod_apply (hE_meas.preimage measurable_swap)]
+    calc ∫⁻ θ, volume (Prod.mk θ ⁻¹' (Prod.swap ⁻¹' (deSitterMap ⁻¹' S ∩
+            (Set.Icc (-Real.sinh R) (Real.sinh R) ×ˢ Set.Ioo (0 : ℝ) (2 * Real.pi)))))
+        ≤ ∫⁻ θ, (Set.Ioo (0 : ℝ) (2 * Real.pi)).indicator (fun _ => ENNReal.ofReal (2 * δ)) θ :=
+          lintegral_mono hsec_bound
+      _ = ENNReal.ofReal (2 * δ) * volume (Set.Ioo (0 : ℝ) (2 * Real.pi)) :=
+          lintegral_indicator_const measurableSet_Ioo _
+      _ = ENNReal.ofReal (4 * Real.pi * δ) := by
+          rw [Real.volume_Ioo, sub_zero, ← ENNReal.ofReal_mul (by positivity)]
+          congr 1; ring
+  have hreal_S_le : (kinematicProbMeasure R).real S ≤ C * Real.exp (-2 * s) := by
+    rw [measureReal_def]
+    have hmeas_le : (kinematicProbMeasure R) S ≤
+        ENNReal.ofReal ((4 * Real.pi * Real.sinh R)⁻¹ * (4 * Real.pi * δ)) := by
+      rw [hprob_S_eq, ENNReal.ofReal_mul (by positivity)]
+      exact mul_le_mul_of_nonneg_left hvol_le zero_le
+    have htoReal := ENNReal.toReal_le_of_le_ofReal (by positivity) hmeas_le
+    refine htoReal.trans ?_
+    have heq : (4 * Real.pi * Real.sinh R)⁻¹ * (4 * Real.pi * δ) =
+        (4 * Real.cosh R ^ 3 / Real.sinh R) * Real.exp (-2 * s) := by
+      dsimp only [δ]; field_simp [Real.pi_pos.ne', hshR.ne']
+    rw [heq]
+    have hC_ge : 4 * Real.cosh R ^ 3 / Real.sinh R ≤ C := by dsimp only [C]; linarith
+    exact mul_le_mul_of_nonneg_right hC_ge (Real.exp_pos _).le
+  have hlt_strict : (kinematicProbMeasure R).real S < 1 - p₂ := by
+    have heq : (4 * Real.cosh R ^ 3 / Real.sinh R) * Real.exp (-2 * s) < C * Real.exp (-2 * s) := by
+      have : 4 * Real.cosh R ^ 3 / Real.sinh R < C := by dsimp only [C]; linarith
+      exact mul_lt_mul_of_pos_right this (Real.exp_pos _)
+    have h1 : (kinematicProbMeasure R).real S ≤
+        (4 * Real.cosh R ^ 3 / Real.sinh R) * Real.exp (-2 * s) := by
+      rw [measureReal_def]
+      have hmeas_le : (kinematicProbMeasure R) S ≤
+          ENNReal.ofReal ((4 * Real.pi * Real.sinh R)⁻¹ * (4 * Real.pi * δ)) := by
+        rw [hprob_S_eq, ENNReal.ofReal_mul (by positivity)]
+        exact mul_le_mul_of_nonneg_left hvol_le zero_le
+      have htoReal := ENNReal.toReal_le_of_le_ofReal (by positivity) hmeas_le
+      have heq' : (4 * Real.pi * Real.sinh R)⁻¹ * (4 * Real.pi * δ) =
+          (4 * Real.cosh R ^ 3 / Real.sinh R) * Real.exp (-2 * s) := by
+        dsimp only [δ]; field_simp [Real.pi_pos.ne', hshR.ne']
+      rwa [heq'] at htoReal
+    linarith
+  linarith
+
+/-- **Global existence version of Theorem `thm:lsh-ub-2d` (`main.tex:363-366`)**:
+On ALL of `PoincareDisk2` (`ℍ²`), for every `r > 0` and `c > 1`, there exists an
+`(r, c * r, p₁, p₂)`-sensitive LSH family with `0 < p₂ < p₁ < 1` and `ρ(p₁, p₂) ≤ 1 / c`
+(established via `lsh_lower_bound_counterexample_tiny_p2` transported across
+`halfSpaceOneIsoPoincareDisk2`; by `not_isMetricLSH_geodesicHash_global`, the Section 2 geodesic
+scheme itself requires a bounded disk `B(0, R)`). -/
+theorem lsh_ub_2d_global {r c : ℝ} (hr : 0 < r) (hc : 1 < c) :
+    ∃ (ι : Type) (_ : MeasurableSpace ι) (seed : Measure ι) (Y : Type)
+      (hash : ι → PoincareDisk2 → Y) (p₁ p₂ : ℝ),
+      IsMetricLSH seed hash r c p₁ p₂ ∧ lshRho p₁ p₂ ≤ 1 / c := by
+  have hε : 0 < 1 / c := div_pos one_pos (one_pos.trans hc)
+  obtain ⟨ι, mι, seed, Y, hash, p₁, p₂, hlsh, hrho⟩ :=
+    lsh_lower_bound_counterexample_tiny_p2 2 hc hr hε
+  let e : PoincareDisk2 ≃ᵢ HyperbolicHalfSpace (2 - 1) := halfSpaceOneIsoPoincareDisk2.symm
+  let hash' : ι → PoincareDisk2 → Y := fun i x => hash i (e x)
+  refine ⟨ι, mι, seed, Y, hash', p₁, p₂, {
+    isProb := hlsh.isProb
+    countable_codomain := hlsh.countable_codomain
+    measurable_collision := fun x y => hlsh.measurable_collision (e x) (e y)
+    r_pos := hlsh.r_pos
+    one_lt_c := hlsh.one_lt_c
+    p₂_pos := hlsh.p₂_pos
+    p₂_lt_p₁ := hlsh.p₂_lt_p₁
+    p₁_lt_one := hlsh.p₁_lt_one
+    sensitive := {
+      le_of_near := fun x y hnear =>
+        hlsh.sensitive.le_of_near (e x) (e y) (by simpa [e.dist_eq] using hnear)
+      le_of_far := fun x y hfar =>
+        hlsh.sensitive.le_of_far (e x) (e y) (by simpa [e.dist_eq] using hfar)
+    }
+  }, hrho.le⟩
+
+/-- **Global existence version of Theorem `thm:lsh-ub-general-d` (`main.tex:380-383`)**:
+On ALL of `HyperbolicHalfSpace (d - 1)` (`ℍ^d`), for every `d : ℕ`, `r > 0`, and `c > 1`, there
+exists an `(r, c * r, p₁, p₂)`-sensitive LSH family with `0 < p₂ < p₁ < 1` and
+`ρ(p₁, p₂) ≤ 1.59 / c` (established via `lsh_lower_bound_counterexample_tiny_p2`; note that the
+Section 4 Gaussian-projection scheme `lsh_ub_general_d_gaussian` requires a bounded ball `B(0, R₀)`
+and `c ≥ 1.59`). -/
+theorem lsh_ub_general_d_global (d : ℕ) {r c : ℝ} (hr : 0 < r) (hc : 1 < c) :
+    ∃ (ι : Type) (_ : MeasurableSpace ι) (seed : Measure ι) (Y : Type)
+      (hash : ι → HyperbolicHalfSpace (d - 1) → Y) (p₁ p₂ : ℝ),
+      IsMetricLSH seed hash r c p₁ p₂ ∧ lshRho p₁ p₂ ≤ (159 / 100 : ℝ) / c := by
+  have hε : 0 < (159 / 100 : ℝ) / c := div_pos (by norm_num) (one_pos.trans hc)
+  obtain ⟨ι, mι, seed, Y, hash, p₁, p₂, hlsh, hrho⟩ :=
+    lsh_lower_bound_counterexample_tiny_p2 d hc hr hε
+  exact ⟨ι, mι, seed, Y, hash, p₁, p₂, hlsh, hrho.le⟩
+
 /-! ### Intended-Domain Non-Vacuity Witnesses -/
 
 /-- Intended-domain witness for `PoincareDisk2` and `lsh_ub_2d`: inside

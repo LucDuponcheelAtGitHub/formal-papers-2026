@@ -1,0 +1,18 @@
+ℹ [9199/9263] Replayed PaperLib.NumberTheory.LFunctions.DirichletPerron
+info: PaperLib/NumberTheory/LFunctions/DirichletPerron.lean:625:0: Error in Linarith.normalizeDenominatorsLHS: Expr.rewrite may not produce subgoals.
+ℹ [9278/9366] Replayed Papers.arxiv_2609_14471.MainTheorem
+info: Papers/arxiv_2609_14471/MainTheorem.lean:613:8: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Build completed successfully (9366 jobs).
+duplicate-declarations: checked 22 local modules and 7076 dependency modules; no duplicate declarations.
+axioms: audited 1997 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.DirichletCharacter.re_eq_half_of_LFunction_eq_zero"]
+[«arxiv-2609-14471»/Papers_arxiv_2609_14471:default] Axiom audit: 5026 declarations checked; axioms used: [Quot.sound, Classical.choice, propext, _private.PaperLib.NumberTheory.LSeries.GeneralizedRiemannHypothesis.0.PaperLib.DirichletCharacter.re_eq_half_of_LFunction_eq_zero.megatheoremAx]
+-- Linting passed for «arxiv-2609-14471»/Papers_arxiv_2609_14471:default.
+OK   /work/paper/formalization.yaml
+eligible for public
+{'paper_id': 'formal-papers-2026/arxiv/2609.14471', 'status': 'fixed_ready', 'resolved_issues': [], 'summary': 'Migrated moved PaperLib imports and namespaces (GeneralizedRiemannHypothesis and PowerfulNumbers.Powered) to v4.36.0 / PaperLib@9207e598ef4a, wrapped five doc-comment lines to satisfy linter.style.longLine, and updated README.md module references and build commands. Verified clean full build under -DwarningAsError=true, clean runLinter pass, and clean kernel axiom audit (1997 declarations; standard axioms plus PaperLib.DirichletCharacter.re_eq_half_of_LFunction_eq_zero). Stamped canonical status.axioms in formalization.yaml, recorded the 2026-12-06-mega-repair audit, and cleared google-status.yaml for public release.'}

@@ -22,17 +22,17 @@ import TauCeti.Topology.Algebra.Module.FiniteDimension
 This module formalizes Theorem 4.9, Corollary 4.10, Remark 4.11, Theorem 4.12, Remark 4.13, and
 Corollary 4.14 of `ReebCosy.tex` (`arXiv:2607.17407v2`, Sections 4.2–4.3):
 
-1. **Homogeneous characterization (`\label{the}`, Theorem 4.9, lines 797–805)**:
+1. **Homogeneous characterization (Theorem 4.9, lines 797–805)**:
    - For `k ≥ 2`, `Ψ_{T_k}` is a fouling map for `H = K + V ∘ π_Q` iff `R_{T_k} = 0` and
      `i_{dV} T_k = 0`.
    - For `k = 1`, `Ψ_{T_1}` is a fouling map for `H = K + V ∘ π_Q` iff `R_{T_1} = 0` and
      `d(♭(i_{dV} T_1)) = 0`.
-2. **Kinetic energy specialization (`\label{4.8'}`, Corollary 4.10, lines 850–853; Remark 4.11,
+2. **Kinetic energy specialization (Corollary 4.10, lines 850–853; Remark 4.11,
    lines 855–859)**:
    - For `k ≥ 1`, `Ψ_{T_k}` is a fouling map for the kinetic energy `K` iff `R_{T_k} = 0`.
    - When `R_{T_k} = 0`, `\mathrm{Tr}(L^l_{Ψ_{T_k}})` is an `l(k - 1)`-homogeneous first integral
      of `X_K` for every `l : ℕ`, inducing a hierarchy of Killing tensors on `(Q, g)`.
-3. **Polynomial characterization (`\label{theoremPsi}`, Theorem 4.12, lines 872–884)**:
+3. **Polynomial characterization (Theorem 4.12, lines 872–884)**:
    - `Ψ_T = ∑_{k ≤ s} Ψ_{T_k}` (`1 ≤ s`) is a fouling map for `H = K + V ∘ π_Q` iff
      `R_{T_k} = i_{dV} T_{k + 2}` (`k + 2 ≤ s`), `R_{T_s} = R_{T_{s - 1}} = 0`, and
      `d(♭(i_{dV} T_1)) = 0`.
@@ -248,7 +248,7 @@ private theorem eq_zero_cf_d_cf_flat (g : Met) {r : ℕ} (S : 𝒯 (r + 2))
     ext i; cases i using Fin.cases with | zero => rfl | succ j => cases j using Fin.cases <;> rfl]
     at h0
 
-/-- **Theorem 4.9(1)** (`\label{the}`, line 800): for `k = m + 2 ≥ 2` and symmetric
+/-- **Theorem 4.9(1)** (line 800): for `k = m + 2 ≥ 2` and symmetric
 `T : 𝒯 (m + 3)`, `Ψ_T` is a fouling map for `H = K + V ∘ π_Q` iff `R_T = 0` and `i_{dV} T = 0`. -/
 theorem isFoulingMap_bundleMapOfTensor_of_two_le
     (g : Manifold.ContMDiffNondegenerateMetric (I := I) (M := Q)) {m : ℕ}
@@ -315,7 +315,7 @@ private theorem eval_d_fT₁ (g : Met) {T₁ : 𝒯 2} (hT₁ : T₁.IsSymmetric
   rw [hom_sub, hom_sub, ContMDiffMap.coe_sub, ContMDiffMap.coe_sub, Pi.sub_apply, Pi.sub_apply,
     hcf Z, hcf Y, hcf _, hev, hev, hev, hL Y Z, hL Z Y, h0, mextDeriv_flatTensorOne_eval]
 
-/-- **Theorem 4.9(2)** (`\label{the}`, line 802): for `k = 1` and symmetric `T₁ : 𝒯 2`,
+/-- **Theorem 4.9(2)** (line 802): for `k = 1` and symmetric `T₁ : 𝒯 2`,
 `Ψ_{T₁}` is a fouling map for `H = K + V ∘ π_Q` iff `R_{T₁} = 0` and `d(♭(i_{dV} T₁)) = 0`. -/
 theorem isFoulingMap_bundleMapOfTensor_one
     (g : Manifold.ContMDiffNondegenerateMetric (I := I) (M := Q)) {T₁ : 𝒯 2}
@@ -340,7 +340,7 @@ theorem isFoulingMap_bundleMapOfTensor_one
   rw [mextDeriv_interior_bundleMapOfTensor_linear_linear g hT₁, hR, eval_d_fT₁ g hT₁] at h0
   simpa using h0
 
-/-- **Corollary 4.10** (`\label{4.8'}`, lines 850–853): for any `k : ℕ` and symmetric
+/-- **Corollary 4.10** (lines 850–853): for any `k : ℕ` and symmetric
 `T : 𝒯 (k + 1)`, `Ψ_T` is a fouling map for the kinetic energy `K` iff `R_T = 0`. -/
 theorem isFoulingMap_bundleMapOfTensor_kineticEnergy_iff
     (g : Manifold.ContMDiffNondegenerateMetric (I := I) (M := Q)) {k : ℕ}
@@ -436,7 +436,7 @@ private theorem linearEquiv_conj_pow {V W : Type*} [AddCommGroup V] [Module ℝ 
     rw [LinearEquiv.conj_comp, ih]
 
 omit [I.Boundaryless] in
-/-- **Remark 4.11 & eq. `(\ref{flk})`** (`ReebCosy.tex`, lines 838–846, 855–859): for `1 ≤ k`,
+/-- **Remark 4.11 & Eq. (4.24)** (`ReebCosy.tex`, lines 838–846, 855–859): for `1 ≤ k`,
 `T : 𝒯 (k + 1)`, and `l : ℕ`, the trace `\mathrm{Tr}(L^l_{Ψ_T})` is fiberwise homogeneous of
 degree `l * (k - 1)` on `T*Q`. -/
 theorem trace_foulingOperator_pow_bundleMapOfTensor_cotangentScale
@@ -473,7 +473,7 @@ theorem trace_foulingOperator_pow_bundleMapOfTensor_cotangentScale
     ext p v; exact congrArg (· p v) hv
   rw [htr₁, htr₂, hlin, smul_pow, map_smul, smul_eq_mul, ← pow_mul, mul_comm (k - 1) l]; ring
 
-/-- **Theorem 4.12 (`s = 0` base case)** (`\label{theoremPsi}`, lines 872–884). -/
+/-- **Theorem 4.12 (`s = 0` base case)** (lines 872–884). -/
 theorem isFoulingMap_poly_zero_iff
     (g : Manifold.ContMDiffNondegenerateMetric (I := I) (M := Q))
     (T : (k : ℕ) → 𝒯 (k + 1)) (V : C^∞⟮I, Q; ℝ⟯) :
@@ -567,7 +567,7 @@ private theorem poly_ll_sum (g : Met) {s' : ℕ} (T : (k : ℕ) → 𝒯 (k + 1)
     Finset.sum_congr rfl fun m hm ↦ hPQ m (Finset.mem_range.mp hm),
     ← eval_d_fT₁ g (hT 1 (by omega)) V Y Z α]; ring
 
-/-- **Theorem 4.12** (`\label{theoremPsi}`, lines 872–884): for `1 ≤ s` and symmetric tensors
+/-- **Theorem 4.12** (lines 872–884): for `1 ≤ s` and symmetric tensors
 `T_k ∈ 𝒯(k + 1)` (`k ≤ s`), `Ψ_poly = ∑_{k ≤ s} Ψ_{T_k}` is a fouling map for `H = K + V ∘ π_Q`
 iff `R_{T_k} = i_{dV} T_{k + 2}` (`k + 2 ≤ s`), `R_{T_s} = R_{T_{s - 1}} = 0`, and
 `d(♭(i_{dV} T₁)) = 0`. -/

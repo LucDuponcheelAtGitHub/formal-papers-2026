@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,32 +35,32 @@ transport network witness satisfying every standing assumption and small-gain bo
      $M_{ij} = \frac{1}{16} (1/2)^{i + j + 2}$ with exact `colNormSup M = 1 / 32`.
 2. **Joint inhabitation of Section 5 main results**:
    - Well-posedness (`network_wellPosedness`), Theorem 5.1 spectral characterization
-     (`network_isExpLpISS_iff`), and Corollary 5.2 (`IsExpLpISS`, proved jointly in
+     (`network_isExpLpISS_iff`), and Corollary 5.1 (`IsExpLpISS`, proved jointly in
      `witness_network_iss_of_mass_conservation`), Example 5.1 Dirac delay small-gain ISS
      (`witness_example51_isExpLpISS`), and Example 5.2 exponential delay small-gain ISS and
      explicit ISS estimates (`witness_example52_isExpLpISS`, `witness_example52_iss_estimate`).
 3. **Combined abstract & concrete joint witness**:
    - `abstractAndConcreteWitnesses_summary` jointly witnessing `BoundaryCouplingAssumptions`
-     (`\label{Main1}`, `\label{Main2}`, Remark 3.2) on the infinite half-line PDE network and
-     Theorem 5.1 / Corollary 5.2 / Examples 5.1 & 5.2 on the infinite kinetic transport network.
+     (Theorem 3.1, Theorem 3.2, Remark 3.2) on the infinite half-line PDE network and
+     Theorem 5.1 / Corollary 5.1 / Examples 5.1 & 5.2 on the infinite kinetic transport network.
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.11031».witnessLength`, `Papers.«arxiv-2604.11031».witnessDelay`,
-  `Papers.«arxiv-2604.11031».witnessAbsorption`, `Papers.«arxiv-2604.11031».witnessBeta`,
-  `Papers.«arxiv-2604.11031».witnessMatrix`, `Papers.«arxiv-2604.11031».witnessExpRate`
-* `Papers.«arxiv-2604.11031».witness_kineticCoeffAssumptions`,
-  `Papers.«arxiv-2604.11031».witness_hasColumnL1Bound`,
-  `Papers.«arxiv-2604.11031».colNormSup_witnessMatrix`
-* `Papers.«arxiv-2604.11031».witness_network_iss_of_mass_conservation`,
-  `Papers.«arxiv-2604.11031».witness_example51_isExpLpISS`,
-  `Papers.«arxiv-2604.11031».witness_example52_iss_estimate`,
-  `Papers.«arxiv-2604.11031».abstractAndConcreteWitnesses_summary`
+* `Papers.arxiv_2604_11031.witnessLength`, `Papers.arxiv_2604_11031.witnessDelay`,
+  `Papers.arxiv_2604_11031.witnessAbsorption`, `Papers.arxiv_2604_11031.witnessBeta`,
+  `Papers.arxiv_2604_11031.witnessMatrix`, `Papers.arxiv_2604_11031.witnessExpRate`
+* `Papers.arxiv_2604_11031.witness_kineticCoeffAssumptions`,
+  `Papers.arxiv_2604_11031.witness_hasColumnL1Bound`,
+  `Papers.arxiv_2604_11031.colNormSup_witnessMatrix`
+* `Papers.arxiv_2604_11031.witness_network_iss_of_mass_conservation`,
+  `Papers.arxiv_2604_11031.witness_example51_isExpLpISS`,
+  `Papers.arxiv_2604_11031.witness_example52_iss_estimate`,
+  `Papers.arxiv_2604_11031.abstractAndConcreteWitnesses_summary`
 
 ## Source correspondence
 
-* `Yassine_ISS.tex`, Section 3 (`\label{Main1}`, `\label{Main2}`,
-  Remark 3.2) and Section 5 (`\label{Result1}`, `\label{Result2}`, Examples 5.1 & 5.2).
+* `Yassine_ISS.tex`, Section 3 (Theorem 3.1, Theorem 3.2, Remark 3.2) and
+  Section 5 (Theorem 5.1, Corollary 5.1, Examples 5.1 & 5.2).
 -/
 
 public section
@@ -510,7 +510,7 @@ private lemma witness_colNormSup_lt_exp_neg :
 private lemma witness_rSup_lt_half : rSup witnessDelay < (1 / 2 : ℝ) := by
   linarith [witnessDelay_bounds.2.2]
 
-/-- **Joint witness for Example 5.2 explicit Corollary 5.2 ISS estimates on `J = ℕ`**:
+/-- **Joint witness for Example 5.2 explicit Corollary 5.1 ISS estimates on `J = ℕ`**:
 satisfies both small-gain inequalities of `example52_iss_estimate` and yields explicit uniform
 exponential $L^p$/$L^\infty$ decay and disturbance gain bounds. -/
 theorem witness_example52_iss_estimate :
@@ -550,7 +550,7 @@ theorem witness_example52_iss_estimate :
     witness_kineticCoeffAssumptions.2.2.2.2 witness_colNormSup_lt_exp_neg witness_rSup_lt_half
 
 /-- **Joint witness for well-posedness (`network_wellPosedness`), Theorem 5.1
-(`network_isExpLpISS_iff`), and Corollary 5.2 (`network_iss_of_mass_conservation`) on `J = ℕ`**. -/
+(`network_isExpLpISS_iff`), and Corollary 5.1 (`network_iss_of_mass_conservation`) on `J = ℕ`**. -/
 theorem witness_network_iss_of_mass_conservation (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     let T := networkCoupledSemigroup (by norm_num) (by norm_num)
       witnessLength_pos witnessLength_lInf_pos witnessLength_bddAbove witnessDelay_pos
@@ -680,7 +680,7 @@ theorem witness_scalar_example52_iss_estimate :
     witness_kineticCoeffAssumptions.2.1 witness_kineticCoeffAssumptions.2.2.2.2
     witness_colNormSup_lt_exp_neg witness_rSup_lt_half
 
-/-- **Joint witness for literal `V`-input well-posedness, Theorem 5.1, and Corollary 5.2**
+/-- **Joint witness for literal `V`-input well-posedness, Theorem 5.1, and Corollary 5.1**
 on `J = ℕ`. -/
 theorem witness_scalar_network_iss_of_mass_conservation (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     let T := networkCoupledSemigroup (by norm_num) (by norm_num)
@@ -721,7 +721,7 @@ theorem witness_scalar_network_iss_of_mass_conservation (p : ℝ≥0∞) [Fact (
 
 /-- Combined sanity summary confirming that both the abstract `BoundaryCouplingAssumptions`
 half-line PDE witness (`AbstractInfiniteWitness.lean`) and the infinite kinetic transport network
-witness (Theorem 5.1, Corollary 5.2, Examples 5.1 & 5.2, for both `JunctionSpace` and literal
+witness (Theorem 5.1, Corollary 5.1, Examples 5.1 & 5.2, for both `JunctionSpace` and literal
 `VelocitySpace` inputs) are simultaneously inhabited on genuinely infinite-dimensional (`J = ℕ`)
 spaces under standard Lean axioms. -/
 theorem abstractAndConcreteWitnesses_summary :

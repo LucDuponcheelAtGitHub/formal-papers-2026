@@ -27,7 +27,7 @@ of Bingham (arXiv:2609.26171v1).
 ## Main declarations
 - `TypedGraph`: a simple graph equipped with a vertex type map $\tau : V \to \mathcal{T}$,
   together with `TypedGraph.withoutTarget` removing concealed target edges $R$ and
-  `TypedGraph.refineType` coarsening a refined attribute/type assignment.
+  `TypedGraph.coarsenType` coarsening a refined attribute/type assignment.
 - `TypedIso` and `TypedAut`: type- and adjacency-preserving graph isomorphisms and the typed
   automorphism group $\mathrm{Aut}(G, \tau)$ acting on vertices.
 - `entityStab` and `indistClass`: the target-entity stabilizer subgroup
@@ -48,16 +48,16 @@ of Bingham (arXiv:2609.26171v1).
 - `main.tex`, Section 4.1 (`Setup`, lines 271–286): footprint degree $d_{\mathrm{obs}}(v)$,
   isolated officers vs. disconnected pairs, $\mathrm{Aut}(G)$, $\mathrm{Stab}(e)$, and
   $H \cdot o$.
-- `main.tex`, Section 4.2 & Section 9 (`Attributes and positional encodings`, lines 324–330,
+- `main.tex`, Section 4.2 & Section 10 (`Attributes and positional encodings`, lines 324–330,
   775–778): schema/attribute type refinement shrinking $\mathrm{Aut}(G)$ and orbits.
-- `main.tex`, Section 5.2 (`Per-leak replication and a natural experiment`, lines 447–448):
+- `main.tex`, Section 6.2 (`Per-leak replication and a natural experiment`, lines 447–448):
   observed path reachability within radius $L$.
 
 ## Formalization Notes
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_26171
 
@@ -75,8 +75,8 @@ namespace TypedGraph
 
 /-- Removing a concealed target edge relation $R$ from a full typed graph produces the observed
 typed graph $G_{\mathrm{obs}} = (V, E_{\mathrm{full}} \setminus R, \tau)$. -/
-def withoutTarget {V : Type u} {T : Type v} (Gfull : TypedGraph V T)
-    (R : SimpleGraph V) : TypedGraph V T where
+@[expose] def withoutTarget {V : Type u} {T : Type v}
+    (Gfull : TypedGraph V T) (R : SimpleGraph V) : TypedGraph V T where
   graph := Gfull.graph \ R
   nodeType := Gfull.nodeType
 
@@ -93,11 +93,11 @@ theorem withoutTarget_nodeType {V : Type u} {T : Type v} (Gfull : TypedGraph V T
 /-- After removing target edges $R$, the observed graph is disjoint from $R$. -/
 theorem disjoint_withoutTarget {V : Type u} {T : Type v} (Gfull : TypedGraph V T)
     (R : SimpleGraph V) : Disjoint (Gfull.withoutTarget R).graph R :=
-  disjoint_sdiff_self_left
+  disjoint_sdiff_self_left (x := R) (y := Gfull.graph)
 
 /-- Coarsening a refined vertex-type assignment $\tau' : V \to \mathcal{T}'$ along a projection
 $\pi : \mathcal{T}' \to \mathcal{T}$ forgets fine-grained attributes while preserving edges. -/
-def coarsenType {V : Type u} {T : Type v} {T' : Type v'}
+@[expose] def coarsenType {V : Type u} {T : Type v} {T' : Type v'}
     (G' : TypedGraph V T') (proj : T' → T) : TypedGraph V T where
   graph := G'.graph
   nodeType w := proj (G'.nodeType w)
@@ -138,7 +138,8 @@ theorem coe_toIso {V₁ : Type u₁} {V₂ : Type u₂} {T : Type v}
   rfl
 
 /-- The identity typed isomorphism on a typed graph. -/
-def refl {V : Type u} {T : Type v} (G : TypedGraph V T) : TypedIso G G where
+@[expose] def refl {V : Type u} {T : Type v}
+    (G : TypedGraph V T) : TypedIso G G where
   toIso := SimpleGraph.Iso.refl
   type_eq _ := rfl
 
@@ -148,7 +149,7 @@ theorem refl_apply {V : Type u} {T : Type v} (G : TypedGraph V T) (w : V) :
   rfl
 
 /-- The inverse of a typed graph isomorphism. -/
-def symm {V₁ : Type u₁} {V₂ : Type u₂} {T : Type v}
+@[expose] def symm {V₁ : Type u₁} {V₂ : Type u₂} {T : Type v}
     {G₁ : TypedGraph V₁ T} {G₂ : TypedGraph V₂ T}
     (φ : TypedIso G₁ G₂) : TypedIso G₂ G₁ where
   toIso := φ.toIso.symm
@@ -169,8 +170,8 @@ theorem apply_symm_apply {V₁ : Type u₁} {V₂ : Type u₂} {T : Type v}
   φ.toIso.apply_symm_apply w
 
 /-- Composition of two typed graph isomorphisms. -/
-def trans {V₁ : Type u₁} {V₂ : Type u₂} {V₃ : Type*} {T : Type v}
-    {G₁ : TypedGraph V₁ T} {G₂ : TypedGraph V₂ T} {G₃ : TypedGraph V₃ T}
+@[expose] def trans {V₁ : Type u₁} {V₂ : Type u₂} {V₃ : Type*}
+    {T : Type v} {G₁ : TypedGraph V₁ T} {G₂ : TypedGraph V₂ T} {G₃ : TypedGraph V₃ T}
     (φ : TypedIso G₁ G₂) (ψ : TypedIso G₂ G₃) : TypedIso G₁ G₃ where
   toIso := φ.toIso.trans ψ.toIso
   type_eq w := by
@@ -236,7 +237,8 @@ theorem inv_apply {V : Type u} {T : Type v} {G : TypedGraph V T}
     (φ : TypedAut G) (w : V) : (φ⁻¹) w = φ.symm w :=
   rfl
 
-instance {V : Type u} {T : Type v} (G : TypedGraph V T) : MulAction (TypedAut G) V where
+instance {V : Type u} {T : Type v} (G : TypedGraph V T) :
+    MulAction (TypedAut G) V where
   smul φ w := φ w
   one_smul _ := rfl
   mul_smul _ _ _ := rfl
@@ -249,7 +251,7 @@ theorem smul_def {V : Type u} {T : Type v} {G : TypedGraph V T}
 /-- Forgetful group monomorphism
 $\mathrm{Aut}(G, \tau') \hookrightarrow \mathrm{Aut}(G, \pi \circ \tau')$ induced by coarsening
 vertex types. -/
-def ofCoarsen {V : Type u} {T : Type v} {T' : Type v'}
+@[expose] def ofCoarsen {V : Type u} {T : Type v} {T' : Type v'}
     (G' : TypedGraph V T') (proj : T' → T) :
     TypedAut G' →* TypedAut (G'.coarsenType proj) where
   toFun φ :=
@@ -273,7 +275,8 @@ end TypedAut
 
 /-- The stabilizer subgroup $\mathrm{Stab}(e) = \{\pi \in \mathrm{Aut}(G, \tau) : \pi(e) = e\}$
 of automorphisms fixing the target entity $e$. -/
-def entityStab {V : Type u} {T : Type v} (G : TypedGraph V T) (e : V) :
+@[expose] def entityStab {V : Type u} {T : Type v}
+    (G : TypedGraph V T) (e : V) :
     Subgroup (TypedAut G) where
   carrier := {φ : TypedAut G | φ e = e}
   one_mem' := rfl
@@ -293,7 +296,8 @@ theorem mem_entityStab_iff {V : Type u} {T : Type v} {G : TypedGraph V T}
 
 /-- The structural indistinguishability class $C = \mathrm{Stab}(e) \cdot o$ of a vertex $o$
 relative to a fixed target entity $e$. -/
-def indistClass {V : Type u} {T : Type v} (G : TypedGraph V T) (e o : V) : Set V :=
+@[expose] def indistClass {V : Type u} {T : Type v}
+    (G : TypedGraph V T) (e o : V) : Set V :=
   MulAction.orbit (entityStab G e) o
 
 @[simp]
@@ -305,7 +309,7 @@ theorem mem_indistClass_iff {V : Type u} {T : Type v} {G : TypedGraph V T}
 
 theorem self_mem_indistClass {V : Type u} {T : Type v} (G : TypedGraph V T) (e o : V) :
     o ∈ indistClass G e o :=
-  MulAction.mem_orbit_self o
+  show o ∈ MulAction.orbit (entityStab G e) o from MulAction.mem_orbit_self o
 
 theorem indistClass_eq_of_mem {V : Type u} {T : Type v} {G : TypedGraph V T}
     {e o w : V} (hw : w ∈ indistClass G e o) :
@@ -330,14 +334,14 @@ theorem indistClass_subset_coarsenType {V : Type u} {T : Type v} {T' : Type v'}
 /-- A link-prediction scoring rule $s(o, e; G)$ is structural (isomorphism-invariant) when
 $s(\varphi(o), \varphi(e); G_2) = s(o, e; G_1)$ for every typed graph isomorphism
 $\varphi : G_1 \xrightarrow{\sim} G_2$. -/
-def IsStructuralRule {T : Type v}
+@[expose] def IsStructuralRule {T : Type v}
     (s : ∀ {V : Type u}, TypedGraph V T → V → V → ℝ) : Prop :=
   ∀ {V₁ V₂ : Type u} (G₁ : TypedGraph V₁ T) (G₂ : TypedGraph V₂ T)
     (φ : TypedIso G₁ G₂) (o e : V₁), s G₂ (φ o) (φ e) = s G₁ o e
 
 /-- Single-graph automorphism invariance $s(\pi(o), \pi(e)) = s(o, e)$ for all
 $\pi \in \mathrm{Aut}(G, \tau)$. -/
-def IsAutInvariant {V : Type u} {T : Type v}
+@[expose] def IsAutInvariant {V : Type u} {T : Type v}
     (G : TypedGraph V T) (s : V → V → ℝ) : Prop :=
   ∀ (φ : TypedAut G) (o e : V), s (φ o) (φ e) = s o e
 
@@ -348,7 +352,8 @@ theorem IsStructuralRule.isAutInvariant {T : Type v}
   fun φ o e ↦ hs G G φ o e
 
 /-- A vertex $v$ is isolated in the observed graph when it has no incident observed edges. -/
-def IsIsolated {V : Type u} {T : Type v} (G : TypedGraph V T) (w : V) : Prop :=
+@[expose] def IsIsolated {V : Type u} {T : Type v}
+    (G : TypedGraph V T) (w : V) : Prop :=
   ∀ z : V, ¬ G.graph.Adj w z
 
 @[simp]
@@ -357,7 +362,8 @@ theorem isIsolated_iff {V : Type u} {T : Type v} {G : TypedGraph V T} {w : V} :
   Iff.rfl
 
 /-- The observed footprint degree $d_{\mathrm{obs}}(v)$ of a vertex in $G$. -/
-def footprintDeg {V : Type u} {T : Type v} (G : TypedGraph V T) (w : V)
+@[expose] def footprintDeg {V : Type u} {T : Type v}
+    (G : TypedGraph V T) (w : V)
     [Fintype (G.graph.neighborSet w)] : ℕ :=
   G.graph.degree w
 
@@ -370,7 +376,8 @@ theorem footprintDeg_def {V : Type u} {T : Type v} (G : TypedGraph V T) (w : V)
 theorem footprintDeg_eq_zero_iff_isIsolated {V : Type u} {T : Type v}
     (G : TypedGraph V T) (w : V) [Fintype (G.graph.neighborSet w)] :
     footprintDeg G w = 0 ↔ IsIsolated G w := by
-  rw [footprintDeg_def, SimpleGraph.degree, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+  rw [footprintDeg_def G w, SimpleGraph.degree, Finset.card_eq_zero,
+    Finset.eq_empty_iff_forall_notMem]
   simp [SimpleGraph.mem_neighborFinset, isIsolated_iff]
 
 /-- Any vertex with an incident observed edge is non-isolated. -/
@@ -389,7 +396,8 @@ theorem not_reachable_of_isIsolated {V : Type u} {T : Type v}
   | @cons _ z _ hadj _ => exact hiso z hadj
 
 /-- Reachability within radius $L$: $u$ and $v$ are joined by an observed walk of length $\le L$. -/
-def ReachableWithin {V : Type u} {T : Type v} (G : TypedGraph V T) (L : ℕ) (a b : V) : Prop :=
+@[expose] def ReachableWithin {V : Type u} {T : Type v}
+    (G : TypedGraph V T) (L : ℕ) (a b : V) : Prop :=
   ∃ p : G.graph.Walk a b, p.length ≤ L
 
 theorem reachableWithin_mono {V : Type u} {T : Type v} {G : TypedGraph V T}
@@ -410,7 +418,8 @@ theorem not_reachableWithin_of_isIsolated {V : Type u} {T : Type v}
   fun h ↦ not_reachable_of_isIsolated hiso hne (reachableWithin_reachable h)
 
 /-- The set $I_t(G)$ of all isolated (degree-$0$) vertices of type $t \in \mathcal{T}$. -/
-def isolatedClass {V : Type u} {T : Type v} (G : TypedGraph V T) (t : T) : Set V :=
+@[expose] def isolatedClass {V : Type u} {T : Type v}
+    (G : TypedGraph V T) (t : T) : Set V :=
   {w : V | G.nodeType w = t ∧ IsIsolated G w}
 
 @[simp]

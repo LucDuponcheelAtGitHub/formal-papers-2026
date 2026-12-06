@@ -19,13 +19,14 @@ import Mathlib.Probability.Kernel.Composition.Prod
 # Two-Step `PC-RACP` Construction, Policy Learning, and Set-Induced Optimality (Section 4)
 
 This module formalizes the deterministic and sample-level building blocks of Algorithm 1
-(`PC-RACP`) and Appendix B.8 (Steps 1, 3, and 4) in Zheng and Jin (2026), *"Prediction Sets for
+(`PC-RACP`) and Appendix B.9 (Steps 1, 3, and 4) in Zheng and Jin (2026), *"Prediction Sets for
 Counterfactual Decisions: Coverage, Optimality, and Conformal Prediction"* (`arXiv:2607.02206v1`):
 
 * **Step 1 (Outcome-model lifting & joint measurability)**: Lifting a family of action-conditional
   Markov outcome kernels $\widehat{P}(\cdot \mid X = x, A = a)$ to a joint Markov kernel
-  `liftActionOutcomeKernel`, and proving joint Borel measurability of `mBeta`, `gOpt`, `gOptUI`,
-  and `theta(x, gOpt(x, β))` on `𝒳 × ℝ`.
+  `liftActionOutcomeKernel`, specializing a training-fold outcome model `κ_hat` via
+  `condTrainKernel`, and proving joint Borel measurability of `mBeta`, `gOpt`, `gOptUI`, and
+  `theta(x, gOpt(x, β))` on `𝒳 × ℝ`.
 * **Step 2 (Policy learning on $\mathcal{I}_{\mathrm{learn}}$)**: Empirical average coverage
   `empiricalMeanCoverage`, finite learned multiplier `learnedBeta`, attainment of `1 - α`, Borel
   measurability, and learned coverage/policy rules `learnedCoverage` and `learnedPolicy`.
@@ -41,14 +42,16 @@ Counterfactual Decisions: Coverage, Optimality, and Conformal Prediction"* (`arX
 ## Main declarations
 
 * `Papers.arxiv_2607_02206.liftActionOutcomeKernel`,
-  `Papers.arxiv_2607_02206.gamma_liftActionOutcomeKernel`: lifts action-conditional Markov
-  outcome models into a joint Markov kernel on `𝒜 → 𝒴`.
+  `Papers.arxiv_2607_02206.gamma_liftActionOutcomeKernel`,
+  `Papers.arxiv_2607_02206.condTrainKernel`: lifts action-conditional Markov outcome models into
+  a joint Markov kernel on `𝒜 → 𝒴` and specializes training-dependent models.
 * `Papers.arxiv_2607_02206.empiricalMeanCoverage`, `Papers.arxiv_2607_02206.learnedBeta`,
   `Papers.arxiv_2607_02206.learnedBeta_attains`, `Papers.arxiv_2607_02206.learnedPolicy`:
   Step 2 policy-learning quantities and empirical coverage attainment.
 * `Papers.arxiv_2607_02206.pcRacpBetaStar`, `Papers.arxiv_2607_02206.pcRacpBetaFull`,
   `Papers.arxiv_2607_02206.pcRacpBetaFullMax`, `Papers.arxiv_2607_02206.pcRacpSet`,
   `Papers.arxiv_2607_02206.pcRacpFullSet`,
+  `Papers.arxiv_2607_02206.mem_pcRacpFullSet_aHat_iff_of_ne_top`,
   `Papers.arxiv_2607_02206.pcRacpFullSet_subset_pcRacpSet`: Step 3 calibrated parameters and
   prediction sets.
 * `Papers.arxiv_2607_02206.piRAPref`, `Papers.arxiv_2607_02206.infUtility_piRAPref_eq_nuRA`,
@@ -62,15 +65,16 @@ Counterfactual Decisions: Coverage, Optimality, and Conformal Prediction"* (`arX
 
 * `04_cpset.tex` & `06_appendix.tex`:
   - Step 1 (`04_cpset.tex:30-56`): `liftActionOutcomeKernel`,
-    `condUtilDist_liftActionOutcomeKernel`, `gamma_liftActionOutcomeKernel`.
-  - Step 2 & Eq. `\eqref{eq:def_hat_beta}` (`04_cpset.tex:59-70`): `empiricalMeanCoverage`,
+    `condUtilDist_liftActionOutcomeKernel`, `gamma_liftActionOutcomeKernel`, `condTrainKernel`.
+  - Step 2 & Eq. (4.1) (`04_cpset.tex:59-70`): `empiricalMeanCoverage`,
     `learnedBeta`, `learnedBeta_nonneg`, `learnedBeta_le`, `learnedBeta_attains`,
     `learnedBeta_le_iff`, `measurable_learnedBeta`, `learnedCoverage`, `learnedPolicy`.
-  - Step 3 & Eqs. `\eqref{eq:beta_star}`–`\eqref{eq:est_pred_set}` (`04_cpset.tex:74-105`):
+  - Step 3 & Eqs. (4.2)–(4.3) (`04_cpset.tex:74-105`):
     `pcRacpSel`, `calibScore`, `pcRacpRel`, `propensityWeight`, `pcRacpBetaStar`, `pcRacpSet`.
-  - Remark `\ref{rem:orc_cal}` & Eqs. `\eqref{eq:def_cp_set}`–`\eqref{eq:beta_star_y}`
-    (`04_cpset.tex:111-126`): `pcRacpBetaFull`, `pcRacpBetaFullMax`, `pcRacpFullSet`.
-  - Appendix B.8 Steps 1, 3 & 4 (`06_appendix.tex:1012-1059, 1103-1140`):
+  - Remark 4.1 & Eqs. (4.4)–(4.5)
+    (`04_cpset.tex:111-126`): `pcRacpBetaFull`, `pcRacpBetaFullMax`, `pcRacpFullSet`,
+    `mem_pcRacpFullSet_aHat_iff_of_ne_top`.
+  - Appendix B.9 Steps 1, 3 & 4 (`06_appendix.tex:1012-1059, 1103-1140`):
     `infUtility_le_at_aHat_pcRacpFullSet`, `infUtility_le_at_aHat_pcRacpSet`,
     `pcRacpFullSet_subset_pcRacpSet`.
 
@@ -144,6 +148,7 @@ private lemma finPiKernel_map_eval :
 
 /-- Lifts a family of action-conditional Markov outcome models `P_hat : 𝒜 → Kernel 𝒳 𝒴` to a joint
 Markov kernel on `𝒜 → 𝒴` whose `a`-th coordinate marginal at `x` equals `P_hat a x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def liftActionOutcomeKernel [Fintype 𝒜] (P_hat : 𝒜 → Kernel 𝒳 𝒴) :
     Kernel 𝒳 (𝒜 → 𝒴) :=
   let e := Fintype.equivFin 𝒜
@@ -190,6 +195,106 @@ theorem gamma_liftActionOutcomeKernel [Fintype 𝒜] (P_hat : 𝒜 → Kernel �
     gamma (liftActionOutcomeKernel P_hat) u u_max x t a =
       upperQuantileVal ((P_hat a x).map (u a)) u_max (1 - t) := by
   rw [gamma_def, condUtilDist_liftActionOutcomeKernel P_hat hu x a]
+
+/-- Specializes a training-dependent outcome model `κ_hat : Kernel (𝒯 × 𝒳) (𝒜 → 𝒴)` at a
+realized training fold `z_train : 𝒯`, yielding a Markov kernel `Kernel 𝒳 (𝒜 → 𝒴)`. -/
+@[nolint defsWithUnderscore]
+noncomputable def condTrainKernel {𝒯 : Type*} [MeasurableSpace 𝒯]
+    (κ_hat : Kernel (𝒯 × 𝒳) (𝒜 → 𝒴)) (z_train : 𝒯) : Kernel 𝒳 (𝒜 → 𝒴) :=
+  κ_hat.comap (fun x ↦ (z_train, x)) (measurable_const.prodMk measurable_id)
+
+/-- `condTrainKernel κ_hat z_train` is a Markov kernel whenever `κ_hat` is a Markov kernel. -/
+instance isMarkovKernel_condTrainKernel {𝒯 : Type*} [MeasurableSpace 𝒯]
+    (κ_hat : Kernel (𝒯 × 𝒳) (𝒜 → 𝒴)) [IsMarkovKernel κ_hat] (z_train : 𝒯) :
+    IsMarkovKernel (condTrainKernel κ_hat z_train) := by
+  dsimp [condTrainKernel]
+  infer_instance
+
+/-- Pointwise evaluation of `condTrainKernel κ_hat z_train` at `x`. -/
+@[simp]
+theorem condTrainKernel_apply {𝒯 : Type*} [MeasurableSpace 𝒯]
+    (κ_hat : Kernel (𝒯 × 𝒳) (𝒜 → 𝒴)) (z_train : 𝒯) (x : 𝒳) :
+    condTrainKernel κ_hat z_train x = κ_hat (z_train, x) := by
+  rw [condTrainKernel, Kernel.comap_apply]
+
+/-- `condUtilDist` along `condTrainKernel κ_hat z_train` evaluates `κ_hat` at `(z_train, x)`. -/
+@[simp]
+theorem condUtilDist_condTrainKernel {𝒯 : Type*} [MeasurableSpace 𝒯]
+    (κ_hat : Kernel (𝒯 × 𝒳) (𝒜 → 𝒴)) (z_train : 𝒯) (u : 𝒜 → 𝒴 → ℝ) (x : 𝒳) (a : 𝒜) :
+    condUtilDist (condTrainKernel κ_hat z_train) u x a = condUtilDist κ_hat u (z_train, x) a := by
+  simp [condUtilDist_def]
+
+/-- `gamma` along `condTrainKernel κ_hat z_train` evaluates `κ_hat` at `(z_train, x)`. -/
+@[simp]
+theorem gamma_condTrainKernel {𝒯 : Type*} [MeasurableSpace 𝒯]
+    (κ_hat : Kernel (𝒯 × 𝒳) (𝒜 → 𝒴)) (z_train : 𝒯) (u : 𝒜 → 𝒴 → ℝ)
+    (u_max : ℝ) (x : 𝒳) (t : ℝ) (a : 𝒜) :
+    gamma (condTrainKernel κ_hat z_train) u u_max x t a =
+      gamma κ_hat u u_max (z_train, x) t a := by
+  simp [gamma_def]
+
+/-- `theta` along `condTrainKernel κ_hat z_train` evaluates `κ_hat` at `(z_train, x)`. -/
+@[simp]
+theorem theta_condTrainKernel {𝒯 : Type*} [MeasurableSpace 𝒯] [Fintype 𝒜] [Nonempty 𝒜]
+    (κ_hat : Kernel (𝒯 × 𝒳) (𝒜 → 𝒴)) (z_train : 𝒯) (u : 𝒜 → 𝒴 → ℝ)
+    (u_max : ℝ) (x : 𝒳) (t : ℝ) :
+    theta (condTrainKernel κ_hat z_train) u u_max x t =
+      theta κ_hat u u_max (z_train, x) t := by
+  simp [theta_def]
+
+/-- `optAction` along `condTrainKernel κ_hat z_train` evaluates `κ_hat` at `(z_train, x)`. -/
+@[simp]
+theorem optAction_condTrainKernel {𝒯 : Type*} [MeasurableSpace 𝒯] [Fintype 𝒜] [Nonempty 𝒜]
+    (κ_hat : Kernel (𝒯 × 𝒳) (𝒜 → 𝒴)) (z_train : 𝒯) (u : 𝒜 → 𝒴 → ℝ)
+    (u_max : ℝ) (x : 𝒳) (t : ℝ) :
+    optAction (condTrainKernel κ_hat z_train) u u_max x t =
+      optAction κ_hat u u_max (z_train, x) t := by
+  simp [optAction_def]
+
+/-- `mBeta` along `condTrainKernel κ_hat z_train` evaluates `κ_hat` at `(z_train, x)`. -/
+@[simp]
+theorem mBeta_condTrainKernel {𝒯 : Type*} [MeasurableSpace 𝒯] [Fintype 𝒜] [Nonempty 𝒜]
+    (κ_hat : Kernel (𝒯 × 𝒳) (𝒜 → 𝒴)) (z_train : 𝒯) (u : 𝒜 → 𝒴 → ℝ)
+    (u_max β : ℝ) (x : 𝒳) :
+    mBeta (condTrainKernel κ_hat z_train) u u_max β x =
+      mBeta κ_hat u u_max β (z_train, x) := by
+  simp [mBeta_def]
+
+/-- `maximizerSet` along `condTrainKernel κ_hat z_train` evaluates `κ_hat` at `(z_train, x)`. -/
+@[simp]
+theorem maximizerSet_condTrainKernel {𝒯 : Type*} [MeasurableSpace 𝒯] [Fintype 𝒜] [Nonempty 𝒜]
+    (κ_hat : Kernel (𝒯 × 𝒳) (𝒜 → 𝒴)) (z_train : 𝒯) (u : 𝒜 → 𝒴 → ℝ)
+    (u_max : ℝ) (x : 𝒳) (β : ℝ) :
+    maximizerSet (condTrainKernel κ_hat z_train) u u_max x β =
+      maximizerSet κ_hat u u_max (z_train, x) β := by
+  simp [maximizerSet_def]
+
+/-- `tHigh` along `condTrainKernel κ_hat z_train` evaluates `κ_hat` at `(z_train, x)`. -/
+@[simp]
+theorem tHigh_condTrainKernel {𝒯 : Type*} [MeasurableSpace 𝒯] [Fintype 𝒜] [Nonempty 𝒜]
+    (κ_hat : Kernel (𝒯 × 𝒳) (𝒜 → 𝒴)) (z_train : 𝒯) (u : 𝒜 → 𝒴 → ℝ)
+    (u_max : ℝ) (x : 𝒳) (β : ℝ) :
+    tHigh (condTrainKernel κ_hat z_train) u u_max x β =
+      tHigh κ_hat u u_max (z_train, x) β := by
+  simp [tHigh_def]
+
+/-- `gOpt` along `condTrainKernel κ_hat z_train` evaluates `κ_hat` at `(z_train, x)`. -/
+@[simp]
+theorem gOpt_condTrainKernel {𝒯 : Type*} [MeasurableSpace 𝒯] [Fintype 𝒜] [Nonempty 𝒜]
+    (κ_hat : Kernel (𝒯 × 𝒳) (𝒜 → 𝒴)) (z_train : 𝒯) (u : 𝒜 → 𝒴 → ℝ)
+    (u_max : ℝ) (x : 𝒳) (β : ℝ) :
+    gOpt (condTrainKernel κ_hat z_train) u u_max x β =
+      gOpt κ_hat u u_max (z_train, x) β := by
+  simp [gOpt_def]
+
+/-- `gOptUI` along `condTrainKernel κ_hat z_train` evaluates `κ_hat` at `(z_train, x)`. -/
+@[simp]
+theorem gOptUI_condTrainKernel {𝒯 : Type*} [MeasurableSpace 𝒯] [Fintype 𝒜] [Nonempty 𝒜]
+    (κ_hat : Kernel (𝒯 × 𝒳) (𝒜 → 𝒴)) (z_train : 𝒯) (u : 𝒜 → 𝒴 → ℝ)
+    (u_max : ℝ) (x : 𝒳) (β : ℝ) :
+    gOptUI (condTrainKernel κ_hat z_train) u u_max x β =
+      gOptUI κ_hat u u_max (z_train, x) β :=
+  Subtype.ext (by simp [gOptUI_def, tHighUI_def])
 
 end OutcomeModelLifting
 
@@ -283,6 +388,7 @@ variable {𝒳 𝒜 𝒴 : Type*} [Fintype 𝒜] [Nonempty 𝒜] [MeasurableSpac
 
 /-- Empirical mean coverage $\frac{1}{|\mathcal{I}_{\mathrm{learn}}|} \sum_{i} \hat{g}(X_i, \beta)$
 on a learning fold `X_learn : Fin n_learn → 𝒳`. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalMeanCoverage (κ_hat : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ)
     (u_max : ℝ) {n_learn : ℕ} (X_learn : Fin n_learn → 𝒳) (β : ℝ) : ℝ :=
   (∑ i : Fin n_learn, gOpt κ_hat u u_max (X_learn i) β) / (n_learn : ℝ)
@@ -296,6 +402,7 @@ theorem empiricalMeanCoverage_def (κ_hat : 𝒳 → Measure (𝒜 → 𝒴)) (u
 
 /-- Step 2 learned Lagrange parameter $\hat{\beta}$ minimizing $\beta \ge 0$ subject to empirical
 average coverage at least $1 - \alpha$ on `X_learn`. -/
+@[nolint defsWithUnderscore]
 noncomputable def learnedBeta (κ_hat : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ)
     (u_max α : ℝ) {n_learn : ℕ} (X_learn : Fin n_learn → 𝒳) : ℝ :=
   sInf {β : ℝ | 0 ≤ β ∧ 1 - α ≤ empiricalMeanCoverage κ_hat u u_max X_learn β}
@@ -308,6 +415,7 @@ theorem learnedBeta_def (κ_hat : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 �
   rfl
 
 /-- Learned conditional coverage allocation $\hat{t}(x) := \hat{g}(x, \hat{\beta})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def learnedCoverage (κ_hat : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ)
     (u_max β_hat : ℝ) (x : 𝒳) : ℝ :=
   gOpt κ_hat u u_max x β_hat
@@ -319,6 +427,7 @@ theorem learnedCoverage_def (κ_hat : 𝒳 → Measure (𝒜 → 𝒴)) (u : �
   rfl
 
 /-- Learned max--min action rule $\hat{a}(x) := \hat{a}(x, \hat{g}(x, \hat{\beta}))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def learnedPolicy (κ_hat : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ)
     (u_max β_hat : ℝ) (x : 𝒳) : 𝒜 :=
   optAction κ_hat u u_max x (learnedCoverage κ_hat u u_max β_hat x)
@@ -535,6 +644,7 @@ section BasicSelectionAndWeights
 variable {𝒳 𝒜 𝒴 : Type*}
 
 /-- Active calibration subset membership predicate $A_i = \hat{a}(X_i)$. -/
+@[nolint defsWithUnderscore]
 def pcRacpSel (aHat : 𝒳 → 𝒜) (z : 𝒳 × 𝒜 × 𝒴) : Prop :=
   z.2.1 = aHat z.1
 
@@ -543,6 +653,7 @@ theorem pcRacpSel_def (aHat : 𝒳 → 𝒜) (z : 𝒳 × 𝒜 × 𝒴) :
     pcRacpSel aHat z ↔ z.2.1 = aHat z.1 := Iff.rfl
 
 /-- Inverse propensity weight $w(x, a, y) := \pi_b(\hat{a}(x) \mid x)^{-1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def propensityWeight (π_b : 𝒳 → 𝒜 → ℝ≥0) (aHat : 𝒳 → 𝒜)
     (z : 𝒳 × 𝒜 × 𝒴) : ℝ≥0 :=
   (π_b z.1 (aHat z.1))⁻¹
@@ -561,6 +672,7 @@ variable {𝒳 𝒜 𝒴 : Type*} [Fintype 𝒜] [Nonempty 𝒜]
 
 /-- Risk-averse max--min policy with preferred-action tie-breaking: returns `a_pref x` whenever
 `a_pref x` attains `nuRA u u_max C x`, and otherwise falls back to canonical `piRA u u_max C x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def piRAPref (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (a_pref : 𝒳 → 𝒜)
     (C : 𝒳 → 𝒜 → Set 𝒴) (x : 𝒳) : 𝒜 := by
   classical
@@ -587,6 +699,7 @@ variable {𝒳 𝒜 𝒴 : Type*} [Fintype 𝒜] [Nonempty 𝒜] [MeasurableSpac
 
 /-- Calibration score $S(z, \beta) := u(a, y) - \hat{\theta}(x, \hat{g}(x, \beta))$ for
 `z = (x, a, y)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def calibScore (κ_hat : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ)
     (u_max : ℝ) (z : 𝒳 × 𝒜 × 𝒴) (β : ℝ) : ℝ :=
   u z.2.1 z.2.2 - theta κ_hat u u_max z.1 (gOpt κ_hat u u_max z.1 β)
@@ -600,6 +713,7 @@ theorem calibScore_def (κ_hat : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 →
 
 /-- Extended-real monotone conformal inclusion relation: holds at `b = ⊤` (giving the fallback
 prediction set `Set.univ`), and for finite `b < ⊤` holds iff `0 ≤ calibScore ... b.toReal`. -/
+@[nolint defsWithUnderscore]
 def pcRacpRel (κ_hat : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ)
     (u_max : ℝ) (z : 𝒳 × 𝒜 × 𝒴) (b : ℝ≥0∞) : Prop :=
   b = ⊤ ∨ 0 ≤ calibScore κ_hat u u_max z b.toReal
@@ -609,6 +723,24 @@ theorem pcRacpRel_def (κ_hat : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 
     (u_max : ℝ) (z : 𝒳 × 𝒜 × 𝒴) (b : ℝ≥0∞) :
     pcRacpRel κ_hat u u_max z b ↔ b = ⊤ ∨ 0 ≤ calibScore κ_hat u u_max z b.toReal :=
   Iff.rfl
+
+/-- `calibScore` along `condTrainKernel κ_hat z_train` evaluates `κ_hat` at `(z_train, z.1)`. -/
+@[simp]
+theorem calibScore_condTrainKernel {𝒯 : Type*} [MeasurableSpace 𝒯] [MeasurableSpace 𝒳]
+    (κ_hat : Kernel (𝒯 × 𝒳) (𝒜 → 𝒴)) (z_train : 𝒯) (u : 𝒜 → 𝒴 → ℝ)
+    (u_max : ℝ) (z : 𝒳 × 𝒜 × 𝒴) (β : ℝ) :
+    calibScore (condTrainKernel κ_hat z_train) u u_max z β =
+      calibScore κ_hat u u_max ((z_train, z.1), z.2.1, z.2.2) β := by
+  simp [calibScore_def]
+
+/-- `pcRacpRel` along `condTrainKernel κ_hat z_train` evaluates `κ_hat` at `(z_train, z.1)`. -/
+@[simp]
+theorem pcRacpRel_condTrainKernel {𝒯 : Type*} [MeasurableSpace 𝒯] [MeasurableSpace 𝒳]
+    (κ_hat : Kernel (𝒯 × 𝒳) (𝒜 → 𝒴)) (z_train : 𝒯) (u : 𝒜 → 𝒴 → ℝ)
+    (u_max : ℝ) (z : 𝒳 × 𝒜 × 𝒴) (b : ℝ≥0∞) :
+    pcRacpRel (condTrainKernel κ_hat z_train) u u_max z b ↔
+      pcRacpRel κ_hat u u_max ((z_train, z.1), z.2.1, z.2.2) b := by
+  simp [pcRacpRel_def]
 
 /-- `pcRacpRel` always holds at `⊤`. -/
 theorem pcRacpRel_top (κ_hat : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ)
@@ -658,6 +790,7 @@ theorem pcRacpRel_rightClosed (κ_hat : 𝒳 → Measure (𝒜 → 𝒴)) {u : �
 
 /-- Split calibrated threshold $\beta^* \in [0, \infty]$ (`ℝ≥0∞`), omitting the test score from
 the numerator while retaining $w_{\mathrm{test}}$ in the denominator. -/
+@[nolint defsWithUnderscore]
 noncomputable def pcRacpBetaStar {m : ℕ} (κ_hat : 𝒳 → Measure (𝒜 → 𝒴))
     (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (π_b : 𝒳 → 𝒜 → ℝ≥0) (aHat : 𝒳 → 𝒜)
     (α : ℝ) (Z_cal : Fin m → 𝒳 × 𝒜 × 𝒴) (x_test : 𝒳) : ℝ≥0∞ := by
@@ -683,6 +816,7 @@ theorem pcRacpBetaStar_eq_activeSubsetSplitThreshold {m : ℕ} (κ_hat : 𝒳 �
 
 /-- Exact/full calibrated threshold $\beta^{\mathrm{full}}(y) \in [0, \infty]$ (`ℝ≥0∞`) at
 candidate test label `y : 𝒴`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pcRacpBetaFull {m : ℕ} (κ_hat : 𝒳 → Measure (𝒜 → 𝒴))
     (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (π_b : 𝒳 → 𝒜 → ℝ≥0) (aHat : 𝒳 → 𝒜)
     (α : ℝ) (Z_cal : Fin m → 𝒳 × 𝒜 × 𝒴) (x_test : 𝒳) (y : 𝒴) : ℝ≥0∞ :=
@@ -701,6 +835,7 @@ theorem pcRacpBetaFull_def {m : ℕ} (κ_hat : 𝒳 → Measure (𝒜 → 𝒴))
 /-- Supremum $\beta_0^{\mathrm{full}} := \sup_{y \in \mathcal{Y}} \beta^{\mathrm{full}}(y)$ in
 `ℝ≥0∞` (equal to $\max_{y \in \mathcal{Y}} \beta^{\mathrm{full}}(y)$ when `𝒴` is finite and
 nonempty). -/
+@[nolint defsWithUnderscore]
 noncomputable def pcRacpBetaFullMax {m : ℕ} (κ_hat : 𝒳 → Measure (𝒜 → 𝒴))
     (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (π_b : 𝒳 → 𝒜 → ℝ≥0) (aHat : 𝒳 → 𝒜)
     (α : ℝ) (Z_cal : Fin m → 𝒳 × 𝒜 × 𝒴) (x_test : 𝒳) : ℝ≥0∞ :=
@@ -760,6 +895,7 @@ theorem pcRacpBetaFullMax_le_pcRacpBetaStar {m : ℕ} (κ_hat : 𝒳 → Measure
 uses $\hat{\theta}(x, \hat{g}(x, \beta^*))$ on $a = \hat{a}(x)$, uses
 $\hat{\gamma}(x, \hat{g}(x, \beta^*), a)$ on $a \ne \hat{a}(x)$, and falls back to `Set.univ`
 when $\beta^* = \top$. -/
+@[nolint defsWithUnderscore]
 noncomputable def pcRacpSet {m : ℕ} (κ_hat : 𝒳 → Measure (𝒜 → 𝒴))
     (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (π_b : 𝒳 → 𝒜 → ℝ≥0) (aHat : 𝒳 → 𝒜)
     (α : ℝ) (Z_cal : Fin m → 𝒳 × 𝒜 × 𝒴) (x : 𝒳) (a : 𝒜) : Set 𝒴 := by
@@ -825,6 +961,7 @@ theorem mem_pcRacpSet_aHat_iff {m : ℕ} (κ_hat : 𝒳 → Measure (𝒜 → �
 uses $\beta^{\mathrm{full}}(y)$ on $a = \hat{a}(x)$ (with fallback $y \in \hat{C}^{\mathrm{full}}$
 when $\beta^{\mathrm{full}}(y) = \top$) and $\beta_0^{\mathrm{full}}$ on $a \ne \hat{a}(x)$
 (with fallback `Set.univ` when $\beta_0^{\mathrm{full}} = \top$). -/
+@[nolint defsWithUnderscore]
 noncomputable def pcRacpFullSet {m : ℕ} (κ_hat : 𝒳 → Measure (𝒜 → 𝒴))
     (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (π_b : 𝒳 → 𝒜 → ℝ≥0) (aHat : 𝒳 → 𝒜)
     (α : ℝ) (Z_cal : Fin m → 𝒳 × 𝒜 × 𝒴) (x : 𝒳) (a : 𝒜) : Set 𝒴 := by
@@ -870,6 +1007,19 @@ theorem mem_pcRacpFullSet_aHat_iff {m : ℕ} (κ_hat : 𝒳 → Measure (𝒜 �
         (pcRacpBetaFull κ_hat u u_max π_b aHat α Z_cal x y) := by
   classical
   simp [pcRacpFullSet]
+
+/-- When `pcRacpBetaFull ... x y ≠ ⊤`, membership of `y` in `pcRacpFullSet ... x (aHat x)`
+reduces to the literal Eq. (4.4) threshold `theta ... (gOpt ... bFull.toReal) ≤ u (aHat x) y`. -/
+theorem mem_pcRacpFullSet_aHat_iff_of_ne_top {m : ℕ} (κ_hat : 𝒳 → Measure (𝒜 → 𝒴))
+    (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (π_b : 𝒳 → 𝒜 → ℝ≥0) (aHat : 𝒳 → 𝒜)
+    (α : ℝ) (Z_cal : Fin m → 𝒳 × 𝒜 × 𝒴) {x : 𝒳} {y : 𝒴}
+    (hb : pcRacpBetaFull κ_hat u u_max π_b aHat α Z_cal x y ≠ ⊤) :
+    y ∈ pcRacpFullSet κ_hat u u_max π_b aHat α Z_cal x (aHat x) ↔
+      theta κ_hat u u_max x
+        (gOpt κ_hat u u_max x (pcRacpBetaFull κ_hat u u_max π_b aHat α Z_cal x y).toReal) ≤
+        u (aHat x) y := by
+  rw [mem_pcRacpFullSet_aHat_iff, pcRacpRel_def, calibScore_def, sub_nonneg]
+  simp [hb]
 
 /-- Pointwise nesting $\hat{C}^{\mathrm{full}}(x, a) \subseteq \hat{C}(x, a)$ for all `x` and `a`
 (`06_appendix.tex:1114-1140`). -/

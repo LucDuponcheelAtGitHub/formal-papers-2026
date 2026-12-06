@@ -88,7 +88,7 @@ pairs* (`arXiv:2605.05388`, `Efron-Stein.tex`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05388
 
@@ -100,6 +100,7 @@ section HybridSequence
 
 /-- The `i`-th hybrid coordinate vector between `X` and `Y`, taking `X j ω` for `j < i` and
 `Y j ω` for `i ≤ j`. -/
+@[expose, nolint defsWithUnderscore]
 def hybridCoord {n : ℕ} {Ω : Type*} {α : Fin n → Type*}
     (X Y : ∀ i, Ω → α i) (i : Fin (n + 1)) (ω : Ω) (j : Fin n) : α j :=
   if (j : ℕ) < (i : ℕ) then X j ω else Y j ω
@@ -177,6 +178,7 @@ theorem hybridCoord_succ_eq_update {n : ℕ} {Ω : Type*} {α : Fin n → Type*}
 
 /-- The `i`-th hybrid interpolation `Z_i = f(X_1, ..., X_i, Y_{i+1}, ..., Y_n)` between `X` and
 `Y` along `f`. -/
+@[expose, nolint defsWithUnderscore]
 def hybridInterp {n : ℕ} {Ω : Type*} {α : Fin n → Type*} {β : Type*}
     (f : (∀ j, α j) → β) (X Y : ∀ i, Ω → α i) (i : Fin (n + 1)) (ω : Ω) : β :=
   f (hybridCoord X Y i ω)
@@ -260,6 +262,7 @@ section ExchangeablePairs
 
 /-- A pair `(X, Y)` of random variables on `(Ω, P)` is an **exchangeable pair** if `(X, Y)` and
 `(Y, X)` have the same joint distribution under `P`. -/
+@[expose, nolint defsWithUnderscore]
 def IsExchangeablePair {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
     (X Y : Ω → α) (P : Measure Ω) : Prop :=
   IdentDistrib (fun ω ↦ (X ω, Y ω)) (fun ω ↦ (Y ω, X ω)) P P

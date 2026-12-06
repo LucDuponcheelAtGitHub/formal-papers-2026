@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leyi Cui, Shrey Tiwari, Rohan Padhye,
-   "DateSAT: A Framework for Solving Date and Period Constraints", arXiv:2605.25180,
+   "DateSAT: A Framework for Solving Date and Period Constraints", arXiv:2605.25180v1,
    https://arxiv.org/abs/2605.25180. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,16 +18,17 @@ import Mathlib.Tactic.Linarith
 # Encoding Equivalence, Equisatisfiability, Decidability, and Concrete Witnesses
 
 This module proves the main soundness, equisatisfiability, and decidability theorems of
-*DateSAT: A Framework for Solving Date and Period Constraints* (`arXiv:2605.25180`):
+*DateSAT: A Framework for Solving Date and Period Constraints* (`arXiv:2605.25180v1`):
 
 * **Theorem 3** (`eq_epoch`, `thm:eq-epoch`, `main.tex:670-673`): equivalence of the Epoch-based
   and Naive encodings on every well-formed closed `DateSAT#` constraint.
-* **Theorem 4** (`eq_hybrid`, `thm:eq-hybrid`, `main.tex:676-679`): equivalence of the Hybrid
-  and Naive encodings.
+* **Theorem 4** (`eq_hybrid`, `eq_hybridInitEpoch`, `thm:eq-hybrid`, `main.tex:676-679`):
+  equivalence of the Hybrid (`Hybrid_init_ymd` and `Hybrid_init_epoch`) and Naive encodings.
 * **Theorem 5** (`eq_alphaBeta`, `thm:eq-ab`, `main.tex:682-685`): equivalence of the Alpha-Beta
   and Naive encodings.
-* **Corollaries 1–3** (`equisat_epoch`, `equisat_hybrid`, `equisat_alphaBeta`, `main.tex:687-699`)
-  and their `𝒯_LIA` formula-level companions (`lia_equisat_epoch`, `lia_equisat_hybrid`,
+* **Corollaries 1–3** (`equisat_epoch`, `equisat_hybrid`, `equisat_hybridInitEpoch`,
+  `equisat_alphaBeta`, `main.tex:687-699`) and their `𝒯_LIA` formula-level companions
+  (`lia_equisat_epoch`, `lia_equisat_hybrid`, `lia_equisat_hybridInitEpoch`,
   `lia_equisat_alphaBeta`).
 * **Theorem 2 (Decidability)** (`decidableDateSAT`, `decideDateSAT_eq_true_iff`,
   `main.tex:544-546`): computable decidability of full `DateSAT` satisfiability via desugaring to
@@ -41,7 +42,7 @@ public section
 
 namespace Papers.arxiv_2605_25180
 
-/-! ## Sorted Semantic Evaluation and `𝒯_LIA` Soundness of All Four Encodings -/
+/-! ## Sorted Semantic Evaluation and `𝒯_LIA` Soundness of All Encodings -/
 
 private def evalSharpDate3 {α : Type*} (dEnv : α → Date) : SharpDateExpr α → Date
   | .var z => dEnv z
@@ -545,6 +546,86 @@ private lemma eval_encodeBodyHybrid {α : Type*} (σ : LIAEnv (EncVar α) α) (C
     rw [encodeBodyHybrid_cmpDate]
     exact h1.cmp h2 op
 
+private lemma eval_encodeDateHybridInitEpoch {α : Type*} (σ : LIAEnv (EncVar α) α)
+    (d : SharpDateExpr α) (hwf : d.WellFormed) :
+    HybridConsistent σ (encodeDateHybridInitEpoch d) (evalSharpDate3 (epochDateEnv σ) d) := by
+  induction d with
+  | var z =>
+    refine ⟨Or.inr rfl, (fun hf ↦ by cases hf), fun _ ↦ ?_⟩
+    simp only [encodeDateHybridInitEpoch_var, evalTerm_var, evalSharpDate3, epochDateEnv,
+      dateToEpoch_epochToDate]
+  | lit y m d =>
+    rw [SharpDateExpr.wellFormed_lit_iff] at hwf
+    refine ⟨Or.inl rfl, fun _ ↦ ?_, fun _ ↦ ?_⟩
+    · simp only [encodeDateHybridInitEpoch_lit, evalRawDateTerm_mk, evalTerm_const,
+        evalSharpDate3, dite_eq_left hwf]
+    · simp only [encodeDateHybridInitEpoch_lit, evalTerm_const, evalSharpDate3,
+        dite_eq_left hwf, dateToEpoch_eq_rawDateToEpoch]
+  | addPeriod d p ih => exact (ih hwf).eval_addPeriod (evalPeriodExpr p)
+  | subPeriod d p ih => exact (ih hwf).eval_addPeriod (-(evalPeriodExpr p))
+
+private lemma eval_encodeIntHybridInitEpoch {α : Type*} (σ : LIAEnv (EncVar α) α)
+    (e : SharpIntExpr α) (hwf : e.WellFormed) :
+    evalTerm σ (encodeIntHybridInitEpoch e) =
+      evalSharpInt3 (fun x ↦ σ.intVal (.intVar x)) (epochDateEnv σ) e := by
+  induction e with
+  | lit _ | var _ => rfl
+  | add e₁ e₂ ih₁ ih₂ =>
+    simp only [encodeIntHybridInitEpoch_add, evalTerm_add, evalSharpInt3, ih₁ hwf.1, ih₂ hwf.2]
+  | sub e₁ e₂ ih₁ ih₂ =>
+    simp only [encodeIntHybridInitEpoch_sub, evalTerm_sub, evalSharpInt3, ih₁ hwf.1, ih₂ hwf.2]
+  | neg e ih => simp only [encodeIntHybridInitEpoch_neg, evalTerm_neg, evalSharpInt3, ih hwf]
+  | mulLeft k e ih =>
+    simp only [encodeIntHybridInitEpoch_mulLeft, evalTerm_smul, evalSharpInt3, ih hwf]
+  | mulRight e k ih =>
+    simp only [encodeIntHybridInitEpoch_mulRight, evalTerm_smul, evalSharpInt3, ih hwf]
+    exact Int.mul_comm _ _
+  | field d f =>
+    obtain ⟨hy, hc⟩ := (eval_encodeDateHybridInitEpoch σ d hwf).fixYmd
+    have hraw := hc.2.1 hy
+    cases f
+    · simp only [encodeIntHybridInitEpoch_field_year, evalSharpInt3, DateField.ofDate_year,
+        Date.year_eq, ← evalRawDateTerm_year, hraw]
+    · simp only [encodeIntHybridInitEpoch_field_month, evalSharpInt3, DateField.ofDate_month,
+        Date.month_eq, ← evalRawDateTerm_month, hraw]
+    · simp only [encodeIntHybridInitEpoch_field_day, evalSharpInt3, DateField.ofDate_day,
+        Date.day_eq, ← evalRawDateTerm_day, hraw]
+
+private lemma eval_encodeHybridInitEpoch {α : Type*} (σ : LIAEnv (EncVar α) α)
+    (C : SharpConstraint α) (hwf : C.WellFormed) :
+    evalFormula σ (encodeHybridInitEpoch C) =
+      evalSharpConstr3 (fun x ↦ σ.intVal (.intVar x)) σ.boolVal (epochDateEnv σ) C := by
+  induction C with
+  | tt | ff | var _ => rfl
+  | not c ih =>
+    simp only [encodeHybridInitEpoch_not, evalFormula_not, evalSharpConstr3, ih hwf]
+  | and c₁ c₂ ih₁ ih₂ =>
+    simp only [encodeHybridInitEpoch_and, evalFormula_and, evalSharpConstr3, ih₁ hwf.1, ih₂ hwf.2]
+  | or c₁ c₂ ih₁ ih₂ =>
+    simp only [encodeHybridInitEpoch_or, evalFormula_or, evalSharpConstr3, ih₁ hwf.1, ih₂ hwf.2]
+  | imp c₁ c₂ ih₁ ih₂ =>
+    simp only [encodeHybridInitEpoch_imp, evalFormula_imp, evalSharpConstr3, ih₁ hwf.1, ih₂ hwf.2]
+  | beq c₁ c₂ ih₁ ih₂ =>
+    simp only [encodeHybridInitEpoch_beq, evalFormula_biff, evalSharpConstr3, ih₁ hwf.1, ih₂ hwf.2]
+  | bne c₁ c₂ ih₁ ih₂ =>
+    simp only [encodeHybridInitEpoch_bne, evalFormula_not, evalFormula_biff, evalSharpConstr3,
+      ih₁ hwf.1, ih₂ hwf.2]
+    cases evalSharpConstr3 (fun x ↦ σ.intVal (.intVar x)) σ.boolVal (epochDateEnv σ) c₁ <;>
+      cases evalSharpConstr3 (fun x ↦ σ.intVal (.intVar x)) σ.boolVal (epochDateEnv σ) c₂ <;> rfl
+  | cmpInt op e₁ e₂ =>
+    have h1 := eval_encodeIntHybridInitEpoch σ e₁ hwf.1
+    have h2 := eval_encodeIntHybridInitEpoch σ e₂ hwf.2
+    cases op
+    · simp only [encodeHybridInitEpoch_cmpInt_lt, evalFormula_lt, evalSharpConstr3,
+        SharpCmpOp.eval_lt, h1, h2]
+    · simp only [encodeHybridInitEpoch_cmpInt_eq, evalFormula_eq, evalSharpConstr3,
+        SharpCmpOp.eval_eq, h1, h2]
+  | cmpDate op d₁ d₂ =>
+    have h1 := eval_encodeDateHybridInitEpoch σ d₁ hwf.1
+    have h2 := eval_encodeDateHybridInitEpoch σ d₂ hwf.2
+    rw [encodeHybridInitEpoch_cmpDate]
+    exact h1.cmp h2 op
+
 /-! ### Alpha-Beta Soundness -/
 
 private def alphaBetaDateEnv {α : Type*} (σ : LIAEnv (EncVar α) α) (z : α) : Date :=
@@ -935,43 +1016,37 @@ theorem eval_eq_sem {α : Type*} (C : SharpConstraint α) (E : Env α) (ε : Enc
   rw [evalSharpConstraint_eq_3, eval_eq_evalFormula]
   cases ε
   · rw [encode_naive, encodeNaive_eq, evalFormula_and]
-    have hvalid : ∀ z ∈ C.dateVars,
-        ValidDate ⟨(envToLIA E).intVal (.dateY z), (envToLIA E).intVal (.dateM z),
-          (envToLIA E).intVal (.dateD z)⟩ := by
-      intro z hz
-      obtain ⟨hvr, _⟩ := getRawDate_valid_of_mem (hdv z hz)
+    have hvalid : ∀ z ∈ C.dateVars, ValidDate ⟨(envToLIA E).intVal (.dateY z),
+        (envToLIA E).intVal (.dateM z), (envToLIA E).intVal (.dateD z)⟩ := by
+      intro z hz; obtain ⟨hvr, _⟩ := getRawDate_valid_of_mem (hdv z hz)
       simpa only [envToLIA_intVal_dateY, envToLIA_intVal_dateM, envToLIA_intVal_dateD] using hvr
-    have hside : evalFormula (envToLIA E) (naiveDateVarConstraints C.dateVars) = true :=
-      (eval_naiveDateVarConstraints_iff _ _).mpr hvalid
-    rw [hside, Bool.true_and, eval_encodeBodyNaive _ C hC hvalid]
+    rw [(eval_naiveDateVarConstraints_iff _ _).mpr hvalid, Bool.true_and,
+      eval_encodeBodyNaive _ C hC hvalid]
     exact evalSharpConstr3_congr C (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
       (fun z hz ↦ naiveDateEnv_envToLIA_of_mem (hdv z hz))
   · rw [encode_epoch, eval_encodeEpoch _ C hC]
     exact evalSharpConstr3_congr C (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
       (fun z hz ↦ epochDateEnv_envToLIA_of_mem (hdv z hz))
   · rw [encode_hybrid, encodeHybrid_eq, evalFormula_and]
-    have hvalid : ∀ z ∈ C.dateVars,
-        ValidDate ⟨(envToLIA E).intVal (.dateY z), (envToLIA E).intVal (.dateM z),
-          (envToLIA E).intVal (.dateD z)⟩ := by
-      intro z hz
-      obtain ⟨hvr, _⟩ := getRawDate_valid_of_mem (hdv z hz)
+    have hvalid : ∀ z ∈ C.dateVars, ValidDate ⟨(envToLIA E).intVal (.dateY z),
+        (envToLIA E).intVal (.dateM z), (envToLIA E).intVal (.dateD z)⟩ := by
+      intro z hz; obtain ⟨hvr, _⟩ := getRawDate_valid_of_mem (hdv z hz)
       simpa only [envToLIA_intVal_dateY, envToLIA_intVal_dateM, envToLIA_intVal_dateD] using hvr
-    have hside : evalFormula (envToLIA E) (naiveDateVarConstraints C.dateVars) = true :=
-      (eval_naiveDateVarConstraints_iff _ _).mpr hvalid
-    rw [hside, Bool.true_and, eval_encodeBodyHybrid _ C hC hvalid]
+    rw [(eval_naiveDateVarConstraints_iff _ _).mpr hvalid, Bool.true_and,
+      eval_encodeBodyHybrid _ C hC hvalid]
     exact evalSharpConstr3_congr C (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
       (fun z hz ↦ naiveDateEnv_envToLIA_of_mem (hdv z hz))
+  · rw [encode_hybridInitEpoch, eval_encodeHybridInitEpoch _ C hC]
+    exact evalSharpConstr3_congr C (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+      (fun z hz ↦ epochDateEnv_envToLIA_of_mem (hdv z hz))
   · rw [encode_alphaBeta, encodeAlphaBeta_eq, evalFormula_and]
-    have hvalid : ∀ z ∈ C.dateVars,
-        ValidAlphaBeta ((envToLIA E).intVal (.dateAlpha z))
-          ((envToLIA E).intVal (.dateBeta z)) := by
-      intro z hz
-      obtain ⟨_, hraw⟩ := getRawDate_valid_of_mem (hdv z hz)
+    have hvalid : ∀ z ∈ C.dateVars, ValidAlphaBeta ((envToLIA E).intVal (.dateAlpha z))
+        ((envToLIA E).intVal (.dateBeta z)) := by
+      intro z hz; obtain ⟨_, hraw⟩ := getRawDate_valid_of_mem (hdv z hz)
       simp only [envToLIA_intVal_dateAlpha, envToLIA_intVal_dateBeta, hraw]
       exact validAlphaBeta_dateToAlphaBeta (E.getDate z)
-    have hside : evalFormula (envToLIA E) (alphaBetaDateVarConstraints C.dateVars) = true :=
-      (eval_alphaBetaDateVarConstraints_iff _ _).mpr hvalid
-    rw [hside, Bool.true_and, eval_encodeBodyAlphaBeta _ C hC hvalid]
+    rw [(eval_alphaBetaDateVarConstraints_iff _ _).mpr hvalid, Bool.true_and,
+      eval_encodeBodyAlphaBeta _ C hC hvalid]
     exact evalSharpConstr3_congr C (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
       (fun z hz ↦ alphaBetaDateEnv_envToLIA_of_mem (hdv z hz))
 
@@ -984,12 +1059,19 @@ theorem eq_epoch {α : Type*} (C : SharpConstraint α) (E : Env α) (hE : C.Clos
     eval C E .epoch = eval C E .naive := by
   rw [eval_eq_sem C E .epoch hE, eval_eq_sem C E .naive hE]
 
-/-- **Theorem 4 (Equivalence of Hybrid encoding)** (`thm:eq-hybrid`, `main.tex:676-679`):
-For any well-formed `DateSAT#` constraint `C` and environment `E` closing `C` (Definition 6),
+/-- **Theorem 4 (Equivalence of Hybrid `Hybrid_init_ymd` encoding)** (`thm:eq-hybrid`,
+`main.tex:676-679`): for any well-formed `DateSAT#` constraint `C` and environment `E` closing `C`,
 `eval(C, E, hybrid) = eval(C, E, naive)`. -/
 theorem eq_hybrid {α : Type*} (C : SharpConstraint α) (E : Env α) (hE : C.Closed E) :
     eval C E .hybrid = eval C E .naive := by
   rw [eval_eq_sem C E .hybrid hE, eval_eq_sem C E .naive hE]
+
+/-- **Theorem 4b (Equivalence of Hybrid `Hybrid_init_epoch` encoding)** (PLDI 2026 / v2 revision):
+for any well-formed `DateSAT#` constraint `C` and environment `E` closing `C`,
+`eval(C, E, hybridInitEpoch) = eval(C, E, naive)`. -/
+theorem eq_hybridInitEpoch {α : Type*} (C : SharpConstraint α) (E : Env α) (hE : C.Closed E) :
+    eval C E .hybridInitEpoch = eval C E .naive := by
+  rw [eval_eq_sem C E .hybridInitEpoch hE, eval_eq_sem C E .naive hE]
 
 /-- **Theorem 5 (Equivalence of Alpha-Beta encoding)** (`thm:eq-ab`, `main.tex:682-685`):
 For any well-formed `DateSAT#` constraint `C` and environment `E` closing `C` (Definition 6),
@@ -1002,36 +1084,35 @@ theorem eq_alphaBeta {α : Type*} (C : SharpConstraint α) (E : Env α) (hE : C.
 Any well-formed `DateSAT#` constraint `C` is SAT by the Naive encoding iff it is SAT by the
 Epoch-based encoding. -/
 theorem equisat_epoch {α : Type*} (C : SharpConstraint α) :
-    SatBy .naive C ↔ SatBy .epoch C := by
-  constructor
-  · rintro ⟨E, hE, hval⟩
-    exact ⟨E, hE, (eq_epoch C E hE).trans hval⟩
-  · rintro ⟨E, hE, hval⟩
-    exact ⟨E, hE, (eq_epoch C E hE).symm.trans hval⟩
+    SatBy .naive C ↔ SatBy .epoch C :=
+  ⟨fun ⟨E, hE, hv⟩ ↦ ⟨E, hE, (eq_epoch C E hE).trans hv⟩,
+   fun ⟨E, hE, hv⟩ ↦ ⟨E, hE, (eq_epoch C E hE).symm.trans hv⟩⟩
 
-/-- **Corollary 2 (Equisatisfiability of Hybrid encoding)** (`main.tex:692-694`):
+/-- **Corollary 2 (Equisatisfiability of Hybrid `Hybrid_init_ymd` encoding)** (`main.tex:692-694`):
 Any well-formed `DateSAT#` constraint `C` is SAT by the Naive encoding iff it is SAT by the
 Hybrid encoding. -/
 theorem equisat_hybrid {α : Type*} (C : SharpConstraint α) :
-    SatBy .naive C ↔ SatBy .hybrid C := by
-  constructor
-  · rintro ⟨E, hE, hval⟩
-    exact ⟨E, hE, (eq_hybrid C E hE).trans hval⟩
-  · rintro ⟨E, hE, hval⟩
-    exact ⟨E, hE, (eq_hybrid C E hE).symm.trans hval⟩
+    SatBy .naive C ↔ SatBy .hybrid C :=
+  ⟨fun ⟨E, hE, hv⟩ ↦ ⟨E, hE, (eq_hybrid C E hE).trans hv⟩,
+   fun ⟨E, hE, hv⟩ ↦ ⟨E, hE, (eq_hybrid C E hE).symm.trans hv⟩⟩
+
+/-- **Equisatisfiability of Hybrid `Hybrid_init_epoch` encoding** (PLDI 2026 / v2 revision):
+any well-formed `DateSAT#` constraint `C` is SAT by the Naive encoding iff it is SAT by the
+`Hybrid_init_epoch` encoding. -/
+theorem equisat_hybridInitEpoch {α : Type*} (C : SharpConstraint α) :
+    SatBy .naive C ↔ SatBy .hybridInitEpoch C :=
+  ⟨fun ⟨E, hE, hv⟩ ↦ ⟨E, hE, (eq_hybridInitEpoch C E hE).trans hv⟩,
+   fun ⟨E, hE, hv⟩ ↦ ⟨E, hE, (eq_hybridInitEpoch C E hE).symm.trans hv⟩⟩
 
 /-- **Corollary 3 (Equisatisfiability of Alpha-Beta encoding)** (`main.tex:697-699`):
 Any well-formed `DateSAT#` constraint `C` is SAT by the Naive encoding iff it is SAT by the
 Alpha-Beta encoding. -/
 theorem equisat_alphaBeta {α : Type*} (C : SharpConstraint α) :
-    SatBy .naive C ↔ SatBy .alphaBeta C := by
-  constructor
-  · rintro ⟨E, hE, hval⟩
-    exact ⟨E, hE, (eq_alphaBeta C E hE).trans hval⟩
-  · rintro ⟨E, hE, hval⟩
-    exact ⟨E, hE, (eq_alphaBeta C E hE).symm.trans hval⟩
+    SatBy .naive C ↔ SatBy .alphaBeta C :=
+  ⟨fun ⟨E, hE, hv⟩ ↦ ⟨E, hE, (eq_alphaBeta C E hE).trans hv⟩,
+   fun ⟨E, hE, hv⟩ ↦ ⟨E, hE, (eq_alphaBeta C E hE).symm.trans hv⟩⟩
 
-/-! ### `𝒯_LIA` Formula-Level Equisatisfiability Across All Four Encodings -/
+/-! ### `𝒯_LIA` Formula-Level Equisatisfiability Across All Encodings -/
 
 private def sortedToLIA {α : Type*} (iEnv : α → ℤ) (bEnv : α → Bool) (dEnv : α → Date) :
     LIAEnv (EncVar α) α where
@@ -1063,41 +1144,31 @@ private theorem liaSatisfiable_encode_iff {α : Type*} (ε : EncodingStrategy)
       have hval := (eval_naiveDateVarConstraints_iff σ C.dateVars).mp hσ.1
       rw [eval_encodeBodyHybrid σ C hC hval] at hσ
       exact ⟨fun x ↦ σ.intVal (.intVar x), σ.boolVal, naiveDateEnv σ, hσ.2⟩
+    · rw [encode_hybridInitEpoch, eval_encodeHybridInitEpoch σ C hC] at hσ
+      exact ⟨fun x ↦ σ.intVal (.intVar x), σ.boolVal, epochDateEnv σ, hσ⟩
     · rw [encode_alphaBeta, encodeAlphaBeta_eq, evalFormula_and, Bool.and_eq_true] at hσ
       have hval := (eval_alphaBetaDateVarConstraints_iff σ C.dateVars).mp hσ.1
       rw [eval_encodeBodyAlphaBeta σ C hC hval] at hσ
       exact ⟨fun x ↦ σ.intVal (.intVar x), σ.boolVal, alphaBetaDateEnv σ, hσ.2⟩
   · rintro ⟨iEnv, bEnv, dEnv, hsat⟩
     refine ⟨sortedToLIA iEnv bEnv dEnv, ?_⟩
+    have hsideN : ∀ z ∈ C.dateVars, ValidDate ⟨(dEnv z).year, (dEnv z).month, (dEnv z).day⟩ :=
+      fun z _ ↦ (dEnv z).valid
+    have hdeN : naiveDateEnv (sortedToLIA iEnv bEnv dEnv) = dEnv := by
+      funext z; unfold naiveDateEnv sortedToLIA; dsimp only
+      have hv : ValidDate ⟨(dEnv z).year, (dEnv z).month, (dEnv z).day⟩ := (dEnv z).valid
+      rw [dite_eq_left hv]; rfl
+    have hdeE : epochDateEnv (sortedToLIA iEnv bEnv dEnv) = dEnv := by
+      funext z; unfold epochDateEnv sortedToLIA; dsimp only; exact epochToDate_dateToEpoch (dEnv z)
     cases ε
     · rw [encode_naive, encodeNaive_eq, evalFormula_and, Bool.and_eq_true]
-      have hside : ∀ z ∈ C.dateVars, ValidDate ⟨(dEnv z).year, (dEnv z).month, (dEnv z).day⟩ :=
-        fun z _ ↦ (dEnv z).valid
-      refine ⟨(eval_naiveDateVarConstraints_iff _ _).mpr hside, ?_⟩
-      rw [eval_encodeBodyNaive _ C hC hside]
-      have hde : naiveDateEnv (sortedToLIA iEnv bEnv dEnv) = dEnv := by
-        funext z; unfold naiveDateEnv sortedToLIA; dsimp only
-        have hv : ValidDate ⟨(dEnv z).year, (dEnv z).month, (dEnv z).day⟩ := (dEnv z).valid
-        rw [dite_eq_left hv]; rfl
-      rw [hde]
-      exact hsat
-    · rw [encode_epoch, eval_encodeEpoch _ C hC]
-      have hde : epochDateEnv (sortedToLIA iEnv bEnv dEnv) = dEnv := by
-        funext z; unfold epochDateEnv sortedToLIA; dsimp only
-        exact epochToDate_dateToEpoch (dEnv z)
-      rw [hde]
-      exact hsat
+      exact ⟨(eval_naiveDateVarConstraints_iff _ _).mpr hsideN,
+        by rw [eval_encodeBodyNaive _ C hC hsideN, hdeN]; exact hsat⟩
+    · rw [encode_epoch, eval_encodeEpoch _ C hC, hdeE]; exact hsat
     · rw [encode_hybrid, encodeHybrid_eq, evalFormula_and, Bool.and_eq_true]
-      have hside : ∀ z ∈ C.dateVars, ValidDate ⟨(dEnv z).year, (dEnv z).month, (dEnv z).day⟩ :=
-        fun z _ ↦ (dEnv z).valid
-      refine ⟨(eval_naiveDateVarConstraints_iff _ _).mpr hside, ?_⟩
-      rw [eval_encodeBodyHybrid _ C hC hside]
-      have hde : naiveDateEnv (sortedToLIA iEnv bEnv dEnv) = dEnv := by
-        funext z; unfold naiveDateEnv sortedToLIA; dsimp only
-        have hv : ValidDate ⟨(dEnv z).year, (dEnv z).month, (dEnv z).day⟩ := (dEnv z).valid
-        rw [dite_eq_left hv]; rfl
-      rw [hde]
-      exact hsat
+      exact ⟨(eval_naiveDateVarConstraints_iff _ _).mpr hsideN,
+        by rw [eval_encodeBodyHybrid _ C hC hsideN, hdeN]; exact hsat⟩
+    · rw [encode_hybridInitEpoch, eval_encodeHybridInitEpoch _ C hC, hdeE]; exact hsat
     · rw [encode_alphaBeta, encodeAlphaBeta_eq, evalFormula_and, Bool.and_eq_true]
       have hside : ∀ z ∈ C.dateVars,
           ValidAlphaBeta (dateToAlphaBeta (dEnv z)).1 (dateToAlphaBeta (dEnv z)).2 :=
@@ -1108,8 +1179,7 @@ private theorem liaSatisfiable_encode_iff {α : Type*} (ε : EncodingStrategy)
         funext z; unfold alphaBetaDateEnv sortedToLIA; dsimp only
         rw [dite_eq_left (validAlphaBeta_dateToAlphaBeta (dEnv z))]
         exact Date.ext (alphaBetaToRawDate_rawDateToAlphaBeta (dEnv z).valid)
-      rw [hde]
-      exact hsat
+      rw [hde]; exact hsat
 
 /-- SMT-formula-level equisatisfiability of `encodeNaive` and `encodeEpoch`. -/
 theorem lia_equisat_epoch {α : Type*} (C : SharpConstraint α) (hC : C.WellFormed) :
@@ -1120,6 +1190,12 @@ theorem lia_equisat_epoch {α : Type*} (C : SharpConstraint α) (hC : C.WellForm
 theorem lia_equisat_hybrid {α : Type*} (C : SharpConstraint α) (hC : C.WellFormed) :
     LIASatisfiable (encodeNaive C) ↔ LIASatisfiable (encodeHybrid C) :=
   (liaSatisfiable_encode_iff .naive C hC).trans (liaSatisfiable_encode_iff .hybrid C hC).symm
+
+/-- SMT-formula-level equisatisfiability of `encodeNaive` and `encodeHybridInitEpoch`. -/
+theorem lia_equisat_hybridInitEpoch {α : Type*} (C : SharpConstraint α) (hC : C.WellFormed) :
+    LIASatisfiable (encodeNaive C) ↔ LIASatisfiable (encodeHybridInitEpoch C) :=
+  (liaSatisfiable_encode_iff .naive C hC).trans
+    (liaSatisfiable_encode_iff .hybridInitEpoch C hC).symm
 
 /-- SMT-formula-level equisatisfiability of `encodeNaive` and `encodeAlphaBeta`. -/
 theorem lia_equisat_alphaBeta {α : Type*} (C : SharpConstraint α) (hC : C.WellFormed) :
@@ -1181,12 +1257,8 @@ def decidableDateSAT {α : Type*} [DecidableEq α] (C : Constraint α) :
   let _ : Decidable (SatBy .epoch C') := decidableSharpSatBy .epoch C' hwf
   decidable_of_iff (SatBy .epoch C') (by
     rw [desugarConstraint_equisat]
-    constructor
-    · rintro ⟨E, hE, hval⟩
-      rw [eval_eq_sem C' E .epoch hE] at hval
-      exact ⟨E, hE, hval⟩
-    · rintro ⟨E, hE, hval⟩
-      exact ⟨E, hE, by rw [eval_eq_sem C' E .epoch hE]; exact hval⟩)
+    exact ⟨fun ⟨E, hE, h⟩ ↦ ⟨E, hE, (eval_eq_sem C' E .epoch hE).symm.trans h⟩,
+      fun ⟨E, hE, h⟩ ↦ ⟨E, hE, (eval_eq_sem C' E .epoch hE).trans h⟩⟩)
 
 instance instDecidableDateSAT {α : Type*} [DecidableEq α] (C : Constraint α) :
     Decidable (DateSAT.Satisfiable C) :=
@@ -1197,9 +1269,8 @@ def decideDateSAT {α : Type*} [DecidableEq α] (C : Constraint α) : Bool :=
   @decide (DateSAT.Satisfiable C) (decidableDateSAT C)
 
 theorem decideDateSAT_eq_true_iff {α : Type*} [DecidableEq α] (C : Constraint α) :
-    decideDateSAT C = true ↔ DateSAT.Satisfiable C := by
-  unfold decideDateSAT
-  exact decide_eq_true_iff
+    decideDateSAT C = true ↔ DateSAT.Satisfiable C :=
+  decide_eq_true_iff
 
 /-- Bounded instances `DateSAT^[lb, ub]` are likewise computably decidable. -/
 def decidableDateSATBounded {α : Type*} [DecidableEq α] (lb ub : Date) (C : Constraint α) :
@@ -1336,8 +1407,7 @@ theorem legal_irc338g_sat :
     dite_eq_left (by decide : ValidDate ⟨2024, 12, 21⟩),
     dite_eq_left (by decide : ValidDate ⟨2025, 8, 15⟩),
     dite_eq_left (by decide : ValidDate ⟨2025, 5, 26⟩), h12, h8, h500,
-    CmpOp.eval_lt, CmpOp.eval_le, CmpOp.eval_ge, CmpOp.eval_eq]
-  decide
+    CmpOp.eval_lt, CmpOp.eval_le, CmpOp.eval_ge, CmpOp.eval_eq]; decide
 
 /-- Joint non-vacuity witness for Theorems 3–5 and Corollaries 1–3 on the paper's running example
 `a + Period(1, 2, 15) < b` (`main.tex:565`): well-formed, closed under a concrete non-trivial
@@ -1353,8 +1423,7 @@ theorem running_example_all_encodings_witness :
       eval C E .naive = true ∧ eval C E .epoch = true ∧
       eval C E .hybrid = true ∧ eval C E .alphaBeta = true := by
   dsimp only
-  set C : SharpConstraint String :=
-    .cmpDate .lt (.addPeriod (.var "a") (.lit 1 2 15)) (.var "b")
+  set C : SharpConstraint String := .cmpDate .lt (.addPeriod (.var "a") (.lit 1 2 15)) (.var "b")
   set E : Env String := fun s ↦
     if s = "a" then some (.date ⟨2020, 1, 31⟩)
     else if s = "b" then some (.date ⟨2021, 5, 1⟩)
@@ -1370,18 +1439,13 @@ theorem running_example_all_encodings_witness :
   have hsem : evalSharpConstraint E C = true := by
     have hadd : addPeriod ⟨⟨2020, 1, 31⟩, by decide⟩ ⟨1, 2, 15⟩ = ⟨⟨2021, 4, 15⟩, by decide⟩ :=
       addPeriod_eq_of_epoch _ _ _ (by decide)
-    have hEa : E.getDate "a" = ⟨⟨2020, 1, 31⟩, by decide⟩ :=
-      Env.getDate_of_eq rfl (by decide)
-    have hEb : E.getDate "b" = ⟨⟨2021, 5, 1⟩, by decide⟩ :=
-      Env.getDate_of_eq rfl (by decide)
+    have hEa : E.getDate "a" = ⟨⟨2020, 1, 31⟩, by decide⟩ := Env.getDate_of_eq rfl (by decide)
+    have hEb : E.getDate "b" = ⟨⟨2021, 5, 1⟩, by decide⟩ := Env.getDate_of_eq rfl (by decide)
     simp only [C, evalSharpConstraint_cmpDate, evalSharpDate_addPeriod, evalSharpDate_var,
-      evalPeriodExpr_lit, hEa, hEb, SharpCmpOp.eval_lt, hadd]
-    decide
-  refine ⟨hwf, hcl, ?_, ?_, ?_, ?_⟩
-  · rw [eval_eq_sem C E .naive hcl]; exact hsem
-  · rw [eval_eq_sem C E .epoch hcl]; exact hsem
-  · rw [eval_eq_sem C E .hybrid hcl]; exact hsem
-  · rw [eval_eq_sem C E .alphaBeta hcl]; exact hsem
+      evalPeriodExpr_lit, hEa, hEb, SharpCmpOp.eval_lt, hadd]; decide
+  exact ⟨hwf, hcl, (eval_eq_sem C E .naive hcl).trans hsem,
+    (eval_eq_sem C E .epoch hcl).trans hsem, (eval_eq_sem C E .hybrid hcl).trans hsem,
+    (eval_eq_sem C E .alphaBeta hcl).trans hsem⟩
 
 /-! ## Compiling Counterexamples for `README.md` `## Formalization Notes` -/
 
@@ -1396,24 +1460,19 @@ theorem alphaBeta_literal_clamp_counterexample :
       dateToAlphaBeta (addPeriod d p) := by
   dsimp only
   let d : Date := ⟨⟨2020, 1, 31⟩, by decide⟩
-  let dFeb29 : Date := ⟨⟨2020, 2, 29⟩, by decide⟩
-  let dMar1 : Date := ⟨⟨2020, 3, 1⟩, by decide⟩
+  let dFeb29 : Date := ⟨⟨2020, 2, 29⟩, by decide⟩; let dMar1 : Date := ⟨⟨2020, 3, 1⟩, by decide⟩
   let p : Period := ⟨0, 1, 0⟩
-  have htrue : addPeriod d p = dFeb29 :=
-    addPeriod_eq_of_epoch d dFeb29 p (by decide)
+  have htrue : addPeriod d p = dFeb29 := addPeriod_eq_of_epoch d dFeb29 p (by decide)
   have hlit : alphaBetaAddPeriodLiteralProse (dateToAlphaBeta d).1 (dateToAlphaBeta d).2 p =
       dateToAlphaBeta dMar1 := by
-    rw [alphaBetaAddPeriodLiteralProse_eq]
-    dsimp only
+    rw [alphaBetaAddPeriodLiteralProse_eq]; dsimp only
     have hα : (dateToAlphaBeta d).1 + (12 * p.years + p.months) = 239 := by decide
     have hβ : min (dateToAlphaBeta d).2 (dimAlpha 239) + p.days = 29 := by decide
-    rw [hα, hβ]
     have hnot : ¬ (0 ≤ (29 : ℤ) ∧ (29 : ℤ) < dimAlpha 239) := by decide
-    simp only [hnot, ↓reduceIte]
     have hep : alphaBetaToEpoch 239 29 = dateToEpoch dMar1 := by decide
-    rw [hep, epochToAlphaBeta_eq_dateToAlphaBeta, epochToDate_dateToEpoch]
-  rw [htrue, hlit]
-  decide
+    simp only [hα, hβ, hnot, ↓reduceIte, hep, epochToAlphaBeta_eq_dateToAlphaBeta,
+      epochToDate_dateToEpoch]
+  rw [htrue, hlit]; decide
 
 /-- Counterexample to the literal prose epoch formula `a_Δ = DBM_48[a_{αΔ} mod 48] + a_{βΔ}` at
 `main.tex:646` (Section 4.5): omitting the `1461 * (a_{αΔ} div 48)` term yields `0` instead of
@@ -1423,8 +1482,7 @@ theorem alphaBetaTable_literal_epoch_counterexample :
     let d : Date := ⟨⟨2004, 3, 1⟩, by decide⟩
     defaultLB ≤ d ∧ d ≤ defaultUB ∧
       alphaBetaTableToEpochLiteralProse (dateToAlphaBeta d).1 (dateToAlphaBeta d).2 ≠
-        dateToEpoch d := by
-  decide
+        dateToEpoch d := by decide
 
 /-- Counterexample to the `DIM_48` table replacement at the February 2100 boundary of the default
 range `[|1900, 3, 1|, |2100, 2, 28|]` (`main.tex:641, 645`): both `|2100, 1, 29|` and its true
@@ -1434,7 +1492,6 @@ theorem alphaBetaTable_feb2100_counterexample :
     let d : Date := ⟨⟨2100, 2, 28⟩, by decide⟩
     let α := (dateToAlphaBeta d).1
     defaultLB ≤ d ∧ d ≤ defaultUB ∧
-      dim48 ⟨(α % 48).toNat, by decide⟩ ≠ dimAlpha α := by
-  decide
+      dim48 ⟨(α % 48).toNat, by decide⟩ ≠ dimAlpha α := by decide
 
 end Papers.arxiv_2605_25180

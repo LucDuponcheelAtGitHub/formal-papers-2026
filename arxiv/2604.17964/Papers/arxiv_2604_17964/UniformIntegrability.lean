@@ -21,7 +21,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Formalizes the second-moment criterion for `IsPMFSeqUniformIntegrable`, its bridge to Mathlib's
 `MeasureTheory.UniformIntegrable` on the infinite product measure `Measure.infinitePi`, scaling
-invariance of mismatched information densities, and Lemma 2 (`\label{lemma:UI}`, Appendix B) of
+invariance of mismatched information densities, and Lemma 2 (Appendix B) of
 Molina and Guillén i Fàbregas, *Mismatch Capacity under Stochastic Decoding* (`arXiv:2604.17964v1`),
 under standard Lean axioms.
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Duncan Adamson, Paul G Spirakis,
-   "Exploration of Always $S$-Connected Temporal Graphs", arXiv:2602.19657,
+   "Exploration of Always $S$-Connected Temporal Graphs", arXiv:2602.19657v1,
    https://arxiv.org/abs/2602.19657. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Positivity
 
 This module formalizes the foundational tools from Section 2.1, Section 2.2, and the opening of
 Section 3 of Duncan Adamson and Paul G. Spirakis, *Exploration of Always $S$-Connected Temporal
-Graphs* (`arXiv:2602.19657`):
+Graphs* (`arXiv:2602.19657v1`):
 
 ## Main results
 
@@ -655,6 +655,7 @@ variable {V : Type u}
 
 /-- Appending `k` isolated vertices to a temporal graph `G : TemporalGraph V T` (Section 2.2,
 `main.tex:241-250`): edges exist only within `Sum.inl '' V`. -/
+@[nolint defsWithUnderscore]
 def appendIsolated {T : ℕ} (G : TemporalGraph V T) (k : ℕ) : TemporalGraph (V ⊕ Fin k) T :=
   fun t ↦
     { Adj := fun a b ↦

@@ -17,10 +17,10 @@ import Mathlib.Tactic.Tauto
 # Many-Sorted Kripke Semantics, Frame-Soundness, and Barcan Countermodel
 
 This module formalizes the many-sorted Kripke frames, models, satisfaction relation (Section 2,
-Section 4, and Appendix Table 1), the Soundness and Frame-Soundness theorems (Theorem 1 /
-`\label{thsound}` and Section 3.3), and the countermodel demonstrating that the polyadic
-Barcan axiom is unsound without its syntactic side condition (Section 3.3) from
-*Formalizing a Many-Sorted Hybrid Polyadic Modal Logic in Lean* (`arXiv:2606.27041`).
+Section 4, and Appendix Table 1), the Soundness and Frame-Soundness theorems (Theorem 1 and
+Section 3.3), and the countermodel demonstrating that the polyadic Barcan axiom is unsound without
+its syntactic side condition (Section 3.3) from *Formalizing a Many-Sorted Hybrid Polyadic Modal
+Logic in Lean* (`arXiv:2606.27041`).
 
 ## Main definitions
 
@@ -439,7 +439,7 @@ theorem sat_subst_iff (M : Model.{u, v} symbs) (g : Assignment symbs M.fr)
     simp [subst_refl, project, SatOther]
   | head => rfl
   | tail C' ih =>
-    rw [subst_tail, Sat.cons_iff, ih w.2]
+    rw [subst_tail, Sat.cons_iff (M := M), ih w.2]
     dsimp only [project, SatOther]
     tauto
 
@@ -455,7 +455,7 @@ theorem sat_negAll_subst_iff (M : Model.{u, v} symbs) (g : Assignment symbs M.fr
     dsimp only [WProd] at w
     simp only [subst_refl, FormL.negAll_singleton, Sat.neg_iff, project, SatOtherNeg, and_true]
   | head =>
-    rw [subst_head, FormL.negAll_cons, Sat.cons_iff, Sat.neg_iff]
+    rw [subst_head, FormL.negAll_cons, Sat.cons_iff (M := M), Sat.neg_iff]
     rfl
   | tail C' ih =>
     rw [subst_tail, FormL.negAll_cons, Sat.cons_iff, Sat.neg_iff, ih w.2]

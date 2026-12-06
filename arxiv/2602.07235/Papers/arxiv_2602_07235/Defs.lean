@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Sajani Vithana, Carol Xuan
    Long, Oliver Kosut, Lalitha Sankar, Flavio P. Calmon, "ArcMark: Distortion-Free Multi-Byte
-   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v1),
+   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v2),
    https://arxiv.org/abs/2602.07235. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,13 +24,13 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Problem Statement and Capacity Formulation for Multi-Bit LLM Watermarking
 
 Formalizes the information-theoretic model of distortion-free multi-bit LLM watermarking from
-Section 2 and the single-letter capacity formulation from Section 3 of `arXiv:2602.07235v1`.
+Section 2 and the single-letter capacity formulation from Section 4 of `arXiv:2602.07235v2`.
 
 ## Main declarations
 
 - `WatermarkScheme`: blocklength-`n`, `M`-message watermarking encoder and decoder using shared
   per-token secret keys in `S`.
-- `IsDistortionFree`: marginal distortion-free constraint `\eqref{distortion-free}` requiring
+- `IsDistortionFree`: marginal distortion-free constraint (Eq. (1)) requiring
   `𝔼_{S_t}[Q_{X_t | S_t, M = m}] = Q_{X_t}`.
 - `IsMeasurableScheme`, `IsMeasurableTokenDist`: joint measurability conditions on the scheme
   and base token distribution random variable `Q : Ω_Q → PMF X`.
@@ -46,11 +46,9 @@ Section 2 and the single-letter capacity formulation from Section 3 of `arXiv:26
 
 ## Source correspondence
 
-- Section 2 (`\label{problem}`, `main.tex:296-310`): `WatermarkScheme`, `IsDistortionFree`,
-  `schemeErrProb`.
-- Section 3 (`\label{capacity}`, `main.tex:509-537`):
-  `IsAchievableWatermarkRate`, `watermarkOperationalCapacity`, `IsValidChannelRule`,
-  `singleLetterMI`, `singleLetterCapacity`.
+- Section 2 (`mydraft.tex:254-268`): `WatermarkScheme`, `IsDistortionFree`, `schemeErrProb`.
+- Section 4 (`mydraft.tex:357-376`): `IsAchievableWatermarkRate`, `watermarkOperationalCapacity`,
+  `IsValidChannelRule`, `singleLetterMI`, `singleLetterCapacity`.
 
 ## Formalization Notes
 
@@ -70,7 +68,7 @@ section WatermarkDefinitions
 
 /-- A multi-bit LLM watermarking scheme of blocklength `n` and `M` messages over vocabulary `X`
 using shared per-token secret keys in `S`. -/
-@[ext]
+@[ext, nolint defsWithUnderscore]
 structure WatermarkScheme (X S : Type*) (n M : ℕ) where
   /-- Step-`t` watermarked conditional distribution `Q_{X_t | M, S_{1:t}, X_{1:t-1}, Q_t}` over
   the token vocabulary `X`. -/
@@ -79,9 +77,12 @@ structure WatermarkScheme (X S : Type*) (n M : ℕ) where
   /-- Message decoder `g : X^n × S^n → Fin M`. -/
   decoder : (Fin n → X) → (Fin n → S) → Fin M
 
-/-- Marginal distortion-free constraint (`\eqref{distortion-free}`): averaged over the current
+attribute [nolint defsWithUnderscore] WatermarkScheme.stepDist WatermarkScheme.decoder
+
+/-- Marginal distortion-free constraint (Eq. (1)): averaged over the current
 shared secret key `S_t ~ P_S`, the watermarked distribution equals the base LLM distribution `q`.
 -/
+@[nolint defsWithUnderscore]
 def IsDistortionFree {X S : Type*} [MeasurableSpace S] {n M : ℕ}
     (scheme : WatermarkScheme X S n M) (P_S : Measure S) : Prop :=
   ∀ (t : Fin n) (m : Fin M) (x_prev : Fin t.1 → X) (q : PMF X) (x : X),
@@ -97,8 +98,7 @@ lemma isDistortionFree_def {X S : Type*} [MeasurableSpace S] {n M : ℕ}
         Measurable (fun p : (Fin t.1 → S) × S ↦
           (scheme.stepDist t m p.1 p.2 x_prev q x).toReal) ∧
         ∀ s_prev : Fin t.1 → S,
-          ∫ s, (scheme.stepDist t m s_prev s x_prev q x).toReal ∂P_S = (q x).toReal) := by
-  rfl
+          ∫ s, (scheme.stepDist t m s_prev s x_prev q x).toReal ∂P_S = (q x).toReal) := by rfl
 
 lemma IsDistortionFree.measurable_step {X S : Type*} [MeasurableSpace S] {n M : ℕ}
     {scheme : WatermarkScheme X S n M} {P_S : Measure S}
@@ -109,6 +109,7 @@ lemma IsDistortionFree.measurable_step {X S : Type*} [MeasurableSpace S] {n M : 
 
 /-- Joint measurability of a watermarking scheme relative to a token-distribution random variable
 `Q : Ω_Q → PMF X`. -/
+@[nolint defsWithUnderscore]
 def IsMeasurableScheme {X S Ω_Q : Type*} [MeasurableSpace S] [MeasurableSpace Ω_Q] {n M : ℕ}
     (scheme : WatermarkScheme X S n M) (Q : Ω_Q → PMF X) : Prop :=
   (∀ (t : Fin n) (m : Fin M) (x_prev : Fin t.1 → X) (x : X),
@@ -122,10 +123,10 @@ lemma isMeasurableScheme_def {X S Ω_Q : Type*} [MeasurableSpace S] [MeasurableS
       ((∀ (t : Fin n) (m : Fin M) (x_prev : Fin t.1 → X) (x : X),
         Measurable (fun p : (Fin t.1 → S) × S × Ω_Q ↦
           (scheme.stepDist t m p.1 p.2.1 x_prev (Q p.2.2) x).toReal)) ∧
-      (∀ (x_vec : Fin n → X), Measurable (fun s : Fin n → S ↦ scheme.decoder x_vec s))) := by
-  rfl
+      (∀ (x_vec : Fin n → X), Measurable (fun s : Fin n → S ↦ scheme.decoder x_vec s))) := by rfl
 
 /-- Measurability of a random token distribution `Q : Ω_Q → PMF X` into the simplex. -/
+@[nolint defsWithUnderscore]
 def IsMeasurableTokenDist {X Ω_Q : Type*} [MeasurableSpace Ω_Q] (Q : Ω_Q → PMF X) : Prop :=
   ∀ x : X, Measurable (fun ω ↦ (Q ω x).toReal)
 
@@ -155,6 +156,7 @@ theorem IsMeasurableScheme.measurable_decoder {X S Ω_Q : Type*}
   · exact ((measurableSet_singleton m).preimage (h.2 x_vec)).preimage measurable_snd
 
 /-- Auxiliary prefix extraction from `Fin n → α` to `Fin t.1 → α` for `t : Fin n`. -/
+@[nolint defsWithUnderscore]
 def prefixFun {α : Type*} {n : ℕ} (t : Fin n) (f : Fin n → α) : Fin t.1 → α :=
   fun i ↦ f ⟨i.1, lt_trans i.2 t.2⟩
 
@@ -165,6 +167,7 @@ lemma prefixFun_apply {α : Type*} {n : ℕ} (t : Fin n) (f : Fin n → α) (i :
 
 /-- Unnormalized sequential product weight of generating token sequence `x_vec : Fin n → X` given
 message `m`, secret sequence `s`, and token-distribution sequence `q_seq`. -/
+@[nolint defsWithUnderscore]
 noncomputable def seqTokenWeight {X S : Type*} {n M : ℕ}
     (scheme : WatermarkScheme X S n M) (m : Fin M) (s : Fin n → S)
     (q_seq : Fin n → PMF X) (x_vec : Fin n → X) : ℝ≥0∞ :=
@@ -175,8 +178,7 @@ lemma seqTokenWeight_def {X S : Type*} {n M : ℕ}
     (q_seq : Fin n → PMF X) (x_vec : Fin n → X) :
     seqTokenWeight scheme m s q_seq x_vec =
       ∏ t : Fin n,
-        scheme.stepDist t m (prefixFun t s) (s t) (prefixFun t x_vec) (q_seq t) (x_vec t) := by
-  rfl
+        scheme.stepDist t m (prefixFun t s) (s t) (prefixFun t x_vec) (q_seq t) (x_vec t) := by rfl
 
 private lemma seqTokenWeight_snoc {X S : Type*} {n M : ℕ}
     (scheme : WatermarkScheme X S (n + 1) M) (m : Fin M) (s : Fin (n + 1) → S)
@@ -239,6 +241,7 @@ private lemma sum_seqTokenWeight_aux {X S : Type*} [Fintype X] :
 
 /-- Joint `PMF` over length-`n` generated token sequences `(X_0, ..., X_{n-1})` conditioned on
 message `m`, shared secret sequence `s`, and token distribution sequence `q_seq`. -/
+@[nolint defsWithUnderscore]
 noncomputable def seqTokenPMF {X S : Type*} [Fintype X] {n M : ℕ}
     (scheme : WatermarkScheme X S n M) (m : Fin M) (s : Fin n → S)
     (q_seq : Fin n → PMF X) : PMF (Fin n → X) :=
@@ -248,10 +251,10 @@ noncomputable def seqTokenPMF {X S : Type*} [Fintype X] {n M : ℕ}
 theorem seqTokenPMF_apply {X S : Type*} [Fintype X] {n M : ℕ}
     (scheme : WatermarkScheme X S n M) (m : Fin M) (s : Fin n → S)
     (q_seq : Fin n → PMF X) (x_vec : Fin n → X) :
-    seqTokenPMF scheme m s q_seq x_vec = seqTokenWeight scheme m s q_seq x_vec := by
-  rfl
+    seqTokenPMF scheme m s q_seq x_vec = seqTokenWeight scheme m s q_seq x_vec := by rfl
 
 /-- Prefix token generator up to step `k ≤ n` from independent local uniform seeds `r_seq`. -/
+@[nolint defsWithUnderscore]
 noncomputable def seqTokenPrefix {X S : Type*} [Fintype X] [Nonempty X] {n M : ℕ}
     (scheme : WatermarkScheme X S n M) (m : Fin M) (s : Fin n → S)
     (q_seq : Fin n → PMF X) (r_seq : Fin n → unitInterval) :
@@ -273,6 +276,7 @@ lemma seqTokenPrefix_cast {X S : Type*} [Fintype X] [Nonempty X] {n M : ℕ}
     ∀ (m' k : ℕ) (hm' : m' ≤ n) (hk : k ≤ m') (j : Fin k),
       seqTokenPrefix scheme m s q_seq r_seq m' hm' ⟨j.1, lt_of_lt_of_le j.2 hk⟩ =
         seqTokenPrefix scheme m s q_seq r_seq k (le_trans hk hm') j := by
+  rcases scheme with ⟨_, _⟩
   intro m'
   induction m' with
   | zero =>
@@ -291,6 +295,7 @@ lemma seqTokenPrefix_cast {X S : Type*} [Fintype X] [Nonempty X] {n M : ℕ}
 
 /-- Deterministic sequential token sampler mapping local independent seeds `r_seq : Fin n → [0, 1]`
 and `(m, s, q_seq)` to `Fin n → X`, matching `seqTokenPMF` in distribution. -/
+@[nolint defsWithUnderscore]
 noncomputable def seqTokenSampler {X S : Type*} [Fintype X] [Nonempty X] {n M : ℕ}
     (scheme : WatermarkScheme X S n M) (m : Fin M) (s : Fin n → S)
     (q_seq : Fin n → PMF X) (r_seq : Fin n → unitInterval) : Fin n → X :=
@@ -456,6 +461,7 @@ private lemma measurable_seqTokenSampler_fixed {X S : Type*}
 
 /-- Product probability measure on `(M, S^n, Ω_Q^n, R^n)` underlying a length-`n` watermarking
 execution. -/
+@[nolint defsWithUnderscore]
 noncomputable def baseProbMeasure {S Ω_Q : Type*} [MeasurableSpace S] [MeasurableSpace Ω_Q]
     (n M : ℕ) [NeZero M] (P_S : Measure S) (P_Q : Measure Ω_Q) :
     Measure (Fin M × (Fin n → S) × (Fin n → Ω_Q) × (Fin n → unitInterval)) :=
@@ -483,6 +489,7 @@ instance instIsProbabilityMeasureBaseProbMeasure {S Ω_Q : Type*}
 
 /-- Error probability `P_e = Pr(M ≠ decoder(X^n, S^n))` of a watermarking scheme under uniform
 `M ∈ Fin M`, i.i.d. secrets `S^n ~ P_S^n`, and i.i.d. token distributions `Q^n ~ P_Q^n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def schemeErrProb {X S Ω_Q : Type*} [Fintype X] [Nonempty X]
     [MeasurableSpace S] [MeasurableSpace Ω_Q] {n M : ℕ} [NeZero M]
     (scheme : WatermarkScheme X S n M) (P_S : Measure S) (P_Q : Measure Ω_Q)
@@ -497,22 +504,23 @@ lemma schemeErrProb_def {X S Ω_Q : Type*} [Fintype X] [Nonempty X]
     schemeErrProb scheme P_S P_Q Q =
       (baseProbMeasure n M P_S P_Q).real
         {p | scheme.decoder (seqTokenSampler scheme p.1 p.2.1 (Q ∘ p.2.2.1) p.2.2.2) p.2.1 ≠
-          p.1} := by
-  rfl
+          p.1} := by rfl
 
 theorem schemeErrProb_nonneg {X S Ω_Q : Type*} [Fintype X] [Nonempty X]
     [MeasurableSpace S] [MeasurableSpace Ω_Q] {n M : ℕ} [NeZero M]
     (scheme : WatermarkScheme X S n M) (P_S : Measure S) (P_Q : Measure Ω_Q)
     (Q : Ω_Q → PMF X) :
-    0 ≤ schemeErrProb scheme P_S P_Q Q :=
-  measureReal_nonneg
+    0 ≤ schemeErrProb scheme P_S P_Q Q := by
+  rw [schemeErrProb_def scheme P_S P_Q Q]
+  exact measureReal_nonneg
 
 theorem schemeErrProb_le_one {X S Ω_Q : Type*} [Fintype X] [Nonempty X]
     [MeasurableSpace S] [MeasurableSpace Ω_Q] {n M : ℕ} [NeZero M]
     (scheme : WatermarkScheme X S n M) (P_S : Measure S) [IsProbabilityMeasure P_S]
     (P_Q : Measure Ω_Q) [IsProbabilityMeasure P_Q] (Q : Ω_Q → PMF X) :
-    schemeErrProb scheme P_S P_Q Q ≤ 1 :=
-  measureReal_le_one
+    schemeErrProb scheme P_S P_Q Q ≤ 1 := by
+  rw [schemeErrProb_def scheme P_S P_Q Q]
+  exact measureReal_le_one
 
 /-- Pushing forward `Measure.pi (fun _ : Fin n ↦ (volume : Measure unitInterval))` along
 `seqTokenSampler` yields `(seqTokenPMF scheme m s q_seq).toMeasure`. -/
@@ -678,6 +686,7 @@ section CapacityDefinitions
 /-- A watermarking rate `R ≥ 0` (in bits/token) is achievable using a fixed secret space `S` and
 key distribution `P_S` if there exists a family of distortion-free `k n`-bit watermarking schemes
 with `(k n : ℝ) / n ≥ R` for all `n ≥ 1` whose decoding error probability tends to `0`. -/
+@[nolint defsWithUnderscore]
 def IsAchievableWatermarkRateFor {X Ω_Q : Type*} (S : Type*)
     [Fintype X] [Nonempty X] [MeasurableSpace S] [MeasurableSpace Ω_Q]
     (P_S : Measure S) (P_Q : Measure Ω_Q) (Q : Ω_Q → PMF X) (R : ℝ) : Prop :=
@@ -703,6 +712,7 @@ lemma isAchievableWatermarkRateFor_def {X Ω_Q : Type*} (S : Type*)
 /-- A watermarking rate `R ≥ 0` (in bits/token) is achievable for token distribution `(P_Q, Q)` if
 there exist per-blocklength shared secret spaces `(S n, P_S n)` and distortion-free `k n`-bit
 watermarking schemes with `(k n : ℝ) / n ≥ R` for all `n ≥ 1` and vanishing error probability. -/
+@[nolint defsWithUnderscore]
 def IsAchievableWatermarkRate {X : Type u} {Ω_Q : Type v}
     [Fintype X] [Nonempty X] [MeasurableSpace Ω_Q]
     (P_Q : Measure Ω_Q) (Q : Ω_Q → PMF X) (R : ℝ) : Prop :=
@@ -742,6 +752,7 @@ theorem IsAchievableWatermarkRateFor.isAchievableWatermarkRate {X : Type u} {Ω_
 
 /-- General message-count variant of achievability allowing arbitrary `M n ≥ 1` with
 `R ≤ Real.logb 2 (M n) / n` (in bits/token). -/
+@[nolint defsWithUnderscore]
 def IsAchievableGeneralWatermarkRate {X : Type u} {Ω_Q : Type v}
     [Fintype X] [Nonempty X] [MeasurableSpace Ω_Q]
     (P_Q : Measure Ω_Q) (Q : Ω_Q → PMF X) (R : ℝ) : Prop :=
@@ -818,6 +829,7 @@ theorem isAchievableWatermarkRate_zero {X : Type u} {Ω_Q : Type v}
 
 /-- Operational multi-bit watermarking capacity `R_cap` (in bits/token): the supremum of all
 achievable distortion-free watermarking rates. -/
+@[nolint defsWithUnderscore]
 noncomputable def watermarkOperationalCapacity {X : Type u} {Ω_Q : Type v}
     [Fintype X] [Nonempty X] [MeasurableSpace Ω_Q]
     (P_Q : Measure Ω_Q) (Q : Ω_Q → PMF X) : ℝ :=
@@ -829,10 +841,11 @@ lemma watermarkOperationalCapacity_def {X : Type u} {Ω_Q : Type v}
     watermarkOperationalCapacity P_Q Q = sSup {R : ℝ | IsAchievableWatermarkRate P_Q Q R} := by
   rfl
 
-/-- Feasibility of a single-letter encoder rule `(P_W, x_rule)` for Theorem 3.1
-(`\eqref{capacity_formula}`): `P_W` is a probability measure on `W`, `(w, ω) ↦ x_rule w (Q ω)` is
+/-- Feasibility of a single-letter encoder rule `(P_W, x_rule)` for Theorem 4.1
+(Eq. (12)): `P_W` is a probability measure on `W`, `(w, ω) ↦ x_rule w (Q ω)` is
 jointly measurable, and for every `q : PMF X` and token `a : X`,
 `P_W {w | x_rule w q = a} = q a`. -/
+@[nolint defsWithUnderscore]
 def IsValidChannelRule {X W Ω_Q : Type*} [MeasurableSpace X]
     [MeasurableSpace W] [MeasurableSpace Ω_Q]
     (P_W : Measure W) (Q : Ω_Q → PMF X) (x_rule : W → PMF X → X) : Prop :=
@@ -853,6 +866,7 @@ lemma isValidChannelRule_def {X W Ω_Q : Type*} [MeasurableSpace X]
 
 /-- Single-letter mutual information `I(W; X)` (in bits/token) for `(W, Q) ~ P_W × P_Q` and
 `X = x_rule W (Q ω)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def singleLetterMI {X W Ω_Q : Type*} [MeasurableSpace X]
     [MeasurableSpace W] [MeasurableSpace Ω_Q]
     (P_W : Measure W) (P_Q : Measure Ω_Q) (Q : Ω_Q → PMF X)
@@ -877,6 +891,7 @@ theorem singleLetterMI_nonneg {X W Ω_Q : Type*} [MeasurableSpace X]
 
 /-- Single-letter watermarking capacity formula `\sup_{P_W, x(w, q)} I(W; X)` (in bits/token)
 over alphabets `W` in the vocabulary universe `Type u`. -/
+@[nolint defsWithUnderscore]
 noncomputable def singleLetterCapacity {X : Type u} {Ω_Q : Type v}
     [MeasurableSpace X] [MeasurableSpace Ω_Q]
     (P_Q : Measure Ω_Q) (Q : Ω_Q → PMF X) : ℝ :=

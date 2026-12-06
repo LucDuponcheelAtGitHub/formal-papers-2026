@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philipp J. di Dio, "Linear Operators on
    Polynomials and $K$-Positivity Preserver -- A journey from analysis to algebra and back",
-   arXiv:2602.10926, https://arxiv.org/abs/2602.10926. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2602.10926 (v1), https://arxiv.org/abs/2602.10926. Original paper copyright (c) 2026
+   Philipp J. di Dio, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -52,13 +52,13 @@ and back* (`arXiv:2602.10926v1`), proved under standard Lean axioms.
 * `2026-02-10_MomenteOperators.tex`, Chapter 11
   (lines 5750–5915, `arXiv:2602.10926v1`):
   - Definition (lines 5757–5767): `IsEventuallyPositiveOn`.
-  - Section 11.1 (`\label{thm:sigma}`, lines 5774–5860): `eulerCubeOp`, `eulerCubeSemigroup`,
+  - Section 11.1 (Proposition 138, lines 5774–5860): `eulerCubeOp`, `eulerCubeSemigroup`,
     `eulerCubeHankel`, `eulerCubeThreshold_mem_Ioo`, `eulerCubeSemigroup_eventuallyPositive`.
   - Remark (lines 5887–5899): `eulerCubePolySemigroup`,
     `exists_eulerCubePolySemigroup_nonneg_of_eval_nonneg`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_10926
 
@@ -69,24 +69,25 @@ section GeneralDefinitions
 
 /-- The cone $\mathrm{pos}(\mathbb{R})_{\le d}$ of univariate real polynomials of degree at most $d$
 that are nonnegative on $\mathbb{R}$. -/
-def degreeLEPosCone (d : ℕ) : Set (degreeLE ℝ d) :=
+@[expose, nolint defsWithUnderscore] def degreeLEPosCone (d : ℕ) : Set (degreeLE ℝ d) :=
   {p | ∀ x : ℝ, 0 ≤ (p : ℝ[X]).eval x}
 
 /-- Definitional unfolding of `degreeLEPosCone`. -/
 lemma degreeLEPosCone_def (d : ℕ) :
     degreeLEPosCone d = {p : degreeLE ℝ d | ∀ x : ℝ, 0 ≤ (p : ℝ[X]).eval x} :=
-  rfl
+  by rfl
 
 /-- Membership in `degreeLEPosCone d` means pointwise nonnegativity on $\mathbb{R}$. -/
 @[simp, grind =]
 theorem mem_degreeLEPosCone_iff {d : ℕ} {p : degreeLE ℝ d} :
     p ∈ degreeLEPosCone d ↔ ∀ x : ℝ, 0 ≤ (p : ℝ[X]).eval x :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- A one-parameter family $(T_t)_{t \ge 0}$ of linear operators on a real vector space $E$ is
 *eventually positive* on a cone $C \subseteq E$ if $T_0$ preserves $C$ and there exists $\tau > 0$
 such that $T_t$ fails to preserve $C$ for all $t \in (0, \tau)$ and preserves $C$ for all
 $t \ge \tau$. -/
+@[expose, nolint defsWithUnderscore]
 def IsEventuallyPositiveOn {E : Type*} [AddCommGroup E] [Module ℝ E]
     (C : Set E) (T : ℝ → (E →ₗ[ℝ] E)) : Prop :=
   (∀ p ∈ C, T 0 p ∈ C) ∧
@@ -100,7 +101,7 @@ lemma isEventuallyPositiveOn_def {E : Type*} [AddCommGroup E] [Module ℝ E]
       ((∀ p ∈ C, T 0 p ∈ C) ∧
         ∃ τ > 0, (∀ t ∈ Set.Ioo 0 τ, ¬ ∀ p ∈ C, T t p ∈ C) ∧
           (∀ t ≥ τ, ∀ p ∈ C, T t p ∈ C)) :=
-  rfl
+  by rfl
 
 /-- Characterization of `IsEventuallyPositiveOn`. -/
 @[simp, grind =]
@@ -110,7 +111,7 @@ theorem isEventuallyPositiveOn_iff {E : Type*} [AddCommGroup E] [Module ℝ E]
       (∀ p ∈ C, T 0 p ∈ C) ∧
         ∃ τ > 0, (∀ t ∈ Set.Ioo 0 τ, ¬ ∀ p ∈ C, T t p ∈ C) ∧
           (∀ t ≥ τ, ∀ p ∈ C, T t p ∈ C) :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- When $T_0 = \mathrm{id}$, `IsEventuallyPositiveOn C T` reduces to existence of a threshold
 $\tau > 0$ separating non-preservation on $(0, \tau)$ from preservation on $[\tau, \infty)$. -/
@@ -122,6 +123,7 @@ theorem isEventuallyPositiveOn_of_zero_eq_id {E : Type*} [AddCommGroup E] [Modul
   ⟨fun p hp ↦ by simpa [h0] using hp, hτ⟩
 
 /-- The standard monomial basis $(1, X, \dots, X^d)$ of `Polynomial.degreeLE ℝ d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def monomialBasis (d : ℕ) : Basis (Fin (d + 1)) ℝ (degreeLE ℝ d) :=
   (degreeLT.basis ℝ (d + 1)).map (LinearEquiv.ofEq _ _ degreeLT_succ_eq_degreeLE)
 
@@ -213,6 +215,7 @@ end GeneralDefinitions
 section EulerCubeExample
 
 /-- The Euler operator $x \partial_x$ restricted to $\mathbb{R}[X]_{\le d}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def eulerOp (d : ℕ) : degreeLE ℝ d →ₗ[ℝ] degreeLE ℝ d where
   toFun p := ⟨X * (p : ℝ[X]).derivative, by
     rw [mem_degreeLE]
@@ -233,7 +236,7 @@ noncomputable def eulerOp (d : ℕ) : degreeLE ℝ d →ₗ[ℝ] degreeLE ℝ d 
 /-- Definitional unfolding of `eulerOp`. -/
 lemma eulerOp_def (d : ℕ) (p : degreeLE ℝ d) :
     (eulerOp d p : ℝ[X]) = X * (p : ℝ[X]).derivative :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem eulerOp_monomialBasis (d : ℕ) (k : Fin (d + 1)) :
@@ -245,12 +248,13 @@ theorem eulerOp_monomialBasis (d : ℕ) (k : Fin (d + 1)) :
     rw [mul_left_comm, ← pow_succ', Nat.sub_add_cancel hk]
 
 /-- The generator $(x \partial_x)^3$ on $\mathbb{R}[X]_{\le 4}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def eulerCubeOp : degreeLE ℝ 4 →ₗ[ℝ] degreeLE ℝ 4 :=
   eulerOp 4 * eulerOp 4 * eulerOp 4
 
 /-- Definitional unfolding of `eulerCubeOp`. -/
 lemma eulerCubeOp_def : eulerCubeOp = eulerOp 4 * eulerOp 4 * eulerOp 4 :=
-  rfl
+  by rfl
 
 /-- Action of `eulerCubeOp` on the monomial basis of `degreeLE ℝ 4`. -/
 @[grind =]
@@ -262,6 +266,7 @@ theorem eulerCubeOp_monomialBasis (k : Fin 5) :
 
 /-- The semigroup $T_t = e^{t (x \partial_x)^3}$ on $\mathbb{R}[X]_{\le 4}$, sending
 $\sum_{k=0}^4 a_k X^k \mapsto \sum_{k=0}^4 a_k e^{k^3 t} X^k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def eulerCubeSemigroup (t : ℝ) : degreeLE ℝ 4 →ₗ[ℝ] degreeLE ℝ 4 :=
   (monomialBasis 4).constr ℝ fun k ↦ Real.exp ((k : ℝ) ^ 3 * t) • monomialBasis 4 k
 
@@ -269,7 +274,7 @@ noncomputable def eulerCubeSemigroup (t : ℝ) : degreeLE ℝ 4 →ₗ[ℝ] degr
 lemma eulerCubeSemigroup_def (t : ℝ) :
     eulerCubeSemigroup t =
       (monomialBasis 4).constr ℝ fun k ↦ Real.exp ((k : ℝ) ^ 3 * t) • monomialBasis 4 k :=
-  rfl
+  by rfl
 
 /-- Action of `eulerCubeSemigroup t` on the monomial basis of `degreeLE ℝ 4`. -/
 @[grind =]
@@ -438,18 +443,19 @@ theorem hasDerivAt_eulerCubeSemigroup_eval (t : ℝ) (p : degreeLE ℝ 4) (x : �
   simpa only [heval_s, hrhs] using hsum_deriv
 
 /-- The $3 \times 3$ Hankel matrix $H_2(t) = (e^{(j+l)^3 t})_{0 \le j,l \le 2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def eulerCubeHankel (t : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun j l : Fin 3 ↦ Real.exp (((j : ℝ) + (l : ℝ)) ^ 3 * t)
 
 /-- Definitional unfolding of `eulerCubeHankel`. -/
 lemma eulerCubeHankel_def (t : ℝ) :
     eulerCubeHankel t = Matrix.of fun j l : Fin 3 ↦ Real.exp (((j : ℝ) + (l : ℝ)) ^ 3 * t) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem eulerCubeHankel_apply (t : ℝ) (j l : Fin 3) :
     eulerCubeHankel t j l = Real.exp (((j : ℝ) + (l : ℝ)) ^ 3 * t) :=
-  rfl
+  by rfl
 
 /-- Symmetry of the $3 \times 3$ Hankel matrix `eulerCubeHankel t`. -/
 theorem isHermitian_eulerCubeHankel (t : ℝ) : (eulerCubeHankel t).IsHermitian := by
@@ -548,13 +554,14 @@ theorem det_eulerCubeHankel_eq (t : ℝ) :
 
 /-- Characteristic polynomial $P(u) = u^6 + u^5 + u^4 - u^2 - 2u - 1$ governing the sign of
 $\det H_2(t)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def eulerCubeCharPoly : ℝ[X] :=
   X ^ 6 + X ^ 5 + X ^ 4 - X ^ 2 - 2 * X - 1
 
 /-- Definitional unfolding of `eulerCubeCharPoly`. -/
 lemma eulerCubeCharPoly_def :
     eulerCubeCharPoly = X ^ 6 + X ^ 5 + X ^ 4 - X ^ 2 - 2 * X - 1 :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem eulerCubeCharPoly_eval (u : ℝ) :
@@ -695,6 +702,7 @@ theorem existsUnique_root_eulerCubeCharPoly :
     linarith
 
 /-- The unique root $u_0 > 1$ of $P(u) = u^6 + u^5 + u^4 - u^2 - 2u - 1 = 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def eulerCubeRoot : ℝ :=
   Classical.choose existsUnique_root_eulerCubeCharPoly
 
@@ -719,12 +727,13 @@ theorem eulerCubeRoot_lt_two : eulerCubeRoot < 2 := by
 
 /-- The critical positivity threshold $\tau = \frac{\log u_0}{6} > 0$ for
 $(e^{t(x\partial_x)^3})_{t \ge 0}$ on $\mathbb{R}[X]_{\le 4}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def eulerCubeThreshold : ℝ :=
   Real.log eulerCubeRoot / 6
 
 /-- Definitional unfolding of `eulerCubeThreshold`. -/
 lemma eulerCubeThreshold_def : eulerCubeThreshold = Real.log eulerCubeRoot / 6 :=
-  rfl
+  by rfl
 
 /-- Strict positivity of `eulerCubeThreshold`. -/
 theorem eulerCubeThreshold_pos : 0 < eulerCubeThreshold := by
@@ -827,6 +836,7 @@ theorem eulerCubeSemigroup_eventuallyPositive :
 
 /-- The diagonal semigroup $T_t = e^{t(x\partial_x)^3}$ on all of $\mathbb{R}[X]$, sending
 $\sum_k a_k X^k \mapsto \sum_k a_k e^{k^3 t} X^k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def eulerCubePolySemigroup (t : ℝ) : ℝ[X] →ₗ[ℝ] ℝ[X] where
   toFun p := ∑ k ∈ Finset.range (p.natDegree + 1),
     monomial k (p.coeff k * Real.exp ((k : ℝ) ^ 3 * t))
@@ -867,7 +877,7 @@ lemma eulerCubePolySemigroup_def (t : ℝ) (p : ℝ[X]) :
     eulerCubePolySemigroup t p =
       ∑ k ∈ Finset.range (p.natDegree + 1),
         monomial k (p.coeff k * Real.exp ((k : ℝ) ^ 3 * t)) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem eulerCubePolySemigroup_eval (t : ℝ) (p : ℝ[X]) (x : ℝ) :

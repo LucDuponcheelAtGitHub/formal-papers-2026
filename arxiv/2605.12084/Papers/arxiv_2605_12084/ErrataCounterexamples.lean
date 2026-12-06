@@ -25,9 +25,9 @@ import TauCeti.Probability.Concentration.Poincare.Gaussian.Basic
 /-!
 # Genuine-Carrier Counterexamples for Unamended Statement Discrepancies
 Non-degenerate counterexamples under standard Lean axioms (`README.md#formalization-notes`)
-for `arXiv:2605.12084v1`: `\label{prop:naive-not-quasiopt}` (`k = Finset.univ`) and
-`\label{thm:subspace-appro-bnd}` without conditional Poincaré (`shearMap`, `shearDensity`,
-`oddStep`, `cutoffStep`, `counterexampleFunc`).
+for `arXiv:2605.12084v1`: Proposition 2 (Appendix E, `k = Finset.univ`) and Theorem 2
+(Appendix F) without conditional Poincaré (`shearMap`, `shearDensity`, `oddStep`, `cutoffStep`,
+`counterexampleFunc`).
 -/
 
 public section
@@ -66,7 +66,7 @@ theorem HiddenParamMDP.agnostic_univ_quasi_optimal_trajFIM {d_s d_a m : ℕ}
     1 * (M.trajFIM t π_star φ).trace ≤ (M.trajFIM t π_hat φ).trace :=
   (agnostic_univ_quasi_optimal polSet (fun π ↦ M.trajFIM t π φ) h_hat h_star).1
 
-/-- Disproof of unamended `\label{prop:naive-not-quasiopt}` at $m = 2$,
+/-- Disproof of unamended Proposition 2 (Appendix E) at $m = 2$,
 $\mathbf{k} = \mathrm{Finset.univ}$: $\rho = 1$ holds universally (including `trajFIM`), no
 two-policy PSD/positive-trace instance has ratio $< \rho \in (0, 1)$, and a `HiddenParamMDP 2 1 2`
 witnesses distinct FIM traces. -/
@@ -698,7 +698,7 @@ private lemma first_eigenvalue_and_mse_ge :
 
 /-! ### Main Counterexample Theorem for Unamended Subspace Approximation Bound -/
 
-/-- Disproof of unamended `\label{thm:subspace-appro-bnd}` on $m = 2, n = 1$ without conditional
+/-- Disproof of unamended Theorem 2 (Appendix F) on $m = 2, n = 1$ without conditional
 Poincaré: `shearDensity` violates $\mathrm{MSE} \le \delta_\rho \sum_{i>n}\lambda_i$. -/
 theorem counterexample_subspace_approx_bound_without_cond_poincare :
     ∃ (ρ : ParamSpace 2 → ℝ) (δ_ρ : ℝ) (hprob : IsProbabilityMeasure (densityMeasure ρ))

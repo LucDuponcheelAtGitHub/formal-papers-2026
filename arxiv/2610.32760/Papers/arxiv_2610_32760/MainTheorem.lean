@@ -18,13 +18,13 @@ public import Mathlib.MeasureTheory.Function.UniformIntegrable
 import Mathlib.Analysis.PSeries
 
 /-!
-# Finite-Blocklength Polarization Bound (`Theorem \ref{thm:main}`) and Almost-Sure Convergence
+# Finite-Blocklength Polarization Bound (`Theorem 1`) and Almost-Sure Convergence
 
-This module proves the main theorem (`Theorem \ref{thm:main}`) and `Remark 4` of Sriramu,
+This module proves the main theorem (`Theorem 1`) and `Remark 4` of Sriramu,
 Gavalakis, Kontoyiannis, and Wagner (`arXiv:2610.32760v1`) unconditionally under standard Lean
 axioms:
 
-1. **Finite-$n$ polarization rate (`Theorem \ref{thm:main}`)**: For a standard Borel source
+1. **Finite-$n$ polarization rate (`Theorem 1`)**: For a standard Borel source
    alphabet `X`, a connected compact metrizable abelian group `Y` (modeled by a compact,
    Hausdorff, second-countable, connected topological additive group), a joint probability
    distribution `P` on `X × Y` with `-∞ < h(Y | X) ≤ 0`, any `n > 1`, and any
@@ -45,7 +45,7 @@ axioms:
   martingale increments `∑_{i=0}^K E[(J_{i+1} - J_i)^2] ≤ E[J_{K+1}^2]`.
 - `Papers.arxiv_2610_32760.polar_rate_bound`: channel-level polarization bound
   `Pr(I_n ≥ ε) ≤ 4 I(W)^{1/6} / (n ε^{10})^{1/12}`.
-- `Papers.arxiv_2610_32760.thm_main`: **`Theorem \ref{thm:main}`** for `N = 2^n` i.i.d.
+- `Papers.arxiv_2610_32760.thm_main`: **`Theorem 1`** for `N = 2^n` i.i.d.
   pairs `(X^N, Y^N) ~ P^{\otimes N}`.
 - `Papers.arxiv_2610_32760.ae_tendsto_negEntropyWalk_zero`,
   `Papers.arxiv_2610_32760.not_tendsto_eLpNorm_negEntropyWalk`,
@@ -54,9 +54,9 @@ axioms:
 ## Source correspondence
 
 Corresponds to `template_ITW_2027.tex`, Sections III–IV:
-- `Theorem \ref{thm:main}` (`\eqref{eq:main}`): `Papers.arxiv_2610_32760.thm_main`,
+- `Theorem 1` (Equation (8)): `Papers.arxiv_2610_32760.thm_main`,
   `Papers.arxiv_2610_32760.polar_rate_bound`.
-- Equations `\eqref{eq:Mdef}`–`\eqref{eq:LowerExitBound}`: stopping-time bounds in Section
+- Equations (28)–(44): stopping-time bounds in Section
   `StoppingTimes` and `MainRateBound`.
 - `Remark 4`: `Papers.arxiv_2610_32760.ae_tendsto_negEntropyWalk_zero`,
   `Papers.arxiv_2610_32760.not_tendsto_eLpNorm_negEntropyWalk`,
@@ -81,6 +81,7 @@ variable {Y : Type v} [AddCommGroup Y] [TopologicalSpace Y] [IsTopologicalAddGro
 
 /-- Discrete-time hitting time of `Q` along `negEntropyWalk W`, capped at horizon `N : ℕ`:
 returns the least `k < N` with `Q (negEntropyWalk W k ω)` if one exists, and `N` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def hitTime (Q : ℝ → Prop) [DecidablePred Q] (W : Channel.{u, v} Y) [Nonempty Y] :
     (N : ℕ) → (ℕ → Bool) → ℕ
   | 0, _ => 0
@@ -89,35 +90,43 @@ noncomputable def hitTime (Q : ℝ → Prop) [DecidablePred Q] (W : Channel.{u, 
       if t < N then t else if Q (negEntropyWalk W N ω) then N else N + 1
 
 /-- Stopped negentropy process `I_{τ_N ∧ N}` evaluated at `hitTime Q W N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stoppedWalk (Q : ℝ → Prop) [DecidablePred Q] (W : Channel.{u, v} Y) [Nonempty Y]
     (N : ℕ) (ω : ℕ → Bool) : ℝ :=
   negEntropyWalk W (hitTime Q W N ω) ω
 
 /-- Active event `{ω | hitTime Q W N ω = N ∧ ¬ Q (negEntropyWalk W N ω)}` on which the stopped
 walk advances from step `N` to step `N + 1`. -/
+@[nolint defsWithUnderscore]
 def activeSet (Q : ℝ → Prop) [DecidablePred Q] (W : Channel.{u, v} Y) [Nonempty Y] (N : ℕ) :
     Set (ℕ → Bool) :=
   {ω | hitTime Q W N ω = N ∧ ¬ Q (negEntropyWalk W N ω)}
 
 theorem hitTime_le (Q : ℝ → Prop) [DecidablePred Q] (W : Channel.{u, v} Y) [Nonempty Y] :
-    ∀ (N : ℕ) (ω : ℕ → Bool), hitTime Q W N ω ≤ N
-  | 0, _ => le_rfl
-  | N + 1, ω => by
+    ∀ (N : ℕ) (ω : ℕ → Bool), hitTime Q W N ω ≤ N := by
+  intro N
+  induction N with
+  | zero => intro ω; show hitTime Q W 0 ω ≤ 0; exact le_rfl
+  | succ N ih =>
+      intro ω
       dsimp only [hitTime]
       split_ifs
-      · exact Nat.le_succ_of_le (hitTime_le Q W N ω)
+      · exact Nat.le_succ_of_le (ih ω)
       · exact Nat.le_succ N
       · exact le_rfl
 
 theorem hitTime_lt_iff (Q : ℝ → Prop) [DecidablePred Q] (W : Channel.{u, v} Y) [Nonempty Y] :
-    ∀ (N : ℕ) (ω : ℕ → Bool), hitTime Q W N ω < N ↔ ∃ j < N, Q (negEntropyWalk W j ω)
-  | 0, _ => by simp [hitTime]
-  | N + 1, ω => by
+    ∀ (N : ℕ) (ω : ℕ → Bool), hitTime Q W N ω < N ↔ ∃ j < N, Q (negEntropyWalk W j ω) := by
+  intro N
+  induction N with
+  | zero => intro _; simp [hitTime]
+  | succ N ih =>
+      intro ω
       dsimp only [hitTime]
       split_ifs with hlt hQ
       · constructor
         · intro _
-          rcases (hitTime_lt_iff Q W N ω).mp hlt with ⟨j, hjN, hjQ⟩
+          rcases (ih ω).mp hlt with ⟨j, hjN, hjQ⟩
           exact ⟨j, Nat.lt_succ_of_lt hjN, hjQ⟩
         · intro _
           exact Nat.lt_succ_of_lt hlt
@@ -131,7 +140,7 @@ theorem hitTime_lt_iff (Q : ℝ → Prop) [DecidablePred Q] (W : Channel.{u, v} 
           exact absurd h (lt_irrefl _)
         · rintro ⟨j, hj, hjQ⟩
           rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hjN | rfl
-          · exact absurd ((hitTime_lt_iff Q W N ω).mpr ⟨j, hjN, hjQ⟩) hlt
+          · exact absurd ((ih ω).mpr ⟨j, hjN, hjQ⟩) hlt
           · exact absurd hjQ hQ
 
 theorem hitTime_eq_self_iff (Q : ℝ → Prop) [DecidablePred Q] (W : Channel.{u, v} Y) [Nonempty Y]
@@ -149,12 +158,15 @@ theorem hitTime_eq_self_iff (Q : ℝ → Prop) [DecidablePred Q] (W : Channel.{u
     exact hall j hj hQ
 
 theorem Q_of_hitTime_lt (Q : ℝ → Prop) [DecidablePred Q] (W : Channel.{u, v} Y) [Nonempty Y] :
-    ∀ (N : ℕ) (ω : ℕ → Bool), hitTime Q W N ω < N → Q (negEntropyWalk W (hitTime Q W N ω) ω)
-  | 0, _, h => absurd h (Nat.not_lt_zero _)
-  | N + 1, ω, h => by
+    ∀ (N : ℕ) (ω : ℕ → Bool), hitTime Q W N ω < N → Q (negEntropyWalk W (hitTime Q W N ω) ω) := by
+  intro N
+  induction N with
+  | zero => intro ω h; exact absurd (show hitTime Q W 0 ω < 0 from h) (Nat.not_lt_zero _)
+  | succ N ih =>
+      intro ω h
       dsimp only [hitTime] at h ⊢
       split_ifs at h ⊢ with hlt hQ
-      · exact Q_of_hitTime_lt Q W N ω hlt
+      · exact ih ω hlt
       · exact hQ
       · exact absurd h (lt_irrefl (N + 1))
 
@@ -332,8 +344,9 @@ theorem integrable_stoppedWalk (Q : ℝ → Prop) [DecidablePred Q] (W : Channel
 
 theorem stoppedWalk_nonneg (Q : ℝ → Prop) [DecidablePred Q] (W : Channel.{u, v} Y) [Nonempty Y]
     (N : ℕ) (ω : ℕ → Bool) :
-    0 ≤ stoppedWalk Q W N ω :=
-  Channel.negEntropy_nonneg _
+    0 ≤ stoppedWalk Q W N ω := by
+  rw [stoppedWalk]
+  exact Channel.negEntropy_nonneg (W.treeChannel _)
 
 theorem stoppedWalk_succ_sub (Q : ℝ → Prop) [DecidablePred Q] (W : Channel.{u, v} Y) [Nonempty Y]
     (N : ℕ) (ω : ℕ → Bool) :
@@ -1042,7 +1055,7 @@ theorem polar_rate_bound [ConnectedSpace Y]
       simpa [Measure.real] using h
     linarith only [hlhs_le, hrhs_ge]
 
-/-- **Theorem 1 (`\ref{thm:main}`, Equation `\eqref{eq:main}`)**:
+/-- **Theorem 1 (Equation (8))**:
 Let `X` be a standard Borel space and `Y` a connected, compact, metrizable abelian topological
 group. Let `P` be a joint probability distribution on `X × Y` with `-∞ < h(Y | X) ≤ 0`. For all
 `n > 1` and `0 < ε < min (-h(Y | X)) (1 / 8)`,

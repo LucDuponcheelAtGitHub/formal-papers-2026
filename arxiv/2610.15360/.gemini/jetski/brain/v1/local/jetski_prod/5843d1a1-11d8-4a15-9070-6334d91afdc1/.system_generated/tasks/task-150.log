@@ -1,0 +1,8 @@
+Build completed successfully (7690 jobs).
+duplicate-declarations: checked 4 local modules and 6256 dependency modules; no duplicate declarations.
+axioms: audited 160 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","Monoid.CoprodI.ivanovOlshanskii_centralizer_strictlyBurnsideProduct"]
+[«arxiv-2610-15360»/Papers_arxiv_2610_15360:default] Axiom audit: 3305 declarations checked; axioms used: [Quot.sound, Classical.choice, propext, _private.PaperLib.GroupTheory.StrictlyBurnside.CentralizerPillar.0.Monoid.CoprodI.ivanovOlshanskii_centralizer_strictlyBurnsideProduct.megatheoremAx]
+-- Linting passed for «arxiv-2610-15360»/Papers_arxiv_2610_15360:default.
+OK   /work/paper/formalization.yaml
+eligible for public

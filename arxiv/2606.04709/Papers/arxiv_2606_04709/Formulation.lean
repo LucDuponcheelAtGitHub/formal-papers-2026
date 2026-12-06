@@ -41,13 +41,13 @@ the Product-of-Logistics and Comparison with Weighted-Sum Formulations* (`arXiv:
 
 From `journal_paper.tex` (`arXiv:2606.04709`):
 
-- `\label{subsec:product_baseline}`, `\label{eq:product_of_logistics_intro}`:
+- Section 2.2, Remark 2, Eq. (8) (`journal_paper.tex:518–607`):
   `RegExpr.eval_disj_eq_not_conj_not`, `RegExpr.eval_mem_Icc`, `RegExpr.eval_mem_Ioo`,
   `RegExpr.tendsto_eval_atTop_of_matchesBoolState`, `deMorganOr_mem_Icc`, `deMorganOr_mem_Ioo`,
   `RegulatoryNetwork.prodReg_eq_prod_sigmoid_sign`,
   `RegulatoryNetwork.prodReg_eq_prod_sigmoid_scaledInput`,
   `RegulatoryNetwork.prodReg_at_criticalPoint`, `RegulatoryNetwork.prodReg_eq_indexed_prod`.
-- `\label{prop:embedding}`, `\label{rem:magnitude_rescaling}`:
+- Proposition 1, Eq. (11), Remark 3 (`journal_paper.tex:674–715`):
   `RegulatoryNetwork.weighted_displacement_split_pos`,
   `RegulatoryNetwork.weighted_displacement_split_neg`,
   `RegulatoryNetwork.lam_mul_weightedSum_eq_sum_regulators_abs`,
@@ -58,7 +58,7 @@ From `journal_paper.tex` (`arXiv:2606.04709`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped BigOperators Topology

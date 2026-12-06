@@ -11,7 +11,6 @@ module
 -/
 
 public import Papers.arxiv_2603_21788.ExplanationTree
-public import Papers.arxiv_2603_21788.Provenance
 
 /-! # Railway Domain Model, Syntactic Interest, and Interlocking Verification
 
@@ -182,9 +181,9 @@ def partofBody : Formula railSig RailVar :=
     (.or (.and (railEqConst .r .rt2133) (.or (railEqConst .u .pt21) (railEqConst .u .track2)))
       (.or (.and (railEqConst .r .rt2231) (.or (railEqConst .u .pt22) (railEqConst .u .track1)))
         (.or (.and (railEqConst .r .rt2233) (.or (railEqConst .u .pt22) (railEqConst .u .track2)))
-          (.or (.and (railEqConst .r .rt32) (.or (railEqConst .u .pt21) (railEqConst .u .track1)))
+          (.or (.and (railEqConst .r .rt32) (.or (railEqConst .u .pt21) (railEqConst .u .north)))
             (.and (railEqConst .r .rt34)
-              (.or (railEqConst .u .pt21) (railEqConst .u .track2)))))))
+              (.or (railEqConst .u .pt21) (railEqConst .u .north)))))))
 
 /-- Layout body for `before(u, r)` (`main.tex:280`). -/
 @[expose]
@@ -641,8 +640,14 @@ theorem railAtomIntr_eq_syntacticInterest (a : GroundAtom railSig) :
 
 /-- An interpretation satisfies a definition system `ds` if every defined predicate satisfies
 its quantified biconditional `d.toFormula`. -/
+@[expose]
 def SatDefSystem (I : Interpretation railSig) (ds : DefSystem railSig RailVar) : Prop :=
   ∀ p d, ds.lookup p = some d → Sat I railEnv d.toFormula
+
+/-- Characterization of `SatDefSystem`. -/
+theorem satDefSystem_iff (I : Interpretation railSig) (ds : DefSystem railSig RailVar) :
+    SatDefSystem I ds ↔ ∀ p d, ds.lookup p = some d → Sat I railEnv d.toFormula :=
+  by rfl
 
 private theorem finRange_eq_one {n : ℕ} (h : n = 1) :
     List.finRange n = [⟨0, by omega⟩] := by
@@ -728,8 +733,8 @@ private theorem intact_layout_vals {I : Interpretation railSig}
          (r = .rt2133 ∧ (u = .pt21 ∨ u = .track2)) ∨
          (r = .rt2231 ∧ (u = .pt22 ∨ u = .track1)) ∨
          (r = .rt2233 ∧ (u = .pt22 ∨ u = .track2)) ∨
-         (r = .rt32 ∧ (u = .pt21 ∨ u = .track1)) ∨
-         (r = .rt34 ∧ (u = .pt21 ∨ u = .track2)))) ∧
+         (r = .rt32 ∧ (u = .pt21 ∨ u = .north)) ∨
+         (r = .rt34 ∧ (u = .pt21 ∨ u = .north)))) ∧
     (∀ u ∈ railSig.sortDom .unit, ∀ r ∈ railSig.sortDom .route,
       I (rAtom2 .before u r) = decide
         ((u = .north ∧ (r = .rt2131 ∨ r = .rt2133)) ∨
@@ -1104,8 +1109,8 @@ def railFaultyInterp : Interpretation railSig
       (r = .rt2133 ∧ (u = .pt21 ∨ u = .track2)) ∨
       (r = .rt2231 ∧ (u = .pt22 ∨ u = .track1)) ∨
       (r = .rt2233 ∧ (u = .pt22 ∨ u = .track2)) ∨
-      (r = .rt32 ∧ (u = .pt21 ∨ u = .track1)) ∨
-      (r = .rt34 ∧ (u = .pt21 ∨ u = .track2)))
+      (r = .rt32 ∧ (u = .pt21 ∨ u = .north)) ∨
+      (r = .rt34 ∧ (u = .pt21 ∨ u = .north)))
   | ⟨.before, args⟩ =>
     let u := args 0; let r := args 1
     decide ((u = .north ∧ (r = .rt2131 ∨ r = .rt2133)) ∨
@@ -1118,12 +1123,12 @@ def railFaultyInterp : Interpretation railSig
   | ⟨.conflict, args⟩ =>
     let r₁ := args 0; let r₂ := args 1
     decide (r₁ ≠ r₂ ∧
-      ((r₁ = .rt2131 ∨ r₁ = .rt32) ∧
-          (r₂ = .rt2131 ∨ r₂ = .rt2133 ∨ r₂ = .rt2231 ∨ r₂ = .rt32 ∨ r₂ = .rt34) ∨
-       (r₁ = .rt2133 ∨ r₁ = .rt34) ∧
-          (r₂ = .rt2131 ∨ r₂ = .rt2133 ∨ r₂ = .rt2233 ∨ r₂ = .rt32 ∨ r₂ = .rt34) ∨
-       r₁ = .rt2231 ∧ (r₂ = .rt2131 ∨ r₂ = .rt2231 ∨ r₂ = .rt2233 ∨ r₂ = .rt32) ∨
-       r₁ = .rt2233 ∧ (r₂ = .rt2133 ∨ r₂ = .rt2231 ∨ r₂ = .rt2233 ∨ r₂ = .rt34)))
+      (r₁ = .rt2131 ∧ (r₂ = .rt2133 ∨ r₂ = .rt2231 ∨ r₂ = .rt32 ∨ r₂ = .rt34) ∨
+       r₁ = .rt2133 ∧ (r₂ = .rt2131 ∨ r₂ = .rt2233 ∨ r₂ = .rt32 ∨ r₂ = .rt34) ∨
+       r₁ = .rt2231 ∧ (r₂ = .rt2131 ∨ r₂ = .rt2233) ∨
+       r₁ = .rt2233 ∧ (r₂ = .rt2133 ∨ r₂ = .rt2231) ∨
+       (r₁ = .rt32 ∨ r₁ = .rt34) ∧
+          (r₂ = .rt2131 ∨ r₂ = .rt2133 ∨ r₂ = .rt32 ∨ r₂ = .rt34)))
   | ⟨.first, args⟩ =>
     let u := args 0; let r := args 1
     decide ((r = .rt2131 ∧ u = .pt21) ∨ (r = .rt2133 ∧ u = .pt21) ∨
@@ -1142,7 +1147,8 @@ def railFaultyInterp : Interpretation railSig
       args 0 = .rt32 ∨ args 0 = .rt34)
   | ⟨.pointsok, args⟩ => decide (args 0 = .rt2131 ∨ args 0 = .rt32)
   | ⟨.safe, _⟩ => false
-  | ⟨.unoccupied, args⟩ => decide (args 0 = .rt2133 ∨ args 0 = .rt2233 ∨ args 0 = .rt34)
+  | ⟨.unoccupied, args⟩ => decide (args 0 = .rt2133 ∨ args 0 = .rt2233 ∨
+      args 0 = .rt32 ∨ args 0 = .rt34)
   | ⟨.green21, _⟩ => true
   | ⟨.red21, _⟩ => false
   | ⟨.green22, _⟩ => false

@@ -60,7 +60,7 @@ series in Lean with standard axioms, building on `OrdersAndRegularity.lean`.
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory ProbabilityTheory Set
 open scoped ContDiff ENNReal NNReal Topology

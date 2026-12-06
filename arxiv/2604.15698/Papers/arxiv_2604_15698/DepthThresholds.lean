@@ -41,7 +41,7 @@ necessary inference-depth thresholds `minAchDepth` and `minNecDepth`, together w
 
 ## Source correspondence
 
-- `\label{cor:semantic-nyquist}`.
+- Corollary 7.1 (Eqs. (7.7)–(7.8), `main.tex:1857-1946`).
 -/
 
 public section
@@ -79,7 +79,7 @@ def depthRate (F : FiniteStepClosure S) (S_O : Finset S) (P_O : PMF S) (Δ : ℕ
 theorem depthRate_def (F : FiniteStepClosure S) (S_O : Finset S) (P_O : PMF S) (Δ : ℕ) :
     depthRate F S_O P_O Δ =
       deltaSourceMass P_O F Δ S_O * pmfEntropyBase 2 (deltaCondPMF P_O F Δ S_O) := by
-  unfold depthRate; rfl
+  cases F; unfold depthRate; rfl
 
 theorem depthRate_antitone (F : FiniteStepClosure S) (S_O : Finset S) (P_O : PMF S) :
     Antitone (depthRate F S_O P_O) := deltaSourceMass_mul_entropy_antitone F S_O P_O
@@ -110,7 +110,7 @@ theorem minAchDepth_def (F : FiniteStepClosure S) (S_O : Finset S) (P_O : PMF S)
     (W : DiscreteChannel X Y) (κ : ℝ) :
     minAchDepth F S_O P_O W κ =
       sInf ((fun Δ : ℕ ↦ (Δ : ℕ∞)) '' {Δ : ℕ | depthRate F S_O P_O Δ < κ * infoCapacity W}) := by
-  unfold minAchDepth; rfl
+  cases F; unfold minAchDepth; rfl
 
 /-- Minimum necessary inference-depth threshold `δ_{\mathrm{nec}}^* := \min \{Δ ≥ 0 : P_Δ H(π_Δ) ≤
 κ C(W)\} ∈ ℕ∞`. -/
@@ -122,7 +122,7 @@ theorem minNecDepth_def (F : FiniteStepClosure S) (S_O : Finset S) (P_O : PMF S)
     (W : DiscreteChannel X Y) (κ : ℝ) :
     minNecDepth F S_O P_O W κ =
       sInf ((fun Δ : ℕ ↦ (Δ : ℕ∞)) '' {Δ : ℕ | depthRate F S_O P_O Δ ≤ κ * infoCapacity W}) := by
-  unfold minNecDepth; rfl
+  cases F; unfold minNecDepth; rfl
 
 /-- Every finite depth `Δ ≥ minAchDepth` satisfies `depthRate F S_O P_O Δ < κ * infoCapacity W`
 (and vice versa). -/
@@ -180,7 +180,7 @@ theorem minNecDepth_le_of_isDistortionAchievable_delta_zero [Nonempty X] {F : Fi
 /-- **Corollary 7.1(iii)**: `minNecDepth ≤ minAchDepth`. -/
 theorem minNecDepth_le_minAchDepth (F : FiniteStepClosure S) (S_O : Finset S) (P_O : PMF S)
     (W : DiscreteChannel X Y) (κ : ℝ) : minNecDepth F S_O P_O W κ ≤ minAchDepth F S_O P_O W κ := by
-  rw [minNecDepth_def, minAchDepth_def]
+  rw [minNecDepth_def (F := F), minAchDepth_def (F := F)]
   exact sInf_le_sInf (Set.image_mono fun _ h ↦ le_of_lt (Set.mem_ofPred_eq.mp h))
 
 /-- **Corollary 7.1(iv)**: when no depth budget `Δ` satisfies `depthRate F S_O P_O Δ = κ *

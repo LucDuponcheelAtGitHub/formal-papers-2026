@@ -1,6 +1,6 @@
 # Learning from Uncertainty-dependent Missing Labels for Semi-supervised Classification
 
-Lean 4 formalization of *Learning from Uncertainty-dependent Missing Labels for Semi-supervised Classification* (`arXiv:2608.23960`), by You-Gan Wang, Jinran Wu, and Geoffrey J. McLachlan, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Lean 4 formalization of *Learning from Uncertainty-dependent Missing Labels for Semi-supervised Classification* (`arXiv:2608.23960v1`), by You-Gan Wang, Jinran Wu, and Geoffrey J. McLachlan, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
@@ -49,7 +49,7 @@ Two arithmetic/structural inconsistencies occur in these figures:
    (`symGaussICCMiss_sectionFourExample_le_var_bound`). Consequently, at $\gamma = 0.5$, the non-informative baseline satisfies
    $$\mathcal{I}_{\mathrm{MCAR}}^{(\delta)} = 0.25 - 0.5\,\mathcal{I}_{CC}^{(\mathrm{miss}),(\delta)} \ge 0.125$$
    (`symGaussIMCAR_sectionFourExample_ge_eighth`), rather than $0.04$.
-2. **Comparison of $\mathcal{I}_{\mathrm{MCAR}}^{(\delta)} + \mathcal{I}_{\mathrm{mech}}^{(\delta)}$ with $\mathcal{I}_{\mathrm{obs}}^{(\delta)}$**: By Theorem 3.1 and Remark 1 in Section 4.1 (`AoS_2026-07_.tex:954–1086`),
+2. **Comparison of $\mathcal{I}_{\mathrm{MCAR}}^{(\delta)} + \mathcal{I}_{\mathrm{mech}}^{(\delta)}$ with $\mathcal{I}_{\mathrm{obs}}^{(\delta)}$**: By Theorem 3.1 and Remark 1 in Section 4.1 (`AoS_2026-07_.tex:954–1087`),
    $$\mathcal{I}_{\mathrm{obs}}^{(\delta)} = \mathcal{I}_{CC}^{(\delta)} - \mathcal{I}_{CC}^{(\mathrm{miss},r),(\delta)} + \mathcal{I}_{\mathrm{mech}}^{(\delta)} = \mathcal{I}_{\mathrm{MCAR}}^{(\delta)} + \mathcal{I}_{\mathrm{mech}}^{(\delta)} - \left(\mathcal{I}_{CC}^{(\mathrm{miss},r),(\delta)} - \gamma \mathcal{I}_{CC}^{(\mathrm{miss}),(\delta)}\right)$$
    (`symGaussIObs_def`, `symGaussIMCAR_lt_symGaussIObs_iff`), so $\mathcal{I}_{\mathrm{MCAR}}^{(\delta)} + \mathcal{I}_{\mathrm{mech}}^{(\delta)}$ omits the weighting difference $\mathcal{I}_{CC}^{(\mathrm{miss},r),(\delta)} - \gamma \mathcal{I}_{CC}^{(\mathrm{miss}),(\delta)}$ when missingness depends on posterior entropy.
 

@@ -21,10 +21,10 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 Formalizes Section 2.1 of `arXiv:2605.01695`:
 
-1. The real-analytic Winfree potential $P \colon \mathbb{R}^N \to \mathbb{R}$ (`\eqref{def:P}`)
+1. The real-analytic Winfree potential $P \colon \mathbb{R}^N \to \mathbb{R}$ (Eq. (13))
    and its gradient identity $\nabla_\Theta P(\Theta) = -F(\Theta)$ casting the inertial Winfree
-   system (`\eqref{Winfree_orderparam}`) into the inertial gradient flow
-   $m\ddot{\Theta} + \dot{\Theta} = -\nabla_\Theta P(\Theta)$ (`\eqref{eq:gradflow}`).
+   system (Eq. (6)) into the inertial gradient flow
+   $m\ddot{\Theta} + \dot{\Theta} = -\nabla_\Theta P(\Theta)$ (Eq. (14)).
 2. The real-analytic Łojasiewicz gradient inequality $|P(\Theta) - P(\Theta^*)|^M \le
    C \|\nabla_\Theta P(\Theta)\|_2$ near every critical point $\Theta^*$, proved via real-analytic
    Łojasiewicz comparison (`Complex.exists_lojasiewicz_comparison`) and definable curve selection in
@@ -36,7 +36,7 @@ Formalizes Section 2.1 of `arXiv:2605.01695`:
 
 ## Main declarations
 
-* `Papers.arxiv_2605_01695.winfreePotential`: the potential $P(\Theta)$ in `\eqref{def:P}`.
+* `Papers.arxiv_2605_01695.winfreePotential`: the potential $P(\Theta)$ in Eq. (13).
 * `Papers.arxiv_2605_01695.hasDerivAt_winfreePotential_comp`: chain rule
   $\frac{d}{dt} P(\Theta(t)) = -\sum_i F_i(\Theta(t)) \dot{\theta}_i(t)$.
 * `Papers.arxiv_2605_01695.lojasiewicz_gradient_inequality_winfreePotential`: local real-analytic
@@ -46,8 +46,8 @@ Formalizes Section 2.1 of `arXiv:2605.01695`:
 ## Source correspondence
 
 * `main_v2.tex` (`arXiv:2605.01695`, Section 2.1):
-  - `\eqref{def:P}`: `winfreePotential`.
-  - `\eqref{eq:gradflow}`: `hasDerivAt_winfreePotential_comp`.
+  - Eq. (13): `winfreePotential`.
+  - Eq. (14): `hasDerivAt_winfreePotential_comp`.
   - Proposition 2.1: `inertial_winfree_lojasiewicz_convergence`.
 
 ## Formalization Notes
@@ -55,7 +55,7 @@ Formalizes Section 2.1 of `arXiv:2605.01695`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped NNReal

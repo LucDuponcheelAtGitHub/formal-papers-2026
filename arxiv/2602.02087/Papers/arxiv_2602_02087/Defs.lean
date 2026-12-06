@@ -41,6 +41,7 @@ Mertikopoulos, and Panageas, *Efficient Swap Regret Minimization in Combinatoria
   $1/m$-scaled polytope $\mathcal{P} \subseteq \Delta_d$, and $[0, 1]$-bounded oblivious rewards.
 - `Papers.arxiv_2602_02087.BanditLearner`, `Papers.arxiv_2602_02087.banditStepKernel`,
   `Papers.arxiv_2602_02087.banditTrajectoryPMF`,
+  `Papers.arxiv_2602_02087.causalTrajectoryPMF_toReal_cons`,
   `Papers.arxiv_2602_02087.expect_bandit_cond_step`,
   `Papers.arxiv_2602_02087.banditToFullInfoLearner`: causal bandit learners, sequential
   trajectory distributions built on `ProbabilityTheory.causalTrajectoryPMF`, conditional
@@ -81,6 +82,7 @@ namespace Papers.arxiv_2602_02087
 /-! ### 1. Combinatorial Bandit Action Sets, Polytopes, and Valid Rewards -/
 
 /-- A vector in $\mathbb{R}^d$ is binary if every coordinate is either $0$ or $1$. -/
+@[nolint defsWithUnderscore]
 def IsBinaryVector {d : ℕ} (M : Fin d → ℝ) : Prop :=
   ∀ i : Fin d, M i = 0 ∨ M i = 1
 
@@ -124,6 +126,7 @@ theorem IsBinaryVector.dotProduct_self_eq_sum {d : ℕ} {M : Fin d → ℝ} (hM 
 
 /-- A finite subset $A \subseteq \{0, 1\}^d$ is a combinatorial action set of size parameter
 $m \le d$ if $A$ is nonempty and every action $M \in A$ is binary with $\sum_i M_i \le m$. -/
+@[nolint defsWithUnderscore]
 def IsCombActionSet {d : ℕ} (m : ℕ) (A : Finset (Fin d → ℝ)) : Prop :=
   A.Nonempty ∧ m ≤ d ∧ ∀ M ∈ A, IsBinaryVector M ∧ ∑ i : Fin d, M i ≤ (m : ℝ)
 
@@ -166,6 +169,7 @@ theorem IsCombActionSet.dotProduct_self_le {d m : ℕ} {A : Finset (Fin d → �
 
 /-- A finite subset $A \subseteq \{0, 1\}^d$ is a uniform combinatorial action set of size
 $1 \le m \le d$ if $A$ is nonempty and every action $M \in A$ is binary with $\sum_i M_i = m$. -/
+@[nolint defsWithUnderscore]
 def IsUniformCombActionSet {d : ℕ} (m : ℕ) (A : Finset (Fin d → ℝ)) : Prop :=
   A.Nonempty ∧ 1 ≤ m ∧ m ≤ d ∧ ∀ M ∈ A, IsBinaryVector M ∧ ∑ i : Fin d, M i = (m : ℝ)
 
@@ -219,6 +223,7 @@ theorem IsUniformCombActionSet.toIsCombActionSet {d m : ℕ} {A : Finset (Fin d 
 
 /-- The convex hull $\mathcal{M} = \mathrm{conv}(A) \subseteq \mathbb{R}^d$ of a finite
 combinatorial action set. -/
+@[nolint defsWithUnderscore]
 def actionConvexHull {d : ℕ} (A : Finset (Fin d → ℝ)) : Set (Fin d → ℝ) :=
   convexHull ℝ (A : Set (Fin d → ℝ))
 
@@ -284,6 +289,7 @@ theorem sum_eq_of_mem_actionConvexHull {d m : ℕ} {A : Finset (Fin d → ℝ)}
   exact convexHull_min (fun _ hM ↦ hA.sum_eq hM) hconv hx
 
 /-- The $1/m$-scaled action polytope $\mathcal{P} = \{ m^{-1} x \mid x \in \mathcal{M} \}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def scaledActionPolytope {d : ℕ} (m : ℕ) (A : Finset (Fin d → ℝ)) :
     Set (Fin d → ℝ) :=
   (fun x ↦ (m : ℝ)⁻¹ • x) '' actionConvexHull A
@@ -360,6 +366,7 @@ theorem isProbDist_of_mem_scaledActionPolytope {d m : ℕ} {A : Finset (Fin d �
 
 /-- An oblivious reward sequence $(R_t)_{t < T}$ is valid for action set $A$ if every realized
 action reward $R_t \cdot M$ lies in $[0, 1]$. -/
+@[nolint defsWithUnderscore]
 def IsValidRewardSeq {d T : ℕ} (A : Finset (Fin d → ℝ)) (R : Fin T → Fin d → ℝ) : Prop :=
   ∀ t : Fin T, ∀ M ∈ A, dotProduct (R t) M ∈ Set.Icc (0 : ℝ) 1
 
@@ -394,6 +401,7 @@ theorem IsValidRewardSeq.abs_le_one {d T : ℕ} {A : Finset (Fin d → ℝ)} {R 
 
 /-- The strict prefix $(\omega_0, \dots, \omega_{t-1})$ of a length-$T$ trajectory prior to
 round $t$. -/
+@[nolint defsWithUnderscore]
 def takePrefix {T : ℕ} {α : Type*} (t : Fin T) (ω : Fin T → α) : Fin t → α :=
   fun s ↦ ω ⟨s.1, lt_trans s.2 t.2⟩
 
@@ -421,6 +429,7 @@ theorem takePrefix_succ_cons {T : ℕ} {α : Type*} (t : Fin T) (a₀ : α) (ω 
 
 /-- A causal bandit learner over horizon $T$ on action set $A$: at each round $t$, it maps the
 observed past actions and scalar bandit rewards prior to $t$ to a distribution `PMF A`. -/
+@[nolint defsWithUnderscore]
 abbrev BanditLearner {d : ℕ} (A : Finset (Fin d → ℝ)) (T : ℕ) :=
   (t : Fin T) → (Fin t → A) → (Fin t → ℝ) → PMF A
 
@@ -543,6 +552,7 @@ theorem sum_causalTrajectoryPMF_mul_prefix_mul_step {T : ℕ} {α : Type*} [Fint
 
 /-- The one-step action transition kernel induced by a causal bandit learner `alg` under an
 oblivious reward sequence `R`. -/
+@[nolint defsWithUnderscore]
 noncomputable def banditStepKernel {d T : ℕ} {A : Finset (Fin d → ℝ)}
     (alg : BanditLearner A T) (R : Fin T → Fin d → ℝ) (t : Fin T) (hist : Fin t → A) : PMF A :=
   alg t hist (fun s : Fin t ↦ dotProduct (R ⟨s.1, lt_trans s.2 t.2⟩) (hist s).1)
@@ -561,6 +571,7 @@ theorem banditStepKernel_apply {d T : ℕ} {A : Finset (Fin d → ℝ)}
 
 /-- The trajectory probability mass function over action sequences `Fin T → A` induced by a
 causal bandit learner `alg` interacting with oblivious rewards `R`. -/
+@[nolint defsWithUnderscore]
 noncomputable def banditTrajectoryPMF {d T : ℕ} {A : Finset (Fin d → ℝ)}
     (alg : BanditLearner A T) (R : Fin T → Fin d → ℝ) : PMF (Fin T → A) :=
   ProbabilityTheory.causalTrajectoryPMF (banditStepKernel alg R)
@@ -601,6 +612,7 @@ theorem expect_bandit_cond_prefix_mul_step {d T : ℕ} {A : Finset (Fin d → �
 
 /-- Embeds a causal bandit learner `alg` into a causal full-information learner that evaluates
 only the realized bandit scalar payoffs $R_s \cdot M_s$. -/
+@[nolint defsWithUnderscore]
 def banditToFullInfoLearner {d T : ℕ} {A : Finset (Fin d → ℝ)} (alg : BanditLearner A T) :
     (t : Fin T) → (Fin t → A) → (Fin t → Fin d → ℝ) → PMF A :=
   fun t histA histR ↦ alg t histA (fun s ↦ dotProduct (histR s) (histA s).1)
@@ -622,6 +634,7 @@ theorem fullInfoTrajectoryPMF_banditToFullInfoLearner {d T : ℕ} {A : Finset (F
 
 /-- Expected external regret of a combinatorial bandit learner against the best fixed action in
 hindsight over horizon $T$. -/
+@[nolint defsWithUnderscore]
 noncomputable def combExternalRegret {d T : ℕ} {A : Finset (Fin d → ℝ)} (hA : A.Nonempty)
     (alg : BanditLearner A T) (R : Fin T → Fin d → ℝ) : ℝ :=
   A.sup' hA (fun Mstar ↦ ∑ t : Fin T, dotProduct (R t) Mstar) -
@@ -636,6 +649,7 @@ theorem combExternalRegret_def {d T : ℕ} {A : Finset (Fin d → ℝ)} (hA : A.
 
 /-- Expected swap regret of a combinatorial bandit learner with respect to a specific swap map
 $\varphi : A \to A$. -/
+@[nolint defsWithUnderscore]
 noncomputable def combSwapRegretFor {d T : ℕ} {A : Finset (Fin d → ℝ)}
     (alg : BanditLearner A T) (R : Fin T → Fin d → ℝ) (φ : A → A) : ℝ :=
   ∑ ω : Fin T → A, (banditTrajectoryPMF alg R ω).toReal *
@@ -649,6 +663,7 @@ theorem combSwapRegretFor_def {d T : ℕ} {A : Finset (Fin d → ℝ)}
 
 /-- Worst-case expected swap regret of a combinatorial bandit learner over all swap functions
 $\varphi : A \to A$. -/
+@[nolint defsWithUnderscore]
 noncomputable def combSwapRegret {d T : ℕ} {A : Finset (Fin d → ℝ)} (hA : A.Nonempty)
     (alg : BanditLearner A T) (R : Fin T → Fin d → ℝ) : ℝ := by
   classical
@@ -796,6 +811,7 @@ private theorem isProbDist_mix {α : Type*} [Fintype α] {γ : ℝ} (hγ0 : 0 �
 
 /-- Convex exploration mixture $(1 - \gamma) p + \gamma \mu$ of two probability mass functions on a
 finite type for $\gamma \in [0, 1]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mixPMF {α : Type*} [Fintype α] {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
     (p μ : PMF α) : PMF α :=
   (isProbDist_mix hγ0 hγ1 p μ).toPMF
@@ -816,6 +832,7 @@ theorem mul_le_toReal_mixPMF_apply {α : Type*} [Fintype α] {γ : ℝ} (hγ0 : 
   linarith
 
 /-- Rank-one outer-product matrix $M M^\top$ of a vector $M \in \mathbb{R}^d$. -/
+@[nolint defsWithUnderscore]
 def outerProdMatrix {d : ℕ} (M : Fin d → ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ M i * M j
 
@@ -860,6 +877,7 @@ theorem posSemidef_outerProdMatrix {d : ℕ} (M : Fin d → ℝ) :
   simpa [dotProduct_outerProdMatrix_mulVec] using sq_nonneg (dotProduct M x)
 
 /-- Action co-occurrence matrix $\Sigma(p) = \sum_{M \in A} p(M) M M^\top$. -/
+@[nolint defsWithUnderscore]
 noncomputable def coOccurrenceMatrix {d : ℕ} {A : Finset (Fin d → ℝ)} (p : PMF A) :
     Matrix (Fin d) (Fin d) ℝ :=
   ∑ M : A, (p M).toReal • outerProdMatrix M.1
@@ -937,6 +955,7 @@ theorem posSemidef_coOccurrenceMatrix_sub_smul {d : ℕ} {A : Finset (Fin d → 
 
 /-- Pseudo-inverse reward vector estimator $\widetilde{R} = r \Sigma(p)^+ M$ for observed scalar
 bandit reward $r \in \mathbb{R}$ and sampled action $M \in \mathbb{R}^d$. -/
+@[nolint defsWithUnderscore]
 noncomputable def rewardEstimate {d : ℕ} {A : Finset (Fin d → ℝ)}
     (p : PMF A) (r : ℝ) (M : Fin d → ℝ) : Fin d → ℝ :=
   r • ((coOccurrenceMatrix p).covariancePseudoInverse *ᵥ M)

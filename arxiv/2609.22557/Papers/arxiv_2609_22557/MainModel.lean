@@ -43,9 +43,9 @@ import TauCeti.FieldTheory.RatFunc.Transcendental
 /-!
 # Main Projective Model, Normalization, and Affine Smoothness (Section 3.2)
 
-This module formalizes the projective model construction of Section 3.2 (`\label{subsec:model}`,
-Theorem 3.3(a)–(b)) of Hilario, Salomão, and Martins (arXiv:2609.22557v3): the affine coordinates
-`(u, w, t)`, algebraic relations (I) and (II), Stöhr's embedding tuple and projection matrix `M`
+This module formalizes the projective model construction of Section 3.2 (Theorem 3.3(a)–(b))
+of Hilario, Salomão, and Martins (arXiv:2609.22557v3): the affine coordinates `(u, w, t)`,
+algebraic relations (I) and (II), Stöhr's embedding tuple and projection matrix `M`
 for `g ≥ 2` (and why `g = 1` needs `|6 P_∞|` rather than `|4 P_∞|`), the projective morphism
 `Φ : C̃ ⟶ ℙ³` and its image curve `C`, exact valuations at `P_∞`, normalization and branch-fiber
 bridge lemmas, and smoothness away from `{Q, Q⁻, Q_∞}`.
@@ -266,7 +266,7 @@ theorem mainTuple_one_ne_zero (hfin : Module.finrank k k₂ = 2) {α : k₂}
   rw [mainTuple_one]
   exact mul_ne_zero coordX_ne_zero (polyToF_ne_zero (irreducible_minpoly_quad hfin α).ne_zero)
 
-/-- **Relation (II)** (`\label{eq:II}`, `g ≥ 2`):
+/-- **Relation (II)** (`g ≥ 2`):
 `u^{2g - 2} t² + 2 ℓ₀ u^{2g - 2} t + 2 ℓ₁ w u^{2g - 3} t = H(w, u)`. -/
 theorem relation_II (hfin : Module.finrank k k₂ = 2) {α : k₂}
     (hα : α ∉ Set.range (algebraMap k k₂)) {g : ℕ} (hg : 2 ≤ g) {f : k[X]}
@@ -300,7 +300,7 @@ theorem relation_II (hfin : Module.finrank k k₂ = 2) {α : k₂}
     _ = u ^ (2 * g - 1) * polyToF k F (quotientPoly hfin hα f β) := by
         rw [functional_equation hfin hα hβ hy, ← mul_assoc, hpow2]
 
-/-- **Relation (II)** (`\label{eq:II}`, `g = 1`):
+/-- **Relation (II)** (`g = 1`):
 `u t² + 2 ℓ₀ u t + 2 ℓ₁ w t = h₁ u w + h₀ u²`. -/
 theorem relation_II_genus_one (hfin : Module.finrank k k₂ = 2) {α : k₂}
     (hα : α ∉ Set.range (algebraMap k k₂)) {f : k[X]} (hdeg : f.natDegree = 3)
@@ -1155,7 +1155,6 @@ theorem mainPointOfPlace_mem_chartOpen3_iff (R : Place k F) :
       exact sub_mem (y_mem_integers_of_ne_placeInfty hodd hgen hy hne)
         (polyToF_mem_integers_of_ne_placeInfty hodd hgen hy hne (interpPoly hfin hα β))
     · exact one_mem R.integers
-
 /-- `P_∞` is the unique place of `F / k` mapping to `Q_∞ = Φ(P_∞)`. -/
 theorem mainPointOfPlace_eq_pointQInfty_iff (R : Place k F) :
     mainPointOfPlace hfin hα hdeg β hgen hy R = pointQInfty hfin hα hdeg β hgen hy ↔
@@ -1163,7 +1162,6 @@ theorem mainPointOfPlace_eq_pointQInfty_iff (R : Place k F) :
   refine ⟨fun h ↦ by_contra fun hne ↦ ?_, fun h ↦ h ▸ rfl⟩
   have h1 := (mainPointOfPlace_mem_chartOpen3_iff hfin hα hdeg β hgen hy R).mpr hne
   rw [h] at h1; exact (mainPointOfPlace_mem_chartOpen3_iff hfin hα hdeg β hgen hy _).mp h1 rfl
-
 omit [IsScalarTower k (RatFunc k) F] in
 theorem u_w_t_mem_chartSubalgebra3 :
     polyToF k F (minpoly k α) ∈ chartSubalgebra (k := k) (mainTuple hfin hα β y) 3 ∧
@@ -1191,7 +1189,6 @@ theorem mem_stalkSubalgebra_of_chartSubalgebra {i : Fin 4}
       (mainPointOfPlace hfin hα hdeg β hgen hy R : mainCurve hfin hα hdeg β hgen hy) :=
   (mem_stalkSubalgebra_iff_exists_div _ _ _ _ (mainTuple_three_ne_zero hfin hα β y) hsi hmem rfl
     a).mpr ⟨a, ha, 1, one_mem _, one_ne_zero, Place.ord_one R, (div_one a).symm⟩
-
 omit [Finite k] [Algebra k F] [IsScalarTower k (RatFunc k) F] in
 include hdeg hgen hy in
 private theorem isGalois_ratFunc_oddModel (h2 : (2 : k) ≠ 0) : IsGalois (RatFunc k) F := by
@@ -1216,7 +1213,6 @@ private theorem isGalois_ratFunc_oddModel (h2 : (2 : k) ≠ 0) : IsGalois (RatFu
       rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic halg, hgen]; rfl
     exact top_unique (htop ▸ Algebra.adjoin_le (Set.singleton_subset_iff.mpr hy_mem))⟩
   have : Normal (RatFunc k) F := Normal.of_isSplittingField q; exact ⟨⟩
-
 /-- At every affine place `R ≠ P_∞` where `u = φ(x)` does not vanish (`R.ord u = 0`), `Φ` is
 injective on `R` and `mainCurve` is smooth at `Φ(R)` (`δ_{Φ(R)} = 0`). -/
 theorem affine_fiber_unique_and_smooth (h2 : (2 : k) ≠ 0) (hf : Squarefree f) (R : Place k F)
@@ -1495,4 +1491,7 @@ theorem affine_fiber_unique_and_smooth (h2 : (2 : k) ≠ 0) (hf : Squarefree f) 
         Subtype.ext rfl, map_add, map_mul, ← hψ_apply p₁, ← hψ_apply p₂]; rfl
   exact eq_integers_of_uniformizer_and_residue_surj R S hSP hcond hres_surj hunif
 end MainCurveAnalysis
+attribute [nolint defsWithUnderscore] stohrTuple homogenizedQuotient mainTuple projectionMatrixM
+  mainSmooth mainMorphism mainCurve toMainCurve mainCurveι mainCurveFunctionFieldEquiv
+  mainSmoothIsoNormalization mainPointOfPlace placeOfMainCurve pointQ pointQConj pointQInfty
 end Papers.arxiv_2609_22557

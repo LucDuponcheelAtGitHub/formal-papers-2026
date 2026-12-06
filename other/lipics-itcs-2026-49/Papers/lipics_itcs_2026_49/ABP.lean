@@ -86,15 +86,16 @@ noncomputable def pathPoly [CommSemiring F] (P : LayeredABP F ℓ) :
     (fun k prev v ↦ ∑ u : Fin (P.width k.castSucc), prev u * P.edgePoly k u v)
 
 @[simp] theorem pathPoly_zero [CommSemiring F] (P : LayeredABP F ℓ) (u : Fin (P.width 0)) :
-    P.pathPoly 0 u = 1 := by
-  rfl
+    P.pathPoly 0 u = 1 := by rfl
 
 @[simp] theorem pathPoly_succ [CommSemiring F] (P : LayeredABP F ℓ) (k : Fin P.depth)
     (v : Fin (P.width k.succ)) :
     P.pathPoly k.succ v =
       ∑ u : Fin (P.width k.castSucc), P.pathPoly k.castSucc u * P.edgePoly k u v := by
   unfold pathPoly
-  rw [Fin.induction_succ]
+  exact congrFun (Fin.induction_succ
+    (motive := fun j : Fin (P.depth + 1) ↦ Fin (P.width j) → MvPolynomial (Fin ℓ) F)
+    (fun _ ↦ 1) (fun j prev w ↦ ∑ u : Fin (P.width j.castSucc), prev u * P.edgePoly j u w) k) v
 
 /-- The polynomial computed by the layered ABP (path-sum at the unique sink). -/
 @[expose] noncomputable def computePoly [CommSemiring F] (P : LayeredABP F ℓ) :
@@ -158,17 +159,16 @@ abbrev homogenize [Zero F] (P : LayeredABP F ℓ) : LayeredABP F (ℓ + 1) where
   constWeight _ _ _ := 0
 
 @[simp] theorem numVertices_homogenize [Zero F] (P : LayeredABP F ℓ) :
-    P.homogenize.numVertices = P.numVertices := by
-  rfl
+    P.homogenize.numVertices = P.numVertices := rfl
 
 @[simp] theorem depth_homogenize [Zero F] (P : LayeredABP F ℓ) :
-    P.homogenize.depth = P.depth := by
-  rfl
+    P.homogenize.depth = P.depth := rfl
 
 theorem isHomogeneous_edgePoly_homogenize [CommSemiring F] (P : LayeredABP F ℓ) (k : Fin P.depth)
     (u : Fin (P.width k.castSucc)) (v : Fin (P.width k.succ)) :
     (P.homogenize.edgePoly k u v).IsHomogeneous 1 := by
-  simp only [edgePoly, map_zero, zero_add]
+  rw [P.homogenize.edgePoly_eq k u v]
+  simp only [map_zero, zero_add]
   refine MvPolynomial.IsHomogeneous.sum _ _ _ fun i _ ↦ ?_
   simpa using (MvPolynomial.isHomogeneous_C (Fin (ℓ + 1)) _).mul (MvPolynomial.isHomogeneous_X F i)
 
@@ -698,5 +698,10 @@ theorem lemma_43_abp_to_det_matrix [CommRing F] (P : LayeredABP F ℓ) {r : ℕ}
           Matrix.det_one, one_mul, hA₀_lead k' hk']
 
 end LayeredABP
+
+attribute [nolint defsWithUnderscore]
+  LayeredABP.IsAffinePoly LayeredABP.computePoly LayeredABP.constWeight LayeredABP.depth
+  LayeredABP.edgePoly LayeredABP.homogenize LayeredABP.linWeight LayeredABP.numVertices
+  LayeredABP.pathPoly LayeredABP.width LayeredABP.zeroABP
 
 end Papers.lipics_itcs_2026_49

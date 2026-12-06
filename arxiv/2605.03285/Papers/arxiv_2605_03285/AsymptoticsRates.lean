@@ -165,6 +165,50 @@ theorem memLp_joint_of_indep_ae_bound {Θ 𝒲 : Type*} [MeasurableSpace Θ] [Me
       _ = 0 := lintegral_zero
   exact h2'.ae_eq hae_pair
 
+/-- Joint `L²` integrability of `Δ (θHat ω) (W_i ω)` from uniform $W_0$-second-moment
+boundedness `∫ ω', Δ (θHat ω) (W_0 ω') ^ 2 ∂P ≤ B`. -/
+theorem memLp_joint_of_indep_uniform_integral_sq {Θ 𝒲 : Type*}
+    [MeasurableSpace Θ] [MeasurableSpace 𝒲]
+    {P : Measure Ω} [IsProbabilityMeasure P] {θHat : Ω → Θ} {W_i W_0 : Ω → 𝒲}
+    (hθ : Measurable θHat) (hWi : Measurable W_i) (hW0 : Measurable W_0)
+    (hind : IndepFun θHat W_i P) (hid : IdentDistrib W_i W_0 P P)
+    {Δ : Θ → 𝒲 → ℝ} (hΔ : Measurable (Function.uncurry Δ)) {B : ℝ}
+    (hint : ∀ ω, Integrable (fun ω' ↦ Δ (θHat ω) (W_0 ω') ^ 2) P)
+    (hbdd : ∀ ω, ∫ ω', Δ (θHat ω) (W_0 ω') ^ 2 ∂P ≤ B) :
+    MemLp (fun ω ↦ Δ (θHat ω) (W_i ω)) 2 P := by
+  have hcomp_m : Measurable (fun ω ↦ Δ (θHat ω) (W_i ω)) := hΔ.comp (hθ.prodMk hWi)
+  refine (memLp_two_iff_integrable_sq hcomp_m.aestronglyMeasurable).mpr
+    ⟨(hcomp_m.pow_const 2).aestronglyMeasurable, ?_⟩
+  rw [hasFiniteIntegral_iff_norm]
+  simp_rw [Real.norm_of_nonneg (sq_nonneg _)]
+  have hΔ_sq_m : Measurable (fun p : Θ × 𝒲 ↦ ENNReal.ofReal (Δ p.1 p.2 ^ 2)) :=
+    (hΔ.pow_const 2).ennreal_ofReal
+  have hmap := map_prod_eq_of_indep_ident hθ hWi hind hid
+  have : IsProbabilityMeasure (P.map W_0) :=
+    ⟨by rw [Measure.map_apply hW0 MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
+  have hlin : ∫⁻ ω, ENNReal.ofReal (Δ (θHat ω) (W_i ω) ^ 2) ∂P =
+      ∫⁻ ω, (∫⁻ ω', ENNReal.ofReal (Δ (θHat ω) (W_0 ω') ^ 2) ∂P) ∂P := by
+    calc ∫⁻ ω, ENNReal.ofReal (Δ (θHat ω) (W_i ω) ^ 2) ∂P
+        = ∫⁻ p, ENNReal.ofReal (Δ p.1 p.2 ^ 2) ∂(P.map (fun ω ↦ (θHat ω, W_i ω))) :=
+            (lintegral_map hΔ_sq_m (hθ.prodMk hWi)).symm
+      _ = ∫⁻ p, ENNReal.ofReal (Δ p.1 p.2 ^ 2) ∂((P.map θHat).prod (P.map W_0)) := by rw [hmap]
+      _ = ∫⁻ θ, (∫⁻ w, ENNReal.ofReal (Δ θ w ^ 2) ∂(P.map W_0)) ∂(P.map θHat) :=
+            lintegral_prod _ hΔ_sq_m.aemeasurable
+      _ = ∫⁻ ω, (∫⁻ w, ENNReal.ofReal (Δ (θHat ω) w ^ 2) ∂(P.map W_0)) ∂P :=
+            lintegral_map hΔ_sq_m.lintegral_prod_right' hθ
+      _ = ∫⁻ ω, (∫⁻ ω', ENNReal.ofReal (Δ (θHat ω) (W_0 ω') ^ 2) ∂P) ∂P := by
+            refine lintegral_congr fun ω ↦ lintegral_map ?_ hW0
+            exact hΔ_sq_m.comp (measurable_const.prodMk measurable_id)
+  have hpt : ∀ ω, ∫⁻ ω', ENNReal.ofReal (Δ (θHat ω) (W_0 ω') ^ 2) ∂P ≤ ENNReal.ofReal B := by
+    intro ω
+    rw [← ofReal_integral_eq_lintegral_ofReal (hint ω) (Eventually.of_forall fun _ ↦ sq_nonneg _)]
+    exact ENNReal.ofReal_le_ofReal (hbdd ω)
+  rw [hlin]
+  calc ∫⁻ ω, (∫⁻ ω', ENNReal.ofReal (Δ (θHat ω) (W_0 ω') ^ 2) ∂P) ∂P
+      ≤ ∫⁻ _ : Ω, ENNReal.ofReal B ∂P := lintegral_mono hpt
+    _ = ENNReal.ofReal B := by simp [measure_univ]
+    _ < ∞ := ENNReal.ofReal_lt_top
+
 /-- Fubini factorization of the squared second moment `E[Δ(θHat, W_i)^2]` under independence. -/
 theorem integral_sq_eq_nested_of_indep {Θ 𝒲 : Type*} [MeasurableSpace Θ] [MeasurableSpace 𝒲]
     {P : Measure Ω} [IsProbabilityMeasure P] {θHat : Ω → Θ} {W_i W_0 : Ω → 𝒲}

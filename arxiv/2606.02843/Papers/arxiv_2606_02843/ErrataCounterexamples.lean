@@ -20,7 +20,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Formal Counterexamples to Source Slippages in `arXiv:2606.02843v1`
 
-Formalizes counterexamples to three claims/steps in `toarxiv.tex`,
+Formalizes counterexamples to source discrepancies and degenerate boundary cases in `toarxiv.tex`,
 with sharp repairs, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -29,6 +29,8 @@ with sharp repairs, under standard Lean axioms (`propext`, `Classical.choice`, `
   `Papers.arxiv_2606_02843.problem1_2_strictMonotoneEnvelope_counterexample`: strict envelope
   $\inf_{m > n} k(m)$ and Remark 1.3 (in Problem 1.2) counterexample (repaired by
   `isNoKPlusOneInLine_monotoneEnvelope_iff`).
+- `Papers.arxiv_2606_02843.claim2_5_zero_numerator_counterexample`: refutation of Claim 2.5 at
+  $p = 0$, showing `1 ≤ p` is necessary for density $1$ (paired with `exists_rational_linear_set`).
 - `Papers.arxiv_2606_02843.tendsto_literalRatio_atTop_of_pointSetDensity_eq_one`,
   `Papers.arxiv_2606_02843.liminf_literalRatio_eq_top_of_pointSetDensity_eq_one`: divergence to
   $+\infty$ of the literal ratio in Eq. (2.1) (Claim 2.6) under
@@ -43,6 +45,7 @@ with sharp repairs, under standard Lean axioms (`propext`, `Classical.choice`, `
 - `toarxiv.tex` (`arXiv:2606.02843v1`):
   - Remark 1.3 (in Problem 1.2, lines 219–222): `strictMonotoneEnvelope`,
     `problem1_2_strictMonotoneEnvelope_counterexample`.
+  - Claim 2.5 (lines 346–351): `claim2_5_zero_numerator_counterexample`.
   - Claim 2.6, Eq. (2.1) (line 362):
     `tendsto_literalRatio_atTop_of_pointSetDensity_eq_one`,
     `liminf_literalRatio_eq_top_of_pointSetDensity_eq_one`.
@@ -59,6 +62,7 @@ open Filter Set
 /-! ### 1. Remark 1.3 (in Problem 1.2): Strict Monotone Envelope $\inf_{m > n} k(m)$ -/
 
 /-- Non-strict `sInf`-over-`Set.Ioi` envelope $k'(n) := \inf_{m > n} k(m)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def strictMonotoneEnvelope (k : ℕ → ℝ) (n : ℕ) : ℝ :=
   sInf (k '' Set.Ioi n)
 
@@ -67,6 +71,7 @@ lemma strictMonotoneEnvelope_def (k : ℕ → ℝ) (n : ℕ) :
   rfl
 
 /-- Non-monotone counterexample limiter $k(2) = 1$ and $k(n) = 2$ for $n \ne 2$. -/
+@[nolint defsWithUnderscore]
 def strictEnvelopeCounterexampleLimiter (n : ℕ) : ℝ :=
   if n = 2 then 1 else 2
 
@@ -76,6 +81,7 @@ lemma strictEnvelopeCounterexampleLimiter_apply (n : ℕ) :
   rfl
 
 /-- Two-point diagonal counterexample configuration $S = \{(1, 1), (2, 2)\}$. -/
+@[nolint defsWithUnderscore]
 def strictEnvelopeCounterexampleSet : Set (ℤ × ℤ) :=
   {(1, 1), (2, 2)}
 
@@ -269,6 +275,7 @@ theorem liminf_literalRatio_ne_one_of_pointSetDensity_eq_one
 
 /-- Raw truncation of $c \in \mathbb{R}$ after $k$ fractional base-$10$ digits:
 $c_k := \lfloor 10^k c \rfloor / 10^k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def base10Truncation (c : ℝ) (k : ℕ) : ℝ :=
   (⌊(10 : ℝ) ^ k * c⌋₊ : ℝ) / (10 : ℝ) ^ k
 
@@ -327,5 +334,18 @@ theorem base10Truncation_zero_counterexample :
     rw [hfl]; norm_num
   refine ⟨by positivity, by linarith, hirr, h1, ?_⟩
   rw [h1]; exact lt_irrefl _
+
+/-! ### 4. Claim 2.5: Degenerate $p = 0$ Case in Density Denominator -/
+
+/-- When $p = 0$ (and $q \ge 1$, so $p / q < 1$), the denominator $(p n / q) \cdot n$ in Claim 2.5
+vanishes, so under Lean's totalized division `pointSetDensity` equals $0 \ne 1$ for every set
+$S \subseteq \mathbb{Z}^2$; thus $1 \le p$ is necessary in `exists_rational_linear_set`. -/
+theorem claim2_5_zero_numerator_counterexample (S : Set (ℤ × ℤ)) (q : ℕ) :
+    pointSetDensity S (fun n : ℕ ↦ ((0 : ℕ) : ℝ) * (n : ℝ) / (q : ℝ)) = 0 ∧
+      pointSetDensity S (fun n : ℕ ↦ ((0 : ℕ) : ℝ) * (n : ℝ) / (q : ℝ)) ≠ 1 := by
+  have h0 : pointSetDensity S (fun n : ℕ ↦ ((0 : ℕ) : ℝ) * (n : ℝ) / (q : ℝ)) = 0 := by
+    rw [pointSetDensity_def]
+    simp
+  exact ⟨h0, by rw [h0]; exact zero_ne_one⟩
 
 end Papers.arxiv_2606_02843

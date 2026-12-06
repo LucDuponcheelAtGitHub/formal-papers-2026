@@ -41,8 +41,7 @@ This module formalizes Subsections 5.1 and 5.2 of Sun, Li, Lin, and Lyu (`arXiv:
 
 ## Source correspondence
 
-- `main_arxiv.tex` (`\label{sec:LWRQ_error_analysis}`,
-  `\eqref{eq:A_CTC_block}`–`\eqref{eq:Taylor_Yee_reconstruction_error}`).
+- `main_arxiv.tex` (Section 5, Eqs. (5.1)–(5.9)).
 
 ## Formalization Notes
 
@@ -60,6 +59,7 @@ namespace Papers.arxiv_2609_06965
 /-- Staggered 3D Yee grid point `r_ζ^{(c)}` on a uniform mesh of spacing `h`:
 `r_ζ^{(0)} = ((i + 1/2)h, jh, kh)`, `r_ζ^{(1)} = (ih, (j + 1/2)h, kh)`, and
 `r_ζ^{(2)} = (ih, jh, (k + 1/2)h)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def yeePoint (h : ℝ) (c : Fin 3) (ζ : Fin 3 → ℤ) : Fin 3 → ℝ :=
   fun d ↦ ((ζ d : ℝ) + if d = c then (1 / 2 : ℝ) else 0) * h
 
@@ -94,6 +94,7 @@ theorem yeePoint_two (h : ℝ) (ζ : Fin 3 → ℤ) :
   fin_cases d <;> simp
 
 /-- Forward difference operator `𝒞_d` in coordinate direction `d` on a Yee mesh of size `h`. -/
+@[nolint defsWithUnderscore]
 noncomputable def yeeFwdDiff
     (h : ℝ) (d : Fin 3) (f : (Fin 3 → ℤ) → ℂ) (ζ : Fin 3 → ℤ) : ℂ :=
   (f (Function.update ζ d (ζ d + 1)) - f ζ) / (h : ℂ)
@@ -111,6 +112,7 @@ theorem yeeFwdDiff_apply (h : ℝ) (d : Fin 3) (f : (Fin 3 → ℤ) → ℂ) (ζ
   simp [yeeFwdDiff]
 
 /-- Formal adjoint `𝒞_d^♯` of the forward difference operator `𝒞_d` in direction `d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def yeeAdjDiff
     (h : ℝ) (d : Fin 3) (f : (Fin 3 → ℤ) → ℂ) (ζ : Fin 3 → ℤ) : ℂ :=
   (f (Function.update ζ d (ζ d - 1)) - f ζ) / (h : ℂ)
@@ -210,7 +212,8 @@ theorem sum_conj_mul_yeeFwdDiff
             ring
           rw [Finset.sum_congr rfl hexp, ← Finset.sum_div, Finset.sum_sub_distrib]
 
-/-- Discrete Yee curl operator `𝒞` (`\eqref{eq:A_CTC_block}`). -/
+/-- Discrete Yee curl operator `𝒞` (Eq. (5.1)). -/
+@[nolint defsWithUnderscore]
 noncomputable def yeeCurl (h : ℝ) (u : Fin 3 → (Fin 3 → ℤ) → ℂ) :
     Fin 3 → (Fin 3 → ℤ) → ℂ
   | 0, ζ => -yeeFwdDiff h 2 (u 1) ζ + yeeFwdDiff h 1 (u 2) ζ
@@ -236,6 +239,7 @@ theorem yeeCurl_two (h : ℝ) (u : Fin 3 → (Fin 3 → ℤ) → ℂ) (ζ : Fin 
   simp [yeeCurl]
 
 /-- Formal adjoint `𝒞^♯` of the discrete Yee curl operator `𝒞`. -/
+@[nolint defsWithUnderscore]
 noncomputable def yeeAdjCurl (h : ℝ) (w : Fin 3 → (Fin 3 → ℤ) → ℂ) :
     Fin 3 → (Fin 3 → ℤ) → ℂ
   | 0, ζ => yeeAdjDiff h 2 (w 1) ζ - yeeAdjDiff h 1 (w 2) ζ
@@ -260,7 +264,8 @@ theorem yeeAdjCurl_two (h : ℝ) (w : Fin 3 → (Fin 3 → ℤ) → ℂ) (ζ : F
     yeeAdjCurl h w 2 ζ = yeeAdjDiff h 1 (w 0) ζ - yeeAdjDiff h 0 (w 1) ζ := by
   simp [yeeAdjCurl]
 
-/-- Discrete Yee curl-curl operator `𝒜 = 𝒞^♯ 𝒞` (`\eqref{eq:A_CTC_block}`). -/
+/-- Discrete Yee curl-curl operator `𝒜 = 𝒞^♯ 𝒞` (Eq. (5.1)). -/
+@[nolint defsWithUnderscore]
 noncomputable def yeeCurlCurl (h : ℝ) (u : Fin 3 → (Fin 3 → ℤ) → ℂ) :
     Fin 3 → (Fin 3 → ℤ) → ℂ :=
   yeeAdjCurl h (yeeCurl h u)
@@ -277,6 +282,7 @@ theorem yeeCurlCurl_apply (h : ℝ) (u : Fin 3 → (Fin 3 → ℤ) → ℂ) (c :
   simp [yeeCurlCurl]
 
 /-- Diagonal permittivity mass operator `(ℬ u)_c(ζ) = ε_{c c}(r_ζ^{(c)}) u_c(ζ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def yeeMassOp (h : ℝ) (ε : Fin 3 → (Fin 3 → ℝ) → ℝ)
     (u : Fin 3 → (Fin 3 → ℤ) → ℂ) (c : Fin 3) (ζ : Fin 3 → ℤ) : ℂ :=
   (ε c (yeePoint h c ζ) : ℂ) * u c ζ
@@ -296,10 +302,12 @@ theorem yeeMassOp_apply (h : ℝ) (ε : Fin 3 → (Fin 3 → ℝ) → ℝ)
   simp [yeeMassOp]
 
 /-- Interior sampling box `Ω_n = {-n, ..., n}^3`. -/
+@[nolint defsWithUnderscore]
 abbrev InteriorBox (n : ℕ) :=
   Fin 3 → Finset.Icc (-(n : ℤ)) (n : ℤ)
 
 /-- Enlarged sampling box `Ω_n^+ = {-(n+1), ..., n+1}^3` of `L^∞`-distance `≤ 1` from `Ω_n`. -/
+@[nolint defsWithUnderscore]
 abbrev EnlargedBox (n : ℕ) :=
   Fin 3 → Finset.Icc (-((n + 1 : ℕ) : ℤ)) ((n + 1 : ℕ) : ℤ)
 
@@ -316,29 +324,34 @@ theorem card_enlargedBox (n : ℕ) : Fintype.card (EnlargedBox n) = (2 * n + 3) 
   simp [h]
 
 /-- Underlying `ℤ^3` lattice point of an element of `Ω_n`. -/
-@[expose] def interiorToGrid {n : ℕ} (ζ : InteriorBox n) : Fin 3 → ℤ :=
+@[expose, nolint defsWithUnderscore]
+def interiorToGrid {n : ℕ} (ζ : InteriorBox n) : Fin 3 → ℤ :=
   fun d ↦ (ζ d : ℤ)
 
 /-- Underlying `ℤ^3` lattice point of an element of `Ω_n^+`. -/
-@[expose] def enlargedToGrid {n : ℕ} (ζ : EnlargedBox n) : Fin 3 → ℤ :=
+@[expose, nolint defsWithUnderscore]
+def enlargedToGrid {n : ℕ} (ζ : EnlargedBox n) : Fin 3 → ℤ :=
   fun d ↦ (ζ d : ℤ)
 
 /-- Canonical inclusion `Ω_n ↪ Ω_n^+`. -/
-@[expose] def interiorToEnlarged {n : ℕ} (ζ : InteriorBox n) : EnlargedBox n :=
+@[expose, nolint defsWithUnderscore]
+def interiorToEnlarged {n : ℕ} (ζ : InteriorBox n) : EnlargedBox n :=
   fun d ↦ ⟨(ζ d : ℤ), by
     have h := (ζ d).2
     simp only [Finset.mem_Icc] at h ⊢
     omega⟩
 
 /-- Forward nearest-neighbor shift `ζ + e_d ∈ Ω_n^+` for `ζ ∈ Ω_n`. -/
-@[expose] def interiorShiftPos {n : ℕ} (ζ : InteriorBox n) (d : Fin 3) : EnlargedBox n :=
+@[expose, nolint defsWithUnderscore]
+def interiorShiftPos {n : ℕ} (ζ : InteriorBox n) (d : Fin 3) : EnlargedBox n :=
   fun i ↦ ⟨(ζ i : ℤ) + if i = d then 1 else 0, by
     have h := (ζ i).2
     simp only [Finset.mem_Icc] at h ⊢
     split_ifs <;> omega⟩
 
 /-- Backward nearest-neighbor shift `ζ - e_d ∈ Ω_n^+` for `ζ ∈ Ω_n`. -/
-@[expose] def interiorShiftNeg {n : ℕ} (ζ : InteriorBox n) (d : Fin 3) : EnlargedBox n :=
+@[expose, nolint defsWithUnderscore]
+def interiorShiftNeg {n : ℕ} (ζ : InteriorBox n) (d : Fin 3) : EnlargedBox n :=
   fun i ↦ ⟨(ζ i : ℤ) - if i = d then 1 else 0, by
     have h := (ζ i).2
     simp only [Finset.mem_Icc] at h ⊢
@@ -364,6 +377,7 @@ theorem enlargedToGrid_interiorShiftNeg {n : ℕ} (ζ : InteriorBox n) (d : Fin 
   by_cases hi : i = d <;> simp [enlargedToGrid, interiorShiftNeg, interiorToGrid, hi]
 
 /-- Restriction `û_o` of a field `û` on `Ω_n^+` to the interior box `Ω_n`. -/
+@[nolint defsWithUnderscore]
 def restrictToInterior {n : ℕ} (u : EnlargedBox n → Fin 3 → ℂ) :
     InteriorBox n → Fin 3 → ℂ :=
   fun ζ c ↦ u (interiorToEnlarged ζ) c
@@ -382,6 +396,7 @@ theorem restrictToInterior_apply {n : ℕ} (u : EnlargedBox n → Fin 3 → ℂ)
   simp [restrictToInterior]
 
 /-- Zero-extension of a field on `Ω_n^+` to all of `ℤ^3`. -/
+@[nolint defsWithUnderscore]
 noncomputable def extendEnlargedZero {n : ℕ} (u : EnlargedBox n → Fin 3 → ℂ) :
     Fin 3 → (Fin 3 → ℤ) → ℂ :=
   fun c η ↦
@@ -410,7 +425,8 @@ theorem extendEnlargedZero_add {n : ℕ} (u v : EnlargedBox n → Fin 3 → ℂ)
   · rfl
   · rw [add_zero]
 
-/-- Cropped Yee stiffness operator `Â = 𝒜_{Ω_n, Ω_n^+}` (`\eqref{eq:cropped_A_matrix}`). -/
+/-- Cropped Yee stiffness operator `Â = 𝒜_{Ω_n, Ω_n^+}` (Eq. (5.2a)). -/
+@[nolint defsWithUnderscore]
 noncomputable def croppedYeeA (h : ℝ) (n : ℕ) (u : EnlargedBox n → Fin 3 → ℂ) :
     InteriorBox n → Fin 3 → ℂ :=
   fun ζ c ↦ yeeCurlCurl h (extendEnlargedZero u) c (interiorToGrid ζ)
@@ -428,7 +444,8 @@ theorem croppedYeeA_apply (h : ℝ) (n : ℕ) (u : EnlargedBox n → Fin 3 → �
     croppedYeeA h n u ζ c = yeeCurlCurl h (extendEnlargedZero u) c (interiorToGrid ζ) := by
   simp [croppedYeeA]
 
-/-- Cropped Yee mass operator `B̂ = ℬ_{Ω_n, Ω_n}` (`\eqref{eq:cropped_B_matrix}`). -/
+/-- Cropped Yee mass operator `B̂ = ℬ_{Ω_n, Ω_n}` (Eq. (5.2b)). -/
+@[nolint defsWithUnderscore]
 noncomputable def croppedYeeB (h : ℝ) (ε : Fin 3 → (Fin 3 → ℝ) → ℝ) (n : ℕ)
     (u : InteriorBox n → Fin 3 → ℂ) : InteriorBox n → Fin 3 → ℂ :=
   fun ζ c ↦ (ε c (yeePoint h c (interiorToGrid ζ)) : ℂ) * u ζ c
@@ -450,7 +467,8 @@ theorem croppedYeeB_apply (h : ℝ) (ε : Fin 3 → (Fin 3 → ℝ) → ℝ) (n 
 /-! ### Direct and Multi-Center Taylor Yee Field Reconstruction -/
 
 /-- Direct Yee field reconstruction `û^{(c)}(r_ζ^{(c)})`
-(`\eqref{eq:direct_Yee_field_reconstruction}`). -/
+(Eq. (5.3)). -/
+@[nolint defsWithUnderscore]
 noncomputable def directYeeField
     (P : Matrix (Fin 6) (Fin 3) ℝ) (T : Fin 6 → ℝ) (k : Fin 6 → ℝ)
     (N : ℕ) (h : ℝ) (U : Fin 3 × FourierModeIdx N → ℂ)
@@ -488,7 +506,8 @@ theorem directYeeField_apply
               ∑ d : Fin 3, (effectiveWaveVec P T k N j d : ℂ) * (yeePoint h c ζ d : ℂ)) := by
   simp [directYeeField]
 
-/-- Dense phase matrix `Φ^{(c)} ∈ ℂ^{N_g × N_F}` on `Ω_n^+` (`\eqref{eq:full_phase_matrix}`). -/
+/-- Dense phase matrix `Φ^{(c)} ∈ ℂ^{N_g × N_F}` on `Ω_n^+` (Eq. (5.4)). -/
+@[nolint defsWithUnderscore]
 noncomputable def directPhaseMatrix
     (P : Matrix (Fin 6) (Fin 3) ℝ) (T : Fin 6 → ℝ) (k : Fin 6 → ℝ)
     (N : ℕ) (h : ℝ) (n : ℕ) (c : Fin 3) :
@@ -523,10 +542,12 @@ theorem directPhaseMatrix_mulVec
   ring
 
 /-- 3D multi-indices `α = (α_0, α_1, α_2) ∈ ℕ^3` of total degree `|α| ≤ p`. -/
+@[nolint defsWithUnderscore]
 abbrev MultiIndex3 (p : ℕ) :=
   {α : Fin 3 → ℕ // α 0 + α 1 + α 2 ≤ p}
 
 /-- `Fintype` instance for `MultiIndex3 p` via filtering a finite bounding box. -/
+@[nolint defsWithUnderscore]
 scoped instance instFintypeMultiIndex3 (p : ℕ) : Fintype (MultiIndex3 p) :=
   Fintype.ofEquiv
     { α : Fin 3 → Fin (p + 1) // (α 0 : ℕ) + (α 1 : ℕ) + (α 2 : ℕ) ≤ p }
@@ -677,14 +698,17 @@ theorem card_multiIndex3 (p : ℕ) : Fintype.card (MultiIndex3 p) = Nat.choose (
   simp
 
 /-- Total degree `|α| = α_0 + α_1 + α_2` of a 3D multi-index. -/
+@[nolint defsWithUnderscore]
 def multiIndexNorm (α : Fin 3 → ℕ) : ℕ :=
   α 0 + α 1 + α 2
 
 /-- Multi-index factorial `α! = α_0! α_1! α_2!`. -/
+@[nolint defsWithUnderscore]
 def multiIndexFactorial (α : Fin 3 → ℕ) : ℕ :=
   (α 0).factorial * (α 1).factorial * (α 2).factorial
 
 /-- Multi-index power `v^α = v_0^{α_0} v_1^{α_1} v_2^{α_2}` in `ℂ`. -/
+@[nolint defsWithUnderscore]
 def multiIndexPow (v : Fin 3 → ℝ) (α : Fin 3 → ℕ) : ℂ :=
   (v 0 : ℂ) ^ α 0 * (v 1 : ℂ) ^ α 1 * (v 2 : ℂ) ^ α 2
 
@@ -704,7 +728,8 @@ theorem multiIndexPow_apply (v : Fin 3 → ℝ) (α : Fin 3 → ℕ) :
   simp [multiIndexPow]
 
 /-- Fourier moment `γ_α^{(c)}` centered at `r₀`
-(`\eqref{eq:Fourier_moment_Taylor_reconstruction}`). -/
+(Eq. (5.6)). -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierMoment
     (P : Matrix (Fin 6) (Fin 3) ℝ) (T : Fin 6 → ℝ) (k : Fin 6 → ℝ)
     (N : ℕ) (U : Fin 3 × FourierModeIdx N → ℂ)
@@ -743,7 +768,8 @@ theorem fourierMoment_apply
   simp [fourierMoment]
 
 /-- Order-`p` Taylor-reconstructed Yee field centered at `r₀`
-(`\eqref{eq:Taylor_Yee_field_reconstruction}`). -/
+(Eq. (5.7)). -/
+@[nolint defsWithUnderscore]
 noncomputable def taylorYeeField
     (P : Matrix (Fin 6) (Fin 3) ℝ) (T : Fin 6 → ℝ) (k : Fin 6 → ℝ)
     (N : ℕ) (U : Fin 3 × FourierModeIdx N → ℂ) (p : ℕ)
@@ -780,7 +806,8 @@ theorem taylorYeeField_apply
   simp [taylorYeeField]
 
 /-- Centered phase radius `r_{\mathrm{ph}}^{(c)}` on a subdomain `Ω_s` with center `r₀`
-(`\eqref{eq:Taylor_phase_radius}`). -/
+(Eq. (5.8)). -/
+@[nolint defsWithUnderscore]
 noncomputable def centeredPhaseRadius
     (P : Matrix (Fin 6) (Fin 3) ℝ) (T : Fin 6 → ℝ) (k : Fin 6 → ℝ)
     (N : ℕ) (h : ℝ) (c : Fin 3) (Ωs : Finset (Fin 3 → ℤ)) (r₀ : Fin 3 → ℝ) : ℝ :=
@@ -1109,7 +1136,7 @@ private lemma taylorYeeField_eq_sum_range
     rfl
 
 /-- Multi-center Taylor Yee field reconstruction error bound
-(`\eqref{eq:Taylor_Yee_reconstruction_error}`): for every `ζ ∈ Ω_s`,
+(Eq. (5.9)): for every `ζ ∈ Ω_s`,
 `|û^{(c)}(r_ζ^{(c)}) - û_{T,p}^{(c)}(r_ζ^{(c)})| ≤`
 `((r_{ph}^{(c)})^{p+1} / (p+1)!) ∑_j |U_{c,j}|`. -/
 theorem taylorYeeField_error_le
@@ -1160,5 +1187,27 @@ theorem taylorYeeField_error_le
   have ht_le : |t| ≤ centeredPhaseRadius P T k N h c Ωs r₀ :=
     abs_dot_sub_le_centeredPhaseRadius P T k N h c Ωs r₀ hζ j
   gcongr
+
+/-! ### Non-Vacuity and Non-Collapse Witnesses -/
+
+/-- Non-collapse and non-vacuity witness for `yeeFwdDiff`, `yeeAdjDiff`, and
+`taylorYeeField_error_le` (`N = 1`, `p = 1`, `h = 2`). -/
+theorem witness_yeeDiff_and_taylor_nondegenerate :
+    let f : (Fin 3 → ℤ) → ℂ := fun ζ ↦ (ζ 0 : ℂ)
+    let P : Matrix (Fin 6) (Fin 3) ℝ := Matrix.of fun i j ↦ if (i : ℕ) = j then 1 else 0
+    let T : Fin 6 → ℝ := fun _ ↦ 1
+    let k : Fin 6 → ℝ := fun _ ↦ 0
+    let U : Fin 3 × FourierModeIdx 1 → ℂ := fun _ ↦ 1
+    let Ωs : Finset (Fin 3 → ℤ) := {0}
+    yeeFwdDiff 2 0 f 0 ≠ 0 ∧
+      yeeAdjDiff 2 0 f 0 ≠ 0 ∧
+      ‖directYeeField P T k 1 2 U 0 0 -
+          taylorYeeField P T k 1 U 1 0 0 (yeePoint 2 0 0)‖ ≤
+        (centeredPhaseRadius P T k 1 2 0 Ωs 0 ^ 2 / (2 : ℕ).factorial) *
+          ∑ j : FourierModeIdx 1, ‖U (0, j)‖ := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp [yeeFwdDiff]
+  · simp [yeeAdjDiff]
+  · exact taylorYeeField_error_le _ _ _ 1 2 _ 1 0 {0} 0 (Finset.mem_singleton_self 0)
 
 end Papers.arxiv_2609_06965

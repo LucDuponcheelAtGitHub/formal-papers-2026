@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandre Moreira, "An Alternative Settlement
-   Rule for State-of-Charge-Limited Resources in Electricity Markets", arXiv:2610.39313
+   Rule for State-of-Charge-Limited Resources in Electricity Markets", arXiv:2610.39313v1
    (2026-10-29), https://arxiv.org/abs/2610.39313. Original paper copyright (c) 2026 the author,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -10,15 +10,16 @@ module
    original author is implied. See README.md.
 -/
 
-public import Papers.arxiv_2610_39313.Generator
+public import Papers.arxiv_2610_39313.Defs
 public import Papers.arxiv_2610_39313.StorageSinglePeriod
+import Papers.arxiv_2610_39313.Generator
 
 /-!
 # Counterexamples and Nonnegativity Guards for Source Statement Discrepancies
 
 Provides genuine-carrier counterexamples and structural nonnegativity guards demonstrating the
 exact hypothesis boundaries identified while formalizing Alexandre Moreira, *An Alternative
-Settlement Rule for State-of-Charge-Limited Resources in Electricity Markets* (`arXiv:2610.39313`,
+Settlement Rule for State-of-Charge-Limited Resources in Electricity Markets* (`arXiv:2610.39313v1`,
 `2026-10-29`).
 
 ## Main declarations
@@ -42,12 +43,12 @@ Settlement Rule for State-of-Charge-Limited Resources in Electricity Markets* (`
 ## Source correspondence
 
 Discrepancies documented in Section III-A, Section III-B (Eqs. (17)–(18), Proposition 1,
-Eqs. (23), (26)–(28), and the Remark) of `arXiv:2610.39313` (`2026-10-29`). See
+Eqs. (23), (26)–(28), and the Remark) of `arXiv:2610.39313v1` (`2026-10-29`). See
 `README.md#formalization-notes` for the corresponding sharp repairs in `Generator` and
 `StorageSinglePeriod`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_39313
 
@@ -107,7 +108,7 @@ theorem generator_twoSettlement_neg_counterexample :
 
 /-! ### Section III-B: RT strong-duality price typo, derivative signs, and dual profit -/
 
-/-- Disproof of the literal `\lambda^{DA}` expression printed in `\label{strong_duality_storage_RT}`
+/-- Disproof of the literal `\lambda^{DA}` expression printed in Eq. (18)
 using a nondegenerate RT optimal primal–dual pair (`λ^{DA} = 10`, `λ^{RT} = 30`, `v^{RT}_0 = 1`):
 `storageProfit s 30 dRT = storageDualProfit s 1 μRT = 22.5`, whereas replacing `λ^{RT}` by `λ^{DA}`
 yields `4.5 ≠ 22.5`. -/
@@ -147,7 +148,7 @@ theorem generator_negProfit_capacity_deriv_counterexample :
   linarith
 
 /-- Disproof of `\pi^{St,RT,1}_k = ∂ q^{St,RT}_k / ∂ v^{RT,\dagger}_{k,0}` in
-`\label{eq:dual_sensitivity}` (and the DA analogue): for `s` (`η = 9/10`, `C^{deg} = 5`),
+Eq. (26) (and the DA analogue): for `s` (`η = 9/10`, `C^{deg} = 5`),
 `priceRT = 30`, and `v0 = 1`, we have `μRT.pi1 = 22.5 > 0`, whereas the minimization value
 `q^{St,RT}_k(v) = -storageDischargeProfit s 30 v` has derivative `-22.5 ≠ 22.5`. -/
 theorem storage_negProfit_initSoc_deriv_counterexample :
@@ -171,7 +172,7 @@ theorem storage_negProfit_initSoc_deriv_counterexample :
   have heq : μRT.pi1 = -μRT.pi1 := hwrong.unique htrue
   norm_num [μRT] at heq
 
-/-- Guard complementing the `\label{strong_duality_storage_DA}` discussion: for any dual feasible
+/-- Guard complementing the Eq. (17) discussion: for any dual feasible
 multiplier `μ` and physically valid initial SOC `0 ≤ initSoc ≤ s.socCap`, dual feasibility forces
 `0 ≤ μ.pi1 + μ.pi7`, so `0 ≤ storageDualProfit s initSoc μ` holds unconditionally even when
 `μ.pi1 < 0`. -/
@@ -196,7 +197,7 @@ theorem storage_dualProfit_nonneg_of_dualFeasible {s : StorageUnit} {initSoc pri
 
 /-! ### Proposition 1: Step 1, Step 2, Step 3, and threshold-reachability boundaries -/
 
-/-- Counterexample to Step 1 (`\label{eq:discharge_constraint}`) of Proposition 1 without excluding
+/-- Counterexample to Step 1 (Eq. (23)) of Proposition 1 without excluding
 simultaneous charge and discharge: for `s` with `η = 1` and `C^{deg} = 0`, `v^{DA}_0 = 10`,
 `v^{RT}_0 = 5`, `λ^{DA} = 20`, and `λ^{RT} = 40`, the schedule `dRT = ⟨10, 5, 0⟩` is RT-optimal
 and yet satisfies `dRT.discharge = 10 > 5 = s.efficiency * v^{RT}_0` and
@@ -238,7 +239,7 @@ theorem prop1_step1_simultaneous_charge_counterexample :
   refine ⟨hdDA, hdRT, by rw [socGap_def]; norm_num, by norm_num [s, dDA], by norm_num [s, dRT],
     by norm_num [dDA, dRT]⟩
 
-/-- Counterexample showing that Proposition 1's upper bound `\label{eq:TP_upper_bound}` fails when
+/-- Counterexample showing that Proposition 1's upper bound Eq. (22) fails when
 `λ^{RT} < C^{deg}`: with `η = 9/10`, `C^{deg} = 5`, `λ^{DA} = 10`, `λ^{RT} = 1`, `v^{DA}_0 = 10`,
 `v^{RT}_0 = 1`, `dDA = ⟨9, 0, 0⟩`, `dRT = ⟨0, 0, 1⟩`, and `μRT = ⟨0, 6, 0, 4, 0, 0, 0⟩`, both
 markets are optimal (`TP^{St} = 81 > 45 = Π^{DA} - μRT.pi1 * Δv`). -/
@@ -291,7 +292,7 @@ theorem prop1_low_rt_price_counterexample :
   · rw [htp, hrhs]; norm_num
   · rw [htp]; norm_num
 
-/-- Counterexample showing that Proposition 1's upper bound `\label{eq:TP_upper_bound}` also fails
+/-- Counterexample showing that Proposition 1's upper bound Eq. (22) also fails
 when `λ^{DA} = -C^{deg} = 0` allows simultaneous DA charging alongside `p^{dis,DA} = η v^{DA}_0`:
 with `η = 1`, `C^{deg} = 0`, `λ^{DA} = 0`, `λ^{RT} = 10`, `v^{DA}_0 = 10`, `v^{RT}_0 = 9`,
 `dDA = ⟨10, 5, 5⟩`, `dRT = ⟨9, 0, 0⟩`, and `μRT = ⟨10, 0, 0, 0, 0, 10, 0⟩`, we have
@@ -352,7 +353,7 @@ theorem prop1_degenerate_da_price_counterexample :
   rw [htp, hrhs]; norm_num
 
 /-- Counterexample showing non-uniqueness of `\pi^{St,RT,1}_k` and failure of
-`\label{eq:TP_upper_bound}` at the boundary `v^{RT}_0 = 0` (`Δv = v^{DA}_0`): with
+Eq. (22) at the boundary `v^{RT}_0 = 0` (`Δv = v^{DA}_0`): with
 `s` (`η = 9/10`, `C^{deg} = 5`), `v^{DA}_0 = 10`, `v^{RT}_0 = 0`, `λ^{DA} = 10`, `λ^{RT} = 30`,
 and `μRT = ⟨350 / 9, 0, 0, 1475 / 81, 0, 350 / 9, 0⟩`, `μRT` is RT dual-optimal and yet
 `TP^{St} = -180 > -3095 / 9 = Π^{DA} - μRT.pi1 * Δv`. -/

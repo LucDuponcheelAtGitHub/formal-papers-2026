@@ -15,7 +15,6 @@ public import PaperLib.Probability.LevyProcess.ScaleFunction
 public import Papers.arxiv_2604_08889.Defs
 public import Papers.arxiv_2604_08889.OrbitRAP
 
-import all Papers.arxiv_2604_08889.OrbitRAP
 import PaperLib.Analysis.Matrix.HurwitzLyapunov
 import PaperLib.Analysis.ODE.RouthHurwitz
 import Mathlib.Analysis.Calculus.MeanValue

@@ -26,7 +26,7 @@ import TauCeti.FieldTheory.RatFunc.Transcendental
 /-!
 # Singular Locus, Point Counts, Maximality, and Standard Functions (Theorem 3.3 & Corollary 4.5)
 
-This module completes the formalization of Section 3.2 (Theorem 3.3 `\label{thm:construction}`)
+This module completes the formalization of Section 3.2 (Theorem 3.3)
 and Corollary 4.5 of Hilario, Salomão, and Martins
 (arXiv:2609.22557v3), building on `Papers.arxiv_2609_22557.MainModel` (publicly re-exported):
 fibers and local rings at `Q`, `Q⁻`, and `Q_∞`, the ordinary cusp at `Q_∞` for `g = 1` and value
@@ -1239,7 +1239,7 @@ theorem cor_standardfunctions_pointQ :
     exact ⟨0, Or.inr (by
       rw [map_zero, sub_zero, ord_polyToF_minpoly_eq_one hfin hodd hgen hy hP h2 hf hfα]; norm_num)⟩
 
-/-- **Corollary 4.5 at `Q⁻`** (`\label{cor:standardfunctions}`, when `β ∈ k`):
+/-- **Corollary 4.5 at `Q⁻`** (when `β ∈ k`):
 `x ∉ 𝒪_{C,Q⁻}`, `y ∈ 𝒪_{C,Q⁻}`, and `u = φ(x) ∈ 𝒪_{C,Q⁻}`. -/
 theorem cor_standardfunctions_pointQConj (hβmem : β ∈ Set.range (algebraMap k k₂)) :
     let eC := mainCurveFunctionFieldEquiv hfin hα hdeg β hgen hy

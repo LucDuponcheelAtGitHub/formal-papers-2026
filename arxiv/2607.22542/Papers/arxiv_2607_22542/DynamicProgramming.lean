@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thieu Khang Nguyen, Thu Huong Dang,
    Truong-Son Hy, "A Hybrid Matheuristic Framework for the Chinese Postman Problem with
-   Load-Dependent Costs", arXiv:2607.22542, https://arxiv.org/abs/2607.22542. Original paper
+   Load-Dependent Costs", arXiv:2607.22542v1, https://arxiv.org/abs/2607.22542. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Formalization of the linear-time dynamic programming route evaluation, exact equ
 Section 2.3 dynamic programming boundary counterexample for the Chinese Postman Problem with
 load-dependent costs (CPP-LC), corresponding to Section 2.3 of
 Thieu Khang Nguyen, Thu Huong Dang, and Truong-Son Hy, *"A Hybrid Matheuristic Framework for the
-Chinese Postman Problem with Load-Dependent Costs"* (`arXiv:2607.22542`,
+Chinese Postman Problem with Load-Dependent Costs"* (`arXiv:2607.22542v1`,
 `main.tex`).
 
 ## Main declarations
@@ -62,26 +62,26 @@ Chinese Postman Problem with Load-Dependent Costs"* (`arXiv:2607.22542`,
 
 ## Source correspondence
 
-Anchored to `main.tex`, Section 2.3 (`\label{subse:existingAlgs}`,
-Eq. `\label{eq:fi_group}`, lines 233–258): `orientedSeqCost`, `dpTailCost`, `dpCost`,
+Anchored to `main.tex`, Section 2.3 (unnumbered DP recurrence display,
+`main.tex:233-258`): `orientedSeqCost`, `dpTailCost`, `dpCost`,
 `dpCost_eq_inf'_orientedSeqCost`, `dpCost_le_segmentedTourCost`,
 `exists_dartList_dpCost_le_tourOptVal`, `exists_segmentedTour_cost_eq_dpCost`,
 `literalDpCost_eq_dpCost_add`, and `dpCost_triangleCounterSeq_lt_literalDpCost`.
 
 ## Formalization Notes
 
-In Section 2.3 (`\label{subse:existingAlgs}`, lines 237–253 of `main.tex`), the dynamic programming
+In Section 2.3 (`main.tex:237-253`), the dynamic programming
 boundary initializes `z_1(S_{m+1}) = W * D_{j_m, 0}` and `z_2(S_{m+1}) = W * D_{i_m, 0}` while
 defining a dummy edge `e_{m+1} = {0, 0}` with `f_{m+1} = 0` inside the `1 ≤ k ≤ m` recurrence.
 Evaluating `k = m` adds `D_{j_m, 0}(W + 0)` (or `D_{i_m, 0}(W + 0)`)
 twice, inflating the sequence cost by `min (W * D j_m depot) (W * D i_m depot)`
-(`literalDpCost_eq_dpCost_add`). Lines 178 and 253 also denote the depot by `1` in `D_{1, i_1}`,
-whereas lines 237 and 253 write `0` in `e_{m+1}` and `D_{j_m, 0}`. Repaired `dpTailCost`/`dpCost`
+(`literalDpCost_eq_dpCost_add`). `main.tex:178,253` also denote the depot by `1` in `D_{1, i_1}`,
+whereas `main.tex:237,253` write `0` in `e_{m+1}` and `D_{j_m, 0}`. Repaired `dpTailCost`/`dpCost`
 uses zero terminal value at `m + 1`, and `dpCost_triangleCounterSeq_lt_literalDpCost` proves
 `literalDpCost = dpCost + 2` on `triangleInstance`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_22542
 
@@ -90,6 +90,7 @@ section DirectedSequences
 variable {V : Type*} {G : SimpleGraph V}
 
 /-- Orient dart `d` forward when `rev = false` and backward (`d.symm`) when `rev = true`. -/
+@[expose]
 def orientedDart (d : G.Dart) (rev : Bool) : G.Dart := if rev then d.symm else d
 
 lemma orientedDart_def (d : G.Dart) (rev : Bool) :
@@ -104,6 +105,7 @@ lemma orientedDart_def (d : G.Dart) (rev : Bool) :
 
 /-- Total remaining demand of a dart list `L`, equal to the vehicle payload immediately before
 servicing the first dart of `L`. -/
+@[expose]
 noncomputable def suffixDemand (I : CppLcInstance G) : List G.Dart → ℝ
   | [] => 0
   | d :: L' => I.demand d.edge + suffixDemand I L'
@@ -113,9 +115,11 @@ noncomputable def suffixDemand (I : CppLcInstance G) : List G.Dart → ℝ
     suffixDemand I (d :: L') = I.demand d.edge + suffixDemand I L' := rfl
 
 /-- Remaining suffix demand along any list of darts is nonnegative. -/
-theorem suffixDemand_nonneg (I : CppLcInstance G) : ∀ L : List G.Dart, 0 ≤ suffixDemand I L
-  | [] => le_rfl
-  | d :: L' => add_nonneg (I.demand_nonneg d.edge d.edge_mem) (suffixDemand_nonneg I L')
+theorem suffixDemand_nonneg (I : CppLcInstance G) : ∀ L : List G.Dart, 0 ≤ suffixDemand I L := by
+  intro L
+  induction L with
+  | nil => exact le_rfl
+  | cons d L' ih => exact add_nonneg (I.demand_nonneg d.edge d.edge_mem) ih
 
 lemma suffixDemand_eq_of_map_edge (I : CppLcInstance G) {L₁ L₂ : List G.Dart}
     (h : L₁.map SimpleGraph.Dart.edge = L₂.map SimpleGraph.Dart.edge) :
@@ -124,7 +128,9 @@ lemma suffixDemand_eq_of_map_edge (I : CppLcInstance G) {L₁ L₂ : List G.Dart
   | nil => cases L₂ with | nil => rfl | cons _ _ => simp at h
   | cons d₁ L₁ ih => cases L₂ with
     | nil => simp at h
-    | cons d₂ L₂ => simp only [List.map_cons, List.cons.injEq] at h; simp [h.1, ih h.2]
+    | cons d₂ L₂ =>
+      simp only [List.map_cons, List.cons.injEq] at h
+      rw [suffixDemand_cons I, suffixDemand_cons I, h.1, ih h.2]
 
 private lemma demand_le_suffixDemand_drop (I : CppLcInstance G) (L : List G.Dart) {k : ℕ}
     (hk : k < L.length) : I.demand L[k].edge ≤ suffixDemand I (L.drop k) := by
@@ -156,6 +162,7 @@ private lemma suffixDemand_drop_ofFn (I : CppLcInstance G) {n : ℕ} (f : Fin n 
 /-- Suffix service and inter-segment deadheading cost of traversing `L` under orientation
 `dir : Fin L.length → Bool`, starting just before servicing `L[0]` and ending upon return to
 `I.depot` after `L[L.length - 1]`. -/
+@[expose]
 noncomputable def orientedTailCost (I : CppLcInstance G) (D : V → V → ℝ)
     (L : List G.Dart) (dir : Fin L.length → Bool) : ℝ :=
   ∑ k : Fin L.length,
@@ -177,6 +184,7 @@ lemma orientedTailCost_def (I : CppLcInstance G) (D : V → V → ℝ) (L : List
 orientations `dir : Fin L.length → Bool`, including the initial deadhead from `I.depot` to the
 first dart, servicing all edges of `L`, deadheading via `D`, and returning to `I.depot` (`0` when
 `L = []`). -/
+@[expose]
 noncomputable def orientedSeqCost (I : CppLcInstance G) (D : V → V → ℝ)
     (L : List G.Dart) (dir : Fin L.length → Bool) : ℝ :=
   if h : 0 < L.length then
@@ -197,7 +205,9 @@ lemma orientedSeqCost_cons (I : CppLcInstance G) (D : V → V → ℝ)
     (d : G.Dart) (L' : List G.Dart) (dir : Fin (d :: L').length → Bool) :
     orientedSeqCost I D (d :: L') dir =
       D I.depot (orientedDart d (dir 0)).fst * (I.curbWeight + suffixDemand I (d :: L')) +
-        orientedTailCost I D (d :: L') dir := by simp [orientedSeqCost_def]
+        orientedTailCost I D (d :: L') dir := by
+  rw [orientedSeqCost_def I]
+  simp
 
 private lemma orientedTailCost_singleton (I : CppLcInstance G) (D : V → V → ℝ)
     (d : G.Dart) (dir : Fin 1 → Bool) :
@@ -247,6 +257,7 @@ theorem orientedSeqCost_nonneg (I : CppLcInstance G) {D : V → V → ℝ}
 /-- Repaired backward dynamic programming recurrence computing `(z₁(S_k), z₂(S_k))` from the
 singleton base case at the final edge (equivalent to zero terminal value at `m + 1` with dummy
 vertex `I.depot`). -/
+@[expose]
 noncomputable def dpTailCost (I : CppLcInstance G) (D : V → V → ℝ) : List G.Dart → ℝ × ℝ
   | [] => (0, 0)
   | [d] =>
@@ -276,6 +287,7 @@ lemma dpTailCost_cons_cons (I : CppLcInstance G) (D : V → V → ℝ) (d₁ d�
 
 /-- Minimum load-dependent sequence cost `z(S)` over all `2^m` edge orientations, computed in
 `O(m)` time by `dpTailCost`. -/
+@[expose]
 noncomputable def dpCost (I : CppLcInstance G) (D : V → V → ℝ) : List G.Dart → ℝ
   | [] => 0
   | d :: L' =>
@@ -495,6 +507,7 @@ section SegmentedTourBridge
 variable {V : Type*} {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj] {I : CppLcInstance G}
 
 /-- The ordered list of serviced darts `S.serviceDart` of a `SegmentedTour`. -/
+@[expose]
 def SegmentedTour.dartList {hm : 0 < G.edgeFinset.card} (S : SegmentedTour I hm) : List G.Dart :=
   List.ofFn S.serviceDart
 
@@ -687,7 +700,7 @@ theorem exists_segmentedTour_cost_eq_dpCost (hm : 0 < G.edgeFinset.card)
 
 end SegmentedTourBridge
 
-section BoundaryErratumCounterexample
+section BoundaryDiscrepancyCounterexample
 
 /-- Literal Section 2.3 DP tail recurrence (lines 243–253 of `main.tex`), applying the `k = m`
 step to the dummy terminal edge `{I.depot, I.depot}` with `f_{m+1} = 0` alongside
@@ -711,6 +724,7 @@ noncomputable def literalDpTailCost {V : Type*} {G : SimpleGraph V}
      svc + min (D d₁.fst d₂.fst * w + tail.1) (D d₁.fst d₂.snd * w + tail.2))
 
 /-- Literal Section 2.3 DP sequence cost `z(S)` induced by `literalDpTailCost`. -/
+@[expose]
 noncomputable def literalDpCost {V : Type*} {G : SimpleGraph V}
     (I : CppLcInstance G) (D : V → V → ℝ) : List G.Dart → ℝ
   | [] => 0
@@ -763,6 +777,7 @@ theorem literalDpCost_eq_dpCost_add {V : Type*} {G : SimpleGraph V}
     simp only [← add_assoc, min_add_add_right]
 
 /-- Three-edge reference sequence `[(0, 1), (0, 2), (1, 2)]` on `triangleGraph` (`K_3`). -/
+@[expose]
 def triangleCounterSeq : List triangleGraph.Dart :=
   [⟨(0, 1), by decide⟩, ⟨(0, 2), by decide⟩, ⟨(1, 2), by decide⟩]
 
@@ -921,7 +936,7 @@ theorem literalDpCost_triangleCounterSeq_eq_dpCost_add_two :
   obtain ⟨_, _, _, _, h10, _, _, _, h20⟩ := triangleInstance_dist_table
   rw [hlit, hlast, hdepot, hW, h20, h10]; norm_num
 
-/-- Strict inequality demonstrating the Section 2.3 boundary double-counting erratum on
+/-- Strict inequality demonstrating the Section 2.3 boundary double-counting discrepancy on
 `triangleInstance`: `dpCost < literalDpCost`. -/
 theorem dpCost_triangleCounterSeq_lt_literalDpCost :
     dpCost triangleInstance triangleInstance.shortestDist triangleCounterSeq <
@@ -955,6 +970,10 @@ theorem orientedSeqCost_triangleCounterSeq_min :
   rw [h10]
   norm_num
 
-end BoundaryErratumCounterexample
+end BoundaryDiscrepancyCounterexample
+
+attribute [nolint defsWithUnderscore]
+  orientedDart suffixDemand orientedTailCost orientedSeqCost dpTailCost dpCost
+  SegmentedTour.dartList literalDpTailCost literalDpCost triangleCounterSeq
 
 end Papers.arxiv_2607_22542

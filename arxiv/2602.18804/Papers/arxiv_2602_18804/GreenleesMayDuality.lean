@@ -89,7 +89,7 @@ All declarations below reside in `namespace Papers.arxiv_2602_18804`:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2602.18804v1`):
-  - Section 1.5 (`\label{ad}`, lines 218–229):
+  - Section 1.5 (Eq. (1), lines 218–229):
     `Papers.arxiv_2602_18804.adicCompletionCoprimeHomEquivPowerTorsionPrimeHom`,
     `Papers.arxiv_2602_18804.adicCompletionCoprimeAdjunctionPowerTorsionPrime`,
     `Papers.arxiv_2602_18804.instIsLeftAdjointAdicCompletionFunctorToPrime`,
@@ -99,16 +99,16 @@ All declarations below reside in `namespace Papers.arxiv_2602_18804`:
     `Papers.arxiv_2602_18804.idealCoprimeObjProp` (together with
     `Module.idealReducedObjProp` and `Module.idealCoreducedObjProp` from
     `PaperLib.RingTheory.AdicCompletion.TorsionAdjunction`).
-  - Proposition 4.1 (`\label{Ip-Icp}`, lines 609–623):
+  - Proposition 4.1 (Eqs. (4)–(5), lines 609–623):
     `Papers.arxiv_2602_18804.IsIdealPrime.instIsIdealCoprimePowerTorsion`,
     `Papers.arxiv_2602_18804.IsIdealCoprime.instIsIdealPrimeAdicCompletion`,
     `Papers.arxiv_2602_18804.powerTorsionFunctorToCoprime`,
     `Papers.arxiv_2602_18804.adicCompletionFunctorToPrime`.
-  - Equations (`\label{ItortionF}`, lines 636–642):
+  - Equations (6)–(7) (lines 636–642):
     `Ideal.powerTorsionFunctorToCoreduced`, `Ideal.adicCompletionFunctorToReduced`,
     `Ideal.adicCompletionCoreducedAdjunctionPowerTorsionReduced`
     (`PaperLib.RingTheory.AdicCompletion.TorsionAdjunction`).
-  - Theorem 4.1 (`\label{GM}` & Chart 3 `\label{GM duality}`, lines 645–677):
+  - Theorem 4.1 & Chart 3 (lines 645–677):
     `Papers.arxiv_2602_18804.idealPrimeObjProp_le_idealReducedObjProp`,
     `Papers.arxiv_2602_18804.idealCoprimeObjProp_le_idealCoreducedObjProp`,
     `Papers.arxiv_2602_18804.ιOfLECompAdicCompletionFunctorToReducedIsoPrime`,
@@ -128,7 +128,7 @@ All declarations below reside in `namespace Papers.arxiv_2602_18804`:
     `Papers.arxiv_2602_18804.isIdealPrime_span_two_int`,
     `Papers.arxiv_2602_18804.powerTorsion_span_two_int_eq_bot`,
     `Papers.arxiv_2602_18804.adicCompletionSpanTwoQuotientHomEquivPowerTorsionInt`.
-  - Theorem 4.2 (`\label{MGM}`, lines 689–701):
+  - Theorem 4.2 (lines 689–701):
     `Papers.arxiv_2602_18804.isIdealPrime_and_powerTorsion_eq_top_iff_smul_top_eq_bot`,
     `Papers.arxiv_2602_18804.isIdealCoprime_and_isAdicComplete_iff_smul_top_eq_bot`,
     `isIdealPrime_and_powerTorsion_eq_top_iff_isIdealCoprime_and_isAdicComplete`,
@@ -177,7 +177,7 @@ instance IsIdealCoprime.instIsIdealPrimeAdicCompletion {I : Ideal R} {M : Type v
 any `I`-coprime `R`-module `M` and any `I`-prime `R`-module `N` (over an arbitrary commutative
 ring `R` and arbitrary ideal `I`), precomposition with `AdicCompletion.of I M` induces an
 `R`-linear equivalence `(AdicCompletion I M →ₗ[R] N) ≃ₗ[R] (M →ₗ[R] I.powerTorsion N)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def adicCompletionCoprimeHomEquivPowerTorsionPrimeHom (I : Ideal R) (M : Type v)
     [AddCommGroup M] [Module R M] [IsIdealCoprime I M] (N : Type w) [AddCommGroup N] [Module R N]
     [IsIdealPrime I N] :
@@ -314,7 +314,7 @@ theorem bijective_of_adicCompletion_of_smul_top_eq_bot {I : Ideal R} {N : Type w
 
 /-- Explicit Greenlees–May `R`-linear hom-equivalence `(AdicCompletion I N →ₗ[R] M) ≃ₗ[R]
 (N →ₗ[R] I.powerTorsion M)` for any two `R`-modules `M` and `N` annihilated by `I`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def adicCompletionHomEquivPowerTorsionHomOfSmulTopEqBot {I : Ideal R} {M : Type v}
     [AddCommGroup M] [Module R M] {N : Type w} [AddCommGroup N] [Module R N]
     (hM : I • (⊤ : Submodule R M) = ⊥) (hN : I • (⊤ : Submodule R N) = ⊥) :
@@ -353,7 +353,7 @@ theorem isIdealCoprime_span_two_quotient_two_int :
 
 /-- Concrete non-annihilated Greenlees–May hom-equivalence pairing the `(2)`-coprime module
 `ℤ ⧸ (2)` with the non-annihilated `(2)`-prime module `ℤ`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def adicCompletionSpanTwoQuotientHomEquivPowerTorsionInt :
     (AdicCompletion (Ideal.span {(2 : ℤ)}) (ℤ ⧸ Ideal.span {(2 : ℤ)}) →ₗ[ℤ] ℤ) ≃ₗ[ℤ]
       ((ℤ ⧸ Ideal.span {(2 : ℤ)}) →ₗ[ℤ] (Ideal.span {(2 : ℤ)}).powerTorsion ℤ) :=
@@ -372,7 +372,7 @@ section ObjProps
 variable {R : Type u} [CommRing R]
 
 /-- The `ObjectProperty` on `ModuleCat.{v} R` cutting out `I`-prime `R`-modules. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def idealPrimeObjProp (I : Ideal R) : ObjectProperty (ModuleCat.{v} R) :=
   fun M ↦ IsIdealPrime I M
 
@@ -397,7 +397,7 @@ theorem idealPrimeObjProp_le_idealReducedObjProp (I : Ideal R) :
   fun M hM ↦ @IsIdealPrime.toIsIdealReduced R M _ _ _ I hM
 
 /-- The `ObjectProperty` on `ModuleCat.{v} R` cutting out `I`-coprime `R`-modules. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def idealCoprimeObjProp (I : Ideal R) : ObjectProperty (ModuleCat.{v} R) :=
   fun M ↦ IsIdealCoprime I M
 
@@ -423,7 +423,7 @@ theorem idealCoprimeObjProp_le_idealCoreducedObjProp (I : Ideal R) :
 
 /-- The `ObjectProperty` on `ModuleCat.{v} R` cutting out `R`-modules that are both `I`-coprime
 and `I`-adically complete. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def idealCoprimeCompleteObjProp (I : Ideal R) : ObjectProperty (ModuleCat.{v} R) :=
   fun M ↦ IsIdealCoprime I M ∧ IsAdicComplete I M
 
@@ -467,7 +467,7 @@ instance instIsAdicCompleteCoprimeCompleteObj {I : Ideal R}
 
 /-- The `ObjectProperty` on `ModuleCat.{v} R` cutting out `R`-modules that are both `I`-prime and
 `I`-torsion (`I.powerTorsion M = ⊤`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def idealPrimeTorsionObjProp (I : Ideal R) : ObjectProperty (ModuleCat.{v} R) :=
   fun M ↦ IsIdealPrime I M ∧ I.powerTorsion M = ⊤
 
@@ -521,7 +521,7 @@ variable {R : Type u} [CommRing R]
 
 /-- Restriction of `I.powerTorsionFunctor` to a functor from `(idealPrimeObjProp I)` to
 `(idealCoprimeObjProp I)` via `ObjectProperty.lift`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def powerTorsionFunctorToCoprime (I : Ideal R) :
     (idealPrimeObjProp.{u, u} I).FullSubcategory ⥤
       (idealCoprimeObjProp.{u, u} I).FullSubcategory :=
@@ -551,7 +551,7 @@ theorem powerTorsionFunctorToCoprime_map_hom (I : Ideal R)
 
 /-- Restriction of `I.adicCompletionFunctor` to a functor from `(idealCoprimeObjProp I)` to
 `(idealPrimeObjProp I)` via `ObjectProperty.lift`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def adicCompletionFunctorToPrime (I : Ideal R) :
     (idealCoprimeObjProp.{u, u} I).FullSubcategory ⥤
       (idealPrimeObjProp.{u, u} I).FullSubcategory :=
@@ -581,7 +581,7 @@ theorem adicCompletionFunctorToPrime_map_hom (I : Ideal R)
 
 /-- Commutative-square natural isomorphism witnessing that `adicCompletionFunctorToPrime I`
 intertwines `I.adicCompletionFunctorToReduced` along `ObjectProperty.ιOfLE`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def ιOfLECompAdicCompletionFunctorToReducedIsoPrime (I : Ideal R) :
     ObjectProperty.ιOfLE (idealCoprimeObjProp_le_idealCoreducedObjProp.{u, u} I) ⋙
         I.adicCompletionFunctorToReduced ≅
@@ -594,7 +594,7 @@ noncomputable def ιOfLECompAdicCompletionFunctorToReducedIsoPrime (I : Ideal R)
 
 /-- Commutative-square natural isomorphism witnessing that `powerTorsionFunctorToCoprime I`
 intertwines `I.powerTorsionFunctorToCoreduced` along `ObjectProperty.ιOfLE`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def ιOfLECompPowerTorsionFunctorToCoreducedIsoCoprime (I : Ideal R) :
     ObjectProperty.ιOfLE (idealPrimeObjProp_le_idealReducedObjProp.{u, u} I) ⋙
         I.powerTorsionFunctorToCoreduced ≅
@@ -608,6 +608,7 @@ def ιOfLECompPowerTorsionFunctorToCoreducedIsoCoprime (I : Ideal R) :
 /-- Categorical Greenlees–May adjunction `Λ_I ⊣ Γ_I` restricted to the full subcategories of
 `I`-coprime modules and `I`-prime modules over an arbitrary commutative ring `R` and arbitrary
 ideal `I`. -/
+@[nolint defsWithUnderscore]
 noncomputable def adicCompletionCoprimeAdjunctionPowerTorsionPrime (I : Ideal R) :
     adicCompletionFunctorToPrime I ⊣ powerTorsionFunctorToCoprime I :=
   I.restrictAdicCompletionCoreducedAdjunction
@@ -678,7 +679,7 @@ theorem adicCompletionCoprimeAdjunctionPowerTorsionPrime_homEquiv_hom_hom (I : I
 
 /-- Restriction of `I.adicCompletionFunctor` to `(idealCoprimeCompleteObjProp I)` landing in
 `(idealPrimeTorsionObjProp I)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def adicCompletionFunctorToPrimeTorsion (I : Ideal R) :
     (idealCoprimeCompleteObjProp.{u, u} I).FullSubcategory ⥤
       (idealPrimeTorsionObjProp.{u, u} I).FullSubcategory :=
@@ -712,7 +713,7 @@ theorem adicCompletionFunctorToPrimeTorsion_map_hom (I : Ideal R)
 
 /-- Restriction of `I.powerTorsionFunctor` to `(idealPrimeTorsionObjProp I)` landing in
 `(idealCoprimeCompleteObjProp I)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def powerTorsionFunctorToCoprimeComplete (I : Ideal R) :
     (idealPrimeTorsionObjProp.{u, u} I).FullSubcategory ⥤
       (idealCoprimeCompleteObjProp.{u, u} I).FullSubcategory :=
@@ -746,6 +747,7 @@ theorem powerTorsionFunctorToCoprimeComplete_map_hom (I : Ideal R)
 
 /-- Restriction of the Greenlees–May adjunction to `I`-coprime `I`-adically complete modules and
 `I`-prime `I`-torsion modules. -/
+@[nolint defsWithUnderscore]
 noncomputable def adicCompletionCoprimeCompleteAdjunctionPrimeTorsion (I : Ideal R) :
     adicCompletionFunctorToPrimeTorsion I ⊣ powerTorsionFunctorToCoprimeComplete I :=
   I.restrictAdicCompletionCoreducedAdjunction
@@ -808,7 +810,7 @@ instance instIsIsoCounitAdicCompletionCoprimeCompleteAdjunction (I : Ideal R)
 
 /-- Unconditional module-level Matlis–Greenlees–May categorical equivalence between `I`-coprime
 `I`-adically complete `R`-modules and `I`-prime `I`-torsion `R`-modules via `Λ_I` and `Γ_I`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def mgmCoprimeCompleteEquivPrimeTorsion (I : Ideal R) :
     (idealCoprimeCompleteObjProp.{u, u} I).FullSubcategory ≌
       (idealPrimeTorsionObjProp.{u, u} I).FullSubcategory :=

@@ -35,28 +35,29 @@ compatibility identity `Δ = 0`.
 - `qVal`, `sVal`, `pVal`, `rVal`, `rho20`, `rho30`, `v20`, `v21`, `v30`, `v31`: row-2 and row-3
   orthogonal completions via `completionPair`, exact formulas, and positivity of radii.
 - `tauVal`, `r40`, `v40`, `v41`: row-4 completion in `span {Y, T}` with `⟨e₀, v₄₁⟩ = 0`.
-- `a1`, `a2`, `b1`, `b2`, `DeltaConst`, `r50`, `v50`, `v51`: projection coordinates onto
-  `span {v₁₃, v₄₃}`, the compatibility identity `a₁ b₂ - a₂ b₁ = 0` (`DeltaConst = 0`), and row-5
-  completion.
+- `a1`, `a2`, `b1`, `b2`, `DeltaConst`, `compatibility_factor_general`, `compatibility_factor`,
+  `compatibility_eq_zero`, `r50`, `v50`, `v51`: projection coordinates onto
+  `span {v₁₃, v₄₃}`, the symbolic compatibility factorization (Eq. (24)), its instantiation
+  `a₁ b₂ - a₂ b₁ = 0` (`DeltaConst = 0`), and row-5 completion.
 - `V29Entry`: the 30 off-diagonal entries of the order-six array `V₂₉`.
 
 ## Source correspondence
 
 From `QLS6_cardinality_29.tex` (`arXiv:2608.12607`), Section 3:
-- : `V29Entry`.
-- , : `v12`, `v42`, `v15`, `v45`.
-- , , , ,
-  : `r13`, `r43`, `v13`, `v10`, `v43`, `TVec`.
-- : `v53`.
-- : `v20`, `v21`, `v30`, `v31`, `rho20`, `rho30`.
-- : `tauVal`, `r40`, `v40`, `v41`.
-- , , ,
-  , : `a1`, `a2`, `b1`, `b2`, `DeltaConst`,
+- Eq. (1): `V29Entry`.
+- Eqs. (10)–(11): `v12`, `v42`, `v15`, `v45`.
+- Eqs. (12)–(16): `r13`, `r43`, `v13`, `v10`, `v43`, `TVec`.
+- Eq. (17): `v53`.
+- Eqs. (18)–(19): `v20`, `v21`, `v30`, `v31`, `rho20`, `rho30`.
+- Eq. (20): `tauVal`, `r40`, `v40`, `v41`.
+- Eqs. (21)–(25): `a1`, `a2`, `b1`, `b2`, `DeltaConst`, `compatibility_factor_general`,
   `compatibility_eq_zero`, `compatibility_factor`, `r50`, `v50`, `v51`.
 
 ## Formalization Notes
 
-None.
+Eq. (24) (`QLS6_cardinality_29.tex:405-408`) is proved symbolically for arbitrary unit-circle
+parameters with nonzero denominators (`compatibility_factor_general`) and instantiated at the
+rational parameters of Eq. (2) (`compatibility_factor`).
 -/
 
 public section
@@ -66,15 +67,19 @@ namespace Papers.arxiv_2608_12607
 /-! ### First two rotations -/
 
 /-- First rotated vector `v₁₂ = μ W + ν e₄` in `span {W, e₄}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def v12 : EuclideanSpace ℝ (Fin 5) := muParam • WVec + nuParam • stdBasis 4
 
 /-- Second rotated vector `v₄₂ = ν W - μ e₄` in `span {W, e₄}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def v42 : EuclideanSpace ℝ (Fin 5) := nuParam • WVec - muParam • stdBasis 4
 
 /-- First rotated vector `v₁₅ = ξ U - η e₁` in `span {U, e₁}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def v15 : EuclideanSpace ℝ (Fin 5) := xiParam • UVec - etaParam • stdBasis 1
 
 /-- Second rotated vector `v₄₅ = η U + ξ e₁` in `span {U, e₁}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def v45 : EuclideanSpace ℝ (Fin 5) := etaParam • UVec + xiParam • stdBasis 1
 
 theorem v12_def : v12 = muParam • WVec + nuParam • stdBasis 4 := by rfl
@@ -254,9 +259,11 @@ theorem v15_v45_orthonormal : Orthonormal ℝ (pairVec v15 v45) :=
 /-! ### Second rotations -/
 
 /-- Normalizing radius `r₁₃ = √(η² + (κ ν)²)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def r13 : ℝ := Real.sqrt (etaParam ^ 2 + (kappaParam * nuParam) ^ 2)
 
 /-- Normalizing radius `r₄₃ = √(ξ² + (κ μ)²)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def r43 : ℝ := Real.sqrt (xiParam ^ 2 + (kappaParam * muParam) ^ 2)
 
 theorem r13_def : r13 = Real.sqrt (etaParam ^ 2 + (kappaParam * nuParam) ^ 2) := by rfl
@@ -284,18 +291,22 @@ theorem r43_sq_eq : r43 ^ 2 = xiParam ^ 2 + kappaParam ^ 2 * muParam ^ 2 := by
   rw [r43_sq, xiParam_eq, kappaParam_eq, muParam_eq]; norm_num
 
 /-- Rotated vector `v₁₃ = (η v₄₂ + κ ν v₄₅) / r₁₃`. -/
+@[nolint defsWithUnderscore]
 noncomputable def v13 : EuclideanSpace ℝ (Fin 5) :=
   rotNormVec1 etaParam (kappaParam * nuParam) v42 v45
 
 /-- Rotated vector `v₁₀ = (κ ν v₄₂ - η v₄₅) / r₁₃`. -/
+@[nolint defsWithUnderscore]
 noncomputable def v10 : EuclideanSpace ℝ (Fin 5) :=
   rotNormVec2 etaParam (kappaParam * nuParam) v42 v45
 
 /-- Rotated vector `v₄₃ = (ξ v₁₂ + κ μ v₁₅) / r₄₃`. -/
+@[nolint defsWithUnderscore]
 noncomputable def v43 : EuclideanSpace ℝ (Fin 5) :=
   rotNormVec1 xiParam (kappaParam * muParam) v12 v15
 
 /-- Rotated vector `T = (κ μ v₁₂ - ξ v₁₅) / r₄₃`. -/
+@[nolint defsWithUnderscore]
 noncomputable def TVec : EuclideanSpace ℝ (Fin 5) :=
   rotNormVec2 xiParam (kappaParam * muParam) v12 v15
 
@@ -445,6 +456,7 @@ theorem TVec_eq_smul_vec5 :
 /-! ### Column 3 completion -/
 
 /-- Column-3 completion vector `v₅₃ = v₁₃ × v₄₃` in `span {e₁, e₃, e₄}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def v53 : EuclideanSpace ℝ (Fin 5) := cross134 v13 v43
 
 theorem v53_def : v53 = cross134 v13 v43 := by rfl
@@ -467,33 +479,43 @@ theorem inner_v43_v53 : inner ℝ v43 v53 = 0 :=
 /-! ### Completions for rows 2 and 3 -/
 
 /-- Inner product `⟨v₁₀, Q⟩` used in the row-2 completion. -/
+@[nolint defsWithUnderscore]
 noncomputable def qVal : ℝ := inner ℝ v10 QVec
 
 /-- Inner product `⟨v₁₀, S⟩` used in the row-2 completion. -/
+@[nolint defsWithUnderscore]
 noncomputable def sVal : ℝ := inner ℝ v10 SVec
 
 /-- Inner product `⟨v₁₀, P⟩` used in the row-3 completion. -/
+@[nolint defsWithUnderscore]
 noncomputable def pVal : ℝ := inner ℝ v10 PVec
 
 /-- Inner product `⟨v₁₀, R⟩` used in the row-3 completion. -/
+@[nolint defsWithUnderscore]
 noncomputable def rVal : ℝ := inner ℝ v10 RVec
 
 /-- Normalizing radius `ρ₂₀ = √(⟨v₁₀, Q⟩² + ⟨v₁₀, S⟩²)` for row 2. -/
+@[nolint defsWithUnderscore]
 noncomputable def rho20 : ℝ := Real.sqrt (qVal ^ 2 + sVal ^ 2)
 
 /-- Normalizing radius `ρ₃₀ = √(⟨v₁₀, P⟩² + ⟨v₁₀, R⟩²)` for row 3. -/
+@[nolint defsWithUnderscore]
 noncomputable def rho30 : ℝ := Real.sqrt (pVal ^ 2 + rVal ^ 2)
 
 /-- Row-2 completion first vector `v₂₀ = (𝒞_{v₁₀}(Q, S))₁`. -/
+@[nolint defsWithUnderscore]
 noncomputable def v20 : EuclideanSpace ℝ (Fin 5) := (completionPair v10 QVec SVec).1
 
 /-- Row-2 completion second vector `v₂₁ = (𝒞_{v₁₀}(Q, S))₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def v21 : EuclideanSpace ℝ (Fin 5) := (completionPair v10 QVec SVec).2
 
 /-- Row-3 completion first vector `v₃₀ = (𝒞_{v₁₀}(P, R))₁`. -/
+@[nolint defsWithUnderscore]
 noncomputable def v30 : EuclideanSpace ℝ (Fin 5) := (completionPair v10 PVec RVec).1
 
 /-- Row-3 completion second vector `v₃₁ = (𝒞_{v₁₀}(P, R))₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def v31 : EuclideanSpace ℝ (Fin 5) := (completionPair v10 PVec RVec).2
 
 theorem qVal_def : qVal = inner ℝ v10 QVec := by rfl
@@ -593,15 +615,19 @@ theorem inner_v10_v30 : inner ℝ v10 v30 = 0 := completionPair_fst_inner_self v
 /-! ### Row 4 completion -/
 
 /-- Projection coordinate `τ = ⟨e₀, T⟩` used in the row-4 completion. -/
+@[nolint defsWithUnderscore]
 noncomputable def tauVal : ℝ := inner ℝ (stdBasis 0) TVec
 
 /-- Normalizing radius `r₄₀ = √(α² + τ²)` for row 4. -/
+@[nolint defsWithUnderscore]
 noncomputable def r40 : ℝ := Real.sqrt (alphaParam ^ 2 + tauVal ^ 2)
 
 /-- Row-4 completion first vector `v₄₀ = (α Y + τ T) / r₄₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def v40 : EuclideanSpace ℝ (Fin 5) := rotNormVec1 alphaParam tauVal YVec TVec
 
 /-- Row-4 completion second vector `v₄₁ = (τ Y - α T) / r₄₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def v41 : EuclideanSpace ℝ (Fin 5) := rotNormVec2 alphaParam tauVal YVec TVec
 
 theorem tauVal_def : tauVal = inner ℝ (stdBasis 0) TVec := by rfl
@@ -653,19 +679,24 @@ theorem inner_stdBasis_zero_v41 : inner ℝ (stdBasis 0) v41 = 0 := by
 /-! ### Compatibility condition and row 5 completion -/
 
 /-- Projection coordinate `a₁ = ⟨v₂₀, v₁₃⟩` onto `span {v₁₃, v₄₃}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def a1 : ℝ := inner ℝ v20 v13
 
 /-- Projection coordinate `a₂ = ⟨v₂₀, v₄₃⟩` onto `span {v₁₃, v₄₃}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def a2 : ℝ := inner ℝ v20 v43
 
 /-- Projection coordinate `b₁ = ⟨v₃₀, v₁₃⟩` onto `span {v₁₃, v₄₃}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def b1 : ℝ := inner ℝ v30 v13
 
 /-- Projection coordinate `b₂ = ⟨v₃₀, v₄₃⟩` onto `span {v₁₃, v₄₃}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def b2 : ℝ := inner ℝ v30 v43
 
 /-- Polynomial compatibility invariant `Δ` whose vanishing ensures linear dependence of the
 projections of `v₂₀` and `v₃₀` onto `span {v₁₃, v₄₃}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def DeltaConst : ℝ :=
   phiParam ^ 2 * gammaParam ^ 2 * xiParam ^ 2 * etaParam ^ 2 +
     2 * alphaParam * muParam * deltaParam * epsParam * phiParam * gammaParam *
@@ -733,24 +764,584 @@ theorem b2_eq :
     phiParam_eq, muParam_eq, nuParam_eq, xiParam_eq, etaParam_eq, kappaParam_eq, NConst_eq]
   field_simp; nlinarith [hs481]
 
+/-! ### Symbolic compatibility factorization (Eq. (24)) -/
+
+/-- Symbolic normalization constant `N = √(φ² + α² ε²)` for arbitrary parameters. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramN (α ε φ : ℝ) : ℝ :=
+  Real.sqrt (φ ^ 2 + α ^ 2 * ε ^ 2)
+
+/-- Symbolic ratio constant `κ = α ε / φ` for arbitrary parameters. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramKappa (α ε φ : ℝ) : ℝ :=
+  α * ε / φ
+
+/-- Symbolic seed vector `P(γ, δ) = γ e₁ + δ e₄`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramP (γ δ : ℝ) : EuclideanSpace ℝ (Fin 5) :=
+  γ • stdBasis 1 + δ • stdBasis 4
+
+/-- Symbolic seed vector `Q(γ, δ) = δ e₁ - γ e₄`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramQ (γ δ : ℝ) : EuclideanSpace ℝ (Fin 5) :=
+  δ • stdBasis 1 - γ • stdBasis 4
+
+/-- Symbolic seed vector `R(ε, φ) = ε e₂ + φ e₃`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramR (ε φ : ℝ) : EuclideanSpace ℝ (Fin 5) :=
+  ε • stdBasis 2 + φ • stdBasis 3
+
+/-- Symbolic seed vector `S(ε, φ) = φ e₂ - ε e₃`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramS (ε φ : ℝ) : EuclideanSpace ℝ (Fin 5) :=
+  φ • stdBasis 2 - ε • stdBasis 3
+
+/-- Symbolic seed vector `U(α, β, ε, φ)`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramU (α β ε φ : ℝ) : EuclideanSpace ℝ (Fin 5) :=
+  (1 / paramN α ε φ) •
+    ((β * φ) • stdBasis 0 - (α * φ) • stdBasis 2 + (α * ε) • stdBasis 3)
+
+/-- Symbolic seed vector `W(α, β, ε, φ)`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramW (α β ε φ : ℝ) : EuclideanSpace ℝ (Fin 5) :=
+  (1 / paramN α ε φ) •
+    (-(α * β * ε) • stdBasis 0 + (α ^ 2 * ε) • stdBasis 2 + φ • stdBasis 3)
+
+/-- Symbolic rotated vector `v₁₂ = μ W + ν e₄`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramV12 (α β ε φ μ ν : ℝ) : EuclideanSpace ℝ (Fin 5) :=
+  μ • paramW α β ε φ + ν • stdBasis 4
+
+/-- Symbolic rotated vector `v₄₂ = ν W - μ e₄`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramV42 (α β ε φ μ ν : ℝ) : EuclideanSpace ℝ (Fin 5) :=
+  ν • paramW α β ε φ - μ • stdBasis 4
+
+/-- Symbolic rotated vector `v₁₅ = ξ U - η e₁`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramV15 (α β ε φ ξ η : ℝ) : EuclideanSpace ℝ (Fin 5) :=
+  ξ • paramU α β ε φ - η • stdBasis 1
+
+/-- Symbolic rotated vector `v₄₅ = η U + ξ e₁`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramV45 (α β ε φ ξ η : ℝ) : EuclideanSpace ℝ (Fin 5) :=
+  η • paramU α β ε φ + ξ • stdBasis 1
+
+/-- Symbolic normalizing radius `r₁₃ = √(η² + (κ ν)²)`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramR13 (α ε φ ν η : ℝ) : ℝ :=
+  Real.sqrt (η ^ 2 + (paramKappa α ε φ * ν) ^ 2)
+
+/-- Symbolic normalizing radius `r₄₃ = √(ξ² + (κ μ)²)`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramR43 (α ε φ μ ξ : ℝ) : ℝ :=
+  Real.sqrt (ξ ^ 2 + (paramKappa α ε φ * μ) ^ 2)
+
+/-- Symbolic rotated vector `v₁₃ = (η v₄₂ + κ ν v₄₅) / r₁₃`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramV13 (α β ε φ μ ν ξ η : ℝ) : EuclideanSpace ℝ (Fin 5) :=
+  rotNormVec1 η (paramKappa α ε φ * ν) (paramV42 α β ε φ μ ν) (paramV45 α β ε φ ξ η)
+
+/-- Symbolic rotated vector `v₁₀ = (κ ν v₄₂ - η v₄₅) / r₁₃`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramV10 (α β ε φ μ ν ξ η : ℝ) : EuclideanSpace ℝ (Fin 5) :=
+  rotNormVec2 η (paramKappa α ε φ * ν) (paramV42 α β ε φ μ ν) (paramV45 α β ε φ ξ η)
+
+/-- Symbolic rotated vector `v₄₃ = (ξ v₁₂ + κ μ v₁₅) / r₄₃`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramV43 (α β ε φ μ ν ξ η : ℝ) : EuclideanSpace ℝ (Fin 5) :=
+  rotNormVec1 ξ (paramKappa α ε φ * μ) (paramV12 α β ε φ μ ν) (paramV15 α β ε φ ξ η)
+
+/-- Symbolic normalizing radius `ρ₂₀ = √(⟨v₁₀, Q⟩² + ⟨v₁₀, S⟩²)`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramRho20 (α β ε φ γ δ μ ν ξ η : ℝ) : ℝ :=
+  Real.sqrt
+    (inner ℝ (paramV10 α β ε φ μ ν ξ η) (paramQ γ δ) ^ 2 +
+      inner ℝ (paramV10 α β ε φ μ ν ξ η) (paramS ε φ) ^ 2)
+
+/-- Symbolic normalizing radius `ρ₃₀ = √(⟨v₁₀, P⟩² + ⟨v₁₀, R⟩²)`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramRho30 (α β ε φ γ δ μ ν ξ η : ℝ) : ℝ :=
+  Real.sqrt
+    (inner ℝ (paramV10 α β ε φ μ ν ξ η) (paramP γ δ) ^ 2 +
+      inner ℝ (paramV10 α β ε φ μ ν ξ η) (paramR ε φ) ^ 2)
+
+/-- Symbolic completion vector `v₂₀ = (𝒞_{v₁₀}(Q, S))₁`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramV20 (α β ε φ γ δ μ ν ξ η : ℝ) : EuclideanSpace ℝ (Fin 5) :=
+  (completionPair (paramV10 α β ε φ μ ν ξ η) (paramQ γ δ) (paramS ε φ)).1
+
+/-- Symbolic completion vector `v₃₀ = (𝒞_{v₁₀}(P, R))₁`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramV30 (α β ε φ γ δ μ ν ξ η : ℝ) : EuclideanSpace ℝ (Fin 5) :=
+  (completionPair (paramV10 α β ε φ μ ν ξ η) (paramP γ δ) (paramR ε φ)).1
+
+/-- Symbolic projection coordinate `a₁ = ⟨v₂₀, v₁₃⟩`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramA1 (α β ε φ γ δ μ ν ξ η : ℝ) : ℝ :=
+  inner ℝ (paramV20 α β ε φ γ δ μ ν ξ η) (paramV13 α β ε φ μ ν ξ η)
+
+/-- Symbolic projection coordinate `a₂ = ⟨v₂₀, v₄₃⟩`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramA2 (α β ε φ γ δ μ ν ξ η : ℝ) : ℝ :=
+  inner ℝ (paramV20 α β ε φ γ δ μ ν ξ η) (paramV43 α β ε φ μ ν ξ η)
+
+/-- Symbolic projection coordinate `b₁ = ⟨v₃₀, v₁₃⟩`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramB1 (α β ε φ γ δ μ ν ξ η : ℝ) : ℝ :=
+  inner ℝ (paramV30 α β ε φ γ δ μ ν ξ η) (paramV13 α β ε φ μ ν ξ η)
+
+/-- Symbolic projection coordinate `b₂ = ⟨v₃₀, v₄₃⟩`. -/
+@[nolint defsWithUnderscore]
+noncomputable def paramB2 (α β ε φ γ δ μ ν ξ η : ℝ) : ℝ :=
+  inner ℝ (paramV30 α β ε φ γ δ μ ν ξ η) (paramV43 α β ε φ μ ν ξ η)
+
+/-- Symbolic compatibility polynomial `Δ(α, β, ε, φ, γ, δ, μ, ν, ξ, η)` (Eq. (23)). -/
+@[nolint defsWithUnderscore]
+noncomputable def paramDelta (α β ε φ γ δ μ ν ξ η : ℝ) : ℝ :=
+  φ ^ 2 * γ ^ 2 * ξ ^ 2 * η ^ 2 +
+    2 * α * μ * δ * ε * φ * γ * ν * ξ * η -
+    α ^ 2 * ε ^ 2 * γ ^ 2 * μ ^ 2 * ν ^ 2 -
+    β ^ 2 * ε ^ 2 * φ ^ 2 * ν ^ 2 * ξ ^ 2
+
+theorem paramN_def (α ε φ : ℝ) : paramN α ε φ = Real.sqrt (φ ^ 2 + α ^ 2 * ε ^ 2) := by rfl
+
+theorem paramKappa_def (α ε φ : ℝ) : paramKappa α ε φ = α * ε / φ := by rfl
+
+theorem paramP_def (γ δ : ℝ) : paramP γ δ = γ • stdBasis 1 + δ • stdBasis 4 := by rfl
+
+theorem paramQ_def (γ δ : ℝ) : paramQ γ δ = δ • stdBasis 1 - γ • stdBasis 4 := by rfl
+
+theorem paramR_def (ε φ : ℝ) : paramR ε φ = ε • stdBasis 2 + φ • stdBasis 3 := by rfl
+
+theorem paramS_def (ε φ : ℝ) : paramS ε φ = φ • stdBasis 2 - ε • stdBasis 3 := by rfl
+
+theorem paramU_def (α β ε φ : ℝ) :
+    paramU α β ε φ =
+      (1 / paramN α ε φ) •
+        ((β * φ) • stdBasis 0 - (α * φ) • stdBasis 2 + (α * ε) • stdBasis 3) := by
+  rfl
+
+theorem paramW_def (α β ε φ : ℝ) :
+    paramW α β ε φ =
+      (1 / paramN α ε φ) •
+        (-(α * β * ε) • stdBasis 0 + (α ^ 2 * ε) • stdBasis 2 + φ • stdBasis 3) := by
+  rfl
+
+theorem paramV12_def (α β ε φ μ ν : ℝ) :
+    paramV12 α β ε φ μ ν = μ • paramW α β ε φ + ν • stdBasis 4 := by
+  rfl
+
+theorem paramV42_def (α β ε φ μ ν : ℝ) :
+    paramV42 α β ε φ μ ν = ν • paramW α β ε φ - μ • stdBasis 4 := by
+  rfl
+
+theorem paramV15_def (α β ε φ ξ η : ℝ) :
+    paramV15 α β ε φ ξ η = ξ • paramU α β ε φ - η • stdBasis 1 := by
+  rfl
+
+theorem paramV45_def (α β ε φ ξ η : ℝ) :
+    paramV45 α β ε φ ξ η = η • paramU α β ε φ + ξ • stdBasis 1 := by
+  rfl
+
+theorem paramR13_def (α ε φ ν η : ℝ) :
+    paramR13 α ε φ ν η = Real.sqrt (η ^ 2 + (paramKappa α ε φ * ν) ^ 2) := by
+  rfl
+
+theorem paramR43_def (α ε φ μ ξ : ℝ) :
+    paramR43 α ε φ μ ξ = Real.sqrt (ξ ^ 2 + (paramKappa α ε φ * μ) ^ 2) := by
+  rfl
+
+theorem paramV13_def (α β ε φ μ ν ξ η : ℝ) :
+    paramV13 α β ε φ μ ν ξ η =
+      rotNormVec1 η (paramKappa α ε φ * ν) (paramV42 α β ε φ μ ν) (paramV45 α β ε φ ξ η) := by
+  rfl
+
+theorem paramV10_def (α β ε φ μ ν ξ η : ℝ) :
+    paramV10 α β ε φ μ ν ξ η =
+      rotNormVec2 η (paramKappa α ε φ * ν) (paramV42 α β ε φ μ ν) (paramV45 α β ε φ ξ η) := by
+  rfl
+
+theorem paramV43_def (α β ε φ μ ν ξ η : ℝ) :
+    paramV43 α β ε φ μ ν ξ η =
+      rotNormVec1 ξ (paramKappa α ε φ * μ) (paramV12 α β ε φ μ ν) (paramV15 α β ε φ ξ η) := by
+  rfl
+
+theorem paramRho20_def (α β ε φ γ δ μ ν ξ η : ℝ) :
+    paramRho20 α β ε φ γ δ μ ν ξ η =
+      Real.sqrt
+        (inner ℝ (paramV10 α β ε φ μ ν ξ η) (paramQ γ δ) ^ 2 +
+          inner ℝ (paramV10 α β ε φ μ ν ξ η) (paramS ε φ) ^ 2) := by
+  rfl
+
+theorem paramRho30_def (α β ε φ γ δ μ ν ξ η : ℝ) :
+    paramRho30 α β ε φ γ δ μ ν ξ η =
+      Real.sqrt
+        (inner ℝ (paramV10 α β ε φ μ ν ξ η) (paramP γ δ) ^ 2 +
+          inner ℝ (paramV10 α β ε φ μ ν ξ η) (paramR ε φ) ^ 2) := by
+  rfl
+
+theorem paramV20_def (α β ε φ γ δ μ ν ξ η : ℝ) :
+    paramV20 α β ε φ γ δ μ ν ξ η =
+      (completionPair (paramV10 α β ε φ μ ν ξ η) (paramQ γ δ) (paramS ε φ)).1 := by
+  rfl
+
+theorem paramV30_def (α β ε φ γ δ μ ν ξ η : ℝ) :
+    paramV30 α β ε φ γ δ μ ν ξ η =
+      (completionPair (paramV10 α β ε φ μ ν ξ η) (paramP γ δ) (paramR ε φ)).1 := by
+  rfl
+
+theorem paramA1_def (α β ε φ γ δ μ ν ξ η : ℝ) :
+    paramA1 α β ε φ γ δ μ ν ξ η =
+      inner ℝ (paramV20 α β ε φ γ δ μ ν ξ η) (paramV13 α β ε φ μ ν ξ η) := by
+  rfl
+
+theorem paramA2_def (α β ε φ γ δ μ ν ξ η : ℝ) :
+    paramA2 α β ε φ γ δ μ ν ξ η =
+      inner ℝ (paramV20 α β ε φ γ δ μ ν ξ η) (paramV43 α β ε φ μ ν ξ η) := by
+  rfl
+
+theorem paramB1_def (α β ε φ γ δ μ ν ξ η : ℝ) :
+    paramB1 α β ε φ γ δ μ ν ξ η =
+      inner ℝ (paramV30 α β ε φ γ δ μ ν ξ η) (paramV13 α β ε φ μ ν ξ η) := by
+  rfl
+
+theorem paramB2_def (α β ε φ γ δ μ ν ξ η : ℝ) :
+    paramB2 α β ε φ γ δ μ ν ξ η =
+      inner ℝ (paramV30 α β ε φ γ δ μ ν ξ η) (paramV43 α β ε φ μ ν ξ η) := by
+  rfl
+
+theorem paramDelta_def (α β ε φ γ δ μ ν ξ η : ℝ) :
+    paramDelta α β ε φ γ δ μ ν ξ η =
+      φ ^ 2 * γ ^ 2 * ξ ^ 2 * η ^ 2 +
+        2 * α * μ * δ * ε * φ * γ * ν * ξ * η -
+        α ^ 2 * ε ^ 2 * γ ^ 2 * μ ^ 2 * ν ^ 2 -
+        β ^ 2 * ε ^ 2 * φ ^ 2 * ν ^ 2 * ξ ^ 2 := by
+  rfl
+
+private theorem paramN_pos {α ε φ : ℝ} (hφ : φ ≠ 0) : 0 < paramN α ε φ := by
+  rw [paramN]
+  exact Real.sqrt_pos.mpr (by positivity)
+
+private theorem paramN_sq {α ε φ : ℝ} : paramN α ε φ ^ 2 = φ ^ 2 + α ^ 2 * ε ^ 2 := by
+  rw [paramN, Real.sq_sqrt (by positivity)]
+
+private theorem paramR13_sq {α ε φ ν η : ℝ} :
+    paramR13 α ε φ ν η ^ 2 = η ^ 2 + (paramKappa α ε φ * ν) ^ 2 := by
+  rw [paramR13, Real.sq_sqrt (by positivity)]
+
+private theorem paramV13_eq_smul_vec5 {α β ε φ μ ν ξ η : ℝ} (hφ : φ ≠ 0) :
+    paramV13 α β ε φ μ ν ξ η =
+      (1 / paramR13 α ε φ ν η) •
+        vec5 0 (paramKappa α ε φ * ν * ξ) 0
+          ((paramN α ε φ / φ) * ν * η) (-(η * μ)) := by
+  have hN : paramN α ε φ ≠ 0 := (paramN_pos hφ).ne'
+  have hN2 : paramN α ε φ ^ 2 = φ ^ 2 + α ^ 2 * ε ^ 2 := paramN_sq
+  have hvec : η • paramV42 α β ε φ μ ν + (paramKappa α ε φ * ν) • paramV45 α β ε φ ξ η =
+      vec5 0 (paramKappa α ε φ * ν * ξ) 0 ((paramN α ε φ / φ) * ν * η) (-(η * μ)) := by
+    ext i
+    fin_cases i <;>
+      simp [paramV42, paramV45, paramW, paramU, paramKappa, div_eq_inv_mul]
+    · field_simp; ring
+    · field_simp; ring
+    · field_simp; rw [hN2]
+  rw [paramV13, rotNormVec1_eq]
+  change (1 / paramR13 α ε φ ν η) • _ = _
+  rw [hvec]
+
+private theorem paramV43_eq_smul_vec5 {α β ε φ μ ν ξ η : ℝ} (hφ : φ ≠ 0) :
+    paramV43 α β ε φ μ ν ξ η =
+      (1 / paramR43 α ε φ μ ξ) •
+        vec5 0 (-(paramKappa α ε φ * μ * η)) 0
+          ((paramN α ε φ / φ) * μ * ξ) (ξ * ν) := by
+  have hN : paramN α ε φ ≠ 0 := (paramN_pos hφ).ne'
+  have hN2 : paramN α ε φ ^ 2 = φ ^ 2 + α ^ 2 * ε ^ 2 := paramN_sq
+  have hvec : ξ • paramV12 α β ε φ μ ν + (paramKappa α ε φ * μ) • paramV15 α β ε φ ξ η =
+      vec5 0 (-(paramKappa α ε φ * μ * η)) 0 ((paramN α ε φ / φ) * μ * ξ) (ξ * ν) := by
+    ext i
+    fin_cases i <;>
+      simp [paramV12, paramV15, paramW, paramU, paramKappa, div_eq_inv_mul]
+    · field_simp; ring
+    · field_simp; ring
+    · field_simp; rw [hN2]
+  rw [paramV43, rotNormVec1_eq]
+  change (1 / paramR43 α ε φ μ ξ) • _ = _
+  rw [hvec]
+
+private theorem paramV10_eq_smul_vec5 {α β ε φ μ ν ξ η : ℝ} (hφ : φ ≠ 0) :
+    paramV10 α β ε φ μ ν ξ η =
+      (1 / (paramR13 α ε φ ν η * paramN α ε φ)) •
+        vec5 (-(paramKappa α ε φ * ν ^ 2 * α * β * ε) - η ^ 2 * β * φ)
+          (-(paramN α ε φ * η * ξ))
+          (paramKappa α ε φ * ν ^ 2 * α ^ 2 * ε + η ^ 2 * α * φ)
+          (paramKappa α ε φ * ν ^ 2 * φ - η ^ 2 * α * ε)
+          (-(paramN α ε φ * paramKappa α ε φ * μ * ν)) := by
+  have hN : paramN α ε φ ≠ 0 := (paramN_pos hφ).ne'
+  have hvec : (paramKappa α ε φ * ν) • paramV42 α β ε φ μ ν - η • paramV45 α β ε φ ξ η =
+      (1 / paramN α ε φ) •
+        vec5 (-(paramKappa α ε φ * ν ^ 2 * α * β * ε) - η ^ 2 * β * φ)
+          (-(paramN α ε φ * η * ξ))
+          (paramKappa α ε φ * ν ^ 2 * α ^ 2 * ε + η ^ 2 * α * φ)
+          (paramKappa α ε φ * ν ^ 2 * φ - η ^ 2 * α * ε)
+          (-(paramN α ε φ * paramKappa α ε φ * μ * ν)) := by
+    ext i
+    fin_cases i <;>
+      simp [paramV42, paramV45, paramW, paramU, paramKappa, div_eq_inv_mul] <;>
+      field_simp
+  rw [paramV10, rotNormVec2_eq]
+  change (1 / paramR13 α ε φ ν η) • _ = _
+  rw [hvec, smul_smul, div_mul_div_comm, one_mul]
+
+/-- Symbolic compatibility factorization (Eq. (24), `QLS6_cardinality_29.tex:405-408`) for
+arbitrary parameters satisfying the five unit-circle identities and nonzero denominators. -/
+theorem compatibility_factor_general (α β ε φ γ δ μ ν ξ η : ℝ)
+    (hαβ : α ^ 2 + β ^ 2 = 1) (hεφ : ε ^ 2 + φ ^ 2 = 1)
+    (hγδ : γ ^ 2 + δ ^ 2 = 1) (hμν : μ ^ 2 + ν ^ 2 = 1)
+    (hξη : ξ ^ 2 + η ^ 2 = 1)
+    (hφ : φ ≠ 0)
+    (hr13 : paramR13 α ε φ ν η ≠ 0) (hr43 : paramR43 α ε φ μ ξ ≠ 0)
+    (hρ20 : paramRho20 α β ε φ γ δ μ ν ξ η ≠ 0)
+    (hρ30 : paramRho30 α β ε φ γ δ μ ν ξ η ≠ 0) :
+    paramA1 α β ε φ γ δ μ ν ξ η * paramB2 α β ε φ γ δ μ ν ξ η -
+      paramA2 α β ε φ γ δ μ ν ξ η * paramB1 α β ε φ γ δ μ ν ξ η =
+      α * paramDelta α β ε φ γ δ μ ν ξ η /
+        (φ ^ 2 * paramR13 α ε φ ν η * paramR43 α ε φ μ ξ *
+          paramRho20 α β ε φ γ δ μ ν ξ η * paramRho30 α β ε φ γ δ μ ν ξ η) := by
+  have hN : paramN α ε φ ≠ 0 := (paramN_pos hφ).ne'
+  have hN2 : paramN α ε φ ^ 2 = φ ^ 2 + α ^ 2 * ε ^ 2 := paramN_sq
+  have hr13_2 : paramR13 α ε φ ν η ^ 2 = η ^ 2 + (paramKappa α ε φ * ν) ^ 2 := paramR13_sq
+  set N := paramN α ε φ
+  set κ := paramKappa α ε φ
+  set r₁₃ := paramR13 α ε φ ν η
+  set r₄₃ := paramR43 α ε φ μ ξ
+  set ρ₂₀ := paramRho20 α β ε φ γ δ μ ν ξ η
+  set ρ₃₀ := paramRho30 α β ε φ γ δ μ ν ξ η
+  have hQ : paramQ γ δ = vec5 0 δ 0 0 (-γ) := by
+    ext i; fin_cases i <;> simp [paramQ]
+  have hS : paramS ε φ = vec5 0 0 φ (-ε) 0 := by
+    ext i; fin_cases i <;> simp [paramS]
+  have hP : paramP γ δ = vec5 0 γ 0 0 δ := by
+    ext i; fin_cases i <;> simp [paramP]
+  have hR : paramR ε φ = vec5 0 0 ε φ 0 := by
+    ext i; fin_cases i <;> simp [paramR]
+  have hv10 : paramV10 α β ε φ μ ν ξ η =
+      (1 / (r₁₃ * N)) •
+        vec5 (-(κ * ν ^ 2 * α * β * ε) - η ^ 2 * β * φ)
+          (-(N * η * ξ))
+          (κ * ν ^ 2 * α ^ 2 * ε + η ^ 2 * α * φ)
+          (κ * ν ^ 2 * φ - η ^ 2 * α * ε)
+          (-(N * κ * μ * ν)) :=
+    paramV10_eq_smul_vec5 hφ
+  have hv13 : paramV13 α β ε φ μ ν ξ η =
+      (1 / r₁₃) • vec5 0 (κ * ν * ξ) 0 ((N / φ) * ν * η) (-(η * μ)) :=
+    paramV13_eq_smul_vec5 hφ
+  have hv43 : paramV43 α β ε φ μ ν ξ η =
+      (1 / r₄₃) • vec5 0 (-(κ * μ * η)) 0 ((N / φ) * μ * ξ) (ξ * ν) :=
+    paramV43_eq_smul_vec5 hφ
+  have hq : inner ℝ (paramV10 α β ε φ μ ν ξ η) (paramQ γ δ) =
+      (-(δ * η * ξ) + γ * κ * μ * ν) / r₁₃ := by
+    rw [hv10, hQ, real_inner_smul_left, inner_vec5]
+    field_simp; ring
+  have hs : inner ℝ (paramV10 α β ε φ μ ν ξ η) (paramS ε φ) =
+      (α * η ^ 2 - β ^ 2 * ε * φ * κ * ν ^ 2) / (r₁₃ * N) := by
+    rw [hv10, hS, real_inner_smul_left, inner_vec5]
+    field_simp
+    linear_combination α * η ^ 2 * hεφ + κ * ν ^ 2 * ε * φ * hαβ
+  have hp : inner ℝ (paramV10 α β ε φ μ ν ξ η) (paramP γ δ) =
+      (-(γ * η * ξ) - δ * κ * μ * ν) / r₁₃ := by
+    rw [hv10, hP, real_inner_smul_left, inner_vec5]
+    field_simp; ring
+  have hr : inner ℝ (paramV10 α β ε φ μ ν ξ η) (paramR ε φ) =
+      κ * ν ^ 2 * N / r₁₃ := by
+    rw [hv10, hR, real_inner_smul_left, inner_vec5]
+    field_simp
+    rw [hN2]; ring
+  have hρ20_eq :
+      Real.sqrt (inner ℝ (paramV10 α β ε φ μ ν ξ η) (paramQ γ δ) ^ 2 +
+        inner ℝ (paramV10 α β ε φ μ ν ξ η) (paramS ε φ) ^ 2) = ρ₂₀ := rfl
+  have hρ30_eq :
+      Real.sqrt (inner ℝ (paramV10 α β ε φ μ ν ξ η) (paramP γ δ) ^ 2 +
+        inner ℝ (paramV10 α β ε φ μ ν ξ η) (paramR ε φ) ^ 2) = ρ₃₀ := rfl
+  have ha1 : paramA1 α β ε φ γ δ μ ν ξ η =
+      ((α * η ^ 2 - β ^ 2 * ε * φ * κ * ν ^ 2) / (r₁₃ * N) * (δ * κ * ν * ξ + γ * η * μ) -
+        (-(δ * η * ξ) + γ * κ * μ * ν) / r₁₃ * (-(ε * (N / φ) * ν * η))) / (ρ₂₀ * r₁₃) := by
+    rw [paramA1, paramV20, completionPair_fst_eq, hρ20_eq, hq, hs, real_inner_smul_left,
+      inner_sub_left, real_inner_smul_left, real_inner_smul_left, hv13, hQ, hS,
+      real_inner_smul_right, real_inner_smul_right, inner_vec5, inner_vec5]
+    field_simp; ring
+  have ha2 : paramA2 α β ε φ γ δ μ ν ξ η =
+      ((α * η ^ 2 - β ^ 2 * ε * φ * κ * ν ^ 2) / (r₁₃ * N) *
+          (-(δ * κ * μ * η) - γ * ξ * ν) -
+        (-(δ * η * ξ) + γ * κ * μ * ν) / r₁₃ * (-(ε * (N / φ) * μ * ξ))) / (ρ₂₀ * r₄₃) := by
+    rw [paramA2, paramV20, completionPair_fst_eq, hρ20_eq, hq, hs, real_inner_smul_left,
+      inner_sub_left, real_inner_smul_left, real_inner_smul_left, hv43, hQ, hS,
+      real_inner_smul_right, real_inner_smul_right, inner_vec5, inner_vec5]
+    field_simp; ring
+  have hb1 : paramB1 α β ε φ γ δ μ ν ξ η =
+      (κ * ν ^ 2 * N / r₁₃ * (γ * κ * ν * ξ - δ * η * μ) -
+        (-(γ * η * ξ) - δ * κ * μ * ν) / r₁₃ * (N * ν * η)) / (ρ₃₀ * r₁₃) := by
+    rw [paramB1, paramV30, completionPair_fst_eq, hρ30_eq, hp, hr, real_inner_smul_left,
+      inner_sub_left, real_inner_smul_left, real_inner_smul_left, hv13, hP, hR,
+      real_inner_smul_right, real_inner_smul_right, inner_vec5, inner_vec5]
+    field_simp; ring
+  have hb2 : paramB2 α β ε φ γ δ μ ν ξ η =
+      (κ * ν ^ 2 * N / r₁₃ * (-(γ * κ * μ * η) + δ * ξ * ν) -
+        (-(γ * η * ξ) - δ * κ * μ * ν) / r₁₃ * (N * μ * ξ)) / (ρ₃₀ * r₄₃) := by
+    rw [paramB2, paramV30, completionPair_fst_eq, hρ30_eq, hp, hr, real_inner_smul_left,
+      inner_sub_left, real_inner_smul_left, real_inner_smul_left, hv43, hP, hR,
+      real_inner_smul_right, real_inner_smul_right, inner_vec5, inner_vec5]
+    field_simp; ring
+  rw [ha1, ha2, hb1, hb2, paramDelta]
+  field_simp
+  rw [hr13_2, hN2]
+  simp only [κ, paramKappa]
+  field_simp
+  have hβ2 : β ^ 2 = 1 - α ^ 2 := by linarith
+  have hε2 : ε ^ 2 = 1 - φ ^ 2 := by linarith
+  have hδ2 : δ ^ 2 = 1 - γ ^ 2 := by linarith
+  have hν2 : ν ^ 2 = 1 - μ ^ 2 := by linarith
+  have hη2 : η ^ 2 = 1 - ξ ^ 2 := by linarith
+  have hpow : ∀ {x y : ℝ}, x ^ 2 = y →
+      x ^ 3 = x * y ∧ x ^ 4 = y ^ 2 ∧ x ^ 5 = x * y ^ 2 ∧ x ^ 6 = y ^ 3 := fun {x y} h ↦
+    ⟨by linear_combination x * h, by linear_combination (x ^ 2 + y) * h,
+     by linear_combination (x ^ 3 + x * y) * h,
+     by linear_combination (x ^ 4 + x ^ 2 * y + y ^ 2) * h⟩
+  ring_nf
+  rw [hβ2, hε2, hδ2, hν2, hη2,
+    (hpow hε2).1, (hpow hν2).1, (hpow hη2).1,
+    (hpow hε2).2.1, (hpow hν2).2.1, (hpow hη2).2.1,
+    (hpow hε2).2.2.1, (hpow hν2).2.2.1, (hpow hη2).2.2.1,
+    (hpow hε2).2.2.2, (hpow hν2).2.2.2]
+  ring
+
+private theorem paramN_inst : paramN alphaParam epsParam phiParam = NConst := by
+  rw [paramN, NConst_def]
+
+private theorem paramKappa_inst : paramKappa alphaParam epsParam phiParam = kappaParam := by
+  rw [paramKappa, kappaParam_def]
+
+private theorem paramP_inst : paramP gammaParam deltaParam = PVec := by
+  rw [paramP, PVec_eq_vec5]; ext i; fin_cases i <;> simp
+
+private theorem paramQ_inst : paramQ gammaParam deltaParam = QVec := by
+  rw [paramQ, QVec_eq_vec5]; ext i; fin_cases i <;> simp
+
+private theorem paramR_inst : paramR epsParam phiParam = RVec := by
+  rw [paramR, RVec_eq_vec5]; ext i; fin_cases i <;> simp
+
+private theorem paramS_inst : paramS epsParam phiParam = SVec := by
+  rw [paramS, SVec_eq_vec5]; ext i; fin_cases i <;> simp
+
+private theorem paramU_inst : paramU alphaParam betaParam epsParam phiParam = UVec := by
+  rw [paramU, paramN_inst, UVec_eq_smul_vec5]; ext i; fin_cases i <;> simp [div_eq_inv_mul]
+
+private theorem paramW_inst : paramW alphaParam betaParam epsParam phiParam = WVec := by
+  rw [paramW, paramN_inst, WVec_eq_smul_vec5]; ext i; fin_cases i <;> simp [div_eq_inv_mul]
+
+private theorem paramV12_inst :
+    paramV12 alphaParam betaParam epsParam phiParam muParam nuParam = v12 := by
+  rw [paramV12, paramW_inst, v12_def]
+
+private theorem paramV42_inst :
+    paramV42 alphaParam betaParam epsParam phiParam muParam nuParam = v42 := by
+  rw [paramV42, paramW_inst, v42_def]
+
+private theorem paramV15_inst :
+    paramV15 alphaParam betaParam epsParam phiParam xiParam etaParam = v15 := by
+  rw [paramV15, paramU_inst, v15_def]
+
+private theorem paramV45_inst :
+    paramV45 alphaParam betaParam epsParam phiParam xiParam etaParam = v45 := by
+  rw [paramV45, paramU_inst, v45_def]
+
+private theorem paramR13_inst : paramR13 alphaParam epsParam phiParam nuParam etaParam = r13 := by
+  rw [paramR13, paramKappa_inst, r13_def]
+
+private theorem paramR43_inst : paramR43 alphaParam epsParam phiParam muParam xiParam = r43 := by
+  rw [paramR43, paramKappa_inst, r43_def]
+
+private theorem paramV13_inst :
+    paramV13 alphaParam betaParam epsParam phiParam muParam nuParam xiParam etaParam = v13 := by
+  rw [paramV13, paramKappa_inst, paramV42_inst, paramV45_inst]; rfl
+
+private theorem paramV10_inst :
+    paramV10 alphaParam betaParam epsParam phiParam muParam nuParam xiParam etaParam = v10 := by
+  rw [paramV10, paramKappa_inst, paramV42_inst, paramV45_inst]; rfl
+
+private theorem paramV43_inst :
+    paramV43 alphaParam betaParam epsParam phiParam muParam nuParam xiParam etaParam = v43 := by
+  rw [paramV43, paramKappa_inst, paramV12_inst, paramV15_inst]; rfl
+
+private theorem paramRho20_inst :
+    paramRho20 alphaParam betaParam epsParam phiParam gammaParam deltaParam
+      muParam nuParam xiParam etaParam = rho20 := by
+  rw [paramRho20, paramV10_inst, paramQ_inst, paramS_inst, rho20_def, qVal_def, sVal_def]
+
+private theorem paramRho30_inst :
+    paramRho30 alphaParam betaParam epsParam phiParam gammaParam deltaParam
+      muParam nuParam xiParam etaParam = rho30 := by
+  rw [paramRho30, paramV10_inst, paramP_inst, paramR_inst, rho30_def, pVal_def, rVal_def]
+
+private theorem paramV20_inst :
+    paramV20 alphaParam betaParam epsParam phiParam gammaParam deltaParam
+      muParam nuParam xiParam etaParam = v20 := by
+  rw [paramV20, paramV10_inst, paramQ_inst, paramS_inst, v20_def]
+
+private theorem paramV30_inst :
+    paramV30 alphaParam betaParam epsParam phiParam gammaParam deltaParam
+      muParam nuParam xiParam etaParam = v30 := by
+  rw [paramV30, paramV10_inst, paramP_inst, paramR_inst, v30_def]
+
+private theorem paramA1_inst :
+    paramA1 alphaParam betaParam epsParam phiParam gammaParam deltaParam
+      muParam nuParam xiParam etaParam = a1 := by
+  rw [paramA1, paramV20_inst, paramV13_inst, a1_def]
+
+private theorem paramA2_inst :
+    paramA2 alphaParam betaParam epsParam phiParam gammaParam deltaParam
+      muParam nuParam xiParam etaParam = a2 := by
+  rw [paramA2, paramV20_inst, paramV43_inst, a2_def]
+
+private theorem paramB1_inst :
+    paramB1 alphaParam betaParam epsParam phiParam gammaParam deltaParam
+      muParam nuParam xiParam etaParam = b1 := by
+  rw [paramB1, paramV30_inst, paramV13_inst, b1_def]
+
+private theorem paramB2_inst :
+    paramB2 alphaParam betaParam epsParam phiParam gammaParam deltaParam
+      muParam nuParam xiParam etaParam = b2 := by
+  rw [paramB2, paramV30_inst, paramV43_inst, b2_def]
+
+private theorem paramDelta_inst :
+    paramDelta alphaParam betaParam epsParam phiParam gammaParam deltaParam
+      muParam nuParam xiParam etaParam = DeltaConst := by
+  rw [paramDelta, DeltaConst_def]
+
 theorem DeltaConst_eq_zero : DeltaConst = 0 := by
   rw [DeltaConst_def, alphaParam_eq, betaParam_eq, epsParam_eq, phiParam_eq,
     gammaParam_eq, deltaParam_eq, muParam_eq, nuParam_eq, xiParam_eq, etaParam_eq]
   norm_num
 
-theorem compatibility_eq_zero : a1 * b2 - a2 * b1 = 0 := by
-  have hr13 : r13 ≠ 0 := r13_ne_zero
-  have hr43 : r43 ≠ 0 := r43_ne_zero
-  have hrho20 : rho20 ≠ 0 := rho20_ne_zero
-  have hrho30 : rho30 ≠ 0 := rho30_ne_zero
-  rw [a1_eq, a2_eq, b1_eq, b2_eq]
-  field_simp; ring
-
 theorem compatibility_factor :
     a1 * b2 - a2 * b1 = alphaParam * DeltaConst / (phiParam ^ 2 * r13 * r43 * rho20 * rho30) := by
-  rw [compatibility_eq_zero, DeltaConst_eq_zero, mul_zero, zero_div]
+  have hphi : phiParam ≠ 0 := by rw [phiParam_eq]; norm_num
+  have hgen := compatibility_factor_general alphaParam betaParam epsParam phiParam gammaParam
+    deltaParam muParam nuParam xiParam etaParam
+    alpha_sq_add_beta_sq eps_sq_add_phi_sq gamma_sq_add_delta_sq mu_sq_add_nu_sq
+    xi_sq_add_eta_sq hphi
+    (paramR13_inst.symm ▸ r13_ne_zero)
+    (paramR43_inst.symm ▸ r43_ne_zero)
+    (paramRho20_inst.symm ▸ rho20_ne_zero)
+    (paramRho30_inst.symm ▸ rho30_ne_zero)
+  simpa only [paramA1_inst, paramA2_inst, paramB1_inst, paramB2_inst, paramDelta_inst,
+    paramR13_inst, paramR43_inst, paramRho20_inst, paramRho30_inst] using hgen
+
+theorem compatibility_eq_zero : a1 * b2 - a2 * b1 = 0 := by
+  rw [compatibility_factor, DeltaConst_eq_zero, mul_zero, zero_div]
 
 /-- Normalizing radius `r₅₀ = √(a₁² + a₂²)` for row 5. -/
+@[nolint defsWithUnderscore]
 noncomputable def r50 : ℝ := Real.sqrt (a1 ^ 2 + a2 ^ 2)
 
 theorem r50_def : r50 = Real.sqrt (a1 ^ 2 + a2 ^ 2) := by rfl
@@ -778,9 +1369,11 @@ theorem r50_pos : 0 < r50 := by rw [r50_def, a1_sq_add_a2_sq]; positivity
 theorem r50_ne_zero : r50 ≠ 0 := r50_pos.ne'
 
 /-- Row-5 completion first vector `v₅₀ = (a₂ v₁₃ - a₁ v₄₃) / r₅₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def v50 : EuclideanSpace ℝ (Fin 5) := rotNormVec2 a1 a2 v13 v43
 
 /-- Row-5 completion second vector `v₅₁ = (a₁ v₁₃ + a₂ v₄₃) / r₅₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def v51 : EuclideanSpace ℝ (Fin 5) := rotNormVec1 a1 a2 v13 v43
 
 theorem v50_def : v50 = (1 / r50) • (a2 • v13 - a1 • v43) := rotNormVec2_eq a1 a2 v13 v43
@@ -813,6 +1406,7 @@ theorem inner_v30_v50 : inner ℝ v30 v50 = 0 := by
 /-! ### Off-diagonal array `V₂₉` -/
 
 /-- Off-diagonal entry `(i, j)` (`i ≠ j`) of the order-six array `V₂₉` in `ℝ⁵`. -/
+@[nolint defsWithUnderscore]
 noncomputable def V29Entry (i j : Fin 6) (hij : i ≠ j) : EuclideanSpace ℝ (Fin 5) :=
   match i, j with
   | 0, 0 => absurd rfl hij

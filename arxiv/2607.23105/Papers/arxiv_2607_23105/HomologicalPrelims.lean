@@ -35,7 +35,7 @@ paper *The factorization system of a radical on a homological category* (`arXiv:
    square to be a pullback (`isPullback_right_of_isIso_left`), and regular epimorphisms on the outer
    vertical arrows force the middle vertical arrow to be a regular epimorphism
    (`isRegularEpi_mid_of_isRegularEpi_outer`).
-4. Theorem 3.1 (repaired, ): the product inclusions `leftIncl A B` and
+4. Theorem 3.1 (repaired): the product inclusions `leftIncl A B` and
    `rightIncl A B` are normal monomorphisms with zero pullback, and any two disjoint normal
    monomorphisms `m : A ⟶ D` and `m' : B ⟶ D` admit a unique morphism `t : A ⨯ B ⟶ D` restricting
    to `m` and `m'`, which is a monomorphism representing the supremum of `m` and `m'` in
@@ -57,12 +57,12 @@ paper *The factorization system of a radical on a homological category* (`arXiv:
   `Papers.arxiv_2607_23105.mono_and_isLUB_of_prod_desc_of_disjoint_normalMonos`
 
 ## Source correspondence
-- `Factorization_system.tex` Section 2: Proposition 2.8 (, lines 240--246),
-  Proposition 2.9 (, lines 256--269)
-- `Factorization_system.tex` Section 3: Theorem 3.1 (, lines 275--282)
+- `Factorization_system.tex` Section 2: Proposition 2.8 (lines 240--246),
+  Proposition 2.9 (lines 256--269)
+- `Factorization_system.tex` Section 3: Theorem 3.1 (lines 275--282)
 
 ## Formalization Notes
-- Theorem 3.1 (, `Factorization_system.tex`, line 281): the paper asserts that the
+- Theorem 3.1 (`Factorization_system.tex:281`): the paper asserts that the
   induced morphism `t : A ⨯ B ⟶ D` is a normal subobject of `D` in an arbitrary homological
   category. In a general homological category `t` is a monomorphism and the supremum of `m` and
   `m'` in `Subobject D`, but need not be a normal monomorphism (as witnessed in torsion-free
@@ -490,7 +490,7 @@ theorem existsUnique_prod_desc_of_disjoint_normalMonos (hC : IsHomological C)
   exact (prodSplitShortExact A B).hom_ext_of_isProtomodular hC.isProtomodular
     (hl'.trans hl.symm) (hr'.trans hr.symm)
 
-/-- Theorem 3.1 (repaired, ): in a homological category, the unique morphism
+/-- Theorem 3.1 (repaired): in a homological category, the unique morphism
 `t : A ⨯ B ⟶ D` induced by two disjoint normal monomorphisms `m : A ⟶ D` and `m' : B ⟶ D` is a
 monomorphism and represents the supremum of `m` and `m'` in `Subobject D`. -/
 theorem mono_and_isLUB_of_prod_desc_of_disjoint_normalMonos (hC : IsHomological C)

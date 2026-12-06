@@ -30,7 +30,7 @@ import Mathlib.Topology.MetricSpace.Sequences
 /-!
 # Parabolic Comparison Principle for the Nonlocal Evolutionary Infinity Laplacian
 
-Formalization of Proposition 2.9 (`\label{lem:compprinc}`) of Fejne (`arXiv:2609.11311`),
+Formalization of Proposition 2.9 of Fejne (`arXiv:2609.11311`),
 establishing the comparison principle for bounded viscosity subsolutions and supersolutions of
 $\partial_t u - (\mathcal{L}_\infty)^\alpha u = 0$ on a bounded open set
 $\Omega \subset \mathbb{R}^n \times \mathbb{R}$ when $0 < \alpha < 1$, together with reusable
@@ -38,12 +38,12 @@ patching, difference-quotient, and spatial-infinity helper lemmas.
 
 ## Main declarations
 
-* `comparisonPrinciple`: Proposition 2.9 (`\label{lem:compprinc}`), parabolic comparison principle.
+* `comparisonPrinciple`: Proposition 2.9, parabolic comparison principle.
 * `isViscositySubsol_of_local_dom`: local domination criterion for viscosity subsolutions.
 * `bdd_diffQuot_of_subsol_touch`: finiteness of nonlocal difference quotients at a touching point.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -716,7 +716,7 @@ private lemma exists_penalized_max_seq {T₀ T B δ M₀ : ℝ} (hT_lt : T₀ < 
   choose seq hseqK hseq_max using hex_max
   exact ⟨R_box, seq, hR_box_pos, hseqK, hseq_max⟩
 
-/-- Proposition 2.9 (`\label{lem:compprinc}`): Parabolic comparison principle for
+/-- Proposition 2.9: Parabolic comparison principle for
 $\partial_t u - (\mathcal{L}_\infty)^\alpha u = 0$ ($0 < \alpha < 1$) on a bounded open set
 $\Omega \subset \mathbb{R}^n \times \mathbb{R}$. If $u$ is a bounded upper semicontinuous
 viscosity subsolution and $v$ is a bounded lower semicontinuous viscosity supersolution on

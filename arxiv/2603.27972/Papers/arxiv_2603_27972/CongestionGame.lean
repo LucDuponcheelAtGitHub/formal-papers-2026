@@ -46,30 +46,31 @@ Gaspard and Leonard (`arXiv:2603.27972`).
 
 ## Source correspondence
 
-- `\label{sec:nod_queues}`: `QueueLoc`, `QueueLoc.toInt`, `countW`, `countA`, `countB`.
-- `\label{def:congestion_game_queue_choice}`: `TwoQueueChoice`, `queuePlayerCost`,
+- Section 2 (`conference_101719.tex:91-125`): `QueueLoc`, `QueueLoc.toInt`, `countW`, `countA`,
+  `countB`.
+- Section 3, Definition 1 (`conference_101719.tex:146-152`): `TwoQueueChoice`, `queuePlayerCost`,
   `IsQueueNashEquilibrium`, `rosenthalPotential`, `isExactPotential_rosenthalPotential`,
   `exists_isQueueNashEquilibrium`.
-- `\label{pro:nash_configs}`: `isQueueNashEquilibrium_of_abs_choiceImbalance_le_one`,
+- Section 3, Proposition 1 (`conference_101719.tex:154-161`):
+  `isQueueNashEquilibrium_of_abs_choiceImbalance_le_one`,
   `isQueueNashEquilibrium_iff_abs_choiceImbalance_le_one`, `prop1_monotone_counterexample`.
-- Section 4, Definition 2: `queueImbalance`, `nashImbalanceBound`,
-  `inNashBand`, `two_le_abs_queueImbalance_of_countW_eq_zero_not_inNashBand`,
+- Section 4, Definition 2 (`conference_101719.tex:169-185`): `queueImbalance`,
+  `nashImbalanceBound`, `inNashBand`, `two_le_abs_queueImbalance_of_countW_eq_zero_not_inNashBand`,
   `exists_abs_queueImbalance_eq_two`.
 
 ## Formalization Notes
 
-In `\label{pro:nash_configs}`, Definition `\label{def:congestion_game_queue_choice}` assumes
-only that the resource costs are nondecreasing, whereas the forward direction of the
-characterization requires the cost function $c$ to be strictly increasing (as noted in the proof
-when a strict inequality is invoked). Counterexample `prop1_monotone_counterexample` exhibits
-$N = 2$ agents in queue $A$ under the constant cost $c \equiv 0$, which is a Nash equilibrium
-despite $|n_A - n_B| = 2 > 1$. Under `StrictMono c`,
+In Section 3 (Proposition 1), Definition 1 assumes only that the resource costs are nondecreasing,
+whereas the forward direction of the characterization requires the cost function $c$ to be strictly
+increasing (as noted in the proof when a strict inequality is invoked). Counterexample
+`prop1_monotone_counterexample` exhibits $N = 2$ agents in queue $A$ under the constant cost
+$c \equiv 0$, which is a Nash equilibrium despite $|n_A - n_B| = 2 > 1$. Under `StrictMono c`,
 `isQueueNashEquilibrium_iff_abs_choiceImbalance_le_one` establishes the exact equivalence. In
 Definition 2, the minimum imbalance $b_\# = 2$ outside $\mathcal{N}$ requires $n_W = 0$;
 `two_le_abs_queueImbalance_of_countW_eq_zero_not_inNashBand` formalizes this sharp condition.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 
@@ -85,6 +86,7 @@ inductive QueueLoc : Type
   | B
   deriving DecidableEq, Repr
 
+@[nolint defsWithUnderscore]
 instance : Fintype QueueLoc :=
   Fintype.ofEquiv (Fin 3)
     { toFun := fun k ↦ match k with | ⟨0, _⟩ => .W | ⟨1, _⟩ => .A | ⟨2, _⟩ => .B
@@ -93,6 +95,7 @@ instance : Fintype QueueLoc :=
         | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl | ⟨2, _⟩ => rfl
       right_inv := fun q ↦ by cases q <;> rfl }
 
+@[nolint defsWithUnderscore]
 instance : MeasurableSpace QueueLoc := ⊤
 
 instance : MeasurableSingletonClass QueueLoc := ⟨fun _ ↦ trivial⟩
@@ -101,6 +104,7 @@ namespace QueueLoc
 
 /-- Integer code $\ell_i \in \{0, +1, -1\}$ matching $W \mapsto 0$, $A \mapsto 1$, $B \mapsto -1$.
 -/
+@[expose, nolint defsWithUnderscore]
 def toInt : QueueLoc → ℤ
   | W => 0
   | A => 1
@@ -133,6 +137,7 @@ inductive TwoQueueChoice : Type
   | B
   deriving DecidableEq, Repr
 
+@[nolint defsWithUnderscore]
 instance : Fintype TwoQueueChoice :=
   Fintype.ofEquiv Bool
     { toFun := fun b ↦ if b then .A else .B
@@ -143,6 +148,7 @@ instance : Fintype TwoQueueChoice :=
 namespace TwoQueueChoice
 
 /-- Embedding of two-queue strategies into physical queue locations. -/
+@[expose, nolint defsWithUnderscore]
 def toQueueLoc : TwoQueueChoice → QueueLoc
   | A => .A
   | B => .B
@@ -158,6 +164,7 @@ theorem toQueueLoc_A : TwoQueueChoice.A.toQueueLoc = .A := rfl
 theorem toQueueLoc_B : TwoQueueChoice.B.toQueueLoc = .B := rfl
 
 /-- The opponent queue in $\{A, B\}$. -/
+@[expose, nolint defsWithUnderscore]
 def other : TwoQueueChoice → TwoQueueChoice
   | A => B
   | B => A
@@ -173,6 +180,7 @@ theorem other_other (q : TwoQueueChoice) : q.other.other = q := by
   cases q <;> rfl
 
 /-- Integer sign $\ell_i \in \{1, -1\}$ of a two-queue choice. -/
+@[expose, nolint defsWithUnderscore]
 def toInt (q : TwoQueueChoice) : ℤ := q.toQueueLoc.toInt
 
 @[simp, grind =]
@@ -190,14 +198,17 @@ section Counts
 variable {N : ℕ}
 
 /-- Number of agents in the waiting pool $W$. -/
+@[expose, nolint defsWithUnderscore]
 def countW (ℓ : Fin N → QueueLoc) : ℕ :=
   (Finset.univ.filter fun i ↦ ℓ i = .W).card
 
 /-- Number of agents in queue $A$. -/
+@[expose, nolint defsWithUnderscore]
 def countA (ℓ : Fin N → QueueLoc) : ℕ :=
   (Finset.univ.filter fun i ↦ ℓ i = .A).card
 
 /-- Number of agents in queue $B$. -/
+@[expose, nolint defsWithUnderscore]
 def countB (ℓ : Fin N → QueueLoc) : ℕ :=
   (Finset.univ.filter fun i ↦ ℓ i = .B).card
 
@@ -251,10 +262,12 @@ theorem countB_le (ℓ : Fin N → QueueLoc) : countB ℓ ≤ N := by
   omega
 
 /-- Number of agents choosing queue $A$ in a two-queue profile. -/
+@[expose, nolint defsWithUnderscore]
 def countChoiceA (ℓ : Fin N → TwoQueueChoice) : ℕ :=
   (Finset.univ.filter fun i ↦ ℓ i = .A).card
 
 /-- Number of agents choosing queue $B$ in a two-queue profile. -/
+@[expose, nolint defsWithUnderscore]
 def countChoiceB (ℓ : Fin N → TwoQueueChoice) : ℕ :=
   (Finset.univ.filter fun i ↦ ℓ i = .B).card
 
@@ -344,6 +357,7 @@ variable {N : ℕ}
 /-- Cost incurred by agent $i$ in the two-queue congestion game: $c_A(n_A)$ if $\ell_i = A$, or
 $c_B(n_B)$ if
 $\ell_i = B$. -/
+@[expose, nolint defsWithUnderscore]
 def queuePlayerCost (cA cB : ℕ → ℝ) (i : Fin N) (ℓ : Fin N → TwoQueueChoice) : ℝ :=
   match ℓ i with
   | .A => cA (countChoiceA ℓ)
@@ -366,6 +380,7 @@ theorem queuePlayerCost_of_B {cA cB : ℕ → ℝ} {i : Fin N} {ℓ : Fin N → 
 /-- A strategy profile $\boldsymbol{\ell} \in \{A, B\}^N$ is a pure-strategy Nash equilibrium of the
 two-queue congestion game iff it is a Nash
 equilibrium for the negated cost utility profile in `GameTheory.IsNashEquilibrium`. -/
+@[expose, nolint defsWithUnderscore]
 def IsQueueNashEquilibrium (cA cB : ℕ → ℝ) (ℓ : Fin N → TwoQueueChoice) : Prop :=
   GameTheory.IsNashEquilibrium (fun i x ↦ -queuePlayerCost cA cB i x) ℓ
 
@@ -384,6 +399,7 @@ theorem isQueueNashEquilibrium_iff (cA cB : ℕ → ℝ) (ℓ : Fin N → TwoQue
 
 /-- Rosenthal exact potential $\Phi(\boldsymbol{\ell}) = -\sum_{k=1}^{n_A} c_A(k) -
 \sum_{k=1}^{n_B} c_B(k)$ for the two-queue congestion game. -/
+@[expose, nolint defsWithUnderscore]
 def rosenthalPotential (cA cB : ℕ → ℝ) (ℓ : Fin N → TwoQueueChoice) : ℝ :=
   -((∑ k ∈ Finset.range (countChoiceA ℓ), cA (k + 1)) +
     ∑ k ∈ Finset.range (countChoiceB ℓ), cB (k + 1))
@@ -434,6 +450,7 @@ theorem exists_isQueueNashEquilibrium (N : ℕ) (cA cB : ℕ → ℝ) :
   exact ⟨ℓ, (GameTheory.isNashEquilibriumOn_univ_iff).mp hℓ⟩
 
 /-- Signed queue imbalance $\Delta Q = n_A - n_B$ for a two-queue strategy profile. -/
+@[expose, nolint defsWithUnderscore]
 def choiceImbalance (ℓ : Fin N → TwoQueueChoice) : ℤ :=
   (countChoiceA ℓ : ℤ) - (countChoiceB ℓ : ℤ)
 
@@ -516,6 +533,7 @@ variable {N : ℕ}
 
 /-- Signed queue imbalance $\Delta Q(\boldsymbol{\ell}) := n_A - n_B$ on physical states
 $\boldsymbol{\ell} : \mathrm{Fin}\,N \to \{W, A, B\}$. -/
+@[expose, nolint defsWithUnderscore]
 def queueImbalance (ℓ : Fin N → QueueLoc) : ℤ :=
   (countA ℓ : ℤ) - (countB ℓ : ℤ)
 
@@ -529,6 +547,7 @@ theorem abs_queueImbalance_le_nat (ℓ : Fin N → QueueLoc) :
   omega
 
 /-- Target Nash equilibrium imbalance magnitude $\Delta Q_* := 0$ for even $N$, $1$ for odd $N$. -/
+@[expose, nolint defsWithUnderscore]
 def nashImbalanceBound (N : ℕ) : ℤ :=
   if Even N then 0 else 1
 
@@ -556,6 +575,7 @@ theorem nashImbalanceBound_le_one (N : ℕ) : nashImbalanceBound N ≤ 1 := by
 
 /-- Membership in the Nash configuration band
 $\mathcal{N} := \{\mathcal{X} \in \mathcal{S} : n_W = 0 \land |\Delta Q| \le \Delta Q_*\}$. -/
+@[expose, nolint defsWithUnderscore]
 def inNashBand (ℓ : Fin N → QueueLoc) : Prop :=
   countW ℓ = 0 ∧ |queueImbalance ℓ| ≤ nashImbalanceBound N
 
@@ -567,6 +587,7 @@ theorem inNashBand_iff (ℓ : Fin N → QueueLoc) :
     inNashBand ℓ ↔ countW ℓ = 0 ∧ |queueImbalance ℓ| ≤ nashImbalanceBound N := Iff.rfl
 
 /-- Decidability of `inNashBand`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableInNashBand (ℓ : Fin N → QueueLoc) : Decidable (inNashBand ℓ) :=
   inferInstanceAs (Decidable (countW ℓ = 0 ∧ |queueImbalance ℓ| ≤ nashImbalanceBound N))
 
@@ -658,3 +679,11 @@ theorem inNashBand_iff_isQueueNashEquilibrium {c : ℕ → ℝ} (hc : StrictMono
 end NashBand
 
 end Papers.arxiv_2603_27972
+
+attribute [nolint defsWithUnderscore]
+  Papers.arxiv_2603_27972.instDecidableEqQueueLoc
+  Papers.arxiv_2603_27972.instReprQueueLoc
+  Papers.arxiv_2603_27972.instReprQueueLoc.repr
+  Papers.arxiv_2603_27972.instDecidableEqTwoQueueChoice
+  Papers.arxiv_2603_27972.instReprTwoQueueChoice
+  Papers.arxiv_2603_27972.instReprTwoQueueChoice.repr

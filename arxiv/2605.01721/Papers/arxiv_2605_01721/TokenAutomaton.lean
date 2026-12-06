@@ -294,29 +294,23 @@ def FinProcess.toProcess (P : FinProcess) (h : P.WellFormed) :
 
 theorem FinProcess.toProcess_tr_iff (P : FinProcess) (h : P.WellFormed)
     (s s' : Fin P.labels.length) (α : Option ℕ) :
-    (P.toProcess h).Tr s α s' ↔ (s.val, α, s'.val) ∈ P.transitions :=
-  Iff.rfl
+    (P.toProcess h).Tr s α s' ↔ (s.val, α, s'.val) ∈ P.transitions := by rfl
 
 theorem FinProcess.toProcess_init (P : FinProcess) (h : P.WellFormed) :
-    (P.toProcess h).init = ⟨P.init, h.1⟩ := by
-  rfl
+    (P.toProcess h).init = ⟨P.init, h.1⟩ := by rfl
 
 theorem FinProcess.toProcess_label (P : FinProcess) (h : P.WellFormed)
     (s : Fin P.labels.length) :
-    (P.toProcess h).label s = { p | p ∈ P.labels[s] } := by
-  rfl
+    (P.toProcess h).label s = { p | p ∈ P.labels[s] } := by rfl
 
 theorem FinProcess.toProcess_inputs (P : FinProcess) (h : P.WellFormed) :
-    (P.toProcess h).inputs = { a | a ∈ P.inputs } := by
-  rfl
+    (P.toProcess h).inputs = { a | a ∈ P.inputs } := by rfl
 
 theorem FinProcess.toProcess_outputs (P : FinProcess) (h : P.WellFormed) :
-    (P.toProcess h).outputs = { a | a ∈ P.outputs } := by
-  rfl
+    (P.toProcess h).outputs = { a | a ∈ P.outputs } := by rfl
 
 theorem FinProcess.toProcess_ap (P : FinProcess) (h : P.WellFormed) :
-    (P.toProcess h).ap = { p | ∃ L ∈ P.labels, p ∈ L } := by
-  rfl
+    (P.toProcess h).ap = { p | ∃ L ∈ P.labels, p ∈ L } := by rfl
 
 /-- An explicit LTL model-checking instance `(P, φ)`. -/
 abbrev MCInstance : Type := FinProcess × LTLFormula ℕ
@@ -388,7 +382,14 @@ theorem isAcceptCfg_eq_true_iff (I : MCInstance) (c : ProdCfg) :
         c.uBits.length = I.2.tokens.length ∧
         c.dBits.length = I.2.tokens.length ∧
         (c.dBits.all fun b => !b) = true := by
-  simp only [isAcceptCfg, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq, and_assoc]
+  have hdef : isAcceptCfg I c =
+      (!c.isInit && decide (c.stateIdx < I.1.labels.length) &&
+        decide (c.xBits.length = I.2.tokens.length) &&
+        decide (c.uBits.length = I.2.tokens.length) &&
+        decide (c.dBits.length = I.2.tokens.length) &&
+        c.dBits.all fun b => !b) := rfl
+  rw [hdef]
+  simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq, and_assoc]
 
 /-- Single-token update for the initial configuration check (evaluating `φ` at `(L, x, u)` while
 enforcing canonical `false` bits at non-matching token positions). -/

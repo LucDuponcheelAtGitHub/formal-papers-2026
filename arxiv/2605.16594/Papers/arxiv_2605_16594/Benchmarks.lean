@@ -13,6 +13,7 @@ public import PaperLib.NumericalAnalysis.CaputoDifference.L2Scheme
 public import PaperLib.NumericalAnalysis.CaputoDifference.NumerovCompact
 public import PaperLib.NumericalAnalysis.DeepOperator.PhysicsInformed
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import «Papers».arxiv_2605_16594.CompactScheme
 
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
@@ -36,6 +37,7 @@ intended-domain non-vacuity witness inside `Papers.arxiv_2605_16594` for:
 * **Cubic Caputo identities and FODE/1D-FPDE benchmarks**:
   `Papers.arxiv_2605_16594.caputoDeriv_cube`,
   `Papers.arxiv_2605_16594.caputoDerivOrder_two_cube`,
+  `Papers.arxiv_2605_16594.mixedCaputoTimeDeriv_cube`,
   `Papers.arxiv_2605_16594.fodeCubicExact`, `Papers.arxiv_2605_16594.sineCubicSol`,
   `Papers.arxiv_2605_16594.fpde1DSineCubicExact`, `Papers.arxiv_2605_16594.timeVarOrder`,
   `Papers.arxiv_2605_16594.timeVarOrder_mem_Icc`,
@@ -68,7 +70,8 @@ intended-domain non-vacuity witness inside `Papers.arxiv_2605_16594` for:
   `Papers.arxiv_2605_16594.not_continuousAt_discontinuousAlphaTrue_half`,
   `Papers.arxiv_2605_16594.not_continuousAt_discontinuousAlphaTrue_one`,
   `Papers.arxiv_2605_16594.discontinuousAlphaTrue_fode_exact_and_unique`.
-* **Joint intended-domain non-vacuity witness**:
+* **Section 2 remainder-sign counterexample and joint intended-domain witness**:
+  `Papers.arxiv_2605_16594.twoTermSemiDiscrete_printedSign_ne`,
   `Papers.arxiv_2605_16594.intendedDomain_twoTermCompact_witness`.
 
 ## Source correspondence
@@ -96,18 +99,20 @@ intended-domain non-vacuity witness inside `Papers.arxiv_2605_16594` for:
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for three compiled-source discrepancies verified here:
-1. Section 4.1.3, Eq. `\eqref{One-Dimensional Two-Term FPDE}` omits $+ {}_0^C D_t^{\beta(x,t)} u$
+See `README.md#formalization-notes` for compiled-source discrepancies verified here:
+1. Section 4.1.3, Eq. (36) omits $+ {}_0^C D_t^{\beta(x,t)} u$
    on the left-hand side (`twoTermBenchmark_not_singleTermEq` and `twoTermBenchmark_exact`).
 2. Section 4.5 omits the spatial dimension factor $d$ in the forcing cancelling $-\Delta u$
    (`highDimBenchmark_printedForcing_ne_at_dim_two` and `highDimBenchmark_exact`).
-3. Section 4.6.1, Eq. `\eqref{Discontinuous fractional order equation}` is continuous at $t = 0$
+3. Section 4.6.1, Eq. (43) is continuous at $t = 0$
    while having jump discontinuities at $t = 1/2$ and $t = 1$
    (`continuousAt_discontinuousAlphaTrue_zero`, `not_continuousAt_discontinuousAlphaTrue_half`,
    `not_continuousAt_discontinuousAlphaTrue_one`).
+4. Section 2, Eqs. (16)–(17) print $+ (K_1 R_1 + K_2 R_2)$ instead of
+   $-(K_1 R_1 + K_2 R_2)$ (`twoTermSemiDiscrete_printedSign_ne` and `twoTermSemiDiscrete_eq`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory NumericalAnalysis Set
 open scoped ContDiff Topology
@@ -219,23 +224,93 @@ private lemma caputoDerivOrder_two_cube_mul {β t : ℝ} (c : ℝ) (hβ : β < 2
     MeasureTheory.caputoDerivOrder_const_smul, smul_eq_mul, caputoDerivOrder_two_cube hβ ht]
   ring
 
+/-- Unified piecewise Caputo fractional derivative of $s \mapsto s^3$ for every order
+$\alpha \le 2$ (covering the closed subdiffusive interval $[0, 1]$ and closed superdiffusive
+interval $[1, 2]$) and every $t \ge 0$:
+$({}^C D_{0^+}^\alpha (s \mapsto s^3))(t) = \frac{\Gamma(4)}{\Gamma(4 - \alpha)} t^{3 - \alpha}$. -/
+theorem mixedCaputoTimeDeriv_cube {α t : ℝ} (hα : α ≤ 2) (ht : 0 ≤ t) :
+    mixedCaputoTimeDeriv α (fun s : ℝ ↦ s ^ 3) t =
+      Real.Gamma 4 / Real.Gamma (4 - α) * t ^ (3 - α) := by
+  rcases eq_or_lt_of_le ht with rfl | ht_pos
+  · have hpow : (0 : ℝ) ^ (3 - α) = 0 := Real.zero_rpow (by linarith)
+    rw [hpow, mul_zero, mixedCaputoTimeDeriv_def]
+    split_ifs
+    · simp [MeasureTheory.caputoDeriv_def]
+    · have hd : HasDerivAt (fun s : ℝ ↦ s ^ 3) ((3 : ℕ) * (0 : ℝ) ^ (3 - 1)) 0 :=
+        hasDerivAt_pow 3 0
+      simp [hd.deriv]
+    · rw [show (fun s : ℝ ↦ s ^ 3) = fun s ↦ s ^ 3 * 1 from by ext s; ring,
+        iteratedDeriv_two_cube_mul]; ring
+    · simp [MeasureTheory.caputoDerivOrder_same]
+  · rcases lt_trichotomy α 1 with hα1 | rfl | hα1
+    · rw [mixedCaputoTimeDeriv_of_lt_one hα1, caputoDeriv_cube hα1 ht_pos]
+    · have hG3 : Real.Gamma (4 - 1 : ℝ) = 2 := by
+        rw [show (4 - 1 : ℝ) = (2 : ℕ) + 1 by norm_num, Real.Gamma_nat_eq_factorial]
+        norm_num [Nat.factorial]
+      have hd : HasDerivAt (fun s : ℝ ↦ s ^ 3) ((3 : ℕ) * t ^ (3 - 1)) t := hasDerivAt_pow 3 t
+      rw [mixedCaputoTimeDeriv_one, hd.deriv, gamma_four_eq, hG3,
+        show (3 - 1 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+      norm_num
+    · rcases eq_or_lt_of_le hα with rfl | hα2
+      · have hG2 : Real.Gamma (4 - 2 : ℝ) = 1 := by
+          rw [show (4 - 2 : ℝ) = (1 : ℕ) + 1 by norm_num, Real.Gamma_nat_eq_factorial]
+          norm_num [Nat.factorial]
+        rw [mixedCaputoTimeDeriv_two,
+          show (fun s : ℝ ↦ s ^ 3) = fun s ↦ s ^ 3 * 1 from by ext s; ring,
+          iteratedDeriv_two_cube_mul 1 t, gamma_four_eq, hG2]
+        norm_num
+      · rw [mixedCaputoTimeDeriv_of_one_lt_lt_two hα1 hα2, caputoDerivOrder_two_cube hα2 ht_pos]
+
+private lemma mixedCaputoTimeDeriv_cube_mul {α t : ℝ} (c : ℝ) (hα : α ≤ 2) (ht : 0 ≤ t) :
+    mixedCaputoTimeDeriv α (fun s : ℝ ↦ s ^ 3 * c) t =
+      Real.Gamma 4 / Real.Gamma (4 - α) * t ^ (3 - α) * c := by
+  rcases eq_or_lt_of_le ht with rfl | ht_pos
+  · have hpow : (0 : ℝ) ^ (3 - α) = 0 := Real.zero_rpow (by linarith)
+    rw [hpow, mul_zero, zero_mul, mixedCaputoTimeDeriv_def]
+    split_ifs
+    · simp [MeasureTheory.caputoDeriv_def]
+    · have hd : HasDerivAt (fun s : ℝ ↦ s ^ 3 * c) (((3 : ℕ) * (0 : ℝ) ^ (3 - 1)) * c) 0 :=
+        (hasDerivAt_pow 3 0).mul_const c
+      simp [hd.deriv]
+    · rw [iteratedDeriv_two_cube_mul]; ring
+    · simp [MeasureTheory.caputoDerivOrder_same]
+  · rcases lt_trichotomy α 1 with hα1 | rfl | hα1
+    · rw [mixedCaputoTimeDeriv_of_lt_one hα1, caputoDeriv_cube_mul c hα1 ht_pos]
+    · have hG3 : Real.Gamma (4 - 1 : ℝ) = 2 := by
+        rw [show (4 - 1 : ℝ) = (2 : ℕ) + 1 by norm_num, Real.Gamma_nat_eq_factorial]
+        norm_num [Nat.factorial]
+      have hd : HasDerivAt (fun s : ℝ ↦ s ^ 3 * c) (((3 : ℕ) * t ^ (3 - 1)) * c) t :=
+        (hasDerivAt_pow 3 t).mul_const c
+      rw [mixedCaputoTimeDeriv_one, hd.deriv, gamma_four_eq, hG3,
+        show (3 - 1 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+      norm_num
+    · rcases eq_or_lt_of_le hα with rfl | hα2
+      · have hG2 : Real.Gamma (4 - 2 : ℝ) = 1 := by
+          rw [show (4 - 2 : ℝ) = (1 : ℕ) + 1 by norm_num, Real.Gamma_nat_eq_factorial]
+          norm_num [Nat.factorial]
+        rw [mixedCaputoTimeDeriv_two, iteratedDeriv_two_cube_mul c t, gamma_four_eq, hG2]
+        norm_num
+      · rw [mixedCaputoTimeDeriv_of_one_lt_lt_two hα1 hα2,
+          caputoDerivOrder_two_cube_mul c hα2 ht_pos]
+
 /-! ### Fixed and Variable-Order FODE and 1D FPDE Exact Benchmarks -/
 
 /-- Exactness of the cubic solution $u(t) = t^3$ for fixed- and variable-order Caputo FODEs
 ${}_0^C D_t^{\alpha(t)} u(t) = \frac{\Gamma(4)}{\Gamma(4 - \alpha(t))} t^{3 - \alpha(t)}$ with
-initial value $u(0) = 0$ for every $t > 0$ with $\alpha(t) < 1$. -/
+initial value $u(0) = 0$ for every $t \ge 0$ and $\alpha(t) \le 1$ (in particular $t \in [0, 1]$
+and $\alpha(t) \in [0, 1]$). -/
 theorem fodeCubicExact (α : ℝ → ℝ) :
     (0 : ℝ) ^ 3 = 0 ∧
-      ∀ ⦃t : ℝ⦄, 0 < t → α t < 1 →
-        MeasureTheory.caputoDeriv (α t) 0 (fun s : ℝ ↦ s ^ 3) t =
+      ∀ ⦃t : ℝ⦄, 0 ≤ t → α t ≤ 1 →
+        mixedCaputoTimeDeriv (α t) (fun s : ℝ ↦ s ^ 3) t =
           Real.Gamma 4 / Real.Gamma (4 - α t) * t ^ (3 - α t) :=
-  ⟨by norm_num, fun _ ht hα ↦ caputoDeriv_cube hα ht⟩
+  ⟨by norm_num, fun _ ht hα ↦ mixedCaputoTimeDeriv_cube (by linarith) ht⟩
 
 /-- Separable one-dimensional benchmark solution $u(x, t) = t^3 \sin(x)$ on $[0, \pi] \times
 [0, 1]$. -/
-noncomputable def sineCubicSol (x t : ℝ) : ℝ := t ^ 3 * Real.sin x
+@[expose] noncomputable def sineCubicSol (x t : ℝ) : ℝ := t ^ 3 * Real.sin x
 
-/-- Definitional expansion of `NumericalAnalysis.sineCubicSol`. -/
+/-- Definitional expansion of `sineCubicSol`. -/
 lemma sineCubicSol_def (x t : ℝ) : sineCubicSol x t = t ^ 3 * Real.sin x := rfl
 
 @[simp, grind =]
@@ -244,12 +319,13 @@ lemma sineCubicSol_apply (x t : ℝ) : sineCubicSol x t = t ^ 3 * Real.sin x := 
 /-- Exactness of $u(x, t) = t^3 \sin(x)$ for the fixed, time-variable, and space-time-variable
 one-dimensional Caputo FPDEs with homogeneous Dirichlet boundary conditions on $[0, \pi]$,
 homogeneous initial position and velocity at $t = 0$, and forcing
-$\frac{\Gamma(4)}{\Gamma(4 - \alpha(x, t))} t^{3 - \alpha(x, t)} \sin(x) + t^3 \sin(x)$. -/
+$\frac{\Gamma(4)}{\Gamma(4 - \alpha(x, t))} t^{3 - \alpha(x, t)} \sin(x) + t^3 \sin(x)$
+for all $t \ge 0$ and $\alpha(x, t) \le 1$ (including $[0, 1]$). -/
 theorem fpde1DSineCubicExact (α : ℝ → ℝ → ℝ) :
     (∀ t : ℝ, sineCubicSol 0 t = 0 ∧ sineCubicSol Real.pi t = 0) ∧
       (∀ x : ℝ, sineCubicSol x 0 = 0 ∧ deriv (fun s : ℝ ↦ sineCubicSol x s) 0 = 0) ∧
-      (∀ x t : ℝ, 0 < t → α x t < 1 →
-        MeasureTheory.caputoDeriv (α x t) 0 (fun s : ℝ ↦ sineCubicSol x s) t =
+      (∀ x t : ℝ, 0 ≤ t → α x t ≤ 1 →
+        mixedCaputoTimeDeriv (α x t) (fun s : ℝ ↦ sineCubicSol x s) t =
           iteratedDeriv 2 (fun ξ : ℝ ↦ sineCubicSol ξ t) x +
             (Real.Gamma 4 / Real.Gamma (4 - α x t) * t ^ (3 - α x t) * Real.sin x +
               t ^ 3 * Real.sin x)) := by
@@ -261,13 +337,14 @@ theorem fpde1DSineCubicExact (α : ℝ → ℝ → ℝ) :
       (hasDerivAt_pow 3 (0 : ℝ)).mul_const (Real.sin x)
     simp [hd.deriv]
   · simp only [sineCubicSol_def]
-    rw [caputoDeriv_cube_mul (Real.sin x) hα ht, iteratedDeriv_two_mul_sin (t ^ 3) x]
+    rw [mixedCaputoTimeDeriv_cube_mul (Real.sin x) (by linarith) ht,
+      iteratedDeriv_two_mul_sin (t ^ 3) x]
     ring
 
 /-- Time-dependent variable fractional order $\alpha(t) = \frac{1}{2} \sin^2(t)$. -/
-noncomputable def timeVarOrder (t : ℝ) : ℝ := 1 / 2 * Real.sin t ^ 2
+@[expose] noncomputable def timeVarOrder (t : ℝ) : ℝ := 1 / 2 * Real.sin t ^ 2
 
-/-- Definitional expansion of `NumericalAnalysis.timeVarOrder`. -/
+/-- Definitional expansion of `timeVarOrder`. -/
 lemma timeVarOrder_def (t : ℝ) : timeVarOrder t = 1 / 2 * Real.sin t ^ 2 := rfl
 
 /-- The time-dependent order `timeVarOrder t` satisfies $0 \le \alpha(t) \le \frac{1}{2} < 1$
@@ -281,24 +358,24 @@ theorem timeVarOrder_mem_Icc (t : ℝ) : timeVarOrder t ∈ Set.Icc (0 : ℝ) (1
 over $[0, \pi] \times [0, 1]$ with variable order `timeVarOrder` identically to $0$. -/
 theorem fpde1DTimeVar_loss_eq_zero :
     (∫ t in (0 : ℝ)..1, ∫ x in (0 : ℝ)..Real.pi,
-      |MeasureTheory.caputoDeriv (timeVarOrder t) 0 (fun s : ℝ ↦ sineCubicSol x s) t -
+      |mixedCaputoTimeDeriv (timeVarOrder t) (fun s : ℝ ↦ sineCubicSol x s) t -
         iteratedDeriv 2 (fun ξ : ℝ ↦ sineCubicSol ξ t) x -
         (Real.Gamma 4 / Real.Gamma (4 - timeVarOrder t) * t ^ (3 - timeVarOrder t) * Real.sin x +
           t ^ 3 * Real.sin x)|) = 0 := by
   have hinner : ∀ t ∈ Ioc (0 : ℝ) 1,
       (∫ x in (0 : ℝ)..Real.pi,
-        |MeasureTheory.caputoDeriv (timeVarOrder t) 0 (fun s : ℝ ↦ sineCubicSol x s) t -
+        |mixedCaputoTimeDeriv (timeVarOrder t) (fun s : ℝ ↦ sineCubicSol x s) t -
           iteratedDeriv 2 (fun ξ : ℝ ↦ sineCubicSol ξ t) x -
           (Real.Gamma 4 / Real.Gamma (4 - timeVarOrder t) * t ^ (3 - timeVarOrder t) *
             Real.sin x + t ^ 3 * Real.sin x)|) = 0 := by
     intro t ht
-    have hα : timeVarOrder t < 1 := lt_of_le_of_lt (timeVarOrder_mem_Icc t).2 (by norm_num)
+    have hα : timeVarOrder t ≤ 1 := le_trans (timeVarOrder_mem_Icc t).2 (by norm_num)
     have hzero : ∀ x : ℝ,
-        |MeasureTheory.caputoDeriv (timeVarOrder t) 0 (fun s : ℝ ↦ sineCubicSol x s) t -
+        |mixedCaputoTimeDeriv (timeVarOrder t) (fun s : ℝ ↦ sineCubicSol x s) t -
           iteratedDeriv 2 (fun ξ : ℝ ↦ sineCubicSol ξ t) x -
           (Real.Gamma 4 / Real.Gamma (4 - timeVarOrder t) * t ^ (3 - timeVarOrder t) *
             Real.sin x + t ^ 3 * Real.sin x)| = 0 := fun x ↦ by
-      have heq := (fpde1DSineCubicExact (fun _ s ↦ timeVarOrder s)).2.2 x t ht.1 hα
+      have heq := (fpde1DSineCubicExact (fun _ s ↦ timeVarOrder s)).2.2 x t ht.1.le hα
       rw [heq]
       simp
     rw [intervalIntegral.integral_congr fun x _ ↦ hzero x, intervalIntegral.integral_zero]
@@ -306,9 +383,9 @@ theorem fpde1DTimeVar_loss_eq_zero :
   exact setIntegral_eq_zero_of_forall_eq_zero hinner
 
 /-- Space-time-dependent fractional order $\alpha(x, t) = \frac{1}{2} \sin(x) t^2$. -/
-noncomputable def spaceTimeVarOrder (x t : ℝ) : ℝ := 1 / 2 * Real.sin x * t ^ 2
+@[expose] noncomputable def spaceTimeVarOrder (x t : ℝ) : ℝ := 1 / 2 * Real.sin x * t ^ 2
 
-/-- Definitional expansion of `NumericalAnalysis.spaceTimeVarOrder`. -/
+/-- Definitional expansion of `spaceTimeVarOrder`. -/
 lemma spaceTimeVarOrder_def (x t : ℝ) : spaceTimeVarOrder x t = 1 / 2 * Real.sin x * t ^ 2 := rfl
 
 /-- On $[0, \pi] \times [0, 1]$, `spaceTimeVarOrder x t` takes values in $[0, \frac{1}{2}]$ and
@@ -322,17 +399,17 @@ theorem spaceTimeVarOrder_mem_Icc {x t : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) Real
   have ht2_le : t ^ 2 ≤ 1 := by nlinarith [ht.1, ht.2]
   exact ⟨mul_nonneg (mul_nonneg (by norm_num) hsin_nn) ht2_nn, by nlinarith⟩
 
-/-- On $[0, \pi] \times (0, 1]$, `sineCubicSol` satisfies the space-time variable-order Caputo
+/-- On $[0, \pi] \times [0, 1]$, `sineCubicSol` satisfies the space-time variable-order Caputo
 FPDE with fractional order `spaceTimeVarOrder`. -/
 theorem fpde1DSpaceTimeVar_exact {x t : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) Real.pi)
-    (ht : t ∈ Set.Ioc (0 : ℝ) 1) :
-    MeasureTheory.caputoDeriv (spaceTimeVarOrder x t) 0 (fun s : ℝ ↦ sineCubicSol x s) t =
+    (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    mixedCaputoTimeDeriv (spaceTimeVarOrder x t) (fun s : ℝ ↦ sineCubicSol x s) t =
       iteratedDeriv 2 (fun ξ : ℝ ↦ sineCubicSol ξ t) x +
         (Real.Gamma 4 / Real.Gamma (4 - spaceTimeVarOrder x t) *
             t ^ (3 - spaceTimeVarOrder x t) * Real.sin x +
           t ^ 3 * Real.sin x) := by
-  have hα : spaceTimeVarOrder x t < 1 :=
-    lt_of_le_of_lt (spaceTimeVarOrder_mem_Icc hx ⟨ht.1.le, ht.2⟩).2 (by norm_num)
+  have hα : spaceTimeVarOrder x t ≤ 1 :=
+    le_trans (spaceTimeVarOrder_mem_Icc hx ht).2 (by norm_num)
   exact (fpde1DSineCubicExact spaceTimeVarOrder).2.2 x t ht.1 hα
 
 /-! ### Section 4.1.3 Two-Term TFMDWE and Errata Item 1 Counterexample -/
@@ -341,12 +418,12 @@ theorem fpde1DSpaceTimeVar_exact {x t : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) Real.
 $f(x, t) = \frac{\Gamma(4)}{\Gamma(4 - \alpha(x, t))} t^{3 - \alpha(x, t)} \sin(x) +
 \frac{\Gamma(4)}{\Gamma(4 - \beta(x, t))} t^{3 - \beta(x, t)} \sin(x) + t^3 \sin(x)$
 for the benchmark $u(x, t) = t^3 \sin(x)$. -/
-noncomputable def twoTermBenchmarkForcing (α β : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] noncomputable def twoTermBenchmarkForcing (α β : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   Real.Gamma 4 / Real.Gamma (4 - α x t) * t ^ (3 - α x t) * Real.sin x +
     Real.Gamma 4 / Real.Gamma (4 - β x t) * t ^ (3 - β x t) * Real.sin x +
     t ^ 3 * Real.sin x
 
-/-- Definitional expansion of `NumericalAnalysis.twoTermBenchmarkForcing`. -/
+/-- Definitional expansion of `twoTermBenchmarkForcing`. -/
 lemma twoTermBenchmarkForcing_def (α β : ℝ → ℝ → ℝ) (x t : ℝ) :
     twoTermBenchmarkForcing α β x t =
       Real.Gamma 4 / Real.Gamma (4 - α x t) * t ^ (3 - α x t) * Real.sin x +
@@ -360,23 +437,24 @@ lemma twoTermBenchmarkForcing_apply (α β : ℝ → ℝ → ℝ) (x t : ℝ) :
         Real.Gamma 4 / Real.Gamma (4 - β x t) * t ^ (3 - β x t) * Real.sin x +
         t ^ 3 * Real.sin x := rfl
 
-/-- Repaired two-term TFMDWE exactness theorem: for any fractional orders $\alpha(x, t) < 1$ and
-$\beta(x, t) < 2$, $u(x, t) = t^3 \sin(x)$ satisfies
-${}_0^C D_t^{\alpha(x, t)} u + {}_0^C D_t^{2, \beta(x, t)} u = \partial_x^2 u + f(x, t)$
+/-- Repaired two-term TFMDWE exactness theorem: for any fractional orders $\alpha(x, t) \le 1$
+and $\beta(x, t) \le 2$ (covering $\alpha \in [0, 1]$ and $\beta \in [1, 2]$) and $t \ge 0$,
+$u(x, t) = t^3 \sin(x)$ satisfies
+${}_0^C D_t^{\alpha(x, t)} u + {}_0^C D_t^{\beta(x, t)} u = \partial_x^2 u + f(x, t)$
 with homogeneous Dirichlet boundary conditions on $[0, \pi]$ and vanishing initial position and
 velocity at $t = 0$. -/
 theorem twoTermBenchmark_exact (α β : ℝ → ℝ → ℝ) :
     (∀ t : ℝ, sineCubicSol 0 t = 0 ∧ sineCubicSol Real.pi t = 0) ∧
       (∀ x : ℝ, sineCubicSol x 0 = 0 ∧ deriv (fun s : ℝ ↦ sineCubicSol x s) 0 = 0) ∧
-      (∀ x t : ℝ, 0 < t → α x t < 1 → β x t < 2 →
-        MeasureTheory.caputoDeriv (α x t) 0 (fun s : ℝ ↦ sineCubicSol x s) t +
-            MeasureTheory.caputoDerivOrder 2 (β x t) 0 (fun s : ℝ ↦ sineCubicSol x s) t =
+      (∀ x t : ℝ, 0 ≤ t → α x t ≤ 1 → β x t ≤ 2 →
+        mixedCaputoTimeDeriv (α x t) (fun s : ℝ ↦ sineCubicSol x s) t +
+            mixedCaputoTimeDeriv (β x t) (fun s : ℝ ↦ sineCubicSol x s) t =
           iteratedDeriv 2 (fun ξ : ℝ ↦ sineCubicSol ξ t) x +
             twoTermBenchmarkForcing α β x t) := by
   refine ⟨(fpde1DSineCubicExact α).1, (fpde1DSineCubicExact α).2.1, fun x t ht hα hβ ↦ ?_⟩
   simp only [sineCubicSol_def, twoTermBenchmarkForcing_def]
-  rw [caputoDeriv_cube_mul (Real.sin x) hα ht,
-    caputoDerivOrder_two_cube_mul (Real.sin x) hβ ht, iteratedDeriv_two_mul_sin (t ^ 3) x]
+  rw [mixedCaputoTimeDeriv_cube_mul (Real.sin x) (by linarith) ht,
+    mixedCaputoTimeDeriv_cube_mul (Real.sin x) hβ ht, iteratedDeriv_two_mul_sin (t ^ 3) x]
   ring
 
 /-- Counterexample to the literal single-term display in Section 4.1.3: at $\alpha \equiv 1/2$,
@@ -388,6 +466,7 @@ theorem twoTermBenchmark_not_singleTermEq :
         twoTermBenchmarkForcing (fun _ _ ↦ 1 / 2) (fun _ _ ↦ 3 / 2) (Real.pi / 2) (1 / 2) := by
   have h1 := (fpde1DSineCubicExact (fun _ _ ↦ (1 / 2 : ℝ))).2.2 (Real.pi / 2) (1 / 2)
     (by norm_num) (by norm_num)
+  rw [mixedCaputoTimeDeriv_of_lt_one (by norm_num)] at h1
   intro heq
   rw [h1, twoTermBenchmarkForcing_def, Real.sin_pi_div_two] at heq
   have hG4 : 0 < Real.Gamma 4 := Real.Gamma_pos_of_pos (by norm_num)
@@ -401,10 +480,11 @@ theorem twoTermBenchmark_not_singleTermEq :
 
 /-- High-dimensional separable benchmark solution
 $u(\mathbf{x}, t) = t^3 \prod_{i = 1}^d \sin(x_i)$ on `EuclideanSpace ℝ (Fin d) × ℝ`. -/
-noncomputable def highDimBenchmarkSol (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) (t : ℝ) : ℝ :=
+@[expose] noncomputable def highDimBenchmarkSol
+    (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) (t : ℝ) : ℝ :=
   t ^ 3 * ∏ i : Fin d, Real.sin (x i)
 
-/-- Definitional expansion of `NumericalAnalysis.highDimBenchmarkSol`. -/
+/-- Definitional expansion of `highDimBenchmarkSol`. -/
 lemma highDimBenchmarkSol_def (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) (t : ℝ) :
     highDimBenchmarkSol d x t = t ^ 3 * ∏ i : Fin d, Real.sin (x i) := rfl
 
@@ -469,16 +549,17 @@ theorem highDimBenchmarkSol_laplacian (d : ℕ) (x : EuclideanSpace ℝ (Fin d))
 
 /-- Repaired $d$-dimensional variable-order FPDE exactness theorem on $[0, \pi]^d \times [0, 1]$:
 `highDimBenchmarkSol` vanishes on the boundary of $[0, \pi]^d$, has zero initial position and
-velocity at $t = 0$, and satisfies ${}_0^C D_t^{\alpha(t)} u = \Delta u + f$ with the
-dimension-scaled Laplacian cancellation term $+ d \, t^3 \prod_{i=1}^d \sin(x_i)$. -/
+velocity at $t = 0$, and satisfies ${}_0^C D_t^{\alpha(t)} u = \Delta u + f$ for all $t \ge 0$
+and $\alpha(t) \le 1$ (including $\alpha(t) \in [0, 1]$) with the dimension-scaled Laplacian
+cancellation term $+ d \, t^3 \prod_{i=1}^d \sin(x_i)$. -/
 theorem highDimBenchmark_exact (d : ℕ) (α : ℝ → ℝ) :
     (∀ (x : EuclideanSpace ℝ (Fin d)) (t : ℝ),
         (∃ i : Fin d, x i = 0 ∨ x i = Real.pi) → highDimBenchmarkSol d x t = 0) ∧
       (∀ x : EuclideanSpace ℝ (Fin d),
         highDimBenchmarkSol d x 0 = 0 ∧
           deriv (fun s : ℝ ↦ highDimBenchmarkSol d x s) 0 = 0) ∧
-      (∀ (x : EuclideanSpace ℝ (Fin d)) (t : ℝ), 0 < t → α t < 1 →
-        MeasureTheory.caputoDeriv (α t) 0 (fun s : ℝ ↦ highDimBenchmarkSol d x s) t =
+      (∀ (x : EuclideanSpace ℝ (Fin d)) (t : ℝ), 0 ≤ t → α t ≤ 1 →
+        mixedCaputoTimeDeriv (α t) (fun s : ℝ ↦ highDimBenchmarkSol d x s) t =
           (∑ i : Fin d,
             iteratedDeriv 2 (fun ξ : ℝ ↦
               highDimBenchmarkSol d (x + ξ • EuclideanSpace.single i 1) t) 0) +
@@ -495,7 +576,7 @@ theorem highDimBenchmark_exact (d : ℕ) (α : ℝ → ℝ) :
     simp [hd.deriv]
   · rw [highDimBenchmarkSol_laplacian, highDimBenchmarkSol_def]
     simp only [highDimBenchmarkSol_def]
-    rw [caputoDeriv_cube_mul (∏ i : Fin d, Real.sin (x i)) hα ht]
+    rw [mixedCaputoTimeDeriv_cube_mul (∏ i : Fin d, Real.sin (x i)) (by linarith) ht]
     ring
 
 /-- Counterexample to the literal unscaled forcing display in Section 4.5 at $d = 2$: at
@@ -515,6 +596,7 @@ theorem highDimBenchmark_printedForcing_ne_at_dim_two :
     simp [x₀, Real.sin_pi_div_two]
   have hex := (highDimBenchmark_exact 2 (fun _ ↦ (1 / 2 : ℝ))).2.2 x₀ (1 / 2)
     (by norm_num) (by norm_num)
+  rw [mixedCaputoTimeDeriv_of_lt_one (by norm_num)] at hex
   intro heq
   rw [hex, hprod] at heq
   norm_num at heq
@@ -524,10 +606,10 @@ theorem highDimBenchmark_printedForcing_ne_at_dim_two :
 /-- Fractional power-law response factor
 $\Phi_t(\alpha) = \frac{\Gamma(4)}{\Gamma(4 - \alpha)} t^{3 - \alpha}$ associated with the
 cubic Caputo derivative $({}^C D_{0^+}^\alpha (s \mapsto s^3))(t)$. -/
-noncomputable def cubicCaputoFactor (t α : ℝ) : ℝ :=
+@[expose] noncomputable def cubicCaputoFactor (t α : ℝ) : ℝ :=
   Real.Gamma 4 / Real.Gamma (4 - α) * t ^ (3 - α)
 
-/-- Definitional expansion of `NumericalAnalysis.cubicCaputoFactor`. -/
+/-- Definitional expansion of `cubicCaputoFactor`. -/
 lemma cubicCaputoFactor_def (t α : ℝ) :
     cubicCaputoFactor t α = Real.Gamma 4 / Real.Gamma (4 - α) * t ^ (3 - α) := rfl
 
@@ -567,48 +649,48 @@ theorem cubicCaputoOrder_unique {t α₁ α₂ : ℝ} (ht : t ∈ Set.Ioc (0 : �
   (strictMonoOn_cubicCaputoFactor ht).injOn hα₁ hα₂ heq
 
 /-- Inverse FODE identifiability: for $u(t) = t^3$ and any $t \in (0, 1]$, fractional orders
-$\alpha_1, \alpha_2 \in [0, 1)$ generating the same Caputo derivative ${}_0^C D_t^{\alpha_i} u(t)$
+$\alpha_1, \alpha_2 \in [0, 1]$ generating the same Caputo derivative ${}_0^C D_t^{\alpha_i} u(t)$
 are uniquely determined ($\alpha_1 = \alpha_2$). -/
 theorem fodeCubicOrder_unique {t α₁ α₂ : ℝ} (ht : t ∈ Set.Ioc (0 : ℝ) 1)
-    (hα₁ : α₁ ∈ Set.Ico (0 : ℝ) 1) (hα₂ : α₂ ∈ Set.Ico (0 : ℝ) 1)
-    (heq : MeasureTheory.caputoDeriv α₁ 0 (fun s : ℝ ↦ s ^ 3) t =
-      MeasureTheory.caputoDeriv α₂ 0 (fun s : ℝ ↦ s ^ 3) t) : α₁ = α₂ := by
-  rw [caputoDeriv_cube hα₁.2 ht.1, caputoDeriv_cube hα₂.2 ht.1] at heq
-  exact cubicCaputoOrder_unique ht ⟨hα₁.1, hα₁.2.le⟩ ⟨hα₂.1, hα₂.2.le⟩ heq
+    (hα₁ : α₁ ∈ Set.Icc (0 : ℝ) 1) (hα₂ : α₂ ∈ Set.Icc (0 : ℝ) 1)
+    (heq : mixedCaputoTimeDeriv α₁ (fun s : ℝ ↦ s ^ 3) t =
+      mixedCaputoTimeDeriv α₂ (fun s : ℝ ↦ s ^ 3) t) : α₁ = α₂ := by
+  rw [mixedCaputoTimeDeriv_cube (by linarith [hα₁.2]) ht.1.le,
+    mixedCaputoTimeDeriv_cube (by linarith [hα₂.2]) ht.1.le] at heq
+  exact cubicCaputoOrder_unique ht hα₁ hα₂ heq
 
 /-- Inverse 1D and spatiotemporal FPDE identifiability: at any interior point $(x, t) \in (0, \pi)
 \times (0, 1]$, matching the fractional forcing response for $u(x, t) = t^3 \sin(x)$ uniquely
-determines $\alpha_1 = \alpha_2 \in [0, 1)$. -/
+determines $\alpha_1 = \alpha_2 \in [0, 1]$. -/
 theorem fpde1DSineCubicOrder_unique {x t α₁ α₂ : ℝ}
     (hx : x ∈ Set.Ioo (0 : ℝ) Real.pi) (ht : t ∈ Set.Ioc (0 : ℝ) 1)
-    (hα₁ : α₁ ∈ Set.Ico (0 : ℝ) 1) (hα₂ : α₂ ∈ Set.Ico (0 : ℝ) 1)
-    (heq : MeasureTheory.caputoDeriv α₁ 0 (fun s : ℝ ↦ sineCubicSol x s) t -
+    (hα₁ : α₁ ∈ Set.Icc (0 : ℝ) 1) (hα₂ : α₂ ∈ Set.Icc (0 : ℝ) 1)
+    (heq : mixedCaputoTimeDeriv α₁ (fun s : ℝ ↦ sineCubicSol x s) t -
         iteratedDeriv 2 (fun ξ : ℝ ↦ sineCubicSol ξ t) x =
-      MeasureTheory.caputoDeriv α₂ 0 (fun s : ℝ ↦ sineCubicSol x s) t -
+      mixedCaputoTimeDeriv α₂ (fun s : ℝ ↦ sineCubicSol x s) t -
         iteratedDeriv 2 (fun ξ : ℝ ↦ sineCubicSol ξ t) x) : α₁ = α₂ := by
-  have h1 := (fpde1DSineCubicExact (fun _ _ ↦ α₁)).2.2 x t ht.1 hα₁.2
-  have h2 := (fpde1DSineCubicExact (fun _ _ ↦ α₂)).2.2 x t ht.1 hα₂.2
+  have h1 := (fpde1DSineCubicExact (fun _ _ ↦ α₁)).2.2 x t ht.1.le hα₁.2
+  have h2 := (fpde1DSineCubicExact (fun _ _ ↦ α₂)).2.2 x t ht.1.le hα₂.2
   have hsin : Real.sin x ≠ 0 := (Real.sin_pos_of_pos_of_lt_pi hx.1 hx.2).ne'
   have hfac : cubicCaputoFactor t α₁ * Real.sin x = cubicCaputoFactor t α₂ * Real.sin x := by
-    have hsub1 : MeasureTheory.caputoDeriv α₁ 0 (fun s : ℝ ↦ sineCubicSol x s) t -
+    have hsub1 : mixedCaputoTimeDeriv α₁ (fun s : ℝ ↦ sineCubicSol x s) t -
         iteratedDeriv 2 (fun ξ : ℝ ↦ sineCubicSol ξ t) x =
         cubicCaputoFactor t α₁ * Real.sin x + t ^ 3 * Real.sin x := by
       rw [h1, cubicCaputoFactor_def]; ring
-    have hsub2 : MeasureTheory.caputoDeriv α₂ 0 (fun s : ℝ ↦ sineCubicSol x s) t -
+    have hsub2 : mixedCaputoTimeDeriv α₂ (fun s : ℝ ↦ sineCubicSol x s) t -
         iteratedDeriv 2 (fun ξ : ℝ ↦ sineCubicSol ξ t) x =
         cubicCaputoFactor t α₂ * Real.sin x + t ^ 3 * Real.sin x := by
       rw [h2, cubicCaputoFactor_def]; ring
     linarith
-  exact cubicCaputoOrder_unique ht ⟨hα₁.1, hα₁.2.le⟩ ⟨hα₂.1, hα₂.2.le⟩
-    (mul_right_cancel₀ hsin hfac)
+  exact cubicCaputoOrder_unique ht hα₁ hα₂ (mul_right_cancel₀ hsin hfac)
 
 /-! ### Section 4.6 Additive Forcing Noise Perturbation Bounds -/
 
 /-- Additive noisy forcing $f(x, t) = \hat{f}(x, t) + \eta(x, t)$. -/
-def noisyForcing (fHat noise : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+@[expose] def noisyForcing (fHat noise : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   fHat p + noise p
 
-/-- Definitional expansion of `NumericalAnalysis.noisyForcing`. -/
+/-- Definitional expansion of `noisyForcing`. -/
 lemma noisyForcing_def (fHat noise : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     noisyForcing fHat noise p = fHat p + noise p := rfl
 
@@ -678,7 +760,7 @@ theorem physicsLoss_noisyForcing_le {ι : Type*} [Fintype ι]
 
 /-- Piecewise-defined discontinuous fractional order $\alpha_{\mathrm{true}}$:
 $\alpha_{\mathrm{true}}(t) = t$ on $[0, 1/2)$, $9/10$ on $[1/2, 1)$, and $0$ otherwise. -/
-noncomputable def discontinuousAlphaTrue (t : ℝ) : ℝ :=
+@[expose] noncomputable def discontinuousAlphaTrue (t : ℝ) : ℝ :=
   if 0 ≤ t ∧ t < 1 / 2 then t
   else if 1 / 2 ≤ t ∧ t < 1 then 9 / 10
   else 0
@@ -754,17 +836,60 @@ theorem not_continuousAt_discontinuousAlphaTrue_one :
 /-- Exactness and inverse uniqueness for the discontinuous fractional-order FODE benchmark:
 at every $t \in (0, 1]$, $u(t) = t^3$ solves the FODE with fractional order
 `discontinuousAlphaTrue`, and `discontinuousAlphaTrue t` is uniquely determined by the
-resulting Caputo derivative among all orders in $[0, 1)$. -/
+resulting Caputo derivative among all orders in $[0, 1]$. -/
 theorem discontinuousAlphaTrue_fode_exact_and_unique {t : ℝ} (ht : t ∈ Set.Ioc (0 : ℝ) 1) :
-    MeasureTheory.caputoDeriv (discontinuousAlphaTrue t) 0 (fun s : ℝ ↦ s ^ 3) t =
+    mixedCaputoTimeDeriv (discontinuousAlphaTrue t) (fun s : ℝ ↦ s ^ 3) t =
         Real.Gamma 4 / Real.Gamma (4 - discontinuousAlphaTrue t) *
           t ^ (3 - discontinuousAlphaTrue t) ∧
-      ∀ α : ℝ, α ∈ Set.Ico (0 : ℝ) 1 →
-        MeasureTheory.caputoDeriv α 0 (fun s : ℝ ↦ s ^ 3) t =
-          MeasureTheory.caputoDeriv (discontinuousAlphaTrue t) 0 (fun s : ℝ ↦ s ^ 3) t →
+      ∀ α : ℝ, α ∈ Set.Icc (0 : ℝ) 1 →
+        mixedCaputoTimeDeriv α (fun s : ℝ ↦ s ^ 3) t =
+          mixedCaputoTimeDeriv (discontinuousAlphaTrue t) (fun s : ℝ ↦ s ^ 3) t →
         α = discontinuousAlphaTrue t := by
-  refine ⟨caputoDeriv_cube (discontinuousAlphaTrue_mem_Ico t).2 ht.1, fun α hα heq ↦ ?_⟩
-  exact fodeCubicOrder_unique ht hα (discontinuousAlphaTrue_mem_Ico t) heq
+  refine ⟨mixedCaputoTimeDeriv_cube (by linarith [(discontinuousAlphaTrue_mem_Ico t).2]) ht.1.le,
+    fun α hα heq ↦ ?_⟩
+  exact fodeCubicOrder_unique ht hα
+    ⟨(discontinuousAlphaTrue_mem_Ico t).1, (discontinuousAlphaTrue_mem_Ico t).2.le⟩ heq
+
+/-! ### Section 2 Semi-Discrete Remainder Sign Counterexample -/
+
+/-- Counterexample to the printed `+ (K₁ R_t^1 + K₂ R_t^2)` remainder sign in Section 2
+Eqs. (16)–(17) (`twoTermSemiDiscrete_eq` proves the sharp sign is `-(K₁ R₁ + K₂ R₂)`): for
+$u(x, t) = t^2 \sin(x)$ at $x = \pi / 2$, $K_1 = K_2 = 1$, $\alpha = 1 / 2$, $\beta = 3 / 2$,
+$\tau = 1$, and $n = 1$, flipping the sign of the temporal residual sum breaks the collocated
+semi-discrete identity. -/
+theorem twoTermSemiDiscrete_printedSign_ne :
+    let u : ℝ → ℝ → ℝ := fun x t ↦ t ^ 2 * Real.sin x
+    let f : ℝ → ℝ → ℝ := fun x t ↦
+      1 * MeasureTheory.caputoDeriv (1 / 2) 0 (fun s ↦ u x s) t +
+        1 * MeasureTheory.caputoDerivOrder 2 (3 / 2) 0 (fun s ↦ u x s) t -
+        iteratedDerivWithin 2 (fun ξ ↦ u ξ t) (Set.Icc 0 Real.pi) x
+    1 * caputoL1Diff (1 / 2) 1 (fun k ↦ u (Real.pi / 2) ((k : ℝ) * 1)) 1 +
+        1 * caputoL2Diff (3 / 2) 1 (fun k ↦ u (Real.pi / 2) ((k : ℝ) * 1)) 1 ≠
+      iteratedDerivWithin 2 (fun ξ ↦ u ξ ((1 : ℕ) * (1 : ℝ))) (Set.Icc 0 Real.pi) (Real.pi / 2) +
+        f (Real.pi / 2) ((1 : ℕ) * (1 : ℝ)) +
+        2 * 1 * caputoL2Weight (3 / 2) (1 - 1) / (1 : ℝ) ^ ((3 / 2 : ℝ) - 1) *
+          derivWithin (fun s ↦ u (Real.pi / 2) s) (Set.Ici 0) 0 +
+        (1 * caputoL1Residual (1 / 2) 1 (fun s ↦ u (Real.pi / 2) s) 1 +
+          1 * caputoL2Residual (3 / 2) 1 (fun s ↦ u (Real.pi / 2) s) 1) := by
+  intro u f heq
+  have hPDE :
+      1 * MeasureTheory.caputoDeriv (1 / 2) 0 (fun s ↦ u (Real.pi / 2) s) ((1 : ℕ) * (1 : ℝ)) +
+          1 * MeasureTheory.caputoDerivOrder 2 (3 / 2) 0 (fun s ↦ u (Real.pi / 2) s)
+            ((1 : ℕ) * (1 : ℝ)) =
+        iteratedDerivWithin 2 (fun ξ ↦ u ξ ((1 : ℕ) * (1 : ℝ)))
+          (Set.Icc 0 Real.pi) (Real.pi / 2) + f (Real.pi / 2) ((1 : ℕ) * (1 : ℝ)) := by
+    dsimp only [f]; ring
+  have htrue := twoTermSemiDiscrete_eq (L := Real.pi) hPDE
+  rw [twoTermSemiDiscreteResidual_def] at htrue
+  have hslice : (fun s : ℝ ↦ u (Real.pi / 2) s) = fun s : ℝ ↦ s ^ 2 := by
+    ext s; simp [u, Real.sin_pi_div_two]
+  have hR1 : 0 < caputoL1Residual (1 / 2) 1 (fun s ↦ u (Real.pi / 2) s) 1 := by
+    rw [hslice]; exact caputoL1Residual_sq_pos
+  have hR2 : caputoL2Residual (3 / 2) 1 (fun s ↦ u (Real.pi / 2) s) 1 = 0 := by
+    rw [hslice]
+    simpa using caputoL2Residual_quadratic_eq_zero (β := (3 / 2 : ℝ)) (τ := (1 : ℝ))
+      (by norm_num) (by norm_num) (n := 1) le_rfl 0 0 1
+  linarith
 
 /-! ### Joint Intended-Domain Non-Vacuity Witness -/
 
@@ -823,7 +948,10 @@ theorem intendedDomain_twoTermCompact_witness :
     by norm_num, by norm_num, by norm_num, by norm_num, htwo.1, htwo.2.1, ?_,
     hsmooth_xy, ?_, ?_, ?_⟩
   · intro x _ t ht
-    simpa [u, f] using htwo.2.2 x t ht.1 (by norm_num) (by norm_num)
+    have heq := htwo.2.2 x t ht.1.le (by norm_num) (by norm_num)
+    rw [mixedCaputoTimeDeriv_of_lt_one (by norm_num),
+      mixedCaputoTimeDeriv_of_one_lt_lt_two (by norm_num) (by norm_num)] at heq
+    simpa [u, f] using heq
   · intro x n hn
     have hn1 : 1 ≤ n := (Finset.mem_Icc.mp hn).1
     have hn4 : n ≤ 4 := (Finset.mem_Icc.mp hn).2
@@ -903,5 +1031,9 @@ theorem intendedDomain_twoTermCompact_witness :
       nlinarith [Real.abs_sin_le_one x, abs_nonneg (Real.sin x)]
     refine ⟨hM6, ?_⟩
     exact abs_numerovSpatialResidual_le hi1 hi4 hh ((hsmooth_x t).of_le le_top).contDiffOn hM6
+
+attribute [nolint defsWithUnderscore]
+  sineCubicSol timeVarOrder spaceTimeVarOrder twoTermBenchmarkForcing
+  highDimBenchmarkSol cubicCaputoFactor noisyForcing discontinuousAlphaTrue
 
 end Papers.arxiv_2605_16594

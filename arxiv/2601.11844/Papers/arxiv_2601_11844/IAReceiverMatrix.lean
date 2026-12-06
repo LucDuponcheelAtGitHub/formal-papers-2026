@@ -17,7 +17,7 @@ import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.Pi
 import TauCeti.MeasureTheory.Measure.MvPolynomialZeroLocus
-import all Papers.arxiv_2601_11844.PrecodingScheme
+import Papers.arxiv_2601_11844.PrecodingScheme
 
 /-!
 # Interference Alignment Receiver Matrix Evaluation, Decomposition, and Bounds
@@ -48,7 +48,7 @@ channel realizations $\mathbf{H}$ and deterministic bounded scalars $\mathbf{s}_
 ## Source correspondence
 
 In `isit2026_ver7.tex` (`arXiv:2601.11844v1`):
-- Section IV-B, `\label{sec:scheme}` (lines 465–487): `exists_bounded_allRxDetPoly_ne_zero`,
+- Section IV-B (`isit2026_ver7.tex:465–487`): `exists_bounded_allRxDetPoly_ne_zero`,
   `channelSum_eq_rxMatrixEval_mulVec`.
 
 ## Formalization Notes

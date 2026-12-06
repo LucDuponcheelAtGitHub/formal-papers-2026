@@ -4,11 +4,11 @@
 
 The notes below record boundary-case statement discrepancies identified while formalizing Saman Farhat and Mehrak Shirkhani, *Pair-Defensive Silver Colourings of Hypercubes* (`arXiv:2609.38993v1`, compiled source `main.tex`).
 
-### 1. Empty-block exponent lower bound in  at `q = 2, d = 1`
+### 1. Empty-block exponent lower bound in Proposition 4.3 at `q = 2, d = 1`
 
-- **Source location**: `main.tex`, Proposition  (statement lines 1277–1294, specifically line 1286; proof lines 1342–1343), `arXiv:2609.38993v1`.
+- **Source location**: `main.tex`, Proposition 4.3 (statement lines 1277–1294, specifically line 1286; proof lines 1342–1343), `arXiv:2609.38993v1`.
 - **Source statement**: For every colour $i$ in an extremal pair-defensive $q$-colouring of $Q_{2q-3}$, $|A_i| = 2^{d-1} - (q - 1)|B_i|$; *"If some defender block is empty, then $q = 2^u + 1$ for some $u \ge 1$."* In the proof (lines 1342–1343), the authors deduce that $q - 1$ divides $2^{d-1}$, so $q - 1$ is a power of two, and conclude $q = 2^u + 1$ with $u \ge 1$.
-- **Boundary discrepancy**: Under the paper's standing hypotheses ($d \ge 1$ and $q = 2^h \ge 2$ in Theorem ), the parameters $q = 2$ ($h = 1$) and $d = 2q - 3 = 1$ belong to the odd critical dimension ($Q_1$), where $\sigma_2(Q_1) = 2$ by both Proposition  and Theorem . Taking the attacked parity class $I = \{0\}$ (`evenParity 1`) and defender parity class $D = \{1\}$ (`oddParity 1`), the proper surjective $2$-colouring $c(0) = 0$, $c(1) = 1$ is an extremal pair-defensive $2$-colouring of $Q_1$ whose colour-$0$ defender block $B_0 = C_0 \cap D$ is empty. Here $q - 1 = 1 = 2^0$ divides $2^{1-1} = 1$, giving $q = 2^u + 1$ with $u = 0$, whereas no $u \ge 1$ satisfies $2 = 2^u + 1$.
+- **Boundary discrepancy**: Under the paper's standing hypotheses ($d \ge 1$ and $q = 2^h \ge 2$ in Theorem 3.8), the parameters $q = 2$ ($h = 1$) and $d = 2q - 3 = 1$ belong to the odd critical dimension ($Q_1$), where $\sigma_2(Q_1) = 2$ by both Proposition 3.1 and Theorem 3.8. Taking the attacked parity class $I = \{0\}$ (`evenParity 1`) and defender parity class $D = \{1\}$ (`oddParity 1`), the proper surjective $2$-colouring $c(0) = 0$, $c(1) = 1$ is an extremal pair-defensive $2$-colouring of $Q_1$ whose colour-$0$ defender block $B_0 = C_0 \cap D$ is empty. Here $q - 1 = 1 = 2^0$ divides $2^{1-1} = 1$, giving $q = 2^u + 1$ with $u = 0$, whereas no $u \ge 1$ satisfies $2 = 2^u + 1$.
 - **Compiling Lean counterexample** (in [`OddEquality.lean`](Papers/arxiv_2609_38993/OddEquality.lean)):
   - `Papers.arxiv_2609_38993.cubeOneEmptyBlockColoring` defines the explicit $2$-colouring on `Fin 1 → Bool`.
   - `Papers.arxiv_2609_38993.cubeOne_empty_defenderBlock_u_eq_zero` proves:
@@ -37,13 +37,12 @@ This folder formalizes `arXiv:2609.38993v1` (2026-09-30, compiled source at `mai
 
 All 22 formalizable compiled definitions, lemmas, propositions, theorems, corollaries, and explicit witness constructions across Sections 2–5 are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s, no external axiomatized theorems, and no unproved conjecture assumptions.
 
-One boundary-case statement discrepancy in the source preprint ( at `q = 2, d = 1`, where an empty defender block gives $q = 2^0 + 1$ with $u = 0$ rather than $u \ge 1$) is documented with a compiling Lean counterexample and adjusted formulation statements in `## Formalization Notes`.
+One boundary-case statement discrepancy in the source preprint (Proposition 4.3 at `q = 2, d = 1`, where an empty defender block gives $q = 2^0 + 1$ with $u = 0$ rather than $u \ge 1$) is documented with a compiling Lean counterexample and adjusted formulation statements in `## Formalization Notes`.
 
 ## Module Map
 
 | File | Scope |
 |:--- |:--- |
-| [`../arxiv-2609.38993.lean`](Papers/arxiv_2609_38993/) | Umbrella module re-exporting all submodules |
 | [`Basic.lean`](Papers/arxiv_2609_38993/Basic.lean) | Section 2 definitions, Hall and connected-square criteria, silver endpoint, collapse at $r + 1$ colours, hypercube parity and halved-cube bridges |
 | [`CollapseCounterexamples.lean`](Papers/arxiv_2609_38993/CollapseCounterexamples.lean) | $C_6$ and general $C_n$ ($n \ge 6$) counterexamples showing maximality of $I$ is necessary for collapse |
 | [`PairBound.lean`](Papers/arxiv_2609_38993/PairBound.lean) | Elementary bounds, regular/bipartite pair bounds, cube bound $\sigma_k(Q_d) \le \lfloor (d + 3)/2 \rfloor$, and odd-critical counting equalities |
@@ -59,32 +58,32 @@ One boundary-case statement discrepancy in the source preprint ( at `q = 2, d = 
 
 | Compiled Source Item (`main.tex`) | Lean Declaration(s) (`Papers.arxiv_2609_38993.*`) |
 |:--- |:--- |
-| Definition  (L244–265) | `SetDefendsAttack`, `SetDefends`, `IsDefensiveSilver`, `defensiveSilverNumber`, `evenParity`, `oddParity`, `defensiveSilverCube` |
-| Lemma  (L294–302) | `setDefendsAttack_iff_hall`, `setDefends_iff_hall` |
-| Lemma  (L332–337) | `setDefends_iff_hall_connected_square` |
-| Proposition  (L374–379) | `isDefensiveSilver_one_iff_isSilverColoring` |
-| Theorem  (L392–397) | `exists_isDefensiveSilver_two_imp_connectedComponent_iso_completeGraph` |
-| Collapse counterexamples remark (L439–450) | `cycleSix_counterexample`, `cycleGraph_counterexample` |
-| Proposition  (L467–481) | `two_le_defensiveSilverCube`, `defensiveSilverCube_le_add_one`, `defensiveSilverCube_le_two_pow_div_min`, `defensiveSilverCube_elementary_bounds` |
-| Theorem  (L514–529) | `card_le_of_isDefensiveSilver_two_of_isRegularOfDegree`, `card_le_of_isDefensiveSilver_two_of_isBipartiteWith` |
-| Corollary  (L599–606) | `card_le_of_isDefensiveSilver_hypercubeGraph`, `defensiveSilverCube_le_pair_bound` |
+| Definition 2.1 (L244–265) | `SetDefendsAttack`, `SetDefends`, `IsDefensiveSilver`, `defensiveSilverNumber`, `evenParity`, `oddParity`, `defensiveSilverCube` |
+| Lemma 2.2 (L294–302) | `setDefendsAttack_iff_hall`, `setDefends_iff_hall` |
+| Lemma 2.3 (L332–337) | `setDefends_iff_hall_connected_square` |
+| Proposition 2.4 (L374–379) | `isDefensiveSilver_one_iff_isSilverColoring` |
+| Theorem 2.5 (L392–397) | `exists_isDefensiveSilver_two_imp_connectedComponent_iso_completeGraph` |
+| Theorem 2.5 collapse counterexamples remark (L439–450) | `cycleSix_counterexample`, `cycleGraph_counterexample` |
+| Proposition 3.1 (L467–481) | `two_le_defensiveSilverCube`, `defensiveSilverCube_le_add_one`, `defensiveSilverCube_le_two_pow_div_min`, `defensiveSilverCube_elementary_bounds` |
+| Theorem 3.2 (L514–529) | `card_le_of_isDefensiveSilver_two_of_isRegularOfDegree`, `card_le_of_isDefensiveSilver_two_of_isBipartiteWith` |
+| Corollary 3.3 (L599–606) | `card_le_of_isDefensiveSilver_hypercubeGraph`, `defensiveSilverCube_le_pair_bound` |
 | Odd-critical equality & even non-equality remarks (L621–652) | `sum_singletonIncidenceCount_eq_odd_critical`, `closedProfileCount_eq_one_or_two_odd_critical`, `singletonIncidenceDefenderEquiv`, `exists_even_critical_strict_singletonIncidence_sum` |
-| Theorem  (L657–682) | `binaryLinearColoring`, `isDefensiveSilver_binaryLinearColoring_evenParity_iff`, `isDefensiveSilver_binaryLinearColoring_oddParity_iff`, `isDefensiveSilver_binaryLinearColoring_both_iff`, `two_mul_two_pow_sub_three_le_of_binaryLinearColoring`, `exists_binaryLinearLabels_two_mul_two_pow_sub_three` |
-| Example  (L762–789) | `q5LinearLabels`, `isDefensiveSilver_q5LinearLabels_evenParity`, `isDefensiveSilver_q5LinearLabels_oddParity`, `defensiveSilverCube_five_two` |
-| Example  (L794–825) | `oneParityLinearColoring`, `q7Labels`, `q7Coloring`, `isDefensiveSilver_q7Coloring`, `defensiveSilverCube_seven_two` |
-| Proposition  (L839–845) | `foldCube`, `IsDefensiveSilver.comp_foldCube_evenParity`, `IsDefensiveSilver.comp_foldCube_oddParity`, `defensiveSilverCube_le_succ` |
-| Theorem  (L942–951) | `defensiveSilverCube_two_mul_two_pow_sub_three`, `defensiveSilverCube_two_mul_two_pow_sub_two`, `defensiveSilverCube_two_mul_two_pow_sub_one`, `defensiveSilverCube_two_mul_two_pow`, `defensiveSilverCube_dyadic` |
-| Lemma  (L1025–1040) | `closedProfile_multiset_odd_critical`, `openProfile_multiset_odd_critical`, `singletonDefenderEquiv`, `isPerfectMatching_singletonDefenderSubgraph` |
-| Theorem  (L1078–1093) | `IsOddExtremalPartition`, `isOddExtremalPartition_defenderBlock`, `extendOddPartition`, `isDefensiveSilver_extendOddPartition`, `oddExtremalColoringEquiv` |
+| Theorem 3.4 (L657–682) | `binaryLinearColoring`, `isDefensiveSilver_binaryLinearColoring_evenParity_iff`, `isDefensiveSilver_binaryLinearColoring_oddParity_iff`, `isDefensiveSilver_binaryLinearColoring_both_iff`, `two_mul_two_pow_sub_three_le_of_binaryLinearColoring`, `exists_binaryLinearLabels_two_mul_two_pow_sub_three` |
+| Example 3.5 (L762–789) | `q5LinearLabels`, `isDefensiveSilver_q5LinearLabels_evenParity`, `isDefensiveSilver_q5LinearLabels_oddParity`, `defensiveSilverCube_five_two` |
+| Example 3.6 (L794–825) | `oneParityLinearColoring`, `q7Labels`, `q7Coloring`, `isDefensiveSilver_q7Coloring`, `defensiveSilverCube_seven_two` |
+| Proposition 3.7 (L839–845) | `foldCube`, `IsDefensiveSilver.comp_foldCube_evenParity`, `IsDefensiveSilver.comp_foldCube_oddParity`, `defensiveSilverCube_le_succ` |
+| Theorem 3.8 (L942–951) | `defensiveSilverCube_two_mul_two_pow_sub_three`, `defensiveSilverCube_two_mul_two_pow_sub_two`, `defensiveSilverCube_two_mul_two_pow_sub_one`, `defensiveSilverCube_two_mul_two_pow`, `defensiveSilverCube_dyadic` |
+| Lemma 4.1 (L1025–1040) | `closedProfile_multiset_odd_critical`, `openProfile_multiset_odd_critical`, `singletonDefenderEquiv`, `isPerfectMatching_singletonDefenderSubgraph` |
+| Theorem 4.2 (L1078–1093) | `IsOddExtremalPartition`, `isOddExtremalPartition_defenderBlock`, `extendOddPartition`, `isDefensiveSilver_extendOddPartition`, `oddExtremalColoringEquiv` |
 | Empty-block $Q_3$ $(2, 2, 0)$ example (L1213–1232) | `cubeThreeEmptyBlockPartition`, `isOddExtremalPartition_cubeThreeEmptyBlockPartition`, `cubeThreeEmptyBlockColoring`, `isDefensiveSilver_cubeThreeEmptyBlockColoring`, `isDefensiveSilver_cubeThreeEvenDefenderColoring` |
-| Proposition ,  (L1277–1294) | `ncard_attackedBlock_add_mul_defenderBlock`, `ncard_attackedBlock_eq`, `existsUnique_defenderBlock_eq_empty_of_exists`, `exists_pow_two_add_one_of_defenderBlock_eq_empty`, `exists_pos_pow_two_add_one_of_defenderBlock_eq_empty`, `odd_sizes_empty_defenderBlock_summary` (plus boundary witness `cubeOne_empty_defenderBlock_u_eq_zero`) |
+| Proposition 4.3, Eq. (1) (L1277–1294) | `ncard_attackedBlock_add_mul_defenderBlock`, `ncard_attackedBlock_eq`, `existsUnique_defenderBlock_eq_empty_of_exists`, `exists_pow_two_add_one_of_defenderBlock_eq_empty`, `exists_pos_pow_two_add_one_of_defenderBlock_eq_empty`, `odd_sizes_empty_defenderBlock_summary` (plus boundary witness `cubeOne_empty_defenderBlock_u_eq_zero`) |
 | Non-converse $Q_7$ $(8, 8, 16, 16, 16)$ witness (L1349–1354) | `cubeSevenNonemptyBlocksPartition`, `isOddExtremalPartition_cubeSevenNonemptyBlocksPartition`, `cubeSevenNonemptyBlocksColoring`, `isDefensiveSilver_cubeSevenNonemptyBlocksColoring` |
-| Corollary  & packing bound (L1361–1426) | `ncard_openBlockCount_eq_zero_add_mul_ncard`, `ncard_le_two_pow_div_add_one_of_cliqueFree_of_isRegularOfDegree`, `conflictGraph`, `IsOddComponentPartition`, `sub_one_le_ncard_of_isOddComponentPartition`, `defensiveSilverCube_odd_eq_iff_exists_isOddComponentPartition` |
-| Lemma ,  (L1454–1470) | `flipPairOdd`, `linkGraph`, `IsNearPerfectMatching`, `isNearPerfectMatching_linkGraph`, `defectCoord`, `ncard_adj_flipCoord_eq_one_add_degree_linkGraph`, `adj_flipCoord_eq_singleton_iff_eq_defectCoord` |
-| Proposition ,  & invariance remark (L1523–1658) | `defenderLinkGraph`, `defenderDefectCoord`, `defectMap`, `defectEquiv`, `defectMatchingSubgraph`, `isPerfectMatching_defectMatchingSubgraph`, `attackedDefectCoord`, `attackedLinkGraph`, `isNearPerfectMatching_attackedLinkGraph`, `isPerfectMatching_attackedLinkGraph_induce`, `vertexDefectCoord`, `vertexLinkGraph`, `enlargedMatchingGraph`, `isPerfectMatching_enlargedMatchingGraph`, `enlargedMate`, `enlargedMate_flipCoord_self`, `enlargedMatchingGraph_adj_flipCoord_left`, `enlargedMatchingGraph_adj_flipCoord_right`, `preimage_flipCoord_enlargedMatchingGraph_adj_left`, `preimage_flipCoord_enlargedMatchingGraph_adj_right` |
-| Lemma  (L1660–1688) | `blockFiber`, `fiberDefectCount`, `totalDefectCount`, `totalDefectCount_modEq_two`, `totalDefectCount_modEq_four_of_even`, `fiberDefectCount_modEq_two_of_even`, `even_fiberDefectCount_of_odd` |
-| Corollary  & homogeneity (L1775–1834) | `defenderColoringLink`, `IsLocalNormalForm`, `localNormalFormEquiv`, `localNormalFormDefectEquiv`, `localMatchingField`, `IsHomogeneousExtremal`, `HasConstantDefect`, `exists_hasConstantDefect_of_isHomogeneousExtremal`, `isHomogeneousExtremal_binaryLinearColoring`, `isHomogeneousExtremal_q5LinearLabels`, `exists_isHomogeneousExtremal_two_pow` |
-| Proposition  (L1836–1866) | `eq_coord_of_reachable_of_hasConstantDefect`, `deleteOddCoord`, `reducedLinkGraph`, `IsConstantDefectReduced`, `constantDefectEquiv` |
+| Corollary 4.4 & packing bound (L1361–1426) | `ncard_openBlockCount_eq_zero_add_mul_ncard`, `ncard_le_two_pow_div_add_one_of_cliqueFree_of_isRegularOfDegree`, `conflictGraph`, `IsOddComponentPartition`, `sub_one_le_ncard_of_isOddComponentPartition`, `defensiveSilverCube_odd_eq_iff_exists_isOddComponentPartition` |
+| Lemma 5.1, Eq. (2)–(3) (L1434–1470) | `flipPairOdd`, `linkGraph`, `IsNearPerfectMatching`, `isNearPerfectMatching_linkGraph`, `defectCoord`, `ncard_adj_flipCoord_eq_one_add_degree_linkGraph`, `adj_flipCoord_eq_singleton_iff_eq_defectCoord` |
+| Proposition 5.2, Eq. (4) & invariance remark (L1523–1658) | `defenderLinkGraph`, `defenderDefectCoord`, `defectMap`, `defectEquiv`, `defectMatchingSubgraph`, `isPerfectMatching_defectMatchingSubgraph`, `attackedDefectCoord`, `attackedLinkGraph`, `isNearPerfectMatching_attackedLinkGraph`, `isPerfectMatching_attackedLinkGraph_induce`, `vertexDefectCoord`, `vertexLinkGraph`, `enlargedMatchingGraph`, `isPerfectMatching_enlargedMatchingGraph`, `enlargedMate`, `enlargedMate_flipCoord_self`, `enlargedMatchingGraph_adj_flipCoord_left`, `enlargedMatchingGraph_adj_flipCoord_right`, `preimage_flipCoord_enlargedMatchingGraph_adj_left`, `preimage_flipCoord_enlargedMatchingGraph_adj_right` |
+| Lemma 5.3 (L1660–1688) | `blockFiber`, `fiberDefectCount`, `totalDefectCount`, `totalDefectCount_modEq_two`, `totalDefectCount_modEq_four_of_even`, `fiberDefectCount_modEq_two_of_even`, `even_fiberDefectCount_of_odd` |
+| Corollary 5.4 & homogeneity (L1775–1834) | `defenderColoringLink`, `IsLocalNormalForm`, `localNormalFormEquiv`, `localNormalFormDefectEquiv`, `localMatchingField`, `IsHomogeneousExtremal`, `HasConstantDefect`, `exists_hasConstantDefect_of_isHomogeneousExtremal`, `isHomogeneousExtremal_binaryLinearColoring`, `isHomogeneousExtremal_q5LinearLabels`, `exists_isHomogeneousExtremal_two_pow` |
+| Proposition 5.5 (L1836–1866) | `eq_coord_of_reachable_of_hasConstantDefect`, `deleteOddCoord`, `reducedLinkGraph`, `IsConstantDefectReduced`, `constantDefectEquiv` |
 
 ## Verification
 

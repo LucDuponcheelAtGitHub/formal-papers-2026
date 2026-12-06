@@ -1,0 +1,22 @@
+✔ [5388/5402] Built Papers.arxiv_2605_25445.FinenessIndex (2.3s)
+✔ [5390/5402] Built Papers.arxiv_2605_25445.PrecompactUniformWeight (3.6s)
+✔ [5392/5402] Built Papers.arxiv_2605_25445.UniformCoveringTrees (4.2s)
+✔ [5394/5402] Built Papers.arxiv_2605_25445.FinenessAndPBase (3.3s)
+✔ [5396/5402] Built Papers.arxiv_2605_25445.FreeUniformAbelian (4.9s)
+✖ [5398/5402] Building Papers.arxiv_2605_25445.FreeUniformGroupTukey (4.2s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2605_25445/FreeUniformGroupTukey.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2605_25445/FreeUniformGroupTukey.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2605_25445/FreeUniformGroupTukey.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2605_25445/FreeUniformGroupTukey.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2605_25445/FreeUniformGroupTukey.setup.json --json
+error: Papers/arxiv_2605_25445/FreeUniformGroupTukey.lean:261:78: Application type mismatch: The argument
+  W.elem.property
+has type
+  ↑W.elem ∈ (𝓝 0).sets
+but is expected to have type
+  ⇑Multiplicative.ofAdd ⁻¹' ↑W.elem ∈ 𝓝 (φ.toContinuousMap 1)
+in the application
+  ContinuousAt.preimage_mem_nhds (Continuous.continuousAt (ContinuousMap.continuous φ.toContinuousMap)) W.elem.property
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  FreeUniformTopologicalGroup.toFreeUniformAbelian ↦ 62
+  nhds ↦ 30
+Some required targets logged failures:
+- Papers.arxiv_2605_25445.FreeUniformGroupTukey
+error: build failed

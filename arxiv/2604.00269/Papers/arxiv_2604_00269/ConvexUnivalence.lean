@@ -16,8 +16,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2604_00269.Defs
 public import PaperLib.Analysis.Complex.UnivalentDistortion.ConvexUnivalence
+public import PaperLib.Analysis.HarmonicMapping.Lewy
 public import TauCeti.Analysis.Complex.Conformal.Schwarzian
 
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -45,7 +45,8 @@ a sense-reversing sharpness witness showing that the standard sense-preserving c
   $|Sh(z)| \le 2 c^2$ (`c = Complex.firstTwoXTanXRoot`, the first nonnegative solution of
   $2 x \tan x = 1$), together with a non-degenerate joint witness.
 * `Papers.arxiv_2604_00269.senseReversingWitnessH`, `senseReversingWitnessG`,
-  `senseReversingWitnessF`, `Papers.arxiv_2604_00269.proposition1_requires_sensePreserving`:
+  `senseReversingWitnessF`, `Papers.arxiv_2604_00269.proposition1_requires_sensePreserving`,
+  `Papers.arxiv_2604_00269.not_proposition1_of_isLocallyUnivalentOn`:
   explicit locally univalent (sense-reversing) harmonic mapping with $h(z) = z$ ($h''(0) = 0$,
   $Sh \equiv 0$) and $g(z) = 100 e^{4 z}$ that fails to be injective on `Metric.ball (0 : ℂ) 1`,
   confirming that Proposition 1 depends on the standard sense-preserving convention.
@@ -54,7 +55,7 @@ a sense-reversing sharpness witness showing that the standard sense-preserving c
 
 * `Efraimidis,Hernandez_-_revised_manuscript.tex`, Section 4, L316–L322 (Proposition 1 and proof):
   `proposition1`, `proposition1_isSensePreserving`, `proposition1_joint_witness`,
-  `proposition1_requires_sensePreserving`.
+  `proposition1_requires_sensePreserving`, `not_proposition1_of_isLocallyUnivalentOn`.
 -/
 
 public section
@@ -425,6 +426,27 @@ theorem proposition1_requires_sensePreserving :
     fun z _ ↦ norm_schwarzian_senseReversingWitnessH_le z,
     isLocallyUnivalentOn_senseReversingWitnessF, not_isSensePreservingOn_senseReversingWitnessF,
     not_injOn_senseReversingWitnessF⟩
+
+/-- Direct refutation of Proposition 1 (`L316–L318`) under literal local univalence
+(`Complex.IsLocallyUnivalentOn`, $J_f \neq 0$) without the standing sense-preserving convention
+($|g'| < |h'|$). -/
+theorem not_proposition1_of_isLocallyUnivalentOn :
+    ¬ (∀ (h g : ℂ → ℂ),
+      DifferentiableOn ℂ h (ball (0 : ℂ) 1) →
+      DifferentiableOn ℂ g (ball (0 : ℂ) 1) →
+      (∀ z ∈ ball (0 : ℂ) 1, deriv h z ≠ 0) →
+      Complex.IsLocallyUnivalentOn (fun z ↦ h z + conj (g z)) (ball (0 : ℂ) 1) →
+      iteratedDeriv 2 h 0 = 0 →
+      (∀ z ∈ ball (0 : ℂ) 1,
+        ‖TauCeti.schwarzian h z‖ ≤ 2 * Complex.firstTwoXTanXRoot ^ 2) →
+      Set.InjOn (fun z ↦ h z + conj (g z)) (ball (0 : ℂ) 1)) := by
+  intro hall
+  obtain ⟨hh, hg, _, hh2, hS, hloc, _, hnot_inj⟩ := proposition1_requires_sensePreserving
+  have hdh : ∀ z ∈ ball (0 : ℂ) 1, deriv senseReversingWitnessH z ≠ 0 := fun _ _ ↦ by
+    rw [senseReversingWitnessH_def, deriv_id'']; exact one_ne_zero
+  exact hnot_inj <| hall senseReversingWitnessH senseReversingWitnessG
+    hh.differentiableOn hg.differentiableOn hdh
+    (by simpa only [senseReversingWitnessF_def] using hloc) hh2 hS
 
 end SenseReversingWitness
 

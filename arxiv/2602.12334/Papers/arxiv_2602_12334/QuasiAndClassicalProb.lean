@@ -124,41 +124,40 @@ Locality* (`arXiv:2602.12334v1`):
   The Role of Syntactic Locality"*, `arXiv:2602.12334v1`
   (`main.tex`):
   - Section VII (`Quasi-probabilities`, lines 1139–1237) and Appendices B.5–B.6 (lines 2728–2790):
-    - Lemma 5 (`\label{lem:q-proportionality}`, proof `\label{proof:q-proportionality}`):
+    - Lemma 5 (lines 1149–1158; proof, lines 2728–2765):
       `exists_rat_mul_of_semanticDim_eq_one`.
-    - Lemma 6 (`\label{lem:semanticquasiprob}`, proof `\label{proof:semanticquasiprob}`):
+    - Lemma 6 (lines 1164–1172; proof, lines 2767–2797):
       `exists_smul_of_semanticDim_le_one`, `existsUnique_smul_of_semanticDim_eq_one`,
       `existsUnique_smul_of_semanticDim_eq_one_exact`.
-    - Definition 7 (`\label{def:qpf}`, lines 1200–1220) and canonical normalisation (lines
-      1181–1233): `IsQuasiProbability`, `isQuasiProbability_iff_atomic_sum`,
+    - Definition 7 (lines 1200–1220) and canonical normalisation (lines 1181–1233):
+      `IsQuasiProbability`, `isQuasiProbability_iff_atomic_sum`,
       `IsQuasiProbability.semanticDim_le_one`, `exists_canonical_quasiProbability`,
       `not_exists_aFunction_top_one_of_top_zero`.
   - Section VIII (`Conditional quasi-probabilities`, lines 1238–1511):
     - Section VIII.A Example 1 (lines 1253–1279): `example1QuasiProb`, evaluation lemmas, and
       `example1QuasiProb_defined_conditionals`.
-    - Section VIII.B Definition 8 (`\label{def:rel-quas-prob}`, line 1297) and Definition 9
-      (`\label{def:cond-quas-prob}`, line 1309): `relQuasiProb`, `condQuasiProb`,
-      `relQuasiProb_isQuasiProbability`, `relQuasiProb_synchronised`.
-    - Section VIII.C Proposition 2 (`\label{def:rule-total-quasi-prob}`, line 1350),
-      Example `\label{ex:rtp-1}`, Case 2, Example `\label{ex:rtp-2}`,
-      Case 3, and Case 3 Example (lines 1361–1422):
+    - Section VIII.B Definition 8 (line 1297) and Definition 9 (line 1309):
+      `relQuasiProb`, `condQuasiProb`, `relQuasiProb_isQuasiProbability`,
+      `relQuasiProb_synchronised`.
+    - Section VIII.C Proposition 2 (line 1350), Example 2, Case 2, Example 3,
+      Case 3, and Example 4 (lines 1361–1422):
       `rule_total_quasi_prob`, `example_rtp1_AB`, `mixed_rule_total_quasi_prob`,
       `example_rtp2_AB`, `invariant_rule_total_quasi_prob`, `example_rtp3_AB`.
     - Section VIII.D Generalised Bayes' Theorem for Quasi-probabilities Cases 1–3 (lines
       1431–1507): `bayes_quasi_stable`, `bayes_quasi_stable_AB`, `bayes_quasi_mixed`,
       `bayes_quasi_mixed_AB`, `example1QuasiProb_bayes_mixed_witness`, `bayes_quasi_invariant`,
       `bayes_quasi_invariant_AB`.
-  - Section IX (`Classical Probability`, lines 1512–1642), Figure `\label{fig:conditionals}`
-    (line 3065), and Appendix F (line 3198):
+  - Section IX (`Classical Probability`, lines 1512–1642), Figure 12 (line 3065),
+    and Appendix F (line 3198):
     - Definition 10 (`Probability function`, line 1529) and same-sign normalisation (lines
       1519, 1527): `IsProbabilityFunction`, `IsProbabilityFunction.im_zero`,
       `exists_probabilityFunction_of_same_sign`, `IsProbabilityFunction.eq_zero_of_le`,
       `IsProbabilityFunction.monotone`, `isProbabilityFunction_iff_monotone`.
-    - Definition 11 (`\label{def:relative-probability}`, line 1541) and stability under
-      relativisation (lines 1538–1563): `relProb`, `condProb`, `relProb_isProbabilityFunction`.
-    - Proposition 3 (`\label{prop:lotp}`, line 1583): `rule_total_prob`, `uniformABProb`,
+    - Definition 11 (line 1541) and stability under relativisation (lines 1538–1563):
+      `relProb`, `condProb`, `relProb_isProbabilityFunction`.
+    - Proposition 3 (line 1583): `rule_total_prob`, `uniformABProb`,
       `uniformABProb_witness`.
-    - Section IX.C and Figure `\label{fig:conditionals}` (lines 1606–1616, 3065):
+    - Section IX.C and Figure 12 (lines 1606–1616, 3065):
       `condProb_eq_relProb_of_le`, `condEquiv`, `condEquiv_equivalence`,
       `condProb_congr_condEquiv`, `condEquiv_eventA_zero_classes`.
 
@@ -167,7 +166,7 @@ Locality* (`arXiv:2602.12334v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_12334
 
@@ -274,7 +273,7 @@ theorem existsUnique_smul_of_semanticDim_eq_one {L : Type u} [Finite L] {R : L �
   have h1 : β * R s_hat = α * R s_hat := (hβ s_hat).symm.trans (hα s_hat)
   exact mul_right_cancel₀ hs_hat h1
 
-/-- Lemma 6 (`\label{lem:semanticquasiprob}`, `main.tex:1164–1172`): in exact semantic
+/-- Lemma 6 (`main.tex:1164–1172`): in exact semantic
 dimension `1`, every `a`-function acts on `Set.range R` by a unique scalar multiplier `α`. -/
 theorem existsUnique_smul_of_semanticDim_eq_one_exact {L : Type u} [Finite L] {R : L → ℂ}
     (hdim : semanticDim L R = 1) {a : ℂ → ℂ} (ha : IsAFunction a) :
@@ -293,6 +292,7 @@ theorem existsUnique_smul_of_semanticDim_eq_one_exact {L : Type u} [Finite L] {R
 
 /-- A rational quasi-probability function on a Boolean algebra `L`: a rational-valued
 pre-probability that is either normalised (`Q ⊤ = 1`) or identically zero (`∀ s, Q s = 0`). -/
+@[expose]
 def IsQuasiProbability (L : Type u) [BooleanAlgebra L] (Q : L → ℂ) : Prop :=
   IsPreProbability L Q ∧ (∀ s : L, ∃ q : ℚ, Q s = (q : ℂ)) ∧ (Q ⊤ = 1 ∨ ∀ s : L, Q s = 0)
 
@@ -407,6 +407,7 @@ section ConditionalQuasiProbabilities
 
 /-- Rational atomic weight function on `Fin 2 × Fin 2` for the two-experiment vanishing-marginal
 quasi-probability example. -/
+@[expose]
 def example1RatWeight (p : Fin 2 × Fin 2) : ℚ :=
   if p.1 = 0 then
     if p.2 = 0 then 3 / 10 else -(3 / 10)
@@ -415,11 +416,13 @@ def example1RatWeight (p : Fin 2 × Fin 2) : ℚ :=
 
 /-- Complex atomic weight function on `Fin 2 × Fin 2` for the two-experiment vanishing-marginal
 quasi-probability example. -/
+@[expose]
 noncomputable def example1Weight (p : Fin 2 × Fin 2) : ℂ :=
   (example1RatWeight p : ℂ)
 
 /-- Two-experiment four-atom quasi-probability distribution with atomic weights
 `(0, 0) ↦ 3 / 10`, `(0, 1) ↦ -3 / 10`, `(1, 0) ↦ 6 / 10`, `(1, 1) ↦ 4 / 10`. -/
+@[expose]
 noncomputable def example1QuasiProb (s : ABUniverse) : ℂ :=
   ∑ p ∈ s, example1Weight p
 
@@ -507,6 +510,7 @@ theorem not_exists_aFunction_example1_eventA_zero :
   exact zero_ne_one h1
 
 /-- The relative quasi-probability `Q_t(x) := Q(x) / Q(t)` on `relativeUniverse t`. -/
+@[expose]
 noncomputable def relQuasiProb {L : Type u} [BooleanAlgebra L] (Q : L → ℂ) (t : L)
     (x : SyntacticSubuniverse.relativeUniverse t) : ℂ :=
   Q x.1 / Q t
@@ -533,6 +537,7 @@ theorem relQuasiProb_top {L : Type u} [BooleanAlgebra L] {Q : L → ℂ} {t : L}
   exact div_self ht
 
 /-- The conditional quasi-probability `Q(s | t) := Q_t([s]_t)` of `s` given `t`. -/
+@[expose]
 noncomputable def condQuasiProb {L : Type u} [BooleanAlgebra L] (Q : L → ℂ) (t s : L) : ℂ :=
   relQuasiProb Q t (localise t s)
 
@@ -1080,6 +1085,7 @@ section ClassicalProbabilities
 /-- A classical probability function on a Boolean algebra `L`: a rational quasi-probability with
 non-negative real part everywhere (`0 ≤ (P s).re`). Since every value is rational, its imaginary
 part automatically vanishes. -/
+@[expose]
 def IsProbabilityFunction (L : Type u) [BooleanAlgebra L] (P : L → ℂ) : Prop :=
   IsQuasiProbability L P ∧ ∀ s : L, 0 ≤ (P s).re
 
@@ -1184,6 +1190,7 @@ theorem isProbabilityFunction_iff_monotone {L : Type u} [BooleanAlgebra L] [Well
 
 /-- The relative probability `P_t` on `relativeUniverse t`, defined as `P x / P t` when `P t ≠ 0`
 (equivalently `(P t).re > 0`) and `0` when `P t = 0`. -/
+@[expose]
 noncomputable def relProb {L : Type u} [BooleanAlgebra L] (P : L → ℂ) (t : L)
     (x : SyntacticSubuniverse.relativeUniverse t) : ℂ :=
   if P t = 0 then 0 else P x.1 / P t
@@ -1200,11 +1207,13 @@ theorem relProb_apply {L : Type u} [BooleanAlgebra L] (P : L → ℂ) (t : L)
 theorem relProb_of_ne_zero {L : Type u} [BooleanAlgebra L] {P : L → ℂ} {t : L} (ht : P t ≠ 0)
     (x : SyntacticSubuniverse.relativeUniverse t) :
     relProb P t x = P x.1 / P t := by
+  rw [relProb_apply P t x]
   simp [ht]
 
 theorem relProb_of_eq_zero {L : Type u} [BooleanAlgebra L] {P : L → ℂ} {t : L} (ht : P t = 0)
     (x : SyntacticSubuniverse.relativeUniverse t) :
     relProb P t x = 0 := by
+  rw [relProb_apply P t x]
   simp [ht]
 
 /-- For a probability function, `P t ≠ 0` is equivalent to `0 < (P t).re`. -/
@@ -1221,6 +1230,7 @@ theorem IsProbabilityFunction.ne_zero_iff_re_pos {L : Type u} [BooleanAlgebra L]
     exact lt_irrefl 0 hpos
 
 /-- The conditional probability `P(s | t) := P_t([s]_t)` of `s` given `t`. -/
+@[expose]
 noncomputable def condProb {L : Type u} [BooleanAlgebra L] (P : L → ℂ) (t s : L) : ℂ :=
   relProb P t (localise t s)
 
@@ -1316,6 +1326,7 @@ theorem condProb_eq_relProb_of_le {L : Type u} [BooleanAlgebra L] (P : L → ℂ
 
 /-- Localisation equivalence relation `s₁ ~_t s₂` on `L`: `s₁` and `s₂` have the same meet with
 `t` (`s₁ ⊓ t = s₂ ⊓ t`). -/
+@[expose]
 def condEquiv {L : Type u} [BooleanAlgebra L] (t s₁ s₂ : L) : Prop :=
   s₁ ⊓ t = s₂ ⊓ t
 
@@ -1381,6 +1392,7 @@ theorem condEquiv_eventA_zero_classes (s : ABUniverse) :
 
 /-- Uniform classical probability distribution on `ABUniverse`, assigning `1/4` to each of
 the four atomic statements. -/
+@[expose]
 noncomputable def uniformABProb (s : ABUniverse) : ℂ :=
   (((s.card : ℚ) / 4 : ℚ) : ℂ)
 

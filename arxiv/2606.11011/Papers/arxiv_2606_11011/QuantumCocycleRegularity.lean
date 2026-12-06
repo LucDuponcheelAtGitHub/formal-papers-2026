@@ -46,14 +46,13 @@ $\vartheta_\psi(\alpha)$ at all rational cusps $\alpha \in \mathbb{Q}$.
 ## Source correspondence
 
 Corresponds to the regularity claims for $r_{\gamma,\psi}$ and $R_{\delta,\psi}$ in Section 6
-(`\label{sec quantum}`, lines 1077--1089 and `\label{thm:quantum-modularity}`) of
-`ABDGL_joint_final.tex`, and supplies the lower-half-plane
+(lines 1077--1089 and Theorem 3) of `ABDGL_joint_final.tex`, and supplies the lower-half-plane
 Stolz-cone limit used in `Papers.«arxiv-2606.11011».QuantumModularity`.
 
 ## Formalization notes
 
 See `Papers.«arxiv-2606.11011».QuantumModularity` for the Section 6 prefactor and
-$T$-multiplier errata.
+$T$-multiplier discrepancies.
 -/
 
 public section

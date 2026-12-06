@@ -57,14 +57,14 @@ Appendix C (*Proof of Lemma 1*, `appendix.tex:93-539`) of `arXiv:2606.19695v1`:
    - **Identity 4 (`appendix.tex:480-485`)**: `matrixGameValue_le_add_of_entrywise_le` and
      `abs_matrixGameValue_sub_le_of_entrywise_le`
      ($|v(\mathbf{M}) - v(\mathbf{M}')| \le \|\mathbf{M} - \mathbf{M}'\|_\infty$).
-3. **Section 4.2 Definitions 2–3, Equations `(12)`–`(14)`, Lemma 1 & Appendix C
+3. **Section 4.2 Definitions 2–3, Equations `(11)`–`(13)`, Lemma 1 & Appendix C
    (`sensorPlacement.tex:35-94`, `appendix.tex:405-539`)**:
    - Definition 2 (`IsMonotoneSetFn`), Definition 3 (`IsAdditiveWeakSubmodular`,
      `weakSubmodularityConst`, `boundedWeakSubmodularityConst`, `sdiffWeakSubmodularityConst`),
-     per-sensor maximum contribution $\xi(s_q)$ (`\label{eq:lambda_bound}`,
+     per-sensor maximum contribution $\xi(s_q)$ (Equation `(12)`,
      `sensorMaxContribution`), and top-$B$ sum bound `topBSensorContributionSumBound`
-     (`\label{eq:submod_const_bound}`).
-   - **Lemma 1 (`\label{lma:weaksubmod}`, `sensorPlacement.tex:76-94`, Appendix C
+     (Equation `(13)`).
+   - **Lemma 1 (`sensorPlacement.tex:76-94`, Appendix C
      `appendix.tex:407-539`)**: `schedulingGameValue_empty`, `schedulingGameValue_nonneg`,
      `schedulingGameValue_mono`, `schedulingGameValue_superadditive`,
      `schedulingGameValue_sub_le_sum_sdiff`,
@@ -77,7 +77,7 @@ Appendix C (*Proof of Lemma 1*, `appendix.tex:93-539`) of `arXiv:2606.19695v1`:
      `sdiffWeakSubmodularityConst_schedulingGameValue_le_topB`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_19695
 
@@ -89,7 +89,7 @@ variable {Q Θ J : Type*}
 
 /-- Restriction of a joint pure orientation $i' : \mathcal{S}' \to \Theta$ to a sensor subset
 $\mathcal{S} \subseteq \mathcal{S}'$ (`appendix.tex:188`, denoted $\pi_{\mathcal{S}}(i')$). -/
-def restrictOrientation {S S' : Finset Q} (h : S ⊆ S') (i' : S' → Θ) : S → Θ :=
+@[expose] def restrictOrientation {S S' : Finset Q} (h : S ⊆ S') (i' : S' → Θ) : S → Θ :=
   fun q ↦ i' ⟨q.1, h q.2⟩
 
 /-- Definitional formula for `restrictOrientation`. -/
@@ -102,7 +102,7 @@ variable [DecidableEq Q]
 /-- Canonical equivalence splitting a joint orientation $i' : \mathcal{S}' \to \Theta$ into its
 restriction to $\mathcal{S} \subseteq \mathcal{S}'$ and its restriction to
 $\mathcal{S}' \setminus \mathcal{S}$ (`appendix.tex:207-224`). -/
-def equivSplitOrientation {S S' : Finset Q} (h : S ⊆ S') :
+@[expose] def equivSplitOrientation {S S' : Finset Q} (h : S ⊆ S') :
     (S' → Θ) ≃ (S → Θ) × (↥(S' \ S) → Θ) where
   toFun i' := (restrictOrientation h i', fun q ↦ i' ⟨q.1, (Finset.mem_sdiff.mp q.2).1⟩)
   invFun p q :=
@@ -135,7 +135,7 @@ theorem restrictOrientation_equivSplitOrientation_symm {S S' : Finset Q} (h : S 
 \times |J|}$ (`appendix.tex:161-175`)**: for an ambient sensor set $\mathcal{S}'$, sensor $q$,
 joint orientation $i' : \mathcal{S}' \to \Theta$, and path $j \in J$,
 $\mathbf{A}^q_{i' j} = A^q_{i'(q), j}$ when $q \in \mathcal{S}'$ (and $0$ otherwise). -/
-noncomputable def perSensorProjectedMatrix
+@[expose] noncomputable def perSensorProjectedMatrix
     (M : SensingModel Q Θ J) {S' : Finset Q} (q : Q) (i' : S' → Θ) (j : J) : ℝ :=
   if hq : q ∈ S' then subGameMatrix M q (i' ⟨q, hq⟩) j else 0
 
@@ -151,7 +151,7 @@ $A^q_{i'(q), j}$ (`appendix.tex:170-175`). -/
 theorem perSensorProjectedMatrix_of_mem
     (M : SensingModel Q Θ J) {S' : Finset Q} {q : Q} (hq : q ∈ S') (i' : S' → Θ) (j : J) :
     perSensorProjectedMatrix M q i' j = subGameMatrix M q (i' ⟨q, hq⟩) j := by
-  simp [perSensorProjectedMatrix, hq]
+  simp only [perSensorProjectedMatrix_def M, hq, ↓reduceDIte]
 
 /-- Every entry of `perSensorProjectedMatrix` is nonnegative. -/
 theorem perSensorProjectedMatrix_nonneg
@@ -165,7 +165,7 @@ theorem perSensorProjectedMatrix_nonneg
 /-- **Projected game matrix $\mathbf{A}^{\mathcal{S}} = \sum_{q \in \mathcal{S}} \mathbf{A}^q
 \in \mathbb{R}^{|\Theta|^{|\mathcal{S}'|} \times |J|}$ (`appendix.tex:176-182`)**: the payoff
 matrix of sensor subset $\mathcal{S}$ lifted to the joint orientation space of $\mathcal{S}'$. -/
-noncomputable def projectedPayoffMatrix
+@[expose] noncomputable def projectedPayoffMatrix
     (M : SensingModel Q Θ J) (S S' : Finset Q) (i' : S' → Θ) (j : J) : ℝ :=
   ∑ q ∈ S, perSensorProjectedMatrix M q i' j
 
@@ -215,7 +215,7 @@ variable [Fintype Θ]
 \to \Delta(\mathcal{S} \to \Theta)$ (`appendix.tex:183-194`)**:
 $(\pi_{\mathcal{S}}(x))_i = \sum_{r : \mathcal{S}' \setminus \mathcal{S} \to \Theta}
 x_{\mathrm{split}^{-1}(i, r)} = \sum_{i' : i'|_{\mathcal{S}} = i} x_{i'}$. -/
-noncomputable def projectStrategy {S S' : Finset Q} (h : S ⊆ S')
+@[expose] noncomputable def projectStrategy {S S' : Finset Q} (h : S ⊆ S')
     (x : Convexity.StdSimplex ℝ (S' → Θ)) : Convexity.StdSimplex ℝ (S → Θ) :=
   mkStdSimplex
     (fun i ↦ ∑ r : ↥(S' \ S) → Θ, x.weights ((equivSplitOrientation h).symm (i, r)))
@@ -258,7 +258,7 @@ embeds a mixed strategy $\bar{x} \in \Delta(\mathcal{S} \to \Theta)$ into
 $\Delta(\mathcal{S}' \to \Theta)$ by distributing weight uniformly across the
 $|\Theta|^{|\mathcal{S}' \setminus \mathcal{S}|}$ completions on
 $\mathcal{S}' \setminus \mathcal{S}$. -/
-noncomputable def liftStrategy [Nonempty Θ] {S S' : Finset Q} (h : S ⊆ S')
+@[expose] noncomputable def liftStrategy [Nonempty Θ] {S S' : Finset Q} (h : S ⊆ S')
     (xbar : Convexity.StdSimplex ℝ (S → Θ)) : Convexity.StdSimplex ℝ (S' → Θ) :=
   mkStdSimplex
     (fun i' ↦ xbar.weights (restrictOrientation h i') /
@@ -496,7 +496,7 @@ theorem isMonotoneSetFn_iff_monotone {E : Type*} (f : Finset E → ℝ) :
     IsMonotoneSetFn f ↔ Monotone f :=
   Optimization.isMonotoneSetFn_iff_monotone f
 
-/-- **Additive weak-submodularity definition (`\label{eq:submod_const}`,
+/-- **Additive weak-submodularity definition (Definition 3, Equation `(11)`,
 `sensorPlacement.tex:39-60`)**: a set function $f : 2^{\mathcal{Q}} \to \mathbb{R}$ is additively
 $\epsilon$-weakly submodular if for all $\mathcal{S} \subseteq \mathcal{T} \subseteq \mathcal{Q}$
 and all $i \in \mathcal{Q} \setminus \mathcal{T}$, the marginal return difference satisfies
@@ -530,7 +530,7 @@ theorem mem_weakSubmodularTriples_iff {E : Type*} [Fintype E] [DecidableEq E] {B
     p ∈ weakSubmodularTriples E B ↔ p.1 ⊆ p.2.1 ∧ p.2.1.card ≤ B ∧ p.2.2 ∉ p.2.1 :=
   Optimization.mem_boundedWeakSubmodularTriples_iff
 
-/-- **Cardinality-$B$ additive weak-submodularity constant (`\label{eq:submod_const}`,
+/-- **Cardinality-$B$ additive weak-submodularity constant (Definition 3, Equation `(11)`,
 `sensorPlacement.tex:52-64, 85-94`, `appendix.tex:530-538`)**:
 $$\epsilon_{f, B} = \max_{\mathcal{S} \subseteq \mathcal{T},\, |\mathcal{T}| \le B,\,
 i \in \mathcal{Q} \setminus \mathcal{T}} (f(i \mid \mathcal{T}) - f(i \mid \mathcal{S})),$$
@@ -540,7 +540,7 @@ noncomputable abbrev boundedWeakSubmodularityConst {E : Type*} [Fintype E] [Deci
   Optimization.boundedWeakSubmodularityConst f B
 
 /-- Global weak-submodularity constant $\epsilon_f = \epsilon_{f, |\mathcal{Q}|}$
-(`\label{eq:submod_const}`, `sensorPlacement.tex:52-58`). -/
+(Equation `(11)`, `sensorPlacement.tex:52-58`). -/
 noncomputable abbrev weakSubmodularityConst {E : Type*} [Fintype E] [DecidableEq E]
     (f : Finset E → ℝ) : ℝ :=
   Optimization.weakSubmodularityConst f
@@ -573,7 +573,7 @@ theorem boundedWeakSubmodularityConst_le {E : Type*} [Fintype E] [DecidableEq E]
 $\mathcal{S} \subseteq \mathcal{T}$, $|\mathcal{T} \setminus \mathcal{S}| \le B$, and
 $i \notin \mathcal{T}$. This set-difference domain is what arises directly in the greedy
 telescoping proofs of Theorem 3 and Corollary 1, while still admitting the exact top-$B$ upper
-bound $2 \sum_{q \in \mathcal{S}^B} \xi(s_q)$ of Lemma 1 (`\label{eq:submod_const_bound}`). -/
+bound $2 \sum_{q \in \mathcal{S}^B} \xi(s_q)$ of Lemma 1 (Equation `(13)`). -/
 abbrev sdiffWeakSubmodularTriples (E : Type*) [Fintype E] [DecidableEq E] (B : ℕ) :
     Finset (Finset E × Finset E × E) :=
   Optimization.sdiffWeakSubmodularTriples E B
@@ -629,9 +629,9 @@ theorem boundedWeakSubmodularityConst_le_sdiffWeakSubmodularityConst
 variable {Q Θ J : Type*} [Fintype Θ] [Fintype J]
 
 /-- **Per-sensor maximum payoff contribution $\xi(s_q) = \max_{\theta \in \Theta} \max_{j \in J}
-A^q_{\theta j}$ (`\label{eq:lambda_bound}`, `sensorPlacement.tex:67-73`,
+A^q_{\theta j}$ (Equation `(12)`, `sensorPlacement.tex:67-73`,
 `appendix.tex:518-523`)**. -/
-noncomputable def sensorMaxContribution [Nonempty Θ] [Nonempty J]
+@[expose] noncomputable def sensorMaxContribution [Nonempty Θ] [Nonempty J]
     (M : SensingModel Q Θ J) (q : Q) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty
     (fun k : Θ ↦ Finset.univ.sup' Finset.univ_nonempty (fun j : J ↦ subGameMatrix M q k j))
@@ -664,10 +664,10 @@ theorem sensorMaxContribution_nonneg [Nonempty Θ] [Nonempty J]
   obtain ⟨j₀⟩ := ‹Nonempty J›
   exact (subGameMatrix_nonneg M q k₀ j₀).trans (subGameMatrix_le_sensorMaxContribution M q k₀ j₀)
 
-/-- **Subset sensor-contribution sum bound (`\label{eq:submod_const_bound}`,
+/-- **Subset sensor-contribution sum bound (Equation `(13)`,
 `sensorPlacement.tex:86-94`, `appendix.tex:525-538`)**: $2 \sum_{q \in U} \xi(s_q)$ over a sensor
 subset $U \subseteq Q$. -/
-noncomputable def sensorContributionSumBound [Nonempty Θ] [Nonempty J]
+@[expose] noncomputable def sensorContributionSumBound [Nonempty Θ] [Nonempty J]
     (M : SensingModel Q Θ J) (U : Finset Q) : ℝ :=
   2 * ∑ q ∈ U, sensorMaxContribution M q
 
@@ -684,7 +684,7 @@ theorem sensorContributionSumBound_nonneg [Nonempty Θ] [Nonempty J]
   rw [sensorContributionSumBound_def]
   exact mul_nonneg zero_le_two (Finset.sum_nonneg fun q _ ↦ sensorMaxContribution_nonneg M q)
 
-/-- **Top-$B$ sensor contribution sum bound (`\label{eq:submod_const_bound}`,
+/-- **Top-$B$ sensor contribution sum bound (Equation `(13)`,
 `sensorPlacement.tex:88-93`, `appendix.tex:527-538`)**:
 $$2 \sum_{s \in \mathcal{S}^B} \xi(s) = \max_{\substack{\mathcal{T} \subseteq \mathcal{Q} \\
 |\mathcal{T}| \le B}} 2 \sum_{q \in \mathcal{T}} \xi(s_q).$$ -/
@@ -792,7 +792,7 @@ theorem schedulingGameValue_nonneg [Nonempty Θ] [Nonempty J]
     (yStar.weights_nonneg j)
 
 /-- **Lemma 1, part (i): Monotonicity of the scheduling game value $v(\mathcal{S})$
-(`\label{lma:weaksubmod}`, `sensorPlacement.tex:76-84`, Appendix C `appendix.tex:407-447`)**:
+(`sensorPlacement.tex:76-84`, Appendix C `appendix.tex:407-447`)**:
 for any sensor placements $\mathcal{S} \subseteq \mathcal{S}' \subseteq \mathcal{Q}$,
 $$v(\mathcal{S}) \le v(\mathcal{S}').$$ -/
 theorem schedulingGameValue_mono [Nonempty Θ] [Nonempty J]
@@ -933,7 +933,7 @@ theorem schedulingGameValue_sub_le_sum_sdiff [Nonempty Θ] [Nonempty J]
   linarith [matrixGameValue_le_add_of_entrywise_le hentry]
 
 /-- **Lemma 1, part (ii): Sharpened set-difference marginal return bound
-(`\label{lma:weaksubmod}`, Appendix C `appendix.tex:487-523`)**: for any
+(Appendix C `appendix.tex:487-523`)**: for any
 $\mathcal{S} \subseteq \mathcal{T} \subseteq \mathcal{Q}$ and $i \in \mathcal{Q} \setminus
 \mathcal{T}$,
 $$v(i \mid \mathcal{T}) - v(i \mid \mathcal{S}) \le
@@ -986,9 +986,9 @@ theorem marginalReturn_schedulingGameValue_insert_sub_le [Nonempty Θ] [Nonempty
       _ = sensorMaxContribution M j := Finset.sum_singleton _ _
   linarith
 
-/-- **Lemma 1, part (ii): Subset-sum weak-submodularity bound (`\label{lma:weaksubmod}`,
-`\label{eq:submod_const_bound}`, `sensorPlacement.tex:76-94`, Appendix C
-`appendix.tex:525-538`)**: for any $\mathcal{S} \subseteq \mathcal{T} \subseteq \mathcal{Q}$ and
+/-- **Lemma 1, part (ii): Subset-sum weak-submodularity bound (Equation `(13)`,
+`sensorPlacement.tex:76-94`, Appendix C `appendix.tex:525-538`)**: for any
+$\mathcal{S} \subseteq \mathcal{T} \subseteq \mathcal{Q}$ and
 $i \in \mathcal{Q} \setminus \mathcal{T}$,
 $$v(i \mid \mathcal{T}) - v(i \mid \mathcal{S}) \le
   2 \sum_{q \in \mathcal{T}} \xi(s_q).$$ -/
@@ -1004,7 +1004,7 @@ theorem marginalReturn_schedulingGameValue_sub_le [Nonempty Θ] [Nonempty J]
       (fun q _ _ ↦ sensorMaxContribution_nonneg M q)
   linarith
 
-/-- **Global additive weak-submodularity of $v(\mathcal{S})$ (`\label{lma:weaksubmod}`,
+/-- **Global additive weak-submodularity of $v(\mathcal{S})$ (Lemma 1,
 `sensorPlacement.tex:76-94`)**: on a finite candidate sensor set $\mathcal{Q}$, $v(\mathcal{S})$ is
 additively weakly submodular with constant $2 \sum_{q \in \mathcal{Q}} \xi(s_q)$. -/
 theorem isAdditiveWeakSubmodular_schedulingGameValue [Fintype Q] [Nonempty Θ] [Nonempty J]
@@ -1020,7 +1020,7 @@ theorem isAdditiveWeakSubmodular_schedulingGameValue [Fintype Q] [Nonempty Θ] [
       (fun q _ _ ↦ sensorMaxContribution_nonneg M q)
   linarith
 
-/-- **Lemma 1, part (ii) parametric upper bound (`\label{eq:submod_const_bound}`,
+/-- **Lemma 1, part (ii) parametric upper bound (Equation `(13)`,
 `sensorPlacement.tex:85-94`, Appendix C `appendix.tex:525-538`)**: if every subset
 $\mathcal{T} \subseteq \mathcal{Q}$ of size $|\mathcal{T}| \le B$ satisfies
 $2 \sum_{q \in \mathcal{T}} \xi(s_q) \le C$, then the cardinality-$B$ weak-submodularity constant
@@ -1034,9 +1034,8 @@ theorem boundedWeakSubmodularityConst_schedulingGameValue_le
   intro S T hST hTB i hi
   exact (marginalReturn_schedulingGameValue_sub_le M hST hi).trans (hC T hTB)
 
-/-- **Lemma 1, part (ii) exact top-$B$ bound on $\epsilon_{v, B}$ (`\label{lma:weaksubmod}`,
-`\label{eq:submod_const_bound}`, `sensorPlacement.tex:85-94`, Appendix C
-`appendix.tex:525-538`)**:
+/-- **Lemma 1, part (ii) exact top-$B$ bound on $\epsilon_{v, B}$ (Equation `(13)`,
+`sensorPlacement.tex:85-94`, Appendix C `appendix.tex:525-538`)**:
 $$\epsilon_{v, B} \le 2 \sum_{s \in \mathcal{S}^B} \xi(s) =
   \mathrm{topBSensorContributionSumBound}\ M\ B.$$ -/
 theorem boundedWeakSubmodularityConst_schedulingGameValue_le_topB
@@ -1049,9 +1048,8 @@ theorem boundedWeakSubmodularityConst_schedulingGameValue_le_topB
     (fun _ hTB ↦ sensorContributionSumBound_le_topBSensorContributionSumBound M hTB)
 
 /-- **Lemma 1, part (ii) exact top-$B$ bound on $\epsilon^{\Delta}_{v, B}$
-(`\label{lma:weaksubmod}`, `\label{eq:submod_const_bound}`, `sensorPlacement.tex:85-94`,
-Appendix C `appendix.tex:504-538`)**: the set-difference cardinality-$B$ weak-submodularity
-constant also satisfies
+(Equation `(13)`, `sensorPlacement.tex:85-94`, Appendix C `appendix.tex:504-538`)**:
+the set-difference cardinality-$B$ weak-submodularity constant also satisfies
 $$\epsilon^{\Delta}_{v, B} \le 2 \sum_{s \in \mathcal{S}^B} \xi(s) =
   \mathrm{topBSensorContributionSumBound}\ M\ B.$$ -/
 theorem sdiffWeakSubmodularityConst_schedulingGameValue_le_topB
@@ -1072,6 +1070,25 @@ theorem sdiffWeakSubmodularityConst_schedulingGameValue_le_topB
           sensorContributionSumBound_le_topBSensorContributionSumBound M hcard
 
 end WeakSubmodularity
+
+attribute [nolint defsWithUnderscore]
+  restrictOrientation
+  equivSplitOrientation
+  perSensorProjectedMatrix
+  projectedPayoffMatrix
+  projectStrategy
+  liftStrategy
+  IsMonotoneSetFn
+  IsAdditiveWeakSubmodular
+  IsBoundedWeakSubmodular
+  weakSubmodularTriples
+  boundedWeakSubmodularityConst
+  weakSubmodularityConst
+  sdiffWeakSubmodularTriples
+  sdiffWeakSubmodularityConst
+  sensorMaxContribution
+  sensorContributionSumBound
+  topBSensorContributionSumBound
 
 end Papers.arxiv_2606_19695
 

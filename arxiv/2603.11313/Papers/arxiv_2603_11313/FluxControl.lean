@@ -33,15 +33,15 @@ $n \to \infty$ ($h = x_0 / n \to 0$).
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.11313».costJ2_eq`, `discreteCostJ2_eq`: explicit polynomial evaluations of
+* `Papers.arxiv_2603_11313.costJ2_eq`, `discreteCostJ2_eq`: explicit polynomial evaluations of
   $J_2(q)$ and $J_2^h(q)$.
-* `Papers.«arxiv-2603.11313».qop`, `costJ2_unique_minimizer`: continuous optimal heat flux $q_{op}$
+* `Papers.arxiv_2603_11313.qop`, `costJ2_unique_minimizer`: continuous optimal heat flux $q_{op}$
   and its unique global optimality for $(P_2)$.
-* `Papers.«arxiv-2603.11313».b1Flux`, `b2Flux`, `qhop`, `discreteCostJ2_unique_minimizer`: discrete
+* `Papers.arxiv_2603_11313.b1Flux`, `b2Flux`, `qhop`, `discreteCostJ2_unique_minimizer`: discrete
   optimal heat flux $q_{op}^h$ and its unique global optimality for $(P_2^h)$.
-* `Papers.«arxiv-2603.11313».c7`, `c8`, `c9`, `c10`, `c11`: asymptotic error constants independent
+* `Papers.arxiv_2603_11313.c7`, `c8`, `c9`, `c10`, `c11`: asymptotic error constants independent
   of the spatial mesh step $h$.
-* `Papers.«arxiv-2603.11313».tendsto_abs_discreteCostJ2_sub_costJ2_div_meshStep`,
+* `Papers.arxiv_2603_11313.tendsto_abs_discreteCostJ2_sub_costJ2_div_meshStep`,
   `tendsto_abs_qhop_sub_qop_div_meshStep`,
   `tendsto_abs_discreteCostJ2_qhop_sub_costJ2_qop_div_meshStep`,
   `hNorm_sq_discreteState_qhop_sub_exactState_qop`,
@@ -52,14 +52,11 @@ $n \to \infty$ ($h = x_0 / n \to 0$).
 
 ## Source correspondence
 
-* `arXiv:2603.11313v1`, Subsection 4.1 (`\label{sec4}`):
-  Equations `\label{J2}`, `\label{ec 4.2}`, `\label{J2h(q)}`, Lemma `\label{Lema J2 J2h}`
-  (Equation `\label{ec 4.3}`), Equations `\label{qhop}`–`\label{J2hqhop-J2qop}`, and Equation
-  `\label{difu-problema2}`.
+* `arXiv:2603.11313v1`, Subsection 4.1: Equations (49)–(58), Lemma 9, Lemma 10, and Lemma 11.
 
 ## Formalization notes
 
-None in Subsection 4.1 (see `Papers/arxiv-2603.11313/FluxControlRobin.lean` for the $B_{2\alpha}$
+None in Subsection 4.1 (see `Papers/arxiv_2603_11313/FluxControlRobin.lean` for the $B_{2\alpha}$
 sign discrepancy in Subsection 4.2).
 -/
 
@@ -242,7 +239,7 @@ theorem costJ2_eq {x₀ y₀ : ℝ} (hx₀ : 0 < x₀) (hy₀ : 0 ≤ y₀) (g b
 
 /-- Continuous optimal boundary heat flux
 $q_{op} = \frac{\frac{5}{12} g x_0^2 + (b - z_d)}{2 x_0 (1/3 + M_2 / x_0^3)}$ for $(P_2)$. -/
-noncomputable def qop (x₀ g b zd M₂ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def qop (x₀ g b zd M₂ : ℝ) : ℝ :=
   ((5 / 12) * g * x₀ ^ 2 + (b - zd)) / (2 * x₀ * (1 / 3 + M₂ / x₀ ^ 3))
 
 theorem qop_def (x₀ g b zd M₂ : ℝ) :
@@ -345,7 +342,7 @@ theorem discreteCostJ2_eq {x₀ y₀ : ℝ} {n : ℕ} (hx₀ : 0 < x₀) (hy₀ 
 /-- Asymptotic first-order constant
 $C_7 = \frac{1}{2} x_0^2 y_0 |g| |\frac{1}{3} q x_0 - \frac{5}{24} g x_0^2 - \frac{1}{2}(b - z_d)|$
 for $|J_2^h(q) - J_2(q)|$. -/
-noncomputable def c7 (x₀ y₀ g q b zd : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c7 (x₀ y₀ g q b zd : ℝ) : ℝ :=
   (1 / 2) * x₀ ^ 2 * y₀ * |g| * |(1 / 3) * q * x₀ - (5 / 24) * g * x₀ ^ 2 - (1 / 2) * (b - zd)|
 
 theorem c7_def (x₀ y₀ g q b zd : ℝ) :
@@ -384,14 +381,14 @@ theorem tendsto_abs_discreteCostJ2_sub_costJ2_div_meshStep {x₀ y₀ : ℝ} (hx
 
 /-- Auxiliary coefficient $B_1 = \left(\frac{1}{3} + \frac{M_2}{x_0^3}\right)^{-1}$ in the discrete
 optimal boundary flux $q_{op}^h$. -/
-noncomputable def b1Flux (x₀ M₂ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def b1Flux (x₀ M₂ : ℝ) : ℝ :=
   (1 / 3 + M₂ / x₀ ^ 3)⁻¹
 
 theorem b1Flux_def (x₀ M₂ : ℝ) : b1Flux x₀ M₂ = (1 / 3 + M₂ / x₀ ^ 3)⁻¹ := by rfl
 
 /-- Auxiliary coefficient $B_2 = \left(\frac{1}{3} + \frac{M_2}{x_0^3}\right)^{-1} = B_1$ in the
 discrete optimal boundary flux $q_{op}^h$. -/
-noncomputable def b2Flux (x₀ M₂ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def b2Flux (x₀ M₂ : ℝ) : ℝ :=
   (1 / 3 + M₂ / x₀ ^ 3)⁻¹
 
 theorem b2Flux_def (x₀ M₂ : ℝ) : b2Flux x₀ M₂ = (1 / 3 + M₂ / x₀ ^ 3)⁻¹ := by rfl
@@ -400,7 +397,7 @@ theorem b2Flux_def (x₀ M₂ : ℝ) : b2Flux x₀ M₂ = (1 / 3 + M₂ / x₀ ^
 
 /-- Discrete optimal boundary heat flux
 $q_{op}^h = q_{op} - B_1 \frac{g h}{6} - B_2 \frac{g h^2}{24 x_0}$ for problem $(P_2^h)$. -/
-noncomputable def qhop (x₀ : ℝ) (n : ℕ) (g b zd M₂ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def qhop (x₀ : ℝ) (n : ℕ) (g b zd M₂ : ℝ) : ℝ :=
   qop x₀ g b zd M₂ - b1Flux x₀ M₂ * (g * meshStep x₀ n / 6) -
     b2Flux x₀ M₂ * (g * meshStep x₀ n ^ 2 / (24 * x₀))
 
@@ -453,13 +450,13 @@ theorem discreteCostJ2_unique_minimizer {x₀ y₀ M₂ : ℝ} {n : ℕ} (hx₀ 
 
 /-- Asymptotic first-order constant $C_8 = \left|\frac{g B_1}{6}\right|$ for
 $|q_{op}^h - q_{op}|$. -/
-noncomputable def c8 (x₀ g M₂ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c8 (x₀ g M₂ : ℝ) : ℝ :=
   |g * b1Flux x₀ M₂ / 6|
 
 theorem c8_def (x₀ g M₂ : ℝ) : c8 x₀ g M₂ = |g * b1Flux x₀ M₂ / 6| := by rfl
 
 /-- Asymptotic first-order constant $C_9$ for $|J_2^h(q_{op}^h) - J_2(q_{op})|$. -/
-noncomputable def c9 (x₀ y₀ g b zd M₂ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c9 (x₀ y₀ g b zd M₂ : ℝ) : ℝ :=
   (|g| * x₀ ^ 2 * y₀ / 2) *
     |(b1Flux x₀ M₂ / 6) *
         (-(2 * x₀ / b1Flux x₀ M₂) * qop x₀ g b zd M₂ + (5 / 12) * g * x₀ ^ 2 + b - zd) +
@@ -552,7 +549,7 @@ theorem tendsto_abs_discreteCostJ2_qhop_sub_costJ2_qop_div_meshStep {x₀ y₀ M
 
 /-- Asymptotic first-order constant
 $C_{10} = |g (B_1 - 3)| x_0 \sqrt{\frac{x_0 y_0}{108}}$ for $\|u^h_{q_{op}^h} - u_{q_{op}}\|_H$. -/
-noncomputable def c10 (x₀ y₀ g M₂ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c10 (x₀ y₀ g M₂ : ℝ) : ℝ :=
   |g * (b1Flux x₀ M₂ - 3)| * x₀ * Real.sqrt (x₀ * y₀ / 108)
 
 theorem c10_def (x₀ y₀ g M₂ : ℝ) :
@@ -561,7 +558,7 @@ theorem c10_def (x₀ y₀ g M₂ : ℝ) :
 /-- Asymptotic first-order constant
 $C_{11} = \frac{|g|}{6} \sqrt{x_0 y_0 (12 - 6 B_1 + B_1^2)}$ for
 $\|\partial_x u^h_{q_{op}^h} - \partial_x u_{q_{op}}\|_H$. -/
-noncomputable def c11 (x₀ y₀ g M₂ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c11 (x₀ y₀ g M₂ : ℝ) : ℝ :=
   (|g| / 6) * Real.sqrt (x₀ * y₀ * (12 - 6 * b1Flux x₀ M₂ + b1Flux x₀ M₂ ^ 2))
 
 theorem c11_def (x₀ y₀ g M₂ : ℝ) :

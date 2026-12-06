@@ -22,6 +22,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -188,12 +189,12 @@ theorem setNodeWeight_nonneg (WG : WeightedGraph V) (S : Finset V) :
 
 @[simp]
 theorem setNodeWeight_empty (WG : WeightedGraph V) : setNodeWeight WG ∅ = 0 := by
-  simp only [setNodeWeight, Finset.sum_empty]
+  simp only [setNodeWeight, Finset.sum_empty (f := WG.nodeWeight)]
 
 theorem setNodeWeight_union_of_disjoint [DecidableEq V] (WG : WeightedGraph V) {S T : Finset V}
     (h : Disjoint S T) :
     setNodeWeight WG (S ∪ T) = setNodeWeight WG S + setNodeWeight WG T := by
-  simp only [setNodeWeight, Finset.sum_union h]
+  simp only [setNodeWeight, Finset.sum_union (f := WG.nodeWeight) h]
 
 /-- Predicate testing whether an unordered edge `e : Sym2 V` crosses distinct blocks of `block`. -/
 def isCutEdge {k : ℕ} (block : V → Fin k) : Sym2 V → Prop :=
@@ -273,7 +274,8 @@ theorem sum_blockWeight (WG : WeightedGraph V) {k : ℕ} (block : V → Fin k) :
     ∑ i : Fin k, blockWeight WG block i = setNodeWeight WG Finset.univ := by
   classical
   unfold blockWeight setNodeWeight
-  rw [← Finset.sum_biUnion (fun i _ j _ hij ↦ pairwiseDisjoint_blockSet block trivial trivial hij),
+  rw [← Finset.sum_biUnion (f := WG.nodeWeight)
+      (fun i _ j _ hij ↦ pairwiseDisjoint_blockSet block trivial trivial hij),
     biUnion_blockSet]
 
 /-- Upper bound `L_max := ⌈(1 + ε) · c(V) / k⌉` on block weight in the balance constraint
@@ -288,8 +290,8 @@ def IsBalanced (WG : WeightedGraph V) {k : ℕ} (ε : ℝ) (block : V → Fin k)
 
 /-- Characterization of `IsBalanced` in terms of per-block node weights. -/
 theorem isBalanced_iff (WG : WeightedGraph V) {k : ℕ} (ε : ℝ) (block : V → Fin k) :
-    IsBalanced WG ε block ↔ ∀ i : Fin k, blockWeight WG block i ≤ (maxBlockWeight WG k ε : ℝ) :=
-  Iff.rfl
+    IsBalanced WG ε block ↔
+      ∀ i : Fin k, blockWeight WG block i ≤ (maxBlockWeight WG k ε : ℝ) := by rfl
 
 omit [Fintype V] in
 /-- For a unit-weighted graph, `setNodeWeight` equals subset cardinality. -/
@@ -581,7 +583,8 @@ theorem internalEdgeRatio_add_boundary_eq_one [DecidableEq V] (WG : WeightedGrap
     internalEdgeRatio WG B +
       Cslib.WeightedCut.cutWeight WG.edgeWeight B / (∑ v ∈ B, weightedDegree WG v) = 1 := by
   unfold internalEdgeRatio
-  rw [← add_div, ← sum_weightedDegree_eq_two_mul_internal_add_cutWeight, div_self (ne_of_gt hpos)]
+  rw [← add_div, ← sum_weightedDegree_eq_two_mul_internal_add_cutWeight WG B,
+    div_self (ne_of_gt hpos)]
 
 /-- For a batch `B` with positive total weighted degree, `IER(B) = 1` if and only if no edges
 cross the boundary of `B` (`cutWeight ω B = 0`). -/
@@ -818,5 +821,13 @@ theorem biUnion_partialBlock [DecidableEq V] {k : ℕ} (assign : V → Option (F
     Option.isSome_iff_exists]
 
 end FinitePartitionDefs
+
+attribute [nolint defsWithUnderscore] WeightedGraph WeightedGraph.graph
+  WeightedGraph.nodeWeight WeightedGraph.edgeWeight WeightedGraph.unitWeighted
+  WeightedGraph.instDecidableRelUnitWeightedAdj WeightedGraph.sym2Weight weightedDegree
+  totalEdgeWeight setNodeWeight isCutEdge instDecidablePredIsCutEdge cutEdgeFinset
+  edgeCutWeight blockSet blockWeight maxBlockWeight IsBalanced edgeCutRatio isInternalEdge
+  instDecidablePredIsInternalEdge inducedEdgeFinset internalEdgeWeight internalEdgeRatio
+  sortedNeighborPos adjAbsDiffSum aidVertex aidGraph assignedSet partialBlock
 
 end Papers.arxiv_2602_21248

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,15 +35,14 @@ axioms.
 
 ## Source correspondence
 
-Reference: `Yassine_ISS.tex`, Section 2.2 (`\label{Sec:2.2}`,
-`(2.1)`–`(2.5)`) and Remark 3.1 (`\label{Remark-on-well-posedness}`).
+Reference: `Yassine_ISS.tex`, Section 2.2 (eqs. `(2.1)`–`(2.5)`) and Remark 3.1.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,7 +67,7 @@ theorem kerOp_mem_tildeA_domain {tildeA : X →ₗ.[ℝ] X} {Γ : tildeA.domain 
 
 /-- Restriction $A := \tilde{A}|_{\ker \Gamma}$ of $\tilde{A} : D(\tilde{A}) \subset X \to X$ to
 $\ker \Gamma \le D(\tilde{A})$. -/
-def kerOp (tildeA : X →ₗ.[ℝ] X) (Γ : tildeA.domain →ₗ[ℝ] Y) : X →ₗ.[ℝ] X where
+@[expose] def kerOp (tildeA : X →ₗ.[ℝ] X) (Γ : tildeA.domain →ₗ[ℝ] Y) : X →ₗ.[ℝ] X where
   domain := (LinearMap.ker Γ).map tildeA.domain.subtype
   toFun :=
     { toFun := fun x ↦ tildeA ⟨x.1, kerOp_mem_tildeA_domain x.2⟩
@@ -94,11 +93,11 @@ theorem mem_kerOp_domain_iff (tildeA : X →ₗ.[ℝ] X) (Γ : tildeA.domain →
 omit [CompleteSpace X] in
 theorem kerOp_apply (tildeA : X →ₗ.[ℝ] X) (Γ : tildeA.domain →ₗ[ℝ] Y)
     (x : (kerOp tildeA Γ).domain) :
-    kerOp tildeA Γ x = tildeA ⟨x.1, (mem_kerOp_domain_iff tildeA Γ).mp x.2 |>.1⟩ := rfl
+    kerOp tildeA Γ x = tildeA ⟨x.1, (mem_kerOp_domain_iff tildeA Γ).mp x.2 |>.1⟩ := by rfl
 
 /-- The $\lambda$-eigenspace $\ker(\lambda I - \tilde{A}) \le D(\tilde{A})$ viewed inside
 `tildeA.domain`. -/
-def eigenSubmodule (tildeA : X →ₗ.[ℝ] X) (μ : ℝ) : Submodule ℝ tildeA.domain where
+@[expose] def eigenSubmodule (tildeA : X →ₗ.[ℝ] X) (μ : ℝ) : Submodule ℝ tildeA.domain where
   carrier := {z : tildeA.domain | tildeA z = μ • (z : X)}
   zero_mem' := by simp
   add_mem' {a b} ha hb := by
@@ -293,7 +292,7 @@ theorem dirichletCLM_apply (tildeA : X →ₗ.[ℝ] X) (Γ : tildeA.domain →�
     (hcont₀ : Continuous (fun y : Y ↦ (dirichletLinearMap tildeA Γ hgen hsurj μ₀ hμ₀ y : X)))
     (μ : ℝ) (hμ : μ ∈ T.generator.resolventSet) (y : Y) :
     dirichletCLM tildeA Γ hgen hsurj hμ₀ hcont₀ μ hμ y =
-      (dirichletLinearMap tildeA Γ hgen hsurj μ hμ y : X) := rfl
+      (dirichletLinearMap tildeA Γ hgen hsurj μ hμ y : X) := by rfl
 
 end GreinerBoundaryControl
 
@@ -323,7 +322,7 @@ variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace
 
 /-- **Boundary control operator** `(2.4)` $B := (\mu_0 \mathrm{embed} - A_{-1}) D_{\mu_0} \in
 \mathcal{L}(Y, X_{-1, A})$. -/
-def boundaryControlOp (tildeA : X →ₗ.[ℝ] X) (Γ : tildeA.domain →ₗ[ℝ] Y)
+@[expose] def boundaryControlOp (tildeA : X →ₗ.[ℝ] X) (Γ : tildeA.domain →ₗ[ℝ] Y)
     {T : StronglyContinuousSemigroup X} (hgen : T.generator = kerOp tildeA Γ)
     (hsurj : Function.Surjective Γ) {μ₀ : ℝ} (hμ₀ : μ₀ ∈ T.generator.resolventSet)
     (hcont₀ : Continuous (fun y : Y ↦ (dirichletLinearMap tildeA Γ hgen hsurj μ₀ hμ₀ y : X))) :
@@ -410,7 +409,7 @@ theorem eq_zero_of_boundaryControlOp_mem_range_embed
   rw [hsub_eq, gamma_dirichletLinearMap] at hΓ0
   exact hΓ0
 
-/-- **Representation formula `(2.5)` (`\label{representation}`)**:
+/-- **Representation formula `(2.5)`**:
 $\mathrm{embed}(\tilde{A} z) = A_{-1} z + B (\Gamma z)$ for every $z \in D(\tilde{A})$. -/
 theorem embed_tildeA_eq_add_boundaryControlOp
     (tildeA : X →ₗ.[ℝ] X) (Γ : tildeA.domain →ₗ[ℝ] Y)

@@ -20,7 +20,7 @@ import Mathlib.Analysis.CStarAlgebra.Spectrum
 Formalization of Section 5 ("Uniform Roe algebras for ideals",
 `corona-metrics.tex`, lines 440–482) and the exact Section 1
 (line 136) / Section 5 (line 479) counterexamples of Vladimir Manuilov, *On ideals in the
-semilattice of coarse equivalence classes of metrics* (`arXiv:2606.27816`), in Lean with standard
+semilattice of coarse equivalence classes of metrics* (`arXiv:2606.27816v2`), in Lean with standard
 axioms:
 
 1. **Generalized uniform Roe $C^*$-algebra `idealUniformRoe`**: $C^*_u(X, F)$ defined as the
@@ -110,7 +110,7 @@ axioms:
   `exists_not_metrizable_coarseSpace_uniformRoe_eq_metric`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set CoarseSpace
 open scoped SetRel NNReal ENNReal
@@ -126,7 +126,9 @@ section IdealUniformRoe
 /-- The **generalized uniform Roe $C^*$-algebra** $C^*_u(X, F)$ of a semilattice ideal
 `F : Order.SemilatticeIdeal (CoarseMetricClass X)`, defined as the norm-topological closure of the
 join of the uniform Roe algebras `uniformRoe X α.toCoarseSpace` for `α ∈ F`. -/
-noncomputable def idealUniformRoe (X : Type*) (F : Order.SemilatticeIdeal (CoarseMetricClass X)) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def idealUniformRoe (X : Type*)
+    (F : Order.SemilatticeIdeal (CoarseMetricClass X)) :
     StarSubalgebra ℂ (L2Space X →L[ℂ] L2Space X) :=
   (⨆ α ∈ (F : Set (CoarseMetricClass X)), uniformRoe X α.toCoarseSpace).topologicalClosure
 
@@ -156,6 +158,7 @@ instance instIsClosedIdealUniformRoe (X : Type*)
   isClosed_idealUniformRoe X F
 
 /-- Canonical complex $C^*$-algebra structure on `idealUniformRoe X F`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instCStarAlgebraIdealUniformRoe (X : Type*)
     (F : Order.SemilatticeIdeal (CoarseMetricClass X)) :
     CStarAlgebra (idealUniformRoe X F) :=
@@ -786,6 +789,7 @@ theorem isProperMetric_sup {X : Type*} {a b : UniformlyDiscreteMetric X}
 variable (X) in
 /-- The semilattice ideal of coarse equivalence classes of proper uniformly discrete metrics on
 `X`. -/
+@[expose, nolint defsWithUnderscore]
 def properIdeal : Order.SemilatticeIdeal (CoarseMetricClass X) where
   carrier := {α : CoarseMetricClass X |
     ∃ a : UniformlyDiscreteMetric X, (⟦a⟧ : CoarseMetricClass X) = α ∧ IsProperMetric a}

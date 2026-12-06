@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: You-Gan Wang, Jinran Wu, Geoffrey J.
    McLachlan, "Learning from Uncertainty-dependent Missing Labels for Semi-supervised
-   Classification", arXiv:2608.23960, https://arxiv.org/abs/2608.23960. Original paper copyright
+   Classification", arXiv:2608.23960v1, https://arxiv.org/abs/2608.23960. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,6 +15,7 @@ public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 public import Mathlib.Probability.Kernel.Composition.Prod
 public import Papers.arxiv_2608_23960.GaussianMixture
+public import Papers.arxiv_2608_23960.InformationDecomp
 
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Probability.Kernel.Composition.IntegralCompProd
@@ -23,7 +24,7 @@ import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 # Gaussian Mixture Markov-Kernel Bridge, Numerical Check, and Labeling Budget
 
 Completes Sections 4.1 and 4.3 of Wang, Wu, and McLachlan, "Learning from
-Uncertainty-dependent Missing Labels for Semi-supervised Classification" (`arXiv:2608.23960`),
+Uncertainty-dependent Missing Labels for Semi-supervised Classification" (`arXiv:2608.23960v1`),
 under standard Lean axioms.
 
 1. **Markov-kernel instantiation of the Ahfock–McLachlan decomposition**: defines the conditional
@@ -81,7 +82,7 @@ gives `I_CC^(miss),(δ) ≤ (1 + 0.6²) / 4 = 0.34 < 0.41`
 (`symGaussIMCAR_sectionFourExample_ge_eighth`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -139,6 +140,11 @@ def symGaussLabelKernel (δ : ℝ) (σSq : ℝ≥0) : Kernel ℝ (Fin 2) where
       (unitInterval.continuous_sigmoid.measurable.comp
         ((measurable_const.mul measurable_id).div_const _))
 
+/-- Definitional evaluation of `symGaussLabelKernel` at `y`. -/
+lemma symGaussLabelKernel_apply (δ : ℝ) (σSq : ℝ≥0) (y : ℝ) :
+    symGaussLabelKernel δ σSq y =
+      bernoulliMeasure (0 : Fin 2) 1 (unitInterval.sigmoid (δ * y / (σSq : ℝ))) := by rfl
+
 /-- Conditional label-missingness Markov kernel
 `y ↦ Ber(true, false; sigmoid(α₀ + α₁ * Real.binEntropy(sigmoid(δ y / σ²))))`. -/
 def symGaussMissingKernel (δ : ℝ) (σSq : ℝ≥0) (α₀ α₁ : ℝ) : Kernel ℝ Bool where
@@ -148,6 +154,12 @@ def symGaussMissingKernel (δ : ℝ) (σSq : ℝ≥0) (α₀ α₁ : ℝ) : Kern
     exact measurable_bernoulliMeasure_comp true false _
       (unitInterval.continuous_sigmoid.measurable.comp
         (measurable_const.add (measurable_const.mul (measurable_symGaussEntropy' δ σSq))))
+
+/-- Definitional evaluation of `symGaussMissingKernel` at `y`. -/
+lemma symGaussMissingKernel_apply (δ : ℝ) (σSq : ℝ≥0) (α₀ α₁ y : ℝ) :
+    symGaussMissingKernel δ σSq α₀ α₁ y = bernoulliMeasure true false
+      (unitInterval.sigmoid (α₀ + α₁ * Real.binEntropy (Real.sigmoid (δ * y / (σSq : ℝ))))) := by
+  rfl
 
 private instance instIsMarkovKernelSymGaussLabelKernel (δ : ℝ) (σSq : ℝ≥0) :
     IsMarkovKernel (symGaussLabelKernel δ σSq) :=
@@ -166,7 +178,7 @@ def symGaussJointLaw (δ : ℝ) (σSq : ℝ≥0) (α₀ α₁ : ℝ) : Measure (
 lemma symGaussJointLaw_def (δ : ℝ) (σSq : ℝ≥0) (α₀ α₁ : ℝ) :
     symGaussJointLaw δ σSq α₀ α₁ =
       (symGaussMixLaw δ σSq) ⊗ₘ
-        (symGaussLabelKernel δ σSq ×ₖ symGaussMissingKernel δ σSq α₀ α₁) := rfl
+        (symGaussLabelKernel δ σSq ×ₖ symGaussMissingKernel δ σSq α₀ α₁) := by rfl
 
 /-- `symGaussJointLaw δ σSq α₀ α₁` is a probability measure on `ℝ × Fin 2 × Bool`. -/
 instance instIsProbabilityMeasureSymGaussJointLaw (δ : ℝ) (σSq : ℝ≥0) (α₀ α₁ : ℝ) :
@@ -220,7 +232,7 @@ private lemma integral_symGaussKernelProd (δ : ℝ) (σSq : ℝ≥0) (α₀ α�
   change ∫ z, (∫ m, f (z, m) ∂(symGaussMissingKernel δ σSq α₀ α₁ y))
       ∂(symGaussLabelKernel δ σSq y) = _
   simp only [symGaussLabelKernel, symGaussMissingKernel, Kernel.coe_mk,
-    integral_bernoulliMeasure, smul_eq_mul]
+    integral_bernoulliMeasure, smul_eq_mul, symGaussMissingProb_def]
   rfl
 
 /-- Conditional expectation of `mInd M` given `Y` under `symGaussJointLaw` equals
@@ -254,7 +266,7 @@ theorem symGaussJointLaw_integral_mInd (δ : ℝ) (σSq : ℝ≥0) (α₀ α₁ 
   have hle : MeasurableSpace.comap (Prod.fst : ℝ × Fin 2 × Bool → ℝ) inferInstance ≤
       (inferInstance : MeasurableSpace (ℝ × Fin 2 × Bool)) := Measurable.comap_le hY
   rw [← integral_condExp hle, integral_congr_ae (symGaussJointLaw_condExp_mInd δ σSq α₀ α₁)]
-  change ∫ ω, symGaussMissingProb δ σSq α₀ α₁ ω.1 ∂P = _
+  simp_rw [← symGaussMissingProb_def]
   rw [symGaussExpectedMissingRate_def, ← hfst,
     integral_map hY.aemeasurable (measurable_symGaussMissingProb δ σSq α₀ α₁).aestronglyMeasurable]
 
@@ -526,8 +538,12 @@ theorem scoreOuterMatrix_obsScore_symGaussJointLaw_eq_symGaussIObs (δ : ℝ) (�
       exact ((hr.mul (measurable_const.sub hr)).mul hη).mul hη
     have hmap : ∫ ω, g ω.1 ∂P = ∫ y, g y ∂(symGaussMixLaw δ σSq) := by
       rw [← hfst, integral_map hY.aemeasurable hg_meas.aestronglyMeasurable]
-    change ∫ ω, g ω.1 ∂P = _
-    rw [hmap, ← integral_const_mul]; congr 1 with y; simp only [g]; ring
+    simp_rw [← symGaussMissingProb_def]
+    rw [show (∫ ω, r ω.1 * (1 - r ω.1) *
+        (α₁ * symGaussEntropySens (σSq : ℝ) δ ω.1 * (ω.1 / (σSq : ℝ))) *
+        (α₁ * symGaussEntropySens (σSq : ℝ) δ ω.1 * (ω.1 / (σSq : ℝ))) ∂P) = ∫ ω, g ω.1 ∂P
+        from rfl, hmap, ← integral_const_mul]
+    congr 1 with y; simp only [g]; ring
   rw [hICC_eq, hMiss_eq, hMech_eq]
 
 end DecompositionBridge
@@ -573,20 +589,20 @@ def budgetTotalSample (C c γ : ℝ) : ℝ := C / (1 + c * (1 - γ))
 
 /-- Definitional unfolding of `budgetTotalSample`. -/
 lemma budgetTotalSample_def (C c γ : ℝ) :
-    budgetTotalSample C c γ = C / (1 + c * (1 - γ)) := rfl
+    budgetTotalSample C c γ = C / (1 + c * (1 - γ)) := by rfl
 
 /-- Number of labeled observations `n_ℓ = (1 - γ) C / (1 + c(1 - γ))` under budget `C`. -/
 def budgetLabeledSample (C c γ : ℝ) : ℝ := (1 - γ) * C / (1 + c * (1 - γ))
 
 /-- Definitional unfolding of `budgetLabeledSample`. -/
 lemma budgetLabeledSample_def (C c γ : ℝ) :
-    budgetLabeledSample C c γ = (1 - γ) * C / (1 + c * (1 - γ)) := rfl
+    budgetLabeledSample C c γ = (1 - γ) * C / (1 + c * (1 - γ)) := by rfl
 
 /-- Fully supervised sample size `n_0 = C / (1 + c)` when all observations are labeled (`γ = 0`). -/
 def budgetSupervisedSample (C c : ℝ) : ℝ := C / (1 + c)
 
 /-- Definitional unfolding of `budgetSupervisedSample`. -/
-lemma budgetSupervisedSample_def (C c : ℝ) : budgetSupervisedSample C c = C / (1 + c) := rfl
+lemma budgetSupervisedSample_def (C c : ℝ) : budgetSupervisedSample C c = C / (1 + c) := by rfl
 
 /-- At `γ = 0`, `budgetTotalSample` reduces to `budgetSupervisedSample`. -/
 @[simp, grind =] lemma budgetTotalSample_zero_gamma (C c : ℝ) :

@@ -87,7 +87,7 @@ dedifferentiation mechanism (`sec:case_study`) of `arXiv:2603.12713`, inside
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_12713
 
@@ -107,43 +107,43 @@ noncomputable def scaleGains (c : HillCoeffs) (A : ℝ) : HillCoeffs where
 /-- Definitional unfolding of `HillCoeffs.scaleGains`. -/
 theorem scaleGains_def (c : HillCoeffs) (A : ℝ) :
     c.scaleGains A = ⟨c.pHat₁, c.pHat₂, c.«λHatP», c.«λHatR»,
-      A * c.k₁, A * c.k₂, A * c.k₃, A * c.k₄, c.m₁, c.m₂, c.m₃, c.m₄⟩ := rfl
+      A * c.k₁, A * c.k₂, A * c.k₃, A * c.k₄, c.m₁, c.m₂, c.m₃, c.m₄⟩ := by rfl
 /-- Field `pHat₁` of `c.scaleGains A`. -/
 @[simp, grind =] theorem scaleGains_pHat₁ (c : HillCoeffs) (A : ℝ) :
-    (c.scaleGains A).pHat₁ = c.pHat₁ := rfl
+    (c.scaleGains A).pHat₁ = c.pHat₁ := by rfl
 /-- Field `pHat₂` of `c.scaleGains A`. -/
 @[simp, grind =] theorem scaleGains_pHat₂ (c : HillCoeffs) (A : ℝ) :
-    (c.scaleGains A).pHat₂ = c.pHat₂ := rfl
+    (c.scaleGains A).pHat₂ = c.pHat₂ := by rfl
 /-- Field `λHatP` of `c.scaleGains A`. -/
 @[simp, grind =] theorem «scaleGains_λHatP» (c : HillCoeffs) (A : ℝ) :
-    (c.scaleGains A).«λHatP» = c.«λHatP» := rfl
+    (c.scaleGains A).«λHatP» = c.«λHatP» := by rfl
 /-- Field `λHatR` of `c.scaleGains A`. -/
 @[simp, grind =] theorem «scaleGains_λHatR» (c : HillCoeffs) (A : ℝ) :
-    (c.scaleGains A).«λHatR» = c.«λHatR» := rfl
+    (c.scaleGains A).«λHatR» = c.«λHatR» := by rfl
 /-- Field `k₁` of `c.scaleGains A`. -/
 @[simp, grind =] theorem scaleGains_k₁ (c : HillCoeffs) (A : ℝ) :
-    (c.scaleGains A).k₁ = A * c.k₁ := rfl
+    (c.scaleGains A).k₁ = A * c.k₁ := by rfl
 /-- Field `k₂` of `c.scaleGains A`. -/
 @[simp, grind =] theorem scaleGains_k₂ (c : HillCoeffs) (A : ℝ) :
-    (c.scaleGains A).k₂ = A * c.k₂ := rfl
+    (c.scaleGains A).k₂ = A * c.k₂ := by rfl
 /-- Field `k₃` of `c.scaleGains A`. -/
 @[simp, grind =] theorem scaleGains_k₃ (c : HillCoeffs) (A : ℝ) :
-    (c.scaleGains A).k₃ = A * c.k₃ := rfl
+    (c.scaleGains A).k₃ = A * c.k₃ := by rfl
 /-- Field `k₄` of `c.scaleGains A`. -/
 @[simp, grind =] theorem scaleGains_k₄ (c : HillCoeffs) (A : ℝ) :
-    (c.scaleGains A).k₄ = A * c.k₄ := rfl
+    (c.scaleGains A).k₄ = A * c.k₄ := by rfl
 /-- Field `m₁` of `c.scaleGains A`. -/
 @[simp, grind =] theorem scaleGains_m₁ (c : HillCoeffs) (A : ℝ) :
-    (c.scaleGains A).m₁ = c.m₁ := rfl
+    (c.scaleGains A).m₁ = c.m₁ := by rfl
 /-- Field `m₂` of `c.scaleGains A`. -/
 @[simp, grind =] theorem scaleGains_m₂ (c : HillCoeffs) (A : ℝ) :
-    (c.scaleGains A).m₂ = c.m₂ := rfl
+    (c.scaleGains A).m₂ = c.m₂ := by rfl
 /-- Field `m₃` of `c.scaleGains A`. -/
 @[simp, grind =] theorem scaleGains_m₃ (c : HillCoeffs) (A : ℝ) :
-    (c.scaleGains A).m₃ = c.m₃ := rfl
+    (c.scaleGains A).m₃ = c.m₃ := by rfl
 /-- Field `m₄` of `c.scaleGains A`. -/
 @[simp, grind =] theorem scaleGains_m₄ (c : HillCoeffs) (A : ℝ) :
-    (c.scaleGains A).m₄ = c.m₄ := rfl
+    (c.scaleGains A).m₄ = c.m₄ := by rfl
 /-- Scaling gains by `1` leaves `HillCoeffs` unchanged. -/
 @[simp] theorem scaleGains_one (c : HillCoeffs) : c.scaleGains 1 = c := by ext <;> simp
 /-- Composition of two gain scalings multiplies the scaling factors. -/
@@ -252,10 +252,10 @@ noncomputable def discreteMass (dx : ℝ) (N : ℕ) (u : ℕ → ℝ) : ℝ :=
 
 /-- Definitional unfolding of `discreteMass`. -/
 theorem discreteMass_def (dx : ℝ) (N : ℕ) (u : ℕ → ℝ) :
-    discreteMass dx N u = ∑ j ∈ Finset.range N, u j * dx := rfl
+    discreteMass dx N u = ∑ j ∈ Finset.range N, u j * dx := by rfl
 /-- Evaluation lemma for `discreteMass`. -/
 @[simp, grind =] theorem discreteMass_apply (dx : ℝ) (N : ℕ) (u : ℕ → ℝ) :
-    discreteMass dx N u = ∑ j ∈ Finset.range N, u j * dx := rfl
+    discreteMass dx N u = ∑ j ∈ Finset.range N, u j * dx := by rfl
 
 /-- Nonnegativity of `discreteMass` for nonnegative cell values and grid spacing. -/
 theorem discreteMass_nonneg {dx : ℝ} (hdx : 0 ≤ dx) (N : ℕ) {u : ℕ → ℝ}
@@ -272,11 +272,11 @@ noncomputable def cellOverlap (α dx : ℝ) (j k : ℕ) : ℝ :=
 /-- Definitional unfolding of `cellOverlap`. -/
 theorem cellOverlap_def (α dx : ℝ) (j k : ℕ) : cellOverlap α dx j k =
     max 0 (min (((j : ℝ) + 1) * dx) (α * (((k : ℝ) + 1) * dx)) -
-      max ((j : ℝ) * dx) (α * ((k : ℝ) * dx))) := rfl
+      max ((j : ℝ) * dx) (α * ((k : ℝ) * dx))) := by rfl
 /-- Evaluation lemma for `cellOverlap`. -/
 @[simp, grind =] theorem cellOverlap_apply (α dx : ℝ) (j k : ℕ) : cellOverlap α dx j k =
     max 0 (min (((j : ℝ) + 1) * dx) (α * (((k : ℝ) + 1) * dx)) -
-      max ((j : ℝ) * dx) (α * ((k : ℝ) * dx))) := rfl
+      max ((j : ℝ) * dx) (α * ((k : ℝ) * dx))) := by rfl
 /-- Nonnegativity of `cellOverlap`. -/
 theorem cellOverlap_nonneg (α dx : ℝ) (j k : ℕ) : 0 ≤ cellOverlap α dx j k := le_max_left _ _
 
@@ -354,7 +354,7 @@ noncomputable def discreteDilation (α dx : ℝ) (N : ℕ) (P : ℕ → ℝ) (j 
 /-- Definitional unfolding of `discreteDilation`. -/
 theorem discreteDilation_def (α dx : ℝ) (N : ℕ) (P : ℕ → ℝ) (j : ℕ) :
     discreteDilation α dx N P j =
-      (α * dx)⁻¹ * ∑ k ∈ Finset.range N, P k * cellOverlap α dx j k := rfl
+      (α * dx)⁻¹ * ∑ k ∈ Finset.range N, P k * cellOverlap α dx j k := by rfl
 
 /-- **Exact discrete dilation mass conservation (`eq:num_exact_conservation`)**: for `0 < α ≤ 1`
 and `0 < Δx`, the overlap-weighted finite-volume remapping preserves total cell mass exactly. -/
@@ -399,7 +399,7 @@ theorem discreteBirthP_def (F : LineageFeedback) (α₁ α₂ γ₁ dx : ℝ)
       F.p₁ (discreteMass dx N W) * F.«λP» (discreteMass dx N W) *
           (discreteDilation α₁ dx N P j + discreteDilation α₂ dx N P j) +
         F.p₃ (discreteMass dx N W) * F.«λP» (discreteMass dx N W) *
-          discreteDilation γ₁ dx N P j := rfl
+          discreteDilation γ₁ dx N P j := by rfl
 
 /-- Discrete TD-compartment birth operator `[ℬ_{W,h} P]_j` (`subsec:schemes`). -/
 noncomputable def discreteBirthW (F : LineageFeedback) (β₁ β₂ γ₂ dx : ℝ)
@@ -416,7 +416,7 @@ theorem discreteBirthW_def (F : LineageFeedback) (β₁ β₂ γ₂ dx : ℝ)
       F.p₂ (discreteMass dx N W) * F.«λP» (discreteMass dx N W) *
           (discreteDilation β₁ dx N P j + discreteDilation β₂ dx N P j) +
         F.p₃ (discreteMass dx N W) * F.«λP» (discreteMass dx N W) *
-          discreteDilation γ₂ dx N P j := rfl
+          discreteDilation γ₂ dx N P j := by rfl
 
 private lemma sum_birth_dilations {c₁ c₂ a₁ a₂ g dx : ℝ}
     (ha₁0 : 0 < a₁) (ha₁1 : a₁ ≤ 1) (ha₂0 : 0 < a₂) (ha₂1 : a₂ ≤ 1)
@@ -482,7 +482,7 @@ noncomputable def upwindStep (v dt dx : ℝ) (u : ℕ → ℝ) (j : ℕ) : ℝ :
 
 /-- Definitional unfolding of `upwindStep`. -/
 theorem upwindStep_def (v dt dx : ℝ) (u : ℕ → ℝ) (j : ℕ) : upwindStep v dt dx u j =
-    u j - (dt / dx) * (v * u j - if j = 0 then 0 else v * u (j - 1)) := rfl
+    u j - (dt / dx) * (v * u j - if j = 0 then 0 else v * u (j - 1)) := by rfl
 /-- Evaluation of `upwindStep` at the inflow boundary cell `j = 0`. -/
 @[simp, grind =] theorem upwindStep_zero (v dt dx : ℝ) (u : ℕ → ℝ) :
     upwindStep v dt dx u 0 = u 0 - dt / dx * (v * u 0) := by simp [upwindStep_def]
@@ -631,10 +631,10 @@ noncomputable def balanceResidualP (F : LineageFeedback) (δ P W dP : ℝ) : ℝ
   dP - (reducedField F δ (P, W)).1
 /-- Definitional unfolding of `balanceResidualP`. -/
 theorem balanceResidualP_def (F : LineageFeedback) (δ P W dP : ℝ) :
-    balanceResidualP F δ P W dP = dP - (reducedField F δ (P, W)).1 := rfl
+    balanceResidualP F δ P W dP = dP - (reducedField F δ (P, W)).1 := by rfl
 /-- Evaluation lemma for `balanceResidualP`. -/
 @[simp, grind =] theorem balanceResidualP_apply (F : LineageFeedback) (δ P W dP : ℝ) :
-    balanceResidualP F δ P W dP = dP - (reducedField F δ (P, W)).1 := rfl
+    balanceResidualP F δ P W dP = dP - (reducedField F δ (P, W)).1 := by rfl
 
 /-- TD compartment balance-law residual `R_W` (`subsubsec:balance_residual`): numerical time
 derivative `dW` minus the exact TD balance-law right-hand side `(reducedField F δ (P, W)).2`. -/
@@ -642,10 +642,10 @@ noncomputable def balanceResidualW (F : LineageFeedback) (δ P W dW : ℝ) : ℝ
   dW - (reducedField F δ (P, W)).2
 /-- Definitional unfolding of `balanceResidualW`. -/
 theorem balanceResidualW_def (F : LineageFeedback) (δ P W dW : ℝ) :
-    balanceResidualW F δ P W dW = dW - (reducedField F δ (P, W)).2 := rfl
+    balanceResidualW F δ P W dW = dW - (reducedField F δ (P, W)).2 := by rfl
 /-- Evaluation lemma for `balanceResidualW`. -/
 @[simp, grind =] theorem balanceResidualW_apply (F : LineageFeedback) (δ P W dW : ℝ) :
-    balanceResidualW F δ P W dW = dW - (reducedField F δ (P, W)).2 := rfl
+    balanceResidualW F δ P W dW = dW - (reducedField F δ (P, W)).2 := by rfl
 
 /-- Total-mass balance residual `R_M` (`subsubsec:balance_residual`) computed directly from the
 total-mass balance identity `dM/dt = λ_P(W̄) P̄ - δ W̄`. -/
@@ -653,10 +653,10 @@ noncomputable def balanceResidualM (F : LineageFeedback) (δ P W dM : ℝ) : ℝ
   dM - (F.«λP» W * P - δ * W)
 /-- Definitional unfolding of `balanceResidualM`. -/
 theorem balanceResidualM_def (F : LineageFeedback) (δ P W dM : ℝ) :
-    balanceResidualM F δ P W dM = dM - (F.«λP» W * P - δ * W) := rfl
+    balanceResidualM F δ P W dM = dM - (F.«λP» W * P - δ * W) := by rfl
 /-- Evaluation lemma for `balanceResidualM`. -/
 @[simp, grind =] theorem balanceResidualM_apply (F : LineageFeedback) (δ P W dM : ℝ) :
-    balanceResidualM F δ P W dM = dM - (F.«λP» W * P - δ * W) := rfl
+    balanceResidualM F δ P W dM = dM - (F.«λP» W * P - δ * W) := by rfl
 
 /-- **Balance-law residual consistency (`subsubsec:balance_residual`, `eq:num_residual_P`)**:
 `R_P + R_W` agrees identically with the direct total-mass residual `R_M` evaluated at `dP + dW`. -/
@@ -672,13 +672,13 @@ theorem balanceResidualP_add_balanceResidualW (F : LineageFeedback) (δ P W dP d
 crypt (`subsec:crypt_mapping`). -/
 def cryptTargetP : ℝ := 14
 /-- Definitional unfolding of `cryptTargetP`. -/
-theorem cryptTargetP_def : cryptTargetP = 14 := rfl
+theorem cryptTargetP_def : cryptTargetP = 14 := by rfl
 
 /-- Aggregate homeostatic TD-compartment calibration target `W̄* = 278` for the murine
 small-intestinal crypt (`subsec:crypt_mapping`). -/
 def cryptTargetW : ℝ := 278
 /-- Definitional unfolding of `cryptTargetW`. -/
-theorem cryptTargetW_def : cryptTargetW = 278 := rfl
+theorem cryptTargetW_def : cryptTargetW = 278 := by rfl
 
 private lemma cryptDelta_eq : cryptDelta = 1 / 4 := rfl
 
@@ -838,6 +838,11 @@ theorem cryptHillCoeffs_depleted_recovery_witness :
   have hlR0 : F₀.«λR» p = 0 := by
     rw [HillCoeffs.«toFeedback_λR», hillMap_def]; exact zero_div _
   exact stem_drift_neg_without_dedifferentiation (F := F₀) cryptDelta hp hw hlP_w hlR0
+
+attribute [nolint defsWithUnderscore]
+  HillCoeffs.scaleGains discreteMass cellOverlap discreteDilation
+  discreteBirthP discreteBirthW upwindStep balanceResidualP
+  balanceResidualW balanceResidualM cryptTargetP cryptTargetW
 
 end Papers.arxiv_2603_12713
 end

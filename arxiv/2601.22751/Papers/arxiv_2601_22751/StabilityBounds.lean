@@ -23,32 +23,38 @@ import Mathlib.Probability.Moments.SubGaussian
 # Stochastic Score Concentration and Nonlinear Stability Bounds for Müntz-Szász Networks
 
 This module formalizes stochastic score concentration (`hoeffdingScoreConst`,
-`empiricalExponentScore_second_moment_le`, `empiricalExponentScore_hoeffding_bound`),
+`empiricalExponentScore_second_moment_le`, `empiricalExponentScore_hoeffding_bound`,
+`hoeffdingCoeffScoreConst`, `empiricalCoeffScore`, `empiricalCoeffScore_hoeffding_bound`),
 Gauss-Newton linearized M-estimation conditioning and step bounds
 (`posDef_gaussNewtonExponentHessian_of_curv`, `gaussNewton_linearized_step_norm_le`,
-`gaussNewton_linearized_step_two_exponent`), local nonlinear empirical-loss stability
+`gaussNewton_linearized_step_two_exponent`), fixed-$c^*$ local nonlinear empirical-loss stability
 (`abs_msnAnsatz_sub_linear_le`, `msnEmpiricalLoss_sub_ge_weighted`,
-`nonlinear_empirical_stability_of_curv`, `stability_and_separation_two_exponent`), and a
-non-vacuity witness (`stability_two_exponent_nonvacuous_witness`) for Gnankan Landry Regis
-N'guessan and Bum Jun Kim, *Discovering Scaling Exponents with Physics-Informed Müntz-Szász
-Networks* (`arXiv:2601.22751v1`), under standard Lean axioms.
+`nonlinear_empirical_stability_of_curv`, `stability_and_separation_of_curv`,
+`stability_and_separation_two_exponent`), and a non-vacuity witness
+(`stability_two_exponent_nonvacuous_witness`) for Gnankan Landry Regis N'guessan and Bum Jun Kim,
+*Discovering Scaling Exponents with Physics-Informed Müntz-Szász Networks* (`arXiv:2601.22751v1`),
+under standard Lean axioms. Joint-$(\hat{\mu}, \hat{c})$ local nonlinear stability is formalized in
+`StabilityJoint.lean`.
 
 ## Source correspondence
 
-* `msn_pinn_arxiv.tex`, `\label{thm:stability}` (575–586), `\label{rmk:sampling}` (589–592),
-  and `\label{app:stability_proof}` (880–931): score concentration, Gauss-Newton conditioning,
-  repaired local nonlinear basin stability, and $\Delta^{-2}$ two-exponent error bound.
+* `msn_pinn_arxiv.tex`, Theorem 4.5 (lines 575–586), Remark 4.6 (lines 589–592),
+  and Appendix D (lines 880–931): score concentration, Gauss-Newton conditioning,
+  repaired fixed-$c^*$ local nonlinear basin stability, and $\Delta^{-2}$ two-exponent error bound.
 
 ## Formalization Notes
 
-The paper's `\label{thm:stability}` states an unconditional global bound on `permMaxExponentError`
+The paper's Theorem 4.5 states an unconditional global bound on `permMaxExponentError`
 under bounded noise $|\epsilon_i| \le \sigma$ without recording the zero-mean independence
-condition for $N^{-1/2}$ scaling, the local basin around $\alpha$, or the $K = 2$ well-spread
-sampling condition; additionally, Appendix D drops $H_{\mu c}$ when inverting $H_{\mu\mu}$ at
-fixed true coefficients $c^*$. Here those hypotheses and fixed-$c^*$ scoping are made explicit,
-while `StabilitySharpness.lean` and `README.md#formalization-notes` exhibit the underdetermined
-2-node joint-$(\mu, c)$
-degeneracy and $K^* = 2$ $\mathcal{O}(\Delta^4)$ Schur-complement scaling.
+condition for $N^{-1/2}$ scaling, the local basin around $(\alpha, c^*)$, or the $K = 2$
+well-spread sampling condition; additionally, Appendix D drops $H_{\mu c}$ when inverting
+$H_{\mu\mu}$ at fixed true coefficients $c^*$. Here those hypotheses are made explicit for
+fixed-$c^*$ recovery (`stability_and_separation_of_curv`, `stability_and_separation_two_exponent`),
+while `StabilityJoint.lean` proves joint-$(\hat{\mu}, \hat{c})$ local recovery under a joint
+Gauss-Newton curvature lower bound, and `StabilitySharpness.lean` and
+`README.md#formalization-notes` exhibit the deterministic worst-case counterexample, $K^* = 3$
+$\mathcal{O}(\Delta^4)$ curvature scaling, underdetermined 2-node joint-$(\mu, c)$ degeneracy, and
+$K^* = 2$ $\mathcal{O}(\Delta^4)$ Schur-complement scaling.
 -/
 
 public section
@@ -88,6 +94,7 @@ section ScoreConcentration
 /-- Explicit Hoeffding concentration factor
 $2 \sqrt{2 K} (-\log a) \sqrt{\log(2 K / \delta)}$ for the empirical exponent score norm on
 $[a, b] \subseteq (0, 1]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hoeffdingScoreConst (K : ℕ) (a δ : ℝ) : ℝ :=
   2 * Real.sqrt (2 * (K : ℝ)) * (-Real.log a) * Real.sqrt (Real.log (2 * (K : ℝ) / δ))
 
@@ -348,6 +355,193 @@ theorem empiricalExponentScore_hoeffding_bound {Ω : Type*} [MeasurableSpace Ω]
     simp only [E, Set.mem_ofPred_eq, show empiricalExponentScore x (fun i ↦ εmk i ω) α =
       empiricalExponentScore x (fun i ↦ ε i ω) α by
         ext k; simp [empiricalExponentScore_apply, hω, εmk]]
+  have hcompl_eq : P.real Eᶜ = 1 - P.real E := by
+    rw [measureReal_compl₀ hE_null]; simp [Measure.real]
+  linarith
+
+/-- Explicit Hoeffding concentration factor
+$2 \sqrt{2 K} \sqrt{\log(2 K / \delta)}$ for the empirical coefficient score norm on
+$(0, 1]$. -/
+@[nolint defsWithUnderscore]
+noncomputable def hoeffdingCoeffScoreConst (K : ℕ) (δ : ℝ) : ℝ :=
+  2 * Real.sqrt (2 * (K : ℝ)) * Real.sqrt (Real.log (2 * (K : ℝ) / δ))
+
+/-- Definitional expansion of `hoeffdingCoeffScoreConst`. -/
+theorem hoeffdingCoeffScoreConst_def (K : ℕ) (δ : ℝ) :
+    hoeffdingCoeffScoreConst K δ =
+      2 * Real.sqrt (2 * (K : ℝ)) * Real.sqrt (Real.log (2 * (K : ℝ) / δ)) := by rfl
+
+/-- Strict positivity of `hoeffdingCoeffScoreConst` for `K ≥ 1` and `δ ∈ (0, 1]`. -/
+theorem hoeffdingCoeffScoreConst_pos {K : ℕ} [NeZero K] {δ : ℝ}
+    (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) : 0 < hoeffdingCoeffScoreConst K δ := by
+  have hKpos : (0 : ℝ) < (K : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne K))
+  have hK1 : (1 : ℝ) ≤ (K : ℝ) := Nat.one_le_cast.mpr (Nat.pos_of_ne_zero (NeZero.ne K))
+  have hlog : 0 < Real.log (2 * (K : ℝ) / δ) :=
+    Real.log_pos ((one_lt_div hδ0).mpr (by linarith))
+  rw [hoeffdingCoeffScoreConst_def]; positivity
+
+/-- Empirical coefficient score vector $g_c \in \mathbb{R}^K$ with coordinates
+$(g_c)_k = -\frac{2}{N} \sum_{i=1}^N \epsilon_i x_i^{\alpha_k}$. -/
+@[nolint defsWithUnderscore]
+noncomputable def empiricalCoeffScore {N K : ℕ} (x ε : Fin N → ℝ) (α : Fin K → ℝ) :
+    EuclideanSpace ℝ (Fin K) :=
+  WithLp.toLp 2 fun k ↦ -(2 / (N : ℝ)) * ∑ i : Fin N, ε i * x i ^ α k
+
+/-- Definitional expansion of `empiricalCoeffScore`. -/
+theorem empiricalCoeffScore_def {N K : ℕ} (x ε : Fin N → ℝ) (α : Fin K → ℝ) :
+    empiricalCoeffScore x ε α =
+      WithLp.toLp 2 fun k ↦ -(2 / (N : ℝ)) * ∑ i : Fin N, ε i * x i ^ α k := by rfl
+
+@[simp]
+theorem empiricalCoeffScore_apply {N K : ℕ} (x ε : Fin N → ℝ) (α : Fin K → ℝ) (k : Fin K) :
+    empiricalCoeffScore x ε α k = -(2 / (N : ℝ)) * ∑ i : Fin N, ε i * x i ^ α k := by rfl
+
+private lemma coeffScoreCoord_eq_sum {N K : ℕ} (x ε : Fin N → ℝ) (α : Fin K → ℝ) (k : Fin K) :
+    empiricalCoeffScore x ε α k = ∑ i : Fin N, (-(2 / (N : ℝ)) * x i ^ α k) * ε i := by
+  rw [empiricalCoeffScore_apply, Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ ↦ by ring
+
+private lemma sq_coeffScoreWeight_sum_le {N K : ℕ} (hN : 0 < N) {a b : ℝ} (ha : 0 < a)
+    (hb : b ≤ 1) {x : Fin N → ℝ} (hx : ∀ i, x i ∈ Set.Icc a b) {α : Fin K → ℝ}
+    (hα : ∀ k, 0 ≤ α k) (k : Fin K) :
+    ∑ i : Fin N, (-(2 / (N : ℝ)) * x i ^ α k) ^ 2 ≤ 4 / (N : ℝ) := by
+  have hNpos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
+  refine (Finset.sum_le_sum fun i _ ↦ show (-(2 / (N : ℝ)) * x i ^ α k) ^ 2 ≤
+      (2 / (N : ℝ)) ^ 2 by
+    have hxi_pos : 0 < x i := lt_of_lt_of_le ha (hx i).1
+    have hxi_le : x i ≤ 1 := le_trans (hx i).2 hb
+    have hxpow : (x i ^ α k) ^ 2 ≤ 1 := by
+      have h1 : x i ^ α k ≤ 1 := Real.rpow_le_one hxi_pos.le hxi_le (hα k)
+      have h0 : 0 ≤ x i ^ α k := Real.rpow_nonneg hxi_pos.le _
+      nlinarith
+    calc (-(2 / (N : ℝ)) * x i ^ α k) ^ 2 = (2 / (N : ℝ)) ^ 2 * (x i ^ α k) ^ 2 := by ring
+      _ ≤ (2 / (N : ℝ)) ^ 2 * 1 := mul_le_mul_of_nonneg_left hxpow (sq_nonneg _)
+      _ = (2 / (N : ℝ)) ^ 2 := mul_one _).trans_eq ?_
+  simp [Finset.sum_const, nsmul_eq_mul]; field_simp [hNpos.ne']; ring
+
+private lemma hasSubgaussianMGF_coeffScoreCoord {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {N K : ℕ} (hN : 0 < N) {a b : ℝ} (ha : 0 < a) (hb : b ≤ 1)
+    {x : Fin N → ℝ} (hx : ∀ i, x i ∈ Set.Icc a b) {α : Fin K → ℝ} (hα : ∀ k, 0 ≤ α k)
+    {σ : ℝ} (hσ : 0 ≤ σ) {ε : Fin N → Ω → ℝ} (hIndep : ProbabilityTheory.iIndepFun ε P)
+    (hMeas : ∀ i, AEMeasurable (ε i) P) (hMean : ∀ i, ∫ ω, ε i ω ∂P = 0)
+    (hBound : ∀ i, ∀ᵐ ω ∂P, |ε i ω| ≤ σ) (k : Fin K) :
+    HasSubgaussianMGF (fun ω ↦ empiricalCoeffScore x (fun i ↦ ε i ω) α k)
+      ⟨4 * σ ^ 2 / (N : ℝ), by positivity⟩ P := by
+  set w : Fin N → ℝ := fun i ↦ -(2 / (N : ℝ)) * x i ^ α k
+  set cε : ℝ≥0 := (‖σ - (-σ)‖₊ / 2) ^ 2
+  have hcε_val : (cε : ℝ) = σ ^ 2 := by
+    have hnorm : (‖σ - (-σ)‖₊ : ℝ) = 2 * σ := by
+      simp [Real.nnNorm_of_nonneg, show σ - (-σ) = 2 * σ by ring, two_mul, hσ]
+    change ((‖σ - (-σ)‖₊ : ℝ) / 2) ^ 2 = σ ^ 2; rw [hnorm]; ring
+  have hsub_ε : ∀ i : Fin N, HasSubgaussianMGF (ε i) cε P := fun i ↦
+    ProbabilityTheory.hasSubgaussianMGF_of_mem_Icc_of_integral_eq_zero (hMeas i)
+      (by filter_upwards [hBound i] with ω hω; exact abs_le.mp hω) (hMean i)
+  have hIndep_w : ProbabilityTheory.iIndepFun (fun i ω ↦ w i * ε i ω) P :=
+    hIndep.comp (fun i r ↦ w i * r) fun i ↦ measurable_const.mul measurable_id
+  have hsum := ProbabilityTheory.HasSubgaussianMGF.sum_of_iIndepFun hIndep_w
+    (s := Finset.univ) fun i _ ↦ (hsub_ε i).const_mul (w i)
+  rw [show (fun ω ↦ ∑ i : Fin N, w i * ε i ω) =
+      fun ω ↦ empiricalCoeffScore x (fun i ↦ ε i ω) α k from
+      funext fun ω ↦ (coeffScoreCoord_eq_sum x (fun i ↦ ε i ω) α k).symm] at hsum
+  refine hasSubgaussianMGF_of_le hsum (NNReal.coe_le_coe.mp ?_)
+  have hterm : ∀ i : Fin N, ((⟨w i ^ 2, sq_nonneg (w i)⟩ * cε : ℝ≥0) : ℝ) = w i ^ 2 * σ ^ 2 :=
+    fun i ↦ by rw [← hcε_val]; rfl
+  rw [NNReal.coe_sum, Finset.sum_congr rfl fun i _ ↦ hterm i, ← Finset.sum_mul]
+  exact (mul_le_mul_of_nonneg_right (sq_coeffScoreWeight_sum_le hN ha hb hx hα k)
+    (sq_nonneg _)).trans_eq (by change _ = 4 * σ ^ 2 / (N : ℝ); ring)
+
+/-- High-probability Hoeffding tail bound for `empiricalCoeffScore` under independent zero-mean
+bounded noise: for any `δ ∈ (0, 1)`, with probability at least `1 - δ`,
+$\|g_c\|_2 \le C_{\mathrm{coeff}} \sigma / \sqrt{N}$ where
+`C_coeff = hoeffdingCoeffScoreConst K δ`. -/
+theorem empiricalCoeffScore_hoeffding_bound {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {N K : ℕ} [NeZero K] (hN : 0 < N)
+    {a b : ℝ} (ha : 0 < a) (hb : b ≤ 1) {x : Fin N → ℝ} (hx : ∀ i, x i ∈ Set.Icc a b)
+    {α : Fin K → ℝ} (hα : ∀ k, 0 ≤ α k) {σ δ : ℝ} (hσ : 0 ≤ σ)
+    (hδ : δ ∈ Set.Ioo 0 1) {ε : Fin N → Ω → ℝ}
+    (hIndep : ProbabilityTheory.iIndepFun ε P) (hMeas : ∀ i, AEMeasurable (ε i) P)
+    (hMean : ∀ i, ∫ ω, ε i ω ∂P = 0) (hBound : ∀ i, ∀ᵐ ω ∂P, |ε i ω| ≤ σ) :
+    1 - δ ≤ P.real {ω | ‖empiricalCoeffScore x (fun i ↦ ε i ω) α‖ ≤
+      hoeffdingCoeffScoreConst K δ * σ / Real.sqrt (N : ℝ)} := by
+  have hKpos : (0 : ℝ) < (K : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne K))
+  have hNpos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
+  have hδ0 : 0 < δ := hδ.1
+  have hCpos : 0 < hoeffdingCoeffScoreConst K δ := hoeffdingCoeffScoreConst_pos hδ0 hδ.2.le
+  set E : Set Ω := {ω | ‖empiricalCoeffScore x (fun i ↦ ε i ω) α‖ ≤
+    hoeffdingCoeffScoreConst K δ * σ / Real.sqrt (N : ℝ)}
+  by_cases hσ_eq : σ = 0
+  · have hE_ae : E =ᵐ[P] Set.univ := by
+      filter_upwards [ae_all_iff.mpr hBound] with ω hω
+      have hg : empiricalCoeffScore x (fun i ↦ ε i ω) α = 0 := by
+        ext k; simp [empiricalCoeffScore_apply, abs_nonpos_iff.mp (hσ_eq ▸ hω _)]
+      simp [E, hg, hσ_eq]
+    rw [measureReal_congr hE_ae]; simp [Measure.real]; linarith [hδ0]
+  have hσ_pos : 0 < σ := lt_of_le_of_ne hσ (Ne.symm hσ_eq)
+  have hK1 : (1 : ℝ) ≤ (K : ℝ) := Nat.one_le_cast.mpr (Nat.pos_of_ne_zero (NeZero.ne K))
+  have hlog_δ : 0 < Real.log (2 * (K : ℝ) / δ) :=
+    Real.log_pos ((one_lt_div hδ0).mpr (by linarith [hδ.2]))
+  set cMax : ℝ≥0 := ⟨4 * σ ^ 2 / (N : ℝ), by positivity⟩
+  have hcMax_pos : 0 < (cMax : ℝ) := div_pos (by positivity) hNpos
+  set tCoord : ℝ := 2 * Real.sqrt 2 * Real.sqrt (Real.log (2 * (K : ℝ) / δ)) * σ / Real.sqrt (N : ℝ)
+  have hsqrt_2K : Real.sqrt (2 * (K : ℝ)) = Real.sqrt (K : ℝ) * Real.sqrt 2 := by
+    rw [mul_comm 2, Real.sqrt_mul hKpos.le]
+  have hsqrt_t :
+      Real.sqrt (K : ℝ) * tCoord = hoeffdingCoeffScoreConst K δ * σ / Real.sqrt (N : ℝ) := by
+    simp only [tCoord, hoeffdingCoeffScoreConst_def, hsqrt_2K]; ring
+  have hsub := fun k ↦
+    hasSubgaussianMGF_coeffScoreCoord hN ha hb hx hα hσ hIndep hMeas hMean hBound k
+  have hexp_eq : Real.exp (-tCoord ^ 2 / (2 * (cMax : ℝ))) = δ / (2 * (K : ℝ)) := by
+    have ht_sq : tCoord ^ 2 = 8 * Real.log (2 * (K : ℝ) / δ) * σ ^ 2 / (N : ℝ) := by
+      simp only [tCoord]; rw [div_pow, mul_pow, mul_pow, mul_pow,
+        Real.sq_sqrt (by norm_num), Real.sq_sqrt hlog_δ.le, Real.sq_sqrt hNpos.le]; ring
+    rw [show -tCoord ^ 2 / (2 * (cMax : ℝ)) = Real.log (δ / (2 * (K : ℝ))) by
+      rw [ht_sq, show (cMax : ℝ) = 4 * σ ^ 2 / (N : ℝ) from rfl,
+        ← inv_div (2 * (K : ℝ)) δ, Real.log_inv]
+      field_simp [hNpos.ne', hcMax_pos.ne']; ring, Real.exp_log (by positivity)]
+  have htail (k : Fin K) :
+      P.real {ω | tCoord ≤ empiricalCoeffScore x (fun i ↦ ε i ω) α k} +
+        P.real {ω | tCoord ≤ -empiricalCoeffScore x (fun i ↦ ε i ω) α k} ≤ δ / (K : ℝ) :=
+    (add_le_add (((hsub k).measure_ge_le (by positivity : 0 ≤ tCoord)).trans_eq hexp_eq)
+      (((hsub k).neg.measure_ge_le (by positivity : 0 ≤ tCoord)).trans_eq hexp_eq)).trans_eq
+      (by field_simp [hKpos.ne']; ring)
+  have hcompl_sub : Eᶜ ⊆ ⋃ k : Fin K,
+      ({ω | tCoord ≤ empiricalCoeffScore x (fun i ↦ ε i ω) α k} ∪
+        {ω | tCoord ≤ -empiricalCoeffScore x (fun i ↦ ε i ω) α k}) := by
+    intro ω hω; simp only [E, Set.mem_compl_iff, Set.mem_ofPred_eq, not_le, ← hsqrt_t] at hω
+    have hsq_lt : (K : ℝ) * tCoord ^ 2 < ‖empiricalCoeffScore x (fun i ↦ ε i ω) α‖ ^ 2 := by
+      rw [← Real.sq_sqrt hKpos.le, ← mul_pow]
+      exact pow_lt_pow_left₀ hω (by positivity) (by norm_num)
+    rw [eucl_norm_sq_eq_sum_sq] at hsq_lt; by_contra hnone
+    simp only [Set.mem_iUnion, Set.mem_union, Set.mem_ofPred_eq, not_exists, not_or,
+      not_le] at hnone
+    have hsum_le : ∑ k : Fin K, (empiricalCoeffScore x (fun i ↦ ε i ω) α k) ^ 2 ≤
+        (K : ℝ) * tCoord ^ 2 :=
+      (Finset.sum_le_sum fun k _ ↦ show
+          (empiricalCoeffScore x (fun i ↦ ε i ω) α k) ^ 2 ≤ tCoord ^ 2 by
+        rw [← sq_abs (empiricalCoeffScore x (fun i ↦ ε i ω) α k)]
+        exact pow_le_pow_left₀ (abs_nonneg _)
+          (abs_le.mpr ⟨by linarith [(hnone k).2], by linarith [(hnone k).1]⟩) 2).trans_eq
+        (by simp [Finset.sum_const, nsmul_eq_mul])
+    linarith
+  have hcompl_le : P.real Eᶜ ≤ δ :=
+    (measureReal_mono hcompl_sub).trans <| (measureReal_iUnion_fintype_le _).trans <|
+      (Finset.sum_le_sum fun k _ ↦ (measureReal_union_le _ _).trans (htail k)).trans_eq
+        (by simp [Finset.sum_const, nsmul_eq_mul]; field_simp [hKpos.ne'])
+  have hE_null : NullMeasurableSet E P := by
+    let εmk : Fin N → Ω → ℝ := fun i ↦ (hMeas i).mk (ε i)
+    have hvec : Measurable fun ω ↦ empiricalCoeffScore x (fun i ↦ εmk i ω) α := by
+      rw [show (fun ω ↦ empiricalCoeffScore x (fun i ↦ εmk i ω) α) = (WithLp.toLp 2) ∘
+          fun ω k ↦ ∑ i : Fin N, (-(2 / (N : ℝ)) * x i ^ α k) * εmk i ω from
+        funext fun ω ↦ by ext k; exact coeffScoreCoord_eq_sum x (fun i ↦ εmk i ω) α k]
+      exact (PiLp.continuous_toLp 2 (fun _ : Fin K ↦ ℝ)).measurable.comp <| measurable_pi_iff.mpr
+        fun k ↦ Finset.measurable_sum _ fun i _ ↦ measurable_const.mul (hMeas i).measurable_mk
+    have hEmk : MeasurableSet {ω | ‖empiricalCoeffScore x (fun i ↦ εmk i ω) α‖ ≤
+        hoeffdingCoeffScoreConst K δ * σ / Real.sqrt (N : ℝ)} :=
+      (continuous_norm.measurable.comp hvec) measurableSet_Iic
+    refine hEmk.nullMeasurableSet.congr ?_
+    filter_upwards [ae_all_iff.mpr fun i ↦ (hMeas i).ae_eq_mk] with ω hω
+    simp only [E, Set.mem_ofPred_eq, show empiricalCoeffScore x (fun i ↦ εmk i ω) α =
+      empiricalCoeffScore x (fun i ↦ ε i ω) α by
+        ext k; simp [empiricalCoeffScore_apply, hω, εmk]]
   have hcompl_eq : P.real Eᶜ = 1 - P.real E := by
     rw [measureReal_compl₀ hE_null]; simp [Measure.real]
   linarith
@@ -664,6 +858,7 @@ theorem msnEmpiricalLoss_sub_ge_norm {N K : ℕ} (hN : 0 < N) {a₁ b₂ : ℝ} 
 
 /-- Local Euclidean radius around $\alpha$ ensuring the second-order Taylor remainder is dominated
 by the quadratic Gram curvature $\kappa_G$. -/
+@[nolint defsWithUnderscore]
 noncomputable def localExponentRadius (K : ℕ) (a κ_G : ℝ) : ℝ :=
   min (1 / (-Real.log a)) (κ_G / (8 * (-Real.log a) ^ 3 * Real.sqrt (K : ℝ)))
 
@@ -681,6 +876,7 @@ theorem localExponentRadius_pos {K : ℕ} [NeZero K] {a κ_G : ℝ}
 
 /-- Noise amplitude threshold ensuring noise-remainder cross terms stay dominated by
 $\kappa_G$. -/
+@[nolint defsWithUnderscore]
 noncomputable def localNoiseThreshold (a κ_G cMin : ℝ) : ℝ :=
   κ_G * cMin / (8 * (Real.log a) ^ 2)
 
@@ -838,6 +1034,52 @@ theorem stability_and_separation_two_exponent
       (by simp only [C, κ_G]; field_simp [hC_pos.ne'])
   exact ((empiricalExponentScore_hoeffding_bound hN ha₁ hb₂.le hxBox hα_nonneg hσ0 hδ hIndep
     hMeas hMean hBound).trans_eq (measureReal_congr hE_eq).symm).trans (measureReal_mono hE_sub)
+
+/-- General-$K$ high-probability nonlinear M-estimation stability theorem at fixed true
+coefficients $c^*$ under any uniform log-power Gram curvature lower bound $\kappa_G > 0$: with
+probability at least $1 - \delta$, every local empirical-loss minimizer $\hat{\mu}$ in the
+local basin `localExponentRadius K a₁ κ_G` satisfies
+$\min_{\pi} \max_k |\hat{\mu}_k - \alpha_{\pi(k)}| \le \|\hat{\mu} - \alpha\|_2 \le
+2 C_{\mathrm{score}} \sigma / (c_{\min} \kappa_G \sqrt{N})$. -/
+theorem stability_and_separation_of_curv {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {N K : ℕ} [NeZero K] (hN : 0 < N)
+    {a₁ b₂ : ℝ} (ha₁ : 0 < a₁) (hb₂ : b₂ < 1) {x : Fin N → ℝ} (hx : ∀ i, x i ∈ Set.Icc a₁ b₂)
+    {α cStar : Fin K → ℝ} (hα : ∀ k, 0 ≤ α k) (hc : ∀ k, cStar k ≠ 0)
+    {κ_G : ℝ} (hκ : 0 < κ_G)
+    (hcurv : ∀ v : Fin K → ℝ,
+      κ_G * (∑ k : Fin K, v k ^ 2) ≤
+        ∑ j : Fin K, ∑ k : Fin K, v j * logPowerGramMatrix x α j k * v k)
+    {σ δ : ℝ} (hσ0 : 0 ≤ σ) (hσ : σ ≤ localNoiseThreshold a₁ κ_G (minAbsCoeff cStar))
+    (hδ : δ ∈ Set.Ioo 0 1) {ε : Fin N → Ω → ℝ}
+    (hIndep : ProbabilityTheory.iIndepFun ε P) (hMeas : ∀ i, AEMeasurable (ε i) P)
+    (hMean : ∀ i, ∫ ω, ε i ω ∂P = 0) (hBound : ∀ i, ∀ᵐ ω ∂P, |ε i ω| ≤ σ) :
+    1 - δ ≤ P.real {ω | ∀ μHat : Fin K → ℝ,
+      ‖WithLp.toLp 2 (μHat - α)‖ ≤ localExponentRadius K a₁ κ_G →
+      msnEmpiricalLoss x (fun i ↦ msnAnsatz α cStar (x i) + ε i ω) μHat cStar ≤
+        msnEmpiricalLoss x (fun i ↦ msnAnsatz α cStar (x i) + ε i ω) α cStar →
+      permMaxExponentError μHat α ≤
+        2 * hoeffdingScoreConst K a₁ δ * σ /
+          (minAbsCoeff cStar * κ_G * Real.sqrt (N : ℝ))} := by
+  have hcMin_pos : 0 < minAbsCoeff cStar := (minAbsCoeff_pos_iff cStar).mpr hc
+  set E_conc : Set Ω := {ω | ‖empiricalExponentScore x (fun i ↦ ε i ω) α‖ ≤
+    hoeffdingScoreConst K a₁ δ * σ / Real.sqrt (N : ℝ)}
+  set E_noise : Set Ω := {ω | ∀ i : Fin N, |ε i ω| ≤ σ}
+  have hE_eq : (E_conc ∩ E_noise) =ᵐ[P] E_conc := by
+    filter_upwards [ae_all_iff.mpr hBound] with ω hω; simp [E_noise, hω]
+  have hE_sub : E_conc ∩ E_noise ⊆ {ω | ∀ μHat : Fin K → ℝ,
+      ‖WithLp.toLp 2 (μHat - α)‖ ≤ localExponentRadius K a₁ κ_G →
+      msnEmpiricalLoss x (fun i ↦ msnAnsatz α cStar (x i) + ε i ω) μHat cStar ≤
+        msnEmpiricalLoss x (fun i ↦ msnAnsatz α cStar (x i) + ε i ω) α cStar →
+      permMaxExponentError μHat α ≤
+        2 * hoeffdingScoreConst K a₁ δ * σ /
+          (minAbsCoeff cStar * κ_G * Real.sqrt (N : ℝ))} := by
+    rintro ω ⟨hω_conc, hω_noise⟩ μHat hball hmin
+    have hstab := nonlinear_empirical_stability_of_curv hN ha₁ hb₂ hx hα hc hκ hcurv hσ0 hσ
+      hω_noise hball hmin
+    exact ((hstab.1.trans hstab.2).trans (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
+      hω_conc zero_le_two) (mul_nonneg hcMin_pos.le hκ.le))).trans_eq (by ring)
+  exact ((empiricalExponentScore_hoeffding_bound hN ha₁ hb₂.le hx hα hσ0 hδ hIndep hMeas hMean
+    hBound).trans_eq (measureReal_congr hE_eq).symm).trans (measureReal_mono hE_sub)
 
 end NonlinearStability
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,12 +38,12 @@ both Lemma 14 (`lemma_tx_cx_of_approx_normN`) and Lemma 17 to the same polynomia
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`, Section 2.2,
-  Lemma 17 (`\label{z-x}`, `\eqref{ons}`, `article.tex`, lines 1777--1914).
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`, Section 2.3,
+  Lemma 17 (Equation (26), `arxiv.tex`, lines 1887--2024).
 
 ## Formalization Notes
 
-- In `article.tex` (lines 1906--1913), the second bound of the inductive step attempts to
+- In `arxiv.tex` (lines 2013--2023), the second bound of the inductive step attempts to
   bound $\|p_c(z^{l+1}) - \mathrm{Tanh}(z^{l+1})\|_n$ via
   $\|p_c(z^{l+1}) - \mathbb{E} p_c(\widecheck{X}^{l+1})\|_n + \cdots$, claiming
   $\limsup_n \mathbb{E}\|p_c(z^{l+1}) - \mathbb{E} p_c(\widecheck{X}^{l+1})\|_n^2
@@ -745,7 +745,7 @@ theorem lemma_z_x_of_approx
     refine le_of_forall_pos_le_add fun ε hε ↦ Filter.limsup_le_of_le hcob ?_
     exact (hev ε hε).mono fun _ h ↦ h.2
 
-/-- **Lemma 17** (`\label{z-x}`, `article.tex`, lines 1777--1797): for every $C_W > 0$,
+/-- **Lemma 17** (`arxiv.tex`, lines 1887--1907): for every $C_W > 0$,
 $k \in \mathbb{N}$, and $\varepsilon > 0$, there exist $c > 0$ and a polynomial $f_\varepsilon$
 satisfying $f_\varepsilon(0) = \mathrm{Tanh}(0)$,
 $\sup_{\alpha \in [0, \sqrt{2}]} \mathbb{E}[(f_\varepsilon(\alpha\xi) -

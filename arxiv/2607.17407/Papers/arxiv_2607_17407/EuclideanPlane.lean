@@ -20,7 +20,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Euclidean
 
 This module sets up the coordinate frame, coframe, partial derivatives, covariant calculus,
 mechanical Hamiltonian, and canonical symmetric `(k, 0)`-tensor basis representations on `E^2` for
-Section 5 (`\label{sec4}`, lines 949–965) of `ReebCosy.tex` (`arXiv:2607.17407v2`). Degree 1–3
+Section 5 (lines 949–965) of `ReebCosy.tex` (`arXiv:2607.17407v2`). Degree 1–3
 fouling characterizations live in `Papers/arxiv_2607_17407/EuclideanPlaneSystems.lean`, and
 Examples 5.1–5.4 live in `Papers/arxiv_2607_17407/EuclideanPlaneExamples.lean`.
 -/

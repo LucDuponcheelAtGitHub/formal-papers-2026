@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wai-Keong Mok, Tobias Haug, Wen Wei Ho,
    John Preskill, "Nature is stingy: Universality of Scrooge ensembles in quantum many-body
-   systems", arXiv:2601.00266 (v1), https://arxiv.org/abs/2601.00266, DOI:
+   systems", arXiv:2601.00266 (v3), https://arxiv.org/abs/2601.00266, DOI:
    https://doi.org/10.1103/tb52-jxmx. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,20 +11,20 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.InformationTheory.UnitaryDesign.HaarSphereMoment
 public import Papers.arxiv_2601_00266.CondOffDiagBlocks
 public import Papers.arxiv_2601_00266.Defs
-public import Papers.arxiv_2601_00266.ScroogeMomentProperties
 public import Papers.arxiv_2601_00266.UnnormScroogeMean
 public import Papers.arxiv_2601_00266.UnnormScroogeOutcomes
 
 import Mathlib.Analysis.InnerProductSpace.Trace
+import PaperLib.InformationTheory.UnitaryDesign.HaarSphereMoment
+import Papers.arxiv_2601_00266.ScroogeMomentProperties
 import TauCeti.Analysis.Matrix.L2OpNorm
 
 /-!
 # Cross-Replica Variance of the Unnormalized Projected Moment
 
-Formalization of `arXiv:2601.00266v1` (`main_v7.tex`, App. D lines 1630–1675): the Hilbert–Schmidt
+Formalization of `arXiv:2601.00266v3` (`main_v8.tex`, App. D lines 1670–1718): the Hilbert–Schmidt
 variance bound for the unnormalized proxy projected `k`-th moment `unnormalizedProjectedMoment`
 relative to `unnormScroogeProxyMean` under `unnormScroogeGen σ`, decomposing the second moment over
 `(2k)`-replica permutations into block-diagonal pairs canceling the squared mean and cross-replica
@@ -32,13 +32,13 @@ permutations controlled by off-diagonal conditional blocks `condOffDiagBlock`.
 
 ## Main declarations
 * `integral_hsNorm_unnormalizedProjectedMoment_sub_proxyMean_sq_le`: sharp Hilbert–Schmidt
-  variance bound in terms of `∑_{z,z'} ‖σ_{A|z z'}‖₁²` (`App. D Eq. (1668)`).
+  variance bound in terms of `∑_{z,z'} ‖σ_{A|z z'}‖₁²` (`App. D Eq. (1712)`).
 * `integral_hsNorm_unnormalizedProjectedMoment_sub_proxyMean_sq_le_hsNorm`: simplified variance
-  bound `≤ ((2k)! - (k!)²) D_A ‖σ‖₂²` (`App. D Eq. (1675)`).
+  bound `≤ ((2k)! - (k!)²) D_A ‖σ‖₂²` (`App. D Eqs. (1712)–(1718)`).
 
 ## Source correspondence
-`main_v7.tex` (`arXiv:2601.00266v1`): App. D, lines 1630–1675
-(`Eqs. (1668), (1675)`).
+`main_v8.tex` (`arXiv:2601.00266v3`): App. D, lines 1670–1718
+(`Eqs. (1672), (1712)`).
 
 ## Formalization Notes
 * Restores the factor `D_B` inside the full theorem downstream via the sharp sum over `z, z' : dB`.
@@ -93,8 +93,7 @@ private lemma sum_swap_Q_perm {α β γ : Type*} [Fintype α] [Fintype β] [Fint
 
 omit [Fintype dB] [DecidableEq dB] in
 private lemma crossReplica_trace_term_le [Finite dB] {σ : Matrix (dA × dB) (dA × dB) ℂ}
-    (hσ : σ.PosSemidef) {z z' : dB} (hz : 0 < (σ.partialTraceLeft z z).re)
-    (hz' : 0 < (σ.partialTraceLeft z' z').re) {k : ℕ} (hk : 1 ≤ k)
+    (hσ : σ.PosSemidef) {z z' : dB} {k : ℕ} (hk : 1 ≤ k)
     {π : Equiv.Perm (Fin k ⊕ Fin k)} (hπ : π ∉ Finset.univ.map (sumCongrEmb k)) :
     ((σ.partialTraceLeft z z).re ^ (1 - (k : ℤ)) *
       (σ.partialTraceLeft z' z').re ^ (1 - (k : ℤ))) *
@@ -183,6 +182,8 @@ private lemma crossReplica_trace_term_le [Finite dB] {σ : Matrix (dA × dB) (dA
     | inr r => exact (hg₂ r).symm
   let qz := (σ.partialTraceLeft z z).re; let qz' := (σ.partialTraceLeft z' z').re
   let tzz' := traceNorm (condOffDiagBlock σ z z')
+  have hqz_nn : 0 ≤ qz := (partialTraceLeft_diag_nonneg hσ z).1
+  have hqz'_nn : 0 ≤ qz' := (partialTraceLeft_diag_nonneg hσ z').1
   have htn_zz : traceNorm (condOffDiagBlock σ z z) = qz := by
     rw [condOffDiagBlock_self, traceNorm_of_posSemidef (posSemidef_condMixedBlock hσ z),
       trace_condMixedBlock]
@@ -214,6 +215,31 @@ private lemma crossReplica_trace_term_le [Finite dB] {σ : Matrix (dA × dB) (dA
           · simp only [Bool.cond_true]; rfl
       simpa only [zV, prod_bool_filter, S_LR, S_RR, hc_eq, hd_eq] using hcongr
     rw [hl, hr]; ring
+  have hzero_case (ht0 : tzz' = 0) :
+      (qz ^ (1 - (k : ℤ)) * qz' ^ (1 - (k : ℤ))) *
+        ‖∑ K : α → dA, ∏ u : α,
+          condOffDiagBlock σ (zV (π u)) (zV u) (K ((τ * π) u)) (K u)‖ ≤
+        tzz' ^ 2 := by
+    have hnorm0 : ‖∑ K : α → dA, ∏ u : α,
+        condOffDiagBlock σ (zV (π u)) (zV u) (K ((τ * π) u)) (K u)‖ ≤ 0 := by
+      refine hperm.trans_eq ?_
+      rw [hprod_eq, ht0, zero_pow (by omega), mul_zero]
+    have hle0 : (qz ^ (1 - (k : ℤ)) * qz' ^ (1 - (k : ℤ))) *
+        ‖∑ K : α → dA, ∏ u : α,
+          condOffDiagBlock σ (zV (π u)) (zV u) (K ((τ * π) u)) (K u)‖ ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos
+        (mul_nonneg (zpow_nonneg hqz_nn _) (zpow_nonneg hqz'_nn _)) hnorm0
+    exact hle0.trans (sq_nonneg _)
+  rcases hqz_nn.eq_or_lt with hq0 | hz
+  · refine hzero_case (sq_eq_zero_iff.mp (le_antisymm
+      ((traceNorm_condOffDiagBlock_sq_le hσ z z').trans_eq
+        (by dsimp only [qz] at hq0; rw [← hq0, zero_mul]))
+      (sq_nonneg _)))
+  rcases hqz'_nn.eq_or_lt with hq'0 | hz'
+  · refine hzero_case (sq_eq_zero_iff.mp (le_antisymm
+      ((traceNorm_condOffDiagBlock_sq_le hσ z z').trans_eq
+        (by dsimp only [qz'] at hq'0; rw [← hq'0, mul_zero]))
+      (sq_nonneg _)))
   obtain ⟨m, hm⟩ : ∃ m : ℕ, b = m + 1 := ⟨b - 1, by omega⟩
   have ham : a + m = k - 1 := by omega
   have hprod_le : qz ^ a * qz' ^ a * tzz' ^ (2 * b) ≤
@@ -446,10 +472,10 @@ private lemma integral_pair_condBlockProjector_unnormScrooge
   ring
 
 /-- Exact Hilbert–Schmidt variance bound for `unnormalizedProjectedMoment` under
-`unnormScroogeGen σ` (`arXiv:2601.00266v1`, App. D Eq. (1668)). -/
+`unnormScroogeGen σ` (`arXiv:2601.00266v3`, App. D Eq. (1712)). -/
 theorem integral_hsNorm_unnormalizedProjectedMoment_sub_proxyMean_sq_le
     [Nonempty dA] [Nonempty dB] {σ : Matrix (dA × dB) (dA × dB) ℂ} (hσ : σ.PosSemidef)
-    (hq : ∀ z : dB, 0 < (σ.partialTraceLeft z z).re) (k : ℕ) :
+    (k : ℕ) :
     ∫ φ : sphere (0 : EuclideanSpace ℂ (dA × dB)) 1,
         hsNorm (unnormalizedProjectedMoment (fun z ↦ (σ.partialTraceLeft z z).re)
           (unnormScroogeGen σ φ.val.ofLp) k - unnormScroogeProxyMean σ k) ^ 2
@@ -704,8 +730,9 @@ theorem integral_hsNorm_unnormalizedProjectedMoment_sub_proxyMean_sq_le
           ≤ ∑ _π ∈ S_cross, traceNorm (condOffDiagBlock σ z z') ^ 2 :=
             Finset.sum_le_sum fun π hπ ↦
               (mul_le_mul_of_nonneg_left (Complex.re_le_norm _)
-                (mul_nonneg (zpow_nonneg (hq z).le _) (zpow_nonneg (hq z').le _))).trans
-              (crossReplica_trace_term_le hσ (hq z) (hq z') hk (Finset.mem_sdiff.mp hπ).2)
+                (mul_nonneg (zpow_nonneg (partialTraceLeft_diag_nonneg hσ z).1 _)
+                  (zpow_nonneg (partialTraceLeft_diag_nonneg hσ z').1 _))).trans
+              (crossReplica_trace_term_le hσ hk (Finset.mem_sdiff.mp hπ).2)
         _ = _ := by rw [Finset.sum_const, hcross_card, nsmul_eq_mul]
     rw [hvar, hYY_eq]
     calc (((D : ℝ) ^ (2 * k) * (k.factorial : ℝ) ^ 2) /
@@ -728,16 +755,16 @@ theorem integral_hsNorm_unnormalizedProjectedMoment_sub_proxyMean_sq_le
       _ = _ := by simp_rw [← Finset.mul_sum]; ring
 
 /-- Simplified Hilbert–Schmidt variance bound `≤ ((2k)! - (k!)²) D_A ‖σ‖₂²`
-(`arXiv:2601.00266v1`, App. D Eqs. (1668)–(1675)). -/
+(`arXiv:2601.00266v3`, App. D Eqs. (1712)–(1718)). -/
 theorem integral_hsNorm_unnormalizedProjectedMoment_sub_proxyMean_sq_le_hsNorm
     [Nonempty dA] [Nonempty dB] {σ : Matrix (dA × dB) (dA × dB) ℂ} (hσ : σ.PosSemidef)
-    (hq : ∀ z : dB, 0 < (σ.partialTraceLeft z z).re) (k : ℕ) :
+    (k : ℕ) :
     ∫ φ : sphere (0 : EuclideanSpace ℂ (dA × dB)) 1,
         hsNorm (unnormalizedProjectedMoment (fun z ↦ (σ.partialTraceLeft z z).re)
           (unnormScroogeGen σ φ.val.ofLp) k - unnormScroogeProxyMean σ k) ^ 2
         ∂uniformSphereMeasure (EuclideanSpace ℂ (dA × dB)) ≤
       (((2 * k).factorial - k.factorial ^ 2 : ℕ) : ℝ) * (Fintype.card dA : ℝ) * hsNorm σ ^ 2 := by
-  have h1 := integral_hsNorm_unnormalizedProjectedMoment_sub_proxyMean_sq_le hσ hq k
+  have h1 := integral_hsNorm_unnormalizedProjectedMoment_sub_proxyMean_sq_le hσ k
   have hfrac : ((Fintype.card (dA × dB) : ℝ) ^ (2 * k)) /
       ((2 * k).factorial * Matrix.symSubspaceDim (Fintype.card (dA × dB)) (2 * k) : ℝ) ≤ 1 := by
     rw [div_le_one (mul_pos (Nat.cast_pos.mpr (Nat.factorial_pos _))

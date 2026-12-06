@@ -16,20 +16,21 @@ All definitions, finite-blocklength error-probability bounds, general informatio
 
 ## Module Structure
 
-- [`Papers/arxiv_2604_17964.lean`](Papers/arxiv_2604_17964/): Root export module importing all 17 leaf modules below.
-- [`Defs.lean`](Papers/arxiv_2604_17964/Defs.lean): Codebooks, code rates, stochastic likelihood decoders, matched and product metrics, channel/metric/input sequences, decoder error probabilities, and `EReal`-valued matched and mismatched information densities.
-- [`ProbabilityLimits.lean`](Papers/arxiv_2604_17964/ProbabilityLimits.lean): `PMF` tail probabilities, Markov bound, information-spectrum limits (`pliminf`, literal `plimsup`, Han's `plimsupHan`, `epsPliminf`), spectral matched/mismatched rates, operational capacities, strong converse predicate, and `PMF`-sequence uniform integrability.
-- [`ProbabilityBounds.lean`](Papers/arxiv_2604_17964/ProbabilityBounds.lean): Spectral inequality Lemma 1 (Appendix A), tilted mismatched densities, RCU bound (Eq. (25)), Feinstein achievability (Eq. (27), Theorem 1), Verdú–Han mismatched converse (Theorem 2), and deterministic matched bounds (Section 3, Observation 1).
+All 17 leaf modules below live under `Papers/arxiv_2604_17964/` (`globs = ["Papers.arxiv_2604_17964.+"]`):
+
+- [`Defs.lean`](Papers/arxiv_2604_17964/Defs.lean): Message-indexed codebooks (`StochasticCode`, `codebookPMF_apply_of_injective`), code rates, stochastic likelihood decoders, matched and product metrics, channel/metric/input sequences, decoder error probabilities, and `EReal`-valued matched and mismatched information densities.
+- [`ProbabilityLimits.lean`](Papers/arxiv_2604_17964/ProbabilityLimits.lean): `PMF` tail probabilities, Markov bound, information-spectrum limits (`pliminf`, literal `plimsup`, Han's `plimsupHan`, `epsPliminf`), spectral matched/mismatched rates, operational capacities (`isStochAchievableRate_iff_injective`), strong converse predicate, and `PMF`-sequence uniform integrability.
+- [`ProbabilityBounds.lean`](Papers/arxiv_2604_17964/ProbabilityBounds.lean): Spectral inequality Lemma 1 (Appendix A), tilted mismatched densities, RCU bound (Eq. (25)), ensemble-averaged error (`ensembleStochErrorProb`), Feinstein achievability (Eq. (27), Theorem 1, `exists_code_pe_achiev_ensemble`), Verdú–Han mismatched converse (Theorem 2), and deterministic matched bounds (Section 3, Observation 1).
 - [`UniformIntegrability.lean`](Papers/arxiv_2604_17964/UniformIntegrability.lean): Second-moment uniform integrability criterion, bridge to `MeasureTheory.UniformIntegrable` on `Measure.infinitePi`, scaling invariance, and Lemma 2 (Appendix B) via a normalized output-marginal bound.
 - [`CapacityAndExpectation.lean`](Papers/arxiv_2604_17964/CapacityAndExpectation.lean): Theorem 3 (general mismatch capacity formula, Eqs. (38)–(39)), Section 3 Observations 1–5 (matched capacity equality, `s = 1` tilting invariance, strong converse via `plimsupHan`, `ε`-mismatch capacity, generalized decoding `f(q)`), Proposition 1, and the repaired Corollary 1 (Eq. (68)).
-- [`SpecialCases.lean`](Papers/arxiv_2604_17964/SpecialCases.lean): Section 4.A (pairwise tie probability and comparison with maximum-metric capacity, including monotone compositions `f(q)`) and Section 4.B (power-tilted metrics `q^α` and monotonicity for `1 ≤ α`).
+- [`SpecialCases.lean`](Papers/arxiv_2604_17964/SpecialCases.lean): Section 4.A (pairwise tie probability and comparison with maximum-metric capacity, including monotone compositions `f(q)`) and Section 4.B (power-tilted metrics `q^α`, `α = 0`, monotonicity for `1 ≤ α`, and the `(n, ∞)` monotone limit `tendsto_mismatchCapacity_rpowMetric_atTop`).
 - [`DMCRates.lean`](Papers/arxiv_2604_17964/DMCRates.lean): Multi-letter DMC GMI, LM, and expected mismatched rates (Eqs. (87)–(88)), Fekete superadditivity and convergence of `supExpectedMismatchRate`, KL-divergence rewriting, BSC `(p, p')` calculation, and matched/erasures-only formulas.
-- [`DMCProductCodes.lean`](Papers/arxiv_2604_17964/DMCProductCodes.lean): Block-padding equivalences, Hoeffding/Chebyshev concentration for product PMFs, and product-space i.i.d. achievability (`gmiRate_le_mismatchCapacity`, `gmiCapacity_le_mismatchCapacity`, `isStochAchievableRate_of_iid_o_n`).
+- [`DMCProductCodes.lean`](Papers/arxiv_2604_17964/DMCProductCodes.lean): Block-padding equivalences, Hoeffding/Chebyshev concentration for product PMFs, and product-space i.i.d. achievability (`gmiRate_le_mismatchCapacity`, `gmiCapacity_le_mismatchCapacity`, `IsBlockIIDAchievableRate`, `isStochAchievableRate_of_iid_o_n`).
 - [`DMCCCAchievability.lean`](Papers/arxiv_2604_17964/DMCCCAchievability.lean): Empirical types, uniform type-class PMFs via Sanov bounds, Hoeffding concentration on constant-composition codebooks, and fixed-`k` LM achievability (`lmRate_le_mismatchCapacity`, `lmCapacity_le_mismatchCapacity`).
 - [`DMCTypeQuantization.lean`](Papers/arxiv_2604_17964/DMCTypeQuantization.lean): Round-down empirical type quantization with pointwise dominance, metric envelopes, and `L¹`-style integrand truncation estimates.
 - [`DMCQuantizationLoss.lean`](Papers/arxiv_2604_17964/DMCQuantizationLoss.lean): Quantitative continuity of `lmRate` under dominated empirical-type quantization and subexponential type-count bounds.
-- [`DMCCCScaling.lean`](Papers/arxiv_2604_17964/DMCCCScaling.lean): Constant-composition achievability under diverging blocklengths `k_n = o(log n)` (`isStochAchievableRate_of_cc_o_log_n`).
-- [`DMCCapacity.lean`](Papers/arxiv_2604_17964/DMCCapacity.lean): Main DMC characterization Theorem 4 (Eq. (91)) and Section 4.C Observations 1–6.
+- [`DMCCCScaling.lean`](Papers/arxiv_2604_17964/DMCCCScaling.lean): Constant-composition achievability (`HasBlockComposition`, `IsBlockCCAchievableRate`) under diverging blocklengths `k_n = o(log n)` (`isStochAchievableRate_of_cc_o_log_n`).
+- [`DMCCapacity.lean`](Papers/arxiv_2604_17964/DMCCapacity.lean): Main DMC characterization Theorem 4 (Eqs. (90)–(92)) and Section 4.C Observations 1–6.
 - [`ErrataSpectrum.lean`](Papers/arxiv_2604_17964/ErrataSpectrum.lean): Counterexamples under standard Lean axioms for literal `\liminf` in Definition 4 (Eq. (7)) (`plimsup_lit_strong_converse_false`) and unrestricted achievability in Theorem 3 at `q ≡ 0` (`thCM_achievability_zero_metric_false`).
 - [`ErrataExpectationNoUI.lean`](Papers/arxiv_2604_17964/ErrataExpectationNoUI.lean): Counterexample under standard Lean axioms showing Proposition 1 / Corollary 1 fail without uniform integrability even for `0 < q ≤ 1` (`corExp_without_ui_false`).
 - [`ErrataExpectationMonotonicity.lean`](Papers/arxiv_2604_17964/ErrataExpectationMonotonicity.lean): Counterexample under standard Lean axioms showing the blockwise supremum in the proof of Corollary 1 (`TIT_vsub.tex`, line 555) is neither monotone nor convergent in general, even when uniform integrability holds for every input sequence (`corExp_sup_seq_not_monotone_and_not_convergent`).
@@ -41,7 +42,7 @@ Section 5 (Conclusion) of `TIT_vsub.tex` is a prose summary of the results prove
 
 | Source item / section (`TIT_vsub.tex` lines) | Lean declaration(s) | Notes |
 | :--- | :--- | :--- |
-| Definition 1 (188–190) | `StochasticCode`, `codeRate`, `codebookPMF` | `Defs.lean`; explicit `0 < M` guard |
+| Definition 1 (188–190) | `StochasticCode`, `codeRate`, `codebookPMF`, `codebookPMF_apply_of_injective`, `isStochAchievableRate_iff_injective` | `Defs.lean`, `ProbabilityLimits.lean`; explicit `0 < M` guard |
 | Definition 2, Eq. (2) (193–199) | `StochasticMetric`, `stochDecoderDenom`, `stochDecoderProb` | `Defs.lean`; `0 / 0 = 0` erasure convention |
 | Definition 3 (202–221) | `InputDistSeq`, `ChannelSeq`, `MetricSeq`, `matchedMetric`, `prodMetric` | `Defs.lean` |
 | Definition 4, Eqs. (6)–(7) (222–237) | `pliminf`, `plimsup`, `plimsupHan` | `ProbabilityLimits.lean`; literal `\liminf` vs. Han's `\limsup` |
@@ -49,7 +50,7 @@ Section 5 (Conclusion) of `TIT_vsub.tex` is a prose summary of the results prove
 | Eqs. (11)–(14) (248–273) | `matchedInfoDensity`, `mismatchedInfoDensity`, `spectralInfInfoRate`, `spectralSupInfoRate`, `spectralInfMismatchRate`, `spectralSupMismatchRate`, `spectralSupMismatchRateHan` | `Defs.lean`, `ProbabilityLimits.lean` |
 | Lemma 1, Appendix A (276–285, 724–748) | `spectralInfMismatchRate_le_spectralInfInfoRate`, `spectralSupMismatchRate_le_spectralSupInfoRate`, `spectralSupMismatchRateHan_le_spectralSupInfoRateHan` | `ProbabilityBounds.lean` |
 | Eqs. (21)–(23) (320–327) | `stochCorrectProb`, `stochErrorProb`, `detErrorProb`, `detErrorProb_eq_avgBlockError` | `Defs.lean` |
-| Theorem 1, Eqs. (25), (27) (330–351) | `exists_code_rcu_s`, `exists_code_feinstein_s`, `exists_code_feinstein_s_seq`, `exists_code_pe_achiev` | `ProbabilityBounds.lean`; `q ≠ 0` on joint support in Eq. (25) |
+| Theorem 1, Eqs. (25), (27) (330–351) | `ensembleStochErrorProb`, `exists_code_rcu_s`, `exists_code_feinstein_s`, `exists_code_feinstein_s_seq`, `exists_code_pe_achiev`, `exists_code_pe_achiev_ensemble` | `ProbabilityBounds.lean`; `q ≠ 0` on joint support in Eq. (25) |
 | Theorem 2 (354–394) | `pe_converse_oneShot`, `pe_converse`, `pe_converse_of_eq` | `ProbabilityBounds.lean`; holds for all `ξ : ℝ` |
 | Theorem 3, Eqs. (38)–(39) (397–459) | `mismatchCapacity_eq_iSup_spectralInf`, `thCM_achievability_iff`, `thCM_converse`, `mismatchCapacity_converse_of_gt` | `CapacityAndExpectation.lean`; see [Formalization Notes](#formalization-notes) for `q ≡ 0` |
 | Sec. 3 Obs. 1 (463–474) | `exists_det_code_feinstein`, `det_pe_converse`, `channelCapacity_eq_iSup_spectralInfInfo`, `mismatchCapacity_matched`, `mismatchCapacity_le_matched`, `mismatchCapacity_le_channelCapacity` | `ProbabilityBounds.lean`, `CapacityAndExpectation.lean` |
@@ -60,16 +61,16 @@ Section 5 (Conclusion) of `TIT_vsub.tex` is a prose summary of the results prove
 | Proposition 1 (509–542) | `ui_bddAbove_abs_mean`, `propExp`, `propExp_of_finite` | `CapacityAndExpectation.lean` |
 | Corollary 1, Eq. (68) (545–556) | `corExp_repaired_liminf`, `corExp_repaired_liminf_of_finite` | `CapacityAndExpectation.lean`; repaired with UI + `liminf` |
 | Sec. 4.A (Eqs. (69)–(75), 561–597) | `pairwiseTieProb`, `normMaxMetricDensity`, `maxMetricRate`, `maxMetricCapacity`, `pairwiseTieProb_le_div_of_monotone`, `mismatchedInfoDensity_comp_le_log_inv_pairwiseTieProb`, `spectralInfMismatchRate_comp_le_maxMetricRate`, `mismatchCapacity_le_maxMetricCapacity`, `mismatchCapacity_comp_le_maxMetricCapacity` | `SpecialCases.lean` |
-| Sec. 4.B (Eqs. (79), (82), 599–618) | `rpowMetric`, `normTiltedMismatchDensity_rpow`, `mismatchCapacity_rpowMetric_eq`, `iSup_tiltedSpectralInf_rpowMetric_eq`, `mismatchCapacity_rpow_le_of_le`, `mismatchCapacity_le_mismatchCapacity_rpow` | `SpecialCases.lean` |
+| Sec. 4.B (Eqs. (79), (82), 599–618) | `rpowMetric`, `normTiltedMismatchDensity_rpow`, `mismatchCapacity_rpowMetric_zero`, `mismatchCapacity_rpowMetric_eq`, `iSup_tiltedSpectralInf_rpowMetric_eq`, `mismatchCapacity_rpow_le_of_le`, `mismatchCapacity_le_mismatchCapacity_rpow`, `iSup_mismatchCapacity_rpowMetric_le_maxMetricCapacity`, `tendsto_mismatchCapacity_rpowMetric_atTop` | `SpecialCases.lean` |
 | Lemma 2, Appendix B (630–639, 751–794) | `isPMFSeqUniformIntegrable_of_secondMoment_bdd`, `uniformIntegrable_infinitePi_of_secondMoment_bdd`, `secondMoment_normMismatchDensity_le`, `lemma_UI_uniform`, `lemma_UI`, `lemma_UI_of_finite`, `lemma_UI_uniformIntegrable` | `UniformIntegrability.lean` |
 | Eqs. (87)–(88) (645–649) | `gmiRate`, `lmRate`, `gmiRateSup`, `lmRateSup`, `gmiCapacity`, `lmCapacity`, `expectedMismatchRate`, `supExpectedMismatchRate` | `DMCRates.lean` |
-| Theorem 4, Eq. (91) (650–669) | `mismatchCapacity_dmc_eq`, `toReal_mismatchCapacity_dmc_eq`, `tendsto_gmiCapacity_dmc`, `tendsto_lmCapacity_dmc`, `tendsto_supExpectedMismatchRate_dmc`, `thCM_DMCadd`, `gmiCapacity_le_mismatchCapacity`, `lmCapacity_le_mismatchCapacity` | `DMCProductCodes.lean`, `DMCCCAchievability.lean`, `DMCCapacity.lean` |
-| Sec. 4.C Obs. 1 (673–675) | `exists_blockPMF_tendsto_mismatchCapacity`, `exists_iid_o_n_achievable`, `exists_cc_o_log_n_achievable` | `DMCCapacity.lean` (scaling in `DMCProductCodes.lean` and `DMCCCScaling.lean`) |
-| Sec. 4.C Obs. 2 (677) | `tendsto_lmCapacity_sub_supExpectedMismatchRate_zero`, `tendsto_gmiCapacity_sub_supExpectedMismatchRate_zero` | `DMCCapacity.lean` |
-| Sec. 4.C Obs. 3 (679–683) | `gmiRate_bsc_uniform`, `mismatchCapacity_bsc_eq_channelCapacity`, `mismatchCapacity_bsc_half` | `DMCRates.lean`, `DMCCapacity.lean` |
-| Sec. 4.C Obs. 4 (685–690) | `lmRateSup_le_inv_mul_log_ncard_support`, `limsup_lmRateSup_nonpos_of_subexp_support`, `eventually_exp_support_of_achieving_pos_capacity` | `DMCRates.lean`, `DMCCapacity.lean` |
-| Sec. 4.C Obs. 5 (692–703) | `mismatchGap`, `zero_le_mismatchGap`, `mismatchCapacity_dmc_eq_lim_sub_klDiv`, `mismatchGap_le_inv_mul_klDiv_of_mem_optimalInputSet`, `mismatchGap_le_liminf_optimalInputSet` | `DMCRates.lean`, `DMCCapacity.lean`; repaired on `optimalInputSet` |
-| Sec. 4.C Obs. 6 (705–714) | `mismatchCapacity_matchedMetric_dmc`, `mismatchCapacity_erasureOnlyMetric_dmc` | `DMCCapacity.lean` |
+| Theorem 4, Eqs. (90)–(92) (650–669) | `mismatchCapacity_dmc_eq`, `toReal_mismatchCapacity_dmc_eq`, `tendsto_gmiCapacity_dmc`, `tendsto_lmCapacity_dmc`, `tendsto_supExpectedMismatchRate_dmc`, `thCM_DMCadd`, `gmiCapacity_le_mismatchCapacity`, `lmCapacity_le_mismatchCapacity` | `DMCProductCodes.lean`, `DMCCCAchievability.lean`, `DMCCapacity.lean` |
+| Sec. 4.C Obs. 1 (673) | `IsBlockIIDAchievableRate`, `HasBlockComposition`, `IsBlockCCAchievableRate`, `exists_blockPMF_tendsto_mismatchCapacity`, `exists_iid_o_n_achievable`, `exists_cc_o_log_n_achievable` | `DMCProductCodes.lean`, `DMCCCScaling.lean`, `DMCCapacity.lean` |
+| Sec. 4.C Obs. 2 (675) | `tendsto_lmCapacity_sub_supExpectedMismatchRate_zero`, `tendsto_gmiCapacity_sub_supExpectedMismatchRate_zero` | `DMCCapacity.lean` |
+| Sec. 4.C Obs. 3 (677) | `gmiRate_bsc_uniform`, `mismatchCapacity_bsc_eq_channelCapacity`, `mismatchCapacity_bsc_half` | `DMCRates.lean`, `DMCCapacity.lean` |
+| Sec. 4.C Obs. 4 (679–683) | `lmRateSup_le_inv_mul_log_ncard_support`, `limsup_lmRateSup_nonpos_of_subexp_support`, `eventually_exp_support_of_achieving_pos_capacity` | `DMCRates.lean`, `DMCCapacity.lean` |
+| Sec. 4.C Obs. 5 (685–702) | `mismatchGap`, `zero_le_mismatchGap`, `mismatchCapacity_dmc_eq_lim_sub_klDiv`, `mismatchGap_le_inv_mul_klDiv_of_mem_optimalInputSet`, `mismatchGap_le_liminf_optimalInputSet` | `DMCRates.lean`, `DMCCapacity.lean`; repaired on `optimalInputSet` |
+| Sec. 4.C Obs. 6 (704–714) | `mismatchCapacity_matchedMetric_dmc`, `mismatchCapacity_erasureOnlyMetric_dmc` | `DMCCapacity.lean` |
 
 ## Canonical Shared Foundations
 
@@ -92,9 +93,12 @@ Four compiled source statements require explicit qualifications or repairs; each
 
 In addition, the formalization incorporates the following routine domain guards and proof adaptations:
 - Code sizes carry `0 < M` so `M⁻¹` and `(1/n) log M` are well-defined (`Defs.lean`), and `stochDecoderProb` assigns `0` when `stochDecoderDenom = 0` (`0 / 0 = 0` erasure convention in `ℝ≥0∞`).
-- In Eq. (25) (`ProbabilityBounds.lean`), `exists_code_rcu_s` explicitly requires `q(x, y) ≠ 0` on the joint support `P(x) W(y | x) ≠ 0`, while the Feinstein bounds (`exists_code_feinstein_s`, `exists_code_pe_achiev`) hold unconditionally.
+- `StochasticCode` (`Defs.lean`) models a message-indexed codebook `Fin M → (Fin n → X)` without requiring distinct codewords (`Function.Injective encoder`), matching random-coding ensembles where codewords are drawn i.i.d.; `codebookPMF_apply_of_injective` shows that `codebookPMF` reduces literally to `(1/M) * 1{x ∈ C}` whenever `Function.Injective enc`, and `isStochAchievableRate_iff_injective` (`ProbabilityLimits.lean`) proves unconditionally that restricting to injective (distinct-codeword) codebooks leaves `IsStochAchievableRate` and `mismatchCapacity` unchanged.
+- In Eq. (25) (`ProbabilityBounds.lean`), `exists_code_rcu_s` explicitly requires `q(x, y) ≠ 0` on the joint support `P(x) W(y | x) ≠ 0`, while the Feinstein bounds (`exists_code_feinstein_s`, `exists_code_pe_achiev`, `exists_code_pe_achiev_ensemble`) hold unconditionally.
 - In Theorem 2 (`ProbabilityBounds.lean`), `pe_converse_oneShot` holds for all `ξ : ℝ` (the proof prose on line 368 mentions `\xi > 0` before setting `\xi = R_n - \gamma`).
 - In Appendix B (`TIT_vsub.tex`, line 788), the lower bound `\mathbb{E}[q^n(\bar{X}^n, y^n)] \ge q_\star^n / |\mathcal{X}|^n` need not hold for arbitrary input distributions `P_{X^n}`. `UniformIntegrability.lean` proves `lemma_UI` without that step by normalizing `q' = q / q_{\max}` and bounding `\mathbb{E}[q'^n(\bar{X}^n, y^n)] \ge q_\star^n P_{Y^n}(y^n)` on `W^n`-supported outputs, reducing the second-moment bound to `\sum_{y^n} P_{Y^n}(y^n) (\log P_{Y^n}(y^n))^2`.
+- In Section 4.B (`TIT_vsub.tex`, lines 599–618), the prose on line 601 announces three special cases while listing two (`0 < \alpha < \infty` and `1 \le \alpha < \infty`). `SpecialCases.lean` formalizes `α = 0` (`mismatchCapacity_rpowMetric_zero`), `0 < α < ∞` (`mismatchCapacity_rpowMetric_eq`), monotonicity on `[1, ∞)` (`mismatchCapacity_rpow_le_of_le`), and the `(n, ∞)` monotone limit as `α → ∞` (`iSup_mismatchCapacity_rpowMetric_le_maxMetricCapacity`, `tendsto_mismatchCapacity_rpowMetric_atTop`).
+- In Section 4.C Observation 1 (`TIT_vsub.tex`, line 673), `IsBlockIIDAchievableRate` (`DMCProductCodes.lean`) and `IsBlockCCAchievableRate` (`DMCCCScaling.lean`, using `HasBlockComposition`) explicitly encode the `k_n`-block i.i.d. (`padBlockPMF`) and quantized constant-composition (`ν n → Q n` in `L¹`, `uniformOnFinset (T n)`) ensemble distributions, ensemble-average error convergence, and codeword support membership in the theorem statements themselves (`isStochAchievableRate_of_iid_o_n`, `isStochAchievableRate_of_cc_o_log_n*`, `exists_iid_o_n_achievable`, `exists_cc_o_log_n_achievable`).
 - In Section 4.C Observation 3 (`DMCCapacity.lean`), `mismatchCapacity_bsc_eq_channelCapacity` specifies the strict open regime `0 < p' ≤ p < 1/2` so the tilted exponent `s = \log((1 - p)/p) / \log((1 - p')/p')` lies in `(0, 1]`, and `mismatchCapacity_bsc_half` handles the zero-capacity boundary `p = 1/2`.
 
 ### Source-Statement Discrepancies and Repairs (`arXiv:2604.17964v1`)
@@ -149,7 +153,12 @@ The notes below record discrepancies encountered while formalizing **Francesc Mo
 
 ```bash
 lake build
-lake exe runLinter --no-build
 lake exe module-system Papers.arxiv_2604_17964
-lake exe axioms --module Papers.arxiv_2604_17964
+lake exe axioms \
+  --module Papers.arxiv_2604_17964.DMCCapacity \
+  --module Papers.arxiv_2604_17964.SpecialCases \
+  --module Papers.arxiv_2604_17964.ErrataSpectrum \
+  --module Papers.arxiv_2604_17964.ErrataExpectationNoUI \
+  --module Papers.arxiv_2604_17964.ErrataExpectationMonotonicity \
+  --module Papers.arxiv_2604_17964.ErrataObs5Gap
 ```

@@ -16,6 +16,7 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Ring
 
 /-!
@@ -123,6 +124,22 @@ theorem batchModelWeight_nonneg (WG : WeightedGraph V) {k : ℕ} (assign : V →
   · exact Finset.sum_nonneg fun u _ ↦ WG.edgeWeight_nonneg _ u
   · exact Finset.sum_nonneg fun u _ ↦ WG.edgeWeight_nonneg _ u
   · exact le_refl 0
+
+/-- Node weights of the batch model graph `G_B` (Section 3.4, `main.tex:403-405`): each batch
+vertex `v ∈ B` carries weight `c(v)` and each auxiliary block anchor `a_i` carries the current
+weight `c(V_i)` of block `i`. -/
+def batchModelNodeWeight (WG : WeightedGraph V) {k : ℕ} (assign : V → Option (Fin k))
+    (B : Finset V) : BatchVertex B k → ℝ
+  | .inl v => WG.nodeWeight v.1
+  | .inr i => setNodeWeight WG (partialBlock assign i)
+
+/-- Every node weight in the batch model graph `G_B` is nonnegative. -/
+theorem batchModelNodeWeight_nonneg (WG : WeightedGraph V) {k : ℕ}
+    (assign : V → Option (Fin k)) (B : Finset V) (x : BatchVertex B k) :
+    0 ≤ batchModelNodeWeight WG assign B x := by
+  cases x with
+  | inl v => exact WG.nodeWeight_nonneg v.1
+  | inr i => exact setNodeWeight_nonneg WG _
 
 /-- An auxiliary edge `(v, a_i)` has strictly positive weight iff `v` has at least one neighbor
 assigned to block `i` (Section 3.4, `main.tex:404`). -/
@@ -512,6 +529,66 @@ theorem setNodeWeight_partialBlock_extendAssign (WG : WeightedGraph V) {k : ℕ}
   rw [mem_assignedSet, Option.isSome_iff_exists]
   exact ⟨i, mem_partialBlock.mp hu⟩
 
+omit [Fintype V] in
+/-- Remove assignments of vertices in `B` from `assign` before building `G_B` during restreaming
+refinement, ensuring `Disjoint (assignedSet (unassignBatch assign B)) B`. -/
+def unassignBatch {k : ℕ} (assign : V → Option (Fin k)) (B : Finset V) (v : V) :
+    Option (Fin k) :=
+  if v ∈ B then none else assign v
+
+/-- `unassignBatch assign B` has no assigned vertices inside `B`. -/
+theorem disjoint_assignedSet_unassignBatch {k : ℕ} (assign : V → Option (Fin k))
+    (B : Finset V) : Disjoint (assignedSet (unassignBatch assign B)) B := by
+  rw [Finset.disjoint_left]
+  intro v hv hvB
+  rw [mem_assignedSet] at hv
+  simp only [unassignBatch, hvB, ↓reduceIte, Option.isSome_none, Bool.false_eq_true] at hv
+
+omit [Fintype V] in
+/-- Extending `unassignBatch assign B` by `π` agrees everywhere with extending `assign` by `π`. -/
+@[simp]
+theorem extendAssign_unassignBatch {k : ℕ} (assign : V → Option (Fin k)) {B : Finset V}
+    (π : {v : V // v ∈ B} → Fin k) :
+    extendAssign (unassignBatch assign B) π = extendAssign assign π := by
+  ext v
+  by_cases hv : v ∈ B
+  · simp only [extendAssign_of_mem _ _ hv]
+  · simp only [extendAssign_of_notMem _ _ hv, unassignBatch, hv, ↓reduceIte]
+
+/-- Concrete cut-minimizing partitioner on a batch model graph `(B, w, c)`: selects a batch
+assignment `π : {v : V // v ∈ B} → Fin k` minimizing the anchored model-graph cut
+`(1 / 2) * ∑ i, cutWeight w (blockSet (pinAnchors π) i)`. -/
+noncomputable def batchModelCutMin {k : ℕ} (hk : 0 < k) (B : Finset V)
+    (w : BatchVertex B k → BatchVertex B k → ℝ) (_c : BatchVertex B k → ℝ) :
+    {v : V // v ∈ B} → Fin k :=
+  Classical.choose (Finset.exists_min_image
+    (Finset.univ : Finset ({v : V // v ∈ B} → Fin k))
+    (fun π ↦ (1 / 2 : ℝ) *
+      ∑ i : Fin k, Cslib.WeightedCut.cutWeight w (blockSet (pinAnchors π) i))
+    (Finset.univ_nonempty_iff.mpr ⟨fun _ ↦ ⟨0, hk⟩⟩))
+
+/-- `batchModelCutMin` applied to `batchModelWeight WG assign B` minimizes the global cut
+increment among all extensions of `assign` on a disjoint batch `B`. -/
+theorem batchModelCutMin_optimal (WG : WeightedGraph V) {k : ℕ} (hk : 0 < k)
+    (assign : V → Option (Fin k)) {B : Finset V} (hdisj : Disjoint (assignedSet assign) B)
+    (π' : {v : V // v ∈ B} → Fin k) :
+    partialEdgeCutWeight WG
+      (extendAssign assign
+        (batchModelCutMin hk B (batchModelWeight WG assign B)
+          (batchModelNodeWeight WG assign B))) ≤
+      partialEdgeCutWeight WG (extendAssign assign π') := by
+  refine (batch_optimal_partition_iff WG assign hdisj _).mp (fun π ↦ ?_) π'
+  exact (Classical.choose_spec (Finset.exists_min_image
+    (Finset.univ : Finset ({v : V // v ∈ B} → Fin k))
+    (fun π₀ ↦ (1 / 2 : ℝ) *
+      ∑ i : Fin k, Cslib.WeightedCut.cutWeight (batchModelWeight WG assign B)
+        (blockSet (pinAnchors π₀) i))
+    (Finset.univ_nonempty_iff.mpr ⟨fun _ ↦ ⟨0, hk⟩⟩))).2 π (Finset.mem_univ π)
+
 end BatchModel
+
+attribute [nolint defsWithUnderscore] BatchVertex batchBlock batchModelWeight
+  batchModelNodeWeight extendAssign pinAnchors modelEdgeCutWeight partialEdgeCutWeight
+  batchModelCutMin unassignBatch
 
 end Papers.arxiv_2602_21248

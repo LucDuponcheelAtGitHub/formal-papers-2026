@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: You-Gan Wang, Jinran Wu, Geoffrey J.
    McLachlan, "Learning from Uncertainty-dependent Missing Labels for Semi-supervised
-   Classification", arXiv:2608.23960, https://arxiv.org/abs/2608.23960. Original paper copyright
+   Classification", arXiv:2608.23960v1, https://arxiv.org/abs/2608.23960. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,13 +11,14 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Papers.arxiv_2608_23960.InformationDecomp
+
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
 /-!
 # Working-Model Misspecification, Godambe Partitions, and Louis Identity
 
-Section 3.2 of Wang, Wu, and McLachlan (`arXiv:2608.23960`) under
+Section 3.2 of Wang, Wu, and McLachlan (`arXiv:2608.23960v1`) under
 standard Lean axioms on `(Ω, mΩ, P₀)`: working estimating functions (`estScoreTheta`,
 `estScoreXi`, `estScoreJoint`), Fréchet-derivative Godambe sensitivity and variability matrices
 (`sensitivityMatrix`, `sensitivityBlockThetaPC`, `sensitivityBlockThetaMech`,
@@ -46,7 +47,7 @@ Section 3.2 in `AoS_2026-07_.tex`: `\psi_\theta`,
 `\widetilde{\mathcal I}_{CC}^{(\mathrm{miss}, r_0)}`, and `\widetilde{\mathcal I}_{\mathrm{mech}}`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open MeasureTheory ProbabilityTheory Filter
 open scoped MatrixOrder BigOperators Matrix Topology ENNReal
@@ -62,11 +63,11 @@ def estScoreTheta (S_c S_y : Ω → ι₁ → ℝ) (M : Ω → Bool) (q : Ω →
 /-- Definitional unfolding of `estScoreTheta`. -/
 lemma estScoreTheta_def (S_c S_y : Ω → ι₁ → ℝ) (M : Ω → Bool) (q : Ω → ℝ)
     (η_dot_θ : Ω → ι₁ → ℝ) (ω : Ω) (i : ι₁) :
-    estScoreTheta S_c S_y M q η_dot_θ ω i = obsScore S_c S_y M q η_dot_θ ω i := rfl
+    estScoreTheta S_c S_y M q η_dot_θ ω i = obsScore S_c S_y M q η_dot_θ ω i := by rfl
 /-- Pointwise evaluation of `estScoreTheta`. -/
 @[simp, grind =] lemma estScoreTheta_apply (S_c S_y : Ω → ι₁ → ℝ) (M : Ω → Bool) (q : Ω → ℝ)
     (η_dot_θ : Ω → ι₁ → ℝ) (ω : Ω) (i : ι₁) :
-    estScoreTheta S_c S_y M q η_dot_θ ω i = obsScore S_c S_y M q η_dot_θ ω i := rfl
+    estScoreTheta S_c S_y M q η_dot_θ ω i = obsScore S_c S_y M q η_dot_θ ω i := by rfl
 /-- Evaluation of `estScoreTheta` when `M ω = true`. -/
 lemma estScoreTheta_true (S_c S_y : Ω → ι₁ → ℝ) {M : Ω → Bool} (q : Ω → ℝ)
     (η_dot_θ : Ω → ι₁ → ℝ) {ω : Ω} (hM : M ω = true) (i : ι₁) :
@@ -79,10 +80,10 @@ lemma estScoreTheta_false (S_c S_y : Ω → ι₁ → ℝ) {M : Ω → Bool} (q 
 def estScoreXi (q : Ω → ℝ) (η_dot_ξ : Ω → ι₂ → ℝ) (ω : Ω) (j : ι₂) : ℝ := q ω * η_dot_ξ ω j
 /-- Definitional unfolding of `estScoreXi`. -/
 lemma estScoreXi_def (q : Ω → ℝ) (η_dot_ξ : Ω → ι₂ → ℝ) (ω : Ω) (j : ι₂) :
-    estScoreXi q η_dot_ξ ω j = q ω * η_dot_ξ ω j := rfl
+    estScoreXi q η_dot_ξ ω j = q ω * η_dot_ξ ω j := by rfl
 /-- Entrywise evaluation of `estScoreXi`. -/
 @[simp, grind =] lemma estScoreXi_apply (q : Ω → ℝ) (η_dot_ξ : Ω → ι₂ → ℝ) (ω : Ω) (j : ι₂) :
-    estScoreXi q η_dot_ξ ω j = q ω * η_dot_ξ ω j := rfl
+    estScoreXi q η_dot_ξ ω j = q ω * η_dot_ξ ω j := by rfl
 /-- Logistic-link specialization of `estScoreTheta`. -/
 theorem estScoreTheta_sigmoid (S_c S_y : Ω → ι₁ → ℝ) (M : Ω → Bool) (η : Ω → ℝ)
     (η_dot_θ : Ω → ι₁ → ℝ) : estScoreTheta S_c S_y M (fun ω ↦ mechResidual Real.sigmoid
@@ -100,13 +101,13 @@ def estScoreJoint (ψ_θ : Ω → ι₁ → ℝ) (ψ_ξ : Ω → ι₂ → ℝ) 
   Sum.elim (ψ_θ ω) (ψ_ξ ω)
 /-- Definitional unfolding of `estScoreJoint`. -/
 lemma estScoreJoint_def (ψ_θ : Ω → ι₁ → ℝ) (ψ_ξ : Ω → ι₂ → ℝ) (ω : Ω) :
-    estScoreJoint ψ_θ ψ_ξ ω = Sum.elim (ψ_θ ω) (ψ_ξ ω) := rfl
+    estScoreJoint ψ_θ ψ_ξ ω = Sum.elim (ψ_θ ω) (ψ_ξ ω) := by rfl
 /-- Evaluation of `estScoreJoint` on `Sum.inl i`. -/
 @[simp, grind =] lemma estScoreJoint_inl (ψ_θ : Ω → ι₁ → ℝ) (ψ_ξ : Ω → ι₂ → ℝ) (ω : Ω)
-    (i : ι₁) : estScoreJoint ψ_θ ψ_ξ ω (Sum.inl i) = ψ_θ ω i := rfl
+    (i : ι₁) : estScoreJoint ψ_θ ψ_ξ ω (Sum.inl i) = ψ_θ ω i := by rfl
 /-- Evaluation of `estScoreJoint` on `Sum.inr j`. -/
 @[simp, grind =] lemma estScoreJoint_inr (ψ_θ : Ω → ι₁ → ℝ) (ψ_ξ : Ω → ι₂ → ℝ) (ω : Ω)
-    (j : ι₂) : estScoreJoint ψ_θ ψ_ξ ω (Sum.inr j) = ψ_ξ ω j := rfl
+    (j : ι₂) : estScoreJoint ψ_θ ψ_ξ ω (Sum.inr j) = ψ_ξ ω j := by rfl
 
 /-- Partial Fréchet derivative of `s ↦ obsUnitLogLik p (missingProb h η) θ s y z m` wrt `ξ`. -/
 theorem hasFDerivAt_obsUnitLogLik_xi {Θ Ξ : Type*} [NormedAddCommGroup Ξ] [NormedSpace ℝ Ξ]
@@ -116,12 +117,14 @@ theorem hasFDerivAt_obsUnitLogLik_xi {Θ Ξ : Type*} [NormedAddCommGroup Ξ] [No
       (η θ ξ y)) (hh_pos : 0 < h (η θ ξ y)) (hh_lt_one : h (η θ ξ y) < 1) :
     HasFDerivAt (fun s ↦ obsUnitLogLik p (missingProb h η) θ s y z m)
       (mechResidual h h' (η θ ξ y) m • η_dot) ξ := by
-  have hr_diff : HasFDerivAt (fun s ↦ missingProb h η θ s y) (h' (η θ ξ y) • η_dot) ξ :=
-    hh_diff.comp_hasFDerivAt ξ hη_diff
+  have hr_diff : HasFDerivAt (fun s ↦ missingProb h η θ s y) (h' (η θ ξ y) • η_dot) ξ := by
+    simp_rw [missingProb_def]
+    exact hh_diff.comp_hasFDerivAt ξ hη_diff
   have hh_ne := hh_pos.ne'; have h1_ne := (sub_pos.2 hh_lt_one).ne'
   cases m
   · have hlog := ((hasFDerivAt_const (p θ y z) ξ).fun_mul
-      ((hasFDerivAt_const (1 : ℝ) ξ).fun_sub hr_diff)).log (mul_ne_zero (hp_pos z).ne' h1_ne)
+      ((hasFDerivAt_const (1 : ℝ) ξ).fun_sub hr_diff)).log
+        (by simp only [missingProb_def]; exact mul_ne_zero (hp_pos z).ne' h1_ne)
     rw [show (fun s ↦ obsUnitLogLik p (missingProb h η) θ s y z false) = fun s ↦ Real.log
       (p θ y z * (1 - missingProb h η θ s y)) from funext fun s ↦ obsUnitLogLik_false ..]
     refine hlog.congr_fderiv ?_; ext v; simp only [mechResidual_false hh_ne, missingProb_def,
@@ -129,7 +132,7 @@ theorem hasFDerivAt_obsUnitLogLik_xi {Θ Ξ : Type*} [NormedAddCommGroup Ξ] [No
     have hpz_ne := (hp_pos z).ne'; field_simp
   · have hm_pos := marginalDensity_pos_of_pos (lt_of_le_of_lt (Nat.zero_le _) z.isLt) hp_pos
     have hlog := ((hasFDerivAt_const (marginalDensity p θ y) ξ).fun_mul hr_diff).log
-      (mul_ne_zero hm_pos.ne' hh_ne)
+      (by simp only [missingProb_def]; exact mul_ne_zero hm_pos.ne' hh_ne)
     rw [show (fun s ↦ obsUnitLogLik p (missingProb h η) θ s y z true) = fun s ↦ Real.log
       (marginalDensity p θ y * missingProb h η θ s y) from funext fun s ↦ obsUnitLogLik_true ..]
     refine hlog.congr_fderiv ?_; ext v; simp only [mechResidual_true hh_lt_one.ne, missingProb_def,
@@ -162,7 +165,8 @@ theorem hasFDerivAt_obsUnitLogLik_joint {Θ Ξ : Type*} [NormedAddCommGroup Θ] 
     ext u; cases m <;> simp [obsUnitLogLik_def, marginalDensity_def, p', η', missingProb_def]]
     at h_joint
   refine h_joint.congr_fderiv (ContinuousLinearMap.ext fun v ↦ ?_)
-  have hpost : ∀ w, posteriorProb p' (θ, ξ) y w = posteriorProb p θ y w := fun _ ↦ rfl
+  have hpost : ∀ w, posteriorProb p' (θ, ξ) y w = posteriorProb p θ y w := fun _ ↦ by
+    simp only [posteriorProb_def, marginalDensity_def, p']
   simp only [add_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst', smul_apply,
     FunLike.coe_sum, Finset.sum_apply, smul_eq_mul, p', η', hpost]
 
@@ -236,11 +240,11 @@ def sensitivityMatrix {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 lemma sensitivityMatrix_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (P₀ : Measure[mΩ] Ω) (ψ : Ω → E → ι → ℝ) (ϑ₀ : E) (e : ι → E) :
     sensitivityMatrix P₀ ψ ϑ₀ e =
-      Matrix.of fun i j ↦ -∫ ω, fderiv ℝ (fun t ↦ ψ ω t i) ϑ₀ (e j) ∂P₀ := rfl
+      Matrix.of fun i j ↦ -∫ ω, fderiv ℝ (fun t ↦ ψ ω t i) ϑ₀ (e j) ∂P₀ := by rfl
 /-- Entrywise formula for `sensitivityMatrix`. -/
 @[simp, grind =] lemma sensitivityMatrix_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (P₀ : Measure[mΩ] Ω) (ψ : Ω → E → ι → ℝ) (ϑ₀ : E) (e : ι → E) (i j : ι) :
-    sensitivityMatrix P₀ ψ ϑ₀ e i j = -∫ ω, fderiv ℝ (fun t ↦ ψ ω t i) ϑ₀ (e j) ∂P₀ := rfl
+    sensitivityMatrix P₀ ψ ϑ₀ e i j = -∫ ω, fderiv ℝ (fun t ↦ ψ ω t i) ϑ₀ (e j) ∂P₀ := by rfl
 /-- Partial-labeling block `A_{θθ}^{\mathrm{pc}} = -E₀[∇_θ {(1-M) S_c + M S_y}]`. -/
 def sensitivityBlockThetaPC {Θ : Type*} [NormedAddCommGroup Θ] [NormedSpace ℝ Θ]
     (P₀ : Measure[mΩ] Ω) (S_c S_y : Ω → Θ → ι₁ → ℝ) (M : Ω → Bool)
@@ -252,13 +256,13 @@ lemma sensitivityBlockThetaPC_def {Θ : Type*} [NormedAddCommGroup Θ] [NormedSp
     (P₀ : Measure[mΩ] Ω) (S_c S_y : Ω → Θ → ι₁ → ℝ) (M : Ω → Bool)
     (θ₀ : Θ) (e : ι₁ → Θ) :
     sensitivityBlockThetaPC P₀ S_c S_y M θ₀ e = sensitivityMatrix P₀ (fun ω t i ↦
-      (1 - mInd (M ω)) * S_c ω t i + mInd (M ω) * S_y ω t i) θ₀ e := rfl
+      (1 - mInd (M ω)) * S_c ω t i + mInd (M ω) * S_y ω t i) θ₀ e := by rfl
 /-- Entrywise formula for `sensitivityBlockThetaPC`. -/
 @[simp, grind =] lemma sensitivityBlockThetaPC_apply {Θ : Type*} [NormedAddCommGroup Θ]
     [NormedSpace ℝ Θ] (P₀ : Measure[mΩ] Ω) (S_c S_y : Ω → Θ → ι₁ → ℝ) (M : Ω → Bool)
     (θ₀ : Θ) (e : ι₁ → Θ) (i j : ι₁) : sensitivityBlockThetaPC P₀ S_c S_y M θ₀ e i j =
       -∫ ω, fderiv ℝ (fun t ↦ (1 - mInd (M ω)) * S_c ω t i + mInd (M ω) * S_y ω t i) θ₀
-        (e j) ∂P₀ := rfl
+        (e j) ∂P₀ := by rfl
 /-- Mechanism block `A_{θθ}^{\mathrm{mech}} = -E₀[∇_θ {q_{θ⋆,ξ⋆} \dot η_{θ⋆,ξ⋆}}]`. -/
 def sensitivityBlockThetaMech {Θ : Type*} [NormedAddCommGroup Θ] [NormedSpace ℝ Θ]
     (P₀ : Measure[mΩ] Ω) (q : Ω → Θ → ℝ) (η_dot_θ : Ω → Θ → ι₁ → ℝ)
@@ -268,12 +272,12 @@ def sensitivityBlockThetaMech {Θ : Type*} [NormedAddCommGroup Θ] [NormedSpace 
 lemma sensitivityBlockThetaMech_def {Θ : Type*} [NormedAddCommGroup Θ] [NormedSpace ℝ Θ]
     (P₀ : Measure[mΩ] Ω) (q : Ω → Θ → ℝ) (η_dot_θ : Ω → Θ → ι₁ → ℝ)
     (θ₀ : Θ) (e : ι₁ → Θ) : sensitivityBlockThetaMech P₀ q η_dot_θ θ₀ e =
-      sensitivityMatrix P₀ (fun ω t i ↦ q ω t * η_dot_θ ω t i) θ₀ e := rfl
+      sensitivityMatrix P₀ (fun ω t i ↦ q ω t * η_dot_θ ω t i) θ₀ e := by rfl
 /-- Entrywise formula for `sensitivityBlockThetaMech`. -/
 @[simp, grind =] lemma sensitivityBlockThetaMech_apply {Θ : Type*} [NormedAddCommGroup Θ]
     [NormedSpace ℝ Θ] (P₀ : Measure[mΩ] Ω) (q : Ω → Θ → ℝ) (η_dot_θ : Ω → Θ → ι₁ → ℝ)
     (θ₀ : Θ) (e : ι₁ → Θ) (i j : ι₁) : sensitivityBlockThetaMech P₀ q η_dot_θ θ₀ e i j =
-      -∫ ω, fderiv ℝ (fun t ↦ q ω t * η_dot_θ ω t i) θ₀ (e j) ∂P₀ := rfl
+      -∫ ω, fderiv ℝ (fun t ↦ q ω t * η_dot_θ ω t i) θ₀ (e j) ∂P₀ := by rfl
 /-- Block additivity `A_{θθ} = A_{θθ}^{\mathrm{pc}} + A_{θθ}^{\mathrm{mech}}` for the working
 estimating function `estScoreTheta`. -/
 theorem sensitivityBlockTheta_eq_add {Θ : Type*} [NormedAddCommGroup Θ] [NormedSpace ℝ Θ]
@@ -382,23 +386,28 @@ theorem isSymm_sensitivityMatrix_of_contDiff [Fintype ι] [DecidableEq ι]
 def variabilityMatrix (P₀ : Measure[mΩ] Ω) (ψ : Ω → ι → ℝ) : Matrix ι ι ℝ := covMatrix P₀ ψ
 /-- Definitional unfolding of `variabilityMatrix`. -/
 lemma variabilityMatrix_def (P₀ : Measure[mΩ] Ω) (ψ : Ω → ι → ℝ) :
-    variabilityMatrix P₀ ψ = covMatrix P₀ ψ := rfl
+    variabilityMatrix P₀ ψ = covMatrix P₀ ψ := by rfl
 /-- Entrywise formula for `variabilityMatrix`. -/
 @[simp, grind =] lemma variabilityMatrix_apply (P₀ : Measure[mΩ] Ω) (ψ : Ω → ι → ℝ) (i j : ι) :
-    variabilityMatrix P₀ ψ i j = cov[fun ω ↦ ψ ω i, fun ω ↦ ψ ω j; P₀] := rfl
+    variabilityMatrix P₀ ψ i j = cov[fun ω ↦ ψ ω i, fun ω ↦ ψ ω j; P₀] := by
+  simp [variabilityMatrix_def, covMatrix_apply]
 /-- `variabilityMatrix P₀ ψ` equals `scoreOuterMatrix` of the centered estimating vector. -/
 lemma variabilityMatrix_eq_scoreOuterMatrix_centered (P₀ : Measure[mΩ] Ω) (ψ : Ω → ι → ℝ) :
-    variabilityMatrix P₀ ψ = scoreOuterMatrix P₀ (fun ω i ↦ ψ ω i - P₀[fun ω' ↦ ψ ω' i]) := rfl
+    variabilityMatrix P₀ ψ = scoreOuterMatrix P₀ (fun ω i ↦ ψ ω i - P₀[fun ω' ↦ ψ ω' i]) := by
+  ext i j; simp [variabilityMatrix_apply, scoreOuterMatrix_apply, covariance]
 /-- `variabilityMatrix P₀ ψ` is PSD when every coordinate is in `L²(P₀)`. -/
 theorem posSemidef_variabilityMatrix {P₀ : Measure[mΩ] Ω} [IsFiniteMeasure P₀]
-    {ψ : Ω → ι → ℝ} (hψ : ∀ i, MemLp (fun ω ↦ ψ ω i) 2 P₀) : (variabilityMatrix P₀ ψ).PosSemidef :=
-  posSemidef_scoreOuterMatrix fun i ↦ (hψ i).sub (memLp_const _)
+    {ψ : Ω → ι → ℝ} (hψ : ∀ i, MemLp (fun ω ↦ ψ ω i) 2 P₀) :
+    (variabilityMatrix P₀ ψ).PosSemidef := by
+  rw [variabilityMatrix_eq_scoreOuterMatrix_centered]
+  exact posSemidef_scoreOuterMatrix fun i ↦ (hψ i).sub (memLp_const _)
 /-- Block partition of `B = Var₀[(ψ_θᵀ, ψ_ξᵀ)ᵀ]`. -/
 theorem variabilityMatrix_fromBlocks (P₀ : Measure[mΩ] Ω) (ψ_θ : Ω → ι₁ → ℝ) (ψ_ξ : Ω → ι₂ → ℝ) :
     variabilityMatrix P₀ (estScoreJoint ψ_θ ψ_ξ) = Matrix.fromBlocks (variabilityMatrix P₀ ψ_θ)
       (Matrix.of fun i j ↦ cov[fun ω ↦ ψ_θ ω i, fun ω ↦ ψ_ξ ω j; P₀])
       (Matrix.of fun j i ↦ cov[fun ω ↦ ψ_ξ ω j, fun ω ↦ ψ_θ ω i; P₀])
-      (variabilityMatrix P₀ ψ_ξ) := by ext (i | i) (j | j) <;> rfl
+      (variabilityMatrix P₀ ψ_ξ) := by
+  ext (i | i) (j | j) <;> simp [variabilityMatrix_apply, estScoreJoint_inl, estScoreJoint_inr]
 /-- Logistic-link specialization of `B_{θθ}` where `q = M - r_star(Y)`. -/
 theorem variabilityBlockTheta_sigmoid {P₀ : Measure[mΩ] Ω} (S_c S_y : Ω → ι₁ → ℝ)
     (M : Ω → Bool) (Y : Ω → 𝒴) (η r_star : 𝒴 → ℝ) (hr_eq : ∀ y, r_star y = Real.sigmoid (η y))
@@ -414,9 +423,10 @@ section MisspecifiedWorkingMatrices
 def misspecICC (P₀ : Measure[mΩ] Ω) (S_c : Ω → ι → ℝ) : Matrix ι ι ℝ := scoreOuterMatrix P₀ S_c
 /-- Definitional unfolding of `misspecICC`. -/
 lemma misspecICC_def (P₀ : Measure[mΩ] Ω) (S_c : Ω → ι → ℝ) :
-    misspecICC P₀ S_c = scoreOuterMatrix P₀ S_c := rfl
+    misspecICC P₀ S_c = scoreOuterMatrix P₀ S_c := by rfl
 @[simp, grind =] lemma misspecICC_apply (P₀ : Measure[mΩ] Ω) (S_c : Ω → ι → ℝ) (i j : ι) :
-    misspecICC P₀ S_c i j = ∫ ω, S_c ω i * S_c ω j ∂P₀ := rfl
+    misspecICC P₀ S_c i j = ∫ ω, S_c ω i * S_c ω j ∂P₀ := by
+  simp [misspecICC_def, scoreOuterMatrix_apply]
 /-- `misspecICC` is Hermitian. -/
 lemma isHermitian_misspecICC (P₀ : Measure[mΩ] Ω) (S_c : Ω → ι → ℝ) :
     (misspecICC P₀ S_c).IsHermitian := isHermitian_scoreOuterMatrix P₀ S_c
@@ -430,9 +440,10 @@ theorem posSemidef_misspecICC {P₀ : Measure[mΩ] Ω} {S_c : Ω → ι → ℝ}
 def misspecIUC (P₀ : Measure[mΩ] Ω) (S_y : Ω → ι → ℝ) : Matrix ι ι ℝ := scoreOuterMatrix P₀ S_y
 /-- Definitional unfolding of `misspecIUC`. -/
 lemma misspecIUC_def (P₀ : Measure[mΩ] Ω) (S_y : Ω → ι → ℝ) :
-    misspecIUC P₀ S_y = scoreOuterMatrix P₀ S_y := rfl
+    misspecIUC P₀ S_y = scoreOuterMatrix P₀ S_y := by rfl
 @[simp, grind =] lemma misspecIUC_apply (P₀ : Measure[mΩ] Ω) (S_y : Ω → ι → ℝ) (i j : ι) :
-    misspecIUC P₀ S_y i j = ∫ ω, S_y ω i * S_y ω j ∂P₀ := rfl
+    misspecIUC P₀ S_y i j = ∫ ω, S_y ω i * S_y ω j ∂P₀ := by
+  simp [misspecIUC_def, scoreOuterMatrix_apply]
 /-- `misspecIUC` is Hermitian. -/
 lemma isHermitian_misspecIUC (P₀ : Measure[mΩ] Ω) (S_y : Ω → ι → ℝ) :
     (misspecIUC P₀ S_y).IsHermitian := isHermitian_scoreOuterMatrix P₀ S_y
@@ -448,10 +459,10 @@ def workingCondMeanScore {Θ : Type*} (p : Θ → 𝒴 → Fin g → ℝ) (θ : 
 /-- Definitional unfolding of `workingCondMeanScore`. -/
 lemma workingCondMeanScore_def {Θ : Type*} (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ)
     (s_c : 𝒴 → Fin g → ι → ℝ) (y : 𝒴) (i : ι) :
-    workingCondMeanScore p θ s_c y i = ∑ z : Fin g, posteriorProb p θ y z * s_c y z i := rfl
+    workingCondMeanScore p θ s_c y i = ∑ z : Fin g, posteriorProb p θ y z * s_c y z i := by rfl
 @[simp, grind =] lemma workingCondMeanScore_apply {Θ : Type*} (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ)
     (s_c : 𝒴 → Fin g → ι → ℝ) (y : 𝒴) (i : ι) :
-    workingCondMeanScore p θ s_c y i = ∑ z : Fin g, posteriorProb p θ y z * s_c y z i := rfl
+    workingCondMeanScore p θ s_c y i = ∑ z : Fin g, posteriorProb p θ y z * s_c y z i := by rfl
 
 /-- For log-likelihood scores `s_c y z k = ∇_θ log p_θ(y, z) (e k)`, `workingCondMeanScore`
 agrees pointwise with the marginal log-density score `∇_θ log p_θ(y) (e i)`. -/
@@ -480,12 +491,12 @@ lemma workingCondVarMatrix_def {Θ : Type*} (p : Θ → 𝒴 → Fin g → ℝ) 
     (s_c : 𝒴 → Fin g → ι → ℝ) (y : 𝒴) :
     workingCondVarMatrix p θ s_c y = Matrix.of fun i j ↦ ∑ z : Fin g, posteriorProb p θ y z *
       (s_c y z i - workingCondMeanScore p θ s_c y i) *
-      (s_c y z j - workingCondMeanScore p θ s_c y j) := rfl
+      (s_c y z j - workingCondMeanScore p θ s_c y j) := by rfl
 @[simp, grind =] lemma workingCondVarMatrix_apply {Θ : Type*} (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ)
     (s_c : 𝒴 → Fin g → ι → ℝ) (y : 𝒴) (i j : ι) :
     workingCondVarMatrix p θ s_c y i j = ∑ z : Fin g, posteriorProb p θ y z *
       (s_c y z i - workingCondMeanScore p θ s_c y i) *
-      (s_c y z j - workingCondMeanScore p θ s_c y j) := rfl
+      (s_c y z j - workingCondMeanScore p θ s_c y j) := by rfl
 /-- `workingCondVarMatrix` is Hermitian (symmetric over `ℝ`). -/
 lemma isHermitian_workingCondVarMatrix {Θ : Type*} (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ)
     (s_c : 𝒴 → Fin g → ι → ℝ) (y : 𝒴) : (workingCondVarMatrix p θ s_c y).IsHermitian := by
@@ -522,8 +533,9 @@ theorem posSemidef_workingCondVarMatrix {Θ : Type*} {p : Θ → 𝒴 → Fin g 
 /-- Measurability of `y ↦ posteriorProb p θ y z`. -/
 lemma measurable_posteriorProb [MeasurableSpace 𝒴] {Θ : Type*}
     {p : Θ → 𝒴 → Fin g → ℝ} {θ : Θ} (hp : ∀ z : Fin g, Measurable (fun y ↦ p θ y z))
-    (z : Fin g) : Measurable (fun y ↦ posteriorProb p θ y z) :=
-  (hp z).div (Finset.measurable_sum Finset.univ fun w _ ↦ hp w)
+    (z : Fin g) : Measurable (fun y ↦ posteriorProb p θ y z) := by
+  simp_rw [posteriorProb_def, marginalDensity_def]
+  exact (hp z).div (Finset.measurable_sum Finset.univ fun w _ ↦ hp w)
 
 /-- Measurability of `workingCondMeanScore` in `y`. -/
 lemma measurable_workingCondMeanScore [MeasurableSpace 𝒴] {Θ : Type*}
@@ -552,11 +564,11 @@ def misspecIMissWeighted {Θ : Type*} (P₀ : Measure[mΩ] Ω) (r₀ : 𝒴 → 
 lemma misspecIMissWeighted_def {Θ : Type*} (P₀ : Measure[mΩ] Ω) (r₀ : 𝒴 → ℝ) (Y : Ω → 𝒴)
     (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ) (s_c : 𝒴 → Fin g → ι → ℝ) :
     misspecIMissWeighted P₀ r₀ Y p θ s_c =
-      Matrix.of fun i j ↦ ∫ ω, r₀ (Y ω) * workingCondVarMatrix p θ s_c (Y ω) i j ∂P₀ := rfl
+      Matrix.of fun i j ↦ ∫ ω, r₀ (Y ω) * workingCondVarMatrix p θ s_c (Y ω) i j ∂P₀ := by rfl
 @[simp, grind =] lemma misspecIMissWeighted_apply {Θ : Type*} (P₀ : Measure[mΩ] Ω)
     (r₀ : 𝒴 → ℝ) (Y : Ω → 𝒴) (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ) (s_c : 𝒴 → Fin g → ι → ℝ)
     (i j : ι) : misspecIMissWeighted P₀ r₀ Y p θ s_c i j =
-      ∫ ω, r₀ (Y ω) * workingCondVarMatrix p θ s_c (Y ω) i j ∂P₀ := rfl
+      ∫ ω, r₀ (Y ω) * workingCondVarMatrix p θ s_c (Y ω) i j ∂P₀ := by rfl
 /-- `misspecIMissWeighted` is Hermitian. -/
 lemma isHermitian_misspecIMissWeighted {Θ : Type*} (P₀ : Measure[mΩ] Ω) (r₀ : 𝒴 → ℝ)
     (Y : Ω → 𝒴) (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ) (s_c : 𝒴 → Fin g → ι → ℝ) :
@@ -605,10 +617,11 @@ def misspecIMech (P₀ : Measure[mΩ] Ω) (w_h : Ω → ℝ) (η_dot : Ω → ι
   mechCurvatureMatrix P₀ w_h η_dot
 /-- Definitional unfolding of `misspecIMech`. -/
 lemma misspecIMech_def (P₀ : Measure[mΩ] Ω) (w_h : Ω → ℝ) (η_dot : Ω → ι → ℝ) :
-    misspecIMech P₀ w_h η_dot = mechCurvatureMatrix P₀ w_h η_dot := rfl
+    misspecIMech P₀ w_h η_dot = mechCurvatureMatrix P₀ w_h η_dot := by rfl
 @[simp, grind =] lemma misspecIMech_apply (P₀ : Measure[mΩ] Ω) (w_h : Ω → ℝ)
     (η_dot : Ω → ι → ℝ) (i j : ι) :
-    misspecIMech P₀ w_h η_dot i j = ∫ ω, w_h ω * η_dot ω i * η_dot ω j ∂P₀ := rfl
+    misspecIMech P₀ w_h η_dot i j = ∫ ω, w_h ω * η_dot ω i * η_dot ω j ∂P₀ := by
+  simp [misspecIMech_def, mechCurvatureMatrix_apply]
 /-- `misspecIMech` is Hermitian. -/
 lemma isHermitian_misspecIMech (P₀ : Measure[mΩ] Ω) (w_h : Ω → ℝ) (η_dot : Ω → ι → ℝ) :
     (misspecIMech P₀ w_h η_dot).IsHermitian := isHermitian_mechCurvatureMatrix P₀ w_h η_dot
@@ -633,7 +646,7 @@ theorem hasFDerivAt_posteriorProb {Θ : Type*} [NormedAddCommGroup Θ] [NormedSp
     simpa only [marginalDensity_def] using HasFDerivAt.fun_sum fun w _ ↦ hp_diff w
   have hdiv := (hp_diff z).fun_mul ((hasDerivAt_inv hm_pos.ne').comp_hasFDerivAt θ hm_diff)
   rw [show (fun t ↦ posteriorProb p t y z) = fun t ↦ p t y z * (marginalDensity p t y)⁻¹ from
-    funext fun t ↦ div_eq_mul_inv _ _]
+    funext fun t ↦ by rw [posteriorProb_def, div_eq_mul_inv]]
   refine hdiv.congr_fderiv ?_; ext v
   have hsum_alg : ∑ w : Fin g, posteriorProb p θ y w * ((p θ y w)⁻¹ * p_dot w v) =
       (marginalDensity p θ y)⁻¹ * ∑ w : Fin g, p_dot w v := by

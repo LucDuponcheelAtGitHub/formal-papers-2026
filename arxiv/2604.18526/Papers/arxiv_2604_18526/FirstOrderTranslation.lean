@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,9 +30,8 @@ for `QFormula`, together with preservation of complexity, free variables, `NoVoi
 ## Source correspondence
 
 `QLETF+.tex`:
-- Syntactic transport infrastructure supporting **Section 4.1** (`\label{def.ND.qf}`),
-  **Section 4.4** (`\label{th.completeness.qf}`), and **Section 5** (`\label{prop.alphab.var}`,
-  `\label{th.prenex}`).
+- Syntactic transport infrastructure supporting **Section 4.1** (Definition 4.1),
+  **Section 4.4** (Theorem 4.18), and **Section 5** (Proposition 5.5, Theorem 5.6).
 
 -/
 
@@ -42,7 +41,7 @@ namespace Papers.arxiv_2604_18526
 
 open FirstOrder
 
-@[expose] public section
+public section
 
 namespace QFormula
 section Maps
@@ -51,7 +50,7 @@ variable {L : Language.{u, v}} {L' : Language.{u', v'}}
 /-! ### 1. Constant Maps (`mapConst`) -/
 
 /-- Map constants of a `QFormula` along `f : L.Constants → L.Constants`. -/
-def mapConst (f : L.Constants → L.Constants) : QFormula L → QFormula L
+@[expose] def mapConst (f : L.Constants → L.Constants) : QFormula L → QFormula L
   | .pred P ts => .pred P fun i ↦ (ts i).mapConst f
   | .neg A => .neg (A.mapConst f)
   | .and A B => .and (A.mapConst f) (B.mapConst f)
@@ -153,7 +152,7 @@ theorem mapConst_eq_of_eqOn {f g : L.Constants → L.Constants} {A : QFormula L}
 /-! ### 2. Language Translations (`mapLang` and `ofConstMap`) -/
 
 /-- Map a `QFormula` along a Mathlib language homomorphism `ϕ : L →ᴸ L'`. -/
-def mapLang (ϕ : L →ᴸ L') : QFormula L → QFormula L'
+@[expose] def mapLang (ϕ : L →ᴸ L') : QFormula L → QFormula L'
   | .pred P ts => .pred (ϕ.onRelation P) fun i ↦ (ts i).mapConst (@ϕ.onFunction 0)
   | .neg A => .neg (A.mapLang ϕ)
   | .and A B => .and (A.mapLang ϕ) (B.mapLang ϕ)
@@ -245,7 +244,7 @@ theorem mapLang_comp {L'' : Language.{u'', v''}} (ψ : L' →ᴸ L'') (ϕ : L �
 
 /-- Language endomorphism `L →ᴸ L` acting on constants (`n = 0`) by `f` and as identity on
 other symbols. -/
-def ofConstMap (f : L.Constants → L.Constants) : L →ᴸ L where
+@[expose] def ofConstMap (f : L.Constants → L.Constants) : L →ᴸ L where
   onFunction {n} := match n with
     | 0 => f
     | _ + 1 => id
@@ -261,7 +260,7 @@ def ofConstMap (f : L.Constants → L.Constants) : L →ᴸ L where
 /-! ### 3. Capture-Avoiding Variable Renaming (`renameVar`) -/
 
 /-- Capture-avoiding renaming of free occurrences of `x` to `y` in `A`. -/
-def renameVar (x y : ℕ) : QFormula L → QFormula L
+@[expose] def renameVar (x y : ℕ) : QFormula L → QFormula L
   | .pred P ts => .pred P fun i ↦ (ts i).renameVar x y
   | .neg A => .neg (A.renameVar x y)
   | .and A B => .and (A.renameVar x y) (B.renameVar x y)

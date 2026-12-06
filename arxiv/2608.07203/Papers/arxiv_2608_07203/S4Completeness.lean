@@ -39,7 +39,7 @@ construction uses Zorn's lemma and is universe-polymorphic over an arbitrary var
 
 - `main_archive_version.tex` (Section 2, Definition 2.5): Kripke soundness and completeness of
   `S4` with respect to reflexive-transitive preorders.
-- `main_archive_version.tex` (Section 4, Observation 4.4 `\label{HS4_Completeness}`):
+- `main_archive_version.tex` (Section 4, Observation 4.4, L500–505):
   characterization $\Gamma \models_{\mathbf{S4}} \alpha \iff \vdash_{\mathbf{S4}} \bigwedge \Gamma
   \to \alpha$ used for `HS4` completeness.
 - `main_archive_version.tex` (Section 5, Table 1): canonical-model completeness for axiomatic
@@ -291,7 +291,8 @@ variable {K : Type u} {Ax : Set (ModalFormula K)}
 
 /-- Syntactic consistency of a formula set `Γ` relative to `ModalDerives Ax`: no finite
 conjunction of formulas in `Γ` proves `.bot`. -/
-@[expose] def Consistent (Ax : Set (ModalFormula K)) (Γ : Set (ModalFormula K)) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def Consistent (Ax : Set (ModalFormula K)) (Γ : Set (ModalFormula K)) : Prop :=
   ¬ ∃ l : List (ModalFormula K), (∀ ψ ∈ l, ψ ∈ Γ) ∧
     ModalDerives Ax ((ModalFormula.conjList l).imp .bot)
 
@@ -400,7 +401,8 @@ theorem consistent_insert_neg_of_not_exists_conjList_imp {Γ : Set (ModalFormula
 
 /-- A set `M` of modal formulas is a *maximal consistent set* (`IsMCS`) relative to
 `ModalDerives Ax` if it is consistent and cannot be properly extended while staying consistent. -/
-@[expose] def IsMCS (Ax : Set (ModalFormula K)) (M : Set (ModalFormula K)) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsMCS (Ax : Set (ModalFormula K)) (M : Set (ModalFormula K)) : Prop :=
   Consistent Ax M ∧ ∀ φ : ModalFormula K, Consistent Ax (insert φ M) → φ ∈ M
 
 /-- Definitional expansion of `ModalDerives.IsMCS`. -/
@@ -576,12 +578,14 @@ section CanonicalModel
 variable {K : Type u}
 
 /-- Canonical worlds for `ModalDerives Ax`: maximal `Ax`-consistent sets of modal formulas. -/
-@[expose] def CanonicalWorld (Ax : Set (ModalFormula K)) : Type u :=
+@[expose, nolint defsWithUnderscore]
+def CanonicalWorld (Ax : Set (ModalFormula K)) : Type u :=
   { M : Set (ModalFormula K) // IsMCS Ax M }
 
 /-- Canonical accessibility relation on `CanonicalWorld Ax`: `(M, N) ∈ canonicalRel Ax` iff every
 necessity formula $\Box \varphi \in M$ satisfies $\varphi \in N$. -/
-@[expose] def canonicalRel (Ax : Set (ModalFormula K)) :
+@[expose, nolint defsWithUnderscore]
+def canonicalRel (Ax : Set (ModalFormula K)) :
     SetRel (CanonicalWorld Ax) (CanonicalWorld Ax) :=
   { p | ∀ φ : ModalFormula K, φ.box ∈ p.1.1 → φ ∈ p.2.1 }
 
@@ -610,7 +614,8 @@ instance instIsTransCanonicalRel (Ax : Set (ModalFormula K)) :
       ((mem_canonicalRel_iff.mp hMN) φ.box (M.2.mp_derives (.ax4 φ) hbox))
 
 /-- Canonical atomic valuation on `CanonicalWorld Ax`: $M \in V(k) \iff p_k \in M$. -/
-@[expose] def canonicalVal (Ax : Set (ModalFormula K)) (k : K) : Set (CanonicalWorld Ax) :=
+@[expose, nolint defsWithUnderscore]
+def canonicalVal (Ax : Set (ModalFormula K)) (k : K) : Set (CanonicalWorld Ax) :=
   { M | ModalFormula.var k ∈ M.1 }
 
 /-- Definitional expansion of `ModalDerives.canonicalVal`. -/

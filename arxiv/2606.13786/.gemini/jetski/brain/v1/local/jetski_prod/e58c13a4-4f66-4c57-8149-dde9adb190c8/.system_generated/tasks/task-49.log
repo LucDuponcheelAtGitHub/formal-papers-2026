@@ -1,0 +1,101 @@
+✔ [5346/5441] Built TauCeti.Topology.Algebra.Module.Equiv.SMul (2.7s)
+✔ [5352/5443] Built TauCeti.LinearAlgebra.End.RangePow (2.6s)
+✔ [5393/5505] Built TauCeti.LinearAlgebra.Quotient.Prod (3.7s)
+✔ [5395/5505] Built TauCeti.Analysis.Normed.Module.RieszLemma (3.3s)
+✔ [5401/5529] Built TauCeti.Topology.Algebra.Module.Complement (3.4s)
+✔ [5419/5561] Built TauCeti.Analysis.Normed.Operator.Compact.Finite.Rank (3.6s)
+✔ [5435/5589] Built TauCeti.Analysis.SpecialFunctions.Log.Deriv (3.9s)
+✔ [5477/5667] Built TauCeti.Analysis.SpecialFunctions.Exp.Bounds (4.5s)
+✔ [5479/5667] Built TauCeti.Analysis.Calculus.FDeriv.Pi.Basic (4.5s)
+✔ [5481/5667] Built TauCeti.Analysis.Normed.Operator.Compact.Eigenspace (3.8s)
+✔ [5558/5807] Built TauCeti.Analysis.Calculus.FDeriv.Comp (5.1s)
+✔ [5714/5935] Built TauCeti.Analysis.Normed.Operator.Compact.Basic (4.8s)
+✖ [5947/6190] Running PaperLib.Dynamics.QuasiHomogeneous.Kovalevskaya
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/Dynamics/QuasiHomogeneous/Kovalevskaya.lean
+✖ [5949/6190] Running Papers.arxiv_2606_13786.TransitionMatching
+error: Papers/arxiv_2606_13786/TransitionMatching.lean: bad import 'PaperLib.Dynamics.QuasiHomogeneous.Kovalevskaya'
+✔ [6054/6190] Built TauCeti.Analysis.Normed.Operator.Basic (7.6s)
+✔ [6056/6190] Built TauCeti.Algebra.Module.LinearMap.Index (5.7s)
+✔ [6058/6190] Built TauCeti.Topology.Homeomorph.SetCongr (3.8s)
+✔ [6060/6190] Built TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible (6.9s)
+✔ [6062/6190] Built TauCeti.Topology.Separation.InvFunOn (4.2s)
+✔ [6064/6190] Built TauCeti.Topology.OpenPartialHomeomorph.Constructions (4.4s)
+✔ [6066/6190] Built TauCeti.Analysis.Normed.Operator.ClosedRange (7.2s)
+✔ [6068/6190] Built TauCeti.Analysis.SpecialFunctions.Sqrt (11s)
+✔ [6070/6190] Built TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear (6.0s)
+✔ [6072/6190] Built TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap (12s)
+✔ [6074/6190] Built TauCeti.Analysis.Calculus.DSlope.Integral (5.4s)
+✔ [6076/6190] Built TauCeti.Topology.Compactness.Compact (3.8s)
+✔ [6078/6190] Built TauCeti.MeasureTheory.Constructions.UnitInterval (6.3s)
+✔ [6080/6190] Built TauCeti.Topology.OpenPartialHomeomorph.Box (4.1s)
+✔ [6082/6190] Built TauCeti.Analysis.Calculus.FDeriv.Prod (10s)
+✔ [6084/6190] Built TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Index (5.6s)
+✔ [6086/6190] Built TauCeti.Analysis.Normed.Operator.Compact.Estimate (5.6s)
+✔ [6088/6190] Built TauCeti.Analysis.SpecialFunctions.Pow.Real (5.2s)
+✔ [6090/6190] Built TauCeti.Topology.Compactness.Normed (3.3s)
+ℹ [6092/6190] Built Papers.arxiv_2606_13786.KerrGeodesics (19s)
+info: Papers/arxiv_2606_13786/KerrGeodesics.lean:1293:62: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✔ [6094/6190] Built TauCeti.Analysis.Calculus.IteratedFDeriv.Prod (6.0s)
+✔ [6096/6190] Built TauCeti.Analysis.Fredholm.SmallPerturbation (3.9s)
+✔ [6098/6190] Built TauCeti.Analysis.Fredholm.Basic (5.1s)
+✔ [6100/6190] Built TauCeti.Geometry.Manifold.LocallyFlat.Basic (6.1s)
+✔ [6102/6190] Built TauCeti.Analysis.Normed.Operator.Compact.RieszTheory (4.3s)
+✔ [6104/6190] Built TauCeti.Analysis.Calculus.ContinuousLinearMapInverse (11s)
+✔ [6106/6190] Built PaperLib.Analysis.PainleveI.Defs (12s)
+✔ [6108/6190] Built TauCeti.Analysis.Fredholm.ContinuousFamily (3.6s)
+✔ [6110/6190] Built TauCeti.Analysis.SpecialFunctions.Pow.Bounds (6.5s)
+✔ [6112/6190] Built TauCeti.Analysis.Fredholm.ClosedRange (3.5s)
+✔ [6114/6190] Built TauCeti.Analysis.Calculus.ContDiff.Prod (8.9s)
+✔ [6116/6190] Built TauCeti.Analysis.Calculus.InverseFunctionTheorem (3.4s)
+✔ [6118/6190] Built TauCeti.Analysis.Calculus.ContDiff.Bounds (4.8s)
+✔ [6120/6190] Built TauCeti.Analysis.Analytic.Inverse (3.0s)
+✔ [6122/6190] Built TauCeti.Analysis.Fredholm.CompactPerturbation (5.5s)
+✔ [6124/6190] Built PaperLib.Analysis.PainleveI.FormalTruncation (8.9s)
+✔ [6126/6190] Built TauCeti.Analysis.Calculus.ImplicitFunctionTheorem (5.9s)
+✔ [6128/6190] Built PaperLib.Analysis.PainleveI.RealAnalyticity (9.3s)
+✔ [6130/6190] Built TauCeti.Analysis.SpecialFunctions.Exp.Deriv (2.8s)
+✔ [6132/6190] Built TauCeti.Analysis.Calculus.JointImplicitFunction (3.0s)
+✔ [6134/6190] Built TauCeti.Analysis.Calculus.Deriv.Second (3.0s)
+✔ [6136/6190] Built TauCeti.Analysis.Calculus.ParametricIntegral.Basic (20s)
+✔ [6138/6190] Built PaperLib.Analysis.ODE.PainleveI.ComplexFormal (9.2s)
+✔ [6140/6190] Built TauCeti.Analysis.Calculus.SecondDerivative (7.8s)
+✔ [6142/6190] Built PaperLib.Analysis.PainleveI.BoutrouxContraction (15s)
+✔ [6144/6190] Built TauCeti.Analysis.Calculus.ParametricFDeriv (5.7s)
+✔ [6146/6190] Built PaperLib.Analysis.PainleveI.OscillatoryVolterra (17s)
+✔ [6148/6190] Built PaperLib.Analysis.Bifurcation.Basic (5.6s)
+✔ [6150/6190] Built PaperLib.Analysis.Bifurcation.ScalarNormalForm (5.8s)
+✔ [6152/6190] Built PaperLib.Analysis.Bifurcation.Cusp (6.8s)
+✔ [6154/6190] Built PaperLib.Analysis.ODE.PainleveI.ComplexTritronquee (18s)
+✔ [6156/6190] Built Papers.arxiv_2606_13786.CatastropheTheory (15s)
+✔ [6158/6190] Built PaperLib.Analysis.ODE.PainleveI.StokesJump (20s)
+✔ [6160/6190] Built PaperLib.Analysis.ODE.PainleveI.LaxPair (13s)
+✔ [6162/6190] Built PaperLib.Analysis.ODE.PainleveI.RayVolterra (34s)
+✔ [6164/6190] Built PaperLib.Analysis.ODE.PainleveI.CanonicalStokes (12s)
+✔ [6166/6190] Built PaperLib.Analysis.ODE.PainleveI.DispersionRelation (61s)
+✔ [6168/6190] Built PaperLib.Analysis.ODE.PainleveI.StokesMultipliers (22s)
+✔ [6170/6190] Built PaperLib.Analysis.ODE.PainleveI.IsomonodromyDeriv (34s)
+✔ [6172/6190] Built PaperLib.Analysis.ODE.PainleveI.Isomonodromy (38s)
+✔ [6174/6190] Built PaperLib.Analysis.ODE.PainleveI.PositiveRayStokes (23s)
+✔ [6176/6190] Built PaperLib.Analysis.ODE.PainleveI.SaddleGeometry (14s)
+✔ [6178/6190] Built PaperLib.Analysis.ODE.PainleveI.SaddleVolterra (31s)
+✔ [6180/6190] Built PaperLib.Analysis.ODE.PainleveI.SaddlePerturbation (51s)
+✔ [6182/6190] Built PaperLib.Analysis.ODE.PainleveI.StokesConnection (41s)
+✔ [6184/6190] Built PaperLib.Analysis.PainleveI.Tritronquee (2.5s)
+✔ [6186/6190] Built Papers.arxiv_2606_13786.PainleveTritronquee (8.1s)
+ℹ [6188/6190] Built Papers.arxiv_2606_13786.SubextremalCuspProof (25s)
+info: Papers/arxiv_2606_13786/SubextremalCuspProof.lean:658:4: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Some required targets logged failures:
+- PaperLib.Dynamics.QuasiHomogeneous.Kovalevskaya
+- Papers.arxiv_2606_13786.TransitionMatching
+error: build failed

@@ -24,25 +24,25 @@ This module formalizes the two randomization-reduction results of Appendix A of 
 (2026), *"Prediction Sets for Counterfactual Decisions: Coverage, Optimality, and Conformal
 Prediction"* (`arXiv:2607.02206v1`):
 
-* **Two-seed to single-seed reduction (`\ref{thm:equi-seed}`)**: the two-seed randomized
-  program `\eqref{eq:RA-DPO-two-seeds}` (allowing separate exogenous uniform seeds
+* **Two-seed to single-seed reduction (Theorem A.1)**: the two-seed randomized
+  program `RA-DPO-Rand-2` (allowing separate exogenous uniform seeds
   $\Xi_1, \Xi_2 \sim \mathrm{Unif}(0, 1)$ with arbitrary coupling $(\Xi_1, \Xi_2) \perp (X, Y)$)
-  has the same optimal value as the single-seed program `\eqref{eq:RA-DPO-one-seed}`, with
+  has the same optimal value as the single-seed program `RA-DPO-Rand`, with
   bidirectional optimal-solution transfer via universal Borel simulation on $[0, 1]^2$.
-* **Level-set non-randomization of optimal policies (`\ref{thm:non-randomized}`)**: for any
-  feasible or optimal solution $(\nu, \pi)$ of `\eqref{eq:RA-DPO-one-seed}`, replacing $\pi$ by
+* **Level-set non-randomization of optimal policies (Proposition A.2)**: for any
+  feasible or optimal solution $(\nu, \pi)$ of `RA-DPO-Rand`, replacing $\pi$ by
   the deterministic conditional exceedance probability maximizer
   $\tilde{\pi}(x, \xi) = a^*(x, \nu(x, \xi))$ yields a feasible or optimal solution
   $(\nu, \tilde{\pi})$ that depends on the seed $\xi$ only through $\nu(x, \xi)$.
 
 ## Main declarations
 
-* `Papers.arxiv_2607_02206.universal_simulation`: Lemma `\ref{lem:universal_simulation}`,
+* `Papers.arxiv_2607_02206.universal_simulation`: Lemma B.1,
   universal Borel simulation of any probability law on `[0, 1]^2` from a single uniform seed.
 * `Papers.arxiv_2607_02206.IsFeasibleRADPOTwoSeed`,
   `Papers.arxiv_2607_02206.optRADPOTwoSeed`,
   `Papers.arxiv_2607_02206.IsOptimalRADPOTwoSeed`: feasibility, `EReal` optimal value, and
-  optimality predicate for `\eqref{eq:RA-DPO-two-seeds}`.
+  optimality predicate for `RA-DPO-Rand-2`.
 * `Papers.arxiv_2607_02206.exists_feasibleRADPORand_of_twoSeed`,
   `Papers.arxiv_2607_02206.exists_feasibleRADPORand_of_RADPOTwoSeed`,
   `Papers.arxiv_2607_02206.feasibleRADPOTwoSeed_of_RADPORand`: bidirectional feasibility and
@@ -50,7 +50,7 @@ Prediction"* (`arXiv:2607.02206v1`):
 * `Papers.arxiv_2607_02206.optRADPOTwoSeed_eq_optRADPORand`,
   `Papers.arxiv_2607_02206.exists_optimalRADPORand_of_optimalRADPOTwoSeed`,
   `Papers.arxiv_2607_02206.optimalRADPOTwoSeed_of_optimalRADPORand`: Theorem
-  `\ref{thm:equi-seed}`.
+  A.1.
 * `Papers.arxiv_2607_02206.condUtilGeProb`, `Papers.arxiv_2607_02206.condOptAction`,
   `Papers.arxiv_2607_02206.measurable_condUtilGeProb`,
   `Papers.arxiv_2607_02206.measurable_condOptAction`: conditional exceedance probability
@@ -58,19 +58,19 @@ Prediction"* (`arXiv:2607.02206v1`):
   selector $a^*(x, t)$.
 * `Papers.arxiv_2607_02206.exists_levelSetInvariant_feasibleRADPORand`,
   `Papers.arxiv_2607_02206.exists_levelSetInvariant_optimalRADPORand`: Proposition
-  `\ref{thm:non-randomized}`.
+  A.2.
 
 ## Source correspondence
 
 * `06_appendix.tex`:
-  - Lemma `\ref{lem:universal_simulation}` (`06_appendix.tex:855-860`): `universal_simulation`.
-  - Eq. `\eqref{eq:RA-DPO-two-seeds}` (`06_appendix.tex:19-27`): `IsFeasibleRADPOTwoSeed`,
+  - Lemma B.1 (`06_appendix.tex:855-860`): `universal_simulation`.
+  - Eq. (RA-DPO-Rand-2) (`06_appendix.tex:19-27`): `IsFeasibleRADPOTwoSeed`,
     `optRADPOTwoSeed`, `IsOptimalRADPOTwoSeed`.
-  - Theorem `\ref{thm:equi-seed}` (`06_appendix.tex:47-50`, proof `06_appendix.tex:853-927`):
+  - Theorem A.1 (`06_appendix.tex:47-50`, proof `06_appendix.tex:853-927`):
     `exists_feasibleRADPORand_of_twoSeed`, `exists_feasibleRADPORand_of_RADPOTwoSeed`,
     `feasibleRADPOTwoSeed_of_RADPORand`, `optRADPOTwoSeed_eq_optRADPORand`,
     `exists_optimalRADPORand_of_optimalRADPOTwoSeed`, `optimalRADPOTwoSeed_of_optimalRADPORand`.
-  - Proposition `\ref{thm:non-randomized}` (`06_appendix.tex:55-63`, proof
+  - Proposition A.2 (`06_appendix.tex:55-63`, proof
     `06_appendix.tex:928-1004`): `condUtilGeProb`, `condOptAction`,
     `exists_levelSetInvariant_feasibleRADPORand`, `exists_levelSetInvariant_optimalRADPORand`.
 
@@ -90,7 +90,7 @@ section TwoSeedEquivalence
 
 universe u v
 
-/-- **Lemma `\ref{lem:universal_simulation}`** (`06_appendix.tex:855-860`):
+/-- **Lemma B.1** (`06_appendix.tex:855-860`):
 for any Borel probability measure `μ` on `[0, 1]^2` (`unitInterval × unitInterval`), there exists
 a Borel measurable map `T : unitInterval → unitInterval × unitInterval` (depending only on `μ`)
 such that whenever `Ξ` is standard uniform on `[0, 1]`, `T ∘ Ξ` has law `μ`, and whenever `Ξ` is
@@ -110,7 +110,8 @@ theorem universal_simulation (μ : Measure (unitInterval × unitInterval))
 
 variable {Ω Ω₂ 𝒳 𝒜 𝒴 : Type*}
 
-/-- Feasibility predicate for two-seed randomized `RA-DPO` (`\eqref{eq:RA-DPO-two-seeds}`). -/
+/-- Feasibility predicate for two-seed randomized `RA-DPO` (Eq. (RA-DPO-Rand-2)). -/
+@[nolint defsWithUnderscore]
 def IsFeasibleRADPOTwoSeed [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒜]
     [MeasurableSpace 𝒴] (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴)
     (P : Measure Ω) (α : ℝ) (Ξ₁ Ξ₂ : Ω → unitInterval)
@@ -136,7 +137,8 @@ theorem isFeasibleRADPOTwoSeed_def [MeasurableSpace Ω] [MeasurableSpace 𝒳] [
           P {ω | ν (X ω) (Ξ₁ ω) ≤ u (π (X ω) (Ξ₂ ω)) (Y ω (π (X ω) (Ξ₂ ω)))} := by
   rfl
 
-/-- Optimal value of two-seed `RA-DPO-Rand-2` (`\eqref{eq:RA-DPO-two-seeds}`) in `EReal`. -/
+/-- Optimal value of two-seed `RA-DPO-Rand-2` in `EReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optRADPOTwoSeed [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒜]
     [MeasurableSpace 𝒴] (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴)
     (P : Measure Ω) (α : ℝ) : EReal :=
@@ -162,7 +164,8 @@ theorem le_optRADPOTwoSeed_of_feasible [MeasurableSpace Ω] [MeasurableSpace �
     ((∫ ω, ν (X ω) (Ξ₁ ω) ∂P : ℝ) : EReal) ≤ optRADPOTwoSeed u u_max X Y P α :=
   le_sSup ⟨Ξ₁, Ξ₂, π, ν, h, rfl⟩
 
-/-- Optimality predicate for two-seed `RA-DPO-Rand-2` (`\eqref{eq:RA-DPO-two-seeds}`). -/
+/-- Optimality predicate for two-seed `RA-DPO-Rand-2`. -/
+@[nolint defsWithUnderscore]
 def IsOptimalRADPOTwoSeed [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒜]
     [MeasurableSpace 𝒴] (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴)
     (P : Measure Ω) (α : ℝ) (Ξ₁ Ξ₂ : Ω → unitInterval)
@@ -180,7 +183,7 @@ theorem isOptimalRADPOTwoSeed_def [MeasurableSpace Ω] [MeasurableSpace 𝒳] [M
         ((∫ ω, ν (X ω) (Ξ₁ ω) ∂P : ℝ) : EReal) = optRADPOTwoSeed u u_max X Y P α := by
   rfl
 
-/-- Step 1 of Theorem `\ref{thm:equi-seed}` (cross-space realization transfer): from any
+/-- Step 1 of Theorem A.1 (cross-space realization transfer): from any
 two-seed feasible realization `(Ξ₁, Ξ₂, π₂, ν₂)` on `(Ω₂, P₂)` whose data `(X₂, Y₂)` share the
 law of `(X, Y)` on `(Ω, P)`, universal Borel simulation on `[0, 1]^2` constructs a single-seed
 feasible realization `(π₁, ν₁)` on `(Ω, P, Ξ)` with identical expected utility. -/
@@ -275,7 +278,7 @@ theorem exists_feasibleRADPORand_of_twoSeed [MeasurableSpace Ω] [MeasurableSpac
   rw [isFeasibleRADPORand_def]
   exact ⟨hπ₁_meas, hν₁_meas, fun x ξ ↦ hν₂_le x (T₁ ξ), hν₁_int, hcov₁⟩
 
-/-- Step 1 of Theorem `\ref{thm:equi-seed}` specialized to a single probability space `(Ω, P)`. -/
+/-- Step 1 of Theorem A.1 specialized to a single probability space `(Ω, P)`. -/
 theorem exists_feasibleRADPORand_of_RADPOTwoSeed [MeasurableSpace Ω] [MeasurableSpace 𝒳]
     [MeasurableSpace 𝒜] [MeasurableSingletonClass 𝒜] [Finite 𝒜] [MeasurableSpace 𝒴]
     {u : 𝒜 → 𝒴 → ℝ} (hu : ∀ a, Measurable (u a)) {u_max : ℝ} {P : Measure Ω}
@@ -292,7 +295,7 @@ theorem exists_feasibleRADPORand_of_RADPOTwoSeed [MeasurableSpace Ω] [Measurabl
     ⟨hXY_meas.aemeasurable, rfl⟩
   exact exists_feasibleRADPORand_of_twoSeed hu hX hY hΞ_law hΞ_indep hXY_law hfeas
 
-/-- Step 2 of Theorem `\ref{thm:equi-seed}`: any feasible single-seed realization `(π₁, ν₁)`
+/-- Step 2 of Theorem A.1: any feasible single-seed realization `(π₁, ν₁)`
 with seed `Ξ` embeds into the two-seed program via the diagonal coupling `Ξ₁ = Ξ₂ = Ξ`. -/
 theorem feasibleRADPOTwoSeed_of_RADPORand [MeasurableSpace Ω] [MeasurableSpace 𝒳]
     [MeasurableSpace 𝒜] [MeasurableSpace 𝒴] {u : 𝒜 → 𝒴 → ℝ} {u_max : ℝ}
@@ -309,7 +312,7 @@ theorem feasibleRADPOTwoSeed_of_RADPORand [MeasurableSpace Ω] [MeasurableSpace 
       hΞ_indep.comp (measurable_id.prodMk measurable_id) measurable_id
   exact ⟨hΞ_law, hΞ_law, h_diag_indep, hπ₁, hν₁, hν₁_le, hν₁_int, hcov₁⟩
 
-/-- **Theorem `\ref{thm:equi-seed}`** (objective equality): two-seed `RA-DPO-Rand-2` and
+/-- **Theorem A.1** (objective equality): two-seed `RA-DPO-Rand-2` and
 single-seed `RA-DPO-Rand` attain the exact same optimal value in `EReal`. -/
 theorem optRADPOTwoSeed_eq_optRADPORand [MeasurableSpace Ω] [MeasurableSpace 𝒳]
     [MeasurableSpace 𝒜] [MeasurableSingletonClass 𝒜] [Finite 𝒜] [MeasurableSpace 𝒴]
@@ -332,7 +335,7 @@ theorem optRADPOTwoSeed_eq_optRADPORand [MeasurableSpace Ω] [MeasurableSpace �
     exact le_optRADPOTwoSeed_of_feasible
       (feasibleRADPOTwoSeed_of_RADPORand hΞ_law hΞ_indep hfeas)
 
-/-- **Theorem `\ref{thm:equi-seed}`** (two-seed to single-seed optimal-realization transfer):
+/-- **Theorem A.1** (two-seed to single-seed optimal-realization transfer):
 from any optimal realization `(Ξ₁, Ξ₂, π₂, ν₂)` of `RA-DPO-Rand-2`, there exists an optimal
 realization `(π₁, ν₁)` of `RA-DPO-Rand` with seed `Ξ` achieving the same expected utility. -/
 theorem exists_optimalRADPORand_of_optimalRADPOTwoSeed [MeasurableSpace Ω] [MeasurableSpace 𝒳]
@@ -352,7 +355,7 @@ theorem exists_optimalRADPORand_of_optimalRADPOTwoSeed [MeasurableSpace Ω] [Mea
   refine ⟨π₁, ν₁, (isOptimalRADPORand_def u u_max X Y Ξ P α π₁ ν₁).mpr ⟨hfeas₁, ?_⟩, hint_eq⟩
   rw [hint_eq, hopt.2, optRADPOTwoSeed_eq_optRADPORand hu u_max hX hY hΞ_law hΞ_indep α]
 
-/-- **Theorem `\ref{thm:equi-seed}`** (single-seed to two-seed optimal-realization transfer):
+/-- **Theorem A.1** (single-seed to two-seed optimal-realization transfer):
 any optimal realization `(π₁, ν₁)` of `RA-DPO-Rand` with seed `Ξ` induces an optimal
 realization `(Ξ, Ξ, π₁, ν₁)` of `RA-DPO-Rand-2` with the exact same objective. -/
 theorem optimalRADPOTwoSeed_of_optimalRADPORand [MeasurableSpace Ω] [MeasurableSpace 𝒳]
@@ -377,6 +380,7 @@ variable {Ω 𝒳 𝒜 𝒴 : Type*}
 
 /-- Conditional exceedance probability $p(x, a, t) := \kappa(x)(\{y \mid t \le u(a, y(a))\})$
 for a Markov kernel $\kappa : \mathcal{X} \rightsquigarrow (\mathcal{A} \to \mathcal{Y})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def condUtilGeProb [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
     (u : 𝒜 → 𝒴 → ℝ) (κ : Kernel 𝒳 (𝒜 → 𝒴)) (x : 𝒳) (a : 𝒜) (t : ℝ) : ℝ :=
   (κ x {y : 𝒜 → 𝒴 | t ≤ u a (y a)}).toReal
@@ -390,6 +394,7 @@ theorem condUtilGeProb_def [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
 /-- Deterministic threshold-indexed action selector
 $a^*(x, t) \in \arg\max_{a \in \mathcal{A}} p(x, a, t)$ using canonical smallest-index
 tie-breaking `finiteArgmax`. -/
+@[nolint defsWithUnderscore]
 noncomputable def condOptAction [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
     [Fintype 𝒜] [Nonempty 𝒜] (u : 𝒜 → 𝒴 → ℝ) (κ : Kernel 𝒳 (𝒜 → 𝒴)) (x : 𝒳) (t : ℝ) : 𝒜 :=
   finiteArgmax fun a ↦ condUtilGeProb u κ x a t
@@ -536,8 +541,8 @@ private lemma coverage_le_condOptAction_coverage [MeasurableSpace Ω] [Measurabl
     (measure_ne_top (κ (X ω)) _) (measure_ne_top (κ (X ω)) _)] at hle_real
   exact hle_real
 
-/-- Feasibility-level form of Proposition `\ref{thm:non-randomized}`: any feasible pair `(π, ν)`
-for `\eqref{eq:RA-DPO-one-seed}` admits a policy `πTilde` that is feasible with the same `ν` and
+/-- Feasibility-level form of Proposition A.2: any feasible pair `(π, ν)`
+for `RA-DPO-Rand` admits a policy `πTilde` that is feasible with the same `ν` and
 depends on `ξ` only through `ν x ξ`. -/
 theorem exists_levelSetInvariant_feasibleRADPORand [MeasurableSpace Ω] [MeasurableSpace 𝒳]
     [MeasurableSpace 𝒜] [MeasurableSingletonClass 𝒜] [Finite 𝒜] [Nonempty 𝒜]
@@ -564,8 +569,8 @@ theorem exists_levelSetInvariant_feasibleRADPORand [MeasurableSpace Ω] [Measura
     ⟨hπTilde, hν, hν_le, hν_int, hcov'⟩, fun x ξ ξ' heq ↦ ?_⟩
   simp only [πTilde, heq]
 
-/-- **Proposition `\ref{thm:non-randomized}`**: for any optimal solution `(π, ν)` to
-`\eqref{eq:RA-DPO-one-seed}`, there exists an optimal solution `(πTilde, ν)` such that
+/-- **Proposition A.2**: for any optimal solution `(π, ν)` to
+`RA-DPO-Rand`, there exists an optimal solution `(πTilde, ν)` such that
 `ν x ξ = ν x ξ' → πTilde x ξ = πTilde x ξ'` for all `x`, `ξ`, `ξ'`. -/
 theorem exists_levelSetInvariant_optimalRADPORand [MeasurableSpace Ω] [MeasurableSpace 𝒳]
     [MeasurableSpace 𝒜] [MeasurableSingletonClass 𝒜] [Finite 𝒜] [Nonempty 𝒜]

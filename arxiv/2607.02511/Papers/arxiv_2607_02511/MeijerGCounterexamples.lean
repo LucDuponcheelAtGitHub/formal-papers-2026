@@ -20,8 +20,8 @@ This module proves the closed-form $q = 1$ Beta evaluation of `meijerGDensity 1 
 on $(0, 1)$ under $a_0 > 0$ and $0 < b_0 - a_0$, and constructs genuine strictly-positive-density
 counterexamples (built via the left-bent Mellin–Barnes contour `bentMellinInv` and differential
 descent `bentMellinInv_shift_const` / `bentMellinInv_shift_step`) for the two unguarded claims in
-Subsection 3.2 (`\label{cor:stieltjes-meijer-relaxation}` and `\label{prop:stieltjes-bounds}`)
-of `arXiv:2607.02511` under standard Lean axioms.
+Subsection 3.2 (Corollary 3.1 and Proposition 3.3) of `arXiv:2607.02511` under standard Lean
+axioms.
 
 ## Main declarations
 
@@ -36,11 +36,11 @@ All declarations live in `Papers.arxiv_2607_02511`:
   ($q = 2$, $\mathbf{a} = (3, 1/4)$, $\mathbf{b} = (1, 1)$, $\mu_0 = 3/4 \in (0, 1)$,
   $\sum (b_i - a_i) = -5/4 \le 0$) violating the upper bound at $\sigma = 1, x = 1/2$.
 
-## Source correspondence and errata
+## Source correspondence
 
 * Subsection 3.2, Corollary 3.1:
   `cor_stieltjes_meijer_relaxation_counterexample`.
-* Subsection 3.2, Assertion 3.3:
+* Subsection 3.2, Proposition 3.3:
   `prop_stieltjes_bounds_counterexample`.
 * See `README.md#formalization-notes` for details and `MeijerGStieltjes.lean` for the repaired
   theorems under $0 < \sum_{i=1}^q (b_i - a_i)$.
@@ -259,7 +259,7 @@ private theorem hasDerivAt_generalized_neg_zero {q : ℕ} {a : Fin (q + 1) → �
         mul_le_mul_of_nonneg_left (hbound t ht.le) (by positivity)
     _ = C * |t| := by rw [← sq_abs, sq]; field_simp [abs_ne_zero.mpr ht0]
 
-/-- **Genuine positive-density counterexample for Erratum 1**:
+/-- **Genuine positive-density counterexample for Corollary 3.1**:
 for $q = 1$, $\mathbf{a} = (2)$, $\mathbf{b} = (1/2)$ ($b_1 - a_1 = -3/2 \le 0$), $\sigma = 1$,
 $\delta = 1$, and $x = 0$, the left-bent Mellin–Barnes contour density is strictly positive and
 explicit on $(0, 1)$,
@@ -372,7 +372,7 @@ private theorem ascPochhammer_eval_eq_gamma_div_real {u : ℝ} (hu : 0 < u) (m :
     rw [_root_.ascPochhammer_succ_eval, ih, Nat.cast_add, Nat.cast_one, ← add_assoc,
       Real.Gamma_add_one (by positivity), mul_div_assoc, mul_comm (u + m)]
 
-private theorem generalized_erratum2_closed_form {x : ℝ} (hx : |x| < 1) :
+private theorem generalized_prop33_closed_form {x : ℝ} (hx : |x| < 1) :
     Hypergeometric.generalized (![1, 3, 1 / 4] : Fin 3 → ℝ) (![1, 1] : Fin 2 → ℝ) (-x) =
       (1 + x) ^ (-(9 / 4 : ℝ)) * (1 + (3 / 2 : ℝ) * x + (21 / 32 : ℝ) * x ^ 2) := by
   have habs : |-x| < 1 := by rwa [abs_neg]
@@ -425,7 +425,7 @@ private theorem generalized_erratum2_closed_form {x : ℝ} (hx : |x| < 1) :
       _ = (1 + x) ^ (-(9 / 4 : ℝ)) * (1 + x) := by rw [Real.rpow_add h1x, Real.rpow_one]
   rw [hp1, hp2]; ring
 
-/-- **Genuine positive-density counterexample for Erratum 2**:
+/-- **Genuine positive-density counterexample for Proposition 3.3 (Meijer-$G$ branch)**:
 for $q = 2$, $\mathbf{a} = (3, 1/4)$, $\mathbf{b} = (1, 1)$ ($\sum (b_i - a_i) = -5/4 \le 0$),
 $\mu_0 = 3/4 \in (0, 1)$, $\sigma = 1$, and $x = 1/2$, the left-bent Mellin–Barnes contour
 density is explicit and strictly positive everywhere on $(0, 1)$,
@@ -522,7 +522,7 @@ theorem prop_stieltjes_bounds_counterexample :
       (Real.rpow_pos_of_pos (sub_pos.mpr hs.2) _)) (Real.Gamma_pos_of_pos (by norm_num))) hpoly
   refine ⟨fun i ↦ by fin_cases i <;> norm_num, by simp [Fin.prod_univ_two]; norm_num, hρ_eq,
     hρ_pos, by rw [show (1 + (1 / 2 : ℝ)) = 3 / 2 by norm_num, Real.rpow_neg_one]; norm_num, ?_⟩
-  rw [generalized_erratum2_closed_form (x := 1 / 2) (by norm_num),
+  rw [generalized_prop33_closed_form (x := 1 / 2) (by norm_num),
     show (1 + (1 / 2 : ℝ)) = 3 / 2 by norm_num,
     show 1 + (3 / 2 : ℝ) * (1 / 2) + (21 / 32 : ℝ) * (1 / 2) ^ 2 = 245 / 128 by norm_num,
     Real.rpow_neg (by norm_num), ← div_eq_inv_mul, lt_div_iff₀ (by positivity)]

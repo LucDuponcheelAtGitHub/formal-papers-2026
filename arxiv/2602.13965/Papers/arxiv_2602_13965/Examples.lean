@@ -26,11 +26,11 @@ standard axioms on `EuclideanSpace ℝ (Fin n)`.
 
 ## Main declarations
 
-- **Example 1.1(i) (`\label{VD11}`, lines 93–101)**:
+- **Example 1.1(i) (lines 93–101)**:
   - `Papers.arxiv_2602_13965.example1_1_i`, `Papers.arxiv_2602_13965.example1_1_i_iff_even`:
     for `r ≥ 1` and `f(x) = x ^ r + Real.cauchyFlatExp x` on `EuclideanSpace ℝ (Fin 1)`,
     `IsLocalMin f 0 ↔ IsLocalMin (taylorPoly r f 0) 0` (and both hold iff `Even r`).
-- **Example 1.1(ii) (`\label{VD11}`, lines 103–104)**:
+- **Example 1.1(ii) (lines 103–104)**:
   - `Papers.arxiv_2602_13965.quadForm`: quadratic form `(1 / 2) * ∑ i j, A i j * x i * x j`.
   - `Papers.arxiv_2602_13965.exists_counterexample_example1_1_ii_nonsymmetric`: counterexample on
     `EuclideanSpace ℝ (Fin 2)` with nonsingular skew-symmetric `A = !![0, 1; -1, 0]` and
@@ -59,9 +59,9 @@ standard axioms on `EuclideanSpace ℝ (Fin n)`.
 
 ## Source correspondence
 
-- Section 1, Example 1.1(i) (`\label{VD11}`, lines 93–101): `example1_1_i`,
+- Section 1, Example 1.1(i) (lines 93–101): `example1_1_i`,
   `example1_1_i_iff_even`.
-- Section 1, Example 1.1(ii) (`\label{VD11}`, lines 103–104):
+- Section 1, Example 1.1(ii) (lines 103–104):
   `exists_counterexample_example1_1_ii_nonsymmetric`, `example1_1_ii_of_isUnit_add_transpose`,
   `example1_1_ii_of_isSymm`.
 - Section 3, Example 3.7(i) (lines 550–563): `example3_7_i_hasGradientLojasiewicz`,
@@ -71,7 +71,7 @@ standard axioms on `EuclideanSpace ℝ (Fin n)`.
 
 ## Formalization Notes
 
-- **Example 1.1(ii) (`\label{VD11}`, lines 103–104, `arXiv:2602.13965v1`)**: The statement
+- **Example 1.1(ii) (lines 103–104, `arXiv:2602.13965v1`)**: The statement
   assumes only that the square matrix `A` is nonsingular (`IsUnit A`) rather than symmetric
   nonsingular (or `IsUnit (A + Aᵀ)`). For the nonsingular skew-symmetric matrix
   `A = !![0, 1; -1, 0]` on `ℝ^2`, `⟨Ax, x⟩ = 0` identically, so `T^2 f(0) ≡ 0` has a local
@@ -81,7 +81,7 @@ standard axioms on `EuclideanSpace ℝ (Fin n)`.
   `example1_1_ii_of_isSymm`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Asymptotics Metric Matrix
 open scoped Topology NNReal ContDiff InnerProductSpace Pointwise Gradient
@@ -320,7 +320,7 @@ private lemma isLocalMin_coord_pow_iff_even {r : ℕ} (hr : 1 ≤ r) :
 
 /-! ### Example 1.1(i) -/
 
-/-- **Example 1.1(i) (`\label{VD11}`, lines 93–101)**: for every `r ≥ 1` and
+/-- **Example 1.1(i) (lines 93–101)**: for every `r ≥ 1` and
 `f(x) = x ^ r + Real.cauchyFlatExp x` on `EuclideanSpace ℝ (Fin 1)`, `f` has a local minimum at
 `0` if and only if `taylorPoly r f 0` has a local minimum at `0`. -/
 theorem example1_1_i (r : ℕ) (hr : 1 ≤ r) :
@@ -429,6 +429,7 @@ theorem example1_1_i_iff_even (r : ℕ) (hr : 1 ≤ r) :
 
 /-- The quadratic form `(1 / 2) * ∑ i j, A i j * x i * x j = (1 / 2) * ⟨Ax, x⟩` associated to a
 real `n × n` matrix `A` on `EuclideanSpace ℝ (Fin n)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def quadForm {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (1 / 2 : ℝ) * ∑ i : Fin n, ∑ j : Fin n, A i j * x i * x j
@@ -574,7 +575,7 @@ private lemma gradient_quadForm {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
         rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
         refine Finset.sum_congr rfl fun j _ ↦ by ring
 
-/-- **Counterexample for Example 1.1(ii) (`\label{VD11}`, lines 103–104)**: without symmetry (or
+/-- **Counterexample for Example 1.1(ii) (lines 103–104)**: without symmetry (or
 nonsingularity of `A + Aᵀ`), nonsingularity of `A` alone does not ensure that `T^2 f(0)` determines
 local minimality of `f(x) = (1/2)⟨Ax, x⟩ + R(x)`. On `EuclideanSpace ℝ (Fin 2)` with
 `A = !![0, 1; -1, 0]` (`det A = 1 ≠ 0`) and `R(x) = -(x 0) ^ 4` (`T^2 R(0) ≡ 0`), `T^2 f(0) ≡ 0`
@@ -621,7 +622,7 @@ theorem exists_counterexample_example1_1_ii_nonsymmetric :
     simp only [PiLp.zero_apply, vec2E_zero] at hle
     linarith [pow_pos (half_pos hδ) 4]
 
-/-- **Sharp repaired Example 1.1(ii) (`\label{VD11}`, lines 103–104)**: for any `n × n` real
+/-- **Sharp repaired Example 1.1(ii) (lines 103–104)**: for any `n × n` real
 matrix `A` whose symmetric part `A + Aᵀ` is nonsingular (`IsUnit (A + Aᵀ)`) and any `C^2`
 remainder `R` at `0` with `taylorPoly 2 R 0 = 0`, `f(x) = quadForm A x + R x` has a local minimum
 at `0` if and only if `taylorPoly 2 f 0` has a local minimum at `0`. -/
@@ -674,7 +675,7 @@ theorem example1_1_ii_of_isUnit_add_transpose {n : ℕ} {A : Matrix (Fin n) (Fin
       simp
   exact isLocalMin_iff_isLocalMin_taylorPoly_of_taylorPoly_isolated le_rfl hf_cd hT1 hiso
 
-/-- **Symmetric case of Example 1.1(ii) (`\label{VD11}`, lines 103–104)**: for any symmetric
+/-- **Symmetric case of Example 1.1(ii) (lines 103–104)**: for any symmetric
 nonsingular `n × n` real matrix `A` (`A.IsSymm` and `IsUnit A`) and any `C^2` remainder `R` at `0`
 with `taylorPoly 2 R 0 = 0`, `f(x) = quadForm A x + R x` has a local minimum at `0` if and only
 if `taylorPoly 2 f 0` has a local minimum at `0`. -/
@@ -699,8 +700,13 @@ theorem example1_1_ii_of_isSymm {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
 /-! ### Example 3.7(i) (Lines 550–563) -/
 
 /-- The coordinate hyperplane `Σ = {(x, y) ∈ ℝ^2 | x = 0}` used in Example 3.7(i). -/
+@[expose, nolint defsWithUnderscore]
 def coordZeroSet2 : Set (EuclideanSpace ℝ (Fin 2)) :=
   {p | p 0 = 0}
+
+/-- Definitional unfolding of `coordZeroSet2`. -/
+theorem coordZeroSet2_def :
+    coordZeroSet2 = {p : EuclideanSpace ℝ (Fin 2) | p 0 = 0} := rfl
 
 private lemma infDist_coordZeroSet2 (p : EuclideanSpace ℝ (Fin 2)) :
     Metric.infDist p coordZeroSet2 = |p 0| := by
@@ -722,8 +728,13 @@ private lemma infDist_coordZeroSet2 (p : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Objective function `f(x, y) = x ^ r + x ^ (r + 1) * Real.cauchyFlatExp y` on `ℝ^2` from
 Example 3.7(i). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ex37iFun (r : ℕ) (p : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (p 0) ^ r + (p 0) ^ (r + 1) * Real.cauchyFlatExp (p 1)
+
+/-- Definitional unfolding of `ex37iFun`. -/
+theorem ex37iFun_def (r : ℕ) (p : EuclideanSpace ℝ (Fin 2)) :
+    ex37iFun r p = (p 0) ^ r + (p 0) ^ (r + 1) * Real.cauchyFlatExp (p 1) := rfl
 
 private lemma gradient_ex37iFun_zero (r : ℕ) (p : EuclideanSpace ℝ (Fin 2)) :
     (gradient (ex37iFun r) p) 0 =
@@ -867,8 +878,13 @@ theorem example3_7_i (r : ℕ) (hr : 1 ≤ r) :
 
 /-- Objective function `f(x, y) = x^3 - 3 x y^k + t Real.cauchyFlatExp y` on `ℝ^2` from
 Example 3.7(ii). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ex37iiFun (t : ℝ) (k : ℕ) (p : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (p 0) ^ 3 - 3 * (p 0) * (p 1) ^ k + t * Real.cauchyFlatExp (p 1)
+
+/-- Definitional unfolding of `ex37iiFun`. -/
+theorem ex37iiFun_def (t : ℝ) (k : ℕ) (p : EuclideanSpace ℝ (Fin 2)) :
+    ex37iiFun t k p = (p 0) ^ 3 - 3 * (p 0) * (p 1) ^ k + t * Real.cauchyFlatExp (p 1) := rfl
 
 private lemma contDiff_ex37iiFun (t : ℝ) (k : ℕ) : ContDiff ℝ ∞ (ex37iiFun t k) :=
   (((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).contDiff.pow 3).sub

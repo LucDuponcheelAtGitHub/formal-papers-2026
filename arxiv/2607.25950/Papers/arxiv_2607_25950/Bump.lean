@@ -114,7 +114,7 @@ Source file: `main.tex` (`arXiv:2607.25950v1`):
   (`uniformCenters_cover_and_overlap`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_25950
 
@@ -127,11 +127,12 @@ section RefBump
 
 /-- Standard compactly supported polynomial reference bump
 $\tilde{\psi}_p(t) = (1 - t^2)^p$ for $t \in [-1, 1]$ and $0$ for $t \notin [-1, 1]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdRefBump (p : ℝ) (t : ℝ) : ℝ :=
   if t ∈ Set.Icc (-1 : ℝ) 1 then (1 - t ^ 2) ^ p else 0
 
 theorem wedmdRefBump_def (p t : ℝ) :
-    wedmdRefBump p t = if t ∈ Set.Icc (-1 : ℝ) 1 then (1 - t ^ 2) ^ p else 0 := rfl
+    wedmdRefBump p t = if t ∈ Set.Icc (-1 : ℝ) 1 then (1 - t ^ 2) ^ p else 0 := by rfl
 
 @[simp, grind =]
 theorem wedmdRefBump_of_mem_Icc {p t : ℝ} (ht : t ∈ Set.Icc (-1 : ℝ) 1) :
@@ -336,28 +337,27 @@ theorem integral_deriv_wedmdRefBump_eq_zero {p : ℝ} (hp : 1 < p) :
     (hc1.continuous_deriv_one.intervalIntegrable (-1) 1),
     wedmdRefBump_one hp0, wedmdRefBump_neg_one hp0, sub_self]
 
-/-- By even symmetry, the integral of $\tilde{\psi}_p$ over $[-1, 1]$ equals twice its integral
-over $[0, 1]$. -/
-theorem integral_wedmdRefBump_eq_two_mul (p : ℝ) :
+/-- By even symmetry, for $0 \le p$, the integral of $\tilde{\psi}_p$ over $[-1, 1]$ equals twice
+its integral over $[0, 1]$. -/
+theorem integral_wedmdRefBump_eq_two_mul {p : ℝ} (hp : 0 ≤ p) :
     ∫ τ in (-1 : ℝ)..1, wedmdRefBump p τ = 2 * ∫ τ in (0 : ℝ)..1, wedmdRefBump p τ := by
-  by_cases hint : IntervalIntegrable (wedmdRefBump p) volume 0 1
-  · have hsymm : ∫ τ in (-1 : ℝ)..0, wedmdRefBump p τ = ∫ τ in (0 : ℝ)..1, wedmdRefBump p τ := by
-      calc
-        ∫ τ in (-1 : ℝ)..0, wedmdRefBump p τ = ∫ τ in (-1 : ℝ)..0, wedmdRefBump p (-τ) := by
-          simp_rw [wedmdRefBump_neg]
-        _ = ∫ τ in (0 : ℝ)..1, wedmdRefBump p τ := by simp
-    have hint_neg : IntervalIntegrable (wedmdRefBump p) volume (-1) 0 := by
-      have hcomp := (IntervalIntegrable.iff_comp_neg (a := (1 : ℝ)) (b := 0)
-        (f := wedmdRefBump p) (by simp)).mp hint.symm
-      simpa only [wedmdRefBump_neg, neg_zero] using hcomp
-    rw [← intervalIntegral.integral_add_adjacent_intervals hint_neg hint, hsymm, two_mul]
-  · have hnot01 : ¬ IntegrableOn (wedmdRefBump p) (Set.Ioc 0 1) volume := fun h ↦
-      hint ⟨h, Set.Ioc_eq_empty (by norm_num : ¬ (1 : ℝ) < 0) ▸ integrableOn_empty⟩
-    have hnot11 : ¬ IntegrableOn (wedmdRefBump p) (Set.Ioc (-1) 1) volume := fun h ↦
-      hnot01 (h.mono_set (Set.Ioc_subset_Ioc (by norm_num) le_rfl))
-    rw [intervalIntegral.integral_of_le (by norm_num : (-1 : ℝ) ≤ 1),
-      intervalIntegral.integral_of_le (by norm_num : (0 : ℝ) ≤ 1),
-      MeasureTheory.integral_undef hnot11, MeasureTheory.integral_undef hnot01, mul_zero]
+  have hint_on : ContinuousOn (fun τ : ℝ ↦ (1 - τ ^ 2) ^ p) (Set.Icc 0 1) :=
+    (continuousOn_const.sub (continuousOn_pow 2)).rpow_const fun _ _ ↦ Or.inr hp
+  have hint : IntervalIntegrable (wedmdRefBump p) volume 0 1 := by
+    refine (hint_on.intervalIntegrable_of_Icc (by norm_num : (0 : ℝ) ≤ 1)).congr_ae ?_
+    refine MeasureTheory.ae_restrict_of_forall_mem measurableSet_uIoc fun τ hτ ↦ ?_
+    rw [Set.uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at hτ
+    exact (wedmdRefBump_of_mem_Icc ⟨by linarith [hτ.1], hτ.2⟩).symm
+  have hsymm : ∫ τ in (-1 : ℝ)..0, wedmdRefBump p τ = ∫ τ in (0 : ℝ)..1, wedmdRefBump p τ := by
+    calc
+      ∫ τ in (-1 : ℝ)..0, wedmdRefBump p τ = ∫ τ in (-1 : ℝ)..0, wedmdRefBump p (-τ) := by
+        simp_rw [wedmdRefBump_neg]
+      _ = ∫ τ in (0 : ℝ)..1, wedmdRefBump p τ := by simp
+  have hint_neg : IntervalIntegrable (wedmdRefBump p) volume (-1) 0 := by
+    have hcomp := (IntervalIntegrable.iff_comp_neg (a := (1 : ℝ)) (b := 0)
+      (f := wedmdRefBump p) (by simp)).mp hint.symm
+    simpa only [wedmdRefBump_neg, neg_zero] using hcomp
+  rw [← intervalIntegral.integral_add_adjacent_intervals hint_neg hint, hsymm, two_mul]
 
 /-- For $0 \le p$, the half-interval mass $\int_0^1 \tilde{\psi}_p(\tau)\,d\tau$ is strictly
 positive. -/
@@ -376,7 +376,7 @@ theorem integral_wedmdRefBump_Icc_zero_one_pos {p : ℝ} (hp : 0 ≤ p) :
 positive. -/
 theorem integral_wedmdRefBump_pos {p : ℝ} (hp : 0 ≤ p) :
     0 < ∫ τ in (-1 : ℝ)..1, wedmdRefBump p τ := by
-  rw [integral_wedmdRefBump_eq_two_mul]; linarith [integral_wedmdRefBump_Icc_zero_one_pos hp]
+  rw [integral_wedmdRefBump_eq_two_mul hp]; linarith [integral_wedmdRefBump_Icc_zero_one_pos hp]
 
 end RefBump
 
@@ -386,14 +386,15 @@ section TestFunc
 
 /-- Translated and rescaled polynomial bump test function
 $\psi_{p,r,c}(t) = \tilde{\psi}_p(2(t - c)/r)$ centered at $c$ with support width $r$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdTestFunc (p r c : ℝ) (t : ℝ) : ℝ := wedmdRefBump p (2 * (t - c) / r)
 
 theorem wedmdTestFunc_def (p r c t : ℝ) :
-    wedmdTestFunc p r c t = wedmdRefBump p (2 * (t - c) / r) := rfl
+    wedmdTestFunc p r c t = wedmdRefBump p (2 * (t - c) / r) := by rfl
 
 @[simp, grind =]
 theorem wedmdTestFunc_apply (p r c t : ℝ) :
-    wedmdTestFunc p r c t = wedmdRefBump p (2 * (t - c) / r) := rfl
+    wedmdTestFunc p r c t = wedmdRefBump p (2 * (t - c) / r) := by rfl
 
 private lemma rescale_mem_Icc_iff {r c t : ℝ} (hr : 0 < r) :
     2 * (t - c) / r ∈ Set.Icc (-1 : ℝ) 1 ↔ t ∈ Set.Icc (c - r / 2) (c + r / 2) := by
@@ -405,15 +406,17 @@ private lemma rescale_mem_Ioo_iff {r c t : ℝ} (hr : 0 < r) :
   simp only [Set.mem_Ioo, div_lt_iff₀ hr, lt_div_iff₀ hr]
   constructor <;> intro ⟨h1, h2⟩ <;> exact ⟨by linarith, by linarith⟩
 
-/-- The test function $\psi_{p,r,c}$ is everywhere nonnegative. -/
-theorem wedmdTestFunc_nonneg (p r c t : ℝ) : 0 ≤ wedmdTestFunc p r c t := wedmdRefBump_nonneg p _
+/-- For $0 \le p$ and $0 < r$, the test function $\psi_{p,r,c}$ is everywhere nonnegative. -/
+theorem wedmdTestFunc_nonneg (p r : ℝ) (_hp : 0 ≤ p) (_hr : 0 < r) (c t : ℝ) :
+    0 ≤ wedmdTestFunc p r c t := wedmdRefBump_nonneg p _
 
-/-- For $0 \le p$, the test function satisfies $\psi_{p,r,c}(t) \le 1$ everywhere. -/
-theorem wedmdTestFunc_le_one {p : ℝ} (hp : 0 ≤ p) (r c t : ℝ) : wedmdTestFunc p r c t ≤ 1 :=
+/-- For $0 \le p$ and $0 < r$, the test function satisfies $\psi_{p,r,c}(t) \le 1$ everywhere. -/
+theorem wedmdTestFunc_le_one {p : ℝ} (hp : 0 ≤ p) (r : ℝ) (_hr : 0 < r) (c t : ℝ) :
+    wedmdTestFunc p r c t ≤ 1 :=
   wedmdRefBump_le_one hp _
 
-/-- At its center $t = c$, the test function evaluates to $1$. -/
-theorem wedmdTestFunc_self (p r c : ℝ) : wedmdTestFunc p r c c = 1 := by simp
+/-- For $0 < r$, at its center $t = c$, the test function evaluates to $1$. -/
+theorem wedmdTestFunc_self (p r : ℝ) (_hr : 0 < r) (c : ℝ) : wedmdTestFunc p r c c = 1 := by simp
 
 /-- For $0 < r$, the test function vanishes outside $[c - r/2, c + r/2]$. -/
 theorem wedmdTestFunc_eq_zero_of_notMem_Icc {p r c t : ℝ} (hr : 0 < r)
@@ -431,20 +434,20 @@ theorem tsupport_wedmdTestFunc {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (c : ℝ) :
     tsupport (wedmdTestFunc p r c) = Set.Icc (c - r / 2) (c + r / 2) := by
   rw [tsupport, support_wedmdTestFunc hp hr c, closure_Ioo (by linarith : c - r / 2 ≠ c + r / 2)]
 
-/-- For $0 < p$, the test function $\psi_{p,r,c}$ is continuous on $\mathbb{R}$. -/
-theorem continuous_wedmdTestFunc {p : ℝ} (hp : 0 < p) (r c : ℝ) :
+/-- For $0 < p$ and $0 < r$, the test function $\psi_{p,r,c}$ is continuous on $\mathbb{R}$. -/
+theorem continuous_wedmdTestFunc {p : ℝ} (hp : 0 < p) (r : ℝ) (_hr : 0 < r) (c : ℝ) :
     Continuous (wedmdTestFunc p r c) :=
   (continuous_wedmdRefBump hp).comp
     ((continuous_const.mul (continuous_id.sub continuous_const)).div_const r)
 
-/-- For $1 < p$, the test function $\psi_{p,r,c}$ belongs to $C^1(\mathbb{R})$. -/
-theorem contDiff_one_wedmdTestFunc {p : ℝ} (hp : 1 < p) (r c : ℝ) :
+/-- For $1 < p$ and $0 < r$, the test function $\psi_{p,r,c}$ belongs to $C^1(\mathbb{R})$. -/
+theorem contDiff_one_wedmdTestFunc {p : ℝ} (hp : 1 < p) (r : ℝ) (_hr : 0 < r) (c : ℝ) :
     ContDiff ℝ 1 (wedmdTestFunc p r c) :=
   (contDiff_one_wedmdRefBump hp).comp
     ((contDiff_const.mul (contDiff_id.sub contDiff_const)).div_const r)
 
-/-- Chain-rule formula for the derivative of $\psi_{p,r,c}$ when $1 < p$. -/
-theorem deriv_wedmdTestFunc {p : ℝ} (hp : 1 < p) (r c t : ℝ) :
+/-- Chain-rule formula for the derivative of $\psi_{p,r,c}$ when $1 < p$ and $0 < r$. -/
+theorem deriv_wedmdTestFunc {p : ℝ} (hp : 1 < p) (r : ℝ) (_hr : 0 < r) (c t : ℝ) :
     deriv (wedmdTestFunc p r c) t = (2 / r) * deriv (wedmdRefBump p) (2 * (t - c) / r) := by
   have hlin : HasDerivAt (fun x : ℝ ↦ 2 * (x - c) / r) (2 / r) t := by
     simpa using (((hasDerivAt_id t).sub_const c).const_mul 2).div_const r
@@ -472,12 +475,12 @@ private lemma deriv_wedmdRefBump_eq_zero_of_notMem_Ioo {p s : ℝ} (hp : 1 < p)
 
 private lemma deriv_wedmdTestFunc_eq_zero_of_le_sub_half {p r c t : ℝ} (hp : 1 < p) (hr : 0 < r)
     (ht : t ≤ c - r / 2) : deriv (wedmdTestFunc p r c) t = 0 := by
-  rw [deriv_wedmdTestFunc hp r c t, deriv_wedmdRefBump_eq_zero_of_notMem_Ioo hp
+  rw [deriv_wedmdTestFunc hp r hr c t, deriv_wedmdRefBump_eq_zero_of_notMem_Ioo hp
     (mt (rescale_mem_Ioo_iff hr).mp fun hm ↦ ht.not_gt hm.1), mul_zero]
 
 private lemma deriv_wedmdTestFunc_eq_zero_of_add_half_le {p r c t : ℝ} (hp : 1 < p) (hr : 0 < r)
     (ht : c + r / 2 ≤ t) : deriv (wedmdTestFunc p r c) t = 0 := by
-  rw [deriv_wedmdTestFunc hp r c t, deriv_wedmdRefBump_eq_zero_of_notMem_Ioo hp
+  rw [deriv_wedmdTestFunc hp r hr c t, deriv_wedmdRefBump_eq_zero_of_notMem_Ioo hp
     (mt (rescale_mem_Ioo_iff hr).mp fun hm ↦ ht.not_gt hm.2), mul_zero]
 
 /-- When $0 < p$, $0 < r$, and $r / 2 \le c$, the test function vanishes at $t = 0$. -/
@@ -547,7 +550,7 @@ theorem integral_wedmdTestFunc_smul_eq {p r c tf : ℝ} {h : ℝ → F}
       (r / 2) • ∫ τ in (-1 : ℝ)..1, (wedmdRefBump p τ) • h (c + (r / 2) * τ) := by
   rw [integral_eq_smul_integral_Icc_neg_one_one c r (g := fun t ↦ (wedmdTestFunc p r c t) • h t)
     (by linarith) hr.le (by linarith)
-    ((continuous_wedmdTestFunc hp r c).continuousOn.smul hh)
+    ((continuous_wedmdTestFunc hp r hr c).continuousOn.smul hh)
     (fun t ht ↦ by rw [wedmdTestFunc_eq_zero_of_le_sub_half hp hr ht.2, zero_smul])
     (fun t ht ↦ by rw [wedmdTestFunc_eq_zero_of_add_half_le hp hr ht.1, zero_smul])]
   congr 1
@@ -566,14 +569,14 @@ theorem integral_deriv_wedmdTestFunc_smul_eq {p r c tf : ℝ} {h : ℝ → F}
   rw [integral_eq_smul_integral_Icc_neg_one_one c r
     (g := fun t ↦ (deriv (wedmdTestFunc p r c) t) • h t)
     (by linarith) hr.le (by linarith)
-    ((contDiff_one_wedmdTestFunc hp r c).continuous_deriv_one.continuousOn.smul hh)
+    ((contDiff_one_wedmdTestFunc hp r hr c).continuous_deriv_one.continuousOn.smul hh)
     (fun t ht ↦ by rw [deriv_wedmdTestFunc_eq_zero_of_le_sub_half hp hr ht.2, zero_smul])
     (fun t ht ↦ by rw [deriv_wedmdTestFunc_eq_zero_of_add_half_le hp hr ht.1, zero_smul]),
     ← intervalIntegral.integral_smul]
   refine intervalIntegral.integral_congr fun τ _ ↦ ?_
   have hτ : 2 * (c + r / 2 * τ - c) / r = τ := by field_simp; ring
   have hrc : (r / 2) * (2 / r) = 1 := by field_simp
-  rw [deriv_wedmdTestFunc hp, hτ, smul_smul, ← mul_assoc, hrc, one_mul]
+  rw [deriv_wedmdTestFunc hp r hr, hτ, smul_smul, ← mul_assoc, hrc, one_mul]
 
 /-- Exact $L^2$ norm-square integral of $\psi_{p,r,c}$ on $[0, t_f]$ when its support
 $[c - r/2, c + r/2]$ is contained in $[0, t_f]$. -/
@@ -582,7 +585,7 @@ theorem integral_sq_wedmdTestFunc_eq {p r c tf : ℝ} (hp : 0 < p) (hr : 0 < r)
     ∫ t in (0 : ℝ)..tf, (wedmdTestFunc p r c t) ^ 2 =
       (r / 2) * ∫ τ in (-1 : ℝ)..1, (1 - τ ^ 2) ^ (2 * p) := by
   have key := integral_wedmdTestFunc_smul_eq (h := wedmdTestFunc p r c) hp hr hc_lo hc_hi
-    (continuous_wedmdTestFunc hp r c).continuousOn
+    (continuous_wedmdTestFunc hp r hr c).continuousOn
   simp only [smul_eq_mul, ← sq] at key; rw [key]; congr 1
   refine intervalIntegral.integral_congr fun τ hτ ↦ ?_
   rw [Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)] at hτ
@@ -615,7 +618,7 @@ theorem integral_sq_wedmdTestFunc_le {p r tf : ℝ} (hp : 0 ≤ p) (hr : 0 < r) 
         ((MeasureTheory.integral_indicator measurableSet_Icc).trans
           (by simp [Real.volume_real_Icc_of_le (by linarith : c - r / 2 ≤ c + r / 2)]))
   · let sqf : ℝ → ℝ := fun t ↦ (wedmdTestFunc p r c t) ^ 2
-    have hcont_sqf : Continuous sqf := (continuous_wedmdTestFunc hp_pos r c).pow 2
+    have hcont_sqf : Continuous sqf := (continuous_wedmdTestFunc hp_pos r hr c).pow 2
     have hmono := intervalIntegral.integral_mono_interval (min_le_left 0 (c - r / 2)) htf
       (le_max_left tf (c + r / 2)) (ae_of_all _ fun _ ↦ sq_nonneg _)
       (hcont_sqf.intervalIntegrable (μ := volume) _ _)
@@ -640,18 +643,19 @@ end AffineRescaling
 section OverlapAndCovering
 
 /-- Adjacent rescaled bumps $\psi_{p,r,c_1}$ and $\psi_{p,r,c_2}$ agree at their midpoint
-$(c_1 + c_2)/2$. -/
-theorem wedmdTestFunc_midpoint_symm (p r c₁ c₂ : ℝ) :
+$(c_1 + c_2)/2$ for $0 \le p$ and $0 < r$. -/
+theorem wedmdTestFunc_midpoint_symm (p r : ℝ) (_hp : 0 ≤ p) (_hr : 0 < r) (c₁ c₂ : ℝ) :
     wedmdTestFunc p r c₁ ((c₁ + c₂) / 2) = wedmdTestFunc p r c₂ ((c₁ + c₂) / 2) := by
   rw [wedmdTestFunc_apply, wedmdTestFunc_apply, ← wedmdRefBump_neg p (2 * ((c₁ + c₂) / 2 - c₂) / r)]
   congr 1; ring
 
 /-- Paper overlap spacing parameter $\frac{r}{2}\sqrt{1 - s^{1/p}}$, equal to the exact
 center-to-midpoint half-spacing $t_* - c_k$ at overlap level $s$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdOverlapSpacing (r s p : ℝ) : ℝ := (r / 2) * Real.sqrt (1 - s ^ (1 / p))
 
 theorem wedmdOverlapSpacing_def (r s p : ℝ) :
-    wedmdOverlapSpacing r s p = (r / 2) * Real.sqrt (1 - s ^ (1 / p)) := rfl
+    wedmdOverlapSpacing r s p = (r / 2) * Real.sqrt (1 - s ^ (1 / p)) := by rfl
 
 private lemma one_sub_rpow_inv_pos {s p : ℝ} (hp : 0 < p) (hs0 : 0 < s) (hs1 : s < 1) :
     0 < 1 - s ^ (1 / p) := by
@@ -685,7 +689,7 @@ theorem sub_eq_two_mul_wedmdOverlapSpacing_iff {r s p c₁ c₂ : ℝ} (hr : 0 <
     (hs0 : 0 < s) (hs1 : s < 1) (hc : c₁ ≤ c₂) :
     c₂ - c₁ = 2 * wedmdOverlapSpacing r s p ↔
       wedmdTestFunc p r c₁ ((c₁ + c₂) / 2) = s ∧ wedmdTestFunc p r c₂ ((c₁ + c₂) / 2) = s := by
-  have hsymm := wedmdTestFunc_midpoint_symm p r c₁ c₂
+  have hsymm := wedmdTestFunc_midpoint_symm p r hp.le hr c₁ c₂
   have harg : 2 * ((c₁ + c₂) / 2 - c₁) / r = (c₂ - c₁) / r := by field_simp; ring
   have h1sub_pos : 0 < 1 - s ^ (1 / p) := one_sub_rpow_inv_pos hp hs0 hs1
   have h1sub_lt1 : 1 - s ^ (1 / p) < 1 := one_sub_rpow_inv_lt_one hs0 p
@@ -777,11 +781,12 @@ theorem wedmdOverlapSpacing_midpoint_ne_counterexample :
 
 /-- Paper covering index count $K = \left\lceil \frac{2(t_f - r)}{r\sqrt{1 - s^{1/p}}} \right\rceil$
 giving $K + 1$ test functions indexed by $0, \dots, K$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdTestCount (tf r s p : ℝ) : ℕ :=
   ⌈2 * (tf - r) / (r * Real.sqrt (1 - s ^ (1 / p)))⌉₊
 
 theorem wedmdTestCount_def (tf r s p : ℝ) :
-    wedmdTestCount tf r s p = ⌈2 * (tf - r) / (r * Real.sqrt (1 - s ^ (1 / p)))⌉₊ := rfl
+    wedmdTestCount tf r s p = ⌈2 * (tf - r) / (r * Real.sqrt (1 - s ^ (1 / p)))⌉₊ := by rfl
 
 private lemma div_wedmdOverlapSpacing_eq (tf r s p : ℝ) :
     (tf - r) / wedmdOverlapSpacing r s p =
@@ -968,18 +973,21 @@ end OverlapAndCovering
 section EdgeStepExponent
 
 /-- Discrete half-support grid step count $m_s = \lfloor r / (2\,\delta t) \rfloor$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdHalfSupportSteps (r dt : ℝ) : ℕ := ⌊r / (2 * dt)⌋₊
 
-theorem wedmdHalfSupportSteps_def (r dt : ℝ) : wedmdHalfSupportSteps r dt = ⌊r / (2 * dt)⌋₊ := rfl
+theorem wedmdHalfSupportSteps_def (r dt : ℝ) :
+    wedmdHalfSupportSteps r dt = ⌊r / (2 * dt)⌋₊ := by rfl
 
 /-- Logarithmic edge-step exponent formula
 $p = \log(\tau_l) / \log((2 m_s - 1) / m_s^2)$ setting the reference bump value one discrete step
 inward from the support boundary equal to $\tau_l$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdEdgeExponent (m_s : ℕ) (τ_l : ℝ) : ℝ :=
   Real.log τ_l / Real.log ((2 * (m_s : ℝ) - 1) / (m_s : ℝ) ^ 2)
 
 theorem wedmdEdgeExponent_def (m_s : ℕ) (τ_l : ℝ) :
-    wedmdEdgeExponent m_s τ_l = Real.log τ_l / Real.log ((2 * (m_s : ℝ) - 1) / (m_s : ℝ) ^ 2) :=
+    wedmdEdgeExponent m_s τ_l = Real.log τ_l / Real.log ((2 * (m_s : ℝ) - 1) / (m_s : ℝ) ^ 2) := by
   rfl
 
 private lemma edge_base_eq (m_s : ℕ) (hm : 2 ≤ m_s) :

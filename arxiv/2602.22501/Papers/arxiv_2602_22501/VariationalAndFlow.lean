@@ -28,11 +28,11 @@ spectral/collocation grid in Sections 3–4 (`double_periodic_Kerr.tex:405-445, 
 of Ortiz and Peraza (`arXiv:2602.22501v1`):
 
 * Multi-horizon Dirichlet/Neumann axis constants and outer twist boundary profile (`:406-445`).
-* Double periodic Schwarzschild potential (`\eqref{KNMsol}`, `:503-516`), binary and
+* Double periodic Schwarzschild potential (`Eq. (38)`, `:503-516`), binary and
   multi-horizon Kerr initial seeds (`:476-491, 545-570`), parity/periodicity, and decay sign note.
-* Parabolic flow equations (`\eqref{PF1}`, `\eqref{PF2}`), decomposition (`\eqref{bar_sigma_eq}`,
-  `\eqref{bar_omega_eq}`), and counterexample for the omitted square in `\eqref{bar_sigma_eq}`.
-* Chebyshev-$\rho$ and uniform-$z$ spectral/collocation grid (`\eqref{grid}`, `:615-639`).
+* Parabolic flow equations (`Eqs. (41)–(42)`), decomposition (`Eqs. (44)–(45)`),
+  and counterexample for the omitted square in `Eq. (44)`.
+* Chebyshev-$\rho$ and uniform-$z$ spectral/collocation grid (`Eq. (46)`, `:615-639`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ of Ortiz and Peraza (`arXiv:2602.22501v1`):
 * `Papers.arxiv_2602_22501.doublePSPotential`, `doublePSPotential_add_period`,
   `isAxisymmetricHarmonicOn_doublePSPotential`, `doublePSPotential_asymp_log`,
   `seedSigmaNd`, `seedOmegaNd`, `seedSigmaInf`, `seedOmegaInf`, `seedDecaySignNote`.
-* `Papers.arxiv_2602_22501.pfRhsSigma`, `pfRhsOmega`, `barSigmaRhs_repaired`, `barOmegaRhs`,
+* `Papers.arxiv_2602_22501.pfRhsSigma`, `pfRhsOmega`, `barSigmaRhsRepaired`, `barOmegaRhs`,
   `pfRhsSigma_decomp`, `pfRhsOmega_decomp`, `literal_bar_sigma_eq_missing_square`.
 * `Papers.arxiv_2602_22501.chebRho`, `unifZ`, `chebRho_zero`, `chebRho_last`,
   `chebRho_mem_Icc`, `chebRho_strictMono`, `unifZ_ne_zero_of_even`, `horizon_length_grid_eq`,
@@ -58,7 +58,7 @@ of Ortiz and Peraza (`arXiv:2602.22501v1`):
 
 * Line `:570`: image regularization `-(4M/(nL))` cancels `+2M/r` rather than literal `-2M/r`
   (`seedDecaySignNote`).
-* Lines `:577-578` (`\eqref{bar_sigma_eq}`): literal `|\partial \omega_\pm|` omits the square
+* Lines `:577-578` (`Eq. (44)`): literal `|\partial \omega_\pm|` omits the square
   required in `|\partial \omega_\pm|^2` (`literal_bar_sigma_eq_missing_square`).
 -/
 
@@ -224,7 +224,7 @@ end MultiHorizonBC
 
 section SeedsAndDoublePS
 
-/-- Double periodic Schwarzschild potential `u_PS = u_PS^- + u_PS^+` (`\eqref{KNMsol}`,
+/-- Double periodic Schwarzschild potential `u_PS = u_PS^- + u_PS^+` (`Eq. (38)`,
 `:504-515`) built from two half-period-shifted periodic Weyl rods using
 `u_0 = \ln V_0 = -\sigma_0 = -\mathrm{rodPot}\,m` and Schwarzschild rod half-length `m = M`:
 `-(periodicRod L m (ρ, z + L / 4) + periodicRod L m (ρ, z - L / 4))`. -/
@@ -305,7 +305,7 @@ theorem isAxisymmetricHarmonicOn_doublePSPotential {L m : ℝ} (hL : 0 < L) (hm 
     hshift (L / 4) p hp, hsub, hshift (-L / 4) p hp]
   ring
 
-/-- Uniform large-$\rho$ logarithmic asymptotic for `doublePSPotential` (`\eqref{KNMsol}`,
+/-- Uniform large-$\rho$ logarithmic asymptotic for `doublePSPotential` (`Eq. (38)`,
 `:515`, with Schwarzschild rod half-length `m = M`):
 `|doublePSPotential L m (ρ, z) - (8 * m / L) * log ρ| ≤ C`. -/
 theorem doublePSPotential_asymp_log {L m : ℝ} (hL : 0 < L) (hm : 0 < m) :
@@ -431,14 +431,14 @@ theorem seedOmegaInf_def (ω₀ : ℝ × ℝ → ℝ → ℝ) (D L J : ℝ) (p :
     seedOmegaInf ω₀ D L J p =
       kerrMinus ω₀ D J p + kerrPlus ω₀ D J p + seedOmegaRegInf ω₀ D L J p := by rfl
 
-/-- Multi-horizon seed sum `σ₀ = ∑_{i} σ_{0,i}` (`\eqref{sum_Kerrs_multi_ho}`, `:478`). -/
+/-- Multi-horizon seed sum `σ₀ = ∑_{i} σ_{0,i}` (`:478`). -/
 def multiHorizonSeedSigma0 {N : ℕ} (σ₀ : Fin N → ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   ∑ i : Fin N, σ₀ i p
 
 theorem multiHorizonSeedSigma0_def {N : ℕ} (σ₀ : Fin N → ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     multiHorizonSeedSigma0 σ₀ p = ∑ i : Fin N, σ₀ i p := by rfl
 
-/-- Multi-horizon seed sum `ω₀ = ∑_{i} ω_{0,i} + C₀` (`\eqref{sum_Kerrs_multi_ho}`, `:478`). -/
+/-- Multi-horizon seed sum `ω₀ = ∑_{i} ω_{0,i} + C₀` (`:478`). -/
 def multiHorizonSeedOmega0 {N : ℕ} (ω₀ : Fin N → ℝ × ℝ → ℝ) (C₀ : ℝ) (p : ℝ × ℝ) : ℝ :=
   (∑ i : Fin N, ω₀ i p) + C₀
 
@@ -648,7 +648,7 @@ theorem seedOmegaInf_add_period {ω₀ : ℝ × ℝ → ℝ → ℝ} {D L J ρ z
         seed_telescoping_diff ω₀ D 0 L J ρ z N
   exact sub_eq_zero.mp (tendsto_nhds_unique hlhs ((tendsto_congr hpart).mpr hlim))
 
-/-- **Erratum / sign clarification (`:570`)**: in `\eqref{sig_om_desc}` (`:560-563`), subtracting
+/-- **Erratum / sign clarification (`:570`)**: in Eq. (43) (`:560-563`), subtracting
 `4M / (n L)` cancels a leading `+2M / r` asymptote (`Summable` for `+2M / √((z ± nL)² + ρ²)`),
 whereas the literal `-2M / r` stated at `:570` reinforces `-4M / (n L)` and diverges (`¬ Summable`).
 -/
@@ -804,7 +804,7 @@ def planarInner (f g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
 theorem planarInner_def (f g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     planarInner f g p = partialRho f p * partialRho g p + partialZ f p * partialZ g p := by rfl
 
-/-- Right-hand side of the parabolic flow equation `\eqref{PF1}` (`:530-531`) for `σ`. -/
+/-- Right-hand side of the parabolic flow equation Eq. (41) (`:530-531`) for `σ`. -/
 def pfRhsSigma (σ ω : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   axisymmetricLaplacian σ p + Real.exp (-2 * σ p) * planarGradSq ω p / p.1 ^ 4
 
@@ -812,7 +812,7 @@ theorem pfRhsSigma_def (σ ω : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     pfRhsSigma σ ω p =
       axisymmetricLaplacian σ p + Real.exp (-2 * σ p) * planarGradSq ω p / p.1 ^ 4 := by rfl
 
-/-- Right-hand side of the parabolic flow equation `\eqref{PF2}` (`:532-533`) for `ω`. -/
+/-- Right-hand side of the parabolic flow equation Eq. (42) (`:532-533`) for `ω`. -/
 def pfRhsOmega (σ ω : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   axisymmetricLaplacian ω p - 4 * partialRho ω p / p.1 - 2 * planarInner ω σ p
 
@@ -830,8 +830,8 @@ theorem pfRhsOmega_eq_zero_iff (σ ω : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
   rw [pfRhsOmega_def, planarInner_def, isREE2At_def]
   constructor <;> intro h <;> linarith
 
-/-- Repaired parabolic flow RHS `\eqref{bar_sigma_eq}` (`:576-588`) with `|∂ω_±|²`. -/
-def barSigmaRhs_repaired (σm σp σr σb ωm ωp ωr ωb : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+/-- Repaired parabolic flow RHS Eq. (44) (`:576-588`) with `|∂ω_±|²`. -/
+def barSigmaRhsRepaired (σm σp σr σb ωm ωp ωr ωb : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   axisymmetricLaplacian σb p + axisymmetricLaplacian σr p +
     Real.exp (-2 * σm p) * planarGradSq ωm p / p.1 ^ 4 *
       (Real.exp (-2 * (σb p + σp p + σr p)) - 1) +
@@ -843,7 +843,7 @@ def barSigmaRhs_repaired (σm σp σr σb ωm ωp ωr ωb : ℝ × ℝ → ℝ) 
           planarInner ωm ωp p + planarInner ωb ωm p + planarInner ωb ωp p))
 
 theorem barSigmaRhs_repaired_def (σm σp σr σb ωm ωp ωr ωb : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
-    barSigmaRhs_repaired σm σp σr σb ωm ωp ωr ωb p =
+    barSigmaRhsRepaired σm σp σr σb ωm ωp ωr ωb p =
       axisymmetricLaplacian σb p + axisymmetricLaplacian σr p +
         Real.exp (-2 * σm p) * planarGradSq ωm p / p.1 ^ 4 *
           (Real.exp (-2 * (σb p + σp p + σr p)) - 1) +
@@ -854,9 +854,9 @@ theorem barSigmaRhs_repaired_def (σm σp σr σb ωm ωp ωr ωb : ℝ × ℝ �
             2 * (planarInner ωr ωm p + planarInner ωr ωp p + planarInner ωr ωb p +
               planarInner ωm ωp p + planarInner ωb ωm p + planarInner ωb ωp p)) := by rfl
 
-/-- Literal parabolic flow RHS `\eqref{bar_sigma_eq}` (`:577-578`) containing the missing-square
+/-- Literal parabolic flow RHS Eq. (44) (`:577-578`) containing the missing-square
 typo `|∂ω_±|` in place of `|∂ω_±|²`. -/
-def barSigmaRhs_literal (σm σp σr σb ωm ωp ωr ωb : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+def barSigmaRhsLiteral (σm σp σr σb ωm ωp ωr ωb : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   axisymmetricLaplacian σb p + axisymmetricLaplacian σr p +
     Real.exp (-2 * σm p) * Real.sqrt (planarGradSq ωm p) / p.1 ^ 4 *
       (Real.exp (-2 * (σb p + σp p + σr p)) - 1) +
@@ -868,7 +868,7 @@ def barSigmaRhs_literal (σm σp σr σb ωm ωp ωr ωb : ℝ × ℝ → ℝ) (
           planarInner ωm ωp p + planarInner ωb ωm p + planarInner ωb ωp p))
 
 theorem barSigmaRhs_literal_def (σm σp σr σb ωm ωp ωr ωb : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
-    barSigmaRhs_literal σm σp σr σb ωm ωp ωr ωb p =
+    barSigmaRhsLiteral σm σp σr σb ωm ωp ωr ωb p =
       axisymmetricLaplacian σb p + axisymmetricLaplacian σr p +
         Real.exp (-2 * σm p) * Real.sqrt (planarGradSq ωm p) / p.1 ^ 4 *
           (Real.exp (-2 * (σb p + σp p + σr p)) - 1) +
@@ -879,7 +879,7 @@ theorem barSigmaRhs_literal_def (σm σp σr σb ωm ωp ωr ωb : ℝ × ℝ �
             2 * (planarInner ωr ωm p + planarInner ωr ωp p + planarInner ωr ωb p +
               planarInner ωm ωp p + planarInner ωb ωm p + planarInner ωb ωp p)) := by rfl
 
-/-- Decomposed parabolic flow RHS `\eqref{bar_omega_eq}` (`:590-603`) for `ω̄`. -/
+/-- Decomposed parabolic flow RHS Eq. (45) (`:590-603`) for `ω̄`. -/
 def barOmegaRhs (σm σp σr σb ωm ωp ωr ωb : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   axisymmetricLaplacian ωb p + axisymmetricLaplacian ωr p -
     (4 / p.1) * (partialRho ωr p + partialRho ωb p) -
@@ -942,7 +942,7 @@ private lemma axisymmetricLaplacian_sum4 {f₁ f₂ f₃ f₄ : ℝ × ℝ → �
   rw [hfun, axisymmetricLaplacian_add h123 hc4, axisymmetricLaplacian_add h12 hc3,
     axisymmetricLaplacian_add hc1 hc2]
 
-/-- Exact parabolic flow decomposition for `σ` (`\eqref{bar_sigma_eq}`, `:575-588`). -/
+/-- Exact parabolic flow decomposition for `σ` (Eq. (44), `:575-588`). -/
 theorem pfRhsSigma_decomp {σm σp σr σb ωm ωp ωr ωb : ℝ × ℝ → ℝ}
     (hσm : ContDiffOn ℝ 2 σm meridionalHalfPlane) (hσp : ContDiffOn ℝ 2 σp meridionalHalfPlane)
     (hσr : ContDiffOn ℝ 2 σr meridionalHalfPlane) (hσb : ContDiffOn ℝ 2 σb meridionalHalfPlane)
@@ -953,7 +953,7 @@ theorem pfRhsSigma_decomp {σm σp σr σb ωm ωp ωr ωb : ℝ × ℝ → ℝ}
     {p : ℝ × ℝ} (hp : p ∈ meridionalHalfPlane) :
     pfRhsSigma (fun q ↦ σm q + σp q + σr q + σb q)
         (fun q ↦ ωm q + ωp q + ωr q + ωb q) p =
-      barSigmaRhs_repaired σm σp σr σb ωm ωp ωr ωb p := by
+      barSigmaRhsRepaired σm σp σr σb ωm ωp ωr ωb p := by
   rw [isReducedEinsteinOn_def] at hree_m hree_p
   rw [pfRhsSigma_def, axisymmetricLaplacian_sum4 hσm hσp hσr hσb hp, planarGradSq_def,
     partialRho_sum4 (hωm.of_le (by norm_num)) (hωp.of_le (by norm_num))
@@ -1017,7 +1017,7 @@ theorem pfRhsSigma_decomp {σm σp σr σb ωm ωp ωr ωb : ℝ × ℝ → ℝ}
   rw [hsplit]
   ring
 
-/-- Exact parabolic flow decomposition for `ω` (`\eqref{bar_omega_eq}`, `:590-603`). -/
+/-- Exact parabolic flow decomposition for `ω` (Eq. (45), `:590-603`). -/
 theorem pfRhsOmega_decomp {σm σp σr σb ωm ωp ωr ωb : ℝ × ℝ → ℝ}
     (hσm : ContDiffOn ℝ 2 σm meridionalHalfPlane) (hσp : ContDiffOn ℝ 2 σp meridionalHalfPlane)
     (hσr : ContDiffOn ℝ 2 σr meridionalHalfPlane) (hσb : ContDiffOn ℝ 2 σb meridionalHalfPlane)
@@ -1047,10 +1047,10 @@ theorem pfRhsOmega_decomp {σm σp σr σb ωm ωp ωr ωb : ℝ × ℝ → ℝ}
   simp only [planarInner_def]
   ring
 
-/-- **Erratum witness for `\eqref{bar_sigma_eq}` (`:577-578`)**: on the globally smooth Ehlers-type
+/-- **Erratum witness for Eq. (44) (`:577-578`)**: on the globally smooth Ehlers-type
 reduced-Einstein solution `σ_m(ρ, z) = -log(1 + 4 ρ⁴)`, `ω_m(ρ, z) = 2 ρ⁴ / (1 + 4 ρ⁴)`
 together with `(σ_p, ω_p) = (0, 0)`, `σ_r = ω_r = ω_b = 0`, and `σ_b = 1`, all standing hypotheses
-of `pfRhsSigma_decomp` hold on `meridionalHalfPlane`, while `barSigmaRhs_literal` (using
+of `pfRhsSigma_decomp` hold on `meridionalHalfPlane`, while `barSigmaRhsLiteral` (using
 `|∂ω_-|` instead of `|∂ω_-|²`) disagrees with `pfRhsSigma` at `(1, 0)`. -/
 theorem literal_bar_sigma_eq_missing_square :
     let σm : ℝ × ℝ → ℝ := fun p ↦ -Real.log (1 + 4 * p.1 ^ 4)
@@ -1062,9 +1062,9 @@ theorem literal_bar_sigma_eq_missing_square :
     IsReducedEinsteinOn σm ωm meridionalHalfPlane ∧
     IsReducedEinsteinOn z0 z0 meridionalHalfPlane ∧
     pfRhsSigma (fun q ↦ σm q + z0 q + z0 q + σb q) (fun q ↦ ωm q + z0 q + z0 q + z0 q) (1, 0) =
-      barSigmaRhs_repaired σm z0 z0 σb ωm z0 z0 z0 (1, 0) ∧
+      barSigmaRhsRepaired σm z0 z0 σb ωm z0 z0 z0 (1, 0) ∧
     pfRhsSigma (fun q ↦ σm q + z0 q + z0 q + σb q) (fun q ↦ ωm q + z0 q + z0 q + z0 q) (1, 0) ≠
-      barSigmaRhs_literal σm z0 z0 σb ωm z0 z0 z0 (1, 0) := by
+      barSigmaRhsLiteral σm z0 z0 σb ωm z0 z0 z0 (1, 0) := by
   dsimp only
   let σm : ℝ × ℝ → ℝ := fun p ↦ -Real.log (1 + 4 * p.1 ^ 4)
   let ωm : ℝ × ℝ → ℝ := fun p ↦ 2 * p.1 ^ 4 / (1 + 4 * p.1 ^ 4)
@@ -1195,7 +1195,7 @@ end ParabolicFlow
 
 section GridDiscretization
 
-/-- Chebyshev radial collocation grid `\eqref{grid}` (`:617`):
+/-- Chebyshev radial collocation grid Eq. (46) (`:617`):
 `ρ_i = (1 / 2) * ρ_max * (1 - cos (π * i / N_ρ))`. -/
 def chebRho (N_rho : ℕ) (rhomax : ℝ) (i : ℕ) : ℝ :=
   (1 / 2 : ℝ) * rhomax * (1 - Real.cos (Real.pi / (N_rho : ℝ) * (i : ℝ)))
@@ -1204,7 +1204,7 @@ theorem chebRho_def (N_rho : ℕ) (rhomax : ℝ) (i : ℕ) :
     chebRho N_rho rhomax i =
       (1 / 2 : ℝ) * rhomax * (1 - Real.cos (Real.pi / (N_rho : ℝ) * (i : ℝ))) := by rfl
 
-/-- Uniform axial collocation grid `\eqref{grid}` (`:619`):
+/-- Uniform axial collocation grid Eq. (46) (`:619`):
 `z_j = -L / 2 + (L / N_z) * (j + 1 / 2)`. -/
 def unifZ (N_z : ℕ) (L : ℝ) (j : ℕ) : ℝ :=
   -L / 2 + (L / (N_z : ℝ)) * ((j : ℝ) + 1 / 2)

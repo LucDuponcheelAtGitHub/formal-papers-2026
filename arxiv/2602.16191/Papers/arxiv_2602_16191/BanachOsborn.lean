@@ -30,7 +30,7 @@ modified projection operator with standard/modified projection bounds.
 
 ## Main declarations
 
-In `Papers.«arxiv-2602.16191»`:
+In `Papers.arxiv_2602_16191`:
 * Subspace gap: `pointSubspaceDist`, `directedGap`, `subspaceGap`,
   `norm_sub_proj_le_mul_directedGap`, `norm_sub_proj_le_mul_subspaceGap`.
 * Osborn & Osborn–Kulkarni theory: `eventually_norm_resolvent_le_of_prod_tendsto`,
@@ -78,7 +78,8 @@ section SubspaceGap
 variable {𝕜 E : Type*} [NormedField 𝕜] [SeminormedAddCommGroup E] [NormedSpace 𝕜 E]
 
 /-- Distance from a vector `y : E` to a submodule `Z : Submodule 𝕜 E`. -/
-@[expose] def pointSubspaceDist (y : E) (Z : Submodule 𝕜 E) : ℝ := Metric.infDist y (Z : Set E)
+@[expose, nolint defsWithUnderscore]
+def pointSubspaceDist (y : E) (Z : Submodule 𝕜 E) : ℝ := Metric.infDist y (Z : Set E)
 
 /-- Unfolding lemma for `pointSubspaceDist`. -/
 theorem pointSubspaceDist_def (y : E) (Z : Submodule 𝕜 E) :
@@ -86,7 +87,8 @@ theorem pointSubspaceDist_def (y : E) (Z : Submodule 𝕜 E) :
 
 /-- Directed gap between submodules, defined as the supremum of `pointSubspaceDist y Z` over unit
 vectors `y ∈ Y`. -/
-@[expose] def directedGap (Y Z : Submodule 𝕜 E) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def directedGap (Y Z : Submodule 𝕜 E) : ℝ :=
   sSup { r : ℝ | ∃ y ∈ Y, ‖y‖ = 1 ∧ r = pointSubspaceDist y Z }
 
 /-- Unfolding lemma for `directedGap`. -/
@@ -94,7 +96,8 @@ theorem directedGap_def (Y Z : Submodule 𝕜 E) :
     directedGap Y Z = sSup { r : ℝ | ∃ y ∈ Y, ‖y‖ = 1 ∧ r = pointSubspaceDist y Z } := rfl
 
 /-- Symmetric gap `max (directedGap Y Z) (directedGap Z Y)` between submodules. -/
-@[expose] def subspaceGap (Y Z : Submodule 𝕜 E) : ℝ := max (directedGap Y Z) (directedGap Z Y)
+@[expose, nolint defsWithUnderscore]
+def subspaceGap (Y Z : Submodule 𝕜 E) : ℝ := max (directedGap Y Z) (directedGap Z Y)
 
 /-- Unfolding lemma for `subspaceGap`. -/
 theorem subspaceGap_def (Y Z : Submodule 𝕜 E) :
@@ -844,7 +847,7 @@ theorem osborn_subspaceGap_le {K : E →L[ℂ] E} (hK : IsCompactOperator K) {K_
 
 /-- Arithmetic mean of the eigenvalues inside a spectral cycle `C` counted with algebraic
 multiplicity. -/
-@[expose] def eigenMean {A : E →L[ℂ] E} {W : Set ℂ} {C : Cycle}
+@[expose, nolint defsWithUnderscore] def eigenMean {A : E →L[ℂ] E} {W : Set ℂ} {C : Cycle}
     (hCA : (A.toLinearMap.toPMap ⊤).IsSpectralCycle W C) : ℂ :=
   LinearMap.trace ℂ _ (LinearPMap.spectralPartOnRange hCA).toLinearMap /
     (Module.finrank ℂ
@@ -1060,7 +1063,8 @@ variable {𝕜 E : Type*} [Ring 𝕜] [AddCommGroup E] [Module 𝕜 E] [Topologi
   [IsTopologicalAddGroup E]
 
 /-- Kulkarni's modified projection operator `P * K + K * P - P * K * P`. -/
-@[expose] def modifiedOp (P K : E →L[𝕜] E) : E →L[𝕜] E := P * K + K * P - P * K * P
+@[expose, nolint defsWithUnderscore]
+def modifiedOp (P K : E →L[𝕜] E) : E →L[𝕜] E := P * K + K * P - P * K * P
 
 /-- Unfolding lemma for `modifiedOp`. -/
 theorem modifiedOp_def (P K : E →L[𝕜] E) : modifiedOp P K = P * K + K * P - P * K * P := rfl

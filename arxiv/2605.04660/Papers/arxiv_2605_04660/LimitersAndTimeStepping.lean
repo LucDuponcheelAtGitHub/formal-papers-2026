@@ -63,28 +63,27 @@ Lagrangian scheme for hydrodynamics with an accurate 2D nodal solver*
 
 ## Source correspondence
 
-- `main.tex`, Section 6 (`\label{chap:Lag:Proc}`, lines 1803–1910):
-  - Section 6.1 (`\label{chap:Lag:LMCV:limiter}`, lines 1806–1866): TBV ratio & indicator
-    (`\label{tvb_si}`, lines 1811–1825: `tbvBoundaryVar`, `tbvSmoothnessIndicator`,
-    `isSmoothCell`, `tbvSmoothnessIndicator_well_posed`, `tbvSmoothnessIndicator_antitone`,
-    `tbvSmoothnessIndicator_smooth_bound`); centroid linear reconstruction (`\label{cell_tbv}`,
-    lines 1829–1831: `linearConservativeRecon`, `integral_linearConservativeRecon_eq`,
-    `integral_linearConservativeRecon_euclidean2_eq`); MLP limiting (`\label{cell_mlp}`,
-    lines 1838–1856) & Michalak–Gooch limiter (lines 1859–1862: `michalakGoochLimiter`,
-    `mlpVertexFactor`, `mlpCellFactor`, `mlpLimitedValue`, `mlp_discrete_maximum_principle`,
-    `mlp_dmp_witness`).
-  - Section 6.2 (`\label{chap:Lag:LMCV:time}`, lines 1867–1895): 3-stage SSP-RK3 (lines 1871–1889:
+- `main.tex`, Section 6 (lines 1803–1910):
+  - Section 6.1 (lines 1806–1866): TBV ratio & indicator (lines 1811–1825: `tbvBoundaryVar`,
+    `tbvSmoothnessIndicator`, `isSmoothCell`, `tbvSmoothnessIndicator_well_posed`,
+    `tbvSmoothnessIndicator_antitone`, `tbvSmoothnessIndicator_smooth_bound`); centroid linear
+    reconstruction (lines 1829–1831: `linearConservativeRecon`,
+    `integral_linearConservativeRecon_eq`, `integral_linearConservativeRecon_euclidean2_eq`);
+    MLP limiting (lines 1838–1856) & Michalak–Gooch limiter (lines 1859–1862:
+    `michalakGoochLimiter`, `mlpVertexFactor`, `mlpCellFactor`, `mlpLimitedValue`,
+    `mlp_discrete_maximum_principle`, `mlp_dmp_witness`).
+  - Section 6.2 (lines 1867–1895): 3-stage SSP-RK3 (lines 1871–1889:
     `lmcvSSPRK3Stage1`, `lmcvSSPRK3Stage2`, `lmcvSSPRK3`, `lmcvSSPRK3_eq_shuOsherStages`,
     `lmcvSSPRK3_strong_stability`, `lmcvSSPRK3_butcher_equivalence`, `lmcvSSPRK3_tvd_witness`);
-    Simpson-impedance CFL condition (`\label{pp_cfl}`, lines 1891–1895: `lmcvCFLBound`,
-    `lmcvCFLBound_pos`, `lmcvCFLBound_const`).
+    Simpson-impedance CFL condition (lines 1891–1895: `lmcvCFLBound`, `lmcvCFLBound_pos`,
+    `lmcvCFLBound_const`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_04660
 
@@ -103,7 +102,7 @@ noncomputable def tbvBoundaryVar {ι : Type*} (N : Finset ι)
 /-- Definitional unfolding of `tbvBoundaryVar`. -/
 lemma tbvBoundaryVar_def {ι : Type*} (N : Finset ι) (edgeJumpAvg avgDiff : ι → ℝ) (β : ℕ) :
     tbvBoundaryVar N edgeJumpAvg avgDiff β =
-      (∑ j ∈ N, edgeJumpAvg j ^ β) / ∑ j ∈ N, avgDiff j ^ β := rfl
+      (∑ j ∈ N, edgeJumpAvg j ^ β) / ∑ j ∈ N, avgDiff j ^ β := by rfl
 /-- Nonnegativity of `tbvBoundaryVar` when each numerator term is nonnegative and the denominator
 sum is strictly positive. -/
 theorem tbvBoundaryVar_nonneg {ι : Type*} {N : Finset ι} {edgeJumpAvg avgDiff : ι → ℝ} {β : ℕ}
@@ -122,7 +121,7 @@ division by zero. -/
 noncomputable def tbvSmoothnessIndicator (tbv eps : ℝ) : ℝ := (1 - tbv) / max tbv eps
 /-- Definitional unfolding of `tbvSmoothnessIndicator`. -/
 lemma tbvSmoothnessIndicator_def (tbv eps : ℝ) :
-    tbvSmoothnessIndicator tbv eps = (1 - tbv) / max tbv eps := rfl
+    tbvSmoothnessIndicator tbv eps = (1 - tbv) / max tbv eps := by rfl
 /-- Evaluation of `tbvSmoothnessIndicator` when `tbv ≤ eps`. -/
 lemma tbvSmoothnessIndicator_of_le_eps {tbv eps : ℝ} (h : tbv ≤ eps) :
     tbvSmoothnessIndicator tbv eps = (1 - tbv) / eps := by
@@ -189,7 +188,7 @@ meets or exceeds the threshold `Sc`. -/
 def isSmoothCell (tbv eps Sc : ℝ) : Prop := Sc ≤ tbvSmoothnessIndicator tbv eps
 /-- Definitional characterization of `isSmoothCell`. -/
 @[simp, grind =] lemma isSmoothCell_iff (tbv eps Sc : ℝ) :
-    isSmoothCell tbv eps Sc ↔ Sc ≤ tbvSmoothnessIndicator tbv eps := Iff.rfl
+    isSmoothCell tbv eps Sc ↔ Sc ≤ tbvSmoothnessIndicator tbv eps := by rfl
 /-- Smoothness classification is monotone downward in `tbv`: if a cell with larger variation
 `tbv₂ ≥ tbv₁` is smooth, then a cell with `tbv₁` is smooth as well. -/
 theorem isSmoothCell_of_le {tbv₁ tbv₂ eps Sc : ℝ} (heps : 0 < eps)
@@ -214,7 +213,7 @@ noncomputable def michalakGoochLimiter (x : ℝ) : ℝ :=
   if x < 3 / 2 then -(4 / 27 : ℝ) * x ^ 3 + x else 1
 /-- Definitional unfolding of `michalakGoochLimiter`. -/
 lemma michalakGoochLimiter_def (x : ℝ) :
-    michalakGoochLimiter x = if x < 3 / 2 then -(4 / 27 : ℝ) * x ^ 3 + x else 1 := rfl
+    michalakGoochLimiter x = if x < 3 / 2 then -(4 / 27 : ℝ) * x ^ 3 + x else 1 := by rfl
 /-- Evaluation of `michalakGoochLimiter` on `x < 3 / 2`. -/
 @[simp, grind =] lemma michalakGoochLimiter_of_lt {x : ℝ} (hx : x < 3 / 2) :
     michalakGoochLimiter x = -(4 / 27 : ℝ) * x ^ 3 + x := by simp [michalakGoochLimiter_def, hx]
@@ -335,7 +334,7 @@ lemma mlpVertexFactor_def (φ_avg φ_r φ_min φ_max : ℝ) :
     mlpVertexFactor φ_avg φ_r φ_min φ_max =
       if 0 < φ_r - φ_avg then michalakGoochLimiter ((φ_max - φ_avg) / (φ_r - φ_avg))
       else if φ_r - φ_avg < 0 then michalakGoochLimiter ((φ_min - φ_avg) / (φ_r - φ_avg))
-      else 1 := rfl
+      else 1 := by rfl
 /-- Evaluation of `mlpVertexFactor` when `φ_avg < φ_r`. -/
 @[simp, grind =] lemma mlpVertexFactor_of_pos {φ_avg φ_r φ_min φ_max : ℝ} (h : 0 < φ_r - φ_avg) :
     mlpVertexFactor φ_avg φ_r φ_min φ_max =
@@ -372,7 +371,7 @@ noncomputable def mlpCellFactor (φ_avg : ℝ) (φ_r φ_min φ_max : Fin 4 → �
 lemma mlpCellFactor_def (φ_avg : ℝ) (φ_r φ_min φ_max : Fin 4 → ℝ) :
     mlpCellFactor φ_avg φ_r φ_min φ_max =
       Finset.univ.inf' Finset.univ_nonempty fun r : Fin 4 ↦
-        mlpVertexFactor φ_avg (φ_r r) (φ_min r) (φ_max r) := rfl
+        mlpVertexFactor φ_avg (φ_r r) (φ_min r) (φ_max r) := by rfl
 /-- Each vertex factor upper-bounds `mlpCellFactor`. -/
 lemma mlpCellFactor_le (φ_avg : ℝ) (φ_r φ_min φ_max : Fin 4 → ℝ) (r : Fin 4) :
     mlpCellFactor φ_avg φ_r φ_min φ_max ≤
@@ -383,7 +382,7 @@ lemma mlpCellFactor_le (φ_avg : ℝ) (φ_r φ_min φ_max : Fin 4 → ℝ) (r : 
 def mlpLimitedValue (φ_avg lam_mlp φ_x : ℝ) : ℝ := φ_avg + lam_mlp * (φ_x - φ_avg)
 /-- Definitional unfolding of `mlpLimitedValue`. -/
 lemma mlpLimitedValue_def (φ_avg lam_mlp φ_x : ℝ) :
-    mlpLimitedValue φ_avg lam_mlp φ_x = φ_avg + lam_mlp * (φ_x - φ_avg) := rfl
+    mlpLimitedValue φ_avg lam_mlp φ_x = φ_avg + lam_mlp * (φ_x - φ_avg) := by rfl
 /-- At `λ_MLP = 0`, MLP limiting reverts to the cell average `φ_avg`. -/
 @[simp, grind =] lemma mlpLimitedValue_zero (φ_avg φ_x : ℝ) :
     mlpLimitedValue φ_avg 0 φ_x = φ_avg := by simp [mlpLimitedValue_def]
@@ -437,7 +436,7 @@ def linearConservativeRecon {E : Type*} [NormedAddCommGroup E] [InnerProductSpac
 /-- Definitional unfolding of `linearConservativeRecon`. -/
 lemma linearConservativeRecon_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (U_avg : ℝ) (grad x x_b : E) :
-    linearConservativeRecon U_avg grad x x_b = U_avg + inner ℝ grad (x - x_b) := rfl
+    linearConservativeRecon U_avg grad x x_b = U_avg + inner ℝ grad (x - x_b) := by rfl
 /-- Evaluation of `linearConservativeRecon` at the cell centroid `x = x_b`. -/
 @[simp, grind =] lemma linearConservativeRecon_centroid {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (U_avg : ℝ) (grad x_b : E) :
@@ -511,7 +510,7 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 def lmcvSSPRK3Stage1 (L : V → V) (Δt : ℝ) (y₀ : V) : V := y₀ + Δt • L y₀
 /-- Definitional unfolding of `lmcvSSPRK3Stage1`. -/
 lemma lmcvSSPRK3Stage1_def (L : V → V) (Δt : ℝ) (y₀ : V) :
-    lmcvSSPRK3Stage1 L Δt y₀ = y₀ + Δt • L y₀ := rfl
+    lmcvSSPRK3Stage1 L Δt y₀ = y₀ + Δt • L y₀ := by rfl
 /-- Stage 2 of the 3-stage LMCV SSP Runge–Kutta scheme:
 `y₂ = (3 / 4) • y₀ + (1 / 4) • (y₁ + Δt • L y₁)`. -/
 noncomputable def lmcvSSPRK3Stage2 (L : V → V) (Δt : ℝ) (y₀ : V) : V :=
@@ -521,7 +520,7 @@ noncomputable def lmcvSSPRK3Stage2 (L : V → V) (Δt : ℝ) (y₀ : V) : V :=
 lemma lmcvSSPRK3Stage2_def (L : V → V) (Δt : ℝ) (y₀ : V) :
     lmcvSSPRK3Stage2 L Δt y₀ =
       (3 / 4 : ℝ) • y₀ + (1 / 4 : ℝ) •
-        (lmcvSSPRK3Stage1 L Δt y₀ + Δt • L (lmcvSSPRK3Stage1 L Δt y₀)) := rfl
+        (lmcvSSPRK3Stage1 L Δt y₀ + Δt • L (lmcvSSPRK3Stage1 L Δt y₀)) := by rfl
 /-- Full 3-stage, 3rd-order LMCV SSP Runge–Kutta update:
 - Stage 1: `y₁ = y₀ + Δt • L y₀`
 - Stage 2: `y₂ = (3 / 4) • y₀ + (1 / 4) • (y₁ + Δt • L y₁)`
@@ -535,12 +534,12 @@ lemma lmcvSSPRK3_def (L : V → V) (Δt : ℝ) (y₀ : V) :
     lmcvSSPRK3 L Δt y₀ =
       let y₁ := y₀ + Δt • L y₀
       let y₂ := (3 / 4 : ℝ) • y₀ + (1 / 4 : ℝ) • (y₁ + Δt • L y₁)
-      (1 / 3 : ℝ) • y₀ + (2 / 3 : ℝ) • (y₂ + Δt • L y₂) := rfl
+      (1 / 3 : ℝ) • y₀ + (2 / 3 : ℝ) • (y₂ + Δt • L y₂) := by rfl
 /-- Stage-wise expansion of `lmcvSSPRK3` in terms of `lmcvSSPRK3Stage2`. -/
 lemma lmcvSSPRK3_eq_stage3 (L : V → V) (Δt : ℝ) (y₀ : V) :
     lmcvSSPRK3 L Δt y₀ =
       (1 / 3 : ℝ) • y₀ + (2 / 3 : ℝ) •
-        (lmcvSSPRK3Stage2 L Δt y₀ + Δt • L (lmcvSSPRK3Stage2 L Δt y₀)) := rfl
+        (lmcvSSPRK3Stage2 L Δt y₀ + Δt • L (lmcvSSPRK3Stage2 L Δt y₀)) := by rfl
 
 private lemma shuOsherRK3Alpha_1_0 : shuOsherRK3Alpha 1 0 = 1 := rfl
 private lemma shuOsherRK3Alpha_2_0 : shuOsherRK3Alpha 2 0 = 3 / 4 := rfl
@@ -621,7 +620,7 @@ lemma lmcvCFLBound_def (σ_e m : ℝ) (L_edge α_corner α_mid : Fin 4 → ℝ) 
     lmcvCFLBound σ_e m L_edge α_corner α_mid =
       σ_e * (m / ∑ r : Fin 4,
         L_edge r * ((1 / 6 : ℝ) * α_corner r + (2 / 3 : ℝ) * α_mid r +
-          (1 / 6 : ℝ) * α_corner (r + 1))) := rfl
+          (1 / 6 : ℝ) * α_corner (r + 1))) := by rfl
 /-- Positivity of the Simpson-impedance CFL step bound under positive CFL coefficient `σ_e`,
 cell mass `m`, edge lengths `L_edge`, and acoustic impedances `α_corner` and `α_mid`. -/
 theorem lmcvCFLBound_pos {σ_e m : ℝ} {L_edge α_corner α_mid : Fin 4 → ℝ}

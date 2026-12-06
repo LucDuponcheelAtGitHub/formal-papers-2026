@@ -69,7 +69,7 @@ fragment $\underline{\mathrm{D.LE}}$) from `arXiv:2605.24717`, proved under stan
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_24717
 
@@ -81,12 +81,12 @@ inductive Polarity : Type
   deriving DecidableEq, Repr, Inhabited
 
 /-- Opposite polarity: swaps `pos` ($1$) and `dual` ($\partial$). -/
-def Polarity.opp : Polarity → Polarity
+@[expose] def Polarity.opp : Polarity → Polarity
   | .pos => .dual
   | .dual => .pos
 
 /-- Multiplication on $\{1, \partial\}$ isomorphic to multiplication on $\{1, -1\}$. -/
-def Polarity.mul : Polarity → Polarity → Polarity
+@[expose] def Polarity.mul : Polarity → Polarity → Polarity
   | .pos, e => e
   | .dual, e => e.opp
 
@@ -113,12 +113,12 @@ inductive Side : Type
   deriving DecidableEq, Repr, Inhabited
 
 /-- Swaps precedent and succedent sides. -/
-def Side.flip : Side → Side
+@[expose] def Side.flip : Side → Side
   | .prec => .succ
   | .succ => .prec
 
 /-- Action of a polarity on a sequent side: `pos` acts as identity and `dual` flips the side. -/
-def Side.act : Polarity → Side → Side
+@[expose] def Side.act : Polarity → Side → Side
   | .pos, s => s
   | .dual, s => s.flip
 
@@ -170,7 +170,7 @@ inductive ExpandedG {F G : Type*} (L : LESignature F G) : Type _
 $\varepsilon_{f^\sharp_i}(i) = \varepsilon_f(i)$ and
 $\varepsilon_{f^\sharp_i}(k) = \varepsilon_f(k) \cdot \varepsilon_f^\partial(i)$ for $k \neq i$
 (and dually for $g^\flat_i$). -/
-def LESignature.expanded {F G : Type*} (L : LESignature F G) :
+@[expose] def LESignature.expanded {F G : Type*} (L : LESignature F G) :
     LESignature (ExpandedF L) (ExpandedG L) where
   arityF
     | .prim f | .sharp f _ _ => L.arityF f
@@ -242,7 +242,7 @@ end ExpandedSimp
 
 /-- Benchmark binary LE-signature with binary $f$ of order-type $(1, \partial)$ and binary $g$ of
 order-type $(\partial, 1)$. -/
-def binaryExampleSig : LESignature Unit Unit where
+@[expose] def binaryExampleSig : LESignature Unit Unit where
   arityF _ := 2
   arityG _ := 2
   epsF _ k := if k.val = 0 then .pos else .dual
@@ -287,31 +287,31 @@ inductive Formula {F G : Type*} (L : LESignature F G) (AtProp : Type*) : Type _
   | opG (g : G) (args : Fin (L.arityG g) → Formula L AtProp)
 
 /-- Polarized bottom constant $\bot^e$: $\bot^1 = \bot$ and $\bot^\partial = \top$. -/
-def Formula.botPol {F G : Type*} {L : LESignature F G} {AtProp : Type*} :
+@[expose] def Formula.botPol {F G : Type*} {L : LESignature F G} {AtProp : Type*} :
     Polarity → Formula L AtProp
   | .pos => .bot
   | .dual => .top
 
 /-- Polarized top constant $\top^e$: $\top^1 = \top$ and $\top^\partial = \bot$. -/
-def Formula.topPol {F G : Type*} {L : LESignature F G} {AtProp : Type*} :
+@[expose] def Formula.topPol {F G : Type*} {L : LESignature F G} {AtProp : Type*} :
     Polarity → Formula L AtProp
   | .pos => .top
   | .dual => .bot
 
 /-- Polarized binary join $\vee^e$: $\vee^1 = \vee$ and $\vee^\partial = \wedge$. -/
-def Formula.supPol {F G : Type*} {L : LESignature F G} {AtProp : Type*} :
+@[expose] def Formula.supPol {F G : Type*} {L : LESignature F G} {AtProp : Type*} :
     Polarity → Formula L AtProp → Formula L AtProp → Formula L AtProp
   | .pos, φ, ψ => .sup φ ψ
   | .dual, φ, ψ => .inf φ ψ
 
 /-- Polarized binary meet $\wedge^e$: $\wedge^1 = \wedge$ and $\wedge^\partial = \vee$. -/
-def Formula.infPol {F G : Type*} {L : LESignature F G} {AtProp : Type*} :
+@[expose] def Formula.infPol {F G : Type*} {L : LESignature F G} {AtProp : Type*} :
     Polarity → Formula L AtProp → Formula L AtProp → Formula L AtProp
   | .pos, φ, ψ => .inf φ ψ
   | .dual, φ, ψ => .sup φ ψ
 
 /-- Uniform propositional substitution on $\mathcal{L}_{\mathrm{LE}}$-formulas. -/
-def Formula.subst {F G AtProp : Type*} {L : LESignature F G}
+@[expose] def Formula.subst {F G AtProp : Type*} {L : LESignature F G}
     (σ : AtProp → Formula L AtProp) : Formula L AtProp → Formula L AtProp
   | .var p => σ p
   | .bot => .bot
@@ -322,13 +322,13 @@ def Formula.subst {F G AtProp : Type*} {L : LESignature F G}
   | .opG g args => .opG g (fun k ↦ Formula.subst σ (args k))
 
 /-- Single-variable substitution $\varphi(\chi / p)$, replacing `p` by `χ` inside `φ`. -/
-def Formula.substOne {F G AtProp : Type*} {L : LESignature F G} [DecidableEq AtProp]
+@[expose] def Formula.substOne {F G AtProp : Type*} {L : LESignature F G} [DecidableEq AtProp]
     (p : AtProp) (χ φ : Formula L AtProp) : Formula L AtProp :=
   Formula.subst (fun q ↦ if q = p then χ else .var q) φ
 
 /-- Canonical embedding of $\mathcal{L}_{\mathrm{LE}}$-formulas into
 $\mathcal{L}_{\mathrm{LE}}^*$. -/
-def Formula.toExpanded {F G AtProp : Type*} {L : LESignature F G} :
+@[expose] def Formula.toExpanded {F G AtProp : Type*} {L : LESignature F G} :
     Formula L AtProp → Formula L.expanded AtProp
   | .var p => .var p
   | .bot => .bot
@@ -432,7 +432,7 @@ theorem Formula.toExpanded_subst (σ : AtProp → Formula L AtProp) (φ : Formul
 end FormulaAPI
 
 /-- Updating the `i`-th coordinate of an `n`-tuple `v` to `x` ($\overline{\varphi}[\psi]_i$). -/
-def updateArg {α : Sort*} {n : ℕ} (v : Fin n → α) (i : Fin n) (x : α) (k : Fin n) : α :=
+@[expose] def updateArg {α : Sort*} {n : ℕ} (v : Fin n → α) (i : Fin n) (x : α) (k : Fin n) : α :=
   if k = i then x else v k
 
 @[simp] theorem updateArg_self {α : Sort*} {n : ℕ} (v : Fin n → α) (i : Fin n) (x : α) :
@@ -450,7 +450,7 @@ def updateArg {α : Sort*} {n : ℕ} (v : Fin n → α) (i : Fin n) (x : α) (k 
 $\mathbf{L}_{\mathrm{LE}}^*$ -/
 
 /-- Polarized binary relation $R^e$: `R φ ψ` for `pos` ($1$) and `R ψ φ` for `dual` ($\partial$). -/
-def turnstilePol {X : Type*} (R : X → X → Prop) (e : Polarity) (φ ψ : X) : Prop :=
+@[expose] def turnstilePol {X : Type*} (R : X → X → Prop) (e : Polarity) (φ ψ : X) : Prop :=
   R (if e = .pos then φ else ψ) (if e = .pos then ψ else φ)
 
 @[simp] theorem turnstilePol_pos {X : Type*} (R : X → X → Prop) (φ ψ : X) :
@@ -682,12 +682,12 @@ abbrev SuccStruct {F G : Type*} (L : LESignature F G) (AtProp : Type*) := Struct
 
 /-- Polarized structural top unit $\hat{\top}^e$ ($\hat{\top}^1 = \hat{\top}$,
 $\hat{\top}^\partial = \check{\bot}$). -/
-def unitHatTopPol {F G AtProp : Type*} {L : LESignature F G} (e : Polarity) :
+@[expose] def unitHatTopPol {F G AtProp : Type*} {L : LESignature F G} (e : Polarity) :
     Struct L AtProp (Side.act e .prec) := .unit (Side.act e .prec)
 
 /-- Polarized structural bottom unit $\check{\bot}^e$ ($\check{\bot}^1 = \check{\bot}$,
 $\check{\bot}^\partial = \hat{\top}$). -/
-def unitCheckBotPol {F G AtProp : Type*} {L : LESignature F G} (e : Polarity) :
+@[expose] def unitCheckBotPol {F G AtProp : Type*} {L : LESignature F G} (e : Polarity) :
     Struct L AtProp (Side.act e .succ) := .unit (Side.act e .succ)
 
 /-- A display sequent $\Pi \vdash \Sigma$ pairing a precedent and a succedent structure. -/
@@ -700,21 +700,21 @@ structure Sequent {F G : Type*} (L : LESignature F G) (AtProp : Type*) where
 
 /-- Polarized sequent constructor $\Upsilon \vdash^e \Xi$: $\Upsilon \vdash \Xi$ for `pos` and
 $\Xi \vdash \Upsilon$ for `dual`. -/
-def Sequent.ofPol {F G AtProp : Type*} {L : LESignature F G} :
+@[expose] def Sequent.ofPol {F G AtProp : Type*} {L : LESignature F G} :
     (e : Polarity) → Struct L AtProp (Side.act e .prec) →
       Struct L AtProp (Side.act e .succ) → Sequent L AtProp
   | .pos, u, v => ⟨u, v⟩
   | .dual, u, v => ⟨v, u⟩
 
 /-- Plugs an active structure `X` into the `i`-th slot of passive arguments for $\hat{f}$. -/
-def plugF {F G AtProp : Type*} {L : LESignature F G} {f : F} (i : Fin (L.arityF f))
+@[expose] def plugF {F G AtProp : Type*} {L : LESignature F G} {f : F} (i : Fin (L.arityF f))
     (passive : (k : Fin (L.arityF f)) → k ≠ i → Struct L AtProp (Side.act (L.epsF f k) .prec))
     (X : Struct L AtProp (Side.act (L.epsF f i) .prec))
     (k : Fin (L.arityF f)) : Struct L AtProp (Side.act (L.epsF f k) .prec) :=
   if h : k = i then h ▸ X else passive k h
 
 /-- Plugs an active structure `Y` into the `j`-th slot of passive arguments for $\check{g}$. -/
-def plugG {F G AtProp : Type*} {L : LESignature F G} {g : G} (j : Fin (L.arityG g))
+@[expose] def plugG {F G AtProp : Type*} {L : LESignature F G} {g : G} (j : Fin (L.arityG g))
     (passive : (k : Fin (L.arityG g)) → k ≠ j → Struct L AtProp (Side.act (L.epsG g k) .succ))
     (Y : Struct L AtProp (Side.act (L.epsG g j) .succ))
     (k : Fin (L.arityG g)) : Struct L AtProp (Side.act (L.epsG g k) .succ) :=
@@ -820,7 +820,7 @@ theorem DisplayStep.symm {F G AtProp : Type*} {L : LESignature F G}
     simpa using DisplayStep.checkGToFlatG g j X (plugG j passive Y)
 
 /-- Display equivalence $S_1 \equiv S_2$ generated by finitely many display postulates. -/
-def DisplayEquiv {F G AtProp : Type*} {L : LESignature F G} :
+@[expose] def DisplayEquiv {F G AtProp : Type*} {L : LESignature F G} :
     Sequent L AtProp → Sequent L AtProp → Prop :=
   Relation.EqvGen (@DisplayStep F G AtProp L)
 
@@ -845,19 +845,20 @@ def Sequent.displaySetoid {F G AtProp : Type*} (L : LESignature F G) :
 /-! ### Residual-free structures and sequent complexity -/
 
 /-- Predicate asserting that a structure contains no residual connectives (`sharpF` or `flatG`). -/
-def Struct.NoResiduals {F G AtProp : Type*} {L : LESignature F G} :
+@[expose] def Struct.NoResiduals {F G AtProp : Type*} {L : LESignature F G} :
     ∀ {s : Side}, Struct L AtProp s → Prop
   | _, .fml _ _ | _, .unit _ => True
   | _, .hatF _ args | _, .checkG _ args => ∀ k, (args k).NoResiduals
   | _, .sharpF _ _ _ _ | _, .flatG _ _ _ _ => False
 
 /-- Predicate asserting that neither side of a sequent contains residual connectives. -/
-def Sequent.NoResiduals {F G AtProp : Type*} {L : LESignature F G}
+@[expose] def Sequent.NoResiduals {F G AtProp : Type*} {L : LESignature F G}
     (S : Sequent L AtProp) : Prop := S.lhs.NoResiduals ∧ S.rhs.NoResiduals
 
 /-- Complexity of a formula: twice the number of logical connectives plus twice the number of
 propositional atoms. -/
-def Formula.complexity {F G AtProp : Type*} {L : LESignature F G} : Formula L AtProp → ℕ
+@[expose] def Formula.complexity {F G AtProp : Type*} {L : LESignature F G} :
+    Formula L AtProp → ℕ
   | .var _ | .bot | .top => 2
   | .inf φ ψ | .sup φ ψ => 2 + φ.complexity + ψ.complexity
   | .opF _ args | .opG _ args => 2 + ∑ k, (args k).complexity
@@ -865,7 +866,7 @@ def Formula.complexity {F G AtProp : Type*} {L : LESignature F G} : Formula L At
 /-- Complexity of a display structure: logical connectives counted twice, structural connectives in
 $S_{\mathcal{F}} \cup S_{\mathcal{G}}$ counted once, structural units $\hat{\top}, \check{\bot}$
 counted as `0`, and propositional atoms counted twice. -/
-def Struct.complexity {F G AtProp : Type*} {L : LESignature F G} :
+@[expose] def Struct.complexity {F G AtProp : Type*} {L : LESignature F G} :
     ∀ {s : Side}, Struct L AtProp s → ℕ
   | _, .fml _ φ => φ.complexity
   | _, .unit _ => 0
@@ -876,7 +877,7 @@ def Struct.complexity {F G AtProp : Type*} {L : LESignature F G} :
     1 + active.complexity + ∑ k, if h : k = j then 0 else (passive k h).complexity
 
 /-- Complexity of a sequent: sum of the complexities of its precedent and succedent structures. -/
-def Sequent.complexity {F G AtProp : Type*} {L : LESignature F G}
+@[expose] def Sequent.complexity {F G AtProp : Type*} {L : LESignature F G}
     (S : Sequent L AtProp) : ℕ := S.lhs.complexity + S.rhs.complexity
 
 section ComplexityAndResidualsAPI
@@ -910,7 +911,8 @@ variable {F G AtProp : Type*} {L : LESignature F G}
   cases e <;> simp [Sequent.ofPol, Sequent.NoResiduals, and_comm]
 
 /-- Decidability of `Struct.NoResiduals`. -/
-def Struct.decidableNoResiduals : ∀ {s : Side} (X : Struct L AtProp s), Decidable X.NoResiduals
+@[expose] def Struct.decidableNoResiduals :
+    ∀ {s : Side} (X : Struct L AtProp s), Decidable X.NoResiduals
   | _, .fml _ _ | _, .unit _ => isTrue trivial
   | _, .hatF _ args | _, .checkG _ args =>
     let _ := fun k ↦ Struct.decidableNoResiduals (args k)

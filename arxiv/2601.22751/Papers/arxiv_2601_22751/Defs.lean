@@ -49,14 +49,14 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `msn_pinn_arxiv.tex`, `\label{def:msn}` and `\label{eq:msn_ansatz}` (lines 361–369):
+* `msn_pinn_arxiv.tex`, Definition 3.1 and Eq. (2) (lines 361–369):
   `msnAnsatz`, `ExponentsInBox`.
-* `msn_pinn_arxiv.tex`, Proposition on Exact Representation (lines 372–374):
+* `msn_pinn_arxiv.tex`, Proposition 3.2 (Exact Representation, lines 372–374):
   `exact_representation_rpow`.
-* `msn_pinn_arxiv.tex`, `\label{sec:relationship_msn}` (lines 380–384) and `\label{app:methods}`
+* `msn_pinn_arxiv.tex`, Section 3.2 (lines 380–384) and Appendix G
   (lines 967–990): `signedMsnAnsatz`, `evenOddMsnAnsatz`, `sigmoidReparam`,
   `deriv_msnAnsatz`, `deriv_deriv_msnAnsatz`.
-* `msn_pinn_arxiv.tex`, `\label{eq:pinn_loss}` (lines 405–421) and `\label{alg:msn_pinn}`
+* `msn_pinn_arxiv.tex`, Eq. (5) (lines 405–421) and Algorithm 1
   (lines 477–508): `msnResidualLoss`, `msnBoundaryLoss`, `msnSparsityLoss`, `msnTotalLoss`,
   `msnEmpiricalLoss`, `twoTimescaleStep`.
 -/
@@ -73,6 +73,7 @@ section Ansatz
 
 /-- Box constraint $\mu_k \in [\mu_{\min}, \mu_{\max}]$ for all $k \in \mathrm{Fin}\, K$ on the
 exponent vector of a $K$-term Müntz-Szász Network. -/
+@[nolint defsWithUnderscore]
 def ExponentsInBox {K : ℕ} (μMin μMax : ℝ) (μ : Fin K → ℝ) : Prop :=
   ∀ k : Fin K, μ k ∈ Set.Icc μMin μMax
 
@@ -89,6 +90,7 @@ theorem exponentsInBox_iff {K : ℕ} {μMin μMax : ℝ} {μ : Fin K → ℝ} :
 /-- A $K$-term Müntz-Szász Network (MSN) ansatz $u_{\mu, c}(x) = \sum_{k=1}^K c_k x^{\mu_k}$
 with exponent vector $\mu : \mathrm{Fin}\, K \to \mathbb{R}$ and linear coefficients
 $c : \mathrm{Fin}\, K \to \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def msnAnsatz {K : ℕ} (μ c : Fin K → ℝ) (x : ℝ) : ℝ :=
   ∑ k : Fin K, c k * x ^ μ k
 
@@ -133,6 +135,7 @@ theorem msnAnsatz_eval_zero_of_pos {K : ℕ} {μ : Fin K → ℝ} (hμ : ∀ k, 
 
 /-- Bundled continuous-function realization of `msnAnsatz` on $[0, 1]$ when all exponents are
 nonnegative, built as a linear combination of `ContinuousMap.muntzPower`. -/
+@[nolint defsWithUnderscore]
 noncomputable def msnContinuousMap {K : ℕ} (μ : Fin K → ℝ) (hμ : ∀ k, 0 ≤ μ k)
     (c : Fin K → ℝ) : C(Set.Icc (0 : ℝ) 1, ℝ) :=
   ∑ k : Fin K, c k • ContinuousMap.muntzPower (μ k) (hμ k)
@@ -177,6 +180,7 @@ section ExtensionsAndDerivatives
 
 /-- Signed-domain single Müntz expansion $u_{\mu, c}(x) = \sum_{k=1}^K c_k |x|^{\mu_k}$
 for $x \in \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def signedMsnAnsatz {K : ℕ} (μ c : Fin K → ℝ) (x : ℝ) : ℝ :=
   ∑ k : Fin K, c k * |x| ^ μ k
 
@@ -197,6 +201,7 @@ theorem signedMsnAnsatz_eq_msnAnsatz_of_nonneg {K : ℕ} (μ c : Fin K → ℝ) 
 
 /-- Parity-decomposed signed-domain MSN ansatz combining an even $|x|^{\mu_k}$ sum and an odd
 $\mathrm{sign}(x) |x|^{\lambda_k}$ sum on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def evenOddMsnAnsatz {K : ℕ} (μ a lam b : Fin K → ℝ) (x : ℝ) : ℝ :=
   (∑ k : Fin K, a k * |x| ^ μ k) +
     ∑ k : Fin K, b k * (SignType.sign x : ℝ) * |x| ^ lam k
@@ -218,6 +223,7 @@ theorem evenOddMsnAnsatz_apply {K : ℕ} (μ a lam b : Fin K → ℝ) (x : ℝ) 
 /-- Sigmoid exponent reparameterization
 $\mu(z) = \mu_{\min} + (\mu_{\max} - \mu_{\min}) \sigma(z)$ mapping an unconstrained real
 parameter $z \in \mathbb{R}$ into $(\mu_{\min}, \mu_{\max})$ via `Real.sigmoid`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sigmoidReparam (μMin μMax z : ℝ) : ℝ :=
   μMin + (μMax - μMin) * Real.sigmoid z
 
@@ -299,6 +305,7 @@ variable {ι_r ι_b ι_d : Type*} [Fintype ι_r] [Fintype ι_b] [Fintype ι_d]
 
 /-- Collated PDE residual loss $\mathcal{L}_{\mathrm{res}}(\theta)$ of a parameterized ansatz
 family `ansatz : Θ → X → ℝ`, defined directly via `NeuralNetwork.physicsLoss`. -/
+@[nolint defsWithUnderscore]
 noncomputable def msnResidualLoss {Θ : Type*} (ansatz : Θ → X → ℝ)
     (D : (X → ℝ) → X → W) (f : X → W) (pts_r : ι_r → X) (θ : Θ) : ℝ :=
   NeuralNetwork.physicsLoss D f pts_r (ansatz θ)
@@ -320,6 +327,7 @@ theorem msnResidualLoss_apply {Θ : Type*} (ansatz : Θ → X → ℝ)
 
 /-- Collated boundary-condition loss $\mathcal{L}_{\mathrm{BC}}(\theta)$ of a parameterized
 ansatz family `ansatz : Θ → X → ℝ`, defined directly via `NeuralNetwork.boundaryLoss`. -/
+@[nolint defsWithUnderscore]
 noncomputable def msnBoundaryLoss {Θ : Type*} (ansatz : Θ → X → ℝ)
     (B_op : (X → ℝ) → X → B) (g : X → B) (pts_b : ι_b → X) (θ : Θ) : ℝ :=
   NeuralNetwork.boundaryLoss B_op g pts_b (ansatz θ)
@@ -342,6 +350,7 @@ theorem msnBoundaryLoss_apply {Θ : Type*} (ansatz : Θ → X → ℝ)
 /-- Normalized $\ell_1$-sparsity regularization loss
 $\mathcal{L}_{\mathrm{sparse}}(c) = \frac{1}{K} \sum_{k=1}^K |c_k|$ on MSN coefficients.
 When $K = 0$, real division totalizes this quantity to $0$; meaningful averages use `0 < K`. -/
+@[nolint defsWithUnderscore]
 noncomputable def msnSparsityLoss {K : ℕ} (c : Fin K → ℝ) : ℝ :=
   (∑ k : Fin K, |c k|) / (K : ℝ)
 
@@ -369,6 +378,7 @@ theorem msnSparsityLoss_eq_zero_iff {K : ℕ} [NeZero K] (c : Fin K → ℝ) :
 $\mathcal{L}_{\mathrm{total}}(\mu, c) = w_r \mathcal{L}_{\mathrm{res}} +
 w_b \mathcal{L}_{\mathrm{BC}} + w_s \mathcal{L}_{\mathrm{sparse}}$, built on
 `NeuralNetwork.pinnLoss`. -/
+@[nolint defsWithUnderscore]
 noncomputable def msnTotalLoss {K : ℕ} (w_r w_b w_s : ℝ)
     (ansatz : (Fin K → ℝ) → (Fin K → ℝ) → X → ℝ)
     (D : (X → ℝ) → X → W) (f : X → W)
@@ -402,6 +412,7 @@ theorem msnTotalLoss_nonneg {K : ℕ} {w_r w_b w_s : ℝ}
 /-- Empirical supervised mean-squared loss
 $\hat{\mathcal{L}}(\mu, c) = \frac{1}{N} \sum_{i=1}^N (y_i - \sum_{k=1}^K c_k x_i^{\mu_k})^2$,
 realized directly as `NeuralNetwork.dataLoss x y (msnAnsatz μ c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def msnEmpiricalLoss {K : ℕ} (x y : ι_d → ℝ) (μ c : Fin K → ℝ) : ℝ :=
   NeuralNetwork.dataLoss x y (msnAnsatz μ c)
 
@@ -458,6 +469,7 @@ theorem convexOn_msnEmpiricalLoss_coeff {K : ℕ} (x y : ι_d → ℝ) (μ : Fin
 
 /-- One iteration of two-timescale gradient descent updating exponents at slow step size
 $\eta_\mu$ and linear coefficients at fast step size $\eta_c$. -/
+@[nolint defsWithUnderscore]
 def twoTimescaleStep {K : ℕ} (η_μ η_c : ℝ) (grad_μ grad_c : Fin K → ℝ)
     (μ c : Fin K → ℝ) : (Fin K → ℝ) × (Fin K → ℝ) :=
   (μ - η_μ • grad_μ, c - η_c • grad_c)

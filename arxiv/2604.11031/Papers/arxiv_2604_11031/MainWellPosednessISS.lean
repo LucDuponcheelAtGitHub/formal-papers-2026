@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,24 +16,25 @@ public import Papers.arxiv_2604_11031.AdmissibilityISS
 /-!
 # Main Well-Posedness, Exponential $L^p$-ISS Characterization, and Explicit Gain Estimates
 
-This module proves the two main abstract theorems of `arXiv:2604.11031` (`\label{Main1}` and
-`\label{Main2}`) together with Remark 3.2 under standard Lean axioms:
+This module proves the two main abstract theorems of `arXiv:2604.11031v1` (Theorem 3.1 and
+Theorem 3.2) together with Remark 3.2 under standard Lean axioms:
 
 1. **System operator equivalence**: identification of the generator of `hca.coupledSemigroup`
-   with `checkOp hca` and of the coupled boundary control problem `\eqref{BVCP}` with the
-   extrapolated Cauchy problem `\eqref{Cauchy-problem}`.
+   with `checkOp hca` and of the coupled boundary control problem `(3.1)` with the
+   extrapolated Cauchy problem `(4.17)`.
 2. **Positivity and admissibility**: positivity of `hca.coupledBoundaryControlOp` into
    `ExtrapolationSpace.nonnegCone hca.coupledSemigroup`, coupled resolvent lower bounds on $X_+$,
    Weiss $L^1$-admissibility of `(hca.coupledSemigroup, hca.coupledBoundaryControlOp)`, and
    zero-class $L^p$-admissibility for every $1 < p \le \infty$.
-3. **Well-posedness (`\label{Main1}`)**: existence, continuity on $[0, \infty)$, uniqueness, and
+3. **Well-posedness (Theorem 3.1)**: existence, continuity on $[0, \infty)$, uniqueness, and
    finite-horizon norm estimates (including a $p$-independent bound across $p \in [1, \infty]$) for
    mild solutions under standing Assumptions `(A1)`–`(A4)`.
-4. **Spectral small-gain ISS characterization & explicit estimate (`\label{Main2}`, Remark 3.2)**:
+4. **Spectral small-gain ISS characterization & explicit estimate (Theorem 3.2, Remark 3.2)**:
    `IsExpLpISS hca.coupledSemigroup hca.coupledBoundaryControlOp K p` holds iff
    $s(A) < 0 \wedge r(P D_0) < 1$ for all $p \in [1, \infty]$, explicit gain bound
-   `\eqref{ISS-estimate}` when $\|P D_0\| < 1$ (with exact constant `hca.resolventLowerConst` when
-   $0 \le \lambda_0$ and propagated constant `zeroResolventLowerConst hca` in general), and
+   eq. `(3.6)` when $\|P D_0\| < 1$ (with exact constant `c` for any caller-supplied witness
+   `(lambda0, c)` with $0 \le \lambda_0$, and propagated constant `zeroResolventLowerConst hca`
+   in general), and
    infinite-time $L^p$-admissibility robustness under $r(P D_0) < 1$.
 
 ## Main declarations
@@ -56,30 +57,29 @@ This module proves the two main abstract theorems of `arXiv:2604.11031` (`\label
   `zeroResolventLowerConst_def`, `zeroResolventLowerConst_pos`,
   `zeroResolventLowerConst_of_nonneg_lambda0`, `coupledResolvent_zero_lower_bound`,
   `main_iss_estimate_of_hasGrowthBound`, `main_iss_estimate_of_nonneg_lambda0_of_hasGrowthBound`,
-  `main_iss_estimate`, `main_iss_estimate_of_nonneg_lambda0`,
+  `main_iss_estimate`, `main_iss_estimate_of_witness`, `main_iss_estimate_of_nonneg_lambda0`,
   `isInfiniteTimeLpAdmissible_coupledBoundaryControlOp_of_smallGain`,
   `isInfiniteTimeLpAdmissible_coupledBoundaryControlOp_comp_of_smallGain`,
   `isInfiniteTimeLpAdmissible_boundaryControlOp_of_spectralBound_lt_zero`.
 
 ## Source correspondence
 
-Reference: `Yassine_ISS.tex`, Section 3 (`\label{Sec:2.3}`,
-`\eqref{BVCP}`, `\eqref{BVCP-distributed}`, `\eqref{Def.checkA}`, Theorem 3.1 `\label{Main1}`,
-Remark 3.1 `\label{Remark-on-well-posedness}`, Theorem 3.2 `\label{Main2}`,
-`\eqref{characterization}`, `\eqref{ISS-estimate}`, Remark 3.2) and Section 4 (`\label{Sec:3}`,
+Reference: `Yassine_ISS.tex`, Section 3 (eqs. `(3.1)`–`(3.3)`, Theorem 3.1, Remark 3.1,
+Theorem 3.2, eqs. `(3.5)`–`(3.6)`, Remark 3.2) and Section 4 (
 proofs of Theorem 3.1 and Theorem 3.2).
 
 ## Formalization notes
 
 - As recorded in `BoundaryPerturbation.lean` and `PositiveOperatorCalculus.lean`, the `(A1)`
-  lower-bound condition at a single `hca.lambda0 > s(A)` gives the exact constant
-  `hca.resolventLowerConst` at `0` when `0 ≤ hca.lambda0` (`main_iss_estimate_of_nonneg_lambda0`),
-  and propagates via the resolvent identity to `zeroResolventLowerConst hca` when `hca.lambda0 < 0`
-  (`main_iss_estimate`). In addition, `U` requires only a Banach space structure rather than a
+  lower-bound condition at a single witness `(lambda0, c)` with `lambda0 > s(A)` gives the exact
+  constant `c` at `0` whenever `0 ≤ lambda0` (`main_iss_estimate_of_nonneg_lambda0`),
+  and propagates via the resolvent identity to `zeroResolventLowerConst hca` (or the explicit
+  propagated constant in `main_iss_estimate_of_witness`) in general (`main_iss_estimate`). In
+  addition, `U` requires only a Banach space structure rather than a
   Banach lattice structure.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -171,7 +171,7 @@ private lemma inputMap_comp_eq {X Y U : Type*}
     [NormedAddCommGroup U] [NormedSpace ℝ U]
     (T : StronglyContinuousSemigroup X) (B : Y →L[ℝ] ExtrapolationSpace T)
     (K : U →L[ℝ] Y) (t : ℝ) (u : ℝ → U) :
-    inputMap T (B.comp K) t u = inputMap T B t (fun s ↦ K (u s)) := rfl
+    inputMap T (B.comp K) t u = inputMap T B t (fun s ↦ K (u s)) := by rfl
 
 private lemma lpNormOn_one_le_mul_lpNormOn {U : Type*} [NormedAddCommGroup U]
     {p : ℝ≥0∞} [Fact (1 ≤ p)] {τ : ℝ} (hτ : 0 ≤ τ) {u : ℝ → U} (hu : MemLpLoc p u) :
@@ -415,7 +415,7 @@ end PositivityAndAdmissibility
 
 section WellPosedness
 
-/-- Canonical $X$-valued mild solution of the coupled boundary control system `\eqref{BVCP}` for
+/-- Canonical $X$-valued mild solution of the coupled boundary control system `(3.1)` for
 initial state `z₀ : X` and locally $L^p$ input `u : ℝ → U`. -/
 def coupledMildSolution (hca : BoundaryCouplingAssumptions tildeA G P) (K : U →L[ℝ] Y)
     (p : ℝ≥0∞) [Fact (1 ≤ p)] (z₀ : X) {u : ℝ → U} (hu : MemLpLoc p u) (t : ℝ) : X :=
@@ -424,7 +424,7 @@ def coupledMildSolution (hca : BoundaryCouplingAssumptions tildeA G P) (K : U �
 theorem coupledMildSolution_def (hca : BoundaryCouplingAssumptions tildeA G P) (K : U →L[ℝ] Y)
     (p : ℝ≥0∞) [Fact (1 ≤ p)] (z₀ : X) {u : ℝ → U} (hu : MemLpLoc p u) (t : ℝ) :
     coupledMildSolution hca K p z₀ hu t =
-      mildSolution (isLpAdmissible_coupledBoundaryControlOp_comp hca K p) z₀ hu t := rfl
+      mildSolution (isLpAdmissible_coupledBoundaryControlOp_comp hca K p) z₀ hu t := by rfl
 
 @[simp]
 theorem coupledMildSolution_zero (hca : BoundaryCouplingAssumptions tildeA G P) (K : U →L[ℝ] Y)
@@ -513,7 +513,7 @@ theorem norm_coupledMildSolution_le_uniform
         add_le_add_left (mul_le_mul_of_nonneg_right hT_le (norm_nonneg z₀)) _
     _ = C * (‖z₀‖ + lpNormOn p τ u) := by ring
 
-/-- **Main Well-Posedness Theorem (`\label{Main1}`)**: under `BoundaryCouplingAssumptions`,
+/-- **Main Well-Posedness Theorem (Theorem 3.1)**: under `BoundaryCouplingAssumptions`,
 for every `p ∈ [1, ∞]`, initial value `z₀ : X`, and locally $L^p$ control `u`, there exists a
 unique mild solution `z ∈ C([0, ∞); X)` satisfying `z 0 = z₀` and the extrapolated variation of
 constants formula on `[0, ∞)`. Moreover, for every `τ ≥ 0` there exists `C > 0` independent of
@@ -596,7 +596,7 @@ end WellPosedness
 
 section MainISS
 
-/-- **Main ISS Characterization (`\label{Main2}`, `\eqref{characterization}`)**: under
+/-- **Main ISS Characterization (Theorem 3.2, eq. `(3.5)`)**: under
 `BoundaryCouplingAssumptions`, for every `p ∈ [1, ∞]`, the coupled boundary control system is
 exponentially $L^p$-ISS iff $s(A) < 0$ and $r(P D_0) < 1$. -/
 theorem main_isExpLpISS_iff
@@ -652,7 +652,7 @@ theorem zeroResolventLowerConst_def (hca : BoundaryCouplingAssumptions tildeA G 
     zeroResolventLowerConst hca =
       if 0 ≤ hca.lambda0 then hca.resolventLowerConst
       else hca.resolventLowerConst /
-        (1 + (-hca.lambda0) * ‖(kerOp tildeA G).resolvent hca.lambda0‖) := rfl
+        (1 + (-hca.lambda0) * ‖(kerOp tildeA G).resolvent hca.lambda0‖) := by rfl
 
 omit [CompleteSpace U] in
 theorem zeroResolventLowerConst_pos (hca : BoundaryCouplingAssumptions tildeA G P) :
@@ -667,7 +667,7 @@ omit [CompleteSpace U] in
 theorem zeroResolventLowerConst_of_nonneg_lambda0 (hca : BoundaryCouplingAssumptions tildeA G P)
     (hlam : 0 ≤ hca.lambda0) :
     zeroResolventLowerConst hca = hca.resolventLowerConst :=
-  ite_eq_left hlam
+  (ite_eq_left hlam : zeroResolventLowerConst hca = hca.resolventLowerConst)
 
 omit [CompleteSpace U] in
 /-- Cone resolvent lower bound for `(coupledOp tildeA G P).resolvent 0` with explicit constant
@@ -714,10 +714,76 @@ theorem coupledResolvent_zero_lower_bound
     have hle := hca.resolvent_coupledOp_nonneg_and_le h0_A hr0 hx
     exact hker_lb.trans (norm_le_norm_of_nonneg_of_le hle.1 hle.2)
 
-/-- **Explicit ISS Estimate (`\eqref{ISS-estimate}`) for an arbitrary exponential decay bound**:
+private lemma main_iss_estimate_of_hasGrowthBound_of_zeroLowerBound
+    (hca : BoundaryCouplingAssumptions tildeA G P) (K : U →L[ℝ] Y)
+    (h0 : spectralBound (kerOp tildeA G) < (0 : EReal)) (hPD0 : ‖hca.pdCLM 0 h0‖ < 1)
+    {c₀ : ℝ} (hc₀ : 0 < c₀)
+    (hres_lb_coupled : ∀ x : X, 0 ≤ x → c₀ * ‖x‖ ≤ ‖(coupledOp tildeA G P).resolvent 0 x‖)
+    {N a : ℝ} (ha : 0 < a) (hb : hca.coupledSemigroup.HasGrowthBound (-a) N)
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (z₀ : X) (u : Lp U p posRayMeasure)
+    {t : ℝ} (ht : 0 ≤ t) :
+    ‖coupledMildSolution hca K p z₀ (lp_memLpLoc u) t‖ ≤
+      N * Real.exp (-a * t) * ‖z₀‖ +
+        (‖K‖ * ‖hca.dirichletCLM 0 h0‖ / (1 - ‖hca.pdCLM 0 h0‖)) *
+          checkCp N a c₀ p * ‖u‖ := by
+  have hr0 : gelfandRadius (hca.pdCLM 0 h0) < 1 := (gelfandRadius_le_norm _).trans_lt hPD0
+  have h0_C : spectralBound (coupledOp tildeA G P) < (0 : EReal) :=
+    (hca.spectralBound_coupledOp_lt_iff 0).mpr ⟨h0, hr0⟩
+  have hres_lb : ∀ x : X, 0 ≤ x →
+      c₀ * ‖x‖ ≤ ‖hca.coupledSemigroup.generator.resolvent 0 x‖ := by
+    intro x hx
+    rw [hca.coupledSemigroup_generator]
+    exact hres_lb_coupled x hx
+  obtain ⟨hinf, hinf_bd⟩ := isInfiniteTimeLpAdmissible_of_resolvent_lower_bound_posSMul
+    hca.coupledSemigroup hca.coupledSemigroup_isPositive hca.coupledBoundaryControlOp
+    (fun _ hy ↦ coupledBoundaryControlOp_mem_nonnegCone hca hy)
+    (hca.mem_resolventSet_coupled h0_C) hc₀ hres_lb ha hb p
+  let v : Lp Y p posRayMeasure := (memLp_comp_clm K u).toLp (fun s ↦ K (u s))
+  have hlifted_eq :
+      liftedInputMap (isLpAdmissible_coupledBoundaryControlOp_comp hca K p) t (lp_memLpLoc u) =
+        liftedInputMap hinf.isLpAdmissible t (lp_memLpLoc v) := by
+    apply ExtrapolationSpace.embed_injective hca.coupledSemigroup
+    rw [embed_liftedInputMap, embed_liftedInputMap, inputMap_comp_eq]
+    exact inputMap_congr_ae_posRay hca.coupledSemigroup hca.coupledBoundaryControlOp t
+      (MemLp.coeFn_toLp (memLp_comp_clm K u)).symm
+  have hR₀B_le := norm_resolventEquiv_zero_comp_coupledBoundaryControlOp_le hca h0 hPD0
+  have hN_pos : 0 < N := lt_of_lt_of_le zero_lt_one hb.one_le
+  have hC_nn : 0 ≤ checkCp N a c₀ p := (checkCp_pos hN_pos ha hc₀).le
+  have hden_pos : 0 < 1 - ‖hca.pdCLM 0 h0‖ := sub_pos.mpr hPD0
+  have hbound_u :
+      ‖liftedInputMap (isLpAdmissible_coupledBoundaryControlOp_comp hca K p) t
+          (lp_memLpLoc u)‖ ≤
+        (‖K‖ * ‖hca.dirichletCLM 0 h0‖ / (1 - ‖hca.pdCLM 0 h0‖)) *
+          checkCp N a c₀ p * ‖u‖ := by
+    rw [hlifted_eq]
+    calc ‖liftedInputMap hinf.isLpAdmissible t (lp_memLpLoc v)‖
+        ≤ checkCp N a c₀ p *
+            ‖(ExtrapolationSpace.resolventEquiv hca.coupledSemigroup 0
+                (hca.mem_resolventSet_coupled h0_C)).toContinuousLinearMap.comp
+              hca.coupledBoundaryControlOp‖ * ‖v‖ := hinf_bd t v
+      _ ≤ checkCp N a c₀ p *
+            (‖hca.dirichletCLM 0 h0‖ / (1 - ‖hca.pdCLM 0 h0‖)) * (‖K‖ * ‖u‖) := by
+          gcongr
+          exact norm_toLp_comp_clm_le K u
+      _ = (‖K‖ * ‖hca.dirichletCLM 0 h0‖ / (1 - ‖hca.pdCLM 0 h0‖)) *
+            checkCp N a c₀ p * ‖u‖ := by ring
+  rw [coupledMildSolution_def, mildSolution_def]
+  calc ‖hca.coupledSemigroup.realOperator t z₀ +
+          liftedInputMap (isLpAdmissible_coupledBoundaryControlOp_comp hca K p) t
+            (lp_memLpLoc u)‖
+      ≤ ‖hca.coupledSemigroup.realOperator t z₀‖ +
+          ‖liftedInputMap (isLpAdmissible_coupledBoundaryControlOp_comp hca K p) t
+            (lp_memLpLoc u)‖ := norm_add_le _ _
+    _ ≤ N * Real.exp (-a * t) * ‖z₀‖ +
+          (‖K‖ * ‖hca.dirichletCLM 0 h0‖ / (1 - ‖hca.pdCLM 0 h0‖)) *
+            checkCp N a c₀ p * ‖u‖ :=
+        add_le_add (((hca.coupledSemigroup.realOperator t).le_opNorm z₀).trans
+          (mul_le_mul_of_nonneg_right (hb.bound t ht) (norm_nonneg z₀))) hbound_u
+
+/-- **Explicit ISS Estimate (eq. `(3.6)`) for an arbitrary exponential decay bound**:
 if $s(A) < 0$, $\|P D_0\| < 1$, and `hca.coupledSemigroup.HasGrowthBound (-a) N` with `0 < a`,
 then every mild solution with `z₀ : X` and `u : Lp U p posRayMeasure` satisfies
-`\eqref{ISS-estimate}` with cone constant `zeroResolventLowerConst hca`. -/
+eq. `(3.6)` with cone constant `zeroResolventLowerConst hca`. -/
 theorem main_iss_estimate_of_hasGrowthBound
     (hca : BoundaryCouplingAssumptions tildeA G P) (K : U →L[ℝ] Y)
     (h0 : spectralBound (kerOp tildeA G) < (0 : EReal)) (hPD0 : ‖hca.pdCLM 0 h0‖ < 1)
@@ -731,75 +797,57 @@ theorem main_iss_estimate_of_hasGrowthBound
   have hr0 : gelfandRadius (hca.pdCLM 0 h0) < 1 := (gelfandRadius_le_norm _).trans_lt hPD0
   have h0_C : spectralBound (coupledOp tildeA G P) < (0 : EReal) :=
     (hca.spectralBound_coupledOp_lt_iff 0).mpr ⟨h0, hr0⟩
-  have hres_lb : ∀ x : X, 0 ≤ x →
-      zeroResolventLowerConst hca * ‖x‖ ≤ ‖hca.coupledSemigroup.generator.resolvent 0 x‖ := by
-    intro x hx
-    rw [hca.coupledSemigroup_generator]
-    exact coupledResolvent_zero_lower_bound hca h0_C x hx
-  obtain ⟨hinf, hinf_bd⟩ := isInfiniteTimeLpAdmissible_of_resolvent_lower_bound_posSMul
-    hca.coupledSemigroup hca.coupledSemigroup_isPositive hca.coupledBoundaryControlOp
-    (fun _ hy ↦ coupledBoundaryControlOp_mem_nonnegCone hca hy)
-    (hca.mem_resolventSet_coupled h0_C) (zeroResolventLowerConst_pos hca) hres_lb ha hb p
-  let v : Lp Y p posRayMeasure := (memLp_comp_clm K u).toLp (fun s ↦ K (u s))
-  have hlifted_eq :
-      liftedInputMap (isLpAdmissible_coupledBoundaryControlOp_comp hca K p) t (lp_memLpLoc u) =
-        liftedInputMap hinf.isLpAdmissible t (lp_memLpLoc v) := by
-    apply ExtrapolationSpace.embed_injective hca.coupledSemigroup
-    rw [embed_liftedInputMap, embed_liftedInputMap, inputMap_comp_eq]
-    exact inputMap_congr_ae_posRay hca.coupledSemigroup hca.coupledBoundaryControlOp t
-      (MemLp.coeFn_toLp (memLp_comp_clm K u)).symm
-  have hR₀B_le := norm_resolventEquiv_zero_comp_coupledBoundaryControlOp_le hca h0 hPD0
-  have hN_pos : 0 < N := lt_of_lt_of_le zero_lt_one hb.one_le
-  have hC_nn : 0 ≤ checkCp N a (zeroResolventLowerConst hca) p :=
-    (checkCp_pos hN_pos ha (zeroResolventLowerConst_pos hca)).le
-  have hden_pos : 0 < 1 - ‖hca.pdCLM 0 h0‖ := sub_pos.mpr hPD0
-  have hbound_u :
-      ‖liftedInputMap (isLpAdmissible_coupledBoundaryControlOp_comp hca K p) t
-          (lp_memLpLoc u)‖ ≤
-        (‖K‖ * ‖hca.dirichletCLM 0 h0‖ / (1 - ‖hca.pdCLM 0 h0‖)) *
-          checkCp N a (zeroResolventLowerConst hca) p * ‖u‖ := by
-    rw [hlifted_eq]
-    calc ‖liftedInputMap hinf.isLpAdmissible t (lp_memLpLoc v)‖
-        ≤ checkCp N a (zeroResolventLowerConst hca) p *
-            ‖(ExtrapolationSpace.resolventEquiv hca.coupledSemigroup 0
-                (hca.mem_resolventSet_coupled h0_C)).toContinuousLinearMap.comp
-              hca.coupledBoundaryControlOp‖ * ‖v‖ := hinf_bd t v
-      _ ≤ checkCp N a (zeroResolventLowerConst hca) p *
-            (‖hca.dirichletCLM 0 h0‖ / (1 - ‖hca.pdCLM 0 h0‖)) * (‖K‖ * ‖u‖) := by
-          gcongr
-          exact norm_toLp_comp_clm_le K u
-      _ = (‖K‖ * ‖hca.dirichletCLM 0 h0‖ / (1 - ‖hca.pdCLM 0 h0‖)) *
-            checkCp N a (zeroResolventLowerConst hca) p * ‖u‖ := by ring
-  rw [coupledMildSolution_def, mildSolution_def]
-  calc ‖hca.coupledSemigroup.realOperator t z₀ +
-          liftedInputMap (isLpAdmissible_coupledBoundaryControlOp_comp hca K p) t
-            (lp_memLpLoc u)‖
-      ≤ ‖hca.coupledSemigroup.realOperator t z₀‖ +
-          ‖liftedInputMap (isLpAdmissible_coupledBoundaryControlOp_comp hca K p) t
-            (lp_memLpLoc u)‖ := norm_add_le _ _
-    _ ≤ N * Real.exp (-a * t) * ‖z₀‖ +
-          (‖K‖ * ‖hca.dirichletCLM 0 h0‖ / (1 - ‖hca.pdCLM 0 h0‖)) *
-            checkCp N a (zeroResolventLowerConst hca) p * ‖u‖ :=
-        add_le_add (((hca.coupledSemigroup.realOperator t).le_opNorm z₀).trans
-          (mul_le_mul_of_nonneg_right (hb.bound t ht) (norm_nonneg z₀))) hbound_u
+  exact main_iss_estimate_of_hasGrowthBound_of_zeroLowerBound hca K h0 hPD0
+    (zeroResolventLowerConst_pos hca) (coupledResolvent_zero_lower_bound hca h0_C)
+    ha hb p z₀ u ht
 
-/-- **Verbatim `\eqref{ISS-estimate}` when `0 ≤ hca.lambda0`**: holds with the exact `(A1)` cone
-constant `c = hca.resolventLowerConst`. -/
+/-- **Verbatim eq. `(3.6)` for an explicit `(A1)` witness `(lambda0, c)` with `0 ≤ lambda0`**:
+holds with the exact caller-supplied cone constant `c` at `0`. -/
 theorem main_iss_estimate_of_nonneg_lambda0_of_hasGrowthBound
     (hca : BoundaryCouplingAssumptions tildeA G P) (K : U →L[ℝ] Y)
     (h0 : spectralBound (kerOp tildeA G) < (0 : EReal)) (hPD0 : ‖hca.pdCLM 0 h0‖ < 1)
-    (hlam : 0 ≤ hca.lambda0)
+    {lambda0 c : ℝ} (hlam0 : 0 ≤ lambda0) (hc : 0 < c)
+    (hlb : ∀ x : X, 0 ≤ x → c * ‖x‖ ≤ ‖(kerOp tildeA G).resolvent lambda0 x‖)
     {N a : ℝ} (ha : 0 < a) (hb : hca.coupledSemigroup.HasGrowthBound (-a) N)
     (p : ℝ≥0∞) [Fact (1 ≤ p)] (z₀ : X) (u : Lp U p posRayMeasure)
     {t : ℝ} (ht : 0 ≤ t) :
     ‖coupledMildSolution hca K p z₀ (lp_memLpLoc u) t‖ ≤
       N * Real.exp (-a * t) * ‖z₀‖ +
         (‖K‖ * ‖hca.dirichletCLM 0 h0‖ / (1 - ‖hca.pdCLM 0 h0‖)) *
-          checkCp N a hca.resolventLowerConst p * ‖u‖ := by
-  simpa only [zeroResolventLowerConst_of_nonneg_lambda0 hca hlam] using
-    main_iss_estimate_of_hasGrowthBound hca K h0 hPD0 ha hb p z₀ u ht
+          checkCp N a c p * ‖u‖ := by
+  have hr0 : gelfandRadius (hca.pdCLM 0 h0) < 1 := (gelfandRadius_le_norm _).trans_lt hPD0
+  have h0_C : spectralBound (coupledOp tildeA G P) < (0 : EReal) :=
+    (hca.spectralBound_coupledOp_lt_iff 0).mpr ⟨h0, hr0⟩
+  have hres_lb : ∀ x : X, 0 ≤ x → c * ‖x‖ ≤ ‖(coupledOp tildeA G P).resolvent 0 x‖ := by
+    intro x hx
+    obtain ⟨h0_A, hr_0⟩ := (hca.spectralBound_coupledOp_lt_iff 0).mp h0_C
+    obtain ⟨h0_lam0, hanti⟩ := hca.resolventPositive_ker.resolvent_antitone h0_A hlam0 hx
+    have hle_coupled := (hca.resolvent_coupledOp_nonneg_and_le h0_A hr_0 hx).2
+    exact (hlb x hx).trans (norm_le_norm_of_nonneg_of_le h0_lam0 (hanti.trans hle_coupled))
+  exact main_iss_estimate_of_hasGrowthBound_of_zeroLowerBound hca K h0 hPD0 hc hres_lb
+    ha hb p z₀ u ht
 
-/-- **Theorem 3.2 (`\label{Main2}`, `\eqref{ISS-estimate}` — general `lambda0`)**: under
+private lemma main_iss_estimate_of_zeroLowerBound
+    (hca : BoundaryCouplingAssumptions tildeA G P) (K : U →L[ℝ] Y)
+    (h0 : spectralBound (kerOp tildeA G) < (0 : EReal)) (hPD0 : ‖hca.pdCLM 0 h0‖ < 1)
+    {c₀ : ℝ} (hc₀ : 0 < c₀)
+    (hres_lb : ∀ x : X, 0 ≤ x → c₀ * ‖x‖ ≤ ‖(coupledOp tildeA G P).resolvent 0 x‖) :
+    ∃ N a : ℝ, 0 < N ∧ 0 < a ∧ hca.coupledSemigroup.HasGrowthBound (-a) N ∧
+      ∀ (p : ℝ≥0∞) [Fact (1 ≤ p)] (z₀ : X) (u : Lp U p posRayMeasure) {t : ℝ}, 0 ≤ t →
+        ‖coupledMildSolution hca K p z₀ (lp_memLpLoc u) t‖ ≤
+          N * Real.exp (-a * t) * ‖z₀‖ +
+            (‖K‖ * ‖hca.dirichletCLM 0 h0‖ / (1 - ‖hca.pdCLM 0 h0‖)) *
+              checkCp N a c₀ p * ‖u‖ := by
+  have hr0 : gelfandRadius (hca.pdCLM 0 h0) < 1 := (gelfandRadius_le_norm _).trans_lt hPD0
+  have hω : hca.coupledSemigroup.growthBound < 0 :=
+    hca.coupledSemigroup_growthBound_lt_zero_iff.mpr ⟨h0, hr0⟩
+  have hstab := hca.coupledSemigroup.isUniformlyExponentiallyStable_iff_growthBound_lt_zero.mpr hω
+  obtain ⟨a, ha, N, hb⟩ := hca.coupledSemigroup.isUniformlyExponentiallyStable_iff.mp hstab
+  refine ⟨N, a, lt_of_lt_of_le zero_lt_one hb.one_le, ha, hb, fun p _ z₀ u t ht ↦ ?_⟩
+  exact main_iss_estimate_of_hasGrowthBound_of_zeroLowerBound hca K h0 hPD0 hc₀ hres_lb
+    ha hb p z₀ u ht
+
+/-- **Theorem 3.2 (eq. `(3.6)` — general `lambda0`)**: under
 `s(A) < 0` and `‖P D_0‖ < 1`, there exist positive constants `N, a > 0` witnessing exponential
 decay of the unforced semigroup and giving the explicit ISS gain bound with
 `zeroResolventLowerConst hca` across all `p ∈ [1, ∞]`. -/
@@ -813,29 +861,103 @@ theorem main_iss_estimate
             (‖K‖ * ‖hca.dirichletCLM 0 h0‖ / (1 - ‖hca.pdCLM 0 h0‖)) *
               checkCp N a (zeroResolventLowerConst hca) p * ‖u‖ := by
   have hr0 : gelfandRadius (hca.pdCLM 0 h0) < 1 := (gelfandRadius_le_norm _).trans_lt hPD0
-  have hω : hca.coupledSemigroup.growthBound < 0 :=
-    hca.coupledSemigroup_growthBound_lt_zero_iff.mpr ⟨h0, hr0⟩
-  have hstab := hca.coupledSemigroup.isUniformlyExponentiallyStable_iff_growthBound_lt_zero.mpr hω
-  obtain ⟨a, ha, N, hb⟩ := hca.coupledSemigroup.isUniformlyExponentiallyStable_iff.mp hstab
-  refine ⟨N, a, lt_of_lt_of_le zero_lt_one hb.one_le, ha, hb, fun p _ z₀ u t ht ↦ ?_⟩
-  exact main_iss_estimate_of_hasGrowthBound hca K h0 hPD0 ha hb p z₀ u ht
+  have h0_C : spectralBound (coupledOp tildeA G P) < (0 : EReal) :=
+    (hca.spectralBound_coupledOp_lt_iff 0).mpr ⟨h0, hr0⟩
+  exact main_iss_estimate_of_zeroLowerBound hca K h0 hPD0 (zeroResolventLowerConst_pos hca)
+    (coupledResolvent_zero_lower_bound hca h0_C)
 
-/-- **Theorem 3.2 (`\label{Main2}`, `\eqref{ISS-estimate}` — exact `c` when `0 ≤ hca.lambda0`)**:
-existence of `N, a > 0` yielding the verbatim ISS estimate `\eqref{ISS-estimate}` with
-`c = hca.resolventLowerConst`. -/
-theorem main_iss_estimate_of_nonneg_lambda0
+/-- **Theorem 3.2 (eq. `(3.6)` — explicit `(A1)` witness `(lambda0, c)`)**:
+existence of `N, a > 0` yielding the ISS estimate `(3.6)` with the propagated lower-bound
+constant from any caller-supplied `(A1)` witness `lambda0 > s(A)` and `c > 0`. -/
+theorem main_iss_estimate_of_witness
     (hca : BoundaryCouplingAssumptions tildeA G P) (K : U →L[ℝ] Y)
     (h0 : spectralBound (kerOp tildeA G) < (0 : EReal)) (hPD0 : ‖hca.pdCLM 0 h0‖ < 1)
-    (hlam : 0 ≤ hca.lambda0) :
+    {lambda0 c : ℝ} (hlam0 : spectralBound (kerOp tildeA G) < (lambda0 : EReal)) (hc : 0 < c)
+    (hlb : ∀ x : X, 0 ≤ x → c * ‖x‖ ≤ ‖(kerOp tildeA G).resolvent lambda0 x‖) :
+    let c₀ := if 0 ≤ lambda0 then c else c / (1 + (-lambda0) * ‖(kerOp tildeA G).resolvent lambda0‖)
     ∃ N a : ℝ, 0 < N ∧ 0 < a ∧ hca.coupledSemigroup.HasGrowthBound (-a) N ∧
       ∀ (p : ℝ≥0∞) [Fact (1 ≤ p)] (z₀ : X) (u : Lp U p posRayMeasure) {t : ℝ}, 0 ≤ t →
         ‖coupledMildSolution hca K p z₀ (lp_memLpLoc u) t‖ ≤
           N * Real.exp (-a * t) * ‖z₀‖ +
             (‖K‖ * ‖hca.dirichletCLM 0 h0‖ / (1 - ‖hca.pdCLM 0 h0‖)) *
-              checkCp N a hca.resolventLowerConst p * ‖u‖ := by
-  obtain ⟨N, a, hN, ha, hb, hbd⟩ := main_iss_estimate hca K h0 hPD0
-  refine ⟨N, a, hN, ha, hb, fun p _ z₀ u t ht ↦ ?_⟩
-  simpa only [zeroResolventLowerConst_of_nonneg_lambda0 hca hlam] using hbd p z₀ u ht
+              checkCp N a c₀ p * ‖u‖ := by
+  intro c₀
+  have hr0 : gelfandRadius (hca.pdCLM 0 h0) < 1 := (gelfandRadius_le_norm _).trans_lt hPD0
+  have h0_C : spectralBound (coupledOp tildeA G P) < (0 : EReal) :=
+    (hca.spectralBound_coupledOp_lt_iff 0).mpr ⟨h0, hr0⟩
+  have hc₀_pos : 0 < c₀ := by
+    dsimp [c₀]
+    split_ifs with hle
+    · exact hc
+    · have hneg : 0 < -lambda0 := by linarith
+      exact div_pos hc (by positivity)
+  have hres_lb : ∀ x : X, 0 ≤ x → c₀ * ‖x‖ ≤ ‖(coupledOp tildeA G P).resolvent 0 x‖ := by
+    obtain ⟨h0_A, hr_0⟩ := (hca.spectralBound_coupledOp_lt_iff 0).mp h0_C
+    rcases le_or_gt 0 lambda0 with hle | hlt
+    · dsimp [c₀]
+      rw [ite_eq_left hle]
+      intro x hx
+      obtain ⟨h0_lam0, hanti⟩ := hca.resolventPositive_ker.resolvent_antitone h0_A hle hx
+      have hle_coupled := (hca.resolvent_coupledOp_nonneg_and_le h0_A hr_0 hx).2
+      exact (hlb x hx).trans (norm_le_norm_of_nonneg_of_le h0_lam0 (hanti.trans hle_coupled))
+    · dsimp [c₀]
+      rw [ite_eq_right (not_le.mpr hlt)]
+      have hlam0_res := hca.mem_resolventSet_kerOp hlam0
+      have h0_res := hca.mem_resolventSet_kerOp h0_A
+      have hsub_pos : 0 < -lambda0 := by linarith
+      set denom : ℝ := 1 + (-lambda0) * ‖(kerOp tildeA G).resolvent lambda0‖
+      have hdenom_pos : 0 < denom := by dsimp [denom]; positivity
+      intro x hx
+      have hker_lb : c / denom * ‖x‖ ≤ ‖(kerOp tildeA G).resolvent 0 x‖ := by
+        rw [div_mul_eq_mul_div, div_le_iff₀ hdenom_pos]
+        have hid : (kerOp tildeA G).resolvent lambda0 x =
+            (kerOp tildeA G).resolvent 0 x +
+              (0 - lambda0) • (kerOp tildeA G).resolvent lambda0
+                ((kerOp tildeA G).resolvent 0 x) :=
+          eq_add_of_sub_eq' (LinearPMap.resolvent_sub_resolvent_apply hlam0_res h0_res x)
+        rw [zero_sub] at hid
+        calc c * ‖x‖
+            ≤ ‖(kerOp tildeA G).resolvent lambda0 x‖ := hlb x hx
+          _ ≤ ‖(kerOp tildeA G).resolvent 0 x‖ +
+                ‖(-lambda0) • (kerOp tildeA G).resolvent lambda0
+                  ((kerOp tildeA G).resolvent 0 x)‖ := by
+              rw [hid]; exact norm_add_le _ _
+          _ ≤ ‖(kerOp tildeA G).resolvent 0 x‖ +
+                (-lambda0) * (‖(kerOp tildeA G).resolvent lambda0‖ *
+                  ‖(kerOp tildeA G).resolvent 0 x‖) := by
+              rw [norm_smul, Real.norm_eq_abs, abs_of_pos hsub_pos]
+              exact add_le_add_right
+                (mul_le_mul_of_nonneg_left ((kerOp tildeA G).resolvent lambda0 |>.le_opNorm _)
+                  hsub_pos.le) _
+          _ = ‖(kerOp tildeA G).resolvent 0 x‖ * denom := by dsimp [denom]; ring
+      have hle := hca.resolvent_coupledOp_nonneg_and_le h0_A hr_0 hx
+      exact hker_lb.trans (norm_le_norm_of_nonneg_of_le hle.1 hle.2)
+  exact main_iss_estimate_of_zeroLowerBound hca K h0 hPD0 hc₀_pos hres_lb
+
+/-- **Theorem 3.2 (eq. `(3.6)` — exact `c` for an explicit `(A1)` witness with `0 ≤ lambda0`)**:
+existence of `N, a > 0` yielding the verbatim ISS estimate `(3.6)` with the caller-supplied
+cone constant `c` at `0`. -/
+theorem main_iss_estimate_of_nonneg_lambda0
+    (hca : BoundaryCouplingAssumptions tildeA G P) (K : U →L[ℝ] Y)
+    (h0 : spectralBound (kerOp tildeA G) < (0 : EReal)) (hPD0 : ‖hca.pdCLM 0 h0‖ < 1)
+    {lambda0 c : ℝ} (hlam0 : 0 ≤ lambda0) (hc : 0 < c)
+    (hlb : ∀ x : X, 0 ≤ x → c * ‖x‖ ≤ ‖(kerOp tildeA G).resolvent lambda0 x‖) :
+    ∃ N a : ℝ, 0 < N ∧ 0 < a ∧ hca.coupledSemigroup.HasGrowthBound (-a) N ∧
+      ∀ (p : ℝ≥0∞) [Fact (1 ≤ p)] (z₀ : X) (u : Lp U p posRayMeasure) {t : ℝ}, 0 ≤ t →
+        ‖coupledMildSolution hca K p z₀ (lp_memLpLoc u) t‖ ≤
+          N * Real.exp (-a * t) * ‖z₀‖ +
+            (‖K‖ * ‖hca.dirichletCLM 0 h0‖ / (1 - ‖hca.pdCLM 0 h0‖)) *
+              checkCp N a c p * ‖u‖ := by
+  have hr0 : gelfandRadius (hca.pdCLM 0 h0) < 1 := (gelfandRadius_le_norm _).trans_lt hPD0
+  have h0_C : spectralBound (coupledOp tildeA G P) < (0 : EReal) :=
+    (hca.spectralBound_coupledOp_lt_iff 0).mpr ⟨h0, hr0⟩
+  have hres_lb : ∀ x : X, 0 ≤ x → c * ‖x‖ ≤ ‖(coupledOp tildeA G P).resolvent 0 x‖ := by
+    intro x hx
+    obtain ⟨h0_A, hr_0⟩ := (hca.spectralBound_coupledOp_lt_iff 0).mp h0_C
+    obtain ⟨h0_lam0, hanti⟩ := hca.resolventPositive_ker.resolvent_antitone h0_A hlam0 hx
+    have hle_coupled := (hca.resolvent_coupledOp_nonneg_and_le h0_A hr_0 hx).2
+    exact (hlb x hx).trans (norm_le_norm_of_nonneg_of_le h0_lam0 (hanti.trans hle_coupled))
+  exact main_iss_estimate_of_zeroLowerBound hca K h0 hPD0 hc hres_lb
 
 omit [CompleteSpace U] in
 /-- **Remark 3.2 (Robustness of infinite-time $L^p$-admissibility)**: under `s(A) < 0` and

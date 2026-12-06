@@ -39,7 +39,7 @@ Lumer–Phillips `ContractionSemigroup`s, Pazy Ch. 4 Theorem 2.4 $C^1_t$ inhomog
 solvability, and classical-to-$L^2$ IBP bridges (`arXiv:2605.19992v1`, Sec. 4.1–4.2).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open Filter MeasureTheory Set TopologicalSpace TauCeti.Semigroups
 open scoped ENNReal InnerProductSpace NNReal Topology
@@ -55,70 +55,73 @@ local instance instIsFiniteMeasureInterval01 :
 /-- The Hilbert space $L^2(0, 1)$ over the unit interval. -/
 abbrev ScalarL2 : Type := Lp ℝ 2 (volume.restrict (interval01 : Set ℝ))
 /-- The Sobolev space $H^1(0, 1) = W^{1,2}(0, 1)$. -/
-abbrev SobolevH1_01 : Type := W1p volume interval01 2
+abbrev SobolevH101 : Type := W1p volume interval01 2
 /-- The second-order Sobolev space $H^2(0, 1) = W^{2,2}(0, 1)$. -/
-abbrev SobolevH2_01 : Type := Wkp volume interval01 2 2
+abbrev SobolevH201 : Type := Wkp volume interval01 2 2
 /-- The coupled agent state Hilbert space $X = (L^2(0, 1))^N$. -/
 abbrev StateSpaceL2 (N : ℕ) : Type := PiLp 2 (fun _ : Fin N ↦ ScalarL2)
 
 /-- Continuous left-endpoint trace $u \mapsto u(0)$ on $H^1(0, 1)$. -/
-def evalZeroL : SobolevH1_01 →L[ℝ] ℝ :=
+def evalZeroL : SobolevH101 →L[ℝ] ℝ :=
   (ContinuousMap.evalCLM ℝ (⟨0, left_mem_Icc.2 zero_le_one⟩ : Icc (0 : ℝ) 1)).comp
     (W1p.intervalRepresentativeL (p := 2) zero_lt_one)
 /-- Continuous right-endpoint trace $u \mapsto u(1)$ on $H^1(0, 1)$. -/
-def evalOneL : SobolevH1_01 →L[ℝ] ℝ :=
+def evalOneL : SobolevH101 →L[ℝ] ℝ :=
   (ContinuousMap.evalCLM ℝ (⟨1, right_mem_Icc.2 zero_le_one⟩ : Icc (0 : ℝ) 1)).comp
     (W1p.intervalRepresentativeL (p := 2) zero_lt_one)
-theorem evalZeroL_apply (u : SobolevH1_01) : evalZeroL u =
-    W1p.intervalRepresentativeL (p := 2) zero_lt_one u ⟨0, left_mem_Icc.2 zero_le_one⟩ := rfl
-theorem evalOneL_apply (u : SobolevH1_01) : evalOneL u =
-    W1p.intervalRepresentativeL (p := 2) zero_lt_one u ⟨1, right_mem_Icc.2 zero_le_one⟩ := rfl
-theorem intervalTraceL_01 (u : SobolevH1_01) : W1p.intervalTraceL (p := 2) zero_lt_one u =
+theorem evalZeroL_apply (u : SobolevH101) : evalZeroL u =
+    W1p.intervalRepresentativeL (p := 2) zero_lt_one u ⟨0, left_mem_Icc.2 zero_le_one⟩ := by
+  unfold evalZeroL; rfl
+theorem evalOneL_apply (u : SobolevH101) : evalOneL u =
+    W1p.intervalRepresentativeL (p := 2) zero_lt_one u ⟨1, right_mem_Icc.2 zero_le_one⟩ := by
+  unfold evalOneL; rfl
+theorem intervalTraceL_01 (u : SobolevH101) : W1p.intervalTraceL (p := 2) zero_lt_one u =
     (evalZeroL u, evalOneL u) := by rw [W1p.intervalTraceL_apply]; rfl
 
 /-- Closed submodule $V_{DR} := \{u \in H^1(0, 1) : u(0) = 0\}$. -/
-def V_DRSubmodule : Submodule ℝ SobolevH1_01 := LinearMap.ker evalZeroL.toLinearMap
-theorem isClosed_V_DRSubmodule : IsClosed (V_DRSubmodule : Set SobolevH1_01) :=
+@[expose] def VDRSubmodule : Submodule ℝ SobolevH101 := LinearMap.ker evalZeroL.toLinearMap
+theorem isClosed_V_DRSubmodule : IsClosed (VDRSubmodule : Set SobolevH101) :=
   evalZeroL.isClosed_ker
 /-- The Hilbert subspace $V_{DR} = \{u \in H^1(0, 1) : u(0) = 0\}$. -/
-abbrev V_DR : Type := V_DRSubmodule
-instance instCompleteSpaceV_DR : CompleteSpace V_DR :=
+abbrev VDR : Type := VDRSubmodule
+instance instCompleteSpaceV_DR : CompleteSpace VDR :=
   isClosed_V_DRSubmodule.isComplete.completeSpace_coe
-theorem evalZeroL_of_mem_V_DR (u : V_DR) : evalZeroL u.1 = 0 := LinearMap.mem_ker.mp u.2
+theorem evalZeroL_of_mem_V_DR (u : VDR) : evalZeroL u.1 = 0 := LinearMap.mem_ker.mp u.2
 /-- The coupled $N$-fold product Hilbert space $V_{DR}^N$. -/
-abbrev StateSpaceV_DR (N : ℕ) : Type := PiLp 2 (fun _ : Fin N ↦ V_DR)
+abbrev StateSpaceVDR (N : ℕ) : Type := PiLp 2 (fun _ : Fin N ↦ VDR)
 
 /-- Canonical continuous inclusion $V_{DR} \hookrightarrow L^2(0, 1)$. -/
-def valDRL : V_DR →L[ℝ] ScalarL2 :=
-  (W1p.valueL (mu := volume) (Omega := interval01) (p := 2)).comp V_DRSubmodule.subtypeL
+def valDRL : VDR →L[ℝ] ScalarL2 :=
+  (W1p.valueL (mu := volume) (Omega := interval01) (p := 2)).comp VDRSubmodule.subtypeL
 /-- Weak spatial derivative $V_{DR} \to L^2(0, 1)$. -/
-def gradDRL : V_DR →L[ℝ] ScalarL2 :=
-  (W1p.gradientL (mu := volume) (Omega := interval01) (p := 2)).comp V_DRSubmodule.subtypeL
+def gradDRL : VDR →L[ℝ] ScalarL2 :=
+  (W1p.gradientL (mu := volume) (Omega := interval01) (p := 2)).comp VDRSubmodule.subtypeL
 /-- Continuous right-endpoint trace $u \mapsto u(1)$ restricted to $V_{DR}$. -/
-def evalOneDRL : V_DR →L[ℝ] ℝ := evalOneL.comp V_DRSubmodule.subtypeL
-@[simp] theorem valDRL_apply (u : V_DR) : valDRL u = W1p.value u.1 := W1p.valueL_apply u.1
-@[simp] theorem gradDRL_apply (u : V_DR) : gradDRL u = W1p.gradient u.1 := W1p.gradientL_apply u.1
-@[simp] theorem evalOneDRL_apply (u : V_DR) : evalOneDRL u = evalOneL u.1 := rfl
+def evalOneDRL : VDR →L[ℝ] ℝ := evalOneL.comp VDRSubmodule.subtypeL
+@[simp] theorem valDRL_apply (u : VDR) : valDRL u = W1p.value u.1 := W1p.valueL_apply u.1
+@[simp] theorem gradDRL_apply (u : VDR) : gradDRL u = W1p.gradient u.1 := W1p.gradientL_apply u.1
+@[simp] theorem evalOneDRL_apply (u : VDR) : evalOneDRL u = evalOneL u.1 := by
+  unfold evalOneDRL; rfl
 theorem valDRL_injective : Function.Injective valDRL := fun _ _ h ↦
   Subtype.ext (W1p.ext_value (by simpa using h))
 
 /-- Coordinate projection $V_{DR}^N \to V_{DR}$. -/
-def projV_DR (N : ℕ) (i : Fin N) : StateSpaceV_DR N →L[ℝ] V_DR := LinearMap.mkContinuous
+def projVDR (N : ℕ) (i : Fin N) : StateSpaceVDR N →L[ℝ] VDR := LinearMap.mkContinuous
   { toFun := fun Φ ↦ Φ i, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl } 1 fun Φ ↦ by
     rw [one_mul, ← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), PiLp.norm_sq_eq_of_L2]
     exact Finset.single_le_sum (fun j _ ↦ sq_nonneg ‖Φ j‖) (Finset.mem_univ i)
-@[simp] theorem projV_DR_apply {N : ℕ} (i : Fin N) (Φ : StateSpaceV_DR N) :
-    projV_DR N i Φ = Φ i := rfl
+@[simp] theorem projV_DR_apply {N : ℕ} (i : Fin N) (Φ : StateSpaceVDR N) :
+    projVDR N i Φ = Φ i := by unfold projVDR; rfl
 /-- Canonical continuous inclusion $V_{DR}^N \hookrightarrow (L^2(0, 1))^N$. -/
-def stateValL (N : ℕ) : StateSpaceV_DR N →L[ℝ] StateSpaceL2 N := LinearMap.mkContinuous
+def stateValL (N : ℕ) : StateSpaceVDR N →L[ℝ] StateSpaceL2 N := LinearMap.mkContinuous
   { toFun := fun Φ ↦ WithLp.toLp 2 (fun i ↦ valDRL (Φ i))
     map_add' := fun _ _ ↦ PiLp.ext fun _ ↦ map_add valDRL _ _
     map_smul' := fun c _ ↦ PiLp.ext fun _ ↦ map_smul valDRL c _ } 1 fun Φ ↦ by
     rw [one_mul, ← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), PiLp.norm_sq_eq_of_L2,
       PiLp.norm_sq_eq_of_L2]; exact Finset.sum_le_sum fun i _ ↦ pow_le_pow_left₀ (norm_nonneg _)
       (by simpa [valDRL_apply] using W1p.norm_value_le (Φ i).1) 2
-@[simp] theorem stateValL_apply {N : ℕ} (Φ : StateSpaceV_DR N) (i : Fin N) :
-    stateValL N Φ i = valDRL (Φ i) := rfl
+@[simp] theorem stateValL_apply {N : ℕ} (Φ : StateSpaceVDR N) (i : Fin N) :
+    stateValL N Φ i = valDRL (Φ i) := by unfold stateValL; rfl
 theorem stateValL_injective (N : ℕ) : Function.Injective (stateValL N) := fun _ _ h ↦
   PiLp.ext fun i ↦ valDRL_injective <| by simpa using congrArg (fun z : StateSpaceL2 N ↦ z i) h
 
@@ -134,7 +137,7 @@ theorem denseRange_valDRL : DenseRange valDRL :=
       by rw [valDRL_apply, W1p0.valueL_apply]⟩
 theorem denseRange_stateValL (N : ℕ) : DenseRange (stateValL N) := by
   rw [DenseRange, show Set.range (stateValL N) = (LinearMap.range (stateValL N :
-    StateSpaceV_DR N →ₗ[ℝ] StateSpaceL2 N) : Set (StateSpaceL2 N)) from rfl,
+    StateSpaceVDR N →ₗ[ℝ] StateSpaceL2 N) : Set (StateSpaceL2 N)) from rfl,
     Submodule.dense_iff_topologicalClosure_eq_top, Submodule.topologicalClosure_eq_top_iff,
     Submodule.eq_bot_iff]; intro g hg
   refine PiLp.ext fun i ↦ inner_self_eq_zero.mp <| denseRange_valDRL.induction_on
@@ -161,6 +164,14 @@ theorem toScalarL2_of_memLp {f : ℝ → ℝ}
 theorem toScalarL2_ae_eq {f : ℝ → ℝ} (hf : ContinuousOn f (Icc 0 1)) :
     (toScalarL2 f : ℝ → ℝ) =ᵐ[volume.restrict (interval01 : Set ℝ)] f :=
   let h := memLp_of_continuousOn_Icc hf; (toScalarL2_of_memLp h).symm ▸ h.coeFn_toLp
+theorem toScalarL2_eq_of_eqOn_Ioo_right {f g : ℝ → ℝ} (hg : ContinuousOn g (Icc 0 1))
+    (hfg : Set.EqOn f g (Ioo 0 1)) : toScalarL2 f = toScalarL2 g := by
+  have hmem_g := memLp_of_continuousOn_Icc hg
+  have hae : f =ᵐ[volume.restrict (interval01 : Set ℝ)] g :=
+    (ae_restrict_mem measurableSet_Ioo).mono fun _ hx ↦ hfg hx
+  have hmem_f : MemLp f 2 (volume.restrict (interval01 : Set ℝ)) := hmem_g.ae_eq hae.symm
+  rw [toScalarL2_of_memLp hmem_f, toScalarL2_of_memLp hmem_g]
+  exact Lp.ext (hmem_f.coeFn_toLp.trans (hae.trans hmem_g.coeFn_toLp.symm))
 theorem toScalarL2_sub {f g : ℝ → ℝ} (hf : ContinuousOn f (Icc 0 1)) (hg : ContinuousOn g (Icc 0 1))
     : toScalarL2 (fun x ↦ f x - g x) = toScalarL2 f - toScalarL2 g := Lp.ext <|
   (toScalarL2_ae_eq (hf.sub hg)).trans <|
@@ -179,7 +190,7 @@ theorem toScalarL2_injective_continuousOn {f g : ℝ → ℝ} (hf : ContinuousOn
 def toStateSpaceL2 {N : ℕ} (Φ : Fin N → ℝ → ℝ) : StateSpaceL2 N :=
   WithLp.toLp 2 (fun i ↦ toScalarL2 (Φ i))
 @[simp] theorem toStateSpaceL2_apply {N : ℕ} (Φ : Fin N → ℝ → ℝ) (i : Fin N) :
-    toStateSpaceL2 Φ i = toScalarL2 (Φ i) := rfl
+    toStateSpaceL2 Φ i = toScalarL2 (Φ i) := by unfold toStateSpaceL2; rfl
 theorem toStateSpaceL2_injective_continuousOn {N : ℕ} {Φ Ψ : Fin N → ℝ → ℝ}
     (hΦ : ∀ i, ContinuousOn (Φ i) (Icc 0 1)) (hΨ : ∀ i, ContinuousOn (Ψ i) (Icc 0 1))
     (h : toStateSpaceL2 Φ = toStateSpaceL2 Ψ) (i : Fin N) :
@@ -207,7 +218,7 @@ private lemma weakSolOfForm_eq_zero {g : H}
 /-- Resolvent map `R(1) : H →L[ℝ] H` and inverse-shift generator `opOfForm`. -/
 def resolventOfForm : H →L[ℝ] H := ι.comp (weakSolOfForm ι ha)
 @[simp] theorem resolventOfForm_apply (g : H) :
-    resolventOfForm ι ha g = ι (weakSolOfForm ι ha g) := rfl
+    resolventOfForm ι ha g = ι (weakSolOfForm ι ha g) := by unfold resolventOfForm; rfl
 theorem resolventOfForm_injective (hι : DenseRange ι) :
     Function.Injective (resolventOfForm ι ha) := by
   rw [injective_iff_map_eq_zero]; intro g hg
@@ -288,13 +299,13 @@ end CoerciveFormGenerator
 /-! #### Instantiations: `opObsL2`/`semigroupObs`, `opRefL2`/`semigroupRef`, `opAL2`/`semigroupA` -/
 
 /-- Shifted bilinear form and generator $\hat{\mathcal{A}}$ on $H^1(0, 1)$. -/
-def formObs {N : ℕ} (P : MASParams N) (lam0 : ℝ) : SobolevH1_01 →L[ℝ] SobolevH1_01 →L[ℝ] ℝ :=
+def formObs {N : ℕ} (P : MASParams N) (lam0 : ℝ) : SobolevH101 →L[ℝ] SobolevH101 →L[ℝ] ℝ :=
   let vL := W1p.valueL (mu := volume) (Omega := interval01) (p := 2)
   let gL := W1p.gradientL (mu := volume) (Omega := interval01) (p := 2)
   P.α • (innerSL ℝ (E := ScalarL2)).bilinearComp gL gL + (P.lam + lam0) •
     (innerSL ℝ (E := ScalarL2)).bilinearComp vL vL +
     (P.α * P.l) • (innerSL ℝ (E := ℝ)).bilinearComp evalOneL evalOneL
-@[simp] theorem formObs_apply {N : ℕ} (P : MASParams N) (lam0 : ℝ) (u v : SobolevH1_01) :
+@[simp] theorem formObs_apply {N : ℕ} (P : MASParams N) (lam0 : ℝ) (u v : SobolevH101) :
     formObs P lam0 u v = P.α * ⟪W1p.gradient u, W1p.gradient v⟫_ℝ +
       (P.lam + lam0) * ⟪W1p.value u, W1p.value v⟫_ℝ + P.α * P.l * (evalOneL u * evalOneL v) := by
   simp [formObs, real_inner_comm (W1p.gradient v), real_inner_comm (W1p.value v),
@@ -306,7 +317,7 @@ theorem isCoercive_formObs {N : ℕ} (P : MASParams N) {lam0 : ℝ} (hlam0 : 0 �
   nlinarith [min_le_left P.α P.lam, min_le_right P.α P.lam, sq_nonneg ‖W1p.gradient u‖,
     sq_nonneg ‖W1p.value u‖, mul_nonneg (mul_nonneg P.α_pos.le P.l_pos.le)
       (mul_self_nonneg (evalOneL u))]⟩
-theorem norm_value_sq_le_formObs_one {N : ℕ} (P : MASParams N) (u : SobolevH1_01) :
+theorem norm_value_sq_le_formObs_one {N : ℕ} (P : MASParams N) (u : SobolevH101) :
     ‖W1p.valueL (mu := volume) (Omega := interval01) (p := 2) u‖ ^ 2 ≤ formObs P 1 u u := by
   rw [W1p.valueL_apply, formObs_apply, real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq]
   nlinarith [P.lam_pos, sq_nonneg ‖W1p.value u‖, mul_nonneg P.α_pos.le (sq_nonneg ‖W1p.gradient u‖),
@@ -316,7 +327,8 @@ problem. -/
 def opObsL2 {N : ℕ} (P : MASParams N) : ScalarL2 →ₗ.[ℝ] ScalarL2 :=
   opOfForm _ denseRange_valueL_01 (isCoercive_formObs P zero_le_one)
 theorem dense_opObsL2_domain {N : ℕ} (P : MASParams N) :
-    Dense ((opObsL2 P).domain : Set ScalarL2) := dense_opOfForm_domain _ _ _
+    Dense ((opObsL2 P).domain : Set ScalarL2) :=
+  dense_opOfForm_domain _ denseRange_valueL_01 (isCoercive_formObs P zero_le_one)
 theorem isMDissipative_opObsL2 {N : ℕ} (P : MASParams N) : IsMDissipative (opObsL2 P) :=
   isMDissipative_opOfForm (norm_value_sq_le_formObs_one P)
 /-- The contraction semigroup on $L^2(0, 1)$ generated by `opObsL2 P`. -/
@@ -326,17 +338,30 @@ def semigroupObs {N : ℕ} (P : MASParams N) : ContractionSemigroup ScalarL2 :=
 @[simp] theorem semigroupObs_generator {N : ℕ} (P : MASParams N) :
     (semigroupObs P).toStronglyContinuousSemigroup.generator = opObsL2 P := by
   unfold semigroupObs opObsL2; exact semigroupOfForm_generator _ _ _
+theorem mem_opObsL2_domain_of_formObs {N : ℕ} (P : MASParams N) {uV : SobolevH101}
+    {f : ScalarL2} (hu : ∀ Ψ, formObs P 1 uV Ψ =
+      ⟪W1p.valueL (mu := volume) (Omega := interval01) (p := 2) uV - f,
+        W1p.valueL (mu := volume) (Omega := interval01) (p := 2) Ψ⟫_ℝ) :
+    ∃ hmem : W1p.valueL (mu := volume) (Omega := interval01) (p := 2) uV ∈ (opObsL2 P).domain,
+      opObsL2 P ⟨_, hmem⟩ = f :=
+  mem_opOfForm_domain_of_form _ denseRange_valueL_01 _ hu
+theorem exists_h1_of_mem_opObsL2_domain {N : ℕ} (P : MASParams N) (u : (opObsL2 P).domain) :
+    ∃ uH : SobolevH101,
+      W1p.valueL (mu := volume) (Omega := interval01) (p := 2) uH = (u : ScalarL2) ∧
+      ∀ Ψ, formObs P 1 uH Ψ = ⟪(u : ScalarL2) - opObsL2 P u,
+        W1p.valueL (mu := volume) (Omega := interval01) (p := 2) Ψ⟫_ℝ :=
+  exists_weakSol_of_mem_opOfForm_domain _ denseRange_valueL_01 _ u
 
 /-- Shifted bilinear form and generator $\mathcal{A}_{\mathrm{ref}}$ on $V_{DR}$. -/
-def formRef {N : ℕ} (P : MASParams N) (lam0 : ℝ) : V_DR →L[ℝ] V_DR →L[ℝ] ℝ :=
-  (formObs P lam0).bilinearComp V_DRSubmodule.subtypeL V_DRSubmodule.subtypeL
-@[simp] theorem formRef_apply {N : ℕ} (P : MASParams N) (lam0 : ℝ) (u v : V_DR) :
+def formRef {N : ℕ} (P : MASParams N) (lam0 : ℝ) : VDR →L[ℝ] VDR →L[ℝ] ℝ :=
+  (formObs P lam0).bilinearComp VDRSubmodule.subtypeL VDRSubmodule.subtypeL
+@[simp] theorem formRef_apply {N : ℕ} (P : MASParams N) (lam0 : ℝ) (u v : VDR) :
     formRef P lam0 u v = P.α * ⟪gradDRL u, gradDRL v⟫_ℝ + (P.lam + lam0) * ⟪valDRL u, valDRL v⟫_ℝ +
       P.α * P.l * (evalOneDRL u * evalOneDRL v) := by simp [formRef, formObs_apply]
 theorem isCoercive_formRef {N : ℕ} (P : MASParams N) {lam0 : ℝ} (hlam0 : 0 ≤ lam0) :
     IsCoercive (formRef P lam0) :=
   let ⟨C, hC, hle⟩ := isCoercive_formObs P hlam0; ⟨C, hC, fun u ↦ hle u.1⟩
-theorem norm_valDRL_sq_le_formRef_one {N : ℕ} (P : MASParams N) (u : V_DR) :
+theorem norm_valDRL_sq_le_formRef_one {N : ℕ} (P : MASParams N) (u : VDR) :
     ‖valDRL u‖ ^ 2 ≤ formRef P 1 u u := by
   have h := norm_value_sq_le_formObs_one P u.1; rwa [W1p.valueL_apply, ← valDRL_apply] at h
 /-- The $L^2(0, 1)$ generator $\mathcal{A}_{\mathrm{ref}}$ for the scalar Dirichlet–Robin
@@ -344,7 +369,8 @@ problem. -/
 def opRefL2 {N : ℕ} (P : MASParams N) : ScalarL2 →ₗ.[ℝ] ScalarL2 :=
   opOfForm valDRL denseRange_valDRL (isCoercive_formRef P zero_le_one)
 theorem dense_opRefL2_domain {N : ℕ} (P : MASParams N) :
-    Dense ((opRefL2 P).domain : Set ScalarL2) := dense_opOfForm_domain _ _ _
+    Dense ((opRefL2 P).domain : Set ScalarL2) :=
+  dense_opOfForm_domain valDRL denseRange_valDRL (isCoercive_formRef P zero_le_one)
 theorem isMDissipative_opRefL2 {N : ℕ} (P : MASParams N) : IsMDissipative (opRefL2 P) :=
   isMDissipative_opOfForm (norm_valDRL_sq_le_formRef_one P)
 /-- The contraction semigroup on $L^2(0, 1)$ generated by `opRefL2 P`. -/
@@ -354,15 +380,23 @@ def semigroupRef {N : ℕ} (P : MASParams N) : ContractionSemigroup ScalarL2 :=
 @[simp] theorem semigroupRef_generator {N : ℕ} (P : MASParams N) :
     (semigroupRef P).toStronglyContinuousSemigroup.generator = opRefL2 P := by
   unfold semigroupRef opRefL2; exact semigroupOfForm_generator _ _ _
+theorem mem_opRefL2_domain_of_formRef {N : ℕ} (P : MASParams N) {uV : VDR} {f : ScalarL2}
+    (hu : ∀ Ψ, formRef P 1 uV Ψ = ⟪valDRL uV - f, valDRL Ψ⟫_ℝ) :
+    ∃ hmem : valDRL uV ∈ (opRefL2 P).domain, opRefL2 P ⟨valDRL uV, hmem⟩ = f :=
+  mem_opOfForm_domain_of_form _ denseRange_valDRL _ hu
+theorem exists_vdr_of_mem_opRefL2_domain {N : ℕ} (P : MASParams N) (u : (opRefL2 P).domain) :
+    ∃ uDR : VDR, valDRL uDR = (u : ScalarL2) ∧
+      ∀ Ψ, formRef P 1 uDR Ψ = ⟪(u : ScalarL2) - opRefL2 P u, valDRL Ψ⟫_ℝ :=
+  exists_weakSol_of_mem_opOfForm_domain _ denseRange_valDRL _ u
 
 /-- Non-symmetric form on $V_{DR}^N$ associated with $-\mathcal{A} + \lambda_0 I$. -/
 def formA {N : ℕ} [NeZero N] (P : MASParams N) (lam0 : ℝ) :
-    StateSpaceV_DR N →L[ℝ] StateSpaceV_DR N →L[ℝ] ℝ :=
-  ∑ i : Fin N, ((formRef P lam0).bilinearComp (projV_DR N i) (projV_DR N i) - (P.α * P.k i) •
-    (ContinuousLinearMap.mul ℝ ℝ).bilinearComp (evalOneDRL.comp (projV_DR N (prevAgent i)))
-      (evalOneDRL.comp (projV_DR N i)))
+    StateSpaceVDR N →L[ℝ] StateSpaceVDR N →L[ℝ] ℝ :=
+  ∑ i : Fin N, ((formRef P lam0).bilinearComp (projVDR N i) (projVDR N i) - (P.α * P.k i) •
+    (ContinuousLinearMap.mul ℝ ℝ).bilinearComp (evalOneDRL.comp (projVDR N (prevAgent i)))
+      (evalOneDRL.comp (projVDR N i)))
 @[simp] theorem formA_apply {N : ℕ} [NeZero N] (P : MASParams N) (lam0 : ℝ)
-    (Φ Ψ : StateSpaceV_DR N) : formA P lam0 Φ Ψ =
+    (Φ Ψ : StateSpaceVDR N) : formA P lam0 Φ Ψ =
       P.α * (∑ i : Fin N, ⟪gradDRL (Φ i), gradDRL (Ψ i)⟫_ℝ) +
       (P.lam + lam0) * (∑ i : Fin N, ⟪valDRL (Φ i), valDRL (Ψ i)⟫_ℝ) + P.α * (∑ i : Fin N,
         (P.l * evalOneDRL (Φ i) - P.k i * evalOneDRL (Φ (prevAgent i))) * evalOneDRL (Ψ i)) := by
@@ -371,7 +405,7 @@ def formA {N : ℕ} [NeZero N] (P : MASParams N) (lam0 : ℝ) :
     smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ ↦ by ring
 private lemma formA_diag_lower_bound {N : ℕ} [NeZero N] (P : MASParams N) (lam0 : ℝ)
-    (Φ : StateSpaceV_DR N) : P.α * (∑ i : Fin N, ‖gradDRL (Φ i)‖ ^ 2) +
+    (Φ : StateSpaceVDR N) : P.α * (∑ i : Fin N, ‖gradDRL (Φ i)‖ ^ 2) +
       (P.lam + lam0) * (∑ i : Fin N, ‖valDRL (Φ i)‖ ^ 2) ≤ formA P lam0 Φ Φ := by
   rw [formA_apply]; simp_rw [real_inner_self_eq_norm_sq]
   rw [show ∑ i : Fin N, (P.l * evalOneDRL (Φ i) - P.k i * evalOneDRL (Φ (prevAgent i))) *
@@ -390,7 +424,7 @@ theorem isCoercive_formA {N : ℕ} [NeZero N] (P : MASParams N) {lam0 : ℝ} (hl
   have h2 : 0 ≤ ∑ i : Fin N, ‖gradDRL (Φ i)‖ ^ 2 := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   nlinarith [min_le_left P.α P.lam, min_le_right P.α P.lam]⟩
 theorem norm_stateValL_sq_le_formA_one {N : ℕ} [NeZero N] (P : MASParams N)
-    (Φ : StateSpaceV_DR N) : ‖stateValL N Φ‖ ^ 2 ≤ formA P 1 Φ Φ := by
+    (Φ : StateSpaceVDR N) : ‖stateValL N Φ‖ ^ 2 ≤ formA P 1 Φ Φ := by
   have hdiag := formA_diag_lower_bound P 1 Φ; rw [PiLp.norm_sq_eq_of_L2]; simp_rw [stateValL_apply]
   have h2 : 0 ≤ ∑ i : Fin N, ‖gradDRL (Φ i)‖ ^ 2 := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   have h1 : 0 ≤ ∑ i : Fin N, ‖valDRL (Φ i)‖ ^ 2 := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
@@ -400,7 +434,8 @@ theorem norm_stateValL_sq_le_formA_one {N : ℕ} [NeZero N] (P : MASParams N)
 def opAL2 {N : ℕ} [NeZero N] (P : MASParams N) : StateSpaceL2 N →ₗ.[ℝ] StateSpaceL2 N :=
   opOfForm (stateValL N) (denseRange_stateValL N) (isCoercive_formA P zero_le_one)
 theorem dense_opAL2_domain {N : ℕ} [NeZero N] (P : MASParams N) :
-    Dense ((opAL2 P).domain : Set (StateSpaceL2 N)) := dense_opOfForm_domain _ _ _
+    Dense ((opAL2 P).domain : Set (StateSpaceL2 N)) :=
+  dense_opOfForm_domain (stateValL N) (denseRange_stateValL N) (isCoercive_formA P zero_le_one)
 theorem isMDissipative_opAL2 {N : ℕ} [NeZero N] (P : MASParams N) : IsMDissipative (opAL2 P) :=
   isMDissipative_opOfForm (norm_stateValL_sq_le_formA_one P)
 /-- The contraction semigroup on $(L^2(0, 1))^N$ generated by `opAL2 P`. -/
@@ -414,22 +449,22 @@ def semigroupA {N : ℕ} [NeZero N] (P : MASParams N) : ContractionSemigroup (St
     (semigroupA P).resolvent 1 one_pos =
       resolventOfForm (stateValL N) (isCoercive_formA P zero_le_one) := by
   unfold semigroupA; exact semigroupOfForm_resolvent_one _ _ _
-theorem mem_opAL2_domain_of_formA {N : ℕ} [NeZero N] (P : MASParams N) {uV : StateSpaceV_DR N}
+theorem mem_opAL2_domain_of_formA {N : ℕ} [NeZero N] (P : MASParams N) {uV : StateSpaceVDR N}
     {f : StateSpaceL2 N} (hu : ∀ Ψ, formA P 1 uV Ψ = ⟪stateValL N uV - f, stateValL N Ψ⟫_ℝ) :
     ∃ hmem : stateValL N uV ∈ (opAL2 P).domain, opAL2 P ⟨stateValL N uV, hmem⟩ = f :=
   mem_opOfForm_domain_of_form _ (denseRange_stateValL N) _ hu
 theorem exists_stateV_DR_of_mem_opAL2_domain {N : ℕ} [NeZero N] (P : MASParams N)
-    (u : (opAL2 P).domain) : ∃ uV : StateSpaceV_DR N, stateValL N uV = (u : StateSpaceL2 N) ∧
+    (u : (opAL2 P).domain) : ∃ uV : StateSpaceVDR N, stateValL N uV = (u : StateSpaceL2 N) ∧
       ∀ Ψ, formA P 1 uV Ψ = ⟪(u : StateSpaceL2 N) - opAL2 P u, stateValL N Ψ⟫_ℝ :=
   exists_weakSol_of_mem_opOfForm_domain _ (denseRange_stateValL N) _ u
 theorem opAL2_apply_of_formA {N : ℕ} [NeZero N] (P : MASParams N)
-    {uV : StateSpaceV_DR N} {g : StateSpaceL2 N}
-    (hu : ∀ Ψ : StateSpaceV_DR N, formA P 1 uV Ψ = ⟪g, stateValL N Ψ⟫_ℝ) :
+    {uV : StateSpaceVDR N} {g : StateSpaceL2 N}
+    (hu : ∀ Ψ : StateSpaceVDR N, formA P 1 uV Ψ = ⟪g, stateValL N Ψ⟫_ℝ) :
     ∃ hmem : stateValL N uV ∈ (opAL2 P).domain,
       opAL2 P ⟨stateValL N uV, hmem⟩ = stateValL N uV - g :=
   mem_opAL2_domain_of_formA P fun Ψ ↦ by rw [sub_sub_cancel]; exact hu Ψ
-theorem mem_opAL2_domain_iff_weak {N : ℕ} [NeZero N] (P : MASParams N) (uV : StateSpaceV_DR N) :
-    stateValL N uV ∈ (opAL2 P).domain ↔ ∃ g : StateSpaceL2 N, ∀ Ψ : StateSpaceV_DR N,
+theorem mem_opAL2_domain_iff_weak {N : ℕ} [NeZero N] (P : MASParams N) (uV : StateSpaceVDR N) :
+    stateValL N uV ∈ (opAL2 P).domain ↔ ∃ g : StateSpaceL2 N, ∀ Ψ : StateSpaceVDR N,
       formA P 1 uV Ψ = ⟪g, stateValL N Ψ⟫_ℝ :=
   ⟨fun h ↦ let ⟨_, huV', hw⟩ := exists_stateV_DR_of_mem_opAL2_domain P ⟨_, h⟩
     stateValL_injective N huV' ▸ ⟨_, hw⟩, fun ⟨_, hg⟩ ↦ (opAL2_apply_of_formA P hg).1⟩
@@ -614,37 +649,49 @@ private lemma integral_mul_eq_scalarL2_inner {f g : ℝ → ℝ} {u v : ScalarL2
   exact integral_congr_ae <| hf.mp <| hg.mono fun _ hgt hft ↦ by
     simp [hft, hgt, RCLike.inner_apply, mul_comm]
 
-private lemma exists_sobolevH1_of_differentiable {φ : ℝ → ℝ} (hφ : Differentiable ℝ φ)
-    (hφ' : ContinuousOn (deriv φ) (Icc 0 1)) : ∃ u : SobolevH1_01, W1p.value u = toScalarL2 φ ∧
-      W1p.gradient u = toScalarL2 (deriv φ) ∧ evalZeroL u = φ 0 ∧ evalOneL u = φ 1 := by
-  have hφc : ContinuousOn φ (Icc 0 1) := hφ.continuous.continuousOn
-  have hd1 : TauCeti.HasWeakLineDerivOn volume interval01 φ (deriv φ) 1 :=
+private lemma exists_sobolevH1_of_differentiable {φ : ℝ → ℝ}
+    (hφ : DifferentiableOn ℝ φ (Icc 0 1))
+    (hφ' : ContinuousOn (derivWithin φ (Icc 0 1)) (Icc 0 1)) : ∃ u : SobolevH101,
+      W1p.value u = toScalarL2 φ ∧ W1p.gradient u = toScalarL2 (derivWithin φ (Icc 0 1)) ∧
+      evalZeroL u = φ 0 ∧ evalOneL u = φ 1 := by
+  have hφc : ContinuousOn φ (Icc 0 1) := hφ.continuousOn
+  have hd1 : TauCeti.HasWeakLineDerivOn volume interval01 φ (derivWithin φ (Icc 0 1)) 1 :=
     TauCeti.hasWeakLineDerivOn_of_hasLineDerivAt
       ((hφc.mono Ioo_subset_Icc_self).locallyIntegrableOn measurableSet_Ioo)
       ((hφ'.mono Ioo_subset_Icc_self).locallyIntegrableOn measurableSet_Ioo)
-      fun x _ ↦ by simpa [one_smul] using (hφ x).hasDerivAt.hasFDerivAt.hasLineDerivAt (1 : ℝ)
-  let u : SobolevH1_01 := W1p.mk (toScalarL2 φ) (toScalarL2 (deriv φ)) <|
+      fun x hx ↦ by
+        have hnhds : Icc (0 : ℝ) 1 ∈ 𝓝 x := Icc_mem_nhds hx.1 hx.2
+        have hda : HasDerivAt φ (deriv φ x) x := (hφ.differentiableAt hnhds).hasDerivAt
+        have hd_eq : derivWithin φ (Icc 0 1) x = deriv φ x := derivWithin_of_mem_nhds hnhds
+        simpa [one_smul, hd_eq] using hda.hasFDerivAt.hasLineDerivAt (1 : ℝ)
+  let u : SobolevH101 := W1p.mk (toScalarL2 φ) (toScalarL2 (derivWithin φ (Icc 0 1))) <|
     TauCeti.hasWeakFDerivOn_iff.2 fun v ↦ by
       have hsm := hd1.smul_direction v; simp only [smul_eq_mul, mul_one] at hsm
       refine (hsm.congr_ae (toScalarL2_ae_eq hφc).symm).congr_ae_deriv ?_
       filter_upwards [toScalarL2_ae_eq hφ'] with x hx; simp [innerSL_apply_apply, hx]
   have hrep : W1p.intervalRepresentativeL (p := 2) zero_lt_one u =
-      ⟨fun x ↦ φ x.1, hφ.continuous.comp continuous_subtype_val⟩ :=
+      ⟨fun x ↦ φ x.1, hφc.comp_continuous continuous_subtype_val fun x ↦ x.2⟩ :=
     (W1p.intervalRepresentativeL_eq_iff zero_lt_one u _).2 <| by
       rw [W1p.value_mk]; filter_upwards [toScalarL2_ae_eq hφc, ae_restrict_mem measurableSet_Ioo]
-        with x hx hm; simpa [projIcc_of_mem zero_le_one (Ioo_subset_Icc_self hm)] using hx
+        with x hx hm
+      simpa [projIcc_of_mem zero_le_one (Ioo_subset_Icc_self hm)] using hx
   refine ⟨u, W1p.value_mk _ _ _, W1p.gradient_mk _ _ _, ?_, ?_⟩ <;>
     simp only [evalZeroL_apply, evalOneL_apply, hrep] <;> rfl
 
 private lemma scalar_c2_formObs_eq {N : ℕ} (P : MASParams N) {ψ : ℝ → ℝ}
-    (hψ : Differentiable ℝ ψ) (hψ' : Differentiable ℝ (deriv ψ))
-    (hψ'' : ContinuousOn (deriv (deriv ψ)) (Icc 0 1)) : ∃ u : SobolevH1_01,
+    (hψ : DifferentiableOn ℝ ψ (Icc 0 1))
+    (hψ' : DifferentiableOn ℝ (derivWithin ψ (Icc 0 1)) (Icc 0 1))
+    (hψ'' : ContinuousOn (derivWithin (derivWithin ψ (Icc 0 1)) (Icc 0 1)) (Icc 0 1)) :
+    ∃ u : SobolevH101,
       W1p.value u = toScalarL2 ψ ∧ evalZeroL u = ψ 0 ∧ evalOneL u = ψ 1 ∧ ∀ (c : ℝ)
-      (v : SobolevH1_01), deriv ψ 0 * evalZeroL v = 0 → deriv ψ 1 = -P.l * ψ 1 + c →
+      (v : SobolevH101), derivWithin ψ (Icc 0 1) 0 * evalZeroL v = 0 →
+      derivWithin ψ (Icc 0 1) 1 = -P.l * ψ 1 + c →
       formObs P 1 u v - P.α * (c * evalOneL v) = ⟪toScalarL2 ψ -
-        toScalarL2 (fun x ↦ P.α * deriv (deriv ψ) x - P.lam * ψ x), W1p.value v⟫_ℝ := by
+        toScalarL2 (fun x ↦
+          P.α * derivWithin (derivWithin ψ (Icc 0 1)) (Icc 0 1) x - P.lam * ψ x),
+        W1p.value v⟫_ℝ := by
   obtain ⟨u, hu_v, hu_g, hu_0, hu_1⟩ :=
-    exists_sobolevH1_of_differentiable hψ hψ'.continuous.continuousOn
+    exists_sobolevH1_of_differentiable hψ hψ'.continuousOn
   obtain ⟨u', hu'_v, hu'_g, hu'_0, hu'_1⟩ := exists_sobolevH1_of_differentiable hψ' hψ''
   refine ⟨u, hu_v, hu_0, hu_1, fun c v h0 h1 ↦ ?_⟩
   have hibp := W1p.integral_intervalRepresentativeL_mul_gradient_eq_sub zero_lt_one u' v
@@ -653,15 +700,20 @@ private lemma scalar_c2_formObs_eq {N : ℕ} (P : MASParams N) {ψ : ℝ → ℝ
     integral_mul_eq_scalarL2_inner ((W1p.value_ae_eq_intervalRepresentativeL
       zero_lt_one u').symm.trans (by rw [hu'_v, ← hu_g])) (EventuallyEq.refl _ _)
   have hR : (∫ t in (0 : ℝ)..1, W1p.gradient u' t * W1p.intervalRepresentativeL (p := 2)
-      zero_lt_one v (projIcc 0 1 zero_le_one t)) = ⟪toScalarL2 (deriv (deriv ψ)), W1p.value v⟫_ℝ :=
+      zero_lt_one v (projIcc 0 1 zero_le_one t)) =
+      ⟪toScalarL2 (derivWithin (derivWithin ψ (Icc 0 1)) (Icc 0 1)), W1p.value v⟫_ℝ :=
     integral_mul_eq_scalarL2_inner (by rw [hu'_g])
       (W1p.value_ae_eq_intervalRepresentativeL zero_lt_one v).symm
   rw [hL, hR, intervalTraceL_01, intervalTraceL_01, hu'_0, hu'_1] at hibp
-  have hψc : ContinuousOn ψ (Icc 0 1) := hψ.continuous.continuousOn
-  have hf : ContinuousOn (fun x ↦ P.α * deriv (deriv ψ) x - P.lam * ψ x) (Icc 0 1) :=
+  have hψc : ContinuousOn ψ (Icc 0 1) := hψ.continuousOn
+  have hf : ContinuousOn
+      (fun x ↦ P.α * derivWithin (derivWithin ψ (Icc 0 1)) (Icc 0 1) x - P.lam * ψ x)
+      (Icc 0 1) :=
     (hψ''.const_mul P.α).sub (hψc.const_mul P.lam)
-  have hlhs : (P.lam + 1) • toScalarL2 ψ - P.α • toScalarL2 (deriv (deriv ψ)) = toScalarL2 ψ -
-      toScalarL2 (fun x ↦ P.α * deriv (deriv ψ) x - P.lam * ψ x) := by
+  have hlhs : (P.lam + 1) • toScalarL2 ψ -
+      P.α • toScalarL2 (derivWithin (derivWithin ψ (Icc 0 1)) (Icc 0 1)) = toScalarL2 ψ -
+      toScalarL2 (fun x ↦
+        P.α * derivWithin (derivWithin ψ (Icc 0 1)) (Icc 0 1) x - P.lam * ψ x) := by
     rw [← toScalarL2_smul _ hψc, ← toScalarL2_smul _ hψ'', ← toScalarL2_sub (hψc.const_mul _)
       (hψ''.const_mul _), ← toScalarL2_sub hψc hf]
     exact congrArg toScalarL2 (funext fun _ ↦ by ring)
@@ -669,16 +721,28 @@ private lemma scalar_c2_formObs_eq {N : ℕ} (P : MASParams N) {ψ : ℝ → ℝ
     inner_smul_left]; simp only [conj_trivial]; ring
 
 private lemma scalar_c2_formRef_eq {N : ℕ} (P : MASParams N) {ψ : ℝ → ℝ}
-    (hψ : Differentiable ℝ ψ) (hψ' : Differentiable ℝ (deriv ψ))
-    (hψ'' : ContinuousOn (deriv (deriv ψ)) (Icc 0 1)) (hbc0 : ψ 0 = 0) : ∃ u : V_DR,
-      valDRL u = toScalarL2 ψ ∧ evalOneDRL u = ψ 1 ∧ ∀ (c : ℝ) (v : V_DR),
-      deriv ψ 1 = -P.l * ψ 1 + c → formRef P 1 u v - P.α * (c * evalOneDRL v) = ⟪toScalarL2 ψ -
-        toScalarL2 (fun x ↦ P.α * deriv (deriv ψ) x - P.lam * ψ x), valDRL v⟫_ℝ :=
+    (hψ : DifferentiableOn ℝ ψ (Icc 0 1))
+    (hψ' : DifferentiableOn ℝ (derivWithin ψ (Icc 0 1)) (Icc 0 1))
+    (hψ'' : ContinuousOn (derivWithin (derivWithin ψ (Icc 0 1)) (Icc 0 1)) (Icc 0 1))
+    (hbc0 : ψ 0 = 0) : ∃ u : VDR,
+      valDRL u = toScalarL2 ψ ∧ evalOneDRL u = ψ 1 ∧ ∀ (c : ℝ) (v : VDR),
+      derivWithin ψ (Icc 0 1) 1 = -P.l * ψ 1 + c →
+      formRef P 1 u v - P.α * (c * evalOneDRL v) = ⟪toScalarL2 ψ -
+        toScalarL2 (fun x ↦
+          P.α * derivWithin (derivWithin ψ (Icc 0 1)) (Icc 0 1) x - P.lam * ψ x),
+        valDRL v⟫_ℝ :=
   let ⟨u, hu_v, hu_0, hu_1, hform⟩ := scalar_c2_formObs_eq P hψ hψ' hψ''
   ⟨⟨u, LinearMap.mem_ker.mpr (hu_0.trans hbc0)⟩, (valDRL_apply _).trans hu_v, hu_1, fun c v h1 ↦ by
     rw [formRef, ContinuousLinearMap.bilinearComp_apply, Submodule.coe_subtypeL,
       Submodule.coe_subtype, valDRL_apply, evalOneDRL_apply]
     exact hform c v.1 (by rw [evalZeroL_of_mem_V_DR v, mul_zero]) h1⟩
+
+private lemma deriv2_eq_derivWithin2_Ioo_s {f : ℝ → ℝ} {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
+    deriv (deriv f) x = derivWithin (derivWithin f (Icc 0 1)) (Icc 0 1) x := by
+  have hev : deriv f =ᶠ[𝓝 x] derivWithin f (Icc 0 1) := by
+    filter_upwards [Ioo_mem_nhds hx.1 hx.2] with y hy
+    exact (derivWithin_of_mem_nhds (Icc_mem_nhds hy.1 hy.2)).symm
+  rw [hev.deriv_eq, derivWithin_of_mem_nhds (Icc_mem_nhds hx.1 hx.2)]
 
 private lemma InScalarNROperatorDomain.opObsL2_bridge {N : ℕ} (P : MASParams N) {ψ : ℝ → ℝ}
     (hψ : InScalarNROperatorDomain P ψ) : ∃ hmem : toScalarL2 ψ ∈ (opObsL2 P).domain,
@@ -691,7 +755,15 @@ private lemma InScalarNROperatorDomain.opObsL2_bridge {N : ℕ} (P : MASParams N
     (isCoercive_formObs P zero_le_one) (uV := u) fun v ↦ by
       have h := hform 0 v (by rw [hψ.bc_left, zero_mul]) (by rw [hψ.bc_right, add_zero])
       rw [zero_mul, mul_zero, sub_zero] at h; simpa only [W1p.valueL_apply, hu_v] using h
-  exact ⟨hu_vL ▸ hmem, (congrArg (opObsL2 P) (Subtype.ext hu_vL.symm)).trans heq⟩
+  have hl2_eq : toScalarL2 (fun x ↦ P.α * deriv (deriv ψ) x - P.lam * ψ x) =
+      toScalarL2 (fun x ↦
+        P.α * derivWithin (derivWithin ψ (Icc 0 1)) (Icc 0 1) x - P.lam * ψ x) :=
+    toScalarL2_eq_of_eqOn_Ioo_right
+      ((hψ.continuousOn_xx.const_mul P.α).fun_sub
+        (hψ.differentiable_x.continuousOn.const_mul P.lam))
+      fun x hx ↦ by rw [deriv2_eq_derivWithin2_Ioo_s hx]
+  exact ⟨hu_vL ▸ hmem,
+    ((congrArg (opObsL2 P) (Subtype.ext hu_vL.symm)).trans heq).trans hl2_eq.symm⟩
 theorem InScalarNROperatorDomain.mem_opObsL2_domain {N : ℕ} (P : MASParams N) {ψ : ℝ → ℝ}
     (hψ : InScalarNROperatorDomain P ψ) : toScalarL2 ψ ∈ (opObsL2 P).domain :=
   (hψ.opObsL2_bridge P).1
@@ -709,7 +781,14 @@ private lemma InScalarDROperatorDomain.opRefL2_bridge {N : ℕ} (P : MASParams N
     (isCoercive_formRef P zero_le_one) (uV := uDR) fun v ↦ by
       have h := hform 0 v (by rw [hψ.bc_right, add_zero])
       rw [zero_mul, mul_zero, sub_zero] at h; simpa only [hu_v] using h
-  exact ⟨hu_v ▸ hmem, (congrArg (opRefL2 P) (Subtype.ext hu_v.symm)).trans heq⟩
+  have hl2_eq : toScalarL2 (fun x ↦ P.α * deriv (deriv ψ) x - P.lam * ψ x) =
+      toScalarL2 (fun x ↦
+        P.α * derivWithin (derivWithin ψ (Icc 0 1)) (Icc 0 1) x - P.lam * ψ x) :=
+    toScalarL2_eq_of_eqOn_Ioo_right
+      ((hψ.continuousOn_xx.const_mul P.α).fun_sub
+        (hψ.differentiable_x.continuousOn.const_mul P.lam))
+      fun x hx ↦ by rw [deriv2_eq_derivWithin2_Ioo_s hx]
+  exact ⟨hu_v ▸ hmem, ((congrArg (opRefL2 P) (Subtype.ext hu_v.symm)).trans heq).trans hl2_eq.symm⟩
 theorem InScalarDROperatorDomain.mem_opRefL2_domain {N : ℕ} (P : MASParams N) {ψ : ℝ → ℝ}
     (hψ : InScalarDROperatorDomain P ψ) : toScalarL2 ψ ∈ (opRefL2 P).domain :=
   (hψ.opRefL2_bridge P).1
@@ -722,17 +801,22 @@ private lemma InOperatorDomain.opAL2_bridge {N : ℕ} [NeZero N] (P : MASParams 
       opAL2 P ⟨toStateSpaceL2 Φ, hmem⟩ = toStateSpaceL2 (operatorA P Φ) := by
   have hibp_i (i : Fin N) := scalar_c2_formRef_eq P (hΦ.differentiable_x i)
     (hΦ.differentiable_xx i) (hΦ.continuousOn_xx i) (hΦ.bc_left i)
-  let ΦV : StateSpaceV_DR N := WithLp.toLp 2 (fun i ↦ (hibp_i i).choose)
+  let ΦV : StateSpaceVDR N := WithLp.toLp 2 (fun i ↦ (hibp_i i).choose)
   have hval : stateValL N ΦV = toStateSpaceL2 Φ := PiLp.ext fun i ↦ (hibp_i i).choose_spec.1
   obtain ⟨hmem, heq⟩ := mem_opAL2_domain_of_formA P (uV := ΦV)
     (f := toStateSpaceL2 (operatorA P Φ)) fun Ψ ↦ by
       rw [PiLp.inner_apply, formA_apply]; simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       have hi := (hibp_i i).choose_spec.2.2 (P.k i * Φ (prevAgent i) 1) (Ψ i) (hΦ.bc_right i)
+      have hop_eq : toScalarL2 (operatorA P Φ i) =
+          toScalarL2 (fun x ↦ P.α * derivWithin (derivWithin (Φ i) (Icc 0 1)) (Icc 0 1) x -
+            P.lam * Φ i x) :=
+        toScalarL2_eq_of_eqOn_Ioo_right
+          (((hΦ.continuousOn_xx i).const_mul P.α).fun_sub ((hΦ.continuous_x i).const_mul P.lam))
+          fun x hx ↦ by rw [operatorA_def, deriv2_eq_derivWithin2_Ioo_s hx]
       rw [formRef_apply] at hi
       rw [PiLp.sub_apply, hval, toStateSpaceL2_apply, toStateSpaceL2_apply, stateValL_apply,
-        show operatorA P Φ i = _ from funext (operatorA_def P Φ i), ← hi,
-        (hibp_i (prevAgent i)).choose_spec.2.1]; ring
+        hop_eq, ← hi, (hibp_i (prevAgent i)).choose_spec.2.1]; ring
   exact ⟨hval ▸ hmem, (congrArg (opAL2 P) (Subtype.ext hval.symm)).trans heq⟩
 theorem InOperatorDomain.mem_opAL2_domain {N : ℕ} [NeZero N] (P : MASParams N)
     {Φ : Fin N → ℝ → ℝ} (hΦ : InOperatorDomain P Φ) : toStateSpaceL2 Φ ∈ (opAL2 P).domain :=
@@ -745,7 +829,7 @@ theorem InOperatorDomain.opAL2_apply_eq {N : ℕ} [NeZero N] (P : MASParams N)
 /-- Every element of `(opAL2 P).domain` belongs componentwise to $H^2(0, 1) = W^{2,2}(0, 1)$
 with weak second derivative `α⁻¹ (λ u_i + (A u)_i)`. -/
 theorem mem_opAL2_domain_H2 {N : ℕ} [NeZero N] (P : MASParams N) (u : (opAL2 P).domain)
-    (i : Fin N) : ∃ w : SobolevH2_01,
+    (i : Fin N) : ∃ w : SobolevH201,
       Wkp.value 2 w =ᵐ[volume.restrict (interval01 : Set ℝ)] (u : StateSpaceL2 N) i ∧
       (fun x ↦ Wkp.iteratedGradient 1 w x 1) =ᵐ[volume.restrict (interval01 : Set ℝ)]
         ((1 / P.α) • (P.lam • (u : StateSpaceL2 N) i + opAL2 P u i) : ScalarL2) := by
@@ -759,13 +843,13 @@ theorem mem_opAL2_domain_H2 {N : ℕ} [NeZero N] (P : MASParams N) (u : (opAL2 P
   have hd₂ : TauCeti.HasWeakLineDerivOn volume interval01 (u₁ : ℝ → ℝ) (u₂ : ℝ → ℝ) 1 := by
     rw [TauCeti.hasWeakLineDerivOn_iff_testFunction]; refine ⟨inferInstance,
       Lp.locallyIntegrableOn u₁ (by norm_num), Lp.locallyIntegrableOn u₂ (by norm_num), fun φ ↦ ?_⟩
-    let φW : SobolevH1_01 := W1p.ofTestFunctionₗ volume interval01 2 φ
+    let φW : SobolevH101 := W1p.ofTestFunctionₗ volume interval01 2 φ
     have htr := W1p.intervalTraceL_eq_zero_of_mem_w1p0Submodule zero_lt_one
       (W1p.ofTestFunctionₗ_mem_w1p0Submodule (p := 2) φ); rw [intervalTraceL_01] at htr
-    let φV : V_DR := ⟨φW, LinearMap.mem_ker.mpr (congrArg Prod.fst htr)⟩
-    let Ψ : StateSpaceV_DR N := WithLp.toLp 2 (Pi.single i φV)
+    let φV : VDR := ⟨φW, LinearMap.mem_ker.mpr (congrArg Prod.fst htr)⟩
+    let Ψ : StateSpaceVDR N := WithLp.toLp 2 (Pi.single i φV)
     have hpick {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (a : Fin N → E)
-        (b : V_DR →L[ℝ] E) : (∑ j, ⟪a j, b (Ψ j)⟫_ℝ) = ⟪a i, b φV⟫_ℝ :=
+        (b : VDR →L[ℝ] E) : (∑ j, ⟪a j, b (Ψ j)⟫_ℝ) = ⟪a i, b φV⟫_ℝ :=
       (Finset.sum_eq_single i (fun j _ hj ↦ by simp [Ψ, Pi.single_eq_of_ne hj])
         (fun h ↦ absurd (Finset.mem_univ i) h)).trans (by simp [Ψ])
     have hΨ_bd : ∀ j : Fin N, evalOneDRL (Ψ j) = 0 := fun j ↦ by
@@ -810,11 +894,23 @@ theorem eq_resolventSolution_of_sub_opAL2_eq {N : ℕ} [NeZero N] (P : MASParams
       opAL2 P ⟨toStateSpaceL2 (resolventSolution P 1 η), hbvp.1.mem_opAL2_domain P⟩ =
       toStateSpaceL2 η := by
     rw [one_smul, hbvp.1.opAL2_apply_eq P]; refine PiLp.ext fun i ↦ ?_
-    rw [PiLp.sub_apply, toStateSpaceL2_apply, toStateSpaceL2_apply, toStateSpaceL2_apply,
-      ← toScalarL2_sub (hbvp.1.continuous_x i).continuousOn (((hbvp.1.continuousOn_xx
-      i).const_mul P.α).sub ((hbvp.1.continuous_x i).continuousOn.const_mul P.lam) |>.congr
-      fun _ _ ↦ operatorA_def P _ i _)]
-    exact congrArg toScalarL2 (funext fun x ↦ by simpa only [one_mul] using hbvp.2.1 i x)
+    have hop_eq : toScalarL2 (operatorA P (resolventSolution P 1 η) i) =
+        toScalarL2 (fun x ↦ P.α * derivWithin (derivWithin (resolventSolution P 1 η i)
+          (Icc 0 1)) (Icc 0 1) x - P.lam * resolventSolution P 1 η i x) :=
+      toScalarL2_eq_of_eqOn_Ioo_right
+        (((hbvp.1.continuousOn_xx i).const_mul P.α).fun_sub
+          ((hbvp.1.continuous_x i).const_mul P.lam))
+        fun x hx ↦ by rw [operatorA_def, deriv2_eq_derivWithin2_Ioo_s hx]
+    have hη_eq : toScalarL2 (fun x ↦ resolventSolution P 1 η i x -
+          (P.α * derivWithin (derivWithin (resolventSolution P 1 η i) (Icc 0 1)) (Icc 0 1) x -
+            P.lam * resolventSolution P 1 η i x)) = toScalarL2 (η i) :=
+      toScalarL2_eq_of_eqOn_Ioo_right (hη i).continuousOn fun x hx ↦ by
+        rw [← deriv2_eq_derivWithin2_Ioo_s hx]
+        simpa only [one_mul, operatorA_def] using hbvp.2.1 i x
+    rw [PiLp.sub_apply, toStateSpaceL2_apply, toStateSpaceL2_apply, toStateSpaceL2_apply, hop_eq,
+      ← toScalarL2_sub (hbvp.1.continuous_x i)
+        (((hbvp.1.continuousOn_xx i).const_mul P.α).fun_sub
+          ((hbvp.1.continuous_x i).const_mul P.lam)), hη_eq]
   exact congrArg Subtype.val
     ((isMDissipative_opAL2 P).isDissipative.smul_sub_injective one_pos (heq.trans hres_eq.symm))
 
@@ -829,5 +925,12 @@ theorem opAL2_resolvent_one_eq_resolventSolution {N : ℕ} [NeZero N] (P : MASPa
   rw [semigroupA_resolvent_one, ← opOfForm_resolvent_one]
   exact eq_resolventSolution_of_sub_opAL2_eq P ⟨_, hres.mem_domain (toStateSpaceL2 η)⟩
     hη (hres.smul_sub_apply (toStateSpaceL2 η))
+attribute [nolint defsWithUnderscore]
+  interval01 ScalarL2 SobolevH101 SobolevH201 StateSpaceL2
+  evalZeroL evalOneL VDRSubmodule VDR StateSpaceVDR
+  valDRL gradDRL evalOneDRL projVDR stateValL
+  toScalarL2 toStateSpaceL2 weakSolOfForm resolventOfForm opOfForm semigroupOfForm
+  formObs opObsL2 semigroupObs formRef opRefL2 semigroupRef formA opAL2 semigroupA
+
 end Papers.arxiv_2605_19992
 end

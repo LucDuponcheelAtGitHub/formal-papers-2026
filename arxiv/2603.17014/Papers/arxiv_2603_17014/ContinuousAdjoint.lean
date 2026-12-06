@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Continuous Adjoint Wave IBVP, Lagrange Identity, and Exact Solutions
 
 Continuous adjoint energy estimates, space-time Lagrange identity, and exact 1D/2D manufactured
-solutions for the damped wave equation (`arXiv:2603.17014`, Section 2.2 and Appendix B).
+solutions for the damped wave equation (`arXiv:2603.17014v1`, Section 2.2 and Appendix B).
 
 ## Main declarations
 
@@ -41,8 +41,8 @@ solutions for the damped wave equation (`arXiv:2603.17014`, Section 2.2 and Appe
 
 ## Source correspondence
 
-* Section 2.2 (`\label{contadjointIBVP}`, `\label{contenergyadjoint}`, `\label{eq:adjointBT}`,
-  `template.tex:353-408`): `timeRev`, `IsContAdjointEq`, `HasContAdjointBCs`, `HasContAdjointICs`,
+* Section 2.2 (Eqs. (13)–(18), Theorems 3–4, `template.tex:353-408`): `timeRev`,
+  `IsContAdjointEq`, `HasContAdjointBCs`, `HasContAdjointICs`,
   `HasContAdjointFCs`, `contWaveOp`, `contBackAdjointOp`, `contLagrangian`,
   `cont_lagrange_identity`, `cont_lagrange_identity_homogeneous`, `contAdjointEnergy`,
   `contAdjointBT`, `cont_adjoint_energy_conservation`, `cont_adjoint_damped_bound_sharp`,
@@ -53,7 +53,7 @@ solutions for the damped wave equation (`arXiv:2603.17014`, Section 2.2 and Appe
   `exactSol1D_hasContICs`, `exactSol2D_wave2D`, `exactSol2D_neumann_bcs`, `exactSol2D_ics`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -65,30 +65,39 @@ open scoped InnerProductSpace Interval ContDiff
 /-! ### Section 4: Continuous adjoint problem and Lagrange identity -/
 
 /-- Time reversal `f_bar(x, τ) = f(x, T - τ)` converting backward adjoint time to `[0, T]`. -/
+@[expose, nolint defsWithUnderscore]
 def timeRev (T : ℝ) (f : ℝ → ℝ → ℝ) (x τ : ℝ) : ℝ := f x (T - τ)
 theorem timeRev_def (T : ℝ) (f : ℝ → ℝ → ℝ) (x τ : ℝ) : timeRev T f x τ = f x (T - τ) := rfl
 @[simp, grind =] theorem timeRev_timeRev (T : ℝ) (f : ℝ → ℝ → ℝ) :
     timeRev T (timeRev T f) = f := by ext x t; simp [timeRev_def]
 /-- Adjoint damped wave PDE for the time-reversed adjoint variable `lamBar(x, τ)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsContAdjointEq (xL xR T : ℝ) (c σ : ℝ → ℝ) (gradJ lamBar : ℝ → ℝ → ℝ) : Prop :=
   ∀ x ∈ Set.Icc xL xR, ∀ τ ∈ Set.Icc 0 T,
     dtt lamBar x τ + (σ x) ^ 2 * dt lamBar x τ = (c x) ^ 2 * dxx lamBar x τ - (c x) ^ 2 * gradJ x τ
 /-- Homogeneous linear boundary conditions for the time-reversed adjoint variable `lamBar`. -/
+@[expose, nolint defsWithUnderscore]
 def HasContAdjointBCs (xL xR T αL βL αR βR : ℝ) (lamBar : ℝ → ℝ → ℝ) : Prop :=
   HasContBCs xL xR T αL βL αR βR 0 0 lamBar
 /-- Zero initial conditions at `τ = 0` for `lamBar`. -/
+@[expose, nolint defsWithUnderscore]
 def HasContAdjointICs (xL xR : ℝ) (lamBar : ℝ → ℝ → ℝ) : Prop := HasContICs xL xR 0 0 lamBar
 /-- Zero terminal conditions at `t = T` for the backward-time adjoint variable `lam`. -/
+@[expose, nolint defsWithUnderscore]
 def HasContAdjointFCs (xL xR T : ℝ) (lam : ℝ → ℝ → ℝ) : Prop :=
   ∀ x ∈ Set.Icc xL xR, lam x T = 0 ∧ dt lam x T = 0
 /-- Continuous adjoint mechanical energy `E_tilde(τ)`. -/
+@[expose, nolint defsWithUnderscore]
 def contAdjointEnergy (xL xR : ℝ) (c : ℝ → ℝ) (lamBar : ℝ → ℝ → ℝ) (τ : ℝ) : ℝ :=
   contEnergy xL xR c lamBar τ
 /-- Left adjoint boundary dissipation term. -/
+@[expose, nolint defsWithUnderscore]
 def contAdjointBTL (αL βL xL : ℝ) (lamBar : ℝ → ℝ → ℝ) (τ : ℝ) : ℝ := contBTL αL βL xL lamBar τ
 /-- Right adjoint boundary dissipation term. -/
+@[expose, nolint defsWithUnderscore]
 def contAdjointBTR (αR βR xR : ℝ) (lamBar : ℝ → ℝ → ℝ) (τ : ℝ) : ℝ := contBTR αR βR xR lamBar τ
 /-- Total adjoint boundary dissipation term. -/
+@[expose, nolint defsWithUnderscore]
 def contAdjointBT (αL βL αR βR xL xR : ℝ) (lamBar : ℝ → ℝ → ℝ) (τ : ℝ) : ℝ :=
   contBT αL βL αR βR xL xR lamBar τ
 theorem IsContAdjointEq_def (xL xR T : ℝ) (c σ : ℝ → ℝ) (gradJ lamBar : ℝ → ℝ → ℝ) :
@@ -133,12 +142,15 @@ theorem hasContAdjointICs_timeRev_iff {xL xR T : ℝ} {lam : ℝ → ℝ → ℝ
   · simp only [timeRev_def, sub_zero] at h0 ht; exact ⟨h0.1, by linarith⟩
   · simp only [timeRev_def, sub_zero] at ht ⊢; exact ⟨h0.1, by linarith⟩
 /-- Forward differential operator `(c⁻²) ∂_{tt} + (σ/c)² ∂_t - ∂_{xx}`. -/
+@[expose, nolint defsWithUnderscore]
 def contWaveOp (c σ : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   (c x)⁻¹ ^ 2 * dtt u x t + (σ x / c x) ^ 2 * dt u x t - dxx u x t
 /-- Formal backward-time adjoint operator `(c⁻²) ∂_{tt} - (σ/c)² ∂_t - ∂_{xx}`. -/
+@[expose, nolint defsWithUnderscore]
 def contBackAdjointOp (c σ : ℝ → ℝ) (lam : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   (c x)⁻¹ ^ 2 * dtt lam x t - (σ x / c x) ^ 2 * dt lam x t - dxx lam x t
 /-- Space-time continuous Lagrangian functional `J + ∫_0^T (λ, L u - c⁻² S)_Ω dt`. -/
+@[expose, nolint defsWithUnderscore]
 def contLagrangian (xL xR T : ℝ) (c σ : ℝ → ℝ) (S u lam : ℝ → ℝ → ℝ) (Jval : ℝ) : ℝ :=
   Jval + ∫ t in (0 : ℝ)..T,
     contInner xL xR (fun x ↦ lam x t) (fun x ↦ contWaveOp c σ u x t - (c x)⁻¹ ^ 2 * S x t)
@@ -651,14 +663,17 @@ theorem cont_adjoint_sqrt_energy_bound_erratum_counterexample :
 
 /-- Exact temporal amplitude factor `φ(t, omega)` across all three discriminant regimes
 (`omega > 0`, `omega = 0`, `omega < 0`). -/
+@[expose, nolint defsWithUnderscore]
 def exactSolPhi (σ omega t : ℝ) : ℝ := if 0 < omega then Real.cos (t / 2 * Real.sqrt omega) +
       σ ^ 2 / Real.sqrt omega * Real.sin (t / 2 * Real.sqrt omega)
   else if omega = 0 then 1 + σ ^ 2 / 2 * t else Real.cosh (t / 2 * Real.sqrt (-omega)) +
     σ ^ 2 / Real.sqrt (-omega) * Real.sinh (t / 2 * Real.sqrt (-omega))
 /-- Exact 1D damped wave solution `u(x, t) = exp(-σ^2 t / 2) φ(t, 4c^2π^2 - σ^4) cos(π x)`. -/
+@[expose, nolint defsWithUnderscore]
 def exactSol1D (c σ x t : ℝ) : ℝ := Real.exp (-σ ^ 2 / 2 * t) *
   exactSolPhi σ (4 * c ^ 2 * Real.pi ^ 2 - σ ^ 4) t * Real.cos (Real.pi * x)
 /-- Exact 2D damped wave solution `u(x, y, t)`. -/
+@[expose, nolint defsWithUnderscore]
 def exactSol2D (c σ x y t : ℝ) : ℝ := Real.exp (-σ ^ 2 / 2 * t) *
   exactSolPhi σ (8 * c ^ 2 * Real.pi ^ 2 - σ ^ 4) t *
     Real.cos (Real.pi * x) * Real.cos (Real.pi * y)

@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Mohamed Amine Aouichaoui, Ryan O'Loughlin,
+   "Sharp spectral constants for scaled $q$-numerical ranges", arXiv:2608.09866 (v1),
+   https://arxiv.org/abs/2608.09866. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import PaperLib.Analysis.Matrix.ScaledQRange
 public import Papers.arxiv_2608_09866.Basic
 
@@ -8,7 +17,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 /-!
 # Scaled $q$-Numerical Ranges and the Similarity Envelope Theorem
 
-This module formalizes Section 2 of `arXiv:2608.09866` (*Sharp spectral constants for
+This module formalizes Section 2 of `arXiv:2608.09866v1` (*Sharp spectral constants for
 scaled $q$-numerical ranges*, by Mohamed Amine Aouichaoui and Ryan O'Loughlin):
 
 1. **Phase invariance and strict interior nesting**:
@@ -17,7 +26,7 @@ scaled $q$-numerical ranges*, by Mohamed Amine Aouichaoui and Ryan O'Loughlin):
    strict interior inclusion $\Omega_t(A) \subseteq \mathrm{int}(\Omega_r(A))$ for
    $0 < r < t \le 1$, and $\sigma(A) \subseteq \mathrm{int}(\Omega_r(A)) \iff A \notin
    \mathbb{C} I$.
-2. **Kantorovich inequality (`\eqref{eq:Kantorovich}`)**: `kantorovich_posDef` and
+2. **Kantorovich inequality (Eq. (2.5))**: `kantorovich_posDef` and
    `mul_norm_toEuclideanLin_inv_conjTranspose_le` prove
    $\|S u\| \, \|S^{-*} u\| \le \frac{1}{2}(\kappa(S) + \kappa(S)^{-1})$ for unit vectors $u$.
 3. **Similarity envelope theorem**: `thm_similarity_envelope`
@@ -40,15 +49,16 @@ scaled $q$-numerical ranges*, by Mohamed Amine Aouichaoui and Ryan O'Loughlin):
 
 ## Source correspondence
 
-- `sharp_similarity_transfer_scaled_q_numerical_ranges.tex`
-  (`arXiv:2608.09866`), Section 2:
-  - `\label{prop:nesting}`: `prop_nesting_part1`, `prop_nesting_part2_subset`,
-    `prop_nesting_part2_interior`, `prop_nesting_part3`.
-  - `\eqref{eq:Kantorovich}`: `kantorovich_posDef`,
-    `mul_norm_toEuclideanLin_inv_conjTranspose_le`.
-  - `\label{thm:similarity-envelope}` (`\eqref{eq:similarity-envelope}`): `thm_similarity_envelope`.
-  - `\label{cor:similarity-interior}`: `cor_similarity_interior_part1`,
-    `cor_similarity_interior_part2`.
+- `sharp_similarity_transfer_scaled_q_numerical_ranges.tex` (`arXiv:2608.09866v1`), Section 2:
+  - Proposition 2.1 (`sharp_similarity_transfer_scaled_q_numerical_ranges.tex:195-213`):
+    `prop_nesting_part1`, `prop_nesting_part2_subset`, `prop_nesting_part2_interior`,
+    `prop_nesting_part3`.
+  - Eq. (2.5) (`sharp_similarity_transfer_scaled_q_numerical_ranges.tex:325-329`):
+    `kantorovich_posDef`, `mul_norm_toEuclideanLin_inv_conjTranspose_le`.
+  - Theorem 2.2 / Eq. (2.2) (`sharp_similarity_transfer_scaled_q_numerical_ranges.tex:283-295`):
+    `thm_similarity_envelope`.
+  - Corollary 2.3 (`sharp_similarity_transfer_scaled_q_numerical_ranges.tex:398-417`):
+    `cor_similarity_interior_part1`, `cor_similarity_interior_part2`.
 
 ## Formalization Notes
 
@@ -236,7 +246,7 @@ private lemma sum_sq_norm_repr_eq_one {P : Matrix n n ℂ} (hP : P.PosDef)
   rw [inner_self_eq_norm_sq_to_K, hu1] at hre
   simpa [← Complex.ofReal_pow] using hre.symm
 
-/-- **Kantorovich inequality** (`\eqref{eq:Kantorovich}`): if `P` is positive definite with
+/-- **Kantorovich inequality** (Eq. (2.5)): if `P` is positive definite with
 eigenvalues in `[m^2, M^2]` (`0 < m ≤ M`) and `‖u‖ = 1`, then
 $\langle u, P u \rangle \langle u, P^{-1} u \rangle \le \frac{(M^2 + m^2)^2}{4 M^2 m^2}$. -/
 theorem kantorovich_posDef {P : Matrix n n ℂ} (hP : P.PosDef) {m M : ℝ} (hm : 0 < m)
@@ -785,8 +795,8 @@ theorem exists_posDef_condNumber_eq_and_inner_eq (hn : 2 ≤ Fintype.card n) {γ
       simpa [r, Complex.ofReal_inv] using hval
     exact ⟨S, u, hS_posDef, hS_cond, hu_norm, hval'⟩
 
-/-- **Similarity envelope theorem** (`\label{thm:similarity-envelope}`,
-`\eqref{eq:similarity-envelope}`): for `2 ≤ Fintype.card n`, `A : Matrix n n ℂ`, and `1 ≤ γ`,
+/-- **Similarity envelope theorem** (Theorem 2.2, Eq. (2.2)):
+for `2 ≤ Fintype.card n`, `A : Matrix n n ℂ`, and `1 ≤ γ`,
 $$\Omega_{\eta(\gamma)}(A) = \bigcup_{\substack{S \in M_n(\mathbb{C})\text{ invertible}\\
 \kappa(S) \le \gamma}} W(S^{-1} A S).$$ -/
 theorem thm_similarity_envelope (hn : 2 ≤ Fintype.card n) {γ : ℝ} (hγ : 1 ≤ γ)
@@ -903,7 +913,7 @@ section SimilarityInterior
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-/-- First part of `\label{cor:similarity-interior}`: for `2 ≤ Fintype.card n` and `0 < r ≤ 1`,
+/-- First part of Corollary 2.3: for `2 ≤ Fintype.card n` and `0 < r ≤ 1`,
 $$\Omega_r(A) = \bigcup_{\substack{S \in M_n(\mathbb{C})\text{ invertible}\\
 \kappa(S) \le \chi(r)}} W(S^{-1} A S).$$ -/
 theorem cor_similarity_interior_part1 (hn : 2 ≤ Fintype.card n) {r : ℝ} (hr0 : 0 < r)
@@ -914,7 +924,7 @@ theorem cor_similarity_interior_part1 (hn : 2 ≤ Fintype.card n) {r : ℝ} (hr0
   have h := thm_similarity_envelope hn (one_le_chi hr0 hr1) A
   rwa [eta_chi hr0 hr1] at h
 
-/-- Second part of `\label{cor:similarity-interior}`: if `2 ≤ Fintype.card n`, `A` is not scalar,
+/-- Second part of Corollary 2.3: if `2 ≤ Fintype.card n`, `A` is not scalar,
 `0 < r < 1`, and `S` is invertible with `κ(S) < χ(r)`, then
 $W(S^{-1} A S) \Subset \mathrm{int}(\Omega_r(A))$. -/
 theorem cor_similarity_interior_part2 (hn : 2 ≤ Fintype.card n) {r : ℝ} (hr0 : 0 < r)

@@ -1,0 +1,246 @@
+✔ [5697/5851] Built TauCeti.Algebra.Category.StarModuleCat.Basic (3.7s)
+✔ [5831/5969] Built TauCeti.Algebra.Star.StarPolynomial (3.7s)
+✔ [6654/6931] Built TauCeti.Algebra.Star.PartialIsometry (2.9s)
+✔ [6665/6931] Built TauCeti.Algebra.BigOperators.Group.Finset.Indicator (2.3s)
+✔ [6668/6931] Built TauCeti.Topology.Algebra.Module.Trace (4.1s)
+✔ [6701/6947] Built TauCeti.Topology.ApproximateUnit (2.7s)
+✔ [6743/6971] Built TauCeti.Algebra.Star.Basic (3.3s)
+✔ [6745/6971] Built TauCeti.Topology.Algebra.Indicator (2.7s)
+✔ [6777/6991] Built TauCeti.Algebra.Star.Subalgebra (3.2s)
+✔ [6789/7005] Built TauCeti.Analysis.Matrix.Frobenius (5.4s)
+✔ [6797/7005] Built TauCeti.Algebra.Module.SpanRank (3.5s)
+✔ [6800/7005] Built TauCeti.Algebra.BigOperators.Intervals (3.9s)
+✔ [6802/7005] Built TauCeti.Analysis.CStarAlgebra.Basic (3.6s)
+✔ [6809/7005] Built PaperLib.Algebra.Category.StarAlgCat.StarModule (6.6s)
+✔ [6813/7005] Built TauCeti.Analysis.Normed.Algebra.Spectrum (4.1s)
+✔ [6815/7005] Built TauCeti.RingTheory.TwoSidedIdeal.Quotient (4.8s)
+✔ [6825/7013] Built TauCeti.Analysis.Normed.Operator.Dense (4.8s)
+✔ [6827/7013] Built TauCeti.Analysis.CStarAlgebra.Exponential (3.8s)
+✔ [6841/7021] Built TauCeti.Data.Set.Prod (2.2s)
+✔ [6849/7035] Built PaperLib.Algebra.Order.DimensionGroup (8.4s)
+✔ [6869/7035] Built TauCeti.Logic.Function.Fiber (2.3s)
+✔ [6891/7059] Built TauCeti.Computability.Enumeration.Domain (2.6s)
+✔ [6903/7069] Built TauCeti.Computability.Primrec.List (2.9s)
+✔ [6905/7069] Built TauCeti.Computability.Enumeration.Stage (2.8s)
+✔ [6927/7081] Built TauCeti.Data.Nat.BitIndices (2.6s)
+✔ [6929/7081] Built TauCeti.Analysis.InnerProductSpace.Trace.OpNorm (5.1s)
+✔ [6939/7095] Built TauCeti.Data.PFun.Basic (2.0s)
+✔ [6954/7097] Built TauCeti.RingTheory.Ideal.Quotient.Operations (4.2s)
+✔ [6956/7097] Built TauCeti.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Projection (4.3s)
+✔ [6957/7099] Built PaperLib.Analysis.VonNeumannAlgebra.ProjectionComparison (7.2s)
+✔ [6961/7099] Built TauCeti.Computability.Simple.Basic (3.2s)
+✔ [6963/7099] Built TauCeti.Data.Set.Card (3.4s)
+✔ [6965/7101] Built TauCeti.Analysis.Normed.Ring.TwoSidedIdeal (5.2s)
+✔ [6966/7105] Built TauCeti.Analysis.Normed.Lp.Reindex (6.5s)
+✔ [6971/7105] Built TauCeti.Computability.Primrec.Bitwise (4.2s)
+✔ [6973/7105] Built TauCeti.Computability.Priority.Injury.Basic (4.2s)
+✔ [6978/7111] Built TauCeti.Computability.Approximation.Modulus (4.2s)
+✔ [6982/7111] Built TauCeti.Computability.RecursiveIn (7.3s)
+✔ [6986/7111] Built TauCeti.Analysis.Normed.Algebra.DoubleCentralizer (7.0s)
+✔ [6988/7111] Built PaperLib.Computability.Halting.MyhillIsomorphism (7.1s)
+✔ [6991/7119] Built PaperLib.Algebra.Divisibility.Defs (5.2s)
+✔ [7019/7145] Built PaperLib.Computability.Primrec.Arithmetic (7.7s)
+✔ [7023/7165] Built TauCeti.Analysis.Matrix.L2OpNorm (6.3s)
+✔ [7039/7171] Built TauCeti.Computability.Primrec.FiniteSet (3.5s)
+✔ [7046/7177] Built TauCeti.Computability.Simple.Post (3.7s)
+✔ [7093/7227] Built TauCeti.Topology.Algebra.Ring.TwoSidedIdeal (5.3s)
+✔ [7095/7227] Built TauCeti.Computability.Priority.Injury.Causes (2.5s)
+✔ [7105/7227] Built TauCeti.Analysis.CStarAlgebra.ApproximateUnit (6.7s)
+✔ [7109/7227] Built PaperLib.Topology.MetricSpace.BiLipschitz (6.7s)
+✔ [7111/7227] Built TauCeti.Analysis.CStarAlgebra.Module.Self (6.1s)
+✔ [7113/7251] Built TauCeti.Computability.TuringDegree (3.5s)
+✔ [7132/7257] Built PaperLib.Algebra.Category.StarAlgCat.Basic (13s)
+✔ [7134/7263] Built TauCeti.FieldTheory.SquareClassGroup.Basic (4.6s)
+✔ [7144/7263] Built TauCeti.Computability.RE (4.3s)
+✔ [7145/7267] Built TauCeti.Computability.Enumeration.Code (4.4s)
+✔ [7148/7267] Built PaperLib.Topology.MetricSpace.GromovHyperbolic (6.1s)
+✔ [7150/7267] Built TauCeti.FieldTheory.Minpoly (3.8s)
+✔ [7163/7267] Built TauCeti.Analysis.CStarAlgebra.ConditionalExpectation.Basic (9.4s)
+✔ [7165/7267] Built TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension (3.9s)
+✔ [7171/7267] Built TauCeti.Analysis.CStarAlgebra.CStarMatrix (8.7s)
+✔ [7172/7267] Built TauCeti.Computability.SingleOracle.Code (6.6s)
+✔ [7175/7277] Built TauCeti.Computability.Hierarchy.Basic (3.7s)
+✔ [7177/7281] Built TauCeti.Computability.Approximation.Instability (3.8s)
+✔ [7233/7343] Built TauCeti.Algebra.Squarefree (4.9s)
+✔ [7259/7379] Built TauCeti.Computability.Join (3.4s)
+✖ [7335/7455] Running PaperLib.GroupTheory.RapidDecay.SpectralInvariance
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/GroupTheory/RapidDecay/SpectralInvariance.lean
+✖ [7343/7455] Running PaperLib.GroupTheory.RapidDecay.SubgroupEmbedding
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/GroupTheory/RapidDecay/SubgroupEmbedding.lean
+✖ [7344/7455] Running Papers.arxiv_2610_05990.Certificate
+error: Papers/arxiv_2610_05990/Certificate.lean: bad import 'PaperLib.GroupTheory.RapidDecay.SpectralInvariance'
+error: Papers/arxiv_2610_05990/Certificate.lean: bad import 'PaperLib.GroupTheory.RapidDecay.SubgroupEmbedding'
+✔ [7352/7465] Built TauCeti.Analysis.CStarAlgebra.Hom (7.4s)
+✔ [7371/7475] Built TauCeti.Algebra.QuadraticAlgebra.AlgEquiv (4.0s)
+✔ [7373/7479] Built TauCeti.Computability.Enumeration.Serialization (5.2s)
+✔ [7375/7483] Built TauCeti.Computability.Simple.Restrained (5.5s)
+✔ [7377/7483] Built TauCeti.FieldTheory.Trace (5.6s)
+✔ [7379/7485] Built TauCeti.Data.List.CommonPrefix (3.1s)
+✔ [7381/7487] Built PaperLib.Topology.MetricSpace.QuasiIsometry (7.3s)
+✔ [7383/7487] Built TauCeti.Data.List.Infix (2.3s)
+✔ [7386/7491] Built TauCeti.Data.List.Unsplit (3.3s)
+✔ [7389/7503] Built TauCeti.NumberTheory.NumberField.QuadraticAlgebra (5.3s)
+✔ [7395/7503] Built TauCeti.GroupTheory.FreeGroup.Basic (3.7s)
+✔ [7397/7503] Built TauCeti.Computability.SingleOracle.Evaln (8.4s)
+✔ [7399/7509] Built TauCeti.Analysis.Real.Sqrt (7.3s)
+✔ [7402/7513] Built TauCeti.NumberTheory.NumberField.InfinitePlace.Basic (7.7s)
+✔ [7406/7517] Built TauCeti.Analysis.CStarAlgebra.Ideal (14s)
+✔ [7410/7529] Built PaperLib.Algebra.Category.StarAlgCat.Adjunction (13s)
+✖ [7417/7535] Running PaperLib.GroupTheory.RapidDecay.HaagerupSphere
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/GroupTheory/RapidDecay/HaagerupSphere.lean
+✖ [7419/7535] Running Papers.arxiv_2610_05990.HaltingFamily
+error: Papers/arxiv_2610_05990/HaltingFamily.lean: bad import 'PaperLib.GroupTheory.RapidDecay.HaagerupSphere'
+✔ [7420/7535] Built PaperLib.Computability.ComputableAnalysis.EffectiveEncoding (7.8s)
+✔ [7427/7555] Built TauCeti.GroupTheory.Abelianization.Basic (5.6s)
+✖ [7431/7561] Running Papers.arxiv_2610_05990.LowerBound
+error: Papers/arxiv_2610_05990/LowerBound.lean: bad import 'PaperLib.GroupTheory.RapidDecay.HaagerupSphere'
+✔ [7432/7565] Built TauCeti.GroupTheory.Presentation.Relator (7.1s)
+✔ [7436/7565] Built TauCeti.GroupTheory.FreeGroup.PingPong (7.3s)
+✖ [7439/7565] Running PaperLib.GroupTheory.RapidDecay.Basic
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/GroupTheory/RapidDecay/Basic.lean
+✖ [7441/7565] Running Papers.arxiv_2610_05990.MainTheorem
+error: Papers/arxiv_2610_05990/MainTheorem.lean: bad import 'PaperLib.GroupTheory.RapidDecay.Basic'
+error: Papers/arxiv_2610_05990/MainTheorem.lean: bad import 'PaperLib.GroupTheory.RapidDecay.HaagerupSphere'
+error: Papers/arxiv_2610_05990/MainTheorem.lean: bad import 'Papers.arxiv_2610_05990.Certificate'
+error: Papers/arxiv_2610_05990/MainTheorem.lean: bad import 'Papers.arxiv_2610_05990.LowerBound'
+✔ [7443/7567] Built TauCeti.NumberTheory.NumberField.Quadratic.Basic (9.7s)
+✔ [7445/7567] Built TauCeti.GroupTheory.FreeGroup.Reduce (8.1s)
+✔ [7447/7567] Built TauCeti.GroupTheory.PresentedGroup (7.2s)
+✔ [7449/7571] Built TauCeti.Algebra.Group.Torsion (6.0s)
+✔ [7451/7571] Built TauCeti.Computability.SingleOracle.Primrec (8.4s)
+✔ [7452/7573] Built PaperLib.Analysis.OperatorSpace.KadisonSchwarz (17s)
+✔ [7455/7573] Built PaperLib.Analysis.VonNeumannAlgebra.BasicConstruction (18s)
+✔ [7456/7573] Built PaperLib.Computability.Weihrauch.Multifunction (5.6s)
+✔ [7457/7573] Built PaperLib.GroupTheory.GeometricGroupTheory.WordMetric (11s)
+✔ [7458/7573] Built PaperLib.Analysis.OperatorSpace.Defs (24s)
+✔ [7462/7585] Built TauCeti.GroupTheory.Presentation.NormalGeneration (4.3s)
+✔ [7464/7585] Built TauCeti.LinearAlgebra.Matrix.Diagonal (7.2s)
+✔ [7469/7587] Built TauCeti.GroupTheory.FreeGroup.CyclicallyReduced (3.5s)
+✔ [7471/7587] Built TauCeti.Topology.Instances.CantorSpace (7.1s)
+✔ [7473/7587] Built TauCeti.Algebra.Group.Subgroup.Centralizer (3.1s)
+✔ [7477/7587] Built TauCeti.NumberTheory.NumberField.Quadratic.InfinitePlace (4.0s)
+✔ [7479/7593] Built PaperLib.Computability.Weihrauch.Representation (8.6s)
+✔ [7480/7605] Built TauCeti.Computability.SingleOracle.Relative (3.2s)
+✔ [7484/7605] Built TauCeti.Computability.Simple.Low (3.5s)
+✔ [7486/7607] Built TauCeti.Computability.SingleOracle.Universal (3.4s)
+✔ [7489/7609] Built PaperLib.GroupTheory.Presentation.Tietze.Abelianization (6.5s)
+✔ [7491/7609] Built TauCeti.Computability.Partrec.List (3.4s)
+✔ [7493/7613] Built PaperLib.Computability.TuringDegree.SingleOracle.Use.Basic (4.7s)
+✔ [7495/7613] Built TauCeti.GroupTheory.PushoutI.Basic (3.2s)
+✔ [7500/7630] Built PaperLib.GroupTheory.Presentation.FinitelyPresented.Basic (5.7s)
+✖ [7504/7630] Running Papers.arxiv_2610_05990.NoncomputableNorm
+error: Papers/arxiv_2610_05990/NoncomputableNorm.lean: bad import 'PaperLib.GroupTheory.RapidDecay.SubgroupEmbedding'
+error: Papers/arxiv_2610_05990/NoncomputableNorm.lean: bad import 'Papers.arxiv_2610_05990.HaltingFamily'
+✔ [7506/7630] Built TauCeti.GroupTheory.Presentation.GroupPresentation (3.1s)
+✔ [7508/7630] Built PaperLib.GroupTheory.Pushout.Basic (4.5s)
+✔ [7510/7630] Built TauCeti.GroupTheory.ProperPower (3.3s)
+✔ [7512/7630] Built TauCeti.Computability.Jump.Basic (3.6s)
+✔ [7514/7630] Built PaperLib.Computability.Weihrauch.Admissibility (5.3s)
+✔ [7516/7630] Built PaperLib.Computability.TuringDegree.SingleOracle.Use.Compactness (4.6s)
+✔ [7518/7630] Built TauCeti.NumberTheory.NumberField.Quadratic.ComplexEmbedding (6.7s)
+✔ [7520/7630] Built TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Basic (7.2s)
+✔ [7522/7630] Built PaperLib.Computability.Primrec.NormalForm (5.3s)
+✔ [7524/7630] Built TauCeti.GroupTheory.PushoutI.DehnTwist (5.6s)
+✔ [7526/7630] Built TauCeti.GroupTheory.TrivialIntersection (6.2s)
+✔ [7528/7630] Built TauCeti.Computability.Jump.Low (3.4s)
+✔ [7530/7630] Built TauCeti.Computability.Approximation.Limit (3.5s)
+✔ [7532/7630] Built TauCeti.Computability.Hierarchy.One (3.6s)
+✔ [7534/7630] Built TauCeti.GroupTheory.CSA (3.7s)
+✔ [7536/7630] Built PaperLib.GroupTheory.Presentation.FinitelyPresented.Extension (9.9s)
+✔ [7538/7630] Built PaperLib.Analysis.OperatorAlgebraClassification.ProjectionMonoid (14s)
+✔ [7540/7630] Built TauCeti.Computability.Simple.Lowness (3.0s)
+✔ [7542/7630] Built PaperLib.GroupTheory.Presentation.Basic (10s)
+✔ [7544/7630] Built PaperLib.Computability.Halting.Completeness (4.7s)
+✔ [7546/7630] Built TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Diagonal.Basic (6.0s)
+✔ [7548/7630] Built TauCeti.GroupTheory.HNNExtension (3.2s)
+✔ [7550/7630] Built TauCeti.Analysis.CStarAlgebra.Quotient (25s)
+✔ [7552/7630] Built PaperLib.Analysis.VonNeumannAlgebra.EndomorphismSector (36s)
+✔ [7554/7630] Built PaperLib.GroupTheory.Presentation.HigmanEmbedding.RegisterMachine (9.2s)
+✔ [7556/7630] Built PaperLib.Computability.TuringDegree.Enumeration.Basic (3.0s)
+✔ [7558/7630] Built PaperLib.Computability.Halting.CreativeProductive (4.5s)
+✔ [7560/7630] Built PaperLib.GroupTheory.Presentation.Length (5.7s)
+✔ [7562/7630] Built PaperLib.Computability.Simple.EffectiveSimple (5.5s)
+✔ [7564/7630] Built TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Transvection (6.1s)
+✔ [7566/7630] Built PaperLib.Analysis.CStarAlgebra.UnitaryComponent (8.1s)
+✔ [7568/7630] Built PaperLib.Computability.Simple.Permitting (17s)
+✔ [7570/7630] Built PaperLib.Computability.EffectiveAlgebra.Basic (6.0s)
+✔ [7572/7630] Built TauCeti.GroupTheory.FreeGroup.Linear (3.3s)
+✔ [7574/7630] Built PaperLib.Computability.ComputableAnalysis.WordMachine (24s)
+✔ [7576/7630] Built PaperLib.Analysis.OperatorAlgebraClassification.OrderedK0 (10s)
+✔ [7578/7630] Built PaperLib.Computability.Simple.Hypersimple (2.8s)
+✔ [7580/7630] Built PaperLib.Computability.ComputableAnalysis.RepresentedSpace (2.8s)
+✔ [7582/7630] Built PaperLib.Computability.EffectiveAlgebra.Congruence (4.3s)
+✔ [7584/7630] Built PaperLib.GroupTheory.Pushout.Amalgamated (20s)
+✔ [7586/7630] Built PaperLib.Analysis.CStarAlgebra.ProjectionHomotopy (6.7s)
+✔ [7588/7630] Built PaperLib.Computability.ComputableAnalysis.Continuity (2.6s)
+✔ [7590/7630] Built PaperLib.GroupTheory.Presentation.ClaphamEmbedding.TotalRegisterMachine (15s)
+✔ [7592/7630] Built PaperLib.Computability.EffectiveAlgebra.Presentation (4.0s)
+✔ [7594/7630] Built Papers.arxiv_2610_05990.SanovQuotients (4.7s)
+✔ [7596/7630] Built PaperLib.Computability.EffectiveAlgebra.Conjugacy (4.9s)
+✔ [7598/7630] Built PaperLib.Computability.ComputableAnalysis.CauchyReal (10s)
+✔ [7600/7630] Built PaperLib.GroupTheory.Presentation.ClaphamEmbedding.EffectiveMem (3.0s)
+✔ [7602/7630] Built PaperLib.Computability.ComputableAnalysis.LeftComputableReal (7.0s)
+✔ [7604/7630] Built PaperLib.GroupTheory.Presentation.ClaphamEmbedding.EffectiveHNN (8.9s)
+✔ [7606/7630] Built PaperLib.GroupTheory.Presentation.ClaphamEmbedding.CountableReduction (8.2s)
+✔ [7608/7630] Built PaperLib.GroupTheory.Presentation.ClaphamEmbedding.EffectiveAmalgProd (18s)
+✔ [7610/7630] Built PaperLib.Analysis.KasparovAssembly.GroupCStar (36s)
+✖ [7612/7630] Building Papers.arxiv_2610_05990.Defs (4.2s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_05990/Defs.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_05990/Defs.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_05990/Defs.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_05990/Defs.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_05990/Defs.setup.json --json
+error: Papers/arxiv_2610_05990/Defs.lean:529:3: Unknown identifier `TauCeti.groupAlgebraToReducedGroupCStar`
+error: Papers/arxiv_2610_05990/Defs.lean:537:9: Unknown identifier `TauCeti.groupAlgebraToReducedGroupCStar`
+error: Papers/arxiv_2610_05990/Defs.lean:538:70: unsolved goals
+S : Type u_1
+G : Type u_2
+inst✝¹ : Group G
+inst✝ : Primcodable S
+val : S → G
+⊢ sorry val =
+    ∃ approx,
+      Computable approx ∧
+        ∀ (x : FormalComb S) (ε : ℚ),
+          0 < ε →
+            (approx (x, ε)).1 ≤ (approx (x, ε)).2 ∧
+              (approx (x, ε)).2 - (approx (x, ε)).1 < ε ∧ ‖sorry‖ ∈ Set.Icc ↑(approx (x, ε)).1 ↑(approx (x, ε)).2
+error: Papers/arxiv_2610_05990/Defs.lean:539:6: declaration uses `sorry`
+error: Papers/arxiv_2610_05990/Defs.lean:545:9: Unknown identifier `TauCeti.groupAlgebraToReducedGroupCStar`
+error: Papers/arxiv_2610_05990/Defs.lean:547:6: Unknown identifier `hasComputableReducedNormOn_def`
+error: Papers/arxiv_2610_05990/Defs.lean:546:69: unsolved goals
+S : Type u_1
+G : Type u_2
+inst✝¹ : Group G
+inst✝ : Primcodable S
+val : S → G
+⊢ HasComputableReducedNormOn val ↔
+    ∃ approx,
+      Computable approx ∧
+        ∀ (x : FormalComb S) (ε : ℚ),
+          0 < ε →
+            (approx (x, ε)).1 ≤ (approx (x, ε)).2 ∧
+              (approx (x, ε)).2 - (approx (x, ε)).1 < ε ∧ ‖sorry‖ ∈ Set.Icc ↑(approx (x, ε)).1 ↑(approx (x, ε)).2
+error: Papers/arxiv_2610_05990/Defs.lean:556:11: Unknown identifier `TauCeti.groupAlgebraToReducedGroupCStar`
+error: Papers/arxiv_2610_05990/Defs.lean:560:2: No goals to be solved
+error: Papers/arxiv_2610_05990/Defs.lean:580:13: Unknown identifier `TauCeti.groupAlgebraToReducedGroupCStar`
+error: Papers/arxiv_2610_05990/Defs.lean:690:14: declaration uses `sorry`
+✔ [7617/7630] Built PaperLib.GroupTheory.Presentation.ClaphamEmbedding.HigmanBaseEffective (12s)
+✔ [7619/7630] Built PaperLib.GroupTheory.Presentation.ClaphamEmbedding.TripleCentralProduct (15s)
+✔ [7621/7630] Built PaperLib.GroupTheory.Presentation.ClaphamEmbedding.StrongBenign (17s)
+✔ [7623/7630] Built PaperLib.GroupTheory.Presentation.ClaphamEmbedding.HaltingBenign (2.8s)
+✔ [7625/7630] Built PaperLib.GroupTheory.Presentation.ClaphamEmbedding.DecidableBenign (18s)
+✔ [7627/7630] Built PaperLib.GroupTheory.Presentation.ClaphamEmbedding.CenterRopeTrick (23s)
+✔ [7629/7630] Built PaperLib.GroupTheory.Presentation.WordProblemEmbedding (2.6s)
+Some required targets logged failures:
+- PaperLib.GroupTheory.RapidDecay.SpectralInvariance
+- PaperLib.GroupTheory.RapidDecay.SubgroupEmbedding
+- Papers.arxiv_2610_05990.Certificate
+- PaperLib.GroupTheory.RapidDecay.HaagerupSphere
+- Papers.arxiv_2610_05990.HaltingFamily
+- Papers.arxiv_2610_05990.LowerBound
+- PaperLib.GroupTheory.RapidDecay.Basic
+- Papers.arxiv_2610_05990.MainTheorem
+- Papers.arxiv_2610_05990.NoncomputableNorm
+- Papers.arxiv_2610_05990.Defs
+error: build failed

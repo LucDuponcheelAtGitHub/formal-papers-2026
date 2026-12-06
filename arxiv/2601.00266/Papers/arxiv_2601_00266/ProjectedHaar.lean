@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wai-Keong Mok, Tobias Haug, Wen Wei Ho,
    John Preskill, "Nature is stingy: Universality of Scrooge ensembles in quantum many-body
-   systems", arXiv:2601.00266 (v1), https://arxiv.org/abs/2601.00266, DOI:
+   systems", arXiv:2601.00266 (v3), https://arxiv.org/abs/2601.00266, DOI:
    https://doi.org/10.1103/tb52-jxmx. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Papers.arxiv_2601_00266.ProjectedHaarMoments
 /-!
 # Emergent Haar `k`-Designs from Bipartite Haar `2k`-Design Generators
 
-Formalization of `arXiv:2601.00266v1` (`main_v7.tex`, Sec. III.B Corollary 1 and App. D.1):
+Formalization of `arXiv:2601.00266v3` (`main_v8.tex`, Sec. III.B Corollary 1 and App. D.1):
 transfers the exact Haar projected-ensemble variance and probability moment bounds from
 `ProjectedHaarMoments` to any approximate Haar `2k`-design generator with relative error `ε`,
 establishing the expected trace-norm, trace-distance, exact-Haar specialization, Markov
@@ -37,9 +37,9 @@ high-probability bounds, and a concrete non-degenerate `Fin 12 × Fin 64` witnes
   exact-Haar specialization, Markov tail bound, and `Fin 12 × Fin 64` witness.
 
 ## Source correspondence
-Corresponds to `main_v7.tex` (`arXiv:2601.00266v1`):
-Sec. III.B `cor:2ktokdesign` (`eq:avg_td_2kgenerator_haar`, l.500–506) and App. D.1 (l.1903–2000,
-Eqs. (1908), (1940), (1985), (1989)).
+Corresponds to `main_v8.tex` (`arXiv:2601.00266v3`):
+Sec. III.B `cor:2ktokdesign` (`eq:avg_td_2kgenerator_haar`, l.494–500) and App. D.1 (l.1946–2043,
+Theorem 8).
 
 ## Formalization Notes
 None.

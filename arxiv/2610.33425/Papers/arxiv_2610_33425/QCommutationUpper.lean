@@ -12,11 +12,11 @@ public import Mathlib.Basic.Complex.Basic
 public import Papers.arxiv_2610_33425.Errata
 public import Papers.arxiv_2610_33425.JordanSkeleton
 public import Papers.arxiv_2610_33425.NCManifolds
-public import Papers.arxiv_2610_33425.RationalMapDim
 
 import PaperLib.AlgebraicGeometry.Variety.ModuleZariski
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import Papers.arxiv_2610_33425.RationalMapDim
 import Papers.arxiv_2610_33425.SequenceInequalities
 import Papers.arxiv_2610_33425.SylvesterBlocks
 
@@ -126,7 +126,8 @@ theorem ncZeroCoordsAt_qCommutatorPoly_subset_iUnion_stratum {d : ℕ} [NeZero d
       _ = q • ((P₀ * XY.2) * XY.1 * P₀⁻¹) := by rw [hXY]; simp [Matrix.mul_assoc]
       _ = q • (J₀ * Q₀) := by rw [hPY2]; simp [Q₀, Matrix.mul_assoc]
   dsimp only [J₀] at hQ₀_mem; rw [← hJ_tag] at hQ₀_mem
-  obtain ⟨w₀, hw₀⟩ := (stratumQMat_mem_and_surj hq S hlam₀).2 Q₀ hQ₀_mem
+  obtain ⟨w₀, hw₀⟩ := (stratumQMat_mem_and_surj hq S hlam₀).2 Q₀
+    (mem_twistedSylvesterKer_iff.mp hQ₀_mem)
   let x₀ : stratumParamVar q S → ℂ :=
     Sum.elim (fun ij ↦ P₀⁻¹ ij.1 ij.2) (Sum.elim lam₀ w₀)
   have hP_eq : (Matrix.of fun i j ↦ x₀ (Sum.inl (i, j))) = P₀⁻¹ := by ext i j; rfl
@@ -234,11 +235,12 @@ theorem ncZeroCoordsAt_qCommutatorPoly_subset_iUnion_primitiveRootStratum {d n :
     let Q₀ : Matrix (Fin d) (Fin d) ℂ :=
       stratumQMat hq0 S.1 (fun u ↦ x₀ (Sum.inr (Sum.inr u)))
     have hQ₀_mem : Q₀ ∈ twistedSylvesterKer q J₀ J₀ :=
-      (stratumQMat_mem_and_surj hq0 S.1 hx₀.2).1 _
+      mem_twistedSylvesterKer_iff.mpr ((stratumQMat_mem_and_surj hq0 S.1 hx₀.2).1 _)
     have hJ_eq : Matrix.jordanNormalMatrix S'.r (eigOfTag q S'.tag lam₀) S'.hsum = J₀ := by
       dsimp only [J₀, S']; rw [heig_eq]
     rw [← hJ_eq] at hQ₀_mem
-    obtain ⟨w₀', hw₀'⟩ := (stratumQMat_mem_and_surj hq0 S' hlam₀).2 Q₀ hQ₀_mem
+    obtain ⟨w₀', hw₀'⟩ := (stratumQMat_mem_and_surj hq0 S' hlam₀).2 Q₀
+      (mem_twistedSylvesterKer_iff.mp hQ₀_mem)
     let x₀' : stratumParamVar q S' → ℂ := Sum.elim (fun ij ↦ P₀ ij.1 ij.2) (Sum.elim lam₀ w₀')
     have hx₀' : x₀' ∈ stratumOpenDomain q S' := ⟨hx₀.1, hlam₀⟩
     refine Set.mem_iUnion.mpr ⟨⟨⟨S', hS'_ne⟩, hS'_lt⟩, ⟨x₀', hx₀', ?_⟩⟩
@@ -390,15 +392,13 @@ private lemma sum_fin_eq_sum_fin_of_lt {p n : ℕ} (F : Fin p → ℕ) (G : Fin 
     (fun s _ _ ↦ hFG s _ rfl)
 
 /-- **Cyclic orbit-stratum dimension inequality (Section 4, lines 395–421)**:
-when `q ≠ 1` is a primitive `n`-th root of unity (`0 < n`), every
+when `q` is a primitive `n`-th root of unity (`0 < n`), every
 `S : PrimitiveRootOrbitStratum d n` satisfies
 `S.1.1.m + stratumQCommDim q S.1.1 ≤ stratumCommDim S.1.1 + d / n`. -/
 theorem stratum_dim_bound_of_isPrimitiveRoot {d n : ℕ} {q : ℂ}
-    (hq : IsPrimitiveRoot q n) (hn : 0 < n) (hq1 : q ≠ 1) (S : PrimitiveRootOrbitStratum d n) :
+    (hq : IsPrimitiveRoot q n) (hn : 0 < n) (S : PrimitiveRootOrbitStratum d n) :
     S.1.1.m + stratumQCommDim q S.1.1 ≤ stratumCommDim S.1.1 + d / n := by
   classical
-  have hn2 : 2 ≤ n := by
-    by_contra hlt; interval_cases n; exact hq1 (by simpa using hq.pow_eq_one)
   have : NeZero n := ⟨hn.ne'⟩
   let Z : Finset (Fin S.1.1.p) := Finset.univ.filter fun a ↦ S.1.1.tag a = none
   let Bp : Fin S.1.1.m → Fin S.1.1.p → Finset (Fin S.1.1.p) := fun orb exp ↦
@@ -432,7 +432,7 @@ theorem stratum_dim_bound_of_isPrimitiveRoot {d n : ℕ} {q : ℂ}
       (fun r hr ↦ hB_lt i r (Finset.nonempty_iff_ne_empty.mpr fun hemp ↦ hr (by simp [B, hemp])))
       (fun s₁ r₁ hr₁ ↦ ?_)
     have hr₁_next : ((r₁ + 1 : Fin n) : ℕ) = ((s₁ : ℕ) + 1) % n := by
-      rw [Fin.val_add, Fin.val_one', Nat.mod_eq_of_lt hn2, hr₁]
+      rw [Fin.val_add, Fin.val_one', Nat.add_mod_mod, hr₁]
     let G : Fin n → ℕ := fun r₂ ↦
       if r₂ = r₁ + 1 then ∑ a ∈ B i r₁, ∑ b ∈ B i r₂, min (S.1.1.r a) (S.1.1.r b) else 0
     refine (sum_fin_eq_sum_fin_of_lt _ G
@@ -643,16 +643,16 @@ private lemma topologicalKrullDim_zariskiClosure_stratumImage_le_of_bound {d k :
     rw [hne, Set.image_empty, topologicalKrullDim_zariskiClosure_empty]; exact bot_le
 
 /-- Upper bound on the Zariski Krull dimension of `ncZeroCoordsAt d {qCommutatorPoly q}` when
-`q ≠ 1` is a primitive `n`-th root of unity (`0 < n`). -/
+`q` is a primitive `n`-th root of unity (`0 < n`, including `q = 1, n = 1`). -/
 theorem ncZeroCoordsAt_qCommutatorPoly_dim_le_of_isPrimitiveRoot {d n : ℕ} [NeZero d]
-    {q : ℂ} (hq : IsPrimitiveRoot q n) (hn : 0 < n) (hq1 : q ≠ 1) :
+    {q : ℂ} (hq : IsPrimitiveRoot q n) (hn : 0 < n) :
     @topologicalKrullDim {z // z ∈ ncZeroCoordsAt d {qCommutatorPoly q}}
         (@instTopologicalSpaceSubtype _ _ (affineZariskiTopology ℂ (Fin 2 × Fin d × Fin d))) ≤
       ((d ^ 2 + d / n : ℕ) : WithBot ℕ∞) :=
   (topologicalKrullDim_iUnion_le_zariskiClosure
     (ncZeroCoordsAt_qCommutatorPoly_subset_iUnion_primitiveRootStratum (d := d) hq hn)).trans
     (iSup_le fun S ↦ topologicalKrullDim_zariskiClosure_stratumImage_le_of_bound
-      (hq.ne_zero hn.ne') S.1.1 (stratum_dim_bound_of_isPrimitiveRoot hq hn hq1 S))
+      (hq.ne_zero hn.ne') S.1.1 (stratum_dim_bound_of_isPrimitiveRoot hq hn S))
 
 /-- Upper bound on the Zariski Krull dimension of `ncZeroCoordsAt d {qCommutatorPoly q}` when
 `q ≠ 0` is not a root of unity. -/
@@ -727,5 +727,8 @@ theorem zeroFirstSubmodule_subset_commZeroCoordsAt {d : ℕ} [NeZero d] (q : ℂ
     fun r s ↦ by fin_cases r <;> fin_cases s <;> simp [h0, Commute, SemiconjBy]⟩
 
 end ZeroFirstSubspace
+
+attribute [nolint defsWithUnderscore]
+  NonemptyOrbitStratum PrimitiveRootOrbitStratum zeroFirstSubmodule
 
 end Papers.arxiv_2610_33425

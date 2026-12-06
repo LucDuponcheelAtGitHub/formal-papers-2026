@@ -51,29 +51,30 @@ regression under standard Lean axioms.
 
 Read against `Sections/Mathemetical_Formulation.tex` (lines
 31–64):
-* `Mathemetical_Formulation.tex`, `\label{eq:quad_decomp}` (Eq. 4) and `\label{eq:LTS_persp}`
-  (Eq. 5, lines 31–53): `sigmaMatrix`, `tildeSigmaMatrix`, `repaired_quad_expansion`,
+* `Mathemetical_Formulation.tex`, Eq. `(4)` (`eq:quad_decomp`) and Eq. `(5)` (`eq:LTS_persp`,
+  lines 31–53): `sigmaMatrix`, `tildeSigmaMatrix`, `repaired_quad_expansion`,
   `quad_decomp`, `perspSq`, `perspObj`, `IsPerspOptimal`, `isPerspOptimal_iff_isLTSOptimal`.
-* `Mathemetical_Formulation.tex`, `\label{eq:minEigenvalue}` (Eq. 6, lines 54–56):
+* `Mathemetical_Formulation.tex`, Eq. `(6)` (`eq:minEigenvalue`, lines 54–56):
   `schurArgMatrix`, `schurMinEig`, `minEigWeight`, `minEigWeight_pos`, `minEigWeight_le_half`,
   `posSemidef_tildeSigmaMatrix_minEigWeight`, `strongConvexOn_quad_minEigWeight`,
   `minEigWeight_lt_half_of_ne_zero`, `posDef_tildeSigmaMatrix_minEigWeight_of_ne_zero`.
 
 ## Formalization Notes
 
-* In `Sections/Mathemetical_Formulation.tex` lines 37–39 (carried into `(5)`, `(7)`, `(8)`), the
-  displayed expansion writes $-y^\top (X\beta - w)$ with off-diagonal blocks $-X^\top$ and $-X$,
-  which expands to $\tfrac{1}{2}\|y - X\beta + w\|_2^2 + \tfrac{\lambda}{2}\|\beta\|_2^2$
+* In `Sections/Mathemetical_Formulation.tex` lines 37–39 (carried into `(5)`, `(9)`, `(10)`,
+  and `Sections/Optimization.tex` lines 12, 21), the displayed expansion writes
+  $-y^\top (X\beta - w)$ with off-diagonal blocks $-X^\top$ and $-X$, which expands to
+  $\tfrac{1}{2}\|y - X\beta + w\|_2^2 + \tfrac{\lambda}{2}\|\beta\|_2^2$
   (`literal_quad_expansion_eq_add`) rather than $\tfrac{1}{2}\|y - X\beta - w\|_2^2 +
   \tfrac{\lambda}{2}\|\beta\|_2^2$. Under the outlier residual constraint $w_i = y_i - x_i^\top
-  \beta$ in `(7b)`, the literal expression doubles outlier residuals instead of canceling them
+  \beta$ in `(9b)`, the literal expression doubles outlier residuals instead of canceling them
   (`erratum_literalMatrixSign_counterexample` on $p = 1 < n = 2$). The repaired definitions
   `sigmaMatrix` and `tildeSigmaMatrix` use $+X^\top, +X$ and $-y^\top(X\beta + w)$
   (`repaired_quad_expansion`), while `posSemidef_literalTildeSigmaMatrix_iff` and
   `posDef_literalTildeSigmaMatrix_iff` show diagonal sign conjugation preserves definiteness.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Set
@@ -81,7 +82,7 @@ open scoped BigOperators Matrix InnerProductSpace
 
 namespace Papers.arxiv_2604_11584
 
-/-! ### Quadratic matrix decomposition, perspective formulation, and Erratum #1 -/
+/-! ### Quadratic matrix decomposition, perspective formulation, and matrix sign analysis -/
 
 /-- Repaired `(p + n) × (p + n)` block matrix `Σ = [[Xᵀ * X + lam • 1, Xᵀ], [X, 1]]`. -/
 def sigmaMatrix {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (lam : ℝ) :
@@ -89,7 +90,7 @@ def sigmaMatrix {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (lam : ℝ) :
   Matrix.fromBlocks (Xᵀ * X + lam • 1) Xᵀ X 1
 
 theorem sigmaMatrix_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (lam : ℝ) :
-    sigmaMatrix X lam = Matrix.fromBlocks (Xᵀ * X + lam • 1) Xᵀ X 1 := rfl
+    sigmaMatrix X lam = Matrix.fromBlocks (Xᵀ * X + lam • 1) Xᵀ X 1 := by rfl
 
 theorem isHermitian_sigmaMatrix {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (lam : ℝ) :
     (sigmaMatrix X lam).IsHermitian := by
@@ -106,7 +107,7 @@ def tildeSigmaMatrix {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (lam : ℝ) (d
 
 theorem tildeSigmaMatrix_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (lam : ℝ) (d : Fin n → ℝ) :
     tildeSigmaMatrix X lam d =
-      Matrix.fromBlocks (Xᵀ * X + lam • 1) Xᵀ X (1 - Matrix.diagonal (fun i ↦ 2 * d i)) := rfl
+      Matrix.fromBlocks (Xᵀ * X + lam • 1) Xᵀ X (1 - Matrix.diagonal (fun i ↦ 2 * d i)) := by rfl
 
 theorem isHermitian_tildeSigmaMatrix {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (lam : ℝ)
     (d : Fin n → ℝ) : (tildeSigmaMatrix X lam d).IsHermitian := by
@@ -122,7 +123,7 @@ def literalSigmaMatrix {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (lam : ℝ) 
   Matrix.fromBlocks (Xᵀ * X + lam • 1) (-Xᵀ) (-X) 1
 
 theorem literalSigmaMatrix_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (lam : ℝ) :
-    literalSigmaMatrix X lam = Matrix.fromBlocks (Xᵀ * X + lam • 1) (-Xᵀ) (-X) 1 := rfl
+    literalSigmaMatrix X lam = Matrix.fromBlocks (Xᵀ * X + lam • 1) (-Xᵀ) (-X) 1 := by rfl
 
 /-- Literal diagonal-extracted block matrix. -/
 def literalTildeSigmaMatrix {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (lam : ℝ) (d : Fin n → ℝ) :
@@ -133,7 +134,7 @@ theorem literalTildeSigmaMatrix_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ)
     (d : Fin n → ℝ) :
     literalTildeSigmaMatrix X lam d =
       Matrix.fromBlocks (Xᵀ * X + lam • 1) (-Xᵀ) (-X)
-        (1 - Matrix.diagonal (fun i ↦ 2 * d i)) := rfl
+        (1 - Matrix.diagonal (fun i ↦ 2 * d i)) := by rfl
 
 theorem repaired_quad_expansion {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (lam : ℝ) (β : EuclideanSpace ℝ (Fin p)) (w : Fin n → ℝ) :
@@ -225,7 +226,7 @@ theorem tildeQuadPart_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin 
     (d : Fin n → ℝ) (β : EuclideanSpace ℝ (Fin p)) (w : Fin n → ℝ) :
     tildeQuadPart X y lam d β w =
       (1 / 2 : ℝ) * (∑ i, (y i) ^ 2) - (∑ i, y i * (⟪rowVec X i, β⟫_ℝ + w i)) +
-        (1 / 2 : ℝ) * dotProduct (β.ofLp ⊕ᵥ w) (tildeSigmaMatrix X lam d *ᵥ (β.ofLp ⊕ᵥ w)) := rfl
+        (1 / 2 : ℝ) * dotProduct (β.ofLp ⊕ᵥ w) (tildeSigmaMatrix X lam d *ᵥ (β.ofLp ⊕ᵥ w)) := by rfl
 
 theorem tildeQuadPart_add_sum_sq {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (lam : ℝ) (d : Fin n → ℝ) (β : EuclideanSpace ℝ (Fin p)) (w : Fin n → ℝ) :
@@ -286,7 +287,7 @@ def perspSq (w z : ℝ) : EReal :=
 
 theorem perspSq_def (w z : ℝ) :
     perspSq w z =
-      if 0 < z then ((w ^ 2 / z : ℝ) : EReal) else if z = 0 ∧ w = 0 then 0 else ⊤ := rfl
+      if 0 < z then ((w ^ 2 / z : ℝ) : EReal) else if z = 0 ∧ w = 0 then 0 else ⊤ := by rfl
 
 @[simp, grind =]
 theorem perspSq_of_pos {w z : ℝ} (hz : 0 < z) :
@@ -354,7 +355,7 @@ theorem perspObj_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n →
     (d : Fin n → ℝ) (β : EuclideanSpace ℝ (Fin p)) (w z : Fin n → ℝ) :
     perspObj X y lam μ d β w z =
       (tildeQuadPart X y lam d β w : EReal) +
-        ∑ i, (((μ * z i : ℝ) : EReal) + (d i : EReal) * perspSq (w i) (z i)) := rfl
+        ∑ i, (((μ * z i : ℝ) : EReal) + (d i : EReal) * perspSq (w i) (z i)) := by rfl
 
 private theorem perspTerm_ne_bot {μ d w z : ℝ} (hd : 0 ≤ d) :
     ((μ * z : ℝ) : EReal) + (d : EReal) * perspSq w z ≠ ⊥ := by
@@ -419,6 +420,7 @@ theorem coe_ltsObj_le_perspObj_of_binary {n p : ℕ} (X : Matrix (Fin n) (Fin p)
     exact le_top
 
 /-- Global optimality predicate for the perspective reformulation `(5)` (`eq:LTS_persp`). -/
+@[expose]
 def IsPerspOptimal {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (lam μ : ℝ)
     (d : Fin n → ℝ) (β : EuclideanSpace ℝ (Fin p)) (w z : Fin n → ℝ) : Prop :=
   IsBinaryVec z ∧ perspObj X y lam μ d β w z ≠ ⊤ ∧
@@ -482,7 +484,8 @@ def erratum1Y : Fin 2 → ℝ := ![10, 0]
 def erratum1D : Fin 2 → ℝ := ![1 / 6, 1 / 6]
 
 /-- Mixed-integer feasibility predicate for the hyperplane-arrangement perspective formulation
-`(7)` (`eq:LTS_perspHA`). -/
+`(9)` (`eq:LTS_perspHA`). -/
+@[expose]
 def IsPerspHAIntFeasible {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (μ : ℝ)
     (β : EuclideanSpace ℝ (Fin p)) (w z wMinus wPlus zMinus zPlus : Fin n → ℝ) : Prop :=
   IsBinaryVec z ∧ IsBinaryVec zMinus ∧ IsBinaryVec zPlus ∧
@@ -491,7 +494,7 @@ def IsPerspHAIntFeasible {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n
     (∀ i, |residual X y β i - w i| ≤ Real.sqrt (2 * μ) * (1 - zMinus i - zPlus i)) ∧
     (∀ i, z i = zPlus i + zMinus i ∧ w i = wPlus i - wMinus i)
 
-/-- Literal objective of `(7)` written with `-yᵀ(Xβ - w)` and `literalTildeSigmaMatrix`, used in
+/-- Literal objective of `(9)` written with `-yᵀ(Xβ - w)` and `literalTildeSigmaMatrix`, used in
 `erratum_literalMatrixSign_counterexample`. -/
 def literalPerspHAObj {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (lam μ : ℝ)
     (d : Fin n → ℝ) (β : EuclideanSpace ℝ (Fin p))
@@ -702,7 +705,7 @@ def ridgeGramMatrix {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (μ₀ : ℝ) :
     Matrix (Fin p) (Fin p) ℝ := Xᵀ * X + μ₀ • 1
 
 theorem ridgeGramMatrix_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (μ₀ : ℝ) :
-    ridgeGramMatrix X μ₀ = Xᵀ * X + μ₀ • 1 := rfl
+    ridgeGramMatrix X μ₀ = Xᵀ * X + μ₀ • 1 := by rfl
 
 theorem isHermitian_ridgeGramMatrix {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (μ₀ : ℝ) :
     (ridgeGramMatrix X μ₀).IsHermitian := by
@@ -723,7 +726,7 @@ def schurArgMatrix {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (lam tildeLam : 
     Matrix (Fin n) (Fin n) ℝ := 1 - X * (Xᵀ * X + (lam - tildeLam) • 1)⁻¹ * Xᵀ
 
 theorem schurArgMatrix_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (lam tildeLam : ℝ) :
-    schurArgMatrix X lam tildeLam = 1 - X * (Xᵀ * X + (lam - tildeLam) • 1)⁻¹ * Xᵀ := rfl
+    schurArgMatrix X lam tildeLam = 1 - X * (Xᵀ * X + (lam - tildeLam) • 1)⁻¹ * Xᵀ := by rfl
 
 theorem isHermitian_schurArgMatrix {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (lam tildeLam : ℝ) :
     (schurArgMatrix X lam tildeLam).IsHermitian := by
@@ -773,7 +776,7 @@ def schurMinEig {n p : ℕ} [NeZero n] (X : Matrix (Fin n) (Fin p) ℝ) (lam til
 theorem schurMinEig_def {n p : ℕ} [NeZero n] (X : Matrix (Fin n) (Fin p) ℝ) (lam tildeLam : ℝ) :
     schurMinEig X lam tildeLam =
       Finset.univ.inf' Finset.univ_nonempty
-        (isHermitian_schurArgMatrix X lam tildeLam).eigenvalues := rfl
+        (isHermitian_schurArgMatrix X lam tildeLam).eigenvalues := by rfl
 
 theorem schurMinEig_le_eigenvalues {n p : ℕ} [NeZero n] (X : Matrix (Fin n) (Fin p) ℝ)
     (lam tildeLam : ℝ) (i : Fin n) :
@@ -817,12 +820,12 @@ def minEigWeight {n p : ℕ} [NeZero n] (X : Matrix (Fin n) (Fin p) ℝ) (lam ti
     Fin n → ℝ := fun _ ↦ (1 / 2 : ℝ) * schurMinEig X lam tildeLam
 
 theorem minEigWeight_def {n p : ℕ} [NeZero n] (X : Matrix (Fin n) (Fin p) ℝ) (lam tildeLam : ℝ) :
-    minEigWeight X lam tildeLam = fun _ ↦ (1 / 2 : ℝ) * schurMinEig X lam tildeLam := rfl
+    minEigWeight X lam tildeLam = fun _ ↦ (1 / 2 : ℝ) * schurMinEig X lam tildeLam := by rfl
 
 @[simp, grind =]
 theorem minEigWeight_apply {n p : ℕ} [NeZero n] (X : Matrix (Fin n) (Fin p) ℝ) (lam tildeLam : ℝ)
     (j : Fin n) :
-    minEigWeight X lam tildeLam j = (1 / 2 : ℝ) * schurMinEig X lam tildeLam := rfl
+    minEigWeight X lam tildeLam j = (1 / 2 : ℝ) * schurMinEig X lam tildeLam := by rfl
 
 theorem minEigWeight_pos {n p : ℕ} [NeZero n] (X : Matrix (Fin n) (Fin p) ℝ) {lam tildeLam : ℝ}
     (hlt : tildeLam < lam) (j : Fin n) :
@@ -1082,5 +1085,10 @@ theorem posDef_tildeSigmaMatrix_minEigWeight_of_ne_zero {n p : ℕ} [NeZero n]
           (1 - Matrix.diagonal (fun i ↦ 2 * minEigWeight X lam tildeLam i)) *ᵥ (x ⊕ᵥ u)) :=
       hsub.dotProduct_mulVec_nonneg (x ⊕ᵥ u)
     linarith
+
+attribute [nolint defsWithUnderscore] IsPerspHAIntFeasible IsPerspOptimal erratum1D erratum1X
+  erratum1Y literalPerspHAObj literalSigmaMatrix literalTildeSigmaMatrix minEigWeight perspObj
+  perspSq ridgeGramMatrix schurArgMatrix schurMinEig sigmaMatrix signFlipBlock tildeQuadPart
+  tildeSigmaMatrix
 
 end Papers.arxiv_2604_11584

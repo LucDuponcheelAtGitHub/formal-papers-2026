@@ -28,22 +28,25 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 # Fading Logarithmic Integrability and Noise-Alignment KL Bounds for Section V Converse
 
 Analytic and Gaussian Kullback–Leibler primitives supporting the non-cooperative sub-IVA
-converse (Lemma 2 `\label{lma:upper_bound_lemma}`) in Section V of Bi and Wigger
+converse (Lemma 2, `isit2026_ver7.tex:779–947`) in Section V of Bi and Wigger
 (`arXiv:2601.11844v1`):
 
-1. **Bounded-density complex fading logarithmic integrability**: under `IsBoundedFadingLaw`,
-   $z \mapsto \log(1 + C / |z|^2)$ is integrable against `complexFadingMeasure μ` for every
-   $C \ge 0$, bounding the expected interference-cancellation noise enhancement uniformly by
-   `n * fadingNoiseConst H_max K μ`.
+1. **Bounded-support complex fading geometry, bad-slot counting, and log-integrability**:
+   `IsBoundedFadingLaw.pos_H_max`, `ae_abs_le`, `ae_norm_sq_le`, `ae_ne_zero`,
+   `integral_card_bad_fading_eq` giving the exact expected count of deep-fade slots
+   $\{s : \|H_{j,t}(s)\| \le \delta\}$ under any atomless bounded fading law, plus
+   `integrable_log_one_add_div_norm_sq`, `fadingNoiseConst`, and
+   `integrable_and_integral_log_sum_norm_sq_div_le` under an explicit bounded-density
+   hypothesis `∃ c : ℝ≥0, μ ≤ (c : ℝ≥0∞) • volume`.
 2. **Complex AWGN tensorization and single-receiver Gaussian KL identity**: identification of
    `properComplexGaussianMeasure 0 1` with the product of `stdComplexGaussian`, block-diagonal
    product decoupling, and the exact closed-form KL divergence against an i.i.d. complex Gaussian
    reference of variance `1 + V`.
 3. **Shear-cancellation mutual-information inequality**: exact evaluation of the post-shear noise
    mutual information $I(Z_j; \mathbf{Z}'_{\mathcal{F}}) = \sum_{s=1}^{\mathsf{n}}
-   \log(1 + \sum_{p \in \mathcal{F}} |H_{p,t}(s) / H_{j,t}(s)|^2)$ and the resulting
-   channel mutual-information bound $I(V^{\mathrm{Tx}}; (\mathbf{Y}_j, \mathbf{Y}_{\mathcal{F}}))
-   \le I(V^{\mathrm{Tx}}; \tilde{\mathbf{Y}}_j) + I(Z_j; \mathbf{Z}'_{\mathcal{F}})$.
+   \log(1 + \sum_{p \in \mathcal{F}} |H_{p,t}(s) / H_{j,t}(s)|^2)$ and the full-shear bound
+   `channelMutualInfo_prod_noise_shear_le` (while the $\delta$-truncated shear bound
+   `channelMutualInfo_prod_noise_shear_trunc_le` lives in `ConverseNoiseTrunc.lean`).
 4. **Product-input channel mutual-information chain rule**: decomposition of
    $I((V^{\mathrm{Rx}}, V^{\mathrm{Tx}}); \mathbf{Y}_j)$ into
    $I(V^{\mathrm{Rx}}; \mathbf{Y}_j) + \mathbb{E}[I(V^{\mathrm{Tx}}; \mathbf{Y}_j \mid
@@ -53,25 +56,32 @@ converse (Lemma 2 `\label{lma:upper_bound_lemma}`) in Section V of Bi and Wigger
 
 - `IsBoundedFadingLaw.pos_H_max`, `IsBoundedFadingLaw.ae_norm_sq_le`,
   `IsBoundedFadingLaw.ae_ne_zero`, `integrable_log_one_add_div_norm_sq`,
-  `fadingNoiseConst`, `integrable_and_integral_log_sum_norm_sq_div_le`.
+  `fadingNoiseConst`, `integrable_and_integral_log_sum_norm_sq_div_le`,
+  `integral_card_bad_fading_eq`.
 - `properComplexGaussianMeasure_one_eq_pi`, `properComplexGaussianMeasure_fromBlocks_zero_eq_prod`,
   `klDiv_properComplexGaussian_one_diag`.
 - `mutualInfo_shear_noise_slot_eq`, `mutualInfo_shear_noise_eq`,
-  `channelMutualInfo_prod_noise_shear_le`, `mutualInfoRV_prod_chain_rule`.
+  `channelMutualInfo_prod_noise_shear_le`,
+  `mutualInfo_compProd_add_klDiv_comp`, `mutualInfo_compProd_eq_lintegral_klDiv`,
+  `mutualInfo_compProd_le_lintegral_klDiv`, `mutualInfoRV_prod_chain_rule`.
 
 ## Source correspondence
 
 In `isit2026_ver7.tex` (`arXiv:2601.11844v1`):
-- Section V, Lemma 2, `\eqref{eq:Vt_chain_ae}` and surrounding noise-cancellation step
-  (lines 865–912): `integrable_log_one_add_div_norm_sq`, `fadingNoiseConst`,
-  `integrable_and_integral_log_sum_norm_sq_div_le`, `mutualInfo_shear_noise_eq`,
+- Section V, Lemma 2, post-shear noise-cancellation step (`isit2026_ver7.tex:865–912`):
+  `integrable_log_one_add_div_norm_sq`, `fadingNoiseConst`,
+  `integrable_and_integral_log_sum_norm_sq_div_le`,
+  `integral_card_bad_fading_eq`, `mutualInfo_shear_noise_eq`,
   `channelMutualInfo_prod_noise_shear_le`.
-- Section V, Lemma 2, `\eqref{eq:p1_new_full}` (lines 832–848):
+- Section V, Lemma 2, entropy chain decomposition (`isit2026_ver7.tex:832–848`):
   `klDiv_properComplexGaussian_one_diag`, `mutualInfoRV_prod_chain_rule`.
 
 ## Formalization Notes
 
-None in this module.
+- `integrable_log_one_add_div_norm_sq` and `integrable_and_integral_log_sum_norm_sq_div_le`
+  take an explicit bounded Lebesgue density hypothesis `∃ c : ℝ≥0, μ ≤ (c : ℝ≥0∞) • volume`,
+  while `integral_card_bad_fading_eq` and `ConverseNoiseTrunc.lean` allow Section V to hold
+  assuming only `NullSingletonClass μ` (atomlessness) on `IsBoundedFadingLaw`.
 -/
 
 public section
@@ -154,7 +164,8 @@ lemma IsBoundedFadingLaw.ae_ne_zero {H_max : ℕ} {μ : Measure ℝ}
 /-- Logarithmic integrability $\mathbb{E}[\log(1 + C / |Z|^2)] < \infty$ under any bounded-density
 complex fading law `complexFadingMeasure μ` for every `C ≥ 0`. -/
 theorem integrable_log_one_add_div_norm_sq {H_max : ℕ} {μ : Measure ℝ}
-    (hμ : IsBoundedFadingLaw H_max μ) {C : ℝ} (hC : 0 ≤ C) :
+    (hμ : IsBoundedFadingLaw H_max μ) (hμ_dens : ∃ c : ℝ≥0, μ ≤ (c : ℝ≥0∞) • volume)
+    {C : ℝ} (hC : 0 ≤ C) :
     Integrable (fun z : ℂ ↦ Real.log (1 + C / ‖z‖ ^ 2)) (complexFadingMeasure μ) := by
   let _ : IsProbabilityMeasure μ := hμ.isProb
   let e := Complex.equivRealProdCLM.symm.toHomeomorph.toMeasurableEquiv
@@ -196,7 +207,7 @@ theorem integrable_log_one_add_div_norm_sq {H_max : ℕ} {μ : Measure ℝ}
     refine measure_mono_null hsub (measure_union_null ?_ ?_)
     · rw [Measure.prod_prod, hμ.support_subset, zero_mul]
     · rw [Measure.prod_prod, hμ.support_subset, mul_zero]
-  obtain ⟨c, hc⟩ := hμ.le_smul_volume
+  obtain ⟨c, hc⟩ := hμ_dens
   have hprod_le : μ.prod μ ≤ ((c : ℝ≥0∞) ^ 2) • (volume : Measure (ℝ × ℝ)) := by
     rw [Measure.volume_eq_prod]
     calc μ.prod μ
@@ -412,8 +423,8 @@ lemma ae_channelFading_good {H_max K n : ℕ} {μ : Measure ℝ} (hμ : IsBounde
   exact hmp.quasiMeasurePreserving.ae hae
 
 theorem integrable_and_integral_log_sum_norm_sq_div_le {H_max K n : ℕ} {μ : Measure ℝ}
-    (hμ : IsBoundedFadingLaw H_max μ) (j t : Fin K) (hjt : j ≠ t)
-    (F : Finset {p : Fin K // p ≠ t}) :
+    (hμ : IsBoundedFadingLaw H_max μ) (hμ_dens : ∃ c : ℝ≥0, μ ≤ (c : ℝ≥0∞) • volume)
+    (j t : Fin K) (hjt : j ≠ t) (F : Finset {p : Fin K // p ≠ t}) :
     Integrable (fun H : ChannelRealization K n ↦
       ∑ s : Fin n, Real.log (1 + ∑ p ∈ F, ‖H s ⟨(p.1, t), p.2⟩‖ ^ 2 /
         ‖H s ⟨(j, t), hjt⟩‖ ^ 2)) (channelFadingMeasure K n μ) ∧
@@ -423,7 +434,7 @@ theorem integrable_and_integral_log_sum_norm_sq_div_le {H_max K n : ℕ} {μ : M
   let _ : IsProbabilityMeasure μ := hμ.isProb
   let C : ℝ := 2 * (K : ℝ) * (H_max : ℝ) ^ 2
   have hC : 0 ≤ C := by positivity
-  have hint_z := integrable_log_one_add_div_norm_sq hμ hC
+  have hint_z := integrable_log_one_add_div_norm_sq hμ hμ_dens hC
   let g_s : Fin n → ChannelRealization K n → ℝ := fun s H ↦
     Real.log (1 + ∑ p ∈ F, ‖H s ⟨(p.1, t), p.2⟩‖ ^ 2 / ‖H s ⟨(j, t), hjt⟩‖ ^ 2)
   let dom_s : Fin n → ChannelRealization K n → ℝ := fun s H ↦
@@ -480,6 +491,45 @@ theorem integrable_and_integral_log_sum_norm_sq_div_le {H_max K n : ℕ} {μ : M
         rw [fadingNoiseConst_def, ← hmp.map_eq,
           integral_map hmp.measurable.aemeasurable hint_dom_z.aestronglyMeasurable]
     _ = (n : ℝ) * fadingNoiseConst H_max K μ := by simp
+
+lemma integral_card_bad_fading_eq {H_max K n : ℕ} {μ : Measure ℝ}
+    (hμ : IsBoundedFadingLaw H_max μ) (j t : Fin K) (hjt : j ≠ t) (δ : ℝ) :
+    ∫ H : ChannelRealization K n,
+        (∑ s : Fin n, if ‖H s ⟨(j, t), hjt⟩‖ ≤ δ then (1 : ℝ) else 0)
+        ∂channelFadingMeasure K n μ =
+      (n : ℝ) * (complexFadingMeasure μ).real {z : ℂ | ‖z‖ ≤ δ} := by
+  let _ : IsProbabilityMeasure μ := hμ.isProb
+  let _ : IsProbabilityMeasure (complexFadingMeasure μ) := isProbabilityMeasure_complexFadingMeasure
+  let _ : IsProbabilityMeasure (channelFadingMeasure K n μ) :=
+    isProbabilityMeasure_channelFadingMeasure K n
+  let S : Set ℂ := {z : ℂ | ‖z‖ ≤ δ}
+  have hS_meas : MeasurableSet S := measurableSet_le continuous_norm.measurable measurable_const
+  have hterm_int : ∀ s : Fin n,
+      Integrable (fun H : ChannelRealization K n ↦ if ‖H s ⟨(j, t), hjt⟩‖ ≤ δ then (1 : ℝ) else 0)
+        (channelFadingMeasure K n μ) := fun s ↦ by
+    have hm : Measurable fun H : ChannelRealization K n ↦
+        if ‖H s ⟨(j, t), hjt⟩‖ ≤ δ then (1 : ℝ) else (0 : ℝ) :=
+      Measurable.ite
+        (hS_meas.preimage ((measurable_pi_apply (⟨(j, t), hjt⟩ : OffDiagPair K)).comp
+          (measurable_pi_apply s)))
+        measurable_const measurable_const
+    exact Integrable.of_mem_Icc 0 1 hm.aemeasurable
+      (Filter.Eventually.of_forall fun H ↦ by split_ifs <;> norm_num)
+  rw [integral_finsetSum Finset.univ fun s _ ↦ hterm_int s]
+  calc ∑ s : Fin n, ∫ H : ChannelRealization K n,
+          (if ‖H s ⟨(j, t), hjt⟩‖ ≤ δ then (1 : ℝ) else 0) ∂channelFadingMeasure K n μ
+      = ∑ _s : Fin n, (complexFadingMeasure μ).real S := by
+        refine Finset.sum_congr rfl fun s _ ↦ ?_
+        have hmp := measurePreserving_channelFading_eval (K := K) (n := n) (μ := μ) s ⟨(j, t), hjt⟩
+        have h1 : (fun H : ChannelRealization K n ↦
+              if ‖H s ⟨(j, t), hjt⟩‖ ≤ δ then (1 : ℝ) else (0 : ℝ)) =
+            ((fun H : ChannelRealization K n ↦ H s ⟨(j, t), hjt⟩) ⁻¹' S).indicator
+              (1 : ChannelRealization K n → ℝ) := by
+          ext H; simp [Set.indicator, S]
+        rw [h1, integral_indicator_one (hS_meas.preimage hmp.measurable), Measure.real,
+          hmp.measure_preimage hS_meas.nullMeasurableSet]
+        rfl
+    _ = (n : ℝ) * (complexFadingMeasure μ).real S := by simp
 
 /-! ### 2. Complex AWGN Tensorization, Block Decoupling, and Capacity KL -/
 
@@ -753,7 +803,7 @@ theorem klDiv_properComplexGaussian_one_diag (n : ℕ) (m : Fin n → ℂ) {V : 
 
 /-! ### 3. Shear-Cancellation Mutual-Information Inequality and Product Chain Rule -/
 
-private lemma klDiv_map_measurableEquiv_self {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+lemma klDiv_map_measurableEquiv_self {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure ν] (e : X ≃ᵐ Y) :
     klDiv (μ.map e) (ν.map e) = klDiv μ ν := by
   refine le_antisymm (klDiv_map_le μ ν e.measurable) ?_
@@ -1125,7 +1175,7 @@ lemma mutualInfo_compProd_le_lintegral_klDiv {α β : Type*} [MeasurableSpace α
   rw [← mutualInfo_compProd_add_klDiv_comp]
   exact le_self_add
 
-private lemma kernel_deterministic_comp_id_prod_const_apply {α γ β : Type*}
+lemma kernel_deterministic_comp_id_prod_const_apply {α γ β : Type*}
     [MeasurableSpace α] [MeasurableSpace γ] [MeasurableSpace β]
     (P_Z : Measure γ) [IsProbabilityMeasure P_Z]
     {g : α → γ → β} (hg : Measurable (Function.uncurry g)) (x : α) :

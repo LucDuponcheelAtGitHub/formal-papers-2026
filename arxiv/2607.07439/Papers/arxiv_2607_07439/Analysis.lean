@@ -40,13 +40,15 @@ and Wang (`arXiv:2607.07439`).
 * `card_matching_add_card_augPathStarts_eq`: `|M| + |𝒜| = |OPT|` when `OPT` is maximum.
 * `cMin_le_of_isSymmDiffAugPath` and `card_augPathStarts_ge_le` / `card_augPathStarts_ge_le_real`:
   Lemma 1 (`lem:aug-path-length`, `main.tex:186-203`).
-* `approx_of_card_low_cMin_le`: Corollary 2 (`cor:approx`, `main.tex:217-225`).
+* `approx_of_card_low_cMin_le` (and `approx_of_card_low_cMin_unmatched_le`): Corollary 2
+  (`cor:approx`, `main.tex:217-225`), formulated directly over `augPathStarts G M_r OPT` (`S_r`)
+  and specialized to `matchedLeft OPT \ matchedLeft M_r`.
 * `alt_approx_theorem` (and `alt_approx_theorem_ceil`, `alt_approx_theorem_floor`): Theorem 3
   (`main.tex:228-252`), showing Algorithm 1 outputs a `(1 - ε)`-approximation in `49 / ε^2`
   rounds (in fact any `R ≥ 12 / ε^2` rounds suffices).
-* `counterexample_k21_large_matching_rounds`: explicit `K_{2,1}` witness showing that the
-  intermediate bound `X ≤ 36 / ε^2` and saturation count bound in the proof prose at
-  `main.tex:237` fail while Theorem 3 itself holds unconditionally.
+* `counterexample_k21_large_matching_rounds`: explicit `K_{2,1}` witness illustrating why the
+  unrestricted v1 intermediate bound on `|N_r|` and `A_OPT \ A(M_r)` (`main.tex:237` in the staged
+  v1 draft) fails without restricting to `S_r` and `\hat{N}_r` (Theorem 3 holds unconditionally).
 -/
 
 public section
@@ -895,14 +897,18 @@ theorem card_augPathStarts_ge_le_real
   push_cast at hnat
   linarith
 
-/-- **Corollary 2** (`cor:approx`, `main.tex:217-225`): if at round `r ≤ R` the number of unmatched
-`A_OPT`-vertices with `c_min(a) < 2 / ε` is at most `(ε / 2) * |OPT|`, then the current matching
-`(states r).matching` is a `(1 - ε)`-approximation to `OPT`. -/
+/-- **Corollary 2** (`cor:approx`, `main.tex:217-225`): if at round `r ≤ R` the number of
+augmenting-path starting vertices `a ∈ augPathStarts G (states r).matching OPT` (`S_r`) with
+`c_min(a) < 2 / ε` is at most `(ε / 2) * |OPT|`, then the current matching `(states r).matching`
+is a `(1 - ε)`-approximation to `OPT`.
+
+Since `augPathStarts G M OPT ⊆ matchedLeft OPT \ matchedLeft M`, this strictly strengthens the
+unmatched-`A_OPT` formulation (`approx_of_card_low_cMin_unmatched_le`). -/
 theorem approx_of_card_low_cMin_le
     (hrun : ALTRun G states matchings R) {r : ℕ} (hr : r ≤ R)
     {OPT : Finset (A × B)} (hOPT : IsMaxMatching G OPT)
     {ε : ℝ} (hε : 0 < ε)
-    (hlow : (((matchedLeft OPT \ matchedLeft (states r).matching).filter
+    (hlow : (((augPathStarts G (states r).matching OPT).filter
       fun a ↦ cMinReal G (states r).cost a < ((2 / ε : ℝ) : WithTop ℝ)).card : ℝ) ≤
       (ε / 2) * (OPT.card : ℝ)) :
     (1 - ε) * (OPT.card : ℝ) ≤ ((states r).matching.card : ℝ) := by
@@ -934,14 +940,7 @@ theorem approx_of_card_low_cMin_le
     calc (Aplus.card : ℝ)
         ≤ (1 / ((k : ℝ) + 1)) * (OPT.card : ℝ) := h1
       _ ≤ (ε / 2) * (OPT.card : ℝ) := mul_le_mul_of_nonneg_right hinv hopt_nonneg
-  have hAminus_sub : Aminus ⊆ (matchedLeft OPT \ matchedLeft M).filter
-      fun a ↦ cMinReal G c a < ((2 / ε : ℝ) : WithTop ℝ) := by
-    intro a ha
-    obtain ⟨ha', hlt⟩ := Finset.mem_filter.mp ha
-    have hmem := mem_augPathStarts_iff.mp ha'
-    exact Finset.mem_filter.mpr ⟨Finset.mem_sdiff.mpr ⟨hmem.1, hmem.2.1⟩, hlt⟩
-  have hAminus_le : (Aminus.card : ℝ) ≤ (ε / 2) * (OPT.card : ℝ) :=
-    le_trans (Nat.cast_le.mpr (Finset.card_le_card hAminus_sub)) hlow
+  have hAminus_le : (Aminus.card : ℝ) ≤ (ε / 2) * (OPT.card : ℝ) := hlow
   have hA'_le : (A'.card : ℝ) ≤ ε * (OPT.card : ℝ) := by
     have hcast : (A'.card : ℝ) ≤ (Aplus.card : ℝ) + (Aminus.card : ℝ) := by
       exact_mod_cast hcard_union
@@ -949,6 +948,24 @@ theorem approx_of_card_low_cMin_le
   have heq : (M.card : ℝ) + (A'.card : ℝ) = (OPT.card : ℝ) := by
     exact_mod_cast card_matching_add_card_augPathStarts_eq (hrun.isMatching r hr) hOPT
   linarith
+
+/-- Unmatched-`A_OPT` specialization of Corollary 2 (`main.tex:218`): since
+`augPathStarts G M OPT ⊆ matchedLeft OPT \ matchedLeft M`, bounding low-cost vertices in
+`matchedLeft OPT \ matchedLeft (states r).matching` by `(ε / 2) * |OPT|` implies the same
+`(1 - ε)`-approximation guarantee. -/
+theorem approx_of_card_low_cMin_unmatched_le
+    (hrun : ALTRun G states matchings R) {r : ℕ} (hr : r ≤ R)
+    {OPT : Finset (A × B)} (hOPT : IsMaxMatching G OPT)
+    {ε : ℝ} (hε : 0 < ε)
+    (hlow : (((matchedLeft OPT \ matchedLeft (states r).matching).filter
+      fun a ↦ cMinReal G (states r).cost a < ((2 / ε : ℝ) : WithTop ℝ)).card : ℝ) ≤
+      (ε / 2) * (OPT.card : ℝ)) :
+    (1 - ε) * (OPT.card : ℝ) ≤ ((states r).matching.card : ℝ) := by
+  refine approx_of_card_low_cMin_le hrun hr hOPT hε (le_trans (Nat.cast_le.mpr ?_) hlow)
+  refine Finset.card_le_card fun a ha ↦ ?_
+  obtain ⟨ha', hlt⟩ := Finset.mem_filter.mp ha
+  have hmem := mem_augPathStarts_iff.mp ha'
+  exact Finset.mem_filter.mpr ⟨Finset.mem_sdiff.mpr ⟨hmem.1, hmem.2.1⟩, hlt⟩
 
 end LemmaAndCorollary
 
@@ -1006,7 +1023,7 @@ theorem alt_approx_of_rounds_ge
         ext a
         simp only [U, Finset.mem_filter, cMinReal_lt_iff_cMin_lt_ceil, K]
       simpa only [heq_set] using hle
-    have happrox := approx_of_card_low_cMin_le hrun (Nat.le_of_lt hr) hOPT hε hlow
+    have happrox := approx_of_card_low_cMin_unmatched_le hrun (Nat.le_of_lt hr) hOPT hε hlow
     have hmono : ((states r).matching.card : ℝ) ≤ ((states R).matching.card : ℝ) :=
       Nat.cast_le.mpr (hrun.card_matching_mono (Nat.le_of_lt hr) (le_refl R))
     linarith
@@ -1279,16 +1296,18 @@ end MainTheorem
 
 section Witnesses
 
-/-- Counterexample witness for the intermediate proof claims at `main.tex:237` (`arXiv:2607.07439`):
-on the complete bipartite graph `K_{2,1}` with `ε = 1 / 2`, `|OPT| = 1`, and `R = 196 = 49 / ε^2`,
-there is a valid execution of Algorithm 1 in which:
+/-- Counterexample witness for the unrestricted v1 intermediate progress claims (`main.tex:237` in
+the staged v1 draft of `arXiv:2607.07439`): on the complete bipartite graph `K_{2,1}` with
+`ε = 1 / 2`, `|OPT| = 1`, and `R = 196 = 49 / ε^2`, there is a valid execution of Algorithm 1 in
+which:
 1. every single round `r < 196` computes a matching `N_r` of size `1 ≥ (ε / 3) * |OPT|`, so the
    count `X = 196` of such rounds exceeds `36 / ε^2 = 144`;
 2. at round `r = 13`, the set `S = {0}` of unmatched saturated `A_OPT`-vertices has size `1 >
    (ε / 6) * |OPT| = 1 / 12`.
 
-Theorem 3 itself remains unconditionally true (proved in `alt_approx_theorem` without passing
-through `X ≤ 36 / ε^2`). -/
+This illustrates why the revised analysis restricts to augmenting-path starts `S_r = augPathStarts`
+and `\hat{N}_r` rather than all of `N_r` and `A_OPT \ A(M_r)`; Theorem 3 itself remains
+unconditionally true (proved in `alt_approx_theorem` via `alt_approx_of_rounds_ge`). -/
 theorem counterexample_k21_large_matching_rounds :
     let G : Fin 2 × Fin 1 → Bool := fun _ ↦ true
     let OPT : Finset (Fin 2 × Fin 1) := {(0, 0)}
@@ -1466,6 +1485,8 @@ theorem analysis_nonvacuity_witness :
       (by norm_num [ε, R])).2⟩
 
 end Witnesses
+
+attribute [nolint defsWithUnderscore] IsSymmDiffAugPath augPathStarts
 
 end Papers.arxiv_2607_07439
 

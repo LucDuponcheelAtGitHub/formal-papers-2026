@@ -56,21 +56,340 @@ and decidability of $\mathcal{L}_D$ from Section 4.4 of Li and Yan's *Logics of 
 ## Source correspondence
 
 - `main.tex`:
-  - Section 4.4 (Lemma 4.3 , Theorem 4.4
-    , Corollary 4.5 )
+  - Section 4.4 (Lemma 4.3, Theorem 4.4, Corollary 4.5)
 
 ## Formalization Notes
 
-None.
+Effective dynamic reduction (`updatedSimilarityWith`, `elimUpdateStepWith`, `elimUpdatesWith`,
+`elimThresholdsWith`, `dynRedWith`, `dynRedDerivWith`) and dynamic decidability procedures
+(`decideDynamicSatisfiableWith`, `decideDynamicValidWith`, `decideDynamicSatisfiable`,
+`decideDynamicValid`, and `DecidablePred` instances) take `[Inhabited P]`, `[FinEnum P]`,
+`[FinEnum Ω]`, `[EffectiveFeed]` / `[EffectiveFeeds]`, and `[DecidableGridComparison]` so that
+every translation, derivation construction, and truth-table decision procedure is computable.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_21565
 
 open scoped ThresholdGrid
 
 universe uP uO uA
+
+/-! ### Derived Bridge Forms for $(\mathrm{Net}_r)$ and $(\mathrm{RA}\text{-}\mathbb{T}_r)$ -/
+
+section NoncomputableAxiomAdapters
+
+variable {P : Type uP} {Ω : Type uO} {m : ℕ}
+
+/-- Propositional equivalence derivation between `exactProfileListWith` and `exactProfile`. -/
+private noncomputable def hdTreeExactProfileEquiv [Nonempty P] [Fintype P] [DecidableEq P]
+    [Fintype Ω] [NeZero m] (δ : Set P → Set P → ℝ) (Feeds : Set (FeedModel P Ω m))
+    (S : Finset P) :
+    HDDerivTree δ Feeds
+      (((StaticFormula.exactProfileListWith (Classical.arbitrary P)
+          (Finset.univ : Finset P).toList S).toDynamic Feeds).iff
+        ((StaticFormula.exactProfile S).toDynamic Feeds)) :=
+  .taut fun w ↦ by
+    classical
+    have h1 : ∀ l : List (StaticFormula P Ω m),
+        ((StaticFormula.conjListWith (Classical.arbitrary P) l).toDynamic Feeds).propEval w =
+          true ↔ ∀ φ ∈ l, (φ.toDynamic Feeds).propEval w = true := by
+      intro l
+      rw [StaticFormula.toDynamic_conjListWith, DynamicFormula.propEval_conjListWith]
+      simp only [List.mem_map]
+      exact ⟨fun h φ hφ ↦ h _ ⟨φ, hφ, rfl⟩, by rintro h _ ⟨φ, hφ, rfl⟩; exact h φ hφ⟩
+    have h2 : ∀ l : List (StaticFormula P Ω m),
+        ((StaticFormula.conjList l).toDynamic Feeds).propEval w = true ↔
+          ∀ φ ∈ l, (φ.toDynamic Feeds).propEval w = true := by
+      intro l
+      rw [StaticFormula.toDynamic_conjList, DynamicFormula.propEval_conjList]
+      simp only [List.mem_map]
+      exact ⟨fun h φ hφ ↦ h _ ⟨φ, hφ, rfl⟩, by rintro h _ ⟨φ, hφ, rfl⟩; exact h φ hφ⟩
+    rw [DynamicFormula.propEval_iff, beq_iff_eq, Bool.eq_iff_iff,
+      StaticFormula.exactProfile_def, StaticFormula.exactProfileListWith_def,
+      StaticFormula.toDynamic_and, StaticFormula.toDynamic_and,
+      DynamicFormula.propEval_and, DynamicFormula.propEval_and,
+      Bool.and_eq_true, Bool.and_eq_true,
+      StaticFormula.bigAnd_def, StaticFormula.bigAnd_def, h1, h1, h2, h2]
+    simp only [List.mem_map, List.mem_filter, Finset.mem_toList, Finset.mem_univ,
+      true_and, decide_eq_true_eq, Finset.mem_sdiff]
+
+/-- Network base scheme $(\mathrm{Net}_r)$ in `bigOr` / `exactProfile` form. -/
+noncomputable def HDDerivTree.axNet [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
+    {δ : Set P → Set P → ℝ} {Feeds : Set (FeedModel P Ω m)}
+    (r : ThresholdGrid m) (φ : DynamicFormula P Ω m Feeds) :
+    HDDerivTree δ Feeds ((DynamicFormula.dia r φ).iff
+      (DynamicFormula.bigOr (similarityPairs δ r) fun st ↦
+        .and ((StaticFormula.exactProfile st.1).toDynamic Feeds)
+          (DynamicFormula.bigOr Finset.univ fun j ↦
+            .at j (.and ((StaticFormula.exactProfile st.2).toDynamic Feeds) φ)))) := by
+  classical
+  let decP : DecidableEq P := Classical.decEq P
+  let p₀ : P := Classical.arbitrary P
+  let LP : List P := (Finset.univ : Finset P).toList
+  let LΩ : List Ω := (Finset.univ : Finset Ω).toList
+  let cmp : Finset P → Finset P → ThresholdGrid m → Bool :=
+    fun S T r' ↦ @decide (gridCeil m (δ (S : Set P) (T : Set P)) ≤ r') (Classical.propDecidable _)
+  have hLP : ∀ p : P, p ∈ LP := fun p ↦ Finset.mem_toList.mpr (Finset.mem_univ p)
+  have hLΩ : ∀ j : Ω, j ∈ LΩ := fun j ↦ Finset.mem_toList.mpr (Finset.mem_univ j)
+  have hcmp : ∀ (S T : Finset P) (r' : ThresholdGrid m),
+      cmp S T r' = true ↔ gridCeil m (δ (S : Set P) (T : Set P)) ≤ r' :=
+    fun S T r' ↦ @decide_eq_true_iff _ (Classical.propDecidable _)
+  have hAx := HDDerivTree.axNetWith (δ := δ) (Feeds := Feeds)
+    p₀ LP hLP LΩ hLΩ cmp hcmp r φ
+  let fWith : Finset P × Finset P → DynamicFormula P Ω m Feeds := fun st ↦
+    .and ((StaticFormula.exactProfileListWith p₀ LP st.1).toDynamic Feeds)
+      (DynamicFormula.disjListWith p₀ (LΩ.map fun j ↦
+        .at j (.and ((StaticFormula.exactProfileListWith p₀ LP st.2).toDynamic Feeds) φ)))
+  let fBig : Finset P × Finset P → DynamicFormula P Ω m Feeds := fun st ↦
+    .and ((StaticFormula.exactProfile st.1).toDynamic Feeds)
+      (DynamicFormula.bigOr Finset.univ fun j ↦
+        .at j (.and ((StaticFormula.exactProfile st.2).toDynamic Feeds) φ))
+  have hCong : HDDerivTree δ Feeds
+      ((DynamicFormula.disjListWith p₀ ((similarityPairsListWith LP cmp r).map fWith)).iff
+        (DynamicFormula.disjListWith p₀ ((similarityPairsListWith LP cmp r).map fBig))) := by
+    refine hdTreeDisjListWithCongr p₀ (by simp) fun k hk₁ hk₂ ↦ ?_
+    have hk : k < (similarityPairsListWith LP cmp r).length := by simpa using hk₁
+    let st := (similarityPairsListWith LP cmp r)[k]'hk
+    have hmem1 : ((similarityPairsListWith LP cmp r).map fWith)[k]'hk₁ = fWith st := by simp [st]
+    have hmem2 : ((similarityPairsListWith LP cmp r).map fBig)[k]'hk₂ = fBig st := by simp [st]
+    rw [hmem1, hmem2]
+    have hInner1 : HDDerivTree δ Feeds
+        ((DynamicFormula.disjListWith p₀ (LΩ.map fun j ↦
+            .at j (.and ((StaticFormula.exactProfileListWith p₀ LP st.2).toDynamic Feeds) φ))).iff
+          (DynamicFormula.disjListWith p₀ (LΩ.map fun j ↦
+            .at j (.and ((StaticFormula.exactProfile st.2).toDynamic Feeds) φ)))) := by
+      refine hdTreeDisjListWithCongr p₀ (by simp) fun m₁ hm₁ hm₂ ↦ ?_
+      have hm : m₁ < LΩ.length := by simpa using hm₁
+      let j := LΩ[m₁]'hm
+      have hL1 : (LΩ.map fun j ↦
+          DynamicFormula.at j (.and ((StaticFormula.exactProfileListWith p₀ LP st.2).toDynamic
+            Feeds) φ))[m₁]'hm₁ =
+          DynamicFormula.at j (.and ((StaticFormula.exactProfileListWith p₀ LP st.2).toDynamic
+            Feeds) φ) := by simp [j]
+      have hL2 : (LΩ.map fun j ↦
+          DynamicFormula.at j (.and ((StaticFormula.exactProfile st.2).toDynamic Feeds)
+            φ))[m₁]'hm₂ =
+          DynamicFormula.at j (.and ((StaticFormula.exactProfile st.2).toDynamic Feeds)
+            φ) := by simp [j]
+      rw [hL1, hL2]
+      exact .repl (.at j (.andLeft .hole φ)) (hdTreeExactProfileEquiv δ Feeds st.2)
+    have hInner2 : HDDerivTree δ Feeds
+        ((DynamicFormula.disjListWith p₀ (LΩ.map fun j ↦
+            .at j (.and ((StaticFormula.exactProfile st.2).toDynamic Feeds) φ))).iff
+          (DynamicFormula.bigOr Finset.univ fun j ↦
+            .at j (.and ((StaticFormula.exactProfile st.2).toDynamic Feeds) φ))) :=
+      .taut fun w ↦ by
+        dsimp only [LΩ]
+        rw [DynamicFormula.propEval_iff, beq_iff_eq, Bool.eq_iff_iff,
+          DynamicFormula.bigOr_def, DynamicFormula.propEval_disjListWith,
+          DynamicFormula.propEval_disjList]
+    exact hdTreeAndCongr (hdTreeExactProfileEquiv δ Feeds st.1)
+      (hdTreeIffTrans hInner1 hInner2)
+  have hExt : HDDerivTree δ Feeds
+      ((DynamicFormula.disjListWith p₀ ((similarityPairsListWith LP cmp r).map fBig)).iff
+        (DynamicFormula.bigOr (similarityPairs δ r) fBig)) :=
+    .taut fun w ↦ by
+      rw [DynamicFormula.propEval_iff, beq_iff_eq, Bool.eq_iff_iff,
+        DynamicFormula.bigOr_def, DynamicFormula.propEval_disjListWith,
+        DynamicFormula.propEval_disjList]
+      simp only [List.mem_map, Finset.mem_toList, mem_similarityPairs_iff]
+      refine ⟨fun ⟨ψ, ⟨st, hst, hψ⟩, hw⟩ ↦ ?_, fun ⟨ψ, ⟨st, hst, hψ⟩, hw⟩ ↦ ?_⟩
+      · exact ⟨ψ, ⟨st, (mem_similarityPairsListWith hLP hcmp r st).mp hst, hψ⟩, hw⟩
+      · exact ⟨ψ, ⟨st, (mem_similarityPairsListWith hLP hcmp r st).mpr hst, hψ⟩, hw⟩
+  exact hdTreeIffTrans hAx (hdTreeIffTrans hCong hExt)
+
+/-- Propositional equivalence derivation between `profileFormulaListWith` and `profileFormula`. -/
+noncomputable def hdTreeProfileFormulaEquiv [Nonempty P] [Fintype P] [DecidableEq P] [Fintype Ω]
+    [NeZero m] (δ : Set P → Set P → ℝ) (Feeds : Set (FeedModel P Ω m))
+    (F : FeedModel P Ω m) (LE : List F.1.Event) (hLE : ∀ e : F.1.Event, e ∈ LE)
+    (S : Finset P) (i : Ω) :
+    HDDerivTree δ Feeds
+      (((StaticFormula.profileFormulaListWith (Classical.arbitrary P)
+          (Finset.univ : Finset P).toList F LE S i).toDynamic Feeds).iff
+        ((StaticFormula.profileFormula F S i).toDynamic Feeds)) := by
+  classical
+  rw [StaticFormula.profileFormulaListWith_def, StaticFormula.profileFormula_def,
+    StaticFormula.toDynamic_at, StaticFormula.toDynamic_at]
+  refine .repl (.at i .hole) (.taut fun w ↦ ?_)
+  have h1 : ∀ l : List (StaticFormula P Ω m),
+      ((StaticFormula.conjListWith (Classical.arbitrary P) l).toDynamic Feeds).propEval w =
+        true ↔ ∀ φ ∈ l, (φ.toDynamic Feeds).propEval w = true := by
+    intro l
+    rw [StaticFormula.toDynamic_conjListWith, DynamicFormula.propEval_conjListWith]
+    simp only [List.mem_map]
+    exact ⟨fun h φ hφ ↦ h _ ⟨φ, hφ, rfl⟩, by rintro h _ ⟨φ, hφ, rfl⟩; exact h φ hφ⟩
+  have h2 : ∀ l : List (StaticFormula P Ω m),
+      ((StaticFormula.conjList l).toDynamic Feeds).propEval w = true ↔
+        ∀ φ ∈ l, (φ.toDynamic Feeds).propEval w = true := by
+    intro l
+    rw [StaticFormula.toDynamic_conjList, DynamicFormula.propEval_conjList]
+    simp only [List.mem_map]
+    exact ⟨fun h φ hφ ↦ h _ ⟨φ, hφ, rfl⟩, by rintro h _ ⟨φ, hφ, rfl⟩; exact h φ hφ⟩
+  rw [DynamicFormula.propEval_iff, beq_iff_eq, Bool.eq_iff_iff,
+    StaticFormula.bigAnd_def, h1, h2]
+  simp only [List.mem_map, Finset.mem_toList, Finset.mem_univ]
+  constructor
+  · rintro h ψ ⟨e, _, rfl⟩
+    have h₀ := h _ ⟨e, hLE e, rfl⟩
+    simp only [StaticFormula.toDynamic_imp, StaticFormula.toDynamic_and,
+      DynamicFormula.propEval_imp, DynamicFormula.propEval_and,
+      Bool.or_eq_true, Bool.not_eq_true', Bool.eq_false_iff, ne_eq, Bool.and_eq_true,
+      StaticFormula.bigAnd_def, h1, h2, List.mem_map, List.mem_filter, Finset.mem_toList,
+      Finset.mem_univ, true_and, decide_eq_true_eq, Finset.mem_sdiff] at h₀ ⊢
+    exact h₀
+  · rintro h ψ ⟨e, _, rfl⟩
+    have h₀ := h _ ⟨e, trivial, rfl⟩
+    simp only [StaticFormula.toDynamic_imp, StaticFormula.toDynamic_and,
+      DynamicFormula.propEval_imp, DynamicFormula.propEval_and,
+      Bool.or_eq_true, Bool.not_eq_true', Bool.eq_false_iff, ne_eq, Bool.and_eq_true,
+      StaticFormula.bigAnd_def, h1, h2, List.mem_map, List.mem_filter, Finset.mem_toList,
+      Finset.mem_univ, true_and, decide_eq_true_eq, Finset.mem_sdiff] at h₀ ⊢
+    exact h₀
+
+/-- Propositional equivalence derivation between `updatedSimilarityListWith` and
+`updatedSimilarity`. -/
+private noncomputable def hdTreeUpdatedSimEquiv [Nonempty P] [Fintype P] [DecidableEq P]
+    [Fintype Ω] [NeZero m] (δ : Set P → Set P → ℝ) (Feeds : Set (FeedModel P Ω m))
+    (F : FeedModel P Ω m) (LE : List F.1.Event) (hLE : ∀ e : F.1.Event, e ∈ LE)
+    (cmp : Finset P → Finset P → ThresholdGrid m → Bool)
+    (hcmp : ∀ (S T : Finset P) (r : ThresholdGrid m),
+      cmp S T r = true ↔ gridCeil m (δ (S : Set P) (T : Set P)) ≤ r)
+    (r : ThresholdGrid m) (i j : Ω) :
+    HDDerivTree δ Feeds
+      (((StaticFormula.updatedSimilarityListWith (Classical.arbitrary P)
+          (Finset.univ : Finset P).toList cmp F LE r i j).toDynamic Feeds).iff
+        ((StaticFormula.updatedSimilarity δ F r i j).toDynamic Feeds)) := by
+  classical
+  let p₀ : P := Classical.arbitrary P
+  let LP : List P := (Finset.univ : Finset P).toList
+  have hLP : ∀ p : P, p ∈ LP := fun p ↦ Finset.mem_toList.mpr (Finset.mem_univ p)
+  let gWith : Finset P × Finset P → DynamicFormula P Ω m Feeds := fun st ↦
+    .and ((StaticFormula.profileFormulaListWith p₀ LP F LE st.1 i).toDynamic Feeds)
+      ((StaticFormula.profileFormulaListWith p₀ LP F LE st.2 j).toDynamic Feeds)
+  let gBig : Finset P × Finset P → DynamicFormula P Ω m Feeds := fun st ↦
+    .and ((StaticFormula.profileFormula F st.1 i).toDynamic Feeds)
+      ((StaticFormula.profileFormula F st.2 j).toDynamic Feeds)
+  have hCong : HDDerivTree δ Feeds
+      ((DynamicFormula.disjListWith p₀ ((similarityPairsListWith LP cmp r).map gWith)).iff
+        (DynamicFormula.disjListWith p₀ ((similarityPairsListWith LP cmp r).map gBig))) := by
+    refine hdTreeDisjListWithCongr p₀ (by simp) fun k hk₁ hk₂ ↦ ?_
+    have hk : k < (similarityPairsListWith LP cmp r).length := by simpa using hk₁
+    let st := (similarityPairsListWith LP cmp r)[k]'hk
+    have hmem1 : ((similarityPairsListWith LP cmp r).map gWith)[k]'hk₁ = gWith st := by simp [st]
+    have hmem2 : ((similarityPairsListWith LP cmp r).map gBig)[k]'hk₂ = gBig st := by simp [st]
+    rw [hmem1, hmem2]
+    exact hdTreeAndCongr
+      (hdTreeProfileFormulaEquiv δ Feeds F LE hLE st.1 i)
+      (hdTreeProfileFormulaEquiv δ Feeds F LE hLE st.2 j)
+  have hExt : HDDerivTree δ Feeds
+      ((DynamicFormula.disjListWith p₀ ((similarityPairsListWith LP cmp r).map gBig)).iff
+        ((StaticFormula.updatedSimilarity δ F r i j).toDynamic Feeds)) :=
+    .taut fun w ↦ by
+      rw [DynamicFormula.propEval_iff, beq_iff_eq, Bool.eq_iff_iff]
+      simp only [StaticFormula.updatedSimilarity_def, StaticFormula.toDynamic_bigOr,
+        DynamicFormula.bigOr_def, DynamicFormula.propEval_disjListWith,
+        DynamicFormula.propEval_disjList, List.mem_map, Finset.mem_toList,
+        Finset.mem_filter, Finset.mem_product, Finset.mem_powerset, Finset.subset_univ, true_and]
+      refine ⟨fun ⟨ψ, ⟨st, hst, hψ⟩, hw⟩ ↦ ?_, fun ⟨ψ, ⟨st, hst, hψ⟩, hw⟩ ↦ ?_⟩
+      · exact ⟨ψ, ⟨st, (mem_similarityPairsListWith hLP hcmp r st).mp hst, hψ⟩, hw⟩
+      · exact ⟨ψ, ⟨st, (mem_similarityPairsListWith hLP hcmp r st).mpr hst, hψ⟩, hw⟩
+  rw [StaticFormula.updatedSimilarityListWith_def, StaticFormula.toDynamic_disjListWith,
+    List.map_map]
+  exact hdTreeIffTrans hCong hExt
+
+/-- Similarity-modal reduction scheme $(\mathrm{RA}\text{-}\mathbb{T}_r)$ in `bigOr` /
+`updatedSimilarity` form. -/
+noncomputable def HDDerivTree.axRAT [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
+    {δ : Set P → Set P → ℝ} {Feeds : Set (FeedModel P Ω m)}
+    (F : Feeds) (r : ThresholdGrid m) (φ : DynamicFormula P Ω m Feeds) :
+    HDDerivTree δ Feeds ((DynamicFormula.upd F (.dia r φ)).iff
+      (DynamicFormula.bigOr Finset.univ fun i ↦
+        DynamicFormula.bigOr Finset.univ fun j ↦
+          .and (.nom i)
+            (.and ((StaticFormula.updatedSimilarity δ F.1 r i j).toDynamic Feeds)
+              (.at j (.upd F φ))))) := by
+  classical
+  let decP : DecidableEq P := Classical.decEq P
+  let p₀ : P := Classical.arbitrary P
+  let LP : List P := (Finset.univ : Finset P).toList
+  let LΩ : List Ω := (Finset.univ : Finset Ω).toList
+  let LE : List F.1.1.Event := (Finset.univ : Finset F.1.1.Event).toList
+  let cmp : Finset P → Finset P → ThresholdGrid m → Bool :=
+    fun S T r' ↦ @decide (gridCeil m (δ (S : Set P) (T : Set P)) ≤ r') (Classical.propDecidable _)
+  have hLP : ∀ p : P, p ∈ LP := fun p ↦ Finset.mem_toList.mpr (Finset.mem_univ p)
+  have hLΩ : ∀ i : Ω, i ∈ LΩ := fun i ↦ Finset.mem_toList.mpr (Finset.mem_univ i)
+  have hLE : ∀ e : F.1.1.Event, e ∈ LE := fun e ↦ Finset.mem_toList.mpr (Finset.mem_univ e)
+  have hcmp : ∀ (S T : Finset P) (r' : ThresholdGrid m),
+      cmp S T r' = true ↔ gridCeil m (δ (S : Set P) (T : Set P)) ≤ r' :=
+    fun S T r' ↦ @decide_eq_true_iff _ (Classical.propDecidable _)
+  have hAx := HDDerivTree.axRATWith (δ := δ) (Feeds := Feeds)
+    p₀ LP hLP LΩ hLΩ F LE hLE cmp hcmp r φ
+  let rowWith : Ω → DynamicFormula P Ω m Feeds := fun i ↦
+    DynamicFormula.disjListWith p₀ (LΩ.map fun j ↦
+      .and (.nom i) (.and
+        ((StaticFormula.updatedSimilarityListWith p₀ LP cmp F.1 LE r i j).toDynamic Feeds)
+        (.at j (.upd F φ))))
+  let rowBig : Ω → DynamicFormula P Ω m Feeds := fun i ↦
+    DynamicFormula.bigOr Finset.univ fun j ↦
+      .and (.nom i) (.and ((StaticFormula.updatedSimilarity δ F.1 r i j).toDynamic Feeds)
+        (.at j (.upd F φ)))
+  have hOuter : HDDerivTree δ Feeds
+      ((DynamicFormula.disjListWith p₀ (LΩ.map rowWith)).iff
+        (DynamicFormula.disjListWith p₀ (LΩ.map rowBig))) := by
+    refine hdTreeDisjListWithCongr p₀ (by simp) fun k hk₁ hk₂ ↦ ?_
+    have hk : k < LΩ.length := by simpa using hk₁
+    let i := LΩ[k]'hk
+    have hL1 : (LΩ.map rowWith)[k]'hk₁ = rowWith i := by simp [i]
+    have hL2 : (LΩ.map rowBig)[k]'hk₂ = rowBig i := by simp [i]
+    rw [hL1, hL2]
+    have hIn1 : HDDerivTree δ Feeds
+        ((rowWith i).iff (DynamicFormula.disjListWith p₀ (LΩ.map fun j ↦
+          .and (.nom i) (.and ((StaticFormula.updatedSimilarity δ F.1 r i j).toDynamic Feeds)
+            (.at j (.upd F φ)))))) := by
+      refine hdTreeDisjListWithCongr p₀ (by simp) fun m₁ hm₁ hm₂ ↦ ?_
+      have hm : m₁ < LΩ.length := by simpa using hm₁
+      let j := LΩ[m₁]'hm
+      have hJ1 : (LΩ.map fun j ↦
+          DynamicFormula.and (.nom i)
+            (.and ((StaticFormula.updatedSimilarityListWith p₀ LP cmp F.1 LE r i j).toDynamic
+              Feeds) (.at j (.upd F φ))))[m₁]'hm₁ =
+          DynamicFormula.and (.nom i)
+            (.and ((StaticFormula.updatedSimilarityListWith p₀ LP cmp F.1 LE r i j).toDynamic
+              Feeds) (.at j (.upd F φ))) := by simp [j]
+      have hJ2 : (LΩ.map fun j ↦
+          DynamicFormula.and (.nom i)
+            (.and ((StaticFormula.updatedSimilarity δ F.1 r i j).toDynamic Feeds)
+              (.at j (.upd F φ))))[m₁]'hm₂ =
+          DynamicFormula.and (.nom i)
+            (.and ((StaticFormula.updatedSimilarity δ F.1 r i j).toDynamic Feeds)
+              (.at j (.upd F φ))) := by simp [j]
+      rw [hJ1, hJ2]
+      exact hdTreeAndCongr (hdTreeIffRefl δ _)
+        (hdTreeAndCongr (hdTreeUpdatedSimEquiv δ Feeds F.1 LE hLE cmp hcmp r i j)
+          (hdTreeIffRefl δ _))
+    have hIn2 : HDDerivTree δ Feeds
+        ((DynamicFormula.disjListWith p₀ (LΩ.map fun j ↦
+          .and (.nom i) (.and ((StaticFormula.updatedSimilarity δ F.1 r i j).toDynamic Feeds)
+            (.at j (.upd F φ))))).iff (rowBig i)) :=
+      .taut fun w ↦ by
+        dsimp only [rowBig, LΩ]
+        rw [DynamicFormula.propEval_iff, beq_iff_eq, Bool.eq_iff_iff,
+          DynamicFormula.bigOr_def, DynamicFormula.propEval_disjListWith,
+          DynamicFormula.propEval_disjList]
+    exact hdTreeIffTrans hIn1 hIn2
+  have hExt : HDDerivTree δ Feeds
+      ((DynamicFormula.disjListWith p₀ (LΩ.map rowBig)).iff
+        (DynamicFormula.bigOr Finset.univ rowBig)) :=
+    .taut fun w ↦ by
+      dsimp only [rowBig, LΩ]
+      rw [DynamicFormula.propEval_iff, beq_iff_eq, Bool.eq_iff_iff,
+        DynamicFormula.bigOr_def, DynamicFormula.propEval_disjListWith,
+        DynamicFormula.propEval_disjList]
+  exact hdTreeIffTrans hAx (hdTreeIffTrans hOuter hExt)
+
+end NoncomputableAxiomAdapters
 
 /-! ### Dynamic Reduction $\mathrm{red} : \mathcal{L}_D \to \mathcal{L}_@$ (Lemma 4.3) -/
 
@@ -80,7 +399,7 @@ variable {P : Type uP} {Ω : Type uO} {m : ℕ}
 
 /-- Single-update elimination $R_{\mathcal{F}} : \mathcal{L}_0 \to \mathcal{L}_0$ replacing
 $[\mathcal{F}]\chi$ with an equivalent static formula via the reduction schemes. -/
-noncomputable def elimUpdateStep [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
+@[expose] noncomputable def elimUpdateStep [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
     (δ : Set P → Set P → ℝ) (F : FeedModel P Ω m) :
     StaticFormula P Ω m → StaticFormula P Ω m
   | .atom p =>
@@ -118,7 +437,7 @@ lemma elimUpdateStep_def [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
 
 /-- Recursive update elimination $U : \mathcal{L}_D \to \mathcal{L}_0$ mapping dynamic formulas
 to static formulas by iterating `elimUpdateStep`. -/
-noncomputable def elimUpdates [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
+@[expose] noncomputable def elimUpdates [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
     {Feeds : Set (FeedModel P Ω m)} (δ : Set P → Set P → ℝ) :
     DynamicFormula P Ω m Feeds → StaticFormula P Ω m
   | .atom p => .atom p
@@ -145,7 +464,7 @@ lemma elimUpdates_def [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
 
 /-- Threshold elimination $T : \mathcal{L}_0 \to \mathcal{L}_@$ replacing $\langle r \rangle \psi$
 via the right-hand side of $(\mathrm{Net}_r)$. -/
-noncomputable def elimThresholds [Nonempty P] [Fintype P] [Fintype Ω]
+@[expose] noncomputable def elimThresholds [Nonempty P] [Fintype P] [Fintype Ω]
     (δ : Set P → Set P → ℝ) : StaticFormula P Ω m → StaticFormula P Ω m
   | .atom p => .atom p
   | .nom i => .nom i
@@ -175,7 +494,7 @@ lemma elimThresholds_def [Nonempty P] [Fintype P] [Fintype Ω]
   cases χ <;> rfl
 
 /-- Composite dynamic reduction $\mathrm{red} := T \circ U : \mathcal{L}_D \to \mathcal{L}_@$. -/
-noncomputable def dynRed [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
+@[expose] noncomputable def dynRed [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
     {Feeds : Set (FeedModel P Ω m)} (δ : Set P → Set P → ℝ)
     (φ : DynamicFormula P Ω m Feeds) : StaticFormula P Ω m :=
   elimThresholds δ (elimUpdates δ φ)
@@ -218,11 +537,42 @@ theorem isThresholdFree_dynRed [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
     (dynRed δ φ).IsThresholdFree :=
   isThresholdFree_elimThresholds δ (elimUpdates δ φ)
 
-/-! #### Comparison-Parametrized Dynamic Reduction Procedure -/
+/-! #### Effective Presentations, Decidable Grid Comparisons, and Parametrized Reduction -/
+
+/-- An effective presentation of a feed model `F` provides a finite list enumerating all events of
+`F`. -/
+class EffectiveFeed {P : Type uP} {Ω : Type uO} {m : ℕ} [Nonempty P] [NeZero m]
+    (F : FeedModel P Ω m) where
+  /-- Computable list enumerating all events of `F`. -/
+  eventList : List F.1.Event
+  /-- Exhaustiveness of `eventList`. -/
+  mem_eventList : ∀ e : F.1.Event, e ∈ eventList
+
+/-- An effective presentation of a collection `Feeds` of feed models provides an `EffectiveFeed`
+enumeration for every `F ∈ Feeds`. -/
+class EffectiveFeeds {P : Type uP} {Ω : Type uO} {m : ℕ} [Nonempty P] [NeZero m]
+    (Feeds : Set (FeedModel P Ω m)) where
+  /-- Computable event list for each feed model `F ∈ Feeds`. -/
+  eventList : (F : Feeds) → List F.1.1.Event
+  /-- Exhaustiveness of `eventList F`. -/
+  mem_eventList : ∀ (F : Feeds) (e : F.1.1.Event), e ∈ eventList F
+
+/-- Every `EffectiveFeeds Feeds` instance restricts to `EffectiveFeed F.1` for each `F : Feeds`. -/
+instance EffectiveFeeds.toEffectiveFeed {P : Type uP} {Ω : Type uO} {m : ℕ}
+    [Nonempty P] [NeZero m] {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
+    (F : Feeds) : EffectiveFeed F.1 where
+  eventList := EffectiveFeeds.eventList F
+  mem_eventList := EffectiveFeeds.mem_eventList F
+
+/-- Computable decision procedure for grid comparisons $\lceil \delta(S, T) \rceil_G \le r$. -/
+class DecidableGridComparison {P : Type uP} (m : ℕ) (δ : Set P → Set P → ℝ) where
+  /-- Computable `Decidable` instance for $\lceil \delta(S, T) \rceil_G \le r$. -/
+  decLe : ∀ (S T : Finset P) (r : ThresholdGrid m),
+    Decidable (gridCeil m (δ (S : Set P) (T : Set P)) ≤ r)
 
 /-- Similarity pairs filtered by a Boolean grid-comparison procedure
 `cmp : Finset P → Finset P → ThresholdGrid m → Bool`. -/
-def similarityPairsWith [Fintype P]
+@[expose] def similarityPairsWith [Fintype P]
     (cmp : Finset P → Finset P → ThresholdGrid m → Bool)
     (r : ThresholdGrid m) : Finset (Finset P × Finset P) :=
   let Ppow := (Finset.univ : Finset P).powerset
@@ -230,34 +580,36 @@ def similarityPairsWith [Fintype P]
 
 /-- Updated threshold-relation formula $\mathbb{T}_r^{\mathcal{F}}(i, j)$ computed via Boolean
 comparison procedure `cmp`. -/
-noncomputable def updatedSimilarityWith [Nonempty P] [Fintype P] [NeZero m]
+@[expose] def updatedSimilarityWith [Inhabited P] [FinEnum P] [NeZero m]
     (cmp : Finset P → Finset P → ThresholdGrid m → Bool)
-    (F : FeedModel P Ω m) (r : ThresholdGrid m) (i j : Ω) : StaticFormula P Ω m :=
-  StaticFormula.bigOr (similarityPairsWith cmp r) fun st ↦
-    .and (StaticFormula.profileFormula F st.1 i) (StaticFormula.profileFormula F st.2 j)
+    (F : FeedModel P Ω m) [EffectiveFeed F] (r : ThresholdGrid m) (i j : Ω) :
+    StaticFormula P Ω m :=
+  StaticFormula.updatedSimilarityListWith default (FinEnum.toList P) cmp
+    F EffectiveFeed.eventList r i j
 
 /-- Single-update elimination $R_{\mathcal{F}}$ parametrized by Boolean comparison procedure
 `cmp`. -/
-noncomputable def elimUpdateStepWith [Nonempty P] [Fintype P] [Fintype Ω]
-    [NeZero m] (cmp : Finset P → Finset P → ThresholdGrid m → Bool) (F : FeedModel P Ω m) :
+@[expose] def elimUpdateStepWith [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    (cmp : Finset P → Finset P → ThresholdGrid m → Bool)
+    (F : FeedModel P Ω m) [EffectiveFeed F] :
     StaticFormula P Ω m → StaticFormula P Ω m
   | .atom p =>
-    StaticFormula.bigAnd (Finset.univ : Finset F.1.Event) fun e ↦
-      (F.1.pre e).imp (F.1.post e p)
+    StaticFormula.conjListWith default ((EffectiveFeed.eventList (F := F)).map fun e ↦
+      (F.1.pre e).imp (F.1.post e p))
   | .nom i => .nom i
   | .neg ψ => .neg (elimUpdateStepWith cmp F ψ)
   | .and ψ χ => .and (elimUpdateStepWith cmp F ψ) (elimUpdateStepWith cmp F χ)
   | .at i ψ => .at i (elimUpdateStepWith cmp F ψ)
   | .dia r ψ =>
-    StaticFormula.bigOr Finset.univ fun i ↦
-      StaticFormula.bigOr Finset.univ fun j ↦
+    StaticFormula.disjListWith default ((FinEnum.toList Ω).map fun i ↦
+      StaticFormula.disjListWith default ((FinEnum.toList Ω).map fun j ↦
         .and (.nom i)
           (.and (updatedSimilarityWith cmp F r i j)
-            (.at j (elimUpdateStepWith cmp F ψ)))
+            (.at j (elimUpdateStepWith cmp F ψ)))))
 
 /-- Recursive update elimination $U$ parametrized by Boolean comparison procedure `cmp`. -/
-noncomputable def elimUpdatesWith [Nonempty P] [Fintype P] [Fintype Ω]
-    [NeZero m] {Feeds : Set (FeedModel P Ω m)}
+@[expose] def elimUpdatesWith [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
     (cmp : Finset P → Finset P → ThresholdGrid m → Bool) :
     DynamicFormula P Ω m Feeds → StaticFormula P Ω m
   | .atom p => .atom p
@@ -269,7 +621,7 @@ noncomputable def elimUpdatesWith [Nonempty P] [Fintype P] [Fintype Ω]
   | .upd F ψ => elimUpdateStepWith cmp F.1 (elimUpdatesWith cmp ψ)
 
 /-- Threshold elimination $T$ parametrized by Boolean comparison procedure `cmp`. -/
-noncomputable def elimThresholdsWith [Nonempty P] [Fintype P] [Fintype Ω]
+@[expose] def elimThresholdsWith [Inhabited P] [FinEnum P] [FinEnum Ω]
     (cmp : Finset P → Finset P → ThresholdGrid m → Bool) :
     StaticFormula P Ω m → StaticFormula P Ω m
   | .atom p => .atom p
@@ -278,21 +630,25 @@ noncomputable def elimThresholdsWith [Nonempty P] [Fintype P] [Fintype Ω]
   | .and ψ χ => .and (elimThresholdsWith cmp ψ) (elimThresholdsWith cmp χ)
   | .at i ψ => .at i (elimThresholdsWith cmp ψ)
   | .dia r ψ =>
-    StaticFormula.bigOr (similarityPairsWith cmp r) fun st ↦
-      .and (StaticFormula.exactProfile st.1)
-        (StaticFormula.bigOr Finset.univ fun j ↦
-          .at j (.and (StaticFormula.exactProfile st.2) (elimThresholdsWith cmp ψ)))
+    StaticFormula.disjListWith default ((similarityPairsListWith (FinEnum.toList P) cmp r).map
+      fun st ↦
+        .and (StaticFormula.exactProfileListWith default (FinEnum.toList P) st.1)
+          (StaticFormula.disjListWith default ((FinEnum.toList Ω).map fun j ↦
+            .at j (.and (StaticFormula.exactProfileListWith default (FinEnum.toList P) st.2)
+              (elimThresholdsWith cmp ψ)))))
 
 /-- Dynamic reduction $\mathrm{red}$ parametrized by a Boolean comparison procedure `cmp`
 deciding $\lceil \delta(S, T) \rceil_G \le r$. -/
-noncomputable def dynRedWith [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
-    {Feeds : Set (FeedModel P Ω m)} (cmp : Finset P → Finset P → ThresholdGrid m → Bool)
+@[expose] def dynRedWith [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
+    (cmp : Finset P → Finset P → ThresholdGrid m → Bool)
     (φ : DynamicFormula P Ω m Feeds) : StaticFormula P Ω m :=
   elimThresholdsWith cmp (elimUpdatesWith cmp φ)
 
 /-- Definitional expansion of `dynRedWith`. -/
-lemma dynRedWith_def [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
-    {Feeds : Set (FeedModel P Ω m)} (cmp : Finset P → Finset P → ThresholdGrid m → Bool)
+lemma dynRedWith_def [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
+    (cmp : Finset P → Finset P → ThresholdGrid m → Bool)
     (φ : DynamicFormula P Ω m Feeds) :
     dynRedWith cmp φ = elimThresholdsWith cmp (elimUpdatesWith cmp φ) :=
   rfl
@@ -415,199 +771,6 @@ theorem hdProvable_dynRed (δ : Set P → Set P → ℝ)
     HDProvable δ (φ.iff ((dynRed δ φ).toDynamic Feeds)) :=
   ⟨dynRedDeriv δ φ⟩
 
-/-- Derivation tree in $H_D$ equating `updatedSimilarity` and `updatedSimilarityWith cmp`. -/
-noncomputable def updatedSimilarityWithDeriv
-    {δ : Set P → Set P → ℝ} {cmp : Finset P → Finset P → ThresholdGrid m → Bool}
-    (hcmp : ∀ (S T : Finset P) (r : ThresholdGrid m),
-      cmp S T r = true ↔ gridCeil m (δ (S : Set P) (T : Set P)) ≤ r)
-    (F : FeedModel P Ω m) (r : ThresholdGrid m) (i j : Ω) :
-    HDDerivTree δ Feeds
-      (((StaticFormula.updatedSimilarity δ F r i j).toDynamic Feeds).iff
-        ((updatedSimilarityWith cmp F r i j).toDynamic Feeds)) := by
-  have h1 : (StaticFormula.updatedSimilarity δ F r i j).toDynamic Feeds =
-      DynamicFormula.bigOr (similarityPairs δ r) (fun st ↦
-        (.and (StaticFormula.profileFormula F st.1 i)
-          (StaticFormula.profileFormula F st.2 j) : StaticFormula P Ω m).toDynamic Feeds) := by
-    have hEq : StaticFormula.updatedSimilarity δ F r i j =
-        StaticFormula.bigOr (similarityPairs δ r) fun st ↦
-          .and (StaticFormula.profileFormula F st.1 i)
-            (StaticFormula.profileFormula F st.2 j) := by
-      rw [StaticFormula.updatedSimilarity_def, similarityPairs_def]
-    rw [hEq, StaticFormula.toDynamic_bigOr]
-  have h2 : (updatedSimilarityWith cmp F r i j).toDynamic Feeds =
-      DynamicFormula.bigOr (similarityPairsWith cmp r) (fun st ↦
-        (.and (StaticFormula.profileFormula F st.1 i)
-          (StaticFormula.profileFormula F st.2 j) : StaticFormula P Ω m).toDynamic Feeds) := by
-    rw [updatedSimilarityWith, StaticFormula.toDynamic_bigOr]
-  rw [h1, h2, DynamicFormula.bigOr_def, DynamicFormula.bigOr_def]
-  refine hdTreeDisjListExt δ fun x ↦ ?_
-  simp only [List.mem_map, Finset.mem_toList]
-  exact exists_congr fun st ↦ and_congr (mem_similarityPairsWith_iff hcmp r st).symm Iff.rfl
-
-/-- Derivation tree in $H_D$ equating `elimUpdateStep` and `elimUpdateStepWith cmp`. -/
-noncomputable def elimUpdateStepWithEquiv
-    {δ : Set P → Set P → ℝ} {cmp : Finset P → Finset P → ThresholdGrid m → Bool}
-    (hcmp : ∀ (S T : Finset P) (r : ThresholdGrid m),
-      cmp S T r = true ↔ gridCeil m (δ (S : Set P) (T : Set P)) ≤ r)
-    (F : FeedModel P Ω m) (χ : StaticFormula P Ω m) :
-    HDDerivTree δ Feeds
-      (((elimUpdateStep δ F χ).toDynamic Feeds).iff
-        ((elimUpdateStepWith cmp F χ).toDynamic Feeds)) := by
-  induction χ with
-  | atom p => exact hdTreeIffRefl δ _
-  | nom i => exact hdTreeIffRefl δ _
-  | neg ψ ih =>
-    rw [elimUpdateStep_def, elimUpdateStepWith, StaticFormula.toDynamic_neg,
-      StaticFormula.toDynamic_neg]
-    exact hdTreeNegCongr ih
-  | and ψ ξ ih₁ ih₂ =>
-    rw [elimUpdateStep_def, elimUpdateStepWith, StaticFormula.toDynamic_and,
-      StaticFormula.toDynamic_and]
-    exact hdTreeAndCongr ih₁ ih₂
-  | «at» i ψ ih =>
-    rw [elimUpdateStep_def, elimUpdateStepWith, StaticFormula.toDynamic_at,
-      StaticFormula.toDynamic_at]
-    exact .repl (.at i .hole) ih
-  | dia r ψ ih =>
-    rw [elimUpdateStep_def, elimUpdateStepWith, StaticFormula.toDynamic_bigOr,
-      StaticFormula.toDynamic_bigOr]
-    refine hdTreeBigOrCongr Finset.univ fun i _ ↦ ?_
-    rw [StaticFormula.toDynamic_bigOr, StaticFormula.toDynamic_bigOr]
-    refine hdTreeBigOrCongr Finset.univ fun j _ ↦ ?_
-    rw [StaticFormula.toDynamic_and, StaticFormula.toDynamic_and, StaticFormula.toDynamic_and,
-      StaticFormula.toDynamic_and, StaticFormula.toDynamic_at, StaticFormula.toDynamic_at]
-    exact hdTreeAndCongr (hdTreeIffRefl δ _)
-      (hdTreeAndCongr (updatedSimilarityWithDeriv hcmp F r i j) (.repl (.at j .hole) ih))
-
-/-- Derivation tree in $H_D$ for $\varphi \leftrightarrow U_{\mathrm{cmp}}(\varphi)$. -/
-noncomputable def elimUpdatesWithDeriv
-    {δ : Set P → Set P → ℝ} {cmp : Finset P → Finset P → ThresholdGrid m → Bool}
-    (hcmp : ∀ (S T : Finset P) (r : ThresholdGrid m),
-      cmp S T r = true ↔ gridCeil m (δ (S : Set P) (T : Set P)) ≤ r)
-    (φ : DynamicFormula P Ω m Feeds) :
-    HDDerivTree δ Feeds (φ.iff ((elimUpdatesWith cmp φ).toDynamic Feeds)) := by
-  induction φ with
-  | atom p => exact hdTreeIffRefl δ _
-  | nom i => exact hdTreeIffRefl δ _
-  | neg ψ ih =>
-    rw [elimUpdatesWith, StaticFormula.toDynamic_neg]
-    exact hdTreeNegCongr ih
-  | and ψ χ ih₁ ih₂ =>
-    rw [elimUpdatesWith, StaticFormula.toDynamic_and]
-    exact hdTreeAndCongr ih₁ ih₂
-  | dia r ψ ih =>
-    rw [elimUpdatesWith, StaticFormula.toDynamic_dia]
-    exact .repl (.dia r .hole) ih
-  | «at» i ψ ih =>
-    rw [elimUpdatesWith, StaticFormula.toDynamic_at]
-    exact .repl (.at i .hole) ih
-  | upd F ψ ih =>
-    rw [elimUpdatesWith]
-    exact hdTreeIffTrans (.repl (.upd F .hole) ih)
-      (hdTreeIffTrans (elimUpdateStepDeriv δ F (elimUpdatesWith cmp ψ))
-        (elimUpdateStepWithEquiv hcmp F.1 (elimUpdatesWith cmp ψ)))
-
-/-- Derivation tree in $H_D$ for $\chi \leftrightarrow T_{\mathrm{cmp}}(\chi)$. -/
-noncomputable def elimThresholdsWithDeriv
-    {δ : Set P → Set P → ℝ} {cmp : Finset P → Finset P → ThresholdGrid m → Bool}
-    (hcmp : ∀ (S T : Finset P) (r : ThresholdGrid m),
-      cmp S T r = true ↔ gridCeil m (δ (S : Set P) (T : Set P)) ≤ r)
-    (χ : StaticFormula P Ω m) :
-    HDDerivTree δ Feeds
-      ((χ.toDynamic Feeds).iff ((elimThresholdsWith cmp χ).toDynamic Feeds)) := by
-  induction χ with
-  | atom p => exact hdTreeIffRefl δ _
-  | nom i => exact hdTreeIffRefl δ _
-  | neg ψ ih =>
-    rw [StaticFormula.toDynamic_neg, elimThresholdsWith, StaticFormula.toDynamic_neg]
-    exact hdTreeNegCongr ih
-  | and ψ ξ ih₁ ih₂ =>
-    rw [StaticFormula.toDynamic_and, elimThresholdsWith, StaticFormula.toDynamic_and]
-    exact hdTreeAndCongr ih₁ ih₂
-  | «at» i ψ ih =>
-    rw [StaticFormula.toDynamic_at, elimThresholdsWith, StaticFormula.toDynamic_at]
-    exact .repl (.at i .hole) ih
-  | dia r ψ ih =>
-    rw [StaticFormula.toDynamic_dia, elimThresholdsWith, StaticFormula.toDynamic_bigOr]
-    have hDia : HDDerivTree δ Feeds
-        ((DynamicFormula.dia r (ψ.toDynamic Feeds)).iff
-          (.dia r ((elimThresholdsWith cmp ψ).toDynamic Feeds))) :=
-      .repl (.dia r .hole) ih
-    have hNet := HDDerivTree.axNet (δ := δ) r ((elimThresholdsWith cmp ψ).toDynamic Feeds)
-    have hCong : HDDerivTree δ Feeds
-        ((DynamicFormula.bigOr (similarityPairs δ r) fun st ↦
-            .and ((StaticFormula.exactProfile st.1).toDynamic Feeds)
-              (DynamicFormula.bigOr Finset.univ fun j ↦
-                .at j (.and ((StaticFormula.exactProfile st.2).toDynamic Feeds)
-                  ((elimThresholdsWith cmp ψ).toDynamic Feeds)))).iff
-          (DynamicFormula.bigOr (similarityPairs δ r) fun st ↦
-            ((StaticFormula.and (StaticFormula.exactProfile st.1)
-              (StaticFormula.bigOr Finset.univ fun j ↦
-                .at j (.and (StaticFormula.exactProfile st.2)
-                  (elimThresholdsWith cmp ψ)))).toDynamic Feeds))) := by
-      refine hdTreeBigOrCongr (similarityPairs δ r) fun st _ ↦ ?_
-      rw [StaticFormula.toDynamic_and, StaticFormula.toDynamic_bigOr]
-      refine hdTreeAndCongr (hdTreeIffRefl δ _) (hdTreeBigOrCongr Finset.univ fun j _ ↦ ?_)
-      rw [StaticFormula.toDynamic_at, StaticFormula.toDynamic_and]
-      exact hdTreeIffRefl δ _
-    have hExt : HDDerivTree δ Feeds
-        ((DynamicFormula.bigOr (similarityPairs δ r) fun st ↦
-            ((StaticFormula.and (StaticFormula.exactProfile st.1)
-              (StaticFormula.bigOr Finset.univ fun j ↦
-                .at j (.and (StaticFormula.exactProfile st.2)
-                  (elimThresholdsWith cmp ψ)))).toDynamic Feeds)).iff
-          (DynamicFormula.bigOr (similarityPairsWith cmp r) fun st ↦
-            ((StaticFormula.and (StaticFormula.exactProfile st.1)
-              (StaticFormula.bigOr Finset.univ fun j ↦
-                .at j (.and (StaticFormula.exactProfile st.2)
-                  (elimThresholdsWith cmp ψ)))).toDynamic Feeds))) := by
-      rw [DynamicFormula.bigOr_def, DynamicFormula.bigOr_def]
-      refine hdTreeDisjListExt δ fun x ↦ ?_
-      simp only [List.mem_map, Finset.mem_toList]
-      exact exists_congr fun st ↦ and_congr (mem_similarityPairsWith_iff hcmp r st).symm Iff.rfl
-    exact hdTreeIffTrans hDia (hdTreeIffTrans hNet (hdTreeIffTrans hCong hExt))
-
-/-- **Lemma 4.3 (`lem:dynamic-reduction`), comparison-parametrized derivation**: given a Boolean
-procedure `cmp` deciding $\lceil \delta(S, T) \rceil_G \le r$, constructs a derivation tree in
-$H_D$ for $\varphi \leftrightarrow \mathrm{dynRedWith}\ \mathrm{cmp}\ \varphi$. -/
-noncomputable def dynRedDerivWith
-    {δ : Set P → Set P → ℝ} {cmp : Finset P → Finset P → ThresholdGrid m → Bool}
-    (hcmp : ∀ (S T : Finset P) (r : ThresholdGrid m),
-      cmp S T r = true ↔ gridCeil m (δ (S : Set P) (T : Set P)) ≤ r)
-    (φ : DynamicFormula P Ω m Feeds) :
-    HDDerivTree δ Feeds (φ.iff ((dynRedWith cmp φ).toDynamic Feeds)) :=
-  hdTreeIffTrans (elimUpdatesWithDeriv hcmp φ)
-    (elimThresholdsWithDeriv hcmp (elimUpdatesWith cmp φ))
-
-omit [NeZero m] in
-/-- Every formula produced by `elimThresholdsWith cmp` belongs to $\mathcal{L}_@$. -/
-@[simp]
-theorem isThresholdFree_elimThresholdsWith
-    (cmp : Finset P → Finset P → ThresholdGrid m → Bool) (χ : StaticFormula P Ω m) :
-    (elimThresholdsWith cmp χ).IsThresholdFree := by
-  induction χ with
-  | atom _ => trivial
-  | nom _ => trivial
-  | neg _ ih => exact ih
-  | and _ _ ih₁ ih₂ => exact ⟨ih₁, ih₂⟩
-  | «at» _ _ ih => exact ih
-  | dia r ψ ih =>
-    rw [elimThresholdsWith, StaticFormula.isThresholdFree_bigOr]
-    intro st _
-    rw [StaticFormula.isThresholdFree_and]
-    refine ⟨StaticFormula.isThresholdFree_exactProfile st.1, ?_⟩
-    rw [StaticFormula.isThresholdFree_bigOr]
-    intro j _
-    rw [StaticFormula.isThresholdFree_at, StaticFormula.isThresholdFree_and]
-    exact ⟨StaticFormula.isThresholdFree_exactProfile st.2, ih⟩
-
-/-- Every formula produced by `dynRedWith cmp` belongs to $\mathcal{L}_@$. -/
-@[simp]
-theorem isThresholdFree_dynRedWith
-    (cmp : Finset P → Finset P → ThresholdGrid m → Bool) (φ : DynamicFormula P Ω m Feeds) :
-    (dynRedWith cmp φ).IsThresholdFree :=
-  isThresholdFree_elimThresholdsWith cmp (elimUpdatesWith cmp φ)
-
 /-- Semantic equivalence of $\varphi$ and $\mathrm{red}(\varphi)$ at every agent of every
 network model relative to $\delta$. -/
 theorem dynSatisfies_iff_satisfies_dynRed
@@ -621,9 +784,228 @@ theorem dynSatisfies_iff_satisfies_dynRed
     (hdDerivTree_sound (dynRedDeriv δ φ) M a)
   exact hiff.trans (StaticModel.dynSatisfies_toDynamic M δ a (dynRed δ φ))
 
+end SyntacticDerivations
+
+section ComputableSyntacticDerivations
+
+/-- Computable derivation tree in $H_D$ for
+$[\mathcal{F}]\chi \leftrightarrow R_{\mathcal{F}}^{\mathrm{cmp}}(\chi)$. -/
+@[expose] def elimUpdateStepWithDeriv [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
+    {δ : Set P → Set P → ℝ} {cmp : Finset P → Finset P → ThresholdGrid m → Bool}
+    (hcmp : ∀ (S T : Finset P) (r : ThresholdGrid m),
+      cmp S T r = true ↔ gridCeil m (δ (S : Set P) (T : Set P)) ≤ r)
+    (F : Feeds) :
+    (χ : StaticFormula P Ω m) →
+    HDDerivTree δ Feeds
+      ((DynamicFormula.upd F (χ.toDynamic Feeds)).iff
+        ((elimUpdateStepWith cmp F.1 χ).toDynamic Feeds))
+  | .atom p => by
+    rw [StaticFormula.toDynamic_atom, elimUpdateStepWith, StaticFormula.toDynamic_conjListWith,
+      List.map_map]
+    exact .axRAAtomWith (δ := δ) (Feeds := Feeds) default F
+      (EffectiveFeeds.eventList F) (EffectiveFeeds.mem_eventList F) p
+  | .nom i => .axRANom F i
+  | .neg ψ =>
+    hdTreeIffTrans (.axRANeg F (ψ.toDynamic Feeds))
+      (hdTreeNegCongr (elimUpdateStepWithDeriv hcmp F ψ))
+  | .and ψ ξ =>
+    hdTreeIffTrans (.axRAConj F (ψ.toDynamic Feeds) (ξ.toDynamic Feeds))
+      (hdTreeAndCongr (elimUpdateStepWithDeriv hcmp F ψ) (elimUpdateStepWithDeriv hcmp F ξ))
+  | .at i ψ =>
+    hdTreeIffTrans (.axRAAt F i (ψ.toDynamic Feeds))
+      (.repl (.at i .hole) (elimUpdateStepWithDeriv hcmp F ψ))
+  | .dia r ψ => by
+    rw [StaticFormula.toDynamic_dia, elimUpdateStepWith, StaticFormula.toDynamic_disjListWith,
+      List.map_map]
+    have hRAT := HDDerivTree.axRATWith (δ := δ) (Feeds := Feeds) default
+      (FinEnum.toList P) FinEnum.mem_toList (FinEnum.toList Ω) FinEnum.mem_toList
+      F (EffectiveFeeds.eventList F) (EffectiveFeeds.mem_eventList F) cmp hcmp r
+      (ψ.toDynamic Feeds)
+    refine hdTreeIffTrans hRAT (hdTreeDisjListWithCongr default (by simp) fun k hk₁ hk₂ ↦ ?_)
+    have hk : k < (FinEnum.toList Ω).length := by simpa using hk₁
+    let i := (FinEnum.toList Ω)[k]'hk
+    have hL1 : (List.map (fun i ↦ DynamicFormula.disjListWith default
+        ((FinEnum.toList Ω).map fun j ↦
+          .and (.nom i) (.and ((StaticFormula.updatedSimilarityListWith default (FinEnum.toList P)
+            cmp F.1 (EffectiveFeeds.eventList F) r i j).toDynamic Feeds)
+            (.at j (.upd F (ψ.toDynamic Feeds)))))) (FinEnum.toList Ω))[k]'hk₁ =
+        DynamicFormula.disjListWith default ((FinEnum.toList Ω).map fun j ↦
+          .and (.nom i) (.and ((StaticFormula.updatedSimilarityListWith default (FinEnum.toList P)
+            cmp F.1 (EffectiveFeeds.eventList F) r i j).toDynamic Feeds)
+            (.at j (.upd F (ψ.toDynamic Feeds))))) := by
+      simp [i]
+    have hL2 : (List.map (StaticFormula.toDynamic Feeds ∘ fun i ↦ StaticFormula.disjListWith default
+        ((FinEnum.toList Ω).map fun j ↦
+          .and (.nom i) (.and (updatedSimilarityWith cmp F.1 r i j)
+            (.at j (elimUpdateStepWith cmp F.1 ψ))))) (FinEnum.toList Ω))[k]'hk₂ =
+        DynamicFormula.disjListWith default ((FinEnum.toList Ω).map fun j ↦
+          .and (.nom i) (.and ((updatedSimilarityWith cmp F.1 r i j).toDynamic Feeds)
+            (.at j ((elimUpdateStepWith cmp F.1 ψ).toDynamic Feeds)))) := by
+      simp [i, List.map_map, Function.comp_def]
+    rw [hL1, hL2]
+    refine hdTreeDisjListWithCongr default (by simp) fun m₁ hm₁ hm₂ ↦ ?_
+    have hm : m₁ < (FinEnum.toList Ω).length := by simpa using hm₁
+    let j := (FinEnum.toList Ω)[m₁]'hm
+    have hJ1 : (List.map (fun j ↦ DynamicFormula.and (.nom i)
+        (.and ((StaticFormula.updatedSimilarityListWith default (FinEnum.toList P)
+          cmp F.1 (EffectiveFeeds.eventList F) r i j).toDynamic Feeds)
+          (.at j (.upd F (ψ.toDynamic Feeds))))) (FinEnum.toList Ω))[m₁]'hm₁ =
+        .and (.nom i) (.and ((StaticFormula.updatedSimilarityListWith default (FinEnum.toList P)
+          cmp F.1 (EffectiveFeeds.eventList F) r i j).toDynamic Feeds)
+          (.at j (.upd F (ψ.toDynamic Feeds)))) := by
+      simp [j]
+    have hJ2 : (List.map (fun j ↦ DynamicFormula.and (.nom i)
+        (.and ((updatedSimilarityWith cmp F.1 r i j).toDynamic Feeds)
+          (.at j ((elimUpdateStepWith cmp F.1 ψ).toDynamic Feeds)))) (FinEnum.toList Ω))[m₁]'hm₂ =
+        .and (.nom i) (.and ((updatedSimilarityWith cmp F.1 r i j).toDynamic Feeds)
+          (.at j ((elimUpdateStepWith cmp F.1 ψ).toDynamic Feeds))) := by
+      simp [j]
+    rw [hJ1, hJ2]
+    exact hdTreeAndCongr (hdTreeIffRefl δ _)
+      (hdTreeAndCongr (hdTreeIffRefl δ _) (.repl (.at j .hole) (elimUpdateStepWithDeriv hcmp F ψ)))
+
+/-- Computable derivation tree in $H_D$ for $\varphi \leftrightarrow U_{\mathrm{cmp}}(\varphi)$. -/
+@[expose] def elimUpdatesWithDeriv [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
+    {δ : Set P → Set P → ℝ} {cmp : Finset P → Finset P → ThresholdGrid m → Bool}
+    (hcmp : ∀ (S T : Finset P) (r : ThresholdGrid m),
+      cmp S T r = true ↔ gridCeil m (δ (S : Set P) (T : Set P)) ≤ r) :
+    (φ : DynamicFormula P Ω m Feeds) →
+    HDDerivTree δ Feeds (φ.iff ((elimUpdatesWith cmp φ).toDynamic Feeds))
+  | .atom _ => hdTreeIffRefl δ _
+  | .nom _ => hdTreeIffRefl δ _
+  | .neg ψ => hdTreeNegCongr (elimUpdatesWithDeriv hcmp ψ)
+  | .and ψ χ => hdTreeAndCongr (elimUpdatesWithDeriv hcmp ψ) (elimUpdatesWithDeriv hcmp χ)
+  | .dia r ψ => .repl (.dia r .hole) (elimUpdatesWithDeriv hcmp ψ)
+  | .at i ψ => .repl (.at i .hole) (elimUpdatesWithDeriv hcmp ψ)
+  | .upd F ψ =>
+    hdTreeIffTrans (.repl (.upd F .hole) (elimUpdatesWithDeriv hcmp ψ))
+      (elimUpdateStepWithDeriv hcmp F (elimUpdatesWith cmp ψ))
+
+/-- Computable derivation tree in $H_D$ for $\chi \leftrightarrow T_{\mathrm{cmp}}(\chi)$. -/
+@[expose] def elimThresholdsWithDeriv [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)}
+    {δ : Set P → Set P → ℝ} {cmp : Finset P → Finset P → ThresholdGrid m → Bool}
+    (hcmp : ∀ (S T : Finset P) (r : ThresholdGrid m),
+      cmp S T r = true ↔ gridCeil m (δ (S : Set P) (T : Set P)) ≤ r) :
+    (χ : StaticFormula P Ω m) →
+    HDDerivTree δ Feeds ((χ.toDynamic Feeds).iff ((elimThresholdsWith cmp χ).toDynamic Feeds))
+  | .atom _ => hdTreeIffRefl δ _
+  | .nom _ => hdTreeIffRefl δ _
+  | .neg ψ => hdTreeNegCongr (elimThresholdsWithDeriv hcmp ψ)
+  | .and ψ ξ =>
+    hdTreeAndCongr (elimThresholdsWithDeriv hcmp ψ) (elimThresholdsWithDeriv hcmp ξ)
+  | .at i ψ => .repl (.at i .hole) (elimThresholdsWithDeriv hcmp ψ)
+  | .dia r ψ => by
+    rw [StaticFormula.toDynamic_dia, elimThresholdsWith, StaticFormula.toDynamic_disjListWith,
+      List.map_map]
+    have hDia : HDDerivTree δ Feeds
+        ((DynamicFormula.dia r (ψ.toDynamic Feeds)).iff
+          (.dia r ((elimThresholdsWith cmp ψ).toDynamic Feeds))) :=
+      .repl (.dia r .hole) (elimThresholdsWithDeriv hcmp ψ)
+    have hNet := HDDerivTree.axNetWith (δ := δ) (Feeds := Feeds) default
+      (FinEnum.toList P) FinEnum.mem_toList (FinEnum.toList Ω) FinEnum.mem_toList
+      cmp hcmp r ((elimThresholdsWith cmp ψ).toDynamic Feeds)
+    have hCong : HDDerivTree δ Feeds
+        ((DynamicFormula.disjListWith default
+            ((similarityPairsListWith (FinEnum.toList P) cmp r).map fun st ↦
+              .and ((StaticFormula.exactProfileListWith default (FinEnum.toList P) st.1).toDynamic
+                  Feeds)
+                (DynamicFormula.disjListWith default ((FinEnum.toList Ω).map fun j ↦
+                  .at j (.and ((StaticFormula.exactProfileListWith default
+                    (FinEnum.toList P) st.2).toDynamic Feeds)
+                    ((elimThresholdsWith cmp ψ).toDynamic Feeds)))))).iff
+          (DynamicFormula.disjListWith default
+            ((similarityPairsListWith (FinEnum.toList P) cmp r).map
+              (StaticFormula.toDynamic Feeds ∘ fun st ↦
+                .and (StaticFormula.exactProfileListWith default (FinEnum.toList P) st.1)
+                  (StaticFormula.disjListWith default ((FinEnum.toList Ω).map fun j ↦
+                    .at j (.and (StaticFormula.exactProfileListWith default
+                      (FinEnum.toList P) st.2) (elimThresholdsWith cmp ψ)))))))) := by
+      refine hdTreeDisjListWithCongr default (by simp) fun k hk₁ hk₂ ↦ ?_
+      have hk : k < (similarityPairsListWith (FinEnum.toList P) cmp r).length := by
+        simpa using hk₁
+      let st := (similarityPairsListWith (FinEnum.toList P) cmp r)[k]'hk
+      have hL1 : (List.map (fun st ↦ DynamicFormula.and
+          ((StaticFormula.exactProfileListWith default (FinEnum.toList P) st.1).toDynamic Feeds)
+          (DynamicFormula.disjListWith default ((FinEnum.toList Ω).map fun j ↦
+            .at j (.and ((StaticFormula.exactProfileListWith default
+              (FinEnum.toList P) st.2).toDynamic Feeds)
+              ((elimThresholdsWith cmp ψ).toDynamic Feeds)))))
+          (similarityPairsListWith (FinEnum.toList P) cmp r))[k]'hk₁ =
+          .and ((StaticFormula.exactProfileListWith default
+            (FinEnum.toList P) st.1).toDynamic Feeds)
+          (DynamicFormula.disjListWith default ((FinEnum.toList Ω).map fun j ↦
+            .at j (.and ((StaticFormula.exactProfileListWith default
+              (FinEnum.toList P) st.2).toDynamic Feeds)
+              ((elimThresholdsWith cmp ψ).toDynamic Feeds)))) := by
+        simp [st]
+      have hL2 : (List.map (StaticFormula.toDynamic Feeds ∘ fun st ↦ StaticFormula.and
+          (StaticFormula.exactProfileListWith default (FinEnum.toList P) st.1)
+          (StaticFormula.disjListWith default ((FinEnum.toList Ω).map fun j ↦
+            .at j (.and (StaticFormula.exactProfileListWith default (FinEnum.toList P) st.2)
+              (elimThresholdsWith cmp ψ)))))
+          (similarityPairsListWith (FinEnum.toList P) cmp r))[k]'hk₂ =
+          .and ((StaticFormula.exactProfileListWith default
+            (FinEnum.toList P) st.1).toDynamic Feeds)
+          (DynamicFormula.disjListWith default ((FinEnum.toList Ω).map fun j ↦
+            .at j (.and ((StaticFormula.exactProfileListWith default
+              (FinEnum.toList P) st.2).toDynamic Feeds)
+              ((elimThresholdsWith cmp ψ).toDynamic Feeds)))) := by
+        simp [st, List.map_map, Function.comp_def]
+      rw [hL1, hL2]
+      exact hdTreeIffRefl δ _
+    exact hdTreeIffTrans hDia (hdTreeIffTrans hNet hCong)
+
+/-- **Lemma 4.3 (`lem:dynamic-reduction`), comparison-parametrized derivation**: given a Boolean
+procedure `cmp` deciding $\lceil \delta(S, T) \rceil_G \le r$, computably constructs a derivation
+tree in $H_D$ for $\varphi \leftrightarrow \mathrm{dynRedWith}\ \mathrm{cmp}\ \varphi$. -/
+@[expose] def dynRedDerivWith [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
+    {δ : Set P → Set P → ℝ} {cmp : Finset P → Finset P → ThresholdGrid m → Bool}
+    (hcmp : ∀ (S T : Finset P) (r : ThresholdGrid m),
+      cmp S T r = true ↔ gridCeil m (δ (S : Set P) (T : Set P)) ≤ r)
+    (φ : DynamicFormula P Ω m Feeds) :
+    HDDerivTree δ Feeds (φ.iff ((dynRedWith cmp φ).toDynamic Feeds)) :=
+  hdTreeIffTrans (elimUpdatesWithDeriv hcmp φ)
+    (elimThresholdsWithDeriv hcmp (elimUpdatesWith cmp φ))
+
+/-- Every formula produced by `elimThresholdsWith cmp` belongs to $\mathcal{L}_@$. -/
+@[simp]
+theorem isThresholdFree_elimThresholdsWith [Inhabited P] [FinEnum P] [FinEnum Ω]
+    (cmp : Finset P → Finset P → ThresholdGrid m → Bool) (χ : StaticFormula P Ω m) :
+    (elimThresholdsWith cmp χ).IsThresholdFree := by
+  induction χ with
+  | atom _ => trivial
+  | nom _ => trivial
+  | neg _ ih => exact ih
+  | and _ _ ih₁ ih₂ => exact ⟨ih₁, ih₂⟩
+  | «at» _ _ ih => exact ih
+  | dia r ψ ih =>
+    rw [elimThresholdsWith, StaticFormula.isThresholdFree_disjListWith]
+    intro φ hφ
+    rcases List.mem_map.mp hφ with ⟨st, _, rfl⟩
+    rw [StaticFormula.isThresholdFree_and]
+    refine ⟨StaticFormula.isThresholdFree_exactProfileListWith _ _ _, ?_⟩
+    rw [StaticFormula.isThresholdFree_disjListWith]
+    intro χ hχ
+    rcases List.mem_map.mp hχ with ⟨j, _, rfl⟩
+    rw [StaticFormula.isThresholdFree_at, StaticFormula.isThresholdFree_and]
+    exact ⟨StaticFormula.isThresholdFree_exactProfileListWith _ _ _, ih⟩
+
+/-- Every formula produced by `dynRedWith cmp` belongs to $\mathcal{L}_@$. -/
+@[simp]
+theorem isThresholdFree_dynRedWith [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
+    (cmp : Finset P → Finset P → ThresholdGrid m → Bool) (φ : DynamicFormula P Ω m Feeds) :
+    (dynRedWith cmp φ).IsThresholdFree :=
+  isThresholdFree_elimThresholdsWith cmp (elimUpdatesWith cmp φ)
+
 /-- Semantic equivalence of $\varphi$ and `dynRedWith cmp φ` at every agent of every network
 model when `cmp` decides $\lceil \delta(S, T) \rceil_G \le r$. -/
-theorem dynSatisfies_iff_satisfies_dynRedWith
+theorem dynSatisfies_iff_satisfies_dynRedWith [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
     {δ : Set P → Set P → ℝ} [IsNormalizedPseudometric δ]
     {cmp : Finset P → Finset P → ThresholdGrid m → Bool}
     (hcmp : ∀ (S T : Finset P) (r : ThresholdGrid m),
@@ -637,7 +1019,7 @@ theorem dynSatisfies_iff_satisfies_dynRedWith
     (hdDerivTree_sound (dynRedDerivWith hcmp φ) M a)
   exact hiff.trans (StaticModel.dynSatisfies_toDynamic M δ a (dynRedWith cmp φ))
 
-end SyntacticDerivations
+end ComputableSyntacticDerivations
 
 end DynamicReduction
 
@@ -650,7 +1032,7 @@ variable {P : Type uP} {Ω : Type uO} {m : ℕ}
 /-- Regenerate the threshold relations of a static model $M$ from its attitude profiles via
 equation $a \sim_r b \iff \lceil \delta(S_M(a), S_M(b)) \rceil_G \le r$, retaining its agent
 domain, nominal denotations, and atomic valuations. -/
-noncomputable def StaticModel.toNetworkModel (M : StaticModel.{uP, uO, uA} P Ω m)
+@[expose] noncomputable def StaticModel.toNetworkModel (M : StaticModel.{uP, uO, uA} P Ω m)
     (δ : Set P → Set P → ℝ) : StaticModel.{uP, uO, uA} P Ω m :=
   StaticModel.ofAttitude M.Agent M.denote M.valAtom δ
 
@@ -781,18 +1163,18 @@ section DynamicDecidability
 
 variable {P : Type uP} {Ω : Type uO} {m : ℕ}
 
-/-- Boolean decision procedure for dynamic satisfiability of $\varphi \in \mathcal{L}_D$ over
-network models, parametrized by a Boolean grid-comparison procedure `cmp`. -/
-noncomputable def decideDynamicSatisfiableWith [Nonempty P] [Fintype P] [DecidableEq P]
-    [Fintype Ω] [DecidableEq Ω] [NeZero m] {Feeds : Set (FeedModel P Ω m)}
+/-- Computable Boolean decision procedure for dynamic satisfiability of $\varphi \in \mathcal{L}_D$
+over network models, parametrized by a Boolean grid-comparison procedure `cmp`. -/
+@[expose] def decideDynamicSatisfiableWith [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
     (cmp : Finset P → Finset P → ThresholdGrid m → Bool)
     (φ : DynamicFormula P Ω m Feeds) : Bool :=
   decideStaticSatisfiable (dynRedWith cmp φ)
 
-/-- Boolean decision procedure for dynamic validity of $\varphi \in \mathcal{L}_D$ over network
-models, parametrized by a Boolean grid-comparison procedure `cmp`. -/
-noncomputable def decideDynamicValidWith [Nonempty P] [Fintype P] [DecidableEq P]
-    [Fintype Ω] [DecidableEq Ω] [NeZero m] {Feeds : Set (FeedModel P Ω m)}
+/-- Computable Boolean decision procedure for dynamic validity of $\varphi \in \mathcal{L}_D$ over
+network models, parametrized by a Boolean grid-comparison procedure `cmp`. -/
+@[expose] def decideDynamicValidWith [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
     (cmp : Finset P → Finset P → ThresholdGrid m → Bool)
     (φ : DynamicFormula P Ω m Feeds) : Bool :=
   decideStaticValid (dynRedWith cmp φ)
@@ -800,8 +1182,8 @@ noncomputable def decideDynamicValidWith [Nonempty P] [Fintype P] [DecidableEq P
 /-- Dynamic satisfiability of $\varphi$ over network models coincides with static satisfiability
 of `dynRedWith cmp φ` when `cmp` decides $\lceil \delta(S, T) \rceil_G \le r$. -/
 theorem dynamicSatisfiable_iff_staticSatisfiable_dynRedWith
-    [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
-    {Feeds : Set (FeedModel P Ω m)}
+    [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
     {δ : Set P → Set P → ℝ} [IsNormalizedPseudometric δ]
     {cmp : Finset P → Finset P → ThresholdGrid m → Bool}
     (hcmp : ∀ (S T : Finset P) (r : ThresholdGrid m),
@@ -827,8 +1209,8 @@ theorem dynamicSatisfiable_iff_staticSatisfiable_dynRedWith
 `decideDynamicSatisfiableWith cmp φ = true` iff $\varphi$ is satisfiable over network models
 relative to $\delta$. -/
 theorem decideDynamicSatisfiableWith_eq_true_iff
-    [Nonempty P] [Fintype P] [DecidableEq P] [Fintype Ω] [DecidableEq Ω] [NeZero m]
-    {Feeds : Set (FeedModel P Ω m)}
+    [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
     {δ : Set P → Set P → ℝ} [IsNormalizedPseudometric δ]
     {cmp : Finset P → Finset P → ThresholdGrid m → Bool}
     (hcmp : ∀ (S T : Finset P) (r : ThresholdGrid m),
@@ -842,8 +1224,8 @@ theorem decideDynamicSatisfiableWith_eq_true_iff
 `decideDynamicValidWith cmp φ = true` iff $\varphi$ is valid over network models relative to
 $\delta$. -/
 theorem decideDynamicValidWith_eq_true_iff
-    [Nonempty P] [Fintype P] [DecidableEq P] [Fintype Ω] [DecidableEq Ω] [NeZero m]
-    {Feeds : Set (FeedModel P Ω m)}
+    [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
     {δ : Set P → Set P → ℝ} [IsNormalizedPseudometric δ]
     {cmp : Finset P → Finset P → ThresholdGrid m → Bool}
     (hcmp : ∀ (S T : Finset P) (r : ThresholdGrid m),
@@ -856,20 +1238,20 @@ theorem decideDynamicValidWith_eq_true_iff
     dynamicSatisfiable_iff_staticSatisfiable_dynRedWith hcmp (.neg φ)]
   rfl
 
-/-- Boolean decision procedure for dynamic satisfiability of $\varphi \in \mathcal{L}_D$ given a
-`Decidable` witness `hdec` for grid comparisons $\lceil \delta(S, T) \rceil_G \le r$. -/
-noncomputable def decideDynamicSatisfiable [Nonempty P] [Fintype P] [DecidableEq P]
-    [Fintype Ω] [DecidableEq Ω] [NeZero m] {Feeds : Set (FeedModel P Ω m)}
+/-- Computable Boolean decision procedure for dynamic satisfiability of $\varphi \in \mathcal{L}_D$
+given a `Decidable` witness `hdec` for grid comparisons $\lceil \delta(S, T) \rceil_G \le r$. -/
+@[expose] def decideDynamicSatisfiable [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
     (δ : Set P → Set P → ℝ)
     (hdec : ∀ (S T : Finset P) (r : ThresholdGrid m),
       Decidable (gridCeil m (δ (S : Set P) (T : Set P)) ≤ r))
     (φ : DynamicFormula P Ω m Feeds) : Bool :=
   decideDynamicSatisfiableWith (fun S T r ↦ @decide _ (hdec S T r)) φ
 
-/-- Boolean decision procedure for dynamic validity of $\varphi \in \mathcal{L}_D$ given a
-`Decidable` witness `hdec` for grid comparisons $\lceil \delta(S, T) \rceil_G \le r$. -/
-noncomputable def decideDynamicValid [Nonempty P] [Fintype P] [DecidableEq P]
-    [Fintype Ω] [DecidableEq Ω] [NeZero m] {Feeds : Set (FeedModel P Ω m)}
+/-- Computable Boolean decision procedure for dynamic validity of $\varphi \in \mathcal{L}_D$ given
+a `Decidable` witness `hdec` for grid comparisons $\lceil \delta(S, T) \rceil_G \le r$. -/
+@[expose] def decideDynamicValid [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
     (δ : Set P → Set P → ℝ)
     (hdec : ∀ (S T : Finset P) (r : ThresholdGrid m),
       Decidable (gridCeil m (δ (S : Set P) (T : Set P)) ≤ r))
@@ -879,8 +1261,8 @@ noncomputable def decideDynamicValid [Nonempty P] [Fintype P] [DecidableEq P]
 /-- **Corollary 4.5 (`cor:dynamic-decidability`), satisfiability**:
 `decideDynamicSatisfiable δ hdec φ = true` iff $\varphi$ is satisfiable over network models. -/
 theorem decideDynamicSatisfiable_eq_true_iff
-    [Nonempty P] [Fintype P] [DecidableEq P] [Fintype Ω] [DecidableEq Ω] [NeZero m]
-    {Feeds : Set (FeedModel P Ω m)}
+    [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
     (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (hdec : ∀ (S T : Finset P) (r : ThresholdGrid m),
       Decidable (gridCeil m (δ (S : Set P) (T : Set P)) ≤ r))
@@ -891,8 +1273,8 @@ theorem decideDynamicSatisfiable_eq_true_iff
 /-- **Corollary 4.5 (`cor:dynamic-decidability`), validity**:
 `decideDynamicValid δ hdec φ = true` iff $\varphi$ is valid over network models. -/
 theorem decideDynamicValid_eq_true_iff
-    [Nonempty P] [Fintype P] [DecidableEq P] [Fintype Ω] [DecidableEq Ω] [NeZero m]
-    {Feeds : Set (FeedModel P Ω m)}
+    [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
     (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (hdec : ∀ (S T : Finset P) (r : ThresholdGrid m),
       Decidable (gridCeil m (δ (S : Set P) (T : Set P)) ≤ r))
@@ -900,12 +1282,12 @@ theorem decideDynamicValid_eq_true_iff
     decideDynamicValid δ hdec φ = true ↔ DynamicFormula.DynamicValid δ φ :=
   decideDynamicValidWith_eq_true_iff (fun S T r ↦ @decide_eq_true_iff _ (hdec S T r)) φ
 
-/-- `DecidablePred` constructor for `DynamicFormula.DynamicSatisfiable δ` from decidable grid
-comparisons. -/
-@[instance_reducible]
-noncomputable def decidableDynamicSatisfiableOfDecidableGrid
-    [Nonempty P] [Fintype P] [DecidableEq P] [Fintype Ω] [DecidableEq Ω] [NeZero m]
-    {Feeds : Set (FeedModel P Ω m)}
+/-- Computable `DecidablePred` constructor for `DynamicFormula.DynamicSatisfiable δ` from decidable
+grid comparisons. -/
+@[expose, instance_reducible]
+def decidableDynamicSatisfiableOfDecidableGrid
+    [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
     (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (hdec : ∀ (S T : Finset P) (r : ThresholdGrid m),
       Decidable (gridCeil m (δ (S : Set P) (T : Set P)) ≤ r)) :
@@ -913,12 +1295,12 @@ noncomputable def decidableDynamicSatisfiableOfDecidableGrid
   fun φ ↦ decidable_of_iff (decideDynamicSatisfiable δ hdec φ = true)
     (decideDynamicSatisfiable_eq_true_iff δ hdec φ)
 
-/-- `DecidablePred` constructor for `DynamicFormula.DynamicValid δ` from decidable grid
-comparisons. -/
-@[instance_reducible]
-noncomputable def decidableDynamicValidOfDecidableGrid
-    [Nonempty P] [Fintype P] [DecidableEq P] [Fintype Ω] [DecidableEq Ω] [NeZero m]
-    {Feeds : Set (FeedModel P Ω m)}
+/-- Computable `DecidablePred` constructor for `DynamicFormula.DynamicValid δ` from decidable
+grid comparisons. -/
+@[expose, instance_reducible]
+def decidableDynamicValidOfDecidableGrid
+    [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
     (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (hdec : ∀ (S T : Finset P) (r : ThresholdGrid m),
       Decidable (gridCeil m (δ (S : Set P) (T : Set P)) ≤ r)) :
@@ -926,21 +1308,23 @@ noncomputable def decidableDynamicValidOfDecidableGrid
   fun φ ↦ decidable_of_iff (decideDynamicValid δ hdec φ = true)
     (decideDynamicValid_eq_true_iff δ hdec φ)
 
-/-- Classical `DecidablePred` instance for `DynamicFormula.DynamicSatisfiable δ`. -/
-noncomputable instance decidableDynamicSatisfiable
-    [Nonempty P] [Fintype P] [DecidableEq P] [Fintype Ω] [DecidableEq Ω] [NeZero m]
-    {Feeds : Set (FeedModel P Ω m)}
-    (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ] :
+/-- Computable `DecidablePred` instance for `DynamicFormula.DynamicSatisfiable δ` under an
+effective feed presentation and decidable grid comparisons. -/
+instance decidableDynamicSatisfiable
+    [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
+    (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ] [DecidableGridComparison m δ] :
     DecidablePred (DynamicFormula.DynamicSatisfiable (Feeds := Feeds) δ) :=
-  decidableDynamicSatisfiableOfDecidableGrid δ fun _ _ _ ↦ Classical.propDecidable _
+  decidableDynamicSatisfiableOfDecidableGrid δ DecidableGridComparison.decLe
 
-/-- Classical `DecidablePred` instance for `DynamicFormula.DynamicValid δ`. -/
-noncomputable instance decidableDynamicValid
-    [Nonempty P] [Fintype P] [DecidableEq P] [Fintype Ω] [DecidableEq Ω] [NeZero m]
-    {Feeds : Set (FeedModel P Ω m)}
-    (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ] :
+/-- Computable `DecidablePred` instance for `DynamicFormula.DynamicValid δ` under an effective
+feed presentation and decidable grid comparisons. -/
+instance decidableDynamicValid
+    [Inhabited P] [FinEnum P] [FinEnum Ω] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} [EffectiveFeeds Feeds]
+    (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ] [DecidableGridComparison m δ] :
     DecidablePred (DynamicFormula.DynamicValid (Feeds := Feeds) δ) :=
-  decidableDynamicValidOfDecidableGrid δ fun _ _ _ ↦ Classical.propDecidable _
+  decidableDynamicValidOfDecidableGrid δ DecidableGridComparison.decLe
 
 end DynamicDecidability
 

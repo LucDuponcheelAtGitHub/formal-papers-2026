@@ -24,6 +24,7 @@ import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
@@ -72,13 +73,19 @@ deep lid-driven cavity formulation of Roohi and McDevitt (`arXiv:2610.38814v1`):
   `Papers.arxiv_2610_38814.saddleFlow_stagnation_saddle`.
 * `Papers.arxiv_2610_38814.lowerCornerSample_mem_interior_and_masked`,
   `helmholtzWitness_existsUnique`, `ssbWitness_descent`.
+* `Papers.arxiv_2610_38814.depthAmplitudeU_O_h_sq_witness`,
+  `Papers.arxiv_2610_38814.depthAmplitudeOmega_O_h_sq_witness`,
+  `Papers.arxiv_2610_38814.depthAmplitudeP_O_h_sq_witness`,
+  `Papers.arxiv_2610_38814.depthAmplitude_and_energyFraction_nonzero_witness`,
+  `Papers.arxiv_2610_38814.generalAspectMasks_witness`,
+  `Papers.arxiv_2610_38814.metrics_and_config_nonzero_witness`.
 
 ## Source correspondence
 
 * `main.tex`, Sections 2--5 (`arXiv:2610.38814v1`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_38814
 
@@ -86,13 +93,13 @@ namespace Papers.arxiv_2610_38814
 
 /-- Helper affine layer constructor with diagonal weight `0.05`, off-diagonal weight `0.01`,
 and non-zero biases for constructing `deepCavityWitnessNet`. -/
-noncomputable def witnessAffineLayer (m n : ℕ) : NeuralNetwork.AffineLayer m n where
+@[expose] noncomputable def witnessAffineLayer (m n : ℕ) : NeuralNetwork.AffineLayer m n where
   weight := Matrix.of fun i j ↦ if (i : ℕ) = (j : ℕ) then (0.05 : ℝ) else 0.01
   bias := fun i ↦ if (i : ℕ) = 0 then (0.1 : ℝ) else -0.02
 
 /-- Concrete 6-hidden-layer, width-64 `Real.tanh` neural network with non-zero weights and
 biases across all 7 affine layers (`dims = [2, 64, 64, 64, 64, 64, 64, 2]`). -/
-noncomputable def deepCavityWitnessNet : NeuralNetwork.ANN :=
+@[expose] noncomputable def deepCavityWitnessNet : NeuralNetwork.ANN :=
   ⟨2, 2,
     .cons (witnessAffineLayer 2 64) <|
     .cons (witnessAffineLayer 64 64) <|
@@ -536,14 +543,14 @@ theorem lowerCornerSample_mem_interior_and_masked :
   intro qL qR
   have htheta_lo : (0.01 : ℝ) ≤ Real.pi / 4 := by linarith [Real.two_le_pi]
   have htheta_hi : Real.pi / 4 ≤ Real.pi / 2 - 0.01 := by linarith [Real.two_le_pi]
-  have hL_int := lowerLeftCornerMap_mem_interior (W := 1) (r := 0.01) (θ := Real.pi / 4)
-    one_pos (by norm_num) (by norm_num) htheta_lo htheta_hi
-  have hR_int := lowerRightCornerMap_mem_interior (W := 1) (r := 0.01) (θ := Real.pi / 4)
-    one_pos (by norm_num) (by norm_num) htheta_lo htheta_hi
-  have hL_excl := lowerLeftCornerMap_upperCornerExcluded (W := 1) (r := 0.01) (θ := Real.pi / 4)
-    one_pos (by norm_num) (by norm_num) htheta_lo htheta_hi
-  have hR_excl := lowerRightCornerMap_upperCornerExcluded (W := 1) (r := 0.01) (θ := Real.pi / 4)
-    one_pos (by norm_num) (by norm_num) htheta_lo htheta_hi
+  have hL_int := lowerLeftCornerMap_mem_interior (W := 1) (D := 5) (r := 0.01) (θ := Real.pi / 4)
+    one_pos (by norm_num) (by norm_num) (by norm_num) htheta_lo htheta_hi
+  have hR_int := lowerRightCornerMap_mem_interior (W := 1) (D := 5) (r := 0.01) (θ := Real.pi / 4)
+    one_pos (by norm_num) (by norm_num) (by norm_num) htheta_lo htheta_hi
+  have hL_excl := lowerLeftCornerMap_upperCornerExcluded (W := 1) (D := 5) (r := 0.01)
+    (θ := Real.pi / 4) one_pos (by norm_num) (by norm_num) (by norm_num) htheta_lo htheta_hi
+  have hR_excl := lowerRightCornerMap_upperCornerExcluded (W := 1) (D := 5) (r := 0.01)
+    (θ := Real.pi / 4) one_pos (by norm_num) (by norm_num) (by norm_num) htheta_lo htheta_hi
   dsimp only at hL_int hR_int hL_excl hR_excl
   have hL_lt1 : qL.2 < 1 := by simpa [qL] using hL_int.2.2.2
   have hR_lt1 : qR.2 < 1 := by simpa [qR] using hR_int.2.2.2
@@ -648,5 +655,228 @@ theorem ssbWitness_descent :
     simp only [ssbSearchDirection_apply, dotProduct, Fin.sum_univ_two, H, g, gNext]
     norm_num
   exact ⟨hdesc, wolfeCurvature_inner_pos (by norm_num) (by norm_num) hdesc hwolfe⟩
+
+/-! ### Depth-Amplitude O(h²), Nonzero Evaluation, General-Mask, and Metric Witnesses -/
+
+/-- Non-degenerate `O(h²)` convergence witness instantiating `discreteDepthAmplitudeU_error_O_h_sq`
+on `u(x, h) = x`, `v(x, h) = 1` over `[0, 1]` (`W = 1`, `A_u(0) = √(4 / 3) > 0`). -/
+theorem depthAmplitudeU_O_h_sq_witness :
+    let u : ℝ → ℝ → ℝ := fun x _ ↦ x
+    let v : ℝ → ℝ → ℝ := fun _ _ ↦ 1
+    0 < depthAmplitudeU 1 u v 0 ∧
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {n : ℕ}, 0 < n →
+      |discreteDepthAmplitudeU 1 n u v 0 - depthAmplitudeU 1 u v 0| ≤
+        C * (intervalIntegral.trapezoidalStep 0 1 n) ^ 2 := by
+  intro u v
+  have hpos : 0 < depthAmplitudeU 1 u v 0 :=
+    depthAmplitudeU_pos (by norm_num) continuousOn_id continuousOn_const
+      ⟨1, ⟨by norm_num, by norm_num⟩, Or.inl (by norm_num)⟩
+  refine ⟨hpos, discreteDepthAmplitudeU_error_O_h_sq (by norm_num)
+    (fun x _ ↦ hasDerivAt_id x) (fun _ _ ↦ hasDerivAt_const _ 1) continuousOn_const
+    (fun _ _ ↦ hasDerivAt_const _ 1) (fun _ _ ↦ hasDerivAt_const _ 0) continuousOn_const hpos⟩
+
+/-- Non-degenerate `O(h²)` convergence witness instantiating
+`discreteDepthAmplitudeOmega_error_O_h_sq` on `ω(x, h) = x` over `[0, 1]`
+(`W = 1`, `A_ω(0) = √(1 / 3) > 0`). -/
+theorem depthAmplitudeOmega_O_h_sq_witness :
+    let omega : ℝ → ℝ → ℝ := fun x _ ↦ x
+    0 < depthAmplitudeOmega 1 omega 0 ∧
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {n : ℕ}, 0 < n →
+      |discreteDepthAmplitudeOmega 1 n omega 0 - depthAmplitudeOmega 1 omega 0| ≤
+        C * (intervalIntegral.trapezoidalStep 0 1 n) ^ 2 := by
+  intro omega
+  have hpos : 0 < depthAmplitudeOmega 1 omega 0 :=
+    depthAmplitudeOmega_pos (by norm_num) continuousOn_id
+      ⟨1, ⟨by norm_num, by norm_num⟩, by norm_num⟩
+  refine ⟨hpos, discreteDepthAmplitudeOmega_error_O_h_sq (by norm_num)
+    (fun x _ ↦ hasDerivAt_id x) (fun _ _ ↦ hasDerivAt_const _ 1) continuousOn_const hpos⟩
+
+/-- Non-degenerate `O(h²)` convergence witness instantiating
+`discreteDepthAmplitudeP_error_O_h_sq` on `p(x, h) = x + 1` over `[0, 1]`
+(`W = 1`, `A_p(0) = √(1 / 12) > 0`). -/
+theorem depthAmplitudeP_O_h_sq_witness :
+    let p : ℝ → ℝ → ℝ := fun x _ ↦ x + 1
+    0 < depthAmplitudeP 1 p 0 ∧
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {n : ℕ}, 0 < n →
+      |discreteDepthAmplitudeP 1 n p 0 - depthAmplitudeP 1 p 0| ≤
+        C * (intervalIntegral.trapezoidalStep 0 1 n) ^ 2 := by
+  intro p
+  have hp : ∀ x ∈ Set.Icc (0 : ℝ) 1, HasDerivAt (fun x' ↦ p x' 0) 1 x := fun x _ ↦ by
+    simpa [p] using (hasDerivAt_id x).add_const (1 : ℝ)
+  have hpos : 0 < depthAmplitudeP 1 p 0 :=
+    depthAmplitudeP_pos (by norm_num) (continuousOn_id.add continuousOn_const)
+      ⟨0, ⟨by norm_num, by norm_num⟩, 1, ⟨by norm_num, by norm_num⟩, by norm_num [p]⟩
+  refine ⟨hpos, discreteDepthAmplitudeP_error_O_h_sq (by norm_num)
+    hp (fun _ _ ↦ hasDerivAt_const _ 1) continuousOn_const hpos⟩
+
+/-- Exact nonzero evaluation witnesses across the strict `module` boundary for
+`depthAmplitude{U,P,Omega}`, `discreteHorizontalMeanP`, `discreteDepthAmplitude{U,P,Omega}`,
+and `upperEnergyFraction`. -/
+theorem depthAmplitude_and_energyFraction_nonzero_witness :
+    let u : ℝ → ℝ → ℝ := fun x _ ↦ x
+    let v : ℝ → ℝ → ℝ := fun _ _ ↦ 1
+    let p : ℝ → ℝ → ℝ := fun x _ ↦ x + 1
+    let omega : ℝ → ℝ → ℝ := fun x _ ↦ x
+    depthAmplitudeU 1 u v 0 = Real.sqrt (4 / 3) ∧
+    depthAmplitudeOmega 1 omega 0 = Real.sqrt (1 / 3) ∧
+    depthAmplitudeP 1 p 0 = Real.sqrt (1 / 12) ∧
+    discreteHorizontalMeanP 1 2 p 0 = 3 / 2 ∧
+    discreteDepthAmplitudeU 1 2 u v 0 = Real.sqrt (11 / 8) ∧
+    discreteDepthAmplitudeP 1 2 p 0 = Real.sqrt (1 / 8) ∧
+    discreteDepthAmplitudeOmega 1 2 omega 0 = Real.sqrt (3 / 8) ∧
+    upperEnergyFraction (fun h ↦ h + 1) 1 2 = 5 / 8 := by
+  intro u v p omega
+  have hIntX2 : ∫ x in (0 : ℝ)..1, x ^ 2 = 1 / 3 := by
+    rw [integral_pow 2]
+    norm_num
+  have hIntX : ∫ x in (0 : ℝ)..1, x = 1 / 2 := by
+    rw [integral_id]
+    norm_num
+  have hIntU : ∫ x in (0 : ℝ)..1, (x ^ 2 + (1 : ℝ) ^ 2) = 4 / 3 := by
+    rw [intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) 0 1)
+      intervalIntegrable_const]
+    simp only [one_pow, intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one, hIntX2]
+    norm_num
+  have hMeanP : horizontalMeanPressure 1 p 0 = 3 / 2 := by
+    rw [horizontalMeanPressure_def]
+    dsimp only [p]
+    rw [intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) 0 1)
+      intervalIntegrable_const]
+    simp only [hIntX, intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one]
+    norm_num
+  have hIntP : ∫ x in (0 : ℝ)..1, (x + 1 - (3 / 2 : ℝ)) ^ 2 = 1 / 12 := by
+    have hEq : (fun x : ℝ ↦ (x + 1 - (3 / 2 : ℝ)) ^ 2) = fun x ↦ x ^ 2 - x + 1 / 4 := by
+      ext x; ring
+    rw [hEq, intervalIntegral.integral_add
+      ((Continuous.intervalIntegrable (by fun_prop) 0 1).sub
+        (Continuous.intervalIntegrable (by fun_prop) 0 1)) intervalIntegrable_const,
+      intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) 0 1)
+        (Continuous.intervalIntegrable (by fun_prop) 0 1)]
+    simp only [hIntX2, hIntX, intervalIntegral.integral_const, sub_zero, smul_eq_mul]
+    norm_num
+  have hDiscMean : discreteHorizontalMeanP 1 2 p 0 = 3 / 2 := by
+    rw [discreteHorizontalMeanP_def]
+    simp only [intervalIntegral.compositeTrapezoidal_def, Finset.sum_range_succ,
+      Finset.range_zero, Finset.sum_empty, zero_add, intervalIntegral.trapezoidalRule_def,
+      intervalIntegral.trapezoidalNode_def, intervalIntegral.trapezoidalStep_def, p]
+    norm_num
+  have hIntE12 : ∫ h in (1 : ℝ)..2, (h + 1) = 5 / 2 := by
+    rw [intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) 1 2)
+      intervalIntegrable_const, integral_id, intervalIntegral.integral_const]
+    norm_num
+  have hIntE02 : ∫ h in (0 : ℝ)..2, (h + 1) = 4 := by
+    rw [intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) 0 2)
+      intervalIntegrable_const, integral_id, intervalIntegral.integral_const]
+    norm_num
+  refine ⟨?_, ?_, ?_, hDiscMean, ?_, ?_, ?_, ?_⟩
+  · rw [depthAmplitudeU_def]
+    simp only [u, v]
+    rw [hIntU]
+    norm_num
+  · rw [depthAmplitudeOmega_def]
+    simp only [omega]
+    rw [hIntX2]
+    norm_num
+  · rw [depthAmplitudeP_def, hMeanP]
+    simp only [p]
+    rw [hIntP]
+    norm_num
+  · rw [discreteDepthAmplitudeU_def]
+    simp only [intervalIntegral.compositeTrapezoidal_def, Finset.sum_range_succ,
+      Finset.range_zero, Finset.sum_empty, zero_add, intervalIntegral.trapezoidalRule_def,
+      intervalIntegral.trapezoidalNode_def, intervalIntegral.trapezoidalStep_def, u, v]
+    norm_num
+  · rw [discreteDepthAmplitudeP_def, hDiscMean]
+    simp only [intervalIntegral.compositeTrapezoidal_def, Finset.sum_range_succ,
+      Finset.range_zero, Finset.sum_empty, zero_add, intervalIntegral.trapezoidalRule_def,
+      intervalIntegral.trapezoidalNode_def, intervalIntegral.trapezoidalStep_def, p]
+    norm_num
+  · rw [discreteDepthAmplitudeOmega_def]
+    simp only [intervalIntegral.compositeTrapezoidal_def, Finset.sum_range_succ,
+      Finset.range_zero, Finset.sum_empty, zero_add, intervalIntegral.trapezoidalRule_def,
+      intervalIntegral.trapezoidalNode_def, intervalIntegral.trapezoidalStep_def, omega]
+    norm_num
+  · rw [upperEnergyFraction_def, hIntE12, hIntE02]
+    norm_num
+
+/-- Generalized `(W, D) ≠ (1, 5)` witness for all four regional evaluation masks at
+`(W, D) = (2, 2)`, exercising strict-module unfolding via `inInteriorMask_iff`,
+`inUpperLeftMask_iff`, `inCommonFloorMask_iff`, and `inDetailedFloorMask_iff`. -/
+theorem generalAspectMasks_witness :
+    inInteriorMask 2 2 0.2 1.8 ∧
+    inUpperLeftMask 2 2 0.2 1.8 ∧
+    inInteriorMask 2 2 1 0.5 ∧
+    inCommonFloorMask 2 2 1 0.5 ∧
+    inDetailedFloorMask 2 2 1 0.5 ∧
+    inCommonFloorMask 2 2 1 1.0 ∧
+    ¬ inDetailedFloorMask 2 2 1 1.0 := by
+  rw [inUpperLeftMask_iff, inCommonFloorMask_iff, inDetailedFloorMask_iff,
+    inCommonFloorMask_iff, inDetailedFloorMask_iff, inInteriorMask_iff, inInteriorMask_iff,
+    inInteriorMask_iff]
+  norm_num
+
+/-- Strict-module nonzero evaluation witnesses for `vorticityRMS`, `velocityRMS`, `pressureRMS`,
+`velocityNRMSE`, `vorticityNRMSE`, `pressureNRMSE`, `spectralTensorEval`, collocation weights,
+optimizer schedule, half-envelope config, and nondimensionalization helpers. -/
+theorem metrics_and_config_nonzero_witness :
+    let R1 : Finset (Fin 2) := {0}
+    let R2 : Finset (Fin 2) := {0, 1}
+    vorticityRMS 1 2 R2 ![1, 2] ![0, 0] = (1 / 2 : ℝ) * Real.sqrt (5 / 2) ∧
+    velocityRMS 2 R1 ![3, 0] ![4, 0] ![0, 0] ![0, 0] = 10 ∧
+    pressureRMS 2 3 R1 ![2, 0] ![0, 0] = 36 ∧
+    velocityNRMSE R1 ![4, 0] ![0, 0] ![1, 0] ![0, 0] = 3 ∧
+    vorticityNRMSE R1 ![4, 0] ![1, 0] = 3 ∧
+    pressureNRMSE R1 ![4, 0] ![1, 0] = 3 ∧
+    spectralTensorEval 1 (fun _ _ ↦ 1) (fun _ x ↦ x + 1) 1 2 = 24 ∧
+    balancedMixtureWeights.wDomain = 0.50 ∧
+    refinedPrecursorWeights.wCorner = 0.20 ∧
+    detailedWorkflowSchedule.soapSteps = 10000 ∧
+    (halfEnvelopePINNConfig 1000).kappa = 2.106 ∧
+    nondimCoord 2 3 = 3 / 2 ∧
+    nondimVel 4 6 = 3 / 2 ∧
+    nondimPressure 2 3 1 19 = 1 ∧
+    heightEquiv (standardCavityDomain 1000) 1 = 5 := by
+  intro R1 R2
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [vorticityRMS_def]
+    have hcard : R2.card = 2 := by decide
+    simp [R2, hcard]
+    norm_num
+  · rw [velocityRMS_def]
+    simp only [R1, Finset.sum_singleton, Finset.card_singleton, Nat.cast_one, Matrix.cons_val_zero,
+      sub_zero, div_one]
+    rw [show (3 : ℝ) ^ 2 + 4 ^ 2 = 5 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+    norm_num
+  · rw [pressureRMS_def]
+    simp [R1]
+    norm_num
+  · rw [velocityNRMSE_def, velocityRMS_def, velocityRMS_def]
+    simp [R1]
+    norm_num
+  · rw [vorticityNRMSE_def, vorticityRMS_def, vorticityRMS_def]
+    simp [R1]
+    norm_num
+  · rw [pressureNRMSE_def, pressureRMS_def, pressureRMS_def]
+    simp [R1]
+    norm_num
+  · rw [spectralTensorEval_def]
+    simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+    norm_num
+  · exact balancedMixtureWeights_wDomain
+  · exact refinedPrecursorWeights_wCorner
+  · exact detailedWorkflowSchedule_soapSteps
+  · exact halfEnvelopePINNConfig_kappa_eq 1000
+  · rw [nondimCoord_def]
+  · rw [nondimVel_def]
+    norm_num
+  · rw [nondimPressure_def]
+    norm_num
+  · rw [heightEquiv_apply, heightFromFloor_lid, standardCavityDomain_D]
+
+attribute [nolint defsWithUnderscore]
+  witnessAffineLayer deepCavityWitnessNet
+  poiseuilleCavityU poiseuilleCavityV poiseuilleCavityP
+  vortexCavityU vortexCavityV vortexCavityP
+  saddleFlowU saddleFlowV saddleFlowP
 
 end Papers.arxiv_2610_38814

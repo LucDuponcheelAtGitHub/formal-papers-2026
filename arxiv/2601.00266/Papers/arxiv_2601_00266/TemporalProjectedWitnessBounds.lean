@@ -22,11 +22,11 @@ import Papers.arxiv_2601_00266.ScroogeApprox
 Supporting concrete parameter bounds, proxy-variance estimates, and diagonal-ensemble block
 reductions for the joint non-vacuity witness `temporalProjected_witness` on
 `(Fin 2 × Fin 1000000) × Fin (10 ^ 16)` at `k = 2` for `arXiv:2601.00266v3` (`main_v8.tex`,
-Sec. III.B.2 `\label{prop:scrooge_from_temporal}` l.519–521 and App. D.2 l.2045–2119).
+Sec. III.B.2 Proposition 1 l.519–521 and App. D.2 l.2045–2119).
 
 ## Source correspondence
 `main_v8.tex` (`arXiv:2601.00266v3`): Sec. III.B.2
-(`\label{prop:scrooge_from_temporal}`, lines 519–521) and App. D.2 (lines 2045–2119).
+(Proposition 1, lines 519–521) and App. D.2 (lines 2045–2119).
 -/
 
 public section

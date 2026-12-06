@@ -60,10 +60,10 @@ analysis to algebra and back* (`arXiv:2602.10926v1`), proved under standard Lean
 ## Source correspondence
 
 * `2026-02-10_MomenteOperators.tex` (`arXiv:2602.10926v1`,
-  Ch. 4, §4.2, `\label{ch:topVecSpaces}`, lines 1906–2096):
-  `\label{dfn:LF}`, `\label{exm:polyLF}`, stage-restriction continuity proposition (lines
-  1944–1961), `\label{exm:dualPoly}`, LF-completeness theorem (lines 2000–2002),
-  `\label{eq:polyConvergence}`, closedness of $\mathrm{Pos}(K)$ in the LF-topology (lines
+  Ch. 4, §4.2, lines 1906–2096):
+  Definition 42, Example 43, stage-restriction continuity proposition (lines
+  1944–1961), Example 45, LF-completeness theorem (lines 2000–2002),
+  Eq. (18), closedness of $\mathrm{Pos}(K)$ in the LF-topology (lines
   2067–2095).
 
 ## Formalization notes
@@ -109,6 +109,7 @@ private lemma frechet_locallyConvex_real {𝕜 V : Type*} [RCLike 𝕜] [AddComm
 
 /-- A sequence of subspaces `step : ℕ → Submodule 𝕜 E` equipped with uniform structures `u` is a
 **strict LF defining sequence** for `E`. -/
+@[nolint defsWithUnderscore]
 def IsStrictLFDefiningSequence (𝕜 : Type*) {E : Type*} [RCLike 𝕜]
     [AddCommGroup E] [Module 𝕜 E] [Module ℝ E] [IsScalarTower ℝ 𝕜 E]
     [tE : TopologicalSpace E]
@@ -683,7 +684,7 @@ end StrictLFSpaceTheory
 section PolyLF
 
 /-- Canonical Fréchet uniform structure on a finite-dimensional $\mathbb{K}$-vector space $V$. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def finiteDimUniformSpace (𝕜 V : Type*) [RCLike 𝕜] [AddCommGroup V] [Module 𝕜 V]
     [FiniteDimensional 𝕜 V] : UniformSpace V :=
   UniformSpace.comap (Module.finBasis 𝕜 V).equivFun inferInstance
@@ -705,7 +706,7 @@ private lemma finiteDimUniformSpace_isFrechetSpace (𝕜 V : Type*) [RCLike 𝕜
     (UniformEquiv.completeSpace_iff he_equiv).mpr inferInstance⟩
 
 /-- Canonical Fréchet uniform structure on `MvPolynomial.restrictTotalDegree (Fin n) 𝕜 d`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def polyDegreeUniformSpace (n : ℕ) (𝕜 : Type*) [RCLike 𝕜] (d : ℕ) :
     UniformSpace (MvPolynomial.restrictTotalDegree (Fin n) 𝕜 d) :=
   finiteDimUniformSpace 𝕜 (MvPolynomial.restrictTotalDegree (Fin n) 𝕜 d)
@@ -724,7 +725,7 @@ private lemma polyDegree_mono {n : ℕ} {𝕜 : Type*} [CommSemiring 𝕜] {d₁
     (((MvPolynomial.mem_restrictTotalDegree (Fin n) d₁ p).mp hp).trans h)
 
 /-- The strict LF-space topology `polyLFTopology n 𝕜` on `MvPolynomial (Fin n) 𝕜`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def polyLFTopology (n : ℕ) (𝕜 : Type*) [RCLike 𝕜] :
     TopologicalSpace (MvPolynomial (Fin n) 𝕜) :=
   let _ : ∀ d, TopologicalSpace (MvPolynomial.restrictTotalDegree (Fin n) 𝕜 d) :=
@@ -838,6 +839,7 @@ theorem polyRieszFunctional_continuous (n : ℕ) (𝕜 : Type*) [RCLike 𝕜]
 
 /-- The continuous dual of `(MvPolynomial (Fin n) 𝕜, polyLFTopology n 𝕜)` is $\mathbb{K}$-linearly
 isomorphic to the sequence space `(Fin n →₀ ℕ) → 𝕜` via Riesz functionals. -/
+@[nolint defsWithUnderscore]
 def polyDualEquivSeq (n : ℕ) (𝕜 : Type*) [RCLike 𝕜] :
     let _ : TopologicalSpace (MvPolynomial (Fin n) 𝕜) := polyLFTopology n 𝕜
     (MvPolynomial (Fin n) 𝕜 →L[𝕜] 𝕜) ≃ₗ[𝕜] ((Fin n →₀ ℕ) → 𝕜) where

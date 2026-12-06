@@ -103,17 +103,17 @@ analysis to algebra and back* (`arXiv:2602.10926v1`), under standard Lean axioms
 
 ## Source correspondence
 
-- Chapter 6 (`\label{ch:lieGroups}`), §§6.1–6.2 and Chapter 6 Problems of `arXiv:2602.10926v1`:
-  `\label{GlnR}`, `\label{exms:lieAlgebras}`, `\label{glnr}`, `\label{prob:lieAlgebras}`,
-  `\label{tangentspace}` (Warner Prop. 3.7), `\label{thm:lieGroupAlegbra1:1}` (Warner Thm. 3.19),
-  `\label{dfn:matrixExp}`, L3072–3096, `\label{prop:matrixExp}` (i)–(ix), L3150–3193,
-  `\label{SlnR}`, `\label{slnR}`, `\label{thm:expProperties}` (i)–(iii), `\label{cor:invertable}`,
+- Chapter 6, §§6.1–6.2 and Chapter 6 Problems of `arXiv:2602.10926v1`:
+  Examples 73, Examples 76, Eq. (L3000), Ch. 6, Problem 1,
+  Proposition 77 (Warner Prop. 3.7), Theorem 81 (Warner Thm. 3.19),
+  Definition 82, L3072–3096, Proposition 85 (i)–(ix), L3150–3193,
+  Example 87, Eq. (L3218), Theorem 88 (i)–(iii), Corollary 89,
   and Problems L3405–3454 (with `O(n, ℝ)` / `SO(n, ℝ)` embedded Lie subgroup status and Lie
   algebra identification completed in `Papers.«arxiv-2602.10926».ChapterExercises`).
 
 ## Formalization notes
 
-- Corollary `\label{cor:invertable}` (L3253–3260 of `arXiv:2602.10926v1`) states over $\mathbb{R}$
+- Corollary 89 (L3253–3260 of `arXiv:2602.10926v1`) states over $\mathbb{R}$
   the one-way implication $X \in \mathrm{GL}(n, \mathbb{R}) \implies \exists A \in
   \mathfrak{gl}(n, \mathbb{R}), X = \exp A$.
   Over $\mathbb{R}$, $\det(\exp A) = e^{\mathrm{tr}\,A} > 0$, so reflections (`reflectDiag 0`,
@@ -125,7 +125,7 @@ analysis to algebra and back* (`arXiv:2602.10926v1`), under standard Lean axioms
   $\mathrm{GL}^+(n, \mathbb{R})$ (`real_generalLinearGroup_exists_eq_exp_mul_exp`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -185,29 +185,31 @@ section LieAlgebraExamples
 
 /-- Wrapper equipping any real vector space `V` with the identically zero abelian Lie bracket,
 reusing `FrechetLie.AbelianFrechetLie` from `PaperLib`. -/
+@[nolint defsWithUnderscore]
 public abbrev AbelianLie := FrechetLie.AbelianFrechetLie
 
 namespace AbelianLie
 
 variable {V : Type*}
 
-theorem zero_toVec [Zero V] : (0 : AbelianLie V).toVec = 0 := rfl
-theorem add_toVec [Add V] (x y : AbelianLie V) : (x + y).toVec = x.toVec + y.toVec := rfl
-theorem neg_toVec [Neg V] (x : AbelianLie V) : (-x).toVec = -x.toVec := rfl
-theorem sub_toVec [Sub V] (x y : AbelianLie V) : (x - y).toVec = x.toVec - y.toVec := rfl
+theorem zero_toVec [Zero V] : (0 : AbelianLie V).toVec = 0 := by rfl
+theorem add_toVec [Add V] (x y : AbelianLie V) : (x + y).toVec = x.toVec + y.toVec := by rfl
+theorem neg_toVec [Neg V] (x : AbelianLie V) : (-x).toVec = -x.toVec := by rfl
+theorem sub_toVec [Sub V] (x y : AbelianLie V) : (x - y).toVec = x.toVec - y.toVec := by rfl
 theorem smul_toVec [AddCommGroup V] [Module ℝ V] (c : ℝ) (x : AbelianLie V) :
-    (c • x).toVec = c • x.toVec := rfl
-theorem bracket_eq_zero [AddCommGroup V] (x y : AbelianLie V) : ⁅x, y⁆ = 0 := rfl
+    (c • x).toVec = c • x.toVec := by rfl
+theorem bracket_eq_zero [AddCommGroup V] (x y : AbelianLie V) : ⁅x, y⁆ = 0 := by rfl
 
 end AbelianLie
 
 /-- The matrix commutator bracket `[A, B] = A * B - B * A` on `Matrix (Fin n) (Fin n) ℝ`. -/
+@[nolint defsWithUnderscore]
 def glBracket {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   A * B - B * A
 
 @[simp]
 theorem glBracket_def {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) :
-    glBracket A B = A * B - B * A := rfl
+    glBracket A B = A * B - B * A := by rfl
 
 /-- Skew-symmetry of the matrix commutator bracket `[A, B] = -[B, A]`. -/
 theorem glBracket_anticomm {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) :
@@ -222,7 +224,7 @@ theorem glBracket_jacobi {n : ℕ} (A B C : Matrix (Fin n) (Fin n) ℝ) :
   abel
 
 /-- `Matrix (Fin n) (Fin n) ℝ` equipped with the commutator bracket is a real Lie algebra. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def glLieAlgebra (n : ℕ) :
     @LieAlgebra ℝ (Matrix (Fin n) (Fin n) ℝ) _ LieRing.ofAssociativeRing :=
   LieAlgebra.ofAssociativeAlgebra
@@ -236,31 +238,41 @@ structure Affine2DLie where
   /-- Coordinate along the second basis vector `e₁`. -/
   snd : ℝ
 
+attribute [nolint defsWithUnderscore] Affine2DLie.fst Affine2DLie.snd
+
 namespace Affine2DLie
 
 /-- First basis vector `e₀ = (1, 0)` of `Affine2DLie`. -/
+@[nolint defsWithUnderscore]
 def e₀ : Affine2DLie := ⟨1, 0⟩
 
 /-- Second basis vector `e₁ = (0, 1)` of `Affine2DLie`. -/
+@[nolint defsWithUnderscore]
 def e₁ : Affine2DLie := ⟨0, 1⟩
 
+@[nolint defsWithUnderscore]
 instance : Zero Affine2DLie := ⟨⟨0, 0⟩⟩
+@[nolint defsWithUnderscore]
 instance : Add Affine2DLie := ⟨fun u v ↦ ⟨u.fst + v.fst, u.snd + v.snd⟩⟩
+@[nolint defsWithUnderscore]
 instance : Neg Affine2DLie := ⟨fun u ↦ ⟨-u.fst, -u.snd⟩⟩
+@[nolint defsWithUnderscore]
 instance : Sub Affine2DLie := ⟨fun u v ↦ ⟨u.fst - v.fst, u.snd - v.snd⟩⟩
+@[nolint defsWithUnderscore]
 instance : SMul ℝ Affine2DLie := ⟨fun c u ↦ ⟨c * u.fst, c * u.snd⟩⟩
 
-@[simp] theorem zero_fst : (0 : Affine2DLie).fst = 0 := rfl
-@[simp] theorem zero_snd : (0 : Affine2DLie).snd = 0 := rfl
-@[simp] theorem add_fst (u v : Affine2DLie) : (u + v).fst = u.fst + v.fst := rfl
-@[simp] theorem add_snd (u v : Affine2DLie) : (u + v).snd = u.snd + v.snd := rfl
-@[simp] theorem neg_fst (u : Affine2DLie) : (-u).fst = -u.fst := rfl
-@[simp] theorem neg_snd (u : Affine2DLie) : (-u).snd = -u.snd := rfl
-@[simp] theorem sub_fst (u v : Affine2DLie) : (u - v).fst = u.fst - v.fst := rfl
-@[simp] theorem sub_snd (u v : Affine2DLie) : (u - v).snd = u.snd - v.snd := rfl
-@[simp] theorem smul_fst (c : ℝ) (u : Affine2DLie) : (c • u).fst = c * u.fst := rfl
-@[simp] theorem smul_snd (c : ℝ) (u : Affine2DLie) : (c • u).snd = c * u.snd := rfl
+@[simp] theorem zero_fst : (0 : Affine2DLie).fst = 0 := by rfl
+@[simp] theorem zero_snd : (0 : Affine2DLie).snd = 0 := by rfl
+@[simp] theorem add_fst (u v : Affine2DLie) : (u + v).fst = u.fst + v.fst := by rfl
+@[simp] theorem add_snd (u v : Affine2DLie) : (u + v).snd = u.snd + v.snd := by rfl
+@[simp] theorem neg_fst (u : Affine2DLie) : (-u).fst = -u.fst := by rfl
+@[simp] theorem neg_snd (u : Affine2DLie) : (-u).snd = -u.snd := by rfl
+@[simp] theorem sub_fst (u v : Affine2DLie) : (u - v).fst = u.fst - v.fst := by rfl
+@[simp] theorem sub_snd (u v : Affine2DLie) : (u - v).snd = u.snd - v.snd := by rfl
+@[simp] theorem smul_fst (c : ℝ) (u : Affine2DLie) : (c • u).fst = c * u.fst := by rfl
+@[simp] theorem smul_snd (c : ℝ) (u : Affine2DLie) : (c • u).snd = c * u.snd := by rfl
 
+@[nolint defsWithUnderscore]
 instance : AddCommGroup Affine2DLie where
   add_assoc u v w := by ext <;> simp [add_assoc]
   zero_add u := by ext <;> simp
@@ -271,6 +283,7 @@ instance : AddCommGroup Affine2DLie where
   add_comm u v := by ext <;> simp [add_comm]
   sub_eq_add_neg u v := by ext <;> simp [sub_eq_add_neg]
 
+@[nolint defsWithUnderscore]
 instance : Module ℝ Affine2DLie where
   one_smul u := by ext <;> simp
   mul_smul a b u := by ext <;> simp [mul_assoc]
@@ -279,20 +292,23 @@ instance : Module ℝ Affine2DLie where
   add_smul a b u := by ext <;> simp [add_mul]
   zero_smul u := by ext <;> simp
 
+@[nolint defsWithUnderscore]
 instance : Bracket Affine2DLie Affine2DLie :=
   ⟨fun u v ↦ ⟨0, u.fst * v.snd - u.snd * v.fst⟩⟩
 
-@[simp] theorem bracket_fst (u v : Affine2DLie) : ⁅u, v⁆.fst = 0 := rfl
+@[simp] theorem bracket_fst (u v : Affine2DLie) : ⁅u, v⁆.fst = 0 := by rfl
 
 @[simp] theorem bracket_snd (u v : Affine2DLie) :
-    ⁅u, v⁆.snd = u.fst * v.snd - u.snd * v.fst := rfl
+    ⁅u, v⁆.snd = u.fst * v.snd - u.snd * v.fst := by rfl
 
+@[nolint defsWithUnderscore]
 instance : LieRing Affine2DLie where
   add_lie u v w := by ext <;> simp; ring
   lie_add u v w := by ext <;> simp; ring
   lie_self u := by ext <;> simp; ring
   leibniz_lie u v w := by ext <;> simp; ring
 
+@[nolint defsWithUnderscore]
 instance : LieAlgebra ℝ Affine2DLie where
   lie_smul c u v := by ext <;> simp; ring
 
@@ -307,6 +323,7 @@ theorem not_isLieAbelian : ¬ IsLieAbelian Affine2DLie := by
   exact one_ne_zero h1
 
 /-- `Affine2DLie` is linearly equivalent to `ℝ × ℝ`, hence has real dimension `2`. -/
+@[nolint defsWithUnderscore]
 def linearEquivProd : Affine2DLie ≃ₗ[ℝ] ℝ × ℝ where
   toFun u := (u.fst, u.snd)
   invFun p := ⟨p.1, p.2⟩
@@ -323,7 +340,7 @@ end Affine2DLie
 
 /-- Coordinate space `Fin 3 → ℝ` equipped with the vector cross product `crossProduct` is a real
 Lie algebra. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def crossProductLieAlgebra : @LieAlgebra ℝ (Fin 3 → ℝ) _ Cross.lieRing :=
   @LieAlgebra.mk ℝ (Fin 3 → ℝ) _ Cross.lieRing inferInstance fun c u v ↦
     map_smul (crossProduct u) c v
@@ -369,10 +386,11 @@ theorem groupLieAlgebra_finiteDimensional [FiniteDimensional ℝ E] :
 
 /-- The real dimension of `GroupLieAlgebra I G` equals the dimension of the model space `E`. -/
 theorem finrank_groupLieAlgebra :
-    Module.finrank ℝ (GroupLieAlgebra I G) = Module.finrank ℝ E := rfl
+    Module.finrank ℝ (GroupLieAlgebra I G) = Module.finrank ℝ E := by rfl
 
 /-- Order-preserving bijection between Lie subalgebras of `GroupLieAlgebra I G` and connected
 immersed Lie subgroups of `G`. -/
+@[nolint defsWithUnderscore]
 def lieSubgroupCorrespondence [FiniteDimensional ℝ E] [I.Boundaryless] [LieGroup I ∞ G]
     [T2Space G] :
     LieSubalgebra ℝ (GroupLieAlgebra I G) ≃o
@@ -714,6 +732,7 @@ end MatrixExpCore
 section MatrixExpSmooth
 
 /-- The matrix exponential lifted into the general linear group `GL (Fin n) ℝ`. -/
+@[nolint defsWithUnderscore]
 def matrixExpGL {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) : GL (Fin n) ℝ where
   val := NormedSpace.exp X
   inv := NormedSpace.exp (-X)
@@ -722,7 +741,7 @@ def matrixExpGL {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) : GL (Fin n) ℝ wher
 
 @[simp]
 theorem coe_matrixExpGL {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) :
-    (matrixExpGL X : Matrix (Fin n) (Fin n) ℝ) = NormedSpace.exp X := rfl
+    (matrixExpGL X : Matrix (Fin n) (Fin n) ℝ) = NormedSpace.exp X := by rfl
 
 section GLTopology
 
@@ -767,6 +786,7 @@ theorem finrank_groupLieAlgebra_gl (n : ℕ) :
 
 attribute [local instance 100] LieRing.ofAssociativeRing in
 /-- Canonical Lie algebra isomorphism `gl(n, ℝ) ≃ₗ⁅ℝ⁆ T_1 GL(n, ℝ)`. -/
+@[nolint defsWithUnderscore]
 def glLieEquivGroupLieAlgebra (n : ℕ) :
     Matrix (Fin n) (Fin n) ℝ ≃ₗ⁅ℝ⁆
       GroupLieAlgebra 𝓘(ℝ, Matrix (Fin n) (Fin n) ℝ) (GL (Fin n) ℝ) := by
@@ -859,12 +879,13 @@ end ClassicalMatrixExamples
 section MatrixLog
 
 /-- The Hilbert–Schmidt (Frobenius) norm `√(∑_{i,j} x_{i,j}²)` on `Matrix (Fin n) (Fin n) ℝ`. -/
+@[nolint defsWithUnderscore]
 def frobeniusNorm {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   Real.sqrt (∑ i : Fin n, ∑ j : Fin n, (X i j) ^ 2)
 
 /-- Definitional formula for `frobeniusNorm`. -/
 theorem frobeniusNorm_def {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) :
-    frobeniusNorm X = Real.sqrt (∑ i : Fin n, ∑ j : Fin n, (X i j) ^ 2) := rfl
+    frobeniusNorm X = Real.sqrt (∑ i : Fin n, ∑ j : Fin n, (X i j) ^ 2) := by rfl
 
 /-- `frobeniusNorm` agrees identically with Mathlib's `Matrix.frobeniusNormedAddCommGroup` norm. -/
 theorem frobeniusNorm_eq_frobenius_norm {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) :
@@ -908,12 +929,13 @@ theorem frobeniusNorm_smul {n : ℕ} (c : ℝ) (X : Matrix (Fin n) (Fin n) ℝ) 
   simpa only [← frobeniusNorm_eq_frobenius_norm, Real.norm_eq_abs] using norm_smul c X
 
 /-- The matrix logarithm power series `∑_{k=0}^∞ ((-1)^k / (k + 1)) • (X - 1)^(k + 1)`. -/
+@[nolint defsWithUnderscore]
 def matrixLog {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   ∑' k : ℕ, ((-1 : ℝ) ^ k / ((k + 1 : ℕ) : ℝ)) • (X - 1) ^ (k + 1)
 
 /-- Definitional expansion of `matrixLog`. -/
 theorem matrixLog_def {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) :
-    matrixLog X = ∑' k : ℕ, ((-1 : ℝ) ^ k / ((k + 1 : ℕ) : ℝ)) • (X - 1) ^ (k + 1) := rfl
+    matrixLog X = ∑' k : ℕ, ((-1 : ℝ) ^ k / ((k + 1 : ℕ) : ℝ)) • (X - 1) ^ (k + 1) := by rfl
 
 /-- `matrixLog` coincides with Mathlib's `NormedSpace.log` on `Matrix (Fin n) (Fin n) ℝ`. -/
 theorem matrixLog_eq_normedSpaceLog {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) :
@@ -1195,12 +1217,13 @@ theorem reflectDiag_isUnit_and_notMem_range_matrixExp {n : ℕ} [NeZero n] :
 
 /-- Explicit `2 × 2` Jordan block `![![-1, 1], ![0, -1]]` in `SL(2, ℝ)` that has no real square
 root and hence no real matrix logarithm. -/
+@[nolint defsWithUnderscore]
 def negOneJordan2 : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![(-1 : ℝ), 1], ![0, -1]]
 
 /-- Definitional formula for `negOneJordan2`. -/
 theorem negOneJordan2_def :
-    negOneJordan2 = Matrix.of ![![(-1 : ℝ), 1], ![0, -1]] := rfl
+    negOneJordan2 = Matrix.of ![![(-1 : ℝ), 1], ![0, -1]] := by rfl
 
 /-- `negOneJordan2` has determinant `1`. -/
 theorem det_negOneJordan2 : negOneJordan2.det = 1 := by

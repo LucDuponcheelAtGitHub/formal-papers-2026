@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zbigniew Jelonek, "On mappings with
-   Jacobian one", arXiv:2607.20597, https://arxiv.org/abs/2607.20597. Original paper copyright
+   Jacobian one", arXiv:2607.20597v2, https://arxiv.org/abs/2607.20597. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,7 +54,7 @@ translation invariance, and right-composition with linear maps.
 
 ## Source correspondence
 
-- Zbigniew Jelonek, *On mappings with Jacobian one*, `arXiv:2607.20597`
+- Zbigniew Jelonek, *On mappings with Jacobian one*, `arXiv:2607.20597v2`
   (`jacobian-copy.tex`, Section 1 & Section 2):
   - Ambient space `Ω(n, d)`, variety `X(n, d)`, automorphism locus `A(n, d)`, and Jacobian
     counterexamples (`OmegaSpace`, `XVar`, `AVar`, `IsJacobianCounterexample`,
@@ -78,20 +78,24 @@ namespace Papers.arxiv_2607_20597
 /-! ### 1. Ambient affine space `Ω(n, d)` of bounded-degree polynomial maps -/
 
 /-- Monomial multi-indices on `Fin n` of total degree at most `d`. -/
+@[nolint defsWithUnderscore]
 abbrev BoundedMonomial (n d : ℕ) : Type :=
   {s : Fin n →₀ ℕ // s.degree ≤ d}
 
 /-- Coordinate indices `(i, s)` for `n`-tuples of polynomials in `n` variables of total degree at
 most `d`. -/
+@[nolint defsWithUnderscore]
 abbrev BoundedPolyCoord (n d : ℕ) : Type :=
   Fin n × {s : Fin n →₀ ℕ // s.degree ≤ d}
 
 /-- The complex affine space `Ω(n, d)` of polynomial mappings `ℂⁿ → ℂⁿ` of total degree at most
 `d`, represented as coordinate functions `BoundedPolyCoord n d → ℂ`. -/
+@[nolint defsWithUnderscore]
 abbrev OmegaSpace (n d : ℕ) : Type :=
   BoundedPolyCoord n d → ℂ
 
 /-- Polynomial tuple in `Fin n → MvPolynomial (Fin n) ℂ` associated with `F : OmegaSpace n d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def polyOf {n d : ℕ} (F : OmegaSpace n d) : Fin n → MvPolynomial (Fin n) ℂ :=
   fun i ↦ (((MvPolynomial.boundedCoefficientEquiv (Fin n) ℂ (Fin n) d).symm F i) :
     MvPolynomial (Fin n) ℂ)
@@ -146,6 +150,7 @@ theorem polyOf_inj {n d : ℕ} {F₁ F₂ : OmegaSpace n d} : polyOf F₁ = poly
 
 /-- Coordinate representation in `OmegaSpace n d` of a polynomial tuple `P` whose coordinates have
 total degree at most `d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ofPoly {n : ℕ} (d : ℕ) (P : Fin n → MvPolynomial (Fin n) ℂ)
     (hP : ∀ i, (P i).totalDegree ≤ d) : OmegaSpace n d :=
   MvPolynomial.boundedCoefficientEquiv (Fin n) ℂ (Fin n) d fun i ↦
@@ -270,6 +275,7 @@ private lemma continuous_prod_finset_complex {X ι : Type*} [TopologicalSpace X]
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
 
 /-- Pointwise polynomial map `ℂⁿ → ℂⁿ` induced by `F : OmegaSpace n d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def evalOmega {n d : ℕ} (F : OmegaSpace n d) (x : Fin n → ℂ) : Fin n → ℂ :=
   fun i ↦ MvPolynomial.eval x (polyOf F i)
 
@@ -356,6 +362,7 @@ theorem continuous_evalOmega_right {n d : ℕ} (F : OmegaSpace n d) :
 
 /-- Universal bounded-degree polynomial family over `MvPolynomial (BoundedPolyCoord n d) ℂ` whose
 `s`-th monomial coefficient in coordinate `i` is `MvPolynomial.X (i, s)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def universalPoly (n d : ℕ) :
     Fin n → MvPolynomial (Fin n) (MvPolynomial (BoundedPolyCoord n d) ℂ) :=
   fun i ↦
@@ -421,6 +428,7 @@ private lemma map_det_jacobianMatrix {R S : Type*} [CommRing R] [CommRing S] {n 
 
 /-- Coordinate polynomial in `MvPolynomial (BoundedPolyCoord n d) ℂ` representing the `m`-th
 monomial coefficient of `(jacobianMatrix (polyOf F)).det - 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jacDetSubOneCoordPoly (n d : ℕ) (m : Fin n →₀ ℕ) :
     MvPolynomial (BoundedPolyCoord n d) ℂ :=
   ((MvPolynomial.jacobianMatrix (universalPoly n d)).det - 1).coeff m
@@ -452,6 +460,7 @@ private lemma map_aeval_poly {R S σ τ : Type*} [CommSemiring R] [CommSemiring 
 
 /-- Coordinate polynomial on `BoundedPolyCoord n d₁ ⊕ BoundedPolyCoord n d₂` representing the
 `p.2`-th monomial coefficient of the `p.1`-th coordinate of `compPoly (polyOf F) (polyOf G)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compPairCoordPoly (n d₁ d₂ : ℕ) (p : Fin n × (Fin n →₀ ℕ)) :
     MvPolynomial (BoundedPolyCoord n d₁ ⊕ BoundedPolyCoord n d₂) ℂ :=
   (MvPolynomial.compPoly
@@ -663,6 +672,7 @@ theorem totalDegree_compPoly_polyOf_le {n d₁ d₂ : ℕ} (F : OmegaSpace n d�
 
 /-- Composition of `F : OmegaSpace n d₁` and `G : OmegaSpace n d₂` as an element of
 `OmegaSpace n (d₁ * d₂)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compOmega {n d₁ d₂ : ℕ} (F : OmegaSpace n d₁) (G : OmegaSpace n d₂) :
     OmegaSpace n (d₁ * d₂) :=
   ofPoly (d₁ * d₂) (MvPolynomial.compPoly (polyOf F) (polyOf G))
@@ -701,6 +711,7 @@ theorem continuous_compOmega {n d₁ d₂ : ℕ} :
 
 /-- The affine variety `X(n, d)` of polynomial maps `F ∈ Ω(n, d)` with formal Jacobian determinant
 identically equal to `1`. -/
+@[nolint defsWithUnderscore]
 def XVar (n d : ℕ) : Set (OmegaSpace n d) :=
   {F : OmegaSpace n d | (MvPolynomial.jacobianMatrix (polyOf F)).det = 1}
 
@@ -771,6 +782,7 @@ theorem XVar_zero_left_eq_univ (d : ℕ) : XVar 0 d = Set.univ := by
 
 /-- The polynomial automorphism locus `A(n, d)` of polynomial maps `F ∈ Ω(n, d)` with Jacobian
 determinant `1` that admit a two-sided polynomial inverse. -/
+@[nolint defsWithUnderscore]
 def AVar (n d : ℕ) : Set (OmegaSpace n d) :=
   {F : OmegaSpace n d |
     (MvPolynomial.jacobianMatrix (polyOf F)).det = 1 ∧ MvPolynomial.HasPolyInverse (polyOf F)}
@@ -799,6 +811,7 @@ theorem AVar_zero_right_eq_empty {n : ℕ} (hn : 1 ≤ n) : AVar n 0 = ∅ :=
 
 /-- A map `F ∈ Ω(n, d)` is a counterexample to the Jacobian Conjecture if its formal Jacobian
 determinant is `1` while `polyOf F` has no two-sided polynomial inverse. -/
+@[nolint defsWithUnderscore]
 def IsJacobianCounterexample {n d : ℕ} (F : OmegaSpace n d) : Prop :=
   (MvPolynomial.jacobianMatrix (polyOf F)).det = 1 ∧ ¬ MvPolynomial.HasPolyInverse (polyOf F)
 
@@ -826,6 +839,7 @@ theorem mem_XVar_diff_AVar_iff {n d : ℕ} {F : OmegaSpace n d} :
 /-! ### 4. Identity, translation shifts, and right-composition with linear maps -/
 
 /-- The identity polynomial map in `OmegaSpace n d` for `1 ≤ d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def idOmega (n d : ℕ) (hd : 1 ≤ d) : OmegaSpace n d :=
   ofPoly d MvPolynomial.X fun i ↦ (MvPolynomial.totalDegree_X (R := ℂ) i).le.trans hd
 
@@ -855,6 +869,7 @@ theorem idOmega_mem_XVar (n d : ℕ) (hd : 1 ≤ d) : idOmega n d hd ∈ XVar n 
   AVar_subset_XVar n d (idOmega_mem_AVar n d hd)
 
 /-- Constant polynomial map `x ↦ b` in `OmegaSpace n d` (defined for all `d : ℕ`). -/
+@[nolint defsWithUnderscore]
 noncomputable def constOmega {n : ℕ} (d : ℕ) (b : Fin n → ℂ) : OmegaSpace n d :=
   ofPoly d (fun i ↦ MvPolynomial.C (b i)) fun i ↦ by simp
 
@@ -969,6 +984,7 @@ theorem sub_constOmega_mem_AVar_iff {n d : ℕ} (F : OmegaSpace n d) (b : Fin n 
 
 /-- Homogeneous linear polynomial map `Fin n → MvPolynomial (Fin n) ℂ` associated with a matrix
 entry function `M : Fin n × Fin n → ℂ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def linearPolyMap {n : ℕ} (M : Fin n × Fin n → ℂ) : Fin n → MvPolynomial (Fin n) ℂ :=
   fun i ↦ ∑ j : Fin n, MvPolynomial.C (M (i, j)) * MvPolynomial.X j
 
@@ -1011,6 +1027,7 @@ theorem det_jacobianMatrix_linearPolyMap {n : ℕ} (M : Fin n × Fin n → ℂ) 
   exact (RingHom.map_det MvPolynomial.C (Matrix.of fun i j ↦ M (i, j))).symm
 
 /-- Entry function `Fin n × Fin n → ℂ` of the `n × n` identity matrix. -/
+@[nolint defsWithUnderscore]
 def idMat (n : ℕ) : Fin n × Fin n → ℂ :=
   fun p ↦ (1 : Matrix (Fin n) (Fin n) ℂ) p.1 p.2
 
@@ -1042,6 +1059,7 @@ theorem totalDegree_compPoly_linearPolyMap_le {n d : ℕ} (F : OmegaSpace n d)
 
 /-- Right-composition `F ∘ M` of `F : OmegaSpace n d` with a linear map `M : Fin n × Fin n → ℂ`,
 preserving the total-degree bound `d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compLinearOmega {n d : ℕ} (F : OmegaSpace n d) (M : Fin n × Fin n → ℂ) :
     OmegaSpace n d :=
   ofPoly d (MvPolynomial.compPoly (polyOf F) (linearPolyMap M))
@@ -1070,6 +1088,7 @@ theorem evalOmega_compLinearOmega {n d : ℕ} (F : OmegaSpace n d) (M : Fin n ×
 
 /-- Polynomial in matrix entries `MvPolynomial (Fin n × Fin n) ℂ` giving the `p`-th coordinate of
 `compLinearOmega F M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compLinearCoordPoly {n d : ℕ} (F : OmegaSpace n d) (p : BoundedPolyCoord n d) :
     MvPolynomial (Fin n × Fin n) ℂ :=
   (MvPolynomial.compPoly
@@ -1199,6 +1218,7 @@ theorem jacobiMatrixAt_polyOf_compLinearOmega_zero {n d : ℕ} (F : OmegaSpace n
 
 /-- Linear coordinate polynomials on `OmegaSpace n d` recovering `M` from `compLinearOmega F M` via
 `(jacobiMatrixAt (polyOf F) 0)⁻¹ * jacobiMatrixAt (polyOf ·) 0` whenever `F ∈ XVar n d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compLinearRetractCoordPoly {n d : ℕ} (F : OmegaSpace n d)
     (p : Fin n × Fin n) : MvPolynomial (BoundedPolyCoord n d) ℂ :=
   if hd : 1 ≤ d then
@@ -1206,6 +1226,16 @@ noncomputable def compLinearRetractCoordPoly {n d : ℕ} (F : OmegaSpace n d)
       MvPolynomial.C ((TauCeti.jacobiMatrixAt (polyOf F) 0)⁻¹ p.1 k) *
         MvPolynomial.X (k, ⟨Finsupp.single p.2 1, by simpa [Finsupp.degree_single] using hd⟩)
   else 0
+
+/-- Definitional expansion of `compLinearRetractCoordPoly`. -/
+theorem compLinearRetractCoordPoly_def {n d : ℕ} (F : OmegaSpace n d) (p : Fin n × Fin n) :
+    compLinearRetractCoordPoly F p =
+      if hd : 1 ≤ d then
+        ∑ k : Fin n,
+          MvPolynomial.C ((TauCeti.jacobiMatrixAt (polyOf F) 0)⁻¹ p.1 k) *
+            MvPolynomial.X (k, ⟨Finsupp.single p.2 1, by simpa [Finsupp.degree_single] using hd⟩)
+      else 0 := by
+  rfl
 
 /-- For every `F ∈ XVar n d`, `compLinearRetractCoordPoly F` is a global polynomial left-inverse to
 `compLinearOmega F`. -/

@@ -55,17 +55,19 @@ All results in this module are proved strictly under standard Lean axioms (`prop
 
 ## Source correspondence
 
-* Proposition 4.1 (`\label{centralizers_of_a_subgroup_of_Q}`) → `prop_centralizers_of_subgroup`
-* Remark 1 (Section 4, lines 345–347) → `centralizer_eq_span_inter_fixed`,
-  `matrix_fixed_iff_col_eq_single`
+* Proposition 4.1 (`On_the_normal_subgroups_of_a_split_extension.tex:321-331`) →
+  `prop_centralizers_of_subgroup`
+* Remark 1 (`On_the_normal_subgroups_of_a_split_extension.tex:345-347`) →
+  `centralizer_eq_span_inter_fixed`, `matrix_fixed_iff_col_eq_single`
 
 ## Formalization notes
 
-* In Proposition 4.1(i)–(ii) (`\label{centralizers_of_a_subgroup_of_Q}`), `M₀` must be taken as
-  the full trivial-action component `C_P(Q)` so that each irreducible summand `M_i` (`1 ≤ i ≤ k`)
-  has a non-trivial `Q`-action; if a `1`-dimensional trivial `((ZMod p)[Q])`-submodule is placed
-  among `M_1, ..., M_k` when `ord(p mod q) > 1` (e.g. `p = 2, q = 3`, `ord_3(2) = 2`), then
-  `dim(M_1) = 1 ≠ 2` (`counterexample_prop_centralizers_trivial_summand`).
+* In Proposition 4.1(i)–(ii) (`On_the_normal_subgroups_of_a_split_extension.tex:324-326`), `M₀`
+  must be taken as the full trivial-action component `C_P(Q)` so that each irreducible summand
+  `M_i` (`1 ≤ i ≤ k`) has a non-trivial `Q`-action; if a `1`-dimensional trivial
+  `((ZMod p)[Q])`-submodule is placed among `M_1, ..., M_k` when `ord(p mod q) > 1` (e.g.
+  `p = 2, q = 3`, `ord_3(2) = 2`), then `dim(M_1) = 1 ≠ 2`
+  (`counterexample_prop_centralizers_trivial_summand`).
 * In Remark 1 (Section 4, lines 345–347), the condition `b_i ^ x = b_i` holds if and only if the
   entire `i`-th column of the matrix `[a_{jk}]` of `θ x` equals the `i`-th standard basis vector
   (`matrix_fixed_iff_col_eq_single`), so `a_{ii} = 1` is necessary but not sufficient when
@@ -704,6 +706,7 @@ private lemma compMat2_pow_three : compMat2 ^ 3 = 1 := by
 
 /-- Companion-matrix `((ZMod 2)[Multiplicative (ZMod 3)])`-representation on `ZMod 2 × ZMod 2`
 sending the generator `1` to `[[0, 1], [1, 1]]`. -/
+@[nolint defsWithUnderscore]
 def companionRep23 :
     Representation (ZMod 2) (Multiplicative (ZMod 3)) (ZMod 2 × ZMod 2) where
   toFun g := compMat2 ^ (Multiplicative.toAdd g).val

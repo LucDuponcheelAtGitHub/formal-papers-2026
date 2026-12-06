@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,29 +19,28 @@ import Mathlib.MeasureTheory.Integral.MeanInequalities
 /-!
 # Kinetic Transport Networks: Mild Solutions, Well-Posedness, and Theorem 5.1
 
-This module formalizes mild solutions, well-posedness, and Theorem 5.1 (`\label{Result1}`,
-`\eqref{Cond-ISS}`) for infinite kinetic transport networks with distributed delays under
+This module formalizes mild solutions, well-posedness, and Theorem 5.1 (eq. `(5.12)`)
+for infinite kinetic transport networks with distributed delays under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Mild state and edge-density trajectories (`\eqref{Main-system1}`, `\eqref{Explicit}`)**:
+1. **Mild state and edge-density trajectories (eqs. `(5.7)`, `(5.13)`)**:
    `networkMildState`, `networkEdgeSolution`, continuity on `[0, ∞)` across all `p ∈ [1, ∞]`,
    uniqueness, uniform-in-`p` finite-horizon bounds, and `network_wellPosedness`.
-2. **Theorem 5.1 (`\label{Result1}`, `\eqref{Cond-ISS}`)**:
+2. **Theorem 5.1 (eq. `(5.12)`)**:
    `network_isExpLpISS_iff` and `network_isExpISS_iff`, proving `IsExpLpISS ↔ r(Λ) < 1` for
    every `p ∈ [1, ∞]`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.11031».networkMildState`,
-  `Papers.«arxiv-2604.11031».networkEdgeSolution`
-* `Papers.«arxiv-2604.11031».network_wellPosedness`
-* `Papers.«arxiv-2604.11031».network_isExpLpISS_iff`,
-  `Papers.«arxiv-2604.11031».network_isExpISS_iff`
+* `Papers.arxiv_2604_11031.networkMildState`,
+  `Papers.arxiv_2604_11031.networkEdgeSolution`
+* `Papers.arxiv_2604_11031.network_wellPosedness`
+* `Papers.arxiv_2604_11031.network_isExpLpISS_iff`,
+  `Papers.arxiv_2604_11031.network_isExpISS_iff`
 
 ## Source correspondence
 
-* `Yassine_ISS.tex`, Section 5 (`\label{Sec:4}`, lines
-  995–1120, `\label{Result1}`, eqs. `(5.13)`–`(5.21)`).
+* `Yassine_ISS.tex`, Section 5 (lines 999–1120, Theorem 5.1, eqs. `(5.7)`–`(5.14)`).
 -/
 
 public section
@@ -93,12 +92,12 @@ private lemma lpNormOn_one_le_mul_lpNormOn_net {U : Type*} [NormedAddCommGroup U
         mul_le_mul_of_nonneg_left hrpow_le (lpNormOn_nonneg p τ u)
     _ = max 1 τ * lpNormOn p τ u := mul_comm _ _
 
-/-! ### 2. Mild State & Edge Trajectories and Network Well-Posedness (`\eqref{Explicit}`) -/
+/-! ### 2. Mild State & Edge Trajectories and Network Well-Posedness (eq. `(5.13)`) -/
 
 section WellPosedness
 
 /-- Mild augmented state trajectory $\zeta(t) = (z(t), \check{z}^t) \in X$ of the kinetic
-transport network system `\eqref{Main-system1}` for initial data $(f_0, \varphi_0) \in X$ and
+transport network system `(5.7)` for initial data $(f_0, \varphi_0) \in X$ and
 locally $L^p$ junction control $u \in L^p_{\mathrm{loc}}(\mathbb{R}_+; \bm{\ell}(V))$. -/
 @[expose] def networkMildState {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
@@ -143,7 +142,7 @@ theorem networkMildState_def {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
           hβ_bdd hη hη_pos hvar_bdd hM hM_pos p)
         (WithLp.toLp 1 (f₀, φ₀)) hu t := rfl
 
-/-- First component `z(t) = [ζ(t)]₁ ∈ X^{\mathsf{e}}` (`\eqref{Explicit}`). -/
+/-- First component `z(t) = [ζ(t)]₁ ∈ X^{\mathsf{e}}` (eq. `(5.13)`). -/
 @[expose] def networkEdgeSolution {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
     (hl : ∀ j : J, 0 < l j) (hl_inf : 0 < lInf l) (hl_bdd : BddAbove (Set.range l))
@@ -202,7 +201,10 @@ theorem networkMildState_zero {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     networkMildState hvmin hv hl hl_inf hl_bdd hr hr_bdd hcoeff hβ_bdd hη hη_pos hvar_bdd hM
         hM_pos p f₀ φ₀ hu 0 =
       WithLp.toLp 1 (f₀, φ₀) :=
-  mildSolution_zero _ (WithLp.toLp 1 (f₀, φ₀)) hu
+  mildSolution_zero
+    (isLpAdmissible_networkBoundaryControlB_comp hvmin hv hl hl_inf hl_bdd hr hr_bdd hcoeff
+      hβ_bdd hη hη_pos hvar_bdd hM hM_pos p)
+    (WithLp.toLp 1 (f₀, φ₀)) hu
 
 @[simp]
 theorem networkEdgeSolution_zero {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
@@ -222,7 +224,7 @@ theorem networkEdgeSolution_zero {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     {u : ℝ → JunctionSpace J vmin vmax} (hu : MemLpLoc p u) :
     networkEdgeSolution hvmin hv hl hl_inf hl_bdd hr hr_bdd hcoeff hβ_bdd hη hη_pos hvar_bdd hM
         hM_pos p f₀ φ₀ hu 0 = f₀ := by
-  rw [networkEdgeSolution_def, networkMildState_zero]; rfl
+  rw [networkEdgeSolution_def, networkMildState_zero (hcoeff := hcoeff)]; rfl
 
 theorem norm_networkEdgeSolution_le {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
@@ -274,7 +276,10 @@ theorem embed_networkMildState {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
         (networkBoundaryControlB hvmin hv hl hl_inf hl_bdd hr hr_bdd hcoeff hβ_bdd hη hη_pos
           hvar_bdd hM hM_pos)
         (networkInputK vmin vmax M hM) (WithLp.toLp 1 (f₀, φ₀)) u t :=
-  embed_mildSolution _ (WithLp.toLp 1 (f₀, φ₀)) hu t
+  embed_mildSolution
+    (isLpAdmissible_networkBoundaryControlB_comp hvmin hv hl hl_inf hl_bdd hr hr_bdd hcoeff
+      hβ_bdd hη hη_pos hvar_bdd hM hM_pos p)
+    (WithLp.toLp 1 (f₀, φ₀)) hu t
 
 /-- Continuity of `networkMildState` on `[0, ∞)` across the full range `1 ≤ p ≤ ∞`. -/
 theorem continuousOn_networkMildState {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
@@ -338,7 +343,7 @@ theorem continuousOn_networkEdgeSolution {J : Type*} {l r : J → ℝ} {vmin vma
     (continuousOn_networkMildState hvmin hv hl hl_inf hl_bdd hr hr_bdd hcoeff hβ_bdd hη hη_pos
       hvar_bdd hM hM_pos p f₀ φ₀ hu)
 
-/-- Uniqueness of mild solutions to `\eqref{Main-system1}` on `[0, ∞)`. -/
+/-- Uniqueness of mild solutions to eq. `(5.7)` on `[0, ∞)`. -/
 theorem eqOn_networkMildState {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
     (hl : ∀ j : J, 0 < l j) (hl_inf : 0 < lInf l) (hl_bdd : BddAbove (Set.range l))
@@ -435,7 +440,7 @@ theorem norm_networkMildState_le_uniform {J : Type*} {l r : J → ℝ} {vmin vma
         add_le_add_left (mul_le_mul_of_nonneg_right hT_le (norm_nonneg z₀)) _
     _ = C * (‖f₀‖ + ‖φ₀‖ + lpNormOn p τ u) := by rw [hz₀_norm]; ring
 
-/-- Bundled well-posedness for the kinetic transport network system `\eqref{Main-system1}` across
+/-- Bundled well-posedness for the kinetic transport network system `(5.7)` across
 the full exponent range `p ∈ [1, ∞]`. -/
 theorem network_wellPosedness {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
@@ -504,11 +509,11 @@ theorem network_wellPosedness {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
 
 end WellPosedness
 
-/-! ### 3. Theorem 5.1 (`\label{Result1}`, `\eqref{Cond-ISS}`) -/
+/-! ### 3. Theorem 5.1 (eq. `(5.12)`) -/
 
 section Theorem51
 
-/-- **Theorem 5.1 (`\label{Result1}`, `\eqref{Cond-ISS}`)**: Under standing assumptions on the
+/-- **Theorem 5.1 (eq. `(5.12)`)**: Under standing assumptions on the
 infinite kinetic transport network (`0 < lInf l`, `lSup l < ∞`, `rSup r < ∞`, `betaSup < ∞`,
 `varSup < ∞`, `0 ≤ M`, `IsPositiveStieltjesFamily η r`), for every `p ∈ [1, ∞]`, the coupled
 network system is exponentially $L^p$-ISS if and only if $r(\Lambda) < 1$. -/
@@ -539,7 +544,7 @@ theorem network_isExpLpISS_iff {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     (networkCoupledSemigroup_growthBound_lt_zero_iff_transmissionOp hvmin hv hl hl_inf hl_bdd hr
       hr_bdd hcoeff hβ_bdd hη hη_pos hvar_bdd hM hM_pos)
 
-/-- $p = \infty$ specialization of Theorem 5.1 (`\label{Result1}`): exponential ISS holds iff
+/-- $p = \infty$ specialization of Theorem 5.1: exponential ISS holds iff
 $r(\Lambda) < 1$. -/
 theorem network_isExpISS_iff {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     (hvmin : 0 < vmin) (hv : vmin ≤ vmax)

@@ -47,7 +47,7 @@ Supporting stochastic calculus for `main.tex` (`arXiv:2604.14924v1`):
   pricing kernel SDE, wealth dynamics, and budget inequality.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

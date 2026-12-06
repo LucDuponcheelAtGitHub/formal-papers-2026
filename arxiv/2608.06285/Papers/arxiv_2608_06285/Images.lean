@@ -48,7 +48,7 @@ continuity and openness* (`arXiv:2608.06285`, by João Areias and Jorge Picado, 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_06285
 
@@ -62,7 +62,7 @@ namespace B0Space
 
 /-- The basic closure `⟨Z⟩ = ⋂₀ {M ∈ S.Bd | Z ⊆ M}` of a subset `Z : Set S`, viewed as an element
 of `S.Bd`. -/
-def basicClosure (S : B0Space.{u}) (Z : Set S) : S.Bd :=
+@[expose] def basicClosure (S : B0Space.{u}) (Z : Set S) : S.Bd :=
   ⟨S.Bd.toClosureOperator Z, S.Bd.sInter_mem fun _ hY ↦ hY.1⟩
 
 /-- Unfolding formula for `basicClosure`. -/
@@ -86,7 +86,7 @@ theorem subset_basicClosure_iff {S : B0Space.{u}} {Z : Set S} {M : S.Bd} :
 
 /-- Every subset `Z : Set S` is contained in its basic closure `S.basicClosure Z`. -/
 theorem subset_basicClosure (S : B0Space.{u}) (Z : Set S) : Z ⊆ (S.basicClosure Z : Set S) :=
-  basicClosure_le_iff.mp le_rfl
+  S.basicClosure_le_iff.mp le_rfl
 
 /-- `S.basicClosure` is monotone. -/
 theorem basicClosure_mono (S : B0Space.{u}) {Z₁ Z₂ : Set S} (h : Z₁ ⊆ Z₂) :
@@ -108,7 +108,7 @@ variable {S : B0Space.{u}} {T : B0Space.{v}}
 
 /-- The basic image `f_→(M) = ⟨f '' M⟩` of a basic domain `M : S.Bd` under a basic continuous
 map `f : BasicContinuousMap S T`. -/
-def basicImage (f : BasicContinuousMap S T) (M : S.Bd) : T.Bd :=
+@[expose] def basicImage (f : BasicContinuousMap S T) (M : S.Bd) : T.Bd :=
   T.basicClosure (f '' (M : Set S))
 
 /-- Unfolding formula for `basicImage`. -/
@@ -117,15 +117,17 @@ theorem basicImage_def (f : BasicContinuousMap S T) (M : S.Bd) :
 
 @[simp, grind =]
 theorem basicImage_le_iff_image_subset (f : BasicContinuousMap S T) (M : S.Bd) (K : T.Bd) :
-    f.basicImage M ≤ K ↔ f '' (M : Set S) ⊆ (K : Set T) := T.basicClosure_le_iff
+    f.basicImage M ≤ K ↔ f '' (M : Set S) ⊆ (K : Set T) := by
+  rw [f.basicImage_def]; exact T.basicClosure_le_iff
 
 /-- The set-theoretic image `f '' M` is contained in `f.basicImage M`. -/
 theorem image_subset_basicImage (f : BasicContinuousMap S T) (M : S.Bd) :
-    f '' (M : Set S) ⊆ (f.basicImage M : Set T) := T.subset_basicClosure _
+    f '' (M : Set S) ⊆ (f.basicImage M : Set T) := by
+  rw [f.basicImage_def]; exact T.subset_basicClosure _
 
 /-- `f.basicImage` is monotone. -/
 theorem basicImage_mono (f : BasicContinuousMap S T) : Monotone f.basicImage :=
-  fun _ _ h ↦ T.basicClosure_mono (Set.image_mono h)
+  fun _ _ h ↦ by simp only [f.basicImage_def]; exact T.basicClosure_mono (Set.image_mono h)
 
 /-- **Lemma 4.1**: For any basic continuous map `f : BasicContinuousMap S T`, basic domain
 `M : S.Bd`, natural number `n : ℕ`, and families `C, D : Fin n → T.closeds`,
@@ -201,7 +203,7 @@ theorem basicImage_sSup (f : BasicContinuousMap S T) (ℳ : Set S.Bd) :
 /-- **Proposition 4.2 (part 2)**: The basic preimage map `f_← : T.Bd → S.Bd` of a basic continuous
 map `f : BasicContinuousMap S T`, defined as the right adjoint `K ↦ sSup {M | f.basicImage M ≤ K}`
 of `f.basicImage`. -/
-def basicPreimage (f : BasicContinuousMap S T) (K : T.Bd) : S.Bd :=
+@[expose] def basicPreimage (f : BasicContinuousMap S T) (K : T.Bd) : S.Bd :=
   sSup {M : S.Bd | f.basicImage M ≤ K}
 
 /-- Unfolding formula for `basicPreimage`. -/

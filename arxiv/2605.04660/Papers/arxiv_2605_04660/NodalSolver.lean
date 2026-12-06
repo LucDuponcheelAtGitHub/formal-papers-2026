@@ -11,9 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import Papers.arxiv_2605_04660.EulerGoverning
-public import Papers.arxiv_2605_04660.IsoparametricReconstruction
+
+import Papers.arxiv_2605_04660.EulerGoverning
+import Papers.arxiv_2605_04660.IsoparametricReconstruction
 
 /-!
 # General Star Solver, Maire 2D Nodal Solver, and Augmented 2D Nodal Solver
@@ -88,7 +90,7 @@ nodal solver* (`main.tex`), covering:
   `ans_line1215_line1226_erratum_counterexample` checks the resulting `-\alpha w` sign error.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -96,7 +98,6 @@ namespace Papers.arxiv_2605_04660
 
 namespace LagrangianMCV
 
-open Euler2D IsoparametricMCV
 open scoped Matrix
 
 private lemma inner_e2 (u v : EuclideanSpace ℝ (Fin 2)) :
@@ -122,18 +123,18 @@ def nodalSystemMatrix (E : Finset ι) (w : ι → ℝ) (n : ι → EuclideanSpac
     Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦ ∑ e ∈ E, w e * (n e i * n e j)
 
 theorem nodalSystemMatrix_def (E : Finset ι) (w : ι → ℝ) (n : ι → EuclideanSpace ℝ (Fin 2)) :
-    nodalSystemMatrix E w n = Matrix.of fun i j ↦ ∑ e ∈ E, w e * (n e i * n e j) := rfl
+    nodalSystemMatrix E w n = Matrix.of fun i j ↦ ∑ e ∈ E, w e * (n e i * n e j) := by rfl
 
 @[simp, grind =] theorem nodalSystemMatrix_apply (E : Finset ι) (w : ι → ℝ)
     (n : ι → EuclideanSpace ℝ (Fin 2)) (i j : Fin 2) :
-    nodalSystemMatrix E w n i j = ∑ e ∈ E, w e * (n e i * n e j) := rfl
+    nodalSystemMatrix E w n i j = ∑ e ∈ E, w e * (n e i * n e j) := by rfl
 
 /-- Star system right-hand side vector `b = ∑ e ∈ E, (w e * c e) • n e`. -/
 def nodalSystemRHS (E : Finset ι) (w : ι → ℝ) (n : ι → EuclideanSpace ℝ (Fin 2))
     (c : ι → ℝ) : EuclideanSpace ℝ (Fin 2) := ∑ e ∈ E, (w e * c e) • n e
 
 theorem nodalSystemRHS_def (E : Finset ι) (w : ι → ℝ) (n : ι → EuclideanSpace ℝ (Fin 2))
-    (c : ι → ℝ) : nodalSystemRHS E w n c = ∑ e ∈ E, (w e * c e) • n e := rfl
+    (c : ι → ℝ) : nodalSystemRHS E w n c = ∑ e ∈ E, (w e * c e) • n e := by rfl
 
 /-- Weighted normal-velocity least-squares objective `∑ e ∈ E, w e * (⟨v, n e⟩ - c e)^2`. -/
 def nodalLSQObj (E : Finset ι) (w : ι → ℝ) (n : ι → EuclideanSpace ℝ (Fin 2))
@@ -142,7 +143,7 @@ def nodalLSQObj (E : Finset ι) (w : ι → ℝ) (n : ι → EuclideanSpace ℝ 
 
 theorem nodalLSQObj_def (E : Finset ι) (w : ι → ℝ) (n : ι → EuclideanSpace ℝ (Fin 2))
     (c : ι → ℝ) (v : EuclideanSpace ℝ (Fin 2)) :
-    nodalLSQObj E w n c v = ∑ e ∈ E, w e * (inner ℝ v (n e) - c e) ^ 2 := rfl
+    nodalLSQObj E w n c v = ∑ e ∈ E, w e * (inner ℝ v (n e) - c e) ^ 2 := by rfl
 
 /-- Nodal velocity `M⁻¹ *ᵥ b` solving `∑ e ∈ E, (w e * (⟨v, n e⟩ - c e)) • n e = 0`. -/
 def nodalVel (E : Finset ι) (w : ι → ℝ) (n : ι → EuclideanSpace ℝ (Fin 2))
@@ -151,7 +152,7 @@ def nodalVel (E : Finset ι) (w : ι → ℝ) (n : ι → EuclideanSpace ℝ (Fi
 
 theorem nodalVel_def (E : Finset ι) (w : ι → ℝ) (n : ι → EuclideanSpace ℝ (Fin 2))
     (c : ι → ℝ) : nodalVel E w n c =
-      WithLp.toLp 2 ((nodalSystemMatrix E w n)⁻¹ *ᵥ (nodalSystemRHS E w n c).ofLp) := rfl
+      WithLp.toLp 2 ((nodalSystemMatrix E w n)⁻¹ *ᵥ (nodalSystemRHS E w n c).ofLp) := by rfl
 
 /-- Symmetry of `nodalSystemMatrix`. -/
 theorem nodalSystemMatrix_isSymm (E : Finset ι) (w : ι → ℝ)
@@ -298,7 +299,7 @@ def maireHalfPressurePos (P_pos α_pos : ℝ) (v_pos v_tilde n_e : EuclideanSpac
 theorem maireHalfPressurePos_def (P_pos α_pos : ℝ)
     (v_pos v_tilde n_e : EuclideanSpace ℝ (Fin 2)) :
     maireHalfPressurePos P_pos α_pos v_pos v_tilde n_e =
-      P_pos - α_pos * inner ℝ (v_tilde - v_pos) n_e := rfl
+      P_pos - α_pos * inner ℝ (v_tilde - v_pos) n_e := by rfl
 
 /-- Maire's `-`-side half-edge pressure `\tilde{P}_{e-}` (eq. 738). -/
 def maireHalfPressureNeg (P_neg α_neg : ℝ) (v_neg v_tilde n_e : EuclideanSpace ℝ (Fin 2)) : ℝ :=
@@ -307,7 +308,7 @@ def maireHalfPressureNeg (P_neg α_neg : ℝ) (v_neg v_tilde n_e : EuclideanSpac
 theorem maireHalfPressureNeg_def (P_neg α_neg : ℝ)
     (v_neg v_tilde n_e : EuclideanSpace ℝ (Fin 2)) :
     maireHalfPressureNeg P_neg α_neg v_neg v_tilde n_e =
-      P_neg + α_neg * inner ℝ (v_tilde - v_neg) n_e := rfl
+      P_neg + α_neg * inner ℝ (v_tilde - v_neg) n_e := by rfl
 
 /-- 1D acoustic Riemann normal velocity `\mathcal{V}_e` for Maire's solver (eq. 766). -/
 def maireNormalVel (P_pos P_neg α_pos α_neg : ℝ) (v_pos v_neg n_e : EuclideanSpace ℝ (Fin 2)) :
@@ -317,7 +318,7 @@ def maireNormalVel (P_pos P_neg α_pos α_neg : ℝ) (v_pos v_neg n_e : Euclidea
 theorem maireNormalVel_def (P_pos P_neg α_pos α_neg : ℝ)
     (v_pos v_neg n_e : EuclideanSpace ℝ (Fin 2)) : maireNormalVel P_pos P_neg α_pos α_neg v_pos
       v_neg n_e = (α_pos * inner ℝ v_pos n_e + α_neg * inner ℝ v_neg n_e + P_pos - P_neg) /
-      (α_pos + α_neg) := rfl
+      (α_pos + α_neg) := by rfl
 
 /-- Maire's nodal velocity `\tilde{\mathbf{v}}^i_r` (eq. 760). -/
 def maireVel (E : Finset ι) (L : ι → ℝ) (n : ι → EuclideanSpace ℝ (Fin 2))
@@ -329,7 +330,7 @@ theorem maireVel_def (E : Finset ι) (L : ι → ℝ) (n : ι → EuclideanSpace
     (P_pos P_neg α_pos α_neg : ι → ℝ) (v_pos v_neg : ι → EuclideanSpace ℝ (Fin 2)) :
     maireVel E L n P_pos P_neg α_pos α_neg v_pos v_neg =
       nodalVel E (fun e ↦ L e * (α_pos e + α_neg e)) n fun e ↦ maireNormalVel
-        (P_pos e) (P_neg e) (α_pos e) (α_neg e) (v_pos e) (v_neg e) (n e) := rfl
+        (P_pos e) (P_neg e) (α_pos e) (α_neg e) (v_pos e) (v_neg e) (n e) := by rfl
 
 /-- Maire's nodal pressure balance residual `∑ e ∈ E, L_e (\tilde{P}_{e+} - \tilde{P}_{e-}) n_e`
 (eq. 754). -/
@@ -344,7 +345,7 @@ theorem maireBalance_def (E : Finset ι) (L : ι → ℝ) (n : ι → EuclideanS
     (v_tilde : EuclideanSpace ℝ (Fin 2)) :
     maireBalance E L n P_pos P_neg α_pos α_neg v_pos v_neg v_tilde =
       ∑ e ∈ E, (L e * (maireHalfPressurePos (P_pos e) (α_pos e) (v_pos e) v_tilde (n e) -
-        maireHalfPressureNeg (P_neg e) (α_neg e) (v_neg e) v_tilde (n e))) • n e := rfl
+        maireHalfPressureNeg (P_neg e) (α_neg e) (v_neg e) v_tilde (n e))) • n e := by rfl
 
 private lemma maire_balance_term_eq {L P_pos P_neg α_pos α_neg : ℝ} (hα : α_pos + α_neg ≠ 0)
     (v_pos v_neg v_tilde n_e : EuclideanSpace ℝ (Fin 2)) :
@@ -427,7 +428,7 @@ def ansPointPressureLeft (P_r α_r : ℝ) (v_r v_tilde_r n_e : EuclideanSpace �
 
 theorem ansPointPressureLeft_def (P_r α_r : ℝ) (v_r v_tilde_r n_e : EuclideanSpace ℝ (Fin 2)) :
     ansPointPressureLeft P_r α_r v_r v_tilde_r n_e =
-      P_r - α_r * inner ℝ (v_tilde_r - v_r) n_e := rfl
+      P_r - α_r * inner ℝ (v_tilde_r - v_r) n_e := by rfl
 
 /-- Split midpoint point pressure `\tilde{P}^i_{r+1/2}` (eq. 1002 / eq. 1204). -/
 def ansPointPressureMidSplit (P_m α_m : ℝ)
@@ -439,7 +440,7 @@ theorem ansPointPressureMidSplit_def (P_m α_m : ℝ)
     (v_m v_tilde_r v_tilde_r1 n_e : EuclideanSpace ℝ (Fin 2)) (δP : ℝ) :
     ansPointPressureMidSplit P_m α_m v_m v_tilde_r v_tilde_r1 n_e δP =
       (1 / 2 : ℝ) * (P_m - α_m * inner ℝ (v_tilde_r - v_m) n_e - δP) +
-        (1 / 2 : ℝ) * (P_m - α_m * inner ℝ (v_tilde_r1 - v_m) n_e + δP) := rfl
+        (1 / 2 : ℝ) * (P_m - α_m * inner ℝ (v_tilde_r1 - v_m) n_e + δP) := by rfl
 
 /-- Midpoint split `ansPointPressureMidSplit` collapses to eq. (1002) for any `δP`. -/
 theorem ansPointPressureMidSplit_eq (P_m α_m : ℝ)
@@ -458,7 +459,7 @@ def ansPointPressureRight (P_r1 α_r1 : ℝ)
 theorem ansPointPressureRight_def (P_r1 α_r1 : ℝ)
     (v_r1 v_tilde_r1 n_e : EuclideanSpace ℝ (Fin 2)) :
     ansPointPressureRight P_r1 α_r1 v_r1 v_tilde_r1 n_e =
-      P_r1 - α_r1 * inner ℝ (v_tilde_r1 - v_r1) n_e := rfl
+      P_r1 - α_r1 * inner ℝ (v_tilde_r1 - v_r1) n_e := by rfl
 
 /-- Velocity curvature correction `w^i_{r+1/2}` (eq. 1248). -/
 def ansVelCorrection (v_r v_m v_r1 n_e : EuclideanSpace ℝ (Fin 2)) : ℝ :=
@@ -466,7 +467,7 @@ def ansVelCorrection (v_r v_m v_r1 n_e : EuclideanSpace ℝ (Fin 2)) : ℝ :=
 
 theorem ansVelCorrection_def (v_r v_m v_r1 n_e : EuclideanSpace ℝ (Fin 2)) :
     ansVelCorrection v_r v_m v_r1 n_e =
-      (2 / 3 : ℝ) * inner ℝ (v_m - (1 / 2 : ℝ) • v_r - (1 / 2 : ℝ) • v_r1) n_e := rfl
+      (2 / 3 : ℝ) * inner ℝ (v_m - (1 / 2 : ℝ) • v_r - (1 / 2 : ℝ) • v_r1) n_e := by rfl
 
 /-- Symmetric midpoint splitting pressure jump `\delta\tilde{P}^i_{r+1/2} = \frac{1}{2}
 \alpha^i_{r+1/2}(\mathbf{v}^i_{r+1} - \mathbf{v}^i_r)\cdot \mathbf{n}^i_{r,r+1}` (repaired
@@ -475,7 +476,7 @@ def ansDeltaP (α_m : ℝ) (v_r v_r1 n_e : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 / 2 : ℝ) * α_m * inner ℝ (v_r1 - v_r) n_e
 
 theorem ansDeltaP_def (α_m : ℝ) (v_r v_r1 n_e : EuclideanSpace ℝ (Fin 2)) :
-    ansDeltaP α_m v_r v_r1 n_e = (1 / 2 : ℝ) * α_m * inner ℝ (v_r1 - v_r) n_e := rfl
+    ansDeltaP α_m v_r v_r1 n_e = (1 / 2 : ℝ) * α_m * inner ℝ (v_r1 - v_r) n_e := by rfl
 
 /-- Left half-surface pressure `\tilde{P}^i_{r,r+1/2}` (eq. 1236). -/
 def ansHalfPressureLeft (P_r P_m α_r α_m : ℝ)
@@ -487,7 +488,7 @@ theorem ansHalfPressureLeft_def (P_r P_m α_r α_m : ℝ)
     (v_r v_m v_r1 v_tilde_r n_e : EuclideanSpace ℝ (Fin 2)) :
     ansHalfPressureLeft P_r P_m α_r α_m v_r v_m v_r1 v_tilde_r n_e =
       ((1 / 3 : ℝ) * P_r + (2 / 3 : ℝ) * P_m + α_m * ansVelCorrection v_r v_m v_r1 n_e) -
-        ((1 / 3 : ℝ) * α_r + (2 / 3 : ℝ) * α_m) * inner ℝ (v_tilde_r - v_r) n_e := rfl
+        ((1 / 3 : ℝ) * α_r + (2 / 3 : ℝ) * α_m) * inner ℝ (v_tilde_r - v_r) n_e := by rfl
 
 /-- Right half-surface pressure `\tilde{P}^i_{r+1/2,r+1}` (symmetric counterpart of eq. 1236).
 -/
@@ -500,7 +501,7 @@ theorem ansHalfPressureRight_def (P_m P_r1 α_m α_r1 : ℝ)
     (v_r v_m v_r1 v_tilde_r1 n_e : EuclideanSpace ℝ (Fin 2)) :
     ansHalfPressureRight P_m P_r1 α_m α_r1 v_r v_m v_r1 v_tilde_r1 n_e =
       ((1 / 3 : ℝ) * P_r1 + (2 / 3 : ℝ) * P_m + α_m * ansVelCorrection v_r v_m v_r1 n_e) -
-        ((1 / 3 : ℝ) * α_r1 + (2 / 3 : ℝ) * α_m) * inner ℝ (v_tilde_r1 - v_r1) n_e := rfl
+        ((1 / 3 : ℝ) * α_r1 + (2 / 3 : ℝ) * α_m) * inner ℝ (v_tilde_r1 - v_r1) n_e := by rfl
 
 /-- Symmetry derivation of `ansHalfPressureLeft` and `ansHalfPressureRight` from `ansDeltaP`
 (repaired eqs. 1215–1236). -/
@@ -587,13 +588,13 @@ def ansEffPressure (P_r P_m α_m : ℝ) (v_r v_m v_r1 n_e : EuclideanSpace ℝ (
 
 theorem ansEffPressure_def (P_r P_m α_m : ℝ) (v_r v_m v_r1 n_e : EuclideanSpace ℝ (Fin 2)) :
     ansEffPressure P_r P_m α_m v_r v_m v_r1 n_e =
-      (1 / 3 : ℝ) * P_r + (2 / 3 : ℝ) * P_m + α_m * ansVelCorrection v_r v_m v_r1 n_e := rfl
+      (1 / 3 : ℝ) * P_r + (2 / 3 : ℝ) * P_m + α_m * ansVelCorrection v_r v_m v_r1 n_e := by rfl
 
 /-- Simpson-weighted effective acoustic impedance `\alpha_{e+}` (line 1407). -/
 def ansEffImpedance (α_r α_m : ℝ) : ℝ := (1 / 3 : ℝ) * α_r + (2 / 3 : ℝ) * α_m
 
 theorem ansEffImpedance_def (α_r α_m : ℝ) :
-    ansEffImpedance α_r α_m = (1 / 3 : ℝ) * α_r + (2 / 3 : ℝ) * α_m := rfl
+    ansEffImpedance α_r α_m = (1 / 3 : ℝ) * α_r + (2 / 3 : ℝ) * α_m := by rfl
 
 /-- Augmented nodal solver half-surface normal velocity `\tilde{\mathcal{V}}_e` (eq. 1421). -/
 def ansNormalVel (P_ep P_em α_ep α_em : ℝ) (v_r_pos v_k_neg n_e : EuclideanSpace ℝ (Fin 2)) :
@@ -603,7 +604,7 @@ def ansNormalVel (P_ep P_em α_ep α_em : ℝ) (v_r_pos v_k_neg n_e : EuclideanS
 theorem ansNormalVel_def (P_ep P_em α_ep α_em : ℝ)
     (v_r_pos v_k_neg n_e : EuclideanSpace ℝ (Fin 2)) : ansNormalVel P_ep P_em α_ep α_em v_r_pos
       v_k_neg n_e = (α_ep * inner ℝ v_r_pos n_e + α_em * inner ℝ v_k_neg n_e + P_ep - P_em) /
-      (α_ep + α_em) := rfl
+      (α_ep + α_em) := by rfl
 
 /-- Augmented nodal velocity `\tilde{\mathbf{v}}^i_r` (eq. 1415). -/
 def ansVel (E : Finset ι) (L : ι → ℝ) (n : ι → EuclideanSpace ℝ (Fin 2))
@@ -625,7 +626,7 @@ theorem ansVel_def (E : Finset ι) (L : ι → ℝ) (n : ι → EuclideanSpace �
       fun e ↦ ansNormalVel (ansEffPressure (P_r_pos e) (P_m_pos e) (α_m_pos e) (v_r_pos e)
         (v_m_pos e) (v_r1_pos e) (n e)) (ansEffPressure (P_k_neg e) (P_m_neg e) (α_m_neg e)
         (v_k_neg e) (v_m_neg e) (v_k1_neg e) (-n e)) (ansEffImpedance (α_r_pos e) (α_m_pos e))
-        (ansEffImpedance (α_k_neg e) (α_m_neg e)) (v_r_pos e) (v_k_neg e) (n e) := rfl
+        (ansEffImpedance (α_k_neg e) (α_m_neg e)) (v_r_pos e) (v_k_neg e) (n e) := by rfl
 
 /-- Augmented nodal balance residual `∑ e ∈ E, L_e (\tilde{P}_{e+} - \tilde{P}_{e-}) n_e`
 (eq. 1257). -/
@@ -647,7 +648,7 @@ theorem ansBalance_def (E : Finset ι) (L : ι → ℝ) (n : ι → EuclideanSpa
       ∑ e ∈ E, (L e * (ansHalfPressureLeft (P_r_pos e) (P_m_pos e) (α_r_pos e) (α_m_pos e)
         (v_r_pos e) (v_m_pos e) (v_r1_pos e) v_tilde (n e) - ansHalfPressureLeft (P_k_neg e)
         (P_m_neg e) (α_k_neg e) (α_m_neg e) (v_k_neg e) (v_m_neg e) (v_k1_neg e) v_tilde
-        (-n e))) • n e := rfl
+        (-n e))) • n e := by rfl
 
 private lemma ans_balance_term_eq (L P_ep P_em α_ep α_em : ℝ) (hα : α_ep + α_em ≠ 0)
     (v_r_pos v_k_neg v_tilde n_e : EuclideanSpace ℝ (Fin 2)) :

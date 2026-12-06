@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Prantar Ghosh, Sahil Kuchlous, Shravan
    Mehra, Sagnik Mukhopadhyay, "The Power of the Score Sequence of a Tournament",
-   arXiv:2607.15260, https://arxiv.org/abs/2607.15260. Original paper copyright (c) 2026 the
+   arXiv:2607.15260v1, https://arxiv.org/abs/2607.15260v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,8 +12,10 @@ module
 
 public import CslibFrontier.Algorithms.Lean.MaxFlow.Basic
 public import CslibFrontier.Algorithms.Lean.MaxFlow.EdmondsKarp
+public import CslibFrontier.Algorithms.WordRAM.EdmondsKarp.UniformFlow
 public import Mathlib.Algebra.Group.Even
 public import Papers.arxiv_2607_15260.Characterization
+import Batteries.Tactic.Lint
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Card
@@ -28,7 +30,7 @@ import Mathlib.Tactic.Tauto
 This module formalizes Lemma 3.1(2) (`lem:main`) and the algorithmic reconstruction halves of
 Theorem 1.1 (`thm:tour-comb`) and Theorem 1.2 (`thm:gendig-comb`) from
 Prantar Ghosh, Sahil Kuchlous, Shravan Mehra, and Sagnik Mukhopadhyay,
-*The Power of the Score Sequence of a Tournament* (`arXiv:2607.15260`).
+*The Power of the Score Sequence of a Tournament* (`arXiv:2607.15260v1`).
 
 ## Main definitions
 
@@ -544,6 +546,27 @@ theorem orientEvenEdges_spec {n : ℕ} {E : Finset (Fin n × Fin n)}
   rw [hemp_rev, union_empty, union_empty] at h3
   exact ⟨h1, h2, h3, h4⟩
 
+/-- `orientEvenEdges E` produces exactly `E.card / 2` directed arcs (`2 * card = E.card`),
+matching the linear `O(m)` Euler-tour orientation step of Lemma 3.1(2). -/
+theorem two_mul_card_orientEvenEdges_eq {n : ℕ} {E : Finset (Fin n × Fin n)}
+    (hE : IsSymmLoopless E) (heven : ∀ w : Fin n, Even (arcOutDeg E w)) :
+    2 * (orientEvenEdges E).card = E.card := by
+  have hspec := orientEvenEdges_spec hE heven
+  have hcard_rev : (reverseArcs (orientEvenEdges E)).card = (orientEvenEdges E).card := by
+    refine Finset.card_bij (fun e _ => (e.2, e.1)) ?_ ?_ ?_ |>.symm
+    · intro e he; exact mem_reverseArcs.mpr he
+    · intro e₁ _ e₂ _ h; exact Prod.ext (congrArg Prod.snd h) (congrArg Prod.fst h)
+    · intro e he; exact ⟨(e.2, e.1), mem_reverseArcs.mp he, rfl⟩
+  have hdisj := hspec.2.1
+  have hunion := hspec.2.2.1
+  calc
+    2 * (orientEvenEdges E).card
+        = (orientEvenEdges E).card + (reverseArcs (orientEvenEdges E)).card := by
+          rw [hcard_rev, two_mul]
+    _ = (orientEvenEdges E ∪ reverseArcs (orientEvenEdges E)).card :=
+          (card_union_of_disjoint hdisj).symm
+    _ = E.card := by rw [hunion]
+
 end EulerOrientation
 
 section DemandNetwork
@@ -604,7 +627,7 @@ def totalNegDemand {n : ℕ} (S : Skeleton (Fin n)) (d : Fin n → ℕ) : ℕ :=
 theorem posDemand_sub_negDemand {n : ℕ} (S : Skeleton (Fin n)) (d : Fin n → ℕ) (u : Fin n) :
     (posDemand S d u : ℤ) - (negDemand S d u : ℤ) = demand S d u := by
   simp only [posDemand, negDemand]
-  omega
+  rcases Int.le_total (demand S d u) 0 with h | h <;> omega
 
 theorem totalPosDemand_eq_totalNegDemand_iff {n : ℕ} (S : Skeleton (Fin n)) (d : Fin n → ℕ) :
     totalPosDemand S d = totalNegDemand S d ↔ ∑ u : Fin n, d u = S.edgeCount := by
@@ -1215,50 +1238,89 @@ end DemandNetwork
 
 section ReconstructAlgorithms
 
+/-- Parametric black-box reduction for **Lemma 3.1(2)** (`lem:main`): given any `(s,t)`-max-flow
+solver `flowSolver` on `(n + 2)`-vertex networks, builds `demandNetwork S d` (with at most
+`2 * S.edgeCount + n` positive-capacity arcs), runs `flowSolver` once, and orients the residual
+even-degree subgraph via `orientFromFlow`. -/
+def reconstructDigraphWith {n : ℕ}
+    (flowSolver : (N : Network (Fin (n + 2))) → N.Flow)
+    (S : Skeleton (Fin n)) (d : Fin n → ℕ) : Option (Digraph (Fin n)) :=
+  if totalPosDemand S d = totalNegDemand S d then
+    let f := flowSolver (demandNetwork S d)
+    if f.value = (totalPosDemand S d : ℤ) then
+      some (orientFromFlow S d f)
+    else none
+  else none
+
+/-- Soundness of `reconstructDigraphWith` for any feasible flow solver. -/
+theorem reconstructDigraphWith_mem_equivClass {n : ℕ}
+    {flowSolver : (N : Network (Fin (n + 2))) → N.Flow}
+    {S : Skeleton (Fin n)} {d : Fin n → ℕ} {G : Digraph (Fin n)}
+    (h : reconstructDigraphWith flowSolver S d = some G) :
+    G ∈ EquivClass S d := by
+  simp only [reconstructDigraphWith] at h
+  split_ifs at h with hbal hsat
+  · have hEq : orientFromFlow S d (flowSolver (demandNetwork S d)) = G := Option.some.inj h
+    rw [← hEq]
+    exact orientFromFlow_mem_equivClass hbal _ hsat
+
+/-- Completeness and soundness of `reconstructDigraphWith` (**Lemma 3.1(2)** black-box form):
+for *any* exact max-flow solver on `demandNetwork S d` (a network with `n + 2` vertices and at most
+`2 * S.edgeCount + n` positive-capacity arcs), `reconstructDigraphWith flowSolver S d` returns
+`some G ∈ EquivClass S d` iff `EquivClass S d` is nonempty. -/
+theorem reconstructDigraphWith_isSome_iff {n : ℕ}
+    (flowSolver : (N : Network (Fin (n + 2))) → N.Flow)
+    (S : Skeleton (Fin n)) (d : Fin n → ℕ)
+    (hmax : (flowSolver (demandNetwork S d)).IsMaxFlow) :
+    (reconstructDigraphWith flowSolver S d).isSome ↔ (EquivClass S d).Nonempty := by
+  constructor
+  · intro h
+    rcases Option.isSome_iff_exists.mp h with ⟨G, hG⟩
+    exact ⟨G, reconstructDigraphWith_mem_equivClass hG⟩
+  · rintro ⟨G, hG⟩
+    obtain ⟨hbal, f, hf⟩ := exists_saturated_flow_of_mem_equivClass hG
+    have hge : (totalPosDemand S d : ℤ) ≤ (flowSolver (demandNetwork S d)).value := by
+      rw [← hf]
+      exact hmax f
+    have hle := demandNetwork_flow_value_le (flowSolver (demandNetwork S d))
+    have heq : (flowSolver (demandNetwork S d)).value = (totalPosDemand S d : ℤ) :=
+      le_antisymm hle hge
+    simp [reconstructDigraphWith, hbal, heq]
+
+/-- The source and sink of `demandNetwork S d` are always distinct (`srcV n ≠ snkV n`). -/
+theorem demandNetwork_s_ne_t {n : ℕ} (S : Skeleton (Fin n)) (d : Fin n → ℕ) :
+    (demandNetwork S d).s ≠ (demandNetwork S d).t := by
+  have hs : (demandNetwork S d).s = srcV n := rfl
+  have ht : (demandNetwork S d).t = snkV n := rfl
+  rw [hs, ht]
+  exact srcV_ne_snkV n
+
 /-- Executable deterministic polynomial-time algorithm for **Lemma 3.1(2)** (`lem:main`):
 given a skeleton `S` on `Fin n` and a target indegree sequence `d : Fin n → ℕ`, runs
 `Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense` on `demandNetwork S d` and returns
 `some G` with `G ∈ EquivClass S d` if `EquivClass S d` is nonempty, or `none` otherwise. -/
 def reconstructDigraph {n : ℕ} (S : Skeleton (Fin n)) (d : Fin n → ℕ) :
     Option (Digraph (Fin n)) :=
-  if totalPosDemand S d = totalNegDemand S d then
-    let out := edmondsKarpDense (demandNetwork S d)
-    if out.flow.value = (totalPosDemand S d : ℤ) then
-      some (orientFromFlow S d out.flow)
-    else none
-  else none
+  reconstructDigraphWith (fun N => (edmondsKarpDense N).flow) S d
+
+theorem reconstructDigraph_eq_with {n : ℕ} (S : Skeleton (Fin n)) (d : Fin n → ℕ) :
+    reconstructDigraph S d = reconstructDigraphWith (fun N => (edmondsKarpDense N).flow) S d := by
+  unfold reconstructDigraph
+  exact Eq.refl (reconstructDigraphWith (fun N => (edmondsKarpDense N).flow) S d)
 
 /-- Soundness of `reconstructDigraph` (**Lemma 3.1(2)**): whenever it outputs `some G`,
 `G` belongs to `EquivClass S d`. -/
 theorem reconstructDigraph_mem_equivClass {n : ℕ} {S : Skeleton (Fin n)} {d : Fin n → ℕ}
     {G : Digraph (Fin n)} (h : reconstructDigraph S d = some G) :
-    G ∈ EquivClass S d := by
-  simp only [reconstructDigraph] at h
-  split_ifs at h with hbal hsat
-  · have hEq : orientFromFlow S d (edmondsKarpDense (demandNetwork S d)).flow = G :=
-      Option.some.inj h
-    rw [← hEq]
-    exact orientFromFlow_mem_equivClass hbal _ hsat
+    G ∈ EquivClass S d :=
+  reconstructDigraphWith_mem_equivClass h
 
 /-- Completeness and soundness of `reconstructDigraph` (**Lemma 3.1(2)**):
 `reconstructDigraph S d` returns `some G` iff `EquivClass S d` is nonempty. -/
 theorem reconstructDigraph_isSome_iff {n : ℕ} (S : Skeleton (Fin n)) (d : Fin n → ℕ) :
-    (reconstructDigraph S d).isSome ↔ (EquivClass S d).Nonempty := by
-  constructor
-  · intro h
-    rcases Option.isSome_iff_exists.mp h with ⟨G, hG⟩
-    exact ⟨G, reconstructDigraph_mem_equivClass hG⟩
-  · rintro ⟨G, hG⟩
-    classical
-    obtain ⟨hbal, f, hf⟩ := exists_saturated_flow_of_mem_equivClass hG
-    have hmax := (edmondsKarpDense_correct (N := demandNetwork S d) (srcV_ne_snkV n)).1
-    have hge : (totalPosDemand S d : ℤ) ≤ (edmondsKarpDense (demandNetwork S d)).flow.value := by
-      rw [← hf]
-      exact hmax f
-    have hle := demandNetwork_flow_value_le (edmondsKarpDense (demandNetwork S d)).flow
-    have heq : (edmondsKarpDense (demandNetwork S d)).flow.value = (totalPosDemand S d : ℤ) :=
-      le_antisymm hle hge
-    simp [reconstructDigraph, hbal, heq]
+    (reconstructDigraph S d).isSome ↔ (EquivClass S d).Nonempty :=
+  reconstructDigraphWith_isSome_iff _ S d
+    (edmondsKarpDense_correct (N := demandNetwork S d) (srcV_ne_snkV n)).1
 
 /-- Polynomial augmentation-count bound for `reconstructDigraph` via `edmondsKarpDense`:
 at most `(n + 2) * (2 * S.edgeCount + n)` shortest-path augmentations. -/
@@ -1295,6 +1357,32 @@ theorem reconstructTournament_of_tournament {n : ℕ} (T : Digraph (Fin n)) [Dec
   have ⟨ht', hind'⟩ := reconstructTournament_mem hT'
   exact ⟨T', inferInstance, hT', ht', hind'⟩
 
+/-- **Theorem 1.2** (`thm:gendig-comb`, parametric black-box max-flow form): given *any* exact
+`(s,t)`-max-flow solver `flowSolver` on `demandNetwork (skeleton G) (inDeg G)` (which has
+`n + 2` vertices and at most `2 * edgeCount G + n` positive-capacity arcs), any
+cycle-reversal-invariant digraph problem `P` on `Fin n` is computed from `(skeleton G, inDeg G)`
+by running `reconstructDigraphWith flowSolver` once and evaluating `P` on the reconstructed
+representative. -/
+theorem solve_from_skel_inDeg_with {n : ℕ} {β : Type*}
+    (flowSolver : (N : Network (Fin (n + 2))) → N.Flow)
+    {P : Digraph (Fin n) → β} (hP : IsCycleReversalInvariant P)
+    {G : Digraph (Fin n)} [DecidableRel G.Adj] (hG : IsLoopless G)
+    (hmax : (flowSolver (demandNetwork (skeleton G) (inDeg G))).IsMaxFlow) :
+    ∃ G' : Digraph (Fin n),
+      reconstructDigraphWith flowSolver (skeleton G) (inDeg G) = some G' ∧ P G' = P G := by
+  classical
+  have hne : (EquivClass (skeleton G) (inDeg G)).Nonempty :=
+    ⟨G, (mem_equivClass_iff _ _ G).mpr ⟨hG, rfl, rfl⟩⟩
+  have hsome :=
+    (reconstructDigraphWith_isSome_iff flowSolver (skeleton G) (inDeg G) hmax).mpr hne
+  rcases Option.isSome_iff_exists.mp hsome with ⟨G', hG'⟩
+  have hmem := (mem_equivClass_iff _ _ G').mp (reconstructDigraphWith_mem_equivClass hG')
+  have hequiv : SkelIndegEquiv G' G := ⟨hmem.1, hG, hmem.2.1, hmem.2.2⟩
+  have hcrev : CycleReversible G' G := (skelIndegEquiv_iff_cycleReversible hmem.1).mp hequiv
+  have hclosed : ∀ ⦃H₁ H₂ : Digraph (Fin n)⦄, IsLoopless H₁ → ReversesCycle H₁ H₂ → IsLoopless H₂ :=
+    fun _ _ h1 hr => (reversesCycle_skelIndegEquiv h1 hr).loopless₂
+  exact ⟨G', hG', hP.of_cycleReversible hclosed hmem.1 hcrev⟩
+
 /-- **Theorem 1.2** (`thm:gendig-comb`, combined characterization and constructive solver):
 any cycle-reversal-invariant digraph problem `P` on `Fin n` is computed from `(skeleton G, inDeg G)`
 by running `reconstructDigraph` and evaluating `P` on the reconstructed representative. -/
@@ -1303,17 +1391,43 @@ theorem solve_from_skel_inDeg {n : ℕ} {β : Type*} {P : Digraph (Fin n) → β
     (hG : IsLoopless G) :
     ∃ G' : Digraph (Fin n),
       reconstructDigraph (skeleton G) (inDeg G) = some G' ∧ P G' = P G := by
+  rw [reconstructDigraph_eq_with]
+  exact solve_from_skel_inDeg_with (fun N => (edmondsKarpDense N).flow) hP hG
+    (edmondsKarpDense_correct (N := demandNetwork (skeleton G) (inDeg G)) (srcV_ne_snkV n)).1
+
+/-- **Theorem 1.1** (`thm:tour-comb`, parametric black-box max-flow form): given *any* exact
+`(s,t)`-max-flow solver `flowSolver` on `demandNetwork (completeSkeleton (Fin n)) (inDeg T)`,
+any cycle-reversal-invariant tournament problem `P` on `Fin n` is computed from `inDeg T` alone
+by running `reconstructDigraphWith flowSolver (completeSkeleton (Fin n)) (inDeg T)` once and
+evaluating `P` on the reconstructed tournament. -/
+theorem solve_from_tournament_inDeg_with {n : ℕ} {β : Type*}
+    (flowSolver : (N : Network (Fin (n + 2))) → N.Flow)
+    {P : Digraph (Fin n) → β} (hP : IsCycleReversalInvariantOn {T | IsTournament T} P)
+    {T : Digraph (Fin n)} [DecidableRel T.Adj] (hT : IsTournament T)
+    (hmax : (flowSolver (demandNetwork (completeSkeleton (Fin n)) (inDeg T))).IsMaxFlow) :
+    ∃ T' : Digraph (Fin n),
+      reconstructDigraphWith flowSolver (completeSkeleton (Fin n)) (inDeg T) = some T' ∧
+        P T' = P T := by
   classical
-  have hne : (EquivClass (skeleton G) (inDeg G)).Nonempty :=
-    ⟨G, (mem_equivClass_iff _ _ G).mpr ⟨hG, rfl, rfl⟩⟩
-  have hsome := (reconstructDigraph_isSome_iff (skeleton G) (inDeg G)).mpr hne
-  rcases Option.isSome_iff_exists.mp hsome with ⟨G', hG'⟩
-  have hmem := (mem_equivClass_iff _ _ G').mp (reconstructDigraph_mem_equivClass hG')
-  have hequiv : SkelIndegEquiv G' G := ⟨hmem.1, hG, hmem.2.1, hmem.2.2⟩
-  have hcrev : CycleReversible G' G := (skelIndegEquiv_iff_cycleReversible hmem.1).mp hequiv
-  have hclosed : ∀ ⦃H₁ H₂ : Digraph (Fin n)⦄, IsLoopless H₁ → ReversesCycle H₁ H₂ → IsLoopless H₂ :=
-    fun _ _ h1 hr => (reversesCycle_skelIndegEquiv h1 hr).loopless₂
-  exact ⟨G', hG', hP.of_cycleReversible hclosed hmem.1 hcrev⟩
+  have hskel := ((isTournament_iff_skeleton_eq_complete T).mp hT).2
+  have hne : (EquivClass (completeSkeleton (Fin n)) (inDeg T)).Nonempty :=
+    ⟨T, (mem_equivClass_iff _ _ T).mpr ⟨hT.loopless, hskel, rfl⟩⟩
+  have hsome := (reconstructDigraphWith_isSome_iff flowSolver
+    (completeSkeleton (Fin n)) (inDeg T) hmax).mpr hne
+  rcases Option.isSome_iff_exists.mp hsome with ⟨T', hT'⟩
+  have hmem := (mem_equivClass_iff _ _ T').mp (reconstructDigraphWith_mem_equivClass hT')
+  have hT'tour : IsTournament T' :=
+    (isTournament_iff_skeleton_eq_complete T').mpr ⟨hmem.1, hmem.2.1⟩
+  have hcrev : CycleReversible T' T :=
+    (tournament_inDeg_eq_iff_cycleReversible hT'tour hT).mp hmem.2.2
+  have hclosed :
+      ∀ ⦃H₁ H₂ : Digraph (Fin n)⦄, IsTournament H₁ → ReversesCycle H₁ H₂ → IsTournament H₂ := by
+    intro H₁ H₂ h1 hr
+    have heq := reversesCycle_skelIndegEquiv h1.loopless hr
+    have hs1 := ((isTournament_iff_skeleton_eq_complete H₁).mp h1).2
+    exact (isTournament_iff_skeleton_eq_complete H₂).mpr
+      ⟨heq.loopless₂, heq.skeleton_eq.symm.trans hs1⟩
+  exact ⟨T', hT', hP.of_cycleReversible hclosed hT'tour hcrev⟩
 
 /-- **Theorem 1.1** (`thm:tour-comb`, combined characterization and constructive solver):
 any cycle-reversal-invariant tournament problem `P` on `Fin n` is computed from `inDeg T` alone
@@ -1323,19 +1437,58 @@ theorem solve_from_tournament_inDeg {n : ℕ} {β : Type*} {P : Digraph (Fin n) 
     {T : Digraph (Fin n)} [DecidableRel T.Adj] (hT : IsTournament T) :
     ∃ T' : Digraph (Fin n),
       reconstructTournament (inDeg T) = some T' ∧ P T' = P T := by
-  obtain ⟨T', inst', hrec, hT', hind'⟩ := reconstructTournament_of_tournament T hT
-  have hcrev : CycleReversible T' T :=
-    (tournament_inDeg_eq_iff_cycleReversible hT' hT).mp hind'
-  have hclosed :
-      ∀ ⦃H₁ H₂ : Digraph (Fin n)⦄, IsTournament H₁ → ReversesCycle H₁ H₂ → IsTournament H₂ := by
-    intro H₁ H₂ h1 hr
-    classical
-    have heq := reversesCycle_skelIndegEquiv h1.loopless hr
-    have hs1 := ((isTournament_iff_skeleton_eq_complete H₁).mp h1).2
-    exact (isTournament_iff_skeleton_eq_complete H₂).mpr
-      ⟨heq.loopless₂, heq.skeleton_eq.symm.trans hs1⟩
-  exact ⟨T', hrec, hP.of_cycleReversible hclosed hT' hcrev⟩
+  rw [reconstructTournament, reconstructDigraph_eq_with]
+  exact solve_from_tournament_inDeg_with (fun N => (edmondsKarpDense N).flow) hP hT
+    (edmondsKarpDense_correct
+      (N := demandNetwork (completeSkeleton (Fin n)) (inDeg T)) (srcV_ne_snkV n)).1
+
+/-- Uniform Word-RAM polynomial-time execution of the `(s,t)`-max-flow subroutine on
+`demandNetwork S d`: there exists one flat `Basis.exact` Word-RAM program running in
+`≤ C * (n + 3) ^ 5` steps that computes a maximum flow `f` on `demandNetwork S d` at every
+fitting word width `w` (`B = max 1 (max (2 * S.edgeCount) (2 * ∑ u, d u))`). -/
+theorem demandNetwork_wordRAM_maxFlow :
+    ∃ (R C pc : ℕ), 0 < C ∧ ∃ prog : Cslib.WordRAM.Program .exact R,
+      ∀ {n : ℕ} (S : Skeleton (Fin n)) (d : Fin n → ℕ) (w : ℕ),
+        let B := max 1 (max (2 * S.edgeCount) (2 * ∑ u : Fin n, d u))
+        Cslib.WordRAM.Fits w (Cslib.Algorithms.WordRAM.EdmondsKarp.ekWorkspace (n + 2)) →
+        Cslib.WordRAM.Fits w (Cslib.Algorithms.WordRAM.EdmondsKarp.ekBound (n + 2) B) →
+        ∃ (y : Cslib.WordRAM.Data R) (steps res : ℕ) (f : (demandNetwork S d).Flow),
+          Cslib.WordRAM.Runs w prog
+            (Cslib.WordRAM.State.init
+              (Cslib.Algorithms.WordRAM.EdmondsKarp.encodeFlowInput (demandNetwork S d)))
+            ⟨pc, y⟩ steps ∧
+          Cslib.WordRAM.step w prog ⟨pc, y⟩ = .halt res ∧
+          steps + 1 ≤ C * (n + 3) ^ 5 ∧
+          (∀ u v : Fin (n + 2),
+            y.mem (Cslib.Algorithms.WordRAM.EdmondsKarp.ekFlowAddr (n + 2) u.1 v.1) = f u v) ∧
+          f.IsMaxFlow := by
+  obtain ⟨R, C, pc, hC, prog, hprog⟩ :=
+    Cslib.Algorithms.WordRAM.EdmondsKarp.exists_edmondsKarp_program
+  refine ⟨R, C, pc, hC, prog, fun {n} S d w hw1 hw2 => ?_⟩
+  let B := max 1 (max (2 * S.edgeCount) (2 * ∑ u : Fin n, d u))
+  have hcap : ∀ x y : Fin (n + 2), (demandNetwork S d).cap x y ≤ B := by
+    intro x y
+    have hdeg_le : ∀ u : Fin n, S.deg u ≤ 2 * S.edgeCount := fun u =>
+      (Finset.single_le_sum (fun v _ => Nat.zero_le (S.deg v))
+        (Finset.mem_univ u)).trans_eq S.two_mul_edgeCount.symm
+    have hdu_le : ∀ u : Fin n, d u ≤ ∑ v : Fin n, d v := fun u =>
+      Finset.single_le_sum (fun v _ => Nat.zero_le (d v)) (Finset.mem_univ u)
+    have hpos : ∀ u : Fin n, posDemand S d u ≤ B := fun u => by
+      have h := hdeg_le u; simp only [posDemand, demand, B]; omega
+    have hneg : ∀ u : Fin n, negDemand S d u ≤ B := fun u => by
+      have h := hdu_le u; simp only [negDemand, demand, B]; omega
+    dsimp only [demandNetwork]; split_ifs
+    { exact le_max_left _ _ }; { exact Nat.zero_le _ }; { exact hneg _ }
+    { exact Nat.zero_le _ }; { exact hpos _ }; { exact Nat.zero_le _ }; { exact Nat.zero_le _ }
+  obtain ⟨y, steps, res, f, hruns, hhalt, hsteps, hmem, hfmax, _⟩ :=
+    hprog (demandNetwork S d) B w (demandNetwork_s_ne_t S d) hcap hw1 hw2
+  exact ⟨y, steps, res, f, hruns, hhalt, by simpa [Nat.add_assoc] using hsteps, hmem, hfmax⟩
 
 end ReconstructAlgorithms
+
+attribute [nolint defsWithUnderscore] demand demandNetwork firstEdge firstNeighbor
+  instDecidableRelOrientFromFlow negDemand orientEvenEdges orientEvenLoop orientFromFlow origV
+  posDemand reconstructDigraph reconstructDigraphWith reconstructTournament removeUndirEdge snkV
+  srcV totalNegDemand totalPosDemand traceTrail
 
 end Papers.arxiv_2607_15260

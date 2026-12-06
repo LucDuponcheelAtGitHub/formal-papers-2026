@@ -57,10 +57,12 @@ section StepChain
 variable {X : Type*} [DecidableEq X]
 
 /-- `i`-th intermediate subset in a one-element-at-a-time chain from `A` to `B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stepChainAt (A B : Finset X) (i : ℕ) : Finset X :=
   A ∪ ((B \ A).toList.take i).toFinset
 
 /-- Finite set of all one-element-at-a-time intermediate subsets between `A` and `B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stepChain (A B : Finset X) : Finset (Finset X) :=
   (Finset.range ((B \ A).card + 1)).image (stepChainAt A B)
 

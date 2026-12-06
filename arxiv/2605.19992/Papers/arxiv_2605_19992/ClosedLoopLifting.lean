@@ -52,7 +52,7 @@ by PDEs with observable and unobservable disturbances* (`arXiv:2605.19992v1`):
 
 ## Source correspondence
 
-* `MAS_arxive_0515.tex`, Section 4.2 (`\label{closed-loop}`,
+* `MAS_arxive_0515.tex`, Section 4.2 (Theorem 4.3,
   lines 815–881) and compatibility conditions (Equations (11c)–(11d), lines 477–481).
 
 ## Formalization Notes
@@ -61,7 +61,7 @@ None in this module (see `Papers.arxiv_2605_19992.ExamplesAndErrata` and
 `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -92,24 +92,24 @@ def refLiftedInit {N : ℕ} (P : MASParams N) (uRef₀ r : ℝ → ℝ) (x : ℝ
   uRef₀ x - refLiftH P r x 0
 
 theorem refLiftH_def {N : ℕ} (P : MASParams N) (r : ℝ → ℝ) (x t : ℝ) :
-    refLiftH P r x t = r t + (x ^ 2 - x) * (-P.l * r t) := rfl
+    refLiftH P r x t = r t + (x ^ 2 - x) * (-P.l * r t) := by unfold refLiftH; rfl
 
 theorem refLiftedPhi_def {N : ℕ} (P : MASParams N) (uRef : ℝ → ℝ → ℝ) (r : ℝ → ℝ) (x t : ℝ) :
-    refLiftedPhi P uRef r x t = uRef x t - refLiftH P r x t := rfl
+    refLiftedPhi P uRef r x t = uRef x t - refLiftH P r x t := by unfold refLiftedPhi; rfl
 
 theorem refLiftedF_def {N : ℕ} (P : MASParams N) (r : ℝ → ℝ) (x t : ℝ) :
     refLiftedF P r x t =
       P.α * partialXX (refLiftH P r) x t - P.lam * refLiftH P r x t -
-        partialT (refLiftH P r) x t := rfl
+        partialT (refLiftH P r) x t := by unfold refLiftedF; rfl
 
 theorem refLiftedInit_def {N : ℕ} (P : MASParams N) (uRef₀ r : ℝ → ℝ) (x : ℝ) :
-    refLiftedInit P uRef₀ r x = uRef₀ x - refLiftH P r x 0 := rfl
+    refLiftedInit P uRef₀ r x = uRef₀ x - refLiftH P r x 0 := by unfold refLiftedInit; rfl
 
 @[simp] theorem refLiftH_zero {N : ℕ} (P : MASParams N) (r : ℝ → ℝ) (t : ℝ) :
-    refLiftH P r 0 t = r t := by dsimp [refLiftH]; ring
+    refLiftH P r 0 t = r t := by rw [refLiftH_def P]; ring
 
 @[simp] theorem refLiftH_one {N : ℕ} (P : MASParams N) (r : ℝ → ℝ) (t : ℝ) :
-    refLiftH P r 1 t = r t := by dsimp [refLiftH]; ring
+    refLiftH P r 1 t = r t := by rw [refLiftH_def P]; ring
 
 private lemma refLiftH_eq_quadLift {N : ℕ} (P : MASParams N) (r : ℝ → ℝ) :
     refLiftH P r = quadLift r (fun s ↦ -P.l * r s + 0) := by
@@ -117,36 +117,37 @@ private lemma refLiftH_eq_quadLift {N : ℕ} (P : MASParams N) (r : ℝ → ℝ)
 
 @[simp] theorem partialX_refLiftH_one {N : ℕ} (P : MASParams N) (r : ℝ → ℝ) (t : ℝ) :
     partialX (refLiftH P r) 1 t = -P.l * refLiftH P r 1 t := by
-  rw [refLiftH_one, refLiftH_eq_quadLift, partialX_quadLift]; ring
+  rw [refLiftH_one, refLiftH_eq_quadLift, partialX_quadLift _ _ ⟨zero_le_one, le_rfl⟩]; ring
 
 /-- Regularity `IsClassicalParabolicField` of `refLiftH P r` when $r \in C^1([0, \infty))$. -/
 theorem refLiftH_regularity {N : ℕ} (P : MASParams N) {r : ℝ → ℝ}
-    (hr_cont : ContinuousOn r (Ici 0)) (hr_diff : Differentiable ℝ r)
-    (hr_dcont : ContinuousOn (deriv r) (Ici 0)) :
+    (hr_cont : ContinuousOn r (Ici 0)) (hr_diff : DifferentiableOn ℝ r (Ici 0))
+    (hr_dcont : ContinuousOn (derivWithin r (Ici 0)) (Ici 0)) :
     IsClassicalParabolicField (refLiftH P r) := by
   rw [refLiftH_eq_quadLift]
   have hb_eq : (fun s ↦ -P.l * r s + 0) = fun s ↦ -P.l * r s := by ext s; ring
   rw [hb_eq]
   refine isClassicalParabolicField_quadLift hr_cont (hr_cont.const_mul (-P.l)) hr_diff
     (hr_diff.const_mul (-P.l)) hr_dcont ?_
-  have hd : deriv (fun s ↦ -P.l * r s) = fun s ↦ -P.l * deriv r s :=
-    funext fun s ↦ deriv_const_mul (-P.l) (hr_diff s)
-  rw [hd]; exact hr_dcont.const_mul (-P.l)
+  exact (hr_dcont.const_mul (-P.l)).congr fun s hs ↦ by
+    rw [derivWithin_const_mul _ (hr_diff s hs)]
 
 /-- Equivalence between `IsReferenceSystemSolution` and the lifted Dirichlet–Robin problem
 `IsLiftedScalarDRSolution` (Section 4.2, Step 1). -/
 theorem refLiftedPhi_iff {N : ℕ} (P : MASParams N) {uRef : ℝ → ℝ → ℝ} {r uRef₀ : ℝ → ℝ}
-    (hr_cont : ContinuousOn r (Ici 0)) (hr_diff : Differentiable ℝ r)
-    (hr_dcont : ContinuousOn (deriv r) (Ici 0)) :
+    (hr_cont : ContinuousOn r (Ici 0)) (hr_diff : DifferentiableOn ℝ r (Ici 0))
+    (hr_dcont : ContinuousOn (derivWithin r (Ici 0)) (Ici 0)) :
     IsReferenceSystemSolution P uRef r uRef₀ ↔
       IsLiftedScalarDRSolution P (refLiftedPhi P uRef r) (refLiftedF P r)
         (refLiftedInit P uRef₀ r) := by
   have heqv := scalar_dr_quadLift_iff P uRef (fun _ _ ↦ 0) uRef₀ r (fun _ ↦ 0)
     (refLiftH P r) (refLiftedPhi P uRef r) (refLiftedF P r) (refLiftedInit P uRef₀ r)
     (refLiftH_eq_quadLift P r) rfl (by ext x t; dsimp [refLiftedF]; ring) rfl
-    hr_cont continuousOn_const hr_diff (differentiable_const 0) hr_dcont
-    (by rw [show deriv (fun _ : ℝ ↦ (0 : ℝ)) = fun _ ↦ 0 from funext fun _ ↦ deriv_const _ 0]
-        exact continuousOn_const)
+    hr_cont continuousOn_const hr_diff (differentiable_const 0).differentiableOn hr_dcont
+    (by
+      rw [show derivWithin (fun _ : ℝ ↦ (0 : ℝ)) (Ici 0) = fun _ ↦ 0 from
+        funext fun _ ↦ by simp]
+      exact continuousOn_const)
   refine Iff.trans ?_ heqv
   exact
     ⟨fun h ↦ ⟨h.regularity, fun x hx t ht ↦ by rw [h.pde x hx t ht, add_zero], h.bc_left,
@@ -167,8 +168,11 @@ theorem refLiftedInit_compatibility {N : ℕ} [NeZero N] {P : MASParams N}
   · have hd : deriv (refLiftedInit P uRef₀ r) 1 =
         deriv uRef₀ 1 - partialX (refLiftH P r) 1 0 := by
       change deriv (fun x ↦ uRef₀ x - refLiftH P r x 0) 1 = _
-      rw [refLiftH_eq_quadLift]
-      exact deriv_fun_sub (huRef₀ 1) (hasDerivAt_quadLift_x _ _ 1 0).differentiableAt
+      rw [refLiftH_eq_quadLift, partialX_quadLift _ _ ⟨zero_le_one, le_rfl⟩]
+      have hd1 : deriv (fun x ↦ uRef₀ x - quadLift r (fun s ↦ -P.l * r s + 0) x 0) 1 =
+          deriv uRef₀ 1 - deriv (fun y ↦ quadLift r (fun s ↦ -P.l * r s + 0) y 0) 1 :=
+        deriv_fun_sub (huRef₀ 1) (hasDerivAt_quadLift_x _ _ 1 0).differentiableAt
+      rw [hd1, (hasDerivAt_quadLift_x _ _ 1 0).deriv]
     rw [hd, hcc.cc_ref_right, partialX_refLiftH_one]
     dsimp [refLiftedInit]; ring
 
@@ -196,19 +200,23 @@ def decoupledWLiftedInit {N : ℕ} (P : MASParams N)
   w₀ x - decoupledWLiftH P q i x 0
 
 theorem decoupledWLiftH_def {N : ℕ} (P : MASParams N) (q : Fin N → ℝ → ℝ) (i : Fin N)
-    (x t : ℝ) : decoupledWLiftH P q i x t = refLiftH P (q i) x t := rfl
+    (x t : ℝ) : decoupledWLiftH P q i x t = refLiftH P (q i) x t := by
+  unfold decoupledWLiftH; rfl
 
 theorem decoupledWLiftedPhi_def {N : ℕ} (P : MASParams N)
     (w : ℝ → ℝ → ℝ) (q : Fin N → ℝ → ℝ) (i : Fin N) (x t : ℝ) :
-    decoupledWLiftedPhi P w q i x t = w x t - decoupledWLiftH P q i x t := rfl
+    decoupledWLiftedPhi P w q i x t = w x t - decoupledWLiftH P q i x t := by
+  unfold decoupledWLiftedPhi; rfl
 
 theorem decoupledWLiftedF_def {N : ℕ} (P : MASParams N)
     (f : Fin N → ℝ → ℝ → ℝ) (q : Fin N → ℝ → ℝ) (i : Fin N) (x t : ℝ) :
-    decoupledWLiftedF P f q i x t = f i x t + refLiftedF P (q i) x t := rfl
+    decoupledWLiftedF P f q i x t = f i x t + refLiftedF P (q i) x t := by
+  unfold decoupledWLiftedF; rfl
 
 theorem decoupledWLiftedInit_def {N : ℕ} (P : MASParams N)
     (w₀ : ℝ → ℝ) (q : Fin N → ℝ → ℝ) (i : Fin N) (x : ℝ) :
-    decoupledWLiftedInit P w₀ q i x = w₀ x - decoupledWLiftH P q i x 0 := rfl
+    decoupledWLiftedInit P w₀ q i x = w₀ x - decoupledWLiftH P q i x 0 := by
+  unfold decoupledWLiftedInit; rfl
 
 @[simp] theorem decoupledWLiftH_zero {N : ℕ} (P : MASParams N) (q : Fin N → ℝ → ℝ)
     (i : Fin N) (t : ℝ) : decoupledWLiftH P q i 0 t = q i t := refLiftH_zero P (q i) t
@@ -220,8 +228,8 @@ theorem decoupledWLiftedInit_def {N : ℕ} (P : MASParams N)
 (Section 4.2, Step 2). -/
 theorem decoupledWLiftedPhi_iff {N : ℕ} (P : MASParams N)
     {w : ℝ → ℝ → ℝ} {f : Fin N → ℝ → ℝ → ℝ} {q : Fin N → ℝ → ℝ} {w₀ : ℝ → ℝ} (i : Fin N)
-    (hq_cont : ContinuousOn (q i) (Ici 0)) (hq_diff : Differentiable ℝ (q i))
-    (hq_dcont : ContinuousOn (deriv (q i)) (Ici 0)) :
+    (hq_cont : ContinuousOn (q i) (Ici 0)) (hq_diff : DifferentiableOn ℝ (q i) (Ici 0))
+    (hq_dcont : ContinuousOn (derivWithin (q i) (Ici 0)) (Ici 0)) :
     IsDecoupledWSystemSolution P w (f i) (q i) w₀ ↔
       IsLiftedScalarDRSolution P (decoupledWLiftedPhi P w q i)
         (decoupledWLiftedF P f q i) (decoupledWLiftedInit P w₀ q i) := by
@@ -231,9 +239,11 @@ theorem decoupledWLiftedPhi_iff {N : ℕ} (P : MASParams N)
     (refLiftH_eq_quadLift P (q i)) rfl
     (by ext x t; rw [decoupledWLiftedF_def, refLiftedF_def,
           show decoupledWLiftH P q i = refLiftH P (q i) from rfl]; ring) rfl
-    hq_cont continuousOn_const hq_diff (differentiable_const 0) hq_dcont
-    (by rw [show deriv (fun _ : ℝ ↦ (0 : ℝ)) = fun _ ↦ 0 from funext fun _ ↦ deriv_const _ 0]
-        exact continuousOn_const)
+    hq_cont continuousOn_const hq_diff (differentiable_const 0).differentiableOn hq_dcont
+    (by
+      rw [show derivWithin (fun _ : ℝ ↦ (0 : ℝ)) (Ici 0) = fun _ ↦ 0 from
+        funext fun _ ↦ by simp]
+      exact continuousOn_const)
   refine Iff.trans ?_ heqv
   exact
     ⟨fun h ↦ ⟨h.regularity, h.pde, h.bc_left, fun t ht ↦ by rw [h.bc_right t ht, add_zero], h.ic⟩,
@@ -261,26 +271,29 @@ def auxLiftedInit {N : ℕ} (P : MASParams N) (v₀ U₀ U₁ : Fin N → ℝ �
   v₀ i x - auxLiftH P U₀ U₁ i x 0
 
 theorem auxLiftH_def {N : ℕ} (P : MASParams N) (U₀ U₁ : Fin N → ℝ → ℝ) (i : Fin N)
-    (x t : ℝ) : auxLiftH P U₀ U₁ i x t = U₀ i t + (x ^ 2 - x) * (-P.l * U₀ i t + U₁ i t) := rfl
+    (x t : ℝ) : auxLiftH P U₀ U₁ i x t = U₀ i t + (x ^ 2 - x) * (-P.l * U₀ i t + U₁ i t) := by
+  unfold auxLiftH; rfl
 
 theorem auxLiftedPhi_def {N : ℕ} (P : MASParams N) (v : Fin N → ℝ → ℝ → ℝ)
     (U₀ U₁ : Fin N → ℝ → ℝ) (i : Fin N) (x t : ℝ) :
-    auxLiftedPhi P v U₀ U₁ i x t = v i x t - auxLiftH P U₀ U₁ i x t := rfl
+    auxLiftedPhi P v U₀ U₁ i x t = v i x t - auxLiftH P U₀ U₁ i x t := by
+  unfold auxLiftedPhi; rfl
 
 theorem auxLiftedF_def {N : ℕ} (P : MASParams N) (U₀ U₁ : Fin N → ℝ → ℝ) (i : Fin N)
     (x t : ℝ) :
     auxLiftedF P U₀ U₁ i x t =
       P.α * partialXX (auxLiftH P U₀ U₁ i) x t - P.lam * auxLiftH P U₀ U₁ i x t -
-        partialT (auxLiftH P U₀ U₁ i) x t := rfl
+        partialT (auxLiftH P U₀ U₁ i) x t := by unfold auxLiftedF; rfl
 
 theorem auxLiftedInit_def {N : ℕ} (P : MASParams N) (v₀ U₀ U₁ : Fin N → ℝ → ℝ)
-    (i : Fin N) (x : ℝ) : auxLiftedInit P v₀ U₀ U₁ i x = v₀ i x - auxLiftH P U₀ U₁ i x 0 := rfl
+    (i : Fin N) (x : ℝ) : auxLiftedInit P v₀ U₀ U₁ i x = v₀ i x - auxLiftH P U₀ U₁ i x 0 := by
+  unfold auxLiftedInit; rfl
 
 @[simp] theorem auxLiftH_zero {N : ℕ} (P : MASParams N) (U₀ U₁ : Fin N → ℝ → ℝ)
-    (i : Fin N) (t : ℝ) : auxLiftH P U₀ U₁ i 0 t = U₀ i t := by dsimp [auxLiftH]; ring
+    (i : Fin N) (t : ℝ) : auxLiftH P U₀ U₁ i 0 t = U₀ i t := by rw [auxLiftH_def P]; ring
 
 @[simp] theorem auxLiftH_one {N : ℕ} (P : MASParams N) (U₀ U₁ : Fin N → ℝ → ℝ)
-    (i : Fin N) (t : ℝ) : auxLiftH P U₀ U₁ i 1 t = U₀ i t := by dsimp [auxLiftH]; ring
+    (i : Fin N) (t : ℝ) : auxLiftH P U₀ U₁ i 1 t = U₀ i t := by rw [auxLiftH_def P]; ring
 
 private lemma auxLiftH_eq_quadLift {N : ℕ} (P : MASParams N) (U₀ U₁ : Fin N → ℝ → ℝ)
     (i : Fin N) :
@@ -290,33 +303,33 @@ private lemma auxLiftH_eq_quadLift {N : ℕ} (P : MASParams N) (U₀ U₁ : Fin 
 @[simp] theorem partialX_auxLiftH_one {N : ℕ} (P : MASParams N) (U₀ U₁ : Fin N → ℝ → ℝ)
     (i : Fin N) (t : ℝ) :
     partialX (auxLiftH P U₀ U₁ i) 1 t = -P.l * auxLiftH P U₀ U₁ i 1 t + U₁ i t := by
-  rw [auxLiftH_one, auxLiftH_eq_quadLift, partialX_quadLift]; ring
+  rw [auxLiftH_one, auxLiftH_eq_quadLift, partialX_quadLift _ _ ⟨zero_le_one, le_rfl⟩]; ring
 
 /-- Regularity `IsClassicalParabolicField` of `auxLiftH P U₀ U₁ i` when $U_0^{(i)}, U_1^{(i)} \in
 C^1([0, \infty))$. -/
 theorem auxLiftH_regularity {N : ℕ} (P : MASParams N) {U₀ U₁ : Fin N → ℝ → ℝ} (i : Fin N)
     (hU₀_cont : ContinuousOn (U₀ i) (Ici 0)) (hU₁_cont : ContinuousOn (U₁ i) (Ici 0))
-    (hU₀_diff : Differentiable ℝ (U₀ i)) (hU₁_diff : Differentiable ℝ (U₁ i))
-    (hU₀_dcont : ContinuousOn (deriv (U₀ i)) (Ici 0))
-    (hU₁_dcont : ContinuousOn (deriv (U₁ i)) (Ici 0)) :
+    (hU₀_diff : DifferentiableOn ℝ (U₀ i) (Ici 0))
+    (hU₁_diff : DifferentiableOn ℝ (U₁ i) (Ici 0))
+    (hU₀_dcont : ContinuousOn (derivWithin (U₀ i) (Ici 0)) (Ici 0))
+    (hU₁_dcont : ContinuousOn (derivWithin (U₁ i) (Ici 0)) (Ici 0)) :
     IsClassicalParabolicField (auxLiftH P U₀ U₁ i) := by
   rw [auxLiftH_eq_quadLift]
   refine isClassicalParabolicField_quadLift hU₀_cont
     ((hU₀_cont.const_mul (-P.l)).fun_add hU₁_cont) hU₀_diff
     ((hU₀_diff.const_mul (-P.l)).fun_add hU₁_diff) hU₀_dcont ?_
-  have hd : deriv (fun s ↦ -P.l * U₀ i s + U₁ i s) =
-      fun s ↦ -P.l * deriv (U₀ i) s + deriv (U₁ i) s := funext fun s ↦ by
-    rw [deriv_fun_add ((hU₀_diff s).const_mul (-P.l)) (hU₁_diff s),
-      deriv_const_mul _ (hU₀_diff s)]
-  rw [hd]; exact (hU₀_dcont.const_mul (-P.l)).fun_add hU₁_dcont
+  exact ((hU₀_dcont.const_mul (-P.l)).fun_add hU₁_dcont).congr fun s hs ↦ by
+    rw [derivWithin_fun_add ((hU₀_diff s hs).const_mul (-P.l)) (hU₁_diff s hs),
+      derivWithin_const_mul _ (hU₀_diff s hs)]
 
 /-- Equivalence between `IsAuxVSystemSolution` and `IsLiftedScalarDRSolution`. -/
 theorem auxLiftedPhi_iff {N : ℕ} (P : MASParams N)
     {v : Fin N → ℝ → ℝ → ℝ} {U₀ U₁ v₀ : Fin N → ℝ → ℝ} (i : Fin N)
     (hU₀_cont : ContinuousOn (U₀ i) (Ici 0)) (hU₁_cont : ContinuousOn (U₁ i) (Ici 0))
-    (hU₀_diff : Differentiable ℝ (U₀ i)) (hU₁_diff : Differentiable ℝ (U₁ i))
-    (hU₀_dcont : ContinuousOn (deriv (U₀ i)) (Ici 0))
-    (hU₁_dcont : ContinuousOn (deriv (U₁ i)) (Ici 0)) :
+    (hU₀_diff : DifferentiableOn ℝ (U₀ i) (Ici 0))
+    (hU₁_diff : DifferentiableOn ℝ (U₁ i) (Ici 0))
+    (hU₀_dcont : ContinuousOn (derivWithin (U₀ i) (Ici 0)) (Ici 0))
+    (hU₁_dcont : ContinuousOn (derivWithin (U₁ i) (Ici 0)) (Ici 0)) :
     IsAuxVSystemSolution P (v i) (U₀ i) (U₁ i) (v₀ i) ↔
       IsLiftedScalarDRSolution P (auxLiftedPhi P v U₀ U₁ i)
         (auxLiftedF P U₀ U₁ i) (auxLiftedInit P v₀ U₀ U₁ i) := by
@@ -332,9 +345,9 @@ theorem auxLiftedPhi_iff {N : ℕ} (P : MASParams N)
      fun ⟨h1, h2, h3, h4, h5⟩ ↦ ⟨h1, fun x hx t ht ↦ by rw [h2 x hx t ht, add_zero],
         h3, h4, h5⟩⟩
 
-/-- Under `SatisfiesCompatibilityConditions` (Equation (11d)) and initial boundary agreement at
-$t = 0$, the lifted initial auxiliary datum $\phi_{v,0}^{(i)}$ satisfies homogeneous Dirichlet–Robin
-boundary conditions. -/
+/-- Under `SatisfiesCompatibilityConditions` (Equation (11d)) and initial boundary
+agreement at $t = 0$, the lifted initial auxiliary datum $\phi_{v,0}^{(i)}$ satisfies homogeneous
+Dirichlet–Robin boundary conditions. -/
 theorem auxLiftedInit_compatibility {N : ℕ} [NeZero N] {P : MASParams N}
     {u₀ v₀ qHat₀ : Fin N → ℝ → ℝ} {uRef₀ : ℝ → ℝ} {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ}
     {U₀ U₁ : Fin N → ℝ → ℝ}
@@ -349,15 +362,19 @@ theorem auxLiftedInit_compatibility {N : ℕ} [NeZero N] {P : MASParams N}
   · have hd : deriv (auxLiftedInit P v₀ U₀ U₁ i) 1 =
         deriv (v₀ i) 1 - partialX (auxLiftH P U₀ U₁ i) 1 0 := by
       change deriv (fun x ↦ v₀ i x - auxLiftH P U₀ U₁ i x 0) 1 = _
-      rw [auxLiftH_eq_quadLift]
-      exact deriv_fun_sub (hv₀ i 1) (hasDerivAt_quadLift_x _ _ 1 0).differentiableAt
+      rw [auxLiftH_eq_quadLift, partialX_quadLift _ _ ⟨zero_le_one, le_rfl⟩]
+      have hd1 : deriv (fun x ↦ v₀ i x - quadLift (U₀ i) (fun s ↦ -P.l * U₀ i s + U₁ i s) x 0) 1 =
+          deriv (v₀ i) 1 -
+            deriv (fun y ↦ quadLift (U₀ i) (fun s ↦ -P.l * U₀ i s + U₁ i s) y 0) 1 :=
+        deriv_fun_sub (hv₀ i 1) (hasDerivAt_quadLift_x _ _ 1 0).differentiableAt
+      rw [hd1, (hasDerivAt_quadLift_x _ _ 1 0).deriv]
     rw [hd, hcc.cc_aux_right i, partialX_auxLiftH_one, hU₁0 i]
     dsimp [auxLiftedInit]; ring
 
 /-! ### Section 3: Disturbance observer $\hat{q}^{(i)}$ quadratic lifting (Section 4.2, Step 3) -/
 
 /-- Quadratic Neumann–Robin lifting polynomial $\eta_{\mathrm{obs}}(x) := x - \frac{l + 1}{l +
-2} x^2$ from Step 3 of Theorem 4.2, satisfying $\eta_{\mathrm{obs}}'(0) = 1$ and
+2} x^2$ from Step 3 of Theorem 4.3, satisfying $\eta_{\mathrm{obs}}'(0) = 1$ and
 $\eta_{\mathrm{obs}}'(1) = -l \eta_{\mathrm{obs}}(1)$. -/
 def obsLiftBasis {N : ℕ} (P : MASParams N) (x : ℝ) : ℝ :=
   x - ((P.l + 1) / (P.l + 2)) * x ^ 2
@@ -373,7 +390,7 @@ theorem deriv_obsLiftBasis {N : ℕ} (P : MASParams N) (x : ℝ) :
   (hasDerivAt_obsLiftBasis P x).deriv
 
 @[simp] theorem deriv_obsLiftBasis_zero {N : ℕ} (P : MASParams N) :
-    deriv (obsLiftBasis P) 0 = 1 := by rw [deriv_obsLiftBasis]; ring
+    deriv (obsLiftBasis P) 0 = 1 := by rw [deriv_obsLiftBasis P]; ring
 
 theorem deriv_obsLiftBasis_one {N : ℕ} (P : MASParams N) :
     deriv (obsLiftBasis P) 1 = -P.l * obsLiftBasis P 1 := by
@@ -382,12 +399,12 @@ theorem deriv_obsLiftBasis_one {N : ℕ} (P : MASParams N) :
   field_simp [hl2]; ring
 
 /-- Disturbance-observer boundary lifting function $\hat{h}^{(i)}(x, t) := \left(x -
-\frac{l+1}{l+2} x^2\right)(y^{(i)}(t) - y_v^{(i)}(t))$ from Step 3 of Theorem 4.2. -/
+\frac{l+1}{l+2} x^2\right)(y^{(i)}(t) - y_v^{(i)}(t))$ from Step 3 of Theorem 4.3. -/
 def obsLiftH {N : ℕ} (P : MASParams N) (y yv : Fin N → ℝ → ℝ) (i : Fin N) (x t : ℝ) : ℝ :=
   obsLiftBasis P x * (y i t - yv i t)
 
 /-- Lifted disturbance-observer state $\hat{\Phi}^{(i)}(x, t) := \hat{q}^{(i)}(x, t) -
-\hat{h}^{(i)}(x, t)$ from Step 3 of Theorem 4.2. -/
+\hat{h}^{(i)}(x, t)$ from Step 3 of Theorem 4.3. -/
 def obsLiftedPhi {N : ℕ} (P : MASParams N) (qHat : Fin N → ℝ → ℝ → ℝ)
     (y yv : Fin N → ℝ → ℝ) (i : Fin N) (x t : ℝ) : ℝ :=
   qHat i x t - obsLiftH P y yv i x t
@@ -405,26 +422,28 @@ def obsLiftedInit {N : ℕ} (P : MASParams N) (qHat₀ y yv : Fin N → ℝ → 
   qHat₀ i x - obsLiftH P y yv i x 0
 
 theorem obsLiftH_def {N : ℕ} (P : MASParams N) (y yv : Fin N → ℝ → ℝ) (i : Fin N) (x t : ℝ) :
-    obsLiftH P y yv i x t = obsLiftBasis P x * (y i t - yv i t) := rfl
+    obsLiftH P y yv i x t = obsLiftBasis P x * (y i t - yv i t) := by unfold obsLiftH; rfl
 
 theorem obsLiftedPhi_def {N : ℕ} (P : MASParams N) (qHat : Fin N → ℝ → ℝ → ℝ)
     (y yv : Fin N → ℝ → ℝ) (i : Fin N) (x t : ℝ) :
-    obsLiftedPhi P qHat y yv i x t = qHat i x t - obsLiftH P y yv i x t := rfl
+    obsLiftedPhi P qHat y yv i x t = qHat i x t - obsLiftH P y yv i x t := by
+  unfold obsLiftedPhi; rfl
 
 theorem obsLiftedF_def {N : ℕ} (P : MASParams N) (y yv : Fin N → ℝ → ℝ) (i : Fin N) (x t : ℝ) :
     obsLiftedF P y yv i x t =
       P.α * partialXX (obsLiftH P y yv i) x t - P.lam * obsLiftH P y yv i x t -
-        partialT (obsLiftH P y yv i) x t := rfl
+        partialT (obsLiftH P y yv i) x t := by unfold obsLiftedF; rfl
 
 theorem obsLiftedInit_def {N : ℕ} (P : MASParams N) (qHat₀ y yv : Fin N → ℝ → ℝ)
     (i : Fin N) (x : ℝ) :
-    obsLiftedInit P qHat₀ y yv i x = qHat₀ i x - obsLiftH P y yv i x 0 := rfl
+    obsLiftedInit P qHat₀ y yv i x = qHat₀ i x - obsLiftH P y yv i x 0 := by
+  unfold obsLiftedInit; rfl
 
 theorem partialX_obsLiftH {N : ℕ} (P : MASParams N) (y yv : Fin N → ℝ → ℝ)
-    (i : Fin N) (x t : ℝ) :
+    (i : Fin N) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) (t : ℝ) :
     partialX (obsLiftH P y yv i) x t = deriv (obsLiftBasis P) x * (y i t - yv i t) := by
-  rw [partialX_def, deriv_obsLiftBasis]
-  exact ((hasDerivAt_obsLiftBasis P x).mul_const (y i t - yv i t)).deriv
+  rw [deriv_obsLiftBasis]
+  exact partialX_eq_of_hasDerivAt hx ((hasDerivAt_obsLiftBasis P x).mul_const (y i t - yv i t))
 
 private lemma continuousOn_comp_snd_qBarInfty {f : ℝ → ℝ} (hf : ContinuousOn f (Ici 0)) :
     ContinuousOn (fun p : ℝ × ℝ ↦ f p.2) qBarInfty :=
@@ -435,87 +454,92 @@ C^1([0, \infty))$. -/
 theorem obsLiftH_regularity {N : ℕ} (P : MASParams N)
     {y yv : Fin N → ℝ → ℝ} (i : Fin N)
     (hy_cont : ContinuousOn (y i) (Ici 0)) (hyv_cont : ContinuousOn (yv i) (Ici 0))
-    (hy_diff : Differentiable ℝ (y i)) (hyv_diff : Differentiable ℝ (yv i))
-    (hy_dcont : ContinuousOn (deriv (y i)) (Ici 0))
-    (hyv_dcont : ContinuousOn (deriv (yv i)) (Ici 0)) :
+    (hy_diff : DifferentiableOn ℝ (y i) (Ici 0))
+    (hyv_diff : DifferentiableOn ℝ (yv i) (Ici 0))
+    (hy_dcont : ContinuousOn (derivWithin (y i) (Ici 0)) (Ici 0))
+    (hyv_dcont : ContinuousOn (derivWithin (yv i) (Ici 0)) (Ici 0)) :
     IsClassicalParabolicField (obsLiftH P y yv i) where
   continuousOn := by
     have hbasis : Continuous (obsLiftBasis P) :=
       continuous_id.sub (continuous_const.mul (continuous_id.pow 2))
     exact (hbasis.comp continuous_fst).continuousOn.fun_mul
       (continuousOn_comp_snd_qBarInfty (hy_cont.fun_sub hyv_cont))
-  differentiable_x s x := ((hasDerivAt_obsLiftBasis P x).mul_const _).differentiableAt
-  differentiable_xx s := by
-    have hd1 : deriv (fun x ↦ obsLiftH P y yv i x s) =
-        fun x ↦ (1 - 2 * ((P.l + 1) / (P.l + 2)) * x) * (y i s - yv i s) :=
-      funext fun x ↦ by rw [← deriv_obsLiftBasis]; exact partialX_obsLiftH P y yv i x s
-    rw [hd1]
-    exact (((differentiable_const 1).fun_sub (differentiable_id.const_mul _))).mul_const _
-  differentiable_t x := (hy_diff.fun_sub hyv_diff).const_mul (obsLiftBasis P x)
+  differentiable_x s _ := fun x _ ↦
+    ((hasDerivAt_obsLiftBasis P x).mul_const _).differentiableAt.differentiableWithinAt
+  differentiable_xx s _ := by
+    have hd1 : Set.EqOn (fun x ↦ partialX (obsLiftH P y yv i) x s)
+        (fun x ↦ (1 - 2 * ((P.l + 1) / (P.l + 2)) * x) * (y i s - yv i s)) (Icc 0 1) :=
+      fun x hx ↦ (partialX_obsLiftH P y yv i hx s).trans (by rw [deriv_obsLiftBasis])
+    exact ((((differentiable_const 1).fun_sub (differentiable_id.const_mul _))).mul_const
+      _).differentiableOn.congr hd1
+  differentiable_t x _ := (hy_diff.fun_sub hyv_diff).const_mul (obsLiftBasis P x)
   continuousOn_partialX := by
-    rw [show Function.uncurry (partialX (obsLiftH P y yv i)) =
-        fun p : ℝ × ℝ ↦ deriv (obsLiftBasis P) p.1 * (y i p.2 - yv i p.2) from
-      funext fun ⟨x, t⟩ ↦ partialX_obsLiftH P y yv i x t]
     have hdb : Continuous (deriv (obsLiftBasis P)) := by
       have heq : deriv (obsLiftBasis P) = fun x ↦ 1 - 2 * ((P.l + 1) / (P.l + 2)) * x :=
         funext (deriv_obsLiftBasis P)
       rw [heq]; exact continuous_const.sub (continuous_const.mul continuous_id)
-    exact (hdb.comp continuous_fst).continuousOn.fun_mul
-      (continuousOn_comp_snd_qBarInfty (hy_cont.fun_sub hyv_cont))
+    exact ((hdb.comp continuous_fst).continuousOn.fun_mul
+      (continuousOn_comp_snd_qBarInfty (hy_cont.fun_sub hyv_cont))).congr fun ⟨x, t⟩ ⟨hx, _⟩ ↦
+      partialX_obsLiftH P y yv i hx t
   continuousOn_partialXX := by
-    have hd2 : Function.uncurry (partialXX (obsLiftH P y yv i)) =
-        fun p : ℝ × ℝ ↦ (-2 * ((P.l + 1) / (P.l + 2))) * (y i p.2 - yv i p.2) := by
-      ext ⟨x, t⟩; dsimp only [Function.uncurry]; rw [partialXX_def]
-      have hd1 : deriv (fun z ↦ obsLiftH P y yv i z t) =
-          fun z ↦ (1 - 2 * ((P.l + 1) / (P.l + 2)) * z) * (y i t - yv i t) :=
-        funext fun z ↦ by rw [← deriv_obsLiftBasis]; exact partialX_obsLiftH P y yv i z t
-      rw [hd1]
-      have h1 : HasDerivAt (fun z : ℝ ↦ 1 - 2 * ((P.l + 1) / (P.l + 2)) * z)
-          (-2 * ((P.l + 1) / (P.l + 2))) x := by
-        simpa using (hasDerivAt_const x (1 : ℝ)).fun_sub
-          ((hasDerivAt_id x).const_mul (2 * ((P.l + 1) / (P.l + 2))))
-      exact (h1.mul_const (y i t - yv i t)).deriv
-    rw [hd2]
-    exact (continuousOn_comp_snd_qBarInfty (hy_cont.fun_sub hyv_cont)).const_mul _
+    refine ((continuousOn_comp_snd_qBarInfty (hy_cont.fun_sub hyv_cont)).const_mul
+      (-2 * ((P.l + 1) / (P.l + 2)))).congr fun ⟨x, t⟩ ⟨hx, _⟩ ↦ ?_
+    dsimp only [Function.uncurry]; rw [partialXX_def]
+    have hd1 : Set.EqOn (fun z ↦ partialX (obsLiftH P y yv i) z t)
+        (fun z ↦ (1 - 2 * ((P.l + 1) / (P.l + 2)) * z) * (y i t - yv i t)) (Icc 0 1) :=
+      fun z hz ↦ (partialX_obsLiftH P y yv i hz t).trans (by rw [deriv_obsLiftBasis])
+    rw [derivWithin_congr hd1 (hd1 hx)]
+    have h1 : HasDerivAt (fun z : ℝ ↦ 1 - 2 * ((P.l + 1) / (P.l + 2)) * z)
+        (-2 * ((P.l + 1) / (P.l + 2))) x := by
+      simpa using (hasDerivAt_const x (1 : ℝ)).fun_sub
+        ((hasDerivAt_id x).const_mul (2 * ((P.l + 1) / (P.l + 2))))
+    exact (h1.mul_const (y i t - yv i t)).hasDerivWithinAt.derivWithin
+      (uniqueDiffOn_Icc zero_lt_one x hx)
   continuousOn_partialT := by
-    have hdt : Function.uncurry (partialT (obsLiftH P y yv i)) =
-        fun p : ℝ × ℝ ↦ obsLiftBasis P p.1 * (deriv (y i) p.2 - deriv (yv i) p.2) := by
-      ext ⟨x, t⟩; dsimp only [Function.uncurry]; rw [partialT_def]
-      exact (((hy_diff t).hasDerivAt.fun_sub (hyv_diff t).hasDerivAt).const_mul
-        (obsLiftBasis P x)).deriv
-    rw [hdt]
     have hbasis : Continuous (obsLiftBasis P) :=
       continuous_id.sub (continuous_const.mul (continuous_id.pow 2))
-    exact (hbasis.comp continuous_fst).continuousOn.fun_mul
-      (continuousOn_comp_snd_qBarInfty (hy_dcont.fun_sub hyv_dcont))
+    refine ((hbasis.comp continuous_fst).continuousOn.fun_mul
+      (continuousOn_comp_snd_qBarInfty (hy_dcont.fun_sub hyv_dcont))).congr
+      fun ⟨x, t⟩ ⟨_, ht⟩ ↦ ?_
+    dsimp only [Function.uncurry]; rw [partialT_def]
+    simpa [obsLiftH_def] using (((hy_diff t ht).hasDerivWithinAt.fun_sub
+      (hyv_diff t ht).hasDerivWithinAt).const_mul (obsLiftBasis P x)).derivWithin
+      (uniqueDiffOn_Ici 0 t ht)
 
 /-- Equivalence between `IsObserverSystemSolution` and the lifted Neumann–Robin problem
 `IsLiftedScalarNRSolution` (Section 4.2, Step 3). -/
 theorem obsLiftedPhi_iff {N : ℕ} (P : MASParams N)
     {qHat : Fin N → ℝ → ℝ → ℝ} {y yv qHat₀ : Fin N → ℝ → ℝ} (i : Fin N)
     (hy_cont : ContinuousOn (y i) (Ici 0)) (hyv_cont : ContinuousOn (yv i) (Ici 0))
-    (hy_diff : Differentiable ℝ (y i)) (hyv_diff : Differentiable ℝ (yv i))
-    (hy_dcont : ContinuousOn (deriv (y i)) (Ici 0))
-    (hyv_dcont : ContinuousOn (deriv (yv i)) (Ici 0)) :
+    (hy_diff : DifferentiableOn ℝ (y i) (Ici 0))
+    (hyv_diff : DifferentiableOn ℝ (yv i) (Ici 0))
+    (hy_dcont : ContinuousOn (derivWithin (y i) (Ici 0)) (Ici 0))
+    (hyv_dcont : ContinuousOn (derivWithin (yv i) (Ici 0)) (Ici 0)) :
     IsObserverSystemSolution P (qHat i) (y i) (yv i) (qHat₀ i) ↔
       IsLiftedScalarNRSolution P (obsLiftedPhi P qHat y yv i)
         (obsLiftedF P y yv i) (obsLiftedInit P qHat₀ y yv i) := by
   have hH_reg : IsClassicalParabolicField (obsLiftH P y yv i) :=
     obsLiftH_regularity P i hy_cont hyv_cont hy_diff hyv_diff hy_dcont hyv_dcont
   have hphi_eq : obsLiftedPhi P qHat y yv i = fun x t ↦ qHat i x t - obsLiftH P y yv i x t := rfl
+  have hx0 : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  have hx1 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
   constructor
   · intro hsol
     refine
       { regularity := by rw [hphi_eq]; exact hsol.regularity.sub hH_reg
         pde := fun x hx t ht ↦ by
-          rw [hphi_eq, partialT_sub hsol.regularity hH_reg, partialXX_sub hsol.regularity hH_reg,
+          rw [hphi_eq, partialT_sub hsol.regularity hH_reg (Ioo_subset_Icc_self hx) ht.le,
+            partialXX_sub hsol.regularity hH_reg (Ioo_subset_Icc_self hx) ht.le,
             hsol.pde x hx t ht]; dsimp [obsLiftedF]; ring
         bc_left := fun t ht ↦ by
-          rw [hphi_eq, partialX_sub hsol.regularity.differentiable_x hH_reg.differentiable_x,
-            hsol.bc_left t ht, partialX_obsLiftH, deriv_obsLiftBasis_zero, one_mul, sub_self]
+          rw [hphi_eq, partialX_sub (hsol.regularity.differentiable_x t ht.le)
+              (hH_reg.differentiable_x t ht.le) hx0,
+            hsol.bc_left t ht, partialX_obsLiftH _ _ _ _ hx0, deriv_obsLiftBasis_zero,
+            one_mul, sub_self]
         bc_right := fun t ht ↦ by
-          rw [hphi_eq, partialX_sub hsol.regularity.differentiable_x hH_reg.differentiable_x,
-            hsol.bc_right t ht, partialX_obsLiftH, deriv_obsLiftBasis_one]
+          rw [hphi_eq, partialX_sub (hsol.regularity.differentiable_x t ht.le)
+              (hH_reg.differentiable_x t ht.le) hx1,
+            hsol.bc_right t ht, partialX_obsLiftH _ _ _ _ hx1, deriv_obsLiftBasis_one]
           dsimp [obsLiftH]; ring
         ic := fun x hx ↦ by
           change qHat i x 0 - obsLiftH P y yv i x 0 = qHat₀ i x - obsLiftH P y yv i x 0
@@ -526,7 +550,8 @@ theorem obsLiftedPhi_iff {N : ℕ} (P : MASParams N)
     refine
       { regularity := by rw [hq_eq]; exact hlift.regularity.add hH_reg
         pde := fun x hx t ht ↦ by
-          rw [hq_eq, partialT_add hlift.regularity hH_reg, partialXX_add hlift.regularity hH_reg,
+          rw [hq_eq, partialT_add hlift.regularity hH_reg (Ioo_subset_Icc_self hx) ht.le,
+            partialXX_add hlift.regularity hH_reg (Ioo_subset_Icc_self hx) ht.le,
             hlift.pde x hx t ht]
           dsimp [obsLiftedPhi, obsLiftedF]; ring
         bc_left := fun t ht ↦ by
@@ -534,15 +559,17 @@ theorem obsLiftedPhi_iff {N : ℕ} (P : MASParams N)
           have hd : partialX (qHat i) 0 t =
               partialX (fun x s ↦ obsLiftedPhi P qHat y yv i x s +
                 obsLiftH P y yv i x s) 0 t := by rw [← hq_eq]
-          rw [hd, partialX_add hlift.regularity.differentiable_x hH_reg.differentiable_x, h0,
-            partialX_obsLiftH, deriv_obsLiftBasis_zero, one_mul, zero_add]
+          rw [hd, partialX_add (hlift.regularity.differentiable_x t ht.le)
+              (hH_reg.differentiable_x t ht.le) hx0, h0,
+            partialX_obsLiftH _ _ _ _ hx0, deriv_obsLiftBasis_zero, one_mul, zero_add]
         bc_right := fun t ht ↦ by
           have h1 := hlift.bc_right t ht
           have hd : partialX (qHat i) 1 t =
               partialX (fun x s ↦ obsLiftedPhi P qHat y yv i x s +
                 obsLiftH P y yv i x s) 1 t := by rw [← hq_eq]
-          rw [hd, partialX_add hlift.regularity.differentiable_x hH_reg.differentiable_x, h1,
-            partialX_obsLiftH, deriv_obsLiftBasis_one]
+          rw [hd, partialX_add (hlift.regularity.differentiable_x t ht.le)
+              (hH_reg.differentiable_x t ht.le) hx1, h1,
+            partialX_obsLiftH _ _ _ _ hx1, deriv_obsLiftBasis_one]
           dsimp [obsLiftH, obsLiftedPhi]; ring
         ic := fun x hx ↦ by
           have hic := hlift.ic x hx
@@ -560,15 +587,21 @@ theorem obsLiftedInit_compatibility {N : ℕ} (P : MASParams N)
     deriv (obsLiftedInit P qHat₀ y yv i) 0 = 0 ∧
       deriv (obsLiftedInit P qHat₀ y yv i) 1 = -P.l * obsLiftedInit P qHat₀ y yv i 1 := by
   have hd : ∀ x : ℝ, deriv (obsLiftedInit P qHat₀ y yv i) x =
-      deriv (qHat₀ i) x - partialX (obsLiftH P y yv i) x 0 := fun x ↦ by
-    change deriv (fun z ↦ qHat₀ i z - obsLiftH P y yv i z 0) x = _
-    have hh : DifferentiableAt ℝ (fun z ↦ obsLiftH P y yv i z 0) x :=
-      ((hasDerivAt_obsLiftBasis P x).mul_const (y i 0 - yv i 0)).differentiableAt
-    exact deriv_fun_sub (hqHat₀ x) hh
+      deriv (qHat₀ i) x - deriv (obsLiftBasis P) x * (y i 0 - yv i 0) := fun x ↦ by
+    have hh := (hasDerivAt_obsLiftBasis P x).mul_const (y i 0 - yv i 0)
+    rw [show obsLiftedInit P qHat₀ y yv i = fun z ↦ qHat₀ i z - obsLiftBasis P z * (y i 0 - yv i 0)
+      from funext fun z ↦ by rw [obsLiftedInit_def, obsLiftH_def],
+      deriv_fun_sub (hqHat₀ x) hh.differentiableAt, hh.deriv, deriv_obsLiftBasis]
   refine ⟨?_, ?_⟩
-  · rw [hd 0, hcc_left, partialX_obsLiftH, deriv_obsLiftBasis_zero, one_mul, sub_self]
-  · rw [hd 1, hcc_right, partialX_obsLiftH, deriv_obsLiftBasis_one]
+  · rw [hd 0, hcc_left, deriv_obsLiftBasis_zero, one_mul, sub_self]
+  · rw [hd 1, hcc_right, deriv_obsLiftBasis_one]
     dsimp [obsLiftedInit, obsLiftH]; ring
+
+attribute [nolint defsWithUnderscore]
+  refLiftH refLiftedPhi refLiftedF refLiftedInit
+  decoupledWLiftH decoupledWLiftedPhi decoupledWLiftedF decoupledWLiftedInit
+  auxLiftH auxLiftedPhi auxLiftedF auxLiftedInit
+  obsLiftBasis obsLiftH obsLiftedPhi obsLiftedF obsLiftedInit
 
 end Papers.arxiv_2605_19992
 

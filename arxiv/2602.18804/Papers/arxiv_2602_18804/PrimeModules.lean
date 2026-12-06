@@ -105,7 +105,7 @@ and colon ideals, submodule permanence, and concrete separating counterexamples 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2602.18804v1`, Section 2, lines 236–448):
-  - Proposition 2.1 (`\label{Iprimep1}`, lines 242–254):
+  - Proposition 2.1 (lines 242–254):
     `Papers.arxiv_2602_18804.isIdealPrime_tfae`,
     `Papers.arxiv_2602_18804.isIdealPrime_iff_forall_submodule_smul_eq_bot`,
     `Papers.arxiv_2602_18804.isIdealPrime_iff_torsionBySet_eq_bot_or_top`,
@@ -113,15 +113,15 @@ and colon ideals, submodule permanence, and concrete separating counterexamples 
     `Papers.arxiv_2602_18804.torsionBySet_eq_bot_or_top_iff_homQuotient_subsingleton_or_equiv`.
   - Corollary 2.1 (lines 270–271):
     `Papers.arxiv_2602_18804.isPrimeModule_iff_forall_torsionBySet_eq_bot_or_top`.
-  - Equation (`\label{I-torsion1}`, lines 278–280): `Ideal.powerTorsion`
+  - Equation (2) (lines 278–280): `Ideal.powerTorsion`
     (`PaperLib.RingTheory.Depth.LocalCohomology`).
-  - Corollary 2.2 (`\label{Iprmc1}`, lines 287–289):
+  - Corollary 2.2 (lines 287–289):
     `Papers.arxiv_2602_18804.IsIdealPrime.torsionBySet_eq_top_of_ne_bot`,
     `Papers.arxiv_2602_18804.IsIdealPrime.smul_top_eq_bot_of_torsionBySet_ne_bot`,
     `Papers.arxiv_2602_18804.IsIdealPrime.powerTorsion_eq_top_of_torsionBySet_ne_bot`.
   - Example 2.1 (lines 297–299): `Papers.arxiv_2602_18804.IsIdealPrime.instBot`,
     `Papers.arxiv_2602_18804.IsIdealPrime.instTop`.
-  - Proposition 2.2 (`\label{anhltr prime}`, lines 303–309) & Corollary 2.3 (lines 312–319):
+  - Proposition 2.2 (lines 303–309) & Corollary 2.3 (lines 312–319):
     `Papers.arxiv_2602_18804.IsIdealPrime.instAnnihilator`,
     `Papers.arxiv_2602_18804.IsIdealPrime.instBotColonUniv`,
     `Papers.arxiv_2602_18804.IsIdealPrime.instQuotientIdeal`,
@@ -131,14 +131,14 @@ and colon ideals, submodule permanence, and concrete separating counterexamples 
     `Papers.arxiv_2602_18804.IsPrimeModule.of_isSimpleModule`,
     `Papers.arxiv_2602_18804.IsPrimeModule.of_isSimpleRing`,
     `Papers.arxiv_2602_18804.IsIdealPrime.of_powerTorsion_eq_bot`.
-  - Proposition 2.3 (`\label{Irem}`, lines 330–339): `Module.isIdealReduced_tfae`
+  - Proposition 2.3 (lines 330–339): `Module.isIdealReduced_tfae`
     (`PaperLib.RingTheory.AdicCompletion.ReducedModule`).
-  - Proposition 2.4 (`\label{IJPropn1}`, lines 346–355):
+  - Proposition 2.4 (lines 346–355):
     `Papers.arxiv_2602_18804.isIdealPairPrime_tfae`,
     `Papers.arxiv_2602_18804.isIdealPairPrime_iff_torsionBySet_mul_eq_or`,
     `Papers.arxiv_2602_18804.isIdealPairPrime_iff_homQuotient_mul_equiv_or`,
     `Papers.arxiv_2602_18804.torsionBySet_mul_eq_or_iff_homQuotient_mul_equiv_or`.
-  - Proposition 2.5 (`\label{diagram1}` & Chart 1 `\label{imp}`, lines 373–424):
+  - Proposition 2.5 & Chart 1 (lines 373–424):
     `Papers.arxiv_2602_18804.IsIdealPrime.toIsIdealPairPrimeLeft`,
     `Papers.arxiv_2602_18804.IsIdealPrime.toIsIdealPairPrimeRight`,
     `Papers.arxiv_2602_18804.IsIdealPrime.toIsIdealReduced`,
@@ -160,27 +160,27 @@ and colon ideals, submodule permanence, and concrete separating counterexamples 
     `Module.IsReducedModule.instIsIdealReduced`,
     `Papers.arxiv_2602_18804.isIdealSemiprimeIdeal_of_isRadical`,
     `Papers.arxiv_2602_18804.isIdealSemiprimeIdeal_colon_univ_of_isIdealReduced_quotient`.
-  - Proposition 2.6 (`\label{tksubmodules}`, lines 429–434):
+  - Proposition 2.6 (lines 429–434):
     `Papers.arxiv_2602_18804.IsIdealPrime.of_injective`,
     `Papers.arxiv_2602_18804.IsIdealPrime.submodule`,
     `Papers.arxiv_2602_18804.IsPrimeModule.submodule`,
     `Papers.arxiv_2602_18804.IsIdealPairPrime.of_injective`,
     `Papers.arxiv_2602_18804.IsIdealPairPrime.submodule`,
     `Papers.arxiv_2602_18804.IsWeaklyPrimeModule.submodule`.
-  - Example 2.4 (`\label{exIp-P}`, lines 441–442):
+  - Example 2.4 (lines 441–442):
     `Papers.arxiv_2602_18804.isIdealPrime_span_X_sq_quotient_X_sq`,
     `Papers.arxiv_2602_18804.isIdealPairPrime_span_X_sq_span_X_quotient_X_sq`,
     `Papers.arxiv_2602_18804.not_isIdealPrime_span_X_quotient_X_sq`,
     `Papers.arxiv_2602_18804.not_isPrimeModule_quotient_X_sq`,
     `Papers.arxiv_2602_18804.not_isWeaklyPrimeModule_quotient_X_sq`,
     `Papers.arxiv_2602_18804.not_isIdealReduced_span_X_quotient_X_sq`.
-  - Example 2.5 (`\label{exIr-Ip}`, lines 444–446): `Module.isIdealReduced_span_three_zmod_six`,
+  - Example 2.5 (lines 444–446): `Module.isIdealReduced_span_three_zmod_six`,
     `Papers.arxiv_2602_18804.torsionBySet_span_three_zmod_six_eq_span_two`,
     `Papers.arxiv_2602_18804.not_isIdealPrime_span_three_zmod_six`.
 
 ## Formalization Notes
 
-None in Section 2 (in Chart 1 `\label{imp}`, the standard properness condition `P ≠ ⊤` needed for
+None in Section 2 (in Chart 1, the standard properness condition `P ≠ ⊤` needed for
 the colon ideal `(P :_R M)` to satisfy `Ideal.IsPrime` is provided alongside the unconditional
 `IsPrimeSubmodule (P.colon Set.univ)` formulation).
 -/

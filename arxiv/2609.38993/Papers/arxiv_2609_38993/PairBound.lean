@@ -18,7 +18,7 @@ import Mathlib.Data.Set.Card
 # The Pair-Defense Bound and Odd-Critical Equality Conditions
 
 Formalizes the bounds and equality-case counting theory from the first half of
- (lines 452–653) of *Pair-Defensive Silver Colourings of Hypercubes*
+Section 3 (lines 452–653) of *Pair-Defensive Silver Colourings of Hypercubes*
 (`arXiv:2609.38993v1`) under standard Lean axioms.
 
 ## Main declarations
@@ -46,12 +46,12 @@ Formalizes the bounds and equality-case counting theory from the first half of
 
 ## Source correspondence
 
-- : `two_le_defensiveSilverCube`,
+- Proposition 3.1: `two_le_defensiveSilverCube`,
   `defensiveSilverCube_le_add_one`, `defensiveSilverCube_le_two_pow_div_min`,
   `defensiveSilverCube_elementary_bounds`.
-- : `card_le_of_isDefensiveSilver_two_of_isRegularOfDegree`,
+- Theorem 3.2: `card_le_of_isDefensiveSilver_two_of_isRegularOfDegree`,
   `card_le_of_isDefensiveSilver_two_of_isBipartiteWith`.
-- : `card_le_of_isDefensiveSilver_hypercubeGraph`,
+- Corollary 3.3: `card_le_of_isDefensiveSilver_hypercubeGraph`,
   `defensiveSilverCube_le_pair_bound`.
 - Odd critical dimension equality analysis (L621–652): `hypercube_pair_counting_chain`,
   `sum_singletonIncidenceCount_eq_odd_critical`,

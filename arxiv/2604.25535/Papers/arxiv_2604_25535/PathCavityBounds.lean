@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -40,9 +40,9 @@ $\mathbb{E}[(\tilde{x}^k_i - y^k_i)^2] \le 4 (\log 2)^k$.
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`, Section 2.2:
-  - Lemma 11 (`\label{v-m}`, `article.tex`, lines 1185--1220): `lemma_v_m`.
-  - Lemma 12 (`\label{u-v}`, `article.tex`, lines 1222--1240): `lemma_u_v`.
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`, Section 2.3:
+  - Lemma 11 (`arxiv.tex`, lines 1264--1299): `lemma_v_m`.
+  - Lemma 12 (`arxiv.tex`, lines 1301--1319): `lemma_u_v`.
 
 ## Formalization Notes
 
@@ -245,7 +245,7 @@ private lemma integrable_skTanh_yIter_sub_cavityMag_sq
         abs_cavityMag_le_one A (W ω) h i])
   exact (pow_le_pow_left₀ (abs_nonneg _) hsub 2).trans (by norm_num)
 
-/-- Cavity-inductive form of **Lemma 11** (`\label{v-m}`, `article.tex`, lines 1185--1220):
+/-- Cavity-inductive form of **Lemma 11** (`arxiv.tex`, lines 1264--1299):
 for every $l \in \mathbb{N}$ (corresponding to iterate index $l + 1 \ge 1$), there exists $C > 0$
 depending only on $l$, $\boldsymbol{C}_s$, $\boldsymbol{C}_{\mathrm{row}}$, and $t$ such that for
 all $n > 0$, `IsSKMatrix t (S n) P W`, $A \subseteq [n]$, and $i \notin A$,
@@ -362,7 +362,7 @@ theorem lemma_v_m_cavity
           ≤ 2 * (C₁ / K n) + 2 * (C₀ / K n) := by gcongr
         _ = (2 * C₁ + 2 * C₀) / K n := by ring
 
-/-- **Lemma 11** (`\label{v-m}`, `article.tex`, lines 1185--1220): for every integer $k > 0$,
+/-- **Lemma 11** (`arxiv.tex`, lines 1264--1299): for every integer $k > 0$,
 there exists $C > 0$ depending only on $k$, $\boldsymbol{C}_s$, $\boldsymbol{C}_{\mathrm{row}}$,
 and $t$ such that for all $n > 0$, `IsSKMatrix t (S n) P W`, and $i \in [n]$,
 $\mathbb{E}[(\mathrm{Tanh}(y^k_i) - m_i)^2] \le C / K_n$. -/
@@ -422,7 +422,7 @@ theorem lemma_v_m_normN
 /-! ### Lemma 12: geometric decay $\mathbb{E}[(\tilde{x}^k_i - y^k_i)^2]
 \le 4 (\log 2)^k$ -/
 
-/-- Cavity-inductive form of **Lemma 12** (`\label{u-v}`, `article.tex`, lines 1222--1240):
+/-- Cavity-inductive form of **Lemma 12** (`arxiv.tex`, lines 1301--1319):
 for every $l \in \mathbb{N}$ (corresponding to iterate index $l + 1 \ge 1$), every $n > 0$,
 `IsSKMatrix t (S n) P W`, $A \subseteq [n]$, and $i \notin A$,
 $\mathbb{E}[(\tilde{x}^{l+1}_{(A), i} - y^{l+1}_{(A), i})^2] \le 4 (\log 2)^{l+1}$. -/
@@ -547,7 +547,7 @@ theorem lemma_u_v_cavity
             mul_le_mul_of_nonneg_right ht_cRow_le (by positivity)
         _ = 4 * (Real.log 2) ^ (l + 2) := by rw [pow_succ]; ring
 
-/-- **Lemma 12** (`\label{u-v}`, `article.tex`, lines 1222--1240): for every integer $k > 0$,
+/-- **Lemma 12** (`arxiv.tex`, lines 1301--1319): for every integer $k > 0$,
 $n > 0$, `IsSKMatrix t (S n) P W`, and $i \in [n]$,
 $\mathbb{E}[(\tilde{x}^k_i - y^k_i)^2] \le 4 (\log 2)^k$. -/
 theorem lemma_u_v

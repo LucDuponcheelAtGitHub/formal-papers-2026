@@ -1,7 +1,7 @@
-# DisCo Algebra: Why Disintegration and Combination Are Not Inverses (`arXiv:2610.15006`)
+# DisCo Algebra: Why Disintegration and Combination Are Not Inverses (`arXiv:2610.15006v1`)
 
 Lean 4 formalization of Xuexing Lu, *DisCo Algebra: Why Disintegration and Combination Are Not
-Inverses* (`arXiv:2610.15006`, compiled source `Disco___1.tex`).
+Inverses* (`arXiv:2610.15006v1`, compiled source `Disco___1.tex`).
 
 ## Source & Attribution
 
@@ -11,7 +11,7 @@ Inverses* (`arXiv:2610.15006`, compiled source `Disco___1.tex`).
 - **Source**: https://arxiv.org/abs/2610.15006v1 (`arXiv:2610.15006v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -34,12 +34,11 @@ inside `namespace Papers.arxiv_2610_15006`.
 
 | Module | Paper Section(s) | Main Contents |
 | :--- | :--- | :--- |
-| [`Papers.arxiv_2610_15006`](Papers/arxiv_2610_15006/) | Umbrella | Re-exports all five formalization modules |
-| [`Objects.lean`](Papers/arxiv_2610_15006/Objects.lean) | §§2–4, `rem:compatibility` | `ProbCube`, `CoordPartition`, `piEquiv`, `blockMeasure`, `indepMeasure`, `cdfSummary` & measurability, `jointSummary`, `skeleton`, `skeletonInd`, `map_eval_skeleton`, §4 aggregation repair & counterexample |
-| [`Disintegration.lean`](Papers/arxiv_2610_15006/Disintegration.lean) | §5 (`lem:disint`, `rem:nested-null`) | `cdfCondKernel`, `condKernelSummary`, fiber support, Lebesgue/Bochner disintegration, a.e. uniqueness, `refineAt`, nested null-set pullbacks |
-| [`Cooperad.lean`](Papers/arxiv_2610_15006/Cooperad.lean) | §6 (`def:cooperad`, counit, coassoc.) | `permAct`, `permPartition`, `relabelBlocks`, `disintegrate`, equivariance, left/right counit & counterexample, inner/outer coassociativity & counterexamples |
-| [`MagmaOperad.lean`](Papers/arxiv_2610_15006/MagmaOperad.lean) | §§7–8, §11.4 (`def:magma-operad`, `rem:magma`, `prop:asym`) | `kernelPi`, `indepCondKernel`, `IsAdmissible`, `combine`, a.e. congruence, `combine_perm`, `renorm`, `InCombineRange`, `prop:asym` (i)–(ii), `exists_not_inCombineRange` |
-| [`Curvature.lean`](Papers/arxiv_2610_15006/Curvature.lean) | §§9–11 (`def:curvature`, `thm:kl`) | `probCurvature`, `probCurvature_eq_klDiv_renorm`, vanishing iff `InCombineRange`, `klDiv_indepMeasure_eq_add_probCurvature`, finite nonzero & dependent zero curvature witnesses |
+| [`Objects.lean`](Papers/arxiv_2610_15006/Objects.lean) | §§2–4, Remark 4.1 | `ProbCube`, `CoordPartition`, `piEquiv`, `blockMeasure`, `indepMeasure`, `cdfSummary` & measurability, `jointSummary`, `skeleton`, `skeletonInd`, `map_eval_skeleton`, §4 aggregation repair & counterexample |
+| [`Disintegration.lean`](Papers/arxiv_2610_15006/Disintegration.lean) | §5 (Lemma 5.1, Remark 5.2) | `cdfCondKernel`, `condKernelSummary`, fiber support, Lebesgue/Bochner disintegration, a.e. uniqueness, `refineAt`, nested null-set pullbacks |
+| [`Cooperad.lean`](Papers/arxiv_2610_15006/Cooperad.lean) | §6 (Definition 6.1, counit, coassoc.) | `permAct`, `permPartition`, `relabelBlocks`, `disintegrate`, equivariance, left/right counit & counterexample, inner/outer coassociativity & counterexamples |
+| [`MagmaOperad.lean`](Papers/arxiv_2610_15006/MagmaOperad.lean) | §§7–8, §11.4 (Definition 7.1, Remark 7.2, Definition 8.1, Proposition 8.2) | `kernelPi`, `indepCondKernel`, `IsAdmissible`, `combine`, a.e. congruence, `combine_perm`, non-associativity witnesses, `renorm`, Proposition 8.2 (i)–(ii), `exists_not_inCombineRange` |
+| [`Curvature.lean`](Papers/arxiv_2610_15006/Curvature.lean) | §§9–11 (Definition 9.1, Theorem 10.1) | `probCurvature`, `probCurvature_eq_klDiv_renorm`, vanishing iff `InCombineRange`, `klDiv_indepMeasure_eq_add_probCurvature`, 1-block vanishing, finite nonzero, dependent zero & marginal-KL refutation witnesses |
 
 ## Theorem-to-Source Correspondence
 
@@ -51,23 +50,23 @@ inside `namespace Papers.arxiv_2610_15006`.
   `CoordPartition.indepMeasure`, `CoordPartition.indiscrete`, `CoordPartition.finest`.
 - **Section 4 (`Disco___1.tex:159-204`)**: `cdfSummary`, `measurable_cdfSummary`,
   `CoordPartition.jointSummary`, `CoordPartition.skeleton`, `CoordPartition.skeletonInd`,
-  `CoordPartition.map_eval_skeleton` (`rem:compatibility`), `CoordPartition.skeleton_indepMeasure`,
+  `CoordPartition.map_eval_skeleton` (Remark 4.1), `CoordPartition.skeleton_indepMeasure`,
   and §4 bullet 3 repair (`cdfSummary_skeleton_finest_eq`) + counterexample
   (`exists_coarse_cdf_ne_aggregated_subblock_cdf`).
 - **Section 5 (`Disco___1.tex:206-280`)**:
-  - `lem:disint`: `cdfCondKernel`, `CoordPartition.condKernelSummary`,
+  - Lemma 5.1: `cdfCondKernel`, `CoordPartition.condKernelSummary`,
     `CoordPartition.compProd_skeleton_condKernelSummary`,
     `CoordPartition.condKernelSummary_fiber_null`, `CoordPartition.condKernelSummary_fiber_one`,
     `CoordPartition.condKernelSummary_comp_skeleton`, `CoordPartition.lintegral_condKernelSummary`,
     `CoordPartition.setLIntegral_condKernelSummary`, `CoordPartition.integral_condKernelSummary`,
     `CoordPartition.setIntegral_condKernelSummary`, `CoordPartition.condKernelSummary_ae_unique`.
-  - `rem:nested-null`: `CoordPartition.refineAt`, `CoordPartition.skeleton_null_pullback`,
+  - Remark 5.2: `CoordPartition.refineAt`, `CoordPartition.skeleton_null_pullback`,
     `CoordPartition.nested_skeleton_null_pullback`, `CoordPartition.nested_skeleton_null_union`,
     `CoordPartition.nested_disint_ae_unique`.
 - **Section 6 (`Disco___1.tex:282-320`)**:
-  - `def:cooperad`: `permAct`, `CoordPartition.permPartition`, `CoordPartition.relabelBlocks`,
-    `CoordPartition.disintegrate`, `CoordPartition.disintegrate_permAct`,
-    `CoordPartition.skeleton_relabelBlocks`.
+  - Definition 6.1: `permAct`, `permAct_one`, `permAct_mul`, `CoordPartition.permPartition`,
+    `CoordPartition.relabelBlocks`, `CoordPartition.disintegrate`,
+    `CoordPartition.disintegrate_permAct`, `CoordPartition.skeleton_relabelBlocks`.
   - Counit: `indiscrete_blockMeasure_map` (left counit), `finest_skeleton_eq_of_cdf_ae_id` /
     `finest_skeleton_eq_of_marginal_eq_volume` (right counit), and
     `exists_finest_skeleton_ne_self` (counterexample).
@@ -78,25 +77,27 @@ inside `namespace Papers.arxiv_2610_15006`.
     `CoordPartition.exists_outerSkeleton_refineAt_ne_subblock`, and
     `CoordPartition.exists_outerSkeleton_refineAt_ne_otherBlock`.
 - **Section 7 (`Disco___1.tex:321-432`)**:
-  - `def:magma-operad` & `rem:magma`: `kernelPi`, `CoordPartition.indepCondKernel`,
+  - Definition 7.1 & Remark 7.2: `kernelPi`, `CoordPartition.indepCondKernel`,
     `CoordPartition.IsAdmissible`, `CoordPartition.isAdmissible_skeleton_blockMeasure`,
     `CoordPartition.ae_indepCondKernel_fiber_eq_one`, `CoordPartition.combine`,
     `CoordPartition.combine_kernel_congr_ae`, `CoordPartition.permuteBlocks`,
-    `CoordPartition.isAdmissible_permuteBlocks`, `CoordPartition.combine_perm`.
+    `CoordPartition.isAdmissible_permuteBlocks`, `CoordPartition.combine_perm`,
+    `exists_combine_iterated_ne_refined`, `exists_nested_combine_inadmissible_skeleton`.
 - **Section 8 & Section 11 bullet 4 (`Disco___1.tex:433-497, 587-590`)**:
-  - `CoordPartition.renorm`, `CoordPartition.InCombineRange`.
-  - `prop:asym` (i): `CoordPartition.blockMeasure_combine_of_isAdmissible`,
+  - Definition 8.1: `CoordPartition.renorm`, `CoordPartition.InCombineRange`.
+  - Proposition 8.2 (i): `CoordPartition.blockMeasure_combine_of_isAdmissible`,
     `CoordPartition.skeleton_combine_of_isAdmissible`,
     `CoordPartition.condDistrib_combine_of_isAdmissible`,
     `CoordPartition.isAdmissible_iff_exists_disintegrate`.
-  - `prop:asym` (ii): `CoordPartition.blockMeasure_renorm`, `CoordPartition.skeleton_renorm`,
+  - Proposition 8.2 (ii): `CoordPartition.blockMeasure_renorm`, `CoordPartition.skeleton_renorm`,
     `CoordPartition.renorm_idempotent`, `CoordPartition.inCombineRange_iff_renorm_eq`,
     `CoordPartition.renorm_eq_self_iff_condDistrib_ae`.
-  - Strict inclusion: `CoordPartition.exists_not_inCombineRange`.
+  - Strict inclusion: `CoordPartition.exists_not_inCombineRange`,
+    `CoordPartition.renorm_eq_self_of_one_block`, `CoordPartition.inCombineRange_of_one_block`.
 - **Sections 9–11 (`Disco___1.tex:499-652`)**:
-  - `def:curvature`: `CoordPartition.probCurvature`, `CoordPartition.probCurvature_def`,
+  - Definition 9.1: `CoordPartition.probCurvature`, `CoordPartition.probCurvature_def`,
     `CoordPartition.probCurvature_nonneg`.
-  - `thm:kl`: `CoordPartition.klDiv_combine_eq_add_probCurvature`,
+  - Theorem 10.1: `CoordPartition.klDiv_combine_eq_add_probCurvature`,
     `CoordPartition.probCurvature_eq_klDiv_renorm`,
     `CoordPartition.probCurvature_eq_zero_iff_renorm_eq`,
     `CoordPartition.probCurvature_eq_zero_iff_inCombineRange`,
@@ -107,29 +108,70 @@ inside `namespace Papers.arxiv_2610_15006`.
     `CoordPartition.klDiv_indepMeasure_eq_add_probCurvature`,
     `CoordPartition.toReal_klDiv_indepMeasure_eq_add`.
   - Non-vacuity and concrete witnesses: `CoordPartition.exists_probCurvature_pos`,
-    `exists_probCurvature_pos_finite`, `exists_dependent_probCurvature_zero`.
+    `CoordPartition.probCurvature_eq_zero_of_one_block`, `exists_probCurvature_pos_finite`,
+    `exists_dependent_probCurvature_zero`, `exists_indep_klDiv_sum_marginal_cond_ne`.
 
 ## Verification
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe module-system 'Papers.arxiv_2610_15006'
-lake exe axioms --module 'Papers.arxiv_2610_15006'
+lake exe runLinter --no-build --in-shard \
+  Papers.arxiv_2610_15006.Objects Papers.arxiv_2610_15006.Disintegration \
+  Papers.arxiv_2610_15006.Cooperad Papers.arxiv_2610_15006.MagmaOperad \
+  Papers.arxiv_2610_15006.Curvature
+lake exe module-system \
+  Papers.arxiv_2610_15006.Objects Papers.arxiv_2610_15006.Disintegration \
+  Papers.arxiv_2610_15006.Cooperad Papers.arxiv_2610_15006.MagmaOperad \
+  Papers.arxiv_2610_15006.Curvature
+lake exe axioms \
+  --module Papers.arxiv_2610_15006.Objects \
+  --module Papers.arxiv_2610_15006.Disintegration \
+  --module Papers.arxiv_2610_15006.Cooperad \
+  --module Papers.arxiv_2610_15006.MagmaOperad \
+  --module Papers.arxiv_2610_15006.Curvature
 ```
 
 ## Formalization Notes
 
-All references are to the compiled LaTeX source `Disco___1.tex`
-of Xuexing Lu, *DisCo Algebra: Why Disintegration and Combination Are Not Inverses*
-(`arXiv:2610.15006`). All counterexamples and sharp repairs below are formalized inside
-`namespace Papers.arxiv_2610_15006` under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`).
+All section, theorem, and line-span references cite the staged compiled LaTeX source
+`Disco___1.tex` (692 lines) of Xuexing Lu, *DisCo Algebra: Why Disintegration and Combination Are
+Not Inverses* (`arXiv:2610.15006v1`). Relative to an earlier 452-line draft (`Disco1.tex`),
+`Disco___1.tex` introduces several mathematical corrections that are faithfully reflected and
+formally verified in Lean 4 inside `namespace Papers.arxiv_2610_15006` under standard Lean axioms
+(`propext`, `Classical.choice`, `Quot.sound`):
 
-Three localized statements in Sections 4 and 6 omit cardinality or marginal hypotheses needed for
-unconditional equality. All three are repairable without affecting the main theory in
-Sections 7–11 (combination $\gamma$, renormalization $R_{\mathcal{I}}$, Proposition
-`prop:asym`, probability curvature $\mathcal{K}_{\mathcal{I}}(\mu)$, and Theorem `thm:kl`), whose
+- **Section 7 (Magma-operad vs. operad associativity)**: `Disco___1.tex` (Definition 7.1 and
+  Remark 7.2, `Disco___1.tex:323-423`) replaces the earlier draft's operad-associativity claim
+  with a non-associative partial *magma-operad* $\gamma$, explicitly noting that associativity
+  fails in general. In `MagmaOperad.lean`, `exists_combine_iterated_ne_refined` and
+  `exists_nested_combine_inadmissible_skeleton` provide formal counterexamples for blocks of size
+  $\ge 2$ showing both that two-stage combination disagrees with refined combination and that
+  nested combination need not preserve outer-skeleton admissibility.
+- **Theorem 10.1 Part 1 (KL decomposition)**: `Disco___1.tex` (`thm:kl`, `Disco___1.tex:529-540`)
+  corrects the earlier draft's block-independence decomposition to
+  $D_{\mathrm{KL}}(\mu \,\|\, \mu_1 \otimes \cdots \otimes \mu_k) = D_{\mathrm{KL}}(\Phi_k \,\|\,
+  \Phi_k^{\mathrm{ind}}) + \mathcal{K}_{\mathcal{I}}(\mu)$, proved for all partition
+  cardinalities `k : ℕ` in `Curvature.lean` (`CoordPartition.klDiv_indepMeasure_eq_add_probCurvature`).
+  The earlier draft's alternative sum $\sum_{j=1}^k \mathbb{E}_{t_j}[D_{\mathrm{KL}}(\mu_j(\cdot
+  \mid t_j) \,\|\, \mu_j)]$ in place of $\mathcal{K}_{\mathcal{I}}(\mu)$ fails even on
+  independent product measures, as formally witnessed by `exists_indep_klDiv_sum_marginal_cond_ne`
+  (for `CoordPartition.finest 2` and $\mu = (\tfrac{1}{2}\delta_0 + \tfrac{1}{2}\delta_1)^{\otimes
+  2}$, both $D_{\mathrm{KL}}(\mu \,\|\, \mu_0 \otimes \mu_1)$ and $\mathcal{K}_{\mathcal{I}}(\mu)$
+  are $0$, whereas the marginal-conditional KL sum equals $2\log 2 > 0$).
+- **Section 11 bullet 4 (Strict inclusion $\mathrm{im}(\gamma) \subsetneq \mathcal{P}_n$)**:
+  `Disco___1.tex:587-590` states the sharp non-triviality hypotheses $k \ge 2$ and $\exists j_0,\,
+  |I_{j_0}| \ge 2$ (replacing the earlier draft's weaker condition $k < n$). Both
+  `CoordPartition.exists_not_inCombineRange` (`MagmaOperad.lean`) and
+  `CoordPartition.exists_probCurvature_pos` (`Curvature.lean`) require these sharp conditions; when
+  $k = 1$, `CoordPartition.renorm_eq_self_of_one_block`,
+  `CoordPartition.inCombineRange_of_one_block`, and `CoordPartition.probCurvature_eq_zero_of_one_block`
+  prove that $R_{\mathcal{I}}(\mu) = \mu$, $\mathrm{im}(\gamma) = \mathcal{P}_n$, and
+  $\mathcal{K}_{\mathcal{I}}(\mu) = 0$ unconditionally.
+
+Within `Disco___1.tex` itself, three localized statements in Sections 4 and 6 omit cardinality or
+marginal hypotheses needed for unconditional equality. All three are repairable without affecting
+the main theory in Sections 7–11 (combination $\gamma$, renormalization $R_{\mathcal{I}}$,
+Proposition 8.2, probability curvature $\mathcal{K}_{\mathcal{I}}(\mu)$, and Theorem 10.1), whose
 results depend only on single-partition disintegration and combination rather than multi-level
 cooperad coassociativity.
 
@@ -207,7 +249,7 @@ coassociativity for a refinement $\mathcal{J}$ of $\mathcal{I}$:
 > follows from iterated disintegration uniqueness and the additive compatibility of block CDF
 > summaries.
 
-**Mathematical discrepancy.** Iterated disintegration uniqueness (`rem:nested-null`,
+**Mathematical discrepancy.** Iterated disintegration uniqueness (Remark 5.2,
 `Disco___1.tex:255-280`) holds unconditionally, and both the leaf block marginals of the refined
 partition and the inner $Q$-skeleton match unconditionally. However, applying `disintegrate` on the
 coarse-grained outer partition `outerPartition` to the refined skeleton

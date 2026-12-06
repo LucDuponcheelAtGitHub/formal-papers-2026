@@ -10,7 +10,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.RingTheory.Artinian.PolynomialZeroDivisor
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.RingTheory.Ideal.Operations
 public import Papers.arxiv_2603_18890.SBooleanAndPiRegular
@@ -63,31 +62,35 @@ T. Singh, *On the $S$-version of some special elements in commutative rings*
 
 ## Source correspondence
 
-* Proposition `\label{s-idem-s-nil}`: `isSBoolean_iff_sIdempotentSet_union_nilpotentSet`,
+* Proposition 3.10 (`S-version_of_some_special_element.tex:830-832`):
+  `isSBoolean_iff_sIdempotentSet_union_nilpotentSet`,
   `isSBoolean_iff_forall_isSIdempotent_or_isNilpotent`,
   `isSBoolean_iff_sIdempotentSet_union_nilpotentSet_of_nontrivial`.
-* Unlabelled Proposition on $Z(R) \subseteq s\text{-}\mathrm{idem}(R)$:
+* Proposition 3.11 (`S-version_of_some_special_element.tex:842-844`):
   `sq_mul_eq_sq_of_zeroDivisors_subset_fixedSIdempotentSet`,
   `sq_mul_mem_of_zeroDivisors_subset_fixedSIdempotentSet`,
   `isUniformlySVNRWith_sq_of_zeroDivisors_subset_fixedSIdempotentSet`,
   `isUniformlySVNR_of_zeroDivisors_subset_fixedSIdempotentSet`.
-* Definition of $S$-primary ideal and Theorem `\label{pri-max-bool}` (with following remark):
+* Definition of $S$-primary ideal and Theorem 3.12
+  (`S-version_of_some_special_element.tex:895-915`):
   `IsSPrimary`, `isSMaximal_of_isSPrimary_of_forall_isSVNR`,
   `isSPrime_of_isSPrimary_of_forall_isSVNR`, `IsSBoolean.isSMaximal_of_isSPrimary`,
   `IsSBoolean.isSPrime_of_isSPrimary`, `IsUniformlySBoolean.isSMaximal_of_isSPrimary`,
   `IsUniformlySBoolean.isSPrime_of_isSPrimary`, `IsUniformlySVNR.isSMaximal_of_isSPrimary`,
   `IsUniformlySVNR.isSPrime_of_isSPrimary`.
-* Theorem `\label{r3}`: `s_mul_mem_of_mem_iInf_isSMaximal`, `ideal_inter_sMaximal_sandwich`,
+* Theorem 3.13 (`S-version_of_some_special_element.tex:920-926`):
+  `s_mul_mem_of_mem_iInf_isSMaximal`, `ideal_inter_sMaximal_sandwich`,
   `not_isSPrime_with_s_maximal_avoiding_fin3_zmod2`.
 
 ## Formalization Notes
 
-* In the proof of Theorem `\label{r3}`, the argument considers a maximal element $M$ of the
-  family $\mathcal{F} = \{K \subseteq R \mid I \subseteq K,\; sx \notin K,\; K \cap S =
-  \emptyset\}$ and deduces from $sa \notin M$ that $sx \in M + Rsa$, overlooking the possibility
-  that $(M + Rsa) \cap S \neq \emptyset$. As a consequence, a maximal element of $\mathcal{F}$
-  need not be $S$-prime with respect to $s$ (`not_isSPrime_with_s_maximal_avoiding_fin3_zmod2` on
-  $\mathrm{Fin}\ 3 \to \mathbb{Z}/2\mathbb{Z}$). Theorem `\label{r3}` itself holds unconditionally
+* In the proof of Theorem 3.13 (`S-version_of_some_special_element.tex:939-947`), the argument
+  considers a maximal element $M$ of the family $\mathcal{F} = \{K \subseteq R \mid I \subseteq K,\;
+  sx \notin K,\; K \cap S = \emptyset\}$ and deduces from $sa \notin M$ that $sx \in M + Rsa$,
+  overlooking the possibility that $(M + Rsa) \cap S \neq \emptyset$. As a consequence, a maximal
+  element of $\mathcal{F}$ need not be $S$-prime with respect to $s$
+  (`not_isSPrime_with_s_maximal_avoiding_fin3_zmod2` on
+  $\mathrm{Fin}\ 3 \to \mathbb{Z}/2\mathbb{Z}$). Theorem 3.13 itself holds unconditionally
   and is proved here via the Boolean quotient $R / \langle 1 - s \rangle$ and an $S$-primary
   intersection $P_1 \cap K$.
 -/
@@ -257,7 +260,7 @@ variable {R : Type*} [CommRing R]
 
 /-- A proper ideal $P$ of $R$, disjoint from $S$, is *$S$-primary* if there exists $s \in S$ such
 that for all $a, b \in R$ with $a b \in P$, either $s a \in P$ or $s b \in \mathrm{rad}(P)$. -/
-def IsSPrimary (S : Subsemigroup R) (P : Ideal R) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsSPrimary (S : Subsemigroup R) (P : Ideal R) : Prop :=
   P ≠ ⊤ ∧ Disjoint (P : Set R) (S : Set R) ∧
     ∃ s ∈ S, ∀ ⦃a b : R⦄, a * b ∈ P → s * a ∈ P ∨ s * b ∈ P.radical
 
@@ -633,6 +636,146 @@ theorem not_isSPrime_with_s_maximal_avoiding_fin3_zmod2 :
     rcases hprime hab with ha | hb
     · exact absurd ha.1 (by decide)
     · exact absurd hb.2 (by decide)
+
+/-- Non-degenerate witness for Proposition 3.11 (`S-version_of_some_special_element.tex:842`):
+over $\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$ with $S = \{1\}$ and $s = 1$,
+$(1, 0) \in Z(R)$ is nonzero and $\neq 1$, and $Z(R) \subseteq 1\text{-}\mathrm{idem}(R)$. -/
+theorem zeroDivisors_subset_fixedSIdempotentSet_zmod2_prod :
+    let R := ZMod 2 × ZMod 2
+    let S : Subsemigroup R := (⊥ : Submonoid R).toSubsemigroup
+    (1 : R) ∈ S ∧ (0 : R) ∉ S ∧
+      (∃ x ∈ Ring.zeroDivisors R, x ≠ 0 ∧ x ≠ 1) ∧
+      Ring.zeroDivisors R ⊆ fixedSIdempotentSet R 1 := by
+  intro R S
+  refine ⟨rfl, fun h ↦ by
+      rw [Submonoid.mem_toSubsemigroup, Submonoid.mem_bot] at h
+      revert h; decide,
+    ⟨(1, 0), ⟨(0, 1), by decide, by decide⟩, by decide, by decide⟩, fun x hx ↦ ?_⟩
+  obtain ⟨y, hy0, hxy⟩ := (Ring.mem_zeroDivisors_iff (R := R)).mp hx
+  rw [mem_fixedSIdempotentSet_iff]
+  clear hx
+  revert x y hy0 hxy
+  decide
+
+/-- Non-degenerate witness for `IsSPrimary` and Theorem 3.12: over $\mathbb{Z}/6\mathbb{Z}$ with
+$S = \{1, 5\}$, the proper ideal $\langle 2 \rangle$ is $S$-primary (hence $S$-maximal and
+$S$-prime). -/
+theorem isSPrimary_span_two_zmod6 :
+    let P : Ideal (ZMod 6) := Ideal.span {(2 : ZMod 6)}
+    IsSPrimary example33S.toSubsemigroup P ∧
+      IsSMaximal example33S.toSubsemigroup P ∧
+      IsSPrime example33S.toSubsemigroup P := by
+  intro P
+  have hP2 : ∀ z : ZMod 6, z ∈ P ↔ z = 0 ∨ z = 2 ∨ z = 4 := fun z ↦ by
+    rw [Ideal.mem_span_singleton']
+    refine ⟨fun ⟨c, hc⟩ ↦ ?_, ?_⟩
+    · subst hc; fin_cases c <;> decide
+    · rintro (rfl | rfl | rfl)
+      · exact ⟨0, by decide⟩
+      · exact ⟨1, by decide⟩
+      · exact ⟨2, by decide⟩
+  have hdisj : Disjoint (P : Set (ZMod 6)) (example33S.toSubsemigroup : Set (ZMod 6)) := by
+    rw [Set.disjoint_left]
+    intro x hxP hxS
+    have hxP' : x = 0 ∨ x = 2 ∨ x = 4 := (hP2 x).mp hxP
+    have hxS' : x = 1 ∨ x = 5 := (mem_example33S_iff x).mp hxS
+    clear hxP hxS
+    revert x hxP' hxS'
+    decide
+  have hprime : IsSPrime example33S.toSubsemigroup P := by
+    refine ⟨hdisj, 1, Or.inl rfl, fun a b hab ↦ ?_⟩
+    rw [hP2] at hab
+    rw [one_mul, hP2, hP2]
+    revert a b hab
+    decide
+  have hprim : IsSPrimary example33S.toSubsemigroup P := hprime.isSPrimary
+  exact ⟨hprim, example33_isSBoolean.isSMaximal_of_isSPrimary hprim, hprime⟩
+
+/-- Non-degenerate witness for Theorem 3.13 (`S-version_of_some_special_element.tex:920`): over
+$\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$ with $s = (1, 0)$ and $S = \{1, s\}$,
+$R$ is uniformly $S$-Boolean with respect to $s$ with $s^2 = s$, and $I = \langle (0, 0) \rangle$
+is disjoint from $S$. -/
+theorem ideal_inter_sMaximal_sandwich_zmod2_prod :
+    let R := ZMod 2 × ZMod 2
+    let s : R := (1, 0)
+    let S : Subsemigroup R :=
+      { carrier := {1, s}
+        mul_mem' := by rintro a b (rfl | rfl) (rfl | rfl) <;> decide }
+    IsUniformlySBooleanWith R S s ∧ s ^ 2 = s ∧
+      Disjoint ((⊥ : Ideal R) : Set R) (S : Set R) := by
+  intro R s S
+  refine ⟨⟨Or.inr rfl, fun a ha ↦ False.elim (ha ?_)⟩, by decide, ?_⟩
+  · rw [IsIdempotentElem]; rcases a with ⟨x, y⟩; fin_cases x <;> fin_cases y <;> decide
+  · rw [Set.disjoint_left]
+    rintro x hx (rfl | rfl)
+    · simp at hx
+    · simp only [SetLike.mem_coe, Ideal.mem_bot] at hx
+      revert hx
+      decide
+
+/-- Non-degenerate witness on a non-domain ring: over $\mathbb{Z}/6\mathbb{Z}$ with
+$S = \{1, 3\}$ ($1 \in S$, $0 \notin S$), $\mathbb{Z}/6\mathbb{Z}$ is an $S$-field (hence $(0)$
+is $S$-maximal and $S$-prime, and $\mathbb{Z}/6\mathbb{Z}$ is an $S$-integral domain). -/
+theorem isSField_zmod_six_one_three :
+    let S : Subsemigroup (ZMod 6) :=
+      { carrier := {1, 3}
+        mul_mem' := by rintro a b (rfl | rfl) (rfl | rfl) <;> decide }
+    (1 : ZMod 6) ∈ S ∧ (0 : ZMod 6) ∉ S ∧
+      IsSField (ZMod 6) S ∧ IsSMaximal S (⊥ : Ideal (ZMod 6)) ∧
+      IsSPrime S (⊥ : Ideal (ZMod 6)) ∧ IsSIntegralDomain (ZMod 6) S := by
+  intro S
+  have h1 : (1 : ZMod 6) ∈ S := Or.inl rfl
+  have h0 : (0 : ZMod 6) ∉ S := by
+    rintro (h | h) <;> revert h <;> decide
+  have hF : IsSField (ZMod 6) S := by
+    rw [isSField_iff_forall_isSInvertible_or_isSZero h0]
+    refine ⟨3, Or.inr rfl, fun a ↦ ?_⟩
+    have ha : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3 ∨ a = 4 ∨ a = 5 := by
+      revert a; decide
+    rcases ha with rfl | rfl | rfl | rfl | rfl | rfl
+    · exact Or.inr (by rw [mem_fixedSZeroSet_iff]; decide)
+    · exact Or.inl ⟨1, h1, 1, by decide⟩
+    · exact Or.inr (by rw [mem_fixedSZeroSet_iff]; decide)
+    · exact Or.inl ⟨3, Or.inr rfl, 1, by decide⟩
+    · exact Or.inr (by rw [mem_fixedSZeroSet_iff]; decide)
+    · exact Or.inl ⟨1, h1, 5, by decide⟩
+  exact ⟨h1, h0, hF, hF, hF.isSPrime, hF.isSIntegralDomain⟩
+
+/-- Non-domain witness for $S$-reducedness: $\mathbb{Z}/6\mathbb{Z}$ is $S$-reduced for
+$S = \{1, 5\} \subseteq \mathrm{nonZeroDivisors}(\mathbb{Z}/6\mathbb{Z})$. -/
+theorem isSReduced_zmod_six_one_five :
+    IsSReduced (ZMod 6) example33S.toSubsemigroup := by
+  have : IsReduced (ZMod 6) := exists_isReduced_not_isSReduced.1
+  refine isSReduced_of_isReduced_of_subset_nonZeroDivisors (R := ZMod 6) fun s hs ↦ ?_
+  rcases (mem_example33S_iff s).mp hs with rfl | rfl
+  · exact one_mem (nonZeroDivisors (ZMod 6))
+  · exact (IsUnit.of_mul_eq_one (5 : ZMod 6) (by decide)).mem_nonZeroDivisors
+
+/-- Non-degenerate witness on $\mathbb{Z}/4\mathbb{Z}$ with $S = \{1\}$: any antitone chain of
+ideals stabilizes, so $\mathbb{Z}/4\mathbb{Z}$ is uniformly $S$-Artinian (and $S$-Artinian). -/
+theorem zmod_four_isUniformlySArtinian :
+    let S : Subsemigroup (ZMod 4) := (⊥ : Submonoid (ZMod 4)).toSubsemigroup
+    IsUniformlySArtinianWith (ZMod 4) S 1 ∧
+      IsUniformlySArtinian (ZMod 4) S ∧ IsSArtinian (ZMod 4) S := by
+  intro S
+  have hW : IsUniformlySArtinianWith (ZMod 4) S 1 := ⟨rfl, fun I hAnti ↦ by
+    classical
+    let c : ℕ → ℕ := fun n ↦ (Finset.univ.filter fun x : ZMod 4 ↦ x ∈ I (n + 1)).card
+    obtain ⟨_, ⟨m, rfl⟩, hmin⟩ := Nat.lt_wfRel.wf.has_min (Set.range c) ⟨c 0, 0, rfl⟩
+    refine ⟨m + 1, by omega, fun n hn x hx ↦ ?_⟩
+    obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le (show 1 ≤ n by omega)
+    have hsub : (Finset.univ.filter fun y : ZMod 4 ↦ y ∈ I (1 + r)) ⊆
+        (Finset.univ.filter fun y : ZMod 4 ↦ y ∈ I (m + 1)) := by
+      intro y hy
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hy ⊢
+      exact hAnti (by omega) hy
+    have hle : c m ≤ c r := not_lt.mp (hmin (c r) ⟨r, rfl⟩)
+    have heq := Finset.eq_of_subset_of_card_le hsub (by simpa [c, Nat.add_comm] using hle)
+    have hx' : x ∈ Finset.univ.filter fun y : ZMod 4 ↦ y ∈ I (1 + r) := by
+      rw [heq]; simpa using hx
+    rw [one_mul]
+    exact (Finset.mem_filter.mp hx').2⟩
+  exact ⟨hW, ⟨1, hW⟩, IsUniformlySArtinian.isSArtinian ⟨1, hW⟩⟩
 
 end SMaximalIntersection
 

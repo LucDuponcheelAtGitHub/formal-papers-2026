@@ -63,8 +63,8 @@ Physics-Informed Müntz-Szász Networks* (`arXiv:2601.22751v1`), under standard 
 
 ## Source correspondence
 
-* `msn_pinn_arxiv.tex`, `\label{thm:stability}` (lines 575–586), `\label{rmk:sampling}`
-  (lines 589–592), and `\label{app:stability_proof}` (lines 880–931).
+* `msn_pinn_arxiv.tex`, Theorem 4.5 (lines 575–586), Remark 4.6
+  (lines 589–592), and Appendix D (lines 880–931).
 
 ## Formalization Notes
 
@@ -248,6 +248,7 @@ section DeterministicNoiseCounterexample
 
 /-- Four-node cycling grid on $[1/4, 3/8] \cup [5/8, 3/4] \subset (0, 1)$, placing points at
 $1/4, 3/8, 5/8, 3/4$ modulo $4$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourNodeWellSpreadGrid (N : ℕ) (i : Fin N) : ℝ :=
   if i.1 % 4 = 0 then 1 / 4 else if i.1 % 4 = 1 then 3 / 8
   else if i.1 % 4 = 2 then 5 / 8 else 3 / 4
@@ -315,6 +316,7 @@ theorem isTwoIntervalWellSpread_fourNodeWellSpreadGrid {N : ℕ} (hN : 4 ≤ N) 
       simp [modFourSubgrid, fourNodeWellSpreadGrid_apply] <;> norm_num
 
 /-- Positive adversarial exponent shift $\delta(\sigma) = \min(\sigma / \log 4, 1 / 2)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def detNoiseShift (σ : ℝ) : ℝ := min (σ / Real.log 4) (1 / 2)
 
 /-- Definitional expansion of `detNoiseShift`. -/
@@ -322,17 +324,21 @@ theorem detNoiseShift_def (σ : ℝ) :
     detNoiseShift σ = min (σ / Real.log 4) (1 / 2) := by rfl
 
 /-- Reference two-exponent vector `(1, 2)` with unit separation $\Delta = 1$. -/
+@[nolint defsWithUnderscore]
 def twoExpTarget : Fin 2 → ℝ := ![1, 2]
 
 /-- Reference unit coefficient vector `(1, 1)` with $c_{\min} = 1$. -/
+@[nolint defsWithUnderscore]
 def twoCoeffTarget : Fin 2 → ℝ := ![1, 1]
 
 /-- Adversarially shifted two-exponent vector `(1 + δ(σ), 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def detNoiseExponents (σ : ℝ) : Fin 2 → ℝ := ![1 + detNoiseShift σ, 2]
 
 /-- Deterministic worst-case bounded perturbation
 `msnAnsatz (detNoiseExponents σ) twoCoeffTarget - msnAnsatz twoExpTarget twoCoeffTarget`
 along sampling nodes `x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def detWorstCaseNoise (σ : ℝ) {N : ℕ} (x : Fin N → ℝ) (i : Fin N) : ℝ :=
   msnAnsatz (detNoiseExponents σ) twoCoeffTarget (x i) -
     msnAnsatz twoExpTarget twoCoeffTarget (x i)
@@ -533,6 +539,7 @@ end DeterministicNoiseCounterexample
 section ThreeExponentCurvatureCounterexample
 
 /-- Equally spaced three-exponent family $(\mu_0 - \Delta, \mu_0, \mu_0 + \Delta)$. -/
+@[nolint defsWithUnderscore]
 def threeExpEquispaced (μ₀ Δ : ℝ) : Fin 3 → ℝ := ![μ₀ - Δ, μ₀, μ₀ + Δ]
 
 /-- Definitional expansion of `threeExpEquispaced`. -/
@@ -540,10 +547,12 @@ theorem threeExpEquispaced_def (μ₀ Δ : ℝ) :
     threeExpEquispaced μ₀ Δ = ![μ₀ - Δ, μ₀, μ₀ + Δ] := by rfl
 
 /-- Unit three-term coefficient vector `(1, 1, 1)`. -/
+@[nolint defsWithUnderscore]
 def threeCoeffOnes : Fin 3 → ℝ := ![1, 1, 1]
 
 /-- Second-difference test vector `(1, -2, 1)` annihilating constant and linear exponent
 shifts. -/
+@[nolint defsWithUnderscore]
 def secondDiffVec : Fin 3 → ℝ := ![1, -2, 1]
 
 /-- Squared Euclidean norm $\|v\|_2^2 = 6$ of `secondDiffVec`. -/
@@ -827,9 +836,11 @@ section TwoNodeJointCounterexample
 
 /-- Two-node sampling grid `![1/4, 3/4]` satisfying `IsTwoIntervalWellSpread` with
 `ρ = 1/2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoNodeWellSpreadGrid : Fin 2 → ℝ := ![1 / 4, 3 / 4]
 
 /-- Exact `twoExpTarget = ![1, 2]` perturbed by `η` in the first exponent: `![1 + η, 2]`. -/
+@[nolint defsWithUnderscore]
 def twoNodeJointExponents (η : ℝ) : Fin 2 → ℝ := ![1 + η, 2]
 
 /-- Matching coefficients solving the $2 \times 2$ interpolation system on `![1/4, 3/4]` for
@@ -837,6 +848,7 @@ def twoNodeJointExponents (η : ℝ) : Fin 2 → ℝ := ![1 + η, 2]
 $D = (1/4)^{1+\eta} (3/4)^2 - (1/4)^2 (3/4)^{1+\eta}$,
 $\hat{c}_0 = \bigl(y_0 (3/4)^2 - y_1 (1/4)^2\bigr) / D$,
 $\hat{c}_1 = \bigl((1/4)^{1+\eta} y_1 - (3/4)^{1+\eta} y_0\bigr) / D$. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoNodeJointCoeffs (η : ℝ) : Fin 2 → ℝ :=
   let det : ℝ := (1 / 4 : ℝ) ^ (1 + η) * (3 / 4 : ℝ) ^ 2 - (1 / 4 : ℝ) ^ 2 * (3 / 4 : ℝ) ^ (1 + η)
   let y₀ : ℝ := (1 / 4 : ℝ) + (1 / 4 : ℝ) ^ 2
@@ -1012,6 +1024,7 @@ section TwoExponentSchurComplementCounterexample
 
 /-- Off-diagonal Gauss-Newton exponent-coefficient Hessian block
 $(H_{\mu c})_{jk} = \frac{2}{N} \sum_{i=1}^N c_j^* \phi_j(x_i) x_i^{\alpha_k}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussNewtonCrossBlock {N K : ℕ} (x : Fin N → ℝ) (α cStar : Fin K → ℝ) :
     Matrix (Fin K) (Fin K) ℝ :=
   Matrix.of fun j k ↦
@@ -1027,6 +1040,7 @@ theorem gaussNewtonCrossBlock_apply {N K : ℕ} (x : Fin N → ℝ) (α cStar : 
 /-- Full block Gauss-Newton Hessian in `(μ, c)` evaluated at `(α, cStar)`:
 $\begin{pmatrix} H_{\mu\mu} & H_{\mu c} \\ H_{c\mu} & H_{cc} \end{pmatrix}$ where
 $H_{cc} = 2 G$ (`(2 : ℝ) • powerGramMatrix x α`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussNewtonJointHessian {N K : ℕ} (x : Fin N → ℝ) (α cStar : Fin K → ℝ) :
     Matrix (Fin K ⊕ Fin K) (Fin K ⊕ Fin K) ℝ :=
   Matrix.fromBlocks (gaussNewtonExponentHessian x α cStar)
@@ -1036,6 +1050,7 @@ noncomputable def gaussNewtonJointHessian {N K : ℕ} (x : Fin N → ℝ) (α cS
 
 /-- Schur complement $S_{\mu\mu} = H_{\mu\mu} - H_{\mu c} H_{cc}^{-1} H_{c\mu}$ of the
 coefficient block $H_{cc} = 2 G$ inside `gaussNewtonJointHessian`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussNewtonSchurComplement {N K : ℕ} (x : Fin N → ℝ)
     (α cStar : Fin K → ℝ) : Matrix (Fin K) (Fin K) ℝ :=
   gaussNewtonExponentHessian x α cStar -
@@ -1158,16 +1173,20 @@ theorem gaussNewtonSchurComplement_quadForm_le {N K : ℕ} {x : Fin N → ℝ} {
   exact le_add_of_nonneg_left hD_nonneg
 
 /-- Two-exponent test family `(1, 1 + Δ)`. -/
+@[nolint defsWithUnderscore]
 def twoExpJointBase (Δ : ℝ) : Fin 2 → ℝ := ![1, 1 + Δ]
 
 /-- Reference unit coefficients `![1, 1]` for `Fin 2`. -/
+@[nolint defsWithUnderscore]
 def twoCoeffOnes : Fin 2 → ℝ := ![1, 1]
 
 /-- Exponent test vector `v = ![1/2, 1/2]` (`∑ v_k^2 = 1/2`) paired with canceling coefficient
 compensation `w = ![1/Δ, -1/Δ]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoJointHalfVec : Fin 2 → ℝ := ![1 / 2, 1 / 2]
 
 /-- Compensating coefficient perturbation `![1/Δ, -1/Δ]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoJointCompVec (Δ : ℝ) : Fin 2 → ℝ := ![1 / Δ, -(1 / Δ)]
 
 /-- Squared Euclidean norm $\|v\|_2^2 = 1 / 2$ of `twoJointHalfVec`. -/

@@ -21,7 +21,7 @@ import Mathlib.Probability.Kernel.Composition.Lemmas
 
 This module identifies the conditional differential entropy `-h(U_i | U_1^{i-1}, X^N)` of each
 synthetic polar subchannel under `polarTransform` with the binary channel tree node `-h(W_{b^n})`,
-establishes the target identity (`\eqref{eq:Target}`) equating `Pr(I_n ≥ ε)` to the fraction of
+establishes the target identity (Equation (26)) equating `Pr(I_n ≥ ε)` to the fraction of
 unpolarized subchannels, and proves chain-rule conservation of average subchannel entropy.
 
 ## Main declarations
@@ -34,7 +34,7 @@ unpolarized subchannels, and proves chain-rule conservation of average subchanne
   `Papers.arxiv_2610_32760.jointSubchannel`,
   `Papers.arxiv_2610_32760.jointSubchannel_negEntropy_eq_treeChannel`: identification of the
   `i`-th subchannel `(U_i | U_1^{i-1}, X^N)` with `W_{b^n}`.
-- `Papers.arxiv_2610_32760.target_prob_eq_card_div`: the target identity (`\eqref{eq:Target}`)
+- `Papers.arxiv_2610_32760.target_prob_eq_card_div`: the target identity (Equation (26))
   equating `Pr(I_n ≥ ε)` to the fraction of subchannels with `-h(U_i | U_1^{i-1}, X^N) ≥ ε`.
 - `Papers.arxiv_2610_32760.sum_jointSubchannel_negEntropy`: chain-rule conservation of average
   subchannel conditional differential entropy across all `2^n` indices.
@@ -42,8 +42,8 @@ unpolarized subchannels, and proves chain-rule conservation of average subchanne
 ## Source correspondence
 
 Corresponds to `template_ITW_2027.tex`, Sections III–V:
-- Equation `\eqref{eq:Target}`: `Papers.arxiv_2610_32760.target_prob_eq_card_div`.
-- Equation `\eqref{eq:MI}` & Section V chain-rule average entropy:
+- Equation (26): `Papers.arxiv_2610_32760.target_prob_eq_card_div`.
+- Equation (71) & Section V chain-rule average entropy:
   `Papers.arxiv_2610_32760.sum_jointSubchannel_negEntropy`.
 -/
 
@@ -62,7 +62,7 @@ section ChannelRel
 
 /-- Two channels `W₁, W₂` taking values in `Y` are measurably equivalent if their joint
 input-output laws are related by a measurable equivalence of their input spaces. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def Channel.Rel {Y : Type v} [MeasurableSpace Y]
     (W₁ : Channel.{u₁, v} Y) (W₂ : Channel.{u₂, v} Y) : Prop :=
   ∃ e : W₁.Input ≃ᵐ W₂.Input,
@@ -141,6 +141,7 @@ end ChannelRel
 section SubchannelSplitting
 
 /-- Measurable equivalence swapping the middle two factors of `(α × β) × (γ × δ)`. -/
+@[nolint defsWithUnderscore]
 def prodSwapMidEquiv (α β γ δ : Type*)
     [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] [MeasurableSpace δ] :
     (α × β) × (γ × δ) ≃ᵐ (α × γ) × (β × δ) where
@@ -249,13 +250,13 @@ theorem compProd_parallelComp_eq_prod_map {α β γ δ : Type*}
 
 /-- Coordinatewise map sending two independent channel realizations `((z₁, y₁), (z₂, y₂))` to
 the `W₀` realization `((z₁, z₂), y₁ + y₂)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def zeroStepFun {Z Y : Type*} [Add Y] (p : (Z × Y) × (Z × Y)) : (Z × Z) × Y :=
   ((p.1.1, p.2.1), p.1.2 + p.2.2)
 
 /-- Coordinatewise map sending two independent channel realizations `((z₁, y₁), (z₂, y₂))` to
 the `W₁` realization `(((z₁, z₂), y₁ + y₂), y₂)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def oneStepFun {Z Y : Type*} [Add Y] (p : (Z × Y) × (Z × Y)) : ((Z × Z) × Y) × Y :=
   (((p.1.1, p.2.1), p.1.2 + p.2.2), p.2.2)
 
@@ -318,7 +319,7 @@ theorem oneChannel_jointMeasure_eq (W : Channel.{u, v} Y) [Nonempty Y] :
 
 /-- Joint distribution of `(((Z^{2^n}, U_1^{i-1}), U_i)` obtained by applying `polarTransform n`
 to `2^n` i.i.d. draws from `W.jointMeasure`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def polarPrefixJoint (W : Channel.{u, v} Y) (n : ℕ) (i : Fin (2 ^ n)) :
     Measure (((Fin (2 ^ n) → W.Input) × (Fin i.1 → Y)) × Y) :=
   (Measure.pi (fun _ : Fin (2 ^ n) ↦ W.jointMeasure)).map fun f ↦
@@ -360,7 +361,7 @@ theorem isProbabilityMeasure_map_of_measurable {α β : Type*} [MeasurableSpace 
 
 /-- Synthetic subchannel `(U_i | U_1^{i-1}, Z^{2^n})` constructed via standard Borel
 disintegration of `polarPrefixJoint W n i`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def polarSubchannel (W : Channel.{u, v} Y) [Nonempty Y]
     (n : ℕ) (i : Fin (2 ^ n)) : Channel.{u, v} Y :=
   have : StandardBorelSpace Y := standardBorelSpace_of_compact_t2_secondCountable Y
@@ -380,6 +381,7 @@ theorem polarSubchannel_jointMeasure (W : Channel.{u, v} Y) [Nonempty Y]
 
 /-- Measurable equivalence splitting `Fin (2 ^ n + k) → Y` into
 `(Fin (2 ^ n) → Y) × (Fin k → Y)`. -/
+@[nolint defsWithUnderscore]
 def prefixSplitMeasurableEquiv (n k : ℕ) :
     (Fin (2 ^ n + k) → Y) ≃ᵐ (Fin (2 ^ n) → Y) × (Fin k → Y) :=
   (MeasurableEquiv.piCongrLeft (fun _ : Fin (2 ^ n + k) ↦ Y) finSumFinEquiv).symm.trans
@@ -665,6 +667,7 @@ theorem polarSubchannel_rel_treeChannel :
 
 /-- Joint distribution of `((X^N, U_1^{i-1}), U_i)` for `N = 2^n` i.i.d. pairs
 `(X^N, Y^N) ~ P_{XY}^{\otimes N}` and `U^N = polarTransform n Y^N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jointPrefixMeasure {X : Type u} [MeasurableSpace X]
     (P : Measure (X × Y)) (n : ℕ) (i : Fin (2 ^ n)) :
     Measure (((Fin (2 ^ n) → X) × (Fin i.1 → Y)) × Y) :=
@@ -675,6 +678,7 @@ noncomputable def jointPrefixMeasure {X : Type u} [MeasurableSpace X]
 
 /-- The `i`-th synthetic polar subchannel `(U_i | U_1^{i-1}, X^N)` induced by `N = 2^n` i.i.d.
 copies of `(X, Y) ~ P`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jointSubchannel {X : Type u} [MeasurableSpace X] [StandardBorelSpace X]
     [Nonempty Y] (P : Measure (X × Y)) [IsProbabilityMeasure P]
     (n : ℕ) (i : Fin (2 ^ n)) : Channel.{max u v, v} Y :=
@@ -752,7 +756,7 @@ theorem jointSubchannel_entropy_eq_treeChannel {X : Type u} [MeasurableSpace X]
   ((jointSubchannel_rel_polarSubchannel P n i).trans
     (polarSubchannel_rel_treeChannel n (Channel.ofJoint P) i)).entropy_eq
 
-/-- **Equation (`\ref{eq:Target}`)**: the probability that the Bernoulli negentropy walk satisfies
+/-- **Equation (26)**: the probability that the Bernoulli negentropy walk satisfies
 `I_n ≥ ε` equals the fraction of synthetic subchannels with `-h(U_i | U_1^{i-1}, X^N) ≥ ε`. -/
 theorem target_prob_eq_card_div {X : Type u} [MeasurableSpace X] [StandardBorelSpace X]
     [Nonempty Y] (P : Measure (X × Y)) [IsProbabilityMeasure P] (n : ℕ) (ε : ℝ) :

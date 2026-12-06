@@ -27,7 +27,7 @@ counterexamples on the paper's discrete BDF1 carriers and the corresponding amen
     \bigl(\Gamma^{-1}\mathbf{a}\bigr)
   \]
   without adding $\mathbf{u}_0$ (reproducing the zero-initial-guess formula from Notay, *Electron.
-  Trans. Numer. Anal.* 37 (2010), 123–146, `\cite{notay2010aggAMG}`, where $\mathbf{u}_0 =
+  Trans. Numer. Anal.* 37 (2010), 123–146, where $\mathbf{u}_0 =
   \mathbf{0}$ and $\mathbf{r}_0 = \mathbf{b}$). Because $\mathbf{r}_m = \mathbf{r}_0 - C\mathbf{a} =
   (\mathbf{b} - A\mathbf{u}_0) - A Z (\Gamma^{-1}\mathbf{a}) =
   \mathbf{b} - A\bigl(\mathbf{u}_0 + Z(\Gamma^{-1}\mathbf{a})\bigr)$, omitting $\mathbf{u}_0 +$
@@ -64,14 +64,19 @@ counterexamples on the paper's discrete BDF1 carriers and the corresponding amen
 - **Source location**: `arXiv:2608.09102v1`, `draft1_simulation_v1.tex`, Section 4.1,
   line 529 (discussion of Figure 3).
 - **Description of discrepancy**: Discussing the 1D undamped ($\alpha = 0$) BDF1 system matrix
-  $A = I + \Delta t\,\boldsymbol{m}_h^n \times \Delta_h$ (`\label{eq:BDF1_linearized}`, lines
-  255–269), line 529 states: *"All eigenvalues lie along the real axis with zero imaginary
+  $A = I + \Delta t\,\boldsymbol{m}_h^n \times \Delta_h$ (Eq. (8), lines
+  245–269), line 529 states: *"All eigenvalues lie along the real axis with zero imaginary
   components... The matrix A arising from BDF1 discretization possesses eigenvalues spread over a
   large range along the negative real axis."* Because the pointwise cross-product matrix
   $\widehat{\boldsymbol{m}}_i$ is real skew-symmetric while the discrete Laplacian $\Delta_h$ is
   real symmetric negative semidefinite, $\boldsymbol{m}_h^n \times \Delta_h$ has purely imaginary
-  nonzero eigenvalues rather than negative real eigenvalues (negative real eigenvalues arise for
-  symmetric diffusion $I - \Delta t\,\Delta_h$ or pure Gilbert damping without precession). In
+  nonzero eigenvalues rather than negative real eigenvalues (for $\Delta t > 0$ and $\alpha \ge 0$,
+  both symmetric diffusion $I - \Delta t\,\Delta_h$ and pure Gilbert damping without precession
+  $I + \alpha\,\Delta t\,\boldsymbol{m}_h^n \times (\boldsymbol{m}_h^n \times \Delta_h)$ have
+  strictly positive real eigenvalues $\ge 1$—specifically $1 - \Delta t\,\lambda \ge 1$ and, for
+  constant $\boldsymbol{m}_0$, $1 - \alpha\,\Delta t\,\lambda \ge 1$ on eigenvalues $\lambda \le 0$
+  of $\Delta_h$—whereas negative real eigenvalues arise for $\Delta_h$ itself or a sign-flipped
+  operator such as $-I + \Delta t\,\Delta_h$). In
   particular, for any spatially constant unit magnetization $\boldsymbol{m}_0$ (such as the
   Section 4 1D initial profile $\boldsymbol{m}_0 = (0, 0, 1)^\top$, lines 702 and 713) and any
   nonzero real eigenvalue $\lambda \ne 0$ of $\Delta_h$ with $\Delta t \ne 0$, the eigenvalues of
@@ -93,18 +98,43 @@ counterexamples on the paper's discrete BDF1 carriers and the corresponding amen
     (`Papers/arxiv_2608_09102/BDF1Scheme.lean`): spatially varying unit magnetization
     `nonconstUnitMag2` (`m 0 = (0, 0, 1)`, `m 1 = (1, 0, 0)`) on `-Matrix.neumannLaplacian1D 2`,
     exhibiting the non-real eigenvalue $1 + i\sqrt{2}\,\Delta t$.
-- **Formalized statement**: For spatially constant unit magnetization $\boldsymbol{m}_0$ and any real
-  eigenpair $\Delta_h w = \lambda w$ ($w \ne 0$), the general damped BDF1 matrix
-  $A = I + \Delta t\,(\boldsymbol{m}_0 \times \Delta_h) + \alpha \Delta t\,\boldsymbol{m}_0 \times
-  (\boldsymbol{m}_0 \times \Delta_h)$ has exact longitudinal eigenvalue $1$
-  (`Papers.arxiv_2608_09102.hasEigenvalue_bdf1DampedMatrix_const_one`) and transverse complex conjugate
-  eigenvalues $(1 - \alpha \Delta t\,\lambda) \pm i\,\Delta t\,\lambda$
-  (`Papers.arxiv_2608_09102.hasEigenvalue_bdf1DampedMatrix_const_plus`,
-  `Papers.arxiv_2608_09102.hasEigenvalue_bdf1DampedMatrix_const_minus`), while its $\ell^2$ operator norm
-  and condition number grow as $\sqrt{1 + (\Delta t\,\lambda)^2} = \mathcal{O}(|\Delta t| / h^2)$
-  under spatial refinement (`Papers.arxiv_2608_09102.sqrt_one_add_sq_le_opNorm_and_cond_bdf1Undamped_const`,
-  `Papers.arxiv_2608_09102.sqrt_le_opNorm_and_cond_bdf1Undamped_dirichlet2`) and compress linearly toward
-  $I$ as $\Delta t \to 0$ (`Papers.arxiv_2608_09102.opNorm_sub_one_bdf1UndampedMatrix_le`).
+- **Formalized statement**: For arbitrary spatially varying magnetization $\boldsymbol{m}$,
+  `bdf1UndampedMatrix`, `bdf1DampedMatrix` ($0 \le \alpha\,\Delta t$), and `bdf1FullLLGMatrix`
+  are unconditionally invertible (`IsUnit`) whenever $-\Delta_h$ is positive semidefinite
+  (`isUnit_bdf1DampedMatrix`, `isUnit_bdf1UndampedMatrix`, `isUnit_bdf1FullLLGMatrix`), satisfy the
+  adjoint fixed-point identity $A^\top \boldsymbol{m} = \boldsymbol{m}$ with exact eigenvalue $1$
+  (`bdf1DampedMatrix_transpose_mulVec_toVecField`, `hasEigenvalue_one_bdf1DampedMatrix`), satisfy the
+  commutator accretivity bound
+  $\bigl(1 - \tfrac{1}{2}|\Delta t|\,\|[M, B]\|\bigr)\|\mathbf{v}\|^2 \le \mathbf{v}^\top A\mathbf{v}$
+  (`le_dotProduct_bdf1UndampedMatrix_mulVec`, sharp for spatially varying $\boldsymbol{m}$ when
+  $\Delta t > 2$ by `bdf1UndampedMatrix_nonconst_not_accretive`), and exhibit $\ell^2$ operator-norm
+  and condition-number growth $\sqrt{1 + \tfrac{2}{3}(\Delta t\,\lambda)^2} = \mathcal{O}(|\Delta t|/h^2)$
+  (`sqrt_le_opNorm_and_cond_bdf1Undamped`, `one_le_opNorm_inv_bdf1DampedMatrix`). For spatially
+  constant unit magnetization $\boldsymbol{m}_0$, $A$ has exact longitudinal eigenvalue $1$
+  (`hasEigenvalue_bdf1DampedMatrix_const_one`) and transverse complex conjugate eigenvalues
+  $(1 - \alpha \Delta t\,\lambda) \pm i\,\Delta t\,\lambda$
+  (`exists_nonreal_eigenvalue_bdf1DampedMatrix_const`), sharp constant-$\boldsymbol{m}_0$ coercivity
+  `1`, and $\sqrt{1 + (\Delta t\,\lambda)^2}$ spatial conditioning growth
+  (`sqrt_one_add_sq_le_opNorm_and_cond_bdf1Undamped_const`), compressing linearly toward $I$ as
+  $\Delta t \to 0$ (`opNorm_sub_one_bdf1UndampedMatrix_le`).
+
+---
+
+### 3. Box-Domain Exchange Energy Laws and Magnetostatic Stray-Field Convention (Section 2)
+
+- **Exchange energy conservation & dissipation** (`draft1_simulation_v1.tex`, lines 214–217):
+  On axis-aligned rectangular box domains `euclideanBox a b` $\subset \mathbb{R}^d$, Green's first
+  identity is proved unconditionally under standard Lean axioms (from Fubini's theorem and the
+  Fundamental Theorem of Calculus), yielding exchange-energy conservation for $C^2$ undamped LL
+  solutions (`hasDerivAt_exchangeEnergy_undampedLL`, `exchangeEnergy_const_of_undampedLL`) and exact
+  dissipation / monotonicity for damped LL solutions (`deriv_exchangeEnergy_dampedLL`,
+  `deriv_exchangeEnergy_dampedLL_nonpos`) under zero-flux (`IsZeroFluxBoxBC`, implied by
+  homogeneous Neumann `isZeroFluxBoxBC_of_neumann` or stationary Dirichlet
+  `isZeroFluxBoxBC_of_dirichlet`) or periodic (`IsBoxPeriodic`) boundary conditions.
+- **Magnetostatic stray potential** (`draft1_simulation_v1.tex`, Eq. (6), lines 232–234):
+  `strayPotential` defines the $\nabla_x |x - y|^{-1}$ integral and proves exact equivalence with the
+  $-\nabla_y |x - y|^{-1}$ convention (`strayPotential_eq_neg_gradY` via
+  `partialDeriv_inv_norm_sub_left_eq_neg_right`).
 
 ## Source & Attribution
 
@@ -114,7 +144,7 @@ counterexamples on the paper's discrete BDF1 carriers and the corresponding amen
 - **Copyright**: Copyright © 2026 Changjian Xie, retained under the Creative Commons license below.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Pursuant to Section 5 of CC BY 4.0, the original work is provided "as-is" and "as-available", without warranties of any kind.
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2608_09102/` and `Papers/arxiv_2608_09102.lean`, together with `README.md`, are an AI-generated formal mathematical adaptation of the source preprint `arXiv:2608.09102v1`. No endorsement by, or affiliation with, the original author is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2608_09102/`, together with `README.md`, are an AI-generated formal mathematical adaptation of the source preprint `arXiv:2608.09102v1`. No endorsement by, or affiliation with, the original author is implied.
 
 ## Scope
 
@@ -126,17 +156,16 @@ counterexamples on the paper's discrete BDF1 carriers and the corresponding amen
 |:--- |:--- |:--- |
 | Reusable aggregation AMG coarsening (`Section 3.1.1`) | `PaperLib.NumericalAnalysis.LinearAlgebra.Aggregation` | Piecewise-constant Boolean prolongation `Matrix.aggProlongation`, disjoint families & partitions (`IsAggregateFamily`, `IsAggregatePartition`), diagonal Gram matrix, semiring column-rank injectivity, direct block-sum Galerkin formula `(A_c)_{ij} = ∑_{k ∈ G_i} ∑_{l ∈ G_j} A_{kl}`, symmetry/SPD/coercivity inheritance, and non-symmetric strictly accretive coarse invertibility |
 | Reusable variable-preconditioned GCR / GMRESR (`Section 3.1.2`) | `PaperLib.NumericalAnalysis.LinearAlgebra.Krylov.PreconditionedGCR` | Upper-triangular GCR factorizations `Matrix.IsGCRFactorization` (`A Z = C Γ`), Modified Gram–Schmidt step extension (`extend_mgs`), stepwise residual recursion (`gcrResStep`) with Pythagorean norm drop, economical update `gcrEconUpdate`, minimal-residual `IsLeast` optimality, and exact equivalence with recursive standard GCR/GMRESR (`gcrStandardUpdate`) |
-| Section 2: Continuous LL / LLG governing PDEs | `Papers.arxiv_2608_09102.ContinuousModel` | Precession `llPrecession`, Gilbert damping `llDamping`, torque `llRhs`, vector triple-product & component formulas, `TauCeti.crossProductMatrix` bridge, spatial calculus operators (`partialDeriv`, `gradSq`, `vecLaplacian`, `exchangeEnergy`), PDE solution predicates (`IsUndampedLLSolution`, `IsDampedLLSolution`, `IsFullLLGSolution`), unit-length conservation, exchange-energy conservation & dissipation, unconditional smooth 1D helical spin-wave solution `helicalWave1D`, anisotropy/source/stray fields, and Permalloy dimensionless constants |
-| Sections 2.1–2.2 & Section 4.1 spectrum | `Papers.arxiv_2608_09102.BDF1Scheme` | Block operators `toVecField`, `blockLaplacian`, `discreteCrossMatrix`; undamped, damped, and full LLG semi-implicit BDF1 matrices (`bdf1UndampedMatrix`, `bdf1DampedMatrix`, `bdf1FullLLGMatrix`, `bdf1FullLLGRhs`) with exact $3 \times 3$ block entries and componentwise difference equivalences; pointwise orthogonality and Pythagorean norm growth `1 ≤ ‖u i‖₂²`; symmetric-part commutator identity; constant-magnetization strict accretivity and unconditional invertibility (`IsUnit`); exact complex eigenvalues $(1 - \alpha \Delta t\,\lambda) \pm i\,\Delta t\,\lambda$; concrete `neumannLaplacian1D` and `dirichletLaplacian1D` instantiations |
-| Section 3 & Section 4.1 conditioning | `Papers.arxiv_2608_09102.MultigridSolver` | `bdf1CoarseMatrix`, Boolean row-sparsity bounds, component-preserving `blockAggregates`, coarse coercivity amplification & unconditional `IsUnit` invertibility, `bdf1TwoGridError`, $\mathcal{O}(n_0)$ V-cycle work bounds (`vCycleWork_bdf1_le`, factors $4$ and $\ge 3$), `IsVariablePreconGCR`, `bdf1PreconGCRSolve`, early-stopping tolerance guarantees, accretive GCR/GMRES contraction vs. $\mathcal{O}(|\Delta t|/h^2)$ condition-number growth, and end-to-end concrete execution witnesses |
+| Section 2: Continuous LL / LLG governing PDEs | `Papers.arxiv_2608_09102.ContinuousModel` | Precession `llPrecession`, Gilbert damping `llDamping`, torque `llRhs`, vector triple-product & component formulas, `TauCeti.crossProductMatrix` bridge, spatial calculus operators (`partialDeriv`, `gradSq`, `vecLaplacian`, `exchangeEnergy`), PDE solution predicates (`IsUndampedLLSolution`, `IsDampedLLSolution`, `IsFullLLGSolution`), unit-length conservation, unconditional box-domain Green's-identity exchange-energy conservation & dissipation (`IsZeroFluxBoxBC`, `IsBoxPeriodic`), unconditional smooth 1D helical spin-wave solution `helicalWave1D`, anisotropy/source/stray fields (`strayPotential_eq_neg_gradY`), and Permalloy dimensionless constants |
+| Sections 2.1–2.2 & Section 4.1 spectrum | `Papers.arxiv_2608_09102.BDF1Scheme` | Block operators `toVecField`, `blockLaplacian`, `discreteCrossMatrix`; undamped, damped, and full LLG semi-implicit BDF1 matrices (`bdf1UndampedMatrix`, `bdf1DampedMatrix`, `bdf1FullLLGMatrix`, `bdf1FullLLGRhs`) with exact $3 \times 3$ block entries and componentwise difference equivalences; pointwise orthogonality and Pythagorean norm growth `1 ≤ ‖u i‖₂²`; symmetric-part commutator identity and sharpness counterexample `bdf1UndampedMatrix_nonconst_not_accretive`; general-`m` unconditional invertibility (`isUnit_bdf1DampedMatrix`, `isUnit_bdf1UndampedMatrix`, `isUnit_bdf1FullLLGMatrix`), adjoint fixed point & eigenvalue `1`; constant-`m₀` strict accretivity and exact complex eigenvalues $(1 - \alpha \Delta t\,\lambda) \pm i\,\Delta t\,\lambda$; concrete `neumannLaplacian1D` and `dirichletLaplacian1D` instantiations |
+| Section 3 & Section 4.1 conditioning | `Papers.arxiv_2608_09102.MultigridSolver` | `bdf1CoarseMatrix`, Boolean row-sparsity bounds, component-preserving `blockAggregates`, general-`m` and constant-`m₀` coarse coercivity amplification & `IsUnit` invertibility (`coercive_bdf1CoarseMatrix_*`, `isUnit_bdf1CoarseMatrix_*`), `bdf1TwoGridError`, $\mathcal{O}(n_0)$ V-cycle work bounds (`vCycleWork_bdf1_le`, factors $4$ and $\ge 3$), `IsVariablePreconGCR`, `bdf1PreconGCRSolve`, early-stopping tolerance guarantees, general-`m` & constant-`m₀` accretive GCR/GMRES contraction (`exists_oneStep_bdf1*_gcr_contraction*`, `norm_sub_gmresIterate_bdf1*_le`), `one_le_opNorm_inv_bdf1DampedMatrix`, $\mathcal{O}(|\Delta t|/h^2)$ condition-number growth (`sqrt_le_opNorm_and_cond_bdf1Undamped*`), and end-to-end concrete execution witnesses |
 | Section 4: Initial profiles & projection | `Papers.arxiv_2608_09102.InitialConditions` | Spherical profile `initSmoothProfile`, polar-angle-$0$ profiles `initTrivial1D`/`2D`/`3D` proved identically equal to $(0, 0, 1)$, smooth non-constant 3D `initC1State3D`, piecewise-constant `initSState`, `initCState`, and `initFlowerState` with unit-length and branch-disjointness theorems, and unit-sphere normalization `normalizeVec` |
-| Umbrella export | `Papers.arxiv_2608_09102` (`Papers/arxiv_2608_09102.lean`) | Re-exports all four paper modules |
 
 ## Verification
 
 ```bash
-lake build --no-ansi -q PaperLib.NumericalAnalysis.LinearAlgebra.Aggregation PaperLib.NumericalAnalysis.LinearAlgebra.Krylov.PreconditionedGCR 'Papers.arxiv_2608_09102'
-lake exe runLinter --no-build PaperLib.NumericalAnalysis.LinearAlgebra.Aggregation PaperLib.NumericalAnalysis.LinearAlgebra.Krylov.PreconditionedGCR 'Papers.arxiv_2608_09102'
-lake exe module-system PaperLib.NumericalAnalysis.LinearAlgebra.Aggregation PaperLib.NumericalAnalysis.LinearAlgebra.Krylov.PreconditionedGCR 'Papers.arxiv_2608_09102'
-lake exe axioms --module 'Papers.arxiv_2608_09102'
+lake build --no-ansi -q PaperLib.NumericalAnalysis.LinearAlgebra.Aggregation PaperLib.NumericalAnalysis.LinearAlgebra.Krylov.PreconditionedGCR Papers.arxiv_2608_09102.ContinuousModel Papers.arxiv_2608_09102.BDF1Scheme Papers.arxiv_2608_09102.MultigridSolver Papers.arxiv_2608_09102.InitialConditions
+lake exe runLinter --no-build PaperLib.NumericalAnalysis.LinearAlgebra.Aggregation PaperLib.NumericalAnalysis.LinearAlgebra.Krylov.PreconditionedGCR Papers.arxiv_2608_09102.ContinuousModel Papers.arxiv_2608_09102.BDF1Scheme Papers.arxiv_2608_09102.MultigridSolver Papers.arxiv_2608_09102.InitialConditions
+lake exe module-system PaperLib.NumericalAnalysis.LinearAlgebra.Aggregation PaperLib.NumericalAnalysis.LinearAlgebra.Krylov.PreconditionedGCR Papers.arxiv_2608_09102.ContinuousModel Papers.arxiv_2608_09102.BDF1Scheme Papers.arxiv_2608_09102.MultigridSolver Papers.arxiv_2608_09102.InitialConditions
+lake exe axioms --module Papers.arxiv_2608_09102.ContinuousModel Papers.arxiv_2608_09102.BDF1Scheme Papers.arxiv_2608_09102.MultigridSolver Papers.arxiv_2608_09102.InitialConditions
 ```

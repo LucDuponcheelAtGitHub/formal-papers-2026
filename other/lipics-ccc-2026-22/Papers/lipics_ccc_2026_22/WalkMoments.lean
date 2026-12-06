@@ -333,6 +333,7 @@ theorem walkProb_block_large_ge (Δ : ℕ) (hΔ : 1 ≤ Δ) :
 /-- Recursive hitting-sequence reachability for a walk of length `R` starting at height `x`:
 there exist nondecreasing times `0 ≤ s_q ≤ ... ≤ s_{2k-1} ≤ R` such that
 `|x + walk h s_m - c m| < Δ` for all `q ≤ m < 2k`. -/
+@[nolint defsWithUnderscore]
 def ReachesTargets {k : ℕ} (c : Fin (2 * k) → ℤ) (Δ : ℕ) :
     (R : ℕ) → (Fin R → Bool) → ℤ → ℕ → Prop
   | R, h, x, q =>
@@ -342,6 +343,7 @@ def ReachesTargets {k : ℕ} (c : Fin (2 * k) → ℤ) (Δ : ℕ) :
 
 /-- Exponential potential function `Ψ(x, q)` bounding the hitting probability of alternating
 targets `c(0), c(1), ..., c(2k-1)` with `|c(2j+1) - c(2j)| ≥ 4 Δ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def potentialPsi {k : ℕ} (c : Fin (2 * k) → ℤ) (Δ : ℕ) (θ : ℝ)
     (x : ℤ) (q : ℕ) : ℝ :=
   if hq : q < 2 * k then

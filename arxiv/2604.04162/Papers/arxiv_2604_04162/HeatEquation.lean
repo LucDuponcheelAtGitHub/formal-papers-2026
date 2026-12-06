@@ -25,16 +25,16 @@ import TauCeti.Analysis.Fourier.Inversion
 
 This module formalizes Chung's nontrivial nulltemperature solution `ghostHeatSolution` built from
 `ghostKernel` (Section 6, `eq:nulltempexample`, `eq:heatnonunique`, `thm:moraldahistoria`,
-L1130–1144) of Fontinha–Buescu–Ramalho (`arXiv:2604.04162`) under standard Lean axioms
+L1128–1143) of Fontinha–Buescu–Ramalho (`arXiv:2604.04162`) under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
 - `Revised_Laplace_ghosts.tex`:
-  - Equation `\label{eq:cauchy}` (L1107–1108): `IsNulltemperature` (in `HeatEquationCore`).
-  - Theorem `\label{thm:Harper}` (L1114–1122): `thm_Harper` (in `HarperTheorem`).
-  - Theorem `\label{thm:moraldahistoria}` and `\label{eq:nulltempexample}`–
-    `\label{eq:heatnonunique}` (L1128–1143): `ghostHeatSolution`,
+  - Eq. (29) (L1107–1108): `IsNulltemperature` (in `HeatEquationCore`).
+  - Theorem 6.5 (L1114–1122): `thm_Harper` (in `HarperTheorem`).
+  - Theorem 6.6 and Eq. (31) / unnumbered display
+    (L1128–1143): `ghostHeatSolution`,
     `integrable_gaussian_mul_ghostKernel`, `ghostHeatSolution_eq_contour`,
     `ghostHeatSolution_eq_rotated_contour`, `contDiff_ghostHeatSolution`,
     `isNulltemperature_ghostHeatSolution`, `exists_pos_ghostHeatSolution_ne_zero`,
@@ -398,7 +398,7 @@ theorem not_integrable_ghostKernel : ¬ Integrable ghostKernel volume := by
     div_le_self (norm_nonneg _) (Real.one_le_exp (by positivity))
   linarith [hbound y]
 
-/-- **Ghost Nulltemperature Theorem** (`thm:moraldahistoria`, L1130–1144): `ghostHeatSolution` is
+/-- **Ghost Nulltemperature Theorem** (`thm:moraldahistoria`, L1128–1143): `ghostHeatSolution` is
 a non-trivial nulltemperature solution on $\mathbb{R} \times [0, +\infty)$. -/
 theorem thm_moraldahistoria :
     IsNulltemperature ghostHeatSolution ∧ ∃ x t : ℝ, 0 < t ∧ ghostHeatSolution x t ≠ 0 :=

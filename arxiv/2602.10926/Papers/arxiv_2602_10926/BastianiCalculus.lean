@@ -45,7 +45,7 @@ analysis to algebra and back* (`arXiv:2602.10926v1`), under standard Lean axioms
 
 ## Source correspondence
 
-Chapter 6 (`\label{ch:lieGroups}`), Section 6.3 (`\label{dfn:frechetLieGroup}`), lines 3265–3377 of
+Chapter 6, Section 6.3 (Definition 92), lines 3265–3377 of
 `arXiv:2602.10926v1`.
 
 ## Formalization notes
@@ -69,6 +69,7 @@ variable {F : Type*} [AddCommGroup F] [Module ℝ F] [TopologicalSpace F]
 
 /-- A curve `γ : ℝ → F` into a real topological vector space `F` has derivative `y : F` at `t₀ : ℝ`
 if `h⁻¹ • (γ (t₀ + h) - γ t₀) → y` as `h → 0` with `h ≠ 0`. -/
+@[nolint defsWithUnderscore]
 def HasTVSDerivAt (γ : ℝ → F) (y : F) (t₀ : ℝ) : Prop :=
   Tendsto (fun h : ℝ ↦ h⁻¹ • (γ (t₀ + h) - γ t₀)) (𝓝[≠] (0 : ℝ)) (𝓝 y)
 
@@ -252,16 +253,19 @@ variable {E : Type u} {F : Type v}
 
 /-- Iterated Bastiani directional differentiability of order `k : ℕ` on a subset `U : Set E`
 between real topological vector spaces `E` and `F`, delegating to `BastianiDiff.ContDiffOnNat`. -/
+@[nolint defsWithUnderscore]
 abbrev HasIterBastianiDerivOn (k : ℕ) (f : E → F) (U : Set E) : Prop :=
   BastianiDiff.ContDiffOnNat k f U
 
 /-- A map `f : E → F` is Bastiani-smooth ($C^\infty$) on `U : Set E` if it is
 `BastianiDiff.ContDiffOn ⊤ f U`. -/
+@[nolint defsWithUnderscore]
 abbrev IsBastianiSmoothOn (f : E → F) (U : Set E) : Prop :=
   BastianiDiff.ContDiffOn ⊤ f U
 
 /-- A map `f : E → F` is globally Bastiani-smooth ($C^\infty$) if it is
 `BastianiDiff.ContDiff ⊤ f`. -/
+@[nolint defsWithUnderscore]
 abbrev IsBastianiSmooth (f : E → F) : Prop :=
   BastianiDiff.ContDiff ⊤ f
 

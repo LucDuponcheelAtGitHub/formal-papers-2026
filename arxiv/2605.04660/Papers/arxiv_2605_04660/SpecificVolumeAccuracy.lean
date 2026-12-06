@@ -12,7 +12,6 @@ module
 -/
 
 public import Papers.arxiv_2605_04660.EdgeTrapezoidal
-public import Papers.arxiv_2605_04660.MeshAsymptotics
 
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.Calculus.ContDiff.Basic
@@ -25,6 +24,7 @@ import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Papers.arxiv_2605_04660.MeshAsymptotics
 import TauCeti.Analysis.Asymptotics.Lemmas
 
 /-!
@@ -51,22 +51,24 @@ accurate 2D nodal solver"* (`main.tex`, lines 2483–2562).
   `Papers.arxiv_2605_04660.LagrangianMCV.contDiff_warpDiffeo`,
   `Papers.arxiv_2605_04660.LagrangianMCV.warpDiffeoEquiv`,
   `Papers.arxiv_2605_04660.LagrangianMCV.warpDiffeo_mesh_geo_witness`,
-  `Papers.arxiv_2605_04660.LagrangianMCV.specificVolume_order_two_sharp`.
+  `Papers.arxiv_2605_04660.LagrangianMCV.specificVolume_order_two_sharp`,
+  `Papers.arxiv_2605_04660.LagrangianMCV.not_isBigO_specificVolume_rate_error_of_isBigO_mass`.
 
 ## Source correspondence
 
-- `main.tex`: Appendix A (`\label{Apd.2rd}`, lines 2483–2562).
+- `main.tex`: Appendix A (lines 2483–2562).
 
 ## Formalization Notes
 
 - `main.tex` line 2558 writes $m_i = \int_{\omega^i} \rho\,d\omega = \mathcal{O}(h^2)$ when
   dividing the $\mathcal{O}(h^4)$ flux error by $m_i$; bounding the quotient requires a positive
-  lower bound $c h^2 \le |m_i(h)|$, taken explicitly in `specificVolume_rate_error_isBigO` and
+  lower bound $c h^2 \le |m_i(h)|$, taken explicitly in `specificVolume_rate_error_isBigO`,
   proved for constant positive density $\rho_0 > 0$ in
-  `specificVolume_rate_error_isBigO_constDensity`.
+  `specificVolume_rate_error_isBigO_constDensity`, and shown necessary against `m_i = O(h^2)`
+  alone by `not_isBigO_specificVolume_rate_error_of_isBigO_mass`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -100,11 +102,11 @@ def cellTrapAreaFlux (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin
 
 theorem cellExactAreaFlux_def (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (c : QuadCell) : cellExactAreaFlux v c =
-      ∑ r : Fin 4, edgeFlowRateExact v (c r) (c (r + 1)) (quadOutwardNormal c r) := rfl
+      ∑ r : Fin 4, edgeFlowRateExact v (c r) (c (r + 1)) (quadOutwardNormal c r) := by rfl
 
 theorem cellTrapAreaFlux_def (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (c : QuadCell) : cellTrapAreaFlux v c =
-      ∑ r : Fin 4, edgeFlowRateTrap v (c r) (c (r + 1)) (quadOutwardNormal c r) := rfl
+      ∑ r : Fin 4, edgeFlowRateTrap v (c r) (c (r + 1)) (quadOutwardNormal c r) := by rfl
 
 /-- Compatibility with `IsoparametricMCV.hasDerivAt_signedArea`: `cellTrapAreaFlux v c` equals
 the discrete GCL rate. -/
@@ -549,11 +551,11 @@ def warpDiffeo (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
 
 theorem warpDiffeo_def (x : EuclideanSpace ℝ (Fin 2)) :
     warpDiffeo x = WithLp.toLp 2 ![x 0 + (1 / 2 : ℝ) * Real.sin (x 1),
-      x 1 + (1 / 2 : ℝ) * Real.sin (x 0 + (1 / 2 : ℝ) * Real.sin (x 1))] := rfl
+      x 1 + (1 / 2 : ℝ) * Real.sin (x 0 + (1 / 2 : ℝ) * Real.sin (x 1))] := by rfl
 @[simp, grind =] theorem warpDiffeo_zero (x : EuclideanSpace ℝ (Fin 2)) :
-    warpDiffeo x 0 = x 0 + (1 / 2 : ℝ) * Real.sin (x 1) := rfl
+    warpDiffeo x 0 = x 0 + (1 / 2 : ℝ) * Real.sin (x 1) := by rfl
 @[simp, grind =] theorem warpDiffeo_one (x : EuclideanSpace ℝ (Fin 2)) :
-    warpDiffeo x 1 = x 1 + (1 / 2 : ℝ) * Real.sin (x 0 + (1 / 2 : ℝ) * Real.sin (x 1)) := rfl
+    warpDiffeo x 1 = x 1 + (1 / 2 : ℝ) * Real.sin (x 0 + (1 / 2 : ℝ) * Real.sin (x 1)) := by rfl
 
 /-- `warpDiffeo` is $C^\infty$ on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem contDiff_warpDiffeo : ContDiff ℝ ∞ warpDiffeo := by
@@ -748,6 +750,81 @@ theorem specificVolume_order_two_sharp {h : ℝ} (hh : 0 < h) :
   rw [← sub_div, hflux_diff, harea]
   have hh2 : h ^ 2 ≠ 0 := pow_ne_zero 2 hh.ne'
   field_simp [hh2]
+
+/-- Counterexample showing that `m_i = O(h^2)` (`main.tex` line 2558) without a lower bound
+`c * h^2 ≤ |m_i h|` (`0 < c`) is insufficient for `specificVolume_rate_error_isBigO`: taking
+`m_i h = h^3` on the unit square cell `meshCell id 0 0 0 h` with `v(x, y) = (0, x^2 * y)` gives
+`m_i = O(h^2)` yet `(cellExactAreaFlux - cellTrapAreaFlux) / m_i` is not `O(h^2)`. -/
+theorem not_isBigO_specificVolume_rate_error_of_isBigO_mass :
+    let v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+      fun x ↦ WithLp.toLp 2 ![0, x 0 ^ 2 * x 1]
+    let m_i : ℝ → ℝ := fun h ↦ h ^ 3
+    m_i =O[𝓝 (0 : ℝ)] (· ^ 2) ∧
+      ¬ (fun h ↦ cellExactAreaFlux v (meshCell id 0 0 0 h) / m_i h -
+          cellTrapAreaFlux v (meshCell id 0 0 0 h) / m_i h) =O[𝓝 (0 : ℝ)] (· ^ 2) := by
+  intro v m_i
+  refine ⟨?_, ?_⟩
+  · refine Asymptotics.IsBigO.of_bound 1 ?_
+    filter_upwards [Metric.ball_mem_nhds (0 : ℝ) zero_lt_one] with h hh
+    simp only [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] at hh
+    simp only [m_i, Real.norm_eq_abs, abs_pow, one_mul]
+    calc |h| ^ 3 = |h| * |h| ^ 2 := by ring
+      _ ≤ 1 * |h| ^ 2 := mul_le_mul_of_nonneg_right hh.le (sq_nonneg _)
+      _ = |h| ^ 2 := one_mul _
+  · intro hO
+    obtain ⟨C, hC⟩ := hO.bound
+    obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.mp hC
+    let h : ℝ := min (δ / 2) (1 / (6 * max C 1 + 1))
+    have hpos : 0 < h := lt_min (half_pos hδ) (by positivity)
+    have hmem : dist h 0 < δ := by
+      rw [dist_zero_right, Real.norm_of_nonneg hpos.le]
+      exact (min_le_left _ _).trans_lt (half_lt_self hδ)
+    have hbound := hball hmem
+    have harea : (meshCell id 0 0 0 h).signedArea stdPlaneOrientation = h ^ 2 := by
+      rw [meshCell_signedArea_eq_cross]
+      have hnode : ∀ a b : ℤ,
+          meshNode id 0 a b h = WithLp.toLp 2 ![(a : ℝ) * h, (b : ℝ) * h] := fun a b ↦ by
+        ext i; fin_cases i <;> simp [meshNode_def, EuclideanSpace.single]
+      simp only [meshEdgeVecX_def, meshEdgeVecY_def, hnode, PiLp.sub_apply, Int.cast_one,
+        Int.cast_zero, zero_add, one_mul, zero_mul, Matrix.cons_val_zero, Matrix.cons_val_one]
+      ring
+    have hsharp := specificVolume_order_two_sharp hpos
+    dsimp only at hsharp
+    have hh2 : h ^ 2 ≠ 0 := pow_ne_zero 2 hpos.ne'
+    have hflux_diff :
+        cellExactAreaFlux v (meshCell id 0 0 0 h) -
+          cellTrapAreaFlux v (meshCell id 0 0 0 h) = -(1 / 6 : ℝ) * h ^ 4 := by
+      rw [← sub_div, harea] at hsharp
+      calc cellExactAreaFlux v (meshCell id 0 0 0 h) -
+            cellTrapAreaFlux v (meshCell id 0 0 0 h)
+          = ((cellExactAreaFlux v (meshCell id 0 0 0 h) -
+              cellTrapAreaFlux v (meshCell id 0 0 0 h)) / h ^ 2) * h ^ 2 := by
+            field_simp [hh2]
+        _ = (-(1 / 6 : ℝ) * h ^ 2) * h ^ 2 := by rw [hsharp]
+        _ = -(1 / 6 : ℝ) * h ^ 4 := by ring
+    have heval : cellExactAreaFlux v (meshCell id 0 0 0 h) / m_i h -
+        cellTrapAreaFlux v (meshCell id 0 0 0 h) / m_i h = -(1 / 6 : ℝ) * h := by
+      rw [← sub_div, hflux_diff]
+      dsimp [m_i]
+      have hh3 : h ^ 3 ≠ 0 := pow_ne_zero 3 hpos.ne'
+      field_simp [hh3]
+    rw [heval, Real.norm_eq_abs, abs_mul, abs_neg, abs_of_pos (by norm_num),
+      abs_of_pos hpos, Real.norm_eq_abs, abs_pow, abs_of_pos hpos] at hbound
+    have hle : (1 / 6 : ℝ) ≤ C * h := by
+      nlinarith
+    have hC_pos : C ≤ max C 1 := le_max_left C 1
+    have hh_le : h ≤ 1 / (6 * max C 1 + 1) := min_le_right _ _
+    have hmul : C * h ≤ max C 1 * (1 / (6 * max C 1 + 1)) := by
+      have hm1 : C * h ≤ max C 1 * h := mul_le_mul_of_nonneg_right hC_pos hpos.le
+      have hm2 : max C 1 * h ≤ max C 1 * (1 / (6 * max C 1 + 1)) :=
+        mul_le_mul_of_nonneg_left hh_le (le_trans zero_le_one (le_max_right C 1))
+      exact hm1.trans hm2
+    have hlt : max C 1 * (1 / (6 * max C 1 + 1)) < 1 / 6 := by
+      have hm_nn : 0 ≤ max C 1 := le_trans zero_le_one (le_max_right C 1)
+      have hd_pos : 0 < 6 * max C 1 + 1 := by positivity
+      rw [mul_one_div, div_lt_div_iff₀ hd_pos (by norm_num : (0 : ℝ) < 6)]
+      linarith
+    linarith
 
 end SpecificVolumeAccuracy
 

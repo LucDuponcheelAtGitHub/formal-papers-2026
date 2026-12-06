@@ -44,16 +44,14 @@ from Section 2 of Sun, Li, Lin, and Lyu (`arXiv:2609.06965`):
 
 ## Source correspondence
 
-- `main_arxiv.tex` (`\label{sec:Maxwell_problem}`,
-  `\eqref{eq:P_definition}`–`\eqref{eq:effective_wave_vector_and_curl_symbol}`,
-  `\eqref{eq:pseudospectral_mass_blocks}`).
+- `main_arxiv.tex` (Section 2, Eqs. (2.2)–(2.12), Eq. (2.14)).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Finset BigOperators
 
@@ -62,10 +60,12 @@ namespace Papers.arxiv_2609_06965
 /-! ### 6D Projection Matrix, Torus Periodicity, and Uniform SPD Permittivity -/
 
 /-- A `6 × 3` projection matrix `P` has full column rank (`rank(P) = 3`). -/
+@[nolint defsWithUnderscore]
 def HasFullColumnRank (P : Matrix (Fin 6) (Fin 3) ℝ) : Prop :=
   P.rank = 3
 
-/-- The physical-to-6D coordinate embedding `x = P r` (`\eqref{eq:projection_relation}`). -/
+/-- The physical-to-6D coordinate embedding `x = P r` (Eq. (2.3)). -/
+@[nolint defsWithUnderscore]
 def projPoint (P : Matrix (Fin 6) (Fin 3) ℝ) (r : Fin 3 → ℝ) : Fin 6 → ℝ :=
   P *ᵥ r
 
@@ -76,48 +76,62 @@ theorem projPoint_apply (P : Matrix (Fin 6) (Fin 3) ℝ) (r : Fin 3 → ℝ) (l 
 
 /-- Rational independence of the six physical frequency generators `{(2π / T_l) p_l}_{l=1}^6`,
 where `p_l` is the `l`-th row of `P`. -/
+@[nolint defsWithUnderscore]
 def AreRationallyIndependentGenerators
     (P : Matrix (Fin 6) (Fin 3) ℝ) (T : Fin 6 → ℝ) : Prop :=
   ∀ m : Fin 6 → ℤ,
     (∑ l : Fin 6, ((m l : ℝ) * (2 * Real.pi / T l)) • P l) = 0 → m = 0
 
 /-- Periodicity of the lifted permittivity `ℰ : ℝ^6 → ℝ^{3×3}` on the 6D torus with period
-vector `T = (T_1, ..., T_6)` (`\eqref{eq:epsilon_lifting}`). -/
+vector `T = (T_1, ..., T_6)` (Eq. (2.4)). -/
+@[nolint defsWithUnderscore]
 def IsTorusPeriodic
     (T : Fin 6 → ℝ) (E : (Fin 6 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
   ∀ (x : Fin 6 → ℝ) (l : Fin 6), E (Function.update x l (x l + T l)) = E x
 
 /-- Uniform symmetric positive definiteness `ε_min I_3 ⪯ ℰ(x) ⪯ ε_max I_3` on `ℝ^6`
-(`\eqref{eq:uniform_permittivity_bounds}`). -/
+(Eq. (4.12)). -/
+@[nolint defsWithUnderscore]
 def IsUniformlySPD
     (E : (Fin 6 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ) (εMin εMax : ℝ) : Prop :=
   0 < εMin ∧ ∀ x : Fin 6 → ℝ, (E x).IsHermitian ∧
     ∀ v : Fin 3 → ℝ,
       εMin * (v ⬝ᵥ v) ≤ v ⬝ᵥ (E x *ᵥ v) ∧ v ⬝ᵥ (E x *ᵥ v) ≤ εMax * (v ⬝ᵥ v)
 
+theorem isUniformlySPD_iff
+    (E : (Fin 6 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ) (εMin εMax : ℝ) :
+    IsUniformlySPD E εMin εMax ↔
+      0 < εMin ∧ ∀ x : Fin 6 → ℝ, (E x).IsHermitian ∧
+        ∀ v : Fin 3 → ℝ,
+          εMin * (v ⬝ᵥ v) ≤ v ⬝ᵥ (E x *ᵥ v) ∧ v ⬝ᵥ (E x *ᵥ v) ≤ εMax * (v ⬝ᵥ v) := by
+  rfl
+
 /-! ### Projected Differential Operators and Bloch Gradient Identity -/
 
 /-- Partial derivative along the `l`-th 6D coordinate of a complex-valued scalar field. -/
+@[nolint defsWithUnderscore]
 noncomputable def partial6 (φ : (Fin 6 → ℝ) → ℂ) (x : Fin 6 → ℝ) (l : Fin 6) : ℂ :=
   fderiv ℝ φ x (Pi.single l 1)
 
 /-- Partial derivative along the `c`-th physical 3D coordinate of a complex-valued scalar field. -/
+@[nolint defsWithUnderscore]
 noncomputable def partial3 (ψ : (Fin 3 → ℝ) → ℂ) (r : Fin 3 → ℝ) (c : Fin 3) : ℂ :=
   fderiv ℝ ψ r (Pi.single c 1)
 
 /-- The projected gradient `∇_P φ = Pᵀ ∇_x φ` on `ℝ^6`
-(`\eqref{eq:projected_gradient_operator}`). -/
+(Eq. (2.5)). -/
+@[nolint defsWithUnderscore]
 noncomputable def projectedGrad
     (P : Matrix (Fin 6) (Fin 3) ℝ) (φ : (Fin 6 → ℝ) → ℂ) (x : Fin 6 → ℝ) : Fin 3 → ℂ :=
   fun c ↦ ∑ l : Fin 6, (P l c : ℂ) * partial6 φ x l
 
 theorem projectedGrad_apply
     (P : Matrix (Fin 6) (Fin 3) ℝ) (φ : (Fin 6 → ℝ) → ℂ) (x : Fin 6 → ℝ) (c : Fin 3) :
-    projectedGrad P φ x c = ∑ l : Fin 6, (P l c : ℂ) * partial6 φ x l :=
+    projectedGrad P φ x c = ∑ l : Fin 6, (P l c : ℂ) * partial6 φ x l := by
   rfl
 
 /-- Chain rule along the quasiperiodic cut `x = P r`: `∇_r (φ ∘ P)(r) = (∇_P φ)(P r)`
-(`\eqref{eq:projected_gradient_operator}`). -/
+(Eq. (2.5)). -/
 theorem projectedGrad_comp_proj
     (P : Matrix (Fin 6) (Fin 3) ℝ) (φ : (Fin 6 → ℝ) → ℂ) (r : Fin 3 → ℝ)
     (hφ : DifferentiableAt ℝ φ (projPoint P r)) (c : Fin 3) :
@@ -145,13 +159,15 @@ theorem projectedGrad_comp_proj
             LinearMap.coe_toContinuousLinearMap', Matrix.mulVecLin_apply]
 
 /-- Standard 3D curl `(∇_r × u)(r)` on complex vector fields `u : ℝ^3 → ℂ^3`. -/
+@[nolint defsWithUnderscore]
 noncomputable def curl3 (u : (Fin 3 → ℝ) → Fin 3 → ℂ) (r : Fin 3 → ℝ) : Fin 3 → ℂ
   | 0 => partial3 (fun r' ↦ u r' 2) r 1 - partial3 (fun r' ↦ u r' 1) r 2
   | 1 => partial3 (fun r' ↦ u r' 0) r 2 - partial3 (fun r' ↦ u r' 2) r 0
   | 2 => partial3 (fun r' ↦ u r' 1) r 0 - partial3 (fun r' ↦ u r' 0) r 1
 
 /-- Projected 3D curl `(∇_P × U)(x)` on lifted vector fields `U : ℝ^6 → ℂ^3`
-(`\eqref{eq:projected_curl_curl}`). -/
+(Eq. (2.6)). -/
+@[nolint defsWithUnderscore]
 noncomputable def projectedCurl
     (P : Matrix (Fin 6) (Fin 3) ℝ) (U : (Fin 6 → ℝ) → Fin 3 → ℂ) (x : Fin 6 → ℝ) : Fin 3 → ℂ
   | 0 => projectedGrad P (fun x' ↦ U x' 2) x 1 - projectedGrad P (fun x' ↦ U x' 1) x 2
@@ -169,7 +185,7 @@ theorem projectedCurl_comp_proj
     simp [curl3, projectedCurl, projectedGrad_comp_proj P _ r (hU _)]
 
 /-- Along `x = P r`, the double curl satisfies
-`∇_r × (∇_r × (U ∘ P))(r) = (∇_P × (∇_P × U))(P r)` (`\eqref{eq:projected_curl_curl}`). -/
+`∇_r × (∇_r × (U ∘ P))(r) = (∇_P × (∇_P × U))(P r)` (Eq. (2.6)). -/
 theorem projectedCurlCurl_comp_proj
     (P : Matrix (Fin 6) (Fin 3) ℝ) (U : (Fin 6 → ℝ) → Fin 3 → ℂ) (r : Fin 3 → ℝ)
     (hU : ∀ i : Fin 3, Differentiable ℝ (fun x ↦ U x i))
@@ -182,7 +198,7 @@ theorem projectedCurlCurl_comp_proj
   rw [heq]
   exact projectedCurl_comp_proj P (projectedCurl P U) r hCurl
 
-/-- Projected Bloch gradient identity (`\eqref{eq:projected_bloch_gradient}`):
+/-- Projected Bloch gradient identity (Eq. (2.9)):
 `∇_P (e^{i k·x} φ_p(x)) = e^{i k·x} (∇_P φ_p(x) + i (Pᵀ k) φ_p(x))`. -/
 theorem projectedGrad_bloch
     (P : Matrix (Fin 6) (Fin 3) ℝ) (k : Fin 6 → ℝ) (φp : (Fin 6 → ℝ) → ℂ)
@@ -259,16 +275,18 @@ theorem projectedGrad_bloch
 
 /-! ### Reciprocal Fourier Grid, Effective Wave Vectors, Curl Symbol, and 6D DFT -/
 
-/-- Reciprocal Fourier mode indices `{-N, ..., N-1}^6` (`\eqref{eq:reciprocal_index_set_JN}`). -/
+/-- Reciprocal Fourier mode indices `{-N, ..., N-1}^6` (Eq. (2.11)). -/
+@[nolint defsWithUnderscore]
 abbrev FourierModeIdx (N : ℕ) :=
   Fin 6 → Finset.Ico (-(N : ℤ)) (N : ℤ)
 
 /-- Tensor-product spatial grid indices `{0, ..., 2N-1}^6`. -/
+@[nolint defsWithUnderscore]
 abbrev GridPointIdx (N : ℕ) :=
   Fin 6 → Fin (2 * N)
 
 /-- Total number of retained Fourier modes is `N_F = (2N)^6`
-(`\eqref{eq:reciprocal_index_set_JN}`). -/
+(Eq. (2.11)). -/
 theorem card_fourierModeIdx (N : ℕ) : Fintype.card (FourierModeIdx N) = (2 * N) ^ 6 := by
   simp only [Fintype.card_pi, Fintype.card_coe, Int.card_Ico, sub_neg_eq_add]
   have h : ((N : ℤ) + (N : ℤ)).toNat = 2 * N := by omega
@@ -279,23 +297,27 @@ theorem card_gridPointIdx (N : ℕ) : Fintype.card (GridPointIdx N) = (2 * N) ^ 
   simp
 
 /-- The 6D reciprocal wave vector `ξ = (2π j_1 / T_1, ..., 2π j_6 / T_6)^T`
-(`\eqref{eq:reciprocal_index_set_JN}`). -/
+(Eq. (2.11)). -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierWaveVec (T : Fin 6 → ℝ) (N : ℕ) (j : FourierModeIdx N) : Fin 6 → ℝ :=
   fun l ↦ (2 * Real.pi / T l) * ((j l : ℤ) : ℝ)
 
 /-- Effective physical wave vector `q_ξ = Pᵀ (k + ξ)`
-(`\eqref{eq:effective_wave_vector_and_curl_symbol}`). -/
+(Eq. (2.12)). -/
+@[nolint defsWithUnderscore]
 noncomputable def effectiveWaveVec
     (P : Matrix (Fin 6) (Fin 3) ℝ) (T : Fin 6 → ℝ) (k : Fin 6 → ℝ)
     (N : ℕ) (j : FourierModeIdx N) : Fin 3 → ℝ :=
   Pᵀ *ᵥ (k + fourierWaveVec T N j)
 
 /-- The 6D tensor grid point `x_m = (m_1 T_1 / (2N), ..., m_6 T_6 / (2N))^T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gridPoint6D (T : Fin 6 → ℝ) (N : ℕ) (m : GridPointIdx N) : Fin 6 → ℝ :=
   fun l ↦ ((m l : ℕ) : ℝ) * T l / (2 * (N : ℝ))
 
 /-- Skew-symmetric `3 × 3` Fourier curl symbol `Q_ξ`
-(`\eqref{eq:effective_wave_vector_and_curl_symbol}`). -/
+(Eq. (2.12)). -/
+@[nolint defsWithUnderscore]
 def curlSymbol (q : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℂ :=
   !![0, -(q 2 : ℂ), (q 1 : ℂ);
      (q 2 : ℂ), 0, -(q 0 : ℂ);
@@ -306,7 +328,7 @@ theorem curlSymbol_def (q : Fin 3 → ℝ) :
     curlSymbol q =
       !![0, -(q 2 : ℂ), (q 1 : ℂ);
          (q 2 : ℂ), 0, -(q 0 : ℂ);
-         -(q 1 : ℂ), (q 0 : ℂ), 0] :=
+         -(q 1 : ℂ), (q 0 : ℂ), 0] := by
   rfl
 
 /-- `Q_ξ^* = -Q_ξ` since `q_ξ ∈ ℝ^3` and `Q_ξ` is real skew-symmetric. -/
@@ -334,6 +356,7 @@ theorem curlSymbol_conjTranspose_mul_self (q : Fin 3 → ℝ) :
 /-! ### Normalized 6D Discrete Fourier Transform and Unitarity -/
 
 /-- One-dimensional normalized discrete Fourier transform `ℱ_{1D} ∈ ℂ^{Ico (-N) N × Fin (2N)}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dft1D (N : ℕ) (j : Finset.Ico (-(N : ℤ)) (N : ℤ)) (m : Fin (2 * N)) : ℂ :=
   (1 / Real.sqrt (2 * (N : ℝ))) *
     Complex.exp (-Complex.I * 2 * Real.pi * ((j : ℤ) : ℂ) * ((m : ℕ) : ℂ) / (2 * (N : ℂ)))
@@ -570,7 +593,8 @@ private theorem dft1D_orthog_rows (N : ℕ) (hN : 0 < N)
     simp
 
 /-- Normalized 6D tensor-product discrete Fourier transform matrix
-`ℱ_N ∈ ℂ^{𝒥_v × GridPointIdx N}` (`\eqref{eq:pseudospectral_mass_blocks}`). -/
+`ℱ_N ∈ ℂ^{𝒥_v × GridPointIdx N}` (Eq. (2.14)). -/
+@[nolint defsWithUnderscore]
 noncomputable def dft6D (N : ℕ) : Matrix (FourierModeIdx N) (GridPointIdx N) ℂ :=
   Matrix.of fun j m ↦ ∏ l : Fin 6, dft1D N (j l) (m l)
 
@@ -619,5 +643,137 @@ theorem dft6D_mul_conjTranspose_self (N : ℕ) (hN : 0 < N) :
   · rw [ite_eq_right_iff.mpr fun h ↦ absurd h hj]
     obtain ⟨l, hl⟩ := Function.ne_iff.mp hj
     exact Finset.prod_eq_zero (Finset.mem_univ l) (ite_eq_right_iff.mpr fun h ↦ absurd h hl)
+
+/-! ### Non-Vacuity and Non-Collapse Witnesses -/
+
+/-- Non-vacuity and non-collapse witness for the Section 2 projection, periodicity, rational
+independence, uniform SPD permittivity, and grid/Fourier wave-vector definitions. -/
+theorem witness_projectionGrid_nondegenerate :
+    let P : Matrix (Fin 6) (Fin 3) ℝ :=
+      !![1, 0, 0; 0, 1, 0; 0, 0, 1;
+         Real.sqrt 2, 0, 0; 0, Real.sqrt 2, 0; 0, 0, Real.sqrt 2]
+    let T : Fin 6 → ℝ := fun _ ↦ 2 * Real.pi
+    let E : (Fin 6 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ :=
+      fun x ↦ Matrix.diagonal ![1 + (Real.cos (x 0)) ^ 2, 2, 3]
+    HasFullColumnRank P ∧
+      AreRationallyIndependentGenerators P T ∧
+      IsTorusPeriodic T E ∧
+      IsUniformlySPD E 1 3 ∧
+      fourierWaveVec T 1 (fun l ↦ if l = 0 then ⟨-1, by simp⟩ else ⟨0, by simp⟩) 0 = -1 ∧
+      gridPoint6D T 1 (fun _ ↦ ⟨1, by omega⟩) 0 = Real.pi := by
+  dsimp only
+  have hrank : HasFullColumnRank
+      (!![1, 0, 0; 0, 1, 0; 0, 0, 1;
+         Real.sqrt 2, 0, 0; 0, Real.sqrt 2, 0; 0, 0, Real.sqrt 2] :
+        Matrix (Fin 6) (Fin 3) ℝ) := by
+    rw [HasFullColumnRank, Matrix.rank]
+    have hinj : Function.Injective
+        (!![1, 0, 0; 0, 1, 0; 0, 0, 1;
+            Real.sqrt 2, 0, 0; 0, Real.sqrt 2, 0; 0, 0, Real.sqrt 2] :
+          Matrix (Fin 6) (Fin 3) ℝ).mulVecLin := by
+      rw [injective_iff_map_eq_zero]
+      intro v hv
+      ext c
+      fin_cases c
+      · simpa [Matrix.mulVec_apply, Matrix.vecHead] using congrFun hv 0
+      · simpa [Matrix.mulVec_apply, Matrix.vecHead, Matrix.vecTail] using congrFun hv 1
+      · simpa [Matrix.mulVec_apply, Matrix.vecHead, Matrix.vecTail] using congrFun hv 2
+    rw [LinearMap.finrank_range_of_inj hinj, Module.finrank_fin_fun]
+  have hrat : AreRationallyIndependentGenerators
+      (!![1, 0, 0; 0, 1, 0; 0, 0, 1;
+         Real.sqrt 2, 0, 0; 0, Real.sqrt 2, 0; 0, 0, Real.sqrt 2] :
+        Matrix (Fin 6) (Fin 3) ℝ) (fun _ ↦ 2 * Real.pi) := by
+    intro m hm
+    have hpi : 2 * Real.pi ≠ 0 := mul_ne_zero two_ne_zero Real.pi_ne_zero
+    have hcoeff : ∀ l : Fin 6,
+        (m l : ℝ) * (2 * Real.pi / (2 * Real.pi)) = (m l : ℝ) := by
+      intro l
+      rw [div_self hpi, mul_one]
+    have h0 : (m 0 : ℝ) + (m 3 : ℝ) * Real.sqrt 2 = 0 := by
+      have hc := congrFun hm 0
+      simpa [Fin.sum_univ_six, hcoeff] using hc
+    have h1 : (m 1 : ℝ) + (m 4 : ℝ) * Real.sqrt 2 = 0 := by
+      have hc := congrFun hm 1
+      simpa [Fin.sum_univ_six, hcoeff] using hc
+    have h2 : (m 2 : ℝ) + (m 5 : ℝ) * Real.sqrt 2 = 0 := by
+      have hc := congrFun hm 2
+      simpa [Fin.sum_univ_six, hcoeff] using hc
+    have hnat : ∀ m : ℕ, ∀ n : ℕ, m ^ 2 = 2 * n ^ 2 → m = 0 ∧ n = 0 := by
+      intro m
+      induction m using Nat.strong_induction_on with
+      | ind m ih =>
+        intro n hmn
+        rcases eq_or_ne m 0 with rfl | hm0
+        · simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+            zero_eq_mul, pow_eq_zero_iff] at hmn
+          exact ⟨rfl, hmn.resolve_left (by decide)⟩
+        · have hn0 : n ≠ 0 := by
+            rintro rfl
+            simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
+              pow_eq_zero_iff] at hmn
+            exact hm0 hmn
+          have hm_even : m % 2 = 0 := by
+            by_contra hodd
+            have : m % 2 = 1 := by omega
+            have h1 : m ^ 2 % 2 = 1 := by rw [sq, Nat.mul_mod, this]
+            have h2 : (2 * n ^ 2) % 2 = 0 := by omega
+            omega
+          have hn_lt : n < m := by nlinarith [Nat.pos_of_ne_zero hn0]
+          have hmn' : n ^ 2 = 2 * (m / 2) ^ 2 := by
+            have hm_eq : m = 2 * (m / 2) := by omega
+            rw [hm_eq] at hmn
+            linarith
+          obtain ⟨hn_eq, _⟩ := ih n hn_lt (m / 2) hmn'
+          exact absurd hn_eq hn0
+    have hpair : ∀ a b : ℤ, (a : ℝ) + (b : ℝ) * Real.sqrt 2 = 0 → a = 0 ∧ b = 0 := by
+      intro a b hab
+      have hsq_r : (a : ℝ) ^ 2 = 2 * (b : ℝ) ^ 2 := by
+        have h1 : (a : ℝ) = -(b : ℝ) * Real.sqrt 2 := by linarith
+        calc (a : ℝ) ^ 2 = (-(b : ℝ) * Real.sqrt 2) ^ 2 := by rw [h1]
+          _ = (b : ℝ) ^ 2 * (Real.sqrt 2) ^ 2 := by ring
+          _ = 2 * (b : ℝ) ^ 2 := by rw [Real.sq_sqrt (by norm_num)]; ring
+      have hsq_z : a ^ 2 = 2 * b ^ 2 := by exact_mod_cast hsq_r
+      have hsq_n : a.natAbs ^ 2 = 2 * b.natAbs ^ 2 := by
+        zify
+        simpa [sq_abs] using hsq_z
+      obtain ⟨ha0, hb0⟩ := hnat a.natAbs b.natAbs hsq_n
+      exact ⟨Int.natAbs_eq_zero.mp ha0, Int.natAbs_eq_zero.mp hb0⟩
+    obtain ⟨hm0, hm3⟩ := hpair (m 0) (m 3) h0
+    obtain ⟨hm1, hm4⟩ := hpair (m 1) (m 4) h1
+    obtain ⟨hm2, hm5⟩ := hpair (m 2) (m 5) h2
+    ext l
+    fin_cases l <;> assumption
+  have hper : IsTorusPeriodic (fun _ ↦ 2 * Real.pi)
+      (fun x ↦ Matrix.diagonal ![1 + (Real.cos (x 0)) ^ 2, 2, 3]) := by
+    intro x l
+    fin_cases l
+    · simp [Real.cos_add_two_pi]
+    · simp
+    · simp
+    · simp
+    · simp
+    · simp
+  have hspd : IsUniformlySPD
+      (fun x ↦ Matrix.diagonal ![1 + (Real.cos (x 0)) ^ 2, 2, 3]) 1 3 := by
+    refine ⟨by norm_num, fun x ↦ ⟨?_, fun v ↦ ?_⟩⟩
+    · simp [Matrix.IsHermitian]
+    · have hc0 : 0 ≤ (Real.cos (x 0)) ^ 2 := sq_nonneg _
+      have hc1 : (Real.cos (x 0)) ^ 2 ≤ 1 := Real.cos_sq_le_one (x 0)
+      have hquad : v ⬝ᵥ (Matrix.diagonal ![1 + (Real.cos (x 0)) ^ 2, 2, 3] *ᵥ v) =
+          (1 + (Real.cos (x 0)) ^ 2) * v 0 * v 0 + 2 * v 1 * v 1 + 3 * v 2 * v 2 := by
+        simp [dotProduct, Matrix.mulVec_diagonal, Fin.sum_univ_three]
+        ring
+      have hdot : v ⬝ᵥ v = v 0 * v 0 + v 1 * v 1 + v 2 * v 2 := by
+        simp [dotProduct, Fin.sum_univ_three]
+      rw [hquad, hdot]
+      constructor
+      · nlinarith [mul_self_nonneg (v 0), mul_self_nonneg (v 1), mul_self_nonneg (v 2)]
+      · nlinarith [mul_self_nonneg (v 0), mul_self_nonneg (v 1), mul_self_nonneg (v 2)]
+  have hfw : fourierWaveVec (fun _ ↦ 2 * Real.pi) 1
+      (fun l ↦ if l = 0 then ⟨-1, by simp⟩ else ⟨0, by simp⟩) 0 = -1 := by
+    simp [fourierWaveVec]
+  have hgp : gridPoint6D (fun _ ↦ 2 * Real.pi) 1 (fun _ ↦ ⟨1, by omega⟩) 0 = Real.pi := by
+    simp [gridPoint6D]
+  exact ⟨hrank, hrat, hper, hspd, hfw, hgp⟩
 
 end Papers.arxiv_2609_06965

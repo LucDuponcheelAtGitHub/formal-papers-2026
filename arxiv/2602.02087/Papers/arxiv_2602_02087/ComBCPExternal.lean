@@ -19,7 +19,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # `Lazy-ComBCP` No-External-Regret Bounds and $m$-Set Spectral Initialization
 
-This module formalizes Theorem 3.4 (`thm:combcp_no_regret_`) — surrogate, general,
+This module formalizes Theorem 3.9 (`thm:combcp_no_regret_`) — surrogate, general,
 eigenvalue-parameterized, and spanner-initialized external-regret guarantees for `Lazy-ComBCP` —
 together with the uniform spectral lower bound and polytope initialization properties for $m$-sets
 `mSetActions d m` of Kontogiannis, Pollatos, Mertikopoulos, and Panageas, *Efficient Swap Regret
@@ -47,8 +47,9 @@ Minimization in Combinatorial Bandits* (`arXiv:2602.02087v1`), under standard Le
 ## Formalization Notes
 
 - As established in `SpectralVariance.lean`
-  (`exists_uniformCombActionSet_spanner_minEigenvalue_lt`), the spanner minimum-eigenvalue bound
-  $1 / (4 d^3)$ requires the John-type condition
+  (`exists_uniformCombActionSet_spanner_minEigenvalue_lt`) and `ComBCPCounterexample.lean`
+  (`exists_uniformCombActionSet_john_inv_dim_not_mem_polytope`), the spanner minimum-eigenvalue
+  bound $1 / (4 d^3)$ requires the John-type condition
   $\exists \mu', 1/d \le \lambda_{\min}(\Sigma(\mu'))$, and Algorithm 2's initialization
   $q_0 = [1/d, \dots, 1/d]$ requires $q_0 \in \mathcal{P}$; both are explicit hypotheses of
   `thm_combcp_no_regret` and are discharged unconditionally for $m$-sets by
@@ -451,7 +452,7 @@ theorem thm_combcp_no_regret_of_eig {d m T K H : ℕ} {A : Finset (Fin d → ℝ
       _ = 3 * (H : ℝ) ^ k.1 * (H : ℝ) ^ ((2 : ℝ) / 3) * (d : ℝ) ^ 3 * (m : ℝ) ^ ((3 : ℝ) / 2) *
             Real.log (d : ℝ) := by ring
 
-/-- **Theorem 3.4 (`thm:combcp_no_regret_`)**: for a $2$-approximate barycentric spanner `b`
+/-- **Theorem 3.9 (`thm:combcp_no_regret_`)**: for a $2$-approximate barycentric spanner `b`
 satisfying John's condition `∃ μ', 1 / d ≤ λ_min(Σ(μ'))` and `q₀ = [1/d, ..., 1/d] ∈ P`,
 `Lazy-ComBCP` achieves external regret at most $3 H^{k-1} H^{2/3} d^3 m^{3/2} \log d$. -/
 theorem thm_combcp_no_regret {d m T K H : ℕ} {A : Finset (Fin d → ℝ)}

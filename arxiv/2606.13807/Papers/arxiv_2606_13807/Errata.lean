@@ -38,7 +38,7 @@ Lean axioms:
    `erratum5_repaired_alg1_adjusted_phase_fit_general`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -315,6 +315,7 @@ theorem erratum3_repaired_benchmark_slow_system {lam : ℝ} (hlam : 0 ≤ lam) :
 /-! ### Erratum 4: Inverse `eps` Scaling in the van der Pol WKB Phase Ansatz -/
 
 /-- Erroneous inverse-`eps` phase relation `t + (1 / eps) * psi t` from the source appendix. -/
+@[expose]
 def phiWrong (psi : ℝ → ℝ) (eps t : ℝ) : ℝ := t + (1 / eps) * psi t
 
 /-- Definitional equation for `phiWrong`. -/
@@ -573,5 +574,7 @@ theorem erratum5b_alg1_findPhi_sign_counterexample :
     rw [hy1', hy2']
     exact Real.arctan2_mul_sin_cos hsqrt2 hneg1mem
   exact ⟨hneg, by rw [hneg]; norm_num, hpos⟩
+
+attribute [nolint defsWithUnderscore] phiWrong
 
 end Papers.arxiv_2606_13807

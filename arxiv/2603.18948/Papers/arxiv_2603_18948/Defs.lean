@@ -74,6 +74,7 @@ lemma disjSups_univ_of_isUpperSet [Fintype α] (h𝒜 : IsUpperSet (𝒜 : Set (
     fun hX ↦ ⟨∅, X, hX, disjoint_empty_left X, by simp⟩⟩
 
 /-- $m$-fold iterated disjoint occurrence $\mathcal{A}^{\Box m}$. -/
+@[nolint defsWithUnderscore]
 def iterDisjointOcc [Fintype α] (𝒜 : Finset (Finset α)) : ℕ → Finset (Finset α)
   | 0 => univ
   | 1 => 𝒜
@@ -143,6 +144,7 @@ end DisjSups
 section Sections
 variable {α : Type*}
 /-- Lift a subset of `{y : α // y ≠ x}` to `Finset α`. -/
+@[nolint defsWithUnderscore]
 def liftSubtype (x : α) (A : Finset {y : α // y ≠ x}) : Finset α :=
   A.map (Function.Embedding.subtype _)
 @[simp] lemma mem_liftSubtype {x : α} {A : Finset {y : α // y ≠ x}} {y : α} :
@@ -182,9 +184,11 @@ lemma compl_insert_liftSubtype [Fintype α] (x : α) (A : Finset {y : α // y �
     (insert x (liftSubtype x A))ᶜ = liftSubtype x Aᶜ := by
   ext y; by_cases hy : y = x <;> simp [liftSubtype, hy]
 /-- Upper coordinate section $\mathcal{F}(x)$ on $V \setminus \{x\}$. -/
+@[nolint defsWithUnderscore]
 def sectionIn (x : α) (ℱ : Finset (Finset α)) : Finset (Finset {y : α // y ≠ x}) :=
   (ℱ.filter fun F ↦ x ∈ F).image fun F ↦ F.subtype (· ≠ x)
 /-- Lower coordinate section $\mathcal{F}(\overline{x})$ on $V \setminus \{x\}$. -/
+@[nolint defsWithUnderscore]
 def sectionOut (x : α) (ℱ : Finset (Finset α)) : Finset (Finset {y : α // y ≠ x}) :=
   (ℱ.filter fun F ↦ x ∉ F).image fun F ↦ F.subtype (· ≠ x)
 @[simp] lemma mem_sectionIn {x : α} {ℱ : Finset (Finset α)} {A : Finset {y : α // y ≠ x}} :
@@ -247,19 +251,28 @@ end Sections
 
 section Saturated
 variable {α : Type*} [DecidableEq α] {s : ℕ} {ℱ : Finset (Finset α)}
-/-- A finite set family $\mathcal{F} \subseteq 2^V \setminus \{\emptyset\}$ is *$s$-saturated*
-if it has no matching of size $s$ and adding any nonempty $A \notin \mathcal{F}$ creates one. -/
+/-- A finite set family $\mathcal{F} \subseteq 2^V$ is *$s$-saturated*
+(`Improved_bound_on_s-saturated_families.tex:138-140`) if it contains no $s$ pairwise disjoint
+sets and no set can be added to $\mathcal{F}$ while preserving this property. -/
+@[nolint defsWithUnderscore]
 def IsMatchingSaturated (s : ℕ) (ℱ : Finset (Finset α)) : Prop :=
-  ∅ ∉ ℱ ∧ setMatchingNum ℱ < s ∧ ∀ A : Finset α, A ≠ ∅ → A ∉ ℱ → s ≤ setMatchingNum (insert A ℱ)
+  (¬ ∃ f : Fin s → Finset α, (∀ i, f i ∈ ℱ) ∧ Pairwise (Function.onFun Disjoint f)) ∧
+    ∀ A : Finset α, A ∉ ℱ →
+      ∃ f : Fin s → Finset α, (∀ i, f i ∈ insert A ℱ) ∧ Pairwise (Function.onFun Disjoint f)
 lemma isMatchingSaturated_def (s : ℕ) (ℱ : Finset (Finset α)) :
-    IsMatchingSaturated s ℱ = (∅ ∉ ℱ ∧ setMatchingNum ℱ < s ∧
-      ∀ A : Finset α, A ≠ ∅ → A ∉ ℱ → s ≤ setMatchingNum (insert A ℱ)) := by rfl
-@[simp] lemma isMatchingSaturated_iff :
-    IsMatchingSaturated s ℱ ↔ ∅ ∉ ℱ ∧ setMatchingNum ℱ < s ∧
-      ∀ A : Finset α, A ≠ ∅ → A ∉ ℱ → s ≤ setMatchingNum (insert A ℱ) := by rfl
-lemma IsMatchingSaturated.empty_notMem (hℱ : IsMatchingSaturated s ℱ) : ∅ ∉ ℱ := hℱ.1
-lemma IsMatchingSaturated.setMatchingNum_lt (hℱ : IsMatchingSaturated s ℱ) :
-    setMatchingNum ℱ < s := hℱ.2.1
+    IsMatchingSaturated s ℱ =
+      ((¬ ∃ f : Fin s → Finset α, (∀ i, f i ∈ ℱ) ∧ Pairwise (Function.onFun Disjoint f)) ∧
+        ∀ A : Finset α, A ∉ ℱ →
+          ∃ f : Fin s → Finset α,
+            (∀ i, f i ∈ insert A ℱ) ∧ Pairwise (Function.onFun Disjoint f)) := by rfl
+lemma isMatchingSaturated_iff_no_disjointTuple :
+    IsMatchingSaturated s ℱ ↔
+      (¬ ∃ f : Fin s → Finset α, (∀ i, f i ∈ ℱ) ∧ Pairwise (Function.onFun Disjoint f)) ∧
+      ∀ A : Finset α, A ∉ ℱ →
+        ∃ f : Fin s → Finset α, (∀ i, f i ∈ insert A ℱ) ∧ Pairwise (Function.onFun Disjoint f) :=
+  Iff.rfl
+lemma IsMatchingSaturated.empty_notMem (hℱ : IsMatchingSaturated s ℱ) : ∅ ∉ ℱ :=
+  fun h0 ↦ hℱ.1 ⟨fun _ ↦ ∅, fun _ ↦ h0, fun _ _ _ ↦ disjoint_empty_left ∅⟩
 lemma IsMatchingSaturated.ne_empty_of_mem (hℱ : IsMatchingSaturated s ℱ) {F : Finset α}
     (hF : F ∈ ℱ) : F ≠ ∅ := fun hemp ↦ hℱ.empty_notMem (hemp ▸ hF)
 
@@ -293,12 +306,23 @@ private lemma le_setMatchingNum_of_disjointTuple {α : Type*} {s : ℕ}
         rw [Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_fin]
     _ ≤ setMatchingNum 𝒢 := le_setMatchingNum_of_isSetMatching hM
 
-lemma isMatchingSaturated_iff_no_disjointTuple :
-    IsMatchingSaturated s ℱ ↔
-      (¬ ∃ f : Fin s → Finset α, (∀ i, f i ∈ ℱ) ∧ Pairwise (Function.onFun Disjoint f)) ∧
-      ∀ A : Finset α, A ∉ ℱ →
-        ∃ f : Fin s → Finset α, (∀ i, f i ∈ insert A ℱ) ∧ Pairwise (Function.onFun Disjoint f) := by
+lemma IsMatchingSaturated.setMatchingNum_lt (hℱ : IsMatchingSaturated s ℱ) :
+    setMatchingNum ℱ < s := by
+  by_contra hle
+  push Not at hle
+  obtain ⟨M, hM, hMcard⟩ := exists_isSetMatching_card_eq_setMatchingNum ℱ
+  exact hℱ.1 (exists_disjointTuple_of_isSetMatching hM (hMcard ▸ hle))
+
+lemma isMatchingSaturated_iff :
+    IsMatchingSaturated s ℱ ↔ ∅ ∉ ℱ ∧ setMatchingNum ℱ < s ∧
+      ∀ A : Finset α, A ≠ ∅ → A ∉ ℱ → s ≤ setMatchingNum (insert A ℱ) := by
   constructor
+  · intro hℱ
+    refine ⟨hℱ.empty_notMem, hℱ.setMatchingNum_lt, fun A hAne hA ↦ ?_⟩
+    obtain ⟨f, hf, hdisj⟩ := hℱ.2 A hA
+    have h0ins : ∅ ∉ insert A ℱ := by
+      simp [hℱ.empty_notMem, hAne.symm]
+    exact le_setMatchingNum_of_disjointTuple h0ins hf hdisj
   · rintro ⟨h0, hlt, hadd⟩
     refine ⟨?_, fun A hA ↦ ?_⟩
     · rintro ⟨f, hf, hdisj⟩
@@ -310,17 +334,5 @@ lemma isMatchingSaturated_iff_no_disjointTuple :
       · obtain ⟨M, hM, hMcard⟩ := exists_isSetMatching_card_eq_setMatchingNum (insert A ℱ)
         have hsM : s ≤ #M := hMcard ▸ hadd A hAne hA
         exact exists_disjointTuple_of_isSetMatching hM hsM
-  · rintro ⟨hno, hyes⟩
-    have h0 : ∅ ∉ ℱ := fun h0mem ↦
-      hno ⟨fun _ ↦ ∅, fun _ ↦ h0mem, fun _ _ _ ↦ disjoint_empty_left ∅⟩
-    refine ⟨h0, ?_, fun A hAne hA ↦ ?_⟩
-    · by_contra hle
-      push Not at hle
-      obtain ⟨M, hM, hMcard⟩ := exists_isSetMatching_card_eq_setMatchingNum ℱ
-      exact hno (exists_disjointTuple_of_isSetMatching hM (hMcard ▸ hle))
-    · obtain ⟨f, hf, hdisj⟩ := hyes A hA
-      have h0ins : ∅ ∉ insert A ℱ := by
-        simp [h0, hAne.symm]
-      exact le_setMatchingNum_of_disjointTuple h0ins hf hdisj
 end Saturated
 end Papers.arxiv_2603_18948

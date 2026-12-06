@@ -20,7 +20,7 @@ import Mathlib.Data.Set.Card
 /-!
 # Local Link Matchings, Defect Coordinates, and Defect Congruences
 
-Formalizes the block-level local link and defect geometry from
+Formalizes the block-level local link and defect geometry from Section 5
 (lines 1428–1511 and 1660–1770) of *Pair-Defensive Silver Colourings of Hypercubes*
 (`arXiv:2609.38993v1`) under standard Lean axioms.
 
@@ -46,14 +46,14 @@ Formalizes the block-level local link and defect geometry from
 
 ## Source correspondence
 
-- : `flipPairOdd`, `linkGraph`, `IsNearPerfectMatching`,
+- Section 5 setup and Eq. (2): `flipPairOdd`, `linkGraph`, `IsNearPerfectMatching`,
   `isNearPerfectMatching_iff_existsUnique_isPerfectMatching`,
   `isNearPerfectMatching_of_adj_unique_of_two_mul_card_edgeSet`.
-- , : `linkGraphEdgeSetEquivNeighborSet`,
+- Lemma 5.1, Eq. (3): `linkGraphEdgeSetEquivNeighborSet`,
   `card_linkGraph_edgeSet`, `isNearPerfectMatching_linkGraph`, `defectCoord`,
   `isPerfectMatching_induce_ne_defectCoord`, `ncard_adj_flipCoord_eq_one_add_degree_linkGraph`,
   `adj_flipCoord_eq_singleton_iff_eq_defectCoord`.
-- : `blockFiber`, `fiberDefectCount`, `totalDefectCount`,
+- Lemma 5.3: `blockFiber`, `fiberDefectCount`, `totalDefectCount`,
   `totalDefectCount_eq_ncard`, `even_ncard_linkGraph_adj`, `totalDefectCount_modEq_two`,
   `totalDefectCount_modEq_four_of_even`, `fiberDefectCount_modEq_two_of_even`,
   `even_fiberDefectCount_of_odd`.

@@ -71,8 +71,7 @@ abbrev singleton {Z : Type uZ} {C : Type uC} (z : Z) (A : C) : Arch Z C := ⟨[(
 /-- Tensor concatenation `Γ ⊗ Δ` of typed resource contexts (`def:typed-context`). -/
 abbrev append {Z : Type uZ} {C : Type uC} (Γ Δ : Arch Z C) : Arch Z C := ⟨Γ.ctx ++ Δ.ctx⟩
 
-@[simp]
-theorem empty_ctx {Z : Type uZ} {C : Type uC} : (empty : Arch Z C).ctx = [] := rfl
+@[simp] theorem empty_ctx {Z : Type uZ} {C : Type uC} : (empty : Arch Z C).ctx = [] := rfl
 
 @[simp]
 theorem singleton_ctx {Z : Type uZ} {C : Type uC} (z : Z) (A : C) :
@@ -99,8 +98,7 @@ noncomputable def ctxCarrier : List (Z × C) → C
 @[simp]
 theorem ctxCarrier_nil : ctxCarrier ([] : List (Z × C)) = ⊤_ C := rfl
 
-@[simp]
-theorem ctxCarrier_singleton (z : Z) (A : C) : ctxCarrier [(z, A)] = A := rfl
+@[simp] theorem ctxCarrier_singleton (z : Z) (A : C) : ctxCarrier [(z, A)] = A := rfl
 
 @[simp]
 theorem ctxCarrier_cons_cons (z : Z) (A : C) (b : Z × C) (rest : List (Z × C)) :
@@ -498,8 +496,7 @@ noncomputable instance instCategoryArch : Category.{max uC vC} (Arch Z C) where
         exact (reassoc_of% hmid) b₂.hom
     exact (reassoc_of% hassoc) b₃.hom
 
-@[simp]
-theorem arch_id_eq (Γ : Arch Z C) : (𝟙 Γ : Γ ⟶ Γ) = ArchHom.mk (ParamBlock.id Γ) := rfl
+@[simp] theorem arch_id_eq (Γ : Arch Z C) : (𝟙 Γ : Γ ⟶ Γ) = ArchHom.mk (ParamBlock.id Γ) := rfl
 
 @[simp]
 theorem arch_comp_mk {Γ Δ Θ : Arch Z C} (b₁ : ParamBlock Γ Δ) (b₂ : ParamBlock Δ Θ) :
@@ -509,7 +506,7 @@ theorem arch_comp_mk {Γ Δ Θ : Arch Z C} (b₁ : ParamBlock Γ Δ) (b₂ : Par
 
 /-- Lift a bare carrier morphism `f : ⟦Γ⟧ ⟶ ⟦Δ⟧` in `C` to the trivially parametrised block
 `⟦1, f ∘ π₂⟧ : Γ ⟶ Δ` in `Arch Z C`. -/
-noncomputable def ofCarrierHom {Γ Δ : Arch Z C} (f : carrier Γ ⟶ carrier Δ) : Γ ⟶ Δ :=
+@[expose] noncomputable def ofCarrierHom {Γ Δ : Arch Z C} (f : carrier Γ ⟶ carrier Δ) : Γ ⟶ Δ :=
   ArchHom.mk ⟨⊤_ C, Limits.prod.snd ≫ f⟩
 
 @[simp]
@@ -540,12 +537,10 @@ noncomputable def ofCarrierIso {Γ Δ : Arch Z C} (e : carrier Γ ≅ carrier Δ
   hom_inv_id := by rw [← ofCarrierHom_comp, e.hom_inv_id, ofCarrierHom_id]
   inv_hom_id := by rw [← ofCarrierHom_comp, e.inv_hom_id, ofCarrierHom_id]
 
-@[simp]
-theorem ofCarrierIso_hom {Γ Δ : Arch Z C} (e : carrier Γ ≅ carrier Δ) :
+@[simp] theorem ofCarrierIso_hom {Γ Δ : Arch Z C} (e : carrier Γ ≅ carrier Δ) :
     (ofCarrierIso e).hom = ofCarrierHom e.hom := rfl
 
-@[simp]
-theorem ofCarrierIso_inv {Γ Δ : Arch Z C} (e : carrier Γ ≅ carrier Δ) :
+@[simp] theorem ofCarrierIso_inv {Γ Δ : Arch Z C} (e : carrier Γ ≅ carrier Δ) :
     (ofCarrierIso e).inv = ofCarrierHom e.inv := rfl
 
 /-! ### Symmetric monoidal structure on `Arch Z C` (`def:tensor-arch`, `lem:tensor-well-defined`,
@@ -616,8 +611,7 @@ noncomputable def archTensorHom {Γ Γ' Δ Δ' : Arch Z C}
   Quotient.liftOn₂ f g (fun b₁ b₂ ↦ ArchHom.mk (b₁.tensor b₂))
     (fun _ _ _ _ h₁ h₂ ↦ ArchHom.sound (ParamBlock.tensor_respects h₁ h₂))
 
-@[simp]
-theorem archTensorHom_mk {Γ Γ' Δ Δ' : Arch Z C}
+@[simp] theorem archTensorHom_mk {Γ Γ' Δ Δ' : Arch Z C}
     (b₁ : ParamBlock Γ Γ') (b₂ : ParamBlock Δ Δ') :
     archTensorHom (ArchHom.mk b₁) (ArchHom.mk b₂) = ArchHom.mk (b₁.tensor b₂) := rfl
 
@@ -641,22 +635,22 @@ theorem archTensorHom_ofCarrierHom {Γ Γ' Δ Δ' : Arch Z C}
   exact (reassoc_of% hstep.symm) (carrierTensorIso Γ' Δ').inv
 
 /-- Canonical carrier associativity isomorphism `⟦(Γ ⊗ Δ) ⊗ Θ⟧ ≅ ⟦Γ ⊗ (Δ ⊗ Θ)⟧`. -/
-noncomputable def carrierAssocIso (Γ Δ Θ : Arch Z C) :
+@[expose] noncomputable def carrierAssocIso (Γ Δ Θ : Arch Z C) :
     carrier ((Γ.append Δ).append Θ) ≅ carrier (Γ.append (Δ.append Θ)) :=
   eqToIso (congrArg ctxCarrier (List.append_assoc Γ.ctx Δ.ctx Θ.ctx))
 
 /-- Canonical carrier left unitor isomorphism `⟦∅ ⊗ Γ⟧ ≅ ⟦Γ⟧`. -/
-noncomputable def carrierLeftUnitorIso (Γ : Arch Z C) :
+@[expose] noncomputable def carrierLeftUnitorIso (Γ : Arch Z C) :
     carrier (Arch.empty.append Γ) ≅ carrier Γ :=
   Iso.refl (carrier Γ)
 
 /-- Canonical carrier right unitor isomorphism `⟦Γ ⊗ ∅⟧ ≅ ⟦Γ⟧`. -/
-noncomputable def carrierRightUnitorIso (Γ : Arch Z C) :
+@[expose] noncomputable def carrierRightUnitorIso (Γ : Arch Z C) :
     carrier (Γ.append Arch.empty) ≅ carrier Γ :=
   eqToIso (congrArg ctxCarrier (List.append_nil Γ.ctx))
 
 /-- Canonical carrier braiding isomorphism `⟦Γ ⊗ Δ⟧ ≅ ⟦Δ ⊗ Γ⟧`. -/
-noncomputable def carrierBraidIso (Γ Δ : Arch Z C) :
+@[expose] noncomputable def carrierBraidIso (Γ Δ : Arch Z C) :
     carrier (Γ.append Δ) ≅ carrier (Δ.append Γ) :=
   carrierTensorIso Γ Δ ≪≫ Limits.prod.braiding (carrier Γ) (carrier Δ) ≪≫
     (carrierTensorIso Δ Γ).symm
@@ -1489,8 +1483,7 @@ noncomputable instance instSymmetricCategoryArch : SymmetricCategory (Arch Z C) 
   hexagon_reverse := archHexagon_reverse
   symmetry := archSymmetry
 
-@[simp]
-theorem arch_braiding_hom (Γ Δ : Arch Z C) :
+@[simp] theorem arch_braiding_hom (Γ Δ : Arch Z C) :
     (β_ Γ Δ).hom = ofCarrierHom (carrierBraidIso Γ Δ).hom := rfl
 
 end Carrier

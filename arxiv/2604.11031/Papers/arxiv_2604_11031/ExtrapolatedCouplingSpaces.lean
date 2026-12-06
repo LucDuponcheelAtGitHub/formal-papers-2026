@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,8 +20,8 @@ import TauCeti.Analysis.Semigroups.Generator.IteratedDomain
 /-!
 # Extrapolated Coupling Spaces $Z$, $Z_{-1, A}$, and $Z_{-1, \mathcal{A}}$
 
-Formalization of the first half of Section 4 of `arXiv:2604.11031` (`\label{Sec:3}`,
-`(4.3)`–`(4.6)`): the general extrapolated Yosida limit operator `extrapLimitOp`, the Greiner
+Formalization of the first half of Section 4 of `arXiv:2604.11031v1` (eqs. `(4.3a)`–`(4.8)`):
+the general extrapolated Yosida limit operator `extrapLimitOp`, the Greiner
 domain Banach space $Z = D(\tilde{A})$ (`GreinerDomain`) and its spectral-parameter independence
 (`greinerNorm_equiv`),
 and the extrapolated Greiner Banach spaces $Z_{-1, A}$ (`ZExtrapolatedUncoupled`) and
@@ -29,25 +29,24 @@ $Z_{-1, \mathcal{A}}$ (`ZExtrapolatedCoupled`) under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.11031».extrapLimitApprox`, `Papers.«arxiv-2604.11031».extrapLimitOp`
-* `Papers.«arxiv-2604.11031».coupledShift`, `Papers.«arxiv-2604.11031».GreinerDomain`,
-  `Papers.«arxiv-2604.11031».greinerNorm_equiv`
-* `Papers.«arxiv-2604.11031».greinerToBaseCLM`, `Papers.«arxiv-2604.11031».greinerTraceGCLM`,
-  `Papers.«arxiv-2604.11031».greinerCouplingPCLM`, `Papers.«arxiv-2604.11031».greinerTildeACLM`
-* `Papers.«arxiv-2604.11031».ZExtrapolated`, `Papers.«arxiv-2604.11031».ZExtrapolatedUncoupled`,
-  `Papers.«arxiv-2604.11031».ZExtrapolatedCoupled`
+* `Papers.arxiv_2604_11031.extrapLimitApprox`, `Papers.arxiv_2604_11031.extrapLimitOp`
+* `Papers.arxiv_2604_11031.coupledShift`, `Papers.arxiv_2604_11031.GreinerDomain`,
+  `Papers.arxiv_2604_11031.greinerNorm_equiv`
+* `Papers.arxiv_2604_11031.greinerToBaseCLM`, `Papers.arxiv_2604_11031.greinerTraceGCLM`,
+  `Papers.arxiv_2604_11031.greinerCouplingPCLM`, `Papers.arxiv_2604_11031.greinerTildeACLM`
+* `Papers.arxiv_2604_11031.ZExtrapolated`, `Papers.arxiv_2604_11031.ZExtrapolatedUncoupled`,
+  `Papers.arxiv_2604_11031.ZExtrapolatedCoupled`
 
 ## Source correspondence
 
-* `Yassine_ISS.tex`, Section 4 (`\label{Sec:3}`, `(4.3)`–`(4.6)`,
-  `\label{space-Z}`).
+* `Yassine_ISS.tex`, Section 4 (eqs. `(4.3a)`–`(4.8)`).
 
 ## Formalization notes
 
-None in this module (see `CoupledBoundaryControl.lean` for the `(4.14)` $W_{-1, A}$ analysis).
+None in this module (see `CoupledBoundaryControl.lean` for the `(4.16)` $W_{-1, A}$ analysis).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -279,7 +278,7 @@ theorem coupledResolvent_toDomain_eq (hca : BoundaryCouplingAssumptions tildeA G
 
 /-- The Greiner domain Banach space $Z = D(\tilde{A})$ equipped with the norm induced by
 $z \mapsto ((\lambda_0 I - \tilde{A}) z, G z) \in L^2(X \times Y)$, which is equivalent to the
-infimum norm in `(4.5)` and independent of $\lambda_0 > s(A)$. -/
+infimum norm on $Z := D(\tilde{A})$ (Section 4) and independent of $\lambda_0 > s(A)$. -/
 @[ext]
 structure GreinerDomain (hca : BoundaryCouplingAssumptions tildeA G P) where
   /-- Underlying element of `tildeA.domain`. -/
@@ -290,7 +289,7 @@ namespace GreinerDomain
 variable {hca : BoundaryCouplingAssumptions tildeA G P}
 
 /-- Underlying bijection `GreinerDomain hca ≃ tildeA.domain`. -/
-def toDomainEquiv (hca : BoundaryCouplingAssumptions tildeA G P) :
+@[expose] def toDomainEquiv (hca : BoundaryCouplingAssumptions tildeA G P) :
     GreinerDomain hca ≃ tildeA.domain where
   toFun := GreinerDomain.toDomain
   invFun := GreinerDomain.mk
@@ -300,18 +299,18 @@ def toDomainEquiv (hca : BoundaryCouplingAssumptions tildeA G P) :
 instance instAddCommGroup : AddCommGroup (GreinerDomain hca) := (toDomainEquiv hca).addCommGroup
 instance instModule : Module ℝ (GreinerDomain hca) := (toDomainEquiv hca).addEquiv.module ℝ
 
-@[simp] theorem toDomain_zero : (0 : GreinerDomain hca).toDomain = 0 := rfl
+@[simp] theorem toDomain_zero : (0 : GreinerDomain hca).toDomain = 0 := by rfl
 @[simp] theorem toDomain_add (a b : GreinerDomain hca) :
-    (a + b).toDomain = a.toDomain + b.toDomain := rfl
-@[simp] theorem toDomain_neg (a : GreinerDomain hca) : (-a).toDomain = -a.toDomain := rfl
+    (a + b).toDomain = a.toDomain + b.toDomain := by rfl
+@[simp] theorem toDomain_neg (a : GreinerDomain hca) : (-a).toDomain = -a.toDomain := by rfl
 @[simp] theorem toDomain_sub (a b : GreinerDomain hca) :
-    (a - b).toDomain = a.toDomain - b.toDomain := rfl
+    (a - b).toDomain = a.toDomain - b.toDomain := by rfl
 @[simp] theorem toDomain_smul (c : ℝ) (a : GreinerDomain hca) :
-    (c • a).toDomain = c • a.toDomain := rfl
+    (c • a).toDomain = c • a.toDomain := by rfl
 
 /-- Linear isomorphism $z \mapsto ((\mu I - \tilde{A}) z, G z)$ between `GreinerDomain hca` and
 `WithLp 2 (X × Y)` for any $\mu > s(A)$. -/
-def decompEquivAt (hca : BoundaryCouplingAssumptions tildeA G P) (μ : ℝ)
+@[expose] def decompEquivAt (hca : BoundaryCouplingAssumptions tildeA G P) (μ : ℝ)
     (hμ : spectralBound (kerOp tildeA G) < (μ : EReal)) :
     GreinerDomain hca ≃ₗ[ℝ] WithLp 2 (X × Y) where
   toFun z := WithLp.toLp 2 (μ • (z.toDomain : X) - tildeA z.toDomain, G z.toDomain)
@@ -366,7 +365,7 @@ def decompEquivAt (hca : BoundaryCouplingAssumptions tildeA G P) (μ : ℝ)
       rw [G.map_add, hx_mem.2, zero_add, gamma_dirichletLinearMapOfResolvent]
 
 /-- Canonical linear equivalence `GreinerDomain hca ≃ₗ[ℝ] WithLp 2 (X × Y)` at `hca.lambda0`. -/
-def decompEquiv (hca : BoundaryCouplingAssumptions tildeA G P) :
+@[expose] def decompEquiv (hca : BoundaryCouplingAssumptions tildeA G P) :
     GreinerDomain hca ≃ₗ[ℝ] WithLp 2 (X × Y) :=
   decompEquivAt hca hca.lambda0 hca.spectralBound_lt_lambda0
 
@@ -378,7 +377,7 @@ instance instNormedSpace : NormedSpace ℝ (GreinerDomain hca) :=
   NormedSpace.induced ℝ (GreinerDomain hca) (WithLp 2 (X × Y)) (decompEquiv hca)
 
 /-- Canonical linear isometry equivalence `GreinerDomain hca ≃ₗᵢ[ℝ] WithLp 2 (X × Y)`. -/
-def decompLi (hca : BoundaryCouplingAssumptions tildeA G P) :
+@[expose] def decompLi (hca : BoundaryCouplingAssumptions tildeA G P) :
     GreinerDomain hca ≃ₗᵢ[ℝ] WithLp 2 (X × Y) where
   toLinearEquiv := decompEquiv hca
   norm_map' _ := rfl
@@ -415,17 +414,17 @@ theorem greinerToBaseCLM_apply (hca : BoundaryCouplingAssumptions tildeA G P)
 
 theorem greinerToBaseCLM_injective (hca : BoundaryCouplingAssumptions tildeA G P) :
     Function.Injective (greinerToBaseCLM hca) := fun _ _ h ↦
-  GreinerDomain.ext (Subtype.ext (by simpa only [greinerToBaseCLM_apply] using h))
+  GreinerDomain.ext (Subtype.ext (by simpa only [greinerToBaseCLM_apply hca] using h))
 
 /-- Bounded boundary trace operator `G : GreinerDomain hca →L[ℝ] Y`. -/
-def greinerTraceGCLM (hca : BoundaryCouplingAssumptions tildeA G P) :
+@[expose] def greinerTraceGCLM (hca : BoundaryCouplingAssumptions tildeA G P) :
     GreinerDomain hca →L[ℝ] Y :=
   (WithLp.sndL 2 ℝ X Y).comp
     (GreinerDomain.decompLi hca).toContinuousLinearEquiv.toContinuousLinearMap
 
 @[simp, grind =]
 theorem greinerTraceGCLM_apply (hca : BoundaryCouplingAssumptions tildeA G P)
-    (z : GreinerDomain hca) : greinerTraceGCLM hca z = G z.toDomain := rfl
+    (z : GreinerDomain hca) : greinerTraceGCLM hca z = G z.toDomain := by rfl
 
 /-- Bounded coupling operator `P : GreinerDomain hca →L[ℝ] Y`, realized via
 $P z = P R(\lambda_0, A)(\lambda_0 I - \tilde{A}) z + P D_{\lambda_0} G z$. -/
@@ -528,7 +527,7 @@ def GreinerDomain.decompCLEAt (hca : BoundaryCouplingAssumptions tildeA G P) (μ
     · exact hp2
 
 /-- Norm equivalence of `GreinerDomain hca` decompositions across any two spectral parameters
-$\mu, \nu > s(A)$ (independence of $\lambda \in \rho(A)$ in `(4.5)`). -/
+$\mu, \nu > s(A)$ (independence of $\lambda \in \rho(A)$ for the $Z$-norm in Section 4). -/
 theorem greinerNorm_equiv (hca : BoundaryCouplingAssumptions tildeA G P) {μ ν : ℝ}
     (hμ : spectralBound (kerOp tildeA G) < (μ : EReal))
     (hν : spectralBound (kerOp tildeA G) < (ν : EReal)) :
@@ -586,7 +585,7 @@ theorem dirichletToGreinerCLM_toDomain (hca : BoundaryCouplingAssumptions tildeA
 theorem greinerToBaseCLM_dirichletToGreinerCLM (hca : BoundaryCouplingAssumptions tildeA G P)
     (μ : ℝ) (hμ : spectralBound (kerOp tildeA G) < (μ : EReal)) (y : Y) :
     greinerToBaseCLM hca (dirichletToGreinerCLM hca μ hμ y) = hca.dirichletCLM μ hμ y := by
-  rw [greinerToBaseCLM_apply, dirichletToGreinerCLM_toDomain]; rfl
+  rw [greinerToBaseCLM_apply hca, dirichletToGreinerCLM_toDomain hca]; rfl
 
 /-- Continuous lift of the uncoupled resolvent $R(\mu, A) : X \toL[\mathbb{R}] Z$ for
 $\mu > s(A)$. -/
@@ -657,7 +656,7 @@ variable {hca : BoundaryCouplingAssumptions tildeA G P}
   {S : StronglyContinuousSemigroup X} {s : ℝ} {hs : s ∈ S.generator.resolventSet}
 
 /-- Underlying bijection `ZExtrapolated hca S s hs ≃ GreinerDomain hca`. -/
-def toGreinerEquiv (hca : BoundaryCouplingAssumptions tildeA G P)
+@[expose] def toGreinerEquiv (hca : BoundaryCouplingAssumptions tildeA G P)
     (S : StronglyContinuousSemigroup X) (s : ℝ) (hs : s ∈ S.generator.resolventSet) :
     ZExtrapolated hca S s hs ≃ GreinerDomain hca where
   toFun z := ⟨⟨_, z.mem_domain⟩⟩
@@ -676,7 +675,7 @@ instance instModule : Module ℝ (ZExtrapolated hca S s hs) :=
   (toGreinerEquiv hca S s hs).addEquiv.module ℝ
 
 /-- Underlying linear equivalence `ZExtrapolated hca S s hs ≃ₗ[ℝ] GreinerDomain hca`. -/
-def toGreinerLinearEquiv (hca : BoundaryCouplingAssumptions tildeA G P)
+@[expose] def toGreinerLinearEquiv (hca : BoundaryCouplingAssumptions tildeA G P)
     (S : StronglyContinuousSemigroup X) (s : ℝ) (hs : s ∈ S.generator.resolventSet) :
     ZExtrapolated hca S s hs ≃ₗ[ℝ] GreinerDomain hca :=
   (toGreinerEquiv hca S s hs).addEquiv.linearEquiv ℝ
@@ -690,7 +689,7 @@ instance instNormedSpace : NormedSpace ℝ (ZExtrapolated hca S s hs) :=
     (toGreinerLinearEquiv hca S s hs)
 
 /-- Canonical linear isometry equivalence $R(s, S_{-1}) : Z_{-1, S} \simeq_{\mathrm{li}} Z$. -/
-def resolventToGreinerLi (hca : BoundaryCouplingAssumptions tildeA G P)
+@[expose] def resolventToGreinerLi (hca : BoundaryCouplingAssumptions tildeA G P)
     (S : StronglyContinuousSemigroup X) (s : ℝ) (hs : s ∈ S.generator.resolventSet) :
     ZExtrapolated hca S s hs ≃ₗᵢ[ℝ] GreinerDomain hca where
   toLinearEquiv := toGreinerLinearEquiv hca S s hs
@@ -701,7 +700,7 @@ instance instCompleteSpace : CompleteSpace (ZExtrapolated hca S s hs) :=
     (resolventToGreinerLi hca S s hs).surjective).mpr inferInstance
 
 theorem norm_eq (z : ZExtrapolated hca S s hs) :
-    ‖z‖ = ‖resolventToGreinerLi hca S s hs z‖ := rfl
+    ‖z‖ = ‖resolventToGreinerLi hca S s hs z‖ := by rfl
 
 @[simp]
 theorem val_resolventToGreinerLi_symm (w : GreinerDomain hca) :
@@ -712,7 +711,7 @@ theorem val_resolventToGreinerLi_symm (w : GreinerDomain hca) :
 @[simp]
 theorem resolventToGreinerLi_toDomain_val (z : ZExtrapolated hca S s hs) :
     ((resolventToGreinerLi hca S s hs z).toDomain : X) =
-      ExtrapolationSpace.resolventEquiv S s hs z.val := rfl
+      ExtrapolationSpace.resolventEquiv S s hs z.val := by rfl
 
 /-- Continuous inclusion `ZExtrapolated hca S s hs →L[ℝ] ExtrapolationSpace S`. -/
 def toBaseCLM (hca : BoundaryCouplingAssumptions tildeA G P) (S : StronglyContinuousSemigroup X)
@@ -732,7 +731,7 @@ theorem toBaseCLM_apply (z : ZExtrapolated hca S s hs) : toBaseCLM hca S s hs z 
 end ZExtrapolated
 
 /-- Extrapolated Greiner space $Z_{-1, A} = \{z \in X_{-1, A} : R(s, A_{-1}) z \in D(\tilde{A})\}$
-(`(4.6)` `\label{space-Z}`). -/
+(eq. `(4.8)`). -/
 abbrev ZExtrapolatedUncoupled (hca : BoundaryCouplingAssumptions tildeA G P) :=
   ZExtrapolated hca hca.uncoupledSemigroup (coupledShift hca)
     (hca.mem_resolventSet_uncoupled (spectralBound_kerOp_lt_coupledShift hca))
@@ -807,7 +806,7 @@ def zExtrapolatedUncoupledToBaseCLM (hca : BoundaryCouplingAssumptions tildeA G 
 @[simp, grind =]
 theorem zExtrapolatedUncoupledToBaseCLM_apply (hca : BoundaryCouplingAssumptions tildeA G P)
     (z : ZExtrapolatedUncoupled hca) : zExtrapolatedUncoupledToBaseCLM hca z = z.val :=
-  ZExtrapolated.toBaseCLM_apply z
+  (ZExtrapolated.toBaseCLM_apply z : zExtrapolatedUncoupledToBaseCLM hca z = z.val)
 
 /-- Continuous embedding `X →L[ℝ] ZExtrapolatedCoupled hca` lifting `embed_𝒜`. -/
 def embedToZExtrapolatedCoupledCLM (hca : BoundaryCouplingAssumptions tildeA G P) :
@@ -839,7 +838,7 @@ def zExtrapolatedCoupledToBaseCLM (hca : BoundaryCouplingAssumptions tildeA G P)
 @[simp, grind =]
 theorem zExtrapolatedCoupledToBaseCLM_apply (hca : BoundaryCouplingAssumptions tildeA G P)
     (z : ZExtrapolatedCoupled hca) : zExtrapolatedCoupledToBaseCLM hca z = z.val :=
-  ZExtrapolated.toBaseCLM_apply z
+  (ZExtrapolated.toBaseCLM_apply z : zExtrapolatedCoupledToBaseCLM hca z = z.val)
 
 end ExtrapolatedCouplingSpaces
 

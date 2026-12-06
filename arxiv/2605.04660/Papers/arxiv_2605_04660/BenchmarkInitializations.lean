@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Papers.arxiv_2605_04660.EulerGoverning
 
 import Mathlib.Analysis.Calculus.FDeriv.Pi
@@ -72,7 +73,7 @@ map, triple-point Riemann problem, and Dukowicz-modified acoustic impedance.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -117,24 +118,24 @@ def isentropicVortexState (γ ε : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : Fin 4
 
 theorem isentropicVortexTemp_def (γ ε : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     isentropicVortexTemp γ ε x =
-      1 - ((γ - 1) * ε ^ 2 / (8 * γ * Real.pi ^ 2)) * Real.exp (1 - ‖x‖ ^ 2) := rfl
+      1 - ((γ - 1) * ε ^ 2 / (8 * γ * Real.pi ^ 2)) * Real.exp (1 - ‖x‖ ^ 2) := by rfl
 theorem isentropicVortexDensity_def (γ ε : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
-    isentropicVortexDensity γ ε x = (isentropicVortexTemp γ ε x) ^ (1 / (γ - 1)) := rfl
+    isentropicVortexDensity γ ε x = (isentropicVortexTemp γ ε x) ^ (1 / (γ - 1)) := by rfl
 theorem isentropicVortexVelocity_def (ε : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     isentropicVortexVelocity ε x =
-      (ε / (2 * Real.pi) * Real.exp ((1 - ‖x‖ ^ 2) / 2)) • WithLp.toLp 2 ![-x 1, x 0] := rfl
+      (ε / (2 * Real.pi) * Real.exp ((1 - ‖x‖ ^ 2) / 2)) • WithLp.toLp 2 ![-x 1, x 0] := by rfl
 theorem isentropicVortexPressure_def (γ ε : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
-    isentropicVortexPressure γ ε x = (isentropicVortexTemp γ ε x) ^ (γ / (γ - 1)) := rfl
+    isentropicVortexPressure γ ε x = (isentropicVortexTemp γ ε x) ^ (γ / (γ - 1)) := by rfl
 theorem isentropicVortexState_def (γ ε : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     isentropicVortexState γ ε x =
       Euler2D.eulerConservative γ (isentropicVortexDensity γ ε x) (isentropicVortexVelocity ε x)
-        (isentropicVortexPressure γ ε x) := rfl
+        (isentropicVortexPressure γ ε x) := by rfl
 @[simp, grind =] theorem isentropicVortexVelocity_zero (ε : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     isentropicVortexVelocity ε x 0 =
-      (ε / (2 * Real.pi) * Real.exp ((1 - ‖x‖ ^ 2) / 2)) * (-x 1) := rfl
+      (ε / (2 * Real.pi) * Real.exp ((1 - ‖x‖ ^ 2) / 2)) * (-x 1) := by rfl
 @[simp, grind =] theorem isentropicVortexVelocity_one (ε : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     isentropicVortexVelocity ε x 1 =
-      (ε / (2 * Real.pi) * Real.exp ((1 - ‖x‖ ^ 2) / 2)) * x 0 := rfl
+      (ε / (2 * Real.pi) * Real.exp ((1 - ‖x‖ ^ 2) / 2)) * x 0 := by rfl
 
 /-- Positivity of `isentropicVortexTemp` everywhere on `ℝ^2` for `γ = 7 / 5` and `ε = 5`. -/
 theorem isentropicVortexTemp_pos_benchmark (x : EuclideanSpace ℝ (Fin 2)) :
@@ -287,7 +288,8 @@ private lemma hasFDerivAt_isentropicVortexState {γ : ℝ} (hγ : 1 < γ) (ε : 
     · ext v; simp only [Pi.add_apply, add_apply, smul_apply, smul_eq_mul, nsmul_eq_mul,
         Nat.cast_ofNat]; ring
   refine hasFDerivAt_pi'' fun i ↦ ?_; fin_cases i
-  · exact hρ_deriv.congr_fderiv (by ext v; simp [ivStateFDeriv])
+  · exact (hρ_deriv.congr_of_eventuallyEq (Eventually.of_forall fun y ↦ by
+      simp [isentropicVortexState_def])).congr_fderiv (by ext v; simp [ivStateFDeriv])
   · exact ((hρ_deriv.mul hvx).congr_of_eventuallyEq
       (Eventually.of_forall fun y ↦ by simp [isentropicVortexState_def])).congr_fderiv
       (by ext v; simp [ivStateFDeriv]; ring)
@@ -360,9 +362,9 @@ def sodLeftState (γ : ℝ) : Fin 4 → ℝ := Euler2D.eulerConservative γ 1 0 
 /-- Right initial conservative state for the Sod shock-tube problem
 (`ρ_R = 1 / 8, v_R = 0, P_R = 1 / 10`). -/
 def sodRightState (γ : ℝ) : Fin 4 → ℝ := Euler2D.eulerConservative γ (1 / 8) 0 (1 / 10)
-theorem sodLeftState_def (γ : ℝ) : sodLeftState γ = Euler2D.eulerConservative γ 1 0 1 := rfl
+theorem sodLeftState_def (γ : ℝ) : sodLeftState γ = Euler2D.eulerConservative γ 1 0 1 := by rfl
 theorem sodRightState_def (γ : ℝ) :
-    sodRightState γ = Euler2D.eulerConservative γ (1 / 8) 0 (1 / 10) := rfl
+    sodRightState γ = Euler2D.eulerConservative γ (1 / 8) 0 (1 / 10) := by rfl
 
 /-- Primitive-variable verification of the Sod benchmark initial states at `γ = 7 / 5`. -/
 theorem sod_benchmark_states :
@@ -372,7 +374,8 @@ theorem sod_benchmark_states :
       Euler2D.eulerDensity (sodRightState (7 / 5)) = 1 / 8 ∧
       Euler2D.eulerVelocity (sodRightState (7 / 5)) = 0 ∧
       Euler2D.eulerPressure (7 / 5) (sodRightState (7 / 5)) = 1 / 10 := by
-  refine ⟨rfl, ?_, ?_, rfl, ?_, ?_⟩
+  refine ⟨by simp [sodLeftState_def, Euler2D.eulerDensity_def], ?_, ?_,
+    by simp [sodRightState_def, Euler2D.eulerDensity_def], ?_, ?_⟩
   · simpa [sodLeftState_def] using
       Euler2D.eulerVelocity_eulerConservative (7 / 5) one_ne_zero 0 1
   · simpa [sodLeftState_def] using
@@ -386,7 +389,7 @@ theorem sod_benchmark_states :
 /-- Sedov blast point-source cell pressure `P₀ = (γ - 1) * ρ₀ * (E₀ / vol)`. -/
 def sedovSourcePressure (γ ρ₀ E₀ vol : ℝ) : ℝ := (γ - 1) * ρ₀ * (E₀ / vol)
 theorem sedovSourcePressure_def (γ ρ₀ E₀ vol : ℝ) :
-    sedovSourcePressure γ ρ₀ E₀ vol = (γ - 1) * ρ₀ * (E₀ / vol) := rfl
+    sedovSourcePressure γ ρ₀ E₀ vol = (γ - 1) * ρ₀ * (E₀ / vol) := by rfl
 
 /-- Positivity of `sedovSourcePressure` under `1 < γ`, `0 < ρ₀`, `0 < E₀`, and `0 < vol`. -/
 theorem sedovSourcePressure_pos {γ ρ₀ E₀ vol : ℝ} (hγ : 1 < γ) (hρ : 0 < ρ₀) (hE : 0 < E₀)
@@ -420,11 +423,11 @@ def saltzmanMap (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![x 0 + ((1 / 10 : ℝ) - x 1) * Real.sin (Real.pi * x 0), x 1]
 theorem saltzmanMap_def (x : EuclideanSpace ℝ (Fin 2)) :
     saltzmanMap x =
-      WithLp.toLp 2 ![x 0 + ((1 / 10 : ℝ) - x 1) * Real.sin (Real.pi * x 0), x 1] := rfl
+      WithLp.toLp 2 ![x 0 + ((1 / 10 : ℝ) - x 1) * Real.sin (Real.pi * x 0), x 1] := by rfl
 @[simp, grind =] theorem saltzmanMap_zero (x : EuclideanSpace ℝ (Fin 2)) :
-    saltzmanMap x 0 = x 0 + ((1 / 10 : ℝ) - x 1) * Real.sin (Real.pi * x 0) := rfl
+    saltzmanMap x 0 = x 0 + ((1 / 10 : ℝ) - x 1) * Real.sin (Real.pi * x 0) := by rfl
 @[simp, grind =] theorem saltzmanMap_one (x : EuclideanSpace ℝ (Fin 2)) :
-    saltzmanMap x 1 = x 1 := rfl
+    saltzmanMap x 1 = x 1 := by rfl
 
 /-- Jacobian matrix `∂φ / ∂(x, y)` of the Saltzman initial mesh map. -/
 def saltzmanJacobian (x : EuclideanSpace ℝ (Fin 2)) : Matrix (Fin 2) (Fin 2) ℝ :=
@@ -434,7 +437,7 @@ def saltzmanJacobian (x : EuclideanSpace ℝ (Fin 2)) : Matrix (Fin 2) (Fin 2) �
 theorem saltzmanJacobian_def (x : EuclideanSpace ℝ (Fin 2)) :
     saltzmanJacobian x = Matrix.of
       ![ ![1 + ((1 / 10 : ℝ) - x 1) * Real.pi * Real.cos (Real.pi * x 0),
-          -Real.sin (Real.pi * x 0)], ![0, 1] ] := rfl
+          -Real.sin (Real.pi * x 0)], ![0, 1] ] := by rfl
 
 /-- Continuous linear map induced by `saltzmanJacobian x` on `EuclideanSpace ℝ (Fin 2)`. -/
 def saltzmanJacobianCLM (x : EuclideanSpace ℝ (Fin 2)) :
@@ -513,7 +516,7 @@ theorem triplePointState_def (γ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     triplePointState γ x =
       if x 0 ≤ 1 then Euler2D.eulerConservative γ 1 0 1
       else if x 1 ≤ 3 / 2 then Euler2D.eulerConservative γ 1 0 (1 / 10)
-      else Euler2D.eulerConservative γ (1 / 10) 0 (1 / 10) := rfl
+      else Euler2D.eulerConservative γ (1 / 10) 0 (1 / 10) := by rfl
 theorem triplePointState_region1 (γ : ℝ) {x : EuclideanSpace ℝ (Fin 2)} (hx : x 0 ≤ 1) :
     triplePointState γ x = Euler2D.eulerConservative γ 1 0 1 := by simp [triplePointState_def, hx]
 theorem triplePointState_region2 (γ : ℝ) {x : EuclideanSpace ℝ (Fin 2)} (hx : 1 < x 0)
@@ -546,7 +549,7 @@ def dukowiczImpedance (γ β ρ P : ℝ) (v v_tilde n : EuclideanSpace ℝ (Fin 
   ρ * (Euler2D.soundSpeed γ ρ P + β * ((γ + 1) / 2) * inner ℝ (v_tilde - v) n)
 theorem dukowiczImpedance_def (γ β ρ P : ℝ) (v v_tilde n : EuclideanSpace ℝ (Fin 2)) :
     dukowiczImpedance γ β ρ P v v_tilde n =
-      ρ * (Euler2D.soundSpeed γ ρ P + β * ((γ + 1) / 2) * inner ℝ (v_tilde - v) n) := rfl
+      ρ * (Euler2D.soundSpeed γ ρ P + β * ((γ + 1) / 2) * inner ℝ (v_tilde - v) n) := by rfl
 @[simp, grind =] theorem dukowiczImpedance_zero_beta (γ ρ P : ℝ)
     (v v_tilde n : EuclideanSpace ℝ (Fin 2)) :
     dukowiczImpedance γ 0 ρ P v v_tilde n = Euler2D.acousticImpedance γ ρ P := by

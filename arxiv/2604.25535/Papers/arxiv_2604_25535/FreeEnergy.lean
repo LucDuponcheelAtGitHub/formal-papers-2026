@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,23 +29,29 @@ circulant completion, product-Gaussian coupling, and Jensen's inequality.
 
 ## Main declarations
 
+- `Papers.arxiv_2604_25535.banded_sum_one_eq_zero`: impossibility of
+  $\sum_{k=0}^{n-1} \psi^{(n)}(k) = 1/2$ at $n = 1$ (or whenever $K_n < 1$) under
+  $\mathrm{supp}(\psi^{(n)}) \subseteq \{1, \ldots, K_n\}$.
 - `Papers.arxiv_2604_25535.corollary_band`: **Corollary 4**: for a
   banded Toeplitz variance profile $s^{(n)}_{ij} = \psi^{(n)}(|i - j|)$ with
   $\mathrm{supp}(\psi^{(n)}) \subseteq \{1, \ldots, K_n\}$, $\psi^{(n)}(i) \le C_s / K_n$,
-  $\sum_i \psi^{(n)}(i) = 1/2$, $K_n \to \infty$, $K_n / n \to 0$, and $0 < t < \log 2$, the
-  SK free energy converges to the scalar high-temperature limit
+  $\sum_i \psi^{(n)}(i) = 1/2$ eventually in $n$, $K_n \to \infty$, $K_n / n \to 0$, and
+  $0 < t < \log 2$, the SK free energy converges to the scalar high-temperature limit
   $\log 2 + \mathbb{E}\log\cosh(\sqrt{q}\xi + h) + \frac{t}{4}(1 - q/t)^2$.
 
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`:
-  - Section 1 (`article.tex`, lines 361--375): Corollary 4.
-  - Appendix A.2 (`article.tex`, lines 2006--2049): proof of Corollary 4.
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`:
+  - Section 1 (`arxiv.tex`, lines 391--398): Corollary 4.
+  - Appendix B (`arxiv.tex`, lines 2115--2158): proof of Corollary 4.
 
 ## Formalization Notes
 
-None in this module.
+- At $n = 1$ (and whenever $K_n < 1$), $\mathrm{supp}(\psi^{(n)}) \subseteq \{1, \ldots, K_n\}$
+  forces $\sum_{k=0}^{n-1} \psi^{(n)}(k) = 0 \ne 1/2$ (`banded_sum_one_eq_zero`); hence
+  `corollary_band` assumes $\sum_{k=0}^{n-1} \psi^{(n)}(k) = 1/2$ eventually
+  (`∀ᶠ n in atTop`).
 -/
 
 public section
@@ -795,12 +801,32 @@ private lemma banded_circulant_coupling_bounds {n : ℕ} (hn : 2 ≤ n)
     linarith
   exact ⟨hlower, hupper⟩
 
-/-- **Corollary 4** (`\label{cor-band}`, `article.tex`, lines 367--375 and Appendix A.2,
-lines 2006--2049): for a banded Toeplitz variance profile $s^{(n)}_{ij} = \psi^{(n)}(|i - j|)$
-with $\psi^{(n)} \ge 0$, $\psi^{(n)}(i) \le C_s / K_n$, $\sum_i \psi^{(n)}(i) = 1/2$,
-$\mathrm{supp}(\psi^{(n)}) \subseteq \{1, \ldots, K_n\}$, $K_n \to \infty$, $K_n / n \to 0$, and
-$0 < t < \log 2$, the free energy $F_n$ converges to the scalar high-temperature limit
-`bistoFreeEnergy t h (scalarOverlapSol t h)`. -/
+/-- At $n = 1$ (and for any $n > 0$ with $K_n < 1$), a banded kernel $\psi^{(n)}$ supported in
+$\{1, \ldots, K_n\}$ vanishes on `Fin n`, so $\sum_{k \in \mathrm{Fin}\,n} \psi^{(n)}(k) = 0 \ne
+1/2$; this explains the `∀ᶠ n in atTop` hypothesis in `corollary_band`
+(`arxiv.tex`, lines 391--398). -/
+theorem banded_sum_one_eq_zero {ψ : ℕ → ℕ → ℝ} {K : ℕ → ℝ} {n : ℕ} (_hn : 0 < n)
+    (hK : n = 1 ∨ K n < 1)
+    (hψ_supp : ∀ k : ℕ, k = 0 ∨ K n < (k : ℝ) → ψ n k = 0) :
+    ∑ k : Fin n, ψ n k.1 = 0 ∧ ∑ k : Fin n, ψ n k.1 ≠ (1 / 2 : ℝ) := by
+  have hsum : ∑ k : Fin n, ψ n k.1 = 0 := by
+    refine Finset.sum_eq_zero fun k _ ↦ hψ_supp k.1 ?_
+    rcases hK with rfl | hKlt
+    · exact .inl (Nat.lt_one_iff.mp k.isLt)
+    · by_cases hk0 : k.1 = 0
+      · exact .inl hk0
+      · right
+        have hk1 : (1 : ℝ) ≤ (k.1 : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hk0
+        linarith
+  exact ⟨hsum, by rw [hsum]; norm_num⟩
+
+/-- **Corollary 4** (`arxiv.tex`, lines 391--398 and Appendix B,
+lines 2115--2158): for a banded Toeplitz variance profile $s^{(n)}_{ij} = \psi^{(n)}(|i - j|)$
+with $\psi^{(n)} \ge 0$, $\psi^{(n)}(i) \le C_s / K_n$, $\sum_i \psi^{(n)}(i) = 1/2$ eventually
+(noting $\sum_i \psi^{(n)}(i) = 0 \ne 1/2$ at $n = 1$ and whenever $K_n < 1$; see
+`banded_sum_one_eq_zero`), $\mathrm{supp}(\psi^{(n)}) \subseteq \{1, \ldots, K_n\}$,
+$K_n \to \infty$, $K_n / n \to 0$, and $0 < t < \log 2$, the free energy $F_n$ converges to the
+scalar high-temperature limit `bistoFreeEnergy t h (scalarOverlapSol t h)`. -/
 theorem corollary_band {ψ : ℕ → ℕ → ℝ} {K : ℕ → ℝ} {Cs t : ℝ}
     (hK : IsSparsityScale K)
     (hK_div : Tendsto (fun n : ℕ ↦ K n / (n : ℝ)) atTop (𝓝 0))

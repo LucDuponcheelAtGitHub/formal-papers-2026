@@ -28,10 +28,10 @@ disturbances* (`arXiv:2605.19992v1`):
 
 1. **Young's inequality and asymptotic limit**: `youngConst`, `young_ineq_two_mul_p`,
    `young_ineq_two_mul_p_signed`, and `tendsto_youngConst_div_rpow`.
-2. **Weighted $L^{2p}$ Lyapunov functional and estimate**: `observerLyapunovVp` (Equation (22)) and
-   `observer_error_weighted_estimate` (Equation (24)).
-3. **Theorem 3.1 and zero-disturbance decay**: `theorem_3_1_observer_field_bound` (Equation (25)),
-   `theorem_3_1_observer_error_bound` (Equation (12)), and
+2. **Weighted $L^{2p}$ Lyapunov functional and estimate**: `observerLyapunovVp` (Equation (35)) and
+   `observer_error_weighted_estimate` (Equation (38)).
+3. **Theorem 3.1 and zero-disturbance decay**: `theorem_3_1_observer_field_bound`
+   (Equations (38)–(39)), `theorem_3_1_observer_error_bound` (Equation (12)), and
    `theorem_3_1_exp_decay_of_zero_disturbance`.
 
 ## Main declarations
@@ -47,9 +47,8 @@ disturbances* (`arXiv:2605.19992v1`):
 
 ## Source correspondence
 
-* `MAS_arxive_0515.tex`, Section 3.2 (`\label{theorem-1}`,
-  Equation (12) `\label{q-hatw}`, line 504) and Section 5.1 (`\label{disturbances-error}`,
-  Equations (22)–(26)).
+* `MAS_arxive_0515.tex`, Section 3.2 (Theorem 3.1,
+  Equation (12), line 504) and Section 5.1 (Equations (35)–(40)).
 
 ## Formalization Notes
 
@@ -57,7 +56,7 @@ None in this module (see `Papers.arxiv_2605_19992.ExamplesAndErrata` and
 `README.md#formalization-notes` for the literal middle expression in Equation (12)).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,7 +75,8 @@ def youngConst (p : ℕ) (ε : ℝ) : ℝ :=
 
 theorem youngConst_def (p : ℕ) (ε : ℝ) :
     youngConst p ε =
-      (1 / (2 * (p : ℝ))) * ((2 * (p : ℝ) - 1) / (2 * (p : ℝ) * ε)) ^ (2 * p - 1) := rfl
+      (1 / (2 * (p : ℝ))) * ((2 * (p : ℝ) - 1) / (2 * (p : ℝ) * ε)) ^ (2 * p - 1) := by
+  unfold youngConst; rfl
 
 /-- Positivity of the Young inequality constant $C_{p,\varepsilon} > 0$ for $p \ge 1$ and
 $\varepsilon > 0$. -/
@@ -222,13 +222,14 @@ theorem tendsto_youngConst_div_rpow {ε c : ℝ} (hε : 0 < ε) (hc : 0 < c) :
 /-! ### Section 2: Weighted $L^{2p}$ Lyapunov functional, weighted estimate, and Theorem 3.1 -/
 
 /-- The weighted $L^{2p}$ Lyapunov functional
-$V_p(t) := \int_0^1 (e^{\sigma t} \widetilde{q}(x, t))^{2p}\,\mathrm{d}x$ from Equation (22). -/
+$V_p(t) := \int_0^1 (e^{\sigma t} \widetilde{q}(x, t))^{2p}\,\mathrm{d}x$ from Equation (35). -/
 def observerLyapunovVp (qTilde : ℝ → ℝ → ℝ) (σ : ℝ) (p : ℕ) (t : ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..1, (Real.exp (σ * t) * qTilde x t) ^ (2 * p)
 
 theorem observerLyapunovVp_def (qTilde : ℝ → ℝ → ℝ) (σ : ℝ) (p : ℕ) (t : ℝ) :
     observerLyapunovVp qTilde σ p t =
-      ∫ x in (0 : ℝ)..1, (Real.exp (σ * t) * qTilde x t) ^ (2 * p) := rfl
+      ∫ x in (0 : ℝ)..1, (Real.exp (σ * t) * qTilde x t) ^ (2 * p) := by
+  unfold observerLyapunovVp; rfl
 
 /-- Nonnegativity of the weighted $L^{2p}$ Lyapunov functional $V_p(t) \ge 0$. -/
 theorem observerLyapunovVp_nonneg (qTilde : ℝ → ℝ → ℝ) (σ : ℝ) (p : ℕ) (t : ℝ) :
@@ -237,7 +238,7 @@ theorem observerLyapunovVp_nonneg (qTilde : ℝ → ℝ → ℝ) (σ : ℝ) (p :
   apply intervalIntegral.integral_nonneg zero_le_one
   intro x _; rw [mul_comm 2 p, pow_mul]; exact sq_nonneg _
 
-/-- Weighted observer estimation error bound (Equation (24) in Section 5.1). -/
+/-- Weighted observer estimation error bound (Equation (38) in Section 5.1). -/
 theorem observer_error_weighted_estimate {N : ℕ} (P : MASParams N)
     {qTilde f : ℝ → ℝ → ℝ} {qTilde₀ : ℝ → ℝ}
     (hsol : IsObserverErrorSolution P qTilde f qTilde₀)
@@ -268,7 +269,7 @@ theorem observer_error_weighted_estimate {N : ℕ} (P : MASParams N)
   nlinarith
 
 /-- Observer estimation error bound in the spatial uniform norm for $t > 0$ (Section 3.2 and
-Equation (25) in Section 5.1). -/
+Equations (38)–(39) in Section 5.1). -/
 theorem theorem_3_1_observer_field_bound {N : ℕ} [NeZero N] (P : MASParams N)
     {u v qHat : Fin N → ℝ → ℝ → ℝ} {uRef : ℝ → ℝ → ℝ}
     {f : Fin N → ℝ → ℝ → ℝ} {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ}
@@ -352,6 +353,8 @@ theorem theorem_3_1_exp_decay_of_zero_disturbance {N : ℕ} [NeZero N] (P : MASP
       (by filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
           exact (hbound (P.lam / 2) hσ₀ t ht).1)
   exact ⟨hbound, hlim_err, hlim_field⟩
+
+attribute [nolint defsWithUnderscore] youngConst observerLyapunovVp
 
 end Papers.arxiv_2605_19992
 

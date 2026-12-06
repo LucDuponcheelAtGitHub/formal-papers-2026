@@ -10,8 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Basic.Finite.Prod
-public import Mathlib.Data.Set.Finite.Lattice
+import Mathlib.Basic.Finite.Prod
+import Mathlib.Data.Set.Finite.Lattice
+import Papers.arxiv_2605_24717.RefutationSoundness
 public import Papers.arxiv_2605_24717.RefutationCompleteness
 
 /-!

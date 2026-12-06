@@ -17,9 +17,7 @@ public import Papers.arxiv_2604_14924.DynamicMultiplier
 /-!
 # Primal Control Value Instantiations of Dynamic Duality, Homogeneity, and Feedback Control
 
-Instantiates Theorems `\ref{prop of V}` (`Theorem 4.2`),
-`\ref{thm:Lagrange multiplier identity and homogeneity}` (`Theorem 4.3`), and
-`\ref{thm-opt-value}` (`Theorem 4.4`) of `main.tex`
+Instantiates Theorems 4.2, 4.3, and 4.4 of `main.tex`
 (`arXiv:2604.14924v1`) directly on the true stochastic control value functions
 `fun t x ↦ discountedControlValue M U hW t.toNNReal T x` (for general `L`),
 `fun t x ↦ pointwiseControlValue M U hW t.toNNReal T x` (for `L = 0`), and
@@ -30,15 +28,14 @@ value-function hypothesis binders.
 
 * `eqOn_discountedControlValue_dualValueFun`, `eqOn_pointwiseControlValue_dualValueFun`,
   `eqOn_terminalProblemValue_dualValueFun`.
-* **Theorem 4.2 (`\ref{prop of V}`) on primal control values**:
+* **Theorem 4.2 on primal control values**:
   `dynConjFun_discountedControlValue`, `dynConjPoint_discountedControlValue`,
   `hasDerivAt_dynConjFun_discountedControlValue`,
   `strictConvexOn_dynConjFun_discountedControlValue`,
   `dynConj_consistency_pointwiseControlValue`,
   `hasDerivAt_and_strictConvexOn_dynConjFun_pointwiseControlValue`,
   `dynConjFun_terminalProblemValue`, `dynConjPoint_terminalProblemValue`.
-* **Theorem 4.3 (`\ref{thm:Lagrange multiplier identity and homogeneity}`) on primal control
-  values**:
+* **Theorem 4.3 on primal control values**:
   `dynConjDual_discountedControlValue`, `hasDerivAt_discountedControlValue`,
   `dynConj_duality_pointwiseControlValue`, `dynConjDual_terminalProblemValue`,
   `hasDerivAt_terminalProblemValue`,
@@ -47,7 +44,7 @@ value-function hypothesis binders.
   `dynConjDual_optimalWealthProcess_zero_pointwiseControlValue_ae`,
   `condExp_comap_pricingKernel_optimalWealthProcess_discountedControlValue`,
   `condExp_comap_pricingKernel_conjPoint_sub_discountedControlValue`.
-* **Theorem 4.4 (`\ref{thm-opt-value}`) on primal control values**:
+* **Theorem 4.4 on primal control values**:
   `contDiffOn_dynConjPoint_discountedControlValue`,
   `optimal_wealth_and_portfolio_representation_discountedControlValue`,
   `optimalPortfolio_eq_inv_vol_of_isSymm_discountedControlValue_ae`,
@@ -110,7 +107,7 @@ theorem eqOn_pointwiseControlValue_dualValueFun (M : BlackScholesMarket d)
     rwa [discountedDom_zero_eq_Ioi, ← dualDom_zero_eq_Ioi]
   rw [pointwiseControlValue_eq_dualValueFun_of_L_zero M hW hc hθ hU hInada hPoly hT hlt hx', hcoe]
 
-/-- For `t ∈ [0, T)`, the static budget-constrained terminal value function (`\eqref{prob-kernel}`)
+/-- For `t ∈ [0, T)`, the static budget-constrained terminal value function (Eq. (3.1))
 `x ↦ terminalProblemValue M U ℱ P W t.toNNReal T x` agrees with `dualValueFun M U t` on
 `discountedDom L M t`. -/
 theorem eqOn_terminalProblemValue_dualValueFun (M : BlackScholesMarket d)
@@ -152,9 +149,9 @@ private lemma eqOn_pointwiseControlValue_dualValueFun_Ico (M : BlackScholesMarke
   eqOn_pointwiseControlValue_dualValueFun M hW hc hθ hU hInada hPoly hT t.coe_nonneg
     (hT ▸ (by exact_mod_cast ht.2))
 
-/-! ### 1. Theorem 4.2 (`\ref{prop of V}`) on Primal Control Value Functions -/
+/-! ### 1. Theorem 4.2 on Primal Control Value Functions -/
 
-/-- Consistency `v(t, y) = 𝔼[V(y Z_{t,T})]` (`\label{prop of V}`, `\eqref{eq:def of v}`) for the
+/-- Consistency `v(t, y) = 𝔼[V(y Z_{t,T})]` (Theorem 4.2) for the
 primal discounted control value function `u(t, x) =
   discountedControlValue M U hW t.toNNReal T x`. -/
 theorem dynConjFun_discountedControlValue (M : BlackScholesMarket d)
@@ -169,7 +166,7 @@ theorem dynConjFun_discountedControlValue (M : BlackScholesMarket d)
   dynConjFun_discountedDom M hU hInada hPoly hθ htT
     (eqOn_discountedControlValue_dualValueFun M hW hc hθ hU hInada hPoly hT ht0 htT) hy
 
-/-- Consistency `i(t, y) = g(t, y)` (`\label{prop of V}`, `\eqref{eq:def of v}`) for the primal
+/-- Consistency `i(t, y) = g(t, y)` (Theorem 4.2) for the primal
 discounted control value function `u(t, x) = discountedControlValue M U hW t.toNNReal T x`. -/
 theorem dynConjPoint_discountedControlValue (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun s ↦ W i s ω))
@@ -183,7 +180,7 @@ theorem dynConjPoint_discountedControlValue (M : BlackScholesMarket d)
   dynConjPoint_discountedDom M hU hInada hPoly hθ htT
     (eqOn_discountedControlValue_dualValueFun M hW hc hθ hU hInada hPoly hT ht0 htT) hy
 
-/-- Derivative identity `\partial_y v(t, y) = -g(t, y)` (`\eqref{eq:deriv of v}`) for the primal
+/-- Derivative identity `\partial_y v(t, y) = -g(t, y)` (Eq. (5.13)) for the primal
 discounted control value function. -/
 theorem hasDerivAt_dynConjFun_discountedControlValue (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun s ↦ W i s ω))
@@ -212,7 +209,7 @@ theorem strictConvexOn_dynConjFun_discountedControlValue (M : BlackScholesMarket
   strictConvexOn_dynConjFun_discountedDom M hU hInada hPoly hθ htT
     (eqOn_discountedControlValue_dualValueFun M hW hc hθ hU hInada hPoly hT ht0 htT)
 
-/-- Theorem `\ref{prop of V}` (`v(t, y) = 𝔼[V(y Z_{t,T})] = 𝔼[U(I(y Z_{t,T}))] - y g(t, y)` and
+/-- Theorem 4.2 (`v(t, y) = 𝔼[V(y Z_{t,T})] = 𝔼[U(I(y Z_{t,T}))] - y g(t, y)` and
 `i(t, y) = g(t, y)`) instantiated directly on `pointwiseControlValue` for `L = 0` (`D_U = (0, ∞)`
 and `D_I = (0, ∞)`). -/
 theorem dynConj_consistency_pointwiseControlValue (M : BlackScholesMarket d)
@@ -229,7 +226,7 @@ theorem dynConj_consistency_pointwiseControlValue (M : BlackScholesMarket d)
   dynConj_consistency_dualDom_zero M hU hInada hPoly hθ htT
     (eqOn_pointwiseControlValue_dualValueFun M hW hc hθ hU hInada hPoly hT ht0 htT) hy
 
-/-- `\eqref{eq:deriv of v}` (`\partial_y v(t, y) = -g(t, y)`) and strict convexity of `v(t, ·)`
+/-- Eq. (5.13) (`\partial_y v(t, y) = -g(t, y)`) and strict convexity of `v(t, ·)`
 instantiated directly on `pointwiseControlValue` for `L = 0`. -/
 theorem hasDerivAt_and_strictConvexOn_dynConjFun_pointwiseControlValue (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun s ↦ W i s ω))
@@ -246,7 +243,7 @@ theorem hasDerivAt_and_strictConvexOn_dynConjFun_pointwiseControlValue (M : Blac
     (eqOn_pointwiseControlValue_dualValueFun M hW hc hθ hU hInada hPoly hT ht0 htT)
 
 /-- Consistency `v(t, y) = 𝔼[V(y Z_{t,T})]` for the static budget-constrained
-terminal value function `terminalProblemValue` (`\eqref{prob-kernel}`). -/
+terminal value function `terminalProblemValue` (Eq. (3.1)). -/
 theorem dynConjFun_terminalProblemValue (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun s ↦ W i s ω))
     (hθ : M.marketPriceOfRisk ≠ 0) {U : ℝ → EReal} {L : ℝ}
@@ -260,7 +257,7 @@ theorem dynConjFun_terminalProblemValue (M : BlackScholesMarket d)
     (eqOn_terminalProblemValue_dualValueFun M hW hc hθ hU hInada hPoly hT ht0 htT) hy
 
 /-- Consistency `i(t, y) = g(t, y)` for the static budget-constrained
-terminal value function `terminalProblemValue` (`\eqref{prob-kernel}`). -/
+terminal value function `terminalProblemValue` (Eq. (3.1)). -/
 theorem dynConjPoint_terminalProblemValue (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun s ↦ W i s ω))
     (hθ : M.marketPriceOfRisk ≠ 0) {U : ℝ → EReal} {L : ℝ}
@@ -273,10 +270,9 @@ theorem dynConjPoint_terminalProblemValue (M : BlackScholesMarket d)
   dynConjPoint_discountedDom M hU hInada hPoly hθ htT
     (eqOn_terminalProblemValue_dualValueFun M hW hc hθ hU hInada hPoly hT ht0 htT) hy
 
-/-! ### 2. Theorem 4.3 (`\ref{thm:Lagrange multiplier identity and homogeneity}`) -/
+/-! ### 2. Theorem 4.3 -/
 
-/-- Theorem `\ref{thm:Lagrange multiplier identity and homogeneity}`(i) (`λ(t, x) = Y(t, x)`)
-instantiated directly on `discountedControlValue`. -/
+/-- Theorem 4.3(i) (`λ(t, x) = Y(t, x)`) instantiated directly on `discountedControlValue`. -/
 theorem dynConjDual_discountedControlValue (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun s ↦ W i s ω))
     (hθ : M.marketPriceOfRisk ≠ 0) {U : ℝ → EReal} {L : ℝ}
@@ -289,8 +285,8 @@ theorem dynConjDual_discountedControlValue (M : BlackScholesMarket d)
   dynConjDual_discountedDom M hU hInada hPoly hθ htT
     (eqOn_discountedControlValue_dualValueFun M hW hc hθ hU hInada hPoly hT ht0 htT) hx
 
-/-- Theorem `\ref{thm:Lagrange multiplier identity and homogeneity}`(i) marginal value identity
-`\partial_x u(t, x) = λ(t, x)` instantiated directly on `discountedControlValue`. -/
+/-- Theorem 4.3(i) marginal value identity `\partial_x u(t, x) = λ(t, x)` instantiated directly on
+`discountedControlValue`. -/
 theorem hasDerivAt_discountedControlValue (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun s ↦ W i s ω))
     (hθ : M.marketPriceOfRisk ≠ 0) {U : ℝ → EReal} {L : ℝ}
@@ -305,9 +301,8 @@ theorem hasDerivAt_discountedControlValue (M : BlackScholesMarket d)
     (u := fun s z ↦ discountedControlValue M U hW s.toNNReal T z) htT
     (eqOn_discountedControlValue_dualValueFun M hW hc hθ hU hInada hPoly hT ht0 htT) hx
 
-/-- Theorem `\ref{thm:Lagrange multiplier identity and homogeneity}`(i)
-(`λ(t, x) = Y(t, x)` and `\partial_x u(t, x) = λ(t, x)`) instantiated directly on
-`pointwiseControlValue` for `L = 0`. -/
+/-- Theorem 4.3(i) (`λ(t, x) = Y(t, x)` and `\partial_x u(t, x) = λ(t, x)`) instantiated
+directly on `pointwiseControlValue` for `L = 0`. -/
 theorem dynConj_duality_pointwiseControlValue (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun s ↦ W i s ω))
     (hθ : M.marketPriceOfRisk ≠ 0) {U : ℝ → EReal}
@@ -320,8 +315,8 @@ theorem dynConj_duality_pointwiseControlValue (M : BlackScholesMarket d)
   dynConj_duality_dualDom_zero M hU hInada hPoly hθ htT
     (eqOn_pointwiseControlValue_dualValueFun M hW hc hθ hU hInada hPoly hT ht0 htT) hx
 
-/-- Theorem `\ref{thm:Lagrange multiplier identity and homogeneity}`(i) (`λ(t, x) = Y(t, x)`)
-instantiated directly on `terminalProblemValue` (`\eqref{prob-kernel}`). -/
+/-- Theorem 4.3(i) (`λ(t, x) = Y(t, x)`) instantiated directly on `terminalProblemValue`
+(Eq. (3.1)). -/
 theorem dynConjDual_terminalProblemValue (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun s ↦ W i s ω))
     (hθ : M.marketPriceOfRisk ≠ 0) {U : ℝ → EReal} {L : ℝ}
@@ -334,8 +329,8 @@ theorem dynConjDual_terminalProblemValue (M : BlackScholesMarket d)
   dynConjDual_discountedDom M hU hInada hPoly hθ htT
     (eqOn_terminalProblemValue_dualValueFun M hW hc hθ hU hInada hPoly hT ht0 htT) hx
 
-/-- Theorem `\ref{thm:Lagrange multiplier identity and homogeneity}`(i) marginal value identity
-`\partial_x u(t, x) = λ(t, x)` instantiated directly on `terminalProblemValue`. -/
+/-- Theorem 4.3(i) marginal value identity `\partial_x u(t, x) = λ(t, x)` instantiated directly on
+`terminalProblemValue`. -/
 theorem hasDerivAt_terminalProblemValue (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun s ↦ W i s ω))
     (hθ : M.marketPriceOfRisk ≠ 0) {U : ℝ → EReal} {L : ℝ}
@@ -350,9 +345,8 @@ theorem hasDerivAt_terminalProblemValue (M : BlackScholesMarket d)
     (u := fun s z ↦ terminalProblemValue M U ℱ P W s.toNNReal T z) htT
     (eqOn_terminalProblemValue_dualValueFun M hW hc hθ hU hInada hPoly hT ht0 htT) hx
 
-/-- Theorem `\ref{thm:Lagrange multiplier identity and homogeneity}`(ii) general-start `[t₀, T)`
-simultaneous multiplicative homogeneity `λ(t, X^*_t) = λ(t₀, x₀) Z_{t₀, t}` instantiated directly
-on `discountedControlValue`. -/
+/-- Theorem 4.3(ii) general-start `[t₀, T)` simultaneous multiplicative homogeneity
+`λ(t, X^*_t) = λ(t₀, x₀) Z_{t₀, t}` instantiated directly on `discountedControlValue`. -/
 theorem dynConjDual_optimalWealthProcess_discountedControlValue_ae (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun s ↦ W i s ω))
     (hθ : M.marketPriceOfRisk ≠ 0) {U : ℝ → EReal} {L : ℝ}
@@ -370,9 +364,8 @@ theorem dynConjDual_optimalWealthProcess_discountedControlValue_ae (M : BlackSch
   dynConjDual_optimalWealthProcess_ae M hW hc hθ hU hInada hPoly hT ht₀
     (eqOn_discountedControlValue_dualValueFun_Ico M hW hc hθ hU hInada hPoly hT t₀) hx₀
 
-/-- Theorem `\ref{thm:Lagrange multiplier identity and homogeneity}`(ii) simultaneous multiplicative
-homogeneity `λ(t, X^*_t) = λ(0, x₀) ξ_t` on `[0, T)` instantiated directly on
-`discountedControlValue`. -/
+/-- Theorem 4.3(ii) simultaneous multiplicative homogeneity `λ(t, X^*_t) = λ(0, x₀) ξ_t` on
+`[0, T)` instantiated directly on `discountedControlValue`. -/
 theorem dynConjDual_optimalWealthProcess_zero_discountedControlValue_ae (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun s ↦ W i s ω))
     (hθ : M.marketPriceOfRisk ≠ 0) {U : ℝ → EReal} {L : ℝ}
@@ -389,9 +382,8 @@ theorem dynConjDual_optimalWealthProcess_zero_discountedControlValue_ae (M : Bla
   dynConjDual_optimalWealthProcess_zero_simultaneous_ae M hW hc hθ hU hInada hPoly hT hTpos
     (eqOn_discountedControlValue_dualValueFun_Ico M hW hc hθ hU hInada hPoly hT 0) hx₀
 
-/-- Theorem `\ref{thm:Lagrange multiplier identity and homogeneity}`(ii) simultaneous multiplicative
-homogeneity `λ(t, X^*_t) = λ(0, x₀) ξ_t` on `[0, T)` instantiated directly on
-`pointwiseControlValue` for `L = 0` (`dualDom 0 M = (0, ∞)`). -/
+/-- Theorem 4.3(ii) simultaneous multiplicative homogeneity `λ(t, X^*_t) = λ(0, x₀) ξ_t` on
+`[0, T)` instantiated directly on `pointwiseControlValue` for `L = 0` (`dualDom 0 M = (0, ∞)`). -/
 theorem dynConjDual_optimalWealthProcess_zero_pointwiseControlValue_ae (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun s ↦ W i s ω))
     (hθ : M.marketPriceOfRisk ≠ 0) {U : ℝ → EReal}
@@ -408,7 +400,7 @@ theorem dynConjDual_optimalWealthProcess_zero_pointwiseControlValue_ae (M : Blac
   dynConjDual_optimalWealthProcess_zero_dualDom_ae M hW hc hθ hU hInada hPoly hT hTpos
     (eqOn_pointwiseControlValue_dualValueFun_Ico M hW hc hθ hU hInada hPoly hT 0) hx₀
 
-/-- Conditional expectation identity `\eqref{eq:Lagrange multiplier equality}` (`X^*_t =
+/-- Conditional expectation identity Eq. (5.17) (`X^*_t =
 𝔼[Z_{t,T} I(λ(t, X^*_t) Z_{t,T}) | σ(ξ_t)]` a.s.) instantiated directly on
 `discountedControlValue`. -/
 theorem condExp_comap_pricingKernel_optimalWealthProcess_discountedControlValue
@@ -454,7 +446,7 @@ theorem condExp_comap_pricingKernel_conjPoint_sub_discountedControlValue
     (eqOn_discountedControlValue_dualValueFun M hW hc hθ hU hInada hPoly hT t.coe_nonneg
       (hT ▸ (by exact_mod_cast ht)))
 
-/-! ### 3. Theorem 4.4 (`\ref{thm-opt-value}`) on Primal Control Value Functions -/
+/-! ### 3. Theorem 4.4 on Primal Control Value Functions -/
 
 /-- Automatic `C^∞` smoothness of `ξ ↦ i(t, λ(0, x₀) ξ)` on `(0, ∞)` instantiated directly on
 `discountedControlValue`. -/
@@ -474,10 +466,10 @@ theorem contDiffOn_dynConjPoint_discountedControlValue (M : BlackScholesMarket d
     (eqOn_discountedControlValue_dualValueFun M hW hc hθ hU hInada hPoly hT ht0 htT)
     hx₀
 
-/-- Theorem `\ref{thm-opt-value}` (terminal wealth `X^*_T = I(λ(0, x₀) ξ_T)`, automatic `C^∞`
+/-- Theorem 4.4 (terminal wealth `X^*_T = I(λ(0, x₀) ξ_T)`, automatic `C^∞`
 regularity of `ξ ↦ i(t, λ(0, x₀) ξ)`, dynamic conjugate wealth representation
 `X^*_t = i(t, λ(0, x₀) ξ_t) = i(t, λ(t, X^*_t))` on `[0, T)`, and deterministic feedback portfolio
-`π^*_t = Π(t, X^*_t)` on `(0, T)`) instantiated directly on `discountedControlValue`. -/
+`π^*_t = Π(t, X^*_t)` on `[0, T)`) instantiated directly on `discountedControlValue`. -/
 theorem optimal_wealth_and_portfolio_representation_discountedControlValue
     (M : BlackScholesMarket d) (hW : IsFilteredIndepPreBrownian ℱ W P)
     (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun s ↦ W i s ω)) (hθ : M.marketPriceOfRisk ≠ 0)
@@ -502,7 +494,7 @@ theorem optimal_wealth_and_portfolio_representation_discountedControlValue
         dynConjPoint U M.horizon (discountedDom L M) u (t : ℝ)
           (dynConjDual U M.horizon (discountedDom L M) u (t : ℝ)
             (optimalWealthProcess M U hW hθ 0 T x₀ t ω))) ∧
-    (∀ᵐ ω ∂P, ∀ t ∈ Set.Ioo (0 : ℝ≥0) T,
+    (∀ᵐ ω ∂P, ∀ t ∈ Set.Ico (0 : ℝ≥0) T,
       optimalPortfolio M U W 0 T x₀ t ω =
         feedbackPortfolioMap M U (discountedDom L M) u (t : ℝ)
           (optimalWealthProcess M U hW hθ 0 T x₀ t ω)) :=
@@ -520,7 +512,7 @@ theorem optimalPortfolio_eq_inv_vol_of_isSymm_discountedControlValue_ae
     (hT : (T : ℝ) = M.horizon) (hTpos : (0 : ℝ≥0) < T)
     {x₀ : ℝ} (hx₀ : x₀ ∈ discountedDom L M 0) :
     let u := fun s z ↦ discountedControlValue M U hW s.toNNReal T z
-    ∀ᵐ ω ∂P, ∀ t ∈ Set.Ioo (0 : ℝ≥0) T,
+    ∀ᵐ ω ∂P, ∀ t ∈ Set.Ico (0 : ℝ≥0) T,
       optimalPortfolio M U W 0 T x₀ t ω =
         WithLp.toLp 2 (M.vol⁻¹.mulVec
           (-(dynConjDual U M.horizon (discountedDom L M) u (t : ℝ)
@@ -532,7 +524,7 @@ theorem optimalPortfolio_eq_inv_vol_of_isSymm_discountedControlValue_ae
   optimalPortfolio_eq_inv_vol_of_isSymm_ae M hsym hW hc hθ hU hInada hPoly hT hTpos
     (eqOn_discountedControlValue_dualValueFun_Ico M hW hc hθ hU hInada hPoly hT 0) hx₀
 
-/-- Theorem `\ref{thm-opt-value}` instantiated directly on `pointwiseControlValue` for `L = 0`
+/-- Theorem 4.4 instantiated directly on `pointwiseControlValue` for `L = 0`
 (`dualDom 0 M = (0, ∞)`). -/
 theorem optimal_wealth_and_portfolio_representation_pointwiseControlValue
     (M : BlackScholesMarket d) (hW : IsFilteredIndepPreBrownian ℱ W P)
@@ -558,7 +550,7 @@ theorem optimal_wealth_and_portfolio_representation_pointwiseControlValue
         dynConjPoint U M.horizon (fun _ ↦ dualDom 0 M) u (t : ℝ)
           (dynConjDual U M.horizon (fun _ ↦ dualDom 0 M) u (t : ℝ)
             (optimalWealthProcess M U hW hθ 0 T x₀ t ω))) ∧
-    (∀ᵐ ω ∂P, ∀ t ∈ Set.Ioo (0 : ℝ≥0) T,
+    (∀ᵐ ω ∂P, ∀ t ∈ Set.Ico (0 : ℝ≥0) T,
       optimalPortfolio M U W 0 T x₀ t ω =
         feedbackPortfolioMap M U (fun _ ↦ dualDom 0 M) u (t : ℝ)
           (optimalWealthProcess M U hW hθ 0 T x₀ t ω)) :=

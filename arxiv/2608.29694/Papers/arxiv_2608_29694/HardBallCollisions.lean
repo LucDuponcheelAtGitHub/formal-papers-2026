@@ -15,6 +15,7 @@ public import Papers.arxiv_2608_29694.HardBallDynamics
 import Mathlib.Analysis.Convex.PathConnected
 import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.Topology.Algebra.MvPolynomial
+import Papers.arxiv_2608_29694.PolynomialContinuation
 
 /-!
 # Global Polynomial Continuation and Boundary Collision Laws for Hard-Ball Gases
@@ -43,7 +44,7 @@ dense hard-ball gases* (`arXiv:2608.29694`). All results are proved under standa
     `wall_collision_poly_law`, `pair_collision_poly_law`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Set Topology
@@ -57,6 +58,7 @@ section ContinuationAndBoundaries
 
 /-- Joint evaluation of a multivariate polynomial in `(q, p)` variables indexed by
 `(Fin N × Fin d) ⊕ (Fin N × Fin d)` on `ConfigSpace d N`. -/
+@[expose]
 def evalConfigJointPoly {d N : ℕ}
     (P : MvPolynomial ((Fin N × Fin d) ⊕ (Fin N × Fin d)) ℝ)
     (q p : ConfigSpace d N) : ℝ :=

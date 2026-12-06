@@ -168,19 +168,21 @@ inductive ModalOp : List ModalSort.{u} → ModalSort.{u} → Type u
   /-- The diamond modality `◇`. -/
   | poss : ModalOp [.wff] .wff
 
-/-- The mono-sorted monadic signature `ModalBase` with one modality `◇`. -/
+/-- The mono-sorted monadic signature `ModalBase` with one modality `◇` and non-empty countable
+constant nominals `ULift String`. -/
 abbrev modalBaseSig : Signature.{u} where
   S := ModalSort.{u}
   Op := ModalOp.{u}
-  ctNom := fun _ ↦ PEmpty.{u + 1}
+  ctNom := fun _ ↦ ULift.{u} String
 
 /-- The symbol table `ModalBase` parameterized by an arbitrary type `Atom` of propositional
-variables. -/
+variables, keeping `ModalBase` as a genuine mono-sorted hybrid signature with constant nominals,
+non-constant nominals, and state variables (`ULift String`). -/
 abbrev modalBaseSymbols (Atom : Type u) : Symbols.{u} where
   sig := modalBaseSig.{u}
   prop := fun _ ↦ Atom
-  nom := fun _ ↦ PEmpty.{u + 1}
-  svar := fun _ ↦ PEmpty.{u + 1}
+  nom := fun _ ↦ ULift.{u} String
+  svar := fun _ ↦ ULift.{u} String
 
 /-- A decidable syntactic fragment is a Boolean predicate on formula lists (Section 4.4). -/
 abbrev Fragment (symbs : Symbols.{u}) : Type u :=
@@ -210,6 +212,21 @@ applications, disjunction, and negation, and rejecting all hybrid constructors (
       | .paste _ _ _ _ _ _ _ _ p => p.inFragment P
       | .gen _ p => p.inFragment P
       | _ => true
+
+/-- Non-vacuity of `isBase`: non-constant nominals are rejected by `isBase`. -/
+theorem isBase_nom_false (Atom : Type u) (j : ULift.{u} String) :
+    isBase [.wff] (.nom (.nom j) : Form (modalBaseSymbols Atom) .wff) = false :=
+  rfl
+
+/-- Non-vacuity of `isBase`: constant nominals are rejected by `isBase`. -/
+theorem isBase_ctNom_false (Atom : Type u) (c : ULift.{u} String) :
+    isBase [.wff] (.nom (.ctNom c) : Form (modalBaseSymbols Atom) .wff) = false :=
+  rfl
+
+/-- Non-vacuity of `isBase`: state variables are rejected by `isBase`. -/
+theorem isBase_svar_false (Atom : Type u) (x : ULift.{u} String) :
+    isBase [.wff] (.svar x : Form (modalBaseSymbols Atom) .wff) = false :=
+  rfl
 
 /-- A formula in the basic modal fragment (`Modal`, Section 4.4). -/
 @[ext] structure Modal (Atom : Type u) : Type u where
@@ -397,29 +414,45 @@ def posNecActual (φ : Modal Atom) : S5Proof (φ.box.diamond.imp φ) := by
 
 end S5Proof
 
+/-- Non-vacuity of `Proof.inFragment isBase` on `modalBaseSymbols`: a proof whose conclusion lies
+in `isBase` can fail `Proof.inFragment isBase` if an intermediate subproof uses hybrid axioms. -/
+theorem inFragment_nonvacuous {Atom : Type u} (p : Atom) :
+    let φ : Modal Atom := Modal.imp (Modal.prop p) (Modal.prop p)
+    let j : Nominal (modalBaseSymbols Atom) .wff := .nom (ULift.up "j")
+    let q : Proof (s5Axioms Atom) .wff φ.toForm :=
+      .mp
+        (.prop (by
+          intro v
+          simp only [φ, Modal.imp, Modal.prop, FormL.propEval_imp]
+          tauto))
+        (.ref j)
+    isBase [.wff] φ.toForm = true ∧ q.inFragment isBase = false := by
+  refine ⟨rfl, ?_⟩
+  simp [Proof.inFragment, isBase]
+
 /-! ### Upstream `Cslib.Logics.Modal.Unimodal` Bridge & S5 Soundness -/
 
 /-- Wraps a binary relation `r` on a nonempty world type `W` as a `modalBaseSig` Kripke frame. -/
-abbrev modalFrameOfRel (W : Type v) [Nonempty W] (r : W → W → Prop) :
+noncomputable abbrev modalFrameOfRel (W : Type v) [Nonempty W] (r : W → W → Prop) :
     Frame.{u, v} modalBaseSig.{u} where
   W := fun _ ↦ W
   wNonempty := fun _ ↦ ‹Nonempty W›
   R := fun {_ _} op ↦
     match op with
     | .poss => { p | r p.1 p.2 }
-  ctVal := fun c ↦ PEmpty.elim c
+  ctVal := fun _ ↦ Classical.choice ‹Nonempty W›
 
 /-- Translates an upstream `Cslib.Logic.Modal.Unimodal.Model` into a `modalBaseSymbols` model. -/
-abbrev modalModelOfCslib {W : Type v} [Nonempty W] {Atom : Type u}
+noncomputable abbrev modalModelOfCslib {W : Type v} [Nonempty W] {Atom : Type u}
     (m : Cslib.Logic.Modal.Unimodal.Model W Atom) : Model.{u, v} (modalBaseSymbols Atom) where
   fr := modalFrameOfRel W m.toFrame.rel
   valProp := fun p ↦ { w | m.v w p }
-  valNom := fun j ↦ PEmpty.elim j
+  valNom := fun _ ↦ Classical.choice ‹Nonempty W›
 
-/-- Empty assignment for `modalBaseSymbols` (which has no state variables). -/
-abbrev modalEmptyAssign {Atom : Type u} {fr : Frame.{u, v} modalBaseSig.{u}} :
+/-- Default assignment for `modalBaseSymbols` frames. -/
+noncomputable def modalDefaultAssign {Atom : Type u} {fr : Frame.{u, v} modalBaseSig.{u}} :
     Assignment (modalBaseSymbols Atom) fr :=
-  fun _ x ↦ PEmpty.elim x
+  fun s _ ↦ Classical.choice (fr.wNonempty s)
 
 section CslibBridge
 
@@ -459,18 +492,28 @@ where
       · rintro ⟨w', hr, hw'⟩
         exact ⟨w', (sat_aux ψ hψ' w').mpr ((Cslib.Logic.Modal.derivation_def (m := m)).mpr hw'), hr⟩
 
-private theorem sat_modal_congr {Atom : Type u}
-    {M₁ M₂ : Model.{u, v} (modalBaseSymbols Atom)} (hM : M₁ = M₂)
-    (g₁ : Assignment (modalBaseSymbols Atom) M₁.fr)
-    (g₂ : Assignment (modalBaseSymbols Atom) M₂.fr)
-    (φ : Modal Atom) (w₁ : M₁.fr.W .wff) (w₂ : M₂.fr.W .wff) (hw : HEq w₁ w₂) :
-    Sat M₁ g₁ φ.toForm w₁ ↔ Sat M₂ g₂ φ.toForm w₂ := by
-  subst hM
-  cases hw
-  have hg : g₁ = g₂ := by
-    funext _ x
-    exact PEmpty.elim x
-  rw [hg]
+private theorem sat_isBase_of_same_fr_valProp {Atom : Type u}
+    {fr : Frame.{u, v} modalBaseSig.{u}}
+    {vp : ∀ {s : ModalSort.{u}}, (modalBaseSymbols Atom).prop s → Set (fr.W s)}
+    {vn₁ vn₂ : ∀ {s : ModalSort.{u}}, (modalBaseSymbols Atom).nom s → fr.W s}
+    (g₁ g₂ : Assignment (modalBaseSymbols Atom) fr)
+    (ψ : Form (modalBaseSymbols Atom) .wff) (hψ : isBase [.wff] ψ = true) (w : fr.W .wff) :
+    Sat ⟨fr, vp, vn₁⟩ g₁ ψ w ↔ Sat ⟨fr, vp, vn₂⟩ g₂ ψ w := by
+  match ψ with
+  | .prop _ => rfl
+  | .neg ψ' =>
+    simp only [Sat.neg_iff]
+    exact not_congr (sat_isBase_of_same_fr_valProp g₁ g₂ ψ' hψ w)
+  | .or ψ₁ ψ₂ =>
+    simp only [isBase, Bool.and_eq_true] at hψ
+    simp only [Sat.or_iff]
+    exact or_congr
+      (sat_isBase_of_same_fr_valProp g₁ g₂ ψ₁ hψ.1 w)
+      (sat_isBase_of_same_fr_valProp g₁ g₂ ψ₂ hψ.2 w)
+  | .appl .poss ψ' =>
+    simp only [Sat.appl_iff]
+    refine exists_congr fun w' ↦ and_congr ?_ Iff.rfl
+    exact sat_isBase_of_same_fr_valProp g₁ g₂ ψ' hψ w'
 
 /-- Every reflexive, right-Euclidean Kripke relation yields a frame in $Fr(\mathrm{S5})$, proved
 via upstream `Cslib.Logic.Modal.Satisfies.unimodal_t`, `t_box_diamond`, and `unimodal_five`. -/
@@ -488,15 +531,28 @@ theorem modalFrameOfRel_mem_s5FrClass {W : Type v} [Nonempty W] {Atom : Type u}
   let csFrame : Cslib.Frame W (Cslib.Logic.Modal.τUnimodal Atom) := Cslib.Frame.ofRelation r
   let csModel : Cslib.Logic.Modal.Unimodal.Model W Atom :=
     ⟨csFrame, fun w' p ↦ w' ∈ @vp' ModalSort.wff p⟩
-  have hModEq :
-      ({ fr := modalFrameOfRel W r, valProp := vp', valNom := vn' } :
-          Model.{u, v} (modalBaseSymbols Atom)) =
-        modalModelOfCslib csModel := by
-    congr 1
-    funext s' j
-    exact PEmpty.elim j
-  rw [sat_modal_congr hModEq g modalEmptyAssign φ w w HEq.rfl,
-    sat_modal_iff_cslib, Cslib.Logic.Modal.derivation_def]
+  have hVp :
+      (vp' : ∀ {s : ModalSort.{u}},
+          (modalBaseSymbols Atom).prop s → Set ((modalFrameOfRel W r).W s)) =
+        fun {_} p ↦ { w' | csModel.v w' p } := by
+    funext s' p
+    cases s'
+    rfl
+  have hSatEq :
+      Sat
+          ({ fr := modalFrameOfRel W r, valProp := vp',
+              valNom := (modalModelOfCslib csModel).valNom } :
+              Model.{u, v} (modalBaseSymbols Atom))
+          modalDefaultAssign φ.toForm w ↔
+        Sat (modalModelOfCslib csModel) modalDefaultAssign φ.toForm w :=
+    (congrArg (fun vp0 : ∀ {s : ModalSort.{u}},
+        (modalBaseSymbols Atom).prop s → Set ((modalFrameOfRel W r).W s) ↦
+      Sat ({ fr := modalFrameOfRel W r, valProp := vp0,
+              valNom := (modalModelOfCslib csModel).valNom } :
+            Model.{u, v} (modalBaseSymbols Atom))
+        modalDefaultAssign φ.toForm w) hVp).to_iff
+  rw [sat_isBase_of_same_fr_valProp g modalDefaultAssign φ.toForm φ.isBase_toForm w,
+    hSatEq, sat_modal_iff_cslib, Cslib.Logic.Modal.derivation_def]
   cases hSchema with
   | axT θ =>
     have hT := Cslib.Logic.Modal.Satisfies.unimodal_t csFrame θ.toCslib
@@ -541,8 +597,8 @@ theorem s5Proof_valid_cslib {W : Type v} [Nonempty W] {Atom : Type u}
     Cslib.Logic.Modal.Satisfies m w φ.toCslib := by
   have hMem : modalModelOfCslib m ∈ FrClass.{u, v} (s5Axioms Atom) :=
     modalFrameOfRel_mem_s5FrClass m.toFrame.rel (modalModelOfCslib m) rfl
-  have hSat := soundness p.proof (modalModelOfCslib m) hMem modalEmptyAssign w
-  exact (sat_modal_iff_cslib m modalEmptyAssign φ w).mp hSat
+  have hSat := soundness p.proof (modalModelOfCslib m) hMem modalDefaultAssign w
+  exact (sat_modal_iff_cslib m modalDefaultAssign φ w).mp hSat
 
 /-- Semantic validity of `posNecActual` ($\Diamond \Box \varphi \to \varphi$) on every reflexive,
 right-Euclidean `Cslib` unimodal model. -/

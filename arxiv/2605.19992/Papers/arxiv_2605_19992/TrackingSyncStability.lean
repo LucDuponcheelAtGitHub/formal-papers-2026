@@ -41,18 +41,18 @@ zero-disturbance exponential decay (`theorem_3_2_exp_decay_of_zero_disturbance`,
 
 ## Source correspondence
 
-* `MAS_arxive_0515.tex`, Section 3.2 (`\label{track-error}`, Remark at line 585) and Subsections
+* `MAS_arxive_0515.tex`, Section 3.2 (Theorem 3.2, Remark at line 585) and Subsections
   5.2–5.3 (lines 1317–1505).
 
 ## Formalization Notes
 
-* Equation (14) writes $\widetilde{\mathcal{C}}_i$ instead of
+* Equation (15) writes $\widetilde{\mathcal{C}}_i$ instead of
   $\max_r \widetilde{\mathcal{C}}_r$; `theorem_3_3_sync_error_bound_repaired` proves the repaired
-  bound and `theorem_3_3_sync_error_bound_uniform` recovers Equation (14) for uniform gains. See
+  bound and `theorem_3_3_sync_error_bound_uniform` recovers Equation (15) for uniform gains. See
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -186,7 +186,7 @@ private lemma tildeCalE_le_tildeCalD_of_closedLoop {N : ℕ} [NeZero N] (P : MAS
     (fun r ↦ (hcl.continuousOn_d₀ r).mono fun _ hs ↦ hs.1)
     (fun r ↦ (hcl.continuousOn_d₁ r).mono fun _ hs ↦ hs.1)
 
-/-- Single-step weighted tracking error bound (Equations (32) and (33) in Section 5.2). -/
+/-- Single-step weighted tracking error bound (Equations (49) and (51) in Section 5.2). -/
 theorem tracking_error_weighted_step_bound {N : ℕ} [NeZero N] (P : MASParams N)
     {u v qHat : Fin N → ℝ → ℝ → ℝ} {uRef : ℝ → ℝ → ℝ}
     {f : Fin N → ℝ → ℝ → ℝ} {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ}
@@ -256,7 +256,7 @@ private lemma tracking_error_step_le_calE {N : ℕ} [NeZero N] (P : MASParams N)
   have h5 := le_maxAgent (fun r ↦ normC0T T (fun t ↦ Real.exp (σ * t) * d₀ r t)) j
   rw [calE_def]; linarith
 
-/-- Right-boundary weighted tracking error bound (Equation (35) in Section 5.2). -/
+/-- Right-boundary weighted tracking error bound (Equation (54) in Section 5.2). -/
 theorem tracking_error_boundary_weighted_bound {N : ℕ} [NeZero N] (P : MASParams N)
     {u v qHat : Fin N → ℝ → ℝ → ℝ} {uRef : ℝ → ℝ → ℝ}
     {f : Fin N → ℝ → ℝ → ℝ} {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ}
@@ -280,7 +280,7 @@ theorem tracking_error_boundary_weighted_bound {N : ℕ} [NeZero N] (P : MASPara
       tracking_error_step_le_calE P hcl j hσ hs) i
   dsimp [X, A] at hrec; linarith
 
-/-- Exponentially weighted tracking error bound (Equation (36) in Section 5.2). -/
+/-- Exponentially weighted tracking error bound (Equation (55) in Section 5.2). -/
 theorem tracking_error_weighted_bound {N : ℕ} [NeZero N] (P : MASParams N)
     {u v qHat : Fin N → ℝ → ℝ → ℝ} {uRef : ℝ → ℝ → ℝ}
     {f : Fin N → ℝ → ℝ → ℝ} {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ}
@@ -318,7 +318,7 @@ theorem theorem_3_2_tracking_error_bound {N : ℕ} [NeZero N] (P : MASParams N)
 
 /-! ### Section 3: Section 5.3 — Synchronization error robustness analysis -/
 
-/-- Single-step weighted synchronization error bound (Equations (37) and (38) in Section 5.3). -/
+/-- Single-step weighted synchronization error bound (Equations (56) and (57) in Section 5.3). -/
 theorem sync_error_weighted_step_bound {N : ℕ} [NeZero N] (P : MASParams N)
     {u v qHat : Fin N → ℝ → ℝ → ℝ} {uRef : ℝ → ℝ → ℝ}
     {f : Fin N → ℝ → ℝ → ℝ} {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ}
@@ -347,18 +347,23 @@ theorem sync_error_weighted_step_bound {N : ℕ} [NeZero N] (P : MASParams N)
       (fun x ↦ observerErrorInit u₀ v₀ qHat₀ i x - observerErrorInit u₀ v₀ qHat₀ j x) :=
     { regularity := hobsi.regularity.sub hobsj.regularity
       pde := fun x hx s hs ↦ by
-        rw [partialT_sub hobsi.regularity hobsj.regularity,
-          partialXX_sub hobsi.regularity hobsj.regularity,
+        rw [partialT_sub hobsi.regularity hobsj.regularity (Ioo_subset_Icc_self hx) hs.le,
+          partialXX_sub hobsi.regularity hobsj.regularity (Ioo_subset_Icc_self hx) hs.le,
           hobsi.pde x hx s hs, hobsj.pde x hx s hs, fieldDiff_def]; ring
       bc_left := fun s hs ↦ by
-        rw [partialX_sub hobsi.regularity.differentiable_x hobsj.regularity.differentiable_x,
+        rw [partialX_sub (hobsi.regularity.differentiable_x s hs.le)
+            (hobsj.regularity.differentiable_x s hs.le) ⟨le_rfl, zero_le_one⟩,
           hobsi.bc_left s hs, hobsj.bc_left s hs, sub_zero]
       bc_right := fun s hs ↦ by
-        rw [partialX_sub hobsi.regularity.differentiable_x hobsj.regularity.differentiable_x,
+        rw [partialX_sub (hobsi.regularity.differentiable_x s hs.le)
+            (hobsj.regularity.differentiable_x s hs.le) ⟨zero_le_one, le_rfl⟩,
           hobsi.bc_right s hs, hobsj.bc_right s hs]; ring
       ic := fun x hx ↦ by rw [hobsi.ic x hx, hobsj.ic x hx] }
-  have hfij : ContinuousOn (Function.uncurry (fieldDiff f i j)) qBarInfty :=
-    (hcl.agent_sol i).continuousOn_f.sub (hcl.agent_sol j).continuousOn_f
+  have hfij : ContinuousOn (Function.uncurry (fieldDiff f i j)) qBarInfty := by
+    rw [show Function.uncurry (fieldDiff f i j) =
+        Function.uncurry (f i) - Function.uncurry (f j) from
+      funext fun ⟨_, _⟩ ↦ fieldDiff_def f i j _ _]
+    exact (hcl.agent_sol i).continuousOn_f.sub (hcl.agent_sol j).continuousOn_f
   let b₀ : ℝ → ℝ := fun s ↦
     (observerErrorField u v qHat i 0 s - observerErrorField u v qHat j 0 s) +
       signalDiff d₀ i j s
@@ -369,10 +374,12 @@ theorem sync_error_weighted_step_bound {N : ℕ} [NeZero N] (P : MASParams N)
   have hu1_time := continuousOn_slice_x (htr.regularity (prevAgent i)) ⟨zero_le_one, le_rfl⟩
   have hsy1_time :=
     continuousOn_slice_x (hsy.regularity (prevAgent i) (prevAgent j)) ⟨zero_le_one, le_rfl⟩
-  have hd₀_diff : ContinuousOn (signalDiff d₀ i j) (Ici 0) :=
-    (hcl.continuousOn_d₀ i).sub (hcl.continuousOn_d₀ j)
-  have hd₁_diff : ContinuousOn (signalDiff d₁ i j) (Ici 0) :=
-    (hcl.continuousOn_d₁ i).sub (hcl.continuousOn_d₁ j)
+  have hd₀_diff : ContinuousOn (signalDiff d₀ i j) (Ici 0) := by
+    rw [show signalDiff d₀ i j = d₀ i - d₀ j from funext (signalDiff_def d₀ i j)]
+    exact (hcl.continuousOn_d₀ i).sub (hcl.continuousOn_d₀ j)
+  have hd₁_diff : ContinuousOn (signalDiff d₁ i j) (Ici 0) := by
+    rw [show signalDiff d₁ i j = d₁ i - d₁ j from funext (signalDiff_def d₁ i j)]
+    exact (hcl.continuousOn_d₁ i).sub (hcl.continuousOn_d₁ j)
   have hdiff1 : ContinuousOn (fun s ↦
       (P.k i - P.k j) * trackingError u uRef (prevAgent i) 1 s + signalDiff d₁ i j s) (Ici 0) :=
     (continuousOn_const.mul hu1_time).add hd₁_diff
@@ -437,7 +444,7 @@ private lemma sync_error_step_le_tildeCalE {N : ℕ} [NeZero N] (P : MASParams N
     (div_nonneg (abs_nonneg (P.k i' - P.k j')) P.l_pos.le)
   rw [tildeCalE_def]; linarith
 
-/-- Right-boundary weighted synchronization error bound (Equation (40) in Section 5.3). -/
+/-- Right-boundary weighted synchronization error bound (Equation (59) in Section 5.3). -/
 theorem sync_error_boundary_weighted_bound {N : ℕ} [NeZero N] (P : MASParams N)
     {u v qHat : Fin N → ℝ → ℝ → ℝ} {uRef : ℝ → ℝ → ℝ}
     {f : Fin N → ℝ → ℝ → ℝ} {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ}
@@ -571,7 +578,7 @@ theorem theorem_3_3_sync_error_bound_repaired {N : ℕ} [NeZero N] (P : MASParam
   nlinarith
 
 /-- Synchronization error robustness bound under uniform control gains $k_r = k_0$
-(Equation (14)). -/
+(Equation (15)). -/
 theorem theorem_3_3_sync_error_bound_uniform {N : ℕ} [NeZero N] (P : MASParams N)
     {k₀ : ℝ} (hk : ∀ r : Fin N, P.k r = k₀)
     {u v qHat : Fin N → ℝ → ℝ → ℝ} {uRef : ℝ → ℝ → ℝ}

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: You-Gan Wang, Jinran Wu, Geoffrey J.
    McLachlan, "Learning from Uncertainty-dependent Missing Labels for Semi-supervised
-   Classification", arXiv:2608.23960, https://arxiv.org/abs/2608.23960. Original paper copyright
+   Classification", arXiv:2608.23960v1, https://arxiv.org/abs/2608.23960. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,7 +12,7 @@ module
 -/
 
 public import Mathlib.Probability.Distributions.Gaussian.Real
-public import Papers.arxiv_2608_23960.InformationDecomp
+public import Papers.arxiv_2608_23960.Setup
 public import TauCeti.Probability.Distributions.Gaussian.Mixture.Basic
 
 import Mathlib.Topology.Order.IntermediateValue
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.PolynomialMemLp
 
 Formalizes the homoscedastic two-class Gaussian discriminant model and exact Fisher-information
 formulas in Section 4.1 of Wang, Wu, and McLachlan, "Learning from
-Uncertainty-dependent Missing Labels for Semi-supervised Classification" (`arXiv:2608.23960`),
+Uncertainty-dependent Missing Labels for Semi-supervised Classification" (`arXiv:2608.23960v1`),
 under standard Lean axioms.
 
 1. **Homoscedastic Gaussian discriminant and posterior**: defines `gaussDiscriminant`,
@@ -69,7 +69,7 @@ discriminant, posterior, symmetric reduction, entropy derivative, `A(Y; δ)`, `I
 calibration `E[r_δ(Y)] = γ`, and the favorable missingness inequality.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,7 +90,7 @@ def gaussDiscriminant (π₁ μ₁ μ₂ σSq y : ℝ) : ℝ :=
 /-- Definitional unfolding of `gaussDiscriminant`. -/
 lemma gaussDiscriminant_def (π₁ μ₁ μ₂ σSq y : ℝ) :
     gaussDiscriminant π₁ μ₁ μ₂ σSq y =
-      Real.log (π₁ / (1 - π₁)) + ((y - μ₂) ^ 2 - (y - μ₁) ^ 2) / (2 * σSq) := rfl
+      Real.log (π₁ / (1 - π₁)) + ((y - μ₂) ^ 2 - (y - μ₁) ^ 2) / (2 * σSq) := by rfl
 
 /-- First-class posterior probability `τ₁(y) = sigmoid(gaussDiscriminant π₁ μ₁ μ₂ σSq y)`
 for the homoscedastic two-class Gaussian model. -/
@@ -99,7 +99,7 @@ def gaussPosterior (π₁ μ₁ μ₂ σSq y : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `gaussPosterior`. -/
 lemma gaussPosterior_def (π₁ μ₁ μ₂ σSq y : ℝ) :
-    gaussPosterior π₁ μ₁ μ₂ σSq y = Real.sigmoid (gaussDiscriminant π₁ μ₁ μ₂ σSq y) := rfl
+    gaussPosterior π₁ μ₁ μ₂ σSq y = Real.sigmoid (gaussDiscriminant π₁ μ₁ μ₂ σSq y) := by rfl
 
 /-- Strict positivity of `gaussPosterior` everywhere. -/
 lemma gaussPosterior_pos (π₁ μ₁ μ₂ σSq y : ℝ) : 0 < gaussPosterior π₁ μ₁ μ₂ σSq y :=
@@ -120,18 +120,18 @@ def gaussJointDensity (π₁ μ₁ μ₂ : ℝ) (σSq : ℝ≥0) (y : ℝ) (z : 
 lemma gaussJointDensity_def (π₁ μ₁ μ₂ : ℝ) (σSq : ℝ≥0) (y : ℝ) (z : Fin 2) :
     gaussJointDensity π₁ μ₁ μ₂ σSq y z =
       if z = 0 then π₁ * ProbabilityTheory.gaussianPDFReal μ₁ σSq y
-      else (1 - π₁) * ProbabilityTheory.gaussianPDFReal μ₂ σSq y := rfl
+      else (1 - π₁) * ProbabilityTheory.gaussianPDFReal μ₂ σSq y := by rfl
 
 /-- Evaluation of `gaussJointDensity` at class `z = 0`. -/
 @[simp, grind =]
 lemma gaussJointDensity_zero (π₁ μ₁ μ₂ : ℝ) (σSq : ℝ≥0) (y : ℝ) :
-    gaussJointDensity π₁ μ₁ μ₂ σSq y 0 = π₁ * ProbabilityTheory.gaussianPDFReal μ₁ σSq y := rfl
+    gaussJointDensity π₁ μ₁ μ₂ σSq y 0 = π₁ * ProbabilityTheory.gaussianPDFReal μ₁ σSq y := by rfl
 
 /-- Evaluation of `gaussJointDensity` at class `z = 1`. -/
 @[simp, grind =]
 lemma gaussJointDensity_one (π₁ μ₁ μ₂ : ℝ) (σSq : ℝ≥0) (y : ℝ) :
     gaussJointDensity π₁ μ₁ μ₂ σSq y 1 =
-      (1 - π₁) * ProbabilityTheory.gaussianPDFReal μ₂ σSq y := rfl
+      (1 - π₁) * ProbabilityTheory.gaussianPDFReal μ₂ σSq y := by rfl
 
 /-- Strict positivity of `gaussJointDensity` when `π₁ ∈ (0, 1)` and `0 < σSq`. -/
 lemma gaussJointDensity_pos {π₁ : ℝ} (hπ : π₁ ∈ Set.Ioo (0 : ℝ) 1) (μ₁ μ₂ : ℝ) {σSq : ℝ≥0}
@@ -269,16 +269,16 @@ def symGaussScore (σSq δ y : ℝ) (z : Fin 2) : ℝ :=
 /-- Definitional unfolding of `symGaussScore`. -/
 lemma symGaussScore_def (σSq δ y : ℝ) (z : Fin 2) :
     symGaussScore σSq δ y z =
-      if z = 0 then (y - δ / 2) / (2 * σSq) else -(y + δ / 2) / (2 * σSq) := rfl
+      if z = 0 then (y - δ / 2) / (2 * σSq) else -(y + δ / 2) / (2 * σSq) := by rfl
 
 /-- Evaluation of `symGaussScore` at class `z = 0`. -/
 @[simp, grind =]
-lemma symGaussScore_zero (σSq δ y : ℝ) : symGaussScore σSq δ y 0 = (y - δ / 2) / (2 * σSq) := rfl
+lemma symGaussScore_zero (σSq δ y : ℝ) : symGaussScore σSq δ y 0 = (y - δ / 2) / (2 * σSq) := by rfl
 
 /-- Evaluation of `symGaussScore` at class `z = 1`. -/
 @[simp, grind =]
 lemma symGaussScore_one (σSq δ y : ℝ) :
-    symGaussScore σSq δ y 1 = -(y + δ / 2) / (2 * σSq) := rfl
+    symGaussScore σSq δ y 1 = -(y + δ / 2) / (2 * σSq) := by rfl
 
 /-- Difference between the two class scores: `S_c(y, 0; δ) - S_c(y, 1; δ) = y / σ²`. -/
 theorem symGaussScore_diff (σSq δ y : ℝ) :
@@ -374,12 +374,16 @@ lemma posteriorEntropy_gaussJointDensity_sym {σSq : ℝ≥0} (hσ : 0 < σSq) (
       Real.binEntropy (Real.sigmoid (δ * y / (σSq : ℝ))) := by
   have hπ : (1 / 2 : ℝ) ∈ Set.Ioo (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
   have hm : marginalDensity (fun t ↦ gaussJointDensity (1 / 2) (t / 2) (-t / 2) σSq) δ y ≠ 0 := by
-    change marginalDensity (fun _ : Unit ↦ gaussJointDensity (1 / 2) (δ / 2) (-δ / 2) σSq) () y ≠ 0
+    rw [show marginalDensity (fun t ↦ gaussJointDensity (1 / 2) (t / 2) (-t / 2) σSq) δ y =
+        marginalDensity (fun _ : Unit ↦ gaussJointDensity (1 / 2) (δ / 2) (-δ / 2) σSq) () y
+        from by simp only [marginalDensity_def]]
     exact (marginalDensity_gaussJointDensity_pos hπ (δ / 2) (-δ / 2) hσ y).ne'
   rw [posteriorEntropy_finTwo_eq_binEntropy hm]
   have hpost : posteriorProb (fun t ↦ gaussJointDensity (1 / 2) (t / 2) (-t / 2) σSq) δ y 0 =
       Real.sigmoid (δ * y / (σSq : ℝ)) := by
-    change posteriorProb (fun _ : Unit ↦ gaussJointDensity (1 / 2) (δ / 2) (-δ / 2) σSq) () y 0 = _
+    rw [show posteriorProb (fun t ↦ gaussJointDensity (1 / 2) (t / 2) (-t / 2) σSq) δ y 0 =
+        posteriorProb (fun _ : Unit ↦ gaussJointDensity (1 / 2) (δ / 2) (-δ / 2) σSq) () y 0
+        from by simp only [posteriorProb_def, marginalDensity_def]]
     rw [posteriorProb_gaussJointDensity_eq_gaussPosterior hπ (δ / 2) (-δ / 2) hσ y,
       gaussPosterior_symmetric_sep]
   rw [hpost]
@@ -414,7 +418,7 @@ def symGaussEntropySens (σSq δ y : ℝ) : ℝ :=
 lemma symGaussEntropySens_def (σSq δ y : ℝ) :
     symGaussEntropySens σSq δ y =
       let τ₁ := Real.sigmoid (δ * y / σSq)
-      τ₁ * (1 - τ₁) * Real.log ((1 - τ₁) / τ₁) := rfl
+      τ₁ * (1 - τ₁) * Real.log ((1 - τ₁) / τ₁) := by rfl
 
 /-- Closed form `symGaussEntropySens σSq δ y = -(τ₁ * (1 - τ₁) * (δ * y / σSq))`. -/
 theorem symGaussEntropySens_eq (σSq δ y : ℝ) :
@@ -457,7 +461,7 @@ def symGaussMissingProb (δ : ℝ) (σSq : ℝ≥0) (α₀ α₁ y : ℝ) : ℝ 
 /-- Definitional unfolding of `symGaussMissingProb`. -/
 lemma symGaussMissingProb_def (δ : ℝ) (σSq : ℝ≥0) (α₀ α₁ y : ℝ) :
     symGaussMissingProb δ σSq α₀ α₁ y =
-      Real.sigmoid (α₀ + α₁ * Real.binEntropy (Real.sigmoid (δ * y / (σSq : ℝ)))) := rfl
+      Real.sigmoid (α₀ + α₁ * Real.binEntropy (Real.sigmoid (δ * y / (σSq : ℝ)))) := by rfl
 
 /-- Strict positivity of `symGaussMissingProb`. -/
 lemma symGaussMissingProb_pos (δ : ℝ) (σSq : ℝ≥0) (α₀ α₁ y : ℝ) :
@@ -494,9 +498,10 @@ def uniformTwoSimplex : StdSimplex ℝ≥0 (Fin 2) where
     simp only [Finsupp.coe_equivFunOnFinite_symm]
     norm_num
 
+/-- Weight evaluation of `uniformTwoSimplex`: every coordinate weight equals `1 / 2`. -/
 @[simp]
-private lemma uniformTwoSimplex_weights (i : Fin 2) :
-    uniformTwoSimplex.weights i = (1 / 2 : ℝ≥0) := rfl
+lemma uniformTwoSimplex_apply (i : Fin 2) :
+    uniformTwoSimplex.weights i = (1 / 2 : ℝ≥0) := by rfl
 
 /-- Equal-prior symmetric two-component Gaussian mixture measure on `ℝ` defined via
 `TauCeti.Probability.gaussianMixtureMeasure` with weights `(1 / 2, 1 / 2)` and means
@@ -509,7 +514,7 @@ def symGaussMixLaw (δ : ℝ) (σSq : ℝ≥0) : Measure ℝ :=
 lemma symGaussMixLaw_def (δ : ℝ) (σSq : ℝ≥0) :
     symGaussMixLaw δ σSq =
       TauCeti.Probability.gaussianMixtureMeasure uniformTwoSimplex
-        (fun i ↦ if i = 0 then δ / 2 else -δ / 2) (fun _ ↦ σSq) := rfl
+        (fun i ↦ if i = 0 then δ / 2 else -δ / 2) (fun _ ↦ σSq) := by rfl
 
 /-- Explicit two-component weighted-sum expansion of `symGaussMixLaw δ σSq`. -/
 lemma symGaussMixLaw_eq_add (δ : ℝ) (σSq : ℝ≥0) :
@@ -571,7 +576,7 @@ lemma memLp_id_symGaussMixLaw (δ : ℝ) (σSq : ℝ≥0) (p : ℝ≥0) :
 theorem integral_sq_symGaussMixLaw (δ : ℝ) (σSq : ℝ≥0) :
     ∫ y, y ^ 2 ∂(symGaussMixLaw δ σSq) = (σSq : ℝ) + (δ / 2) ^ 2 := by
   rw [symGaussMixLaw_def, TauCeti.Probability.integral_sq_gaussianMixtureMeasure, Fin.sum_univ_two]
-  simp only [uniformTwoSimplex_weights, NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat,
+  simp only [uniformTwoSimplex_apply, NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat,
     ↓reduceIte, Fin.one_eq_zero_iff, OfNat.ofNat_ne_one]
   ring
 
@@ -622,7 +627,7 @@ lemma symGaussICC_def (δ : ℝ) (σSq : ℝ≥0) :
     symGaussICC δ σSq =
       ∫ y, (Real.sigmoid (δ * y / (σSq : ℝ)) * (symGaussScore (σSq : ℝ) δ y 0) ^ 2 +
         (1 - Real.sigmoid (δ * y / (σSq : ℝ))) * (symGaussScore (σSq : ℝ) δ y 1) ^ 2)
-        ∂(symGaussMixLaw δ σSq) := rfl
+        ∂(symGaussMixLaw δ σSq) := by rfl
 
 /-- Feature-only (unlabeled) Fisher information along `δ` under `symGaussMixLaw δ σSq`:
 `I_UC^(δ) = E[S_y(Y; δ)²]`. -/
@@ -636,7 +641,7 @@ lemma symGaussIUC_def (δ : ℝ) (σSq : ℝ≥0) :
     symGaussIUC δ σSq =
       ∫ y, (Real.sigmoid (δ * y / (σSq : ℝ)) * symGaussScore (σSq : ℝ) δ y 0 +
         (1 - Real.sigmoid (δ * y / (σSq : ℝ))) * symGaussScore (σSq : ℝ) δ y 1) ^ 2
-        ∂(symGaussMixLaw δ σSq) := rfl
+        ∂(symGaussMixLaw δ σSq) := by rfl
 
 /-- Nonnegativity of `symGaussIUC δ σSq`. -/
 lemma symGaussIUC_nonneg (δ : ℝ) (σSq : ℝ≥0) : 0 ≤ symGaussIUC δ σSq :=
@@ -652,7 +657,7 @@ def symGaussICCMiss (δ : ℝ) (σSq : ℝ≥0) : ℝ :=
 lemma symGaussICCMiss_def (δ : ℝ) (σSq : ℝ≥0) :
     symGaussICCMiss δ σSq =
       ∫ y, Real.sigmoid (δ * y / (σSq : ℝ)) * (1 - Real.sigmoid (δ * y / (σSq : ℝ))) * y ^ 2 /
-        (σSq : ℝ) ^ 2 ∂(symGaussMixLaw δ σSq) := rfl
+        (σSq : ℝ) ^ 2 ∂(symGaussMixLaw δ σSq) := by rfl
 
 /-- Nonnegativity of `symGaussICCMiss δ σSq`. -/
 lemma symGaussICCMiss_nonneg (δ : ℝ) (σSq : ℝ≥0) : 0 ≤ symGaussICCMiss δ σSq :=
@@ -670,7 +675,7 @@ def symGaussICCMissWeighted (δ : ℝ) (σSq : ℝ≥0) (r : ℝ → ℝ) : ℝ 
 lemma symGaussICCMissWeighted_def (δ : ℝ) (σSq : ℝ≥0) (r : ℝ → ℝ) :
     symGaussICCMissWeighted δ σSq r =
       ∫ y, r y * Real.sigmoid (δ * y / (σSq : ℝ)) * (1 - Real.sigmoid (δ * y / (σSq : ℝ))) *
-        y ^ 2 / (σSq : ℝ) ^ 2 ∂(symGaussMixLaw δ σSq) := rfl
+        y ^ 2 / (σSq : ℝ) ^ 2 ∂(symGaussMixLaw δ σSq) := by rfl
 
 /-- With unit weight `r ≡ 1`, `symGaussICCMissWeighted` equals `symGaussICCMiss`. -/
 @[simp, grind =]
@@ -783,7 +788,7 @@ lemma symGaussIMech_def (δ : ℝ) (σSq : ℝ≥0) (α₀ α₁ : ℝ) :
     symGaussIMech δ σSq α₀ α₁ =
       (α₁ ^ 2 / (σSq : ℝ) ^ 2) *
         ∫ y, symGaussMissingProb δ σSq α₀ α₁ y * (1 - symGaussMissingProb δ σSq α₀ α₁ y) *
-          y ^ 2 * (symGaussEntropySens (σSq : ℝ) δ y) ^ 2 ∂(symGaussMixLaw δ σSq) := rfl
+          y ^ 2 * (symGaussEntropySens (σSq : ℝ) δ y) ^ 2 ∂(symGaussMixLaw δ σSq) := by rfl
 
 /-- Nonnegativity of `symGaussIMech δ σSq α₀ α₁`. -/
 lemma symGaussIMech_nonneg (δ : ℝ) (σSq : ℝ≥0) (α₀ α₁ : ℝ) : 0 ≤ symGaussIMech δ σSq α₀ α₁ := by
@@ -802,7 +807,7 @@ def symGaussIObs (δ : ℝ) (σSq : ℝ≥0) (α₀ α₁ : ℝ) : ℝ :=
 lemma symGaussIObs_def (δ : ℝ) (σSq : ℝ≥0) (α₀ α₁ : ℝ) :
     symGaussIObs δ σSq α₀ α₁ =
       symGaussICC δ σSq - symGaussICCMissWeighted δ σSq (symGaussMissingProb δ σSq α₀ α₁) +
-        symGaussIMech δ σSq α₀ α₁ := rfl
+        symGaussIMech δ σSq α₀ α₁ := by rfl
 
 /-- Non-informative (MCAR) partial-labeling Fisher information baseline with missingness rate `γ`:
 `I_MCAR^(δ) = I_CC^(δ) - γ * I_CC^(miss),(δ)`. -/
@@ -811,7 +816,7 @@ def symGaussIMCAR (δ : ℝ) (σSq : ℝ≥0) (γ : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `symGaussIMCAR`. -/
 lemma symGaussIMCAR_def (δ : ℝ) (σSq : ℝ≥0) (γ : ℝ) :
-    symGaussIMCAR δ σSq γ = symGaussICC δ σSq - γ * symGaussICCMiss δ σSq := rfl
+    symGaussIMCAR δ σSq γ = symGaussICC δ σSq - γ * symGaussICCMiss δ σSq := by rfl
 
 /-- Expected missingness rate `γ = E[r_δ(Y)]` under `symGaussMixLaw δ σSq`. -/
 def symGaussExpectedMissingRate (δ : ℝ) (σSq : ℝ≥0) (α₀ α₁ : ℝ) : ℝ :=
@@ -820,7 +825,7 @@ def symGaussExpectedMissingRate (δ : ℝ) (σSq : ℝ≥0) (α₀ α₁ : ℝ) 
 /-- Definitional unfolding of `symGaussExpectedMissingRate`. -/
 lemma symGaussExpectedMissingRate_def (δ : ℝ) (σSq : ℝ≥0) (α₀ α₁ : ℝ) :
     symGaussExpectedMissingRate δ σSq α₀ α₁ =
-      ∫ y, symGaussMissingProb δ σSq α₀ α₁ y ∂(symGaussMixLaw δ σSq) := rfl
+      ∫ y, symGaussMissingProb δ σSq α₀ α₁ y ∂(symGaussMixLaw δ σSq) := by rfl
 
 private lemma integral_sq_symGaussScore (σSq : ℝ≥0) (hσ : 0 < σSq) (δ : ℝ) (z : Fin 2) :
     ∫ y, (symGaussScore (σSq : ℝ) δ y z) ^ 2

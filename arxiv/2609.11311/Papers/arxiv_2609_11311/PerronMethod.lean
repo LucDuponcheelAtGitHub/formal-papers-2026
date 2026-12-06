@@ -32,15 +32,15 @@ Formalization of Section 3.2 of Fejne (`arXiv:2609.11311`):
 * Constant viscosity solutions and basic closure properties (`isViscositySubsol_const`,
   `isViscositySupersol_const`, `isViscositySol_const`, `isViscositySubsol_const_add_smul`,
   `isViscositySupersol_const_add_smul`, `isViscositySubsol_sup`).
-* Definition 3.2 (`\label{def:upperlowerclass}`): the upper and lower Perron classes
+* Definition 3.2: the upper and lower Perron classes
   `perronUpperClass` ($\mathcal{U}_g$), `perronLowerClass` ($\mathcal{L}_g$) and the upper and
   lower Perron solutions `upperPerronSol` ($\overline{H}_g$), `lowerPerronSol` ($\underline{H}_g$).
-* Lemma 3.3 (`\label{lem:Perronbdy}`): equality of `lowerPerronSol` and `upperPerronSol` with
+* Lemma 3.3: equality of `lowerPerronSol` and `upperPerronSol` with
   the suprema/infima over the boundary-attaining subclasses `perronLowerClassEq`
   ($\tilde{\mathcal{L}}_g$) and `perronUpperClassEq` ($\tilde{\mathcal{U}}_g$), ordering
   `lowerPerronSol ≤ upperPerronSol`, uniform bounds, and boundary attainment on
   $D_\Omega \setminus \Omega$.
-* Lemma 3.4 (`\label{lem:subissup}`): viscosity supersolution / subsolution property of the
+* Lemma 3.4: viscosity supersolution / subsolution property of the
   lower / upper Perron envelopes.
 -/
 
@@ -403,10 +403,11 @@ theorem bottom_origin_mem_parabolicDomain_diff {Ω : Set (EuclideanSpace ℝ (Fi
   have h1 := (subset_spatialProj_prod_Ioo hopen hbdd hΩ).2.1
   linarith
 
-/-- Definition 3.2 (`\label{def:upperlowerclass}`): Upper Perron class $\mathcal{U}_g$ of
+/-- Definition 3.2: Upper Perron class $\mathcal{U}_g$ of
 bounded continuous-in-$\Omega$ viscosity supersolutions $v$ satisfying
 $\liminf_{\xi \to \xi_0, \xi \in \Omega} v(\xi) \ge g(\xi_0)$ on $\partial \Omega$ and
 $v \ge g$ on $D_\Omega \setminus \Omega$. -/
+@[nolint defsWithUnderscore]
 def perronUpperClass (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :
     Set (EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :=
@@ -416,10 +417,11 @@ def perronUpperClass (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (∀ ξ₀ ∈ frontier Ω, g ξ₀ ≤ Filter.liminf v (𝓝[Ω] ξ₀)) ∧
     (∀ p ∈ parabolicDomain Ω \ Ω, g p ≤ v p)}
 
-/-- Definition 3.2 (`\label{def:upperlowerclass}`): Lower Perron class $\mathcal{L}_g$ of
+/-- Definition 3.2: Lower Perron class $\mathcal{L}_g$ of
 bounded continuous-in-$\Omega$ viscosity subsolutions $u$ satisfying
 $\limsup_{\xi \to \xi_0, \xi \in \Omega} u(\xi) \le g(\xi_0)$ on $\partial \Omega$ and
 $u \le g$ on $D_\Omega \setminus \Omega$. -/
+@[nolint defsWithUnderscore]
 def perronLowerClass (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :
     Set (EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :=
@@ -430,14 +432,16 @@ def perronLowerClass (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (∀ p ∈ parabolicDomain Ω \ Ω, u p ≤ g p)}
 
 /-- Boundary-attaining subclass $\tilde{\mathcal{U}}_g = \{v \in \mathcal{U}_g : v = g \text{ on }
-D_\Omega \setminus \Omega\}$ from Lemma 3.3 (`\label{lem:Perronbdy}`). -/
+D_\Omega \setminus \Omega\}$ from Lemma 3.3. -/
+@[nolint defsWithUnderscore]
 def perronUpperClassEq (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :
     Set (EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :=
   {v ∈ perronUpperClass α Ω g | ∀ p ∈ parabolicDomain Ω \ Ω, v p = g p}
 
 /-- Boundary-attaining subclass $\tilde{\mathcal{L}}_g = \{u \in \mathcal{L}_g : u = g \text{ on }
-D_\Omega \setminus \Omega\}$ from Lemma 3.3 (`\label{lem:Perronbdy}`). -/
+D_\Omega \setminus \Omega\}$ from Lemma 3.3. -/
+@[nolint defsWithUnderscore]
 def perronLowerClassEq (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :
     Set (EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :=
@@ -476,25 +480,27 @@ theorem mem_perronLowerClassEq_iff {α : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin
   Iff.rfl
 
 /-- Upper Perron solution $\overline{H}_g(z) = \inf_{v \in \mathcal{U}_g} v(z)$
-(`\label{def:upperlowerclass}`). -/
+(Definition 3.2). -/
+@[nolint defsWithUnderscore]
 def upperPerronSol (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :
     EuclideanSpace ℝ (Fin n) × ℝ → ℝ :=
   pointwiseInfFun (perronUpperClass α Ω g)
 
-@[simp] theorem upperPerronSol_def (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
+theorem upperPerronSol_def (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :
     upperPerronSol α Ω g = pointwiseInfFun (perronUpperClass α Ω g) := by
   rfl
 
 /-- Lower Perron solution $\underline{H}_g(z) = \sup_{u \in \mathcal{L}_g} u(z)$
-(`\label{def:upperlowerclass}`). -/
+(Definition 3.2). -/
+@[nolint defsWithUnderscore]
 def lowerPerronSol (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :
     EuclideanSpace ℝ (Fin n) × ℝ → ℝ :=
   pointwiseSupFun (perronLowerClass α Ω g)
 
-@[simp] theorem lowerPerronSol_def (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
+theorem lowerPerronSol_def (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :
     lowerPerronSol α Ω g = pointwiseSupFun (perronLowerClass α Ω g) := by
   rfl
@@ -503,6 +509,7 @@ def lowerPerronSol (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
 lower semicontinuous viscosity supersolutions $v$ satisfying
 $\liminf_{\xi \to \xi_0, \xi \in \Omega} v(\xi) \ge g(\xi_0)$ on $\partial_p \Omega$ and
 $v \ge g$ on $D_\Omega \setminus \Omega$. -/
+@[nolint defsWithUnderscore]
 def perronUpperClassIco (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :
     Set (EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :=
@@ -516,6 +523,7 @@ def perronUpperClassIco (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)
 upper semicontinuous viscosity subsolutions $u$ satisfying
 $\limsup_{\xi \to \xi_0, \xi \in \Omega} u(\xi) \le g(\xi_0)$ on $\partial_p \Omega$ and
 $u \le g$ on $D_\Omega \setminus \Omega$. -/
+@[nolint defsWithUnderscore]
 def perronLowerClassIco (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :
     Set (EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :=
@@ -546,6 +554,7 @@ theorem mem_perronLowerClassIco_iff {α : ℝ} {Ω : Set (EuclideanSpace ℝ (Fi
   Iff.rfl
 
 /-- Upper Perron envelope $\overline{H}_g^{\mathrm{lsc}} = \inf \mathcal{U}_g^{\mathrm{lsc}}$. -/
+@[nolint defsWithUnderscore]
 def upperPerronSolIco (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :
     EuclideanSpace ℝ (Fin n) × ℝ → ℝ :=
@@ -557,6 +566,7 @@ theorem upperPerronSolIco_def (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) �
   rfl
 
 /-- Lower Perron envelope $\underline{H}_g^{\mathrm{usc}} = \sup \mathcal{L}_g^{\mathrm{usc}}$. -/
+@[nolint defsWithUnderscore]
 def lowerPerronSolIco (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :
     EuclideanSpace ℝ (Fin n) × ℝ → ℝ :=
@@ -610,7 +620,8 @@ theorem const_mem_perronUpperClass {α : ℝ} (hα0 : 0 < α)
   · exact (abs_le.1 (hg_bdd p hp)).2
 
 /-- Boundary modification $\tilde{u}$ equal to $u$ in $\Omega$ and $g$ on $\Omega^c$
-(Lemma 3.3, `\label{lem:Perronbdy}`). -/
+(Lemma 3.3). -/
+@[nolint defsWithUnderscore]
 def bdyModifyLower (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (u g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) (p : EuclideanSpace ℝ (Fin n) × ℝ) : ℝ :=
   @ite _ (p ∈ Ω) (Classical.propDecidable _) (u p) (g p)
@@ -628,7 +639,8 @@ theorem bdyModifyLower_of_notMem {Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)}
   dsimp [bdyModifyLower]; exact ite_eq_right hp
 
 /-- Boundary modification $\tilde{v}$ equal to $v$ in $\Omega$ and $g$ on $\Omega^c$
-(Lemma 3.3, `\label{lem:Perronbdy}`). -/
+(Lemma 3.3). -/
+@[nolint defsWithUnderscore]
 def bdyModifyUpper (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (v g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) (p : EuclideanSpace ℝ (Fin n) × ℝ) : ℝ :=
   @ite _ (p ∈ Ω) (Classical.propDecidable _) (v p) (g p)
@@ -646,7 +658,7 @@ theorem bdyModifyUpper_of_notMem {Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)}
   dsimp [bdyModifyUpper]; exact ite_eq_right hp
 
 /-- If $u \in \mathcal{L}_g$, then $\tilde{u} \in \tilde{\mathcal{L}}_g$ and $u \le \tilde{u}$ on
-$D_\Omega$ (Lemma 3.3, `\label{lem:Perronbdy}`). -/
+$D_\Omega$ (Lemma 3.3). -/
 theorem bdyModifyLower_mem_perronLowerClassEq {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     {Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)} (hopen : IsOpen Ω) (hbdd : Bornology.IsBounded Ω)
     {g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ} {M_g : ℝ}
@@ -764,7 +776,7 @@ private lemma le_liminf_neg_of_limsup_le {α : Type*} {F : Filter α}
   exact neg_le_neg hb
 
 /-- If $v \in \mathcal{U}_g$, then $\tilde{v} \in \tilde{\mathcal{U}}_g$ and $\tilde{v} \le v$ on
-$D_\Omega$ (Lemma 3.3, `\label{lem:Perronbdy}`). -/
+$D_\Omega$ (Lemma 3.3). -/
 theorem bdyModifyUpper_mem_perronUpperClassEq {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     {Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)} (hopen : IsOpen Ω) (hbdd : Bornology.IsBounded Ω)
     {g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ} {M_g : ℝ}
@@ -1039,7 +1051,7 @@ private lemma bddBelow_perronUpperClass_image {α : ℝ} (hα0 : 0 < α) (hα1 :
   rintro _ ⟨v, hv, rfl⟩
   exact mem_perronUpperClass_ge hα0 hα1 hne hopen hbdd hg_cont hg_bdd hg_lim hv hp
 
-/-- Lemma 3.3 (`\label{lem:Perronbdy}`, lower Perron solution): $\underline{H}_g(z) =
+/-- Lemma 3.3 (lower Perron solution): $\underline{H}_g(z) =
 \sup_{u \in \tilde{\mathcal{L}}_g} u(z)$ for all $z \in D_\Omega$. -/
 theorem lowerPerronSol_eq_sSup_eq {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     {Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)}
@@ -1063,7 +1075,7 @@ theorem lowerPerronSol_eq_sSup_eq {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
       ⟨_, hu_eq, rfl⟩)
   · exact csSup_le_csSup hbdd_all hne_eq (Set.image_mono fun _ h ↦ h.1)
 
-/-- Lemma 3.3 (`\label{lem:Perronbdy}`, upper Perron solution): $\overline{H}_g(z) =
+/-- Lemma 3.3 (upper Perron solution): $\overline{H}_g(z) =
 \inf_{v \in \tilde{\mathcal{U}}_g} v(z)$ for all $z \in D_\Omega$. -/
 theorem upperPerronSol_eq_sInf_eq {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     {Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)}
@@ -1196,7 +1208,7 @@ theorem abs_upperPerronSol_le {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
   exact abs_le.2 ⟨hge, hle⟩
 
 /-- Boundary agreement $\underline{H}_g = g$ on $D_\Omega \setminus \Omega$
-(Lemma 3.3, `\label{lem:Perronbdy}`). -/
+(Lemma 3.3). -/
 theorem lowerPerronSol_eq_on_compl {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     {Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)}
     (hne : Ω.Nonempty) (hopen : IsOpen Ω) (hbdd : Bornology.IsBounded Ω)
@@ -1219,7 +1231,7 @@ theorem lowerPerronSol_eq_on_compl {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
       hg_cont hg_bdd hg_lim hp.1).mono (Set.image_mono fun _ h ↦ h.1)) ⟨_, hbase, rfl⟩
 
 /-- Boundary agreement $\overline{H}_g = g$ on $D_\Omega \setminus \Omega$
-(Lemma 3.3, `\label{lem:Perronbdy}`). -/
+(Lemma 3.3). -/
 theorem upperPerronSol_eq_on_compl {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     {Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)}
     (hne : Ω.Nonempty) (hopen : IsOpen Ω) (hbdd : Bornology.IsBounded Ω)

@@ -11,6 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2602_08435.PiecewiseDecomposition
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Slope
 
 /-!
 # Qualitative Graphical Representation of the Describing Function
@@ -92,7 +95,7 @@ theorem isQualitativePhiKernel_def (Φ_tilde : ℝ → ℝ) :
       ((∀ u ≤ 1, Φ_tilde u = 0) ∧ Continuous Φ_tilde ∧
         StrictMonoOn Φ_tilde (Set.Ici 1) ∧ Tendsto Φ_tilde atTop (nhds 1)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isQualitativePhiKernel_iff (Φ_tilde : ℝ → ℝ) :
     IsQualitativePhiKernel Φ_tilde ↔
       (∀ u ≤ 1, Φ_tilde u = 0) ∧ Continuous Φ_tilde ∧
@@ -119,7 +122,7 @@ theorem isSmoothQualitativePhiKernel_def (Φ_tilde : ℝ → ℝ) :
     IsSmoothQualitativePhiKernel Φ_tilde =
       (IsQualitativePhiKernel Φ_tilde ∧ HasDerivAt Φ_tilde 0 1) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isSmoothQualitativePhiKernel_iff (Φ_tilde : ℝ → ℝ) :
     IsSmoothQualitativePhiKernel Φ_tilde ↔
       IsQualitativePhiKernel Φ_tilde ∧ HasDerivAt Φ_tilde 0 1 := by rfl
@@ -436,17 +439,17 @@ segment slopes $m_1, \dots, m_r$ ($\mathbf{m} = [m_0, m_1, \dots, m_r]$), and di
 amplitudes $Y_1, \dots, Y_r$ ($Y_j = 0$ when continuous at $X_j$). -/
 structure QualitativeProfile (r : ℕ) where
   /-- Breakpoint abscissas $X_1, \dots, X_r$. -/
-  X_bar : Fin r → ℝ
+  xBar : Fin r → ℝ
   /-- All breakpoints are strictly positive: $0 < X_j$. -/
-  hX_pos : ∀ j : Fin r, 0 < X_bar j
+  hX_pos : ∀ j : Fin r, 0 < xBar j
   /-- Breakpoints are strictly increasing: $X_1 < X_2 < \dots < X_r$. -/
-  hX_mono : StrictMono X_bar
+  hX_mono : StrictMono xBar
   /-- Slope $m_0$ of the initial segment on $[0, X_1]$. -/
   m₀ : ℝ
   /-- Slopes $m_1, \dots, m_r$ on $[X_j, X_{j+1}]$ and $[X_r, \infty)$. -/
   m : Fin r → ℝ
   /-- Discontinuity jump amplitudes $Y_1, \dots, Y_r$ at $X_1, \dots, X_r$. -/
-  Y_d : Fin r → ℝ
+  yJump : Fin r → ℝ
 
 /-- Recursive sequence of qualitative branch functions $\tilde{F}_j(X)$ for
 $j \in \{0, 1, \dots, r\}$: $\tilde{F}_0(X) = m_0$, and for $j < r$,
@@ -457,9 +460,9 @@ noncomputable def qualitativeBranch {r : ℕ} (P : QualitativeProfile r)
   | 0, _ => P.m₀
   | j + 1, X =>
     if hj : j < r then
-      let X_j := P.X_bar ⟨j, hj⟩
+      let X_j := P.xBar ⟨j, hj⟩
       let F_j0 := qualitativeBranch P Φ_tilde j X_j
-      F_j0 + (P.m ⟨j, hj⟩ - F_j0) * Φ_tilde (X / X_j) + P.Y_d ⟨j, hj⟩ * qualitativePsiKernel X X_j
+      F_j0 + (P.m ⟨j, hj⟩ - F_j0) * Φ_tilde (X / X_j) + P.yJump ⟨j, hj⟩ * qualitativePsiKernel X X_j
     else qualitativeBranch P Φ_tilde j X
 
 @[simp, grind =]
@@ -469,16 +472,16 @@ theorem qualitativeBranch_zero {r : ℕ} (P : QualitativeProfile r) (Φ_tilde : 
 theorem qualitativeBranch_succ_of_lt {r : ℕ} (P : QualitativeProfile r)
     (Φ_tilde : ℝ → ℝ) {j : ℕ} (hj : j < r) (X : ℝ) :
     qualitativeBranch P Φ_tilde (j + 1) X =
-      qualitativeBranch P Φ_tilde j (P.X_bar ⟨j, hj⟩) +
-        (P.m ⟨j, hj⟩ - qualitativeBranch P Φ_tilde j (P.X_bar ⟨j, hj⟩)) *
-          Φ_tilde (X / P.X_bar ⟨j, hj⟩) +
-        P.Y_d ⟨j, hj⟩ * qualitativePsiKernel X (P.X_bar ⟨j, hj⟩) := by
+      qualitativeBranch P Φ_tilde j (P.xBar ⟨j, hj⟩) +
+        (P.m ⟨j, hj⟩ - qualitativeBranch P Φ_tilde j (P.xBar ⟨j, hj⟩)) *
+          Φ_tilde (X / P.xBar ⟨j, hj⟩) +
+        P.yJump ⟨j, hj⟩ * qualitativePsiKernel X (P.xBar ⟨j, hj⟩) := by
   simp [qualitativeBranch, hj]
 
 theorem qualitativeBranch_of_le_breakpoint {r : ℕ} (P : QualitativeProfile r)
     {Φ_tilde : ℝ → ℝ} (hΦ : IsQualitativePhiKernel Φ_tilde)
-    {j : ℕ} (hj : j < r) {X : ℝ} (hX : X ≤ P.X_bar ⟨j, hj⟩) :
-    qualitativeBranch P Φ_tilde (j + 1) X = qualitativeBranch P Φ_tilde j (P.X_bar ⟨j, hj⟩) := by
+    {j : ℕ} (hj : j < r) {X : ℝ} (hX : X ≤ P.xBar ⟨j, hj⟩) :
+    qualitativeBranch P Φ_tilde (j + 1) X = qualitativeBranch P Φ_tilde j (P.xBar ⟨j, hj⟩) := by
   rw [qualitativeBranch_succ_of_lt P Φ_tilde hj X]
   rw [hΦ.eq_zero_of_le_one ((div_le_one (P.hX_pos ⟨j, hj⟩)).mpr hX),
     qualitativePsiKernel_of_le hX]; ring
@@ -487,8 +490,8 @@ theorem qualitativeBranch_of_le_breakpoint {r : ℕ} (P : QualitativeProfile r)
 $X = X_{j+1}$ from the value $\tilde{F}_j(X_{j+1})$ of the preceding branch. -/
 theorem qualitativeBranch_at_breakpoint {r : ℕ} (P : QualitativeProfile r)
     {Φ_tilde : ℝ → ℝ} (hΦ : IsQualitativePhiKernel Φ_tilde) {j : ℕ} (hj : j < r) :
-    qualitativeBranch P Φ_tilde (j + 1) (P.X_bar ⟨j, hj⟩) =
-      qualitativeBranch P Φ_tilde j (P.X_bar ⟨j, hj⟩) :=
+    qualitativeBranch P Φ_tilde (j + 1) (P.xBar ⟨j, hj⟩) =
+      qualitativeBranch P Φ_tilde j (P.xBar ⟨j, hj⟩) :=
   qualitativeBranch_of_le_breakpoint P hΦ hj le_rfl
 
 /-- Asymptotic slope limit of each qualitative branch: $\tilde{F}_{j+1}(X)$ tends to $m_{j+1}$ as
@@ -498,11 +501,11 @@ theorem tendsto_qualitativeBranch_atTop {r : ℕ} (P : QualitativeProfile r)
     Tendsto (qualitativeBranch P Φ_tilde (j + 1)) atTop (nhds (P.m ⟨j, hj⟩)) := by
   rw [funext (qualitativeBranch_succ_of_lt P Φ_tilde hj)]
   have h_phi := hΦ.tendsto_atTop.comp (Tendsto.atTop_div_const (P.hX_pos ⟨j, hj⟩) tendsto_id)
-  have h_psi := tendsto_qualitativePsiKernel_atTop (P.X_bar ⟨j, hj⟩)
-  set F_j0 := qualitativeBranch P Φ_tilde j (P.X_bar ⟨j, hj⟩)
+  have h_psi := tendsto_qualitativePsiKernel_atTop (P.xBar ⟨j, hj⟩)
+  set F_j0 := qualitativeBranch P Φ_tilde j (P.xBar ⟨j, hj⟩)
   have h_lim := (tendsto_const_nhds (x := F_j0).add
-    (h_phi.const_mul (P.m ⟨j, hj⟩ - F_j0))).add (h_psi.const_mul (P.Y_d ⟨j, hj⟩))
-  have h_val : F_j0 + (P.m ⟨j, hj⟩ - F_j0) * 1 + P.Y_d ⟨j, hj⟩ * 0 = P.m ⟨j, hj⟩ := by ring
+    (h_phi.const_mul (P.m ⟨j, hj⟩ - F_j0))).add (h_psi.const_mul (P.yJump ⟨j, hj⟩))
+  have h_val : F_j0 + (P.m ⟨j, hj⟩ - F_j0) * 1 + P.yJump ⟨j, hj⟩ * 0 = P.m ⟨j, hj⟩ := by ring
   rwa [h_val] at h_lim
 
 /-- Every qualitative branch $\tilde{F}_j$ is continuous on $\mathbb{R}$. -/
@@ -528,7 +531,7 @@ noncomputable def qualitativeDFUpTo {r : ℕ} (P : QualitativeProfile r)
   | 0, X => qualitativeBranch P Φ_tilde 0 X
   | j + 1, X =>
     if hj : j < r then
-      if X ≤ P.X_bar ⟨j, hj⟩ then qualitativeDFUpTo P Φ_tilde j X
+      if X ≤ P.xBar ⟨j, hj⟩ then qualitativeDFUpTo P Φ_tilde j X
       else qualitativeBranch P Φ_tilde (j + 1) X
     else qualitativeDFUpTo P Φ_tilde j X
 
@@ -542,12 +545,12 @@ theorem qualitativeDF_def {r : ℕ} (P : QualitativeProfile r) (Φ_tilde : ℝ �
 
 private theorem qualitativeDFUpTo_eq_branch_of_gt {r : ℕ} (P : QualitativeProfile r)
     (Φ_tilde : ℝ → ℝ) :
-    ∀ (k : ℕ) (hk : k < r) {X : ℝ}, P.X_bar ⟨k, hk⟩ ≤ X →
+    ∀ (k : ℕ) (hk : k < r) {X : ℝ}, P.xBar ⟨k, hk⟩ ≤ X →
       qualitativeDFUpTo P Φ_tilde k X = qualitativeBranch P Φ_tilde k X
   | 0, _, _, _ => rfl
   | j + 1, hk, X, hX => by
     have hj : j < r := Nat.lt_of_succ_lt hk
-    have hlt : P.X_bar ⟨j, hj⟩ < P.X_bar ⟨j + 1, hk⟩ :=
+    have hlt : P.xBar ⟨j, hj⟩ < P.xBar ⟨j + 1, hk⟩ :=
       P.hX_mono (Fin.mk_lt_mk.mpr (Nat.lt_succ_self j))
     simp [qualitativeDFUpTo, hj, not_le.mpr (lt_of_lt_of_le hlt hX)]
 
@@ -588,7 +591,7 @@ theorem continuous_qualitativeDF {r : ℕ} (P : QualitativeProfile r)
   | succ j ih =>
     by_cases hj : j < r
     · have h_eq : qualitativeDFUpTo P Φ_tilde (j + 1) = fun X ↦
-          if X ≤ P.X_bar ⟨j, hj⟩ then qualitativeDFUpTo P Φ_tilde j X
+          if X ≤ P.xBar ⟨j, hj⟩ then qualitativeDFUpTo P Φ_tilde j X
           else qualitativeBranch P Φ_tilde (j + 1) X := by ext X; simp [qualitativeDFUpTo, hj]
       rw [h_eq]
       refine continuous_if_le ih (continuous_qualitativeBranch P hΦ (j + 1)) ?_
@@ -606,7 +609,7 @@ theorem continuousOn_qualitativeDF_Ioi {r : ℕ} (P : QualitativeProfile r)
 /-- Initial constant branch: for $X \le X_1$, the qualitative describing function satisfies
 $\tilde{F}(X) = m_0$. -/
 theorem qualitativeDF_of_le_first {r : ℕ} (P : QualitativeProfile r)
-    (Φ_tilde : ℝ → ℝ) (hr : 0 < r) {X : ℝ} (hX : X ≤ P.X_bar ⟨0, hr⟩) :
+    (Φ_tilde : ℝ → ℝ) (hr : 0 < r) {X : ℝ} (hX : X ≤ P.xBar ⟨0, hr⟩) :
     qualitativeDF P Φ_tilde X = P.m₀ := by
   rw [qualitativeDF_def]
   suffices ∀ k : ℕ, qualitativeDFUpTo P Φ_tilde k X = P.m₀ from this r
@@ -622,18 +625,18 @@ theorem qualitativeDF_of_le_first {r : ℕ} (P : QualitativeProfile r)
 -/
 theorem qualitativeDF_of_gt_last {r : ℕ} (P : QualitativeProfile r)
     (Φ_tilde : ℝ → ℝ) (hr : 0 < r) {X : ℝ}
-    (hX : P.X_bar ⟨r - 1, Nat.sub_lt hr zero_lt_one⟩ < X) :
+    (hX : P.xBar ⟨r - 1, Nat.sub_lt hr zero_lt_one⟩ < X) :
     qualitativeDF P Φ_tilde X = qualitativeBranch P Φ_tilde r X := by
   rw [qualitativeDF_def]
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hr.ne'
   have hm : m < m + 1 := Nat.lt_succ_self m
-  have hnot_le : ¬ X ≤ P.X_bar ⟨m, hm⟩ := not_le.mpr hX
+  have hnot_le : ¬ X ≤ P.xBar ⟨m, hm⟩ := not_le.mpr hX
   simp [qualitativeDFUpTo, hm, hnot_le]
 
 /-- On $(X_{j+1}, X_{j+2}]$, $\tilde{F}(X)$ coincides with $\tilde{F}_{j+1}(X)$. -/
 theorem qualitativeDF_eq_branch_on_Ioc {r : ℕ} (P : QualitativeProfile r)
     (Φ_tilde : ℝ → ℝ) {j : ℕ} (hj1 : j + 1 < r) {X : ℝ}
-    (hgt : P.X_bar ⟨j, Nat.lt_of_succ_lt hj1⟩ < X) (hle : X ≤ P.X_bar ⟨j + 1, hj1⟩) :
+    (hgt : P.xBar ⟨j, Nat.lt_of_succ_lt hj1⟩ < X) (hle : X ≤ P.xBar ⟨j + 1, hj1⟩) :
     qualitativeDF P Φ_tilde X = qualitativeBranch P Φ_tilde (j + 1) X := by
   rw [qualitativeDF_def]
   have h_step : ∀ k : ℕ, j + 1 ≤ k →
@@ -641,7 +644,7 @@ theorem qualitativeDF_eq_branch_on_Ioc {r : ℕ} (P : QualitativeProfile r)
     intro k hk; induction k, hk using Nat.le_induction with
     | base =>
       have hj : j < r := Nat.lt_of_succ_lt hj1
-      have hnot_le : ¬ X ≤ P.X_bar ⟨j, hj⟩ := not_le.mpr hgt
+      have hnot_le : ¬ X ≤ P.xBar ⟨j, hj⟩ := not_le.mpr hgt
       simp [qualitativeDFUpTo, hj, hnot_le]
     | succ m hjm ih =>
       by_cases hm : m < r
@@ -654,15 +657,15 @@ theorem qualitativeDF_eq_branch_on_Ioc {r : ℕ} (P : QualitativeProfile r)
 coincides with $\tilde{F}_{j+1}(X)$. -/
 theorem qualitativeDF_eq_branch_on_Icc {r : ℕ} (P : QualitativeProfile r)
     {Φ_tilde : ℝ → ℝ} (hΦ : IsQualitativePhiKernel Φ_tilde) {j : ℕ} (hj1 : j + 1 < r) {X : ℝ}
-    (hge : P.X_bar ⟨j, Nat.lt_of_succ_lt hj1⟩ ≤ X) (hle : X ≤ P.X_bar ⟨j + 1, hj1⟩) :
+    (hge : P.xBar ⟨j, Nat.lt_of_succ_lt hj1⟩ ≤ X) (hle : X ≤ P.xBar ⟨j + 1, hj1⟩) :
     qualitativeDF P Φ_tilde X = qualitativeBranch P Φ_tilde (j + 1) X := by
   have hj : j < r := Nat.lt_of_succ_lt hj1
   rcases lt_or_eq_of_le hge with hgt | rfl
   · exact qualitativeDF_eq_branch_on_Ioc P Φ_tilde hj1 hgt hle
   · rw [qualitativeBranch_at_breakpoint P hΦ hj, qualitativeDF_def]
     have h_above : ∀ k : ℕ, j ≤ k →
-        qualitativeDFUpTo P Φ_tilde k (P.X_bar ⟨j, hj⟩) =
-          qualitativeBranch P Φ_tilde j (P.X_bar ⟨j, hj⟩) := by
+        qualitativeDFUpTo P Φ_tilde k (P.xBar ⟨j, hj⟩) =
+          qualitativeBranch P Φ_tilde j (P.xBar ⟨j, hj⟩) := by
       intro k hk; induction k, hk using Nat.le_induction with
       | base => exact qualitativeDFUpTo_eq_branch_of_gt P Φ_tilde j hj le_rfl
       | succ m hjm ih =>
@@ -680,7 +683,7 @@ theorem tendsto_qualitativeDF_atTop {r : ℕ} (P : QualitativeProfile r)
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hr.ne'
   have hk : k < k + 1 := Nat.lt_succ_self k
   refine (tendsto_qualitativeBranch_atTop P hΦ hk).congr' ?_
-  filter_upwards [eventually_gt_atTop (P.X_bar ⟨k, hk⟩)] with X hX
+  filter_upwards [eventually_gt_atTop (P.xBar ⟨k, hk⟩)] with X hX
   exact (qualitativeDF_of_gt_last P Φ_tilde (Nat.succ_pos k) hX).symm
 
 /-! ### 3. Sample-Grid Evaluation Loop -/
@@ -693,7 +696,7 @@ noncomputable def algo2QualitativeDF {r n : ℕ} (P : QualitativeProfile r)
     (Φ_tilde : ℝ → ℝ) (X_grid : Fin n → ℝ) : Fin n → ℝ :=
   Fin.foldl r
     (fun F_vec j k ↦
-      if X_grid k > P.X_bar j then qualitativeBranch P Φ_tilde (j.1 + 1) (X_grid k)
+      if X_grid k > P.xBar j then qualitativeBranch P Φ_tilde (j.1 + 1) (X_grid k)
       else F_vec k)
     (fun _ ↦ P.m₀)
 
@@ -702,7 +705,7 @@ theorem algo2QualitativeDF_def {r n : ℕ} (P : QualitativeProfile r) (Φ_tilde 
     algo2QualitativeDF P Φ_tilde X_grid =
       Fin.foldl r
         (fun F_vec j k ↦
-          if X_grid k > P.X_bar j then qualitativeBranch P Φ_tilde (j.1 + 1) (X_grid k)
+          if X_grid k > P.xBar j then qualitativeBranch P Φ_tilde (j.1 + 1) (X_grid k)
           else F_vec k)
         (fun _ ↦ P.m₀) := by rfl
 
@@ -711,7 +714,7 @@ private theorem fin_foldl_qualitativeDFUpTo {r n : ℕ} (P : QualitativeProfile 
     ∀ (m : ℕ) (hm : m ≤ r),
       Fin.foldl m
         (fun F_vec (j : Fin m) i ↦
-          if X_grid i > P.X_bar ⟨j.1, lt_of_lt_of_le j.2 hm⟩ then
+          if X_grid i > P.xBar ⟨j.1, lt_of_lt_of_le j.2 hm⟩ then
             qualitativeBranch P Φ_tilde (j.1 + 1) (X_grid i)
           else F_vec i)
         (fun _ ↦ P.m₀) k =
@@ -779,6 +782,27 @@ theorem tendsto_describingFunction_isOddPiecewiseAffine_nhdsGT {r : ℕ} {y : �
     with X_amp hEq
   exact hEq.symm
 
+/-- Magnitude divergence at an origin discontinuity for any odd piecewise-affine static
+nonlinearity with arbitrary nonzero jump $q_0 \ne 0$: $|F(X_{\mathrm{amp}})| \to +\infty$ as
+$X_{\mathrm{amp}} \to 0^+$. -/
+theorem tendsto_abs_describingFunction_isOddPiecewiseAffine_nhdsGT {r : ℕ} {y : ℝ → ℝ}
+    {X : Fin r → ℝ} {m q : Fin (r + 1) → ℝ} (hX_pos : ∀ j, 0 < X j) (hX_mono : StrictMono X)
+    (hy : IsOddPiecewiseAffine y X m q) (hq₀ : q 0 ≠ 0) :
+    Tendsto (fun X_amp ↦ |describingFunction y X_amp|) (nhdsWithin 0 (Set.Ioi 0)) atTop := by
+  have h1 : Tendsto (fun X_amp ↦ |X_amp * describingFunction y X_amp|)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds |4 * q 0 / Real.pi|) :=
+    (tendsto_firstHarmonic_isOddPiecewiseAffine_nhdsGT hX_pos hX_mono hy).abs
+  have hc : 0 < |4 * q 0 / Real.pi| := by positivity
+  have hinv : Tendsto (fun X_amp : ℝ ↦ X_amp⁻¹) (nhdsWithin 0 (Set.Ioi 0)) atTop :=
+    tendsto_inv_nhdsGT_zero
+  have hprod : Tendsto (fun X_amp ↦ |X_amp * describingFunction y X_amp| * X_amp⁻¹)
+      (nhdsWithin 0 (Set.Ioi 0)) atTop :=
+    Filter.Tendsto.pos_mul_atTop hc h1 hinv
+  refine hprod.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with X_amp (hX_amp : 0 < X_amp)
+  rw [abs_mul, abs_of_pos hX_amp]
+  field_simp
+
 /-- Qualitative describing function incorporating an origin discontinuity of jump amplitude $Y_0$:
 $\tilde{F}_{\mathrm{orig}}(X) = \frac{4 Y_0}{\pi X} + \tilde{F}(X)$. -/
 noncomputable def qualitativeDFWithOrigin {r : ℕ} (P : QualitativeProfile r) (Y₀ : ℝ)
@@ -816,6 +840,40 @@ theorem tendsto_qualitativeDFWithOrigin_nhdsGT {r : ℕ} (P : QualitativeProfile
     ((continuous_qualitativeDF P hΦ).tendsto 0).mono_left nhdsWithin_le_nhds
   rw [funext (qualitativeDFWithOrigin_def P Y₀ Φ_tilde)]
   exact h_orig.atTop_add h_reg
+
+/-- Magnitude divergence as $X \to 0^+$ of the qualitative describing function with any nonzero
+origin jump $Y_0 \ne 0$. -/
+theorem tendsto_abs_qualitativeDFWithOrigin_nhdsGT {r : ℕ} (P : QualitativeProfile r)
+    {Y₀ : ℝ} (hY₀ : Y₀ ≠ 0) {Φ_tilde : ℝ → ℝ} (hΦ : IsQualitativePhiKernel Φ_tilde) :
+    Tendsto (fun X ↦ |qualitativeDFWithOrigin P Y₀ Φ_tilde X|)
+      (nhdsWithin 0 (Set.Ioi 0)) atTop := by
+  have hc : 0 < |4 * Y₀ / Real.pi| := by positivity
+  have h_orig : Tendsto (fun X : ℝ ↦ |4 * Y₀ / (Real.pi * X)|)
+      (nhdsWithin 0 (Set.Ioi 0)) atTop := by
+    have h_eq : (fun X : ℝ ↦ |4 * Y₀ / (Real.pi * X)|) =ᶠ[nhdsWithin 0 (Set.Ioi 0)]
+        fun X ↦ |4 * Y₀ / Real.pi| * X⁻¹ := by
+      filter_upwards [self_mem_nhdsWithin] with X (hX : 0 < X)
+      rw [show (4 * Y₀ / (Real.pi * X) : ℝ) = (4 * Y₀ / Real.pi) * X⁻¹ by ring,
+        abs_mul, abs_of_pos (inv_pos.mpr hX)]
+    exact (tendsto_inv_nhdsGT_zero.const_mul_atTop hc).congr' h_eq.symm
+  have h_reg : Tendsto (fun X ↦ |qualitativeDF P Φ_tilde X|) (nhdsWithin 0 (Set.Ioi 0))
+      (nhds |qualitativeDF P Φ_tilde 0|) :=
+    ((continuous_qualitativeDF P hΦ).abs.tendsto 0).mono_left nhdsWithin_le_nhds
+  rw [Filter.tendsto_atTop]
+  intro b
+  have h1 := (Filter.tendsto_atTop.mp h_orig) (b + |qualitativeDF P Φ_tilde 0| + 1)
+  have h2 := h_reg.eventually (Ioo_mem_nhds (by linarith : |qualitativeDF P Φ_tilde 0| - 1 <
+    |qualitativeDF P Φ_tilde 0|) (by linarith : |qualitativeDF P Φ_tilde 0| <
+    |qualitativeDF P Φ_tilde 0| + 1))
+  filter_upwards [h1, h2] with X hX1 hX2
+  have htri : |4 * Y₀ / (Real.pi * X)| ≤
+      |qualitativeDFWithOrigin P Y₀ Φ_tilde X| + |qualitativeDF P Φ_tilde X| := by
+    have heq : 4 * Y₀ / (Real.pi * X) =
+        qualitativeDFWithOrigin P Y₀ Φ_tilde X - qualitativeDF P Φ_tilde X := by
+      rw [qualitativeDFWithOrigin_def]; ring
+    rw [heq]
+    exact abs_sub _ _
+  linarith [hX2.2]
 
 /-- Asymptotic slope limit as $X \to \infty$ of the qualitative describing function with an origin
 discontinuity: the $\frac{4 Y_0}{\pi X}$ term vanishes and $\tilde{F}_{\mathrm{orig}}(X)$ tends to

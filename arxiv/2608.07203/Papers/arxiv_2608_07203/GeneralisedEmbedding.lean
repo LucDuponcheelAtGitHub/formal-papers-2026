@@ -57,7 +57,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   `obs_5_2_bbiDiv`, `obs_5_2_bbiTot`, `obs_5_2_bbiStarElim`.
 - `main_archive_version.tex` (Section 5, Theorem 5.3 & Corollary 5.1, L785–808):
   `validOnFrame_iff_validOnInducedS4Rel`, `inducedS4Rel_mem_class_iff`.
-- `main_archive_version.tex` (Section 5, Table 1 `\label{tab:bbi-extensions}`, L810–852):
+- `main_archive_version.tex` (Section 5, Table 1, L810–852):
   `isConfluent_iff_validOnFrame_toBBI_s4_2`, `isLinear_iff_isWeaklyConnected`,
   `isLinear_iff_validOnFrame_toBBI_s4_3`, `isSymmetric_iff_validOnFrame_toBBI_s5`.
 
@@ -446,7 +446,8 @@ theorem generalised_embedding_iff_of_conservative {K : Type u} {Ax : Set (ModalF
     exact ModalDerives.mono (Set.subset_insert _ _) hmod
 
 /-- Indivisible-unit schema `BBI.iu`: $(I \land (\varphi * \psi)) \to \varphi$. -/
-@[expose] def bbiIndivUnit {K : Type u} (φ ψ : BBIFormula K) : BBIFormula K :=
+@[expose, nolint defsWithUnderscore]
+def bbiIndivUnit {K : Type u} (φ ψ : BBIFormula K) : BBIFormula K :=
   (BBIFormula.unitI.and (φ.sepConj ψ)).imp φ
 
 /-- Definitional expansion of `bbiIndivUnit`. -/
@@ -454,7 +455,8 @@ lemma bbiIndivUnit_def {K : Type u} (φ ψ : BBIFormula K) :
     bbiIndivUnit φ ψ = (BBIFormula.unitI.and (φ.sepConj ψ)).imp φ := rfl
 
 /-- Divisibility axiom `BBI.d`: $\neg I \to (\neg I * \neg I)$. -/
-@[expose] def bbiDiv {K : Type u} : BBIFormula K :=
+@[expose, nolint defsWithUnderscore]
+def bbiDiv {K : Type u} : BBIFormula K :=
   BBIFormula.unitI.neg.imp (BBIFormula.unitI.neg.sepConj BBIFormula.unitI.neg)
 
 /-- Definitional expansion of `bbiDiv`. -/
@@ -465,7 +467,8 @@ lemma bbiDiv_def {K : Type u} :
 /-- Totality schema `BBI.Tot`:
 $(I \land ((\varphi * \psi) \mathrel{-\mkern-6mu*} \bot)) \to
 ((\varphi \mathrel{-\mkern-6mu*} \bot) \lor (\psi \mathrel{-\mkern-6mu*} \bot))$. -/
-@[expose] def bbiTot {K : Type u} (φ ψ : BBIFormula K) : BBIFormula K :=
+@[expose, nolint defsWithUnderscore]
+def bbiTot {K : Type u} (φ ψ : BBIFormula K) : BBIFormula K :=
   (BBIFormula.unitI.and ((φ.sepConj ψ).magicWand .bot)).imp
     ((φ.magicWand .bot).or (ψ.magicWand .bot))
 
@@ -476,7 +479,8 @@ lemma bbiTot_def {K : Type u} (φ ψ : BBIFormula K) :
         ((φ.magicWand .bot).or (ψ.magicWand .bot)) := rfl
 
 /-- Separating-conjunction elimination schema: $(\varphi * \psi) \to \varphi$. -/
-@[expose] def bbiStarElim {K : Type u} (φ ψ : BBIFormula K) : BBIFormula K :=
+@[expose, nolint defsWithUnderscore]
+def bbiStarElim {K : Type u} (φ ψ : BBIFormula K) : BBIFormula K :=
   (φ.sepConj ψ).imp φ
 
 /-- Definitional expansion of `bbiStarElim`. -/
@@ -522,7 +526,8 @@ theorem obs_5_2_bbiStarElim {K : Type u} (φ ψ : BBIFormula K) :
 
 /-- Strict rooted preorder relation on `Option W` adjoining a fresh strict bottom element `none`
 below a rooted preorder `(W, R, r₀)`. -/
-@[expose] def strictRootedRel {W : Type w} (R : SetRel W W) : SetRel (Option W) (Option W) :=
+@[expose, nolint defsWithUnderscore]
+def strictRootedRel {W : Type w} (R : SetRel W W) : SetRel (Option W) (Option W) :=
   {p | match p.1, p.2 with
     | none, _ => True
     | some _, none => False
@@ -551,20 +556,21 @@ private lemma instIsTransStrictRootedRel {W : Type w} (R : SetRel W W) [R.IsTran
 /-- Resource frame on `Option W` adjoining a fresh indivisible unit `none` strictly below a
 rooted preorder `(W, R, r₀)` while preserving modal satisfaction via the bounded morphism
 `Option.elim · r₀ id`. -/
-@[expose] def ResourceFrame.ofStrictRootedPreorder {W : Type w} (R : SetRel W W)
+@[expose, nolint defsWithUnderscore]
+def ResourceFrame.ofStrictRootedPreorder {W : Type w} (R : SetRel W W)
     [R.IsRefl] [R.IsTrans] :
     ResourceFrame (Option W) where
   e := none
-  rel a b c :=
-    (a = none ∧ b = c) ∨ (b = none ∧ a = c) ∨
-      (a ≠ none ∧ b ≠ none ∧ (a, c) ∈ strictRootedRel R ∧ (b, c) ∈ strictRootedRel R)
-  identity r₁ r₂ := by
+  relSet a b :=
+    { c | (a = none ∧ b = c) ∨ (b = none ∧ a = c) ∨
+      (a ≠ none ∧ b ≠ none ∧ (a, c) ∈ strictRootedRel R ∧ (b, c) ∈ strictRootedRel R) }
+  identity_mem r₁ r₂ := by
     refine ⟨?_, fun h ↦ Or.inl ⟨rfl, h⟩⟩
     rintro (⟨_, h⟩ | ⟨h1, h2⟩ | ⟨hne, _⟩)
     · exact h
     · exact h1.trans h2
     · exact False.elim (hne rfl)
-  commutativity r₁ r₂ r₃ := by
+  commutativity_mem r₁ r₂ r₃ := by
     refine ⟨?_, ?_⟩ <;> rintro (⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2, h3, h4⟩)
     · exact Or.inr (Or.inl ⟨h1, h2⟩)
     · exact Or.inl ⟨h1, h2⟩
@@ -572,7 +578,7 @@ rooted preorder `(W, R, r₀)` while preserving modal satisfaction via the bound
     · exact Or.inr (Or.inl ⟨h1, h2⟩)
     · exact Or.inl ⟨h1, h2⟩
     · exact Or.inr (Or.inr ⟨h2, h1, h4, h3⟩)
-  associativity r₁ r₂ r₃ r₄ := by
+  associativity_mem r₁ r₂ r₃ r₄ := by
     let _ : (strictRootedRel R).IsRefl := instIsReflStrictRootedRel R
     let _ : (strictRootedRel R).IsTrans := instIsTransStrictRootedRel R
     rintro ⟨r', h23, h1⟩
@@ -769,16 +775,17 @@ theorem generalised_embedding_iff_bbiDiv {K : Type u} (Ax : Set (ModalFormula K)
 
 /-- Three-element non-deterministic resource frame on `Option Bool` with unit `none`, where
 `p₀ * ¬p₀` holds at every state (witnessing extra-axiom soundness counterexamples). -/
-@[expose] def threeElemNonDetFrame : ResourceFrame (Option Bool) where
+@[expose, nolint defsWithUnderscore]
+def threeElemNonDetFrame : ResourceFrame (Option Bool) where
   e := none
-  rel a b c := (a = none ∧ b = c) ∨ (b = none ∧ a = c) ∨ (a ≠ none ∧ b ≠ none)
-  identity r₁ r₂ := by
+  relSet a b := { c | (a = none ∧ b = c) ∨ (b = none ∧ a = c) ∨ (a ≠ none ∧ b ≠ none) }
+  identity_mem r₁ r₂ := by
     refine ⟨?_, fun h ↦ Or.inl ⟨rfl, h⟩⟩
     rintro (⟨_, h⟩ | ⟨h1, h2⟩ | ⟨hne, _⟩)
     · exact h
     · exact h1.trans h2
     · exact False.elim (hne rfl)
-  commutativity r₁ r₂ r₃ := by
+  commutativity_mem r₁ r₂ r₃ := by
     refine ⟨?_, ?_⟩ <;> rintro (⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩)
     · exact Or.inr (Or.inl ⟨h1, h2⟩)
     · exact Or.inl ⟨h1, h2⟩
@@ -786,7 +793,7 @@ theorem generalised_embedding_iff_bbiDiv {K : Type u} (Ax : Set (ModalFormula K)
     · exact Or.inr (Or.inl ⟨h1, h2⟩)
     · exact Or.inl ⟨h1, h2⟩
     · exact Or.inr (Or.inr ⟨h2, h1⟩)
-  associativity r₁ r₂ r₃ r₄ := by
+  associativity_mem r₁ r₂ r₃ r₄ := by
     rintro ⟨r', h23, h1⟩
     by_cases hr₁ : r₁ = none
     · rcases h1 with ⟨_, h1b⟩ | ⟨h1a, h1b⟩ | ⟨hne, _⟩
@@ -1021,7 +1028,8 @@ end InducedFrameSemantics
 section Table1FrameCorrespondences
 
 /-- `S4.2` modal axiom schema $\Diamond\Box\alpha \to \Box\Diamond\alpha$. -/
-@[expose] def s42Axiom {K : Type u} (α : ModalFormula K) : ModalFormula K :=
+@[expose, nolint defsWithUnderscore]
+def s42Axiom {K : Type u} (α : ModalFormula K) : ModalFormula K :=
   α.box.dia.imp α.dia.box
 
 /-- Definitional expansion of `s42Axiom`. -/
@@ -1029,7 +1037,8 @@ lemma s42Axiom_def {K : Type u} (α : ModalFormula K) :
     s42Axiom α = α.box.dia.imp α.dia.box := rfl
 
 /-- `S4.3` modal axiom schema $\Box(\Box\alpha \to \beta) \lor \Box(\Box\beta \to \alpha)$. -/
-@[expose] def s43Axiom {K : Type u} (α β : ModalFormula K) : ModalFormula K :=
+@[expose, nolint defsWithUnderscore]
+def s43Axiom {K : Type u} (α β : ModalFormula K) : ModalFormula K :=
   ((α.box.imp β).box).or ((β.box.imp α).box)
 
 /-- Definitional expansion of `s43Axiom`. -/
@@ -1037,7 +1046,8 @@ lemma s43Axiom_def {K : Type u} (α β : ModalFormula K) :
     s43Axiom α β = ((α.box.imp β).box).or ((β.box.imp α).box) := rfl
 
 /-- `S5` modal axiom schema $\alpha \to \Box\Diamond\alpha$ (axiom `B` over `S4`). -/
-@[expose] def s5Axiom {K : Type u} (α : ModalFormula K) : ModalFormula K :=
+@[expose, nolint defsWithUnderscore]
+def s5Axiom {K : Type u} (α : ModalFormula K) : ModalFormula K :=
   α.imp α.dia.box
 
 /-- Definitional expansion of `s5Axiom`. -/
@@ -1045,7 +1055,8 @@ lemma s5Axiom_def {K : Type u} (α : ModalFormula K) :
     s5Axiom α = α.imp α.dia.box := rfl
 
 /-- Confluence (Church–Rosser / directedness above common predecessors) of a binary relation `R`. -/
-@[expose] def IsConfluentRel {W : Type w} (R : SetRel W W) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsConfluentRel {W : Type w} (R : SetRel W W) : Prop :=
   ∀ a b c : W, (a, b) ∈ R → (a, c) ∈ R → ∃ d : W, (b, d) ∈ R ∧ (c, d) ∈ R
 
 /-- Definitional expansion of `IsConfluentRel`. -/
@@ -1054,7 +1065,8 @@ lemma isConfluentRel_def {W : Type w} (R : SetRel W W) :
       (∀ a b c : W, (a, b) ∈ R → (a, c) ∈ R → ∃ d : W, (b, d) ∈ R ∧ (c, d) ∈ R) := rfl
 
 /-- Weak connectedness (piecewise linearity above every point) of a binary relation `R`. -/
-@[expose] def IsWeaklyConnectedRel {W : Type w} (R : SetRel W W) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsWeaklyConnectedRel {W : Type w} (R : SetRel W W) : Prop :=
   ∀ a b c : W, (a, b) ∈ R → (a, c) ∈ R → (b, c) ∈ R ∨ (c, b) ∈ R
 
 /-- Definitional expansion of `IsWeaklyConnectedRel`. -/
@@ -1063,7 +1075,8 @@ lemma isWeaklyConnectedRel_def {W : Type w} (R : SetRel W W) :
       (∀ a b c : W, (a, b) ∈ R → (a, c) ∈ R → (b, c) ∈ R ∨ (c, b) ∈ R) := rfl
 
 /-- Total comparability (linearity) of a binary relation `R`. -/
-@[expose] def IsLinearRel {W : Type w} (R : SetRel W W) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsLinearRel {W : Type w} (R : SetRel W W) : Prop :=
   ∀ a b : W, (a, b) ∈ R ∨ (b, a) ∈ R
 
 /-- Definitional expansion of `IsLinearRel`. -/
@@ -1132,7 +1145,8 @@ theorem unit_mem_inducedS4Rel {M : Type w} (F : ResourceFrame M) (b : M) :
 
 /-- Confluence condition on a `ResourceFrame`: any two extensions of `a` admit a common
 extension. -/
-@[expose] def IsConfluent {M : Type w} (F : ResourceFrame M) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsConfluent {M : Type w} (F : ResourceFrame M) : Prop :=
   ∀ a b c : M, (∃ m' m'' : M, F.rel a m' b ∧ F.rel a m'' c) →
     ∃ d k' k'' : M, F.rel b k' d ∧ F.rel c k'' d
 
@@ -1143,7 +1157,8 @@ lemma isConfluent_def {M : Type w} (F : ResourceFrame M) :
         ∃ d k' k'' : M, F.rel b k' d ∧ F.rel c k'' d) := rfl
 
 /-- Linearity condition on a `ResourceFrame`: every pair of resources is ordered by extension. -/
-@[expose] def IsLinear {M : Type w} (F : ResourceFrame M) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsLinear {M : Type w} (F : ResourceFrame M) : Prop :=
   ∀ a b : M, (∃ m' : M, F.rel a m' b) ∨ (∃ m' : M, F.rel b m' a)
 
 /-- Definitional expansion of `ResourceFrame.IsLinear`. -/
@@ -1160,7 +1175,8 @@ theorem isLinear_iff_exists_or {M : Type w} (F : ResourceFrame M) :
       (fun h2 ↦ Or.inr ⟨m', h2⟩)⟩
 
 /-- Weak connectedness on a `ResourceFrame`. -/
-@[expose] def IsWeaklyConnected {M : Type w} (F : ResourceFrame M) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsWeaklyConnected {M : Type w} (F : ResourceFrame M) : Prop :=
   ∀ a b c : M, (∃ m' : M, F.rel a m' b) → (∃ m'' : M, F.rel a m'' c) →
     (∃ k' : M, F.rel b k' c) ∨ (∃ k'' : M, F.rel c k'' b)
 
@@ -1171,7 +1187,8 @@ lemma isWeaklyConnected_def {M : Type w} (F : ResourceFrame M) :
         (∃ k' : M, F.rel b k' c) ∨ (∃ k'' : M, F.rel c k'' b)) := rfl
 
 /-- Transitivity condition on a `ResourceFrame` for its extension preorder. -/
-@[expose] def IsTransitive {M : Type w} (F : ResourceFrame M) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsTransitive {M : Type w} (F : ResourceFrame M) : Prop :=
   ∀ a b c : M, (∃ m' m'' : M, F.rel a m' b ∧ F.rel b m'' c) → ∃ m''' : M, F.rel a m''' c
 
 /-- Definitional expansion of `ResourceFrame.IsTransitive`. -/
@@ -1182,7 +1199,8 @@ lemma isTransitive_def {M : Type w} (F : ResourceFrame M) :
 
 /-- Repaired symmetry condition on a `ResourceFrame` with existential quantifiers distributed
 inside each side of the biconditional. -/
-@[expose] def IsSymmetric {M : Type w} (F : ResourceFrame M) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsSymmetric {M : Type w} (F : ResourceFrame M) : Prop :=
   ∀ a b : M, (∃ m' : M, F.rel a m' b) ↔ (∃ m'' : M, F.rel b m'' a)
 
 /-- Definitional expansion of `ResourceFrame.IsSymmetric`. -/
@@ -1192,7 +1210,8 @@ lemma isSymmetric_def {M : Type w} (F : ResourceFrame M) :
 
 /-- Prenex symmetry formula $\forall a, b.\; \exists m', m''.\; (a, m' \triangleright b)
 \Leftrightarrow (b, m'' \triangleright a)$. -/
-@[expose] def IsSourceSymmetricRaw {M : Type w} (F : ResourceFrame M) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsSourceSymmetricRaw {M : Type w} (F : ResourceFrame M) : Prop :=
   ∀ a b : M, ∃ m' m'' : M, (F.rel a m' b ↔ F.rel b m'' a)
 
 /-- Definitional expansion of `ResourceFrame.IsSourceSymmetricRaw`. -/
@@ -1315,11 +1334,12 @@ theorem exists_isSourceSymmetricRaw_not_s5 :
       ¬ (toBBI (s5Axiom (ModalFormula.var 0))).ValidOnFrame F := by
   let F : ResourceFrame ℕ := {
     e := 0
-    rel a b c := a + b = c
-    identity _ _ := by simp
-    commutativity a b c := by rw [Nat.add_comm]
-    associativity a b c d := fun ⟨r', h23, h1⟩ ↦
-      ⟨a + b, rfl, by omega⟩
+    relSet a b := { c | a + b = c }
+    identity_mem _ _ := by simp [eq_comm]
+    commutativity_mem a b c := by simp [Nat.add_comm]
+    associativity_mem a b c d := fun ⟨r', h23, h1⟩ ↦ by
+      dsimp at h23 h1
+      exact ⟨a + b, rfl, by dsimp; omega⟩
   }
   refine ⟨F, isSourceSymmetricRaw_always F, isTransitive_always F, fun hval ↦ ?_⟩
   have hsymm : F.IsSymmetric := by

@@ -130,18 +130,15 @@ def Process.daisy {PropVar Act S : Type*} (Q : Process PropVar Act S) :
 
 @[simp]
 theorem Process.daisy_ap {PropVar Act S : Type*} (Q : Process PropVar Act S) :
-    Q.daisy.ap = ∅ := by
-  rfl
+    Q.daisy.ap = ∅ := by rfl
 
 @[simp]
 theorem Process.daisy_inputs {PropVar Act S : Type*} (Q : Process PropVar Act S) :
-    Q.daisy.inputs = Q.inputs := by
-  rfl
+    Q.daisy.inputs = Q.inputs := by rfl
 
 @[simp]
 theorem Process.daisy_outputs {PropVar Act S : Type*} (Q : Process PropVar Act S) :
-    Q.daisy.outputs = Q.outputs := by
-  rfl
+    Q.daisy.outputs = Q.outputs := by rfl
 
 /-- Any process `A` whose I/O interface is contained in `(I, O)` has all its infinite action
 traces included in those of `daisyProcess I O`. -/
@@ -265,32 +262,334 @@ theorem exists_attacker_iff_daisy {PropVar Act S_P : Type*}
       by rw [daisyProcess_ap]; exact disjoint_bot_right,
       subset_rfl, subset_rfl, hviol⟩
 
-/-- **Remark (`main.tex:496-502`)**: every action trace of the drop gadget `D_ℓ(c)` is included in
-its Daisy gadget `Daisy(D_ℓ(c))`. -/
+/-- Erase gadget-internal `skip(c)` pass actions to silent `τ` (`none`) while preserving all
+channel actions (`Send`, `Recv`, `Peek`). -/
+@[expose] def hideChannelSkip {ChanId M : Type*} :
+    Option (ChannelAction ChanId M) → Option (ChannelAction ChanId M)
+  | some (.skip _) => none
+  | α => α
+
+private theorem hideChannelSkip_actionTrace_subset_channel_daisy
+    {PropVar ChanId M S : Type*} [Finite M]
+    (c : Channel ChanId M) (A : Process PropVar (ChannelAction ChanId M) S)
+    (hAct : A.inputs ∪ A.outputs ⊆
+      sendActions c.id ∪ recvActions c.id ∪ peekActions c.id ∪ {.skip c.id})
+    {ss : ωSequence S} {αs : ωSequence (Option (ChannelAction ChanId M))}
+    (hrun : A.Run ss αs) :
+    (channelProcess (PropVar := PropVar) c).daisy.Run (ωSequence.const ())
+      (αs.map hideChannelSkip) := by
+  refine Process.Run.mk rfl fun k ↦ ?_
+  rw [Process.daisy, daisyProcess_tr_iff]
+  have htr := hrun.tr k
+  cases ha : αs k with
+  | none =>
+    simp [ωSequence.get_map, ha, hideChannelSkip]
+  | some a =>
+    rw [ha] at htr
+    have hmem := hAct (A.tr_valid _ a _ htr)
+    cases a with
+    | skip cid =>
+      simp [ωSequence.get_map, ha, hideChannelSkip]
+    | send cid m =>
+      simp only [ωSequence.get_map, ha, hideChannelSkip, channelProcess_inputs,
+        channelProcess_outputs]
+      rcases hmem with ((hS | hR) | hP) | hSk
+      · exact Or.inr ⟨.send cid m, Or.inl hS, rfl⟩
+      · obtain ⟨m', hm'⟩ := mem_recvActions_iff.mp hR; cases hm'
+      · obtain ⟨m', hm'⟩ := mem_peekActions_iff.mp hP; cases hm'
+      · cases hSk
+    | recv cid m =>
+      simp only [ωSequence.get_map, ha, hideChannelSkip, channelProcess_inputs,
+        channelProcess_outputs]
+      rcases hmem with ((hS | hR) | hP) | hSk
+      · obtain ⟨m', hm'⟩ := mem_sendActions_iff.mp hS; cases hm'
+      · exact Or.inr ⟨.recv cid m, Or.inr (Or.inl hR), rfl⟩
+      · obtain ⟨m', hm'⟩ := mem_peekActions_iff.mp hP; cases hm'
+      · cases hSk
+    | peek cid m =>
+      simp only [ωSequence.get_map, ha, hideChannelSkip, channelProcess_inputs,
+        channelProcess_outputs]
+      rcases hmem with ((hS | hR) | hP) | hSk
+      · obtain ⟨m', hm'⟩ := mem_sendActions_iff.mp hS; cases hm'
+      · obtain ⟨m', hm'⟩ := mem_recvActions_iff.mp hR; cases hm'
+      · exact Or.inr ⟨.peek cid m, Or.inr (Or.inr hP), rfl⟩
+      · cases hSk
+
+/-- **Remark (`main.tex:496-502`)**: every action trace of the drop gadget `D_ℓ(c)`, after hiding
+the gadget-internal `skip(c)` pass action to `τ`, is an action trace of
+`Daisy(channelProcess c)`. -/
 theorem dropGadget_subset_daisy {PropVar ChanId M : Type*} [Finite M]
-    (cid : ChanId) (ℓ : ℕ) (done : PropVar)
+    (c : Channel ChanId M) (ℓ : ℕ) (done : PropVar)
     {ss : ωSequence (DropState ℓ)} {αs : ωSequence (Option (ChannelAction ChanId M))}
-    (hrun : (dropGadget (PropVar := PropVar) (M := M) cid ℓ done).Run ss αs) :
-    (dropGadget (PropVar := PropVar) (M := M) cid ℓ done).daisy.Run (ωSequence.const ()) αs :=
-  actionTrace_subset_daisy _ _ _ _ subset_rfl subset_rfl hrun
+    (hrun : (dropGadget (PropVar := PropVar) (M := M) c.id ℓ done).Run ss αs) :
+    (channelProcess (PropVar := PropVar) c).daisy.Run (ωSequence.const ())
+      (αs.map hideChannelSkip) := by
+  refine hideChannelSkip_actionTrace_subset_channel_daisy c _ ?_ hrun
+  intro a ha
+  simp only [dropGadget_inputs, dropGadget_outputs, Set.union_empty, Set.mem_union,
+    Set.mem_singleton_iff] at ha
+  rcases ha with hr | rfl
+  · exact Or.inl (Or.inl (Or.inr hr))
+  · exact Or.inr rfl
 
-/-- **Remark (`main.tex:496-502`)**: every action trace of the replay gadget `R_ℓ(c)` is included
-in its Daisy gadget `Daisy(R_ℓ(c))`. -/
+/-- **Remark (`main.tex:496-502`)**: every action trace of the replay gadget `R_ℓ(c)`, after
+hiding the gadget-internal `skip(c)` pass action to `τ`, is an action trace of
+`Daisy(channelProcess c)`. -/
 theorem replayGadget_subset_daisy {PropVar ChanId M : Type*} [Finite M]
-    (cid : ChanId) (ℓ : ℕ) (done : PropVar)
+    (c : Channel ChanId M) (ℓ : ℕ) (done : PropVar)
     {ss : ωSequence (ReplayState ℓ M)} {αs : ωSequence (Option (ChannelAction ChanId M))}
-    (hrun : (replayGadget (PropVar := PropVar) (M := M) cid ℓ done).Run ss αs) :
-    (replayGadget (PropVar := PropVar) (M := M) cid ℓ done).daisy.Run (ωSequence.const ()) αs :=
-  actionTrace_subset_daisy _ _ _ _ subset_rfl subset_rfl hrun
+    (hrun : (replayGadget (PropVar := PropVar) (M := M) c.id ℓ done).Run ss αs) :
+    (channelProcess (PropVar := PropVar) c).daisy.Run (ωSequence.const ())
+      (αs.map hideChannelSkip) := by
+  refine hideChannelSkip_actionTrace_subset_channel_daisy c _ ?_ hrun
+  intro a ha
+  simp only [replayGadget_inputs, replayGadget_outputs, Set.mem_union,
+    Set.mem_singleton_iff] at ha
+  rcases ha with (hp | rfl) | hs
+  · exact Or.inl (Or.inr hp)
+  · exact Or.inr rfl
+  · exact Or.inl (Or.inl (Or.inl hs))
 
-/-- **Remark (`main.tex:496-502`)**: every action trace of the reorder gadget `O_ℓ(c)` is included
-in its Daisy gadget `Daisy(O_ℓ(c))`. -/
+/-- **Remark (`main.tex:496-502`)**: every action trace of the reorder gadget `O_ℓ(c)`, after
+hiding the gadget-internal `skip(c)` pass action to `τ`, is an action trace of
+`Daisy(channelProcess c)`. -/
 theorem reorderGadget_subset_daisy {PropVar ChanId M : Type*} [Finite M]
-    (cid : ChanId) (ℓ : ℕ) (done : PropVar)
+    (c : Channel ChanId M) (ℓ : ℕ) (done : PropVar)
     {ss : ωSequence (ReorderState ℓ M)} {αs : ωSequence (Option (ChannelAction ChanId M))}
-    (hrun : (reorderGadget (PropVar := PropVar) (M := M) cid ℓ done).Run ss αs) :
-    (reorderGadget (PropVar := PropVar) (M := M) cid ℓ done).daisy.Run (ωSequence.const ()) αs :=
-  actionTrace_subset_daisy _ _ _ _ subset_rfl subset_rfl hrun
+    (hrun : (reorderGadget (PropVar := PropVar) (M := M) c.id ℓ done).Run ss αs) :
+    (channelProcess (PropVar := PropVar) c).daisy.Run (ωSequence.const ())
+      (αs.map hideChannelSkip) := by
+  refine hideChannelSkip_actionTrace_subset_channel_daisy c _ ?_ hrun
+  intro a ha
+  simp only [reorderGadget_inputs, reorderGadget_outputs, Set.mem_union,
+    Set.mem_singleton_iff] at ha
+  rcases ha with (hr | rfl) | hs
+  · exact Or.inl (Or.inl (Or.inr hr))
+  · exact Or.inr rfl
+  · exact Or.inl (Or.inl (Or.inl hs))
+
+/-- Channel-attacker Daisy process for channel `c`: exercises the gadget-side I/O interface
+`(I = Recv(c) ∪ Peek(c) ∪ {skip(c)}, O = Send(c))` (`main.tex:496-502`, dual polarity to
+`channelProcess c` augmented with `skip(c)`). -/
+def channelAttackerDaisy {PropVar ChanId M : Type*} [Finite M]
+    (c : Channel ChanId M) : Process PropVar (ChannelAction ChanId M) Unit :=
+  daisyProcess (recvActions c.id ∪ peekActions c.id ∪ {.skip c.id}) (sendActions c.id)
+    (((finite_recvActions c.id).union (finite_peekActions c.id)).union (Set.finite_singleton _))
+    (finite_sendActions c.id)
+    (by
+      rw [Set.disjoint_left]
+      intro _ ha hb
+      obtain ⟨m', hm'⟩ := mem_sendActions_iff.mp hb
+      rcases ha with (hr | hp) | rfl
+      · obtain ⟨m, hm⟩ := mem_recvActions_iff.mp hr; rw [← hm] at hm'; cases hm'
+      · obtain ⟨m, hm⟩ := mem_peekActions_iff.mp hp; rw [← hm] at hm'; cases hm'
+      · cases hm')
+
+@[simp]
+theorem channelAttackerDaisy_inputs {PropVar ChanId M : Type*} [Finite M]
+    (c : Channel ChanId M) :
+    (channelAttackerDaisy (PropVar := PropVar) c).inputs =
+      recvActions c.id ∪ peekActions c.id ∪ {.skip c.id} := by
+  rfl
+
+@[simp]
+theorem channelAttackerDaisy_outputs {PropVar ChanId M : Type*} [Finite M]
+    (c : Channel ChanId M) :
+    (channelAttackerDaisy (PropVar := PropVar) c).outputs = sendActions c.id := by
+  rfl
+
+@[simp]
+theorem channelAttackerDaisy_ap {PropVar ChanId M : Type*} [Finite M]
+    (c : Channel ChanId M) :
+    (channelAttackerDaisy (PropVar := PropVar) c).ap = ∅ := by
+  rfl
+
+/-- Direct (un-mapped) action-trace inclusion of `D_ℓ(c)` in `channelAttackerDaisy c`. -/
+theorem dropGadget_subset_channelAttackerDaisy {PropVar ChanId M : Type*} [Finite M]
+    (c : Channel ChanId M) (ℓ : ℕ) (done : PropVar)
+    {ss : ωSequence (DropState ℓ)} {αs : ωSequence (Option (ChannelAction ChanId M))}
+    (hrun : (dropGadget (PropVar := PropVar) (M := M) c.id ℓ done).Run ss αs) :
+    (channelAttackerDaisy (PropVar := PropVar) c).Run (ωSequence.const ()) αs := by
+  refine actionTrace_subset_daisy _ _ _ _ (fun _ ha ↦ ?_) (by simp) hrun
+  rw [dropGadget_inputs] at ha
+  rcases ha with hr | rfl
+  · exact Or.inl (Or.inl hr)
+  · exact Or.inr rfl
+
+/-- Direct (un-mapped) action-trace inclusion of `R_ℓ(c)` in `channelAttackerDaisy c`. -/
+theorem replayGadget_subset_channelAttackerDaisy {PropVar ChanId M : Type*} [Finite M]
+    (c : Channel ChanId M) (ℓ : ℕ) (done : PropVar)
+    {ss : ωSequence (ReplayState ℓ M)} {αs : ωSequence (Option (ChannelAction ChanId M))}
+    (hrun : (replayGadget (PropVar := PropVar) (M := M) c.id ℓ done).Run ss αs) :
+    (channelAttackerDaisy (PropVar := PropVar) c).Run (ωSequence.const ()) αs := by
+  refine actionTrace_subset_daisy _ _ _ _ (fun _ ha ↦ ?_) (by simp) hrun
+  rw [replayGadget_inputs] at ha
+  rcases ha with hp | rfl
+  · exact Or.inl (Or.inr hp)
+  · exact Or.inr rfl
+
+/-- Direct (un-mapped) action-trace inclusion of `O_ℓ(c)` in `channelAttackerDaisy c`. -/
+theorem reorderGadget_subset_channelAttackerDaisy {PropVar ChanId M : Type*} [Finite M]
+    (c : Channel ChanId M) (ℓ : ℕ) (done : PropVar)
+    {ss : ωSequence (ReorderState ℓ M)} {αs : ωSequence (Option (ChannelAction ChanId M))}
+    (hrun : (reorderGadget (PropVar := PropVar) (M := M) c.id ℓ done).Run ss αs) :
+    (channelAttackerDaisy (PropVar := PropVar) c).Run (ωSequence.const ()) αs := by
+  refine actionTrace_subset_daisy _ _ _ _ (fun _ ha ↦ ?_) (by simp) hrun
+  rw [reorderGadget_inputs] at ha
+  rcases ha with hr | rfl
+  · exact Or.inl (Or.inl hr)
+  · exact Or.inr rfl
+
+/-- Composition soundness for `D_ℓ(c)` via `channelAttackerDaisy c`. -/
+theorem models_compose_dropGadget_of_channelAttackerDaisy {PropVar ChanId M S_P : Type*}
+    [Finite M] (P : Process PropVar (ChannelAction ChanId M) S_P)
+    (c : Channel ChanId M) (ℓ : ℕ) (done : PropVar)
+    (hPI : Disjoint P.inputs (recvActions c.id ∪ peekActions c.id ∪ {.skip c.id}))
+    (hPO : Disjoint P.outputs (sendActions c.id))
+    (hOA : Disjoint P.outputs (dropGadget (PropVar := PropVar) (M := M) c.id ℓ done).outputs)
+    (hAP : Disjoint P.ap (dropGadget (PropVar := PropVar) (M := M) c.id ℓ done).ap)
+    {φ : LTLFormula PropVar} (hφ : φ.atomicProps ⊆ P.ap)
+    (hdaisy : (P.compose (channelAttackerDaisy c)
+      (by simpa only [channelAttackerDaisy_outputs] using hPO)
+      (by rw [channelAttackerDaisy_ap]; exact disjoint_bot_right)).Models φ) :
+    (P.compose (dropGadget c.id ℓ done) hOA hAP).Models φ :=
+  models_compose_of_daisy P (dropGadget c.id ℓ done) _ _ _
+    (fun _ ha ↦ by
+      rw [dropGadget_inputs] at ha
+      rcases ha with hr | rfl
+      · exact Or.inl (Or.inl hr)
+      · exact Or.inr rfl)
+    (by simp) hPI hPO hOA hAP hφ hdaisy
+
+/-- Composition soundness for `R_ℓ(c)` via `channelAttackerDaisy c`. -/
+theorem models_compose_replayGadget_of_channelAttackerDaisy {PropVar ChanId M S_P : Type*}
+    [Finite M] (P : Process PropVar (ChannelAction ChanId M) S_P)
+    (c : Channel ChanId M) (ℓ : ℕ) (done : PropVar)
+    (hPI : Disjoint P.inputs (recvActions c.id ∪ peekActions c.id ∪ {.skip c.id}))
+    (hPO : Disjoint P.outputs (sendActions c.id))
+    (hOA : Disjoint P.outputs (replayGadget (PropVar := PropVar) (M := M) c.id ℓ done).outputs)
+    (hAP : Disjoint P.ap (replayGadget (PropVar := PropVar) (M := M) c.id ℓ done).ap)
+    {φ : LTLFormula PropVar} (hφ : φ.atomicProps ⊆ P.ap)
+    (hdaisy : (P.compose (channelAttackerDaisy c)
+      (by simpa only [channelAttackerDaisy_outputs] using hPO)
+      (by rw [channelAttackerDaisy_ap]; exact disjoint_bot_right)).Models φ) :
+    (P.compose (replayGadget c.id ℓ done) hOA hAP).Models φ :=
+  models_compose_of_daisy P (replayGadget c.id ℓ done) _ _ _
+    (fun _ ha ↦ by
+      rw [replayGadget_inputs] at ha
+      rcases ha with hp | rfl
+      · exact Or.inl (Or.inr hp)
+      · exact Or.inr rfl)
+    (by simp) hPI hPO hOA hAP hφ hdaisy
+
+/-- Composition soundness for `O_ℓ(c)` via `channelAttackerDaisy c`. -/
+theorem models_compose_reorderGadget_of_channelAttackerDaisy {PropVar ChanId M S_P : Type*}
+    [Finite M] (P : Process PropVar (ChannelAction ChanId M) S_P)
+    (c : Channel ChanId M) (ℓ : ℕ) (done : PropVar)
+    (hPI : Disjoint P.inputs (recvActions c.id ∪ peekActions c.id ∪ {.skip c.id}))
+    (hPO : Disjoint P.outputs (sendActions c.id))
+    (hOA : Disjoint P.outputs (reorderGadget (PropVar := PropVar) (M := M) c.id ℓ done).outputs)
+    (hAP : Disjoint P.ap (reorderGadget (PropVar := PropVar) (M := M) c.id ℓ done).ap)
+    {φ : LTLFormula PropVar} (hφ : φ.atomicProps ⊆ P.ap)
+    (hdaisy : (P.compose (channelAttackerDaisy c)
+      (by simpa only [channelAttackerDaisy_outputs] using hPO)
+      (by rw [channelAttackerDaisy_ap]; exact disjoint_bot_right)).Models φ) :
+    (P.compose (reorderGadget c.id ℓ done) hOA hAP).Models φ :=
+  models_compose_of_daisy P (reorderGadget c.id ℓ done) _ _ _
+    (fun _ ha ↦ by
+      rw [reorderGadget_inputs] at ha
+      rcases ha with hr | rfl
+      · exact Or.inl (Or.inl hr)
+      · exact Or.inr rfl)
+    (by simp) hPI hPO hOA hAP hφ hdaisy
+
+/-- Counterexample showing why `skip(c)` erasure is required for trace inclusion in
+`(channelProcess c).daisy`: the constant `skip(c)` run of `D_ℓ(c)` is not a run of
+`(channelProcess c).daisy`. -/
+theorem dropGadget_skip_not_in_channelProcess_daisy {PropVar ChanId M : Type*} [Finite M]
+    (c : Channel ChanId M) (ℓ : ℕ) (done : PropVar) :
+    ∃ ss αs, (dropGadget (PropVar := PropVar) (M := M) c.id ℓ done).Run ss αs ∧
+      ¬ (channelProcess (PropVar := PropVar) c).daisy.Run (ωSequence.const ()) αs := by
+  refine ⟨ωSequence.const (.main ⟨ℓ, Nat.lt_succ_self ℓ⟩),
+    ωSequence.const (some (.skip c.id)),
+    Process.Run.mk (by simp) (fun _ ↦ by
+      rw [dropGadget_tr_iff]; exact ⟨rfl, rfl⟩), fun hrun ↦ ?_⟩
+  have htr := (daisyProcess_tr_iff _ _ _ _ _).mp (hrun.tr 0)
+  rcases htr with hnone | ⟨a, ha, heq⟩
+  · cases hnone
+  · cases heq
+    simp only [channelProcess_inputs, channelProcess_outputs, Set.mem_union] at ha
+    rcases ha with hS | hR | hP
+    · obtain ⟨_, hm⟩ := mem_sendActions_iff.mp hS; cases hm
+    · obtain ⟨_, hm⟩ := mem_recvActions_iff.mp hR; cases hm
+    · obtain ⟨_, hm⟩ := mem_peekActions_iff.mp hP; cases hm
+
+/-- Counterexample showing why `skip(c)` erasure is required for `R_ℓ(c)` vs
+`(channelProcess c).daisy`. -/
+theorem replayGadget_skip_not_in_channelProcess_daisy {PropVar ChanId M : Type*} [Finite M]
+    (c : Channel ChanId M) (ℓ : ℕ) (done : PropVar) :
+    ∃ ss αs, (replayGadget (PropVar := PropVar) (M := M) c.id ℓ done).Run ss αs ∧
+      ¬ (channelProcess (PropVar := PropVar) c).daisy.Run (ωSequence.const ()) αs := by
+  refine ⟨ωSequence.const (.consume ⟨ℓ, Nat.lt_succ_self ℓ⟩ BoundedBuf.empty),
+    ωSequence.const (some (.skip c.id)),
+    Process.Run.mk (by simp) (fun _ ↦ by
+      rw [replayGadget_tr_iff]; exact ⟨rfl, rfl, rfl⟩), fun hrun ↦ ?_⟩
+  have htr := (daisyProcess_tr_iff _ _ _ _ _).mp (hrun.tr 0)
+  rcases htr with hnone | ⟨a, ha, heq⟩
+  · cases hnone
+  · cases heq
+    simp only [channelProcess_inputs, channelProcess_outputs, Set.mem_union] at ha
+    rcases ha with hS | hR | hP
+    · obtain ⟨_, hm⟩ := mem_sendActions_iff.mp hS; cases hm
+    · obtain ⟨_, hm⟩ := mem_recvActions_iff.mp hR; cases hm
+    · obtain ⟨_, hm⟩ := mem_peekActions_iff.mp hP; cases hm
+
+/-- Counterexample showing why `skip(c)` erasure is required for `O_ℓ(c)` vs
+`(channelProcess c).daisy`. -/
+theorem reorderGadget_skip_not_in_channelProcess_daisy {PropVar ChanId M : Type*} [Finite M]
+    (c : Channel ChanId M) (ℓ : ℕ) (done : PropVar) :
+    ∃ ss αs, (reorderGadget (PropVar := PropVar) (M := M) c.id ℓ done).Run ss αs ∧
+      ¬ (channelProcess (PropVar := PropVar) c).daisy.Run (ωSequence.const ()) αs := by
+  refine ⟨ωSequence.const .init, ωSequence.const (some (.skip c.id)),
+    Process.Run.mk (by simp) (fun _ ↦ by
+      rw [reorderGadget_tr_iff]; rfl), fun hrun ↦ ?_⟩
+  have htr := (daisyProcess_tr_iff _ _ _ _ _).mp (hrun.tr 0)
+  rcases htr with hnone | ⟨a, ha, heq⟩
+  · cases hnone
+  · cases heq
+    simp only [channelProcess_inputs, channelProcess_outputs, Set.mem_union] at ha
+    rcases ha with hS | hR | hP
+    · obtain ⟨_, hm⟩ := mem_sendActions_iff.mp hS; cases hm
+    · obtain ⟨_, hm⟩ := mem_recvActions_iff.mp hR; cases hm
+    · obtain ⟨_, hm⟩ := mem_peekActions_iff.mp hP; cases hm
+
+/-- I/O polarity mismatch between `channelProcess c` and the gadgets of `sec:gadgets`:
+`D_ℓ(c).inputs ⊈ (channelProcess c).inputs`, and for `Nonempty M`,
+`R_ℓ(c).outputs ⊈ (channelProcess c).outputs` and `O_ℓ(c).outputs ⊈ (channelProcess c).outputs`. -/
+theorem gadget_channelProcess_polarity_mismatch {PropVar ChanId M : Type*}
+    [Finite M] [Nonempty M] (c : Channel ChanId M) (ℓ : ℕ) (done : PropVar) :
+    ¬ ((dropGadget (PropVar := PropVar) (M := M) c.id ℓ done).inputs ⊆
+        (channelProcess (PropVar := PropVar) c).inputs) ∧
+      ¬ ((replayGadget (PropVar := PropVar) (M := M) c.id ℓ done).outputs ⊆
+        (channelProcess (PropVar := PropVar) c).outputs) ∧
+      ¬ ((reorderGadget (PropVar := PropVar) (M := M) c.id ℓ done).outputs ⊆
+        (channelProcess (PropVar := PropVar) c).outputs) := by
+  obtain ⟨m⟩ := ‹Nonempty M›
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_, fun h ↦ ?_⟩
+  · have hmem := h (by simp only [dropGadget_inputs]; exact Or.inr rfl)
+    rw [channelProcess_inputs] at hmem
+    obtain ⟨_, hm'⟩ := mem_sendActions_iff.mp hmem
+    cases hm'
+  · have hmem := h (by simp only [replayGadget_outputs]; exact send_mem_sendActions c.id m)
+    rw [channelProcess_outputs] at hmem
+    rcases hmem with hR | hP
+    · obtain ⟨_, hm'⟩ := mem_recvActions_iff.mp hR; cases hm'
+    · obtain ⟨_, hm'⟩ := mem_peekActions_iff.mp hP; cases hm'
+  · have hmem := h (by simp only [reorderGadget_outputs]; exact send_mem_sendActions c.id m)
+    rw [channelProcess_outputs] at hmem
+    rcases hmem with hR | hP
+    · obtain ⟨_, hm'⟩ := mem_recvActions_iff.mp hR; cases hm'
+    · obtain ⟨_, hm'⟩ := mem_peekActions_iff.mp hP; cases hm'
 
 /-! ### Iterated `n`-ary Composition and Threat Models (`def:composition`, `def:threat`) -/
 
@@ -401,8 +700,7 @@ theorem composeFin_zero {PropVar Act : Type*} {S_P : Type u} (P : Process PropVa
     (hQQO : Pairwise fun i j ↦ Disjoint (Q i).outputs (Q j).outputs)
     (hPAP : ∀ i, Disjoint P.ap (Q i).ap)
     (hQQAP : Pairwise fun i j ↦ Disjoint (Q i).ap (Q j).ap) :
-    composeFin P Q hPO hQQO hPAP hQQAP = P := by
-  rfl
+    composeFin P Q hPO hQQO hPAP hQQAP = P := by rfl
 
 /-- Inductive step of `composeFin`: composing `P` with `n + 1` processes equals composing the
 first `n`-fold composition with the last process `Q (Fin.last n)`. -/
@@ -433,8 +731,7 @@ theorem composeFin_succ {PropVar Act : Type*} {S_P : Type u} (P : Process PropVa
         (fun _ _ hij ↦ hQQO ((Fin.castSucc_injective n).ne hij))
         (fun i ↦ hPAP i.castSucc)
         (fun _ _ hij ↦ hQQAP ((Fin.castSucc_injective n).ne hij))).compose
-        (Q (Fin.last n)) hO_last hAP_last := by
-  rfl
+        (Q (Fin.last n)) hO_last hAP_last := by rfl
 
 /-- A threat model `(P, (Qᵢ)ᵢ₌₀ᵐ, φ)` (`def:threat`, `main.tex:432-443`). -/
 structure ThreatModel (PropVar Act : Type*) (S_P : Type u) (m : ℕ)
@@ -478,8 +775,7 @@ theorem cleanSystem_eq (T : ThreatModel PropVar Act S_P m S_Q) :
     T.cleanSystem =
       composeFin T.proto T.env T.disjoint_proto_env T.pairwise_disjoint_env
         (fun i ↦ by rw [T.env_ap_empty i]; exact disjoint_bot_right)
-        (fun i _ _ ↦ by dsimp only; rw [T.env_ap_empty i]; exact disjoint_bot_left) := by
-  rfl
+        (fun i _ _ ↦ by dsimp only; rw [T.env_ap_empty i]; exact disjoint_bot_left) := by rfl
 
 /-- The Daisy-instrumented composite system `P ∥ Daisy(Q₀) ∥ ⋯ ∥ Daisy(Qₘ)` (`main.tex:449-450`). -/
 def daisySystem (T : ThreatModel PropVar Act S_P m S_Q) :
@@ -529,8 +825,7 @@ theorem daisySystem_eq (T : ThreatModel PropVar Act S_P m S_Q) :
         T.disjoint_proto_env
         T.pairwise_disjoint_env
         (fun _ ↦ disjoint_bot_right)
-        (fun _ _ _ ↦ disjoint_bot_left) := by
-  rfl
+        (fun _ _ _ ↦ disjoint_bot_left) := by rfl
 
 /-- The R-∃ASP attack synthesis predicate: `P ∥ Daisy(Q₀) ∥ ⋯ ∥ Daisy(Qₘ) ⊭ φ`
 (`main.tex:445-451`). -/
@@ -539,8 +834,7 @@ def HasAttack (T : ThreatModel PropVar Act S_P m S_Q) : Prop :=
 
 /-- Characterization of `ThreatModel.HasAttack` as failure of `T.daisySystem.Models T.spec`. -/
 theorem hasAttack_iff (T : ThreatModel PropVar Act S_P m S_Q) :
-    T.HasAttack ↔ ¬ T.daisySystem.Models T.spec := by
-  rfl
+    T.HasAttack ↔ ¬ T.daisySystem.Models T.spec := by rfl
 
 /-- **Theorem (`thm:easp-pspace`, Reduction to Büchi Automata Language Inclusion)**:
 checking `P ∥ Daisy(Q₀) ∥ ⋯ ∥ Daisy(Qₘ) ⊨ φ` reduces exactly to Büchi automaton language
@@ -548,7 +842,8 @@ inclusion `L(BA_{sys}) ⊆ L(BA_φ)`. -/
 theorem not_hasAttack_iff_buchi_le (T : ThreatModel PropVar Act S_P m S_Q) :
     ¬ T.HasAttack ↔
       ωAcceptor.language T.daisySystem.toLabelBuchi ≤ ωAcceptor.language (ltlToBuchi T.spec) := by
-  rw [HasAttack, not_not, Process.models_iff_language_le]
+  dsimp only [HasAttack]
+  rw [not_not, T.daisySystem.models_iff_language_le]
 
 /-- **Theorem (`thm:easp-pspace`, Attack Characterization)**: R-∃ASP holds iff Büchi automaton
 language inclusion fails, equivalently iff `L(BA_{sys}) ∩ L(BA_{¬φ}) ≠ ∅`. -/
@@ -556,13 +851,15 @@ theorem hasAttack_iff_not_buchi_le (T : ThreatModel PropVar Act S_P m S_Q) :
     T.HasAttack ↔
       ¬ (ωAcceptor.language T.daisySystem.toLabelBuchi ≤
         ωAcceptor.language (ltlToBuchi T.spec)) := by
-  rw [HasAttack, Process.models_iff_language_le]
+  dsimp only [HasAttack]
+  rw [T.daisySystem.models_iff_language_le]
 
 theorem hasAttack_iff_inter_nonempty (T : ThreatModel PropVar Act S_P m S_Q) :
     T.HasAttack ↔
       (ωAcceptor.language T.daisySystem.toLabelBuchi ⊓
         ωAcceptor.language (ltlToBuchi T.spec.neg)).toSet.Nonempty := by
-  rw [HasAttack, Process.not_models_iff_inter_nonempty]
+  dsimp only [HasAttack]
+  rw [T.daisySystem.not_models_iff_inter_nonempty]
 
 end ThreatModel
 
@@ -702,7 +999,7 @@ theorem not_models_iff_productBuchi_lasso {PropVar Act S : Type*} [Finite S]
       ∃ s₀ ∈ (productBuchi P φ).start, ∃ a ∈ (productBuchi P φ).accept,
         Relation.ReflTransGen (productBuchi P φ).UnlabelledTr s₀ a ∧
         Relation.TransGen (productBuchi P φ).UnlabelledTr a a := by
-  rw [Process.not_models_iff_inter_nonempty, ← language_productBuchi, buchi_nonempty_iff_lasso]
+  rw [P.not_models_iff_inter_nonempty, ← language_productBuchi, buchi_nonempty_iff_lasso]
 
 /-- One BFS-frontier expansion step on a finite type `V` with Boolean adjacency `step`. -/
 def frontierStep {V : Type*} [Fintype V] [DecidableEq V] (step : V → V → Bool)

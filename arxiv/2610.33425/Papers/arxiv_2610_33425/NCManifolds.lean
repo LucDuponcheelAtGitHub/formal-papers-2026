@@ -9,6 +9,7 @@ mathematical statements and proofs translated and formalized in Lean 4; no endor
 original author is implied. See README.md. -/
 
 public import PaperLib.AlgebraicGeometry.Variety.PolynomialImageDim
+public import Papers.arxiv_2610_33425.NCFreeNorm
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.LinearAlgebra.FreeAlgebra
 public import Mathlib.Topology.MetricSpace.HausdorffDimension
@@ -28,10 +29,11 @@ This module formalizes Section 2 (`NC sets`, `NC functions`, `holomorphic nc-fun
   gradedness, direct-sum preservation (`freeEval_ncDirectSum`), and joint-similarity
   preservation (`freeEval_ncConj`).
 * **NC sets, NC functions, holomorphic NC functions, and NC mappings**:
-  `IsNCSet`, `isNCSet_ncZeroLocus`, `IsNCFun`,
-  `IsLocallyBoundedNCFun`, `IsHolomorphicNCFun`, and `IsNCMapping`,
-  with concrete non-degenerate instantiations (`isHolomorphicNCFun_freeEvalNC`,
-  `pauliAnticommPair`, `pauliAnticommPair_mem_ncZeroLocusAt`,
+  `IsNCSet`, `isNCSet_ncZeroLocus`, `IsNCFun`, `ncL2OpNorm`, `freeEvalMatrix`, `freeBasicOpen`,
+  `IsLocallyBoundedNCFun` (uniform local boundedness in the Agler–McCarthy free topology, with
+  levelwise Euclidean consequence `IsLocallyBoundedNCFun.levelwise_euclidean`),
+  `IsHolomorphicNCFun`, and `IsNCMapping`, with concrete non-degenerate instantiations
+  (`isHolomorphicNCFun_freeEvalNC`, `pauliAnticommPair`, `pauliAnticommPair_mem_ncZeroLocusAt`,
   `pauliAnticommPair_not_commute`).
 * **NC charts, NC atlases, and NC manifolds**:
   `NCChart`, `ncTransition`, `IsNCAtlas`, `IsNCManifold`, and the
@@ -49,7 +51,8 @@ This module formalizes Section 2 (`NC sets`, `NC functions`, `holomorphic nc-fun
   `freeEval_ncDirectSum`, `freeEval_ncConj`, `ncZeroLocusAt`,
   `ncZeroLocus`, `commZeroLocusAt`
 * `IsNCSet`, `isNCSet_ncZeroLocus`, `gradedMatrix`, `IsNCFun`,
-  `IsLocallyBoundedNCFun`, `IsHolomorphicNCFun`, `ncComponent`,
+  `ncL2OpNorm`, `freeEvalMatrix`, `freeBasicOpen`, `IsLocallyBoundedNCFun`,
+  `IsLocallyBoundedNCFun.levelwise_euclidean`, `IsHolomorphicNCFun`, `ncComponent`,
   `IsNCMapping`, `isHolomorphicNCFun_freeEvalNC`
 * `NCChart`, `NCChart.univ`, `ncTransition`, `IsNCAtlas`,
   `IsNCManifold`, `isNCAtlas_singleton_ncUniverse`,
@@ -95,10 +98,14 @@ This module formalizes Section 2 (`NC sets`, `NC functions`, `holomorphic nc-fun
 
 ## Formalization Notes
 
-None.
+* Definition 2.2 (`line 137`) defines holomorphic nc-functions as locally bounded nc-functions
+  without specifying the topology on $\mathbb{M}^n$; `IsLocallyBoundedNCFun` formalizes the
+  canonical Agler–McCarthy free topology via basic open neighborhoods `freeBasicOpen δ`
+  ($\lVert \delta(u) \rVert_{L^2\text{-op}} < 1$), which also implies levelwise Euclidean local
+  boundedness on each $M_d(\mathbb{C})^n$ (`IsLocallyBoundedNCFun.levelwise_euclidean`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Metric Matrix Set Topology
 open scoped ContDiff ENNReal Matrix.Norms.Elementwise NNReal
@@ -116,7 +123,7 @@ abbrev NCUniverse (n : ℕ) : Type :=
 /-- Direct sum $A \oplus B \in M_{d_1 + d_2}(\mathbb{C})$ of single square matrices
 $A \in M_{d_1}(\mathbb{C})$ and $B \in M_{d_2}(\mathbb{C})$, formed as a block-diagonal matrix
 reindexed along `finSumFinEquiv` and `finCongr`. -/
-def ncDirectSumSingle {d₁ d₂ : ℕ+} (A : Matrix (Fin d₁) (Fin d₁) ℂ)
+@[expose] def ncDirectSumSingle {d₁ d₂ : ℕ+} (A : Matrix (Fin d₁) (Fin d₁) ℂ)
     (B : Matrix (Fin d₂) (Fin d₂) ℂ) : Matrix (Fin ↑(d₁ + d₂)) (Fin ↑(d₁ + d₂)) ℂ :=
   Matrix.reindex (finSumFinEquiv.trans (finCongr (PNat.add_coe d₁ d₂).symm))
     (finSumFinEquiv.trans (finCongr (PNat.add_coe d₁ d₂).symm))
@@ -133,7 +140,7 @@ theorem ncDirectSumSingle_def {d₁ d₂ : ℕ+} (A : Matrix (Fin d₁) (Fin d�
 
 /-- Componentwise direct sum $x \oplus y \in M_{d_1 + d_2}(\mathbb{C})^n$ of matrix $n$-tuples
 $x \in M_{d_1}(\mathbb{C})^n$ and $y \in M_{d_2}(\mathbb{C})^n$. -/
-def ncDirectSum {n : ℕ} {d₁ d₂ : ℕ+} (x : Fin n → Matrix (Fin d₁) (Fin d₁) ℂ)
+@[expose] def ncDirectSum {n : ℕ} {d₁ d₂ : ℕ+} (x : Fin n → Matrix (Fin d₁) (Fin d₁) ℂ)
     (y : Fin n → Matrix (Fin d₂) (Fin d₂) ℂ) :
     Fin n → Matrix (Fin ↑(d₁ + d₂)) (Fin ↑(d₁ + d₂)) ℂ :=
   fun r ↦ ncDirectSumSingle (x r) (y r)
@@ -172,39 +179,33 @@ theorem ncDirectSumSingle_add {d₁ d₂ : ℕ+} (A₁ A₂ : Matrix (Fin d₁) 
     (B₁ B₂ : Matrix (Fin d₂) (Fin d₂) ℂ) :
     ncDirectSumSingle (A₁ + A₂) (B₁ + B₂) =
       ncDirectSumSingle A₁ B₁ + ncDirectSumSingle A₂ B₂ := by
-  have hfb :
-      Matrix.fromBlocks (A₁ + A₂) (0 : Matrix (Fin d₁) (Fin d₂) ℂ)
-          (0 : Matrix (Fin d₂) (Fin d₁) ℂ) (B₁ + B₂) =
-        Matrix.fromBlocks A₁ 0 0 B₁ + Matrix.fromBlocks A₂ 0 0 B₂ := by
+  have hfb : Matrix.fromBlocks (A₁ + A₂) (0 : Matrix (Fin d₁) (Fin d₂) ℂ)
+      (0 : Matrix (Fin d₂) (Fin d₁) ℂ) (B₁ + B₂) =
+      Matrix.fromBlocks A₁ 0 0 B₁ + Matrix.fromBlocks A₂ 0 0 B₂ := by
     simpa using (Matrix.fromBlocks_add A₁ (0 : Matrix (Fin d₁) (Fin d₂) ℂ)
       (0 : Matrix (Fin d₂) (Fin d₁) ℂ) B₁ A₂ 0 0 B₂).symm
-  rw [ncDirectSumSingle_eq_reindexAlgEquiv, ncDirectSumSingle_eq_reindexAlgEquiv,
-    ncDirectSumSingle_eq_reindexAlgEquiv, hfb, map_add]
+  simp_rw [ncDirectSumSingle_eq_reindexAlgEquiv]; rw [hfb, map_add]
 
 @[simp, grind =]
 theorem ncDirectSumSingle_smul {d₁ d₂ : ℕ+} (c : ℂ) (A : Matrix (Fin d₁) (Fin d₁) ℂ)
     (B : Matrix (Fin d₂) (Fin d₂) ℂ) :
     ncDirectSumSingle (c • A) (c • B) = c • ncDirectSumSingle A B := by
-  have hfb :
-      Matrix.fromBlocks (c • A) (0 : Matrix (Fin d₁) (Fin d₂) ℂ)
-          (0 : Matrix (Fin d₂) (Fin d₁) ℂ) (c • B) =
-        c • Matrix.fromBlocks A 0 0 B := by
+  have hfb : Matrix.fromBlocks (c • A) (0 : Matrix (Fin d₁) (Fin d₂) ℂ)
+      (0 : Matrix (Fin d₂) (Fin d₁) ℂ) (c • B) = c • Matrix.fromBlocks A 0 0 B := by
     simpa using (Matrix.fromBlocks_smul c A (0 : Matrix (Fin d₁) (Fin d₂) ℂ)
       (0 : Matrix (Fin d₂) (Fin d₁) ℂ) B).symm
-  rw [ncDirectSumSingle_eq_reindexAlgEquiv, ncDirectSumSingle_eq_reindexAlgEquiv, hfb, map_smul]
+  simp_rw [ncDirectSumSingle_eq_reindexAlgEquiv]; rw [hfb, map_smul]
 
 @[simp, grind =]
 theorem ncDirectSumSingle_mul {d₁ d₂ : ℕ+} (A₁ A₂ : Matrix (Fin d₁) (Fin d₁) ℂ)
     (B₁ B₂ : Matrix (Fin d₂) (Fin d₂) ℂ) :
     ncDirectSumSingle (A₁ * A₂) (B₁ * B₂) =
       ncDirectSumSingle A₁ B₁ * ncDirectSumSingle A₂ B₂ := by
-  have hfb :
-      Matrix.fromBlocks (A₁ * A₂) (0 : Matrix (Fin d₁) (Fin d₂) ℂ)
-          (0 : Matrix (Fin d₂) (Fin d₁) ℂ) (B₁ * B₂) =
-        Matrix.fromBlocks A₁ 0 0 B₁ * Matrix.fromBlocks A₂ 0 0 B₂ := by
+  have hfb : Matrix.fromBlocks (A₁ * A₂) (0 : Matrix (Fin d₁) (Fin d₂) ℂ)
+      (0 : Matrix (Fin d₂) (Fin d₁) ℂ) (B₁ * B₂) =
+      Matrix.fromBlocks A₁ 0 0 B₁ * Matrix.fromBlocks A₂ 0 0 B₂ := by
     simp [Matrix.fromBlocks_multiply]
-  rw [ncDirectSumSingle_eq_reindexAlgEquiv, ncDirectSumSingle_eq_reindexAlgEquiv,
-    ncDirectSumSingle_eq_reindexAlgEquiv, hfb, map_mul]
+  simp_rw [ncDirectSumSingle_eq_reindexAlgEquiv]; rw [hfb, map_mul]
 
 @[simp]
 theorem ncDirectSumSingle_algebraMap {d₁ d₂ : ℕ+} (c : ℂ) :
@@ -216,7 +217,7 @@ theorem ncDirectSumSingle_algebraMap {d₁ d₂ : ℕ+} (c : ℂ) :
 
 /-- Similarity conjugation $S A S^{-1}$ of a single matrix $A \in M_d(\mathbb{C})$ by
 $S \in \mathrm{GL}_d(\mathbb{C})$. -/
-def ncConjSingle {d : ℕ+} (S : GL (Fin d) ℂ) (A : Matrix (Fin d) (Fin d) ℂ) :
+@[expose] def ncConjSingle {d : ℕ+} (S : GL (Fin d) ℂ) (A : Matrix (Fin d) (Fin d) ℂ) :
     Matrix (Fin d) (Fin d) ℂ :=
   S.val * A * S.inv
 
@@ -227,7 +228,7 @@ theorem ncConjSingle_def {d : ℕ+} (S : GL (Fin d) ℂ) (A : Matrix (Fin d) (Fi
 
 /-- Joint similarity conjugation $S x S^{-1} = (S x_1 S^{-1}, \dots, S x_n S^{-1})$ of an $n$-tuple
 $x \in M_d(\mathbb{C})^n$ by $S \in \mathrm{GL}_d(\mathbb{C})$. -/
-def ncConj {n : ℕ} {d : ℕ+} (S : GL (Fin d) ℂ) (x : Fin n → Matrix (Fin d) (Fin d) ℂ) :
+@[expose] def ncConj {n : ℕ} {d : ℕ+} (S : GL (Fin d) ℂ) (x : Fin n → Matrix (Fin d) (Fin d) ℂ) :
     Fin n → Matrix (Fin d) (Fin d) ℂ :=
   fun r ↦ S.val * x r * S.inv
 
@@ -256,7 +257,7 @@ theorem ncConj_mul {n : ℕ} {d : ℕ+} (S T : GL (Fin d) ℂ) (x : Fin n → Ma
 
 /-- Evaluation of a free polynomial $p \in \mathbb{C}\langle x_1, \dots, x_n \rangle$ on a matrix
 tuple $x \in M_d(\mathbb{C})^n$, defined via the universal property `FreeAlgebra.lift`. -/
-noncomputable def freeEval {n : ℕ} {d : ℕ+} (p : FreeAlgebra ℂ (Fin n))
+@[expose] noncomputable def freeEval {n : ℕ} {d : ℕ+} (p : FreeAlgebra ℂ (Fin n))
     (x : Fin n → Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ :=
   FreeAlgebra.lift ℂ x p
 
@@ -317,14 +318,10 @@ theorem freeEval_ncDirectSum {n : ℕ} {d₁ d₂ : ℕ+} (p : FreeAlgebra ℂ (
     (x : Fin n → Matrix (Fin d₁) (Fin d₁) ℂ) (y : Fin n → Matrix (Fin d₂) (Fin d₂) ℂ) :
     freeEval p (ncDirectSum x y) = ncDirectSumSingle (freeEval p x) (freeEval p y) := by
   induction p using FreeAlgebra.induction with
-  | grade0 c =>
-    simp
-  | grade1 r =>
-    rw [freeEval_ι, freeEval_ι, freeEval_ι, ncDirectSum_apply]
-  | mul p q hp hq =>
-    rw [freeEval_mul, freeEval_mul, freeEval_mul, hp, hq, ncDirectSumSingle_mul]
-  | add p q hp hq =>
-    rw [freeEval_add, freeEval_add, freeEval_add, hp, hq, ncDirectSumSingle_add]
+  | grade0 c => simp
+  | grade1 r => rw [freeEval_ι, freeEval_ι, freeEval_ι, ncDirectSum_apply]
+  | mul p q hp hq => rw [freeEval_mul, freeEval_mul, freeEval_mul, hp, hq, ncDirectSumSingle_mul]
+  | add p q hp hq => rw [freeEval_add, freeEval_add, freeEval_add, hp, hq, ncDirectSumSingle_add]
 
 /-- Free polynomial evaluation preserves joint similarity:
 $p(S x S^{-1}) = S p(x) S^{-1}$ for every $S \in \mathrm{GL}_d(\mathbb{C})$. -/
@@ -334,14 +331,11 @@ theorem freeEval_ncConj {n : ℕ} {d : ℕ+} (p : FreeAlgebra ℂ (Fin n)) (S : 
   induction p using FreeAlgebra.induction with
   | grade0 c =>
     rw [freeEval_algebraMap, freeEval_algebraMap, ncConjSingle_def,
-      Algebra.algebraMap_eq_smul_one, mul_smul_comm, smul_mul_assoc,
-      mul_one, S.val_inv]
-  | grade1 r =>
-    simp [ncConjSingle_def]
+      Algebra.algebraMap_eq_smul_one, mul_smul_comm, smul_mul_assoc, mul_one, S.val_inv]
+  | grade1 r => simp [ncConjSingle_def]
   | mul p q hp hq =>
     rw [freeEval_mul, freeEval_mul, hp, hq, ncConjSingle_def, ncConjSingle_def, ncConjSingle_def]
-    simp only [Matrix.mul_assoc]
-    congr 2
+    simp only [Matrix.mul_assoc]; congr 2
     rw [← Matrix.mul_assoc S.inv S.val _, S.inv_val, one_mul]
   | add p q hp hq =>
     rw [freeEval_add, freeEval_add, hp, hq, ncConjSingle_def, ncConjSingle_def, ncConjSingle_def,
@@ -349,7 +343,7 @@ theorem freeEval_ncConj {n : ℕ} {d : ℕ+} (p : FreeAlgebra ℂ (Fin n)) (S : 
 
 /-- Graded map $\mathbb{M}^n \to \mathbb{M}^1$ induced by a free polynomial
 $p \in \mathbb{C}\langle x_1, \dots, x_n \rangle$. -/
-noncomputable def freeEvalNC {n : ℕ} (p : FreeAlgebra ℂ (Fin n)) :
+@[expose] noncomputable def freeEvalNC {n : ℕ} (p : FreeAlgebra ℂ (Fin n)) :
     NCUniverse n → NCUniverse 1 :=
   fun ⟨d, x⟩ ↦ ⟨d, fun _ ↦ freeEval p x⟩
 
@@ -371,7 +365,7 @@ theorem freeEvalNC_snd {n : ℕ} {d : ℕ+} (p : FreeAlgebra ℂ (Fin n))
 
 /-- Level-$d$ noncommutative zero locus
 $\{x \in M_d(\mathbb{C})^n \mid \forall p \in S,\, p(x) = 0\}$ of a set $S$ of free polynomials. -/
-def ncZeroLocusAt {n : ℕ} (d : ℕ+) (S : Set (FreeAlgebra ℂ (Fin n))) :
+@[expose] def ncZeroLocusAt {n : ℕ} (d : ℕ+) (S : Set (FreeAlgebra ℂ (Fin n))) :
     Set (Fin n → Matrix (Fin d) (Fin d) ℂ) :=
   {x | ∀ p ∈ S, freeEval p x = 0}
 
@@ -388,7 +382,7 @@ theorem mem_ncZeroLocusAt_iff {n : ℕ} {d : ℕ+} {S : Set (FreeAlgebra ℂ (Fi
 
 /-- Graded noncommutative zero locus $\{u \in \mathbb{M}^n \mid \forall p \in S,\, p(u) = 0\}$
 across all matrix sizes $d \in \mathbb{N}_+$. -/
-def ncZeroLocus {n : ℕ} (S : Set (FreeAlgebra ℂ (Fin n))) : Set (NCUniverse n) :=
+@[expose] def ncZeroLocus {n : ℕ} (S : Set (FreeAlgebra ℂ (Fin n))) : Set (NCUniverse n) :=
   {u | u.2 ∈ ncZeroLocusAt u.1 S}
 
 /-- Definitional expansion of `ncZeroLocus`. -/
@@ -404,7 +398,7 @@ theorem mem_ncZeroLocus_iff {n : ℕ} {S : Set (FreeAlgebra ℂ (Fin n))} {u : N
 /-- Level-$d$ commutative zero locus of $S \subseteq \mathbb{C}\langle x_1, \dots, x_n \rangle$,
 consisting of pairwise commuting $n$-tuples $x \in M_d(\mathbb{C})^n$ on which every $p \in S$
 vanishes. -/
-def commZeroLocusAt {n : ℕ} (d : ℕ+) (S : Set (FreeAlgebra ℂ (Fin n))) :
+@[expose] def commZeroLocusAt {n : ℕ} (d : ℕ+) (S : Set (FreeAlgebra ℂ (Fin n))) :
     Set (Fin n → Matrix (Fin d) (Fin d) ℂ) :=
   {x | (∀ p ∈ S, freeEval p x = 0) ∧ ∀ r s : Fin n, Commute (x r) (x s)}
 
@@ -431,7 +425,7 @@ theorem commZeroLocusAt_subset_ncZeroLocusAt {n : ℕ} (d : ℕ+) (S : Set (Free
 
 /-- A subset $D \subseteq \mathbb{M}^n$ is an *nc-set* if it is closed under direct sums across
 all matrix sizes $d_1, d_2 \in \mathbb{N}_+$. -/
-def IsNCSet {n : ℕ} (D : Set (NCUniverse n)) : Prop :=
+@[expose] def IsNCSet {n : ℕ} (D : Set (NCUniverse n)) : Prop :=
   ∀ {d₁ d₂ : ℕ+} {x : Fin n → Matrix (Fin d₁) (Fin d₁) ℂ}
     {y : Fin n → Matrix (Fin d₂) (Fin d₂) ℂ},
     ⟨d₁, x⟩ ∈ D → ⟨d₂, y⟩ ∈ D → ⟨d₁ + d₂, ncDirectSum x y⟩ ∈ D
@@ -472,7 +466,7 @@ theorem isNCSet_ncZeroLocus {n : ℕ} (S : Set (FreeAlgebra ℂ (Fin n))) :
 
 /-- Extract the underlying $d \times d$ matrix of `u : NCUniverse 1` when `u.1 = d`, returning `0`
 if `u.1 ≠ d`. -/
-def gradedMatrix (d : ℕ+) (u : NCUniverse 1) : Matrix (Fin d) (Fin d) ℂ :=
+@[expose] def gradedMatrix (d : ℕ+) (u : NCUniverse 1) : Matrix (Fin d) (Fin d) ℂ :=
   if h : u.1 = d then
     Matrix.reindex (finCongr (congrArg PNat.val h)) (finCongr (congrArg PNat.val h)) (u.2 0)
   else
@@ -509,7 +503,7 @@ theorem mk_gradedMatrix_of_fst_eq {d : ℕ+} {u : NCUniverse 1} (h : u.1 = d) :
 /-- An *nc-function* on $D \subseteq \mathbb{M}^n$ is a map $f : \mathbb{M}^n \to \mathbb{M}^1$
 whose domain $D$ is an nc-set and which is graded, preserves direct sums on $D$, and preserves
 joint similarities whenever both $x$ and $S x S^{-1}$ lie in $D$. -/
-def IsNCFun {n : ℕ} (D : Set (NCUniverse n)) (f : NCUniverse n → NCUniverse 1) : Prop :=
+@[expose] def IsNCFun {n : ℕ} (D : Set (NCUniverse n)) (f : NCUniverse n → NCUniverse 1) : Prop :=
   IsNCSet D ∧
   (∀ u ∈ D, (f u).1 = u.1) ∧
   (∀ {d₁ d₂ : ℕ+} {x : Fin n → Matrix (Fin d₁) (Fin d₁) ℂ}
@@ -571,28 +565,79 @@ theorem IsNCFun.congr {n : ℕ} {D : Set (NCUniverse n)} {f g : NCUniverse n →
   · rw [← hfg hSx, ← hfg hx]
     exact hf.2.2.2 S hx hSx
 
+private theorem continuous_freeEval {n : ℕ} {d : ℕ+} (p : FreeAlgebra ℂ (Fin n)) :
+    Continuous (fun x : Fin n → Matrix (Fin d) (Fin d) ℂ ↦ freeEval p x) := by
+  induction p using FreeAlgebra.induction with
+  | grade0 c =>
+    convert (continuous_const : Continuous fun _ : Fin n → Matrix (Fin d) (Fin d) ℂ ↦
+      algebraMap ℂ (Matrix (Fin d) (Fin d) ℂ) c) using 1
+    funext x; exact freeEval_algebraMap c x
+  | grade1 r =>
+    convert continuous_apply r using 1
+    funext x; exact freeEval_ι r x
+  | mul p q hp hq =>
+    convert hp.mul hq using 1
+    funext x; exact freeEval_mul p q x
+  | add p q hp hq =>
+    convert hp.add hq using 1
+    funext x; exact freeEval_add p q x
+
+/-- Block evaluation $\delta(x) \in M_{r d \times s d}(\mathbb{C})$ of an $r \times s$ matrix
+of free polynomials $\delta \in M_{r \times s}(\mathbb{C}\langle x_1, \dots, x_n \rangle)$ at a
+matrix tuple $x \in M_d(\mathbb{C})^n$. -/
+@[expose] noncomputable def freeEvalMatrix {n r s : ℕ} {d : ℕ+}
+    (δ : Matrix (Fin r) (Fin s) (FreeAlgebra ℂ (Fin n)))
+    (x : Fin n → Matrix (Fin d) (Fin d) ℂ) :
+    Matrix (Fin r × Fin d) (Fin s × Fin d) ℂ :=
+  Matrix.of fun p q ↦ freeEval (δ p.1 q.1) x p.2 q.2
+
+/-- Definitional expansion of `freeEvalMatrix`. -/
+theorem freeEvalMatrix_def {n r s : ℕ} {d : ℕ+}
+    (δ : Matrix (Fin r) (Fin s) (FreeAlgebra ℂ (Fin n)))
+    (x : Fin n → Matrix (Fin d) (Fin d) ℂ) :
+    freeEvalMatrix δ x = Matrix.of fun p q ↦ freeEval (δ p.1 q.1) x p.2 q.2 :=
+  rfl
+
+/-- Basic open set $G_\delta = \{u \in \mathbb{M}^n \mid \lVert \delta(u) \rVert < 1\}$
+in the Agler–McCarthy free topology on $\mathbb{M}^n$, determined by a matrix of free
+polynomials $\delta \in M_{r \times s}(\mathbb{C}\langle x_1, \dots, x_n \rangle)$. -/
+@[expose] def freeBasicOpen {n r s : ℕ}
+    (δ : Matrix (Fin r) (Fin s) (FreeAlgebra ℂ (Fin n))) : Set (NCUniverse n) :=
+  {u | ncL2OpNorm (freeEvalMatrix δ u.2) < 1}
+
+/-- Definitional expansion of `freeBasicOpen`. -/
+theorem freeBasicOpen_def {n r s : ℕ}
+    (δ : Matrix (Fin r) (Fin s) (FreeAlgebra ℂ (Fin n))) :
+    freeBasicOpen δ = {u | ncL2OpNorm (freeEvalMatrix δ u.2) < 1} :=
+  rfl
+
+@[simp, grind =]
+theorem mem_freeBasicOpen_iff {n r s : ℕ}
+    {δ : Matrix (Fin r) (Fin s) (FreeAlgebra ℂ (Fin n))} {u : NCUniverse n} :
+    u ∈ freeBasicOpen δ ↔ ncL2OpNorm (freeEvalMatrix δ u.2) < 1 :=
+  Iff.rfl
+
 /-- A map $f : \mathbb{M}^n \to \mathbb{M}^1$ is a *locally bounded nc-function* on
-$D \subseteq \mathbb{M}^n$ if it is an nc-function on $D$ and at each level $d \in \mathbb{N}_+$,
-every $x$ with $\langle d, x \rangle \in D$ admits an open neighborhood
-$U \subseteq M_d(\mathbb{C})^n$ on which $\lVert f(d, y) \rVert \le C$ for all
-$y \in U$ with $\langle d, y \rangle \in D$. -/
-def IsLocallyBoundedNCFun {n : ℕ} (D : Set (NCUniverse n)) (f : NCUniverse n → NCUniverse 1) :
-    Prop :=
+$D \subseteq \mathbb{M}^n$ if it is an nc-function on $D$ and is uniformly locally bounded in the
+free topology: every $u \in D$ lies in a free basic open set $G_\delta$ on which
+$\lVert f(v) \rVert_{\mathrm{op}} \le C$ uniformly across all $v \in D \cap G_\delta$. -/
+@[expose] def IsLocallyBoundedNCFun {n : ℕ} (D : Set (NCUniverse n))
+    (f : NCUniverse n → NCUniverse 1) : Prop :=
   IsNCFun D f ∧
-  ∀ (d : ℕ+) (x : Fin n → Matrix (Fin d) (Fin d) ℂ), ⟨d, x⟩ ∈ D →
-    ∃ (U : Set (Fin n → Matrix (Fin d) (Fin d) ℂ)) (C : ℝ),
-      IsOpen U ∧ x ∈ U ∧
-      ∀ y ∈ U, ⟨d, y⟩ ∈ D → ‖gradedMatrix d (f ⟨d, y⟩)‖ ≤ C
+  ∀ u ∈ D,
+    ∃ (r s : ℕ+) (δ : Matrix (Fin r) (Fin s) (FreeAlgebra ℂ (Fin n))) (C : ℝ),
+      u ∈ freeBasicOpen δ ∧
+      ∀ v ∈ D, v ∈ freeBasicOpen δ → ncL2OpNorm (gradedMatrix v.1 (f v)) ≤ C
 
 /-- Definitional expansion of `IsLocallyBoundedNCFun`. -/
 theorem isLocallyBoundedNCFun_def {n : ℕ} (D : Set (NCUniverse n))
     (f : NCUniverse n → NCUniverse 1) :
     IsLocallyBoundedNCFun D f =
       (IsNCFun D f ∧
-        ∀ (d : ℕ+) (x : Fin n → Matrix (Fin d) (Fin d) ℂ), ⟨d, x⟩ ∈ D →
-          ∃ (U : Set (Fin n → Matrix (Fin d) (Fin d) ℂ)) (C : ℝ),
-            IsOpen U ∧ x ∈ U ∧
-            ∀ y ∈ U, ⟨d, y⟩ ∈ D → ‖gradedMatrix d (f ⟨d, y⟩)‖ ≤ C) :=
+        ∀ u ∈ D,
+          ∃ (r s : ℕ+) (δ : Matrix (Fin r) (Fin s) (FreeAlgebra ℂ (Fin n))) (C : ℝ),
+            u ∈ freeBasicOpen δ ∧
+            ∀ v ∈ D, v ∈ freeBasicOpen δ → ncL2OpNorm (gradedMatrix v.1 (f v)) ≤ C) :=
   rfl
 
 @[simp, grind =]
@@ -600,24 +645,48 @@ theorem isLocallyBoundedNCFun_iff {n : ℕ} {D : Set (NCUniverse n)}
     {f : NCUniverse n → NCUniverse 1} :
     IsLocallyBoundedNCFun D f ↔
       IsNCFun D f ∧
-        ∀ (d : ℕ+) (x : Fin n → Matrix (Fin d) (Fin d) ℂ), ⟨d, x⟩ ∈ D →
-          ∃ (U : Set (Fin n → Matrix (Fin d) (Fin d) ℂ)) (C : ℝ),
-            IsOpen U ∧ x ∈ U ∧
-            ∀ y ∈ U, ⟨d, y⟩ ∈ D → ‖gradedMatrix d (f ⟨d, y⟩)‖ ≤ C :=
+        ∀ u ∈ D,
+          ∃ (r s : ℕ+) (δ : Matrix (Fin r) (Fin s) (FreeAlgebra ℂ (Fin n))) (C : ℝ),
+            u ∈ freeBasicOpen δ ∧
+            ∀ v ∈ D, v ∈ freeBasicOpen δ → ncL2OpNorm (gradedMatrix v.1 (f v)) ≤ C :=
   Iff.rfl
+
+/-- Uniform local boundedness in the free topology implies levelwise Euclidean local boundedness
+on each $M_d(\mathbb{C})^n$. -/
+theorem IsLocallyBoundedNCFun.levelwise_euclidean {n : ℕ} {D : Set (NCUniverse n)}
+    {f : NCUniverse n → NCUniverse 1} (hf : IsLocallyBoundedNCFun D f) :
+    ∀ (d : ℕ+) (x : Fin n → Matrix (Fin d) (Fin d) ℂ), ⟨d, x⟩ ∈ D →
+      ∃ (U : Set (Fin n → Matrix (Fin d) (Fin d) ℂ)) (C : ℝ),
+        IsOpen U ∧ x ∈ U ∧
+        ∀ y ∈ U, ⟨d, y⟩ ∈ D → ‖gradedMatrix d (f ⟨d, y⟩)‖ ≤ C := by
+  intro d x hx
+  obtain ⟨r, s, δ, C, hxδ, hbound⟩ := hf.2 ⟨d, x⟩ hx
+  have hcont_mat : Continuous (fun y : Fin n → Matrix (Fin d) (Fin d) ℂ ↦ freeEvalMatrix δ y) :=
+    continuous_pi fun p ↦ continuous_pi fun q ↦
+      (continuous_apply q.2).comp ((continuous_apply p.2).comp (continuous_freeEval (δ p.1 q.1)))
+  let U : Set (Fin n → Matrix (Fin d) (Fin d) ℂ) :=
+    {y | ncL2OpNorm (freeEvalMatrix δ y) < 1}
+  have hUo : IsOpen U := isOpen_lt (continuous_ncL2OpNorm.comp hcont_mat) continuous_const
+  have hC0 : 0 ≤ C := (ncL2OpNorm_nonneg _).trans (hbound ⟨d, x⟩ hx hxδ)
+  refine ⟨U, C, hUo, hxδ, fun y hyU hyD ↦ ?_⟩
+  exact (Matrix.norm_le_iff hC0).mpr fun i j ↦
+    (entry_norm_le_ncL2OpNorm _ i j).trans (hbound ⟨d, y⟩ hyD hyU)
 
 /-- By Definition 2.2 of the source paper, a *holomorphic nc-function* on $D \subseteq \mathbb{M}^n$
 is defined as a locally bounded nc-function on $D$. -/
-def IsHolomorphicNCFun {n : ℕ} (D : Set (NCUniverse n)) (f : NCUniverse n → NCUniverse 1) : Prop :=
+@[expose] def IsHolomorphicNCFun {n : ℕ} (D : Set (NCUniverse n))
+    (f : NCUniverse n → NCUniverse 1) : Prop :=
   IsLocallyBoundedNCFun D f
 
 /-- Definitional expansion of `IsHolomorphicNCFun`. -/
-theorem isHolomorphicNCFun_def {n : ℕ} (D : Set (NCUniverse n)) (f : NCUniverse n → NCUniverse 1) :
+theorem isHolomorphicNCFun_def {n : ℕ} (D : Set (NCUniverse n))
+    (f : NCUniverse n → NCUniverse 1) :
     IsHolomorphicNCFun D f = IsLocallyBoundedNCFun D f :=
   rfl
 
 @[simp, grind =]
-theorem isHolomorphicNCFun_iff {n : ℕ} {D : Set (NCUniverse n)} {f : NCUniverse n → NCUniverse 1} :
+theorem isHolomorphicNCFun_iff {n : ℕ} {D : Set (NCUniverse n)}
+    {f : NCUniverse n → NCUniverse 1} :
     IsHolomorphicNCFun D f ↔ IsLocallyBoundedNCFun D f :=
   Iff.rfl
 
@@ -626,23 +695,23 @@ theorem IsHolomorphicNCFun.mono {n : ℕ} {W D : Set (NCUniverse n)}
     {f : NCUniverse n → NCUniverse 1} (hf : IsHolomorphicNCFun D f) (hW : IsNCSet W)
     (hWD : W ⊆ D) :
     IsHolomorphicNCFun W f := by
-  refine ⟨hf.1.mono hW hWD, fun d x hx ↦ ?_⟩
-  obtain ⟨U, C, hUo, hxU, hbound⟩ := hf.2 d x (hWD hx)
-  exact ⟨U, C, hUo, hxU, fun y hyU hyW ↦ hbound y hyU (hWD hyW)⟩
+  refine ⟨hf.1.mono hW hWD, fun u hu ↦ ?_⟩
+  obtain ⟨r, s, δ, C, huδ, hbound⟩ := hf.2 u (hWD hu)
+  exact ⟨r, s, δ, C, huδ, fun v hvW hvδ ↦ hbound v (hWD hvW) hvδ⟩
 
 /-- Agreement on $D$ preserves `IsHolomorphicNCFun`. -/
 theorem IsHolomorphicNCFun.congr {n : ℕ} {D : Set (NCUniverse n)}
     {f g : NCUniverse n → NCUniverse 1} (hf : IsHolomorphicNCFun D f) (hfg : EqOn f g D) :
     IsHolomorphicNCFun D g := by
-  refine ⟨hf.1.congr hfg, fun d x hx ↦ ?_⟩
-  obtain ⟨U, C, hUo, hxU, hbound⟩ := hf.2 d x hx
-  refine ⟨U, C, hUo, hxU, fun y hyU hyD ↦ ?_⟩
-  rw [← hfg hyD]
-  exact hbound y hyU hyD
+  refine ⟨hf.1.congr hfg, fun u hu ↦ ?_⟩
+  obtain ⟨r, s, δ, C, huδ, hbound⟩ := hf.2 u hu
+  refine ⟨r, s, δ, C, huδ, fun v hvD hvδ ↦ ?_⟩
+  rw [← hfg hvD]
+  exact hbound v hvD hvδ
 
 /-- The $j$-th scalar/matrix-component map $\mathbb{M}^n \to \mathbb{M}^1$ of a mapping
 $F : \mathbb{M}^n \to \mathbb{M}^k$. -/
-def ncComponent {n k : ℕ} (F : NCUniverse n → NCUniverse k) (j : Fin k) :
+@[expose] def ncComponent {n k : ℕ} (F : NCUniverse n → NCUniverse k) (j : Fin k) :
     NCUniverse n → NCUniverse 1 :=
   fun u ↦ ⟨(F u).1, fun _ ↦ (F u).2 j⟩
 
@@ -667,7 +736,8 @@ theorem ncComponent_snd {n k : ℕ} (F : NCUniverse n → NCUniverse k) (j : Fin
 /-- An *nc-mapping* on $D \subseteq \mathbb{M}^n$ into $\mathbb{M}^k$ is a graded map
 $F : \mathbb{M}^n \to \mathbb{M}^k$ on an nc-set $D$ whose components `ncComponent F j`
 ($j \in \mathrm{Fin}\, k$) are holomorphic nc-functions on $D$. -/
-def IsNCMapping {n k : ℕ} (D : Set (NCUniverse n)) (F : NCUniverse n → NCUniverse k) : Prop :=
+@[expose] def IsNCMapping {n k : ℕ} (D : Set (NCUniverse n))
+    (F : NCUniverse n → NCUniverse k) : Prop :=
   IsNCSet D ∧
   (∀ u ∈ D, (F u).1 = u.1) ∧
   ∀ j : Fin k, IsHolomorphicNCFun D (ncComponent F j)
@@ -703,65 +773,103 @@ theorem IsNCMapping.congr {n k : ℕ} {D : Set (NCUniverse n)}
     exact hF.2.1 u hu
   · rw [ncComponent_def, ncComponent_def, hFG hu]
 
-private theorem continuous_freeEval {n : ℕ} {d : ℕ+} (p : FreeAlgebra ℂ (Fin n)) :
-    Continuous (fun x : Fin n → Matrix (Fin d) (Fin d) ℂ ↦ freeEval p x) := by
+private lemma freePoly_ncL2OpNorm_bound {n : ℕ} (R : ℝ) (hR : 0 ≤ R)
+    (p : FreeAlgebra ℂ (Fin n)) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ (d : ℕ+) (y : Fin n → Matrix (Fin d) (Fin d) ℂ),
+        (∀ i : Fin n, ncL2OpNorm (y i) ≤ R) → ncL2OpNorm (freeEval p y) ≤ C := by
   induction p using FreeAlgebra.induction with
   | grade0 c =>
-    have hfun : (fun x : Fin n → Matrix (Fin d) (Fin d) ℂ ↦
-        freeEval (algebraMap ℂ (FreeAlgebra ℂ (Fin n)) c) x) =
-        fun _ ↦ algebraMap ℂ (Matrix (Fin d) (Fin d) ℂ) c := by
-      ext x i j
-      rw [freeEval_algebraMap]
-    rw [hfun]
-    exact continuous_const
+    refine ⟨‖c‖, norm_nonneg c, fun d y _ ↦ ?_⟩
+    rw [freeEval_algebraMap, Algebra.algebraMap_eq_smul_one, ncL2OpNorm_smul]
+    exact mul_le_of_le_one_right (norm_nonneg c) ncL2OpNorm_one_le
   | grade1 r =>
-    have hfun : (fun x : Fin n → Matrix (Fin d) (Fin d) ℂ ↦ freeEval (FreeAlgebra.ι ℂ r) x) =
-        fun x ↦ x r := by
-      ext x i j
-      rw [freeEval_ι]
-    rw [hfun]
-    exact continuous_apply r
-  | mul p q hp hq =>
-    have hfun : (fun x : Fin n → Matrix (Fin d) (Fin d) ℂ ↦ freeEval (p * q) x) =
-        fun x ↦ freeEval p x * freeEval q x := by
-      ext x i j
-      rw [freeEval_mul]
-    rw [hfun]
-    exact hp.mul hq
+    exact ⟨R, hR, fun d y hy ↦ by rw [freeEval_ι]; exact hy r⟩
   | add p q hp hq =>
-    have hfun : (fun x : Fin n → Matrix (Fin d) (Fin d) ℂ ↦ freeEval (p + q) x) =
-        fun x ↦ freeEval p x + freeEval q x := by
-      ext x i j
-      rw [freeEval_add]
-    rw [hfun]
-    exact hp.add hq
+    obtain ⟨C₁, hC₁, hp⟩ := hp; obtain ⟨C₂, hC₂, hq⟩ := hq
+    refine ⟨C₁ + C₂, add_nonneg hC₁ hC₂, fun d y hy ↦ ?_⟩
+    rw [freeEval_add]; exact (ncL2OpNorm_add_le _ _).trans (add_le_add (hp d y hy) (hq d y hy))
+  | mul p q hp hq =>
+    obtain ⟨C₁, hC₁, hp⟩ := hp; obtain ⟨C₂, hC₂, hq⟩ := hq
+    refine ⟨C₁ * C₂, mul_nonneg hC₁ hC₂, fun d y hy ↦ ?_⟩
+    rw [freeEval_mul]
+    exact (ncL2OpNorm_mul_le _ _).trans
+      (mul_le_mul (hp d y hy) (hq d y hy) (ncL2OpNorm_nonneg _) hC₁)
 
 /-- Every free polynomial $p \in \mathbb{C}\langle x_1, \dots, x_n \rangle$ defines a global
-holomorphic nc-function `freeEvalNC p` on `Set.univ : Set (NCUniverse n)`. -/
+holomorphic nc-function `freeEvalNC p` on `Set.univ : Set (NCUniverse n)` (uniformly locally
+bounded in the Agler–McCarthy free topology). -/
 theorem isHolomorphicNCFun_freeEvalNC {n : ℕ} (p : FreeAlgebra ℂ (Fin n)) :
     IsHolomorphicNCFun Set.univ (freeEvalNC p) := by
-  refine ⟨⟨isNCSet_univ n, fun _ _ ↦ rfl, ?_, ?_⟩, fun d x _ ↦ ?_⟩
+  refine ⟨⟨isNCSet_univ n, fun _ _ ↦ rfl, ?_, ?_⟩, ?_⟩
   · intro d₁ d₂ x y _ _
-    rw [freeEvalNC_def, freeEvalNC_def, freeEvalNC_def, gradedMatrix_mk, gradedMatrix_mk,
-      gradedMatrix_mk, freeEval_ncDirectSum]
+    simp only [freeEvalNC_def, gradedMatrix_mk, freeEval_ncDirectSum]
   · intro d S x _ _
-    rw [freeEvalNC_def, freeEvalNC_def, gradedMatrix_mk, gradedMatrix_mk, freeEval_ncConj]
-  · have hcont : Continuous (fun y : Fin n → Matrix (Fin d) (Fin d) ℂ ↦ ‖freeEval p y‖) :=
-      continuous_norm.comp (continuous_freeEval p)
-    let U : Set (Fin n → Matrix (Fin d) (Fin d) ℂ) := {y | ‖freeEval p y‖ < ‖freeEval p x‖ + 1}
-    have hpre : IsOpen U := isOpen_lt hcont continuous_const
-    have hxU : x ∈ U := lt_add_one ‖freeEval p x‖
-    refine ⟨U, ‖freeEval p x‖ + 1, hpre, hxU, fun y hy _ ↦ ?_⟩
-    rw [freeEvalNC_def, gradedMatrix_mk]
-    exact le_of_lt hy
+    simp only [freeEvalNC_def, gradedMatrix_mk, freeEval_ncConj]
+  · rintro ⟨d, x⟩ _
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · obtain ⟨C, _, hbound⟩ := freePoly_ncL2OpNorm_bound 0 le_rfl p
+      let δ : Matrix (Fin ↑(1 : ℕ+)) (Fin ↑(1 : ℕ+)) (FreeAlgebra ℂ (Fin 0)) := 0
+      refine ⟨1, 1, δ, C, ?_, fun ⟨d', y⟩ _ _ ↦ ?_⟩
+      · have hzero : freeEvalMatrix δ x = 0 := by
+          ext a b
+          change freeEval (0 : FreeAlgebra ℂ (Fin 0)) x a.2 b.2 = 0
+          rw [freeEval_zero]; rfl
+        rw [mem_freeBasicOpen_iff, hzero, ncL2OpNorm_zero]
+        exact zero_lt_one
+      · rw [freeEvalNC_def, gradedMatrix_mk]
+        exact hbound d' y fun i ↦ Fin.elim0 i
+    · let R : ℝ := 1 + ∑ i : Fin n, ncL2OpNorm (x i)
+      have hR_pos : 0 < R := by
+        have := Finset.sum_nonneg (s := Finset.univ) fun i _ ↦ ncL2OpNorm_nonneg (x i); linarith
+      have hx_lt (i : Fin n) : ncL2OpNorm (x i) < R := by
+        have := Finset.single_le_sum (fun j _ ↦ ncL2OpNorm_nonneg (x j)) (Finset.mem_univ i)
+        linarith
+      let nP : ℕ+ := ⟨n, hn⟩
+      let δ : Matrix (Fin ↑nP) (Fin ↑nP) (FreeAlgebra ℂ (Fin n)) :=
+        Matrix.of fun i j ↦ if i = j then ((R⁻¹ : ℝ) : ℂ) • FreeAlgebra.ι ℂ ⟨i.1, i.2⟩ else 0
+      have hδ_eval : ∀ (d' : ℕ+) (y : Fin n → Matrix (Fin d') (Fin d') ℂ),
+          freeEvalMatrix δ y =
+            Matrix.of fun (a b : Fin ↑nP × Fin d') ↦
+              if a.1 = b.1 then (((R⁻¹ : ℝ) : ℂ) • y ⟨a.1.1, a.1.2⟩) a.2 b.2 else 0 := by
+        intro d' y; ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
+        change freeEval (δ i₁ i₂) y j₁ j₂ = _
+        by_cases hij : i₁ = i₂
+        · subst hij; simp [δ]
+        · simp [δ, hij]
+      have hne : (Finset.univ : Finset (Fin n)).Nonempty := ⟨⟨0, hn⟩, Finset.mem_univ _⟩
+      let M := Finset.sup' Finset.univ hne fun i : Fin n ↦ R⁻¹ * ncL2OpNorm (x i)
+      have hM_nonneg : 0 ≤ M := le_trans (mul_nonneg (inv_nonneg.mpr hR_pos.le)
+        (ncL2OpNorm_nonneg _)) (Finset.le_sup' (fun i : Fin n ↦ R⁻¹ * ncL2OpNorm (x i))
+        (Finset.mem_univ ⟨0, hn⟩))
+      have hM_lt : M < 1 := by
+        refine (Finset.sup'_lt_iff hne).mpr fun i _ ↦ ?_
+        have hlt := mul_lt_mul_of_pos_left (hx_lt i) (inv_pos.mpr hR_pos)
+        rwa [inv_mul_cancel₀ hR_pos.ne'] at hlt
+      have hx_mem : (⟨d, x⟩ : NCUniverse n) ∈ freeBasicOpen δ := by
+        rw [mem_freeBasicOpen_iff, hδ_eval d x]
+        refine lt_of_le_of_lt
+          (ncL2OpNorm_blockDiag_le (fun i : Fin ↑nP ↦
+            ((R⁻¹ : ℝ) : ℂ) • x ⟨i.1, i.2⟩) hM_nonneg fun i ↦ ?_) hM_lt
+        rw [ncL2OpNorm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hR_pos.le)]
+        exact Finset.le_sup' (fun j : Fin n ↦ R⁻¹ * ncL2OpNorm (x j)) (Finset.mem_univ _)
+      obtain ⟨C, _, hbound⟩ := freePoly_ncL2OpNorm_bound R hR_pos.le p
+      refine ⟨nP, nP, δ, C, hx_mem, fun ⟨d', y⟩ _ hy_mem ↦ ?_⟩
+      rw [mem_freeBasicOpen_iff, hδ_eval d' y] at hy_mem
+      rw [freeEvalNC_def, gradedMatrix_mk]
+      refine hbound d' y fun i ↦ ?_
+      have hbi := (ncL2OpNorm_block_le_blockDiag (fun j : Fin ↑nP ↦
+        ((R⁻¹ : ℝ) : ℂ) • y ⟨j.1, j.2⟩) ⟨i.1, i.2⟩).trans_lt hy_mem
+      rw [ncL2OpNorm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hR_pos.le)] at hbi
+      have hmul := mul_le_mul_of_nonneg_left hbi.le hR_pos.le
+      rwa [← mul_assoc, mul_inv_cancel₀ hR_pos.ne', one_mul, mul_one] at hmul
 
 /-- The identity map on any nc-set $D \subseteq \mathbb{M}^n$ is an nc-mapping. -/
 theorem isNCMapping_id {n : ℕ} {D : Set (NCUniverse n)} (hD : IsNCSet D) :
     IsNCMapping D id := by
   refine ⟨hD, fun _ _ ↦ rfl, fun j ↦ ?_⟩
   have heq : EqOn (freeEvalNC (FreeAlgebra.ι ℂ j)) (ncComponent id j) D := by
-    rintro ⟨d, x⟩ _
-    simp [freeEvalNC_def, ncComponent_def]
+    rintro ⟨d, x⟩ _; simp [freeEvalNC_def, ncComponent_def]
   exact ((isHolomorphicNCFun_freeEvalNC (FreeAlgebra.ι ℂ j)).mono hD (subset_univ D)).congr heq
 
 /-! ### 3. NC Charts, NC Atlases, and NC Manifolds -/
@@ -777,7 +885,7 @@ structure NCChart (X : Type*) (n : ℕ) where
   toEquiv : source ≃ target
 
 /-- The global identity nc-chart on `NCUniverse n`. -/
-def NCChart.univ (n : ℕ) : NCChart (NCUniverse n) n where
+@[expose] def NCChart.univ (n : ℕ) : NCChart (NCUniverse n) n where
   source := Set.univ
   target := Set.univ
   toEquiv := Equiv.refl _
@@ -797,7 +905,7 @@ theorem NCChart.univ_target (n : ℕ) : (NCChart.univ n).target = Set.univ :=
 
 /-- Image $\alpha(U_\alpha \cap U_\beta) \subseteq \mathbb{M}^n$ of the overlap of two nc-charts
 $\alpha, \beta$ inside $\alpha$'s coordinate target. -/
-def ncOverlap {X : Type*} {n : ℕ} (α β : NCChart X n) : Set (NCUniverse n) :=
+@[expose] def ncOverlap {X : Type*} {n : ℕ} (α β : NCChart X n) : Set (NCUniverse n) :=
   {u : NCUniverse n | ∃ h : u ∈ α.target, ((α.toEquiv.symm ⟨u, h⟩ : α.source) : X) ∈ β.source}
 
 /-- Definitional expansion of `ncOverlap`. -/
@@ -816,8 +924,8 @@ theorem mem_ncOverlap_iff {X : Type*} {n : ℕ} {α β : NCChart X n} {u : NCUni
 /-- Transition map $T_{\alpha\beta} : \mathbb{M}^n \to \mathbb{M}^n$ between two $n$-dimensional
 nc-charts $\alpha$ and $\beta$ on $X$, sending $u \in \alpha(U_\alpha \cap U_\beta)$ to
 $\beta(\alpha^{-1}(u))$ (and returning $u$ off the overlap). -/
-noncomputable def ncTransition {X : Type*} {n : ℕ} (α β : NCChart X n) (u : NCUniverse n) :
-    NCUniverse n := by
+@[expose] noncomputable def ncTransition {X : Type*} {n : ℕ} (α β : NCChart X n)
+    (u : NCUniverse n) : NCUniverse n := by
   classical
   exact
     if h : ∃ hu : u ∈ α.target, ((α.toEquiv.symm ⟨u, hu⟩ : α.source) : X) ∈ β.source then
@@ -853,7 +961,7 @@ theorem ncTransition_self {X : Type*} {n : ℕ} (α : NCChart X n) (u : NCUniver
 domains cover $X$, every overlap $\alpha(U_\alpha \cap U_\beta)$ is a union of nc-sets, and for
 every nc-subset $W \subseteq \alpha(U_\alpha \cap U_\beta)$, the transition map $T_{\alpha\beta}$
 is an nc-mapping on $W$. -/
-def IsNCAtlas {X : Type*} {n : ℕ} (A : Set (NCChart X n)) : Prop :=
+@[expose] def IsNCAtlas {X : Type*} {n : ℕ} (A : Set (NCChart X n)) : Prop :=
   (⋃ α ∈ A, α.source) = Set.univ ∧
   ∀ α ∈ A, ∀ β ∈ A,
     (∃ F : Set (Set (NCUniverse n)), (∀ V ∈ F, IsNCSet V) ∧ ⋃₀ F = ncOverlap α β) ∧
@@ -881,7 +989,7 @@ theorem isNCAtlas_iff {X : Type*} {n : ℕ} {A : Set (NCChart X n)} :
 
 /-- A type $X$ admits the structure of an $n$-dimensional *nc-manifold* if there exists an
 $n$-dimensional nc-atlas on $X$. -/
-def IsNCManifold (X : Type*) (n : ℕ) : Prop :=
+@[expose] def IsNCManifold (X : Type*) (n : ℕ) : Prop :=
   ∃ A : Set (NCChart X n), IsNCAtlas A
 
 /-- Definitional expansion of `IsNCManifold`. -/
@@ -913,7 +1021,7 @@ theorem isNCManifold_ncUniverse (n : ℕ) : IsNCManifold (NCUniverse n) n :=
 
 /-- The free anticommutator polynomial
 $X_0 X_1 + X_1 X_0 \in \mathbb{C}\langle X_0, X_1 \rangle$. -/
-noncomputable def anticommPoly : FreeAlgebra ℂ (Fin 2) :=
+@[expose] noncomputable def anticommPoly : FreeAlgebra ℂ (Fin 2) :=
   FreeAlgebra.ι ℂ 0 * FreeAlgebra.ι ℂ 1 + FreeAlgebra.ι ℂ 1 * FreeAlgebra.ι ℂ 0
 
 /-- Definitional expansion of `anticommPoly`. -/
@@ -928,7 +1036,7 @@ theorem freeEval_anticommPoly {d : ℕ+} (x : Fin 2 → Matrix (Fin d) (Fin d) �
   simp [anticommPoly_def]
 
 /-- The $2 \times 2$ Pauli matrix $\sigma_x = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$. -/
-def pauliX : Matrix (Fin 2) (Fin 2) ℂ :=
+@[expose] def pauliX : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j : Fin 2 ↦ if i = j then 0 else 1
 
 /-- Definitional expansion of `pauliX`. -/
@@ -937,7 +1045,7 @@ theorem pauliX_def :
   rfl
 
 /-- The $2 \times 2$ Pauli matrix $\sigma_z = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$. -/
-def pauliZ : Matrix (Fin 2) (Fin 2) ℂ :=
+@[expose] def pauliZ : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j : Fin 2 ↦ if i = j then (if i = 0 then 1 else -1) else 0
 
 /-- Definitional expansion of `pauliZ`. -/
@@ -946,7 +1054,7 @@ theorem pauliZ_def :
   rfl
 
 /-- The $2$-tuple $(\sigma_x, \sigma_z) \in M_2(\mathbb{C})^2$ of anticommuting Pauli matrices. -/
-def pauliAnticommPair : Fin 2 → Matrix (Fin (2 : ℕ+)) (Fin (2 : ℕ+)) ℂ :=
+@[expose] def pauliAnticommPair : Fin 2 → Matrix (Fin (2 : ℕ+)) (Fin (2 : ℕ+)) ℂ :=
   ![pauliX, pauliZ]
 
 /-- Definitional expansion of `pauliAnticommPair`. -/
@@ -959,12 +1067,9 @@ $\{X_0 X_1 + X_1 X_0\}$, and hence $\langle 2, (\sigma_x, \sigma_z) \rangle$ bel
 `ncZeroLocus {anticommPoly}`. -/
 theorem pauliAnticommPair_mem_ncZeroLocusAt :
     pauliAnticommPair ∈ ncZeroLocusAt (2 : ℕ+) {anticommPoly} := by
-  rw [mem_ncZeroLocusAt_iff]
-  rintro p (rfl : p = anticommPoly)
-  rw [freeEval_anticommPoly, pauliAnticommPair_def]
-  change pauliX * pauliZ + pauliZ * pauliX = 0
-  ext i j
-  fin_cases i <;> fin_cases j <;>
+  rw [mem_ncZeroLocusAt_iff]; rintro p (rfl : p = anticommPoly)
+  rw [freeEval_anticommPoly, pauliAnticommPair_def]; change pauliX * pauliZ + pauliZ * pauliX = 0
+  ext i j; fin_cases i <;> fin_cases j <;>
     simp [pauliX_def, pauliZ_def, Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- The Pauli matrices $\sigma_x$ and $\sigma_z$ do not commute, so `pauliAnticommPair` lies in
@@ -973,13 +1078,11 @@ theorem pauliAnticommPair_not_commute :
     pauliX * pauliZ ≠ pauliZ * pauliX ∧
     pauliAnticommPair ∉ commZeroLocusAt (2 : ℕ+) {anticommPoly} := by
   have hne : pauliX * pauliZ ≠ pauliZ * pauliX := by
-    intro heq
-    have h01 := congr_fun (congr_fun heq 0) 1
+    intro heq; have h01 := congr_fun (congr_fun heq 0) 1
     simp only [pauliX_def, pauliZ_def, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
       Fin.isValue] at h01
     norm_num at h01
-  refine ⟨hne, fun hcomm ↦ hne ?_⟩
-  exact hcomm.2 0 1
+  exact ⟨hne, fun hcomm ↦ hne (hcomm.2 0 1)⟩
 
 /-! ### 5. Section 1 Algebraic and Analytic Dimension Obstructions -/
 
@@ -998,13 +1101,11 @@ theorem not_subset_image_poly_of_dim_gt {d : ℕ}
     (P : (Fin 2 × Fin d × Fin d) → MvPolynomial (Fin d × Fin d) ℂ) :
     ¬ Z ⊆ Set.range (fun z j ↦ MvPolynomial.aeval z (P j)) := by
   intro hsub
-  let _ : TopologicalSpace (Fin 2 × Fin d × Fin d → ℂ) :=
-    AlgebraicGeometry.affineZariskiTopology ℂ (Fin 2 × Fin d × Fin d)
+  let _ := AlgebraicGeometry.affineZariskiTopology ℂ (Fin 2 × Fin d × Fin d)
   have hle₁ := AlgebraicGeometry.topologicalKrullDim_subspace_mono hsub
   have hle₂ := AlgebraicGeometry.topologicalKrullDim_range_poly_le P
-  have hcard : (Nat.card (Fin d × Fin d) : WithBot ℕ∞) = ((d ^ 2 : ℕ) : WithBot ℕ∞) := by
-    simp [sq]
-  rw [hcard] at hle₂
+  rw [(by simp [sq] : (Nat.card (Fin d × Fin d) : WithBot ℕ∞) = ((d ^ 2 : ℕ) : WithBot ℕ∞))]
+    at hle₂
   exact not_le_of_gt hdim (hle₁.trans hle₂)
 
 /-- **Algebraic finite-union polynomial-image obstruction (Section 1, lines 101–102).**
@@ -1021,21 +1122,17 @@ theorem not_subset_iUnion_image_poly_of_dim_gt {d : ℕ} {α : Type*} [Finite α
     (P : α → (Fin 2 × Fin d × Fin d) → MvPolynomial (Fin d × Fin d) ℂ) :
     ¬ Z ⊆ ⋃ a : α, Set.range (fun z j ↦ MvPolynomial.aeval z (P a j)) := by
   intro hsub
-  let _ : TopologicalSpace (Fin 2 × Fin d × Fin d → ℂ) :=
-    AlgebraicGeometry.affineZariskiTopology ℂ (Fin 2 × Fin d × Fin d)
+  let _ := AlgebraicGeometry.affineZariskiTopology ℂ (Fin 2 × Fin d × Fin d)
   let W : α → Set (Fin 2 × Fin d × Fin d → ℂ) := fun a ↦
     MvPolynomial.zariskiClosure ℂ (Set.range fun z j ↦ MvPolynomial.aeval z (P a j))
   have hW_closed (a : α) : IsClosed (W a) :=
     AlgebraicGeometry.isClosed_affineZariski_iff_zariskiClosure.mpr
       ((MvPolynomial.zariskiClosure ℂ).idempotent _)
-  have hsubW : Z ⊆ ⋃ a : α, W a :=
-    hsub.trans (Set.iUnion_mono fun a ↦ (MvPolynomial.zariskiClosure ℂ).le_closure _)
-  have hle := AlgebraicGeometry.topologicalKrullDim_iUnion_le hW_closed hsubW
-  have hcard : (Nat.card (Fin d × Fin d) : WithBot ℕ∞) = ((d ^ 2 : ℕ) : WithBot ℕ∞) := by
-    simp [sq]
-  have hsup : (⨆ a : α, @topologicalKrullDim {y // y ∈ W a} _) ≤ ((d ^ 2 : ℕ) : WithBot ℕ∞) := by
-    refine iSup_le fun a ↦ ?_
-    simpa only [W, hcard] using
+  have hle := AlgebraicGeometry.topologicalKrullDim_iUnion_le hW_closed
+    (hsub.trans (Set.iUnion_mono fun a ↦ (MvPolynomial.zariskiClosure ℂ).le_closure _))
+  have hcard : (Nat.card (Fin d × Fin d) : WithBot ℕ∞) = ((d ^ 2 : ℕ) : WithBot ℕ∞) := by simp [sq]
+  have hsup : (⨆ a : α, @topologicalKrullDim {y // y ∈ W a} _) ≤ ((d ^ 2 : ℕ) : WithBot ℕ∞) :=
+    iSup_le fun a ↦ by simpa only [W, hcard] using
       AlgebraicGeometry.topologicalKrullDim_zariskiClosure_range_poly_le (P a)
   exact not_le_of_gt hdim (hle.trans hsup)
 
@@ -1077,7 +1174,7 @@ theorem not_subset_image_contDiffOn_of_dimH_ge {d : ℕ}
 /-- Coordinate zero locus in
 $\mathrm{Fin}\, 2 \times \mathrm{Fin}\, 2 \times \mathrm{Fin}\, 2 \to \mathbb{C}$ corresponding to
 $2 \times 2$ anticommuting matrix pairs $(X, Y)$ with $X Y + Y X = 0$. -/
-def anticommCoordsSetFinTwo : Set (Fin 2 × Fin 2 × Fin 2 → ℂ) :=
+@[expose] def anticommCoordsSetFinTwo : Set (Fin 2 × Fin 2 × Fin 2 → ℂ) :=
   {z |
     let X : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun i j ↦ z (0, i, j)
     let Y : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun i j ↦ z (1, i, j)
@@ -1093,7 +1190,7 @@ theorem anticommCoordsSetFinTwo_def :
 
 /-- Product-space anticommuting locus
 $\{(X, Y) \in M_2(\mathbb{C}) \times M_2(\mathbb{C}) \mid X Y + Y X = 0\}$. -/
-def anticommPairSetFinTwo : Set (Matrix (Fin 2) (Fin 2) ℂ × Matrix (Fin 2) (Fin 2) ℂ) :=
+@[expose] def anticommPairSetFinTwo : Set (Matrix (Fin 2) (Fin 2) ℂ × Matrix (Fin 2) (Fin 2) ℂ) :=
   {p | p.1 * p.2 + p.2 * p.1 = 0}
 
 /-- Definitional expansion of `anticommPairSetFinTwo`. -/
@@ -1142,8 +1239,7 @@ theorem anticomm_fin_two_dim_ge_five :
   let idxFun : Fin 5 → Fin 2 × Fin 2 × Fin 2 :=
     ![(1, 0, 0), (1, 0, 1), (0, 0, 1), (0, 1, 0), (1, 1, 0)]
   have hidx_inj : Function.Injective idxFun := by
-    intro a b hab
-    fin_cases a <;> fin_cases b <;> simp [idxFun] at hab ⊢
+    intro a b hab; fin_cases a <;> fin_cases b <;> simp [idxFun] at hab ⊢
   let rIdx : Fin 5 ↪ Fin 2 × Fin 2 × Fin 2 := ⟨idxFun, hidx_inj⟩
   let cIdx : Fin 5 ↪ Fin 5 := Function.Embedding.refl (Fin 5)
   have hmat :
@@ -1154,8 +1250,7 @@ theorem anticomm_fin_two_dim_ge_five :
       simp [rIdx, cIdx, idxFun, v, anticommParamPolyFinTwo, TauCeti.jacobiMatrixAt_apply]
   have hdet :
       ((TauCeti.jacobiMatrixAt anticommParamPolyFinTwo v).submatrix rIdx cIdx).det ≠ 0 := by
-    rw [hmat, Matrix.det_diagonal, Fin.prod_univ_five]
-    norm_num
+    rw [hmat, Matrix.det_diagonal, Fin.prod_univ_five]; norm_num
   exact AlgebraicGeometry.le_topologicalKrullDim_image_poly_of_det_submatrix_ne_zero
     anticommParamPolyFinTwo (@isOpen_univ _ (AlgebraicGeometry.affineZariskiTopology ℂ (Fin 5)))
     (Set.mem_univ v) rIdx cIdx hdet
@@ -1206,11 +1301,10 @@ private theorem quad_diff_bound {a b c d : ℂ} {δ : ℝ} (hδ : 0 ≤ δ) (ha 
     (hd : ‖d‖ ≤ 1 / 16) (hac : ‖a - c‖ ≤ δ) (hbd : ‖b - d‖ ≤ δ) :
     ‖a * b - c * d‖ ≤ (1 / 8) * δ := by
   have hid : a * b - c * d = a * (b - d) + (a - c) * d := by ring
-  rw [hid]
-  have htri := norm_add_le (a * (b - d)) ((a - c) * d)
-  rw [norm_mul, norm_mul] at htri
-  have hs1 : ‖a‖ * ‖b - d‖ ≤ (1 / 16) * δ := mul_le_mul ha hbd (norm_nonneg _) (by norm_num)
-  have hs2 : ‖a - c‖ * ‖d‖ ≤ δ * (1 / 16) := mul_le_mul hac hd (norm_nonneg _) hδ
+  have h := norm_add_le (a * (b - d)) ((a - c) * d); rw [← hid] at h
+  rw [norm_mul, norm_mul] at h
+  have h1 := mul_le_mul ha hbd (norm_nonneg _) (by norm_num)
+  have h2 := mul_le_mul hac hd (norm_nonneg _) hδ
   linarith
 
 private theorem cubic_diff_bound {p₁ c₁ p₂ c₂ : ℂ} {δ : ℝ} (hδ : 0 ≤ δ)
@@ -1218,12 +1312,10 @@ private theorem cubic_diff_bound {p₁ c₁ p₂ c₂ : ℂ} {δ : ℝ} (hδ : 0
     (hc : ‖c₁ - c₂‖ ≤ δ) :
     ‖p₁ * c₁ - p₂ * c₂‖ ≤ (3 / 256) * δ := by
   have hid : p₁ * c₁ - p₂ * c₂ = p₁ * (c₁ - c₂) + (p₁ - p₂) * c₂ := by ring
-  rw [hid]
-  have htri := norm_add_le (p₁ * (c₁ - c₂)) ((p₁ - p₂) * c₂)
-  rw [norm_mul, norm_mul] at htri
-  have hs1 : ‖p₁‖ * ‖c₁ - c₂‖ ≤ (1 / 256) * δ := mul_le_mul hp₁ hc (norm_nonneg _) (by norm_num)
-  have hs2 : ‖p₁ - p₂‖ * ‖c₂‖ ≤ ((1 / 8) * δ) * (1 / 16) :=
-    mul_le_mul hp hc₂ (norm_nonneg _) (by linarith)
+  have h := norm_add_le (p₁ * (c₁ - c₂)) ((p₁ - p₂) * c₂); rw [← hid] at h
+  rw [norm_mul, norm_mul] at h
+  have h1 := mul_le_mul hp₁ hc (norm_nonneg _) (by norm_num)
+  have h2 := mul_le_mul hp hc₂ (norm_nonneg _) (by linarith)
   linarith
 
 private theorem antilipschitzWith_anticommAnalyticMapFinTwo :
@@ -1232,178 +1324,146 @@ private theorem antilipschitzWith_anticommAnalyticMapFinTwo :
   intro u₀
   let B : Set (Fin 5 → ℂ) := Metric.ball u₀ (1 / 16)
   refine AntilipschitzWith.of_le_mul_dist fun x y ↦ ?_
-  have hx_dist (k : Fin 5) : ‖x.1 k - u₀ k‖ < 1 / 16 := by
+  have hdist (z : B) (k : Fin 5) : ‖z.1 k - u₀ k‖ < 1 / 16 := by
     simpa [dist_eq_norm] using (dist_pi_lt_iff (by norm_num : (0 : ℝ) < 1 / 16)).mp
-      (Metric.mem_ball.mp x.2) k
-  have hy_dist (k : Fin 5) : ‖y.1 k - u₀ k‖ < 1 / 16 := by
-    simpa [dist_eq_norm] using (dist_pi_lt_iff (by norm_num : (0 : ℝ) < 1 / 16)).mp
-      (Metric.mem_ball.mp y.2) k
-  have hx_small {k : Fin 5} (hk : k ≠ 0) : ‖x.1 k‖ ≤ 1 / 16 := by
-    have h := hx_dist k; simp only [u₀, hk, ↓reduceIte, sub_zero] at h; exact le_of_lt h
-  have hy_small {k : Fin 5} (hk : k ≠ 0) : ‖y.1 k‖ ≤ 1 / 16 := by
-    have h := hy_dist k; simp only [u₀, hk, ↓reduceIte, sub_zero] at h; exact le_of_lt h
+      (Metric.mem_ball.mp z.2) k
+  have hsmall (z : B) {k : Fin 5} (hk : k ≠ 0) : ‖z.1 k‖ ≤ 1 / 16 := by
+    have h := hdist z k; simp only [u₀, hk, ↓reduceIte, sub_zero] at h; exact h.le
   have hx0_lo : (15 / 16 : ℝ) ≤ ‖x.1 0‖ := by
-    have h := hx_dist 0; simp only [u₀, ↓reduceIte] at h
+    have h := hdist x 0; simp only [u₀, ↓reduceIte] at h
     have htri := norm_add_le (x.1 0) (1 - x.1 0)
-    have hsum : x.1 0 + (1 - x.1 0) = 1 := by ring
-    have hrev : ‖1 - x.1 0‖ = ‖x.1 0 - 1‖ := norm_sub_rev _ _
-    rw [hsum, norm_one, hrev] at htri
-    linarith
+    rw [show x.1 0 + (1 - x.1 0) = 1 by ring, norm_one, norm_sub_rev] at htri; linarith
   have hx0_ub : ‖x.1 0‖ ≤ 17 / 16 := by
-    have h := hx_dist 0; simp only [u₀, ↓reduceIte] at h
+    have h := hdist x 0; simp only [u₀, ↓reduceIte] at h
     have htri := norm_add_le (1 : ℂ) (x.1 0 - 1)
     rw [show (1 : ℂ) + (x.1 0 - 1) = x.1 0 by ring, norm_one] at htri; linarith
   set D : ℝ := dist (B.domRestrict anticommAnalyticMapFinTwo x)
     (B.domRestrict anticommAnalyticMapFinTwo y)
   have hD : 0 ≤ D := dist_nonneg
-  have hentry1 (i j : Fin 2) :
-      ‖(anticommAnalyticMapFinTwo x.1).1 i j - (anticommAnalyticMapFinTwo y.1).1 i j‖ ≤ D := by
-    have hle1 : dist (anticommAnalyticMapFinTwo x.1).1 (anticommAnalyticMapFinTwo y.1).1 ≤ D :=
-      le_max_left _ _
-    rw [dist_eq_norm] at hle1
-    have happ := Matrix.norm_apply_le_norm
-      ((anticommAnalyticMapFinTwo x.1).1 - (anticommAnalyticMapFinTwo y.1).1) (i := i) (j := j)
-    exact happ.trans hle1
-  have hentry2 (i j : Fin 2) :
-      ‖(anticommAnalyticMapFinTwo x.1).2 i j - (anticommAnalyticMapFinTwo y.1).2 i j‖ ≤ D := by
-    have hle2 : dist (anticommAnalyticMapFinTwo x.1).2 (anticommAnalyticMapFinTwo y.1).2 ≤ D :=
-      le_max_right _ _
-    rw [dist_eq_norm] at hle2
-    have happ := Matrix.norm_apply_le_norm
-      ((anticommAnalyticMapFinTwo x.1).2 - (anticommAnalyticMapFinTwo y.1).2) (i := i) (j := j)
-    exact happ.trans hle2
+  have he1 (i j : Fin 2) :
+      ‖(anticommAnalyticMapFinTwo x.1).1 i j - (anticommAnalyticMapFinTwo y.1).1 i j‖ ≤ D :=
+    (Matrix.norm_apply_le_norm _ (i := i) (j := j)).trans
+      ((dist_eq_norm _ _).symm.trans_le (le_max_left _ _))
+  have he2 (i j : Fin 2) :
+      ‖(anticommAnalyticMapFinTwo x.1).2 i j - (anticommAnalyticMapFinTwo y.1).2 i j‖ ≤ D :=
+    (Matrix.norm_apply_le_norm _ (i := i) (j := j)).trans
+      ((dist_eq_norm _ _).symm.trans_le (le_max_right _ _))
   set δ : ℝ := dist x y
   have hδ : 0 ≤ δ := dist_nonneg
-  have hδ_k (k : Fin 5) : ‖x.1 k - y.1 k‖ ≤ δ := by
+  have hδk (k : Fin 5) : ‖x.1 k - y.1 k‖ ≤ δ := by
     simpa [δ, Subtype.dist_eq, dist_eq_norm] using dist_le_pi_dist x.1 y.1 k
-  have hx1 : ‖x.1 1‖ ≤ 1 / 16 := hx_small (by decide)
-  have hy1 : ‖y.1 1‖ ≤ 1 / 16 := hy_small (by decide)
-  have hy2 : ‖y.1 2‖ ≤ 1 / 16 := hy_small (by decide)
-  have hy3 : ‖y.1 3‖ ≤ 1 / 16 := hy_small (by decide)
-  have hx4 : ‖x.1 4‖ ≤ 1 / 16 := hx_small (by decide)
-  have hy4 : ‖y.1 4‖ ≤ 1 / 16 := hy_small (by decide)
-  have h14 := quad_diff_bound hδ hx1 hy4 (hδ_k 1) (hδ_k 4)
-  have h11 := quad_diff_bound hδ hx1 hy1 (hδ_k 1) (hδ_k 1)
-  have h44 := quad_diff_bound hδ hx4 hy4 (hδ_k 4) (hδ_k 4)
-  have hy14_le : ‖y.1 1 * y.1 4‖ ≤ 1 / 256 := by
-    rw [norm_mul]; exact (mul_le_mul hy1 hy4 (norm_nonneg _) (by norm_num)).trans (by norm_num)
-  have hx11_le : ‖x.1 1 * x.1 1‖ ≤ 1 / 256 := by
-    rw [norm_mul]; exact (mul_le_mul hx1 hx1 (norm_nonneg _) (by norm_num)).trans (by norm_num)
-  have hx44_le : ‖x.1 4 * x.1 4‖ ≤ 1 / 256 := by
-    rw [norm_mul]; exact (mul_le_mul hx4 hx4 (norm_nonneg _) (by norm_num)).trans (by norm_num)
+  have hx1 := hsmall (k := 1) x (by decide); have hy1 := hsmall (k := 1) y (by decide)
+  have hy2 := hsmall (k := 2) y (by decide); have hy3 := hsmall (k := 3) y (by decide)
+  have hx4 := hsmall (k := 4) x (by decide); have hy4 := hsmall (k := 4) y (by decide)
+  have h14 := quad_diff_bound hδ hx1 hy4 (hδk 1) (hδk 4)
+  have h11 := quad_diff_bound hδ hx1 hy1 (hδk 1) (hδk 1)
+  have h44 := quad_diff_bound hδ hx4 hy4 (hδk 4) (hδk 4)
+  have hmul16 {a b : ℂ} (ha : ‖a‖ ≤ 1 / 16) (hb : ‖b‖ ≤ 1 / 16) : ‖a * b‖ ≤ 1 / 256 := by
+    rw [norm_mul]; exact (mul_le_mul ha hb (norm_nonneg _) (by norm_num)).trans (by norm_num)
+  have hy14 := hmul16 hy1 hy4; have hx11 := hmul16 hx1 hx1; have hx44 := hmul16 hx4 hx4
   have hb0 : ‖x.1 0 - y.1 0‖ ≤ 2 * D + (1 / 2) * δ := by
-    have hY00 := hentry2 0 0; simp only [anticommAnalyticMapFinTwo, Matrix.of_apply] at hY00
-    have hid : x.1 0 - y.1 0 =
-        (x.1 0 * (1 + x.1 1 * x.1 4) - y.1 0 * (1 + y.1 1 * y.1 4)) -
-          x.1 0 * (x.1 1 * x.1 4 - y.1 1 * y.1 4) -
-          (x.1 0 - y.1 0) * (y.1 1 * y.1 4) := by ring
-    have htri1 := norm_sub_le
-      ((x.1 0 * (1 + x.1 1 * x.1 4) - y.1 0 * (1 + y.1 1 * y.1 4)) -
-        x.1 0 * (x.1 1 * x.1 4 - y.1 1 * y.1 4))
-      ((x.1 0 - y.1 0) * (y.1 1 * y.1 4))
-    have htri2 := norm_sub_le
-      (x.1 0 * (1 + x.1 1 * x.1 4) - y.1 0 * (1 + y.1 1 * y.1 4))
+    have hY00 := he2 0 0; simp only [anticommAnalyticMapFinTwo, Matrix.of_apply] at hY00
+    have hid : x.1 0 - y.1 0 = (x.1 0 * (1 + x.1 1 * x.1 4) - y.1 0 * (1 + y.1 1 * y.1 4)) -
+        x.1 0 * (x.1 1 * x.1 4 - y.1 1 * y.1 4) - (x.1 0 - y.1 0) * (y.1 1 * y.1 4) := by ring
+    have h1 := norm_sub_le ((x.1 0 * (1 + x.1 1 * x.1 4) - y.1 0 * (1 + y.1 1 * y.1 4)) -
+      x.1 0 * (x.1 1 * x.1 4 - y.1 1 * y.1 4)) ((x.1 0 - y.1 0) * (y.1 1 * y.1 4))
+    rw [← hid] at h1
+    have h2 := norm_sub_le (x.1 0 * (1 + x.1 1 * x.1 4) - y.1 0 * (1 + y.1 1 * y.1 4))
       (x.1 0 * (x.1 1 * x.1 4 - y.1 1 * y.1 4))
-    rw [← hid] at htri1
     have ht1 : ‖x.1 0 * (x.1 1 * x.1 4 - y.1 1 * y.1 4)‖ ≤ (17 / 128) * δ := by
-      rw [norm_mul]
-      linarith [mul_le_mul hx0_ub h14 (norm_nonneg _) (by norm_num)]
+      rw [norm_mul]; linarith [mul_le_mul hx0_ub h14 (norm_nonneg _) (by norm_num)]
     have ht2 : ‖(x.1 0 - y.1 0) * (y.1 1 * y.1 4)‖ ≤ (1 / 256) * δ := by
-      rw [norm_mul]
-      linarith [mul_le_mul (hδ_k 0) hy14_le (norm_nonneg _) hδ]
+      rw [norm_mul]; linarith [mul_le_mul (hδk 0) hy14 (norm_nonneg _) hδ]
     linarith [hD, hδ]
   have hb2 : ‖x.1 2 - y.1 2‖ ≤ 2 * D + (1 / 2) * δ := by
-    have hX01 := hentry1 0 1; simp only [anticommAnalyticMapFinTwo, Matrix.of_apply] at hX01
-    have hid : x.1 2 - y.1 2 =
-        ((x.1 2 - x.1 1 * x.1 1 * x.1 3) - (y.1 2 - y.1 1 * y.1 1 * y.1 3)) +
-          (x.1 1 * x.1 1 * x.1 3 - y.1 1 * y.1 1 * y.1 3) := by ring
-    have htri := norm_add_le
-      ((x.1 2 - x.1 1 * x.1 1 * x.1 3) - (y.1 2 - y.1 1 * y.1 1 * y.1 3))
-      (x.1 1 * x.1 1 * x.1 3 - y.1 1 * y.1 1 * y.1 3)
-    rw [← hid] at htri
-    linarith [hD, hδ, cubic_diff_bound hδ hx11_le hy3 h11 (hδ_k 3)]
+    have hX01 := he1 0 1; simp only [anticommAnalyticMapFinTwo, Matrix.of_apply] at hX01
+    have hid : x.1 2 - y.1 2 = ((x.1 2 - x.1 1 * x.1 1 * x.1 3) - (y.1 2 - y.1 1 * y.1 1 * y.1 3)) +
+        (x.1 1 * x.1 1 * x.1 3 - y.1 1 * y.1 1 * y.1 3) := by ring
+    have h := norm_add_le ((x.1 2 - x.1 1 * x.1 1 * x.1 3) - (y.1 2 - y.1 1 * y.1 1 * y.1 3))
+      (x.1 1 * x.1 1 * x.1 3 - y.1 1 * y.1 1 * y.1 3); rw [← hid] at h
+    linarith [hD, hδ, cubic_diff_bound hδ hx11 hy3 h11 (hδk 3)]
   have hb3 : ‖x.1 3 - y.1 3‖ ≤ 2 * D + (1 / 2) * δ := by
-    have hX10 := hentry1 1 0; simp only [anticommAnalyticMapFinTwo, Matrix.of_apply] at hX10
-    have hid : x.1 3 - y.1 3 =
-        ((x.1 3 - x.1 4 * x.1 4 * x.1 2) - (y.1 3 - y.1 4 * y.1 4 * y.1 2)) +
-          (x.1 4 * x.1 4 * x.1 2 - y.1 4 * y.1 4 * y.1 2) := by ring
-    have htri := norm_add_le
-      ((x.1 3 - x.1 4 * x.1 4 * x.1 2) - (y.1 3 - y.1 4 * y.1 4 * y.1 2))
-      (x.1 4 * x.1 4 * x.1 2 - y.1 4 * y.1 4 * y.1 2)
-    rw [← hid] at htri
-    linarith [hD, hδ, cubic_diff_bound hδ hx44_le hy2 h44 (hδ_k 2)]
+    have hX10 := he1 1 0; simp only [anticommAnalyticMapFinTwo, Matrix.of_apply] at hX10
+    have hid : x.1 3 - y.1 3 = ((x.1 3 - x.1 4 * x.1 4 * x.1 2) - (y.1 3 - y.1 4 * y.1 4 * y.1 2)) +
+        (x.1 4 * x.1 4 * x.1 2 - y.1 4 * y.1 4 * y.1 2) := by ring
+    have h := norm_add_le ((x.1 3 - x.1 4 * x.1 4 * x.1 2) - (y.1 3 - y.1 4 * y.1 4 * y.1 2))
+      (x.1 4 * x.1 4 * x.1 2 - y.1 4 * y.1 4 * y.1 2); rw [← hid] at h
+    linarith [hD, hδ, cubic_diff_bound hδ hx44 hy2 h44 (hδk 2)]
   have hb1 : ‖x.1 1 - y.1 1‖ ≤ 2 * D + (1 / 2) * δ := by
-    have hY01 := hentry2 0 1; simp only [anticommAnalyticMapFinTwo, Matrix.of_apply] at hY01
+    have hY01 := he2 0 1; simp only [anticommAnalyticMapFinTwo, Matrix.of_apply] at hY01
+    have hrev : ‖(-2 * y.1 0 * y.1 1) - (-2 * x.1 0 * x.1 1)‖ ≤ D := by rwa [norm_sub_rev]
     have hid : 2 * x.1 0 * (x.1 1 - y.1 1) =
         ((-2 * y.1 0 * y.1 1) - (-2 * x.1 0 * x.1 1)) - 2 * (x.1 0 - y.1 0) * y.1 1 := by ring
-    have hrev : ‖(-2 * y.1 0 * y.1 1) - (-2 * x.1 0 * x.1 1)‖ ≤ D := by rwa [norm_sub_rev]
-    have htri := norm_sub_le ((-2 * y.1 0 * y.1 1) - (-2 * x.1 0 * x.1 1))
-      (2 * (x.1 0 - y.1 0) * y.1 1)
-    rw [← hid, norm_mul, norm_mul, norm_mul, norm_mul, Complex.norm_ofNat] at htri
-    have hs : 2 * ‖x.1 0 - y.1 0‖ * ‖y.1 1‖ ≤ 2 * (2 * D + (1 / 2) * δ) * (1 / 16) :=
-      mul_le_mul (by linarith) hy1 (norm_nonneg _) (by linarith [hD, hδ])
+    have h := norm_sub_le ((-2 * y.1 0 * y.1 1) - (-2 * x.1 0 * x.1 1))
+      (2 * (x.1 0 - y.1 0) * y.1 1); rw [← hid] at h
+    rw [norm_mul, norm_mul, norm_mul, norm_mul, Complex.norm_ofNat] at h
+    have hs := mul_le_mul (by linarith : 2 * ‖x.1 0 - y.1 0‖ ≤ 2 * (2 * D + (1 / 2) * δ))
+      hy1 (norm_nonneg _) (by linarith [hD, hδ])
     have hlo := mul_le_mul_of_nonneg_right (by linarith : 2 * (15 / 16) ≤ 2 * ‖x.1 0‖)
       (norm_nonneg (x.1 1 - y.1 1))
     linarith [hD, hδ]
   have hb4 : ‖x.1 4 - y.1 4‖ ≤ 2 * D + (1 / 2) * δ := by
-    have hY10 := hentry2 1 0; simp only [anticommAnalyticMapFinTwo, Matrix.of_apply] at hY10
+    have hY10 := he2 1 0; simp only [anticommAnalyticMapFinTwo, Matrix.of_apply] at hY10
     have hid : 2 * x.1 0 * (x.1 4 - y.1 4) =
         ((2 * x.1 0 * x.1 4) - (2 * y.1 0 * y.1 4)) - 2 * (x.1 0 - y.1 0) * y.1 4 := by ring
-    have htri := norm_sub_le ((2 * x.1 0 * x.1 4) - (2 * y.1 0 * y.1 4))
-      (2 * (x.1 0 - y.1 0) * y.1 4)
-    rw [← hid, norm_mul, norm_mul, norm_mul, norm_mul, Complex.norm_ofNat] at htri
-    have hs : 2 * ‖x.1 0 - y.1 0‖ * ‖y.1 4‖ ≤ 2 * (2 * D + (1 / 2) * δ) * (1 / 16) :=
-      mul_le_mul (by linarith) hy4 (norm_nonneg _) (by linarith [hD, hδ])
+    have h := norm_sub_le ((2 * x.1 0 * x.1 4) - (2 * y.1 0 * y.1 4))
+      (2 * (x.1 0 - y.1 0) * y.1 4); rw [← hid] at h
+    rw [norm_mul, norm_mul, norm_mul, norm_mul, Complex.norm_ofNat] at h
+    have hs := mul_le_mul (by linarith : 2 * ‖x.1 0 - y.1 0‖ ≤ 2 * (2 * D + (1 / 2) * δ))
+      hy4 (norm_nonneg _) (by linarith [hD, hδ])
     have hlo := mul_le_mul_of_nonneg_right (by linarith : 2 * (15 / 16) ≤ 2 * ‖x.1 0‖)
       (norm_nonneg (x.1 4 - y.1 4))
     linarith [hD, hδ]
-  have hall : δ ≤ 2 * D + (1 / 2) * δ := by
-    change dist x.1 y.1 ≤ 2 * D + (1 / 2) * δ
-    refine (dist_pi_le_iff (by linarith [hD, hδ])).mpr fun k ↦ ?_
-    rw [dist_eq_norm]
-    fin_cases k
-    · exact hb0
-    · exact hb1
-    · exact hb2
-    · exact hb3
-    · exact hb4
-  change δ ≤ (4 : ℝ≥0) * D
-  push_cast
-  linarith
+  have hall : δ ≤ 2 * D + (1 / 2) * δ :=
+    (dist_pi_le_iff (by linarith [hD, hδ])).mpr fun k ↦
+      by rw [dist_eq_norm]; fin_cases k <;> assumption
+  change δ ≤ (4 : ℝ≥0) * D; push_cast; linarith
 
-/-- The $2 \times 2$ anticommuting locus
-$\{(X, Y) \in M_2(\mathbb{C}) \times M_2(\mathbb{C}) \mid X Y + Y X = 0\}$ has Hausdorff dimension
-at least $10 = 2 \cdot (2^2 + 1) > 8 = 2 \cdot 2^2$. -/
-theorem anticomm_fin_two_dimH_ge_ten :
-    ((2 * (2 ^ 2 + 1) : ℕ) : ℝ≥0∞) ≤ dimH anticommPairSetFinTwo := by
-  let u₀ : Fin 5 → ℂ := fun k ↦ if k = 0 then 1 else 0
-  let B : Set (Fin 5 → ℂ) := Metric.ball u₀ (1 / 16)
-  have hanti := antilipschitzWith_anticommAnalyticMapFinTwo
+private theorem anticomm_fin_two_ball_dimH_ge_ten (ε : ℝ) (hε : 0 < ε) :
+    let u₀ : Fin 5 → ℂ := fun k ↦ if k = 0 then 1 else 0
+    ((2 * (2 ^ 2 + 1) : ℕ) : ℝ≥0∞) ≤
+      dimH (anticommPairSetFinTwo ∩ Metric.ball (anticommAnalyticMapFinTwo u₀) ε) := by
+  intro u₀
+  let B' : Set (Fin 5 → ℂ) := Metric.ball u₀ (1 / 16) ∩
+    anticommAnalyticMapFinTwo ⁻¹' Metric.ball (anticommAnalyticMapFinTwo u₀) ε
+  have hcont : Continuous anticommAnalyticMapFinTwo := by
+    refine Continuous.prodMk ?_ ?_ <;>
+      refine continuous_pi fun i ↦ continuous_pi fun j ↦ ?_ <;>
+      fin_cases i <;> fin_cases j <;> dsimp [anticommAnalyticMapFinTwo] <;> continuity
+  have hB'_nhds : B' ∈ 𝓝 u₀ :=
+    (Metric.isOpen_ball.inter (Metric.isOpen_ball.preimage hcont)).mem_nhds
+      ⟨Metric.mem_ball_self (by norm_num), Metric.mem_ball_self hε⟩
   have hfinC : Module.finrank ℝ ℂ = 2 := by
     rw [Complex.equivRealProdLm.finrank_eq, Module.finrank_prod, Module.finrank_self]
   have hfin5 : Module.finrank ℝ (Fin 5 → ℂ) = 2 * (2 ^ 2 + 1) := by
     rw [Module.finrank_pi_fintype ℝ, Finset.sum_const, Finset.card_univ, Fintype.card_fin, hfinC,
       smul_eq_mul]
     norm_num
-  have hB_nhds : B ∈ 𝓝 u₀ := Metric.ball_mem_nhds u₀ (by norm_num)
-  have hdimB : dimH B = ((2 * (2 ^ 2 + 1) : ℕ) : ℝ≥0∞) := by
-    rw [Real.dimH_of_mem_nhds hB_nhds, hfin5]
-  have hdim_univ : dimH (Set.univ : Set B) = dimH B := by
-    have himg : ((↑) : B → Fin 5 → ℂ) '' (Set.univ : Set B) = B := by simp
-    exact (isometry_subtype_coe.dimH_image (Set.univ : Set B)).symm.trans (congrArg dimH himg)
-  have hrew : (B.domRestrict anticommAnalyticMapFinTwo) '' (Set.univ : Set B) =
-      anticommAnalyticMapFinTwo '' B := by
-    ext p
-    simp [Set.domRestrict]
-  have hsub : anticommAnalyticMapFinTwo '' B ⊆ anticommPairSetFinTwo :=
-    (Set.image_subset_range anticommAnalyticMapFinTwo B).trans
-      range_anticommAnalyticMapFinTwo_subset
-  calc
-    ((2 * (2 ^ 2 + 1) : ℕ) : ℝ≥0∞) = dimH (Set.univ : Set B) := by rw [hdim_univ, hdimB]
-    _ ≤ dimH ((B.domRestrict anticommAnalyticMapFinTwo) '' (Set.univ : Set B)) :=
-      hanti.le_dimH_image (Set.univ : Set B)
-    _ = dimH (anticommAnalyticMapFinTwo '' B) := by rw [hrew]
-    _ ≤ dimH anticommPairSetFinTwo := dimH_mono hsub
+  have hdim_univ : dimH (Set.univ : Set B') = ((2 * (2 ^ 2 + 1) : ℕ) : ℝ≥0∞) := by
+    have himg : ((↑) : B' → Fin 5 → ℂ) '' (Set.univ : Set B') = B' := by simp
+    rw [(isometry_subtype_coe.dimH_image (Set.univ : Set B')).symm.trans (congrArg dimH himg),
+      Real.dimH_of_mem_nhds hB'_nhds, hfin5]
+  have hanti : AntilipschitzWith 4 (B'.domRestrict anticommAnalyticMapFinTwo) :=
+    AntilipschitzWith.of_le_mul_dist fun x y ↦
+      antilipschitzWith_anticommAnalyticMapFinTwo.le_mul_dist ⟨x.1, x.2.1⟩ ⟨y.1, y.2.1⟩
+  have hrew : (B'.domRestrict anticommAnalyticMapFinTwo) '' (Set.univ : Set B') =
+      anticommAnalyticMapFinTwo '' B' := by ext p; simp [Set.domRestrict]
+  have hsub : anticommAnalyticMapFinTwo '' B' ⊆
+      anticommPairSetFinTwo ∩ Metric.ball (anticommAnalyticMapFinTwo u₀) ε := by
+    rintro _ ⟨u, hu, rfl⟩; exact ⟨range_anticommAnalyticMapFinTwo_subset ⟨u, rfl⟩, hu.2⟩
+  calc ((2 * (2 ^ 2 + 1) : ℕ) : ℝ≥0∞) = dimH (Set.univ : Set B') := hdim_univ.symm
+    _ ≤ dimH ((B'.domRestrict anticommAnalyticMapFinTwo) '' (Set.univ : Set B')) :=
+      hanti.le_dimH_image (Set.univ : Set B')
+    _ = dimH (anticommAnalyticMapFinTwo '' B') := by rw [hrew]
+    _ ≤ dimH (anticommPairSetFinTwo ∩ Metric.ball (anticommAnalyticMapFinTwo u₀) ε) :=
+      dimH_mono hsub
+
+/-- The $2 \times 2$ anticommuting locus
+$\{(X, Y) \in M_2(\mathbb{C}) \times M_2(\mathbb{C}) \mid X Y + Y X = 0\}$ has Hausdorff dimension
+at least $10 = 2 \cdot (2^2 + 1) > 8 = 2 \cdot 2^2$. -/
+theorem anticomm_fin_two_dimH_ge_ten :
+    ((2 * (2 ^ 2 + 1) : ℕ) : ℝ≥0∞) ≤ dimH anticommPairSetFinTwo :=
+  (anticomm_fin_two_ball_dimH_ge_ten 1 one_pos).trans (dimH_mono Set.inter_subset_left)
 
 /-- Concrete `d = 2` analytic/$C^1$ obstruction: the anticommuting locus
 $\{(X, Y) \in M_2(\mathbb{C}) \times M_2(\mathbb{C}) \mid X Y + Y X = 0\}$ is not contained in the
@@ -1425,52 +1485,14 @@ theorem anticomm_fin_two_not_subset_ball_image_contDiffOn :
     ∃ p₀ ∈ anticommPairSetFinTwo, ∀ ε : ℝ, 0 < ε →
       ∀ {U : Set (Matrix (Fin 2) (Fin 2) ℂ)}
         {Φ : Matrix (Fin 2) (Fin 2) ℂ → Matrix (Fin 2) (Fin 2) ℂ × Matrix (Fin 2) (Fin 2) ℂ},
-        ContDiffOn ℝ 1 Φ U → ¬ (anticommPairSetFinTwo ∩ Metric.ball p₀ ε) ⊆ Φ '' U := by
-  let u₀ : Fin 5 → ℂ := fun k ↦ if k = 0 then 1 else 0
-  refine ⟨anticommAnalyticMapFinTwo u₀,
-    range_anticommAnalyticMapFinTwo_subset ⟨u₀, rfl⟩, fun ε hε U Φ hΦ ↦ ?_⟩
-  let B : Set (Fin 5 → ℂ) := Metric.ball u₀ (1 / 16)
-  let B' : Set (Fin 5 → ℂ) :=
-    B ∩ anticommAnalyticMapFinTwo ⁻¹' Metric.ball (anticommAnalyticMapFinTwo u₀) ε
-  have hcont : Continuous anticommAnalyticMapFinTwo := by
-    refine Continuous.prodMk ?_ ?_ <;>
-      refine continuous_pi fun i ↦ continuous_pi fun j ↦ ?_ <;>
-      fin_cases i <;> fin_cases j <;> dsimp [anticommAnalyticMapFinTwo] <;> continuity
-  have hB'_open : IsOpen B' :=
-    Metric.isOpen_ball.inter (Metric.isOpen_ball.preimage hcont)
-  have hu₀_B' : u₀ ∈ B' :=
-    ⟨Metric.mem_ball_self (by norm_num), Metric.mem_ball_self hε⟩
-  have hB'_nhds : B' ∈ 𝓝 u₀ := hB'_open.mem_nhds hu₀_B'
-  have hfinC : Module.finrank ℝ ℂ = 2 := by
-    rw [Complex.equivRealProdLm.finrank_eq, Module.finrank_prod, Module.finrank_self]
-  have hfin5 : Module.finrank ℝ (Fin 5 → ℂ) = 2 * (2 ^ 2 + 1) := by
-    rw [Module.finrank_pi_fintype ℝ, Finset.sum_const, Finset.card_univ, Fintype.card_fin, hfinC,
-      smul_eq_mul]
-    norm_num
-  have hdimB' : dimH B' = ((2 * (2 ^ 2 + 1) : ℕ) : ℝ≥0∞) := by
-    rw [Real.dimH_of_mem_nhds hB'_nhds, hfin5]
-  have hdim_univ : dimH (Set.univ : Set B') = dimH B' := by
-    have himg : ((↑) : B' → Fin 5 → ℂ) '' (Set.univ : Set B') = B' := by simp
-    exact (isometry_subtype_coe.dimH_image (Set.univ : Set B')).symm.trans (congrArg dimH himg)
-  have hanti : AntilipschitzWith 4 (B'.domRestrict anticommAnalyticMapFinTwo) := by
-    refine AntilipschitzWith.of_le_mul_dist fun x y ↦ ?_
-    exact antilipschitzWith_anticommAnalyticMapFinTwo.le_mul_dist
-      ⟨x.1, x.2.1⟩ ⟨y.1, y.2.1⟩
-  have hrew : (B'.domRestrict anticommAnalyticMapFinTwo) '' (Set.univ : Set B') =
-      anticommAnalyticMapFinTwo '' B' := by
-    ext p; simp [Set.domRestrict]
-  have hsub : anticommAnalyticMapFinTwo '' B' ⊆
-      anticommPairSetFinTwo ∩ Metric.ball (anticommAnalyticMapFinTwo u₀) ε := by
-    rintro _ ⟨u, hu, rfl⟩
-    exact ⟨range_anticommAnalyticMapFinTwo_subset ⟨u, rfl⟩, hu.2⟩
-  have hdim : ((2 * (2 ^ 2 + 1) : ℕ) : ℝ≥0∞) ≤
-      dimH (anticommPairSetFinTwo ∩ Metric.ball (anticommAnalyticMapFinTwo u₀) ε) := calc
-    ((2 * (2 ^ 2 + 1) : ℕ) : ℝ≥0∞) = dimH (Set.univ : Set B') := by rw [hdim_univ, hdimB']
-    _ ≤ dimH ((B'.domRestrict anticommAnalyticMapFinTwo) '' (Set.univ : Set B')) :=
-      hanti.le_dimH_image (Set.univ : Set B')
-    _ = dimH (anticommAnalyticMapFinTwo '' B') := by rw [hrew]
-    _ ≤ dimH (anticommPairSetFinTwo ∩ Metric.ball (anticommAnalyticMapFinTwo u₀) ε) :=
-      dimH_mono hsub
-  exact not_subset_image_contDiffOn_of_dimH_ge hdim hΦ
-
+        ContDiffOn ℝ 1 Φ U → ¬ (anticommPairSetFinTwo ∩ Metric.ball p₀ ε) ⊆ Φ '' U :=
+  ⟨anticommAnalyticMapFinTwo _, range_anticommAnalyticMapFinTwo_subset ⟨_, rfl⟩,
+    fun ε hε _ _ hΦ ↦ not_subset_image_contDiffOn_of_dimH_ge
+      (anticomm_fin_two_ball_dimH_ge_ten ε hε) hΦ⟩
+attribute [nolint defsWithUnderscore] NCUniverse ncDirectSumSingle ncDirectSum ncConjSingle
+  ncConj freeEval freeEvalNC ncZeroLocusAt ncZeroLocus commZeroLocusAt IsNCSet gradedMatrix
+  IsNCFun freeEvalMatrix freeBasicOpen IsLocallyBoundedNCFun IsHolomorphicNCFun ncComponent
+  IsNCMapping NCChart.source NCChart.target NCChart.toEquiv NCChart.univ ncOverlap ncTransition
+  IsNCAtlas IsNCManifold anticommPoly pauliX pauliZ pauliAnticommPair anticommCoordsSetFinTwo
+  anticommPairSetFinTwo
 end Papers.arxiv_2610_33425

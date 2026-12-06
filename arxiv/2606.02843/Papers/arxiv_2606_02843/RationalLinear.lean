@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamás Gábriel, Máté Jánosik, Dávid
-   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843,
-   https://arxiv.org/abs/2606.02843. Original paper copyright (c) 2026 the author(s), licensed
+   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843v1,
+   https://arxiv.org/abs/2606.02843v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -43,16 +43,19 @@ limiters $k(n) = n / m$ ($m \ge 1$) and rational linear limiters $k(n) = (p / q)
 
 ## Source correspondence
 
-- `toarxiv.tex` (`arXiv:2606.02843`):
-  - Claim (`\label{claim1perm}`, lines 266–344): `isNoKPlusOneInLine_unitFracSet`,
+- `toarxiv.tex` (`arXiv:2606.02843v1`):
+  - Claim 2.1 (lines 266–344): `isNoKPlusOneInLine_unitFracSet`,
     `pointSetDensity_unitFracSet`, `exists_unitFrac_linear_set`.
-  - Claim (`\label{claimpperq}`, lines 346–357): `ncard_rationalPattern_box_le`,
+  - Claim 2.5 (lines 346–357): `ncard_rationalPattern_box_le`,
     `isNoKPlusOneInLine_rationalLinearSet`, `pointSetDensity_rationalLinearSet`,
     `exists_rational_linear_set`.
 
 ## Formalization Notes
 
-None in this module.
+Claim 2.5 (lines 346–351) prints an unbound $n / m$ typo in the collinearity bound and writes
+$p, q \in \mathbb{N}$; `exists_rational_linear_set` formalizes the intended $(p \cdot n) / q$
+bound for $1 \le p \le q$ (excluding $p = 0$, where the density denominator vanishes, and
+dropping redundant coprimality). See `README.md` and `ErrataCounterexamples.lean`.
 -/
 
 public section

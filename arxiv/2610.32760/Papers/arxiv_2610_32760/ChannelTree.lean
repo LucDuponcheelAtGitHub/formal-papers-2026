@@ -27,8 +27,8 @@ import PaperLib.InformationTheory.Entropy.ConnectedGroupJump
 
 This module formalizes the binary channel tree `W_{b^K}`, the i.i.d. uniform Bernoulli random walk
 `(I_k)_{k ≥ 0}`, its unconditional martingale and almost-sure convergence property
-(`Lemma 3 (\ref{lemma:IConv})`), and the unconditional quantitative stepwise entropy-jump lower
-bound (`Lemma 5 (\ref{lemma:StepwiseBound})`) on every connected, compact, metrizable abelian
+(`Lemma 3`), and the unconditional quantitative stepwise entropy-jump lower
+bound (`Lemma 5`) on every connected, compact, metrizable abelian
 topological group `Y`, via `PaperLib.InformationTheory.gavalakisEntropyJumpHypothesis_of_connected`
 (under standard Lean axioms).
 
@@ -41,11 +41,11 @@ topological group `Y`, via `PaperLib.InformationTheory.gavalakisEntropyJumpHypot
   infinite i.i.d. uniform Bernoulli sequence measure on `ℕ → Bool`, cylinder filtration `ℱ_k`,
   and negentropy random walk `I_k = -h(W_{B^k})`.
 - `Papers.arxiv_2610_32760.martingale_negEntropyWalk`,
-  `Papers.arxiv_2610_32760.ae_tendsto_negEntropyWalk`: `Lemma 3 (\ref{lemma:IConv})` —
+  `Papers.arxiv_2610_32760.ae_tendsto_negEntropyWalk`: `Lemma 3` —
   `(I_k)_{k ≥ 0}` is a nonnegative `L¹`-bounded martingale that converges almost surely (under
   standard Lean axioms).
 - `Papers.arxiv_2610_32760.Channel.stepwise_negEntropy_jump`,
-  `Papers.arxiv_2610_32760.stepwise_bound`: `Lemma 5 (\ref{lemma:StepwiseBound})` — for any
+  `Papers.arxiv_2610_32760.stepwise_bound`: `Lemma 5` — for any
   connected compact metrizable abelian group `Y`, `0 < ε < 1/8`, and `-h(W_{b^K}) ≥ ε`,
   `h(W_{b^K, 0}) - h(W_{b^K}) = h(W_{b^K}) - h(W_{b^K, 1}) ≥ ε^5 / 34`.
 
@@ -54,9 +54,9 @@ topological group `Y`, via `PaperLib.InformationTheory.gavalakisEntropyJumpHypot
 Corresponds to `template_ITW_2027.tex`, Section IV:
 - Binary channel tree (`W_{b^K}`, `I_0`, `I_K`):
   `Papers.arxiv_2610_32760.Channel.treeChannel`, `Papers.arxiv_2610_32760.negEntropyWalk`.
-- `Lemma 3 (\ref{lemma:IConv})`: `Papers.arxiv_2610_32760.martingale_negEntropyWalk`,
+- `Lemma 3`: `Papers.arxiv_2610_32760.martingale_negEntropyWalk`,
   `Papers.arxiv_2610_32760.ae_tendsto_negEntropyWalk`.
-- `Lemma 5 (\ref{lemma:StepwiseBound})`: `Papers.arxiv_2610_32760.stepwise_bound`.
+- `Lemma 5`: `Papers.arxiv_2610_32760.stepwise_bound`.
 -/
 
 public section
@@ -76,6 +76,7 @@ variable {Y : Type v} [AddCommGroup Y] [TopologicalSpace Y] [IsTopologicalAddGro
   [T2Space Y] [CompactSpace Y] [SecondCountableTopology Y] [MeasurableSpace Y] [BorelSpace Y]
 
 /-- Single-bit step of the binary channel tree: `false ↦ W₀`, `true ↦ W₁`. -/
+@[nolint defsWithUnderscore]
 noncomputable def Channel.step (W : Channel.{u, v} Y) [Nonempty Y] (b : Bool) :
     Channel.{u, v} Y :=
   if b then W.oneChannel else W.zeroChannel
@@ -90,6 +91,7 @@ theorem Channel.step_true (W : Channel.{u, v} Y) [Nonempty Y] :
 
 /-- The binary channel tree `W_{b_1, ..., b_K}` indexed by binary strings `b : Fin K → Bool`,
 defined recursively by `W_∅ = W` and `W_{b^K, b_{K+1}} = (W_{b^K})_{b_{K+1}}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def Channel.treeChannel (W : Channel.{u, v} Y) [Nonempty Y] :
     ∀ {K : ℕ}, (Fin K → Bool) → Channel.{u, v} Y
   | 0, _ => W
@@ -107,7 +109,8 @@ theorem Channel.treeChannel_succ (W : Channel.{u, v} Y) [Nonempty Y] {K : ℕ}
 theorem Channel.treeChannel_snoc (W : Channel.{u, v} Y) [Nonempty Y] {K : ℕ}
     (b : Fin K → Bool) (bit : Bool) :
     W.treeChannel (Fin.snoc b bit) = (W.treeChannel b).step bit := by
-  simp [Channel.treeChannel]
+  rw [W.treeChannel_succ]
+  simp
 
 theorem Channel.treeChannel_cons (W : Channel.{u, v} Y) [Nonempty Y] {K : ℕ}
     (bit : Bool) (b : Fin K → Bool) :
@@ -139,7 +142,7 @@ theorem Channel.treeChannel_condKlDiv_ne_top (W : Channel.{u, v} Y) [Nonempty Y]
   induction K with
   | zero => exact hfin
   | succ K ih =>
-    rw [Channel.treeChannel_succ]
+    rw [W.treeChannel_succ]
     cases b (Fin.last K)
     · exact Channel.condKlDiv_zeroChannel_ne_top _ (ih _)
     · exact Channel.condKlDiv_oneChannel_ne_top _ (ih _)
@@ -163,6 +166,7 @@ end ChannelTree
 section BernoulliWalk
 
 /-- Fair Bernoulli probability measure on `Bool` assigning mass `1 / 2` to `false` and `true`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bernHalf : Measure Bool :=
   (1 / 2 : ℝ≥0∞) • (Measure.dirac false + Measure.dirac true)
 
@@ -173,6 +177,7 @@ scoped instance isProbabilityMeasure_bernHalf : IsProbabilityMeasure bernHalf :=
 
 /-- Product probability measure of an i.i.d. uniform Bernoulli sequence `(B_1, B_2, ...)` on
 `ℕ → Bool`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bernoulliSeqMeasure : Measure (ℕ → Bool) :=
   Measure.infinitePi (fun _ : ℕ ↦ bernHalf)
 
@@ -182,6 +187,7 @@ scoped instance isProbabilityMeasure_bernoulliSeqMeasure :
   infer_instance
 
 /-- Finite prefix projection `ω ↦ (ω_0, ..., ω_{k-1})` from `ℕ → Bool` to `Fin k → Bool`. -/
+@[nolint defsWithUnderscore]
 def prefixProj (k : ℕ) (ω : ℕ → Bool) : Fin k → Bool :=
   fun i ↦ ω i.1
 
@@ -194,7 +200,7 @@ theorem measurable_prefixProj (k : ℕ) : Measurable (prefixProj k) :=
 
 /-- Natural cylinder filtration `(ℱ_k)_{k ≥ 0}` generated by the first `k` Bernoulli outcomes
 `(B_1, ..., B_k)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def prefixFiltration : Filtration ℕ (@MeasurableSpace.pi ℕ (fun _ ↦ Bool) _) where
   seq k := MeasurableSpace.comap (prefixProj k) MeasurableSpace.pi
   mono' i j hij := by
@@ -270,7 +276,7 @@ theorem pi_bernHalf_real_apply (k : ℕ) (S : Set (Fin k → Bool)) :
 
 /-- The stochastic process `(I_k)_{k ≥ 0}` defined by `I_0 = -h(W)` and `I_k = -h(W_{B^k})`
 for `k ≥ 1`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def negEntropyWalk {Y : Type v} [AddCommGroup Y] [TopologicalSpace Y]
     [IsTopologicalAddGroup Y] [T2Space Y] [CompactSpace Y] [SecondCountableTopology Y]
     [MeasurableSpace Y] [BorelSpace Y] (W : Channel.{u, v} Y) [Nonempty Y]
@@ -325,7 +331,7 @@ private lemma setIntegral_prefixProj {m : ℕ} (f : (Fin m → Bool) → ℝ) (A
     (Measurable.of_discrete (f := f)).aestronglyMeasurable
   rw [← hmp, setIntegral_map hA hf (measurable_prefixProj m).aemeasurable]
 
-/-- **Lemma 3 (`\ref{lemma:IConv}`, Martingale property)**: the negentropy walk `(I_k)_{k ≥ 0}`
+/-- **Lemma 3 (Martingale property)**: the negentropy walk `(I_k)_{k ≥ 0}`
 is a martingale with respect to the natural Bernoulli cylinder filtration `(ℱ_k)_{k ≥ 0}`. -/
 theorem martingale_negEntropyWalk (W : Channel.{u, v} Y) [Nonempty Y]
     (hfin : W.condKlDiv ≠ ⊤) :
@@ -391,7 +397,7 @@ theorem integral_negEntropyWalk (W : Channel.{u, v} Y) [Nonempty Y]
   rw [← hset]
   simp [negEntropyWalk, Channel.treeChannel_zero]
 
-/-- **Lemma 3 (`\ref{lemma:IConv}`, Almost-sure convergence)**: the negentropy martingale
+/-- **Lemma 3 (Almost-sure convergence)**: the negentropy martingale
 `(I_k)_{k ≥ 0}` converges almost surely with respect to `bernoulliSeqMeasure`. -/
 theorem ae_tendsto_negEntropyWalk (W : Channel.{u, v} Y) [Nonempty Y]
     (hfin : W.condKlDiv ≠ ⊤) :
@@ -689,7 +695,7 @@ theorem Channel.stepwise_negEntropy_jump [ConnectedSpace Y]
     linarith only [h1, hjensen, h_quintic_int]
   exact quintic_fixed_point_bound hε0 hε8 hΔ0 hpow_le
 
-/-- **Lemma 5 (`\ref{lemma:StepwiseBound}`)**: on any connected compact metrizable abelian
+/-- **Lemma 5**: on any connected compact metrizable abelian
 group `Y`, given `0 < ε < 1 / 8` and `b^K ∈ {0, 1}^K` with `-h(W_{b^K}) ≥ ε`, the transformed
 channels `(W_{b^K, 0}, W_{b^K, 1}) ← W_{b^K}` satisfy
 `h(W_{b^K, 0}) - h(W_{b^K}) = h(W_{b^K}) - h(W_{b^K, 1}) ≥ ε^5 / 34`. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeff Murugan, Hendrik J. R. van Zyl, "A
-   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v1),
+   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v2),
    https://arxiv.org/abs/2602.02106. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 # The $\mathfrak{su}(1,1)$ Lie Algebra and $2 \times 2$ Perelomov Disentangling
 
 Paper-independent $\mathfrak{su}(1,1)$ Lie-algebra, lowest-weight ladder tower, and
-$2 \times 2$ Perelomov disentangling from Section 4.2 of `arXiv:2602.02106v1` (lines 581--694):
+$2 \times 2$ Perelomov disentangling from Section 5.2 of `arXiv:2602.02106v2` (lines 579--695):
 * **Abstract $\mathfrak{su}(1,1)$ & Lowest-Weight Tower**: `su11_commutators_iff_isSl2Triple`,
   `su11_commutators_iff_isSl2Triple_symm`, `su11_cartan_pow_raising`,
   `su11_lowering_pow_raising_succ`, `su11_inner_pow_raising_self`.
@@ -125,6 +125,7 @@ theorem su11_inner_pow_raising_self {H : Type*} [NormedAddCommGroup H] [InnerPro
 /-! ## 2. Faithful $2 \times 2$ Matrix Realization and Perelomov Disentangling -/
 
 /-- Canonical $2 \times 2$ Cartan generator `L₀ = diag(1/2, -1/2)` of $\mathfrak{su}(1,1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def su11MatZero : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of ![![1 / 2, 0], ![0, -(1 / 2)]]
 
@@ -136,6 +137,7 @@ theorem su11MatZero_def : su11MatZero = Matrix.of ![![1 / 2, 0], ![0, -(1 / 2)]]
     su11MatZero i j = ![![(1 / 2 : ℂ), 0], ![0, -(1 / 2 : ℂ)]] i j := by rfl
 
 /-- Canonical $2 \times 2$ raising generator `L₊ = [[0, 1], [0, 0]]` of $\mathfrak{su}(1,1)$. -/
+@[nolint defsWithUnderscore]
 def su11MatPlus : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of ![![0, 1], ![0, 0]]
 
 /-- Unfolding equation for `su11MatPlus`. -/
@@ -146,6 +148,7 @@ theorem su11MatPlus_def : su11MatPlus = Matrix.of ![![0, 1], ![0, 0]] := by rfl
     su11MatPlus i j = ![![0, 1], ![0, 0]] i j := by rfl
 
 /-- Canonical $2 \times 2$ lowering generator `L₋ = [[0, 0], [-1, 0]]` of $\mathfrak{su}(1,1)$. -/
+@[nolint defsWithUnderscore]
 def su11MatMinus : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of ![![0, 0], ![-1, 0]]
 
 /-- Unfolding equation for `su11MatMinus`. -/

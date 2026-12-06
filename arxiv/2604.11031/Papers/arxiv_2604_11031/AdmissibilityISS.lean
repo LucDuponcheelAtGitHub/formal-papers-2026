@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,15 +35,14 @@ Banach lattices under standard Lean axioms.
 
 ## Source correspondence
 
-Reference: `Yassine_ISS.tex`, Definition 2.3 (`\label{ISS-def}`),
-Remark 2.3 (`\label{Remark-ISS}`), and Lemma 4.5 (`\label{Lem-admi}`).
+Reference: `Yassine_ISS.tex`, Definition 2.3, Remark 2.3, and Lemma 4.6.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -60,13 +59,13 @@ variable {X Y U : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpa
   [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
   [NormedAddCommGroup U] [NormedSpace ℝ U] [CompleteSpace U]
 
-/-- **Definition 2.3 (`\label{ISS-def}`)**: Exponential $L^p$-input-to-state stability with linear
+/-- **Definition 2.3**: Exponential $L^p$-input-to-state stability with linear
 gain for the boundary control system $(T, B, K)$: existence of $M, \omega, \varrho > 0$ such that
 for every $z_0 \in X$ and $u \in L^p(\mathbb{R}_+; U)$, the mild trajectory in $X_{-1, A}$ lifts to
 a continuous $X$-valued curve $z \in C(\mathbb{R}_+; X)$ satisfying
 $\|z(t)\|_X \le M e^{-\omega t} \|z_0\|_X + \varrho \|u\|_{L^p(\mathbb{R}_+; U)}$ for all $t \ge 0$.
 -/
-def IsExpLpISS (T : StronglyContinuousSemigroup X) (B : Y →L[ℝ] ExtrapolationSpace T)
+@[expose] def IsExpLpISS (T : StronglyContinuousSemigroup X) (B : Y →L[ℝ] ExtrapolationSpace T)
     (K : U →L[ℝ] Y) (p : ℝ≥0∞) : Prop :=
   ∃ (M ω ϱ : ℝ), 0 < M ∧ 0 < ω ∧ 0 < ϱ ∧
     ∀ (z₀ : X) (u : Lp U p posRayMeasure),
@@ -84,7 +83,7 @@ theorem isExpLpISS_def (T : StronglyContinuousSemigroup X) (B : Y →L[ℝ] Extr
           ∃ z : ℝ → X, ContinuousOn z (Set.Ici 0) ∧
             (∀ t : ℝ, 0 ≤ t →
               ExtrapolationSpace.embed T (z t) = mildTrajectoryExtrapolated T B K z₀ u t) ∧
-            (∀ t : ℝ, 0 ≤ t → ‖z t‖ ≤ M * Real.exp (-ω * t) * ‖z₀‖ + ϱ * ‖u‖)) := rfl
+            (∀ t : ℝ, 0 ≤ t → ‖z t‖ ≤ M * Real.exp (-ω * t) * ‖z₀‖ + ϱ * ‖u‖)) := by rfl
 
 omit [CompleteSpace Y] [CompleteSpace U] in
 @[simp, grind =]
@@ -137,7 +136,7 @@ theorem IsExpLpISS.growthBound_lt_zero_and_isLpAdmissible
     exact h
 
 omit [CompleteSpace Y] in
-/-- **Remark 2.3 (`\label{Remark-ISS}`, Jacob et al. Proposition 2.10 for $1 \le p < \infty$)**:
+/-- **Remark 2.3 (Jacob et al. Proposition 2.10 for $1 \le p < \infty$)**:
 For $1 \le p < \infty$, `IsExpLpISS T B K p` holds if and only if $\omega_0(T) < 0$ and
 $(T, B \circ K)$ is Weiss $L^p$-admissible. -/
 theorem isExpLpISS_iff_of_lt_top (T : StronglyContinuousSemigroup X)
@@ -170,7 +169,7 @@ theorem isExpLpISS_iff_of_lt_top (T : StronglyContinuousSemigroup X)
             _ ≤ (infiniteTimeConst hinf + 1) * ‖u‖ := by nlinarith [norm_nonneg u]
 
 omit [CompleteSpace Y] in
-/-- **Remark 2.3 (`\label{Remark-ISS}`, zero-class $L^p$ case for all $1 \le p \le \infty$)**:
+/-- **Remark 2.3 (zero-class $L^p$ case for all $1 \le p \le \infty$)**:
 Under zero-class $L^p$-admissibility of $(T, B \circ K)$, `IsExpLpISS T B K p ↔ T.growthBound < 0`.
 -/
 theorem isExpLpISS_iff_of_zeroClass (T : StronglyContinuousSemigroup X)
@@ -239,7 +238,7 @@ end ISS
 
 section PositiveAdmissibility
 
-/-- Explicit gain constant $\check{C}_p(N, a, c)$ from Lemma 4.5 (`\label{Lem-admi}`) and
+/-- Explicit gain constant $\check{C}_p(N, a, c)$ from Lemma 4.6 and
 Theorem 3.2:
 - $N / c$ for $p = 1$,
 - $(N / c) ((p - 1) / (p a))^{(p - 1)/p}$ for $1 < p < \infty$,
@@ -253,7 +252,7 @@ theorem checkCp_def (N a c : ℝ) (p : ℝ≥0∞) :
     checkCp N a c p =
       if p = 1 then N / c
       else if p = ⊤ then N / (a * c)
-      else (N / c) * ((p.toReal - 1) / (p.toReal * a)) ^ ((p.toReal - 1) / p.toReal) := rfl
+      else (N / c) * ((p.toReal - 1) / (p.toReal * a)) ^ ((p.toReal - 1) / p.toReal) := by rfl
 
 @[simp]
 theorem checkCp_one (N a c : ℝ) : checkCp N a c 1 = N / c := by simp [checkCp]
@@ -279,7 +278,7 @@ theorem checkCp_pos {N a c : ℝ} (hN : 0 < N) (ha : 0 < a) (hc : 0 < c)
         div_pos (sub_pos.mpr hp_real) (by positivity)
       exact mul_pos (div_pos hN hc) (Real.rpow_pos_of_pos hbase _)
 
-/-- **Lemma 4.5 (`\label{Lem-admi}`)**: On Banach lattices $X, Y$, suppose $T \ge 0$ satisfies
+/-- **Lemma 4.6**: On Banach lattices $X, Y$, suppose $T \ge 0$ satisfies
 $\|T(t)\| \le N e^{-a t}$ ($a > 0$, $N \ge 1$), $B \ge 0$, and $R(\mu_0, A)$ satisfies
 $\|R(\mu_0, A) x\|_X \ge c \|x\|_X$ on $X_+$. Then for every $p \in [1, \infty]$, $(T, B)$ is
 infinite-time $L^p$-admissible with explicit gain bound

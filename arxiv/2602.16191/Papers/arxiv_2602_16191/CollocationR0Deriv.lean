@@ -50,7 +50,8 @@ namespace Papers.arxiv_2602_16191
 /-! ## 1. Moving-Boundary Integrals and `kernelDerivTerm0` -/
 
 /-- Formal first derivative `(K u)'(s)` for `u ∈ L^\infty([0, 1])`. -/
-@[expose] noncomputable def kernelDerivTerm0 (κ₁ κ₂ : ℝ × ℝ → ℝ) (u : UnitLInf) (s : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def kernelDerivTerm0 (κ₁ κ₂ : ℝ × ℝ → ℝ) (u : UnitLInf) (s : ℝ) : ℝ :=
   (∫ t in (0 : ℝ)..s, partialDerivWithin2D 1 0 κ₁ omegaLower (s, t) * u t) +
     (∫ t in s..1, partialDerivWithin2D 1 0 κ₂ omegaUpper (s, t) * u t)
 

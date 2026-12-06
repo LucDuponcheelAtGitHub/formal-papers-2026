@@ -1,0 +1,10 @@
+✔ [9820/9828] Built Papers.arxiv_2610_37723.GramGrid (12s)
+✔ [9822/9828] Built Papers.arxiv_2610_37723.SignalRectangles (5.7s)
+✔ [9824/9828] Built Papers.arxiv_2610_37723.RectSignalPartition (3.0s)
+✔ [9826/9828] Built Papers.arxiv_2610_37723.PlatonicCubeForm (3.8s)
+Build completed successfully (9828 jobs).
+duplicate-declarations: checked 7 local modules and 7322 dependency modules; no duplicate declarations.
+axioms: audited 393 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]
+[«arxiv-2610-37723»/Papers_arxiv_2610_37723:default] Axiom audit: 2613 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]
+-- Linting passed for «arxiv-2610-37723»/Papers_arxiv_2610_37723:default.

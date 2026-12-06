@@ -61,11 +61,13 @@ Multisets* (`arXiv:2610.21636v1`).
   `IsMultisetEventown.card_le_odd`, `multisetEventownMax_odd`, `multisetEventownMax_odd_of_even`,
   `multisetEventownMax_odd_of_odd`, `multisetEventownMax_eq`, `multisetEventownMax_one`,
   `IsEventownFamily.card_le_even`, `IsEventownFamily.card_le_odd`.
-- `main.tex`, §1.2 & §3.2 (lines 189–197, 548–688):
+- `main.tex`, §1.2 & §3.1 (lines 189–190, 524–546):
+  `isEventownFamily_and_card_eq_even_iff`.
+- `main.tex`, §1.2 & §3.2 (lines 190–197, 548–688):
   `eq_of_oddCoordStep_eq_permuteCoords_oddExtremalFamily`, `oddCoordIter_eq_full_of_card_eq`,
   `oddCoordIter_full_eq_self_of_card_eq`, `eq_permuteCoords_oddExtremalFamily_of_card_eq`,
   `isMultisetEventown_and_card_eq_odd_iff`, `isMultisetEventown_and_card_eq_odd_iff'`,
-  `isEventownFamily_and_card_eq_even_iff`, `isEventownFamily_and_card_eq_odd_iff`.
+  `isEventownFamily_and_card_eq_odd_iff`, `exists_perm_oddExtremalMultisets_eq_iff`.
 -/
 
 public section

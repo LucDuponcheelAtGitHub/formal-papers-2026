@@ -35,7 +35,7 @@ import TauCeti.Analysis.Asymptotics.Lemmas
 
 Formalization of the straight-edge exact and trapezoidal normal velocity fluxes, the cubic-order
 leading error coefficient `W(x, n)`, and the fifth-order remainder expansion
-(`\label{error_edge}`, eq. 2461) from Appendix A of Zhang, Wang, Shen, and Yang, *"A third-order
+(Appendix A, eq. 2461) from Zhang, Wang, Shen, and Yang, *"A third-order
 multi-moment cell-centered Lagrangian scheme for hydrodynamics with an accurate 2D nodal solver"*
 (`main.tex`, lines 2453–2482).
 
@@ -50,14 +50,14 @@ multi-moment cell-centered Lagrangian scheme for hydrodynamics with an accurate 
 
 ## Source correspondence
 
-- `main.tex`: Appendix A (`\label{error_edge}`, lines 2453–2482).
+- `main.tex`: Appendix A (lines 2453–2482).
 
 ## Formalization Notes
 
-None (the cell-mass lower bound erratum is documented in `SpecificVolumeAccuracy.lean`).
+None (the cell-mass lower bound note is documented in `SpecificVolumeAccuracy.lean`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -84,7 +84,7 @@ def edgeFlowRateTrap (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin
   (‖b - a‖ / 2) * (inner ℝ (v a) n + inner ℝ (v b) n)
 
 /-- Cubic-order trapezoidal leading coefficient `W(x, n) = -(1 / 12) * ⟪D²v(x)(T n, T n), n⟫`
-(`eq. (2457)` / `\label{error_edge}`), where `T = rot90`. -/
+(`main.tex` lines 2457–2461), where `T = rot90`. -/
 def edgeTrapLeadingCoeff (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (x n : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   -(1 / 12 : ℝ) * inner ℝ (fderiv ℝ (fderiv ℝ v) x (rot90 n) (rot90 n)) n
@@ -92,16 +92,16 @@ def edgeTrapLeadingCoeff (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ 
 theorem edgeFlowRateExact_def (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (a b n : EuclideanSpace ℝ (Fin 2)) :
     edgeFlowRateExact v a b n =
-      ‖b - a‖ * ∫ s in (0 : ℝ)..1, inner ℝ (v ((1 - s) • a + s • b)) n := rfl
+      ‖b - a‖ * ∫ s in (0 : ℝ)..1, inner ℝ (v ((1 - s) • a + s • b)) n := by rfl
 
 theorem edgeFlowRateTrap_def (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (a b n : EuclideanSpace ℝ (Fin 2)) :
-    edgeFlowRateTrap v a b n = (‖b - a‖ / 2) * (inner ℝ (v a) n + inner ℝ (v b) n) := rfl
+    edgeFlowRateTrap v a b n = (‖b - a‖ / 2) * (inner ℝ (v a) n + inner ℝ (v b) n) := by rfl
 
 theorem edgeTrapLeadingCoeff_def (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (x n : EuclideanSpace ℝ (Fin 2)) :
     edgeTrapLeadingCoeff v x n =
-      -(1 / 12 : ℝ) * inner ℝ (fderiv ℝ (fderiv ℝ v) x (rot90 n) (rot90 n)) n := rfl
+      -(1 / 12 : ℝ) * inner ℝ (fderiv ℝ (fderiv ℝ v) x (rot90 n) (rot90 n)) n := by rfl
 
 @[simp, grind =] theorem edgeFlowRateExact_self
     (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) (a n : EuclideanSpace ℝ (Fin 2)) :
@@ -174,7 +174,7 @@ private lemma integral_peano_midpoint_linear :
       (continuous_id.sub continuous_const)).intervalIntegrable 0 1
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd hi]; norm_num
 
-/-- Edge trapezoidal asymptotic expansion (`\label{error_edge}`, eq. 2461): along `[a h, b h]`
+/-- Edge trapezoidal asymptotic expansion (`main.tex` line 2461): along `[a h, b h]`
 with `a h → p₀`, `b h - a h = O(h)`, `‖n h‖ ≤ 1`, and `b h - a h = ‖b h - a h‖ • rot90 (n h)`,
 for `v` of class `C^4` at `p₀`,
 `edgeFlowRateExact - edgeFlowRateTrap - L^3 * W(x_mid, n) = O(h^5)`. -/

@@ -60,45 +60,84 @@ nonempty set of unit resources `E : Set M`, needed for non-trivial `Single Unit`
   E : Set M
   /-- Nonemptiness of the unit set $E$. -/
   unit_nonempty : E.Nonempty
-  /-- Ternary resource-combination relation $r_1, r_2 \triangleright r_3$. -/
-  rel : M → M → M → Prop
+  /-- Set-valued ternary resource-combination relation $r_3 \in \mathrm{relSet}(r_1, r_2)$. -/
+  relSet : M → M → Set M
   /-- Every resource has a right unit in $E$. -/
-  identity_exists : ∀ r : M, ∃ e ∈ E, rel r e r
+  identity_exists_mem : ∀ r : M, ∃ e ∈ E, r ∈ relSet r e
   /-- Combining with any unit in $E$ preserves identity. -/
-  identity_elim : ∀ r₁ r₂ e : M, e ∈ E → rel r₁ e r₂ → r₁ = r₂
+  identity_elim_mem : ∀ r₁ r₂ e : M, e ∈ E → r₂ ∈ relSet r₁ e → r₁ = r₂
   /-- Commutativity: $r_1, r_2 \triangleright r_3 \iff r_2, r_1 \triangleright r_3$. -/
-  commutativity : ∀ r₁ r₂ r₃ : M, rel r₁ r₂ r₃ ↔ rel r₂ r₁ r₃
+  commutativity_mem : ∀ r₁ r₂ r₃ : M, r₃ ∈ relSet r₁ r₂ ↔ r₃ ∈ relSet r₂ r₁
   /-- Associativity of resource composition. -/
-  associativity :
+  associativity_mem :
     ∀ r₁ r₂ r₃ r₄ : M,
-      (∃ r' : M, rel r₂ r₃ r' ∧ rel r₁ r' r₄) →
-      (∃ r'' : M, rel r₁ r₂ r'' ∧ rel r'' r₃ r₄)
+      (∃ r' : M, r' ∈ relSet r₂ r₃ ∧ r₄ ∈ relSet r₁ r') →
+      (∃ r'' : M, r'' ∈ relSet r₁ r₂ ∧ r₄ ∈ relSet r'' r₃)
+
+namespace MultiUnitResourceFrame
+
+attribute [nolint defsWithUnderscore] MultiUnitResourceFrame.E MultiUnitResourceFrame.relSet
+
+/-- Ternary resource-combination relation $r_1, r_2 \triangleright r_3$. -/
+@[expose, nolint defsWithUnderscore]
+def rel {M : Type w} (F : MultiUnitResourceFrame M) (r₁ r₂ r₃ : M) : Prop :=
+  r₃ ∈ F.relSet r₁ r₂
+
+/-- Definitional expansion of `MultiUnitResourceFrame.rel`. -/
+lemma rel_def {M : Type w} (F : MultiUnitResourceFrame M) (r₁ r₂ r₃ : M) :
+    F.rel r₁ r₂ r₃ = (r₃ ∈ F.relSet r₁ r₂) := rfl
+
+/-- Every resource has a right unit in $E$. -/
+theorem identity_exists {M : Type w} (F : MultiUnitResourceFrame M) (r : M) :
+    ∃ e ∈ F.E, F.rel r e r :=
+  F.identity_exists_mem r
+
+/-- Combining with any unit in $E$ preserves identity. -/
+theorem identity_elim {M : Type w} (F : MultiUnitResourceFrame M) (r₁ r₂ e : M)
+    (he : e ∈ F.E) (h : F.rel r₁ e r₂) : r₁ = r₂ :=
+  F.identity_elim_mem r₁ r₂ e he h
+
+/-- Commutativity: $r_1, r_2 \triangleright r_3 \iff r_2, r_1 \triangleright r_3$. -/
+theorem commutativity {M : Type w} (F : MultiUnitResourceFrame M) (r₁ r₂ r₃ : M) :
+    F.rel r₁ r₂ r₃ ↔ F.rel r₂ r₁ r₃ :=
+  F.commutativity_mem r₁ r₂ r₃
+
+/-- Associativity of resource composition. -/
+theorem associativity {M : Type w} (F : MultiUnitResourceFrame M) (r₁ r₂ r₃ r₄ : M) :
+    (∃ r' : M, F.rel r₂ r₃ r' ∧ F.rel r₁ r' r₄) →
+    (∃ r'' : M, F.rel r₁ r₂ r'' ∧ F.rel r'' r₃ r₄) :=
+  F.associativity_mem r₁ r₂ r₃ r₄
+
+end MultiUnitResourceFrame
 
 /-- Coerce any single-unit `ResourceFrame M` to a `MultiUnitResourceFrame M` with $E = \{F.e\}$. -/
-@[expose] def ResourceFrame.toMultiUnit {M : Type w} (F : ResourceFrame M) :
+@[expose, nolint defsWithUnderscore]
+def ResourceFrame.toMultiUnit {M : Type w} (F : ResourceFrame M) :
     MultiUnitResourceFrame M where
   E := {F.e}
   unit_nonempty := ⟨F.e, rfl⟩
-  rel := F.rel
-  identity_exists r := ⟨F.e, rfl, (F.identity_right r r).mpr rfl⟩
-  identity_elim r₁ r₂ e he h := by
+  relSet := F.relSet
+  identity_exists_mem r := ⟨F.e, rfl, (F.identity_right r r).mpr rfl⟩
+  identity_elim_mem r₁ r₂ e he h := by
     rcases Set.mem_singleton_iff.mp he with rfl
     exact (F.identity_right r₁ r₂).mp h
-  commutativity := F.commutativity
-  associativity := F.associativity
+  commutativity_mem := F.commutativity_mem
+  associativity_mem := F.associativity_mem
 
 @[simp] lemma ResourceFrame.toMultiUnit_E {M : Type w} (F : ResourceFrame M) :
     F.toMultiUnit.E = {F.e} := rfl
 
 @[simp] lemma ResourceFrame.toMultiUnit_rel {M : Type w} (F : ResourceFrame M) (a b c : M) :
-    F.toMultiUnit.rel a b c ↔ F.rel a b c := Iff.rfl
+    F.toMultiUnit.rel a b c ↔ F.rel a b c :=
+  @Iff.rfl (F.toMultiUnit.rel a b c)
 
 namespace HyBBIFormula
 
 variable {K : Type u} {N : Type v} {M : Type w}
 
 /-- Multi-unit Hybrid BBI forcing relation `(F, v, ρ, r) ⊩ φ` on a `MultiUnitResourceFrame M`. -/
-@[expose] def ForcesMultiUnit (F : MultiUnitResourceFrame M) (v : K → Set M) (ρ : N → M) :
+@[expose, nolint defsWithUnderscore]
+def ForcesMultiUnit (F : MultiUnitResourceFrame M) (v : K → Set M) (ρ : N → M) :
     M → HyBBIFormula K N → Prop
   | r, .var k => r ∈ v k
   | r, .nom i => ρ i = r
@@ -115,55 +154,64 @@ variable {K : Type u} {N : Type v} {M : Type w}
   | _, .at i φ => φ.ForcesMultiUnit F v ρ (ρ i)
 
 @[simp] lemma forcesMultiUnit_var (F : MultiUnitResourceFrame M) (v : K → Set M) (ρ : N → M)
-    (r : M) (k : K) : (var k : HyBBIFormula K N).ForcesMultiUnit F v ρ r ↔ r ∈ v k := Iff.rfl
+    (r : M) (k : K) : (var k : HyBBIFormula K N).ForcesMultiUnit F v ρ r ↔ r ∈ v k :=
+  @Iff.rfl ((var k : HyBBIFormula K N).ForcesMultiUnit F v ρ r)
 @[simp] lemma forcesMultiUnit_nom (F : MultiUnitResourceFrame M) (v : K → Set M) (ρ : N → M)
-    (r : M) (i : N) : (nom i : HyBBIFormula K N).ForcesMultiUnit F v ρ r ↔ ρ i = r := Iff.rfl
+    (r : M) (i : N) : (nom i : HyBBIFormula K N).ForcesMultiUnit F v ρ r ↔ ρ i = r :=
+  @Iff.rfl ((nom i : HyBBIFormula K N).ForcesMultiUnit F v ρ r)
 @[simp] lemma forcesMultiUnit_top (F : MultiUnitResourceFrame M) (v : K → Set M) (ρ : N → M)
-    (r : M) : (top : HyBBIFormula K N).ForcesMultiUnit F v ρ r := trivial
+    (r : M) : (top : HyBBIFormula K N).ForcesMultiUnit F v ρ r :=
+  (trivial : (top : HyBBIFormula K N).ForcesMultiUnit F v ρ r)
 @[simp] lemma forcesMultiUnit_bot (F : MultiUnitResourceFrame M) (v : K → Set M) (ρ : N → M)
-    (r : M) : ¬ (bot : HyBBIFormula K N).ForcesMultiUnit F v ρ r := id
+    (r : M) : ¬ (bot : HyBBIFormula K N).ForcesMultiUnit F v ρ r :=
+  (id : ¬ (bot : HyBBIFormula K N).ForcesMultiUnit F v ρ r)
 @[simp] lemma forcesMultiUnit_and (F : MultiUnitResourceFrame M) (v : K → Set M) (ρ : N → M)
     (r : M) (φ ψ : HyBBIFormula K N) :
     (φ.and ψ).ForcesMultiUnit F v ρ r ↔
-      φ.ForcesMultiUnit F v ρ r ∧ ψ.ForcesMultiUnit F v ρ r := Iff.rfl
+      φ.ForcesMultiUnit F v ρ r ∧ ψ.ForcesMultiUnit F v ρ r :=
+  @Iff.rfl ((φ.and ψ).ForcesMultiUnit F v ρ r)
 @[simp] lemma forcesMultiUnit_or (F : MultiUnitResourceFrame M) (v : K → Set M) (ρ : N → M)
     (r : M) (φ ψ : HyBBIFormula K N) :
     (φ.or ψ).ForcesMultiUnit F v ρ r ↔
-      φ.ForcesMultiUnit F v ρ r ∨ ψ.ForcesMultiUnit F v ρ r := Iff.rfl
+      φ.ForcesMultiUnit F v ρ r ∨ ψ.ForcesMultiUnit F v ρ r :=
+  @Iff.rfl ((φ.or ψ).ForcesMultiUnit F v ρ r)
 @[simp] lemma forcesMultiUnit_neg (F : MultiUnitResourceFrame M) (v : K → Set M) (ρ : N → M)
     (r : M) (φ : HyBBIFormula K N) :
-    φ.neg.ForcesMultiUnit F v ρ r ↔ ¬ φ.ForcesMultiUnit F v ρ r := Iff.rfl
+    φ.neg.ForcesMultiUnit F v ρ r ↔ ¬ φ.ForcesMultiUnit F v ρ r :=
+  @Iff.rfl (φ.neg.ForcesMultiUnit F v ρ r)
 @[simp] lemma forcesMultiUnit_unitI (F : MultiUnitResourceFrame M) (v : K → Set M) (ρ : N → M)
-    (r : M) : (unitI : HyBBIFormula K N).ForcesMultiUnit F v ρ r ↔ r ∈ F.E := Iff.rfl
+    (r : M) : (unitI : HyBBIFormula K N).ForcesMultiUnit F v ρ r ↔ r ∈ F.E :=
+  @Iff.rfl ((unitI : HyBBIFormula K N).ForcesMultiUnit F v ρ r)
 @[simp] lemma forcesMultiUnit_sepConj (F : MultiUnitResourceFrame M) (v : K → Set M) (ρ : N → M)
     (r : M) (φ ψ : HyBBIFormula K N) :
     (φ.sepConj ψ).ForcesMultiUnit F v ρ r ↔
       ∃ r₁ r₂ : M, F.rel r₁ r₂ r ∧ φ.ForcesMultiUnit F v ρ r₁ ∧ ψ.ForcesMultiUnit F v ρ r₂ :=
-  Iff.rfl
+  @Iff.rfl ((φ.sepConj ψ).ForcesMultiUnit F v ρ r)
 @[simp] lemma forcesMultiUnit_magicWand (F : MultiUnitResourceFrame M) (v : K → Set M) (ρ : N → M)
     (r : M) (φ ψ : HyBBIFormula K N) :
     (φ.magicWand ψ).ForcesMultiUnit F v ρ r ↔
       ∀ r₁ r₂ : M, F.rel r r₁ r₂ → φ.ForcesMultiUnit F v ρ r₁ → ψ.ForcesMultiUnit F v ρ r₂ :=
-  Iff.rfl
+  @Iff.rfl ((φ.magicWand ψ).ForcesMultiUnit F v ρ r)
 @[simp] lemma forcesMultiUnit_at (F : MultiUnitResourceFrame M) (v : K → Set M) (ρ : N → M)
     (r : M) (i : N) (φ : HyBBIFormula K N) :
-    (HyBBIFormula.at i φ).ForcesMultiUnit F v ρ r ↔ φ.ForcesMultiUnit F v ρ (ρ i) := Iff.rfl
+    (HyBBIFormula.at i φ).ForcesMultiUnit F v ρ r ↔ φ.ForcesMultiUnit F v ρ (ρ i) :=
+  @Iff.rfl ((HyBBIFormula.at i φ).ForcesMultiUnit F v ρ r)
 @[simp] theorem forcesMultiUnit_imp (F : MultiUnitResourceFrame M) (v : K → Set M) (ρ : N → M)
     (r : M) (φ ψ : HyBBIFormula K N) :
     (φ.imp ψ).ForcesMultiUnit F v ρ r ↔
       (φ.ForcesMultiUnit F v ρ r → ψ.ForcesMultiUnit F v ρ r) := by
-  simp only [imp_def, forcesMultiUnit_or, forcesMultiUnit_neg, imp_iff_not_or]
+  simp only [imp_def, forcesMultiUnit_or F, forcesMultiUnit_neg F, imp_iff_not_or]
 @[simp] theorem forcesMultiUnit_iff (F : MultiUnitResourceFrame M) (v : K → Set M) (ρ : N → M)
     (r : M) (φ ψ : HyBBIFormula K N) :
     (φ.iff ψ).ForcesMultiUnit F v ρ r ↔
       (φ.ForcesMultiUnit F v ρ r ↔ ψ.ForcesMultiUnit F v ρ r) := by
-  simp only [iff_def, forcesMultiUnit_and, forcesMultiUnit_imp]
+  simp only [iff_def, forcesMultiUnit_and F, forcesMultiUnit_imp F]
   exact iff_iff_implies_and_implies.symm
 @[simp] theorem forcesMultiUnit_septraction (F : MultiUnitResourceFrame M) (v : K → Set M)
     (ρ : N → M) (r : M) (φ ψ : HyBBIFormula K N) :
     (φ.septraction ψ).ForcesMultiUnit F v ρ r ↔
       ∃ r₁ r₂ : M, F.rel r r₁ r₂ ∧ φ.ForcesMultiUnit F v ρ r₁ ∧ ψ.ForcesMultiUnit F v ρ r₂ := by
-  simp only [septraction_def, forcesMultiUnit_neg, forcesMultiUnit_magicWand]
+  simp only [septraction_def, forcesMultiUnit_neg F, forcesMultiUnit_magicWand F]
   push Not
   rfl
 
@@ -172,7 +220,11 @@ theorem forcesMultiUnit_subst (F : MultiUnitResourceFrame M) (v : K → Set M) (
     (σ : N → N) (r : M) (φ : HyBBIFormula K N) :
     (φ.subst σ).ForcesMultiUnit F v ρ r ↔ φ.ForcesMultiUnit F v (ρ ∘ σ) r := by
   induction φ generalizing r with
-  | var _ | nom _ | top | bot | unitI => rfl
+  | var k => exact @Iff.rfl ((HyBBIFormula.var k : HyBBIFormula K N).ForcesMultiUnit F v (ρ ∘ σ) r)
+  | nom i => exact @Iff.rfl ((HyBBIFormula.nom i : HyBBIFormula K N).ForcesMultiUnit F v (ρ ∘ σ) r)
+  | top => exact @Iff.rfl ((HyBBIFormula.top : HyBBIFormula K N).ForcesMultiUnit F v (ρ ∘ σ) r)
+  | bot => exact @Iff.rfl ((HyBBIFormula.bot : HyBBIFormula K N).ForcesMultiUnit F v (ρ ∘ σ) r)
+  | unitI => exact @Iff.rfl ((HyBBIFormula.unitI : HyBBIFormula K N).ForcesMultiUnit F v (ρ ∘ σ) r)
   | and _ _ ih1 ih2 => simp [ih1 r, ih2 r]
   | or _ _ ih1 ih2 => simp [ih1 r, ih2 r]
   | neg _ ih => simp [ih r]
@@ -195,7 +247,7 @@ theorem forcesMultiUnit_congr_nom (F : MultiUnitResourceFrame M) (v : K → Set 
     φ.ForcesMultiUnit F v ρ₁ r ↔ φ.ForcesMultiUnit F v ρ₂ r := by
   induction φ generalizing r with
   | var _ | top | bot | unitI => rfl
-  | nom i => simp [h i rfl]
+  | nom i => simp [forcesMultiUnit_nom F, h i rfl]
   | and _ _ ih1 ih2 =>
     simp [ih1 (fun j hj ↦ h j (Or.inl hj)), ih2 (fun j hj ↦ h j (Or.inr hj))]
   | or _ _ ih1 ih2 =>
@@ -215,7 +267,8 @@ theorem forcesMultiUnit_congr_nom (F : MultiUnitResourceFrame M) (v : K → Set 
     exact ih (fun j hj ↦ h j (Or.inr hj))
 
 /-- Validity of a `HyBBIFormula` in a multi-unit resource model `(F, v, ρ)`. -/
-@[expose] def ValidInMultiUnitModel (F : MultiUnitResourceFrame M) (v : K → Set M) (ρ : N → M)
+@[expose, nolint defsWithUnderscore]
+def ValidInMultiUnitModel (F : MultiUnitResourceFrame M) (v : K → Set M) (ρ : N → M)
     (φ : HyBBIFormula K N) : Prop :=
   ∀ r : M, φ.ForcesMultiUnit F v ρ r
 
@@ -224,7 +277,8 @@ theorem forcesMultiUnit_congr_nom (F : MultiUnitResourceFrame M) (v : K → Set 
     φ.ValidInMultiUnitModel F v ρ ↔ ∀ r : M, φ.ForcesMultiUnit F v ρ r := Iff.rfl
 
 /-- Validity of a `HyBBIFormula` on a multi-unit resource frame `F`. -/
-@[expose] def ValidOnMultiUnitFrame (F : MultiUnitResourceFrame M) (φ : HyBBIFormula K N) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def ValidOnMultiUnitFrame (F : MultiUnitResourceFrame M) (φ : HyBBIFormula K N) : Prop :=
   ∀ (v : K → Set M) (ρ : N → M), φ.ValidInMultiUnitModel F v ρ
 
 @[simp] theorem validOnMultiUnitFrame_iff {F : MultiUnitResourceFrame M}
@@ -400,15 +454,16 @@ theorem HyBBIExtDerives.validOnMultiUnitFrame {K : Type u} {N : Type v} {M : Typ
   fun v ρ r ↦ validInMultiUnitModel F v (fun _ hm ↦ False.elim hm) h ρ r
 
 /-- Discrete 2-unit resource frame `(Bool, Set.univ, a = b = c)` witnessing `|E| = 2 ≠ 1`. -/
-@[expose] def twoUnitFrame : MultiUnitResourceFrame Bool where
+@[expose, nolint defsWithUnderscore]
+def twoUnitFrame : MultiUnitResourceFrame Bool where
   E := Set.univ
   unit_nonempty := ⟨false, trivial⟩
-  rel a b c := a = b ∧ b = c
-  identity_exists r := ⟨r, trivial, rfl, rfl⟩
-  identity_elim _ _ _ _ h := h.1.trans h.2
-  commutativity _ _ _ := ⟨fun ⟨h1, h2⟩ ↦ ⟨h1.symm, h1.trans h2⟩,
+  relSet a b := { c | a = b ∧ b = c }
+  identity_exists_mem r := ⟨r, trivial, rfl, rfl⟩
+  identity_elim_mem _ _ _ _ h := h.1.trans h.2
+  commutativity_mem _ _ _ := ⟨fun ⟨h1, h2⟩ ↦ ⟨h1.symm, h1.trans h2⟩,
     fun ⟨h1, h2⟩ ↦ ⟨h1.symm, h1.trans h2⟩⟩
-  associativity _ _ _ _ := by
+  associativity_mem _ _ _ _ := by
     rintro ⟨_, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
     exact ⟨_, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
 

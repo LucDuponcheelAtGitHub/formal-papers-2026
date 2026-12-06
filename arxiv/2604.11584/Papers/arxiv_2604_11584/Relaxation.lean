@@ -41,15 +41,15 @@ Squares (LTS) regression under standard Lean axioms.
   `Papers.arxiv_2604_11584.lem_complementarity_relax_at_beta`,
   `Papers.arxiv_2604_11584.lem_complementarity_relax`: strict-complementarity reduction
   $w^+ w^- = z^+ z^- = 0$ at any finite optimal solution of the 1D subproblem and of the
-  $n$-dimensional node continuous relaxation `(10)` (`eq:LTS_perspHA_relax`).
+  $n$-dimensional node continuous relaxation `(11)` (`eq:LTS_perspHA_relax`).
 
 ## Source correspondence
 
 Read against `Sections/Optimization.tex` (lines 18–55) and
 `Sections/appendix.tex` (lines 43–83):
-* `Optimization.tex`, `\label{prop:fR_separable}` (Proposition 6, lines 38–53): `phi1D`, `fR`,
+* `Optimization.tex`, `prop:fR_separable` (Proposition 6, lines 38–53): `phi1D`, `fR`,
   `prop_fR_separable`, `convexOn_fR_of_posSemidef`, `convexOn_fR_minEigWeight`.
-* `appendix.tex`, `\label{lem:complementarity}` (Lemma 1, lines 46–82): `lem_complementarity`,
+* `appendix.tex`, `lem:complementarity` (Lemma 1, lines 46–82): `lem_complementarity`,
   `lem_complementarity_relax_at_beta`, `lem_complementarity_relax`.
 
 ## Formalization Notes
@@ -61,7 +61,7 @@ Read against `Sections/Optimization.tex` (lines 18–55) and
   unrestricted in sign while $w^-, w^+ \ge 0$.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Set Filter
@@ -90,9 +90,10 @@ def phi1DObj (r μ d wM wP zM zP : ℝ) : EReal :=
 theorem phi1DObj_def (r μ d wM wP zM zP : ℝ) :
     phi1DObj r μ d wM wP zM zP =
       (((1 / 2 : ℝ) * (r - wP + wM) ^ 2 + μ * (zM + zP) - d * (wP - wM) ^ 2 : ℝ) : EReal) +
-        (d : EReal) * perspSq wP zP + (d : EReal) * perspSq wM zM := rfl
+        (d : EReal) * perspSq wP zP + (d : EReal) * perspSq wM zM := by rfl
 
 /-- Feasibility predicate for `phi1D`. -/
+@[expose]
 def IsPhi1DFeasible (r μ lM lP uM uP wM wP zM zP : ℝ) : Prop :=
   0 ≤ wM ∧ 0 ≤ wP ∧
     Real.sqrt (2 * μ) * zM ≤ wM ∧ Real.sqrt (2 * μ) * zP ≤ wP ∧
@@ -100,6 +101,7 @@ def IsPhi1DFeasible (r μ lM lP uM uP wM wP zM zP : ℝ) : Prop :=
     lM ≤ zM ∧ zM ≤ uM ∧ lP ≤ zP ∧ zP ≤ uP ∧ 0 ≤ zM ∧ 0 ≤ zP ∧ zM + zP ≤ 1
 
 /-- Unconstrained-band feasibility predicate (without `|r - wP + wM| ≤ √(2μ)(1 - zM - zP)`). -/
+@[expose]
 def IsPhi1DNoBandFeasible (μ lM lP uM uP wM wP zM zP : ℝ) : Prop :=
   0 ≤ wM ∧ 0 ≤ wP ∧
     Real.sqrt (2 * μ) * zM ≤ wM ∧ Real.sqrt (2 * μ) * zP ≤ wP ∧
@@ -118,7 +120,7 @@ def phi1D (r μ lM lP uM uP d : ℝ) : EReal :=
 theorem phi1D_def (r μ lM lP uM uP d : ℝ) :
     phi1D r μ lM lP uM uP d =
       sInf {v : EReal | ∃ wM wP zM zP, IsPhi1DFeasible r μ lM lP uM uP wM wP zM zP ∧
-        v = phi1DObj r μ d wM wP zM zP} := rfl
+        v = phi1DObj r μ d wM wP zM zP} := by rfl
 
 /-- Projected relaxation `f_R(β; lM, lP, uM, uP) : EReal` in `β`-space. -/
 def fR {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (lam μ : ℝ)
@@ -130,7 +132,7 @@ theorem fR_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) 
     (lM lP uM uP d : Fin n → ℝ) (β : EuclideanSpace ℝ (Fin p)) :
     fR X y lam μ lM lP uM uP d β =
       (((lam / 2) * ‖β‖ ^ 2 : ℝ) : EReal) +
-        ∑ i, phi1D (residual X y β i) μ (lM i) (lP i) (uM i) (uP i) (d i) := rfl
+        ∑ i, phi1D (residual X y β i) μ (lM i) (lP i) (uM i) (uP i) (d i) := by rfl
 
 private lemma real_persp_quad_sub_nonneg {d wM wP zM zP tM tP : ℝ} (hd0 : 0 ≤ d)
     (hzM : 0 ≤ zM) (hzP : 0 ≤ zP) (hzsum : zM + zP ≤ 1)
@@ -522,7 +524,7 @@ theorem perspHAObjReal_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin
     perspHAObjReal X y lam μ d β w z wM wP zM zP =
       tildeQuadPart X y lam d β w +
         ∑ i, (μ * z i + d i * (if zP i = 0 then 0 else (wP i) ^ 2 / zP i) +
-          d i * (if zM i = 0 then 0 else (wM i) ^ 2 / zM i)) := rfl
+          d i * (if zM i = 0 then 0 else (wM i) ^ 2 / zM i)) := by rfl
 
 theorem perspHAObj_eq_coe_real {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (lam μ : ℝ) (d : Fin n → ℝ) (β : EuclideanSpace ℝ (Fin p))
@@ -1294,7 +1296,7 @@ theorem lem_complementarity {r μ lM lP uM uP d wM wP zM zP : ℝ}
     linarith
 
 /-- Multi-dimensional strict complementarity (`lem:complementarity`) at fixed `β` for optimal
-`(w, z, wM, wP, zM, zP)` of the node continuous relaxation `(10)` (`eq:LTS_perspHA_relax`) with
+`(w, z, wM, wP, zM, zP)` of the node continuous relaxation `(11)` (`eq:LTS_perspHA_relax`) with
 binary lower bounds `lM i, lP i ∈ {0, 1}`. -/
 theorem lem_complementarity_relax_at_beta {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ)
     (y : Fin n → ℝ) (lam : ℝ) {μ : ℝ} (hμ : 0 < μ) {lM lP uM uP d : Fin n → ℝ}
@@ -1408,7 +1410,7 @@ theorem lem_complementarity_relax_at_beta {n p : ℕ} (X : Matrix (Fin n) (Fin p
   exact hle_real
 
 /-- Multi-dimensional strict complementarity (`lem:complementarity`) for optimal solutions of
-the node continuous relaxation `(10)` (`eq:LTS_perspHA_relax`) with binary lower bounds
+the node continuous relaxation `(11)` (`eq:LTS_perspHA_relax`) with binary lower bounds
 `lM i, lP i ∈ {0, 1}`. -/
 theorem lem_complementarity_relax {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (lam : ℝ) {μ : ℝ} (hμ : 0 < μ) {lM lP uM uP d : Fin n → ℝ} (hd : ∀ i, 0 < d i)
@@ -1425,5 +1427,8 @@ theorem lem_complementarity_relax {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (
     ∀ i, wM i * wP i = 0 ∧ zM i * zP i = 0 :=
   lem_complementarity_relax_at_beta X y lam hμ hd hlM hlP hfeas hbox hfin
     (fun w' z' wM' wP' zM' zP' hf hb ↦ hopt β w' z' wM' wP' zM' zP' hf hb)
+
+attribute [nolint defsWithUnderscore] IsPhi1DFeasible IsPhi1DNoBandFeasible fR perspHAObjReal
+  phi1D phi1DObj
 
 end Papers.arxiv_2604_11584

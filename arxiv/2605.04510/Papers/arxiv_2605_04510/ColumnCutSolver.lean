@@ -49,14 +49,15 @@ column-and-cut loop (`step1CGAndCuts`, `step1CGAndCuts_none_iff`, Algorithm 2 St
 
 ## Source correspondence
 
-Corresponds to Section 5.1 (`\label{section:CG}`, Algorithm 1 `\label{alg:2CG_verbose}`),
-Section 5.2, Section 5.5 (Algorithm 2 `\label{alg:branch-and-price-and-cut}`
-Steps 1.a and 1.b), and Appendix B.1 (Algorithms 3–5 `\label{alg:sp}`–`\label{alg:fire_sp}`) of
-`main.tex` (`arXiv:2605.04510v1`).
+Corresponds to Section 5.1 (Algorithm 1), Section 5.2, Section 5.5 (Algorithm 2 Steps 1.a and
+1.b), and Appendix B.1 (Algorithms 3–5) of `main.tex` (`arXiv:2605.04510v1`).
 
 ## Formalization notes
 
-None.
+`twoSidedCG` implements Algorithm 1 using exact Farkas dual-ray pricing (`priceCrewRayViol` and
+`priceFireRayViol` over `RmpCutDualRayWitness` from `MasterLP`) rather than Algorithm 1's finite
+`Big-M'` scaling heuristic; sufficient-scale finite-`M'` ray-scaling progress is proved separately
+in `ColumnGeneration.lean`.
 -/
 
 public section
@@ -967,7 +968,7 @@ private noncomputable def step1Loop {T J : ℕ} {G : Type*} [Fintype G] [Decidab
               cg.optimal z' y' (isCappedNodeCutLPFeasible_mono_cuts hUsub hz')
           }
         else
-          have hne : viol.Nonempty := Finset.nonempty_iff_ne_empty.mpr hviol
+          have hne : viol.Nonempty := Finset.nonempty_of_ne_empty hviol
           have hlt : U.card < (U ∪ viol).card := Finset.card_lt_card <| by
             rw [Finset.ssubset_iff_of_subset Finset.subset_union_left]
             obtain ⟨u₀, hu₀⟩ := hne; have hu₀' := Finset.mem_filter.mp hu₀

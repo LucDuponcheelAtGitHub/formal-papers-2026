@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2604.11031"
-  description: "Lean 4 formalization of \"A Spectral-based ISS small-gain theorem for boundary control systems with infinite couplings\" (arXiv:2604.11031)."
+  description: "Lean 4 formalization of \"A Spectral-based ISS small-gain theorem for boundary control systems with infinite couplings\" (arXiv:2604.11031v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -44,9 +44,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

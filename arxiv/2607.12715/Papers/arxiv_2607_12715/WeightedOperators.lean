@@ -32,7 +32,7 @@ Applications* (`arXiv:2607.12715v1`, https://arxiv.org/abs/2607.12715v1).
 
 ## Main declarations
 
-All declarations live in `namespace Papers.«arxiv-2607.12715»`:
+All declarations live in `namespace Papers.arxiv_2607_12715`:
 
 * Continuous projection: `squareDomain`, `contMassProj`, `integral_contMassProj`,
   `contMassProj_contMassProj`.
@@ -53,25 +53,25 @@ All declarations live in `namespace Papers.«arxiv-2607.12715»`:
 
 ## Source correspondence
 
-* Section 2, eqs. `\eqref{functional_constraint}`--`\eqref{CH}`: `squareDomain`, `contMassProj`,
+* Section 2, Eqs. (1)--(3): `squareDomain`, `contMassProj`,
   `integral_contMassProj`, `contMassProj_contMassProj`.
-* Section 2, eqs. `\eqref{D-PAC}`--`\eqref{D-CH}`: `aGrad_eq_zero_iff_wGrad_eq_const`,
+* Section 2, Eqs. (4)--(5): `aGrad_eq_zero_iff_wGrad_eq_const`,
   `aGrad_eq_zero_iff_massProj_wGrad_eq_zero`.
 * Section 2.1, weighted inner product & zero-mean subspace: `onesVec`, `wInner`, `wNormSq`,
   `weightedL2Equiv`, `wMean`, `zeroMeanSubspace`, `finrank_zeroMeanSubspace`.
-* Section 2.1, `\label{lem:A_property}` (Lemma 1): `IsMassConservingOperator`,
+* Section 2.1, Lemma 1 (`cas-sc-template.tex:300-309`): `IsMassConservingOperator`,
   `restrictZeroMean`, `zeroMeanEquiv`, `zeroMeanInv`, `massProj`,
   `IsMassConservingOperator.massProj`, `zeroMeanInvExt`, `zeroMeanInvExt_comp_left`,
   `comp_zeroMeanInvExt_right`, `apply_zeroMeanInvExt_of_mem`, `zeroMeanInvExt_massProj`.
-* Section 2.1, induced metric, gradient & Hessian (eqs. (352), (356)): `aInner`, `wGrad`,
-  `wHessian`, `aGrad`, `aHessian`, `tendsto_aGrad_limit`, `tendsto_aHessian_limit`,
+* Section 2.1, induced metric, gradient & Hessian (`cas-sc-template.tex:352-356`): `aInner`,
+  `wGrad`, `wHessian`, `aGrad`, `aHessian`, `tendsto_aGrad_limit`, `tendsto_aHessian_limit`,
   `aInner_aHessian_symm`.
-* Section 2.1, `\label{A_orthogonal}` (Lemma 2, eq. (369)): `aMetricIso`,
+* Section 2.1, Lemma 2 (`cas-sc-template.tex:362-369`): `aMetricIso`,
   `exists_aInner_orthonormal_eigenvectors_aHessian`,
   `aHessian_eq_smul_iff_massProj_wHessian`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -89,9 +89,10 @@ def squareDomain (L : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | x 0 ∈ Set.Icc 0 L ∧ x 1 ∈ Set.Icc 0 L}
 
 theorem squareDomain_def (L : ℝ) :
-    squareDomain L = {x : EuclideanSpace ℝ (Fin 2) | x 0 ∈ Set.Icc 0 L ∧ x 1 ∈ Set.Icc 0 L} := rfl
+    squareDomain L = {x : EuclideanSpace ℝ (Fin 2) | x 0 ∈ Set.Icc 0 L ∧ x 1 ∈ Set.Icc 0 L} := by
+  rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_squareDomain_iff (L : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     x ∈ squareDomain L ↔ x 0 ∈ Set.Icc 0 L ∧ x 1 ∈ Set.Icc 0 L := Iff.rfl
 
@@ -125,11 +126,11 @@ def contMassProj (L : ℝ) (φ : EuclideanSpace ℝ (Fin 2) → ℝ) : Euclidean
   fun x ↦ φ x - ⨍ y in squareDomain L, φ y
 
 theorem contMassProj_def (L : ℝ) (φ : EuclideanSpace ℝ (Fin 2) → ℝ) :
-    contMassProj L φ = fun x ↦ φ x - ⨍ y in squareDomain L, φ y := rfl
+    contMassProj L φ = fun x ↦ φ x - ⨍ y in squareDomain L, φ y := by rfl
 
 @[simp, grind =]
 theorem contMassProj_apply (L : ℝ) (φ : EuclideanSpace ℝ (Fin 2) → ℝ)
-    (x : EuclideanSpace ℝ (Fin 2)) : contMassProj L φ x = φ x - ⨍ y in squareDomain L, φ y := rfl
+    (x : EuclideanSpace ℝ (Fin 2)) : contMassProj L φ x = φ x - ⨍ y in squareDomain L, φ y := by rfl
 
 /-- For `0 ≤ L`, `contMassProj L φ x` equals `φ x - (L ^ 2)⁻¹ * ∫ y in squareDomain L, φ y`. -/
 theorem contMassProj_eq_sub_inv_area_mul_integral {L : ℝ} (hL : 0 ≤ L)
@@ -166,10 +167,10 @@ section WeightedInnerBasic
 def onesVec {ι : Type*} : EuclideanSpace ℝ ι := WithLp.toLp 2 (fun _ ↦ (1 : ℝ))
 
 theorem onesVec_def {ι : Type*} :
-    (onesVec : EuclideanSpace ℝ ι) = WithLp.toLp 2 (fun _ ↦ (1 : ℝ)) := rfl
+    (onesVec : EuclideanSpace ℝ ι) = WithLp.toLp 2 (fun _ ↦ (1 : ℝ)) := by rfl
 
 @[simp, grind =]
-theorem onesVec_apply {ι : Type*} (i : ι) : (onesVec : EuclideanSpace ℝ ι) i = 1 := rfl
+theorem onesVec_apply {ι : Type*} (i : ι) : (onesVec : EuclideanSpace ℝ ι) i = 1 := by rfl
 
 /-- `onesVec` is nonzero when `ι` is nonempty. -/
 theorem onesVec_ne_zero {ι : Type*} [Nonempty ι] : (onesVec : EuclideanSpace ℝ ι) ≠ 0 := by
@@ -195,12 +196,13 @@ def weightedL2Equiv {ι : Type*} (w : ι → ℝ) (hw_pos : ∀ i, 0 < w i) :
 
 @[simp, grind =]
 theorem weightedL2Equiv_apply {ι : Type*} (w : ι → ℝ) (hw_pos : ∀ i, 0 < w i)
-    (u : EuclideanSpace ℝ ι) (i : ι) : weightedL2Equiv w hw_pos u i = Real.sqrt (w i) * u i := rfl
+    (u : EuclideanSpace ℝ ι) (i : ι) : weightedL2Equiv w hw_pos u i = Real.sqrt (w i) * u i := by
+  rfl
 
 @[simp, grind =]
 theorem weightedL2Equiv_symm_apply {ι : Type*} (w : ι → ℝ) (hw_pos : ∀ i, 0 < w i)
     (v : EuclideanSpace ℝ ι) (i : ι) :
-    (weightedL2Equiv w hw_pos).symm v i = (Real.sqrt (w i))⁻¹ * v i := rfl
+    (weightedL2Equiv w hw_pos).symm v i = (Real.sqrt (w i))⁻¹ * v i := by rfl
 
 end WeightedInnerBasic
 
@@ -212,12 +214,12 @@ variable {ι : Type*} [Fintype ι]
 def wInner (w : ι → ℝ) (u v : EuclideanSpace ℝ ι) : ℝ := ∑ i, w i * u i * v i
 
 theorem wInner_def (w : ι → ℝ) (u v : EuclideanSpace ℝ ι) :
-    wInner w u v = ∑ i, w i * u i * v i := rfl
+    wInner w u v = ∑ i, w i * u i * v i := by rfl
 
 /-- The weighted squared norm `wInner w u u` on `EuclideanSpace ℝ ι`. -/
 def wNormSq (w : ι → ℝ) (u : EuclideanSpace ℝ ι) : ℝ := wInner w u u
 
-theorem wNormSq_def (w : ι → ℝ) (u : EuclideanSpace ℝ ι) : wNormSq w u = wInner w u u := rfl
+theorem wNormSq_def (w : ι → ℝ) (u : EuclideanSpace ℝ ι) : wNormSq w u = wInner w u u := by rfl
 
 section WInnerAlg
 variable (w : ι → ℝ)
@@ -317,7 +319,7 @@ theorem sq_wInner_le (w : ι → ℝ) (hw_pos : ∀ i, 0 < w i) (u v : Euclidean
 /-- The weighted mean `wInner w u onesVec = ∑ i, w i * u i`. -/
 def wMean (w : ι → ℝ) (u : EuclideanSpace ℝ ι) : ℝ := wInner w u onesVec
 
-theorem wMean_def (w : ι → ℝ) (u : EuclideanSpace ℝ ι) : wMean w u = wInner w u onesVec := rfl
+theorem wMean_def (w : ι → ℝ) (u : EuclideanSpace ℝ ι) : wMean w u = wInner w u onesVec := by rfl
 
 @[simp, grind =]
 theorem wMean_eq_sum (w : ι → ℝ) (u : EuclideanSpace ℝ ι) : wMean w u = ∑ i, w i * u i := by
@@ -369,7 +371,7 @@ theorem coe_zeroMeanEquivOrthogonal_apply (w : ι → ℝ) (hw_pos : ∀ i, 0 < 
     (u : zeroMeanSubspace w) :
     ((zeroMeanEquivOrthogonal w hw_pos u :
       (Submodule.span ℝ {weightedL2Equiv w hw_pos onesVec})ᗮ) : EuclideanSpace ℝ ι) =
-      weightedL2Equiv w hw_pos u := rfl
+      weightedL2Equiv w hw_pos u := by rfl
 
 @[simp, grind =]
 theorem coe_zeroMeanEquivOrthogonal_symm_apply (w : ι → ℝ) (hw_pos : ∀ i, 0 < w i)
@@ -403,11 +405,11 @@ def massProj (w : ι → ℝ) : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace �
        rw [hsum, smul_smul] } : EuclideanSpace ℝ ι →ₗ[ℝ] EuclideanSpace ℝ ι).toContinuousLinearMap
 
 theorem massProj_def (w : ι → ℝ) (u : EuclideanSpace ℝ ι) :
-    massProj w u = u - wMean w u • onesVec := rfl
+    massProj w u = u - wMean w u • onesVec := by rfl
 
 @[simp, grind =]
 theorem massProj_apply (w : ι → ℝ) (u : EuclideanSpace ℝ ι) :
-    massProj w u = u - wMean w u • onesVec := rfl
+    massProj w u = u - wMean w u • onesVec := by rfl
 
 /-- When `∑ i, w i = 1`, `massProj w u` lies in `zeroMeanSubspace w`. -/
 theorem massProj_mem_zeroMeanSubspace {w : ι → ℝ} (hw_sum : ∑ i, w i = 1)
@@ -470,7 +472,8 @@ def massProjRangeCLM (w : ι → ℝ) (hw_sum : ∑ i, w i = 1) :
 @[simp, grind =]
 theorem coe_massProjRangeCLM_apply (w : ι → ℝ) (hw_sum : ∑ i, w i = 1)
     (u : EuclideanSpace ℝ ι) :
-    ((massProjRangeCLM w hw_sum u : zeroMeanSubspace w) : EuclideanSpace ℝ ι) = massProj w u := rfl
+    ((massProjRangeCLM w hw_sum u : zeroMeanSubspace w) : EuclideanSpace ℝ ι) = massProj w u := by
+  rfl
 
 end WeightedInnerFintype
 
@@ -492,7 +495,7 @@ structure IsMassConservingOperator (w : ι → ℝ)
   /-- Kernel equal to `Submodule.span ℝ {onesVec}`. -/
   ker_eq_span_ones : LinearMap.ker A.toLinearMap = Submodule.span ℝ {onesVec}
 
-@[simp, grind =]
+@[grind =]
 theorem isMassConservingOperator_iff (w : ι → ℝ)
     (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι) :
     IsMassConservingOperator w A ↔
@@ -556,7 +559,7 @@ def restrictZeroMean (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] Eucli
 @[simp, grind =]
 theorem coe_restrictZeroMean_apply (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
     (hA : IsMassConservingOperator w A) (u : zeroMeanSubspace w) :
-    ((restrictZeroMean w A hA u : zeroMeanSubspace w) : EuclideanSpace ℝ ι) = A u := rfl
+    ((restrictZeroMean w A hA u : zeroMeanSubspace w) : EuclideanSpace ℝ ι) = A u := by rfl
 
 /-- `restrictZeroMean` is symmetric with respect to `wInner w`. -/
 theorem wInner_restrictZeroMean_left (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
@@ -589,7 +592,7 @@ def zeroMeanEquiv (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] Euclidea
 @[simp, grind =]
 theorem coe_zeroMeanEquiv_apply (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
     (hw_pos : ∀ i, 0 < w i) (hA : IsMassConservingOperator w A) (u : zeroMeanSubspace w) :
-    ((zeroMeanEquiv w A hw_pos hA u : zeroMeanSubspace w) : EuclideanSpace ℝ ι) = A u := rfl
+    ((zeroMeanEquiv w A hw_pos hA u : zeroMeanSubspace w) : EuclideanSpace ℝ ι) = A u := by rfl
 
 /-- The inverse operator `A₀⁻¹ : zeroMeanSubspace w ≃ₗ[ℝ] zeroMeanSubspace w`. -/
 def zeroMeanInv (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
@@ -695,7 +698,7 @@ variable (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace �
 @[simp, grind =]
 theorem zeroMeanInvExt_apply (u : EuclideanSpace ℝ ι) :
     zeroMeanInvExt w A hw_pos hw_sum hA u =
-      (zeroMeanInv w A hw_pos hA (massProjRangeCLM w hw_sum u) : EuclideanSpace ℝ ι) := rfl
+      (zeroMeanInv w A hw_pos hA (massProjRangeCLM w hw_sum u) : EuclideanSpace ℝ ι) := by rfl
 
 theorem zeroMeanInvExt_mem_zeroMeanSubspace (u : EuclideanSpace ℝ ι) :
     zeroMeanInvExt w A hw_pos hw_sum hA u ∈ zeroMeanSubspace w :=
@@ -787,7 +790,7 @@ variable (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace �
   (hw_pos : ∀ i, 0 < w i) (hw_sum : ∑ i, w i = 1) (hA : IsMassConservingOperator w A)
 
 theorem aInner_def (u v : EuclideanSpace ℝ ι) :
-    aInner w A hw_pos hw_sum hA u v = wInner w u (zeroMeanInvExt w A hw_pos hw_sum hA v) := rfl
+    aInner w A hw_pos hw_sum hA u v = wInner w u (zeroMeanInvExt w A hw_pos hw_sum hA v) := by rfl
 
 /-- On `zeroMeanSubspace w`, `aInner` agrees with `wInner w u (A₀⁻¹ v)`. -/
 theorem aInner_eq_wInner_zeroMeanInv {u v : EuclideanSpace ℝ ι} (hv : v ∈ zeroMeanSubspace w) :
@@ -930,7 +933,6 @@ private theorem aMetricGramLM_isPositive (w : ι → ℝ)
 /-- The metric-change linear equivalence from `(zeroMeanSubspace w, aInner)` onto the orthogonal
 complement `(span {weightedL2Equiv w hw_pos onesVec})ᗮ` with its standard Euclidean inner product,
 built via the positive square root of the transported SPD operator `A₀⁻¹`. -/
-@[no_expose]
 def aMetricIso (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
     (hw_pos : ∀ i, 0 < w i) (hw_sum : ∑ i, w i = 1) (hA : IsMassConservingOperator w A) :
     zeroMeanSubspace w ≃L[ℝ] (Submodule.span ℝ {weightedL2Equiv w hw_pos onesVec})ᗮ :=
@@ -976,12 +978,12 @@ def wGrad {ι : Type*} [DecidableEq ι] (w : ι → ℝ) (F : EuclideanSpace ℝ
 
 theorem wGrad_def {ι : Type*} [DecidableEq ι] (w : ι → ℝ) (F : EuclideanSpace ℝ ι → ℝ)
     (u : EuclideanSpace ℝ ι) :
-    wGrad w F u = WithLp.toLp 2 fun i ↦ fderiv ℝ F u (EuclideanSpace.single i 1) / w i := rfl
+    wGrad w F u = WithLp.toLp 2 fun i ↦ fderiv ℝ F u (EuclideanSpace.single i 1) / w i := by rfl
 
 @[simp, grind =]
 theorem wGrad_apply {ι : Type*} [DecidableEq ι] (w : ι → ℝ) (F : EuclideanSpace ℝ ι → ℝ)
     (u : EuclideanSpace ℝ ι) (i : ι) :
-    wGrad w F u i = fderiv ℝ F u (EuclideanSpace.single i 1) / w i := rfl
+    wGrad w F u i = fderiv ℝ F u (EuclideanSpace.single i 1) / w i := by rfl
 
 /-- The `w`-weighted Hessian `∇² F(u)` as a continuous linear endomorphism characterized by
 `wInner w (wHessian w F u ψ₁) ψ₂ = fderiv ℝ (fderiv ℝ F) u ψ₁ ψ₂`. -/
@@ -1013,12 +1015,12 @@ def aGrad {ι : Type*} [DecidableEq ι] (w : ι → ℝ)
 
 theorem aGrad_def {ι : Type*} [DecidableEq ι] (w : ι → ℝ)
     (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι) (F : EuclideanSpace ℝ ι → ℝ)
-    (u : EuclideanSpace ℝ ι) : aGrad w A F u = A (wGrad w F u) := rfl
+    (u : EuclideanSpace ℝ ι) : aGrad w A F u = A (wGrad w F u) := by rfl
 
 @[simp, grind =]
 theorem aGrad_apply {ι : Type*} [DecidableEq ι] (w : ι → ℝ)
     (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι) (F : EuclideanSpace ℝ ι → ℝ)
-    (u : EuclideanSpace ℝ ι) : aGrad w A F u = A (wGrad w F u) := rfl
+    (u : EuclideanSpace ℝ ι) : aGrad w A F u = A (wGrad w F u) := by rfl
 
 /-- The `A`-induced Hessian `∇²_A F(u) = A ∘L wHessian w F u`. -/
 def aHessian {ι : Type*} [Finite ι] [DecidableEq ι] (w : ι → ℝ)
@@ -1028,12 +1030,12 @@ def aHessian {ι : Type*} [Finite ι] [DecidableEq ι] (w : ι → ℝ)
 
 theorem aHessian_def {ι : Type*} [Finite ι] [DecidableEq ι] (w : ι → ℝ)
     (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι) (F : EuclideanSpace ℝ ι → ℝ)
-    (u : EuclideanSpace ℝ ι) : aHessian w A F u = A.comp (wHessian w F u) := rfl
+    (u : EuclideanSpace ℝ ι) : aHessian w A F u = A.comp (wHessian w F u) := by rfl
 
 @[simp, grind =]
 theorem aHessian_apply {ι : Type*} [Finite ι] [DecidableEq ι] (w : ι → ℝ)
     (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι) (F : EuclideanSpace ℝ ι → ℝ)
-    (u ψ : EuclideanSpace ℝ ι) : aHessian w A F u ψ = A (wHessian w F u ψ) := rfl
+    (u ψ : EuclideanSpace ℝ ι) : aHessian w A F u ψ = A (wHessian w F u ψ) := by rfl
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
@@ -1282,6 +1284,9 @@ section Witnesses
 
 /-- Non-uniform positive weights `![1 / 2, 1 / 3, 1 / 6]` summing to `1` on `Fin 3`. -/
 def finThreeWeights : Fin 3 → ℝ := ![1 / 2, 1 / 3, 1 / 6]
+
+/-- Definitional equation for `finThreeWeights`. -/
+theorem finThreeWeights_def : finThreeWeights = ![1 / 2, 1 / 3, 1 / 6] := by rfl
 
 /-- Each entry of `finThreeWeights` is strictly positive. -/
 theorem finThreeWeights_pos (i : Fin 3) : 0 < finThreeWeights i := by

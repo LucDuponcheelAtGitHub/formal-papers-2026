@@ -60,7 +60,7 @@ None in this module (see `Papers.arxiv_2605_19992.ExamplesAndErrata` and
 `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -85,7 +85,7 @@ $\mathcal{E}(T) :=
 \frac{2}{\lambda - \sigma} \max_i \|e^{\sigma \cdot} f^{(i)}\|_{C(\overline{Q}_T)} +
 \frac{1}{l} \max_i \|e^{\sigma \cdot} d_1^{(i)}\|_{C([0,T])} +
 \max_i \|e^{\sigma \cdot} d_0^{(i)}\|_{C([0,T])}$
-from Equation (34). -/
+from Equation (53). -/
 def calE {N : ℕ} [NeZero N] (P : MASParams N) (σ : ℝ)
     (f : Fin N → ℝ → ℝ → ℝ) (d₀ d₁ : Fin N → ℝ → ℝ) (T : ℝ) : ℝ :=
   (2 / (P.lam - σ)) * maxAgent (fun i ↦ normCQt T (fun x s ↦ Real.exp (σ * s) * f i x s)) +
@@ -126,27 +126,28 @@ theorem calD_def {N : ℕ} [NeZero N] (P : MASParams N) (σ : ℝ)
     calD P σ f d₀ d₁ t =
       (2 / (P.lam - σ)) * maxAgent (fun i ↦ normCQt t (f i)) +
         maxAgent (fun i ↦ normC0T t (d₀ i)) +
-        (1 / P.l) * maxAgent (fun i ↦ normC0T t (d₁ i)) := rfl
+        (1 / P.l) * maxAgent (fun i ↦ normC0T t (d₁ i)) := by unfold calD; rfl
 
 theorem calE_def {N : ℕ} [NeZero N] (P : MASParams N) (σ : ℝ)
     (f : Fin N → ℝ → ℝ → ℝ) (d₀ d₁ : Fin N → ℝ → ℝ) (T : ℝ) :
     calE P σ f d₀ d₁ T =
       (2 / (P.lam - σ)) * maxAgent (fun i ↦ normCQt T (fun x s ↦ Real.exp (σ * s) * f i x s)) +
         (1 / P.l) * maxAgent (fun i ↦ normC0T T (fun s ↦ Real.exp (σ * s) * d₁ i s)) +
-        maxAgent (fun i ↦ normC0T T (fun s ↦ Real.exp (σ * s) * d₀ i s)) := rfl
+        maxAgent (fun i ↦ normC0T T (fun s ↦ Real.exp (σ * s) * d₀ i s)) := by unfold calE; rfl
 
 theorem signalDiff_def {N : ℕ} (d : Fin N → ℝ → ℝ) (i j : Fin N) (t : ℝ) :
-    signalDiff d i j t = d i t - d j t := rfl
+    signalDiff d i j t = d i t - d j t := by unfold signalDiff; rfl
 
 theorem fieldDiff_def {N : ℕ} (f : Fin N → ℝ → ℝ → ℝ) (i j : Fin N) (x t : ℝ) :
-    fieldDiff f i j x t = f i x t - f j x t := rfl
+    fieldDiff f i j x t = f i x t - f j x t := by unfold fieldDiff; rfl
 
 theorem tildeCalD_def {N : ℕ} [NeZero N] (P : MASParams N) (σ : ℝ)
     (f : Fin N → ℝ → ℝ → ℝ) (d₀ d₁ : Fin N → ℝ → ℝ) (t : ℝ) :
     tildeCalD P σ f d₀ d₁ t =
       (2 / (P.lam - σ)) * maxAgentPair (fun i j ↦ normCQt t (fieldDiff f i j)) +
         maxAgentPair (fun i j ↦ normC0T t (signalDiff d₀ i j)) +
-        (1 / P.l) * maxAgentPair (fun i j ↦ normC0T t (signalDiff d₁ i j)) := rfl
+        (1 / P.l) * maxAgentPair (fun i j ↦ normC0T t (signalDiff d₁ i j)) := by
+  unfold tildeCalD; rfl
 
 theorem tildeCalE_def {N : ℕ} [NeZero N] (P : MASParams N) (σ : ℝ)
     (f : Fin N → ℝ → ℝ → ℝ) (d₀ d₁ : Fin N → ℝ → ℝ) (T : ℝ) :
@@ -155,7 +156,8 @@ theorem tildeCalE_def {N : ℕ} [NeZero N] (P : MASParams N) (σ : ℝ)
           maxAgentPair (fun i j ↦ normCQt T (fun x s ↦ Real.exp (σ * s) * fieldDiff f i j x s)) +
         (1 / P.l) *
           maxAgentPair (fun i j ↦ normC0T T (fun s ↦ Real.exp (σ * s) * signalDiff d₁ i j s)) +
-        maxAgentPair (fun i j ↦ normC0T T (fun s ↦ Real.exp (σ * s) * signalDiff d₀ i j s)) := rfl
+        maxAgentPair (fun i j ↦ normC0T T (fun s ↦ Real.exp (σ * s) * signalDiff d₀ i j s)) := by
+  unfold tildeCalE; rfl
 
 theorem calD_nonneg {N : ℕ} [NeZero N] (P : MASParams N) {σ : ℝ} (hσ : σ < P.lam)
     (f : Fin N → ℝ → ℝ → ℝ) (d₀ d₁ : Fin N → ℝ → ℝ) (t : ℝ) :
@@ -277,33 +279,60 @@ theorem exp_neg_mul_tildeCalE_le_tildeCalD {N : ℕ} [NeZero N] (P : MASParams N
 
 /-! ### Section 2: Partial derivatives and classical parabolic fields -/
 
-/-- First spatial partial derivative $u_x(x, t) = \partial_x u(x, t)$. -/
-def partialX (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ := deriv (fun y ↦ u y t) x
+/-- First spatial partial derivative $u_x(x, t) = \partial_x u(x, t)$ on $[0, 1]$. -/
+def partialX (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+  derivWithin (fun y ↦ u y t) (Icc 0 1) x
 
-/-- Second spatial partial derivative $u_{xx}(x, t) = \partial_{xx} u(x, t)$. -/
-def partialXX (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ := deriv (deriv (fun y ↦ u y t)) x
+/-- Second spatial partial derivative $u_{xx}(x, t) = \partial_{xx} u(x, t)$ on $[0, 1]$. -/
+def partialXX (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+  derivWithin (fun y ↦ partialX u y t) (Icc 0 1) x
 
-/-- First temporal partial derivative $u_t(x, t) = \partial_t u(x, t)$. -/
-def partialT (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ := deriv (fun s ↦ u x s) t
+/-- First temporal partial derivative $u_t(x, t) = \partial_t u(x, t)$ on $[0, \infty)$. -/
+def partialT (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+  derivWithin (fun s ↦ u x s) (Ici 0) t
 
-theorem partialX_def (u : ℝ → ℝ → ℝ) (x t : ℝ) : partialX u x t = deriv (fun y ↦ u y t) x := rfl
+theorem partialX_def (u : ℝ → ℝ → ℝ) (x t : ℝ) :
+    partialX u x t = derivWithin (fun y ↦ u y t) (Icc 0 1) x := by unfold partialX; rfl
 theorem partialXX_def (u : ℝ → ℝ → ℝ) (x t : ℝ) :
-    partialXX u x t = deriv (deriv (fun y ↦ u y t)) x := rfl
-theorem partialT_def (u : ℝ → ℝ → ℝ) (x t : ℝ) : partialT u x t = deriv (fun s ↦ u x s) t := rfl
+    partialXX u x t = derivWithin (fun y ↦ partialX u y t) (Icc 0 1) x := by
+  unfold partialXX; rfl
+theorem partialT_def (u : ℝ → ℝ → ℝ) (x t : ℝ) :
+    partialT u x t = derivWithin (fun s ↦ u x s) (Ici 0) t := by unfold partialT; rfl
+
+private lemma derivWithin_neg_eq (f : ℝ → ℝ) (s : Set ℝ) (x : ℝ) :
+    derivWithin (fun y ↦ -f y) s x = -derivWithin f s x := by
+  by_cases h : DifferentiableWithinAt ℝ f s x
+  · by_cases hs : UniqueDiffWithinAt ℝ s x
+    · exact h.hasDerivWithinAt.neg.derivWithin hs
+    · simp [derivWithin, fderivWithin_zero_of_not_uniqueDiffWithinAt hs]
+  · have hneg : ¬ DifferentiableWithinAt ℝ (fun y ↦ -f y) s x := fun hn ↦
+      h (by simpa using hn.neg)
+    rw [derivWithin_zero_of_not_differentiableWithinAt hneg,
+      derivWithin_zero_of_not_differentiableWithinAt h, neg_zero]
+
+theorem partialX_eq_of_hasDerivAt {u : ℝ → ℝ → ℝ} {x t d : ℝ} (hx : x ∈ Icc (0 : ℝ) 1)
+    (hd : HasDerivAt (fun y ↦ u y t) d x) : partialX u x t = d :=
+  hd.hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc zero_lt_one x hx)
+
+theorem partialT_eq_of_hasDerivAt {u : ℝ → ℝ → ℝ} {x t d : ℝ} (ht : 0 ≤ t)
+    (hd : HasDerivAt (fun s ↦ u x s) d t) : partialT u x t = d :=
+  hd.hasDerivWithinAt.derivWithin (uniqueDiffOn_Ici 0 t ht)
 
 /-- Regularity predicate for classical parabolic PDE solutions on $\overline{Q}_\infty$:
-continuous on $\overline{Q}_\infty = [0, 1] \times [0, \infty)$, twice spatially differentiable and
-temporally differentiable, with continuous partial derivatives $\partial_x u$, $\partial_{xx} u$,
-and $\partial_t u$ on $\overline{Q}_\infty$. -/
+continuous on $\overline{Q}_\infty = [0, 1] \times [0, \infty)$, twice spatially differentiable on
+$[0, 1]$ for each $t \ge 0$, temporally differentiable on $[0, \infty)$ for each $x \in [0, 1]$,
+with continuous partial derivatives $\partial_x u$, $\partial_{xx} u$, and $\partial_t u$ on
+$\overline{Q}_\infty$. -/
 structure IsClassicalParabolicField (u : ℝ → ℝ → ℝ) : Prop where
   /-- Joint continuity of $u$ on $\overline{Q}_\infty = [0, 1] \times [0, \infty)$. -/
   continuousOn : ContinuousOn (Function.uncurry u) qBarInfty
-  /-- Spatial differentiability of $x \mapsto u(x, t)$. -/
-  differentiable_x : ∀ t : ℝ, Differentiable ℝ (fun y ↦ u y t)
-  /-- Second-order spatial differentiability of $x \mapsto u(x, t)$. -/
-  differentiable_xx : ∀ t : ℝ, Differentiable ℝ (deriv (fun y ↦ u y t))
-  /-- Temporal differentiability of $t \mapsto u(x, t)$. -/
-  differentiable_t : ∀ x : ℝ, Differentiable ℝ (fun s ↦ u x s)
+  /-- Spatial differentiability of $x \mapsto u(x, t)$ on $[0, 1]$ for $t \ge 0$. -/
+  differentiable_x : ∀ t : ℝ, 0 ≤ t → DifferentiableOn ℝ (fun y ↦ u y t) (Icc 0 1)
+  /-- Second-order spatial differentiability of $x \mapsto \partial_x u(x, t)$ on $[0, 1]$ for
+  $t \ge 0$. -/
+  differentiable_xx : ∀ t : ℝ, 0 ≤ t → DifferentiableOn ℝ (fun y ↦ partialX u y t) (Icc 0 1)
+  /-- Temporal differentiability of $t \mapsto u(x, t)$ on $[0, \infty)$ for $x \in [0, 1]$. -/
+  differentiable_t : ∀ x ∈ Icc (0 : ℝ) 1, DifferentiableOn ℝ (fun s ↦ u x s) (Ici 0)
   /-- Joint continuity of $\partial_x u$ on $\overline{Q}_\infty$. -/
   continuousOn_partialX : ContinuousOn (Function.uncurry (partialX u)) qBarInfty
   /-- Joint continuity of $\partial_{xx} u$ on $\overline{Q}_\infty$. -/
@@ -311,55 +340,68 @@ structure IsClassicalParabolicField (u : ℝ → ℝ → ℝ) : Prop where
   /-- Joint continuity of $\partial_t u$ on $\overline{Q}_\infty$. -/
   continuousOn_partialT : ContinuousOn (Function.uncurry (partialT u)) qBarInfty
 
-theorem partialX_add {u₁ u₂ : ℝ → ℝ → ℝ} (hu₁ : ∀ t, Differentiable ℝ (fun y ↦ u₁ y t))
-    (hu₂ : ∀ t, Differentiable ℝ (fun y ↦ u₂ y t)) (x t : ℝ) :
+theorem partialX_add {u₁ u₂ : ℝ → ℝ → ℝ} {t : ℝ}
+    (hu₁ : DifferentiableOn ℝ (fun y ↦ u₁ y t) (Icc 0 1))
+    (hu₂ : DifferentiableOn ℝ (fun y ↦ u₂ y t) (Icc 0 1))
+    {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
     partialX (fun y s ↦ u₁ y s + u₂ y s) x t = partialX u₁ x t + partialX u₂ x t :=
-  deriv_add (hu₁ t x) (hu₂ t x)
+  derivWithin_add (hu₁ x hx) (hu₂ x hx)
 
-theorem partialX_sub {u₁ u₂ : ℝ → ℝ → ℝ} (hu₁ : ∀ t, Differentiable ℝ (fun y ↦ u₁ y t))
-    (hu₂ : ∀ t, Differentiable ℝ (fun y ↦ u₂ y t)) (x t : ℝ) :
+theorem partialX_sub {u₁ u₂ : ℝ → ℝ → ℝ} {t : ℝ}
+    (hu₁ : DifferentiableOn ℝ (fun y ↦ u₁ y t) (Icc 0 1))
+    (hu₂ : DifferentiableOn ℝ (fun y ↦ u₂ y t) (Icc 0 1))
+    {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
     partialX (fun y s ↦ u₁ y s - u₂ y s) x t = partialX u₁ x t - partialX u₂ x t :=
-  deriv_sub (hu₁ t x) (hu₂ t x)
+  derivWithin_sub (hu₁ x hx) (hu₂ x hx)
 
 theorem partialX_neg (u : ℝ → ℝ → ℝ) (x t : ℝ) :
-    partialX (fun y s ↦ -u y s) x t = -partialX u x t := deriv.neg
+    partialX (fun y s ↦ -u y s) x t = -partialX u x t :=
+  derivWithin_neg_eq (fun y ↦ u y t) (Icc 0 1) x
 
 theorem partialXX_add {u₁ u₂ : ℝ → ℝ → ℝ}
-    (hu₁ : IsClassicalParabolicField u₁) (hu₂ : IsClassicalParabolicField u₂) (x t : ℝ) :
+    (hu₁ : IsClassicalParabolicField u₁) (hu₂ : IsClassicalParabolicField u₂)
+    {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) {t : ℝ} (ht : 0 ≤ t) :
     partialXX (fun y s ↦ u₁ y s + u₂ y s) x t = partialXX u₁ x t + partialXX u₂ x t := by
-  have h1 : deriv (fun y ↦ u₁ y t + u₂ y t) =
-      fun y ↦ deriv (fun z ↦ u₁ z t) y + deriv (fun z ↦ u₂ z t) y :=
-    funext fun y ↦ deriv_add (hu₁.differentiable_x t y) (hu₂.differentiable_x t y)
-  dsimp [partialXX]; rw [h1]
-  exact deriv_add (hu₁.differentiable_xx t x) (hu₂.differentiable_xx t x)
+  have h1 : Set.EqOn (fun y ↦ partialX (fun z s ↦ u₁ z s + u₂ z s) y t)
+      (fun y ↦ partialX u₁ y t + partialX u₂ y t) (Icc 0 1) := fun y hy ↦
+    partialX_add (hu₁.differentiable_x t ht) (hu₂.differentiable_x t ht) hy
+  dsimp [partialXX]
+  rw [derivWithin_congr h1 (h1 hx)]
+  exact derivWithin_add (hu₁.differentiable_xx t ht x hx) (hu₂.differentiable_xx t ht x hx)
 
 theorem partialXX_sub {u₁ u₂ : ℝ → ℝ → ℝ}
-    (hu₁ : IsClassicalParabolicField u₁) (hu₂ : IsClassicalParabolicField u₂) (x t : ℝ) :
+    (hu₁ : IsClassicalParabolicField u₁) (hu₂ : IsClassicalParabolicField u₂)
+    {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) {t : ℝ} (ht : 0 ≤ t) :
     partialXX (fun y s ↦ u₁ y s - u₂ y s) x t = partialXX u₁ x t - partialXX u₂ x t := by
-  have h1 : deriv (fun y ↦ u₁ y t - u₂ y t) =
-      fun y ↦ deriv (fun z ↦ u₁ z t) y - deriv (fun z ↦ u₂ z t) y :=
-    funext fun y ↦ deriv_sub (hu₁.differentiable_x t y) (hu₂.differentiable_x t y)
-  dsimp [partialXX]; rw [h1]
-  exact deriv_sub (hu₁.differentiable_xx t x) (hu₂.differentiable_xx t x)
+  have h1 : Set.EqOn (fun y ↦ partialX (fun z s ↦ u₁ z s - u₂ z s) y t)
+      (fun y ↦ partialX u₁ y t - partialX u₂ y t) (Icc 0 1) := fun y hy ↦
+    partialX_sub (hu₁.differentiable_x t ht) (hu₂.differentiable_x t ht) hy
+  dsimp [partialXX]
+  rw [derivWithin_congr h1 (h1 hx)]
+  exact derivWithin_sub (hu₁.differentiable_xx t ht x hx) (hu₂.differentiable_xx t ht x hx)
 
 theorem partialXX_neg (u : ℝ → ℝ → ℝ) (x t : ℝ) :
     partialXX (fun y s ↦ -u y s) x t = -partialXX u x t := by
-  have h1 : deriv (fun y ↦ -u y t) = fun y ↦ -deriv (fun z ↦ u z t) y :=
-    funext fun _ ↦ deriv.neg
-  dsimp [partialXX]; rw [h1]; exact deriv.neg
+  have h1 : (fun y ↦ partialX (fun z s ↦ -u z s) y t) = fun y ↦ -partialX u y t :=
+    funext fun y ↦ partialX_neg u y t
+  dsimp [partialXX]; rw [h1]
+  exact derivWithin_neg_eq (fun y ↦ partialX u y t) (Icc 0 1) x
 
 theorem partialT_add {u₁ u₂ : ℝ → ℝ → ℝ}
-    (hu₁ : IsClassicalParabolicField u₁) (hu₂ : IsClassicalParabolicField u₂) (x t : ℝ) :
+    (hu₁ : IsClassicalParabolicField u₁) (hu₂ : IsClassicalParabolicField u₂)
+    {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) {t : ℝ} (ht : 0 ≤ t) :
     partialT (fun y s ↦ u₁ y s + u₂ y s) x t = partialT u₁ x t + partialT u₂ x t :=
-  deriv_add (hu₁.differentiable_t x t) (hu₂.differentiable_t x t)
+  derivWithin_add (hu₁.differentiable_t x hx t ht) (hu₂.differentiable_t x hx t ht)
 
 theorem partialT_sub {u₁ u₂ : ℝ → ℝ → ℝ}
-    (hu₁ : IsClassicalParabolicField u₁) (hu₂ : IsClassicalParabolicField u₂) (x t : ℝ) :
+    (hu₁ : IsClassicalParabolicField u₁) (hu₂ : IsClassicalParabolicField u₂)
+    {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) {t : ℝ} (ht : 0 ≤ t) :
     partialT (fun y s ↦ u₁ y s - u₂ y s) x t = partialT u₁ x t - partialT u₂ x t :=
-  deriv_sub (hu₁.differentiable_t x t) (hu₂.differentiable_t x t)
+  derivWithin_sub (hu₁.differentiable_t x hx t ht) (hu₂.differentiable_t x hx t ht)
 
 theorem partialT_neg (u : ℝ → ℝ → ℝ) (x t : ℝ) :
-    partialT (fun y s ↦ -u y s) x t = -partialT u x t := deriv.neg
+    partialT (fun y s ↦ -u y s) x t = -partialT u x t :=
+  derivWithin_neg_eq (fun s ↦ u x s) (Ici 0) t
 
 namespace IsClassicalParabolicField
 
@@ -375,15 +417,30 @@ theorem continuousOn_qBarTau {u : ℝ → ℝ → ℝ} (hu : IsClassicalParaboli
     ContinuousOn (Function.uncurry u) (qBarTau T) :=
   hu.continuousOn.mono fun _ hp ↦ ⟨hp.1, hp.2.1⟩
 
+theorem hasDerivWithinAt_x {u : ℝ → ℝ → ℝ} (hu : IsClassicalParabolicField u)
+    {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivWithinAt (fun y ↦ u y t) (partialX u x t) (Icc 0 1) x :=
+  (hu.differentiable_x t ht x hx).hasDerivWithinAt
+
+theorem hasDerivWithinAt_xx {u : ℝ → ℝ → ℝ} (hu : IsClassicalParabolicField u)
+    {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivWithinAt (fun y ↦ partialX u y t) (partialXX u x t) (Icc 0 1) x :=
+  (hu.differentiable_xx t ht x hx).hasDerivWithinAt
+
+theorem hasDerivWithinAt_t {u : ℝ → ℝ → ℝ} (hu : IsClassicalParabolicField u)
+    {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivWithinAt (fun s ↦ u x s) (partialT u x t) (Ici 0) t :=
+  (hu.differentiable_t x hx t ht).hasDerivWithinAt
+
 theorem neg {u : ℝ → ℝ → ℝ} (hu : IsClassicalParabolicField u) :
     IsClassicalParabolicField (fun x t ↦ -u x t) where
   continuousOn := hu.continuousOn.neg
-  differentiable_x t := (hu.differentiable_x t).neg
-  differentiable_xx t := by
-    have h1 : deriv (fun y ↦ -u y t) = fun y ↦ -deriv (fun z ↦ u z t) y :=
-      funext fun _ ↦ deriv.neg
-    rw [h1]; exact (hu.differentiable_xx t).neg
-  differentiable_t x := (hu.differentiable_t x).neg
+  differentiable_x t ht := (hu.differentiable_x t ht).neg
+  differentiable_xx t ht := by
+    have h1 : (fun y ↦ partialX (fun z s ↦ -u z s) y t) = fun y ↦ -partialX u y t :=
+      funext fun y ↦ partialX_neg u y t
+    rw [h1]; exact (hu.differentiable_xx t ht).neg
+  differentiable_t x hx := (hu.differentiable_t x hx).neg
   continuousOn_partialX := by
     have h : Function.uncurry (partialX (fun x t ↦ -u x t)) =
         fun p ↦ -Function.uncurry (partialX u) p := funext fun ⟨x, t⟩ ↦ partialX_neg u x t
@@ -401,55 +458,39 @@ theorem add {u₁ u₂ : ℝ → ℝ → ℝ}
     (hu₁ : IsClassicalParabolicField u₁) (hu₂ : IsClassicalParabolicField u₂) :
     IsClassicalParabolicField (fun x t ↦ u₁ x t + u₂ x t) where
   continuousOn := hu₁.continuousOn.add hu₂.continuousOn
-  differentiable_x t := (hu₁.differentiable_x t).add (hu₂.differentiable_x t)
-  differentiable_xx t := by
-    have h1 : deriv (fun y ↦ u₁ y t + u₂ y t) =
-        fun y ↦ deriv (fun z ↦ u₁ z t) y + deriv (fun z ↦ u₂ z t) y :=
-      funext fun y ↦ deriv_add (hu₁.differentiable_x t y) (hu₂.differentiable_x t y)
-    rw [h1]; exact (hu₁.differentiable_xx t).add (hu₂.differentiable_xx t)
-  differentiable_t x := (hu₁.differentiable_t x).add (hu₂.differentiable_t x)
-  continuousOn_partialX := by
-    have h : Function.uncurry (partialX (fun x t ↦ u₁ x t + u₂ x t)) =
-        fun p ↦ Function.uncurry (partialX u₁) p + Function.uncurry (partialX u₂) p :=
-      funext fun ⟨x, t⟩ ↦ partialX_add hu₁.differentiable_x hu₂.differentiable_x x t
-    rw [h]; exact hu₁.continuousOn_partialX.add hu₂.continuousOn_partialX
-  continuousOn_partialXX := by
-    have h : Function.uncurry (partialXX (fun x t ↦ u₁ x t + u₂ x t)) =
-        fun p ↦ Function.uncurry (partialXX u₁) p + Function.uncurry (partialXX u₂) p :=
-      funext fun ⟨x, t⟩ ↦ partialXX_add hu₁ hu₂ x t
-    rw [h]; exact hu₁.continuousOn_partialXX.add hu₂.continuousOn_partialXX
-  continuousOn_partialT := by
-    have h : Function.uncurry (partialT (fun x t ↦ u₁ x t + u₂ x t)) =
-        fun p ↦ Function.uncurry (partialT u₁) p + Function.uncurry (partialT u₂) p :=
-      funext fun ⟨x, t⟩ ↦ partialT_add hu₁ hu₂ x t
-    rw [h]; exact hu₁.continuousOn_partialT.add hu₂.continuousOn_partialT
+  differentiable_x t ht := (hu₁.differentiable_x t ht).add (hu₂.differentiable_x t ht)
+  differentiable_xx t ht := by
+    have h1 : Set.EqOn (fun y ↦ partialX (fun z s ↦ u₁ z s + u₂ z s) y t)
+        (fun y ↦ partialX u₁ y t + partialX u₂ y t) (Icc 0 1) := fun y hy ↦
+      partialX_add (hu₁.differentiable_x t ht) (hu₂.differentiable_x t ht) hy
+    exact ((hu₁.differentiable_xx t ht).add (hu₂.differentiable_xx t ht)).congr h1
+  differentiable_t x hx := (hu₁.differentiable_t x hx).add (hu₂.differentiable_t x hx)
+  continuousOn_partialX := (hu₁.continuousOn_partialX.add hu₂.continuousOn_partialX).congr
+    fun ⟨x, t⟩ ⟨hx, ht⟩ ↦
+      partialX_add (hu₁.differentiable_x t ht) (hu₂.differentiable_x t ht) hx
+  continuousOn_partialXX := (hu₁.continuousOn_partialXX.add hu₂.continuousOn_partialXX).congr
+    fun ⟨x, t⟩ ⟨hx, ht⟩ ↦ partialXX_add hu₁ hu₂ hx ht
+  continuousOn_partialT := (hu₁.continuousOn_partialT.add hu₂.continuousOn_partialT).congr
+    fun ⟨x, t⟩ ⟨hx, ht⟩ ↦ partialT_add hu₁ hu₂ hx ht
 
 theorem sub {u₁ u₂ : ℝ → ℝ → ℝ}
     (hu₁ : IsClassicalParabolicField u₁) (hu₂ : IsClassicalParabolicField u₂) :
     IsClassicalParabolicField (fun x t ↦ u₁ x t - u₂ x t) where
   continuousOn := hu₁.continuousOn.sub hu₂.continuousOn
-  differentiable_x t := (hu₁.differentiable_x t).sub (hu₂.differentiable_x t)
-  differentiable_xx t := by
-    have h1 : deriv (fun y ↦ u₁ y t - u₂ y t) =
-        fun y ↦ deriv (fun z ↦ u₁ z t) y - deriv (fun z ↦ u₂ z t) y :=
-      funext fun y ↦ deriv_sub (hu₁.differentiable_x t y) (hu₂.differentiable_x t y)
-    rw [h1]; exact (hu₁.differentiable_xx t).sub (hu₂.differentiable_xx t)
-  differentiable_t x := (hu₁.differentiable_t x).sub (hu₂.differentiable_t x)
-  continuousOn_partialX := by
-    have h : Function.uncurry (partialX (fun x t ↦ u₁ x t - u₂ x t)) =
-        fun p ↦ Function.uncurry (partialX u₁) p - Function.uncurry (partialX u₂) p :=
-      funext fun ⟨x, t⟩ ↦ partialX_sub hu₁.differentiable_x hu₂.differentiable_x x t
-    rw [h]; exact hu₁.continuousOn_partialX.sub hu₂.continuousOn_partialX
-  continuousOn_partialXX := by
-    have h : Function.uncurry (partialXX (fun x t ↦ u₁ x t - u₂ x t)) =
-        fun p ↦ Function.uncurry (partialXX u₁) p - Function.uncurry (partialXX u₂) p :=
-      funext fun ⟨x, t⟩ ↦ partialXX_sub hu₁ hu₂ x t
-    rw [h]; exact hu₁.continuousOn_partialXX.sub hu₂.continuousOn_partialXX
-  continuousOn_partialT := by
-    have h : Function.uncurry (partialT (fun x t ↦ u₁ x t - u₂ x t)) =
-        fun p ↦ Function.uncurry (partialT u₁) p - Function.uncurry (partialT u₂) p :=
-      funext fun ⟨x, t⟩ ↦ partialT_sub hu₁ hu₂ x t
-    rw [h]; exact hu₁.continuousOn_partialT.sub hu₂.continuousOn_partialT
+  differentiable_x t ht := (hu₁.differentiable_x t ht).sub (hu₂.differentiable_x t ht)
+  differentiable_xx t ht := by
+    have h1 : Set.EqOn (fun y ↦ partialX (fun z s ↦ u₁ z s - u₂ z s) y t)
+        (fun y ↦ partialX u₁ y t - partialX u₂ y t) (Icc 0 1) := fun y hy ↦
+      partialX_sub (hu₁.differentiable_x t ht) (hu₂.differentiable_x t ht) hy
+    exact ((hu₁.differentiable_xx t ht).sub (hu₂.differentiable_xx t ht)).congr h1
+  differentiable_t x hx := (hu₁.differentiable_t x hx).sub (hu₂.differentiable_t x hx)
+  continuousOn_partialX := (hu₁.continuousOn_partialX.sub hu₂.continuousOn_partialX).congr
+    fun ⟨x, t⟩ ⟨hx, ht⟩ ↦
+      partialX_sub (hu₁.differentiable_x t ht) (hu₂.differentiable_x t ht) hx
+  continuousOn_partialXX := (hu₁.continuousOn_partialXX.sub hu₂.continuousOn_partialXX).congr
+    fun ⟨x, t⟩ ⟨hx, ht⟩ ↦ partialXX_sub hu₁ hu₂ hx ht
+  continuousOn_partialT := (hu₁.continuousOn_partialT.sub hu₂.continuousOn_partialT).congr
+    fun ⟨x, t⟩ ⟨hx, ht⟩ ↦ partialT_sub hu₁ hu₂ hx ht
 
 end IsClassicalParabolicField
 
@@ -498,21 +539,28 @@ def controlU1 {N : ℕ} [NeZero N] (P : MASParams N)
     (i : Fin N) (t : ℝ) : ℝ :=
   P.k i * (u (prevAgent i) 1 t - uRef 1 t) + d₁ i t
 
-theorem agentOutputY_def (u : ℝ → ℝ → ℝ) (t : ℝ) : agentOutputY u t = partialX u 0 t := rfl
-theorem agentOutputZ_def (u : ℝ → ℝ → ℝ) (t : ℝ) : agentOutputZ u t = u 1 t := rfl
-theorem refOutputZ_def (uRef : ℝ → ℝ → ℝ) (t : ℝ) : refOutputZ uRef t = uRef 1 t := rfl
-theorem auxVOutputY_def (v : ℝ → ℝ → ℝ) (t : ℝ) : auxVOutputY v t = partialX v 0 t := rfl
+theorem agentOutputY_def (u : ℝ → ℝ → ℝ) (t : ℝ) : agentOutputY u t = partialX u 0 t := by
+  unfold agentOutputY; rfl
+theorem agentOutputZ_def (u : ℝ → ℝ → ℝ) (t : ℝ) : agentOutputZ u t = u 1 t := by
+  unfold agentOutputZ; rfl
+theorem refOutputZ_def (uRef : ℝ → ℝ → ℝ) (t : ℝ) : refOutputZ uRef t = uRef 1 t := by
+  unfold refOutputZ; rfl
+theorem auxVOutputY_def (v : ℝ → ℝ → ℝ) (t : ℝ) : auxVOutputY v t = partialX v 0 t := by
+  unfold auxVOutputY; rfl
 theorem idealControlU0_def {N : ℕ} (r : ℝ → ℝ) (qHat : Fin N → ℝ → ℝ → ℝ) (i : Fin N) (t : ℝ) :
-    idealControlU0 r qHat i t = r t - qHat i 0 t := rfl
+    idealControlU0 r qHat i t = r t - qHat i 0 t := by unfold idealControlU0; rfl
 theorem idealControlU1_def {N : ℕ} [NeZero N] (P : MASParams N)
     (u : Fin N → ℝ → ℝ → ℝ) (uRef : ℝ → ℝ → ℝ) (i : Fin N) (t : ℝ) :
-    idealControlU1 P u uRef i t = P.k i * (u (prevAgent i) 1 t - uRef 1 t) := rfl
+    idealControlU1 P u uRef i t = P.k i * (u (prevAgent i) 1 t - uRef 1 t) := by
+  unfold idealControlU1; rfl
 theorem controlU0_def {N : ℕ} (r : ℝ → ℝ) (qHat : Fin N → ℝ → ℝ → ℝ) (d₀ : Fin N → ℝ → ℝ)
-    (i : Fin N) (t : ℝ) : controlU0 r qHat d₀ i t = r t - qHat i 0 t + d₀ i t := rfl
+    (i : Fin N) (t : ℝ) : controlU0 r qHat d₀ i t = r t - qHat i 0 t + d₀ i t := by
+  unfold controlU0; rfl
 theorem controlU1_def {N : ℕ} [NeZero N] (P : MASParams N)
     (u : Fin N → ℝ → ℝ → ℝ) (uRef : ℝ → ℝ → ℝ) (d₁ : Fin N → ℝ → ℝ)
     (i : Fin N) (t : ℝ) :
-    controlU1 P u uRef d₁ i t = P.k i * (u (prevAgent i) 1 t - uRef 1 t) + d₁ i t := rfl
+    controlU1 P u uRef d₁ i t = P.k i * (u (prevAgent i) 1 t - uRef 1 t) + d₁ i t := by
+  unfold controlU1; rfl
 
 /-- Tracking error $\widetilde{u}^{(i)}(x, t) := u^{(i)}(x, t) - u^{\mathrm{ref}}(x, t)$
 (Equation (7)). -/
@@ -531,15 +579,15 @@ def syncError {N : ℕ} (u : Fin N → ℝ → ℝ → ℝ) (i j : Fin N) (x t :
 /-- Initial synchronization error $\widetilde{u}_0^{(i,j)}(x) := u_0^{(i)}(x) - u_0^{(j)}(x)$. -/
 def syncErrorInit {N : ℕ} (u₀ : Fin N → ℝ → ℝ) (i j : Fin N) (x : ℝ) : ℝ := u₀ i x - u₀ j x
 
-/-- Decoupled state $w^{(i)}(x, t) := u^{(i)}(x, t) - v^{(i)}(x, t)$ (Equation (17)). -/
+/-- Decoupled state $w^{(i)}(x, t) := u^{(i)}(x, t) - v^{(i)}(x, t)$ (Equation (30)). -/
 def decoupledW {N : ℕ} (u v : Fin N → ℝ → ℝ → ℝ) (i : Fin N) (x t : ℝ) : ℝ := u i x t - v i x t
 
-/-- Initial decoupled state $w_0^{(i)}(x) := u_0^{(i)}(x) - v_0^{(i)}(x)$ (Equation (18d)). -/
+/-- Initial decoupled state $w_0^{(i)}(x) := u_0^{(i)}(x) - v_0^{(i)}(x)$ (Equation (31d)). -/
 def decoupledWInit {N : ℕ} (u₀ v₀ : Fin N → ℝ → ℝ) (i : Fin N) (x : ℝ) : ℝ := u₀ i x - v₀ i x
 
 /-- Observer estimation error field
 $\widetilde{q}^{(i)}(x, t) := u^{(i)}(x, t) - v^{(i)}(x, t) - \hat{q}^{(i)}(x, t)$
-(Equation (20)). -/
+(Equation (33)). -/
 def observerErrorField {N : ℕ} (u v qHat : Fin N → ℝ → ℝ → ℝ)
     (i : Fin N) (x t : ℝ) : ℝ := u i x t - v i x t - qHat i x t
 
@@ -549,22 +597,25 @@ def observerErrorInit {N : ℕ} (u₀ v₀ qHat₀ : Fin N → ℝ → ℝ)
     (i : Fin N) (x : ℝ) : ℝ := u₀ i x - v₀ i x - qHat₀ i x
 
 theorem trackingError_def {N : ℕ} (u : Fin N → ℝ → ℝ → ℝ) (uRef : ℝ → ℝ → ℝ)
-    (i : Fin N) (x t : ℝ) : trackingError u uRef i x t = u i x t - uRef x t := rfl
+    (i : Fin N) (x t : ℝ) : trackingError u uRef i x t = u i x t - uRef x t := by
+  unfold trackingError; rfl
 theorem trackingErrorInit_def {N : ℕ} (u₀ : Fin N → ℝ → ℝ) (uRef₀ : ℝ → ℝ)
-    (i : Fin N) (x : ℝ) : trackingErrorInit u₀ uRef₀ i x = u₀ i x - uRef₀ x := rfl
+    (i : Fin N) (x : ℝ) : trackingErrorInit u₀ uRef₀ i x = u₀ i x - uRef₀ x := by
+  unfold trackingErrorInit; rfl
 theorem syncError_def {N : ℕ} (u : Fin N → ℝ → ℝ → ℝ) (i j : Fin N) (x t : ℝ) :
-    syncError u i j x t = u i x t - u j x t := rfl
+    syncError u i j x t = u i x t - u j x t := by unfold syncError; rfl
 theorem syncErrorInit_def {N : ℕ} (u₀ : Fin N → ℝ → ℝ) (i j : Fin N) (x : ℝ) :
-    syncErrorInit u₀ i j x = u₀ i x - u₀ j x := rfl
+    syncErrorInit u₀ i j x = u₀ i x - u₀ j x := by unfold syncErrorInit; rfl
 theorem decoupledW_def {N : ℕ} (u v : Fin N → ℝ → ℝ → ℝ) (i : Fin N) (x t : ℝ) :
-    decoupledW u v i x t = u i x t - v i x t := rfl
+    decoupledW u v i x t = u i x t - v i x t := by unfold decoupledW; rfl
 theorem decoupledWInit_def {N : ℕ} (u₀ v₀ : Fin N → ℝ → ℝ) (i : Fin N) (x : ℝ) :
-    decoupledWInit u₀ v₀ i x = u₀ i x - v₀ i x := rfl
+    decoupledWInit u₀ v₀ i x = u₀ i x - v₀ i x := by unfold decoupledWInit; rfl
 theorem observerErrorField_def {N : ℕ} (u v qHat : Fin N → ℝ → ℝ → ℝ)
-    (i : Fin N) (x t : ℝ) : observerErrorField u v qHat i x t = u i x t - v i x t - qHat i x t :=
-  rfl
+    (i : Fin N) (x t : ℝ) : observerErrorField u v qHat i x t = u i x t - v i x t - qHat i x t := by
+  unfold observerErrorField; rfl
 theorem observerErrorInit_def {N : ℕ} (u₀ v₀ qHat₀ : Fin N → ℝ → ℝ)
-    (i : Fin N) (x : ℝ) : observerErrorInit u₀ v₀ qHat₀ i x = u₀ i x - v₀ i x - qHat₀ i x := rfl
+    (i : Fin N) (x : ℝ) : observerErrorInit u₀ v₀ qHat₀ i x = u₀ i x - v₀ i x - qHat₀ i x := by
+  unfold observerErrorInit; rfl
 
 theorem syncError_eq_trackingError_sub {N : ℕ} (u : Fin N → ℝ → ℝ → ℝ) (uRef : ℝ → ℝ → ℝ)
     (i j : Fin N) (x t : ℝ) :
@@ -610,6 +661,14 @@ structure SatisfiesCompatibilityConditions {N : ℕ} [NeZero N] (P : MASParams N
   cc_aux_right : ∀ i : Fin N,
     deriv (v₀ i) 1 =
       -P.l * v₀ i 1 + P.k i * (u₀ (prevAgent i) 1 - uRef₀ 1) + d₁ i 0
+
+attribute [nolint defsWithUnderscore]
+  calD calE signalDiff fieldDiff tildeCalD tildeCalE
+  partialX partialXX partialT
+  agentOutputY agentOutputZ refOutputZ auxVOutputY
+  idealControlU0 idealControlU1 controlU0 controlU1
+  trackingError trackingErrorInit syncError syncErrorInit
+  decoupledW decoupledWInit observerErrorField observerErrorInit
 
 end Papers.arxiv_2605_19992
 

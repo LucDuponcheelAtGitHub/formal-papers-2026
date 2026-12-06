@@ -56,6 +56,7 @@ variable {V : Type*} {G : SimpleGraph V}
 /-- An induced subgraph $G_A$ is **convex** in $G$ if for every pair of distinct non-adjacent
 vertices $u, v \in A$, there is no simple path $p$ connecting $u$ and $v$ whose internal vertices
 $V^o(p)$ lie entirely in $V \setminus A$. -/
+@[nolint defsWithUnderscore]
 def IsConvexSubgraph (G : SimpleGraph V) (A : Set V) : Prop :=
   ∀ ⦃u v : V⦄, u ∈ A → v ∈ A → u ≠ v → ¬ G.Adj u v →
     ∀ p : G.Walk u v, p.IsPath → ¬ (walkInternalVerts p ⊆ Aᶜ)

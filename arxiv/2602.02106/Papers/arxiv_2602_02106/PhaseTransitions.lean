@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeff Murugan, Hendrik J. R. van Zyl, "A
-   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v1),
+   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v2),
    https://arxiv.org/abs/2602.02106. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,17 +34,17 @@ import Mathlib.Topology.Order.Compact
 /-!
 # Krylov Trajectories, Operator-Growth Crossovers, and Compact Generating Functionals
 
-Formalization of Section 6 (lines 1026--1090) and Appendix A (lines 1127--1157) of Murugan and
-van Zyl (`arXiv:2602.02106v1`), proved under standard Lean axioms:
-- Section 6 (`main.tex` lines 1029--1086): `HasDynamicalFreeEnergy`, `HasRealSCGF`,
+Formalization of Section 7 (lines 1032--1100) and Appendix A (lines 1139--1170) of Murugan and
+van Zyl (`arXiv:2602.02106v2`), proved under standard Lean axioms:
+- Section 7 (`main.tex` lines 1032--1094): `HasDynamicalFreeEnergy`, `HasRealSCGF`,
   `countingCumulant`, `countingCumulant_eq_cumulant`, `HasKrylovSusceptibility`,
   `krylovRateFunction` (real tilt `θ = i χ ∈ ℝ` per Footnote 4), `crossoverLanczos`,
   `rationalCrossoverLanczos`, `crossover_growingManifold_log_growth`,
   `rationalCrossover_trajectory_log_growth`, `crossoverEscapeTime`, and
   `rationalCrossover_transitIntegral`.
-- Appendix A (`main.tex` lines 1131--1155): `lanczosProd`, `lanczosRaise`, `lanczosDiag`,
+- Appendix A (`main.tex` lines 1139--1168): `lanczosProd`, `lanczosRaise`, `lanczosDiag`,
   `lanczosLower`, `lanczosHamiltonianAction`, `lanczosZState`, `lanczosZOverlap` (sharp
-  `Finset.range n` product `∏_{m=0}^{n-1} b_m^2` in `\label{zOverlap}`), `eulerDeriv`,
+  `Finset.range n` product `∏_{m=0}^{n-1} b_m^2` vs `main.tex:1159`), `eulerDeriv`,
   `eulerDeriv_lanczosZOverlap`, and `lanczosZState_factored_quotient`. -/
 
 public section
@@ -58,6 +58,7 @@ open scoped ComplexConjugate ENNReal InnerProductSpace Topology
 /-! ## 1. Dynamical Free Energy, Counting Cumulants, and Susceptibility -/
 
 /-- Long-time dynamical free energy limit `Ψ(χ) = lim_{t → ∞} t⁻¹ logZ(χ, t)`. -/
+@[nolint defsWithUnderscore]
 def HasDynamicalFreeEnergy (logZ : ℝ → ℝ → ℂ) (Ψ : ℝ → ℂ) : Prop :=
   ∀ χ : ℝ, Tendsto (fun t : ℝ ↦ (t : ℂ)⁻¹ * logZ χ t) atTop (𝓝 (Ψ χ))
 theorem hasDynamicalFreeEnergy_def : HasDynamicalFreeEnergy = fun logZ Ψ ↦
@@ -66,6 +67,7 @@ theorem hasDynamicalFreeEnergy_def : HasDynamicalFreeEnergy = fun logZ Ψ ↦
     HasDynamicalFreeEnergy logZ Ψ ↔
       ∀ χ : ℝ, Tendsto (fun t : ℝ ↦ (t : ℂ)⁻¹ * logZ χ t) atTop (𝓝 (Ψ χ)) := by rfl
 /-- Long-time real-tilted scaled CGF `ψ(θ) = lim_{t → ∞} t⁻¹ cgf_t(θ, t)`. -/
+@[nolint defsWithUnderscore]
 def HasRealSCGF (cgf_t : ℝ → ℝ → ℝ) (ψ : ℝ → ℝ) : Prop :=
   ∀ θ : ℝ, Tendsto (fun t : ℝ ↦ t⁻¹ * cgf_t θ t) atTop (𝓝 (ψ θ))
 theorem hasRealSCGF_def : HasRealSCGF = fun cgf_t ψ ↦
@@ -73,6 +75,7 @@ theorem hasRealSCGF_def : HasRealSCGF = fun cgf_t ψ ↦
 @[simp] theorem hasRealSCGF_iff (cgf_t : ℝ → ℝ → ℝ) (ψ : ℝ → ℝ) :
     HasRealSCGF cgf_t ψ ↔ ∀ θ : ℝ, Tendsto (fun t : ℝ ↦ t⁻¹ * cgf_t θ t) atTop (𝓝 (ψ θ)) := by rfl
 /-- Counting-field cumulant `κ_m = (-i)^m (d^m / dχ^m) logZ(χ)|_{χ = 0}`. -/
+@[nolint defsWithUnderscore]
 def countingCumulant (logZ : ℝ → ℂ) (m : ℕ) : ℂ := (-Complex.I) ^ m * iteratedDeriv m logZ 0
 theorem countingCumulant_def :
     countingCumulant = fun logZ m ↦ (-Complex.I) ^ m * iteratedDeriv m logZ 0 := by rfl
@@ -156,6 +159,7 @@ theorem countingCumulant_two_eq_variance {Ω : Type*} {mΩ : MeasurableSpace Ω}
     countingCumulant logZ 2 = (variance X μ : ℂ) := by
   rw [countingCumulant_eq_cumulant hr hG hreal hlogZ, cumulant_two_eq_variance hX]
 /-- Long-time Krylov susceptibility `χ_K = lim_{t → ∞} t⁻¹ var_n(t)`. -/
+@[nolint defsWithUnderscore]
 def HasKrylovSusceptibility (var_n : ℝ → ℝ) (χ_K : ℝ) : Prop :=
   Tendsto (fun t : ℝ ↦ t⁻¹ * var_n t) atTop (𝓝 χ_K)
 theorem hasKrylovSusceptibility_def : HasKrylovSusceptibility = fun var_n χ_K ↦
@@ -182,6 +186,7 @@ theorem hasKrylovSusceptibility_variance_of_linear_cgf {Ω : Type*} {mΩ : Measu
 /-! ## 2. Large-Deviation Rate Function via Legendre--Fenchel Conjugacy -/
 
 /-- Large-deviation rate function `Φ(v) = sup_{θ ∈ ℝ} (θ v - ψ(θ))` via `fenchelConjugate`. -/
+@[nolint defsWithUnderscore]
 def krylovRateFunction (ψ : ℝ → EReal) (v : ℝ) : EReal :=
   TauCeti.fenchelConjugate (LinearMap.mul ℝ ℝ) ψ v
 theorem krylovRateFunction_def :
@@ -246,12 +251,14 @@ theorem krylovRateFunction_quadratic {v₀ χ_K : ℝ} (hχ : 0 < χ_K) (v : ℝ
 /-! ## 3. Integrability--Chaos Crossover Profile and Escape Time -/
 
 /-- Coarse-grained crossover Lanczos profile `b(n) = α * n * f(n / nStar) + γ`. -/
+@[nolint defsWithUnderscore]
 def crossoverLanczos (α γ nStar : ℝ) (f : ℝ → ℝ) (n : ℝ) : ℝ := α * n * f (n / nStar) + γ
 theorem crossoverLanczos_def :
     crossoverLanczos = fun α γ nStar f n ↦ α * n * f (n / nStar) + γ := by rfl
 @[simp] theorem crossoverLanczos_apply (α γ nStar : ℝ) (f : ℝ → ℝ) (n : ℝ) :
     crossoverLanczos α γ nStar f n = α * n * f (n / nStar) + γ := by rfl
 /-- Rational interpolation crossover Lanczos profile with `f(x) = x / (1 + x)`. -/
+@[nolint defsWithUnderscore]
 def rationalCrossoverLanczos (α γ nStar n : ℝ) : ℝ :=
   crossoverLanczos α γ nStar (fun x ↦ x / (1 + x)) n
 theorem rationalCrossoverLanczos_def : rationalCrossoverLanczos = fun α γ nStar n ↦
@@ -462,6 +469,7 @@ theorem rationalCrossover_trajectory_log_growth {α γ nStar : ℝ} {b' n : ℝ 
   rationalCrossover_growingManifold_log_growth hα hγ hstar hn0 fun t ht ↦
     (htraj t ht).1.congr_deriv (by rw [neg_div, Real.sin_neg, Real.sin_pi_div_two]; ring)
 /-- Parametric crossover escape-time scale `t_*(α, nStar) = log(nStar) / (2 * α)`. -/
+@[nolint defsWithUnderscore]
 def crossoverEscapeTime (α nStar : ℝ) : ℝ := Real.log nStar / (2 * α)
 theorem crossoverEscapeTime_def :
     crossoverEscapeTime = fun α nStar ↦ Real.log nStar / (2 * α) := by rfl
@@ -504,6 +512,7 @@ theorem rationalCrossover_transitIntegral {α n₀ nStar : ℝ}
 /-! ## 4. Appendix A: Generalized Coherent States and Moment Generating Overlaps -/
 
 /-- Cumulative Lanczos product `∏_{m = 0}^{n - 1} b_m`. -/
+@[nolint defsWithUnderscore]
 def lanczosProd (b : ℕ → ℝ) (n : ℕ) : ℝ := ∏ m ∈ Finset.range n, b m
 theorem lanczosProd_def (b : ℕ → ℝ) (n : ℕ) : lanczosProd b n = ∏ m ∈ Finset.range n, b m := by rfl
 @[simp] theorem lanczosProd_zero (b : ℕ → ℝ) : lanczosProd b 0 = 1 := by
@@ -516,6 +525,7 @@ theorem lanczosProd_sq (b : ℕ → ℝ) (n : ℕ) :
     (lanczosProd b n) ^ 2 = ∏ m ∈ Finset.range n, (b m) ^ 2 := by
   rw [lanczosProd_def, Finset.prod_pow]
 /-- Lanczos raising operator `L_+` acting on `ℕ → ℂ`. -/
+@[nolint defsWithUnderscore]
 def lanczosRaise (b : ℕ → ℝ) (φ : ℕ → ℂ) (k : ℕ) : ℂ :=
   if k = 0 then 0 else (b (k - 1) : ℂ) * φ (k - 1)
 theorem lanczosRaise_def :
@@ -524,16 +534,19 @@ theorem lanczosRaise_def :
 @[simp] theorem lanczosRaise_succ (b : ℕ → ℝ) (φ : ℕ → ℂ) (k : ℕ) :
     lanczosRaise b φ (k + 1) = (b k : ℂ) * φ k := by rfl
 /-- Lanczos diagonal operator `L_0` acting on `ℕ → ℂ`. -/
+@[nolint defsWithUnderscore]
 def lanczosDiag (a : ℕ → ℝ) (φ : ℕ → ℂ) (k : ℕ) : ℂ := (a k : ℂ) * φ k
 theorem lanczosDiag_def : lanczosDiag = fun a φ k ↦ (a k : ℂ) * φ k := by rfl
 @[simp] theorem lanczosDiag_apply (a : ℕ → ℝ) (φ : ℕ → ℂ) (k : ℕ) :
     lanczosDiag a φ k = (a k : ℂ) * φ k := by rfl
 /-- Lanczos lowering operator `L_-` acting on `ℕ → ℂ`. -/
+@[nolint defsWithUnderscore]
 def lanczosLower (b : ℕ → ℝ) (φ : ℕ → ℂ) (k : ℕ) : ℂ := (b k : ℂ) * φ (k + 1)
 theorem lanczosLower_def : lanczosLower = fun b φ k ↦ (b k : ℂ) * φ (k + 1) := by rfl
 @[simp] theorem lanczosLower_apply (b : ℕ → ℝ) (φ : ℕ → ℂ) (k : ℕ) :
     lanczosLower b φ k = (b k : ℂ) * φ (k + 1) := by rfl
 /-- Full tridiagonal Lanczos decomposition `H = L_+ + L_0 + L_-` on `ℕ → ℂ`. -/
+@[nolint defsWithUnderscore]
 def lanczosHamiltonianAction (a b : ℕ → ℝ) (φ : ℕ → ℂ) (k : ℕ) : ℂ :=
   lanczosRaise b φ k + lanczosDiag a φ k + lanczosLower b φ k
 theorem lanczosHamiltonianAction_def : lanczosHamiltonianAction = fun a b φ k ↦
@@ -589,6 +602,7 @@ theorem inner_iterate_lanczosRaise_self (b : ℕ → ℝ) (n : ℕ) :
   rw [inner_smul_left, inner_smul_right, inner_krylovState_self, mul_one, Complex.conj_ofReal,
     ← Complex.ofReal_mul, ← sq, lanczosProd_sq]
 /-- Coordinate sequence `z^n / n! * ∏_{m < n} b_m` of `|z) = e^{z L_+} |K_0⟩`. -/
+@[nolint defsWithUnderscore]
 def lanczosZCoord (b : ℕ → ℝ) (z : ℂ) (n : ℕ) : ℂ :=
   z ^ n / (n.factorial : ℂ) * (lanczosProd b n : ℂ)
 theorem lanczosZCoord_def :
@@ -605,6 +619,7 @@ private lemma memℓp_lanczosZCoord {b : ℕ → ℝ} {z : ℂ} (hsum : Summable
   (memℓp_gen_iff (by norm_num : 0 < (2 : ℝ≥0∞).toReal)).mpr <|
     hsum.congr fun n ↦ by rw [ENNReal.toReal_ofNat, Real.rpow_ofNat, norm_sq_lanczosZCoord]
 /-- Unnormalized generalized Krylov coherent state `|z) = e^{z L_+} |K_0⟩` in `KrylovChain`. -/
+@[nolint defsWithUnderscore]
 def lanczosZState (b : ℕ → ℝ) (z : ℂ) : KrylovChain := by
   classical exact if h : Memℓp (lanczosZCoord b z) 2 then ⟨lanczosZCoord b z, h⟩ else 0
 /-- Coordinate evaluation of `lanczosZState b z` under square-summability. -/
@@ -618,6 +633,7 @@ theorem inner_krylovState_lanczosZState {b : ℕ → ℝ} {z : ℂ} (hsum : Summ
     ⟪krylovState n, lanczosZState b z⟫_ℂ = z ^ n / (n.factorial : ℂ) * (lanczosProd b n : ℂ) := by
   rw [inner_krylovState_left, lanczosZState_apply hsum]
 /-- Bilinear analytic overlap series `lanczosZOverlap b w z` representing `(w̄ | z)`. -/
+@[nolint defsWithUnderscore]
 def lanczosZOverlap (b : ℕ → ℝ) (w z : ℂ) : ℂ :=
   ∑' n : ℕ, (w * z) ^ n / ((n.factorial : ℂ) ^ 2) * ((∏ m ∈ Finset.range n, (b m) ^ 2 : ℝ) : ℂ)
 theorem lanczosZOverlap_def : lanczosZOverlap = fun b w z ↦ ∑' n : ℕ,
@@ -639,6 +655,7 @@ theorem inner_lanczosZState_eq_lanczosZOverlap {b : ℕ → ℝ} {z : ℂ} (hsum
   rw [inner_lanczosZState_self hsum, lanczosZOverlap_apply]; refine tsum_congr fun n ↦ ?_
   rw [Complex.conj_mul', pow_mul]; push_cast; rfl
 /-- Iterated Euler differential operator `(z ∂_z)^m` on `ℂ → ℂ`. -/
+@[nolint defsWithUnderscore]
 def eulerDeriv : ℕ → (ℂ → ℂ) → (ℂ → ℂ)
   | 0, f => f
   | m + 1, f => fun z ↦ z * deriv (eulerDeriv m f) z

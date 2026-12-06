@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeff Murugan, Hendrik J. R. van Zyl, "A
-   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v1),
+   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v2),
    https://arxiv.org/abs/2602.02106. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,8 +33,8 @@ import Papers.arxiv_2602_02106.SemiclassicalFlow
 /-!
 # Lanczos Deformations: Marginal and Relevant Regimes
 
-Formalization of Section 5.2, Classes 3 and 4 (marginal `1 / log n` slope deformation and relevant
-sublinear `n ^ γ` deformation, lines 947--1022) of Murugan and van Zyl (`arXiv:2602.02106v1`),
+Formalization of Section 6.2, Classes 3 and 4 (marginal `1 / log n` slope deformation and relevant
+sublinear `n ^ γ` deformation, lines 953--1028) of Murugan and van Zyl (`arXiv:2602.02106v2`),
 *A Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics*, under standard Lean axioms.
 
 ## Main Results
@@ -103,6 +103,7 @@ private theorem const_on_Ici_of_hasDerivWithinAt_zero {a : ℝ} {f : ℝ → ℝ
 
 /-- Effective instability exponent `λ_eff(x) = 2 * b'(x)` for
 `b(x) = α * x * (1 + ε / log x)`. -/
+@[nolint defsWithUnderscore]
 def marginalLambdaEff (α ε x : ℝ) : ℝ :=
   2 * (α * (1 + ε / Real.log x - ε / Real.log x ^ 2))
 
@@ -447,6 +448,7 @@ theorem relevant_angular_freeze {α γ : ℝ} (hγ : γ < 1) {n p : ℝ → ℝ}
 
 /-- Exact radial solution along `p = -π / 2` for `b(n) = α * n ^ γ`:
 `n(t) = (n₀ ^ (1 - γ) + 2 * α * (1 - γ) * t) ^ (1 / (1 - γ))`. -/
+@[nolint defsWithUnderscore]
 def relevantRadialSol (α γ n₀ t : ℝ) : ℝ :=
   (n₀ ^ (1 - γ) + 2 * α * (1 - γ) * t) ^ (1 / (1 - γ))
 

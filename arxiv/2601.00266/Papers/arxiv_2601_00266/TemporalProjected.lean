@@ -13,7 +13,6 @@ module
 
 public import Papers.arxiv_2601_00266.Defs
 public import Papers.arxiv_2601_00266.Errata
-public import Papers.arxiv_2601_00266.GlobalScrooge
 public import Papers.arxiv_2601_00266.ScroogeMomentProperties
 public import Papers.arxiv_2601_00266.UniformPhaseDesign
 
@@ -34,7 +33,7 @@ projected-ensemble bounds and Markov concentration, and exact `deltaBeta` fluctu
 
 ## Source correspondence
 `main_v8.tex` (`arXiv:2601.00266v3`): Sec. III.B.2
-(`\label{prop:scrooge_from_temporal}`, lines 519–521) and App. D.2 (lines 2045–2119).
+(Proposition 1, lines 519–521) and App. D.2 (lines 2045–2119).
 
 ## Formalization Notes
 Repairs App. D.2 (`main_v8.tex` l.2070–2085) by retaining the Hilbert–Schmidt proxy variance
@@ -428,19 +427,92 @@ theorem timeEvolved_coord_continuous {d : Type*} [Fintype d] [DecidableEq d]
     ((Complex.continuous_exp.comp ((continuous_const.mul Complex.continuous_ofReal).neg)).mul
       continuous_const)
 
+/-- Exact entrywise formula for the diagonal-ensemble reduced diagonal weight
+`((U * diagonalEnsemble ψ₀ * Uᴴ).partialTraceLeft z z).re`. -/
+theorem partialTraceLeft_re_unitary_diagonalEnsemble_eq {dA dB : Type*} [Fintype dA]
+    [DecidableEq dA] [Fintype dB] [DecidableEq dB] (U : Matrix (dA × dB) (dA × dB) ℂ)
+    (ψ₀ : dA × dB → ℂ) (z : dB) :
+    ((U * diagonalEnsemble ψ₀ * Uᴴ).partialTraceLeft z z).re =
+      ∑ iA : dA, ∑ j : dA × dB, ‖U (iA, z) j * ψ₀ j‖ ^ 2 := by
+  rw [Matrix.partialTraceLeft_apply, Complex.re_sum]
+  refine Finset.sum_congr rfl fun iA _ ↦ ?_
+  simp only [Matrix.mul_apply, diagonalEnsemble_def, Matrix.diagonal_apply,
+    Matrix.conjTranspose_apply, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
+    ↓reduceIte, Complex.re_sum]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  have hmul : U (iA, z) j * (‖ψ₀ j‖ ^ 2 : ℂ) * star (U (iA, z) j) =
+      (‖U (iA, z) j * ψ₀ j‖ ^ 2 : ℂ) := by
+    calc U (iA, z) j * (‖ψ₀ j‖ ^ 2 : ℂ) * star (U (iA, z) j)
+        = (‖ψ₀ j‖ ^ 2 : ℂ) * (U (iA, z) j * (starRingEnd ℂ) (U (iA, z) j)) := by
+            rw [Complex.star_def]; ring
+      _ = (‖ψ₀ j‖ ^ 2 : ℂ) * ((‖U (iA, z) j‖ : ℂ) ^ 2) := by rw [Complex.mul_conj']
+      _ = (‖U (iA, z) j * ψ₀ j‖ ^ 2 : ℂ) := by rw [norm_mul]; push_cast; ring
+  rw [hmul, ← Complex.ofReal_pow, Complex.ofReal_re]
+
+/-- If `Re⟨z | (U diag(|ψ₀|²) Uᴴ)_B | z⟩ = 0`, then `U (iA, z) j * ψ₀ j = 0` for all `iA, j`. -/
+theorem unitary_mul_eq_zero_of_partialTraceLeft_re_eq_zero {dA dB : Type*} [Fintype dA]
+    [DecidableEq dA] [Fintype dB] [DecidableEq dB] (U : Matrix (dA × dB) (dA × dB) ℂ)
+    {ψ₀ : dA × dB → ℂ} {z : dB}
+    (hz : ((U * diagonalEnsemble ψ₀ * Uᴴ).partialTraceLeft z z).re = 0)
+    (iA : dA) (j : dA × dB) : U (iA, z) j * ψ₀ j = 0 := by
+  rw [partialTraceLeft_re_unitary_diagonalEnsemble_eq] at hz
+  have hi : ∑ j : dA × dB, ‖U (iA, z) j * ψ₀ j‖ ^ 2 = 0 :=
+    (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
+      sq_nonneg _).mp hz iA (Finset.mem_univ iA)
+  have hj : ‖U (iA, z) j * ψ₀ j‖ ^ 2 = 0 :=
+    (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hi j (Finset.mem_univ j)
+  exact norm_eq_zero.mp (sq_eq_zero_iff.mp hj)
+
+/-- Zero reduced weight implies `projOutcomeProb (U *ᵥ randomPhaseVec ψ₀ θ) z = 0` everywhere. -/
+theorem projOutcomeProb_randomPhase_eq_zero_of_partialTraceLeft_re_eq_zero {dA dB : Type*}
+    [Fintype dA] [DecidableEq dA] [Fintype dB] [DecidableEq dB]
+    (U : Matrix (dA × dB) (dA × dB) ℂ) {ψ₀ : dA × dB → ℂ} {z : dB}
+    (hz : ((U * diagonalEnsemble ψ₀ * Uᴴ).partialTraceLeft z z).re = 0)
+    (θ : dA × dB → sphere (0 : ℂ) 1) :
+    projOutcomeProb (U.mulVec (randomPhaseVec ψ₀ θ)) z = 0 := by
+  rw [projOutcomeProb_def]
+  refine Finset.sum_eq_zero fun iA _ ↦ ?_
+  have hcoord : U.mulVec (randomPhaseVec ψ₀ θ) (iA, z) = 0 := by
+    simp only [Matrix.mulVec, dotProduct, randomPhaseVec_apply]
+    refine Finset.sum_eq_zero fun j _ ↦ ?_
+    have h0 := unitary_mul_eq_zero_of_partialTraceLeft_re_eq_zero U hz iA j
+    have hnorm0 : ‖U (iA, z) j‖ * ‖ψ₀ j‖ = 0 := by rw [← norm_mul, h0, norm_zero]
+    rcases mul_eq_zero.mp hnorm0 with hU | hψ
+    · rw [norm_eq_zero.mp hU, zero_mul]
+    · rw [hψ, Complex.ofReal_zero, zero_mul, mul_zero]
+  rw [hcoord, norm_zero, zero_pow (by norm_num)]
+
+/-- Zero reduced weight implies `projOutcomeProb (U *ᵥ timeEvolvedVec E ψ₀ t) z = 0` everywhere. -/
+theorem projOutcomeProb_timeEvolved_eq_zero_of_partialTraceLeft_re_eq_zero {dA dB : Type*}
+    [Fintype dA] [DecidableEq dA] [Fintype dB] [DecidableEq dB]
+    (U : Matrix (dA × dB) (dA × dB) ℂ) (E : dA × dB → ℝ) {ψ₀ : dA × dB → ℂ} {z : dB}
+    (hz : ((U * diagonalEnsemble ψ₀ * Uᴴ).partialTraceLeft z z).re = 0) (t : ℝ) :
+    projOutcomeProb (U.mulVec (timeEvolvedVec E ψ₀ t)) z = 0 := by
+  rw [projOutcomeProb_def]
+  refine Finset.sum_eq_zero fun iA _ ↦ ?_
+  have hcoord : U.mulVec (timeEvolvedVec E ψ₀ t) (iA, z) = 0 := by
+    simp only [Matrix.mulVec, dotProduct, timeEvolvedVec_apply]
+    refine Finset.sum_eq_zero fun j _ ↦ ?_
+    calc U (iA, z) j * (Complex.exp (-(Complex.I * (E j : ℂ) * (t : ℂ))) * ψ₀ j)
+        = (U (iA, z) j * ψ₀ j) * Complex.exp (-(Complex.I * (E j : ℂ) * (t : ℂ))) := by ring
+      _ = 0 := by rw [unitary_mul_eq_zero_of_partialTraceLeft_re_eq_zero U hz iA j, zero_mul]
+  rw [hcoord, norm_zero, zero_pow (by norm_num)]
+
 /-- General probability-measure projected-ensemble trace-norm bound around
 `generalizedScroogeMoment σDiag k` in terms of outcome-probability moments and proxy variance. -/
 theorem integral_traceNorm_sub_generalizedScrooge_le {Ω dA dB : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] [Fintype dA] [DecidableEq dA] [Fintype dB]
-    (σDiag : Matrix (dA × dB) (dA × dB) ℂ) {q : dB → ℝ} (hq : ∀ z, 0 < q z)
+    (σDiag : Matrix (dA × dB) (dA × dB) ℂ) {q : dB → ℝ} (hq : ∀ z, 0 ≤ q z)
     {Ψ : Ω → dA × dB → ℂ} {k : ℕ} (hk : 1 ≤ k)
+    (hzero : ∀ z, q z = 0 → ∀ᵐ ω ∂μ, projOutcomeProb (Ψ ω) z = 0)
     (hΨ_norm : ∀ ω, ∑ p : dA × dB, ‖Ψ ω p‖ ^ 2 = 1)
     (hΨ_meas : ∀ p : dA × dB, Measurable (fun ω ↦ Ψ ω p)) :
     let S := generalizedScroogeMoment σDiag k
     ∫ ω, traceNorm (projectedMoment (Ψ ω) k - S) ∂μ ≤
-      (∑ zB : dB, Real.sqrt (∫ ω, projOutcomeProb (Ψ ω) zB ^ 2 ∂μ) *
-        Real.sqrt (1 - 2 / q zB ^ (k - 1) * (∫ ω, projOutcomeProb (Ψ ω) zB ^ (k - 1) ∂μ) +
-          1 / q zB ^ (2 * k - 2) * (∫ ω, projOutcomeProb (Ψ ω) zB ^ (2 * k - 2) ∂μ))) +
+      (∑ zB ∈ Finset.univ.filter (fun z ↦ 0 < q z),
+        Real.sqrt (∫ ω, projOutcomeProb (Ψ ω) zB ^ 2 ∂μ) *
+          Real.sqrt (1 - 2 / q zB ^ (k - 1) * (∫ ω, projOutcomeProb (Ψ ω) zB ^ (k - 1) ∂μ) +
+            1 / q zB ^ (2 * k - 2) * (∫ ω, projOutcomeProb (Ψ ω) zB ^ (2 * k - 2) ∂μ))) +
       Real.sqrt ((Matrix.symSubspaceDim (Fintype.card dA) k : ℝ) *
         ∫ ω, hsNorm (unnormalizedProjectedMoment q (Ψ ω) k - S) ^ 2 ∂μ) := by
   set S := generalizedScroogeMoment σDiag k
@@ -476,9 +548,10 @@ theorem integral_traceNorm_sub_generalizedScrooge_le {Ω dA dB : Type*} [Measura
     rw [← integral_add hint_PY hint_YS]
     exact integral_mono hint_PS (hint_PY.add hint_YS) fun ω ↦
       traceNorm_sub_le (projectedMoment (Ψ ω) k) (unnormalizedProjectedMoment q (Ψ ω) k) S
-  have hnorm := integral_traceNorm_projectedMoment_sub_unnormalized_le hq hk hmeas_PY
-    (integrable_projOutcomeProb_pow_of_unit hΨ_norm hΨ_meas 2)
-    (integrable_projOutcomeProb_pow_of_unit hΨ_norm hΨ_meas (2 * k - 2))
+  have hnorm :=
+    integral_traceNorm_projectedMoment_sub_unnormalized_le_of_nonneg hq hk hzero hmeas_PY
+      (integrable_projOutcomeProb_pow_of_unit hΨ_norm hΨ_meas 2)
+      (integrable_projOutcomeProb_pow_of_unit hΨ_norm hΨ_meas (2 * k - 2))
   have hvar : ∫ ω, traceNorm (unnormalizedProjectedMoment q (Ψ ω) k - S) ∂μ ≤
       Real.sqrt ((Matrix.symSubspaceDim (Fintype.card dA) k : ℝ) *
         ∫ ω, hsNorm (unnormalizedProjectedMoment q (Ψ ω) k - S) ^ 2 ∂μ) := by
@@ -564,68 +637,82 @@ theorem integral_randomPhase_projOutcomeProb_one [DecidableEq dB]
   rwa [integral_complex_ofReal, Complex.ofReal_re] at hre
 
 private lemma proxy_norm_sub_unnorm_le_of_moments {σDiag : Matrix (dA × dB) (dA × dB) ℂ}
-    {q : dB → ℝ} (hq : ∀ z, 0 < q z) {k : ℕ} (hk : 1 ≤ k)
+    {q : dB → ℝ} (hq : ∀ z, 0 ≤ q z) {k : ℕ} (hk : 1 ≤ k)
     (hsmall : ∀ z, 4 * (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σDiag z) ≤ 1)
     {M2 Mk1 M2k2 : dB → ℝ}
-    (hM2 : ∀ z, M2 z ≤ q z ^ 2 * (1 + hsNorm (normalizedCondMixedBlock σDiag z) ^ 2 /
+    (hM2 : ∀ z, 0 < q z → M2 z ≤ q z ^ 2 * (1 + hsNorm (normalizedCondMixedBlock σDiag z) ^ 2 /
       (1 - hsNorm (normalizedCondMixedBlock σDiag z))))
-    (hMk1 : ∀ z, q z ^ (k - 1) ≤ Mk1 z)
-    (hM2k2 : ∀ z, M2k2 z ≤ q z ^ (2 * k - 2) *
+    (hMk1 : ∀ z, 0 < q z → q z ^ (k - 1) ≤ Mk1 z)
+    (hM2k2 : ∀ z, 0 < q z → M2k2 z ≤ q z ^ (2 * k - 2) *
       (1 + (Nat.choose (2 * k - 2) 2 : ℝ) * hsNorm (normalizedCondMixedBlock σDiag z) ^ 2 /
         (1 - (Nat.choose (2 * k - 2) 2 : ℝ) * hsNorm (normalizedCondMixedBlock σDiag z)))) :
-    ∑ z : dB, Real.sqrt (M2 z) *
+    ∑ z ∈ Finset.univ.filter (fun z ↦ 0 < q z), Real.sqrt (M2 z) *
         Real.sqrt (1 - 2 / q z ^ (k - 1) * Mk1 z + 1 / q z ^ (2 * k - 2) * M2k2 z) ≤
       2 * Real.sqrt 2 * (k : ℝ) * ∑ z : dB, q z * hsNorm (normalizedCondMixedBlock σDiag z) := by
-  rw [Finset.mul_sum]
-  refine Finset.sum_le_sum fun z _ ↦ ?_
-  set σhat := normalizedCondMixedBlock σDiag z
-  have hhs_nn : 0 ≤ hsNorm σhat := hsNorm_nonneg σhat
-  have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
-  have hhs_le4 : hsNorm σhat ≤ 1 / 4 := by
-    have := hsmall z; nlinarith [show (1 : ℝ) ≤ (k : ℝ) ^ 2 by nlinarith]
-  have hM2_le : M2 z ≤ 2 * q z ^ 2 := by
-    have hnum : hsNorm σhat ^ 2 / (1 - hsNorm σhat) ≤ 1 := by
-      rw [div_le_one (by linarith)]; nlinarith
-    have := hM2 z; nlinarith [sq_nonneg (q z)]
-  have hsqrt1 : Real.sqrt (M2 z) ≤ Real.sqrt 2 * q z := by
-    calc Real.sqrt (M2 z) ≤ Real.sqrt (2 * q z ^ 2) := Real.sqrt_le_sqrt hM2_le
-      _ = Real.sqrt 2 * q z := by rw [Real.sqrt_mul (by norm_num), Real.sqrt_sq (hq z).le]
-  have hch_le : (Nat.choose (2 * k - 2) 2 : ℝ) ≤ 2 * (k : ℝ) ^ 2 := by
-    have hnat : 2 * Nat.choose (2 * k - 2) 2 ≤ 4 * k ^ 2 := by
-      rw [Nat.choose_two_right]
-      have h1 := mul_comm 2 ((2 * k - 2) * (2 * k - 2 - 1) / 2) ▸
-        Nat.div_mul_le_self ((2 * k - 2) * (2 * k - 2 - 1)) 2
-      have h2 := Nat.mul_le_mul (by omega : 2 * k - 2 ≤ 2 * k) (by omega : 2 * k - 2 - 1 ≤ 2 * k)
-      linarith
-    exact_mod_cast (by omega : Nat.choose (2 * k - 2) 2 ≤ 2 * k ^ 2)
-  have hch_half : (Nat.choose (2 * k - 2) 2 : ℝ) * hsNorm σhat ≤ 1 / 2 := by
-    have := mul_le_mul_of_nonneg_right hch_le hhs_nn; linarith [hsmall z]
-  have hrad2 : 1 - 2 / q z ^ (k - 1) * Mk1 z + 1 / q z ^ (2 * k - 2) * M2k2 z ≤
-      (2 * (k : ℝ) * hsNorm σhat) ^ 2 := by
-    have hqpow1 : 0 < q z ^ (k - 1) := pow_pos (hq z) _
-    have hqpow2 : 0 < q z ^ (2 * k - 2) := pow_pos (hq z) _
-    have hmid : 2 ≤ 2 / q z ^ (k - 1) * Mk1 z := by
-      have := mul_le_mul_of_nonneg_left (hMk1 z) (by positivity : 0 ≤ 2 / q z ^ (k - 1))
-      rwa [div_mul_cancel₀ _ hqpow1.ne'] at this
-    have hhi : 1 / q z ^ (2 * k - 2) * M2k2 z ≤
-        1 + (Nat.choose (2 * k - 2) 2 : ℝ) * hsNorm σhat ^ 2 /
-          (1 - (Nat.choose (2 * k - 2) 2 : ℝ) * hsNorm σhat) := by
-      have := mul_le_mul_of_nonneg_left (hM2k2 z) (by positivity : 0 ≤ 1 / q z ^ (2 * k - 2))
-      rwa [← mul_assoc, one_div_mul_cancel hqpow2.ne', one_mul] at this
-    have hdiv : (Nat.choose (2 * k - 2) 2 : ℝ) * hsNorm σhat ^ 2 /
-        (1 - (Nat.choose (2 * k - 2) 2 : ℝ) * hsNorm σhat) ≤ 4 * (k : ℝ) ^ 2 * hsNorm σhat ^ 2 := by
-      rw [div_le_iff₀ (by linarith)]
-      have := mul_le_mul_of_nonneg_right hch_le (sq_nonneg (hsNorm σhat))
-      nlinarith [sq_nonneg ((k : ℝ) * hsNorm σhat)]
-    linarith [show (2 * (k : ℝ) * hsNorm σhat) ^ 2 = 4 * (k : ℝ) ^ 2 * hsNorm σhat ^ 2 by ring]
-  have hsqrt2 : Real.sqrt (1 - 2 / q z ^ (k - 1) * Mk1 z + 1 / q z ^ (2 * k - 2) * M2k2 z) ≤
-      2 * (k : ℝ) * hsNorm σhat :=
-    (Real.sqrt_le_sqrt hrad2).trans_eq (Real.sqrt_sq (by positivity))
-  calc Real.sqrt (M2 z) *
-        Real.sqrt (1 - 2 / q z ^ (k - 1) * Mk1 z + 1 / q z ^ (2 * k - 2) * M2k2 z)
-      ≤ (Real.sqrt 2 * q z) * (2 * (k : ℝ) * hsNorm σhat) :=
-        mul_le_mul hsqrt1 hsqrt2 (Real.sqrt_nonneg _) (mul_nonneg (Real.sqrt_nonneg _) (hq z).le)
-    _ = 2 * Real.sqrt 2 * (k : ℝ) * (q z * hsNorm σhat) := by ring
+  calc ∑ z ∈ Finset.univ.filter (fun z ↦ 0 < q z), Real.sqrt (M2 z) *
+          Real.sqrt (1 - 2 / q z ^ (k - 1) * Mk1 z + 1 / q z ^ (2 * k - 2) * M2k2 z)
+      ≤ ∑ z ∈ Finset.univ.filter (fun z ↦ 0 < q z),
+          2 * Real.sqrt 2 * (k : ℝ) * (q z * hsNorm (normalizedCondMixedBlock σDiag z)) := by
+        refine Finset.sum_le_sum fun z hz ↦ ?_
+        have hqz : 0 < q z := (Finset.mem_filter.mp hz).2
+        set σhat := normalizedCondMixedBlock σDiag z
+        have hhs_nn : 0 ≤ hsNorm σhat := hsNorm_nonneg σhat
+        have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+        have hhs_le4 : hsNorm σhat ≤ 1 / 4 := by
+          have := hsmall z; nlinarith [show (1 : ℝ) ≤ (k : ℝ) ^ 2 by nlinarith]
+        have hM2_le : M2 z ≤ 2 * q z ^ 2 := by
+          have hnum : hsNorm σhat ^ 2 / (1 - hsNorm σhat) ≤ 1 := by
+            rw [div_le_one (by linarith)]; nlinarith
+          have := hM2 z hqz; nlinarith [sq_nonneg (q z)]
+        have hsqrt1 : Real.sqrt (M2 z) ≤ Real.sqrt 2 * q z := by
+          calc Real.sqrt (M2 z) ≤ Real.sqrt (2 * q z ^ 2) := Real.sqrt_le_sqrt hM2_le
+            _ = Real.sqrt 2 * q z := by rw [Real.sqrt_mul (by norm_num), Real.sqrt_sq hqz.le]
+        have hch_le : (Nat.choose (2 * k - 2) 2 : ℝ) ≤ 2 * (k : ℝ) ^ 2 := by
+          have hnat : 2 * Nat.choose (2 * k - 2) 2 ≤ 4 * k ^ 2 := by
+            rw [Nat.choose_two_right]
+            have h1 := mul_comm 2 ((2 * k - 2) * (2 * k - 2 - 1) / 2) ▸
+              Nat.div_mul_le_self ((2 * k - 2) * (2 * k - 2 - 1)) 2
+            have h2 :=
+              Nat.mul_le_mul (by omega : 2 * k - 2 ≤ 2 * k) (by omega : 2 * k - 2 - 1 ≤ 2 * k)
+            linarith
+          exact_mod_cast (by omega : Nat.choose (2 * k - 2) 2 ≤ 2 * k ^ 2)
+        have hch_half : (Nat.choose (2 * k - 2) 2 : ℝ) * hsNorm σhat ≤ 1 / 2 := by
+          have := mul_le_mul_of_nonneg_right hch_le hhs_nn; linarith [hsmall z]
+        have hrad2 : 1 - 2 / q z ^ (k - 1) * Mk1 z + 1 / q z ^ (2 * k - 2) * M2k2 z ≤
+            (2 * (k : ℝ) * hsNorm σhat) ^ 2 := by
+          have hqpow1 : 0 < q z ^ (k - 1) := pow_pos hqz _
+          have hqpow2 : 0 < q z ^ (2 * k - 2) := pow_pos hqz _
+          have hmid : 2 ≤ 2 / q z ^ (k - 1) * Mk1 z := by
+            have := mul_le_mul_of_nonneg_left (hMk1 z hqz) (by positivity : 0 ≤ 2 / q z ^ (k - 1))
+            rwa [div_mul_cancel₀ _ hqpow1.ne'] at this
+          have hhi : 1 / q z ^ (2 * k - 2) * M2k2 z ≤
+              1 + (Nat.choose (2 * k - 2) 2 : ℝ) * hsNorm σhat ^ 2 /
+                (1 - (Nat.choose (2 * k - 2) 2 : ℝ) * hsNorm σhat) := by
+            have := mul_le_mul_of_nonneg_left (hM2k2 z hqz)
+              (by positivity : 0 ≤ 1 / q z ^ (2 * k - 2))
+            rwa [← mul_assoc, one_div_mul_cancel hqpow2.ne', one_mul] at this
+          have hdiv : (Nat.choose (2 * k - 2) 2 : ℝ) * hsNorm σhat ^ 2 /
+              (1 - (Nat.choose (2 * k - 2) 2 : ℝ) * hsNorm σhat) ≤
+              4 * (k : ℝ) ^ 2 * hsNorm σhat ^ 2 := by
+            rw [div_le_iff₀ (by linarith)]
+            have := mul_le_mul_of_nonneg_right hch_le (sq_nonneg (hsNorm σhat))
+            nlinarith [sq_nonneg ((k : ℝ) * hsNorm σhat)]
+          linarith [show (2 * (k : ℝ) * hsNorm σhat) ^ 2 = 4 * (k : ℝ) ^ 2 * hsNorm σhat ^ 2 by
+            ring]
+        have hsqrt2 : Real.sqrt (1 - 2 / q z ^ (k - 1) * Mk1 z + 1 / q z ^ (2 * k - 2) * M2k2 z) ≤
+            2 * (k : ℝ) * hsNorm σhat :=
+          (Real.sqrt_le_sqrt hrad2).trans_eq (Real.sqrt_sq (by positivity))
+        calc Real.sqrt (M2 z) *
+              Real.sqrt (1 - 2 / q z ^ (k - 1) * Mk1 z + 1 / q z ^ (2 * k - 2) * M2k2 z)
+            ≤ (Real.sqrt 2 * q z) * (2 * (k : ℝ) * hsNorm σhat) :=
+              mul_le_mul hsqrt1 hsqrt2 (Real.sqrt_nonneg _)
+                (mul_nonneg (Real.sqrt_nonneg _) hqz.le)
+          _ = 2 * Real.sqrt 2 * (k : ℝ) * (q z * hsNorm σhat) := by ring
+    _ ≤ ∑ z : dB, 2 * Real.sqrt 2 * (k : ℝ) * (q z * hsNorm (normalizedCondMixedBlock σDiag z)) :=
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun z _ _ ↦
+          mul_nonneg (by positivity) (mul_nonneg (hq z) (hsNorm_nonneg _))
+    _ = 2 * Real.sqrt 2 * (k : ℝ) * ∑ z : dB, q z * hsNorm (normalizedCondMixedBlock σDiag z) := by
+        rw [← Finset.mul_sum]
 
 private lemma randomPhase_projOutcomeProb_moment_ub [DecidableEq dB]
     (U : Matrix.unitaryGroup (dA × dB) ℂ) (ψ₀ : dA × dB → ℂ)
@@ -668,28 +755,33 @@ private lemma randomPhase_projOutcomeProb_moment_ub [DecidableEq dB]
 theorem randomPhase_proxy_moment_sum_le [DecidableEq dB]
     (U : Matrix.unitaryGroup (dA × dB) ℂ) {ψ₀ : dA × dB → ℂ}
     (hψ₀ : ∑ p : dA × dB, ‖ψ₀ p‖ ^ 2 = 1) {k : ℕ} (hk : 1 ≤ k)
-    (hq : ∀ z : dB, 0 < ((U.1 * diagonalEnsemble ψ₀ * U.1ᴴ).partialTraceLeft z z).re)
     (hsmall : ∀ z : dB, 4 * (k : ℝ) ^ 2 *
       hsNorm (normalizedCondMixedBlock (U.1 * diagonalEnsemble ψ₀ * U.1ᴴ) z) ≤ 1) :
     let σDiag := U.1 * diagonalEnsemble ψ₀ * U.1ᴴ
     let q : dB → ℝ := fun z ↦ (σDiag.partialTraceLeft z z).re
     let μRP := phaseTorusMeasure (dA × dB)
     let Ψ := fun θ ↦ U.1.mulVec (randomPhaseVec ψ₀ θ)
-    (∑ zB : dB, Real.sqrt (∫ θ, projOutcomeProb (Ψ θ) zB ^ 2 ∂μRP) *
-      Real.sqrt (1 - 2 / q zB ^ (k - 1) * (∫ θ, projOutcomeProb (Ψ θ) zB ^ (k - 1) ∂μRP) +
-        1 / q zB ^ (2 * k - 2) * (∫ θ, projOutcomeProb (Ψ θ) zB ^ (2 * k - 2) ∂μRP))) ≤
+    (∑ zB ∈ Finset.univ.filter (fun z ↦ 0 < q z),
+      Real.sqrt (∫ θ, projOutcomeProb (Ψ θ) zB ^ 2 ∂μRP) *
+        Real.sqrt (1 - 2 / q zB ^ (k - 1) * (∫ θ, projOutcomeProb (Ψ θ) zB ^ (k - 1) ∂μRP) +
+          1 / q zB ^ (2 * k - 2) * (∫ θ, projOutcomeProb (Ψ θ) zB ^ (2 * k - 2) ∂μRP))) ≤
       2 * Real.sqrt 2 * (k : ℝ) * ∑ z : dB, q z * hsNorm (normalizedCondMixedBlock σDiag z) := by
   let σDiag := U.1 * diagonalEnsemble ψ₀ * U.1ᴴ
+  let q : dB → ℝ := fun z ↦ (σDiag.partialTraceLeft z z).re
   let μRP := phaseTorusMeasure (dA × dB)
   let Ψ := fun θ ↦ U.1.mulVec (randomPhaseVec ψ₀ θ)
+  have hσ_psd : σDiag.PosSemidef := (posSemidef_diagonalEnsemble ψ₀).mul_mul_conjTranspose_same U.1
+  have hq_nn (z : dB) : 0 ≤ q z := (partialTraceLeft_diag_nonneg hσ_psd z).1
   have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
-  refine proxy_norm_sub_unnorm_le_of_moments hq hk hsmall
-    (fun z ↦ by
-      simpa using randomPhase_projOutcomeProb_moment_ub U ψ₀ hψ₀ z (hq z) 2 (by
+  refine proxy_norm_sub_unnorm_le_of_moments hq_nn hk hsmall
+    (fun z hz ↦ by
+      have h2 := randomPhase_projOutcomeProb_moment_ub U ψ₀ hψ₀ z hz 2 (by
         have := hsmall z; have hk2 : (1 : ℝ) ≤ (k : ℝ) ^ 2 := by nlinarith
         rw [Nat.choose_two_right]; norm_num
-        nlinarith [hsNorm_nonneg (normalizedCondMixedBlock σDiag z)]))
-    (fun z ↦ by
+        nlinarith [hsNorm_nonneg (normalizedCondMixedBlock σDiag z)])
+      simp only [Nat.choose_self, Nat.cast_one, one_mul] at h2
+      exact h2)
+    (fun z _ ↦ by
       have hm := fun p ↦ (randomPhase_coord_continuous U ψ₀ p).measurable
       have hp1 : Integrable (fun θ ↦ projOutcomeProb (Ψ θ) z) μRP := by
         simpa using
@@ -701,7 +793,7 @@ theorem randomPhase_proxy_moment_sum_le [DecidableEq dB]
         (Filter.Eventually.of_forall fun θ ↦ projOutcomeProb_nonneg (Ψ θ) z) hp1 hpk1
       dsimp only [Ψ, μRP] at hj ⊢
       rwa [integral_randomPhase_projOutcomeProb_one] at hj)
-    (fun z ↦ randomPhase_projOutcomeProb_moment_ub U ψ₀ hψ₀ z (hq z) (2 * k - 2) (by
+    (fun z hz ↦ randomPhase_projOutcomeProb_moment_ub U ψ₀ hψ₀ z hz (2 * k - 2) (by
       have hnat : 2 * Nat.choose (2 * k - 2) 2 ≤ 4 * k ^ 2 := by
         rw [Nat.choose_two_right]
         have h1 := mul_comm 2 ((2 * k - 2) * (2 * k - 2 - 1) / 2) ▸
@@ -718,7 +810,6 @@ under the random-phase ensemble (`main_v8.tex` l.2087–2109). -/
 theorem randomPhase_projected_norm_sub_proxy_le [DecidableEq dB]
     (U : Matrix.unitaryGroup (dA × dB) ℂ) {ψ₀ : dA × dB → ℂ}
     (hψ₀ : ∑ p : dA × dB, ‖ψ₀ p‖ ^ 2 = 1) {k : ℕ} (hk : 1 ≤ k)
-    (hq : ∀ z : dB, 0 < ((U.1 * diagonalEnsemble ψ₀ * U.1ᴴ).partialTraceLeft z z).re)
     (hsmall : ∀ z : dB, 4 * (k : ℝ) ^ 2 *
       hsNorm (normalizedCondMixedBlock (U.1 * diagonalEnsemble ψ₀ * U.1ᴴ) z) ≤ 1) :
     let σDiag := U.1 * diagonalEnsemble ψ₀ * U.1ᴴ
@@ -728,9 +819,15 @@ theorem randomPhase_projected_norm_sub_proxy_le [DecidableEq dB]
         ∂phaseTorusMeasure (dA × dB) ≤
       2 * Real.sqrt 2 * (k : ℝ) *
         ∑ z : dB, q z * hsNorm (normalizedCondMixedBlock σDiag z) := by
-  let q : dB → ℝ := fun z ↦ ((U.1 * diagonalEnsemble ψ₀ * U.1ᴴ).partialTraceLeft z z).re
+  let σDiag := U.1 * diagonalEnsemble ψ₀ * U.1ᴴ
+  let q : dB → ℝ := fun z ↦ (σDiag.partialTraceLeft z z).re
   let μRP := phaseTorusMeasure (dA × dB)
   let Ψ := fun θ ↦ U.1.mulVec (randomPhaseVec ψ₀ θ)
+  have hσ_psd : σDiag.PosSemidef := (posSemidef_diagonalEnsemble ψ₀).mul_mul_conjTranspose_same U.1
+  have hq_nn (z : dB) : 0 ≤ q z := (partialTraceLeft_diag_nonneg hσ_psd z).1
+  have hzero (z : dB) (hz0 : q z = 0) : ∀ᵐ θ ∂μRP, projOutcomeProb (Ψ θ) z = 0 :=
+    Filter.Eventually.of_forall fun θ ↦
+      projOutcomeProb_randomPhase_eq_zero_of_partialTraceLeft_re_eq_zero U.1 hz0 θ
   have hm (p : dA × dB) : Measurable (fun θ ↦ Ψ θ p) :=
     (randomPhase_coord_continuous U ψ₀ p).measurable
   have hmeas : AEStronglyMeasurable (fun θ ↦
@@ -738,16 +835,15 @@ theorem randomPhase_projected_norm_sub_proxy_le [DecidableEq dB]
     continuous_traceNorm.comp_aestronglyMeasurable (aestronglyMeasurable_matrix_of_entries fun I J ↦
       ((measurable_projectedMoment_entry hm hk I J).sub
         (measurable_unnormalizedProjectedMoment_entry q hm k I J)).aestronglyMeasurable)
-  exact (integral_traceNorm_projectedMoment_sub_unnormalized_le hq hk hmeas
+  exact (integral_traceNorm_projectedMoment_sub_unnormalized_le_of_nonneg hq_nn hk hzero hmeas
     (integrable_projOutcomeProb_pow_of_unit (norm_sq_unitary_randomPhase U hψ₀) hm 2)
     (integrable_projOutcomeProb_pow_of_unit (norm_sq_unitary_randomPhase U hψ₀) hm
-      (2 * k - 2))).trans (randomPhase_proxy_moment_sum_le U hψ₀ hk hq hsmall)
+      (2 * k - 2))).trans (randomPhase_proxy_moment_sum_le U hψ₀ hk hsmall)
 
 /-- Repaired App. D.2 expected trace-norm bound for the projected ensemble of the random-phase
 ensemble, retaining the Hilbert–Schmidt proxy variance term around `generalizedScroogeMoment`. -/
 theorem randomPhase_projected_bound [DecidableEq dB] (U : Matrix.unitaryGroup (dA × dB) ℂ)
     {ψ₀ : dA × dB → ℂ} (hψ₀ : ∑ p : dA × dB, ‖ψ₀ p‖ ^ 2 = 1) {k : ℕ} (hk : 1 ≤ k)
-    (hq : ∀ z : dB, 0 < ((U.1 * diagonalEnsemble ψ₀ * U.1ᴴ).partialTraceLeft z z).re)
     (hsmall : ∀ z : dB, 4 * (k : ℝ) ^ 2 *
       hsNorm (normalizedCondMixedBlock (U.1 * diagonalEnsemble ψ₀ * U.1ᴴ) z) ≤ 1) :
     let σDiag := U.1 * diagonalEnsemble ψ₀ * U.1ᴴ
@@ -759,15 +855,23 @@ theorem randomPhase_projected_bound [DecidableEq dB] (U : Matrix.unitaryGroup (d
       Real.sqrt ((Matrix.symSubspaceDim (Fintype.card dA) k : ℝ) *
         ∫ θ, hsNorm (unnormalizedProjectedMoment q (Ψ θ) k -
           generalizedScroogeMoment σDiag k) ^ 2 ∂μRP) := by
-  exact (integral_traceNorm_sub_generalizedScrooge_le
-    (U.1 * diagonalEnsemble ψ₀ * U.1ᴴ) hq hk (norm_sq_unitary_randomPhase U hψ₀)
+  let σDiag := U.1 * diagonalEnsemble ψ₀ * U.1ᴴ
+  have hσ_psd : σDiag.PosSemidef := (posSemidef_diagonalEnsemble ψ₀).mul_mul_conjTranspose_same U.1
+  have hq_nn (z : dB) : 0 ≤ (σDiag.partialTraceLeft z z).re :=
+    (partialTraceLeft_diag_nonneg hσ_psd z).1
+  have hzero (z : dB) (hz0 : (σDiag.partialTraceLeft z z).re = 0) :
+      ∀ᵐ θ ∂phaseTorusMeasure (dA × dB),
+        projOutcomeProb (U.1.mulVec (randomPhaseVec ψ₀ θ)) z = 0 :=
+    Filter.Eventually.of_forall fun θ ↦
+      projOutcomeProb_randomPhase_eq_zero_of_partialTraceLeft_re_eq_zero U.1 hz0 θ
+  exact (integral_traceNorm_sub_generalizedScrooge_le σDiag hq_nn hk hzero
+    (norm_sq_unitary_randomPhase U hψ₀)
     fun p ↦ (randomPhase_coord_continuous U ψ₀ p).measurable).trans
-    (add_le_add (randomPhase_proxy_moment_sum_le U hψ₀ hk hq hsmall) le_rfl)
+    (add_le_add (randomPhase_proxy_moment_sum_le U hψ₀ hk hsmall) le_rfl)
 
 /-- Trace-distance corollary of `randomPhase_projected_bound`. -/
 theorem randomPhase_projected_traceDist_bound [DecidableEq dB] (U : Matrix.unitaryGroup (dA × dB) ℂ)
     {ψ₀ : dA × dB → ℂ} (hψ₀ : ∑ p : dA × dB, ‖ψ₀ p‖ ^ 2 = 1) {k : ℕ} (hk : 1 ≤ k)
-    (hq : ∀ z : dB, 0 < ((U.1 * diagonalEnsemble ψ₀ * U.1ᴴ).partialTraceLeft z z).re)
     (hsmall : ∀ z : dB, 4 * (k : ℝ) ^ 2 *
       hsNorm (normalizedCondMixedBlock (U.1 * diagonalEnsemble ψ₀ * U.1ᴴ) z) ≤ 1) :
     let σDiag := U.1 * diagonalEnsemble ψ₀ * U.1ᴴ
@@ -781,12 +885,11 @@ theorem randomPhase_projected_traceDist_bound [DecidableEq dB] (U : Matrix.unita
           ∫ θ, hsNorm (unnormalizedProjectedMoment q (Ψ θ) k -
             generalizedScroogeMoment σDiag k) ^ 2 ∂μRP)) := by
   simp_rw [traceDist_def, integral_const_mul]
-  exact mul_le_mul_of_nonneg_left (randomPhase_projected_bound U hψ₀ hk hq hsmall) (by positivity)
+  exact mul_le_mul_of_nonneg_left (randomPhase_projected_bound U hψ₀ hk hsmall) (by positivity)
 
 /-- Markov concentration bound for the projected ensemble under the random-phase ensemble. -/
 theorem randomPhase_projected_prob_bound [DecidableEq dB] (U : Matrix.unitaryGroup (dA × dB) ℂ)
     {ψ₀ : dA × dB → ℂ} (hψ₀ : ∑ p : dA × dB, ‖ψ₀ p‖ ^ 2 = 1) {k : ℕ} (hk : 1 ≤ k)
-    (hq : ∀ z : dB, 0 < ((U.1 * diagonalEnsemble ψ₀ * U.1ᴴ).partialTraceLeft z z).re)
     (hsmall : ∀ z : dB, 4 * (k : ℝ) ^ 2 *
       hsNorm (normalizedCondMixedBlock (U.1 * diagonalEnsemble ψ₀ * U.1ᴴ) z) ≤ 1)
     {δ : ℝ} (hδ : 0 < δ) :
@@ -810,13 +913,12 @@ theorem randomPhase_projected_prob_bound [DecidableEq dB] (U : Matrix.unitaryGro
       (norm_sq_unitary_randomPhase U hψ₀)
       fun p ↦ (randomPhase_coord_continuous U ψ₀ p).measurable).const_mul (1 / 2)
   exact (markov_traceDist_bound hint hδ).trans (div_le_div_of_nonneg_right
-    (randomPhase_projected_traceDist_bound U hψ₀ hk hq hsmall) hδ.le)
+    (randomPhase_projected_traceDist_bound U hψ₀ hk hsmall) hδ.le)
 
 /-- Trace-norm bound comparing `generalizedScroogeMoment σDiag k` to its unnormalized Scrooge
 mixture (`arXiv:2601.00266v3`, App. D.2, `main_v8.tex` l.2112). -/
 theorem traceNorm_generalizedScroogeMoment_sub_unnormalized_le
-    {σDiag : Matrix (dA × dB) (dA × dB) ℂ} (hσ : σDiag.PosSemidef)
-    (hq : ∀ z : dB, 0 < (σDiag.partialTraceLeft z z).re) {k : ℕ}
+    {σDiag : Matrix (dA × dB) (dA × dB) ℂ} (hσ : σDiag.PosSemidef) {k : ℕ}
     (hsmall : ∀ z : dB, 4 * (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σDiag z) ≤ 1) :
     traceNorm (generalizedScroogeMoment σDiag k -
         ∑ z : dB, (σDiag.partialTraceLeft z z) •
@@ -830,9 +932,11 @@ theorem traceNorm_generalizedScroogeMoment_sub_unnormalized_le
     show σDiag.partialTraceLeft z z = ((σDiag.partialTraceLeft z z).re : ℂ) from
       Complex.ext rfl hz.2,
     Complex.norm_real, Real.norm_of_nonneg hz.1, Complex.ofReal_re]
-  have hsc := traceNorm_scroogeMoment_sub_unnormalized_le
-    (isDensityMatrix_normalizedCondMixedBlock hσ (hq z)) (hsmall z)
-  nlinarith [hq z]
+  rcases eq_or_lt_of_le hz.1 with hz0 | hzpos
+  · rw [← hz0, zero_mul, zero_mul, mul_zero]
+  · have hsc := traceNorm_scroogeMoment_sub_unnormalized_le
+      (isDensityMatrix_normalizedCondMixedBlock hσ hzpos) (hsmall z)
+    nlinarith [hzpos]
 
 /-- Nonnegativity of `deltaBeta` for any matrix `U` and state vector `ψ₀`. -/
 theorem deltaBeta_nonneg [DecidableEq dB] (U : Matrix (dA × dB) (dA × dB) ℂ) (ψ₀ : dA × dB → ℂ) :
@@ -1107,15 +1211,15 @@ theorem deltaBeta_le_sum_hsNorm_sq [DecidableEq dB] (U : Matrix.unitaryGroup (dA
     let σDiag := U.1 * diagonalEnsemble ψ₀ * U.1ᴴ
     let q : dB → ℝ := fun z ↦ (σDiag.partialTraceLeft z z).re
     deltaBeta U.1 ψ₀ ≤ ∑ z : dB, q z * hsNorm (normalizedCondMixedBlock σDiag z) ^ 2 := by
-  let σDiag := U.1 * diagonalEnsemble ψ₀ * U.1ᴴ
-  let q : dB → ℝ := fun z ↦ (σDiag.partialTraceLeft z z).re
-  let μRP := phaseTorusMeasure (dA × dB)
-  let Ψ := fun θ ↦ U.1.mulVec (randomPhaseVec ψ₀ θ)
-  have hσ_psd : σDiag.PosSemidef := (posSemidef_diagonalEnsemble ψ₀).mul_mul_conjTranspose_same U.1
   rw [deltaBeta_eq_sum_fluctuation]
+  let σDiag := U.1 * diagonalEnsemble ψ₀ * U.1ᴴ
+  have hσ_psd : σDiag.PosSemidef := (posSemidef_diagonalEnsemble ψ₀).mul_mul_conjTranspose_same U.1
+  let q : dB → ℝ := fun z ↦ (σDiag.partialTraceLeft z z).re
   refine Finset.sum_le_sum fun z _ ↦ ?_
   have hz := partialTraceLeft_diag_nonneg hσ_psd z
-  have hfluc : 0 ≤ ∫ θ, (projOutcomeProb (Ψ θ) z - q z) ^ 2 ∂μRP :=
+  have hfluc :
+      0 ≤ ∫ θ, (projOutcomeProb (U.1.mulVec (randomPhaseVec ψ₀ θ)) z - q z) ^ 2
+        ∂phaseTorusMeasure (dA × dB) :=
     integral_nonneg fun _ ↦ sq_nonneg _
   rcases hz.1.eq_or_lt with hq0 | hqpos
   · dsimp only [q, σDiag] at hq0 ⊢; rw [← hq0, div_zero, zero_mul]

@@ -20,7 +20,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # General $D$-Stage Governed Delegation Cascades and Bottleneck Bound
 
 Formalizes the multi-stage governed cascade channel and Theorem 1 bottleneck upper bound of
-`arXiv:2606.15563v1` (Section 2, *Delegation capacity*; serial composition and DPI live in
+`arXiv:2606.15563v1` (Section 1, *Delegation capacity*; serial composition and DPI live in
 `SerialChannels`, the Theorem 1 equality counterexample and sharp noiseless repair live in
 `CascadeErratum`, and the Remark (DAGs) cut-set bound lives in `DelegationCutSet`):
 

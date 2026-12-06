@@ -3,14 +3,14 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2604_18526.FirstOrderDeduction
+public import Papers.arxiv_2604_18526.FirstOrderTranslation
 public import Papers.arxiv_2604_18526.TwistEndo
 
 /-!
@@ -35,13 +35,13 @@ expansions (`QStruct.expandDiagram`), constant overrides (`QStruct.withConst`), 
 ## Source correspondence
 
 `QLETF+.tex`:
-- **Section 4.2** (`\label{sec.smtcs.qt}`, lines 1840–2072):
-  - **Definition 4.3** (`\label{def.structure.qf}`): `QStruct`.
-  - **Proposition 4.4** (`\label{prop.alt.struc.qf}`): `QStruct.posExt`, `QStruct.negExt`,
-    `QStruct.conExt`, `QTripleStruct`, `qStructEquivTripleStruct`.
-  - **Definition 4.5–4.6** (`\label{def.diagram}`, `\label{def.6val.qf}`):
-    `QStruct.expandDiagram`, `diagramVal`, `QStruct.Models`, `SixValEntails`.
-- **Section 4.3** (`\label{th.soundness.qf}`, substitution/override lemmas) and **Section 5**
+- **Section 4.2** (lines 1840–2072):
+  - **Definition 4.3**: `QStruct`.
+  - **Proposition 4.4**: `QStruct.posExt`, `QStruct.negExt`, `QStruct.conExt`,
+    `QTripleStruct`, `qStructEquivTripleStruct`.
+  - **Definition 4.5–4.6**: `QStruct.expandDiagram`, `diagramVal`, `QStruct.Models`,
+    `SixValEntails`.
+- **Section 4.3** (Theorem 4.13, substitution/override lemmas) and **Section 5**
   (`QStruct.mapTwistEndo` for replacement).
 -/
 
@@ -51,7 +51,7 @@ namespace Papers.arxiv_2604_18526
 
 open FirstOrder
 
-@[expose] public section
+public section
 
 /-! ### 1. First-Order Structures (`QStruct`) and Triple Presentation (`QTripleStruct`) -/
 
@@ -77,7 +77,7 @@ variable {L : Language.{u, v}} (S : QStruct.{u, v, w} L)
 
 /-- Canonical Mathlib `FirstOrder.Language.Structure` induced by `S`, interpreting constants via
 `S.interpConst` and predicates by their positive extension (`(S.interpRel P xs).IsDesignated`). -/
-@[instance_reducible] noncomputable def toMathlibStructure : L.Structure S.Domain where
+@[expose, instance_reducible] noncomputable def toMathlibStructure : L.Structure S.Domain where
   funMap {n} f _ := match n, f with
     | 0, c => S.interpConst c
     | _ + 1, _ => Classical.arbitrary S.Domain
@@ -91,15 +91,15 @@ variable {L : Language.{u, v}} (S : QStruct.{u, v, w} L)
       (S.interpRel P xs).IsDesignated := Iff.rfl
 
 /-- Positive extension `P_+` of relation symbol `P` in `S`. -/
-def posExt {n : ℕ} (P : L.Relations n) : Set (Fin n → S.Domain) :=
+@[expose] def posExt {n : ℕ} (P : L.Relations n) : Set (Fin n → S.Domain) :=
   {xs | (S.interpRel P xs).pos = true}
 
 /-- Negative anti-extension `P_-` of relation symbol `P` in `S`. -/
-def negExt {n : ℕ} (P : L.Relations n) : Set (Fin n → S.Domain) :=
+@[expose] def negExt {n : ℕ} (P : L.Relations n) : Set (Fin n → S.Domain) :=
   {xs | (S.interpRel P xs).neg = true}
 
 /-- Classicality/reliability extension `P_\circ` of relation symbol `P` in `S`. -/
-def conExt {n : ℕ} (P : L.Relations n) : Set (Fin n → S.Domain) :=
+@[expose] def conExt {n : ℕ} (P : L.Relations n) : Set (Fin n → S.Domain) :=
   {xs | (S.interpRel P xs).rel = true}
 
 @[simp] theorem mem_posExt_iff {n : ℕ} (P : L.Relations n) (xs : Fin n → S.Domain) :
@@ -178,7 +178,7 @@ theorem isSnapshot_decide {p n r : Prop} [Decidable p] [Decidable n] [Decidable 
 
 /-- Equivalence between six-valued structures `QStruct L` and triple structures
 `QTripleStruct L`. -/
-noncomputable def qStructEquivTripleStruct (L : Language.{u, v}) :
+@[expose] noncomputable def qStructEquivTripleStruct (L : Language.{u, v}) :
     QStruct.{u, v, w} L ≃ QTripleStruct.{u, v, w} L where
   toFun S :=
     { Domain := S.Domain
@@ -238,7 +238,8 @@ variable {L : Language.{u, v}}
 
 /-- Diagram-language expansion $\widehat{\mathfrak{A}}$ over $\mathcal{L}_{\mathfrak{A}} =
 L[[S.\mathrm{Domain}]]$, interpreting each fresh constant `L.con a` as `a`. -/
-def expandDiagram (S : QStruct.{u, v, w} L) : QStruct.{max u w, v, w} (L[[S.Domain]]) where
+@[expose] def expandDiagram (S : QStruct.{u, v, w} L) :
+    QStruct.{max u w, v, w} (L[[S.Domain]]) where
   Domain := S.Domain
   nonempty := S.nonempty
   interpConst c := match c with
@@ -264,7 +265,7 @@ def expandDiagram (S : QStruct.{u, v, w} L) : QStruct.{max u w, v, w} (L[[S.Doma
       S.interpRel P xs := rfl
 
 /-- Constant modification `S.withConst c a` differing from `S` only by assigning `a` to `c`. -/
-noncomputable def withConst (S : QStruct.{u, v, w} L) (c : L.Constants) (a : S.Domain) :
+@[expose] noncomputable def withConst (S : QStruct.{u, v, w} L) (c : L.Constants) (a : S.Domain) :
     QStruct.{u, v, w} L where
   Domain := S.Domain
   nonempty := S.nonempty
@@ -276,18 +277,22 @@ noncomputable def withConst (S : QStruct.{u, v, w} L) (c : L.Constants) (a : S.D
 
 @[simp] theorem withConst_interpConst_self (S : QStruct.{u, v, w} L) (c : L.Constants)
     (a : S.Domain) : (S.withConst c a).interpConst c = a := by
-  classical simp [withConst]
+  classical
+  change (if c = c then a else S.interpConst c) = a
+  exact ite_eq_left rfl
 
 @[simp] theorem withConst_interpConst_of_ne (S : QStruct.{u, v, w} L) {c d : L.Constants}
     (hne : d ≠ c) (a : S.Domain) : (S.withConst c a).interpConst d = S.interpConst d := by
-  classical simp [withConst, hne]
+  classical
+  change (if d = c then a else S.interpConst d) = S.interpConst d
+  exact ite_eq_right hne
 
 @[simp] theorem withConst_interpRel (S : QStruct.{u, v, w} L) (c : L.Constants) (a : S.Domain)
     {n : ℕ} (P : L.Relations n) (xs : Fin n → S.Domain) :
     (S.withConst c a).interpRel P xs = S.interpRel P xs := rfl
 
 /-- Reduct structure of `S : QStruct L'` along a language homomorphism `ϕ : L →ᴸ L'`. -/
-def reduct {L' : Language.{u', v'}} (ϕ : L →ᴸ L') (S : QStruct.{u', v', w} L') :
+@[expose] def reduct {L' : Language.{u', v'}} (ϕ : L →ᴸ L') (S : QStruct.{u', v', w} L') :
     QStruct.{u, v, w} L where
   Domain := S.Domain
   nonempty := S.nonempty
@@ -307,7 +312,8 @@ def reduct {L' : Language.{u', v'}} (ϕ : L →ᴸ L') (S : QStruct.{u', v', w} 
 
 /-- Image of `S` under a complete twist-algebra endomorphism `e : TwistEndo`, keeping the domain
 and constant interpretations unchanged and post-composing predicate interpretations with `e`. -/
-def mapTwistEndo (e : TwistEndo) (S : QStruct.{u, v, w} L) : QStruct.{u, v, w} L where
+@[expose] def mapTwistEndo (e : TwistEndo) (S : QStruct.{u, v, w} L) :
+    QStruct.{u, v, w} L where
   Domain := S.Domain
   nonempty := S.nonempty
   interpConst := S.interpConst
@@ -332,7 +338,7 @@ section SixValSemantics
 variable {L : Language.{u, v}}
 
 /-- Closed-term evaluation in `S`, mapping constants `c` to `S.interpConst c`. -/
-noncomputable def evalTermClosed (S : QStruct.{u, v, w} L) : QTerm L → S.Domain
+@[expose] noncomputable def evalTermClosed (S : QStruct.{u, v, w} L) : QTerm L → S.Domain
   | .var _ => Classical.arbitrary S.Domain
   | .const c => S.interpConst c
 
@@ -342,7 +348,8 @@ noncomputable def evalTermClosed (S : QStruct.{u, v, w} L) : QTerm L → S.Domai
 /-- Six-valued valuation $v^{\mathfrak{A}} : \mathrm{Form}(\mathcal{L}_{\mathfrak{A}}) \to
 \mathsf{B}$ induced by `S`, interpreting quantifiers substitutionally over constants `L.con a`
 (`a : S.Domain`). -/
-noncomputable def diagramVal (S : QStruct.{u, v, w} L) (A : QFormula (L[[S.Domain]])) : TwistVal :=
+@[expose] noncomputable def diagramVal (S : QStruct.{u, v, w} L)
+    (A : QFormula (L[[S.Domain]])) : TwistVal :=
   match A with
   | .pred P ts => S.expandDiagram.interpRel P fun i ↦ evalTermClosed S.expandDiagram (ts i)
   | .neg B => (diagramVal S B).negOp
@@ -360,39 +367,39 @@ decreasing_by all_goals (simp only [QFormula.complexity_neg, QFormula.complexity
     (P : (L[[S.Domain]]).Relations n) (ts : Fin n → QTerm (L[[S.Domain]])) :
     diagramVal S (.pred P ts) =
       S.expandDiagram.interpRel P fun i ↦ evalTermClosed S.expandDiagram (ts i) := by
-  rw [diagramVal]
+  rw [diagramVal.eq_def S]
 
 @[simp] theorem diagramVal_neg (S : QStruct.{u, v, w} L) (A : QFormula (L[[S.Domain]])) :
-    diagramVal S A.neg = (diagramVal S A).negOp := by rw [diagramVal]
+    diagramVal S A.neg = (diagramVal S A).negOp := by rw [diagramVal.eq_def S]
 
 @[simp] theorem diagramVal_and (S : QStruct.{u, v, w} L) (A B : QFormula (L[[S.Domain]])) :
-    diagramVal S (A.and B) = (diagramVal S A).and (diagramVal S B) := by rw [diagramVal]
+    diagramVal S (A.and B) = (diagramVal S A).and (diagramVal S B) := by rw [diagramVal.eq_def S]
 
 @[simp] theorem diagramVal_or (S : QStruct.{u, v, w} L) (A B : QFormula (L[[S.Domain]])) :
-    diagramVal S (A.or B) = (diagramVal S A).or (diagramVal S B) := by rw [diagramVal]
+    diagramVal S (A.or B) = (diagramVal S A).or (diagramVal S B) := by rw [diagramVal.eq_def S]
 
 @[simp] theorem diagramVal_con (S : QStruct.{u, v, w} L) (A : QFormula (L[[S.Domain]])) :
-    diagramVal S A.con = (diagramVal S A).conOp := by rw [diagramVal]
+    diagramVal S A.con = (diagramVal S A).conOp := by rw [diagramVal.eq_def S]
 
 @[simp] theorem diagramVal_posRel (S : QStruct.{u, v, w} L) (A : QFormula (L[[S.Domain]])) :
     diagramVal S A.posRel = (diagramVal S A).conOp.and (diagramVal S A) := by
-  rw [QFormula.posRel_def, diagramVal_and, diagramVal_con]
+  rw [QFormula.posRel_def, diagramVal_and S, diagramVal_con S]
 
 @[simp] theorem diagramVal_negRel (S : QStruct.{u, v, w} L) (A : QFormula (L[[S.Domain]])) :
     diagramVal S A.negRel = (diagramVal S A).conOp.and (diagramVal S A).negOp := by
-  rw [QFormula.negRel_def, diagramVal_and, diagramVal_con, diagramVal_neg]
+  rw [QFormula.negRel_def, diagramVal_and S, diagramVal_con S, diagramVal_neg S]
 
 @[simp] theorem diagramVal_all (S : QStruct.{u, v, w} L) (x : ℕ)
     (A : QFormula (L[[S.Domain]])) :
     diagramVal S (A.all x) =
       TwistVal.forallOp fun a : S.Domain ↦ diagramVal S (A.substConst x (L.con a)) := by
-  rw [diagramVal]
+  rw [diagramVal.eq_def S]
 
 @[simp] theorem diagramVal_ex (S : QStruct.{u, v, w} L) (x : ℕ)
     (A : QFormula (L[[S.Domain]])) :
     diagramVal S (A.ex x) =
       TwistVal.existsOp fun a : S.Domain ↦ diagramVal S (A.substConst x (L.con a)) := by
-  rw [diagramVal]
+  rw [diagramVal.eq_def S]
 
 /-- Reliability characterization of universally quantified formulas under `diagramVal`. -/
 theorem rel_diagramVal_all_eq_true_iff (S : QStruct.{u, v, w} L) (x : ℕ)
@@ -402,7 +409,7 @@ theorem rel_diagramVal_all_eq_true_iff (S : QStruct.{u, v, w} L) (x : ℕ)
           (diagramVal S (A.substConst x (L.con a))).pos = true) ∨
         (∃ a : S.Domain, (diagramVal S (A.substConst x (L.con a))).rel = true ∧
           (diagramVal S (A.substConst x (L.con a))).neg = true) := by
-  rw [diagramVal_all, TwistVal.rel_forallOp_eq_true_iff]
+  rw [diagramVal_all S, TwistVal.rel_forallOp_eq_true_iff]
 
 /-- Reliability characterization of existentially quantified formulas under `diagramVal`. -/
 theorem rel_diagramVal_ex_eq_true_iff (S : QStruct.{u, v, w} L) (x : ℕ)
@@ -412,22 +419,22 @@ theorem rel_diagramVal_ex_eq_true_iff (S : QStruct.{u, v, w} L) (x : ℕ)
           (diagramVal S (A.substConst x (L.con a))).pos = true) ∨
         (∀ a : S.Domain, (diagramVal S (A.substConst x (L.con a))).rel = true ∧
           (diagramVal S (A.substConst x (L.con a))).neg = true) := by
-  rw [diagramVal_ex, TwistVal.rel_existsOp_eq_true_iff]
+  rw [diagramVal_ex S, TwistVal.rel_existsOp_eq_true_iff]
 
 /-- Satisfaction `S.Models A` ($\mathfrak{A} \models A$) of an `L`-formula `A` in `S`, defined by
 `(diagramVal S (A.mapLang (L.lhomWithConstants S.Domain))).IsDesignated`. -/
-def QStruct.Models (S : QStruct.{u, v, w} L) (A : QFormula L) : Prop :=
+@[expose] def QStruct.Models (S : QStruct.{u, v, w} L) (A : QFormula L) : Prop :=
   (diagramVal S (A.mapLang (L.lhomWithConstants S.Domain))).IsDesignated
 
 theorem QStruct.models_def (S : QStruct.{u, v, w} L) (A : QFormula L) :
     S.Models A = (diagramVal S (A.mapLang (L.lhomWithConstants S.Domain))).IsDesignated := rfl
 
 @[simp] theorem QStruct.models_iff (S : QStruct.{u, v, w} L) (A : QFormula L) :
-    S.Models A ↔ (diagramVal S (A.mapLang (L.lhomWithConstants S.Domain))).pos = true := Iff.rfl
+    S.Models A ↔ (diagramVal S (A.mapLang (L.lhomWithConstants S.Domain))).pos = true := by rfl
 
 /-- Six-valued semantic consequence $\Gamma \models_{QF}^6 A$ over structures with domain in
 `Type w`. -/
-def SixValEntailsOn (Γ : Set (QFormula L)) (A : QFormula L) : Prop :=
+@[expose] def SixValEntailsOn (Γ : Set (QFormula L)) (A : QFormula L) : Prop :=
   ∀ S : QStruct.{u, v, w} L, (∀ B ∈ Γ, S.Models B) → S.Models A
 
 theorem sixValEntailsOn_def (Γ : Set (QFormula L)) (A : QFormula L) :
@@ -474,7 +481,7 @@ private lemma diagramVal_mapLang_of_equiv_aux {L₁ : Language.{u, v}} {L₂ : L
         S₂.expandDiagram.interpConst (ψ.onFunction c) = e (S₁.expandDiagram.interpConst c)) →
       diagramVal S₂ (A.mapLang ψ) = diagramVal S₁ A
   | 0, A, hA, _, _ => absurd A.complexity_pos (by omega)
-  | n + 1, .pred P ts, _, hvar, hc => by
+  | _ + 1, .pred P ts, _, hvar, hc => by
     simp only [QFormula.mapLang_pred, diagramVal_pred]
     have hts : (fun i ↦ evalTermClosed S₂.expandDiagram ((ts i).mapConst (@ψ.onFunction 0))) =
         (fun i ↦ e (evalTermClosed S₁.expandDiagram (ts i))) := by
@@ -659,7 +666,7 @@ private lemma diagramVal_substConst_congr_aux (S : QStruct.{u, v, w} L) :
         S.expandDiagram.interpConst c₁ = S.expandDiagram.interpConst c₂ →
         diagramVal S (B.substConst x c₁) = diagramVal S (B.substConst x c₂)
   | 0, B, hB, _, _, _, _ => absurd B.complexity_pos (by omega)
-  | n + 1, .pred P ts, _, x, c₁, c₂, hce => by
+  | _ + 1, .pred P ts, _, x, c₁, c₂, hce => by
     simp only [QFormula.substConst_pred, diagramVal_pred]
     congr 1; funext i
     cases ts i with
@@ -809,7 +816,7 @@ theorem QStruct.models_mapTwistEndo_iff (e : TwistEndo) (S : QStruct.{u, v, w} L
     (S.mapTwistEndo e).Models A ↔
       (e (diagramVal S (A.mapLang (L.lhomWithConstants S.Domain)))).IsDesignated := by
   simp only [QStruct.models_def, QStruct.mapTwistEndo_domain]
-  rw [diagramVal_mapTwistEndo]
+  rw [diagramVal_mapTwistEndo e S]
 
 end SixValSemantics
 

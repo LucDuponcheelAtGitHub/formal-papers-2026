@@ -35,7 +35,7 @@ the Scalar Casimir Trace from Codimension-Three Riesz Reduction*):
   $m = 3, s = 5/2$.
 - Spectral-calculus operator reduction `general_codimension_reduction` (`cor:general-codimension`),
   quadratic-form representation `braneRestrictedMediator_inner_eq`
-  (`\eqref{eq:brane-restriction-quadratic-form}`), and codimension-three brane restriction
+  (Section 2), and codimension-three brane restriction
   `brane_restriction_codim_three` (`thm:brane-restriction`), yielding
   $V_{B,5/2} = \frac{\kappa}{6\pi^2} L_B^{-1} = g L_B^{-1}$.
 - Mollifier-independent canonical transverse restriction `canonical_transverse_restriction`
@@ -65,24 +65,14 @@ the Scalar Casimir Trace from Codimension-Three Riesz Reduction*):
 ## Source correspondence
 
 Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v1`):
-- Section 2: `braneRestrictedMediator_inner_eq`
-  (`\eqref{eq:brane-restriction-quadratic-form}`).
-- Section 3: `transverse_momentum_integral`
-  (`\label{lem:transverse-integral}`, `\eqref{eq:transverse-integral-general}`,
-  `\eqref{eq:transverse-integral-3-5half}`), `brane_restriction_codim_three`
-  (`\label{thm:brane-restriction}`, `\eqref{eq:VB-general-s}`,
-  `\eqref{eq:brane-restricted-Lminusfivehalf}`, `\eqref{eq:g-kappa-relation}`,
-  `\eqref{eq:VB-gLBminus1}`), `general_codimension_reduction`.
-- Section 4: `canonical_transverse_restriction`
-  (`\label{prop:canonical-transverse-restriction}`, `\eqref{eq:canonical-restriction-limit}`,
-  `\eqref{eq:Tms-definition}`, `\eqref{eq:mollified-restriction-integral}`),
-  `transverse_reduction_heat_form` (`\label{prop:Tms-heat-form}`, `\eqref{eq:Tms-heat-form}`,
-  `\eqref{eq:Tms-spectral-form}`), `critical_riesz_exponent_eq`
-  (`\label{prop:critical-riesz-exponent}`, `\eqref{eq:critical-riesz-exponent}`,
-  `\eqref{eq:T-critical-general}`, `\eqref{eq:T-critical-three}`), `auxiliary_integer_lift`
-  (`\label{prop:auxiliary-integer-lift}`, `\eqref{eq:auxiliary-lift-limit}`,
-  `\eqref{eq:LM-fivehalf-from-cubic}`, `\eqref{eq:combined-four-dimensional-reduction}`,
-  `\eqref{eq:two-step-reduction-chain}`).
+- Section 2: `braneRestrictedMediator_inner_eq` (brane-restriction quadratic form).
+- Section 3: `transverse_momentum_integral` (Lemma 3.1), `brane_restriction_codim_three`
+  (Theorem 3.2, $g = \kappa / (6\pi^2)$, $V_{B,5/2} = g L_B^{-1}$),
+  `general_codimension_reduction` (Corollary 3.3).
+- Section 4: `canonical_transverse_restriction` (Proposition 4.1),
+  `transverse_reduction_heat_form` (Proposition 4.2),
+  `critical_riesz_exponent_eq` (Proposition 4.3), `auxiliary_integer_lift`
+  (Proposition 4.5, cubic resolvent lift and two-step four-dimensional reduction chain).
 
 ## Formalization Notes
 
@@ -589,21 +579,21 @@ private lemma norm_fourier_ofReal_le (m : ℕ) (η : EuclideanSpace ℝ (Fin m) 
 private lemma continuous_norm_fourier_mollifierRescale (m : ℕ)
     {η : EuclideanSpace ℝ (Fin m) → ℝ} (hη_int : Integrable η) {ε : ℝ} (hε : 0 < ε) :
     Continuous fun q : EuclideanSpace ℝ (Fin m) ↦
-      ‖𝓕 (fun y ↦ (mollifierRescale m η ε y : ℂ)) q‖ ^ 2 := by
+      ‖𝓕 (fun y ↦ (mollifierRescale m η ε y : ℂ)) ((2 * Real.pi)⁻¹ • q)‖ ^ 2 := by
   have hg : Continuous (𝓕 (fun y : EuclideanSpace ℝ (Fin m) ↦ (η y : ℂ))) :=
     VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
       (innerSL ℝ).continuous₂ hη_int.ofReal
-  have hsmul : Continuous fun q : EuclideanSpace ℝ (Fin m) ↦ ε • q :=
-    continuous_const_smul ε
+  have hsmul : Continuous fun q : EuclideanSpace ℝ (Fin m) ↦ ε • ((2 * Real.pi)⁻¹ • q) :=
+    continuous_const_smul ε |>.comp (continuous_const_smul (2 * Real.pi)⁻¹)
   have hcomp : Continuous fun q : EuclideanSpace ℝ (Fin m) ↦
-      ‖𝓕 (fun y : EuclideanSpace ℝ (Fin m) ↦ (η y : ℂ)) (ε • q)‖ ^ 2 :=
+      ‖𝓕 (fun y : EuclideanSpace ℝ (Fin m) ↦ (η y : ℂ)) (ε • ((2 * Real.pi)⁻¹ • q))‖ ^ 2 :=
     ((hg.comp hsmul).norm).pow 2
   have heq : (fun q : EuclideanSpace ℝ (Fin m) ↦
-      ‖𝓕 (fun y : EuclideanSpace ℝ (Fin m) ↦ (η y : ℂ)) (ε • q)‖ ^ 2) =
+      ‖𝓕 (fun y : EuclideanSpace ℝ (Fin m) ↦ (η y : ℂ)) (ε • ((2 * Real.pi)⁻¹ • q))‖ ^ 2) =
       fun q : EuclideanSpace ℝ (Fin m) ↦
-        ‖𝓕 (fun y ↦ (mollifierRescale m η ε y : ℂ)) q‖ ^ 2 := by
+        ‖𝓕 (fun y ↦ (mollifierRescale m η ε y : ℂ)) ((2 * Real.pi)⁻¹ • q)‖ ^ 2 := by
     funext q
-    rw [fourier_mollifierRescale m η hε q]
+    rw [fourier_mollifierRescale m η hε ((2 * Real.pi)⁻¹ • q)]
   exact heq ▸ hcomp
 
 /-- Continuity of $q \mapsto \langle J, (L_B + |q|^2)^{-s} K \rangle$ on $\mathbb{R}^m$. -/
@@ -614,7 +604,10 @@ private lemma continuous_inner_shiftedResolventPower (m : ℕ) {R : H →L[ℂ] 
       ⟪J, shiftedResolventPower R (‖q‖ ^ 2) s K⟫ := by
   refine continuous_const.inner ?_
   let ψ : (H →L[ℂ] H) →L[ℂ] H := ContinuousLinearMap.apply ℂ H K
-  change Continuous fun q ↦ ψ (cfc (p := IsSelfAdjoint) (shiftedInvRpow (‖q‖ ^ 2) s) R)
+  have heq : (fun q : EuclideanSpace ℝ (Fin m) ↦ shiftedResolventPower R (‖q‖ ^ 2) s K) =
+      fun q ↦ ψ (cfc (p := IsSelfAdjoint) (shiftedInvRpow (‖q‖ ^ 2) s) R) := by
+    ext q; rw [shiftedResolventPower_def]; rfl
+  rw [heq]
   refine ψ.continuous.comp ?_
   have hsub := spectrum_subset_Icc_of_nonneg_le hR_nonneg hR_le
   have hjoint : ContinuousOn
@@ -675,7 +668,8 @@ theorem canonical_transverse_restriction (m : ℕ) {R : H →L[ℂ] H} {ellB s :
     calc
       ⟪J, transverseReductionOp m s R K⟫ =
           φ (∫ q : EuclideanSpace ℝ (Fin m),
-            ((2 * Real.pi) ^ m)⁻¹ • shiftedResolventPower R (‖q‖ ^ 2) s) := rfl
+            ((2 * Real.pi) ^ m)⁻¹ • shiftedResolventPower R (‖q‖ ^ 2) s) := by
+          rw [transverseReductionOp_def]; rfl
       _ = ∫ q : EuclideanSpace ℝ (Fin m),
             φ (((2 * Real.pi) ^ m)⁻¹ • shiftedResolventPower R (‖q‖ ^ 2) s) :=
         (ContinuousLinearMap.integral_comp_comm φ
@@ -690,15 +684,18 @@ theorem canonical_transverse_restriction (m : ℕ) {R : H →L[ℂ] H} {ellB s :
       ⟪J, shiftedResolventPower R (‖q‖ ^ 2) s K⟫ :=
     continuous_inner_shiftedResolventPower m hs_pos hR_nonneg hR_le J K
   rw [hinner_comm]
+  simp_rw [mollifiedBraneQuadraticForm_def]
   refine tendsto_integral_filter_of_dominated_convergence bound ?_ ?_ hbound_int ?_
   · filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
     have h1 := continuous_norm_fourier_mollifierRescale m hη_int hε
     exact ((continuous_const.mul h1).smul h2).aestronglyMeasurable
   · filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
     refine Eventually.of_forall fun q ↦ ?_
-    rw [norm_smul, Real.norm_of_nonneg (by positivity), fourier_mollifierRescale m η hε q]
-    have hf_le : ‖𝓕 (fun y ↦ (η y : ℂ)) (ε • q)‖ ^ 2 ≤ Cη ^ 2 :=
-      pow_le_pow_left₀ (norm_nonneg _) (norm_fourier_ofReal_le m η (ε • q)) 2
+    rw [norm_smul, Real.norm_of_nonneg (by positivity),
+      fourier_mollifierRescale m η hε ((2 * Real.pi)⁻¹ • q)]
+    have hf_le : ‖𝓕 (fun y ↦ (η y : ℂ)) (ε • ((2 * Real.pi)⁻¹ • q))‖ ^ 2 ≤ Cη ^ 2 :=
+      pow_le_pow_left₀ (norm_nonneg _)
+        (norm_fourier_ofReal_le m η (ε • ((2 * Real.pi)⁻¹ • q))) 2
     have hinner_le : ‖⟪J, shiftedResolventPower R (‖q‖ ^ 2) s K⟫‖ ≤
         ‖J‖ * ‖K‖ * (ellB + ‖q‖ ^ 2) ^ (-s) := by
       calc
@@ -715,28 +712,33 @@ theorem canonical_transverse_restriction (m : ℕ) {R : H →L[ℂ] H} {ellB s :
         _ = ‖J‖ * ‖K‖ * (ellB + ‖q‖ ^ 2) ^ (-s) := by ring
     dsimp only [bound]
     calc
-      ((2 * Real.pi) ^ m)⁻¹ * ‖𝓕 (fun y ↦ (η y : ℂ)) (ε • q)‖ ^ 2 *
+      ((2 * Real.pi) ^ m)⁻¹ *
+          ‖𝓕 (fun y ↦ (η y : ℂ)) (ε • ((2 * Real.pi)⁻¹ • q))‖ ^ 2 *
           ‖⟪J, shiftedResolventPower R (‖q‖ ^ 2) s K⟫‖ ≤
         ((2 * Real.pi) ^ m)⁻¹ * Cη ^ 2 * (‖J‖ * ‖K‖ * (ellB + ‖q‖ ^ 2) ^ (-s)) :=
         mul_le_mul (mul_le_mul_of_nonneg_left hf_le (by positivity)) hinner_le
           (norm_nonneg _) (by positivity)
       _ = ((2 * Real.pi) ^ m)⁻¹ * Cη ^ 2 * (‖J‖ * ‖K‖) * (ellB + ‖q‖ ^ 2) ^ (-s) := by ring
   · refine Eventually.of_forall fun q ↦ ?_
-    have hlim_smul : Tendsto (fun ε : ℝ ↦ ε • q) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-      have hc : Continuous (fun ε : ℝ ↦ ε • q) := continuous_id.smul continuous_const
+    have hlim_smul : Tendsto (fun ε : ℝ ↦ ε • ((2 * Real.pi)⁻¹ • q)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+      have hc : Continuous (fun ε : ℝ ↦ ε • ((2 * Real.pi)⁻¹ • q)) :=
+        continuous_id.smul continuous_const
       simpa using (hc.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
-    have hlim_f : Tendsto (fun ε : ℝ ↦ 𝓕 (fun y ↦ (η y : ℂ)) (ε • q))
+    have hlim_f : Tendsto (fun ε : ℝ ↦ 𝓕 (fun y ↦ (η y : ℂ)) (ε • ((2 * Real.pi)⁻¹ • q)))
         (𝓝[>] (0 : ℝ)) (𝓝 1) := by
       rw [← hfourier_zero]
       exact (hcont_fourier.tendsto 0).comp hlim_smul
     have hlim_norm : Tendsto (fun ε : ℝ ↦
-        ((2 * Real.pi) ^ m)⁻¹ * ‖𝓕 (fun y ↦ (mollifierRescale m η ε y : ℂ)) q‖ ^ 2)
+        ((2 * Real.pi) ^ m)⁻¹ *
+          ‖𝓕 (fun y ↦ (mollifierRescale m η ε y : ℂ)) ((2 * Real.pi)⁻¹ • q)‖ ^ 2)
         (𝓝[>] (0 : ℝ)) (𝓝 (((2 * Real.pi) ^ m)⁻¹ * 1)) := by
       have hev : (fun ε : ℝ ↦
-          ((2 * Real.pi) ^ m)⁻¹ * ‖𝓕 (fun y ↦ (mollifierRescale m η ε y : ℂ)) q‖ ^ 2) =ᶠ[𝓝[>] 0]
-          fun ε : ℝ ↦ ((2 * Real.pi) ^ m)⁻¹ * ‖𝓕 (fun y ↦ (η y : ℂ)) (ε • q)‖ ^ 2 := by
+          ((2 * Real.pi) ^ m)⁻¹ *
+            ‖𝓕 (fun y ↦ (mollifierRescale m η ε y : ℂ)) ((2 * Real.pi)⁻¹ • q)‖ ^ 2) =ᶠ[𝓝[>] 0]
+          fun ε : ℝ ↦ ((2 * Real.pi) ^ m)⁻¹ *
+            ‖𝓕 (fun y ↦ (η y : ℂ)) (ε • ((2 * Real.pi)⁻¹ • q))‖ ^ 2 := by
         filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
-        rw [fourier_mollifierRescale m η hε q]
+        rw [fourier_mollifierRescale m η hε ((2 * Real.pi)⁻¹ • q)]
       refine Tendsto.congr' hev.symm ?_
       simpa using tendsto_const_nhds.mul ((hlim_f.norm).pow 2)
     exact hlim_norm.smul tendsto_const_nhds

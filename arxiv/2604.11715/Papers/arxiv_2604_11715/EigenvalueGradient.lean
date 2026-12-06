@@ -10,12 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Matrix.PencilVariation
 public import Papers.arxiv_2604_11715.KoopmanFormulation
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
+import PaperLib.Analysis.Matrix.HermitianRayleigh
+import PaperLib.Analysis.Matrix.PencilVariation
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
 /-!
@@ -58,7 +59,7 @@ This module formalizes Proposition 1 and analyticity of `C(α, β)` in Section I
   - Section III, analyticity and unit-eigenvector optimality for `C(α, β)` (line 180):
     `contDiff_matC_apply`, `analyticOnNhd_matC_apply`, `analyticAt_matC_apply`,
     `isSmallestUnitEigenvector_uM`, `isSmallestUnitEigenvector_iff_paramLoss_eq_lambdaM`.
-  - Section III, Proposition 1 (`\label{prop:simple-spectrum-gradient}`, lines 190–258):
+  - Section III, Proposition 1 (lines 190–258):
     `HasSimpleSpectrum`,
     `HasSimpleSmallestEigenvalue`, `IsSmallestUnitEigenvector`,
     `hasDerivAt_eigenvalue_of_hasDerivAt_eigenpair`, `hasFDerivAt_minEigenvalue`,
@@ -84,6 +85,7 @@ variable {M : ℕ}
 
 /-- A Hermitian matrix `A ∈ ℂ^{M × M}` has a **simple spectrum** (Section III, lines 183 and 192)
 if its ascending eigenvalue enumeration `hA.eigenvaluesInc` is strictly increasing. -/
+@[nolint defsWithUnderscore]
 def HasSimpleSpectrum {A : Matrix (Fin M) (Fin M) ℂ} (hA : A.IsHermitian) : Prop :=
   StrictMono hA.eigenvaluesInc
 
@@ -105,6 +107,7 @@ theorem hasSimpleSpectrum_iff_injective {A : Matrix (Fin M) (Fin M) ℂ} (hA : A
 
 /-- The smallest eigenvalue `hA.minEigenvalue` of `A ∈ ℂ^{M × M}` is **simple**
 (Section III, line 192) if `hA.minEigenvalue < hA.eigenvaluesInc k` for all `k ≠ 0`. -/
+@[nolint defsWithUnderscore]
 def HasSimpleSmallestEigenvalue [NeZero M] {A : Matrix (Fin M) (Fin M) ℂ}
     (hA : A.IsHermitian) : Prop :=
   ∀ k : Fin (Fintype.card (Fin M)), k ≠ ⟨0, by rw [Fintype.card_fin]; exact NeZero.pos M⟩ →
@@ -137,6 +140,7 @@ theorem HasSimpleSpectrum.hasSimpleSmallestEigenvalue [NeZero M] {A : Matrix (Fi
 /-- A vector `u ∈ ℂ^M` is a **unit eigenvector associated with the smallest eigenvalue**
 `hA.minEigenvalue` of `A` (Proposition 1, lines 193–197) if `A *ᵥ u = λ_min(A) • u` and
 `u† u = 1`. -/
+@[nolint defsWithUnderscore]
 def IsSmallestUnitEigenvector [NeZero M] {A : Matrix (Fin M) (Fin M) ℂ}
     (hA : A.IsHermitian) (u : Fin M → ℂ) : Prop :=
   A *ᵥ u = (hA.minEigenvalue : ℂ) • u ∧ star u ⬝ᵥ u = 1
@@ -244,6 +248,7 @@ open scoped Matrix.Norms.L2Operator
 variable {M : ℕ}
 
 /-- The index `0` in `Fin (Fintype.card (Fin M))` for `M ≠ 0`. -/
+@[nolint defsWithUnderscore]
 abbrev zeroFinCard [NeZero M] : Fin (Fintype.card (Fin M)) :=
   ⟨0, by rw [Fintype.card_fin]; exact NeZero.pos M⟩
 
@@ -514,6 +519,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The continuous `ℝ`-linear functional `v ↦ Re(u₀† (C'(v) *ᵥ u₀))` representing the Fréchet
 derivative of `p ↦ (hC p).minEigenvalue` at `p₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def minEigenvalueFDeriv
     (C' : Fin M → Fin M → (E →L[ℝ] ℂ)) (u₀ : Fin M → ℂ) : E →L[ℝ] ℝ :=
   Complex.reCLM.comp (∑ i : Fin M, ∑ j : Fin M,
@@ -649,6 +655,7 @@ theorem isHermitian_of_hasDerivAt {A : ℝ → Matrix (Fin M) (Fin M) ℂ} (hA :
   exact hstar.unique (hA' i j)
 
 /-- Entrywise partial derivative matrix `∂C/∂α (α₀, β₀)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def partialAlpha (C : ℝ × ℝ → Matrix (Fin M) (Fin M) ℂ)
     (α₀ β₀ : ℝ) : Matrix (Fin M) (Fin M) ℂ :=
   fun i j ↦ deriv (fun α ↦ C (α, β₀) i j) α₀
@@ -659,6 +666,7 @@ lemma partialAlpha_def (C : ℝ × ℝ → Matrix (Fin M) (Fin M) ℂ) (α₀ β
   rfl
 
 /-- Entrywise partial derivative matrix `∂C/∂β (α₀, β₀)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def partialBeta (C : ℝ × ℝ → Matrix (Fin M) (Fin M) ℂ)
     (α₀ β₀ : ℝ) : Matrix (Fin M) (Fin M) ℂ :=
   fun i j ↦ deriv (fun β ↦ C (α₀, β) i j) β₀
@@ -724,11 +732,10 @@ theorem ofReal_deriv_minEigenvalue_snd :
 
 end TwoParam
 
-/-- **Unified statement of Proposition 1 (`\label{prop:simple-spectrum-gradient}`, lines
-190–210)**: assuming `C` is `C^1` on `ℝ × ℝ`, has simple
-spectrum at `(α₀, β₀)`, and `u₀` is a unit eigenvector associated with
+/-- **Unified statement of Proposition 1 (`main.tex:190-211`)**: assuming `C` is `C^1` on `ℝ × ℝ`,
+has simple spectrum at `(α₀, β₀)`, and `u₀` is a unit eigenvector associated with
 `(hC (α₀, β₀)).minEigenvalue`, `minEigenvalue` is jointly Fréchet differentiable at `(α₀, β₀)`
-and both partial derivatives satisfy `\eqref{eq:eigval-gradient}`. -/
+and both partial derivatives satisfy Eq. (7) (`main.tex:199-210`). -/
 theorem proposition_one [NeZero M] {C : ℝ × ℝ → Matrix (Fin M) (Fin M) ℂ}
     (hC : ∀ p, (C p).IsHermitian)
     (hC1 : ∀ i j, ContDiff ℝ 1 (fun p : ℝ × ℝ ↦ C p i j))
@@ -881,7 +888,7 @@ end LambdaM
 /-- **Bundled Proposition 1 for `lambdaM G x t`**: when `matC G x t` has simple spectrum at
 `(α₀, β₀)`, `lambdaM G x t`
 is jointly differentiable at `(α₀, β₀)` and both partial derivatives satisfy
-`\eqref{eq:eigval-gradient}` at `u₀` (e.g. `u₀ = uM G x t α₀ β₀`). -/
+Eq. (7) (`main.tex:199-210`) at `u₀` (e.g. `u₀ = uM G x t α₀ β₀`). -/
 theorem proposition_one_matC [NeZero M] (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
     (t : Fin (N + 1) → ℝ) {α₀ β₀ : ℝ}
     (hsimple : HasSimpleSpectrum (isHermitian_matC G x t α₀ β₀))
@@ -901,6 +908,7 @@ theorem proposition_one_matC [NeZero M] (G : X → Fin M → ℂ) (x : Fin (N + 
 
 /-- Concrete `2`-element dictionary on `3` sample states (`N = 2, M = 2`) providing an explicit
 intended-domain non-vacuity witness for `HasSimpleSpectrum` and Proposition 1. -/
+@[nolint defsWithUnderscore]
 def witnessDict : Fin 3 → Fin 2 → ℂ := ![![0, 0], ![1, 0], ![1, 2]]
 
 /-- Definitional unfolding of `witnessDict`. -/
@@ -908,6 +916,7 @@ lemma witnessDict_def : witnessDict = ![![0, 0], ![1, 0], ![1, 2]] := by
   rfl
 
 /-- Concrete sample timestamps `t_k = k` for `k ∈ {0, 1, 2}`. -/
+@[nolint defsWithUnderscore]
 def witnessTimes : Fin 3 → ℝ := fun k ↦ (k : ℝ)
 
 /-- Definitional unfolding of `witnessTimes`. -/

@@ -69,7 +69,7 @@ Lemma 6 (`exists_monotoneTM_of_isCESupermartingale`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_01005
 
@@ -155,9 +155,8 @@ structure MonotoneTM where
   /-- Prefix-monotonicity of `stepOutput` simultaneously in time `t₁ ≤ t₂` and input `s₁ <+: s₂`. -/
   stepOutput_mono :
     ∀ ⦃t₁ t₂ : ℕ⦄ ⦃s₁ s₂ : List Bool⦄, t₁ ≤ t₂ → s₁ <+: s₂ → stepOutput t₁ s₁ <+: stepOutput t₂ s₂
-
+attribute [nolint defsWithUnderscore] MonotoneTM.stepOutput
 namespace MonotoneTM
-
 /-- Time-monotonicity of `MonotoneTM.stepOutput` on a fixed input string `s`. -/
 lemma stepOutput_mono_time (M : MonotoneTM) {t₁ t₂ : ℕ} (ht : t₁ ≤ t₂) (s : List Bool) :
     M.stepOutput t₁ s <+: M.stepOutput t₂ s := M.stepOutput_mono ht (List.prefix_refl s)
@@ -165,10 +164,11 @@ lemma stepOutput_mono_time (M : MonotoneTM) {t₁ t₂ : ℕ} (ht : t₁ ≤ t�
 lemma stepOutput_mono_input (M : MonotoneTM) (t : ℕ) {s₁ s₂ : List Bool} (hs : s₁ <+: s₂) :
     M.stepOutput t s₁ <+: M.stepOutput t s₂ := M.stepOutput_mono le_rfl hs
 /-- Finite-input coding $M(s) \sqsupseteq x$: `x` is a prefix of `M.stepOutput t s` for some `t`. -/
-def CodesFor (M : MonotoneTM) (s x : List Bool) : Prop := ∃ t : ℕ, x <+: M.stepOutput t s
+@[expose, nolint defsWithUnderscore] def CodesFor (M : MonotoneTM) (s x : List Bool) : Prop :=
+  ∃ t : ℕ, x <+: M.stepOutput t s
 /-- Definitional unfolding of `MonotoneTM.CodesFor`. -/
 lemma codesFor_def (M : MonotoneTM) (s x : List Bool) :
-    M.CodesFor s x = (∃ t : ℕ, x <+: M.stepOutput t s) := rfl
+    M.CodesFor s x = (∃ t : ℕ, x <+: M.stepOutput t s) := by rfl
 /-- Logical characterization of `MonotoneTM.CodesFor`. -/
 @[simp, grind =] lemma codesFor_iff {M : MonotoneTM} {s x : List Bool} :
     M.CodesFor s x ↔ ∃ t : ℕ, x <+: M.stepOutput t s := Iff.rfl
@@ -200,11 +200,12 @@ theorem rePred_codesFor (M : MonotoneTM) :
         (Computable.fst.comp Computable.fst))).computablePred).of_eq fun _ ↦ by simp
   exact ComputablePred.rePred_exists hpred
 /-- Infinite-stream coding $M(\omega) \sqsupseteq x$: some prefix of `ω` codes for `x` on `M`. -/
+@[expose, nolint defsWithUnderscore]
 def StreamCodesFor (M : MonotoneTM) (ω : ℕ → Bool) (x : List Bool) : Prop :=
   ∃ n : ℕ, M.CodesFor (Computability.prefixWord ω n) x
 /-- Definitional unfolding of `MonotoneTM.StreamCodesFor`. -/
 lemma streamCodesFor_def (M : MonotoneTM) (ω : ℕ → Bool) (x : List Bool) :
-    M.StreamCodesFor ω x = (∃ n : ℕ, M.CodesFor (Computability.prefixWord ω n) x) := rfl
+    M.StreamCodesFor ω x = (∃ n : ℕ, M.CodesFor (Computability.prefixWord ω n) x) := by rfl
 /-- Logical characterization of `MonotoneTM.StreamCodesFor`. -/
 @[simp, grind =] lemma streamCodesFor_iff {M : MonotoneTM} {ω : ℕ → Bool} {x : List Bool} :
     M.StreamCodesFor ω x ↔ ∃ n : ℕ, M.CodesFor (Computability.prefixWord ω n) x := Iff.rfl
@@ -223,7 +224,8 @@ theorem setOf_streamCodesFor_eq_biUnion (M : MonotoneTM) (x : List Bool) :
     {ω : ℕ → Bool | M.StreamCodesFor ω x} =
       ⋃ (s : List Bool) (_ : M.CodesFor s x), PiNat.wordCylinder s := by
   ext ω
-  simp only [Set.mem_ofPred_eq, streamCodesFor_iff_exists_wordCylinder, Set.mem_iUnion, exists_prop]
+  simp only [Set.mem_ofPred_eq, streamCodesFor_iff_exists_wordCylinder (M := M), Set.mem_iUnion,
+    exists_prop]
 /-- For every `M` and `x`, `{ω | M.StreamCodesFor ω x}` is an open subset of Cantor space. -/
 theorem isOpen_setOf_streamCodesFor (M : MonotoneTM) (x : List Bool) :
     IsOpen {ω : ℕ → Bool | M.StreamCodesFor ω x} := by
@@ -247,30 +249,32 @@ theorem setOf_streamCodesFor_child_subset (M : MonotoneTM) (x : List Bool) (b : 
     {ω | M.StreamCodesFor ω (x ++ [b])} ⊆ {ω | M.StreamCodesFor ω x} :=
   fun _ ⟨n, hn⟩ ↦ ⟨n, hn.of_isPrefixOutput (List.prefix_append x [b])⟩
 /-- The prefix-free set $\lfloor s : M(s) \sqsupseteq x \rfloor$ of minimal coding inputs. -/
-def minimalCodes (M : MonotoneTM) (x : List Bool) : Set (List Bool) :=
+@[expose] def minimalCodes (M : MonotoneTM) (x : List Bool) : Set (List Bool) :=
   Computability.minimalPrefixes {s : List Bool | M.CodesFor s x}
 /-- Definitional unfolding of `MonotoneTM.minimalCodes`. -/
 lemma minimalCodes_def (M : MonotoneTM) (x : List Bool) :
-    M.minimalCodes x = Computability.minimalPrefixes {s : List Bool | M.CodesFor s x} := rfl
+    M.minimalCodes x = Computability.minimalPrefixes {s : List Bool | M.CodesFor s x} := by rfl
 /-- The set `M.minimalCodes x` of minimal coding programs is prefix-free. -/
 theorem isPrefixFree_minimalCodes (M : MonotoneTM) (x : List Bool) :
     InformationTheory.IsPrefixFree (M.minimalCodes x) :=
-  Computability.isPrefixFree_minimalPrefixes _
+  Computability.isPrefixFree_minimalPrefixes {s : List Bool | M.CodesFor s x}
 /-- The stream coding event `{ω | M.StreamCodesFor ω x}` decomposes over `M.minimalCodes x`. -/
 theorem setOf_streamCodesFor_eq_biUnion_minimalCodes (M : MonotoneTM) (x : List Bool) :
     {ω : ℕ → Bool | M.StreamCodesFor ω x} = ⋃ s ∈ M.minimalCodes x, PiNat.wordCylinder s :=
   (M.setOf_streamCodesFor_eq_biUnion x).trans
     (Computability.biUnion_minimalPrefixes_wordCylinder {s : List Bool | M.CodesFor s x}).symm
 /-- Two monotone Turing machines `M₁` and `M₂` are coding-equivalent if `CodesFor` agrees. -/
-def CodingEquiv (M₁ M₂ : MonotoneTM) : Prop := ∀ s x : List Bool, M₁.CodesFor s x ↔ M₂.CodesFor s x
+@[expose, nolint defsWithUnderscore] def CodingEquiv (M₁ M₂ : MonotoneTM) : Prop :=
+  ∀ s x : List Bool, M₁.CodesFor s x ↔ M₂.CodesFor s x
 /-- Definitional unfolding of `MonotoneTM.CodingEquiv`. -/
 lemma codingEquiv_def (M₁ M₂ : MonotoneTM) :
-    M₁.CodingEquiv M₂ = (∀ s x : List Bool, M₁.CodesFor s x ↔ M₂.CodesFor s x) := rfl
+    M₁.CodingEquiv M₂ = (∀ s x : List Bool, M₁.CodesFor s x ↔ M₂.CodesFor s x) := by rfl
 /-- Logical characterization of `MonotoneTM.CodingEquiv`. -/
 @[simp, grind =] lemma codingEquiv_iff {M₁ M₂ : MonotoneTM} :
     M₁.CodingEquiv M₂ ↔ ∀ s x : List Bool, M₁.CodesFor s x ↔ M₂.CodesFor s x := Iff.rfl
 /-- Reflexivity of `MonotoneTM.CodingEquiv`. -/
-@[refl] theorem CodingEquiv.refl (M : MonotoneTM) : M.CodingEquiv M := fun _ _ ↦ Iff.rfl
+@[refl] theorem CodingEquiv.refl (M : MonotoneTM) : M.CodingEquiv M :=
+  fun s x ↦ (Iff.rfl : M.CodesFor s x ↔ M.CodesFor s x)
 /-- Symmetry of `MonotoneTM.CodingEquiv`. -/
 @[symm] theorem CodingEquiv.symm {M₁ M₂ : MonotoneTM} (h : M₁.CodingEquiv M₂) :
     M₂.CodingEquiv M₁ := fun s x ↦ (h s x).symm
@@ -291,14 +295,16 @@ export MonotoneTM (CodesFor codesFor_def codesFor_iff codesFor_nil rePred_codesF
 
 /-! ### Section 2.1: Solomonoff Semimeasure $P_M$ -/
 /-- The Solomonoff semimeasure $P_M(x) := \lambda(\{\omega : M(\omega) \sqsupseteq x\})$. -/
-noncomputable def solomonoffSemimeasure (M : MonotoneTM) (x : List Bool) : ℝ :=
+@[expose] noncomputable def solomonoffSemimeasure (M : MonotoneTM) (x : List Bool) : ℝ :=
   Computability.fairCoinMeasure.real {ω : ℕ → Bool | M.StreamCodesFor ω x}
+attribute [nolint defsWithUnderscore] MonotoneTM.minimalCodes solomonoffSemimeasure
 /-- Definitional unfolding of `solomonoffSemimeasure`. -/
 lemma solomonoffSemimeasure_def (M : MonotoneTM) (x : List Bool) : solomonoffSemimeasure M x =
-    Computability.fairCoinMeasure.real {ω : ℕ → Bool | M.StreamCodesFor ω x} := rfl
+    Computability.fairCoinMeasure.real {ω : ℕ → Bool | M.StreamCodesFor ω x} := by rfl
 /-- The Solomonoff semimeasure `solomonoffSemimeasure M x` is nonnegative for all `M` and `x`. -/
 theorem solomonoffSemimeasure_nonneg (M : MonotoneTM) (x : List Bool) :
-    0 ≤ solomonoffSemimeasure M x := MeasureTheory.measureReal_nonneg
+    0 ≤ solomonoffSemimeasure M x := by
+  rw [solomonoffSemimeasure_def M x]; exact MeasureTheory.measureReal_nonneg
 /-- On the empty string `[]`, every monotone Turing machine assigns Solomonoff semimeasure `1`. -/
 @[simp] theorem solomonoffSemimeasure_nil (M : MonotoneTM) : solomonoffSemimeasure M [] = 1 := by
   have huniv : {ω : ℕ → Bool | M.StreamCodesFor ω []} = Set.univ :=
@@ -426,7 +432,7 @@ theorem isLeftCE_solomonoffSemimeasure (M : MonotoneTM) :
     ((Computable.const ()).pair Computable.id)
 /-! ### Section 2.2: Concrete Monotone Turing Machines -/
 /-- The silent monotone Turing machine that never writes any symbol to its output tape. -/
-def silentTM : MonotoneTM where
+@[expose, nolint defsWithUnderscore] def silentTM : MonotoneTM where
   stepOutput _ _ := []
   computable_stepOutput := (Computable.const []).to₂
   stepOutput_zero _ := rfl
@@ -438,7 +444,7 @@ def silentTM : MonotoneTM where
     ext ω; simp [StreamCodesFor, CodesFor, silentTM, hx]
   rw [solomonoffSemimeasure_def, hemp, MeasureTheory.measureReal_empty]
 /-- The identity monotone Turing machine $U_I$ (Section 2.2, line 131), outputting `s.take t`. -/
-def identityTM : MonotoneTM where
+@[expose, nolint defsWithUnderscore] def identityTM : MonotoneTM where
   stepOutput t s := s.take t
   computable_stepOutput := Primrec.list_take.to_comp.to₂
   stepOutput_zero _ := rfl
@@ -465,7 +471,7 @@ def identityTM : MonotoneTM where
     exact ⟨x.length, ⟨[], by simp [Computability.mem_wordCylinder_iff_prefixWord.mp hω]⟩⟩
   rw [solomonoffSemimeasure_def, hset, Computability.fairCoinMeasure_real_wordCylinder]
 /-- The all-zeroes monotone Turing machine $U_0$ (Section 2.2, line 133), outputting `0^t`. -/
-def allZeroesTM : MonotoneTM where
+@[expose, nolint defsWithUnderscore] def allZeroesTM : MonotoneTM where
   stepOutput t _ := List.replicate t false
   computable_stepOutput := (Computability.primrec_natAsString.comp Primrec.fst).to_comp.to₂
   stepOutput_zero _ := rfl
@@ -485,7 +491,7 @@ theorem allZeroesTM_codesFor_replicate (s : List Bool) (n : ℕ) :
 /-! ### Canonical Effective Enumeration of All Monotone Turing Machines -/
 
 /-- Primitive-recursive decoding of `m : ℕ` into an input-output pair of binary words. -/
-def stageCodePair (m : ℕ) : List Bool × List Bool :=
+@[nolint defsWithUnderscore] def stageCodePair (m : ℕ) : List Bool × List Bool :=
   (Computability.binaryWordEquiv m.unpair.1, Computability.binaryWordEquiv m.unpair.2)
 private lemma primrec_stageCodePair : Primrec stageCodePair :=
   (Computability.primrec_binaryWordEquiv.comp (Primrec.fst.comp Primrec.unpair)).pair
@@ -494,7 +500,7 @@ private lemma stageCodePair_surjective : Function.Surjective stageCodePair := fu
   ⟨Nat.pair (Computability.binaryWordEquiv.symm s) (Computability.binaryWordEquiv.symm x), by
     simp [stageCodePair]⟩
 /-- Boolean prefix-compatibility test for two input-output word pairs `p, q`. -/
-def pairCompat (p q : List Bool × List Bool) : Bool :=
+@[nolint defsWithUnderscore] def pairCompat (p q : List Bool × List Bool) : Bool :=
   decide ((p.1 <+: q.1 ∨ q.1 <+: p.1) → (p.2 <+: q.2 ∨ q.2 <+: p.2))
 private lemma primrec_pairCompat : Primrec₂ pairCompat := by
   let P2 := (List Bool × List Bool) × (List Bool × List Bool)
@@ -510,7 +516,7 @@ private lemma primrec_pairCompat : Primrec₂ pairCompat := by
   by_cases hp1 : p.1 <+: q.1 ∨ q.1 <+: p.1 <;>
     by_cases hp2 : p.2 <+: q.2 ∨ q.2 <+: p.2 <;> simp [pairCompat, hp1, hp2]
 /-- Stage-`t` list of pairwise prefix-compatible input-output pairs accepted from Kleene code. -/
-def rawPairs (e : ℕ) : ℕ → List (List Bool × List Bool)
+@[nolint defsWithUnderscore] def rawPairs (e : ℕ) : ℕ → List (List Bool × List Bool)
   | 0 => []
   | t + 1 =>
     let acc := rawPairs e t; let p := stageCodePair t.unpair.2
@@ -582,7 +588,7 @@ private lemma exists_dom_of_mem_rawPairs {e t : ℕ} {p : List Bool × List Bool
     · exact ih hp
 
 /-- Longest binary word in a list `L : List (List Bool)` (defaulting to `[]`). -/
-def longestPrefixWord : List (List Bool) → List Bool
+@[nolint defsWithUnderscore] def longestPrefixWord : List (List Bool) → List Bool
   | [] => []
   | w :: L => let u := longestPrefixWord L; if u.length ≤ w.length then w else u
 private lemma primrec_longestPrefixWord : Primrec longestPrefixWord := by
@@ -627,8 +633,8 @@ private lemma longestPrefixWord_mono {L₁ L₂ : List (List Bool)}
     longestPrefixWord L₁ <+: longestPrefixWord L₂ :=
   (longestPrefixWord_eq_nil_or_mem L₁).elim (fun h ↦ h ▸ List.nil_prefix)
     (fun h ↦ isPrefix_longestPrefixWord hcomp (hsub h))
-
 /-- Candidate output words for `enumMonotoneTM e` at step `t` on input `s`. -/
+@[nolint defsWithUnderscore]
 def enumCandidateOutputs (e t : ℕ) (s : List Bool) : List (List Bool) :=
   ((rawPairs e t).filter (fun p ↦ decide (p.1 <+: s))).map Prod.snd
 private lemma prefix_comparable_enumCandidateOutputs (e t : ℕ) (s : List Bool) :
@@ -648,7 +654,7 @@ private lemma subset_enumCandidateOutputs (e : ℕ) {t₁ t₂ : ℕ} {s₁ s₂
   rcases hx with ⟨s', hmem, hs'⟩; exact ⟨s', subset_rawPairs_of_le ht hmem, hs'.trans hs⟩
 /-- Canonical effective enumeration of monotone Turing machines `enumMonotoneTM e`, constructed by
 filtering the stage-`t` prefix-compatible output pairs enumerated by Kleene code `e`. -/
-def enumMonotoneTM (e : ℕ) : MonotoneTM where
+@[nolint defsWithUnderscore] def enumMonotoneTM (e : ℕ) : MonotoneTM where
   stepOutput t s := longestPrefixWord (enumCandidateOutputs e t s)
   computable_stepOutput := by
     have hfilt := computable_list_filter (computable_rawPairs.comp (Computable.const e)
@@ -781,7 +787,7 @@ private def dyadicCount (e t : ℕ) (x : List Bool) : ℕ :=
 private lemma computable_dyadicCount (e : ℕ) : Computable₂ (dyadicCount e) :=
   computable_dyadicCountAux (Computability.computable_superEnvelope_trimmedBetList.comp
     (((Computable.const e).pair Computable.fst).pair Computable.snd)).to₂
-@[simp] private lemma dyadicCount_nil (e t : ℕ) : dyadicCount e t [] = 2 ^ t := rfl
+@[simp] private lemma dyadicCount_nil (e t : ℕ) : dyadicCount e t [] = 2 ^ t := by rfl
 private lemma dyadicCount_of_lt (e : ℕ) {t : ℕ} {x : List Bool} (h : t < x.length) :
     dyadicCount e t x = 0 := by
   have hx : x ≠ [] := by rintro rfl; simp at h
@@ -1487,5 +1493,4 @@ theorem exists_monotoneTM_of_isCESupermartingale {d : List Bool → ℝ}
       solomonoffSemimeasure M x = (2 : ℝ)⁻¹ ^ x.length * d x := by
   obtain ⟨e, he⟩ := Computability.exists_enumCESupermartingale_eq_of_nil_le_one hd hnil
   refine ⟨woodTM e, fun x hx ↦ ?_⟩; rw [solomonoffSemimeasure_woodTM e hx, he x]
-
 end Papers.arxiv_2608_01005

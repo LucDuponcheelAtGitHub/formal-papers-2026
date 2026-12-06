@@ -52,27 +52,27 @@ bias-corrected weighted-logistic definitions live directly in this module.
 
 From `journal_paper.tex` (`arXiv:2606.04709`):
 
-- `\label{eq:general_GRN}`: `RegulatoryNetwork`, `RegulatoryNetwork.HasPosParams`,
-  `RegulatoryNetwork.IsUnitMagnitude`, `RegulatoryNetwork.activators`,
-  `RegulatoryNetwork.repressors`, `RegulatoryNetwork.inDegree`.
-- `\label{subsec:logistic_blocks}`,
-  `\label{eq:logistic_repression}`: `logisticAct`, `logisticRep` and their calculus API.
-- `\label{subsec:product_baseline}`, `\label{eq:f_prod_def}`:
-  `RegExpr`, `deMorganOr`, `RegulatoryNetwork.prodReg`, `RegulatoryNetwork.prodVecField`.
-- `\label{subsec:samuilik_def}`, `\label{eq:samuilik_def}`: `samuilikReg`,
+- Section 2, Eq. (3) (`journal_paper.tex:478`): `RegulatoryNetwork`,
+  `RegulatoryNetwork.HasPosParams`, `RegulatoryNetwork.IsUnitMagnitude`,
+  `RegulatoryNetwork.activators`, `RegulatoryNetwork.repressors`, `RegulatoryNetwork.inDegree`.
+- Section 2.1, Eq. (4)–(5) (`journal_paper.tex:489–500`): `logisticAct`, `logisticRep` and their
+  calculus API.
+- Section 2.2, Eq. (6)–(7) (`journal_paper.tex:518–561`): `RegExpr`, `deMorganOr`,
+  `RegulatoryNetwork.prodReg`, `RegulatoryNetwork.prodVecField`.
+- Section 2.3, Eq. (9) (`journal_paper.tex:609–619`): `samuilikReg`,
   `samuilikCanonicalThreshold`, `samuilikVecField`.
-- `\label{def:weighted_model}`, `\label{eq:weighted_def}`: `RegulatoryNetwork.weightedSum`,
-  `RegulatoryNetwork.wgtReg`, `RegulatoryNetwork.wgtVecField`.
-- `\label{def:bcw_model}`, `\label{eq:generic_corrected}`:
-  `bcwLogitShift`, `RegulatoryNetwork.bcwBias`, `RegulatoryNetwork.bcwReg`,
-  `RegulatoryNetwork.bcwVecField`, `RegulatoryNetwork.shiftedWgtReg`.
+- Section 2.4, Definition 1, Eq. (10) (`journal_paper.tex:649–672`):
+  `RegulatoryNetwork.weightedSum`, `RegulatoryNetwork.wgtReg`, `RegulatoryNetwork.wgtVecField`.
+- Section 2.5, Definition 2, Eq. (13)–(15) (`journal_paper.tex:799–839`): `bcwLogitShift`,
+  `RegulatoryNetwork.bcwBias`, `RegulatoryNetwork.bcwReg`, `RegulatoryNetwork.bcwVecField`,
+  `RegulatoryNetwork.shiftedWgtReg`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped BigOperators ContDiff NNReal Topology
@@ -83,6 +83,7 @@ namespace Papers.arxiv_2606_04709
 
 /-- An `n`-gene regulatory network with synthesis rates `κ`, degradation rates `γ`,
 steepness `lam` (`λ`), signed interaction weights `w`, and regulator-specific thresholds `θ`. -/
+@[nolint defsWithUnderscore]
 abbrev RegulatoryNetwork (n : ℕ) := Dynamics.RegulatoryNetwork (Fin n)
 
 namespace RegulatoryNetwork
@@ -92,6 +93,7 @@ section BasicPredicates
 variable {n : ℕ} (G : RegulatoryNetwork n)
 
 /-- Standing strict positivity condition `λ > 0`, `κ_i > 0`, `γ_i > 0`, and `θ_{ij} > 0`. -/
+@[nolint defsWithUnderscore]
 abbrev HasPosParams : Prop := Dynamics.RegulatoryNetwork.HasPosParams G
 
 lemma hasPosParams_def :
@@ -105,6 +107,7 @@ lemma hasPosParams_iff :
   Dynamics.RegulatoryNetwork.hasPosParams_iff G
 
 /-- Unit-magnitude weight convention `|w_{ij}| = 1` on all active regulatory edges `w_{ij} ≠ 0`. -/
+@[nolint defsWithUnderscore]
 abbrev IsUnitMagnitude : Prop := Dynamics.RegulatoryNetwork.IsUnitMagnitude G
 
 lemma isUnitMagnitude_def : G.IsUnitMagnitude = (∀ i j, G.w i j ≠ 0 → |G.w i j| = 1) :=
@@ -119,14 +122,17 @@ theorem isUnitMagnitude_iff_eq_one_or_neg_one :
   Dynamics.RegulatoryNetwork.isUnitMagnitude_iff_eq_one_or_neg_one G
 
 /-- Finite set `𝒜_i` of activators of gene `i` (`w_{ij} > 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev activators (i : Fin n) : Finset (Fin n) :=
   Dynamics.RegulatoryNetwork.activators G i
 
 /-- Finite set `ℛ_i` of repressors of gene `i` (`w_{ij} < 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev repressors (i : Fin n) : Finset (Fin n) :=
   Dynamics.RegulatoryNetwork.repressors G i
 
 /-- Finite set `𝒜_i ∪ ℛ_i` of all active regulators of gene `i` (`w_{ij} ≠ 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev regulators (i : Fin n) : Finset (Fin n) :=
   Dynamics.RegulatoryNetwork.regulators G i
 
@@ -150,6 +156,7 @@ theorem activators_union_repressors_eq_regulators (i : Fin n) :
   Dynamics.RegulatoryNetwork.activators_union_repressors_eq_regulators G i
 
 /-- Total regulator count (in-degree) `m_i = |{j : w_{ij} ≠ 0}|` of gene `i`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev inDegree (i : Fin n) : ℕ := Dynamics.RegulatoryNetwork.inDegree G i
 
 lemma inDegree_def (i : Fin n) : G.inDegree i = (G.regulators i).card :=
@@ -161,6 +168,7 @@ theorem inDegree_eq_add_card (i : Fin n) :
   Dynamics.RegulatoryNetwork.inDegree_eq_add_card G i
 
 /-- Scaled regulator input `u_j = w_{ij} λ (x_j - θ_{ij})` for regulator `j` acting on gene `i`. -/
+@[nolint defsWithUnderscore]
 abbrev scaledInput (i j : Fin n) (x : Fin n → ℝ) : ℝ :=
   Dynamics.RegulatoryNetwork.scaledInput G i j x
 
@@ -174,6 +182,7 @@ lemma scaledInput_apply (i j : Fin n) (x : Fin n → ℝ) :
 
 /-- A configuration `x` is a critical point for gene `i` if every regulator `j` of `i` sits at its
 threshold `θ_{ij}`. -/
+@[nolint defsWithUnderscore]
 abbrev IsCriticalPointAt (i : Fin n) (x : Fin n → ℝ) : Prop :=
   Dynamics.RegulatoryNetwork.IsCriticalPointAt G i x
 
@@ -186,6 +195,7 @@ lemma isCriticalPointAt_iff {i : Fin n} {x : Fin n → ℝ} :
   Dynamics.RegulatoryNetwork.isCriticalPointAt_iff G
 
 /-- Canonical critical-point state `j ↦ θ_{ij}` for gene `i`. -/
+@[nolint defsWithUnderscore]
 abbrev criticalPointConfig (i : Fin n) : Fin n → ℝ :=
   Dynamics.RegulatoryNetwork.criticalPointConfig G i
 
@@ -201,6 +211,7 @@ theorem isCriticalPointAt_criticalPointConfig (i : Fin n) :
   Dynamics.RegulatoryNetwork.isCriticalPointAt_criticalPointConfig G i
 
 /-- Canonical critical-point equilibrium candidate `x_i^* = κ_i / (γ_i · 2^{m_i})`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def canonicalEquilibrium : Fin n → ℝ :=
   fun i ↦ G.κ i / (G.γ i * (2 : ℝ) ^ G.inDegree i)
 
@@ -212,6 +223,7 @@ lemma canonicalEquilibrium_apply (i : Fin n) :
     G.canonicalEquilibrium i = G.κ i / (G.γ i * (2 : ℝ) ^ G.inDegree i) := rfl
 
 /-- Critical-point self-consistency condition: `θ_{ij} = κ_j / (γ_j · 2^{m_j})` on active edges. -/
+@[expose, nolint defsWithUnderscore]
 def IsSelfConsistent : Prop :=
   ∀ i, ∀ j ∈ G.regulators i, G.θ i j = G.canonicalEquilibrium j
 
@@ -227,6 +239,7 @@ theorem isCriticalPointAt_canonicalEquilibrium (hSC : G.IsSelfConsistent) (i : F
     G.IsCriticalPointAt i G.canonicalEquilibrium := fun j hj ↦ (hSC i j hj).symm
 
 /-- Copy of `G` with logistic steepness replaced by `lam'`, preserving kinetics and topology. -/
+@[nolint defsWithUnderscore]
 abbrev withSteepness (lam' : ℝ) : RegulatoryNetwork n :=
   Dynamics.RegulatoryNetwork.withSteepness G lam'
 
@@ -257,6 +270,7 @@ lemma inDegree_withSteepness (lam' : ℝ) (i : Fin n) :
   Dynamics.RegulatoryNetwork.inDegree_withSteepness G lam' i
 
 /-- Copy of `G` with threshold matrix replaced by `θ'`, preserving kinetics and topology. -/
+@[nolint defsWithUnderscore]
 abbrev withθ (θ' : Matrix (Fin n) (Fin n) ℝ) : RegulatoryNetwork n :=
   Dynamics.RegulatoryNetwork.withθ G θ'
 
@@ -295,12 +309,14 @@ end RegulatoryNetwork
 section LogisticBlocks
 
 /-- Increasing logistic regulatory function `f⁺(x, θ, λ) = σ(λ(x - θ))` modeling activation. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev logisticAct (x θ lam : ℝ) : ℝ := Dynamics.logisticAct x θ lam
 
 lemma logisticAct_def (x θ lam : ℝ) : logisticAct x θ lam = Real.sigmoid (lam * (x - θ)) :=
   Dynamics.logisticAct_def x θ lam
 
 /-- Decreasing logistic regulatory function `f⁻(x, θ, λ) = σ(λ(θ - x))` modeling repression. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev logisticRep (x θ lam : ℝ) : ℝ := Dynamics.logisticRep x θ lam
 
 lemma logisticRep_def (x θ lam : ℝ) : logisticRep x θ lam = Real.sigmoid (lam * (θ - x)) :=
@@ -409,6 +425,7 @@ end LogisticBlocks
 /-! ### 3. Regulatory Model Definitions (§§2.2–2.5) -/
 
 /-- Recursive syntax of multi-gene Boolean regulatory rules with literal thresholds. -/
+@[nolint defsWithUnderscore]
 abbrev RegExpr (n : ℕ) := Dynamics.RegExpr (Fin n)
 
 namespace RegExpr
@@ -418,18 +435,23 @@ section Eval
 variable {n : ℕ}
 
 /-- Positive literal `x_j` with activation threshold `θ`. -/
-@[match_pattern] abbrev posLit (j : Fin n) (θ : ℝ) : RegExpr n := Dynamics.RegExpr.posLit j θ
+@[match_pattern, nolint defsWithUnderscore]
+abbrev posLit (j : Fin n) (θ : ℝ) : RegExpr n := Dynamics.RegExpr.posLit j θ
 
 /-- Logical negation `¬ e` (repression). -/
-@[match_pattern] abbrev not (e : RegExpr n) : RegExpr n := Dynamics.RegExpr.not e
+@[match_pattern, nolint defsWithUnderscore]
+abbrev not (e : RegExpr n) : RegExpr n := Dynamics.RegExpr.not e
 
 /-- Conjunction `⋀_l L_l` (cooperative AND co-regulation). -/
-@[match_pattern] abbrev conj (es : List (RegExpr n)) : RegExpr n := Dynamics.RegExpr.conj es
+@[match_pattern, nolint defsWithUnderscore]
+abbrev conj (es : List (RegExpr n)) : RegExpr n := Dynamics.RegExpr.conj es
 
 /-- Disjunction `⋁_l C_l` (independent OR activation via De Morgan product). -/
-@[match_pattern] abbrev disj (es : List (RegExpr n)) : RegExpr n := Dynamics.RegExpr.disj es
+@[match_pattern, nolint defsWithUnderscore]
+abbrev disj (es : List (RegExpr n)) : RegExpr n := Dynamics.RegExpr.disj es
 
 /-- Continuous-state sigmoidal evaluation `Φ(e)` of a Boolean regulatory expression `e`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev eval (lam : ℝ) (x : Fin n → ℝ) : RegExpr n → ℝ :=
   Dynamics.RegExpr.eval lam x
 
@@ -451,6 +473,7 @@ theorem eval_disj (lam : ℝ) (x : Fin n → ℝ) (es : List (RegExpr n)) :
   Dynamics.RegExpr.eval_disj lam x es
 
 /-- Classical Boolean truth-value evaluation of `RegExpr n`. -/
+@[nolint defsWithUnderscore]
 abbrev evalBool (b : Fin n → Bool) : RegExpr n → Bool := Dynamics.RegExpr.evalBool b
 
 lemma evalBool_posLit (b : Fin n → Bool) (j : Fin n) (θ : ℝ) :
@@ -471,6 +494,7 @@ lemma evalBool_disj (b : Fin n → Bool) (es : List (RegExpr n)) :
 
 /-- Predicate asserting that every conjunction and disjunction node in `e` is non-empty,
 excluding constant `0`/`1` empty products so that `Φ(e)` takes values strictly in `(0, 1)`. -/
+@[nolint defsWithUnderscore]
 abbrev IsProper : RegExpr n → Prop := Dynamics.RegExpr.IsProper
 
 lemma isProper_posLit (j : Fin n) (θ : ℝ) : (posLit j θ).IsProper ↔ True :=
@@ -489,6 +513,7 @@ lemma isProper_disj (es : List (RegExpr n)) :
 
 /-- Recursive predicate asserting that at state `x`, every literal `(j, θ)` occurring in `e` lies
 strictly on the side of `θ` prescribed by the Boolean valuation `b j`. -/
+@[nolint defsWithUnderscore]
 abbrev MatchesBoolState (x : Fin n → ℝ) (b : Fin n → Bool) : RegExpr n → Prop :=
   Dynamics.RegExpr.MatchesBoolState x b
 
@@ -513,6 +538,7 @@ end Eval
 end RegExpr
 
 /-- Finite-set De Morgan OR aggregator `1 - ∏_{l ∈ s} (1 - p l)` for independent pathways. -/
+@[nolint defsWithUnderscore]
 abbrev deMorganOr {ι : Type*} (s : Finset ι) (p : ι → ℝ) : ℝ := Dynamics.deMorganOr s p
 
 lemma deMorganOr_def {ι : Type*} (s : Finset ι) (p : ι → ℝ) :
@@ -525,6 +551,7 @@ variable {n : ℕ} (G : RegulatoryNetwork n)
 
 /-- Product-of-logistics regulatory function `f_i^{prod}(x)` combining activator factors `f⁺` and
 repressor factors `f⁻` multiplicatively. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev prodReg (i : Fin n) (x : Fin n → ℝ) : ℝ :=
   Dynamics.RegulatoryNetwork.prodReg G i x
 
@@ -535,6 +562,7 @@ lemma prodReg_def (i : Fin n) (x : Fin n → ℝ) :
   Dynamics.RegulatoryNetwork.prodReg_def G i x
 
 /-- Product-of-logistics ODE right-hand side `F_i^{prod}(x) = κ_i f_i^{prod}(x) - γ_i x_i`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev prodVecField (x : Fin n → ℝ) : Fin n → ℝ :=
   Dynamics.RegulatoryNetwork.prodVecField G x
 
@@ -550,6 +578,7 @@ end RegulatoryNetwork
 
 /-- Samuilik weighted-sum regulatory function `f_i^S(x) = σ(μ_i (∑_j w_{ij}^S x_j - θ_i^S))`
 with gene-specific steepness `μ_i` and a single shared threshold `θ_i^S` per gene. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def samuilikReg {n : ℕ} (μ : Fin n → ℝ) (wS : Matrix (Fin n) (Fin n) ℝ)
     (θS : Fin n → ℝ) (i : Fin n) (x : Fin n → ℝ) : ℝ :=
   Real.sigmoid (μ i * ((∑ j, wS i j * x j) - θS i))
@@ -559,6 +588,7 @@ lemma samuilikReg_def {n : ℕ} (μ : Fin n → ℝ) (wS : Matrix (Fin n) (Fin n
     samuilikReg μ wS θS i x = Real.sigmoid (μ i * ((∑ j, wS i j * x j) - θS i)) := rfl
 
 /-- Canonical Samuilik threshold prescription `θ_i^S = (1 / 2) ∑_j w_{ij}^S`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def samuilikCanonicalThreshold {n : ℕ} (wS : Matrix (Fin n) (Fin n) ℝ)
     (i : Fin n) : ℝ := (1 / 2 : ℝ) * ∑ j, wS i j
 
@@ -566,8 +596,9 @@ lemma samuilikCanonicalThreshold_def {n : ℕ} (wS : Matrix (Fin n) (Fin n) ℝ)
     samuilikCanonicalThreshold wS i = (1 / 2 : ℝ) * ∑ j, wS i j := rfl
 
 /-- Samuilik weighted-sum ODE right-hand side `κ_i f_i^S(x) - γ_i x_i`. -/
-noncomputable def samuilikVecField {n : ℕ} (κ γ μ : Fin n → ℝ) (wS : Matrix (Fin n) (Fin n) ℝ)
-    (θS : Fin n → ℝ) (x : Fin n → ℝ) : Fin n → ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def samuilikVecField {n : ℕ} (κ γ μ : Fin n → ℝ)
+    (wS : Matrix (Fin n) (Fin n) ℝ) (θS : Fin n → ℝ) (x : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦ κ i * samuilikReg μ wS θS i x - γ i * x i
 
 lemma samuilikVecField_def {n : ℕ} (κ γ μ : Fin n → ℝ) (wS : Matrix (Fin n) (Fin n) ℝ)
@@ -584,6 +615,7 @@ namespace RegulatoryNetwork
 variable {n : ℕ} (G : RegulatoryNetwork n)
 
 /-- Signed regulator displacement sum `S_i(x) = ∑_j w_{ij} (x_j - θ_{ij})`. -/
+@[nolint defsWithUnderscore]
 abbrev weightedSum (i : Fin n) (x : Fin n → ℝ) : ℝ :=
   Dynamics.RegulatoryNetwork.weightedSum G i x
 
@@ -596,6 +628,7 @@ lemma weightedSum_withSteepness (lam' : ℝ) (i : Fin n) (x : Fin n → ℝ) :
   Dynamics.RegulatoryNetwork.weightedSum_withSteepness G lam' i x
 
 /-- Unified unbiased weighted-logistic regulatory function `f_i^{wgt}(x) = σ(λ S_i(x))`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev wgtReg (i : Fin n) (x : Fin n → ℝ) : ℝ :=
   Dynamics.RegulatoryNetwork.wgtReg G i x
 
@@ -604,6 +637,7 @@ lemma wgtReg_def (i : Fin n) (x : Fin n → ℝ) :
   Dynamics.RegulatoryNetwork.wgtReg_def G i x
 
 /-- Unified unbiased weighted-logistic ODE right-hand side `κ_i f_i^{wgt}(x) - γ_i x_i`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev wgtVecField (x : Fin n → ℝ) : Fin n → ℝ :=
   Dynamics.RegulatoryNetwork.wgtVecField G x
 
@@ -618,6 +652,7 @@ lemma wgtVecField_apply (x : Fin n → ℝ) (i : Fin n) :
 end RegulatoryNetwork
 
 /-- Dimensionless combinatorial logit shift `c(m) = -log(2^m - 1)` depending solely on `m`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bcwLogitShift (m : ℕ) : ℝ := -Real.log ((2 : ℝ) ^ m - 1)
 
 lemma bcwLogitShift_def (m : ℕ) : bcwLogitShift m = -Real.log ((2 : ℝ) ^ m - 1) := rfl
@@ -630,7 +665,9 @@ namespace RegulatoryNetwork
 variable {n : ℕ} (G : RegulatoryNetwork n)
 
 /-- Combinatorial bias `b_i = -log(2^{m_i} - 1) / λ` of the bias-corrected weighted model. -/
-noncomputable def bcwBias (i : Fin n) : ℝ := -Real.log ((2 : ℝ) ^ G.inDegree i - 1) / G.lam
+@[expose, nolint defsWithUnderscore]
+noncomputable def bcwBias (i : Fin n) : ℝ :=
+  -Real.log ((2 : ℝ) ^ G.inDegree i - 1) / G.lam
 
 lemma bcwBias_def (i : Fin n) : G.bcwBias i = -Real.log ((2 : ℝ) ^ G.inDegree i - 1) / G.lam := rfl
 
@@ -640,6 +677,7 @@ theorem bcwBias_eq_logitShift_div (i : Fin n) :
 
 /-- Bias-corrected weighted-logistic regulatory function
 `f_i^{wgt,bc}(x) = σ(λ (S_i(x) + b_i))`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bcwReg (i : Fin n) (x : Fin n → ℝ) : ℝ :=
   Real.sigmoid (G.lam * (G.weightedSum i x + G.bcwBias i))
 
@@ -648,6 +686,7 @@ lemma bcwReg_def (i : Fin n) (x : Fin n → ℝ) :
 
 /-- Bias-corrected weighted-logistic ODE right-hand side
 `F_i(x) = κ_i f_i^{wgt,bc}(x) - γ_i x_i`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bcwVecField (x : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦ G.κ i * G.bcwReg i x - G.γ i * x i
 
@@ -659,6 +698,7 @@ lemma bcwVecField_apply (x : Fin n → ℝ) (i : Fin n) :
     G.bcwVecField x i = G.κ i * G.bcwReg i x - G.γ i * x i := rfl
 
 /-- One-parameter family of logit-shifted single-sigmoid models `f̃_i(x; c) = σ(λ S_i(x) + c)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def shiftedWgtReg (i : Fin n) (c : ℝ) (x : Fin n → ℝ) : ℝ :=
   Real.sigmoid (G.lam * G.weightedSum i x + c)
 

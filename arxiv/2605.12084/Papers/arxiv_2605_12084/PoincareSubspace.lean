@@ -56,11 +56,11 @@ Lean axioms, together with a concrete two-dimensional Gaussian witness.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2605.12084v1`):
-  `\label{thm:subspace-appro-bnd}`, `\label{eq:apdx-mse-to-projgrad}`.
+  Theorem 2 (Appendix F) and the projected-gradient MSE inequality in Appendix F.
 
 ## Formalization Notes
 
-In `arXiv:2605.12084v1`, the statement of `\label{thm:subspace-appro-bnd}` assumes only a joint
+In `arXiv:2605.12084v1`, the statement of Theorem 2 (Appendix F) assumes only a joint
 Poincaré inequality on $\rho$, whereas its proof explicitly invokes a conditional Poincaré
 inequality with constant $\delta_\rho$ on the inactive coordinates given the active coordinates;
 `subspace_approx_bound` and `subspace_approx_bound_densityMeasure` include this conditional

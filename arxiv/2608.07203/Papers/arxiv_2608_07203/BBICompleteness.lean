@@ -37,9 +37,9 @@ variable type `K : Type u`, formalized under standard Lean axioms (`propext`,
 
 ## Source correspondence
 
-- `main_archive_version.tex` (`\label{Sec:prelim}`, relational resource-frame soundness and
+- `main_archive_version.tex` (Section 2, relational resource-frame soundness and
   completeness).
-- `main_archive_version.tex` (`\label{Sec:Assumptions}`, Observation 4.14, completeness of `BBI`
+- `main_archive_version.tex` (Section 4, Observation 4.14, completeness of `BBI`
   with respect to partial non-deterministic monoids).
 
 ## Formalization Notes
@@ -140,7 +140,8 @@ namespace BBIFormula
 variable {K : Type u}
 
 /-- Finite additive disjunction of a list of BBI formulas, defaulting to $\bot$ on `[]`. -/
-@[expose] def disjList : List (BBIFormula K) → BBIFormula K
+@[expose, nolint defsWithUnderscore]
+def disjList : List (BBIFormula K) → BBIFormula K
   | [] => .bot
   | φ :: tl => .or φ (disjList tl)
 
@@ -161,8 +162,8 @@ lemma disjList_def (l : List (BBIFormula K)) :
     (l : List (BBIFormula K)) :
     (disjList l).Forces F v r ↔ ∃ φ ∈ l, φ.Forces F v r := by
   induction l with
-  | nil => simp
-  | cons φ tl ih => simp [ih]
+  | nil => simp [forces_bot F]
+  | cons φ tl ih => simp [forces_or F, ih]
 
 end BBIFormula
 
@@ -435,7 +436,8 @@ variable {K : Type u}
 
 /-- Syntactic consistency of a formula set `Γ` with respect to `BBIExtDerives Ax`: no finite
 conjunction of formulas in `Γ` derives $\bot$. -/
-@[expose] def Consistent (Ax : Set (BBIFormula K)) (Γ : Set (BBIFormula K)) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def Consistent (Ax : Set (BBIFormula K)) (Γ : Set (BBIFormula K)) : Prop :=
   ∀ l : List (BBIFormula K), (∀ γ ∈ l, γ ∈ Γ) →
     ¬ BBIExtDerives Ax ((BBIFormula.conjList l).imp .bot)
 
@@ -452,7 +454,8 @@ lemma consistent_def (Ax : Set (BBIFormula K)) (Γ : Set (BBIFormula K)) :
         ¬ BBIExtDerives Ax ((BBIFormula.conjList l).imp .bot) := Iff.rfl
 
 /-- Maximal consistency of a formula set `M` with respect to `BBIExtDerives Ax`. -/
-@[expose] def IsMCS (Ax : Set (BBIFormula K)) (M : Set (BBIFormula K)) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsMCS (Ax : Set (BBIFormula K)) (M : Set (BBIFormula K)) : Prop :=
   Consistent Ax M ∧ ∀ φ : BBIFormula K, Consistent Ax (insert φ M) → φ ∈ M
 
 /-- Definitional expansion of `BBIExtDerives.IsMCS`. -/
@@ -468,7 +471,8 @@ lemma isMCS_def (Ax : Set (BBIFormula K)) (M : Set (BBIFormula K)) :
 end BBIExtDerives
 
 /-- Type of `BBIExtDerives Ax`-maximal consistent sets over `K`. -/
-@[expose] def CanonicalMCS {K : Type u} (Ax : Set (BBIFormula K)) : Type u :=
+@[expose, nolint defsWithUnderscore]
+def CanonicalMCS {K : Type u} (Ax : Set (BBIFormula K)) : Type u :=
   { M : Set (BBIFormula K) // BBIExtDerives.IsMCS Ax M }
 
 /-- Definitional expansion of `CanonicalMCS`. -/
@@ -659,7 +663,8 @@ section CanonicalRelation
 variable {K : Type u}
 
 /-- Canonical ternary composition relation on maximal consistent sets. -/
-@[expose] def canonRel₀ (Ax : Set (BBIFormula K)) (M₁ M₂ M₃ : CanonicalMCS Ax) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def canonRel₀ (Ax : Set (BBIFormula K)) (M₁ M₂ M₃ : CanonicalMCS Ax) : Prop :=
   ∀ φ ψ : BBIFormula K, φ ∈ M₁.1 → ψ ∈ M₂.1 → (φ.sepConj ψ) ∈ M₃.1
 
 /-- Definitional expansion of `canonRel₀`. -/
@@ -900,7 +905,8 @@ section SingleUnitCompleteness
 variable {K : Type u}
 
 /-- The connected component of canonical maximal consistent sets sharing unit `e₀`. -/
-@[expose] def CompWorld (Ax : Set (BBIFormula K)) (e₀ : CanonicalMCS Ax) : Type u :=
+@[expose, nolint defsWithUnderscore]
+def CompWorld (Ax : Set (BBIFormula K)) (e₀ : CanonicalMCS Ax) : Type u :=
   { M : CanonicalMCS Ax // canonRel₀ Ax e₀ M M }
 
 /-- Definitional expansion of `CompWorld`. -/
@@ -908,18 +914,19 @@ lemma compWorld_def (Ax : Set (BBIFormula K)) (e₀ : CanonicalMCS Ax) :
     CompWorld Ax e₀ = { M : CanonicalMCS Ax // canonRel₀ Ax e₀ M M } := rfl
 
 /-- Canonical single-unit `ResourceFrame` on `CompWorld Ax e₀`. -/
-@[expose] def canonFrame (Ax : Set (BBIFormula K)) (e₀ : CanonicalMCS Ax)
+@[expose, nolint defsWithUnderscore]
+def canonFrame (Ax : Set (BBIFormula K)) (e₀ : CanonicalMCS Ax)
     (he₀ : BBIFormula.unitI ∈ e₀.1) : ResourceFrame (CompWorld Ax e₀) where
   e := ⟨e₀, canonRel₀_unit_self he₀⟩
-  rel r₁ r₂ r₃ := canonRel₀ Ax r₁.1 r₂.1 r₃.1
-  identity r₁ r₂ := by
+  relSet r₁ r₂ := { r₃ | canonRel₀ Ax r₁.1 r₂.1 r₃.1 }
+  identity_mem r₁ r₂ := by
     constructor
     · intro hrel
       exact Subtype.ext (canonRel₀_unit_identity he₀ hrel)
     · rintro rfl
       exact r₁.2
-  commutativity r₁ r₂ r₃ := canonRel₀_comm r₁.1 r₂.1 r₃.1
-  associativity r₁ r₂ r₃ r₄ := by
+  commutativity_mem r₁ r₂ r₃ := canonRel₀_comm r₁.1 r₂.1 r₃.1
+  associativity_mem r₁ r₂ r₃ r₄ := by
     rintro ⟨r', hr₂₃, hr₁'⟩
     obtain ⟨R'', h₁₂, h''₃⟩ := canonRel₀_assoc r₁.1 r₂.1 r₃.1 r₄.1 ⟨r'.1, hr₂₃, hr₁'⟩
     exact ⟨⟨R'', canonRel₀_unit_right_of_left he₀ h₁₂ r₁.2⟩, h₁₂, h''₃⟩
@@ -935,7 +942,8 @@ lemma compWorld_def (Ax : Set (BBIFormula K)) (e₀ : CanonicalMCS Ax) :
     (canonFrame Ax e₀ he₀).rel r₁ r₂ r₃ ↔ canonRel₀ Ax r₁.1 r₂.1 r₃.1 := Iff.rfl
 
 /-- Canonical valuation on `CompWorld Ax e₀`. -/
-@[expose] def canonVal (Ax : Set (BBIFormula K)) (e₀ : CanonicalMCS Ax) (k : K) :
+@[expose, nolint defsWithUnderscore]
+def canonVal (Ax : Set (BBIFormula K)) (e₀ : CanonicalMCS Ax) (k : K) :
     Set (CompWorld Ax e₀) :=
   { M | BBIFormula.var k ∈ M.1.1 }
 
@@ -1050,12 +1058,13 @@ end SingleUnitCompleteness
 section CounterexampleFrames
 
 /-- Two-element Boolean XOR group resource frame `(Bool, xor, false)` (`ℤ/2ℤ`). -/
-@[expose] def twoElemXorFrame : ResourceFrame Bool where
+@[expose, nolint defsWithUnderscore]
+def twoElemXorFrame : ResourceFrame Bool where
   e := false
-  rel a b c := xor a b = c
-  identity r₁ r₂ := by cases r₁ <;> cases r₂ <;> decide
-  commutativity r₁ r₂ r₃ := by cases r₁ <;> cases r₂ <;> cases r₃ <;> decide
-  associativity r₁ r₂ r₃ r₄ := by
+  relSet a b := { c | xor a b = c }
+  identity_mem r₁ r₂ := by cases r₁ <;> cases r₂ <;> decide
+  commutativity_mem r₁ r₂ r₃ := by cases r₁ <;> cases r₂ <;> cases r₃ <;> decide
+  associativity_mem r₁ r₂ r₃ r₄ := by
     rintro ⟨r', h23, h1⟩
     refine ⟨xor r₁ r₂, rfl, ?_⟩
     cases r₁ <;> cases r₂ <;> cases r₃ <;> cases r₄ <;> cases r' <;> simp_all

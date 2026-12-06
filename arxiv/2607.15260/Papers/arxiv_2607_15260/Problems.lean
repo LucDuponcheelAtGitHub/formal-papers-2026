@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Prantar Ghosh, Sahil Kuchlous, Shravan
    Mehra, Sagnik Mukhopadhyay, "The Power of the Score Sequence of a Tournament",
-   arXiv:2607.15260, https://arxiv.org/abs/2607.15260. Original paper copyright (c) 2026 the
+   arXiv:2607.15260v1, https://arxiv.org/abs/2607.15260v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,8 +13,11 @@ module
 public import CslibFrontier.Algorithms.Lean.DFS.SCC
 public import CslibFrontier.Algorithms.Lean.DFS.TopologicalSort
 public import CslibFrontier.Algorithms.Lean.MaxFlow.EdmondsKarp
+public import CslibFrontier.Algorithms.WordRAM.DFS.Programs
+public import CslibFrontier.Algorithms.WordRAM.EdmondsKarp.UniformFlow
 public import Mathlib.Order.Lattice.Nat
 public import Papers.arxiv_2607_15260.Defs
+import Batteries.Tactic.Lint
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.Perm
@@ -30,7 +33,7 @@ import Papers.arxiv_2607_15260.SublinearModels
 
 This module defines all nine classical digraph problems from Section 2.3 (`sec:probs`) of
 Prantar Ghosh, Sahil Kuchlous, Shravan Mehra, and Sagnik Mukhopadhyay,
-*The Power of the Score Sequence of a Tournament* (`arXiv:2607.15260`), establishes their
+*The Power of the Score Sequence of a Tournament* (`arXiv:2607.15260v1`), establishes their
 polynomial-time classical algorithms via `Cslib.Algorithms.Lean.DFS` (Kosaraju SCC and DFS
 topological sort), `Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense` (global and `s,t`-minimum
 cut), and indegree sorting (tournament cutwidth and optimal linear arrangement), and proves the
@@ -241,6 +244,46 @@ theorem sccDecompAlg_toFinset_eq (G : Digraph (Fin n)) [DecidableRel G.Adj] :
     · intro hrel
       obtain ⟨c', hc'_mem, hv', hu'⟩ := (hsame v u).mpr hrel
       rwa [← huniq c' hc'_mem c hc_mem v hv' hv]
+
+/-- The SCC condensation graph (SCC-graph) induced by an ordered SCC list `L` on `Fin L.length`:
+distinct components `i ≠ j` have an arc `i → j` iff `G` has an arc from `L[i]` to `L[j]`. -/
+def sccCondensationGraph (G : Digraph (Fin n)) (L : List (List (Fin n))) :
+    Digraph (Fin L.length) where
+  Adj i j := i ≠ j ∧ ∃ u ∈ L[i.1]'i.2, ∃ v ∈ L[j.1]'j.2, G.Adj u v
+
+theorem sccCondensationGraph_adj_iff (G : Digraph (Fin n)) (L : List (List (Fin n)))
+    (i j : Fin L.length) :
+    (sccCondensationGraph G L).Adj i j ↔
+      i ≠ j ∧ ∃ u ∈ L[i.1]'i.2, ∃ v ∈ L[j.1]'j.2, G.Adj u v :=
+  Iff.rfl
+
+/-- For any tournament `T` and any SCC condensation list `L` of `T`, the SCC-graph is the
+strict total linear order `i < j`. -/
+theorem sccCondensationGraph_eq_lt_of_tournament (T : Digraph (Fin n)) [DecidableRel T.Adj]
+    (hT : IsTournament T) {L : List (List (Fin n))} (hL : IsSCCCondensation (adjList T) L)
+    (i j : Fin L.length) :
+    (sccCondensationGraph T L).Adj i j ↔ i.1 < j.1 := by
+  constructor
+  · rintro ⟨hne, u, hu, v, hv, huv⟩
+    have hle := hL.condensation_le i.2 j.2 hu hv ((edge_adjList_iff T u v).mpr huv)
+    have hne_val : i.1 ≠ j.1 := fun h => hne (Fin.ext h)
+    omega
+  · intro hij
+    have hne : i ≠ j := fun h => by subst h; exact Nat.lt_irrefl _ hij
+    have hne_i : L[i.1]'i.2 ≠ [] := hL.ne_nil _ (List.getElem_mem i.2)
+    have hne_j : L[j.1]'j.2 ≠ [] := hL.ne_nil _ (List.getElem_mem j.2)
+    obtain ⟨u, hu⟩ := List.exists_mem_of_ne_nil _ hne_i
+    obtain ⟨v, hv⟩ := List.exists_mem_of_ne_nil _ hne_j
+    have huv_ne : u ≠ v := by
+      intro hEq
+      subst hEq
+      have hpw := List.pairwise_iff_getElem.mp (List.nodup_flatten.mp hL.nodup_flatten).2
+      exact hpw i.1 j.1 i.2 j.2 hij hu hv
+    refine ⟨hne, u, hu, v, hv, ?_⟩
+    by_contra hnot
+    have hvu : T.Adj v u := ((hT.complete u v huv_ne).not_left.mp hnot)
+    have hle := hL.condensation_le j.2 i.2 hv hu ((edge_adjList_iff T v u).mpr hvu)
+    omega
 
 /-- Acyclicity: `G` has no directed cycles (`Relation.Acyclic G.Adj`). -/
 def IsAcyclic (G : Digraph (Fin n)) : Prop :=
@@ -521,6 +564,28 @@ theorem stMinCutAlg_eq (G : Digraph (Fin n)) [DecidableRel G.Adj] (s t : Fin n) 
       rw [unitFlowNetwork_cutCapacity G t s Uᶜ, compl_compl] at hle
       exact hle
     exact le_antisymm hle2 hle1
+
+/-- Polynomial augmentation bound for `stMinCutAlg`: at most `n * edgeCount G` (and hence at most
+`n³`) Edmonds–Karp shortest-path augmentations. -/
+theorem stMinCutAlg_augmentations_le (G : Digraph (Fin n)) [DecidableRel G.Adj] (s t : Fin n) :
+    (edmondsKarpDense (unitFlowNetwork G t s)).augmentations ≤ n * edgeCount G := by
+  by_cases hst : s = t
+  · subst hst
+    simp [edmondsKarpDense, edmondsKarp, unitFlowNetwork]
+  · have hts : (unitFlowNetwork G t s).s ≠ (unitFlowNetwork G t s).t := Ne.symm hst
+    have h1 := (edmondsKarpDense_correct (N := unitFlowNetwork G t s) hts).2.2.2.2.2
+    have hpos : (unitFlowNetwork G t s).posArcs ⊆ arcFinset G := by
+      intro e he
+      rw [mem_arcFinset]
+      have hcap : 0 < (unitFlowNetwork G t s).cap e.1 e.2 :=
+        (Finset.mem_filter.mp (he : e ∈ Finset.univ.filter _)).2.2
+      simp only [unitFlowNetwork] at hcap
+      split_ifs at hcap with hadj
+      · exact hadj
+      · omega
+    have h2 : (unitFlowNetwork G t s).posArcs.card ≤ edgeCount G :=
+      (card_le_card hpos).trans_eq (card_arcFinset G)
+    exact h1.trans (Nat.mul_le_mul_left n h2)
 
 /-- Executable polynomial-time global directed minimum cut solver using `2 * (n - 1)` calls to
 `edmondsKarpDense` (`stMinCutAlg`). -/
@@ -1064,7 +1129,7 @@ theorem inCut_prefixSet_sortByInDeg_le (T : Digraph (Fin n)) [DecidableRel T.Adj
   omega
 
 /-- On every tournament `T`, sorting by non-decreasing indegree yields an optimal cutwidth
-ordering (Fradkin 2011; cited in Section 1 of `arXiv:2607.15260`). -/
+ordering (Fradkin 2011; cited in Section 1 of `arXiv:2607.15260v1`). -/
 theorem sortByInDeg_isOptimalCutwidthOrdering (T : Digraph (Fin n)) [DecidableRel T.Adj]
     (hT : IsTournament T) : IsOptimalCutwidthOrdering T (sortByInDeg T) := by
   rw [IsOptimalCutwidthOrdering]
@@ -1077,7 +1142,7 @@ theorem sortByInDeg_isOptimalCutwidthOrdering (T : Digraph (Fin n)) [DecidableRe
     (Finset.le_sup (f := fun j : Fin (n + 1) => inCut T (prefixSet σ j.1)) (mem_univ k))
 
 /-- On every tournament `T`, sorting by non-decreasing indegree yields an Optimal Linear
-Arrangement (Barbero–Paul–Pilipczuk, ICALP'17; cited in Section 1 of `arXiv:2607.15260`). -/
+Arrangement (Barbero–Paul–Pilipczuk, ICALP'17; cited in Section 1 of `arXiv:2607.15260v1`). -/
 theorem sortByInDeg_isOLA (T : Digraph (Fin n)) [DecidableRel T.Adj]
     (hT : IsTournament T) : IsOLA T (sortByInDeg T) := by
   rw [IsOLA]
@@ -1088,5 +1153,97 @@ theorem sortByInDeg_isOLA (T : Digraph (Fin n)) [DecidableRel T.Adj]
 
 end TournamentIndegreeSorting
 
+section WordRAMComplexity
+
+open Cslib.WordRAM
+open Cslib.Algorithms.WordRAM.DFS
+open Cslib.Algorithms.WordRAM.EdmondsKarp
+
+/-- CSR graph representation of a finite decidable digraph `G` on `Fin n`. -/
+def toCSRGraph {n : ℕ} (G : Digraph (Fin n)) [DecidableRel G.Adj] :
+    Cslib.Algorithms.WordRAM.DFS.Graph :=
+  ⟨n, adjList G⟩
+
+theorem toCSRGraph_m_eq_edgeCount {n : ℕ} (G : Digraph (Fin n)) [DecidableRel G.Adj] :
+    (toCSRGraph G).m = edgeCount G := by
+  rw [Cslib.Algorithms.WordRAM.DFS.Graph.m, toCSRGraph, csrOffset_eq_outDegreeSum,
+    outDegreeSum, ← List.sum_toFinset _ (List.nodup_finRange n), List.toFinset_finRange,
+    ← sum_outDeg_eq_edgeCount G]
+  refine sum_congr rfl fun u _ => ?_
+  dsimp only [adjList]
+  rw [outDeg_eq_card_filter,
+    ← List.toFinset_card_of_nodup ((List.nodup_finRange n).filter _)]
+  congr 1
+  ext v
+  simp
+
+/-- **Linear-time topological sort on the Word-RAM**: `topoProgram` computes
+`topoWords (toCSRGraph G)` (reverse DFS finishing order, matching `topologicalSortAlg` iff `G`
+is acyclic) in at most `128 * (n + edgeCount G + 1)` instructions at every fitting word width. -/
+theorem topoSort_wordRAM_lineartime {n : ℕ} (G : Digraph (Fin n)) [DecidableRel G.Adj]
+    {w : ℕ} (hfit : Fits w (toCSRGraph G).wordBound) :
+    ∃ steps, ExecutesList w topoProgram (.init (toCSRGraph G).encodeCSR)
+      (topoWords (toCSRGraph G)) steps ∧ steps ≤ 128 * (n + edgeCount G + 1) := by
+  have hspec := computesListInTime_topoProgram (toCSRGraph G) w hfit
+    ((toCSRGraph G).inputFits_encodeCSR hfit)
+  dsimp only at hspec
+  rwa [toCSRGraph_m_eq_edgeCount G] at hspec
+
+/-- **Linear-time Kosaraju SCC decomposition on the Word-RAM**: `sccProgram` computes
+`sccWords (toCSRGraph G)` (the condensation component indices of `sccDecompAlg G`) in at most
+`256 * (n + edgeCount G + 1)` instructions at every fitting word width. -/
+theorem scc_wordRAM_lineartime {n : ℕ} (G : Digraph (Fin n)) [DecidableRel G.Adj]
+    {w : ℕ} (hfit : Fits w (toCSRGraph G).wordBound) :
+    ∃ steps, ExecutesList w sccProgram (.init (toCSRGraph G).encodeCSR)
+      (sccWords (toCSRGraph G)) steps ∧ steps ≤ 256 * (n + edgeCount G + 1) := by
+  have hspec := computesListInTime_sccProgram (toCSRGraph G) w hfit
+    ((toCSRGraph G).inputFits_encodeCSR hfit)
+  dsimp only at hspec
+  rwa [toCSRGraph_m_eq_edgeCount G] at hspec
+
+/-- **Polynomial-time `s,t`-minimum cut on the Word-RAM**: one uniform flat `Basis.exact`
+Word-RAM program computes `stMinCut G s t` (for `s ≠ t`) in at most `C * (n + 1) ^ 5` steps at
+every fitting word width. -/
+theorem stMinCut_wordRAM_polytime :
+    ∃ (R C pc : ℕ), 0 < C ∧ ∃ prog : Program .exact R,
+      ∀ {n : ℕ} (G : Digraph (Fin n)) [DecidableRel G.Adj] (s t : Fin n) (w : ℕ),
+        s ≠ t → Fits w (ekWorkspace n) → Fits w (ekBound n 1) →
+        ∃ (y : Data R) (steps res : ℕ),
+          Runs w prog (State.init (encodeFlowInput (unitFlowNetwork G t s))) ⟨pc, y⟩ steps ∧
+          step w prog ⟨pc, y⟩ = .halt res ∧
+          steps + 1 ≤ C * (n + 1) ^ 5 ∧
+          res = stMinCut G s t := by
+  obtain ⟨R, C, pc, hC, prog, hprog⟩ := exists_edmondsKarp_program
+  refine ⟨R, C, pc, hC, prog, fun {n} G _ s t w hst hw1 hw2 => ?_⟩
+  have hts : (unitFlowNetwork G t s).s ≠ (unitFlowNetwork G t s).t := Ne.symm hst
+  have hcap : ∀ u v : Fin n, (unitFlowNetwork G t s).cap u v ≤ 1 := fun u v => by
+    simp [unitFlowNetwork]; split_ifs <;> omega
+  obtain ⟨y, steps, res, f, hruns, hhalt, hsteps, _, _, hmin, _, _, hres⟩ :=
+    hprog (unitFlowNetwork G t s) 1 w hts hcap hw1 hw2
+  refine ⟨y, steps, res, hruns, hhalt, hsteps, ?_⟩
+  rw [hres]
+  set C_cut : Finset (Fin n) := univ.filter fun x => y.mem (ekCutAddr n x.1) < n
+  have hC_cut : t ∈ C_cut ∧ s ∉ C_cut := hmin.1
+  have hle1 : stMinCut G s t ≤ (unitFlowNetwork G t s).cutCapacity C_cut := by
+    rw [unitFlowNetwork_cutCapacity]
+    exact stMinCut_le (by simp [hC_cut.2]) (by simp [hC_cut.1])
+  obtain ⟨U, hsU, htU, hUeq⟩ := exists_stMinCut_eq (G := G) hst
+  have hle2 : (unitFlowNetwork G t s).cutCapacity C_cut ≤ stMinCut G s t := by
+    rw [← hUeq]
+    have hUc : (unitFlowNetwork G t s).IsCut Uᶜ :=
+      ⟨by simpa [unitFlowNetwork] using htU, by simpa [unitFlowNetwork] using hsU⟩
+    have hle := hmin.2 Uᶜ hUc
+    rw [unitFlowNetwork_cutCapacity G t s Uᶜ, compl_compl] at hle
+    exact hle
+  exact le_antisymm hle2 hle1
+
+end WordRAMComplexity
+
+attribute [nolint defsWithUnderscore] IsAcyclic IsOLA IsOptimalCutwidthOrdering IsStronglyConnected
+  IsTopologicalOrdering adjList cutwidth globalMinCut globalMinCutAlg isAcyclicAlg
+  isStronglyConnectedAlg linearArrangementCost olaValue orderingWidth permOfNodupList prefixSet
+  sccClass sccCondensationGraph sccDecompAlg sccPartition sccRel sortByInDeg sortListByScore
+  stMinCut stMinCutAlg stReachable stReachableAlg toCSRGraph topologicalSortAlg
+  topologicalSortListAlg unitFlowNetwork
 
 end Papers.arxiv_2607_15260

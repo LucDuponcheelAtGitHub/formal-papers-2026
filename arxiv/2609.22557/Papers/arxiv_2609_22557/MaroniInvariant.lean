@@ -275,4 +275,5 @@ theorem canonicalPencilSpace_finrank_and_maroniInvariant_eq_zero
     rw [hM_fin j hj1, hM_fin (j + 1) (by omega)]; omega
   rw [hemp]; simp
 
+attribute [nolint defsWithUnderscore] canonicalPencilSpace maroniInvariant
 end Papers.arxiv_2609_22557

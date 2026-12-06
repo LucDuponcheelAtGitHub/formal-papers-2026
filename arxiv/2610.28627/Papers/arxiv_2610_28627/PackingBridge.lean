@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rafael Pass, "Matrix Multiplication from
-   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627,
+   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v1),
    https://arxiv.org/abs/2610.28627. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,6 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2610_28627.Defs
+import Batteries.Tactic.Lint
 
 /-!
 # Tensor-Degeneration Bridges and Input Linearity for Polynomial Packings
@@ -20,8 +21,8 @@ Establishes exact equivalences between Definition 2.2 polynomial packings (`Exac
 `K[ε, ε⁻¹]` (`LaurentPolynomial K`) and the canonical tensor restriction, rank, and degeneration
 predicates `Cslib.Tensor.IsRestriction`, `Cslib.Tensor.Rank`, `Cslib.Tensor.IsDegen`, and
 `Cslib.Tensor.IsSLDegen` from `CslibFrontier`, together with Lemma A.1 (`lem:input-linearity`,
-`MM-rewritten-updated.tex:1733`) of Rafael Pass (`arXiv:2610.28627`). All results are proved under
-standard Lean axioms.
+`MM-rewritten-updated.tex:1733`) of Rafael Pass (`arXiv:2610.28627v1`). All results are proved
+under standard Lean axioms.
 
 ## Main results
 
@@ -1281,5 +1282,10 @@ theorem SameLeftPolyPackingModEps.output_and_err_linear {K : Type*} [CommRing K]
         Polynomial.C c • flatFamilyRight T (fun i' u ↦ (B i' u).map Polynomial.C) := by
       funext ⟨i', v', a, b⟩; simp [smul_eq_mul]
     rw [P.errEval_eq_bil, P.errEval_eq_bil, hR, tensor_bil_smul_right, unflatFamilyOut_smul]
+
+attribute [nolint defsWithUnderscore]
+  PolyPackingModEps.ofRestrictEq SameLeftPolyPackingModEps.ofRestrictEq matMulSuppIdxEquiv
+  scalarFamilyIdxEquiv scalarFamilySuppEquiv singletonLeftEquiv singletonOutEquiv
+  singletonRightEquiv
 
 end Papers.arxiv_2610_28627

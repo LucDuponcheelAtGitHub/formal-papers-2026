@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamás Gábriel, Máté Jánosik, Dávid
-   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843,
-   https://arxiv.org/abs/2606.02843. Original paper copyright (c) 2026 the author(s), licensed
+   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843v1,
+   https://arxiv.org/abs/2606.02843v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,48 +21,46 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Irrational Linear Limiters, Full Theorems 1.3 and 1.4, and General Density Lower Bound
+# Irrational Linear Limiters, Full Theorems 1.4 and 1.5, and General Density Lower Bound
 
-This module completes the linear and power-limiter constructions of `arXiv:2606.02843` under
+This module completes the linear and power-limiter constructions of `arXiv:2606.02843v1` under
 standard Lean axioms:
 
 1. **Multiscale linear construction** (`exists_multiscale_linear_set`):
    optimal asymptotic density $1$ for every linear limiter $k(n) = c n$ ($0 < c < 1$, and in
    particular irrational $c$), proved via strictly increasing positive rational approximations
    $p_k / m_k \nearrow c$ and the multiscale construction of `MultiscaleLinear`.
-2. **Theorem 1.3** (`exists_linear_set`): optimal asymptotic density
+2. **Theorem 1.4** (`exists_linear_set`): optimal asymptotic density
    $1$ for every linear limiter $k(n) = c n$ with $0 < c < 1$ (splitting rational and irrational
    cases).
-3. **Theorem 1.4** (`exists_power_limiter_pos_density`): strictly
+3. **Theorem 1.5** (`exists_power_limiter_pos_density`): strictly
    positive asymptotic density for every power limiter $k(n) = c n^\alpha$ with $c > 0$ and
    $0 < \alpha \le 1$.
-4. **Lemma 2.7** (`exists_noKPlusOneInLine_density_ge_liminf_div`): for
+4. **Lemma 2.10** (`exists_noKPlusOneInLine_density_ge_liminf_div`): for
    any $0 \le k(n) \le n$ ($n \ge 1$), there exists a positive-quadrant configuration with
    `IsNoKPlusOneInLine S k` and `pointSetDensity S k ≥ liminf_{n → ∞} k(n) / n`.
 
 ## Main declarations
 
-- `exists_multiscale_linear_set`: generalizes Claim 2.3 to all $c \in (0, 1)$.
-- `Papers.arxiv_2606_02843.exists_linear_set`: Theorem 1.3.
-- `Papers.arxiv_2606_02843.exists_power_limiter_pos_density`: full Theorem 1.4.
-- `Papers.arxiv_2606_02843.exists_noKPlusOneInLine_density_ge_liminf_div`: Lemma 2.7.
+- `exists_multiscale_linear_set`: generalizes Claim 2.6 to all $c \in (0, 1)$.
+- `Papers.arxiv_2606_02843.exists_linear_set`: Theorem 1.4.
+- `Papers.arxiv_2606_02843.exists_power_limiter_pos_density`: full Theorem 1.5.
+- `Papers.arxiv_2606_02843.exists_noKPlusOneInLine_density_ge_liminf_div`: Lemma 2.10.
 
 ## Source correspondence
 
-- `toarxiv.tex` (`arXiv:2606.02843`):
-  - Claim 2.3 (`\label{claimirrac}`, lines 359–365, generalized to all $c \in (0, 1)$ and with
-    `\eqref{eqirrac}` denominator corrected to $c n^2$ per Definition 1.1):
-    `exists_multiscale_linear_set`.
-  - Theorem 1.3 (`\label{bigtheorem_linear}`, lines 228–232): `exists_linear_set`.
-  - Theorem 1.4 (`\label{posliminf_linear}`, lines 236–239): `exists_power_limiter_pos_density`.
-  - Lemma 2.7 (`\label{lowerboundlemma}`, lines 568–586):
-    `exists_noKPlusOneInLine_density_ge_liminf_div`.
+- `toarxiv.tex` (`arXiv:2606.02843v1`):
+  - Claim 2.6 (lines 359–365, generalized to all $c \in (0, 1)$ and with Eq. (2.1) denominator
+    corrected to $c n^2$ per Definition 1.1): `exists_multiscale_linear_set`.
+  - Theorem 1.4 (lines 228–232): `exists_linear_set`.
+  - Theorem 1.5 (lines 236–239): `exists_power_limiter_pos_density`.
+  - Lemma 2.10 (lines 568–586): `exists_noKPlusOneInLine_density_ge_liminf_div`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` regarding raw base-10 truncation at zero digits in the
-proof of Claim 2.3 (here bypassed directly by monotone rational approximation via `exists_rat_btwn`)
-and the missing factor of $n$ in `\eqref{eqirrac}`.
+proof of Claim 2.6 (here bypassed directly by monotone rational approximation via `exists_rat_btwn`)
+and the missing factor of $n$ in Eq. (2.1).
 -/
 
 public section
@@ -161,7 +159,7 @@ private lemma rat_seq_mono {p m : ℕ → ℕ}
   | base => exact le_rfl
   | succ k' hrk' ih => exact ih.trans (hc_inc k' (hr.trans hrk')).le
 
-/-! ### Claim 2.3 and Full Theorems 1.3 and 1.4 -/
+/-! ### Claim 2.6 and Full Theorems 1.4 and 1.5 -/
 
 /-- For every real $c \in (0, 1)$, there exists a positive-quadrant lattice point set $S$ with
 `IsNoKPlusOneInLine S (fun n ↦ c * n)` and asymptotic density $1$ relative to $c n$. -/
@@ -293,7 +291,7 @@ theorem exists_power_limiter_pos_density {c α : ℝ} (hc : 0 < c) (hα0 : 0 < �
           linarith
         linarith
 
-/-! ### Lemma 2.7: Universal Density Lower Bound $\liminf k(n) / n$ -/
+/-! ### Lemma 2.10: Universal Density Lower Bound $\liminf k(n) / n$ -/
 
 /-- For every limiter $k : \mathbb{N} \to \mathbb{R}$ satisfying $0 \le k(n) \le n$ for all
 $n \ge 1$, there exists a positive-quadrant lattice point set $S$ with `IsNoKPlusOneInLine S k`

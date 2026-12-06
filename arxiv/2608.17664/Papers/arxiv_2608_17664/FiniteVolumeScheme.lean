@@ -22,13 +22,14 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 This module formalizes the second-order cell-centered finite-volume framework, alpha-damping
 viscous face-gradient discretization, Sutherland viscosity averaging, and implicit defect-correction
-solver linearization for unstructured mixed-element grids in Lean with standard axioms.
+solver linearization for unstructured mixed-element grids in Lean with standard Lean axioms.
 
 ## Main declarations
 
 * Steady compressible Navier--Stokes PDE: `Papers.arxiv_2608_17664.spatialDiv`,
   `Papers.arxiv_2608_17664.steadyConservationPDE`, `spatialDiv_id`, `gradient_affine`,
-  `steadyConservationPDE_const`, `steadyConservationPDE_pureDiffusion_affine`.
+  `steadyConservationPDE_const`, `steadyConservationPDE_pureDiffusion_affine`,
+  `steadyConservationPDE_neg_vis`.
 * Unstructured cell-centered mixed-element grid and FVM residual:
   `Papers.arxiv_2608_17664.MeshFace`, `Papers.arxiv_2608_17664.BoundaryFace`,
   `Papers.arxiv_2608_17664.CellCenteredGrid`, `Papers.arxiv_2608_17664.fvmCellResidual`,
@@ -50,18 +51,23 @@ solver linearization for unstructured mixed-element grids in Lean with standard 
 ## Source correspondence
 
 Corresponds to `arXiv:2608.17664` ("On Robust Alpha-Damping Viscous Scheme"):
-* Section 2 (Second-Order Finite-Volume Solver): steady conservation PDE (`\eqref{diff_form}`),
-  cell-centered finite-volume residual (`\eqref{fvm_diff}`), linear face reconstruction,
-  alpha-damping face gradient (`\eqref{alpha_damp_u}`) with `\alpha = 4/3`, Sutherland viscosity
-  law with arithmetic temperature averaging, implicit defect-correction linearization, and the
+* Section 2 (Second-Order Finite-Volume Solver): steady conservation PDE (Eq. (2.1),
+  `main.tex:308`), cell-centered finite-volume residual (Eq. (2.2), `main.tex:314`), linear face
+  reconstruction (`main.tex:320-324`), alpha-damping face gradient (Eq. (2.4), `main.tex:330-337`)
+  with `α = 4/3`, Sutherland viscosity law with arithmetic temperature averaging (`main.tex:340`),
+  implicit defect-correction linearization (Eqs. (2.5)--(2.6), `main.tex:346-353`), and the
   unreconstructed jump scheme.
 
 ## Formalization Notes
 
-None.
+`steadyConservationPDE` adopts the `+ F_vis` sign of `main.tex` Eq. (2.1) (`main.tex:308`),
+matching the discrete flux sum `Φ_inv + Φ_vis` in Eq. (2.2) (`main.tex:314`);
+`steadyConservationPDE_neg_vis` records the equivalence to the `- F_vis` convention under negating
+`F_vis`. Differentiability of the state `w` and total flux at `x` is required explicitly in
+`steadyConservationPDE` so `fderiv` cannot vanish by totalization on non-differentiable data.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -82,14 +88,14 @@ def spatialDiv {d : ℕ} (F : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ 
 theorem spatialDiv_def {d : ℕ} (F : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) :
     spatialDiv F x = ∑ i : Fin d, fderiv ℝ (fun y ↦ F y i) x (EuclideanSpace.single i (1 : ℝ)) :=
-  rfl
+  by rfl
 
 /-- Simp normal form for `spatialDiv`. -/
 @[simp, grind =]
 theorem spatialDiv_apply {d : ℕ} (F : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) :
     spatialDiv F x = ∑ i : Fin d, fderiv ℝ (fun y ↦ F y i) x (EuclideanSpace.single i (1 : ℝ)) :=
-  rfl
+  by rfl
 
 /-- Divergence of a constant vector field vanishes identically. -/
 theorem spatialDiv_const {d : ℕ} (c x : EuclideanSpace ℝ (Fin d)) :
@@ -160,14 +166,18 @@ theorem gradient_affine {d : ℕ} (u₀ : ℝ) (v x : EuclideanSpace ℝ (Fin d)
   simpa using hf.hasGradientAt.gradient
 
 /-- Componentwise steady compressible conservation PDE `div [F_inv(w) + F_vis(w, ∇w)] = 0` at
-spatial point `x`. -/
+spatial point `x`, with explicit differentiability guards on `w` and the total flux so `fderiv`
+is not evaluated by totalization on non-differentiable data. -/
 def steadyConservationPDE {d m : ℕ}
     (F_inv : (Fin m → ℝ) → Fin m → EuclideanSpace ℝ (Fin d))
     (F_vis : (Fin m → ℝ) → (Fin m → EuclideanSpace ℝ (Fin d)) →
       Fin m → EuclideanSpace ℝ (Fin d))
     (w : EuclideanSpace ℝ (Fin d) → (Fin m → ℝ))
     (x : EuclideanSpace ℝ (Fin d)) : Prop :=
+  (∀ k : Fin m, DifferentiableAt ℝ (fun z ↦ w z k) x) ∧
   ∀ j : Fin m,
+    DifferentiableAt ℝ (fun y ↦
+      F_inv (w y) j + F_vis (w y) (fun k ↦ gradient (fun z ↦ w z k) y) j) x ∧
     spatialDiv (fun y ↦
       F_inv (w y) j + F_vis (w y) (fun k ↦ gradient (fun z ↦ w z k) y) j) x = 0
 
@@ -178,21 +188,45 @@ theorem steadyConservationPDE_def {d m : ℕ}
       Fin m → EuclideanSpace ℝ (Fin d))
     (w : EuclideanSpace ℝ (Fin d) → (Fin m → ℝ)) (x : EuclideanSpace ℝ (Fin d)) :
     steadyConservationPDE F_inv F_vis w x ↔
-      ∀ j : Fin m, spatialDiv (fun y ↦
-        F_inv (w y) j + F_vis (w y) (fun k ↦ gradient (fun z ↦ w z k) y) j) x = 0 :=
+      (∀ k : Fin m, DifferentiableAt ℝ (fun z ↦ w z k) x) ∧
+      ∀ j : Fin m,
+        DifferentiableAt ℝ (fun y ↦
+          F_inv (w y) j + F_vis (w y) (fun k ↦ gradient (fun z ↦ w z k) y) j) x ∧
+        spatialDiv (fun y ↦
+          F_inv (w y) j + F_vis (w y) (fun k ↦ gradient (fun z ↦ w z k) y) j) x = 0 :=
   Iff.rfl
 
-/-- Simp-friendly characterization of `steadyConservationPDE`. -/
-@[simp, grind =]
+/-- Characterization of `steadyConservationPDE`. -/
 theorem steadyConservationPDE_iff {d m : ℕ}
     (F_inv : (Fin m → ℝ) → Fin m → EuclideanSpace ℝ (Fin d))
     (F_vis : (Fin m → ℝ) → (Fin m → EuclideanSpace ℝ (Fin d)) →
       Fin m → EuclideanSpace ℝ (Fin d))
     (w : EuclideanSpace ℝ (Fin d) → (Fin m → ℝ)) (x : EuclideanSpace ℝ (Fin d)) :
     steadyConservationPDE F_inv F_vis w x ↔
-      ∀ j : Fin m, spatialDiv (fun y ↦
-        F_inv (w y) j + F_vis (w y) (fun k ↦ gradient (fun z ↦ w z k) y) j) x = 0 :=
+      (∀ k : Fin m, DifferentiableAt ℝ (fun z ↦ w z k) x) ∧
+      ∀ j : Fin m,
+        DifferentiableAt ℝ (fun y ↦
+          F_inv (w y) j + F_vis (w y) (fun k ↦ gradient (fun z ↦ w z k) y) j) x ∧
+        spatialDiv (fun y ↦
+          F_inv (w y) j + F_vis (w y) (fun k ↦ gradient (fun z ↦ w z k) y) j) x = 0 :=
   Iff.rfl
+
+/-- Sign-convention equivalence for `steadyConservationPDE`: negating `F_vis` converts between
+`div [F_inv(w) + F_vis(w, ∇w)] = 0` and `div [F_inv(w) - F_vis(w, ∇w)] = 0`. -/
+theorem steadyConservationPDE_neg_vis {d m : ℕ}
+    (F_inv : (Fin m → ℝ) → Fin m → EuclideanSpace ℝ (Fin d))
+    (F_vis : (Fin m → ℝ) → (Fin m → EuclideanSpace ℝ (Fin d)) →
+      Fin m → EuclideanSpace ℝ (Fin d))
+    (w : EuclideanSpace ℝ (Fin d) → (Fin m → ℝ))
+    (x : EuclideanSpace ℝ (Fin d)) :
+    steadyConservationPDE F_inv (fun u g j ↦ -F_vis u g j) w x ↔
+      (∀ k : Fin m, DifferentiableAt ℝ (fun z ↦ w z k) x) ∧
+      ∀ j : Fin m,
+        DifferentiableAt ℝ (fun y ↦
+          F_inv (w y) j - F_vis (w y) (fun k ↦ gradient (fun z ↦ w z k) y) j) x ∧
+        spatialDiv (fun y ↦
+          F_inv (w y) j - F_vis (w y) (fun k ↦ gradient (fun z ↦ w z k) y) j) x = 0 := by
+  simp only [steadyConservationPDE_def, sub_eq_add_neg]
 
 /-- Any spatially constant primitive state solves `steadyConservationPDE` at every point. -/
 theorem steadyConservationPDE_const {d m : ℕ}
@@ -201,7 +235,7 @@ theorem steadyConservationPDE_const {d m : ℕ}
       Fin m → EuclideanSpace ℝ (Fin d))
     (w₀ : Fin m → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     steadyConservationPDE F_inv F_vis (fun _ ↦ w₀) x := by
-  intro j
+  refine ⟨fun k ↦ differentiableAt_const (w₀ k), fun j ↦ ?_⟩
   have hgrad : ∀ (y : EuclideanSpace ℝ (Fin d)) (k : Fin m),
       gradient (fun _ : EuclideanSpace ℝ (Fin d) ↦ w₀ k) y = 0 := fun y k ↦ by
     have hc : HasFDerivAt (fun _ : EuclideanSpace ℝ (Fin d) ↦ w₀ k)
@@ -212,7 +246,7 @@ theorem steadyConservationPDE_const {d m : ℕ}
       F_inv w₀ j + F_vis w₀ (fun k ↦ gradient (fun _ ↦ w₀ k) y) j) =
       fun _ ↦ F_inv w₀ j + F_vis w₀ 0 j := by
     funext y; congr 2; funext k; exact hgrad y k
-  simp only [hconst, spatialDiv_const]
+  simp only [hconst, differentiableAt_const, spatialDiv_const, and_self]
 
 /-- For a pure-diffusion flux depending only on `∇w`, every affine state field
 `w y k = w₀ k + ⟪g₀ k, y⟫` solves `steadyConservationPDE`. -/
@@ -222,13 +256,18 @@ theorem steadyConservationPDE_pureDiffusion_affine {d m : ℕ}
     (x : EuclideanSpace ℝ (Fin d)) :
     steadyConservationPDE (fun _ _ ↦ 0) (fun _ g ↦ D g)
       (fun y k ↦ w₀ k + ⟪g₀ k, y⟫) x := by
-  intro j
-  have hflux : (fun y : EuclideanSpace ℝ (Fin d) ↦
-      (0 : EuclideanSpace ℝ (Fin d)) +
-        D (fun k ↦ gradient (fun z ↦ w₀ k + ⟪g₀ k, z⟫) y) j) =
-      fun _ ↦ D g₀ j := by
-    funext y; rw [zero_add]; congr 1; funext k; exact gradient_affine (w₀ k) (g₀ k) y
-  simp only [hflux, spatialDiv_const]
+  refine ⟨fun k ↦ ?_, fun j ↦ ?_⟩
+  · have heq : (fun z : EuclideanSpace ℝ (Fin d) ↦ w₀ k + ⟪g₀ k, z⟫) =
+        fun z ↦ w₀ k + toDual ℝ (EuclideanSpace ℝ (Fin d)) (g₀ k) z := by
+      ext z; rw [toDual_apply_apply]
+    rw [heq]
+    exact (differentiableAt_const _).add (ContinuousLinearMap.differentiableAt _)
+  · have hflux : (fun y : EuclideanSpace ℝ (Fin d) ↦
+        (0 : EuclideanSpace ℝ (Fin d)) +
+          D (fun k ↦ gradient (fun z ↦ w₀ k + ⟪g₀ k, z⟫) y) j) =
+        fun _ ↦ D g₀ j := by
+      funext y; rw [zero_add]; congr 1; funext k; exact gradient_affine (w₀ k) (g₀ k) y
+    simp only [hflux, differentiableAt_const, spatialDiv_const, and_self]
 
 /-! ### 2. Unstructured Mixed-Element Cell-Centered Mesh and FVM Residual -/
 
@@ -238,12 +277,12 @@ def unitNormal {d : ℕ} (n : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (
 
 /-- Unfolding definition for `unitNormal`. -/
 theorem unitNormal_def {d : ℕ} (n : EuclideanSpace ℝ (Fin d)) :
-    unitNormal n = ‖n‖⁻¹ • n := rfl
+    unitNormal n = ‖n‖⁻¹ • n := by rfl
 
 /-- Simp normal form for `unitNormal`. -/
 @[simp, grind =]
 theorem unitNormal_apply {d : ℕ} (n : EuclideanSpace ℝ (Fin d)) :
-    unitNormal n = ‖n‖⁻¹ • n := rfl
+    unitNormal n = ‖n‖⁻¹ • n := by rfl
 
 /-- A nonzero scaled normal vector induces a unit normal of norm `1`. -/
 theorem norm_unitNormal {d : ℕ} {n : EuclideanSpace ℝ (Fin d)} (hn : n ≠ 0) :
@@ -288,7 +327,7 @@ def unitNormal {Cell : Type} {d : ℕ} (f : MeshFace Cell d) : EuclideanSpace �
 
 /-- Unfolding definition for `MeshFace.unitNormal`. -/
 theorem unitNormal_def {Cell : Type} {d : ℕ} (f : MeshFace Cell d) :
-    f.unitNormal = Papers.arxiv_2608_17664.unitNormal f.scaledNormal := rfl
+    f.unitNormal = Papers.arxiv_2608_17664.unitNormal f.scaledNormal := by rfl
 
 /-- Every interior face unit normal has Euclidean norm `1`. -/
 theorem norm_unitNormal {Cell : Type} {d : ℕ} (f : MeshFace Cell d) :
@@ -323,7 +362,7 @@ def unitNormal {Cell : Type} {d : ℕ} (b : BoundaryFace Cell d) : EuclideanSpac
 
 /-- Unfolding definition for `BoundaryFace.unitNormal`. -/
 theorem unitNormal_def {Cell : Type} {d : ℕ} (b : BoundaryFace Cell d) :
-    b.unitNormal = Papers.arxiv_2608_17664.unitNormal b.scaledNormal := rfl
+    b.unitNormal = Papers.arxiv_2608_17664.unitNormal b.scaledNormal := by rfl
 
 /-- Every boundary face unit normal has Euclidean norm `1`. -/
 theorem norm_unitNormal {Cell : Type} {d : ℕ} (b : BoundaryFace Cell d) :
@@ -374,14 +413,14 @@ def leftCell {d : ℕ} (g : CellCenteredGrid d) (f : g.IntFace) : g.Cell := (g.i
 
 /-- Unfolding definition for `CellCenteredGrid.leftCell`. -/
 theorem leftCell_def {d : ℕ} (g : CellCenteredGrid d) (f : g.IntFace) :
-    g.leftCell f = (g.intFace f).leftCell := rfl
+    g.leftCell f = (g.intFace f).leftCell := by rfl
 
 /-- Right neighbor cell index of an interior face. -/
 def rightCell {d : ℕ} (g : CellCenteredGrid d) (f : g.IntFace) : g.Cell := (g.intFace f).rightCell
 
 /-- Unfolding definition for `CellCenteredGrid.rightCell`. -/
 theorem rightCell_def {d : ℕ} (g : CellCenteredGrid d) (f : g.IntFace) :
-    g.rightCell f = (g.intFace f).rightCell := rfl
+    g.rightCell f = (g.intFace f).rightCell := by rfl
 
 /-- Left and right cells of an interior face are distinct. -/
 theorem leftCell_ne_rightCell {d : ℕ} (g : CellCenteredGrid d) (f : g.IntFace) :
@@ -393,7 +432,7 @@ def scaledNormal {d : ℕ} (g : CellCenteredGrid d) (f : g.IntFace) :
 
 /-- Unfolding definition for `CellCenteredGrid.scaledNormal`. -/
 theorem scaledNormal_def {d : ℕ} (g : CellCenteredGrid d) (f : g.IntFace) :
-    g.scaledNormal f = (g.intFace f).scaledNormal := rfl
+    g.scaledNormal f = (g.intFace f).scaledNormal := by rfl
 
 /-- Interior face scaled normals are nonzero. -/
 theorem scaledNormal_ne_zero {d : ℕ} (g : CellCenteredGrid d) (f : g.IntFace) :
@@ -405,7 +444,7 @@ def faceCentroid {d : ℕ} (g : CellCenteredGrid d) (f : g.IntFace) :
 
 /-- Unfolding definition for `CellCenteredGrid.faceCentroid`. -/
 theorem faceCentroid_def {d : ℕ} (g : CellCenteredGrid d) (f : g.IntFace) :
-    g.faceCentroid f = (g.intFace f).faceCentroid := rfl
+    g.faceCentroid f = (g.intFace f).faceCentroid := by rfl
 
 /-- Unit normal vector of an interior face. -/
 def intUnitNormal {d : ℕ} (g : CellCenteredGrid d) (f : g.IntFace) :
@@ -413,7 +452,7 @@ def intUnitNormal {d : ℕ} (g : CellCenteredGrid d) (f : g.IntFace) :
 
 /-- Unfolding definition for `CellCenteredGrid.intUnitNormal`. -/
 theorem intUnitNormal_def {d : ℕ} (g : CellCenteredGrid d) (f : g.IntFace) :
-    g.intUnitNormal f = (g.intFace f).unitNormal := rfl
+    g.intUnitNormal f = (g.intFace f).unitNormal := by rfl
 
 /-- Midpoint between the two adjacent cell centers across an interior face. -/
 def edgeMidpoint {d : ℕ} (g : CellCenteredGrid d) (f : g.IntFace) :
@@ -423,14 +462,14 @@ def edgeMidpoint {d : ℕ} (g : CellCenteredGrid d) (f : g.IntFace) :
 /-- Unfolding definition for `CellCenteredGrid.edgeMidpoint`. -/
 theorem edgeMidpoint_def {d : ℕ} (g : CellCenteredGrid d) (f : g.IntFace) :
     g.edgeMidpoint f =
-      (1 / 2 : ℝ) • (g.cellCenter (g.leftCell f) + g.cellCenter (g.rightCell f)) := rfl
+      (1 / 2 : ℝ) • (g.cellCenter (g.leftCell f) + g.cellCenter (g.rightCell f)) := by rfl
 
 /-- Owner cell of a boundary face. -/
 def bndOwner {d : ℕ} (g : CellCenteredGrid d) (b : g.BndFace) : g.Cell := (g.bndFace b).ownerCell
 
 /-- Unfolding definition for `CellCenteredGrid.bndOwner`. -/
 theorem bndOwner_def {d : ℕ} (g : CellCenteredGrid d) (b : g.BndFace) :
-    g.bndOwner b = (g.bndFace b).ownerCell := rfl
+    g.bndOwner b = (g.bndFace b).ownerCell := by rfl
 
 /-- Outward scaled normal vector of a boundary face. -/
 def bndScaledNormal {d : ℕ} (g : CellCenteredGrid d) (b : g.BndFace) :
@@ -438,7 +477,7 @@ def bndScaledNormal {d : ℕ} (g : CellCenteredGrid d) (b : g.BndFace) :
 
 /-- Unfolding definition for `CellCenteredGrid.bndScaledNormal`. -/
 theorem bndScaledNormal_def {d : ℕ} (g : CellCenteredGrid d) (b : g.BndFace) :
-    g.bndScaledNormal b = (g.bndFace b).scaledNormal := rfl
+    g.bndScaledNormal b = (g.bndFace b).scaledNormal := by rfl
 
 /-- Centroid coordinates of a boundary face. -/
 def bndFaceCentroid {d : ℕ} (g : CellCenteredGrid d) (b : g.BndFace) :
@@ -446,7 +485,7 @@ def bndFaceCentroid {d : ℕ} (g : CellCenteredGrid d) (b : g.BndFace) :
 
 /-- Unfolding definition for `CellCenteredGrid.bndFaceCentroid`. -/
 theorem bndFaceCentroid_def {d : ℕ} (g : CellCenteredGrid d) (b : g.BndFace) :
-    g.bndFaceCentroid b = (g.bndFace b).faceCentroid := rfl
+    g.bndFaceCentroid b = (g.bndFace b).faceCentroid := by rfl
 
 /-- Outward unit normal vector of a boundary face. -/
 def bndUnitNormal {d : ℕ} (g : CellCenteredGrid d) (b : g.BndFace) :
@@ -454,7 +493,7 @@ def bndUnitNormal {d : ℕ} (g : CellCenteredGrid d) (b : g.BndFace) :
 
 /-- Unfolding definition for `CellCenteredGrid.bndUnitNormal`. -/
 theorem bndUnitNormal_def {d : ℕ} (g : CellCenteredGrid d) (b : g.BndFace) :
-    g.bndUnitNormal b = (g.bndFace b).unitNormal := rfl
+    g.bndUnitNormal b = (g.bndFace b).unitNormal := by rfl
 
 /-- Predicate expressing that every cell in the grid has strictly positive volume. -/
 def isNonInverted {d : ℕ} (g : CellCenteredGrid d) : Prop :=
@@ -462,7 +501,7 @@ def isNonInverted {d : ℕ} (g : CellCenteredGrid d) : Prop :=
 
 /-- Unfolding equivalence for `CellCenteredGrid.isNonInverted`. -/
 theorem isNonInverted_iff {d : ℕ} (g : CellCenteredGrid d) :
-    g.isNonInverted ↔ ∀ j : g.Cell, 0 < g.cellVolume j := Iff.rfl
+    g.isNonInverted ↔ ∀ j : g.Cell, 0 < g.cellVolume j := by rfl
 
 /-- Predicate expressing that the normal projection `(x_k - x_j) · n̂_{jk}` is nonzero at
 interior face `f`. -/
@@ -472,8 +511,7 @@ def isFaceSkewNonzero {d : ℕ} (g : CellCenteredGrid d) (f : g.IntFace) : Prop 
 /-- Unfolding equivalence for `CellCenteredGrid.isFaceSkewNonzero`. -/
 theorem isFaceSkewNonzero_iff {d : ℕ} (g : CellCenteredGrid d) (f : g.IntFace) :
     g.isFaceSkewNonzero f ↔
-      ⟪g.cellCenter (g.rightCell f) - g.cellCenter (g.leftCell f), g.intUnitNormal f⟫ ≠ 0 :=
-  Iff.rfl
+      ⟪g.cellCenter (g.rightCell f) - g.cellCenter (g.leftCell f), g.intUnitNormal f⟫ ≠ 0 := by rfl
 
 /-- Predicate expressing that every interior face is positively oriented from `leftCell` to
 `rightCell`, i.e., `0 < ⟪x_k - x_j, n̂_{jk}⟫`. -/
@@ -486,7 +524,7 @@ theorem isProperlyOriented_iff {d : ℕ} (g : CellCenteredGrid d) :
     g.isProperlyOriented ↔
       ∀ f : g.IntFace,
         0 < ⟪g.cellCenter (g.rightCell f) - g.cellCenter (g.leftCell f), g.intUnitNormal f⟫ :=
-  Iff.rfl
+  by rfl
 
 /-- Proper orientation implies nonzero face skewness denominator `⟪x_k - x_j, n̂_{jk}⟫ ≠ 0`. -/
 theorem isProperlyOriented.isFaceSkewNonzero {d : ℕ} {g : CellCenteredGrid d}
@@ -537,7 +575,7 @@ theorem fvmCellResidual_def {d m : ℕ} (g : CellCenteredGrid d)
            (if g.rightCell f = j then ‖g.scaledNormal f‖ • (fluxIntInv f + fluxIntVis f)
             else 0))) +
          (∑ b : g.BndFace,
-          if g.bndOwner b = j then ‖g.bndScaledNormal b‖ • fluxBnd b else 0)) := rfl
+          if g.bndOwner b = j then ‖g.bndScaledNormal b‖ • fluxBnd b else 0)) := by rfl
 
 /-- Componentwise simp normal form for `fvmCellResidual`. -/
 @[simp, grind =]
@@ -566,6 +604,7 @@ theorem fvmCellResidual_apply {d m : ℕ} (g : CellCenteredGrid d)
 /-- Zero face fluxes produce zero finite-volume residual at every cell. -/
 theorem fvmCellResidual_zero {d m : ℕ} (g : CellCenteredGrid d) (j : g.Cell) :
     fvmCellResidual g (0 : g.IntFace → Fin m → ℝ) 0 0 j = 0 := by
+  let _ := g.cellDecidableEq; let _ := g.intFaceFintype; let _ := g.bndFaceFintype
   ext c; simp
 
 /-- Discrete global conservation: summing `V_j • Res_j` over all cells cancels every interior
@@ -662,12 +701,12 @@ def linearReconstruction {d : ℕ} (x_a x_c : EuclideanSpace ℝ (Fin d))
 /-- Unfolding definition for `linearReconstruction`. -/
 theorem linearReconstruction_def {d : ℕ} (x_a x_c : EuclideanSpace ℝ (Fin d))
     (u_c : ℝ) (g_c : EuclideanSpace ℝ (Fin d)) :
-    linearReconstruction x_a x_c u_c g_c = u_c + ⟪x_a - x_c, g_c⟫ := rfl
+    linearReconstruction x_a x_c u_c g_c = u_c + ⟪x_a - x_c, g_c⟫ := by rfl
 /-- Simp normal form for `linearReconstruction`. -/
 @[simp, grind =]
 theorem linearReconstruction_apply {d : ℕ} (x_a x_c : EuclideanSpace ℝ (Fin d))
     (u_c : ℝ) (g_c : EuclideanSpace ℝ (Fin d)) :
-    linearReconstruction x_a x_c u_c g_c = u_c + ⟪x_a - x_c, g_c⟫ := rfl
+    linearReconstruction x_a x_c u_c g_c = u_c + ⟪x_a - x_c, g_c⟫ := by rfl
 
 /-- Inner-product symmetry form `u_c + ⟪g_c, x_a - x_c⟫` of linear reconstruction over `ℝ`. -/
 theorem linearReconstruction_comm {d : ℕ} (x_a x_c : EuclideanSpace ℝ (Fin d))
@@ -694,13 +733,13 @@ def stateLinearReconstruction {d m : ℕ} (x_a x_c : EuclideanSpace ℝ (Fin d))
 theorem stateLinearReconstruction_def {d m : ℕ} (x_a x_c : EuclideanSpace ℝ (Fin d))
     (w_c : Fin m → ℝ) (g_c : Fin m → EuclideanSpace ℝ (Fin d)) (k : Fin m) :
     stateLinearReconstruction x_a x_c w_c g_c k = linearReconstruction x_a x_c (w_c k) (g_c k) :=
-  rfl
+  by rfl
 /-- Simp normal form for `stateLinearReconstruction`. -/
 @[simp, grind =]
 theorem stateLinearReconstruction_apply {d m : ℕ} (x_a x_c : EuclideanSpace ℝ (Fin d))
     (w_c : Fin m → ℝ) (g_c : Fin m → EuclideanSpace ℝ (Fin d)) (k : Fin m) :
     stateLinearReconstruction x_a x_c w_c g_c k = linearReconstruction x_a x_c (w_c k) (g_c k) :=
-  rfl
+  by rfl
 
 /-- Solution jump `u_R - u_L` at evaluation point `x_a` between right cell `k` and left cell `j`. -/
 def solutionJumpAt {d : ℕ} (x_a x_j x_k : EuclideanSpace ℝ (Fin d))
@@ -710,13 +749,13 @@ def solutionJumpAt {d : ℕ} (x_a x_j x_k : EuclideanSpace ℝ (Fin d))
 theorem solutionJumpAt_def {d : ℕ} (x_a x_j x_k : EuclideanSpace ℝ (Fin d))
     (u_j u_k : ℝ) (g_j g_k : EuclideanSpace ℝ (Fin d)) :
     solutionJumpAt x_a x_j x_k u_j u_k g_j g_k =
-      linearReconstruction x_a x_k u_k g_k - linearReconstruction x_a x_j u_j g_j := rfl
+      linearReconstruction x_a x_k u_k g_k - linearReconstruction x_a x_j u_j g_j := by rfl
 /-- Simp normal form for `solutionJumpAt`. -/
 @[simp, grind =]
 theorem solutionJumpAt_apply {d : ℕ} (x_a x_j x_k : EuclideanSpace ℝ (Fin d))
     (u_j u_k : ℝ) (g_j g_k : EuclideanSpace ℝ (Fin d)) :
     solutionJumpAt x_a x_j x_k u_j u_k g_j g_k =
-      (u_k + ⟪x_a - x_k, g_k⟫) - (u_j + ⟪x_a - x_j, g_j⟫) := rfl
+      (u_k + ⟪x_a - x_k, g_k⟫) - (u_j + ⟪x_a - x_j, g_j⟫) := by rfl
 
 /-- Algebraic rearrangement of `solutionJumpAt` isolating `u_k - u_j`. -/
 theorem solutionJumpAt_eq_sub_add_inner {d : ℕ} (x_a x_j x_k : EuclideanSpace ℝ (Fin d))
@@ -745,11 +784,11 @@ def edgeMidpoint {d : ℕ} (x_j x_k : EuclideanSpace ℝ (Fin d)) : EuclideanSpa
   (1 / 2 : ℝ) • (x_j + x_k)
 /-- Unfolding definition for `edgeMidpoint`. -/
 theorem edgeMidpoint_def {d : ℕ} (x_j x_k : EuclideanSpace ℝ (Fin d)) :
-    edgeMidpoint x_j x_k = (1 / 2 : ℝ) • (x_j + x_k) := rfl
+    edgeMidpoint x_j x_k = (1 / 2 : ℝ) • (x_j + x_k) := by rfl
 /-- Simp normal form for `edgeMidpoint`. -/
 @[simp, grind =]
 theorem edgeMidpoint_apply {d : ℕ} (x_j x_k : EuclideanSpace ℝ (Fin d)) :
-    edgeMidpoint x_j x_k = (1 / 2 : ℝ) • (x_j + x_k) := rfl
+    edgeMidpoint x_j x_k = (1 / 2 : ℝ) • (x_j + x_k) := by rfl
 
 /-- Symmetry of the edge midpoint in its two cell centers. -/
 theorem edgeMidpoint_comm {d : ℕ} (x_j x_k : EuclideanSpace ℝ (Fin d)) :
@@ -768,13 +807,13 @@ def faceCentroidJump {d : ℕ} (x_f x_j x_k : EuclideanSpace ℝ (Fin d))
 theorem faceCentroidJump_def {d : ℕ} (x_f x_j x_k : EuclideanSpace ℝ (Fin d))
     (u_j u_k : ℝ) (g_j g_k : EuclideanSpace ℝ (Fin d)) :
     faceCentroidJump x_f x_j x_k u_j u_k g_j g_k =
-      solutionJumpAt x_f x_j x_k u_j u_k g_j g_k := rfl
+      solutionJumpAt x_f x_j x_k u_j u_k g_j g_k := by rfl
 /-- Simp normal form for `faceCentroidJump`. -/
 @[simp, grind =]
 theorem faceCentroidJump_apply {d : ℕ} (x_f x_j x_k : EuclideanSpace ℝ (Fin d))
     (u_j u_k : ℝ) (g_j g_k : EuclideanSpace ℝ (Fin d)) :
     faceCentroidJump x_f x_j x_k u_j u_k g_j g_k =
-      solutionJumpAt x_f x_j x_k u_j u_k g_j g_k := rfl
+      solutionJumpAt x_f x_j x_k u_j u_k g_j g_k := by rfl
 
 /-- Edge-midpoint (EM) solution jump evaluated at the midpoint `(x_j + x_k) / 2`. -/
 def edgeMidpointJump {d : ℕ} (x_j x_k : EuclideanSpace ℝ (Fin d))
@@ -784,13 +823,13 @@ def edgeMidpointJump {d : ℕ} (x_j x_k : EuclideanSpace ℝ (Fin d))
 theorem edgeMidpointJump_def {d : ℕ} (x_j x_k : EuclideanSpace ℝ (Fin d))
     (u_j u_k : ℝ) (g_j g_k : EuclideanSpace ℝ (Fin d)) :
     edgeMidpointJump x_j x_k u_j u_k g_j g_k =
-      solutionJumpAt (edgeMidpoint x_j x_k) x_j x_k u_j u_k g_j g_k := rfl
+      solutionJumpAt (edgeMidpoint x_j x_k) x_j x_k u_j u_k g_j g_k := by rfl
 /-- Simp normal form for `edgeMidpointJump`. -/
 @[simp, grind =]
 theorem edgeMidpointJump_apply {d : ℕ} (x_j x_k : EuclideanSpace ℝ (Fin d))
     (u_j u_k : ℝ) (g_j g_k : EuclideanSpace ℝ (Fin d)) :
     edgeMidpointJump x_j x_k u_j u_k g_j g_k =
-      solutionJumpAt (edgeMidpoint x_j x_k) x_j x_k u_j u_k g_j g_k := rfl
+      solutionJumpAt (edgeMidpoint x_j x_k) x_j x_k u_j u_k g_j g_k := by rfl
 
 /-- Closed-form edge-midpoint jump formula `u_k - u_j - (1 / 2) * ⟪x_k - x_j, g_j + g_k⟫`. -/
 theorem edgeMidpointJump_eq {d : ℕ} (x_j x_k : EuclideanSpace ℝ (Fin d))
@@ -827,10 +866,10 @@ theorem edgeMidpointJump_quadratic_normSq_eq_zero {d : ℕ} (u₀ c : ℝ)
 /-- Unreconstructed (cell-center difference) solution jump `u_k - u_j`. -/
 def unreconstructedJump (u_j u_k : ℝ) : ℝ := u_k - u_j
 /-- Unfolding definition for `unreconstructedJump`. -/
-theorem unreconstructedJump_def (u_j u_k : ℝ) : unreconstructedJump u_j u_k = u_k - u_j := rfl
+theorem unreconstructedJump_def (u_j u_k : ℝ) : unreconstructedJump u_j u_k = u_k - u_j := by rfl
 /-- Simp normal form for `unreconstructedJump`. -/
 @[simp, grind =]
-theorem unreconstructedJump_apply (u_j u_k : ℝ) : unreconstructedJump u_j u_k = u_k - u_j := rfl
+theorem unreconstructedJump_apply (u_j u_k : ℝ) : unreconstructedJump u_j u_k = u_k - u_j := by rfl
 
 /-- Dropping cell gradients reduces `solutionJumpAt` to `unreconstructedJump`. -/
 theorem solutionJumpAt_zero_grad {d : ℕ} (x_a x_j x_k : EuclideanSpace ℝ (Fin d))
@@ -841,12 +880,12 @@ theorem solutionJumpAt_zero_grad {d : ℕ} (x_a x_j x_k : EuclideanSpace ℝ (Fi
 /-- Default alpha-damping coefficient `α = 4 / 3` giving fourth-order accuracy for 1D diffusion. -/
 def defaultDampingCoeff : ℝ := 4 / 3
 /-- Unfolding lemma for `defaultDampingCoeff`. -/
-theorem defaultDampingCoeff_def : defaultDampingCoeff = 4 / 3 := rfl
+theorem defaultDampingCoeff_def : defaultDampingCoeff = 4 / 3 := by rfl
 
 /-- Classical alpha-damping coefficient `α = 1` (face-tangent / Mathur--Murthy scheme). -/
 def classicalDampingCoeff : ℝ := 1
 /-- Unfolding lemma for `classicalDampingCoeff`. -/
-theorem classicalDampingCoeff_def : classicalDampingCoeff = 1 := rfl
+theorem classicalDampingCoeff_def : classicalDampingCoeff = 1 := by rfl
 
 /-- Alpha-damping viscous face gradient `(g_j + g_k)/2 + (α / |⟪x_k - x_j, n̂⟫|) * Δu • n̂`
 with solution jump evaluated at `x_a`. -/
@@ -861,7 +900,7 @@ theorem alphaDampingFaceGrad_def {d : ℕ} (α : ℝ)
     (u_j u_k : ℝ) (g_j g_k x_a : EuclideanSpace ℝ (Fin d)) :
     alphaDampingFaceGrad α x_j x_k nHat u_j u_k g_j g_k x_a =
       (1 / 2 : ℝ) • (g_j + g_k) +
-        ((α / |⟪x_k - x_j, nHat⟫|) * solutionJumpAt x_a x_j x_k u_j u_k g_j g_k) • nHat := rfl
+        ((α / |⟪x_k - x_j, nHat⟫|) * solutionJumpAt x_a x_j x_k u_j u_k g_j g_k) • nHat := by rfl
 /-- Simp normal form for `alphaDampingFaceGrad`. -/
 @[simp, grind =]
 theorem alphaDampingFaceGrad_apply {d : ℕ} (α : ℝ)
@@ -869,7 +908,7 @@ theorem alphaDampingFaceGrad_apply {d : ℕ} (α : ℝ)
     (u_j u_k : ℝ) (g_j g_k x_a : EuclideanSpace ℝ (Fin d)) :
     alphaDampingFaceGrad α x_j x_k nHat u_j u_k g_j g_k x_a =
       (1 / 2 : ℝ) • (g_j + g_k) +
-        ((α / |⟪x_k - x_j, nHat⟫|) * solutionJumpAt x_a x_j x_k u_j u_k g_j g_k) • nHat := rfl
+        ((α / |⟪x_k - x_j, nHat⟫|) * solutionJumpAt x_a x_j x_k u_j u_k g_j g_k) • nHat := by rfl
 
 /-- Setting `α = 0` in `alphaDampingFaceGrad` leaves only the arithmetic average of cell
 gradients. -/
@@ -909,7 +948,7 @@ theorem alphaDampingUnreconFaceGrad_def {d : ℕ} (α : ℝ)
     (u_j u_k : ℝ) (g_j g_k : EuclideanSpace ℝ (Fin d)) :
     alphaDampingUnreconFaceGrad α x_j x_k nHat u_j u_k g_j g_k =
       (1 / 2 : ℝ) • (g_j + g_k) +
-        ((α / |⟪x_k - x_j, nHat⟫|) * unreconstructedJump u_j u_k) • nHat := rfl
+        ((α / |⟪x_k - x_j, nHat⟫|) * unreconstructedJump u_j u_k) • nHat := by rfl
 /-- Simp normal form for `alphaDampingUnreconFaceGrad`. -/
 @[simp, grind =]
 theorem alphaDampingUnreconFaceGrad_apply {d : ℕ} (α : ℝ)
@@ -917,7 +956,7 @@ theorem alphaDampingUnreconFaceGrad_apply {d : ℕ} (α : ℝ)
     (u_j u_k : ℝ) (g_j g_k : EuclideanSpace ℝ (Fin d)) :
     alphaDampingUnreconFaceGrad α x_j x_k nHat u_j u_k g_j g_k =
       (1 / 2 : ℝ) • (g_j + g_k) +
-        ((α / |⟪x_k - x_j, nHat⟫|) * unreconstructedJump u_j u_k) • nHat := rfl
+        ((α / |⟪x_k - x_j, nHat⟫|) * unreconstructedJump u_j u_k) • nHat := by rfl
 
 /-- With zero cell gradients, `alphaDampingUnreconFaceGrad` coincides with `alphaDampingFaceGrad`
 at any evaluation point `x_a`. -/
@@ -1000,10 +1039,10 @@ theorem alphaDampingUnreconFaceGrad_not_affine_exact {d : ℕ} (hd : 2 ≤ d) (u
 /-- Arithmetic average `(T_j + T_k) / 2` of two cell-center temperatures. -/
 def arithAvgTemp (T_j T_k : ℝ) : ℝ := (T_j + T_k) / 2
 /-- Unfolding definition for `arithAvgTemp`. -/
-theorem arithAvgTemp_def (T_j T_k : ℝ) : arithAvgTemp T_j T_k = (T_j + T_k) / 2 := rfl
+theorem arithAvgTemp_def (T_j T_k : ℝ) : arithAvgTemp T_j T_k = (T_j + T_k) / 2 := by rfl
 /-- Simp normal form for `arithAvgTemp`. -/
 @[simp, grind =]
-theorem arithAvgTemp_apply (T_j T_k : ℝ) : arithAvgTemp T_j T_k = (T_j + T_k) / 2 := rfl
+theorem arithAvgTemp_apply (T_j T_k : ℝ) : arithAvgTemp T_j T_k = (T_j + T_k) / 2 := by rfl
 
 /-- Symmetry of arithmetic temperature averaging. -/
 theorem arithAvgTemp_comm (T_j T_k : ℝ) : arithAvgTemp T_j T_k = arithAvgTemp T_k T_j := by
@@ -1027,12 +1066,12 @@ def sutherlandViscosity (muRef T_ref S T : ℝ) : ℝ :=
 /-- Unfolding definition for `sutherlandViscosity`. -/
 theorem sutherlandViscosity_def (muRef T_ref S T : ℝ) :
     sutherlandViscosity muRef T_ref S T =
-      muRef * (T / T_ref) ^ (3 / 2 : ℝ) * ((T_ref + S) / (T + S)) := rfl
+      muRef * (T / T_ref) ^ (3 / 2 : ℝ) * ((T_ref + S) / (T + S)) := by rfl
 /-- Simp normal form for `sutherlandViscosity`. -/
 @[simp, grind =]
 theorem sutherlandViscosity_apply (muRef T_ref S T : ℝ) :
     sutherlandViscosity muRef T_ref S T =
-      muRef * (T / T_ref) ^ (3 / 2 : ℝ) * ((T_ref + S) / (T + S)) := rfl
+      muRef * (T / T_ref) ^ (3 / 2 : ℝ) * ((T_ref + S) / (T + S)) := by rfl
 
 /-- Sutherland viscosity is strictly positive for positive parameters and temperature. -/
 theorem sutherlandViscosity_pos {muRef T_ref S T : ℝ}
@@ -1133,7 +1172,7 @@ def pseudotimeJacobian {n : ℕ} (dtInv : Fin n → ℝ) (J : Matrix (Fin n) (Fi
     Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal dtInv + J
 /-- Unfolding definition for `pseudotimeJacobian`. -/
 theorem pseudotimeJacobian_def {n : ℕ} (dtInv : Fin n → ℝ) (J : Matrix (Fin n) (Fin n) ℝ) :
-    pseudotimeJacobian dtInv J = Matrix.diagonal dtInv + J := rfl
+    pseudotimeJacobian dtInv J = Matrix.diagonal dtInv + J := by rfl
 /-- Simp normal form for `pseudotimeJacobian`. -/
 @[simp, grind =]
 theorem pseudotimeJacobian_apply {n : ℕ} (dtInv : Fin n → ℝ) (J : Matrix (Fin n) (Fin n) ℝ)
@@ -1163,25 +1202,43 @@ def step {n : ℕ} (lin : DefectCorrectionLinearization n) (u_n u_next : Fin n �
 /-- Unfolding definition for `DefectCorrectionLinearization.step`. -/
 theorem step_def {n : ℕ} (lin : DefectCorrectionLinearization n) (u_n u_next : Fin n → ℝ) :
     lin.step u_n u_next =
-      defectCorrectionStep (lin.lowOrderJacobian u_n) (lin.residual u_n) u_n u_next := rfl
+      defectCorrectionStep (lin.lowOrderJacobian u_n) (lin.residual u_n) u_n u_next := by rfl
 
 /-- Unfolding equivalence for `DefectCorrectionLinearization.step`. -/
 theorem step_iff {n : ℕ} (lin : DefectCorrectionLinearization n) (u_n u_next : Fin n → ℝ) :
     lin.step u_n u_next ↔
-      defectCorrectionStep (lin.lowOrderJacobian u_n) (lin.residual u_n) u_n u_next := Iff.rfl
+      defectCorrectionStep (lin.lowOrderJacobian u_n) (lin.residual u_n) u_n u_next := by rfl
 
 /-- Fixed-point characterization of `DefectCorrectionLinearization.step`. -/
 theorem step_fixedPoint_iff {n : ℕ} (lin : DefectCorrectionLinearization n)
     (u_n : Fin n → ℝ) : lin.step u_n u_n ↔ lin.residual u_n = 0 :=
-  defectCorrectionStep_fixedPoint_iff _ _ _
+  defectCorrectionStep_fixedPoint_iff (lin.lowOrderJacobian u_n) (lin.residual u_n) u_n
 
 /-- Unique solvability of `DefectCorrectionLinearization.step` when `lin.lowOrderJacobian u_n`
 is invertible. -/
 theorem step_exists_of_isUnit {n : ℕ} (lin : DefectCorrectionLinearization n)
     {u_n : Fin n → ℝ} (hJ : IsUnit (lin.lowOrderJacobian u_n)) :
     ∃! u_next : Fin n → ℝ, lin.step u_n u_next :=
-  defectCorrectionStep_exists_of_isUnit hJ _ _
+  defectCorrectionStep_exists_of_isUnit hJ (lin.residual u_n) u_n
 
 end DefectCorrectionLinearization
+
+attribute [nolint defsWithUnderscore] spatialDiv steadyConservationPDE unitNormal
+  MeshFace.leftCell MeshFace.rightCell MeshFace.scaledNormal MeshFace.faceCentroid
+  MeshFace.unitNormal BoundaryFace.ownerCell BoundaryFace.scaledNormal BoundaryFace.faceCentroid
+  BoundaryFace.unitNormal CellCenteredGrid.Cell CellCenteredGrid.IntFace CellCenteredGrid.BndFace
+  CellCenteredGrid.cellFintype CellCenteredGrid.cellDecidableEq CellCenteredGrid.intFaceFintype
+  CellCenteredGrid.bndFaceFintype CellCenteredGrid.cellCenter CellCenteredGrid.cellVolume
+  CellCenteredGrid.intFace CellCenteredGrid.bndFace CellCenteredGrid.leftCell
+  CellCenteredGrid.rightCell CellCenteredGrid.scaledNormal CellCenteredGrid.faceCentroid
+  CellCenteredGrid.intUnitNormal CellCenteredGrid.edgeMidpoint CellCenteredGrid.bndOwner
+  CellCenteredGrid.bndScaledNormal CellCenteredGrid.bndFaceCentroid CellCenteredGrid.bndUnitNormal
+  CellCenteredGrid.isNonInverted CellCenteredGrid.isFaceSkewNonzero
+  CellCenteredGrid.isProperlyOriented CellCenteredGrid.isCellClosed fvmCellResidual
+  linearReconstruction stateLinearReconstruction solutionJumpAt edgeMidpoint faceCentroidJump
+  edgeMidpointJump unreconstructedJump defaultDampingCoeff classicalDampingCoeff
+  alphaDampingFaceGrad alphaDampingUnreconFaceGrad arithAvgTemp sutherlandViscosity
+  defectCorrectionStep pseudotimeJacobian DefectCorrectionLinearization.residual
+  DefectCorrectionLinearization.lowOrderJacobian DefectCorrectionLinearization.step
 
 end Papers.arxiv_2608_17664

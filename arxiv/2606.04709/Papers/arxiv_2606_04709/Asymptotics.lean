@@ -15,11 +15,11 @@ public import Papers.arxiv_2606_04709.Discrepancy
 /-!
 # Symmetric Discrepancy, Sign Analysis, and Saturation Asymptotics (§4.2)
 
-Formalization of `cor:symmetric`, `cor:sign`, and `prop:asymptotic_rates` of Ismail Belgacem,
-*A Bias-Corrected Weighted Logistic Model for Gene Regulatory Networks: Functional Equivalence with
-the Product-of-Logistics and Comparison with Weighted-Sum Formulations* (`arXiv:2606.04709`),
-together with a compiling counterexample and sharp `O(exp(-2 min_j u_j))` repair for
-`eq:asymptotic_general`.
+Formalization of Corollary 4, Corollary 5, and Proposition 3 (`journal_paper.tex:1501–1575`) of
+Ismail Belgacem, *A Bias-Corrected Weighted Logistic Model for Gene Regulatory Networks: Functional
+Equivalence with the Product-of-Logistics and Comparison with Weighted-Sum Formulations*
+(`arXiv:2606.04709`), together with a compiling counterexample and sharp `O(exp(-2 min_j u_j))`
+repair for Eq. (32) (`journal_paper.tex:1570–1574`).
 
 ## Main declarations
 
@@ -30,6 +30,7 @@ together with a compiling counterexample and sharp `O(exp(-2 min_j u_j))` repair
   `RegulatoryNetwork.prodReg_sub_bcwReg_symmetric_asymp_atTop`,
   `RegulatoryNetwork.prodReg_sub_bcwReg_symmetric_asymp_atBot`
 - `asymptotic_general_pair_sum_counterexample`,
+  `RegulatoryNetwork.asymptotic_general_pair_sum_counterexample`,
   `prodSigmoid_sub_bcw_add_sum_exp_bound`, `prodSigmoid_sub_bcw_asymptotic_repaired`,
   `RegulatoryNetwork.prodReg_sub_bcwReg_asymptotic_repaired`
 
@@ -37,28 +38,31 @@ together with a compiling counterexample and sharp `O(exp(-2 min_j u_j))` repair
 
 From `journal_paper.tex` (`arXiv:2606.04709`):
 
-- `\label{cor:symmetric}`, `\label{cor:sign}`:
-  `discrepancyPhi_const`, `RegulatoryNetwork.prodReg_sub_bcwReg_symmetric`,
+- Corollary 4, Eq. (30) (`journal_paper.tex:1501–1511`):
+  `discrepancyPhi_const`, `RegulatoryNetwork.prodReg_sub_bcwReg_symmetric`.
+- Corollary 5 (`journal_paper.tex:1539–1544`):
   `RegulatoryNetwork.prodReg_sub_bcwReg_sign_symmetric`.
-- `\label{prop:asymptotic_rates}`, `\label{eq:asymptotic_general}`:
+- Proposition 3, Eq. (31)–(32) (`journal_paper.tex:1553–1575`):
   `prodConstSigmoid_sub_bcwConstSigmoid_asymp_atTop`,
   `prodConstSigmoid_sub_bcwConstSigmoid_asymp_atBot`,
   `RegulatoryNetwork.prodReg_sub_bcwReg_symmetric_asymp_atTop`,
   `RegulatoryNetwork.prodReg_sub_bcwReg_symmetric_asymp_atBot`,
   `asymptotic_general_pair_sum_counterexample`,
+  `RegulatoryNetwork.asymptotic_general_pair_sum_counterexample`,
   `prodSigmoid_sub_bcw_add_sum_exp_bound`, `prodSigmoid_sub_bcw_asymptotic_repaired`,
   `RegulatoryNetwork.prodReg_sub_bcwReg_asymptotic_repaired`.
 
 ## Formalization Notes
 
-- In `\label{prop:asymptotic_rates}` (`\label{eq:asymptotic_general}`, `arXiv:2606.04709`), the
-  general `u_j \to +\infty` expansion states remainder `O(exp(-min_{l \ne l'} (u_l + u_{l'}))`,
-  omitting quadratic diagonal terms `e^{-2 u_l}` from `(1 + e^{-u_l})^{-1}`; the sharp general
-  remainder is `O(exp(-2 min_j u_j))` (for `m_i \ge 2`). See
-  `asymptotic_general_pair_sum_counterexample` and `prodSigmoid_sub_bcw_asymptotic_repaired`.
+- In Proposition 3, Eq. (32) (`journal_paper.tex:1567–1574`, `arXiv:2606.04709`), the general
+  `u_j → +∞` expansion states remainder `O(exp(-min_{l ≠ l'} (u_l + u_{l'}))`, omitting quadratic
+  diagonal terms `e^{-2 u_l}` from `(1 + e^{-u_l})^{-1}`; the sharp general remainder is
+  `O(exp(-2 min_j u_j))` (for `m_i ≥ 2`). See `asymptotic_general_pair_sum_counterexample`,
+  `RegulatoryNetwork.asymptotic_general_pair_sum_counterexample`, and
+  `prodSigmoid_sub_bcw_asymptotic_repaired`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set
 open scoped BigOperators Topology
@@ -443,9 +447,10 @@ theorem prodConstSigmoid_sub_bcwConstSigmoid_asymp_atBot {m : ℕ} (hm : 2 ≤ m
     simpa using h1.mul h2
   exact ((hnum.div hden one_ne_zero).congr fun u ↦ (hid u).symm).trans (by simp)
 
-/-- Erratum counterexample for `eq:asymptotic_general` (`prop:asymptotic_rates`): for `m = 2` with
-`u(t) = (t, 3t)` (`u_0, u_1 → +∞`), `(σ(t) σ(3t) - σ(4t - log 3)) + (e^{-t} + e^{-3t})` equals at
-least `e^{-2t}/4` for all `t ≥ 0`, so it is NOT `O(e^{-(u_0 + u_1)}) = O(e^{-4t})` as `t → +∞`. -/
+/-- Counterexample to literal Eq. (32) in Proposition 3 (`journal_paper.tex:1570–1574`): for
+`m = 2` with `u(t) = (t, 3t)` (`u_0, u_1 → +∞`),
+`(σ(t) σ(3t) - σ(4t - log 3)) + (e^{-t} + e^{-3t})` equals at least `e^{-2t}/4` for all `t ≥ 0`,
+so it is NOT `O(e^{-(u_0 + u_1)}) = O(e^{-4t})` as `t → +∞`. -/
 theorem asymptotic_general_pair_sum_counterexample :
     let u : ℝ → Fin 2 → ℝ := fun t j ↦ if j = 0 then t else 3 * t
     (Tendsto (fun t ↦ u t 0) atTop atTop ∧ Tendsto (fun t ↦ u t 1) atTop atTop) ∧
@@ -558,6 +563,53 @@ theorem asymptotic_general_pair_sum_counterexample :
     rwa [Real.exp_log (by positivity)] at hlog
   have hexp_2t : Real.exp t ≤ Real.exp (2 * t) := Real.exp_le_exp.mpr (by linarith)
   linarith
+
+/-- `RegulatoryNetwork`-level counterexample to literal Eq. (32) in Proposition 3
+(`journal_paper.tex:1570–1574`): there exist a 2-gene network `G` satisfying `HasPosParams` and
+`IsUnitMagnitude`, a gene `i` with `inDegree i = 2`, and a trajectory `x : ℝ → Fin 2 → ℝ` with all
+scaled inputs `u_j(t) → +∞` as `t → +∞`, such that
+`G.prodReg i (x t) - G.bcwReg i (x t) + ∑ j ∈ G.regulators i, exp (-u_j(t))` is NOT
+`O(exp (-(u_0(t) + u_1(t))))`. -/
+theorem RegulatoryNetwork.asymptotic_general_pair_sum_counterexample :
+    ∃ (G : RegulatoryNetwork 2) (i : Fin 2) (x : ℝ → Fin 2 → ℝ),
+      G.HasPosParams ∧ G.IsUnitMagnitude ∧ G.inDegree i = 2 ∧
+        (∀ j ∈ G.regulators i, Tendsto (fun t ↦ G.scaledInput i j (x t)) atTop atTop) ∧
+        ¬ ((fun t : ℝ ↦ G.prodReg i (x t) - G.bcwReg i (x t) +
+              ∑ j ∈ G.regulators i, Real.exp (-G.scaledInput i j (x t)))
+            =O[atTop] fun t ↦
+              Real.exp (-(G.scaledInput i 0 (x t) + G.scaledInput i 1 (x t)))) := by
+  let G : RegulatoryNetwork 2 :=
+    { κ := fun _ ↦ 1
+      γ := fun _ ↦ 1
+      lam := 1
+      w := fun _ _ ↦ 1
+      θ := fun _ _ ↦ 1 }
+  let x : ℝ → Fin 2 → ℝ := fun t j ↦ 1 + (if j = 0 then t else 3 * t)
+  have hpos : G.HasPosParams :=
+    (G.hasPosParams_iff).mpr ⟨one_pos, fun _ ↦ one_pos, fun _ ↦ one_pos, fun _ _ ↦ one_pos⟩
+  have hunit : G.IsUnitMagnitude :=
+    (G.isUnitMagnitude_iff).mpr fun _ _ _ ↦ abs_one
+  have hreg : G.regulators 0 = Finset.univ := by
+    ext j
+    simp [G.mem_regulators_iff, G]
+  have hdeg : G.inDegree 0 = 2 := by
+    rw [G.inDegree_def, hreg, Finset.card_fin]
+  have hce := _root_.Papers.arxiv_2606_04709.asymptotic_general_pair_sum_counterexample
+  dsimp only at hce
+  have htend : ∀ j ∈ G.regulators 0, Tendsto (fun t ↦ G.scaledInput 0 j (x t)) atTop atTop := by
+    intro j _
+    fin_cases j
+    · simpa [G, x] using hce.1.1
+    · simpa [G, x] using hce.1.2
+  refine ⟨G, 0, x, hpos, hunit, hdeg, htend, fun hO ↦ ?_⟩
+  apply hce.2
+  refine hO.congr' (Eventually.of_forall fun t ↦ ?_) (Eventually.of_forall fun t ↦ ?_)
+  · dsimp only
+    rw [G.prodReg_eq_prod_sigmoid_scaledInput hunit 0 (x t),
+      G.bcwReg_eq_sigmoid_sub_log (show G.lam ≠ 0 by simp [G]) (x t),
+      G.lam_mul_weightedSum_eq_sum_scaledInput 0 (x t), hdeg, hreg, prodSigmoid_def]
+    simp [G, x]
+  · simp [G, x]
 
 private lemma prod_sub_prod_abs_le' {ι : Type*} (s : Finset ι) {f g : ι → ℝ}
     (hf0 : ∀ j ∈ s, 0 ≤ f j) (hf1 : ∀ j ∈ s, f j ≤ 1)

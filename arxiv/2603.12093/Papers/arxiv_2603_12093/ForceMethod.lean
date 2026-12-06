@@ -35,7 +35,7 @@ Rigid-Jointed 3D Frames. Part 2: Homology of loops* (`arXiv:2603.12093`, §2.2).
 
 ## Source correspondence
 
-Source file: `main.tex` (§2.2, lines 173–194).
+Source file: `main.tex` (§2.2, lines 157–162).
 
 ## Formalization Notes
 

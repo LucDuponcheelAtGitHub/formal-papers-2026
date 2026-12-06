@@ -28,41 +28,41 @@ Robust to Stragglers* (`arXiv:2606.13287v1`).
 
 ## Main declarations
 
-* `Papers.arxiv_2606_13287.ClippedASGDRun`: stochastic run of Clipped ASGD on a filtered
-  probability space $(\Omega, \mathcal{F}_t, \mu)$ in a real Hilbert space $E$ with $n$ workers
-  and concurrency bound $\tau_C$, bundling $L$-smoothness, bounded first-order heterogeneity,
-  virtual-iterate perturbation bounds, unbiased stochastic gradients, and conditional sub-Weibull
-  noise.
+* `Papers.arxiv_2606_13287.ClippedASGDBase` and `Papers.arxiv_2606_13287.ClippedASGDRun`:
+  stochastic run of Clipped ASGD on a filtered probability space $(\Omega, \mathcal{F}_t, \mu)$
+  in a real Hilbert space $E$ with $n$ workers and concurrency bound $\tau_C$, bundling
+  $L$-smoothness, bounded first-order heterogeneity, virtual-iterate perturbation bounds, unbiased
+  stochastic gradients, and conditional sub-Weibull noise (`ClippedASGDRun` additionally enforces
+  $\tilde{x}_0 = x_0$).
 * `Papers.arxiv_2606_13287.ClippedASGDRun.IsHomogeneous` and
   `Papers.arxiv_2606_13287.ClippedASGDRun.ofAsyncSchedule`: homogeneous specialization and
   sample-path `AsyncSchedule` constructor.
-* `Papers.arxiv_2606_13287.ClippedASGDRun.condExp_norm_rawGrad_sub_grad_sq_le`,
-  `Papers.arxiv_2606_13287.ClippedASGDRun.smallGrad_mul_condExp_clipIndicator_le_exp`,
-  `Papers.arxiv_2606_13287.ClippedASGDRun.smallGrad_mul_condExp_clipIndicator_le_markov`,
-  `Papers.arxiv_2606_13287.ClippedASGDRun.smallGrad_mul_norm_condExp_g_sub_grad_sq_le`,
-  `Papers.arxiv_2606_13287.ClippedASGDRun.smallGrad_mul_norm_condExp_g_sub_clip_grad_sq_le`,
-  `Papers.arxiv_2606_13287.ClippedASGDRun.condExp_norm_g_sq_le`, and
-  `Papers.arxiv_2606_13287.ClippedASGDRun.norm_condExp_g_sub_clip_grad_sq_le_unconditional`:
+* `Papers.arxiv_2606_13287.ClippedASGDBase.condExp_norm_rawGrad_sub_grad_sq_le`,
+  `Papers.arxiv_2606_13287.ClippedASGDBase.smallGrad_mul_condExp_clipIndicator_le_exp`,
+  `Papers.arxiv_2606_13287.ClippedASGDBase.smallGrad_mul_condExp_clipIndicator_le_markov`,
+  `Papers.arxiv_2606_13287.ClippedASGDBase.smallGrad_mul_norm_condExp_g_sub_grad_sq_le`,
+  `Papers.arxiv_2606_13287.ClippedASGDBase.smallGrad_mul_norm_condExp_g_sub_clip_grad_sq_le`,
+  `Papers.arxiv_2606_13287.ClippedASGDBase.condExp_norm_g_sq_le`, and
+  `Papers.arxiv_2606_13287.ClippedASGDBase.norm_condExp_g_sub_clip_grad_sq_le_unconditional`:
   conditional second-moment, clipping probability, and clipping bias bounds.
-* `Papers.arxiv_2606_13287.ClippedASGDRun.condExp_virtual_descent_le`: main one-step conditional
+* `Papers.arxiv_2606_13287.ClippedASGDBase.condExp_virtual_descent_le`: main one-step conditional
   expectation descent inequality for the virtual iterate sequence.
 * `Papers.arxiv_2606_13287.isSmoothObjective_half_norm_sq`: $1$-smoothness of the canonical
   quadratic objective $f(x) = \frac{1}{2}\|x\|^2$ on any real Hilbert space.
 
 ## Source correspondence
 
-* Problem setup (`\label{eq:opt-prob}`, lines 356–386), Assumption 3.1 (`\label{asmp:smooth}`,
-  lines 368–372), Assumption 3.3 (`\label{asmp:sub-weibull}`, lines 448–455), Algorithm 1
-  (`\label{algo:asgd_hom}`, lines 496–562), Algorithm 2 (`\label{algo:asgd_het}`, lines 668–684),
-  Assumption 5.1 (`\label{asmp:het}`, lines 697–700), and Appendix B filtration setup
-  (lines 1032–1042): `ClippedASGDRun`, `ClippedASGDRun.IsHomogeneous`,
+* Problem setup (Eq. (1), `main.tex:356-386`), Assumption 3.1 (`main.tex:368-372`), Assumption 3.2
+  (`main.tex:448-455`), Algorithm 1 (`main.tex:496-562`), Algorithm 2 (`main.tex:668-684`),
+  Assumption 5.1 (`main.tex:697-700`), and Appendix B filtration setup (`main.tex:1032-1042`):
+  `ClippedASGDBase`, `ClippedASGDRun`, `ClippedASGDRun.IsHomogeneous`,
   `ClippedASGDRun.ofAsyncSchedule`.
-* Lemma B.2 (`\label{lem:clip-error}`, lines 1073–1172): `condExp_norm_rawGrad_sub_grad_sq_le`,
+* Lemma B.2 (`main.tex:1073-1172`): `condExp_norm_rawGrad_sub_grad_sq_le`,
   `smallGrad_mul_condExp_clipIndicator_le_exp`, `smallGrad_mul_condExp_clipIndicator_le_markov`,
   `smallGrad_mul_norm_condExp_g_sub_grad_sq_le`,
   `smallGrad_mul_norm_condExp_g_sub_clip_grad_sq_le`, `condExp_norm_g_sq_le`,
   `norm_condExp_g_sub_clip_grad_sq_le_unconditional`.
-* Lemma B.3 (`\label{eq:main-ineq}`, lines 1179–1214): `condExp_virtual_descent_le`.
+* Lemma B.3 (`main.tex:1179-1214`): `condExp_virtual_descent_le`.
 
 ## Formalization Notes
 
@@ -79,10 +79,10 @@ namespace Papers.arxiv_2606_13287
 
 /-! ### Section 1: Stochastic Process Model for Clipped ASGD -/
 
-/-- A stochastic run of Clipped Asynchronous SGD on a filtered probability space
+/-- Base stochastic process model for Clipped Asynchronous SGD on a filtered probability space
 $(\Omega, \mathcal{F}_t, \mu)$ in a real Hilbert space $E$ with $n$ workers and concurrency
-bound $\tau_C$. -/
-structure ClippedASGDRun (Ω E : Type*) [mΩ : MeasurableSpace Ω]
+bound $\tau_C$, without requiring $\tilde{x}_0 = x_0$ (allowing shifted initial-pool sequences). -/
+structure ClippedASGDBase (Ω E : Type*) [mΩ : MeasurableSpace Ω]
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] (n τ_C : ℕ) where
   /-- Underlying probability measure $\mu$ on $\Omega$. -/
   μ : Measure Ω
@@ -93,13 +93,13 @@ structure ClippedASGDRun (Ω E : Type*) [mΩ : MeasurableSpace Ω]
   /-- Global objective function $f \colon E \to \mathbb{R}$. -/
   f : E → ℝ
   /-- Global gradient $\nabla f \colon E \to E$. -/
-  grad_f : E → E
+  gradF : E → E
   /-- Worker-local gradients $\nabla f_i \colon E \to E$ for $i \in \{0, \dots, n - 1\}$. -/
-  grad_fi : Fin n → E → E
+  gradFi : Fin n → E → E
   /-- Smoothness constant $L > 0$ of $f$. -/
   L : ℝ
   /-- Finite lower bound $f^\star \le f(x)$ of $f$. -/
-  f_star : ℝ
+  fStar : ℝ
   /-- Sub-Weibull tail parameter $\theta > 0$ of the local gradient noise. -/
   θ : ℝ
   /-- Sub-Weibull scale parameter $\sigma > 0$ of the local gradient noise. -/
@@ -113,7 +113,7 @@ structure ClippedASGDRun (Ω E : Type*) [mΩ : MeasurableSpace Ω]
   /-- Actual server iterate sequence $\{x_t\}_{t \in \mathbb{N}}$. -/
   x : ℕ → Ω → E
   /-- Perturbed-iterate virtual sequence $\{\tilde{x}_t\}_{t \in \mathbb{N}}$. -/
-  x_tilde : ℕ → Ω → E
+  xTilde : ℕ → Ω → E
   /-- Worker index $i_t(\omega) \in \mathrm{Fin}\,n$ queried at step $t$. -/
   worker : ℕ → Ω → Fin n
   /-- Unclipped stochastic gradient $\nabla F_{i_t}(x_t, \xi_t^{i_t})$ at step $t$. -/
@@ -121,9 +121,9 @@ structure ClippedASGDRun (Ω E : Type*) [mΩ : MeasurableSpace Ω]
   /-- Clipped stochastic gradient $g_t = \mathrm{clip}_c(\mathrm{rawGrad}_t)$ at step $t$. -/
   g : ℕ → Ω → E
   /-- Smoothness and lower-boundedness of $f$. -/
-  smooth : IsSmoothObjective f grad_f L f_star
+  smooth : IsSmoothObjective f gradF L fStar
   /-- Bounded first-order gradient heterogeneity across workers. -/
-  het : IsBoundedHeterogeneity grad_f grad_fi ζ
+  het : IsBoundedHeterogeneity gradF gradFi ζ
   /-- Positivity of step size $\eta > 0$. -/
   η_pos : 0 < η
   /-- Positivity of clipping radius $c > 0$. -/
@@ -133,52 +133,66 @@ structure ClippedASGDRun (Ω E : Type*) [mΩ : MeasurableSpace Ω]
   /-- Adaptedness of $x_t$ to $\mathcal{F}_t$. -/
   stronglyMeasurable_x : ∀ t, StronglyMeasurable[ℱ t] (x t)
   /-- Adaptedness of $\tilde{x}_t$ to $\mathcal{F}_t$. -/
-  stronglyMeasurable_x_tilde : ∀ t, StronglyMeasurable[ℱ t] (x_tilde t)
+  stronglyMeasurable_x_tilde : ∀ t, StronglyMeasurable[ℱ t] (xTilde t)
   /-- Adaptedness of $\mathrm{rawGrad}_t$ to $\mathcal{F}_{t+1}$. -/
   stronglyMeasurable_rawGrad : ∀ t, StronglyMeasurable[ℱ (t + 1)] (rawGrad t)
   /-- Measurability of the local stochastic gradient noise norm. -/
-  measurable_noiseNorm : ∀ t, Measurable (fun ω ↦ ‖rawGrad t ω - grad_fi (worker t ω) (x t ω)‖)
+  measurable_noiseNorm : ∀ t, Measurable (fun ω ↦ ‖rawGrad t ω - gradFi (worker t ω) (x t ω)‖)
   /-- Integrability of the unclipped stochastic gradient $\mathrm{rawGrad}_t$. -/
   integrable_rawGrad : ∀ t, Integrable (rawGrad t) μ
   /-- Integrability of $\nabla f(x_t)$. -/
-  integrable_grad_x : ∀ t, Integrable (fun ω ↦ grad_f (x t ω)) μ
+  integrable_grad_x : ∀ t, Integrable (fun ω ↦ gradF (x t ω)) μ
   /-- Integrability of $\|\nabla f(x_t)\|^2$. -/
-  integrable_norm_grad_x_sq : ∀ t, Integrable (fun ω ↦ ‖grad_f (x t ω)‖ ^ 2) μ
+  integrable_norm_grad_x_sq : ∀ t, Integrable (fun ω ↦ ‖gradF (x t ω)‖ ^ 2) μ
   /-- Integrability of $f(\tilde{x}_t)$. -/
-  integrable_f_x_tilde : ∀ t, Integrable (fun ω ↦ f (x_tilde t ω)) μ
+  integrable_f_x_tilde : ∀ t, Integrable (fun ω ↦ f (xTilde t ω)) μ
   /-- Pointwise identity $g_t = \mathrm{clip}_c(\mathrm{rawGrad}_t)$. -/
   g_eq_clip : ∀ t ω, g t ω = clip c (rawGrad t ω)
-  /-- Virtual-sequence initialization $\tilde{x}_0 = x_0$. -/
-  x_tilde_zero : ∀ ω, x_tilde 0 ω = x 0 ω
   /-- Virtual-sequence one-step recursion $\tilde{x}_{t+1} = \tilde{x}_t - \eta g_t$. -/
-  x_tilde_succ : ∀ t ω, x_tilde (t + 1) ω = x_tilde t ω - η • g t ω
+  x_tilde_succ : ∀ t ω, xTilde (t + 1) ω = xTilde t ω - η • g t ω
   /-- Delay-independent virtual-iterate bound $\|\tilde{x}_t - x_t\| \le \eta c \tau_C$. -/
-  norm_x_tilde_sub_x_le : ∀ t ω, ‖x_tilde t ω - x t ω‖ ≤ η * c * (τ_C : ℝ)
+  norm_x_tilde_sub_x_le : ∀ t ω, ‖xTilde t ω - x t ω‖ ≤ η * c * (τ_C : ℝ)
   /-- Conditional unbiasedness
   $\mathbb{E}[\mathrm{rawGrad}_t \mid \mathcal{F}_t] = \nabla f(x_t)$. -/
-  condExp_rawGrad : ∀ t, μ[rawGrad t | ℱ t] =ᵐ[μ] fun ω ↦ grad_f (x t ω)
+  condExp_rawGrad : ∀ t, μ[rawGrad t | ℱ t] =ᵐ[μ] fun ω ↦ gradF (x t ω)
   /-- Conditional sub-Weibull tail bound on the local gradient noise norm. -/
   condSubWeibull_noise :
     ∀ t, IsCondSubWeibull (ℱ t)
-      (fun ω ↦ ‖rawGrad t ω - grad_fi (worker t ω) (x t ω)‖) μ θ σ
+      (fun ω ↦ ‖rawGrad t ω - gradFi (worker t ω) (x t ω)‖) μ θ σ
 
-attribute [scoped instance] ClippedASGDRun.isProb
+attribute [scoped instance] ClippedASGDBase.isProb
 
-namespace ClippedASGDRun
+attribute [nolint defsWithUnderscore]
+  ClippedASGDBase.μ ClippedASGDBase.ℱ ClippedASGDBase.f ClippedASGDBase.gradF
+  ClippedASGDBase.gradFi ClippedASGDBase.L ClippedASGDBase.fStar ClippedASGDBase.θ
+  ClippedASGDBase.σ ClippedASGDBase.ζ ClippedASGDBase.η ClippedASGDBase.c
+  ClippedASGDBase.x ClippedASGDBase.xTilde ClippedASGDBase.worker ClippedASGDBase.rawGrad
+  ClippedASGDBase.g
+
+/-- A stochastic run of Clipped Asynchronous SGD on a filtered probability space
+$(\Omega, \mathcal{F}_t, \mu)$ in a real Hilbert space $E$ with $n$ workers and concurrency
+bound $\tau_C$, satisfying $\tilde{x}_0 = x_0$. -/
+structure ClippedASGDRun (Ω E : Type*) [mΩ : MeasurableSpace Ω]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] (n τ_C : ℕ) extends
+    ClippedASGDBase Ω E n τ_C where
+  /-- Virtual-sequence initialization $\tilde{x}_0 = x_0$. -/
+  x_tilde_zero : ∀ ω, xTilde 0 ω = x 0 ω
+
+namespace ClippedASGDBase
 
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-  {n τ_C : ℕ} (run : ClippedASGDRun Ω E n τ_C)
+  {n τ_C : ℕ} (run : ClippedASGDBase Ω E n τ_C)
 
-/-- Homogeneous setting predicate for a `ClippedASGDRun`: $\zeta = 0$ and every worker shares the
-global gradient $\nabla f_i = \nabla f$. -/
-def IsHomogeneous : Prop := run.ζ = 0 ∧ ∀ i : Fin n, run.grad_fi i = run.grad_f
+/-- Homogeneous setting predicate for a `ClippedASGDBase`: $\zeta = 0$ and every worker shares
+the global gradient $\nabla f_i = \nabla f$. -/
+@[nolint defsWithUnderscore]
+def IsHomogeneous : Prop := run.ζ = 0 ∧ ∀ i : Fin n, run.gradFi i = run.gradF
 
 theorem isHomogeneous_def :
-    run.IsHomogeneous = (run.ζ = 0 ∧ ∀ i : Fin n, run.grad_fi i = run.grad_f) := by rfl
-@[simp, grind =]
+    run.IsHomogeneous = (run.ζ = 0 ∧ ∀ i : Fin n, run.gradFi i = run.gradF) := by rfl
 theorem isHomogeneous_iff :
-    run.IsHomogeneous ↔ run.ζ = 0 ∧ ∀ i : Fin n, run.grad_fi i = run.grad_f := by rfl
+    run.IsHomogeneous ↔ run.ζ = 0 ∧ ∀ i : Fin n, run.gradFi i = run.gradF := by rfl
 
 theorem L_pos : 0 < run.L := run.smooth.L_pos
 theorem L_nonneg : 0 ≤ run.L := run.smooth.L_nonneg
@@ -187,10 +201,10 @@ theorem c_nonneg : 0 ≤ run.c := run.c_pos.le
 theorem ζ_nonneg : 0 ≤ run.ζ := run.het.zeta_nonneg
 theorem θ_pos : 0 < run.θ := (run.condSubWeibull_noise 0).theta_pos
 theorem σ_pos : 0 < run.σ := (run.condSubWeibull_noise 0).sigma_pos
-theorem τ_C_cast_pos (run : ClippedASGDRun Ω E n τ_C) : (0 : ℝ) < (τ_C : ℝ) :=
-  Nat.cast_pos.mpr (Nat.lt_of_lt_of_le Nat.zero_lt_one (ClippedASGDRun.τ_C_pos run))
-theorem one_le_τ_C_cast (run : ClippedASGDRun Ω E n τ_C) : (1 : ℝ) ≤ (τ_C : ℝ) :=
-  Nat.one_le_cast.mpr (ClippedASGDRun.τ_C_pos run)
+theorem τ_C_cast_pos (run : ClippedASGDBase Ω E n τ_C) : (0 : ℝ) < (τ_C : ℝ) :=
+  Nat.cast_pos.mpr (Nat.lt_of_lt_of_le Nat.zero_lt_one (ClippedASGDBase.τ_C_pos run))
+theorem one_le_τ_C_cast (run : ClippedASGDBase Ω E n τ_C) : (1 : ℝ) ≤ (τ_C : ℝ) :=
+  Nat.one_le_cast.mpr (ClippedASGDBase.τ_C_pos run)
 theorem norm_g_le (t : ℕ) (ω : Ω) : ‖run.g t ω‖ ≤ run.c := by
   rw [run.g_eq_clip t ω]; exact norm_clip_le run.c_nonneg (run.rawGrad t ω)
 theorem norm_g_sq_le (t : ℕ) (ω : Ω) : ‖run.g t ω‖ ^ 2 ≤ run.c ^ 2 :=
@@ -207,38 +221,38 @@ theorem integrable_g (t : ℕ) : Integrable (run.g t) run.μ := (run.memLp_g t).
 theorem integrable_norm_g_sq (t : ℕ) : Integrable (fun ω ↦ ‖run.g t ω‖ ^ 2) run.μ :=
   (run.memLp_g t).integrable_norm_pow (by norm_num)
 theorem stronglyMeasurable_grad_x (t : ℕ) :
-    StronglyMeasurable[run.ℱ t] (fun ω ↦ run.grad_f (run.x t ω)) :=
+    StronglyMeasurable[run.ℱ t] (fun ω ↦ run.gradF (run.x t ω)) :=
   run.smooth.continuous_grad.comp_stronglyMeasurable (run.stronglyMeasurable_x t)
 theorem stronglyMeasurable_grad_x_tilde (t : ℕ) :
-    StronglyMeasurable[run.ℱ t] (fun ω ↦ run.grad_f (run.x_tilde t ω)) :=
+    StronglyMeasurable[run.ℱ t] (fun ω ↦ run.gradF (run.xTilde t ω)) :=
   run.smooth.continuous_grad.comp_stronglyMeasurable (run.stronglyMeasurable_x_tilde t)
 theorem stronglyMeasurable_f_x_tilde (t : ℕ) :
-    StronglyMeasurable[run.ℱ t] (fun ω ↦ run.f (run.x_tilde t ω)) :=
+    StronglyMeasurable[run.ℱ t] (fun ω ↦ run.f (run.xTilde t ω)) :=
   run.smooth.continuous.comp_stronglyMeasurable (run.stronglyMeasurable_x_tilde t)
 
 theorem integrable_grad_x_tilde (t : ℕ) :
-    Integrable (fun ω ↦ run.grad_f (run.x_tilde t ω)) run.μ := by
+    Integrable (fun ω ↦ run.gradF (run.xTilde t ω)) run.μ := by
   have hdiff_meas :
-      StronglyMeasurable (fun ω ↦ run.grad_f (run.x_tilde t ω) - run.grad_f (run.x t ω)) :=
+      StronglyMeasurable (fun ω ↦ run.gradF (run.xTilde t ω) - run.gradF (run.x t ω)) :=
     ((run.stronglyMeasurable_grad_x_tilde t).sub (run.stronglyMeasurable_grad_x t)).mono
       (run.ℱ.le t)
   have hdiff_int := Integrable.of_bound (μ := run.μ) hdiff_meas.aestronglyMeasurable
     (run.L * (run.η * run.c * (τ_C : ℝ)))
-    (ae_of_all _ fun ω ↦ (run.smooth.norm_grad_sub_le (run.x_tilde t ω) (run.x t ω)).trans
+    (ae_of_all _ fun ω ↦ (run.smooth.norm_grad_sub_le (run.xTilde t ω) (run.x t ω)).trans
       (mul_le_mul_of_nonneg_left (run.norm_x_tilde_sub_x_le t ω) run.L_nonneg))
-  rw [show (fun ω ↦ run.grad_f (run.x_tilde t ω)) =
-    fun ω ↦ (run.grad_f (run.x_tilde t ω) - run.grad_f (run.x t ω)) + run.grad_f (run.x t ω) from
+  rw [show (fun ω ↦ run.gradF (run.xTilde t ω)) =
+    fun ω ↦ (run.gradF (run.xTilde t ω) - run.gradF (run.x t ω)) + run.gradF (run.x t ω) from
       funext fun _ ↦ (sub_add_cancel _ _).symm]
   exact hdiff_int.add (run.integrable_grad_x t)
 
 theorem isSubWeibull_noise (t : ℕ) :
     IsSubWeibull
-      (fun ω ↦ ‖run.rawGrad t ω - run.grad_fi (run.worker t ω) (run.x t ω)‖) run.μ run.θ run.σ :=
+      (fun ω ↦ ‖run.rawGrad t ω - run.gradFi (run.worker t ω) (run.x t ω)‖) run.μ run.θ run.σ :=
   (run.condSubWeibull_noise t).isSubWeibull (run.ℱ.le t)
 
 theorem integrable_norm_noise_sq (t : ℕ) :
     Integrable
-      (fun ω ↦ ‖run.rawGrad t ω - run.grad_fi (run.worker t ω) (run.x t ω)‖ ^ 2) run.μ :=
+      (fun ω ↦ ‖run.rawGrad t ω - run.gradFi (run.worker t ω) (run.x t ω)‖ ^ 2) run.μ :=
   (run.isSubWeibull_noise t).integrable_sq
 
 /-- Pointwise quadratic decomposition of the global gradient error into local stochastic noise and
@@ -246,98 +260,54 @@ worker heterogeneity:
 $\|\nabla F_{i_t}(x_t, \xi_t^{i_t}) - \nabla f(x_t)\|^2 \leq
 2\|\nabla F_{i_t}(x_t, \xi_t^{i_t}) - \nabla f_{i_t}(x_t)\|^2 + 2\zeta^2$. -/
 theorem norm_rawGrad_sub_grad_sq_le (t : ℕ) (ω : Ω) :
-    ‖run.rawGrad t ω - run.grad_f (run.x t ω)‖ ^ 2 ≤
-      2 * ‖run.rawGrad t ω - run.grad_fi (run.worker t ω) (run.x t ω)‖ ^ 2 + 2 * run.ζ ^ 2 := by
-  have hsplit : run.rawGrad t ω - run.grad_f (run.x t ω) =
-      (run.rawGrad t ω - run.grad_fi (run.worker t ω) (run.x t ω)) +
-        (run.grad_fi (run.worker t ω) (run.x t ω) - run.grad_f (run.x t ω)) := by abel
+    ‖run.rawGrad t ω - run.gradF (run.x t ω)‖ ^ 2 ≤
+      2 * ‖run.rawGrad t ω - run.gradFi (run.worker t ω) (run.x t ω)‖ ^ 2 + 2 * run.ζ ^ 2 := by
+  have hsplit : run.rawGrad t ω - run.gradF (run.x t ω) =
+      (run.rawGrad t ω - run.gradFi (run.worker t ω) (run.x t ω)) +
+        (run.gradFi (run.worker t ω) (run.x t ω) - run.gradF (run.x t ω)) := by abel
   rw [hsplit]
   linarith [norm_add_sq_le_two_mul_norm_sq_add
-      (run.rawGrad t ω - run.grad_fi (run.worker t ω) (run.x t ω))
-      (run.grad_fi (run.worker t ω) (run.x t ω) - run.grad_f (run.x t ω)),
+      (run.rawGrad t ω - run.gradFi (run.worker t ω) (run.x t ω))
+      (run.gradFi (run.worker t ω) (run.x t ω) - run.gradF (run.x t ω)),
     run.het.norm_grad_fi_sub_sq_le (run.worker t ω) (run.x t ω)]
 
 theorem integrable_norm_rawGrad_sub_grad_sq (t : ℕ) :
-    Integrable (fun ω ↦ ‖run.rawGrad t ω - run.grad_f (run.x t ω)‖ ^ 2) run.μ := by
-  have hmeas : StronglyMeasurable (fun ω ↦ ‖run.rawGrad t ω - run.grad_f (run.x t ω)‖ ^ 2) :=
+    Integrable (fun ω ↦ ‖run.rawGrad t ω - run.gradF (run.x t ω)‖ ^ 2) run.μ := by
+  have hmeas : StronglyMeasurable (fun ω ↦ ‖run.rawGrad t ω - run.gradF (run.x t ω)‖ ^ 2) :=
     (((run.stronglyMeasurable_rawGrad t).mono (run.ℱ.le (t + 1))).sub
       ((run.stronglyMeasurable_grad_x t).mono (run.ℱ.le t))).norm.pow 2
   refine (((run.integrable_norm_noise_sq t).const_mul 2).add
     (integrable_const (2 * run.ζ ^ 2))).mono' hmeas.aestronglyMeasurable (ae_of_all _ fun ω ↦ ?_)
   rw [Real.norm_of_nonneg (sq_nonneg _)]; exact run.norm_rawGrad_sub_grad_sq_le t ω
 
-/-- Construct a `ClippedASGDRun` from a sample-path family `sched : Ω → AsyncSchedule E n τ_C`
-sharing constant step size `η` and clipping radius `c`, deriving the virtual sequence equations and
-the perturbation bound $\|\tilde{x}_t - x_t\| \leq \eta c \tau_C$ automatically from
-`AsyncSchedule.norm_virtualSeq_sub_le`. -/
-def ofAsyncSchedule
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (ℱ : Filtration ℕ mΩ)
-    (f : E → ℝ) (grad_f : E → E) (grad_fi : Fin n → E → E)
-    (L f_star θ σ ζ η c : ℝ) (sched : Ω → AsyncSchedule E n τ_C)
-    (hη_eq : ∀ ω, (sched ω).η = η) (hc_eq : ∀ ω, (sched ω).c = c)
-    (hsmooth : IsSmoothObjective f grad_f L f_star)
-    (hhet : IsBoundedHeterogeneity grad_f grad_fi ζ)
-    (hη_pos : 0 < η) (hc_pos : 0 < c) (hτ_C_pos : 1 ≤ τ_C)
-    (hmeas_x : ∀ t, StronglyMeasurable[ℱ t] (fun ω ↦ (sched ω).x t))
-    (hmeas_x_tilde : ∀ t, StronglyMeasurable[ℱ t]
-      (fun ω ↦ virtualSeq (sched ω).x₀ (sched ω).η (sched ω).g t))
-    (hmeas_raw : ∀ t, StronglyMeasurable[ℱ (t + 1)] (fun ω ↦ (sched ω).rawGrad t))
-    (hmeas_noise : ∀ t, Measurable
-      (fun ω ↦ ‖(sched ω).rawGrad t - grad_fi ((sched ω).worker t) ((sched ω).x t)‖))
-    (hint_raw : ∀ t, Integrable (fun ω ↦ (sched ω).rawGrad t) μ)
-    (hint_grad : ∀ t, Integrable (fun ω ↦ grad_f ((sched ω).x t)) μ)
-    (hint_grad_sq : ∀ t, Integrable (fun ω ↦ ‖grad_f ((sched ω).x t)‖ ^ 2) μ)
-    (hint_f_tilde : ∀ t, Integrable
-      (fun ω ↦ f (virtualSeq (sched ω).x₀ (sched ω).η (sched ω).g t)) μ)
-    (hcond_raw : ∀ t, μ[(fun ω ↦ (sched ω).rawGrad t) | ℱ t] =ᵐ[μ]
-      fun ω ↦ grad_f ((sched ω).x t))
-    (hcond_sw : ∀ t, IsCondSubWeibull (ℱ t)
-      (fun ω ↦ ‖(sched ω).rawGrad t - grad_fi ((sched ω).worker t) ((sched ω).x t)‖) μ θ σ) :
-    ClippedASGDRun Ω E n τ_C where
-  μ := μ; ℱ := ℱ; f := f; grad_f := grad_f; grad_fi := grad_fi
-  L := L; f_star := f_star; θ := θ; σ := σ; ζ := ζ; η := η; c := c
-  x := fun t ω ↦ (sched ω).x t
-  x_tilde := fun t ω ↦ virtualSeq (sched ω).x₀ (sched ω).η (sched ω).g t
-  worker := fun t ω ↦ (sched ω).worker t
-  rawGrad := fun t ω ↦ (sched ω).rawGrad t
-  g := fun t ω ↦ (sched ω).g t
-  smooth := hsmooth; het := hhet; η_pos := hη_pos; c_pos := hc_pos; τ_C_pos := hτ_C_pos
-  stronglyMeasurable_x := hmeas_x; stronglyMeasurable_x_tilde := hmeas_x_tilde
-  stronglyMeasurable_rawGrad := hmeas_raw; measurable_noiseNorm := hmeas_noise
-  integrable_rawGrad := hint_raw; integrable_grad_x := hint_grad
-  integrable_norm_grad_x_sq := hint_grad_sq; integrable_f_x_tilde := hint_f_tilde
-  g_eq_clip := fun t ω ↦ by rw [(sched ω).g_eq_clip t, hc_eq ω]
-  x_tilde_zero := fun ω ↦ by simp [virtualSeq_zero, (sched ω).x_zero]
-  x_tilde_succ := fun t ω ↦ by simp [virtualSeq_succ, hη_eq ω]
-  norm_x_tilde_sub_x_le := fun t ω ↦ by
-    simpa only [hη_eq ω, hc_eq ω] using (sched ω).norm_virtualSeq_sub_le t
-  condExp_rawGrad := hcond_raw; condSubWeibull_noise := hcond_sw
-
 /-! ### Section 2: Bias and Moment Bounds for Clipped Sub-Weibull Gradients -/
 
 /-- The small-gradient event $\{\omega \in \Omega : \|\nabla f(x_t(\omega))\| \leq c / 2\}$. -/
-def smallGradSet (t : ℕ) : Set Ω := {ω | ‖run.grad_f (run.x t ω)‖ ≤ run.c / 2}
+@[nolint defsWithUnderscore]
+def smallGradSet (t : ℕ) : Set Ω := {ω | ‖run.gradF (run.x t ω)‖ ≤ run.c / 2}
 
 /-- The large-gradient event $\{\omega \in \Omega : c / 2 < \|\nabla f(x_t(\omega))\|\}$. -/
-def largeGradSet (t : ℕ) : Set Ω := {ω | run.c / 2 < ‖run.grad_f (run.x t ω)‖}
+@[nolint defsWithUnderscore]
+def largeGradSet (t : ℕ) : Set Ω := {ω | run.c / 2 < ‖run.gradF (run.x t ω)‖}
 
 /-- The clipping event indicator
 $\chi_t(\omega) = \mathbf{1}\{\|\text{rawGrad}_t(\omega)\| \geq c\}$. -/
+@[nolint defsWithUnderscore]
 def clipIndicator (t : ℕ) (ω : Ω) : ℝ :=
   ({ω' | run.c ≤ ‖run.rawGrad t ω'‖} : Set Ω).indicator (fun _ ↦ (1 : ℝ)) ω
 
 theorem smallGradSet_def (t : ℕ) :
-    run.smallGradSet t = {ω | ‖run.grad_f (run.x t ω)‖ ≤ run.c / 2} := by rfl
+    run.smallGradSet t = {ω | ‖run.gradF (run.x t ω)‖ ≤ run.c / 2} := by rfl
 theorem largeGradSet_def (t : ℕ) :
-    run.largeGradSet t = {ω | run.c / 2 < ‖run.grad_f (run.x t ω)‖} := by rfl
+    run.largeGradSet t = {ω | run.c / 2 < ‖run.gradF (run.x t ω)‖} := by rfl
 theorem clipIndicator_def (t : ℕ) (ω : Ω) : run.clipIndicator t ω =
     ({ω' | run.c ≤ ‖run.rawGrad t ω'‖} : Set Ω).indicator (fun _ ↦ (1 : ℝ)) ω := by rfl
 @[simp, grind =]
 theorem mem_smallGradSet_iff {t : ℕ} {ω : Ω} :
-    ω ∈ run.smallGradSet t ↔ ‖run.grad_f (run.x t ω)‖ ≤ run.c / 2 := by rfl
+    ω ∈ run.smallGradSet t ↔ ‖run.gradF (run.x t ω)‖ ≤ run.c / 2 := by rfl
 @[simp, grind =]
 theorem mem_largeGradSet_iff {t : ℕ} {ω : Ω} :
-    ω ∈ run.largeGradSet t ↔ run.c / 2 < ‖run.grad_f (run.x t ω)‖ := by rfl
+    ω ∈ run.largeGradSet t ↔ run.c / 2 < ‖run.gradF (run.x t ω)‖ := by rfl
 theorem compl_smallGradSet (t : ℕ) : (run.smallGradSet t)ᶜ = run.largeGradSet t := by
   ext ω; simp [smallGradSet, largeGradSet, not_le]
 theorem disjoint_smallGradSet_largeGradSet (t : ℕ) :
@@ -402,19 +372,19 @@ theorem integrable_smallGradIndicator_mul_clipIndicator (t : ℕ) :
       exact (mul_le_of_le_one_left (run.clipIndicator_nonneg t ω)
         (run.smallGradIndicator_le_one t ω)).trans (run.clipIndicator_le_one t ω))
 theorem clip_grad_eq_of_mem_smallGradSet {t : ℕ} {ω : Ω} (hω : ω ∈ run.smallGradSet t) :
-    clip run.c (run.grad_f (run.x t ω)) = run.grad_f (run.x t ω) :=
-  clip_of_norm_le (by have : ‖run.grad_f (run.x t ω)‖ ≤ run.c / 2 := hω; linarith [run.c_pos])
+    clip run.c (run.gradF (run.x t ω)) = run.gradF (run.x t ω) :=
+  clip_of_norm_le (by have : ‖run.gradF (run.x t ω)‖ ≤ run.c / 2 := hω; linarith [run.c_pos])
 theorem clipScale_grad_eq_one_of_mem_smallGradSet {t : ℕ} {ω : Ω} (hω : ω ∈ run.smallGradSet t) :
-    clipScale run.c (run.grad_f (run.x t ω)) = 1 :=
-  clipScale_of_norm_le (by have : ‖run.grad_f (run.x t ω)‖ ≤ run.c / 2 := hω; linarith [run.c_pos])
+    clipScale run.c (run.gradF (run.x t ω)) = 1 :=
+  clipScale_of_norm_le (by have : ‖run.gradF (run.x t ω)‖ ≤ run.c / 2 := hω; linarith [run.c_pos])
 
 /-- **Conditional second-moment bound on the global stochastic gradient error**:
 $$\mathbb{E}_t\bigl[\|\nabla F_{i_t}(x_t, \xi_t^{i_t}) - \nabla f(x_t)\|^2\bigr] \leq
 4\sigma^2 \Gamma(2\theta + 1) + 2\zeta^2 \quad \text{a.e.}$$ -/
 theorem condExp_norm_rawGrad_sub_grad_sq_le (t : ℕ) :
-    run.μ[(fun ω ↦ ‖run.rawGrad t ω - run.grad_f (run.x t ω)‖ ^ 2) | run.ℱ t] ≤ᵐ[run.μ]
+    run.μ[(fun ω ↦ ‖run.rawGrad t ω - run.gradF (run.x t ω)‖ ^ 2) | run.ℱ t] ≤ᵐ[run.μ]
       fun _ ↦ 4 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 2 * run.ζ ^ 2 := by
-  let N_sq : Ω → ℝ := fun ω ↦ ‖run.rawGrad t ω - run.grad_fi (run.worker t ω) (run.x t ω)‖ ^ 2
+  let N_sq : Ω → ℝ := fun ω ↦ ‖run.rawGrad t ω - run.gradFi (run.worker t ω) (run.x t ω)‖ ^ 2
   have hN_int : Integrable N_sq run.μ := run.integrable_norm_noise_sq t
   have hmono := condExp_mono (m := run.ℱ t) (run.integrable_norm_rawGrad_sub_grad_sq t)
     ((hN_int.const_mul 2).add (integrable_const (2 * run.ζ ^ 2)))
@@ -439,7 +409,7 @@ theorem smallGrad_mul_condExp_clipIndicator_le_exp (hcζ : 2 * run.ζ < run.c) (
         run.μ[run.clipIndicator t | run.ℱ t] ω) ≤ᵐ[run.μ]
       fun _ ↦ 2 * Real.exp (-((run.c - 2 * run.ζ) / (4 * run.σ)) ^ (1 / run.θ)) := by
   let I_t : Ω → ℝ := (run.smallGradSet t).indicator (fun _ ↦ (1 : ℝ))
-  let X_t : Ω → ℝ := fun ω ↦ ‖run.rawGrad t ω - run.grad_fi (run.worker t ω) (run.x t ω)‖
+  let X_t : Ω → ℝ := fun ω ↦ ‖run.rawGrad t ω - run.gradFi (run.worker t ω) (run.x t ω)‖
   let thresh : ℝ := (run.c - 2 * run.ζ) / 4
   have hthresh_pos : 0 < thresh := by dsimp [thresh]; linarith
   let tailInd : Ω → ℝ := ({ω | thresh ≤ |X_t ω|} : Set Ω).indicator (fun _ ↦ (1 : ℝ))
@@ -449,11 +419,11 @@ theorem smallGrad_mul_condExp_clipIndicator_le_exp (hcζ : 2 * run.ζ < run.c) (
       · have hmem : ω ∈ {ω' | thresh ≤ |X_t ω'|} := by
           dsimp only [mem_ofPred_eq, X_t, thresh]; rw [abs_of_nonneg (norm_nonneg _)]
           have h1 : run.c ≤ ‖run.rawGrad t ω‖ := hclip
-          have h2 : ‖run.grad_f (run.x t ω)‖ ≤ run.c / 2 := hsmall
+          have h2 : ‖run.gradF (run.x t ω)‖ ≤ run.c / 2 := hsmall
           have h3 := run.het.norm_grad_fi_sub_le (run.worker t ω) (run.x t ω)
-          let a := run.rawGrad t ω - run.grad_fi (run.worker t ω) (run.x t ω)
-          let b := run.grad_fi (run.worker t ω) (run.x t ω) - run.grad_f (run.x t ω)
-          let d := run.grad_f (run.x t ω)
+          let a := run.rawGrad t ω - run.gradFi (run.worker t ω) (run.x t ω)
+          let b := run.gradFi (run.worker t ω) (run.x t ω) - run.gradF (run.x t ω)
+          let d := run.gradF (run.x t ω)
           have hdecomp : ‖run.rawGrad t ω‖ = ‖a + b + d‖ := by congr 1; dsimp [a, b, d]; abel
           linarith [hdecomp, norm_add_le (a + b) d, norm_add_le a b]
         simp [I_t, clipIndicator, tailInd, indicator_of_mem hsmall,
@@ -487,17 +457,17 @@ theorem smallGrad_mul_condExp_clipIndicator_le_markov (t : ℕ) :
         run.μ[run.clipIndicator t | run.ℱ t] ω) ≤ᵐ[run.μ]
       fun _ ↦ (16 * Real.Gamma (2 * run.θ + 1) * run.σ ^ 2 + 8 * run.ζ ^ 2) / run.c ^ 2 := by
   let I_t : Ω → ℝ := (run.smallGradSet t).indicator (fun _ ↦ (1 : ℝ))
-  let E_sq : Ω → ℝ := fun ω ↦ ‖run.rawGrad t ω - run.grad_f (run.x t ω)‖ ^ 2
+  let E_sq : Ω → ℝ := fun ω ↦ ‖run.rawGrad t ω - run.gradF (run.x t ω)‖ ^ 2
   have hc_pos : 0 < run.c := run.c_pos
   have hpt (ω : Ω) : I_t ω * run.clipIndicator t ω ≤ (4 / run.c ^ 2) * E_sq ω := by
     by_cases hsmall : ω ∈ run.smallGradSet t
     · by_cases hclip : ω ∈ {ω' | run.c ≤ ‖run.rawGrad t ω'‖}
       · have h1 : run.c ≤ ‖run.rawGrad t ω‖ := hclip
-        have h2 : ‖run.grad_f (run.x t ω)‖ ≤ run.c / 2 := hsmall
+        have h2 : ‖run.gradF (run.x t ω)‖ ≤ run.c / 2 := hsmall
         have htri : ‖run.rawGrad t ω‖ ≤
-            ‖run.rawGrad t ω - run.grad_f (run.x t ω)‖ + ‖run.grad_f (run.x t ω)‖ := by
+            ‖run.rawGrad t ω - run.gradF (run.x t ω)‖ + ‖run.gradF (run.x t ω)‖ := by
           simpa only [sub_add_cancel] using
-            norm_add_le (run.rawGrad t ω - run.grad_f (run.x t ω)) (run.grad_f (run.x t ω))
+            norm_add_le (run.rawGrad t ω - run.gradF (run.x t ω)) (run.gradF (run.x t ω))
         have hmul := mul_le_mul_of_nonneg_left
           (pow_le_pow_left₀ (by positivity) (by linarith) 2 : (run.c / 2) ^ 2 ≤ E_sq ω)
           (by positivity : 0 ≤ 4 / run.c ^ 2)
@@ -531,14 +501,14 @@ $$\mathbf{1}\{\|\nabla f(x_t)\| \leq c/2\}\,\|g_t - \nabla F_{i_t}(x_t, \xi_t^{i
 \bigl(\mathbf{1}\{\|\nabla f(x_t)\| \leq c/2\}\,\chi_t\bigr).$$ -/
 theorem smallGrad_mul_norm_g_sub_rawGrad_le (t : ℕ) (ω : Ω) :
     (run.smallGradSet t).indicator (fun _ ↦ (1 : ℝ)) ω * ‖run.g t ω - run.rawGrad t ω‖ ≤
-      ‖run.rawGrad t ω - run.grad_f (run.x t ω)‖ *
+      ‖run.rawGrad t ω - run.gradF (run.x t ω)‖ *
         ((run.smallGradSet t).indicator (fun _ ↦ (1 : ℝ)) ω * run.clipIndicator t ω) := by
   by_cases hsmall : ω ∈ run.smallGradSet t
   · by_cases hclip : ω ∈ {ω' | run.c ≤ ‖run.rawGrad t ω'‖}
     · simp only [indicator_of_mem hsmall, clipIndicator, indicator_of_mem hclip, one_mul, mul_one]
       rw [run.g_eq_clip t ω, norm_sub_rev]
       refine norm_sub_clip_le_of_norm_le run.c_nonneg (run.rawGrad t ω) ?_
-      have : ‖run.grad_f (run.x t ω)‖ ≤ run.c / 2 := hsmall; linarith [run.c_pos]
+      have : ‖run.gradF (run.x t ω)‖ ≤ run.c / 2 := hsmall; linarith [run.c_pos]
     · have hlt : ‖run.rawGrad t ω‖ ≤ run.c := by
         have : ¬ (run.c ≤ ‖run.rawGrad t ω‖) := hclip; linarith
       rw [run.g_eq_clip t ω, clip_of_norm_le hlt, sub_self, norm_zero, mul_zero]
@@ -553,11 +523,11 @@ $$\mathbf{1}\{\|\nabla f(x_t)\| \leq c/2\}\,\|\mathbb{E}_t[g_t] - \nabla f(x_t)\
 \exp\bigl(-((c - 2\zeta)/(4\sigma))^{1/\theta}\bigr) \quad \text{a.e.}$$ -/
 theorem smallGrad_mul_norm_condExp_g_sub_grad_sq_le (hcζ : 2 * run.ζ < run.c) (t : ℕ) :
     (fun ω ↦ (run.smallGradSet t).indicator (fun _ ↦ (1 : ℝ)) ω *
-        ‖run.μ[run.g t | run.ℱ t] ω - run.grad_f (run.x t ω)‖ ^ 2) ≤ᵐ[run.μ]
+        ‖run.μ[run.g t | run.ℱ t] ω - run.gradF (run.x t ω)‖ ^ 2) ≤ᵐ[run.μ]
       fun _ ↦ (8 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) *
         Real.exp (-((run.c - 2 * run.ζ) / (4 * run.σ)) ^ (1 / run.θ)) := by
   let I_t : Ω → ℝ := (run.smallGradSet t).indicator (fun _ ↦ (1 : ℝ))
-  let E_t : Ω → ℝ := fun ω ↦ ‖run.rawGrad t ω - run.grad_f (run.x t ω)‖
+  let E_t : Ω → ℝ := fun ω ↦ ‖run.rawGrad t ω - run.gradF (run.x t ω)‖
   let J_t : Ω → ℝ := fun ω ↦ I_t ω * run.clipIndicator t ω
   let V : ℝ := 4 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 2 * run.ζ ^ 2
   let P : ℝ := 2 * Real.exp (-((run.c - 2 * run.ζ) / (4 * run.σ)) ^ (1 / run.θ))
@@ -618,7 +588,7 @@ theorem smallGrad_mul_norm_condExp_g_sub_grad_sq_le (hcζ : 2 * run.ζ < run.c) 
     run.condExp_rawGrad t, run.condExp_norm_rawGrad_sub_grad_sq_le t,
     run.smallGrad_mul_condExp_clipIndicator_le_exp hcζ t] with
       ω hpd hpj hm ha hs1 hs2 hsb hn hrw he hp
-  have hnorm_le : I_t ω * ‖run.μ[run.g t | run.ℱ t] ω - run.grad_f (run.x t ω)‖ ≤
+  have hnorm_le : I_t ω * ‖run.μ[run.g t | run.ℱ t] ω - run.gradF (run.x t ω)‖ ≤
       I_t ω * run.μ[(fun ω' ↦ ‖run.g t ω' - run.rawGrad t ω'‖) | run.ℱ t] ω := by
     rw [← hrw, ← Pi.sub_apply, ← hsb]
     exact mul_le_mul_of_nonneg_left hn (run.smallGradIndicator_nonneg t ω)
@@ -629,7 +599,7 @@ theorem smallGrad_mul_norm_condExp_g_sub_grad_sq_le (hcζ : 2 * run.ζ < run.c) 
     change run.μ[(fun ω' ↦ (r / 2) * (E_t ω') ^ 2) +
       (fun ω' ↦ (1 / (2 * r)) * J_t ω') | run.ℱ t] ω = _
     rw [ha, Pi.add_apply, hs1, hs2, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, hpj]
-  have htotal_1 : I_t ω * ‖run.μ[run.g t | run.ℱ t] ω - run.grad_f (run.x t ω)‖ ≤
+  have htotal_1 : I_t ω * ‖run.μ[run.g t | run.ℱ t] ω - run.gradF (run.x t ω)‖ ≤
       (r / 2) * V + (1 / (2 * r)) * P := by
     have hm' : I_t ω * run.μ[(fun ω' ↦ ‖run.g t ω' - run.rawGrad t ω'‖) | run.ℱ t] ω ≤
         (r / 2) * run.μ[(fun ω' ↦ (E_t ω') ^ 2) | run.ℱ t] ω +
@@ -639,8 +609,8 @@ theorem smallGrad_mul_norm_condExp_g_sub_grad_sq_le (hcζ : 2 * run.ζ < run.c) 
       mul_le_mul_of_nonneg_left hp (by positivity : 0 ≤ 1 / (2 * r))]
   have hsq_le := pow_le_pow_left₀
     (mul_nonneg (run.smallGradIndicator_nonneg t ω) (norm_nonneg _)) htotal_1 2
-  have hlhs_sq : (I_t ω * ‖run.μ[run.g t | run.ℱ t] ω - run.grad_f (run.x t ω)‖) ^ 2 =
-      I_t ω * ‖run.μ[run.g t | run.ℱ t] ω - run.grad_f (run.x t ω)‖ ^ 2 := by
+  have hlhs_sq : (I_t ω * ‖run.μ[run.g t | run.ℱ t] ω - run.gradF (run.x t ω)‖) ^ 2 =
+      I_t ω * ‖run.μ[run.g t | run.ℱ t] ω - run.gradF (run.x t ω)‖ ^ 2 := by
     rw [mul_pow, run.smallGradIndicator_sq t ω]
   have hrhs_sq : ((r / 2) * V + (1 / (2 * r)) * P) ^ 2 =
       (8 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) *
@@ -658,14 +628,14 @@ $$\mathbf{1}\{\|\nabla f(x_t)\| \leq c/2\}\,\|\mathbb{E}_t[g_t] - \mathrm{clip}_
 \exp\bigl(-((c - 2\zeta)/(4\sigma))^{1/\theta}\bigr) \quad \text{a.e.}$$ -/
 theorem smallGrad_mul_norm_condExp_g_sub_clip_grad_sq_le (hcζ : 2 * run.ζ < run.c) (t : ℕ) :
     (fun ω ↦ (run.smallGradSet t).indicator (fun _ ↦ (1 : ℝ)) ω *
-        ‖run.μ[run.g t | run.ℱ t] ω - clip run.c (run.grad_f (run.x t ω))‖ ^ 2) ≤ᵐ[run.μ]
+        ‖run.μ[run.g t | run.ℱ t] ω - clip run.c (run.gradF (run.x t ω))‖ ^ 2) ≤ᵐ[run.μ]
       fun _ ↦ (8 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) *
         Real.exp (-((run.c - 2 * run.ζ) / (4 * run.σ)) ^ (1 / run.θ)) := by
   have heq :
       (fun ω ↦ (run.smallGradSet t).indicator (fun _ ↦ (1 : ℝ)) ω *
-          ‖run.μ[run.g t | run.ℱ t] ω - clip run.c (run.grad_f (run.x t ω))‖ ^ 2) =
+          ‖run.μ[run.g t | run.ℱ t] ω - clip run.c (run.gradF (run.x t ω))‖ ^ 2) =
         fun ω ↦ (run.smallGradSet t).indicator (fun _ ↦ (1 : ℝ)) ω *
-          ‖run.μ[run.g t | run.ℱ t] ω - run.grad_f (run.x t ω)‖ ^ 2 := by
+          ‖run.μ[run.g t | run.ℱ t] ω - run.gradF (run.x t ω)‖ ^ 2 := by
     funext ω; by_cases hω : ω ∈ run.smallGradSet t
     · rw [run.clip_grad_eq_of_mem_smallGradSet hω]
     · simp [indicator_of_notMem hω]
@@ -677,13 +647,13 @@ $$\mathbb{E}_t\bigl[\|g_t\|^2\bigr] \leq
 theorem condExp_norm_g_sq_le (t : ℕ) :
     run.μ[(fun ω ↦ ‖run.g t ω‖ ^ 2) | run.ℱ t] ≤ᵐ[run.μ]
       fun ω ↦ 24 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 8 * run.ζ ^ 2 +
-        2 * ‖run.grad_f (run.x t ω)‖ ^ 2 := by
-  let E_sq : Ω → ℝ := fun ω ↦ ‖run.rawGrad t ω - run.grad_f (run.x t ω)‖ ^ 2
-  let G_sq : Ω → ℝ := fun ω ↦ ‖run.grad_f (run.x t ω)‖ ^ 2
+        2 * ‖run.gradF (run.x t ω)‖ ^ 2 := by
+  let E_sq : Ω → ℝ := fun ω ↦ ‖run.rawGrad t ω - run.gradF (run.x t ω)‖ ^ 2
+  let G_sq : Ω → ℝ := fun ω ↦ ‖run.gradF (run.x t ω)‖ ^ 2
   have hpt (ω : Ω) : ‖run.g t ω‖ ^ 2 ≤ 2 * E_sq ω + 2 * G_sq ω := by
     have h1 := pow_le_pow_left₀ (norm_nonneg _) (run.norm_g_le_norm_rawGrad t ω) 2
     have hsplit : run.rawGrad t ω =
-        (run.rawGrad t ω - run.grad_f (run.x t ω)) + run.grad_f (run.x t ω) := by abel
+        (run.rawGrad t ω - run.gradF (run.x t ω)) + run.gradF (run.x t ω) := by abel
     refine h1.trans ?_; conv_lhs => rw [hsplit]
     exact norm_add_sq_le_two_mul_norm_sq_add _ _
   have hE_int : Integrable E_sq run.μ := run.integrable_norm_rawGrad_sub_grad_sq t
@@ -714,21 +684,21 @@ using conditional Jensen's inequality and $1$-Lipschitz nonexpansiveness of $\ma
 $$\|\mathbb{E}_t[g_t] - \mathrm{clip}_c(\nabla f(x_t))\|^2 \leq
 4\sigma^2 \Gamma(2\theta + 1) + 2\zeta^2 \quad \text{a.e.}$$ -/
 theorem norm_condExp_g_sub_clip_grad_sq_le_unconditional (t : ℕ) :
-    (fun ω ↦ ‖run.μ[run.g t | run.ℱ t] ω - clip run.c (run.grad_f (run.x t ω))‖ ^ 2) ≤ᵐ[run.μ]
+    (fun ω ↦ ‖run.μ[run.g t | run.ℱ t] ω - clip run.c (run.gradF (run.x t ω))‖ ^ 2) ≤ᵐ[run.μ]
       fun _ ↦ 4 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 2 * run.ζ ^ 2 := by
-  let u : Ω → E := fun ω ↦ clip run.c (run.grad_f (run.x t ω))
+  let u : Ω → E := fun ω ↦ clip run.c (run.gradF (run.x t ω))
   have hu_meas : StronglyMeasurable[run.ℱ t] u :=
     (continuous_clip run.c_nonneg).comp_stronglyMeasurable (run.stronglyMeasurable_grad_x t)
   have hu_int : Integrable u run.μ :=
     Integrable.of_bound (hu_meas.mono (run.ℱ.le t)).aestronglyMeasurable run.c
-      (ae_of_all _ fun ω ↦ norm_clip_le run.c_nonneg (run.grad_f (run.x t ω)))
+      (ae_of_all _ fun ω ↦ norm_clip_le run.c_nonneg (run.gradF (run.x t ω)))
   have hu_cond : run.μ[u | run.ℱ t] = u :=
     condExp_of_stronglyMeasurable (run.ℱ.le t) hu_meas hu_int
   have hpt_le (ω : Ω) :
-      ‖(run.g t - u) ω‖ ^ 2 ≤ ‖run.rawGrad t ω - run.grad_f (run.x t ω)‖ ^ 2 := by
+      ‖(run.g t - u) ω‖ ^ 2 ≤ ‖run.rawGrad t ω - run.gradF (run.x t ω)‖ ^ 2 := by
     simp only [Pi.sub_apply, u, run.g_eq_clip t ω]
     exact pow_le_pow_left₀ (norm_nonneg _)
-      (norm_clip_sub_clip_le run.c_nonneg (run.rawGrad t ω) (run.grad_f (run.x t ω))) 2
+      (norm_clip_sub_clip_le run.c_nonneg (run.rawGrad t ω) (run.gradF (run.x t ω))) 2
   have hdiff_sq_int : Integrable (fun ω ↦ ‖(run.g t - u) ω‖ ^ 2) run.μ := by
     have hmeas : StronglyMeasurable (fun ω ↦ ‖(run.g t - u) ω‖ ^ 2) :=
       ((((run.stronglyMeasurable_g t).mono (run.ℱ.le (t + 1))).sub
@@ -742,7 +712,7 @@ theorem norm_condExp_g_sub_clip_grad_sq_le_unconditional (t : ℕ) :
     condExp_mono (m := run.ℱ t) hdiff_sq_int
       (run.integrable_norm_rawGrad_sub_grad_sq t) (ae_of_all _ hpt_le),
     run.condExp_norm_rawGrad_sub_grad_sq_le t] with ω hsb hj hm he
-  have hdiff_eq : run.μ[run.g t | run.ℱ t] ω - clip run.c (run.grad_f (run.x t ω)) =
+  have hdiff_eq : run.μ[run.g t | run.ℱ t] ω - clip run.c (run.gradF (run.x t ω)) =
       run.μ[run.g t - u | run.ℱ t] ω := by rw [hsb, Pi.sub_apply, hu_cond]
   rw [hdiff_eq]; exact (hj.trans hm).trans he
 
@@ -750,8 +720,8 @@ theorem norm_condExp_g_sub_clip_grad_sq_le_unconditional (t : ℕ) :
 
 /-- Integrability of the inner product $\langle \nabla f(\tilde{x}_t), g_t \rangle$. -/
 theorem integrable_inner_grad_x_tilde_g (t : ℕ) :
-    Integrable (fun ω ↦ ⟪run.grad_f (run.x_tilde t ω), run.g t ω⟫_ℝ) run.μ := by
-  have hmeas : StronglyMeasurable (fun ω ↦ ⟪run.grad_f (run.x_tilde t ω), run.g t ω⟫_ℝ) :=
+    Integrable (fun ω ↦ ⟪run.gradF (run.xTilde t ω), run.g t ω⟫_ℝ) run.μ := by
+  have hmeas : StronglyMeasurable (fun ω ↦ ⟪run.gradF (run.xTilde t ω), run.g t ω⟫_ℝ) :=
     (((run.stronglyMeasurable_grad_x_tilde t).mono (run.ℱ.le t)).inner
       ((run.stronglyMeasurable_g t).mono (run.ℱ.le (t + 1))))
   refine ((run.integrable_grad_x_tilde t).norm.mul_const run.c).mono'
@@ -762,8 +732,8 @@ theorem integrable_inner_grad_x_tilde_g (t : ℕ) :
 /-- Pull-out property for the conditional expectation of
 $\langle \nabla f(\tilde{x}_t), g_t \rangle$ given $\mathcal{F}_t$. -/
 theorem condExp_inner_grad_x_tilde_g (t : ℕ) :
-    run.μ[(fun ω ↦ ⟪run.grad_f (run.x_tilde t ω), run.g t ω⟫_ℝ) | run.ℱ t] =ᵐ[run.μ]
-      fun ω ↦ ⟪run.grad_f (run.x_tilde t ω), run.μ[run.g t | run.ℱ t] ω⟫_ℝ :=
+    run.μ[(fun ω ↦ ⟪run.gradF (run.xTilde t ω), run.g t ω⟫_ℝ) | run.ℱ t] =ᵐ[run.μ]
+      fun ω ↦ ⟪run.gradF (run.xTilde t ω), run.μ[run.g t | run.ℱ t] ω⟫_ℝ :=
   condExp_bilin_of_stronglyMeasurable_left (innerSL ℝ)
     (run.stronglyMeasurable_grad_x_tilde t)
     (run.integrable_inner_grad_x_tilde_g t) (run.integrable_g t)
@@ -776,27 +746,27 @@ $$\mathbb{E}_t[f(\tilde{x}_{t+1})] - f(\tilde{x}_t) \leq
 + \frac{\eta^2 L}{2}\bigl(\eta c^2 \tau_C^2 L + \mathbb{E}_t[\|g_t\|^2]\bigr)
 \quad \text{a.e.}$$ -/
 theorem condExp_virtual_descent_le (t : ℕ) :
-    (fun ω ↦ run.μ[(fun ω' ↦ run.f (run.x_tilde (t + 1) ω')) | run.ℱ t] ω -
-        run.f (run.x_tilde t ω)) ≤ᵐ[run.μ]
-      fun ω ↦ -(run.η * clipScale run.c (run.grad_f (run.x t ω)) / 2) *
-          ‖run.grad_f (run.x t ω)‖ ^ 2 +
-        (run.η / (2 * clipScale run.c (run.grad_f (run.x t ω)))) *
-          ‖run.μ[run.g t | run.ℱ t] ω - clip run.c (run.grad_f (run.x t ω))‖ ^ 2 +
+    (fun ω ↦ run.μ[(fun ω' ↦ run.f (run.xTilde (t + 1) ω')) | run.ℱ t] ω -
+        run.f (run.xTilde t ω)) ≤ᵐ[run.μ]
+      fun ω ↦ -(run.η * clipScale run.c (run.gradF (run.x t ω)) / 2) *
+          ‖run.gradF (run.x t ω)‖ ^ 2 +
+        (run.η / (2 * clipScale run.c (run.gradF (run.x t ω)))) *
+          ‖run.μ[run.g t | run.ℱ t] ω - clip run.c (run.gradF (run.x t ω))‖ ^ 2 +
         (run.η ^ 2 * run.L / 2) *
           (run.η * run.c ^ 2 * (τ_C : ℝ) ^ 2 * run.L +
             run.μ[(fun ω' ↦ ‖run.g t ω'‖ ^ 2) | run.ℱ t] ω) := by
-  let F_t : Ω → ℝ := fun ω ↦ run.f (run.x_tilde t ω)
-  let I_t : Ω → ℝ := fun ω ↦ ⟪run.grad_f (run.x_tilde t ω), run.g t ω⟫_ℝ
+  let F_t : Ω → ℝ := fun ω ↦ run.f (run.xTilde t ω)
+  let I_t : Ω → ℝ := fun ω ↦ ⟪run.gradF (run.xTilde t ω), run.g t ω⟫_ℝ
   let G2_t : Ω → ℝ := fun ω ↦ ‖run.g t ω‖ ^ 2
-  have hpt (ω : Ω) : run.f (run.x_tilde (t + 1) ω) ≤
+  have hpt (ω : Ω) : run.f (run.xTilde (t + 1) ω) ≤
       (F_t ω + (-run.η) * I_t ω) + (run.η ^ 2 * run.L / 2) * G2_t ω := by
     have hquad :=
-      run.smooth.le_add_inner_add_half_mul_norm_sq (run.x_tilde (t + 1) ω) (run.x_tilde t ω)
-    have hsub : run.x_tilde (t + 1) ω - run.x_tilde t ω = -(run.η • run.g t ω) := by
+      run.smooth.le_add_inner_add_half_mul_norm_sq (run.xTilde (t + 1) ω) (run.xTilde t ω)
+    have hsub : run.xTilde (t + 1) ω - run.xTilde t ω = -(run.η • run.g t ω) := by
       rw [run.x_tilde_succ t ω, sub_right_comm, sub_self, zero_sub]
     rw [hsub, inner_neg_left, inner_smul_left, RCLike.conj_to_real,
       norm_neg, norm_smul, Real.norm_eq_abs, abs_of_nonneg run.η_nonneg,
-      real_inner_comm (run.grad_f (run.x_tilde t ω)) (run.g t ω)] at hquad
+      real_inner_comm (run.gradF (run.xTilde t ω)) (run.g t ω)] at hquad
     dsimp [F_t, I_t, G2_t]; linarith
   have hF_int : Integrable F_t run.μ := run.integrable_f_x_tilde t
   have hI_int : Integrable I_t run.μ := run.integrable_inner_grad_x_tilde_g t
@@ -819,25 +789,25 @@ theorem condExp_virtual_descent_le (t : ℕ) :
   filter_upwards [hmono, hadd1, hadd2, hsmul1, hsmul2, run.condExp_inner_grad_x_tilde_g t] with
     ω hm ha1 ha2 hs1 hs2 hin
   have hsmooth_cond :
-      run.μ[(fun ω' ↦ run.f (run.x_tilde (t + 1) ω')) | run.ℱ t] ω - run.f (run.x_tilde t ω) ≤
-        -run.η * ⟪run.μ[run.g t | run.ℱ t] ω, run.grad_f (run.x_tilde t ω)⟫_ℝ +
+      run.μ[(fun ω' ↦ run.f (run.xTilde (t + 1) ω')) | run.ℱ t] ω - run.f (run.xTilde t ω) ≤
+        -run.η * ⟪run.μ[run.g t | run.ℱ t] ω, run.gradF (run.xTilde t ω)⟫_ℝ +
           (run.η ^ 2 * run.L / 2) * run.μ[G2_t | run.ℱ t] ω := by
     have hrhs_eq :
         run.μ[(fun ω' ↦ (F_t ω' + (-run.η) * I_t ω') +
             (run.η ^ 2 * run.L / 2) * G2_t ω') | run.ℱ t] ω =
-          run.f (run.x_tilde t ω) +
-            (-run.η) * ⟪run.grad_f (run.x_tilde t ω), run.μ[run.g t | run.ℱ t] ω⟫_ℝ +
+          run.f (run.xTilde t ω) +
+            (-run.η) * ⟪run.gradF (run.xTilde t ω), run.μ[run.g t | run.ℱ t] ω⟫_ℝ +
             (run.η ^ 2 * run.L / 2) * run.μ[G2_t | run.ℱ t] ω := by
       change run.μ[((F_t + fun ω' ↦ (-run.η) * I_t ω') +
         fun ω' ↦ (run.η ^ 2 * run.L / 2) * G2_t ω') | run.ℱ t] ω = _
       rw [ha1, Pi.add_apply, ha2, Pi.add_apply, hF_cond, hs1, hs2,
         Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, hin]
     rw [hrhs_eq,
-      real_inner_comm (run.μ[run.g t | run.ℱ t] ω) (run.grad_f (run.x_tilde t ω))] at hm
+      real_inner_comm (run.μ[run.g t | run.ℱ t] ω) (run.gradF (run.xTilde t ω))] at hm
     linarith
   exact condExp_descent_step_of_smooth_bound
     run.η_nonneg run.c_pos run.L_nonneg hsmooth_cond
-    (run.smooth.norm_grad_sub_le (run.x t ω) (run.x_tilde t ω)) (run.norm_x_tilde_sub_x_le t ω)
+    (run.smooth.norm_grad_sub_le (run.x t ω) (run.xTilde t ω)) (run.norm_x_tilde_sub_x_le t ω)
 
 /-! ### Section 4: Convergence in Expectation (Small and Large Gradient Regimes) -/
 
@@ -848,6 +818,142 @@ theorem condExp_norm_g_sq_le_c_sq (t : ℕ) :
     (integrable_const (run.c ^ 2)) (ae_of_all _ (run.norm_g_sq_le t))
   rwa [condExp_const (run.ℱ.le t) (run.c ^ 2)] at hmono
 
+
+end ClippedASGDBase
+
+namespace ClippedASGDRun
+
+variable {Ω E : Type*} [mΩ : MeasurableSpace Ω]
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+  {n τ_C : ℕ} (run : ClippedASGDRun Ω E n τ_C)
+
+scoped instance (run : ClippedASGDRun Ω E n τ_C) : IsProbabilityMeasure run.μ :=
+  run.toClippedASGDBase.isProb
+
+/-- Homogeneous setting predicate for a `ClippedASGDRun`: $\zeta = 0$ and every worker shares the
+global gradient $\nabla f_i = \nabla f$. -/
+@[nolint defsWithUnderscore]
+def IsHomogeneous : Prop := run.toClippedASGDBase.IsHomogeneous
+
+theorem isHomogeneous_def :
+    run.IsHomogeneous = (run.ζ = 0 ∧ ∀ i : Fin n, run.gradFi i = run.gradF) := by rfl
+
+theorem isHomogeneous_iff :
+    run.IsHomogeneous ↔ run.ζ = 0 ∧ ∀ i : Fin n, run.gradFi i = run.gradF := by rfl
+
+theorem L_pos : 0 < run.L := run.toClippedASGDBase.L_pos
+theorem L_nonneg : 0 ≤ run.L := run.toClippedASGDBase.L_nonneg
+theorem η_nonneg : 0 ≤ run.η := run.toClippedASGDBase.η_nonneg
+theorem c_nonneg : 0 ≤ run.c := run.toClippedASGDBase.c_nonneg
+theorem ζ_nonneg : 0 ≤ run.ζ := run.toClippedASGDBase.ζ_nonneg
+theorem θ_pos : 0 < run.θ := run.toClippedASGDBase.θ_pos
+theorem σ_pos : 0 < run.σ := run.toClippedASGDBase.σ_pos
+theorem τ_C_cast_pos (run : ClippedASGDRun Ω E n τ_C) : (0 : ℝ) < (τ_C : ℝ) :=
+  run.toClippedASGDBase.τ_C_cast_pos
+theorem one_le_τ_C_cast (run : ClippedASGDRun Ω E n τ_C) : (1 : ℝ) ≤ (τ_C : ℝ) :=
+  run.toClippedASGDBase.one_le_τ_C_cast
+
+/-- Construct a `ClippedASGDRun` from a sample-path family `sched : Ω → AsyncSchedule E n τ_C`
+sharing constant step size `η` and clipping radius `c`, deriving the virtual sequence equations and
+the perturbation bound $\|\tilde{x}_t - x_t\| \leq \eta c \tau_C$ automatically from
+`AsyncSchedule.norm_virtualSeq_sub_le`. -/
+@[nolint defsWithUnderscore]
+def ofAsyncSchedule
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (ℱ : Filtration ℕ mΩ)
+    (f : E → ℝ) (grad_f : E → E) (grad_fi : Fin n → E → E)
+    (L f_star θ σ ζ η c : ℝ) (sched : Ω → AsyncSchedule E n τ_C)
+    (hη_eq : ∀ ω, (sched ω).η = η) (hc_eq : ∀ ω, (sched ω).c = c)
+    (hsmooth : IsSmoothObjective f grad_f L f_star)
+    (hhet : IsBoundedHeterogeneity grad_f grad_fi ζ)
+    (hη_pos : 0 < η) (hc_pos : 0 < c) (hτ_C_pos : 1 ≤ τ_C)
+    (hmeas_x : ∀ t, StronglyMeasurable[ℱ t] (fun ω ↦ (sched ω).x t))
+    (hmeas_x_tilde : ∀ t, StronglyMeasurable[ℱ t]
+      (fun ω ↦ virtualSeq (sched ω).x₀ (sched ω).η (sched ω).g t))
+    (hmeas_raw : ∀ t, StronglyMeasurable[ℱ (t + 1)] (fun ω ↦ (sched ω).rawGrad t))
+    (hmeas_noise : ∀ t, Measurable
+      (fun ω ↦ ‖(sched ω).rawGrad t - grad_fi ((sched ω).worker t) ((sched ω).x t)‖))
+    (hint_raw : ∀ t, Integrable (fun ω ↦ (sched ω).rawGrad t) μ)
+    (hint_grad : ∀ t, Integrable (fun ω ↦ grad_f ((sched ω).x t)) μ)
+    (hint_grad_sq : ∀ t, Integrable (fun ω ↦ ‖grad_f ((sched ω).x t)‖ ^ 2) μ)
+    (hint_f_tilde : ∀ t, Integrable
+      (fun ω ↦ f (virtualSeq (sched ω).x₀ (sched ω).η (sched ω).g t)) μ)
+    (hcond_raw : ∀ t, μ[(fun ω ↦ (sched ω).rawGrad t) | ℱ t] =ᵐ[μ]
+      fun ω ↦ grad_f ((sched ω).x t))
+    (hcond_sw : ∀ t, IsCondSubWeibull (ℱ t)
+      (fun ω ↦ ‖(sched ω).rawGrad t - grad_fi ((sched ω).worker t) ((sched ω).x t)‖) μ θ σ) :
+    ClippedASGDRun Ω E n τ_C where
+  μ := μ; ℱ := ℱ; f := f; gradF := grad_f; gradFi := grad_fi
+  L := L; fStar := f_star; θ := θ; σ := σ; ζ := ζ; η := η; c := c
+  x := fun t ω ↦ (sched ω).x t
+  xTilde := fun t ω ↦ virtualSeq (sched ω).x₀ (sched ω).η (sched ω).g t
+  worker := fun t ω ↦ (sched ω).worker t
+  rawGrad := fun t ω ↦ (sched ω).rawGrad t
+  g := fun t ω ↦ (sched ω).g t
+  smooth := hsmooth; het := hhet; η_pos := hη_pos; c_pos := hc_pos; τ_C_pos := hτ_C_pos
+  stronglyMeasurable_x := hmeas_x; stronglyMeasurable_x_tilde := hmeas_x_tilde
+  stronglyMeasurable_rawGrad := hmeas_raw; measurable_noiseNorm := hmeas_noise
+  integrable_rawGrad := hint_raw; integrable_grad_x := hint_grad
+  integrable_norm_grad_x_sq := hint_grad_sq; integrable_f_x_tilde := hint_f_tilde
+  g_eq_clip := fun t ω ↦ by rw [(sched ω).g_eq_clip t, hc_eq ω]
+  x_tilde_zero := fun ω ↦ by simp [virtualSeq_zero, (sched ω).x_zero]
+  x_tilde_succ := fun t ω ↦ by simp [virtualSeq_succ, hη_eq ω]
+  norm_x_tilde_sub_x_le := fun t ω ↦ by
+    simpa only [hη_eq ω, hc_eq ω] using (sched ω).norm_virtualSeq_sub_le t
+  condExp_rawGrad := hcond_raw; condSubWeibull_noise := hcond_sw
+
+theorem condExp_norm_rawGrad_sub_grad_sq_le (t : ℕ) :
+    run.μ[(fun ω ↦ ‖run.rawGrad t ω - run.gradF (run.x t ω)‖ ^ 2) | run.ℱ t] ≤ᵐ[run.μ]
+      fun _ ↦ 4 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 2 * run.ζ ^ 2 :=
+  run.toClippedASGDBase.condExp_norm_rawGrad_sub_grad_sq_le t
+
+theorem smallGrad_mul_condExp_clipIndicator_le_exp (hcζ : 2 * run.ζ < run.c) (t : ℕ) :
+    (fun ω ↦ (run.toClippedASGDBase.smallGradSet t).indicator (fun _ ↦ (1 : ℝ)) ω *
+        run.μ[run.toClippedASGDBase.clipIndicator t | run.ℱ t] ω) ≤ᵐ[run.μ]
+      fun _ ↦ 2 * Real.exp (-((run.c - 2 * run.ζ) / (4 * run.σ)) ^ (1 / run.θ)) :=
+  run.toClippedASGDBase.smallGrad_mul_condExp_clipIndicator_le_exp hcζ t
+
+theorem smallGrad_mul_condExp_clipIndicator_le_markov (t : ℕ) :
+    (fun ω ↦ (run.toClippedASGDBase.smallGradSet t).indicator (fun _ ↦ (1 : ℝ)) ω *
+        run.μ[run.toClippedASGDBase.clipIndicator t | run.ℱ t] ω) ≤ᵐ[run.μ]
+      fun _ ↦ (16 * Real.Gamma (2 * run.θ + 1) * run.σ ^ 2 + 8 * run.ζ ^ 2) / run.c ^ 2 :=
+  run.toClippedASGDBase.smallGrad_mul_condExp_clipIndicator_le_markov t
+
+theorem smallGrad_mul_norm_condExp_g_sub_grad_sq_le (hcζ : 2 * run.ζ < run.c) (t : ℕ) :
+    (fun ω ↦ (run.toClippedASGDBase.smallGradSet t).indicator (fun _ ↦ (1 : ℝ)) ω *
+        ‖run.μ[run.g t | run.ℱ t] ω - run.gradF (run.x t ω)‖ ^ 2) ≤ᵐ[run.μ]
+      fun _ ↦ (8 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) *
+        Real.exp (-((run.c - 2 * run.ζ) / (4 * run.σ)) ^ (1 / run.θ)) :=
+  run.toClippedASGDBase.smallGrad_mul_norm_condExp_g_sub_grad_sq_le hcζ t
+
+theorem smallGrad_mul_norm_condExp_g_sub_clip_grad_sq_le (hcζ : 2 * run.ζ < run.c) (t : ℕ) :
+    (fun ω ↦ (run.toClippedASGDBase.smallGradSet t).indicator (fun _ ↦ (1 : ℝ)) ω *
+        ‖run.μ[run.g t | run.ℱ t] ω - clip run.c (run.gradF (run.x t ω))‖ ^ 2) ≤ᵐ[run.μ]
+      fun _ ↦ (8 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) *
+        Real.exp (-((run.c - 2 * run.ζ) / (4 * run.σ)) ^ (1 / run.θ)) :=
+  run.toClippedASGDBase.smallGrad_mul_norm_condExp_g_sub_clip_grad_sq_le hcζ t
+
+theorem condExp_norm_g_sq_le (t : ℕ) :
+    run.μ[(fun ω ↦ ‖run.g t ω‖ ^ 2) | run.ℱ t] ≤ᵐ[run.μ]
+      fun ω ↦ 24 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 8 * run.ζ ^ 2 +
+        2 * ‖run.gradF (run.x t ω)‖ ^ 2 :=
+  run.toClippedASGDBase.condExp_norm_g_sq_le t
+
+theorem norm_condExp_g_sub_clip_grad_sq_le_unconditional (t : ℕ) :
+    (fun ω ↦ ‖run.μ[run.g t | run.ℱ t] ω - clip run.c (run.gradF (run.x t ω))‖ ^ 2) ≤ᵐ[run.μ]
+      fun _ ↦ 4 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 2 * run.ζ ^ 2 :=
+  run.toClippedASGDBase.norm_condExp_g_sub_clip_grad_sq_le_unconditional t
+
+theorem condExp_virtual_descent_le (t : ℕ) :
+    (fun ω ↦ run.μ[(fun ω' ↦ run.f (run.xTilde (t + 1) ω')) | run.ℱ t] ω -
+        run.f (run.xTilde t ω)) ≤ᵐ[run.μ]
+      fun ω ↦ -(run.η * clipScale run.c (run.gradF (run.x t ω)) / 2) *
+          ‖run.gradF (run.x t ω)‖ ^ 2 +
+        (run.η / (2 * clipScale run.c (run.gradF (run.x t ω)))) *
+          ‖run.μ[run.g t | run.ℱ t] ω - clip run.c (run.gradF (run.x t ω))‖ ^ 2 +
+        (run.η ^ 2 * run.L / 2) *
+          (run.η * run.c ^ 2 * (τ_C : ℝ) ^ 2 * run.L +
+            run.μ[(fun ω' ↦ ‖run.g t ω'‖ ^ 2) | run.ℱ t] ω) :=
+  run.toClippedASGDBase.condExp_virtual_descent_le t
 
 end ClippedASGDRun
 

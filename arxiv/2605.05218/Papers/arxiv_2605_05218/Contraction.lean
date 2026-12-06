@@ -59,7 +59,7 @@ From Section 4, Theorem 1, equations `(5)`–`(6)` and Section 7.1, equations `(
   `measureReal_rashomonSet_contraction_kappa_two`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05218
 
@@ -70,11 +70,12 @@ open scoped InnerProductSpace Matrix
 
 /-- Normalized exponential contraction rate `(kappa / 2) * (2 - alpha / lam_max)` governing the
 volume decay of horizon-constrained Rashomon sets. -/
+@[nolint defsWithUnderscore]
 noncomputable def contractionRate (kappa alpha lam_max : ℝ) : ℝ :=
   (kappa / 2) * (2 - alpha / lam_max)
 
 theorem contractionRate_def (kappa alpha lam_max : ℝ) :
-    contractionRate kappa alpha lam_max = (kappa / 2) * (2 - alpha / lam_max) :=
+    contractionRate kappa alpha lam_max = (kappa / 2) * (2 - alpha / lam_max) := by
   rfl
 
 /-- Positivity of the contraction rate when `kappa > 0`, `lam_max > 0`, and tolerance growth
@@ -373,24 +374,48 @@ theorem measureReal_rashomonSet_contraction_kappa_two {H Ω E : Type*} [Measurab
 /-! ### 2D Doubling-Map Contraction Benchmark -/
 
 /-- Closed unit disk hypothesis space in `ℝ²` for the 2D doubling-map benchmark. -/
+@[nolint defsWithUnderscore]
 noncomputable def doublingBall : Set (EuclideanSpace ℝ (Fin 2)) :=
   Metric.closedBall 0 1
 
+theorem doublingBall_def : doublingBall = Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1 := by
+  rfl
+
 /-- Zero target trajectory in the 2D doubling-map benchmark. -/
+@[nolint defsWithUnderscore]
 def doublingTarget : ℕ → Unit → EuclideanSpace ℝ (Fin 2) :=
   fun _ _ ↦ 0
 
+theorem doublingTarget_def :
+    doublingTarget = fun (_ : ℕ) (_ : Unit) ↦ (0 : EuclideanSpace ℝ (Fin 2)) := by
+  rfl
+
 /-- Expanding 2D doubling-map forecasts `h ↦ 2^k • h`. -/
+@[nolint defsWithUnderscore]
 def doublingForecast : EuclideanSpace ℝ (Fin 2) → ℕ → Unit → EuclideanSpace ℝ (Fin 2) :=
   fun h k _ ↦ ((2 : ℝ) ^ k) • h
 
+theorem doublingForecast_def :
+    doublingForecast = fun (h : EuclideanSpace ℝ (Fin 2)) (k : ℕ) (_ : Unit) ↦
+      ((2 : ℝ) ^ k) • h := by
+  rfl
+
 /-- Initial step (`k = 1`) forecast separation `‖2 • h‖` in the 2D doubling-map benchmark. -/
+@[nolint defsWithUnderscore]
 noncomputable def doublingInitSep : EuclideanSpace ℝ (Fin 2) → ℝ :=
   fun h ↦ ‖(2 : ℝ) • h‖
 
+theorem doublingInitSep_def :
+    doublingInitSep = fun h : EuclideanSpace ℝ (Fin 2) ↦ ‖(2 : ℝ) • h‖ := by
+  rfl
+
 /-- Exponential tolerance schedule `ε_k = 2^k` in the 2D doubling-map benchmark. -/
+@[nolint defsWithUnderscore]
 def doublingEps : ℕ → ℝ :=
   fun k ↦ (2 : ℝ) ^ k
+
+theorem doublingEps_def : doublingEps = fun k : ℕ ↦ (2 : ℝ) ^ k := by
+  rfl
 
 theorem doubling_horizonMseLoss (k : ℕ) (h : EuclideanSpace ℝ (Fin 2)) :
     horizonMseLoss (Measure.dirac ()) doublingTarget doublingForecast k h =
@@ -589,16 +614,28 @@ theorem doubling_contraction (k : ℕ) :
 /-! ### Arnold's Cat Map Unstable Direction Benchmark -/
 
 /-- Real matrix representation of Arnold's cat map `TauCeti.catMap`. -/
+@[nolint defsWithUnderscore]
 noncomputable def catMapR : Matrix (Fin 2) (Fin 2) ℝ :=
   TauCeti.catMap.map (Int.castRingHom ℝ)
 
+theorem catMapR_def :
+    catMapR = TauCeti.catMap.map (Int.castRingHom ℝ) := by rfl
+
 /-- Unstable golden-ratio eigenvector `[(1 + √5)/2, 1]` of Arnold's cat map. -/
+@[nolint defsWithUnderscore]
 noncomputable def catUnstableVec : Fin 2 → ℝ :=
   ![(1 + Real.sqrt 5) / 2, 1]
 
+theorem catUnstableVec_def :
+    catUnstableVec = ![(1 + Real.sqrt 5) / 2, 1] := by rfl
+
 /-- Dominant eigenvalue `(3 + √5)/2 > 1` of Arnold's cat map. -/
+@[nolint defsWithUnderscore]
 noncomputable def catPos : ℝ :=
   (3 + Real.sqrt 5) / 2
+
+theorem catPos_def :
+    catPos = (3 + Real.sqrt 5) / 2 := by rfl
 
 theorem one_lt_catPos : 1 < catPos := by
   have hsqrt : (1 : ℝ) < Real.sqrt 5 := by
@@ -636,24 +673,44 @@ theorem catMapR_pow_mulVec_unstable (k : ℕ) :
   rw [hpow, ← Real.exp_log catPos_pos, ← Real.exp_nat_mul, Real.exp_log catPos_pos]
 
 /-- Compact 1D interval hypothesis family `[-1, 1]` along the unstable eigenvector. -/
+@[nolint defsWithUnderscore]
 def catPool : Set ℝ :=
   Set.Icc (-1 : ℝ) 1
 
+theorem catPool_def :
+    catPool = Set.Icc (-1 : ℝ) 1 := by rfl
+
 /-- Zero reference trajectory in the 2D Euclidean state space for the cat-map benchmark. -/
+@[nolint defsWithUnderscore]
 def catTarget : ℕ → Unit → EuclideanSpace ℝ (Fin 2) :=
   fun _ _ ↦ 0
 
+theorem catTarget_def :
+    catTarget = fun _ _ ↦ (0 : EuclideanSpace ℝ (Fin 2)) := by rfl
+
 /-- 1D unstable perturbation family evolving under iterates of `catMapR`. -/
+@[nolint defsWithUnderscore]
 noncomputable def catForecast : ℝ → ℕ → Unit → EuclideanSpace ℝ (Fin 2) :=
   fun h k _ ↦ WithLp.toLp 2 ((catMapR ^ k) *ᵥ (h • catUnstableVec))
 
+theorem catForecast_def :
+    catForecast = fun h k _ ↦ WithLp.toLp 2 ((catMapR ^ k) *ᵥ (h • catUnstableVec)) := by rfl
+
 /-- Initial step (`k = 1`) separation along the cat-map unstable direction. -/
+@[nolint defsWithUnderscore]
 noncomputable def catInitSep : ℝ → ℝ :=
   fun h ↦ ‖catForecast h 1 () - catForecast 0 1 ()‖
 
+theorem catInitSep_def :
+    catInitSep = fun h ↦ ‖catForecast h 1 () - catForecast 0 1 ()‖ := by rfl
+
 /-- Exponential tolerance schedule `ε_k = catPos ^ k` (`alpha = log catPos`). -/
+@[nolint defsWithUnderscore]
 noncomputable def catEps : ℕ → ℝ :=
   fun k ↦ catPos ^ k
+
+theorem catEps_def :
+    catEps = fun k ↦ catPos ^ k := by rfl
 
 theorem catForecast_eq (h : ℝ) (k : ℕ) (ω : Unit) :
     catForecast h k ω =

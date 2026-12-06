@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Prantar Ghosh, Sahil Kuchlous, Shravan
    Mehra, Sagnik Mukhopadhyay, "The Power of the Score Sequence of a Tournament",
-   arXiv:2607.15260, https://arxiv.org/abs/2607.15260. Original paper copyright (c) 2026 the
+   arXiv:2607.15260v1, https://arxiv.org/abs/2607.15260v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,6 +13,7 @@ module
 public import CslibFrontier.Computability.Streaming.Basic
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Data.ZMod.Basic
+import Batteries.Tactic.Lint
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -33,7 +34,7 @@ import Mathlib.Tactic.Ring
 
 This module proves **Fact 2.1** (`fact:sp-rec`) from Section 2.2 (`sec:tools`) of
 Prantar Ghosh, Sahil Kuchlous, Shravan Mehra, and Sagnik Mukhopadhyay,
-*The Power of the Score Sequence of a Tournament* (`arXiv:2607.15260`), completely
+*The Power of the Score Sequence of a Tournament* (`arXiv:2607.15260v1`), completely
 unconditionally under standard Lean axioms.
 
 ## Main definitions
@@ -518,5 +519,8 @@ theorem sparseRecovery_fact (N M k : ℕ) :
     exact pronyDecode_syndrome (by omega) (by omega) hbound hsparse
 
 end SparseRecovery
+
+attribute [nolint defsWithUnderscore] hankelMatrix hankelRank liftSymmetric pronyDecode
+  sparseRecoveryAlg streamVec syndrome vecSupport
 
 end Papers.arxiv_2607_15260

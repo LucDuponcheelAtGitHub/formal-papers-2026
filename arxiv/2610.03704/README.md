@@ -24,13 +24,19 @@ All declarations live in `namespace Papers.arxiv_2610_03704` over canonical `Sim
   - `hypergraphCopyGraph`, `edgeEmbedding`, `isInducedVertexRamsey_hypergraphCopyGraph`: Construction 1 (`G(H, q, k)`) placing induced copies of `H` onto the hyperedges of a high-girth non-`k`-colorable `|H|`-uniform hypergraph.
   - `cliqueNum_hypergraphCopyGraph_eq`, `exists_fin_isInducedVertexRamsey_indepNum_eq`: clique-number preservation at girth at least `4` and existence of finite nonempty `G ∈ ℛ_{ind}^k(H)` with `α(G) = α(H)` via complementation.
   - `not_isContained_hypergraphCopyGraph_of_isBlock`, `exists_fin_isInducedVertexRamsey_and_not_isContained_of_blockOrder_lt`: block-avoidance in `G(H, ‖B‖ + 2, k)` when `B` is a finite nonempty-edge block not contained in `H`.
-- **[`Papers/arxiv_2610_03704/RamseyRepetition.lean`](Papers/arxiv_2610_03704/RamseyRepetition.lean)** (Section 2, Lemma `\label{repetition}`):
+- **[`Papers/arxiv_2610_03704/RamseyRepetition.lean`](Papers/arxiv_2610_03704/RamseyRepetition.lean)** (Section 2, Lemma 2.1):
   - `hasRamseyRepetitionProperty_iff_connected`: for every `k ≥ 1`, a finite nonempty simple graph `H` has the Ramsey repetition property if and only if `H` is connected.
   - `exists_fin_inducedVertexRamsey_ne_of_connected_xor`: separation of `ℛ_{ind}^k(H₁)` and `ℛ_{ind}^k(H₂)` whenever `H₁` and `H₂` differ in connectivity.
-- **[`Papers/arxiv_2610_03704/NonInducedSeparation.lean`](Papers/arxiv_2610_03704/NonInducedSeparation.lean)** (Section 1 Theorem `\label{main}`, part 1, and Section 3):
+- **[`Papers/arxiv_2610_03704/NonInducedSeparation.lean`](Papers/arxiv_2610_03704/NonInducedSeparation.lean)** (Section 1 Theorem 1.1, part 1, and Section 3):
   - `exists_fin_vertexRamsey_ne`, `vertexRamseyClass_ne`: for every `k ≥ 1` and any non-isomorphic finite nonempty graphs `H₁` and `H₂`, `ℛ^k(H₁) ≠ ℛ^k(H₂)` (already on finite nonempty graphs), constructed via `K_{k(n - 1) + 1}` when `|H₁| ≠ |H₂|` and `H₂ ∨ K_{(k - 1)(n - 1)}` when `|H₁| = |H₂| = n` and `H₁ ⊈ H₂`.
-- **[`Papers/arxiv_2610_03704/InducedSeparation.lean`](Papers/arxiv_2610_03704/InducedSeparation.lean)** (Section 1 Theorem `\label{main}`, part 2, Section 3, and Figure `\label{figure}`):
+- **[`Papers/arxiv_2610_03704/InducedSeparation.lean`](Papers/arxiv_2610_03704/InducedSeparation.lean)** (Section 1 Theorem 1.1, part 2, Section 3, and Figure 1):
   - `iteratedAttachmentVertex`, `iteratedAttachmentGraph`: recursive attachment graphs `A_r` (`A₁ = H₂`, attaching disjoint copies of `A_{r-1}` to every induced copy `φ(F)` of `F = H₂ - I` and every `u ∈ I`).
   - `exists_fin_inducedVertexRamsey_ne_of_connected`: separation of `ℛ_{ind}^k(H₁)` and `ℛ_{ind}^k(H₂)` for non-isomorphic finite nonempty connected graphs (`k ≥ 2`).
-- **[`Papers/arxiv_2610_03704/MainTheorem.lean`](Papers/arxiv_2610_03704/MainTheorem.lean)** (Section 1, Theorem `\label{main}`):
+- **[`Papers/arxiv_2610_03704/MainTheorem.lean`](Papers/arxiv_2610_03704/MainTheorem.lean)** (Section 1, Theorem 1.1):
   - `nonIsomorphic_distinct_vertexRamseyClasses`: unified proof that for any non-isomorphic finite nonempty simple graphs `H₁` and `H₂` and any `k ≥ 1`, both `ℛ^k(H₁) ≠ ℛ^k(H₂)` and `ℛ_{ind}^k(H₁) ≠ ℛ_{ind}^k(H₂)` (as well as their finite subclasses).
+
+## Formalization Notes
+
+- **Target revision**: This formalization matches `Vertex-Ramsey-ArXiv-v1.tex` (`arXiv:2610.03704v1`, Section 1 Theorem 1.1 and Section 2 Lemma 2.1).
+- **Standing graph conventions**: In accordance with Sections 1–2 of `Vertex-Ramsey-ArXiv-v1.tex` (where all graphs have at least one vertex and finite invariants `|H|`, `‖H‖`, `α(H)`, `β(H)` are used throughout), the main results are stated for finite nonempty simple graphs (`[Finite W] [Nonempty W]`).
+- **Scope of instances**: The `Fintype`, `Finite`, and `Nonempty` instances for the recursive vertex family `iteratedAttachmentVertex` in `Papers/arxiv_2610_03704/InducedSeparation.lean` are declared as `scoped instance` inside `namespace Papers.arxiv_2610_03704`.

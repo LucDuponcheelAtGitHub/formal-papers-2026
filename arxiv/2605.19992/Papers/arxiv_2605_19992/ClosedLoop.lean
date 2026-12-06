@@ -55,7 +55,7 @@ systems governed by PDEs with observable and unobservable disturbances* (`arXiv:
   (`Step 2`), and Section 5.1.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -219,90 +219,100 @@ structure IsSyncErrorSolution {N : ℕ} [NeZero N] (P : MASParams N)
   ic : ∀ i j : Fin N, ∀ x ∈ Icc (0 : ℝ) 1, uSync i j x 0 = uSync₀ i j x
 
 /-- Classical solution predicate for the decoupled $w^{(i)} = u^{(i)} - v^{(i)}$ system
-(Equation (18)). -/
+(Equation (31)). -/
 structure IsDecoupledWSystemSolution {N : ℕ} (P : MASParams N)
     (w : ℝ → ℝ → ℝ) (f : ℝ → ℝ → ℝ) (q : ℝ → ℝ) (w₀ : ℝ → ℝ) : Prop where
   /-- Classical parabolic regularity of $w^{(i)}$. -/
   regularity : IsClassicalParabolicField w
   /-- Parabolic PDE $\partial_t w^{(i)} = \alpha \partial_{xx} w^{(i)} - \lambda w^{(i)} +
-  f^{(i)}$ on $Q_\infty$ (Equation (18a)). -/
+  f^{(i)}$ on $Q_\infty$ (Equation (31a)). -/
   pde : ∀ x ∈ Ioo (0 : ℝ) 1, ∀ t : ℝ, 0 < t →
     partialT w x t = P.α * partialXX w x t - P.lam * w x t + f x t
   /-- Left Dirichlet boundary condition $w^{(i)}(0, t) = q^{(i)}(t)$ for $t > 0$
-  (Equation (18b)). -/
+  (Equation (31b)). -/
   bc_left : ∀ t : ℝ, 0 < t → w 0 t = q t
   /-- Right Robin boundary condition $w_x^{(i)}(1, t) = -l w^{(i)}(1, t)$ for $t > 0$
-  (Equation (18c)). -/
+  (Equation (31c)). -/
   bc_right : ∀ t : ℝ, 0 < t → partialX w 1 t = -P.l * w 1 t
-  /-- Initial condition $w^{(i)}(x, 0) = w_0^{(i)}(x)$ for $x \in [0, 1]$ (Equation (18d)). -/
+  /-- Initial condition $w^{(i)}(x, 0) = w_0^{(i)}(x)$ for $x \in [0, 1]$ (Equation (31d)). -/
   ic : ∀ x ∈ Icc (0 : ℝ) 1, w x 0 = w₀ x
 
 /-- Classical solution predicate for the auxiliary observer error
-$\widetilde{q}^{(i)} = u^{(i)} - v^{(i)} - \hat{q}^{(i)}$ system (Equation (21)). -/
+$\widetilde{q}^{(i)} = u^{(i)} - v^{(i)} - \hat{q}^{(i)}$ system (Equation (34)). -/
 structure IsObserverErrorSolution {N : ℕ} (P : MASParams N)
     (qTilde : ℝ → ℝ → ℝ) (f : ℝ → ℝ → ℝ) (qTilde₀ : ℝ → ℝ) : Prop where
   /-- Classical parabolic regularity of $\widetilde{q}^{(i)}$. -/
   regularity : IsClassicalParabolicField qTilde
   /-- Parabolic PDE $\partial_t \widetilde{q}^{(i)} = \alpha \partial_{xx} \widetilde{q}^{(i)} -
-  \lambda \widetilde{q}^{(i)} + f^{(i)}$ on $Q_\infty$ (Equation (21a)). -/
+  \lambda \widetilde{q}^{(i)} + f^{(i)}$ on $Q_\infty$ (Equation (34a)). -/
   pde : ∀ x ∈ Ioo (0 : ℝ) 1, ∀ t : ℝ, 0 < t →
     partialT qTilde x t = P.α * partialXX qTilde x t - P.lam * qTilde x t + f x t
   /-- Homogeneous left Neumann boundary condition $\widetilde{q}_x^{(i)}(0, t) = 0$ for $t > 0$
-  (Equation (21b)). -/
+  (Equation (34b)). -/
   bc_left : ∀ t : ℝ, 0 < t → partialX qTilde 0 t = 0
   /-- Homogeneous right Robin boundary condition $\widetilde{q}_x^{(i)}(1, t) =
-  -l \widetilde{q}^{(i)}(1, t)$ for $t > 0$ (Equation (21c)). -/
+  -l \widetilde{q}^{(i)}(1, t)$ for $t > 0$ (Equation (34c)). -/
   bc_right : ∀ t : ℝ, 0 < t → partialX qTilde 1 t = -P.l * qTilde 1 t
   /-- Initial condition $\widetilde{q}^{(i)}(x, 0) = \widetilde{q}_0^{(i)}(x)$ for $x \in [0, 1]$
-  (Equation (21d)). -/
+  (Equation (34d)). -/
   ic : ∀ x ∈ Icc (0 : ℝ) 1, qTilde x 0 = qTilde₀ x
 
 /-- Domain predicate $D(\mathcal{A})$ for classical spatial profiles $\Phi : \mathrm{Fin}\;N
-\to \mathbb{R} \to \mathbb{R}$: each component $\Phi_i$ is twice differentiable with continuous
-second derivative on $[0, 1]$ and satisfies the homogeneous coupled boundary conditions
+\to \mathbb{R} \to \mathbb{R}$: each component $\Phi_i$ is twice differentiable on $[0, 1]$ with
+continuous second derivative on $[0, 1]$ and satisfies the homogeneous coupled boundary conditions
 $\Phi_i(0) = 0$ and $\Phi_i'(1) = -l \Phi_i(1) + k_i \Phi_{i-1}(1)$. -/
 structure InOperatorDomain {N : ℕ} [NeZero N] (P : MASParams N) (Φ : Fin N → ℝ → ℝ) : Prop where
-  /-- First-order spatial differentiability of each $\Phi_i$. -/
-  differentiable_x : ∀ i : Fin N, Differentiable ℝ (Φ i)
-  /-- Second-order spatial differentiability of each $\Phi_i$. -/
-  differentiable_xx : ∀ i : Fin N, Differentiable ℝ (deriv (Φ i))
+  /-- First-order spatial differentiability of each $\Phi_i$ on $[0, 1]$. -/
+  differentiable_x : ∀ i : Fin N, DifferentiableOn ℝ (Φ i) (Icc 0 1)
+  /-- Second-order spatial differentiability of each $\Phi_i$ on $[0, 1]$. -/
+  differentiable_xx : ∀ i : Fin N, DifferentiableOn ℝ (derivWithin (Φ i) (Icc 0 1)) (Icc 0 1)
   /-- Continuity of $\Phi_i''$ on $[0, 1]$. -/
-  continuousOn_xx : ∀ i : Fin N, ContinuousOn (deriv (deriv (Φ i))) (Icc 0 1)
+  continuousOn_xx : ∀ i : Fin N,
+    ContinuousOn (derivWithin (derivWithin (Φ i) (Icc 0 1)) (Icc 0 1)) (Icc 0 1)
   /-- Homogeneous left Dirichlet boundary condition $\Phi_i(0) = 0$. -/
   bc_left : ∀ i : Fin N, Φ i 0 = 0
   /-- Homogeneous right coupled Robin boundary condition $\Phi_i'(1) = -l \Phi_i(1) + k_i
   \Phi_{i-1}(1) = (B \Phi(1))_i$. -/
-  bc_right : ∀ i : Fin N, deriv (Φ i) 1 = -P.l * Φ i 1 + P.k i * Φ (prevAgent i) 1
+  bc_right : ∀ i : Fin N,
+    derivWithin (Φ i) (Icc 0 1) 1 = -P.l * Φ i 1 + P.k i * Φ (prevAgent i) 1
 
 namespace InOperatorDomain
 
 variable {N : ℕ} [NeZero N] {P : MASParams N} {Φ : Fin N → ℝ → ℝ}
 
-theorem continuous_x (hΦ : InOperatorDomain P Φ) (i : Fin N) : Continuous (Φ i) :=
-  (hΦ.differentiable_x i).continuous
+theorem continuous_x (hΦ : InOperatorDomain P Φ) (i : Fin N) : ContinuousOn (Φ i) (Icc 0 1) :=
+  (hΦ.differentiable_x i).continuousOn
 
-theorem continuous_deriv (hΦ : InOperatorDomain P Φ) (i : Fin N) : Continuous (deriv (Φ i)) :=
-  (hΦ.differentiable_xx i).continuous
+theorem continuous_deriv (hΦ : InOperatorDomain P Φ) (i : Fin N) :
+    ContinuousOn (derivWithin (Φ i) (Icc 0 1)) (Icc 0 1) :=
+  (hΦ.differentiable_xx i).continuousOn
 
 theorem add {Φ₁ Φ₂ : Fin N → ℝ → ℝ}
     (h₁ : InOperatorDomain P Φ₁) (h₂ : InOperatorDomain P Φ₂) :
     InOperatorDomain P (fun i x ↦ Φ₁ i x + Φ₂ i x) where
   differentiable_x i := (h₁.differentiable_x i).add (h₂.differentiable_x i)
   differentiable_xx i := by
-    have h : deriv (fun x ↦ Φ₁ i x + Φ₂ i x) = fun x ↦ deriv (Φ₁ i) x + deriv (Φ₂ i) x :=
-      funext fun x ↦ deriv_add (h₁.differentiable_x i x) (h₂.differentiable_x i x)
-    rw [h]; exact (h₁.differentiable_xx i).add (h₂.differentiable_xx i)
+    have h : Set.EqOn (derivWithin (fun x ↦ Φ₁ i x + Φ₂ i x) (Icc 0 1))
+        (fun x ↦ derivWithin (Φ₁ i) (Icc 0 1) x + derivWithin (Φ₂ i) (Icc 0 1) x) (Icc 0 1) :=
+      fun x hx ↦ derivWithin_add (h₁.differentiable_x i x hx) (h₂.differentiable_x i x hx)
+    exact ((h₁.differentiable_xx i).add (h₂.differentiable_xx i)).congr h
   continuousOn_xx i := by
-    have h1 : deriv (fun x ↦ Φ₁ i x + Φ₂ i x) = fun x ↦ deriv (Φ₁ i) x + deriv (Φ₂ i) x :=
-      funext fun x ↦ deriv_add (h₁.differentiable_x i x) (h₂.differentiable_x i x)
-    have h2 : deriv (deriv (fun x ↦ Φ₁ i x + Φ₂ i x)) =
-        fun x ↦ deriv (deriv (Φ₁ i)) x + deriv (deriv (Φ₂ i)) x := by
-      rw [h1]; exact funext fun x ↦ deriv_add (h₁.differentiable_xx i x) (h₂.differentiable_xx i x)
-    rw [h2]; exact (h₁.continuousOn_xx i).add (h₂.continuousOn_xx i)
+    have h1 : Set.EqOn (derivWithin (fun x ↦ Φ₁ i x + Φ₂ i x) (Icc 0 1))
+        (fun x ↦ derivWithin (Φ₁ i) (Icc 0 1) x + derivWithin (Φ₂ i) (Icc 0 1) x) (Icc 0 1) :=
+      fun x hx ↦ derivWithin_add (h₁.differentiable_x i x hx) (h₂.differentiable_x i x hx)
+    have h2 : Set.EqOn
+        (derivWithin (derivWithin (fun x ↦ Φ₁ i x + Φ₂ i x) (Icc 0 1)) (Icc 0 1))
+        (fun x ↦ derivWithin (derivWithin (Φ₁ i) (Icc 0 1)) (Icc 0 1) x +
+          derivWithin (derivWithin (Φ₂ i) (Icc 0 1)) (Icc 0 1) x) (Icc 0 1) := fun x hx ↦ by
+      rw [derivWithin_congr h1 (h1 hx)]
+      exact derivWithin_add (h₁.differentiable_xx i x hx) (h₂.differentiable_xx i x hx)
+    exact ((h₁.continuousOn_xx i).add (h₂.continuousOn_xx i)).congr fun x hx ↦ h2 hx
   bc_left i := by simp [h₁.bc_left i, h₂.bc_left i]
   bc_right i := by
-    have hd : deriv (fun x ↦ Φ₁ i x + Φ₂ i x) 1 = deriv (Φ₁ i) 1 + deriv (Φ₂ i) 1 :=
-      deriv_add (h₁.differentiable_x i 1) (h₂.differentiable_x i 1)
+    have h1 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+    have hd : derivWithin (fun x ↦ Φ₁ i x + Φ₂ i x) (Icc 0 1) 1 =
+        derivWithin (Φ₁ i) (Icc 0 1) 1 + derivWithin (Φ₂ i) (Icc 0 1) 1 :=
+      derivWithin_add (h₁.differentiable_x i 1 h1) (h₂.differentiable_x i 1 h1)
     rw [hd, h₁.bc_right i, h₂.bc_right i]; ring
 
 theorem sub {Φ₁ Φ₂ : Fin N → ℝ → ℝ}
@@ -310,20 +320,27 @@ theorem sub {Φ₁ Φ₂ : Fin N → ℝ → ℝ}
     InOperatorDomain P (fun i x ↦ Φ₁ i x - Φ₂ i x) where
   differentiable_x i := (h₁.differentiable_x i).sub (h₂.differentiable_x i)
   differentiable_xx i := by
-    have h : deriv (fun x ↦ Φ₁ i x - Φ₂ i x) = fun x ↦ deriv (Φ₁ i) x - deriv (Φ₂ i) x :=
-      funext fun x ↦ deriv_sub (h₁.differentiable_x i x) (h₂.differentiable_x i x)
-    rw [h]; exact (h₁.differentiable_xx i).sub (h₂.differentiable_xx i)
+    have h : Set.EqOn (derivWithin (fun x ↦ Φ₁ i x - Φ₂ i x) (Icc 0 1))
+        (fun x ↦ derivWithin (Φ₁ i) (Icc 0 1) x - derivWithin (Φ₂ i) (Icc 0 1) x) (Icc 0 1) :=
+      fun x hx ↦ derivWithin_sub (h₁.differentiable_x i x hx) (h₂.differentiable_x i x hx)
+    exact ((h₁.differentiable_xx i).sub (h₂.differentiable_xx i)).congr h
   continuousOn_xx i := by
-    have h1 : deriv (fun x ↦ Φ₁ i x - Φ₂ i x) = fun x ↦ deriv (Φ₁ i) x - deriv (Φ₂ i) x :=
-      funext fun x ↦ deriv_sub (h₁.differentiable_x i x) (h₂.differentiable_x i x)
-    have h2 : deriv (deriv (fun x ↦ Φ₁ i x - Φ₂ i x)) =
-        fun x ↦ deriv (deriv (Φ₁ i)) x - deriv (deriv (Φ₂ i)) x := by
-      rw [h1]; exact funext fun x ↦ deriv_sub (h₁.differentiable_xx i x) (h₂.differentiable_xx i x)
-    rw [h2]; exact (h₁.continuousOn_xx i).sub (h₂.continuousOn_xx i)
+    have h1 : Set.EqOn (derivWithin (fun x ↦ Φ₁ i x - Φ₂ i x) (Icc 0 1))
+        (fun x ↦ derivWithin (Φ₁ i) (Icc 0 1) x - derivWithin (Φ₂ i) (Icc 0 1) x) (Icc 0 1) :=
+      fun x hx ↦ derivWithin_sub (h₁.differentiable_x i x hx) (h₂.differentiable_x i x hx)
+    have h2 : Set.EqOn
+        (derivWithin (derivWithin (fun x ↦ Φ₁ i x - Φ₂ i x) (Icc 0 1)) (Icc 0 1))
+        (fun x ↦ derivWithin (derivWithin (Φ₁ i) (Icc 0 1)) (Icc 0 1) x -
+          derivWithin (derivWithin (Φ₂ i) (Icc 0 1)) (Icc 0 1) x) (Icc 0 1) := fun x hx ↦ by
+      rw [derivWithin_congr h1 (h1 hx)]
+      exact derivWithin_sub (h₁.differentiable_xx i x hx) (h₂.differentiable_xx i x hx)
+    exact ((h₁.continuousOn_xx i).sub (h₂.continuousOn_xx i)).congr fun x hx ↦ h2 hx
   bc_left i := by simp [h₁.bc_left i, h₂.bc_left i]
   bc_right i := by
-    have hd : deriv (fun x ↦ Φ₁ i x - Φ₂ i x) 1 = deriv (Φ₁ i) 1 - deriv (Φ₂ i) 1 :=
-      deriv_sub (h₁.differentiable_x i 1) (h₂.differentiable_x i 1)
+    have h1 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+    have hd : derivWithin (fun x ↦ Φ₁ i x - Φ₂ i x) (Icc 0 1) 1 =
+        derivWithin (Φ₁ i) (Icc 0 1) 1 - derivWithin (Φ₂ i) (Icc 0 1) 1 :=
+      derivWithin_sub (h₁.differentiable_x i 1 h1) (h₂.differentiable_x i 1 h1)
     rw [hd, h₁.bc_right i, h₂.bc_right i]; ring
 
 end InOperatorDomain
@@ -360,21 +377,28 @@ theorem toIsTrackingErrorSolution
     (hcl : IsClosedLoopSolution P u v qHat uRef f q d₀ d₁ r u₀ v₀ qHat₀ uRef₀) :
     IsTrackingErrorSolution P (trackingError u uRef) qHat f q d₀ d₁
       (trackingErrorInit u₀ uRef₀) where
-  regularity i := (hcl.agent_sol i).regularity.sub hcl.ref_sol.regularity
+  regularity i := by
+    rw [show trackingError u uRef i = fun x t ↦ u i x t - uRef x t from
+      funext₂ (trackingError_def u uRef i)]
+    exact (hcl.agent_sol i).regularity.sub hcl.ref_sol.regularity
   pde i x hx t ht := by
     have hu := (hcl.agent_sol i).regularity; have hr := hcl.ref_sol.regularity
-    change partialT (fun y s ↦ u i y s - uRef y s) x t =
-      P.α * partialXX (fun y s ↦ u i y s - uRef y s) x t - P.lam * (u i x t - uRef x t) + f i x t
-    rw [partialT_sub hu hr, partialXX_sub hu hr, (hcl.agent_sol i).pde x hx t ht,
-      hcl.ref_sol.pde x hx t ht]; ring
+    rw [show trackingError u uRef i = fun y s ↦ u i y s - uRef y s from
+      funext₂ (trackingError_def u uRef i)]
+    rw [partialT_sub hu hr (Ioo_subset_Icc_self hx) ht.le,
+      partialXX_sub hu hr (Ioo_subset_Icc_self hx) ht.le,
+      (hcl.agent_sol i).pde x hx t ht, hcl.ref_sol.pde x hx t ht]; ring
   bc_left i t ht := by
     rw [trackingError_def, (hcl.agent_sol i).bc_left t ht, hcl.ref_sol.bc_left t ht,
       controlU0_def]; ring
   bc_right i t ht := by
     have hu := (hcl.agent_sol i).regularity; have hr := hcl.ref_sol.regularity
-    change partialX (fun y s ↦ u i y s - uRef y s) 1 t =
-      -P.l * (u i 1 t - uRef 1 t) + P.k i * (u (prevAgent i) 1 t - uRef 1 t) + d₁ i t
-    rw [partialX_sub hu.differentiable_x hr.differentiable_x,
+    rw [show trackingError u uRef i = fun y s ↦ u i y s - uRef y s from
+        funext₂ (trackingError_def u uRef i),
+      show trackingError u uRef (prevAgent i) = fun y s ↦ u (prevAgent i) y s - uRef y s from
+        funext₂ (trackingError_def u uRef (prevAgent i))]
+    rw [partialX_sub (hu.differentiable_x t ht.le) (hr.differentiable_x t ht.le)
+        ⟨zero_le_one, le_rfl⟩,
       (hcl.agent_sol i).bc_right t ht, hcl.ref_sol.bc_right t ht, controlU1_def]; ring
   ic i x hx := by
     rw [trackingError_def, trackingErrorInit_def,
@@ -386,13 +410,14 @@ theorem toIsSyncErrorSolution
     (hcl : IsClosedLoopSolution P u v qHat uRef f q d₀ d₁ r u₀ v₀ qHat₀ uRef₀) :
     IsSyncErrorSolution P (syncError u) (trackingError u uRef) qHat f q d₀ d₁
       (syncErrorInit u₀) where
-  regularity i j := (hcl.agent_sol i).regularity.sub (hcl.agent_sol j).regularity
+  regularity i j := by
+    rw [show syncError u i j = fun x t ↦ u i x t - u j x t from funext₂ (syncError_def u i j)]
+    exact (hcl.agent_sol i).regularity.sub (hcl.agent_sol j).regularity
   pde i j x hx t ht := by
     have hui := (hcl.agent_sol i).regularity; have huj := (hcl.agent_sol j).regularity
-    change partialT (fun y s ↦ u i y s - u j y s) x t =
-      P.α * partialXX (fun y s ↦ u i y s - u j y s) x t -
-        P.lam * (u i x t - u j x t) + fieldDiff f i j x t
-    rw [partialT_sub hui huj, partialXX_sub hui huj, fieldDiff_def,
+    rw [show syncError u i j = fun y s ↦ u i y s - u j y s from funext₂ (syncError_def u i j)]
+    rw [partialT_sub hui huj (Ioo_subset_Icc_self hx) ht.le,
+      partialXX_sub hui huj (Ioo_subset_Icc_self hx) ht.le, fieldDiff_def,
       (hcl.agent_sol i).pde x hx t ht, (hcl.agent_sol j).pde x hx t ht]; ring
   bc_left i j t ht := by
     rw [syncError_def, signalDiff_def, signalDiff_def,
@@ -400,77 +425,88 @@ theorem toIsSyncErrorSolution
       controlU0_def, controlU0_def]; ring
   bc_right i j t ht := by
     have hui := (hcl.agent_sol i).regularity; have huj := (hcl.agent_sol j).regularity
-    change partialX (fun y s ↦ u i y s - u j y s) 1 t =
-      -P.l * (u i 1 t - u j 1 t) + signalDiff d₁ i j t +
-        P.k i * trackingError u uRef (prevAgent i) 1 t -
-        P.k j * trackingError u uRef (prevAgent j) 1 t
-    rw [partialX_sub hui.differentiable_x huj.differentiable_x,
+    rw [show syncError u i j = fun y s ↦ u i y s - u j y s from funext₂ (syncError_def u i j)]
+    rw [partialX_sub (hui.differentiable_x t ht.le) (huj.differentiable_x t ht.le)
+        ⟨zero_le_one, le_rfl⟩,
       (hcl.agent_sol i).bc_right t ht, (hcl.agent_sol j).bc_right t ht,
       signalDiff_def, controlU1_def, controlU1_def, trackingError_def, trackingError_def]; ring
   ic i j x hx := by
     rw [syncError_def, syncErrorInit_def, (hcl.agent_sol i).ic x hx, (hcl.agent_sol j).ic x hx]
 
 /-- Every closed-loop solution induces a classical solution of the decoupled
-$w^{(i)} = u^{(i)} - v^{(i)}$ system (Equation (18)). -/
+$w^{(i)} = u^{(i)} - v^{(i)}$ system (Equation (31)). -/
 theorem toIsDecoupledWSystemSolution
     (hcl : IsClosedLoopSolution P u v qHat uRef f q d₀ d₁ r u₀ v₀ qHat₀ uRef₀) (i : Fin N) :
     IsDecoupledWSystemSolution P (decoupledW u v i) (f i) (q i) (decoupledWInit u₀ v₀ i) where
-  regularity := (hcl.agent_sol i).regularity.sub (hcl.aux_sol i).regularity
+  regularity := by
+    rw [show decoupledW u v i = fun x t ↦ u i x t - v i x t from
+      funext₂ (decoupledW_def u v i)]
+    exact (hcl.agent_sol i).regularity.sub (hcl.aux_sol i).regularity
   pde x hx t ht := by
     have hu := (hcl.agent_sol i).regularity; have hv := (hcl.aux_sol i).regularity
-    change partialT (fun y s ↦ u i y s - v i y s) x t =
-      P.α * partialXX (fun y s ↦ u i y s - v i y s) x t - P.lam * (u i x t - v i x t) + f i x t
-    rw [partialT_sub hu hv, partialXX_sub hu hv,
+    rw [show decoupledW u v i = fun y s ↦ u i y s - v i y s from
+      funext₂ (decoupledW_def u v i)]
+    rw [partialT_sub hu hv (Ioo_subset_Icc_self hx) ht.le,
+      partialXX_sub hu hv (Ioo_subset_Icc_self hx) ht.le,
       (hcl.agent_sol i).pde x hx t ht, (hcl.aux_sol i).pde x hx t ht]; ring
   bc_left t ht := by
     rw [decoupledW_def, (hcl.agent_sol i).bc_left t ht, (hcl.aux_sol i).bc_left t ht]; ring
   bc_right t ht := by
     have hu := (hcl.agent_sol i).regularity; have hv := (hcl.aux_sol i).regularity
-    change partialX (fun y s ↦ u i y s - v i y s) 1 t = -P.l * (u i 1 t - v i 1 t)
-    rw [partialX_sub hu.differentiable_x hv.differentiable_x,
+    rw [show decoupledW u v i = fun y s ↦ u i y s - v i y s from
+      funext₂ (decoupledW_def u v i)]
+    rw [partialX_sub (hu.differentiable_x t ht.le) (hv.differentiable_x t ht.le)
+        ⟨zero_le_one, le_rfl⟩,
       (hcl.agent_sol i).bc_right t ht, (hcl.aux_sol i).bc_right t ht]; ring
   ic x hx := by
     rw [decoupledW_def, decoupledWInit_def,
       (hcl.agent_sol i).ic x hx, (hcl.aux_sol i).ic x hx]
 
 /-- Every closed-loop solution induces a classical solution of the auxiliary observer error
-$\widetilde{q}^{(i)} = u^{(i)} - v^{(i)} - \hat{q}^{(i)}$ system (Equation (21)). -/
+$\widetilde{q}^{(i)} = u^{(i)} - v^{(i)} - \hat{q}^{(i)}$ system (Equation (34)). -/
 theorem toIsObserverErrorSolution
     (hcl : IsClosedLoopSolution P u v qHat uRef f q d₀ d₁ r u₀ v₀ qHat₀ uRef₀) (i : Fin N) :
     IsObserverErrorSolution P (observerErrorField u v qHat i) (f i)
       (observerErrorInit u₀ v₀ qHat₀ i) where
-  regularity := ((hcl.agent_sol i).regularity.sub (hcl.aux_sol i).regularity).sub
-    (hcl.obs_sol i).regularity
+  regularity := by
+    rw [show observerErrorField u v qHat i = fun x t ↦ u i x t - v i x t - qHat i x t from
+      funext₂ (observerErrorField_def u v qHat i)]
+    exact ((hcl.agent_sol i).regularity.sub (hcl.aux_sol i).regularity).sub
+      (hcl.obs_sol i).regularity
   pde x hx t ht := by
     have hw := (hcl.toIsDecoupledWSystemSolution i).regularity
     have hq := (hcl.obs_sol i).regularity
-    change partialT (fun y s ↦ decoupledW u v i y s - qHat i y s) x t =
-      P.α * partialXX (fun y s ↦ decoupledW u v i y s - qHat i y s) x t -
-        P.lam * (decoupledW u v i x t - qHat i x t) + f i x t
-    rw [partialT_sub hw hq, partialXX_sub hw hq,
+    rw [show observerErrorField u v qHat i = fun y s ↦ decoupledW u v i y s - qHat i y s from
+      funext₂ fun y s ↦ by rw [observerErrorField_def, decoupledW_def]]
+    rw [partialT_sub hw hq (Ioo_subset_Icc_self hx) ht.le,
+      partialXX_sub hw hq (Ioo_subset_Icc_self hx) ht.le,
       (hcl.toIsDecoupledWSystemSolution i).pde x hx t ht, (hcl.obs_sol i).pde x hx t ht]; ring
   bc_left t ht := by
     have hu := (hcl.agent_sol i).regularity; have hv := (hcl.aux_sol i).regularity
     have hw := (hcl.toIsDecoupledWSystemSolution i).regularity
     have hq := (hcl.obs_sol i).regularity
-    change partialX (fun y s ↦ decoupledW u v i y s - qHat i y s) 0 t = 0
-    rw [partialX_sub hw.differentiable_x hq.differentiable_x]
-    change partialX (fun y s ↦ u i y s - v i y s) 0 t - partialX (qHat i) 0 t = 0
-    rw [partialX_sub hu.differentiable_x hv.differentiable_x, (hcl.obs_sol i).bc_left t ht,
-      agentOutputY_def, auxVOutputY_def]; ring
+    rw [show observerErrorField u v qHat i = fun y s ↦ decoupledW u v i y s - qHat i y s from
+      funext₂ fun y s ↦ by rw [observerErrorField_def, decoupledW_def]]
+    rw [partialX_sub (hw.differentiable_x t ht.le) (hq.differentiable_x t ht.le)
+        ⟨le_rfl, zero_le_one⟩,
+      show decoupledW u v i = fun y s ↦ u i y s - v i y s from funext₂ (decoupledW_def u v i),
+      partialX_sub (hu.differentiable_x t ht.le) (hv.differentiable_x t ht.le)
+        ⟨le_rfl, zero_le_one⟩,
+      (hcl.obs_sol i).bc_left t ht, agentOutputY_def, auxVOutputY_def]; ring
   bc_right t ht := by
     have hw := (hcl.toIsDecoupledWSystemSolution i).regularity
     have hq := (hcl.obs_sol i).regularity
-    change partialX (fun y s ↦ decoupledW u v i y s - qHat i y s) 1 t =
-      -P.l * (decoupledW u v i 1 t - qHat i 1 t)
-    rw [partialX_sub hw.differentiable_x hq.differentiable_x,
+    rw [show observerErrorField u v qHat i = fun y s ↦ decoupledW u v i y s - qHat i y s from
+      funext₂ fun y s ↦ by rw [observerErrorField_def, decoupledW_def]]
+    rw [partialX_sub (hw.differentiable_x t ht.le) (hq.differentiable_x t ht.le)
+        ⟨zero_le_one, le_rfl⟩,
       (hcl.toIsDecoupledWSystemSolution i).bc_right t ht, (hcl.obs_sol i).bc_right t ht]; ring
   ic x hx := by
     rw [observerErrorField_def, observerErrorInit_def,
       (hcl.agent_sol i).ic x hx, (hcl.aux_sol i).ic x hx, (hcl.obs_sol i).ic x hx]
 
 /-- Boundary identity $q^{(i)}(t) - \hat{q}^{(i)}(0, t) = \widetilde{q}^{(i)}(0, t)$ at $x = 0$
-for all $t > 0$ (Equation (26)). -/
+for all $t > 0$ (Equation (40)). -/
 theorem q_sub_qHat_zero_eq_observerErrorField_zero
     (hcl : IsClosedLoopSolution P u v qHat uRef f q d₀ d₁ r u₀ v₀ qHat₀ uRef₀)
     (i : Fin N) {t : ℝ} (ht : 0 < t) :
@@ -481,65 +517,57 @@ end IsClosedLoopSolution
 
 /-! ### Section 2: Exponential-linear classical parabolic fields and non-vacuity family -/
 
-theorem partialX_exp_linear (c₀ γ a b x t : ℝ) :
+theorem partialX_exp_linear (c₀ γ a b : ℝ) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) (t : ℝ) :
     partialX (fun y s ↦ c₀ * Real.exp (γ * s) * (a + b * y)) x t =
       c₀ * Real.exp (γ * t) * b := by
-  rw [partialX_def]
   have h1 : HasDerivAt (fun z : ℝ ↦ a + b * z) (0 + b * 1) x :=
     (hasDerivAt_const x a).add ((hasDerivAt_id x).const_mul b)
-  rw [(h1.const_mul (c₀ * Real.exp (γ * t))).deriv]; ring
+  exact partialX_eq_of_hasDerivAt hx ((h1.const_mul (c₀ * Real.exp (γ * t))).congr_deriv
+    (by ring))
 
-theorem partialXX_exp_linear (c₀ γ a b x t : ℝ) :
+theorem partialXX_exp_linear (c₀ γ a b : ℝ) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) (t : ℝ) :
     partialXX (fun y s ↦ c₀ * Real.exp (γ * s) * (a + b * y)) x t = 0 := by
-  rw [partialXX_def]
-  have hd1 : deriv (fun y ↦ c₀ * Real.exp (γ * t) * (a + b * y)) =
-      fun _ ↦ c₀ * Real.exp (γ * t) * b :=
-    funext fun y ↦ partialX_exp_linear c₀ γ a b y t
-  rw [hd1, deriv_const]
+  have hd1 : Set.EqOn (fun y ↦ partialX (fun z s ↦ c₀ * Real.exp (γ * s) * (a + b * z)) y t)
+      (fun _ ↦ c₀ * Real.exp (γ * t) * b) (Icc 0 1) := fun y hy ↦
+    partialX_exp_linear c₀ γ a b hy t
+  rw [partialXX_def, derivWithin_congr hd1 (hd1 hx)]
+  exact (hasDerivAt_const x (c₀ * Real.exp (γ * t) * b)).hasDerivWithinAt.derivWithin
+    (uniqueDiffOn_Icc zero_lt_one x hx)
 
-theorem partialT_exp_linear (c₀ γ a b x t : ℝ) :
+theorem partialT_exp_linear (c₀ γ a b x : ℝ) {t : ℝ} (ht : 0 ≤ t) :
     partialT (fun y s ↦ c₀ * Real.exp (γ * s) * (a + b * y)) x t =
       c₀ * (Real.exp (γ * t) * γ) * (a + b * x) := by
-  rw [partialT_def]
   have h1 : HasDerivAt (fun s : ℝ ↦ Real.exp (γ * s)) (Real.exp (γ * t) * γ) t :=
     ((hasDerivAt_id t).const_mul γ).exp.congr_deriv (by simp [id])
-  exact ((h1.const_mul c₀).mul_const (a + b * x)).deriv
+  exact partialT_eq_of_hasDerivAt ht ((h1.const_mul c₀).mul_const (a + b * x))
 
 theorem isClassicalParabolicField_exp_linear (c₀ γ a b : ℝ) :
     IsClassicalParabolicField (fun x t ↦ c₀ * Real.exp (γ * t) * (a + b * x)) where
   continuousOn :=
     ((continuous_const.mul (Real.continuous_exp.comp (continuous_const.mul continuous_snd))).mul
       (continuous_const.add (continuous_const.mul continuous_fst))).continuousOn
-  differentiable_x _ :=
-    (differentiable_const _).mul ((differentiable_const a).add (differentiable_id.const_mul b))
-  differentiable_xx t := by
-    have hd1 : deriv (fun y ↦ c₀ * Real.exp (γ * t) * (a + b * y)) =
-        fun _ ↦ c₀ * Real.exp (γ * t) * b :=
-      funext fun y ↦ partialX_exp_linear c₀ γ a b y t
-    rw [hd1]; exact differentiable_const _
-  differentiable_t x :=
-    ((differentiable_id.const_mul γ).exp.const_mul c₀).mul_const (a + b * x)
-  continuousOn_partialX := by
-    have hd1 : Function.uncurry (partialX (fun x t ↦ c₀ * Real.exp (γ * t) * (a + b * x))) =
-        fun p : ℝ × ℝ ↦ c₀ * Real.exp (γ * p.2) * b :=
-      funext fun ⟨x, t⟩ ↦ partialX_exp_linear c₀ γ a b x t
-    rw [hd1]
-    exact ((continuous_const.mul
+  differentiable_x _ _ :=
+    ((differentiable_const _).mul
+      ((differentiable_const a).add (differentiable_id.const_mul b))).differentiableOn
+  differentiable_xx t _ := by
+    have hd1 : Set.EqOn (fun y ↦ partialX (fun z s ↦ c₀ * Real.exp (γ * s) * (a + b * z)) y t)
+        (fun _ ↦ c₀ * Real.exp (γ * t) * b) (Icc 0 1) := fun y hy ↦
+      partialX_exp_linear c₀ γ a b hy t
+    exact (differentiable_const _).differentiableOn.congr hd1
+  differentiable_t x _ :=
+    (((differentiable_id.const_mul γ).exp.const_mul c₀).mul_const (a + b * x)).differentiableOn
+  continuousOn_partialX :=
+    (((continuous_const.mul
       (Real.continuous_exp.comp (continuous_const.mul continuous_snd))).mul
-      continuous_const).continuousOn
-  continuousOn_partialXX := by
-    have hd2 : Function.uncurry (partialXX (fun x t ↦ c₀ * Real.exp (γ * t) * (a + b * x))) =
-        fun _ : ℝ × ℝ ↦ 0 :=
-      funext fun ⟨x, t⟩ ↦ partialXX_exp_linear c₀ γ a b x t
-    rw [hd2]; exact continuousOn_const
-  continuousOn_partialT := by
-    have hdt : Function.uncurry (partialT (fun x t ↦ c₀ * Real.exp (γ * t) * (a + b * x))) =
-        fun p : ℝ × ℝ ↦ c₀ * (Real.exp (γ * p.2) * γ) * (a + b * p.1) :=
-      funext fun ⟨x, t⟩ ↦ partialT_exp_linear c₀ γ a b x t
-    rw [hdt]
-    exact ((continuous_const.mul
+      continuous_const).continuousOn).congr fun ⟨x, t⟩ ⟨hx, _⟩ ↦
+      partialX_exp_linear c₀ γ a b hx t
+  continuousOn_partialXX :=
+    continuousOn_const.congr fun ⟨x, t⟩ ⟨hx, _⟩ ↦ partialXX_exp_linear c₀ γ a b hx t
+  continuousOn_partialT :=
+    (((continuous_const.mul
       ((Real.continuous_exp.comp (continuous_const.mul continuous_snd)).mul continuous_const)).mul
-      (continuous_const.add (continuous_const.mul continuous_fst))).continuousOn
+      (continuous_const.add (continuous_const.mul continuous_fst))).continuousOn).congr
+      fun ⟨x, t⟩ ⟨_, ht⟩ ↦ partialT_exp_linear c₀ γ a b x ht
 
 /-- Explicit family of non-trivial exponential-linear closed-loop classical solutions and
 compatible initial data for any parameter tuple with $l = 1$. -/
@@ -563,36 +591,48 @@ theorem closedLoop_exp_linear_family {N : ℕ} [NeZero N] (P : MASParams N)
     have h1 : HasDerivAt (fun x : ℝ ↦ 1 + (-1 / 2) * x) (0 + (-1 / 2) * 1) 1 :=
       (hasDerivAt_const (1 : ℝ) (1 : ℝ)).add ((hasDerivAt_id (1 : ℝ)).const_mul (-1 / 2 : ℝ))
     rw [(h1.const_mul c).deriv]; ring
+  have hx0 : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  have hx1 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
   refine ⟨?_, ?_⟩
   · refine
       { agent_sol := fun _ ↦
           { regularity := isClassicalParabolicField_exp_linear u_c (-P.lam) 1 (-1 / 2)
             continuousOn_f := continuousOn_const
-            pde := fun x _ t _ ↦ by rw [partialT_exp_linear, partialXX_exp_linear]; ring
+            pde := fun x hx t ht ↦ by
+              rw [partialT_exp_linear _ _ _ _ x ht.le,
+                partialXX_exp_linear _ _ _ _ (Ioo_subset_Icc_self hx)]; ring
             bc_left := fun t _ ↦ by rw [controlU0_def]; ring
-            bc_right := fun t _ ↦ by rw [controlU1_def, partialX_exp_linear, hl]; ring
+            bc_right := fun t _ ↦ by
+              rw [controlU1_def, partialX_exp_linear _ _ _ _ hx1, hl]; ring
             ic := fun x _ ↦ by simp only [mul_zero, Real.exp_zero]; ring }
         ref_sol :=
           { regularity := isClassicalParabolicField_exp_linear u_c (-P.lam) 1 (-1 / 2)
             continuousOn_r := (continuous_const.mul
               (Real.continuous_exp.comp (continuous_const.mul continuous_id))).continuousOn
-            pde := fun x _ t _ ↦ by rw [partialT_exp_linear, partialXX_exp_linear]; ring
+            pde := fun x hx t ht ↦ by
+              rw [partialT_exp_linear _ _ _ _ x ht.le,
+                partialXX_exp_linear _ _ _ _ (Ioo_subset_Icc_self hx)]; ring
             bc_left := fun t _ ↦ by ring
-            bc_right := fun t _ ↦ by rw [partialX_exp_linear, hl]; ring
+            bc_right := fun t _ ↦ by rw [partialX_exp_linear _ _ _ _ hx1, hl]; ring
             ic := fun x _ ↦ by simp only [mul_zero, Real.exp_zero]; ring }
         aux_sol := fun _ ↦
           { regularity := isClassicalParabolicField_exp_linear v_c (-P.lam) 1 (-1 / 2)
-            pde := fun x _ t _ ↦ by rw [partialT_exp_linear, partialXX_exp_linear]; ring
+            pde := fun x hx t ht ↦ by
+              rw [partialT_exp_linear _ _ _ _ x ht.le,
+                partialXX_exp_linear _ _ _ _ (Ioo_subset_Icc_self hx)]; ring
             bc_left := fun t _ ↦ by rw [controlU0_def, ← huvq]; ring
-            bc_right := fun t _ ↦ by rw [controlU1_def, partialX_exp_linear, hl]; ring
+            bc_right := fun t _ ↦ by
+              rw [controlU1_def, partialX_exp_linear _ _ _ _ hx1, hl]; ring
             ic := fun x _ ↦ by simp only [mul_zero, Real.exp_zero]; ring }
         obs_sol := fun _ ↦
           { regularity := isClassicalParabolicField_exp_linear q_c (-P.lam) 1 (-1 / 2)
-            pde := fun x _ t _ ↦ by rw [partialT_exp_linear, partialXX_exp_linear]; ring
+            pde := fun x hx t ht ↦ by
+              rw [partialT_exp_linear _ _ _ _ x ht.le,
+                partialXX_exp_linear _ _ _ _ (Ioo_subset_Icc_self hx)]; ring
             bc_left := fun t _ ↦ by
-              rw [agentOutputY_def, auxVOutputY_def, partialX_exp_linear, partialX_exp_linear,
-                partialX_exp_linear, ← huvq]; ring
-            bc_right := fun t _ ↦ by rw [partialX_exp_linear, hl]; ring
+              rw [agentOutputY_def, auxVOutputY_def, partialX_exp_linear _ _ _ _ hx0,
+                partialX_exp_linear _ _ _ _ hx0, partialX_exp_linear _ _ _ _ hx0, ← huvq]; ring
+            bc_right := fun t _ ↦ by rw [partialX_exp_linear _ _ _ _ hx1, hl]; ring
             ic := fun x _ ↦ by simp only [mul_zero, Real.exp_zero]; ring }
         continuousOn_q := fun _ ↦ (continuous_const.mul
           (Real.continuous_exp.comp (continuous_const.mul continuous_id))).continuousOn

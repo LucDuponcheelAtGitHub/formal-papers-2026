@@ -12,10 +12,10 @@ module
 -/
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Papers.arxiv_2601_00284.NeuralArchitectures
+public import Papers.arxiv_2601_00284.SpectralProcess
 
 /-!
-# Lag-Window Kernels, Network Estimators, Loss Erratum, and $O(G)$ Algorithm
+# Lag-Window Kernels, Network Estimators, Loss Discrepancy, and $O(G)$ Algorithm
 
 Formalizes the Truncated, Bartlett, and Parzen lag-window kernels and Section 4 of Mohammadi,
 Sarkar, and Kokoszka (`arXiv:2601.00284v1`, lines 640–668,
@@ -23,16 +23,16 @@ Sarkar, and Kokoszka (`arXiv:2601.00284v1`, lines 640–668,
 - Lag-window kernels (`truncKernel`, `bartlettKernel`, `parzenKernel`, `lagWindowKernel`);
 - Zero-padded samples (`paddedSample`), network fields (`empNetField`, `empNetSamples`), and
   empirical autocovariances (`empAutocovKernel`, `empAutocovOp`);
-- Lag-window estimators `\eqref{eq:Fhat}`, `\eqref{eq:pFhat}` (`tildeWeight`, `empSpectralOp`);
-- Loss `\eqref{eq:loss}` (`spectralNNLoss`), $(2\pi)^{-1}$ omission erratum, and exact repair;
-- $O(G)$ identity `\eqref{eq:|F-F|2}` (`realSpectralCrossWeight`,
+- Lag-window estimators Eqs. (4.2)–(4.3) (`tildeWeight`, `empSpectralOp`);
+- Loss Eq. (4.1) (`spectralNNLoss`), $(2\pi)^{-1}$ omission discrepancy, and exact repair;
+- $O(G)$ identity Eq. (4.4) (`realSpectralCrossWeight`,
   `norm_sq_empSpectralKernel_sub_eq`);
 - Algorithm 1 Step 6 cospectrum/quadspectrum (`empCospectrumKernel`, `empQuadspectrumKernel`).
 
 ## Formalization Notes
 
-* `\eqref{eq:loss}` (`spectral_NN.tex`, lines 719–727): `\eqref{eq:Fhat}` and `\eqref{eq:pFhat}`
-  carry $(2\pi)^{-1}$, whereas the written RHS of `\eqref{eq:loss}` omits $(2\pi)^{-1}$ (and
+* **Eq. (4.1) (`spectral_NN.tex`, lines 719–727)**: Eqs. (4.2)–(4.3)
+  carry $(2\pi)^{-1}$, whereas the written RHS of Eq. (4.1) omits $(2\pi)^{-1}$ (and
   writes $\widehat{C}_h^{\mathfrak{X}}$ for $\widehat{C}_h^{\widetilde{\mathfrak{X}}}$), so it
   equals $2\pi \cdot \ell$ and differs strictly from $\ell$ whenever $\ell > 0$.
 -/
@@ -214,7 +214,7 @@ theorem star_paddedSample_of_star {N : ℕ} {X : Fin N → L2Q Q}
     star (paddedSample N X t) = paddedSample N X t := by
   rw [paddedSample_def]; split_ifs; exacts [hX _, star_zero _]
 
-/-- Deterministic parameterized neural network field at integer time $t$ (`\eqref{eq:tfX}`,
+/-- Deterministic parameterized neural network field at integer time $t$ (Eq. (3.6),
 lines 711–715): $\widetilde{\mathfrak{X}}_t = \sum_{m=1}^M \sum_{j=-L}^L \xi_{m, t+j}
 \mathfrak{g}_{m, j}$. -/
 noncomputable def empNetField (M L : ℕ) (ξ : ℕ → ℤ → ℂ) (g : ℕ → ℤ → L2Q Q)
@@ -371,7 +371,7 @@ theorem empAutocovKernel_empNetSamples_real (N M L : ℕ) (ξ : ℕ → ℤ → 
 
 end EmpiricalAutocovariances
 
-/-! ### Section 3: Lag-Window Estimators `\eqref{eq:Fhat}`, `\eqref{eq:pFhat}` and Loss -/
+/-! ### Section 3: Lag-Window Estimators Eqs. (4.2)–(4.3) and Loss -/
 
 section LagWindowEstimatorsAndLoss
 
@@ -400,8 +400,8 @@ theorem norm_tildeWeight (ω : ℝ → ℝ) (q : ℕ) (h : ℤ) (θ : ℝ) :
   rw [tildeWeight_eq_mul_spectralWeight, norm_mul, Complex.norm_real, Real.norm_eq_abs,
     norm_spectralWeight, mul_comm]
 
-/-- Lag-window spectral density kernel estimator $\hat{f}^X(\theta)$ (`\eqref{eq:Fhat}` &
-`\eqref{eq:pFhat}`, lines 740–756). -/
+/-- Lag-window spectral density kernel estimator $\hat{f}^X(\theta)$ (Eqs. (4.2)–(4.3),
+lines 740–756). -/
 noncomputable def empSpectralKernel (ω : ℝ → ℝ) (q N : ℕ) (X : Fin N → L2Q Q) (θ : ℝ) : L2QQ Q :=
   ∑ h ∈ Finset.Icc (-(q : ℤ)) q, tildeWeight ω q h θ • empAutocovKernel N X h
 theorem empSpectralKernel_def (ω : ℝ → ℝ) (q N : ℕ) (X : Fin N → L2Q Q) (θ : ℝ) :
@@ -418,7 +418,7 @@ theorem empSpectralOp_def (ω : ℝ → ℝ) (q N : ℕ) (X : Fin N → L2Q Q) (
     (θ : ℝ) : (empSpectralOp ω q N X θ).hilbertSchmidtNorm = ‖empSpectralKernel ω q N X θ‖ :=
   hilbertSchmidtNorm_kernelCLM (empSpectralKernel ω q N X θ)
 
-/-- Expanded double-sum representation of `empSpectralKernel` matching `\eqref{eq:Fhat}`
+/-- Expanded double-sum representation of `empSpectralKernel` matching Eq. (4.2)
 (lines 743–745). -/
 theorem empSpectralKernel_eq_double_sum (ω : ℝ → ℝ) (q N : ℕ) (X : Fin N → L2Q Q) (θ : ℝ) :
     empSpectralKernel ω q N X θ = ∑ h ∈ Finset.Icc (-(q : ℤ)) q, tildeWeight ω q h θ •
@@ -465,7 +465,7 @@ theorem isSelfAdjointKernel_empSpectralKernel {ω : ℝ → ℝ} (hω : ∀ s : 
       simp only [Int.cast_neg, neg_div, hω ((h : ℝ) / q), neg_mul]
     rw [hw, ← l2Inner_empAutocovOp_neg, neg_neg]
 
-/-- Loss function (`\eqref{eq:loss}`, lines 719–721):
+/-- Loss function (Eq. (4.1), lines 719–721):
 $\ell = \int_{-\pi}^{\pi} \|\hat{f}^X(\theta) - \hat{f}^Y(\theta)\|_{\mathcal{S}} \, d\theta$. -/
 noncomputable def spectralNNLoss (ω : ℝ → ℝ) (q N : ℕ) (X Y : Fin N → L2Q Q) : ℝ :=
   ∫ θ in (-Real.pi)..Real.pi, ‖empSpectralKernel ω q N X θ - empSpectralKernel ω q N Y θ‖
@@ -481,8 +481,8 @@ theorem spectralNNLoss_nonneg (ω : ℝ → ℝ) (q N : ℕ) (X Y : Fin N → L2
     0 ≤ spectralNNLoss ω q N X Y :=
   intervalIntegral.integral_nonneg (by linarith [Real.pi_pos]) fun _ _ ↦ norm_nonneg _
 
-/-- Literal unnormalized right-hand side written in `\eqref{eq:loss}` (lines 722–726), omitting
-the $(2\pi)^{-1}$ normalization from `\eqref{eq:Fhat}` and `\eqref{eq:pFhat}`. -/
+/-- Literal unnormalized right-hand side written in Eq. (4.1) (lines 722–726), omitting
+the $(2\pi)^{-1}$ normalization from Eqs. (4.2)–(4.3). -/
 noncomputable def literalUnnormalizedRHS (ω : ℝ → ℝ) (q N : ℕ) (X Y : Fin N → L2Q Q) : ℝ :=
   ∫ θ in (-Real.pi)..Real.pi, ‖∑ h ∈ Finset.Icc (-(q : ℤ)) q, (ω ((h : ℝ) / q) : ℂ) •
     (Complex.exp (-((h : ℂ) * (θ : ℂ) * Complex.I)) •
@@ -493,7 +493,7 @@ theorem literalUnnormalizedRHS_def (ω : ℝ → ℝ) (q N : ℕ) (X Y : Fin N �
         (Complex.exp (-((h : ℂ) * (θ : ℂ) * Complex.I)) •
           (empAutocovKernel N X h - empAutocovKernel N Y h))‖ := by rfl
 
-/-- Exact $(2\pi)$ scaling discrepancy between the written RHS of `\eqref{eq:loss}` and the loss
+/-- Exact $(2\pi)$ scaling discrepancy between the written RHS of Eq. (4.1) and the loss
 $\ell$: `literalUnnormalizedRHS = (2 * π) * spectralNNLoss`. -/
 theorem literalUnnormalizedRHS_eq_two_pi_mul_spectralNNLoss (ω : ℝ → ℝ) (q N : ℕ)
     (X Y : Fin N → L2Q Q) :
@@ -516,15 +516,15 @@ theorem literalUnnormalizedRHS_eq_two_pi_mul_spectralNNLoss (ω : ℝ → ℝ) (
   rw [literalUnnormalizedRHS_def, spectralNNLoss_def]; simp_rw [hpt]
   exact intervalIntegral.integral_const_mul (2 * Real.pi) _
 
-/-- Repaired `\eqref{eq:loss}` identity: restoring $(2\pi)^{-1}$ yields equality. -/
+/-- Repaired Eq. (4.1) identity: restoring $(2\pi)^{-1}$ yields equality. -/
 theorem spectralNNLoss_eq_inv_two_pi_mul_literalUnnormalizedRHS (ω : ℝ → ℝ) (q N : ℕ)
     (X Y : Fin N → L2Q Q) :
     spectralNNLoss ω q N X Y = (2 * Real.pi)⁻¹ * literalUnnormalizedRHS ω q N X Y := by
   rw [literalUnnormalizedRHS_eq_two_pi_mul_spectralNNLoss, ← mul_assoc,
     inv_mul_cancel₀ (by positivity : (2 * Real.pi : ℝ) ≠ 0), one_mul]
 
-/-- **Erratum (`\eqref{eq:loss}`, lines 719–727)**: the unnormalized right-hand side of
-`\eqref{eq:loss}` differs strictly from $\ell$ on $[0, 1]$ with $N = 1$, $q = 1$, Truncated
+/-- **Formal counterexample (Eq. (4.1), lines 719–727)**: the unnormalized right-hand side of
+Eq. (4.1) differs strictly from $\ell$ on $[0, 1]$ with $N = 1$, $q = 1$, Truncated
 kernel, $X_1 = \mathbf{1}_{[0, 1]}$, and $Y_1 = 0$, where $\ell = 1$ and the RHS equals $2\pi$.
 -/
 theorem exists_literalUnnormalizedRHS_ne_spectralNNLoss :
@@ -582,7 +582,7 @@ theorem exists_literalUnnormalizedRHS_ne_spectralNNLoss :
 
 end LagWindowEstimatorsAndLoss
 
-/-! ### Section 4: $O(G)$ Identity `\eqref{eq:|F-F|2}` and Real Weights $r(h, h'; \theta)$ -/
+/-! ### Section 4: $O(G)$ Identity Eq. (4.4) and Real Weights $r(h, h'; \theta)$ -/
 
 section LinearInGExpansion
 
@@ -660,7 +660,7 @@ private theorem hsInner_empSpectralKernel_diff_aux (ω : ℝ → ℝ) (q N : ℕ
   rw [hsInner_smul_left, hsInner_smul_right]
   simp only [hsInner_sub_left, hsInner_sub_right, hsInner_tensorKernel, star_l2Inner]; ring
 
-/-- Exact four-term squared Hilbert-Schmidt expansion (`\eqref{eq:|F-F|2}`, lines 794–810) for
+/-- Exact four-term squared Hilbert-Schmidt expansion (Eq. (4.4), lines 794–810) for
 arbitrary complex-valued sample sequences $X, Y : \mathrm{Fin}\, N \to L^2(\mathcal{Q})$ (using
 $\overline{\langle a, b \rangle} = \langle b, a \rangle$ on the second factor of each pair). -/
 theorem norm_sq_empSpectralKernel_sub_eq (ω : ℝ → ℝ) (q N : ℕ) (X Y : Fin N → L2Q Q) (θ : ℝ) :
@@ -718,7 +718,7 @@ private theorem real_cross_sum4_re (ω : ℝ → ℝ) (q N : ℕ) {A B : Fin N �
   rw [hsym, h1, h2, ← Complex.ofReal_mul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
     mul_zero, sub_zero, Complex.ofReal_re, Complex.ofReal_re, re_tildeWeight_mul_star_tildeWeight]
 
-/-- Real-valued four-term expansion (`\eqref{eq:|F-F|2}` with weights $r(h, h'; \theta)$,
+/-- Real-valued four-term expansion (Eq. (4.4) with weights $r(h, h'; \theta)$,
 `spectral_NN.tex`, lines 819–828): when $X_k$ and $Y_k$ are real-valued, the imaginary sine parts
 of $\tilde{\omega}(h, \theta)\overline{\tilde{\omega}(h', \theta)}$ cancel identically and
 $\langle b, a \rangle = \langle a, b \rangle$. -/

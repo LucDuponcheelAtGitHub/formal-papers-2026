@@ -1,8 +1,8 @@
-# Formalization of `arXiv:2609.13738`
+# Formalization of `arXiv:2609.13738v1`
 
 ## Formalization Notes
 
-All line references below refer to the compiled LaTeX source `Sum-LiangZhang.tex` (`arXiv:2609.13738` v1, 2026-09-12). Machine-checked Lean witnesses and counterexamples for Sections 1, 3, 4, 6, and 8 below are collected in `RegularityAndMaxPrinciple.lean` and `ErrataCounterexamples.lean`.
+All line references below refer to the compiled LaTeX source `Sum-LiangZhang.tex` (`arXiv:2609.13738v1`, 2026-09-12). Machine-checked Lean witnesses and counterexamples for Sections 1, 3, 4, 6, and 8 below are collected in `RegularityAndMaxPrinciple.lean` and `ErrataCounterexamples.lean`.
 
 ### 1. Missing Boundary Hypothesis and Unnecessary `L^∞` Drift Bound in `lem:maxi-pric` (TeX lines 775–805, 997)
 
@@ -46,7 +46,7 @@ All line references below refer to the compiled LaTeX source `Sum-LiangZhang.tex
 
 - **Source issues**:
   1. Lemma `lem:ieqp<` uses $O(\gamma^{-1/2})$ notation without a quantitative constant.
-  2. In `G_5` (TeX lines 448–453), "for some $c_{N,p,q} > 0$" requires $c_{N,p,q} > 0$ sufficiently small when $q \le 2$ (in $u \le c_{N,p,q} M^{2/(2p-(p+1)q)}$, where $(2p - (p+1)q)/q \ge 0$ or $q = 2$) and sufficiently large when $q > 2$ (in $u \ge c_{N,p,q} M^{2/(2p-(p+1)q)}$, where $(2p - (p+1)q)/q < 0$).
+  2. In `G_5` (TeX lines 448–453), "for some $c_{N,p,q} > 0$" requires $c_{N,p,q} > 0$ sufficiently small when $q \le 2$ (in $u \le c_{N,p,q} M^{2/(2p-(p+1)q)}$, where the Young $u$-exponent $((p+1)q - 2p)/q > 0$ for $q < 2$ and $1 > 0$ for $q = 2$) and sufficiently large when $q > 2$ (in $u \ge c_{N,p,q} M^{2/(2p-(p+1)q)}$, where the Young $u$-exponent $(2p - (p+1)q)/q < 0$).
 - **Resolutions**:
   1. `G2G3.lem_G3_ineq` proves the explicit uniform bound $p - \frac{N+3}{N-1} + \frac{3}{N-1}\gamma^{-1/2}$ valid for all $\gamma \ge (4(N-1)+4)^2$.
   2. `G5.lean` proves the `(N+1)/(N-1) ≤ q < 2`, `q = 2`, and `q > 2` Young bounds cleanly with `∃ c C > 0` independent of `M` matching each branch.
@@ -54,7 +54,7 @@ All line references below refer to the compiled LaTeX source `Sum-LiangZhang.tex
 ### 8. Uniformity in `(assum-g)` and Zero Gauge Points in `them:f-g` (TeX lines 498–515, 1401–1497)
 
 - **Source issues**:
-  1. TeX line 505 states `(assum-g)` as the fixed-ray directional limit $\lim_{s \to \infty} |s\xi|^{-2p/(p+1)} g(s\xi) = \mu$ for each $\xi \ne 0$, while lines 1468 and 1484–1488 evaluate $g$ along moving sequences $\bar{s}_k \nabla v_k(y)$ uniformly on $|y| \le k$ and allow $\nabla v_k(y) \to 0$. As formalized in `ErrataCounterexamples.erratum_directional_assum_g_not_cocompact`, directional convergence along every fixed nonzero ray does not imply uniform convergence at $\infty$ or even the bound $|z|^{-2p/(p+1)} g(z) \le 2\mu$ used on line 1469.
+  1. TeX line 505 states `(assum-g)` as the fixed-ray directional limit $\lim_{s \to \infty} |s\xi|^{-2p/(p+1)} g(s\xi) = \mu$ for each $\xi \ne 0$, while lines 1468 and 1484–1488 evaluate $g$ along moving sequences $\bar{s}_k \nabla v_k(y)$ uniformly on $|y| \le k$ and allow $\nabla v_k(y) \to 0$. As formalized in `ErrataCounterexamples.erratum_directional_assum_g_not_cocompact`, directional convergence along every fixed nonzero ray does not imply uniform convergence at $\infty$ or even the bound $|z|^{-2p/(p+1)} g(z) \le 2\mu$ used on line 1469; moreover, `ErrataCounterexamples.erratum_them_fg_directional_counterexample` exhibits $(p, l, \mu, f, g)$ satisfying every literal hypothesis of `them:f-g` (i) with directional `(assum-g)` while violating the universal estimate `(uni-f+g)` for every constant $C$.
   2. In `them:f-g`, solutions $u \ge 0$ are only nonnegative, so $M_k(x) = u_k(x)^{(p-1)/2} + |\nabla u_k(x)|^{(p-1)/(p+1)}$ can vanish at points where $u_k(x) = 0$ and $\nabla u_k(x) = 0$, violating strict positivity $M_k > 0$ in `lem:doub`.
 - **Resolutions in `UniversalEstimates.lean`**:
   1. `(assum-g)` is formalized as the uniform `cocompact` limit `Tendsto (fun z ↦ ‖z‖ ^ (-(2 * p / (p + 1))) * g z) (cocompact _) (𝓝 μ)`, and the resulting global growth bound $|g(z)| \le C_1(1 + \|z\|^{2p/(p+1)})$ handles both $\nabla v(y) \ne 0$ and $\nabla v(y) = 0$ uniformly under dominated convergence.
@@ -88,30 +88,30 @@ All paper-specific declarations live strictly inside `namespace Papers.arxiv_260
 
 - **Singular gradient power `q < 0` in `IsWeakSolutionEq1` (TeX lines 147–161)**: Equation `(1)` reads $-\Delta u = u^p + M |\nabla u|^q$, which has a singularity on the critical set $\Omega_0 = \{x \in \Omega : \nabla u(x) = 0\}$ when $q < 0$. Because Lean's `Real.rpow 0 q` totalizes `0 ^ q = 0` for `q < 0`, `Defs.IsWeakSolutionEq1` explicitly includes `q < 0 → volume (gradLevelSet u Ω 0) = 0` alongside `LocallyIntegrableOn (fun x ↦ ‖∇ u x‖ ^ q) Ω volume` so that `‖∇u‖^q` is finite almost everywhere (consistent with the source paper's requirement that $|\nabla u|^q \in L^1_{\mathrm{loc}}(\Omega)$ as a genuine extended-real Lebesgue function). On $\Omega \setminus \Omega_0$, `contDiffOn_three_compl_gradZero` bootstraps $u$ to $C^3$.
 - **Boundary distance on $\Omega = \mathbb{R}^N$ in `them:f-g`**: Because `Metric.infDist x ∅ = 0` in Lean, `theorem_fg_i` and `theorem_fg_ii` separate proper domains (`Ω ≠ ⊤`) from the whole-space case (`Ω = ⊤`, giving the global bound `u x + ‖∇ u x‖^{2/(p+1)} ≤ 2 * C`).
+- **Non-vacuity witnesses**: `ErrataCounterexamples.nonvacuous_IsWeakSolutionEq1_G4` and `ErrataCounterexamples.nonvacuous_IsWeakSolutionFG_cocompact` construct explicit non-constant smooth weak solutions on $B_1(0) \subset \mathbb{R}^2$ satisfying all hypotheses of `IsWeakSolutionEq1` (in $G_4$) and `theorem_fg_i` (with uniform `cocompact` `(assum-g)`).
 
 ## Module Architecture
 
-- `Papers/arxiv-2609.13738.lean`: top-level barrel exporting all twelve modules below.
-- `Papers/arxiv-2609.13738/Defs.lean`: weak solution structures (`IsWeakSolutionEq1`, `IsWeakSolutionFG`), scaling invariance (`scaleSol`, `scaleSol_isWeakSolutionEq1`, `scaleSol_invariant_iff`), parameter partition `inG1`–`inG6` (`fig:parameter_space`), and critical constant `critM0`.
-- `Papers/arxiv-2609.13738/Cutoff.lean`: polynomial cut-off `etaCutoff` (`dfi-eta`) and gradient/Hessian decay bounds `etaCutoff_bounds`.
-- `Papers/arxiv-2609.13738/RegularityAndMaxPrinciple.lean`: $C^3$ regularity on $\Omega \setminus \Omega_0$, superlevel maximum principle `max_principle_superlevel` (`lem:maxi-pric`) with counterexample `not_max_principle_without_boundary`, and Liouville ball reduction helpers.
-- `Papers/arxiv-2609.13738/DifferentialInequalities.lean`: `hessNorm`, `driftVec` (`defin-H`), `ellipticOp` (`Lalpha-2`), Bochner identity, transformed equations (`(v-w)`, `(eq_w)`), and `lem_L_wueta` (`lem:L(wueta)`).
-- `Papers/arxiv-2609.13738/OrthogonalFrameIneq.lean`: orthogonal-frame differential inequality `lem_e1` (`lem:e1`).
-- `Papers/arxiv-2609.13738/SubcriticalG1.lean`: `lem_G1_ineq` (`lem:p>N+3,q<2p/(p+1)`) and `theorem_G1` (`theorem:p>N+3,q<1`).
-- `Papers/arxiv-2609.13738/G2G3.lean`: `g2CrossConst`, `g2LargeConst`, `lem_G2_ineq` (`lem:q>2p/(p+1)`), `theorem_G2`, `theorem_G2_per_pq` (`them:p>,q>`), `lem_G3_ineq` (`lem:ieqp<`), and `theorem_G3` (`them:p,q<n+3,n+1`).
-- `Papers/arxiv-2609.13738/G4.lean`: `theorem_G4` (`them:p<=0,q>`).
-- `Papers/arxiv-2609.13738/G5.lean`: `theorem_G5` (`them:0<p<,q>`).
-- `Papers/arxiv-2609.13738/CriticalG6.lean`: `prop_G6_criti_ball` (`pro:q=criti`), `theorem_uni_esti_ii` (`them:uni-esti` (ii)), and `cor_G6_liouville_bounded` (`corol-u-bound`).
-- `Papers/arxiv-2609.13738/UniversalEstimates.lean`: `theorem_uni_esti_i`, `theorem_uni_esti`, `theorem_fg_i`, `theorem_fg_ii`, and `theorem_fg`.
-- `Papers/arxiv-2609.13738/ErrataCounterexamples.lean`: machine-checked Lean counterexamples for the formalization notes in `lem:e1`, `G_1`, the `G_2`/`G_4` cut-off exponent when $1 < q < 2$, and the directional formulation of `(assum-g)`.
+- `Papers/arxiv_2609_13738/Defs.lean`: weak solution structures (`IsWeakSolutionEq1`, `IsWeakSolutionFG`), scaling invariance (`scaleSol`, `scaleSol_isWeakSolutionEq1`, `scaleSol_invariant_iff`), parameter partition `inG1`–`inG6` (`fig:parameter_space`), and critical constant `critM0`.
+- `Papers/arxiv_2609_13738/Cutoff.lean`: polynomial cut-off `etaCutoff` (`dfi-eta`) and gradient/Hessian decay bounds `etaCutoff_bounds`.
+- `Papers/arxiv_2609_13738/RegularityAndMaxPrinciple.lean`: $C^3$ regularity on $\Omega \setminus \Omega_0$, superlevel maximum principle `max_principle_superlevel` (`lem:maxi-pric`) with counterexample `not_max_principle_without_boundary`, and Liouville ball reduction helpers.
+- `Papers/arxiv_2609_13738/DifferentialInequalities.lean`: `hessNorm`, `driftVec` (`defin-H`), `ellipticOp` (`Lalpha-2`), Bochner identity, transformed equations (`(v-w)`, `(eq_w)`), and `lem_L_wueta` (`lem:L(wueta)`).
+- `Papers/arxiv_2609_13738/OrthogonalFrameIneq.lean`: orthogonal-frame differential inequality `lem_e1` (`lem:e1`).
+- `Papers/arxiv_2609_13738/SubcriticalG1.lean`: `lem_G1_ineq` (`lem:p>N+3,q<2p/(p+1)`) and `theorem_G1` (`theorem:p>N+3,q<1`).
+- `Papers/arxiv_2609_13738/G2G3.lean`: `g2CrossConst`, `g2LargeConst`, `lem_G2_ineq` (`lem:q>2p/(p+1)`), `theorem_G2`, `theorem_G2_per_pq` (`them:p>,q>`), `lem_G3_ineq` (`lem:ieqp<`), and `theorem_G3` (`them:p,q<n+3,n+1`).
+- `Papers/arxiv_2609_13738/G4.lean`: `theorem_G4` (`them:p<=0,q>`).
+- `Papers/arxiv_2609_13738/G5.lean`: `theorem_G5` (`them:0<p<,q>`).
+- `Papers/arxiv_2609_13738/CriticalG6.lean`: `prop_G6_criti_ball` (`pro:q=criti`), `theorem_uni_esti_ii` (`them:uni-esti` (ii)), and `cor_G6_liouville_bounded` (`corol-u-bound`).
+- `Papers/arxiv_2609_13738/UniversalEstimates.lean`: `theorem_uni_esti_i`, `theorem_uni_esti`, `theorem_fg_i`, `theorem_fg_ii`, and `theorem_fg`.
+- `Papers/arxiv_2609_13738/ErrataCounterexamples.lean`: machine-checked Lean counterexamples for `lem:e1`, `G_1`, the `G_2`/`G_4` cut-off exponent when $1 < q < 2$, and the directional formulation of `(assum-g)` (including `erratum_them_fg_directional_counterexample`), plus non-vacuity witnesses (`nonvacuous_IsWeakSolutionEq1_G4`, `nonvacuous_IsWeakSolutionFG_cocompact`).
 
 ## Fidelity Table
 
 | Source item | Lean FQN | Module | TeX lines | Statement fidelity | Proof fidelity | Axioms |
 |:--- |:--- |:--- |:--- |:--- |:--- |:--- |
-| Eq. `(1)` / weak sol. | `Papers.arxiv_2609_13738.IsWeakSolutionEq1` | `Defs.lean` | 147–161 | Faithful (`C¹`, `\|∇u\|^q ∈ L¹_loc`, null `Ω_0` if `q<0`; totalization note above) | — | standard Lean axioms |
-| Eq. `eq-f+g` | `Papers.arxiv_2609_13738.IsWeakSolutionFG` | `Defs.lean` | 493–506 | Exact (`C¹` nonnegative weak solution) | — | standard Lean axioms |
-| Scaling `(1.3)` | `Papers.arxiv_2609_13738.scaleSol_isWeakSolutionEq1`, `scaleSol_invariant_iff` | `Defs.lean` | 178–186 | Exact | Faithful | standard Lean axioms |
+| Eq. `(1.1)` (`eq1`) / weak sol. | `Papers.arxiv_2609_13738.IsWeakSolutionEq1` | `Defs.lean` | 147–161 | Faithful (`C¹`, `\|∇u\|^q ∈ L¹_loc`, null `Ω_0` if `q<0`; totalization note above) | — | standard Lean axioms |
+| Eq. `(1.14)` (`eq-f+g`) | `Papers.arxiv_2609_13738.IsWeakSolutionFG` | `Defs.lean` | 493–506 | Exact (`C¹` nonnegative weak solution) | — | standard Lean axioms |
+| Scaling (TeX lines 178–186) | `Papers.arxiv_2609_13738.scaleSol_isWeakSolutionEq1`, `scaleSol_invariant_iff` | `Defs.lean` | 178–186 | Exact | Faithful | standard Lean axioms |
 | Regions `G₁`–`G₆`, `fig:parameter_space` | `Papers.arxiv_2609_13738.inG1`..`inG6`, `mem_region_partition` | `Defs.lean` | 236–241, 273–401 | Exact | Faithful | standard Lean axioms |
 | Cut-off `dfi-eta` | `Papers.arxiv_2609_13738.etaCutoff`, `etaCutoff_bounds` | `Cutoff.lean` | 525–536 | Explicit `(5/9)^k` lower bound on `B_{R/2}` (`## Formalization Notes` §2) | Faithful | standard Lean axioms |
 | `Ω \ Ω_0` regularity | `Papers.arxiv_2609_13738.contDiffOn_three_compl_gradZero` | `RegularityAndMaxPrinciple.lean` | 540–545 | Exact (`C³` bootstrap on `Ω \ Ω_0`) | Faithful | standard Lean axioms |
@@ -129,7 +129,7 @@ All paper-specific declarations live strictly inside `namespace Papers.arxiv_260
 | `them:0<p<,q>` | `Papers.arxiv_2609_13738.theorem_G5`, `theorem_G5_estimate`, `theorem_G5_liouville` | `G5.lean` | 445–459, 1205–1261 | `∃ c C > 0` independent of `M` (`## Formalization Notes` §7) | Repaired | standard Lean axioms |
 | `pro:q=criti` | `Papers.arxiv_2609_13738.prop_G6_criti_ball` | `CriticalG6.lean` | 1267–1377 | Exact (`C(N, p)` on `closedBall x₀ (R/2)`, `M ≥ M_0`) | Faithful (via Young) | standard Lean axioms |
 | `corol-u-bound` | `Papers.arxiv_2609_13738.cor_G6_liouville_bounded` | `CriticalG6.lean` | 1381–1383 | Exact | Faithful | standard Lean axioms |
-| `lem:doub` | `Metric.exists_doubling_point_of_lt_mul_infDist`, `_compl` | `PaperLib/Topology/MetricSpace/DoublingLemma.lean` | 1386–1399 | Exact (complete metric spaces) | Faithful | standard Lean axioms |
+| `lem:doub` | `Metric.exists_doubling_point_of_lt_mul_infDist_compl` | `PaperLib/Topology/MetricSpace/DoublingLemma.lean` | 1386–1399 | Exact (complete metric spaces) | Faithful | standard Lean axioms |
 | `them:uni-esti` (i) & combined | `Papers.arxiv_2609_13738.theorem_uni_esti_i`, `theorem_uni_esti` | `UniversalEstimates.lean` | 465–482, 1401–1479 | Exact (`Ω ≠ ⊤` estimate + `ℝ^N` Liouville for `M ≥ M_0`; `(ii)` generalized) | Faithful | standard Lean axioms |
 | `them:uni-esti` (ii) | `Papers.arxiv_2609_13738.theorem_uni_esti_ii` | `CriticalG6.lean` | 465–482 | Generalizes (`C(N, p)` proved independent of `M ≥ critM0 N p`, stronger than source's `C(N, M, p)`) | Faithful | standard Lean axioms |
 | `them:f-g` | `Papers.arxiv_2609_13738.theorem_fg`, `theorem_fg_i`, `theorem_fg_ii` | `UniversalEstimates.lean`, `ErrataCounterexamples.lean` | 498–515, 1401–1497 | Repaired (uniform `cocompact` `(assum-g)`, shifted gauge, explicit `Ω = ⊤` `≤ 2C`; `## Formalization Notes` §8) | Repaired | standard Lean axioms |

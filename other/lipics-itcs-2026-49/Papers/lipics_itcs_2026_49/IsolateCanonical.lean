@@ -14,7 +14,6 @@ public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.Algebra.Polynomial.Basic
 public import Mathlib.Data.Matrix.Basic
 public import Papers.lipics_itcs_2026_49.IsolateLowestDeg
-public import Papers.lipics_itcs_2026_49.Isolation
 public import Papers.lipics_itcs_2026_49.OracleCircuit
 public import Papers.lipics_itcs_2026_49.Unitriangular
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -25,6 +24,7 @@ import Mathlib.Data.Fintype.Prod
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.lipics_itcs_2026_49.Isolation
 
 /-!
 # Isolation of a Canonical Bideterminant and Depth-3 Oracle Circuits
@@ -1333,5 +1333,8 @@ theorem theorem_42_isolate_canonical_bideterminant (F : Type*) [Field F] {n m r 
     rw [heval_eq a, computePoly_depth2AffineOracleCircuit]
   · rw [totalSize_depth3AffineOracleCircuit]
   · exact nonInputSize_depth3AffineOracleCircuit_le _ _ _
+
+attribute [nolint defsWithUnderscore]
+  isoWdegBound quadUnitriangularEquiv
 
 end Papers.lipics_itcs_2026_49

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Sajani Vithana, Carol Xuan
    Long, Oliver Kosut, Lalitha Sankar, Flavio P. Calmon, "ArcMark: Distortion-Free Multi-Byte
-   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v1),
+   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v2),
    https://arxiv.org/abs/2602.07235. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,20 +22,20 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Distance Spectrum and Optimal Transport Coupling for ArcMark on Token Pairs
 
-Formalizes the geometric and optimal-transport core of Appendix C (`\label{proof_cap_ach}`,
-`main.tex:1471-1518`) of `arXiv:2602.07235v1`, together with the sharp odd-`N` repair `r = 2 * N`
-in a unified framework covering `IsCapOptimalShift N r := (r = N ∧ Even N) ∨ r = 2 * N`:
+Formalizes the geometric and optimal-transport core of Appendix E (`mydraft.tex:866-920`) of
+`arXiv:2602.07235v2`, together with the sharp odd-`N` repair `r = 2 * N` in a unified framework
+covering `IsCapOptimalShift N r := (r = N ∧ Even N) ∨ r = 2 * N`:
 
-- **Exact distance spectrum** (`main.tex:1500-1512`): `angleRank`, `targetAngle_eq_oddHalfGrid`,
+- **Exact distance spectrum** (`mydraft.tex:891-904`): `angleRank`, `targetAngle_eq_oddHalfGrid`,
   `dist_tokenAngle_targetAngle_eq`, bijectivity of `angleRank`, and `d = dMax ↔ angleRank = N - 1`.
-- **Antipodal involution & unique OT coupling** (`main.tex:1492-1499`): `antipodeShift`,
+- **Antipodal involution & unique OT coupling** (`mydraft.tex:883-891`): `antipodeShift`,
   `pairNearestToken`, `pairDetPMF`, `pairDetPlan`, `arcMarkOptimalPlan_pairTokenPMF_eq`, and
   `couplingCondPMF_arcMarkOptimalPlan_pairTokenPMF`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` for the `r = N` parity requirement (requiring `Even N` for
-`\eqref{cap_choice1}`, repaired for all `N ≥ 2` by `r = 2 * N`).
+Eq. (15), repaired for all `N ≥ 2` by `r = 2 * N`).
 -/
 
 public section
@@ -48,8 +48,9 @@ open scoped BigOperators ENNReal NNReal
 section ShiftRegimes
 
 /-- Parameter condition ensuring half-grid target alignment and antipodal involution symmetry:
-either `r = N` with `N` even (`\eqref{cap_choice1}`) or `r = 2 * N` (sharp repair valid for all
+either `r = N` with `N` even (Eq. (15)) or `r = 2 * N` (sharp repair valid for all
 `N ≥ 2`). -/
+@[nolint defsWithUnderscore]
 def IsCapOptimalShift (N r : ℕ) : Prop := (r = N ∧ Even N) ∨ r = 2 * N
 
 lemma isCapOptimalShift_def (N r : ℕ) :
@@ -74,6 +75,7 @@ end ShiftRegimes
 section DistanceSpectrum
 
 /-- Number of tokens in `Fin N` strictly closer to `z` than `x` under `tokenAngle N π`. -/
+@[nolint defsWithUnderscore]
 noncomputable def angleRank (N : ℕ) (π : Equiv.Perm (Fin N)) (z : AddCircle (2 * Real.pi))
     (x : Fin N) : ℕ :=
   (Finset.univ.filter fun y : Fin N ↦ dist (tokenAngle N π y) z < dist (tokenAngle N π x) z).card
@@ -240,7 +242,7 @@ theorem dist_tokenAngle_oddHalfGrid {N : ℕ} [NeZero N] (π : Equiv.Perm (Fin N
         x : ℝ) + 1) / (2 * (N : ℝ)) := by
   rw [angleRank_oddHalfGrid_eq]; exact dist_tokenAngle_oddHalfGrid_aux π m x
 
-/-- Exact distance spectrum (`\eqref{distance_a}`) for `targetAngle N r (π / (2 * N)) c v` under
+/-- Exact distance spectrum (Eq. (61)) for `targetAngle N r (π / (2 * N)) c v` under
 `IsCapOptimalShift N r`. -/
 theorem dist_tokenAngle_targetAngle_eq {N r : ℕ} [NeZero N] (hr : IsCapOptimalShift N r)
     (π : Equiv.Perm (Fin N)) (c : ZMod N) (v : ZMod r) (x : Fin N) :
@@ -356,6 +358,7 @@ end DistanceSpectrum
 section AntipodalCoupling
 
 /-- Half-period shift in `ZMod r`: `N / 2` when `r = N` (`Even N`), `N` when `r = 2 * N`. -/
+@[nolint defsWithUnderscore]
 def antipodeShift (N r : ℕ) : ZMod r :=
   if r = 2 * N then (N : ZMod r) else ((N / 2 : ℕ) : ZMod r)
 
@@ -443,6 +446,7 @@ theorem card_filter_dist_tokenAngle_targetAngle_lt {N r : ℕ} [NeZero N] [NeZer
 
 /-- Deterministic nearest-token selector from a pair `p : OrderedPair N` toward
 `targetAngle N r (π / (2 * N)) c v`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pairNearestToken (N r : ℕ) (π : Equiv.Perm (Fin N)) (c : ZMod N)
     (p : OrderedPair N) (v : ZMod r) : Fin N :=
   if dist (tokenAngle N π p.1.1) (targetAngle N r (Real.pi / (2 * N)) c v) <
@@ -484,6 +488,7 @@ theorem pairNearestToken_eq_snd_iff {N r : ℕ} [NeZero N] (hr : IsCapOptimalShi
 
 /-- Deterministic optimal transport `PMF` coupling `pairTokenPMF p` and
 `PMF.uniformFintype (ZMod r)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pairDetPMF (N r : ℕ) [NeZero r] (π : Equiv.Perm (Fin N)) (c : ZMod N)
     (p : OrderedPair N) : PMF (Fin N × ZMod r) :=
   (PMF.uniformFintype (ZMod r)).map fun v ↦ (pairNearestToken N r π c p v, v)
@@ -502,8 +507,9 @@ lemma pairDetPMF_def (N r : ℕ) [NeZero r] (π : Equiv.Perm (Fin N)) (c : ZMod 
     Finset.sum_eq_single v (fun w _ hw ↦ by simp [hw.symm]) (fun h ↦ absurd (Finset.mem_univ v) h)]
   by_cases hx : x = pairNearestToken N r π c p v <;> simp [hx, PMF.uniformFintype_apply]
 
-/-- Deterministic optimal transport measure `pairDetPlan` solving `\eqref{ot}` on `pairTokenPMF p`.
+/-- Deterministic optimal transport measure `pairDetPlan` solving Eq. (5) on `pairTokenPMF p`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def pairDetPlan (N r : ℕ) [NeZero r] (π : Equiv.Perm (Fin N)) (c : ZMod N)
     (p : OrderedPair N) : Measure (Fin N × ZMod r) :=
   (pairDetPMF N r π c p).toMeasure
@@ -608,7 +614,7 @@ private lemma coupling_col_sum {N r : ℕ} [NeZero r] {σ : Measure (Fin N × ZM
     PMF.toMeasure_apply_singleton _ v (measurableSet_singleton v),
     PMF.uniformFintype_apply, ZMod.card]
 
-/-- Uniqueness of the deterministic optimal coupling `pairDetPlan` solving `\eqref{ot}` on
+/-- Uniqueness of the deterministic optimal coupling `pairDetPlan` solving Eq. (5) on
 `pairTokenPMF p`. -/
 theorem eq_pairDetPlan_of_cost_le {N r : ℕ} [NeZero N] [NeZero r] (hr : IsCapOptimalShift N r)
     (π : Equiv.Perm (Fin N)) (c : ZMod N) (p : OrderedPair N)
@@ -693,7 +699,7 @@ theorem arcMarkOptimalPlan_pairTokenPMF_eq {N r : ℕ} [NeZero N] [NeZero r]
     (arcMarkOptimalPlan_cost_sum_le N N r (Real.pi / (2 * N)) π c (pairTokenPMF p)
       (isCoupling_pairDetPlan hr π c p))
 
-/-- Exact deterministic conditional distribution `couplingCondPMF` (`main.tex:1493-1499`) for
+/-- Exact deterministic conditional distribution `couplingCondPMF` (`mydraft.tex:884-890`) for
 `pairTokenPMF p`. -/
 theorem couplingCondPMF_arcMarkOptimalPlan_pairTokenPMF {N r : ℕ} [NeZero N] [NeZero r]
     (hr : IsCapOptimalShift N r) (π : Equiv.Perm (Fin N)) (c : ZMod N) (p : OrderedPair N)

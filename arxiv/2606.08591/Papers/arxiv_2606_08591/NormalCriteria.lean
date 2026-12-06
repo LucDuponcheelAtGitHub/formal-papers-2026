@@ -45,24 +45,28 @@ recording concrete finite-group counterexamples for the statement discrepancies 
 
 ## Source correspondence
 
-* Proposition 2.1 (`\label{Normal_subgroups}`) → `prop_normal_subgroups`
-* Corollary 2.2 (`\label{cor_to_normal_subgroups}`) → `cor_normal_subgroups`,
-  `cor_normal_subgroups_commutator`
-* Proposition 2.4 (`\label{Complete_conjugates}`) → `prop_complete_conjugates`
-* Corollary 2.5 → `cor_complete_conjugates`
+* Proposition 2.1 (`On_the_normal_subgroups_of_a_split_extension.tex:189-191`) →
+  `prop_normal_subgroups`
+* Corollary 2.2 (`On_the_normal_subgroups_of_a_split_extension.tex:199-201`) →
+  `cor_normal_subgroups`, `cor_normal_subgroups_commutator`
+* Proposition 2.4 (`On_the_normal_subgroups_of_a_split_extension.tex:241-248`) →
+  `prop_complete_conjugates`
+* Corollary 2.5 (`On_the_normal_subgroups_of_a_split_extension.tex:259-261`) →
+  `cor_complete_conjugates`
 
 ## Formalization notes
 
-* In Corollary 2.2 (`\label{cor_to_normal_subgroups}`), `[\hat{N}, Q] \leq \hat{N}` is a
-  typographical slip for `[N, \hat{Q}] \leq \hat{N}`
+* In Corollary 2.2 (`On_the_normal_subgroups_of_a_split_extension.tex:199-201`),
+  `[\hat{N}, Q] \leq \hat{N}` is a typographical slip for `[N, \hat{Q}] \leq \hat{N}`
   (`counterexample_cor_normal_subgroups_unrepaired` on `C_3 ⋊ C_2 ≅ S_3`).
-* In Theorem 2.3 (`\label{normal_subgroup_of_a_split_extension}`), the converse for case `(ii)`
-  requires `\hat{Q} \trianglelefteq Q` in addition to `\hat{Q} \leq C_Q(N)` when `C_Q(N)` is
-  non-abelian (`counterexample_split_extension_centralizer_not_normal` on `C_5 × S_3`).
-* In Proposition 2.4(i) (`\label{Complete_conjugates}`), under the conjugation convention
-  `a ^ x = x * a * x⁻¹` and the proof's factorization `a = t * a'` with `a' ∈ C_N(H')`, `T` must
-  be a left coset transversal (`Subgroup.IsComplement T (C_N(H'))`) rather than a right coset
-  transversal (`counterexample_complete_conjugates_right_transversal` on `S_3 ⋊ C_2`).
+* In Theorem 2.3 (`On_the_normal_subgroups_of_a_split_extension.tex:215-218`), the converse for
+  case `(ii)` requires `\hat{Q} \trianglelefteq Q` in addition to `\hat{Q} \leq C_Q(N)` when
+  `C_Q(N)` is non-abelian (`counterexample_split_extension_centralizer_not_normal` on `C_5 × S_3`).
+* In Proposition 2.4(i) (`On_the_normal_subgroups_of_a_split_extension.tex:241-252`), under the
+  conjugation convention `a ^ x = x * a * x⁻¹` and the proof's factorization `a = t * a'` with
+  `a' ∈ C_N(H')`, `T` must be a left coset transversal (`Subgroup.IsComplement T (C_N(H'))`)
+  rather than a right coset transversal (`counterexample_complete_conjugates_right_transversal`
+  on `S_3 ⋊ C_2`).
 -/
 
 public section

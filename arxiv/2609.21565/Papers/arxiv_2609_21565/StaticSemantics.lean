@@ -10,9 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.Modal.Defs
+import PaperLib.Logic.Modal.Defs
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Finset.Max
+public import Mathlib.Basic.Rel
+import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Rat.Defs
 
@@ -57,17 +58,16 @@ This module formalizes the static semantic foundations of Li and Yan's *Logics o
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2.1 (, , Definition 2.1)
-  - Section 2.2
-  - Section 2.3 (, ,
-    , Proposition 2.2 )
+  - Section 2.1 (Eqs. (2.1)–(2.2), Definition 2.1)
+  - Section 2.2 (Eq. (2.3))
+  - Section 2.3 (Eqs. (Cohesion), (Separation), (2.4), Proposition 2.2)
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_21565
 
@@ -79,7 +79,7 @@ section ThresholdGrid
 
 /-- The subset $\{0, \frac{1}{m}, \frac{2}{m}, \dots, 1\} \subseteq \mathbb{Q}$ of grid values
 for resolution parameter `m : ℕ`. -/
-def thresholdGridSet (m : ℕ) : Set ℚ :=
+@[expose] def thresholdGridSet (m : ℕ) : Set ℚ :=
   {q : ℚ | ∃ k : ℕ, k ≤ m ∧ q = (k : ℚ) / m}
 
 /-- Definitional expansion of `thresholdGridSet`. -/
@@ -88,7 +88,7 @@ lemma thresholdGridSet_def (m : ℕ) :
   rfl
 
 /-- Membership characterization for `thresholdGridSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_thresholdGridSet_iff (m : ℕ) (q : ℚ) :
     q ∈ thresholdGridSet m ↔ ∃ k : ℕ, k ≤ m ∧ q = (k : ℚ) / m :=
   Iff.rfl
@@ -100,10 +100,10 @@ abbrev ThresholdGrid (m : ℕ) : Type :=
 namespace ThresholdGrid
 
 /-- Underlying rational value of a threshold grid point. -/
-def toRat {m : ℕ} (r : ThresholdGrid m) : ℚ := r.1
+@[expose] def toRat {m : ℕ} (r : ThresholdGrid m) : ℚ := r.1
 
 /-- Underlying real value of a threshold grid point. -/
-def toReal {m : ℕ} (r : ThresholdGrid m) : ℝ := (r.toRat : ℝ)
+@[expose] def toReal {m : ℕ} (r : ThresholdGrid m) : ℝ := (r.toRat : ℝ)
 
 /-- Definitional expansion of `ThresholdGrid.toRat`. -/
 lemma toRat_def {m : ℕ} (r : ThresholdGrid m) : r.toRat = r.1 := rfl
@@ -133,7 +133,7 @@ theorem lt_iff_toReal_lt {m : ℕ} {r s : ThresholdGrid m} : r < s ↔ r.toReal 
   Rat.cast_lt.symm
 
 /-- Construct a grid element $\frac{k}{m} \in G$ from $k \le m$. -/
-def ofNatLe (m k : ℕ) (hk : k ≤ m) : ThresholdGrid m :=
+@[expose] def ofNatLe (m k : ℕ) (hk : k ≤ m) : ThresholdGrid m :=
   ⟨(k : ℚ) / m, ⟨k, hk, rfl⟩⟩
 
 /-- Definitional expansion of `ThresholdGrid.ofNatLe`. -/
@@ -201,7 +201,7 @@ instance instBoundedOrder (m : ℕ) [NeZero m] : BoundedOrder (ThresholdGrid m) 
   bot_le := zero_le
 
 /-- Truncated addition $r \oplus s = \min\{1, r + s\}$ on `ThresholdGrid m`. -/
-def add {m : ℕ} (r s : ThresholdGrid m) : ThresholdGrid m :=
+@[expose] def add {m : ℕ} (r s : ThresholdGrid m) : ThresholdGrid m :=
   ⟨min 1 (r.1 + s.1), by
     rcases r with ⟨q₁, k₁, hk₁, rfl⟩
     rcases s with ⟨q₂, k₂, hk₂, rfl⟩
@@ -255,7 +255,7 @@ theorem toReal_le_toReal_add_left {m : ℕ} (r s : ThresholdGrid m) :
     exact Nat.cast_le.mpr hk
 
 /-- Equivalence `ThresholdGrid m ≃ Fin (m + 1)` for positive `m`. -/
-def equivFin (m : ℕ) [NeZero m] : ThresholdGrid m ≃ Fin (m + 1) where
+@[expose] def equivFin (m : ℕ) [NeZero m] : ThresholdGrid m ≃ Fin (m + 1) where
   toFun r := ⟨Nat.min m (Int.toNat (r.1 * m).num), Nat.lt_succ_of_le (Nat.min_le_left m _)⟩
   invFun k := ofNatLe m k.1 (Nat.lt_succ_iff.mp k.2)
   left_inv r := by
@@ -309,7 +309,7 @@ structure StaticModel (P : Type uP) (Ω : Type uO) (m : ℕ) where
 namespace StaticModel
 
 /-- Nominal valuation $V(i) = \{ \mathrm{denote}(i) \} \subseteq A$ induced by `M.denote`. -/
-def valNom {P : Type uP} {Ω : Type uO} {m : ℕ}
+@[expose] def valNom {P : Type uP} {Ω : Type uO} {m : ℕ}
     (M : StaticModel.{uP, uO, uA} P Ω m) (i : Ω) : Set M.Agent :=
   {M.denote i}
 
@@ -323,12 +323,13 @@ lemma valNom_def {P : Type uP} {Ω : Type uO} {m : ℕ}
 @[simp, grind =]
 theorem mem_valNom_iff {P : Type uP} {Ω : Type uO} {m : ℕ}
     (M : StaticModel.{uP, uO, uA} P Ω m) (i : Ω) (a : M.Agent) :
-    a ∈ M.valNom i ↔ a = M.denote i :=
-  Iff.rfl
+    a ∈ M.valNom i ↔ a = M.denote i := by
+  rw [M.valNom_def]
+  exact Set.mem_singleton_iff
 
 /-- Construct a `StaticModel` from an explicit nominal valuation whose values are singletons in
 bijection with the agent domain. -/
-noncomputable def ofValuation {P : Type uP} {Ω : Type uO} {m : ℕ}
+@[expose] noncomputable def ofValuation {P : Type uP} {Ω : Type uO} {m : ℕ}
     (Agent : Type uA) (valAtom : P → Set Agent) (valNom : Ω → Set Agent)
     (hsing : ∀ i : Ω, ∃ a : Agent, valNom i = {a})
     (hbij : Function.Bijective (fun i : Ω ↦ Classical.choose (hsing i)))
@@ -425,7 +426,7 @@ theorem dist_le_iff (M : StaticModel.{uP, uO, uA} P Ω m) [IsStaticNetworkModel 
 theorem lt_dist_iff (M : StaticModel.{uP, uO, uA} P Ω m) [IsStaticNetworkModel M]
     (a b : M.Agent) (r : ThresholdGrid m) :
     r < M.dist a b ↔ (a, b) ∉ M.rel r := by
-  rw [← not_le, dist_le_iff]
+  rw [← not_le, M.dist_le_iff]
 
 /-- Zero self-distance $d_M(a, a) = 0$. -/
 @[simp]
@@ -453,7 +454,7 @@ theorem dist_triangle (M : StaticModel.{uP, uO, uA} P Ω m) [IsStaticNetworkMode
 
 /-- Construct a static network model from a $G$-valued pseudometric $d : A \times A \to G$ via
 $a \sim_r b \iff d(a, b) \le r$. -/
-def ofGridDist (Agent : Type uA) (denote : Ω ≃ Agent) (valAtom : P → Set Agent)
+@[expose] def ofGridDist (Agent : Type uA) (denote : Ω ≃ Agent) (valAtom : P → Set Agent)
     (d : Agent → Agent → ThresholdGrid m) : StaticModel.{uP, uO, uA} P Ω m where
   Agent := Agent
   denote := denote
@@ -531,7 +532,7 @@ section DerivedConnectives
 variable {P : Type uP} {Ω : Type uO} {m : ℕ}
 
 /-- Disjunction $\varphi \lor \psi := \neg(\neg \varphi \land \neg \psi)$. -/
-def or (φ ψ : StaticFormula P Ω m) : StaticFormula P Ω m :=
+@[expose] def or (φ ψ : StaticFormula P Ω m) : StaticFormula P Ω m :=
   .neg (.and (.neg φ) (.neg ψ))
 
 /-- Definitional expansion of `StaticFormula.or`. -/
@@ -540,7 +541,7 @@ lemma or_def (φ ψ : StaticFormula P Ω m) :
   rfl
 
 /-- Material implication $\varphi \to \psi := \neg(\varphi \land \neg \psi)$. -/
-def imp (φ ψ : StaticFormula P Ω m) : StaticFormula P Ω m :=
+@[expose] def imp (φ ψ : StaticFormula P Ω m) : StaticFormula P Ω m :=
   .neg (.and φ (.neg ψ))
 
 /-- Definitional expansion of `StaticFormula.imp`. -/
@@ -550,7 +551,7 @@ lemma imp_def (φ ψ : StaticFormula P Ω m) :
 
 /-- Material biconditional
 $\varphi \leftrightarrow \psi := (\varphi \to \psi) \land (\psi \to \varphi)$. -/
-def iff (φ ψ : StaticFormula P Ω m) : StaticFormula P Ω m :=
+@[expose] def iff (φ ψ : StaticFormula P Ω m) : StaticFormula P Ω m :=
   .and (φ.imp ψ) (ψ.imp φ)
 
 /-- Definitional expansion of `StaticFormula.iff`. -/
@@ -559,7 +560,7 @@ lemma iff_def (φ ψ : StaticFormula P Ω m) :
   rfl
 
 /-- Threshold necessity modality $[r]\varphi := \neg \langle r \rangle \neg \varphi$. -/
-def box (r : ThresholdGrid m) (φ : StaticFormula P Ω m) : StaticFormula P Ω m :=
+@[expose] def box (r : ThresholdGrid m) (φ : StaticFormula P Ω m) : StaticFormula P Ω m :=
   .neg (.dia r (.neg φ))
 
 /-- Definitional expansion of `StaticFormula.box`. -/
@@ -568,7 +569,7 @@ lemma box_def (r : ThresholdGrid m) (φ : StaticFormula P Ω m) :
   rfl
 
 /-- Verum constant $\top := \neg(p_0 \land \neg p_0)$ using a chosen atom $p_0 \in P$. -/
-noncomputable def top [Nonempty P] : StaticFormula P Ω m :=
+@[expose] noncomputable def top [Nonempty P] : StaticFormula P Ω m :=
   let p₀ := Classical.arbitrary P
   .neg (.and (.atom p₀) (.neg (.atom p₀)))
 
@@ -580,7 +581,7 @@ lemma top_def [Nonempty P] :
   rfl
 
 /-- Falsum constant $\bot := \neg \top$. -/
-noncomputable def bot [Nonempty P] : StaticFormula P Ω m :=
+@[expose] noncomputable def bot [Nonempty P] : StaticFormula P Ω m :=
   .neg top
 
 /-- Definitional expansion of `StaticFormula.bot`. -/
@@ -589,7 +590,8 @@ lemma bot_def [Nonempty P] :
   rfl
 
 /-- Finite conjunction of a list of static formulas, defaulting to $\top$ on `[]`. -/
-noncomputable def conjList [Nonempty P] : List (StaticFormula P Ω m) → StaticFormula P Ω m
+@[expose] noncomputable def conjList [Nonempty P] :
+    List (StaticFormula P Ω m) → StaticFormula P Ω m
   | [] => top
   | φ :: l => .and φ (conjList l)
 
@@ -611,7 +613,8 @@ theorem conjList_cons [Nonempty P] (φ : StaticFormula P Ω m) (l : List (Static
   rfl
 
 /-- Finite disjunction of a list of static formulas folding right with `or` and `bot`. -/
-noncomputable def disjList [Nonempty P] : List (StaticFormula P Ω m) → StaticFormula P Ω m
+@[expose] noncomputable def disjList [Nonempty P] :
+    List (StaticFormula P Ω m) → StaticFormula P Ω m
   | [] => bot
   | φ :: l => φ.or (disjList l)
 
@@ -633,8 +636,48 @@ theorem disjList_cons [Nonempty P]
     disjList (φ :: l) = φ.or (disjList l) :=
   rfl
 
+/-- Computable verum $\top_{p_0} := \neg(p_0 \land \neg p_0)$ using a specified atom $p_0 \in P$. -/
+@[expose] def topWith (p₀ : P) : StaticFormula P Ω m :=
+  .neg (.and (.atom p₀) (.neg (.atom p₀)))
+
+theorem topWith_def (p₀ : P) :
+    (topWith p₀ : StaticFormula P Ω m) = .neg (.and (.atom p₀) (.neg (.atom p₀))) :=
+  rfl
+
+/-- Computable falsum $\bot_{p_0} := \neg \top_{p_0}$ using a specified atom $p_0 \in P$. -/
+@[expose] def botWith (p₀ : P) : StaticFormula P Ω m :=
+  .neg (topWith p₀)
+
+theorem botWith_def (p₀ : P) :
+    (botWith p₀ : StaticFormula P Ω m) = .neg (topWith p₀) :=
+  rfl
+
+/-- Computable finite conjunction of static formulas using `p₀ : P` for $\top$. -/
+@[expose] def conjListWith (p₀ : P) : List (StaticFormula P Ω m) → StaticFormula P Ω m
+  | [] => topWith p₀
+  | φ :: l => .and φ (conjListWith p₀ l)
+
+@[simp] theorem conjListWith_nil (p₀ : P) :
+    (conjListWith p₀ [] : StaticFormula P Ω m) = topWith p₀ := rfl
+
+@[simp] theorem conjListWith_cons (p₀ : P) (φ : StaticFormula P Ω m)
+    (l : List (StaticFormula P Ω m)) :
+    conjListWith p₀ (φ :: l) = .and φ (conjListWith p₀ l) := rfl
+
+/-- Computable finite disjunction of static formulas using `p₀ : P` for $\bot$. -/
+@[expose] def disjListWith (p₀ : P) : List (StaticFormula P Ω m) → StaticFormula P Ω m
+  | [] => botWith p₀
+  | φ :: l => φ.or (disjListWith p₀ l)
+
+@[simp] theorem disjListWith_nil (p₀ : P) :
+    (disjListWith p₀ [] : StaticFormula P Ω m) = botWith p₀ := rfl
+
+@[simp] theorem disjListWith_cons (p₀ : P) (φ : StaticFormula P Ω m)
+    (l : List (StaticFormula P Ω m)) :
+    disjListWith p₀ (φ :: l) = φ.or (disjListWith p₀ l) := rfl
+
 /-- Finite conjunction over a `Finset α` indexed by `f : α → StaticFormula P Ω m`. -/
-noncomputable def bigAnd [Nonempty P] {α : Type*} (s : Finset α)
+@[expose] noncomputable def bigAnd [Nonempty P] {α : Type*} (s : Finset α)
     (f : α → StaticFormula P Ω m) : StaticFormula P Ω m :=
   conjList (s.toList.map f)
 
@@ -644,7 +687,7 @@ lemma bigAnd_def [Nonempty P] {α : Type*} (s : Finset α) (f : α → StaticFor
   rfl
 
 /-- Finite disjunction over a `Finset α` indexed by `f : α → StaticFormula P Ω m`. -/
-noncomputable def bigOr [Nonempty P] {α : Type*} (s : Finset α)
+@[expose] noncomputable def bigOr [Nonempty P] {α : Type*} (s : Finset α)
     (f : α → StaticFormula P Ω m) : StaticFormula P Ω m :=
   disjList (s.toList.map f)
 
@@ -655,7 +698,7 @@ lemma bigOr_def [Nonempty P] {α : Type*} (s : Finset α) (f : α → StaticForm
 
 /-- Predicate identifying the threshold-free hybrid fragment
 $\mathcal{L}_@ \subseteq \mathcal{L}_0$. -/
-def IsThresholdFree : StaticFormula P Ω m → Prop
+@[expose] def IsThresholdFree : StaticFormula P Ω m → Prop
   | .atom _ => True
   | .nom _ => True
   | .neg φ => IsThresholdFree φ
@@ -726,6 +769,22 @@ theorem isThresholdFree_disjList [Nonempty P] (l : List (StaticFormula P Ω m)) 
   | nil => simp
   | cons φ tl ih => simp [ih]
 
+/-- Threshold-freeness of `conjListWith`. -/
+@[simp]
+theorem isThresholdFree_conjListWith (p₀ : P) (l : List (StaticFormula P Ω m)) :
+    (conjListWith p₀ l).IsThresholdFree ↔ ∀ φ ∈ l, φ.IsThresholdFree := by
+  induction l with
+  | nil => simp [topWith]
+  | cons φ tl ih => simp [ih]
+
+/-- Threshold-freeness of `disjListWith`. -/
+@[simp]
+theorem isThresholdFree_disjListWith (p₀ : P) (l : List (StaticFormula P Ω m)) :
+    (disjListWith p₀ l).IsThresholdFree ↔ ∀ φ ∈ l, φ.IsThresholdFree := by
+  induction l with
+  | nil => simp [botWith, topWith]
+  | cons φ tl ih => simp [ih]
+
 /-- A finite conjunction `bigAnd s f` is threshold-free iff every `f x` ($x \in s$) is
 threshold-free. -/
 theorem isThresholdFree_bigAnd [Nonempty P] {α : Type*} (s : Finset α)
@@ -751,7 +810,7 @@ section Semantics
 variable {P : Type uP} {Ω : Type uO} {m : ℕ}
 
 /-- Tarskian satisfaction $M, a \models \varphi$ for static formulas $\varphi \in \mathcal{L}_0$. -/
-def StaticModel.Satisfies (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent) :
+@[expose] def StaticModel.Satisfies (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent) :
     StaticFormula P Ω m → Prop
   | .atom p => a ∈ M.valAtom p
   | .nom i => a ∈ M.valNom i
@@ -770,41 +829,43 @@ lemma StaticModel.satisfies_def (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Age
       | .and ψ χ => M.Satisfies a ψ ∧ M.Satisfies a χ
       | .dia r ψ => ∃ b : M.Agent, (a, b) ∈ M.rel r ∧ M.Satisfies b ψ
       | .at i ψ => M.Satisfies (M.denote i) ψ := by
+  let _ := M
   cases φ <;> rfl
 
 @[simp, grind =]
 theorem StaticModel.satisfies_atom (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent) (p : P) :
-    M.Satisfies a (.atom p) ↔ a ∈ M.valAtom p :=
-  Iff.rfl
+    M.Satisfies a (.atom p) ↔ a ∈ M.valAtom p := by
+  rw [M.satisfies_def]
 
 @[simp, grind =]
 theorem StaticModel.satisfies_nom (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent) (i : Ω) :
-    M.Satisfies a (.nom i) ↔ a = M.denote i :=
-  Iff.rfl
+    M.Satisfies a (.nom i) ↔ a = M.denote i := by
+  rw [M.satisfies_def]
+  exact M.mem_valNom_iff i a
 
 @[simp, grind =]
 theorem StaticModel.satisfies_neg (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent)
     (φ : StaticFormula P Ω m) :
-    M.Satisfies a (.neg φ) ↔ ¬ M.Satisfies a φ :=
-  Iff.rfl
+    M.Satisfies a (.neg φ) ↔ ¬ M.Satisfies a φ := by
+  rw [M.satisfies_def]
 
 @[simp, grind =]
 theorem StaticModel.satisfies_and (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent)
     (φ ψ : StaticFormula P Ω m) :
-    M.Satisfies a (.and φ ψ) ↔ M.Satisfies a φ ∧ M.Satisfies a ψ :=
-  Iff.rfl
+    M.Satisfies a (.and φ ψ) ↔ M.Satisfies a φ ∧ M.Satisfies a ψ := by
+  rw [M.satisfies_def]
 
 @[simp, grind =]
 theorem StaticModel.satisfies_dia (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent)
     (r : ThresholdGrid m) (φ : StaticFormula P Ω m) :
-    M.Satisfies a (.dia r φ) ↔ ∃ b : M.Agent, (a, b) ∈ M.rel r ∧ M.Satisfies b φ :=
-  Iff.rfl
+    M.Satisfies a (.dia r φ) ↔ ∃ b : M.Agent, (a, b) ∈ M.rel r ∧ M.Satisfies b φ := by
+  rw [M.satisfies_def]
 
 @[simp, grind =]
 theorem StaticModel.satisfies_at (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent)
     (i : Ω) (φ : StaticFormula P Ω m) :
-    M.Satisfies a (.at i φ) ↔ M.Satisfies (M.denote i) φ :=
-  Iff.rfl
+    M.Satisfies a (.at i φ) ↔ M.Satisfies (M.denote i) φ := by
+  rw [M.satisfies_def]
 
 /-- Satisfaction of $@_i \varphi$ expressed via the singleton nominal valuation $V(i) = \{b\}$. -/
 theorem StaticModel.satisfies_at_iff_exists (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent)
@@ -820,21 +881,21 @@ theorem StaticModel.satisfies_at_iff_exists (M : StaticModel.{uP, uO, uA} P Ω m
 theorem StaticModel.satisfies_or (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent)
     (φ ψ : StaticFormula P Ω m) :
     M.Satisfies a (φ.or ψ) ↔ M.Satisfies a φ ∨ M.Satisfies a ψ := by
-  rw [StaticFormula.or_def, satisfies_neg, satisfies_and, satisfies_neg, satisfies_neg]
+  rw [StaticFormula.or_def, M.satisfies_neg, M.satisfies_and, M.satisfies_neg, M.satisfies_neg]
   tauto
 
 @[simp, grind =]
 theorem StaticModel.satisfies_imp (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent)
     (φ ψ : StaticFormula P Ω m) :
     M.Satisfies a (φ.imp ψ) ↔ (M.Satisfies a φ → M.Satisfies a ψ) := by
-  rw [StaticFormula.imp_def, satisfies_neg, satisfies_and, satisfies_neg]
+  rw [StaticFormula.imp_def, M.satisfies_neg, M.satisfies_and, M.satisfies_neg]
   tauto
 
 @[simp, grind =]
 theorem StaticModel.satisfies_iff (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent)
     (φ ψ : StaticFormula P Ω m) :
     M.Satisfies a (φ.iff ψ) ↔ (M.Satisfies a φ ↔ M.Satisfies a ψ) := by
-  rw [StaticFormula.iff_def, satisfies_and, satisfies_imp, satisfies_imp]
+  rw [StaticFormula.iff_def, M.satisfies_and, M.satisfies_imp, M.satisfies_imp]
   tauto
 
 @[simp, grind =]
@@ -842,35 +903,60 @@ theorem StaticModel.satisfies_box (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.A
     (r : ThresholdGrid m) (φ : StaticFormula P Ω m) :
     M.Satisfies a (StaticFormula.box r φ) ↔
       ∀ b : M.Agent, (a, b) ∈ M.rel r → M.Satisfies b φ := by
-  rw [StaticFormula.box_def, satisfies_neg, satisfies_dia]
+  rw [StaticFormula.box_def, M.satisfies_neg, M.satisfies_dia]
   simp only [satisfies_neg, not_exists, not_and, not_not]
 
 @[simp]
 theorem StaticModel.satisfies_top [Nonempty P] (M : StaticModel.{uP, uO, uA} P Ω m)
     (a : M.Agent) : M.Satisfies a StaticFormula.top := by
-  rw [StaticFormula.top_def]
-  simp
+  rw [StaticFormula.top_def, M.satisfies_neg, M.satisfies_and, M.satisfies_neg]
+  exact fun ⟨h, hn⟩ ↦ hn h
 
 @[simp]
 theorem StaticModel.not_satisfies_bot [Nonempty P] (M : StaticModel.{uP, uO, uA} P Ω m)
     (a : M.Agent) : ¬ M.Satisfies a StaticFormula.bot := by
-  rw [StaticFormula.bot_def]
-  simp
+  rw [StaticFormula.bot_def, M.satisfies_neg, not_not]
+  exact M.satisfies_top a
 
 @[simp, grind =]
 theorem StaticModel.satisfies_conjList [Nonempty P] (M : StaticModel.{uP, uO, uA} P Ω m)
     (a : M.Agent) (l : List (StaticFormula P Ω m)) :
     M.Satisfies a (StaticFormula.conjList l) ↔ ∀ φ ∈ l, M.Satisfies a φ := by
   induction l with
-  | nil => simp
-  | cons φ tl ih => simp [ih]
+  | nil => simp [M.satisfies_top]
+  | cons φ tl ih => simp [M.satisfies_and, ih]
 
 @[simp, grind =]
 theorem StaticModel.satisfies_disjList [Nonempty P] (M : StaticModel.{uP, uO, uA} P Ω m)
     (a : M.Agent) (l : List (StaticFormula P Ω m)) :
     M.Satisfies a (StaticFormula.disjList l) ↔ ∃ φ ∈ l, M.Satisfies a φ := by
   induction l with
-  | nil => simp
+  | nil => simp [M.not_satisfies_bot]
+  | cons φ tl ih => simp [M.satisfies_or, ih]
+
+/-- Satisfaction of `conjListWith` in any static model. -/
+@[simp]
+theorem StaticFormula.satisfies_conjListWith (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent)
+    (p₀ : P) (l : List (StaticFormula P Ω m)) :
+    M.Satisfies a (StaticFormula.conjListWith p₀ l) ↔ ∀ φ ∈ l, M.Satisfies a φ := by
+  induction l with
+  | nil =>
+    simp only [conjListWith_nil, topWith, StaticModel.satisfies_neg, StaticModel.satisfies_and,
+      StaticModel.satisfies_atom, List.not_mem_nil, false_implies, implies_true, iff_true]
+    exact fun ⟨h, hn⟩ ↦ hn h
+  | cons φ tl ih => simp [ih]
+
+/-- Satisfaction of `disjListWith` in any static model. -/
+@[simp]
+theorem StaticFormula.satisfies_disjListWith (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent)
+    (p₀ : P) (l : List (StaticFormula P Ω m)) :
+    M.Satisfies a (StaticFormula.disjListWith p₀ l) ↔ ∃ φ ∈ l, M.Satisfies a φ := by
+  induction l with
+  | nil =>
+    simp only [disjListWith_nil, botWith, topWith, StaticModel.satisfies_neg,
+      StaticModel.satisfies_and, StaticModel.satisfies_atom, List.not_mem_nil, false_and,
+      exists_false, iff_false, not_not]
+    exact fun ⟨h, hn⟩ ↦ hn h
   | cons φ tl ih => simp [ih]
 
 @[simp, grind =]
@@ -878,7 +964,7 @@ theorem StaticModel.satisfies_bigAnd [Nonempty P] {α : Type*}
     (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent) (s : Finset α)
     (f : α → StaticFormula P Ω m) :
     M.Satisfies a (StaticFormula.bigAnd s f) ↔ ∀ x ∈ s, M.Satisfies a (f x) := by
-  rw [StaticFormula.bigAnd_def, satisfies_conjList]
+  rw [StaticFormula.bigAnd_def, M.satisfies_conjList]
   simp
 
 @[simp, grind =]
@@ -886,7 +972,7 @@ theorem StaticModel.satisfies_bigOr [Nonempty P] {α : Type*}
     (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent) (s : Finset α)
     (f : α → StaticFormula P Ω m) :
     M.Satisfies a (StaticFormula.bigOr s f) ↔ ∃ x ∈ s, M.Satisfies a (f x) := by
-  rw [StaticFormula.bigOr_def, satisfies_disjList]
+  rw [StaticFormula.bigOr_def, M.satisfies_disjList]
   simp
 
 /-- Satisfaction of the relational atom $@_i \langle r \rangle j$ characterizes $b \sim_r c$ where
@@ -894,7 +980,7 @@ $V(i) = \{b\}$ and $V(j) = \{c\}$. -/
 theorem StaticModel.satisfies_at_dia_nom_iff (M : StaticModel.{uP, uO, uA} P Ω m)
     (a : M.Agent) (i j : Ω) (r : ThresholdGrid m) :
     M.Satisfies a (.at i (.dia r (.nom j))) ↔ (M.denote i, M.denote j) ∈ M.rel r := by
-  simp
+  simp [M.satisfies_at, M.satisfies_dia, M.satisfies_nom]
 
 /-- Threshold-free formulas $\chi \in \mathcal{L}_@$ have identical satisfaction in any two
 models related by an agent bijection preserving nominal denotations and atomic valuations. -/
@@ -924,7 +1010,7 @@ theorem StaticModel.satisfies_eq_of_equiv_of_isThresholdFree
 
 /-- Global validity $M \models \chi$ in a static model $M$: $M, a \models \chi$ for all $a \in A$.
 -/
-def StaticModel.ModelValid (M : StaticModel.{uP, uO, uA} P Ω m)
+@[expose] def StaticModel.ModelValid (M : StaticModel.{uP, uO, uA} P Ω m)
     (φ : StaticFormula P Ω m) : Prop :=
   ∀ a : M.Agent, M.Satisfies a φ
 
@@ -935,14 +1021,14 @@ lemma StaticModel.modelValid_def (M : StaticModel.{uP, uO, uA} P Ω m)
   rfl
 
 /-- Characterization of `StaticModel.ModelValid`. -/
-@[simp, grind =]
+@[grind =]
 theorem StaticModel.modelValid_iff (M : StaticModel.{uP, uO, uA} P Ω m)
     (φ : StaticFormula P Ω m) :
-    M.ModelValid φ ↔ ∀ a : M.Agent, M.Satisfies a φ :=
-  Iff.rfl
+    M.ModelValid φ ↔ ∀ a : M.Agent, M.Satisfies a φ := by
+  rw [M.modelValid_def]
 
 /-- Local semantic consequence $\Gamma \models \varphi$ over static network models. -/
-def StaticFormula.StaticConsequence [NeZero m]
+@[expose] def StaticFormula.StaticConsequence [NeZero m]
     (Γ : Set (StaticFormula P Ω m)) (φ : StaticFormula P Ω m) : Prop :=
   ∀ (M : StaticModel.{uP, uO, uO} P Ω m) [IsStaticNetworkModel M] (a : M.Agent),
     (∀ γ ∈ Γ, M.Satisfies a γ) → M.Satisfies a φ
@@ -956,16 +1042,16 @@ lemma StaticFormula.staticConsequence_def [NeZero m]
   rfl
 
 /-- Characterization of `StaticFormula.StaticConsequence`. -/
-@[simp, grind =]
+@[grind =]
 theorem StaticFormula.staticConsequence_iff [NeZero m]
     (Γ : Set (StaticFormula P Ω m)) (φ : StaticFormula P Ω m) :
     StaticFormula.StaticConsequence Γ φ ↔
       ∀ (M : StaticModel.{uP, uO, uO} P Ω m) [IsStaticNetworkModel M] (a : M.Agent),
         (∀ γ ∈ Γ, M.Satisfies a γ) → M.Satisfies a φ :=
-  Iff.rfl
+  ⟨fun h M inst a hΓ ↦ @h M inst a hΓ, fun h M inst a hΓ ↦ @h M inst a hΓ⟩
 
 /-- Validity $\models \varphi$ over static network models. -/
-def StaticFormula.StaticValid [NeZero m] (φ : StaticFormula P Ω m) : Prop :=
+@[expose] def StaticFormula.StaticValid [NeZero m] (φ : StaticFormula P Ω m) : Prop :=
   StaticFormula.StaticConsequence ∅ φ
 
 /-- Definitional expansion of `StaticFormula.StaticValid`. -/
@@ -977,10 +1063,10 @@ lemma StaticFormula.staticValid_def [NeZero m] (φ : StaticFormula P Ω m) :
 theorem StaticFormula.staticValid_iff [NeZero m] (φ : StaticFormula P Ω m) :
     StaticFormula.StaticValid φ ↔
       ∀ (M : StaticModel.{uP, uO, uO} P Ω m) [IsStaticNetworkModel M], M.ModelValid φ := by
-  simp [StaticValid, StaticConsequence, StaticModel.ModelValid]
+  refine ⟨fun h M _ a ↦ h M a fun _ hx ↦ False.elim hx, fun h M _ a _ ↦ h M a⟩
 
 /-- Satisfiability of $\varphi \in \mathcal{L}_0$ over static network models. -/
-def StaticFormula.StaticSatisfiable [NeZero m] (φ : StaticFormula P Ω m) : Prop :=
+@[expose] def StaticFormula.StaticSatisfiable [NeZero m] (φ : StaticFormula P Ω m) : Prop :=
   ∃ (M : StaticModel.{uP, uO, uO} P Ω m) (_ : IsStaticNetworkModel M) (a : M.Agent),
     M.Satisfies a φ
 
@@ -1030,7 +1116,7 @@ theorem StaticModel.satisfies_eq_of_iso
     exact ih (M₁.denote i)
 
 /-- Canonical pullback of a `StaticModel.{uP, uO, uA}` onto the nominal carrier `Ω : Type uO`. -/
-def StaticModel.pullbackDenote (M : StaticModel.{uP, uO, uA} P Ω m) :
+@[expose] def StaticModel.pullbackDenote (M : StaticModel.{uP, uO, uA} P Ω m) :
     StaticModel.{uP, uO, uO} P Ω m where
   Agent := Ω
   denote := Equiv.refl Ω
@@ -1108,7 +1194,8 @@ variable {P : Type uP} {Ω : Type uO} {m : ℕ}
 
 /-- The group of agents $F_I^M := \bigcup_{i \in I} V(i)$ named by a set of nominals
 $I \subseteq \Omega$. -/
-def StaticModel.groupAgents (M : StaticModel.{uP, uO, uA} P Ω m) (I : Finset Ω) : Set M.Agent :=
+@[expose] def StaticModel.groupAgents (M : StaticModel.{uP, uO, uA} P Ω m) (I : Finset Ω) :
+    Set M.Agent :=
   ⋃ i ∈ I, M.valNom i
 
 /-- Definitional expansion of `StaticModel.groupAgents`. -/
@@ -1117,7 +1204,7 @@ lemma StaticModel.groupAgents_def (M : StaticModel.{uP, uO, uA} P Ω m) (I : Fin
   rfl
 
 /-- Membership in `M.groupAgents I` means being named by some nominal $i \in I$. -/
-@[simp, grind =]
+@[grind =]
 theorem StaticModel.mem_groupAgents_iff (M : StaticModel.{uP, uO, uA} P Ω m) (I : Finset Ω)
     (a : M.Agent) :
     a ∈ M.groupAgents I ↔ ∃ i ∈ I, a = M.denote i := by
@@ -1130,7 +1217,8 @@ theorem StaticModel.groupAgents_nonempty (M : StaticModel.{uP, uO, uA} P Ω m) {
   exact ⟨M.denote i, (M.mem_groupAgents_iff I _).mpr ⟨i, hi, rfl⟩⟩
 
 /-- Group-naming formula $f_I := \bigvee_{i \in I} i$. -/
-noncomputable def StaticFormula.groupNom [Nonempty P] (I : Finset Ω) : StaticFormula P Ω m :=
+@[expose] noncomputable def StaticFormula.groupNom [Nonempty P] (I : Finset Ω) :
+    StaticFormula P Ω m :=
   StaticFormula.bigOr I StaticFormula.nom
 
 /-- Definitional expansion of `StaticFormula.groupNom`. -/
@@ -1143,13 +1231,13 @@ lemma StaticFormula.groupNom_def [Nonempty P] (I : Finset Ω) :
 theorem StaticFormula.satisfies_groupNom_iff [Nonempty P]
     (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent) (I : Finset Ω) :
     M.Satisfies a (StaticFormula.groupNom I) ↔ a ∈ M.groupAgents I := by
-  simp [StaticFormula.groupNom]
+  simp [StaticFormula.groupNom, M.mem_groupAgents_iff]
 
 /-- Semantic characterization of an $(\varepsilon, \eta)$-bubble $F_I^M$ for nonempty $I$ and
 $\varepsilon < \eta$: internal cohesion ($d_M(a, b) \le \varepsilon$ for all $a, b \in F_I^M$)
 and external separation ($d_M(a, c) > \eta$ for all $a \in F_I^M$ and
 $c \in A \setminus F_I^M$). -/
-def StaticModel.IsBubble [NeZero m] (M : StaticModel.{uP, uO, uA} P Ω m)
+@[expose] def StaticModel.IsBubble [NeZero m] (M : StaticModel.{uP, uO, uA} P Ω m)
     [IsStaticNetworkModel M] (I : Finset Ω) (ε η : ThresholdGrid m) : Prop :=
   I.Nonempty ∧ ε < η ∧
     (∀ a ∈ M.groupAgents I, ∀ b ∈ M.groupAgents I, M.dist a b ≤ ε) ∧
@@ -1167,7 +1255,7 @@ lemma StaticModel.isBubble_def [NeZero m] (M : StaticModel.{uP, uO, uA} P Ω m)
 /-- The static bubble formula
 $B_I^{\varepsilon, \eta} := \bigwedge_{i \in I} @_i \left(\bigwedge_{j \in I}
 \langle \varepsilon \rangle j \land [\eta] f_I\right)$. -/
-noncomputable def StaticFormula.bubbleFormula [Nonempty P] (I : Finset Ω)
+@[expose] noncomputable def StaticFormula.bubbleFormula [Nonempty P] (I : Finset Ω)
     (ε η : ThresholdGrid m) : StaticFormula P Ω m :=
   StaticFormula.bigAnd I fun i ↦
     .at i (.and (StaticFormula.bigAnd I fun j ↦ .dia ε (.nom j))

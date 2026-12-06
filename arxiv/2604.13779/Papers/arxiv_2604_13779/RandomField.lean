@@ -53,23 +53,18 @@ independence (`arXiv:2604.13779v3`).
   `IsINMARandomField.indepFun_inmaField_of_lt_natAbs`: five-region bivariate PGF,
   spatial autocovariance, and finite-range spatial independence.
 ## Source correspondence
-* Section 1 (`\label{eq: model inma}`, `\label{eq: INMA representation Y}`):
+* Section 1 (Eqs. (1.1)–(1.2)):
   `Papers.arxiv_2604_13779.inmaThinVec`, `Papers.arxiv_2604_13779.inmaField`,
   `Papers.arxiv_2604_13779.IsINMARandomField`, `Papers.arxiv_2604_13779.inmaSampleMeasure`,
   `Papers.arxiv_2604_13779.isINMARandomField_inmaSampleMeasure`.
-* Section 2 (`\label{prop: inma marginal properties}`, `\label{remark: inma simulation}`,
-  `\label{eq: model inma Y}`, `\label{eq: model inma multilateral}`, Appendix
-  `\label{app: Proof of Proposition prop: inma marginal properties}`):
+* Section 2 (Proposition 2.1, Remark 2.2, Eqs. (2.1)–(2.2), Appendix A.1):
   `Papers.arxiv_2604_13779.inmaBetaSumNNReal`, `Papers.arxiv_2604_13779.inmaBetaSum`,
   `Papers.arxiv_2604_13779.IsINMARandomField.integral_inmaField`,
   `Papers.arxiv_2604_13779.IsINMARandomField.variance_inmaField`,
   `Papers.arxiv_2604_13779.IsINMARandomField.variance_inmaField_eq_mul_add`,
   `Papers.arxiv_2604_13779.IsINMARandomField.pgf_inmaField`,
   `multilateralInmaField`, `multilateralInmaField_zero_zero`.
-* Section 3 (`\label{eq: INMA representation}`, `\label{equation: pgf Y}`,
-  `\label{theorem: inma dependence}`, `\label{eq: inma sacf}`,
-  `\label{fig: proof inma bivariate pgf}`, Appendix
-  `\label{app: Proof of Theorem theorem: inma dependence}`):
+* Section 3 (Eqs. (3.1)–(3.3), Theorem 3.1, Figure 1, Appendix A.2):
   `Papers.arxiv_2604_13779.inmaGridObs`, `Papers.arxiv_2604_13779.inmaGridThinVec`,
   `Papers.arxiv_2604_13779.inmaGridMatrix`, `Papers.arxiv_2604_13779.mulVec_inmaGridMatrix`,
   `Papers.arxiv_2604_13779.inmaGridMatrix_one_one_two_two_center`,
@@ -103,6 +98,7 @@ variable {Ω : Type*} {q₁ q₂ : ℕ}
 
 /-- Vector $\mathbf{Y}_p(\omega) = \sum_{r=1}^{\varepsilon_p(\omega)} \mathbf{Z}_{p;r}(\omega)$ of
 all $(q_1 + 1)(q_2 + 1)$ thinnings applied to $\varepsilon_p$ at site $p \in \mathbb{Z}^2$. -/
+@[nolint defsWithUnderscore]
 def inmaThinVec (ε : ℤ × ℤ → Ω → ℕ) (Z : ℤ × ℤ → ℕ → Ω → Fin (q₁ + 1) × Fin (q₂ + 1) → ℕ)
     (p : ℤ × ℤ) (ω : Ω) : Fin (q₁ + 1) × Fin (q₂ + 1) → ℕ :=
   thinSum (ε p) (Z p) ω
@@ -126,6 +122,7 @@ theorem inmaThinVec_coord (ε : ℤ × ℤ → Ω → ℕ)
 
 /-- Unilateral $\mathrm{INMA}(q_1, q_2)$ count random field
 $X_{s,t}(\omega) = \sum_{i=0}^{q_1} \sum_{j=0}^{q_2} Y_{s-i, t-j}^{(i,j)}(\omega)$. -/
+@[nolint defsWithUnderscore]
 def inmaField (ε : ℤ × ℤ → Ω → ℕ) (Z : ℤ × ℤ → ℕ → Ω → Fin (q₁ + 1) × Fin (q₂ + 1) → ℕ)
     (p : ℤ × ℤ) (ω : Ω) : ℕ :=
   ∑ i : Fin (q₁ + 1), ∑ j : Fin (q₂ + 1),
@@ -160,6 +157,7 @@ theorem inmaField_eq_sum_prod (ε : ℤ × ℤ → Ω → ℕ)
   rw [inmaField_eq_sum_thinSum, ← Fintype.sum_prod_type']
 
 /-- Zero-extended thinning parameter at integer lag `(i, j) ∈ ℤ × ℤ`. -/
+@[nolint defsWithUnderscore]
 def inmaBetaAt (β : Fin (q₁ + 1) × Fin (q₂ + 1) → unitInterval) (i j : ℤ) : unitInterval :=
   if h : 0 ≤ i ∧ i ≤ (q₁ : ℤ) ∧ 0 ≤ j ∧ j ≤ (q₂ : ℤ) then
     β (⟨i.toNat, by omega⟩, ⟨j.toNat, by omega⟩) else 0
@@ -181,6 +179,7 @@ theorem inmaBetaAt_of_not_mem (β : Fin (q₁ + 1) × Fin (q₂ + 1) → unitInt
   rw [inmaBetaAt_def, dite_eq_right_of_eq_false (eq_false h)]
 
 /-- Zero-extended trial indicator `Z_{p; r}^{(i, j)}(\omega)` at integer lag `(i, j) ∈ ℤ × ℤ`. -/
+@[nolint defsWithUnderscore]
 def inmaTrialAt (Z : ℤ × ℤ → ℕ → Ω → Fin (q₁ + 1) × Fin (q₂ + 1) → ℕ)
     (p : ℤ × ℤ) (r : ℕ) (i j : ℤ) (ω : Ω) : ℕ :=
   if h : 0 ≤ i ∧ i ≤ (q₁ : ℤ) ∧ 0 ≤ j ∧ j ≤ (q₂ : ℤ) then
@@ -206,6 +205,7 @@ theorem inmaTrialAt_of_not_mem (Z : ℤ × ℤ → ℕ → Ω → Fin (q₁ + 1)
   rw [inmaTrialAt_def, dite_eq_right_of_eq_false (eq_false h)]
 
 /-- Multilateral integer-valued moving-average random field over `[-p₁, q₁] × [-p₂, q₂]`. -/
+@[nolint defsWithUnderscore]
 def multilateralInmaField (p₁ q₁ p₂ q₂ : ℕ) (ε : ℤ × ℤ → Ω → ℕ)
     (Z : ℤ × ℤ → ℕ → Ω → ℤ × ℤ → ℕ) (p : ℤ × ℤ) (ω : Ω) : ℕ :=
   ∑ i ∈ Finset.Icc (-(p₁ : ℤ)) (q₁ : ℤ), ∑ j ∈ Finset.Icc (-(p₂ : ℤ)) (q₂ : ℤ),
@@ -253,6 +253,7 @@ theorem multilateralInmaField_zero_zero_inmaTrialAt (ε : ℤ × ℤ → Ω → 
 
 /-- Observation vector $\mathbf{X} = (X_{1,1}, \dots, X_{n_1, n_2})$ on a 1-based $n_1 \times n_2$
 rectangular lattice grid. -/
+@[nolint defsWithUnderscore]
 def inmaGridObs (ε : ℤ × ℤ → Ω → ℕ) (Z : ℤ × ℤ → ℕ → Ω → Fin (q₁ + 1) × Fin (q₂ + 1) → ℕ)
     (n₁ n₂ : ℕ) (ω : Ω) : Fin n₁ × Fin n₂ → ℕ :=
   fun ab ↦ inmaField ε Z ((ab.1 : ℤ) + 1, (ab.2 : ℤ) + 1) ω
@@ -270,7 +271,7 @@ theorem inmaGridObs_apply (ε : ℤ × ℤ → Ω → ℕ)
 
 /-- Merged thinning vector $\mathbf{Y} = (\mathbf{Y}_{1-q_1, 1-q_2}, \dots, \mathbf{Y}_{n_1, n_2})$
 needed to generate an $n_1 \times n_2$ observation grid. -/
-def inmaGridThinVec (ε : ℤ × ℤ → Ω → ℕ)
+@[nolint defsWithUnderscore] def inmaGridThinVec (ε : ℤ × ℤ → Ω → ℕ)
     (Z : ℤ × ℤ → ℕ → Ω → Fin (q₁ + 1) × Fin (q₂ + 1) → ℕ) (n₁ n₂ : ℕ) (ω : Ω) :
     (Fin (n₁ + q₁) × Fin (n₂ + q₂)) × (Fin (q₁ + 1) × Fin (q₂ + 1)) → ℕ :=
   fun idx ↦ inmaThinVec ε Z
@@ -291,7 +292,7 @@ theorem inmaGridThinVec_apply (ε : ℤ × ℤ → Ω → ℕ)
 
 /-- The $\{0, 1\}$-valued incidence matrix $\mathbf{B}$ selecting the thinnings that sum to each
 observation on an $n_1 \times n_2$ grid. -/
-def inmaGridMatrix (q₁ q₂ n₁ n₂ : ℕ) :
+@[nolint defsWithUnderscore] def inmaGridMatrix (q₁ q₂ n₁ n₂ : ℕ) :
     Matrix (Fin n₁ × Fin n₂)
       ((Fin (n₁ + q₁) × Fin (n₂ + q₂)) × (Fin (q₁ + 1) × Fin (q₂ + 1))) ℕ :=
   Matrix.of fun ab idx ↦
@@ -410,7 +411,7 @@ theorem isINMARandomField_iff {Ω : Type*} [MeasurableSpace Ω] {q₁ q₂ : ℕ
 
 /-- Canonical infinite-product probability measure realizing an $\mathrm{INMA}(q_1, q_2)$ random
 field with innovation law `ρ` and single-trial cross-thinning law `ζ`. -/
-def inmaSampleMeasure {q₁ q₂ : ℕ} (ρ : Measure ℕ)
+@[nolint defsWithUnderscore] def inmaSampleMeasure {q₁ q₂ : ℕ} (ρ : Measure ℕ)
     (ζ : Measure (Fin (q₁ + 1) × Fin (q₂ + 1) → ℕ)) :
     Measure ((ℤ × ℤ) → ℕ × (ℕ → Fin (q₁ + 1) × Fin (q₂ + 1) → ℕ)) :=
   Measure.infinitePi fun _ : ℤ × ℤ ↦ ρ.prod (Measure.infinitePi fun _ : ℕ ↦ ζ)
@@ -428,7 +429,7 @@ instance instIsProbabilityMeasureInmaSampleMeasure {q₁ q₂ : ℕ} (ρ : Measu
   rw [inmaSampleMeasure_def]; infer_instance
 
 /-- Innovation coordinate extractor `ω ↦ (ω p).1` on the canonical INMA sample space. -/
-def inmaSampleInnov {q₁ q₂ : ℕ} (p : ℤ × ℤ)
+@[nolint defsWithUnderscore] def inmaSampleInnov {q₁ q₂ : ℕ} (p : ℤ × ℤ)
     (ω : (ℤ × ℤ) → ℕ × (ℕ → Fin (q₁ + 1) × Fin (q₂ + 1) → ℕ)) : ℕ := (ω p).1
 
 /-- Unfolded definition of `inmaSampleInnov`. -/
@@ -441,7 +442,7 @@ theorem inmaSampleInnov_apply {q₁ q₂ : ℕ} (p : ℤ × ℤ)
     inmaSampleInnov p ω = (ω p).1 := (rfl)
 
 /-- 1-based trial vector extractor `ω ↦ (ω p).2 (r - 1)` on the canonical INMA sample space. -/
-def inmaSampleTrials {q₁ q₂ : ℕ} (p : ℤ × ℤ) (r : ℕ)
+@[nolint defsWithUnderscore] def inmaSampleTrials {q₁ q₂ : ℕ} (p : ℤ × ℤ) (r : ℕ)
     (ω : (ℤ × ℤ) → ℕ × (ℕ → Fin (q₁ + 1) × Fin (q₂ + 1) → ℕ)) :
     Fin (q₁ + 1) × Fin (q₂ + 1) → ℕ := (ω p).2 (r - 1)
 
@@ -669,6 +670,7 @@ end MeasureSpecification
 section MarginalProperties
 
 /-- Total thinning weight $\beta_\bullet = \sum_{i=0}^{q_1}\sum_{j=0}^{q_2}\beta_{i,j}$ in `ℝ≥0`. -/
+@[nolint defsWithUnderscore]
 def inmaBetaSumNNReal {q₁ q₂ : ℕ} (β : Fin (q₁ + 1) × Fin (q₂ + 1) → unitInterval) : ℝ≥0 :=
   ∑ i : Fin (q₁ + 1), ∑ j : Fin (q₂ + 1), ⟨(β (i, j) : ℝ), (β (i, j)).2.1⟩
 
@@ -678,6 +680,7 @@ theorem inmaBetaSumNNReal_def {q₁ q₂ : ℕ} (β : Fin (q₁ + 1) × Fin (q�
       ∑ i : Fin (q₁ + 1), ∑ j : Fin (q₂ + 1), ⟨(β (i, j) : ℝ), (β (i, j)).2.1⟩ := (rfl)
 
 /-- Total thinning weight $\beta_\bullet = \sum_{i=0}^{q_1}\sum_{j=0}^{q_2}\beta_{i,j}$ in `ℝ`. -/
+@[nolint defsWithUnderscore]
 def inmaBetaSum {q₁ q₂ : ℕ} (β : Fin (q₁ + 1) × Fin (q₂ + 1) → unitInterval) : ℝ :=
   ∑ i : Fin (q₁ + 1), ∑ j : Fin (q₂ + 1), (β (i, j) : ℝ)
 

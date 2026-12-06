@@ -54,17 +54,17 @@ We formalize both:
 
 - `main_archive_version.tex` (Section 4, L513–526): `Bunch`, `BunchContext`, `BunchEquiv`.
 - `main_archive_version.tex` (Section 4, L589–660): `HBBIBunchRawDerives` and `HBBIBunchDerives`.
-- `main_archive_version.tex` (`\label{Formula_Translation}`, L672–682): `bunchTranslate`.
-- `main_archive_version.tex` (`\label{lemma_HBBI_a}`, L662, App. L1051–1070): `lemma_HBBI_star_a`.
-- `main_archive_version.tex` (`\label{HBBI_Weakening_lemma}`,
-  App. L1075–1100): `HBBI_Weakening_lemma`, `HBBI_Contraction_lemma`.
-- `main_archive_version.tex` (`\label{HBBI_Completeness_b1}`, L685, App. L1134–1156):
+- `main_archive_version.tex` (Section 4, Def. 4.9, L672–682): `bunchTranslate`.
+- `main_archive_version.tex` (Section 4, Lemma 4.8, L662, App. L1051–1070): `lemma_HBBI_star_a`.
+- `main_archive_version.tex` (Appendix A.1, Lemma A.1, L1075–1100): `HBBI_Weakening_lemma`,
+  `HBBI_Contraction_lemma`.
+- `main_archive_version.tex` (Section 4, Lemma 4.10, L685, App. L1134–1156):
   `HBBI_star_Completeness_b1`.
-- `main_archive_version.tex` (`\label{Deduction_theorem}` (b)–(c), L696–706, App. L1196–1252):
+- `main_archive_version.tex` (Section 4, Theorem 4.11(b)–(c), L696–706, App. L1196–1252):
   `deduction_theorem_hbbi_star_add`, `deduction_theorem_hbbi_star_mult`.
-- `main_archive_version.tex` (`\label{detachment}` (b)–(c), L708–722, App. L1255–1259):
+- `main_archive_version.tex` (Section 4, Theorem 4.12(b)–(c), L708–722, App. L1255–1259):
   `detachment_hbbi_star_add`, `detachment_hbbi_star_mp_mult`, `detachment_hbbi_star_mult`.
-- `main_archive_version.tex` (`\label{HBBI_Completeness_b2}`, L724–731, App. L1263–1280):
+- `main_archive_version.tex` (Section 4, Lemma 4.13, L724–731, App. L1263–1280):
   `HBBI_star_Completeness_b2`, `hbbiBunchDerives_iff_bbiDerives`.
 - `main_archive_version.tex` (Observation 4.14, L733–735): `hbbi_star_complete`.
 
@@ -77,16 +77,15 @@ given for the multiplicative empty bunch $\varnothing_{Mult}$ (whose translation
 $\mathcal{T}(\varnothing_{Mult}) = I$). As formalized below:
 - Unrestricted Rule 8 derives $p_0 \vdash \top \mathrel{-\mkern-6mu*} p_0$ from $p_0 \vdash p_0$,
   whereas $\not\vdash_{\mathbf{BBI}} p_0 \to (\top \mathrel{-\mkern-6mu*} p_0)$
-  (`not_hbbiBunchRawDerives_wand2_sound`), refuting `\label{HBBI_Completeness_b1}` for raw
-  **HBBI***.
+  (`not_hbbiBunchRawDerives_wand2_sound`), refuting Lemma 4.10 for raw **HBBI***.
 - Every bunch derivable in raw **HBBI*** without formula leaves is already a theorem of **BBI**
   (`hbbiBunchRawDerives_bbiDerives_of_hasFormulaLeaf_false`); since $\not\vdash_{\mathbf{BBI}} I$
   and $\not\vdash_{\mathbf{BBI}} p_0 \mathrel{-\mkern-6mu*} p_0$ on a 2-element resource frame,
   raw **HBBI*** derives neither $\varnothing_{Mult} \vdash I$
-  (`not_hbbiBunchRawDerives_emptyMult_unitI`, refuting `\label{HBBI_Completeness_b2}`) nor
+  (`not_hbbiBunchRawDerives_emptyMult_unitI`, refuting Lemma 4.13) nor
   $\varnothing_{Mult} \vdash p_0 \mathrel{-\mkern-6mu*} p_0$ despite
   $p_0, \varnothing_{Mult} \vdash p_0$ (`not_hbbiBunchRawDerives_deduction_mult`, refuting
-  `\label{Deduction_theorem}` (c)).
+  Theorem 4.11(c)).
 Restricting Rules 7 and 8 to premise bunch $\varnothing_{Add}$ and adding
 $\varnothing_{Mult} \vdash I$ in `HBBIBunchDerives` restores all results of Section 4 and
 Appendix A.1.
@@ -118,6 +117,7 @@ inductive Bunch (K : Type u) : Type u
 namespace Bunch
 
 /-- Default bunch $\varnothing_{Add}$. -/
+@[nolint defsWithUnderscore]
 instance instInhabited (K : Type u) : Inhabited (Bunch K) := ⟨.emptyAdd⟩
 
 /-- `Bunch K` has distinct additive and multiplicative units. -/
@@ -125,7 +125,8 @@ instance instNontrivial (K : Type u) : Nontrivial (Bunch K) :=
   ⟨⟨.emptyAdd, .emptyMult, by rintro ⟨⟩⟩⟩
 
 /-- Boolean predicate testing whether a bunch contains at least one formula leaf. -/
-@[expose] def hasFormulaLeaf {K : Type u} : Bunch K → Bool
+@[expose, nolint defsWithUnderscore]
+def hasFormulaLeaf {K : Type u} : Bunch K → Bool
   | .form _ => true
   | .emptyAdd => false
   | .emptyMult => false
@@ -180,12 +181,14 @@ inductive BunchContext (K : Type u) : Type u
 namespace BunchContext
 
 /-- Default bunch context `hole`. -/
+@[nolint defsWithUnderscore]
 instance instInhabited (K : Type u) : Inhabited (BunchContext K) := ⟨.hole⟩
 
 variable {K : Type u}
 
 /-- Plugging a sub-bunch $\Delta$ into the hole of a context $C[-]$ to form $C[\Delta]$. -/
-@[expose] def plug : BunchContext K → Bunch K → Bunch K
+@[expose, nolint defsWithUnderscore]
+def plug : BunchContext K → Bunch K → Bunch K
   | .hole, Γ => Γ
   | .addL C Δ, Γ => .add (C.plug Γ) Δ
   | .addR Δ C, Γ => .add Δ (C.plug Γ)
@@ -222,7 +225,8 @@ lemma plug_def (C : BunchContext K) (Γ : Bunch K) :
     (multR Δ C).plug Γ = .mult Δ (C.plug Γ) := rfl
 
 /-- Boolean predicate testing whether the side-bunches of a context contain a formula leaf. -/
-@[expose] def hasFormulaLeaf : BunchContext K → Bool
+@[expose, nolint defsWithUnderscore]
+def hasFormulaLeaf : BunchContext K → Bool
   | .hole => false
   | .addL C Δ => C.hasFormulaLeaf || Δ.hasFormulaLeaf
   | .addR Δ C => Δ.hasFormulaLeaf || C.hasFormulaLeaf
@@ -364,7 +368,8 @@ end BunchEquiv
 
 /-- Formula translation $\mathcal{T}(-)$ from bunches into `BBIFormula K`, mapping
 $\varnothing_{Add}$ to $\top$, $\varnothing_{Mult}$ to $I$, `;` to $\land$, and `,` to $*$. -/
-@[expose] def bunchTranslate {K : Type u} : Bunch K → BBIFormula K
+@[expose, nolint defsWithUnderscore]
+def bunchTranslate {K : Type u} : Bunch K → BBIFormula K
   | .form φ => φ
   | .emptyAdd => .top
   | .emptyMult => .unitI

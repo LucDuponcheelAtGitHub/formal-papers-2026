@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: You-Gan Wang, Jinran Wu, Geoffrey J.
    McLachlan, "Learning from Uncertainty-dependent Missing Labels for Semi-supervised
-   Classification", arXiv:2608.23960, https://arxiv.org/abs/2608.23960. Original paper copyright
+   Classification", arXiv:2608.23960v1, https://arxiv.org/abs/2608.23960. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Function.FactorsThrough
 # Ahfock–McLachlan Fisher-Information Decomposition under Uncertainty-dependent Missingness
 
 Formalizes Section 3.1 of Wang, Wu, and McLachlan, "Learning from
-Uncertainty-dependent Missing Labels for Semi-supervised Classification" (`arXiv:2608.23960`),
+Uncertainty-dependent Missing Labels for Semi-supervised Classification" (`arXiv:2608.23960v1`),
 under standard Lean axioms on a probability space `(Ω, mΩ, P)`.
 
 1. **Score matrices and total covariance**: defines `scoreOuterMatrix`, `covMatrix` (with
@@ -71,7 +71,7 @@ In `AoS_2026-07_.tex`, Section 3.1:
   `ahfockMcLachlan_decomp_const`, `ahfockMcLachlan_decomp_const_of_etaDot_zero`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -92,12 +92,12 @@ def scoreOuterMatrix (P : Measure[mΩ] Ω) (S : Ω → ι → ℝ) : Matrix ι �
 
 /-- Definitional unfolding of `scoreOuterMatrix`. -/
 lemma scoreOuterMatrix_def (P : Measure[mΩ] Ω) (S : Ω → ι → ℝ) :
-    scoreOuterMatrix P S = Matrix.of fun i j ↦ ∫ ω, S ω i * S ω j ∂P := rfl
+    scoreOuterMatrix P S = Matrix.of fun i j ↦ ∫ ω, S ω i * S ω j ∂P := by rfl
 
 /-- Entrywise formula for `scoreOuterMatrix`. -/
 @[simp, grind =]
 lemma scoreOuterMatrix_apply (P : Measure[mΩ] Ω) (S : Ω → ι → ℝ) (i j : ι) :
-    scoreOuterMatrix P S i j = ∫ ω, S ω i * S ω j ∂P := rfl
+    scoreOuterMatrix P S i j = ∫ ω, S ω i * S ω j ∂P := by rfl
 
 /-- The second-moment matrix `scoreOuterMatrix P S` is symmetric (Hermitian over `ℝ`). -/
 lemma isHermitian_scoreOuterMatrix (P : Measure[mΩ] Ω) (S : Ω → ι → ℝ) :
@@ -147,11 +147,11 @@ def covMatrix (P : Measure[mΩ] Ω) (S : Ω → ι → ℝ) : Matrix ι ι ℝ :
 
 /-- Definitional unfolding of `covMatrix`. -/
 lemma covMatrix_def (P : Measure[mΩ] Ω) (S : Ω → ι → ℝ) :
-    covMatrix P S = Matrix.of fun i j ↦ cov[fun ω ↦ S ω i, fun ω ↦ S ω j; P] := rfl
+    covMatrix P S = Matrix.of fun i j ↦ cov[fun ω ↦ S ω i, fun ω ↦ S ω j; P] := by rfl
 
 /-- Entrywise formula for `covMatrix`. -/
 @[simp, grind =] lemma covMatrix_apply (P : Measure[mΩ] Ω) (S : Ω → ι → ℝ) (i j : ι) :
-    covMatrix P S i j = cov[fun ω ↦ S ω i, fun ω ↦ S ω j; P] := rfl
+    covMatrix P S i j = cov[fun ω ↦ S ω i, fun ω ↦ S ω j; P] := by rfl
 
 /-- `covMatrix P S` coincides with `TauCeti.covMatrix` of the pushforward law of `S`. -/
 theorem covMatrix_eq_tauCeti_covMatrix [Countable ι] {P : Measure[mΩ] Ω}
@@ -180,7 +180,7 @@ def condMeanScore (P : Measure[mΩ] Ω) (mY : MeasurableSpace Ω) (S : Ω → ι
 
 /-- Definitional unfolding of `condMeanScore`. -/
 lemma condMeanScore_def (P : Measure[mΩ] Ω) (mY : MeasurableSpace Ω) (S : Ω → ι → ℝ)
-    (ω : Ω) (i : ι) : condMeanScore P mY S ω i = (P[fun ω' ↦ S ω' i | mY]) ω := rfl
+    (ω : Ω) (i : ι) : condMeanScore P mY S ω i = (P[fun ω' ↦ S ω' i | mY]) ω := by rfl
 
 /-- Each coordinate of `condMeanScore` is strongly measurable with respect to `mY`. -/
 lemma stronglyMeasurable_condMeanScore (P : Measure[mΩ] Ω) (mY : MeasurableSpace Ω)
@@ -198,12 +198,12 @@ def condVarMatrix (P : Measure[mΩ] Ω) (mY : MeasurableSpace Ω) (S : Ω → ι
 
 /-- Definitional unfolding of `condVarMatrix`. -/
 lemma condVarMatrix_def (P : Measure[mΩ] Ω) (mY : MeasurableSpace Ω) (S : Ω → ι → ℝ) :
-    condVarMatrix P mY S = scoreOuterMatrix P (fun ω i ↦ S ω i - condMeanScore P mY S ω i) := rfl
+    condVarMatrix P mY S = scoreOuterMatrix P (fun ω i ↦ S ω i - condMeanScore P mY S ω i) := by rfl
 
 /-- Entrywise formula for `condVarMatrix`. -/
 @[simp, grind =] lemma condVarMatrix_apply (P : Measure[mΩ] Ω) (mY : MeasurableSpace Ω)
     (S : Ω → ι → ℝ) (i j : ι) : condVarMatrix P mY S i j =
-      ∫ ω, (S ω i - condMeanScore P mY S ω i) * (S ω j - condMeanScore P mY S ω j) ∂P := rfl
+      ∫ ω, (S ω i - condMeanScore P mY S ω i) * (S ω j - condMeanScore P mY S ω j) ∂P := by rfl
 
 /-- `condVarMatrix` is Hermitian (symmetric over `ℝ`). -/
 lemma isHermitian_condVarMatrix (P : Measure[mΩ] Ω) (mY : MeasurableSpace Ω) (S : Ω → ι → ℝ) :
@@ -316,12 +316,14 @@ def weightedCondVarMatrix (P : Measure[mΩ] Ω) (mY : MeasurableSpace Ω)
 /-- Definitional unfolding of `weightedCondVarMatrix`. -/
 lemma weightedCondVarMatrix_def (P : Measure[mΩ] Ω) (mY : MeasurableSpace Ω)
     (r : Ω → ℝ) (S : Ω → ι → ℝ) : weightedCondVarMatrix P mY r S = Matrix.of fun i j ↦
-      ∫ ω, r ω * (S ω i - condMeanScore P mY S ω i) * (S ω j - condMeanScore P mY S ω j) ∂P := rfl
+      ∫ ω, r ω * (S ω i - condMeanScore P mY S ω i) * (S ω j - condMeanScore P mY S ω j) ∂P :=
+  by rfl
 
 /-- Entrywise formula for `weightedCondVarMatrix`. -/
 @[simp, grind =] lemma weightedCondVarMatrix_apply (P : Measure[mΩ] Ω) (mY : MeasurableSpace Ω)
     (r : Ω → ℝ) (S : Ω → ι → ℝ) (i j : ι) : weightedCondVarMatrix P mY r S i j =
-      ∫ ω, r ω * (S ω i - condMeanScore P mY S ω i) * (S ω j - condMeanScore P mY S ω j) ∂P := rfl
+      ∫ ω, r ω * (S ω i - condMeanScore P mY S ω i) * (S ω j - condMeanScore P mY S ω j) ∂P :=
+  by rfl
 
 /-- Mechanism curvature matrix `E[w * η_dot η_dotᵀ]`. -/
 def mechCurvatureMatrix (P : Measure[mΩ] Ω) (w : Ω → ℝ) (η_dot : Ω → ι → ℝ) : Matrix ι ι ℝ :=
@@ -330,12 +332,12 @@ def mechCurvatureMatrix (P : Measure[mΩ] Ω) (w : Ω → ℝ) (η_dot : Ω → 
 /-- Definitional unfolding of `mechCurvatureMatrix`. -/
 lemma mechCurvatureMatrix_def (P : Measure[mΩ] Ω) (w : Ω → ℝ) (η_dot : Ω → ι → ℝ) :
     mechCurvatureMatrix P w η_dot =
-      Matrix.of fun i j ↦ ∫ ω, w ω * η_dot ω i * η_dot ω j ∂P := rfl
+      Matrix.of fun i j ↦ ∫ ω, w ω * η_dot ω i * η_dot ω j ∂P := by rfl
 
 /-- Entrywise formula for `mechCurvatureMatrix`. -/
 @[simp, grind =] lemma mechCurvatureMatrix_apply (P : Measure[mΩ] Ω) (w : Ω → ℝ)
     (η_dot : Ω → ι → ℝ) (i j : ι) :
-    mechCurvatureMatrix P w η_dot i j = ∫ ω, w ω * η_dot ω i * η_dot ω j ∂P := rfl
+    mechCurvatureMatrix P w η_dot i j = ∫ ω, w ω * η_dot ω i * η_dot ω j ∂P := by rfl
 
 /-- `mechCurvatureMatrix` is Hermitian (symmetric over `ℝ`). -/
 lemma isHermitian_mechCurvatureMatrix (P : Measure[mΩ] Ω) (w : Ω → ℝ) (η_dot : Ω → ι → ℝ) :
@@ -462,7 +464,7 @@ def obsScore (S_c S_y : Ω → ι → ℝ) (M : Ω → Bool) (q : Ω → ℝ) (�
 /-- Definitional unfolding of `obsScore`. -/
 lemma obsScore_def (S_c S_y : Ω → ι → ℝ) (M : Ω → Bool) (q : Ω → ℝ) (η_dot : Ω → ι → ℝ)
     (ω : Ω) (i : ι) : obsScore S_c S_y M q η_dot ω i =
-      (1 - mInd (M ω)) * S_c ω i + mInd (M ω) * S_y ω i + q ω * η_dot ω i := rfl
+      (1 - mInd (M ω)) * S_c ω i + mInd (M ω) * S_y ω i + q ω * η_dot ω i := by rfl
 
 /-- Evaluation of `obsScore` when the label is missing (`M ω = true`). -/
 @[simp, grind =] lemma obsScore_true (S_c S_y : Ω → ι → ℝ) {M : Ω → Bool} (q : Ω → ℝ)

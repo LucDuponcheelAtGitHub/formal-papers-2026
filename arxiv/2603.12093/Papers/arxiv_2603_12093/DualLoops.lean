@@ -500,7 +500,7 @@ theorem isBarEquilibrated_def {G : Graph V E} (pos : G.vertexSet → (Fin 3 → 
     (o : G.Orientation) (s : RigidFrameStressState G) :
     IsBarEquilibrated pos o s ↔ ∀ e : G.edgeSet,
       s.momentHead e - s.momentTail e + (pos (o.head e) - pos (o.tail e)) ⨯₃ s.force e = 0 :=
-  Iff.rfl
+  by rfl
 
 /-- Equivalent conservation form of bar equilibrium: the total moment about the origin is constant
 along each bar
@@ -582,7 +582,8 @@ noncomputable def barInternalMomentAt {G : Graph V E} (pos : G.vertexSet → (Fi
 theorem barInternalMomentAt_tail {G : Graph V E} (pos : G.vertexSet → (Fin 3 → ℝ))
     (o : G.Orientation) (s : RigidFrameStressState G) (e : G.edgeSet) :
     barInternalMomentAt pos o s e (pos (o.tail e)) = s.momentTail e := by
-  simp [barInternalMomentAt]
+  rw [barInternalMomentAt, totalMomentTail_apply]
+  exact add_sub_cancel_right (s.momentTail e) _
 
 @[simp]
 theorem barInternalMomentAt_head {G : Graph V E} {pos : G.vertexSet → (Fin 3 → ℝ)}
@@ -835,7 +836,8 @@ theorem mem_rigidFrameSelfStress_iff {G : Graph V E} (pos : G.vertexSet → (Fin
     (o : G.Orientation) (s : RigidFrameStressState G) :
     s ∈ RigidFrameSelfStress pos o ↔
       IsBarEquilibrated pos o s ∧
-        vecBoundary o (Fin 3 → ℝ) s.force = 0 ∧ nodalEndMomentSum o s = 0 := Iff.rfl
+        vecBoundary o (Fin 3 → ℝ) s.force = 0 ∧ nodalEndMomentSum o s = 0 :=
+  by rfl
 
 /-- Equivalent characterization of `RigidFrameSelfStress` via bar equilibrium and zero boundary
 of `s.force` and `totalMomentTail pos o s`. -/

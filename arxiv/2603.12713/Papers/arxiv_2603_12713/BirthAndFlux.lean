@@ -65,7 +65,7 @@ vanishing of the transport boundary flux via $C^1$ spatial cutoffs (`app:boundar
   `tendsto_integrated_transport_flux_zero`, `weakTransport_mass_balance`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_12713
 
@@ -341,7 +341,7 @@ theorem birthP_def (F : LineageFeedback) (K : InheritanceKernel)
     birthP F K P W =
       (F.p₁ (totalMass W) * F.«λP» (totalMass W)) •
           (dilationCLM hK.α₁_pos P + dilationCLM hK.α₂_pos P) +
-        (F.p₃ (totalMass W) * F.«λP» (totalMass W)) • dilationCLM hK.γ₁_pos P :=
+        (F.p₃ (totalMass W) * F.«λP» (totalMass W)) • dilationCLM hK.γ₁_pos P := by
   rfl
 
 /-- Nonlocal push-forward birth operator $\mathcal{B}_W[P]$ into the terminally differentiated
@@ -358,7 +358,7 @@ theorem birthW_def (F : LineageFeedback) (K : InheritanceKernel)
     birthW F K P W =
       (F.p₂ (totalMass W) * F.«λP» (totalMass W)) •
           (dilationCLM hK.β₁_pos P + dilationCLM hK.β₂_pos P) +
-        (F.p₃ (totalMass W) * F.«λP» (totalMass W)) • dilationCLM hK.γ₂_pos P :=
+        (F.p₃ (totalMass W) * F.«λP» (totalMass W)) • dilationCLM hK.γ₂_pos P := by
   rfl
 
 /-- Pointwise almost-everywhere formula for `birthP` matching `eq:birth_ops` verbatim. -/
@@ -633,7 +633,7 @@ def cutoffRamp (R x : ℝ) : ℝ :=
 /-- Definitional unfolding of `cutoffRamp`. -/
 theorem cutoffRamp_def (R x : ℝ) :
     cutoffRamp R x =
-      1 - 3 * (max 0 (min 1 (x - R))) ^ 2 + 2 * (max 0 (min 1 (x - R))) ^ 3 :=
+      1 - 3 * (max 0 (min 1 (x - R))) ^ 2 + 2 * (max 0 (min 1 (x - R))) ^ 3 := by
   rfl
 
 /-- Explicit continuous derivative of `cutoffRamp R`. -/
@@ -644,7 +644,7 @@ def cutoffRampDeriv (R x : ℝ) : ℝ :=
 /-- Definitional unfolding of `cutoffRampDeriv`. -/
 theorem cutoffRampDeriv_def (R x : ℝ) :
     cutoffRampDeriv R x =
-      -(6 * max 0 (min 1 (x - R)) * (1 - max 0 (min 1 (x - R)))) :=
+      -(6 * max 0 (min 1 (x - R)) * (1 - max 0 (min 1 (x - R)))) := by
   rfl
 
 /-- `cutoffRamp R` equals `1` on `(-∞, R]`. -/
@@ -1076,5 +1076,12 @@ theorem charShift_unitIntervalDensity_mass_balance {v T : ℝ} (hv : 0 < v) (hT 
     simp [totalMass_unitIntervalDensity]
   have hg0 : ∫ s in (0 : ℝ)..t, totalMass ((0 : ℝ → DamageDensity) s) = 0 := by simp
   linarith [hbal, h0, hg0]
+
+attribute [nolint defsWithUnderscore]
+  InheritanceKernel.α₁ InheritanceKernel.α₂
+  InheritanceKernel.β₁ InheritanceKernel.β₂
+  InheritanceKernel.γ₁ InheritanceKernel.γ₂
+  symmInheritanceKernel birthP birthW cutoffRamp cutoffRampDeriv
+  IsWeakTransportSol
 
 end Papers.arxiv_2603_12713

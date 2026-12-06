@@ -108,7 +108,7 @@ Source file: `main.tex` (`arXiv:2607.25950v1`):
   `wedmd_rescaled_residual_sign_and_limit_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_25950
 
@@ -125,11 +125,12 @@ variable (𝕜 : Type*) {H κ : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [Inn
 /-- Test-function frame subspace $T(s) = \mathrm{rng}(\mathbf{F}_s) =
 \{\sum_{k \in \kappa} \langle \psi_k, f \rangle_{\mathbb{K}} \psi_k : f \in H\}$, defined as the
 range of the canonical finite-rank frame operator `FiniteFrame.frameOp 𝕜 ψ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdFrameSubspace (ψ : κ → H) : Submodule 𝕜 H :=
   LinearMap.range (FiniteFrame.frameOp 𝕜 ψ : H →ₗ[𝕜] H)
 
 lemma wedmdFrameSubspace_def (ψ : κ → H) :
-    wedmdFrameSubspace 𝕜 ψ = LinearMap.range (FiniteFrame.frameOp 𝕜 ψ : H →ₗ[𝕜] H) := rfl
+    wedmdFrameSubspace 𝕜 ψ = LinearMap.range (FiniteFrame.frameOp 𝕜 ψ : H →ₗ[𝕜] H) := by rfl
 
 @[simp, grind =]
 theorem mem_wedmdFrameSubspace_iff (ψ : κ → H) (g : H) :
@@ -441,63 +442,67 @@ theorem memLp_two_Icc_of_continuousOn {tf : ℝ} {f : ℝ → ℝ} (hf : Continu
   exact (hf.pow 2).integrableOn_compact isCompact_Icc
 
 /-- Concrete $L^2([0, t_f])$ element representing the translated and rescaled polynomial bump test
-function `wedmdTestFunc p r c` for $0 < p$. -/
-noncomputable def wedmdBumpLp {p : ℝ} (hp : 0 < p) (tf r c : ℝ) :
+function `wedmdTestFunc p r c` for $0 < p$ and $0 < r$. -/
+@[nolint defsWithUnderscore]
+noncomputable def wedmdBumpLp {p : ℝ} (hp : 0 < p) (tf r : ℝ) (hr : 0 < r) (c : ℝ) :
     Lp ℝ 2 (volume.restrict (Set.Icc 0 tf)) :=
-  (memLp_two_Icc_of_continuousOn (continuous_wedmdTestFunc hp r c).continuousOn).toLp
+  (memLp_two_Icc_of_continuousOn (continuous_wedmdTestFunc hp r hr c).continuousOn).toLp
     (wedmdTestFunc p r c)
 
-lemma wedmdBumpLp_def {p : ℝ} (hp : 0 < p) (tf r c : ℝ) :
-    wedmdBumpLp hp tf r c =
-      (memLp_two_Icc_of_continuousOn (continuous_wedmdTestFunc hp r c).continuousOn).toLp
-        (wedmdTestFunc p r c) := rfl
+lemma wedmdBumpLp_def {p : ℝ} (hp : 0 < p) (tf r : ℝ) (hr : 0 < r) (c : ℝ) :
+    wedmdBumpLp hp tf r hr c =
+      (memLp_two_Icc_of_continuousOn (continuous_wedmdTestFunc hp r hr c).continuousOn).toLp
+        (wedmdTestFunc p r c) := by rfl
 
 /-- Almost-everywhere evaluation of `wedmdBumpLp` as `wedmdTestFunc` on $[0, t_f]$. -/
-theorem coeFn_wedmdBumpLp {p : ℝ} (hp : 0 < p) (tf r c : ℝ) :
-    (wedmdBumpLp hp tf r c : ℝ → ℝ) =ᵐ[volume.restrict (Set.Icc 0 tf)] wedmdTestFunc p r c := by
+theorem coeFn_wedmdBumpLp {p : ℝ} (hp : 0 < p) (tf r : ℝ) (hr : 0 < r) (c : ℝ) :
+    (wedmdBumpLp hp tf r hr c : ℝ → ℝ) =ᵐ[volume.restrict (Set.Icc 0 tf)]
+      wedmdTestFunc p r c := by
   rw [wedmdBumpLp_def]
-  exact (memLp_two_Icc_of_continuousOn (continuous_wedmdTestFunc hp r c).continuousOn).coeFn_toLp
+  exact (memLp_two_Icc_of_continuousOn (continuous_wedmdTestFunc hp r hr c).continuousOn).coeFn_toLp
 
-/-- For $0 \le t_f$ and any $f \in L^2([0, t_f])$, the $L^2$ inner product
+/-- For $0 < p$, $0 < r$, $0 \le t_f$, and any $f \in L^2([0, t_f])$, the $L^2$ inner product
 $\langle f, \psi_{p,r,c} \rangle_{L^2([0, t_f])}$ equals the interval integral
 $\int_0^{t_f} f(t)\,\psi_{p,r,c}(t)\,dt$. -/
-theorem inner_wedmdBumpLp_right {p : ℝ} (hp : 0 < p) {tf : ℝ} (htf : 0 ≤ tf) (r c : ℝ)
-    (f : Lp ℝ 2 (volume.restrict (Set.Icc 0 tf))) :
-    ⟪f, wedmdBumpLp hp tf r c⟫_ℝ = ∫ t in (0 : ℝ)..tf, f t * wedmdTestFunc p r c t := by
+theorem inner_wedmdBumpLp_right {p : ℝ} (hp : 0 < p) {tf : ℝ} (htf : 0 ≤ tf) (r : ℝ)
+    (hr : 0 < r) (c : ℝ) (f : Lp ℝ 2 (volume.restrict (Set.Icc 0 tf))) :
+    ⟪f, wedmdBumpLp hp tf r hr c⟫_ℝ = ∫ t in (0 : ℝ)..tf, f t * wedmdTestFunc p r c t := by
   rw [L2.inner_def]
-  have hae : (fun t : ℝ ↦ ⟪f t, (wedmdBumpLp hp tf r c : ℝ → ℝ) t⟫_ℝ)
+  have hae : (fun t : ℝ ↦ ⟪f t, (wedmdBumpLp hp tf r hr c : ℝ → ℝ) t⟫_ℝ)
       =ᵐ[volume.restrict (Set.Icc 0 tf)] fun t : ℝ ↦ f t * wedmdTestFunc p r c t := by
-    filter_upwards [coeFn_wedmdBumpLp hp tf r c] with t ht
+    filter_upwards [coeFn_wedmdBumpLp hp tf r hr c] with t ht
     rw [ht, real_inner_eq_re_inner, RCLike.inner_apply, RCLike.conj_to_real, RCLike.re_to_real,
       mul_comm]
   rw [integral_congr_ae hae, MeasureTheory.integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le htf]
 
-/-- Squared $L^2([0, t_f])$ norm of `wedmdBumpLp` for $0 \le t_f$. -/
-theorem norm_wedmdBumpLp_sq_eq {p : ℝ} (hp : 0 < p) {tf : ℝ} (htf : 0 ≤ tf) (r c : ℝ) :
-    ‖wedmdBumpLp hp tf r c‖ ^ 2 = ∫ t in (0 : ℝ)..tf, (wedmdTestFunc p r c t) ^ 2 := by
-  rw [← real_inner_self_eq_norm_sq, inner_wedmdBumpLp_right hp htf r c (wedmdBumpLp hp tf r c),
+/-- Squared $L^2([0, t_f])$ norm of `wedmdBumpLp` for $0 < p$, $0 < r$, and $0 \le t_f$. -/
+theorem norm_wedmdBumpLp_sq_eq {p : ℝ} (hp : 0 < p) {tf : ℝ} (htf : 0 ≤ tf) (r : ℝ)
+    (hr : 0 < r) (c : ℝ) :
+    ‖wedmdBumpLp hp tf r hr c‖ ^ 2 = ∫ t in (0 : ℝ)..tf, (wedmdTestFunc p r c t) ^ 2 := by
+  rw [← real_inner_self_eq_norm_sq,
+    inner_wedmdBumpLp_right hp htf r hr c (wedmdBumpLp hp tf r hr c),
     intervalIntegral.integral_of_le htf, ← MeasureTheory.integral_Icc_eq_integral_Ioc]
-  have hae : (fun t : ℝ ↦ (wedmdBumpLp hp tf r c : ℝ → ℝ) t * wedmdTestFunc p r c t)
+  have hae : (fun t : ℝ ↦ (wedmdBumpLp hp tf r hr c : ℝ → ℝ) t * wedmdTestFunc p r c t)
       =ᵐ[volume.restrict (Set.Icc 0 tf)] fun t : ℝ ↦ (wedmdTestFunc p r c t) ^ 2 := by
-    filter_upwards [coeFn_wedmdBumpLp hp tf r c] with t ht
+    filter_upwards [coeFn_wedmdBumpLp hp tf r hr c] with t ht
     rw [ht, sq]
   rw [integral_congr_ae hae, MeasureTheory.integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le htf]
 
 /-- **Continuous-time Gram-matrix nullspace characterization via `wedmdBumpLp`.** For $0 < p$,
-$0 \le t_f$, and a real observable dictionary $\theta$ continuous along $y$ on $[0, t_f]$, a weight
-vector $w : \eta \to \mathbb{R}$ satisfies $G w = 0$ if and only if the $L^2([0, t_f])$ lift of
-$t \mapsto \sum_l w_l \theta_l(y(t))$ lies in $\ker(\mathbf{F}_s)$. -/
+$0 < r$, $0 \le t_f$, and a real observable dictionary $\theta$ continuous along $y$ on $[0, t_f]$,
+a weight vector $w : \eta \to \mathbb{R}$ satisfies $G w = 0$ if and only if the $L^2([0, t_f])$
+lift of $t \mapsto \sum_l w_l \theta_l(y(t))$ lies in $\ker(\mathbf{F}_s)$. -/
 theorem wedmdGramMatrix_mulVec_eq_zero_iff_mem_ker_wedmdBumpLp
-    {E κ η : Type*} [Fintype κ] [Fintype η] {p tf r : ℝ} (hp : 0 < p) (htf : 0 ≤ tf)
+    {E κ η : Type*} [Fintype κ] [Fintype η] {p tf r : ℝ} (hp : 0 < p) (hr : 0 < r) (htf : 0 ≤ tf)
     (c : κ → ℝ) {θ : E → η → ℝ} {y : ℝ → E}
     (hθ : ContinuousOn (fun t ↦ θ (y t)) (Set.Icc 0 tf)) (w : η → ℝ) :
     wedmdGramMatrix tf (fun k ↦ wedmdTestFunc p r (c k)) θ y *ᵥ w = 0 ↔
       (memLp_two_Icc_of_continuousOn (f := fun t ↦ ∑ l : η, w l * θ (y t) l)
         (continuousOn_finsetSum _ fun l _ ↦
           continuousOn_const.mul ((continuous_apply l).comp_continuousOn hθ))).toLp _ ∈
-        LinearMap.ker (FiniteFrame.frameOp ℝ (fun k : κ ↦ wedmdBumpLp hp tf r (c k)) :
+        LinearMap.ker (FiniteFrame.frameOp ℝ (fun k : κ ↦ wedmdBumpLp hp tf r hr (c k)) :
           Lp ℝ 2 (volume.restrict (Set.Icc 0 tf)) →ₗ[ℝ]
             Lp ℝ 2 (volume.restrict (Set.Icc 0 tf))) := by
   let hφ := memLp_two_Icc_of_continuousOn (f := fun t ↦ ∑ l : η, w l * θ (y t) l)
@@ -506,8 +511,8 @@ theorem wedmdGramMatrix_mulVec_eq_zero_iff_mem_ker_wedmdBumpLp
   rw [funext_iff, mem_ker_frameOp_iff]
   refine forall_congr' fun k ↦ ?_
   rw [Pi.zero_apply, wedmdGramMatrix_mulVec_apply (ψ := fun k ↦ wedmdTestFunc p r (c k)) htf hθ
-    (continuous_wedmdTestFunc hp r (c k)).continuousOn w,
-    inner_wedmdBumpLp_right hp htf r (c k) (hφ.toLp _),
+    (continuous_wedmdTestFunc hp r hr (c k)).continuousOn w,
+    inner_wedmdBumpLp_right hp htf r hr (c k) (hφ.toLp _),
     intervalIntegral.integral_of_le htf, ← MeasureTheory.integral_Icc_eq_integral_Ioc]
   have hae : (fun t : ℝ ↦ (hφ.toLp _ : ℝ → ℝ) t * wedmdTestFunc p r (c k) t)
       =ᵐ[volume.restrict (Set.Icc 0 tf)]
@@ -520,12 +525,13 @@ theorem wedmdGramMatrix_mulVec_eq_zero_iff_mem_ker_wedmdBumpLp
 /-- Paper frame-bound constant
 $C_K = \frac{r}{2}(K + 1)\int_{-1}^1 (1 - \tau^2)^{2p}\,d\tau$ for $K + 1$ polynomial bumps of
 width $r$ and exponent $p$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdBumpFrameConst (p r : ℝ) (K : ℕ) : ℝ :=
   (r / 2) * ((K : ℝ) + 1) * ∫ τ in (-1 : ℝ)..1, (1 - τ ^ 2) ^ (2 * p)
 
 lemma wedmdBumpFrameConst_def (p r : ℝ) (K : ℕ) :
     wedmdBumpFrameConst p r K =
-      (r / 2) * ((K : ℝ) + 1) * ∫ τ in (-1 : ℝ)..1, (1 - τ ^ 2) ^ (2 * p) := rfl
+      (r / 2) * ((K : ℝ) + 1) * ∫ τ in (-1 : ℝ)..1, (1 - τ ^ 2) ^ (2 * p) := by rfl
 
 /-- For $0 \le p$ and $0 < r$, the frame constant $C_K$ is strictly positive. -/
 theorem wedmdBumpFrameConst_pos {p r : ℝ} (hp : 0 ≤ p) (hr : 0 < r) (K : ℕ) :
@@ -543,11 +549,11 @@ $c_k$ ($k \in \mathrm{Fin}(K + 1)$) satisfies $r / 2 \le c_k \le t_f - r / 2$,
 $\sum_{k=0}^K \|\psi_k\|_{L^2([0, t_f])}^2 = C_K$. -/
 theorem sum_norm_wedmdBumpLp_sq_eq {p tf r : ℝ} {K : ℕ} (hp : 0 < p) (hr : 0 < r)
     {c : Fin (K + 1) → ℝ} (hc : ∀ k : Fin (K + 1), r / 2 ≤ c k ∧ c k ≤ tf - r / 2) :
-    ∑ k : Fin (K + 1), ‖wedmdBumpLp hp tf r (c k)‖ ^ 2 = wedmdBumpFrameConst p r K := by
+    ∑ k : Fin (K + 1), ‖wedmdBumpLp hp tf r hr (c k)‖ ^ 2 = wedmdBumpFrameConst p r K := by
   have htf : 0 ≤ tf := by linarith [(hc 0).1, (hc 0).2]
-  have hterm : ∀ k : Fin (K + 1), ‖wedmdBumpLp hp tf r (c k)‖ ^ 2 =
+  have hterm : ∀ k : Fin (K + 1), ‖wedmdBumpLp hp tf r hr (c k)‖ ^ 2 =
       (r / 2) * ∫ τ in (-1 : ℝ)..1, (1 - τ ^ 2) ^ (2 * p) := fun k ↦ by
-    rw [norm_wedmdBumpLp_sq_eq hp htf r (c k),
+    rw [norm_wedmdBumpLp_sq_eq hp htf r hr (c k),
       integral_sq_wedmdTestFunc_eq hp hr (hc k).1 (hc k).2]
   simp_rw [hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
     Nat.cast_add, Nat.cast_one, wedmdBumpFrameConst_def]
@@ -558,12 +564,12 @@ centers $c : \mathrm{Fin}(K + 1) \to \mathbb{R}$,
 $\sum_{k=0}^K \|\psi_k\|_{L^2([0, t_f])}^2 \le C_K$. -/
 theorem sum_norm_wedmdBumpLp_sq_le {p tf r : ℝ} {K : ℕ} (hp : 0 < p) (hr : 0 < r) (htf : 0 ≤ tf)
     (c : Fin (K + 1) → ℝ) :
-    ∑ k : Fin (K + 1), ‖wedmdBumpLp hp tf r (c k)‖ ^ 2 ≤ wedmdBumpFrameConst p r K := by
+    ∑ k : Fin (K + 1), ‖wedmdBumpLp hp tf r hr (c k)‖ ^ 2 ≤ wedmdBumpFrameConst p r K := by
   calc
-    ∑ k : Fin (K + 1), ‖wedmdBumpLp hp tf r (c k)‖ ^ 2
+    ∑ k : Fin (K + 1), ‖wedmdBumpLp hp tf r hr (c k)‖ ^ 2
         ≤ ∑ _k : Fin (K + 1), (r / 2) * ∫ τ in (-1 : ℝ)..1, (1 - τ ^ 2) ^ (2 * p) :=
       Finset.sum_le_sum fun k _ ↦
-        (norm_wedmdBumpLp_sq_eq hp htf r (c k)).le.trans
+        (norm_wedmdBumpLp_sq_eq hp htf r hr (c k)).le.trans
           (integral_sq_wedmdTestFunc_le hp.le hr htf (c k))
     _ = wedmdBumpFrameConst p r K := by
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_add,
@@ -575,9 +581,9 @@ $\langle \mathbf{F}_s f, f \rangle_{L^2([0, t_f])} \le C_K \|f\|_{L^2([0, t_f])}
 theorem inner_frameOp_wedmdBumpLp_le {p tf r : ℝ} {K : ℕ} (hp : 0 < p) (hr : 0 < r)
     (htf : 0 ≤ tf) (c : Fin (K + 1) → ℝ)
     (f : Lp ℝ 2 (volume.restrict (Set.Icc 0 tf))) :
-    ⟪FiniteFrame.frameOp ℝ (fun k : Fin (K + 1) ↦ wedmdBumpLp hp tf r (c k)) f, f⟫_ℝ ≤
+    ⟪FiniteFrame.frameOp ℝ (fun k : Fin (K + 1) ↦ wedmdBumpLp hp tf r hr (c k)) f, f⟫_ℝ ≤
       wedmdBumpFrameConst p r K * ‖f‖ ^ 2 :=
-  (re_inner_frameOp_self_le ℝ (fun k ↦ wedmdBumpLp hp tf r (c k)) f).trans
+  (re_inner_frameOp_self_le ℝ (fun k ↦ wedmdBumpLp hp tf r hr (c k)) f).trans
     (mul_le_mul_of_nonneg_right (sum_norm_wedmdBumpLp_sq_le hp hr htf c) (sq_nonneg ‖f‖))
 
 /-- **Rayleigh supremum bound $\sup_{\|f\|_2 = 1} \langle \mathbf{F}_s f, f \rangle \le C_K$ on
@@ -585,11 +591,11 @@ $L^2([0, t_f])$.** -/
 theorem csSup_inner_frameOp_wedmdBumpLp_sphere_le {p tf r : ℝ} {K : ℕ}
     (hp : 0 < p) (hr : 0 < r) (htf : 0 < tf) (c : Fin (K + 1) → ℝ) :
     sSup ((fun f ↦
-          ⟪FiniteFrame.frameOp ℝ (fun k : Fin (K + 1) ↦ wedmdBumpLp hp tf r (c k)) f, f⟫_ℝ) ''
+          ⟪FiniteFrame.frameOp ℝ (fun k : Fin (K + 1) ↦ wedmdBumpLp hp tf r hr (c k)) f, f⟫_ℝ) ''
         Metric.sphere (0 : Lp ℝ 2 (volume.restrict (Set.Icc 0 tf))) 1) ≤
       wedmdBumpFrameConst p r K :=
   (csSup_re_inner_frameOp_sphere_Lp_le ℝ htf
-    (fun k : Fin (K + 1) ↦ wedmdBumpLp hp tf r (c k))).2.trans
+    (fun k : Fin (K + 1) ↦ wedmdBumpLp hp tf r hr (c k))).2.trans
       (sum_norm_wedmdBumpLp_sq_le hp hr htf.le c)
 
 /-- **Uniform-in-$K$ rescaled bump-frame bound.** Rescaling each bump test function by
@@ -600,29 +606,29 @@ theorem inner_frameOp_rescaled_le {p tf r : ℝ} {K : ℕ} (hp : 0 < p) (hr : 0 
     (htf : 0 ≤ tf) (c : Fin (K + 1) → ℝ)
     (f : Lp ℝ 2 (volume.restrict (Set.Icc 0 tf))) :
     ⟪FiniteFrame.frameOp ℝ
-        (fun k : Fin (K + 1) ↦ (1 / Real.sqrt ((K : ℝ) + 1)) • wedmdBumpLp hp tf r (c k)) f,
+        (fun k : Fin (K + 1) ↦ (1 / Real.sqrt ((K : ℝ) + 1)) • wedmdBumpLp hp tf r hr (c k)) f,
       f⟫_ℝ ≤
       (r / 2) * (∫ τ in (-1 : ℝ)..1, (1 - τ ^ 2) ^ (2 * p)) * ‖f‖ ^ 2 := by
   have hK1_pos : (0 : ℝ) < (K : ℝ) + 1 := by positivity
   have hsum_rescaled :
       ∑ k : Fin (K + 1),
-          ‖(1 / Real.sqrt ((K : ℝ) + 1)) • wedmdBumpLp hp tf r (c k)‖ ^ 2 ≤
+          ‖(1 / Real.sqrt ((K : ℝ) + 1)) • wedmdBumpLp hp tf r hr (c k)‖ ^ 2 ≤
         (r / 2) * ∫ τ in (-1 : ℝ)..1, (1 - τ ^ 2) ^ (2 * p) := by
     have hnorm_smul : ∀ k : Fin (K + 1),
-        ‖(1 / Real.sqrt ((K : ℝ) + 1)) • wedmdBumpLp hp tf r (c k)‖ ^ 2 =
-          ((K : ℝ) + 1)⁻¹ * ‖wedmdBumpLp hp tf r (c k)‖ ^ 2 := fun k ↦ by
+        ‖(1 / Real.sqrt ((K : ℝ) + 1)) • wedmdBumpLp hp tf r hr (c k)‖ ^ 2 =
+          ((K : ℝ) + 1)⁻¹ * ‖wedmdBumpLp hp tf r hr (c k)‖ ^ 2 := fun k ↦ by
       rw [norm_smul, Real.norm_of_nonneg (one_div_nonneg.mpr (Real.sqrt_nonneg _)),
         mul_pow, one_div, inv_pow, Real.sq_sqrt hK1_pos.le]
     simp_rw [hnorm_smul, ← Finset.mul_sum]
     calc
-      ((K : ℝ) + 1)⁻¹ * ∑ k : Fin (K + 1), ‖wedmdBumpLp hp tf r (c k)‖ ^ 2
+      ((K : ℝ) + 1)⁻¹ * ∑ k : Fin (K + 1), ‖wedmdBumpLp hp tf r hr (c k)‖ ^ 2
           ≤ ((K : ℝ) + 1)⁻¹ * wedmdBumpFrameConst p r K :=
         mul_le_mul_of_nonneg_left (sum_norm_wedmdBumpLp_sq_le hp hr htf c)
           (inv_nonneg.mpr hK1_pos.le)
       _ = (r / 2) * ∫ τ in (-1 : ℝ)..1, (1 - τ ^ 2) ^ (2 * p) := by
         rw [wedmdBumpFrameConst_def]; field_simp [hK1_pos.ne']
   exact (re_inner_frameOp_self_le ℝ
-    (fun k ↦ (1 / Real.sqrt ((K : ℝ) + 1)) • wedmdBumpLp hp tf r (c k)) f).trans
+    (fun k ↦ (1 / Real.sqrt ((K : ℝ) + 1)) • wedmdBumpLp hp tf r hr (c k)) f).trans
       (mul_le_mul_of_nonneg_right hsum_rescaled (sq_nonneg ‖f‖))
 
 end ConcreteBumpFrame
@@ -676,7 +682,8 @@ theorem wedmd_l1_sq_not_le_frameConst_counterexample :
       c 0 = r / 2 ∧ c ⟨K, Nat.lt_succ_self K⟩ = tf - r / 2 ∧
       (∀ k : Fin (K + 1), r / 2 ≤ c k ∧ c k ≤ tf - r / 2) ∧
       Set.Icc 0 tf ⊆ ⋃ k : Fin (K + 1), Set.Icc (c k - r / 2) (c k + r / 2) ∧
-      ∑ k : Fin (K + 1), ‖wedmdBumpLp (by norm_num : (0 : ℝ) < 3) tf r (c k)‖ ^ 2 =
+      ∑ k : Fin (K + 1),
+          ‖wedmdBumpLp (by norm_num : (0 : ℝ) < 3) tf r (by norm_num : (0 : ℝ) < r) (c k)‖ ^ 2 =
         wedmdBumpFrameConst p r K ∧
       wedmdBumpFrameConst p r K * (∫ t in (0 : ℝ)..tf, |f t| ^ 2) <
         (∫ t in (0 : ℝ)..tf, |f t|) ^ 2 := by
@@ -749,8 +756,8 @@ theorem wedmd_frameSum_not_le_l1_sq_counterexample :
   have hcov : Set.Icc 0 tf ⊆ ⋃ k : Fin (K + 1), Set.Icc (c k - r / 2) (c k + r / 2) := fun t ht ↦ by
     rcases Set.mem_iUnion₂.mp (hcov_base ht) with ⟨k, hk, htk⟩
     exact Set.mem_iUnion.mpr ⟨⟨k, Finset.mem_range.mp hk⟩, htk⟩
-  have hf_cd : ContDiff ℝ 1 f := contDiff_one_wedmdTestFunc (by norm_num) (1 / 8) 1
-  have hf_nn : ∀ t : ℝ, 0 ≤ f t := wedmdTestFunc_nonneg 2 (1 / 8) 1
+  have hf_cd : ContDiff ℝ 1 f := contDiff_one_wedmdTestFunc (by norm_num) (1 / 8) (by norm_num) 1
+  have hf_nn : ∀ t : ℝ, 0 ≤ f t := wedmdTestFunc_nonneg 2 (1 / 8) (by norm_num) (by norm_num) 1
   have habs_eq : (fun t ↦ |f t|) = f := funext fun t ↦ abs_of_nonneg (hf_nn t)
   let M : ℝ := ∫ t in (0 : ℝ)..tf, f t
   have hM_pos : 0 < M := by
@@ -776,7 +783,8 @@ theorem wedmd_frameSum_not_le_l1_sq_counterexample :
       rw [← intervalIntegral.integral_const_mul]
       exact intervalIntegral.integral_mono_on (by norm_num [tf])
         ((continuous_const.mul hf_cd.continuous).intervalIntegrable (μ := volume) 0 tf)
-        ((hf_cd.continuous.mul (continuous_wedmdTestFunc (by norm_num) r center)).intervalIntegrable
+        ((hf_cd.continuous.mul
+          (continuous_wedmdTestFunc (by norm_num) r (by norm_num [r]) center)).intervalIntegrable
           (μ := volume) 0 tf) hpt
     calc
       a ^ 6 * M ^ 2 = (a ^ 3 * M) * (a ^ 3 * M) := by ring
@@ -872,11 +880,11 @@ theorem wedmd_rescaled_residual_integral_eq {E η μ 𝕜 : Type*} [Fintype η] 
   have hint1 : IntervalIntegrable
       (fun t ↦ (wedmdTestFunc p r c t) • Matrix.vecMul (wedmdClosureResidual θ W Λ y t x) Λ m)
       volume 0 tf :=
-    ((continuous_wedmdTestFunc hp0 r c).continuousOn.smul hRΛ_cont).intervalIntegrable_of_Icc htf
+    ((continuous_wedmdTestFunc hp0 r hr c).continuousOn.smul hRΛ_cont).intervalIntegrable_of_Icc htf
   have hint2 : IntervalIntegrable
       (fun t ↦ (deriv (wedmdTestFunc p r c) t) • wedmdClosureResidual θ W Λ y t x m)
       volume 0 tf :=
-    ((contDiff_one_wedmdTestFunc hp r c).continuous_deriv_one.continuousOn.smul
+    ((contDiff_one_wedmdTestFunc hp r hr c).continuous_deriv_one.continuousOn.smul
       hRm_cont).intervalIntegrable_of_Icc htf
   have haff : MapsTo (fun τ : ℝ ↦ c + (r / 2) * τ) (Set.Icc (-1) 1) (Set.Icc 0 tf) :=
     fun _ hτ ↦ ⟨by nlinarith [hτ.1], by nlinarith [hτ.2]⟩
@@ -919,7 +927,7 @@ theorem wedmd_galerkin_orthogonality_rescaled_iff {E κ η μ 𝕜 : Type*} [Fin
               wedmdClosureResidual θ W Λ y (c k + (r / 2) * τ) x m) = 0 := by
   have hp0 : 0 < p := zero_lt_one.trans hp
   rw [wedmd_galerkin_orthogonality_iff htf hθ W Λ x
-    (fun k ↦ contDiff_one_wedmdTestFunc hp r (c k))
+    (fun k ↦ contDiff_one_wedmdTestFunc hp r hr (c k))
     (fun k ↦ wedmdTestFunc_zero_of_mem_Icc hp0 hr (hc k).1)
     (fun k ↦ wedmdTestFunc_tf_of_mem_Icc hp0 hr (hc k).2)]
   exact forall_congr' fun k ↦ forall_congr' fun m ↦ by
@@ -1025,7 +1033,7 @@ theorem tendsto_inv_r_smul_wedmd_residual_integral {μ 𝕜 : Type*} [Fintype μ
         (((∫ τ in (-1 : ℝ)..1, wedmdRefBump p τ) • g c) -
           ((∫ τ in (-1 : ℝ)..1, wedmdRefBump p τ) • deriv q c)) =
         (∫ τ in (0 : ℝ)..1, wedmdRefBump p τ) • (g c - deriv q c) := by
-      rw [← smul_sub, smul_smul, integral_wedmdRefBump_eq_two_mul]; congr 1; ring
+      rw [← smul_sub, smul_smul, integral_wedmdRefBump_eq_two_mul hp0.le]; congr 1; ring
     rw [← htarget]
     exact ((tendsto_integral_wedmdRefBump_smul_comp hp0 hc0 hctf hg_on).sub
       (tendsto_integral_wedmdRefBump_smul_comp hp0 hc0 hctf hq'_on)).const_smul (1 / 2 : ℝ)
@@ -1036,9 +1044,10 @@ theorem tendsto_inv_r_smul_wedmd_residual_integral {μ 𝕜 : Type*} [Fintype μ
   have hc_lo : r / 2 ≤ c := by linarith [hr.2.trans_le (min_le_left _ _)]
   have hc_hi : c ≤ tf - r / 2 := by linarith [hr.2.trans_le (min_le_right _ _)]
   have hint1 : IntervalIntegrable (fun t ↦ (wedmdTestFunc p r c t) • g t) volume 0 tf :=
-    ((continuous_wedmdTestFunc hp0 r c).continuousOn.smul hg_on).intervalIntegrable_of_Icc htf
+    ((continuous_wedmdTestFunc hp0 r hr_pos c).continuousOn.smul
+      hg_on).intervalIntegrable_of_Icc htf
   have hint2 : IntervalIntegrable (fun t ↦ (deriv (wedmdTestFunc p r c) t) • q t) volume 0 tf :=
-    ((contDiff_one_wedmdTestFunc hp r c).continuous_deriv_one.smul
+    ((contDiff_one_wedmdTestFunc hp r hr_pos c).continuous_deriv_one.smul
       hRm.continuous).intervalIntegrable 0 tf
   change (1 / 2 : ℝ) •
       ((∫ τ in (-1 : ℝ)..1, (wedmdRefBump p τ) • g (c + (r / 2) * τ)) -
@@ -1048,7 +1057,8 @@ theorem tendsto_inv_r_smul_wedmd_residual_integral {μ 𝕜 : Type*} [Fintype μ
   rw [intervalIntegral.integral_add hint1 hint2,
     integral_wedmdTestFunc_smul_eq hp0 hr_pos hc_lo hc_hi hg_on,
     integral_deriv_smul_eq_neg_integral_smul_deriv (wedmdTestFunc_zero_of_mem_Icc hp0 hr_pos hc_lo)
-      (wedmdTestFunc_tf_of_mem_Icc hp0 hr_pos hc_hi) (contDiff_one_wedmdTestFunc hp r c) hRm,
+      (wedmdTestFunc_tf_of_mem_Icc hp0 hr_pos hc_hi)
+      (contDiff_one_wedmdTestFunc hp r hr_pos c) hRm,
     integral_wedmdTestFunc_smul_eq hp0 hr_pos hc_lo hc_hi hq'_on,
     ← sub_eq_add_neg, ← smul_sub, smul_smul,
     show (1 / 2 : ℝ) = r⁻¹ * (r / 2) by field_simp [hr_pos.ne']]
@@ -1094,15 +1104,15 @@ private lemma ibp_true_weak_residual_scalar {p r c tf : ℝ} {R0 : ℝ → ℝ}
       ∫ t in (0 : ℝ)..tf, wedmdTestFunc p r c t * (R0 t - deriv R0 t) := by
   have hp0 : 0 < p := zero_lt_one.trans hp
   have hint1 : IntervalIntegrable (fun t ↦ wedmdTestFunc p r c t * R0 t) volume 0 tf :=
-    ((continuous_wedmdTestFunc hp0 r c).mul hR0.continuous).intervalIntegrable 0 tf
+    ((continuous_wedmdTestFunc hp0 r hr c).mul hR0.continuous).intervalIntegrable 0 tf
   have hint2 : IntervalIntegrable (fun t ↦ deriv (wedmdTestFunc p r c) t * R0 t) volume 0 tf :=
-    ((contDiff_one_wedmdTestFunc hp r c).continuous_deriv_one.mul hR0.continuous).intervalIntegrable
-      0 tf
+    ((contDiff_one_wedmdTestFunc hp r hr c).continuous_deriv_one.mul
+      hR0.continuous).intervalIntegrable 0 tf
   have hint3 : IntervalIntegrable (fun t ↦ wedmdTestFunc p r c t * deriv R0 t) volume 0 tf :=
-    ((continuous_wedmdTestFunc hp0 r c).mul hR0.continuous_deriv_one).intervalIntegrable 0 tf
+    ((continuous_wedmdTestFunc hp0 r hr c).mul hR0.continuous_deriv_one).intervalIntegrable 0 tf
   have hibp := integral_deriv_smul_eq_neg_integral_smul_deriv
     (wedmdTestFunc_zero_of_mem_Icc hp0 hr hc_lo) (wedmdTestFunc_tf_of_mem_Icc hp0 hr hc_hi)
-    (contDiff_one_wedmdTestFunc hp r c) hR0
+    (contDiff_one_wedmdTestFunc hp r hr c) hR0
   simp only [smul_eq_mul] at hibp
   rw [intervalIntegral.integral_add hint1 hint2, hibp, ← sub_eq_add_neg,
     ← intervalIntegral.integral_sub hint1 hint3]
@@ -1193,9 +1203,10 @@ theorem wedmd_rescaled_residual_sign_and_limit_counterexample :
         wedmdTestFunc p 1 c t * (t - 1) ^ 2 := fun t ↦ by dsimp only [R0]; ring
     simp_rw [hcongr]
     refine intervalIntegral.integral_pos (by norm_num [tf])
-      ((continuous_wedmdTestFunc (by norm_num [p]) 1 c).mul
+      ((continuous_wedmdTestFunc (by norm_num [p]) 1 (by norm_num) c).mul
         ((continuous_id.sub continuous_const).pow 2)).continuousOn
-      (fun t _ ↦ mul_nonneg (wedmdTestFunc_nonneg p 1 c t) (sq_nonneg _))
+      (fun t _ ↦ mul_nonneg (wedmdTestFunc_nonneg p 1 (by norm_num [p]) (by norm_num) c t)
+        (sq_nonneg _))
       ⟨5 / 4, by norm_num [tf], mul_pos ?_ (by norm_num)⟩
     dsimp only [p, c]; rw [wedmdTestFunc_apply, wedmdRefBump_pos_iff (by norm_num)]; norm_num
   have hpaper_nonpos : (∫ τ in (-1 : ℝ)..1,

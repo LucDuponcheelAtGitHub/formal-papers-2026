@@ -18,18 +18,18 @@ import TauCeti.Geometry.Manifold.VectorField.Related
 /-!
 # Dual Fouling Operator and Non-Nijenhuisness
 
-This module formalizes Remark 3.5 (`\label{3.4'}`, lines 395–418) of `ReebCosy.tex`
+This module formalizes Remark 3.5 (lines 395–418) of `ReebCosy.tex`
 (`arXiv:2607.17407v2`):
 
 1. **Dual `(1, 1)`-tensor field `\mathcal{N}`**: `dualFoulingOperator` defined as
    `\mathcal{N}_\alpha = \#_{\omega_Q} \circ \flat_{\omega_\Psi} : T_\alpha(T^*Q) \to
-   T_\alpha(T^*Q)`, together with the identity `\mathcal{N}_\alpha = \#_{\omega_Q} \circ
-   L_\Psi(\alpha) \circ \flat_{\omega_Q}` (eq. `(3.3')` in `ReebCosy.tex:399` writes
-   `\mathcal{N} := \#_{\omega_Q} \circ L_\Psi` for this tangent-bundle endomorphism dual to
-   `L_\Psi`) and the duality relation `(L_\Psi \beta)(X) = \beta(\mathcal{N} X)`.
+   `\mathcal{N}_\alpha = \#_{\omega_Q} \circ L_\Psi(\alpha) \circ \flat_{\omega_Q}`
+   (Eq. `(3.4)` in `ReebCosy.tex:399` writes `\mathcal{N} := \#_{\omega_Q} \circ L_\Psi` for this
+   tangent-bundle endomorphism dual to `L_\Psi`) and the duality relation
+   `(L_\Psi \beta)(X) = \beta(\mathcal{N} X)`.
 2. **Associated `2`-form `\omega_{\mathcal{N}}`**: `dualFoulingTwoForm` satisfying
-   `\omega_{\mathcal{N}}(\alpha)(X, Y) = \omega_Q(\alpha)(\mathcal{N}_\alpha X, Y)` (eq. `(3.3'')`),
-   its equality `\omega_{\mathcal{N}} = \omega_\Psi` (eq. `(3.3''')`), closedness of
+   `\omega_{\mathcal{N}}(\alpha)(X, Y) = \omega_Q(\alpha)(\mathcal{N}_\alpha X, Y)` (Eq. `(3.5)`),
+   its equality `\omega_{\mathcal{N}} = \omega_\Psi` (Eq. `(3.6)`), closedness of
    `\omega_{\mathcal{N}}`, and symplectic self-adjointness
    `\omega_Q(\alpha)(\mathcal{N}_\alpha X, Y) = \omega_Q(\alpha)(X, \mathcal{N}_\alpha Y)`.
 3. **Non-Nijenhuisness**: definition of the Nijenhuis torsion `nijenhuisTorsion` of a tangent-bundle
@@ -52,7 +52,7 @@ This module formalizes Remark 3.5 (`\label{3.4'}`, lines 395–418) of `ReebCosy
 ## Source correspondence
 
 - `ReebCosy.tex` (`arXiv:2607.17407v2`): Section 3, Remark 3.5
-  (`\label{3.4'}`, lines 395–418, equations `\label{3.3'}`).
+  (lines 395–418, Eqs. (3.4)–(3.6)).
 -/
 
 public section
@@ -103,7 +103,7 @@ theorem flat_symplecticForm_dualFoulingOperator (Ψ : BundleMapOverId I Q)
   rw [dualFoulingOperator_apply, hinv.self_apply_inverse]
 
 /-- Characterization `\mathcal{N}_\alpha = \#_{\omega_Q} \circ L_\Psi(\alpha) \circ
-\flat_{\omega_Q}` (Remark 3.5, eq. `(3.3')`, `ReebCosy.tex:399`, where `#_{\omega_Q} \circ L_\Psi`
+\flat_{\omega_Q}` (Remark 3.5, Eq. `(3.4)`, `ReebCosy.tex:399`, where `#_{\omega_Q} \circ L_\Psi`
 denotes the tangent-bundle endomorphism dual to `L_\Psi`). -/
 theorem dualFoulingOperator_eq_sharp_comp_foulingOperator_comp_flat (Ψ : BundleMapOverId I Q)
     (α : CotangentBundle I Q) :
@@ -236,7 +236,7 @@ private theorem dualFoulingTwoFormAt_eq (Ψ : BundleMapOverId I Q) (α : Cotange
 
 /-- The `2`-form `\omega_{\mathcal{N}}` on `T^*Q` defined by
 `\omega_{\mathcal{N}}(\alpha)(X, Y) = \omega_Q(\alpha)(\mathcal{N}_\alpha X, Y)`
-(Remark 3.5, eq. `(3.3'')`, `ReebCosy.tex:403`). -/
+(Remark 3.5, Eq. `(3.5)`, `ReebCosy.tex:403`). -/
 def dualFoulingTwoForm (Ψ : BundleMapOverId I Q) :
     SmoothTwoForm (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) (CotangentBundle I Q) :=
   ⟨dualFoulingTwoFormAt Ψ, by
@@ -244,7 +244,7 @@ def dualFoulingTwoForm (Ψ : BundleMapOverId I Q) :
       funext (dualFoulingTwoFormAt_eq Ψ)
     exact heq.symm ▸ (pulledBackSymplecticForm Ψ).2⟩
 
-/-- Pointwise evaluation identity `(3.3'')` for `dualFoulingTwoForm`:
+/-- Pointwise evaluation identity, Eq. `(3.5)`, for `dualFoulingTwoForm`:
 `\omega_{\mathcal{N}}(\alpha)(X, Y) = \omega_Q(\alpha)(\mathcal{N}_\alpha X, Y)`. -/
 theorem dualFoulingTwoForm_eval₂ (Ψ : BundleMapOverId I Q) (α : CotangentBundle I Q)
     (X Y : TangentSpace (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) α) :
@@ -253,7 +253,7 @@ theorem dualFoulingTwoForm_eval₂ (Ψ : BundleMapOverId I Q) (α : CotangentBun
   rw [SmoothBundleForm.eval₂_apply]
   rfl
 
-/-- Equality `(3.3''')` (`ReebCosy.tex:407`):
+/-- Equality `(3.6)` (`ReebCosy.tex:407`):
 `\omega_{\mathcal{N}} = \omega_\Psi = \Psi^* \omega_Q`. -/
 theorem dualFoulingTwoForm_eq_pulledBackSymplecticForm (Ψ : BundleMapOverId I Q) :
     dualFoulingTwoForm Ψ = pulledBackSymplecticForm Ψ := by
@@ -558,7 +558,7 @@ private theorem mlieBracket_const_pull_e2 (X Y : (E2 × F2) → E2 × F2)
       (W := fun z : E2 × F2 ↦ (Y z : TangentSpace 𝓘(ℝ, E2 × F2) z)))
     (toProdE2 α))
 
-/-- **Remark 3.5 (non-Nijenhuisness)** (`\label{3.4'}`, `ReebCosy.tex:412`): the dual
+/-- **Remark 3.5 (non-Nijenhuisness)** (`ReebCosy.tex:412`): the dual
 `(1, 1)`-tensor field `\mathcal{N}` of a bundle map over the identity on `T*Q` is not, in general,
 Nijenhuis. Concretely, for `Q = EuclideanSpace ℝ (Fin 2)` and `Ψ(q, p) = (q, (0, q₀ p₁))`, the
 Nijenhuis torsion `N_{\mathcal{N}}(∂_{q₁}, ∂_{p₁})` of the smooth coordinate vector fields is

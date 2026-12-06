@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -41,14 +41,14 @@ and the exact algebraic decomposition of $\varphi'(u)$ used in `FreeEnergyTheore
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`:
-  - Section 2.1 (`article.tex`, lines 852--880): Guerra interpolation $\varphi(u)$, $\varphi(0)$,
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`:
+  - Section 2.2 (`arxiv.tex`, lines 925--974): Guerra interpolation $\varphi(u)$, $\varphi(0)$,
     and Gaussian integration-by-parts identity for $\varphi'(u)$.
 
 ## Formalization Notes
 
-None in this module (note `article.tex` line 871 omits the factor $t/4$ on the cross term,
-a benign typographical slip).
+None in this module (`arXiv:2604.25535v2`, lines 948--958, includes the $t/4$ factor in
+$U(\sigma^1, \sigma^2)$ and $\varphi'(u)$).
 -/
 
 public section

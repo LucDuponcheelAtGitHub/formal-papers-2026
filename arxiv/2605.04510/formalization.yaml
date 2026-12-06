@@ -46,14 +46,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "See README.md (Formalization Notes): Section 5.1 Proposition 1 earlier-shift closure hypothesis (with fireDemand q t₁ < J), Appendix B.2 demand reconstruction sign, uniform 1-based indexing in Appendices A.2/A.3/B.3, Theorem 1 / Appendix B.3 gamma normalization in GUB robustness, and Algorithm 2/7 restricted master/GUB-pool instantiations."
+  divergences: "See README.md (Formalization Notes): Section 5.1 Proposition 1 earlier-shift closure hypothesis (with fireDemand q t₁ < J), Appendix B.2 demand reconstruction sign, uniform 1-based indexing and 1 ≤ T / zero-crew-cost converse assumptions in Appendices A.2–A.3, Theorem 1 / Appendix B.3 1/|G_u| normalization in GUB robustness, and Algorithms 1, 2, and 7 exact Farkas dual-ray pricing and GUB cut-pool instantiations."
 
 review:
   status: "agent-reviewed"

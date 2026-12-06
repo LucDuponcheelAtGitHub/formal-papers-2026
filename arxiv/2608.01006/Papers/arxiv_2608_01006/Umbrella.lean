@@ -14,11 +14,12 @@ module
 public import Papers.arxiv_2608_01006.AgeDispersion
 public import Papers.arxiv_2608_01006.HigherOrderAoi
 public import Papers.arxiv_2608_01006.MG11Preemption
-public import Papers.arxiv_2608_01006.MG11Thinning
 public import Papers.arxiv_2608_01006.MG11Cycle
 public import Papers.arxiv_2608_01006.MG11CycleMoments
 public import Papers.arxiv_2608_01006.MG11Process
 public import Papers.arxiv_2608_01006.GammaAnalysis
+
+import Papers.arxiv_2608_01006.MG11Thinning
 
 /-!
 # Age Dispersion and Higher-Order AoI in Status Update Systems (`arXiv:2608.01006v1`)
@@ -31,76 +32,72 @@ Higher-Order AoI in Status Update Systems"*, `arXiv:2608.01006v1`
 ## Scope and Structure
 
 Every definition, remark, lemma, theorem, and analytical comparison in `arXiv:2608.01006v1` is
-formalized inside `namespace Papers.«arxiv-2608.01006»` across eight modules:
+formalized inside `namespace Papers.arxiv_2608_01006` across eight modules:
 
-1. `Papers.«arxiv-2608.01006».AgeDispersion` (Sections I, II-A, II-B): sample-path update index
+1. `Papers.arxiv_2608_01006.AgeDispersion` (Sections I, II-A, II-B): sample-path update index
    $N(\tau)$, AoI $\Delta(\tau)$, first-order age dispersion $D(\tau)$, parallelogram areas
    $Q_i = X_i Y_{i+1}$, finite-horizon averages $\overline{D}_n$, stationary ensemble average
    $\overline{D}$, almost-sure ergodic convergence, and system-time decomposition
    $X_i = Y_i + T_{i-1} - T_i$.
-2. `Papers.«arxiv-2608.01006».HigherOrderAoi` (Section III): $k$-th order age dispersion
+2. `Papers.arxiv_2608_01006.HigherOrderAoi` (Section III): $k$-th order age dispersion
    $D^{(k)}(\tau)$, prior age dispersions $D_j(\tau)$, telescoping sum, prior parallelogram areas
    $Q_i^j = Y_{i+1} X_{i-j+1}$, $k$-th order AoI $\Delta^{(k)}(\tau)$, fundamental decomposition
    $\Delta^{(k)} = \Delta + \overline{D}^{(k-1)}$, and almost-sure ergodic convergence.
-3. `Papers.«arxiv-2608.01006».MG11Preemption` (Sections II-B, III): service-time Laplace
+3. `Papers.arxiv_2608_01006.MG11Preemption` (Sections II-B, III): service-time Laplace
    transforms $L_S(s)$ and $L'_S(s)$, closed-form M/G/1/1 formulas `mg11MeanInterdeparture`,
    `mg11PreemptiveDispersion`, `mg11NonPreemptiveDispersion`, `mg11MeanAoi`, `mg11MeanKthAoi`,
    and weighted sum objective `mg11WeightedObjective`.
-4. `Papers.«arxiv-2608.01006».MG11Thinning` (Section II-B): Poisson $\theta$-thinning of marked
+4. `Papers.arxiv_2608_01006.MG11Thinning` (Section II-B): Poisson $\theta$-thinning of marked
    arrival streams (`mg11PreemptStreamLaw`, `mg11ThinnedClock`,
    `hasLaw_mg11ThinnedClock_expMeasure`).
-5. `Papers.«arxiv-2608.01006».MG11Cycle` (Sections II-B, III): single renewal cycle space
+5. `Papers.arxiv_2608_01006.MG11Cycle` (Sections II-B, III): single renewal cycle space
    `MG11Cycle`, raw-stream pushforward coupling `map_mg11RawCycleLaw_eq_mg11CycleLaw`,
    single-attempt moments, busy-period completion partition, and almost-sure cycle bounds.
-6. `Papers.«arxiv-2608.01006».MG11CycleMoments` (Sections II-B, III): exact first and second
+6. `Papers.arxiv_2608_01006.MG11CycleMoments` (Sections II-B, III): exact first and second
    renewal-cycle moments of $T$, $B$, and $Y = I + B$ on `mg11CycleLaw`, and derivation of
    `mg11MeanAoi` (`mg11Cycle_aoi_eq_mg11MeanAoi`).
-7. `Papers.«arxiv-2608.01006».MG11Process` (Sections II-B, III): stationary ergodic M/G/1/1
+7. `Papers.arxiv_2608_01006.MG11Process` (Sections II-B, III): stationary ergodic M/G/1/1
    process `mg11ProcessLaw` on `ℕ → MG11Cycle`, almost-sure monotonicity and causality, zero-bridge
    ensemble identities, almost-sure ergodic time-average convergence, and the non-preemptive
    ($\theta = 0$) stationary ergodic process `mg11NonPreemptiveProcessLaw`.
-8. `Papers.«arxiv-2608.01006».GammaAnalysis` (Section IV): Gamma service-time specialization
+8. `Papers.arxiv_2608_01006.GammaAnalysis` (Section IV): Gamma service-time specialization
    (`gammaMeasure κ β`), hazard-rate trichotomy (`IsDFR`/`IsIFR`), preemptive vs. non-preemptive
    trichotomy, $\theta$- and $\lambda$-monotonicity, sharp monotonicity thresholds, and exact
    numerical benchmarks from Figures 4–6.
 
 ## Main declarations
 
-- `Papers.«arxiv-2608.01006».avgAgeDispersion_mg11_eq`: zero-bridge-hypothesis stationary average
+- `Papers.arxiv_2608_01006.avgAgeDispersion_mg11_eq`: zero-bridge-hypothesis stationary average
   age dispersion $\overline{D} = \mathrm{mg11MeanInterdeparture}\,\nu\,\lambda\,\theta$ on
   `mg11ProcessLaw ν lam theta`.
-- `Papers.«arxiv-2608.01006».avgKthAgeDispersion_mg11_eq`: zero-bridge-hypothesis stationary
+- `Papers.arxiv_2608_01006.avgKthAgeDispersion_mg11_eq`: zero-bridge-hypothesis stationary
   $(k-1)$-th order age dispersion
   $\overline{D}^{(k-1)} = (k - 1)\,\mathrm{mg11MeanInterdeparture}\,\nu\,\lambda\,\theta$.
-- `Papers.«arxiv-2608.01006».avgKthAoi_mg11_eq`: zero-bridge-hypothesis stationary average $k$-th
+- `Papers.arxiv_2608_01006.avgKthAoi_mg11_eq`: zero-bridge-hypothesis stationary average $k$-th
   order AoI $\Delta^{(k)} = \mathrm{mg11MeanKthAoi}\,\nu\,\lambda\,\theta\,k$.
-- `Papers.«arxiv-2608.01006».ae_tendsto_timeAvgKthAoi_mg11`: almost-sure ergodic convergence of
+- `Papers.arxiv_2608_01006.ae_tendsto_timeAvgKthAoi_mg11`: almost-sure ergodic convergence of
   $\overline{\Delta}_n^{(k)}(\omega)$ to `mg11MeanKthAoi ν lam theta k`.
-- `Papers.«arxiv-2608.01006».avgAgeDispersion_mg11_nonPreemptive_eq`: zero-bridge-hypothesis
+- `Papers.arxiv_2608_01006.avgAgeDispersion_mg11_nonPreemptive_eq`: zero-bridge-hypothesis
   non-preemptive ($\theta = 0$) stationary average age dispersion
   $\overline{D} = \overline{D}_{\mathrm{NP}} = \mathbb{E}[S] + 1/\lambda$.
-- `Papers.«arxiv-2608.01006».exists_stationary_mg11_gamma_witness`: genuine stochastic stationary
+- `Papers.arxiv_2608_01006.exists_stationary_mg11_gamma_witness`: genuine stochastic stationary
   ergodic M/G/1/1 witness on `mg11ProcessLaw (gammaMeasure 1 1) 2 1` with almost-sure strict
   monotonicity, exact ensemble values $3/2$ and $9/2$, and almost-sure ergodic convergence to $9/2$.
 
 ## Source correspondence
 
 - `Age_Dispersion.tex` (`arXiv:2608.01006v1`):
-  `\label{System Model}`, `\label{mnb00}`, `\label{oointr}`, `\label{oointr-partition}`,
-  `\label{oointr01}`, `\label{oointr02}`, `\label{mg11 analysis}`, `\label{XYT-MG11}`,
-  `\label{Age_d_general_2}`, `\label{age_disp_mg11}`, `\label{Remark-1}`, `\label{Dbar_P}`,
-  `\label{K-oointr}`, `\label{Dk-telescoping}`, `\label{K-oointr-v2}`, `\label{K-oointr-sum}`,
-  `\label{eqn:Qij-XY}`, `\label{K-oointr2}`, `\label{k-oointr02}`, `\label{lemma3}`,
-  `\label{coro_2}`, `\label{K_AoI_MG}`, `\label{hiorderdispersion}`, `\label{results}`,
-  `\label{MG_Gamma}`, `\label{MG_Gamma_1am}`, `\label{Dp_Dnp}`.
+  Section II (`Age_Dispersion.tex:135-306`, Eqs. (1)–(10), Remark 1);
+  Section III (`Age_Dispersion.tex:322-484`, Eqs. (11)–(23), Definition 1, Lemma 1, Remark 2,
+  Theorem 1); Section IV (`Age_Dispersion.tex:498-760`, Figs. 4–6).
 
 ## Formalization notes
 
 Two qualitative monotonicity remarks in Section IV of `Age_Dispersion.tex` (`arXiv:2608.01006v1`)
-are clarified with sharp boundary thresholds in `Papers.«arxiv-2608.01006».GammaAnalysis`:
+are clarified with sharp boundary thresholds in `Papers.arxiv_2608_01006.GammaAnalysis`:
 
 1. For $\mathrm{Gamma}(\kappa, \kappa\mu)$ service times with $\kappa > 1$ and $\mu > 0$
-   (Section IV, discussion of Figure 6), the preemptive age dispersion
+   (`Age_Dispersion.tex:743-745`, discussion of Figure 6), the preemptive age dispersion
    $\overline{D}_{\mathrm{P}}(\lambda)$ is not monotone increasing on all of $(0, \infty)$
    (`not_monotoneOn_mg11PreemptiveDispersion_gammaMeasure_of_one_lt`,
    `mg11PreemptiveDispersion_gamma_two_two_counterexample`): it is strictly decreasing on
@@ -110,10 +107,11 @@ are clarified with sharp boundary thresholds in `Papers.«arxiv-2608.01006».Gam
    (`isMinOn_mg11PreemptiveDispersion_gammaMeasure_of_one_lt`), and is strictly increasing on
    $[\kappa\mu/(\kappa - 1), \infty)$
    (`strictMonoOn_mg11PreemptiveDispersion_gammaMeasure_of_one_lt`).
-2. For $\mathrm{Gamma}(2, 2)$ service times at $\lambda = 2$ (Section IV, discussion of
-   Figure 4(c)), the weighted objective $\Delta(\theta) + \alpha\overline{D}(\theta)$ is not
-   monotone increasing on $(0, 1]$ when $\alpha = 0$
-   (`not_monotoneOn_mg11WeightedObjective_gamma_two_two_zero`), and is strictly increasing on
+2. For $\mathrm{Gamma}(2, 2)$ service times at $\lambda = 2$ (`Age_Dispersion.tex:663`, discussion
+   of Figure 4(c)), the weighted objective $\Delta(\theta) + \alpha\overline{D}(\theta)$ is not
+   monotone increasing on $(0, 1]$ whenever $0 \le \alpha < 1$
+   (`not_monotoneOn_mg11WeightedObjective_gamma_two_two_of_lt_one`,
+   `not_monotoneOn_mg11WeightedObjective_gamma_two_two_zero`), and is strictly increasing on
    $(0, \infty)$ whenever $\alpha \ge 1$
    (`strictMonoOn_mg11WeightedObjective_gamma_two_two_of_one_le`).
 -/
@@ -139,30 +137,30 @@ theorem avgAgeDispersion_mg11_eq (ν : Measure ℝ) [IsProbabilityMeasure ν]
       mg11MeanInterdeparture ν lam theta :=
   mg11Process_avgAgeDispersion_eq ν hν hlam htheta hi
 
-/-- **Headline M/G/1/1 higher-order age dispersion (Eq. (20))**: on the canonical stationary
-ergodic M/G/1/1 process `mg11ProcessLaw ν lam theta`, for $i \ge 1$ and $k \in \mathbb{N}$,
+/-- **Headline M/G/1/1 higher-order age dispersion (Eq. (23))**: on the canonical stationary
+ergodic M/G/1/1 process `mg11ProcessLaw ν lam theta`, for $i \ge 1$, $k \ge 1$, and $k - 1 \le i$,
 $$\overline{D}^{(k-1)} = (k - 1)\,\frac{L_S(\lambda\theta)(\theta - 1) + 1}
 {\lambda\theta L_S(\lambda\theta)}.$$ -/
 theorem avgKthAgeDispersion_mg11_eq (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (hν : ∀ᵐ x ∂ν, 0 ≤ x) {lam theta : ℝ} (hlam : 0 < lam) (htheta : 0 < theta)
-    {i : ℕ} (hi : 1 ≤ i) (k : ℕ) :
+    {i : ℕ} (hi : 1 ≤ i) (k : ℕ) (hk : 1 ≤ k) (hik : k - 1 ≤ i) :
     avgKthAgeDispersion (mg11ProcessLaw ν lam theta)
       (fun m ω ↦ mg11ProcessInterarrival ω m) (fun m ω ↦ mg11ProcessInterdeparture ω m) (k - 1) i =
-      ((k - 1 : ℕ) : ℝ) * mg11MeanInterdeparture ν lam theta :=
-  mg11Process_avgKthAgeDispersion_eq ν hν hlam htheta hi k
+      ((k : ℝ) - 1) * mg11MeanInterdeparture ν lam theta :=
+  mg11Process_avgKthAgeDispersion_eq ν hν hlam htheta hi k hk hik
 
-/-- **Headline M/G/1/1 average $k$-th order AoI (Theorem 1, Eqs. (18)–(19))**: on the canonical
-stationary ergodic M/G/1/1 process `mg11ProcessLaw ν lam theta`, for $i \ge 1$ and
-$k \in \mathbb{N}$,
+/-- **Headline M/G/1/1 average $k$-th order AoI (Theorem 1, Eqs. (21)–(22))**: on the canonical
+stationary ergodic M/G/1/1 process `mg11ProcessLaw ν lam theta`, for $i \ge 1$, $k \ge 1$, and
+$k - 1 \le i$,
 $$\Delta^{(k)} = \Delta + (k - 1)\frac{L_S(\lambda\theta)(\theta - 1) + 1}
 {\lambda\theta L_S(\lambda\theta)}.$$ -/
 theorem avgKthAoi_mg11_eq (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (hν : ∀ᵐ x ∂ν, 0 ≤ x) {lam theta : ℝ} (hlam : 0 < lam) (htheta : 0 < theta)
-    {i : ℕ} (hi : 1 ≤ i) (k : ℕ) :
+    {i : ℕ} (hi : 1 ≤ i) (k : ℕ) (hk : 1 ≤ k) (hik : k - 1 ≤ i) :
     avgKthAoi (mg11ProcessLaw ν lam theta)
       (fun m ω ↦ mg11ProcessSystemTime ω m) (fun m ω ↦ mg11ProcessInterarrival ω m)
       (fun m ω ↦ mg11ProcessInterdeparture ω m) k i = mg11MeanKthAoi ν lam theta k :=
-  mg11Process_avgKthAoi_eq ν hν hlam htheta hi k
+  mg11Process_avgKthAoi_eq ν hν hlam htheta hi k hk hik
 
 /-- **Almost-sure ergodic convergence of time-average $k$-th order AoI in M/G/1/1**: for $k \ge 1$
 and almost every sample path $\omega$ under `mg11ProcessLaw ν lam theta`,
@@ -225,7 +223,8 @@ theorem exists_stationary_mg11_gamma_witness :
       (ae_strictMono_mg11ProcessGenTime (gammaMeasure 1 1) hν two_pos one_pos),
     ?_, ?_, ?_⟩
   · rw [avgAgeDispersion_mg11_eq (gammaMeasure 1 1) hν two_pos one_pos (by decide), hbench.1]
-  · rw [avgKthAoi_mg11_eq (gammaMeasure 1 1) hν two_pos one_pos (by decide) 3, hk3]
+  · rw [avgKthAoi_mg11_eq (gammaMeasure 1 1) hν two_pos one_pos (by decide) 3 (by decide)
+      (by decide), hk3]
   · simpa only [hk3] using
       ae_tendsto_timeAvgKthAoi_mg11 (gammaMeasure 1 1) hν two_pos one_pos (k := 3) (by decide)
 

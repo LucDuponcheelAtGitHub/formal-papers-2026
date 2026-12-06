@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vanshika Datta, C. Nahak, "Robust sensor
-   coverage in the presence of spatial obstacles and exclusion zones", arXiv:2607.11449,
+   coverage in the presence of spatial obstacles and exclusion zones", arXiv:2607.11449v3,
    https://arxiv.org/abs/2607.11449. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2607_11449.RobustFeasibilityModel
 
 End-to-end integration of the three components formalized for Vanshika Datta and C. Nahak,
 *Robust sensor coverage in the presence of spatial obstacles and exclusion zones*
-(`arXiv:2607.11449`, `main.tex`), under standard Lean axioms:
+(`arXiv:2607.11449v3`, `main.tex`), under standard Lean axioms:
 
 - **PTZ clipped footprint (`ptzClippedFootprint`)**: connects `PTZCamera` range and
   horizontal field-of-view parameters to `clippedSensingRegion` and `sensingRegion2D`, proving
@@ -52,10 +52,10 @@ End-to-end integration of the three components formalized for Vanshika Datta and
 ## Source correspondence
 
 Integrates Sections 2.1–2.2, 3.1–3.4, and 4.1–4.5 of `main.tex`
-(`arXiv:2607.11449`).
+(`arXiv:2607.11449v3`).
 -/
 
-@[expose] public section
+public section
 
 open EuclideanGeometry MeasureTheory Metric Set
 open scoped InnerProductSpace Pointwise
@@ -66,7 +66,7 @@ namespace Papers.arxiv_2607_11449
 
 /-- Effective 2D ground sensing footprint of a `PTZCamera` positioned at `s` with orientation
 `o`, clipped by occluded regions `occluded` and exclusion zones `excl`. -/
-noncomputable def ptzClippedFootprint (cam : PTZCamera) (s : EuclideanSpace ℝ (Fin 2))
+@[expose] noncomputable def ptzClippedFootprint (cam : PTZCamera) (s : EuclideanSpace ℝ (Fin 2))
     (occluded excl : Set (EuclideanSpace ℝ (Fin 2))) (o : ℝ) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   clippedSensingRegion s cam.minRange cam.maxRange o cam.horizFOV occluded excl
@@ -79,7 +79,7 @@ lemma ptzClippedFootprint_def (cam : PTZCamera) (s : EuclideanSpace ℝ (Fin 2))
   rfl
 
 /-- Membership characterization for `Papers.arxiv_2607_11449.ptzClippedFootprint`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_ptzClippedFootprint_iff {cam : PTZCamera} {s p : EuclideanSpace ℝ (Fin 2)}
     {occluded excl : Set (EuclideanSpace ℝ (Fin 2))} {o : ℝ} :
     p ∈ ptzClippedFootprint cam s occluded excl o ↔
@@ -96,7 +96,7 @@ theorem ptzClippedFootprint_area_le {cam : PTZCamera} (hcam : cam.IsPhysical)
       cam.horizFOV / 2 * (cam.maxRange ^ 2 - cam.minRange ^ 2) := by
   have hmin_nn : 0 ≤ cam.minRange := by
     rw [PTZCamera.minRange_def]
-    linarith [hcam.1]
+    linarith [((PTZCamera.isPhysical_iff cam).mp hcam).1]
   have hfov := cam.horizFOV_mem_Ioo hcam
   exact measureReal_clippedSensingRegion_le s hmin_nn hrR hfov.1.le
     (hfov.2.le.trans (by linarith [Real.pi_pos])) occluded excl
@@ -114,7 +114,7 @@ theorem ptzClippedFootprint_cuboid_area {cam : PTZCamera} (hcam : cam.IsPhysical
           (2 * (h - obs.height) ^ 2) := by
   have hmin_nn : 0 ≤ cam.minRange := by
     rw [PTZCamera.minRange_def]
-    linarith [hcam.1]
+    linarith [((PTZCamera.isPhysical_iff cam).mp hcam).1]
   have hfov := cam.horizFOV_mem_Ioo hcam
   rw [ptzClippedFootprint_def]
   exact measureReal_clippedSensingRegion_cuboid s hmin_nn hrR hfov.1.le
@@ -140,17 +140,19 @@ theorem robustPTZPipeline_invariants {m t : ℕ}
     (occl excl : Fin m → Set (EuclideanSpace ℝ (Fin 2)))
     (o₀ : Fin m → ℝ) (grid : Finset (EuclideanSpace ℝ (Fin 2)))
     (targets : Fin t → EuclideanSpace ℝ (Fin 2)) (cands : List ℝ) :
-    let sρ := fun i ↦ robustLocation (s₀ i) (u i) (ρ i)
+    (let sρ := fun i ↦ robustLocation (s₀ i) (u i) (ρ i)
     let cov := fun i θ ↦ ptzClippedFootprint (cams i) (sρ i) (occl i) (excl i) θ
     let o₁ := ragcSweep (fun _ ↦ true) cov o₀ grid cands
     let o₂ := ratcSweep (fun _ ↦ true) cov targets o₁ cands
     let G := targetCovMatrix cov targets o₂
     let z := ratsSchedule G (fun _ ↦ true)
     (∀ i, sρ i ∈ closedUncertaintySet2D (s₀ i) (α i)) ∧
-      gridCovObjective cov o₀ grid ≤ gridCovObjective cov o₁ grid ∧
-      coveredTargetsCount cov targets o₁ ≤ coveredTargetsCount cov targets o₂ ∧
+      gridCovObjective (fun _ ↦ true) cov o₀ grid ≤
+        gridCovObjective (fun _ ↦ true) cov o₁ grid ∧
+      coveredTargetsCount (fun _ ↦ true) cov targets o₁ ≤
+        coveredTargetsCount (fun _ ↦ true) cov targets o₂ ∧
       activeSensorCount z ≤ m ∧
-      (IsKTargetCovered G 1 → IsActiveKTargetCovered G z 1) := by
+      (IsKTargetCovered G 1 → IsActiveKTargetCovered G z 1)) := by
   intro sρ cov o₁ o₂ G z
   refine ⟨fun i ↦ robustLocation_mem_closedUncertaintySet2D (hρ_nn i) (hρα i),
     gridCovObjective_le_ragcSweep _ cov o₀ grid cands,
@@ -170,17 +172,19 @@ theorem robustPTZPipelineK_invariants {m t : ℕ} (k : ℕ)
     (occl excl : Fin m → Set (EuclideanSpace ℝ (Fin 2)))
     (o₀ : Fin m → ℝ) (grid : Finset (EuclideanSpace ℝ (Fin 2)))
     (targets : Fin t → EuclideanSpace ℝ (Fin 2)) (cands : List ℝ) :
-    let sρ := fun i ↦ robustLocation (s₀ i) (u i) (ρ i)
+    (let sρ := fun i ↦ robustLocation (s₀ i) (u i) (ρ i)
     let cov := fun i θ ↦ ptzClippedFootprint (cams i) (sρ i) (occl i) (excl i) θ
     let o₁ := ragcSweep (fun _ ↦ true) cov o₀ grid cands
     let o₂ := ratcSweep (fun _ ↦ true) cov targets o₁ cands
     let G := targetCovMatrix cov targets o₂
     let z := ratsScheduleK G k (fun _ ↦ true)
     (∀ i, sρ i ∈ closedUncertaintySet2D (s₀ i) (α i)) ∧
-      gridCovObjective cov o₀ grid ≤ gridCovObjective cov o₁ grid ∧
-      coveredTargetsCount cov targets o₁ ≤ coveredTargetsCount cov targets o₂ ∧
+      gridCovObjective (fun _ ↦ true) cov o₀ grid ≤
+        gridCovObjective (fun _ ↦ true) cov o₁ grid ∧
+      coveredTargetsCount (fun _ ↦ true) cov targets o₁ ≤
+        coveredTargetsCount (fun _ ↦ true) cov targets o₂ ∧
       activeSensorCount z ≤ m ∧
-      (IsKTargetCovered G k → IsActiveKTargetCovered G z k) := by
+      (IsKTargetCovered G k → IsActiveKTargetCovered G z k)) := by
   intro sρ cov o₁ o₂ G z
   refine ⟨fun i ↦ robustLocation_mem_closedUncertaintySet2D (hρ_nn i) (hρα i),
     gridCovObjective_le_ragcSweep _ cov o₀ grid cands,
@@ -218,7 +222,8 @@ theorem pipelineNomSensors_def : pipelineNomSensors = fun i : Fin 3 ↦ match i 
   ext i k; fin_cases i <;> rfl
 
 /-- Perturbation direction `unitDir 0` applied to the three PTZ sensors. -/
-noncomputable def pipelineShiftDir : Fin 3 → EuclideanSpace ℝ (Fin 2) := fun _ ↦ unitDir 0
+@[expose] noncomputable def pipelineShiftDir : Fin 3 → EuclideanSpace ℝ (Fin 2) :=
+  fun _ ↦ unitDir 0
 
 /-- Definitional unfolding of `Papers.arxiv_2607_11449.pipelineShiftDir`. -/
 theorem pipelineShiftDir_def (i : Fin 3) : pipelineShiftDir i = unitDir 0 := rfl
@@ -226,7 +231,7 @@ theorem pipelineShiftDir_def (i : Fin 3) : pipelineShiftDir i = unitDir 0 := rfl
 /-- Obstacle-clipped PTZ footprint family at the RRF-shifted locations
 `robustLocation (pipelineNomSensors i) (pipelineShiftDir i) (1 / 8)` with shadow from
 `sampleCuboidInFOV` at pole height `h = 4`. -/
-noncomputable def pipelineCov (i : Fin 3) (θ : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] noncomputable def pipelineCov (i : Fin 3) (θ : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   ptzClippedFootprint PTZCamera.samplePTZCamera
     (robustLocation (pipelineNomSensors i) (pipelineShiftDir i) (1 / 8))
     (cuboidGroundShadow sampleCuboidInFOV 4) ∅ θ
@@ -238,7 +243,7 @@ theorem pipelineCov_def (i : Fin 3) (θ : ℝ) :
       (cuboidGroundShadow sampleCuboidInFOV 4) ∅ θ := rfl
 
 /-- Four-point monitoring grid in `EuclideanSpace ℝ (Fin 2)` for the integrated PTZ pipeline. -/
-noncomputable def pipelineGrid : Finset (EuclideanSpace ℝ (Fin 2)) := by
+@[expose] noncomputable def pipelineGrid : Finset (EuclideanSpace ℝ (Fin 2)) := by
   classical
   exact {planarPoint 8 0, planarPoint 30 0, planarPoint 200 100, planarPoint 200 162}
 
@@ -279,13 +284,13 @@ theorem pipelineRoiB_def : pipelineRoiB = fun k : Fin 4 ↦ match k with
   ext k; fin_cases k <;> rfl
 
 /-- Candidate orientations `[0, π / 2, π, 3 * π / 2]` for the integrated PTZ pipeline. -/
-noncomputable def pipelineCands : List ℝ := [0, Real.pi / 2, Real.pi, 3 * Real.pi / 2]
+@[expose] noncomputable def pipelineCands : List ℝ := [0, Real.pi / 2, Real.pi, 3 * Real.pi / 2]
 
 /-- Definitional unfolding of `Papers.arxiv_2607_11449.pipelineCands`. -/
 theorem pipelineCands_def : pipelineCands = [0, Real.pi / 2, Real.pi, 3 * Real.pi / 2] := rfl
 
 /-- Initial sensor orientations pointing west (`π`) for the integrated PTZ pipeline. -/
-noncomputable def pipelineInitOrient : Fin 3 → ℝ := fun _ ↦ Real.pi
+@[expose] noncomputable def pipelineInitOrient : Fin 3 → ℝ := fun _ ↦ Real.pi
 
 /-- Definitional unfolding of `Papers.arxiv_2607_11449.pipelineInitOrient`. -/
 theorem pipelineInitOrient_def (i : Fin 3) : pipelineInitOrient i = Real.pi := rfl
@@ -553,7 +558,7 @@ private lemma foldl_best_eq_unique_max (score : ℝ → ℕ) {init c : ℝ} {can
 
 private lemma pipeline_gridCovObjective_eval {o : Fin 3 → ℝ}
     (ho : ∀ i : Fin 3, o i ∈ pipelineCands) :
-    gridCovObjective pipelineCov o pipelineGrid = (if o 0 = 0 then 2 else 0) +
+    gridCovObjective (fun _ ↦ true) pipelineCov o pipelineGrid = (if o 0 = 0 then 2 else 0) +
       (if o 1 = Real.pi / 2 ∨ o 2 = 3 * Real.pi / 2 then 1 else 0) +
       (if o 2 = 3 * Real.pi / 2 then 1 else 0) := by
   classical
@@ -563,11 +568,12 @@ private lemma pipeline_gridCovObjective_eval {o : Fin 3 → ℝ}
     Finset.sum_insert (by simp [h12, h13]),
     Finset.sum_insert (by simp [h23]), Finset.sum_singleton]
   have hind : ∀ p P, ((∃ i : Fin 3, p ∈ pipelineCov i (o i)) ↔ P) →
-      gridCovIndicator pipelineCov o p = if P then 1 else 0 := fun p P h ↦ by
+      gridCovIndicator (fun _ ↦ true) pipelineCov o p = if P then 1 else 0 := fun p P h ↦ by
     by_cases hP : P
-    · rw [ite_eq_left_iff.mpr (fun hn ↦ absurd hP hn), gridCovIndicator_eq_one_iff]; exact h.mpr hP
+    · rw [ite_eq_left_iff.mpr (fun hn ↦ absurd hP hn), gridCovIndicator_eq_one_iff]
+      simpa using h.mpr hP
     · rw [ite_eq_right_iff.mpr (fun hp ↦ absurd hp hP), gridCovIndicator_eq_zero_iff]
-      exact fun hc ↦ hP (h.mp hc)
+      simpa using fun hc ↦ hP (h.mp hc)
   rw [hind (planarPoint 8 0) (o 0 = 0) (by simp [pipeline_grid0_cov (ho _)]),
     hind (planarPoint 30 0) (o 0 = 0) (by simp [pipeline_grid1_cov (ho _)]),
     hind (planarPoint 200 100) (o 1 = Real.pi / 2 ∨ o 2 = 3 * Real.pi / 2)
@@ -577,7 +583,7 @@ private lemma pipeline_gridCovObjective_eval {o : Fin 3 → ℝ}
 
 private lemma pipeline_newlyCovered_eval {o : Fin 3 → ℝ} (ho : ∀ s : Fin 3, o s ∈ pipelineCands)
     (i : Fin 3) {θ : ℝ} (hθ : θ ∈ pipelineCands) :
-    newlyCoveredTargetsCount pipelineCov pipelineTargets o i θ = match i with
+    newlyCoveredTargetsCount (fun _ ↦ true) pipelineCov pipelineTargets o i θ = match i with
       | 0 => if θ = Real.pi / 2 then 1 else 0
       | 1 => if θ = Real.pi / 2 ∧ o 2 ≠ 3 * Real.pi / 2 then 1 else 0
       | 2 => if θ = 3 * Real.pi / 2 ∧ o 1 ≠ Real.pi / 2 then 1 else 0 := by
@@ -598,8 +604,8 @@ private lemma pipeline_update_mem {o : Fin 3 → ℝ} (ho : ∀ s : Fin 3, o s �
 private lemma pipeline_ragcSweep_eval :
     let o₁ := ragcSweep (fun _ ↦ true) pipelineCov pipelineInitOrient pipelineGrid pipelineCands
     o₁ 0 = 0 ∧ o₁ 1 = Real.pi / 2 ∧ o₁ 2 = 3 * Real.pi / 2 ∧
-      gridCovObjective pipelineCov pipelineInitOrient pipelineGrid = 0 ∧
-      gridCovObjective pipelineCov o₁ pipelineGrid = 4 := by
+      gridCovObjective (fun _ ↦ true) pipelineCov pipelineInitOrient pipelineGrid = 0 ∧
+      gridCovObjective (fun _ ↦ true) pipelineCov o₁ pipelineGrid = 4 := by
   classical
   obtain ⟨_, hne02, _, hne12, _, hne23⟩ := pipeline_cands_ne
   have ⟨hc0, hc1, hc3⟩ : (0 : ℝ) ∈ pipelineCands ∧ Real.pi / 2 ∈ pipelineCands ∧
@@ -608,7 +614,8 @@ private lemma pipeline_ragcSweep_eval :
     simp [pipelineInitOrient, pipelineCands]
   have hobj (o : Fin 3 → ℝ) (ho : ∀ s, o s ∈ pipelineCands) (i : Fin 3) {θ}
       (hθ : θ ∈ pipelineCands) := pipeline_gridCovObjective_eval (pipeline_update_mem ho i hθ)
-  have hs0 : ragcBestAngle pipelineCov pipelineInitOrient pipelineGrid pipelineCands 0 = 0 := by
+  have hs0 : ragcBestAngle (fun _ ↦ true) pipelineCov pipelineInitOrient pipelineGrid
+      pipelineCands 0 = 0 := by
     rw [ragcBestAngle_def]; refine foldl_best_eq_unique_max _ hc0 ?_ fun β hβ hne ↦ ?_
     · rw [hobj _ hm0 0 (hm0 0), hobj _ hm0 0 hc0]
       simp [pipelineInitOrient, hne02.symm, hne12.symm, hne23]
@@ -616,7 +623,8 @@ private lemma pipeline_ragcSweep_eval :
   let c1 := Function.update pipelineInitOrient 0 0
   have hm1 : ∀ s : Fin 3, c1 s ∈ pipelineCands := pipeline_update_mem hm0 0 hc0
   have hc1v : c1 0 = 0 ∧ c1 1 = Real.pi ∧ c1 2 = Real.pi := by simp [c1, pipelineInitOrient]
-  have hs1 : ragcBestAngle pipelineCov c1 pipelineGrid pipelineCands 1 = Real.pi / 2 := by
+  have hs1 : ragcBestAngle (fun _ ↦ true) pipelineCov c1 pipelineGrid pipelineCands 1 =
+      Real.pi / 2 := by
     rw [ragcBestAngle_def]; refine foldl_best_eq_unique_max _ hc1 ?_ fun β hβ hne ↦ ?_
     · rw [hobj c1 hm1 1 (hm1 1), hobj c1 hm1 1 hc1]
       simp [hc1v.1, hc1v.2.1, hc1v.2.2, hne12.symm, hne23]
@@ -624,7 +632,8 @@ private lemma pipeline_ragcSweep_eval :
   let c2 := Function.update c1 1 (Real.pi / 2)
   have hm2 : ∀ s : Fin 3, c2 s ∈ pipelineCands := pipeline_update_mem hm1 1 hc1
   have hc2v : c2 0 = 0 ∧ c2 1 = Real.pi / 2 ∧ c2 2 = Real.pi := by simp [c2, hc1v]
-  have hs2 : ragcBestAngle pipelineCov c2 pipelineGrid pipelineCands 2 = 3 * Real.pi / 2 := by
+  have hs2 : ragcBestAngle (fun _ ↦ true) pipelineCov c2 pipelineGrid pipelineCands 2 =
+      3 * Real.pi / 2 := by
     rw [ragcBestAngle_def]; refine foldl_best_eq_unique_max _ hc3 ?_ fun β hβ hne ↦ ?_
     · rw [hobj c2 hm2 2 (hm2 2), hobj c2 hm2 2 hc3]
       simp [hc2v.1, hc2v.2.1, hc2v.2.2, hne23]
@@ -635,17 +644,18 @@ private lemma pipeline_ragcSweep_eval :
     rw [ragcSweep_def, show (List.finRange 3 : List (Fin 3)) = [0, 1, 2] from rfl,
       List.foldl_cons, List.foldl_cons, List.foldl_cons, List.foldl_nil]
     simp only [↓reduceIte]
-    rw [show ragcSensorStep pipelineCov pipelineInitOrient pipelineGrid pipelineCands 0 = c1 by
-        simp [ragcSensorStep_def, hs0, c1],
-      show ragcSensorStep pipelineCov c1 pipelineGrid pipelineCands 1 = c2 by
+    rw [show ragcSensorStep (fun _ ↦ true) pipelineCov pipelineInitOrient pipelineGrid
+        pipelineCands 0 = c1 by simp [ragcSensorStep_def, hs0, c1],
+      show ragcSensorStep (fun _ ↦ true) pipelineCov c1 pipelineGrid pipelineCands 1 = c2 by
         simp [ragcSensorStep_def, hs1, c2],
-      show ragcSensorStep pipelineCov c2 pipelineGrid pipelineCands 2 =
+      show ragcSensorStep (fun _ ↦ true) pipelineCov c2 pipelineGrid pipelineCands 2 =
         Function.update c2 2 (3 * Real.pi / 2) by simp [ragcSensorStep_def, hs2]]
   have ho1_v : o₁ 0 = 0 ∧ o₁ 1 = Real.pi / 2 ∧ o₁ 2 = 3 * Real.pi / 2 := by rw [ho1_eq]; simp [hc2v]
-  have hinit0 : gridCovObjective pipelineCov pipelineInitOrient pipelineGrid = 0 := by
+  have hinit0 :
+      gridCovObjective (fun _ ↦ true) pipelineCov pipelineInitOrient pipelineGrid = 0 := by
     rw [pipeline_gridCovObjective_eval hm0]
     simp [pipelineInitOrient, hne02.symm, hne12.symm, hne23]
-  have hobj4 : gridCovObjective pipelineCov o₁ pipelineGrid = 4 := by
+  have hobj4 : gridCovObjective (fun _ ↦ true) pipelineCov o₁ pipelineGrid = 4 := by
     rw [pipeline_gridCovObjective_eval (ho1_eq ▸ pipeline_update_mem hm2 2 hc3)]; simp [ho1_v]
   exact ⟨ho1_v.1, ho1_v.2.1, ho1_v.2.2, hinit0, hobj4⟩
 
@@ -700,7 +710,7 @@ private lemma pipeline_rrf_margin :
    `pipelineCov` strictly improves grid (`0 < 4`) and target (`1 < 2`) coverage, preserves
    $1$-coverage, and reduces active sensors from `3` to `2`. -/
 theorem samplePTZCuboidPipeline_witness :
-    let cam := PTZCamera.samplePTZCamera
+    (let cam := PTZCamera.samplePTZCamera
     let obs := sampleCuboidInFOV
     let U : ℝ → Fin 4 → Set (EuclideanSpace ℝ (Fin 2) × ℝ) :=
       fun α k ↦ {(pipelineRoiA k, pipelineRoiB k)} +
@@ -719,12 +729,12 @@ theorem samplePTZCuboidPipeline_witness :
       (∀ i : Fin 3,
         robustLocation (pipelineNomSensors i) (pipelineShiftDir i) (1 / 8) ∈
           uncertaintySet2D (pipelineNomSensors i) (1 / 4)) ∧
-      gridCovObjective pipelineCov pipelineInitOrient pipelineGrid <
-        gridCovObjective pipelineCov o₁ pipelineGrid ∧
-      coveredTargetsCount pipelineCov pipelineTargets o₁ <
-        coveredTargetsCount pipelineCov pipelineTargets o₂ ∧
+      gridCovObjective (fun _ ↦ true) pipelineCov pipelineInitOrient pipelineGrid <
+        gridCovObjective (fun _ ↦ true) pipelineCov o₁ pipelineGrid ∧
+      coveredTargetsCount (fun _ ↦ true) pipelineCov pipelineTargets o₁ <
+        coveredTargetsCount (fun _ ↦ true) pipelineCov pipelineTargets o₂ ∧
       IsActiveKTargetCovered (targetCovMatrix pipelineCov pipelineTargets o₂) z 1 ∧
-      activeSensorCount z = 2 := by
+      activeSensorCount z = 2) := by
   classical
   intro cam obs U o₁ o₂ z
   have hshad : volume.real (cuboidGroundShadow obs 4) = 21 := by
@@ -784,14 +794,17 @@ theorem samplePTZCuboidPipeline_witness :
     · simp [ho1_v.2.1, pipelineCands]
     · simp [ho1_v.2.2, pipelineCands]
   have htgt : ∀ {o : Fin 3 → ℝ}, (∀ s : Fin 3, o s ∈ pipelineCands) →
-      coveredTargetsCount pipelineCov pipelineTargets o = (if o 0 = Real.pi / 2 then 1 else 0) +
-        (if o 1 = Real.pi / 2 ∨ o 2 = 3 * Real.pi / 2 then 1 else 0) := by
+      coveredTargetsCount (fun _ ↦ true) pipelineCov pipelineTargets o =
+        (if o 0 = Real.pi / 2 then 1 else 0) +
+          (if o 1 = Real.pi / 2 ∨ o 2 = 3 * Real.pi / 2 then 1 else 0) := by
     intro o ho; have ht1 : pipelineTargets 1 = planarPoint 200 100 := rfl
     rw [coveredTargetsCount_def, Finset.card_filter, Fin.sum_univ_two]
     simp [ht1, pipeline_tgt0_cov (ho _), pipeline_grid2_cov (ho _), exists_or]
-  have hcov1 : coveredTargetsCount pipelineCov pipelineTargets o₁ = 1 := by
+  have hcov1 : coveredTargetsCount (fun _ ↦ true) pipelineCov pipelineTargets o₁ = 1 := by
     rw [htgt hm1, ho1_v.1, ho1_v.2.1]; simp [hne01]
-  have hs0 : ratcBestAngle pipelineCov pipelineTargets o₁ pipelineCands 0 = Real.pi / 2 := by
+  have hs0 :
+      ratcBestAngle (fun _ ↦ true) pipelineCov pipelineTargets o₁ pipelineCands 0 =
+        Real.pi / 2 := by
     rw [ratcBestAngle_def]; refine foldl_best_eq_unique_max _ hc1 ?_ fun β hβ hne ↦ ?_
     · rw [ho1_v.1, pipeline_newlyCovered_eval hm1 0 (by simp [pipelineCands]),
         pipeline_newlyCovered_eval hm1 0 hc1]; simp [hne01]
@@ -800,10 +813,14 @@ theorem samplePTZCuboidPipeline_witness :
   have hmc1 : ∀ s : Fin 3, c1 s ∈ pipelineCands := pipeline_update_mem hm1 0 hc1
   have hc1v : c1 0 = Real.pi / 2 ∧ c1 1 = Real.pi / 2 ∧ c1 2 = 3 * Real.pi / 2 :=
     ⟨by simp [c1], by simpa [c1] using ho1_v.2.1, by simpa [c1] using ho1_v.2.2⟩
-  have hs1 : ratcBestAngle pipelineCov pipelineTargets c1 pipelineCands 1 = Real.pi / 2 := by
+  have hs1 :
+      ratcBestAngle (fun _ ↦ true) pipelineCov pipelineTargets c1 pipelineCands 1 =
+        Real.pi / 2 := by
     rw [ratcBestAngle_def, ← hc1v.2.1]; refine foldl_best_eq_init _ fun β hβ ↦ ?_
     rw [pipeline_newlyCovered_eval hmc1 1 hβ]; simp [hc1v.2.2]
-  have hs2 : ratcBestAngle pipelineCov pipelineTargets c1 pipelineCands 2 = 3 * Real.pi / 2 := by
+  have hs2 :
+      ratcBestAngle (fun _ ↦ true) pipelineCov pipelineTargets c1 pipelineCands 2 =
+        3 * Real.pi / 2 := by
     rw [ratcBestAngle_def, ← hc1v.2.2]; refine foldl_best_eq_init _ fun β hβ ↦ ?_
     rw [pipeline_newlyCovered_eval hmc1 2 hβ]; simp [hc1v.2.1]
   have ho2_eq : o₂ = c1 := by
@@ -811,15 +828,15 @@ theorem samplePTZCuboidPipeline_witness :
     rw [ratcSweep_def, show (List.finRange 3 : List (Fin 3)) = [0, 1, 2] from rfl,
       List.foldl_cons, List.foldl_cons, List.foldl_cons, List.foldl_nil]
     simp only [↓reduceIte]
-    rw [show ratcSensorStep pipelineCov pipelineTargets o₁ pipelineCands 0 = c1 by
+    rw [show ratcSensorStep (fun _ ↦ true) pipelineCov pipelineTargets o₁ pipelineCands 0 = c1 by
         simp [ratcSensorStep_def, hs0, c1],
-      show ratcSensorStep pipelineCov pipelineTargets c1 pipelineCands 1 = c1 by
+      show ratcSensorStep (fun _ ↦ true) pipelineCov pipelineTargets c1 pipelineCands 1 = c1 by
         rw [ratcSensorStep_def, hs1, Function.update_eq_self_iff.mpr hc1v.2.1.symm],
-      show ratcSensorStep pipelineCov pipelineTargets c1 pipelineCands 2 = c1 by
+      show ratcSensorStep (fun _ ↦ true) pipelineCov pipelineTargets c1 pipelineCands 2 = c1 by
         rw [ratcSensorStep_def, hs2, Function.update_eq_self_iff.mpr hc1v.2.2.symm]]
   have ho2_v : o₂ 0 = Real.pi / 2 ∧ o₂ 1 = Real.pi / 2 ∧ o₂ 2 = 3 * Real.pi / 2 := ho2_eq ▸ hc1v
   have hm2 : ∀ s : Fin 3, o₂ s ∈ pipelineCands := ho2_eq ▸ hmc1
-  have hcov2 : coveredTargetsCount pipelineCov pipelineTargets o₂ = 2 := by
+  have hcov2 : coveredTargetsCount (fun _ ↦ true) pipelineCov pipelineTargets o₂ = 2 := by
     rw [htgt hm2]; simp [ho2_v]
   have hone : IsKTargetCovered (targetCovMatrix pipelineCov pipelineTargets o₂) 1 :=
     (isKTargetCovered_one_iff_coveredTargetsCount_eq pipelineCov pipelineTargets o₂).mpr hcov2

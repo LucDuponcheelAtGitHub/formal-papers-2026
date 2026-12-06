@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -51,14 +51,14 @@ and `isingSpinCov`).
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`, Section 1:
-  - Model setup (`article.tex`, lines 203--269): `IsSKMatrix`, `IsSKMatrixSeq`, `skHamiltonian`,
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`, Section 1:
+  - Model setup (`arxiv.tex`, lines 223--289): `IsSKMatrix`, `IsSKMatrixSeq`, `skHamiltonian`,
     `skPartition`, `skGibbsMeasure`, `skFreeEnergy`, `skMagnetization`, `skSpinCov`.
-  - `\label{def-g}`, `\label{eq-q}` (`article.tex`, lines 298--306): `skOverlapFun`, `qIterStep`,
+  - Equation (1), Equation (2) (`arxiv.tex`, lines 318--333): `skOverlapFun`, `qIterStep`,
     `qIter`, `IsOverlapSolution`.
-  - `\label{th-F}`, `\label{bisto}` (`article.tex`, lines 325--358): `asympFreeEnergy`,
+  - Theorem 2, Equation (3) (`arxiv.tex`, lines 344--383): `asympFreeEnergy`,
     `bistoFreeEnergy`.
-  - `\label{amp-x}` (`article.tex`, lines 408--427): `ampXIter`,
+  - Equation (5) (`arxiv.tex`, lines 467--493): `ampXIter`,
     `ampXIter_succ_succ_eq_onsager_deriv`.
 
 ## Formalization Notes
@@ -480,7 +480,7 @@ theorem skOverlapFun_def (h x : ℝ) :
 theorem skOverlapFun_zero (h : ℝ) : skOverlapFun h 0 = skTanh h 0 ^ 2 := by
   simp [skOverlapFun_def]
 
-/-- One fixed-point step $q \mapsto t S^{(n)} g(q)$ of Equation `\eqref{eq-q}`. -/
+/-- One fixed-point step $q \mapsto t S^{(n)} g(q)$ of Equation (2). -/
 noncomputable def qIterStep {n : ℕ} (t h : ℝ) (S : Matrix (Fin n) (Fin n) ℝ)
     (q : Fin n → ℝ) : Fin n → ℝ :=
   t • (S *ᵥ (skOverlapFun h ∘ q))
@@ -509,7 +509,7 @@ theorem qIter_zero {n : ℕ} (t h : ℝ) (S : Matrix (Fin n) (Fin n) ℝ) (q₀ 
 theorem qIter_succ {n : ℕ} (t h : ℝ) (S : Matrix (Fin n) (Fin n) ℝ) (q₀ : Fin n → ℝ) (l : ℕ) :
     qIter t h S q₀ (l + 1) = qIterStep t h S (qIter t h S q₀ l) := by rfl
 
-/-- Solution predicate for Equation `\eqref{eq-q}` on $\mathbb{R}_+^n$: $q \in \mathbb{R}_+^n$ and
+/-- Solution predicate for Equation (2) on $\mathbb{R}_+^n$: $q \in \mathbb{R}_+^n$ and
 $q = t S^{(n)} g(q)$. -/
 def IsOverlapSolution {n : ℕ} (t h : ℝ) (S : Matrix (Fin n) (Fin n) ℝ) (q : Fin n → ℝ) : Prop :=
   (∀ i : Fin n, 0 ≤ q i) ∧ q = qIterStep t h S q
@@ -527,7 +527,7 @@ theorem IsOverlapSolution.nonneg {n : ℕ} {t h : ℝ} {S : Matrix (Fin n) (Fin 
 theorem IsOverlapSolution.eq_step {n : ℕ} {t h : ℝ} {S : Matrix (Fin n) (Fin n) ℝ}
     {q : Fin n → ℝ} (hq : IsOverlapSolution t h S q) : q = qIterStep t h S q := hq.2
 
-/-- Deterministic asymptotic free-energy functional $\boldsymbol{F}_n$ of Theorem `\ref{th-F}`:
+/-- Deterministic asymptotic free-energy functional $\boldsymbol{F}_n$ of Theorem 2:
 $\log 2 + \frac{1}{n} \sum_{i=1}^n \mathbb{E} \log\cosh(\sqrt{q_i}\xi + h) +
 \frac{t}{4n} (1_n - g(q))^\top S^{(n)} (1_n - g(q))$. -/
 noncomputable def asympFreeEnergy {n : ℕ} (t h : ℝ) (S : Matrix (Fin n) (Fin n) ℝ)
@@ -545,8 +545,7 @@ theorem asympFreeEnergy_def {n : ℕ} (t h : ℝ) (S : Matrix (Fin n) (Fin n) �
         (t / (4 * (n : ℝ))) *
           dotProduct (1 - skOverlapFun h ∘ q) (S *ᵥ (1 - skOverlapFun h ∘ q)) := by rfl
 
-/-- Scalar high-temperature SK free-energy limit of Corollaries `\ref{cor-bisto}` and
-`\ref{cor-band}`:
+/-- Scalar high-temperature SK free-energy limit of Corollaries 3 and 4:
 $\log 2 + \mathbb{E}\log\cosh(\sqrt{q}\xi + h) + \frac{t}{4}(1 - q / t)^2$. -/
 noncomputable def bistoFreeEnergy (t h q : ℝ) : ℝ :=
   Real.log 2 +
@@ -559,7 +558,7 @@ theorem bistoFreeEnergy_def (t h q : ℝ) :
         (∫ ξ, Real.log (Real.cosh (Real.sqrt q * ξ + h)) ∂gaussianReal 0 1) +
         (t / 4) * (1 - q / t) ^ 2 := by rfl
 
-/-- TAP-based Approximate Message Passing (AMP) iterates $x^{(n), l}$ of Theorem `\ref{th-amp}`,
+/-- TAP-based Approximate Message Passing (AMP) iterates $x^{(n), l}$ of Theorem 5,
 starting with $x^{(n), 0} = 0$ and $x^{(n), 1} = W^{(n)} \mathrm{Tanh}(0)$. -/
 noncomputable def ampXIter {n : ℕ} (t h : ℝ) (S W : Matrix (Fin n) (Fin n) ℝ) :
     ℕ → Fin n → ℝ
@@ -585,8 +584,8 @@ theorem ampXIter_succ_succ {n : ℕ} (t h : ℝ) (S W : Matrix (Fin n) (Fin n) �
         Matrix.diagonal (t • (S *ᵥ 1) - qIter t h S 0 (l + 2)) *ᵥ
           (skTanh h ∘ ampXIter t h S W l) := by rfl
 
-/-- Equivalence of the two Onsager-term representations in Equation `\eqref{amp-x}`
-(`article.tex`, lines 420--426):
+/-- Equivalence of the two Onsager-term representations in Equation (5)
+(`arxiv.tex`, lines 467--475):
 $t S^{(n)} 1_n - q^{(n), l+1} = t S^{(n)} \mathbb{E}\mathrm{Tanh}'(X^{(n), l})$ whenever
 $q^{(n), l} \in \mathbb{R}_+^n$ and $X^{(n), l}_j \sim \mathcal{N}(0, q^{(n), l}_j)$. -/
 theorem ampXIter_succ_succ_eq_onsager_deriv {n : ℕ} (t h : ℝ)

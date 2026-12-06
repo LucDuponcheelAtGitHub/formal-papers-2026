@@ -44,10 +44,16 @@ graphs* (`arXiv:2602.19189v1`), built directly on canonical `SimpleGraph` carrie
 
 - `Papers.arxiv_2602_19189.connected_induce_closedNeighborSet`,
   `Papers.arxiv_2602_19189.closedNeighborSet_eq_neighborSet_union_singleton`,
+  `Papers.arxiv_2602_19189.setClosedNeighborSet_eq_externalNeighborSet_union`,
+  `Papers.arxiv_2602_19189.subset_setClosedNeighborSet`,
+  `Papers.arxiv_2602_19189.externalNeighborSet_subset_setClosedNeighborSet`,
   `Papers.arxiv_2602_19189.walkInternalVerts`,
   `Papers.arxiv_2602_19189.IsConnectedComponentOf`,
+  `Papers.arxiv_2602_19189.walk_mem_of_isAntiCompleteBetween`,
+  `Papers.arxiv_2602_19189.walk_support_mem_of_isAntiCompleteBetween`,
   `Papers.arxiv_2602_19189.connectedComponentOf`
-- `Papers.arxiv_2602_19189.isMinVertexSep_iff_exists_isConnectedComponentOf_externalNeighborSet_eq`,
+- `Papers.arxiv_2602_19189.isFullComponentOf_externalNeighborSet_eq`,
+  `Papers.arxiv_2602_19189.isMinVertexSep_iff_exists_isConnectedComponentOf_externalNeighborSet_eq`,
   `Papers.arxiv_2602_19189.IsCliqueMinimalSeparator`,
   `Papers.arxiv_2602_19189.IsCliqueSepDecomp`,
   `Papers.arxiv_2602_19189.HasCliqueMinimalSeparatorIn`,
@@ -109,6 +115,7 @@ theorem externalNeighborSet_subset_setClosedNeighborSet (G : SimpleGraph V) (A :
 
 /-- The internal vertices $V^o(p)$ of a walk `p : G.Walk u v`, consisting of all support vertices
 distinct from the endpoints `u` and `v`. -/
+@[nolint defsWithUnderscore]
 def walkInternalVerts {u v : V} (p : G.Walk u v) : Set V :=
   {w : V | w ∈ p.support ∧ w ≠ u ∧ w ≠ v}
 
@@ -187,6 +194,7 @@ variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 
 /-- A subset `C ⊆ V` is a connected component of the induced subgraph `G_U` (`G.induce U`) if
 `C ⊆ U`, `G.induce C` is connected, and `C` is anti-complete to `U \ C`. -/
+@[nolint defsWithUnderscore]
 abbrev IsConnectedComponentOf {V : Type*} (G : SimpleGraph V) (U C : Set V) : Prop :=
   SimpleGraph.IsConnectedComponentOf G U C
 
@@ -261,6 +269,7 @@ theorem IsConnectedComponentOf.externalNeighborSet_subset {A M : Set V}
   SimpleGraph.IsConnectedComponentOf.externalNeighborSet_subset hM
 
 /-- The connected component of `G_U` containing `x ∈ U`. -/
+@[nolint defsWithUnderscore]
 abbrev connectedComponentOf {V : Type*} (G : SimpleGraph V) (U : Set V) (x : V)
     (hx : x ∈ U) : Set V :=
   SimpleGraph.connectedComponentOf G U x hx
@@ -343,6 +352,7 @@ theorem isMinimalSeparator_iff_exists_isConnectedComponentOf_externalNeighborSet
 
 /-- A subset `S ⊆ V` is a **clique minimal separator** of `G` if `S` is a minimal separator of `G`
 and `S` is a clique in `G`. -/
+@[nolint defsWithUnderscore]
 abbrev IsCliqueMinimalSeparator {V : Type*} (G : SimpleGraph V) (S : Set V) : Prop :=
   SimpleGraph.IsCliqueMinimalSeparator G S
 
@@ -370,6 +380,7 @@ theorem isCliqueMinimalSeparator_image_iff (e : G ≃g H) {S : Set V} :
 /-- A triple `(A, B, S)` is a **clique minimal separator decomposition** `(A, B, S)_G` of `G` if
 `S` is a clique minimal separator of `G`, `A` is an `S`-full component of `G`, and
 `B = V \ (A ∪ S)`. -/
+@[nolint defsWithUnderscore]
 abbrev IsCliqueSepDecomp {V : Type*} (G : SimpleGraph V) (A B S : Set V) : Prop :=
   SimpleGraph.IsCliqueSepDecomp G A B S
 
@@ -458,6 +469,7 @@ theorem IsCliqueMinimalSeparator.exists_isCliqueSepDecomp {S : Set V}
   SimpleGraph.IsCliqueMinimalSeparator.exists_isCliqueSepDecomp hS
 
 /-- The induced subgraph `G_H` (`G.induce H`) contains a clique minimal separator. -/
+@[nolint defsWithUnderscore]
 abbrev HasCliqueMinimalSeparatorIn {V : Type*} (G : SimpleGraph V) (H : Set V) : Prop :=
   SimpleGraph.HasCliqueMinimalSeparatorIn G H
 
@@ -474,6 +486,7 @@ theorem hasCliqueMinimalSeparatorIn_iff {H : Set V} :
 
 /-- An induced subgraph `G_H` is **prime** (a connected subgraph containing no clique minimal
 separator) if `G.induce H` is connected and contains no clique minimal separator. -/
+@[nolint defsWithUnderscore]
 abbrev IsPrimeSubgraph {V : Type*} (G : SimpleGraph V) (H : Set V) : Prop :=
   SimpleGraph.IsPrimeSubgraph G H
 
@@ -503,6 +516,7 @@ theorem isPrimeSubgraph_of_isClique {H : Set V} (hH : G.IsClique H) (hne : H.Non
 
 /-- A subset `H ⊆ V` is an **atom** of `G` if `G_H` is an inclusion-maximal connected induced
 subgraph of `G` containing no clique minimal separator. -/
+@[nolint defsWithUnderscore]
 abbrev IsAtom {V : Type*} (G : SimpleGraph V) (H : Set V) : Prop :=
   SimpleGraph.IsAtom G H
 

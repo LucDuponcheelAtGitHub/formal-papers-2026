@@ -47,10 +47,9 @@ This module proves:
 ## Source correspondence
 
 * `04_cpset.tex` & `06_appendix.tex`:
-  - Eqs. `\eqref{eq:beta_star}`–`\eqref{eq:est_pred_set}` (`04_cpset.tex:82-99`), Remark
-    `\ref{rem:orc_cal}` Eqs. `\eqref{eq:def_cp_set}`–`\eqref{eq:beta_star_y}`
-    (`04_cpset.tex:111-126`), Theorem `\ref{thm:continuous-cov}` (`04_cpset.tex:131-163`), and
-    Appendix B.8 Step 2 (`06_appendix.tex:1062-1100`).
+  - Eqs. (4.2)–(4.3) (`04_cpset.tex:82-99`), Remark 4.1 Eqs. (4.4)–(4.5)
+    (`04_cpset.tex:111-126`), Theorem 4.2 (`04_cpset.tex:131-163`), and
+    Appendix B.9 Step 2 (`06_appendix.tex:1062-1100`).
 
 ## Formalization Notes
 
@@ -70,6 +69,7 @@ variable {𝒳 𝒜 𝒴 : Type*} [Fintype 𝒜] [Nonempty 𝒜] [MeasurableSpac
 
 /-- Literal finite-real-multiplier split prediction set formula evaluated at `β_star : ℝ` without
 an extended-real `⊤` fallback to `Set.univ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def literalSplitSet (κ_hat : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ)
     (u_max : ℝ) (aHat : 𝒳 → 𝒜) (β_star : ℝ) (x : 𝒳) (a : 𝒜) : Set 𝒴 := by
   classical
@@ -80,6 +80,7 @@ noncomputable def literalSplitSet (κ_hat : 𝒳 → Measure (𝒜 → 𝒴)) (u
 
 /-- Literal finite-real-multiplier full prediction set formula evaluated at `β_full : 𝒴 → ℝ` and
 `β_0 : ℝ` without an extended-real `⊤` fallback to `Set.univ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def literalFullSet (κ_hat : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ)
     (u_max : ℝ) (aHat : 𝒳 → 𝒜) (β_full : 𝒴 → ℝ) (β_0 : ℝ) (x : 𝒳) (a : 𝒜) : Set 𝒴 := by
   classical
@@ -759,7 +760,7 @@ theorem counterexample_pcRacp_finite_beta_no_fallback {n_learn : ℕ} (hn : 0 < 
     binaryPropensity_sum (by decide : (1 : Fin 2) ≠ 0) (by norm_num) (by norm_num)
   have hπ_pos : ∀ x a, 0 < π_b x a :=
     binaryPropensity_pos (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
-  have hcov_repaired := pcRacp_algorithm1_threeSplit_coverage (π_b := π_b) hn P_XY κ_hat
+  have hcov_repaired := pcRacp_algorithm1_fixedModel_coverage (π_b := π_b) hn P_XY κ_hat
     measurable_uFallback uFallback_min uFallback_max (fun _ ↦ measurable_const)
     hπ_sum hπ_pos (fun _ ↦ measurable_const) hZ_meas measurable_const hY_meas
     hindep_learn hindep_cal hcal_law htest_law (by norm_num : (0 : ℝ) < 1 / 4)
@@ -978,15 +979,24 @@ end Counterexample1FiniteBetaFallback
 
 section StandingHypothesesNonVacuity
 
-private noncomputable def pHatWellSpec : Fin 2 → Kernel Unit unitInterval := fun _ ↦
-  Kernel.const Unit (volume : Measure unitInterval)
+private noncomputable def uniformBoolLaw : Measure Bool :=
+  (1 / 2 : ℝ≥0∞) • Measure.dirac false + (1 / 2 : ℝ≥0∞) • Measure.dirac true
+
+private lemma uniformBoolLaw_singleton (x : Bool) : uniformBoolLaw {x} = 1 / 2 := by
+  cases x <;> simp [uniformBoolLaw]
+
+private instance instIsProbabilityMeasureUniformBoolLaw : IsProbabilityMeasure uniformBoolLaw :=
+  ⟨by
+    simp only [uniformBoolLaw, add_apply, smul_apply, smul_eq_mul, measure_univ, mul_one, one_div]
+    exact ENNReal.inv_two_add_inv_two⟩
+
+private noncomputable def pHatWellSpec : Fin 2 → Kernel Bool unitInterval := fun _ ↦
+  Kernel.const Bool (volume : Measure unitInterval)
 
 private instance instIsMarkovKernelPHatWellSpec (a : Fin 2) :
-    IsMarkovKernel (pHatWellSpec a) := by
-  dsimp [pHatWellSpec]
-  infer_instance
+    IsMarkovKernel (pHatWellSpec a) := by dsimp [pHatWellSpec]; infer_instance
 
-private lemma theta_hatWellSpec {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) (x : Unit) :
+private lemma theta_hatWellSpec {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) (x : Bool) :
     theta (liftActionOutcomeKernel pHatWellSpec) uFallback 1 x t = 1 - 1 * t ^ 2 := by
   let κ_hat := liftActionOutcomeKernel pHatWellSpec
   have hγ1 : gamma κ_hat uFallback 1 x t 1 = 1 - 1 * t ^ 2 := by
@@ -1007,30 +1017,243 @@ private lemma theta_hatWellSpec {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) (x : 
       nlinarith [ht.2]
   · exact hγ1.le
 
+private abbrev NonvacPotential : Type := Bool × (Fin 2 → unitInterval)
+
+private noncomputable def nonvacPotentialLaw : Measure NonvacPotential :=
+  uniformBoolLaw.prod (Measure.pi fun _ : Fin 2 ↦ (volume : Measure unitInterval))
+
+private instance : IsProbabilityMeasure nonvacPotentialLaw := by
+  dsimp [nonvacPotentialLaw]; infer_instance
+
+private abbrev NonvacCoord : Type := unitInterval × NonvacPotential
+
+private noncomputable def nonvacCoordLaw : Measure NonvacCoord :=
+  (volume : Measure unitInterval).prod nonvacPotentialLaw
+
+private instance : IsProbabilityMeasure nonvacCoordLaw := by
+  dsimp [nonvacCoordLaw]; infer_instance
+
+private abbrev NonvacSpace (n_learn m : ℕ) : Type :=
+  (Fin n_learn → Bool) × (Option (Fin m) → NonvacCoord)
+
+private noncomputable def nonvacLaw (n_learn m : ℕ) : Measure (NonvacSpace n_learn m) :=
+  (Measure.pi fun _ : Fin n_learn ↦ uniformBoolLaw).prod
+    (Measure.pi fun _ : Option (Fin m) ↦ nonvacCoordLaw)
+
+private instance (n_learn m : ℕ) : IsProbabilityMeasure (nonvacLaw n_learn m) := by
+  dsimp [nonvacLaw]; infer_instance
+
+private noncomputable def nonvacPropensity (_x : Bool) (_a : Fin 2) : ℝ≥0 := 1 / 2
+
+private lemma nonvacPropensity_sum (x : Bool) : ∑ a : Fin 2, nonvacPropensity x a = 1 := by
+  rw [Fin.sum_univ_two, ← NNReal.coe_inj, NNReal.coe_add, NNReal.coe_one]
+  norm_num [nonvacPropensity]
+
+private noncomputable def nonvacAction (c : NonvacCoord) : Fin 2 := by
+  classical
+  exact if (c.1 : ℝ) ≤ 1 / 2 then 1 else 0
+
+private lemma measurable_nonvacAction : Measurable nonvacAction := by
+  classical
+  exact Measurable.ite
+    (measurableSet_le (measurable_subtype_coe.comp measurable_fst) measurable_const)
+    measurable_const measurable_const
+
+private noncomputable def nonvacCalibObs (c : NonvacCoord) : Bool × Fin 2 × unitInterval :=
+  let a := nonvacAction c
+  (c.2.1, a, c.2.2 a)
+
+private lemma measurable_nonvacCalibObs : Measurable nonvacCalibObs := by
+  have ha := measurable_nonvacAction
+  refine (measurable_fst.comp measurable_snd).prodMk (ha.prodMk fun s hs ↦ ?_)
+  have hpre : (fun c : NonvacCoord ↦ c.2.2 (nonvacAction c)) ⁻¹' s =
+      ⋃ a : Fin 2, (nonvacAction ⁻¹' {a}) ∩ ((fun c : NonvacCoord ↦ c.2.2 a) ⁻¹' s) := by
+    ext c; simp
+  rw [hpre]
+  exact MeasurableSet.iUnion fun a ↦
+    (ha (measurableSet_singleton a)).inter
+      (((measurable_pi_apply a).comp (measurable_snd.comp measurable_snd)) hs)
+
+private lemma nonvacLaw_map_snd (n_learn m : ℕ) :
+    (nonvacLaw n_learn m).map Prod.snd =
+      Measure.pi fun _ : Option (Fin m) ↦ nonvacCoordLaw := by
+  dsimp [nonvacLaw]; rw [Measure.map_snd_prod, measure_univ, one_smul]
+
+private lemma hasLaw_nonvacCalib {n_learn m : ℕ} (i : Fin m) :
+    HasLaw (fun ω : NonvacSpace n_learn m ↦ nonvacCalibObs (ω.2 (some i)))
+      (loggedObsLaw nonvacPotentialLaw nonvacPropensity) (nonvacLaw n_learn m) := by
+  have hraw : HasLaw nonvacCalibObs (loggedObsLaw nonvacPotentialLaw nonvacPropensity)
+      nonvacCoordLaw := by
+    refine hasLaw_loggedObsLaw_of_behaviorPolicy (P := nonvacCoordLaw)
+      (P_XY := nonvacPotentialLaw) (π_b := nonvacPropensity)
+      (X := fun c : NonvacCoord ↦ c.2.1) (A := nonvacAction) (Y := fun c : NonvacCoord ↦ c.2.2)
+      (measurable_fst.comp measurable_snd) measurable_nonvacAction
+      (fun a ↦ (measurable_pi_apply a).comp (measurable_snd.comp measurable_snd)) ?_
+    intro a E hE
+    let S_a : Set unitInterval := {u : unitInterval | nonvacAction (u, (false, fun _ ↦ 0)) = a}
+    have hprod_eq :
+        ((fun c : NonvacCoord ↦ c.2) ⁻¹' E ∩ {c : NonvacCoord | nonvacAction c = a}) =
+          S_a ×ˢ E := by ext ⟨u, xy⟩; simp [S_a, nonvacAction, and_comm]
+    rw [hprod_eq]; dsimp [nonvacCoordLaw]; rw [Measure.prod_prod]
+    have hlint : ∫⁻ xy in E, (nonvacPropensity xy.1 a : ℝ≥0∞) ∂nonvacPotentialLaw =
+        (1 / 2 : ℝ≥0∞) * nonvacPotentialLaw E := by
+      have hconst : (fun xy : NonvacPotential ↦ (nonvacPropensity xy.1 a : ℝ≥0∞)) =
+          fun _ ↦ (1 / 2 : ℝ≥0∞) := funext fun ⟨_, _⟩ ↦ by simp [nonvacPropensity]
+      rw [hconst, setLIntegral_const]
+    rw [hlint]; congr 1
+    let half : unitInterval := ⟨1 / 2, by norm_num⟩
+    have hhalf : ENNReal.ofReal (1 / 2) = (1 / 2 : ℝ≥0∞) := by
+      rw [show (1 / 2 : ℝ) = ((1 / 2 : ℝ≥0) : ℝ) by norm_num, ENNReal.ofReal_coe_nnreal]; simp
+    rcases (by fin_cases a <;> simp : a = 0 ∨ a = 1) with rfl | rfl
+    · have hS : S_a = Set.Ioi half := by
+        ext u; simp only [S_a, nonvacAction, Set.mem_ofPred_eq, Set.mem_Ioi, ← Subtype.coe_lt_coe,
+          half]
+        split_ifs with h
+        · exact ⟨fun h1 ↦ absurd h1 (by decide), fun hlt ↦ absurd hlt (not_lt.mpr h)⟩
+        · exact ⟨fun _ ↦ not_le.mp h, fun _ ↦ rfl⟩
+      rw [hS, unitInterval.volume_Ioi, show (1 - (half : ℝ)) = 1 / 2 by norm_num [half], hhalf]
+    · have hS : S_a = Set.Iic half := by
+        ext u; simp only [S_a, nonvacAction, Set.mem_ofPred_eq, Set.mem_Iic, ← Subtype.coe_le_coe,
+          half]
+        split_ifs with h
+        · exact ⟨fun _ ↦ h, fun _ ↦ rfl⟩
+        · exact ⟨fun h0 ↦ absurd h0 (by decide), fun hle ↦ absurd hle h⟩
+      rw [hS, unitInterval.volume_Iic, show (half : ℝ) = 1 / 2 from rfl, hhalf]
+  have hm_eval : Measurable (Function.eval (some i) : (Option (Fin m) → NonvacCoord) → _) :=
+    measurable_pi_apply (some i)
+  refine ⟨(measurable_nonvacCalibObs.comp (hm_eval.comp measurable_snd)).aemeasurable, ?_⟩
+  change (nonvacLaw n_learn m).map (nonvacCalibObs ∘ Function.eval (some i) ∘ Prod.snd) = _
+  rw [← Measure.map_map measurable_nonvacCalibObs (hm_eval.comp measurable_snd),
+    ← Measure.map_map hm_eval measurable_snd, nonvacLaw_map_snd, Measure.pi_map_eval]
+  simp [hraw.map_eq]
+
+private lemma hasLaw_nonvacTest (n_learn m : ℕ) :
+    HasLaw (fun ω : NonvacSpace n_learn m ↦ ((ω.2 none).2.1, (ω.2 none).2.2))
+      nonvacPotentialLaw (nonvacLaw n_learn m) := by
+  have hm_eval : Measurable (Function.eval (none : Option (Fin m)) :
+      (Option (Fin m) → NonvacCoord) → _) := measurable_pi_apply none
+  refine ⟨(measurable_snd.comp (hm_eval.comp measurable_snd)).aemeasurable, ?_⟩
+  change (nonvacLaw n_learn m).map (Prod.snd ∘ Function.eval none ∘ Prod.snd) = _
+  rw [← Measure.map_map measurable_snd (hm_eval.comp measurable_snd),
+    ← Measure.map_map hm_eval measurable_snd, nonvacLaw_map_snd, Measure.pi_map_eval]
+  simp [nonvacCoordLaw, Measure.map_snd_prod]
+
+private lemma iIndepFun_nonvacCalibAndTest (n_learn m : ℕ) :
+    iIndepFun
+      (calibAndTestFamily
+        (fun i (ω : NonvacSpace n_learn m) ↦ nonvacCalibObs (ω.2 (some i)))
+        (fun ω ↦ (ω.2 none).2.1) (fun ω ↦ (ω.2 none).2.2))
+      (nonvacLaw n_learn m) := by
+  let F : (o : Option (Fin m)) → NonvacCoord → CalibOrTestSpace Bool (Fin 2) unitInterval o
+    | none => fun c ↦ c.2
+    | some _ => nonvacCalibObs
+  have hF : ∀ o, Measurable (F o) := fun o ↦ by
+    cases o with | none => exact measurable_snd | some _ => exact measurable_nonvacCalibObs
+  have heq : calibAndTestFamily
+      (fun i (ω : NonvacSpace n_learn m) ↦ nonvacCalibObs (ω.2 (some i)))
+      (fun ω ↦ (ω.2 none).2.1) (fun ω ↦ (ω.2 none).2.2) = fun o ω ↦ F o (ω.2 o) := by
+    ext o ω; cases o <;> rfl
+  rw [heq, iIndepFun_iff_measure_inter_preimage_eq_mul]
+  have hpi : iIndepFun (fun o (ω' : Option (Fin m) → NonvacCoord) ↦ F o (ω' o))
+      (Measure.pi fun _ : Option (Fin m) ↦ nonvacCoordLaw) :=
+    iIndepFun_pi fun o ↦ (hF o).aemeasurable
+  intro S sets hsets
+  have hm : ∀ o ∈ S, MeasurableSet ((fun ω' : Option (Fin m) → NonvacCoord ↦
+      F o (ω' o)) ⁻¹' sets o) := fun o ho ↦ ((hF o).comp (measurable_pi_apply o)) (hsets o ho)
+  have hm_inter : MeasurableSet
+      (⋂ o ∈ S, (fun ω' : Option (Fin m) → NonvacCoord ↦ F o (ω' o)) ⁻¹' sets o) :=
+    MeasurableSet.biInter S.countable_toSet hm
+  rw [show (⋂ o ∈ S, (fun ω : NonvacSpace n_learn m ↦ F o (ω.2 o)) ⁻¹' sets o) =
+      Prod.snd ⁻¹' (⋂ o ∈ S, (fun ω' : Option (Fin m) → NonvacCoord ↦ F o (ω' o)) ⁻¹' sets o)
+      by ext ω; simp,
+    ← Measure.map_apply measurable_snd hm_inter, nonvacLaw_map_snd,
+    iIndepFun_iff_measure_inter_preimage_eq_mul.mp hpi S hsets]
+  refine Finset.prod_congr rfl fun o ho ↦ ?_
+  rw [show ((fun ω : NonvacSpace n_learn m ↦ F o (ω.2 o)) ⁻¹' sets o) =
+      Prod.snd ⁻¹' ((fun ω' : Option (Fin m) → NonvacCoord ↦ F o (ω' o)) ⁻¹' sets o) from rfl,
+    ← Measure.map_apply measurable_snd (hm o ho), nonvacLaw_map_snd]
+
+private lemma condDistrib_nonvacTest (n_learn m : ℕ) (x : Bool) :
+    condDistrib (fun ω : NonvacSpace n_learn m ↦ (ω.2 none).2.2)
+      (fun ω : NonvacSpace n_learn m ↦ (ω.2 none).2.1) (nonvacLaw n_learn m) x =
+      Measure.pi fun _ : Fin 2 ↦ (volume : Measure unitInterval) := by
+  let X_t : NonvacSpace n_learn m → Bool := fun ω ↦ (ω.2 none).2.1
+  let Y_t : NonvacSpace n_learn m → Fin 2 → unitInterval := fun ω ↦ (ω.2 none).2.2
+  have hX_meas : Measurable X_t :=
+    measurable_fst.comp (measurable_snd.comp ((measurable_pi_apply none).comp measurable_snd))
+  have hY_meas : Measurable Y_t :=
+    measurable_snd.comp (measurable_snd.comp ((measurable_pi_apply none).comp measurable_snd))
+  have hX_map : (nonvacLaw n_learn m).map X_t = uniformBoolLaw := by
+    have hcomp : X_t = Prod.fst ∘ (fun ω : NonvacSpace n_learn m ↦ (X_t ω, Y_t ω)) := rfl
+    rw [hcomp, ← Measure.map_map measurable_fst (hX_meas.prodMk hY_meas),
+      (hasLaw_nonvacTest n_learn m).map_eq]
+    dsimp [nonvacPotentialLaw]; rw [Measure.map_fst_prod, measure_univ, one_smul]
+  have hcomp := (compProd_map_condDistrib (μ := nonvacLaw n_learn m)
+    (X := X_t) (Y := Y_t) hX_meas.aemeasurable hY_meas.aemeasurable).symm
+  rw [hX_map, (hasLaw_nonvacTest n_learn m).map_eq] at hcomp
+  ext B hB
+  have hlhs : (uniformBoolLaw ⊗ₘ condDistrib Y_t X_t (nonvacLaw n_learn m)) ({x} ×ˢ B) =
+      (1 / 2 : ℝ≥0∞) * condDistrib Y_t X_t (nonvacLaw n_learn m) x B := by
+    rw [Measure.compProd_apply_prod (measurableSet_singleton x) hB, Measure.restrict_singleton,
+      lintegral_smul_measure, lintegral_dirac, uniformBoolLaw_singleton, smul_eq_mul]
+  have hrhs : nonvacPotentialLaw ({x} ×ˢ B) =
+      (1 / 2 : ℝ≥0∞) * (Measure.pi fun _ : Fin 2 ↦ (volume : Measure unitInterval)) B := by
+    dsimp [nonvacPotentialLaw]; rw [Measure.prod_prod, uniformBoolLaw_singleton]
+  have heq_mul : (1 / 2 : ℝ≥0∞) * condDistrib Y_t X_t (nonvacLaw n_learn m) x B =
+      (1 / 2 : ℝ≥0∞) * (Measure.pi fun _ : Fin 2 ↦ (volume : Measure unitInterval)) B := by
+    rw [← hlhs, ← hcomp, hrhs]
+  exact (ENNReal.mul_right_inj (by norm_num : (1 / 2 : ℝ≥0∞) ≠ 0) (by norm_num)).mp heq_mul
+
+private lemma theta_trueNonvac (n_learn m : ℕ) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) (x : Bool) :
+    theta (condDistrib (fun ω : NonvacSpace n_learn m ↦ (ω.2 none).2.2)
+      (fun ω : NonvacSpace n_learn m ↦ (ω.2 none).2.1) (nonvacLaw n_learn m))
+      uFallback 1 x t = 1 - 1 * t ^ 2 := by
+  let κ := condDistrib (fun ω : NonvacSpace n_learn m ↦ (ω.2 none).2.2)
+    (fun ω : NonvacSpace n_learn m ↦ (ω.2 none).2.1) (nonvacLaw n_learn m)
+  have hcond : ∀ a : Fin 2, condUtilDist κ uFallback x a =
+      (volume : Measure unitInterval).map (uFallback a) := fun a ↦ by
+    rw [condUtilDist_def, condDistrib_nonvacTest n_learn m x]
+    change (Measure.pi fun _ : Fin 2 ↦ (volume : Measure unitInterval)).map
+      (uFallback a ∘ Function.eval a) = _
+    rw [← Measure.map_map (measurable_uFallback a) (measurable_pi_apply a), Measure.pi_map_eval]
+    simp
+  have hγ1 : gamma κ uFallback 1 x t 1 = 1 - 1 * t ^ 2 := by
+    rcases eq_or_lt_of_le ht.1 with rfl | ht_pos
+    · rw [gamma_def, sub_zero, upperQuantileVal_one]; ring
+    · rw [gamma_def, hcond 1]; exact upperQuantileVal_quadUtil zero_lt_one le_rfl ⟨ht_pos, ht.2⟩
+  refine le_antisymm ?_ (hγ1 ▸ gamma_le_theta κ uFallback 1 x t 1)
+  rw [theta_def, Finset.sup'_le_iff]
+  intro a _
+  rcases (by fin_cases a <;> simp : a = 0 ∨ a = 1) with rfl | rfl
+  · rcases eq_or_lt_of_le ht.1 with rfl | ht_pos
+    · rw [gamma_def, sub_zero, upperQuantileVal_one]; linarith
+    · rw [gamma_def, hcond 0]; dsimp [uFallback]
+      rw [upperQuantileVal_quadUtil zero_lt_one (by norm_num) ⟨ht_pos, ht.2⟩]
+      nlinarith [ht.2]
+  · exact hγ1.le
+
 /-- **Joint non-vacuity witness for Section 4 (`PC-RACP`)**:
 For every positive learning sample size `0 < n_learn` and every calibration sample size `m : ℕ`,
-there exists a non-degenerate continuous counterfactual model on `unitInterval` satisfying all
-standing and local hypotheses of Section 4—including unique pointwise Lagrangian maximizers under
-both the true conditional law and the fitted model, bounded measurable utilities, strictly positive
-propensities, and almost-sure strict dominance of non-selected actions at finite calibrated
-multipliers—so that both `piRAPref` and canonical `piRA` achieve marginal policy-coupled coverage
-`≥ ENNReal.ofReal (1 - α)` on both `pcRacpFullSet` and `pcRacpSet`. -/
+there exists a non-degenerate continuous counterfactual model on `Bool × unitInterval` satisfying
+all standing and local hypotheses of Section 4—including unique pointwise Lagrangian maximizers
+under both the true conditional law and the fitted model, bounded measurable utilities, strictly
+positive propensities, and almost-sure strict dominance of non-selected actions at finite
+calibrated multipliers—so that both `piRAPref` and canonical `piRA` achieve marginal policy-coupled
+coverage `≥ ENNReal.ofReal (1 - α)` on both `pcRacpFullSet` and `pcRacpSet`. -/
 theorem exists_pcRacp_standing_hypotheses_nonvacuous {n_learn : ℕ} (hn : 0 < n_learn) (m : ℕ) :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
-      (P_XY : Measure (Unit × (Fin 2 → unitInterval))) (_ : IsProbabilityMeasure P_XY)
-      (P_hat : Fin 2 → Kernel Unit unitInterval) (_ : ∀ a, IsMarkovKernel (P_hat a))
+      (P_XY : Measure (Bool × (Fin 2 → unitInterval))) (_ : IsProbabilityMeasure P_XY)
+      (P_hat : Fin 2 → Kernel Bool unitInterval) (_ : ∀ a, IsMarkovKernel (P_hat a))
       (u : Fin 2 → unitInterval → ℝ) (u_min u_max α : ℝ)
-      (π_b : Unit → Fin 2 → ℝ≥0)
-      (X_learn : Fin n_learn → Ω → Unit)
-      (Z_cal : Fin m → Ω → Unit × Fin 2 × unitInterval)
-      (X_test : Ω → Unit) (Y_test : Ω → Fin 2 → unitInterval),
+      (π_b : Bool → Fin 2 → ℝ≥0)
+      (X_learn : Fin n_learn → Ω → Bool)
+      (Z_cal : Fin m → Ω → Bool × Fin 2 × unitInterval)
+      (X_test : Ω → Bool) (Y_test : Ω → Fin 2 → unitInterval),
       let κ_hat := liftActionOutcomeKernel P_hat
       let β_hat : Ω → ℝ := fun ω ↦ learnedBeta κ_hat u u_max α (fun j ↦ X_learn j ω)
-      let aHat : Ω → Unit → Fin 2 := fun ω x ↦ learnedPolicy κ_hat u u_max (β_hat ω) x
-      (∀ a, Measurable (u a)) ∧
-      (∀ a y, u_min ≤ u a y) ∧ (∀ a y, u a y ≤ u_max) ∧
-      0 < α ∧ α < 1 ∧
-      (∀ a, Measurable fun x ↦ π_b x a) ∧
+      let aHat : Ω → Bool → Fin 2 := fun ω x ↦ learnedPolicy κ_hat u u_max (β_hat ω) x
+      (∀ a, Measurable (u a)) ∧ (∀ a y, u_min ≤ u a y) ∧ (∀ a y, u a y ≤ u_max) ∧
+      0 < α ∧ α < 1 ∧ (∀ a, Measurable fun x ↦ π_b x a) ∧
       (∀ x, ∑ a : Fin 2, π_b x a = 1) ∧ (∀ x a, 0 < π_b x a) ∧
       (∀ j, Measurable (X_learn j)) ∧ (∀ i, Measurable (Z_cal i)) ∧
       Measurable X_test ∧ (∀ a, Measurable fun ω ↦ Y_test ω a) ∧
@@ -1057,37 +1280,50 @@ theorem exists_pcRacp_standing_hypotheses_nonvacuous {n_learn : ℕ} (hn : 0 < n
         let C := pcRacpSet κ_hat u u_max π_b (aHat ω) α (fun i ↦ Z_cal i ω)
         let a_sel := piRA u u_max C (X_test ω)
         Y_test ω a_sel ∈ C (X_test ω) a_sel} := by
-  let φ_id : Fin 2 → unitInterval → unitInterval := fun _ ↦ id
-  have hφ_id : ∀ a, Measurable (φ_id a) := fun _ ↦ measurable_id
-  let P_XY := unitPotentialLaw φ_id
-  have hP_XY_prob : IsProbabilityMeasure P_XY := isProbabilityMeasure_unitPotentialLaw hφ_id
-  let π_b := binaryPropensity (1 : Fin 2) (1 / 2) (by norm_num) (by norm_num)
-  let X_learn : Fin n_learn → SampleSpace m → Unit := fun _ _ ↦ ()
-  let Z_cal : Fin m → SampleSpace m → Unit × Fin 2 × unitInterval :=
-    fun i ω ↦ rawCalibObs φ_id 0 1 (1 / 2) (ω (some i))
-  let X_test : SampleSpace m → Unit := fun _ ↦ ()
-  let Y_test : SampleSpace m → Fin 2 → unitInterval := fun ω a ↦ (ω none).2 a
-  refine ⟨SampleSpace m, inferInstance, sampleLaw m, inferInstance,
-    P_XY, hP_XY_prob, pHatWellSpec, inferInstance, uFallback, -3 / 2, 1, 1 / 4, π_b,
-    X_learn, Z_cal, X_test, Y_test, ?_⟩
+  let X_learn : Fin n_learn → NonvacSpace n_learn m → Bool := fun j ω ↦ ω.1 j
+  let Z_cal : Fin m → NonvacSpace n_learn m → Bool × Fin 2 × unitInterval :=
+    fun i ω ↦ nonvacCalibObs (ω.2 (some i))
+  let X_test : NonvacSpace n_learn m → Bool := fun ω ↦ (ω.2 none).2.1
+  let Y_test : NonvacSpace n_learn m → Fin 2 → unitInterval := fun ω ↦ (ω.2 none).2.2
+  refine ⟨NonvacSpace n_learn m, inferInstance, nonvacLaw n_learn m, inferInstance,
+    nonvacPotentialLaw, inferInstance, pHatWellSpec, inferInstance, uFallback, -3 / 2, 1, 1 / 4,
+    nonvacPropensity, X_learn, Z_cal, X_test, Y_test, ?_⟩
   let κ_hat := liftActionOutcomeKernel pHatWellSpec
+  have hX_learn_meas : ∀ j, Measurable (X_learn j) := fun j ↦
+    (measurable_pi_apply j).comp measurable_fst
   have hZ_meas : ∀ i, Measurable (Z_cal i) := fun i ↦
-    (measurable_rawCalibObs hφ_id 0 1 (1 / 2)).comp (measurable_pi_apply (some i))
-  have hY_meas : ∀ a, Measurable fun ω ↦ Y_test ω a := fun a ↦
-    (measurable_pi_apply a).comp (measurable_snd.comp (measurable_pi_apply none))
+    measurable_nonvacCalibObs.comp ((measurable_pi_apply (some i)).comp measurable_snd)
+  have hX_test_meas : Measurable X_test :=
+    measurable_fst.comp (measurable_snd.comp ((measurable_pi_apply none).comp measurable_snd))
+  have hY_meas : ∀ a, Measurable fun ω ↦ Y_test ω a := fun a ↦ (measurable_pi_apply a).comp
+    (measurable_snd.comp (measurable_snd.comp ((measurable_pi_apply none).comp measurable_snd)))
   have hindep_learn : IndepFun (fun ω j ↦ X_learn j ω)
-      (fun ω ↦ (fun i ↦ Z_cal i ω, (X_test ω, Y_test ω))) (sampleLaw m) :=
-    indepFun_const_left (fun _ : Fin n_learn ↦ ()) _
-  have hindep_cal := iIndepFun_sampleCalibAndTest m hφ_id 0 1 (1 / 2)
-  have hcal_law : ∀ i : Fin m, HasLaw (Z_cal i) (loggedObsLaw P_XY π_b) (sampleLaw m) :=
-    fun i ↦ hasLaw_sampleCalib hφ_id (by decide) (by norm_num) (by norm_num) i
-  have htest_law : HasLaw (fun ω ↦ (X_test ω, Y_test ω)) P_XY (sampleLaw m) :=
-    hasLaw_sampleTest m hφ_id
-  have huniq_true : ∀ x, ∀ β : ℝ, 0 ≤ β →
-      (maximizerSet (condDistrib Y_test X_test (sampleLaw m)) uFallback 1 x β).Subsingleton :=
+      (fun ω ↦ (fun i ↦ Z_cal i ω, (X_test ω, Y_test ω))) (nonvacLaw n_learn m) := by
+    let g : (Option (Fin m) → NonvacCoord) →
+        (Fin m → Bool × Fin 2 × unitInterval) × (Bool × (Fin 2 → unitInterval)) :=
+      fun ω' ↦ (fun i ↦ nonvacCalibObs (ω' (some i)), ((ω' none).2.1, (ω' none).2.2))
+    rw [indepFun_iff_measure_inter_preimage_eq_mul]
+    intro s t hs ht
+    change nonvacLaw n_learn m (Prod.fst ⁻¹' s ∩ (g ∘ Prod.snd) ⁻¹' t) =
+      nonvacLaw n_learn m (Prod.fst ⁻¹' s) * nonvacLaw n_learn m ((g ∘ Prod.snd) ⁻¹' t)
+    have hpre : Prod.fst ⁻¹' s ∩ (g ∘ Prod.snd) ⁻¹' t = s ×ˢ (g ⁻¹' t) := by ext ω; simp
+    have hpre_l : (Prod.fst : NonvacSpace n_learn m → _) ⁻¹' s = s ×ˢ Set.univ := by ext ω; simp
+    have hpre_r : (g ∘ Prod.snd : NonvacSpace n_learn m → _) ⁻¹' t = Set.univ ×ˢ (g ⁻¹' t) := by
+      ext ω; simp
+    dsimp [nonvacLaw]
+    rw [hpre, hpre_l, hpre_r, Measure.prod_prod, Measure.prod_prod, Measure.prod_prod,
+      measure_univ, mul_one, measure_univ, one_mul]
+  have hindep_cal := iIndepFun_nonvacCalibAndTest n_learn m
+  have hcal_law : ∀ i : Fin m,
+      HasLaw (Z_cal i) (loggedObsLaw nonvacPotentialLaw nonvacPropensity) (nonvacLaw n_learn m) :=
+    fun i ↦ hasLaw_nonvacCalib i
+  have htest_law : HasLaw (fun ω ↦ (X_test ω, Y_test ω)) nonvacPotentialLaw
+      (nonvacLaw n_learn m) := hasLaw_nonvacTest n_learn m
+  have huniq_true : ∀ x, ∀ β : ℝ, 0 ≤ β → (maximizerSet (condDistrib Y_test X_test
+      (nonvacLaw n_learn m)) uFallback 1 x β).Subsingleton :=
     fun x _ hβ ↦ subsingleton_maximizerSet_of_quadTheta
-      (condDistrib Y_test X_test (sampleLaw m)) x measurable_uFallback uFallback_min uFallback_max
-      zero_lt_one (fun s hs ↦ theta_trueFallback m hs x) hβ
+      (condDistrib Y_test X_test (nonvacLaw n_learn m)) x measurable_uFallback
+      uFallback_min uFallback_max zero_lt_one (fun s hs ↦ theta_trueNonvac n_learn m hs x) hβ
   have huniq_hat : ∀ x, ∀ β : ℝ, 0 ≤ β →
       (maximizerSet κ_hat uFallback 1 x β).Subsingleton :=
     fun x _ hβ ↦ subsingleton_maximizerSet_of_quadTheta κ_hat x measurable_uFallback uFallback_min
@@ -1099,12 +1335,19 @@ theorem exists_pcRacp_standing_hypotheses_nonvacuous {n_learn : ℕ} (hn : 0 < n
     have hemp := learnedBeta_attains κ_hat measurable_uFallback uFallback_min uFallback_max
       (by norm_num : (0 : ℝ) < 1 / 4) hn (fun j ↦ X_learn j ω)
     have hconst_sum : empiricalMeanCoverage κ_hat uFallback 1 (fun j ↦ X_learn j ω) β_hat =
-        gOpt κ_hat uFallback 1 () β_hat := by
+        gOpt κ_hat uFallback 1 x β_hat := by
+      have h_eq : ∀ j : Fin n_learn, gOpt κ_hat uFallback 1 (X_learn j ω) β_hat =
+          gOpt κ_hat uFallback 1 x β_hat := fun j ↦ by
+        rw [gOpt_eq_of_quadTheta κ_hat (X_learn j ω) measurable_uFallback uFallback_min
+            uFallback_max zero_lt_one (fun s hs ↦ theta_hatWellSpec hs _)
+            (learnedBeta_nonneg _ _ _ _ _),
+          gOpt_eq_of_quadTheta κ_hat x measurable_uFallback uFallback_min uFallback_max
+            zero_lt_one (fun s hs ↦ theta_hatWellSpec hs _) (learnedBeta_nonneg _ _ _ _ _)]
       rw [empiricalMeanCoverage_def]
-      simp_rw [X_learn, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      simp_rw [h_eq, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       have hn_ne : (n_learn : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
       field_simp [hn_ne]
-    have ht_ge : (3 / 4 : ℝ) ≤ gOpt κ_hat uFallback 1 x β_hat := by cases x; linarith
+    have ht_ge : (3 / 4 : ℝ) ≤ gOpt κ_hat uFallback 1 x β_hat := by linarith
     have ht_mem : gOpt κ_hat uFallback 1 x β_hat ∈ Set.Icc (0 : ℝ) 1 := by
       rw [gOpt_def]; exact tHigh_mem_Icc κ_hat measurable_uFallback uFallback_min uFallback_max
     have ht_pos : 0 < gOpt κ_hat uFallback 1 x β_hat := by linarith
@@ -1118,144 +1361,134 @@ theorem exists_pcRacp_standing_hypotheses_nonvacuous {n_learn : ℕ} (hn : 0 < n
         upperQuantileVal_quadUtil zero_lt_one le_rfl ⟨ht_pos, ht_mem.2⟩]
       nlinarith [ht_mem.2]
     · exact absurd rfl ha
-  have hπ_sum : ∀ x, ∑ a : Fin 2, π_b x a = 1 :=
-    binaryPropensity_sum (by decide : (1 : Fin 2) ≠ 0) (by norm_num) (by norm_num)
-  have hπ_pos : ∀ x a, 0 < π_b x a :=
-    binaryPropensity_pos (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
-  have hcov_pref := pcRacp_algorithm1_threeSplit_coverage (π_b := π_b) hn P_XY κ_hat
-    measurable_uFallback uFallback_min uFallback_max (fun _ ↦ measurable_const)
-    hπ_sum hπ_pos (fun _ ↦ measurable_const) hZ_meas measurable_const hY_meas
-    hindep_learn hindep_cal hcal_law htest_law (by norm_num : (0 : ℝ) < 1 / 4)
-  have hae_ne_one : ∀ᵐ ω ∂sampleLaw m, ∀ i : Fin m, (ω (some i)).2 1 ≠ 1 := by
-    rw [eventually_all]
-    intro i
-    have hm_y1 : Measurable fun ω : SampleSpace m ↦ (ω (some i)).2 1 :=
-      (measurable_pi_apply 1).comp (measurable_snd.comp (measurable_pi_apply (some i)))
-    have hmap_y1 : (sampleLaw m).map (fun ω ↦ (ω (some i)).2 1) =
+  have hπ_pos : ∀ x a, 0 < nonvacPropensity x a := fun _ _ ↦ by norm_num [nonvacPropensity]
+  have hcov_pref := pcRacp_algorithm1_fixedModel_coverage (π_b := nonvacPropensity) hn
+    nonvacPotentialLaw κ_hat measurable_uFallback uFallback_min uFallback_max
+    (fun _ ↦ measurable_const) nonvacPropensity_sum hπ_pos hX_learn_meas hZ_meas
+    hX_test_meas hY_meas hindep_learn hindep_cal hcal_law htest_law
+    (by norm_num : (0 : ℝ) < 1 / 4)
+  have hae_ne_one : ∀ᵐ ω ∂nonvacLaw n_learn m, ∀ i : Fin m, (ω.2 (some i)).2.2 1 ≠ 1 := by
+    rw [eventually_all]; intro i
+    have hm_y1 : Measurable fun ω : NonvacSpace n_learn m ↦ (ω.2 (some i)).2.2 1 :=
+      (measurable_pi_apply 1).comp (measurable_snd.comp (measurable_snd.comp
+        ((measurable_pi_apply (some i)).comp measurable_snd)))
+    have hmap_y1 : (nonvacLaw n_learn m).map (fun ω ↦ (ω.2 (some i)).2.2 1) =
         (volume : Measure unitInterval) := by
-      change (sampleLaw m).map (Function.eval 1 ∘ Prod.snd ∘ Function.eval (some i)) = _
-      rw [← Measure.map_map (measurable_pi_apply 1)
-          (measurable_snd.comp (measurable_pi_apply (some i))),
-        ← Measure.map_map measurable_snd (measurable_pi_apply (some i)),
-        sampleLaw_map_eval m (some i)]
-      dsimp [rawCoordLaw]
-      rw [Measure.map_snd_prod, measure_univ, one_smul, Measure.pi_map_eval]
-      simp
-    rw [ae_iff, show {ω : SampleSpace m | ¬ (ω (some i)).2 1 ≠ 1} =
-        (fun ω ↦ (ω (some i)).2 1) ⁻¹' {(1 : unitInterval)} by ext ω; simp,
+      change (nonvacLaw n_learn m).map
+        (Function.eval 1 ∘ Prod.snd ∘ Prod.snd ∘ Function.eval (some i) ∘ Prod.snd) = _
+      rw [← Measure.map_map (measurable_pi_apply 1) (measurable_snd.comp (measurable_snd.comp
+            ((measurable_pi_apply (some i)).comp measurable_snd))),
+        ← Measure.map_map measurable_snd
+          (measurable_snd.comp ((measurable_pi_apply (some i)).comp measurable_snd)),
+        ← Measure.map_map measurable_snd ((measurable_pi_apply (some i)).comp measurable_snd),
+        ← Measure.map_map (measurable_pi_apply (some i)) measurable_snd,
+        nonvacLaw_map_snd, Measure.pi_map_eval]
+      simp only [nonvacCoordLaw, nonvacPotentialLaw, Measure.map_snd_prod, measure_univ, one_smul,
+        Finset.prod_const_one, Measure.pi_map_eval]
+    rw [ae_iff, show {ω : NonvacSpace n_learn m | ¬ (ω.2 (some i)).2.2 1 ≠ 1} =
+        (fun ω ↦ (ω.2 (some i)).2.2 1) ⁻¹' {(1 : unitInterval)} by ext ω; simp,
       ← Measure.map_apply hm_y1 (measurableSet_singleton 1), hmap_y1]
-    refine nonpos_iff_eq_zero.mp ?_
-    calc (volume : Measure unitInterval) {(1 : unitInterval)}
-        ≤ (volume : Measure unitInterval) (Set.Ici (1 : unitInterval)) :=
-          measure_mono (Set.singleton_subset_iff.mpr le_rfl)
-      _ = 0 := by simp [unitInterval.volume_Ici]
-  have hb0_pos_ae : ∀ᵐ ω ∂sampleLaw m,
-      0 < pcRacpBetaFullMax κ_hat uFallback 1 π_b (fun _ ↦ 1) (1 / 4)
-        (fun i ↦ Z_cal i ω) () := by
-    refine hae_ne_one.mono fun ω hne1 ↦ ?_
-    have hpos_0 : 0 < pcRacpBetaFull κ_hat uFallback 1 π_b (fun _ ↦ 1) (1 / 4)
-        (fun i ↦ Z_cal i ω) () 0 := by
+    exact nonpos_iff_eq_zero.mp ((measure_mono (Set.singleton_subset_iff.mpr
+      (Set.mem_Ici.mpr le_rfl))).trans_eq (by rw [unitInterval.volume_Ici]; norm_num))
+  have hb0_pos_ae : ∀ᵐ ω ∂nonvacLaw n_learn m, ∀ x : Bool,
+      0 < pcRacpBetaFullMax κ_hat uFallback 1 nonvacPropensity (fun _ ↦ 1) (1 / 4)
+        (fun i ↦ Z_cal i ω) x := by
+    refine hae_ne_one.mono fun ω hne1 x ↦ ?_
+    have hpos_0 : 0 < pcRacpBetaFull κ_hat uFallback 1 nonvacPropensity (fun _ ↦ 1) (1 / 4)
+        (fun i ↦ Z_cal i ω) x 0 := by
       by_contra hle0
-      have hle_zero : pcRacpBetaFull κ_hat uFallback 1 π_b (fun _ ↦ 1) (1 / 4)
-          (fun i ↦ Z_cal i ω) () 0 ≤ 0 := not_lt.mp hle0
+      have hle_zero := not_lt.mp hle0
       rw [pcRacpBetaFull_le_iff_of_nonneg κ_hat measurable_uFallback uFallback_min uFallback_max
-        π_b (fun _ ↦ 1) (by norm_num : (0 : ℝ) ≤ 1 / 4) (fun i ↦ Z_cal i ω) () 0 0] at hle_zero
-      have hg0 : gOpt κ_hat uFallback 1 () 0 = 0 := by
-        have h := gOpt_eq_of_quadTheta κ_hat () measurable_uFallback uFallback_min uFallback_max
-          zero_lt_one (fun s hs ↦ theta_hatWellSpec hs ()) le_rfl
-        simpa using h
-      have hnot_test : ¬ pcRacpRel κ_hat uFallback 1 ((), 1, 0) 0 := by
+        nonvacPropensity (fun _ ↦ 1) (by norm_num : (0 : ℝ) ≤ 1 / 4) (fun i ↦ Z_cal i ω) x
+        0 0] at hle_zero
+      have hg0 : gOpt κ_hat uFallback 1 x 0 = 0 := by
+        simpa using gOpt_eq_of_quadTheta κ_hat x measurable_uFallback uFallback_min uFallback_max
+          zero_lt_one (fun s hs ↦ theta_hatWellSpec hs x) le_rfl
+      have hnot_test : ¬ pcRacpRel κ_hat uFallback 1 (x, 1, 0) 0 := by
         rw [pcRacpRel_def]
         rintro (htop | hsc)
         · exact ENNReal.zero_ne_top htop
         · rw [calibScore_def, ENNReal.toReal_zero, hg0,
-            theta_hatWellSpec ⟨le_rfl, zero_le_one⟩ ()] at hsc
-          dsimp [uFallback, quadUtil] at hsc
-          norm_num at hsc
+            theta_hatWellSpec ⟨le_rfl, zero_le_one⟩ x] at hsc
+          dsimp [uFallback, quadUtil] at hsc; norm_num at hsc
       have hnot_cal : ∀ i : Fin m,
           ¬ (pcRacpSel (fun _ ↦ 1) (Z_cal i ω) ∧
             pcRacpRel κ_hat uFallback 1 (Z_cal i ω) 0) := by
         intro i ⟨hsel, hrel⟩
         have ha1 : (Z_cal i ω).2.1 = 1 := (pcRacpSel_def _ _).mp hsel
-        have hy_eq : (Z_cal i ω).2.2 = (ω (some i)).2 1 := by
-          dsimp [Z_cal, rawCalibObs, φ_id] at ha1 ⊢
-          rw [ha1]
+        have hy_eq : (Z_cal i ω).2.2 = (ω.2 (some i)).2.2 1 := by
+          dsimp [Z_cal, nonvacCalibObs] at ha1 ⊢; rw [ha1]
+        have hg0_cal : gOpt κ_hat uFallback 1 (Z_cal i ω).1 0 = 0 := by
+          simpa using gOpt_eq_of_quadTheta κ_hat (Z_cal i ω).1 measurable_uFallback
+            uFallback_min uFallback_max zero_lt_one (fun s hs ↦ theta_hatWellSpec hs _) le_rfl
         rcases (pcRacpRel_def _ _ _ _ _).mp hrel with htop | hsc
         · exact ENNReal.zero_ne_top htop
-        · rw [calibScore_def, ha1, hy_eq, ENNReal.toReal_zero,
-            show (Z_cal i ω).1 = () from rfl, hg0,
-            theta_hatWellSpec ⟨le_rfl, zero_le_one⟩ ()] at hsc
+        · rw [calibScore_def, ha1, hy_eq, ENNReal.toReal_zero, hg0_cal,
+            theta_hatWellSpec ⟨le_rfl, zero_le_one⟩ (Z_cal i ω).1] at hsc
           dsimp [uFallback, quadUtil] at hsc
-          have hy_lt : ((ω (some i)).2 1 : ℝ) < 1 :=
-            lt_of_le_of_ne ((ω (some i)).2 1).2.2 fun hv ↦ hne1 i (Subtype.ext hv)
+          have hy_lt : ((ω.2 (some i)).2.2 1 : ℝ) < 1 :=
+            lt_of_le_of_ne ((ω.2 (some i)).2.2 1).2.2 fun hv ↦ hne1 i (Subtype.ext hv)
           nlinarith [sq_pos_of_pos (sub_pos.mpr hy_lt)]
       simp only [hnot_cal, hnot_test, ↓reduceIte, Finset.sum_const_zero, add_zero,
         nonpos_iff_eq_zero, mul_eq_zero] at hle_zero
       rcases hle_zero with h1 | h2
-      · have hpos : (0 : ℝ≥0∞) < ENNReal.ofReal (1 - 1 / 4) :=
-          ENNReal.ofReal_pos.mpr (by norm_num)
-        exact hpos.ne' h1
-      · have hw_pos : (0 : ℝ≥0∞) < (((π_b () 1)⁻¹ : ℝ≥0) : ℝ≥0∞) := by
-          simp [hπ_pos () 1]
+      · exact (ENNReal.ofReal_pos.mpr (by norm_num : (0 : ℝ) < 1 - 1 / 4)).ne' h1
+      · have hw_pos : (0 : ℝ≥0∞) < (((nonvacPropensity x 1)⁻¹ : ℝ≥0) : ℝ≥0∞) := by
+          simp [hπ_pos x 1]
         exact (pos_of_gt (lt_of_lt_of_le hw_pos le_add_self)).ne' h2
-    exact hpos_0.trans_le
-      (pcRacpBetaFull_le_pcRacpBetaFullMax _ _ _ _ _ _ _ () 0)
-  have hstrict_of_pos : ∀ {b : ℝ}, 0 < b → ∀ a ≠ (1 : Fin 2),
-      gamma κ_hat uFallback 1 () (gOpt κ_hat uFallback 1 () b) a <
-        theta κ_hat uFallback 1 () (gOpt κ_hat uFallback 1 () b) := by
-    intro b hb_pos a ha
-    have hg := gOpt_eq_of_quadTheta κ_hat () measurable_uFallback uFallback_min uFallback_max
-      zero_lt_one (fun s hs ↦ theta_hatWellSpec hs ()) hb_pos.le
-    have ht_pos : 0 < gOpt κ_hat uFallback 1 () b := by
+    exact hpos_0.trans_le (pcRacpBetaFull_le_pcRacpBetaFullMax _ _ _ _ _ _ _ x 0)
+  have hstrict_of_pos : ∀ (x : Bool) {b : ℝ}, 0 < b → ∀ a ≠ (1 : Fin 2),
+      gamma κ_hat uFallback 1 x (gOpt κ_hat uFallback 1 x b) a <
+        theta κ_hat uFallback 1 x (gOpt κ_hat uFallback 1 x b) := by
+    intro x b hb_pos a ha
+    have hg := gOpt_eq_of_quadTheta κ_hat x measurable_uFallback uFallback_min uFallback_max
+      zero_lt_one (fun s hs ↦ theta_hatWellSpec hs x) hb_pos.le
+    have ht_pos : 0 < gOpt κ_hat uFallback 1 x b := by
       rw [hg]; exact lt_min zero_lt_one (by positivity)
-    have ht_le : gOpt κ_hat uFallback 1 () b ≤ 1 := by
-      rw [hg]; exact min_le_left _ _
+    have ht_le : gOpt κ_hat uFallback 1 x b ≤ 1 := by rw [hg]; exact min_le_left _ _
     rcases (by fin_cases a <;> simp : a = 0 ∨ a = 1) with rfl | rfl
-    · rw [gamma_liftActionOutcomeKernel pHatWellSpec measurable_uFallback 1 () _ 0,
-        theta_hatWellSpec ⟨ht_pos.le, ht_le⟩ ()]
+    · rw [gamma_liftActionOutcomeKernel pHatWellSpec measurable_uFallback 1 x _ 0,
+        theta_hatWellSpec ⟨ht_pos.le, ht_le⟩ x]
       dsimp [pHatWellSpec, uFallback]
       rw [upperQuantileVal_quadUtil zero_lt_one (by norm_num) ⟨ht_pos, ht_le⟩]
       nlinarith [ht_le]
     · exact absurd rfl ha
-  have hstrict_full : ∀ᵐ ω ∂sampleLaw m,
-      pcRacpBetaFullMax κ_hat uFallback 1 π_b (fun _ ↦ 1) (1 / 4)
+  have hstrict_full : ∀ᵐ ω ∂nonvacLaw n_learn m,
+      pcRacpBetaFullMax κ_hat uFallback 1 nonvacPropensity (fun _ ↦ 1) (1 / 4)
         (fun i ↦ Z_cal i ω) (X_test ω) ≠ ⊤ →
-      let b := (pcRacpBetaFullMax κ_hat uFallback 1 π_b (fun _ ↦ 1) (1 / 4)
+      let b := (pcRacpBetaFullMax κ_hat uFallback 1 nonvacPropensity (fun _ ↦ 1) (1 / 4)
         (fun i ↦ Z_cal i ω) (X_test ω)).toReal
       ∀ a ≠ (1 : Fin 2),
         gamma κ_hat uFallback 1 (X_test ω) (gOpt κ_hat uFallback 1 (X_test ω) b) a <
-          theta κ_hat uFallback 1 (X_test ω) (gOpt κ_hat uFallback 1 (X_test ω) b) := by
-    refine hb0_pos_ae.mono fun ω hb0_pos hb0_ne ↦ ?_
-    exact hstrict_of_pos (ENNReal.toReal_pos hb0_pos.ne' hb0_ne)
-  have hstrict_split : ∀ᵐ ω ∂sampleLaw m,
-      pcRacpBetaStar κ_hat uFallback 1 π_b (fun _ ↦ 1) (1 / 4)
+          theta κ_hat uFallback 1 (X_test ω) (gOpt κ_hat uFallback 1 (X_test ω) b) :=
+    hb0_pos_ae.mono fun ω hb0_pos hb0_ne ↦
+      hstrict_of_pos (X_test ω) (ENNReal.toReal_pos (hb0_pos (X_test ω)).ne' hb0_ne)
+  have hstrict_split : ∀ᵐ ω ∂nonvacLaw n_learn m,
+      pcRacpBetaStar κ_hat uFallback 1 nonvacPropensity (fun _ ↦ 1) (1 / 4)
         (fun i ↦ Z_cal i ω) (X_test ω) ≠ ⊤ →
-      let b := (pcRacpBetaStar κ_hat uFallback 1 π_b (fun _ ↦ 1) (1 / 4)
+      let b := (pcRacpBetaStar κ_hat uFallback 1 nonvacPropensity (fun _ ↦ 1) (1 / 4)
         (fun i ↦ Z_cal i ω) (X_test ω)).toReal
       ∀ a ≠ (1 : Fin 2),
         gamma κ_hat uFallback 1 (X_test ω) (gOpt κ_hat uFallback 1 (X_test ω) b) a <
-          theta κ_hat uFallback 1 (X_test ω) (gOpt κ_hat uFallback 1 (X_test ω) b) := by
-    refine hb0_pos_ae.mono fun ω hb0_pos hbStar_ne ↦ ?_
-    have hbStar_pos : 0 < pcRacpBetaStar κ_hat uFallback 1 π_b (fun _ ↦ 1) (1 / 4)
-        (fun i ↦ Z_cal i ω) () :=
-      hb0_pos.trans_le (pcRacpBetaFullMax_le_pcRacpBetaStar _ _ _ _ _ _ _ ())
-    exact hstrict_of_pos (ENNReal.toReal_pos hbStar_pos.ne' hbStar_ne)
-  have hcov_piRA := pcRacp_full_and_split_coverage_piRA (π_b := π_b) P_XY κ_hat
-    measurable_uFallback uFallback_min uFallback_max (fun _ ↦ measurable_const)
-    hπ_sum (measurable_const : Measurable (fun _ : Unit ↦ (1 : Fin 2)))
-    (fun x ↦ hπ_pos x 1) hZ_meas measurable_const hY_meas hindep_cal hcal_law htest_law
+          theta κ_hat uFallback 1 (X_test ω) (gOpt κ_hat uFallback 1 (X_test ω) b) :=
+    hb0_pos_ae.mono fun ω hb0_pos hbStar_ne ↦ hstrict_of_pos (X_test ω)
+      (ENNReal.toReal_pos ((hb0_pos (X_test ω)).trans_le
+        (pcRacpBetaFullMax_le_pcRacpBetaStar _ _ _ _ _ _ _ (X_test ω))).ne' hbStar_ne)
+  have hcov_piRA := pcRacp_full_and_split_coverage_piRA (π_b := nonvacPropensity)
+    nonvacPotentialLaw κ_hat measurable_uFallback uFallback_min uFallback_max
+    (fun _ ↦ measurable_const) nonvacPropensity_sum
+    (measurable_const : Measurable (fun _ : Bool ↦ (1 : Fin 2)))
+    (fun x ↦ hπ_pos x 1) hZ_meas hX_test_meas hY_meas hindep_cal hcal_law htest_law
     (by norm_num : (0 : ℝ) ≤ 1 / 4) hstrict_full hstrict_split
   refine ⟨measurable_uFallback, uFallback_min, uFallback_max, by norm_num, by norm_num,
-    fun _ ↦ measurable_const, hπ_sum, hπ_pos,
-    fun _ ↦ measurable_const, hZ_meas, measurable_const, hY_meas,
+    fun _ ↦ measurable_const, nonvacPropensity_sum, hπ_pos,
+    hX_learn_meas, hZ_meas, hX_test_meas, hY_meas,
     hindep_learn, hindep_cal, hcal_law, htest_law, huniq_true, huniq_hat,
     hcov_pref.1, hcov_pref.2, ?_, ?_⟩
   · refine hcov_piRA.1.trans (measure_mono fun ω hω ↦ ?_)
-    dsimp only [Set.mem_ofPred_eq] at hω ⊢
-    rwa [haHat_eq ω]
+    dsimp only [Set.mem_ofPred_eq] at hω ⊢; rwa [haHat_eq ω]
   · refine hcov_piRA.2.trans (measure_mono fun ω hω ↦ ?_)
-    dsimp only [Set.mem_ofPred_eq] at hω ⊢
-    rwa [haHat_eq ω]
+    dsimp only [Set.mem_ofPred_eq] at hω ⊢; rwa [haHat_eq ω]
 
 end StandingHypothesesNonVacuity
 

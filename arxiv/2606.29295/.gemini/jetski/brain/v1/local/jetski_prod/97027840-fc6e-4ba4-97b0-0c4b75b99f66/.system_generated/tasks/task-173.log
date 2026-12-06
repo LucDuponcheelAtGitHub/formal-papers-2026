@@ -1,0 +1,223 @@
+✔ [14724/14732] Built Papers.arxiv_2606_29295.Counterexample (5.6s)
+✔ [14726/14732] Built Papers.arxiv_2606_29295.GroupPiTheory (2.8s)
+✔ [14728/14732] Built Papers.arxiv_2606_29295.MainTheorem (3.1s)
+✖ [14730/14732] Building Papers.arxiv_2606_29295.Supersoluble (2.4s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2606_29295/Supersoluble.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2606_29295/Supersoluble.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2606_29295/Supersoluble.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2606_29295/Supersoluble.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2606_29295/Supersoluble.setup.json --json
+error: Papers/arxiv_2606_29295/Supersoluble.lean:250:30: Type mismatch
+  Eq.trans (Fin.snoc_castSucc ?m.269 ?m.271 0) ?m.278
+has type
+  Fin.snoc ?m.271 ?m.269 (Fin.castSucc 0) = ?m.277
+but is expected to have type
+  s' 0 = ⊥
+error: Papers/arxiv_2606_29295/Supersoluble.lean:313:14: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ⟨π (↑x + ↑y), ⋯⟩
+in the target expression
+  (SkewLeftBrace.Ideal.Quotient.mk (SkewLeftBrace.Ideal.comap K'.subtype J')) ⟨π ↑(x + y), ⋯⟩ =
+    (SkewLeftBrace.Ideal.Quotient.mk (SkewLeftBrace.Ideal.comap K'.subtype J')) ⟨π ↑x, ⋯⟩ +
+      (SkewLeftBrace.Ideal.Quotient.mk (SkewLeftBrace.Ideal.comap K'.subtype J')) ⟨π ↑y, ⋯⟩
+
+B : Type u_1
+inst✝¹ : SkewLeftBrace B
+inst✝ : Finite B
+I : SkewLeftBrace.Ideal B
+n : ℕ
+s : Fin (n + 1) → SkewLeftBrace.Ideal B
+hs0 : s 0 = ⊥
+hsn : s (Fin.last n) = ⊤
+hmono : ∀ (i : Fin n), s i.castSucc ≤ s i.succ
+hprime :
+  ∀ (i : Fin n),
+    Nat.Prime (Nat.card (↥(s i.succ) ⧸ (SkewLeftBrace.Ideal.comap (s i.succ).subtype (s i.castSucc)).toAddSubgroup))
+π : SkewLeftBraceHom B (B ⧸ I.toAddSubgroup) := SkewLeftBrace.Ideal.Quotient.mk I
+hπ : Function.Surjective ⇑π
+t : Fin (n + 1) → SkewLeftBrace.Ideal (B ⧸ I.toAddSubgroup) := fun k ↦ SkewLeftBrace.Ideal.map hπ (s k)
+ht0 : t 0 = ⊥
+htn : t (Fin.last n) = ⊤
+htmono : ∀ (i : Fin n), t i.castSucc ≤ t i.succ
+i : Fin n
+J : SkewLeftBrace.Ideal B := s i.castSucc
+K : SkewLeftBrace.Ideal B := s i.succ
+J' : SkewLeftBrace.Ideal (B ⧸ I.toAddSubgroup) := t i.castSucc
+K' : SkewLeftBrace.Ideal (B ⧸ I.toAddSubgroup) := t i.succ
+x y : ↥K
+hpair : ⟨π (↑x + ↑y), ⋯⟩ = ⟨π ↑x, ⋯⟩ + ⟨π ↑y, ⋯⟩
+⊢ (SkewLeftBrace.Ideal.Quotient.mk (SkewLeftBrace.Ideal.comap K'.subtype J')) ⟨π ↑(x + y), ⋯⟩ =
+    (SkewLeftBrace.Ideal.Quotient.mk (SkewLeftBrace.Ideal.comap K'.subtype J')) ⟨π ↑x, ⋯⟩ +
+      (SkewLeftBrace.Ideal.Quotient.mk (SkewLeftBrace.Ideal.comap K'.subtype J')) ⟨π ↑y, ⋯⟩
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    Exists.intro ↑(x + y) ⟨(x + y).property, rfl⟩
+  has type
+    ∃ a ∈ ↑(s i.succ).toSubbrace, π a = π ↑(x + y)
+  but is expected to have type
+    π ↑(x + y) ∈ K'
+  in the application
+    ⟨π ↑(x + y), ⋯⟩
+error: Papers/arxiv_2606_29295/Supersoluble.lean:325:14: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ⟨π (↑x * ↑y), ⋯⟩
+in the target expression
+  (SkewLeftBrace.Ideal.Quotient.mk (SkewLeftBrace.Ideal.comap K'.subtype J')) ⟨π ↑(x * y), ⋯⟩ =
+    (SkewLeftBrace.Ideal.Quotient.mk (SkewLeftBrace.Ideal.comap K'.subtype J')) ⟨π ↑x, ⋯⟩ *
+      (SkewLeftBrace.Ideal.Quotient.mk (SkewLeftBrace.Ideal.comap K'.subtype J')) ⟨π ↑y, ⋯⟩
+
+B : Type u_1
+inst✝¹ : SkewLeftBrace B
+inst✝ : Finite B
+I : SkewLeftBrace.Ideal B
+n : ℕ
+s : Fin (n + 1) → SkewLeftBrace.Ideal B
+hs0 : s 0 = ⊥
+hsn : s (Fin.last n) = ⊤
+hmono : ∀ (i : Fin n), s i.castSucc ≤ s i.succ
+hprime :
+  ∀ (i : Fin n),
+    Nat.Prime (Nat.card (↥(s i.succ) ⧸ (SkewLeftBrace.Ideal.comap (s i.succ).subtype (s i.castSucc)).toAddSubgroup))
+π : SkewLeftBraceHom B (B ⧸ I.toAddSubgroup) := SkewLeftBrace.Ideal.Quotient.mk I
+hπ : Function.Surjective ⇑π
+t : Fin (n + 1) → SkewLeftBrace.Ideal (B ⧸ I.toAddSubgroup) := fun k ↦ SkewLeftBrace.Ideal.map hπ (s k)
+ht0 : t 0 = ⊥
+htn : t (Fin.last n) = ⊤
+htmono : ∀ (i : Fin n), t i.castSucc ≤ t i.succ
+i : Fin n
+J : SkewLeftBrace.Ideal B := s i.castSucc
+K : SkewLeftBrace.Ideal B := s i.succ
+J' : SkewLeftBrace.Ideal (B ⧸ I.toAddSubgroup) := t i.castSucc
+K' : SkewLeftBrace.Ideal (B ⧸ I.toAddSubgroup) := t i.succ
+x y : ↥K
+hpair : ⟨π (↑x * ↑y), ⋯⟩ = ⟨π ↑x, ⋯⟩ * ⟨π ↑y, ⋯⟩
+⊢ (SkewLeftBrace.Ideal.Quotient.mk (SkewLeftBrace.Ideal.comap K'.subtype J')) ⟨π ↑(x * y), ⋯⟩ =
+    (SkewLeftBrace.Ideal.Quotient.mk (SkewLeftBrace.Ideal.comap K'.subtype J')) ⟨π ↑x, ⋯⟩ *
+      (SkewLeftBrace.Ideal.Quotient.mk (SkewLeftBrace.Ideal.comap K'.subtype J')) ⟨π ↑y, ⋯⟩
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    Exists.intro ↑(x * y) ⟨(x * y).property, rfl⟩
+  has type
+    ∃ a ∈ ↑(s i.succ).toSubbrace, π a = π ↑(x * y)
+  but is expected to have type
+    π ↑(x * y) ∈ K'
+  in the application
+    ⟨π ↑(x * y), ⋯⟩
+error: Papers/arxiv_2606_29295/Supersoluble.lean:328:10: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (SkewLeftBrace.Ideal.Quotient.mk ?I) ?a = 0
+in the target expression
+  ψ x = 0
+
+B : Type u_1
+inst✝¹ : SkewLeftBrace B
+inst✝ : Finite B
+I : SkewLeftBrace.Ideal B
+n : ℕ
+s : Fin (n + 1) → SkewLeftBrace.Ideal B
+hs0 : s 0 = ⊥
+hsn : s (Fin.last n) = ⊤
+hmono : ∀ (i : Fin n), s i.castSucc ≤ s i.succ
+hprime :
+  ∀ (i : Fin n),
+    Nat.Prime (Nat.card (↥(s i.succ) ⧸ (SkewLeftBrace.Ideal.comap (s i.succ).subtype (s i.castSucc)).toAddSubgroup))
+π : SkewLeftBraceHom B (B ⧸ I.toAddSubgroup) := SkewLeftBrace.Ideal.Quotient.mk I
+hπ : Function.Surjective ⇑π
+t : Fin (n + 1) → SkewLeftBrace.Ideal (B ⧸ I.toAddSubgroup) := fun k ↦ SkewLeftBrace.Ideal.map hπ (s k)
+ht0 : t 0 = ⊥
+htn : t (Fin.last n) = ⊤
+htmono : ∀ (i : Fin n), t i.castSucc ≤ t i.succ
+i : Fin n
+J : SkewLeftBrace.Ideal B := s i.castSucc
+K : SkewLeftBrace.Ideal B := s i.succ
+J' : SkewLeftBrace.Ideal (B ⧸ I.toAddSubgroup) := t i.castSucc
+K' : SkewLeftBrace.Ideal (B ⧸ I.toAddSubgroup) := t i.succ
+ψ : SkewLeftBraceHom (↥K) (↥K' ⧸ (SkewLeftBrace.Ideal.comap K'.subtype J').toAddSubgroup) :=
+  { toFun := fun x ↦ (SkewLeftBrace.Ideal.Quotient.mk (SkewLeftBrace.Ideal.comap K'.subtype J')) ⟨π ↑x, ⋯⟩,
+    map_zero' := ⋯, map_add' := ⋯, map_one' := ⋯, map_mul' := ⋯ }
+x : ↥K
+hx : x ∈ SkewLeftBrace.Ideal.comap K.subtype J
+⊢ ψ x = 0
+error: Papers/arxiv_2606_29295/Supersoluble.lean:385:6: Type mismatch: After simplification, term
+  hk_ne
+ has type
+  ¬I ⊓ s ⟨Nat.find ⋯, ⋯⟩ = ⊥
+but is expected to have type
+  ¬I ⊓ s 0 = ⊥
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Nat.find ↦ 14
+error: Papers/arxiv_2606_29295/Supersoluble.lean:387:13: Tactic `subst` failed: invalid equality proof, it is not of the form (x = t) or (t = x)
+  k = j.succ
+
+B : Type u_1
+inst✝¹ : SkewLeftBrace B
+inst✝ : Finite B
+I : SkewLeftBrace.Ideal B
+hI : IsAtom I
+n : ℕ
+s : Fin (n + 1) → SkewLeftBrace.Ideal B
+hs0 : s 0 = ⊥
+hsn : s (Fin.last n) = ⊤
+hmono : ∀ (i : Fin n), s i.castSucc ≤ s i.succ
+hprime :
+  ∀ (i : Fin n),
+    Nat.Prime (Nat.card (↥(s i.succ) ⧸ (SkewLeftBrace.Ideal.comap (s i.succ).subtype (s i.castSucc)).toAddSubgroup))
+hex : ∃ k, ∃ (hk : k ≤ n), I ⊓ s ⟨k, ⋯⟩ ≠ ⊥
+k : ℕ := Nat.find hex
+hk_le : Nat.find hex ≤ n
+hk_ne : I ⊓ s ⟨Nat.find hex, ⋯⟩ ≠ ⊥
+hk_ne_zero : k ≠ 0
+j : ℕ
+h✝ : k = j.succ
+⊢ Nat.Prime (Nat.card ↥I)
+error: Papers/arxiv_2606_29295/Supersoluble.lean:552:65: Application type mismatch: The argument
+  hz
+has type
+  K.subtype z = ↑y
+but is expected to have type
+  ↑?m.654 = ↑?m.655
+in the application
+  Subtype.ext hz
+error: Papers/arxiv_2606_29295/Supersoluble.lean:568:51: `simp` made no progress
+error: Papers/arxiv_2606_29295/Supersoluble.lean:569:21: unsolved goals
+x : S3C2Brace
+hx : x ∈ {x | x.i = 0}
+⊢ x.i = 0
+error: Papers/arxiv_2606_29295/Supersoluble.lean:570:51: `simp` made no progress
+error: Papers/arxiv_2606_29295/Supersoluble.lean:571:21: unsolved goals
+x : S3C2Brace
+hx : x ∈ {x | x.i = 0}
+⊢ x.i = 0
+error: Papers/arxiv_2606_29295/Supersoluble.lean:577:6: Type mismatch
+  hx
+has type
+  x ∈ {x | x.i = 0}
+but is expected to have type
+  thetaAut x ∈ {x | x.i = 0}
+error: Papers/arxiv_2606_29295/Supersoluble.lean:580:6: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  if u ∈ {x | x.i = 0} then ?m.124 else ?m.125
+in the target expression
+  (if u.i = 0 then a else thetaAut a) - a ∈ {x | x.i = 0}
+
+u : S3C2Brace
+hu : u ∈ {x | x.i = 0}
+a : S3C2Brace
+⊢ (if u.i = 0 then a else thetaAut a) - a ∈ {x | x.i = 0}
+error: Papers/arxiv_2606_29295/Supersoluble.lean:569:47: This simp argument is unused:
+  hx
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2606_29295/Supersoluble.lean:571:47: This simp argument is unused:
+  hx
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2606_29295/Supersoluble.lean:599:39: Invalid projection: Projection operates on types of the form `C ...` where C is a constant. The expression
+  hx
+has type `(↑(s 1)).1 x✝` which does not have the necessary form.
+Some required targets logged failures:
+- Papers.arxiv_2606_29295.Supersoluble
+error: build failed

@@ -53,8 +53,7 @@ section SingleSpaceOrbit
 variable {ι : Type*} [Fintype ι]
 
 /-- The affine normalization hyperplane `{a : ι → ℝ | a ⬝ᵥ 1 = 1}` for orbit states. -/
-def orbitAffineHyperplane : Set (ι → ℝ) :=
-  {a | a ⬝ᵥ (1 : ι → ℝ) = 1}
+def orbitAffineHyperplane : Set (ι → ℝ) := {a | a ⬝ᵥ (1 : ι → ℝ) = 1}
 
 /-- Membership characterization for `orbitAffineHyperplane`. -/
 @[simp, grind =]
@@ -1072,7 +1071,7 @@ theorem isTerminatingTwoSpaceRAP_bv {ι : Type*} [Fintype ι]
     rw [hsum, Pi.zero_apply]; exact neg_nonpos.mpr (div_nonneg hq hd.le)
   · simp [Pi.add_apply, bvDMinusPlus, Matrix.mulVec, dotProduct]
 
-/-- Recursive vector sequence `ψ_n` in `(2.8)` (`eq:iteration_bv1`). -/
+/-- Recursive vector sequence `ψ_n` in `(2.12)` (`eq:iteration_bv1`). -/
 noncomputable def bvPsiIter {ι : Type*} [Fintype ι] [DecidableEq ι]
     (d lam q : ℝ) (α : ι → ℝ) (T : Matrix ι ι ℝ) : ℕ → ι → ℝ
   | 0 => 0
@@ -1081,14 +1080,15 @@ noncomputable def bvPsiIter {ι : Type*} [Fintype ι] [DecidableEq ι]
     (((lam / d) • α + (ψ ⬝ᵥ (-(T *ᵥ (1 : ι → ℝ)))) • ψ) ᵥ*
       (((lam + q) / d) • (1 : Matrix ι ι ℝ) - T)⁻¹)
 
-/-- Equivalence between the Sylvester sequence `eq:psi_sylvester` for `(5.1)` and the explicit
-vector recursion `(2.8)` (`eq:iteration_bv1`). -/
+/-- Equivalence between the Sylvester sequence `eq:psi_sylvester` for `(5.2)` and the explicit
+vector recursion `(2.12)` (`eq:iteration_bv1`). -/
 theorem isSylvesterSeq_bv_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {d lam q : ℝ} (α : ι → ℝ) (T : Matrix ι ι ℝ)
+    {d lam q : ℝ} (hd : d ≠ 0) (α : ι → ℝ) (T : Matrix ι ι ℝ)
     (hU : IsUnit (((lam + q) / d) • (1 : Matrix ι ι ℝ) - T))
     (Ψseq : ℕ → Matrix Unit ι ℝ) :
     IsSylvesterSeq (bvCPlus d lam q) T (bvDPlusMinus d lam α) (bvDMinusPlus T) Ψseq ↔
       ∀ n : ℕ, Ψseq n = Matrix.of fun _ j ↦ bvPsiIter d lam q α T n j := by
+  have _ := hd
   have hstep : ∀ ψ : ι → ℝ,
       unitSylvesterStep ((lam + q) / d) T (bvDPlusMinus d lam α) (bvDMinusPlus T)
           (Matrix.of fun _ j ↦ ψ j) =
@@ -1107,7 +1107,7 @@ theorem isSylvesterSeq_bv_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     | zero => rw [h 0]; ext _ j; simp [unitSylvesterIter, bvPsiIter]
     | succ n ih => rw [h (n + 1)]; dsimp only [unitSylvesterIter, bvPsiIter]; rw [← ih, h n, hstep]
 
-/-- Equivalence between `IsRiccatiSolution` for `(5.1)` and `(2.7)` (`eq:Psi_bv`):
+/-- Equivalence between `IsRiccatiSolution` for `(5.2)` and `(2.11)` (`eq:Psi_bv`):
 `ψ ᵥ* ((λ + q) • 1 - d • T - d • t ψ) = λ • α`. -/
 theorem isRiccatiSolution_bv_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     {d lam q : ℝ} (hd : d ≠ 0) (α : ι → ℝ) (T : Matrix ι ι ℝ) (ψ : ι → ℝ) :
@@ -1140,14 +1140,12 @@ theorem isRiccatiSolution_bv_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     have hj := congr_fun (congr_fun h ()) j
     rw [Matrix.zero_apply, hdiff, mul_eq_zero, neg_eq_zero, one_div, inv_eq_zero] at hj
     exact sub_eq_zero.mp (hj.resolve_left hd)
-  · intro h; ext _ j
-    rw [Matrix.zero_apply, hdiff, congr_fun h j, sub_self, mul_zero]
+  · intro h; ext _ j; rw [Matrix.zero_apply, hdiff, congr_fun h j, sub_self, mul_zero]
 
 /-- Identification `downwardRecordGenerator T (bvDMinusPlus T) Ψ = bvGenerator T ψ`. -/
 theorem bvDownwardRecordGenerator_eq {ι : Type*} [Fintype ι] (T : Matrix ι ι ℝ) (ψ : ι → ℝ) :
     downwardRecordGenerator T (bvDMinusPlus T) (Matrix.of fun _ j ↦ ψ j) = bvGenerator T ψ := by
-  ext i j
-  simp [downwardRecordGenerator, bvGenerator, bvDMinusPlus, Matrix.mul_apply,
+  ext i j; simp [downwardRecordGenerator, bvGenerator, bvDMinusPlus, Matrix.mul_apply,
     Matrix.vecMulVec_apply]
 
 end BoundedVariationRAP
@@ -1195,37 +1193,38 @@ theorem whOmega_pos_and_whEta_pos {sigma d lam q : ℝ} (hσ : sigma ≠ 0) (hlq
   rcases abs_lt.mp hlt with ⟨h1, h2⟩
   exact ⟨div_pos (by linarith) hσ2, div_pos (by linarith) hσ2⟩
 
-/-- Scalar positive-space matrix `C⁺ = -η_{λ+q}` in `(5.6)` (`eq:params_ubv`). -/
+/-- Scalar positive-space matrix `C⁺ = -η_{λ+q}` in `(5.8)` (`eq:params_ubv`). -/
 def uvCPlus (eta : ℝ) : Matrix Unit Unit ℝ :=
   (-eta) • (1 : Matrix Unit Unit ℝ)
 
-/-- Block negative-space matrix `C⁻ = [[-ω, 0], [t, T]]` on `Unit ⊕ ι` in `(5.6)`
+/-- Block negative-space matrix `C⁻ = [[-ω, 0], [t, T]]` on `Unit ⊕ ι` in `(5.8)`
 (`eq:params_ubv`). -/
 def uvCMinus {ι : Type*} [Fintype ι] (omega : ℝ) (T : Matrix ι ι ℝ) :
     Matrix (Unit ⊕ ι) (Unit ⊕ ι) ℝ :=
   Matrix.fromBlocks (Matrix.of fun _ _ ↦ -omega) 0 (Matrix.of fun i _ ↦ (-(T *ᵥ (1 : ι → ℝ))) i) T
 
-/-- Block cross-jump matrix `D⁺⁻ = (0, η (λ / (λ + q)) α)` in `(5.7)` (`eq:params_ubv1`). -/
+/-- Block cross-jump matrix `D⁺⁻ = (0, η (λ / (λ + q)) α)` in `(5.9)` (`eq:params_ubv1`). -/
 noncomputable def uvDPlusMinus {ι : Type*} (eta lam q : ℝ) (α : ι → ℝ) :
     Matrix Unit (Unit ⊕ ι) ℝ :=
   Matrix.fromCols 0 (Matrix.of fun _ j ↦ eta * (lam / (lam + q)) * α j)
 
-/-- Block return-jump matrix `D⁻⁺ = [[ω], [0]]` in `(5.7)` (`eq:params_ubv1`). -/
+/-- Block return-jump matrix `D⁻⁺ = [[ω], [0]]` in `(5.9)` (`eq:params_ubv1`). -/
 def uvDMinusPlus {ι : Type*} (omega : ℝ) : Matrix (Unit ⊕ ι) Unit ℝ :=
   Matrix.fromRows (Matrix.of fun _ _ ↦ omega) 0
 
-/-- Recovery of `Ψ = (1 / ω) ((ω - a), b)` from `(a, b)` in `(2.13)` (`eq:Psi_from_ab`). -/
+/-- Recovery of `Ψ = (1 / ω) ((ω - a), b)` from `(a, b)` in `(2.14)` (`eq:Psi_from_ab`). -/
 noncomputable def uvPsiFromAB {ι : Type*} (omega a : ℝ) (b : ι → ℝ) : Matrix Unit (Unit ⊕ ι) ℝ :=
   (1 / omega) • Matrix.fromCols (Matrix.of fun _ _ ↦ omega - a) (Matrix.of fun _ j ↦ b j)
 
-/-- Downward-record generator `G = [[-a, b], [t, T]]` in `(5.19)` (`eq:G_ubv`). -/
+/-- Downward-record generator `G = [[-a, b], [t, T]]` in `(5.15)` (`eq:G_ubv`). -/
+@[expose]
 def uvGenerator {ι : Type*} [Fintype ι] (a : ℝ) (b : ι → ℝ) (T : Matrix ι ι ℝ) :
     Matrix (Unit ⊕ ι) (Unit ⊕ ι) ℝ :=
   Matrix.fromBlocks (Matrix.of fun _ _ ↦ -a) (Matrix.of fun _ j ↦ b j)
     (Matrix.of fun i _ ↦ (-(T *ᵥ (1 : ι → ℝ))) i) T
 
 /-- Termination normalization `IsTerminatingTwoSpaceRAP` holds for the unbounded-variation RAP
-embedding `(5.6)`–`(5.7)` whenever `0 ≤ η`, `0 ≤ q`, `0 < λ + q`, and `α ⬝ᵥ 1 = 1`
+embedding `(5.8)`–`(5.9)` whenever `0 ≤ η`, `0 ≤ q`, `0 < λ + q`, and `α ⬝ᵥ 1 = 1`
 (unconditionally in `ω` and `T`, since `uvCMinus ω T *ᵥ 1 + uvDMinusPlus ω *ᵥ 1 = 0`). -/
 theorem isTerminatingTwoSpaceRAP_uv {ι : Type*} [Fintype ι]
     {eta lam q : ℝ} (heta : 0 ≤ eta) (hq : 0 ≤ q) (hlq : 0 < lam + q)
@@ -1257,11 +1256,11 @@ theorem uvDownwardRecordGenerator_eq {ι : Type*} [Fintype ι]
   congr 1
   · ext _ _; simp [Matrix.mul_apply, hω]; ring
   · ext _ j; simp [Matrix.mul_apply, hω]
-  · ext i _; simp
-  · ext i j; simp
+  all_goals ext _ _; simp
 
-/-- Recursive pair sequence `(a_n, b_n)` in `(2.16)`–`(2.17)` (`eq:b_recursion`–`eq:a_recursion`)
+/-- Recursive pair sequence `(a_n, b_n)` in `(2.17)`–`(2.18)` (`eq:b_recursion`–`eq:a_recursion`)
 starting from `a_0 = ω_{λ+q}`, `b_0 = 0`. -/
+@[expose]
 noncomputable def uvABIter {ι : Type*} [Fintype ι] [DecidableEq ι]
     (sigma d lam q : ℝ) (α : ι → ℝ) (T : Matrix ι ι ℝ) : ℕ → ℝ × (ι → ℝ)
   | 0 => (whOmega sigma d lam q, 0)
@@ -1468,13 +1467,10 @@ theorem isSylvesterSeq_uv_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     ext _ p; rcases p with u | j <;> simp [uvABIter, uvPsiFromAB, ω]
   rw [uvCPlus, isSylvesterSeq_unit_iff hU]
   constructor
-  · rintro rfl n
-    induction n with
+  · rintro rfl n; induction n with
     | zero => exact hzero
     | succ n ih => dsimp only [unitSylvesterIter, uvABIter]; rw [ih, hstep_eq]
-  · intro h
-    funext n
-    induction n with
+  · intro h; funext n; induction n with
     | zero => rw [h 0]; exact hzero.symm
     | succ n ih =>
       rw [h (n + 1)]; dsimp only [unitSylvesterIter, uvABIter]; rw [← ih, h n, hstep_eq]

@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philipp J. di Dio, "Linear Operators on
    Polynomials and $K$-Positivity Preserver -- A journey from analysis to algebra and back",
-   arXiv:2602.10926, https://arxiv.org/abs/2602.10926. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2602.10926 (v1), https://arxiv.org/abs/2602.10926. Original paper copyright (c) 2026
+   Philipp J. di Dio, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -59,13 +59,13 @@ proved under standard Lean axioms.
   `Papers.«arxiv-2602.10926».quadEvPosTrueMin_neg_left`,
   `Papers.«arxiv-2602.10926».quadEvPosTrueThreshold_bounds_ten_and_hundred`.
 
-## Source correspondence and erratum note
+## Source correspondence and formalization notes
 
 * `2026-02-10_MomenteOperators.tex`, Section 11.2
-  (lines 5918–6137, `arXiv:2602.10926v1`, `\label{thm:1}` and `\label{exm:1}`):
+  (lines 5918–6137, `arXiv:2602.10926v1`, Proposition 140 and Examples 141):
   In completing the square for the quadratic polynomial
   $h(x) = (2a^2 - 1)(e^t - 1) - 2a^2 t - a^2 t^2 + 2a(e^t - 1 - t)x + (e^t - 1)x^2$
-  (`\label{eq:min}`, line 6035), the expression printed in `arXiv:2602.10926v1` evaluates $h$ at
+  (Eq. (47), line 6035), the expression printed in `arXiv:2602.10926v1` evaluates $h$ at
   $x = +a(e^t - 1 - t)/(e^t - 1)$ instead of the vertex $x = -a(e^t - 1 - t)/(e^t - 1)$.
   The true minimum is $((a^2 - 1)(e^t - 1)^2 - a^2 t^2 e^t)/(e^t - 1)$, so $(e^{t A_a})_{t \ge 0}$
   is eventually positive on $\mathrm{pos}(\mathbb{R})_{\le 2}$ if and only if $|a| > 1$ rather than
@@ -74,7 +74,7 @@ proved under standard Lean axioms.
   here; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_10926
 
@@ -94,6 +94,7 @@ private lemma exp_upper_taylor_sec2 (n : ℕ) (hn : 0 < n) {x : ℝ} (hx0 : 0 �
 
 /-- The second-order differential generator $A_a p = a p' + \frac{1}{2} (X^2 - 1) p''$ on
 $\mathbb{R}[X]_{\le 2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadEvPosGen (a : ℝ) : degreeLE ℝ 2 →ₗ[ℝ] degreeLE ℝ 2 where
   toFun p := ⟨a • (p : ℝ[X]).derivative +
       (1 / 2 : ℝ) • ((X ^ 2 - 1) * (p : ℝ[X]).derivative.derivative), by
@@ -136,7 +137,7 @@ noncomputable def quadEvPosGen (a : ℝ) : degreeLE ℝ 2 →ₗ[ℝ] degreeLE �
 lemma quadEvPosGen_def (a : ℝ) (p : degreeLE ℝ 2) :
     (quadEvPosGen a p : ℝ[X]) =
       a • (p : ℝ[X]).derivative +
-        (1 / 2 : ℝ) • ((X ^ 2 - 1) * (p : ℝ[X]).derivative.derivative) := rfl
+        (1 / 2 : ℝ) • ((X ^ 2 - 1) * (p : ℝ[X]).derivative.derivative) := by rfl
 
 /-- Action of `quadEvPosGen a` on `monomialBasis 2 0`. -/
 @[grind =] theorem quadEvPosGen_monomialBasis_zero (a : ℝ) :
@@ -167,6 +168,7 @@ lemma quadEvPosGen_def (a : ℝ) (p : degreeLE ℝ 2) :
 
 /-- The $3 \times 3$ matrix representation $\tilde{A}_a$ of $A_a$ in the monomial basis
 $(1, X, X^2)$ of $\mathbb{R}[X]_{\le 2}$. -/
+@[nolint defsWithUnderscore]
 def quadEvPosGenMatrix (a : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
     match i, j with
@@ -198,6 +200,7 @@ theorem toMatrix_quadEvPosGen (a : ℝ) :
 
 /-- Explicit $3 \times 3$ matrix exponential $\tilde{B}(a, t)$ of $t \tilde{A}_a$ in the monomial
 basis $(1, X, X^2)$ of $\mathbb{R}[X]_{\le 2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadEvPosSemigroupMatrix (a t : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
     match i, j with
@@ -276,6 +279,7 @@ theorem exp_smul_quadEvPosGenMatrix (a t : ℝ) :
 
 /-- The semigroup $T_t = e^{t A_a}$ on $\mathbb{R}[X]_{\le 2}$ defined via the exact matrix
 exponential formula. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadEvPosSemigroup (a t : ℝ) : degreeLE ℝ 2 →ₗ[ℝ] degreeLE ℝ 2 :=
   (LinearMap.toMatrixAlgEquiv (monomialBasis 2)).symm (quadEvPosSemigroupMatrix a t)
 
@@ -283,7 +287,7 @@ noncomputable def quadEvPosSemigroup (a t : ℝ) : degreeLE ℝ 2 →ₗ[ℝ] de
 lemma quadEvPosSemigroup_def (a t : ℝ) :
     quadEvPosSemigroup a t =
       (LinearMap.toMatrixAlgEquiv (monomialBasis 2)).symm (quadEvPosSemigroupMatrix a t) :=
-  rfl
+  by rfl
 
 /-- Exact operator exponential identity: `quadEvPosSemigroup a t` equals $\exp(t A_a)$. -/
 theorem quadEvPosSemigroup_eq_exp (a t : ℝ) :
@@ -336,16 +340,19 @@ theorem quadEvPosSemigroup_zero (a : ℝ) : quadEvPosSemigroup a 0 = LinearMap.i
 
 /-- Coefficient $b_1(a, t)(x) = a t$ in the differential operator expansion
 $B_t = b_0 + b_1 \partial_x + \frac{1}{2} b_2 \partial_x^2$ of $e^{t A_a}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadEvPosB1 (a t : ℝ) (_x : ℝ) : ℝ := a * t
 
 /-- Coefficient $b_2(a, t)(x) = (2a^2 - 1)(e^t - 1) - 2a^2 t + 2a(e^t - 1 - t) x + (e^t - 1) x^2$
 in the differential operator expansion of $e^{t A_a}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadEvPosB2 (a t x : ℝ) : ℝ :=
   (2 * a ^ 2 - 1) * (Real.exp t - 1) - 2 * a ^ 2 * t +
     2 * a * (Real.exp t - 1 - t) * x + (Real.exp t - 1) * x ^ 2
 
 /-- Determinant $h(a, t)(x) = b_2(a, t)(x) - b_1(a, t)(x)^2$ of the $2 \times 2$ symbol Hankel
 matrix $\begin{pmatrix} 1 & b_1(x) \\ b_1(x) & b_2(x) \end{pmatrix}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadEvPosDet (a t x : ℝ) : ℝ :=
   quadEvPosB2 a t x - quadEvPosB1 a t x ^ 2
 
@@ -433,13 +440,14 @@ theorem quadEvPosSemigroup_preserves_degreeLEPosCone_iff_det_nonneg (a t : ℝ) 
 
 /-- Exact minimum of $x \mapsto b_2(a, t)(x) - b_1(a, t)(x)^2$ over $\mathbb{R}$ for $t > 0$:
 $m_{\mathrm{true}}(a, t) = \frac{(a^2 - 1)(e^t - 1)^2 - a^2 t^2 e^t}{e^t - 1}$. -/
-noncomputable def quadEvPosTrueMin (a t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def quadEvPosTrueMin (a t : ℝ) : ℝ :=
   ((a ^ 2 - 1) * (Real.exp t - 1) ^ 2 - a ^ 2 * t ^ 2 * Real.exp t) / (Real.exp t - 1)
 
 /-- The rational-exponential quantity
 $m(a, t) = 1 - e^t + a^2 \frac{5 + 8t + 4t^2 - (10 + 8t + t^2)e^t + 5 e^{2t}}{e^t - 1}$,
 which equals $h(a, t)(+a(e^t - 1 - t)/(e^t - 1))$ rather than $\min_{x \in \mathbb{R}} h(a, t)(x)$.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def quadEvPosPaperM (a t : ℝ) : ℝ :=
   1 - Real.exp t +
     a ^ 2 * (5 + 8 * t + 4 * t ^ 2 - (10 + 8 * t + t ^ 2) * Real.exp t +
@@ -552,6 +560,7 @@ theorem quadEvPosPaperM_neg_of_abs_le {a t : ℝ} (ha : |a| ≤ 1 / Real.sqrt 5)
 
 /-- Auxiliary ratio $\psi(t) = \frac{t((t + 8) e^t - 4(t + 2))}{(e^t - 1)^2}$ governing the sign of
 `quadEvPosPaperM`. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadEvPosPaperPsi (t : ℝ) : ℝ :=
   t * ((t + 8) * Real.exp t - 4 * (t + 2)) / (Real.exp t - 1) ^ 2
 
@@ -1135,7 +1144,7 @@ theorem not_preserves_degreeLEPosCone_quadEvPosSemigroup_ten_paper_bound :
 
 /-- True threshold ratio function $\phi(t) = \frac{(e^t - 1)^2}{t^2 e^t} =
 \left(\frac{\sinh(t/2)}{t/2}\right)^2$ for $t > 0$. -/
-noncomputable def quadEvPosTrueRatio (t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def quadEvPosTrueRatio (t : ℝ) : ℝ :=
   (Real.exp t - 1) ^ 2 / (t ^ 2 * Real.exp t)
 
 private noncomputable def sinhDivId (u : ℝ) : ℝ :=

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Sajani Vithana, Carol Xuan
    Long, Oliver Kosut, Lalitha Sankar, Flavio P. Calmon, "ArcMark: Distortion-Free Multi-Byte
-   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v1),
+   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v2),
    https://arxiv.org/abs/2602.07235. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,8 +33,8 @@ measure `(volume : Measure unitInterval)`) to any finite nonempty type `X` accor
 
 ## Source correspondence
 
-- Helper construction supporting Section 2 and Appendix A
-  (`\label{proof_capacity}`, `main.tex:1226-1231`) of `arXiv:2602.07235v1`.
+- Helper construction supporting Section 2 and Appendix C
+  (`mydraft.tex:679-685`) of `arXiv:2602.07235v2`.
 
 ## Formalization Notes
 
@@ -52,6 +52,7 @@ section InverseCdfSampling
 
 /-- Cumulative prefix probability sum of `p : PMF X` along the canonical `Fin` enumeration of
 `X`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pmfPrefixSum {X : Type*} [Fintype X]
     (p : PMF X) (k : ℕ) : ℝ :=
   ∑ j : Fin (Fintype.card X),
@@ -129,6 +130,7 @@ lemma pmfPrefixSum_le_one {X : Type*} [Fintype X] (p : PMF X) (k : ℕ) :
 
 /-- Inverse-CDF sampler mapping `u : unitInterval` (`[0, 1]`) to `X` so that
 `(volume : Measure unitInterval)` pushes forward to `p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def samplePMF {X : Type*} [Fintype X] [Nonempty X]
     (p : PMF X) (u : unitInterval) : X :=
   let inst : DecidablePred (fun j : Fin (Fintype.card X) ↦ (u : ℝ) < pmfPrefixSum p (j.1 + 1)) :=

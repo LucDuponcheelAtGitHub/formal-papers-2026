@@ -22,30 +22,34 @@ public import Papers.arxiv_2609_26171.Basic
 
 Information-theoretic impossibility results for concealed-owner recovery on a structural
 indistinguishability class $C$, formalizing Corollary 2 and the random/positional feature
-analysis of Section 9 in Bingham (`arXiv:2609.26171v1`).
+analysis of Section 10 in Bingham (`arXiv:2609.26171v1`).
 
 ## Main declarations
 - `IsOrbitGraphInvariant`: orbit-level invariance of the conditional observed-graph law across
   candidate owners $o_1, o_2 \in C$, together with symmetry bridges from
-  $\mathrm{Stab}(e)$-equivariant joint laws (`isOrbitGraphInvariant_of_stab_equivariance`) and
-  fixed observed graphs (`isOrbitGraphInvariant_of_fixed_graph`).
+  $\mathrm{Stab}(e)$-equivariant conditional graph laws under arbitrary priors
+  (`isOrbitGraphInvariant_of_stab_equivariance`,
+  `isOrbitGraphInvariant_of_indistClass_equivariance`) and fixed observed graphs
+  (`isOrbitGraphInvariant_of_fixed_graph`).
 - `indepFun_owner_graph_cond`, `mutualInfo_owner_graph_cond_eq_zero`, and
   `condMutualInfo_owner_graph_eq_zero`: conditional independence $T \perp G \mid T \in C$ and
   vanishing conditional mutual information $I(T; G \mid T \in C) = 0$ under any prior on $C$.
 - `decision_rule_indep_owner`, `decision_rule_posterior_eq_prior`,
-  `decision_rule_exact_hit_le_prior_max`, and `decision_rule_exact_hit_le_inv_card_of_uniform`:
-  no measurable decision rule $\delta(G)$ beats the best prior guess
-  $\max_{o' \in C} P(T = o' \mid T \in C)$ (or $1/|C|$ under a uniform prior).
+  `decision_rule_exact_hit_le_prior_max`,
+  `decision_rule_exact_hit_le_inv_card_of_uniform`, and
+  `nonuniform_prior_zero_mutualInfo_witness`: no measurable decision rule $\delta(G)$ beats the
+  best prior guess $\max_{o' \in C} P(T = o' \mid T \in C)$ (or $1/|C|$ under a uniform prior),
+  witnessed concretely on a non-uniform prior.
 - `indepFun_owner_graph_with_randomFeatures`, `mutualInfo_owner_graph_with_randomFeatures_eq_zero`,
   and `augmented_decision_rule_exact_hit_le_prior_max`: augmenting the observed graph with
   independent random features or transductive node-ID embeddings $Z \perp (T, G) \mid T \in C$
   preserves $I(T; (G, Z) \mid T \in C) = 0$ and leaves the prior ceiling unchanged.
 
 ## Source correspondence
-- `main.tex`, Section 4.2 (`Corollary 2`, lines 332–339): zero conditional mutual
+- `main.tex`, Section 4.2 (`Corollary 2`, lines 332–338): zero conditional mutual
   information $I(T; G \mid T \in C) = 0$ under any prior on $C$ and optimality of the prior for
   any decision rule.
-- `main.tex`, Section 9 (`Attributes and positional encodings`, lines 778–786): invariance of the
+- `main.tex`, Section 10 (`Attributes and positional encodings`, lines 778–786): invariance of the
   information bound under independent random features and transductive node-ID embeddings.
 
 ## Formalization Notes
@@ -103,71 +107,93 @@ theorem isOrbitGraphInvariant_of_fixed_graph {Ω V 𝒢 : Type*} [MeasurableSpac
       simp [hG₀]
     simp [hpre]
 
-/-- **Symmetry bridge**: if $\mathrm{Stab}(e)$ acts transitively on $C$ and the joint law of
-$(T, G)$ is invariant under $(o, G) \mapsto (\varphi(o), G)$ for every
-$\varphi \in \mathrm{Stab}(e)$, then the observed graph is orbit-invariant on $C$. -/
+/-- **Symmetry bridge**: if $\mathrm{Stab}(e)$ acts transitively on $C$, fixes the observed
+graph $G$ on $\{T \in C\}$ under a graph-relabelling action `act`, and the conditional law of
+$G$ given $T = o$ is $\mathrm{Stab}(e)$-equivariant across $C$, then the observed graph is
+orbit-invariant on $C$ under **any prior** on $T$. -/
 theorem isOrbitGraphInvariant_of_stab_equivariance {Ω V T 𝒢 : Type*} [MeasurableSpace Ω]
     [MeasurableSpace V] [MeasurableSingletonClass V] [MeasurableSpace 𝒢]
     {P : Measure Ω} {T_rv : Ω → V} {G_rv : Ω → 𝒢}
     (hT : Measurable T_rv) (hG : Measurable G_rv)
     (G₀ : TypedGraph V T) (e : V) (C : Set V)
-    (hφ_meas : ∀ φ ∈ entityStab G₀ e, Measurable (φ : V → V))
+    (act : TypedAut G₀ → 𝒢 → 𝒢)
+    (hCtop : P (T_rv ⁻¹' C) ≠ ⊤)
     (htrans : ∀ o₁ ∈ C, ∀ o₂ ∈ C, ∃ φ ∈ entityStab G₀ e, φ o₁ = o₂)
-    (heq : ∀ φ ∈ entityStab G₀ e,
-      P.map (fun ω ↦ (φ (T_rv ω), G_rv ω)) = P.map (fun ω ↦ (T_rv ω, G_rv ω))) :
+    (hfix : ∀ φ ∈ entityStab G₀ e,
+      ∀ᵐ ω ∂(P.restrict (T_rv ⁻¹' C)), act φ (G_rv ω) = G_rv ω)
+    (heq : ∀ φ ∈ entityStab G₀ e, ∀ o₁ ∈ C, ∀ o₂ ∈ C, φ o₁ = o₂ →
+      P (T_rv ⁻¹' {o₁}) ≠ 0 → P (T_rv ⁻¹' {o₂}) ≠ 0 →
+      (P[|T_rv ⁻¹' {o₁}]).map (fun ω ↦ act φ (G_rv ω)) = (P[|T_rv ⁻¹' {o₂}]).map G_rv) :
     IsOrbitGraphInvariant P T_rv G_rv C := by
   intro o₁ o₂ ho₁ ho₂ A hA
-  obtain ⟨φ, hφ, hφ_eq⟩ := htrans o₁ ho₁ o₂ ho₂
-  have hφT : Measurable (fun ω ↦ φ (T_rv ω)) := (hφ_meas φ hφ).comp hT
-  have hjoint : P (G_rv ⁻¹' A ∩ T_rv ⁻¹' {o₂}) = P (G_rv ⁻¹' A ∩ T_rv ⁻¹' {o₁}) := by
-    have hmap := congrArg (fun μ : Measure (V × 𝒢) ↦ μ ({o₂} ×ˢ A)) (heq φ hφ)
-    have hmeas_prod : MeasurableSet (({o₂} : Set V) ×ˢ A) :=
-      (measurableSet_singleton o₂).prod hA
-    rw [Measure.map_apply (hφT.prodMk hG) hmeas_prod,
-      Measure.map_apply (hT.prodMk hG) hmeas_prod] at hmap
-    have hpre₁ : (fun ω ↦ (φ (T_rv ω), G_rv ω)) ⁻¹' ({o₂} ×ˢ A) =
-        G_rv ⁻¹' A ∩ T_rv ⁻¹' {o₁} := by
-      ext ω
-      simp only [Set.mem_preimage, Set.mem_prod, Set.mem_singleton_iff, Set.mem_inter_iff]
-      rw [and_comm]
-      exact and_congr_right fun _ ↦
-        ⟨fun hw ↦ φ.bijective.injective (hw.trans hφ_eq.symm), fun hw ↦ hw ▸ hφ_eq⟩
-    have hpre₂ : (fun ω ↦ (T_rv ω, G_rv ω)) ⁻¹' ({o₂} ×ˢ A) =
-        G_rv ⁻¹' A ∩ T_rv ⁻¹' {o₂} := by
-      ext ω
-      simp [and_comm]
-    rw [hpre₁, hpre₂] at hmap
-    exact hmap.symm
-  have hmarg : P (T_rv ⁻¹' {o₂}) = P (T_rv ⁻¹' {o₁}) := by
-    have hmap := congrArg (fun μ : Measure (V × 𝒢) ↦ μ ({o₂} ×ˢ Set.univ)) (heq φ hφ)
-    have hmeas_prod : MeasurableSet (({o₂} : Set V) ×ˢ (Set.univ : Set 𝒢)) :=
-      (measurableSet_singleton o₂).prod MeasurableSet.univ
-    rw [Measure.map_apply (hφT.prodMk hG) hmeas_prod,
-      Measure.map_apply (hT.prodMk hG) hmeas_prod] at hmap
-    have hpre₁ : (fun ω ↦ (φ (T_rv ω), G_rv ω)) ⁻¹' ({o₂} ×ˢ Set.univ) = T_rv ⁻¹' {o₁} := by
-      ext ω
-      simp only [Set.mem_preimage, Set.mem_prod, Set.mem_singleton_iff, Set.mem_univ, and_true]
-      exact ⟨fun hw ↦ φ.bijective.injective (hw.trans hφ_eq.symm), fun hw ↦ hw ▸ hφ_eq⟩
-    have hpre₂ : (fun ω ↦ (T_rv ω, G_rv ω)) ⁻¹' ({o₂} ×ˢ Set.univ) = T_rv ⁻¹' {o₂} := by
-      ext ω
-      simp
-    rw [hpre₁, hpre₂] at hmap
-    exact hmap.symm
-  rw [hjoint, hmarg]
+  by_cases h1 : P (T_rv ⁻¹' {o₁}) = 0
+  · have h1' : P (G_rv ⁻¹' A ∩ T_rv ⁻¹' {o₁}) = 0 :=
+      measure_mono_null inter_subset_right h1
+    simp [h1, h1']
+  · by_cases h2 : P (T_rv ⁻¹' {o₂}) = 0
+    · have h2' : P (G_rv ⁻¹' A ∩ T_rv ⁻¹' {o₂}) = 0 :=
+        measure_mono_null inter_subset_right h2
+      simp [h2, h2']
+    · obtain ⟨φ, hφ, hφ_eq⟩ := htrans o₁ ho₁ o₂ ho₂
+      have hsub₁ : T_rv ⁻¹' {o₁} ⊆ T_rv ⁻¹' C :=
+        Set.preimage_mono (Set.singleton_subset_iff.mpr ho₁)
+      have hsub₂ : T_rv ⁻¹' {o₂} ⊆ T_rv ⁻¹' C :=
+        Set.preimage_mono (Set.singleton_subset_iff.mpr ho₂)
+      have h1top : P (T_rv ⁻¹' {o₁}) ≠ ⊤ :=
+        ((measure_mono hsub₁).trans_lt hCtop.lt_top).ne
+      have h2top : P (T_rv ⁻¹' {o₂}) ≠ ⊤ :=
+        ((measure_mono hsub₂).trans_lt hCtop.lt_top).ne
+      have hfix_cond : (fun ω ↦ act φ (G_rv ω)) =ᵐ[P[|T_rv ⁻¹' {o₁}]] G_rv := by
+        have h1_ae : ∀ᵐ ω ∂(P.restrict (T_rv ⁻¹' {o₁})), act φ (G_rv ω) = G_rv ω :=
+          ae_mono (Measure.restrict_mono hsub₁ le_rfl) (hfix φ hφ)
+        rw [ae_iff] at h1_ae
+        change (P[|T_rv ⁻¹' {o₁}]) {ω | ¬ act φ (G_rv ω) = G_rv ω} = 0
+        rw [ProbabilityTheory.cond, smul_apply, smul_eq_mul, h1_ae, mul_zero]
+      have hmap_eq : (P[|T_rv ⁻¹' {o₁}]).map G_rv = (P[|T_rv ⁻¹' {o₂}]).map G_rv := by
+        rw [← Measure.map_congr hfix_cond]
+        exact heq φ hφ o₁ ho₁ o₂ ho₂ hφ_eq h1 h2
+      have hcond_apply := congrArg (fun μ : Measure 𝒢 ↦ μ A) hmap_eq
+      rw [Measure.map_apply hG hA, Measure.map_apply hG hA] at hcond_apply
+      have ho₁_meas : MeasurableSet (T_rv ⁻¹' {o₁}) := hT (measurableSet_singleton o₁)
+      have ho₂_meas : MeasurableSet (T_rv ⁻¹' {o₂}) := hT (measurableSet_singleton o₂)
+      rw [ProbabilityTheory.cond_apply ho₁_meas P (G_rv ⁻¹' A),
+        ProbabilityTheory.cond_apply ho₂_meas P (G_rv ⁻¹' A)] at hcond_apply
+      have hinter₁ : T_rv ⁻¹' {o₁} ∩ G_rv ⁻¹' A = G_rv ⁻¹' A ∩ T_rv ⁻¹' {o₁} :=
+        Set.inter_comm _ _
+      have hinter₂ : T_rv ⁻¹' {o₂} ∩ G_rv ⁻¹' A = G_rv ⁻¹' A ∩ T_rv ⁻¹' {o₂} :=
+        Set.inter_comm _ _
+      rw [hinter₁, hinter₂] at hcond_apply
+      calc P (G_rv ⁻¹' A ∩ T_rv ⁻¹' {o₁}) * P (T_rv ⁻¹' {o₂})
+          = P (T_rv ⁻¹' {o₁}) * ((P (T_rv ⁻¹' {o₁}))⁻¹ * P (G_rv ⁻¹' A ∩ T_rv ⁻¹' {o₁})) *
+              P (T_rv ⁻¹' {o₂}) := by
+                rw [← mul_assoc, ENNReal.mul_inv_cancel h1 h1top, one_mul]
+        _ = P (T_rv ⁻¹' {o₁}) * ((P (T_rv ⁻¹' {o₂}))⁻¹ * P (G_rv ⁻¹' A ∩ T_rv ⁻¹' {o₂})) *
+              P (T_rv ⁻¹' {o₂}) := by
+                rw [hcond_apply]
+        _ = (P (T_rv ⁻¹' {o₂}) * (P (T_rv ⁻¹' {o₂}))⁻¹) * P (G_rv ⁻¹' A ∩ T_rv ⁻¹' {o₂}) *
+              P (T_rv ⁻¹' {o₁}) := by
+                ring
+        _ = P (G_rv ⁻¹' A ∩ T_rv ⁻¹' {o₂}) * P (T_rv ⁻¹' {o₁}) := by
+                rw [ENNReal.mul_inv_cancel h2 h2top, one_mul]
 
 /-- Specialization of `isOrbitGraphInvariant_of_stab_equivariance` to a structural
-indistinguishability class $C = \mathrm{Stab}(e) \cdot o_0$. -/
+indistinguishability class $C = \mathrm{Stab}(e) \cdot o_0$ under an arbitrary prior on $T$. -/
 theorem isOrbitGraphInvariant_of_indistClass_equivariance {Ω V T 𝒢 : Type*} [MeasurableSpace Ω]
     [MeasurableSpace V] [MeasurableSingletonClass V] [MeasurableSpace 𝒢]
     {P : Measure Ω} {T_rv : Ω → V} {G_rv : Ω → 𝒢}
     (hT : Measurable T_rv) (hG : Measurable G_rv)
     (G₀ : TypedGraph V T) (e o₀ : V)
-    (hφ_meas : ∀ φ ∈ entityStab G₀ e, Measurable (φ : V → V))
+    (act : TypedAut G₀ → 𝒢 → 𝒢)
+    (hCtop : P (T_rv ⁻¹' indistClass G₀ e o₀) ≠ ⊤)
+    (hfix : ∀ φ ∈ entityStab G₀ e,
+      ∀ᵐ ω ∂(P.restrict (T_rv ⁻¹' indistClass G₀ e o₀)), act φ (G_rv ω) = G_rv ω)
     (heq : ∀ φ ∈ entityStab G₀ e,
-      P.map (fun ω ↦ (φ (T_rv ω), G_rv ω)) = P.map (fun ω ↦ (T_rv ω, G_rv ω))) :
+      ∀ o₁ ∈ indistClass G₀ e o₀, ∀ o₂ ∈ indistClass G₀ e o₀, φ o₁ = o₂ →
+      P (T_rv ⁻¹' {o₁}) ≠ 0 → P (T_rv ⁻¹' {o₂}) ≠ 0 →
+      (P[|T_rv ⁻¹' {o₁}]).map (fun ω ↦ act φ (G_rv ω)) = (P[|T_rv ⁻¹' {o₂}]).map G_rv) :
     IsOrbitGraphInvariant P T_rv G_rv (indistClass G₀ e o₀) := by
   refine isOrbitGraphInvariant_of_stab_equivariance hT hG G₀ e (indistClass G₀ e o₀)
-    hφ_meas ?_ heq
+    act hCtop ?_ hfix heq
   intro o₁ ho₁ o₂ ho₂
   obtain ⟨φ₁, hφ₁, rfl⟩ := mem_indistClass_iff.mp ho₁
   obtain ⟨φ₂, hφ₂, rfl⟩ := mem_indistClass_iff.mp ho₂
@@ -578,6 +604,124 @@ theorem decision_rule_exact_hit_le_inv_card_of_uniform {Ω V 𝒢 : Type*} [Meas
     simpa only [Measure.real, measure_univ, ENNReal.toReal_one] using h0
   exact mul_le_of_le_one_right (inv_nonneg.mpr (Nat.cast_nonneg _)) hle
 
+private def nonuniformWitnessGraph : TypedGraph (Fin 4) Bool where
+  graph :=
+    { Adj := fun u v ↦ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0)
+      symm := ⟨fun u v h ↦ by omega⟩
+      loopless := ⟨fun u h ↦ by omega⟩ }
+  nodeType
+    | 0 => false
+    | 1 => false
+    | 2 => true
+    | 3 => true
+
+private noncomputable def nonuniformSwap23 : TypedAut nonuniformWitnessGraph where
+  toIso :=
+    { toEquiv := Equiv.swap (2 : Fin 4) (3 : Fin 4)
+      map_rel_iff' := by
+        intro a b
+        fin_cases a <;> fin_cases b <;>
+          simp [nonuniformWitnessGraph, Equiv.swap_apply_def] }
+  type_eq w := by
+    fin_cases w <;>
+      dsimp [Equiv.swap_apply_def, nonuniformWitnessGraph] <;>
+      split_ifs <;> rfl
+
+/-- Non-vacuity and non-uniformity witness for `isOrbitGraphInvariant_of_indistClass_equivariance`
+and Corollary 2: on a 4-vertex typed graph with non-uniform owner prior (`1 / 3` vs `2 / 3`),
+`isOrbitGraphInvariant_of_indistClass_equivariance` holds and yields zero conditional mutual
+information. -/
+theorem nonuniform_prior_zero_mutualInfo_witness :
+    let _ : MeasurableSpace (Fin 3) := ⊤
+    let _ : MeasurableSpace (Fin 4) := ⊤
+    let _ : MeasurableSpace (TypedGraph (Fin 4) Bool) := ⊤
+    ∃ (G₀ : TypedGraph (Fin 4) Bool) (e o₀ : Fin 4)
+      (P : Measure (Fin 3)) (_ : IsProbabilityMeasure P)
+      (T_rv : Fin 3 → Fin 4) (G_rv : Fin 3 → TypedGraph (Fin 4) Bool),
+      P (T_rv ⁻¹' {2}) ≠ P (T_rv ⁻¹' {3}) ∧
+      (2 : Fin 4) ∈ indistClass G₀ e o₀ ∧
+      (3 : Fin 4) ∈ indistClass G₀ e o₀ ∧
+      IsOrbitGraphInvariant P T_rv G_rv (indistClass G₀ e o₀) ∧
+      InformationTheory.mutualInfoRV T_rv G_rv
+        (P[|T_rv ⁻¹' indistClass G₀ e o₀]) = 0 := by
+  let _ : MeasurableSpace (Fin 3) := ⊤
+  let _ : MeasurableSpace (Fin 4) := ⊤
+  let _ : MeasurableSpace (TypedGraph (Fin 4) Bool) := ⊤
+  have : MeasurableSingletonClass (Fin 4) := ⟨fun _ ↦ trivial⟩
+  let P : Measure (Fin 3) := (1 / 3 : ENNReal) • Measure.count
+  have hP_prob : IsProbabilityMeasure P := by
+    refine ⟨?_⟩
+    simp only [P, smul_apply, smul_eq_mul, Measure.count_univ,
+      ENat.card_eq_coe_fintype_card, Fintype.card_fin, Nat.cast_ofNat, one_div]
+    exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
+  let T_rv : Fin 3 → Fin 4 := fun i ↦ if i = 0 then 2 else 3
+  let G_rv : Fin 3 → TypedGraph (Fin 4) Bool := fun _ ↦ nonuniformWitnessGraph
+  let act : TypedAut nonuniformWitnessGraph →
+      TypedGraph (Fin 4) Bool → TypedGraph (Fin 4) Bool :=
+    fun φ G ↦ ⟨G.graph.comap φ.symm, fun w ↦ G.nodeType (φ.symm w)⟩
+  have hact_fix : ∀ φ : TypedAut nonuniformWitnessGraph,
+      act φ nonuniformWitnessGraph = nonuniformWitnessGraph := fun φ ↦ by
+    ext a b
+    · exact φ.symm.map_adj_iff (a := a) (b := b)
+    · exact φ.symm.type_eq a
+  have hmem2 : (2 : Fin 4) ∈ indistClass nonuniformWitnessGraph 0 2 :=
+    self_mem_indistClass nonuniformWitnessGraph 0 2
+  have hmem3 : (3 : Fin 4) ∈ indistClass nonuniformWitnessGraph 0 2 := by
+    refine mem_indistClass_iff.mpr ⟨nonuniformSwap23, ?_, ?_⟩
+    · simp only [mem_entityStab_iff]
+      decide
+    · simp only [nonuniformSwap23]
+      decide
+  have hinv : IsOrbitGraphInvariant P T_rv G_rv (indistClass nonuniformWitnessGraph 0 2) := by
+    refine isOrbitGraphInvariant_of_indistClass_equivariance
+      Measurable.of_discrete Measurable.of_discrete nonuniformWitnessGraph 0 2 act
+      (measure_ne_top P _) ?_ ?_
+    · intro φ _
+      filter_upwards with ω
+      exact hact_fix φ
+    · intro φ _ o₁ _ o₂ _ _ ho₁_ne ho₂_ne
+      have hmap₁ : (P[|T_rv ⁻¹' {o₁}]).map (fun ω ↦ act φ (G_rv ω)) =
+          Measure.dirac nonuniformWitnessGraph := by
+        have hfun : (fun ω ↦ act φ (G_rv ω)) = fun _ ↦ nonuniformWitnessGraph := by
+          funext ω
+          exact hact_fix φ
+        rw [hfun, Measure.map_const]
+        have huniv : P[|T_rv ⁻¹' {o₁}] Set.univ = 1 := by
+          rw [ProbabilityTheory.cond_apply (Measurable.of_discrete (measurableSet_singleton o₁)),
+            Set.inter_univ, ENNReal.inv_mul_cancel ho₁_ne (measure_ne_top P _)]
+        rw [huniv, one_smul]
+      have hmap₂ : (P[|T_rv ⁻¹' {o₂}]).map G_rv = Measure.dirac nonuniformWitnessGraph := by
+        rw [Measure.map_const]
+        have huniv : P[|T_rv ⁻¹' {o₂}] Set.univ = 1 := by
+          rw [ProbabilityTheory.cond_apply (Measurable.of_discrete (measurableSet_singleton o₂)),
+            Set.inter_univ, ENNReal.inv_mul_cancel ho₂_ne (measure_ne_top P _)]
+        rw [huniv, one_smul]
+      exact hmap₁.trans hmap₂.symm
+  have hpre2 : T_rv ⁻¹' {2} = (({0} : Finset (Fin 3)) : Set (Fin 3)) := by
+    ext i
+    fin_cases i <;> simp [T_rv]
+  have hpre3 : T_rv ⁻¹' {3} = (({1, 2} : Finset (Fin 3)) : Set (Fin 3)) := by
+    ext i
+    fin_cases i <;> simp [T_rv]
+  have hne : P (T_rv ⁻¹' {2}) ≠ P (T_rv ⁻¹' {3}) := by
+    rw [hpre2, hpre3]
+    simp only [P, smul_apply, smul_eq_mul, Measure.count_apply_finset,
+      Finset.card_singleton, Finset.card_pair (by decide : (1 : Fin 3) ≠ 2),
+      Nat.cast_one, Nat.cast_ofNat, mul_one]
+    intro heq
+    have hreal := congrArg ENNReal.toReal heq
+    norm_num at hreal
+  have hC0 : P (T_rv ⁻¹' indistClass nonuniformWitnessGraph 0 2) ≠ 0 := by
+    intro h0
+    have hsub : T_rv ⁻¹' {2} ⊆ T_rv ⁻¹' indistClass nonuniformWitnessGraph 0 2 :=
+      Set.preimage_mono (Set.singleton_subset_iff.mpr hmem2)
+    have h20 : P (T_rv ⁻¹' {2}) = 0 := measure_mono_null hsub h0
+    rw [hpre2] at h20
+    simp [P] at h20
+  refine ⟨nonuniformWitnessGraph, 0, 2, P, hP_prob, T_rv, G_rv, hne, hmem2, hmem3, hinv, ?_⟩
+  exact mutualInfo_owner_graph_cond_eq_zero ((Set.toFinite _).countable)
+    Measurable.of_discrete Measurable.of_discrete hinv hC0 (measure_ne_top P _)
+
 end PriorOptimality
 
 section RandomFeatures
@@ -646,7 +790,7 @@ private lemma indepFun_prod_right_of_prod {Ω α β γ : Type*} [MeasurableSpace
     · intro i
       exact (hX hS).inter (hYZ (hf_meas i))
 
-/-- **Section 9 (Random features and positional encodings)**: if random node features or
+/-- **Section 10 (Random features and positional encodings)**: if random node features or
 transductive node-ID embeddings $Z$ are independent of $(T, G)$ conditional on $T \in C$, then
 $T$ remains independent of the augmented observation $(G, Z)$ under $P(\cdot \mid T \in C)$. -/
 theorem indepFun_owner_graph_with_randomFeatures {Ω V 𝒢 α : Type*} [MeasurableSpace Ω]
@@ -662,7 +806,7 @@ theorem indepFun_owner_graph_with_randomFeatures {Ω V 𝒢 α : Type*} [Measura
   exact indepFun_prod_right_of_prod hT hG hZ
     (indepFun_owner_graph_cond hC_count hT hG hinv hC0 hCtop) hZ_indep
 
-/-- **Section 9 (Zero mutual information with independent features)**: augmenting the observed
+/-- **Section 10 (Zero mutual information with independent features)**: augmenting the observed
 graph $G$ with independent random features or node-ID embeddings $Z$ adds no mutual information
 about the concealed owner $T$: $I(T; (G, Z) \mid T \in C) = 0$. -/
 theorem mutualInfo_owner_graph_with_randomFeatures_eq_zero {Ω V 𝒢 α : Type*} [MeasurableSpace Ω]
@@ -679,7 +823,7 @@ theorem mutualInfo_owner_graph_with_randomFeatures_eq_zero {Ω V 𝒢 α : Type*
     hT.aemeasurable (hG.prodMk hZ).aemeasurable]
   exact indepFun_owner_graph_with_randomFeatures hC_count hT hG hZ hinv hC0 hCtop hZ_indep
 
-/-- **Section 9 (Prior optimality with independent features)**: any measurable decision rule
+/-- **Section 10 (Prior optimality with independent features)**: any measurable decision rule
 $\delta(G, Z)$ using both the observed graph and independent random features / node-ID embeddings
 remains independent of $T$ under $P(\cdot \mid T \in C)$. -/
 theorem augmented_decision_rule_indep_owner {Ω V 𝒢 α : Type*} [MeasurableSpace Ω]
@@ -694,7 +838,7 @@ theorem augmented_decision_rule_indep_owner {Ω V 𝒢 α : Type*} [MeasurableSp
   (indepFun_owner_graph_with_randomFeatures hC_count hT hG hZ hinv hC0 hCtop hZ_indep).comp
     measurable_id hδ
 
-/-- **Section 9 (No augmented decision rule beats the prior)**: augmenting $G$ with independent
+/-- **Section 10 (No augmented decision rule beats the prior)**: augmenting $G$ with independent
 random features or node-ID embeddings $Z$ leaves the exact-identification ceiling unchanged at
 $\max_{o' \in C} P(T = o' \mid T \in C)$. -/
 theorem augmented_decision_rule_exact_hit_le_prior_max {Ω V 𝒢 α : Type*} [MeasurableSpace Ω]

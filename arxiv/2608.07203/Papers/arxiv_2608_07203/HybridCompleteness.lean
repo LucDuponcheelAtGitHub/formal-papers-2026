@@ -35,8 +35,8 @@ deduces faithfulness of `hyToBBI : HyModalFormula K N → HyBBIFormula K N`
 
 ## Source correspondence
 
-- `main_archive_version.tex` (Section 6.1, Theorem 6.1 `\label{Hybrid_Embedding}` and
-  Appendix A.2): completeness of $\mathbf{S4}_{\mathcal{H}(@)}$ and faithfulness of $t(-)$ into
+- `main_archive_version.tex` (Section 6.1, Theorem 6.1, L865–875, and Appendix A.2):
+  completeness of $\mathbf{S4}_{\mathcal{H}(@)}$ and faithfulness of $t(-)$ into
   $\mathbf{HyBBI}$.
 
 ## Formalization Notes

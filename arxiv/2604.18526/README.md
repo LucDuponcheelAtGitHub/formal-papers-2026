@@ -1,10 +1,10 @@
-# Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth (`arXiv:2604.18526`)
+# Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth (`arXiv:2604.18526v1`)
 
-Formalization in Lean 4 of Abilio Rodrigues and Marcelo E. Coniglio, *Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth* (`arXiv:2604.18526`), covering Sections 2–5 (`TwistAlgebra` through `FirstOrderProps`, plus counterexample verification in `Errata`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), isolated inside `namespace Papers.arxiv_2604_18526`.
+Formalization in Lean 4 of Abilio Rodrigues and Marcelo E. Coniglio, *Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth* (`arXiv:2604.18526v1`), covering Sections 2–5 (`TwistAlgebra` through `FirstOrderProps`, plus counterexample verification in `Errata`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), isolated inside `namespace Papers.arxiv_2604_18526`.
 
 ## Formalization Notes
 
-Notes on two compiled statement discrepancies in `QLETF+.tex` (`arXiv:2604.18526`, 2026-04-20), together with compiling counterexamples on genuine first-order structures in [Papers/arxiv_2604_18526/Errata.lean](Papers/arxiv_2604_18526/Errata.lean).
+Notes on three compiled statement discrepancies in `QLETF+.tex` (`arXiv:2604.18526v1`, 2026-04-20), together with compiling counterexamples on genuine carriers in [Papers/arxiv_2604_18526/Errata.lean](Papers/arxiv_2604_18526/Errata.lean).
 
 ### 1. Freshness Side Condition on $I\forall F$ vs. $E\forall F$ (Definition 4.1)
 
@@ -26,6 +26,16 @@ Notes on two compiled statement discrepancies in `QLETF+.tex` (`arXiv:2604.18526
   - A two-world variable-domain Kripke semantics (`evalTrue` over `Bool` at the upper world and `evalFalse` at the root with a reduced domain, `ndqfPrimeNoCD_kripke_sound`) preserves every rule of `NDQFPrimeNoCD` without validating the $CD$ instance, proving `not_ndqfPrimeNoCD_cd_instance` and `exists_ndqf_not_ndqfPrimeNoCD`.
 - **Formalization resolution**: In `FirstOrderPrimeSystem.lean`, `NDQFPrime` includes `NDQFPrime.cd` alongside `NDQFPrime.cdPosRel` ($CD^\circ$), establishing `ndqfPrime_iff_ndqf : NDQFPrime Γ A ↔ NDQF Γ A`.
 
+### 3. Omission of Unary $\circ$-Rules ($I\circ\circ, I\circ\neg, E\circ\neg$) from $ND'_F$ (Proposition 3.1)
+
+- **Source location**: Section 3, **Proposition 3.1** (label `prop.ND.con.letfp`, `QLETF+.tex`, lines 793–838).
+- **Note**: Proposition 3.1 states that $ND_F'$ is obtained by adding the ten binary $\circ$-propagation rules for $\land$ and $\lor$ to the minimal system $LET_F^-$ (**Definition 2.1**, `QLETF+.tex`, lines 287–329), omitting the three unary $\circ$-rules $I\circ\circ$ (`conConIntro`), $I\circ\neg$ (`conNegIntro`), and $E\circ\neg$ (`conNegElim`) introduced in **Definition 2.2** (`QLETF+.tex`, line 352). Without these three unary rules, nothing is derivable from the empty set of premises and $\circ A$ and $\circ \neg A$ are not interderivable.
+- **Counterexample (`Errata.lean`)**:
+  - `NDFPrimePaperProp31` literalizes the rule list of Proposition 3.1 (`NDFMinus` plus the ten binary $\circ$-rules).
+  - Every rule of `NDFPrimePaperProp31` requires at least one premise (`NDFPrimePaperProp31.nonempty_premises`), so nothing is derivable from `∅` (`not_ndfPrimePaperProp31_empty`).
+  - A four-coordinate valuation semantics (`QuadVal`) preserving `NDFMinus` and all ten binary $\circ$-rules refutes both $\circ p \vdash \circ\neg p$ (`not_ndfPrimePaperProp31_con_to_con_neg`, `exists_ndf_not_ndfPrimePaperProp31`) and $\circ\neg p \vdash \circ p$ (`not_ndfPrimePaperProp31_con_neg_to_con`).
+- **Formalization resolution**: In `PropositionalProps.lean` (`NDFPrime`) and `FirstOrderPrimeSystem.lean` (`NDQFPrime`), the three unary $\circ$-rules `conConIntro`, `conNegIntro`, and `conNegElim` are retained, under which `ndfPrime_iff_ndf : NDFPrime Γ A ↔ NDF Γ A` and `ndqfPrime_iff_ndqf : NDQFPrime Γ A ↔ NDQF Γ A` hold.
+
 ## Source & Attribution
 
 - **Title**: *Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth*
@@ -38,16 +48,15 @@ Notes on two compiled statement discrepancies in `QLETF+.tex` (`arXiv:2604.18526
 
 ## Scope & Mathematical Notes
 
-- All formalizable definitions, lemmas, propositions, theorems, and corollaries in Sections 2–5 of `QLETF+.tex` (`arXiv:2604.18526`, 2026-04-20) are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) without external axiom extensions or `sorry`.
+- All formalizable definitions, lemmas, propositions, theorems, and corollaries in Sections 2–5 of `QLETF+.tex` (`arXiv:2604.18526v1`, 2026-04-20) are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) without external axiom extensions or `sorry`.
 - First-order languages are represented using Mathlib's `FirstOrder.Language.{u, v}` (`L.Constants`, `L.Relations`, constant expansions `L[[α]]`, and `L.lhomWithConstants`), and first-order structures bridge directly to `FirstOrder.Language.Structure` (`QStruct.toMathlibStructure`).
 - The Lindenbaum construction (`WitnessTower.lean`, `Lindenbaum.lean`) generalizes the countable enumeration of Section 4.4 to arbitrary-cardinality first-order languages via an `ℕ`-indexed witness-language tower and Zorn's lemma, and completeness (`Completeness.lean`) is proved in arbitrary domain universes `Type w`.
-- Two statement discrepancies in the compiled preprint—the printed freshness side condition on unary $I\forall F$ instead of binary $E\forall F$ in **Definition 4.1**, and the omission of unrestricted $CD$ from $ND'_{QF}$ in **Proposition 4.2**—are amended in `NDQF` and `NDQFPrime` and accompanied by compiling counterexamples in `Errata.lean` (see `## Formalization Notes`).
+- Three statement discrepancies in the compiled preprint—the printed freshness side condition on unary $I\forall F$ instead of binary $E\forall F$ in **Definition 4.1**, the omission of unrestricted $CD$ from $ND'_{QF}$ in **Proposition 4.2**, and the omission of the three Definition 2.2 unary $\circ$-rules from $ND'_F$ in **Proposition 3.1**—are amended in `NDQF`, `NDQFPrime`, and `NDFPrime`, and accompanied by compiling counterexamples in `Errata.lean` (see `## Formalization Notes`).
 
 ## Module Map
 
 | Module | Sections / Items | Key Declarations |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2604_18526.lean` | Top-level entry point | Imports and exports all 20 leaf modules |
 | `Papers/arxiv_2604_18526/TwistAlgebra.lean` | Sec. 2.3 (Def. 2.5–2.6), Sec. 4.2 (Def. 4.6(6)–(7), Lem. 4.9) | `IsSnapshot`, `TwistVal`, `TwistVal.{and,or,negOp,conOp,forallOp,existsOp}`, `TwistVal.rel_forallOp_eq_true_iff`, `TwistVal.rel_existsOp_eq_true_iff` |
 | `Papers/arxiv_2604_18526/TwistEndo.lean` | Algebraic congruence tool (Thm. 3.7, Thm. 5.4) | `TwistEndo`, `endId`, `endSwapBN`, `endCollapseB`, `endCollapseN`, `eq_of_endo_pos_eq` |
 | `Papers/arxiv_2604_18526/Propositional.lean` | Sec. 2 (Def. 2.1–2.6, Thm. 2.7), Sec. 3 (Lem. 3.4, Def. 3.5–3.6), Sec. 4.2 (Prop. 4.8) | `PropFormula`, `NDFMinus`, `NDF`, `IsBivaluation`, `IsSixValuation`, `PropFormula.BivalEntails`, `PropFormula.SixValEntails`, `ndf_sixValEntails_bivalEntails_tfae`, `matImp` counterexamples |
@@ -67,4 +76,4 @@ Notes on two compiled statement discrepancies in `QLETF+.tex` (`arXiv:2604.18526
 | `Papers/arxiv_2604_18526/Completeness.lean` | Sec. 4.4 (Lem. 4.17, Thm. 4.18, Cor. 4.19) | `canonicalStruct`, `canonicalBival`, `canonicalStruct_models_iff`, `ndqf_of_sixValEntails`, `ndqf_iff_sixValEntails`, `ndqf_sixValEntails_bivalEntails_tfae` |
 | `Papers/arxiv_2604_18526/FirstOrderReplacement.lean` | Sec. 5 (Prop. 5.2, Prop. 5.3, Thm. 5.4, Prop. 5.5) | `ndqf_con_all_mutuallyDerivable`–`ndqf_ex_and_mutuallyDerivable`, `QFormula.IsReplacement`, `ndqf_replacement`, `QFormula.IsAlphaEquiv`, `QFormula.IsAlphaEquiv.mutuallyDerivable` |
 | `Papers/arxiv_2604_18526/FirstOrderProps.lean` | Sec. 3/5 (particles, Thm. 5.6) | `QFormula.IsGenLiteral`, `QFormula.IsTopParticle`, `QFormula.IsBottomParticle`, `QFormula.IsStrictPrenex`, `QFormula.IsPrenex`, `exists_strictPrenex`, `exists_prenex` |
-| `Papers/arxiv_2604_18526/Errata.lean` | Counterexamples to Def. 4.1 & Prop. 4.2 | `NDQFPaperDef41`, `not_sound_ndqfPaperDef41`, `NDQFPrimeNoCD`, `exists_ndqf_not_ndqfPrimeNoCD` |
+| `Papers/arxiv_2604_18526/Errata.lean` | Counterexamples to Prop. 3.1, Def. 4.1, & Prop. 4.2 | `NDFPrimePaperProp31`, `exists_ndf_not_ndfPrimePaperProp31`, `NDQFPaperDef41`, `not_sound_ndqfPaperDef41`, `NDQFPrimeNoCD`, `exists_ndqf_not_ndqfPrimeNoCD` |

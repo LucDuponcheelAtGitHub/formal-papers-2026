@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Duncan Adamson, Paul G Spirakis,
-   "Exploration of Always $S$-Connected Temporal Graphs", arXiv:2602.19657,
+   "Exploration of Always $S$-Connected Temporal Graphs", arXiv:2602.19657v1,
    https://arxiv.org/abs/2602.19657. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Positivity
 # Core Definitions for Exploration of Always $S$-Connected Temporal Graphs
 
 This module defines the fundamental objects from Section 2 (`sec:prelims`) of Duncan Adamson and
-Paul G. Spirakis, *Exploration of Always $S$-Connected Temporal Graphs* (`arXiv:2602.19657`):
+Paul G. Spirakis, *Exploration of Always $S$-Connected Temporal Graphs* (`arXiv:2602.19657v1`):
 
 ## Main definitions
 
@@ -54,6 +54,7 @@ universe u
 
 /-- A *temporal graph* on vertex type `V` with lifetime `T` is a sequence of `T` static simple
 graphs (snapshots) `G 0, G 1, ..., G (T - 1)` over the common vertex set `V`. -/
+@[nolint defsWithUnderscore]
 abbrev TemporalGraph (V : Type u) (T : ℕ) := Fin T → SimpleGraph V
 
 namespace TemporalGraph
@@ -62,7 +63,7 @@ variable {V : Type u} {T : ℕ}
 
 /-- The *underlying static graph* `U(𝒢)` of a temporal graph `𝒢`, whose edge set is the union of
 the edge sets of all snapshots `G t`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def underlying (G : TemporalGraph V T) : SimpleGraph V :=
   ⨆ t : Fin T, G t
 
@@ -77,6 +78,7 @@ theorem le_underlying (G : TemporalGraph V T) (t : Fin T) : G t ≤ G.underlying
 
 /-- The *average degree* `Δ` of a temporal graph `𝒢`, defined as
 `(∑ v : V, deg_{U(𝒢)}(v)) / |V|`. -/
+@[nolint defsWithUnderscore]
 noncomputable def avgDegree [Fintype V] (G : TemporalGraph V T) : ℝ :=
   let _ : DecidableRel G.underlying.Adj := Classical.decRel _
   (∑ v : V, (G.underlying.degree v : ℝ)) / (Fintype.card V : ℝ)
@@ -110,6 +112,7 @@ theorem avgDegree_mono [Fintype V] {T₁ T₂ : ℕ}
   exact Nat.cast_le.mpr (SimpleGraph.degree_le_of_le h)
 
 /-- A temporal graph is *always connected* if every snapshot `G t` is connected. -/
+@[nolint defsWithUnderscore]
 def IsAlwaysConnected (G : TemporalGraph V T) : Prop :=
   ∀ t : Fin T, (G t).Connected
 
@@ -120,6 +123,7 @@ theorem isAlwaysConnected_iff (G : TemporalGraph V T) :
 /-- Definition (Always $S$-Connected Temporal Graphs, `main.tex:163-165`):
 a temporal graph `G` is *always `S`-connected* if, for every snapshot `t` and every vertex `v`,
 there exists `u ∈ S` connected to `v` in `G t`. -/
+@[nolint defsWithUnderscore]
 def IsAlwaysSConnected (G : TemporalGraph V T) (S : Set V) : Prop :=
   ∀ t : Fin T, ∀ v : V, ∃ u ∈ S, (G t).Reachable u v
 
@@ -161,7 +165,7 @@ theorem IsAlwaysSConnected.mem_of_forall_not_adj {G : TemporalGraph V T} {S : Se
   | cons hadj _ => exact absurd hadj (hiso _)
 
 /-- Restricting a temporal graph to the contiguous slice of snapshots `[a, a + L)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def slice (G : TemporalGraph V T) (a L : ℕ) (h : a + L ≤ T) : TemporalGraph V L :=
   fun i ↦ G ⟨a + i.val, by omega⟩
 
@@ -195,12 +199,12 @@ theorem IsAlwaysSConnected.slice {G : TemporalGraph V T} {S : Set V}
   fun i v ↦ hG ⟨a + i.val, by omega⟩ v
 
 /-- Taking a subsequence of snapshots `idx : Fin L → Fin T`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def subseq (G : TemporalGraph V T) {L : ℕ} (idx : Fin L → Fin T) : TemporalGraph V L :=
   fun i ↦ G (idx i)
 
 /-- The induced temporal graph on a subset `A ⊆ V` of vertices. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def induce (G : TemporalGraph V T) (A : Set V) : TemporalGraph A T :=
   fun t ↦ (G t).induce A
 
@@ -259,12 +263,14 @@ structure TemporalWalk {V : Type u} {T : ℕ} (G : TemporalGraph V T) where
   /-- At each snapshot `t`, the walk either stays put or crosses an edge active in `G t`. -/
   step : ∀ t : Fin T, pos t.succ = pos t.castSucc ∨ (G t).Adj (pos t.castSucc) (pos t.succ)
 
+attribute [nolint defsWithUnderscore] TemporalWalk.pos
+
 namespace TemporalWalk
 
 variable {V : Type u} {T : ℕ} {G : TemporalGraph V T}
 
 /-- The starting vertex of a temporal walk. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def start (w : TemporalWalk G) : V := w.pos 0
 
 /-- The starting vertex of a temporal walk is its position at time `0`. -/
@@ -272,15 +278,15 @@ theorem start_eq_pos_zero (w : TemporalWalk G) : w.start = w.pos 0 :=
   rfl
 
 /-- The ending vertex of a temporal walk. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def finish (w : TemporalWalk G) : V := w.pos (Fin.last T)
 
 /-- The set of vertices visited by a temporal walk. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def visited (w : TemporalWalk G) : Set V := Set.range w.pos
 
 /-- Predicate that a temporal walk visits vertex `v`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def Visits (w : TemporalWalk G) (v : V) : Prop := v ∈ w.visited
 
 /-- The starting vertex is visited. -/
@@ -292,6 +298,7 @@ theorem finish_mem_visited (w : TemporalWalk G) : w.finish ∈ w.visited :=
   ⟨Fin.last T, rfl⟩
 
 /-- The stationary temporal walk that remains at `v` for all snapshots. -/
+@[nolint defsWithUnderscore]
 def stay (G : TemporalGraph V T) (v : V) : TemporalWalk G where
   pos := fun _ ↦ v
   step := fun _ ↦ Or.inl rfl
@@ -315,6 +322,7 @@ theorem stay_visited (G : TemporalGraph V T) (v : V) : (stay G v).visited = {v} 
   simp [visited, stay, eq_comm]
 
 /-- A temporal walk on a single snapshot `G : TemporalGraph V 1` crossing an edge `(u, v)`. -/
+@[nolint defsWithUnderscore]
 def singleEdge {G : TemporalGraph V 1} {u v : V} (h : (G 0).Adj u v) : TemporalWalk G where
   pos := fun i ↦ if i.val = 0 then u else v
   step := fun t ↦ by
@@ -324,6 +332,7 @@ def singleEdge {G : TemporalGraph V 1} {u v : V} (h : (G 0).Adj u v) : TemporalW
 
 /-- Extending a temporal walk from a lifetime-`T₁` prefix and a lifetime-`T₂` suffix
 whose endpoints match, yielding a walk on `T₁ + T₂` snapshots. -/
+@[nolint defsWithUnderscore]
 def append {T₁ T₂ : ℕ} {G : TemporalGraph V (T₁ + T₂)}
     (w₁ : TemporalWalk (G.slice 0 T₁ (by omega)))
     (w₂ : TemporalWalk (G.slice T₁ T₂ (by omega)))
@@ -432,6 +441,7 @@ theorem visited_right_subset_append {T₁ T₂ : ℕ} {G : TemporalGraph V (T₁
 
 /-- Lifting a walk from a slice `[a, a + L)` to the full temporal graph `G` by waiting at
 `w.start` before `a` and waiting at `w.finish` after `a + L`. -/
+@[nolint defsWithUnderscore]
 def liftSlice {a L : ℕ} (h : a + L ≤ T) (w : TemporalWalk (G.slice a L h)) :
     TemporalWalk G where
   pos := fun i ↦
@@ -503,7 +513,8 @@ def liftSlice {a L : ℕ} (h : a + L ≤ T) (w : TemporalWalk (G.slice a L h)) :
 /-- Start vertex of a lifted slice walk. -/
 theorem liftSlice_start {a L : ℕ} (h : a + L ≤ T) (w : TemporalWalk (G.slice a L h)) :
     (liftSlice h w).start = w.start := by
-  simp [start, liftSlice]
+  simp only [start, liftSlice, Fin.val_zero, Nat.zero_le]
+  exact congrArg w.pos rfl
 
 /-- Finish vertex of a lifted slice walk. -/
 theorem liftSlice_finish {a L : ℕ} (h : a + L ≤ T) (w : TemporalWalk (G.slice a L h)) :
@@ -513,8 +524,7 @@ theorem liftSlice_finish {a L : ℕ} (h : a + L ≤ T) (w : TemporalWalk (G.slic
   · have hL : L = 0 := by omega
     have h0 : (0 : Fin (L + 1)) = Fin.last L := Fin.ext (by simp [hL])
     simp [start, h0]
-  · congr 1
-    exact Fin.ext (by simp; omega)
+  · exact congrArg w.pos (Fin.ext (by simp; omega))
   · rfl
 
 /-- Vertices visited by a slice walk are visited by its lifted walk. -/
@@ -543,6 +553,7 @@ private noncomputable def countBefore {L : ℕ} (idx : Fin L → Fin T) (k : ℕ
 
 /-- Lifting a walk from a strictly increasing subsequence of snapshots `idx : Fin L → Fin T`
 to the full temporal graph `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def liftSubseq {L : ℕ} {idx : Fin L → Fin T} (hmono : StrictMono idx)
     (w : TemporalWalk (G.subseq idx)) : TemporalWalk G where
   pos := fun i ↦ w.pos (countBefore idx i.val)
@@ -617,20 +628,17 @@ theorem liftSubseq_start {L : ℕ} {idx : Fin L → Fin T} (hmono : StrictMono i
     (w : TemporalWalk (G.subseq idx)) : (liftSubseq hmono w).start = w.start := by
   classical
   simp only [start, liftSubseq]
-  congr 1
-  apply Fin.ext
-  simp [countBefore]
+  exact congrArg w.pos (Fin.ext (by simp [countBefore]))
 
 /-- Finish vertex of a lifted subsequence walk. -/
 theorem liftSubseq_finish {L : ℕ} {idx : Fin L → Fin T} (hmono : StrictMono idx)
     (w : TemporalWalk (G.subseq idx)) : (liftSubseq hmono w).finish = w.finish := by
   classical
   simp only [finish, liftSubseq]
-  congr 1
-  apply Fin.ext
-  simp [countBefore]
+  exact congrArg w.pos (Fin.ext (by simp [countBefore]))
 
 /-- Lifting a walk from an induced temporal graph `G.induce A` back to `G`. -/
+@[nolint defsWithUnderscore]
 def liftInduce {A : Set V} (w : TemporalWalk (G.induce A)) : TemporalWalk G where
   pos := fun i ↦ (w.pos i).val
   step := fun t ↦ by
@@ -640,13 +648,11 @@ def liftInduce {A : Set V} (w : TemporalWalk (G.induce A)) : TemporalWalk G wher
 
 /-- Start vertex of an induced-subgraph lifted walk. -/
 theorem liftInduce_start {A : Set V} (w : TemporalWalk (G.induce A)) :
-    (liftInduce w).start = (w.start).val := by
-  simp [liftInduce, start]
+    (liftInduce w).start = (w.start).val := by rfl
 
 /-- Finish vertex of an induced-subgraph lifted walk. -/
 theorem liftInduce_finish {A : Set V} (w : TemporalWalk (G.induce A)) :
-    (liftInduce w).finish = (w.finish).val := by
-  simp [liftInduce, finish]
+    (liftInduce w).finish = (w.finish).val := by rfl
 
 /-- Vertices visited by an induced-subgraph lifted walk. -/
 theorem mem_visited_liftInduce_iff {A : Set V} (w : TemporalWalk (G.induce A)) {v : V} :
@@ -658,6 +664,7 @@ theorem mem_visited_liftInduce_iff {A : Set V} (w : TemporalWalk (G.induce A)) {
     exact ⟨i, congrArg Subtype.val hi⟩
 
 /-- Mapping a temporal walk along a pointwise subgraph inequality `G₁ ≤ G₂`. -/
+@[nolint defsWithUnderscore]
 def mapLe {G₁ G₂ : TemporalGraph V T} (hle : ∀ t, G₁ t ≤ G₂ t)
     (w : TemporalWalk G₁) : TemporalWalk G₂ where
   pos := w.pos
@@ -665,23 +672,19 @@ def mapLe {G₁ G₂ : TemporalGraph V T} (hle : ∀ t, G₁ t ≤ G₂ t)
 
 @[simp]
 theorem mapLe_pos {G₁ G₂ : TemporalGraph V T} (hle : ∀ t, G₁ t ≤ G₂ t)
-    (w : TemporalWalk G₁) (i : Fin (T + 1)) : (mapLe hle w).pos i = w.pos i := by
-  simp [mapLe]
+    (w : TemporalWalk G₁) (i : Fin (T + 1)) : (mapLe hle w).pos i = w.pos i := by rfl
 
 @[simp]
 theorem mapLe_start {G₁ G₂ : TemporalGraph V T} (hle : ∀ t, G₁ t ≤ G₂ t)
-    (w : TemporalWalk G₁) : (mapLe hle w).start = w.start := by
-  simp [mapLe, start]
+    (w : TemporalWalk G₁) : (mapLe hle w).start = w.start := by rfl
 
 @[simp]
 theorem mapLe_finish {G₁ G₂ : TemporalGraph V T} (hle : ∀ t, G₁ t ≤ G₂ t)
-    (w : TemporalWalk G₁) : (mapLe hle w).finish = w.finish := by
-  simp [mapLe, finish]
+    (w : TemporalWalk G₁) : (mapLe hle w).finish = w.finish := by rfl
 
 @[simp]
 theorem mapLe_visited {G₁ G₂ : TemporalGraph V T} (hle : ∀ t, G₁ t ≤ G₂ t)
-    (w : TemporalWalk G₁) : (mapLe hle w).visited = w.visited := by
-  simp [mapLe, visited]
+    (w : TemporalWalk G₁) : (mapLe hle w).visited = w.visited := by rfl
 
 /-- Every vertex visited by a temporal walk lies in the connected component of its start vertex in
 the underlying graph `U(G)`. -/
@@ -711,12 +714,14 @@ theorem ncard_visited_le_connectedComponent [Finite V] (w : TemporalWalk G) :
   exact (w.reachable_underlying_of_mem_visited hv).symm
 
 /-- Reindexing a temporal walk along a lifetime equality `T₁ = T₂`. -/
+@[nolint defsWithUnderscore]
 def castLifetime {T₁ T₂ : ℕ} (h : T₁ = T₂) {G : TemporalGraph V T₁}
     (w : TemporalWalk G) : TemporalWalk (h ▸ G) := by
   subst h
   exact w
 
 /-- Restricting a temporal walk on `G` to a slice `[a, a + L)`. -/
+@[nolint defsWithUnderscore]
 def restrictSlice {a L : ℕ} (h : a + L ≤ T) (w : TemporalWalk G) :
     TemporalWalk (G.slice a L h) where
   pos := fun i ↦ w.pos ⟨a + i.val, by omega⟩
@@ -736,6 +741,7 @@ namespace TemporalGraph
 variable {V : Type u} {T : ℕ}
 
 /-- Existence of a temporal walk from `u` to `v` in `G`. -/
+@[nolint defsWithUnderscore]
 def HasTemporalWalk (G : TemporalGraph V T) (u v : V) : Prop :=
   ∃ w : TemporalWalk G, w.start = u ∧ w.finish = v
 
@@ -768,6 +774,7 @@ theorem hasTemporalWalk_of_slice {G : TemporalGraph V T} {a L : ℕ} (h : a + L 
 /-- Problem 1 (`prob:exploration_problem_decide`, `main.tex:181-184`):
 a subset `X ⊆ V` is *explorable from* starting set `S` if there is a family of temporal walks,
 one starting at each vertex `s ∈ S`, whose union of visited vertices covers `X`. -/
+@[nolint defsWithUnderscore]
 def IsExplorableFrom (G : TemporalGraph V T) (S X : Set V) : Prop :=
   ∃ walks : S → TemporalWalk G,
     (∀ s : S, (walks s).start = s.val) ∧
@@ -782,6 +789,7 @@ theorem isExplorableFrom_iff (G : TemporalGraph V T) (S X : Set V) :
 
 /-- Stronger exploration predicate where agents start on `S` and also return to their starting
 vertices in `S` at time `T` (the invariant maintained across epochs in Section 3). -/
+@[nolint defsWithUnderscore]
 def IsExplorableReturning (G : TemporalGraph V T) (S X : Set V) : Prop :=
   ∃ walks : S → TemporalWalk G,
     (∀ s : S, (walks s).start = s.val ∧ (walks s).finish = s.val) ∧
@@ -802,6 +810,7 @@ theorem IsExplorableReturning.isExplorableFrom {G : TemporalGraph V T} {S X : Se
 
 /-- `G` is explorable by `k` agents (from some set of at most `k` starting vertices) if there
 exist `k` temporal walks covering all of `V`. -/
+@[nolint defsWithUnderscore]
 def IsExplorableBy (G : TemporalGraph V T) (k : ℕ) : Prop :=
   ∃ walks : Fin k → TemporalWalk G, ∀ v : V, ∃ i : Fin k, v ∈ (walks i).visited
 
@@ -811,6 +820,7 @@ theorem isExplorableBy_iff (G : TemporalGraph V T) (k : ℕ) :
       ∃ walks : Fin k → TemporalWalk G, ∀ v : V, ∃ i : Fin k, v ∈ (walks i).visited := Iff.rfl
 
 /-- `G` is explorable by a single agent starting from any chosen vertex `v₀ : V`. -/
+@[nolint defsWithUnderscore]
 def IsSingleAgentExplorableFrom (G : TemporalGraph V T) (v₀ : V) : Prop :=
   ∃ w : TemporalWalk G, w.start = v₀ ∧ ∀ v : V, v ∈ w.visited
 
@@ -820,6 +830,7 @@ theorem isSingleAgentExplorableFrom_iff (G : TemporalGraph V T) (v₀ : V) :
       ∃ w : TemporalWalk G, w.start = v₀ ∧ ∀ v : V, v ∈ w.visited := Iff.rfl
 
 /-- `G` is explorable by a single agent from every starting vertex `v₀ : V`. -/
+@[nolint defsWithUnderscore]
 def IsSingleAgentExplorable (G : TemporalGraph V T) : Prop :=
   ∀ v₀ : V, G.IsSingleAgentExplorableFrom v₀
 

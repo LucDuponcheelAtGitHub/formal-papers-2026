@@ -18,31 +18,46 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Counterexample to Unrepaired Proposition 3.5 (`prop: combcp_`)
+# Counterexamples for `Lazy-ComBCP` and `Lazy-ComBand` Source Discrepancies
 
-This module formalizes an explicit counterexample on $2$-sets $\binom{[4]}{2}$ (`mSetActions 4 2`)
-showing that Proposition 3.5 (`prop: combcp_`, `5-combcp.tex:122`) with mixing penalty
-$+\gamma H^{k-1}$ is strictly violated by `Lazy-ComBCP` (whereas the repaired statement
-`prop_combcp_repaired` in `ComBCPBounds.lean` with $+\gamma H^k$ holds unconditionally) for
-Kontogiannis, Pollatos, Mertikopoulos, and Panageas, *Efficient Swap Regret Minimization in
-Combinatorial Bandits* (`arXiv:2602.02087v1`), under standard Lean axioms.
+This module formalizes explicit counterexamples to unrepaired source claims in Kontogiannis,
+Pollatos, Mertikopoulos, and Panageas, *Efficient Swap Regret Minimization in Combinatorial
+Bandits* (`arXiv:2602.02087v1`), under standard Lean axioms:
 
 ## Main declarations
 
 - `Papers.arxiv_2602_02087.prop_combcp_counterexample`: explicit $\binom{[4]}{2}$
   counterexample with $H = 400^3$, $K = 2$, $T = H$, $k = 0$ ($k_{\mathrm{paper}} = 1$), $l = 0$,
   and $R_t = [0, 0, 0, 1]$, proving that for every valid `decomp`, `proj`, and optimal `Mstar`,
-  the unrepaired bound with $+\gamma H^{k-1}$ is strictly smaller than `lazyIntervalExternalRegret`.
+  the unrepaired Proposition 3.11 (`5-combcp.tex:122`) bound with $+\gamma H^{k-1}$ is strictly
+  smaller than `lazyIntervalExternalRegret`.
+- `Papers.arxiv_2602_02087.variance_step_appendix_counterexample`: explicit $\binom{[3]}{2}$
+  counterexample to the intermediate quadratic-form inequality at `appendix.tex:468` and `827`.
+- `Papers.arxiv_2602_02087.exists_uniformCombActionSet_john_inv_dim_not_mem_polytope`: explicit
+  $d = 10, m = 4$ uniform combinatorial action set satisfying full span, $1$-approximate spanner
+  existence, and John's condition $\exists \mu', 1/d \le \lambda_{\min}(\Sigma(\mu'))$ where
+  Algorithm 2's unprojected initialization $[1/d, \dots, 1/d]$ lies strictly outside
+  `scaledActionPolytope 4 A`.
+- `Papers.arxiv_2602_02087.exists_isCombActionSet_one_card_gt_pow`: explicit $d = 2, m = 1$
+  action set with $0 \in A$ and $|A| = 3 > 2^1$, witnessing the $m = 1$ edge case of
+  `appendix.tex:916`.
 
 ## Source correspondence
 
 - `5-combcp.tex:119–124`: `prop_combcp_counterexample`.
+- `appendix.tex:468, 827`: `variance_step_appendix_counterexample`.
+- `5-combcp.tex:9, 17` & `appendix.tex:916`:
+  `exists_uniformCombActionSet_john_inv_dim_not_mem_polytope`,
+  `exists_isCombActionSet_one_card_gt_pow`.
 
 ## Formalization Notes
 
-- In `5-combcp.tex:122` (`\label{prop: combcp_}`, Proposition 3.5), `arXiv:2602.02087v1` writes
+- In `5-combcp.tex:122` (Proposition 3.11), `arXiv:2602.02087v1` writes
   the mixing penalty term as $+\gamma H^{k-1}$ instead of $+\gamma H^k$;
   `prop_combcp_counterexample` refutes the $+\gamma H^{k-1}$ bound on `mSetActions 4 2`.
+- `exists_uniformCombActionSet_john_inv_dim_not_mem_polytope` shows that Algorithm 2's
+  unprojected initialization $q_1 = [1/d, \dots, 1/d] \in \mathcal{P}$ (`5-combcp.tex:9, 17`)
+  cannot be derived from full span, spanner existence, and John's eigenvalue condition alone.
 -/
 
 public section
@@ -95,7 +110,7 @@ private lemma mSetFourTwoSpanner_isOneApprox :
   · rw [Finset.pair_comm]
     exact mSetFourTwoSpanner_repr_lt hgt
 
-/-- **Counterexample to Proposition 3.5 (`prop: combcp_`) as stated in `5-combcp.tex:122`**:
+/-- **Counterexample to Proposition 3.11 (`prop: combcp_`) as stated in `5-combcp.tex:122`**:
 on `mSetActions 4 2` ($d = 4$, $m = 2$) with $H = 400^3$, $K = 2$, $T = H$, $k = 0$
 ($k_{\mathrm{paper}} = 1$), $l = 0$, $R_t = [0, 0, 0, 1]$, spanner `mSetFourTwoSpanner`,
 $\gamma = H^{-1/3}$, and $\eta_0 = (64 \sqrt{2} H^{2/3})^{-1}$, for **every** valid `decomp`,
@@ -820,5 +835,587 @@ theorem variance_step_appendix_counterexample :
     · rw [hpT, hpH]; exact hLHS_exp
     · rw [hpT, hpH]
       simpa only [fun Mhat Mτ ↦ (hRHS_eq Mhat Mτ).2] using hRHS_exp
+
+/-! ### 3. Counterexample to Unprojected Initialization $q_1 = [1/d,\dots,1/d] \in \mathcal{P}$ -/
+
+private def splitFourZeroVec : Fin 10 → ℝ :=
+  fun i ↦ if i.1 < 4 then 1 else 0
+
+private def splitTwoTwoVec (S : Finset (Fin 4)) (T : Finset (Fin 6)) : Fin 10 → ℝ :=
+  fun i ↦
+    if hi : i.1 < 4 then (if ⟨i.1, hi⟩ ∈ S then 1 else 0)
+    else (if ⟨i.1 - 4, by omega⟩ ∈ T then 1 else 0)
+
+private lemma sum_fin_ten_split (f : Fin 10 → ℝ) :
+    ∑ i : Fin 10, f i =
+      (∑ j : Fin 4, f ⟨j.1, by omega⟩) + (∑ k : Fin 6, f ⟨4 + k.1, by omega⟩) :=
+  Fin.sum_univ_add (a := 4) (b := 6) f
+
+private noncomputable def invDimCounterexampleSet : Finset (Fin 10 → ℝ) := by
+  classical
+  exact insert splitFourZeroVec
+    (((Finset.powersetCard 2 (Finset.univ : Finset (Fin 4))) ×ˢ
+      (Finset.powersetCard 2 (Finset.univ : Finset (Fin 6)))).image
+        fun p ↦ splitTwoTwoVec p.1 p.2)
+
+private lemma splitFourZeroVec_mem_invDimCounterexampleSet :
+    splitFourZeroVec ∈ invDimCounterexampleSet := by
+  classical
+  exact Finset.mem_insert_self _ _
+
+private lemma splitTwoTwoVec_mem_invDimCounterexampleSet
+    {S : Finset (Fin 4)} (hS : S.card = 2) {T : Finset (Fin 6)} (hT : T.card = 2) :
+    splitTwoTwoVec S T ∈ invDimCounterexampleSet := by
+  classical
+  refine Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨(S, T), ?_, rfl⟩)
+  exact Finset.mem_product.mpr
+    ⟨Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hS⟩,
+     Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hT⟩⟩
+
+private lemma isUniformCombActionSet_invDimCounterexampleSet :
+    IsUniformCombActionSet 4 invDimCounterexampleSet := by
+  classical
+  rw [isUniformCombActionSet_iff]
+  refine ⟨⟨splitFourZeroVec, splitFourZeroVec_mem_invDimCounterexampleSet⟩,
+    by decide, by decide, ?_⟩
+  intro M hM
+  rcases Finset.mem_insert.mp hM with rfl | himg
+  · refine ⟨isBinaryVector_iff.mpr fun i ↦ ?_, ?_⟩
+    · simp only [splitFourZeroVec]; split_ifs <;> simp
+    · rw [sum_fin_ten_split]; simp [splitFourZeroVec]
+  · rcases Finset.mem_image.mp himg with ⟨⟨S, T⟩, hST, rfl⟩
+    rcases Finset.mem_product.mp hST with ⟨hS, hT⟩
+    have hSc : S.card = 2 := (Finset.mem_powersetCard.mp hS).2
+    have hTc : T.card = 2 := (Finset.mem_powersetCard.mp hT).2
+    refine ⟨isBinaryVector_iff.mpr fun i ↦ ?_, ?_⟩
+    · simp only [splitTwoTwoVec]; split_ifs <;> simp
+    · rw [sum_fin_ten_split]
+      have h1 : ∑ j : Fin 4, splitTwoTwoVec S T ⟨j.1, by omega⟩ = (S.card : ℝ) := by
+        have : ∀ j : Fin 4, splitTwoTwoVec S T ⟨j.1, by omega⟩ = if j ∈ S then 1 else 0 := by
+          intro j; simp [splitTwoTwoVec, j.2]
+        simp_rw [this, Finset.sum_boole, Finset.filter_mem_eq_inter, Finset.univ_inter]
+      have h2 : ∑ k : Fin 6, splitTwoTwoVec S T ⟨4 + k.1, by omega⟩ = (T.card : ℝ) := by
+        have : ∀ k : Fin 6, splitTwoTwoVec S T ⟨4 + k.1, by omega⟩ = if k ∈ T then 1 else 0 := by
+          intro k
+          have hk : ¬ (4 + k.1 < 4) := by omega
+          simp [splitTwoTwoVec, hk]
+        simp_rw [this, Finset.sum_boole, Finset.filter_mem_eq_inter, Finset.univ_inter]
+      rw [h1, h2, hSc, hTc]
+      norm_num
+
+private lemma sdiff_pair_fin4_nonempty (j₁ j₂ : Fin 4) :
+    (Finset.univ \ {j₁, j₂} : Finset (Fin 4)).Nonempty := by
+  revert j₁ j₂; decide
+
+private lemma sdiff_pair_fin6_nonempty (k₁ k₂ : Fin 6) :
+    (Finset.univ \ {k₁, k₂} : Finset (Fin 6)).Nonempty := by
+  revert k₁ k₂; decide
+
+private lemma span_invDimCounterexampleSet_eq_top :
+    Submodule.span ℝ (invDimCounterexampleSet : Set (Fin 10 → ℝ)) = ⊤ := by
+  let sp := Submodule.span ℝ (invDimCounterexampleSet : Set (Fin 10 → ℝ))
+  have hmem : ∀ {M : Fin 10 → ℝ}, M ∈ invDimCounterexampleSet → M ∈ sp := fun hM ↦
+    Submodule.subset_span (Finset.mem_coe.mpr hM)
+  have hdiff4 : ∀ j₁ j₂ : Fin 4,
+      (Pi.single ⟨j₁.1, by omega⟩ (1 : ℝ) - Pi.single ⟨j₂.1, by omega⟩ (1 : ℝ)) ∈ sp := by
+    intro j₁ j₂
+    by_cases hjj : j₁ = j₂
+    · subst hjj; simp
+    · rcases sdiff_pair_fin4_nonempty j₁ j₂ with ⟨a, ha⟩
+      have ha1 : a ≠ j₁ := fun h ↦ (Finset.mem_sdiff.mp ha).2 (by simp [h])
+      have ha2 : a ≠ j₂ := fun h ↦ (Finset.mem_sdiff.mp ha).2 (by simp [h])
+      have hc1 : ({j₁, a} : Finset (Fin 4)).card = 2 := Finset.card_pair ha1.symm
+      have hc2 : ({j₂, a} : Finset (Fin 4)).card = 2 := Finset.card_pair ha2.symm
+      have hT : ({(0 : Fin 6), 1} : Finset (Fin 6)).card = 2 := by decide
+      have hj12 : j₁.1 ≠ j₂.1 := Fin.val_ne_of_ne hjj
+      have ha1' : a.1 ≠ j₁.1 := Fin.val_ne_of_ne ha1
+      have ha2' : a.1 ≠ j₂.1 := Fin.val_ne_of_ne ha2
+      have hsub :
+          splitTwoTwoVec {j₁, a} {0, 1} - splitTwoTwoVec {j₂, a} {0, 1} =
+            Pi.single ⟨j₁.1, by omega⟩ (1 : ℝ) - Pi.single ⟨j₂.1, by omega⟩ (1 : ℝ) := by
+        ext i
+        simp only [Pi.sub_apply, Pi.single_apply, splitTwoTwoVec, Finset.mem_insert,
+          Finset.mem_singleton, Fin.ext_iff]
+        split_ifs <;> dsimp at * <;> (try omega) <;> ring
+      rw [← hsub]
+      exact sp.sub_mem
+        (hmem (splitTwoTwoVec_mem_invDimCounterexampleSet hc1 hT))
+        (hmem (splitTwoTwoVec_mem_invDimCounterexampleSet hc2 hT))
+  have hsingle4 : ∀ j : Fin 4, Pi.single ⟨j.1, by omega⟩ (1 : ℝ) ∈ sp := by
+    intro j
+    have hsum :
+        splitFourZeroVec + ∑ j' : Fin 4,
+            (Pi.single ⟨j.1, by omega⟩ (1 : ℝ) - Pi.single ⟨j'.1, by omega⟩ (1 : ℝ)) =
+          (4 : ℝ) • Pi.single ⟨j.1, by omega⟩ (1 : ℝ) := by
+      ext i
+      simp only [Pi.add_apply, Finset.sum_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
+        Pi.single_apply, splitFourZeroVec, Fin.ext_iff]
+      by_cases hi : i.1 < 4
+      · have h1 : (∑ _x : Fin 4, (if i.1 = j.1 then (1 : ℝ) else 0) -
+            ∑ x : Fin 4, (if i.1 = x.1 then (1 : ℝ) else 0)) =
+            4 * (if i.1 = j.1 then (1 : ℝ) else 0) - 1 := by
+          rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+          congr 1
+          rw [Finset.sum_eq_single ⟨i.1, hi⟩
+            (fun x _ hx ↦ ite_eq_right_iff.mpr fun h ↦ absurd (Fin.ext h.symm) hx)
+            (fun h ↦ absurd (Finset.mem_univ _) h)]
+          simp
+        rw [Finset.sum_sub_distrib, h1]
+        simp only [hi, ite_true]
+        ring
+      · have h0 : ∀ x : Fin 4, (if i.1 = x.1 then (1 : ℝ) else 0) = 0 := fun x ↦ by
+          have : i.1 ≠ x.1 := by omega
+          simp [this]
+        have hj0 : i.1 ≠ j.1 := by omega
+        simp [hi, hj0, h0]
+    have h4 : (4 : ℝ) • Pi.single ⟨j.1, by omega⟩ (1 : ℝ) ∈ sp := by
+      rw [← hsum]
+      exact sp.add_mem (hmem splitFourZeroVec_mem_invDimCounterexampleSet)
+        (sp.sum_mem fun j' _ ↦ hdiff4 j j')
+    simpa [smul_smul] using sp.smul_mem ((4 : ℝ)⁻¹) h4
+  have hdiff6 : ∀ k₁ k₂ : Fin 6,
+      (Pi.single ⟨4 + k₁.1, by omega⟩ (1 : ℝ) - Pi.single ⟨4 + k₂.1, by omega⟩ (1 : ℝ)) ∈ sp := by
+    intro k₁ k₂
+    by_cases hkk : k₁ = k₂
+    · subst hkk; simp
+    · rcases sdiff_pair_fin6_nonempty k₁ k₂ with ⟨b, hb⟩
+      have hb1 : b ≠ k₁ := fun h ↦ (Finset.mem_sdiff.mp hb).2 (by simp [h])
+      have hb2 : b ≠ k₂ := fun h ↦ (Finset.mem_sdiff.mp hb).2 (by simp [h])
+      have hS : ({(0 : Fin 4), 1} : Finset (Fin 4)).card = 2 := by decide
+      have hc1 : ({k₁, b} : Finset (Fin 6)).card = 2 := Finset.card_pair hb1.symm
+      have hc2 : ({k₂, b} : Finset (Fin 6)).card = 2 := Finset.card_pair hb2.symm
+      have hk12 : k₁.1 ≠ k₂.1 := Fin.val_ne_of_ne hkk
+      have hb1' : b.1 ≠ k₁.1 := Fin.val_ne_of_ne hb1
+      have hb2' : b.1 ≠ k₂.1 := Fin.val_ne_of_ne hb2
+      have hsub :
+          splitTwoTwoVec {0, 1} {k₁, b} - splitTwoTwoVec {0, 1} {k₂, b} =
+            Pi.single ⟨4 + k₁.1, by omega⟩ (1 : ℝ) - Pi.single ⟨4 + k₂.1, by omega⟩ (1 : ℝ) := by
+        ext i
+        simp only [Pi.sub_apply, Pi.single_apply, splitTwoTwoVec, Finset.mem_insert,
+          Finset.mem_singleton, Fin.ext_iff]
+        split_ifs <;> dsimp at * <;> (try omega) <;> ring
+      rw [← hsub]
+      exact sp.sub_mem
+        (hmem (splitTwoTwoVec_mem_invDimCounterexampleSet hS hc1))
+        (hmem (splitTwoTwoVec_mem_invDimCounterexampleSet hS hc2))
+  have hsingle6 : ∀ k : Fin 6, Pi.single ⟨4 + k.1, by omega⟩ (1 : ℝ) ∈ sp := by
+    intro k
+    let k' : Fin 6 := ⟨(k.1 + 1) % 6, Nat.mod_lt _ (by decide)⟩
+    have hkk' : k ≠ k' := by
+      intro h
+      have hv := congr_arg Fin.val h
+      dsimp [k'] at hv; omega
+    have hkk'' : k.1 ≠ k'.1 := Fin.val_ne_of_ne hkk'
+    have hS : ({(0 : Fin 4), 1} : Finset (Fin 4)).card = 2 := by decide
+    have hT : ({k, k'} : Finset (Fin 6)).card = 2 := Finset.card_pair hkk'
+    have hadd :
+        splitTwoTwoVec {0, 1} {k, k'} -
+            Pi.single (0 : Fin 10) (1 : ℝ) - Pi.single (1 : Fin 10) (1 : ℝ) +
+            (Pi.single ⟨4 + k.1, by omega⟩ (1 : ℝ) - Pi.single ⟨4 + k'.1, by omega⟩ (1 : ℝ)) =
+          (2 : ℝ) • Pi.single ⟨4 + k.1, by omega⟩ (1 : ℝ) := by
+      ext i
+      simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply,
+        splitTwoTwoVec, Finset.mem_insert, Finset.mem_singleton, Fin.ext_iff]
+      split_ifs <;> dsimp at * <;> (try omega) <;> ring
+    have h2 : (2 : ℝ) • Pi.single ⟨4 + k.1, by omega⟩ (1 : ℝ) ∈ sp := by
+      rw [← hadd]
+      exact sp.add_mem
+        (sp.sub_mem
+          (sp.sub_mem (hmem (splitTwoTwoVec_mem_invDimCounterexampleSet hS hT)) (hsingle4 0))
+          (hsingle4 1))
+        (hdiff6 k k')
+    simpa [smul_smul] using sp.smul_mem ((2 : ℝ)⁻¹) h2
+  rw [eq_top_iff]
+  intro y _
+  have hy : y = ∑ i : Fin 10, y i • Pi.single i (1 : ℝ) := by
+    ext i; simp [Finset.sum_apply, Pi.smul_apply, Pi.single_apply]
+  rw [hy]
+  refine sp.sum_mem fun i _ ↦ sp.smul_mem (y i) ?_
+  by_cases hi : i.1 < 4
+  · simpa using hsingle4 ⟨i.1, hi⟩
+  · simpa [show 4 + (i.1 - 4) = i.1 by omega] using hsingle6 ⟨i.1 - 4, by omega⟩
+
+private lemma inv_dim_not_mem_invDimCounterexamplePolytope :
+    (fun _ : Fin 10 ↦ (10 : ℝ)⁻¹) ∉ scaledActionPolytope 4 invDimCounterexampleSet := by
+  intro hmem
+  rcases mem_scaledActionPolytope_iff.mp hmem with ⟨x, hx, hxq⟩
+  have hconv : Convex ℝ {y : Fin 10 → ℝ | (2 : ℝ) ≤ ∑ j : Fin 4, y ⟨j.1, by omega⟩} := by
+    intro u hu v hv a b ha hb hab
+    change (2 : ℝ) ≤ ∑ j : Fin 4, u ⟨j.1, by omega⟩ at hu
+    change (2 : ℝ) ≤ ∑ j : Fin 4, v ⟨j.1, by omega⟩ at hv
+    change (2 : ℝ) ≤ ∑ j : Fin 4, (a * u ⟨j.1, by omega⟩ + b * v ⟨j.1, by omega⟩)
+    rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
+    nlinarith
+  have hx_ge : (2 : ℝ) ≤ ∑ j : Fin 4, x ⟨j.1, by omega⟩ := by
+    refine convexHull_min (fun M hM ↦ ?_) hconv (mem_actionConvexHull_iff.mp hx)
+    rcases Finset.mem_insert.mp hM with rfl | himg
+    · simp [splitFourZeroVec]; norm_num
+    · rcases Finset.mem_image.mp himg with ⟨⟨S, T⟩, hST, rfl⟩
+      have hSc : S.card = 2 := (Finset.mem_powersetCard.mp (Finset.mem_product.mp hST).1).2
+      have h1 : ∑ j : Fin 4, splitTwoTwoVec S T ⟨j.1, by omega⟩ = (S.card : ℝ) := by
+        have : ∀ j : Fin 4, splitTwoTwoVec S T ⟨j.1, by omega⟩ = if j ∈ S then 1 else 0 := by
+          intro j; simp [splitTwoTwoVec, j.2]
+        simp_rw [this, Finset.sum_boole, Finset.filter_mem_eq_inter, Finset.univ_inter]
+      change (2 : ℝ) ≤ _
+      rw [h1, hSc]
+      norm_num
+  have hq_ge : (1 : ℝ) / 2 ≤ ∑ j : Fin 4, (10 : ℝ)⁻¹ := by
+    have hsum : ∑ j : Fin 4, (4 : ℝ)⁻¹ * x ⟨j.1, by omega⟩ = ∑ j : Fin 4, (10 : ℝ)⁻¹ := by
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      simpa [Pi.smul_apply, smul_eq_mul] using congr_fun hxq ⟨j.1, by omega⟩
+    rw [← hsum, ← Finset.mul_sum]
+    linarith
+  norm_num at hq_ge
+
+private lemma card_filter_powersetCard_two_fin4 (j₁ j₂ : Fin 4) :
+    ((Finset.powersetCard 2 (Finset.univ : Finset (Fin 4))).filter
+      fun S ↦ j₁ ∈ S ∧ j₂ ∈ S).card = if j₁ = j₂ then 3 else 1 := by
+  revert j₁ j₂; decide
+
+private lemma card_filter_powersetCard_two_fin6 (k₁ k₂ : Fin 6) :
+    ((Finset.powersetCard 2 (Finset.univ : Finset (Fin 6))).filter
+      fun T ↦ k₁ ∈ T ∧ k₂ ∈ T).card = if k₁ = k₂ then 5 else 1 := by
+  revert k₁ k₂; decide
+
+private lemma card_filter_powersetCard_two_fin4_single (j : Fin 4) :
+    ((Finset.powersetCard 2 (Finset.univ : Finset (Fin 4))).filter fun S ↦ j ∈ S).card = 3 := by
+  revert j; decide
+
+private lemma card_filter_powersetCard_two_fin6_single (k : Fin 6) :
+    ((Finset.powersetCard 2 (Finset.univ : Finset (Fin 6))).filter fun T ↦ k ∈ T).card = 5 := by
+  revert k; decide
+
+private def invDimP4 : Finset (Finset (Fin 4)) :=
+  Finset.powersetCard 2 (Finset.univ : Finset (Fin 4))
+
+private def invDimP6 : Finset (Finset (Fin 6)) :=
+  Finset.powersetCard 2 (Finset.univ : Finset (Fin 6))
+
+private def invDimP2 : Finset (Finset (Fin 4) × Finset (Fin 6)) :=
+  invDimP4 ×ˢ invDimP6
+
+private lemma card_invDimP4 : invDimP4.card = 6 := by decide
+private lemma card_invDimP6 : invDimP6.card = 15 := by decide
+private lemma card_invDimP2 : invDimP2.card = 90 := by
+  rw [invDimP2, Finset.card_product, card_invDimP4, card_invDimP6]
+
+private lemma isProbDist_uniformInvDimP2 :
+    ProbabilityTheory.IsProbDist (fun _ : invDimP2 ↦ (90 : ℝ)⁻¹) := by
+  rw [ProbabilityTheory.isProbDist_iff]
+  refine ⟨fun _ ↦ by positivity, ?_⟩
+  simp [card_invDimP2]
+
+private noncomputable def uniformInvDimP2PMF : PMF invDimP2 :=
+  isProbDist_uniformInvDimP2.toPMF
+
+private lemma toReal_uniformInvDimP2PMF (p : invDimP2) :
+    (uniformInvDimP2PMF p).toReal = (90 : ℝ)⁻¹ :=
+  ProbabilityTheory.IsProbDist.toReal_toPMF_apply isProbDist_uniformInvDimP2 p
+
+private noncomputable def invDimMapP2 (p : invDimP2) : invDimCounterexampleSet :=
+  ⟨splitTwoTwoVec p.1.1 p.1.2,
+    splitTwoTwoVec_mem_invDimCounterexampleSet
+      (Finset.mem_powersetCard.mp (Finset.mem_product.mp p.2).1).2
+      (Finset.mem_powersetCard.mp (Finset.mem_product.mp p.2).2).2⟩
+
+private noncomputable def invDimS2PMF : PMF invDimCounterexampleSet :=
+  uniformInvDimP2PMF.map invDimMapP2
+
+private noncomputable def invDimStarPMF : PMF invDimCounterexampleSet :=
+  PMF.pure ⟨splitFourZeroVec, splitFourZeroVec_mem_invDimCounterexampleSet⟩
+
+private noncomputable def invDimJohnPMF : PMF invDimCounterexampleSet :=
+  mixPMF (by norm_num : (0 : ℝ) ≤ 1 / 4) (by norm_num : (1 : ℝ) / 4 ≤ 1) invDimS2PMF invDimStarPMF
+
+private lemma sum_invDimS2PMF_mul (f : invDimCounterexampleSet → ℝ) :
+    ∑ M : invDimCounterexampleSet, (invDimS2PMF M).toReal * f M =
+      (90 : ℝ)⁻¹ * ∑ p : invDimP2, f (invDimMapP2 p) := by
+  have hmap : ∀ M : invDimCounterexampleSet,
+      (invDimS2PMF M).toReal =
+        ∑ p : invDimP2, if M = invDimMapP2 p then (uniformInvDimP2PMF p).toReal else 0 := by
+    intro M
+    rw [invDimS2PMF, PMF.map_apply, tsum_fintype,
+      ENNReal.toReal_sum (fun p _ ↦ by split_ifs <;> simp [PMF.apply_ne_top])]
+    refine Finset.sum_congr rfl fun p _ ↦ ?_
+    split_ifs <;> simp
+  simp_rw [hmap, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  have hinner : ∀ p : invDimP2,
+      ∑ M : invDimCounterexampleSet,
+          (if M = invDimMapP2 p then (uniformInvDimP2PMF p).toReal else 0) * f M =
+        (90 : ℝ)⁻¹ * f (invDimMapP2 p) := fun p ↦ by
+    rw [Finset.sum_eq_single (invDimMapP2 p)]
+    · simp [toReal_uniformInvDimP2PMF]
+    · intro M _ hM; simp [hM]
+    · intro h; exact absurd (Finset.mem_univ _) h
+  simp_rw [hinner, ← Finset.mul_sum]
+
+private lemma invDimJohnPMF_quad_ge (x : Fin 10 → ℝ) :
+    (1 : ℝ) / 10 * dotProduct x x ≤ dotProduct x (coOccurrenceMatrix invDimJohnPMF *ᵥ x) := by
+  let y : Fin 4 → ℝ := fun j ↦ x ⟨j.1, by omega⟩
+  let z : Fin 6 → ℝ := fun k ↦ x ⟨4 + k.1, by omega⟩
+  let sy : ℝ := ∑ j : Fin 4, y j
+  let sz : ℝ := ∑ k : Fin 6, z k
+  have hxx : dotProduct x x = dotProduct y y + dotProduct z z := by
+    simp only [dotProduct]; exact sum_fin_ten_split (fun i ↦ x i * x i)
+  have hdot_S2 : ∀ S ∈ invDimP4, ∀ T ∈ invDimP6,
+      dotProduct (splitTwoTwoVec S T) x = (∑ j ∈ S, y j) + ∑ k ∈ T, z k := by
+    intro S _ T _
+    simp only [dotProduct]
+    rw [sum_fin_ten_split]
+    congr 1
+    · have : ∀ j : Fin 4, splitTwoTwoVec S T ⟨j.1, by omega⟩ * x ⟨j.1, by omega⟩ =
+          if j ∈ S then y j else 0 := fun j ↦ by simp [splitTwoTwoVec, j.2, y]
+      simp_rw [this, Finset.sum_ite_mem, Finset.univ_inter]
+    · have : ∀ k : Fin 6, splitTwoTwoVec S T ⟨4 + k.1, by omega⟩ * x ⟨4 + k.1, by omega⟩ =
+          if k ∈ T then z k else 0 := fun k ↦ by
+        have hk : ¬ (4 + k.1 < 4) := by omega
+        simp [splitTwoTwoVec, hk, z]
+      simp_rw [this, Finset.sum_ite_mem, Finset.univ_inter]
+  have hsum_y1 : ∑ S ∈ invDimP4, ∑ j ∈ S, y j = 3 * sy := by
+    have hrewrite : ∀ S ∈ invDimP4, ∑ j ∈ S, y j = ∑ j : Fin 4, if j ∈ S then y j else 0 :=
+      fun S _ ↦ by rw [Finset.sum_ite_mem, Finset.univ_inter]
+    rw [Finset.sum_congr rfl hrewrite, Finset.sum_comm]
+    have hterm : ∀ j : Fin 4, (∑ S ∈ invDimP4, if j ∈ S then y j else 0) = 3 * y j := fun j ↦ by
+      rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul,
+        invDimP4, card_filter_powersetCard_two_fin4_single j]
+      norm_num
+    simp_rw [hterm, ← Finset.mul_sum]; rfl
+  have hsum_z1 : ∑ T ∈ invDimP6, ∑ k ∈ T, z k = 5 * sz := by
+    have hrewrite : ∀ T ∈ invDimP6, ∑ k ∈ T, z k = ∑ k : Fin 6, if k ∈ T then z k else 0 :=
+      fun T _ ↦ by rw [Finset.sum_ite_mem, Finset.univ_inter]
+    rw [Finset.sum_congr rfl hrewrite, Finset.sum_comm]
+    have hterm : ∀ k : Fin 6, (∑ T ∈ invDimP6, if k ∈ T then z k else 0) = 5 * z k := fun k ↦ by
+      rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul,
+        invDimP6, card_filter_powersetCard_two_fin6_single k]
+      norm_num
+    simp_rw [hterm, ← Finset.mul_sum]; rfl
+  have hsum_y2 : ∑ S ∈ invDimP4, (∑ j ∈ S, y j) ^ 2 = 2 * dotProduct y y + sy ^ 2 := by
+    have hsq : ∀ S ∈ invDimP4, (∑ j ∈ S, y j) ^ 2 =
+        ∑ j₁ : Fin 4, ∑ j₂ : Fin 4, if j₁ ∈ S ∧ j₂ ∈ S then y j₁ * y j₂ else 0 := by
+      intro S _
+      have hS_eq : ∑ j ∈ S, y j = ∑ j : Fin 4, if j ∈ S then y j else 0 := by
+        rw [Finset.sum_ite_mem, Finset.univ_inter]
+      rw [hS_eq, sq, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun j₁ _ ↦ ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j₂ _ ↦ ?_
+      split_ifs <;> simp_all
+    rw [Finset.sum_congr rfl hsq, Finset.sum_comm]
+    have hswap : ∀ j₁ : Fin 4,
+        (∑ S ∈ invDimP4, ∑ j₂ : Fin 4, if j₁ ∈ S ∧ j₂ ∈ S then y j₁ * y j₂ else 0) =
+          ∑ j₂ : Fin 4, (if j₁ = j₂ then (3 : ℝ) else 1) * (y j₁ * y j₂) := by
+      intro j₁
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun j₂ _ ↦ ?_
+      rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul,
+        invDimP4, card_filter_powersetCard_two_fin4 j₁ j₂]
+      split_ifs <;> norm_num
+    simp_rw [hswap]
+    have hsplit : ∀ j₁ j₂ : Fin 4,
+        (if j₁ = j₂ then (3 : ℝ) else 1) * (y j₁ * y j₂) =
+          (if j₁ = j₂ then 2 * (y j₁ * y j₂) else 0) + y j₁ * y j₂ := by
+      intro j₁ j₂; split_ifs <;> ring
+    simp_rw [hsplit, Finset.sum_add_distrib]
+    have hd1 : ∑ j₁ : Fin 4, ∑ j₂ : Fin 4, (if j₁ = j₂ then 2 * (y j₁ * y j₂) else 0) =
+        2 * dotProduct y y := by
+      simp [dotProduct, Finset.mul_sum]
+    have hd2 : ∑ j₁ : Fin 4, ∑ j₂ : Fin 4, y j₁ * y j₂ = sy ^ 2 := by
+      simp_rw [← Finset.mul_sum, ← Finset.sum_mul, sy, sq]
+    rw [hd1, hd2]
+  have hsum_z2 : ∑ T ∈ invDimP6, (∑ k ∈ T, z k) ^ 2 = 4 * dotProduct z z + sz ^ 2 := by
+    have hsq : ∀ T ∈ invDimP6, (∑ k ∈ T, z k) ^ 2 =
+        ∑ k₁ : Fin 6, ∑ k₂ : Fin 6, if k₁ ∈ T ∧ k₂ ∈ T then z k₁ * z k₂ else 0 := by
+      intro T _
+      have hT_eq : ∑ k ∈ T, z k = ∑ k : Fin 6, if k ∈ T then z k else 0 := by
+        rw [Finset.sum_ite_mem, Finset.univ_inter]
+      rw [hT_eq, sq, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun k₁ _ ↦ ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k₂ _ ↦ ?_
+      split_ifs <;> simp_all
+    rw [Finset.sum_congr rfl hsq, Finset.sum_comm]
+    have hswap : ∀ k₁ : Fin 6,
+        (∑ T ∈ invDimP6, ∑ k₂ : Fin 6, if k₁ ∈ T ∧ k₂ ∈ T then z k₁ * z k₂ else 0) =
+          ∑ k₂ : Fin 6, (if k₁ = k₂ then (5 : ℝ) else 1) * (z k₁ * z k₂) := by
+      intro k₁
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun k₂ _ ↦ ?_
+      rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul,
+        invDimP6, card_filter_powersetCard_two_fin6 k₁ k₂]
+      split_ifs <;> norm_num
+    simp_rw [hswap]
+    have hsplit : ∀ k₁ k₂ : Fin 6,
+        (if k₁ = k₂ then (5 : ℝ) else 1) * (z k₁ * z k₂) =
+          (if k₁ = k₂ then 4 * (z k₁ * z k₂) else 0) + z k₁ * z k₂ := by
+      intro k₁ k₂; split_ifs <;> ring
+    simp_rw [hsplit, Finset.sum_add_distrib]
+    have hd1 : ∑ k₁ : Fin 6, ∑ k₂ : Fin 6, (if k₁ = k₂ then 4 * (z k₁ * z k₂) else 0) =
+        4 * dotProduct z z := by
+      simp [dotProduct, Finset.mul_sum]
+    have hd2 : ∑ k₁ : Fin 6, ∑ k₂ : Fin 6, z k₁ * z k₂ = sz ^ 2 := by
+      simp_rw [← Finset.mul_sum, ← Finset.sum_mul, sz, sq]
+    rw [hd1, hd2]
+  have hP2_sum : ∑ p : invDimP2, (dotProduct (invDimMapP2 p).1 x) ^ 2 =
+      30 * dotProduct y y + 24 * dotProduct z z +
+        15 * sy ^ 2 + 30 * sy * sz + 6 * sz ^ 2 := by
+    have hg_coe : ∑ p : invDimP2, (dotProduct (invDimMapP2 p).1 x) ^ 2 =
+        ∑ p ∈ invDimP2, (dotProduct (splitTwoTwoVec p.1 p.2) x) ^ 2 :=
+      Finset.sum_coe_sort invDimP2 fun p ↦ (dotProduct (splitTwoTwoVec p.1 p.2) x) ^ 2
+    rw [hg_coe, invDimP2, Finset.sum_product]
+    have hinner : ∀ S ∈ invDimP4,
+        (∑ T ∈ invDimP6, (dotProduct (splitTwoTwoVec S T) x) ^ 2) =
+          15 * (∑ j ∈ S, y j) ^ 2 + 2 * (∑ j ∈ S, y j) * (5 * sz) +
+            (4 * dotProduct z z + sz ^ 2) := fun S hS ↦ by
+      have hrew : ∀ T ∈ invDimP6, (dotProduct (splitTwoTwoVec S T) x) ^ 2 =
+          (∑ j ∈ S, y j) ^ 2 + 2 * (∑ j ∈ S, y j) * (∑ k ∈ T, z k) +
+            (∑ k ∈ T, z k) ^ 2 := fun T hT ↦ by
+        rw [hdot_S2 S hS T hT]; ring
+      rw [Finset.sum_congr rfl hrew, Finset.sum_add_distrib, Finset.sum_add_distrib,
+        Finset.sum_const, card_invDimP6, nsmul_eq_mul, hsum_z2]
+      congr 1
+      simp_rw [mul_assoc, ← Finset.mul_sum, hsum_z1]
+      ring
+    rw [Finset.sum_congr rfl hinner, Finset.sum_add_distrib, Finset.sum_add_distrib,
+      ← Finset.mul_sum, hsum_y2, Finset.sum_const, card_invDimP4, nsmul_eq_mul]
+    have hmid : ∑ S ∈ invDimP4, 2 * (∑ j ∈ S, y j) * (5 * sz) = 30 * sy * sz := by
+      simp_rw [show ∀ S : Finset (Fin 4), 2 * (∑ j ∈ S, y j) * (5 * sz) =
+          (10 * sz) * (∑ j ∈ S, y j) from fun S ↦ by ring,
+        ← Finset.mul_sum, hsum_y1]
+      ring
+    rw [hmid]
+    ring
+  have hdot_star : dotProduct splitFourZeroVec x = sy := by
+    simp only [dotProduct, sy, y]
+    rw [sum_fin_ten_split]
+    have h1 : ∑ j : Fin 4, splitFourZeroVec ⟨j.1, by omega⟩ * x ⟨j.1, by omega⟩ =
+        ∑ j : Fin 4, x ⟨j.1, by omega⟩ :=
+      Finset.sum_congr rfl fun j _ ↦ by simp [splitFourZeroVec, j.2]
+    have h2 : ∑ k : Fin 6, splitFourZeroVec ⟨4 + k.1, by omega⟩ * x ⟨4 + k.1, by omega⟩ = 0 :=
+      Finset.sum_eq_zero fun k _ ↦ by
+        have hk : ¬ (4 + k.1 < 4) := by omega
+        simp [splitFourZeroVec, hk]
+    rw [h1, h2, add_zero]
+  have hS2_quad : dotProduct x (coOccurrenceMatrix invDimS2PMF *ᵥ x) =
+      (1 : ℝ) / 3 * dotProduct y y + 4 / 15 * dotProduct z z +
+        1 / 6 * sy ^ 2 + 1 / 3 * sy * sz + 1 / 15 * sz ^ 2 := by
+    rw [dotProduct_coOccurrenceMatrix_mulVec,
+      sum_invDimS2PMF_mul (fun M ↦ (dotProduct M.1 x) ^ 2), hP2_sum]
+    ring
+  have hStar_quad : dotProduct x (coOccurrenceMatrix invDimStarPMF *ᵥ x) = sy ^ 2 := by
+    rw [dotProduct_coOccurrenceMatrix_mulVec]
+    have hsingle : ∀ M : invDimCounterexampleSet,
+        (invDimStarPMF M).toReal * (dotProduct M.1 x) ^ 2 =
+          if M = ⟨splitFourZeroVec, splitFourZeroVec_mem_invDimCounterexampleSet⟩
+          then sy ^ 2 else 0 := fun M ↦ by
+      by_cases hM : M = ⟨splitFourZeroVec, splitFourZeroVec_mem_invDimCounterexampleSet⟩
+      · subst hM; simp [invDimStarPMF, hdot_star]
+      · simp [invDimStarPMF, hM]
+    rw [Finset.sum_congr rfl fun M _ ↦ hsingle M, Finset.sum_ite_eq']
+    simp
+  have hmix : dotProduct x (coOccurrenceMatrix invDimJohnPMF *ᵥ x) =
+      (3 / 4 : ℝ) * dotProduct x (coOccurrenceMatrix invDimS2PMF *ᵥ x) +
+        (1 / 4 : ℝ) * dotProduct x (coOccurrenceMatrix invDimStarPMF *ᵥ x) := by
+    rw [invDimJohnPMF, coOccurrenceMatrix_mixPMF, Matrix.add_mulVec, Matrix.smul_mulVec,
+      Matrix.smul_mulVec, dotProduct_add, dotProduct_smul, dotProduct_smul,
+      smul_eq_mul, smul_eq_mul]
+    ring
+  rw [hmix, hS2_quad, hStar_quad, hxx]
+  have hform :
+      (3 / 4 : ℝ) * (1 / 3 * dotProduct y y + 4 / 15 * dotProduct z z +
+          1 / 6 * sy ^ 2 + 1 / 3 * sy * sz + 1 / 15 * sz ^ 2) +
+        1 / 4 * sy ^ 2 - 1 / 10 * (dotProduct y y + dotProduct z z) =
+        3 / 20 * dotProduct y y + 1 / 10 * dotProduct z z +
+          3 / 8 * (sy + 1 / 3 * sz) ^ 2 + 1 / 120 * sz ^ 2 := by
+    ring
+  have hyy : 0 ≤ dotProduct y y := Finset.sum_nonneg fun j _ ↦ mul_self_nonneg (y j)
+  have hzz : 0 ≤ dotProduct z z := Finset.sum_nonneg fun k _ ↦ mul_self_nonneg (z k)
+  linarith [sq_nonneg (sy + 1 / 3 * sz), sq_nonneg sz]
+
+/-- Explicit $d = 10, m = 4$ uniform combinatorial action set satisfying full span, exact
+barycentric spanner existence, and John's condition $\exists \mu', 1/d \le
+\lambda_{\min}(\Sigma(\mu'))$, for which Algorithm 2's unprojected initialization
+$q_1 = [1/d, \dots, 1/d]$ (`5-combcp.tex:9, 17`) lies strictly outside `scaledActionPolytope 4 A`.
+-/
+theorem exists_uniformCombActionSet_john_inv_dim_not_mem_polytope :
+    ∃ (A : Finset (Fin 10 → ℝ)) (b : Fin 10 → Fin 10 → ℝ)
+      (_hb₁ : Optimization.IsApproxBarycentricSpanner 1 (A : Set (Fin 10 → ℝ)) b)
+      (_hb₂ : Optimization.IsApproxBarycentricSpanner 2 (A : Set (Fin 10 → ℝ)) b)
+      (_hspan : Submodule.span ℝ (A : Set (Fin 10 → ℝ)) = ⊤),
+      IsUniformCombActionSet 4 A ∧
+      (∃ μ' : PMF A,
+        1 / (10 : ℝ) ≤ minEigenvalue (by decide : 1 ≤ 10) (isHermitian_coOccurrenceMatrix μ')) ∧
+      (fun _ : Fin 10 ↦ (10 : ℝ)⁻¹) ∉ scaledActionPolytope 4 A := by
+  classical
+  have hA := isUniformCombActionSet_invDimCounterexampleSet
+  have hspan := span_invDimCounterexampleSet_eq_top
+  obtain ⟨b, hb₁⟩ :=
+    Optimization.exists_one_approxBarycentricSpanner invDimCounterexampleSet.finite_toSet.isCompact
+      hspan
+  have hb₂ : Optimization.IsApproxBarycentricSpanner 2
+      (invDimCounterexampleSet : Set (Fin 10 → ℝ)) b :=
+    hb₁.mono (by norm_num)
+  refine ⟨invDimCounterexampleSet, b, hb₁, hb₂, hspan, hA, ⟨invDimJohnPMF, ?_⟩,
+    inv_dim_not_mem_invDimCounterexamplePolytope⟩
+  let hS := isHermitian_coOccurrenceMatrix invDimJohnPMF
+  obtain ⟨i, hi⟩ := exists_eigenvalue_eq_minEigenvalue (by decide : 1 ≤ 10) hS
+  let u : Fin 10 → ℝ := (hS.eigenvectorBasis i).ofLp
+  have huu : dotProduct u u = 1 := by
+    have hnorm : inner ℝ (hS.eigenvectorBasis i) (hS.eigenvectorBasis i) = (1 : ℝ) := by
+      rw [real_inner_self_eq_norm_sq, hS.eigenvectorBasis.orthonormal.1 i, one_pow]
+    rw [PiLp.inner_apply] at hnorm
+    simpa only [u, dotProduct, RCLike.inner_apply, conj_trivial] using hnorm
+  have hSu :
+      dotProduct u (coOccurrenceMatrix invDimJohnPMF *ᵥ u) =
+        minEigenvalue (by decide : 1 ≤ 10) hS := by
+    have hmul : coOccurrenceMatrix invDimJohnPMF *ᵥ u = hS.eigenvalues i • u := by
+      simpa [u] using hS.mulVec_eigenvectorBasis i
+    rw [hmul, dotProduct_smul, smul_eq_mul, huu, mul_one, hi]
+  have hge := invDimJohnPMF_quad_ge u
+  rwa [huu, mul_one, hSu] at hge
+
+/-! ### 4. Counterexample ($m = 1, 0 \in A$) to Unrestricted $|\mathcal{A}| \le d^m$ -/
+
+/-- Explicit full-rank combinatorial action set at $d = 2, m = 1$ containing $0$ with
+$|\mathcal{A}| = 3 > 2^1$, witnessing that `appendix.tex:916` ($|\mathcal{A}| \le d^m$) fails
+when $m = 1$ and $0 \in \mathcal{A}$. -/
+theorem exists_isCombActionSet_one_card_gt_pow :
+    ∃ (A : Finset (Fin 2 → ℝ)),
+      IsCombActionSet 1 A ∧
+      Submodule.span ℝ (A : Set (Fin 2 → ℝ)) = ⊤ ∧
+      (2 : ℕ) ^ 1 < A.card := by
+  classical
+  let e0 : Fin 2 → ℝ := ![1, 0]
+  let e1 : Fin 2 → ℝ := ![0, 1]
+  let A : Finset (Fin 2 → ℝ) := {0, e0, e1}
+  have h0_ne_e0 : (0 : Fin 2 → ℝ) ≠ e0 := fun h ↦ by
+    have := congr_fun h 0; simp [e0] at this
+  have h0_ne_e1 : (0 : Fin 2 → ℝ) ≠ e1 := fun h ↦ by
+    have := congr_fun h 1; simp [e1] at this
+  have he0_ne_e1 : e0 ≠ e1 := fun h ↦ by
+    have := congr_fun h 0; simp [e0, e1] at this
+  have hcard : A.card = 3 := by
+    rw [Finset.card_insert_of_notMem (by simp [h0_ne_e0, h0_ne_e1]),
+      Finset.card_pair he0_ne_e1]
+  have hA : IsCombActionSet 1 A := by
+    rw [isCombActionSet_iff]
+    refine ⟨⟨0, by simp [A]⟩, by decide, fun M hM ↦ ?_⟩
+    simp only [A, Finset.mem_insert, Finset.mem_singleton] at hM
+    rcases hM with rfl | rfl | rfl
+    · refine ⟨isBinaryVector_iff.mpr fun i ↦ by simp, by simp⟩
+    · refine ⟨isBinaryVector_iff.mpr fun i ↦ ?_, by simp [e0]⟩
+      fin_cases i <;> simp [e0]
+    · refine ⟨isBinaryVector_iff.mpr fun i ↦ ?_, by simp [e1]⟩
+      fin_cases i <;> simp [e1]
+  have hspan : Submodule.span ℝ (A : Set (Fin 2 → ℝ)) = ⊤ := by
+    rw [eq_top_iff]
+    intro y _
+    have hy : y = y 0 • e0 + y 1 • e1 := by
+      ext i; fin_cases i <;> simp [e0, e1]
+    rw [hy]
+    refine Submodule.add_mem _
+      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp [A])))
+      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp [A])))
+  exact ⟨A, hA, hspan, by omega⟩
 
 end Papers.arxiv_2602_02087

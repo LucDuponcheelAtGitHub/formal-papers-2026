@@ -45,7 +45,7 @@ identification (Proposition 1, `prp:id`), and within-area and pooled decompositi
 
 Source: `main.tex` (`arXiv:2605.03285`).
 
-- Section 2.3 (`sec:iden`), `\label{eqn:de}`: `directIPWScore_expectation_eq_of_areaUnconfounded`,
+- Section 2.3 (`sec:iden`), Equation (2): `directIPWScore_expectation_eq_of_areaUnconfounded`,
   `directIPWScore_expectation_eq`.
 - Section 2.3, Proposition 1: `crossAreaIPWScore_expectation_eq`.
 - Section 2.3, Corollary 1:

@@ -22,11 +22,10 @@ import Mathlib.Tactic.NormNum
 # Iterative Demand-Capping Upper-Bounding Heuristic (Algorithm 7)
 
 Formalizes the literal iterative demand-capping upper-bounding heuristic `FireDemandHeuristic`
-(`arXiv:2605.04510v1`, Section 5.4 and Appendix B.9 (EC.2.9), Algorithm 7
-`\label{alg:heuristic}`) built on top of the alternating Step-1 column-and-cut solver
-(`step1CGAndCuts` from `ColumnCutSolver`) and the Step-2 restricted master integer solver
-(`solveRmpIP` from `MasterLP`), together with exact Step-1/Step-2 optimality certificates and a
-fractional-root wildfire benchmark.
+(`arXiv:2605.04510v1`, Section 5.4 and Appendix B.9 (EC.2.9), Algorithm 7) built on top of the
+alternating Step-1 column-and-cut solver (`step1CGAndCuts` from `ColumnCutSolver`) and the Step-2
+restricted master integer solver (`solveRmpIP` from `MasterLP`), together with exact Step-1/Step-2
+optimality certificates and a fractional-root wildfire benchmark.
 
 ## Main declarations
 
@@ -56,8 +55,7 @@ fractional-root wildfire benchmark.
 
 ## Source correspondence
 
-Corresponds to Section 5.4 and Appendix B.9 (EC.2.9, Algorithm 7 `\label{alg:heuristic}`,
-`main.tex:1627-1639`) of
+Corresponds to Section 5.4 and Appendix B.9 (EC.2.9, Algorithm 7, `main.tex:1627-1639`) of
 `main.tex` (`arXiv:2605.04510v1`).
 
 ## Formalization notes

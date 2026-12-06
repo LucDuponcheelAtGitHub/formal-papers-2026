@@ -33,14 +33,14 @@ observable and unobservable disturbances* (`arXiv:2605.19992v1`):
 
 1. **Neumann–Robin comparison bound**: weighted $C([0,1])$ comparison estimate
    `observer_error_weighted_max_bound` on $\overline{Q}_T$ for the observer estimation error
-   equation (Equation (21)).
+   equation (Equation (34)).
 2. **Stampacchia truncation functions**: `stampacchiaG` ($g(\theta) = \max(\theta, 0)^s$) and
    `stampacchiaCapG` ($G(\theta) = \int_0^\theta g(\tau)\,\mathrm{d}\tau$), with sign/zero
    properties, $C^1$ regularity (`hasDerivAt_stampacchiaCapG`), and GLM boundary/in-domain
    dissipative pointwise bounds.
 3. **Mixed Dirichlet–Robin comparison bound**: weighted $C([0,1])$ estimate
    `mixed_dirichlet_robin_weighted_bound` for nonhomogeneous parabolic PDEs with Dirichlet control
-   at $x = 0$ and Robin coupling at $x = 1$ (Equations (30)–(31)).
+   at $x = 0$ and Robin coupling at $x = 1$ (Equations (44)–(45)).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ observable and unobservable disturbances* (`arXiv:2605.19992v1`):
 ## Source correspondence
 
 * `MAS_arxive_0515.tex`, Section 5.1
-  and Section 5.2 (Generalized Lyapunov Method, Equations (27)–(31)).
+  and Section 5.2 (Generalized Lyapunov Method, Equations (41)–(45)).
 
 ## Formalization Notes
 
@@ -60,7 +60,7 @@ None in this module (see `Papers.arxiv_2605_19992.ExamplesAndErrata` and
 `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -84,40 +84,52 @@ private lemma continuousOn_exp_mul_qBarTau (T σ : ℝ) {f : ℝ → ℝ → ℝ
   ((Real.continuous_exp.comp (continuous_const.mul continuous_snd)).continuousOn).mul
     (hf.mono fun _ hp ↦ ⟨hp.1, hp.2.1⟩)
 
-private lemma deriv_nonpos_of_max_left {a b : ℝ} (hab : a < b) {g : ℝ → ℝ}
-    (hd : DifferentiableAt ℝ g a) (hmax : ∀ x ∈ Icc a b, g x ≤ g a) :
-    deriv g a ≤ 0 := by
-  have hslope := (hasDerivAt_iff_tendsto_slope_left_right.mp hd.hasDerivAt).2
+private lemma deriv_nonpos_of_max_left {a b d : ℝ} (hab : a < b) {g : ℝ → ℝ}
+    (hd : HasDerivWithinAt g d (Icc a b) a) (hmax : ∀ x ∈ Icc a b, g x ≤ g a) :
+    d ≤ 0 := by
   have hmem : Ioo a b ∈ 𝓝[>] a :=
     mem_nhdsWithin.mpr ⟨Iio b, isOpen_Iio, hab, fun _ hx ↦ ⟨hx.2, hx.1⟩⟩
+  have hmem_diff : Icc a b \ {a} ∈ 𝓝[>] a :=
+    mem_nhdsWithin.mpr ⟨Iio b, isOpen_Iio, hab, fun _ hx ↦ ⟨⟨hx.2.le, hx.1.le⟩, hx.2.ne'⟩⟩
+  have hslope := (hasDerivWithinAt_iff_tendsto_slope.mp hd).mono_left
+    (le_inf nhdsWithin_le_nhds (le_principal_iff.mpr hmem_diff))
   refine le_of_tendsto hslope ?_
   filter_upwards [hmem] with x hx; rw [slope_def_field]
   exact div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (hmax x ⟨hx.1.le, hx.2.le⟩))
     (sub_pos.mpr hx.1).le
 
-private lemma deriv_nonneg_of_max_right {a b : ℝ} (hab : a < b) {g : ℝ → ℝ}
-    (hd : DifferentiableAt ℝ g b) (hmax : ∀ x ∈ Icc a b, g x ≤ g b) :
-    0 ≤ deriv g b := by
-  have hslope := (hasDerivAt_iff_tendsto_slope_left_right.mp hd.hasDerivAt).1
+private lemma deriv_nonneg_of_max_right {a b d : ℝ} (hab : a < b) {g : ℝ → ℝ}
+    (hd : HasDerivWithinAt g d (Icc a b) b) (hmax : ∀ x ∈ Icc a b, g x ≤ g b) :
+    0 ≤ d := by
   have hmem : Ioo a b ∈ 𝓝[<] b :=
     mem_nhdsWithin.mpr ⟨Ioi a, isOpen_Ioi, hab, fun _ hx ↦ ⟨hx.1, hx.2⟩⟩
+  have hmem_diff : Icc a b \ {b} ∈ 𝓝[<] b :=
+    mem_nhdsWithin.mpr ⟨Ioi a, isOpen_Ioi, hab, fun _ hx ↦ ⟨⟨hx.1.le, hx.2.le⟩, hx.2.ne⟩⟩
+  have hslope := (hasDerivWithinAt_iff_tendsto_slope.mp hd).mono_left
+    (le_inf nhdsWithin_le_nhds (le_principal_iff.mpr hmem_diff))
   refine ge_of_tendsto hslope ?_
   filter_upwards [hmem] with x hx; rw [slope_def_field]
   exact div_nonneg_of_nonpos (sub_nonpos.mpr (hmax x ⟨hx.1.le, hx.2.le⟩))
     (sub_neg.mpr hx.2).le
 
-private lemma deriv_eq_zero_and_deriv2_nonpos_of_max_interior {a b x₀ : ℝ}
-    (hx₀ : x₀ ∈ Ioo a b) {g : ℝ → ℝ} (hd1 : Differentiable ℝ g)
-    (hd2 : DifferentiableAt ℝ (deriv g) x₀) (hmax : ∀ x ∈ Icc a b, g x ≤ g x₀) :
-    deriv g x₀ = 0 ∧ deriv (deriv g) x₀ ≤ 0 := by
+private lemma deriv_eq_zero_and_deriv2_nonpos_of_max_interior {a b x₀ d2 : ℝ}
+    (hx₀ : x₀ ∈ Ioo a b) {g : ℝ → ℝ} (hd1 : DifferentiableOn ℝ g (Icc a b))
+    (hd2 : HasDerivWithinAt (derivWithin g (Icc a b)) d2 (Icc a b) x₀)
+    (hmax : ∀ x ∈ Icc a b, g x ≤ g x₀) :
+    derivWithin g (Icc a b) x₀ = 0 ∧ d2 ≤ 0 := by
   have hloc : IsLocalMax g x₀ := by
     filter_upwards [Ioo_mem_nhds hx₀.1 hx₀.2] with x hx
     exact hmax x ⟨hx.1.le, hx.2.le⟩
-  have hd0 : deriv g x₀ = 0 := hloc.deriv_eq_zero
+  have hd0 : derivWithin g (Icc a b) x₀ = 0 := by
+    rw [derivWithin_of_mem_nhds (Icc_mem_nhds hx₀.1 hx₀.2)]
+    exact hloc.deriv_eq_zero
   refine ⟨hd0, ?_⟩
   by_contra hpos; push Not at hpos
-  have hslope := (hasDerivAt_iff_tendsto_slope_left_right.mp hd2.hasDerivAt).2
-  have hEv1 : ∀ᶠ x in 𝓝[>] x₀, 0 < slope (deriv g) x₀ x := hslope.eventually (lt_mem_nhds hpos)
+  have hd2_at : HasDerivAt (derivWithin g (Icc a b)) d2 x₀ :=
+    hd2.hasDerivAt (Icc_mem_nhds hx₀.1 hx₀.2)
+  have hslope := (hasDerivAt_iff_tendsto_slope_left_right.mp hd2_at).2
+  have hEv1 : ∀ᶠ x in 𝓝[>] x₀, 0 < slope (derivWithin g (Icc a b)) x₀ x :=
+    hslope.eventually (lt_mem_nhds hpos)
   have hEv2 : Ioo a b ∈ 𝓝[>] x₀ := mem_nhdsWithin_of_mem_nhds (Ioo_mem_nhds hx₀.1 hx₀.2)
   obtain ⟨ε, hε, hball⟩ := Metric.mem_nhdsWithin_iff.mp (hEv1.and hEv2)
   let x₁ := x₀ + ε / 2
@@ -126,17 +138,20 @@ private lemma deriv_eq_zero_and_deriv2_nonpos_of_max_interior {a b x₀ : ℝ}
     refine ⟨Metric.mem_ball.mpr ?_, hx₀x₁⟩
     rw [Real.dist_eq, show x₁ - x₀ = ε / 2 by dsimp [x₁]; ring, abs_of_pos (half_pos hε)]; linarith
   have hx₁_Ioo : x₁ ∈ Ioo a b := (hball hx₁_mem).2
-  obtain ⟨c, hc, hmv⟩ := exists_deriv_eq_slope g hx₀x₁ hd1.continuous.continuousOn
-    hd1.differentiableOn
+  have hsub : Icc x₀ x₁ ⊆ Icc a b := fun y hy ↦
+    ⟨hx₀.1.le.trans hy.1, hy.2.trans hx₁_Ioo.2.le⟩
+  obtain ⟨c, hc, hmv⟩ := exists_deriv_eq_slope g hx₀x₁ (hd1.continuousOn.mono hsub)
+    (hd1.mono (Ioo_subset_Icc_self.trans hsub))
   have hc_mem : c ∈ Metric.ball x₀ ε ∩ Ioi x₀ := by
     refine ⟨Metric.mem_ball.mpr ?_, hc.1⟩
     rw [Real.dist_eq, abs_of_pos (sub_pos.mpr hc.1)]
     have : c < x₀ + ε / 2 := hc.2
     linarith
-  have hc_pos : 0 < slope (deriv g) x₀ c := (hball hc_mem).1
+  have hc_pos : 0 < slope (derivWithin g (Icc a b)) x₀ c := (hball hc_mem).1
   rw [slope_def_field, hd0, sub_zero, div_pos_iff_of_pos_right (sub_pos.mpr hc.1)] at hc_pos
-  have hderiv_nonpos : deriv g c ≤ 0 := by
-    rw [hmv]
+  have hc_Ioo : c ∈ Ioo a b := ⟨hx₀.1.trans hc.1, hc.2.trans hx₁_Ioo.2⟩
+  have hderiv_nonpos : derivWithin g (Icc a b) c ≤ 0 := by
+    rw [derivWithin_of_mem_nhds (Icc_mem_nhds hc_Ioo.1 hc_Ioo.2), hmv]
     exact div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (hmax x₁ ⟨hx₁_Ioo.1.le, hx₁_Ioo.2.le⟩))
       (sub_pos.mpr hx₀x₁).le
   linarith
@@ -176,10 +191,12 @@ private lemma observer_error_upper_barrier {N : ℕ} (P : MASParams N)
       Real.exp (σ * t) * qTilde x t ≤ w x t).trans (hmax_pt x hx t ht)
   have hpoly_d1 : ∀ y : ℝ, HasDerivAt (fun z ↦ δ * (z - z ^ 2)) (δ * (1 - 2 * y)) y := fun y ↦ by
     simpa [pow_one] using ((hasDerivAt_id y).sub (hasDerivAt_pow 2 y)).const_mul δ
-  have hw_deriv_x : ∀ y s : ℝ, HasDerivAt (fun z ↦ w z s)
-      (Real.exp (σ * s) * partialX qTilde y s + δ * (1 - 2 * y)) y := fun y s ↦
-    (((hsol.regularity.differentiable_x s y).hasDerivAt).const_mul
-      (Real.exp (σ * s))).add (hpoly_d1 y)
+  have hw_deriv_x : ∀ {y : ℝ}, y ∈ Icc (0 : ℝ) 1 → ∀ {s : ℝ}, 0 ≤ s →
+      HasDerivWithinAt (fun z ↦ w z s)
+        (Real.exp (σ * s) * partialX qTilde y s + δ * (1 - 2 * y)) (Icc 0 1) y :=
+    fun {y} hy {s} hs ↦
+      (((hsol.regularity.hasDerivWithinAt_x hy hs).const_mul (Real.exp (σ * s))).add
+        (hpoly_d1 y).hasDerivWithinAt)
   have hw_bound : w x₀ t₀ ≤ M + C * δ := by
     have hq_le1 : x₀ - x₀ ^ 2 ≤ 1 := by nlinarith [hx₀.1, hx₀.2]
     rcases eq_or_lt_of_le ht₀.1 with rfl | ht₀_pos
@@ -192,13 +209,13 @@ private lemma observer_error_upper_barrier {N : ℕ} (P : MASParams N)
       have hC1 : 1 ≤ C := by dsimp [C]; linarith [div_pos (mul_pos zero_lt_two P.α_pos) hlamσ]
       nlinarith
     · rcases eq_or_lt_of_le hx₀.1 with rfl | hx₀_pos
-      · have hd_le := deriv_nonpos_of_max_left zero_lt_one (hw_deriv_x 0 t₀).differentiableAt
-          (fun y hy ↦ hmax_pt y hy t₀ ht₀)
-        rw [(hw_deriv_x 0 t₀).deriv, hsol.bc_left t₀ ht₀_pos] at hd_le; linarith
+      · have hd_le := deriv_nonpos_of_max_left zero_lt_one
+          (hw_deriv_x ⟨le_rfl, zero_le_one⟩ ht₀.1) (fun y hy ↦ hmax_pt y hy t₀ ht₀)
+        rw [hsol.bc_left t₀ ht₀_pos] at hd_le; linarith
       · rcases eq_or_lt_of_le hx₀.2 with rfl | hx₀_lt1
-        · have hd_ge := deriv_nonneg_of_max_right zero_lt_one (hw_deriv_x 1 t₀).differentiableAt
-            (fun y hy ↦ hmax_pt y hy t₀ ht₀)
-          rw [(hw_deriv_x 1 t₀).deriv, hsol.bc_right t₀ ht₀_pos] at hd_ge
+        · have hd_ge := deriv_nonneg_of_max_right zero_lt_one
+            (hw_deriv_x ⟨zero_le_one, le_rfl⟩ ht₀.1) (fun y hy ↦ hmax_pt y hy t₀ ht₀)
+          rw [hsol.bc_right t₀ ht₀_pos] at hd_ge
           have hw1 : w 1 t₀ = Real.exp (σ * t₀) * qTilde 1 t₀ := by dsimp [w]; ring
           have hq1_neg : Real.exp (σ * t₀) * qTilde 1 t₀ < 0 :=
             neg_pos.mp (pos_of_mul_pos_right (by linarith) P.l_pos.le)
@@ -207,35 +224,37 @@ private lemma observer_error_upper_barrier {N : ℕ} (P : MASParams N)
           linarith [mul_nonneg hC_pos.le hδ_pos.le]
         · have h1 : HasDerivAt (fun s ↦ Real.exp (σ * s)) (Real.exp (σ * t₀) * σ) t₀ :=
             ((hasDerivAt_id t₀).const_mul σ).exp.congr_deriv (by simp [id])
-          have h2 : HasDerivAt (fun s ↦ qTilde x₀ s) (partialT qTilde x₀ t₀) t₀ :=
-            (hsol.regularity.differentiable_t x₀ t₀).hasDerivAt
-          have hw_t : HasDerivAt (fun s ↦ w x₀ s)
-              (Real.exp (σ * t₀) * (σ * qTilde x₀ t₀ + partialT qTilde x₀ t₀)) t₀ :=
-            ((h1.mul h2).add (hasDerivAt_const t₀ (δ * (x₀ - x₀ ^ 2)))).congr_deriv (by ring)
-          have hdt_ge := deriv_nonneg_of_max_right ht₀_pos hw_t.differentiableAt
+          have h2 : HasDerivWithinAt (fun s ↦ qTilde x₀ s) (partialT qTilde x₀ t₀) (Ici 0) t₀ :=
+            hsol.regularity.hasDerivWithinAt_t hx₀ ht₀.1
+          have hw_t : HasDerivWithinAt (fun s ↦ w x₀ s)
+              (Real.exp (σ * t₀) * (σ * qTilde x₀ t₀ + partialT qTilde x₀ t₀)) (Icc 0 t₀) t₀ :=
+            (((h1.hasDerivWithinAt.mul h2).mono Icc_subset_Ici_self).add
+              (hasDerivAt_const t₀ (δ * (x₀ - x₀ ^ 2))).hasDerivWithinAt).congr_deriv (by ring)
+          have hdt_ge := deriv_nonneg_of_max_right ht₀_pos hw_t
             (fun s hs ↦ hmax_pt x₀ hx₀ s ⟨hs.1, hs.2.trans ht₀.2⟩)
-          have hw_d1_eq : deriv (fun z ↦ w z t₀) = fun y ↦
-              Real.exp (σ * t₀) * deriv (fun z ↦ qTilde z t₀) y + δ * (1 - 2 * y) :=
-            funext fun y ↦ (hw_deriv_x y t₀).deriv
-          have hw_d2_at : HasDerivAt (deriv (fun z ↦ w z t₀))
-              (Real.exp (σ * t₀) * partialXX qTilde x₀ t₀ - 2 * δ) x₀ := by
-            rw [hw_d1_eq]
-            have hq2 := ((hsol.regularity.differentiable_xx t₀ x₀).hasDerivAt).const_mul
-              (Real.exp (σ * t₀))
+          have hw_d1_eq : Set.EqOn (derivWithin (fun z ↦ w z t₀) (Icc 0 1))
+              (fun y ↦ Real.exp (σ * t₀) * partialX qTilde y t₀ + δ * (1 - 2 * y))
+              (Icc 0 1) := fun y hy ↦
+            (hw_deriv_x hy ht₀.1).derivWithin (uniqueDiffOn_Icc zero_lt_one y hy)
+          have hw_d2_at : HasDerivWithinAt (derivWithin (fun z ↦ w z t₀) (Icc 0 1))
+              (Real.exp (σ * t₀) * partialXX qTilde x₀ t₀ - 2 * δ) (Icc 0 1) x₀ := by
+            have hq2 :=
+              (hsol.regularity.hasDerivWithinAt_xx hx₀ ht₀.1).const_mul (Real.exp (σ * t₀))
             have hp2 : HasDerivAt (fun y ↦ δ * (1 - 2 * y)) (δ * (0 - 2 * 1)) x₀ :=
               (((hasDerivAt_const x₀ (1 : ℝ)).sub
                 ((hasDerivAt_id x₀).const_mul (2 : ℝ))).const_mul δ)
-            exact (hq2.add hp2).congr_deriv (by rw [partialXX_def]; ring)
+            exact ((hq2.add hp2.hasDerivWithinAt).congr_deriv (by ring)).congr
+              hw_d1_eq (hw_d1_eq hx₀)
           have h_int := deriv_eq_zero_and_deriv2_nonpos_of_max_interior ⟨hx₀_pos, hx₀_lt1⟩
-            (fun y ↦ (hw_deriv_x y t₀).differentiableAt) hw_d2_at.differentiableAt
+            (fun y hy ↦ (hw_deriv_x hy ht₀.1).differentiableWithinAt) hw_d2_at
             (fun y hy ↦ hmax_pt y hy t₀ ht₀)
           have hdxx_le : Real.exp (σ * t₀) * partialXX qTilde x₀ t₀ ≤ 2 * δ := by
-            have := h_int.2; rw [hw_d2_at.deriv] at this; linarith
+            linarith [h_int.2]
           have hpde := hsol.pde x₀ ⟨hx₀_pos, hx₀_lt1⟩ t₀ ht₀_pos
           have hf_le := (le_abs_self _).trans (abs_le_normCQt hwf_cont hx₀ ht₀)
           have h_ineq : (P.lam - σ) * (Real.exp (σ * t₀) * qTilde x₀ t₀) ≤
               2 * P.α * δ + normCQt T (fun y s ↦ Real.exp (σ * s) * f y s) := by
-            rw [hw_t.deriv, hpde] at hdt_ge; nlinarith [P.α_pos, hdxx_le, hf_le]
+            rw [hpde] at hdt_ge; nlinarith [P.α_pos, hdxx_le, hf_le]
           rw [← le_div_iff₀' hlamσ] at h_ineq
           have hM_ge :
               (1 / (P.lam - σ)) * normCQt T (fun y s ↦ Real.exp (σ * s) * f y s) ≤ M := by
@@ -258,7 +277,7 @@ private lemma IsObserverErrorSolution.neg {N : ℕ} {P : MASParams N}
   ic x hx := by rw [hsol.ic x hx]
 
 /-- Classical parabolic comparison bound for the observer estimation error equation
-(Equation (21)). -/
+(Equation (34)). -/
 theorem observer_error_weighted_max_bound {N : ℕ} (P : MASParams N)
     {qTilde f : ℝ → ℝ → ℝ} {qTilde₀ : ℝ → ℝ}
     (hsol : IsObserverErrorSolution P qTilde f qTilde₀)
@@ -279,18 +298,20 @@ theorem observer_error_weighted_max_bound {N : ℕ} (P : MASParams N)
 /-! ### Section 2: Stampacchia truncation functions and mixed Dirichlet–Robin barrier -/
 
 /-- The Stampacchia truncation function $g(\theta) := \theta^s$ for $\theta \ge 0$ and $0$ for
-$\theta < 0$ (Section 5.2, Step 1, Equation (27)). -/
+$\theta < 0$ (Section 5.2, Step 1, Equation (41a)). -/
 def stampacchiaG (s : ℝ) (θ : ℝ) : ℝ := if 0 ≤ θ then θ ^ s else 0
 
 /-- The integrated Stampacchia truncation function
 $G(\theta) := \int_0^\theta g(\tau)\,\mathrm{d}\tau = \frac{\theta^{s+1}}{s+1}$ for $\theta \ge 0$
-and $0$ for $\theta < 0$ (Section 5.2, Step 1, Equation (27)). -/
+and $0$ for $\theta < 0$ (Section 5.2, Step 1, Equation (41b)). -/
 def stampacchiaCapG (s : ℝ) (θ : ℝ) : ℝ := if 0 ≤ θ then θ ^ (s + 1) / (s + 1) else 0
 
-theorem stampacchiaG_def (s θ : ℝ) : stampacchiaG s θ = if 0 ≤ θ then θ ^ s else 0 := rfl
+theorem stampacchiaG_def (s θ : ℝ) : stampacchiaG s θ = if 0 ≤ θ then θ ^ s else 0 := by
+  unfold stampacchiaG; rfl
 
 theorem stampacchiaCapG_def (s θ : ℝ) :
-    stampacchiaCapG s θ = if 0 ≤ θ then θ ^ (s + 1) / (s + 1) else 0 := rfl
+    stampacchiaCapG s θ = if 0 ≤ θ then θ ^ (s + 1) / (s + 1) else 0 := by
+  unfold stampacchiaCapG; rfl
 
 theorem stampacchiaG_nonneg (s θ : ℝ) : 0 ≤ stampacchiaG s θ := by
   dsimp [stampacchiaG]; split_ifs with h
@@ -388,7 +409,7 @@ private lemma stampacchia_I4_nonpos {s c u f m : ℝ} (hs : 1 < s) (hc : 0 < c) 
     exact mul_nonpos_of_nonneg_of_nonpos (stampacchiaG_nonneg s (u - m)) (by nlinarith)
 
 /-- Generalized Lyapunov pointwise boundary and interior dissipation identity for Stampacchia
-truncations (Equation (29) in Section 5.2). -/
+truncations (Equation (43) in Section 5.2). -/
 theorem stampacchia_glm_pointwise_dissipation {s α c l u0 u1 ux0 f b1 m : ℝ}
     (hs : 1 < s) (hα : 0 < α) (hc : 0 < c) (hl : 0 < l)
     (hm0 : u0 ≤ m) (hmb : |b1| / l ≤ m) (hmf : |f| / c ≤ m) (xval : ℝ) :
@@ -450,9 +471,12 @@ private lemma mixed_dirichlet_robin_upper_barrier {N : ℕ} (P : MASParams N)
     dsimp [w] at h1; nlinarith [hδ_pos, hx_sq_le]
   have hpoly_d1 : ∀ y : ℝ, HasDerivAt (fun z ↦ δ * z ^ 2) (2 * δ * y) y := fun y ↦ by
     simpa [pow_one, (by ring : δ * (2 * y) = 2 * δ * y)] using (hasDerivAt_pow 2 y).const_mul δ
-  have hw_deriv_x : ∀ y s : ℝ,
-      HasDerivAt (fun z ↦ w z s) (Real.exp (σ * s) * partialX u y s - 2 * δ * y) y := fun y s ↦
-    (((hu.differentiable_x s y).hasDerivAt).const_mul (Real.exp (σ * s))).sub (hpoly_d1 y)
+  have hw_deriv_x : ∀ {y : ℝ}, y ∈ Icc (0 : ℝ) 1 → ∀ {s : ℝ}, 0 ≤ s →
+      HasDerivWithinAt (fun z ↦ w z s)
+        (Real.exp (σ * s) * partialX u y s - 2 * δ * y) (Icc 0 1) y :=
+    fun {y} hy {s} hs ↦
+      (((hu.hasDerivWithinAt_x hy hs).const_mul (Real.exp (σ * s))).sub
+        (hpoly_d1 _).hasDerivWithinAt)
   have hw_bound : w x₀ t₀ ≤ M + (2 * P.α / (P.lam - σ)) * δ := by
     have hδ_term_nn : 0 ≤ (2 * P.α / (P.lam - σ)) * δ :=
       mul_nonneg (div_pos (mul_pos zero_lt_two P.α_pos) hlamσ).le hδ_pos.le
@@ -469,9 +493,9 @@ private lemma mixed_dirichlet_robin_upper_barrier {N : ℕ} (P : MASParams N)
           (le_abs_self _).trans (abs_exp_mul_le_normC0T T σ hb₀ ht₀)
         dsimp [M]; linarith
       · rcases eq_or_lt_of_le hx₀.2 with rfl | hx₀_lt1
-        · have hd_ge := deriv_nonneg_of_max_right zero_lt_one (hw_deriv_x 1 t₀).differentiableAt
-            (fun y hy ↦ hmax_pt y hy t₀ ht₀)
-          rw [(hw_deriv_x 1 t₀).deriv, hbc_right t₀ ht₀_pos] at hd_ge
+        · have hd_ge := deriv_nonneg_of_max_right zero_lt_one
+            (hw_deriv_x ⟨zero_le_one, le_rfl⟩ ht₀.1) (fun y hy ↦ hmax_pt y hy t₀ ht₀)
+          rw [hbc_right t₀ ht₀_pos] at hd_ge
           have hb1_le := (le_abs_self _).trans (abs_exp_mul_le_normC0T T σ hb₁ ht₀)
           have hu1_div : Real.exp (σ * t₀) * u 1 t₀ ≤ Mb₁ := by
             dsimp [Mb₁]; rw [one_div_mul_eq_div, le_div_iff₀' P.l_pos]; linarith
@@ -479,33 +503,34 @@ private lemma mixed_dirichlet_robin_upper_barrier {N : ℕ} (P : MASParams N)
           dsimp [M]; linarith
         · have h1 : HasDerivAt (fun s ↦ Real.exp (σ * s)) (Real.exp (σ * t₀) * σ) t₀ :=
             ((hasDerivAt_id t₀).const_mul σ).exp.congr_deriv (by simp [id])
-          have h2 : HasDerivAt (fun s ↦ u x₀ s) (partialT u x₀ t₀) t₀ :=
-            (hu.differentiable_t x₀ t₀).hasDerivAt
-          have hw_t : HasDerivAt (fun s ↦ w x₀ s)
-              (Real.exp (σ * t₀) * (σ * u x₀ t₀ + partialT u x₀ t₀)) t₀ :=
-            ((h1.mul h2).sub (hasDerivAt_const t₀ (δ * x₀ ^ 2))).congr_deriv (by ring)
-          have hdt_ge := deriv_nonneg_of_max_right ht₀_pos hw_t.differentiableAt
+          have h2 : HasDerivWithinAt (fun s ↦ u x₀ s) (partialT u x₀ t₀) (Ici 0) t₀ :=
+            hu.hasDerivWithinAt_t hx₀ ht₀.1
+          have hw_t : HasDerivWithinAt (fun s ↦ w x₀ s)
+              (Real.exp (σ * t₀) * (σ * u x₀ t₀ + partialT u x₀ t₀)) (Icc 0 t₀) t₀ :=
+            (((h1.hasDerivWithinAt.mul h2).mono Icc_subset_Ici_self).sub
+              (hasDerivAt_const t₀ (δ * x₀ ^ 2)).hasDerivWithinAt).congr_deriv (by ring)
+          have hdt_ge := deriv_nonneg_of_max_right ht₀_pos hw_t
             (fun s hs ↦ hmax_pt x₀ hx₀ s ⟨hs.1, hs.2.trans ht₀.2⟩)
-          have hw_d1_eq : deriv (fun z ↦ w z t₀) =
-              fun y ↦ Real.exp (σ * t₀) * deriv (fun z ↦ u z t₀) y - 2 * δ * y :=
-            funext fun y ↦ (hw_deriv_x y t₀).deriv
-          have hw_d2_at : HasDerivAt (deriv (fun z ↦ w z t₀))
-              (Real.exp (σ * t₀) * partialXX u x₀ t₀ - 2 * δ) x₀ := by
-            rw [hw_d1_eq]
-            have hq2 := ((hu.differentiable_xx t₀ x₀).hasDerivAt).const_mul (Real.exp (σ * t₀))
+          have hw_d1_eq : Set.EqOn (derivWithin (fun z ↦ w z t₀) (Icc 0 1))
+              (fun y ↦ Real.exp (σ * t₀) * partialX u y t₀ - 2 * δ * y)
+              (Icc 0 1) := fun y hy ↦
+            (hw_deriv_x hy ht₀.1).derivWithin (uniqueDiffOn_Icc zero_lt_one y hy)
+          have hw_d2_at : HasDerivWithinAt (derivWithin (fun z ↦ w z t₀) (Icc 0 1))
+              (Real.exp (σ * t₀) * partialXX u x₀ t₀ - 2 * δ) (Icc 0 1) x₀ := by
+            have hq2 := (hu.hasDerivWithinAt_xx hx₀ ht₀.1).const_mul (Real.exp (σ * t₀))
             have hp2 : HasDerivAt (fun y ↦ 2 * δ * y) (2 * δ) x₀ := by
               simpa using (hasDerivAt_id x₀).const_mul (2 * δ)
-            exact (hq2.sub hp2).congr_deriv (by rw [partialXX_def])
+            exact (hq2.sub hp2.hasDerivWithinAt).congr hw_d1_eq (hw_d1_eq hx₀)
           have h_int := deriv_eq_zero_and_deriv2_nonpos_of_max_interior ⟨hx₀_pos, hx₀_lt1⟩
-            (fun y ↦ (hw_deriv_x y t₀).differentiableAt) hw_d2_at.differentiableAt
+            (fun y hy ↦ (hw_deriv_x hy ht₀.1).differentiableWithinAt) hw_d2_at
             (fun y hy ↦ hmax_pt y hy t₀ ht₀)
           have hdxx_le : Real.exp (σ * t₀) * partialXX u x₀ t₀ ≤ 2 * δ := by
-            have := h_int.2; rw [hw_d2_at.deriv] at this; linarith
+            linarith [h_int.2]
           have hpde0 := hpde x₀ ⟨hx₀_pos, hx₀_lt1⟩ t₀ ht₀_pos
           have hf_le := (le_abs_self _).trans (abs_le_normCQt hwf_cont hx₀ ht₀)
           have h_ineq : (P.lam - σ) * (Real.exp (σ * t₀) * u x₀ t₀) ≤
               2 * P.α * δ + normCQt T (fun y s ↦ Real.exp (σ * s) * f y s) := by
-            rw [hw_t.deriv, hpde0] at hdt_ge; nlinarith [P.α_pos, hdxx_le, hf_le]
+            rw [hpde0] at hdt_ge; nlinarith [P.α_pos, hdxx_le, hf_le]
           rw [← le_div_iff₀' hlamσ] at h_ineq
           have hw_le_u : w x₀ t₀ ≤ Real.exp (σ * t₀) * u x₀ t₀ := by
             dsimp [w]; nlinarith [hδ_pos, sq_nonneg x₀]
@@ -517,7 +542,7 @@ private lemma mixed_dirichlet_robin_upper_barrier {N : ℕ} (P : MASParams N)
   linarith
 
 /-- Parabolic comparison principle for mixed Dirichlet–Robin boundary conditions (Section 5.2,
-Equations (30)–(31)). -/
+Equations (44)–(45)). -/
 theorem mixed_dirichlet_robin_weighted_bound {N : ℕ} (P : MASParams N)
     {u f : ℝ → ℝ → ℝ} {b₀ b₁ u₀ : ℝ → ℝ}
     (hu : IsClassicalParabolicField u)
@@ -555,6 +580,8 @@ theorem mixed_dirichlet_robin_weighted_bound {N : ℕ} (P : MASParams N)
       normC0T T (fun s ↦ Real.exp (σ * s) * b₀ s) := by simp [mul_neg]
   rw [normC01_neg, hneg_f, hneg_b1, hneg_b0] at hlow
   exact ⟨by linarith, hup⟩
+
+attribute [nolint defsWithUnderscore] stampacchiaG stampacchiaCapG
 
 end Papers.arxiv_2605_19992
 

@@ -47,9 +47,9 @@ This module formalizes Section 3 ("The extracted proof theory") of Carlos Ramír
   `Papers.arxiv_2603_28946.literal_cut_not_admissible_of_contr`: explicit counterexamples
   showing that the literal unguarded `cut` rule of `def:tz` is not admissible whenever
   `W` or `C` is a nontrivial subset of `Z`.
-* `Papers.arxiv_2603_28946.cut_admissible_perm`, `Papers.arxiv_2603_28946.cut_admissible`,
-  `Papers.arxiv_2603_28946.cut_elimination_perm`, and
-  `Papers.arxiv_2603_28946.cut_elimination`: direct unconditional cut elimination under
+* `Papers.arxiv_2603_28946.cutAdmissiblePerm`, `Papers.arxiv_2603_28946.cutAdmissible`,
+  `Papers.arxiv_2603_28946.cutEliminationPerm`, and
+  `Papers.arxiv_2603_28946.cutElimination`: direct unconditional cut elimination under
   standard Lean axioms for `TZPerm` and `TZ` (`thm:cut`).
 -/
 
@@ -1363,7 +1363,7 @@ theorem TZCutFree.multicutAux :
 termination_by m h₂ => (m, h₂)
 
 /-- Admissibility of the sharp permission-guarded `cut` rule in cut-free `TZ_Σ` (`thm:cut`). -/
-noncomputable def cut_admissible_perm {Γ Δ : ZoneContext Z At} {z : Z} {A B : TensorFormula At}
+noncomputable def cutAdmissiblePerm {Γ Δ : ZoneContext Z At} {z : Z} {A B : TensorFormula At}
     (hW : z ∈ S.W → ∀ x ∈ Γ, x.1 ∈ S.W)
     (hC : z ∈ S.C → ∀ x ∈ Γ, x.1 ∈ S.C)
     (π₁ : TZCutFree S Γ A) (π₂ : TZCutFree S ((z, A) ::ₘ Δ) B) :
@@ -1373,43 +1373,43 @@ noncomputable def cut_admissible_perm {Γ Δ : ZoneContext Z At} {z : Z} {A B : 
 
 /-- Admissibility of the canonical preorder-guarded subexponential `cut` rule in cut-free
 `TZ_Σ` (`thm:cut`). -/
-noncomputable def cut_admissible {Γ Δ : ZoneContext Z At} {z : Z} {A B : TensorFormula At}
+noncomputable def cutAdmissible {Γ Δ : ZoneContext Z At} {z : Z} {A B : TensorFormula At}
     (hpre : ∀ x ∈ Γ, S.preorder.le z x.1)
     (π₁ : TZCutFree S Γ A) (π₂ : TZCutFree S ((z, A) ::ₘ Δ) B) :
     TZCutFree S (Γ + Δ) B :=
-  cut_admissible_perm
+  cutAdmissiblePerm
     (fun hz x hx ↦ S.W_upper (hpre x hx) hz)
     (fun hz x hx ↦ S.C_upper (hpre x hx) hz) π₁ π₂
 
 /-- Cut elimination for `TZPerm Σ`: every derivation in `TZPerm Σ` yields a cut-free
 derivation of the same end-sequent (`thm:cut`). -/
-noncomputable def cut_elimination_perm {Γ : ZoneContext Z At} {A : TensorFormula At} :
+noncomputable def cutEliminationPerm {Γ : ZoneContext Z At} {A : TensorFormula At} :
     TZPerm S Γ A → TZCutFree S Γ A
   | .ax z B => .ax z B
   | .unitR => .unitR
-  | .tensorR π₁ π₂ => .tensorR (cut_elimination_perm π₁) (cut_elimination_perm π₂)
-  | .tensorL π₀ => .tensorL (cut_elimination_perm π₀)
-  | .unitL π₀ => .unitL (cut_elimination_perm π₀)
+  | .tensorR π₁ π₂ => .tensorR (cutEliminationPerm π₁) (cutEliminationPerm π₂)
+  | .tensorL π₀ => .tensorL (cutEliminationPerm π₀)
+  | .unitL π₀ => .unitL (cutEliminationPerm π₀)
   | .cut hW hC π₁ π₂ =>
-      cut_admissible_perm hW hC (cut_elimination_perm π₁) (cut_elimination_perm π₂)
-  | .weak hz B π₀ => .weak hz B (cut_elimination_perm π₀)
-  | .contr hz B π₀ => .contr hz B (cut_elimination_perm π₀)
+      cutAdmissiblePerm hW hC (cutEliminationPerm π₁) (cutEliminationPerm π₂)
+  | .weak hz B π₀ => .weak hz B (cutEliminationPerm π₀)
+  | .contr hz B π₀ => .contr hz B (cutEliminationPerm π₀)
 
 /-- Cut elimination for the preorder-guarded extracted calculus `TZ Σ` (`thm:cut`):
 every derivable sequent in `TZ Σ` has a cut-free derivation in `TZCutFree Σ`. -/
-noncomputable def cut_elimination {Γ : ZoneContext Z At} {A : TensorFormula At}
+noncomputable def cutElimination {Γ : ZoneContext Z At} {A : TensorFormula At}
     (π : TZ S Γ A) : TZCutFree S Γ A :=
-  cut_elimination_perm π.toPerm
+  cutEliminationPerm π.toPerm
 
 /-- Equivalence characterization of cut elimination: a sequent is derivable in `TZ Σ`
 iff it admits a cut-free derivation (`thm:cut`). -/
 theorem cut_elimination_iff {Γ : ZoneContext Z At} {A : TensorFormula At} :
     Nonempty (TZ S Γ A) ↔ Nonempty (TZCutFree S Γ A) :=
-  ⟨fun ⟨π⟩ ↦ ⟨cut_elimination π⟩, fun ⟨π⟩ ↦ ⟨π.toTZ⟩⟩
+  ⟨fun ⟨π⟩ ↦ ⟨cutElimination π⟩, fun ⟨π⟩ ↦ ⟨π.toTZ⟩⟩
 
 /-- Principal cut reduction on tensor (`rem:principal-cut`): a cut between `⊗R` and `⊗L`
 reduces directly to two successive cuts on the strictly smaller subformulas `A` and `B`. -/
-def principal_cut_tensor {Γ Δ Θ : ZoneContext Z At} {z : Z} {A B C : TensorFormula At}
+def principalCutTensor {Γ Δ Θ : ZoneContext Z At} {z : Z} {A B C : TensorFormula At}
     (hpre₁ : ∀ x ∈ Γ, S.preorder.le z x.1)
     (hpre₂ : ∀ x ∈ Δ, S.preorder.le z x.1)
     (π₁ : TZ S Γ A) (π₂ : TZ S Δ B) (π₃ : TZ S ((z, A) ::ₘ (z, B) ::ₘ Θ) C) :

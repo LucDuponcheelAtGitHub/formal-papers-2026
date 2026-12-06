@@ -68,10 +68,8 @@ standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to Appendix A.3 (`\label{app:arc}`, Problem `\label{model::full natural}` (EC.1),
-`(EC.1a)–(EC.1h)`, `Proposition EC.1` `\label{prop:formulation equiv}`) and Section 4.3
-(`\label{subsec:SP}`, Problem `\label{set partition}` (1), `(1a)–(1f)`) of
-`main.tex` (`arXiv:2605.04510v1`).
+Corresponds to Appendix A.3 (Problem `(EC.1)`, `(EC.1a)–(EC.1h)`, `Proposition EC.1`) and
+Section 4.3 (Problem `(1)`, `(1a)–(1f)`) of `main.tex` (`arXiv:2605.04510v1`).
 
 ## Formalization notes
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thieu Khang Nguyen, Thu Huong Dang,
    Truong-Son Hy, "A Hybrid Matheuristic Framework for the Chinese Postman Problem with
-   Load-Dependent Costs", arXiv:2607.22542, https://arxiv.org/abs/2607.22542. Original paper
+   Load-Dependent Costs", arXiv:2607.22542v1, https://arxiv.org/abs/2607.22542. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,10 +17,10 @@ public import Papers.arxiv_2607_22542.MilpFormulation
 # Chinese Postman Problem with Load-Dependent Costs: MILP Equivalence and Window Intensification
 
 Converse MILP-to-tour reconstruction (`exists_segmentedTour_of_milpVars`), exact equivalence between
-`milpOptVal` and `tourOptVal`, reduced-window MILP intensification (`Eqs. \eqref{eq:y-fix}`–
-`\eqref{eq:x-front-fix}`), and counterexamples for three Section 2.2 formula discrepancies in
+`milpOptVal` and `tourOptVal`, reduced-window MILP intensification (Eqs. (17)–(19),
+`main.tex:503-507`), and counterexamples for three Section 2.2 formula discrepancies in
 Thieu Khang Nguyen, Thu Huong Dang, and Truong-Son Hy, *"A Hybrid Matheuristic Framework for the
-Chinese Postman Problem with Load-Dependent Costs"* (`arXiv:2607.22542`,
+Chinese Postman Problem with Load-Dependent Costs"* (`arXiv:2607.22542v1`,
 `main.tex`).
 
 ## Main declarations
@@ -38,7 +38,7 @@ Chinese Postman Problem with Load-Dependent Costs"* (`arXiv:2607.22542`,
   - `Papers.arxiv_2607_22542.reducedMilpOptVal`
   - `Papers.arxiv_2607_22542.reducedMilpOptVal_le_self`
   - `Papers.arxiv_2607_22542.tourOptVal_le_reducedMilpOptVal`
-- **Section 2.2 MILP errata counterexamples**:
+- **Section 2.2 MILP discrepancy counterexamples**:
   - `Papers.arxiv_2607_22542.literalConstraint7_false`
   - `Papers.arxiv_2607_22542.literalConstraint9_allows_premature_deadhead`
   - `Papers.arxiv_2607_22542.literalLoadBounds_infeasible`
@@ -46,27 +46,26 @@ Chinese Postman Problem with Load-Dependent Costs"* (`arXiv:2607.22542`,
 ## Source correspondence
 
 Anchored to `main.tex`:
-- Section 2.2 (`\label{sec:milp}`, lines 188–232, Eqs. `\eqref{eq:objective_final}`–
-  `\eqref{eq:constraint10}`): `exists_segmentedTour_of_milpVars`, `milpOptVal_eq_tourOptVal`,
-  and the three errata counterexamples.
-- Section 3.5 (`\label{eq:y-fix}`–`\eqref{eq:x-front-fix}`, lines 497–511):
+- Section 2.2 (`main.tex:188-232`, Eqs. (1)–(16)): `exists_segmentedTour_of_milpVars`,
+  `milpOptVal_eq_tourOptVal`, and the three counterexamples.
+- Section 3.5 (`main.tex:497-511`, Eqs. (17)–(19)):
   `IsReducedMilpFeasible`, `isReducedMilpFeasible_self`, `isReducedMilpFeasible_full_window_iff`,
   `reducedMilpOptVal_le_self`.
 
 ## Formalization Notes
 
-In Section 2.2 (`\label{sec:milp}`, lines 206–232 of `main.tex`), three compiled MILP expressions
+In Section 2.2 (`main.tex:206-232`), three compiled MILP expressions
 differ from the intended model:
-1. Eq. `\eqref{eq:constraint7}` writes `y^m(\delta^-(i)) + x^m(\delta^-(i)) = x^1(\delta^+(i))`
+1. Eq. (8) (`main.tex:219`) writes `y^m(\delta^-(i)) + x^m(\delta^-(i)) = x^1(\delta^+(i))`
    for `i ∈ V \ {depot}` (using `x^1` instead of `x^m`), falsified by `literalConstraint7_false`.
-2. Eq. `\eqref{eq:constraint9}` sums `y_{ij}^l + y_{ji}^l` over `l = 1, ..., m - 1` instead of
+2. Eq. (10) (`main.tex:221`) sums `y_{ij}^l + y_{ji}^l` over `l = 1, ..., m - 1` instead of
    `l = 1, ..., k - 1`, allowing premature deadheading
    (`literalConstraint9_allows_premature_deadhead`).
-3. Line 231 defines `L_k, U_k` over `|S| = k` (matching 0-indexed `k.val + 1`) instead of
+3. `main.tex:231` defines `L_k, U_k` over `|S| = k` (matching 0-indexed `k.val + 1`) instead of
    `|S| = k - 1` (0-indexed `k.val`), making `f_1 = Q` infeasible (`literalLoadBounds_infeasible`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_22542
 
@@ -377,13 +376,25 @@ private lemma exists_walk_of_binary_flow :
         simp [hout_src, Ne.symm hne] at hb; linarith
       subst hsrc; exact ⟨SimpleGraph.Walk.nil, List.nodup_nil, fun _ h ↦ by simp at h⟩
 
+private lemma sum_inFlow_sub_outFlow_univ (z : G.Dart → ℝ) :
+    ∑ v : V, (inFlow z v - outFlow z v) = 0 := by
+  simpa using inFlow_sub_outFlow_sum z Finset.univ
+
+private lemma sum_inFlow_eq_sum_dart (z : G.Dart → ℝ) :
+    ∑ v : V, inFlow z v = ∑ d : G.Dart, z d := by
+  simp_rw [inFlow_def]; rw [Finset.sum_fiberwise]
+
+private lemma sum_outFlow_eq_sum_dart (z : G.Dart → ℝ) :
+    ∑ v : V, outFlow z v = ∑ d : G.Dart, z d := by
+  simp_rw [outFlow_def]; rw [Finset.sum_fiberwise]
+
 private lemma milp_x_flow_balance {M : MilpVars G G.edgeFinset.card}
     (hM : IsMilpFeasible I hm M) (k : Fin G.edgeFinset.card) (v : V) :
     inFlow (M.x k) v - outFlow (M.x k) v =
       (if (if h : k.val + 1 < G.edgeFinset.card then
           (serviceDartOfMilp hM ⟨k.val + 1, h⟩).fst else I.depot) = v then 1 else 0) -
         (if (serviceDartOfMilp hM k).snd = v then 1 else 0) := by
-  have ⟨_, _, _, _, hnondepot, ⟨_, _, _, hdepot_mid, hdepot_zero, hdepot_end⟩, _, _, _, _, _⟩ := hM
+  have ⟨_, hsum_y, _, _, hnondepot, ⟨_, _, hdepot_mid⟩, _, _, _, _, _⟩ := hM
   have hin_y : ∀ l, inFlow (M.y l) v = if (serviceDartOfMilp hM l).snd = v then 1 else 0 :=
     fun l ↦ by
       have hyl : M.y l = fun d ↦ if d = serviceDartOfMilp hM l then (1 : ℝ) else 0 :=
@@ -394,6 +405,52 @@ private lemma milp_x_flow_balance {M : MilpVars G G.edgeFinset.card}
       have hyl : M.y l = fun d ↦ if d = serviceDartOfMilp hM l then (1 : ℝ) else 0 :=
         funext (serviceDartOfMilp_y_eq hM l)
       rw [hyl]; exact outFlow_eq_single _ v
+  have hsum_in_y : ∀ l, ∑ w : V, inFlow (M.y l) w = 1 := fun l ↦ by
+    rw [sum_inFlow_eq_sum_dart, ← sum_edgeSymSum_eq_sum_dart]; exact hsum_y l
+  have hsum_out_y : ∀ l, ∑ w : V, outFlow (M.y l) w = 1 := fun l ↦ by
+    rw [sum_outFlow_eq_sum_dart, ← sum_edgeSymSum_eq_sum_dart]; exact hsum_y l
+  have hdepot_zero : ∀ h1 : 1 < G.edgeFinset.card,
+      inFlow (M.y ⟨0, hm⟩) I.depot + inFlow (M.x ⟨0, hm⟩) I.depot =
+        outFlow (M.y ⟨1, h1⟩) I.depot + outFlow (M.x ⟨0, hm⟩) I.depot := fun h1 ↦ by
+    let f : V → ℝ := fun w ↦
+      inFlow (M.y ⟨0, hm⟩) w + inFlow (M.x ⟨0, hm⟩) w -
+        (outFlow (M.y ⟨1, h1⟩) w + outFlow (M.x ⟨0, hm⟩) w)
+    have hsum_f : ∑ w : V, f w = 0 := by
+      have hrewrite : ∑ w : V, f w =
+          (∑ w : V, inFlow (M.y ⟨0, hm⟩) w) - (∑ w : V, outFlow (M.y ⟨1, h1⟩) w) +
+            ∑ w : V, (inFlow (M.x ⟨0, hm⟩) w - outFlow (M.x ⟨0, hm⟩) w) := by
+        simp only [f, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+        refine Finset.sum_congr rfl fun w _ ↦ by ring
+      rw [hrewrite, hsum_in_y ⟨0, hm⟩, hsum_out_y ⟨1, h1⟩, sum_inFlow_sub_outFlow_univ]
+      norm_num
+    have hsingle : ∑ w : V, f w = f I.depot := by
+      rw [Finset.sum_eq_single I.depot]
+      · intro w _ hw
+        have hb := hnondepot w hw ⟨0, hm⟩
+        simp only [h1, ↓reduceDIte] at hb
+        dsimp [f]; linarith
+      · intro hnot; exact absurd (Finset.mem_univ I.depot) hnot
+    dsimp [f] at hsingle; linarith
+  have hdepot_end : ∀ k' : Fin G.edgeFinset.card, k'.val + 1 = G.edgeFinset.card →
+      inFlow (M.y k') I.depot + inFlow (M.x k') I.depot = 1 + outFlow (M.x k') I.depot :=
+    fun k' hkm ↦ by
+      let g : V → ℝ := fun w ↦ inFlow (M.y k') w + inFlow (M.x k') w - outFlow (M.x k') w
+      have hsum_g : ∑ w : V, g w = 1 := by
+        have hrewrite : ∑ w : V, g w =
+            (∑ w : V, inFlow (M.y k') w) +
+              ∑ w : V, (inFlow (M.x k') w - outFlow (M.x k') w) := by
+          simp only [g, ← Finset.sum_add_distrib]
+          refine Finset.sum_congr rfl fun w _ ↦ by ring
+        rw [hrewrite, hsum_in_y k', sum_inFlow_sub_outFlow_univ, add_zero]
+      have hsingle : ∑ w : V, g w = g I.depot := by
+        rw [Finset.sum_eq_single I.depot]
+        · intro w _ hw
+          have hb := hnondepot w hw k'
+          have hnot : ¬k'.val + 1 < G.edgeFinset.card := by omega
+          simp only [hnot, ↓reduceDIte] at hb
+          dsimp [g]; linarith
+        · intro hnot; exact absurd (Finset.mem_univ I.depot) hnot
+      dsimp [g] at hsingle; linarith
   by_cases hv : v = I.depot
   · subst hv
     by_cases hk1 : k.val + 1 < G.edgeFinset.card
@@ -476,11 +533,15 @@ theorem exists_segmentedTour_of_milpVars (hm : 0 < G.edgeFinset.card)
         obtain ⟨d, hd_mem, hd_edge⟩ := he
         have hx1 : M.x k d = 1 := (hwalk_ex k).choose_spec.2 d hd_mem
         have hprec := hM.2.2.2.2.2.2.1 k d
-        simp_rw [edgeSymSum_milp_y hM] at hprec
         rw [hx1] at hprec
         by_cases hk_eq : d.edge = (serviceDartOfMilp hM k).edge
         · exact ⟨k, le_rfl, hd_edge.symm.trans hk_eq⟩
-        · simp only [hk_eq, ↓reduceIte, add_zero] at hprec
+        · have hyk : M.y k d.symm = 0 := by
+            rw [serviceDartOfMilp_y_eq hM, ite_eq_right]
+            intro hsym
+            exact hk_eq (by rw [← SimpleGraph.Dart.edge_symm, hsym])
+          simp_rw [edgeSymSum_milp_y hM] at hprec
+          rw [hyk, add_zero] at hprec
           have hex_l : ∃ l ∈ Finset.univ.filter (· < k),
               d.edge = (serviceDartOfMilp hM l).edge := by
             by_contra hall; push Not at hall
@@ -610,6 +671,7 @@ theorem tourOptVal_le_milpObjective (hm : 0 < G.edgeFinset.card)
 
 /-- Optimal objective value `inf { milpObjective I M | IsMilpFeasible I hm M }` of the arc-routing
 MILP formulation on `I`. -/
+@[expose]
 noncomputable def milpOptVal (I : CppLcInstance G) (hm : 0 < G.edgeFinset.card) : ℝ :=
   sInf {c : ℝ | ∃ M : MilpVars G G.edgeFinset.card, IsMilpFeasible I hm M ∧ milpObjective I M = c}
 
@@ -642,10 +704,11 @@ section ReducedWindowMilp
 variable {V : Type*} {G : SimpleGraph V} [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
 
 /-- Reduced MILP feasibility predicate of Section 3.5
-(`Eqs. \eqref{eq:y-fix}`–`\eqref{eq:x-front-fix}`): `M` is globally `IsMilpFeasible` and fixes
+(Eqs. (17)–(19), `main.tex:503-507`): `M` is globally `IsMilpFeasible` and fixes
 `y^k, f_k` outside `[windowStart, windowStart + windowLen)` while fixing `x^k` outside
 `[windowStart - 1, windowStart + windowLen)` (leaving segment `windowStart - 1` free to reconnect
 into the permuted window). -/
+@[expose]
 def IsReducedMilpFeasible (I : CppLcInstance G) (hm : 0 < G.edgeFinset.card)
     (M₀ : MilpVars G G.edgeFinset.card) (windowStart windowLen : ℕ)
     (M : MilpVars G G.edgeFinset.card) : Prop :=
@@ -699,6 +762,7 @@ theorem isReducedMilpFeasible_full_window_iff {I : CppLcInstance G} {hm : 0 < G.
 
 /-- Optimal objective value of the reduced MILP around incumbent `M₀` on window
 `[windowStart, windowStart + windowLen)`. -/
+@[expose]
 noncomputable def reducedMilpOptVal (I : CppLcInstance G) (hm : 0 < G.edgeFinset.card)
     (M₀ : MilpVars G G.edgeFinset.card) (windowStart windowLen : ℕ) : ℝ :=
   sInf {c : ℝ | ∃ M : MilpVars G G.edgeFinset.card,
@@ -732,7 +796,7 @@ theorem tourOptVal_le_reducedMilpOptVal {I : CppLcInstance G} {hm : 0 < G.edgeFi
 
 end ReducedWindowMilp
 
-section MilpErrata
+section MilpDiscrepancies
 
 /-- Service dart sequence on `pathThreeGraph` for `pathThreeSegmentedTour`. -/
 def pathThreeServiceDart : Fin 2 → pathThreeGraph.Dart
@@ -782,7 +846,7 @@ noncomputable def pathThreeSegmentedTour :
            simp [pathThreeServiceDart, Sym2.eq_swap])
       | (have hk2 : k + 2 < 2 := pathThreeGraph_edgeFinset_card ▸ hk; omega)
 
-/-- Counterexample to literal Section 2.2 Eq. `\eqref{eq:constraint7}` (`main.tex` line 219):
+/-- Counterexample to literal Section 2.2 Eq. (8) (`main.tex` line 219):
 for `v = 2 ≠ depot` on `pathThreeInstance`, `pathThreeSegmentedTour.toMilpVars` has
 `inFlow (y last) 2 + inFlow (x last) 2 = 1` whereas `outFlow (x 0) 2 = 0`. -/
 theorem literalConstraint7_false :
@@ -877,7 +941,7 @@ noncomputable def triangleSegmentedTour :
     · have hk2 : k.cast triangleGraph_card_three = (2 : Fin 3) := Fin.ext h2
       rw [hk2] at he; change e ∈ [] at he; cases he
 
-/-- Counterexample to literal Section 2.2 Eq. `\eqref{eq:constraint9}` (`main.tex` line 221):
+/-- Counterexample to literal Section 2.2 Eq. (10) (`main.tex` line 221):
 summing `y_{ij}^l + y_{ji}^l` over `l ∈ {1, ..., m - 1}` (`l.val + 1 < m`) instead of `l < k`
 permits deadheading edge `s(1, 2)` in segment `0` (`x_{12}^0 = 1`) before it is served in
 segment `1` (`l = 2 ≤ m - 1 = 2`). -/
@@ -894,7 +958,7 @@ theorem literalConstraint9_allows_premature_deadhead :
       x' k₀ d₁₂ ≤
         (∑ l ∈ Finset.univ.filter (fun l : Fin triangleGraph.edgeFinset.card ↦
           l.val + 1 < triangleGraph.edgeFinset.card), edgeSymSum (M₀.y l) d₁₂.edge) +
-          edgeSymSum (M₀.y k₀) d₁₂.edge := by
+          M₀.y k₀ d₁₂.symm := by
   intro hm M₀ d₁₂ k₀ x'
   have h3 : triangleGraph.edgeFinset.card = 3 := triangleGraph_card_three
   have hy0 : triangleSegmentedTour.serviceDart k₀ = ⟨(0, 1), by decide⟩ := rfl
@@ -917,6 +981,9 @@ theorem literalConstraint9_allows_premature_deadhead :
     rw [edgeSymSum_def]; refine Finset.sum_nonneg fun d _ ↦ ?_
     change 0 ≤ triangleSegmentedTour.toMilpVars.y l d
     rw [SegmentedTour.toMilpVars_y]; split_ifs <;> norm_num
+  have hsymm_nonneg : 0 ≤ M₀.y k₀ d₁₂.symm := by
+    change 0 ≤ triangleSegmentedTour.toMilpVars.y k₀ d₁₂.symm
+    rw [SegmentedTour.toMilpVars_y]; split_ifs <;> norm_num
   have hmem1 : (⟨1, by omega⟩ : Fin triangleGraph.edgeFinset.card) ∈
       Finset.univ.filter (fun l : Fin triangleGraph.edgeFinset.card ↦
         l.val + 1 < triangleGraph.edgeFinset.card) := by
@@ -928,7 +995,7 @@ theorem literalConstraint9_allows_premature_deadhead :
   have hle : (1 : ℝ) ≤ ∑ l ∈ Finset.univ.filter (fun l : Fin triangleGraph.edgeFinset.card ↦
       l.val + 1 < triangleGraph.edgeFinset.card), edgeSymSum (M₀.y l) d₁₂.edge := by
     rw [← hone1]; exact Finset.single_le_sum (fun l _ ↦ hnonneg l) hmem1
-  linarith [hnonneg k₀]
+  linarith [hsymm_nonneg]
 
 /-- Counterexample to literal Section 2.2 load bounds `L_k, U_k` (`main.tex` line 231):
 defining `L_k, U_k` via `|S| = k` (`literalLoadUpperBound I 0 = loadUpperBound I 1`) gives
@@ -957,6 +1024,11 @@ theorem literalLoadBounds_infeasible :
     pathThreeInstance_totalDemand] at hub
   norm_num at hub
 
-end MilpErrata
+end MilpDiscrepancies
+
+attribute [nolint defsWithUnderscore]
+  milpOptVal IsReducedMilpFeasible reducedMilpOptVal pathThreeServiceDart
+  pathThreeDeadhead pathThreeSegmentedTour triangleServiceDart triangleDeadhead
+  triangleSegmentedTour
 
 end Papers.arxiv_2607_22542

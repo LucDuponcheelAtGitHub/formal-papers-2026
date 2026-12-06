@@ -11,6 +11,7 @@ module
 -/
 
 public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.FieldTheory.RatFunc.Basic
 public import Mathlib.RingTheory.MvPolynomial.DeterminantalIdeal
 public import Papers.lipics_itcs_2026_49.ABP
 public import Papers.lipics_itcs_2026_49.IsolateCanonical
@@ -731,15 +732,10 @@ theorem theorem_6_debordering_det (F : Type*) [Field F] {n m r t : ℕ}
 
 /-! ### Link to approximate (border) computation (Definition 1) -/
 
-/-- Any polynomial computed exactly over `F` is approximately computed (`ApproxComputes`) over
-`F[[ε]]` (evaluating via `PowerSeries.C : F →+* PowerSeries F`). -/
-theorem approxComputes_map_C {F : Type*} [CommRing F] {σ : Type*} (g : MvPolynomial σ F) :
-    ApproxComputes (MvPolynomial.map PowerSeries.C g) g := by
-  intro e
-  rw [MvPolynomial.coeff_map, PowerSeries.constantCoeff_C]
-
 /-- Exact computation by a depth-3 oracle circuit (`theorem_6_debordering_det`) implies border
-computation in the sense of Definition 1. -/
+computation in the sense of Definition 1: base-changing `Φ` along `RatFunc.C : F →+* RatFunc F`
+gives a depth-3 `f`-oracle circuit over `F(ε)` of the same size that approximately computes
+`det_t(Y)`. -/
 theorem debordering_approx_determinantal (F : Type*) [Field F] {n m r t : ℕ}
     (ht1 : 1 ≤ t) (htr : max 2 (t ^ 3) ≤ r)
     {f : MvPolynomial (Fin n × Fin m) F} (hf0 : f ≠ 0)
@@ -747,13 +743,18 @@ theorem debordering_approx_determinantal (F : Type*) [Field F] {n m r t : ℕ}
     (hchar : ringChar F = 0 ∨ f.totalDegree < ringChar F)
     (hF : ((100 * (f.totalDegree + 1) ^ 3 * ((n + 1) ^ 3 + (m + 1) ^ 3) : ℕ) : ℕ∞) ≤
       ENat.card F) :
-    ∃ Φ : OracleCircuit F (n * m) (t * t),
+    ∃ Φ : OracleCircuit (RatFunc F) (n * m) (t * t),
       Φ.depth ≤ 3 ∧ Φ.TopGateIsAdd ∧
-      ApproxComputes (MvPolynomial.map PowerSeries.C (Φ.computePoly (f.rename finProdFinEquiv)))
-        (genericDetMatrix F t).det := by
-  obtain ⟨Φ, hdep, hadd, _, hcomp⟩ :=
+      Φ.totalSize ≤ 4 * (f.totalDegree * r + 1) *
+        ((isoWdegBound n m f.totalDegree + 1) * (n * m * (t * t) + 2 * (n * m) + 2) + 1) + 2 ∧
+      Φ.ApproxComputes (f.rename finProdFinEquiv) (genericDetMatrix F t).det := by
+  obtain ⟨Φ, hdep, hadd, hsz, hcomp⟩ :=
     theorem_6_debordering_det F ht1 htr hf0 hfI hchar hF
-  exact ⟨Φ, hdep, hadd, hcomp ▸ approxComputes_map_C _⟩
+  refine ⟨Φ.map RatFunc.C, ?_, ?_, ?_, ?_⟩
+  · simpa [OracleCircuit.depth_map] using hdep
+  · exact OracleCircuit.topGateIsAdd_map RatFunc.C Φ hadd
+  · simpa [OracleCircuit.totalSize_map] using hsz
+  · simpa [hcomp] using OracleCircuit.approxComputes_map Φ (f.rename finProdFinEquiv)
 
 /-! ### Joint non-vacuity witnesses (`ℚ` and `ZMod 1000003`) -/
 
@@ -822,5 +823,7 @@ theorem witness_theorem_6_zmod :
       Φ.computePoly (f.rename finProdFinEquiv) = (genericDetMatrix F 1).det :=
   @witness_theorem_6_of_prime_field (ZMod 1000003) (@ZMod.instField 1000003 ⟨by norm_num⟩)
     (ZMod.ringChar_zmod_n 1000003) (by rw [ENat.card_eq_coe_natCard, Nat.card_zmod])
+
+attribute [nolint defsWithUnderscore] padMatrixToRect
 
 end Papers.lipics_itcs_2026_49

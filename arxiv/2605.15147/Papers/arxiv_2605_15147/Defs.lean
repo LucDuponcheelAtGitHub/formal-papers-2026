@@ -66,6 +66,7 @@ namespace Papers.arxiv_2605_15147
 
 /-- `HasSchurEqSolution A a b` holds when there exist tuples `x : Fin a → ℕ` and `y : Fin b → ℕ`
 with all entries in `A` satisfying `∑ i, x i = ∑ j, y j`. -/
+@[nolint defsWithUnderscore]
 def HasSchurEqSolution (A : Set ℕ) (a b : ℕ) : Prop :=
   ∃ (x : Fin a → ℕ) (y : Fin b → ℕ), (∀ i, x i ∈ A) ∧ (∀ j, y j ∈ A) ∧ ∑ i, x i = ∑ j, y j
 
@@ -137,6 +138,7 @@ theorem HasSchurEqSolution.pad {A : Set ℕ} {u v : ℕ}
 
 /-- `HasBalancedSchurSolution A m` holds when `A` contains a solution to the `(m + 1, m)` Schur
 equation `x₁ + ⋯ + x_{m+1} = y₁ + ⋯ + y_m`. -/
+@[nolint defsWithUnderscore]
 def HasBalancedSchurSolution (A : Set ℕ) (m : ℕ) : Prop :=
   HasSchurEqSolution A (m + 1) m
 
@@ -176,6 +178,7 @@ theorem HasBalancedSchurSolution.mono_param {A : Set ℕ} {m₁ m₂ : ℕ}
 
 /-- The `j`-th color class in `ℕ` associated with an `r`-coloring `c` of `[N] = Finset.Icc 1 N`.
 -/
+@[nolint defsWithUnderscore]
 def colorClass {N r : ℕ} (c : ↥(Finset.Icc 1 N) → Fin r) (j : Fin r) : Set ℕ :=
   {n : ℕ | ∃ hn : n ∈ Finset.Icc 1 N, c ⟨n, hn⟩ = j}
 
@@ -219,6 +222,7 @@ theorem le_of_mem_colorClass {N r : ℕ} {c : ↥(Finset.Icc 1 N) → Fin r} {j 
 
 /-- `HasMonoSchurEq c a b` holds when some color class of `c` contains a solution to the `(a, b)`
 generalized Schur equation. -/
+@[nolint defsWithUnderscore]
 def HasMonoSchurEq {N r : ℕ} (c : ↥(Finset.Icc 1 N) → Fin r) (a b : ℕ) : Prop :=
   ∃ j : Fin r, HasSchurEqSolution (colorClass c j) a b
 
@@ -270,6 +274,7 @@ theorem HasMonoSchurEq.pad {N r : ℕ} {c : ↥(Finset.Icc 1 N) → Fin r} {u v 
 
 /-- `HasMonoBalancedSchur c m` holds when `c` admits a monochromatic solution to
 `x₁ + ⋯ + x_{m+1} = y₁ + ⋯ + y_m`. -/
+@[nolint defsWithUnderscore]
 def HasMonoBalancedSchur {N r : ℕ} (c : ↥(Finset.Icc 1 N) → Fin r) (m : ℕ) : Prop :=
   HasMonoSchurEq c (m + 1) m
 
@@ -292,6 +297,7 @@ theorem HasMonoBalancedSchur.mono_param {N r : ℕ} {c : ↥(Finset.Icc 1 N) →
 
 /-- `ForcesMonoSchurEq a b r N` holds when every `r`-coloring of `[N]` contains a monochromatic
 solution to the `(a, b)` generalized Schur equation. -/
+@[nolint defsWithUnderscore]
 def ForcesMonoSchurEq (a b r N : ℕ) : Prop :=
   ∀ c : ↥(Finset.Icc 1 N) → Fin r, HasMonoSchurEq c a b
 
@@ -356,6 +362,7 @@ theorem forcesMonoSchurEq_iff_forall_nat_coloring {a b r N : ℕ} (hN : 1 ≤ N)
 
 /-- `ForcesMonoBalancedSchur m r N` holds when every `r`-coloring of `[N]` contains a
 monochromatic solution to `x₁ + ⋯ + x_{m+1} = y₁ + ⋯ + y_m`. -/
+@[nolint defsWithUnderscore]
 def ForcesMonoBalancedSchur (m r N : ℕ) : Prop :=
   ForcesMonoSchurEq (m + 1) m r N
 
@@ -385,6 +392,7 @@ theorem ForcesMonoBalancedSchur.mono_param {m₁ m₂ r N : ℕ}
 
 /-- The generalized Schur number `S_{a,b}(r)`: the least `N : ℕ` such that every `r`-coloring of
 `[N]` contains a monochromatic solution to `x₁ + ⋯ + x_a = y₁ + ⋯ + y_b`. -/
+@[nolint defsWithUnderscore]
 noncomputable def generalSchurNumber (a b r : ℕ) : ℕ :=
   sInf {N : ℕ | ForcesMonoSchurEq a b r N}
 
@@ -394,6 +402,7 @@ lemma generalSchurNumber_def (a b r : ℕ) :
 
 /-- The balanced generalized Schur number `S_m(r)`: the least `N : ℕ` such that every `r`-coloring
 of `[N]` contains a monochromatic solution to `x₁ + ⋯ + x_{m+1} = y₁ + ⋯ + y_m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def balancedSchurNumber (m r : ℕ) : ℕ :=
   generalSchurNumber (m + 1) m r
 
@@ -638,7 +647,7 @@ theorem forcesMonoBalancedSchur_one_iff_isSchurRamsey (r N : ℕ) :
   rcases eq_or_ne N 0 with rfl | hN_ne
   · rw [forcesMonoBalancedSchur_iff]
     exact ⟨fun h ↦ (not_forcesMonoSchurEq_zero (by omega : 1 ≤ 2) r h).elim,
-      fun h ↦ by simp at h⟩
+      fun h ↦ (Nat.lt_irrefl 0 (Nat.isSchurRamsey_iff.mp h).1).elim⟩
   · have hN : 1 ≤ N := Nat.one_le_iff_ne_zero.mpr hN_ne
     have hN_pos : 0 < N := hN
     rw [forcesMonoBalancedSchur_iff, forcesMonoSchurEq_iff_forall_nat_coloring hN,

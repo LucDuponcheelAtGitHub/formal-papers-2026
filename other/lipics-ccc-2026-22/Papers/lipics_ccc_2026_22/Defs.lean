@@ -1026,4 +1026,12 @@ theorem IsFullRank.to_isAlmostFullRank {X F : Type*} [Fintype X] [DecidableEq X]
 
 end MinPartitionRank
 
+attribute [nolint defsWithUnderscore]
+  signVal partSum IsBalanced instDecidablePredIsBalanced balancedPartitions IsMaximalChain
+  HasBalancedChain HasBalancedChainReal chainBalanceAt chainBalance IsBalancedChain balancedProb
+  IsAvgBalancedChain IsInterval intervalSetSystem permIntervalSetSystem walk IsBridge IsExcursion
+  longestExcursion walkProb pairWalkProb FrechetAlignment.α FrechetAlignment.β
+  FrechetAlignment.defaultAlign instFintypeFrechetAlignment FrechetAlignment.symm alignmentCost
+  frechetDist IsMultilinear subsetMonomial coeffMatrix IsFullRank IsAlmostFullRank
+
 end Papers.lipics_ccc_2026_22

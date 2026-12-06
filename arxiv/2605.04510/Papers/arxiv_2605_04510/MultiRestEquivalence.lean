@@ -59,19 +59,21 @@ together with a sharpness counterexample at `T = φ + γ + 1 = 3` (`φ = 1`, `γ
 
 ## Source correspondence
 
-Corresponds to Section 4.1 (`\label{assumption:rest}`, Remark 1 `\label{rem:rest}`) and
-Appendix A.2 of `main.tex`
+Corresponds to Section 4.1 (`Assumption 1`, `Remark 1`) and Appendix A.2 of `main.tex`
 (`arXiv:2605.04510v1`), proved under standard Lean axioms.
 
 ## Formalization notes
 
 Both `crewDigraph` and `multiRestCrewDigraph` use uniform `1`-based timestamps on `{1, ..., T + 1}`,
 initial elapsed time `min(φ, (-r_j^0)^+)` at `.start`, and resting arcs requiring `t' - t ≥ γ`
-(harmonizing the mixed `0`-based/sign conventions in Section 4.1 and Appendix A.2). Under these
-conventions, the forward embedding holds for `T ≤ φ + γ`, whereas the `T = φ + γ + 1 = 3` (`φ = 1`,
-`γ = 1`) witness separates the two networks because resting at `t = 2` (`elapsed = 0`) followed by
-traveling to fire at `t = 3` (`elapsed = 1 = φ`) blocks working at `t = 3 → 4` in
-`multiRestCrewDigraph` while `crewDigraph` allows it via `rested = true`.
+(harmonizing the mixed `0`-based/sign conventions in Section 4.1 and Appendix A.2). Cost-preserving
+forward equivalence assumes rest-independent work and base costs; converse route equivalence
+additionally assumes `r_j^0 ≤ 0` and vanishing base and rest costs (`baseCost = 0`, `restCost = 0`,
+matching the paper's zero-crew-cost implementation). Under these conventions, the forward embedding
+holds for `T ≤ φ + γ`, whereas the `T = φ + γ + 1 = 3` (`φ = 1`, `γ = 1`) witness separates the
+two networks because resting at `t = 2` (`elapsed = 0`) followed by traveling to fire at `t = 3`
+(`elapsed = 1 = φ`) blocks working at `t = 3 → 4` in `multiRestCrewDigraph` while `crewDigraph`
+allows it via `rested = true`.
 -/
 
 public section
@@ -234,25 +236,27 @@ noncomputable def multiRestCrewArcCost {T : ℕ} {G : Type*} (spec : CrewSpec T 
 theorem multiRestCrewArcCost_of_loc_ne {T : ℕ} {G : Type*} (spec : CrewSpec T G)
     {n₁ n₂ : MultiRestCrewNode spec} (h : (multiRestCrewDigraph spec).Adj n₁ n₂)
     (hne : n₁.loc ≠ n₂.loc) :
-    multiRestCrewArcCost spec h = spec.travelCost n₁.loc n₂.loc := by
-  classical rw [multiRestCrewArcCost]; split_ifs; rfl
+    multiRestCrewArcCost spec h = spec.travelCost n₁.loc n₂.loc :=
+  show multiRestCrewArcCost spec h = _ from by
+    classical rw [multiRestCrewArcCost]; split_ifs; rfl
 
 /-- Evaluation of `multiRestCrewArcCost` on a working arc (`n₁.loc = n₂.loc = some g`). -/
 theorem multiRestCrewArcCost_of_loc_eq_some {T : ℕ} {G : Type*} (spec : CrewSpec T G)
     {n₁ n₂ : MultiRestCrewNode spec} (h : (multiRestCrewDigraph spec).Adj n₁ n₂)
     (heq : n₁.loc = n₂.loc) {g : {g : G // g ∈ spec.fires}} (hg : n₁.loc = some g) :
-    multiRestCrewArcCost spec h = spec.workCost g n₁.time false := by
-  classical
-  rw [multiRestCrewArcCost, ite_eq_right_iff.mpr (fun hne ↦ absurd heq hne), hg]
+    multiRestCrewArcCost spec h = spec.workCost g n₁.time false :=
+  show multiRestCrewArcCost spec h = _ from by
+    classical rw [multiRestCrewArcCost, ite_eq_right_iff.mpr (fun hne ↦ absurd heq hne), hg]
 
 /-- Evaluation of `multiRestCrewArcCost` on a base arc (`n₁.loc = none`, `n₂.loc = none`). -/
 theorem multiRestCrewArcCost_of_loc_eq_none {T : ℕ} {G : Type*} (spec : CrewSpec T G)
     {n₁ n₂ : MultiRestCrewNode spec} (h : (multiRestCrewDigraph spec).Adj n₁ n₂)
     (h₁ : n₁.loc = none) (h₂ : n₂.loc = none) :
     multiRestCrewArcCost spec h =
-      if n₂.elapsed = 0 then spec.restCost n₁.time n₂.time else spec.baseCost n₁.time false := by
-  classical
-  rw [multiRestCrewArcCost, ite_eq_right_iff.mpr (fun hne ↦ absurd (h₁.trans h₂.symm) hne), h₁]
+      if n₂.elapsed = 0 then spec.restCost n₁.time n₂.time else spec.baseCost n₁.time false :=
+  show multiRestCrewArcCost spec h = _ from by
+    classical
+    rw [multiRestCrewArcCost, ite_eq_right_iff.mpr (fun hne ↦ absurd (h₁.trans h₂.symm) hne), h₁]
 
 /-- Predicate selecting arcs in `multiRestCrewDigraph spec` working on fire `g : G` at time
 `t : ℕ`. -/
@@ -304,7 +308,7 @@ theorem multiRestCrewAssign_eq_zero_iff {T : ℕ} {G : Type*} {spec : CrewSpec T
 theorem multiRestCrewAssign_mem_zero_one {T : ℕ} {G : Type*} {spec : CrewSpec T G}
     (q : MultiRestCrewRoute spec) (g : G) (t : ℕ) :
     multiRestCrewAssign q g t = 0 ∨ multiRestCrewAssign q g t = 1 := by
-  classical rw [multiRestCrewAssign_def]; split_ifs <;> simp
+  classical rw [multiRestCrewAssign_def q g t]; split_ifs <;> simp
 
 /-- Total cost of a directed walk in the binary-rest crew digraph `crewDigraph spec`. -/
 noncomputable def crewWalkCost {T : ℕ} {G : Type*} {spec : CrewSpec T G}
@@ -343,7 +347,7 @@ theorem crewWalkCost_comp {T : ℕ} {G : Type*} {spec : CrewSpec T G}
 theorem crewRouteCost_eq_crewWalkCost {T : ℕ} {G : Type*} {spec : CrewSpec T G}
     (p : CrewRoute spec) :
     crewRouteCost p = crewWalkCost p.walk := by
-  rw [crewRouteCost_def, crewWalkCost]
+  rw [crewRouteCost_def p, crewWalkCost]
 
 /-- Total cost of a directed walk in the multi-state crew digraph `multiRestCrewDigraph spec`. -/
 noncomputable def multiRestWalkCost {T : ℕ} {G : Type*} {spec : CrewSpec T G}

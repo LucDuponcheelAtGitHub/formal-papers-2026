@@ -53,8 +53,7 @@ Definitions and basic structural API for Section IV of Jianfeng Xu,
 
 ## Source correspondence
 
-- `\label{sec:confusable}`,
-  `\label{eq:graph-entropy}`.
+- Section IV (`main.tex:950-1126`), Eq. (4.1) (`main.tex:1031`), and Eq. (4.3) (`main.tex:1091`).
 -/
 
 public section
@@ -83,7 +82,7 @@ theorem hasCoreCoverage_def (Cn : ClosureOperator (Finset S)) (S_O S_hat : Finse
       (∀ a ∈ atomCore Cn S_O order, (zeroDistortionSet Cn S_O S_hat a).Nonempty) := by
   unfold HasCoreCoverage; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasCoreCoverage_iff {Cn : ClosureOperator (Finset S)} {S_O S_hat : Finset S}
     {order : List S} : HasCoreCoverage Cn S_O S_hat order ↔
       ∀ a ∈ atomCore Cn S_O order, (zeroDistortionSet Cn S_O S_hat a).Nonempty := by
@@ -117,7 +116,7 @@ theorem hasSourceCoreCoverage_def (Cn : ClosureOperator (Finset S)) (S_O S_hat :
         (0 < sourceMass P_O (atomCore Cn S_O order) ∧
           HasCoreCoverage Cn S_O S_hat order)) := by unfold HasSourceCoreCoverage; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasSourceCoreCoverage_iff {Cn : ClosureOperator (Finset S)} {S_O S_hat : Finset S}
     {order : List S} {P_O : PMF S} : HasSourceCoreCoverage Cn S_O S_hat order P_O ↔
       (sourceMass P_O (atomCore Cn S_O order) = 0 ∧ (S_hat ∩ Cn S_O).Nonempty) ∨
@@ -144,7 +143,7 @@ theorem coreHyperedge_def (Cn : ClosureOperator (Finset S)) (S_O : Finset S) (or
       (atomCore Cn S_O order).filter fun a ↦ closureDistortion Cn S_O a s_hat = 0 := by
   unfold coreHyperedge; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_coreHyperedge_iff {Cn : ClosureOperator (Finset S)} {S_O : Finset S}
     {order : List S} {s_hat a : S} : a ∈ coreHyperedge Cn S_O order s_hat ↔
       a ∈ atomCore Cn S_O order ∧ closureDistortion Cn S_O a s_hat = 0 := by
@@ -171,7 +170,7 @@ theorem coreHypergraph_def (Cn : ClosureOperator (Finset S)) (S_O S_hat : Finset
       (S_hat.image (coreHyperedge Cn S_O order)).filter Finset.Nonempty := by
   unfold coreHypergraph; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_coreHypergraph_iff {Cn : ClosureOperator (Finset S)} {S_O S_hat : Finset S}
     {order : List S} {e : Finset S} : e ∈ coreHypergraph Cn S_O S_hat order ↔
       (∃ s_hat ∈ S_hat, coreHyperedge Cn S_O order s_hat = e) ∧ e.Nonempty := by
@@ -191,7 +190,7 @@ theorem coreDownwardHypergraph_def (Cn : ClosureOperator (Finset S)) (S_O S_hat 
         ∃ s_hat ∈ S_hat, ∀ a ∈ W, s_hat ∈ zeroDistortionSet Cn S_O S_hat a := by
   unfold coreDownwardHypergraph; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_coreDownwardHypergraph_iff {Cn : ClosureOperator (Finset S)} {S_O S_hat : Finset S}
     {order : List S} {W : Finset S} : W ∈ coreDownwardHypergraph Cn S_O S_hat order ↔
       W ⊆ atomCore Cn S_O order ∧ W.Nonempty ∧
@@ -239,7 +238,7 @@ theorem coreHypergraphObj_edgeSet (Cn : ClosureOperator (Finset S)) (S_O S_hat :
         (coreHypergraph Cn S_O S_hat order : Set (Finset S)) := by
   unfold coreHypergraphObj; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_coreHypergraphObj_edgeSet_iff {Cn : ClosureOperator (Finset S)}
     {S_O S_hat : Finset S} {order : List S} {e : Set S} :
     e ∈ E(coreHypergraphObj Cn S_O S_hat order) ↔
@@ -269,7 +268,7 @@ theorem coreDownwardHypergraphObj_edgeSet (Cn : ClosureOperator (Finset S))
         (coreDownwardHypergraph Cn S_O S_hat order : Set (Finset S)) := by
   unfold coreDownwardHypergraphObj; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_coreDownwardHypergraphObj_edgeSet_iff {Cn : ClosureOperator (Finset S)}
     {S_O S_hat : Finset S} {order : List S} {e : Set S} :
     e ∈ E(coreDownwardHypergraphObj Cn S_O S_hat order) ↔
@@ -319,7 +318,7 @@ theorem coreIncompatHypergraph_edgeSet (Cn : ClosureOperator (Finset S)) (S_O S_
       ∃ f : Finset S, f.Nonempty ∧ f ∉ coreDownwardHypergraph Cn S_O S_hat order ∧
         e = (f : Set S)} := by unfold coreIncompatHypergraph; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_coreIncompatHypergraph_edgeSet_iff {Cn : ClosureOperator (Finset S)}
     {S_O S_hat : Finset S} {order : List S} {e : Set S} :
     e ∈ E(coreIncompatHypergraph Cn S_O S_hat order) ↔
@@ -358,7 +357,7 @@ theorem coreZeroDistortionChannels_def (Cn : ClosureOperator (Finset S)) (S_O S_
         (W_A a).support ⊆ (zeroDistortionSet Cn S_O S_hat a : Set S)} := by
   unfold coreZeroDistortionChannels; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_coreZeroDistortionChannels_iff {Cn : ClosureOperator (Finset S)}
     {S_O S_hat : Finset S} {order : List S} {P_O : PMF S} {W_A : DiscreteChannel S S} :
     W_A ∈ coreZeroDistortionChannels Cn S_O S_hat order P_O ↔ ∀ a ∈ atomCore Cn S_O order,
@@ -378,7 +377,7 @@ theorem coreHypergraphChannels_def (Cn : ClosureOperator (Finset S)) (S_O S_hat 
         ∀ e ∈ (K a).support, e ∈ coreHypergraph Cn S_O S_hat order ∧ a ∈ e} := by
   unfold coreHypergraphChannels; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_coreHypergraphChannels_iff {Cn : ClosureOperator (Finset S)}
     {S_O S_hat : Finset S} {order : List S} {P_O : PMF S} {K : DiscreteChannel S (Finset S)} :
     K ∈ coreHypergraphChannels Cn S_O S_hat order P_O ↔ ∀ a ∈ atomCore Cn S_O order,
@@ -387,7 +386,7 @@ theorem mem_coreHypergraphChannels_iff {Cn : ClosureOperator (Finset S)}
 
 /-- Random-hyperedge channels `K : DiscreteChannel S (Finset S)` taking values in `\Gamma_0`
 (`coreDownwardHypergraph`) with `a ∈ W` almost surely on active core states
-(Eq. `\eqref{eq:hypergraph-entropy-Gamma0}`). -/
+(Eq. (4.1), `main.tex:1031`). -/
 def coreDownwardHypergraphChannels (Cn : ClosureOperator (Finset S)) (S_O S_hat : Finset S)
     (order : List S) (P_O : PMF S) : Set (DiscreteChannel S (Finset S)) :=
   {K | ∀ a ∈ atomCore Cn S_O order, P_O a ≠ 0 →
@@ -400,7 +399,7 @@ theorem coreDownwardHypergraphChannels_def (Cn : ClosureOperator (Finset S))
         ∀ W ∈ (K a).support, W ∈ coreDownwardHypergraph Cn S_O S_hat order ∧ a ∈ W} := by
   unfold coreDownwardHypergraphChannels; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_coreDownwardHypergraphChannels_iff {Cn : ClosureOperator (Finset S)}
     {S_O S_hat : Finset S} {order : List S} {P_O : PMF S} {K : DiscreteChannel S (Finset S)} :
     K ∈ coreDownwardHypergraphChannels Cn S_O S_hat order P_O ↔ ∀ a ∈ atomCore Cn S_O order,
@@ -518,7 +517,7 @@ def coreIncompatibilityGraph (Cn : ClosureOperator (Finset S)) (S_O S_hat : Fins
   symm := ⟨fun _ _ ⟨h1, h2, hne, hdisj⟩ ↦ ⟨h2, h1, hne.symm, hdisj.symm⟩⟩
   loopless := ⟨fun _ ⟨_, _, hne, _⟩ ↦ hne rfl⟩
 
-@[simp, grind =]
+@[grind =]
 theorem coreIncompatibilityGraph_adj {Cn : ClosureOperator (Finset S)} {S_O S_hat : Finset S}
     {order : List S} {a₁ a₂ : S} :
     (coreIncompatibilityGraph Cn S_O S_hat order).Adj a₁ a₂ ↔
@@ -550,7 +549,7 @@ theorem hasPairwiseRealisability_def (Cn : ClosureOperator (Finset S)) (S_O S_ha
         ∃ s_hat ∈ S_hat, ∀ a ∈ W, s_hat ∈ zeroDistortionSet Cn S_O S_hat a) := by
   unfold HasPairwiseRealisability; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasPairwiseRealisability_iff {Cn : ClosureOperator (Finset S)} {S_O S_hat : Finset S}
     {order : List S} : HasPairwiseRealisability Cn S_O S_hat order ↔
       ∀ W ⊆ atomCore Cn S_O order, W.Nonempty →
@@ -560,7 +559,7 @@ theorem hasPairwiseRealisability_iff {Cn : ClosureOperator (Finset S)} {S_O S_ha
   unfold HasPairwiseRealisability; rfl
 
 /-- Family `\Ind(G_{\mathrm{inc}})` of nonempty subsets `I ⊆ \Atom(S_O)` that are independent sets
-in `coreIncompatibilityGraph` (Eq. `\eqref{eq:graph-entropy}`). -/
+in `coreIncompatibilityGraph` (Eq. (4.3), `main.tex:1091`). -/
 def graphIndependentSets (Cn : ClosureOperator (Finset S)) (S_O S_hat : Finset S)
     (order : List S) : Finset (Finset S) :=
   (atomCore Cn S_O order).powerset.filter fun I ↦
@@ -572,7 +571,7 @@ theorem graphIndependentSets_def (Cn : ClosureOperator (Finset S)) (S_O S_hat : 
         ∀ a₁ ∈ I, ∀ a₂ ∈ I, ¬(coreIncompatibilityGraph Cn S_O S_hat order).Adj a₁ a₂ := by
   unfold graphIndependentSets; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_graphIndependentSets_iff {Cn : ClosureOperator (Finset S)} {S_O S_hat : Finset S}
     {order : List S} {I : Finset S} : I ∈ graphIndependentSets Cn S_O S_hat order ↔
       I ⊆ atomCore Cn S_O order ∧ I.Nonempty ∧
@@ -594,7 +593,7 @@ theorem mem_graphIndependentSets_iff_pairwise {Cn : ClosureOperator (Finset S)}
 
 /-- Random independent-set channels `K : DiscreteChannel S (Finset S)` taking values in
 `\Ind(G_{\mathrm{inc}})` with `a ∈ I` almost surely on active core states
-(Eq. `\eqref{eq:graph-entropy}`). -/
+(Eq. (4.3), `main.tex:1091`). -/
 def graphIndependentSetChannels (Cn : ClosureOperator (Finset S)) (S_O S_hat : Finset S)
     (order : List S) (P_O : PMF S) : Set (DiscreteChannel S (Finset S)) :=
   {K | ∀ a ∈ atomCore Cn S_O order, P_O a ≠ 0 →
@@ -606,7 +605,7 @@ theorem graphIndependentSetChannels_def (Cn : ClosureOperator (Finset S)) (S_O S
         ∀ I ∈ (K a).support, I ∈ graphIndependentSets Cn S_O S_hat order ∧ a ∈ I} := by
   unfold graphIndependentSetChannels; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_graphIndependentSetChannels_iff {Cn : ClosureOperator (Finset S)}
     {S_O S_hat : Finset S} {order : List S} {P_O : PMF S} {K : DiscreteChannel S (Finset S)} :
     K ∈ graphIndependentSetChannels Cn S_O S_hat order P_O ↔
@@ -665,7 +664,7 @@ theorem hasPairwiseRealisability_of_isCoreDisjoint {Cn : ClosureOperator (Finset
 variable [Fintype S]
 
 /-- **Körner graph entropy** `H_{G_{\mathrm{inc}}}(\pi_A)` of the core incompatibility graph under
-`\pi_A = condPMF P_O (\Atom(S_O))` (Eq. `\eqref{eq:graph-entropy}`). -/
+`\pi_A = condPMF P_O (\Atom(S_O))` (Eq. (4.3), `main.tex:1091`). -/
 def kornerGraphEntropy (Cn : ClosureOperator (Finset S)) (S_O S_hat : Finset S)
     (order : List S) (P_O : PMF S) : ℝ :=
   sInf ((channelMutualInfo (condPMF P_O (atomCore Cn S_O order))) ''

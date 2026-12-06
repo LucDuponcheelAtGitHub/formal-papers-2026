@@ -61,7 +61,7 @@ This module formalizes the proof-theoretic calculus $H_D$ from Section 4.4 of Li
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_21565
 
@@ -77,7 +77,7 @@ variable {P : Type uP} {Ω : Type uO} {m : ℕ}
 
 /-- Exact profile formula $\pi_S := \bigwedge_{p \in S} p \land \bigwedge_{p \in P \setminus S}
 \neg p$ characterizing $S_N(a) = S$. -/
-noncomputable def StaticFormula.exactProfile [Nonempty P] [Fintype P] (S : Finset P) :
+@[expose] noncomputable def StaticFormula.exactProfile [Nonempty P] [Fintype P] (S : Finset P) :
     StaticFormula P Ω m := by
   classical
   exact .and (StaticFormula.bigAnd S StaticFormula.atom)
@@ -126,7 +126,7 @@ theorem StaticModel.satisfies_exactProfile_iff [Nonempty P] [Fintype P]
 
 /-- Finite set of profile pairs $(S, T) \in \wp(P)^2$ satisfying
 $\lceil \delta(S, T) \rceil_G \le r$. -/
-noncomputable def similarityPairs [Fintype P] (δ : Set P → Set P → ℝ)
+@[expose] noncomputable def similarityPairs [Fintype P] (δ : Set P → Set P → ℝ)
     (r : ThresholdGrid m) : Finset (Finset P × Finset P) := by
   classical
   let Ppow := (Finset.univ : Finset P).powerset
@@ -183,7 +183,7 @@ variable {P : Type uP} {Ω : Type uO} {m : ℕ} [Nonempty P] [NeZero m]
 namespace DynamicContext
 
 /-- Plugging a dynamic formula $\varphi$ into a one-place $\mathcal{L}_D$-context $C[\cdot]$. -/
-def plug :
+@[expose] def plug :
     DynamicContext P Ω m Feeds → DynamicFormula P Ω m Feeds → DynamicFormula P Ω m Feeds
   | .hole, φ => φ
   | .neg C, φ => .neg (C.plug φ)
@@ -229,7 +229,7 @@ end DynamicContext
 
 /-- Canonical embedding of static contexts $\mathcal{L}_0$ into dynamic contexts
 $\mathcal{L}_D$. -/
-def StaticContext.toDynamic (Feeds : Set (FeedModel P Ω m)) :
+@[expose] def StaticContext.toDynamic (Feeds : Set (FeedModel P Ω m)) :
     StaticContext P Ω m → DynamicContext P Ω m Feeds
   | .hole => .hole
   | .neg C => .neg (C.toDynamic Feeds)
@@ -343,7 +343,7 @@ namespace DynamicFormula
 
 /-- Propositional truth-table evaluation of a dynamic formula treating non-Boolean subformulas
 (atoms, nominals, diamond, $@$-, and update formulas) as propositional atoms. -/
-def propEval (w : DynamicFormula P Ω m Feeds → Bool) :
+@[expose] def propEval (w : DynamicFormula P Ω m Feeds → Bool) :
     DynamicFormula P Ω m Feeds → Bool
   | .neg φ => !(propEval w φ)
   | .and φ ψ => propEval w φ && propEval w ψ
@@ -406,7 +406,7 @@ lemma propEval_def (w : DynamicFormula P Ω m Feeds → Bool) (φ : DynamicFormu
   rfl
 
 /-- Predicate identifying propositional tautologies in $\mathcal{L}_D$. -/
-def IsPropTautology (φ : DynamicFormula P Ω m Feeds) : Prop :=
+@[expose] def IsPropTautology (φ : DynamicFormula P Ω m Feeds) : Prop :=
   ∀ w : DynamicFormula P Ω m Feeds → Bool, φ.propEval w = true
 
 /-- Definitional expansion of `DynamicFormula.IsPropTautology`. -/
@@ -427,10 +427,10 @@ theorem dynSatisfies_iff_propEval (M : StaticModel.{uP, uO, uA} P Ω m)
   | atom p => simp
   | nom i => simp
   | neg ψ ih =>
-    rw [StaticModel.dynSatisfies_neg, propEval_neg, ih]
+    rw [M.dynSatisfies_neg, propEval_neg, ih]
     cases ψ.propEval _ <;> simp
   | and ψ χ ih₁ ih₂ =>
-    rw [StaticModel.dynSatisfies_and, propEval_and, ih₁, ih₂]
+    rw [M.dynSatisfies_and, propEval_and, ih₁, ih₂]
     cases ψ.propEval _ <;> cases χ.propEval _ <;> simp
   | dia r ψ => simp
   | «at» i ψ => simp
@@ -467,12 +467,12 @@ theorem isPropTautology_toDynamic {φ : StaticFormula P Ω m} (h : φ.IsPropTaut
 
 /-- Computable verum $\top_{p_0} := \neg(p_0 \land \neg p_0)$ in $\mathcal{L}_D$ using a
 specified atom $p_0 \in P$. -/
-def topWith (p₀ : P) : DynamicFormula P Ω m Feeds :=
+@[expose] def topWith (p₀ : P) : DynamicFormula P Ω m Feeds :=
   .neg (.and (.atom p₀) (.neg (.atom p₀)))
 
 /-- Computable falsum $\bot_{p_0} := \neg \top_{p_0}$ in $\mathcal{L}_D$ using a specified atom
 $p_0 \in P$. -/
-def botWith (p₀ : P) : DynamicFormula P Ω m Feeds :=
+@[expose] def botWith (p₀ : P) : DynamicFormula P Ω m Feeds :=
   .neg (topWith p₀)
 
 @[simp] theorem propEval_topWith (p₀ : P) (w : DynamicFormula P Ω m Feeds → Bool) :
@@ -487,7 +487,7 @@ def botWith (p₀ : P) : DynamicFormula P Ω m Feeds :=
 
 /-- Computable embedding of `PropForm α` into `DynamicFormula P Ω m Feeds` using `p₀ : P` for
 $\bot$. -/
-def ofPropFormWith {α : Type*} (p₀ : P) (σ : α → DynamicFormula P Ω m Feeds) :
+@[expose] def ofPropFormWith {α : Type*} (p₀ : P) (σ : α → DynamicFormula P Ω m Feeds) :
     PropForm α → DynamicFormula P Ω m Feeds
   | .var x => σ x
   | .bot => botWith p₀
@@ -505,7 +505,7 @@ def ofPropFormWith {α : Type*} (p₀ : P) (σ : α → DynamicFormula P Ω m Fe
       (ofPropFormWith p₀ σ A).imp (ofPropFormWith p₀ σ B) := rfl
 
 /-- Embedding of `PropForm α` into `DynamicFormula P Ω m Feeds`. -/
-noncomputable def ofPropForm {α : Type*} (σ : α → DynamicFormula P Ω m Feeds) :
+@[expose] noncomputable def ofPropForm {α : Type*} (σ : α → DynamicFormula P Ω m Feeds) :
     PropForm α → DynamicFormula P Ω m Feeds :=
   ofPropFormWith (Classical.arbitrary P) σ
 
@@ -539,7 +539,73 @@ theorem isPropTautology_ofPropFormWith {α : Type*} (p₀ : P)
   rw [propEval_ofPropFormWith]
   exact h (fun x ↦ (σ x).propEval w) (fun _ hmem ↦ False.elim (Set.notMem_empty _ hmem))
 
+/-- Computable finite conjunction of dynamic formulas using `p₀ : P` for $\top$. -/
+@[expose] def conjListWith (p₀ : P) : List (DynamicFormula P Ω m Feeds) → DynamicFormula P Ω m Feeds
+  | [] => topWith p₀
+  | φ :: l => .and φ (conjListWith p₀ l)
+
+@[simp] theorem conjListWith_nil (p₀ : P) :
+    (conjListWith p₀ [] : DynamicFormula P Ω m Feeds) = topWith p₀ := rfl
+@[simp] theorem conjListWith_cons (p₀ : P) (φ : DynamicFormula P Ω m Feeds)
+    (l : List (DynamicFormula P Ω m Feeds)) :
+    conjListWith p₀ (φ :: l) = .and φ (conjListWith p₀ l) := rfl
+
+theorem propEval_conjList (w : DynamicFormula P Ω m Feeds → Bool)
+    (l : List (DynamicFormula P Ω m Feeds)) :
+    (conjList l).propEval w = true ↔ ∀ φ ∈ l, φ.propEval w = true := by
+  induction l with
+  | nil => simp
+  | cons φ tl ih => simp [ih]
+
+theorem propEval_conjListWith (p₀ : P) (w : DynamicFormula P Ω m Feeds → Bool)
+    (l : List (DynamicFormula P Ω m Feeds)) :
+    (conjListWith p₀ l).propEval w = true ↔ ∀ φ ∈ l, φ.propEval w = true := by
+  induction l with
+  | nil => simp
+  | cons φ tl ih => simp [ih]
+
+/-- Computable finite disjunction of dynamic formulas using `p₀ : P` for $\bot$. -/
+@[expose] def disjListWith (p₀ : P) : List (DynamicFormula P Ω m Feeds) → DynamicFormula P Ω m Feeds
+  | [] => botWith p₀
+  | φ :: l => φ.or (disjListWith p₀ l)
+
+@[simp] theorem disjListWith_nil (p₀ : P) :
+    (disjListWith p₀ [] : DynamicFormula P Ω m Feeds) = botWith p₀ := rfl
+@[simp] theorem disjListWith_cons (p₀ : P) (φ : DynamicFormula P Ω m Feeds)
+    (l : List (DynamicFormula P Ω m Feeds)) :
+    disjListWith p₀ (φ :: l) = φ.or (disjListWith p₀ l) := rfl
+
+theorem propEval_disjList (w : DynamicFormula P Ω m Feeds → Bool)
+    (l : List (DynamicFormula P Ω m Feeds)) :
+    (disjList l).propEval w = true ↔ ∃ φ ∈ l, φ.propEval w = true := by
+  induction l with
+  | nil => simp
+  | cons φ tl ih => simp [ih]
+
+theorem propEval_disjListWith (p₀ : P) (w : DynamicFormula P Ω m Feeds → Bool)
+    (l : List (DynamicFormula P Ω m Feeds)) :
+    (disjListWith p₀ l).propEval w = true ↔ ∃ φ ∈ l, φ.propEval w = true := by
+  induction l with
+  | nil => simp
+  | cons φ tl ih => simp [ih]
+
 end DynamicFormula
+
+@[simp] theorem StaticFormula.toDynamic_conjListWith (p₀ : P)
+    (l : List (StaticFormula P Ω m)) :
+    (StaticFormula.conjListWith p₀ l).toDynamic Feeds =
+      DynamicFormula.conjListWith p₀ (l.map (StaticFormula.toDynamic Feeds)) := by
+  induction l with
+  | nil => rfl
+  | cons φ tl ih => simp [ih]
+
+@[simp] theorem StaticFormula.toDynamic_disjListWith (p₀ : P)
+    (l : List (StaticFormula P Ω m)) :
+    (StaticFormula.disjListWith p₀ l).toDynamic Feeds =
+      DynamicFormula.disjListWith p₀ (l.map (StaticFormula.toDynamic Feeds)) := by
+  induction l with
+  | nil => rfl
+  | cons φ tl ih => simp [ih]
 
 end DynamicContextsAndTautologies
 
@@ -582,13 +648,15 @@ inductive HDDerivTree [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
   | axBd (i j : Ω) :
       HDDerivTree δ Feeds (.at i (.dia 1 (.nom j)))
   /-- Exhaustive naming scheme $(\mathrm{Name}): \bigvee_{i \in \Omega} i$. -/
-  | axName :
-      HDDerivTree δ Feeds (DynamicFormula.bigOr Finset.univ DynamicFormula.nom)
+  | axNameWith (p₀ : P) (LΩ : List Ω) (hΩ : ∀ i : Ω, i ∈ LΩ) :
+      HDDerivTree δ Feeds (DynamicFormula.disjListWith p₀ (LΩ.map DynamicFormula.nom))
   /-- Pasting scheme $(\mathrm{Paste}_r): @_i \langle r \rangle \varphi \leftrightarrow
   \bigvee_{j \in \Omega} (@_i \langle r \rangle j \land @_j \varphi)$. -/
-  | axPaste (r : ThresholdGrid m) (i : Ω) (φ : DynamicFormula P Ω m Feeds) :
+  | axPasteWith (p₀ : P) (LΩ : List Ω) (hΩ : ∀ j : Ω, j ∈ LΩ)
+      (r : ThresholdGrid m) (i : Ω) (φ : DynamicFormula P Ω m Feeds) :
       HDDerivTree δ Feeds ((DynamicFormula.at i (.dia r φ)).iff
-        (DynamicFormula.bigOr Finset.univ fun j ↦ .and (.at i (.dia r (.nom j))) (.at j φ)))
+        (DynamicFormula.disjListWith p₀
+          (LΩ.map fun j ↦ .and (.at i (.dia r (.nom j))) (.at j φ))))
   /-- Hybrid distribution scheme $(K_@): @_i(\varphi \to \psi) \to (@_i\varphi \to @_i\psi)$. -/
   | axKAt (i : Ω) (φ ψ : DynamicFormula P Ω m Feeds) :
       HDDerivTree δ Feeds ((DynamicFormula.at i (φ.imp ψ)).imp
@@ -613,19 +681,25 @@ inductive HDDerivTree [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
   /-- Hybrid distinctness scheme $(\mathrm{Dist}): @_i \neg j$ for $i \ne j$. -/
   | axDist {i j : Ω} (hij : i ≠ j) :
       HDDerivTree δ Feeds (.at i (.neg (.nom j)))
-  /-- Network base scheme $(\mathrm{Net}_r)$ linking $\langle r \rangle \varphi$ to exact
-  attitude profiles within threshold $r$ under $\delta$. -/
-  | axNet (r : ThresholdGrid m) (φ : DynamicFormula P Ω m Feeds) :
+  /-- Network base scheme $(\mathrm{Net}_r)$ over explicit lists and `cmp`. -/
+  | axNetWith (p₀ : P) [DecidableEq P] (LP : List P) (hLP : ∀ p : P, p ∈ LP)
+      (LΩ : List Ω) (hΩ : ∀ j : Ω, j ∈ LΩ)
+      (cmp : Finset P → Finset P → ThresholdGrid m → Bool)
+      (hcmp : ∀ (S T : Finset P) (r : ThresholdGrid m),
+        cmp S T r = true ↔ gridCeil m (δ (S : Set P) (T : Set P)) ≤ r)
+      (r : ThresholdGrid m) (φ : DynamicFormula P Ω m Feeds) :
       HDDerivTree δ Feeds ((DynamicFormula.dia r φ).iff
-        (DynamicFormula.bigOr (similarityPairs δ r) fun st ↦
-          .and ((StaticFormula.exactProfile st.1).toDynamic Feeds)
-            (DynamicFormula.bigOr Finset.univ fun j ↦
-              .at j (.and ((StaticFormula.exactProfile st.2).toDynamic Feeds) φ))))
-  /-- Atomic reduction scheme $(\mathrm{RA}\text{-}\mathrm{Atom})$. -/
-  | axRAAtom (F : Feeds) (p : P) :
+        (DynamicFormula.disjListWith p₀ ((similarityPairsListWith LP cmp r).map fun st ↦
+          .and ((StaticFormula.exactProfileListWith p₀ LP st.1).toDynamic Feeds)
+            (DynamicFormula.disjListWith p₀ (LΩ.map fun j ↦
+              .at j (.and ((StaticFormula.exactProfileListWith p₀ LP st.2).toDynamic Feeds)
+                φ))))))
+  /-- Atomic reduction scheme $(\mathrm{RA}\text{-}\mathrm{Atom})$ over explicit event list. -/
+  | axRAAtomWith (p₀ : P) (F : Feeds) (LE : List F.1.1.Event) (hLE : ∀ e : F.1.1.Event, e ∈ LE)
+      (p : P) :
       HDDerivTree δ Feeds ((DynamicFormula.upd F (.atom p)).iff
-        (DynamicFormula.bigAnd (Finset.univ : Finset F.1.1.Event) fun e ↦
-          ((F.1.1.pre e).toDynamic Feeds).imp ((F.1.1.post e p).toDynamic Feeds)))
+        (DynamicFormula.conjListWith p₀ (LE.map fun e ↦
+          ((F.1.1.pre e).toDynamic Feeds).imp ((F.1.1.post e p).toDynamic Feeds))))
   /-- Nominal reduction scheme $(\mathrm{RA}\text{-}\mathrm{Nom})$. -/
   | axRANom (F : Feeds) (i : Ω) :
       HDDerivTree δ Feeds ((DynamicFormula.upd F (.nom i)).iff (.nom i))
@@ -638,17 +712,86 @@ inductive HDDerivTree [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
   /-- Satisfaction reduction scheme $(\mathrm{RA}\text{-}@)$. -/
   | axRAAt (F : Feeds) (i : Ω) (φ : DynamicFormula P Ω m Feeds) :
       HDDerivTree δ Feeds ((DynamicFormula.upd F (.at i φ)).iff (.at i (.upd F φ)))
-  /-- Similarity-modal reduction scheme $(\mathrm{RA}\text{-}\mathbb{T}_r)$. -/
-  | axRAT (F : Feeds) (r : ThresholdGrid m) (φ : DynamicFormula P Ω m Feeds) :
+  /-- Similarity-modal reduction scheme $(\mathrm{RA}\text{-}\mathbb{T}_r)$ over explicit lists
+  and `cmp`. -/
+  | axRATWith (p₀ : P) [DecidableEq P] (LP : List P) (hLP : ∀ p : P, p ∈ LP)
+      (LΩ : List Ω) (hΩ : ∀ i : Ω, i ∈ LΩ)
+      (F : Feeds) (LE : List F.1.1.Event) (hLE : ∀ e : F.1.1.Event, e ∈ LE)
+      (cmp : Finset P → Finset P → ThresholdGrid m → Bool)
+      (hcmp : ∀ (S T : Finset P) (r : ThresholdGrid m),
+        cmp S T r = true ↔ gridCeil m (δ (S : Set P) (T : Set P)) ≤ r)
+      (r : ThresholdGrid m) (φ : DynamicFormula P Ω m Feeds) :
       HDDerivTree δ Feeds ((DynamicFormula.upd F (.dia r φ)).iff
-        (DynamicFormula.bigOr Finset.univ fun i ↦
-          DynamicFormula.bigOr Finset.univ fun j ↦
+        (DynamicFormula.disjListWith p₀ (LΩ.map fun i ↦
+          DynamicFormula.disjListWith p₀ (LΩ.map fun j ↦
             .and (.nom i)
-              (.and ((StaticFormula.updatedSimilarity δ F.1 r i j).toDynamic Feeds)
-                (.at j (.upd F φ)))))
+              (.and ((StaticFormula.updatedSimilarityListWith p₀ LP cmp F.1 LE r i j).toDynamic
+                Feeds) (.at j (.upd F φ)))))))
+
+/-- Exhaustive naming scheme $(\mathrm{Name}): \bigvee_{i \in \Omega} i$. -/
+noncomputable def HDDerivTree.axName [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
+    {δ : Set P → Set P → ℝ} {Feeds : Set (FeedModel P Ω m)} :
+    HDDerivTree δ Feeds (DynamicFormula.bigOr Finset.univ DynamicFormula.nom) :=
+  .mp (.taut fun w ↦ by
+    have hEq : (DynamicFormula.disjList ((Finset.univ : Finset Ω).toList.map
+          (DynamicFormula.nom : Ω → DynamicFormula P Ω m Feeds))).propEval w =
+        (DynamicFormula.disjListWith (Classical.arbitrary P)
+          ((Finset.univ : Finset Ω).toList.map DynamicFormula.nom)).propEval w := by
+      rw [Bool.eq_iff_iff, DynamicFormula.propEval_disjList, DynamicFormula.propEval_disjListWith]
+    simp only [DynamicFormula.propEval_imp, DynamicFormula.bigOr_def, hEq]
+    cases (DynamicFormula.disjListWith (Classical.arbitrary P) ((Finset.univ : Finset Ω).toList.map
+      (DynamicFormula.nom : Ω → DynamicFormula P Ω m Feeds))).propEval w <;> rfl)
+    (.axNameWith (Classical.arbitrary P) (Finset.univ : Finset Ω).toList fun _ ↦
+      Finset.mem_toList.mpr (Finset.mem_univ _))
+
+/-- Pasting scheme $(\mathrm{Paste}_r)$. -/
+noncomputable def HDDerivTree.axPaste [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
+    {δ : Set P → Set P → ℝ} {Feeds : Set (FeedModel P Ω m)}
+    (r : ThresholdGrid m) (i : Ω) (φ : DynamicFormula P Ω m Feeds) :
+    HDDerivTree δ Feeds ((DynamicFormula.at i (.dia r φ)).iff
+      (DynamicFormula.bigOr Finset.univ fun j ↦ .and (.at i (.dia r (.nom j))) (.at j φ))) :=
+  .mp (.taut fun w ↦ by
+    have hEq : (DynamicFormula.disjList ((Finset.univ : Finset Ω).toList.map fun j ↦
+          DynamicFormula.and (.at i (.dia r (.nom j))) (.at j φ))).propEval w =
+        (DynamicFormula.disjListWith (Classical.arbitrary P) ((Finset.univ : Finset Ω).toList.map
+          fun j ↦ DynamicFormula.and (.at i (.dia r (.nom j))) (.at j φ))).propEval w := by
+      rw [Bool.eq_iff_iff, DynamicFormula.propEval_disjList, DynamicFormula.propEval_disjListWith]
+    simp only [DynamicFormula.propEval_imp, DynamicFormula.propEval_iff,
+      DynamicFormula.bigOr_def, hEq]
+    cases (DynamicFormula.at i (.dia r φ)).propEval w <;>
+      cases (DynamicFormula.disjListWith (Classical.arbitrary P)
+        ((Finset.univ : Finset Ω).toList.map fun j ↦
+          DynamicFormula.and (.at i (.dia r (.nom j))) (.at j φ))).propEval w <;> rfl)
+    (.axPasteWith (Classical.arbitrary P) (Finset.univ : Finset Ω).toList
+      (fun _ ↦ Finset.mem_toList.mpr (Finset.mem_univ _)) r i φ)
+
+/-- Atomic reduction scheme $(\mathrm{RA}\text{-}\mathrm{Atom})$. -/
+noncomputable def HDDerivTree.axRAAtom [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
+    {δ : Set P → Set P → ℝ} {Feeds : Set (FeedModel P Ω m)}
+    (F : Feeds) (p : P) :
+    HDDerivTree δ Feeds ((DynamicFormula.upd F (.atom p)).iff
+      (DynamicFormula.bigAnd (Finset.univ : Finset F.1.1.Event) fun e ↦
+        ((F.1.1.pre e).toDynamic Feeds).imp ((F.1.1.post e p).toDynamic Feeds))) :=
+  .mp (.taut fun w ↦ by
+    have hEq : (DynamicFormula.conjList ((Finset.univ : Finset F.1.1.Event).toList.map fun e ↦
+          ((F.1.1.pre e).toDynamic Feeds).imp ((F.1.1.post e p).toDynamic Feeds))).propEval w =
+        (DynamicFormula.conjListWith (Classical.arbitrary P)
+          ((Finset.univ : Finset F.1.1.Event).toList.map fun e ↦
+            ((F.1.1.pre e).toDynamic Feeds).imp ((F.1.1.post e p).toDynamic Feeds))).propEval
+            w := by
+      rw [Bool.eq_iff_iff, DynamicFormula.propEval_conjList, DynamicFormula.propEval_conjListWith]
+    simp only [DynamicFormula.propEval_imp, DynamicFormula.propEval_iff,
+      DynamicFormula.bigAnd_def, hEq]
+    cases (DynamicFormula.upd F (.atom p)).propEval w <;>
+      cases (DynamicFormula.conjListWith (Classical.arbitrary P)
+        ((Finset.univ : Finset F.1.1.Event).toList.map fun e ↦
+          ((F.1.1.pre e).toDynamic Feeds).imp ((F.1.1.post e p).toDynamic Feeds))).propEval
+          w <;> rfl)
+    (.axRAAtomWith (Classical.arbitrary P) F (Finset.univ : Finset F.1.1.Event).toList
+      (fun _ ↦ Finset.mem_toList.mpr (Finset.mem_univ _)) p)
 
 /-- Provability $\vdash_{H_D} \varphi$ in the dynamic hybrid-threshold calculus $H_D$. -/
-def HDProvable [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
+@[expose] def HDProvable [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
     (δ : Set P → Set P → ℝ) {Feeds : Set (FeedModel P Ω m)}
     (φ : DynamicFormula P Ω m Feeds) : Prop :=
   Nonempty (HDDerivTree δ Feeds φ)
@@ -681,6 +824,25 @@ end HilbertCalculusHD
 section SoundnessAndEmbedding
 
 variable {P : Type uP} {Ω : Type uO} {m : ℕ}
+
+@[simp] private theorem dynSatisfies_conjListWith [Nonempty P] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} {δ : Set P → Set P → ℝ}
+    [IsNormalizedPseudometric δ] (M : StaticModel.{uP, uO, uA} P Ω m) [IsStaticNetworkModel M]
+    (a : M.Agent) (p₀ : P) (l : List (DynamicFormula P Ω m Feeds)) :
+    M.DynSatisfies δ a (DynamicFormula.conjListWith p₀ l) ↔ ∀ φ ∈ l, M.DynSatisfies δ a φ := by
+  induction l with
+  | nil => simp [DynamicFormula.topWith, M.dynSatisfies_neg, M.dynSatisfies_and]
+  | cons φ tl ih => simp [M.dynSatisfies_and, ih]
+
+@[simp] private theorem dynSatisfies_disjListWith [Nonempty P] [NeZero m]
+    {Feeds : Set (FeedModel P Ω m)} {δ : Set P → Set P → ℝ}
+    [IsNormalizedPseudometric δ] (M : StaticModel.{uP, uO, uA} P Ω m) [IsStaticNetworkModel M]
+    (a : M.Agent) (p₀ : P) (l : List (DynamicFormula P Ω m Feeds)) :
+    M.DynSatisfies δ a (DynamicFormula.disjListWith p₀ l) ↔ ∃ φ ∈ l, M.DynSatisfies δ a φ := by
+  induction l with
+  | nil =>
+    simp [DynamicFormula.botWith, DynamicFormula.topWith, M.dynSatisfies_neg, M.dynSatisfies_and]
+  | cons φ tl ih => simp [M.dynSatisfies_or, ih]
 
 /-- Soundness of $H_D$-derivation trees: every theorem of $H_D$ is satisfied at every agent of
 every network model relative to $\delta$. -/
@@ -734,21 +896,25 @@ theorem hdDerivTree_sound [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
     rw [StaticModel.dynSatisfies_at, StaticModel.dynSatisfies_dia]
     exact ⟨M.denote j, IsStaticNetworkModel.bounded (M.denote i) (M.denote j),
       (StaticModel.dynSatisfies_nom M δ (M.denote j) j).mpr rfl⟩
-  | axName =>
+  | axNameWith p₀ LΩ hΩ =>
     let _ := isStaticNetworkModel_of_isNetworkModel δ M
-    rw [StaticModel.dynSatisfies_bigOr]
-    exact ⟨M.denote.symm a, Finset.mem_univ _,
+    rw [dynSatisfies_disjListWith]
+    exact ⟨.nom (M.denote.symm a), List.mem_map.mpr ⟨_, hΩ _, rfl⟩,
       (StaticModel.dynSatisfies_nom M δ a (M.denote.symm a)).mpr
         (M.denote.apply_symm_apply a).symm⟩
-  | axPaste r i ψ =>
+  | axPasteWith p₀ LΩ hΩ r i ψ =>
     let _ := isStaticNetworkModel_of_isNetworkModel δ M
     simp only [StaticModel.dynSatisfies_iff, StaticModel.dynSatisfies_at,
-      StaticModel.dynSatisfies_dia, StaticModel.dynSatisfies_bigOr, Finset.mem_univ, true_and,
-      StaticModel.dynSatisfies_and, StaticModel.dynSatisfies_nom]
-    refine ⟨fun ⟨b, hab, hb⟩ ↦ ⟨M.denote.symm b, ⟨M.denote (M.denote.symm b), ?_, rfl⟩, ?_⟩,
-      fun ⟨j, ⟨b, hab, hbj⟩, hj⟩ ↦ ⟨M.denote j, hbj ▸ hab, hj⟩⟩
-    · rwa [M.denote.apply_symm_apply]
-    · rwa [M.denote.apply_symm_apply]
+      StaticModel.dynSatisfies_dia, dynSatisfies_disjListWith, List.mem_map]
+    refine ⟨fun ⟨b, hab, hb⟩ ↦ ⟨_, ⟨M.denote.symm b, hΩ _, rfl⟩, ?_⟩,
+      fun ⟨_, ⟨j, _, rfl⟩, h⟩ ↦ ?_⟩
+    · simp only [StaticModel.dynSatisfies_and, StaticModel.dynSatisfies_at,
+        StaticModel.dynSatisfies_dia, StaticModel.dynSatisfies_nom, M.denote.apply_symm_apply]
+      exact ⟨⟨_, hab, rfl⟩, hb⟩
+    · simp only [StaticModel.dynSatisfies_and, StaticModel.dynSatisfies_at,
+        StaticModel.dynSatisfies_dia, StaticModel.dynSatisfies_nom] at h
+      rcases h with ⟨⟨c, hab, hcj⟩, hb⟩
+      exact ⟨c, hab, hcj ▸ hb⟩
   | axKAt i ψ χ =>
     let _ := isStaticNetworkModel_of_isNetworkModel δ M
     simp only [StaticModel.dynSatisfies_imp, StaticModel.dynSatisfies_at]
@@ -778,27 +944,34 @@ theorem hdDerivTree_sound [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
     simp only [StaticModel.dynSatisfies_at, StaticModel.dynSatisfies_neg,
       StaticModel.dynSatisfies_nom]
     exact M.denote.injective.ne hij
-  | axNet r ψ =>
+  | axNetWith p₀ LP hLP LΩ hΩ cmp hcmp r ψ =>
     let _ := isStaticNetworkModel_of_isNetworkModel δ M
     simp only [StaticModel.dynSatisfies_iff, StaticModel.dynSatisfies_dia,
-      StaticModel.dynSatisfies_bigOr, mem_similarityPairs_iff, StaticModel.dynSatisfies_and,
-      StaticModel.dynSatisfies_toDynamic, StaticModel.satisfies_exactProfile_iff,
-      Finset.mem_univ, true_and, StaticModel.dynSatisfies_at]
-    constructor
-    · rintro ⟨b, hab, hb⟩
-      refine ⟨(M.attitudeFinset a, M.attitudeFinset b), ?_, (M.coe_attitudeFinset a).symm,
-        M.denote.symm b, ?_, ?_⟩
+      dynSatisfies_disjListWith, List.mem_map]
+    refine ⟨fun ⟨b, hab, hb⟩ ↦ ?_, fun ⟨_, ⟨⟨S, T⟩, hmem, rfl⟩, h⟩ ↦ ?_⟩
+    · refine ⟨_, ⟨(M.attitudeFinset a, M.attitudeFinset b),
+        (mem_similarityPairsListWith hLP hcmp r _).mpr ?_, rfl⟩, ?_⟩
       · simpa only [StaticModel.coe_attitudeFinset] using
           (IsNetworkModel.rel_iff (δ := δ) r a b).mp hab
-      · rw [M.denote.apply_symm_apply]
-        exact (M.coe_attitudeFinset b).symm
-      · rw [M.denote.apply_symm_apply]
-        exact hb
-    · rintro ⟨⟨S, T⟩, hle, hS, j, hT, hj⟩
-      refine ⟨M.denote j, (IsNetworkModel.rel_iff (δ := δ) r a (M.denote j)).mpr ?_, hj⟩
-      rw [hS, hT]
-      exact hle
-  | axRAAtom F p =>
+      · rw [StaticModel.dynSatisfies_and, StaticModel.dynSatisfies_toDynamic,
+          StaticModel.satisfies_exactProfileListWith_iff hLP, dynSatisfies_disjListWith]
+        refine ⟨(M.coe_attitudeFinset a).symm, _,
+          List.mem_map.mpr ⟨M.denote.symm b, hΩ _, rfl⟩, ?_⟩
+        rw [StaticModel.dynSatisfies_at, StaticModel.dynSatisfies_and,
+          StaticModel.dynSatisfies_toDynamic, StaticModel.satisfies_exactProfileListWith_iff hLP,
+          M.denote.apply_symm_apply]
+        exact ⟨(M.coe_attitudeFinset b).symm, hb⟩
+    · rw [StaticModel.dynSatisfies_and, StaticModel.dynSatisfies_toDynamic,
+        StaticModel.satisfies_exactProfileListWith_iff hLP, dynSatisfies_disjListWith] at h
+      rcases h with ⟨hS, _, hmemJ, hJ⟩
+      rcases List.mem_map.mp hmemJ with ⟨j, _, rfl⟩
+      rw [StaticModel.dynSatisfies_at, StaticModel.dynSatisfies_and,
+        StaticModel.dynSatisfies_toDynamic, StaticModel.satisfies_exactProfileListWith_iff hLP]
+        at hJ
+      refine ⟨M.denote j, (IsNetworkModel.rel_iff (δ := δ) r a (M.denote j)).mpr ?_, hJ.2⟩
+      rw [hS, hJ.1]
+      exact (mem_similarityPairsListWith hLP hcmp r (S, T)).mp hmem
+  | axRAAtomWith p₀ F LE hLE p =>
     let _ := isStaticNetworkModel_of_isNetworkModel δ M
     let M' := M.feedUpdate F.1 δ
     let _ := isStaticNetworkModel_feedUpdate_of_isStatic δ M F.1
@@ -807,11 +980,17 @@ theorem hdDerivTree_sound [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
     change M'.DynSatisfies δ a' (.atom p) ↔ _
     rw [StaticModel.dynSatisfies_atom]
     change a ∈ (M.feedUpdate F.1 δ).valAtom p ↔ _
-    simp only [StaticModel.mem_feedUpdate_valAtom_iff, StaticModel.dynSatisfies_bigAnd,
-      Finset.mem_univ, true_implies, StaticModel.dynSatisfies_imp,
-      StaticModel.dynSatisfies_toDynamic]
-    refine ⟨fun h e he ↦ ?_, fun h ↦ h _ (F.1.satisfies_pre_selectedEvent M a)⟩
-    rwa [F.1.eq_selectedEvent_of_satisfies M a he]
+    rw [StaticModel.mem_feedUpdate_valAtom_iff, dynSatisfies_conjListWith]
+    refine ⟨fun h _ hmem ↦ ?_, fun h ↦ ?_⟩
+    · rcases List.mem_map.mp hmem with ⟨e, _, rfl⟩
+      rw [StaticModel.dynSatisfies_imp, StaticModel.dynSatisfies_toDynamic,
+        StaticModel.dynSatisfies_toDynamic]
+      intro he
+      rwa [F.1.eq_selectedEvent_of_satisfies M a he]
+    · have h₀ := h _ (List.mem_map.mpr ⟨F.1.selectedEvent M a, hLE _, rfl⟩)
+      rw [StaticModel.dynSatisfies_imp, StaticModel.dynSatisfies_toDynamic,
+        StaticModel.dynSatisfies_toDynamic] at h₀
+      exact h₀ (F.1.satisfies_pre_selectedEvent M a)
   | axRANom F i =>
     let _ := isStaticNetworkModel_of_isNetworkModel δ M
     let M' := M.feedUpdate F.1 δ
@@ -849,7 +1028,7 @@ theorem hdDerivTree_sound [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
       StaticModel.dynSatisfies_upd]
     change M'.DynSatisfies δ a' (.at i ψ) ↔ M'.DynSatisfies δ (M'.denote i) ψ
     exact StaticModel.dynSatisfies_at M' δ a' i ψ
-  | axRAT F r ψ =>
+  | axRATWith p₀ LP hLP LΩ hΩ F LE hLE cmp hcmp r ψ =>
     let _ := isStaticNetworkModel_of_isNetworkModel δ M
     let M' := M.feedUpdate F.1 δ
     let _ := isStaticNetworkModel_feedUpdate_of_isStatic δ M F.1
@@ -859,17 +1038,27 @@ theorem hdDerivTree_sound [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
         ∃ b : M.Agent, (a, b) ∈ (M.feedUpdate F.1 δ).rel r ∧ M'.DynSatisfies δ b ψ :=
       StaticModel.dynSatisfies_dia M' δ a' r ψ
     change M'.DynSatisfies δ a' (.dia r ψ) ↔ _
-    rw [hL]
-    simp only [StaticModel.dynSatisfies_bigOr, Finset.mem_univ, true_and,
-      StaticModel.dynSatisfies_and, StaticModel.dynSatisfies_nom,
-      StaticModel.dynSatisfies_toDynamic, StaticModel.satisfies_updatedSimilarity_iff,
-      StaticModel.dynSatisfies_at, StaticModel.dynSatisfies_upd]
-    constructor
-    · rintro ⟨b, hab, hb⟩
-      refine ⟨M.denote.symm a, M.denote.symm b, (M.denote.apply_symm_apply a).symm, ?_, ?_⟩
-      · simpa only [M.denote.apply_symm_apply] using hab
-      · simpa only [M.denote.apply_symm_apply] using hb
-    · rintro ⟨i, j, rfl, hrel, hj⟩
+    rw [hL, dynSatisfies_disjListWith]
+    refine ⟨fun ⟨b, hab, hb⟩ ↦ ?_, ?_⟩
+    · refine ⟨_, List.mem_map.mpr ⟨M.denote.symm a, hΩ _, rfl⟩, ?_⟩
+      rw [dynSatisfies_disjListWith]
+      refine ⟨_, List.mem_map.mpr ⟨M.denote.symm b, hΩ _, rfl⟩, ?_⟩
+      rw [StaticModel.dynSatisfies_and, StaticModel.dynSatisfies_nom,
+        StaticModel.dynSatisfies_and, StaticModel.dynSatisfies_toDynamic,
+        StaticModel.satisfies_updatedSimilarityListWith_iff hLP p₀ M hcmp a F.1 hLE,
+        StaticModel.dynSatisfies_at, StaticModel.dynSatisfies_upd,
+        M.denote.apply_symm_apply, M.denote.apply_symm_apply]
+      exact ⟨rfl, hab, hb⟩
+    · rintro ⟨_, hmemI, hI⟩
+      rcases List.mem_map.mp hmemI with ⟨i, _, rfl⟩
+      rw [dynSatisfies_disjListWith] at hI
+      rcases hI with ⟨_, hmemJ, hJ⟩
+      rcases List.mem_map.mp hmemJ with ⟨j, _, rfl⟩
+      rw [StaticModel.dynSatisfies_and, StaticModel.dynSatisfies_nom,
+        StaticModel.dynSatisfies_and, StaticModel.dynSatisfies_toDynamic,
+        StaticModel.satisfies_updatedSimilarityListWith_iff hLP p₀ M hcmp a F.1 hLE,
+        StaticModel.dynSatisfies_at, StaticModel.dynSatisfies_upd] at hJ
+      rcases hJ with ⟨rfl, hrel, hj⟩
       exact ⟨M.denote j, hrel, hj⟩
 
 /-- Soundness of $H_D$ local provability: $\Gamma \vdash_{H_D} \varphi \implies
@@ -888,37 +1077,36 @@ theorem hdProves_sound [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
   | mp _ _ ih₁ ih₂ => exact (StaticModel.dynSatisfies_imp M δ a _ _).mp ih₁ ih₂
 
 /-- Every derivation tree in $H_0$ embeds into a derivation tree in $H_D$. -/
-noncomputable def H0DerivTree.toHDDerivTree [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
+def H0DerivTree.toHDDerivTree [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
     (δ : Set P → Set P → ℝ) (Feeds : Set (FeedModel P Ω m))
-    {φ : StaticFormula P Ω m} (d : H0DerivTree φ) :
-    HDDerivTree δ Feeds (φ.toDynamic Feeds) := by
-  induction d with
-  | taut h => exact .taut (DynamicFormula.isPropTautology_toDynamic h)
-  | mp _ _ ih₁ ih₂ => exact .mp ih₁ ih₂
-  | repl C _ ih =>
+    {φ : StaticFormula P Ω m} :
+    H0DerivTree φ → HDDerivTree δ Feeds (φ.toDynamic Feeds)
+  | .taut h => .taut (DynamicFormula.isPropTautology_toDynamic h)
+  | .mp d₁ d₂ => .mp (d₁.toHDDerivTree δ Feeds) (d₂.toHDDerivTree δ Feeds)
+  | .repl C d' => by
     rw [StaticFormula.toDynamic_iff, ← StaticContext.toDynamic_plug,
       ← StaticContext.toDynamic_plug]
-    exact .repl (C.toDynamic Feeds) ih
-  | nec r _ ih => exact .nec r ih
-  | axT r ψ => exact .axT r (ψ.toDynamic Feeds)
-  | axB r ψ => exact .axB r (ψ.toDynamic Feeds)
-  | axMon hrs ψ => exact .axMon hrs (ψ.toDynamic Feeds)
-  | axTri r s ψ => exact .axTri r s (ψ.toDynamic Feeds)
-  | axBd i j => exact .axBd i j
-  | axName =>
-    rw [StaticFormula.toDynamic_bigOr]
-    exact .axName
-  | axPaste r i ψ =>
+    exact .repl (C.toDynamic Feeds) (d'.toHDDerivTree δ Feeds)
+  | .nec r d' => .nec r (d'.toHDDerivTree δ Feeds)
+  | .axT r ψ => .axT r (ψ.toDynamic Feeds)
+  | .axB r ψ => .axB r (ψ.toDynamic Feeds)
+  | .axMon hrs ψ => .axMon hrs (ψ.toDynamic Feeds)
+  | .axTri r s ψ => .axTri r s (ψ.toDynamic Feeds)
+  | .axBd i j => .axBd i j
+  | .axNameWith p₀ L hL => by
+    rw [StaticFormula.toDynamic_disjListWith, List.map_map]
+    exact .axNameWith (m := m) p₀ L hL
+  | .axPasteWith p₀ L hL r i ψ => by
     rw [StaticFormula.toDynamic_iff, StaticFormula.toDynamic_at, StaticFormula.toDynamic_dia,
-      StaticFormula.toDynamic_bigOr]
-    exact .axPaste r i (ψ.toDynamic Feeds)
-  | axKAt i ψ χ => exact .axKAt i (ψ.toDynamic Feeds) (χ.toDynamic Feeds)
-  | axSelf i ψ => exact .axSelf i (ψ.toDynamic Feeds)
-  | axRefAt i => exact .axRefAt i
-  | axAgree i j ψ => exact .axAgree i j (ψ.toDynamic Feeds)
-  | axConjAt i ψ χ => exact .axConjAt i (ψ.toDynamic Feeds) (χ.toDynamic Feeds)
-  | axLocality i ψ => exact .axLocality i (ψ.toDynamic Feeds)
-  | axDist hij => exact .axDist hij
+      StaticFormula.toDynamic_disjListWith, List.map_map]
+    exact .axPasteWith p₀ L hL r i (ψ.toDynamic Feeds)
+  | .axKAt i ψ χ => .axKAt i (ψ.toDynamic Feeds) (χ.toDynamic Feeds)
+  | .axSelf i ψ => .axSelf i (ψ.toDynamic Feeds)
+  | .axRefAt i => .axRefAt i
+  | .axAgree i j ψ => .axAgree i j (ψ.toDynamic Feeds)
+  | .axConjAt i ψ χ => .axConjAt i (ψ.toDynamic Feeds) (χ.toDynamic Feeds)
+  | .axLocality i ψ => .axLocality i (ψ.toDynamic Feeds)
+  | .axDist hij => .axDist hij
 
 /-- Every $H_0$-provable formula embeds to an $H_D$-provable formula. -/
 theorem H0Provable.toHDProvable [Nonempty P] [Fintype P] [Fintype Ω] [NeZero m]
@@ -1067,109 +1255,95 @@ noncomputable def hdTreeBigAndCongr {δ : Set P → Set P → ℝ} {α : Type*} 
   have hmem : s.toList[k]'hk ∈ s := Finset.mem_toList.mp (List.getElem_mem hk)
   simpa using hd (s.toList[k]'hk) hmem
 
+/-- Computable list disjunction congruence in $H_D$-derivation trees. -/
+def hdTreeDisjListWithCongr (p₀ : P) {δ : Set P → Set P → ℝ}
+    {l₁ l₂ : List (DynamicFormula P Ω m Feeds)} (hlen : l₁.length = l₂.length)
+    (hd : ∀ k (hk₁ : k < l₁.length) (hk₂ : k < l₂.length),
+      HDDerivTree δ Feeds ((l₁[k]'hk₁).iff (l₂[k]'hk₂))) :
+    HDDerivTree δ Feeds
+      ((DynamicFormula.disjListWith p₀ l₁).iff (DynamicFormula.disjListWith p₀ l₂)) :=
+  match l₁, l₂ with
+  | [], [] => hdTreeIffRefl δ _
+  | [], _ :: _ => absurd hlen (by simp)
+  | _ :: _, [] => absurd hlen (by simp)
+  | _ :: tl₁, _ :: tl₂ =>
+    hdTreeOrCongr (hd 0 (by simp) (by simp))
+      (hdTreeDisjListWithCongr p₀ (Nat.succ.inj hlen) fun k hk₁ hk₂ ↦
+        hd (k + 1) (Nat.succ_lt_succ hk₁) (Nat.succ_lt_succ hk₂))
+
+/-- Computable extensionality of `disjListWith` in $H_D$-derivation trees for lists with equal
+element membership. -/
+def hdTreeDisjListWithExt (p₀ : P) (δ : Set P → Set P → ℝ)
+    {l₁ l₂ : List (DynamicFormula P Ω m Feeds)} (hext : ∀ x, x ∈ l₁ ↔ x ∈ l₂) :
+    HDDerivTree δ Feeds
+      ((DynamicFormula.disjListWith p₀ l₁).iff (DynamicFormula.disjListWith p₀ l₂)) :=
+  .taut fun w ↦ by
+    rw [DynamicFormula.propEval_iff, beq_iff_eq, Bool.eq_iff_iff,
+      DynamicFormula.propEval_disjListWith, DynamicFormula.propEval_disjListWith]
+    exact exists_congr fun x ↦ and_congr (hext x) Iff.rfl
+
 /-- Disjunction introduction from list membership in $H_D$-derivation trees. -/
 noncomputable def hdTreeOrIntroList (δ : Set P → Set P → ℝ)
     (L : List (DynamicFormula P Ω m Feeds)) (x : DynamicFormula P Ω m Feeds) (hx : x ∈ L) :
-    HDDerivTree δ Feeds (x.imp (DynamicFormula.disjList L)) := by
-  classical
-  induction L with
-  | nil => exact absurd hx List.not_mem_nil
-  | cons a tl ih =>
-    by_cases hxa : x = a
-    · subst hxa
-      exact .taut fun w ↦ by
-        rw [DynamicFormula.disjList_cons]
-        simp only [DynamicFormula.propEval_imp, DynamicFormula.propEval_or]
-        cases x.propEval w <;> cases (DynamicFormula.disjList tl).propEval w <;> rfl
-    · exact .mp (.taut fun w ↦ by
-        rw [DynamicFormula.disjList_cons]
-        simp only [DynamicFormula.propEval_imp, DynamicFormula.propEval_or]
-        cases x.propEval w <;> cases a.propEval w <;>
-          cases (DynamicFormula.disjList tl).propEval w <;> rfl)
-        (ih ((List.mem_cons.mp hx).resolve_left hxa))
+    HDDerivTree δ Feeds (x.imp (DynamicFormula.disjList L)) :=
+  .taut fun w ↦ by
+    rw [DynamicFormula.propEval_imp, Bool.or_eq_true, Bool.not_eq_true', Bool.eq_false_iff, ne_eq]
+    by_cases hw : x.propEval w = true
+    · exact Or.inr ((DynamicFormula.propEval_disjList w L).mpr ⟨x, hx, hw⟩)
+    · exact Or.inl hw
 
 /-- List disjunction monotonicity under element inclusion in $H_D$-derivation trees. -/
 noncomputable def hdTreeDisjListImp (δ : Set P → Set P → ℝ)
     (l₁ l₂ : List (DynamicFormula P Ω m Feeds)) (hsub : ∀ x ∈ l₁, x ∈ l₂) :
-    HDDerivTree δ Feeds ((DynamicFormula.disjList l₁).imp (DynamicFormula.disjList l₂)) := by
-  induction l₁ with
-  | nil =>
-    exact .taut fun w ↦ by
-      simp only [DynamicFormula.disjList_nil, DynamicFormula.propEval_imp,
-        DynamicFormula.propEval_bot]
-      rfl
-  | cons a tl ih =>
-    have ha := hdTreeOrIntroList δ l₂ a (hsub a List.mem_cons_self)
-    have htl := ih fun x hx ↦ hsub x (List.mem_cons_of_mem a hx)
-    exact .mp (.mp (.taut fun w ↦ by
-      rw [DynamicFormula.disjList_cons]
-      simp only [DynamicFormula.propEval_imp, DynamicFormula.propEval_or]
-      cases a.propEval w <;> cases (DynamicFormula.disjList tl).propEval w <;>
-        cases (DynamicFormula.disjList l₂).propEval w <;> rfl) ha) htl
+    HDDerivTree δ Feeds ((DynamicFormula.disjList l₁).imp (DynamicFormula.disjList l₂)) :=
+  .taut fun w ↦ by
+    rw [DynamicFormula.propEval_imp, Bool.or_eq_true, Bool.not_eq_true', Bool.eq_false_iff,
+      ne_eq, DynamicFormula.propEval_disjList, DynamicFormula.propEval_disjList]
+    by_cases h : ∃ φ ∈ l₁, φ.propEval w = true
+    · rcases h with ⟨φ, hφ, hw⟩; exact Or.inr ⟨φ, hsub φ hφ, hw⟩
+    · exact Or.inl h
 
 /-- Extensionality of list disjunction in $H_D$-derivation trees for lists with equal element
 membership. -/
 noncomputable def hdTreeDisjListExt (δ : Set P → Set P → ℝ)
     {l₁ l₂ : List (DynamicFormula P Ω m Feeds)} (hext : ∀ x, x ∈ l₁ ↔ x ∈ l₂) :
     HDDerivTree δ Feeds ((DynamicFormula.disjList l₁).iff (DynamicFormula.disjList l₂)) :=
-  .mp (.mp (.taut fun w ↦ by
-    simp only [DynamicFormula.propEval_imp, DynamicFormula.propEval_iff]
-    cases (DynamicFormula.disjList l₁).propEval w <;>
-      cases (DynamicFormula.disjList l₂).propEval w <;> rfl)
-    (hdTreeDisjListImp δ l₁ l₂ fun x hx ↦ (hext x).mp hx))
-    (hdTreeDisjListImp δ l₂ l₁ fun x hx ↦ (hext x).mpr hx)
+  .taut fun w ↦ by
+    rw [DynamicFormula.propEval_iff, beq_iff_eq, Bool.eq_iff_iff,
+      DynamicFormula.propEval_disjList, DynamicFormula.propEval_disjList]
+    exact exists_congr fun x ↦ and_congr (hext x) Iff.rfl
 
 /-- Conjunction elimination from list membership in $H_D$-derivation trees. -/
 noncomputable def hdTreeAndElimList (δ : Set P → Set P → ℝ)
     (L : List (DynamicFormula P Ω m Feeds)) (x : DynamicFormula P Ω m Feeds) (hx : x ∈ L) :
-    HDDerivTree δ Feeds ((DynamicFormula.conjList L).imp x) := by
-  classical
-  induction L with
-  | nil => exact absurd hx List.not_mem_nil
-  | cons a tl ih =>
-    by_cases hxa : x = a
-    · subst hxa
-      exact .taut fun w ↦ by
-        rw [DynamicFormula.conjList_cons]
-        simp only [DynamicFormula.propEval_imp, DynamicFormula.propEval_and]
-        cases x.propEval w <;> cases (DynamicFormula.conjList tl).propEval w <;> rfl
-    · exact .mp (.taut fun w ↦ by
-        rw [DynamicFormula.conjList_cons]
-        simp only [DynamicFormula.propEval_imp, DynamicFormula.propEval_and]
-        cases x.propEval w <;> cases a.propEval w <;>
-          cases (DynamicFormula.conjList tl).propEval w <;> rfl)
-        (ih ((List.mem_cons.mp hx).resolve_left hxa))
+    HDDerivTree δ Feeds ((DynamicFormula.conjList L).imp x) :=
+  .taut fun w ↦ by
+    rw [DynamicFormula.propEval_imp, Bool.or_eq_true, Bool.not_eq_true', Bool.eq_false_iff,
+      ne_eq, DynamicFormula.propEval_conjList]
+    by_cases h : ∀ φ ∈ L, φ.propEval w = true
+    · exact Or.inr (h x hx)
+    · exact Or.inl h
 
 /-- List conjunction anti-monotonicity under element inclusion in $H_D$-derivation trees. -/
 noncomputable def hdTreeImpConjList (δ : Set P → Set P → ℝ)
     (l₁ l₂ : List (DynamicFormula P Ω m Feeds)) (hsub : ∀ x ∈ l₂, x ∈ l₁) :
-    HDDerivTree δ Feeds ((DynamicFormula.conjList l₁).imp (DynamicFormula.conjList l₂)) := by
-  induction l₂ with
-  | nil =>
-    exact .taut fun w ↦ by
-      simp only [DynamicFormula.conjList_nil, DynamicFormula.propEval_imp,
-        DynamicFormula.propEval_top]
-      cases (DynamicFormula.conjList l₁).propEval w <;> rfl
-  | cons a tl ih =>
-    have ha := hdTreeAndElimList δ l₁ a (hsub a List.mem_cons_self)
-    have htl := ih fun x hx ↦ hsub x (List.mem_cons_of_mem a hx)
-    exact .mp (.mp (.taut fun w ↦ by
-      rw [DynamicFormula.conjList_cons]
-      simp only [DynamicFormula.propEval_imp, DynamicFormula.propEval_and]
-      cases (DynamicFormula.conjList l₁).propEval w <;> cases a.propEval w <;>
-        cases (DynamicFormula.conjList tl).propEval w <;> rfl) ha) htl
+    HDDerivTree δ Feeds ((DynamicFormula.conjList l₁).imp (DynamicFormula.conjList l₂)) :=
+  .taut fun w ↦ by
+    rw [DynamicFormula.propEval_imp, Bool.or_eq_true, Bool.not_eq_true', Bool.eq_false_iff,
+      ne_eq, DynamicFormula.propEval_conjList, DynamicFormula.propEval_conjList]
+    by_cases h : ∀ φ ∈ l₁, φ.propEval w = true
+    · exact Or.inr fun φ hφ ↦ h φ (hsub φ hφ)
+    · exact Or.inl h
 
 /-- Extensionality of list conjunction in $H_D$-derivation trees for lists with equal element
 membership. -/
 noncomputable def hdTreeConjListExt (δ : Set P → Set P → ℝ)
     {l₁ l₂ : List (DynamicFormula P Ω m Feeds)} (hext : ∀ x, x ∈ l₁ ↔ x ∈ l₂) :
     HDDerivTree δ Feeds ((DynamicFormula.conjList l₁).iff (DynamicFormula.conjList l₂)) :=
-  .mp (.mp (.taut fun w ↦ by
-    simp only [DynamicFormula.propEval_imp, DynamicFormula.propEval_iff]
-    cases (DynamicFormula.conjList l₁).propEval w <;>
-      cases (DynamicFormula.conjList l₂).propEval w <;> rfl)
-    (hdTreeImpConjList δ l₁ l₂ fun x hx ↦ (hext x).mpr hx))
-    (hdTreeImpConjList δ l₂ l₁ fun x hx ↦ (hext x).mp hx)
+  .taut fun w ↦ by
+    rw [DynamicFormula.propEval_iff, beq_iff_eq, Bool.eq_iff_iff,
+      DynamicFormula.propEval_conjList, DynamicFormula.propEval_conjList]
+    exact forall_congr' fun x ↦ imp_congr_left (hext x)
 
 /-- Rule $(\mathrm{Gen}_@)$ in $H_D$: from $\vdash_{H_D} \varphi$ derive
 $\vdash_{H_D} @_i \varphi$. -/

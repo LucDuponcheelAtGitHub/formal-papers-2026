@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiangdong Ai, Yizhe Ji, Xiaopan Lian, Kun
    Yang, "Effect of edge-stretching on Steklov eigenvalues and sharp Steklov eigenvalue bounds
-   on leaf--boundary trees", arXiv:2603.26251, https://arxiv.org/abs/2603.26251. Original paper
+   on leaf--boundary trees", arXiv:2603.26251v2, https://arxiv.org/abs/2603.26251. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,8 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2603_26251.DirichletToNeumann
+public import PaperLib.Combinatorics.Caterpillar.Basic
+public import PaperLib.Combinatorics.SpectralGraph.Steklov
 
+import Papers.arxiv_2603_26251.DirichletToNeumann
 import PaperLib.Combinatorics.SimpleGraph.TreeSplitting
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
@@ -21,10 +23,10 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 /-!
 # Upper Bound on Higher Steklov Eigenvalues for Leaf--Boundary Trees
 
-This module formalizes Section 2.5 (`subsec:lambdak`) and the general higher-eigenvalue bound
-(`\label{thm:lambdak}`, `final2.tex:345-351, 661-714`) of `arXiv:2603.26251`: for every finite tree
-`T` on at least `3` vertices with leaf boundary `δΩ = T.leafFinset` of cardinality `ℓ`, maximum
-degree at most `D`, and index `1 ≤ k ≤ ℓ`,
+This module formalizes Section 2.5 (`final2.tex:661-714`) and the general higher-eigenvalue bound
+(Theorem 1.8, Eq. (9), `final2.tex:345-351, 661-714`) of `arXiv:2603.26251v2`: for every finite
+tree `T` on at least `3` vertices with leaf boundary `δΩ = T.leafFinset` of cardinality `ℓ`,
+maximum degree at most `D`, and index `1 ≤ k ≤ ℓ`,
 `T.steklovEigenvalue T.leafFinset k ≤ min 1 (16 * D * k / ℓ)`.
 
 ## Main declarations
@@ -38,22 +40,30 @@ degree at most `D`, and index `1 ≤ k ≤ ℓ`,
 - `Papers.arxiv_2603_26251.exists_indepSet_degree_le_two_of_isTree`: every finite tree on `4 * k`
   vertices (`1 ≤ k`) contains an independent set of size `k` whose vertices have degree at most `2`.
 - `Papers.arxiv_2603_26251.steklovEigenvalue_le_min_one_sixteen_mul_of_isTree`,
-  `Papers.arxiv_2603_26251.steklovEigenvalue_le_min_one_sixteen_maxDegree_mul_of_isTree`:
-  general higher Steklov eigenvalue upper bound `λ_k(T, δΩ) ≤ min(1, 16 * D * k / ℓ)`.
+  `Papers.arxiv_2603_26251.steklovEigenvalue_le_min_one_sixteen_maxDegree_mul_of_isTree`,
+  `Papers.arxiv_2603_26251.steklovEigenvalue_le_min_one_sixteen_mul_of_isTree_of_isIndepSet`,
+  `Papers.arxiv_2603_26251.steklovEigenvalue_le_sixteen_mul_of_isTree`:
+  general higher Steklov eigenvalue upper bound `λ_k(T, δΩ) ≤ min(1, 16 * D * k / ℓ)` and the
+  unconditional `16 * D * k / ℓ` bound for all finite trees.
 
 ## Source correspondence
 
-- `\label{thm:lambdak}`, `\label{subsec:lambdak}`
-  (`final2.tex:345-351, 661-714`): `exists_heavy_tree_partition`, `partitionQuotientGraph`,
-  `isTree_partitionQuotientGraph`, `exists_indepSet_degree_le_two_of_isTree`,
-  `steklovEigenvalue_le_min_one_sixteen_mul_of_isTree`,
-  `steklovEigenvalue_le_min_one_sixteen_maxDegree_mul_of_isTree`.
+- Theorem 1.8, Eq. (9), and Section 2.5 (`final2.tex:345-351, 362, 661-714`):
+  `exists_heavy_tree_partition`, `partitionQuotientGraph`, `isTree_partitionQuotientGraph`,
+  `exists_indepSet_degree_le_two_of_isTree`, `steklovEigenvalue_le_min_one_sixteen_mul_of_isTree`,
+  `steklovEigenvalue_le_min_one_sixteen_maxDegree_mul_of_isTree`,
+  `steklovEigenvalue_le_min_one_sixteen_mul_of_isTree_of_isIndepSet`,
+  `steklovEigenvalue_le_sixteen_mul_of_isTree`.
 
 ## Formalization Notes
 
-- As in `\label{cor:leq1}` (`DirichletToNeumann.lean`), `\label{thm:lambdak}` requires
-  `3 ≤ Fintype.card V` (equivalently, no two leaves are adjacent); on `K_2`
+- As in Corollary 2.3 (`DirichletToNeumann.lean`), the `min 1` bound in Theorem 1.8 requires
+  `3 ≤ Fintype.card V` (equivalently, no two leaves are adjacent, the standing assumption at
+  `final2.tex:362`, formalized in
+  `steklovEigenvalue_le_min_one_sixteen_mul_of_isTree_of_isIndepSet`); on `K_2`
   (`Fintype.card V = 2`, `D = 1`, `ℓ = 2`, `k = 2`), `λ_2(K_2, δΩ) = 2 > min(1, 16) = 1`.
+  The bound `λ_k(T, δΩ) ≤ 16 * D * k / ℓ` holds unconditionally for all finite trees including `K_2`
+  (`steklovEigenvalue_le_sixteen_mul_of_isTree`).
 -/
 
 public section
@@ -379,7 +389,7 @@ section QuotientTree
 
 /-- Quotient simple graph obtained by contracting a family `C : ι → Finset V` of vertex subsets of
 `G`: distinct indices `i ≠ j` are adjacent iff an edge of `G` joins `C i` and `C j`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def partitionQuotientGraph {V ι : Type*} (G : SimpleGraph V) (C : ι → Finset V) :
     SimpleGraph ι where
   Adj i j := i ≠ j ∧ ∃ u ∈ C i, ∃ v ∈ C j, G.Adj u v
@@ -829,6 +839,133 @@ theorem steklovEigenvalue_le_min_one_sixteen_maxDegree_mul_of_isTree
     T.steklovEigenvalue T.leafFinset k ≤
       min 1 (16 * (T.maxDegree : ℝ) * (k : ℝ) / (T.leafFinset.card : ℝ)) :=
   steklovEigenvalue_le_min_one_sixteen_mul_of_isTree hT hcard le_rfl hk1 hk2
+
+private lemma three_le_card_of_isIndepSet_leafFinset {V : Type*} [Fintype V]
+    {T : SimpleGraph V}
+    (hindep : T.IsIndepSet (T.leafFinset : Set V)) (hne : T.leafFinset.Nonempty) :
+    3 ≤ Fintype.card V := by
+  classical
+  obtain ⟨a, ha⟩ := hne
+  have ha_deg : T.degree a = 1 := (T.isLeaf_iff_degree_eq_one).mp ((T.mem_leafFinset).mp ha)
+  obtain ⟨b, hb_mem⟩ :=
+    Finset.card_pos.mp (by rw [T.card_neighborFinset_eq_degree, ha_deg]; omega)
+  have hab : T.Adj a b := (T.mem_neighborFinset a b).mp hb_mem
+  have hb_not_leaf : b ∉ T.leafFinset := fun hb ↦ hindep ha hb hab.ne hab
+  have hb_pos : 0 < T.degree b := by
+    rw [← T.card_neighborFinset_eq_degree]
+    exact Finset.card_pos.mpr ⟨a, (T.mem_neighborFinset b a).mpr hab.symm⟩
+  have hb_deg2 : 2 ≤ T.degree b := by
+    by_contra hlt
+    have hb1 : T.degree b = 1 := by omega
+    exact hb_not_leaf ((T.mem_leafFinset).mpr ((T.isLeaf_iff_degree_eq_one).mpr hb1))
+  have hb_not_nbr : b ∉ T.neighborFinset b := T.notMem_neighborFinset_self b
+  have hcard_sub : (insert b (T.neighborFinset b)).card ≤ Fintype.card V :=
+    Finset.card_le_univ _
+  rw [Finset.card_insert_of_notMem hb_not_nbr, T.card_neighborFinset_eq_degree] at hcard_sub
+  omega
+
+/-- **Theorem 1.8 under the standing non-adjacency assumption** (`final2.tex:345-351, 362`):
+for any finite tree `T` whose leaves form an independent set, with maximum degree at most `D`
+and `1 ≤ k ≤ T.leafFinset.card`,
+`T.steklovEigenvalue T.leafFinset k ≤ min 1 (16 * D * k / T.leafFinset.card)`. -/
+theorem steklovEigenvalue_le_min_one_sixteen_mul_of_isTree_of_isIndepSet
+    {V : Type*} [Fintype V] {T : SimpleGraph V} [DecidableRel T.Adj]
+    (hT : T.IsTree) (hindep : T.IsIndepSet (T.leafFinset : Set V)) {D : ℕ}
+    (hdeg : T.maxDegree ≤ D) {k : ℕ} (hk1 : 1 ≤ k) (hk2 : k ≤ T.leafFinset.card) :
+    T.steklovEigenvalue T.leafFinset k ≤
+      min 1 (16 * (D : ℝ) * (k : ℝ) / (T.leafFinset.card : ℝ)) :=
+  steklovEigenvalue_le_min_one_sixteen_mul_of_isTree hT
+    (three_le_card_of_isIndepSet_leafFinset hindep
+      (Finset.card_pos.mp (by omega))) hdeg hk1 hk2
+
+/-- Unconditional `16 * D * k / ℓ` upper bound in Theorem 1.8 (`final2.tex:345-351`), holding
+for every finite tree `T` (including `K_2`) with `T.maxDegree ≤ D` and
+`1 ≤ k ≤ T.leafFinset.card`. -/
+theorem steklovEigenvalue_le_sixteen_mul_of_isTree
+    {V : Type*} [Fintype V] {T : SimpleGraph V} [DecidableRel T.Adj]
+    (hT : T.IsTree) {D : ℕ} (hdeg : T.maxDegree ≤ D)
+    {k : ℕ} (hk1 : 1 ≤ k) (hk2 : k ≤ T.leafFinset.card) :
+    T.steklovEigenvalue T.leafFinset k ≤
+      16 * (D : ℝ) * (k : ℝ) / (T.leafFinset.card : ℝ) := by
+  classical
+  by_cases hcard : 3 ≤ Fintype.card V
+  · exact (steklovEigenvalue_le_min_one_sixteen_mul_of_isTree hT hcard hdeg hk1 hk2).trans
+      (min_le_right _ _)
+  · obtain ⟨a, ha⟩ := Finset.card_pos.mp (by omega : 0 < T.leafFinset.card)
+    have ha_deg : T.degree a = 1 := (T.isLeaf_iff_degree_eq_one).mp ((T.mem_leafFinset).mp ha)
+    obtain ⟨b, hb_mem⟩ :=
+      Finset.card_pos.mp (by rw [T.card_neighborFinset_eq_degree, ha_deg]; omega)
+    have hab : T.Adj a b := (T.mem_neighborFinset a b).mp hb_mem
+    have hcard_ge2 : 2 ≤ Fintype.card V :=
+      Fintype.one_lt_card_iff.mpr ⟨a, b, hab.ne⟩
+    have hcard2 : Fintype.card V = 2 := by omega
+    have hD1 : 1 ≤ D := (ha_deg ▸ T.degree_le_maxDegree a).trans hdeg
+    have huniv : (Finset.univ : Finset V) = {a, b} := by
+      refine (Finset.eq_of_subset_of_card_le (Finset.subset_univ _) ?_).symm
+      rw [Finset.card_pair hab.ne, Finset.card_univ, hcard2]
+    have hdeg_le1 : ∀ x : V, T.degree x ≤ 1 := fun x ↦ by
+      have := T.degree_lt_card_verts x
+      omega
+    have hb_deg : T.degree b = 1 := by
+      have hpos : 0 < T.degree b := by
+        rw [← T.card_neighborFinset_eq_degree]
+        exact Finset.card_pos.mpr ⟨a, (T.mem_neighborFinset b a).mpr hab.symm⟩
+      have := hdeg_le1 b; omega
+    have hleaf_univ : T.leafFinset = Finset.univ := by
+      ext x; rw [T.mem_leafFinset, T.isLeaf_iff_degree_eq_one]
+      refine ⟨fun _ ↦ Finset.mem_univ x, fun _ ↦ ?_⟩
+      have hx : x ∈ ({a, b} : Finset V) := huniv ▸ Finset.mem_univ x
+      rcases Finset.mem_insert.mp hx with rfl | hx
+      · exact ha_deg
+      · rw [Finset.mem_singleton.mp hx]; exact hb_deg
+    have hℓ : T.leafFinset.card = 2 := by rw [hleaf_univ, Finset.card_univ, hcard2]
+    have hk_le2 : k ≤ 2 := by omega
+    have hmono2 : T.steklovEigenvalue T.leafFinset k ≤ T.steklovEigenvalue T.leafFinset 2 :=
+      T.steklovEigenvalue_mono hk1 hk_le2 (by omega)
+    have hbound2 : T.steklovEigenvalue T.leafFinset 2 ≤ 2 := by
+      refine csInf_le (T.bddBelow_steklovUpperBounds T.leafFinset (by omega : 1 ≤ 2)) ?_
+      refine ⟨⊤, ?_, ?_, fun f _ ↦ ?_⟩
+      · rw [finrank_top, Module.finrank_fintype_fun_eq_card, hcard2]
+      · intro f _ hf; exact funext fun x ↦ hf x (hleaf_univ ▸ Finset.mem_univ x)
+      · rw [hleaf_univ, boundaryNormSq_def, T.edgeDirichletEnergy_def]
+        have h1 : ∑ x : V, ∑ y : V, (if T.Adj x y then (f x - f y) ^ 2 else 0) ≤
+            ∑ x : V, ∑ y : V, (if T.Adj x y then 2 * f x ^ 2 + 2 * f y ^ 2 else 0) := by
+          refine Finset.sum_le_sum fun x _ ↦ Finset.sum_le_sum fun y _ ↦ ?_
+          split_ifs
+          · nlinarith [sq_nonneg (f x + f y)]
+          · exact le_rfl
+        have h2 : ∑ x : V, ∑ y : V, (if T.Adj x y then 2 * f x ^ 2 + 2 * f y ^ 2 else 0) =
+            4 * ∑ x : V, (T.degree x : ℝ) * f x ^ 2 := by
+          have hsplit : ∀ x y : V,
+              (if T.Adj x y then 2 * f x ^ 2 + 2 * f y ^ 2 else 0) =
+                (if T.Adj x y then 2 * f x ^ 2 else 0) +
+                  (if T.Adj x y then 2 * f y ^ 2 else 0) := fun x y ↦ by split_ifs <;> ring
+          simp_rw [hsplit, Finset.sum_add_distrib]
+          have hdeg_f : ∀ x : V, (Finset.univ.filter (T.Adj x)).card = T.degree x := fun x ↦ by
+            rw [← T.card_neighborFinset_eq_degree]; congr 1; ext y; simp [T.mem_neighborFinset]
+          have ha_sum : (∑ x : V, ∑ y : V, if T.Adj x y then 2 * f x ^ 2 else 0) =
+              2 * ∑ x : V, (T.degree x : ℝ) * f x ^ 2 := by
+            simp_rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, hdeg_f]
+            rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun x _ ↦ by ring
+          have hb_sum : (∑ x : V, ∑ y : V, if T.Adj x y then 2 * f y ^ 2 else 0) =
+              2 * ∑ y : V, (T.degree y : ℝ) * f y ^ 2 := by
+            rw [Finset.sum_comm]
+            have hsymm : ∀ x y : V, T.Adj y x ↔ T.Adj x y := fun x y ↦ T.adj_comm y x
+            simp_rw [hsymm, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, hdeg_f]
+            rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun y _ ↦ by ring
+          linarith
+        have h3 : 4 * ∑ x : V, (T.degree x : ℝ) * f x ^ 2 ≤ 4 * ∑ x : V, f x ^ 2 := by
+          refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun x _ ↦ ?_) (by norm_num)
+          have hdx : (T.degree x : ℝ) ≤ 1 := by exact_mod_cast hdeg_le1 x
+          nlinarith [sq_nonneg (f x)]
+        linarith
+    refine (hmono2.trans hbound2).trans ?_
+    rw [hℓ]
+    norm_num
+    rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 2)]
+    have hD_real : (1 : ℝ) ≤ (D : ℝ) := by exact_mod_cast hD1
+    have hk_real : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk1
+    nlinarith
 
 end SteklovBound
 

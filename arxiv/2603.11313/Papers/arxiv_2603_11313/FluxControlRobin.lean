@@ -31,20 +31,20 @@ as $(n, \alpha) \to (\infty, +\infty)$.
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.11313».d1Robin`..`d6Robin`, `costJ2Robin_eq`, `discreteCostJ2Robin_eq`:
+* `Papers.arxiv_2603_11313.d1Robin`..`d6Robin`, `costJ2Robin_eq`, `discreteCostJ2Robin_eq`:
   explicit polynomial representations of $J_{2\alpha}(q)$ and $J_{2\alpha}^h(q)$.
-* `Papers.«arxiv-2603.11313».qRobinOp`, `costJ2Robin_unique_minimizer`,
+* `Papers.arxiv_2603_11313.qRobinOp`, `costJ2Robin_unique_minimizer`,
   `tendsto_costJ2Robin_atTop`, `tendsto_qRobinOp_atTop`: continuous Robin optimal flux and its
   $\alpha \to \infty$ limit to $(P_2)$.
-* `Papers.«arxiv-2603.11313».b1FluxRobin`, `b2FluxRobinStated`, `b2FluxRobinCorr`,
+* `Papers.arxiv_2603_11313.b1FluxRobin`, `b2FluxRobinStated`, `b2FluxRobinCorr`,
   `qRobinHopStated`, `qRobinHopCorr`, `discreteCostJ2Robin_unique_minimizer`,
   `discreteCostJ2Robin_qRobinHopCorr_lt_stated`: repaired and stated discrete optimal controls,
   unique global optimality of `qRobinHopCorr`, and strict suboptimality counterexample for
   `qRobinHopStated`.
-* `Papers.«arxiv-2603.11313».c7Robin`..`c11Robin`,
+* `Papers.arxiv_2603_11313.c7Robin`..`c11Robin`,
   `tendsto_c7Robin_atTop`..`tendsto_c11Robin_atTop`: first-order error constants and their
   $\alpha \to \infty$ limits to $C_7, \dots, C_{11}$.
-* `Papers.«arxiv-2603.11313».tendsto_qhop_atTop`, `tendsto_qRobinHopCorr_atTop_nat`,
+* `Papers.arxiv_2603_11313.tendsto_qhop_atTop`, `tendsto_qRobinHopCorr_atTop_nat`,
   `tendsto_qRobinHopCorr_atTop_alpha`, `tendsto_qRobinHopCorr_prod_atTop`,
   `tendsto_discreteCostJ2Robin_opt_prod_atTop`,
   `tendsto_hNorm_discreteRobinState_opt_sub_exactState_qop_prod_atTop`: all single-parameter edges
@@ -53,14 +53,12 @@ as $(n, \alpha) \to (\infty, +\infty)$.
 
 ## Source correspondence
 
-* `arXiv:2603.11313v1`, Subsection 4.2 (`\label{sec4}`):
-  Equations `\label{J2alpha-Explicito}`, `\label{qalphaop}`, `\label{J2halpha-Explicito}`, Lemma
-  `\label{Lema 4.4}`, Equations `\label{qhalphaop}`–`\label{J2halpha qhalphaop-J2alpha qalphaop}`,
-  Equation `\label{difu-problema2alpha}`, and the convergence diagram concluding Section 4.
+* `arXiv:2603.11313v1`, Subsection 4.2: Equations (60)–(71), Lemma 12, Lemma 13, Lemma 14, and
+  Remarks 6–8 concluding Section 4.
 
 ## Formalization notes
 
-In `arXiv:2603.11313v1`, Subsection 4.2, Equation `\label{qhalphaop}` displays
+In `arXiv:2603.11313v1`, Subsection 4.2, Equation (66) (Lemma 13(a)) displays
 $B_{2\alpha} = (1 - 2 / (\alpha x_0))(D_{1\alpha} + M_2 / x_0^3)^{-1}$, whereas factoring
 $-g h^2 / (24 x_0)$ out of the unfactored minimizer formula
 $-g h^2 (x_0 / 12 + 1 / (6\alpha)) / (2 x_0^2 (D_{1\alpha} + M_2 / x_0^3))$ derived in the proof
@@ -80,7 +78,7 @@ open Filter MeasureTheory Set
 
 /-- Coefficient $D_{1\alpha} = \frac{1}{3} + \frac{1}{\alpha x_0} + \frac{1}{\alpha^2 x_0^2}$ in the
 explicit representation of $J_{2\alpha}(q)$. -/
-noncomputable def d1Robin (x₀ α : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def d1Robin (x₀ α : ℝ) : ℝ :=
   1 / 3 + 1 / (α * x₀) + 1 / (α ^ 2 * x₀ ^ 2)
 
 theorem d1Robin_def (x₀ α : ℝ) :
@@ -88,33 +86,33 @@ theorem d1Robin_def (x₀ α : ℝ) :
 
 /-- Coefficient $D_{2\alpha} = -\frac{5}{12} - \frac{5}{3 \alpha x_0} - \frac{2}{\alpha^2 x_0^2}$ in
 the explicit representation of $J_{2\alpha}(q)$. -/
-noncomputable def d2Robin (x₀ α : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def d2Robin (x₀ α : ℝ) : ℝ :=
   -(5 / 12) - 5 / (3 * α * x₀) - 2 / (α ^ 2 * x₀ ^ 2)
 
 theorem d2Robin_def (x₀ α : ℝ) :
     d2Robin x₀ α = -(5 / 12) - 5 / (3 * α * x₀) - 2 / (α ^ 2 * x₀ ^ 2) := by rfl
 
 /-- Coefficient $D_{3\alpha} = -1 - \frac{2}{\alpha x_0}$ in $J_{2\alpha}(q)$. -/
-noncomputable def d3Robin (x₀ α : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def d3Robin (x₀ α : ℝ) : ℝ :=
   -1 - 2 / (α * x₀)
 
 theorem d3Robin_def (x₀ α : ℝ) : d3Robin x₀ α = -1 - 2 / (α * x₀) := by rfl
 
 /-- Coefficient $D_{4\alpha} = \frac{2}{15} + \frac{2}{3 \alpha x_0} + \frac{1}{\alpha^2 x_0^2}$ in
 $J_{2\alpha}(q)$. -/
-noncomputable def d4Robin (x₀ α : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def d4Robin (x₀ α : ℝ) : ℝ :=
   2 / 15 + 2 / (3 * α * x₀) + 1 / (α ^ 2 * x₀ ^ 2)
 
 theorem d4Robin_def (x₀ α : ℝ) :
     d4Robin x₀ α = 2 / 15 + 2 / (3 * α * x₀) + 1 / (α ^ 2 * x₀ ^ 2) := by rfl
 
 /-- Constant coefficient $D_{5\alpha} = 1$ multiplying $(b - z_d)^2$ in $J_{2\alpha}(q)$. -/
-def d5Robin : ℝ := 1
+@[nolint defsWithUnderscore] def d5Robin : ℝ := 1
 
 theorem d5Robin_def : d5Robin = 1 := by rfl
 
 /-- Coefficient $D_{6\alpha} = \frac{2}{3} + \frac{2}{\alpha x_0}$ in $J_{2\alpha}(q)$. -/
-noncomputable def d6Robin (x₀ α : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def d6Robin (x₀ α : ℝ) : ℝ :=
   2 / 3 + 2 / (α * x₀)
 
 theorem d6Robin_def (x₀ α : ℝ) : d6Robin x₀ α = 2 / 3 + 2 / (α * x₀) := by rfl
@@ -165,7 +163,7 @@ theorem costJ2Robin_eq {x₀ y₀ α : ℝ} (hx₀ : 0 < x₀) (hy₀ : 0 ≤ y�
 /-- Continuous optimal boundary heat flux
 $q_{\alpha_{op}} = -(D_{2\alpha} g x_0^2 + D_{3\alpha}(b - z_d)) /
   (2 x_0 (D_{1\alpha} + M_2 / x_0^3))$ for problem $(P_{2\alpha})$. -/
-noncomputable def qRobinOp (x₀ α g b zd M₂ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def qRobinOp (x₀ α g b zd M₂ : ℝ) : ℝ :=
   -(d2Robin x₀ α * g * x₀ ^ 2 + d3Robin x₀ α * (b - zd)) /
     (2 * x₀ * (d1Robin x₀ α + M₂ / x₀ ^ 3))
 
@@ -235,7 +233,7 @@ theorem tendsto_qRobinOp_atTop {x₀ M₂ : ℝ} (hx₀ : 0 < x₀) (hM₂ : 0 <
   rw [qRobinOp_def, d1Robin_def, d2Robin_def, d3Robin_def]; dsimp [P]
   simp only [div_eq_mul_inv]; ring
 
-/-! ### Discrete Robin problem $(P_{2\alpha}^h)$, cost rate, and the $B_{2\alpha}$ erratum -/
+/-! ### Discrete Robin problem $(P_{2\alpha}^h)$, cost rate, and the $B_{2\alpha}$ discrepancy -/
 
 /-- Explicit polynomial representation of the discrete Robin boundary flux cost functional
 $J_{2\alpha}^h(q)$ as a perturbation of $J_{2\alpha}(q)$ in powers of $h = x_0 / n$. -/
@@ -258,7 +256,7 @@ theorem discreteCostJ2Robin_eq {x₀ y₀ α : ℝ} {n : ℕ} (hx₀ : 0 < x₀)
   ring
 
 /-- Asymptotic first-order constant $C_{7\alpha}$ for $|J_{2\alpha}^h(q) - J_{2\alpha}(q)|$. -/
-noncomputable def c7Robin (x₀ y₀ α g q b zd : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c7Robin (x₀ y₀ α g q b zd : ℝ) : ℝ :=
   (1 / 2) * x₀ ^ 2 * y₀ *
     |g * (q * x₀ / 3 - 5 * g * x₀ ^ 2 / 24 - (b - zd) / 2 +
       3 * q / (2 * α) - 7 * g * x₀ / (6 * α) -
@@ -309,7 +307,7 @@ theorem tendsto_abs_discreteCostJ2Robin_sub_costJ2Robin_div_meshStep {x₀ y₀ 
 /-- Auxiliary coefficient
 $B_{1\alpha} = (1 + 9 / (2 \alpha x_0) + 6 / (\alpha^2 x_0^2)) (D_{1\alpha} + M_2 / x_0^3)^{-1}$
 in $q_{\alpha_{op}}^h$. -/
-noncomputable def b1FluxRobin (x₀ α M₂ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def b1FluxRobin (x₀ α M₂ : ℝ) : ℝ :=
   (1 + 9 / (2 * α * x₀) + 6 / (α ^ 2 * x₀ ^ 2)) * (d1Robin x₀ α + M₂ / x₀ ^ 3)⁻¹
 
 theorem b1FluxRobin_def (x₀ α M₂ : ℝ) :
@@ -319,7 +317,7 @@ theorem b1FluxRobin_def (x₀ α M₂ : ℝ) :
 /-- Literal stated coefficient
 $B_{2\alpha}^{\mathrm{stated}} = (1 - 2 / (\alpha x_0))(D_{1\alpha} + M_2 / x_0^3)^{-1}$ printed
 in the lemma display (with $-2/(\alpha x_0)$ in place of $+2/(\alpha x_0)$). -/
-noncomputable def b2FluxRobinStated (x₀ α M₂ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def b2FluxRobinStated (x₀ α M₂ : ℝ) : ℝ :=
   (1 - 2 / (α * x₀)) * (d1Robin x₀ α + M₂ / x₀ ^ 3)⁻¹
 
 theorem b2FluxRobinStated_def (x₀ α M₂ : ℝ) :
@@ -328,7 +326,7 @@ theorem b2FluxRobinStated_def (x₀ α M₂ : ℝ) :
 /-- Repaired coefficient
 $B_{2\alpha} = \left(1 + \frac{2}{\alpha x_0}\right)(D_{1\alpha} + M_2 / x_0^3)^{-1}$ matching the
 unfactored critical-point equation for $J_{2\alpha}^h$. -/
-noncomputable def b2FluxRobinCorr (x₀ α M₂ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def b2FluxRobinCorr (x₀ α M₂ : ℝ) : ℝ :=
   (1 + 2 / (α * x₀)) * (d1Robin x₀ α + M₂ / x₀ ^ 3)⁻¹
 
 theorem b2FluxRobinCorr_def (x₀ α M₂ : ℝ) :
@@ -336,6 +334,7 @@ theorem b2FluxRobinCorr_def (x₀ α M₂ : ℝ) :
 
 /-- Candidate discrete Robin control evaluated with the literal stated coefficient
 `b2FluxRobinStated`. -/
+@[nolint defsWithUnderscore]
 noncomputable def qRobinHopStated (x₀ : ℝ) (n : ℕ) (α g b zd M₂ : ℝ) : ℝ :=
   qRobinOp x₀ α g b zd M₂ - b1FluxRobin x₀ α M₂ * (g * meshStep x₀ n / 6) -
     b2FluxRobinStated x₀ α M₂ * (g * meshStep x₀ n ^ 2 / (24 * x₀))
@@ -348,6 +347,7 @@ theorem qRobinHopStated_def (x₀ : ℝ) (n : ℕ) (α g b zd M₂ : ℝ) :
 /-- True discrete optimal boundary heat flux
 $q_{\alpha_{op}}^h = q_{\alpha_{op}} - B_{1\alpha} \frac{g h}{6} - B_{2\alpha} \frac{g h^2}{24 x_0}$
 for problem $(P_{2\alpha}^h)$ using `b2FluxRobinCorr`. -/
+@[nolint defsWithUnderscore]
 noncomputable def qRobinHopCorr (x₀ : ℝ) (n : ℕ) (α g b zd M₂ : ℝ) : ℝ :=
   qRobinOp x₀ α g b zd M₂ - b1FluxRobin x₀ α M₂ * (g * meshStep x₀ n / 6) -
     b2FluxRobinCorr x₀ α M₂ * (g * meshStep x₀ n ^ 2 / (24 * x₀))
@@ -430,14 +430,14 @@ theorem discreteCostJ2Robin_qRobinHopCorr_lt_stated :
 
 /-- Asymptotic first-order constant $C_{8\alpha} = \left|\frac{g B_{1\alpha}}{6}\right|$ for
 $|q_{\alpha_{op}}^h - q_{\alpha_{op}}|$. -/
-noncomputable def c8Robin (x₀ α g M₂ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c8Robin (x₀ α g M₂ : ℝ) : ℝ :=
   |g * b1FluxRobin x₀ α M₂ / 6|
 
 theorem c8Robin_def (x₀ α g M₂ : ℝ) : c8Robin x₀ α g M₂ = |g * b1FluxRobin x₀ α M₂ / 6| := by rfl
 
 /-- Asymptotic first-order constant $C_{9\alpha}$ for
 $|J_{2\alpha}^h(q_{\alpha_{op}}^h) - J_{2\alpha}(q_{\alpha_{op}})|$. -/
-noncomputable def c9Robin (x₀ y₀ α g b zd M₂ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c9Robin (x₀ y₀ α g b zd M₂ : ℝ) : ℝ :=
   let qα := qRobinOp x₀ α g b zd M₂
   (x₀ ^ 2 * y₀ / 2) * |g| *
     |-(b1FluxRobin x₀ α M₂ / 6) *
@@ -555,7 +555,7 @@ theorem tendsto_abs_discreteCostJ2Robin_opt_sub_div_meshStep {x₀ y₀ α M₂ 
 
 /-- Asymptotic first-order constant $C_{10\alpha}$ for
 $\|u^h_{\alpha, q_{\alpha_{op}}^h} - u_{\alpha, q_{\alpha_{op}}}\|_H$. -/
-noncomputable def c10Robin (x₀ y₀ α g M₂ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c10Robin (x₀ y₀ α g M₂ : ℝ) : ℝ :=
   let B := b1FluxRobin x₀ α M₂
   |g| * x₀ * Real.sqrt (x₀ * y₀ / 108) *
     Real.sqrt
@@ -586,7 +586,7 @@ theorem c10Robin_radicand_eq_sos (x₀ α B : ℝ) :
 /-- Asymptotic first-order constant
 $C_{11\alpha} = \frac{|g|}{6}\sqrt{x_0 y_0 (12 - 6 B_{1\alpha} + B_{1\alpha}^2)}$ for
 $\|\partial_x u^h_{\alpha, q_{\alpha_{op}}^h} - \partial_x u_{\alpha, q_{\alpha_{op}}}\|_H$. -/
-noncomputable def c11Robin (x₀ y₀ α g M₂ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c11Robin (x₀ y₀ α g M₂ : ℝ) : ℝ :=
   (|g| / 6) * Real.sqrt (x₀ * y₀ * (12 - 6 * b1FluxRobin x₀ α M₂ + b1FluxRobin x₀ α M₂ ^ 2))
 
 theorem c11Robin_def (x₀ y₀ α g M₂ : ℝ) :

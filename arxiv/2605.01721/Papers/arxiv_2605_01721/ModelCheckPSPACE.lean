@@ -57,7 +57,8 @@ open Cslib Cslib.Complexity Turing.MultiTapeTM
 
 section PolyTimeChecker
 
-private theorem tokens_polyTime :
+/-- Prefix tokenization of LTL formulas is polynomial-time. -/
+theorem tokens_polyTime :
     ComputableInPolyTime LTLFormula.tokens encLTL (encList encLTLToken) :=
   ComputableInPolyTime.of_eq fun φ => (encLTL_apply φ).symm
 
@@ -132,14 +133,20 @@ theorem computableInPolyTime_checkWellFormed :
     exact (h1.bool_and' h2).bool_and' h3
   exact ((hinit.bool_and' hio).bool_and' htr).of_enc_eq fun _ => rfl
 
-private abbrev InitPar : Type := List ℕ × List Bool × List Bool
-private abbrev encInitPar : InitPar ↪ List Bool :=
+/-- Parameters for `initScanStep`: state labels, `X`-bits, and `U`-bits. -/
+abbrev InitPar : Type := List ℕ × List Bool × List Bool
+/-- Bit-string encoding of `InitPar`. -/
+abbrev encInitPar : InitPar ↪ List Bool :=
   encPair (encList encNat) (encPair encBits encBits)
-private abbrev InitAcc : Type := List Bool × Bool
-private abbrev encInitAcc : InitAcc ↪ List Bool :=
+/-- Accumulator for `initScanStep`: subformula stack and validity flag. -/
+abbrev InitAcc : Type := List Bool × Bool
+/-- Bit-string encoding of `InitAcc`. -/
+abbrev encInitAcc : InitAcc ↪ List Bool :=
   encPair (encList encBool) encBool
-private abbrev TokIdx : Type := (LTLKind × ℕ) × ℕ
-private abbrev encTokIdx : TokIdx ↪ List Bool :=
+/-- Indexed reverse-order LTL token `(token, reverseIndex)`. -/
+abbrev TokIdx : Type := (LTLKind × ℕ) × ℕ
+/-- Bit-string encoding of `TokIdx`. -/
+abbrev encTokIdx : TokIdx ↪ List Bool :=
   encPair encLTLToken encUnary
 
 private theorem initScanStepAt_polyTime (k : LTLKind) :
@@ -204,14 +211,16 @@ private theorem ltlKind_cases_polyTime {α β : Type} {encIn : α ↪ List Bool}
   refine h.of_enc_eq fun x => ?_
   cases tag x <;> rfl
 
-private theorem bitsAllNot_polyTime {α : Type} {encIn : α ↪ List Bool} {f : α → List Bool}
+/-- Testing that all bits in a bit-list are `false` is polynomial-time. -/
+theorem bitsAllNot_polyTime {α : Type} {encIn : α ↪ List Bool} {f : α → List Bool}
     (hf : ComputableInPolyTime f encIn encBits) :
     ComputableInPolyTime (fun x => (f x).all fun b => !b) encIn encBool :=
   ComputableInPolyTime.bitsAllWithInput (test := fun (_ : α) (b : Bool) => !b) hf
     (by simpa [Function.comp_def] using
       ComputableInPolyTime.bool_not.comp (ComputableInPolyTime.snd encIn encBool))
 
-private theorem initScanStep_polyTime :
+/-- Single token-scan step `initScanStep` is polynomial-time. -/
+theorem initScanStep_polyTime :
     ComputableInPolyTime
       (fun q : (InitPar × InitAcc) × TokIdx =>
         initScanStep q.1.1.1 q.1.1.2.1 q.1.1.2.2 q.1.2 q.2)
@@ -234,7 +243,8 @@ private lemma length_encList_encBool (l : List Bool) :
       List.length_cons, List.length_nil, ih]
     omega
 
-private theorem length_initScanStep_le (L : List ℕ) (x u : List Bool) (acc : InitAcc)
+/-- Encoded `InitAcc` grows by at most 6 bits per `initScanStep`. -/
+theorem length_initScanStep_le (L : List ℕ) (x u : List Bool) (acc : InitAcc)
     (item : TokIdx) :
     (encInitAcc (initScanStep L x u acc item)).length ≤ (encInitAcc acc).length + 6 := by
   have hst := length_initScanStep_fst_le L x u acc item
@@ -277,12 +287,16 @@ private theorem initScanFold_polyTime :
     fun _ acc item _ => length_initScanStep_le _ _ _ acc item
   exact hfold.of_enc_eq fun _ => rfl
 
-private abbrev ScanPar : Type := (List ℕ × List ℕ) × (ProdCfg × ProdCfg) × Bool
-private abbrev encScanPar : ScanPar ↪ List Bool :=
+/-- Parameters for `scanStep`: label pair, configuration pair, and `dEmpty` flag. -/
+abbrev ScanPar : Type := (List ℕ × List ℕ) × (ProdCfg × ProdCfg) × Bool
+/-- Bit-string encoding of `ScanPar`. -/
+abbrev encScanPar : ScanPar ↪ List Bool :=
   encPair (encPair (encList encNat) (encList encNat))
     (encPair (encPair encProdCfg encProdCfg) encBool)
-private abbrev ScanAcc : Type := List Bool × List Bool × Bool
-private abbrev encScanAcc : ScanAcc ↪ List Bool :=
+/-- Accumulator for `scanStep`: two subformula evaluation stacks and validity flag. -/
+abbrev ScanAcc : Type := List Bool × List Bool × Bool
+/-- Bit-string encoding of `ScanAcc`. -/
+abbrev encScanAcc : ScanAcc ↪ List Bool :=
   encPair (encList encBool) (encPair (encList encBool) encBool)
 
 private theorem scanStepAt_polyTime (k : LTLKind) :
@@ -362,7 +376,8 @@ private theorem scanStepAt_polyTime (k : LTLKind) :
     have hokU := (((hok.bool_and' hnxr).bool_and' hnxr').bool_and' hunf).bool_and' hdebt
     exact (hcons.comp (hur.prod htail₁₂)).prod ((hcons.comp (hur'.prod htail₂₂)).prod hokU)
 
-private theorem scanStep_polyTime :
+/-- Single token-scan step `scanStep` is polynomial-time. -/
+theorem scanStep_polyTime :
     ComputableInPolyTime
       (fun q : (ScanPar × ScanAcc) × TokIdx =>
         let p := q.1.1
@@ -381,7 +396,8 @@ private theorem scanStep_polyTime :
         p.2.1.2.xBits p.2.1.2.uBits p.2.1.2.dBits p.2.2 k q.2.1.2 q.2.2 q.1.2)
     htag scanStepAt_polyTime
 
-private theorem length_scanStep_le (L L' : List ℕ) (x u d x' u' d' : List Bool) (dEmpty : Bool)
+/-- Encoded `ScanAcc` grows by at most 12 bits per `scanStep`. -/
+theorem length_scanStep_le (L L' : List ℕ) (x u d x' u' d' : List Bool) (dEmpty : Bool)
     (acc : ScanAcc) (item : TokIdx) :
     (encScanAcc (scanStep L L' x u d x' u' d' dEmpty acc item)).length ≤
       (encScanAcc acc).length + 12 := by
@@ -572,14 +588,17 @@ private def cfgWidth (I : MCInstance) : ℕ :=
 private def cfgWord (I : MCInstance) (c : ProdCfg) : List Bool :=
   Cslib.BitString.padWord (cfgBudget I) (encProdCfg c)
 
-private def fitWidth (w : ℕ) (bs : List Bool) : List Bool :=
+/-- Truncate or zero-pad a bit-string to exact width `w`. -/
+@[expose] def fitWidth (w : ℕ) (bs : List Bool) : List Bool :=
   bs.take w ++ List.replicate (w - bs.length) false
 
-private theorem length_fitWidth (w : ℕ) (bs : List Bool) : (fitWidth w bs).length = w := by
+/-- Length of `fitWidth w bs` equals `w`. -/
+theorem length_fitWidth (w : ℕ) (bs : List Bool) : (fitWidth w bs).length = w := by
   simp only [fitWidth, List.length_append, List.length_take, List.length_replicate]
   omega
 
-private theorem fitWidth_of_length_eq {w : ℕ} {bs : List Bool} (h : bs.length = w) :
+/-- `fitWidth w bs = bs` whenever `bs.length = w`. -/
+theorem fitWidth_of_length_eq {w : ℕ} {bs : List Bool} (h : bs.length = w) :
     fitWidth w bs = bs := by
   simp [fitWidth, h]
 
@@ -797,7 +816,8 @@ private theorem cfgWord_polyTime :
     ((ComputableInPolyTime.of_eq (f := encProdCfg) fun _ => rfl).comp
       (ComputableInPolyTime.snd _ _))
 
-private theorem fitWidth_polyTime :
+/-- `fitWidth` is polynomial-time. -/
+theorem fitWidth_polyTime :
     ComputableInPolyTime (fun p : ℕ × List Bool => fitWidth p.1 p.2)
       (encPair encUnary encBits) encBits := by
   have hw := ComputableInPolyTime.fst encUnary encBits

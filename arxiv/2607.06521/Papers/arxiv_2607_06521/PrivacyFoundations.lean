@@ -25,68 +25,64 @@ import TauCeti.Analysis.Matrix.GramFactorization
 /-!
 # Classical and Quantum Differential Privacy Foundations for Quantum Sensor Networks
 
-This module formalizes Section 2.2 (`\label{subsec:classical-dp}`), Section 2.3
-(`\label{subsec:quantum-dp}`), and Section 2.4 (`\label{subsec:dp-in-sensing}`) of
-Daniel J. Spencer, Kaiyan Shi, Emil T. Khabiboulline, Gorjan Alagic, and Alexey V. Gorshkov,
-*Differentially private quantum sensor networks*, `arXiv:2607.06521v1`:
+This module formalizes Section 2.2 (`main.tex:262-406`), Section 2.3 (`main.tex:407-480`),
+and Section 2.4 (`main.tex:481-640`) of Daniel J. Spencer, Kaiyan Shi, Emil T. Khabiboulline,
+Gorjan Alagic, and Alexey V. Gorshkov, *Differentially private quantum sensor networks*,
+`arXiv:2607.06521v1`:
 
 1. **Classical differential privacy (Section 2.2)**:
    - Global and local $\varepsilon$-differential privacy (`IsClassicalGlobalDP`,
-     `IsClassicalLocalDP`, Definitions `\label{def:dataset}`, `\label{def:cgdp}`,
-     `\label{def:cldp}`), with the $n = 1$ equivalence bridging single-individual local privacy
-     and global privacy.
+     `IsClassicalLocalDP`, Definitions 2, 3, and 4, `main.tex:267-293`), with the $n = 1$
+     equivalence bridging single-individual local privacy and global privacy.
    - Additive error with failure probability $\zeta$ (`HasAdditiveError`,
-     Definition `\label{def:additive-error}`).
-   - Counting queries (`countingQueryFrac`, Definition `\label{def:counting-query}`) and the
+     Definition 5, `main.tex:301-307`).
+   - Counting queries (`countingQueryFrac`, Definition 6, `main.tex:313-318`) and the
      randomized response mechanism (`randomizedResponseMeasure`,
-     Definition `\label{def:randomized-response}`), with probability normalization,
+     Definition 7, `main.tex:322-332`), with probability normalization,
      $\varepsilon$-local differential privacy, and $\varepsilon / 2$ sharpness.
    - Global and local Laplace mechanisms (`globalLaplaceMechanism`, `localLaplaceMechanism`,
-     Definitions `\label{def:laplace-distribution}`, `\label{def:laplace-mechanism}`), variance
-     $2 b^2$, and pure $\varepsilon$-differential privacy
-     (Theorem `\label{thm:laplace-mechanism-properties}`).
+     Definitions 8 and 9, `main.tex:338-357`), variance $2 b^2$, and pure
+     $\varepsilon$-differential privacy (Theorem 1, `main.tex:361-363`).
    - Global Gaussian mechanism (`globalGaussianMechanism`,
-     Definition `\label{def:gaussian-mechanism}`), $(\varepsilon, \delta)$-differential privacy for
+     Definition 10, `main.tex:373-388`), $(\varepsilon, \delta)$-differential privacy for
      $\sigma = \kappa \cdot \mathrm{GS} / \varepsilon$ with $\kappa^2 \ge 2 \ln(1.25 / \delta)$
      in the small-budget regime $0 < \varepsilon \le 1$
-     (`globalGaussianMechanism_isDifferentiallyPrivate`,
-     Theorem `\label{thm:gaussian-mechanism-properties}`), and a formal counterexample refuting
-     the unguarded $\varepsilon > 1$ claim
+     (`globalGaussianMechanism_isDifferentiallyPrivate`, Theorem 2, `main.tex:392-394`), and a
+     formal counterexample refuting the unguarded $\varepsilon > 1$ claim
      (`globalGaussianMechanism_not_isDifferentiallyPrivate_gt_one`).
    - Sequential product composition (`composition_dp`, `composition_dp_const`,
-     Theorem `\label{thm:composition-thm}`) and Markov-kernel post-processing invariance
+     Theorem 3, `main.tex:398-403`) and Markov-kernel post-processing invariance
      (`isDifferentiallyPrivate_bind_kernel`).
 2. **Quantum differential privacy (Section 2.3)**:
    - Two-stage global and local quantum mechanisms (`QuantumMechanism`, `LocalQuantumMechanism`,
-     Definitions `\label{def:global-quantum-mechanism}`, `\label{def:local-quantum-mechanism}`)
-     encoding classical inputs into density matrices followed by a quantum channel, together with
-     $(\varepsilon, \delta)$-quantum global and local differential privacy (`IsQuantumGlobalDP`,
-     `IsQuantumLocalDP`, Definitions `\label{def:qgdp}`, `\label{def:qldp}`).
+     Definitions 11 and 13, `main.tex:410-439`) encoding classical inputs into density matrices
+     followed by a quantum channel, together with $(\varepsilon, \delta)$-quantum global and local
+     differential privacy (`IsQuantumGlobalDP`, `IsQuantumLocalDP`, Definitions 12 and 14,
+     `main.tex:420-450`).
    - Equivalence with quantum hockey-stick divergence
      `Matrix.hockeyStickDiv (Real.exp ε) ρ σ ≤ δ` (`quantumDP_iff_hockeyStickDiv`,
-     `quantumLocalDP_iff_hockeyStickDiv`,
-     Definition `\label{def:quantum-hockey-stick-divergence}`,
-     Theorem `\label{thm:hockey-stick-div}`), post-processing invariance under arbitrary quantum
-     channels (`quantumDP_postProcessing`, `quantumLocalDP_postProcessing`,
-     Theorem `\label{thm:post-prosessing}`), Laplace-averaged local quantum encodings
-     (`laplaceAveragedEncoding`, `laplaceAveragedEncoding_isQuantumLocalDP`), and finite-dimensional
-     rank-1 pure-state hockey-stick divergence (`pureStateHockeyStickFormula`, `rankOneFinTwo`,
-     `hockeyStickDiv_rankOneFinTwo`, `hockeyStickDiv_vecMulVec_star`).
+     `quantumLocalDP_iff_hockeyStickDiv`, Definition 15, Theorem 4, `main.tex:454-471`),
+     post-processing invariance under arbitrary quantum channels (`quantumDP_postProcessing`,
+     `quantumLocalDP_postProcessing`, Theorem 5, `main.tex:475-477`), Laplace-averaged local
+     quantum encodings (`laplaceAveragedEncoding`, `laplaceAveragedEncoding_isQuantumLocalDP`),
+     and finite-dimensional rank-1 pure-state hockey-stick divergence
+     (`pureStateHockeyStickFormula`, `rankOneFinTwo`, `hockeyStickDiv_rankOneFinTwo`,
+     `hockeyStickDiv_vecMulVec_star`).
 3. **Interpretation of differential privacy in sensing (Section 2.4)**:
-   - Binary hypothesis distinguishing advantage `dp_event_diff_le` (Eq. (611)), general
+   - Binary hypothesis distinguishing advantage `dp_event_diff_le` (`main.tex:611`), general
      $(\varepsilon, \delta)$ adversarial success probability bound `dp_hypothesis_succ_prob_le`
-     (Eq. (615)), pure $\varepsilon$-DP specialization `pure_dp_hypothesis_succ_prob_le`
-     (Eq. (621)), and $k$-query linear-sensitivity-scaled bound
-     `multi_query_scaled_succ_prob_le` (Eq. (637)).
+     (`main.tex:615`), pure $\varepsilon$-DP specialization `pure_dp_hypothesis_succ_prob_le`
+     (`main.tex:621`), and $k$-query linear-sensitivity-scaled bound
+     `multi_query_scaled_succ_prob_le` (`main.tex:637`).
 
 ## Formalization notes
 
-See `README.md#formalization-notes` (Item 1: Theorem `\label{thm:gaussian-mechanism-properties}`
-requires $0 < \varepsilon \le 1$, refuted for $\varepsilon > 1$ by
+See `README.md#formalization-notes` (Item 1: Theorem 2, `main.tex:392-394`, requires
+$0 < \varepsilon \le 1$, refuted for $\varepsilon > 1$ by
 `globalGaussianMechanism_not_isDifferentiallyPrivate_gt_one`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_06521
 
@@ -99,8 +95,8 @@ section ClassicalDP
 
 /-- Classical $\varepsilon$-global differential privacy for a randomized mechanism
 `M : (Fin n → X) → Measure Y` over $n$-row datasets `Fin n → X`
-(Definitions `\label{def:dataset}` and `\label{def:cgdp}`). -/
-def IsClassicalGlobalDP {X Y : Type*} [MeasurableSpace Y] {n : ℕ}
+(Definitions 2 and 3, `main.tex:267-282`). -/
+@[expose] def IsClassicalGlobalDP {X Y : Type*} [MeasurableSpace Y] {n : ℕ}
     (M : (Fin n → X) → Measure Y) (ε : ℝ) : Prop :=
   InformationTheory.IsDifferentiallyPrivate M ε 0
 
@@ -138,8 +134,8 @@ theorem isClassicalGlobalDP_of_forall {X Y : Type*} [MeasurableSpace Y] {n : ℕ
 
 /-- Classical $\varepsilon$-local differential privacy for a randomized mechanism
 `M : X → Measure Y` with respect to a neighboring relation `adj : X → X → Prop` on individual
-data points `X` (Definition `\label{def:cldp}`). -/
-def IsClassicalLocalDP {X Y : Type*} [MeasurableSpace Y]
+data points `X` (Definition 4, `main.tex:288-293`). -/
+@[expose] def IsClassicalLocalDP {X Y : Type*} [MeasurableSpace Y]
     (adj : X → X → Prop) (M : X → Measure Y) (ε : ℝ) : Prop :=
   ∀ x x' : X, adj x x' → InformationTheory.IsApproxIndistinguishable ε 0 (M x) (M x')
 
@@ -186,7 +182,7 @@ theorem isClassicalLocalDP_iff_isClassicalGlobalDP_fin_one {X Y : Type*} [Measur
   exact hG (fun _ : Fin 1 ↦ x) (fun _ : Fin 1 ↦ x')
     ((InformationTheory.adjacentDatasets_iff _ _).mpr ⟨0, fun i hi ↦ absurd (Fin.eq_zero i) hi⟩)
 
-/-- Additive error bound (Definition `\label{def:additive-error}`): a real-valued mechanism
+/-- Additive error bound (Definition 5, `main.tex:301-307`): a real-valued mechanism
 `M : X → Measure ℝ` has additive error at most `α` with probability `1 - ζ` on query `q` at `x`
 if `ENNReal.ofReal (1 - ζ) ≤ M x {y | |y - q x| ≤ α}`. -/
 def HasAdditiveError {X : Type*} (M : X → Measure ℝ) (q : X → ℝ) (x : X)
@@ -213,7 +209,7 @@ theorem hasAdditiveError_iff_real {X : Type*} {M : X → Measure ℝ} {q : X →
 
 /-- Counting query fraction $C'(D) = \frac{1}{n} \sum_{i=1}^n C(D_i)$ on an $n$-row dataset
 `D : Fin n → X` associated with a Boolean row predicate `C : X → Bool`
-(Definition `\label{def:counting-query}`). -/
+(Definition 6, `main.tex:313-318`). -/
 noncomputable def countingQueryFrac {X : Type*} {n : ℕ} (C : X → Bool) (D : Fin n → X) : ℝ :=
   (∑ i : Fin n, if C (D i) then (1 : ℝ) else 0) / (n : ℝ)
 
@@ -252,7 +248,7 @@ theorem abs_countingQueryFrac_sub_le_of_adjacentDatasets {X : Type*} {n : ℕ}
   cases C (D i₀) <;> cases C (D' i₀) <;> norm_num
 
 /-- Randomized response distribution on `Bool` with privacy parameter `ε` and true bit `b`
-(Definition `\label{def:randomized-response}`, Eq. (325)): outputs `b` with probability
+(Definition 7, `main.tex:322-332`): outputs `b` with probability
 `e^ε / (e^ε + 1)` and `!b` with probability `1 / (e^ε + 1)`. -/
 noncomputable def randomizedResponseMeasure (ε : ℝ) (b : Bool) : Measure Bool :=
   ENNReal.ofReal (Real.exp ε / (Real.exp ε + 1)) • Measure.dirac b +
@@ -288,7 +284,7 @@ theorem measureReal_randomizedResponseMeasure (ε : ℝ) (b : Bool) (E : Set Boo
     simp [hb, hnb, ENNReal.toReal_add, hp1, hp2]
 
 /-- For `0 ≤ ε`, the randomized response mechanism `x ↦ randomizedResponseMeasure ε (C x)` is
-$\varepsilon$-locally differentially private (Eqs. (325)–(334)). -/
+$\varepsilon$-locally differentially private (`main.tex:325-334`). -/
 theorem randomizedResponse_isClassicalLocalDP {X : Type*} (adj : X → X → Prop)
     (C : X → Bool) {ε : ℝ} (hε : 0 ≤ ε) :
     IsClassicalLocalDP adj (fun x ↦ randomizedResponseMeasure ε (C x)) ε := by
@@ -333,19 +329,19 @@ theorem randomizedResponse_not_isClassicalLocalDP_half {ε : ℝ} (hε : 0 < ε)
   linarith [Real.exp_lt_exp.mpr (half_lt_self hε)]
 
 /-- Global Laplace mechanism $\mathcal{M}^{\mathrm{Lap}}_{c,\mathrm{GS}}(D) = q(D) +
-\mathrm{Lap}(\mathrm{GS}/\varepsilon)$ (Definition `\label{def:laplace-mechanism}`). -/
-noncomputable def globalLaplaceMechanism {X : Type*} {n : ℕ}
+\mathrm{Lap}(\mathrm{GS}/\varepsilon)$ (Definition 9, `main.tex:348-357`). -/
+@[expose] noncomputable def globalLaplaceMechanism {X : Type*} {n : ℕ}
     (q : (Fin n → X) → ℝ) (gs ε : ℝ) (D : Fin n → X) : Measure ℝ :=
   TauCeti.Probability.laplaceMeasure (q D) (gs / ε)
 
 /-- Local Laplace mechanism $\mathcal{M}^{\mathrm{Lap},\ell}_{c,\mathrm{LS}}(x) = q(x) +
-\mathrm{Lap}(\mathrm{LS}/\varepsilon)$ (Section `\label{subsec:classical-dp}`, Eq. (367)). -/
-noncomputable def localLaplaceMechanism {X : Type*}
+\mathrm{Lap}(\mathrm{LS}/\varepsilon)$ (Section 2.2, `main.tex:367`). -/
+@[expose] noncomputable def localLaplaceMechanism {X : Type*}
     (q : X → ℝ) (ls ε : ℝ) (x : X) : Measure ℝ :=
   TauCeti.Probability.laplaceMeasure (q x) (ls / ε)
 
 /-- The variance of $\mathrm{Lap}(\mu, b)$ for $b > 0$ equals $2 b^2$
-(Definition `\label{def:laplace-distribution}`). -/
+(Definition 8, `main.tex:338-344`). -/
 theorem laplaceNoise_variance {b : ℝ} (hb : 0 < b) (μ : ℝ) :
     ProbabilityTheory.variance id (TauCeti.Probability.laplaceMeasure μ b) = 2 * b ^ 2 :=
   TauCeti.Probability.variance_id_laplaceMeasure hb μ
@@ -357,7 +353,7 @@ theorem laplaceNoise_second_central_moment {b : ℝ} (hb : 0 < b) (μ : ℝ) :
   InformationTheory.integral_sq_sub_laplaceMeasure hb μ
 
 /-- Global Laplace mechanism is $\varepsilon$-globally differentially private
-(Theorem `\label{thm:laplace-mechanism-properties}`). -/
+(Theorem 1, `main.tex:361-363`). -/
 theorem globalLaplaceMechanism_isClassicalGlobalDP {X : Type*} {n : ℕ}
     {q : (Fin n → X) → ℝ} {gs ε : ℝ} (hgs : 0 < gs) (hε : 0 < ε)
     (hq : ∀ D D' : Fin n → X, InformationTheory.AdjacentDatasets D D' → |q D - q D'| ≤ gs) :
@@ -365,7 +361,7 @@ theorem globalLaplaceMechanism_isClassicalGlobalDP {X : Type*} {n : ℕ}
   InformationTheory.isDifferentiallyPrivate_laplaceScalar hgs hε hq
 
 /-- Local Laplace mechanism is $\varepsilon$-locally differentially private
-(Section `\label{subsec:classical-dp}`). -/
+(Section 2.2, `main.tex:365-370`). -/
 theorem localLaplaceMechanism_isClassicalLocalDP {X : Type*}
     {adj : X → X → Prop} {q : X → ℝ} {ls ε : ℝ} (hls : 0 < ls) (hε : 0 < ε)
     (hq : ∀ x x' : X, adj x x' → |q x - q x'| ≤ ls) :
@@ -381,8 +377,8 @@ theorem localLaplaceMechanism_isClassicalLocalDP {X : Type*}
 
 /-- Global Gaussian mechanism $\mathcal{M}^{\mathrm{Gauss}}_{c,\mathrm{GS}}(D) = q(D) +
 \mathcal{N}(0, \sigma^2)$ with $\sigma = \kappa \cdot \mathrm{GS} / \varepsilon$
-(Definition `\label{def:gaussian-mechanism}`). -/
-noncomputable def globalGaussianMechanism {X : Type*} {n : ℕ}
+(Definition 10, `main.tex:373-388`). -/
+@[expose] noncomputable def globalGaussianMechanism {X : Type*} {n : ℕ}
     (q : (Fin n → X) → ℝ) (gs ε κ : ℝ) (D : Fin n → X) : Measure ℝ :=
   ProbabilityTheory.gaussianReal (q D) ⟨(κ * gs / ε) ^ 2, sq_nonneg _⟩
 
@@ -396,7 +392,7 @@ theorem globalGaussianMechanism_second_central_moment {X : Type*} {n : ℕ}
 /-- Global Gaussian mechanism with $\sigma = \kappa \cdot \mathrm{GS} / \varepsilon$ and
 $\kappa^2 \ge 2 \ln(1.25 / \delta)$ ($0 < \varepsilon \le 1$, $\delta > 0$) is
 $(\varepsilon, \delta)$-differentially private
-(Theorem `\label{thm:gaussian-mechanism-properties}`). -/
+(Theorem 2, `main.tex:392-394`). -/
 theorem globalGaussianMechanism_isDifferentiallyPrivate {X : Type*} {n : ℕ}
     {q : (Fin n → X) → ℝ} {gs ε δ κ : ℝ} (hgs : 0 < gs) (hε : 0 < ε) (hε1 : ε ≤ 1)
     (hδ : 0 < δ) (hκ : 0 < κ) (hκ2 : 2 * Real.log (1.25 / δ) ≤ κ ^ 2)
@@ -405,7 +401,7 @@ theorem globalGaussianMechanism_isDifferentiallyPrivate {X : Type*} {n : ℕ}
   InformationTheory.isDifferentiallyPrivate_gaussianScalar hgs hε hε1 hδ hκ hκ2 le_rfl hq
 
 /-- Formal counterexample refuting the unguarded $\varepsilon > 1$ claim in
-Theorem `\label{thm:gaussian-mechanism-properties}` (`main.tex` lines 373–395): on `Fin 2 → Bool`,
+Theorem 2 (`main.tex:373-395`): on `Fin 2 → Bool`,
 the first-coordinate query $q(D) = \mathbf{1}_{D_0}$ has exact global sensitivity $\mathrm{GS} = 1$,
 and for $\varepsilon = 16 > 1$, $\delta = 1/4 \in (0, 1)$, and $\kappa = 2$ satisfying
 $\kappa^2 > 2 \ln(1.25 / \delta)$, `globalGaussianMechanism q 1 16 2` fails
@@ -469,7 +465,7 @@ theorem isDifferentiallyPrivate_bind_kernel {X Y Z : Type*} [MeasurableSpace Y]
     exact Measure.map_id
   rwa [heq] at hmap
 
-/-- Sequential composition theorem (Theorem `\label{thm:composition-thm}`): releasing $k$
+/-- Sequential composition theorem (Theorem 3, `main.tex:398-403`): releasing $k$
 independent mechanisms where each $M_j$ is $(\varepsilon_j, \delta_j)$-differentially private is
 $(\sum_{j=1}^k \varepsilon_j, \sum_{j=1}^k \delta_j)$-differentially private. -/
 theorem composition_dp {X : Type*} {k n : ℕ} {Y : Fin k → Type*}
@@ -481,7 +477,7 @@ theorem composition_dp {X : Type*} {k n : ℕ} {Y : Fin k → Type*}
       (fun D ↦ Measure.pi fun j ↦ M j D) (∑ j, ε j) (∑ j, δ j) :=
   InformationTheory.IsDifferentiallyPrivate.pi_of_isProbabilityMeasure hProb hDP
 
-/-- Constant-budget sequential composition (Section `\label{subsec:classical-dp}`, Eq. (405)):
+/-- Constant-budget sequential composition (Section 2.2, `main.tex:405`):
 releasing $k$ mechanisms that are each $(\varepsilon_0, \delta_0)$-differentially private is
 $(k \varepsilon_0, k \delta_0)$-differentially private. -/
 theorem composition_dp_const {X : Type*} {k n : ℕ} {Y : Fin k → Type*}
@@ -499,7 +495,7 @@ end ClassicalDP
 
 section QuantumDP
 
-/-- A global quantum mechanism (Definition `\label{def:global-quantum-mechanism}`) encodes a
+/-- A global quantum mechanism (Definition 11, `main.tex:410-416`) encodes a
 classical dataset `D : Fin n → X` into a density matrix `encode D` and applies a quantum channel
 `channel` (CPTP map). -/
 structure QuantumMechanism (X d m : Type*) [Fintype d] [Fintype m] (n : ℕ) where
@@ -532,7 +528,7 @@ def QuantumMechanism.postProcess {X d m p : Type*} [Fintype d] [Fintype m] [Fint
   channel := N.comp M.channel
   channel_isQuantumChannel := hN.comp M.channel_isQuantumChannel
 
-/-- A local quantum mechanism (Definition `\label{def:local-quantum-mechanism}`) encodes a single
+/-- A local quantum mechanism (Definition 13, `main.tex:433-439`) encodes a single
 individual's classical datum `x : X` into a density matrix `encode x` and applies a local quantum
 channel `channel`. -/
 structure LocalQuantumMechanism (X d m : Type*) [Fintype d] [Fintype m] where
@@ -556,11 +552,11 @@ theorem LocalQuantumMechanism.apply_isDensityMatrix {X d m : Type*} [Fintype d] 
     (M.apply x).IsDensityMatrix :=
   M.channel_isQuantumChannel.isDensityMatrix (M.encode_isDensityMatrix x)
 
-/-- Quantum $(\varepsilon, \delta)$-global differential privacy (Definition `\label{def:qgdp}`,
-Eq. (424)): for every pair of adjacent datasets $D \sim D'$ and every POVM $\{P_i\}$,
+/-- Quantum $(\varepsilon, \delta)$-global differential privacy (Definition 12, Eq. (47),
+`main.tex:420-427`): for every pair of adjacent datasets $D \sim D'$ and every POVM $\{P_i\}$,
 $\mathrm{Re}\,\mathrm{Tr}[P_i \mathcal{M}^g(D)] \le e^\varepsilon
 \mathrm{Re}\,\mathrm{Tr}[P_i \mathcal{M}^g(D')] + \delta$. -/
-def IsQuantumGlobalDP {X m : Type*} [Fintype m] [DecidableEq m] {n : ℕ}
+@[expose] def IsQuantumGlobalDP {X m : Type*} [Fintype m] [DecidableEq m] {n : ℕ}
     (M : (Fin n → X) → Matrix m m ℂ) (ε δ : ℝ) : Prop :=
   ∀ D D' : Fin n → X, InformationTheory.AdjacentDatasets D D' →
     ∀ {ι : Type} [Fintype ι] (P : ι → Matrix m m ℂ), Matrix.IsPOVM P →
@@ -576,11 +572,11 @@ theorem isQuantumGlobalDP_iff {X m : Type*} [Fintype m] [DecidableEq m] {n : ℕ
           ∀ i : ι, Complex.re (P i * M D).trace ≤
             Real.exp ε * Complex.re (P i * M D').trace + δ := Iff.rfl
 
-/-- Quantum $(\varepsilon, \delta)$-local differential privacy (Definition `\label{def:qldp}`,
-Eq. (447)): for every pair of neighboring individual inputs $x \sim x'$ and every POVM $\{P_i\}$,
-$\mathrm{Re}\,\mathrm{Tr}[P_i \mathcal{M}^\ell(x)] \le e^\varepsilon
+/-- Quantum $(\varepsilon, \delta)$-local differential privacy (Definition 14, Eq. (48),
+`main.tex:443-450`): for every pair of neighboring individual inputs $x \sim x'$ and every POVM
+$\{P_i\}$, $\mathrm{Re}\,\mathrm{Tr}[P_i \mathcal{M}^\ell(x)] \le e^\varepsilon
 \mathrm{Re}\,\mathrm{Tr}[P_i \mathcal{M}^\ell(x')] + \delta$. -/
-def IsQuantumLocalDP {X m : Type*} [Fintype m] [DecidableEq m]
+@[expose] def IsQuantumLocalDP {X m : Type*} [Fintype m] [DecidableEq m]
     (adj : X → X → Prop) (M : X → Matrix m m ℂ) (ε δ : ℝ) : Prop :=
   ∀ x x' : X, adj x x' →
     ∀ {ι : Type} [Fintype ι] (P : ι → Matrix m m ℂ), Matrix.IsPOVM P →
@@ -609,7 +605,7 @@ theorem isQuantumLocalDP_iff_isQuantumGlobalDP_fin_one {X m : Type*} [Fintype m]
     P hP i
 
 /-- Quantum differential privacy equivalence via quantum hockey-stick divergence
-(Definition `\label{def:quantum-hockey-stick-divergence}`, Theorem `\label{thm:hockey-stick-div}`):
+(Definition 15, Theorem 4, `main.tex:454-471`):
 `M` is $(\varepsilon, \delta)$-quantum globally differentially private if and only if
 $E_{e^\varepsilon}(M(D) \Vert M(D')) \le \delta$ for all adjacent datasets $D \sim D'$. -/
 theorem quantumDP_iff_hockeyStickDiv {X m : Type*} [Fintype m] [DecidableEq m] {n : ℕ}
@@ -624,7 +620,7 @@ theorem quantumDP_iff_hockeyStickDiv {X m : Type*} [Fintype m] [DecidableEq m] {
       (hM D).isHermitian (hM D').isHermitian).mpr (hHS D D' hAdj)
 
 /-- Local quantum differential privacy equivalence via quantum hockey-stick divergence
-(Theorem `\label{thm:hockey-stick-div}`, local setting). -/
+(Theorem 4, `main.tex:464-471`, local setting). -/
 theorem quantumLocalDP_iff_hockeyStickDiv {X m : Type*} [Fintype m] [DecidableEq m]
     {adj : X → X → Prop} {M : X → Matrix m m ℂ} (hM : ∀ x, (M x).IsDensityMatrix) (ε δ : ℝ) :
     IsQuantumLocalDP adj M ε δ ↔
@@ -636,7 +632,7 @@ theorem quantumLocalDP_iff_hockeyStickDiv {X m : Type*} [Fintype m] [DecidableEq
       (hM x).isHermitian (hM x').isHermitian).mpr (hHS x x' hadj)
 
 /-- Post-processing invariance of global quantum differential privacy under an arbitrary quantum
-channel `N` (Theorem `\label{thm:post-prosessing}`). -/
+channel `N` (Theorem 5, `main.tex:475-477`). -/
 theorem quantumDP_postProcessing {X m p : Type*} [Fintype m] [DecidableEq m]
     [Fintype p] [DecidableEq p] {n : ℕ}
     {M : (Fin n → X) → Matrix m m ℂ} (hM : ∀ D, (M D).IsDensityMatrix)
@@ -650,7 +646,7 @@ theorem quantumDP_postProcessing {X m p : Type*} [Fintype m] [DecidableEq m]
     ((quantumDP_iff_hockeyStickDiv hM ε δ).mp hDP D D' hAdj)
 
 /-- Post-processing invariance of local quantum differential privacy under an arbitrary quantum
-channel `N` (Theorem `\label{thm:post-prosessing}`, local setting). -/
+channel `N` (Theorem 5, `main.tex:475-477`, local setting). -/
 theorem quantumLocalDP_postProcessing {X m p : Type*} [Fintype m] [DecidableEq m]
     [Fintype p] [DecidableEq p]
     {adj : X → X → Prop} {M : X → Matrix m m ℂ} (hM : ∀ x, (M x).IsDensityMatrix)
@@ -700,8 +696,8 @@ private lemma re_trace_mul_nonneg_of_isEffect {d : Type*} [Fintype d] [Decidable
 /-- Laplace-averaged local quantum state encoding
 $\mathcal{E}_{\mathrm{Lap}}(\theta) = \int_{-\infty}^\infty \rho(u)\,d\mathrm{Lap}(\theta, b)(u)$
 obtained by adding local Laplace noise $u = \theta + \eta \sim \mathrm{Lap}(\theta, b)$ and
-preparing the density matrix $\rho(u)$ (Theorem `\label{thm:general-sigma-bound}`). -/
-noncomputable def laplaceAveragedEncoding {d : Type*} (ρ : ℝ → Matrix d d ℂ) (b θ : ℝ) :
+preparing the density matrix $\rho(u)$ (Theorem 7, `main.tex:875-880`). -/
+@[expose] noncomputable def laplaceAveragedEncoding {d : Type*} (ρ : ℝ → Matrix d d ℂ) (b θ : ℝ) :
     Matrix d d ℂ :=
   Matrix.of fun i j ↦ ∫ u : ℝ, ρ u i j ∂TauCeti.Probability.laplaceMeasure θ b
 
@@ -770,7 +766,7 @@ theorem isDensityMatrix_laplaceAveragedEncoding {d : Type*} [Fintype d]
     rw [htr, integral_const, probReal_univ, one_smul]
 
 /-- Laplace-to-quantum local differential privacy bridge
-(Theorem `\label{thm:general-sigma-bound}`): for any entrywise-measurable density-matrix family
+(Theorem 7, `main.tex:875-880`): for any entrywise-measurable density-matrix family
 $\rho : \mathbb{R} \to \mathrm{Matrix}\,d\,d\,\mathbb{C}$ and $b \ge (\theta_{\max} - \theta_{\min})
 / \varepsilon$, the Laplace-averaged local quantum encoding `x ↦ laplaceAveragedEncoding ρ b x.1`
 is $(\varepsilon, 0)$-quantum locally differentially private on $[\theta_{\min}, \theta_{\max}]$. -/
@@ -879,8 +875,8 @@ theorem laplaceAveragedEncoding_isQuantumLocalDP {d : Type*} [Fintype d] [Decida
 /-- Pure-state quantum hockey-stick divergence formula
 $E_\gamma(|\psi\rangle\langle\psi| \,\|\, |\varphi\rangle\langle\varphi|) =
 \max\bigl(0,\, \frac{1-\gamma}{2} + \frac{1}{2}\sqrt{(1-\gamma)^2 + 4\gamma(1 - |f|^2)}\bigr)$
-for squared overlap $|f|^2 = |\langle \psi, \varphi \rangle|^2$ (Eq. (1254)). -/
-noncomputable def pureStateHockeyStickFormula (γ ovSq : ℝ) : ℝ :=
+for squared overlap $|f|^2 = |\langle \psi, \varphi \rangle|^2$ (`main.tex:1254`). -/
+@[expose] noncomputable def pureStateHockeyStickFormula (γ ovSq : ℝ) : ℝ :=
   max 0 ((1 - γ) / 2 + (1 / 2) * √((1 - γ) ^ 2 + 4 * γ * (1 - ovSq)))
 
 lemma pureStateHockeyStickFormula_def (γ ovSq : ℝ) :
@@ -890,7 +886,7 @@ lemma pureStateHockeyStickFormula_def (γ ovSq : ℝ) :
 
 /-- Rank-1 $2 \times 2$ outer product $|\psi\rangle\langle\psi|$ for $\psi : \mathrm{Fin}\,2 \to
 \mathbb{C}$. -/
-def rankOneFinTwo (ψ : Fin 2 → ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
+@[expose] def rankOneFinTwo (ψ : Fin 2 → ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.vecMulVec ψ (star ψ)
 
 lemma rankOneFinTwo_apply (ψ : Fin 2 → ℂ) (i j : Fin 2) :
@@ -946,7 +942,7 @@ private lemma rankOneFinTwo_discriminant_eq {γ : ℝ} {ψ φ : Fin 2 → ℂ}
   ring
 
 /-- Exact closed-form quantum hockey-stick divergence between two pure $2 \times 2$ states
-`rankOneFinTwo ψ` and `rankOneFinTwo φ` (Eq. (1254)). -/
+`rankOneFinTwo ψ` and `rankOneFinTwo φ` (`main.tex:1254`). -/
 theorem hockeyStickDiv_rankOneFinTwo {γ : ℝ} (hγ : 0 ≤ γ) {ψ φ : Fin 2 → ℂ}
     (hψ : ‖ψ 0‖ ^ 2 + ‖ψ 1‖ ^ 2 = 1) (hφ : ‖φ 0‖ ^ 2 + ‖φ 1‖ ^ 2 = 1) :
     Matrix.hockeyStickDiv γ (rankOneFinTwo ψ) (rankOneFinTwo φ) =
@@ -1146,14 +1142,14 @@ private lemma probReal_compl_eq {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Adversarial hypothesis-testing success probability under equal prior $1/2$ on $H_0$ (transcript
 law $P$) and $H_1$ (transcript law $Q$) with acceptance region $A_0$ for $H_0$
-(Section `\label{subsec:dp-in-sensing}`, Eq. (606)):
+(Section 2.4, `main.tex:606`):
 $p_{\mathrm{succ}} = \frac{1}{2} P(A_0) + \frac{1}{2} Q(A_0^c)$. -/
 noncomputable def hypothesisSuccProb {Ω : Type*} [MeasurableSpace Ω]
     (P Q : Measure Ω) (A₀ : Set Ω) : ℝ :=
   (1 / 2 : ℝ) * (P.real A₀ + Q.real A₀ᶜ)
 
 /-- Equivalent form $p_{\mathrm{succ}} = \frac{1}{2}(1 + P(A_0) - Q(A_0))$ for a probability
-measure $Q$ and measurable acceptance set $A_0$ (Eq. (607)). -/
+measure $Q$ and measurable acceptance set $A_0$ (`main.tex:607`). -/
 theorem hypothesisSuccProb_eq_half_add_sub {Ω : Type*} [MeasurableSpace Ω]
     (P Q : Measure Ω) [IsProbabilityMeasure Q] {A₀ : Set Ω} (hA₀ : MeasurableSet A₀) :
     hypothesisSuccProb P Q A₀ = (1 / 2 : ℝ) * (1 + (P.real A₀ - Q.real A₀)) := by
@@ -1161,7 +1157,7 @@ theorem hypothesisSuccProb_eq_half_add_sub {Ω : Type*} [MeasurableSpace Ω]
   ring
 
 /-- Distinguishing-advantage bound for $(\varepsilon, \delta)$-indistinguishable transcript
-distributions $P, Q$ on any measurable decision region $A_0$ (Eq. (611)):
+distributions $P, Q$ on any measurable decision region $A_0$ (`main.tex:611`):
 $P(A_0) - Q(A_0) \le \frac{e^\varepsilon - 1 + 2\delta}{e^\varepsilon + 1}$. -/
 theorem dp_event_diff_le {Ω : Type*} [MeasurableSpace Ω]
     {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
@@ -1178,7 +1174,7 @@ theorem dp_event_diff_le {Ω : Type*} [MeasurableSpace Ω]
   nlinarith
 
 /-- Adversarial hypothesis-testing success probability bound under
-$(\varepsilon, \delta)$-differential privacy (Eq. (615)):
+$(\varepsilon, \delta)$-differential privacy (`main.tex:615`):
 $p_{\mathrm{succ}} \le \frac{e^\varepsilon + \delta}{1 + e^\varepsilon}$. -/
 theorem dp_hypothesis_succ_prob_le {Ω : Type*} [MeasurableSpace Ω]
     {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
@@ -1196,7 +1192,7 @@ theorem dp_hypothesis_succ_prob_le {Ω : Type*} [MeasurableSpace Ω]
   linarith
 
 /-- Specialization of `dp_hypothesis_succ_prob_le` to pure $\varepsilon$-differential privacy
-($\delta = 0$, Eq. (621)):
+($\delta = 0$, `main.tex:621`):
 $p_{\mathrm{succ}} \le \frac{e^\varepsilon}{1 + e^\varepsilon}$. -/
 theorem pure_dp_hypothesis_succ_prob_le {Ω : Type*} [MeasurableSpace Ω]
     {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
@@ -1205,9 +1201,9 @@ theorem pure_dp_hypothesis_succ_prob_le {Ω : Type*} [MeasurableSpace Ω]
     hypothesisSuccProb P Q A₀ ≤ Real.exp ε / (1 + Real.exp ε) := by
   simpa using dp_hypothesis_succ_prob_le hPQ hA₀
 
-/-- Multi-query scaled hypothesis-testing success probability bound (Eq. (637)): if $k$ distinct
-queries $M_1, \dots, M_k$ are each $(\varepsilon_0 d / \Delta, \delta_0)$-differentially private
-on neighboring datasets $D \sim D'$, then for any measurable transcript event $A_0$,
+/-- Multi-query scaled hypothesis-testing success probability bound (`main.tex:637`): if $k$
+distinct queries $M_1, \dots, M_k$ are each $(\varepsilon_0 d / \Delta, \delta_0)$-differentially
+private on neighboring datasets $D \sim D'$, then for any measurable transcript event $A_0$,
 $p_{\mathrm{succ}} \le \frac{e^{k \varepsilon_0 d / \Delta} + k \delta_0}
 {1 + e^{k \varepsilon_0 d / \Delta}}$. -/
 theorem multi_query_scaled_succ_prob_le {X : Type*} {k n : ℕ} {Y : Fin k → Type*}

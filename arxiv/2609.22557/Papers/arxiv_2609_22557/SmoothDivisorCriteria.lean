@@ -898,72 +898,72 @@ section ConcreteF3TrigonalWitness
 
 /-- The rational function `f = (y + 1) / (x² - 1)` on the genus-`2` curve `y² = x⁵ - x + 1` over
 `𝔽_3`. -/
-noncomputable def witnessFn_F3trig : HyperellipticFF f_F3trig :=
-  (hyperellipticY f_F3trig + 1) / (coordX (ZMod 3) (HyperellipticFF f_F3trig) ^ 2 - 1)
+noncomputable def witnessFnF3trig : HyperellipticFF fF3trig :=
+  (hyperellipticY fF3trig + 1) / (coordX (ZMod 3) (HyperellipticFF fF3trig) ^ 2 - 1)
 
 theorem witnessFn_F3trig_def :
-    witnessFn_F3trig = (hyperellipticY f_F3trig + 1) /
-      (coordX (ZMod 3) (HyperellipticFF f_F3trig) ^ 2 - 1) := by rfl
+    witnessFnF3trig = (hyperellipticY fF3trig + 1) /
+      (coordX (ZMod 3) (HyperellipticFF fF3trig) ^ 2 - 1) := by rfl
 
 private theorem denom_F3trig_eq_polyToF :
-    coordX (ZMod 3) (HyperellipticFF f_F3trig) ^ 2 - 1 =
-      polyToF (ZMod 3) (HyperellipticFF f_F3trig) (Polynomial.X ^ 2 - 1) := by simp
+    coordX (ZMod 3) (HyperellipticFF fF3trig) ^ 2 - 1 =
+      polyToF (ZMod 3) (HyperellipticFF fF3trig) (Polynomial.X ^ 2 - 1) := by simp
 
 private theorem denom_F3trig_ne_zero :
-    coordX (ZMod 3) (HyperellipticFF f_F3trig) ^ 2 - 1 ≠ 0 := by
+    coordX (ZMod 3) (HyperellipticFF fF3trig) ^ 2 - 1 ≠ 0 := by
   rw [denom_F3trig_eq_polyToF]; refine polyToF_ne_zero fun h0 ↦ ?_
   have := congrArg (fun p : (ZMod 3)[X] ↦ p.eval 0) h0; simp at this
 
-private theorem numer_F3trig_ne_zero : hyperellipticY f_F3trig + 1 ≠ 0 := fun h0 ↦ by
-  have hord := (placeInfty instFactOddNatDegreeFF3Trig.out (adjoin_hyperellipticY f_F3trig)
-    (hyperellipticY_sq f_F3trig)).ord_algebraMap (-1 : ZMod 3)
+private theorem numer_F3trig_ne_zero : hyperellipticY fF3trig + 1 ≠ 0 := fun h0 ↦ by
+  have hord := (placeInfty instFactOddNatDegreeFF3Trig.out (adjoin_hyperellipticY fF3trig)
+    (hyperellipticY_sq fF3trig)).ord_algebraMap (-1 : ZMod 3)
   rw [map_neg, map_one, ← eq_neg_of_add_eq_zero_left h0,
     ord_placeInfty_y (g := 2) natDegree_f_F3trig] at hord; omega
 
 private theorem ord_placeInfty_witnessFn_F3trig :
-    (placeInfty instFactOddNatDegreeFF3Trig.out (adjoin_hyperellipticY f_F3trig)
-      (hyperellipticY_sq f_F3trig)).ord witnessFn_F3trig = -1 := by
-  set Pinf := placeInfty instFactOddNatDegreeFF3Trig.out (adjoin_hyperellipticY f_F3trig)
-    (hyperellipticY_sq f_F3trig)
-  have hord_num : Pinf.ord (hyperellipticY f_F3trig + 1) = -5 := by
+    (placeInfty instFactOddNatDegreeFF3Trig.out (adjoin_hyperellipticY fF3trig)
+      (hyperellipticY_sq fF3trig)).ord witnessFnF3trig = -1 := by
+  set Pinf := placeInfty instFactOddNatDegreeFF3Trig.out (adjoin_hyperellipticY fF3trig)
+    (hyperellipticY_sq fF3trig)
+  have hord_num : Pinf.ord (hyperellipticY fF3trig + 1) = -5 := by
     rw [Pinf.ord_add_eq_min_of_ord_ne
-      (y_ne_zero_of_oddModel instFactOddNatDegreeFF3Trig.out (hyperellipticY_sq f_F3trig))
+      (y_ne_zero_of_oddModel instFactOddNatDegreeFF3Trig.out (hyperellipticY_sq fF3trig))
       one_ne_zero] <;>
     · rw [ord_placeInfty_y (g := 2) natDegree_f_F3trig, Place.ord_one]; norm_num
-  have hord_den : Pinf.ord (coordX (ZMod 3) (HyperellipticFF f_F3trig) ^ 2 - 1) = -4 := by
+  have hord_den : Pinf.ord (coordX (ZMod 3) (HyperellipticFF fF3trig) ^ 2 - 1) = -4 := by
     rw [denom_F3trig_eq_polyToF, ord_placeInfty_polyToF,
       show (Polynomial.X ^ 2 - 1 : (ZMod 3)[X]).natDegree = 2 by compute_degree!]; norm_num
   rw [witnessFn_F3trig_def, Pinf.ord_div numer_F3trig_ne_zero denom_F3trig_ne_zero,
     hord_num, hord_den]; norm_num
 
-theorem witnessFn_F3trig_ne_zero : witnessFn_F3trig ≠ 0 := by
+theorem witnessFn_F3trig_ne_zero : witnessFnF3trig ≠ 0 := by
   rw [witnessFn_F3trig_def]; exact div_ne_zero numer_F3trig_ne_zero denom_F3trig_ne_zero
 
 theorem witnessFn_F3trig_notMem_range :
-    witnessFn_F3trig ∉ Set.range (algebraMap (ZMod 3) (HyperellipticFF f_F3trig)) := by
+    witnessFnF3trig ∉ Set.range (algebraMap (ZMod 3) (HyperellipticFF fF3trig)) := by
   rintro ⟨c, hc⟩
   have hord_w := ord_placeInfty_witnessFn_F3trig; rw [← hc] at hord_w
   rcases eq_or_ne c 0 with rfl | hc0
   · rw [map_zero, Place.ord_zero] at hord_w; norm_num at hord_w
   · rw [Place.ord_algebraMap] at hord_w; norm_num at hord_w
 
-/-- The pole divisor of `witnessFn_F3trig = (y + 1) / (x² - 1)` on `y² = x⁵ - x + 1` over `𝔽_3`
+/-- The pole divisor of `witnessFnF3trig = (y + 1) / (x² - 1)` on `y² = x⁵ - x + 1` over `𝔽_3`
 has degree `3`. -/
 theorem degree_poles_witnessFn_F3trig :
-    Divisor.degree (Divisor.poles (isFunctionField_hyperellipticFF f_F3trig)
-      (Units.mk0 witnessFn_F3trig witnessFn_F3trig_ne_zero)) = 3 := by
+    Divisor.degree (Divisor.poles (isFunctionField_hyperellipticFF fF3trig)
+      (Units.mk0 witnessFnF3trig witnessFn_F3trig_ne_zero)) = 3 := by
   classical
-  set F := HyperellipticFF f_F3trig; set y : F := hyperellipticY f_F3trig
+  set F := HyperellipticFF fF3trig; set y : F := hyperellipticY fF3trig
   set x : F := coordX (ZMod 3) F
   have hodd := instFactOddNatDegreeFF3Trig.out
-  have hgen : (RatFunc (ZMod 3))⟮y⟯ = ⊤ := adjoin_hyperellipticY f_F3trig
-  have hy : y ^ 2 = algebraMap (RatFunc (ZMod 3)) F (algebraMap (ZMod 3)[X] _ f_F3trig) :=
-    hyperellipticY_sq f_F3trig
-  have hF : IsFunctionField (ZMod 3) F := isFunctionField_hyperellipticFF f_F3trig
+  have hgen : (RatFunc (ZMod 3))⟮y⟯ = ⊤ := adjoin_hyperellipticY fF3trig
+  have hy : y ^ 2 = algebraMap (RatFunc (ZMod 3)) F (algebraMap (ZMod 3)[X] _ fF3trig) :=
+    hyperellipticY_sq fF3trig
+  have hF : IsFunctionField (ZMod 3) F := isFunctionField_hyperellipticFF fF3trig
   have h2 : (2 : ZMod 3) ≠ 0 := by decide
   set Pinf := placeInfty hodd hgen hy
-  have hf1 : (1 : ZMod 3) ^ 2 = f_F3trig.eval 1 := by rw [f_F3trig_def]; simp
-  have hf2 : (1 : ZMod 3) ^ 2 = f_F3trig.eval 2 := by
+  have hf1 : (1 : ZMod 3) ^ 2 = fF3trig.eval 1 := by rw [f_F3trig_def]; simp
+  have hf2 : (1 : ZMod 3) ^ 2 = fF3trig.eval 2 := by
     rw [f_F3trig_def]; simp only [eval_add, eval_sub, eval_pow, eval_X, eval_one]; decide
   obtain ⟨⟨Q₁, ⟨hQ₁r, hQ₁y⟩, hQ₁u⟩, hQ₁d_all⟩ :=
     existsUnique_place_over_X_sub_C h2 squarefree_f_F3trig hodd hgen hy hf1
@@ -993,7 +993,7 @@ theorem degree_poles_witnessFn_F3trig :
   have hy_fac : (y - 1) * (y + 1) =
       polyToF (ZMod 3) F (Polynomial.X * (Polynomial.X - Polynomial.C 1) *
         (Polynomial.X - Polynomial.C 2) * (Polynomial.X ^ 2 + 1)) := by
-    have hpoly : f_F3trig - 1 = Polynomial.X * (Polynomial.X - Polynomial.C 1) *
+    have hpoly : fF3trig - 1 = Polynomial.X * (Polynomial.X - Polynomial.C 1) *
         (Polynomial.X - Polynomial.C 2) * (Polynomial.X ^ 2 + 1) := by
       have hC2 : Polynomial.C (2 : ZMod 3) = 2 := rfl
       rw [f_F3trig_def, map_one, hC2]
@@ -1001,7 +1001,7 @@ theorem degree_poles_witnessFn_F3trig :
         hp3
     rw [← hpoly, map_sub, map_one, polyToF_eq_algebraMap, ← hy]; ring
   have : Algebra.IsSeparable (RatFunc (ZMod 3)) F := isSeparable_of_oddModel hodd hgen hy h2
-  have hram_eq_one {Q : Place (ZMod 3) F} {c : ZMod 3} (hfc : (1 : ZMod 3) ^ 2 = f_F3trig.eval c)
+  have hram_eq_one {Q : Place (ZMod 3) F} {c : ZMod 3} (hfc : (1 : ZMod 3) ^ 2 = fF3trig.eval c)
       (hr : Q.restrict (ZMod 3) (RatFunc (ZMod 3)) =
         Place.adicOfIrreducible (irreducible_X_sub_C c)) :
       Place.ramificationIdx (RatFunc (ZMod 3)) Q = 1 :=
@@ -1042,7 +1042,7 @@ theorem degree_poles_witnessFn_F3trig :
         · simp [h1, h2', show Place.adicOfIrreducible hq ≠
             Place.adicOfIrreducible (irreducible_X_sub_C (2 : ZMod 3)) from
               fun h ↦ h2' (h2_iff.mpr h)]
-  have hpoles_eq : Divisor.poles hF (Units.mk0 witnessFn_F3trig witnessFn_F3trig_ne_zero) =
+  have hpoles_eq : Divisor.poles hF (Units.mk0 witnessFnF3trig witnessFn_F3trig_ne_zero) =
       WeilDivisor.ofPoint Pinf + WeilDivisor.ofPoint Q₁ + WeilDivisor.ofPoint Q₂ := by
     ext Q; rw [Divisor.coeff_poles, Units.val_mk0, WeilDivisor.coeff_add, WeilDivisor.coeff_add]
     by_cases hQinf : Q = Pinf
@@ -1056,7 +1056,7 @@ theorem degree_poles_witnessFn_F3trig :
       have hdiff_y : (y + 1) + -(y - 1) = algebraMap (ZMod 3) F 2 := by rw [map_ofNat]; ring
       have hmin_y := Q.min_ord_le_ord_add (hdiff_y ▸ (_root_.map_ne_zero _).mpr h2)
       rw [Place.ord_neg, hdiff_y, Q.ord_algebraMap] at hmin_y
-      have hord_w : Q.ord witnessFn_F3trig = Q.ord (y + 1) - Q.ord (x ^ 2 - 1) :=
+      have hord_w : Q.ord witnessFnF3trig = Q.ord (y + 1) - Q.ord (x ^ 2 - 1) :=
         Q.ord_div numer_F3trig_ne_zero denom_F3trig_ne_zero
       rw [hord_w, hord_den_finite Q hQinf, WeilDivisor.coeff_ofPoint_of_ne hQinf]
       by_cases hQ1 : Q = Q₁
@@ -1112,28 +1112,28 @@ theorem degree_poles_witnessFn_F3trig :
     Divisor.degree_ofPoint, Divisor.degree_ofPoint, degree_placeInfty, hQ₁d, hQ₂d]; norm_num
 
 /-- For the degree-two place `P` over `x² + 1` with `y(P) = 1` on `y² = x⁵ - x + 1` over `𝔽_3`
-and its conjugate `P⁻`, `witnessFn_F3trig` is regular at both `P` and `P⁻` with residues `-1` and
+and its conjugate `P⁻`, `witnessFnF3trig` is regular at both `P` and `P⁻` with residues `-1` and
 `0` respectively, hence both lie in `𝔽_3`. -/
 theorem witnessFn_F3trig_regular_and_residue_mem_range
-    {P : Place (ZMod 3) (HyperellipticFF f_F3trig)}
+    {P : Place (ZMod 3) (HyperellipticFF fF3trig)}
     (hP : P.restrict (ZMod 3) (RatFunc (ZMod 3)) =
-      Place.adicOfIrreducible (irreducible_minpoly_quad finrank_F9_trig α_F3trig))
-    (ht : 1 ≤ P.ord (shiftedY finrank_F9_trig α_F3trig_notMem_range β_F3trig
-      (hyperellipticY f_F3trig))) :
-    let P' := conjugatePlace instFactOddNatDegreeFF3Trig.out (adjoin_hyperellipticY f_F3trig)
-      (hyperellipticY_sq f_F3trig) P
-    (∃ hPmem : witnessFn_F3trig ∈ P.integers,
-      IsLocalRing.residue P.integers ⟨witnessFn_F3trig, hPmem⟩ =
+      Place.adicOfIrreducible (irreducible_minpoly_quad finrank_F9_trig αF3trig))
+    (ht : 1 ≤ P.ord (shiftedY finrank_F9_trig α_F3trig_notMem_range βF3trig
+      (hyperellipticY fF3trig))) :
+    let P' := conjugatePlace instFactOddNatDegreeFF3Trig.out (adjoin_hyperellipticY fF3trig)
+      (hyperellipticY_sq fF3trig) P
+    (∃ hPmem : witnessFnF3trig ∈ P.integers,
+      IsLocalRing.residue P.integers ⟨witnessFnF3trig, hPmem⟩ =
         algebraMap (ZMod 3) P.ResidueField (-1)) ∧
-    (∃ hP'mem : witnessFn_F3trig ∈ P'.integers,
-      IsLocalRing.residue P'.integers ⟨witnessFn_F3trig, hP'mem⟩ =
+    (∃ hP'mem : witnessFnF3trig ∈ P'.integers,
+      IsLocalRing.residue P'.integers ⟨witnessFnF3trig, hP'mem⟩ =
         algebraMap (ZMod 3) P'.ResidueField 0) := by
-  set F := HyperellipticFF f_F3trig; set y : F := hyperellipticY f_F3trig
+  set F := HyperellipticFF fF3trig; set y : F := hyperellipticY fF3trig
   set x : F := coordX (ZMod 3) F
-  have hodd : Odd f_F3trig.natDegree := instFactOddNatDegreeFF3Trig.out
-  have hgen : (RatFunc (ZMod 3))⟮y⟯ = ⊤ := adjoin_hyperellipticY f_F3trig
-  have hy : y ^ 2 = algebraMap (RatFunc (ZMod 3)) F (algebraMap (ZMod 3)[X] _ f_F3trig) :=
-    hyperellipticY_sq f_F3trig
+  have hodd : Odd fF3trig.natDegree := instFactOddNatDegreeFF3Trig.out
+  have hgen : (RatFunc (ZMod 3))⟮y⟯ = ⊤ := adjoin_hyperellipticY fF3trig
+  have hy : y ^ 2 = algebraMap (RatFunc (ZMod 3)) F (algebraMap (ZMod 3)[X] _ fF3trig) :=
+    hyperellipticY_sq fF3trig
   have h2 : (2 : ZMod 3) ≠ 0 := by decide
   have hint := interpolation_f_F3trig
   set P' := conjugatePlace hodd hgen hy P
@@ -1153,8 +1153,8 @@ theorem witnessFn_F3trig_regular_and_residue_mem_range
   have hmem_and_res {Q : Place (ZMod 3) F} (hQ : Q ≠ placeInfty hodd hgen hy)
       (hx_sq : IsLocalRing.residue Q.integers
         ⟨x, coordX_mem_integers_of_ne_placeInfty hodd hgen hy hQ⟩ ^ 2 = -1) :
-      ∃ hQmem : witnessFn_F3trig ∈ Q.integers,
-        IsLocalRing.residue Q.integers ⟨witnessFn_F3trig, hQmem⟩ =
+      ∃ hQmem : witnessFnF3trig ∈ Q.integers,
+        IsLocalRing.residue Q.integers ⟨witnessFnF3trig, hQmem⟩ =
           IsLocalRing.residue Q.integers
             ⟨y, y_mem_integers_of_ne_placeInfty hodd hgen hy hQ⟩ + 1 := by
     have hres : IsLocalRing.residue Q.integers ⟨x ^ 2 - 1, hden_int Q hQ⟩ =
@@ -1169,14 +1169,14 @@ theorem witnessFn_F3trig_regular_and_residue_mem_range
       have : ¬ 0 < Q.ord (x ^ 2 - 1) := fun hpos ↦
         hne ((Q.residue_eq_zero_iff_ord_pos denom_F3trig_ne_zero).mpr hpos)
       omega
-    have hQmem : witnessFn_F3trig ∈ Q.integers := by
+    have hQmem : witnessFnF3trig ∈ Q.integers := by
       rw [Q.mem_integers_iff_ord_nonneg, witnessFn_F3trig_def,
         Q.ord_div numer_F3trig_ne_zero denom_F3trig_ne_zero, hord0, sub_zero]
       exact Q.mem_integers_iff_ord_nonneg.mp (hnum_int Q hQ)
     refine ⟨hQmem, ?_⟩
     have hres_mul := congrArg (IsLocalRing.residue Q.integers)
       (Subtype.ext (div_mul_cancel₀ _ denom_F3trig_ne_zero) :
-        (⟨witnessFn_F3trig, hQmem⟩ : Q.integers) * ⟨x ^ 2 - 1, hden_int Q hQ⟩ =
+        (⟨witnessFnF3trig, hQmem⟩ : Q.integers) * ⟨x ^ 2 - 1, hden_int Q hQ⟩ =
           ⟨y + 1, hnum_int Q hQ⟩)
     rw [map_mul, hres, map_one, mul_one] at hres_mul
     have hsub : (⟨y + 1, hnum_int Q hQ⟩ : Q.integers) =
@@ -1197,4 +1197,5 @@ theorem witnessFn_F3trig_regular_and_residue_mem_range
 
 end ConcreteF3TrigonalWitness
 
+attribute [nolint defsWithUnderscore] witnessFnF3trig
 end Papers.arxiv_2609_22557

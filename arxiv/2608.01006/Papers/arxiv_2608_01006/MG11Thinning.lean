@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2608_01006.MG11Preemption
+import Papers.arxiv_2608_01006.MG11Preemption
 public import TauCeti.Probability.Distributions.Exponential.Basic
 public import TauCeti.Probability.Independence.InfinitePi
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -30,22 +30,22 @@ times and random finite sums, under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2608.01006».measurable_sInf_nat_set`,
-  `Papers.«arxiv-2608.01006».measurable_finset_range_sum`,
-  `Papers.«arxiv-2608.01006».measurable_pi_eval_at`: measurability lemmas for first-hitting times
+* `Papers.arxiv_2608_01006.measurable_sInf_nat_set`,
+  `Papers.arxiv_2608_01006.measurable_finset_range_sum`,
+  `Papers.arxiv_2608_01006.measurable_pi_eval_at`: measurability lemmas for first-hitting times
   and random-horizon sums and evaluations.
-* `Papers.«arxiv-2608.01006».bernoulliBoolMeasure`,
-  `Papers.«arxiv-2608.01006».mg11PreemptStreamLaw`,
-  `Papers.«arxiv-2608.01006».mg11FirstPreemptIdx`,
-  `Papers.«arxiv-2608.01006».mg11ThinnedClock`,
-  `Papers.«arxiv-2608.01006».hasLaw_mg11ThinnedClock_expMeasure`: Poisson $\theta$-thinning of an
+* `Papers.arxiv_2608_01006.bernoulliBoolMeasure`,
+  `Papers.arxiv_2608_01006.mg11PreemptStreamLaw`,
+  `Papers.arxiv_2608_01006.mg11FirstPreemptIdx`,
+  `Papers.arxiv_2608_01006.mg11ThinnedClock`,
+  `Papers.arxiv_2608_01006.hasLaw_mg11ThinnedClock_expMeasure`: Poisson $\theta$-thinning of an
   i.i.d. stream of $\mathrm{Exp}(\lambda)$ inter-event clocks marked by $\mathrm{Bernoulli}(\theta)$
   preemption indicators, proving via characteristic functions that the first accepted preemption
   clock has law $\mathrm{Exp}(\lambda\theta)$.
 
 ## Source correspondence
 
-* Section II-B (`\label{mg11 analysis}`), Eq. (9) (`\label{age_disp_mg11}`) ->
+* Section II-B (`Age_Dispersion.tex:253-293`), Eq. (9) ->
   `bernoulliBoolMeasure`, `mg11PreemptStreamLaw`, `mg11FirstPreemptIdx`, `mg11ThinnedClock`,
   `hasLaw_mg11ThinnedClock_expMeasure`
 
@@ -260,6 +260,7 @@ theorem integral_finset_range_prod_infinitePi {α : Type*} [MeasurableSpace α]
 
 /-- Bernoulli probability measure on `Bool` assigning probability $\theta$ to `true` and
 $1 - \theta$ to `false`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bernoulliBoolMeasure (theta : ℝ) : Measure Bool :=
   ENNReal.ofReal theta • Measure.dirac true + ENNReal.ofReal (1 - theta) • Measure.dirac false
 
@@ -302,6 +303,7 @@ theorem bernoulliBoolMeasure_real_singleton_false {theta : ℝ} (ht1 : theta ≤
 
 /-- Product law on `ℕ → ℝ × Bool` of an i.i.d. sequence of potential Poisson arrival intervals
 with rate $\lambda$ paired with independent $\mathrm{Bernoulli}(\theta)$ preemption decisions. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11PreemptStreamLaw (lam theta : ℝ) : Measure (ℕ → ℝ × Bool) :=
   Measure.infinitePi (fun _ ↦ (expMeasure lam).prod (bernoulliBoolMeasure theta))
 
@@ -323,6 +325,7 @@ theorem isProbabilityMeasure_mg11PreemptStreamLaw {lam theta : ℝ}
   infer_instance
 
 /-- Index of the first accepted preemption event in a marked arrival stream `u : ℕ → ℝ × Bool`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11FirstPreemptIdx (u : ℕ → ℝ × Bool) : ℕ :=
   sInf {m : ℕ | (u m).2 = true}
 
@@ -331,6 +334,7 @@ theorem mg11FirstPreemptIdx_def (u : ℕ → ℝ × Bool) :
     mg11FirstPreemptIdx u = sInf {m : ℕ | (u m).2 = true} := by rfl
 
 /-- Total elapsed clock until the first accepted preemption event in `u : ℕ → ℝ × Bool`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11ThinnedClock (u : ℕ → ℝ × Bool) : ℝ :=
   ∑ m ∈ Finset.range (mg11FirstPreemptIdx u + 1), (u m).1
 

@@ -27,7 +27,7 @@ import Mathlib.Topology.Order.IntermediateValue
 This module formalizes the operator-theoretic preliminary lemmas from Section 2 of
 Saikat Roy, "Operator Geometry of Hilbert Ball Automorphisms" (`arXiv:2606.18736`),
 specifically Lemma 2.2, Corollary 2.3, and Lemma 2.4 (while Lemma 2.1, the Bhatia--Šemrl
-theorem, is formalized in `Papers.arxiv-2606.18736.BhatiaSemrl`):
+theorem, is formalized in `Papers.arxiv_2606_18736.BhatiaSemrl`):
 
 * `functionalLimitSet` and `isSmoothPoint_iff_subsingleton_functionalLimits`: Roy's
   characterization of smooth points $A \in \mathcal{B}(X) \setminus \{0\}$ via singleton
@@ -40,7 +40,7 @@ theorem, is formalized in `Papers.arxiv-2606.18736.BhatiaSemrl`):
 ## Source correspondence
 
 * `Manuscript.tex` (`arXiv:2606.18736`,
-  Section 2 `\label{sec:prelim}`):
+  Section 2, `Manuscript.tex:196-293`):
   - Lemma 2.2: `functionalLimitSet`,
     `isSmoothPoint_iff_subsingleton_functionalLimits`.
   - Corollary 2.3: `innerLimitSet`,

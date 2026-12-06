@@ -10,9 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2605_24717.Completeness
+import Mathlib.Data.Fintype.Order
+import Papers.arxiv_2605_24717.Completeness
+import Papers.arxiv_2605_24717.RefutationSoundness
+public import Papers.arxiv_2605_24717.AlgebraicSemantics
 public import Papers.arxiv_2605_24717.RefutationCalculus
-public import Papers.arxiv_2605_24717.RefutationSoundness
 
 /-!
 # Operational Counterparts and Completeness of the Refutation Display Calculus $\mathrm{D.LE}^r$

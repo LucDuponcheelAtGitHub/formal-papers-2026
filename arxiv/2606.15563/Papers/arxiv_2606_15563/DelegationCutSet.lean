@@ -25,7 +25,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Network Cut-Set Bound on General Delegation DAGs and Diamond Witness
 
 Formalizes the information-theoretic network cut-set converse for general finite directed acyclic
-graphs in `arXiv:2606.15563v1` (Section 2, *Remark (DAGs)*, lines 880–892) under standard Lean
+graphs in `arXiv:2606.15563v1` (Section 1, *Remark (DAGs)*, lines 880–892) under standard Lean
 axioms: `IsVertexCut`, `dagNonDescendants`, `dagParentOutputs`, `dagNonDescOutputs`,
 `dag_cutSet_mutualInfo_le_sum_channelMutualInfo`, `dag_cutSet_mutualInfo_bound`,
 `dag_cutSet_rate_bound`, `diamondNetworkPMF`, and `diamond_cutSet_witness`.

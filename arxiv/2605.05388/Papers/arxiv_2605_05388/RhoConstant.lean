@@ -92,7 +92,7 @@ identically distributed pairs*, Jnaneshwar Baslingker and Bálint Virág, `arXiv
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05388
 
@@ -106,6 +106,7 @@ section Definition
 $\sin^2(\sum_i \pi u_i / m_i) / \sum_i \sin^2(\pi u_i / m_i)$ appearing in the finite-support
 Efron--Stein constant $\rho(k)$. By Lean division totalization, when the denominator vanishes
 (e.g., when $u = 0$), the ratio equals $0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def rhoRatio {n : ℕ} (m u : Fin n → ℕ) : ℝ :=
   Real.sin (∑ i : Fin n, Real.pi * (u i : ℝ) / (m i : ℝ)) ^ 2 /
     ∑ i : Fin n, Real.sin (Real.pi * (u i : ℝ) / (m i : ℝ)) ^ 2
@@ -183,6 +184,7 @@ private lemma sum_sin_sq_pos_of_ne_zero {n : ℕ} {m u : Fin n → ℕ}
 
 /-- The finite domain of valid parameter pairs `(m, u)` for `k : Fin n → ℕ`, consisting of all
 pairs with `∀ i, 1 ≤ m i ∧ m i ≤ k i ∧ u i < m i`. -/
+@[nolint defsWithUnderscore]
 def rhoDom {n : ℕ} (k : Fin n → ℕ) : Finset ((Fin n → ℕ) × (Fin n → ℕ)) :=
   (Fintype.piFinset (fun i ↦ Finset.Icc 1 (k i)) ×ˢ
     Fintype.piFinset (fun i ↦ Finset.range (k i))).filter
@@ -235,6 +237,7 @@ theorem rhoDom_mono {n : ℕ} {m k : Fin n → ℕ} (hmk : ∀ i, m i ≤ k i) :
 
 /-- The finite-support Efron--Stein constant $\rho(k)$, defined as the maximum of `rhoRatio m u`
 over `(m, u) ∈ rhoDom k` (and `0` if `rhoDom k` is empty). -/
+@[nolint defsWithUnderscore]
 noncomputable def rhoConst {n : ℕ} (k : Fin n → ℕ) : ℝ :=
   if h : (rhoDom k).Nonempty then (rhoDom k).sup' h (fun p ↦ rhoRatio p.1 p.2) else 0
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -34,8 +34,7 @@ separate all six semantic values on their designated coordinate `pos`.
 
 `QLETF+.tex`:
 - Auxiliary algebraic tool for the congruence / replacement properties in **Theorem 3.7**
-  (`\label{th.repl.sent}`, Section 3) and **Theorem 5.4** (`\label{th.replacement.qf}`,
-  Section 5).
+  (Section 3) and **Theorem 5.4** (Section 5).
 
 -/
 

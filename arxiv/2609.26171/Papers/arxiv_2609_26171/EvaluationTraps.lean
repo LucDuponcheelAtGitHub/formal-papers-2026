@@ -38,9 +38,10 @@ from Bingham (`arXiv:2609.26171v1`, Sections 7–8, lines 601–719).
   `trap4_witness`: Trap 4 (entity-marginal leak), proving that varying the entity $e$ on an
   isolated owner $o \in I_t(G)$ evaluates $d(h_\emptyset(t), h_e)$ and can yield spurious
   ROC-AUC $1$ while faithful vary-owner evaluation gives $1 / 2$.
-- `trap5_ownerMarginal_spurious_auc_eq_one` and `purelyRelational_immune_to_trap5`: Trap 5
-  (owner-marginal leak) when drawing decoys from a distinct population, together with immunity
-  of purely relational scores on disconnected pairs.
+- `trap5_ownerMarginal_spurious_auc_eq_one`, `purelyRelational_immune_to_trap5`, and
+  `trap5_witness`: Trap 5 (owner-marginal leak) when drawing decoys from a distinct population,
+  together with immunity of purely relational scores on disconnected pairs and a concrete 5-vertex
+  witness.
 - `faithful_evaluation_floor`: the unified faithful evaluation theorem on $G_{\mathrm{full}}
   \setminus R$ with fixed entity $e$ and same-population orbit-matched decoys.
 
@@ -91,6 +92,11 @@ private theorem empiricalAuc_singleton_eq_half {ι : Type*} [Fintype ι] [Nonemp
     simp_rw [hterm, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   rw [hsum, mul_div_cancel_left₀ _ hcard]
 
+private theorem empiricalAuc_fin1_eq_unit (a b : ℝ) :
+    ProbabilityTheory.empiricalAuc (fun _ : Fin 1 ↦ a) (fun _ : Fin 1 ↦ b) =
+      ProbabilityTheory.empiricalAuc (fun _ : Unit ↦ a) (fun _ : Unit ↦ b) := by
+  simp [ProbabilityTheory.empiricalAuc_def]
+
 end Helpers
 
 /-! ### Trap 1: Same-address inverted separator -/
@@ -114,9 +120,9 @@ theorem trap1_sameAddress_spurious_auc_eq_one {V : Type u} {T : Type v}
   rw [ite_eq_left_iff.mpr (fun h ↦ False.elim (h (hD_addr d.1 d.2)))]
   norm_num
 
-/-- Four-vertex witness graph for Trap 1 (`0`: entity, `1`: address linked to `0` and decoy
-officer `2`, `3`: isolated true owner). -/
-@[expose] def trap1Graph : TypedGraph (Fin 4) LeakNodeType where
+/-- Five-vertex witness graph for Trap 1 (`0`: entity, `1`: address linked to `0` and decoy
+officer `2`, `3`: isolated true owner, `4`: distinct isolated decoy officer). -/
+@[expose] def trap1Graph : TypedGraph (Fin 5) LeakNodeType where
   graph :=
     { Adj := fun u v ↦ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1)
       symm := ⟨fun u v h ↦ by omega⟩
@@ -126,41 +132,51 @@ officer `2`, `3`: isolated true owner). -/
     | 1 => LeakNodeType.address
     | 2 => LeakNodeType.officer
     | 3 => LeakNodeType.officer
+    | 4 => LeakNodeType.officer
 
-instance instDecidableRelTrap1Graph : DecidableRel trap1Graph.graph.Adj :=
+/-- Decidable adjacency instance for `trap1Graph`. -/
+scoped instance instDecidableRelTrap1Graph : DecidableRel trap1Graph.graph.Adj :=
   fun _ _ ↦ inferInstanceAs (Decidable (_ ∨ _))
 
 private lemma trap1Graph_three_isolated :
-    (3 : Fin 4) ∈ isolatedClass trap1Graph LeakNodeType.officer := by
+    (3 : Fin 5) ∈ isolatedClass trap1Graph LeakNodeType.officer := by
+  refine ⟨rfl, fun z ↦ ?_⟩
+  fin_cases z <;> simp [trap1Graph]
+
+private lemma trap1Graph_four_isolated :
+    (4 : Fin 5) ∈ isolatedClass trap1Graph LeakNodeType.officer := by
   refine ⟨rfl, fun z ↦ ?_⟩
   fin_cases z <;> simp [trap1Graph]
 
 /-- Concrete witness for Trap 1: on `trap1Graph`, anti-address scoring against address-sharing
-decoy `2` gives spurious ROC-AUC `1`, whereas faithful evaluation on `isolatedClass` yields
-exact ROC-AUC `1 / 2` for every structural rule. -/
+decoy `2` gives spurious ROC-AUC `1`, whereas faithful evaluation of isolated true owner `3`
+against distinct isolated decoy officer `4` yields exact ROC-AUC `1 / 2` for every structural
+rule. -/
 theorem trap1_witness :
-    let antiAddr : Fin 4 → ℝ := fun z ↦ if trap1Graph.graph.Adj z (1 : Fin 4) then 0 else 1
+    let antiAddr : Fin 5 → ℝ := fun z ↦ if trap1Graph.graph.Adj z (1 : Fin 5) then 0 else 1
     ProbabilityTheory.empiricalAuc
-      (fun _ : Unit ↦ antiAddr (3 : Fin 4)) (fun _ : Unit ↦ antiAddr (2 : Fin 4)) = 1 ∧
+      (fun _ : Fin 1 ↦ antiAddr (3 : Fin 5)) (fun _ : Fin 1 ↦ antiAddr (2 : Fin 5)) = 1 ∧
     ∀ {s : ∀ {W : Type}, TypedGraph W LeakNodeType → W → W → ℝ},
       IsStructuralRule s →
       ProbabilityTheory.empiricalAuc
-        (fun _ : Unit ↦ s trap1Graph (3 : Fin 4) (0 : Fin 4))
-        (fun _ : Unit ↦ s trap1Graph (3 : Fin 4) (0 : Fin 4)) = 1 / 2 := by
+        (fun _ : Fin 1 ↦ s trap1Graph (3 : Fin 5) (0 : Fin 5))
+        (fun _ : Fin 1 ↦ s trap1Graph (4 : Fin 5) (0 : Fin 5)) = 1 / 2 := by
   refine ⟨?_, fun hs ↦ ?_⟩
-  · have hadj : trap1Graph.graph.Adj (2 : Fin 4) (1 : Fin 4) := by simp [trap1Graph]
+  · have hadj : trap1Graph.graph.Adj (2 : Fin 5) (1 : Fin 5) := by simp [trap1Graph]
+    rw [empiricalAuc_fin1_eq_unit]
     exact trap1_sameAddress_spurious_auc_eq_one trap1Graph trap1Graph_three_isolated
       {2} ⟨2, Finset.mem_singleton_self 2⟩
       (fun d hd ↦ by
         rw [Finset.mem_singleton] at hd
         subst hd
         exact hadj)
-  · exact isolation_floor_empiricalAuc_eq_half hs trap1Graph_three_isolated (by decide)
+  · rw [empiricalAuc_fin1_eq_unit]
+    exact isolation_floor_empiricalAuc_eq_half hs trap1Graph_three_isolated (by decide)
       (fun w hw ↦ by
         rw [Finset.mem_singleton] at hw
         subst hw
-        exact ⟨trap1Graph_three_isolated, by decide⟩)
-      ⟨3, Finset.mem_singleton_self 3⟩
+        exact ⟨trap1Graph_four_isolated, by decide⟩)
+      ⟨4, Finset.mem_singleton_self 4⟩
 
 end Trap1
 
@@ -198,12 +214,12 @@ theorem trap2_witness :
     let discScore : Fin 6 → ℝ := fun z ↦
       by classical exact if leakWitnessGraph.graph.Reachable z (0 : Fin 6) then 0 else 1
     ProbabilityTheory.empiricalAuc
-      (fun _ : Unit ↦ discScore (4 : Fin 6)) (fun _ : Unit ↦ discScore (2 : Fin 6)) = 1 ∧
+      (fun _ : Fin 1 ↦ discScore (4 : Fin 6)) (fun _ : Fin 1 ↦ discScore (2 : Fin 6)) = 1 ∧
     ∀ {s : ∀ {W : Type}, TypedGraph W LeakNodeType → W → W → ℝ},
       IsStructuralRule s →
       ProbabilityTheory.empiricalAuc
-        (fun _ : Unit ↦ s leakWitnessGraph (4 : Fin 6) (0 : Fin 6))
-        (fun _ : Unit ↦ s leakWitnessGraph (5 : Fin 6) (0 : Fin 6)) = 1 / 2 := by
+        (fun _ : Fin 1 ↦ s leakWitnessGraph (4 : Fin 6) (0 : Fin 6))
+        (fun _ : Fin 1 ↦ s leakWitnessGraph (5 : Fin 6) (0 : Fin 6)) = 1 / 2 := by
   have ho4 : (4 : Fin 6) ∈ isolatedClass leakWitnessGraph .officer :=
     (leakWitnessGraph_mem_isolatedClass_officer 4).mpr (Or.inl rfl)
   have ho5 : (5 : Fin 6) ∈ isolatedClass leakWitnessGraph .officer :=
@@ -211,13 +227,15 @@ theorem trap2_witness :
   refine ⟨?_, fun hs ↦ ?_⟩
   · have h20 : leakWitnessGraph.graph.Reachable (2 : Fin 6) (0 : Fin 6) :=
       SimpleGraph.Adj.reachable (Or.inr ⟨rfl, Or.inr (Or.inl rfl)⟩)
+    rw [empiricalAuc_fin1_eq_unit]
     exact trap2_connectedDecoy_spurious_auc_eq_one leakWitnessGraph
       ho4 (by decide) {2} ⟨2, Finset.mem_singleton_self 2⟩
       (fun d hd ↦ by
         rw [Finset.mem_singleton] at hd
         subst hd
         exact h20)
-  · exact isolation_floor_empiricalAuc_eq_half hs ho4 (by decide)
+  · rw [empiricalAuc_fin1_eq_unit]
+    exact isolation_floor_empiricalAuc_eq_half hs ho4 (by decide)
       (fun w hw ↦ by
         rw [Finset.mem_singleton] at hw
         subst hw
@@ -265,7 +283,7 @@ theorem falseMergeRate_ge_of_at_most_one_true {k m : ℕ} (hk : 2 ≤ k) (hm : m
   linarith
 
 /-- For names shared by more than ten entities ($k \ge 11$) with at most one genuine match
-(Section 7, Table 4 footnote $\dagger$), at least $9 / 11$ ($\approx 81.8\%$) of candidate merges
+(Section 7, Table 5 footnote $\dagger$), at least $9 / 11$ ($\approx 81.8\%$) of candidate merges
 are false collisions (and strictly more than $4 / 5$). -/
 theorem falseMergeRate_ge_nine_elevenths_of_ten_plus {k m : ℕ} (hk : 11 ≤ k) (hm : m ≤ 1) :
     (9 : ℝ) / 11 ≤ falseMergeRate k m := by
@@ -338,7 +356,8 @@ theorem trap4_entityMarginal_spurious_auc_eq_one {V : Type u} {T : Type v} {H : 
   simp_rw [trap4_entityMarginal_reduction model decoder ho]
   exact empiricalAuc_singleton_eq_one _ _ fun e' ↦ hmarg e'.1 e'.2
 
-instance instDecidableRelLeakWitnessGraph : DecidableRel leakWitnessGraph.graph.Adj :=
+/-- Decidable adjacency instance for `leakWitnessGraph`. -/
+scoped instance instDecidableRelLeakWitnessGraph : DecidableRel leakWitnessGraph.graph.Adj :=
   fun _ _ ↦ inferInstanceAs (Decidable (_ ∨ _))
 
 /-- One-layer degree-summing MPNN used in the Trap 4 concrete witness. -/
@@ -354,17 +373,17 @@ an entity-marginal decoder yields spurious ROC-AUC `1` when varying the entity (
 exact ROC-AUC `1 / 2` under faithful vary-owner evaluation (`4` vs `5` with `0` fixed). -/
 theorem trap4_witness :
     ProbabilityTheory.empiricalAuc
-      (fun _ : Unit ↦
+      (fun _ : Fin 1 ↦
         trap4Decoder (mpnnEmbed leakWitnessGraph trap4Model (4 : Fin 6))
           (mpnnEmbed leakWitnessGraph trap4Model (0 : Fin 6)))
-      (fun _ : Unit ↦
+      (fun _ : Fin 1 ↦
         trap4Decoder (mpnnEmbed leakWitnessGraph trap4Model (4 : Fin 6))
           (mpnnEmbed leakWitnessGraph trap4Model (1 : Fin 6))) = 1 ∧
     ProbabilityTheory.empiricalAuc
-      (fun _ : Unit ↦
+      (fun _ : Fin 1 ↦
         trap4Decoder (mpnnEmbed leakWitnessGraph trap4Model (4 : Fin 6))
           (mpnnEmbed leakWitnessGraph trap4Model (0 : Fin 6)))
-      (fun _ : Unit ↦
+      (fun _ : Fin 1 ↦
         trap4Decoder (mpnnEmbed leakWitnessGraph trap4Model (5 : Fin 6))
           (mpnnEmbed leakWitnessGraph trap4Model (0 : Fin 6))) = 1 / 2 := by
   have ho4 : (4 : Fin 6) ∈ isolatedClass leakWitnessGraph .officer :=
@@ -382,9 +401,10 @@ theorem trap4_witness :
     have h2 : trap4Decoder (mpnnEmbed leakWitnessGraph trap4Model (4 : Fin 6))
         (mpnnEmbed leakWitnessGraph trap4Model (1 : Fin 6)) = 2 := by
       simp [trap4Decoder, h_emb1]
-    rw [h1, h2]
-    exact empiricalAuc_singleton_eq_one (4 : ℝ) (fun _ : Unit ↦ (2 : ℝ)) (fun _ ↦ by norm_num)
-  · exact mpnn_isolated_auc_eq_half trap4Model trap4Decoder ho4
+    rw [h1, h2, empiricalAuc_fin1_eq_unit]
+    exact empiricalAuc_singleton_eq_one 4 _ (fun _ ↦ by norm_num)
+  · rw [empiricalAuc_fin1_eq_unit]
+    exact mpnn_isolated_auc_eq_half trap4Model trap4Decoder ho4
       {5} ⟨5, Finset.mem_singleton_self 5⟩
       (fun d hd ↦ by
         rw [Finset.mem_singleton] at hd
@@ -423,9 +443,74 @@ theorem purelyRelational_immune_to_trap5 {V : Type u} {T : Type v}
     ProbabilityTheory.empiricalAuc
       (fun _ : Unit ↦ s o e) (fun d : D ↦ s d.1 e) = 1 / 2 := by
   have : Nonempty D := hD_ne.to_subtype
-  have hso : s o e = 0 := hrel o e (not_reachable_of_isIsolated ho.2 hoe)
+  have hso : s o e = 0 := hrel o e (not_reachable_of_isIsolated (G := G) ho.2 hoe)
   rw [hso]
   exact empiricalAuc_singleton_eq_half 0 _ fun d ↦ hrel d.1 e (hD_disc d.1 d.2)
+
+/-- Five-vertex witness graph for Trap 5 (`0`: entity linked to address `1`, `2`: address linked
+to non-owner decoy officer `3` in a separate component, `4`: isolated true owner). -/
+@[expose] def trap5Graph : TypedGraph (Fin 5) LeakNodeType where
+  graph :=
+    { Adj := fun u v ↦ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨ (u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 2)
+      symm := ⟨fun u v h ↦ by omega⟩
+      loopless := ⟨fun u h ↦ by omega⟩ }
+  nodeType
+    | 0 => LeakNodeType.entity
+    | 1 => LeakNodeType.address
+    | 2 => LeakNodeType.address
+    | 3 => LeakNodeType.officer
+    | 4 => LeakNodeType.officer
+
+private lemma trap5Graph_four_isolated :
+    (4 : Fin 5) ∈ isolatedClass trap5Graph LeakNodeType.officer := by
+  refine ⟨rfl, fun z ↦ ?_⟩
+  fin_cases z <;> simp [trap5Graph]
+
+private lemma trap5Graph_not_reachable_three_zero :
+    ¬ trap5Graph.graph.Reachable (3 : Fin 5) (0 : Fin 5) := by
+  rintro ⟨p⟩
+  have hcomp : ∀ {a b : Fin 5}, trap5Graph.graph.Walk a b →
+      (a = 2 ∨ a = 3) → (b = 2 ∨ b = 3) := by
+    intro a b q
+    induction q with
+    | nil => exact id
+    | @cons x y z hadj _ ih =>
+      intro hx
+      have hy : y = 2 ∨ y = 3 := by
+        simp only [trap5Graph] at hadj
+        omega
+      exact ih hy
+  have h0 := hcomp p (Or.inr rfl)
+  omega
+
+/-- Concrete witness for Trap 5 on `trap5Graph`: an owner-marginal score separating isolated true
+owner `4` from disconnected non-owner officer `3` achieves spurious ROC-AUC `1`, whereas every
+purely relational score vanishing on unreachable pairs achieves exact ROC-AUC `1 / 2`. -/
+theorem trap5_witness :
+    let m : Fin 5 → ℝ := fun u ↦ if u = 4 then 1 else 0
+    ProbabilityTheory.empiricalAuc
+      (fun _ : Fin 1 ↦ m (4 : Fin 5)) (fun _ : Fin 1 ↦ m (3 : Fin 5)) = 1 ∧
+    ∀ (s : Fin 5 → Fin 5 → ℝ),
+      (∀ u v : Fin 5, ¬ trap5Graph.graph.Reachable u v → s u v = 0) →
+      ProbabilityTheory.empiricalAuc
+        (fun _ : Fin 1 ↦ s (4 : Fin 5) (0 : Fin 5))
+        (fun _ : Fin 1 ↦ s (3 : Fin 5) (0 : Fin 5)) = 1 / 2 := by
+  refine ⟨?_, fun s hs ↦ ?_⟩
+  · rw [empiricalAuc_fin1_eq_unit]
+    exact trap5_ownerMarginal_spurious_auc_eq_one
+      (fun u : Fin 5 ↦ if u = 4 then (1 : ℝ) else 0) (o := 4) (e := 0)
+      {3} ⟨3, Finset.mem_singleton_self 3⟩
+      (fun d hd ↦ by
+        rw [Finset.mem_singleton] at hd
+        subst hd
+        norm_num)
+  · rw [empiricalAuc_fin1_eq_unit]
+    exact purelyRelational_immune_to_trap5 trap5Graph s hs trap5Graph_four_isolated (by decide)
+      {3} ⟨3, Finset.mem_singleton_self 3⟩
+      (fun d hd ↦ by
+        rw [Finset.mem_singleton] at hd
+        subst hd
+        exact trap5Graph_not_reachable_three_zero)
 
 end Trap5
 
@@ -446,7 +531,7 @@ theorem faithful_evaluation_floor {V : Type u} {T : Type v}
     ProbabilityTheory.empiricalAuc
       (fun _ : Unit ↦ s (Gfull.withoutTarget R) o e)
       (fun d : D ↦ s (Gfull.withoutTarget R) d.1 e) = 1 / 2 :=
-  structural_empiricalAuc_eq_half hs hD_orbit hD_ne
+  structural_empiricalAuc_eq_half (G := Gfull.withoutTarget R) hs hD_orbit hD_ne
 
 end FaithfulEvaluation
 

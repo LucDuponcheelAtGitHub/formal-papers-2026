@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ stages, and finite nonempty disjunctions (`foldOr`) supporting **Lemma 4.16**.
 ## Source correspondence
 
 `QLETF+.tex`:
-- **Section 4.4**, **Lemma 4.16** (`\label{lema.lind}`, lines 2814–3029): witness-language tower
+- **Section 4.4**, **Lemma 4.16** (lines 2814–3029): witness-language tower
   generalized to arbitrary-cardinality languages.
 -/
 
@@ -39,7 +39,7 @@ namespace Papers.arxiv_2604_18526
 
 open FirstOrder
 
-@[expose] public section
+public section
 
 section WitnessTower
 variable {L : Language.{u, v}}
@@ -49,7 +49,7 @@ private local instance instInfiniteWithConstsWitnessTower (L₀ : Language.{u', 
   Infinite.of_injective Sum.inl Sum.inl_injective
 
 /-- Stage-`n` prefix of witnesses added in the Lindenbaum construction for `L`. -/
-def PrefixW (L : Language.{u, v}) : ℕ → Type (max u v)
+@[expose] def PrefixW (L : Language.{u, v}) : ℕ → Type (max u v)
   | 0 => PEmpty
   | n + 1 => PrefixW L n ⊕ Option (Bool × ℕ × QFormula (L[[PrefixW L n]]))
 
@@ -64,7 +64,7 @@ instance instInfiniteHenkinWitness (L : Language.{u, v}) : Infinite (HenkinWitne
   Infinite.of_injective (fun n : ℕ ↦ ⟨n, none⟩) fun _ _ h ↦ congrArg Sigma.fst h
 
 /-- Canonical injection from stage-`n` prefix witnesses to `HenkinWitness L`. -/
-def prefixToWitness : ∀ {n : ℕ}, PrefixW L n → HenkinWitness L
+@[expose] def prefixToWitness : ∀ {n : ℕ}, PrefixW L n → HenkinWitness L
   | 0, p => PEmpty.elim p
   | _ + 1, .inl p => prefixToWitness p
   | n + 1, .inr w => ⟨n, w⟩
@@ -86,7 +86,7 @@ theorem prefixToWitness_injective :
   | _ + 1, .inr _, .inr _, h => congrArg Sum.inr (eq_of_heq (Sigma.mk.inj_iff.mp h).2)
 
 /-- Embed a stage-`m` witness (`m < n`) into `PrefixW L n`. -/
-def prefixOfLt : ∀ {n m : ℕ}, m < n → StepW L m → PrefixW L n
+@[expose] def prefixOfLt : ∀ {n m : ℕ}, m < n → StepW L m → PrefixW L n
   | 0, _, h, _ => absurd h (Nat.not_lt_zero _)
   | n + 1, m, h, w => if heq : m = n then .inr (heq ▸ w) else
     .inl (prefixOfLt (Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp h) heq) w)
@@ -100,7 +100,7 @@ private lemma prefixToWitness_prefixOfLt :
     · simp [prefixOfLt, heq, prefixToWitness, prefixToWitness_prefixOfLt]
 
 /-- Monotone embedding `PrefixW L n → PrefixW L m` for `n ≤ m`. -/
-def prefixMono {n : ℕ} : ∀ {m : ℕ}, n ≤ m → PrefixW L n → PrefixW L m
+@[expose] def prefixMono {n : ℕ} : ∀ {m : ℕ}, n ≤ m → PrefixW L n → PrefixW L m
   | 0, h, p => (Nat.le_zero.mp h) ▸ p
   | m + 1, h, p => if heq : n = m + 1 then heq ▸ p else
     .inl (prefixMono (Nat.lt_succ_iff.mp (Nat.lt_of_le_of_ne h heq)) p)
@@ -114,15 +114,15 @@ private lemma prefixToWitness_prefixMono {n : ℕ} :
     · simp [prefixMono, heq, prefixToWitness, prefixToWitness_prefixMono]
 
 /-- Stage-`n` to stage-`(n + 1)` language inclusion. -/
-def embStep (n : ℕ) : L[[PrefixW L n]] →ᴸ L[[PrefixW L (n + 1)]] :=
+@[expose] def embStep (n : ℕ) : L[[PrefixW L n]] →ᴸ L[[PrefixW L (n + 1)]] :=
   L.lhomWithConstantsMap Sum.inl
 
 /-- Stage-`n` to stage-`m` (`n ≤ m`) language inclusion. -/
-def embLe {n m : ℕ} (h : n ≤ m) : L[[PrefixW L n]] →ᴸ L[[PrefixW L m]] :=
+@[expose] def embLe {n m : ℕ} (h : n ≤ m) : L[[PrefixW L n]] →ᴸ L[[PrefixW L m]] :=
   L.lhomWithConstantsMap (prefixMono h)
 
 /-- Stage-`n` to full witness language inclusion `L[[PrefixW L n]] →ᴸ L[[HenkinWitness L]]`. -/
-def toInfHom (n : ℕ) : L[[PrefixW L n]] →ᴸ L[[HenkinWitness L]] :=
+@[expose] def toInfHom (n : ℕ) : L[[PrefixW L n]] →ᴸ L[[HenkinWitness L]] :=
   L.lhomWithConstantsMap prefixToWitness
 
 /-- Compatibility of `toInfHom` with one-step embedding `embStep n`. -/
@@ -340,7 +340,7 @@ theorem ndqf_of_mapLang_embStep [Infinite L.Constants] {n : ℕ}
   exact ndqf_of_mapLang_toInfHom (himg ▸ h1)
 
 /-- Right-associated nonempty finite disjunction `X ∨ (Y₁ ∨ ... ∨ Yₖ)`. -/
-def foldOr {L₀ : Language.{u', v'}} : QFormula L₀ → List (QFormula L₀) → QFormula L₀
+@[expose] def foldOr {L₀ : Language.{u', v'}} : QFormula L₀ → List (QFormula L₀) → QFormula L₀
   | X, [] => X
   | X, Y :: ys => X.or (foldOr Y ys)
 

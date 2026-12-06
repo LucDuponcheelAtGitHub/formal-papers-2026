@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rafael Pass, "Matrix Multiplication from
-   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627,
+   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v1),
    https://arxiv.org/abs/2610.28627. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -9,9 +9,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import CslibFrontier.Foundations.LinearAlgebra.Tensor.Round
-public import CslibFrontier.Foundations.LinearAlgebra.Tensor.Separate
+public import Papers.arxiv_2610_28627.ComputableScheme
 public import Papers.arxiv_2610_28627.Constructions
+import Batteries.Tactic.Lint
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.FieldSimp
@@ -25,17 +25,18 @@ import Mathlib.Tactic.Ring
 Formalizes Section 3.3 (`MM-rewritten-updated.tex:1178–1268`, Lemma 3.4) and Sections 4.1–4.2
 plus Remark 4.5 (`sec:conversion`, `MM-rewritten-updated.tex:1269–1589`) of Rafael Pass,
 *"Matrix Multiplication from Polynomial Packings: A Constructive and Elementary Proof of
-$\omega \le 9/4$"* (`arXiv:2610.28627`), under standard Lean axioms, building on
-`CslibFrontier.Foundations.LinearAlgebra.Tensor.{Separate,Round}`.
+$\omega \le 9/4$"* (`arXiv:2610.28627v1`), under standard Lean axioms, using inline Lagrange
+left-input separation (`isSLDegen_separate`) and the computable identity constructor
+(`fixedMatMulIdentity`).
 
 ## Main definitions
 
 * `Papers.arxiv_2610_28627.generalRoundShape`: General symmetric round shape
   `Q^d(P) = T ⊗ (T^{12} ⊗ T^{13})` where `T = (P ⊗ P^{23})^{⊗ d}`
-  (`MM-rewritten-updated.tex:1295,1562`, Lemma 4.1 and Remark 4.5).
+  (`MM-rewritten-updated.tex:1291,1562`, Lemma 4.1 and Remark 4.5).
 * `Papers.arxiv_2610_28627.roundShape`: The symmetric round shape
   `Q^d_{a,b} = T^d_{a,b} ⊗ ((T^d_{a,b})^{12} ⊗ (T^d_{a,b})^{13})`
-  (`MM-rewritten-updated.tex:1295`, Lemma 4.1).
+  (`MM-rewritten-updated.tex:1291`, Lemma 4.1).
 
 ## Main results
 
@@ -59,8 +60,8 @@ $\omega \le 9/4$"* (`arXiv:2610.28627`), under standard Lean axioms, building on
   `τ > 3 log (1 + 3 / (n - 1)) / (2 log (m / n))` from scalar `Full`/`Mid` SL-PPs (`m > n ≥ 2`).
 * `Papers.arxiv_2610_28627.fixed_matmul_identity`: **Corollary 4.4** (`thm:identity`) — for every
   `τ > 9 / 4`, existence of `v ≥ 2`, `r ≥ 1` with `r < v^τ` and an exact rational bilinear
-  algorithm for `v × v` matrix multiplication using `r` scalar multiplications (plus 1-line
-  upstream cross-link `fixed_matmul_identity_cslib` to `Cslib.Tensor.exists_rank_mm_lt_rpow`).
+  algorithm for `v × v` matrix multiplication using `r` scalar multiplications, obtained via the
+  computable constructor `fixedMatMulIdentity` (and `fixed_matmul_identity_cslib` alias).
 -/
 
 public section
@@ -174,7 +175,7 @@ theorem sl_to_pp {K : Type*} [Field K] [CharZero K] {v u w p q r : ℕ}
           Cslib.Tensor.incl id := Matrix.mul_one _
     rw [← hpullT, ← Cslib.Tensor.restrict_smul, ← Cslib.Tensor.restrict_smul,
       ← Cslib.Tensor.restrict_add, ← hE, Cslib.Tensor.restrict_restrict, hmul1]
-  have hsep := hsl.separate
+  have hsep := isSLDegen_separate hsl
   refine ⟨_, (Cslib.Tensor.IsRestriction.trans_isDegen ?_ hsep).trans_isRestriction ?_⟩
   · let fL : FamilyLeftIdx (fun i ↦ (F i).withDims p q (w * r)) →
         Fin w × ((I × (Fin p × Fin q)) × (Fin 1 × Fin 1)) :=
@@ -1346,68 +1347,24 @@ theorem packing_identity {m n : ℕ} (hn : 2 ≤ n) (hmn : n < m)
 /-- **Corollary 4.4: A fixed matrix multiplication identity** (`MM-rewritten-updated.tex:1506`,
 `thm:identity`): for every `τ > 9 / 4`, there exist integers `v ≥ 2` and `r ≥ 1` with `r < v^τ`
 and an exact rational bilinear algorithm for `v × v` matrix multiplication using `r` scalar
-multiplications. -/
+multiplications, obtained from the computable witness `fixedMatMulIdentity`. -/
 theorem fixed_matmul_identity {τ : ℝ} (hτ : (9 : ℝ) / 4 < τ) :
     ∃ v r : ℕ, 2 ≤ v ∧ 1 ≤ r ∧ (r : ℝ) < (v : ℝ) ^ τ ∧ HasMatMulBilinearAlgo v r := by
-  obtain ⟨c, hc⟩ := exists_nat_gt (max 2 (1 + 27 / (4 * τ - 9)))
-  have hc2 : 2 ≤ c := by
-    have : (2 : ℝ) < (c : ℝ) := lt_of_le_of_lt (le_max_left _ _) hc
-    exact_mod_cast this.le
-  have hc_pos : (0 : ℝ) < (c : ℝ) := by positivity
-  have hc1_pos : (0 : ℝ) < (c : ℝ) - 1 := by
-    have : (2 : ℝ) ≤ (c : ℝ) := by exact_mod_cast hc2
-    linarith
-  have hc_gap : 27 / (4 * τ - 9) < (c : ℝ) - 1 := by
-    have : 1 + 27 / (4 * τ - 9) < (c : ℝ) := lt_of_le_of_lt (le_max_right _ _) hc
-    linarith
-  -- Elementary bounds `log (1 + 3/(c - 1)) ≤ 3/(c - 1)` and `2/(c + 2) ≤ log ((c + 2)/c)`
-  have hlog_num : Real.log (1 + 3 / ((c : ℝ) - 1)) ≤ 3 / ((c : ℝ) - 1) := by
-    have := Real.log_le_sub_one_of_pos (show 0 < 1 + 3 / ((c : ℝ) - 1) by positivity)
-    linarith
-  have hlog_den : 2 / ((c : ℝ) + 2) ≤ Real.log ((((c + 2 : ℕ) : ℝ)) / (c : ℝ)) := by
-    push_cast
-    have hinv := Real.log_le_sub_one_of_pos (show 0 < (c : ℝ) / ((c : ℝ) + 2) by positivity)
-    have hlog_inv : Real.log ((c : ℝ) / ((c : ℝ) + 2)) =
-        -Real.log (((c : ℝ) + 2) / (c : ℝ)) := by
-      rw [Real.log_div hc_pos.ne' (by positivity), Real.log_div (by positivity) hc_pos.ne']
-      ring
-    have hsub : (c : ℝ) / ((c : ℝ) + 2) - 1 = -(2 / ((c : ℝ) + 2)) := by field_simp; ring
-    linarith
-  have hthresh :
-      3 * Real.log (1 + 3 / ((c : ℝ) - 1)) / (2 * Real.log (((c + 2 : ℕ) : ℝ) / (c : ℝ))) < τ := by
-    have hden_pos : 0 < 2 * Real.log (((c + 2 : ℕ) : ℝ) / (c : ℝ)) :=
-      lt_of_lt_of_le (by positivity : (0 : ℝ) < 2 * (2 / ((c : ℝ) + 2))) (by linarith)
-    rw [div_lt_iff₀ hden_pos]
-    have h1 : 3 * Real.log (1 + 3 / ((c : ℝ) - 1)) ≤ 9 / ((c : ℝ) - 1) := by
-      have : 3 * (3 / ((c : ℝ) - 1)) = 9 / ((c : ℝ) - 1) := by ring
-      linarith
-    have h2 : 9 / ((c : ℝ) - 1) < τ * (4 / ((c : ℝ) + 2)) := by
-      rw [div_lt_iff₀ hc1_pos, show τ * (4 / ((c : ℝ) + 2)) * ((c : ℝ) - 1) =
-        4 * τ * ((c : ℝ) - 1) / ((c : ℝ) + 2) by ring, lt_div_iff₀ (by positivity)]
-      have hmul := (div_lt_iff₀ (by linarith : 0 < 4 * τ - 9)).mp hc_gap
-      linarith
-    have h3 : τ * (4 / ((c : ℝ) + 2)) ≤ τ * (2 * Real.log (((c + 2 : ℕ) : ℝ) / (c : ℝ))) := by
-      refine mul_le_mul_of_nonneg_left ?_ (by linarith)
-      have : 4 / ((c : ℝ) + 2) = 2 * (2 / ((c : ℝ) + 2)) := by ring
-      linarith
-    linarith
-  refine packing_identity (m := c + 2) (n := c) hc2 (by omega)
-    (fun {a b δ} ha hb hδ hct ↦
-      ⟨primalTargetFamily a b c 1 1 1, primalTargetSameLeft a b c 1 1 1,
-        fun i ↦ by
-          by_cases hi : i.val ≤ c
-          · exact Or.inl ((primalTargetFamily_counts a b c 1 1 1).2.1 i hi)
-          · have hlast : i = Fin.last (c + 1) := Fin.ext (by dsimp [Fin.last]; omega)
-            exact Or.inr (hlast ▸ (primalTargetFamily_counts a b c 1 1 1).2.2.2),
-        primal_packing ha hb (by omega) hδ le_rfl le_rfl le_rfl hct⟩)
-    hthresh
+  obtain ⟨τ₀, hτ₀_gt, hτ₀_lt⟩ := exists_rat_btwn hτ
+  have hτ₀ : (9 : ℚ) / 4 < τ₀ := by
+    rw [← Rat.cast_lt (K := ℝ), Rat.cast_div, Rat.cast_ofNat, Rat.cast_ofNat]; exact hτ₀_gt
+  let w := fixedMatMulIdentity τ₀ hτ₀
+  have hv1 : (1 : ℝ) ≤ (w.v : ℝ) := by exact_mod_cast le_trans (by omega : 1 ≤ 2) w.hv
+  have hrv' : (w.r : ℝ) < (w.v : ℝ) ^ τ :=
+    w.hrv.trans_le (Real.rpow_le_rpow_of_exponent_le hv1 hτ₀_lt.le)
+  exact ⟨w.v, w.r, w.hv, w.hr, hrv', w.scheme.toHasMatMulBilinearAlgo⟩
 
-/-- Direct 1-line upstream cross-link to `Cslib.Tensor.exists_rank_mm_lt_rpow`
-(`CslibFrontier.Foundations.LinearAlgebra.Tensor.Round`) for Corollary 4.4. -/
+/-- Compatibility alias for `fixed_matmul_identity` (derived inline without delegating to
+upstream `Cslib.Tensor.exists_rank_mm_lt_rpow`). -/
 theorem fixed_matmul_identity_cslib {τ : ℝ} (hτ : (9 : ℝ) / 4 < τ) :
-    ∃ v r : ℕ, 2 ≤ v ∧ 1 ≤ r ∧ (r : ℝ) < (v : ℝ) ^ τ ∧ HasMatMulBilinearAlgo v r := by
-  obtain ⟨v, r, hv, hrv, hrank⟩ := Cslib.Tensor.exists_rank_mm_lt_rpow (K := ℚ) hτ
-  have halgo := (hasMatMulBilinearAlgo_iff_rank v r).mpr hrank
-  exact ⟨v, r, hv, one_le_of_hasMatMulBilinearAlgo hv halgo, hrv, halgo⟩
+    ∃ v r : ℕ, 2 ≤ v ∧ 1 ≤ r ∧ (r : ℝ) < (v : ℝ) ^ τ ∧ HasMatMulBilinearAlgo v r :=
+  fixed_matmul_identity hτ
+
+attribute [nolint defsWithUnderscore] generalRoundShape roundShape
 
 end Papers.arxiv_2610_28627

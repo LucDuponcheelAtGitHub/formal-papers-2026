@@ -1,16 +1,9 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted from James Tian (https://arxiv.org/abs/2609.38539); copyright (c) 2026 the author(s),
-   CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties.
-   Modifications: formalized in Lean 4; no endorsement implied. See
-   README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: James Tian,
-"UCP Extension in Dimension Three", arXiv:2609.38539 (v1),
+"UCP Extension in Dimension Three", arXiv:2609.38539v1,
 https://arxiv.org/abs/2609.38539. Original paper copyright (c) 2026 James Tian,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -60,13 +53,13 @@ $S$ generates $A$. All declarations live inside `namespace Papers.arxiv_2609_385
 ## Source correspondence
 
 Cites `ucp.tex` (`arXiv:2609.38539v1`):
-- `\label{thm:2-1}` (construction, self-adjoint packing, three-dimensionality, and single
-  generator): `cornerProj`, `cyclicShift`, `adjoin_cornerProj_cyclicShift`, `blockThreeEquiv`,
-  `reductionRank`, `exists_isSelfAdjoint_span_eq`, `selfAdjointMatrixPack`,
+- Theorem 2.1 (`ucp.tex:224-260`, construction, self-adjoint packing, three-dimensionality, and
+  single generator): `cornerProj`, `cyclicShift`, `adjoin_cornerProj_cyclicShift`,
+  `blockThreeEquiv`, `reductionRank`, `exists_isSelfAdjoint_span_eq`, `selfAdjointMatrixPack`,
   `span_one_union_entries_selfAdjointMatrixPack`, `reducedDiag`, `reducedBlock`, `reducedSystem`,
   `reducedSystem_le_matrixSubsystem`, `linearIndependent_reducedBasis`, `finrank_reducedSystem`,
   `reducedGenerator`, `carrier_reducedSystem_eq_span_reducedGenerator`.
-- `\label{lem:2-2}`, `\label{eq:2-4}`:
+- Lemma 2.2 (`ucp.tex:368-545`, spectral projections at `ucp.tex:379-392`):
   `reducedBlockProj`, `reducedBlockProj_zero_eq`, `reducedBlockProj_one_eq`,
   `reducedBlockProj_two_eq`, `cstarClosure_reducedDiag_reducedBlock`, `cstarClosure_reducedSystem`,
   `cstarClosure_reducedGenerator`.
@@ -76,7 +69,7 @@ Cites `ucp.tex` (`arXiv:2609.38539v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,6 +83,7 @@ open scoped CStarAlgebra ComplexOrder ComplexStarModule Matrix
 section CornerAndShift
 
 /-- The rank-one upper-left corner projection $Q = E_{11} \in M_r(\mathbb{C})$. -/
+@[expose, nolint defsWithUnderscore]
 def cornerProj (r : ℕ) [NeZero r] : CStarMatrix (Fin r) (Fin r) ℂ :=
   stdBasis 0 0
 
@@ -110,7 +104,7 @@ theorem isSelfAdjoint_cornerProj (r : ℕ) [NeZero r] : IsSelfAdjoint (cornerPro
 
 /-- The cyclic shift matrix $V \in M_r(\mathbb{C})$ with $(i, j)$-entry equal to $1$ when
 $i \equiv j + 1 \pmod{r}$ and $0$ otherwise (equal to $1$ when $r = 1$). -/
-def cyclicShift (r : ℕ) : CStarMatrix (Fin r) (Fin r) ℂ :=
+@[expose, nolint defsWithUnderscore] def cyclicShift (r : ℕ) : CStarMatrix (Fin r) (Fin r) ℂ :=
   ofMatrix (Matrix.of fun i j ↦ if i.1 = (j.1 + 1) % r then 1 else 0)
 /-- Explicit matrix formula for `CStarMatrix.cyclicShift`. -/
 theorem cyclicShift_def (r : ℕ) :
@@ -233,7 +227,7 @@ theorem map_scalarStarAlgHom_of_map_one {n : Type*} [Fintype n] [DecidableEq n] 
 /-- Canonical unital $3 \times 3$ block flattening `⋆`-algebra equivalence
 $M_3(M_r(A)) \simeq_{\star} M_{3r}(A)$, obtained by composing `blockNonUnitalStarAlgEquiv` with
 `reindexₐ ℂ A finProdFinEquiv`. -/
-def blockThreeEquiv (r : ℕ) (A : Type*) [CStarAlgebra A] :
+@[expose, nolint defsWithUnderscore] def blockThreeEquiv (r : ℕ) (A : Type*) [CStarAlgebra A] :
     CStarMatrix (Fin 3) (Fin 3) (CStarMatrix (Fin r) (Fin r) A) ≃⋆ₐ[ℂ]
       CStarMatrix (Fin (3 * r)) (Fin (3 * r)) A :=
   blockNonUnitalStarAlgEquiv.trans (reindexₐ ℂ A finProdFinEquiv)
@@ -311,7 +305,7 @@ variable {A : Type*} [CStarAlgebra A]
 
 /-- Matrix amplification block size $r = \max\{1, \lceil \sqrt{d - 1} \rceil\}$, where
 $d = \mathrm{finrank}_{\mathbb{C}}\, S$. -/
-def reductionRank (S : OperatorSubsystem A) : ℕ :=
+@[expose, nolint defsWithUnderscore] def reductionRank (S : OperatorSubsystem A) : ℕ :=
   max 1 ⌈Real.sqrt ((Module.finrank ℂ S - 1 : ℕ) : ℝ)⌉₊
 
 /-- Explicit formula for `OperatorSubsystem.reductionRank`. -/
@@ -450,7 +444,8 @@ theorem exists_isSelfAdjoint_span_eq (S : OperatorSubsystem A) [Nontrivial A]
 
 /-- Chosen sequence of self-adjoint generators of `S` (extended by `0` beyond `finrank ℂ S - 1` or
 when `A` is trivial or `S` is infinite-dimensional). -/
-def selfAdjointPackSeq (S : OperatorSubsystem A) (n : ℕ) : A := by
+@[expose, nolint defsWithUnderscore] def selfAdjointPackSeq (S : OperatorSubsystem A)
+    (n : ℕ) : A := by
   classical
   exact if h : Nontrivial A ∧ FiniteDimensional ℂ S then
     if hn : n < Module.finrank ℂ S - 1 then
@@ -521,6 +516,7 @@ private lemma add_two_mul_choose_two_eq_sq {r : ℕ} (hr : 1 ≤ r) :
 /-- Self-adjoint $r \times r$ matrix packing $X = [x_{pq}] \in M_r(S)$ storing the $d - 1$
 self-adjoint generators of $S$ on the diagonal and in conjugate off-diagonal pairs
 $a_j \pm i a_k$ (defaulting to `0` when `A` is trivial or `S` is infinite-dimensional). -/
+@[nolint defsWithUnderscore]
 def selfAdjointMatrixPack (S : OperatorSubsystem A) :
     CStarMatrix (Fin (reductionRank S)) (Fin (reductionRank S)) A :=
   CStarMatrix.ofMatrix (Matrix.of fun p q : Fin (reductionRank S) ↦
@@ -776,7 +772,7 @@ private lemma singleEntry_compress {r : ℕ} [NeZero r] (p q : Fin r)
 
 /-- The $j$-th diagonal $r \times r$ block projection $P_j = E_{jj} \otimes I_r$ in
 $M_{3r}(A)$ for $j \in \{0, 1, 2\}$. -/
-def reducedBlockProj (S : OperatorSubsystem A) (j : Fin 3) :
+@[expose, nolint defsWithUnderscore] def reducedBlockProj (S : OperatorSubsystem A) (j : Fin 3) :
     CStarMatrix (Fin (3 * (reductionRank S))) (Fin (3 * (reductionRank S))) A :=
   blockThreeEquiv (reductionRank S) A (CStarMatrix.ofMatrix (Matrix.single j j 1))
 
@@ -830,7 +826,7 @@ theorem sum_reducedBlockProj (S : OperatorSubsystem A) :
   fin_cases i <;> fin_cases k <;> simp [Fin.sum_univ_three]
 
 /-- The diagonal $3 \times 3$ block matrix $D = \mathrm{diag}(I_r, 2 I_r, 3 I_r) \in M_{3r}(A)$. -/
-def reducedDiag (S : OperatorSubsystem A) :
+@[expose, nolint defsWithUnderscore] def reducedDiag (S : OperatorSubsystem A) :
     CStarMatrix (Fin (3 * (reductionRank S))) (Fin (3 * (reductionRank S))) A :=
   blockThreeEquiv (reductionRank S) A
     (CStarMatrix.ofMatrix (Matrix.of fun i j : Fin 3 ↦
@@ -915,7 +911,7 @@ theorem reducedBlockProj_two_eq (S : OperatorSubsystem A) :
 
 /-- Auxiliary raw $3 \times 3$ block matrix for $K$ in
 `CStarMatrix (Fin 3) (Fin 3) (CStarMatrix (Fin (reductionRank S)) (Fin (reductionRank S)) A)`. -/
-def reducedBlockRaw (S : OperatorSubsystem A) :
+@[expose, nolint defsWithUnderscore] def reducedBlockRaw (S : OperatorSubsystem A) :
     CStarMatrix (Fin 3) (Fin 3) (CStarMatrix (Fin (reductionRank S)) (Fin (reductionRank S)) A) :=
   let r := (reductionRank S)
   CStarMatrix.ofMatrix (Matrix.of fun i j : Fin 3 ↦
@@ -949,7 +945,7 @@ def reducedBlockRaw (S : OperatorSubsystem A) :
 
 /-- The self-adjoint $3 \times 3$ block matrix
 $K = \begin{pmatrix} Q & I_r & I_r \\ I_r & X & V \\ I_r & V^* & 0 \end{pmatrix} \in M_{3r}(A)$. -/
-def reducedBlock (S : OperatorSubsystem A) :
+@[expose, nolint defsWithUnderscore] def reducedBlock (S : OperatorSubsystem A) :
     CStarMatrix (Fin (3 * (reductionRank S))) (Fin (3 * (reductionRank S))) A :=
   blockThreeEquiv (reductionRank S) A (reducedBlockRaw S)
 
@@ -1019,7 +1015,7 @@ theorem reducedBlock_entry_mem (S : OperatorSubsystem A) (p q : Fin (3 * (reduct
 /-- The three-element spanning family `![1, (reducedDiag S), (reducedBlock S)]` of the reduced
 operator
 subsystem $R(S)$. -/
-def reducedBasis (S : OperatorSubsystem A) :
+@[expose, nolint defsWithUnderscore] def reducedBasis (S : OperatorSubsystem A) :
     Fin 3 → CStarMatrix (Fin (3 * (reductionRank S))) (Fin (3 * (reductionRank S))) A :=
   ![1, (reducedDiag S), (reducedBlock S)]
 
@@ -1085,7 +1081,7 @@ theorem linearIndependent_reducedBasis (S : OperatorSubsystem A) [Nontrivial A] 
 
 /-- Single non-self-adjoint generator $T = D + i K \in M_{3r}(S)$ of the reduced operator
 subsystem $R(S)$. -/
-def reducedGenerator (S : OperatorSubsystem A) :
+@[expose, nolint defsWithUnderscore] def reducedGenerator (S : OperatorSubsystem A) :
     CStarMatrix (Fin (3 * (reductionRank S))) (Fin (3 * (reductionRank S))) A :=
   (reducedDiag S) + Complex.I • (reducedBlock S)
 
@@ -1133,7 +1129,7 @@ variable {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
 
 /-- The three-dimensional reduced operator subsystem
 $R(S) = \mathrm{span}_{\mathbb{C}}\{I_{3r}, D, K\}$ inside $M_{3r}(A)$. -/
-def reducedSystem (S : OperatorSubsystem A) :
+@[expose, nolint defsWithUnderscore] def reducedSystem (S : OperatorSubsystem A) :
     OperatorSubsystem
       (CStarMatrix (Fin (3 * (reductionRank S))) (Fin (3 * (reductionRank S))) A) where
   carrier := Submodule.span ℂ {1, (reducedDiag S), (reducedBlock S)}

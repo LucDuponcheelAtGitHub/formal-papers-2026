@@ -1,15 +1,15 @@
-# On an evolutionary equation involving the nonlocal infinity Laplacian (`arXiv:2609.11311`)
+# On an evolutionary equation involving the nonlocal infinity Laplacian (`arXiv:2609.11311v1`)
 
 Lean 4 formalization of Frida Fejne, *"On an evolutionary equation involving the nonlocal infinity
-Laplacian"* (`arXiv:2609.11311`, `math.AP`, 2026-09-10), in `namespace Papers.arxiv_2609_11311`.
+Laplacian"* (`arXiv:2609.11311v1`, `math.AP`, 2026-09-10), in `namespace Papers.arxiv_2609_11311`.
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies found in the compiled text of Frida Fejne, *"On an evolutionary equation involving the nonlocal infinity Laplacian"* (`arXiv:2609.11311`, `main.tex`), together with Lean 4 counterexamples on genuine domains and the amended statements formalized in `Papers/arxiv_2609_11311/`.
+The notes below record mathematical discrepancies found in the compiled text of Frida Fejne, *"On an evolutionary equation involving the nonlocal infinity Laplacian"* (`arXiv:2609.11311v1`, `main.tex`), together with Lean 4 counterexamples on genuine domains and the amended statements formalized in `Papers/arxiv_2609_11311/`.
 
 ---
 
-### 1. Lemma 3.4 (`lem:subissup`, `main.tex`, line 848)
+### 1. Lemma 3.4 (`lem:subissup`, `main.tex`, lines 817–872)
 
 #### Source Statement & Discrepancy
 
@@ -17,14 +17,29 @@ Lemma 3.4 (`main.tex`, lines 817–872) asserts that for $0 < \alpha < 1$, a bou
 
 In the compiled proof (`main.tex`, line 848), for each $z \in \mathcal{B}_r^c(x_0, t_0) \cap \overline{\Omega}$, the proof selects $f_z \in \mathcal{L}_g \cap \tilde{\mathcal{L}}_g$ with $f_z(z) > \varphi^\epsilon(z)$ (where $\varphi^\epsilon = \underline{H}_g - \epsilon$ outside $N \times I$) and invokes *"the continuity of the functions $f_z$ and $\varphi^\epsilon$"* on all of $\overline{\Omega}$ to extract a finite subcover of the compact set $\mathcal{B}_r^c(x_0, t_0) \cap \overline{\Omega}$.
 
-However, by Definition 3.2 (`def:upperlowerclass`), functions in $\mathcal{L}_g$ and $\tilde{\mathcal{L}}_g$ are continuous in $\Omega$ and satisfy $\limsup_{\xi \to \zeta, \xi \in \Omega} f(\xi) \le g(\zeta)$ on $\partial \Omega$; they need not be continuous on all of $\overline{\Omega}$ (for instance, at irregular boundary points or on the top boundary $t = T$).
+Two distinct issues arise here:
+1. By Definition 3.2 (`def:upperlowerclass`), functions in $\mathcal{L}_g$ and $\tilde{\mathcal{L}}_g$ are continuous in $\Omega$ and satisfy $\limsup_{\xi \to \zeta, \xi \in \Omega} f(\xi) \le g(\zeta)$ on $\partial \Omega$; they need not be continuous on all of $\overline{\Omega}$ (`errata_lemma_3_4_discontinuous_on_closure` below).
+2. More fundamentally, on a general bounded open set $\Omega \subset \mathbb{R}^{n+1}$, the statement of Lemma 3.4 itself is **false** as written: if $\Omega$ has an isolated irregular reduced boundary point $p_0 \in \partial_p \Omega$ surrounded by interior points of $\Omega$ at the same time slice $t_0$ (for example, the punctured cylinder $\Omega = (B_1(0) \times (0, 2)) \setminus \{(0, 1)\} \subset \mathbb{R}^1 \times \mathbb{R}$ with $p_0 = (0, 1) \in \partial_p \Omega$), and $g(p) = \mathbf{1}_{\{p = p_0\}}$ (continuous and bounded on $D_\Omega \setminus \Omega$, vanishing at spatial infinity), then $\underline{H}_g \equiv 0$ on $(B_1(0) \setminus \{0\}) \times \{1\}$ while $\underline{H}_g(0, 1) = g(0, 1) = 1$, violating the supersolution inequality at any $(x_0, 1) \in \Omega$ with $x_0 \neq 0$ for the constant test function $\varphi \equiv 0$.
 
-#### Lean 4 Counterexample
+#### Lean 4 Counterexamples
 
-On the genuine nonempty bounded open cylinder $\Omega = (-1, 1) \times (0, 1) \subset \mathbb{R}^1 \times \mathbb{R}$ with $\alpha = 1/2$ and $g \equiv 0$, the boundary modification $f = \mathrm{bdyModifyLower}(\Omega, -1, 0)$ (which equals $-1$ on $\Omega$ and $0$ outside $\Omega$) belongs to $\tilde{\mathcal{L}}_0$ (`perronLowerClassEq (1 / 2) Ω 0`), yet is discontinuous at $(0, 0) \in \partial \Omega \subset \overline{\Omega}$:
+On the nonempty bounded open punctured cylinder $\Omega = (B_1(0) \times (0, 2)) \setminus \{(0, 1)\} \subset \mathbb{R}^1 \times \mathbb{R}$ with $\alpha = 1/2$ and $g(p) = \mathbf{1}_{\{p = (0, 1)\}}$, `not_isViscositySupersol_lowerPerronSol` (and dually `not_isViscositySubsol_upperPerronSol` for $-g$) in `Papers/arxiv_2609_11311/PerronRegularity.lean` refute the literal statement of Lemma 3.4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ```lean
-import Papers.arxiv_2609_11311
+theorem Papers.arxiv_2609_11311.not_isViscositySupersol_lowerPerronSol :
+    ∃ (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin 1) × ℝ))
+      (g : EuclideanSpace ℝ (Fin 1) × ℝ → ℝ) (M_g L : ℝ),
+      0 < α ∧ α < 1 ∧ Ω.Nonempty ∧ IsOpen Ω ∧ Bornology.IsBounded Ω ∧
+      ContinuousOn g (parabolicDomain Ω \ Ω) ∧
+      (∀ p ∈ parabolicDomain Ω \ Ω, |g p| ≤ M_g) ∧
+      Filter.Tendsto g (atSpatialInf (timeInf Ω) (timeSup Ω)) (𝓝 L) ∧
+      ¬ IsViscositySupersol α Ω 0 (lowerPerronSol α Ω g)
+```
+
+In addition, on the cylinder $\Omega = (-1, 1) \times (0, 1) \subset \mathbb{R}^1 \times \mathbb{R}$ with $\alpha = 1/2$ and $g \equiv 0$, the boundary modification $f = \mathrm{bdyModifyLower}(\Omega, -1, 0)$ belongs to $\tilde{\mathcal{L}}_0$ (`perronLowerClassEq (1 / 2) Ω 0`), yet is discontinuous at $(0, 0) \in \partial \Omega \subset \overline{\Omega}$:
+
+```lean
+import Papers.arxiv_2609_11311.PerronMethod
 
 open scoped Topology
 open Papers.arxiv_2609_11311
@@ -85,7 +100,7 @@ theorem errata_lemma_3_4_discontinuous_on_closure :
 
 #### Amended Statement
 
-In `Papers/arxiv_2609_11311/PerronRegularity.lean` (`isViscositySupersol_lowerPerronSol` and `isViscositySubsol_upperPerronSol`), Lemma 3.4 is proved under the additional hypotheses `hv_cont` (that $\underline{H}_g$, respectively $\overline{H}_g$, is continuous on $\Omega \cup \partial_p \Omega$) and `hbdy_attain` (that it admits continuous-on-$\Omega \cup \partial_p \Omega$ approximating elements in $\mathcal{L}_g$, respectively $\mathcal{U}_g$, at each $\zeta \in \partial_p \Omega$). These extra hypotheses materially weaken Lemma 3.4 relative to the paper's general-domain statement in order to repair the compactness step in the proof without refuting Lemma 3.4 itself. Downstream, via Crandall–Ishii–Lions self-bump regularization in `Papers/arxiv_2609_11311/PerronSelfBump.lean`, Theorem 4.4 (`BarriersAndExistence.lean`, `existence_uniqueness_viscositySol`), Lemma 4.6 (`Semibarriers.lean`, `exists_semibarrier_of_isRegularBoundaryPoint`), and Corollary 4.8 (`CylinderBarriers.lean`, `existence_uniqueness_viscositySol_parabolicCyl`) bypass Lemma 3.4 and are proved unconditionally without assuming a priori interior continuity of $\underline{H}_g$ or $\overline{H}_g$.
+In `Papers/arxiv_2609_11311/PerronRegularity.lean` (`isViscositySupersol_lowerPerronSol` and `isViscositySubsol_upperPerronSol`), the sharp repaired Lemma 3.4 assumes only `hv_cont` (that $\underline{H}_g$, respectively $\overline{H}_g$, is continuous on $\Omega \cup \partial_p \Omega$). By Crandall–Ishii–Lions self-bump regularization (`Papers/arxiv_2609_11311/PerronSelfBump.lean`), no separate boundary-attainment hypothesis (`hbdy_attain`) is required. Downstream, Theorem 4.4 (`BarriersAndExistence.lean`, `existence_uniqueness_viscositySol`), Lemma 4.6 (`Semibarriers.lean`, `exists_semibarrier_of_isRegularBoundaryPoint`), and Corollary 4.8 (`CylinderBarriers.lean`, `existence_uniqueness_viscositySol_parabolicCyl`) bypass Lemma 3.4 and are proved unconditionally without assuming a priori continuity of $\underline{H}_g$ or $\overline{H}_g$.
 
 ---
 
@@ -104,7 +119,7 @@ When $k_\beta = 1$ as at line `1086`, the supersolution inequality fails wheneve
 On $E = (-1, 1) \subset \mathbb{R}^1$, $T_0 = 0$, $T = 10$, $\alpha = 1/2$, $\beta = 1/4$, lateral boundary point $(x_0, t_0) = (1, 10) \in \partial E \times (0, 10]$, and $R = 3$, the undamped function $\psi^\beta(x, t) = \min(\|x - x_0\|^{1/4}, 3^{1/4}) + (t - 10)^2$ satisfies $\partial_t \psi^\beta(0, 1) - (\mathcal{L}_\infty)^{1/2} \psi^\beta(0, 1) \le -16 < 0$ at $(0, 1) \in E \times (0, 10)$:
 
 ```lean
-import Papers.arxiv_2609_11311
+import Papers.arxiv_2609_11311.CylinderBarriers
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 open Papers.arxiv_2609_11311
@@ -299,7 +314,7 @@ However, literal Definition 4.2 assumes continuity of $\psi$ only in the open in
 This counterexample is formalized and kernel-checked as the public theorem `Papers.arxiv_2609_11311.not_isRegularBoundaryPoint_of_literal_barrier` in `Papers/arxiv_2609_11311/CylinderBarriers.lean`. On the nonempty bounded open cylinder $\Omega = (-1, 1) \times (0, 1) \subset \mathbb{R}^1 \times \mathbb{R}$ with $\alpha = 1/2$, continuous bounded boundary data $g(x, t) = \max(0, 1 - \|x\|) \, t$ (vanishing at spatial infinity and on the entire parabolic boundary $\partial \tilde{Q}_1$), and top boundary point $\xi_0 = (0, 1) \in \partial \Omega$, the indicator complement $\psi(p) = 0$ if $p = \xi_0$ and $1$ otherwise satisfies all five literal clauses of Definition 4.2, whereas $\underline{H}_g = \overline{H}_g = 0$ identically on $\Omega$ and $g(\xi_0) = 1 \neq 0$, giving a counterexample to literal Proposition 4.3:
 
 ```lean
-import Papers.arxiv_2609_11311
+import Papers.arxiv_2609_11311.CylinderBarriers
 
 open scoped Topology
 open Papers.arxiv_2609_11311
@@ -335,14 +350,14 @@ In `Papers/arxiv_2609_11311/RegularBoundary.lean`, `IsBarrier` adds solely the s
 - **Title**: *On an evolutionary equation involving the nonlocal infinity Laplacian*
 - **Author(s)**: Frida Fejne
 - **Copyright**: Copyright © 2026 Frida Fejne (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.11311 (`arXiv:2609.11311`); arXiv math.AP (2026)
+- **Source**: https://arxiv.org/abs/2609.11311 (`arXiv:2609.11311v1`); arXiv math.AP (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Notes
 
-This formalization covers all compiled definitions, lemmas, propositions, theorems, and corollaries in `main.tex` (excluding `\begin{comment}...\end{comment}` blocks that are not compiled into the preprint):
+This formalization covers all compiled definitions, lemmas, propositions, theorems, and corollaries in `main.tex` (excluding `\begin{comment}...\end{comment}` blocks that are not compiled into the preprint), using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Parabolic domain geometry, nonlocal $\alpha$-infinity Laplacian, and viscosity solutions** (`§2.1`–`§2.2`, `Defs.lean`).
 2. **Semicontinuity on patched test functions, radial quadratic cone formula, and pointwise viscosity evaluation** (`§2.3`, `ViscosityOperators.lean`).
@@ -351,13 +366,14 @@ This formalization covers all compiled definitions, lemmas, propositions, theore
 5. **Regular boundary points, barriers, semibarriers for $0 < \alpha \le 1$, cylindrical/slab barriers, and Perron existence & uniqueness** (`§4.1`–`§4.3`, Proposition 4.3, Theorem 4.4, Lemmas 4.6, 4.7, 4.9, Corollary 4.8, `RegularBoundary.lean`, `BarriersAndExistence.lean`, `Semibarriers.lean`, `CylinderBarriers.lean`), together with a constructive non-vacuity witness on $B_1(0) \times (0, 1) \subset \mathbb{R}^1 \times \mathbb{R}$.
 
 Three minor statement discrepancies in the compiled source are documented with Lean counterexamples and amended statements in `## Formalization Notes`:
-- **Lemma 3.4 (`lem:subissup`)**: the source proof assumes $f_z \in \tilde{\mathcal{L}}_g$ and $\underline{H}_g$ are continuous on all of $\overline{\Omega}$ (including irregular boundary points and the top boundary $t = T$). In [`PerronRegularity.lean`](Papers/arxiv_2609_11311/PerronRegularity.lean), Lemma 3.4 is proved under the additional hypotheses `hv_cont` (continuity on $\Omega \cup \partial_p \Omega$) and `hbdy_attain` (boundary-continuous attainment on $\partial_p \Omega$), which materially weaken Lemma 3.4 relative to the general-domain statement; in [`BarriersAndExistence.lean`](Papers/arxiv_2609_11311/BarriersAndExistence.lean), [`Semibarriers.lean`](Papers/arxiv_2609_11311/Semibarriers.lean), and [`CylinderBarriers.lean`](Papers/arxiv_2609_11311/CylinderBarriers.lean), Theorem 4.4, Lemma 4.6, and Corollary 4.8 bypass Lemma 3.4 and are proved unconditionally without assuming a priori interior continuity of $\underline{H}_g$ or $\overline{H}_g$ via Crandall–Ishii–Lions self-bump regularization ([`PerronSelfBump.lean`](Papers/arxiv_2609_11311/PerronSelfBump.lean)).
+- **Lemma 3.4 (`lem:subissup`)**: the literal unconditional statement on general bounded open sets $\Omega \subset \mathbb{R}^{n+1}$ is false (`not_isViscositySupersol_lowerPerronSol` and `not_isViscositySubsol_upperPerronSol` in [`PerronRegularity.lean`](Papers/arxiv_2609_11311/PerronRegularity.lean)), and elements of $\tilde{\mathcal{L}}_g$ need not be continuous on $\overline{\Omega}$. The sharp repaired Lemma 3.4 (`isViscositySupersol_lowerPerronSol` and `isViscositySubsol_upperPerronSol`) assumes only `hv_cont` (continuity on $\Omega \cup \partial_p \Omega$); in [`BarriersAndExistence.lean`](Papers/arxiv_2609_11311/BarriersAndExistence.lean), [`Semibarriers.lean`](Papers/arxiv_2609_11311/Semibarriers.lean), and [`CylinderBarriers.lean`](Papers/arxiv_2609_11311/CylinderBarriers.lean), Theorem 4.4, Lemma 4.6, and Corollary 4.8 bypass Lemma 3.4 and are proved unconditionally without assuming a priori continuity of $\underline{H}_g$ or $\overline{H}_g$ via Crandall–Ishii–Lions self-bump regularization ([`PerronSelfBump.lean`](Papers/arxiv_2609_11311/PerronSelfBump.lean)).
 - **Lemma 4.7 (`lem:barrierscyl`)**: `main.tex` line `1086` omits the positive damping factor $k_\beta$ on $(t - t_0)^2$ that appears at line `1103`; the formalized barrier includes $k_\beta = C(\alpha, \beta) R^{\beta - \alpha} / (2(T - T_0) + 1) > 0$.
 - **Definition 4.2 & Proposition 4.3 (`def:barrier`, `prop:regular`)**: literal Definition 4.2 (`main.tex:953-960`) assumes $\psi \in C(\Omega)$ and $\psi(\xi_0) = 0$ without $\lim_{\xi \in \Omega, \xi \to \xi_0} \psi(\xi) = 0$, under which Proposition 4.3 fails at top boundary points (`Papers.arxiv_2609_11311.not_isRegularBoundaryPoint_of_literal_barrier` in [`CylinderBarriers.lean`](Papers/arxiv_2609_11311/CylinderBarriers.lean)). In [`RegularBoundary.lean`](Papers/arxiv_2609_11311/RegularBoundary.lean), `IsBarrier` adds the sharp interior limit `Tendsto ψ (𝓝[Ω] ξ₀) (𝓝 0)` (truncating $\psi$ to $\min(\psi, 1)$ so no boundedness or reduced-boundary continuity assumption on $\psi$ is needed).
 
-Two statement-level clarifications in the Lean formalization are also noted:
-- **Lemma 2.5 (`lem:Linfusc`)**: `upperSemicontinuousOn_nonlocalInfLap_patchTestFun` and `lowerSemicontinuousOn_nonlocalInfLap_patchTestFun` in [`ViscosityOperators.lean`](Papers/arxiv_2609_11311/ViscosityOperators.lean) strengthen $\varphi \in C^1(N \times I)$ to `ContDiffOn ℝ 1 φ (closure (N ×ˢ I))` and make explicit `HasSubAlphaGrowth α T₀ T u` and `Bornology.IsBounded (N ×ˢ I)`. The closure regularity repair is mathematically necessary to rule out boundary blow-up of difference quotients, and does not materially weaken downstream applications where $N \times I$ is shrunk compactly inside $\Omega$.
-- **Lemma 3.1 & Lemma A.2 (`lem:supsubissub`, `lem:strictmax`)**: `isViscositySubsol_uscEnv_sSup`, `isViscositySupersol_lscEnv_sInf`, and `exists_strict_max_seq` in [`PerronEnvelopes.lean`](Papers/arxiv_2609_11311/PerronEnvelopes.lean) make explicit $0 < \alpha \le 1$, `A.Nonempty`, and a uniform bound `∃ M, ∀ w ∈ A, ∀ p ∈ parabolicDomain Ω, |w p| ≤ M` so the pointwise supremum and infimum are finite and satisfy sub-$\alpha$ growth (slightly stricter than uniform sub-$\alpha$ growth, and sufficient for all Perron applications).
+Three statement-level clarifications in the Lean formalization are also noted:
+- **Definitions 2.1 & 2.4 (`def:viscsol`, `def:viscsolspace`)**: `IsViscositySubsol` and `IsStationaryViscositySubsol` in [`Defs.lean`](Papers/arxiv_2609_11311/Defs.lean) include the explicit `BddAbove` guard on the nonlocal difference quotients (reflecting $+\infty$ in extended reals, since `BddBelow` holds automatically from $u \le \varphi$ and sub-$\alpha$ growth) so `nonlocalInfLap` is well-defined without hidden boundedness (paired with a non-constant witness for `IsStationaryViscositySubsol` in `Defs.lean`).
+- **Lemma 2.5 (`lem:Linfusc`)**: `upperSemicontinuousOn_nonlocalInfLap_patchTestFun` and `lowerSemicontinuousOn_nonlocalInfLap_patchTestFun` in [`ViscosityOperators.lean`](Papers/arxiv_2609_11311/ViscosityOperators.lean) state $\varphi \in C^1(N \times I) \cap C(\overline{N \times I})$ (`ContDiffOn ℝ 1 φ (N ×ˢ I)` and `ContinuousOn φ (closure (N ×ˢ I))`) with explicit `HasSubAlphaGrowth α T₀ T u` and `Bornology.IsBounded (N ×ˢ I)`, which is minimal to prevent boundary blow-up of difference quotients.
+- **Lemma 3.1 & Lemma A.2 (`lem:supsubissub`, `lem:strictmax`)**: `isViscositySubsol_uscEnv_sSup` and `isViscositySupersol_lscEnv_sInf` in [`PerronEnvelopes.lean`](Papers/arxiv_2609_11311/PerronEnvelopes.lean) make explicit $0 < \alpha \le 1$, `A.Nonempty`, and a uniform sub-$\alpha$ growth bound on $\mathcal{A}$ over $\mathbb{R}^n \times [T_0, T]$, while `exists_strict_max_seq` assumes local uniform boundedness of $\mathcal{A}$ on compact subsets of $N \times I$. `IsSemibarrier` in [`Semibarriers.lean`](Papers/arxiv_2609_11311/Semibarriers.lean) matches Definition 4.5 1-to-1 with no boundedness assumption.
 
 ## Module Map
 
@@ -369,7 +385,7 @@ Two statement-level clarifications in the Lean formalization are also noted:
 | `§3` & `App. A` | Lemma 3.1 (`lem:supsubissub`), Lemma A.2 (`lem:strictmax`) | [`PerronEnvelopes.lean`](Papers/arxiv_2609_11311/PerronEnvelopes.lean) | `exists_strict_max_seq`, `isViscositySubsol_uscEnv_sSup`, `isViscositySupersol_lscEnv_sInf`, `isViscositySubsol_sup_of_le_one` |
 | `§3` | Definition 3.2 (`def:upperlowerclass`), Lemma 3.3 (`lem:Perronbdy`) | [`PerronMethod.lean`](Papers/arxiv_2609_11311/PerronMethod.lean) | `perronUpperClass`, `perronLowerClass`, `upperPerronSol`, `lowerPerronSol`, `lowerPerronSol_eq_on_compl`, `upperPerronSol_eq_on_compl` |
 | `§3` | Lemma 3.4 (`lem:subissup`) | [`PerronRegularity.lean`](Papers/arxiv_2609_11311/PerronRegularity.lean) | `isViscositySupersol_lowerPerronSol`, `isViscositySubsol_upperPerronSol` |
-| `§3`–`§4` | Perron self-bump stability | [`PerronSelfBump.lean`](Papers/arxiv_2609_11311/PerronSelfBump.lean) | `supersol_touch_of_self_bump`, `isViscositySupersol_lscEnv_of_self_bump`, `isViscositySubsol_uscEnv_of_self_bump` |
+| `§3`–`§4` | Perron self-bump stability | [`PerronSelfBump.lean`](Papers/arxiv_2609_11311/PerronSelfBump.lean) | `isViscositySupersol_lscEnv_of_self_bump`, `isViscositySubsol_uscEnv_of_self_bump` |
 | `§4.1` | Definition 4.1 (`def:regular`), Definition 4.2 (`def:barrier`), Proposition 4.3 (`prop:regular`) | [`RegularBoundary.lean`](Papers/arxiv_2609_11311/RegularBoundary.lean) | `IsRegularBoundaryPoint`, `IsBarrier`, `isRegularBoundaryPoint_of_isBarrier` |
 | `§4.1` | Theorem 4.4 (`thm:existence`) | [`BarriersAndExistence.lean`](Papers/arxiv_2609_11311/BarriersAndExistence.lean) | `existence_uniqueness_viscositySol` |
 | `§4.2` | Definition 4.5 (`def:semibarriers`), Lemma 4.6 (`lem:cones2`) | [`Semibarriers.lean`](Papers/arxiv_2609_11311/Semibarriers.lean) | `IsSemibarrier`, `exists_semibarrier_of_isRegularBoundaryPoint` |

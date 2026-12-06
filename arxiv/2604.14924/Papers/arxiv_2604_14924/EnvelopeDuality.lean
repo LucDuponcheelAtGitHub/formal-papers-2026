@@ -43,14 +43,14 @@ envelope `U^{**}`, and concavification gap `S := {x | U(x) < U^{**}(x)}`.
 
 ## Source correspondence
 
-* `\label{assp:utility}`: `IsAdmissibleUtility`.
-* `\eqref{eq:Legendre-Fenchel transform}`: `utilityConj`, `concaveEnv`.
-* `\label{lem:enve properties}`: `strictMonoOn_concaveEnvReal`, `effDom_concaveEnv_eq`,
+* Assumption 1: `IsAdmissibleUtility`.
+* Eq. (3.2): `utilityConj`, `concaveEnv`.
+* Lemma 3.1: `strictMonoOn_concaveEnvReal`, `effDom_concaveEnv_eq`,
   `isOpen_concavificationGap`, `concavificationGap_component_dichotomy`,
   `affine_on_Ioo_subset_concavificationGap`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -65,7 +65,7 @@ section EffectiveDomain
 /-- Effective domain of an extended-real utility function `U : ℝ → EReal`. -/
 def effDom (U : ℝ → EReal) : Set ℝ := {x : ℝ | ⊥ < U x}
 
-theorem effDom_def (U : ℝ → EReal) : effDom U = {x : ℝ | ⊥ < U x} := rfl
+theorem effDom_def (U : ℝ → EReal) : effDom U = {x : ℝ | ⊥ < U x} := by rfl
 
 @[simp, grind =]
 theorem mem_effDom_iff {U : ℝ → EReal} {x : ℝ} : x ∈ effDom U ↔ ⊥ < U x := Iff.rfl
@@ -73,7 +73,7 @@ theorem mem_effDom_iff {U : ℝ → EReal} {x : ℝ} : x ∈ effDom U ↔ ⊥ < 
 /-- Real representative of `U : ℝ → EReal`, defined by `(U x).toReal`. -/
 def realVal (U : ℝ → EReal) (x : ℝ) : ℝ := (U x).toReal
 
-theorem realVal_def (U : ℝ → EReal) (x : ℝ) : realVal U x = (U x).toReal := rfl
+theorem realVal_def (U : ℝ → EReal) (x : ℝ) : realVal U x = (U x).toReal := by rfl
 
 @[simp]
 theorem realVal_coe (f : ℝ → ℝ) (x : ℝ) :
@@ -244,7 +244,7 @@ def utilityConj (U : ℝ → EReal) (y : ℝ) : EReal :=
   ⨆ x ∈ effDom U, (U x - ((x * y : ℝ) : EReal))
 
 theorem utilityConj_def (U : ℝ → EReal) (y : ℝ) :
-    utilityConj U y = ⨆ x ∈ effDom U, (U x - ((x * y : ℝ) : EReal)) := rfl
+    utilityConj U y = ⨆ x ∈ effDom U, (U x - ((x * y : ℝ) : EReal)) := by rfl
 
 theorem sub_le_utilityConj {U : ℝ → EReal} {x : ℝ} (hx : x ∈ effDom U) (y : ℝ) :
     U x - ((x * y : ℝ) : EReal) ≤ utilityConj U y :=
@@ -258,20 +258,20 @@ theorem utilityConj_le_iff {U : ℝ → EReal} {y : ℝ} {a : EReal} :
 def utilityConjReal (U : ℝ → EReal) (y : ℝ) : ℝ := (utilityConj U y).toReal
 
 theorem utilityConjReal_def (U : ℝ → EReal) (y : ℝ) :
-    utilityConjReal U y = (utilityConj U y).toReal := rfl
+    utilityConjReal U y = (utilityConj U y).toReal := by rfl
 
 /-- Concave envelope `U^{**}(x) := inf_{y > 0} { V(y) + x * y }`. -/
 def concaveEnv (U : ℝ → EReal) (x : ℝ) : EReal :=
   ⨅ y ∈ Set.Ioi (0 : ℝ), (utilityConj U y + ((x * y : ℝ) : EReal))
 
 theorem concaveEnv_def (U : ℝ → EReal) (x : ℝ) :
-    concaveEnv U x = ⨅ y ∈ Set.Ioi (0 : ℝ), (utilityConj U y + ((x * y : ℝ) : EReal)) := rfl
+    concaveEnv U x = ⨅ y ∈ Set.Ioi (0 : ℝ), (utilityConj U y + ((x * y : ℝ) : EReal)) := by rfl
 
 /-- Real representative of `concaveEnv U x`. -/
 def concaveEnvReal (U : ℝ → EReal) (x : ℝ) : ℝ := (concaveEnv U x).toReal
 
 theorem concaveEnvReal_def (U : ℝ → EReal) (x : ℝ) :
-    concaveEnvReal U x = (concaveEnv U x).toReal := rfl
+    concaveEnvReal U x = (concaveEnv U x).toReal := by rfl
 
 theorem le_concaveEnv (U : ℝ → EReal) (x : ℝ) : U x ≤ concaveEnv U x := by
   by_cases hx : x ∈ effDom U
@@ -598,7 +598,7 @@ section ConcavificationGap
 def concavificationGap (U : ℝ → EReal) : Set ℝ := {x : ℝ | U x < concaveEnv U x}
 
 theorem concavificationGap_def (U : ℝ → EReal) :
-    concavificationGap U = {x : ℝ | U x < concaveEnv U x} := rfl
+    concavificationGap U = {x : ℝ | U x < concaveEnv U x} := by rfl
 
 @[simp, grind =]
 theorem mem_concavificationGap_iff {U : ℝ → EReal} {x : ℝ} :
@@ -913,7 +913,7 @@ theorem stepGapUtility_def (x : ℝ) :
       if 0 ≤ x then
         let n : ℕ := Nat.floor x
         if n = 0 then (0 : EReal) else (((n : ℝ) - 1 / (n : ℝ) : ℝ) : EReal)
-      else ⊥ := rfl
+      else ⊥ := by rfl
 
 private lemma stepGap_zero {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
     stepGapUtility x = (0 : EReal) := by
@@ -1106,5 +1106,9 @@ theorem not_exists_bounded_disjoint_Ioo_stepGapUtility :
   exact (hdisj (Ne.symm hjk)).le_bot ⟨hzk, hzj⟩
 
 end ConcavificationGap
+
+attribute [nolint defsWithUnderscore]
+  effDom realVal utilityConj utilityConjReal concaveEnv concaveEnvReal concavificationGap
+  stepGapUtility
 
 end Papers.arxiv_2604_14924

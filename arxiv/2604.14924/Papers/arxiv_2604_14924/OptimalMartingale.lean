@@ -13,6 +13,7 @@ module
 public import Papers.arxiv_2604_14924.DualMultiplierRegularity
 public import Papers.arxiv_2604_14924.WealthDynamics
 
+import Papers.arxiv_2604_14924.TimeSpaceIto
 import PaperLib.Probability.StochasticCalculus.ItoIntegral.DoobMaximal
 import PaperLib.Probability.StochasticCalculus.ItoIntegral.Elementary
 import PaperLib.Probability.StochasticCalculus.LocalIntegral.Localization
@@ -35,7 +36,7 @@ optimal discounted wealth `N_s = Z_{t₀, s} g(s, y Z_{t₀, s})` on `[t₀, T)`
 `main.tex` (`arXiv:2604.14924v1`):
 
 1. Conditional expectation representations of `Z_{t₀, T} I(y Z_{t₀, T})` given `ℱ s` and of
-   `Z_{t, T} I(y ξ_t Z_{t, T})` given `σ(ξ_t)` (`\eqref{eq:def of X_t^*}`).
+   `Z_{t, T} I(y ξ_t Z_{t, T})` given `σ(ξ_t)` (Eq. (5.16)).
 2. `L²`-convergence of `N_s = Z_{t₀, s} g(s, y Z_{t₀, s})` to `N_T = Z_{t₀, T} I(y Z_{t₀, T})` as
    `s ↑ T`.
 3. Space-time Itô representation of `N_s` on `[t₀, T₁]` (`T₁ < T`) via the dual parabolic PDE and
@@ -70,23 +71,26 @@ variable {d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 private lemma measurable_pricingRatio_ambient (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (t s : ℝ≥0) :
-    Measurable (pricingRatio M W t s) :=
-  ((pricingKernel_measurable M hW s).mono (ℱ.le s) le_rfl).div
+    Measurable (pricingRatio M W t s) := by
+  rw [pricingRatio_def]
+  exact ((pricingKernel_measurable M hW s).mono (ℱ.le s) le_rfl).div
     ((pricingKernel_measurable M hW t).mono (ℱ.le t) le_rfl)
 
 /-- For `t ≤ s`, the truncated pricing kernel ratio `Z_{t, s}` is `ℱ s`-measurable. -/
 theorem measurable_pricingRatio_filtration (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) {t s : ℝ≥0} (hts : t ≤ s) :
-    Measurable[ℱ s] (pricingRatio M W t s) :=
-  (pricingKernel_measurable M hW s).div
+    Measurable[ℱ s] (pricingRatio M W t s) := by
+  rw [pricingRatio_def]
+  exact (pricingKernel_measurable M hW s).div
     ((pricingKernel_measurable M hW t).mono (ℱ.mono hts) le_rfl)
 
 /-- For continuous Brownian paths, `s ↦ Z_{t₀, s}` is almost surely continuous. -/
 theorem ae_continuous_pricingRatio (M : BlackScholesMarket d)
     (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun t ↦ W i t ω)) (t₀ : ℝ≥0) :
-    ∀ᵐ ω ∂P, Continuous (fun s ↦ pricingRatio M W t₀ s ω) :=
-  (ae_continuous_pricingKernel M hc).mono fun ω hcξ ↦
-    hcξ.div continuous_const fun _ ↦ (pricingKernel_pos M W t₀ ω).ne'
+    ∀ᵐ ω ∂P, Continuous (fun s ↦ pricingRatio M W t₀ s ω) := by
+  refine (ae_continuous_pricingKernel M hc).mono fun ω hcξ ↦ ?_
+  simp_rw [pricingRatio_apply]
+  exact hcξ.div continuous_const fun _ ↦ (pricingKernel_pos M W t₀ ω).ne'
 
 private lemma pricingRatio_mul_pricingRatio (M : BlackScholesMarket d)
     (W : Fin d → ℝ≥0 → Ω → ℝ) (t₀ s T : ℝ≥0) (ω : Ω) :
@@ -107,6 +111,7 @@ private lemma abs_conjPoint_bound {U : ℝ → EReal} {L : ℝ} (hU : IsAdmissib
     (hInada : HasEnvelopeInada U L) (hPoly : HasPolynomialDualGrowth U L) :
     ∃ C : ℝ, 0 < C ∧ ∃ K : ℕ, 0 < K ∧ ∀ y : ℝ, 0 < y →
       |conjPoint U y| ≤ (|L| + C) + C * y ^ (-(K : ℤ)) := by
+  rw [hasPolynomialDualGrowth_def] at hPoly
   obtain ⟨δ, C₀, K, hδ, hC₀, hK, hbI, _⟩ := hPoly
   obtain ⟨C, hC, hbdd⟩ := global_conjPoint_poly_bound hU hInada hδ hC₀ hK hbI
   refine ⟨C, hC, K, hK, fun y hy ↦ abs_le.mpr ⟨?_, ?_⟩⟩
@@ -148,7 +153,7 @@ private lemma integral_sq_sub_condExp_le {m : MeasurableSpace Ω} [IsProbability
   have hnn : 0 ≤ ∫ ω, (P[f | m] ω - g ω) ^ 2 ∂P := integral_nonneg fun _ ↦ sq_nonneg _
   linarith
 
-/-! ### Section 1: Conditional Expectation Identities (`\eqref{eq:def of X_t^*}`) -/
+/-! ### Section 1: Conditional Expectation Identities (Eq. (5.16)) -/
 
 /-- Conditional expectation identity for the optimal discounted payoff: for `t₀ ≤ s < T = M.horizon`
 and `y > 0`, `𝔼[Z_{t₀, T} I(y Z_{t₀, T}) | ℱ s] = Z_{t₀, s} g(s, y Z_{t₀, s})` almost surely. -/
@@ -547,8 +552,7 @@ def predictablePricingRatio (M : BlackScholesMarket d) (W : Fin d → ℝ≥0 �
 theorem predictablePricingRatio_def (M : BlackScholesMarket d) (W : Fin d → ℝ≥0 → Ω → ℝ)
     (t₀ : ℝ≥0) :
     predictablePricingRatio M W t₀ =
-      predictableLeftSample (fun u ω' ↦ if u ≤ t₀ then 1 else pricingRatio M W t₀ u ω') := by
-  rfl
+      predictableLeftSample (fun u ω' ↦ if u ≤ t₀ then 1 else pricingRatio M W t₀ u ω') := by rfl
 
 /-- `predictablePricingRatio` is strongly predictable on any raw filtration `ℱ`. -/
 theorem isStronglyPredictable_predictablePricingRatio (M : BlackScholesMarket d)
@@ -1306,5 +1310,7 @@ theorem brownianIntegrable_optimalDiscountedDiff (M : BlackScholesMarket d)
       Measure.restrict_restrict measurableSet_Ioc, inter_self]
     exact Measure.prod_mono (Measure.restrict_mono inter_subset_left le_rfl) le_rfl
   exact (hle_T.trans hT_lint).trans_lt ENNReal.ofReal_lt_top |>.ne
+
+attribute [nolint defsWithUnderscore] predictablePricingRatio optimalDiscountedDiff
 
 end Papers.arxiv_2604_14924

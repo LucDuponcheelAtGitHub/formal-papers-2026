@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandre Moreira, "An Alternative Settlement
-   Rule for State-of-Charge-Limited Resources in Electricity Markets", arXiv:2610.39313
+   Rule for State-of-Charge-Limited Resources in Electricity Markets", arXiv:2610.39313v1
    (2026-10-29), https://arxiv.org/abs/2610.39313. Original paper copyright (c) 2026 the author,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -10,9 +10,11 @@ module
    original author is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.LinearProgramming.StrongDuality
-public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import PaperLib.Optimization.LinearProgramming.StandardForm
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Papers.arxiv_2610_39313.Defs
+import PaperLib.Optimization.LinearProgramming.StrongDuality
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # Profit Analysis for SOC-Unlimited Conventional Generators
@@ -52,14 +54,14 @@ sensitivity for conventional (state-of-charge-unlimited) generators.
 ## Source correspondence
 
 Section III-A of Alexandre Moreira, *An Alternative Settlement Rule for State-of-Charge-Limited
-Resources in Electricity Markets* (`arXiv:2610.39313`, `2026-10-29`):
+Resources in Electricity Markets* (`arXiv:2610.39313v1`, `2026-10-29`):
 - Models in Eqs. (1)–(2) and Eqs. (8)–(9), Lagrangian, minimax dual, and strong duality equality.
 - Unconditional cost recovery, repaired positive-dispatch price condition (`λ ≥ C_g`),
   two-settlement total profit `TP^G_g`, and repaired necessary condition for `TP^G_g < 0`.
 - Section III-B Remark capacity sensitivity derivative `HasDerivAt`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -72,52 +74,52 @@ def generatorMatrix : Matrix Unit (Fin 2) ℝ :=
   Matrix.of fun _ _ ↦ 1
 
 lemma generatorMatrix_def :
-    generatorMatrix = Matrix.of fun (_ : Unit) (_ : Fin 2) ↦ (1 : ℝ) := rfl
+    generatorMatrix = Matrix.of fun (_ : Unit) (_ : Fin 2) ↦ (1 : ℝ) := by rfl
 
 @[simp, grind =] lemma generatorMatrix_apply (i : Unit) (j : Fin 2) :
-    generatorMatrix i j = 1 := rfl
+    generatorMatrix i j = 1 := by rfl
 
 /-- Right-hand side vector `fun _ ↦ g.capacity` for the generator capacity equality. -/
 def generatorRhs (g : Generator) : Unit → ℝ := fun _ ↦ g.capacity
 
-lemma generatorRhs_def (g : Generator) : generatorRhs g = fun _ ↦ g.capacity := rfl
+lemma generatorRhs_def (g : Generator) : generatorRhs g = fun _ ↦ g.capacity := by rfl
 
 @[simp, grind =] lemma generatorRhs_apply (g : Generator) (i : Unit) :
-    generatorRhs g i = g.capacity := rfl
+    generatorRhs g i = g.capacity := by rfl
 
 /-- Objective coefficient vector `[-(price - g.cost), 0]` for `(p, s)` in the generator LP. -/
 def generatorObjCoeff (g : Generator) (price : ℝ) : Fin 2 → ℝ :=
   fun j ↦ match j with | 0 => -(price - g.cost) | 1 => 0
 
 lemma generatorObjCoeff_def (g : Generator) (price : ℝ) :
-    generatorObjCoeff g price = fun j ↦ match j with | 0 => -(price - g.cost) | 1 => 0 := rfl
+    generatorObjCoeff g price = fun j ↦ match j with | 0 => -(price - g.cost) | 1 => 0 := by rfl
 
 @[simp] lemma generatorObjCoeff_zero (g : Generator) (price : ℝ) :
-    generatorObjCoeff g price 0 = -(price - g.cost) := rfl
+    generatorObjCoeff g price 0 = -(price - g.cost) := by rfl
 
 @[simp] lemma generatorObjCoeff_one (g : Generator) (price : ℝ) :
-    generatorObjCoeff g price 1 = 0 := rfl
+    generatorObjCoeff g price 1 = 0 := by rfl
 
 /-- Standard-form primal vector `[p, g.capacity - p]` corresponding to dispatch `p`. -/
 def generatorVec (g : Generator) (p : ℝ) : Fin 2 → ℝ :=
   fun j ↦ match j with | 0 => p | 1 => g.capacity - p
 
 lemma generatorVec_def (g : Generator) (p : ℝ) :
-    generatorVec g p = fun j ↦ match j with | 0 => p | 1 => g.capacity - p := rfl
+    generatorVec g p = fun j ↦ match j with | 0 => p | 1 => g.capacity - p := by rfl
 
-@[simp] lemma generatorVec_zero (g : Generator) (p : ℝ) : generatorVec g p 0 = p := rfl
+@[simp] lemma generatorVec_zero (g : Generator) (p : ℝ) : generatorVec g p 0 = p := by rfl
 
 @[simp] lemma generatorVec_one (g : Generator) (p : ℝ) :
-    generatorVec g p 1 = g.capacity - p := rfl
+    generatorVec g p 1 = g.capacity - p := by rfl
 
 /-- Standard-form dual vector `fun _ ↦ -y.piOver` corresponding to `GeneratorDual`. -/
 def generatorDualVec (y : GeneratorDual) : Unit → ℝ := fun _ ↦ -y.piOver
 
 lemma generatorDualVec_def (y : GeneratorDual) :
-    generatorDualVec y = fun _ ↦ -y.piOver := rfl
+    generatorDualVec y = fun _ ↦ -y.piOver := by rfl
 
 @[simp, grind =] lemma generatorDualVec_apply (y : GeneratorDual) (i : Unit) :
-    generatorDualVec y i = -y.piOver := rfl
+    generatorDualVec y i = -y.piOver := by rfl
 
 private lemma generatorVec_mulVec (g : Generator) (p : ℝ) :
     generatorMatrix *ᵥ generatorVec g p = generatorRhs g := by
@@ -256,7 +258,7 @@ theorem isGeneratorDualOptimal_iff_isDualOptimal (g : Generator) (price : ℝ)
 theorem generatorLagrangian_eq (g : Generator) (price p : ℝ) (y : GeneratorDual) :
     generatorLagrangian g price p y =
       (y.piOver - y.piUnder - (price - g.cost)) * p - y.piOver * g.capacity := by
-  rw [generatorLagrangian_def]
+  rw [generatorLagrangian_def g price p y]
   ring
 
 /-- On any dual feasible multiplier, the generator Lagrangian is independent of `p` and equals
@@ -355,7 +357,7 @@ def generatorOptimalProfit (g : Generator) (price : ℝ) : ℝ :=
   max (price - g.cost) 0 * g.capacity
 
 lemma generatorOptimalProfit_def (g : Generator) (price : ℝ) :
-    generatorOptimalProfit g price = max (price - g.cost) 0 * g.capacity := rfl
+    generatorOptimalProfit g price = max (price - g.cost) 0 * g.capacity := by rfl
 
 /-- Any optimal generator dispatch achieves profit equal to `generatorOptimalProfit g price`. -/
 theorem generator_profit_eq_optimalProfit_of_isOptimal {g : Generator} {price p : ℝ}
@@ -415,7 +417,7 @@ theorem generatorTwoSettlementProfit_eq_da_diff_add_rt (g : Generator)
     (priceDA priceRT pDA pRT : ℝ) :
     generatorTwoSettlementProfit g priceDA priceRT pDA pRT =
       pDA * (priceDA - priceRT) + generatorProfit g priceRT pRT := by
-  rw [generatorTwoSettlementProfit_def, generatorProfit_def]
+  rw [generatorTwoSettlementProfit_def g, generatorProfit_def g]
   ring
 
 /-- **SOC-unlimited property**: for any optimal DA dispatch `pDA` and optimal RT dispatch `pRT`,

@@ -14,7 +14,7 @@ module
 public import PaperLib.NumericalAnalysis.NeuralNetwork.Defs
 public import PaperLib.NumericalAnalysis.NeuralNetwork.Operations
 public import PaperLib.NumericalAnalysis.NeuralNetwork.SigmoidUniversal
-public import Papers.arxiv_2601_00284.SpectralProcess
+public import Papers.arxiv_2601_00284.Preliminaries
 
 /-!
 # Neural Network Architectures in $L^2(\mathcal{Q})$
@@ -43,14 +43,20 @@ density of functional time series on large domains"* (`arXiv:2601.00284v1`).
 
 ## Source correspondence
 
-* `spectral_NN.tex` (, lines 466–514,
-  616–627):
-  `\eqref{eq:g:ds}`, `\eqref{eq:g:d}`, `InShallowClass`, `InDeepSharedClass`, `InDeepClass`,
-  `InNNClass`, `InRealNNClass`.
+* `spectral_NN.tex` (Section 3, lines 466–514; Remark 3.1, lines 616–627; proof of Proposition A.1,
+  lines 1226–1227):
+  Eq. (3.1), Eq. (3.2), `InShallowClass`, `InDeepSharedClass`, `InDeepClass`, `InNNClass`,
+  `InRealNNClass`.
 
 ## Formalization Notes
 
-None.
+* **Deep network depth indexing (Eqs. (3.1)–(3.2) vs. prose and Proposition A.1)**: Eqs. (3.1)–(3.2)
+  write $J \ge 1$ hidden layers $u_1, \dots, u_J$ plus an output layer ($J + 1$ total layers),
+  whereas line 489 describes depth $J$ with $J - 1$ shared hidden layers and lines 1226–1227 assert
+  $\mathcal{C}^{\mathrm{sh}} \subseteq \mathcal{C}^{\mathrm{nn}}$ for any activation $\sigma$
+  (requiring $0$ hidden layers when $J = 1$). `DeepSharedNetwork` and `DeepNetwork` use the
+  total-depth convention `hidden.numHidden + 1 = J`, so `J = 1` recovers
+  $\mathcal{C}^{\mathrm{sh}}$ while `J + 1` ($J \ge 1$) matches literal Eqs. (3.1)–(3.2).
 -/
 
 public section
@@ -261,7 +267,8 @@ theorem HiddenLayers.realize_toANNChain : {d m : ℕ} → (H : HiddenLayers d m)
     exact realize_toANNChain tail w b σ
       (WithLp.toLp 2 (NeuralNetwork.multidimAct σ (head.eval u.ofLp)))
 
-/-- Deep shared neural network (`\eqref{eq:g:ds}`) of depth $J \ge 1$. -/
+/-- Deep shared neural network (Eq. (3.1)) of total depth $J \ge 1$ ($J - 1$ shared hidden layers
+plus the final layer). -/
 structure DeepSharedNetwork (d J R : ℕ) where
   /-- Output width $d_J$ of the shared hidden trunk. -/
   lastDim : ℕ
@@ -276,7 +283,7 @@ structure DeepSharedNetwork (d J R : ℕ) where
   /-- Complex output coefficients $c_r \in \mathbb{C}$. -/
   c : Fin R → ℂ
 
-/-- Pointwise evaluation of a deep shared neural network (`\eqref{eq:g:ds}`). -/
+/-- Pointwise evaluation of a deep shared neural network (Eq. (3.1)). -/
 noncomputable def DeepSharedNetwork.eval {d J R : ℕ} (P : DeepSharedNetwork d J R)
     (σ : ℝ → ℝ) (u : EuclideanDomain d) : ℂ :=
   ∑ r : Fin R, P.c r * (σ (⟪P.w r, P.hidden.eval σ u⟫_ℝ + P.b r) : ℂ)
@@ -288,7 +295,8 @@ theorem DeepSharedNetwork.eval_def {d J R : ℕ} (P : DeepSharedNetwork d J R) (
     (σ : ℝ → ℝ) (u : EuclideanDomain d) :
     P.eval σ u = ∑ r : Fin R, P.c r * (σ (⟪P.w r, P.hidden.eval σ u⟫_ℝ + P.b r) : ℂ) := by rfl
 
-/-- General deep neural network (`\eqref{eq:g:d}`) of depth $J \ge 1$. -/
+/-- General deep neural network (Eq. (3.2)) of total depth $J \ge 1$ ($J - 1$ branch hidden layers
+plus the final layer). -/
 structure DeepNetwork (d J R : ℕ) where
   /-- Branch-specific final hidden width $d_{J, r}$. -/
   lastDim : Fin R → ℕ
@@ -303,7 +311,7 @@ structure DeepNetwork (d J R : ℕ) where
   /-- Complex output coefficients $c_r \in \mathbb{C}$. -/
   c : Fin R → ℂ
 
-/-- Pointwise evaluation of a general deep neural network (`\eqref{eq:g:d}`). -/
+/-- Pointwise evaluation of a general deep neural network (Eq. (3.2)). -/
 noncomputable def DeepNetwork.eval {d J R : ℕ} (P : DeepNetwork d J R) (σ : ℝ → ℝ)
     (u : EuclideanDomain d) : ℂ :=
   ∑ r : Fin R, P.c r * (σ (⟪P.w r, (P.hidden r).eval σ u⟫_ℝ + P.b r) : ℂ)
@@ -367,7 +375,7 @@ theorem inDeepSharedClassAt_iff {J : ℕ} {σ : ℝ → ℝ} {g : L2Q Q} :
       1 ≤ J ∧ ∃ (R : ℕ) (P : DeepSharedNetwork d J R) (hP : MemLp (P.eval σ) 2 (qMeasure Q)),
         g = hP.toLp (P.eval σ) := by rfl
 
-/-- Membership in the deep shared network class $\mathcal{C}^{\mathrm{ds}}$ (`\eqref{eq:g:ds}`). -/
+/-- Membership in the deep shared network class $\mathcal{C}^{\mathrm{ds}}$ (Eq. (3.1)). -/
 def InDeepSharedClass (σ : ℝ → ℝ) (g : L2Q Q) : Prop :=
   ∃ J : ℕ, InDeepSharedClassAt J σ g
 
@@ -384,7 +392,7 @@ theorem inDeepClassAt_iff {J : ℕ} {σ : ℝ → ℝ} {g : L2Q Q} :
       1 ≤ J ∧ ∃ (R : ℕ) (P : DeepNetwork d J R) (hP : MemLp (P.eval σ) 2 (qMeasure Q)),
         g = hP.toLp (P.eval σ) := by rfl
 
-/-- Membership in the general deep network class $\mathcal{C}^{\mathrm{d}}$ (`\eqref{eq:g:d}`). -/
+/-- Membership in the general deep network class $\mathcal{C}^{\mathrm{d}}$ (Eq. (3.2)). -/
 def InDeepClass (σ : ℝ → ℝ) (g : L2Q Q) : Prop :=
   ∃ J : ℕ, InDeepClassAt J σ g
 
@@ -464,6 +472,64 @@ theorem inDeepSharedClass_of_inShallowClass {σ : ℝ → ℝ} {g : L2Q Q}
     (h : InShallowClass σ g) : InDeepSharedClass σ g :=
   ⟨1, inDeepSharedClass_one_iff_inShallowClass.mpr h⟩
 
+/-- Depth-$(J+1)$ shared networks $\mathcal{C}^{\mathrm{ds}}_{J+1}$ consist precisely of
+`DeepSharedNetwork`s whose shared hidden trunk has `P.hidden.numHidden = J` hidden layers (plus
+the final layer), matching literal Eq. (3.1) for $J \ge 1$. -/
+theorem inDeepSharedClassAt_succ_iff {J : ℕ} {σ : ℝ → ℝ} {g : L2Q Q} :
+    InDeepSharedClassAt (J + 1) σ g ↔
+      ∃ (R : ℕ) (P : DeepSharedNetwork d (J + 1) R)
+        (hP : MemLp (P.eval σ) 2 (qMeasure Q)),
+        P.hidden.numHidden = J ∧ g = hP.toLp (P.eval σ) := by
+  constructor
+  · rintro ⟨-, R, P, hP, rfl⟩
+    exact ⟨R, P, hP, Nat.succ.inj P.depth_eq, rfl⟩
+  · rintro ⟨R, P, hP, -, rfl⟩
+    exact ⟨Nat.succ_pos J, R, P, hP, rfl⟩
+
+/-- Depth-$(J+1)$ general deep networks $\mathcal{C}^{\mathrm{d}}_{J+1}$ consist precisely of
+`DeepNetwork`s where each branch has `(P.hidden r).numHidden = J` hidden layers (plus the final
+layer), matching literal Eq. (3.2) for $J \ge 1$. -/
+theorem inDeepClassAt_succ_iff {J : ℕ} {σ : ℝ → ℝ} {g : L2Q Q} :
+    InDeepClassAt (J + 1) σ g ↔
+      ∃ (R : ℕ) (P : DeepNetwork d (J + 1) R)
+        (hP : MemLp (P.eval σ) 2 (qMeasure Q)),
+        (∀ r, (P.hidden r).numHidden = J) ∧ g = hP.toLp (P.eval σ) := by
+  constructor
+  · rintro ⟨-, R, P, hP, rfl⟩
+    exact ⟨R, P, hP, fun r ↦ Nat.succ.inj (P.depth_eq r), rfl⟩
+  · rintro ⟨R, P, hP, -, rfl⟩
+    exact ⟨Nat.succ_pos J, R, P, hP, rfl⟩
+
+/-- Characterization of $\mathcal{C}^{\mathrm{ds}}$ uniting depth $1$ ($\mathcal{C}^{\mathrm{sh}}$)
+and depths $J + 1$ with $J \ge 1$ hidden layers (literal Eq. (3.1)). -/
+theorem inDeepSharedClass_iff_shallow_or_pos_hidden {σ : ℝ → ℝ} {g : L2Q Q} :
+    InDeepSharedClass σ g ↔
+      InShallowClass σ g ∨ ∃ J : ℕ, 1 ≤ J ∧ InDeepSharedClassAt (J + 1) σ g := by
+  constructor
+  · rintro ⟨J, hJ⟩
+    rcases eq_or_lt_of_le hJ.1 with rfl | hgt
+    · exact Or.inl (inDeepSharedClass_one_iff_inShallowClass.mp hJ)
+    · obtain ⟨K, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : J ≠ 0)
+      exact Or.inr ⟨K, by omega, hJ⟩
+  · rintro (hsh | ⟨J, -, hJ⟩)
+    · exact inDeepSharedClass_of_inShallowClass hsh
+    · exact ⟨J + 1, hJ⟩
+
+/-- Characterization of $\mathcal{C}^{\mathrm{d}}$ uniting depth $1$ ($\mathcal{C}^{\mathrm{sh}}$)
+and depths $J + 1$ with $J \ge 1$ hidden layers per branch (literal Eq. (3.2)). -/
+theorem inDeepClass_iff_shallow_or_pos_hidden {σ : ℝ → ℝ} {g : L2Q Q} :
+    InDeepClass σ g ↔
+      InShallowClass σ g ∨ ∃ J : ℕ, 1 ≤ J ∧ InDeepClassAt (J + 1) σ g := by
+  constructor
+  · rintro ⟨J, hJ⟩
+    rcases eq_or_lt_of_le hJ.1 with rfl | hgt
+    · exact Or.inl (inDeepClass_one_iff_inShallowClass.mp hJ)
+    · obtain ⟨K, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : J ≠ 0)
+      exact Or.inr ⟨K, by omega, hJ⟩
+  · rintro (hsh | ⟨J, -, hJ⟩)
+    · exact inDeepClass_of_inDeepSharedClass (inDeepSharedClass_of_inShallowClass hsh)
+    · exact ⟨J + 1, hJ⟩
+
 theorem inNNClass_of_inShallowClass (kind : ArchKind) {σ : ℝ → ℝ} {g : L2Q Q}
     (h : InShallowClass σ g) : InNNClass kind σ g := by
   cases kind with
@@ -531,11 +597,11 @@ theorem InNNClass.smul (kind : ArchKind) {σ : ℝ → ℝ} (c₀ : ℂ) {g : L2
   | d => exact InDeepClass.smul c₀ hg
 
 /-- Real-valued neural network class predicate (`g ∈ \mathcal{C}^{\mathrm{nn}}` with `star g = g`,
-Remark 1 ). -/
+Remark 3.1). -/
 def InRealNNClass (kind : ArchKind) (σ : ℝ → ℝ) (g : L2Q Q) : Prop :=
   InNNClass kind σ g ∧ star g = g
 
-@[simp] theorem inRealNNClass_iff {kind : ArchKind} {σ : ℝ → ℝ} {g : L2Q Q} :
+theorem inRealNNClass_iff {kind : ArchKind} {σ : ℝ → ℝ} {g : L2Q Q} :
     InRealNNClass kind σ g ↔ InNNClass kind σ g ∧ star g = g := by rfl
 
 theorem InRealNNClass.zero (kind : ArchKind) (σ : ℝ → ℝ) :

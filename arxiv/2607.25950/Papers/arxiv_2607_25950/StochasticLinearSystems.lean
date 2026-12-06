@@ -76,11 +76,11 @@ Source file: `main.tex` (`arXiv:2607.25950v1`):
 
 ## Formalization Notes
 
-None in this module (the trace/domain/factor errata on ll. 367 and 375 are formalized in
+None in this module (the trace/domain/factor discrepancies on ll. 367 and 375 are formalized in
 `Papers.arxiv_2607_25950.StochasticVariances`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_25950
 
@@ -94,6 +94,7 @@ section PathwiseLinearSDE
 /-- Pathwise solution trajectory of the additive-noise linear SDE
 $d\mathbf{y} = \mathbf{A}\mathbf{y}\,dt + \mathbf{C}\,d\mathbf{W}_t$,
 $\mathbf{y}(0) = \mathbf{x}$ on `EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sdeLinearFlow {d m : ℕ} {Ω : Type*}
     (A : Matrix (Fin d) (Fin d) ℝ) (C : Matrix (Fin d) (Fin m) ℝ)
     (W : ℝ → Ω → EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin d))
@@ -105,7 +106,7 @@ lemma sdeLinearFlow_def {d m : ℕ} {Ω : Type*}
     (W : ℝ → Ω → EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin d))
     (t : ℝ) (ω : Ω) :
     sdeLinearFlow A C W x t ω =
-      pathwiseFlow (Matrix.toEuclideanLin A) (fun s ↦ Matrix.toEuclideanLin C (W s ω)) x t :=
+      pathwiseFlow (Matrix.toEuclideanLin A) (fun s ↦ Matrix.toEuclideanLin C (W s ω)) x t := by
   rfl
 
 @[simp, grind =] lemma sdeLinearFlow_apply {d m : ℕ} {Ω : Type*}
@@ -113,7 +114,7 @@ lemma sdeLinearFlow_def {d m : ℕ} {Ω : Type*}
     (W : ℝ → Ω → EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin d))
     (t : ℝ) (ω : Ω) :
     sdeLinearFlow A C W x t ω =
-      pathwiseFlow (Matrix.toEuclideanLin A) (fun s ↦ Matrix.toEuclideanLin C (W s ω)) x t :=
+      pathwiseFlow (Matrix.toEuclideanLin A) (fun s ↦ Matrix.toEuclideanLin C (W s ω)) x t := by
   rfl
 
 lemma sdeLinearFlow_zero {d m : ℕ} {Ω : Type*}
@@ -124,6 +125,7 @@ lemma sdeLinearFlow_zero {d m : ℕ} {Ω : Type*}
 
 /-- Zero-mean stochastic fluctuation $\tilde{\mathbf{y}}(t) = \mathbf{y}(t) -
 e^{t \mathbf{A}} \mathbf{x}$ around the deterministic linear ODE flow. -/
+@[nolint defsWithUnderscore]
 noncomputable def sdeLinearFluct {d m : ℕ} {Ω : Type*}
     (A : Matrix (Fin d) (Fin d) ℝ) (C : Matrix (Fin d) (Fin m) ℝ)
     (W : ℝ → Ω → EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin d))
@@ -134,13 +136,13 @@ lemma sdeLinearFluct_def {d m : ℕ} {Ω : Type*}
     (A : Matrix (Fin d) (Fin d) ℝ) (C : Matrix (Fin d) (Fin m) ℝ)
     (W : ℝ → Ω → EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin d))
     (t : ℝ) (ω : Ω) :
-    sdeLinearFluct A C W x t ω = sdeLinearFlow A C W x t ω - linearSystemFlow A t x := rfl
+    sdeLinearFluct A C W x t ω = sdeLinearFlow A C W x t ω - linearSystemFlow A t x := by rfl
 
 @[simp, grind =] lemma sdeLinearFluct_apply {d m : ℕ} {Ω : Type*}
     (A : Matrix (Fin d) (Fin d) ℝ) (C : Matrix (Fin d) (Fin m) ℝ)
     (W : ℝ → Ω → EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin d))
     (t : ℝ) (ω : Ω) :
-    sdeLinearFluct A C W x t ω = sdeLinearFlow A C W x t ω - linearSystemFlow A t x := rfl
+    sdeLinearFluct A C W x t ω = sdeLinearFlow A C W x t ω - linearSystemFlow A t x := by rfl
 
 lemma sdeLinearFluct_zero {d m : ℕ} {Ω : Type*}
     (A : Matrix (Fin d) (Fin d) ℝ) (C : Matrix (Fin d) (Fin m) ℝ)
@@ -501,17 +503,18 @@ section WienerBridgeAndTraceCovariance
 
 /-- Duhamel exponential matrix kernel $K(t, s) = e^{(t - s)\mathbf{A}} \mathbf{C}$ for the
 linear additive-noise SDE $d\mathbf{y} = \mathbf{A}\mathbf{y}\,dt + \mathbf{C}\,d\mathbf{W}_t$. -/
+@[nolint defsWithUnderscore]
 noncomputable def sdeLinearKernel {d m : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
     (C : Matrix (Fin d) (Fin m) ℝ) (t s : ℝ) : Matrix (Fin d) (Fin m) ℝ :=
   NormedSpace.exp ((t - s) • A) * C
 
 lemma sdeLinearKernel_def {d m : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
     (C : Matrix (Fin d) (Fin m) ℝ) (t s : ℝ) :
-    sdeLinearKernel A C t s = NormedSpace.exp ((t - s) • A) * C := rfl
+    sdeLinearKernel A C t s = NormedSpace.exp ((t - s) • A) * C := by rfl
 
 @[simp, grind =] lemma sdeLinearKernel_apply {d m : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
     (C : Matrix (Fin d) (Fin m) ℝ) (t s : ℝ) (i : Fin d) (k : Fin m) :
-    sdeLinearKernel A C t s i k = (NormedSpace.exp ((t - s) • A) * C) i k := rfl
+    sdeLinearKernel A C t s i k = (NormedSpace.exp ((t - s) • A) * C) i k := by rfl
 
 private lemma continuous_sdeLinearKernel_entry {d m : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
     (C : Matrix (Fin d) (Fin m) ℝ) (t : ℝ) (i : Fin d) (k : Fin m) :
@@ -565,11 +568,19 @@ lemma memLp_sdeKernel {d m : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
 
 /-- `L²(timeMeasure T)` class of the truncated Duhamel kernel
 $s \mapsto \mathbf{1}_{(0, t]}(s)\,(e^{(t - s)\mathbf{A}} \mathbf{C})_{i k}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def sdeKernelLp {d m : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
     (C : Matrix (Fin d) (Fin m) ℝ) (i : Fin d) (k : Fin m) (t : ℝ) (T : ℝ≥0) :
     Lp ℝ 2 (timeMeasure T) :=
   (memLp_sdeKernel A C i k t T).toLp
     ((Ioc 0 t.toNNReal).indicator fun s : ℝ≥0 ↦ sdeLinearKernel A C t (s : ℝ) i k)
+
+lemma sdeKernelLp_def {d m : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
+    (C : Matrix (Fin d) (Fin m) ℝ) (i : Fin d) (k : Fin m) (t : ℝ) (T : ℝ≥0) :
+    sdeKernelLp A C i k t T =
+      (memLp_sdeKernel A C i k t T).toLp
+        ((Ioc 0 t.toNNReal).indicator fun s : ℝ≥0 ↦ sdeLinearKernel A C t (s : ℝ) i k) := by
+  rfl
 
 private lemma sdeKernelLp_coeFn {d m : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
     (C : Matrix (Fin d) (Fin m) ℝ) (i : Fin d) (k : Fin m) (t : ℝ) (T : ℝ≥0) :

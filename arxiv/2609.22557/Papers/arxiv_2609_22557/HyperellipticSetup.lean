@@ -1490,4 +1490,7 @@ theorem exists_splitting_constantExtension [FiniteDimensional (RatFunc k) F]
 
 end ConstantExtensionSplitting
 
+attribute [nolint defsWithUnderscore] coordX xi localParamInfty polyToF placeInfty
+  hyperellipticInvolution conjugatePlace quadTrace quadNorm interpSlope interpIntercept interpPoly
+  quotientPoly shiftedY residueFieldEquivOverMinpoly residueFieldEquivConjugate
 end Papers.arxiv_2609_22557

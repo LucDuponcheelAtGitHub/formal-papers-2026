@@ -19,18 +19,19 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Deductive Source Model, Irredundant Core, and Closure Distortion
 
-Formalization of Section II and Appendices C.1–C.2 of Jianfeng Xu,
-*Rate-Distortion Theory for Deductive Sources under Closure Fidelity* (`arXiv:2604.15698v1`):
+Formalization of Section II and Appendix C (Definition 11.1, Proposition 11.1, Example 11.1) of
+Jianfeng Xu, *Rate-Distortion Theory for Deductive Sources under Closure Fidelity*
+(`arXiv:2604.15698v1`):
 
-- **Irredundant core properties** (Section II.A, Appendices C.1–C.2):
+- **Irredundant core properties** (Section II.A, Appendix C):
   Proposition 2.1 (`atomCore_closure_eq`, `notMem_closure_erase_of_mem_atomCore`,
-  `atomCore_correct`), Proposition C.1 (`essentialSet_subset_atomCore`,
+  `atomCore_correct`), Proposition 11.1 (`essentialSet_subset_atomCore`,
   `atomCore_eq_essentialSet_of_closure_eq`).
 - **Closure fidelity, closure distortion, and rate–distortion properties** (Section II.B):
   `closureFidelity_eq_one_iff`, `closureDistortion_eq_zero_iff`, Proposition 2.2
-  (`closureDistortion_eq_zero_of_mem_redundantPart`), `rateDistortionEReal_eq_coe_of_nonempty`,
-  `DeductiveSource` projection API.
-- **Concrete order-dependence example** (Appendix C.1, Example C.1): `ExThreeStmt`,
+  (`closureDistortion_eq_zero_of_mem_redundantPart`), `support_channelOutputPMF_subset_iff`,
+  `rateDistortionEReal_eq_coe_of_nonempty`, `DeductiveSource` projection API.
+- **Concrete order-dependence example** (Appendix C, Example 11.1): `ExThreeStmt`,
   `exOrderDependenceClosure`, `exOrderDependenceSource`, `exOrderDependence_atomCore_pqr`,
   `exOrderDependence_atomCore_qpr`.
 
@@ -52,7 +53,8 @@ Formalization of Section II and Appendices C.1–C.2 of Jianfeng Xu,
 
 ## Source correspondence
 
-- `\label{prop:atom-core-correct}`, `\label{prop:essential-order-invariance}`.
+- Section II (`main.tex:301-650`), Proposition 2.1 (`main.tex:403-448`), Proposition 11.1
+  (Appendix C, `main.tex:3396-3449`), and Example 11.1 (Appendix C, `main.tex:3354-3381`).
 -/
 
 public section
@@ -163,7 +165,7 @@ theorem atomCore_correct {Cn : ClosureOperator (Finset S)} {S_O : Finset S} {ord
 theorem essentialSet_subset (Cn : ClosureOperator (Finset S)) (S_O : Finset S) :
     essentialSet Cn S_O ⊆ S_O := filter_subset _ _
 
-/-- **Proposition C.1(ii)**:
+/-- **Proposition 11.1(ii)** (Appendix C):
 `\Ess(S_O) ⊆ \Atom(S_O)` for every scan order `order`. -/
 theorem essentialSet_subset_atomCore (Cn : ClosureOperator (Finset S)) (S_O : Finset S)
     (order : List S) :
@@ -185,7 +187,7 @@ theorem essentialSet_subset_atomCore (Cn : ClosureOperator (Finset S)) (S_O : Fi
       · exact hxA
   exact hstep S_O order Finset.Subset.rfl (essentialSet_subset Cn S_O)
 
-/-- **Proposition C.1(iii)**: if
+/-- **Proposition 11.1(iii)** (Appendix C): if
 `\Cn(\Ess(S_O)) = \Cn(S_O)`, then `\Atom(S_O) = \Ess(S_O)` for every canonical scan order. -/
 theorem atomCore_eq_essentialSet_of_closure_eq {Cn : ClosureOperator (Finset S)} {S_O : Finset S}
     {order : List S} (horder : S_O ⊆ order.toFinset)
@@ -395,84 +397,84 @@ variable {S : Type*} [DecidableEq S]
 
 /-- The irredundant core `\Atom(S_O)` of a `DeductiveSource`. -/
 def atomCore (src : DeductiveSource S) : Finset S :=
-  Papers.arxiv_2604_15698.atomCore src.Cn src.S_O src.order
+  Papers.arxiv_2604_15698.atomCore src.Cn src.sO src.order
 
 theorem atomCore_def (src : DeductiveSource S) :
-    src.atomCore = Papers.arxiv_2604_15698.atomCore src.Cn src.S_O src.order := by
-  unfold atomCore; rfl
+    src.atomCore = Papers.arxiv_2604_15698.atomCore src.Cn src.sO src.order := by
+  cases src; unfold atomCore; rfl
 
 /-- The redundant part `J = S_O \ \Atom(S_O)` of a `DeductiveSource`. -/
 def redundantPart (src : DeductiveSource S) : Finset S :=
-  Papers.arxiv_2604_15698.redundantPart src.Cn src.S_O src.order
+  Papers.arxiv_2604_15698.redundantPart src.Cn src.sO src.order
 
 theorem redundantPart_def (src : DeductiveSource S) :
-    src.redundantPart = Papers.arxiv_2604_15698.redundantPart src.Cn src.S_O src.order := by
-  unfold redundantPart; rfl
+    src.redundantPart = Papers.arxiv_2604_15698.redundantPart src.Cn src.sO src.order := by
+  cases src; unfold redundantPart; rfl
 
 /-- The essential set `\Ess(S_O)` of a `DeductiveSource`. -/
 def essentialSet (src : DeductiveSource S) : Finset S :=
-  Papers.arxiv_2604_15698.essentialSet src.Cn src.S_O
+  Papers.arxiv_2604_15698.essentialSet src.Cn src.sO
 
 theorem essentialSet_def (src : DeductiveSource S) :
-    src.essentialSet = Papers.arxiv_2604_15698.essentialSet src.Cn src.S_O := by
-  unfold essentialSet; rfl
+    src.essentialSet = Papers.arxiv_2604_15698.essentialSet src.Cn src.sO := by
+  cases src; unfold essentialSet; rfl
 
 /-- Single-letter closure distortion `d_{\Cn}(\cdot, \cdot \mid S_O)` of a `DeductiveSource`. -/
 def closureDistortion (src : DeductiveSource S) : S → S → ℝ :=
-  Papers.arxiv_2604_15698.closureDistortion src.Cn src.S_O
+  Papers.arxiv_2604_15698.closureDistortion src.Cn src.sO
 
 theorem closureDistortion_def (src : DeductiveSource S) :
-    src.closureDistortion = Papers.arxiv_2604_15698.closureDistortion src.Cn src.S_O := by
-  unfold closureDistortion; rfl
+    src.closureDistortion = Papers.arxiv_2604_15698.closureDistortion src.Cn src.sO := by
+  cases src; unfold closureDistortion; rfl
 
 /-- Core correctness (**Proposition 2.1**) lifted to a `DeductiveSource`. -/
 theorem atomCore_correct (src : DeductiveSource S) :
-    src.Cn src.atomCore = src.Cn src.S_O ∧
+    src.Cn src.atomCore = src.Cn src.sO ∧
       (∀ a ∈ src.atomCore, a ∉ src.Cn (src.atomCore.erase a)) ∧
-      src.atomCore ⊆ src.S_O :=
+      src.atomCore ⊆ src.sO :=
   Papers.arxiv_2604_15698.atomCore_correct src.isCanonicalOrder
 
 /-- Every redundant state of `src : DeductiveSource S` is zero-distortion free against every
-statement in `src.Cn src.S_O` (**Proposition 2.2**). -/
+statement in `src.Cn src.sO` (**Proposition 2.2**). -/
 theorem closureDistortion_eq_zero_of_mem_redundantPart (src : DeductiveSource S) {j s_hat : S}
-    (hj : j ∈ src.redundantPart) (hs_hat : s_hat ∈ src.Cn src.S_O) :
+    (hj : j ∈ src.redundantPart) (hs_hat : s_hat ∈ src.Cn src.sO) :
     src.closureDistortion j s_hat = 0 :=
-  Papers.arxiv_2604_15698.closureDistortion_eq_zero_of_mem_redundantPart hj hs_hat
+  Papers.arxiv_2604_15698.closureDistortion_eq_zero_of_mem_redundantPart (Cn := src.Cn) hj hs_hat
 
 /-- Semantic rate–distortion function `R_{\mathrm{sem}}(D; d_{\Cn}, P_O)` of a
 `DeductiveSource`. -/
 def semanticRateDistortion [Fintype S] (src : DeductiveSource S) (S_hat : Finset S) (D : ℝ) : ℝ :=
-  Papers.arxiv_2604_15698.semanticRateDistortion src.Cn src.S_O S_hat src.P_O D
+  Papers.arxiv_2604_15698.semanticRateDistortion src.Cn src.sO S_hat src.pO D
 
 theorem semanticRateDistortion_def [Fintype S] (src : DeductiveSource S) (S_hat : Finset S)
     (D : ℝ) :
     src.semanticRateDistortion S_hat D =
-      Papers.arxiv_2604_15698.semanticRateDistortion src.Cn src.S_O S_hat src.P_O D := by
-  unfold semanticRateDistortion; rfl
+      Papers.arxiv_2604_15698.semanticRateDistortion src.Cn src.sO S_hat src.pO D := by
+  cases src; unfold semanticRateDistortion; rfl
 
 /-- Extended-real semantic rate–distortion function of a `DeductiveSource`. -/
 def semanticRateDistortionEReal [Fintype S] (src : DeductiveSource S) (S_hat : Finset S)
     (D : ℝ) : EReal :=
-  Papers.arxiv_2604_15698.semanticRateDistortionEReal src.Cn src.S_O S_hat src.P_O D
+  Papers.arxiv_2604_15698.semanticRateDistortionEReal src.Cn src.sO S_hat src.pO D
 
 theorem semanticRateDistortionEReal_def [Fintype S] (src : DeductiveSource S) (S_hat : Finset S)
     (D : ℝ) :
     src.semanticRateDistortionEReal S_hat D =
-      Papers.arxiv_2604_15698.semanticRateDistortionEReal src.Cn src.S_O S_hat src.P_O D := by
-  unfold semanticRateDistortionEReal; rfl
+      Papers.arxiv_2604_15698.semanticRateDistortionEReal src.Cn src.sO S_hat src.pO D := by
+  cases src; unfold semanticRateDistortionEReal; rfl
 
 end DeductiveSource
 
 end
 
-/-! ### Appendix C.1: Concrete order-dependence example -/
+/-! ### Appendix C: Concrete order-dependence example (Example 11.1) -/
 
 section ConcreteOrderDependenceExample
 
-/-- Statement alphabet `{p, q, r} = Fin 3` for Examples C.1 and C.2. -/
+/-- Statement alphabet `{p, q, r} = Fin 3` for Examples 11.1 and 11.2 (Appendix C). -/
 abbrev ExThreeStmt : Type := Fin 3
 
-/-- Deductive closure operator for **Example C.1**, generated by
+/-- Deductive closure operator for **Example 11.1** (Appendix C), generated by
 the mutually derivable rules `p ← q` and `q ← p` on `S_O = {0, 1, 2}` (`p = 0, q = 1, r = 2`). -/
 @[expose] def exOrderDependenceClosure : ClosureOperator (Finset ExThreeStmt) where
   toFun Γ := if (0 : ExThreeStmt) ∈ Γ ∨ (1 : ExThreeStmt) ∈ Γ then Γ ∪ {0, 1} else Γ
@@ -485,26 +487,26 @@ the mutually derivable rules `p ← q` and `q ← p` on `S_O = {0, 1, 2}` (`p = 
   le_closure' Γ := by split_ifs <;> [exact subset_union_left; exact Finset.Subset.rfl]
   idempotent' Γ := by split_ifs with h1 h2 <;> [rw [union_assoc, union_self]; rfl; rfl]
 
-/-- **Example C.1**: under scan order `[0, 1, 2]` (`p ≺ q ≺ r`),
+/-- **Example 11.1** (Appendix C): under scan order `[0, 1, 2]` (`p ≺ q ≺ r`),
 `p = 0` is deleted and `\Atom(S_O) = {1, 2}` (`{q, r}`). -/
 theorem exOrderDependence_atomCore_pqr :
     atomCore exOrderDependenceClosure ({0, 1, 2} : Finset ExThreeStmt) [0, 1, 2] = {1, 2} := by
   decide
 
-/-- **Example C.1**: under scan order `[1, 0, 2]` (`q ≺ p ≺ r`),
+/-- **Example 11.1** (Appendix C): under scan order `[1, 0, 2]` (`q ≺ p ≺ r`),
 `q = 1` is deleted and `\Atom(S_O) = {0, 2}` (`{p, r}`). -/
 theorem exOrderDependence_atomCore_qpr :
     atomCore exOrderDependenceClosure ({0, 1, 2} : Finset ExThreeStmt) [1, 0, 2] = {0, 2} := by
   decide
 
-/-- Instantiation of `DeductiveSource` on **Example C.1** with
+/-- Instantiation of `DeductiveSource` on **Example 11.1** (Appendix C) with
 uniform distribution `PMF.uniformFintype ExThreeStmt` and canonical scan order `[0, 1, 2]`. -/
 noncomputable def exOrderDependenceSource : DeductiveSource ExThreeStmt where
   Cn := exOrderDependenceClosure
-  S_O := {0, 1, 2}
+  sO := {0, 1, 2}
   order := [0, 1, 2]
   isCanonicalOrder := isCanonicalOrder_iff.mpr ⟨by decide, by decide⟩
-  P_O := PMF.uniformFintype ExThreeStmt
+  pO := PMF.uniformFintype ExThreeStmt
   support_subset := fun s _ ↦ by fin_cases s <;> decide
 
 theorem exOrderDependenceSource_atomCore :

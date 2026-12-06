@@ -217,14 +217,6 @@ section IntegrabilityAndL2
 
 variable {Ω 𝒳 𝒵 𝒜 : Type*} [mΩ : MeasurableSpace Ω]
 
-/-- Product of two $L^2(\mu)$ functions is integrable. -/
-theorem integrable_mul_of_memLp_two {μ : Measure Ω} {f g : Ω → ℝ}
-    (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) : Integrable (fun ω ↦ f ω * g ω) μ := by
-  have hint := L2.integrable_inner (𝕜 := ℝ) (hf.toLp f) (hg.toLp g)
-  refine hint.congr ?_
-  filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with ω hfω hgω
-  simp [hfω, hgω, mul_comm]
-
 /-- Product of a bounded `AEStronglyMeasurable` function and an $L^p(\mu)$ function is in
 $L^p(\mu)$. -/
 theorem memLp_bdd_mul {μ : Measure Ω} {p : ℝ≥0∞} {b g : Ω → ℝ} (c : ℝ)
@@ -234,18 +226,6 @@ theorem memLp_bdd_mul {μ : Measure Ω} {p : ℝ≥0∞} {b g : Ω → ℝ} (c :
   filter_upwards [hb_bd] with ω hω
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right (hω.trans (le_max_left c 0)) (norm_nonneg _)
-
-/-- Pointwise bound on `‖(πS (X ω) j * areaProb P A j)⁻¹‖` under overlap. -/
-theorem norm_inv_piS_mul_areaProb_le {P : Measure Ω} {X : Ω → 𝒳} {A : Ω → 𝒜}
-    {πS : 𝒳 → 𝒜 → ℝ} {ε : ℝ} (hε : 0 < ε) (j : 𝒜) (hε_πS : ∀ x, ε ≤ πS x j)
-    (hp_pos : 0 < areaProb P A j) (ω : Ω) :
-    ‖(πS (X ω) j * areaProb P A j)⁻¹‖ ≤ (ε * areaProb P A j)⁻¹ := by
-  have hpos : 0 < πS (X ω) j * areaProb P A j := mul_pos (hε.trans_le (hε_πS (X ω))) hp_pos
-  have hden_ge : ε * areaProb P A j ≤ |πS (X ω) j * areaProb P A j| := by
-    rw [abs_of_pos hpos]
-    exact mul_le_mul_of_nonneg_right (hε_πS (X ω)) hp_pos.le
-  rw [norm_inv, Real.norm_eq_abs]
-  exact inv_anti₀ (mul_pos hε hp_pos) hden_ge
 
 /-- Any `f ∈ L^p(sampledMeasure P S)` yields `boolInd (S ω) * f ω ∈ L^p(P)` when `S` is
 measurable and `P` is a finite measure. -/
@@ -423,15 +403,17 @@ theorem memLp_two_of_memLp_two_sampledMeasure
     integrable_of_integrable_sampledMeasure hX hZ hA hT hS hY₀ hY₁ hπS hε hπS_lb hA1
       (hf_meas.pow_const 2) hf_2Q.integrable_sq
 
-/-- Sample-measure $L^2$ regularity of the within-sample AIPW residual. -/
-theorem memLp_two_aipwResid_sampled
+/-- Sample-measure $L^2$ regularity of the within-sample AIPW residual from $L^2(P[\cdot|S=1])$
+outcomes under `(A2)`–`(A3)`. -/
+theorem memLp_two_aipwResid_sampled_of_sampled
     [StandardBorelSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → 𝒳} {Z : Ω → 𝒵} {A : Ω → 𝒜} {T S : Ω → Bool} {Y : Bool → Ω → ℝ}
     {πS : 𝒳 → 𝒜 → ℝ} {πA₀ : 𝒜 → 𝒳 → 𝒵 → ℝ} {e₀ : 𝒳 → 𝒵 → ℝ} {m₀ : Bool → 𝒳 → 𝒵 → ℝ}
     (hX : Measurable X) (hZ : Measurable Z) (hA : Measurable A) (hT : Measurable T)
     (hS : Measurable S) (hY₀_meas : Measurable (Y false)) (hY₁_meas : Measurable (Y true))
-    (hY₀_2 : MemLp (Y false) 2 P) (hY₁_2 : MemLp (Y true) 2 P)
+    (hY₀_2Q : MemLp (Y false) 2 (sampledMeasure P S))
+    (hY₁_2Q : MemLp (Y true) 2 (sampledMeasure P S))
     (hπS : IsSamplingProb P X A S πS) (he₀ : IsSamplePropensity P X Z T S e₀)
     (hm₀ : IsOutcomeRegression P X Z T S (realizedOutcome T Y) m₀)
     (hA2 : IsSampleUnconfounded P X Z T S Y hX hZ)
@@ -441,12 +423,9 @@ theorem memLp_two_aipwResid_sampled
         (1 - boolInd (T ω)) * (realizedOutcome T Y ω - m₀ false (X ω) (Z ω)) /
           (1 - e₀ (X ω) (Z ω))) 2 (sampledMeasure P S) := by
   let Q := sampledMeasure P S
-  have hS0 : P {ω | S ω = true} ≠ 0 := sampling_measure_ne_zero_of_overlap hX hA hS hπS hov
   obtain ⟨ε, hε, _, _, hε_e₀⟩ := hasAreaCausalOverlap_iff.mp hov
-  have hY₁_2Q : MemLp (Y true) 2 Q := memLp_two_sampledMeasure_of_memLp hS0 hY₁_2
-  have hY₀_2Q : MemLp (Y false) 2 Q := memLp_two_sampledMeasure_of_memLp hS0 hY₀_2
   have hm₀_2Q : ∀ t, MemLp (fun ω ↦ m₀ t (X ω) (Z ω)) 2 Q := fun t ↦
-    memLp_two_outcomeReg_of_memLp hX hZ hA hT hS hY₀_meas hY₁_meas hY₀_2 hY₁_2
+    memLp_two_outcomeReg_of_sampled hX hZ hA hT hS hY₀_meas hY₁_meas hY₀_2Q hY₁_2Q
       hπS he₀ hm₀ hA2 hov t
   have he₀_m : Measurable (fun ω ↦ e₀ (X ω) (Z ω)) :=
     (isSamplePropensity_iff.mp he₀).1.comp (hX.prodMk hZ)
@@ -477,6 +456,29 @@ theorem memLp_two_aipwResid_sampled
           _ ≤ ε⁻¹ := inv_anti₀ hε (by linarith [(hε_e₀ (X ω) (Z ω)).2]))
   refine (ht1.sub ht0).ae_eq (Eventually.of_forall fun ω ↦ ?_)
   cases hTω : T ω <;> simp [realizedOutcome_apply, hTω] <;> ring
+
+/-- Sample-measure $L^2$ regularity of the within-sample AIPW residual. -/
+theorem memLp_two_aipwResid_sampled
+    [StandardBorelSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : Ω → 𝒳} {Z : Ω → 𝒵} {A : Ω → 𝒜} {T S : Ω → Bool} {Y : Bool → Ω → ℝ}
+    {πS : 𝒳 → 𝒜 → ℝ} {πA₀ : 𝒜 → 𝒳 → 𝒵 → ℝ} {e₀ : 𝒳 → 𝒵 → ℝ} {m₀ : Bool → 𝒳 → 𝒵 → ℝ}
+    (hX : Measurable X) (hZ : Measurable Z) (hA : Measurable A) (hT : Measurable T)
+    (hS : Measurable S) (hY₀_meas : Measurable (Y false)) (hY₁_meas : Measurable (Y true))
+    (hY₀_2 : MemLp (Y false) 2 P) (hY₁_2 : MemLp (Y true) 2 P)
+    (hπS : IsSamplingProb P X A S πS) (he₀ : IsSamplePropensity P X Z T S e₀)
+    (hm₀ : IsOutcomeRegression P X Z T S (realizedOutcome T Y) m₀)
+    (hA2 : IsSampleUnconfounded P X Z T S Y hX hZ)
+    (hov : HasAreaCausalOverlap πS πA₀ e₀) :
+    MemLp (fun ω ↦
+      boolInd (T ω) * (realizedOutcome T Y ω - m₀ true (X ω) (Z ω)) / e₀ (X ω) (Z ω) -
+        (1 - boolInd (T ω)) * (realizedOutcome T Y ω - m₀ false (X ω) (Z ω)) /
+          (1 - e₀ (X ω) (Z ω))) 2 (sampledMeasure P S) :=
+  have hS0 : P {ω | S ω = true} ≠ 0 := sampling_measure_ne_zero_of_overlap hX hA hS hπS hov
+  memLp_two_aipwResid_sampled_of_sampled hX hZ hA hT hS hY₀_meas hY₁_meas
+    (memLp_two_sampledMeasure_of_memLp hS0 hY₀_2)
+    (memLp_two_sampledMeasure_of_memLp hS0 hY₁_2)
+    hπS he₀ hm₀ hA2 hov
 
 /-- `drWeight₁` belongs to $L^2(P)$ under overlap `(A3)`. -/
 theorem memLp_two_drWeight₁
@@ -560,15 +562,17 @@ theorem memLp_two_drWeight₂
     _ = (πS (X ω) j * areaProb P A j)⁻¹ := by field_simp
     _ ≤ (ε * areaProb P A j)⁻¹ := inv_anti₀ (mul_pos hε hp_pos) hden_ge
 
-/-- `varphiY` belongs to $L^2(P)$ when $Y(0), Y(1) \in L^2(P)$ and `(A2)`–`(A3)` hold. -/
-theorem memLp_two_varphiY
+/-- `varphiY` belongs to $L^2(P)$ when $Y(0), Y(1) \in L^2(P[\cdot \mid S = 1])$ and `(A2)`–`(A3)`
+hold. -/
+theorem memLp_two_varphiY_of_sampled
     [StandardBorelSpace Ω] [MeasurableSingletonClass 𝒜]
     {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → 𝒳} {Z : Ω → 𝒵} {A : Ω → 𝒜} {T S : Ω → Bool} {Y : Bool → Ω → ℝ}
     {πS : 𝒳 → 𝒜 → ℝ} {πA₀ : 𝒜 → 𝒳 → 𝒵 → ℝ} {e₀ : 𝒳 → 𝒵 → ℝ} {m₀ : Bool → 𝒳 → 𝒵 → ℝ}
     (hX : Measurable X) (hZ : Measurable Z) (hA : Measurable A) (hT : Measurable T)
     (hS : Measurable S) (hY₀_meas : Measurable (Y false)) (hY₁_meas : Measurable (Y true))
-    (hY₀_2 : MemLp (Y false) 2 P) (hY₁_2 : MemLp (Y true) 2 P)
+    (hY₀_2Q : MemLp (Y false) 2 (sampledMeasure P S))
+    (hY₁_2Q : MemLp (Y true) 2 (sampledMeasure P S))
     (hπS : IsSamplingProb P X A S πS) (hπA₀ : IsSampleAreaProb P X Z A S πA₀)
     (he₀ : IsSamplePropensity P X Z T S e₀)
     (hm₀ : IsOutcomeRegression P X Z T S (realizedOutcome T Y) m₀)
@@ -579,8 +583,8 @@ theorem memLp_two_varphiY
   let Q := sampledMeasure P S
   have hp_pos : 0 < areaProb P A j := areaProb_pos_of_overlap hX hZ hA hS hπS hπA₀ hov j
   obtain ⟨ε, hε, hε_πS, hε_πA₀, _⟩ := hasAreaCausalOverlap_iff.mp hov
-  have hR_2Q := memLp_two_aipwResid_sampled hX hZ hA hT hS hY₀_meas hY₁_meas hY₀_2 hY₁_2
-    hπS he₀ hm₀ hA2 hov
+  have hR_2Q := memLp_two_aipwResid_sampled_of_sampled hX hZ hA hT hS hY₀_meas hY₁_meas
+    hY₀_2Q hY₁_2Q hπS he₀ hm₀ hA2 hov
   have hm_πS : Measurable (fun ω ↦ πS (X ω) j) :=
     ((isSamplingProb_iff.mp hπS).1.comp (measurable_id.prodMk measurable_const)).comp hX
   have hm_πA : Measurable (fun ω ↦ πA₀ j (X ω) (Z ω)) :=
@@ -607,8 +611,8 @@ theorem memLp_two_varphiY
   dsimp only
   rw [varphiY_def]; ring
 
-/-- `varphiT` belongs to $L^2(P)$ when $Y(0), Y(1) \in L^2(P)$ and `(A2)`–`(A3)` hold. -/
-theorem memLp_two_varphiT
+/-- `varphiY` belongs to $L^2(P)$ when $Y(0), Y(1) \in L^2(P)$ and `(A2)`–`(A3)` hold. -/
+theorem memLp_two_varphiY
     [StandardBorelSpace Ω] [MeasurableSingletonClass 𝒜]
     {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → 𝒳} {Z : Ω → 𝒵} {A : Ω → 𝒜} {T S : Ω → Bool} {Y : Bool → Ω → ℝ}
@@ -620,13 +624,37 @@ theorem memLp_two_varphiT
     (he₀ : IsSamplePropensity P X Z T S e₀)
     (hm₀ : IsOutcomeRegression P X Z T S (realizedOutcome T Y) m₀)
     (hA2 : IsSampleUnconfounded P X Z T S Y hX hZ)
+    (hov : HasAreaCausalOverlap πS πA₀ e₀) (j : 𝒜) :
+    MemLp (fun ω ↦ varphiY πS (areaProb P A) m₀ e₀ πA₀ j
+      (realizedOutcome T Y ω) (X ω) (Z ω) (T ω) (S ω)) 2 P :=
+  have hS0 : P {ω | S ω = true} ≠ 0 := sampling_measure_ne_zero_of_overlap hX hA hS hπS hov
+  memLp_two_varphiY_of_sampled hX hZ hA hT hS hY₀_meas hY₁_meas
+    (memLp_two_sampledMeasure_of_memLp hS0 hY₀_2)
+    (memLp_two_sampledMeasure_of_memLp hS0 hY₁_2)
+    hπS hπA₀ he₀ hm₀ hA2 hov j
+
+/-- `varphiT` belongs to $L^2(P)$ when $Y(0), Y(1) \in L^2(P[\cdot \mid S = 1])$ and `(A2)`–`(A3)`
+hold. -/
+theorem memLp_two_varphiT_of_sampled
+    [StandardBorelSpace Ω] [MeasurableSingletonClass 𝒜]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : Ω → 𝒳} {Z : Ω → 𝒵} {A : Ω → 𝒜} {T S : Ω → Bool} {Y : Bool → Ω → ℝ}
+    {πS : 𝒳 → 𝒜 → ℝ} {πA₀ : 𝒜 → 𝒳 → 𝒵 → ℝ} {e₀ : 𝒳 → 𝒵 → ℝ} {m₀ : Bool → 𝒳 → 𝒵 → ℝ}
+    (hX : Measurable X) (hZ : Measurable Z) (hA : Measurable A) (hT : Measurable T)
+    (hS : Measurable S) (hY₀_meas : Measurable (Y false)) (hY₁_meas : Measurable (Y true))
+    (hY₀_2Q : MemLp (Y false) 2 (sampledMeasure P S))
+    (hY₁_2Q : MemLp (Y true) 2 (sampledMeasure P S))
+    (hπS : IsSamplingProb P X A S πS) (hπA₀ : IsSampleAreaProb P X Z A S πA₀)
+    (he₀ : IsSamplePropensity P X Z T S e₀)
+    (hm₀ : IsOutcomeRegression P X Z T S (realizedOutcome T Y) m₀)
+    (hA2 : IsSampleUnconfounded P X Z T S Y hX hZ)
     (hov : HasAreaCausalOverlap πS πA₀ e₀) (τ : ℝ) (j : 𝒜) :
     MemLp (fun ω ↦ varphiT πS (areaProb P A) m₀ πA₀ τ j (X ω) (Z ω) (S ω)) 2 P := by
   let Q := sampledMeasure P S
   have hp_pos : 0 < areaProb P A j := areaProb_pos_of_overlap hX hZ hA hS hπS hπA₀ hov j
   obtain ⟨ε, hε, hε_πS, hε_πA₀, _⟩ := hasAreaCausalOverlap_iff.mp hov
   have hm₀_2Q : ∀ t, MemLp (fun ω ↦ m₀ t (X ω) (Z ω)) 2 Q := fun t ↦
-    memLp_two_outcomeReg_of_memLp hX hZ hA hT hS hY₀_meas hY₁_meas hY₀_2 hY₁_2
+    memLp_two_outcomeReg_of_sampled hX hZ hA hT hS hY₀_meas hY₁_meas hY₀_2Q hY₁_2Q
       hπS he₀ hm₀ hA2 hov t
   have hdiff : MemLp (fun ω ↦ m₀ true (X ω) (Z ω) - m₀ false (X ω) (Z ω) - τ) 2 Q :=
     ((hm₀_2Q true).sub (hm₀_2Q false)).sub (memLp_const τ)
@@ -653,8 +681,8 @@ theorem memLp_two_varphiT
   dsimp only
   rw [varphiT_def, drWeight₁_def]; ring
 
-/-- `varphiA` belongs to $L^2(P)$ when $Y(0), Y(1) \in L^2(P)$ and `(A2)`–`(A3)` hold. -/
-theorem memLp_two_varphiA
+/-- `varphiT` belongs to $L^2(P)$ when $Y(0), Y(1) \in L^2(P)$ and `(A2)`–`(A3)` hold. -/
+theorem memLp_two_varphiT
     [StandardBorelSpace Ω] [MeasurableSingletonClass 𝒜]
     {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → 𝒳} {Z : Ω → 𝒵} {A : Ω → 𝒜} {T S : Ω → Bool} {Y : Bool → Ω → ℝ}
@@ -667,12 +695,35 @@ theorem memLp_two_varphiA
     (hm₀ : IsOutcomeRegression P X Z T S (realizedOutcome T Y) m₀)
     (hA2 : IsSampleUnconfounded P X Z T S Y hX hZ)
     (hov : HasAreaCausalOverlap πS πA₀ e₀) (τ : ℝ) (j : 𝒜) :
+    MemLp (fun ω ↦ varphiT πS (areaProb P A) m₀ πA₀ τ j (X ω) (Z ω) (S ω)) 2 P :=
+  have hS0 : P {ω | S ω = true} ≠ 0 := sampling_measure_ne_zero_of_overlap hX hA hS hπS hov
+  memLp_two_varphiT_of_sampled hX hZ hA hT hS hY₀_meas hY₁_meas
+    (memLp_two_sampledMeasure_of_memLp hS0 hY₀_2)
+    (memLp_two_sampledMeasure_of_memLp hS0 hY₁_2)
+    hπS hπA₀ he₀ hm₀ hA2 hov τ j
+
+/-- `varphiA` belongs to $L^2(P)$ when $Y(0), Y(1) \in L^2(P[\cdot \mid S = 1])$ and `(A2)`–`(A3)`
+hold. -/
+theorem memLp_two_varphiA_of_sampled
+    [StandardBorelSpace Ω] [MeasurableSingletonClass 𝒜]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : Ω → 𝒳} {Z : Ω → 𝒵} {A : Ω → 𝒜} {T S : Ω → Bool} {Y : Bool → Ω → ℝ}
+    {πS : 𝒳 → 𝒜 → ℝ} {πA₀ : 𝒜 → 𝒳 → 𝒵 → ℝ} {e₀ : 𝒳 → 𝒵 → ℝ} {m₀ : Bool → 𝒳 → 𝒵 → ℝ}
+    (hX : Measurable X) (hZ : Measurable Z) (hA : Measurable A) (hT : Measurable T)
+    (hS : Measurable S) (hY₀_meas : Measurable (Y false)) (hY₁_meas : Measurable (Y true))
+    (hY₀_2Q : MemLp (Y false) 2 (sampledMeasure P S))
+    (hY₁_2Q : MemLp (Y true) 2 (sampledMeasure P S))
+    (hπS : IsSamplingProb P X A S πS) (hπA₀ : IsSampleAreaProb P X Z A S πA₀)
+    (he₀ : IsSamplePropensity P X Z T S e₀)
+    (hm₀ : IsOutcomeRegression P X Z T S (realizedOutcome T Y) m₀)
+    (hA2 : IsSampleUnconfounded P X Z T S Y hX hZ)
+    (hov : HasAreaCausalOverlap πS πA₀ e₀) (τ : ℝ) (j : 𝒜) :
     MemLp (fun ω ↦ varphiA πS (areaProb P A) m₀ πA₀ τ j (X ω) (Z ω) (A ω) (S ω)) 2 P := by
   let Q := sampledMeasure P S
   have hp_pos : 0 < areaProb P A j := areaProb_pos_of_overlap hX hZ hA hS hπS hπA₀ hov j
   obtain ⟨ε, hε, hε_πS, hε_πA₀, _⟩ := hasAreaCausalOverlap_iff.mp hov
   have hm₀_2Q : ∀ t, MemLp (fun ω ↦ m₀ t (X ω) (Z ω)) 2 Q := fun t ↦
-    memLp_two_outcomeReg_of_memLp hX hZ hA hT hS hY₀_meas hY₁_meas hY₀_2 hY₁_2
+    memLp_two_outcomeReg_of_sampled hX hZ hA hT hS hY₀_meas hY₁_meas hY₀_2Q hY₁_2Q
       hπS he₀ hm₀ hA2 hov t
   have hdiff : MemLp (fun ω ↦ m₀ true (X ω) (Z ω) - m₀ false (X ω) (Z ω) - τ) 2 Q :=
     ((hm₀_2Q true).sub (hm₀_2Q false)).sub (memLp_const τ)
@@ -702,6 +753,52 @@ theorem memLp_two_varphiA
   dsimp only
   rw [varphiA_def, drWeight₂_def]; ring
 
+/-- `varphiA` belongs to $L^2(P)$ when $Y(0), Y(1) \in L^2(P)$ and `(A2)`–`(A3)` hold. -/
+theorem memLp_two_varphiA
+    [StandardBorelSpace Ω] [MeasurableSingletonClass 𝒜]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : Ω → 𝒳} {Z : Ω → 𝒵} {A : Ω → 𝒜} {T S : Ω → Bool} {Y : Bool → Ω → ℝ}
+    {πS : 𝒳 → 𝒜 → ℝ} {πA₀ : 𝒜 → 𝒳 → 𝒵 → ℝ} {e₀ : 𝒳 → 𝒵 → ℝ} {m₀ : Bool → 𝒳 → 𝒵 → ℝ}
+    (hX : Measurable X) (hZ : Measurable Z) (hA : Measurable A) (hT : Measurable T)
+    (hS : Measurable S) (hY₀_meas : Measurable (Y false)) (hY₁_meas : Measurable (Y true))
+    (hY₀_2 : MemLp (Y false) 2 P) (hY₁_2 : MemLp (Y true) 2 P)
+    (hπS : IsSamplingProb P X A S πS) (hπA₀ : IsSampleAreaProb P X Z A S πA₀)
+    (he₀ : IsSamplePropensity P X Z T S e₀)
+    (hm₀ : IsOutcomeRegression P X Z T S (realizedOutcome T Y) m₀)
+    (hA2 : IsSampleUnconfounded P X Z T S Y hX hZ)
+    (hov : HasAreaCausalOverlap πS πA₀ e₀) (τ : ℝ) (j : 𝒜) :
+    MemLp (fun ω ↦ varphiA πS (areaProb P A) m₀ πA₀ τ j (X ω) (Z ω) (A ω) (S ω)) 2 P :=
+  have hS0 : P {ω | S ω = true} ≠ 0 := sampling_measure_ne_zero_of_overlap hX hA hS hπS hov
+  memLp_two_varphiA_of_sampled hX hZ hA hT hS hY₀_meas hY₁_meas
+    (memLp_two_sampledMeasure_of_memLp hS0 hY₀_2)
+    (memLp_two_sampledMeasure_of_memLp hS0 hY₁_2)
+    hπS hπA₀ he₀ hm₀ hA2 hov τ j
+
+/-- `eifScoreS3` belongs to $L^2(P)$ when $Y(0), Y(1) \in L^2(P[\cdot \mid S = 1])$ and
+`(A2)`–`(A3)` hold. -/
+theorem memLp_two_eifScoreS3_of_sampled
+    [StandardBorelSpace Ω] [MeasurableSingletonClass 𝒜]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : Ω → 𝒳} {Z : Ω → 𝒵} {A : Ω → 𝒜} {T S : Ω → Bool} {Y : Bool → Ω → ℝ}
+    {πS : 𝒳 → 𝒜 → ℝ} {πA₀ : 𝒜 → 𝒳 → 𝒵 → ℝ} {e₀ : 𝒳 → 𝒵 → ℝ} {m₀ : Bool → 𝒳 → 𝒵 → ℝ}
+    (hX : Measurable X) (hZ : Measurable Z) (hA : Measurable A) (hT : Measurable T)
+    (hS : Measurable S) (hY₀_meas : Measurable (Y false)) (hY₁_meas : Measurable (Y true))
+    (hY₀_2Q : MemLp (Y false) 2 (sampledMeasure P S))
+    (hY₁_2Q : MemLp (Y true) 2 (sampledMeasure P S))
+    (hπS : IsSamplingProb P X A S πS) (hπA₀ : IsSampleAreaProb P X Z A S πA₀)
+    (he₀ : IsSamplePropensity P X Z T S e₀)
+    (hm₀ : IsOutcomeRegression P X Z T S (realizedOutcome T Y) m₀)
+    (hA2 : IsSampleUnconfounded P X Z T S Y hX hZ)
+    (hov : HasAreaCausalOverlap πS πA₀ e₀) (τ : ℝ) (j : 𝒜) :
+    MemLp (fun ω ↦ eifScoreS3 πS (areaProb P A) m₀ e₀ πA₀ τ j
+      (realizedOutcome T Y ω) (X ω) (Z ω) (T ω) (A ω) (S ω)) 2 P :=
+  ((memLp_two_varphiY_of_sampled hX hZ hA hT hS hY₀_meas hY₁_meas hY₀_2Q hY₁_2Q
+    hπS hπA₀ he₀ hm₀ hA2 hov j).add
+    (memLp_two_varphiT_of_sampled hX hZ hA hT hS hY₀_meas hY₁_meas hY₀_2Q hY₁_2Q
+      hπS hπA₀ he₀ hm₀ hA2 hov τ j)).add
+    (memLp_two_varphiA_of_sampled hX hZ hA hT hS hY₀_meas hY₁_meas hY₀_2Q hY₁_2Q
+      hπS hπA₀ he₀ hm₀ hA2 hov τ j)
+
 /-- `eifScoreS3` belongs to $L^2(P)$ when $Y(0), Y(1) \in L^2(P)$ and `(A2)`–`(A3)` hold. -/
 theorem memLp_two_eifScoreS3
     [StandardBorelSpace Ω] [MeasurableSingletonClass 𝒜]
@@ -718,11 +815,34 @@ theorem memLp_two_eifScoreS3
     (hov : HasAreaCausalOverlap πS πA₀ e₀) (τ : ℝ) (j : 𝒜) :
     MemLp (fun ω ↦ eifScoreS3 πS (areaProb P A) m₀ e₀ πA₀ τ j
       (realizedOutcome T Y ω) (X ω) (Z ω) (T ω) (A ω) (S ω)) 2 P :=
-  ((memLp_two_varphiY hX hZ hA hT hS hY₀_meas hY₁_meas hY₀_2 hY₁_2 hπS hπA₀ he₀ hm₀ hA2 hov j).add
-    (memLp_two_varphiT hX hZ hA hT hS hY₀_meas hY₁_meas hY₀_2 hY₁_2 hπS hπA₀ he₀ hm₀ hA2
-      hov τ j)).add
-    (memLp_two_varphiA hX hZ hA hT hS hY₀_meas hY₁_meas hY₀_2 hY₁_2 hπS hπA₀ he₀ hm₀ hA2
-      hov τ j)
+  have hS0 : P {ω | S ω = true} ≠ 0 := sampling_measure_ne_zero_of_overlap hX hA hS hπS hov
+  memLp_two_eifScoreS3_of_sampled hX hZ hA hT hS hY₀_meas hY₁_meas
+    (memLp_two_sampledMeasure_of_memLp hS0 hY₀_2)
+    (memLp_two_sampledMeasure_of_memLp hS0 hY₁_2)
+    hπS hπA₀ he₀ hm₀ hA2 hov τ j
+
+/-- `drScore` at the true nuisance functions belongs to $L^2(P)$ when
+$Y(0), Y(1) \in L^2(P[\cdot \mid S = 1])$ and `(A2)`–`(A3)` hold. -/
+theorem memLp_two_drScore_of_sampled
+    [StandardBorelSpace Ω] [MeasurableSingletonClass 𝒜]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : Ω → 𝒳} {Z : Ω → 𝒵} {A : Ω → 𝒜} {T S : Ω → Bool} {Y : Bool → Ω → ℝ}
+    {πS : 𝒳 → 𝒜 → ℝ} {πA₀ : 𝒜 → 𝒳 → 𝒵 → ℝ} {e₀ : 𝒳 → 𝒵 → ℝ} {m₀ : Bool → 𝒳 → 𝒵 → ℝ}
+    (hX : Measurable X) (hZ : Measurable Z) (hA : Measurable A) (hT : Measurable T)
+    (hS : Measurable S) (hY₀_meas : Measurable (Y false)) (hY₁_meas : Measurable (Y true))
+    (hY₀_2Q : MemLp (Y false) 2 (sampledMeasure P S))
+    (hY₁_2Q : MemLp (Y true) 2 (sampledMeasure P S))
+    (hπS : IsSamplingProb P X A S πS) (hπA₀ : IsSampleAreaProb P X Z A S πA₀)
+    (he₀ : IsSamplePropensity P X Z T S e₀)
+    (hm₀ : IsOutcomeRegression P X Z T S (realizedOutcome T Y) m₀)
+    (hA2 : IsSampleUnconfounded P X Z T S Y hX hZ)
+    (hov : HasAreaCausalOverlap πS πA₀ e₀) (j : 𝒜) :
+    MemLp (fun ω ↦ drScore πS (areaProb P A) m₀ e₀ πA₀ j
+      (realizedOutcome T Y ω) (X ω) (Z ω) (T ω) (A ω) (S ω)) 2 P := by
+  have heif := memLp_two_eifScoreS3_of_sampled hX hZ hA hT hS hY₀_meas hY₁_meas hY₀_2Q hY₁_2Q
+    hπS hπA₀ he₀ hm₀ hA2 hov 0 j
+  refine heif.ae_eq (Eventually.of_forall fun ω ↦ ?_)
+  rw [eifScoreS3_eq_drScore_sub_weights]; ring
 
 /-- `drScore` at the true nuisance functions belongs to $L^2(P)$. -/
 theorem memLp_two_drScore
@@ -739,15 +859,12 @@ theorem memLp_two_drScore
     (hA2 : IsSampleUnconfounded P X Z T S Y hX hZ)
     (hov : HasAreaCausalOverlap πS πA₀ e₀) (j : 𝒜) :
     MemLp (fun ω ↦ drScore πS (areaProb P A) m₀ e₀ πA₀ j
-      (realizedOutcome T Y ω) (X ω) (Z ω) (T ω) (A ω) (S ω)) 2 P := by
-  have heif := memLp_two_eifScoreS3 hX hZ hA hT hS hY₀_meas hY₁_meas hY₀_2 hY₁_2
-    hπS hπA₀ he₀ hm₀ hA2 hov (areaATE P A Y j) j
-  have hw1 := memLp_two_drWeight₁ hX hZ hA hS hπS hπA₀ hov j
-  have hw2 := memLp_two_drWeight₂ hX hZ hA hS hπS hπA₀ hov j
-  refine (heif.add ((hw1.add hw2).const_mul (areaATE P A Y j))).ae_eq
-    (Eventually.of_forall fun ω ↦ ?_)
-  dsimp only [Pi.add_apply]
-  rw [eifScoreS3_eq_drScore_sub_weights]; ring
+      (realizedOutcome T Y ω) (X ω) (Z ω) (T ω) (A ω) (S ω)) 2 P :=
+  have hS0 : P {ω | S ω = true} ≠ 0 := sampling_measure_ne_zero_of_overlap hX hA hS hπS hov
+  memLp_two_drScore_of_sampled hX hZ hA hT hS hY₀_meas hY₁_meas
+    (memLp_two_sampledMeasure_of_memLp hS0 hY₀_2)
+    (memLp_two_sampledMeasure_of_memLp hS0 hY₁_2)
+    hπS hπA₀ he₀ hm₀ hA2 hov j
 
 /-- Observed-data augmentation score `obsAugScore` belongs to $L^2(P)$ whenever
 `fun ω ↦ g (X ω)` is in $L^2(P)$. -/

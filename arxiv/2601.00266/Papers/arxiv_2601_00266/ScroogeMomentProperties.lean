@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wai-Keong Mok, Tobias Haug, Wen Wei Ho,
    John Preskill, "Nature is stingy: Universality of Scrooge ensembles in quantum many-body
-   systems", arXiv:2601.00266 (v1), https://arxiv.org/abs/2601.00266, DOI:
+   systems", arXiv:2601.00266 (v3), https://arxiv.org/abs/2601.00266, DOI:
    https://doi.org/10.1103/tb52-jxmx. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,10 +13,10 @@ module
 
 public import PaperLib.InformationTheory.UnitaryDesign.HaarSphereMoment
 public import Papers.arxiv_2601_00266.Defs
-public import Papers.arxiv_2601_00266.GlobalScrooge
 
 import Mathlib.Analysis.InnerProductSpace.Trace
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
+import Papers.arxiv_2601_00266.GlobalScrooge
 import Papers.arxiv_2601_00266.MomentApprox
 import Papers.arxiv_2601_00266.ScroogeApprox
 import TauCeti.Analysis.InnerProductSpace.SingularValues
@@ -26,8 +26,8 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 /-!
 # Scrooge Moment Properties, Helstrom Bound, and Generalized Scrooge Operators
 
-Formalization of `arXiv:2601.00266v1` (`main_v7.tex`, Sec. II.C, App. A.5–A.6, and App. D,
-lines 366–404 and 1130–1146): symmetric-subspace invariance, unit trace and trace norm of canonical
+Formalization of `arXiv:2601.00266v3` (`main_v8.tex`, Sec. II.C, App. A.5–A.6, and App. D,
+lines 361–400 and 1125–1140): symmetric-subspace invariance, unit trace and trace norm of canonical
 Scrooge moments, first-moment identity `scroogeMoment σ 1 = σ`, Helstrom two-outcome POVM
 distinguishability under additive Scrooge designs, positive semidefiniteness and normalization of
 conditional mixed blocks, `generalizedScroogeMoment` operators, and reusable matrix/measure
@@ -37,7 +37,7 @@ helpers.
 * `symSubspaceProj_mul_scroogeMoment`, `trace_scroogeMoment_eq_trace`, `trace_scroogeMoment`,
   `traceNorm_scroogeMoment`, `isDensityMatrix_scroogeMoment`, `scroogeMoment_one`,
   `scroogeMoment_one_submatrix`: normalization and first-moment properties of `scroogeMoment`.
-* `helstrom_succ_prob_le`: Helstrom two-outcome distinguishability bound (`App. A.6 Eq. (1143)`).
+* `helstrom_succ_prob_le`: Helstrom two-outcome distinguishability bound (`App. A.6 l.1136–1140`).
 * `isHermitian_condMixedBlock`, `posSemidef_condMixedBlock`, `posSemidef_normalizedCondMixedBlock`,
   `isDensityMatrix_normalizedCondMixedBlock`, `generalizedScroogeMoment`,
   `posSemidef_generalizedScroogeMoment`, `trace_generalizedScroogeMoment`,
@@ -47,8 +47,8 @@ helpers.
   `symSubspaceProj_mul_unnormalizedScroogeMoment`: symmetric-subspace projection invariance.
 
 ## Source correspondence
-`main_v7.tex` (`arXiv:2601.00266v1`): Sec. II.C (`Eq. (372)`),
-App. A.5–A.6 (`Eq. (1143)`), and App. D (`Eqs. (1554), (1787)`).
+`main_v8.tex` (`arXiv:2601.00266v3`): Sec. II.C (`l.367`),
+App. A.5–A.6 (`l.1136–1140`), and App. D (`l.1593, 1815`).
 
 ## Formalization Notes
 None.
@@ -412,8 +412,8 @@ theorem scroogeMoment_one [Nonempty d] {σ : Matrix d d ℂ} (hσ : σ.PosSemide
     Real.sq_sqrt (Nat.cast_nonneg _), pureStateProjector_scroogeDistortVec, tensorPower_smul,
     pow_one, Complex.ofReal_natCast, Matrix.smul_apply, smul_eq_mul]
 
-/-- The first moment of `Scrooge(σ)` has average state `σ` (`arXiv:2601.00266v1`, Sec. II.C
-Eq. (372) and App. A.5). -/
+/-- The first moment of `Scrooge(σ)` has average state `σ` (`arXiv:2601.00266v3`, Sec. II.C
+l.367 and App. A.5). -/
 theorem scroogeMoment_one_submatrix {σ : Matrix d d ℂ} (hσ : σ.PosSemidef) :
     (scroogeMoment σ 1).submatrix
       (Equiv.funUnique (Fin 1) d).symm (Equiv.funUnique (Fin 1) d).symm = σ := by
@@ -429,7 +429,8 @@ theorem scroogeMoment_one_submatrix {σ : Matrix d d ℂ} (hσ : σ.PosSemidef) 
       mul_inv_cancel₀ (Nat.cast_ne_zero.mpr Fintype.card_pos.ne'), one_smul]
     ext i j; simp [tensorPower_apply]
 
-/-- Helstrom two-outcome POVM distinguishability bound (`arXiv:2601.00266v1`, App. A.6 Eq. (1143)):
+/-- Helstrom two-outcome POVM distinguishability bound (`arXiv:2601.00266v3`, App. A.6
+l.1136–1140):
 if `ρE` is an additive Scrooge `k`-design with error `ε` relative to `ρS`, no collective
 `k`-copy two-outcome POVM can distinguish `ρE` from `ρS` with success probability exceeding
 `(1 + ε) / 2`. -/
@@ -643,8 +644,8 @@ theorem traceNorm_generalizedScroogeMoment {σ : Matrix (dA × dB) (dA × dB) �
   rw [traceNorm_of_posSemidef (posSemidef_generalizedScroogeMoment hσ.posSemidef k),
     trace_generalizedScroogeMoment hσ k, Complex.one_re]
 
-/-- Trace-norm bound `traceNorm (generalizedScroogeMoment σ k) ≤ 1` (`arXiv:2601.00266v1`, App. D
-Eq. (1787)). -/
+/-- Trace-norm bound `traceNorm (generalizedScroogeMoment σ k) ≤ 1` (`arXiv:2601.00266v3`, App. D
+l.1815). -/
 theorem traceNorm_generalizedScroogeMoment_le_one {σ : Matrix (dA × dB) (dA × dB) ℂ}
     (hσ : σ.IsDensityMatrix) (k : ℕ) : traceNorm (generalizedScroogeMoment σ k) ≤ 1 :=
   (traceNorm_generalizedScroogeMoment hσ k).le

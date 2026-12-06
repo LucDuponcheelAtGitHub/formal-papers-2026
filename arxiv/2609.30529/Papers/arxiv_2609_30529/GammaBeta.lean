@@ -75,6 +75,7 @@ open scoped Nat Topology Interval
 
 /-- Euler's integral representation `∫ t in (0, ∞), t ^ (a - 1) * exp (-t)` of the Gamma
 function. -/
+@[nolint defsWithUnderscore]
 def gammaIntegral (a : ℝ) : ℝ :=
   ∫ t in Set.Ioi (0 : ℝ), t ^ (a - 1) * Real.exp (-t)
 
@@ -268,6 +269,7 @@ theorem gamma_five_eq_twentyFour : Real.Gamma 5 = 24 := by
 
 /-- Euler's integral definition `∫ t in (0, 1), t ^ (a - 1) * (1 - t) ^ (b - 1)` of the Beta
 function over `(0, 1)`. -/
+@[nolint defsWithUnderscore]
 def betaIntegralReal (a b : ℝ) : ℝ :=
   ∫ t in Set.Ioo (0 : ℝ) 1, t ^ (a - 1) * (1 - t) ^ (b - 1)
 
@@ -289,6 +291,7 @@ theorem betaIntegralReal_eq_beta {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
 /-! ## The Trapezoidal Transformation and Figure Geometry -/
 
 /-- The trapezoidal coordinate transformation `T(u, v) = (u * v, u * (1 - v))`. -/
+@[nolint defsWithUnderscore]
 def trapezoidMap (u v : ℝ) : ℝ × ℝ :=
   (u * v, u * (1 - v))
 
@@ -300,6 +303,7 @@ theorem trapezoidMap_apply (u v : ℝ) :
     trapezoidMap u v = (u * v, u * (1 - v)) := by rfl
 
 /-- The inverse trapezoidal coordinate transformation `T⁻¹(x, y) = (x + y, x / (x + y))`. -/
+@[nolint defsWithUnderscore]
 def trapezoidInv (x y : ℝ) : ℝ × ℝ :=
   (x + y, x / (x + y))
 
@@ -359,6 +363,7 @@ theorem trapezoidMap_bijOn :
     trapezoidMap_mapsTo trapezoidInv_mapsTo
 
 /-- Fréchet derivative of `Function.uncurry trapezoidMap` at `(u, v)`. -/
+@[nolint defsWithUnderscore]
 def fderivTrapezoidMap (u v : ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
   (v • ContinuousLinearMap.fst ℝ ℝ ℝ + u • ContinuousLinearMap.snd ℝ ℝ ℝ).prod
     ((1 - v) • ContinuousLinearMap.fst ℝ ℝ ℝ - u • ContinuousLinearMap.snd ℝ ℝ ℝ)

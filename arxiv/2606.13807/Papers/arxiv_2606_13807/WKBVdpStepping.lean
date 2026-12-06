@@ -43,9 +43,15 @@ two-dimensional van der Pol oscillator, under standard Lean axioms:
 * Section 4.5 (`Algorithm 2`): `vdpSmoothArray`, `wkbPolarMacroStepVdp`, `wkbStepVdp`,
   `wkbIntegrateVdp`, `wkbSmoothedFit_oscillatory_error_le`, `wkbStepVdp_error_bound`,
   `wkbStepVdp_error_bound_nonvacuous`.
+
+## Formalization Notes
+
+`wkbPolarMacroStepVdp`, `wkbStepVdp`, and `wkbIntegrateVdp` parameterize the smoothing window width
+`eta > 0` generally (covering both Algorithm 2 line 706's `4 * π * eps` and the fixed-width
+regimes in Section 5.2, `main.tex` lines 950, 955, 960).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -58,6 +64,7 @@ section VdpTimeStepping
 
 /-- Discrete kernel-weighted trapezoidal smoothing array over `Fin (K_smooth + 1)`
 (`Algorithm 2`). -/
+@[expose]
 def vdpSmoothArray (eta dt : ℝ) (K_smooth : ℕ) (arr : ℕ → ℝ) (m : ℕ) : ℝ :=
   ∑ i : Fin (K_smooth + 1), scaledRho eta dt i * arr (m + i) * dt
 
@@ -113,6 +120,7 @@ theorem vdpSmoothArray_eq_weighted_trapezoid {eta dt : ℝ} {K_smooth : ℕ}
   · ring
 
 /-- Discrete kernel quadrature mass `∑ i, scaledRho eta dt i * dt` (`≈ 1` up to `O(dt^2)`). -/
+@[expose]
 def discreteKernelMass (eta dt : ℝ) (K_smooth : ℕ) : ℝ :=
   ∑ i : Fin (K_smooth + 1), scaledRho eta dt i * dt
 
@@ -121,8 +129,8 @@ theorem discreteKernelMass_def (eta dt : ℝ) (K_smooth : ℕ) :
     discreteKernelMass eta dt K_smooth =
       ∑ i : Fin (K_smooth + 1), scaledRho eta dt i * dt := rfl
 
-/-- Nonnegativity of `discreteKernelMass` for `0 ≤ eta` and `0 ≤ dt`. -/
-theorem discreteKernelMass_nonneg {eta dt : ℝ} (heta : 0 ≤ eta) (hdt : 0 ≤ dt) (K_smooth : ℕ) :
+/-- Nonnegativity of `discreteKernelMass` for `0 < eta` and `0 ≤ dt`. -/
+theorem discreteKernelMass_nonneg {eta dt : ℝ} (heta : 0 < eta) (hdt : 0 ≤ dt) (K_smooth : ℕ) :
     0 ≤ discreteKernelMass eta dt K_smooth := by
   rw [discreteKernelMass_def]
   exact Finset.sum_nonneg fun i _ ↦ mul_nonneg (scaledRho_nonneg heta dt i) hdt
@@ -143,7 +151,7 @@ theorem discreteKernelMass_pos {eta dt : ℝ} {K_smooth idx0 : ℕ}
   let imid : Fin (K_smooth + 1) := ⟨idx0, hmid_lt⟩
   have hle : scaledRho eta dt imid * dt ≤ ∑ i : Fin (K_smooth + 1), scaledRho eta dt i * dt :=
     Finset.single_le_sum (f := fun i : Fin (K_smooth + 1) ↦ scaledRho eta dt i * dt)
-      (fun i _ ↦ mul_nonneg (scaledRho_nonneg heta_pos.le dt i) hdt.le)
+      (fun i _ ↦ mul_nonneg (scaledRho_nonneg heta_pos dt i) hdt.le)
       (Finset.mem_univ imid)
   have hmid_pos : 0 < scaledRho eta dt imid := by
     rw [scaledRho_apply]
@@ -223,6 +231,7 @@ theorem vdpSmoothArray_affine {eta dt t₀ : ℝ} {K_smooth idx0 : ℕ}
 extracts amplitude and $2\pi$-unwrapped phase on the fine grid, smooths both sequences with
 `vdpSmoothArray eta dt K_smooth`, fits affine models over `M_av` smoothed nodes, and extrapolates
 to `t₀ + dT`. -/
+@[expose]
 def wkbPolarMacroStepVdp (traj : ℕ → EuclideanSpace ℝ (Fin 2)) (stepIdx : ℕ)
     (phiPrev t₀ dt eta : ℝ) (K_smooth idx0 M_av : ℕ) (eps dT : ℝ) :
     EuclideanSpace ℝ (Fin 2) × ℝ :=
@@ -257,6 +266,7 @@ theorem wkbPolarMacroStepVdp_def (traj : ℕ → EuclideanSpace ℝ (Fin 2)) (st
          phiIntercept + phiSlope * (t₀ + dT))) := rfl
 
 /-- Full single WKB macro-step of `Algorithm 2` for `vdpSystem`. -/
+@[expose]
 def wkbStepVdp (eps dt eta dT : ℝ) (K_smooth idx0 M_av stepIdx : ℕ)
     (x₀ : EuclideanSpace ℝ (Fin 2)) (phiPrev t₀ : ℝ) : EuclideanSpace ℝ (Fin 2) × ℝ :=
   let traj := rk4Integrate (weaklyNonlinearField vdpSystem eps) x₀ dt
@@ -278,6 +288,7 @@ theorem wkbStepVdp_apply (eps dt eta dT : ℝ) (K_smooth idx0 M_av stepIdx : ℕ
         stepIdx phiPrev t₀ dt eta K_smooth idx0 M_av eps dT := rfl
 
 /-- Iterated `N`-step WKB time-stepping loop of `Algorithm 2` starting from `(x₀, Tmin)`. -/
+@[expose]
 def wkbIntegrateVdp (eps dt eta dT Tmin : ℝ) (K_smooth idx0 M_av : ℕ)
     (x₀ : EuclideanSpace ℝ (Fin 2)) : ℕ → EuclideanSpace ℝ (Fin 2) × ℝ
   | 0 => (x₀, 0)
@@ -708,7 +719,7 @@ theorem lipschitz_weaklyNonlinearField_vdpSystem {eps : ℝ} (heps : eps ≠ 0) 
   exact (norm_add_le _ _).trans (by linarith)
 
 private lemma vdpSmoothArray_sub_le {eta dt : ℝ} {K_smooth K_av : ℕ}
-    (heta : 0 ≤ eta) (hdt : 0 ≤ dt) {u v : ℕ → ℝ} {δ : ℝ}
+    (heta : 0 < eta) (hdt : 0 ≤ dt) {u v : ℕ → ℝ} {δ : ℝ}
     (huv : ∀ j ≤ K_av + K_smooth, |u j - v j| ≤ δ) (m : Fin (K_av + 1)) :
     |vdpSmoothArray eta dt K_smooth u m.1 - vdpSmoothArray eta dt K_smooth v m.1| ≤
       discreteKernelMass eta dt K_smooth * δ := by
@@ -759,7 +770,7 @@ theorem wkbStepVdp_error_bound
     {K_smooth idx0 K_av stepIdx : ℕ} {mz : ℤ}
     {a phi a_slow phi_slow : ℝ → ℝ}
     {x₀ : EuclideanSpace ℝ (Fin 2)} {phiPrev : ℝ}
-    (heps : 0 < eps) (hdt : 0 < dt) (heta : 0 ≤ eta) (hK_av : 0 < K_av) (hdT : 0 ≤ dT)
+    (heps : 0 < eps) (hdt : 0 < dt) (heta : 0 < eta) (hK_av : 0 < K_av) (hdT : 0 ≤ dT)
     (hK_smooth : K_smooth = 2 * idx0)
     (hL_grid : ((K_av + K_smooth : ℕ) : ℝ) * dt ≤ L)
     (ha_min : 0 < a_min) (hδ_rk4 : 2 * δ_rk4 < Real.sqrt 2 * a_min)
@@ -1320,7 +1331,7 @@ theorem wkbStepVdp_error_bound_nonvacuous {eps : ℝ} (heps : 0 < eps) (mz : ℤ
     (Ea := 0) (Ca := 0) (Ephi := 0) (Cphi := 0)
     (K_smooth := 2) (idx0 := 1) (K_av := 1) (stepIdx := 0) (mz := mz)
     (a := a) (phi := phi) (a_slow := a) (phi_slow := phi) (x₀ := x₀) (phiPrev := 0)
-    heps hdt_pos heta_pos.le zero_lt_one zero_le_one rfl (by push_cast; linarith)
+    heps hdt_pos heta_pos zero_lt_one zero_le_one rfl (by push_cast; linarith)
     hamp_pos hδ_rk4 hphi_step contDiffOn_const hphi_c2_glob.contDiffOn (fun _ _ ↦ le_rfl) hMa hMphi
     hrk4 hsm_a hsm_phi (Or.inl ⟨rfl, hphase0_mem, hcut0⟩) (by simp) (by simp)
   dsimp only [eta, W] at hmain ⊢
@@ -1329,5 +1340,8 @@ theorem wkbStepVdp_error_bound_nonvacuous {eps : ℝ} (heps : 0 < eps) (mz : ℤ
   exact hmain.trans_eq (by ring)
 
 end VdpTimeStepping
+
+attribute [nolint defsWithUnderscore]
+  discreteKernelMass vdpSmoothArray wkbIntegrateVdp wkbPolarMacroStepVdp wkbStepVdp
 
 end Papers.arxiv_2606_13807

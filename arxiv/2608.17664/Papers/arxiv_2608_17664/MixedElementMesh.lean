@@ -19,10 +19,10 @@ import Mathlib.Algebra.BigOperators.Fin
 
 This module formalizes the Section 5 constructions and concrete two-dimensional mixed-element
 witnesses for `arXiv:2608.17664` (*On Robust Alpha-Damping Viscous Scheme*), proved in Lean with
-standard axioms:
+standard Lean axioms:
 
 1. **Weak no-slip isothermal wall boundary condition**: `PrimitiveFlowState`, `flatPlateGamma`,
-   `flatPlateWallTemp`, `weakWallRightState`, zero average wall velocity
+   `flatPlateWallTemp`, `flatPlateWallTempNondim`, `weakWallRightState`, zero average wall velocity
    (`weakWallRightState_avg_velocity_eq_zero`), positive wall density, and the 2D witness
    `flatPlateWallWitness`.
 2. **FC vs. EM jump comparison metrics**: facewise difference `jumpDiffAtFace`, larger-jump face
@@ -37,7 +37,8 @@ standard axioms:
 ## Main declarations
 
 * `Papers.arxiv_2608_17664.PrimitiveFlowState`, `Papers.arxiv_2608_17664.flatPlateGamma`,
-  `Papers.arxiv_2608_17664.flatPlateWallTemp`, `Papers.arxiv_2608_17664.weakWallRightState`,
+  `Papers.arxiv_2608_17664.flatPlateWallTemp`, `Papers.arxiv_2608_17664.flatPlateWallTempNondim`,
+  `Papers.arxiv_2608_17664.weakWallRightState`,
   `weakWallRightState_avg_velocity_eq_zero`, `weakWallRightState_density_pos`,
   `Papers.arxiv_2608_17664.flatPlateWallWitness`, `flatPlateWallWitness_properties`.
 * `Papers.arxiv_2608_17664.jumpDiffAtFace`, `Papers.arxiv_2608_17664.fcLargerCount`,
@@ -54,15 +55,21 @@ standard axioms:
 ## Source correspondence
 
 `main.tex` (`arXiv:2608.17664`, Sections 2 and 5):
-* Weak no-slip isothermal wall boundary condition (`γ = 1.4`, `T_wall = 300`), FC vs. EM jump
-  magnitude comparison metrics, and concrete non-orthogonal mixed-element 2D mesh witness.
+* Weak no-slip isothermal wall boundary condition (`γ = 1.4`, `T_wall = 300 [K]`, nondimensional
+  `T_wall = 1` at `main.tex:673`), FC vs. EM jump magnitude comparison metrics (`main.tex:677`),
+  and concrete non-orthogonal mixed-element 2D mesh witness.
 
 ## Formalization Notes
 
-None.
+In `main.tex:673`, the weak isothermal wall formula `γ p_L / T_wall` is stated in nondimensional
+units while quoting the dimensional reference temperature `T_wall = 300 [K]`. We keep
+`flatPlateWallTemp := 300` for the literal Kelvin parameter and introduce
+`flatPlateWallTempNondim := 1` (normalized by `300 [K]`) to pair consistently with the
+nondimensional interior state `flatPlateWallWitness` (`p_L = 1 / γ`) in
+`flatPlateWallWitness_properties`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,13 +95,20 @@ structure PrimitiveFlowState (d : ℕ) where
 def flatPlateGamma : ℝ := 7 / 5
 
 /-- Unfolding lemma for `flatPlateGamma`. -/
-theorem flatPlateGamma_def : flatPlateGamma = 7 / 5 := rfl
+theorem flatPlateGamma_def : flatPlateGamma = 7 / 5 := by rfl
 
 /-- Default isothermal wall temperature `T_wall = 300` (in Kelvin) for the flat-plate case. -/
 def flatPlateWallTemp : ℝ := 300
 
 /-- Unfolding lemma for `flatPlateWallTemp`. -/
-theorem flatPlateWallTemp_def : flatPlateWallTemp = 300 := rfl
+theorem flatPlateWallTemp_def : flatPlateWallTemp = 300 := by rfl
+
+/-- Nondimensional isothermal wall temperature `T_wall = 1` (normalized by reference temperature
+`300 [K]`) matching the nondimensional freestream equation of state `ρ_R = γ p_L / T_wall`. -/
+def flatPlateWallTempNondim : ℝ := 1
+
+/-- Unfolding lemma for `flatPlateWallTempNondim`. -/
+theorem flatPlateWallTempNondim_def : flatPlateWallTempNondim = 1 := by rfl
 
 /-- Weak no-slip isothermal wall boundary right state `w_R`: negated velocity, copied pressure,
 and wall density `γ * p_L / T_wall`. -/
@@ -107,22 +121,22 @@ def weakWallRightState {d : ℕ} (γ T_wall : ℝ) (w_L : PrimitiveFlowState d) 
 /-- Unfolding definition for `weakWallRightState`. -/
 theorem weakWallRightState_def {d : ℕ} (γ T_wall : ℝ) (w_L : PrimitiveFlowState d) :
     weakWallRightState γ T_wall w_L = ⟨γ * w_L.pressure / T_wall, -w_L.velocity, w_L.pressure⟩ :=
-  rfl
+  by rfl
 
 /-- Density projection for `weakWallRightState`. -/
 @[simp, grind =]
 theorem weakWallRightState_density {d : ℕ} (γ T_wall : ℝ) (w_L : PrimitiveFlowState d) :
-    (weakWallRightState γ T_wall w_L).density = γ * w_L.pressure / T_wall := rfl
+    (weakWallRightState γ T_wall w_L).density = γ * w_L.pressure / T_wall := by rfl
 
 /-- Velocity projection for `weakWallRightState`. -/
 @[simp, grind =]
 theorem weakWallRightState_velocity {d : ℕ} (γ T_wall : ℝ) (w_L : PrimitiveFlowState d) :
-    (weakWallRightState γ T_wall w_L).velocity = -w_L.velocity := rfl
+    (weakWallRightState γ T_wall w_L).velocity = -w_L.velocity := by rfl
 
 /-- Pressure projection for `weakWallRightState`. -/
 @[simp, grind =]
 theorem weakWallRightState_pressure {d : ℕ} (γ T_wall : ℝ) (w_L : PrimitiveFlowState d) :
-    (weakWallRightState γ T_wall w_L).pressure = w_L.pressure := rfl
+    (weakWallRightState γ T_wall w_L).pressure = w_L.pressure := by rfl
 
 /-- Weak no-slip enforcement: the average of interior and ghost wall velocities is zero. -/
 theorem weakWallRightState_avg_velocity_eq_zero {d : ℕ} (γ T_wall : ℝ)
@@ -136,7 +150,8 @@ theorem weakWallRightState_density_pos {d : ℕ} {γ T_wall : ℝ}
     0 < (weakWallRightState γ T_wall w_L).density :=
   div_pos (mul_pos hγ hp) hTw
 
-/-- Non-degenerate 2D interior state witness for the flat-plate weak no-slip wall condition. -/
+/-- Non-degenerate 2D nondimensional interior state witness (`ρ_∞ = 1`, `M_∞ = 0.15`,
+`p_∞ = 1 / γ`) for the flat-plate weak no-slip wall condition. -/
 def flatPlateWallWitness : PrimitiveFlowState 2 where
   density := 1
   velocity := !₂[3 / 20, 1 / 100]
@@ -144,15 +159,22 @@ def flatPlateWallWitness : PrimitiveFlowState 2 where
 
 /-- Unfolding lemma for `flatPlateWallWitness`. -/
 theorem flatPlateWallWitness_def :
-    flatPlateWallWitness = ⟨1, !₂[3 / 20, 1 / 100], 1 / (7 / 5 : ℝ)⟩ := rfl
+    flatPlateWallWitness = ⟨1, !₂[3 / 20, 1 / 100], 1 / (7 / 5 : ℝ)⟩ := by rfl
 
-/-- Flat-plate weak wall state has strictly positive density and zero average velocity. -/
+/-- Flat-plate weak wall state (using nondimensional `T_wall = 1` paired with nondimensional
+`p_L = 1 / γ`) has ghost density `1 > 0` and zero average velocity. -/
 theorem flatPlateWallWitness_properties :
-    0 < (weakWallRightState flatPlateGamma flatPlateWallTemp flatPlateWallWitness).density ∧
+    (weakWallRightState flatPlateGamma flatPlateWallTempNondim
+        flatPlateWallWitness).density = 1 ∧
+    0 < (weakWallRightState flatPlateGamma flatPlateWallTempNondim
+        flatPlateWallWitness).density ∧
     (1 / 2 : ℝ) • (flatPlateWallWitness.velocity +
-      (weakWallRightState flatPlateGamma flatPlateWallTemp flatPlateWallWitness).velocity) = 0 :=
-  ⟨weakWallRightState_density_pos (by rw [flatPlateGamma_def]; norm_num)
-    (by rw [flatPlateWallTemp_def]; norm_num)
+      (weakWallRightState flatPlateGamma flatPlateWallTempNondim
+        flatPlateWallWitness).velocity) = 0 :=
+  ⟨by rw [weakWallRightState_density, flatPlateGamma_def, flatPlateWallTempNondim_def,
+      flatPlateWallWitness_def]; norm_num,
+   weakWallRightState_density_pos (by rw [flatPlateGamma_def]; norm_num)
+    (by rw [flatPlateWallTempNondim_def]; norm_num)
     (by rw [flatPlateWallWitness_def]; norm_num),
    weakWallRightState_avg_velocity_eq_zero _ _ _⟩
 
@@ -176,7 +198,7 @@ theorem jumpDiffAtFace_def {d : ℕ} (g : CellCenteredGrid d)
         (gradU (g.leftCell f)) (gradU (g.rightCell f))| -
       |edgeMidpointJump (g.cellCenter (g.leftCell f)) (g.cellCenter (g.rightCell f))
         (u (g.leftCell f)) (u (g.rightCell f)) (gradU (g.leftCell f)) (gradU (g.rightCell f))| :=
-  rfl
+  by rfl
 
 /-- Simp normal form for `jumpDiffAtFace`. -/
 @[simp, grind =]
@@ -188,7 +210,7 @@ theorem jumpDiffAtFace_apply {d : ℕ} (g : CellCenteredGrid d)
         (gradU (g.leftCell f)) (gradU (g.rightCell f))| -
       |edgeMidpointJump (g.cellCenter (g.leftCell f)) (g.cellCenter (g.rightCell f))
         (u (g.leftCell f)) (u (g.rightCell f)) (gradU (g.leftCell f)) (gradU (g.rightCell f))| :=
-  rfl
+  by rfl
 
 /-- Count of interior faces where `|Δu_FC| > |Δu_EM|`. -/
 def fcLargerCount {d : ℕ} (g : CellCenteredGrid d)
@@ -201,7 +223,7 @@ theorem fcLargerCount_def {d : ℕ} (g : CellCenteredGrid d)
     (u : g.Cell → ℝ) (gradU : g.Cell → EuclideanSpace ℝ (Fin d)) :
     fcLargerCount g u gradU =
       (@Finset.filter g.IntFace (fun f ↦ 0 < jumpDiffAtFace g u gradU f)
-        (Classical.decPred _) (@Finset.univ g.IntFace g.intFaceFintype)).card := rfl
+        (Classical.decPred _) (@Finset.univ g.IntFace g.intFaceFintype)).card := by rfl
 
 /-- Fraction of interior faces where `|Δu_FC| > |Δu_EM|`. -/
 def fcLargerFraction {d : ℕ} (g : CellCenteredGrid d)
@@ -212,7 +234,7 @@ def fcLargerFraction {d : ℕ} (g : CellCenteredGrid d)
 theorem fcLargerFraction_def {d : ℕ} (g : CellCenteredGrid d)
     (u : g.Cell → ℝ) (gradU : g.Cell → EuclideanSpace ℝ (Fin d)) :
     fcLargerFraction g u gradU =
-      (fcLargerCount g u gradU : ℝ) / (@Fintype.card g.IntFace g.intFaceFintype : ℝ) := rfl
+      (fcLargerCount g u gradU : ℝ) / (@Fintype.card g.IntFace g.intFaceFintype : ℝ) := by rfl
 
 /-- `fcLargerFraction` lies in `[0, 1]` whenever the grid has at least one interior face. -/
 theorem fcLargerFraction_mem_Icc {d : ℕ} (g : CellCenteredGrid d)
@@ -232,7 +254,12 @@ theorem jumpDiffAtFace_affine_eq_zero {d : ℕ} (g : CellCenteredGrid d) (u₀ :
     (v : EuclideanSpace ℝ (Fin d)) (f : g.IntFace) :
     jumpDiffAtFace g (fun j ↦ u₀ + ⟪v, g.cellCenter j⟫) (fun _ ↦ v) f = 0 := by
   rw [jumpDiffAtFace_def, faceCentroidJump_def, edgeMidpointJump_def,
-    solutionJumpAt_affine_eq_zero, solutionJumpAt_affine_eq_zero, abs_zero, sub_self]
+    solutionJumpAt_affine_eq_zero u₀ v (g.faceCentroid f) (g.cellCenter (g.leftCell f))
+      (g.cellCenter (g.rightCell f)),
+    solutionJumpAt_affine_eq_zero u₀ v
+      (edgeMidpoint (g.cellCenter (g.leftCell f)) (g.cellCenter (g.rightCell f)))
+      (g.cellCenter (g.leftCell f)) (g.cellCenter (g.rightCell f)),
+    abs_zero, sub_self]
 
 /-- On any affine scalar field with exact gradients, `fcLargerCount` and `fcLargerFraction`
 are zero. -/
@@ -448,13 +475,17 @@ theorem mixed2DMesh_alphaDamping_eval (α u₀ : ℝ) (v : EuclideanSpace ℝ (F
       (mixed2DMesh.cellCenter 1) (‖mixed2DMesh.cellCenter 0‖ ^ 2)
       (‖mixed2DMesh.cellCenter 1‖ ^ 2) ((2 : ℝ) • mixed2DMesh.cellCenter 0)
       ((2 : ℝ) • mixed2DMesh.cellCenter 1) = 0 := by
+    have hq1 := hquad.1
+    rw [edgeMidpointJump_def, edgeMidpoint_def] at hq1
     rw [CellCenteredGrid.edgeMidpoint_def, CellCenteredGrid.leftCell_def,
       CellCenteredGrid.rightCell_def]
-    exact hquad.1
+    exact hq1
   have hfc_jump : solutionJumpAt (mixed2DMesh.faceCentroid 0) (mixed2DMesh.cellCenter 0)
       (mixed2DMesh.cellCenter 1) (‖mixed2DMesh.cellCenter 0‖ ^ 2)
       (‖mixed2DMesh.cellCenter 1‖ ^ 2) ((2 : ℝ) • mixed2DMesh.cellCenter 0)
-      ((2 : ℝ) • mixed2DMesh.cellCenter 1) = -(13 / 4 : ℝ) := hquad.2.1
+      ((2 : ℝ) • mixed2DMesh.cellCenter 1) = -(13 / 4 : ℝ) := by
+    have hq2 := hquad.2.1
+    rwa [faceCentroidJump_def] at hq2
   refine ⟨hlin, ?_, ?_⟩
   · rw [alphaDampingFaceGrad_def, hem_jump, mul_zero, zero_smul, add_zero, havg]
   · rw [alphaDampingFaceGrad_def, havg, hfc_jump, hdot, defaultDampingCoeff_def,
@@ -478,13 +509,13 @@ theorem twoCellDiffusionLinearization_def (α : ℝ) (dtInv : Fin 2 → ℝ)
         lowOrderJacobian := fun _ ↦
           let c := (α / (5 / 2 : ℝ)) * 3
           pseudotimeJacobian dtInv (Matrix.of fun i j : Fin 2 ↦ if i = j then c else -c) } :=
-  rfl
+  by rfl
 
 /-- Residual projection for `twoCellDiffusionLinearization`. -/
 @[simp, grind =]
 theorem twoCellDiffusionLinearization_residual (α : ℝ) (dtInv : Fin 2 → ℝ)
     (res : (Fin 2 → ℝ) → (Fin 2 → ℝ)) (u : Fin 2 → ℝ) :
-    (twoCellDiffusionLinearization α dtInv res).residual u = res u := rfl
+    (twoCellDiffusionLinearization α dtInv res).residual u = res u := by rfl
 
 /-- Low-order Jacobian projection for `twoCellDiffusionLinearization`. -/
 @[simp, grind =]
@@ -494,7 +525,7 @@ theorem twoCellDiffusionLinearization_lowOrderJacobian (α : ℝ) (dtInv : Fin 2
       pseudotimeJacobian dtInv
         (Matrix.of fun i j : Fin 2 ↦
           if i = j then (α / (5 / 2 : ℝ)) * 3 else -((α / (5 / 2 : ℝ)) * 3)) :=
-  rfl
+  by rfl
 
 /-- With `α > 0` and `dtInv > 0`, the two-cell defect-correction Jacobian is invertible and
 admits a unique update `u_next`. -/
@@ -515,5 +546,10 @@ theorem twoCellDiffusionLinearization_exists_unique {α : ℝ} (hα : 0 < α)
     nlinarith
   exact (twoCellDiffusionLinearization α dtInv res).step_exists_of_isUnit
     ((Matrix.isUnit_iff_isUnit_det _).mpr hdet_pos.ne'.isUnit)
+
+attribute [nolint defsWithUnderscore] PrimitiveFlowState.density PrimitiveFlowState.velocity
+  PrimitiveFlowState.pressure flatPlateGamma flatPlateWallTemp flatPlateWallTempNondim
+  weakWallRightState flatPlateWallWitness jumpDiffAtFace fcLargerCount fcLargerFraction
+  mixed2DMesh twoCellDiffusionLinearization
 
 end Papers.arxiv_2608_17664

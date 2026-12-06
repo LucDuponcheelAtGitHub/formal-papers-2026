@@ -10,6 +10,7 @@ module
    from the source preprint; no endorsement by the original author is implied.
 -/
 
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -19,6 +20,8 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import TauCeti.LinearAlgebra.Matrix.CrossProduct
 
+import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -26,9 +29,13 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
+import Mathlib.Analysis.Calculus.FDeriv.Equiv
 import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -40,73 +47,51 @@ Under standard Lean axioms, this module formalizes Section 2.0 of `arXiv:2608.09
 pointwise 3D Landau–Lifshitz precession and Gilbert damping algebra (including its matrix
 representation via `TauCeti.crossProductMatrix`), the spatial vector Laplacian and exchange energy
 on `EuclideanSpace ℝ (Fin d)`, the undamped, damped, and full micromagnetic LLG PDE predicates,
-unit-length conservation, exchange energy conservation and dissipation, an unconditional exact
-non-constant 1D helical spin-wave solution (`Papers.arxiv_2608_09102.helicalWave1D`), and the full
-LLG
+unit-length conservation, unconditional exchange energy conservation and dissipation on rectangular
+boxes under zero-flux (Neumann / stationary Dirichlet) or periodic boundary conditions, an
+unconditional exact non-constant 1D helical spin-wave solution (`helicalWave1D`), and the full LLG
 source field, stray field, and Permalloy dimensionless parameters.
 
 ## Main declarations
 
-- **Pointwise LL algebra**: `Papers.arxiv_2608_09102.llPrecession`,
-  `Papers.arxiv_2608_09102.llDamping`,
-  `Papers.arxiv_2608_09102.llRhs`, orthogonality to `m` and `h`, damping energy-dissipation sign,
-  `Papers.arxiv_2608_09102.cross_cross_eq`, componentwise formulas `llDamping_apply_zero/one/two`,
-  `llPrecession_eq_neg_crossProductMatrix_mulVec`,
+- **Pointwise LL algebra**: `llPrecession`, `llDamping`, `llRhs`, orthogonality to `m` and `h`,
+  damping energy-dissipation sign, `cross_cross_eq`, componentwise formulas
+  `llDamping_apply_zero/one/two`, `llPrecession_eq_neg_crossProductMatrix_mulVec`,
   `llDamping_eq_neg_smul_sq_crossProductMatrix_mulVec`, and
-  `Papers.arxiv_2608_09102.posSemidef_neg_sq_crossProductMatrix`.
-- **Spatial operators & PDEs**: `Papers.arxiv_2608_09102.partialDeriv`,
-  `Papers.arxiv_2608_09102.gradSq`,
-  `Papers.arxiv_2608_09102.vecLaplacian`, `Papers.arxiv_2608_09102.exchangeEnergy`,
-  `Papers.arxiv_2608_09102.IsUndampedLLSolution`, `Papers.arxiv_2608_09102.IsDampedLLSolution`,
-  `Papers.arxiv_2608_09102.IsFullLLGSolution`.
-- **Conservation & dissipation laws**: `Papers.arxiv_2608_09102.dotProduct_self_const_of_llRhs`,
-  `Papers.arxiv_2608_09102.dotProduct_self_const_of_undampedLL`,
-  `Papers.arxiv_2608_09102.dotProduct_self_const_of_dampedLL`,
-  `Papers.arxiv_2608_09102.dotProduct_self_const_of_fullLLG`,
-  `Papers.arxiv_2608_09102.hasDerivAt_exchangeEnergy_undampedLL`,
-  `Papers.arxiv_2608_09102.exchangeEnergy_const_of_undampedLL`,
-  `Papers.arxiv_2608_09102.deriv_exchangeEnergy_dampedLL`,
-  `Papers.arxiv_2608_09102.deriv_exchangeEnergy_dampedLL_nonpos`.
-- **Exact 1D helical spin wave**: `Papers.arxiv_2608_09102.helicalWave1D`,
-  `Papers.arxiv_2608_09102.dotProduct_self_helicalWave1D`,
-  `Papers.arxiv_2608_09102.vecLaplacian_helicalWave1D`,
-  `Papers.arxiv_2608_09102.isUndampedLLSolution_helicalWave1D`,
-  `Papers.arxiv_2608_09102.gradSq_helicalWave1D`,
-  `Papers.arxiv_2608_09102.hasDerivAt_exchangeEnergy_helicalWave1D`,
-  `Papers.arxiv_2608_09102.helicalWave1D_nonconstant`.
-- **Full LLG source, stray field & Permalloy constants**:
-  `Papers.arxiv_2608_09102.anisotropyField`,
-  `Papers.arxiv_2608_09102.llgSourceField`, `Papers.arxiv_2608_09102.strayPotential`,
-  `Papers.arxiv_2608_09102.strayField`,
-  `Papers.arxiv_2608_09102.exchangeParam`, `Papers.arxiv_2608_09102.anisotropyParam`,
-  `Papers.arxiv_2608_09102.permalloyCex`, `Papers.arxiv_2608_09102.permalloyKu`,
-  `Papers.arxiv_2608_09102.permalloyMs`,
-  and positivity lemmas.
+  `posSemidef_neg_sq_crossProductMatrix`.
+- **Spatial operators & PDEs**: `partialDeriv`, `gradSq`, `vecLaplacian`, `exchangeEnergy`,
+  `IsUndampedLLSolution`, `IsDampedLLSolution`, `IsFullLLGSolution`, `euclideanBox`,
+  `IsBoxPeriodic`, `IsZeroFluxBoxBC`, `isZeroFluxBoxBC_of_neumann`, `isZeroFluxBoxBC_of_dirichlet`.
+- **Conservation & dissipation laws**: `dotProduct_self_const_of_llRhs`,
+  `dotProduct_self_const_of_undampedLL`, `dotProduct_self_const_of_dampedLL`,
+  `dotProduct_self_const_of_fullLLG`, `hasDerivAt_exchangeEnergy_undampedLL`,
+  `exchangeEnergy_const_of_undampedLL`, `deriv_exchangeEnergy_dampedLL`,
+  `deriv_exchangeEnergy_dampedLL_nonpos`.
+- **Exact 1D helical spin wave**: `helicalWave1D`, `dotProduct_self_helicalWave1D`,
+  `vecLaplacian_helicalWave1D`, `isUndampedLLSolution_helicalWave1D`, `gradSq_helicalWave1D`,
+  `hasDerivAt_exchangeEnergy_helicalWave1D`, `helicalWave1D_nonconstant`.
+- **Full LLG source, stray field & Permalloy constants**: `anisotropyField`, `llgSourceField`,
+  `strayPotential`, `strayPotential_eq_neg_gradY`, `strayField`, `exchangeParam`,
+  `anisotropyParam`, `permalloyCex`, `permalloyKu`, `permalloyMs`, and positivity lemmas.
 
 ## Source correspondence
 
 From `draft1_simulation_v1.tex` (`arXiv:2608.09102v1`):
-- Section 2, `\label{eq:LL_undamped}`: `llPrecession`,
-  `IsUndampedLLSolution`, `dotProduct_self_const_of_undampedLL`,
-  `hasDerivAt_exchangeEnergy_undampedLL`, `exchangeEnergy_const_of_undampedLL`,
-  `isUndampedLLSolution_helicalWave1D`.
-- Section 2, `\label{eq:LL_damped}`: `llDamping`, `llRhs`, `IsDampedLLSolution`,
+- Section 2 (undamped LL equation): `llPrecession`, `IsUndampedLLSolution`,
+  `dotProduct_self_const_of_undampedLL`, `hasDerivAt_exchangeEnergy_undampedLL`,
+  `exchangeEnergy_const_of_undampedLL`, `isUndampedLLSolution_helicalWave1D`.
+- Section 2 (damped LL equation): `llDamping`, `llRhs`, `IsDampedLLSolution`,
   `dotProduct_self_const_of_dampedLL`, `deriv_exchangeEnergy_dampedLL`,
   `deriv_exchangeEnergy_dampedLL_nonpos`.
-- Section 2, exchange energy $E(\boldsymbol{m}) = \frac12\int_\Omega |\nabla\boldsymbol{m}|^2\,dx$:
-  `partialDeriv`, `gradSq`, `vecLaplacian`, `exchangeEnergy`.
-- Section 2, `\label{eq:stray_field}`:
-  `IsFullLLGSolution`, `anisotropyField`, `llgSourceField`, `strayPotential`, `strayField`,
-  `exchangeParam`, `anisotropyParam`, `permalloyCex`, `permalloyKu`, `permalloyMs`.
-- Section 2.1, componentwise semi-implicit BDF1 expansion: `cross_cross_eq`,
+- Section 2 (exchange energy): `partialDeriv`, `gradSq`, `vecLaplacian`, `exchangeEnergy`.
+- Section 2 (full LLG equation and stray field): `IsFullLLGSolution`, `anisotropyField`,
+  `llgSourceField`, `strayPotential`, `strayField`, `exchangeParam`, `anisotropyParam`,
+  `permalloyCex`, `permalloyKu`, `permalloyMs`.
+- Section 2.1 (componentwise semi-implicit BDF1 expansion): `cross_cross_eq`,
   `llDamping_apply_zero`, `llDamping_apply_one`, `llDamping_apply_two`.
-
-## Formalization Notes
-
-None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_09102
 
@@ -118,6 +103,7 @@ open scoped Matrix
 section PointwiseAlgebra
 
 /-- The gyromagnetic precession torque $-\boldsymbol{m} \times \boldsymbol{h}$ in $\mathbb{R}^3$. -/
+@[expose, nolint defsWithUnderscore]
 def llPrecession (m h : Fin 3 → ℝ) : Fin 3 → ℝ := -(m ⨯₃ h)
 
 theorem llPrecession_def (m h : Fin 3 → ℝ) : llPrecession m h = -(m ⨯₃ h) := rfl
@@ -133,6 +119,7 @@ theorem llPrecession_def (m h : Fin 3 → ℝ) : llPrecession m h = -(m ⨯₃ h
 
 /-- The Gilbert damping torque
 $-\alpha\,\boldsymbol{m} \times (\boldsymbol{m} \times \boldsymbol{h})$ in $\mathbb{R}^3$. -/
+@[expose, nolint defsWithUnderscore]
 def llDamping (α : ℝ) (m h : Fin 3 → ℝ) : Fin 3 → ℝ := -α • (m ⨯₃ (m ⨯₃ h))
 
 theorem llDamping_def (α : ℝ) (m h : Fin 3 → ℝ) :
@@ -141,6 +128,7 @@ theorem llDamping_def (α : ℝ) (m h : Fin 3 → ℝ) :
 /-- Full Landau–Lifshitz right-hand side:
 $-\boldsymbol{m} \times \boldsymbol{h}
   - \alpha\,\boldsymbol{m} \times (\boldsymbol{m} \times \boldsymbol{h})$. -/
+@[expose, nolint defsWithUnderscore]
 def llRhs (α : ℝ) (m h : Fin 3 → ℝ) : Fin 3 → ℝ := llPrecession m h + llDamping α m h
 
 theorem llRhs_def (α : ℝ) (m h : Fin 3 → ℝ) :
@@ -290,6 +278,7 @@ section SpatialOperatorsAndPDE
 variable {d : ℕ}
 
 /-- The `k`-th coordinate partial derivative of a scalar field on `EuclideanSpace ℝ (Fin d)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def partialDeriv (k : Fin d) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   fderiv ℝ f x (EuclideanSpace.single k 1)
@@ -303,6 +292,7 @@ theorem partialDeriv_def (k : Fin d) (f : EuclideanSpace ℝ (Fin d) → ℝ) :
 
 /-- Squared Frobenius norm $|\nabla \boldsymbol{m}(x)|^2 = \sum_{c=0}^2 \sum_{k=0}^{d-1}
 (\partial_k m_c(x))^2$ of the spatial gradient of a magnetization field. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gradSq (m : EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ c : Fin 3, ∑ k : Fin d, (partialDeriv k (fun y ↦ m y c) x) ^ 2
@@ -319,6 +309,7 @@ theorem gradSq_nonneg (m : EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ)
 
 /-- Componentwise spatial Laplacian
 $(\Delta \boldsymbol{m})(x)_c = \sum_{k=0}^{d-1} \partial_k^2 m_c(x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def vecLaplacian (m : EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (c : Fin 3) : ℝ :=
   ∑ k : Fin d, partialDeriv k (partialDeriv k (fun y ↦ m y c)) x
@@ -329,6 +320,7 @@ theorem vecLaplacian_def (m : EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ)
 
 /-- Total micromagnetic exchange energy
 $E(\boldsymbol{m}) = \frac{1}{2}\int_\Omega |\nabla \boldsymbol{m}(x)|^2\,dx$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def exchangeEnergy (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (m : EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∫ x in Ω, gradSq m x
@@ -348,6 +340,7 @@ theorem exchangeEnergy_nonneg (Ω : Set (EuclideanSpace ℝ (Fin d)))
 /-- Solution predicate for the undamped Landau–Lifshitz equation
 $\partial_t \boldsymbol{m} = -\boldsymbol{m} \times \Delta \boldsymbol{m}$
 on $\Omega \times [0, T]$. -/
+@[expose, nolint defsWithUnderscore]
 def IsUndampedLLSolution (Ω : Set (EuclideanSpace ℝ (Fin d))) (T : ℝ)
     (m : ℝ → EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ) : Prop :=
   ∀ x ∈ Ω, ∀ t ∈ Set.Icc 0 T,
@@ -363,6 +356,7 @@ theorem isUndampedLLSolution_iff (Ω : Set (EuclideanSpace ℝ (Fin d))) (T : �
 $\partial_t \boldsymbol{m} = -\boldsymbol{m} \times \Delta \boldsymbol{m}
   - \alpha\,\boldsymbol{m} \times (\boldsymbol{m} \times \Delta \boldsymbol{m})$
 on $\Omega \times [0, T]$. -/
+@[expose, nolint defsWithUnderscore]
 def IsDampedLLSolution (Ω : Set (EuclideanSpace ℝ (Fin d))) (T α : ℝ)
     (m : ℝ → EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ) : Prop :=
   ∀ x ∈ Ω, ∀ t ∈ Set.Icc 0 T,
@@ -385,6 +379,7 @@ $\boldsymbol{m}_t = -\boldsymbol{m} \times (\epsilon \Delta \boldsymbol{m} + \bo
   - \alpha\,\boldsymbol{m} \times
     (\boldsymbol{m} \times (\epsilon \Delta \boldsymbol{m} + \boldsymbol{f}))$
 on $\Omega \times [0, T]$. -/
+@[expose, nolint defsWithUnderscore]
 def IsFullLLGSolution (Ω : Set (EuclideanSpace ℝ (Fin d))) (T ε α : ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ)
     (m : ℝ → EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ) : Prop :=
@@ -479,62 +474,590 @@ theorem dotProduct_self_const_of_fullLLG {d : ℕ} {Ω : Set (EuclideanSpace ℝ
     ∀ t ∈ Set.Icc 0 T, dotProduct (m t x) (m t x) = dotProduct (m 0 x) (m 0 x) :=
   dotProduct_self_const_of_llRhs hT (h := fun s ↦ ε • vecLaplacian (m s) x + f s x) (hm x hx)
 
-/-- **Exchange energy conservation (instantaneous form)**: under Green's first identity for the
-exchange energy, every undamped Landau–Lifshitz solution has vanishing energy time derivative
+/-- Closed axis-aligned rectangular box $\{x \mid \forall i,\, a_i \le x_i \le b_i\}$ in
+`EuclideanSpace ℝ (Fin d)`. -/
+@[expose, nolint defsWithUnderscore]
+def euclideanBox {d : ℕ} (a b : EuclideanSpace ℝ (Fin d)) : Set (EuclideanSpace ℝ (Fin d)) :=
+  {x | ∀ i, a i ≤ x i ∧ x i ≤ b i}
+
+theorem euclideanBox_def {d : ℕ} (a b : EuclideanSpace ℝ (Fin d)) :
+    euclideanBox a b = {x | ∀ i, a i ≤ x i ∧ x i ≤ b i} := rfl
+
+@[simp, grind =] theorem mem_euclideanBox_iff {d : ℕ} {a b x : EuclideanSpace ℝ (Fin d)} :
+    x ∈ euclideanBox a b ↔ ∀ i, a i ≤ x i ∧ x i ≤ b i := Iff.rfl
+
+private lemma euclideanBox_eq_preimage_Icc {d : ℕ} (a b : EuclideanSpace ℝ (Fin d)) :
+    euclideanBox a b =
+      (EuclideanSpace.equiv (Fin d) ℝ) ⁻¹'
+        Set.Icc (EuclideanSpace.equiv (Fin d) ℝ a) (EuclideanSpace.equiv (Fin d) ℝ b) := by
+  ext x; simp only [mem_euclideanBox_iff, Set.mem_preimage, Set.mem_Icc, Pi.le_def, forall_and]
+  rfl
+
+theorem isClosed_euclideanBox {d : ℕ} (a b : EuclideanSpace ℝ (Fin d)) :
+    IsClosed (euclideanBox a b) := by
+  rw [euclideanBox_eq_preimage_Icc]
+  exact isClosed_Icc.preimage (EuclideanSpace.equiv (Fin d) ℝ).continuous
+
+theorem isCompact_euclideanBox {d : ℕ} (a b : EuclideanSpace ℝ (Fin d)) :
+    IsCompact (euclideanBox a b) := by
+  rw [euclideanBox_eq_preimage_Icc]
+  exact (EuclideanSpace.equiv (Fin d) ℝ).toHomeomorph.isCompact_preimage.mpr isCompact_Icc
+
+theorem interior_euclideanBox {d : ℕ} (a b : EuclideanSpace ℝ (Fin d)) :
+    interior (euclideanBox a b) = {x | ∀ i, a i < x i ∧ x i < b i} := by
+  let e := (EuclideanSpace.equiv (Fin d) ℝ).toHomeomorph
+  have h1 : interior (euclideanBox a b) = e ⁻¹' interior (Set.Icc (e a) (e b)) := by
+    rw [euclideanBox_eq_preimage_Icc]; exact (e.preimage_interior _).symm
+  rw [h1, ← Set.pi_univ_Icc, interior_pi_set Set.finite_univ]
+  ext x
+  simp only [Set.mem_preimage, Set.mem_pi, Set.mem_univ, forall_true_left, interior_Icc,
+    Set.mem_Ioo, Set.mem_ofPred_eq]
+  rfl
+
+/-- Coordinatewise periodicity of `u : EuclideanSpace ℝ (Fin d) → F` relative to the rectangular
+box `euclideanBox a b`. -/
+@[expose, nolint defsWithUnderscore]
+def IsBoxPeriodic {d : ℕ} {F : Type*} (a b : EuclideanSpace ℝ (Fin d))
+    (u : EuclideanSpace ℝ (Fin d) → F) : Prop :=
+  ∀ (i : Fin d) (x : EuclideanSpace ℝ (Fin d)),
+    u (x + (b i - a i) • EuclideanSpace.single i 1) = u x
+
+theorem isBoxPeriodic_def {d : ℕ} {F : Type*} (a b : EuclideanSpace ℝ (Fin d))
+    (u : EuclideanSpace ℝ (Fin d) → F) :
+    IsBoxPeriodic a b u = ∀ (i : Fin d) (x : EuclideanSpace ℝ (Fin d)),
+      u (x + (b i - a i) • EuclideanSpace.single i 1) = u x := rfl
+
+@[simp, grind =] theorem isBoxPeriodic_iff {d : ℕ} {F : Type*} {a b : EuclideanSpace ℝ (Fin d)}
+    {u : EuclideanSpace ℝ (Fin d) → F} :
+    IsBoxPeriodic a b u ↔ ∀ (i : Fin d) (x : EuclideanSpace ℝ (Fin d)),
+      u (x + (b i - a i) • EuclideanSpace.single i 1) = u x := Iff.rfl
+
+/-- Zero boundary flux on the faces of `euclideanBox a b` at time `t`: on each face
+`x_k = a_k` or `x_k = b_k`, `(∂_k m_c)(t, x) * (∂_t m_c)(t, x) = 0`. Holds under either
+homogeneous Neumann or stationary Dirichlet boundary conditions. -/
+@[expose, nolint defsWithUnderscore]
+def IsZeroFluxBoxBC {d : ℕ} (a b : EuclideanSpace ℝ (Fin d))
+    (m : ℝ → EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ) (t : ℝ) : Prop :=
+  ∀ (k : Fin d) (x : EuclideanSpace ℝ (Fin d)), x ∈ euclideanBox a b →
+    (x k = a k ∨ x k = b k) → ∀ c : Fin 3,
+      partialDeriv k (fun y ↦ m t y c) x * deriv (fun s ↦ m s x c) t = 0
+
+theorem isZeroFluxBoxBC_def {d : ℕ} (a b : EuclideanSpace ℝ (Fin d))
+    (m : ℝ → EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ) (t : ℝ) :
+    IsZeroFluxBoxBC a b m t =
+      (∀ (k : Fin d) (x : EuclideanSpace ℝ (Fin d)), x ∈ euclideanBox a b →
+        (x k = a k ∨ x k = b k) → ∀ c : Fin 3,
+          partialDeriv k (fun y ↦ m t y c) x * deriv (fun s ↦ m s x c) t = 0) := rfl
+
+/-- Homogeneous Neumann boundary conditions ($\partial_{\boldsymbol{n}} \boldsymbol{m} = 0$
+on all box faces) imply `IsZeroFluxBoxBC`. -/
+theorem isZeroFluxBoxBC_of_neumann {d : ℕ} {a b : EuclideanSpace ℝ (Fin d)}
+    {m : ℝ → EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ} {t : ℝ}
+    (hN : ∀ (k : Fin d) (x : EuclideanSpace ℝ (Fin d)), x ∈ euclideanBox a b →
+      (x k = a k ∨ x k = b k) → ∀ c : Fin 3, partialDeriv k (fun y ↦ m t y c) x = 0) :
+    IsZeroFluxBoxBC a b m t :=
+  fun k x hx hface c ↦ by rw [hN k x hx hface c, zero_mul]
+
+/-- Stationary Dirichlet boundary conditions ($\partial_t \boldsymbol{m} = 0$ on all box faces)
+imply `IsZeroFluxBoxBC`. -/
+theorem isZeroFluxBoxBC_of_dirichlet {d : ℕ} {a b : EuclideanSpace ℝ (Fin d)}
+    {m : ℝ → EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ} {t : ℝ}
+    (hD : ∀ (k : Fin d) (x : EuclideanSpace ℝ (Fin d)), x ∈ euclideanBox a b →
+      (x k = a k ∨ x k = b k) → ∀ c : Fin 3, deriv (fun s ↦ m s x c) t = 0) :
+    IsZeroFluxBoxBC a b m t :=
+  fun k x hx hface c ↦ by rw [hD k x hx hface c, mul_zero]
+
+private lemma hasDerivAt_uncurry_time {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {G : ℝ → E → F}
+    (hG : ContDiff ℝ 1 (Function.uncurry G)) (t : ℝ) (x : E) :
+    HasDerivAt (fun s ↦ G s x) (fderiv ℝ (Function.uncurry G) (t, x) (1, 0)) t := by
+  have hd : DifferentiableAt ℝ (Function.uncurry G) (t, x) :=
+    hG.differentiable one_ne_zero (t, x)
+  have hinl : HasFDerivAt (fun s : ℝ ↦ (s, x)) (ContinuousLinearMap.inl ℝ ℝ E) t :=
+    (hasFDerivAt_id t).prodMk (hasFDerivAt_const x t)
+  have hcomp : HasFDerivAt (fun s ↦ G s x)
+      (fderiv ℝ (Function.uncurry G) (t, x) ∘L ContinuousLinearMap.inl ℝ ℝ E) t :=
+    (show (Function.uncurry G ∘ fun s ↦ (s, x)) = fun s ↦ G s x from rfl) ▸
+      hd.hasFDerivAt.comp t hinl
+  simpa only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply] using hcomp.hasDerivAt
+
+private lemma partialDeriv_eq_fderiv_uncurry {d : ℕ}
+    {φ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ} (hφ : ContDiff ℝ 1 (Function.uncurry φ))
+    (i : Fin d) (t : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
+    partialDeriv i (φ t) x =
+      fderiv ℝ (Function.uncurry φ) (t, x) (0, EuclideanSpace.single i 1) := by
+  have hd : DifferentiableAt ℝ (Function.uncurry φ) (t, x) :=
+    hφ.differentiable one_ne_zero (t, x)
+  have hinr : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin d) ↦ (t, y))
+      (ContinuousLinearMap.inr ℝ ℝ (EuclideanSpace ℝ (Fin d))) x :=
+    (hasFDerivAt_const t x).prodMk (hasFDerivAt_id x)
+  have hcomp : HasFDerivAt (φ t)
+      (fderiv ℝ (Function.uncurry φ) (t, x) ∘L
+        ContinuousLinearMap.inr ℝ ℝ (EuclideanSpace ℝ (Fin d))) x :=
+    (show (Function.uncurry φ ∘ fun y ↦ (t, y)) = φ t from funext fun _ ↦ rfl) ▸
+      hd.hasFDerivAt.comp x hinr
+  rw [partialDeriv_apply, hcomp.fderiv, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.inr_apply]
+
+private lemma deriv_partialDeriv_comm {d : ℕ}
+    {φ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ} (hφ : ContDiff ℝ 2 (Function.uncurry φ))
+    (i : Fin d) (t₀ : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
+    deriv (fun t ↦ partialDeriv i (φ t) x) t₀ =
+      partialDeriv i (fun y ↦ deriv (fun t ↦ φ t y) t₀) x := by
+  let DΦ := fderiv ℝ (Function.uncurry φ)
+  have hDΦ_diff : DifferentiableAt ℝ DΦ (t₀, x) :=
+    (hφ.fderiv_right (m := 1) (by norm_num)).differentiable one_ne_zero (t₀, x)
+  let et : ℝ × EuclideanSpace ℝ (Fin d) := (1, 0)
+  let ei : ℝ × EuclideanSpace ℝ (Fin d) := (0, EuclideanSpace.single i 1)
+  let ev_i : (ℝ × EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ ei
+  let ev_t : (ℝ × EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ et
+  have hlhs_fun : (fun t ↦ partialDeriv i (φ t) x) = fun t ↦ ev_i (DΦ (t, x)) :=
+    funext fun t ↦ partialDeriv_eq_fderiv_uncurry (hφ.of_le (by norm_num)) i t x
+  have hlhs : HasDerivAt (fun t ↦ ev_i (DΦ (t, x))) (fderiv ℝ DΦ (t₀, x) et ei) t₀ := by
+    have hinl : HasFDerivAt (fun s : ℝ ↦ (s, x)) ((ContinuousLinearMap.id ℝ ℝ).prod 0) t₀ :=
+      (hasFDerivAt_id t₀).prodMk (hasFDerivAt_const x t₀)
+    simpa only [Function.comp_def, ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
+      ContinuousLinearMap.id_apply, zero_apply, ev_i,
+      ContinuousLinearMap.apply_apply, et] using
+      ((ev_i.hasFDerivAt.comp (t₀, x) hDΦ_diff.hasFDerivAt).comp t₀ hinl).hasDerivAt
+  have hrhs_fun : (fun y ↦ deriv (fun t ↦ φ t y) t₀) = fun y ↦ ev_t (DΦ (t₀, y)) :=
+    funext fun y ↦ (hasDerivAt_uncurry_time (hφ.of_le (by norm_num)) t₀ y).deriv
+  have hrhs : partialDeriv i (fun y ↦ ev_t (DΦ (t₀, y))) x = fderiv ℝ DΦ (t₀, x) ei et := by
+    have hinr : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin d) ↦ (t₀, y))
+        (ContinuousLinearMap.inr ℝ ℝ (EuclideanSpace ℝ (Fin d))) x :=
+      (hasFDerivAt_const t₀ x).prodMk (hasFDerivAt_id x)
+    have h2 : HasFDerivAt (fun y ↦ ev_t (DΦ (t₀, y)))
+        ((ev_t.comp (fderiv ℝ DΦ (t₀, x))).comp
+          (ContinuousLinearMap.inr ℝ ℝ (EuclideanSpace ℝ (Fin d)))) x :=
+      (ev_t.hasFDerivAt.comp (t₀, x) hDΦ_diff.hasFDerivAt).comp x hinr
+    rw [partialDeriv_apply, h2.fderiv]
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply, ev_t,
+      ContinuousLinearMap.apply_apply, ei]
+  rw [hlhs_fun, hlhs.deriv, hrhs_fun, hrhs,
+    (hφ.contDiffAt.isSymmSndFDerivAt (by simp)).eq et ei]
+
+private lemma hasDerivAt_integral_euclideanBox {d : ℕ} {a b : EuclideanSpace ℝ (Fin d)}
+    (hab : ∀ i, a i ≤ b i) {F : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hF : ContDiff ℝ 1 (Function.uncurry F)) (t₀ : ℝ) :
+    HasDerivAt (fun t ↦ ∫ x in euclideanBox a b, F t x)
+      (∫ x in euclideanBox a b, deriv (fun t ↦ F t x) t₀) t₀ := by
+  let F' : ℝ → EuclideanSpace ℝ (Fin d) → ℝ :=
+    fun t x ↦ fderiv ℝ (Function.uncurry F) (t, x) (1, 0)
+  have hF'_cont : Continuous (Function.uncurry F') :=
+    (ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : EuclideanSpace ℝ (Fin d)))).continuous.comp
+      (hF.fderiv_right (m := 0) le_rfl).continuous
+  let K : Set (ℝ × EuclideanSpace ℝ (Fin d)) := Metric.closedBall t₀ 1 ×ˢ euclideanBox a b
+  have hK_cpt : IsCompact K := (isCompact_closedBall t₀ 1).prod (isCompact_euclideanBox a b)
+  have hK_ne : K.Nonempty :=
+    ⟨(t₀, a), Metric.mem_closedBall_self zero_le_one, fun i ↦ ⟨le_rfl, hab i⟩⟩
+  obtain ⟨p₀, _, hp₀⟩ := hK_cpt.exists_isMaxOn hK_ne hF'_cont.norm.continuousOn
+  simp_rw [show ∀ x, deriv (fun t ↦ F t x) t₀ = F' t₀ x from
+    fun x ↦ (hasDerivAt_uncurry_time hF t₀ x).deriv]
+  refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le (s := Metric.closedBall t₀ 1)
+    (bound := fun _ ↦ ‖Function.uncurry F' p₀‖) (Metric.closedBall_mem_nhds t₀ zero_lt_one)
+    ?_ ?_ ?_ ?_ ?_ ?_).2
+  · exact Filter.Eventually.of_forall fun _ ↦
+      (hF.continuous.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
+  · exact (hF.continuous.comp
+      (continuous_const.prodMk continuous_id)).continuousOn.integrableOn_compact
+      (isCompact_euclideanBox a b)
+  · exact (hF'_cont.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
+  · exact (ae_restrict_mem (isClosed_euclideanBox a b).measurableSet).mono fun x hx t ht ↦
+      isMaxOn_iff.mp hp₀ (t, x) ⟨ht, hx⟩
+  · exact integrableOn_const (isCompact_euclideanBox a b).measure_lt_top.ne
+  · exact Filter.Eventually.of_forall fun x t _ ↦ hasDerivAt_uncurry_time hF t x
+
+private lemma contDiff_partialDeriv {d : ℕ} {n m : WithTop ℕ∞}
+    {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : ContDiff ℝ n f) (hm : m + 1 ≤ n) (i : Fin d) :
+    ContDiff ℝ m (partialDeriv i f) :=
+  (ContinuousLinearMap.apply ℝ ℝ (EuclideanSpace.single i (1 : ℝ))).contDiff.comp
+    (hf.fderiv_right hm)
+
+private lemma continuous_partialDeriv {d : ℕ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
+    (hf : ContDiff ℝ 1 f) (i : Fin d) : Continuous (partialDeriv i f) :=
+  (contDiff_partialDeriv (m := 0) hf (by norm_num) i).continuous
+
+private lemma continuous_sum_finset {X ι : Type*} [TopologicalSpace X] (s : Finset ι)
+    {f : ι → X → ℝ} (hf : ∀ i ∈ s, Continuous (f i)) :
+    Continuous (fun x ↦ ∑ i ∈ s, f i x) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [continuous_const]
+  | @insert i s hi ih =>
+    simp_rw [Finset.sum_insert hi]
+    exact (hf i (Finset.mem_insert_self i s)).add
+      (ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj))
+
+private lemma euclideanSpace_single_apply {d : ℕ} (i j : Fin d) (c : ℝ) :
+    (EuclideanSpace.single i c : EuclideanSpace ℝ (Fin d)) j = if j = i then c else 0 := by
+  simp [EuclideanSpace.single, PiLp.single_apply]
+
+private lemma insertNth_upper_eq_lower_add_period {n : ℕ}
+    (a b : EuclideanSpace ℝ (Fin (n + 1))) (i : Fin (n + 1)) (y : Fin n → ℝ) :
+    (EuclideanSpace.equiv (Fin (n + 1)) ℝ).symm (i.insertNth (α := fun _ ↦ ℝ) (b i) y) =
+      (EuclideanSpace.equiv (Fin (n + 1)) ℝ).symm (i.insertNth (α := fun _ ↦ ℝ) (a i) y) +
+        (b i - a i) • EuclideanSpace.single i 1 := by
+  ext j
+  by_cases hji : j = i
+  · subst hji
+    simp [Fin.insertNth_apply_same]
+  · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hji
+    simp [Fin.insertNth_apply_succAbove, Fin.succAbove_ne]
+
+private lemma integral_div_euclideanBox_eq_zero_of_face_eq {d : ℕ}
+    {a b : EuclideanSpace ℝ (Fin d)} (hab : ∀ i, a i ≤ b i)
+    {φ : EuclideanSpace ℝ (Fin d) → Fin d → ℝ}
+    (hφ : ∀ i, ContDiff ℝ 1 (fun x ↦ φ x i))
+    (hface : ∀ (i : Fin d) (x : EuclideanSpace ℝ (Fin d)), x ∈ euclideanBox a b →
+      x i = a i → φ (x + (b i - a i) • EuclideanSpace.single i 1) i = φ x i) :
+    ∫ x in euclideanBox a b, ∑ i : Fin d, partialDeriv i (fun z ↦ φ z i) x = 0 := by
+  cases d with
+  | zero => simp
+  | succ n =>
+    let eL : EuclideanSpace ℝ (Fin (n + 1)) ≃L[ℝ] (Fin (n + 1) → ℝ) :=
+      EuclideanSpace.equiv (Fin (n + 1)) ℝ
+    have he_vol : MeasurePreserving eL volume volume := PiLp.volume_preserving_ofLp (Fin (n + 1))
+    have he_emb : MeasurableEmbedding eL := eL.toHomeomorph.measurableEmbedding
+    have hbox_eq : eL ⁻¹' Set.Icc (eL a) (eL b) = euclideanBox a b :=
+      (euclideanBox_eq_preimage_Icc a b).symm
+    let f : Fin (n + 1) → (Fin (n + 1) → ℝ) → ℝ := fun i y ↦ φ (eL.symm y) i
+    let f' : Fin (n + 1) → (Fin (n + 1) → ℝ) → (Fin (n + 1) → ℝ) →L[ℝ] ℝ :=
+      fun i y ↦ fderiv ℝ (fun z ↦ φ z i) (eL.symm y) ∘L eL.symm.toContinuousLinearMap
+    have hdiv_cont : Continuous (fun x ↦ ∑ i : Fin (n + 1), partialDeriv i (fun z ↦ φ z i) x) :=
+      continuous_sum_finset _ fun i _ ↦ continuous_partialDeriv (hφ i) i
+    have hdiv_int : IntegrableOn (fun x ↦ ∑ i : Fin (n + 1), partialDeriv i (fun z ↦ φ z i) x)
+        (euclideanBox a b) volume :=
+      hdiv_cont.continuousOn.integrableOn_compact (isCompact_euclideanBox a b)
+    have hvol_eq : ∫ x in euclideanBox a b, ∑ i : Fin (n + 1), partialDeriv i (fun z ↦ φ z i) x =
+        ∫ y in Set.Icc (eL a) (eL b), ∑ i : Fin (n + 1), f' i y (Pi.single i 1) := by
+      rw [← he_vol.setIntegral_preimage_emb he_emb, hbox_eq]
+      refine setIntegral_congr_fun (isClosed_euclideanBox a b).measurableSet fun x _ ↦ ?_
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      simp only [f', ContinuousLinearMap.comp_apply, eL.symm_apply_apply, partialDeriv_apply]; rfl
+    rw [hvol_eq]
+    have hdiv_eq : ∫ y in Set.Icc (eL a) (eL b), ∑ i : Fin (n + 1), f' i y (Pi.single i 1) =
+        ∑ i : Fin (n + 1),
+          ((∫ y in Set.Icc (eL a ∘ i.succAbove) (eL b ∘ i.succAbove),
+              f i (i.insertNth (eL b i) y)) -
+            ∫ y in Set.Icc (eL a ∘ i.succAbove) (eL b ∘ i.succAbove),
+              f i (i.insertNth (eL a i) y)) := by
+      refine integral_divergence_of_hasFDerivAt_off_countable' (eL a) (eL b) hab f f' ∅
+        Set.countable_empty ?_ ?_ ?_
+      · exact fun i ↦ ((hφ i).continuous.comp eL.symm.continuous).continuousOn
+      · intro y _ i
+        have hdi : DifferentiableAt ℝ (fun z ↦ φ z i) (eL.symm y) :=
+          (hφ i).differentiable one_ne_zero (eL.symm y)
+        exact hdi.hasFDerivAt.comp y eL.symm.hasFDerivAt
+      · rw [← he_vol.integrableOn_comp_preimage he_emb, hbox_eq]
+        refine hdiv_int.congr_fun (fun x _ ↦ ?_) (isClosed_euclideanBox a b).measurableSet
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        simp only [f', ContinuousLinearMap.comp_apply, eL.symm_apply_apply, partialDeriv_apply]; rfl
+    rw [hdiv_eq]
+    refine Finset.sum_eq_zero fun i _ ↦ ?_
+    refine sub_eq_zero.mpr (setIntegral_congr_fun measurableSet_Icc fun y hy ↦ ?_)
+    let x₀ := eL.symm (i.insertNth (α := fun _ ↦ ℝ) (a i) y)
+    have hx₀_box : x₀ ∈ euclideanBox a b := by
+      intro j
+      by_cases hji : j = i
+      · subst hji
+        have hval : x₀ j = a j := Fin.insertNth_apply_same (α := fun _ ↦ ℝ) j (a j) y
+        rw [hval]; exact ⟨le_rfl, hab j⟩
+      · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hji
+        have hval : x₀ (i.succAbove k) = y k :=
+          Fin.insertNth_apply_succAbove (α := fun _ ↦ ℝ) i (a i) y k
+        rw [hval]; exact ⟨hy.1 k, hy.2 k⟩
+    have hx₀_face : x₀ i = a i := Fin.insertNth_apply_same (α := fun _ ↦ ℝ) i (a i) y
+    change φ (eL.symm (i.insertNth (b i) y)) i = φ x₀ i
+    rw [insertNth_upper_eq_lower_add_period a b i y]
+    exact hface i x₀ hx₀_box hx₀_face
+
+private lemma green_first_identity_euclideanBox_scalar {d : ℕ}
+    {a b : EuclideanSpace ℝ (Fin d)} (hab : ∀ i, a i ≤ b i)
+    {u v : EuclideanSpace ℝ (Fin d) → ℝ} (hu : ContDiff ℝ 1 u) (hv : ContDiff ℝ 2 v)
+    (hface : ∀ (i : Fin d) (x : EuclideanSpace ℝ (Fin d)), x ∈ euclideanBox a b → x i = a i →
+      u (x + (b i - a i) • EuclideanSpace.single i 1) *
+        partialDeriv i v (x + (b i - a i) • EuclideanSpace.single i 1) =
+          u x * partialDeriv i v x) :
+    (∫ x in euclideanBox a b, ∑ i : Fin d, partialDeriv i u x * partialDeriv i v x) +
+      (∫ x in euclideanBox a b, u x * ∑ i : Fin d, partialDeriv i (partialDeriv i v) x) = 0 := by
+  let φ : EuclideanSpace ℝ (Fin d) → Fin d → ℝ := fun x i ↦ u x * partialDeriv i v x
+  have hφ : ∀ i, ContDiff ℝ 1 (fun x ↦ φ x i) := fun i ↦
+    hu.mul (contDiff_partialDeriv hv (by norm_num) i)
+  have hdiv0 := integral_div_euclideanBox_eq_zero_of_face_eq hab hφ hface
+  have hint1 : IntegrableOn (fun x ↦ ∑ i : Fin d, partialDeriv i u x * partialDeriv i v x)
+      (euclideanBox a b) volume := by
+    have hcont : Continuous (fun x ↦ ∑ i : Fin d, partialDeriv i u x * partialDeriv i v x) :=
+      continuous_sum_finset _ fun i _ ↦
+        (continuous_partialDeriv hu i).mul
+          (continuous_partialDeriv (hv.of_le (by norm_num)) i)
+    exact hcont.continuousOn.integrableOn_compact (isCompact_euclideanBox a b)
+  have hint2 : IntegrableOn
+      (fun x ↦ u x * ∑ i : Fin d, partialDeriv i (partialDeriv i v) x)
+      (euclideanBox a b) volume := by
+    have hcont : Continuous
+        (fun x ↦ u x * ∑ i : Fin d, partialDeriv i (partialDeriv i v) x) :=
+      hu.continuous.mul <| continuous_sum_finset _ fun i _ ↦
+        continuous_partialDeriv (contDiff_partialDeriv (m := 1) hv (by norm_num) i) i
+    exact hcont.continuousOn.integrableOn_compact (isCompact_euclideanBox a b)
+  have hpw : ∀ x, (∑ i : Fin d, partialDeriv i (fun z ↦ φ z i) x) =
+      (∑ i : Fin d, partialDeriv i u x * partialDeriv i v x) +
+        u x * ∑ i : Fin d, partialDeriv i (partialDeriv i v) x := fun x ↦ by
+    have hterm : ∀ i : Fin d, partialDeriv i (fun z ↦ φ z i) x =
+        partialDeriv i u x * partialDeriv i v x + u x * partialDeriv i (partialDeriv i v) x :=
+      fun i ↦ by
+        have hdu : DifferentiableAt ℝ u x := hu.differentiable one_ne_zero x
+        have hdv : DifferentiableAt ℝ (partialDeriv i v) x :=
+          (contDiff_partialDeriv (m := 1) hv (by norm_num) i).differentiable one_ne_zero x
+        have hmul : HasFDerivAt (fun z ↦ u z * partialDeriv i v z)
+            (u x • fderiv ℝ (partialDeriv i v) x + partialDeriv i v x • fderiv ℝ u x) x :=
+          hdu.hasFDerivAt.mul hdv.hasFDerivAt
+        change (fderiv ℝ (fun z ↦ u z * partialDeriv i v z) x) (EuclideanSpace.single i 1) =
+          partialDeriv i u x * partialDeriv i v x + u x * partialDeriv i (partialDeriv i v) x
+        rw [hmul.fderiv]
+        simp only [add_apply, smul_apply, smul_eq_mul, partialDeriv_apply]
+        ring
+    simp_rw [hterm, Finset.sum_add_distrib, Finset.mul_sum]
+  simp_rw [hpw] at hdiv0
+  rwa [integral_add hint1 hint2] at hdiv0
+
+private lemma hasDerivAt_exchangeEnergy_euclideanBox {d : ℕ}
+    {a b : EuclideanSpace ℝ (Fin d)} (hab : ∀ i, a i ≤ b i)
+    {m : ℝ → EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ}
+    (hm_cd : ContDiff ℝ 2 (Function.uncurry m)) (t : ℝ)
+    (hbc : IsZeroFluxBoxBC a b m t ∨ ∀ s, IsBoxPeriodic a b (m s)) :
+    HasDerivAt (fun s ↦ exchangeEnergy (euclideanBox a b) (m s))
+      (-∫ x in euclideanBox a b,
+        dotProduct (vecLaplacian (m t) x) (deriv (fun s ↦ m s x) t)) t := by
+  have hm_c : ∀ c : Fin 3, ContDiff ℝ 2 (Function.uncurry fun s x ↦ m s x c) := fun c ↦
+    (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) c).contDiff.comp hm_cd
+  have hpd_cd : ∀ c : Fin 3, ∀ k : Fin d, ContDiff ℝ 1
+      (Function.uncurry fun s x ↦ partialDeriv k (fun y ↦ m s y c) x) := fun c k ↦ by
+    rw [show (Function.uncurry fun s x ↦ partialDeriv k (fun y ↦ m s y c) x) =
+        (ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), EuclideanSpace.single k (1 : ℝ))) ∘
+          fderiv ℝ (Function.uncurry fun s x ↦ m s x c) from
+      funext fun p ↦ partialDeriv_eq_fderiv_uncurry ((hm_c c).of_le (by norm_num)) k p.1 p.2]
+    exact (ContinuousLinearMap.apply ℝ ℝ _).contDiff.comp
+      ((hm_c c).fderiv_right (m := 1) (by norm_num))
+  have hgrad_cd : ContDiff ℝ 1 (Function.uncurry fun s x ↦ gradSq (m s) x) := by
+    rw [show (Function.uncurry fun s x ↦ gradSq (m s) x) =
+        fun p ↦ ∑ c : Fin 3, ∑ k : Fin d, (partialDeriv k (fun y ↦ m p.1 y c) p.2) ^ 2 from
+      funext fun p ↦ gradSq_def (m p.1) p.2]
+    exact ContDiff.sum fun c _ ↦ ContDiff.sum fun k _ ↦ (hpd_cd c k).pow 2
+  have hraw := (hasDerivAt_integral_euclideanBox hab hgrad_cd t).const_mul (1 / 2 : ℝ)
+  have hderiv_comp : ∀ c : Fin 3, ∀ x : EuclideanSpace ℝ (Fin d),
+      deriv (fun s ↦ m s x c) t = deriv (fun s ↦ m s x) t c := fun c x ↦ by
+    have hd : DifferentiableAt ℝ (fun s ↦ m s x) t :=
+      (hasDerivAt_uncurry_time (hm_cd.of_le (by norm_num)) t x).differentiableAt
+    have hc := (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) c
+      ).hasFDerivAt.comp_hasDerivAt t hd.hasDerivAt
+    exact hc.deriv
+  have hpw_deriv : ∀ x, (1 / 2 : ℝ) * deriv (fun s ↦ gradSq (m s) x) t =
+      ∑ c : Fin 3, ∑ k : Fin d,
+        partialDeriv k (fun y ↦ deriv (fun s ↦ m s y) t c) x *
+          partialDeriv k (fun y ↦ m t y c) x := fun x ↦ by
+    have hd_ck : ∀ c : Fin 3, ∀ k : Fin d,
+        HasDerivAt (fun s ↦ (partialDeriv k (fun y ↦ m s y c) x) ^ 2)
+          (2 * partialDeriv k (fun y ↦ m t y c) x *
+            deriv (fun s ↦ partialDeriv k (fun y ↦ m s y c) x) t) t := fun c k ↦ by
+      have hdi := (hasDerivAt_uncurry_time (hpd_cd c k) t x).differentiableAt.hasDerivAt
+      have hmul := hdi.mul hdi
+      simp only [← sq] at hmul; convert hmul using 1; ring
+    have hd_sum := HasDerivAt.fun_sum (u := Finset.univ) fun c _ ↦
+      HasDerivAt.fun_sum (u := Finset.univ) fun k _ ↦ hd_ck c k
+    rw [show (fun s ↦ gradSq (m s) x) =
+        fun s ↦ ∑ c : Fin 3, ∑ k : Fin d, (partialDeriv k (fun y ↦ m s y c) x) ^ 2 from
+      funext fun s ↦ gradSq_def (m s) x, hd_sum.deriv, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun c _ ↦ ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [deriv_partialDeriv_comm (hm_c c) k t x]
+    simp_rw [hderiv_comp c]
+    ring
+  have hw_cd : ∀ c : Fin 3, ContDiff ℝ 1 (fun y ↦ deriv (fun s ↦ m s y) t c) := fun c ↦ by
+    simp_rw [← hderiv_comp c]
+    rw [show (fun y ↦ deriv (fun s ↦ m s y c) t) = fun y ↦
+        (ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : EuclideanSpace ℝ (Fin d))))
+          (fderiv ℝ (Function.uncurry fun s x ↦ m s x c) (t, y)) from
+      funext fun y ↦ (hasDerivAt_uncurry_time ((hm_c c).of_le (by norm_num)) t y).deriv]
+    exact (ContinuousLinearMap.apply ℝ ℝ _).contDiff.comp
+      (((hm_c c).fderiv_right (m := 1) (by norm_num)).comp (contDiff_const.prodMk contDiff_id))
+  have hm_t_cd : ∀ c : Fin 3, ContDiff ℝ 2 (fun y ↦ m t y c) := fun c ↦
+    (hm_c c).comp (contDiff_const.prodMk contDiff_id)
+  have hgreen_c : ∀ c : Fin 3,
+      (∫ x in euclideanBox a b, ∑ k : Fin d,
+          partialDeriv k (fun y ↦ deriv (fun s ↦ m s y) t c) x *
+            partialDeriv k (fun y ↦ m t y c) x) =
+        -∫ x in euclideanBox a b,
+          deriv (fun s ↦ m s x) t c * vecLaplacian (m t) x c := fun c ↦ by
+    have hface : ∀ (i : Fin d) (x : EuclideanSpace ℝ (Fin d)), x ∈ euclideanBox a b → x i = a i →
+        deriv (fun s ↦ m s (x + (b i - a i) • EuclideanSpace.single i 1)) t c *
+          partialDeriv i (fun y ↦ m t y c)
+            (x + (b i - a i) • EuclideanSpace.single i 1) =
+        deriv (fun s ↦ m s x) t c * partialDeriv i (fun y ↦ m t y c) x := by
+      intro i x hx hxa
+      rcases hbc with hzf | hper
+      · have hx_b : x + (b i - a i) • EuclideanSpace.single i (1 : ℝ) ∈ euclideanBox a b := by
+          intro j
+          by_cases hji : j = i
+          · subst hji
+            have hxj : (x + (b j - a j) • EuclideanSpace.single j (1 : ℝ)).ofLp j = b.ofLp j := by
+              change x.ofLp j + (b.ofLp j - a.ofLp j) *
+                (EuclideanSpace.single j (1 : ℝ) : EuclideanSpace ℝ (Fin d)) j = b.ofLp j
+              rw [euclideanSpace_single_apply]; simp [hxa]
+            change a.ofLp j ≤ (x + (b j - a j) • EuclideanSpace.single j (1 : ℝ)).ofLp j ∧
+              (x + (b j - a j) • EuclideanSpace.single j (1 : ℝ)).ofLp j ≤ b.ofLp j
+            rw [hxj]; exact ⟨hab j, le_rfl⟩
+          · have hxj : (x + (b i - a i) • EuclideanSpace.single i (1 : ℝ)).ofLp j = x.ofLp j := by
+              change x.ofLp j + (b.ofLp i - a.ofLp i) *
+                (EuclideanSpace.single i (1 : ℝ) : EuclideanSpace ℝ (Fin d)) j = x.ofLp j
+              rw [euclideanSpace_single_apply]; simp [hji]
+            change a.ofLp j ≤ (x + (b i - a i) • EuclideanSpace.single i (1 : ℝ)).ofLp j ∧
+              (x + (b i - a i) • EuclideanSpace.single i (1 : ℝ)).ofLp j ≤ b.ofLp j
+            rw [hxj]; exact hx j
+        have hx_b_face : (x + (b i - a i) • EuclideanSpace.single i (1 : ℝ)) i = b i := by
+          change x.ofLp i + (b.ofLp i - a.ofLp i) *
+            (EuclideanSpace.single i (1 : ℝ) : EuclideanSpace ℝ (Fin d)) i = b.ofLp i
+          rw [euclideanSpace_single_apply]; simp [hxa]
+        have h1 : partialDeriv i (fun y ↦ m t y c) x * deriv (fun s ↦ m s x c) t = 0 :=
+          hzf i x hx (Or.inl hxa) c
+        have h2 : partialDeriv i (fun y ↦ m t y c)
+            (x + (b i - a i) • EuclideanSpace.single i 1) *
+            deriv (fun s ↦ m s (x + (b i - a i) • EuclideanSpace.single i 1) c) t = 0 :=
+          hzf i _ hx_b (Or.inr hx_b_face) c
+        rw [← hderiv_comp c, ← hderiv_comp c, mul_comm _ (partialDeriv _ _ x), h1,
+          mul_comm, h2]
+      · have hdt_per : deriv (fun s ↦ m s (x + (b i - a i) • EuclideanSpace.single i 1)) t c =
+            deriv (fun s ↦ m s x) t c := by
+          rw [show (fun s ↦ m s (x + (b i - a i) • EuclideanSpace.single i 1)) =
+            fun s ↦ m s x from funext fun s ↦ hper s i x]
+        have hpd_per : partialDeriv i (fun y ↦ m t y c)
+            (x + (b i - a i) • EuclideanSpace.single i 1) =
+            partialDeriv i (fun y ↦ m t y c) x := by
+          have hfun : (fun y ↦ m t (y + (b i - a i) • EuclideanSpace.single i 1) c) =
+              fun y ↦ m t y c := funext fun y ↦ congrFun (hper t i y) c
+          rw [partialDeriv_apply, partialDeriv_apply]
+          have hcomp : HasFDerivAt
+              (fun y ↦ m t (y + (b i - a i) • EuclideanSpace.single i 1) c)
+              (fderiv ℝ (fun y ↦ m t y c) (x + (b i - a i) • EuclideanSpace.single i 1)) x := by
+            have hdiff := (hm_t_cd c).differentiable (by norm_num)
+              (x + (b i - a i) • EuclideanSpace.single i 1)
+            have htrans : HasFDerivAt
+                (fun y : EuclideanSpace ℝ (Fin d) ↦
+                  y + (b i - a i) • EuclideanSpace.single i 1)
+                (ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin d))) x :=
+              (hasFDerivAt_id x).add_const _
+            simpa only [Function.comp_def, ContinuousLinearMap.comp_id] using
+              hdiff.hasFDerivAt.comp x htrans
+          rw [← hcomp.fderiv, hfun]
+        rw [hdt_per, hpd_per]
+    have hgi := green_first_identity_euclideanBox_scalar hab (hw_cd c) (hm_t_cd c) hface
+    change (∫ x in euclideanBox a b, ∑ k : Fin d,
+        partialDeriv k (fun y ↦ deriv (fun s ↦ m s y) t c) x *
+          partialDeriv k (fun y ↦ m t y c) x) +
+      (∫ x in euclideanBox a b,
+        deriv (fun s ↦ m s x) t c * vecLaplacian (m t) x c) = 0 at hgi
+    linarith
+  have hint_c : ∀ c : Fin 3, IntegrableOn
+      (fun x ↦ ∑ k : Fin d, partialDeriv k (fun y ↦ deriv (fun s ↦ m s y) t c) x *
+        partialDeriv k (fun y ↦ m t y c) x) (euclideanBox a b) volume := fun c ↦
+    (continuous_sum_finset _ fun k _ ↦
+      (continuous_partialDeriv (hw_cd c) k).mul
+        (continuous_partialDeriv ((hm_t_cd c).of_le (by norm_num)) k)
+      ).continuousOn.integrableOn_compact (isCompact_euclideanBox a b)
+  have hint_lap_c : ∀ c : Fin 3, IntegrableOn
+      (fun x ↦ deriv (fun s ↦ m s x) t c * vecLaplacian (m t) x c)
+      (euclideanBox a b) volume := fun c ↦
+    ((hw_cd c).continuous.mul <| continuous_sum_finset _ fun k _ ↦
+      continuous_partialDeriv (contDiff_partialDeriv (m := 1) (hm_t_cd c) (by norm_num) k) k
+        ).continuousOn.integrableOn_compact (isCompact_euclideanBox a b)
+  have int_sum3 : ∀ f : Fin 3 → EuclideanSpace ℝ (Fin d) → ℝ,
+      (∀ c, IntegrableOn (f c) (euclideanBox a b) volume) →
+      (∫ x in euclideanBox a b, ∑ c : Fin 3, f c x) =
+        ∑ c : Fin 3, ∫ x in euclideanBox a b, f c x := fun f hf ↦ by
+    have h01 : ∫ x in euclideanBox a b, (f 0 + f 1) x =
+        (∫ x in euclideanBox a b, f 0 x) + ∫ x in euclideanBox a b, f 1 x :=
+      integral_add (hf 0) (hf 1)
+    have h012 : ∫ x in euclideanBox a b, ((f 0 + f 1) + f 2) x =
+        (∫ x in euclideanBox a b, (f 0 + f 1) x) + ∫ x in euclideanBox a b, f 2 x :=
+      integral_add ((hf 0).add (hf 1)) (hf 2)
+    simp_rw [Fin.sum_univ_three]
+    exact h012.trans (congrArg (· + ∫ x in euclideanBox a b, f 2 x) h01)
+  have hval : (1 / 2 : ℝ) *
+      (∫ x in euclideanBox a b, deriv (fun s ↦ gradSq (m s) x) t) =
+      -∫ x in euclideanBox a b, dotProduct (vecLaplacian (m t) x) (deriv (fun s ↦ m s x) t) := by
+    rw [← integral_const_mul]
+    simp_rw [hpw_deriv]
+    rw [int_sum3 _ hint_c]
+    simp_rw [hgreen_c, Finset.sum_neg_distrib, ← int_sum3 _ hint_lap_c]
+    congr 2; ext x
+    simp only [dotProduct, Fin.sum_univ_three]
+    ring
+  simpa only [exchangeEnergy_def] using hval ▸ hraw
+
+/-- **Exchange energy conservation (instantaneous form)** on a rectangular box `euclideanBox a b`:
+every smooth ($C^2$) undamped Landau–Lifshitz solution satisfying zero-flux (homogeneous Neumann or
+stationary Dirichlet) or periodic boundary conditions has vanishing energy time derivative
 $\frac{d}{dt} E(\boldsymbol{m}(t)) = 0$. -/
-theorem hasDerivAt_exchangeEnergy_undampedLL {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
-    {T t : ℝ} {m : ℝ → EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ}
-    (hm : IsUndampedLLSolution Ω T m) (ht : t ∈ Set.Icc 0 T)
-    (hGreen : HasDerivAt (fun s ↦ exchangeEnergy Ω (m s))
-      (-∫ x in Ω, dotProduct (vecLaplacian (m t) x) (deriv (fun s ↦ m s x) t)) t) :
-    HasDerivAt (fun s ↦ exchangeEnergy Ω (m s)) 0 t := by
-  have hint : ∫ x in Ω, dotProduct (vecLaplacian (m t) x) (deriv (fun s ↦ m s x) t) = 0 := by
+theorem hasDerivAt_exchangeEnergy_undampedLL {d : ℕ} {a b : EuclideanSpace ℝ (Fin d)}
+    (hab : ∀ i, a i ≤ b i) {T t : ℝ} {m : ℝ → EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ}
+    (hm : IsUndampedLLSolution (euclideanBox a b) T m) (ht : t ∈ Set.Icc 0 T)
+    (hm_cd : ContDiff ℝ 2 (Function.uncurry m))
+    (hbc : IsZeroFluxBoxBC a b m t ∨ ∀ s, IsBoxPeriodic a b (m s)) :
+    HasDerivAt (fun s ↦ exchangeEnergy (euclideanBox a b) (m s)) 0 t := by
+  have hleib := hasDerivAt_exchangeEnergy_euclideanBox hab hm_cd t hbc
+  have hint : ∫ x in euclideanBox a b,
+      dotProduct (vecLaplacian (m t) x) (deriv (fun s ↦ m s x) t) = 0 := by
     refine setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ ?_
     rw [(hm x hx t ht).deriv, dotProduct_field_llPrecession]
-  rwa [hint, neg_zero] at hGreen
+  rwa [hint, neg_zero] at hleib
 
-/-- **Exchange energy conservation on `[0, T]`**: if Green's first identity holds at every
-$t \in [0, T]$ along an undamped Landau–Lifshitz solution, then $E(\boldsymbol{m}(t)) =
-E(\boldsymbol{m}(0))$ for all $t \in [0, T]$. -/
-theorem exchangeEnergy_const_of_undampedLL {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))} {T : ℝ}
-    (hT : 0 ≤ T) {m : ℝ → EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ}
-    (hm : IsUndampedLLSolution Ω T m)
-    (hGreen : ∀ t ∈ Set.Icc 0 T, HasDerivAt (fun s ↦ exchangeEnergy Ω (m s))
-      (-∫ x in Ω, dotProduct (vecLaplacian (m t) x) (deriv (fun s ↦ m s x) t)) t) :
-    ∀ t ∈ Set.Icc 0 T, exchangeEnergy Ω (m t) = exchangeEnergy Ω (m 0) :=
+/-- **Exchange energy conservation on `[0, T]`** on `euclideanBox a b`: every smooth ($C^2$)
+undamped Landau–Lifshitz solution with zero-flux or periodic boundary conditions satisfies
+$E(\boldsymbol{m}(t)) = E(\boldsymbol{m}(0))$ for all $t \in [0, T]$. -/
+theorem exchangeEnergy_const_of_undampedLL {d : ℕ} {a b : EuclideanSpace ℝ (Fin d)}
+    (hab : ∀ i, a i ≤ b i) {T : ℝ} (hT : 0 ≤ T)
+    {m : ℝ → EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ}
+    (hm : IsUndampedLLSolution (euclideanBox a b) T m)
+    (hm_cd : ContDiff ℝ 2 (Function.uncurry m))
+    (hbc : ∀ t ∈ Set.Icc 0 T, IsZeroFluxBoxBC a b m t ∨ ∀ s, IsBoxPeriodic a b (m s)) :
+    ∀ t ∈ Set.Icc 0 T,
+      exchangeEnergy (euclideanBox a b) (m t) = exchangeEnergy (euclideanBox a b) (m 0) :=
   const_on_Icc_of_hasDerivAt_zero hT fun t ht ↦
-    hasDerivAt_exchangeEnergy_undampedLL hm ht (hGreen t ht)
+    hasDerivAt_exchangeEnergy_undampedLL hab hm ht hm_cd (hbc t ht)
 
-/-- **Exchange energy dissipation identity**: under Green's first identity for a damped
-Landau–Lifshitz solution on a measurable domain $\Omega$,
+/-- **Exchange energy dissipation identity** on `euclideanBox a b`: for any smooth ($C^2$) damped
+Landau–Lifshitz solution with zero-flux or periodic boundary conditions,
 $\frac{d}{dt} E(\boldsymbol{m}(t)) = -\alpha \int_\Omega
   |\boldsymbol{m}(t, x) \times \Delta \boldsymbol{m}(t, x)|^2\,dx$. -/
-theorem deriv_exchangeEnergy_dampedLL {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
-    (hΩ : MeasurableSet Ω) {T α t : ℝ} {m : ℝ → EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ}
-    (hm : IsDampedLLSolution Ω T α m) (ht : t ∈ Set.Icc 0 T)
-    (hGreen : HasDerivAt (fun s ↦ exchangeEnergy Ω (m s))
-      (-∫ x in Ω, dotProduct (vecLaplacian (m t) x) (deriv (fun s ↦ m s x) t)) t) :
-    deriv (fun s ↦ exchangeEnergy Ω (m s)) t =
-      -α * ∫ x in Ω,
+theorem deriv_exchangeEnergy_dampedLL {d : ℕ} {a b : EuclideanSpace ℝ (Fin d)}
+    (hab : ∀ i, a i ≤ b i) {T α t : ℝ} {m : ℝ → EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ}
+    (hm : IsDampedLLSolution (euclideanBox a b) T α m) (ht : t ∈ Set.Icc 0 T)
+    (hm_cd : ContDiff ℝ 2 (Function.uncurry m))
+    (hbc : IsZeroFluxBoxBC a b m t ∨ ∀ s, IsBoxPeriodic a b (m s)) :
+    deriv (fun s ↦ exchangeEnergy (euclideanBox a b) (m s)) t =
+      -α * ∫ x in euclideanBox a b,
         dotProduct (m t x ⨯₃ vecLaplacian (m t) x) (m t x ⨯₃ vecLaplacian (m t) x) := by
-  have heq : ∫ x in Ω, dotProduct (vecLaplacian (m t) x) (deriv (fun s ↦ m s x) t) =
-      ∫ x in Ω, α * dotProduct (m t x ⨯₃ vecLaplacian (m t) x)
+  have hleib := hasDerivAt_exchangeEnergy_euclideanBox hab hm_cd t hbc
+  have heq : ∫ x in euclideanBox a b,
+        dotProduct (vecLaplacian (m t) x) (deriv (fun s ↦ m s x) t) =
+      ∫ x in euclideanBox a b, α * dotProduct (m t x ⨯₃ vecLaplacian (m t) x)
         (m t x ⨯₃ vecLaplacian (m t) x) := by
-    refine setIntegral_congr_fun hΩ fun x hx ↦ ?_
+    refine setIntegral_congr_fun (isClosed_euclideanBox a b).measurableSet fun x hx ↦ ?_
     rw [(hm x hx t ht).deriv, dotProduct_field_llRhs]
-  rw [hGreen.deriv, heq, integral_const_mul, neg_mul]
+  rw [hleib.deriv, heq, integral_const_mul, neg_mul]
 
-/-- **Exchange energy monotonicity**: for $\alpha \ge 0$, the damped Landau–Lifshitz equation on a
-measurable domain $\Omega$ is energy-dissipative ($\frac{d}{dt} E(\boldsymbol{m}(t)) \le 0$). -/
-theorem deriv_exchangeEnergy_dampedLL_nonpos {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
-    (hΩ : MeasurableSet Ω) {T α t : ℝ} (hα : 0 ≤ α)
+/-- **Exchange energy monotonicity** on `euclideanBox a b`: for $\alpha \ge 0$, every smooth ($C^2$)
+damped Landau–Lifshitz solution with zero-flux or periodic boundary conditions is energy-dissipative
+($\frac{d}{dt} E(\boldsymbol{m}(t)) \le 0$). -/
+theorem deriv_exchangeEnergy_dampedLL_nonpos {d : ℕ} {a b : EuclideanSpace ℝ (Fin d)}
+    (hab : ∀ i, a i ≤ b i) {T α t : ℝ} (hα : 0 ≤ α)
     {m : ℝ → EuclideanSpace ℝ (Fin d) → Fin 3 → ℝ}
-    (hm : IsDampedLLSolution Ω T α m) (ht : t ∈ Set.Icc 0 T)
-    (hGreen : HasDerivAt (fun s ↦ exchangeEnergy Ω (m s))
-      (-∫ x in Ω, dotProduct (vecLaplacian (m t) x) (deriv (fun s ↦ m s x) t)) t) :
-    deriv (fun s ↦ exchangeEnergy Ω (m s)) t ≤ 0 := by
-  rw [deriv_exchangeEnergy_dampedLL hΩ hm ht hGreen]
-  have hint : 0 ≤ ∫ x in Ω,
+    (hm : IsDampedLLSolution (euclideanBox a b) T α m) (ht : t ∈ Set.Icc 0 T)
+    (hm_cd : ContDiff ℝ 2 (Function.uncurry m))
+    (hbc : IsZeroFluxBoxBC a b m t ∨ ∀ s, IsBoxPeriodic a b (m s)) :
+    deriv (fun s ↦ exchangeEnergy (euclideanBox a b) (m s)) t ≤ 0 := by
+  rw [deriv_exchangeEnergy_dampedLL hab hm ht hm_cd hbc]
+  have hint : 0 ≤ ∫ x in euclideanBox a b,
       dotProduct (m t x ⨯₃ vecLaplacian (m t) x) (m t x ⨯₃ vecLaplacian (m t) x) := by
     refine MeasureTheory.integral_nonneg fun x ↦ ?_
     rw [dotProduct, Fin.sum_univ_three]
@@ -550,6 +1073,7 @@ section HelicalWave1D
 /-- Exact 1D helical spin wave on `EuclideanSpace ℝ (Fin 1)`:
 $\boldsymbol{m}(t, x) = (\cos(k x_0 + k^2 \cos\theta \cdot t)\sin\theta,\,
   \sin(k x_0 + k^2 \cos\theta \cdot t)\sin\theta,\, \cos\theta)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def helicalWave1D (k θ : ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin 1)) : Fin 3 → ℝ :=
   ![Real.cos (k * x 0 + k ^ 2 * Real.cos θ * t) * Real.sin θ,
     Real.sin (k * x 0 + k ^ 2 * Real.cos θ * t) * Real.sin θ,
@@ -780,7 +1304,8 @@ end HelicalWave1D
 section FullLLGAndParameters
 
 /-- Uniaxial anisotropy field $-q(m_2 \boldsymbol{e}_2 + m_3 \boldsymbol{e}_3)$ (1-indexed
-components $m_2, m_3$, i.e. 0-indexed `m 1, m 2`), matching `\label{eq:source_f}`. -/
+components $m_2, m_3$, i.e. 0-indexed `m 1, m 2`), matching Eq. (5). -/
+@[expose, nolint defsWithUnderscore]
 def anisotropyField (q : ℝ) (m : Fin 3 → ℝ) : Fin 3 → ℝ := ![0, -(q * m 1), -(q * m 2)]
 
 theorem anisotropyField_def (q : ℝ) (m : Fin 3 → ℝ) :
@@ -797,30 +1322,80 @@ theorem anisotropyField_def (q : ℝ) (m : Fin 3 → ℝ) :
 
 /-- Full LLG source term $\boldsymbol{f} = -q(m_2\boldsymbol{e}_2 + m_3\boldsymbol{e}_3) +
 \boldsymbol{h}_s + \boldsymbol{h}_e$. -/
+@[expose, nolint defsWithUnderscore]
 def llgSourceField (q : ℝ) (m hs he : Fin 3 → ℝ) : Fin 3 → ℝ :=
   anisotropyField q m + hs + he
 
 theorem llgSourceField_def (q : ℝ) (m hs he : Fin 3 → ℝ) :
     llgSourceField q m hs he = anisotropyField q m + hs + he := rfl
 
-/-- Scalar magnetostatic potential
-$u_s(x) = \frac{1}{4\pi} \int_\Omega \nabla_y \!\left(\frac{1}{|x - y|}\right) \cdot
-\boldsymbol{m}(y)\,dy$, whose gradient is the stray field `\label{eq:stray_field}`. -/
+/-- Negative magnetostatic scalar potential
+$u_s(x) = \frac{1}{4\pi} \int_\Omega \nabla_x \!\left(\frac{1}{|x - y|}\right) \cdot
+\boldsymbol{m}(y)\,dy = -\frac{1}{4\pi} \int_\Omega \nabla_y \!\left(\frac{1}{|x - y|}\right) \cdot
+\boldsymbol{m}(y)\,dy$, whose $\boldsymbol{x}$-gradient is the stray field. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def strayPotential (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (m : EuclideanSpace ℝ (Fin 3) → Fin 3 → ℝ) (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   (4 * Real.pi)⁻¹ *
-    ∫ y in Ω, dotProduct (fun k : Fin 3 ↦ partialDeriv k (fun z ↦ (‖x - z‖)⁻¹) y) (m y)
+    ∫ y in Ω, dotProduct (fun k : Fin 3 ↦ partialDeriv k (fun z ↦ (‖z - y‖)⁻¹) x) (m y)
 
 theorem strayPotential_def (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (m : EuclideanSpace ℝ (Fin 3) → Fin 3 → ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     strayPotential Ω m x =
       (4 * Real.pi)⁻¹ *
-        ∫ y in Ω, dotProduct (fun k : Fin 3 ↦ partialDeriv k (fun z ↦ (‖x - z‖)⁻¹) y) (m y) :=
+        ∫ y in Ω, dotProduct (fun k : Fin 3 ↦ partialDeriv k (fun z ↦ (‖z - y‖)⁻¹) x) (m y) :=
   rfl
+
+/-- Antisymmetry of the Coulomb kernel partial derivatives:
+$\partial_{x_k} |x - y|^{-1} = -\partial_{y_k} |x - y|^{-1}$ everywhere. -/
+theorem partialDeriv_inv_norm_sub_left_eq_neg_right (k : Fin 3)
+    (x y : EuclideanSpace ℝ (Fin 3)) :
+    partialDeriv k (fun z ↦ (‖z - y‖)⁻¹) x = -partialDeriv k (fun z ↦ (‖x - z‖)⁻¹) y := by
+  let g : EuclideanSpace ℝ (Fin 3) → ℝ := fun z ↦ (‖z - y‖)⁻¹
+  let iso : EuclideanSpace ℝ (Fin 3) ≃L[ℝ] EuclideanSpace ℝ (Fin 3) := ContinuousLinearEquiv.neg ℝ
+  have hcomp : (fun z ↦ (‖x - z‖)⁻¹) = (fun w ↦ g (x + y + w)) ∘ iso := by
+    ext z; simp only [g, iso, Function.comp_apply, ContinuousLinearEquiv.coe_neg, Pi.neg_apply]
+    congr 2; abel
+  have hxy : x + y + iso y = x := by simp [iso]
+  rw [partialDeriv_apply, partialDeriv_apply, hcomp, iso.comp_right_fderiv, fderiv_comp_add_left,
+    hxy]
+  simp [iso, g]
+
+/-- Equivalence between the $\nabla_x$ formulation and $-\nabla_y$ formulation of
+`strayPotential`. -/
+theorem strayPotential_eq_neg_gradY (Ω : Set (EuclideanSpace ℝ (Fin 3)))
+    (m : EuclideanSpace ℝ (Fin 3) → Fin 3 → ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
+    strayPotential Ω m x =
+      -(4 * Real.pi)⁻¹ *
+        ∫ y in Ω, dotProduct (fun k : Fin 3 ↦ partialDeriv k (fun z ↦ (‖x - z‖)⁻¹) y) (m y) := by
+  rw [strayPotential_def]
+  have hint :
+      (∫ y in Ω, dotProduct (fun k : Fin 3 ↦ partialDeriv k (fun z ↦ (‖z - y‖)⁻¹) x) (m y)) =
+        -∫ y in Ω, dotProduct (fun k : Fin 3 ↦ partialDeriv k (fun z ↦ (‖x - z‖)⁻¹) y) (m y) := by
+    rw [← MeasureTheory.integral_neg]
+    congr 1; ext y
+    simp only [dotProduct, Fin.sum_univ_three, partialDeriv_inv_norm_sub_left_eq_neg_right]
+    ring
+  rw [hint]; ring
+
+@[simp] theorem strayPotential_zero (Ω : Set (EuclideanSpace ℝ (Fin 3)))
+    (x : EuclideanSpace ℝ (Fin 3)) :
+    strayPotential Ω 0 x = 0 := by
+  simp [strayPotential_def]
+
+theorem strayPotential_neg (Ω : Set (EuclideanSpace ℝ (Fin 3)))
+    (m : EuclideanSpace ℝ (Fin 3) → Fin 3 → ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
+    strayPotential Ω (-m) x = -strayPotential Ω m x := by
+  rw [strayPotential_def, strayPotential_def, ← mul_neg, ← MeasureTheory.integral_neg]
+  congr 2; ext y
+  simp [dotProduct, Fin.sum_univ_three]
 
 /-- Magnetostatic stray (demagnetizing) field
 $\boldsymbol{h}_s(x) = \frac{1}{4\pi}\nabla_x \int_\Omega
+  \nabla_x \!\left(\frac{1}{|x - y|}\right) \cdot \boldsymbol{m}(y)\,dy
+  = -\frac{1}{4\pi}\nabla_x \int_\Omega
   \nabla_y \!\left(\frac{1}{|x - y|}\right) \cdot \boldsymbol{m}(y)\,dy$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def strayField (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (m : EuclideanSpace ℝ (Fin 3) → Fin 3 → ℝ) (x : EuclideanSpace ℝ (Fin 3)) : Fin 3 → ℝ :=
   fun k ↦ partialDeriv k (strayPotential Ω m) x
@@ -833,13 +1408,32 @@ theorem strayField_def (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (m : EuclideanSpace ℝ (Fin 3) → Fin 3 → ℝ) (x : EuclideanSpace ℝ (Fin 3)) (k : Fin 3) :
     strayField Ω m x k = partialDeriv k (strayPotential Ω m) x := rfl
 
+@[simp] theorem strayField_zero (Ω : Set (EuclideanSpace ℝ (Fin 3)))
+    (x : EuclideanSpace ℝ (Fin 3)) :
+    strayField Ω 0 x = 0 := by
+  ext k
+  rw [strayField_apply, partialDeriv_apply,
+    show strayPotential Ω 0 = fun _ ↦ (0 : ℝ) from funext (strayPotential_zero Ω),
+    fderiv_const_apply]
+  simp
+
+theorem strayField_neg (Ω : Set (EuclideanSpace ℝ (Fin 3)))
+    (m : EuclideanSpace ℝ (Fin 3) → Fin 3 → ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
+    strayField Ω (-m) x = -strayField Ω m x := by
+  ext k
+  rw [Pi.neg_apply, strayField_apply, strayField_apply, partialDeriv_apply, partialDeriv_apply,
+    show strayPotential Ω (-m) = -strayPotential Ω m from funext (strayPotential_neg Ω m),
+    fderiv_neg, neg_apply]
+
 /-- Dimensionless exchange parameter $\epsilon = C_{\mathrm{ex}} / (\mu_0 M_s^2 L^2)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def exchangeParam (Cex μ0 Ms L : ℝ) : ℝ := Cex / (μ0 * Ms ^ 2 * L ^ 2)
 
 theorem exchangeParam_def (Cex μ0 Ms L : ℝ) :
     exchangeParam Cex μ0 Ms L = Cex / (μ0 * Ms ^ 2 * L ^ 2) := rfl
 
 /-- Dimensionless anisotropy parameter $q = K_u / (\mu_0 M_s^2)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def anisotropyParam (Ku μ0 Ms : ℝ) : ℝ := Ku / (μ0 * Ms ^ 2)
 
 theorem anisotropyParam_def (Ku μ0 Ms : ℝ) :
@@ -858,13 +1452,14 @@ theorem anisotropyParam_pos {Ku μ0 Ms : ℝ} (hK : 0 < Ku) (hμ : 0 < μ0) (hM 
   positivity
 
 /-- Typical Permalloy exchange constant $C_{\mathrm{ex}} = 1.3 \times 10^{-11}\,\mathrm{J/m}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def permalloyCex : ℝ := (13 / 10 : ℝ) * (10 : ℝ) ^ (-11 : ℤ)
 
 /-- Typical Permalloy uniaxial anisotropy constant $K_u = 100\,\mathrm{J/m^3}$. -/
-def permalloyKu : ℝ := 100
+@[expose, nolint defsWithUnderscore] def permalloyKu : ℝ := 100
 
 /-- Typical Permalloy saturation magnetization $M_s = 8.0 \times 10^5\,\mathrm{A/m}$. -/
-def permalloyMs : ℝ := 8 * 10 ^ 5
+@[expose, nolint defsWithUnderscore] def permalloyMs : ℝ := 8 * 10 ^ 5
 
 /-- Positivity of `permalloyCex`. -/
 theorem permalloyCex_pos : 0 < permalloyCex := by

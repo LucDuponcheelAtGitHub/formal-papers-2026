@@ -47,7 +47,7 @@ Codimension-Three Riesz Reduction*):
 
 Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v1`):
 - Section 8.3: `prop:heat-trace-cube-selection`
-  (`\eqref{eq:theta-ND-definitions}`–`\eqref{eq:lateral-heat-coefficient}`).
+  (mixed-cell Neumann/Dirichlet heat-trace expansion and lateral coefficient).
 
 ## Formalization Notes
 

@@ -11,7 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2601_00284.FiniteFilteredApprox
+public import Papers.arxiv_2601_00284.SpectralClasses
+
+import Papers.arxiv_2601_00284.FiniteFilteredApprox
+import Papers.arxiv_2601_00284.IsometricSpectralFilter
+import Papers.arxiv_2601_00284.MeasurableSpectral
+import Papers.arxiv_2601_00284.UnconditionalAndRealNN
 
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
@@ -30,12 +35,12 @@ domains $\mathcal{Q} \subseteq \mathbb{R}^d$ and finite-measure probability spac
 * `exists_real_neuralFieldProcess_seq_of_prop2`: real-valued Remark 1
   $(M, L)$-indexed family when `IsRealValuedProcess P`.
 * `exists_neuralFieldProcess_l2_approx_lt`, `exists_real_neuralFieldProcess_l2_approx_lt`:
-  $\varepsilon$-formulation of Proposition 2 (`\eqref{eq:ms:X-tX}`).
+  $\varepsilon$-formulation of Proposition C.1.
 
 ## Source correspondence
 
-* `spectral_NN.tex` (, lines 1591–1708;
-  , lines 616–628).
+* `spectral_NN.tex` (Proposition C.1, lines 1591–1708;
+  Remark 3.1, lines 616–628).
 
 ## Formalization Notes
 
@@ -585,13 +590,233 @@ private theorem exists_infDim_neuralField_family
     rw [integral_const_mul, integral_const_mul] at hmono
     linarith only [hmono, hP1, hP2]
 
-/-- **Proposition 2 (, full $(M, L)$-indexed family)**: under Assumptions 1
-(`SummableAutocovKernel P`) and 2 (`HasUniversalApprox kind σ Q`), on every measurable
+private noncomputable def zeroNeuralField (kind : ArchKind) (σ : ℝ → ℝ)
+    (M L : ℕ) : NeuralFieldProcess kind σ Q Ω μ where
+  M := M
+  L := L
+  g _ _ := 0
+  g_inNN _ _ _ := InNNClass.zero kind σ
+  g_zero _ _ _ := rfl
+  ξ _ _ _ := 0
+  memLp_ξ _ _ := MemLp.zero
+  mean_zero _ _ := by simp
+  uncorrelated _ _ _ := by simp
+  covDiag _ _ := 0
+  cov_eq _ _ _ := by simp
+  summable_hsNorm := by simp
+
+private noncomputable def padNeuralField {kind : ArchKind} {σ : ℝ → ℝ}
+    (N : NeuralFieldProcess kind σ Q Ω μ) (M : ℕ) (hM : N.M ≤ M) :
+    NeuralFieldProcess kind σ Q Ω μ where
+  M := M
+  L := N.L
+  g m h := if hm : m.1 < N.M then N.g ⟨m.1, hm⟩ h else 0
+  g_inNN m h hh := by
+    by_cases hm : m.1 < N.M
+    · simp only [hm, ↓reduceDIte]; exact N.g_inNN ⟨m.1, hm⟩ h hh
+    · simp only [hm, ↓reduceDIte]; exact InNNClass.zero kind σ
+  g_zero m h hh := by
+    by_cases hm : m.1 < N.M
+    · simp only [hm, ↓reduceDIte]; exact N.g_zero ⟨m.1, hm⟩ h hh
+    · simp only [hm, ↓reduceDIte]
+  ξ m t ω := if hm : m.1 < N.M then N.ξ ⟨m.1, hm⟩ t ω else 0
+  memLp_ξ m t := by
+    by_cases hm : m.1 < N.M
+    · simp only [hm, ↓reduceDIte]; exact N.memLp_ξ ⟨m.1, hm⟩ t
+    · simp only [hm, ↓reduceDIte]; exact MemLp.zero
+  mean_zero m t := by
+    by_cases hm : m.1 < N.M
+    · simp only [hm, ↓reduceDIte]; exact N.mean_zero ⟨m.1, hm⟩ t
+    · simp only [hm, ↓reduceDIte]; simp
+  uncorrelated {m m'} hne t s := by
+    by_cases hm : m.1 < N.M <;> by_cases hm' : m'.1 < N.M
+    · simp only [hm, hm', ↓reduceDIte]
+      have hne' : (⟨m.1, hm⟩ : Fin N.M) ≠ ⟨m'.1, hm'⟩ :=
+        fun h ↦ hne (Fin.ext (Fin.mk.inj h))
+      exact N.uncorrelated hne' t s
+    · simp [hm, hm']
+    · simp [hm, hm']
+    · simp [hm, hm']
+  covDiag m h := if hm : m.1 < N.M then N.covDiag ⟨m.1, hm⟩ h else 0
+  cov_eq m t h := by
+    by_cases hm : m.1 < N.M
+    · simp only [hm, ↓reduceDIte]; exact N.cov_eq ⟨m.1, hm⟩ t h
+    · simp [hm]
+  summable_hsNorm := by
+    have heq :
+        (fun h : ℤ ↦
+          √(∑ m : Fin M, ‖if hm : m.1 < N.M then N.covDiag ⟨m.1, hm⟩ h else 0‖ ^ 2)) =
+        (fun h : ℤ ↦ √(∑ m : Fin N.M, ‖N.covDiag m h‖ ^ 2)) := by
+      ext h
+      congr 1
+      have hsub : N.M + (M - N.M) = M := Nat.add_sub_of_le hM
+      rw [← (finCongr hsub).sum_comp, Fin.sum_univ_add]
+      have h1 : ∑ i : Fin N.M,
+          ‖if hm : (finCongr hsub (Fin.castAdd (M - N.M) i)).1 < N.M then
+            N.covDiag ⟨_, hm⟩ h else 0‖ ^ 2 =
+          ∑ m : Fin N.M, ‖N.covDiag m h‖ ^ 2 := by
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        have hlt : (finCongr hsub (Fin.castAdd (M - N.M) i)).1 < N.M := by simp
+        simp only [hlt, ↓reduceDIte]
+        rfl
+      have h2 : ∑ i : Fin (M - N.M),
+          ‖if hm : (finCongr hsub (Fin.natAdd N.M i)).1 < N.M then
+            N.covDiag ⟨_, hm⟩ h else 0‖ ^ 2 = 0 := by
+        refine Finset.sum_eq_zero fun i _ ↦ ?_
+        have hnot : ¬ (finCongr hsub (Fin.natAdd N.M i)).1 < N.M := by simp
+        simp only [hnot, ↓reduceDIte, norm_zero, zero_pow two_ne_zero]
+      rw [h1, h2, add_zero]
+    rw [heq]
+    exact N.summable_hsNorm
+
+private theorem padNeuralField_X {kind : ArchKind} {σ : ℝ → ℝ}
+    [IsFiniteMeasure μ] (N : NeuralFieldProcess kind σ Q Ω μ) (M : ℕ) (hM : N.M ≤ M)
+    (t : ℤ) (ω : Ω) :
+    (padNeuralField N M hM).toL2QProcess.X t ω = N.toL2QProcess.X t ω := by
+  rw [NeuralFieldProcess.toL2QProcess_X_apply, NeuralFieldProcess.toL2QProcess_X_apply]
+  refine Finset.sum_congr rfl fun h _ ↦ ?_
+  have hsub : N.M + (M - N.M) = M := Nat.add_sub_of_le hM
+  change ∑ m : Fin M,
+      (if hm : m.1 < N.M then N.ξ ⟨m.1, hm⟩ (t + h) ω else 0) •
+      (if hm : m.1 < N.M then N.g ⟨m.1, hm⟩ h else 0) =
+    ∑ m : Fin N.M, N.ξ m (t + h) ω • N.g m h
+  rw [← (finCongr hsub).sum_comp, Fin.sum_univ_add]
+  have h1 : ∑ i : Fin N.M,
+      (if hm : (finCongr hsub (Fin.castAdd (M - N.M) i)).1 < N.M then
+        N.ξ ⟨_, hm⟩ (t + h) ω else 0) •
+      (if hm : (finCongr hsub (Fin.castAdd (M - N.M) i)).1 < N.M then
+        N.g ⟨_, hm⟩ h else 0) =
+      ∑ m : Fin N.M, N.ξ m (t + h) ω • N.g m h := by
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    have hlt : (finCongr hsub (Fin.castAdd (M - N.M) i)).1 < N.M := by simp
+    simp only [hlt, ↓reduceDIte]
+    rfl
+  have h2 : ∑ i : Fin (M - N.M),
+      (if hm : (finCongr hsub (Fin.natAdd N.M i)).1 < N.M then
+        N.ξ ⟨_, hm⟩ (t + h) ω else 0) •
+      (if hm : (finCongr hsub (Fin.natAdd N.M i)).1 < N.M then
+        N.g ⟨_, hm⟩ h else 0) = 0 := by
+    refine Finset.sum_eq_zero fun i _ ↦ ?_
+    have hnot : ¬ (finCongr hsub (Fin.natAdd N.M i)).1 < N.M := by simp
+    simp only [hnot, ↓reduceDIte, zero_smul]
+  rw [h1, h2, add_zero]
+
+private theorem jointLimitNeuralFieldFamily [IsFiniteMeasure μ] (P : L2QProcess Q Ω μ)
+    {kind : ArchKind} {σ : ℝ → ℝ}
+    (N₀ : ℕ → ℕ → NeuralFieldProcess kind σ Q Ω μ)
+    (hML₀ : ∀ M L, (N₀ M L).M = M ∧ (N₀ M L).L = L)
+    (hR₀ : IsRealValuedProcess P → ∀ M L,
+      IsRealValuedProcess (N₀ M L).toL2QProcess ∧
+      (∀ m h, |h| ≤ (L : ℤ) → star ((N₀ M L).g m h) = (N₀ M L).g m h) ∧
+      (∀ m t ω, star ((N₀ M L).ξ m t ω) = (N₀ M L).ξ m t ω))
+    (hiter : ∀ {ε : ℝ}, 0 < ε → ∃ M₀ : ℕ, ∀ M ≥ M₀, ∃ L₀ : ℕ, ∀ L ≥ L₀,
+      ∀ t : ℤ, ∫ ω, ‖P.X t ω - (N₀ M L).toL2QProcess.X t ω‖ ^ 2 ∂μ < ε) :
+    ∃ N : ℕ → ℕ → NeuralFieldProcess kind σ Q Ω μ,
+      (∀ M L, (N M L).M = M ∧ (N M L).L = L) ∧
+      (IsRealValuedProcess P → ∀ M L,
+        IsRealValuedProcess (N M L).toL2QProcess ∧
+        (∀ m h, |h| ≤ (L : ℤ) → star ((N M L).g m h) = (N M L).g m h) ∧
+        (∀ m t ω, star ((N M L).ξ m t ω) = (N M L).ξ m t ω)) ∧
+      (∀ {ε : ℝ}, 0 < ε → ∃ M₀ L₀ : ℕ, ∀ M ≥ M₀, ∀ L ≥ L₀,
+        ∀ t : ℤ, ∫ ω, ‖P.X t ω - (N M L).toL2QProcess.X t ω‖ ^ 2 ∂μ < ε) := by
+  classical
+  have hstep : ∀ r : ℕ, ∃ M_r L_r : ℕ, r ≤ M_r ∧ ∀ L ≥ L_r, ∀ t : ℤ,
+      ∫ ω, ‖P.X t ω - (N₀ M_r L).toL2QProcess.X t ω‖ ^ 2 ∂μ < 1 / ((r : ℝ) + 1) := by
+    intro r
+    obtain ⟨M₀, hM₀⟩ := hiter (ε := 1 / ((r : ℝ) + 1)) (by positivity)
+    obtain ⟨L₀, hL₀⟩ := hM₀ (max M₀ r) (le_max_left _ _)
+    exact ⟨max M₀ r, L₀, le_max_right _ _, hL₀⟩
+  choose Mseq Lseq hMge hbound using hstep
+  let good : ℕ → ℕ → Finset ℕ := fun M L ↦
+    (Finset.range (M + 1)).filter fun r ↦ Mseq r ≤ M ∧ Lseq r ≤ L
+  let N : ℕ → ℕ → NeuralFieldProcess kind σ Q Ω μ := fun M L ↦
+    if hne : (good M L).Nonempty then
+      let r := (good M L).max' hne
+      have hr : r ∈ good M L := Finset.max'_mem _ hne
+      have hMle : (N₀ (Mseq r) L).M ≤ M := by
+        rw [(hML₀ (Mseq r) L).1]
+        exact (Finset.mem_filter.mp hr).2.1
+      padNeuralField (N₀ (Mseq r) L) M hMle
+    else
+      zeroNeuralField kind σ M L
+  refine ⟨N, ?_, ?_, ?_⟩
+  · intro M L
+    by_cases hne : (good M L).Nonempty
+    · have hN : N M L = padNeuralField (N₀ (Mseq ((good M L).max' hne)) L) M
+          (by rw [(hML₀ _ L).1]; exact (Finset.mem_filter.mp (Finset.max'_mem _ hne)).2.1) :=
+        dite_eq_left hne
+      rw [hN]
+      exact ⟨rfl, (hML₀ _ L).2⟩
+    · have hN : N M L = zeroNeuralField kind σ M L := dite_eq_right hne
+      rw [hN]
+      exact ⟨rfl, rfl⟩
+  · intro hreal M L
+    have hRL := hR₀ hreal
+    by_cases hne : (good M L).Nonempty
+    · let r := (good M L).max' hne
+      have hMle : (N₀ (Mseq r) L).M ≤ M := by
+        rw [(hML₀ (Mseq r) L).1]
+        exact (Finset.mem_filter.mp (Finset.max'_mem _ hne)).2.1
+      have hN : N M L = padNeuralField (N₀ (Mseq r) L) M hMle := dite_eq_left hne
+      rw [hN]
+      obtain ⟨_, hg_real, hξ_real⟩ := hRL (Mseq r) L
+      have hg_pad : ∀ m : Fin (padNeuralField (N₀ (Mseq r) L) M hMle).M,
+          ∀ h : ℤ, |h| ≤ (L : ℤ) →
+            star ((padNeuralField (N₀ (Mseq r) L) M hMle).g m h) =
+              (padNeuralField (N₀ (Mseq r) L) M hMle).g m h := by
+        intro m h hh
+        change star (if hm : m.1 < (N₀ (Mseq r) L).M then
+          (N₀ (Mseq r) L).g ⟨m.1, hm⟩ h else 0) =
+          if hm : m.1 < (N₀ (Mseq r) L).M then (N₀ (Mseq r) L).g ⟨m.1, hm⟩ h else 0
+        split_ifs with hm
+        · exact hg_real ⟨m.1, hm⟩ h hh
+        · exact star_zero _
+      have hξ_pad : ∀ (m : Fin (padNeuralField (N₀ (Mseq r) L) M hMle).M) (t : ℤ) (ω : Ω),
+          star ((padNeuralField (N₀ (Mseq r) L) M hMle).ξ m t ω) =
+            (padNeuralField (N₀ (Mseq r) L) M hMle).ξ m t ω := by
+        intro m t ω
+        change star (if hm : m.1 < (N₀ (Mseq r) L).M then
+          (N₀ (Mseq r) L).ξ ⟨m.1, hm⟩ t ω else 0) =
+          if hm : m.1 < (N₀ (Mseq r) L).M then (N₀ (Mseq r) L).ξ ⟨m.1, hm⟩ t ω else 0
+        split_ifs with hm
+        · exact hξ_real ⟨m.1, hm⟩ t ω
+        · exact star_zero _
+      exact ⟨(padNeuralField (N₀ (Mseq r) L) M hMle).isRealValuedProcess_toL2QProcess
+          (fun m h hh ↦ hg_pad m h ((hML₀ (Mseq r) L).2 ▸ hh)) hξ_pad,
+        hg_pad, hξ_pad⟩
+    · have hN : N M L = zeroNeuralField kind σ M L := dite_eq_right hne
+      rw [hN]
+      exact ⟨(zeroNeuralField kind σ M L).isRealValuedProcess_toL2QProcess
+          (fun _ _ _ ↦ star_zero _) (fun _ _ _ ↦ star_zero _),
+        fun _ _ _ ↦ star_zero _, fun _ _ _ ↦ star_zero _⟩
+  · intro ε hε
+    obtain ⟨r₀, hr₀⟩ := exists_nat_one_div_lt hε
+    refine ⟨Mseq r₀, Lseq r₀, fun M hM L hL t ↦ ?_⟩
+    have hr₀_mem : r₀ ∈ good M L := by
+      refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ?_, hM, hL⟩
+      exact Nat.lt_succ_of_le (le_trans (hMge r₀) hM)
+    have hne : (good M L).Nonempty := ⟨r₀, hr₀_mem⟩
+    let r := (good M L).max' hne
+    have hr_mem : r ∈ good M L := Finset.max'_mem _ hne
+    have hr_ge : r₀ ≤ r := Finset.le_max' _ _ hr₀_mem
+    have hL_ge : Lseq r ≤ L := (Finset.mem_filter.mp hr_mem).2.2
+    have hX_eq : ∀ ω, (N M L).toL2QProcess.X t ω = (N₀ (Mseq r) L).toL2QProcess.X t ω := by
+      intro ω
+      dsimp only [N]
+      rw [dite_eq_left hne]
+      exact padNeuralField_X _ _ _ t ω
+    simp_rw [hX_eq]
+    have h1 := hbound r L hL_ge t
+    have h2 : (1 : ℝ) / ((r : ℝ) + 1) ≤ 1 / ((r₀ : ℝ) + 1) := by gcongr
+    exact lt_trans (lt_of_lt_of_le h1 h2) hr₀
+
+/-- **Proposition 2 (Proposition C.1, full $(M, L)$-indexed family)**: under Assumptions 2.1
+(`SummableAutocovKernel P`) and 3.1 (`HasUniversalApprox kind σ Q`), on every measurable
 finite-measure domain $\mathcal{Q} \subseteq \mathbb{R}^d$ and finite-measure probability space
 $(\Omega, \mu)$, there exists an $(M, L)$-indexed family of `NeuralFieldProcess` models
-$\widetilde{\mathfrak{X}}_t^{M, L}$ satisfying Assumption 3 with
+$\widetilde{\mathfrak{X}}_t^{M, L}$ satisfying Assumption 3.2 with
 `M` components and lag width `L` such that $\sup_{t \in \mathbb{Z}} \mathbb{E}\|X_t -
-\widetilde{\mathfrak{X}}_t^{M, L}\|_{L^2(\mathcal{Q})}^2 \to 0$ as $M, L \to \infty$. -/
+\widetilde{\mathfrak{X}}_t^{M, L}\|_{L^2(\mathcal{Q})}^2 \to 0$ jointly as $M, L \to \infty$. -/
 theorem exists_neuralFieldProcess_seq_of_prop2
     (hQ_meas : MeasurableSet Q) (hQ_fin : qMeasure Q Set.univ < ∞)
     [IsFiniteMeasure μ] (P : L2QProcess Q Ω μ) (h0 : IsMeanZeroWeaklyStationary P)
@@ -599,31 +824,29 @@ theorem exists_neuralFieldProcess_seq_of_prop2
     (hUA : HasUniversalApprox kind σ Q) :
     ∃ N : ℕ → ℕ → NeuralFieldProcess kind σ Q Ω μ,
       (∀ M L, (N M L).M = M ∧ (N M L).L = L) ∧
-      (∀ {ε : ℝ}, 0 < ε → ∃ M₀ : ℕ, ∀ M ≥ M₀, ∃ L₀ : ℕ, ∀ L ≥ L₀,
+      (∀ {ε : ℝ}, 0 < ε → ∃ M₀ L₀ : ℕ, ∀ M ≥ M₀, ∀ L ≥ L₀,
         ∀ t : ℤ, ∫ ω, ‖P.X t ω - (N M L).toL2QProcess.X t ω‖ ^ 2 ∂μ < ε) := by
   by_cases hQ_zero : qMeasure Q Set.univ = 0
   · have : Subsingleton (L2Q Q) := subsingleton_L2Q_of_measure_zero hQ_zero
-    let N (M L : ℕ) : NeuralFieldProcess kind σ Q Ω μ :=
-      { M := M, L := L, g := fun _ _ ↦ 0, g_inNN := fun _ _ _ ↦ .zero kind σ,
-        g_zero := fun _ _ _ ↦ rfl, ξ := fun _ _ _ ↦ 0, memLp_ξ := fun _ _ ↦ MemLp.zero,
-        mean_zero := fun _ _ ↦ by simp, uncorrelated := fun _ _ _ ↦ by simp,
-        covDiag := fun _ _ ↦ 0, cov_eq := fun _ _ _ ↦ by simp,
-        summable_hsNorm := by simp }
-    refine ⟨N, fun _ _ ↦ ⟨rfl, rfl⟩, fun {ε} hε ↦ ⟨0, fun M _ ↦ ⟨0, fun L _ t ↦ ?_⟩⟩⟩
+    let N (M L : ℕ) : NeuralFieldProcess kind σ Q Ω μ := zeroNeuralField kind σ M L
+    refine ⟨N, fun _ _ ↦ ⟨rfl, rfl⟩, fun {ε} hε ↦ ⟨0, 0, fun M _ L _ t ↦ ?_⟩⟩
     simpa only [show ∀ ω, P.X t ω - (N M L).toL2QProcess.X t ω = 0 from
       fun _ ↦ Subsingleton.elim _ _, norm_zero, zero_pow two_ne_zero, integral_zero] using hε
   · have hQ_pos : 0 < qMeasure Q Set.univ := pos_iff_ne_zero.mpr hQ_zero
     rcases Nat.eq_zero_or_pos d with rfl | hd
-    · obtain ⟨N, hML, -, hlim⟩ := exists_dimZero_neuralField_family hQ_pos hQ_fin P h0 hP hUA
+    · obtain ⟨N₀, hML₀, hR₀, hiter⟩ := exists_dimZero_neuralField_family hQ_pos hQ_fin P h0 hP hUA
+      obtain ⟨N, hML, -, hlim⟩ := jointLimitNeuralFieldFamily P N₀ hML₀ hR₀ hiter
       exact ⟨N, hML, hlim⟩
     · have hdim := infiniteDimensional_L2Q_of_measure_pos hd hQ_meas hQ_pos hQ_fin
-      obtain ⟨N, hML, -, hlim⟩ := exists_infDim_neuralField_family hdim P h0 hP hUA
+      obtain ⟨N₀, hML₀, hR₀, hiter⟩ := exists_infDim_neuralField_family hdim P h0 hP hUA
+      obtain ⟨N, hML, -, hlim⟩ := jointLimitNeuralFieldFamily P N₀ hML₀ hR₀ hiter
       exact ⟨N, hML, hlim⟩
 
-/-- **Proposition 2 + Remark 1**: when $X_t$ is
+/-- **Proposition 2 + Remark 1 (Proposition C.1 + Remark 3.1)**: when $X_t$ is
 real-valued, the approximating `NeuralFieldProcess` family additionally has real-valued
 network layers (`star (g m h) = g m h`), real-valued scores (`star (ξ m t ω) = ξ m t ω`), and
-real-valued trajectories (`IsRealValuedProcess (N M L).toL2QProcess`). -/
+real-valued trajectories (`IsRealValuedProcess (N M L).toL2QProcess`), with joint convergence as
+$M, L \to \infty$. -/
 theorem exists_real_neuralFieldProcess_seq_of_prop2
     (hQ_meas : MeasurableSet Q) (hQ_fin : qMeasure Q Set.univ < ∞)
     [IsFiniteMeasure μ] (P : L2QProcess Q Ω μ) (h0 : IsMeanZeroWeaklyStationary P)
@@ -634,30 +857,27 @@ theorem exists_real_neuralFieldProcess_seq_of_prop2
       (∀ M L, IsRealValuedProcess (N M L).toL2QProcess ∧
         (∀ m h, |h| ≤ (L : ℤ) → star ((N M L).g m h) = (N M L).g m h) ∧
         (∀ m t ω, star ((N M L).ξ m t ω) = (N M L).ξ m t ω)) ∧
-      (∀ {ε : ℝ}, 0 < ε → ∃ M₀ : ℕ, ∀ M ≥ M₀, ∃ L₀ : ℕ, ∀ L ≥ L₀,
+      (∀ {ε : ℝ}, 0 < ε → ∃ M₀ L₀ : ℕ, ∀ M ≥ M₀, ∀ L ≥ L₀,
         ∀ t : ℤ, ∫ ω, ‖P.X t ω - (N M L).toL2QProcess.X t ω‖ ^ 2 ∂μ < ε) := by
   by_cases hQ_zero : qMeasure Q Set.univ = 0
   · have : Subsingleton (L2Q Q) := subsingleton_L2Q_of_measure_zero hQ_zero
-    let N (M L : ℕ) : NeuralFieldProcess kind σ Q Ω μ :=
-      { M := M, L := L, g := fun _ _ ↦ 0, g_inNN := fun _ _ _ ↦ .zero kind σ,
-        g_zero := fun _ _ _ ↦ rfl, ξ := fun _ _ _ ↦ 0, memLp_ξ := fun _ _ ↦ MemLp.zero,
-        mean_zero := fun _ _ ↦ by simp, uncorrelated := fun _ _ _ ↦ by simp,
-        covDiag := fun _ _ ↦ 0, cov_eq := fun _ _ _ ↦ by simp,
-        summable_hsNorm := by simp }
+    let N (M L : ℕ) : NeuralFieldProcess kind σ Q Ω μ := zeroNeuralField kind σ M L
     refine ⟨N, fun _ _ ↦ ⟨rfl, rfl⟩, fun M L ↦ ⟨(N M L).isRealValuedProcess_toL2QProcess
       (fun _ _ _ ↦ star_zero _) (fun _ _ _ ↦ star_zero _), fun _ _ _ ↦ star_zero _,
-      fun _ _ _ ↦ star_zero _⟩, fun {ε} hε ↦ ⟨0, fun M _ ↦ ⟨0, fun L _ t ↦ ?_⟩⟩⟩
+      fun _ _ _ ↦ star_zero _⟩, fun {ε} hε ↦ ⟨0, 0, fun M _ L _ t ↦ ?_⟩⟩
     simpa only [show ∀ ω, P.X t ω - (N M L).toL2QProcess.X t ω = 0 from
       fun _ ↦ Subsingleton.elim _ _, norm_zero, zero_pow two_ne_zero, integral_zero] using hε
   · have hQ_pos : 0 < qMeasure Q Set.univ := pos_iff_ne_zero.mpr hQ_zero
     rcases Nat.eq_zero_or_pos d with rfl | hd
-    · obtain ⟨N, hML, hR, hlim⟩ := exists_dimZero_neuralField_family hQ_pos hQ_fin P h0 hP hUA
+    · obtain ⟨N₀, hML₀, hR₀, hiter⟩ := exists_dimZero_neuralField_family hQ_pos hQ_fin P h0 hP hUA
+      obtain ⟨N, hML, hR, hlim⟩ := jointLimitNeuralFieldFamily P N₀ hML₀ hR₀ hiter
       exact ⟨N, hML, hR hreal, hlim⟩
     · have hdim := infiniteDimensional_L2Q_of_measure_pos hd hQ_meas hQ_pos hQ_fin
-      obtain ⟨N, hML, hR, hlim⟩ := exists_infDim_neuralField_family hdim P h0 hP hUA
+      obtain ⟨N₀, hML₀, hR₀, hiter⟩ := exists_infDim_neuralField_family hdim P h0 hP hUA
+      obtain ⟨N, hML, hR, hlim⟩ := jointLimitNeuralFieldFamily P N₀ hML₀ hR₀ hiter
       exact ⟨N, hML, hR hreal, hlim⟩
 
-/-- **Proposition 2 (, $\varepsilon$-form)**: for any $\varepsilon > 0$,
+/-- **Proposition C.1 ($\varepsilon$-form)**: for any $\varepsilon > 0$,
 there exists a `NeuralFieldProcess` approximating $P$ uniformly over all $t \in \mathbb{Z}$ with
 mean-square error $< \varepsilon$. -/
 theorem exists_neuralFieldProcess_l2_approx_lt
@@ -668,11 +888,10 @@ theorem exists_neuralFieldProcess_l2_approx_lt
     ∃ N : NeuralFieldProcess kind σ Q Ω μ,
       ∀ t : ℤ, ∫ ω, ‖P.X t ω - N.toL2QProcess.X t ω‖ ^ 2 ∂μ < ε := by
   obtain ⟨N, -, hlim⟩ := exists_neuralFieldProcess_seq_of_prop2 hQ_meas hQ_fin P h0 hP hUA
-  obtain ⟨M₀, hM₀⟩ := hlim hε
-  obtain ⟨L₀, hL₀⟩ := hM₀ M₀ le_rfl
-  exact ⟨N M₀ L₀, hL₀ L₀ le_rfl⟩
+  obtain ⟨M₀, L₀, hML₀⟩ := hlim hε
+  exact ⟨N M₀ L₀, hML₀ M₀ le_rfl L₀ le_rfl⟩
 
-/-- **Proposition 2 + Remark 1 (, , $\varepsilon$-form)**:
+/-- **Proposition C.1 + Remark 3.1 ($\varepsilon$-form)**:
 real-valued `NeuralFieldProcess` approximation with real weights and scores when $X_t$ is
 real-valued. -/
 theorem exists_real_neuralFieldProcess_l2_approx_lt
@@ -687,10 +906,9 @@ theorem exists_real_neuralFieldProcess_l2_approx_lt
       ∀ t : ℤ, ∫ ω, ‖P.X t ω - N.toL2QProcess.X t ω‖ ^ 2 ∂μ < ε := by
   obtain ⟨N, hML, hR, hlim⟩ :=
     exists_real_neuralFieldProcess_seq_of_prop2 hQ_meas hQ_fin P h0 hP hreal hUA
-  obtain ⟨M₀, hM₀⟩ := hlim hε
-  obtain ⟨L₀, hL₀⟩ := hM₀ M₀ le_rfl
+  obtain ⟨M₀, L₀, hML₀⟩ := hlim hε
   obtain ⟨hR1, hR2, hR3⟩ := hR M₀ L₀
-  refine ⟨N M₀ L₀, hR1, fun m h hh ↦ hR2 m h ?_, hR3, hL₀ L₀ le_rfl⟩
+  refine ⟨N M₀ L₀, hR1, fun m h hh ↦ hR2 m h ?_, hR3, hML₀ M₀ le_rfl L₀ le_rfl⟩
   rwa [(hML M₀ L₀).2] at hh
 
 end PropositionTwoSection

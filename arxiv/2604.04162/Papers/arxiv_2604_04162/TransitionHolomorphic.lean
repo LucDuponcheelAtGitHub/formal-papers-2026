@@ -39,9 +39,9 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
 ## Source correspondence
 
 - `Revised_Laplace_ghosts.tex`:
-  - Lemma `\label{lem:prehol}` (L200–224): `lem_prehol`, `lem_prehol_of_finite_poles`.
-  - Theorem `\label{thm:hol}` (L226–297): `thm_hol`, `eq_of_isLaplacePair_of_differentiableOn`.
-  - Corollary `\label{cor:finitepoles}` (L299–334): `cor_finitepoles`,
+  - Lemma 3.1 (L200–224): `lem_prehol`, `lem_prehol_of_finite_poles`.
+  - Theorem 3.2 (L226–297): `thm_hol`, `eq_of_isLaplacePair_of_differentiableOn`.
+  - Corollary 3.3 (L299–334): `cor_finitepoles`,
     `cor_finitepoles_of_separatrix`.
 -/
 

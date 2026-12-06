@@ -65,19 +65,20 @@ table.
 
 ## Source correspondence
 
-- `multiset-counting.tex` (`arXiv:2606.05218v1`), Section 5:
-  - `\label{MltMonadDef}`: `mltUnit`, `mltFlatten`, `mltMonad`, and their algebraic, monad, and
-    size identities.
-  - Lines 1077–1087: `bordaFlattenExample`.
-  - Lines 1089–1128 and `\label{PrefSeqTable}`: `weightedBallot`, `bordaCount`,
-    `bordaPrefTable`, `bordaPrefTable_eq`, `bordaPrefTable_size`, `bordaPrefTable_winner`.
+- `multiset-counting.tex` (`arXiv:2606.05218v1`), Section 5 (`multiset-counting.tex:1042-1138`):
+  - Definition 5.1 (`multiset-counting.tex:1054-1071`): `mltUnit`, `mltFlatten`, `mltMonad`, and
+    their algebraic, monad, and size identities.
+  - `multiset-counting.tex:1077-1087`: `bordaFlattenExample`.
+  - `multiset-counting.tex:1089-1127` and Equation (6) (`multiset-counting.tex:811-830`):
+    `weightedBallot`, `bordaCount`, `bordaPrefTable`, `bordaPrefTable_eq`, `bordaPrefTable_size`,
+    `bordaPrefTable_winner`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_05218
 
@@ -87,7 +88,7 @@ universe u
 
 /-- The monadic unit `mltUnit x = 1|x⟩` embedding `x : X` into `NatMlt X` as a singleton
 multiset. -/
-noncomputable def mltUnit {X : Type*} (x : X) : NatMlt X :=
+@[expose, nolint defsWithUnderscore] noncomputable def mltUnit {X : Type*} (x : X) : NatMlt X :=
   Finsupp.unit x
 
 /-- Definitional unfolding of `mltUnit`. -/
@@ -106,7 +107,8 @@ theorem mltUnit_apply {X : Type*} [DecidableEq X] (x y : X) :
 
 /-- The monadic flattening homomorphism `mltFlatten : NatMlt (NatMlt X) →+ NatMlt X` sending
 `∑ i, nᵢ |φᵢ⟩` to `∑ i, nᵢ • φᵢ`. -/
-noncomputable def mltFlatten {X : Type*} : NatMlt (NatMlt X) →+ NatMlt X :=
+@[expose, nolint defsWithUnderscore] noncomputable def mltFlatten {X : Type*} :
+    NatMlt (NatMlt X) →+ NatMlt X :=
   Finsupp.flatten
 
 /-- Definitional unfolding of `mltFlatten`. -/
@@ -183,7 +185,7 @@ theorem mltSize_mltFlatten {X : Type*} (Φ : NatMlt (NatMlt X)) :
 
 /-- The multiset monad `NatMlt` on `Type u`, with unit `mltUnit` and multiplication
 `mltFlatten`. -/
-noncomputable def mltMonad : CategoryTheory.Monad (Type u) :=
+@[expose, nolint defsWithUnderscore] noncomputable def mltMonad : CategoryTheory.Monad (Type u) :=
   CategoryTheory.Monad.finsuppMonad ℕ
 
 /-- Object action of `mltMonad`. -/
@@ -222,7 +224,8 @@ theorem bordaFlattenExample :
 
 /-- Weighted ballot `weightedBallot weights ballot` assigning weight `wᵢ` from `weights` to the
 corresponding candidate `xᵢ` in `ballot` and summing the resulting kets. -/
-noncomputable def weightedBallot {X : Type*} (weights : List ℕ) (ballot : Lst X) : NatMlt X :=
+@[expose, nolint defsWithUnderscore] noncomputable def weightedBallot {X : Type*}
+    (weights : List ℕ) (ballot : Lst X) : NatMlt X :=
   (List.zipWith (fun w x ↦ ket w x) weights ballot).sum
 
 /-- Definitional unfolding of `weightedBallot`. -/
@@ -266,7 +269,8 @@ theorem mltSize_weightedBallot_of_le {X : Type*} (weights : List ℕ) (ballot : 
 /-- General De Borda count homomorphism `bordaCount weights : NatMlt (Lst X) →+ NatMlt X`
 summing `n • weightedBallot weights ballot` over all preference lists `ballot` with multiplicity
 `n`. -/
-noncomputable def bordaCount {X : Type*} (weights : List ℕ) : NatMlt (Lst X) →+ NatMlt X :=
+@[expose, nolint defsWithUnderscore] noncomputable def bordaCount {X : Type*} (weights : List ℕ) :
+    NatMlt (Lst X) →+ NatMlt X :=
   Finsupp.liftAddHom fun ballot ↦ (smulAddHom ℕ (NatMlt X)).flip (weightedBallot weights ballot)
 
 /-- Definitional unfolding of `bordaCount`. -/
@@ -333,7 +337,7 @@ theorem bordaCount_size {X : Type*} (weights : List ℕ) (Φ : NatMlt (Lst X))
 
 /-- The 100-voter preference multiset `bordaPrefTable : NatMlt (Lst Cand4)` from the 11-column
 four-candidate preference table. -/
-noncomputable def bordaPrefTable : NatMlt (Lst Cand4) :=
+@[expose, nolint defsWithUnderscore] noncomputable def bordaPrefTable : NatMlt (Lst Cand4) :=
   ket 7 [.a, .b, .d, .c] + ket 2 [.a, .c, .d, .b] + ket 7 [.a, .d, .c, .b] +
     ket 8 [.b, .a, .c, .d] + ket 7 [.b, .c, .d, .a] + ket 19 [.b, .d, .c, .a] +
     ket 12 [.c, .a, .d, .b] + ket 12 [.d, .a, .b, .c] + ket 8 [.d, .a, .c, .b] +

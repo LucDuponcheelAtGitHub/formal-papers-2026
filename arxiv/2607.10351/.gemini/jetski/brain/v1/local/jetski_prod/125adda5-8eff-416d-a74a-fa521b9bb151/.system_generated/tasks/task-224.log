@@ -1,0 +1,8 @@
+✔ [8190/8194] Built Papers.arxiv_2607_10351.FullUnitGroup (7.9s)
+✔ [8192/8194] Built Papers.arxiv_2607_10351.FinitePresentability (11s)
+Build completed successfully (8194 jobs).
+duplicate-declarations: checked 12 local modules and 6500 dependency modules; no duplicate declarations.
+axioms: audited 1076 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.Algebra.KTheory.ara_brustenga_cortinas_exact_seq_k1_k2"]
+[«arxiv-2607-10351»/Papers_arxiv_2607_10351:default] Axiom audit: 7128 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.Algebra.KTheory.LeavittPathAlgebra.ExactSequence.0.PaperLib.Algebra.KTheory.ara_brustenga_cortinas_exact_seq_k1_k2.megatheoremAx, propext]
+-- Linting passed for «arxiv-2607-10351»/Papers_arxiv_2607_10351:default.

@@ -65,7 +65,8 @@ section GlobalObjectives
 
 /-- Surface-centered 1D HLLC normal contact velocity across a cell face from left (`+`) and right
 (`-`) states along unit normal `n_f`. -/
-@[expose] def faceHLLCNormalVel (P_pos P_neg α_pos α_neg : ℝ)
+@[expose]
+def faceHLLCNormalVel (P_pos P_neg α_pos α_neg : ℝ)
     (v_pos v_neg n_f : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (α_pos * inner ℝ v_pos n_f + α_neg * inner ℝ v_neg n_f + P_pos - P_neg) / (α_pos + α_neg)
 
@@ -85,7 +86,8 @@ theorem faceHLLCNormalVel_eq_hllcAcousticStarVel (P_pos P_neg α_pos α_neg : �
 
 /-- Global trapezoidal least-squares velocity objective (EUCCLHYD) summed over faces `F` with
 endpoints `x₀ f` and `x₁ f`. -/
-@[expose] def euclhydGlobalVelObj {ι ν : Type*} (F : Finset ι) (x₀ x₁ : ι → ν)
+@[expose]
+def euclhydGlobalVelObj {ι ν : Type*} (F : Finset ι) (x₀ x₁ : ι → ν)
     (L α₀_pm α₁_pm VStar₀ VStar₁ : ι → ℝ)
     (n : ι → EuclideanSpace ℝ (Fin 2)) (v : ν → EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ∑ f ∈ F, ((1 / 2 : ℝ) * L f * α₀_pm f * (inner ℝ (v (x₀ f)) (n f) - VStar₀ f) ^ 2 +
@@ -100,7 +102,8 @@ theorem euclhydGlobalVelObj_def {ι ν : Type*} (F : Finset ι) (x₀ x₁ : ι 
 
 /-- Global Simpson least-squares velocity objective on quadratic edges with independent edge
 midpoint velocities `v_mid` and endpoint/midpoint normals `n₀, n_m, n₁`. -/
-@[expose] def quadraticEdgeGlobalVelObj {ι ν : Type*} (F : Finset ι) (x₀ x₁ : ι → ν)
+@[expose]
+def quadraticEdgeGlobalVelObj {ι ν : Type*} (F : Finset ι) (x₀ x₁ : ι → ν)
     (L α₀_pm α_m_pm α₁_pm VStar₀ VStar_m VStar₁ : ι → ℝ)
     (n₀ n_m n₁ : ι → EuclideanSpace ℝ (Fin 2))
     (v : ν → EuclideanSpace ℝ (Fin 2)) (v_mid : ι → EuclideanSpace ℝ (Fin 2)) : ℝ :=
@@ -120,7 +123,8 @@ theorem quadraticEdgeGlobalVelObj_def {ι ν : Type*} (F : Finset ι) (x₀ x₁
 
 /-- Coupled straight-edge Simpson global least-squares velocity objective using the linear
 edge-midpoint velocity `(1 / 2) • (v (x₀ f) + v (x₁ f))`. -/
-@[expose] def linearEdgeGlobalVelObj {ι ν : Type*} (F : Finset ι) (x₀ x₁ : ι → ν)
+@[expose]
+def linearEdgeGlobalVelObj {ι ν : Type*} (F : Finset ι) (x₀ x₁ : ι → ν)
     (L α₀_pm α_m_pm α₁_pm VStar₀ VStar_m VStar₁ : ι → ℝ)
     (n : ι → EuclideanSpace ℝ (Fin 2)) (v : ν → EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ∑ f ∈ F, ((1 / 6 : ℝ) * L f * α₀_pm f * (inner ℝ (v (x₀ f)) (n f) - VStar₀ f) ^ 2 +
@@ -174,7 +178,8 @@ theorem simpson_midpoint_split_identity (u₀ u₁ Vm : ℝ) :
 
 /-- Acoustic-impedance-weighted approximation `δ\mathcal{V}^f` of the normal velocity jump
 `(ṽ₁ - ṽ₀) · n^f` across a face from the cell-side edge jumps. -/
-@[expose] def faceDeltaVelApprox (α_m_pos α_m_neg : ℝ)
+@[expose]
+def faceDeltaVelApprox (α_m_pos α_m_neg : ℝ)
     (v₀_pos v₁_pos v₀_neg v₁_neg n_f : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   inner ℝ (α_m_pos • (v₁_pos - v₀_pos) + α_m_neg • (v₁_neg - v₀_neg)) n_f / (α_m_pos + α_m_neg)
 
@@ -186,7 +191,8 @@ theorem faceDeltaVelApprox_def (α_m_pos α_m_neg : ℝ)
 
 /-- Uncoupled global least-squares objective with prescribed normal velocity jump parameter `δV`
 on each face. -/
-@[expose] def uncoupledLinearGlobalVelObj {ι ν : Type*} (F : Finset ι) (x₀ x₁ : ι → ν)
+@[expose]
+def uncoupledLinearGlobalVelObj {ι ν : Type*} (F : Finset ι) (x₀ x₁ : ι → ν)
     (L α₀_pm α_m_pm α₁_pm VStar₀ VStar_m VStar₁ δV : ι → ℝ)
     (n : ι → EuclideanSpace ℝ (Fin 2)) (v : ν → EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ∑ f ∈ F, ((1 / 6 : ℝ) * L f * α₀_pm f * (inner ℝ (v (x₀ f)) (n f) - VStar₀ f) ^ 2 +
@@ -222,7 +228,8 @@ theorem uncoupledLinearGlobalVelObj_eq_linear_of_exact_jump {ι ν : Type*} (F :
   rw [inner_sub_left]; linear_combination (L f * α_m_pm f) * hs
 
 /-- Reduced target normal velocity at the `x₀` endpoint of face `f`. -/
-@[expose] def uncoupledFaceVelLeft (α₀_pm α_m_pm VStar₀ VStar_m δV : ℝ) : ℝ :=
+@[expose]
+def uncoupledFaceVelLeft (α₀_pm α_m_pm VStar₀ VStar_m δV : ℝ) : ℝ :=
   (α₀_pm * VStar₀ + 2 * α_m_pm * (VStar_m - (1 / 2 : ℝ) * δV)) / (α₀_pm + 2 * α_m_pm)
 
 theorem uncoupledFaceVelLeft_def (α₀_pm α_m_pm VStar₀ VStar_m δV : ℝ) :
@@ -231,7 +238,8 @@ theorem uncoupledFaceVelLeft_def (α₀_pm α_m_pm VStar₀ VStar_m δV : ℝ) :
         (α₀_pm + 2 * α_m_pm) := rfl
 
 /-- Reduced target normal velocity at the `x₁` endpoint of face `f`. -/
-@[expose] def uncoupledFaceVelRight (α₁_pm α_m_pm VStar₁ VStar_m δV : ℝ) : ℝ :=
+@[expose]
+def uncoupledFaceVelRight (α₁_pm α_m_pm VStar₁ VStar_m δV : ℝ) : ℝ :=
   (α₁_pm * VStar₁ + 2 * α_m_pm * (VStar_m + (1 / 2 : ℝ) * δV)) / (α₁_pm + 2 * α_m_pm)
 
 theorem uncoupledFaceVelRight_def (α₁_pm α_m_pm VStar₁ VStar_m δV : ℝ) :
@@ -241,7 +249,8 @@ theorem uncoupledFaceVelRight_def (α₁_pm α_m_pm VStar₁ VStar_m δV : ℝ) 
 
 /-- Reduced global least-squares velocity objective combining endpoint and midpoint contributions
 into a single quadratic term at each half-face endpoint. -/
-@[expose] def reducedLinearGlobalVelObj {ι ν : Type*} (F : Finset ι) (x₀ x₁ : ι → ν)
+@[expose]
+def reducedLinearGlobalVelObj {ι ν : Type*} (F : Finset ι) (x₀ x₁ : ι → ν)
     (L α₀_pm α_m_pm α₁_pm VStar₀ VStar_m VStar₁ δV : ι → ℝ)
     (n : ι → EuclideanSpace ℝ (Fin 2)) (v : ν → EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ∑ f ∈ F, (((1 / 6 : ℝ) * α₀_pm f + (1 / 3 : ℝ) * α_m_pm f) * L f *
@@ -349,7 +358,8 @@ end SplittingAndUncoupling
 section HalfEdgeAndVertexwise
 
 /-- Endpoint vertex associated with half-edge `e : ι × Fin 2` (`0` at `x₀`, `1` at `x₁`). -/
-@[expose] def halfEdgeVertex {ι ν : Type*} (x₀ x₁ : ι → ν) (e : ι × Fin 2) : ν :=
+@[expose]
+def halfEdgeVertex {ι ν : Type*} (x₀ x₁ : ι → ν) (e : ι × Fin 2) : ν :=
   if e.2 = 0 then x₀ e.1 else x₁ e.1
 
 theorem halfEdgeVertex_def {ι ν : Type*} (x₀ x₁ : ι → ν) (e : ι × Fin 2) :
@@ -360,7 +370,8 @@ theorem halfEdgeVertex_def {ι ν : Type*} (x₀ x₁ : ι → ν) (e : ι × Fi
     halfEdgeVertex x₀ x₁ (f, 1) = x₁ f := rfl
 
 /-- Endpoint-selected field value on half-edge `e : ι × Fin 2` (`a₀` on `e₀`, `a₁` on `e₁`). -/
-@[expose] def halfEdgeCornerVal {ι α : Type*} (a₀ a₁ : ι → α) (e : ι × Fin 2) : α :=
+@[expose]
+def halfEdgeCornerVal {ι α : Type*} (a₀ a₁ : ι → α) (e : ι × Fin 2) : α :=
   if e.2 = 0 then a₀ e.1 else a₁ e.1
 
 theorem halfEdgeCornerVal_def {ι α : Type*} (a₀ a₁ : ι → α) (e : ι × Fin 2) :
@@ -371,7 +382,8 @@ theorem halfEdgeCornerVal_def {ι α : Type*} (a₀ a₁ : ι → α) (e : ι ×
     halfEdgeCornerVal a₀ a₁ (f, 1) = a₁ f := rfl
 
 /-- Finite set of half-edges `(f, k) ∈ F ×ˢ univ` incident to vertex `x`. -/
-@[expose] def incidentHalfEdges {ι ν : Type*} [DecidableEq ν] (F : Finset ι)
+@[expose]
+def incidentHalfEdges {ι ν : Type*} [DecidableEq ν] (F : Finset ι)
     (x₀ x₁ : ι → ν) (x : ν) : Finset (ι × Fin 2) :=
   (F ×ˢ (Finset.univ : Finset (Fin 2))).filter fun e ↦ halfEdgeVertex x₀ x₁ e = x
 

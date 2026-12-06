@@ -33,7 +33,7 @@ and $n \widehat{V}_j^{\mathrm{Hajek}}$ (`eqn:vht`) under `(SA1)`–`(SA3)` for
 ## Source correspondence
 
 Source: `main.tex` (`arXiv:2605.03285`), Section 3.4
-(`\label{eqn:vht}`, `main.tex:771-784`).
+(Equation (7), `main.tex:771-784`).
 -/
 
 open MeasureTheory ProbabilityTheory Filter
@@ -91,7 +91,7 @@ theorem tendstoInMeasure_htAreaATE_sub
     (hA2 : IsSampleUnconfounded P (X 0) (Z 0) (T 0) (S 0) (Y 0) (hX 0) (hZ 0))
     (hov : HasAreaCausalOverlap πS πA₀ e₀)
     (hA4 : IsAreaIgnorable P (X 0) (Z 0) (A 0) (T 0) (S 0) (Y 0) (hX 0) (hZ 0)) (j : 𝒜)
-    (hSA1 : HasSecondMoments P (Y 0))
+    (hSA1 : HasSecondMoments P (T 0) (Y 0))
     (hSA2 : HasQuarterRateConvergence P (X 0) (Z 0) (S 0) m₀ e₀ πA₀ mHat eHat πAHat j)
     (hθ_meas : ∀ n k, Measurable (θHat n k))
     (hSA3 : ∀ n, IsCrossFittedIndep P (fold n) (θHat n) (unitTuple Y X Z T A S))
@@ -174,7 +174,7 @@ private lemma tendstoInMeasure_drScore_diff_sq_zero
     (hm₀ : IsOutcomeRegression P (X 0) (Z 0) (T 0) (S 0) (realizedOutcome (T 0) (Y 0)) m₀)
     (hA2 : IsSampleUnconfounded P (X 0) (Z 0) (T 0) (S 0) (Y 0) (hX 0) (hZ 0))
     (hov : HasAreaCausalOverlap πS πA₀ e₀) (j : 𝒜)
-    (hSA1 : HasSecondMoments P (Y 0))
+    (hSA1 : HasSecondMoments P (T 0) (Y 0))
     (hSA2 : HasQuarterRateConvergence P (X 0) (Z 0) (S 0) m₀ e₀ πA₀ mHat eHat πAHat j)
     (hθ_meas : ∀ n k, Measurable (θHat n k))
     (hSA3 : ∀ n, IsCrossFittedIndep P (fold n) (θHat n) (unitTuple Y X Z T A S))
@@ -193,50 +193,165 @@ private lemma tendstoInMeasure_drScore_diff_sq_zero
         (realizedOutcome (T i.1) (Y i.1) ω)
         (X i.1 ω) (Z i.1 ω) (T i.1 ω) (A i.1 ω) (S i.1 ω)) ^ 2)
       atTop 0 := by
+  classical
+  obtain ⟨_, _, _, _, hm_m, _, _, hm_2, _, _⟩ := hSA2.1
+  have hY_2Q : ∀ t, MemLp (Y 0 t) 2 (sampledMeasure P (S 0)) := fun t ↦
+    memLp_two_potential_sampled_of_realized (hX 0) (hZ 0) (hA 0) (hT 0) (hS 0)
+      (hY_meas 0 false) (hY_meas 0 true) hSA1 hπS he₀ hA2 hov t
+  have hm₀_2Q : ∀ t, MemLp (fun ω' ↦ m₀ t (X 0 ω') (Z 0 ω')) 2 (sampledMeasure P (S 0)) :=
+    fun t ↦ memLp_two_outcomeReg_of_sampled (hX 0) (hZ 0) (hA 0) (hT 0) (hS 0)
+      (hY_meas 0 false) (hY_meas 0 true) (hY_2Q false) (hY_2Q true) hπS he₀ hm₀ hA2 hov t
+  let nrm : Bool → Θ → ℝ := fun t θ ↦ l2SurveyNorm P (X 0) (Z 0) (S 0) (mEval θ t) (m₀ t)
+  have hnrm_meas : ∀ t, Measurable (nrm t) := fun t ↦ by
+    let g : Θ × Ω → ℝ :=
+      fun p ↦ (mEval p.1 t (X 0 p.2) (Z 0 p.2) - m₀ t (X 0 p.2) (Z 0 p.2)) ^ 2
+    have hg : Measurable g :=
+      (((hmEval t).comp (measurable_fst.prodMk
+        (((hX 0).comp measurable_snd).prodMk ((hZ 0).comp measurable_snd)))).sub
+        ((isOutcomeRegression_meas hm₀ t).comp
+          (((hX 0).comp measurable_snd).prodMk ((hZ 0).comp measurable_snd)))).pow_const 2
+    exact hg.stronglyMeasurable.integral_prod_right'.measurable.sqrt
+  let goodM : (Bool → 𝒳 → 𝒵 → ℝ) → Prop := fun m ↦
+    l2SurveyNorm P (X 0) (Z 0) (S 0) (m false) (m₀ false) ≤ 1 ∧
+      l2SurveyNorm P (X 0) (Z 0) (S 0) (m true) (m₀ true) ≤ 1
+  have hgood_θ : MeasurableSet {θ : Θ | goodM (mEval θ)} :=
+    ((hnrm_meas false) measurableSet_Iic).inter ((hnrm_meas true) measurableSet_Iic)
+  let mEval' : Θ → Bool → 𝒳 → 𝒵 → ℝ := fun θ ↦ if goodM (mEval θ) then mEval θ else m₀
+  let mHat' : ℕ → Fin K → Ω → Bool → 𝒳 → 𝒵 → ℝ :=
+    fun n k ω ↦ if goodM (mHat n k ω) then mHat n k ω else m₀
+  have hm_eq' : ∀ n k ω, mHat' n k ω = mEval' (θHat n k ω) := fun n k ω ↦ by
+    dsimp only [mHat', mEval']; rw [hm_eq n k ω]
+  have hmEval' : ∀ b, Measurable (fun p : Θ × 𝒳 × 𝒵 ↦ mEval' p.1 b p.2.1 p.2.2) := fun b ↦ by
+    have heq : (fun p : Θ × 𝒳 × 𝒵 ↦ mEval' p.1 b p.2.1 p.2.2) =
+        fun p ↦ if goodM (mEval p.1) then mEval p.1 b p.2.1 p.2.2 else m₀ b p.2.1 p.2.2 := by
+      ext p; dsimp only [mEval']; split_ifs <;> rfl
+    rw [heq]
+    exact Measurable.ite (hgood_θ.preimage measurable_fst) (hmEval b)
+      ((isOutcomeRegression_meas hm₀ b).comp measurable_snd)
+  have hm_m' : ∀ n k t, Measurable (fun p : Ω × 𝒳 × 𝒵 ↦ mHat' n k p.1 t p.2.1 p.2.2) :=
+    fun n k t ↦ by
+      have heq : (fun p : Ω × 𝒳 × 𝒵 ↦ mHat' n k p.1 t p.2.1 p.2.2) =
+          fun p ↦ mEval' (θHat n k p.1) t p.2.1 p.2.2 := by
+        ext p; rw [hm_eq' n k p.1]
+      rw [heq]; exact (hmEval' t).comp (((hθ_meas n k).comp measurable_fst).prodMk measurable_snd)
+  have hm_2' : ∀ n k ω t,
+      MemLp (fun ω' ↦ mHat' n k ω t (X 0 ω') (Z 0 ω')) 2 (sampledMeasure P (S 0)) :=
+    fun n k ω t ↦ by
+      dsimp only [mHat']; split_ifs
+      · exact hm_2 n k ω t
+      · exact hm₀_2Q t
+  have hSA2' : HasQuarterRateConvergence P (X 0) (Z 0) (S 0) m₀ e₀ πA₀ mHat' eHat πAHat j := by
+    obtain ⟨δ, C_π, hδ, hC_π, _, he_m, hπA_m, _, he_ov, hπA_bd⟩ := hSA2.1
+    refine ⟨⟨δ, C_π, hδ, hC_π, hm_m', he_m, hπA_m, hm_2', he_ov, hπA_bd⟩,
+      fun k t ↦ tendstoInMeasure_of_abs_le_ae (fun n ↦ Eventually.of_forall fun ω ↦ ?_)
+        (hSA2.2.1 k t), hSA2.2.2.1, hSA2.2.2.2⟩
+    have hnn : 0 ≤ l2SurveyNorm P (X 0) (Z 0) (S 0) (mHat' n k ω t) (m₀ t) := by
+      rw [l2SurveyNorm_def]; exact Real.sqrt_nonneg _
+    rw [abs_of_nonneg (mul_nonneg (by positivity) hnn)]
+    dsimp only [mHat']; split_ifs
+    · exact le_rfl
+    · simp only [l2SurveyNorm_def, sub_self, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+        zero_pow, integral_zero, Real.sqrt_zero, mul_zero]
+      exact mul_nonneg (by positivity) (Real.sqrt_nonneg _)
+  have hm_l2_bd' : ∀ n k ω t, l2SurveyNorm P (X 0) (Z 0) (S 0) (mHat' n k ω t) (m₀ t) ≤ 1 :=
+    fun n k ω t ↦ by
+      dsimp only [mHat']; split_ifs with hgood
+      · cases t
+        · exact hgood.1
+        · exact hgood.2
+      · simp [l2SurveyNorm_def]
   let 𝒲_t := (ℝ × ℝ) × (𝒳 × 𝒵) × (Bool × 𝒜 × Bool)
-  let Δs : Θ → 𝒲_t → ℝ := fun θ w ↦
-    drScore πS (areaProb P (A 0)) (mEval θ) (eEval θ) (πAEval θ) j
+  let Δs' : Θ → 𝒲_t → ℝ := fun θ w ↦
+    drScore πS (areaProb P (A 0)) (mEval' θ) (eEval θ) (πAEval θ) j
       (if w.2.2.1 then w.1.2 else w.1.1) w.2.1.1 w.2.1.2 w.2.2.1 w.2.2.2.1 w.2.2.2.2 -
     drScore πS (areaProb P (A 0)) m₀ e₀ πA₀ j
       (if w.2.2.1 then w.1.2 else w.1.1) w.2.1.1 w.2.1.2 w.2.2.1 w.2.2.2.1 w.2.2.2.2
-  have hΔs_meas : Measurable (Function.uncurry Δs) :=
-    (measurable_drScore_theta_w hπS j hmEval heEval hπAEval).sub
+  have hΔs'_meas : Measurable (Function.uncurry Δs') :=
+    (measurable_drScore_theta_w hπS j hmEval' heEval hπAEval).sub
       ((measurable_drScore_w hπS hπA₀ he₀ hm₀ j).comp measurable_snd)
   have hy_eq : ∀ m ω', (if T m ω' = true then Y m true ω' else Y m false ω') = Y m (T m ω') ω' :=
     fun m ω' ↦ by cases T m ω' <;> rfl
-  have hΔs_pt : ∀ n k ω ω', Δs (θHat n k ω) (unitTuple Y X Z T A S 0 ω') =
-      drScore πS (areaProb P (A 0)) (mHat n k ω) (eHat n k ω) (πAHat n k ω) j
+  have hΔs'_pt : ∀ n k ω ω', Δs' (θHat n k ω) (unitTuple Y X Z T A S 0 ω') =
+      drScore πS (areaProb P (A 0)) (mHat' n k ω) (eHat n k ω) (πAHat n k ω) j
         (realizedOutcome (T 0) (Y 0) ω') (X 0 ω') (Z 0 ω') (T 0 ω') (A 0 ω') (S 0 ω') -
       drScore πS (areaProb P (A 0)) m₀ e₀ πA₀ j
         (realizedOutcome (T 0) (Y 0) ω') (X 0 ω') (Z 0 ω') (T 0 ω') (A 0 ω') (S 0 ω') := by
-    intro n k ω ω'; dsimp only [Δs]; rw [unitTuple_def]; dsimp only
-    rw [hy_eq 0 ω', ← hm_eq, ← he_eq, ← hπA_eq, ← realizedOutcome_apply (T 0) (Y 0) ω']
-  have hlim : ∀ k, Tendsto (fun n ↦ ∫ ω, (∫ ω', Δs (θHat n k ω)
+    intro n k ω ω'; dsimp only [Δs']; rw [unitTuple_def]; dsimp only
+    rw [hy_eq 0 ω', ← hm_eq', ← he_eq, ← hπA_eq, ← realizedOutcome_apply (T 0) (Y 0) ω']
+  have hlim' : ∀ k, Tendsto (fun n ↦ ∫ ω, (∫ ω', Δs' (θHat n k ω)
       (unitTuple Y X Z T A S 0 ω') ^ 2 ∂P) ∂P) atTop (𝓝 0) := fun k ↦ by
-    simp_rw [hΔs_pt]
+    simp_rw [hΔs'_pt]
     exact tendsto_integral_drScore_diff_sq_zero (hX 0) (hZ 0) (hA 0) (hT 0) (hS 0)
-      (hY_meas 0 false) (hY_meas 0 true) hπS hπA₀ he₀ hm₀ hA2 hov j hSA1 hSA2 k
-  refine (tendstoInMeasure_fold_sampleMean_sq_zero
-    (measurable_unitTuple hX hZ hA hT hS hY_meas) hident hθ_meas hSA3 hΔs_meas
-    (fun n i ↦ by
-      have hm := memLp_drScore_diff_joint hX hZ hA hT hS hY_meas hident hπS hπA₀ he₀ hm₀ hA2 hov j
-        hSA1 hSA2 hθ_meas hSA3 hmEval heEval hπAEval hm_eq he_eq hπA_eq n i
-      refine hm.ae_eq (Eventually.of_forall fun ω ↦ ?_)
-      dsimp only [Δs]; rw [unitTuple_def]; dsimp only
-      rw [hy_eq i.1 ω, ← hm_eq, ← he_eq, ← hπA_eq, ← realizedOutcome_apply (T i.1) (Y i.1) ω])
-    hlim).congr'
-    (Eventually.of_forall fun n ↦ Eventually.of_forall fun ω ↦ by
-      congr 1; refine Finset.sum_congr rfl fun i _ ↦ congrArg (· ^ 2) (by
-        have hcf_m : crossFittedOutcomeReg (fold n) (mHat n · ω) i = mHat n (fold n i) ω := by
-          ext t x z; simp
-        have hcf_e : crossFittedPropensity (fold n) (eHat n · ω) i = eHat n (fold n i) ω := by
-          ext x z; simp
-        have hcf_π : crossFittedAreaProb (fold n) (πAHat n · ω) i = πAHat n (fold n i) ω := by
-          ext a x z; simp
-        dsimp only [Δs]; rw [unitTuple_def]; dsimp only
-        rw [hcf_m, hcf_e, hcf_π, hy_eq i.1 ω, ← hm_eq, ← he_eq, ← hπA_eq,
-          ← realizedOutcome_apply (T i.1) (Y i.1) ω]))
-    (Eventually.of_forall fun _ ↦ rfl)
+      (hY_meas 0 false) (hY_meas 0 true) hπS hπA₀ he₀ hm₀ hA2 hov j hSA1 hSA2' zero_le_one
+      hm_l2_bd' k
+  have hdiff' : TendstoInMeasure P (fun (n : ℕ) ω ↦ (n : ℝ)⁻¹ * ∑ i : Fin n,
+      (drScore πS (areaProb P (A 0)) (crossFittedOutcomeReg (fold n) (mHat' n · ω) i)
+        (crossFittedPropensity (fold n) (eHat n · ω) i)
+        (crossFittedAreaProb (fold n) (πAHat n · ω) i) j
+        (realizedOutcome (T i.1) (Y i.1) ω) (X i.1 ω) (Z i.1 ω) (T i.1 ω) (A i.1 ω) (S i.1 ω) -
+      drScore πS (areaProb P (A 0)) m₀ e₀ πA₀ j
+        (realizedOutcome (T i.1) (Y i.1) ω)
+        (X i.1 ω) (Z i.1 ω) (T i.1 ω) (A i.1 ω) (S i.1 ω)) ^ 2) atTop 0 := by
+    refine (tendstoInMeasure_fold_sampleMean_sq_zero
+      (measurable_unitTuple hX hZ hA hT hS hY_meas) hident hθ_meas hSA3 hΔs'_meas
+      (fun n i ↦ by
+        have hm := memLp_drScore_diff_joint hX hZ hA hT hS hY_meas hident hπS hπA₀ he₀ hm₀ hA2
+          hov j hSA1 hSA2' hm_l2_bd' hθ_meas hSA3 hmEval' heEval hπAEval hm_eq' he_eq hπA_eq n i
+        refine hm.ae_eq (Eventually.of_forall fun ω ↦ ?_)
+        dsimp only [Δs']; rw [unitTuple_def]; dsimp only
+        rw [hy_eq i.1 ω, ← hm_eq', ← he_eq, ← hπA_eq, ← realizedOutcome_apply (T i.1) (Y i.1) ω])
+      hlim').congr'
+      (Eventually.of_forall fun n ↦ Eventually.of_forall fun ω ↦ by
+        congr 1; refine Finset.sum_congr rfl fun i _ ↦ congrArg (· ^ 2) (by
+          have hcf_m : crossFittedOutcomeReg (fold n) (mHat' n · ω) i = mHat' n (fold n i) ω := by
+            ext t x z; simp
+          have hcf_e : crossFittedPropensity (fold n) (eHat n · ω) i = eHat n (fold n i) ω := by
+            ext x z; simp
+          have hcf_π : crossFittedAreaProb (fold n) (πAHat n · ω) i = πAHat n (fold n i) ω := by
+            ext a x z; simp
+          dsimp only [Δs']; rw [unitTuple_def]; dsimp only
+          rw [hcf_m, hcf_e, hcf_π, hy_eq i.1 ω, ← hm_eq', ← he_eq, ← hπA_eq,
+            ← realizedOutcome_apply (T i.1) (Y i.1) ω]))
+      (Eventually.of_forall fun _ ↦ rfl)
+  refine tendstoInMeasure_of_tendstoInMeasure_ne_tendsto_zero hdiff' ?_
+  have hbad : ∀ k : Fin K, Tendsto (fun n ↦ P {ω | ¬ goodM (mHat n k ω)}) atTop (𝓝 0) :=
+    fun k ↦ by
+      have h0 := tendsto_measure_not_le_one_of_quarter_rate (hSA2.2.1 k false)
+      have h1 := tendsto_measure_not_le_one_of_quarter_rate (hSA2.2.1 k true)
+      refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+        (by simpa only [add_zero] using h0.add h1) (fun _ ↦ zero_le) fun n ↦ ?_
+      calc P {ω | ¬ goodM (mHat n k ω)}
+          ≤ P ({ω | ¬ l2SurveyNorm P (X 0) (Z 0) (S 0) (mHat n k ω false) (m₀ false) ≤ 1} ∪
+              {ω | ¬ l2SurveyNorm P (X 0) (Z 0) (S 0) (mHat n k ω true) (m₀ true) ≤ 1}) :=
+            measure_mono fun ω hω ↦ by simp only [Set.mem_union, Set.mem_ofPred_eq]; tauto
+        _ ≤ P {ω | ¬ l2SurveyNorm P (X 0) (Z 0) (S 0) (mHat n k ω false) (m₀ false) ≤ 1} +
+            P {ω | ¬ l2SurveyNorm P (X 0) (Z 0) (S 0) (mHat n k ω true) (m₀ true) ≤ 1} :=
+            measure_union_le _ _
+  have hbad_sum : ∀ s : Finset (Fin K),
+      Tendsto (fun n ↦ ∑ k ∈ s, P {ω | ¬ goodM (mHat n k ω)}) atTop (𝓝 0) := fun s ↦ by
+    induction s using Finset.induction_on with
+    | empty => simp
+    | @insert k s hk ih =>
+        simpa only [Finset.sum_insert hk, add_zero] using (hbad k).add ih
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+    (hbad_sum Finset.univ) (fun _ ↦ zero_le) fun n ↦ ?_
+  refine (measure_mono (t := ⋃ k ∈ (Finset.univ : Finset (Fin K)),
+    {ω | ¬ goodM (mHat n k ω)}) fun ω hω ↦ ?_).trans (measure_biUnion_finset_le _ _)
+  by_cases hall : ∀ k, goodM (mHat n k ω)
+  · exfalso
+    have hm_eq_all : ∀ k, mHat' n k ω = mHat n k ω := fun k ↦ by
+      dsimp only [mHat']; split_ifs with hneg
+      · rfl
+      · exact absurd (hall k) hneg
+    have hcf_all : ∀ i : Fin n,
+        crossFittedOutcomeReg (fold n) (mHat' n · ω) i =
+          crossFittedOutcomeReg (fold n) (mHat n · ω) i := fun i ↦ by
+      ext t x z; simp [crossFittedOutcomeReg_apply, hm_eq_all]
+    apply hω
+    simp_rw [hcf_all]
+  · push Not at hall
+    rcases hall with ⟨k, hk⟩
+    exact Set.mem_biUnion (Finset.mem_univ k) hk
 
 private lemma tendstoInMeasure_drWeight₁_diff_sq_zero
     [MeasurableSingletonClass 𝒜]
@@ -311,7 +426,7 @@ theorem tendstoInMeasure_nha_htAreaVarEst
     (hA2 : IsSampleUnconfounded P (X 0) (Z 0) (T 0) (S 0) (Y 0) (hX 0) (hZ 0))
     (hov : HasAreaCausalOverlap πS πA₀ e₀)
     (hA4 : IsAreaIgnorable P (X 0) (Z 0) (A 0) (T 0) (S 0) (Y 0) (hX 0) (hZ 0)) (j : 𝒜)
-    (hSA1 : HasSecondMoments P (Y 0))
+    (hSA1 : HasSecondMoments P (T 0) (Y 0))
     (hSA2 : HasQuarterRateConvergence P (X 0) (Z 0) (S 0) m₀ e₀ πA₀ mHat eHat πAHat j)
     (hθ_meas : ∀ n k, Measurable (θHat n k))
     (hSA3 : ∀ n, IsCrossFittedIndep P (fold n) (θHat n) (unitTuple Y X Z T A S))
@@ -482,7 +597,7 @@ theorem tendstoInMeasure_nha_hajekAreaVarEst
     (hA2 : IsSampleUnconfounded P (X 0) (Z 0) (T 0) (S 0) (Y 0) (hX 0) (hZ 0))
     (hov : HasAreaCausalOverlap πS πA₀ e₀)
     (hA4 : IsAreaIgnorable P (X 0) (Z 0) (A 0) (T 0) (S 0) (Y 0) (hX 0) (hZ 0)) (j : 𝒜)
-    (hSA1 : HasSecondMoments P (Y 0))
+    (hSA1 : HasSecondMoments P (T 0) (Y 0))
     (hSA2 : HasQuarterRateConvergence P (X 0) (Z 0) (S 0) m₀ e₀ πA₀ mHat eHat πAHat j)
     (hθ_meas : ∀ n k, Measurable (θHat n k))
     (hSA3 : ∀ n, IsCrossFittedIndep P (fold n) (θHat n) (unitTuple Y X Z T A S))

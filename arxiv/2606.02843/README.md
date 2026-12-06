@@ -21,7 +21,6 @@ Lean 4 formalization of Tamás Gábriel, Máté Jánosik, Dávid Melján, and Be
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers.arxiv_2606_02843` (`Papers/arxiv_2606_02843.lean`) | Umbrella module re-exporting all 12 submodules |
 | `Papers/arxiv_2606_02843/Defs.lean` | Grid subsquares $[1, n]^2$, `IsPlaneLine`, `IsNoKPlusOneInLine`, `NoThreeInLine`, `EReal`-valued `pointSetDensity`, `monotoneEnvelope`, `IsSublinearLimiter` |
 | `Papers/arxiv_2606_02843/RationalPattern.lean` | Modular pattern `rationalPattern`, `unitFracSet`, `rationalLinearSet`, periodicity, and row/column/rectangle lower bounds |
 | `Papers/arxiv_2606_02843/UnitFracBound.lean` | Four-case slope bound `ncard_unitFracCore_inter_line_le` on $(m^2, h]^2$ |
@@ -33,7 +32,7 @@ Lean 4 formalization of Tamás Gábriel, Máté Jánosik, Dávid Melján, and Be
 | `Papers/arxiv_2606_02843/PrescribedDensity.lean` | Theorem 3.5: optimal density $c$ for every $c \in [0, 1]$ |
 | `Papers/arxiv_2606_02843/SublinearLimiter.lean` | Remark 4.2 properties, shell-sum upper bound, and Theorem 4.3: universal $H^2 / 4$ lower bound |
 | `Papers/arxiv_2606_02843/SublinearWitnesses.lean` | `IsSublinearLimiter` witnesses ($n^\alpha$, $c n^\alpha$, $\log n$, $c \log n$), Corollary 4.4 ($H^2/4$ and $H/4$), and jump-function failure |
-| `Papers/arxiv_2606_02843/ErrataCounterexamples.lean` | Compiling counterexamples for Remark 1.3 (in Problem 1.2), Eq. (2.1) in Claim 2.6, and raw base-10 truncations |
+| `Papers/arxiv_2606_02843/ErrataCounterexamples.lean` | Compiling counterexamples for Remark 1.3 (in Problem 1.2), Claim 2.5 ($p = 0$), Eq. (2.1) in Claim 2.6, and raw base-10 truncations |
 
 ## Source Correspondence
 
@@ -68,8 +67,8 @@ Statement discrepancies and proof-step notes observed when formalizing `toarxiv.
 
 ### 2. Claim 2.5: Unbound $n/m$ Typo and Domain Conditions
 
-- **Source location**: `toarxiv.tex`, Claim 2.5 (`arXiv:2606.02843v1`).
-- **Discrepancy**: The statement of Claim 2.5 prints the collinearity bound as "at most $\frac{n}{m}$ points in $S \cap [1, n]^2$" (with $m$ unbound, carried over from Claim 2.1), whereas the density denominator and proof use the rational ratio $p/q$. In addition, the source states $p, q \in \mathbb{N}$ with $p/q < 1$ and $(p, q) = 1$.
+- **Source location**: `toarxiv.tex`, lines 346–351 (Claim 2.5, `arXiv:2606.02843v1`).
+- **Discrepancy**: The statement of Claim 2.5 prints the collinearity bound as "at most $\frac{n}{m}$ points in $S \cap [1, n]^2$" (with $m$ unbound, carried over from Claim 2.1), whereas the density denominator and proof use the rational ratio $p/q$. In addition, the source states $p, q \in \mathbb{N}$ with $p/q < 1$ and $(p, q) = 1$; at $p = 0$ the density denominator vanishes (`claim2_5_zero_numerator_counterexample` in `ErrataCounterexamples.lean`).
 - **Repair**: Formalized in `exists_rational_linear_set`, `isNoKPlusOneInLine_rationalLinearSet`, and `pointSetDensity_rationalLinearSet` (`RationalLinear.lean`) with the intended collinearity bound $(p \cdot n) / q$, requiring $1 \le p$ (excluding the degenerate $p = 0$ case where the density denominator vanishes), omitting the redundant coprimality hypothesis $\gcd(p, q) = 1$, and generalizing $p/q < 1$ to $p \le q$.
 
 ### 3. Claim 2.6: Missing $n$ Factor in Eq. (2.1)

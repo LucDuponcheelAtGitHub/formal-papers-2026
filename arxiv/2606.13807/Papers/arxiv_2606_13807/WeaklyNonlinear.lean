@@ -14,7 +14,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-public import TauCeti.Analysis.Normed.Algebra.MatrixExponential
+import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -81,7 +81,7 @@ None. Routine nondegeneracy hypotheses such as `eps ≠ 0` are stated explicitly
 `eps` occurs.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -96,6 +96,7 @@ abbrev toEuclid {𝕜 : Type*} {n : ℕ} (x : Fin n → 𝕜) : EuclideanSpace �
   WithLp.toLp 2 x
 
 /-- Componentwise complex conjugate of a vector in `EuclideanSpace ℂ (Fin n)`. -/
+@[expose]
 def conjEuclid {n : ℕ} (r : EuclideanSpace ℂ (Fin n)) : EuclideanSpace ℂ (Fin n) :=
   toEuclid fun i => star (r i)
 
@@ -105,6 +106,7 @@ theorem conjEuclid_apply {n : ℕ} (r : EuclideanSpace ℂ (Fin n)) (i : Fin n) 
     conjEuclid r i = star (r i) := rfl
 
 /-- Canonical embedding of `EuclideanSpace ℝ (Fin n)` into `EuclideanSpace ℂ (Fin n)`. -/
+@[expose]
 def ofRealEuclid {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℂ (Fin n) :=
   toEuclid fun i => (x i : ℂ)
 
@@ -129,6 +131,7 @@ theorem ofRealEuclid_smul {n : ℕ} (c : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     ofRealEuclid (c • x) = (c : ℂ) • ofRealEuclid x := by ext i; simp
 
 /-- Componentwise real part of a vector in `EuclideanSpace ℂ (Fin n)`. -/
+@[expose]
 def reEuclid {n : ℕ} (z : EuclideanSpace ℂ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   toEuclid fun i => (z i).re
 
@@ -167,6 +170,7 @@ attribute [simp] WeaklyNonlinearSystem.skew_L
 
 /-- Two-dimensional harmonic oscillator system with skew-symmetric rotation matrix and zero
 nonlinearity. -/
+@[expose]
 def harmonicOscillatorSystem : WeaklyNonlinearSystem 2 where
   L := !![0, 1; -1, 0]
   skew_L := by ext i j; fin_cases i <;> fin_cases j <;> simp
@@ -185,6 +189,7 @@ theorem harmonicOscillatorSystem_L : harmonicOscillatorSystem.L = !![0, 1; -1, 0
 theorem harmonicOscillatorSystem_N : harmonicOscillatorSystem.N = 0 := rfl
 
 /-- Fast linear vector field `y ↦ (1 / eps) • toEuclid (sys.L *ᵥ y)`. -/
+@[expose]
 def linearField {n : ℕ} (sys : WeaklyNonlinearSystem n) (eps : ℝ)
     (y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) := (1 / eps) • toEuclid (sys.L *ᵥ y)
 
@@ -200,6 +205,7 @@ theorem linearField_apply {n : ℕ} (sys : WeaklyNonlinearSystem n) (eps : ℝ)
     linearField sys eps y i = (1 / eps) * (sys.L *ᵥ y) i := rfl
 
 /-- Full vector field `y ↦ (1 / eps) • toEuclid (sys.L *ᵥ y) + sys.N y`. -/
+@[expose]
 def weaklyNonlinearField {n : ℕ} (sys : WeaklyNonlinearSystem n) (eps : ℝ)
     (y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) := linearField sys eps y + sys.N y
 
@@ -216,6 +222,7 @@ theorem weaklyNonlinearField_apply {n : ℕ} (sys : WeaklyNonlinearSystem n) (ep
 
 /-- Predicate expressing that `y : ℝ → EuclideanSpace ℝ (Fin n)` solves the unperturbed linear
 oscillatory system `y'(t) = (1 / eps) • toEuclid (sys.L *ᵥ y t)` for all real times `t`. -/
+@[expose]
 def IsLinearOscillatorySol {n : ℕ} (sys : WeaklyNonlinearSystem n) (eps : ℝ)
     (y : ℝ → EuclideanSpace ℝ (Fin n)) : Prop := ∀ t : ℝ, HasDerivAt y (linearField sys eps (y t)) t
 
@@ -223,14 +230,14 @@ def IsLinearOscillatorySol {n : ℕ} (sys : WeaklyNonlinearSystem n) (eps : ℝ)
 theorem isLinearOscillatorySol_def {n : ℕ} (sys : WeaklyNonlinearSystem n) (eps : ℝ)
     (y : ℝ → EuclideanSpace ℝ (Fin n)) :
     IsLinearOscillatorySol sys eps y ↔ ∀ t : ℝ, HasDerivAt y (linearField sys eps (y t)) t :=
-  Iff.rfl
+  by rfl
 
 /-- Characterization of `IsLinearOscillatorySol` via pointwise derivatives. -/
 @[simp, grind =]
 theorem isLinearOscillatorySol_iff {n : ℕ} (sys : WeaklyNonlinearSystem n) (eps : ℝ)
     (y : ℝ → EuclideanSpace ℝ (Fin n)) :
     IsLinearOscillatorySol sys eps y ↔ ∀ t : ℝ, HasDerivAt y (linearField sys eps (y t)) t :=
-  Iff.rfl
+  by rfl
 
 /-- Pointwise derivative evaluation for `IsLinearOscillatorySol`. -/
 theorem isLinearOscillatorySol_apply {n : ℕ} {sys : WeaklyNonlinearSystem n} {eps : ℝ}
@@ -239,6 +246,7 @@ theorem isLinearOscillatorySol_apply {n : ℕ} {sys : WeaklyNonlinearSystem n} {
 
 /-- Predicate expressing that `y : ℝ → EuclideanSpace ℝ (Fin n)` solves the weakly nonlinear
 oscillatory system `y'(t) = (1 / eps) • toEuclid (sys.L *ᵥ y t) + sys.N (y t)` for all `t`. -/
+@[expose]
 def IsWeaklyNonlinearSol {n : ℕ} (sys : WeaklyNonlinearSystem n) (eps : ℝ)
     (y : ℝ → EuclideanSpace ℝ (Fin n)) : Prop :=
   ∀ t : ℝ, HasDerivAt y (weaklyNonlinearField sys eps (y t)) t
@@ -247,14 +255,14 @@ def IsWeaklyNonlinearSol {n : ℕ} (sys : WeaklyNonlinearSystem n) (eps : ℝ)
 theorem isWeaklyNonlinearSol_def {n : ℕ} (sys : WeaklyNonlinearSystem n) (eps : ℝ)
     (y : ℝ → EuclideanSpace ℝ (Fin n)) :
     IsWeaklyNonlinearSol sys eps y ↔
-      ∀ t : ℝ, HasDerivAt y (weaklyNonlinearField sys eps (y t)) t := Iff.rfl
+      ∀ t : ℝ, HasDerivAt y (weaklyNonlinearField sys eps (y t)) t := by rfl
 
 /-- Characterization of `IsWeaklyNonlinearSol` via pointwise derivatives. -/
 @[simp, grind =]
 theorem isWeaklyNonlinearSol_iff {n : ℕ} (sys : WeaklyNonlinearSystem n) (eps : ℝ)
     (y : ℝ → EuclideanSpace ℝ (Fin n)) :
     IsWeaklyNonlinearSol sys eps y ↔
-      ∀ t : ℝ, HasDerivAt y (weaklyNonlinearField sys eps (y t)) t := Iff.rfl
+      ∀ t : ℝ, HasDerivAt y (weaklyNonlinearField sys eps (y t)) t := by rfl
 
 /-- Pointwise derivative evaluation for `IsWeaklyNonlinearSol`. -/
 theorem isWeaklyNonlinearSol_apply {n : ℕ} {sys : WeaklyNonlinearSystem n} {eps : ℝ}
@@ -315,6 +323,7 @@ theorem norm_sq_const_of_isLinearOscillatorySol {n : ℕ}
 
 /-- Conjugate eigenmode pair `c * exp (I * (mu * t / eps)) • r +
 star c * exp (-I * (mu * t / eps)) • conjEuclid r` in `EuclideanSpace ℂ (Fin n)`. -/
+@[expose]
 def complexModalTerm {n : ℕ} (c : ℂ) (mu eps t : ℝ)
     (r : EuclideanSpace ℂ (Fin n)) : EuclideanSpace ℂ (Fin n) :=
   (c * Complex.exp (Complex.I * ((mu * t / eps : ℝ) : ℂ))) • r +
@@ -353,6 +362,7 @@ theorem complexModalTerm_im_eq_zero {n : ℕ} (c : ℂ) (mu eps t : ℝ)
     add_neg_cancel]
 
 /-- Real vector in `EuclideanSpace ℝ (Fin n)` represented by a conjugate eigenmode pair. -/
+@[expose]
 def realModalTerm {n : ℕ} (c : ℂ) (mu eps t : ℝ)
     (r : EuclideanSpace ℂ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   reEuclid (complexModalTerm c mu eps t r)
@@ -378,6 +388,7 @@ theorem ofRealEuclid_realModalTerm {n : ℕ} (c : ℂ) (mu eps t : ℝ)
 /-- Real multi-modal linear superposition consisting of a stationary zero-frequency mode
 `a₀ • r₀` and `J` conjugate eigenmode pairs parameterized by frequencies `mu j`, amplitudes
 `a j`, phase offsets `psi j`, and complex eigenvectors `r j`. -/
+@[expose]
 def realLinearModalSuperposition {n J : ℕ} (a₀ : ℝ) (r₀ : EuclideanSpace ℝ (Fin n))
     (mu a psi : Fin J → ℝ) (r : Fin J → EuclideanSpace ℂ (Fin n))
     (eps t : ℝ) : EuclideanSpace ℝ (Fin n) :=
@@ -548,6 +559,7 @@ theorem isLinearOscillatorySol_realLinearModalSuperposition {n J : ℕ}
 /-! ### Time-Dependent WKB Amplitude-Phase Ansatz -/
 
 /-- Multi-modal WKB phase function `mu * t + eps * psi t`. -/
+@[expose]
 def wkbPhase (mu : ℝ) (psi : ℝ → ℝ) (eps t : ℝ) : ℝ := mu * t + eps * psi t
 
 /-- Definitional equation for `wkbPhase`. -/
@@ -560,6 +572,7 @@ theorem wkbPhase_apply (mu : ℝ) (psi : ℝ → ℝ) (eps t : ℝ) :
     wkbPhase mu psi eps t = mu * t + eps * psi t := rfl
 
 /-- Unit-frequency WKB phase function `t + eps * psi t`. -/
+@[expose]
 def unitWkbPhase (psi : ℝ → ℝ) (eps t : ℝ) : ℝ := t + eps * psi t
 
 /-- Definitional equation for `unitWkbPhase`. -/
@@ -576,6 +589,7 @@ theorem unitWkbPhase_eq_wkbPhase_one (psi : ℝ → ℝ) (eps t : ℝ) :
     unitWkbPhase psi eps t = wkbPhase 1 psi eps t := by simp
 
 /-- Single complex conjugate eigenmode pair with time-dependent amplitude and phase. -/
+@[expose]
 def complexWkbModalTerm {n : ℕ} (a : ℝ → ℝ) (mu : ℝ) (psi : ℝ → ℝ)
     (r : EuclideanSpace ℂ (Fin n)) (eps t : ℝ) : EuclideanSpace ℂ (Fin n) :=
   complexModalTerm (a t : ℂ) (wkbPhase mu psi eps t) eps 1 r
@@ -590,6 +604,7 @@ theorem complexWkbModalTerm_apply {n : ℕ} (a : ℝ → ℝ) (mu : ℝ) (psi : 
   simp [complexWkbModalTerm, complexModalTerm_apply]
 
 /-- Complex-valued time-dependent multi-modal WKB ansatz prior to taking real parts. -/
+@[expose]
 def complexWkbModalAnsatz {n J : ℕ} (a₀ : ℝ → ℝ) (r₀ : EuclideanSpace ℝ (Fin n))
     (mu : Fin J → ℝ) (a psi : Fin J → ℝ → ℝ)
     (r : Fin J → EuclideanSpace ℂ (Fin n)) (eps t : ℝ) : EuclideanSpace ℂ (Fin n) :=
@@ -615,6 +630,7 @@ theorem complexWkbModalAnsatz_im_eq_zero {n J : ℕ} (a₀ : ℝ → ℝ)
   simp [complexWkbModalTerm]
 
 /-- Time-dependent real-valued multi-modal WKB amplitude-phase ansatz. -/
+@[expose]
 def wkbModalAnsatz {n J : ℕ} (a₀ : ℝ → ℝ) (r₀ : EuclideanSpace ℝ (Fin n))
     (mu : Fin J → ℝ) (a psi : Fin J → ℝ → ℝ)
     (r : Fin J → EuclideanSpace ℂ (Fin n)) (eps t : ℝ) : EuclideanSpace ℝ (Fin n) :=
@@ -772,6 +788,7 @@ theorem exists_wkbModalAnsatz_trajectory_of_conjSymmetric {n J : ℕ}
 /-! ### Appendix A: Variation of Constants and Standard Form -/
 
 /-- Variation-of-constants coordinate map `t ↦ NormedSpace.exp (t • A) *ᵥ w t`. -/
+@[expose]
 def variationOfConstantsMap {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (w : ℝ → Fin n → ℝ) (t : ℝ) : Fin n → ℝ := NormedSpace.exp (t • A) *ᵥ w t
 
@@ -787,6 +804,7 @@ theorem variationOfConstantsMap_apply {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     variationOfConstantsMap A w t = NormedSpace.exp (t • A) *ᵥ w t := rfl
 
 /-- Vector field `u ↦ A *ᵥ u + eps • f u t eps` of the perturbed linear ODE. -/
+@[expose]
 def perturbedODEField {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (f : (Fin n → ℝ) → ℝ → ℝ → Fin n → ℝ) (u : Fin n → ℝ) (t eps : ℝ) : Fin n → ℝ :=
   A *ᵥ u + eps • f u t eps
@@ -804,6 +822,7 @@ theorem perturbedODEField_apply {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
 
 /-- Transformed vector field `w ↦ eps • (NormedSpace.exp ((-t) • A) *ᵥ
 f (NormedSpace.exp (t • A) *ᵥ w) t eps)` of the variation-of-constants standard form. -/
+@[expose]
 def standardFormField {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (f : (Fin n → ℝ) → ℝ → ℝ → Fin n → ℝ) (w : Fin n → ℝ) (t eps : ℝ) : Fin n → ℝ :=
   eps • (NormedSpace.exp ((-t) • A) *ᵥ f (NormedSpace.exp (t • A) *ᵥ w) t eps)
@@ -823,6 +842,7 @@ theorem standardFormField_apply {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
 
 /-- Predicate expressing that `u` solves `u'(t) = A *ᵥ u t + eps • f (u t) t eps` with
 initial value `u 0 = u₀`. -/
+@[expose]
 def IsPerturbedODESol {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (f : (Fin n → ℝ) → ℝ → ℝ → Fin n → ℝ) (eps : ℝ) (u₀ : Fin n → ℝ)
     (u : ℝ → Fin n → ℝ) : Prop :=
@@ -842,6 +862,7 @@ theorem isPerturbedODESol_iff {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
       u 0 = u₀ ∧ ∀ t : ℝ, HasDerivAt u (perturbedODEField A f (u t) t eps) t := Iff.rfl
 
 /-- Predicate expressing that `w` solves the standard-form ODE with initial value `w 0 = u₀`. -/
+@[expose]
 def IsStandardFormSol {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (f : (Fin n → ℝ) → ℝ → ℝ → Fin n → ℝ) (eps : ℝ) (u₀ : Fin n → ℝ)
     (w : ℝ → Fin n → ℝ) : Prop :=
@@ -981,5 +1002,12 @@ theorem harmonicOscillatorSystem_linear_sol (a psi : ℝ) {eps : ℝ} (heps : ep
     0 0 ![1] ![a] ![psi] ![toEuclid ![(1 / √2 : ℂ), Complex.I / √2]]
     (by simp) (fun j => ?_) heps
   fin_cases j; exact harmonicOscillatorSystem_eigenvec
+
+attribute [nolint defsWithUnderscore]
+  IsLinearOscillatorySol IsPerturbedODESol IsStandardFormSol IsWeaklyNonlinearSol
+  WeaklyNonlinearSystem.L WeaklyNonlinearSystem.N complexModalTerm complexWkbModalAnsatz
+  complexWkbModalTerm conjEuclid harmonicOscillatorSystem linearField ofRealEuclid
+  perturbedODEField reEuclid realLinearModalSuperposition realModalTerm standardFormField
+  toEuclid unitWkbPhase variationOfConstantsMap weaklyNonlinearField wkbModalAnsatz wkbPhase
 
 end Papers.arxiv_2606_13807

@@ -1,0 +1,13 @@
+✔ [7998/8016] Built Papers.arxiv_2604_27951.LaplaceFormula (3.2s)
+✔ [8000/8016] Built Papers.arxiv_2604_27951.SymmetricCase (4.5s)
+✔ [8002/8016] Built Papers.arxiv_2604_27951.TailAsymptotics (6.5s)
+✔ [8004/8016] Built Papers.arxiv_2604_27951.OriginAsymptotics (7.4s)
+✔ [8006/8016] Built Papers.arxiv_2604_27951.SymmetricDensityLaplace (11s)
+✔ [8008/8016] Built Papers.arxiv_2604_27951.TailSpatialAsymptotics (10s)
+✖ [8010/8016] Building Papers.arxiv_2604_27951.AdnBarSystem (11s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2604_27951/AdnBarSystem.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2604_27951/AdnBarSystem.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2604_27951/AdnBarSystem.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2604_27951/AdnBarSystem.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2604_27951/AdnBarSystem.setup.json --json
+error: Papers/arxiv_2604_27951/AdnBarSystem.lean:736:6: Unknown identifier `contDiff_one_iff_deriv.mpr`
+error: Papers/arxiv_2604_27951/AdnBarSystem.lean:738:11: Unknown identifier `contDiff_succ_iff_deriv`
+Some required targets logged failures:
+- Papers.arxiv_2604_27951.AdnBarSystem
+error: build failed

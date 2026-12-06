@@ -76,6 +76,7 @@ namespace Papers.arxiv_2602_02087
 /-! ### 1. Multi-Scale Meta-Day Indexing -/
 
 /-- Number of restart intervals $\lceil T / H^k \rceil$ at scale $k$. -/
+@[nolint defsWithUnderscore]
 def numIntervals (T H k : ℕ) : ℕ :=
   (T + H ^ k - 1) / H ^ k
 
@@ -94,6 +95,7 @@ theorem cast_numIntervals_le {T H k : ℕ} (hH : 1 ≤ H) :
   simpa [Nat.cast_mul, Nat.cast_add, Nat.cast_pow] using hcast
 
 /-- Starting round index (0-indexed) of 0-indexed interval `l` and meta-day `h` at scale `k`. -/
+@[nolint defsWithUnderscore]
 def metaDayStart (H k l h : ℕ) : ℕ :=
   l * H ^ k + h * H ^ (k - 1)
 
@@ -102,6 +104,7 @@ theorem metaDayStart_def (H k l h : ℕ) :
 
 /-- Exclusive ending round index (clipped at horizon `T`) of interval `l` and meta-day `h` at
 scale `k`. -/
+@[nolint defsWithUnderscore]
 def metaDayEnd (T H k l h : ℕ) : ℕ :=
   min (l * H ^ k + (h + 1) * H ^ (k - 1)) T
 
@@ -109,6 +112,7 @@ theorem metaDayEnd_def (T H k l h : ℕ) :
     metaDayEnd T H k l h = min (l * H ^ k + (h + 1) * H ^ (k - 1)) T := by rfl
 
 /-- The finite set of rounds `t : Fin T` belonging to interval `l` and meta-day `h` at scale `k`. -/
+@[nolint defsWithUnderscore]
 def metaDayRounds (T H k l h : ℕ) : Finset (Fin T) :=
   Finset.univ.filter fun t : Fin T ↦
     metaDayStart H k l h ≤ t.1 ∧ t.1 < metaDayEnd T H k l h
@@ -347,6 +351,7 @@ theorem numIntervals_le_succ_mul {T H k : ℕ} (hH : 1 ≤ H) :
 /-- An abstract lazy combinatorial learner policy over $H$ meta-days of a single restart
 interval: at meta-day $h < H$, its action distribution depends solely on the aggregated reward
 estimates received in the preceding meta-days $0, \dots, h - 1$ of the same interval. -/
+@[nolint defsWithUnderscore]
 abbrev LazyIntervalPolicy {d : ℕ} (A : Finset (Fin d → ℝ)) (H : ℕ) :=
   (h : Fin H) → (Fin h.1 → Fin d → ℝ) → PMF A
 
@@ -357,6 +362,7 @@ private theorem sum_inv_nat_fin {K : ℕ} (hK : 1 ≤ K) :
 
 /-- Uniform mixture $\frac{1}{K} \sum_{k=0}^{K-1} p_k$ of $K \ge 1$ probability mass
 functions. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformMixturePMF {K : ℕ} {α : Type*} (hK : 1 ≤ K) (ps : Fin K → PMF α) :
     PMF α :=
   (PMF.ofFintype (fun _ : Fin K ↦ (K : ℝ≥0∞)⁻¹) (sum_inv_nat_fin hK)).bind ps
@@ -410,6 +416,7 @@ theorem coOccurrenceMatrix_uniformMixturePMF {d K : ℕ} {A : Finset (Fin d → 
 horizon $T$): recursively reconstructs the master policies and broadcast pseudo-inverse reward
 estimates on past rounds $s < n$, evaluates each scale learner's lazy policy on its completed
 meta-days in the current restart interval, and mixes uniformly over the $K$ scales. -/
+@[nolint defsWithUnderscore]
 noncomputable def multiScaleMasterStep {d : ℕ} {A : Finset (Fin d → ℝ)}
     (K H : ℕ) (hK : 1 ≤ K) (hH : 1 ≤ H)
     (scaleAlg : (k : Fin K) → (l : ℕ) → LazyIntervalPolicy A H)
@@ -428,6 +435,7 @@ decreasing_by exact s.2
 
 /-- Master Multi-Scale combinatorial bandit learner (`alg:multiscale_algo`) over horizon $T$
 with $K \ge 1$ scales and base meta-day factor $H \ge 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def multiScaleMasterLearner {d : ℕ} {A : Finset (Fin d → ℝ)}
     (T K H : ℕ) (hK : 1 ≤ K) (hH : 1 ≤ H)
     (scaleAlg : (k : Fin K) → (l : ℕ) → LazyIntervalPolicy A H) : BanditLearner A T :=
@@ -449,6 +457,7 @@ theorem multiScaleMasterLearner_apply {d : ℕ} {A : Finset (Fin d → ℝ)}
 
 /-- Broadcast pseudo-inverse reward estimate $\widetilde{R}_t(\omega) = r_t \Sigma_t^+ M_t$
 computed by the master learner at round $t$ along trajectory $\omega$. -/
+@[nolint defsWithUnderscore]
 noncomputable def multiScaleBroadcastEst {d : ℕ} {A : Finset (Fin d → ℝ)}
     (T K H : ℕ) (hK : 1 ≤ K) (hH : 1 ≤ H)
     (scaleAlg : (k : Fin K) → (l : ℕ) → LazyIntervalPolicy A H)
@@ -468,6 +477,7 @@ theorem multiScaleBroadcastEst_def {d : ℕ} {A : Finset (Fin d → ℝ)}
 
 /-- Aggregated true reward vector $X_{k, l, h} = \sum_{t \in \mathrm{metaDayRounds}} R_t$ over
 interval `l` and meta-day `h` at scale `k`. -/
+@[nolint defsWithUnderscore]
 def aggTrueReward {d : ℕ} (T H k l h : ℕ) (R : Fin T → Fin d → ℝ) : Fin d → ℝ :=
   ∑ t ∈ metaDayRounds T H k l h, R t
 
@@ -524,6 +534,7 @@ theorem dotProduct_aggTrueReward_bounds {d T H k l h : ℕ} {A : Finset (Fin d �
 
 /-- Aggregated broadcast reward estimate $\widetilde{X}_{k, l, h}(\omega)$ over interval `l` and
 meta-day `h` at scale `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def aggEstReward {d : ℕ} {A : Finset (Fin d → ℝ)}
     (T K H : ℕ) (hK : 1 ≤ K) (hH : 1 ≤ H)
     (scaleAlg : (k : Fin K) → (l : ℕ) → LazyIntervalPolicy A H)
@@ -549,6 +560,7 @@ theorem aggEstReward_apply {d : ℕ} {A : Finset (Fin d → ℝ)}
 /-- Prefix-reconstructed aggregated reward estimates of all completed meta-days $h' < h$ in
 interval `l` at scale `k` computed purely from a strict trajectory prefix `Fin t → A` prior to
 round `t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def prefixPrevEstRewards {d T : ℕ} {A : Finset (Fin d → ℝ)}
     (K H : ℕ) (hK : 1 ≤ K) (hH : 1 ≤ H)
     (scaleAlg : (k : Fin K) → (l : ℕ) → LazyIntervalPolicy A H)
@@ -606,6 +618,7 @@ theorem aggEstReward_prev_eq_prefixPrevEstRewards {d T : ℕ} {A : Finset (Fin d
 
 /-- Meta-day policy $p_{k, l, h}(\omega)$ of scale learner `k` on restart interval `l` and
 meta-day `h`. -/
+@[nolint defsWithUnderscore]
 noncomputable def scaleMetaDayPolicy {d T : ℕ} {A : Finset (Fin d → ℝ)}
     (K H : ℕ) (hK : 1 ≤ K) (hH : 1 ≤ H)
     (scaleAlg : (k : Fin K) → (l : ℕ) → LazyIntervalPolicy A H)
@@ -672,6 +685,7 @@ theorem banditStepKernel_multiScaleMasterLearner_eq {d T : ℕ} {A : Finset (Fin
 
 /-- Expected external regret of the $(k, l)$ lazy interval learner over its $H$ meta-days under
 the trajectory distribution induced by the Master Multi-Scale Algorithm. -/
+@[nolint defsWithUnderscore]
 noncomputable def lazyIntervalExternalRegret {d : ℕ} {A : Finset (Fin d → ℝ)} (hA : A.Nonempty)
     (T K H : ℕ) (hK : 1 ≤ K) (hH : 1 ≤ H)
     (scaleAlg : (k : Fin K) → (l : ℕ) → LazyIntervalPolicy A H)

@@ -1,0 +1,56 @@
+✔ [9130/9150] Built PaperLib.Meta.Megatheorem (2.9s)
+✔ [9132/9150] Built PaperLib.NumberTheory.LSeries.PrimeZeta.Basic (5.3s)
+✔ [9134/9150] Built Papers.arxiv_2603_25076.ExpIntegralAndCounting (6.9s)
+✔ [9136/9150] Built PaperLib.NumberTheory.LSeries.RiemannHypothesis (3.8s)
+✔ [9138/9150] Built PaperLib.NumberTheory.LSeries.PrimeZeta.ExponentialIntegralContinuation (3.8s)
+✔ [9140/9150] Built Papers.arxiv_2603_25076.StieltjesRemainder (3.0s)
+✖ [9142/9150] Building Papers.arxiv_2603_25076.PrimeZetaMobius (6.2s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2603_25076/PrimeZetaMobius.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2603_25076/PrimeZetaMobius.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2603_25076/PrimeZetaMobius.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2603_25076/PrimeZetaMobius.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2603_25076/PrimeZetaMobius.setup.json --json
+error: Papers/arxiv_2603_25076/PrimeZetaMobius.lean:81:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2603_25076/PrimeZetaMobius.lean:87:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2603_25076/PrimeZetaMobius.lean:97:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2603_25076/PrimeZetaMobius.lean:110:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2603_25076/PrimeZetaMobius.lean:153:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2603_25076/PrimeZetaMobius.lean:154:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2603_25076/PrimeZetaMobius.lean:179:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2603_25076/PrimeZetaMobius.lean:304:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2603_25076/PrimeZetaMobius.lean:314:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2603_25076/PrimeZetaMobius.lean:370:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+✖ [9144/9150] Building Papers.arxiv_2603_25076.AnalyticContinuation (5.2s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2603_25076/AnalyticContinuation.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2603_25076/AnalyticContinuation.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2603_25076/AnalyticContinuation.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2603_25076/AnalyticContinuation.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2603_25076/AnalyticContinuation.setup.json --json
+error: Papers/arxiv_2603_25076/AnalyticContinuation.lean:225:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2603_25076/AnalyticContinuation.lean:440:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+info: Papers/arxiv_2603_25076/AnalyticContinuation.lean:731:53: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Some required targets logged failures:
+- Papers.arxiv_2603_25076.PrimeZetaMobius
+- Papers.arxiv_2603_25076.AnalyticContinuation
+error: build failed

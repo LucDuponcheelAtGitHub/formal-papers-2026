@@ -35,7 +35,10 @@ dynamic program, and the `B₁` horizontal-exchange reserve (Lemma 5).
 * `Papers.arxiv_2607_23460.BlockCover.horizExchange_wCost`,
   `Papers.arxiv_2607_23460.exists_reduced_blockCover`: Lemma 3 (`lem:exchange`).
 * `Papers.arxiv_2607_23460.colCost_attained_lt_wPeriod`,
-  `Papers.arxiv_2607_23460.exists_reduced_blockCover_wCount`: Lemma 4 (`lem:vred`).
+  `Papers.arxiv_2607_23460.colCost_eq_iInf_lt_wPeriod`,
+  `Papers.arxiv_2607_23460.exists_reduced_blockCover_wCount`,
+  `Papers.arxiv_2607_23460.lemma4_vertical_bound_counterexample`: Lemma 4 (`lem:vred`) and
+  counterexample to the literal vertical-count bound printed in Eq. (4) / Lemma 4.
 * `Papers.arxiv_2607_23460.dpCost_eq_optCost`: exactness of the branch-cut DP (Section 5.1).
 * `Papers.arxiv_2607_23460.horizCover_prev_le_B1`,
   `Papers.arxiv_2607_23460.horizCover_le_of_modEq`,
@@ -229,6 +232,79 @@ theorem exists_reduced_blockCover_wCount {L V W n : ℕ} (hV : 1 ≤ V) (hW : 1 
     linarith
   exact Nat.cast_le.1 hle
 
+/-- Equivalent finite-branch characterization of `colCost` over `f ∈ {0, ..., lcm(V, W) / W - 1}`,
+making the `V * lcm(V, W) / W` branches per column of Eq. (4) explicit (Lemma 4, `lem:vred`). -/
+theorem colCost_eq_iInf_lt_wPeriod {V W : ℕ} (hV : 1 ≤ V) (hW : 1 ≤ W) (R : ℤ) :
+    colCost V W R =
+      ⨅ (f : Fin (wPeriod V W)) (_ : ∃ s : ℕ, R = (V : ℤ) * s + (W : ℤ) * f.1),
+        (f.1 : ENat) := by
+  apply le_antisymm
+  · refine le_iInf fun f ↦ le_iInf fun h ↦ ?_
+    exact colCost_le_of_eq h.choose_spec
+  · by_cases htop : colCost V W R = ⊤
+    · rw [htop]
+      exact le_top
+    · obtain ⟨s, f, hflt, hEq, hcost⟩ := colCost_attained_lt_wPeriod hV hW htop
+      rw [← hcost]
+      exact iInf₂_le (⟨f, hflt⟩ : Fin (wPeriod V W)) ⟨s, hEq⟩
+
+/-- Counterexample to the literal vertical-count bound `s < lcm(V, W) / W` printed in Eq. (4)
+and the second clause of Lemma 4 (`lem:vred`, `main.tex:299, 322–323`): for `(L, V, W) = (3, 6, 4)`
+(`wPeriod 6 4 = 3`), (1) at `R = 18`, `colCost 6 4 18 = 0` is attained only with
+`wPeriod 6 4 ≤ s`; (2) at `R = 30`, no pair `(s, f)` with `s < wPeriod 6 4` and `f < wPeriod 6 4`
+covers `30`; and (3) on the heavy-base profile `a = (30, 30, 30)` (`optCost = 0`), every optimal
+reduced block cover (`cov.t c < 6`, `cov.wCost = 0`) satisfies `wPeriod 6 4 ≤ cov.s 0`. -/
+theorem lemma4_vertical_bound_counterexample :
+    colCost 6 4 18 = 0 ∧
+    (∀ s f : ℕ, (18 : ℤ) = 6 * s + 4 * f → (f : ENat) = colCost 6 4 18 →
+      wPeriod 6 4 ≤ s) ∧
+    (∀ s f : ℕ, s < wPeriod 6 4 → f < wPeriod 6 4 → (30 : ℤ) ≠ 6 * s + 4 * f) ∧
+    optCost 3 6 4 (fun _ : Fin 3 ↦ 30) = 0 ∧
+    (∀ cov : BlockCover 3 6 4 (fun _ : Fin 3 ↦ 30),
+      (∀ c : Fin 3, cov.t c < 6) → cov.wCost = 0 → wPeriod 6 4 ≤ cov.s 0) := by
+  have hw : wPeriod 6 4 = 3 := by
+    rw [wPeriod_eq_lcm_div]
+    decide
+  have h18 : colCost 6 4 18 = 0 := colCost_364_mod0 (by omega) (by decide)
+  refine ⟨h18, ?_, ?_, ?_, ?_⟩
+  · intro s f hEq hcost
+    rw [h18] at hcost
+    have hf0 : f = 0 := Nat.cast_inj.1 hcost
+    subst hf0
+    rw [hw]
+    omega
+  · intro s f hs hf
+    rw [hw] at hs hf
+    omega
+  · apply le_antisymm _ bot_le
+    let cov : BlockCover 3 6 4 (fun _ : Fin 3 ↦ 30) :=
+      { t := fun _ ↦ 0
+        s := fun _ ↦ 5
+        f := fun _ ↦ 0
+        t_support := fun _ _ ↦ rfl
+        cover := fun c ↦ by
+          rw [horizCover_eq_sum]
+          simp }
+    have hcost : cov.wCost = 0 := by
+      rw [BlockCover.wCost_eq_sum]
+      exact Finset.sum_eq_zero fun _ _ ↦ rfl
+    exact (optCost_le_wCost cov).trans (by rw [hcost]; rfl)
+  · intro cov ht hw0
+    have hf0 : cov.f 0 = 0 := Nat.eq_zero_of_le_zero <|
+      (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ (0 : Fin 3))).trans_eq
+        (by rw [← BlockCover.wCost_eq_sum, hw0])
+    have hcov0 := cov.cover 0
+    have hT0 : horizCover 3 cov.t 0 ≤ coverCount 3 3 0 * (6 - 1) :=
+      horizCover_le_coverCount_mul ht 0
+    have hc0 : coverCount 3 3 0 ≤ 0 + 1 := coverCount_le_succ 3 3 0
+    have hTle : horizCover 3 cov.t 0 ≤ 5 := by
+      calc horizCover 3 cov.t 0 ≤ coverCount 3 3 0 * 5 := hT0
+        _ ≤ 1 * 5 := Nat.mul_le_mul_right 5 (by omega)
+        _ = 5 := by ring
+    rw [hf0] at hcov0
+    rw [hw]
+    omega
+
 /-! ### Exact Branch-Cut Column Dynamic Program (Section 5.1, Eq. (4)) -/
 
 /-- Transition of the DP state `q = (t_{c-1}, ..., t_{c-L+1})` upon choosing `tc` at column `c`. -/
@@ -252,6 +328,8 @@ noncomputable def dpAux (L V W : ℕ) {n : ℕ} (a : Fin n → ℕ) :
 /-- Optimal value computed by the exact branch-cut dynamic program of Section 5.1. -/
 noncomputable def dpCost (L V W : ℕ) {n : ℕ} (a : Fin n → ℕ) : ENat :=
   dpAux L V W a n (fun _ ↦ 0)
+
+attribute [nolint defsWithUnderscore] BlockCover.horizExchange dpShift dpAux dpCost
 
 private def dpStateOf {L n : ℕ} (t : Fin n → ℕ) (c : ℕ) : Fin (L - 1) → ℕ :=
   fun j ↦ if h : j.1 + 1 ≤ c ∧ c - (j.1 + 1) < n then t ⟨c - (j.1 + 1), h.2⟩ else 0

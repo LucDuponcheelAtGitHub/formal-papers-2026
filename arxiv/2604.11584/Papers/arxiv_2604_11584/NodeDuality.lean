@@ -42,7 +42,7 @@ together with $\tilde{\lambda}$-strong convexity and continuous differentiabilit
 ## Source correspondence
 
 Read against `Sections/Optimization.tex` (lines 150–160):
-* `Optimization.tex`, `\label{eq:node}` (line 158): `IsNodePolyFeasible`,
+* `Optimization.tex`, `eq:node` (line 158): `IsNodePolyFeasible`,
   `exists_opt_multipliers_nodeAugLag`, `prop_node_strong_duality`.
 
 ## Formalization Notes
@@ -50,7 +50,7 @@ Read against `Sections/Optimization.tex` (lines 150–160):
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Set Topology TauCeti
@@ -67,6 +67,7 @@ private lemma ereal_coe_sum_nd {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
 
 /-- Affine threshold polyhedron in `ℝ^p` corresponding to fixed node branching sets
 `(F0, Fm, Fp)`. -/
+@[expose]
 def IsNodePolyFeasible {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (μ : ℝ)
     (F0 Fm Fp : Finset (Fin n)) (β : EuclideanSpace ℝ (Fin p)) : Prop :=
   (∀ i ∈ F0, -residual X y β i - Real.sqrt (2 * μ) ≤ 0 ∧
@@ -788,5 +789,7 @@ theorem prop_node_strong_duality {n p : ℕ} [NeZero n] {X : Matrix (Fin n) (Fin
         | top => rfl
       rw [htop_of_forall _ h_all]
       exact le_top
+
+attribute [nolint defsWithUnderscore] IsNodePolyFeasible
 
 end Papers.arxiv_2604_11584

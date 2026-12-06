@@ -19,19 +19,19 @@ public import Papers.arxiv_2609_11311.PerronMethod
 /-!
 # Regular Boundary Points and Barriers
 
-Formalization of Section 4.1 (`\label{def:regular}`, `\label{def:barrier}`, `\label{prop:regular}`)
+Formalization of Section 4.1 (Definitions 4.1–4.2, Proposition 4.3)
 of Fejne (`arXiv:2609.11311`):
-* `IsRegularBoundaryPoint`: regular boundary points (`\label{def:regular}`, Definition 4.1).
-* `IsBarrier`: barrier functions (`\label{def:barrier}`, Definition 4.2).
+* `IsRegularBoundaryPoint`: regular boundary points (Definition 4.1).
+* `IsBarrier`: barrier functions (Definition 4.2).
 * `exists_lowerClass_barrier_witness` and `exists_upperClass_barrier_witness`: barrier sub- and
   supersolution witnesses $g(\xi_0) \mp \varepsilon \mp M \psi$.
 * `isRegularBoundaryPoint_of_isBarrier`: existence of a barrier implies boundary regularity
-  (`\label{prop:regular}`, Proposition 4.3).
+  (Proposition 4.3).
 * `continuousOn_lowerPerronSol_union_reducedBoundary` and
   `continuousOn_upperPerronSol_union_reducedBoundary`: continuity up to $\partial_p \Omega$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -44,17 +44,17 @@ section RegularBoundary
 
 variable {n : ℕ}
 
-/-- Definition 4.1 (`\label{def:regular}`): A boundary point $\xi_0 \in \partial \Omega$ is
+/-- Definition 4.1: A boundary point $\xi_0 \in \partial \Omega$ is
 regular for $g : D_\Omega \setminus \Omega \to \mathbb{R}$ if
 $\lim_{\xi \in \Omega, \xi \to \xi_0} \overline{H}_g(\xi) = g(\xi_0) =
 \lim_{\xi \in \Omega, \xi \to \xi_0} \underline{H}_g(\xi)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsRegularBoundaryPoint (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) (ξ₀ : EuclideanSpace ℝ (Fin n) × ℝ) : Prop :=
   ξ₀ ∈ frontier Ω ∧
     Tendsto (upperPerronSol α Ω g) (𝓝[Ω] ξ₀) (𝓝 (g ξ₀)) ∧
     Tendsto (lowerPerronSol α Ω g) (𝓝[Ω] ξ₀) (𝓝 (g ξ₀))
 
-@[simp]
 theorem isRegularBoundaryPoint_iff (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) (ξ₀ : EuclideanSpace ℝ (Fin n) × ℝ) :
     IsRegularBoundaryPoint α Ω g ξ₀ ↔
@@ -63,11 +63,12 @@ theorem isRegularBoundaryPoint_iff (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin
         Tendsto (lowerPerronSol α Ω g) (𝓝[Ω] ξ₀) (𝓝 (g ξ₀)) :=
   Iff.rfl
 
-/-- Definition 4.2 (`\label{def:barrier}`): A function $\psi$ is a barrier at
+/-- Definition 4.2: A function $\psi$ is a barrier at
 $\xi_0 \in \partial \Omega$ if $\psi \ge 0$ on $D_\Omega$, $\psi$ is continuous in $\Omega$,
 $\psi$ is a viscosity supersolution of $\partial_t \psi - (\mathcal{L}_\infty)^\alpha \psi = 0$ in
 $\Omega$, $\psi$ has strictly positive infimum outside every ball $B_\delta(\xi_0)$ in $D_\Omega$,
 $\psi(\xi_0) = 0$, and $\lim_{\xi \in \Omega, \xi \to \xi_0} \psi(\xi) = 0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsBarrier (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (ξ₀ : EuclideanSpace ℝ (Fin n) × ℝ)
     (ψ : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) : Prop :=
@@ -79,7 +80,6 @@ def IsBarrier (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     ψ ξ₀ = 0 ∧
     Tendsto ψ (𝓝[Ω] ξ₀) (𝓝 0)
 
-@[simp]
 theorem isBarrier_iff (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (ξ₀ : EuclideanSpace ℝ (Fin n) × ℝ)
     (ψ : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :
@@ -94,7 +94,7 @@ theorem isBarrier_iff (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
   Iff.rfl
 
 /-- Lower-class barrier subsolution $w^-(p) = g(\xi_0) - \varepsilon - M \min(\psi(p), 1)$ used in
-Proposition 4.3 (`\label{prop:regular}`). -/
+Proposition 4.3. -/
 theorem exists_lowerClass_barrier_witness {α : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1)
     {Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)}
     (hopen : IsOpen Ω) (hbdd : Bornology.IsBounded Ω)
@@ -231,7 +231,7 @@ theorem exists_lowerClass_barrier_witness {α : ℝ} (hα0 : 0 < α) (hα1 : α 
     hw_cwa, hw_eq0⟩
 
 /-- Upper-class barrier supersolution $w^+(p) = g(\xi_0) + \varepsilon + M \min(\psi(p), 1)$ used
-in Proposition 4.3 (`\label{prop:regular}`). -/
+in Proposition 4.3. -/
 theorem exists_upperClass_barrier_witness {α : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1)
     {Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)}
     (hopen : IsOpen Ω) (hbdd : Bornology.IsBounded Ω)
@@ -268,7 +268,7 @@ theorem exists_upperClass_barrier_witness {α : ℝ} (hα0 : 0 < α) (hα1 : α 
   · simp only [Pi.neg_apply] at hu_eq ⊢
     linarith
 
-/-- Proposition 4.3 (`\label{prop:regular}`): If $0 < \alpha < 1$ and there exists a barrier $\psi$
+/-- Proposition 4.3: If $0 < \alpha < 1$ and there exists a barrier $\psi$
 at $\xi_0 \in \partial \Omega$, then $\xi_0$ is a regular boundary point for $g$. -/
 theorem isRegularBoundaryPoint_of_isBarrier {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     {Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)}

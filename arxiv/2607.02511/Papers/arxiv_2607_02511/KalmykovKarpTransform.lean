@@ -58,8 +58,7 @@ specialization and unbalanced ($p > q$) additive-convolution preservation coroll
 ## Source correspondence
 
 * Subsection 3.5, A shifted hypergeometric transform criterion:
-  Proposition 3.7, `\eqref{eq:kk-gamma-laplace}`, and
-  balanced/unbalanced corollaries (lines 1009–1058).
+  Proposition 3.7, Eq. (11), and balanced/unbalanced corollaries (lines 1009–1058).
 
 ## Formalization Notes
 
@@ -78,6 +77,7 @@ namespace Papers.arxiv_2607_02511
 /-- Shifted gamma parameter ratio
 $\Gamma(\mathbf{a} + z) / \Gamma(\mathbf{b} + z) =
 (\prod_i \Gamma(a_i + z)) / (\prod_j \Gamma(b_j + z))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftedGammaRatio (p q : ℕ) (a : Fin p → ℝ) (b : Fin q → ℝ) (z : ℝ) : ℝ :=
   (∏ i : Fin p, Real.Gamma (a i + z)) / (∏ j : Fin q, Real.Gamma (b j + z))
 
@@ -298,6 +298,7 @@ theorem shiftedGammaRatio_add_nat_mul_div_factorial_eq {p q : ℕ} {a : Fin p �
 /-- Shifted hypergeometric series
 $f(\mu; x) = \sum_{n \ge 0} \frac{\Gamma(\mathbf{a} + \mu + n)}{\Gamma(\mathbf{b} + \mu + n)}
 \frac{x^n}{n!}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftedHypergeomSeries (p q : ℕ) (a : Fin p → ℝ) (b : Fin q → ℝ)
     (μ x : ℝ) : ℝ :=
   ∑' n : ℕ, shiftedGammaRatio p q a b (μ + n) * (x ^ n / (n.factorial : ℝ))
@@ -412,6 +413,7 @@ theorem shiftedHypergeomSeries_pos {p q : ℕ} {a : Fin p → ℝ} {b : Fin q �
 /-- Turán determinant difference
 $\Delta_f(\mu; \alpha, \beta; x) = f(\mu + \alpha; x) f(\mu + \beta; x) -
 f(\mu; x) f(\mu + \alpha + \beta; x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftedHypergeomTuran (p q : ℕ) (a : Fin p → ℝ) (b : Fin q → ℝ)
     (μ α β x : ℝ) : ℝ :=
   shiftedHypergeomSeries p q a b (μ + α) x * shiftedHypergeomSeries p q a b (μ + β) x -
@@ -448,6 +450,7 @@ theorem shiftedHypergeomTuran_nonpos_of_convexOn_log {p q : ℕ} {a : Fin p → 
 
 /-- Laplace representing kernel $H_x(t) = g_0(t) \exp(x e^{-t}) =
 \sum_{n \ge 0} e^{-nt} g_0(t) x^n / n!$ associated to a Laplace density $g_0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftedHypergeomLaplaceDensity (g₀ : ℝ → ℝ) (x t : ℝ) : ℝ :=
   g₀ t * Real.exp (x * Real.exp (-t))
 
@@ -590,6 +593,7 @@ theorem shiftedHypergeomSeries_eq_laplace {p q : ℕ} {a : Fin p → ℝ} {b : F
 
 /-- Base measure $\mathrm{d}\nu_x(t) = H_x(t)\,\mathrm{d}t$ on $\mathbb{R}$ associated to the
 Laplace kernel $H_x(t) = g_0(t) \exp(x e^{-t})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftedHypergeomLaplaceMeasure (g₀ : ℝ → ℝ) (x : ℝ) : Measure ℝ :=
   volume.withDensity (fun t ↦ ENNReal.ofReal (shiftedHypergeomLaplaceDensity g₀ x t))
 
@@ -743,6 +747,7 @@ theorem shiftedHypergeomTuran_nonpos_of_laplace_of_pos {p q : ℕ} {a : Fin p �
 $\rho$ on $(0, 1)$ via the change of variables $s = e^{-t}$ ($\mathrm{d}s = -e^{-t}\,
 \mathrm{d}t$, cancelling $s^{-1} = e^t$):
 $g_0(t) = \rho(e^{-t}) \mathbf{1}_{(0, \infty)}(t)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mellinToLaplaceDensity (ρ : ℝ → ℝ) (t : ℝ) : ℝ :=
   if 0 < t then ρ (Real.exp (-t)) else 0
 
@@ -869,6 +874,7 @@ theorem shiftedHypergeomTuran_nonpos_of_mellinDensity {q : ℕ} {a b : Fin q →
 
 /-- Additive convolution on $\mathbb{R}$: $(g_1 *_+ g_2)(t) = \int_{\mathbb{R}} g_1(u) g_2(t - u)\,
 \mathrm{d}u$. -/
+@[nolint defsWithUnderscore]
 noncomputable def additiveConv (g₁ g₂ : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ u : ℝ, g₁ u * g₂ (t - u)
 
@@ -965,6 +971,7 @@ theorem integrable_and_integral_exp_mul_additiveConv {F₁ F₂ g₁ g₂ : ℝ 
 
 /-- Positive Laplace representing density on $\mathbb{R}$ for $\mu \mapsto \Gamma(a + \mu)$:
 $g_{\Gamma, a}(t) = e^{-a t} \exp(-e^{-t})$, obtained via $s = e^{-t}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gammaLaplaceDensity (a_last t : ℝ) : ℝ :=
   Real.exp (-a_last * t) * Real.exp (-Real.exp (-t))
 

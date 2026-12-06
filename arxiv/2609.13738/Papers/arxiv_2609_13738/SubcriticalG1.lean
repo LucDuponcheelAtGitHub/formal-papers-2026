@@ -29,14 +29,14 @@ import TauCeti.Analysis.Calculus.Gradient
 /-!
 # Subcritical Local Gradient Estimates and Liouville Theorem in `G_1` (`arXiv:2609.13738` v1)
 
-This module formalizes Section 3.1.1 (`\ref{lem:p>N+3,q<2p/(p+1)}` and `\ref{theorem:p>N+3,q<1}`)
+This module formalizes Section 3.1.1 (`lem:p>N+3,q<2p/(p+1)` and `theorem:p>N+3,q<1`)
 of Liang–Zhang (`arXiv:2609.13738` v1, `CC BY 4.0`), covering the parameter region
 `G_1 = {(p, q) | p ≥ (N + 3) / (N - 1), q < 2p / (p + 1)}`:
 
-1. `Papers.«arxiv-2609.13738».g1SmallConst`: explicit smallness constant `c_{N, p, q} > 0`.
-2. `Papers.«arxiv-2609.13738».lem_G1_ineq`: pointwise differential inequality
+1. `Papers.arxiv_2609_13738.g1SmallConst`: explicit smallness constant `c_{N, p, q} > 0`.
+2. `Papers.arxiv_2609_13738.lem_G1_ineq`: pointwise differential inequality
    (`lem:p>N+3,q<2p/(p+1)`) for `z = u^α w η` on `{x ∈ B_{3R/4} | z(x) > 0}`.
-3. `Papers.«arxiv-2609.13738».theorem_G1` (and standalone projections `theorem_G1_estimate`,
+3. `Papers.arxiv_2609_13738.theorem_G1` (and standalone projections `theorem_G1_estimate`,
    `theorem_G1_liouville`): local gradient estimate on proper domains `Ω ≠ ⊤` and Liouville
    nonexistence on `ℝ^N` for bounded positive solutions (`u ≤ c M^{2/(2p - (p+1)q)}`).
 -/
@@ -53,27 +53,33 @@ namespace Papers.arxiv_2609_13738
 section ConstantsAndParameters
 
 /-- Young absorption constant `C₁(p, q)` used for `q < 1` in `G_1`. -/
-@[expose] def g1C1 (p q : ℝ) : ℝ :=
+@[expose]
+def g1C1 (p q : ℝ) : ℝ :=
   if q < 1 then (1 - q) / (2 - q) * (6 * p) ^ ((2 - q) / (1 - q)) else 0
 
 /-- Young absorption constant `C₂(N, q) = 4 N (q - (N + 1) / N)²` in `G_1`. -/
-@[expose] def g1C2 (N : ℕ) (q : ℝ) : ℝ :=
+@[expose]
+def g1C2 (N : ℕ) (q : ℝ) : ℝ :=
   4 * (N : ℝ) * (q - ((N : ℝ) + 1) / (N : ℝ)) ^ 2
 
 /-- Positive total absorption constant `C_tot = C₁ + C₂ + 1` ensuring `β > 1`. -/
-@[expose] def g1Ctot (N : ℕ) (p q : ℝ) : ℝ :=
+@[expose]
+def g1Ctot (N : ℕ) (p q : ℝ) : ℝ :=
   g1C1 p q + g1C2 N q + 1
 
 /-- Exponent `β = 1 + 2 / C_tot` solving `2 (f'' / f')' + C_tot (f'' / f')² = 0`. -/
-@[expose] def g1Beta (N : ℕ) (p q : ℝ) : ℝ :=
+@[expose]
+def g1Beta (N : ℕ) (p q : ℝ) : ℝ :=
   1 + 2 / g1Ctot N p q
 
 /-- Auxiliary constant `K₁(N, p, q)` arising from Young's inequality when `1 < q`. -/
-@[expose] def g1K1 (N : ℕ) (p q : ℝ) : ℝ :=
+@[expose]
+def g1K1 (N : ℕ) (p q : ℝ) : ℝ :=
   ((q - 1) / q) * (6 * p) ^ (q / (q - 1)) * (4 * (N : ℝ) / q) ^ ((q - 1)⁻¹)
 
 /-- Explicit smallness constant `c_{N, p, q} > 0` for `u ≤ c M^{2/(2p-(p+1)q)}` in `G_1`. -/
-@[expose] def g1SmallConst (N : ℕ) (p q : ℝ) : ℝ :=
+@[expose]
+def g1SmallConst (N : ℕ) (p q : ℝ) : ℝ :=
   let β := g1Beta N p q
   let Ctot := g1Ctot N p q
   let E := 2 * p - (p + 1) * q
@@ -1150,7 +1156,7 @@ theorem lem_G1_ineq {N : ℕ} (hN : 2 ≤ N) {p q : ℝ} (hpq : inG1 N p q) :
           ∀ {x₀ : EuclideanSpace ℝ (Fin N)} {R : ℝ}, 0 < R →
             ball x₀ (3 * R / 4) ⊆ (Ω : Set (EuclideanSpace ℝ (Fin N))) →
             ∀ {k : ℕ},
-              let m := c * M ^ (2 / (2 * p - (p + 1) * q))
+              (let m := c * M ^ (2 / (2 * p - (p + 1) * q))
               let C1 := if q < 1 then (1 - q) / (2 - q) * (6 * p) ^ ((2 - q) / (1 - q)) else 0
               let C2 := 4 * (N : ℝ) * (q - ((N : ℝ) + 1) / (N : ℝ)) ^ 2
               let β := 1 + 2 / (C1 + C2 + 1)
@@ -1166,7 +1172,7 @@ theorem lem_G1_ineq {N : ℕ} (hN : 2 ≤ N) {p q : ℝ} (hpq : inG1 N p q) :
                   C * (z x ^ (-1 : ℝ) * (fderiv ℝ (∇ η) x).hilbertSchmidtNorm +
                     z x ^ (-((3 - q) / 2)) * η x ^ ((1 - q) / 2) * ‖∇ η x‖ +
                     z x ^ (-((1 : ℝ) / 2)) * η x ^ (-((1 : ℝ) / 2)) * ‖∇ η x‖ +
-                    z x ^ (-1 : ℝ) * (η x)⁻¹ * ‖∇ η x‖ ^ 2) := by
+                    z x ^ (-1 : ℝ) * (η x)⁻¹ * ‖∇ η x‖ ^ 2)) := by
   refine ⟨g1SmallConst N p q, g1SmallConst_pos hN hpq, fun {M} hM ↦ ?_⟩
   simpa only [g1C1, g1C2] using lem_G1_ineq_const hN hpq hM
 

@@ -79,7 +79,7 @@ lines 107–281):
   `exists_inf_sup_ne_sup_inf_of_infinite`, `not_isDistrib_coarseMetricClass_of_infinite`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set CoarseSpace
 open scoped SetRel
@@ -111,8 +111,7 @@ variable {X : Type*}
 /-- Two uniformly discrete metrics on `X` are equal iff their distance functions agree. -/
 @[ext] theorem ext {a b : UniformlyDiscreteMetric X} (h : ∀ x y, a.dist x y = b.dist x y) :
     a = b := by cases a; cases b; congr; ext x y; exact h x y
-@[simp] theorem dist_self' (a : UniformlyDiscreteMetric X) (x : X) : a.dist x x = 0 :=
-  a.dist_self x
+@[simp] theorem dist_self' (a : UniformlyDiscreteMetric X) (x : X) : a.dist x x = 0 := a.dist_self x
 /-- Distance of a uniformly discrete metric is symmetric. -/
 theorem dist_comm' (a : UniformlyDiscreteMetric X) (x y : X) : a.dist x y = a.dist y x :=
   a.dist_comm x y
@@ -126,7 +125,8 @@ theorem eq_of_dist_eq_zero (a : UniformlyDiscreteMetric X) {x y : X} (h : a.dist
 
 /-- The `MetricSpace` induced by a uniformly discrete metric `a` on `X`, carrying the discrete
 topology `⊥` and having `a.dist` as its definitional distance function. -/
-@[instance_reducible] def toMetricSpace (a : UniformlyDiscreteMetric X) : MetricSpace X :=
+@[expose, instance_reducible] def toMetricSpace (a : UniformlyDiscreteMetric X) :
+    MetricSpace X :=
   @MetricSpace.ofDistTopology X ⊥ a.dist a.dist_self a.dist_comm a.dist_triangle
     (fun s ↦ ⟨fun _ x hx ↦ let ⟨r, hr, hsep⟩ := a.exists_sep
         ⟨r, hr, fun y hy ↦ (by by_contra hne; exact (hsep x y hne).not_gt hy : x = y) ▸ hx⟩,
@@ -135,7 +135,8 @@ topology `⊥` and having `a.dist` as its definitional distance function. -/
     fun _ _ h ↦ a.eq_of_dist_eq_zero h
 
 /-- The bounded metric `CoarseSpace` induced by a uniformly discrete metric `a`. -/
-@[instance_reducible] def toCoarseSpace (a : UniformlyDiscreteMetric X) : CoarseSpace X :=
+@[expose, instance_reducible] def toCoarseSpace (a : UniformlyDiscreteMetric X) :
+    CoarseSpace X :=
   @CoarseSpace.ofPseudoMetricSpace X a.toMetricSpace.toPseudoMetricSpace
 @[simp] theorem toMetricSpace_dist (a : UniformlyDiscreteMetric X) (x y : X) :
     @Dist.dist X a.toMetricSpace.toDist x y = a.dist x y := rfl
@@ -146,15 +147,13 @@ theorem isControlled_toCoarseSpace_iff (a : UniformlyDiscreteMetric X)
   @CoarseSpace.isControlled_ofPseudoMetricSpace_iff X a.toMetricSpace.toPseudoMetricSpace E
 
 end UniformlyDiscreteMetric
-
 /-! ### 2. Partial order and join semilattice on `UniformlyDiscreteMetric X` -/
-
 section JoinSemilattice
 
 variable {X : Type*}
 
 /-- Total edge weight along a finite chain `x :: l ++ [y]` with respect to step cost `w`. -/
-def chainWeight (w : X → X → ℝ) (x : X) : List X → X → ℝ
+@[expose, nolint defsWithUnderscore] def chainWeight (w : X → X → ℝ) (x : X) : List X → X → ℝ
   | [], y => w x y
   | z :: l, y => w x z + chainWeight w z l y
 @[simp] theorem chainWeight_nil (w : X → X → ℝ) (x y : X) : chainWeight w x [] y = w x y := rfl
@@ -198,7 +197,7 @@ private lemma chainWeight_triangle_le {w : X → X → ℝ} (c : UniformlyDiscre
   | cons z l ih => exact (c.dist_triangle x z y).trans (add_le_add (hc x z) (ih z))
 
 /-- Geodesic infimal distance defining the join `a ⊔ b` of two uniformly discrete metrics. -/
-noncomputable def supDist (a b : UniformlyDiscreteMetric X) (x y : X) : ℝ :=
+@[expose] noncomputable def supDist (a b : UniformlyDiscreteMetric X) (x y : X) : ℝ :=
   sInf {s : ℝ | ∃ l : List X,
     s = chainWeight (fun u v ↦ min (a.dist u v) (b.dist u v)) x l y}
 theorem supDist_def (a b : UniformlyDiscreteMetric X) (x y : X) :
@@ -283,11 +282,8 @@ noncomputable instance instSemilatticeSup : SemilatticeSup (UniformlyDiscreteMet
     (a ⊔ b).dist x y = supDist a b x y := rfl
 
 end UniformlyDiscreteMetric
-
 end JoinSemilattice
-
 /-! ### 3. Coarse dominance, coarse equivalence, and the quotient lattice `CoarseMetricClass X` -/
-
 section CoarseEquivAndLattice
 
 variable {X : Type*}
@@ -295,7 +291,7 @@ variable {X : Type*}
 /-- Two uniformly discrete metrics `a` and `b` on `X` are **coarsely equivalent** if there exists a
 nondecreasing function `φ : [0, ∞) → [0, ∞)` diverging to `∞` such that `a` and `b` mutually
 bound each other through `φ`. -/
-def CoarselyEquiv (a b : UniformlyDiscreteMetric X) : Prop :=
+@[expose, nolint defsWithUnderscore] def CoarselyEquiv (a b : UniformlyDiscreteMetric X) : Prop :=
   ∃ φ : ℝ → ℝ, MonotoneOn φ (Set.Ici 0) ∧ (∀ t ≥ 0, 0 ≤ φ t) ∧
     Filter.Tendsto φ Filter.atTop Filter.atTop ∧
     ∀ x y, a.dist x y ≤ φ (b.dist x y) ∧ b.dist x y ≤ φ (a.dist x y)
@@ -307,7 +303,7 @@ theorem coarselyEquiv_def (a b : UniformlyDiscreteMetric X) :
 
 /-- `a` **coarsely dominates** `b` (`a ⪯ b` up to coarse equivalence) if `b`-distances are
 controlled by a nondecreasing divergent function of `a`-distances. -/
-def CoarselyDominates (a b : UniformlyDiscreteMetric X) : Prop :=
+@[expose] def CoarselyDominates (a b : UniformlyDiscreteMetric X) : Prop :=
   ∃ φ : ℝ → ℝ, MonotoneOn φ (Set.Ici 0) ∧ (∀ t ≥ 0, 0 ≤ φ t) ∧
     Filter.Tendsto φ Filter.atTop Filter.atTop ∧ ∀ x y, b.dist x y ≤ φ (a.dist x y)
 theorem coarselyDominates_def (a b : UniformlyDiscreteMetric X) :
@@ -320,7 +316,7 @@ theorem CoarselyDominates.of_le {a b : UniformlyDiscreteMetric X} (h : a ≤ b) 
     CoarselyDominates a b := ⟨id, fun _ _ _ _ hxy ↦ hxy, fun _ ht ↦ ht, tendsto_id, h⟩
 /-- Reflexivity of `CoarselyDominates`. -/
 @[refl] theorem CoarselyDominates.refl (a : UniformlyDiscreteMetric X) : CoarselyDominates a a :=
-  CoarselyDominates.of_le le_rfl
+  CoarselyDominates.of_le (le_refl a)
 /-- Transitivity of `CoarselyDominates`. -/
 @[trans] theorem CoarselyDominates.trans {a b c : UniformlyDiscreteMetric X}
     (hab : CoarselyDominates a b) (hbc : CoarselyDominates b c) : CoarselyDominates a c := by
@@ -582,7 +578,7 @@ theorem coarselyEquiv_iff_toCoarseSpace_eq {a b : UniformlyDiscreteMetric X} :
 
 /-- Reflexivity of `CoarselyEquiv`. -/
 @[refl] theorem CoarselyEquiv.refl (a : UniformlyDiscreteMetric X) : CoarselyEquiv a a :=
-  coarselyEquiv_iff_toCoarseSpace_eq.mpr rfl
+  coarselyEquiv_iff_dom.mpr ⟨CoarselyDominates.refl a, CoarselyDominates.refl a⟩
 /-- Symmetry of `CoarselyEquiv`. -/
 @[symm] theorem CoarselyEquiv.symm {a b : UniformlyDiscreteMetric X} (h : CoarselyEquiv a b) :
     CoarselyEquiv b a :=
@@ -668,7 +664,7 @@ theorem CoarselyEquiv.sup {a a' b b' : UniformlyDiscreteMetric X}
 
 variable (X) in
 /-- Setoid of coarse equivalence on `UniformlyDiscreteMetric X`. -/
-def coarseEquivSetoid : Setoid (UniformlyDiscreteMetric X) where
+@[expose] def coarseEquivSetoid : Setoid (UniformlyDiscreteMetric X) where
   r := CoarselyEquiv
   iseqv := ⟨CoarselyEquiv.refl, CoarselyEquiv.symm, CoarselyEquiv.trans⟩
 @[simp] theorem coarseEquivSetoid_rel {a b : UniformlyDiscreteMetric X} :
@@ -677,12 +673,12 @@ def coarseEquivSetoid : Setoid (UniformlyDiscreteMetric X) where
 variable (X) in
 /-- The quotient `M(X) = \mathcal{M}(X) / \sim` of coarse equivalence classes of uniformly
 discrete metrics on `X`. -/
-abbrev CoarseMetricClass : Type _ := Quotient (coarseEquivSetoid X)
+@[nolint defsWithUnderscore] abbrev CoarseMetricClass : Type _ := Quotient (coarseEquivSetoid X)
 
 namespace CoarseMetricClass
 
 /-- Canonical map sending a coarse equivalence class of metrics to its induced `CoarseSpace X`. -/
-@[instance_reducible] def toCoarseSpace : CoarseMetricClass X → CoarseSpace X :=
+@[expose, instance_reducible] def toCoarseSpace : CoarseMetricClass X → CoarseSpace X :=
   Quotient.lift UniformlyDiscreteMetric.toCoarseSpace fun _ _ h ↦
     coarselyEquiv_iff_toCoarseSpace_eq.mp h
 @[simp] theorem toCoarseSpace_mk (a : UniformlyDiscreteMetric X) :
@@ -744,7 +740,7 @@ theorem sup_eq_left_iff_exists_homeomorph {a b : UniformlyDiscreteMetric X} :
 variable (X) in
 /-- The `{0, 1}`-valued discrete unit metric `d₁` on `X`, where distinct points have
 distance `1`. -/
-noncomputable def discreteUnitMetric : UniformlyDiscreteMetric X := by
+@[expose] noncomputable def discreteUnitMetric : UniformlyDiscreteMetric X := by
   classical
   exact
     { dist := fun x y ↦ if x = y then 0 else 1
@@ -771,7 +767,7 @@ theorem discreteUnitMetric_dist_le_one (x y : X) : (discreteUnitMetric X).dist x
 
 variable (X) in
 /-- The top coarse equivalence class `δ₁ = ⟦discreteUnitMetric X⟧` in `CoarseMetricClass X`. -/
-noncomputable def topClass : CoarseMetricClass X := ⟦discreteUnitMetric X⟧
+@[expose] noncomputable def topClass : CoarseMetricClass X := ⟦discreteUnitMetric X⟧
 /-- `CoarseMetricClass X` has greatest element `topClass X`. -/
 noncomputable instance instOrderTopCoarseMetricClass : OrderTop (CoarseMetricClass X) where
   top := topClass X
@@ -782,7 +778,7 @@ noncomputable instance instOrderTopCoarseMetricClass : OrderTop (CoarseMetricCla
 @[simp] theorem top_eq_topClass : (⊤ : CoarseMetricClass X) = topClass X := rfl
 
 /-- Pointwise maximum of two uniformly discrete metrics `a` and `b`. -/
-def maxMetric (a b : UniformlyDiscreteMetric X) : UniformlyDiscreteMetric X where
+@[expose] def maxMetric (a b : UniformlyDiscreteMetric X) : UniformlyDiscreteMetric X where
   dist x y := max (a.dist x y) (b.dist x y)
   dist_self x := by simp
   dist_comm x y := by rw [a.dist_comm, b.dist_comm]
@@ -795,7 +791,7 @@ def maxMetric (a b : UniformlyDiscreteMetric X) : UniformlyDiscreteMetric X wher
     (maxMetric a b).dist x y = max (a.dist x y) (b.dist x y) := rfl
 
 /-- Pointwise sum of two uniformly discrete metrics `a` and `b`. -/
-def addMetric (a b : UniformlyDiscreteMetric X) : UniformlyDiscreteMetric X where
+@[expose] def addMetric (a b : UniformlyDiscreteMetric X) : UniformlyDiscreteMetric X where
   dist x y := a.dist x y + b.dist x y
   dist_self x := by simp
   dist_comm x y := by rw [a.dist_comm, b.dist_comm]
@@ -933,10 +929,11 @@ theorem not_exists_isBot_of_uncountable (hX : ¬ Countable X) :
 
 /-- A uniformly discrete metric `a` on `X` is **proper** if every closed ball
 `{y | a.dist x₀ y ≤ R}` is finite. -/
-def IsProperMetric (a : UniformlyDiscreteMetric X) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsProperMetric (a : UniformlyDiscreteMetric X) : Prop :=
   ∀ (x₀ : X) (R : ℝ), {y : X | a.dist x₀ y ≤ R}.Finite
 theorem isProperMetric_def (a : UniformlyDiscreteMetric X) :
-    IsProperMetric a ↔ ∀ (x₀ : X) (R : ℝ), {y : X | a.dist x₀ y ≤ R}.Finite := Iff.rfl
+    IsProperMetric a ↔ ∀ (x₀ : X) (R : ℝ), {y : X | a.dist x₀ y ≤ R}.Finite :=
+  (Iff.rfl : IsProperMetric a ↔ ∀ (x₀ : X) (R : ℝ), {y : X | a.dist x₀ y ≤ R}.Finite)
 /-- Properness of a metric is independent of the choice of basepoint. -/
 theorem isProperMetric_iff_of_basepoint (a : UniformlyDiscreteMetric X) (x₀ : X) :
     IsProperMetric a ↔ ∀ R : ℝ, {y : X | a.dist x₀ y ≤ R}.Finite :=
@@ -945,12 +942,14 @@ theorem isProperMetric_iff_of_basepoint (a : UniformlyDiscreteMetric X) (x₀ : 
 
 /-- A uniformly discrete metric `a` on `X` is **uniformly sparse** if the infimum of distances
 between distinct points outside `B_R(x₀)` tends to `∞` as `R → ∞`. -/
-def IsUniformlySparse (a : UniformlyDiscreteMetric X) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsUniformlySparse (a : UniformlyDiscreteMetric X) : Prop :=
   ∀ (x₀ : X) (M : ℝ), ∃ R : ℝ,
     ∀ x y : X, x ≠ y → R < a.dist x₀ x → R < a.dist x₀ y → M ≤ a.dist x y
 theorem isUniformlySparse_def (a : UniformlyDiscreteMetric X) :
     IsUniformlySparse a ↔ ∀ (x₀ : X) (M : ℝ), ∃ R : ℝ,
-      ∀ x y : X, x ≠ y → R < a.dist x₀ x → R < a.dist x₀ y → M ≤ a.dist x y := Iff.rfl
+      ∀ x y : X, x ≠ y → R < a.dist x₀ x → R < a.dist x₀ y → M ≤ a.dist x y :=
+  (Iff.rfl : IsUniformlySparse a ↔ ∀ (x₀ : X) (M : ℝ), ∃ R : ℝ,
+    ∀ x y : X, x ≠ y → R < a.dist x₀ x → R < a.dist x₀ y → M ≤ a.dist x y)
 /-- Uniform sparseness of a metric is independent of the choice of basepoint. -/
 theorem isUniformlySparse_iff_of_basepoint (a : UniformlyDiscreteMetric X) (x₀ : X) :
     IsUniformlySparse a ↔ ∀ M : ℝ, ∃ R : ℝ,
@@ -1016,7 +1015,7 @@ private lemma two_pow_abs_sub_ge {m n : ℕ} (hne : m ≠ n) :
     exact two_pow_sub_ge_of_lt hgt
 
 /-- The exponential metric `d₀(x, y) = |2^{e x} - 2^{e y}|` induced by an embedding `e : X ↪ ℕ`. -/
-def expTwoMetric (e : X ↪ ℕ) : UniformlyDiscreteMetric X where
+@[expose, nolint defsWithUnderscore] def expTwoMetric (e : X ↪ ℕ) : UniformlyDiscreteMetric X where
   dist x y := |(2 : ℝ) ^ (e x) - (2 : ℝ) ^ (e y)|
   dist_self x := by simp
   dist_comm x y := abs_sub_comm _ _
@@ -1489,7 +1488,11 @@ theorem not_isDistrib_coarseMetricClass_of_infinite [Infinite X] :
   exact hne (h α β γ)
 
 end ConcreteWitnesses
-
+attribute [nolint defsWithUnderscore] UniformlyDiscreteMetric.dist supDist topClass maxMetric
+  UniformlyDiscreteMetric.toMetricSpace UniformlyDiscreteMetric.toCoarseSpace CoarselyDominates
+  UniformlyDiscreteMetric.instPartialOrder UniformlyDiscreteMetric.instSemilatticeSup addMetric
+  CoarseMetricClass.toCoarseSpace instPartialOrderCoarseMetricClass discreteUnitMetric
+  instSemilatticeSupCoarseMetricClass instOrderTopCoarseMetricClass
+  instLatticeCoarseMetricClass coarseEquivSetoid
 end CoarseSpace
-
 end Papers.arxiv_2606_27816

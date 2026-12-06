@@ -1,10 +1,10 @@
-# On the normal subgroups of a split extension (`arXiv:2606.08591`)
+# On the normal subgroups of a split extension (`arXiv:2606.08591v1`)
 
-Formalization in Lean 4 (`namespace Papers.arxiv_2606_08591`) of Prashun Kumar, *On the normal subgroups of a split extension* (`arXiv:2606.08591`).
+Formalization in Lean 4 (`namespace Papers.arxiv_2606_08591`) of Prashun Kumar, *On the normal subgroups of a split extension* (`arXiv:2606.08591v1`).
 
 ## Formalization Notes
 
-The notes below record mathematical statement and proof discrepancies identified while formalizing the compiled source `On_the_normal_subgroups_of_a_split_extension.tex` (`arXiv:2606.08591`). Every entry below reflects an assertion in the compiled text that admits a finite-group or representation counterexample under the paper's standing assumptions, together with the verified Lean counterexample and the repaired formalization in `Papers.arxiv_2606_08591`.
+The notes below record mathematical statement and proof discrepancies identified while formalizing the compiled source `On_the_normal_subgroups_of_a_split_extension.tex` (`arXiv:2606.08591v1`). Every entry below reflects an assertion in the compiled text that admits a finite-group or representation counterexample under the paper's standing assumptions, together with the verified Lean counterexample and the repaired formalization in `Papers.arxiv_2606_08591`.
 
 ### 1. Corollary 2.2 (Section 2, line 200)
 
@@ -18,7 +18,7 @@ The notes below record mathematical statement and proof discrepancies identified
 - **Compiled source text**: Branch (ii) states "`$S$` is a subgroup of `$C_Q(N)$`", and line 218 states: "Conversely the subgroups of `$G$` described in `$(\mathrm{i})$`, `$(\mathrm{ii})$` and `$(\mathrm{iii})$` are normal in `$G$`."
 - **Note**: A subgroup `$S \leq C_Q(N)$` is normal in `$G = N \rtimes Q$` if and only if `$S \trianglelefteq Q$` as well. Normality in `$Q$` is automatic when `$C_Q(N)$` is abelian or `$S = C_Q(N)$`, but fails in general when `$C_Q(N)$` is non-abelian.
 - **Lean counterexample**: `NormalCriteria.counterexample_split_extension_centralizer_not_normal` constructs `$G = C_5 \times S_3$` (`N = C_5`, `Q = S_3` with trivial action, `\gcd(5, 6) = 1`), where `$C_Q(N) = S_3$` and the order-`2` subgroup `$S = \langle (0\ 1) \rangle \leq C_Q(N)$` is not normal in `$G$`.
-- **Amended formalization**: `SplitExtension.thm_normal_subgroup_of_split_extension_of_solvable` and `SplitExtension.thm_normal_subgroup_of_split_extension` include `Q'.Normal` in branch `(ii)` for the biconditional equivalence, while `SplitExtension.thm_normal_subgroup_of_split_extension_forward` also records the verbatim forward trichotomy.
+- **Amended formalization**: `SplitExtension.thm_normal_subgroup_of_split_extension` (for arbitrary finite coprime `N, Q`) and `SplitExtension.thm_normal_subgroup_of_split_extension_of_solvable` include `Q'.Normal` in branch `(ii)` for the biconditional equivalence, while `SplitExtension.thm_normal_subgroup_of_split_extension_forward` also records the verbatim forward trichotomy.
 
 ### 3. Proposition 2.4(i) Transversal Convention (Section 1 line 180 and Section 2 lines 242–252)
 
@@ -72,22 +72,21 @@ The notes below record mathematical statement and proof discrepancies identified
 
 ## Scope
 
-- **Coprime split extensions & Short's theorem**: Theorem 2.3 is formalized under the explicit solvability hypothesis `Group.IsSolvable N ∨ Group.IsSolvable Q` (`SplitExtension.thm_normal_subgroup_of_split_extension_of_solvable`, `SplitExtension.thm_normal_subgroup_of_split_extension`, `SplitExtension.thm_normal_subgroup_of_split_extension_forward`), which holds for all finite coprime pairs by the Feit–Thompson odd-order theorem and is satisfied directly in all applications in Sections 3 and 4; all results depend solely on standard Lean axioms. Short's theorem (`[S1992, Theorem 2.3.2]`, cited in Section 4) is proved constructively in `ShortsTheorem.finrank_eq_orderOf_of_isSimpleModule`.
+- **Coprime split extensions & Short's theorem**: Theorem 2.3 (`SplitExtension.thm_normal_subgroup_of_split_extension` and `SplitExtension.thm_normal_subgroup_of_split_extension_forward`) is formalized for arbitrary finite coprime groups `N` and `Q` by discharging `Group.IsSolvable N ∨ Group.IsSolvable Q` via the Feit–Thompson odd-order theorem (`PaperLib.GroupTheory.FiniteSimpleGroup.OddOrder`), while `SplitExtension.thm_normal_subgroup_of_split_extension_of_solvable` provides the standard-Lean-axioms specialization under `Group.IsSolvable N ∨ Group.IsSolvable Q` used in Sections 3 and 4 so that all Section 3–4 theorems depend solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Short's theorem (`[S1992, Theorem 2.3.2]`, cited in Section 4) is proved constructively in `ShortsTheorem.finrank_eq_orderOf_of_isSimpleModule`.
 - **Source discrepancies & repairs**: Seven statement or proof discrepancies in the compiled LaTeX source are documented in `## Formalization Notes`, each paired with a compiling finite-group or representation counterexample and a repaired Lean theorem.
 
 ## Module Inventory
 
-- `Papers/arxiv-2606.08591.lean`: root re-export module for `Papers.arxiv_2606_08591`.
-- `Papers/arxiv-2606.08591/Defs.lean`: shared definitions and `@[simp]` API (`semiProdSubgroup`, `centralizerInN`, `centralizerInQ`, `ContainsTransversal`, `cGroupAction`, `cGroupSemidirect`, `cGroupGenA`, `cGroupGenX`, `repMulAut`, `submoduleSubgroup`, `IsComponentOf`).
-- `Papers/arxiv-2606.08591/NormalCriteria.lean`: Section 2 normality criteria (`Proposition 2.1`, `Corollary 2.2`, `Proposition 2.4`, `Corollary 2.5`) and Section 2 formalization notes counterexamples.
-- `Papers/arxiv-2606.08591/SplitExtension.lean`: Section 2 Main Result (`Theorem 2.3`: `thm_normal_subgroup_of_split_extension_of_solvable`, `thm_normal_subgroup_of_split_extension`, `thm_normal_subgroup_of_split_extension_forward`) and order-`12` three-branch witness (`C_3 ⋊ C_4`).
-- `Papers/arxiv-2606.08591/CyclicSylow.lean`: Section 3 Hölder–Burnside–Zassenhaus presentation (`exists_mulEquiv_cGroupSemidirect_of_isZGroup`, `isZGroup_cGroupSemidirect_iff`), normal subgroup classification for finite `IsZGroup` (`C`-groups) (`Theorem 3.1`: `thm_normal_subgroups_cGroupSemidirect`, `thm_normal_subgroups_of_isZGroup`), and order-`21` / order-`63` witnesses.
-- `Papers/arxiv-2606.08591/ShortsTheorem.lean`: multiplicative-order API (`modOrder`), Maschke semisimplicity, Short's dimension and cyclic-restriction theorem (`finrank_eq_orderOf_of_isSimpleModule`), and `Group.IsElementaryAbelianPGroup` representation bridges (`repOfElemAbelian`, `semidirectEquivRep`).
-- `Papers/arxiv-2606.08591/CentralizersVariety.lean`: Section 4 centralizer decomposition (`Proposition 4.1`: `prop_centralizers_of_subgroup`), `Remark 1` (`centralizer_eq_span_inter_fixed`, `matrix_fixed_iff_col_eq_single`), and Section 4 counterexamples (`p = 2, q = 3`).
-- `Papers/arxiv-2606.08591/ElementaryAbelian.lean`: Section 4 isotypic component API (`Definition 4.2`), variety normal-subgroup classification (`Theorem 4.3`: `thm_normal_subgroups_in_variety` and `thm_normal_subgroups_in_variety_of_isElementaryAbelianPGroup`), multiplicity-one (`Corollary 4.4`) and `q ∣ p - 1` (`Corollary 4.5`) specializations, and order-`36` witness in `\mathfrak{A}_3\mathfrak{A}_2`.
-- `Papers/arxiv-2606.08591/IsotypicSubmodules.lean`: Section 4 simple submodules of isotypic modules (`Proposition 4.6(i)–(iii)`: `prop_isotypic_irreducible_basis`, `prop_isotypic_subdirect_product`, `equivIrreducibleSubmodulesOneDimSubspaces`, `card_irreducibleSubmodules_of_isotypic`), `Remark 2` constructive synthesis (`normal_semiProdSubgroup_of_submodule_isCompl_invariants`, `remark_construct_normal_subgroup_of_isotypic`), and `Proposition 4.6` counterexamples (`p = 2, q = 3` and `p = 3, q = 13`).
-- `Papers/arxiv-2606.08591/MinimalNonNilpotent.lean`: Section 4 Schmidt structure lemmas (`C_K(N) = Φ(K)`, `C_N(K) = Φ(N) ≤ Z(N)`, `Φ(N) = Z(N)` when non-abelian) and proper normal subgroup classification (`Theorem 4.7`: `thm_normal_subgroups_minimal_non_nilpotent`, `thm_normal_subgroups_minimal_non_nilpotent_of_nonabelian`).
-- `Papers/arxiv-2606.08591/MinimalNonNilpotentWitnesses.lean`: Section 4 (`Theorem 4.7`) counterexample (`A_4 ≅ V_4 ⋊ C_3`) and joint non-vacuity witnesses (`V_4 ⋊ C_9` and `Q_8 ⋊ C_3`).
+- `Papers/arxiv_2606_08591/Defs.lean`: shared definitions and `@[simp]` API (`semiProdSubgroup`, `centralizerInN`, `centralizerInQ`, `ContainsTransversal`, `cGroupAction`, `cGroupSemidirect`, `cGroupGenA`, `cGroupGenX`, `repMulAut`, `submoduleSubgroup`, `IsComponentOf`).
+- `Papers/arxiv_2606_08591/NormalCriteria.lean`: Section 2 normality criteria (`Proposition 2.1`, `Corollary 2.2`, `Proposition 2.4`, `Corollary 2.5`) and Section 2 formalization notes counterexamples.
+- `Papers/arxiv_2606_08591/SplitExtension.lean`: Section 2 Main Result (`Theorem 2.3`: `thm_normal_subgroup_of_split_extension`, `thm_normal_subgroup_of_split_extension_forward`, and standard-Lean-axioms specialization `thm_normal_subgroup_of_split_extension_of_solvable`) and order-`12` three-branch witness (`C_3 ⋊ C_4`).
+- `Papers/arxiv_2606_08591/CyclicSylow.lean`: Section 3 Hölder–Burnside–Zassenhaus presentation (`exists_mulEquiv_cGroupSemidirect_of_isZGroup`, `isZGroup_cGroupSemidirect_iff`), normal subgroup classification for finite `IsZGroup` (`C`-groups) (`Theorem 3.1`: `thm_normal_subgroups_cGroupSemidirect`, `thm_normal_subgroups_of_isZGroup`), and order-`21` / order-`63` witnesses.
+- `Papers/arxiv_2606_08591/ShortsTheorem.lean`: multiplicative-order API (`modOrder`), Maschke semisimplicity, Short's dimension and cyclic-restriction theorem (`finrank_eq_orderOf_of_isSimpleModule`), and `Group.IsElementaryAbelianPGroup` representation bridges (`repOfElemAbelian`, `semidirectEquivRep`).
+- `Papers/arxiv_2606_08591/CentralizersVariety.lean`: Section 4 centralizer decomposition (`Proposition 4.1`: `prop_centralizers_of_subgroup`), `Remark 1` (`centralizer_eq_span_inter_fixed`, `matrix_fixed_iff_col_eq_single`), and Section 4 counterexamples (`p = 2, q = 3`).
+- `Papers/arxiv_2606_08591/ElementaryAbelian.lean`: Section 4 isotypic component API (`Definition 4.2`), variety normal-subgroup classification (`Theorem 4.3`: `thm_normal_subgroups_in_variety` and `thm_normal_subgroups_in_variety_of_isElementaryAbelianPGroup`), multiplicity-one (`Corollary 4.4`) and `q ∣ p - 1` (`Corollary 4.5`) specializations, and order-`36` witness in `\mathfrak{A}_3\mathfrak{A}_2`.
+- `Papers/arxiv_2606_08591/IsotypicSubmodules.lean`: Section 4 simple submodules of isotypic modules (`Proposition 4.6(i)–(iii)`: `prop_isotypic_irreducible_basis`, `prop_isotypic_subdirect_product`, `equivIrreducibleSubmodulesOneDimSubspaces`, `card_irreducibleSubmodules_of_isotypic`), `Remark 2` constructive synthesis (`normal_semiProdSubgroup_of_submodule_isCompl_invariants`, `remark_construct_normal_subgroup_of_isotypic`), and `Proposition 4.6` counterexamples (`p = 2, q = 3` and `p = 3, q = 13`).
+- `Papers/arxiv_2606_08591/MinimalNonNilpotent.lean`: Section 4 Schmidt structure lemmas (`C_K(N) = Φ(K)`, `C_N(K) = Φ(N) ≤ Z(N)`, `Φ(N) = Z(N)` when non-abelian) and proper normal subgroup classification (`Theorem 4.7`: `thm_normal_subgroups_minimal_non_nilpotent`, `thm_normal_subgroups_minimal_non_nilpotent_of_nonabelian`).
+- `Papers/arxiv_2606_08591/MinimalNonNilpotentWitnesses.lean`: Section 4 (`Theorem 4.7`) counterexample (`A_4 ≅ V_4 ⋊ C_3`) and joint non-vacuity witnesses (`V_4 ⋊ C_9` and `Q_8 ⋊ C_3`).
 - `## Formalization Notes`: compiled-source discrepancy log with Lean counterexamples and repairs.
 
 ## Source-to-Lean Correspondence
@@ -96,7 +95,7 @@ The notes below record mathematical statement and proof discrepancies identified
 |:--- |:--- |:--- |
 | Section 2, Proposition 2.1 (L189–191) | `NormalCriteria.prop_normal_subgroups` | Faithful |
 | Section 2, Corollary 2.2 (L199–201) | `NormalCriteria.cor_normal_subgroups`, `cor_normal_subgroups_commutator` | Formalization note repaired (`[N, \hat{Q}] \le \hat{N}`) |
-| Section 2, Theorem 2.3 (L210–219) | `SplitExtension.thm_normal_subgroup_of_split_extension`, `thm_normal_subgroup_of_split_extension_of_solvable`, `thm_normal_subgroup_of_split_extension_forward` | Formalization note repaired (`Q' \trianglelefteq Q` in converse of `(ii)`) |
+| Section 2, Theorem 2.3 (L210–219) | `SplitExtension.thm_normal_subgroup_of_split_extension`, `thm_normal_subgroup_of_split_extension_forward`, `thm_normal_subgroup_of_split_extension_of_solvable` | Formalization note repaired (`Q' \trianglelefteq Q` in converse of `(ii)`) |
 | Section 2, Proposition 2.4 (L241–248) | `NormalCriteria.prop_complete_conjugates` | Formalization note repaired (left coset transversal) |
 | Section 2, Corollary 2.5 (L259–261) | `NormalCriteria.cor_complete_conjugates` | Faithful |
 | Section 3, HBZ metacyclic presentation (L271–278) | `CyclicSylow.exists_mulEquiv_cGroupSemidirect_of_isZGroup`, `isZGroup_cGroupSemidirect_iff`, `isMulCommutative_cGroupSemidirect_iff_eq_one_and_zero` | Faithful (on Mathlib `IsZGroup`) |

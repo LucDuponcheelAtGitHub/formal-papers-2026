@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,18 +35,18 @@ variance-profile Sherrington--Kirkpatrick (SK) model at high temperature.
 - `Papers.arxiv_2604_25535.IsVarianceProfile`, `IsVarianceProfileSeq`, `IsSparsityScale`, `cRow`:
   deterministic variance-profile matrices and sparsity scale $(K_n)$.
 - `Papers.arxiv_2604_25535.SatisfiesAssK`, `SatisfiesAssHT`, `SatisfiesAssHTNonneg`,
-  `SatisfiesAssCard`: Assumptions 1, 2, and 3 of `arXiv:2604.25535v1`.
+  `SatisfiesAssCard`: Assumptions 1, 2, and 3 of `arXiv:2604.25535v2`.
 
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`, Section 1:
-  - Model variance profile and norms (`article.tex`, lines 203--245, 401--403):
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`, Section 1:
+  - Model variance profile and norms (`arxiv.tex`, lines 223--262, 448--450):
     `IsVarianceProfile`, `IsVarianceProfileSeq`, `IsSparsityScale`, `rowSumNorm`,
     `spectralNorm`, `normN`.
-  - `\label{ass-K}` (`article.tex`, lines 233--242): `SatisfiesAssK`, `cRow`.
-  - `\label{ass-HT}` (`article.tex`, lines 256--259): `SatisfiesAssHT`, `SatisfiesAssHTNonneg`.
-  - `\label{ass-card}` (`article.tex`, lines 382--399): `SatisfiesAssCard`,
+  - Assumption 1 (`arxiv.tex`, lines 253--262): `SatisfiesAssK`, `cRow`.
+  - Assumption 2 (`arxiv.tex`, lines 276--279): `SatisfiesAssHT`, `SatisfiesAssHTNonneg`.
+  - Assumption 3 (`arxiv.tex`, lines 428--441): `SatisfiesAssCard`,
     `SatisfiesAssCard.satisfiesAssK`, `SatisfiesAssCard.cRow_le`.
 
 ## Formalization Notes
@@ -466,7 +466,7 @@ theorem satisfiesAssHT_iff_lt_div {t : ℝ} {S : ∀ n : ℕ, Matrix (Fin n) (Fi
   rw [satisfiesAssHT_iff, lt_div_iff₀ hc]
 
 /-- Nonnegative-temperature variant $t \in [0, \log 2 / \boldsymbol{C}_{\mathrm{row}})$ used in
-Lemmas `\ref{lm-var}`, `\ref{preTAP}`, and `\ref{lm-R12}`. -/
+Lemmas 6, 7, and 8. -/
 def SatisfiesAssHTNonneg (t : ℝ) (S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ) : Prop :=
   0 ≤ t ∧ t * cRow S < Real.log 2
 
@@ -570,7 +570,7 @@ private lemma rowSumNorm_le_mul_of_assCard {S : ∀ n : ℕ, Matrix (Fin n) (Fin
         mul_le_mul_of_nonneg_right (hC.2.2.2.2.2 n hn i) (by positivity)
     _ = Cs * Ccard := by field_simp [hKpos.ne']
 
-/-- Assumption 3 (`\ref{ass-card}`) implies Assumption 1 (`\ref{ass-K}`). -/
+/-- Assumption 3 implies Assumption 1. -/
 theorem SatisfiesAssCard.satisfiesAssK {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ}
     {K : ℕ → ℝ} {Cs Ccard : ℝ} (hC : SatisfiesAssCard S K Cs Ccard) :
     SatisfiesAssK S K Cs := by
@@ -578,7 +578,7 @@ theorem SatisfiesAssCard.satisfiesAssK {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) 
   rintro _ ⟨n, rfl⟩
   exact rowSumNorm_le_mul_of_assCard hC n.2
 
-/-- Under Assumption 3 (`\ref{ass-card}`), $\boldsymbol{C}_{\mathrm{row}} \le \boldsymbol{C}_s
+/-- Under Assumption 3, $\boldsymbol{C}_{\mathrm{row}} \le \boldsymbol{C}_s
 \boldsymbol{C}_{\mathrm{card}}$. -/
 theorem SatisfiesAssCard.cRow_le {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ}
     {K : ℕ → ℝ} {Cs Ccard : ℝ} (hC : SatisfiesAssCard S K Cs Ccard) :

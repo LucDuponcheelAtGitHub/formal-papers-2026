@@ -1,0 +1,8 @@
+✔ [9206/9210] Built Papers.arxiv_2610_34556.LineSegments (13s)
+✔ [9208/9210] Built Papers.arxiv_2610_34556.DiscSets (69s)
+Build completed successfully (9210 jobs).
+duplicate-declarations: checked 5 local modules and 6312 dependency modules; no duplicate declarations.
+axioms: audited 767 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]
+[«arxiv-2610-34556»/Papers_arxiv_2610_34556:default] Axiom audit: 890 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]
+-- Linting passed for «arxiv-2610-34556»/Papers_arxiv_2610_34556:default.

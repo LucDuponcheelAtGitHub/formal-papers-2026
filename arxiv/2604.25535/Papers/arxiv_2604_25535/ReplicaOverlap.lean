@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,9 +25,9 @@ import TauCeti.Probability.Distributions.Gaussian.PolynomialMemLp
 
 Replica overlap vector $R_{12} = t S^{(n)} (\sigma^1 \sigma^2)$, normalized $\ell^2$ Schur-test
 bound `normN_mulVec_le_rowSumNorm` for symmetric nonnegative matrices, Gaussian linear-combination
-laws and moments, Step 1 conditional-variance bound `r12_step1_var_bound` (`\eqref{R-<R>}`), and
+laws and moments, Step 1 conditional-variance bound `r12_step1_var_bound` (Equation (8)), and
 shared Step 2 Gaussian-conditioning infrastructure including one-site bound
-`r12_canonical_one_site_expect` (`\eqref{p}`), used in `FreeEnergyOverlap.lean` to prove
+`r12_canonical_one_site_expect` (Equation (10)), used in `FreeEnergyOverlap.lean` to prove
 **Lemma 8**.
 
 ## Main declarations
@@ -35,22 +35,22 @@ shared Step 2 Gaussian-conditioning infrastructure including one-site bound
 - `Papers.arxiv_2604_25535.replicaOverlap`, `normN_mulVec_le_rowSumNorm`,
   `normN_qIterStep_sub_le`: replica overlap vector $R_{12}$, normalized $\ell^2$ Schur-test bound,
   and normalized $\ell^2$ contraction bound for `qIterStep`.
-- `Papers.arxiv_2604_25535.r12_step1_var_bound`: Step 1 (`\eqref{R-<R>}`) conditional-variance
+- `Papers.arxiv_2604_25535.r12_step1_var_bound`: Step 1 (Equation (8)) conditional-variance
   bound $\mathbb{E}\langle \| R_{12} - t S m^2 \|_n^2 \rangle_u \le C / \sqrt{K_n}$.
-- `Papers.arxiv_2604_25535.r12_canonical_one_site_expect`: Step 2a (`\eqref{p}`) one-site
+- `Papers.arxiv_2604_25535.r12_canonical_one_site_expect`: Step 2a (Equation (10)) one-site
   Gaussian-conditioning expectation bound.
 
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`:
-  - Section 2.1 (`article.tex`, lines 639--739): definition of $R_{12}$ and Step 1 / one-site
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`:
+  - Section 2.1 (`arxiv.tex`, lines 714--819): definition of $R_{12}$ and Step 1 / one-site
     Step 2 of Lemma 8.
 
 ## Formalization Notes
 
-None in this module (note `article.tex` line 639 prints $\sigma^2\sigma^2$ as a minor
-typographical slip for $\sigma^1\sigma^2$, as confirmed by lines 661 and 870).
+None in this module (note `arxiv.tex` line 714 prints $\sigma^2\sigma^2$ as a minor
+typographical slip for $\sigma^1\sigma^2$, as confirmed by lines 736 and 949).
 -/
 
 public section
@@ -63,7 +63,7 @@ open scoped Topology ENNReal NNReal BigOperators
 /-! ### Replica overlap vector, normalized $L^2$ bounds, and moment helpers -/
 
 /-- Replica overlap vector $R_{12} = t S (\sigma^1 \sigma^2)$ formed from two spin
-configurations $\sigma^1, \sigma^2 \in \Sigma_n$ (`article.tex`, lines 519--525 and 639). -/
+configurations $\sigma^1, \sigma^2 \in \Sigma_n$ (`arxiv.tex`, lines 583--589 and 714). -/
 noncomputable def replicaOverlap {n : ℕ} (t : ℝ) (S : Matrix (Fin n) (Fin n) ℝ)
     (σ₁ σ₂ : Fin n → Bool) : Fin n → ℝ :=
   t • (S *ᵥ fun j : Fin n ↦ isingSpin (σ₁ j) * isingSpin (σ₂ j))
@@ -493,7 +493,7 @@ theorem abs_cavityP_sub_le {n : ℕ} {u t : ℝ} (ht : 0 ≤ t)
                   (mul_le_mul_of_nonneg_left hsum2 (abs_nonneg _)) (hS₀ i l)) ht
           _ = _ := by ring
 
-/-! ### Step 1 of Lemma 8: conditional variance around $p = t S m^2$ (`\eqref{R-<R>}`) -/
+/-! ### Step 1 of Lemma 8: conditional variance around $p = t S m^2$ (Equation (8)) -/
 
 theorem r12_step1_var_bound {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : ℕ → ℝ}
     {Cs t : ℝ} (hK : SatisfiesAssK S K Cs) (ht : SatisfiesAssHTNonneg t S) (h : ℝ) :
@@ -892,7 +892,7 @@ theorem r12_step1_var_bound {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : �
       _ ≤ max C₁ 4 / Real.sqrt (K n) :=
           div_le_div_of_nonneg_right (le_max_left C₁ 4) (Real.sqrt_nonneg _)
 
-/-! ### Step 2: Gaussian conditioning infrastructure and one-site bound (`\eqref{p}`) -/
+/-! ### Step 2: Gaussian conditioning infrastructure and one-site bound (Equation (10)) -/
 
 theorem measurable_canonicalPair {n : ℕ} (t : ℝ) (S₀ : Matrix (Fin n) (Fin n) ℝ)
     (q : Fin n → ℝ) :

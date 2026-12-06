@@ -44,32 +44,34 @@ $\mathtt{F}_n$, star graphs $\mathtt{St}_n$, and bipartite Turán graphs $\matht
 - **Friendship, Star, and Turán graphs ($\mathtt{F}_n, \mathtt{St}_n, \mathtt{T}_{n,2}$)**:
   diameter, non-isolation, chromatic number, independence number, SNFC summaries
   (`appendixA2_friendshipGraph`, `appendixA2_starGraph`, `appendixA2_turanGraph`), unboundedness
-  and divergence theorems, and Table 3 errata counterexamples
+  and divergence theorems, and Table 4 discrepancy counterexamples
   (`table3_friendshipGraph_indepNum_counterexample`,
   `table3_starGraph_indepNum_counterexample`, `table3_turanGraph_indepNum_counterexample`).
 
 ## Source correspondence
 
 In `arXiv.tex` (`arXiv:2604.00089v1`):
-- Section 3.4, Theorem 2 (`\label{theo2}`, L581–622): `theo2_cycleGraph`,
+- Section 3.4, Theorem 2 (`arXiv.tex:581–622`): `theo2_cycleGraph`,
   `theo2_superactivationGap_tendsto`, `theo2_superactivationGap_unbounded`.
-- Section 3.4, Proposition 2 (`\label{prop2}`, L626–655): `indepNum_confusabilityGraph_cycleGraph`,
+- Section 3.4, Proposition 2 (`arXiv.tex:626–655`): `indepNum_confusabilityGraph_cycleGraph`,
   `prop2_singleShotZeroErrorCap_cycleGraph`, `prop2_singleShotZeroErrorCap_cycleGraph_pos`.
-- Section 3.4, Fig. 5 & Theorem 3 (`\label{theo3}`, L676–737): `diam_wheelGraph`,
+- Section 3.4, Fig. 5 & Theorem 3 (`arXiv.tex:676–737`): `diam_wheelGraph`,
   `chromaticNumber_wheelGraph`, `theo3_wheelGraph`, `theo3_superactivationGap_tendsto`,
   `theo3_superactivationGap_unbounded`.
-- Appendix A2 & Table 3 (`\label{tab:list}`, L1678–1724): `appendixA2_friendshipGraph`,
-  `appendixA2_starGraph`, `appendixA2_turanGraph`, and the verified errata counterexamples.
+- Appendix A2 & Table 4 (`arXiv.tex:1678–1724`, fourth compiled table):
+  `appendixA2_friendshipGraph`, `appendixA2_starGraph`, `appendixA2_turanGraph`, and the
+  verified discrepancy counterexamples.
 
 ## Formalization notes
 
-- Proof of Theorem 2 Case 2 (L612) and Theorem 3 Case 2 (L722) claim $x \mapsto x \bmod 3$ is a
-  proper $3$-coloring of every odd cycle $\mathtt{C}_n$; this fails when $n \equiv 1 \pmod 3$,
-  e.g. $n = 7$ (`cycleGraph_seven_mod3_not_proper`), while the theorem statements remain valid.
-- Appendix A2 text (L1680) swaps the parity cases for $\mathtt{W}_n$, claiming
+- Proof of Theorem 2 Case 2 (`arXiv.tex:612`) and Theorem 3 Case 2 (`arXiv.tex:722`) claim
+  $x \mapsto x \bmod 3$ is a proper $3$-coloring of every odd cycle $\mathtt{C}_n$; this fails
+  when $n \equiv 1 \pmod 3$, e.g. $n = 7$ (`cycleGraph_seven_mod3_not_proper`), while the theorem
+  statements remain valid.
+- Appendix A2 text (`arXiv.tex:1680`) swaps the parity cases for $\mathtt{W}_n$, claiming
   $\Delta(N_n) = n - 2$ for odd $n$ and $n - 3$ for even $n$, opposite to Theorem 3(iv)
   (refuted at $n = 4$ by `appendixA2_wheelGraph_parity_counterexample`).
-- Table 3 (`\label{tab:list}`, L1716) copies the chromatic-number row $(3, 3, 2, 2, 2, 2)$ into
+- Appendix A2 Table 4 (`arXiv.tex:1716`) copies the chromatic-number row $(3, 3, 2, 2, 2, 2)$ into
   the independence-number row $\alpha$; the actual values are $\alpha(\mathtt{F}_n) = n$,
   $\alpha(\mathtt{St}_n) = n$, and $\alpha(\mathtt{T}_{n,2}) = \lceil n/2 \rceil$ (refuted by
   `table3_*_indepNum_counterexample`).

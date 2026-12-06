@@ -30,7 +30,6 @@ Formal Lean 4 (`v4.36.0`, module system) development of **Effective Context in T
 
 | Module | Contents |
 | :--- | :--- |
-| [../arxiv_2605_13485.lean](Papers/arxiv_2605_13485/) | Top-level public export importing all modules below |
 | [Defs.lean](Papers/arxiv_2605_13485/Defs.lean) | Two-sided stationary/ergodic/cyclostationary processes, $k$-th order Markov chains, base-2 entropies, finite-context predictors, optimal loss, Birkhoff empirical convergence |
 | [Fragmentation.lean](Papers/arxiv_2605_13485/Fragmentation.lean) | `FragmentationMap`, `fragmentedProcess`, `phaseRandomizedProcess`, `fragmentation_theorem`, Figure 2 example, strict-gap i.i.d. witness |
 | [GreedyVocab.lean](Papers/arxiv_2605_13485/GreedyVocab.lean) | `GreedyVocab`, `Token`, `greedyMatchAux`, `greedyParse`, `IsGreedyAdjacent`, `IsValidTokenWindow`, `worstCaseSpan`, Figure 4 example |
@@ -86,13 +85,13 @@ This section records a local statement discrepancy encountered while formalizing
       \ell(\tilde q; \Pi_{\mathcal{Z}}(y_1^n)) = \ell(q; y_1^n) + O(1).
   \]
 
-### Discrepancy
+#### Discrepancy
 
 In the proof (Appendix A.2), the authors observe correctly that every *interior* emitted token $z_i$ ($i < m$) cannot satisfy $\mathrm{Ext}_{\mathcal{Z}}(z_i) = \mathcal{Y}$, because otherwise the immediately following source symbol would have extended $z_i$ during greedy parsing. Hence $R_i \ge \lambda_q > 0$ for all interior indices $i < m$.
 
 However, the *terminal* token $z_m$ of a finite sequence $y_1^n$ has no following symbol in $y_1^n$, so greedy parsing can emit a terminal token $z_m$ satisfying $\mathrm{Ext}_{\mathcal{Z}}(z_m) = \mathcal{Y}$. In that situation the no-extension factor $R_m = 1 - \sum_{a \in \mathrm{Ext}_{\mathcal{Z}}(z_m)} q(a \mid \cdot)$ vanishes identically, making $-\log_2 R_m = +\infty$ and $\tilde q(z_m \mid z_{m-w}^{m-1}) = 0$. Moreover, this issue is not an artifact of one particular construction of $\tilde q$: no $w$-context token predictor $\tilde q$ can satisfy an $O(1)$ finite-sequence empirical log-loss bound uniformly over all nonempty $y_1^n \in \mathcal{Y}^*$.
 
-### Verified Counterexample (Standard Lean Axioms)
+#### Verified Counterexample (Standard Lean Axioms)
 
 Consider $\mathcal{Y} = \{\mathsf{false}, \mathsf{true}\}$ (`Bool`), prefix-closed vocabulary $\mathcal{Z} = \{[0], [1], [0,0], [0,1]\}$ (`boolFullTokenVocab`), token window $w = 1$ ($w_s(1) = 1$), and uniform source predictor $q(a \mid c) = 1/2$ ($\lambda_q = 1/2 > 0$). Here $\mathrm{Ext}_{\mathcal{Z}}([0]) = \{0, 1\} = \mathcal{Y}$.
 
@@ -109,7 +108,7 @@ Evaluating at $y = [0, 0, 0]$ (whose greedy parse is $[0,0], [0]$) yields $\ell(
 - **Formalized non-vacuity witness**: `Papers.arxiv_2605_13485.nonvacuous_predictorTransfer_witness` (`Papers/arxiv_2605_13485/PredictorTransfer.lean`), proving that `(boolFullTokenVocab, 1, 1/2, unifBoolPredictor)` satisfies all stated hypotheses of Theorem 4.1.
 - **Formalized disproof**: `Papers.arxiv_2605_13485.literal_predictor_transfer_false` (`Papers/arxiv_2605_13485/PredictorTransfer.lean`), verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-### Sharp Repairs and Downstream Validity
+#### Sharp Repairs and Downstream Validity
 
 All mathematical applications in the paper remain completely valid under either of two sharp finite-sequence repairs formalized in `Papers/arxiv_2605_13485/PredictorTransferBase.lean`, as well as in the asymptotic stationary regime:
 

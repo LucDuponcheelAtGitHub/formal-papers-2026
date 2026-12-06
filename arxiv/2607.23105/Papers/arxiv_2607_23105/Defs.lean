@@ -63,11 +63,13 @@ variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C] [HasBinaryProducts C
 
 /-- The canonical left inclusion `l_A = ⟨𝟙 A, 0⟩ : A ⟶ A ⨯ B` into a binary product in a
 category with zero morphisms. -/
+@[nolint defsWithUnderscore]
 noncomputable def leftIncl (A B : C) : A ⟶ A ⨯ B :=
   prod.lift (𝟙 A) 0
 
 /-- The canonical right inclusion `r_B = ⟨0, 𝟙 B⟩ : B ⟶ A ⨯ B` into a binary product in a
 category with zero morphisms. -/
+@[nolint defsWithUnderscore]
 noncomputable def rightIncl (A B : C) : B ⟶ A ⨯ B :=
   prod.lift 0 (𝟙 B)
 
@@ -112,11 +114,13 @@ variable {I : C ⥤ D} {H : D ⥤ C}
 /-- For an adjunction `adj : I ⊣ H` on a category `C` with pullbacks and an object `X : C`,
 the induced right adjoint `H^X : Over (I.obj X) ⥤ Over X` sending `g : Y ⟶ I.obj X` to the
 pullback of `H.map g` along `adj.unit.app X`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev sliceRightAdjoint [HasPullbacks C] (adj : I ⊣ H) (X : C) :
     Over (I.obj X) ⥤ Over X :=
   Over.post H ⋙ Over.pullback (adj.unit.app X)
 
 /-- The induced adjunction `I^X ⊣ H^X` between slice categories `Over X` and `Over (I.obj X)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sliceAdjunction [HasPullbacks C] (adj : I ⊣ H) (X : C) :
     Over.post (X := X) I ⊣ sliceRightAdjoint adj X :=
   Over.postAdjunctionLeft adj
@@ -128,6 +132,7 @@ lemma sliceAdjunction_def [HasPullbacks C] (adj : I ⊣ H) (X : C) :
 Cassidy, Hébert, and Kelly if for every `C₀ : C`, every morphism `f : X ⟶ I.obj C₀` in `D`, and
 every pullback square of `H.map f` along `adj.unit.app C₀` with top projection `g : A ⟶ H.obj X`,
 the morphism `I.map g` is an isomorphism. -/
+@[nolint defsWithUnderscore]
 def IsSemiLeftExact (adj : I ⊣ H) : Prop :=
   ∀ ⦃C₀ : C⦄ ⦃X : D⦄ ⦃A : C⦄ ⦃f : X ⟶ I.obj C₀⦄ ⦃f' : A ⟶ C₀⦄ ⦃g : A ⟶ H.obj X⦄,
     IsPullback f' g (adj.unit.app C₀) (H.map f) → IsIso (I.map g)
@@ -142,6 +147,7 @@ lemma isSemiLeftExact_iff (adj : I ⊣ H) :
 /-- A morphism `f : A ⟶ B` in `C` is a *trivial covering* with respect to an adjunction
 `adj : I ⊣ H` (in the sense of Janelidze's Galois theory) if the naturality square of the unit
 `adj.unit` at `f` is a pullback square. -/
+@[nolint defsWithUnderscore]
 def IsTrivialCovering (adj : I ⊣ H) {A B : C} (f : A ⟶ B) : Prop :=
   IsPullback f (adj.unit.app A) (adj.unit.app B) (H.map (I.map f))
 
@@ -176,6 +182,8 @@ structure HomologicalRadical (C : Type u) [Category.{v} C] [HasZeroMorphisms C]
 
 namespace HomologicalRadical
 
+attribute [nolint defsWithUnderscore] R μ
+
 variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
 variable {hC : IsHomological C} (rad : HomologicalRadical C hC)
 
@@ -189,12 +197,12 @@ lemma hasCokernel_μ (X : C) : HasCokernel (rad.μ.app X) := by
   exact ((rad.isNormalMono_μ X).hasCokernel_and_isShortExact hC.isProtomodular).choose
 
 /-- The chosen quotient object `X / R(X)` given by the cokernel of `rad.μ.app X`. -/
-@[expose] noncomputable def quotObj (X : C) : C :=
+@[expose, nolint defsWithUnderscore] noncomputable def quotObj (X : C) : C :=
   let _ := rad.hasCokernel_μ X
   cokernel (rad.μ.app X)
 
 /-- The canonical cokernel projection `η_X : X ⟶ X / R(X)`. -/
-@[expose] noncomputable def quotPi (X : C) : X ⟶ rad.quotObj X :=
+@[expose, nolint defsWithUnderscore] noncomputable def quotPi (X : C) : X ⟶ rad.quotObj X :=
   let _ := rad.hasCokernel_μ X
   cokernel.π (rad.μ.app X)
 
@@ -213,31 +221,35 @@ lemma isRegularEpi_quotPi (X : C) : IsRegularEpi (rad.quotPi X) :=
   (rad.isShortExact_μ_quotPi X).isRegularEpi_f
 
 /-- The canonical projection `quotPi X` exhibits `quotObj X` as a cokernel of `rad.μ.app X`. -/
-noncomputable def isColimit_quotPi (X : C) :
+@[nolint defsWithUnderscore]
+noncomputable def isColimitQuotPi (X : C) :
     IsColimit (CokernelCofork.ofπ (rad.quotPi X) (rad.μ_comp_quotPi X)) := by
   have := rad.hasCokernel_μ X
   exact cokernelIsCokernel (rad.μ.app X)
 
 /-- The component `rad.μ.app X` is the kernel of `rad.quotPi X`. -/
-noncomputable def isLimit_μ_quotPi (X : C) :
+@[nolint defsWithUnderscore]
+noncomputable def isLimitMuQuotPi (X : C) :
     IsLimit (KernelFork.ofι (rad.μ.app X) (rad.μ_comp_quotPi X)) :=
   (rad.isShortExact_μ_quotPi X).isLimitKernelFork
 
 /-- The radical vanishes on every quotient `X / R(X)`. -/
 lemma isZero_R_quotObj (X : C) : IsZero (rad.R.obj (rad.quotObj X)) :=
-  rad.isZero_R_of_isCokernel (rad.isColimit_quotPi X)
+  rad.isZero_R_of_isCokernel (rad.isColimitQuotPi X)
 
 /-- The property of objects `X` that are `R`-torsion-free, i.e., satisfy `IsZero (rad.R.obj X)`. -/
-@[expose] def torsionFree : ObjectProperty C :=
+@[expose, nolint defsWithUnderscore] def torsionFree : ObjectProperty C :=
   fun X ↦ IsZero (rad.R.obj X)
 
 @[simp]
 lemma torsionFree_iff (X : C) : rad.torsionFree X ↔ IsZero (rad.R.obj X) := Iff.rfl
 
 /-- The full subcategory `𝒳` of `R`-torsion-free objects of `C`. -/
+@[nolint defsWithUnderscore]
 abbrev TorsionFree : Type u := rad.torsionFree.FullSubcategory
 
 /-- The full inclusion functor `H : 𝒳 ⥤ C` of `R`-torsion-free objects. -/
+@[nolint defsWithUnderscore]
 abbrev incl : rad.TorsionFree ⥤ C := rad.torsionFree.ι
 
 lemma incl_full : rad.incl.Full := by
@@ -259,14 +271,15 @@ lemma μ_comp_eq_zero_of_isZero_R {X Y : C} (hY : IsZero (rad.R.obj Y)) (f : X �
 
 /-- The unique descent of a morphism `f : X ⟶ Y` (with `Y` torsion-free) along
 `rad.quotPi X : X ⟶ X / R(X)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def quotDesc {X Y : C} (hY : IsZero (rad.R.obj Y)) (f : X ⟶ Y) :
     rad.quotObj X ⟶ Y :=
-  (rad.isColimit_quotPi X).desc (CokernelCofork.ofπ f (rad.μ_comp_eq_zero_of_isZero_R hY f))
+  (rad.isColimitQuotPi X).desc (CokernelCofork.ofπ f (rad.μ_comp_eq_zero_of_isZero_R hY f))
 
 @[simp]
 lemma quotPi_comp_quotDesc {X Y : C} (hY : IsZero (rad.R.obj Y)) (f : X ⟶ Y) :
     rad.quotPi X ≫ rad.quotDesc hY f = f :=
-  (rad.isColimit_quotPi X).fac (CokernelCofork.ofπ f (rad.μ_comp_eq_zero_of_isZero_R hY f))
+  (rad.isColimitQuotPi X).fac (CokernelCofork.ofπ f (rad.μ_comp_eq_zero_of_isZero_R hY f))
     WalkingParallelPair.one
 
 lemma quotDesc_unique {X Y : C} (hY : IsZero (rad.R.obj Y)) (f : X ⟶ Y)
@@ -275,7 +288,7 @@ lemma quotDesc_unique {X Y : C} (hY : IsZero (rad.R.obj Y)) (f : X ⟶ Y)
   rw [← cancel_epi (rad.quotPi X), hg, quotPi_comp_quotDesc]
 
 /-- The reflector functor `I : C ⥤ 𝒳` sending `X` to `X / R(X)`. -/
-@[expose] noncomputable def reflector : C ⥤ rad.TorsionFree where
+@[expose, nolint defsWithUnderscore] noncomputable def reflector : C ⥤ rad.TorsionFree where
   obj X := ⟨rad.quotObj X, (rad.torsionFree_iff _).mpr (rad.isZero_R_quotObj X)⟩
   map {X Y} f :=
     ObjectProperty.homMk (rad.quotDesc (rad.isZero_R_quotObj Y) (f ≫ rad.quotPi Y))
@@ -303,6 +316,7 @@ lemma quotPi_comp_reflector_map {X Y : C} (f : X ⟶ Y) :
 
 /-- The reflection adjunction `I ⊣ H` between `C` and the full subcategory `𝒳` of
 `R`-torsion-free objects. -/
+@[nolint defsWithUnderscore]
 noncomputable def adj : rad.reflector ⊣ rad.incl :=
   Adjunction.mkOfHomEquiv
     { homEquiv X Y :=
@@ -346,7 +360,7 @@ lemma adj_homEquiv_symm_apply {X : C} {Y : rad.TorsionFree} (f : X ⟶ Y.obj) :
   rfl
 
 /-- The full subcategory `𝒳` of `R`-torsion-free objects is reflective in `C`. -/
-@[expose, instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 noncomputable def reflective : Reflective rad.incl where
   L := rad.reflector
   adj := rad.adj
@@ -369,6 +383,7 @@ lemma R_map_μ_eq_μ_app_R (X : C) : rad.R.map (rad.μ.app X) = rad.μ.app (rad.
   exact h
 
 /-- A radical `(R, μ)` is *idempotent* if `R(μ_X)` is an isomorphism for every object `X`. -/
+@[nolint defsWithUnderscore]
 def IsIdempotent : Prop :=
   ∀ X : C, IsIso (rad.R.map (rad.μ.app X))
 

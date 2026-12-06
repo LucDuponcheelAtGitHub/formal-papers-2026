@@ -60,76 +60,90 @@ namespace Papers.arxiv_2603_14038
 
 /-- Number of base-`base` digits needed to represent `x : ℤ`, i.e., `δ_b(x) = (b.digits |x|).length`
 (`digits` in §4.1 of `arXiv:2603.14038`). For `x = 0`, `digitCount base 0 = 0`. -/
-@[expose] def digitCount (base : ℕ) (x : ℤ) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def digitCount (base : ℕ) (x : ℤ) : ℕ :=
   (base.digits x.natAbs).length
 
 /-- Problem size `P_{x,y} = δ_b(max |x| |y|)` in base `base` (`tk_P` in §4.1). -/
-@[expose] def problemSize (base : ℕ) (x y : ℤ) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def problemSize (base : ℕ) (x y : ℤ) : ℕ :=
   digitCount base (max x.natAbs y.natAbs : ℕ)
 
 /-- Base-`base` chunk exponent `i_{x,y} = max(⌈δ_b(x) / k_x⌉, ⌈δ_b(y) / k_y⌉)` (`tk_i` in §4.1),
 implemented via natural-number ceiling division `(d + k - 1) / k`. -/
-@[expose] def splitExponent (kx ky base : ℕ) (x y : ℤ) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def splitExponent (kx ky base : ℕ) (x y : ℤ) : ℕ :=
   max ((digitCount base x + kx - 1) / kx) ((digitCount base y + ky - 1) / ky)
 
 /-- Splitting radix `B = b^{i_{x,y}}` (`tk_B` in §4.1). -/
-@[expose] def splitBase (kx ky base : ℕ) (x y : ℤ) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def splitBase (kx ky base : ℕ) (x y : ℤ) : ℕ :=
   base ^ splitExponent kx ky base x y
 
 /-- Vector of the lowest `kz` base-`B` digits of `z : ℕ`, where `B = splitBase kx ky base x y`
 (`tk_split` in §4.1). -/
-@[expose] def splitCoeffs (kx ky kz base x y z : ℕ) : Vector ℕ kz :=
+@[expose, nolint defsWithUnderscore]
+def splitCoeffs (kx ky kz base x y z : ℕ) : Vector ℕ kz :=
   Vector.ofFn fun i : Fin kz ↦
     (z / splitBase kx ky base x y ^ i.val) % splitBase kx ky base x y
 
 /-- Evaluation of an integer polynomial specified by its `ℕ`-coefficient vector `coeffs` at `u : ℤ`:
 `∑ j : Fin n, (coeffs.get j : ℤ) * u ^ j.val` (`eval_vec_as_poly` in §4.1). -/
-@[expose] def evalVecPoly {n : ℕ} (coeffs : Vector ℕ n) (u : ℤ) : ℤ :=
+@[expose, nolint defsWithUnderscore]
+def evalVecPoly {n : ℕ} (coeffs : Vector ℕ n) (u : ℤ) : ℤ :=
   ∑ j : Fin n, (coeffs.get j : ℤ) * u ^ j.val
 
 /-- Evaluation of a rational polynomial specified by its coefficient function `coeffs : Fin n → ℚ`
 at `u : ℚ`: `∑ j : Fin n, coeffs j * u ^ j.val` (`eval_vec_as_poly_Q` in §4.1). -/
-@[expose] def evalVecPolyRat {n : ℕ} (coeffs : Fin n → ℚ) (u : ℚ) : ℚ :=
+@[expose, nolint defsWithUnderscore]
+def evalVecPolyRat {n : ℕ} (coeffs : Fin n → ℚ) (u : ℚ) : ℚ :=
   ∑ j : Fin n, coeffs j * u ^ j.val
 
 /-- Maximum absolute value `v_max = max_i |v_i|` among the evaluation points `points`
 (Equation (1) in §3.2.1; `tk_vmax` in §4.1). -/
-@[expose] def maxEvalAbs (kx ky : ℕ) (points : Vector ℤ (kx + ky - 1)) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def maxEvalAbs (kx ky : ℕ) (points : Vector ℤ (kx + ky - 1)) : ℕ :=
   Finset.univ.sup fun i : Fin (kx + ky - 1) ↦ (points.get i).natAbs
 
 /-- Evaluation-point overhead `C_x = δ_b(∑_{j=0}^{k_x - 1} v_max^j)`
 (Equation (9) in §3.2.2; `tk_CX` in §4.1). -/
-@[expose] def evalOverheadX (base kx ky : ℕ) (points : Vector ℤ (kx + ky - 1)) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def evalOverheadX (base kx ky : ℕ) (points : Vector ℤ (kx + ky - 1)) : ℕ :=
   let vMax := maxEvalAbs kx ky points
   digitCount base (∑ j ∈ Finset.range kx, vMax ^ j : ℕ)
 
 /-- Evaluation-point overhead `C_y = δ_b(∑_{j=0}^{k_y - 1} v_max^j)`
 (Equation (9) in §3.2.2; `tk_CY` in §4.1). -/
-@[expose] def evalOverheadY (base kx ky : ℕ) (points : Vector ℤ (kx + ky - 1)) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def evalOverheadY (base kx ky : ℕ) (points : Vector ℤ (kx + ky - 1)) : ℕ :=
   let vMax := maxEvalAbs kx ky points
   digitCount base (∑ j ∈ Finset.range ky, vMax ^ j : ℕ)
 
 /-- Constant recurrence overhead `C = max(C_x, C_y) + 1`
 (Equation (9) in §3.2.2; `tk_C` in §4.1). -/
-@[expose] def evalOverhead (base kx ky : ℕ) (points : Vector ℤ (kx + ky - 1)) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def evalOverhead (base kx ky : ℕ) (points : Vector ℤ (kx + ky - 1)) : ℕ :=
   max (evalOverheadX base kx ky points) (evalOverheadY base kx ky points) + 1
 
 /-- Upper bound `P_{x,y} / k_min + C` on subproblem size at the next recursion depth
 (Equation (10) in §3.2.2; `tk_P_PRIME_UB` in §4.1). -/
-@[expose] def nextSizeBound (base kx ky : ℕ) (x y : ℤ)
+@[expose, nolint defsWithUnderscore]
+def nextSizeBound (base kx ky : ℕ) (x y : ℤ)
     (points : Vector ℤ (kx + ky - 1)) : ℕ :=
   problemSize base x y / min kx ky + evalOverhead base kx ky points
 
 /-- Base-case threshold `θ(k_x, k_y, v) = C * k_min / (k_min - 1) ∈ ℚ`
 (§3.2.3 and `tk_THETA` in §4.1). -/
-@[expose] def baseCaseThreshold (base kx ky : ℕ) (points : Vector ℤ (kx + ky - 1)) : ℚ :=
+@[expose, nolint defsWithUnderscore]
+def baseCaseThreshold (base kx ky : ℕ) (points : Vector ℤ (kx + ky - 1)) : ℚ :=
   let c : ℚ := evalOverhead base kx ky points
   let kMin : ℚ := min kx ky
   (c * kMin) / (kMin - 1)
 
 /-- Maximum subproblem size `P'_{x,y}` across all `k_x + k_y - 1` recursive sub-multiplications
 produced from `(x, y)` at the next recursion depth (§3.2.1). -/
-@[expose] def nextProblemSize (base kx ky : ℕ) (x y : ℤ)
+@[expose, nolint defsWithUnderscore]
+def nextProblemSize (base kx ky : ℕ) (x y : ℤ)
     (points : Vector ℤ (kx + ky - 1)) : ℕ :=
   let pCoeffs := splitCoeffs kx ky kx base x.natAbs y.natAbs x.natAbs
   let qCoeffs := splitCoeffs kx ky ky base x.natAbs y.natAbs y.natAbs
@@ -141,7 +155,8 @@ produced from `(x, y)` at the next recursion depth (§3.2.1). -/
 /-- Rational Vandermonde interpolation: given evaluation nodes `points : Fin (kx + ky - 1) → ℚ`
 and pointwise values `vals`, returns `V⁻¹ *ᵥ vals` where `V = Matrix.vandermonde points`
 (§2 and `interpolate` in §4.1). -/
-@[expose] noncomputable def vandermondeInterpolate (kx ky : ℕ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def vandermondeInterpolate (kx ky : ℕ)
     (points : Fin (kx + ky - 1) → ℚ) (vals : Fin (kx + ky - 1) → ℚ) :
     Fin (kx + ky - 1) → ℚ :=
   Matrix.mulVec (Matrix.vandermonde points)⁻¹ vals

@@ -31,9 +31,9 @@ Applications* (`arXiv:2607.12715v1`, https://arxiv.org/abs/2607.12715v1).
 
 ## Main declarations
 
-All declarations live in `namespace Papers.«arxiv-2607.12715»`:
+All declarations live in `namespace Papers.arxiv_2607_12715`:
 
-* Continuum functional (`\eqref{DF_functional_t}`): `drivenGLPotential`, `drivenGLIntegrand`,
+* Continuum functional (Eq. (20)): `drivenGLPotential`, `drivenGLIntegrand`,
   `drivenGLPotentialDeriv`, `drivenGLPotentialSecondDeriv`, `hasDerivAt_drivenGLPotential`,
   `deriv_drivenGLPotential`, `secondDeriv_drivenGLPotential`, `homogeneousCriticalVal`,
   `deriv_drivenGLPotential_homogeneousCriticalVal`,
@@ -42,15 +42,16 @@ All declarations live in `namespace Papers.«arxiv-2607.12715»`:
   `isMassConservingOperator_neumann2DDiffOp`, `neumann2DTrapWeights`,
   `not_wInner_symm_neumann2DDiffOp_trapWeights`, `periodic2DUniformWeights`, `periodic2DDiffOp`,
   `isMassConservingOperator_periodic2DDiffOp`.
-* Discrete energy, gradient (eq. (664)), and Hessian (eq. (667)): `drivenGLEnergy`,
-  `drivenGLEnergyFDeriv`, `drivenGLEnergySndFDeriv`, `hasFDerivAt_drivenGLEnergy`,
-  `wGrad_drivenGLEnergy_apply`, `wGrad_drivenGLEnergy_ones_apply`, `sndFDeriv_drivenGLEnergy`.
-* `H⁻¹`-SD (`\eqref{H_PSD}`) and semi-implicit scheme (`\eqref{DP-CH_d}`): `h1SdUField`,
+* Discrete energy, gradient (`cas-sc-template.tex:664`), and Hessian
+  (`cas-sc-template.tex:667`): `drivenGLEnergy`, `drivenGLEnergyFDeriv`,
+  `drivenGLEnergySndFDeriv`, `hasFDerivAt_drivenGLEnergy`, `wGrad_drivenGLEnergy_apply`,
+  `wGrad_drivenGLEnergy_ones_apply`, `sndFDeriv_drivenGLEnergy`.
+* `H⁻¹`-SD (Eq. (24)) and semi-implicit scheme (Eq. (25)): `h1SdUField`,
   `h1SdVField`, `h1SdField`, `h1SdField_eq_cgisdField`, `semiImplicitLHS`,
   `posDef_semiImplicitLHS_neumann`, `posDef_semiImplicitLHS_periodic`,
   `bijective_mulVecLin_semiImplicitLHS_neumann`, `bijective_mulVecLin_semiImplicitLHS_periodic`,
   `semiImplicitRHSU`, `semiImplicitRHSV`, `semiImplicit_fixedPoint_iff_h1SdField_eq_zero`.
-* Homogeneous critical point & spectrum (Section 3.3, eqs. (776), (780)):
+* Homogeneous critical point & spectrum (Section 3.3, `cas-sc-template.tex:776,780`):
   `wGrad_drivenGLEnergy_const_eq_zero`, `aGrad_drivenGLEnergy_const_eq_zero`,
   `drivenGLConstHessMatrix`, `neumann2DConstEig`, `neumann2DEig_drivenGL_const`,
   `periodic2DConstEig`, `periodic2DCosMode`, `periodic2DEig_drivenGL_const`,
@@ -58,7 +59,7 @@ All declarations live in `namespace Papers.«arxiv-2607.12715»`:
   `continuumPeriodicEig_index_four_witness`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -75,7 +76,7 @@ section ContinuumPotential
 def drivenGLPotential (L lam φ : ℝ) : ℝ :=
   (1 / 4 : ℝ) * L ^ 2 * (φ ^ 2 - 1) ^ 2 - (1 / 4 : ℝ) * lam * L ^ 2 * (3 * φ - φ ^ 3)
 
-/-- Energy density `(ε² / 2) |∇φ|² + drivenGLPotential L lam φ` of `\eqref{DF_functional_t}`. -/
+/-- Energy density `(ε² / 2) |∇φ|² + drivenGLPotential L lam φ` of Eq. (20). -/
 def drivenGLIntegrand (ε L lam gSq φ : ℝ) : ℝ :=
   (ε ^ 2 / 2) * gSq + drivenGLPotential L lam φ
 
@@ -134,7 +135,7 @@ theorem secondDeriv_drivenGLPotential_homogeneousCriticalVal (L lam : ℝ) :
 
 end ContinuumPotential
 
-/-! ### 2. 2D Neumann and Periodic Discrete Operators and Section 3.1 Erratum Witness -/
+/-! ### 2. 2D Neumann and Periodic Discrete Operators and Section 3.1 Symmetry Witness -/
 
 section DiscreteOperators2D
 
@@ -180,7 +181,7 @@ private lemma uniform_sq_sum_eq_one {α : Type*} [Fintype α] {N : ℕ}
 def neumann2DUniformWeights (N : ℕ) : Fin N × Fin N → ℝ := fun _ ↦ 1 / ((N : ℝ) ^ 2)
 
 @[simp, grind =] theorem neumann2DUniformWeights_apply (N : ℕ) (p : Fin N × Fin N) :
-    neumann2DUniformWeights N p = 1 / ((N : ℝ) ^ 2) := rfl
+    neumann2DUniformWeights N p = 1 / ((N : ℝ) ^ 2) := by rfl
 
 theorem neumann2DUniformWeights_pos {N : ℕ} (hN : 0 < N) (p : Fin N × Fin N) :
     0 < neumann2DUniformWeights N p := by rw [neumann2DUniformWeights_apply]; positivity
@@ -218,7 +219,7 @@ def neumann2DTrapWeights (N : ℕ) (p : Fin N × Fin N) : ℝ :=
 @[simp, grind =] theorem neumann2DTrapWeights_apply (N : ℕ) (p : Fin N × Fin N) :
     neumann2DTrapWeights N p =
       (if p.1.1 = 0 ∨ p.1.1 + 1 = N then (1 / 2 : ℝ) else 1) *
-        (if p.2.1 = 0 ∨ p.2.1 + 1 = N then (1 / 2 : ℝ) else 1) := rfl
+        (if p.2.1 = 0 ∨ p.2.1 + 1 = N then (1 / 2 : ℝ) else 1) := by rfl
 
 private lemma wInner_neumann2DDiffOp_single (N : ℕ) (w : Fin N × Fin N → ℝ)
     (p q : Fin N × Fin N) :
@@ -237,7 +238,7 @@ private lemma wInner_neumann2DDiffOp_single (N : ℕ) (w : Fin N × Fin N → �
     · simp [hr]
   simp_rw [ht, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
-/-- **Section 3.1 erratum counterexample**: for `3 ≤ N` (including `N = 3` and `N = 128`),
+/-- **Section 3.1 discrepancy counterexample**: for `3 ≤ N` (e.g. `N = 3, 128`),
 `neumann2DDiffOp N` fails `wInner (neumann2DTrapWeights N)`-symmetry and is not
 `IsMassConservingOperator (neumann2DTrapWeights N)`. -/
 theorem not_wInner_symm_neumann2DDiffOp_trapWeights {N : ℕ} (hN : 3 ≤ N) :
@@ -277,7 +278,7 @@ theorem not_isMassConservingOperator_neumann2DDiffOp_trapWeights_witness :
 def periodic2DUniformWeights (N : ℕ) : ZMod N × ZMod N → ℝ := fun _ ↦ 1 / ((N : ℝ) ^ 2)
 
 @[simp, grind =] theorem periodic2DUniformWeights_apply (N : ℕ) (p : ZMod N × ZMod N) :
-    periodic2DUniformWeights N p = 1 / ((N : ℝ) ^ 2) := rfl
+    periodic2DUniformWeights N p = 1 / ((N : ℝ) ^ 2) := by rfl
 
 theorem periodic2DUniformWeights_pos (N : ℕ) [NeZero N] (p : ZMod N × ZMod N) :
     0 < periodic2DUniformWeights N p := by
@@ -310,7 +311,7 @@ theorem isMassConservingOperator_periodic2DDiffOp (N : ℕ) [NeZero N] :
 
 end DiscreteOperators2D
 
-/-! ### 3. Discrete Driven Ginzburg–Landau Energy, Gradient (eq. 664), and Hessian (eq. 667) -/
+/-! ### 3. Discrete Driven Ginzburg–Landau Energy, Gradient, and Hessian (Sec. 3.1) -/
 
 section DiscreteEnergyCalculus
 
@@ -407,7 +408,7 @@ theorem fderiv_drivenGLEnergy {M : Matrix ι ι ℝ} (hSymm : M.IsSymm) (ε L la
     fderiv ℝ (drivenGLEnergy M ε L lam) u = drivenGLEnergyFDeriv M ε L lam u :=
   (hasFDerivAt_drivenGLEnergy hSymm ε L lam u).fderiv
 
-/-- Entrywise `w`-weighted gradient of `drivenGLEnergy M ε L lam` (eq. (664)). -/
+/-- Entrywise `w`-weighted gradient of `drivenGLEnergy M ε L lam` (`cas-sc-template.tex:664`). -/
 theorem wGrad_drivenGLEnergy_apply [DecidableEq ι] {M : Matrix ι ι ℝ} (hSymm : M.IsSymm)
     (w : ι → ℝ) (ε L lam : ℝ) (u : EuclideanSpace ℝ ι) (p : ι) :
     wGrad w (drivenGLEnergy M ε L lam) u p =
@@ -419,7 +420,8 @@ theorem wGrad_drivenGLEnergy_apply [DecidableEq ι] {M : Matrix ι ι ℝ} (hSym
     sum_mul_single_one (fun q ↦ drivenGLPotentialDeriv L lam (u q)) p,
     drivenGLPotentialDeriv]; ring
 
-/-- With unit weights `fun _ ↦ 1`, `wGrad` of `drivenGLEnergy` matches eq. (664) verbatim. -/
+/-- With unit weights `fun _ ↦ 1`, `wGrad` of `drivenGLEnergy` matches
+`cas-sc-template.tex:664` verbatim. -/
 theorem wGrad_drivenGLEnergy_ones_apply [DecidableEq ι] {M : Matrix ι ι ℝ} (hSymm : M.IsSymm)
     (ε L lam : ℝ) (u : EuclideanSpace ℝ ι) (p : ι) :
     wGrad (fun _ ↦ (1 : ℝ)) (drivenGLEnergy M ε L lam) u p =
@@ -440,7 +442,7 @@ theorem hasFDerivAt_drivenGLEnergyFDeriv (M : Matrix ι ι ℝ) (ε L lam : ℝ)
   · ext1 ψ₁; ext1 ψ₂
     simp only [add_apply, sum_apply, drivenGLEnergySndFDeriv_apply, smul_apply, smul_eq_mul]; rfl
 
-/-- Exact second Fréchet derivative of `drivenGLEnergy M ε L lam` (eq. (667)). -/
+/-- Exact second Fréchet derivative of `drivenGLEnergy` (`cas-sc-template.tex:667`). -/
 theorem sndFDeriv_drivenGLEnergy {M : Matrix ι ι ℝ} (hSymm : M.IsSymm) (ε L lam : ℝ)
     (u ψ₁ ψ₂ : EuclideanSpace ℝ ι) :
     fderiv ℝ (fderiv ℝ (drivenGLEnergy M ε L lam)) u ψ₁ ψ₂ =
@@ -455,13 +457,13 @@ theorem sndFDeriv_drivenGLEnergy {M : Matrix ι ι ℝ} (hSymm : M.IsSymm) (ε L
 
 end DiscreteEnergyCalculus
 
-/-! ### 4. `H⁻¹`-SD Vector Field (`\eqref{H_PSD}`) and Semi-Implicit Scheme (`\eqref{DP-CH_d}`) -/
+/-! ### 4. `H⁻¹`-SD Vector Field (Eq. (24)) and Semi-Implicit Scheme (Eq. (25)) -/
 
 section H1SaddleDynamics
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- The `u`-component of the `H⁻¹`-SD vector field `\eqref{H_PSD}` written via `lap = -negLap`. -/
+/-- The `u`-component of the `H⁻¹`-SD vector field (Eq. (24)) written via `lap = -negLap`. -/
 def h1SdUField (w : ι → ℝ) (negLap : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
     (hw_pos : ∀ i, 0 < w i) (hw_sum : ∑ i, w i = 1) (hA : IsMassConservingOperator w negLap)
     (F : EuclideanSpace ℝ ι → ℝ) {k : ℕ} (u : EuclideanSpace ℝ ι)
@@ -470,7 +472,7 @@ def h1SdUField (w : ι → ℝ) (negLap : EuclideanSpace ℝ ι →L[ℝ] Euclid
   let lapInvExt := -zeroMeanInvExt w negLap hw_pos hw_sum hA
   lap (wGrad w F u) + (2 : ℝ) • ∑ i, wInner w (v i) (lapInvExt (lap (wGrad w F u))) • v i
 
-/-- The `v`-component of the `H⁻¹`-SD vector field `\eqref{H_PSD}` written via `lap = -negLap`. -/
+/-- The `v`-component of the `H⁻¹`-SD vector field (Eq. (24)) written via `lap = -negLap`. -/
 def h1SdVField (w : ι → ℝ) (negLap : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
     (F : EuclideanSpace ℝ ι → ℝ) {k : ℕ} (u : EuclideanSpace ℝ ι)
     (v : Fin k → EuclideanSpace ℝ ι) (i : Fin k) : EuclideanSpace ℝ ι :=
@@ -479,7 +481,7 @@ def h1SdVField (w : ι → ℝ) (negLap : EuclideanSpace ℝ ι →L[ℝ] Euclid
   lap hessV + wInner w (v i) (massProj w hessV) • v i +
     (2 : ℝ) • ∑ j ∈ Finset.Iio i, wInner w (v j) (massProj w hessV) • v j
 
-/-- Full `H⁻¹`-SD vector field `\eqref{H_PSD}`. -/
+/-- Full `H⁻¹`-SD vector field (Eq. (24)). -/
 def h1SdField (w : ι → ℝ) (negLap : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
     (hw_pos : ∀ i, 0 < w i) (hw_sum : ∑ i, w i = 1) (hA : IsMassConservingOperator w negLap)
     (F : EuclideanSpace ℝ ι → ℝ) (k : ℕ) :
@@ -487,7 +489,7 @@ def h1SdField (w : ι → ℝ) (negLap : EuclideanSpace ℝ ι →L[ℝ] Euclide
       EuclideanSpace ℝ ι × (Fin k → EuclideanSpace ℝ ι) :=
   fun p ↦ (h1SdUField w negLap hw_pos hw_sum hA F p.1 p.2, h1SdVField w negLap F p.1 p.2)
 
-/-- Equivalence of `h1SdField` (`\eqref{H_PSD}`) and `cgisdField` with `A = -Δ_h`. -/
+/-- Equivalence of `h1SdField` (Eq. (24)) and `cgisdField` with `A = -Δ_h`. -/
 theorem h1SdField_eq_cgisdField (w : ι → ℝ)
     (negLap : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
     (hw_pos : ∀ i, 0 < w i) (hw_sum : ∑ i, w i = 1) (hA : IsMassConservingOperator w negLap)
@@ -506,7 +508,7 @@ theorem h1SdField_eq_cgisdField (w : ι → ℝ)
     simp only [h1SdField, h1SdVField, cgisdField_apply, cgisdVField_apply, cgisdVecProj_apply,
       aHessian_apply, neg_apply, hpair]; abel
 
-/-- Semi-implicit linear operator `I + (ε² δt) M²` from `\eqref{DP-CH_d}` (eq. (728)). -/
+/-- Semi-implicit linear operator `I + (ε² δt) M²` from Eq. (25) (`cas-sc-template.tex:728`). -/
 def semiImplicitLHS (M : Matrix ι ι ℝ) (ε dt : ℝ) : Matrix ι ι ℝ :=
   1 + (ε ^ 2 * dt) • (M ^ 2)
 
@@ -541,13 +543,13 @@ theorem bijective_mulVecLin_semiImplicitLHS_periodic (N : ℕ) [NeZero N] (ε : 
     Function.Bijective (semiImplicitLHS (Matrix.periodicLaplacian2D N) ε dt).mulVecLin :=
   bijective_mulVecLin_semiImplicitLHS_of_posDef (posDef_semiImplicitLHS_periodic N ε hdt)
 
-/-- Auxiliary operator `V₁(x) = 2 ∑ i, ⟨v_i, (-Δ_h)⁻¹ x⟩_w v_i` from line 727. -/
+/-- Auxiliary operator `V₁(x) = 2 ∑ i, ⟨v_i, (-Δ_h)⁻¹ x⟩_w v_i` (`cas-sc-template.tex:727`). -/
 def semiImplicitV1 (w : ι → ℝ) (negLap : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
     (hw_pos : ∀ i, 0 < w i) (hw_sum : ∑ i, w i = 1) (hA : IsMassConservingOperator w negLap)
     {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι) (x : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   (2 : ℝ) • ∑ i, wInner w (v i) (zeroMeanInvExt w negLap hw_pos hw_sum hA x) • v i
 
-/-- Auxiliary operator `V₂^i(x)` from line 727. -/
+/-- Auxiliary operator `V₂^i(x)` (`cas-sc-template.tex:727`). -/
 def semiImplicitV2 (w : ι → ℝ) (negLap : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
     (hw_pos : ∀ i, 0 < w i) (hw_sum : ∑ i, w i = 1) (hA : IsMassConservingOperator w negLap)
     {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι) (i : Fin k) (x : EuclideanSpace ℝ ι) :
@@ -555,15 +557,17 @@ def semiImplicitV2 (w : ι → ℝ) (negLap : EuclideanSpace ℝ ι →L[ℝ] Eu
   wInner w (v i) (zeroMeanInvExt w negLap hw_pos hw_sum hA x) • v i +
     (2 : ℝ) • ∑ j ∈ Finset.Iio i, wInner w (v j) (zeroMeanInvExt w negLap hw_pos hw_sum hA x) • v j
 
-/-- Nonlinear reaction vector `L² (u³ - u) - (3/4) L² λ (1 - u²)` from eq. (664) / line 727. -/
+/-- Nonlinear reaction vector `L² (u³ - u) - (3/4) L² λ (1 - u²)`
+(`cas-sc-template.tex:664,727`). -/
 def drivenGLReactionVec (L lam : ℝ) (u : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun p ↦ drivenGLPotentialDeriv L lam (u p)
 
-/-- Nonlinear Hessian multiplication `L² ((3/2) λ u - 1 + 3 u²) ψ` from eq. (667) / line 727. -/
+/-- Nonlinear Hessian multiplication `L² ((3/2) λ u - 1 + 3 u²) ψ`
+(`cas-sc-template.tex:667,727`). -/
 def drivenGLHessMulVec (L lam : ℝ) (u ψ : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun p ↦ drivenGLPotentialSecondDeriv L lam (u p) * ψ p
 
-/-- Semi-implicit right-hand side `N₁(u, v)` from `\eqref{DP-CH_d}` (line 727). -/
+/-- Semi-implicit right-hand side `N₁(u, v)` from Eq. (25) (`cas-sc-template.tex:727`). -/
 def semiImplicitRHSU (w : ι → ℝ) (negLap : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
     (hw_pos : ∀ i, 0 < w i) (hw_sum : ∑ i, w i = 1) (hA : IsMassConservingOperator w negLap)
     (c ε L lam : ℝ) {k : ℕ} (u : EuclideanSpace ℝ ι) (v : Fin k → EuclideanSpace ℝ ι) :
@@ -573,7 +577,7 @@ def semiImplicitRHSU (w : ι → ℝ) (negLap : EuclideanSpace ℝ ι →L[ℝ] 
   (ε ^ 2 * c) • V1 (negLap (negLap u)) +
     c • (lap (drivenGLReactionVec L lam u) - V1 (lap (drivenGLReactionVec L lam u)))
 
-/-- Semi-implicit right-hand side `N₂(u, v, i)` from `\eqref{DP-CH_d}` (line 727). -/
+/-- Semi-implicit right-hand side `N₂(u, v, i)` from Eq. (25) (`cas-sc-template.tex:727`). -/
 def semiImplicitRHSV (w : ι → ℝ) (negLap : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
     (hw_pos : ∀ i, 0 < w i) (hw_sum : ∑ i, w i = 1) (hA : IsMassConservingOperator w negLap)
     (c ε L lam : ℝ) {k : ℕ} (u : EuclideanSpace ℝ ι) (v : Fin k → EuclideanSpace ℝ ι)
@@ -583,7 +587,7 @@ def semiImplicitRHSV (w : ι → ℝ) (negLap : EuclideanSpace ℝ ι →L[ℝ] 
   (ε ^ 2 * c) • V2 (negLap (negLap (v i))) +
     c • (lap (drivenGLHessMulVec L lam u (v i)) - V2 (lap (drivenGLHessMulVec L lam u (v i))))
 
-/-- **Fixed-point consistency of `\eqref{DP-CH_d}`**: for `dt ≠ 0`, uniform normalized weights
+/-- **Fixed-point consistency of Eq. (25)**: for `dt ≠ 0`, uniform normalized weights
 `w = fun _ ↦ 1 / c` (`0 < c`), and zero-mean `v_i`, `(u, v)` is a fixed point of the
 semi-implicit scheme iff `h1SdField ... (u, v) = 0`. -/
 theorem semiImplicit_fixedPoint_iff_h1SdField_eq_zero {M : Matrix ι ι ℝ} (hSymm : M.IsSymm)
@@ -874,11 +878,11 @@ theorem periodic2DEig_drivenGL_const (N : ℕ) [NeZero N] (ε L lam : ℝ) (k : 
     Matrix.one_mulVec, periodicLaplacian2D_mulVec_periodic2DCosMode, smul_smul, ← add_smul,
     periodic2DConstEig]
 
-/-- Continuum Neumann eigenvalues at `φ₀ = -(3/4) λ` from eq. (776). -/
+/-- Continuum Neumann eigenvalues at `φ₀ = -(3/4) λ` (`cas-sc-template.tex:776`). -/
 noncomputable def continuumNeumannEig (ε L lam : ℝ) (k m : ℕ) : ℝ :=
   ε ^ 2 * Real.pi ^ 2 * ((k : ℝ) ^ 2 + (m : ℝ) ^ 2) + L ^ 2 * ((9 / 16 : ℝ) * lam ^ 2 - 1)
 
-/-- Continuum periodic eigenvalues at `φ₀ = -(3/4) λ` from eq. (780). -/
+/-- Continuum periodic eigenvalues at `φ₀ = -(3/4) λ` (`cas-sc-template.tex:780`). -/
 noncomputable def continuumPeriodicEig (ε L lam : ℝ) (k m : ℤ) : ℝ :=
   4 * ε ^ 2 * Real.pi ^ 2 * ((k : ℝ) ^ 2 + (m : ℝ) ^ 2) + L ^ 2 * ((9 / 16 : ℝ) * lam ^ 2 - 1)
 
@@ -901,10 +905,10 @@ theorem continuumPeriodicEig_index_zero_witness {ε : ℝ} (hε : ε ^ 2 = 1 / 1
     · nlinarith [int_sq_ge_one_of_ne_zero hk, sq_nonneg (m : ℝ)]
   nlinarith
 
-/-- **Section 3.3 Morse-index `4` witness & eq. (780) domain erratum**: for `λ = 1.2`, `ε² = 0.01`,
-and `L = 1.5`, the four single-axis modes `(±1, 0), (0, ±1)` have strictly negative eigenvalues
-while all modes with `k ≠ 0 ∧ m ≠ 0` (the set written in eq. (780)) have strictly positive
-eigenvalues. -/
+/-- **Section 3.3 Morse-index `4` witness & `cas-sc-template.tex:780` domain discrepancy**: for
+`λ = 1.2`, `ε² = 0.01`, and `L = 1.5`, the four single-axis modes `(±1, 0), (0, ±1)` have strictly
+negative eigenvalues while all modes with `k ≠ 0 ∧ m ≠ 0` (the index set written at
+`cas-sc-template.tex:780-781`) have strictly positive eigenvalues. -/
 theorem continuumPeriodicEig_index_four_witness {ε : ℝ} (hε : ε ^ 2 = 1 / 100) :
     (∀ k m : ℤ, (k, m) ∈ ({(1, 0), (-1, 0), (0, 1), (0, -1)} : Finset (ℤ × ℤ)) →
       continuumPeriodicEig ε (3 / 2) (6 / 5) k m < 0) ∧

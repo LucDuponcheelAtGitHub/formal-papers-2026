@@ -31,7 +31,7 @@ This module formalizes the probabilistic foundations of `arXiv:2606.13287v1`:
    $\mathbb{P}(|X| \le \sigma \log^\theta(2/\delta)) \ge 1 - \delta$, finite-horizon union bounds
    $\mathbb{P}(\forall t < T,\, |X_t| \le \sigma \log^\theta(4T/\delta)) \ge 1 - \delta/2$, and
    second-moment bounds $\mathbb{E}[X^2] \le 2 \Gamma(2\theta + 1) \sigma^2$.
-3. **Equivalent sub-Weibull characterizations and errata counterexample**: the four equivalent
+3. **Equivalent sub-Weibull characterizations and counterexample**: the four equivalent
    tail, moment, MGF, and Orlicz characterizations (`HasSubWeibullTailChar`,
    `HasSubWeibullMomentChar`, `HasSubWeibullMGFChar`, `HasSubWeibullOrliczChar`), their full cycle
    of equivalences with $K_1 = K_4$, and the counterexample `not_literal_thm_a1_ii_weibullMeasure`
@@ -69,30 +69,39 @@ This module formalizes the probabilistic foundations of `arXiv:2606.13287v1`:
 
 ## Source correspondence
 
-* Definition 3.2 (`\label{def:sub-weibull}`, `main.tex:428-436`): `IsSubWeibull`,
-  `isSubWeibull_def`, `isSubWeibull_iff`, `IsSubWeibull.hasSubWeibullTail`.
-* Theorem A.1 (`\label{thm:sub-weibull}`, `main.tex:967-990`): `HasSubWeibullTailChar`,
-  `HasSubWeibullMomentChar`, `HasSubWeibullMGFChar`, `HasSubWeibullOrliczChar`,
-  `hasSubWeibullTailChar_of_isSubWeibull`, `hasSubWeibullOrliczChar_iff_hasSubWeibullMGFChar`,
+* Definition 3.1 (`main.tex:428-436`): `IsSubWeibull`, `isSubWeibull_def`, `isSubWeibull_iff`,
+  `IsSubWeibull.hasSubWeibullTail`.
+* Theorem A.1 (`main.tex:967-990`): `HasSubWeibullTailChar`, `HasSubWeibullMomentChar`,
+  `HasSubWeibullMGFChar`, `HasSubWeibullOrliczChar`, `hasSubWeibullTailChar_of_isSubWeibull`,
+  `hasSubWeibullMGFChar_of_isSubWeibull`, `hasSubWeibullOrliczChar_iff_hasSubWeibullMGFChar`,
   `hasSubWeibullTailChar_iff_hasSubWeibullMomentChar`,
-  `hasSubWeibullTailChar_iff_hasSubWeibullOrliczChar`.
-* Lemma A.2 (`\label{lem:sub-weibull}`, `main.tex:992-999`):
-  `IsSubWeibull.measureReal_abs_gt_le`, `IsSubWeibull.measureReal_abs_le_ge_one_sub`,
+  `hasSubWeibullTailChar_iff_hasSubWeibullOrliczChar`, `subWeibull_characterizations_tfae`,
+  `subWeibull_characterizations_constant_ratios`, `not_literal_thm_a1_ii_weibullMeasure`.
+* Lemma A.2 (`main.tex:992-999`): `IsSubWeibull.measureReal_abs_gt_le`,
+  `IsSubWeibull.measureReal_abs_le_ge_one_sub`,
   `IsSubWeibull.measureReal_forall_lt_abs_le_ge_one_sub_half`, `IsSubWeibull.integral_sq_le`.
-* Lemma A.5 (`\label{lem:freedman-ineq}`, `main.tex:1019-1027`):
-  `exp_le_one_add_add_sq_of_le_one`, `freedman_inequality`, `freedman_inequality_tail`.
+* Lemma A.5 (`main.tex:1019-1027`): `exp_le_one_add_add_sq_of_le_one`, `freedman_inequality`,
+  `freedman_inequality_tail`.
 
 ## Formalization Notes
 
-* In Theorem A.1(ii) (`\label{thm:sub-weibull}`, `main.tex:975`, `arXiv:2606.13287v1`), the moment
-  growth condition is printed as $\mathbb{E}[|X|^q]^{1/q} \le K_2^{1/q} q^\theta$ for all
-  $q \in (1, \infty)$ instead of $\mathbb{E}[|X|^q]^{1/q} \le K_2 q^\theta$ (or equivalently
-  $\mathbb{E}[|X|^q] \le K_2^q q^{\theta q}$). Because $K_2^{1/q} \to 1$ as $q \to \infty$, the
+* In Theorem A.1(ii) (`main.tex:975`, `arXiv:2606.13287v1`), the moment growth condition is printed
+  as $\mathbb{E}[|X|^q]^{1/q} \le K_2^{1/q} q^\theta$ for all $q \in (1, \infty)$ instead of
+  $\mathbb{E}[|X|^q]^{1/q} \le K_2 q^\theta$. Because $K_2^{1/q} \to 1$ as $q \to \infty$, the
   printed inequality forces the effective scale to be at most $1/e$:
   `not_literal_thm_a1_ii_weibullMeasure` demonstrates on `weibullMeasure 1 (2 * Real.exp 1)` that
   $X = \mathrm{id}$ satisfies (i), (iii), and (iv) with $\theta = 1$, yet no $K_2 > 0$ satisfies
   the literal printed inequality (ii). `HasSubWeibullMomentChar` formalizes the standard linear
   scale bound $K_2 q^\theta$.
+* In Theorem A.1(iii) (`main.tex:978-980`), the stretched-exponential MGF inequality is stated
+  without restricting $\lambda$ to $0 < \lambda \le (\log 2)^\theta / K_3$ (and with a misplaced
+  exponent on the right-hand side); see `not_literal_thm_a1_iii_weibullMeasure` in
+  `Papers.arxiv_2606_13287.StragglerRealization` for the formal counterexample showing that
+  unrestricted $\lambda > 0$ fails for $\mathrm{Exp}(1) = \mathrm{Weibull}(1, 1)$.
+  `HasSubWeibullMGFChar` formalizes the sharp domain
+  $0 < \lambda \le (\log 2)^\theta / K_3$, and
+  `subWeibull_characterizations_constant_ratios` captures the $\theta$-dependent multiplicative
+  constant relationships (including $K_1 = K_4$) stated at `main.tex:987-988`.
 -/
 
 public section
@@ -103,7 +112,7 @@ open scoped ENNReal NNReal Nat Topology
 
 namespace Papers.arxiv_2606_13287
 
-/-! ### 1. Sub-Weibull Random Variables (Definition 3.2) -/
+/-! ### 1. Sub-Weibull Random Variables (Definition 3.1) -/
 
 section SubWeibullDef
 
@@ -112,6 +121,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 /-- Orlicz sub-Weibull random variable $X \sim \mathrm{subW}(\theta, \sigma)$: $\theta > 0$,
 $\sigma > 0$, $\exp((|X|/\sigma)^{1/\theta})$ is $\mu$-integrable, and
 $\int \exp((|X(\omega)|/\sigma)^{1/\theta})\,d\mu(\omega) \le 2$. -/
+@[nolint defsWithUnderscore]
 def IsSubWeibull (X : Ω → ℝ) (μ : Measure Ω) (θ σ : ℝ) : Prop :=
   0 < θ ∧ 0 < σ ∧
     Integrable (fun ω ↦ Real.exp ((|X ω| / σ) ^ (1 / θ))) μ ∧
@@ -125,7 +135,6 @@ theorem isSubWeibull_def (X : Ω → ℝ) (μ : Measure Ω) (θ σ : ℝ) :
         (∫ ω, Real.exp ((|X ω| / σ) ^ (1 / θ)) ∂μ) ≤ 2 := by rfl
 
 /-- Characterization of `IsSubWeibull`. -/
-@[simp, grind =]
 theorem isSubWeibull_iff (X : Ω → ℝ) (μ : Measure Ω) (θ σ : ℝ) :
     IsSubWeibull X μ θ σ ↔
       0 < θ ∧ 0 < σ ∧
@@ -367,7 +376,7 @@ theorem IsSubWeibull.integrable_sq (h : IsSubWeibull X μ θ σ) :
 
 end SubWeibullLemmaA2
 
-/-! ### 3. Equivalent Sub-Weibull Characterizations and Errata Counterexample (Theorem A.1) -/
+/-! ### 3. Equivalent Sub-Weibull Characterizations and Counterexample (Theorem A.1) -/
 
 section SubWeibullTheoremA1
 
@@ -375,11 +384,11 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-- Sub-Weibull characterization (i) (tail decay): there exists `K₁ > 0` such that
 `μ.real {ω | x ≤ |X ω|} ≤ 2 * exp (-(x / K₁) ^ (1 / θ))` for all `x ≥ 0`. -/
+@[nolint defsWithUnderscore]
 def HasSubWeibullTailChar (X : Ω → ℝ) (μ : Measure Ω) (θ : ℝ) : Prop :=
   ∃ K₁ > 0, ∀ x : ℝ, 0 ≤ x → μ.real {ω | x ≤ |X ω|} ≤ 2 * Real.exp (-(x / K₁) ^ (1 / θ))
 
 /-- Characterization of `HasSubWeibullTailChar`. -/
-@[simp, grind =]
 theorem hasSubWeibullTailChar_iff (X : Ω → ℝ) (μ : Measure Ω) (θ : ℝ) :
     HasSubWeibullTailChar X μ θ ↔
       ∃ K₁ > 0, ∀ x : ℝ, 0 ≤ x → μ.real {ω | x ≤ |X ω|} ≤ 2 * Real.exp (-(x / K₁) ^ (1 / θ)) :=
@@ -387,12 +396,12 @@ theorem hasSubWeibullTailChar_iff (X : Ω → ℝ) (μ : Measure Ω) (θ : ℝ) 
 
 /-- Sub-Weibull characterization (ii) (moment growth): there exists `K₂ > 0` such that for all
 `q > 1`, `|X| ^ q` is `μ`-integrable and `(∫ |X ω| ^ q ∂μ) ^ (1 / q) ≤ K₂ * q ^ θ`. -/
+@[nolint defsWithUnderscore]
 def HasSubWeibullMomentChar (X : Ω → ℝ) (μ : Measure Ω) (θ : ℝ) : Prop :=
   ∃ K₂ > 0, ∀ q : ℝ, 1 < q →
     Integrable (fun ω ↦ |X ω| ^ q) μ ∧ (∫ ω, |X ω| ^ q ∂μ) ^ (1 / q) ≤ K₂ * q ^ θ
 
 /-- Characterization of `HasSubWeibullMomentChar`. -/
-@[simp, grind =]
 theorem hasSubWeibullMomentChar_iff (X : Ω → ℝ) (μ : Measure Ω) (θ : ℝ) :
     HasSubWeibullMomentChar X μ θ ↔
       ∃ K₂ > 0, ∀ q : ℝ, 1 < q →
@@ -401,13 +410,13 @@ theorem hasSubWeibullMomentChar_iff (X : Ω → ℝ) (μ : Measure Ω) (θ : ℝ
 /-- Sub-Weibull characterization (iii) (stretched-exponential MGF bound): there exists `K₃ > 0`
 such that for all `0 < l ≤ (log 2) ^ θ / K₃`, `exp ((l * |X|) ^ (1 / θ))` is `μ`-integrable and
 `∫ exp ((l * |X ω|) ^ (1 / θ)) ∂μ ≤ exp ((l * K₃) ^ (1 / θ))`. -/
+@[nolint defsWithUnderscore]
 def HasSubWeibullMGFChar (X : Ω → ℝ) (μ : Measure Ω) (θ : ℝ) : Prop :=
   ∃ K₃ > 0, ∀ l : ℝ, 0 < l → l ≤ (Real.log 2) ^ θ / K₃ →
     Integrable (fun ω ↦ Real.exp ((l * |X ω|) ^ (1 / θ))) μ ∧
       (∫ ω, Real.exp ((l * |X ω|) ^ (1 / θ)) ∂μ) ≤ Real.exp ((l * K₃) ^ (1 / θ))
 
 /-- Characterization of `HasSubWeibullMGFChar`. -/
-@[simp, grind =]
 theorem hasSubWeibullMGFChar_iff (X : Ω → ℝ) (μ : Measure Ω) (θ : ℝ) :
     HasSubWeibullMGFChar X μ θ ↔
       ∃ K₃ > 0, ∀ l : ℝ, 0 < l → l ≤ (Real.log 2) ^ θ / K₃ →
@@ -416,11 +425,11 @@ theorem hasSubWeibullMGFChar_iff (X : Ω → ℝ) (μ : Measure Ω) (θ : ℝ) :
 
 /-- Sub-Weibull characterization (iv) (Orlicz norm): there exists `K₄ > 0` such that
 `IsSubWeibull X μ θ K₄` holds. -/
+@[nolint defsWithUnderscore]
 def HasSubWeibullOrliczChar (X : Ω → ℝ) (μ : Measure Ω) (θ : ℝ) : Prop :=
   ∃ K₄ > 0, IsSubWeibull X μ θ K₄
 
 /-- Characterization of `HasSubWeibullOrliczChar`. -/
-@[simp, grind =]
 theorem hasSubWeibullOrliczChar_iff (X : Ω → ℝ) (μ : Measure Ω) (θ : ℝ) :
     HasSubWeibullOrliczChar X μ θ ↔ ∃ K₄ > 0, IsSubWeibull X μ θ K₄ := by rfl
 
@@ -438,60 +447,75 @@ theorem HasSubWeibullOrliczChar.hasSubWeibullTailChar (h : HasSubWeibullOrliczCh
   rcases h with ⟨K₄, _, hK₄⟩
   exact (hasSubWeibullTailChar_of_isSubWeibull hK₄).2
 
-/-- Implication `(iv) → (iii)` on a probability space with `K₃ = K₄`. -/
-theorem HasSubWeibullOrliczChar.hasSubWeibullMGFChar [IsProbabilityMeasure μ]
-    (h : HasSubWeibullOrliczChar X μ θ) : HasSubWeibullMGFChar X μ θ := by
-  rcases h with ⟨K₄, hK₄_pos, hK₄⟩
+/-- Implication `(iv) → (iii)` on a probability space with exact equality of constants
+`K₃ = K₄`. -/
+theorem hasSubWeibullMGFChar_of_isSubWeibull [IsProbabilityMeasure μ] {K₄ : ℝ}
+    (hK₄ : IsSubWeibull X μ θ K₄) :
+    (∀ l : ℝ, 0 < l → l ≤ (Real.log 2) ^ θ / K₄ →
+      Integrable (fun ω ↦ Real.exp ((l * |X ω|) ^ (1 / θ))) μ ∧
+        (∫ ω, Real.exp ((l * |X ω|) ^ (1 / θ)) ∂μ) ≤ Real.exp ((l * K₄) ^ (1 / θ))) ∧
+      HasSubWeibullMGFChar X μ θ := by
   have hθ : 0 < θ := hK₄.theta_pos
+  have hK₄_pos : 0 < K₄ := hK₄.sigma_pos
   have hlog2_pos : 0 < Real.log 2 := Real.log_pos one_lt_two
   have hlog2_le_one : Real.log 2 ≤ 1 := by
     rw [Real.log_le_iff_le_exp two_pos]
     linarith [Real.add_one_le_exp (1 : ℝ)]
-  refine ⟨K₄, hK₄_pos, fun l hl0 hle ↦ ?_⟩
-  let α : ℝ := (l * K₄) ^ (1 / θ)
-  have hα0 : 0 ≤ α := Real.rpow_nonneg (mul_nonneg hl0.le hK₄_pos.le) _
-  have hα1 : α ≤ 1 := by
-    have hmul : l * K₄ ≤ (Real.log 2) ^ θ := (le_div_iff₀ hK₄_pos).mp hle
-    calc α ≤ ((Real.log 2) ^ θ) ^ (1 / θ) :=
-          Real.rpow_le_rpow (mul_nonneg hl0.le hK₄_pos.le) hmul hK₄.one_div_theta_pos.le
-      _ = Real.log 2 := by
-          rw [← Real.rpow_mul hlog2_pos.le, mul_one_div_cancel hθ.ne', Real.rpow_one]
-      _ ≤ 1 := hlog2_le_one
-  have hconv (ω : Ω) :
-      Real.exp ((l * |X ω|) ^ (1 / θ)) ≤
-        (1 - α) + α * Real.exp ((|X ω| / K₄) ^ (1 / θ)) := by
-    let y : ℝ := (|X ω| / K₄) ^ (1 / θ)
-    have hxy : (l * |X ω|) ^ (1 / θ) = (1 - α) • (0 : ℝ) + α • y := by
-      simp only [smul_eq_mul, mul_zero, zero_add]
-      dsimp only [α, y]
-      rw [← Real.mul_rpow (mul_nonneg hl0.le hK₄_pos.le) (div_nonneg (abs_nonneg _) hK₄_pos.le),
-        mul_assoc, mul_div_cancel₀ _ hK₄_pos.ne']
-    have hc := convexOn_exp.2 (mem_univ (0 : ℝ)) (mem_univ y) (sub_nonneg.mpr hα1) hα0
-      (sub_add_cancel 1 α)
-    rw [ ← hxy, Real.exp_zero] at hc
-    simpa only [smul_eq_mul, mul_one] using hc
-  have hdom_int :
-      Integrable (fun ω ↦ (1 - α) + α * Real.exp ((|X ω| / K₄) ^ (1 / θ))) μ :=
-    (integrable_const (1 - α)).add (hK₄.integrable_exp.const_mul α)
-  have hmeas : AEMeasurable (fun ω ↦ Real.exp ((l * |X ω|) ^ (1 / θ))) μ :=
-    Real.measurable_exp.comp_aemeasurable
-      ((hK₄.aemeasurable_abs.const_mul l).pow_const (1 / θ))
-  have hint : Integrable (fun ω ↦ Real.exp ((l * |X ω|) ^ (1 / θ))) μ :=
-    hdom_int.mono' hmeas.aestronglyMeasurable
-      (ae_of_all _ fun ω ↦ by rw [Real.norm_of_nonneg (Real.exp_nonneg _)]; exact hconv ω)
-  refine ⟨hint, ?_⟩
-  have hint_le := integral_mono hint hdom_int hconv
-  rw [integral_add (integrable_const (1 - α)) (hK₄.integrable_exp.const_mul α),
-    integral_const, probReal_univ, one_smul, integral_const_mul] at hint_le
-  have h1 : (1 - α) + α * ∫ ω, Real.exp ((|X ω| / K₄) ^ (1 / θ)) ∂μ ≤ α + 1 := by
-    nlinarith [hK₄.integral_exp_le_two]
-  exact (hint_le.trans h1).trans (Real.add_one_le_exp α)
+  have hbound : ∀ l : ℝ, 0 < l → l ≤ (Real.log 2) ^ θ / K₄ →
+      Integrable (fun ω ↦ Real.exp ((l * |X ω|) ^ (1 / θ))) μ ∧
+        (∫ ω, Real.exp ((l * |X ω|) ^ (1 / θ)) ∂μ) ≤ Real.exp ((l * K₄) ^ (1 / θ)) := by
+    intro l hl0 hle
+    let α : ℝ := (l * K₄) ^ (1 / θ)
+    have hα0 : 0 ≤ α := Real.rpow_nonneg (mul_nonneg hl0.le hK₄_pos.le) _
+    have hα1 : α ≤ 1 := by
+      have hmul : l * K₄ ≤ (Real.log 2) ^ θ := (le_div_iff₀ hK₄_pos).mp hle
+      calc α ≤ ((Real.log 2) ^ θ) ^ (1 / θ) :=
+            Real.rpow_le_rpow (mul_nonneg hl0.le hK₄_pos.le) hmul hK₄.one_div_theta_pos.le
+        _ = Real.log 2 := by
+            rw [← Real.rpow_mul hlog2_pos.le, mul_one_div_cancel hθ.ne', Real.rpow_one]
+        _ ≤ 1 := hlog2_le_one
+    have hconv (ω : Ω) :
+        Real.exp ((l * |X ω|) ^ (1 / θ)) ≤
+          (1 - α) + α * Real.exp ((|X ω| / K₄) ^ (1 / θ)) := by
+      let y : ℝ := (|X ω| / K₄) ^ (1 / θ)
+      have hxy : (l * |X ω|) ^ (1 / θ) = (1 - α) • (0 : ℝ) + α • y := by
+        simp only [smul_eq_mul, mul_zero, zero_add]
+        dsimp only [α, y]
+        rw [← Real.mul_rpow (mul_nonneg hl0.le hK₄_pos.le) (div_nonneg (abs_nonneg _) hK₄_pos.le),
+          mul_assoc, mul_div_cancel₀ _ hK₄_pos.ne']
+      have hc := convexOn_exp.2 (mem_univ (0 : ℝ)) (mem_univ y) (sub_nonneg.mpr hα1) hα0
+        (sub_add_cancel 1 α)
+      rw [← hxy, Real.exp_zero] at hc
+      simpa only [smul_eq_mul, mul_one] using hc
+    have hdom_int :
+        Integrable (fun ω ↦ (1 - α) + α * Real.exp ((|X ω| / K₄) ^ (1 / θ))) μ :=
+      (integrable_const (1 - α)).add (hK₄.integrable_exp.const_mul α)
+    have hmeas : AEMeasurable (fun ω ↦ Real.exp ((l * |X ω|) ^ (1 / θ))) μ :=
+      Real.measurable_exp.comp_aemeasurable
+        ((hK₄.aemeasurable_abs.const_mul l).pow_const (1 / θ))
+    have hint : Integrable (fun ω ↦ Real.exp ((l * |X ω|) ^ (1 / θ))) μ :=
+      hdom_int.mono' hmeas.aestronglyMeasurable
+        (ae_of_all _ fun ω ↦ by rw [Real.norm_of_nonneg (Real.exp_nonneg _)]; exact hconv ω)
+    refine ⟨hint, ?_⟩
+    have hint_le := integral_mono hint hdom_int hconv
+    rw [integral_add (integrable_const (1 - α)) (hK₄.integrable_exp.const_mul α),
+      integral_const, probReal_univ, one_smul, integral_const_mul] at hint_le
+    have h1 : (1 - α) + α * ∫ ω, Real.exp ((|X ω| / K₄) ^ (1 / θ)) ∂μ ≤ α + 1 := by
+      nlinarith [hK₄.integral_exp_le_two]
+    exact (hint_le.trans h1).trans (Real.add_one_le_exp α)
+  exact ⟨hbound, ⟨K₄, hK₄_pos, hbound⟩⟩
 
-/-- Implication `(iii) → (iv)`: evaluating the stretched-exponential MGF bound at
-`l = (log 2) ^ θ / K₃` yields `IsSubWeibull X μ θ (K₃ / (log 2) ^ θ)`. -/
-theorem HasSubWeibullMGFChar.hasSubWeibullOrliczChar (hθ : 0 < θ)
-    (h : HasSubWeibullMGFChar X μ θ) : HasSubWeibullOrliczChar X μ θ := by
-  rcases h with ⟨K₃, hK₃_pos, hK₃⟩
+/-- Implication `(iv) → (iii)` on a probability space with `K₃ = K₄`. -/
+theorem HasSubWeibullOrliczChar.hasSubWeibullMGFChar [IsProbabilityMeasure μ]
+    (h : HasSubWeibullOrliczChar X μ θ) : HasSubWeibullMGFChar X μ θ := by
+  rcases h with ⟨_, _, hK₄⟩
+  exact (hasSubWeibullMGFChar_of_isSubWeibull hK₄).2
+
+private theorem isSubWeibull_of_mgfBound (hθ : 0 < θ) {K₃ : ℝ} (hK₃_pos : 0 < K₃)
+    (hK₃ : ∀ l : ℝ, 0 < l → l ≤ (Real.log 2) ^ θ / K₃ →
+      Integrable (fun ω ↦ Real.exp ((l * |X ω|) ^ (1 / θ))) μ ∧
+        (∫ ω, Real.exp ((l * |X ω|) ^ (1 / θ)) ∂μ) ≤ Real.exp ((l * K₃) ^ (1 / θ))) :
+    IsSubWeibull X μ θ (K₃ / (Real.log 2) ^ θ) := by
   have hlog2_pos : 0 < Real.log 2 := Real.log_pos one_lt_two
   have hlog2_rpow : 0 < (Real.log 2) ^ θ := Real.rpow_pos_of_pos hlog2_pos θ
   let l : ℝ := (Real.log 2) ^ θ / K₃
@@ -508,7 +532,16 @@ theorem HasSubWeibullMGFChar.hasSubWeibullOrliczChar (hθ : 0 < θ)
       mul_one_div_cancel hθ.ne', Real.rpow_one, Real.exp_log two_pos]
   rw [hfun] at hint hle
   rw [hrhs] at hle
-  exact ⟨K₄, hK₄_pos, hθ, hK₄_pos, hint, hle⟩
+  exact ⟨hθ, hK₄_pos, hint, hle⟩
+
+/-- Implication `(iii) → (iv)`: evaluating the stretched-exponential MGF bound at
+`l = (log 2) ^ θ / K₃` yields `IsSubWeibull X μ θ (K₃ / (log 2) ^ θ)`. -/
+theorem HasSubWeibullMGFChar.hasSubWeibullOrliczChar (hθ : 0 < θ)
+    (h : HasSubWeibullMGFChar X μ θ) : HasSubWeibullOrliczChar X μ θ := by
+  rcases h with ⟨K₃, hK₃_pos, hK₃⟩
+  exact ⟨K₃ / (Real.log 2) ^ θ,
+    div_pos hK₃_pos (Real.rpow_pos_of_pos (Real.log_pos one_lt_two) θ),
+    isSubWeibull_of_mgfBound hθ hK₃_pos hK₃⟩
 
 /-- Equivalence `(iv) ↔ (iii)` on a probability space for `0 < θ`. -/
 theorem hasSubWeibullOrliczChar_iff_hasSubWeibullMGFChar [IsProbabilityMeasure μ] (hθ : 0 < θ) :
@@ -558,17 +591,16 @@ private lemma gamma_add_one_le_two_mul_rpow {x : ℝ} (hx : 0 < x) :
   rw [h2] at hmono
   linarith
 
-/-- Implication `(i) → (ii)`: a sub-Weibull tail bound implies the sub-Weibull moment growth bound
-with `K₂ = 4 * K₁ * (2 * θ) ^ θ`. -/
-theorem HasSubWeibullTailChar.hasSubWeibullMomentChar [IsFiniteMeasure μ] (hθ : 0 < θ)
-    (hX : AEMeasurable X μ) (h : HasSubWeibullTailChar X μ θ) :
-    HasSubWeibullMomentChar X μ θ := by
-  rcases h with ⟨K₁, hK₁_pos, htail_real⟩
+private theorem momentBound_of_tailBound [IsFiniteMeasure μ] (hθ : 0 < θ)
+    (hX : AEMeasurable X μ) {K₁ : ℝ} (hK₁_pos : 0 < K₁)
+    (htail_real : ∀ x : ℝ, 0 ≤ x → μ.real {ω | x ≤ |X ω|} ≤ 2 * Real.exp (-(x / K₁) ^ (1 / θ))) :
+    ∀ q : ℝ, 1 < q →
+      Integrable (fun ω ↦ |X ω| ^ q) μ ∧
+        (∫ ω, |X ω| ^ q ∂μ) ^ (1 / q) ≤ (4 * (2 * θ) ^ θ * K₁) * q ^ θ := by
   have htail : HasSubWeibullTail X μ 2 K₁ (1 / θ) :=
     hasSubWeibullTail_iff_measureReal.mpr ⟨two_pos, hK₁_pos, one_div_pos.mpr hθ, htail_real⟩
-  let K₂ : ℝ := 4 * K₁ * (2 * θ) ^ θ
-  have hK₂_pos : 0 < K₂ := by positivity
-  refine ⟨K₂, hK₂_pos, fun q hq1 ↦ ?_⟩
+  let K₂ : ℝ := 4 * (2 * θ) ^ θ * K₁
+  intro q hq1
   have hq0 : 0 < q := zero_lt_one.trans hq1
   refine ⟨htail.integrable_abs_rpow hX hq0, ?_⟩
   have hmom := htail.integral_abs_rpow_le hX hq0
@@ -601,22 +633,35 @@ theorem HasSubWeibullTailChar.hasSubWeibullMomentChar [IsFiniteMeasure μ] (hθ 
           Real.mul_rpow (by positivity) hq0.le]
         ring
 
-/-- Implication `(ii) → (i)` on a probability space via Markov's inequality at optimal order `q`. -/
-theorem HasSubWeibullMomentChar.hasSubWeibullTailChar [IsProbabilityMeasure μ] (hθ : 0 < θ)
-    (h : HasSubWeibullMomentChar X μ θ) : HasSubWeibullTailChar X μ θ := by
-  rcases h with ⟨K₂, hK₂_pos, hmom⟩
+/-- Implication `(i) → (ii)`: a sub-Weibull tail bound implies the sub-Weibull moment growth bound
+with `K₂ = 4 * (2 * θ) ^ θ * K₁`. -/
+theorem HasSubWeibullTailChar.hasSubWeibullMomentChar [IsFiniteMeasure μ] (hθ : 0 < θ)
+    (hX : AEMeasurable X μ) (h : HasSubWeibullTailChar X μ θ) :
+    HasSubWeibullMomentChar X μ θ := by
+  rcases h with ⟨K₁, hK₁_pos, htail_real⟩
+  exact ⟨4 * (2 * θ) ^ θ * K₁, by positivity,
+    momentBound_of_tailBound hθ hX hK₁_pos htail_real⟩
+
+private theorem tailBound_of_momentBound [IsProbabilityMeasure μ] (hθ : 0 < θ)
+    {K₂ : ℝ} (hK₂_pos : 0 < K₂)
+    (hmom : ∀ q : ℝ, 1 < q →
+      Integrable (fun ω ↦ |X ω| ^ q) μ ∧ (∫ ω, |X ω| ^ q ∂μ) ^ (1 / q) ≤ K₂ * q ^ θ) :
+    ∀ x : ℝ, 0 ≤ x →
+      μ.real {ω | x ≤ |X ω|} ≤
+        2 * Real.exp (-(x / ((2 / Real.log 2) ^ θ * Real.exp 1 * K₂)) ^ (1 / θ)) := by
   have hlog2_pos : 0 < Real.log 2 := Real.log_pos one_lt_two
   have hlog2_le_one : Real.log 2 ≤ 1 := by
     rw [Real.log_le_iff_le_exp two_pos]
     linarith [Real.add_one_le_exp (1 : ℝ)]
-  let K₁ : ℝ := (2 / Real.log 2) ^ θ * (Real.exp 1 * K₂)
+  let K₁ : ℝ := (2 / Real.log 2) ^ θ * Real.exp 1 * K₂
   have hK₁_pos : 0 < K₁ := by positivity
   have hK₁_ge : Real.exp 1 * K₂ ≤ K₁ := by
     have hdiv1 : (1 : ℝ) ≤ 2 / Real.log 2 := by
       rw [le_div_iff₀ hlog2_pos]; linarith
     have h2 : (1 : ℝ) ≤ (2 / Real.log 2) ^ θ := Real.one_le_rpow hdiv1 hθ.le
+    rw [show K₁ = (2 / Real.log 2) ^ θ * (Real.exp 1 * K₂) by dsimp [K₁]; ring]
     exact le_mul_of_one_le_left (by positivity) h2
-  refine ⟨K₁, hK₁_pos, fun x hx0 ↦ ?_⟩
+  intro x hx0
   by_cases hsmall : x < (2 : ℝ) ^ θ * (Real.exp 1 * K₂)
   · have hratio : x / K₁ ≤ (Real.log 2) ^ θ := by
       dsimp [K₁]
@@ -624,7 +669,7 @@ theorem HasSubWeibullMomentChar.hasSubWeibullTailChar [IsProbabilityMeasure μ] 
       have hle : x ≤ (2 : ℝ) ^ θ * (Real.exp 1 * K₂) := hsmall.le
       rw [div_le_iff₀ (by positivity)]
       calc x ≤ (2 : ℝ) ^ θ * (Real.exp 1 * K₂) := hle
-        _ = (Real.log 2) ^ θ * ((2 : ℝ) ^ θ / (Real.log 2) ^ θ * (Real.exp 1 * K₂)) := by
+        _ = (Real.log 2) ^ θ * ((2 : ℝ) ^ θ / (Real.log 2) ^ θ * Real.exp 1 * K₂) := by
             field_simp
     have hrpow : (x / K₁) ^ (1 / θ) ≤ Real.log 2 := by
       calc (x / K₁) ^ (1 / θ) ≤ ((Real.log 2) ^ θ) ^ (1 / θ) :=
@@ -683,6 +728,14 @@ theorem HasSubWeibullMomentChar.hasSubWeibullTailChar [IsProbabilityMeasure μ] 
       _ ≤ Real.exp (-(x / K₁) ^ (1 / θ)) := Real.exp_le_exp.mpr (neg_le_neg hq_ge)
       _ ≤ 2 * Real.exp (-(x / K₁) ^ (1 / θ)) := by linarith [Real.exp_pos (-(x / K₁) ^ (1 / θ))]
 
+/-- Implication `(ii) → (i)` on a probability space via Markov's inequality at optimal order `q`. -/
+theorem HasSubWeibullMomentChar.hasSubWeibullTailChar [IsProbabilityMeasure μ] (hθ : 0 < θ)
+    (h : HasSubWeibullMomentChar X μ θ) : HasSubWeibullTailChar X μ θ := by
+  rcases h with ⟨K₂, hK₂_pos, hmom⟩
+  have hlog2_pos : 0 < Real.log 2 := Real.log_pos one_lt_two
+  exact ⟨(2 / Real.log 2) ^ θ * Real.exp 1 * K₂, by positivity,
+    tailBound_of_momentBound hθ hK₂_pos hmom⟩
+
 /-- Equivalence `(i) ↔ (ii)` on a probability space for `0 < θ`. -/
 theorem hasSubWeibullTailChar_iff_hasSubWeibullMomentChar [IsProbabilityMeasure μ] (hθ : 0 < θ)
     (hX : AEMeasurable X μ) :
@@ -694,12 +747,10 @@ private lemma hasSum_real_exp_div (x : ℝ) :
     HasSum (fun m : ℕ ↦ x ^ m / (m ! : ℝ)) (Real.exp x) := by
   rw [Real.exp_eq_exp_ℝ]; exact NormedSpace.expSeries_div_hasSum_exp x
 
-/-- Implication `(i) → (iv)` on a probability space: a sub-Weibull tail bound with scale `K₁`
-implies `IsSubWeibull X μ θ ((4 ^ θ) * K₁)` via exponential power series and factorial moments. -/
-theorem HasSubWeibullTailChar.hasSubWeibullOrliczChar [IsProbabilityMeasure μ] (hθ : 0 < θ)
-    (hX : AEMeasurable X μ) (h : HasSubWeibullTailChar X μ θ) :
-    HasSubWeibullOrliczChar X μ θ := by
-  rcases h with ⟨K₁, hK₁_pos, htail_real⟩
+private theorem isSubWeibull_of_tailBound [IsProbabilityMeasure μ] (hθ : 0 < θ)
+    (hX : AEMeasurable X μ) {K₁ : ℝ} (hK₁_pos : 0 < K₁)
+    (htail_real : ∀ x : ℝ, 0 ≤ x → μ.real {ω | x ≤ |X ω|} ≤ 2 * Real.exp (-(x / K₁) ^ (1 / θ))) :
+    IsSubWeibull X μ θ ((4 : ℝ) ^ θ * K₁) := by
   let K₄ : ℝ := (4 : ℝ) ^ θ * K₁
   have hK₄_pos : 0 < K₄ := by positivity
   let Z : Ω → ℝ := fun ω ↦ (|X ω| / K₄) ^ (1 / θ)
@@ -774,7 +825,15 @@ theorem HasSubWeibullTailChar.hasSubWeibullOrliczChar [IsProbabilityMeasure μ] 
       ← integral_tsum_of_summable_integral_norm hF_int hsum_norm, hsum_F.tsum_eq_zero_add]
     have h0 : ∫ ω, F 0 ω ∂μ = 1 := by simp [F]
     linarith
-  exact ⟨K₄, hK₄_pos, hθ, hK₄_pos, hexp_int, hexp_le⟩
+  exact ⟨hθ, hK₄_pos, hexp_int, hexp_le⟩
+
+/-- Implication `(i) → (iv)` on a probability space: a sub-Weibull tail bound with scale `K₁`
+implies `IsSubWeibull X μ θ ((4 ^ θ) * K₁)` via exponential power series and factorial moments. -/
+theorem HasSubWeibullTailChar.hasSubWeibullOrliczChar [IsProbabilityMeasure μ] (hθ : 0 < θ)
+    (hX : AEMeasurable X μ) (h : HasSubWeibullTailChar X μ θ) :
+    HasSubWeibullOrliczChar X μ θ := by
+  rcases h with ⟨K₁, hK₁_pos, htail_real⟩
+  exact ⟨(4 : ℝ) ^ θ * K₁, by positivity, isSubWeibull_of_tailBound hθ hX hK₁_pos htail_real⟩
 
 /-- Equivalence `(i) ↔ (iv)` on a probability space for `0 < θ`. -/
 theorem hasSubWeibullTailChar_iff_hasSubWeibullOrliczChar [IsProbabilityMeasure μ] (hθ : 0 < θ)
@@ -783,7 +842,9 @@ theorem hasSubWeibullTailChar_iff_hasSubWeibullOrliczChar [IsProbabilityMeasure 
   ⟨HasSubWeibullTailChar.hasSubWeibullOrliczChar hθ hX,
     HasSubWeibullOrliczChar.hasSubWeibullTailChar⟩
 
-/-- Full equivalence of the four sub-Weibull characterizations (i)–(iv) on a probability space. -/
+/-- Full equivalence of the four sub-Weibull characterizations (i)–(iv) on a probability space;
+see `subWeibull_characterizations_constant_ratios` for the explicit $\theta$-dependent constant
+conversion factors. -/
 theorem subWeibull_characterizations_tfae [IsProbabilityMeasure μ] (hθ : 0 < θ)
     (hX : AEMeasurable X μ) :
     (HasSubWeibullTailChar X μ θ ↔ HasSubWeibullMomentChar X μ θ) ∧
@@ -793,6 +854,40 @@ theorem subWeibull_characterizations_tfae [IsProbabilityMeasure μ] (hθ : 0 < �
   have h14 := hasSubWeibullTailChar_iff_hasSubWeibullOrliczChar (X := X) (μ := μ) hθ hX
   have h43 := hasSubWeibullOrliczChar_iff_hasSubWeibullMGFChar (X := X) (μ := μ) hθ
   exact ⟨h12, h12.symm.trans (h14.trans h43), h43.symm⟩
+
+/-- Quantitative constant-ratio companion to `subWeibull_characterizations_tfae`
+(Theorem A.1, `main.tex:987-988`): the constants $K_1, K_2, K_3, K_4$ across (i)–(iv)
+differ at most by positive multiplicative factors depending only on $\theta$, with exact equality
+$K_1 = K_4$ (and $K_3 = K_4$) from (iv). -/
+theorem subWeibull_characterizations_constant_ratios [IsProbabilityMeasure μ] (hθ : 0 < θ)
+    (hX : AEMeasurable X μ) :
+    (∀ {K₄ : ℝ}, IsSubWeibull X μ θ K₄ →
+      (∀ x : ℝ, 0 ≤ x → μ.real {ω | x ≤ |X ω|} ≤ 2 * Real.exp (-(x / K₄) ^ (1 / θ))) ∧
+      (∀ l : ℝ, 0 < l → l ≤ (Real.log 2) ^ θ / K₄ →
+        Integrable (fun ω ↦ Real.exp ((l * |X ω|) ^ (1 / θ))) μ ∧
+          (∫ ω, Real.exp ((l * |X ω|) ^ (1 / θ)) ∂μ) ≤ Real.exp ((l * K₄) ^ (1 / θ)))) ∧
+    (∀ {K₁ : ℝ}, 0 < K₁ →
+      (∀ x : ℝ, 0 ≤ x → μ.real {ω | x ≤ |X ω|} ≤ 2 * Real.exp (-(x / K₁) ^ (1 / θ))) →
+      IsSubWeibull X μ θ ((4 : ℝ) ^ θ * K₁) ∧
+      (∀ q : ℝ, 1 < q → Integrable (fun ω ↦ |X ω| ^ q) μ ∧
+        (∫ ω, |X ω| ^ q ∂μ) ^ (1 / q) ≤ (4 * (2 * θ) ^ θ * K₁) * q ^ θ)) ∧
+    (∀ {K₂ : ℝ}, 0 < K₂ →
+      (∀ q : ℝ, 1 < q → Integrable (fun ω ↦ |X ω| ^ q) μ ∧
+        (∫ ω, |X ω| ^ q ∂μ) ^ (1 / q) ≤ K₂ * q ^ θ) →
+      ∀ x : ℝ, 0 ≤ x →
+        μ.real {ω | x ≤ |X ω|} ≤
+          2 * Real.exp (-(x / ((2 / Real.log 2) ^ θ * Real.exp 1 * K₂)) ^ (1 / θ))) ∧
+    (∀ {K₃ : ℝ}, 0 < K₃ →
+      (∀ l : ℝ, 0 < l → l ≤ (Real.log 2) ^ θ / K₃ →
+        Integrable (fun ω ↦ Real.exp ((l * |X ω|) ^ (1 / θ))) μ ∧
+          (∫ ω, Real.exp ((l * |X ω|) ^ (1 / θ)) ∂μ) ≤ Real.exp ((l * K₃) ^ (1 / θ))) →
+      IsSubWeibull X μ θ (K₃ / (Real.log 2) ^ θ)) :=
+  ⟨fun hK₄ ↦ ⟨(hasSubWeibullTailChar_of_isSubWeibull hK₄).1,
+      (hasSubWeibullMGFChar_of_isSubWeibull hK₄).1⟩,
+    fun hK₁ htail ↦ ⟨isSubWeibull_of_tailBound hθ hX hK₁ htail,
+      momentBound_of_tailBound hθ hX hK₁ htail⟩,
+    fun hK₂ hmom ↦ tailBound_of_momentBound hθ hK₂ hmom,
+    fun hK₃ hmgf ↦ isSubWeibull_of_mgfBound hθ hK₃ hmgf⟩
 
 /-- **Counterexample to the literal $K_2^{1/q}$ moment exponent**:
 on the exponential measure `μ = weibullMeasure 1 (2 * exp 1)` with `θ = 1` and `X = id`, `X`
@@ -876,6 +971,7 @@ variable {Ω : Type*}
 /-- Conditional Orlicz sub-Weibull random variable given a sub-σ-algebra `mG`:
 `0 < θ`, `0 < σ`, `exp ((|X| / σ) ^ (1 / θ))` is `μ`-integrable, and
 `μ[exp ((|X| / σ) ^ (1 / θ)) | mG] ≤ᵐ[μ] 2`. -/
+@[nolint defsWithUnderscore]
 def IsCondSubWeibull (mG : MeasurableSpace Ω) {mΩ : MeasurableSpace Ω} (X : Ω → ℝ)
     (μ : Measure Ω) (θ σ : ℝ) : Prop :=
   0 < θ ∧ 0 < σ ∧
@@ -891,7 +987,6 @@ theorem isCondSubWeibull_def (mG : MeasurableSpace Ω) {mΩ : MeasurableSpace Ω
         μ[(fun ω ↦ Real.exp ((|X ω| / σ) ^ (1 / θ))) | mG] ≤ᵐ[μ] fun _ ↦ (2 : ℝ) := by rfl
 
 /-- Characterization of `IsCondSubWeibull`. -/
-@[simp, grind =]
 theorem isCondSubWeibull_iff (mG : MeasurableSpace Ω) {mΩ : MeasurableSpace Ω} (X : Ω → ℝ)
     (μ : Measure Ω) (θ σ : ℝ) :
     IsCondSubWeibull mG X μ θ σ ↔
@@ -1017,6 +1112,7 @@ theorem exp_le_one_add_add_sq_of_le_one {u : ℝ} (hu : u ≤ 1) :
 /-- The Freedman exponential test process at horizon `k` for a martingale difference sequence `Z`
 with parameter `l = ρ / ℓ`:
 `exp (l * ∑ t < k, Z t ω - l ^ 2 * ∑ t < k, μ[Z t ^ 2 | ℱ t] ω)`. -/
+@[nolint defsWithUnderscore]
 def freedmanExpProcess (Z : ℕ → Ω → ℝ) (ℱ : Filtration ℕ mΩ) (μ : Measure Ω)
     (l : ℝ) (k : ℕ) (ω : Ω) : ℝ :=
   Real.exp (l * (∑ t ∈ Finset.range k, Z t ω) -

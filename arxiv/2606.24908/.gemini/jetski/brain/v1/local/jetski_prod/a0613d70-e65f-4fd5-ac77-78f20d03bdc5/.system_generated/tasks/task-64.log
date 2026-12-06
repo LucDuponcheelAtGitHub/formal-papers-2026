@@ -1,0 +1,97 @@
+✖ [2/105] Running PaperLib.NumberTheory.BakerDavenport.Basic
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/NumberTheory/BakerDavenport/Basic.lean
+✖ [4096/4156] Running Papers.arxiv_2606_24908.DujellaPetho
+error: Papers/arxiv_2606_24908/DujellaPetho.lean: bad import 'PaperLib.NumberTheory.BakerDavenport.Basic'
+✔ [7421/7529] Built Papers.arxiv_2606_24908.NathansonTotient (6.4s)
+✔ [7427/7539] Built TauCeti.Algebra.Group.Hom.Lift (2.0s)
+✔ [7429/7539] Built PaperLib.Meta.Megatheorem (4.4s)
+✔ [7437/7541] Built TauCeti.NumberTheory.NumberField.RingOfIntegers.Basic (4.4s)
+✔ [7441/7547] Built PaperLib.LinearAlgebra.Submodule.FiniteUnion (4.5s)
+✔ [7443/7547] Built TauCeti.Algebra.Polynomial.Degree.Operations (4.1s)
+✔ [7485/7581] Built TauCeti.Algebra.Polynomial.Lifts (4.3s)
+✔ [7491/7596] Built TauCeti.RingTheory.MvPolynomial.Rescale (4.9s)
+✖ [7501/7596] Running Papers.arxiv_2606_24908.MainTheorem
+error: Papers/arxiv_2606_24908/MainTheorem.lean: bad import 'Papers.arxiv_2606_24908.DujellaPetho'
+✔ [7503/7596] Built TauCeti.Algebra.BigOperators.Finprod (7.3s)
+✔ [7512/7596] Built TauCeti.NumberTheory.Padics.HeightOneSpectrum (5.0s)
+✔ [7516/7596] Built TauCeti.NumberTheory.NumberField.InfinitePlace.Basic (7.5s)
+✔ [7518/7596] Built TauCeti.Algebra.Group.Hom.Instances (6.0s)
+✔ [7520/7596] Built TauCeti.Algebra.Ring.Subgroup (7.2s)
+✔ [7522/7596] Built TauCeti.Algebra.Order.Field.Basic (10s)
+✔ [7524/7596] Built TauCeti.LinearAlgebra.Finsupp.LinearCombination (7.9s)
+✔ [7526/7596] Built TauCeti.RingTheory.Polynomial.Pochhammer (8.2s)
+✔ [7528/7596] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentBivar (12s)
+✔ [7530/7596] Built TauCeti.Analysis.Calculus.IteratedDeriv.Leibniz (7.2s)
+✔ [7532/7596] Built TauCeti.RingTheory.DedekindDomain.PrimesAbove (6.5s)
+✔ [7534/7596] Built TauCeti.NumberTheory.NumberField.InfinitePlace.Mult (5.6s)
+✔ [7536/7596] Built TauCeti.Analysis.Analytic.Order (8.0s)
+✔ [7538/7596] Built TauCeti.RingTheory.MvPolynomial.WeightedHomogeneous (7.6s)
+✔ [7540/7596] Built TauCeti.RingTheory.RootsOfUnity.Basic (4.0s)
+✔ [7542/7596] Built TauCeti.RingTheory.Binomial (3.1s)
+✔ [7544/7596] Built Papers.arxiv_2606_24908.LogApproximation (18s)
+✔ [7546/7596] Built TauCeti.Analysis.SpecialFunctions.Sqrt (15s)
+✔ [7548/7596] Built TauCeti.Analysis.Analytic.ExtractZeros (3.1s)
+✔ [7550/7596] Built TauCeti.RingTheory.MvPolynomial.Initial.Weight (2.7s)
+✔ [7552/7596] Built TauCeti.NumberTheory.NumberField.FinitePlace.Basic (3.9s)
+✔ [7554/7596] Built TauCeti.NumberTheory.Height.NumberField (6.6s)
+✔ [7556/7596] Built TauCeti.Analysis.SpecialFunctions.Pow.Real (4.1s)
+✔ [7558/7596] Built TauCeti.NumberTheory.Height.FundamentalInequality (3.0s)
+✔ [7560/7596] Built TauCeti.NumberTheory.NumberField.Global.Places.Basic (4.5s)
+✔ [7562/7596] Built TauCeti.RingTheory.MvPolynomial.Homogeneous (4.8s)
+✔ [7564/7596] Built TauCeti.Analysis.Complex.Schwarz (4.9s)
+✔ [7566/7596] Built TauCeti.NumberTheory.NumberField.Global.Places.Height (3.7s)
+✔ [7568/7596] Built TauCeti.Algebra.Polynomial.Homogenize (8.1s)
+✔ [7570/7596] Built TauCeti.Analysis.Polynomial.L1Norm (3.3s)
+✔ [7572/7596] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentLattice (36s)
+✔ [7574/7596] Built TauCeti.NumberTheory.Transcendental.Baker.Delta (4.1s)
+✔ [7576/7596] Built PaperLib.NumberTheory.DiophantineApproximation.Matveev (18s)
+✔ [7578/7596] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentAnalyticBound (9.9s)
+✔ [7580/7596] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentMomentBounds (16s)
+✔ [7582/7596] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentZeroEstimate (26s)
+✔ [7584/7596] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentDetBounds (15s)
+✔ [7586/7596] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentParamPoly (44s)
+✔ [7588/7596] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentParamClosure (55s)
+✔ [7590/7596] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentProof (12s)
+✔ [7592/7596] Built PaperLib.NumberTheory.DiophantineApproximation.MatveevLaurent (8.6s)
+✖ [7594/7596] Building Papers.arxiv_2606_24908.MatveevBound (15s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2606_24908/MatveevBound.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2606_24908/MatveevBound.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2606_24908/MatveevBound.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2606_24908/MatveevBound.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2606_24908/MatveevBound.setup.json --json
+error: Papers/arxiv_2606_24908/MatveevBound.lean:544:6: Unknown constant `Real.mulLinearFormSubOne`
+error: Papers/arxiv_2606_24908/MatveevBound.lean:546:8: Unknown constant `Real.mulLinearFormSubOne_def`
+error: Papers/arxiv_2606_24908/MatveevBound.lean:548:15: Unknown constant `Real.mulLinearFormSubOne`
+error: Papers/arxiv_2606_24908/MatveevBound.lean:629:7: Unknown constant `Real.mulLinearFormSubOne`
+error: Papers/arxiv_2606_24908/MatveevBound.lean:659:15: Unknown constant `Real.mul_log_sub_log_lt_of_matveev`
+error: Papers/arxiv_2606_24908/MatveevBound.lean:521:25: unsolved goals
+m k : ℕ
+hm : 79 ≤ m
+hk : 1 ≤ k
+heq : Nat.fib (12 * k) = nathansonTotient m
+hk'7 : 7 ≤ k
+left✝ : 12 * k = 12 * k
+hm_lt : m < 12 * k
+hint_Q : IsIntegral ℚ √5
+E : IntermediateField ℚ ℝ := quadFieldSqrt5
+hfd : FiniteDimensional ℚ ↥E
+hfin : Module.finrank ℚ ↥E = 2
+γ : Fin 3 → ↥E :=
+  ![⟨√5, sqrt_five_mem_quadField⟩, ⟨2, two_mem_quadField⟩, ⟨Real.goldenRatio, goldenRatio_mem_quadField⟩]
+b : Fin 3 → ℤ := ![1, ↑m, -(12 * ↑k)]
+A : Fin 3 → ℝ := ![1.7, 1.4, 0.49]
+B : ℝ := ↑(12 * k)
+hγ_pos : ∀ (i : Fin 3), 0 < ↑(γ i)
+hΛ_eq : sorry = √5 * 2 ^ ↑m * Real.goldenRatio ^ (-(12 * ↑k)) - 1
+hΛ_ne : sorry ≠ 0
+hB : ∀ (i : Fin 3), |↑(b i)| ≤ B
+hlog5_lt : Real.log 5 < 1.61
+hlog2_lt : Real.log 2 < 0.69315
+hlogφ_lt : Real.log Real.goldenRatio < 0.485
+hlogφ_gt : 0.48103 < Real.log Real.goldenRatio
+hA : ∀ (i : Fin 3), max (↑(Module.finrank ℚ ↥E) * NumberField.absLogHeight₁ ↑(γ i)) (max |Real.log ↑(γ i)| 0.16) ≤ A i
+hub : |sorry| ≤ 9 / 4 * 2 ^ (8 * k) * Real.goldenRatio ^ (-↑(12 * k))
+⊢ k < 191 * 10 ^ 12
+Some required targets logged failures:
+- PaperLib.NumberTheory.BakerDavenport.Basic
+- Papers.arxiv_2606_24908.DujellaPetho
+- Papers.arxiv_2606_24908.MainTheorem
+- Papers.arxiv_2606_24908.MatveevBound
+error: build failed

@@ -68,18 +68,18 @@ stem--TD lineage PDE model on the half-line $[0, \infty)$ inside
 
 ## Source correspondence
 
-- `\label{eq:totals_def}`, `\label{subsec:state_processes}` (`arXiv:2603.12713`):
+- Section 2.1 (`subsec:state_processes`), Eq. (1) (`eq:totals_def`):
   `damageMeasure`, `DamageDensity`, `totalMass`, `totalMassCLM`.
-- `\label{H3}`, `\label{ass:basic}` (`arXiv:2603.12713`): `IsNonnegDensity`.
-- `\label{eq:XT_def}`, `\label{app:notation_bounds}` (`arXiv:2603.12713`):
+- Assumption 2.1 (`ass:basic`, `(H3)`): `IsNonnegDensity`.
+- Eq. (10) (`eq:XT_def`), Appendix A.1 (`app:notation_bounds`):
   `DamagePair`, `HorizonStateSpace`.
-- `\label{lem:cov_identity}`, `\label{app:eq:cov}`, `\label{eq:birth_ops}` (`arXiv:2603.12713`):
+- Lemma A.1 (`lem:cov_identity`), Eq. (44) (`app:eq:cov`), Eq. (3)–(4) (`eq:birth_ops`):
   `dilationCLM`, `totalMass_dilationCLM`.
-- `\label{app:eq:mildP}`, `\label{app:eq:mildW}`, `\label{lem:boundary_flux}` (`arXiv:2603.12713`):
+- Eq. (49)–(50) (`app:eq:mildP`, `app:eq:mildW`), Lemma A.3 (`lem:boundary_flux`):
   `charShift`, `charShiftCLM`, `mulBoundedCLM`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_12713
 
@@ -103,6 +103,7 @@ private lemma neZero_damageMeasure : NeZero damageMeasure :=
 /-! ### Nonnegative Cone $L^1_+([0, \infty))$ -/
 
 /-- The cone $L^1_+([0, \infty))$ of almost-everywhere nonnegative damage densities. -/
+@[expose]
 def IsNonnegDensity (f : DamageDensity) : Prop := 0 ≤ f
 
 /-- Definitional characterization of `IsNonnegDensity`. -/
@@ -168,6 +169,7 @@ theorem isNonnegDensity_intervalIntegral {F : ℝ → DamageDensity} {a b : ℝ}
 /-! ### Total Mass Functional -/
 
 /-- Total mass $\int_0^\infty f(x)\,dx$ of a damage density $f \in L^1([0, \infty))$. -/
+@[expose]
 noncomputable def totalMass (f : DamageDensity) : ℝ :=
   ∫ x in Set.Ici (0 : ℝ), (f : ℝ → ℝ) x
 
@@ -354,7 +356,6 @@ private lemma norm_dilation_aux {α : ℝ} (hα : 0 < α) (f : DamageDensity) :
 
 /-- The inheritance dilation operator $[\mathcal{T}_\alpha f](x) = \alpha^{-1} f(x / \alpha)$ as
 a continuous linear operator on $L^1([0, \infty))$ for any $\alpha > 0$. -/
-@[no_expose]
 noncomputable def dilationCLM {α : ℝ} (hα : 0 < α) : DamageDensity →L[ℝ] DamageDensity :=
   LinearMap.mkContinuous
     { toFun := fun f ↦
@@ -433,7 +434,6 @@ private lemma norm_zeroExtend_aux (f : DamageDensity) :
     eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ici.nullMeasurableSet]
 
 /-- Isometric zero-extension of $f \in L^1([0, \infty))$ to $L^1(\mathbb{R})$. -/
-@[no_expose]
 noncomputable def zeroExtendCLM : DamageDensity →L[ℝ] Lp ℝ 1 (volume : Measure ℝ) :=
   LinearMap.mkContinuous
     { toFun := fun f ↦ (memLp_zeroExtend f).toLp ((Set.Ici (0 : ℝ)).indicator (⇑f))
@@ -493,6 +493,7 @@ private lemma restrictCLM_zeroExtendCLM (f : DamageDensity) :
 /-- Characteristic right-shift operator $[S_a f](x) = f(x - a) \mathbf{1}_{x \ge a}$ on
 $L^1([0, \infty))$, constructed by zero-extension to $L^1(\mathbb{R})$, domain translation, and
 restriction back to $[0, \infty)$. -/
+@[expose]
 noncomputable def charShift (a : ℝ) (f : DamageDensity) : DamageDensity :=
   LpToLpRestrictCLM ℝ ℝ ℝ volume 1 (Set.Ici (0 : ℝ)) (DomAddAct.mk (-a) +ᵥ zeroExtendCLM f)
 
@@ -507,30 +508,42 @@ private lemma vadd_smul_Lp_eq (c : ℝᵈᵃᵃ) (r : ℝ) (g : Lp ℝ 1 (volume
     DomAddAct.vadd_Lp_ae_eq c g, h1] with x hx1 hx2 hx3 hx4
   rw [hx1, hx2, Pi.smul_apply, smul_eq_mul, hx3, hx4]
 
+/-- Additivity of `charShift a`. -/
+theorem charShift_add_apply (a : ℝ) (f g : DamageDensity) :
+    charShift a (f + g) = charShift a f + charShift a g := by
+  simp only [charShift, map_add, DomAddAct.vadd_Lp_add]
+
+/-- Scalar homogeneity of `charShift a`. -/
+theorem charShift_smul_apply (a c : ℝ) (f : DamageDensity) :
+    charShift a (c • f) = c • charShift a f := by
+  simp only [charShift, map_smul, vadd_smul_Lp_eq]
+
+/-- Operator norm bound `1 * ‖f‖` for `charShift a`. -/
+theorem norm_charShift_le_one_mul (a : ℝ) (f : DamageDensity) :
+    ‖charShift a f‖ ≤ 1 * ‖f‖ := by
+  rw [one_mul, charShift]
+  calc
+    ‖LpToLpRestrictCLM ℝ ℝ ℝ volume 1 (Set.Ici (0 : ℝ))
+        (DomAddAct.mk (-a) +ᵥ zeroExtendCLM f)‖
+        ≤ ‖DomAddAct.mk (-a) +ᵥ zeroExtendCLM f‖ :=
+      norm_Lp_toLp_restrict_le _ _
+    _ = ‖zeroExtendCLM f‖ := DomAddAct.norm_vadd_Lp _ _
+    _ = ‖f‖ := norm_zeroExtendCLM f
+
 /-- Characteristic right-shift `charShift a` bundled as a continuous linear operator on
 $L^1([0, \infty))$. -/
+@[expose]
 noncomputable def charShiftCLM (a : ℝ) : DamageDensity →L[ℝ] DamageDensity :=
   LinearMap.mkContinuous
     { toFun := charShift a
-      map_add' := fun f g ↦ by
-        simp only [charShift, map_add, DomAddAct.vadd_Lp_add]
-      map_smul' := fun c f ↦ by
-        simp only [charShift, map_smul, RingHom.id_apply, vadd_smul_Lp_eq] }
-    1 (fun f ↦ by
-      dsimp only [LinearMap.coe_mk, AddHom.coe_mk]
-      rw [one_mul, charShift]
-      calc
-        ‖LpToLpRestrictCLM ℝ ℝ ℝ volume 1 (Set.Ici (0 : ℝ))
-            (DomAddAct.mk (-a) +ᵥ zeroExtendCLM f)‖
-            ≤ ‖DomAddAct.mk (-a) +ᵥ zeroExtendCLM f‖ :=
-          norm_Lp_toLp_restrict_le _ _
-        _ = ‖zeroExtendCLM f‖ := DomAddAct.norm_vadd_Lp _ _
-        _ = ‖f‖ := norm_zeroExtendCLM f)
+      map_add' := charShift_add_apply a
+      map_smul' := charShift_smul_apply a }
+    1 (norm_charShift_le_one_mul a)
 
 /-- Evaluating `charShiftCLM a` recovers `charShift a`. -/
 @[simp, grind =]
 theorem charShiftCLM_apply (a : ℝ) (f : DamageDensity) :
-    charShiftCLM a f = charShift a f := rfl
+    charShiftCLM a f = charShift a f := by rfl
 
 /-- Almost-everywhere formula for the characteristic right-shift `charShift a f` on
 $[0, \infty)$. -/
@@ -685,7 +698,6 @@ private lemma norm_mul_bounded_aux {g : ℝ → ℝ}
 
 /-- Pointwise multiplication by an essentially bounded measurable function $g$ on
 $[0, \infty)$ as a continuous linear operator on $L^1([0, \infty))$. -/
-@[no_expose]
 noncomputable def mulBoundedCLM (g : ℝ → ℝ)
     (hg : AEStronglyMeasurable g damageMeasure) (C : ℝ)
     (hbd : ∀ᵐ x ∂damageMeasure, ‖g x‖ ≤ C) : DamageDensity →L[ℝ] DamageDensity :=
@@ -763,6 +775,7 @@ private lemma damageMeasure_Icc_zero_one :
 
 /-- Normalized indicator density $\mathbf{1}_{[0, 1]} \in L^1_+([0, \infty))$, providing a
 nondegenerate witness with unit $L^1$ mass. -/
+@[expose]
 noncomputable def unitIntervalDensity : DamageDensity :=
   indicatorConstLp 1 (measurableSet_Icc : MeasurableSet (Set.Icc (0 : ℝ) 1))
     (by
@@ -811,5 +824,10 @@ theorem totalMass_dilationCLM_unitIntervalDensity {α : ℝ} (hα : 0 < α) :
 theorem totalMass_charShift_unitIntervalDensity {a : ℝ} (ha : 0 ≤ a) :
     totalMass (charShift a unitIntervalDensity) = 1 := by
   rw [totalMass_charShift_of_nonneg ha, totalMass_unitIntervalDensity]
+
+attribute [nolint defsWithUnderscore]
+  damageMeasure DamageDensity IsNonnegDensity totalMass totalMassCLM
+  DamagePair HorizonStateSpace dilationCLM zeroExtendCLM charShift
+  charShiftCLM mulBoundedCLM unitIntervalDensity
 
 end Papers.arxiv_2603_12713

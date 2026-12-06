@@ -86,6 +86,7 @@ section IsotypicPreliminaries
 
 /-- The `(ZMod p)`-linear automorphism of a `((ZMod p)[Q])`-module `U` induced by the action of
 `x : Q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def groupActionEquiv (p : ℕ) {Q U : Type*} [Group Q] [AddCommGroup U]
     [Module (ZMod p) U] [Module ((ZMod p)[Q]) U]
     [IsScalarTower (ZMod p) ((ZMod p)[Q]) U] (x : Q) : U ≃ₗ[ZMod p] U where
@@ -149,6 +150,7 @@ theorem isIsotypicOfType_fun {R M ι : Type*} [Ring R] [AddCommGroup M] [Module 
 
 /-- An internal direct sum `⨆ i : Fin k, U i` of copies of `M` is `((ZMod p)[Q])`-linearly
 isomorphic to `Fin k → M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def linearEquivFunOfISupIndep {p k : ℕ} {Q E M : Type*} [Group Q]
     [AddCommGroup E] [Module ((ZMod p)[Q]) E]
     [AddCommGroup M] [Module ((ZMod p)[Q]) M]
@@ -510,6 +512,7 @@ simple `((ZMod p)[Q])`-module `M`, and an isotypic `((ZMod p)[Q])`-module `U` of
 multiplicity `k` (via `U ≃ₗ[(ZMod p)[Q]] (Fin k → M)`), this gives an explicit bijection between
 the simple `((ZMod p)[Q])`-submodules of `U` and the `1`-dimensional `K`-subspaces of `Fin k → K`,
 where `K = GaloisField p (modOrder p q)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def equivIrreducibleSubmodulesOneDimSubspaces
     {p q k : ℕ} [hp : Fact p.Prime] [hq : Fact q.Prime] (hpq : p ≠ q)
     {Q : Type*} [CommGroup Q] [Finite Q] (hq_exp : ∀ x : Q, x ^ q = 1)
@@ -562,6 +565,7 @@ section ErrataCounterexamples
 
 /-- Companion matrix of `X ^ 3 - X - 1` over `ZMod 3`, generating a cyclic subgroup of order `13`
 in `GL(3, 3)`. -/
+@[nolint defsWithUnderscore]
 def companionMatrixCubic : Matrix (Fin 3) (Fin 3) (ZMod 3) :=
   ![![0, 0, 1], ![1, 0, 1], ![0, 1, 0]]
 
@@ -570,6 +574,7 @@ theorem companionMatrixCubic_pow_13 : companionMatrixCubic ^ 13 = 1 := by
 
 /-- Representation of `Multiplicative (ZMod 13)` on `Fin 3 → ZMod 3` sending the generator
 `Multiplicative.ofAdd 1` to multiplication by `companionMatrixCubic`. -/
+@[nolint defsWithUnderscore]
 noncomputable def frobeniusCounterexampleRep :
     Representation (ZMod 3) (Multiplicative (ZMod 13)) (Fin 3 → ZMod 3) where
   toFun x := Matrix.toLin' (companionMatrixCubic ^ (Multiplicative.toAdd x).val)

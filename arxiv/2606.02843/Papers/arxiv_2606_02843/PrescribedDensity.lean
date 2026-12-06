@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamás Gábriel, Máté Jánosik, Dávid
-   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843,
-   https://arxiv.org/abs/2606.02843. Original paper copyright (c) 2026 the author(s), licensed
+   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843v1,
+   https://arxiv.org/abs/2606.02843v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Papers.arxiv_2606_02843.RationalLinear
 /-!
 # Prescribed Optimal Asymptotic Density ($c \in [0, 1]$)
 
-This module formalizes Theorem 3.5 of `arXiv:2606.02843` under standard Lean
+This module formalizes Theorem 3.5 of `arXiv:2606.02843v1` under standard Lean
 axioms: for every prescribed density $c \in [0, 1]$, there exist a positive-quadrant lattice
 configuration $S \subseteq \mathbb{N}^+ \times \mathbb{N}^+$ and a monotone positive limiter
 $k : \mathbb{N} \to \mathbb{R}$ with $k(n) \le n$ ($n \ge 1$) such that `IsNoKPlusOneInLine S k`,
@@ -48,8 +48,8 @@ $k : \mathbb{N} \to \mathbb{R}$ with $k(n) \le n$ ($n \ge 1$) such that `IsNoKPl
 
 ## Source correspondence
 
-- `toarxiv.tex` (`arXiv:2606.02843`):
-  - Theorem 3.5 (`\label{theorem35}`, lines 1071–1081): `exists_optimal_limiter_density_eq`.
+- `toarxiv.tex` (`arXiv:2606.02843v1`):
+  - Theorem 3.5 (lines 1071–1081): `exists_optimal_limiter_density_eq`.
 
 ## Formalization Notes
 

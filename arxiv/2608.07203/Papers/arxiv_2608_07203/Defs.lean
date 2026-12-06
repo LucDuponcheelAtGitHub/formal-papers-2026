@@ -37,8 +37,8 @@ calculus from `Papers.arxiv_2608_07203.ClassicalCPC`.
 
 ## Source correspondence
 
-- `main_archive_version.tex` (`\label{Sec:prelim}`, Defs. 2.1–2.6)
-- `main_archive_version.tex`
+- `main_archive_version.tex` (Section 2, Defs. 2.1–2.6, L154–294)
+- `main_archive_version.tex` (Section 3, Defs. 3.1 and 3.6, L305–313, L351–362)
 
 ## Formalization Notes
 
@@ -78,6 +78,7 @@ inductive BBIFormula (K : Type u) : Type u
 namespace BBIFormula
 
 /-- Default BBI formula $\top$. -/
+@[nolint defsWithUnderscore]
 instance instInhabited (K : Type u) : Inhabited (BBIFormula K) := ⟨.top⟩
 
 /-- `BBIFormula K` is nontrivial (`⊤ ≠ ⊥`). -/
@@ -87,28 +88,32 @@ instance instNontrivial (K : Type u) : Nontrivial (BBIFormula K) :=
 variable {K : Type u}
 
 /-- Derived material implication $\varphi \to \psi := \neg\varphi \lor \psi$. -/
-@[expose] def imp (φ ψ : BBIFormula K) : BBIFormula K := φ.neg.or ψ
+@[expose, nolint defsWithUnderscore]
+def imp (φ ψ : BBIFormula K) : BBIFormula K := φ.neg.or ψ
 
 /-- Definitional expansion of `BBIFormula.imp`. -/
 lemma imp_def (φ ψ : BBIFormula K) : φ.imp ψ = φ.neg.or ψ := rfl
 
 /-- Derived biconditional
 $\varphi \leftrightarrow \psi := (\varphi \to \psi) \land (\psi \to \varphi)$. -/
-@[expose] def iff (φ ψ : BBIFormula K) : BBIFormula K := (φ.imp ψ).and (ψ.imp φ)
+@[expose, nolint defsWithUnderscore]
+def iff (φ ψ : BBIFormula K) : BBIFormula K := (φ.imp ψ).and (ψ.imp φ)
 
 /-- Definitional expansion of `BBIFormula.iff`. -/
 lemma iff_def (φ ψ : BBIFormula K) : φ.iff ψ = (φ.imp ψ).and (ψ.imp φ) := rfl
 
 /-- Septraction
 $\varphi \mathrel{-\!\!\circledast} \psi := \neg(\varphi \mathrel{-\mkern-6mu*} \neg\psi)$. -/
-@[expose] def septraction (φ ψ : BBIFormula K) : BBIFormula K := (φ.magicWand ψ.neg).neg
+@[expose, nolint defsWithUnderscore]
+def septraction (φ ψ : BBIFormula K) : BBIFormula K := (φ.magicWand ψ.neg).neg
 
 /-- Definitional expansion of `BBIFormula.septraction`. -/
 lemma septraction_def (φ ψ : BBIFormula K) :
     φ.septraction ψ = (φ.magicWand ψ.neg).neg := rfl
 
 /-- Finite additive conjunction of a list of BBI formulas, defaulting to $\top$ on `[]`. -/
-@[expose] def conjList : List (BBIFormula K) → BBIFormula K
+@[expose, nolint defsWithUnderscore]
+def conjList : List (BBIFormula K) → BBIFormula K
   | [] => .top
   | φ :: tl => .and φ (conjList tl)
 
@@ -127,7 +132,8 @@ lemma conjList_def (l : List (BBIFormula K)) :
 end BBIFormula
 
 /-- Biconditional for `ModalFormula K` defined as $(\varphi \to \psi) \land (\psi \to \varphi)$. -/
-@[expose] def modalIff {K : Type u} (φ ψ : ModalFormula K) : ModalFormula K :=
+@[expose, nolint defsWithUnderscore]
+def modalIff {K : Type u} (φ ψ : ModalFormula K) : ModalFormula K :=
   (φ.imp ψ).and (ψ.imp φ)
 
 /-- Definitional expansion of `modalIff`. -/
@@ -146,20 +152,48 @@ monoid. -/
 @[ext] structure ResourceFrame (M : Type w) where
   /-- Distinguished unit resource $e \in M$. -/
   e : M
-  /-- Ternary composition relation $r_1, r_2 \triangleright r_3$. -/
-  rel : M → M → M → Prop
+  /-- Set-valued ternary composition relation $r_3 \in \mathrm{relSet}(r_1, r_2)$. -/
+  relSet : M → M → Set M
   /-- Identity: $e, r_1 \triangleright r_2 \iff r_1 = r_2$. -/
-  identity : ∀ r₁ r₂ : M, rel e r₁ r₂ ↔ r₁ = r₂
+  identity_mem : ∀ r₁ r₂ : M, r₂ ∈ relSet e r₁ ↔ r₁ = r₂
   /-- Commutativity: $r_1, r_2 \triangleright r_3 \iff r_2, r_1 \triangleright r_3$. -/
-  commutativity : ∀ r₁ r₂ r₃ : M, rel r₁ r₂ r₃ ↔ rel r₂ r₁ r₃
+  commutativity_mem : ∀ r₁ r₂ r₃ : M, r₃ ∈ relSet r₁ r₂ ↔ r₃ ∈ relSet r₂ r₁
   /-- Associativity: if $\exists r', r_2, r_3 \triangleright r' \land r_1, r' \triangleright r_4$,
   then $\exists r'', r_1, r_2 \triangleright r'' \land r'', r_3 \triangleright r_4$. -/
-  associativity :
+  associativity_mem :
     ∀ r₁ r₂ r₃ r₄ : M,
-      (∃ r' : M, rel r₂ r₃ r' ∧ rel r₁ r' r₄) →
-      (∃ r'' : M, rel r₁ r₂ r'' ∧ rel r'' r₃ r₄)
+      (∃ r' : M, r' ∈ relSet r₂ r₃ ∧ r₄ ∈ relSet r₁ r') →
+      (∃ r'' : M, r'' ∈ relSet r₁ r₂ ∧ r₄ ∈ relSet r'' r₃)
 
 namespace ResourceFrame
+
+attribute [nolint defsWithUnderscore] ResourceFrame.e ResourceFrame.relSet
+
+/-- Ternary composition relation $r_1, r_2 \triangleright r_3$. -/
+@[expose, nolint defsWithUnderscore]
+def rel {M : Type w} (F : ResourceFrame M) (r₁ r₂ r₃ : M) : Prop :=
+  r₃ ∈ F.relSet r₁ r₂
+
+/-- Definitional expansion of `ResourceFrame.rel`. -/
+lemma rel_def {M : Type w} (F : ResourceFrame M) (r₁ r₂ r₃ : M) :
+    F.rel r₁ r₂ r₃ = (r₃ ∈ F.relSet r₁ r₂) := rfl
+
+/-- Identity: $e, r_1 \triangleright r_2 \iff r_1 = r_2$. -/
+theorem identity {M : Type w} (F : ResourceFrame M) (r₁ r₂ : M) :
+    F.rel F.e r₁ r₂ ↔ r₁ = r₂ :=
+  F.identity_mem r₁ r₂
+
+/-- Commutativity: $r_1, r_2 \triangleright r_3 \iff r_2, r_1 \triangleright r_3$. -/
+theorem commutativity {M : Type w} (F : ResourceFrame M) (r₁ r₂ r₃ : M) :
+    F.rel r₁ r₂ r₃ ↔ F.rel r₂ r₁ r₃ :=
+  F.commutativity_mem r₁ r₂ r₃
+
+/-- Associativity: if $\exists r', r_2, r_3 \triangleright r' \land r_1, r' \triangleright r_4$,
+then $\exists r'', r_1, r_2 \triangleright r'' \land r'', r_3 \triangleright r_4$. -/
+theorem associativity {M : Type w} (F : ResourceFrame M) (r₁ r₂ r₃ r₄ : M) :
+    (∃ r' : M, F.rel r₂ r₃ r' ∧ F.rel r₁ r' r₄) →
+    (∃ r'' : M, F.rel r₁ r₂ r'' ∧ F.rel r'' r₃ r₄) :=
+  F.associativity_mem r₁ r₂ r₃ r₄
 
 /-- Right-identity law $r_1, e \triangleright r_2 \iff r_1 = r_2$ derived from commutativity and
 left-identity. -/
@@ -170,7 +204,8 @@ theorem identity_right {M : Type w} (F : ResourceFrame M) (r₁ r₂ : M) :
 /-- The induced S4 accessibility relation
 $r_1 \preceq r_2 \iff \exists r', r', r_1 \triangleright r_2$
 on a relational resource frame $\mathcal{F}$. -/
-@[expose] def inducedS4Rel {M : Type w} (F : ResourceFrame M) : SetRel M M :=
+@[expose, nolint defsWithUnderscore]
+def inducedS4Rel {M : Type w} (F : ResourceFrame M) : SetRel M M :=
   {p : M × M | ∃ r' : M, F.rel r' p.1 p.2}
 
 /-- Definitional expansion of `ResourceFrame.inducedS4Rel`. -/
@@ -179,7 +214,8 @@ lemma inducedS4Rel_def {M : Type w} (F : ResourceFrame M) :
 
 /-- Membership characterization for `ResourceFrame.inducedS4Rel`. -/
 @[simp] theorem mem_inducedS4Rel_iff {M : Type w} (F : ResourceFrame M) (r₁ r₂ : M) :
-    (r₁, r₂) ∈ F.inducedS4Rel ↔ ∃ r' : M, F.rel r' r₁ r₂ := Iff.rfl
+    (r₁, r₂) ∈ F.inducedS4Rel ↔ ∃ r' : M, F.rel r' r₁ r₂ :=
+  @Iff.rfl ((r₁, r₂) ∈ F.inducedS4Rel)
 
 /-- The induced S4 relation $\mathcal{U}(\mathcal{F})$ is reflexive via `F.e`. -/
 instance instIsReflInducedS4Rel {M : Type w} (F : ResourceFrame M) :
@@ -203,7 +239,8 @@ namespace BBIFormula
 variable {K : Type u} {M : Type w}
 
 /-- Forcing relation $r \Vdash \varphi$ in a relational resource model $(F, v)$. -/
-@[expose] def Forces (F : ResourceFrame M) (v : K → Set M) : M → BBIFormula K → Prop
+@[expose, nolint defsWithUnderscore]
+def Forces (F : ResourceFrame M) (v : K → Set M) : M → BBIFormula K → Prop
   | r, .var k => r ∈ v k
   | _, .top => True
   | _, .bot => False
@@ -231,42 +268,51 @@ lemma forces_def (F : ResourceFrame M) (v : K → Set M) (r : M) (φ : BBIFormul
 
 /-- Forcing clause for propositional atoms. -/
 @[simp] lemma forces_var (F : ResourceFrame M) (v : K → Set M) (r : M) (k : K) :
-    (var k).Forces F v r ↔ r ∈ v k := Iff.rfl
+    (var k).Forces F v r ↔ r ∈ v k :=
+  @Iff.rfl ((var k).Forces F v r)
 
 /-- Forcing clause for $\top$. -/
 @[simp] lemma forces_top (F : ResourceFrame M) (v : K → Set M) (r : M) :
-    (top : BBIFormula K).Forces F v r := trivial
+    (top : BBIFormula K).Forces F v r :=
+  (trivial : (top : BBIFormula K).Forces F v r)
 
 /-- Forcing clause for $\bot$. -/
 @[simp] lemma forces_bot (F : ResourceFrame M) (v : K → Set M) (r : M) :
-    ¬ (bot : BBIFormula K).Forces F v r := id
+    ¬ (bot : BBIFormula K).Forces F v r :=
+  (id : ¬ (bot : BBIFormula K).Forces F v r)
 
 /-- Forcing clause for conjunction. -/
 @[simp] lemma forces_and (F : ResourceFrame M) (v : K → Set M) (r : M) (φ ψ : BBIFormula K) :
-    (φ.and ψ).Forces F v r ↔ φ.Forces F v r ∧ ψ.Forces F v r := Iff.rfl
+    (φ.and ψ).Forces F v r ↔ φ.Forces F v r ∧ ψ.Forces F v r :=
+  @Iff.rfl ((φ.and ψ).Forces F v r)
 
 /-- Forcing clause for disjunction. -/
 @[simp] lemma forces_or (F : ResourceFrame M) (v : K → Set M) (r : M) (φ ψ : BBIFormula K) :
-    (φ.or ψ).Forces F v r ↔ φ.Forces F v r ∨ ψ.Forces F v r := Iff.rfl
+    (φ.or ψ).Forces F v r ↔ φ.Forces F v r ∨ ψ.Forces F v r :=
+  @Iff.rfl ((φ.or ψ).Forces F v r)
 
 /-- Forcing clause for negation. -/
 @[simp] lemma forces_neg (F : ResourceFrame M) (v : K → Set M) (r : M) (φ : BBIFormula K) :
-    φ.neg.Forces F v r ↔ ¬ φ.Forces F v r := Iff.rfl
+    φ.neg.Forces F v r ↔ ¬ φ.Forces F v r :=
+  @Iff.rfl (φ.neg.Forces F v r)
 
 /-- Forcing clause for unit $I$. -/
 @[simp] lemma forces_unitI (F : ResourceFrame M) (v : K → Set M) (r : M) :
-    (unitI : BBIFormula K).Forces F v r ↔ r = F.e := Iff.rfl
+    (unitI : BBIFormula K).Forces F v r ↔ r = F.e :=
+  @Iff.rfl ((unitI : BBIFormula K).Forces F v r)
 
 /-- Forcing clause for separating conjunction. -/
 @[simp] lemma forces_sepConj (F : ResourceFrame M) (v : K → Set M) (r : M) (φ ψ : BBIFormula K) :
     (φ.sepConj ψ).Forces F v r ↔
-      ∃ r₁ r₂ : M, F.rel r₁ r₂ r ∧ φ.Forces F v r₁ ∧ ψ.Forces F v r₂ := Iff.rfl
+      ∃ r₁ r₂ : M, F.rel r₁ r₂ r ∧ φ.Forces F v r₁ ∧ ψ.Forces F v r₂ :=
+  @Iff.rfl ((φ.sepConj ψ).Forces F v r)
 
 /-- Forcing clause for magic wand. -/
 @[simp] lemma forces_magicWand (F : ResourceFrame M) (v : K → Set M) (r : M)
     (φ ψ : BBIFormula K) :
     (φ.magicWand ψ).Forces F v r ↔
-      ∀ r₁ r₂ : M, F.rel r r₁ r₂ → φ.Forces F v r₁ → ψ.Forces F v r₂ := Iff.rfl
+      ∀ r₁ r₂ : M, F.rel r r₁ r₂ → φ.Forces F v r₁ → ψ.Forces F v r₂ :=
+  @Iff.rfl ((φ.magicWand ψ).Forces F v r)
 
 /-- Forcing clause for material implication. -/
 @[simp] theorem forces_imp (F : ResourceFrame M) (v : K → Set M) (r : M) (φ ψ : BBIFormula K) :
@@ -293,11 +339,12 @@ lemma forces_def (F : ResourceFrame M) (v : K → Set M) (r : M) (φ : BBIFormul
     (l : List (BBIFormula K)) :
     (conjList l).Forces F v r ↔ ∀ φ ∈ l, φ.Forces F v r := by
   induction l with
-  | nil => simp
-  | cons φ tl ih => simp [ih]
+  | nil => simp [forces_top F]
+  | cons φ tl ih => simp [forces_and F, ih]
 
 /-- Model validity $(F, v) \models \varphi$: $r \Vdash \varphi$ for every $r \in M$. -/
-@[expose] def ValidInModel (F : ResourceFrame M) (v : K → Set M) (φ : BBIFormula K) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def ValidInModel (F : ResourceFrame M) (v : K → Set M) (φ : BBIFormula K) : Prop :=
   ∀ r : M, φ.Forces F v r
 
 /-- Definitional expansion of `BBIFormula.ValidInModel`. -/
@@ -309,7 +356,8 @@ lemma validInModel_def (F : ResourceFrame M) (v : K → Set M) (φ : BBIFormula 
     φ.ValidInModel F v ↔ ∀ r : M, φ.Forces F v r := Iff.rfl
 
 /-- Frame validity $F \models \varphi$: $(F, v) \models \varphi$ for every valuation `v`. -/
-@[expose] def ValidOnFrame (F : ResourceFrame M) (φ : BBIFormula K) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def ValidOnFrame (F : ResourceFrame M) (φ : BBIFormula K) : Prop :=
   ∀ v : K → Set M, φ.ValidInModel F v
 
 /-- Definitional expansion of `BBIFormula.ValidOnFrame`. -/
@@ -341,6 +389,7 @@ inductive ModalDerives {K : Type u} (Ax : Set (ModalFormula K)) : ModalFormula K
   | nec {φ : ModalFormula K} : ModalDerives Ax φ → ModalDerives Ax φ.box
 
 /-- Derivability in base modal logic S4 ($\vdash_{\mathbf{S4}} \varphi$). -/
+@[nolint defsWithUnderscore]
 abbrev S4Derives {K : Type u} (φ : ModalFormula K) : Prop :=
   ModalDerives (∅ : Set (ModalFormula K)) φ
 
@@ -365,6 +414,7 @@ inductive BBIExtDerives {K : Type u} (Ax : Set (BBIFormula K)) : BBIFormula K �
         BBIExtDerives Ax ((α.sepConj β).imp (γ.sepConj δ))
 
 /-- Derivability in base BBI ($\vdash_{\mathbf{BBI}} \varphi$). -/
+@[nolint defsWithUnderscore]
 abbrev BBIDerives {K : Type u} (φ : BBIFormula K) : Prop :=
   BBIExtDerives (∅ : Set (BBIFormula K)) φ
 
@@ -395,7 +445,8 @@ theorem of_cpc {φ : ModalFormula K}
 
 /-- Structural embedding of a `ModalFormula` as a `PropForm (ModalFormula K)` keeping atoms,
 boxes, and diamonds opaque. -/
-@[expose] def toPropForm : ModalFormula K → PropForm (ModalFormula K)
+@[expose, nolint defsWithUnderscore]
+def toPropForm : ModalFormula K → PropForm (ModalFormula K)
   | .top => .top
   | .bot => .bot
   | .neg φ => (toPropForm φ).neg
@@ -612,7 +663,8 @@ theorem of_cpc {φ : BBIFormula K}
 
 /-- Structural embedding of a `BBIFormula` as a `PropForm (BBIFormula K)` keeping atoms and
 multiplicative operators opaque. -/
-@[expose] def toPropForm : BBIFormula K → PropForm (BBIFormula K)
+@[expose, nolint defsWithUnderscore]
+def toPropForm : BBIFormula K → PropForm (BBIFormula K)
   | .top => .top
   | .bot => .bot
   | .neg φ => (toPropForm φ).neg
@@ -791,7 +843,8 @@ variable {K : Type u}
 /-- Embedding translation $t(-)$ from `ModalFormula K` into `BBIFormula K`.
 Necessity $\Box\alpha$ maps to $\top \mathrel{-\mkern-6mu*} t(\alpha)$, and possibility
 $\Diamond\alpha \equiv \neg\Box\neg\alpha$ maps to $\top \mathrel{-\!\!\circledast} t(\alpha)$. -/
-@[expose] def toBBI : ModalFormula K → BBIFormula K
+@[expose, nolint defsWithUnderscore]
+def toBBI : ModalFormula K → BBIFormula K
   | .var k => .var k
   | .top => .top
   | .bot => .bot
@@ -860,7 +913,8 @@ lemma toBBI_def (φ : ModalFormula K) :
   | cons φ tl ih => simp [ih]
 
 /-- Reverse translation $[-]'$ from `BBIFormula K` into `ModalFormula K`. -/
-@[expose] def toModal : BBIFormula K → ModalFormula K
+@[expose, nolint defsWithUnderscore]
+def toModal : BBIFormula K → ModalFormula K
   | .var k => .var k
   | .top => .top
   | .bot => .bot

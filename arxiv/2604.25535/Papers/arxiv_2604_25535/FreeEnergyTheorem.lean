@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,19 +33,24 @@ stochastic reduction (**Corollary 3**).
   $\boldsymbol{F}_n$ and convergence $F_n - \boldsymbol{F}_n \to 0$.
 - `Papers.arxiv_2604_25535.cRow_eq_one_of_doublyStochastic`,
   `Papers.arxiv_2604_25535.asympFreeEnergy_eq_bistoFreeEnergy`,
-  `Papers.arxiv_2604_25535.corollary_bisto`: **Corollary 3**.
+  `Papers.arxiv_2604_25535.not_mem_doublyStochastic_one_of_isVarianceProfile`,
+  `Papers.arxiv_2604_25535.corollary_bisto`: **Corollary 3** and the $n = 1$ zero-diagonal
+  verification.
 
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`:
-  - Section 1 (`article.tex`, lines 321--359): Theorem 2 and Corollary 3.
-  - Section 2.1 (`article.tex`, lines 846--896): proof of Theorem 2.
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`:
+  - Section 1 (`arxiv.tex`, lines 344--383): Theorem 2 and Corollary 3.
+  - Section 2.2 (`arxiv.tex`, lines 925--974): proof of Theorem 2.
 
 ## Formalization Notes
 
-None in this module (note `article.tex` line 871 omits the factor $t/4$ on the cross term and
-line 881 prints $\sigma^2\sigma^2$ for $\sigma^1\sigma^2$, both benign typographical slips).
+- At $n = 1$, a $1 \times 1$ zero-diagonal matrix is identically $0$ and cannot be doubly
+  stochastic (`not_mem_doublyStochastic_one_of_isVarianceProfile`); hence `corollary_bisto` assumes
+  $S^{(n)}$ is doubly stochastic for $n \ge 2$ (`arxiv.tex`, lines 371--383).
+- In `arxiv.tex`, line 714 prints $\sigma^2\sigma^2$ where $\sigma^1\sigma^2$ is intended (a benign
+  typographical slip; the v2 revision already fixed the Guerra cross-term factor $t/4$).
 -/
 
 public section
@@ -57,8 +62,8 @@ open scoped Topology ENNReal NNReal BigOperators
 
 /-! ### Proof of Theorem 2 -/
 
-/-- **Theorem 2** (`\label{th-F}`, `article.tex`, lines 321--337 and 846--896):
-Under Assumptions `\ref{ass-K}` and `\ref{ass-HT}`, the deterministic asymptotic free energy
+/-- **Theorem 2** (`arxiv.tex`, lines 344--360 and 925--974):
+Under Assumptions 1 and 2, the deterministic asymptotic free energy
 $\boldsymbol{F}_n = \mathrm{asympFreeEnergy}\ t\ h\ (S^{(n)})\ (q^{(n)})$ is uniformly bounded in
 $n > 0$, and $F_n - \boldsymbol{F}_n \to 0$ as $n \to \infty$. -/
 theorem theorem_freeEnergy {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : ℕ → ℝ}
@@ -821,9 +826,23 @@ theorem asympFreeEnergy_eq_bistoFreeEnergy {n : ℕ} (hn : 0 < n) {t : ℝ} (ht_
     field_simp [hn'.ne']
   rw [hmid, hquad]
 
-/-- **Corollary 3** (`\label{cor-bisto}`, `article.tex`, lines 347--359):
-If $S^{(n)}$ is doubly stochastic for all $n \ge 2$ (noting $S^{(1)} = 0$ by zero diagonal),
-then under Assumption `\ref{ass-K}` and $0 < t < \log 2$,
+/-- Any $1 \times 1$ variance-profile matrix is identically zero and cannot be doubly stochastic,
+explaining the $n \ge 2$ hypothesis in `corollary_bisto` (`arxiv.tex`, lines 371--383). -/
+theorem not_mem_doublyStochastic_one_of_isVarianceProfile {S : Matrix (Fin 1) (Fin 1) ℝ}
+    (hS : IsVarianceProfile S) :
+    S = 0 ∧ S ∉ doublyStochastic ℝ (Fin 1) := by
+  have hzero : S = 0 := by
+    ext i j
+    fin_cases i; fin_cases j
+    exact hS.diag_zero 0
+  refine ⟨hzero, fun hds ↦ ?_⟩
+  have hsum := sum_row_of_mem_doublyStochastic hds 0
+  simp [hzero] at hsum
+
+/-- **Corollary 3** (`arxiv.tex`, lines 371--383):
+If $S^{(n)}$ is doubly stochastic for all $n \ge 2$ (noting $S^{(1)} = 0$ cannot be doubly
+stochastic by zero diagonal; see `not_mem_doublyStochastic_one_of_isVarianceProfile`),
+then under Assumptions 1 and 2 ($0 < t < \log 2$),
 $F_n \to \log 2 + \mathbb{E}\log\cosh(\sqrt{q}\,\xi + h) + \frac{t}{4}(1 - q/t)^2$ where $q$ is
 the unique solution to $q = t g(q)$ on $\mathbb{R}_+$. -/
 theorem corollary_bisto {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : ℕ → ℝ}

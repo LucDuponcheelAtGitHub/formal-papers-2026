@@ -1,0 +1,34 @@
+Build completed successfully (7384 jobs).
+✔ [2/5] Built Axioms (3.1s)
+✔ [4/5] Built Axioms:c.o (2.5s)
+✔ [5/5] Built axioms:exe (1.6s)
+duplicate-declarations: checked 18 local modules and 6089 dependency modules; no duplicate declarations.
+axioms: audited 3459 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]
+✔ [37/72] Built Batteries.Tactic.Lint:c.o (248ms)
+✔ [42/72] Built Batteries.Tactic.Unreachable:c.o (332ms)
+✔ [43/72] Built Batteries.Lean.TagAttribute:c.o (257ms)
+✔ [46/72] Built Batteries.Util.LibraryNote:c.o (607ms)
+✔ [51/72] Built Batteries.Linter:c.o (230ms)
+✔ [52/72] Built Batteries.Tactic.Basic:c.o (164ms)
+✔ [53/72] Built Batteries.Classes.Order:c.o (212ms)
+✔ [54/72] Built Batteries.Data.UInt:c.o (233ms)
+✔ [55/72] Built Batteries.Lean.AttributeExtra:c.o (697ms)
+✔ [56/72] Built Batteries.Tactic.Lint.TypeClass:c.o (1.0s)
+✔ [57/72] Built Batteries.Tactic.Init:c.o (985ms)
+✔ [58/72] Built Batteries.Tactic.SeqFocus:c.o (1000ms)
+✔ [59/72] Built Batteries.CodeAction.Deprecated:c.o (1.2s)
+✔ [60/72] Built Batteries.Tactic.Lint.Misc:c.o (1.5s)
+✔ [61/72] Built Batteries.Linter.UnnecessarySeqFocus:c.o (1.4s)
+✔ [62/72] Built Batteries.Tactic.Lint.Basic:c.o (1.9s)
+✔ [63/72] Built Batteries.Linter.UnreachableTactic:c.o (1.7s)
+✔ [64/72] Built Batteries.Data.Array.Basic:c.o (1.5s)
+✔ [65/72] Built Batteries.Tactic.Lint.Simp:c.o (2.9s)
+✔ [66/72] Built Batteries.Tactic.Lint.Frontend:c.o (4.6s)
+✔ [67/72] Built Batteries.Tactic.Alias:c.o (4.5s)
+✔ [68/72] Built runLinter (4.5s)
+✔ [70/72] Built Batteries.Util.ProofWanted:c.o (6.0s)
+✔ [71/72] Built runLinter:c.o (4.4s)
+✔ [72/72] Built runLinter:exe (2.3s)
+[«arxiv-2610-12211»/Papers_arxiv_2610_12211:default] Axiom audit: 8024 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.Combinatorics.StructuralDecomposition.PerfectGraph.0.PaperLib.SimpleGraph.IsBerge.isPerfect_of_finite.megatheoremAx, propext]
+-- Linting passed for «arxiv-2610-12211»/Papers_arxiv_2610_12211:default.

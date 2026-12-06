@@ -297,6 +297,7 @@ theorem changeOfVariables_planar {E : Type*} [NormedAddCommGroup E] [NormedSpace
   integral_image_eq_integral_abs_det_fderiv_smul volume hS hDT hT g
 
 /-- Polar coordinate map `T(r, θ) = (r cos θ, r sin θ)`. -/
+@[nolint defsWithUnderscore]
 def polarMap (r θ : ℝ) : ℝ × ℝ :=
   (r * Real.cos θ, r * Real.sin θ)
 

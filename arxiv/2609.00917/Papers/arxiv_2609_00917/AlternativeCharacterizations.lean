@@ -113,7 +113,7 @@ private lemma re_div_ofReal (w : ℂ) (r : ℝ) : (w / (r : ℂ)).re = w.re / r 
 
 /-- The dual quadrilateral `o_0, o_1, o_2, o_3` formed by the circumcenters of the four fan
 triangles in `EuclideanSpace ℝ (Fin 2)`. -/
-@[expose] noncomputable def dualQuad (Q : Polygon ℂ 4) (z : ℂ) :
+@[expose, nolint defsWithUnderscore] noncomputable def dualQuad (Q : Polygon ℂ 4) (z : ℂ) :
     Polygon (EuclideanSpace ℝ (Fin 2)) 4 :=
   ⟨fun k => (fanCircumsphere Q z k).center⟩
 
@@ -160,7 +160,7 @@ theorem dualQuad_edgeSet_subset_perpBisector {Q : Polygon ℂ 4} {z : ℂ} {k : 
 
 /-- Proper intersection condition for the diagonals of `dualQuad Q z`: distinct endpoints on each
 diagonal and non-parallel diagonal lines. -/
-@[expose] def ProperDualDiags (Q : Polygon ℂ 4) (z : ℂ) : Prop :=
+@[expose, nolint defsWithUnderscore] def ProperDualDiags (Q : Polygon ℂ 4) (z : ℂ) : Prop :=
   dualQuad Q z 0 ≠ dualQuad Q z 2 ∧
   dualQuad Q z 1 ≠ dualQuad Q z 3 ∧
   ¬ line[ℝ, dualQuad Q z 0, dualQuad Q z 2] ∥ line[ℝ, dualQuad Q z 1, dualQuad Q z 3]
@@ -192,6 +192,7 @@ theorem existsUnique_dualDiagInter {Q : Polygon ℂ 4} {z : ℂ} (hD : ProperDua
 
 /-- The unique intersection `D(z)` of the diagonals of `dualQuad Q z` when they properly
 intersect. -/
+@[nolint defsWithUnderscore]
 noncomputable def dualDiagInter {Q : Polygon ℂ 4} {z : ℂ} (hD : ProperDualDiags Q z) :
     EuclideanSpace ℝ (Fin 2) :=
   (existsUnique_dualDiagInter hD).choose
@@ -424,7 +425,8 @@ theorem isSimple_fixedPoint_dualDiagInter_eq {Q : Polygon ℂ 4} (hS : Q.IsSimpl
 
 /-- Planar Coulomb potential `Ψ(z) = ∑ k, (-1)^k * log ‖z - Q k‖` for alternating unit charges
 `(1, -1, 1, -1)` at the corners of `Q`. -/
-@[expose] noncomputable def coulombPotential (Q : Polygon ℂ 4) (z : ℂ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def coulombPotential (Q : Polygon ℂ 4) (z : ℂ) : ℝ :=
   ∑ k : Fin 4, (-1 : ℝ) ^ k.val * Real.log ‖z - Q k‖
 
 theorem coulombPotential_def (Q : Polygon ℂ 4) (z : ℂ) :
@@ -432,14 +434,15 @@ theorem coulombPotential_def (Q : Polygon ℂ 4) (z : ℂ) :
 
 /-- Complex rational field `R(z) = ∑ k, (-1)^k / (Q k - z)` governing `2 ∂_z Ψ = -R(z)` and
 `W'(z) = -R(z)`. -/
-@[expose] noncomputable def coulombRational (Q : Polygon ℂ 4) (z : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def coulombRational (Q : Polygon ℂ 4) (z : ℂ) : ℂ :=
   ∑ k : Fin 4, ((-1 : ℝ) ^ k.val : ℂ) / (Q k - z)
 
 theorem coulombRational_def (Q : Polygon ℂ 4) (z : ℂ) :
     coulombRational Q z = ∑ k : Fin 4, ((-1 : ℝ) ^ k.val : ℂ) / (Q k - z) := rfl
 
 /-- Continuous `ℝ`-linear functional `v ↦ Re(w * v)` on `ℂ`. -/
-@[expose] noncomputable def coulombGradMap (w : ℂ) : ℂ →L[ℝ] ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def coulombGradMap (w : ℂ) : ℂ →L[ℝ] ℝ :=
   Complex.reCLM.comp (ContinuousLinearMap.mul ℝ ℂ w)
 
 @[simp]
@@ -543,7 +546,7 @@ theorem fderiv_coulombPotential_eq_zero_iff {Q : Polygon ℂ 4} {z : ℂ}
 
 /-- Explicit quadratic numerator of `coulombRational Q z`:
 `((Q 0 + Q 2 - 2 z)(Q 1 - z)(Q 3 - z) - (Q 1 + Q 3 - 2 z)(Q 0 - z)(Q 2 - z))`. -/
-@[expose] def coulombNumer (Q : Polygon ℂ 4) (z : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] def coulombNumer (Q : Polygon ℂ 4) (z : ℂ) : ℂ :=
   ((Q 1 - Q 2) + (Q 3 - Q 0)) * z ^ 2 -
     2 * (Q 1 * (Q 3 - Q 0) + Q 0 * (Q 1 - Q 2)) * z +
     (Q 1 * Q 2 * (Q 3 - Q 0) + Q 0 * Q 3 * (Q 1 - Q 2))
@@ -613,7 +616,8 @@ theorem coulombRational_diagonalMidpoint_eq_zero {Q : Polygon ℂ 4} (hP : IsPar
   simp
 
 /-- Global slit-plane complex potential `W(z) = ∑ k, (-1)^k * log (z - Q k)`. -/
-@[expose] noncomputable def complexPotential (Q : Polygon ℂ 4) (z : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def complexPotential (Q : Polygon ℂ 4) (z : ℂ) : ℂ :=
   ∑ k : Fin 4, ((-1 : ℝ) ^ k.val : ℂ) * Complex.log (z - Q k)
 
 theorem complexPotential_def (Q : Polygon ℂ 4) (z : ℂ) :
@@ -651,7 +655,8 @@ theorem hasDerivAt_complexPotential {Q : Polygon ℂ 4} {z : ℂ}
 
 /-- Local holomorphic branch `W_{z₀}(z)` of the complex potential around any `z₀ ∉ Set.range Q`,
 calibrated so that `Re(W_{z₀}(z)) = Ψ(z)`. -/
-@[expose] noncomputable def localComplexPotential (Q : Polygon ℂ 4) (z₀ z : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def localComplexPotential (Q : Polygon ℂ 4) (z₀ z : ℂ) : ℂ :=
   (coulombPotential Q z₀ : ℂ) +
     ∑ k : Fin 4, ((-1 : ℝ) ^ k.val : ℂ) * Complex.log ((z - Q k) / (z₀ - Q k))
 
@@ -888,7 +893,7 @@ theorem exists_two_coulombRational_zeros_of_not_isParallelogram {Q : Polygon ℂ
   · exact Or.inr h
 
 /-- The quadratic Hopf differential coefficient `(dW / dz)^2 = R(z)^2`. -/
-@[expose] noncomputable def quadHopfDiff (Q : Polygon ℂ 4) (z : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] noncomputable def quadHopfDiff (Q : Polygon ℂ 4) (z : ℂ) : ℂ :=
   (coulombRational Q z) ^ 2
 
 theorem quadHopfDiff_def (Q : Polygon ℂ 4) (z : ℂ) :
@@ -1050,7 +1055,7 @@ theorem tendsto_sub_sq_mul_quadHopfDiff {Q : Polygon ℂ 4} (hQ : Function.Injec
 
 /-- Concrete strictly convex non-parallelogram kite `(11, 2i, -1, -2i)` with `1 ∈ kernel`,
 fixed point `1` of `σ`, `R(1) = 0`, and dual-diagonal intersection `D(1) = 1`. -/
-@[expose] def kiteQuad : Polygon ℂ 4 :=
+@[expose, nolint defsWithUnderscore] def kiteQuad : Polygon ℂ 4 :=
   ⟨![11, 2 * Complex.I, -1, -2 * Complex.I]⟩
 
 theorem isStrictlyPosConvex_kiteQuad :
@@ -1063,6 +1068,7 @@ theorem isSimple_kiteQuad : kiteQuad.IsSimple ℝ :=
   (Polygon.isSimple_map_iff complexToPlane_injective).mp isStrictlyPosConvex_kiteQuad.isSimple
 
 theorem one_mem_kernel_kiteQuad : (1 : ℂ) ∈ kernel kiteQuad := by
+  rw [mem_kernel_iff]
   intro k
   rw [← mul_pos_iff_of_pos_left (by norm_num : (0 : ℝ) < 2), two_mul_triSignedArea_eq]
   fin_cases k <;> norm_num [kiteQuad]
@@ -1124,9 +1130,11 @@ theorem kiteQuad_one_witness :
 /-- Concrete non-cyclic rhombus `canonicalParallelogram (2 * Complex.I)` (`‖2i‖ = 2 ≠ 1`)
 witnessing the non-cyclic parallelogram tangency characterization, dual-diagonal intersection, and
 Coulomb equilibrium at `v = 0`. -/
-@[expose] def rhombusQuad : Polygon ℂ 4 := canonicalParallelogram (2 * Complex.I)
+@[expose, nolint defsWithUnderscore]
+def rhombusQuad : Polygon ℂ 4 := canonicalParallelogram (2 * Complex.I)
 
 theorem zero_mem_kernel_rhombusQuad : (0 : ℂ) ∈ kernel rhombusQuad := by
+  rw [mem_kernel_iff]
   intro k
   rw [← mul_pos_iff_of_pos_left (by norm_num : (0 : ℝ) < 2), two_mul_triSignedArea_eq]
   fin_cases k <;> norm_num [rhombusQuad, canonicalParallelogram_def]

@@ -291,7 +291,7 @@ variable {E H Q : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace Q] [ChartedSpace H Q]
   [T2Space Q] [IsManifold I ∞ Q]
 
-/-- **Lemma 4.3** (`\label{R-T}`, lines 609–630): for `T_0 \in \mathfrak{X}(Q)` and
+/-- **Lemma 4.3** (Eq. (4.12), lines 609–630): for `T_0 \in \mathfrak{X}(Q)` and
 `\alpha, \beta \in \Omega^1(Q)`,
 `R_{T_0}(\alpha, \beta) = d(\flat T_0)(\sharp\alpha, \sharp\beta)`. -/
 theorem vectorObstruction_eq_mextDeriv_flat
@@ -737,7 +737,7 @@ variable {E H Q : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [T2Space Q] [IsManifold I ∞ Q]
 
 /-- For a vector field `T_0 \in \mathfrak{X}(Q)`, `\omega_{T_0} = \Psi_{T_0}^* \omega_Q =
--\pi_Q^* d(\flat T_0)` (`ReebCosy.tex`, eq. (4.10)). -/
+-\pi_Q^* d(\flat T_0)` (`ReebCosy.tex`, Eq. (4.16)). -/
 theorem pulledBackSymplecticForm_ofVectorField
     (g : Manifold.ContMDiffNondegenerateMetric (I := I) (M := Q))
     (T₀ : Cₛ^∞⟮I; E, (TangentSpace I : Q → Type _)⟯) :
@@ -752,7 +752,7 @@ theorem pulledBackSymplecticForm_ofVectorField
     simp [← degreeOneEquiv_apply_apply_vec]
   rw [pulledBackSymplecticForm_eq_neg_mextDeriv_pulledBackLiouvilleForm, hl, mextDerivₗ_mpullback]
 
-/-- `\omega_{T_0}(X_H, X_{f \circ \pi_Q}) = 0` (`ReebCosy.tex`, eq. (4.9)). -/
+/-- `\omega_{T_0}(X_H, X_{f \circ \pi_Q}) = 0` (`ReebCosy.tex`, Eq. (4.14)). -/
 theorem eval₂_pulledBackSymplecticForm_ofVectorField_basic
     (g : Manifold.ContMDiffNondegenerateMetric (I := I) (M := Q))
     (T₀ : Cₛ^∞⟮I; E, (TangentSpace I : Q → Type _)⟯) (V f : C^∞⟮I, Q; ℝ⟯)
@@ -767,7 +767,7 @@ theorem eval₂_pulledBackSymplecticForm_ofVectorField_basic
     neg_zero]
 
 /-- `\omega_{T_0}(X_H, X_{Y^\ell}) = (i_{\flat Y} R_{T_0})^{\mathrm{hom}}`
-(`ReebCosy.tex`, eq. (4.11)). -/
+(`ReebCosy.tex`, Eq. (4.20)). -/
 theorem eval₂_pulledBackSymplecticForm_ofVectorField_linear
     (g : Manifold.ContMDiffNondegenerateMetric (I := I) (M := Q))
     (T₀ : Cₛ^∞⟮I; E, (TangentSpace I : Q → Type _)⟯) (V : C^∞⟮I, Q; ℝ⟯)
@@ -834,7 +834,7 @@ private theorem br_ll (Y Z : Cₛ^∞⟮I; E, (TangentSpace I : Q → Type _)⟯
   rw [Pi.neg_apply, SmoothTwoForm.hamiltonianVectorField_neg, neg_neg, hamiltonianSection_apply]
 
 omit [I.Boundaryless] in
-/-- **Proposition 4.4(i)** (`\label{propT0}`, line 637):
+/-- **Proposition 4.4(i)** (line 637):
 `d(i_{X_H} \omega_{T_0})(X_{f \circ \pi_Q}, X_{h \circ \pi_Q}) = 0`. -/
 theorem mextDeriv_interior_ofVectorField_basic_basic
     (g : Manifold.ContMDiffNondegenerateMetric (I := I) (M := Q))
@@ -853,7 +853,7 @@ theorem mextDeriv_interior_ofVectorField_basic_basic
   rw [d1_ev _ _ _ (h0 f) (h0 h) α, br_bb, Pi.zero_apply, mvf_zero,
     ContinuousAlternatingMap.map_coord_zero _ (0 : Fin 1) rfl]; simp
 
-/-- **Proposition 4.4(ii) (repaired sign)** (`\label{propT0}`, line 638):
+/-- **Proposition 4.4(ii) (repaired sign)** (line 638):
 `d(i_{X_H} \omega_{T_0})(X_{f \circ \pi_Q}, X_{Y^\ell}) = -(i_{\flat Y} R_{T_0})(f) \circ \pi_Q`. -/
 theorem mextDeriv_interior_ofVectorField_basic_linear
     (g : Manifold.ContMDiffNondegenerateMetric (I := I) (M := Q))
@@ -901,7 +901,7 @@ theorem mextDeriv_interior_ofVectorField_basic_linear_eq_hom
   rw [mextDeriv_interior_ofVectorField_basic_linear, evalForms_apply, hom_apply,
     contractFirst_apply]; norm_num [Nat.factorial]; congr 1; funext i; fin_cases i <;> simp
 
-/-- **Proposition 4.4(iii)** (`\label{propT0}`, line 639):
+/-- **Proposition 4.4(iii)** (line 639):
 `d(i_{X_H} \omega_{T_0})(X_{Y^\ell}, X_{Z^\ell}) =
 (L_Y i_{\flat Z} R_{T_0} - L_Z i_{\flat Y} R_{T_0} - i_{\flat [Y, Z]} R_{T_0})^{\mathrm{hom}}`. -/
 theorem mextDeriv_interior_ofVectorField_linear_linear

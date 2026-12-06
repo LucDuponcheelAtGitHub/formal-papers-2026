@@ -10,9 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2605_01695.Duhamel
+public import Papers.arxiv_2605_01695.Defs
 
+import Papers.arxiv_2605_01695.Duhamel
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -45,8 +47,8 @@ Formalizes Section 3 of `arXiv:2605.01695`:
 * `Papers.arxiv_2605_01695.winfree_embeds_into_kuramoto_inertial`,
   `Papers.arxiv_2605_01695.winfree_embeds_into_kuramoto_firstOrder`: Lemma 3.3.
 * `Papers.arxiv_2605_01695.tikhonov_phase_bound`,
-  `Papers.arxiv_2605_01695.tikhonov_vel_bound`: Proposition 3.5 (`\label{prop:mto0quant}`,
-  Parts 1–2; Part 3 `tikhonov_higher_deriv_bound` is proved in
+  `Papers.arxiv_2605_01695.tikhonov_vel_bound`: Proposition 3.5
+  (Parts 1–2; Part 3 `tikhonov_higher_deriv_bound` is proved in
   `Papers.arxiv_2605_01695.TikhonovHigherDeriv`; see `README.md#formalization-notes`
   regarding the leading constant in Parts 1–2).
 * `Papers.arxiv_2605_01695.classical_tikhonov_convergence`: Proposition 3.1.
@@ -55,26 +57,23 @@ Formalizes Section 3 of `arXiv:2605.01695`:
 
 * `main_v2.tex` (`arXiv:2605.01695`, Section 3):
   - Proposition 3.1: `classical_tikhonov_convergence`.
-  - `\eqref{eq:Kur-embed}`, `\eqref{eq:Kur-first}`, Lemma 3.3:
+  - Eqs. (19)–(20), Lemma 3.3:
     `kuramotoField`, `embedWinfreeToKuramoto`, `winfree_embeds_into_kuramoto_inertial`,
     `winfree_embeds_into_kuramoto_firstOrder`.
-  - Proposition 3.5 (`\label{prop:mto0quant}`, Parts 1–2): `tikhonov_phase_bound`,
+  - Proposition 3.5 (Parts 1–2): `tikhonov_phase_bound`,
     `tikhonov_vel_bound` (Part 3 `tikhonov_higher_deriv_bound` is in `TikhonovHigherDeriv.lean`).
 
 ## Formalization Notes
 
-* In `main_v2.tex`, Proposition 3.5(1) (`\eqref{eq:tik-phase}`, line 644) and Proposition 3.5(2)
-  (`\eqref{eq:tik-vel}`, line 649) state leading factors of $\frac{1}{2}$ on the initial-mismatch
-  terms $(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa) e^{4\kappa t}$ and
-  $(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa) e^{-t/m}$, and omit the order-parameter drift
-  contribution in `\eqref{eq:tik-phase}`. The sharp valid bounds proved here replace
-  $\frac{1}{2}(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa)$ with
-  $(\|\Omega^0 - \mathcal{V}\|_\infty + 6\kappa)$ in Part 1 and
-  $(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa)$ in Part 2; see `README.md#formalization-notes`
-  and `Papers/arxiv_2605_01695/Errata.lean`.
+* In `main_v2.tex`, Proposition 3.5(1) (Eq. (21), line 644) and Proposition 3.5(2)
+  (Eq. (22), line 649) state spurious leading factors of $\frac{1}{2}$ on the
+  initial-mismatch terms $(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa) e^{4\kappa t}$ and
+  $(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa) e^{-t/m}$. The sharp valid bounds proved here
+  omit that spurious $\frac{1}{2}$ factor while keeping the exact remaining constants; see
+  `README.md#formalization-notes` and `Papers/arxiv_2605_01695/Errata.lean`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped NNReal
@@ -87,20 +86,20 @@ section KuramotoEmbedding
 
 /-- The $M$-oscillator Kuramoto vector field
 $K_k(\Phi) = \tilde{\nu}_k + \frac{\tilde{\kappa}}{M} \sum_{l=1}^M \sin(\varphi_l - \varphi_k)$. -/
-noncomputable def kuramotoField {M : ℕ} (ν : Fin M → ℝ) (κ : ℝ) (φ : Fin M → ℝ) : Fin M → ℝ :=
+@[expose] noncomputable def kuramotoField {M : ℕ} (ν : Fin M → ℝ) (κ : ℝ) (φ : Fin M → ℝ) :
+    Fin M → ℝ :=
   fun k ↦ ν k + (κ / (M : ℝ)) * ∑ l : Fin M, Real.sin (φ l - φ k)
 
 theorem kuramotoField_apply {M : ℕ} (ν : Fin M → ℝ) (κ : ℝ) (φ : Fin M → ℝ) (k : Fin M) :
     kuramotoField ν κ φ k = ν k + (κ / (M : ℝ)) * ∑ l : Fin M, Real.sin (φ l - φ k) := rfl
 
-/-- Global solution predicate for the first-order Kuramoto model (`\eqref{eq:Kur-first}`). -/
-def IsFirstOrderKuramotoSol {M : ℕ} (ν : Fin M → ℝ) (κ : ℝ) (φ₀ : Fin M → ℝ)
+/-- Global solution predicate for the first-order Kuramoto model (Eq. (20)). -/
+@[expose] def IsFirstOrderKuramotoSol {M : ℕ} (ν : Fin M → ℝ) (κ : ℝ) (φ₀ : Fin M → ℝ)
     (φ : ℝ → Fin M → ℝ) : Prop :=
   φ 0 = φ₀ ∧ ∀ t : ℝ, HasDerivAt φ (kuramotoField ν κ (φ t)) t
 
-/-- Global solution predicate for the second-order inertial Kuramoto model
-(`\eqref{eq:Kur-embed}`). -/
-def IsInertialKuramotoSol {M : ℕ} (ν : Fin M → ℝ) (κ m : ℝ) (φ₀ ψ₀ : Fin M → ℝ)
+/-- Global solution predicate for the second-order inertial Kuramoto model (Eq. (19)). -/
+@[expose] def IsInertialKuramotoSol {M : ℕ} (ν : Fin M → ℝ) (κ m : ℝ) (φ₀ ψ₀ : Fin M → ℝ)
     (φ : ℝ → Fin M → ℝ) : Prop :=
   φ 0 = φ₀ ∧ deriv φ 0 = ψ₀ ∧
     ∀ t : ℝ, HasDerivAt φ (deriv φ t) t ∧
@@ -109,7 +108,7 @@ def IsInertialKuramotoSol {M : ℕ} (ν : Fin M → ℝ) (κ m : ℝ) (φ₀ ψ�
 /-- The $4N$-oscillator Winfree-to-Kuramoto phase embedding
 $\Phi = (\theta_1, \dots, \theta_N, -\theta_1, \dots, -\theta_N, 0, \dots, 0)
 \in \mathbb{R}^{4N}$. -/
-def embedWinfreeToKuramoto {N : ℕ} (θ : Fin N → ℝ) : Fin (4 * N) → ℝ :=
+@[expose] def embedWinfreeToKuramoto {N : ℕ} (θ : Fin N → ℝ) : Fin (4 * N) → ℝ :=
   fun k ↦
     if h1 : k.1 < N then θ ⟨k.1, h1⟩
     else if h2 : k.1 < 2 * N then -θ ⟨k.1 - N, by omega⟩
@@ -117,7 +116,7 @@ def embedWinfreeToKuramoto {N : ℕ} (θ : Fin N → ℝ) : Fin (4 * N) → ℝ 
 
 /-- The $4N$-oscillator natural-frequency embedding
 $\widetilde{\mathcal{V}} = (\nu_1, \dots, \nu_N, -\nu_1, \dots, -\nu_N, 0, \dots, 0)$. -/
-def embedWinfreeFreqs {N : ℕ} (ν : Fin N → ℝ) : Fin (4 * N) → ℝ :=
+@[expose] def embedWinfreeFreqs {N : ℕ} (ν : Fin N → ℝ) : Fin (4 * N) → ℝ :=
   embedWinfreeToKuramoto ν
 
 @[simp]
@@ -273,11 +272,11 @@ theorem kuramotoField_embedWinfreeToKuramoto {N : ℕ} (ν : Fin N → ℝ) (κ 
         rw [hpair]
         simp
 
-/-- **Winfree-to-Kuramoto embedding, inertial case** (`\label{lem:embedding}`, part 1):
-if $\Theta(t)$ solves the second-order inertial Winfree model (`\eqref{Winfree}`) with parameters
+/-- **Winfree-to-Kuramoto embedding, inertial case** (Lemma 3.3, part 1):
+if $\Theta(t)$ solves the second-order inertial Winfree model (Eq. (4)) with parameters
 $(\mathcal{V}, \kappa, m)$ and initial data $(\Theta^0, \Omega^0)$, then
 $\Phi(t) = (\Theta(t), -\Theta(t), \mathbf{0}_{2N})$ solves the second-order inertial Kuramoto
-model (`\eqref{eq:Kur-embed}`) with $(\widetilde{\mathcal{V}}, 2\kappa, m)$. -/
+model (Eq. (19)) with $(\widetilde{\mathcal{V}}, 2\kappa, m)$. -/
 theorem winfree_embeds_into_kuramoto_inertial {N : ℕ} {ν : Fin N → ℝ} {κ m : ℝ}
     {θ₀ ω₀ : Fin N → ℝ} {θ : ℝ → Fin N → ℝ} (hθ : IsInertialWinfreeSol ν κ m θ₀ ω₀ θ) :
     IsInertialKuramotoSol (embedWinfreeFreqs ν) (2 * κ) m
@@ -311,11 +310,11 @@ theorem winfree_embeds_into_kuramoto_inertial {N : ℕ} {ν : Fin N → ℝ} {κ
   rw [kuramotoField_embedWinfreeToKuramoto, ← embedWinfreeToKuramoto_sub,
     ← embedWinfreeToKuramoto_smul]
 
-/-- **Winfree-to-Kuramoto embedding, first-order case** (`\label{lem:embedding}`, part 2):
-if $\Theta(t)$ solves the first-order Winfree model (`\eqref{GenWinfree}`–`\eqref{standard}`) with
+/-- **Winfree-to-Kuramoto embedding, first-order case** (Lemma 3.3, part 2):
+if $\Theta(t)$ solves the first-order Winfree model (Eqs. (2)–(3)) with
 parameters $(\mathcal{V}, \kappa)$ and initial data $\Theta^0$, then
 $\Phi(t) = (\Theta(t), -\Theta(t), \mathbf{0}_{2N})$ solves the first-order Kuramoto model
-(`\eqref{eq:Kur-first}`) with $(\widetilde{\mathcal{V}}, 2\kappa)$. -/
+(Eq. (20)) with $(\widetilde{\mathcal{V}}, 2\kappa)$. -/
 theorem winfree_embeds_into_kuramoto_firstOrder {N : ℕ} {ν : Fin N → ℝ} {κ : ℝ}
     {θ₀ : Fin N → ℝ} {θ : ℝ → Fin N → ℝ} (hθ : IsFirstOrderWinfreeSol ν κ θ₀ θ) :
     IsFirstOrderKuramotoSol (embedWinfreeFreqs ν) (2 * κ)
@@ -418,23 +417,132 @@ private lemma firstOrderWinfreeSol_sub_norm_le {N : ℕ} {ν : Fin N → ℝ} {�
     _ = fieldBound ν κ * (t - s) := by
         rw [intervalIntegral.integral_const, smul_eq_mul, mul_comm]
 
-/-- **Quantitative Tikhonov theorem, phase bound** (`\label{prop:mto0quant}`, part 1):
+private lemma abs_one_add_cos_mul_sin_sub_le (x₁ x₂ y₁ y₂ : ℝ) :
+    |(1 + Real.cos y₁) * Real.sin x₁ - (1 + Real.cos y₂) * Real.sin x₂| ≤
+      2 * max |x₁ - x₂| |y₁ - y₂| := by
+  let g : ℝ → ℝ := fun t ↦ (1 + Real.cos (y₂ + t * (y₁ - y₂))) * Real.sin (x₂ + t * (x₁ - x₂))
+  let g' : ℝ → ℝ := fun t ↦
+    -Real.sin (y₂ + t * (y₁ - y₂)) * (y₁ - y₂) * Real.sin (x₂ + t * (x₁ - x₂)) +
+      (1 + Real.cos (y₂ + t * (y₁ - y₂))) * (Real.cos (x₂ + t * (x₁ - x₂)) * (x₁ - x₂))
+  have hg_cont : ContinuousOn g (Set.Icc 0 1) := by fun_prop
+  have hg_deriv : ∀ t ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt g (g' t) t := fun t _ ↦ by
+    have hX : HasDerivAt (fun s ↦ x₂ + s * (x₁ - x₂)) (x₁ - x₂) t := by
+      simpa using ((hasDerivAt_id t).mul_const (x₁ - x₂)).const_add x₂
+    have hY : HasDerivAt (fun s ↦ y₂ + s * (y₁ - y₂)) (y₁ - y₂) t := by
+      simpa using ((hasDerivAt_id t).mul_const (y₁ - y₂)).const_add y₂
+    have hcos : HasDerivAt (fun s ↦ 1 + Real.cos (y₂ + s * (y₁ - y₂)))
+        (-Real.sin (y₂ + t * (y₁ - y₂)) * (y₁ - y₂)) t := by
+      simpa [Function.comp_def] using
+        ((Real.hasDerivAt_cos (y₂ + t * (y₁ - y₂))).comp t hY).const_add 1
+    have hsin : HasDerivAt (fun s ↦ Real.sin (x₂ + s * (x₁ - x₂)))
+        (Real.cos (x₂ + t * (x₁ - x₂)) * (x₁ - x₂)) t := by
+      simpa [Function.comp_def] using (Real.hasDerivAt_sin (x₂ + t * (x₁ - x₂))).comp t hX
+    exact hcos.mul hsin
+  obtain ⟨c, _, hc⟩ := exists_hasDerivAt_eq_slope g g' (by norm_num) hg_cont hg_deriv
+  have hg1 : g 1 = (1 + Real.cos y₁) * Real.sin x₁ := by simp [g]
+  have hg0 : g 0 = (1 + Real.cos y₂) * Real.sin x₂ := by simp [g]
+  have hslope : g' c = (1 + Real.cos y₁) * Real.sin x₁ - (1 + Real.cos y₂) * Real.sin x₂ := by
+    rw [hc, hg1, hg0]; ring
+  rw [← hslope]
+  dsimp [g']
+  set X := x₂ + c * (x₁ - x₂)
+  set Y := y₂ + c * (y₁ - y₂)
+  set M := max |x₁ - x₂| |y₁ - y₂|
+  have hxM : |x₁ - x₂| ≤ M := le_max_left _ _
+  have hyM : |y₁ - y₂| ≤ M := le_max_right _ _
+  have h1c_nn : 0 ≤ 1 + Real.cos Y := by linarith [Real.neg_one_le_cos Y]
+  set S := |Real.sin Y| * |Real.sin X| + (1 + Real.cos Y) * |Real.cos X|
+  have hS_nn : 0 ≤ S := by positivity
+  have hS_sq : S ^ 2 ≤ 4 := by
+    have hscX := Real.sin_sq_add_cos_sq X
+    have hscY := Real.sin_sq_add_cos_sq Y
+    have hcosY_le : Real.cos Y ≤ 1 := Real.cos_le_one Y
+    have hcs : (|Real.sin Y| * |Real.sin X| + (1 + Real.cos Y) * |Real.cos X|) ^ 2 ≤
+        (Real.sin Y ^ 2 + (1 + Real.cos Y) ^ 2) * (Real.sin X ^ 2 + Real.cos X ^ 2) := by
+      have hsq : 0 ≤ (|Real.sin Y| * |Real.cos X| - (1 + Real.cos Y) * |Real.sin X|) ^ 2 :=
+        sq_nonneg _
+      nlinarith [sq_abs (Real.sin Y), sq_abs (Real.sin X), sq_abs (Real.cos X)]
+    nlinarith
+  have hS_le : S ≤ 2 := by nlinarith
+  calc |-Real.sin Y * (y₁ - y₂) * Real.sin X + (1 + Real.cos Y) * (Real.cos X * (x₁ - x₂))|
+      ≤ |-Real.sin Y * (y₁ - y₂) * Real.sin X| +
+          |(1 + Real.cos Y) * (Real.cos X * (x₁ - x₂))| := abs_add_le _ _
+    _ = |Real.sin Y| * |Real.sin X| * |y₁ - y₂| +
+          (1 + Real.cos Y) * |Real.cos X| * |x₁ - x₂| := by
+        rw [abs_mul, abs_mul, abs_neg, abs_mul, abs_mul, abs_of_nonneg h1c_nn]
+        ring
+    _ ≤ |Real.sin Y| * |Real.sin X| * M + (1 + Real.cos Y) * |Real.cos X| * M := by gcongr
+    _ = S * M := by dsimp [S]; ring
+    _ ≤ 2 * M := mul_le_mul_of_nonneg_right hS_le (by positivity)
+
+private lemma abs_winfreeField_sub_le {N : ℕ} (ν : Fin N → ℝ) {κ : ℝ} (hκ : 0 ≤ κ)
+    (θ₁ θ₂ : Fin N → ℝ) (i : Fin N) :
+    |winfreeField ν κ θ₁ i - winfreeField ν κ θ₂ i| ≤ 2 * κ * ‖θ₁ - θ₂‖ := by
+  by_cases hN : N = 0
+  · subst hN; exact Fin.elim0 i
+  · have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hN)
+    rw [winfreeField_apply, winfreeField_apply, orderParam_def, orderParam_def]
+    have hdiff :
+        (ν i - κ * ((1 / (N : ℝ)) * ∑ j : Fin N, (1 + Real.cos (θ₁ j))) * Real.sin (θ₁ i)) -
+        (ν i - κ * ((1 / (N : ℝ)) * ∑ j : Fin N, (1 + Real.cos (θ₂ j))) * Real.sin (θ₂ i)) =
+        -((κ / (N : ℝ)) * ∑ j : Fin N,
+          ((1 + Real.cos (θ₁ j)) * Real.sin (θ₁ i) - (1 + Real.cos (θ₂ j)) * Real.sin (θ₂ i))) := by
+      have hs1 : (∑ j : Fin N, (1 + Real.cos (θ₁ j))) * Real.sin (θ₁ i) =
+          ∑ j : Fin N, (1 + Real.cos (θ₁ j)) * Real.sin (θ₁ i) := Finset.sum_mul _ _ _
+      have hs2 : (∑ j : Fin N, (1 + Real.cos (θ₂ j))) * Real.sin (θ₂ i) =
+          ∑ j : Fin N, (1 + Real.cos (θ₂ j)) * Real.sin (θ₂ i) := Finset.sum_mul _ _ _
+      calc (ν i - κ * ((1 / (N : ℝ)) * ∑ j : Fin N, (1 + Real.cos (θ₁ j))) * Real.sin (θ₁ i)) -
+              (ν i - κ * ((1 / (N : ℝ)) * ∑ j : Fin N, (1 + Real.cos (θ₂ j))) * Real.sin (θ₂ i))
+          = -((κ / (N : ℝ)) * ((∑ j : Fin N, (1 + Real.cos (θ₁ j))) * Real.sin (θ₁ i) -
+              (∑ j : Fin N, (1 + Real.cos (θ₂ j))) * Real.sin (θ₂ i))) := by ring
+        _ = -((κ / (N : ℝ)) * ((∑ j : Fin N, (1 + Real.cos (θ₁ j)) * Real.sin (θ₁ i)) -
+              ∑ j : Fin N, (1 + Real.cos (θ₂ j)) * Real.sin (θ₂ i))) := by rw [hs1, hs2]
+        _ = -((κ / (N : ℝ)) * ∑ j : Fin N,
+              ((1 + Real.cos (θ₁ j)) * Real.sin (θ₁ i) -
+                (1 + Real.cos (θ₂ j)) * Real.sin (θ₂ i))) := by
+              rw [Finset.sum_sub_distrib]
+    rw [hdiff, abs_neg, abs_mul, abs_of_nonneg (by positivity : 0 ≤ κ / (N : ℝ))]
+    have hsum : |∑ j : Fin N,
+        ((1 + Real.cos (θ₁ j)) * Real.sin (θ₁ i) - (1 + Real.cos (θ₂ j)) * Real.sin (θ₂ i))| ≤
+        (N : ℝ) * (2 * ‖θ₁ - θ₂‖) := by
+      calc |∑ j : Fin N,
+              ((1 + Real.cos (θ₁ j)) * Real.sin (θ₁ i) - (1 + Real.cos (θ₂ j)) * Real.sin (θ₂ i))|
+          ≤ ∑ j : Fin N,
+              |(1 + Real.cos (θ₁ j)) * Real.sin (θ₁ i) - (1 + Real.cos (θ₂ j)) * Real.sin (θ₂ i)| :=
+            Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ _j : Fin N, (2 * ‖θ₁ - θ₂‖) := by
+            refine Finset.sum_le_sum fun j _ ↦ ?_
+            have hi : |θ₁ i - θ₂ i| ≤ ‖θ₁ - θ₂‖ := by
+              simpa [Pi.sub_apply, Real.norm_eq_abs] using norm_le_pi_norm (θ₁ - θ₂) i
+            have hj : |θ₁ j - θ₂ j| ≤ ‖θ₁ - θ₂‖ := by
+              simpa [Pi.sub_apply, Real.norm_eq_abs] using norm_le_pi_norm (θ₁ - θ₂) j
+            exact (abs_one_add_cos_mul_sin_sub_le (θ₁ i) (θ₂ i) (θ₁ j) (θ₂ j)).trans
+              (mul_le_mul_of_nonneg_left (max_le hi hj) (by norm_num))
+        _ = (N : ℝ) * (2 * ‖θ₁ - θ₂‖) := by
+            simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+    calc (κ / (N : ℝ)) * |∑ j : Fin N,
+            ((1 + Real.cos (θ₁ j)) * Real.sin (θ₁ i) - (1 + Real.cos (θ₂ j)) * Real.sin (θ₂ i))|
+        ≤ (κ / (N : ℝ)) * ((N : ℝ) * (2 * ‖θ₁ - θ₂‖)) :=
+          mul_le_mul_of_nonneg_left hsum (by positivity)
+      _ = 2 * κ * ‖θ₁ - θ₂‖ := by field_simp [hN_pos.ne']
+
+/-- **Quantitative Tikhonov theorem, phase bound** (Proposition 3.5, part 1, Eq. (21)):
 for $\kappa > 0$, $m > 0$, and all $t \ge 0$,
-$\|\Theta(m, t) - \Theta(0, t)\|_\infty < m\bigl(\|\Omega^0 - \mathcal{V}\|_\infty + 6\kappa\bigr)
+$\|\Theta(m, t) - \Theta(0, t)\|_\infty < m\bigl(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa\bigr)
 e^{4\kappa t}$. -/
 theorem tikhonov_phase_bound {N : ℕ} {ν : Fin N → ℝ} {κ m : ℝ}
     (hκ : 0 < κ) (hm : 0 < m) {θ₀ ω₀ : Fin N → ℝ}
     {θm θ0 : ℝ → Fin N → ℝ} (hθm : IsInertialWinfreeSol ν κ m θ₀ ω₀ θm)
     (hθ0 : IsFirstOrderWinfreeSol ν κ θ₀ θ0) {t : ℝ} (ht : 0 ≤ t) :
-    ‖θm t - θ0 t‖ < m * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * t) := by
+    ‖θm t - θ0 t‖ < m * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * t) := by
   have hθm_cont : Continuous θm := Differentiable.continuous fun s ↦ (hθm.2.2 s).1.differentiableAt
   have hθ0_cont : Continuous θ0 := Differentiable.continuous fun s ↦ (hθ0.2 s).differentiableAt
   let err : ℝ → ℝ := fun s ↦ ‖θm s - θ0 s‖
   have herr_cont : Continuous err := (hθm_cont.sub hθ0_cont).norm
-  let A : ℝ := m * (‖ω₀ - ν‖ + 6 * κ)
+  let A : ℝ := m * (‖ω₀ - ν‖ + 2 * κ)
   have hA_pos : 0 < A := by have := norm_nonneg (ω₀ - ν); positivity
   have herr_gronwall : ∀ s ≥ 0,
-      err s ≤ A * (1 - Real.exp (-s / m)) + 3 * κ * ∫ u in (0 : ℝ)..s, err u := by
+      err s ≤ A * (1 - Real.exp (-s / m)) + 2 * κ * ∫ u in (0 : ℝ)..s, err u := by
     intro s hs
     rw [pi_norm_le_iff_of_nonneg (by
       have h1 : 0 ≤ 1 - Real.exp (-s / m) := sub_nonneg.mpr (Real.exp_le_one_iff.mpr
@@ -444,276 +552,228 @@ theorem tikhonov_phase_bound {N : ℕ} {ν : Fin N → ℝ} {κ m : ℝ}
       positivity)]
     intro i
     rw [Pi.sub_apply, Real.norm_eq_abs]
-    have hduhamel : θm s i = θ₀ i + m * ω₀ i * (1 - Real.exp (-s / m)) +
-        ∫ τ in (0 : ℝ)..s, winfreeField ν κ (θm τ) i * (1 - Real.exp (-(s - τ) / m)) :=
-      inertial_pos_eq_duhamel hm hθm i s
-    have hd0 : ∀ τ : ℝ, HasDerivAt (fun u ↦ θ0 u i) (winfreeField ν κ (θ0 τ) i) τ := fun τ ↦ by
+    let z : ℝ → ℝ := fun u ↦ θm u i - θ0 u i
+    let J : ℝ → ℝ := fun u ↦
+      ∫ τ in (0 : ℝ)..u, (winfreeField ν κ (θm τ) i - winfreeField ν κ (θ0 τ) i)
+    have hF_cont : Continuous (fun τ ↦ winfreeField ν κ (θm τ) i - winfreeField ν κ (θ0 τ) i) :=
+      by fun_prop
+    have hJ_deriv : ∀ u : ℝ,
+        HasDerivAt J (winfreeField ν κ (θm u) i - winfreeField ν κ (θ0 u) i) u := fun u ↦
+      intervalIntegral.integral_hasDerivAt_right (hF_cont.intervalIntegrable 0 u)
+        (hF_cont.stronglyMeasurableAtFilter _ _) hF_cont.continuousAt
+    have hJ_cont : Continuous J := Differentiable.continuous fun u ↦ (hJ_deriv u).differentiableAt
+    have hθm_i : ∀ u : ℝ, HasDerivAt (fun τ ↦ θm τ i) (deriv θm u i) u ∧
+        HasDerivAt (fun τ ↦ deriv θm τ i)
+          (m⁻¹ * (winfreeField ν κ (θm u) i - deriv θm u i)) u := fun u ↦ by
+      have h1 := hθm.hasDerivAt_coord i u
+      simpa [winfreeField_apply] using h1
+    have hθ0_i : ∀ u : ℝ, HasDerivAt (fun τ ↦ θ0 τ i) (winfreeField ν κ (θ0 u) i) u := fun u ↦ by
       simpa [Function.comp_def] using
-        (ContinuousLinearMap.proj (R := ℝ) i).hasFDerivAt.comp_hasDerivAt τ (hθ0.2 τ)
-    have hftc0 : θ0 s i = θ₀ i + ∫ τ in (0 : ℝ)..s, winfreeField ν κ (θ0 τ) i := by
-      have h1 := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun τ _ ↦ hd0 τ)
-        (Continuous.intervalIntegrable (by fun_prop) 0 s)
-      rw [congr_fun hθ0.1 i] at h1; linarith
-    have hF0_int : ∫ τ in (0 : ℝ)..s, winfreeField ν κ θ₀ i * Real.exp (-(s - τ) / m) =
-        winfreeField ν κ θ₀ i * (m * (1 - Real.exp (-s / m))) := by
-      rw [intervalIntegral.integral_const_mul, integral_exp_sub_div_tik hm]
-    have hsplit : ∫ τ in (0 : ℝ)..s, winfreeField ν κ (θ0 τ) i =
-        (∫ τ in (0 : ℝ)..s, winfreeField ν κ (θ0 τ) i * (1 - Real.exp (-(s - τ) / m))) +
-          (∫ τ in (0 : ℝ)..s, winfreeField ν κ (θ0 τ) i * Real.exp (-(s - τ) / m)) := by
-      rw [← intervalIntegral.integral_add
-        (Continuous.intervalIntegrable (by fun_prop) 0 s)
-        (Continuous.intervalIntegrable (by fun_prop) 0 s)]
-      refine intervalIntegral.integral_congr fun τ _ ↦ by ring
-    have hsub_int1 :
-        (∫ τ in (0 : ℝ)..s, winfreeField ν κ (θm τ) i * (1 - Real.exp (-(s - τ) / m))) -
-        (∫ τ in (0 : ℝ)..s, winfreeField ν κ (θ0 τ) i * (1 - Real.exp (-(s - τ) / m))) =
-        ∫ τ in (0 : ℝ)..s, (winfreeField ν κ (θm τ) i - winfreeField ν κ (θ0 τ) i) *
-          (1 - Real.exp (-(s - τ) / m)) := by
-      rw [← intervalIntegral.integral_sub
-        (Continuous.intervalIntegrable (by fun_prop) 0 s)
-        (Continuous.intervalIntegrable (by fun_prop) 0 s)]
-      refine intervalIntegral.integral_congr fun τ _ ↦ by ring
-    have hsub_int2 : (∫ τ in (0 : ℝ)..s, winfreeField ν κ (θ0 τ) i * Real.exp (-(s - τ) / m)) -
-        winfreeField ν κ θ₀ i * (m * (1 - Real.exp (-s / m))) =
-        ∫ τ in (0 : ℝ)..s, (winfreeField ν κ (θ0 τ) i - winfreeField ν κ θ₀ i) *
-          Real.exp (-(s - τ) / m) := by
-      rw [← hF0_int, ← intervalIntegral.integral_sub
-        (Continuous.intervalIntegrable (by fun_prop) 0 s)
-        (Continuous.intervalIntegrable (by fun_prop) 0 s)]
-      refine intervalIntegral.integral_congr fun τ _ ↦ by ring
-    have hdiff_eq : θm s i - θ0 s i =
-        m * (ω₀ i - winfreeField ν κ θ₀ i) * (1 - Real.exp (-s / m)) +
-          (∫ τ in (0 : ℝ)..s, (winfreeField ν κ (θm τ) i - winfreeField ν κ (θ0 τ) i) *
-            (1 - Real.exp (-(s - τ) / m))) -
-          ∫ τ in (0 : ℝ)..s, (winfreeField ν κ (θ0 τ) i - winfreeField ν κ θ₀ i) *
-            Real.exp (-(s - τ) / m) := by
-      rw [hduhamel, hftc0, hsplit]
-      calc (θ₀ i + m * ω₀ i * (1 - Real.exp (-s / m)) +
-              ∫ τ in (0 : ℝ)..s, winfreeField ν κ (θm τ) i * (1 - Real.exp (-(s - τ) / m))) -
-            (θ₀ i +
-              ((∫ τ in (0 : ℝ)..s, winfreeField ν κ (θ0 τ) i * (1 - Real.exp (-(s - τ) / m))) +
-                ∫ τ in (0 : ℝ)..s, winfreeField ν κ (θ0 τ) i * Real.exp (-(s - τ) / m)))
-          = (θ₀ i + m * ω₀ i * (1 - Real.exp (-s / m)) -
-              (θ₀ i + winfreeField ν κ θ₀ i * (m * (1 - Real.exp (-s / m))))) +
-            ((∫ τ in (0 : ℝ)..s, winfreeField ν κ (θm τ) i * (1 - Real.exp (-(s - τ) / m))) -
-              ∫ τ in (0 : ℝ)..s, winfreeField ν κ (θ0 τ) i * (1 - Real.exp (-(s - τ) / m))) -
-            ((∫ τ in (0 : ℝ)..s, winfreeField ν κ (θ0 τ) i * Real.exp (-(s - τ) / m)) -
-              winfreeField ν κ θ₀ i * (m * (1 - Real.exp (-s / m)))) := by abel
-        _ = m * (ω₀ i - winfreeField ν κ θ₀ i) * (1 - Real.exp (-s / m)) +
-              (∫ τ in (0 : ℝ)..s, (winfreeField ν κ (θm τ) i - winfreeField ν κ (θ0 τ) i) *
-                (1 - Real.exp (-(s - τ) / m))) -
-              ∫ τ in (0 : ℝ)..s, (winfreeField ν κ (θ0 τ) i - winfreeField ν κ θ₀ i) *
-                Real.exp (-(s - τ) / m) := by
-            rw [hsub_int1, hsub_int2]
-            have h_alg :
-                (θ₀ i + m * ω₀ i * (1 - Real.exp (-s / m))) -
-                  (θ₀ i + winfreeField ν κ θ₀ i * (m * (1 - Real.exp (-s / m)))) =
-                m * (ω₀ i - winfreeField ν κ θ₀ i) * (1 - Real.exp (-s / m)) := by ring
-            rw [h_alg]
-    have h1m_nn : 0 ≤ 1 - Real.exp (-s / m) := sub_nonneg.mpr (Real.exp_le_one_iff.mpr
-      (div_nonpos_of_nonpos_of_nonneg (by linarith) hm.le))
-    have hterm1 : |m * (ω₀ i - winfreeField ν κ θ₀ i) * (1 - Real.exp (-s / m))| ≤
-        m * (‖ω₀ - ν‖ + 2 * κ) * (1 - Real.exp (-s / m)) := by
-      rw [abs_mul, abs_mul, abs_of_pos hm, abs_of_nonneg h1m_nn]
-      have hmism : |ω₀ i - winfreeField ν κ θ₀ i| ≤ ‖ω₀ - ν‖ + 2 * κ := by
-        rw [winfreeField_apply]
-        have h1 : ω₀ i - (ν i - κ * orderParam θ₀ * Real.sin (θ₀ i)) =
-            (ω₀ i - ν i) + κ * orderParam θ₀ * Real.sin (θ₀ i) := by ring
-        rw [h1]
-        have h2 : |ω₀ i - ν i| ≤ ‖ω₀ - ν‖ := by
-          simpa [Pi.sub_apply, Real.norm_eq_abs] using norm_le_pi_norm (ω₀ - ν) i
-        have h3 : |κ * orderParam θ₀ * Real.sin (θ₀ i)| ≤ 2 * κ := by
-          rw [abs_mul, abs_mul, abs_of_pos hκ, abs_of_nonneg (orderParam_nonneg θ₀)]
-          have hR := orderParam_le_two θ₀
-          have hsin := Real.abs_sin_le_one (θ₀ i)
-          calc κ * orderParam θ₀ * |Real.sin (θ₀ i)| ≤ κ * 2 * 1 := by gcongr
-            _ = 2 * κ := by ring
-        linarith [abs_add_le (ω₀ i - ν i) (κ * orderParam θ₀ * Real.sin (θ₀ i))]
-      gcongr
-    have hterm2 : |∫ τ in (0 : ℝ)..s, (winfreeField ν κ (θm τ) i - winfreeField ν κ (θ0 τ) i) *
-        (1 - Real.exp (-(s - τ) / m))| ≤ 3 * κ * ∫ τ in (0 : ℝ)..s, err τ := by
-      calc |∫ τ in (0 : ℝ)..s, (winfreeField ν κ (θm τ) i - winfreeField ν κ (θ0 τ) i) *
-              (1 - Real.exp (-(s - τ) / m))|
-          ≤ ∫ τ in (0 : ℝ)..s, |(winfreeField ν κ (θm τ) i - winfreeField ν κ (θ0 τ) i) *
-              (1 - Real.exp (-(s - τ) / m))| :=
-            intervalIntegral.abs_integral_le_integral_abs hs
-        _ ≤ ∫ τ in (0 : ℝ)..s, 3 * κ * err τ := by
-            refine intervalIntegral.integral_mono_on hs
-              (Continuous.intervalIntegrable (by fun_prop) 0 s)
-              ((herr_cont.const_mul (3 * κ)).intervalIntegrable 0 s) fun τ hτ ↦ ?_
-            have h1m_τ : 0 ≤ 1 - Real.exp (-(s - τ) / m) := sub_nonneg.mpr (Real.exp_le_one_iff.mpr
-              (div_nonpos_of_nonpos_of_nonneg (by linarith [hτ.2]) hm.le))
-            have h1m_le1 : 1 - Real.exp (-(s - τ) / m) ≤ 1 := by
-              linarith [(Real.exp_pos (-(s - τ) / m)).le]
-            rw [abs_mul, abs_of_nonneg h1m_τ]
-            have hLip :
-                |winfreeField ν κ (θm τ) i - winfreeField ν κ (θ0 τ) i| ≤ 3 * κ * err τ := by
-              have h1 := norm_winfreeField_sub_le ν hκ.le (θm τ) (θ0 τ)
-              simpa [Pi.sub_apply, Real.norm_eq_abs, err] using (norm_le_pi_norm _ i).trans h1
-            nlinarith [abs_nonneg (winfreeField ν κ (θm τ) i - winfreeField ν κ (θ0 τ) i)]
-        _ = 3 * κ * ∫ τ in (0 : ℝ)..s, err τ := intervalIntegral.integral_const_mul _ _
-    have hterm3 : |∫ τ in (0 : ℝ)..s, (winfreeField ν κ (θ0 τ) i - winfreeField ν κ θ₀ i) *
-        Real.exp (-(s - τ) / m)| ≤ 4 * κ * m * (1 - Real.exp (-s / m)) := by
-      calc |∫ τ in (0 : ℝ)..s, (winfreeField ν κ (θ0 τ) i - winfreeField ν κ θ₀ i) *
-              Real.exp (-(s - τ) / m)|
-          ≤ ∫ τ in (0 : ℝ)..s, |(winfreeField ν κ (θ0 τ) i - winfreeField ν κ θ₀ i) *
-              Real.exp (-(s - τ) / m)| :=
-            intervalIntegral.abs_integral_le_integral_abs hs
-        _ ≤ ∫ τ in (0 : ℝ)..s, (4 * κ) * Real.exp (-(s - τ) / m) := by
-            refine intervalIntegral.integral_mono_on hs
-              (Continuous.intervalIntegrable (by fun_prop) 0 s)
-              (Continuous.intervalIntegrable (by fun_prop) 0 s) fun τ _ ↦ ?_
-            rw [abs_mul, abs_of_pos (Real.exp_pos _)]
-            have hF4 : |winfreeField ν κ (θ0 τ) i - winfreeField ν κ θ₀ i| ≤ 4 * κ := by
-              rw [winfreeField_apply, winfreeField_apply]
-              have heq : (ν i - κ * orderParam (θ0 τ) * Real.sin (θ0 τ i)) -
-                  (ν i - κ * orderParam θ₀ * Real.sin (θ₀ i)) =
-                  κ * (orderParam θ₀ * Real.sin (θ₀ i) -
-                    orderParam (θ0 τ) * Real.sin (θ0 τ i)) := by ring
-              rw [heq, abs_mul, abs_of_pos hκ]
-              have hb1 : |orderParam θ₀ * Real.sin (θ₀ i)| ≤ 2 := by
-                rw [abs_mul, abs_of_nonneg (orderParam_nonneg θ₀)]
-                calc orderParam θ₀ * |Real.sin (θ₀ i)| ≤ 2 * 1 :=
-                      mul_le_mul (orderParam_le_two θ₀) (Real.abs_sin_le_one _)
-                        (abs_nonneg _) (by norm_num)
-                  _ = 2 := by ring
-              have hb2 : |orderParam (θ0 τ) * Real.sin (θ0 τ i)| ≤ 2 := by
-                rw [abs_mul, abs_of_nonneg (orderParam_nonneg (θ0 τ))]
-                calc orderParam (θ0 τ) * |Real.sin (θ0 τ i)| ≤ 2 * 1 :=
-                      mul_le_mul (orderParam_le_two (θ0 τ)) (Real.abs_sin_le_one _)
-                        (abs_nonneg _) (by norm_num)
-                  _ = 2 := by ring
-              have hsub4 : |orderParam θ₀ * Real.sin (θ₀ i) -
-                  orderParam (θ0 τ) * Real.sin (θ0 τ i)| ≤ 4 := by
-                linarith [abs_sub (orderParam θ₀ * Real.sin (θ₀ i))
-                  (orderParam (θ0 τ) * Real.sin (θ0 τ i))]
-              exact (mul_le_mul_of_nonneg_left hsub4 hκ.le).trans_eq (mul_comm κ 4)
-            exact mul_le_mul_of_nonneg_right hF4 (Real.exp_pos _).le
-        _ = (4 * κ) * ∫ τ in (0 : ℝ)..s, Real.exp (-(s - τ) / m) :=
-            intervalIntegral.integral_const_mul _ _
-        _ = 4 * κ * m * (1 - Real.exp (-s / m)) := by
-            rw [integral_exp_sub_div_tik hm]; ring
-    rw [hdiff_eq]
-    calc |m * (ω₀ i - winfreeField ν κ θ₀ i) * (1 - Real.exp (-s / m)) +
-            (∫ τ in (0 : ℝ)..s, (winfreeField ν κ (θm τ) i - winfreeField ν κ (θ0 τ) i) *
-              (1 - Real.exp (-(s - τ) / m))) -
-            ∫ τ in (0 : ℝ)..s, (winfreeField ν κ (θ0 τ) i - winfreeField ν κ θ₀ i) *
-              Real.exp (-(s - τ) / m)|
-        ≤ |m * (ω₀ i - winfreeField ν κ θ₀ i) * (1 - Real.exp (-s / m)) +
-            ∫ τ in (0 : ℝ)..s, (winfreeField ν κ (θm τ) i - winfreeField ν κ (θ0 τ) i) *
-              (1 - Real.exp (-(s - τ) / m))| +
-          |∫ τ in (0 : ℝ)..s, (winfreeField ν κ (θ0 τ) i - winfreeField ν κ θ₀ i) *
-            Real.exp (-(s - τ) / m)| :=
-          abs_sub
-            (m * (ω₀ i - winfreeField ν κ θ₀ i) * (1 - Real.exp (-s / m)) +
-              ∫ τ in (0 : ℝ)..s, (winfreeField ν κ (θm τ) i - winfreeField ν κ (θ0 τ) i) *
-                (1 - Real.exp (-(s - τ) / m)))
-            (∫ τ in (0 : ℝ)..s, (winfreeField ν κ (θ0 τ) i - winfreeField ν κ θ₀ i) *
-              Real.exp (-(s - τ) / m))
-      _ ≤ |m * (ω₀ i - winfreeField ν κ θ₀ i) * (1 - Real.exp (-s / m))| +
-            |∫ τ in (0 : ℝ)..s, (winfreeField ν κ (θm τ) i - winfreeField ν κ (θ0 τ) i) *
-              (1 - Real.exp (-(s - τ) / m))| +
-            |∫ τ in (0 : ℝ)..s, (winfreeField ν κ (θ0 τ) i - winfreeField ν κ θ₀ i) *
-              Real.exp (-(s - τ) / m)| :=
-          add_le_add_left (abs_add_le _ _) _
-      _ ≤ m * (‖ω₀ - ν‖ + 2 * κ) * (1 - Real.exp (-s / m)) +
-            (3 * κ * ∫ τ in (0 : ℝ)..s, err τ) +
-            4 * κ * m * (1 - Real.exp (-s / m)) :=
-          add_le_add (add_le_add hterm1 hterm2) hterm3
-      _ = A * (1 - Real.exp (-s / m)) + 3 * κ * ∫ u in (0 : ℝ)..s, err u := by
-          have herr_int : (∫ τ in (0 : ℝ)..s, err τ) = ∫ u in (0 : ℝ)..s, err u := rfl
-          rw [herr_int]; dsimp [A]; ring
-  -- Integrating-factor Gronwall: `I(s) := Real.exp (-3 * κ * s) * ∫ u in 0..s, err u`
-  let I_gron : ℝ → ℝ := fun s ↦ Real.exp (-3 * κ * s) * ∫ u in (0 : ℝ)..s, err u
+        (ContinuousLinearMap.proj (R := ℝ) i).hasFDerivAt.comp_hasDerivAt u (hθ0.2 u)
+    have hW_eq : ∀ u : ℝ, m * deriv θm u i + z u = m * ω₀ i + J u := by
+      intro u
+      have hW_deriv : ∀ τ : ℝ, HasDerivAt (fun r ↦ m * deriv θm r i + (θm r i - θ0 r i))
+          (winfreeField ν κ (θm τ) i - winfreeField ν κ (θ0 τ) i) τ := fun τ ↦ by
+        have hd := ((hθm_i τ).2.const_mul m).add ((hθm_i τ).1.sub (hθ0_i τ))
+        convert hd using 1
+        field_simp [hm.ne']; ring
+      have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun τ _ ↦ hW_deriv τ)
+        (hF_cont.intervalIntegrable 0 u)
+      have hz0 : θm 0 i - θ0 0 i = 0 := by
+        rw [congr_fun hθm.1 i, congr_fun hθ0.1 i, sub_self]
+      have hdm0 : deriv θm 0 i = ω₀ i := congr_fun hθm.2.1 i
+      change J u = (m * deriv θm u i + z u) - (m * deriv θm 0 i + (θm 0 i - θ0 0 i)) at hftc
+      rw [hz0, hdm0, add_zero] at hftc
+      linarith
+    have hexpz_deriv : ∀ u : ℝ, HasDerivAt (fun r ↦ Real.exp (r / m) * z r)
+        (Real.exp (u / m) * ((ω₀ i - winfreeField ν κ (θ0 u) i) + (1 / m) * J u)) u := by
+      intro u
+      have hexp : HasDerivAt (fun r ↦ Real.exp (r / m)) (Real.exp (u / m) * (1 / m)) u := by
+        simpa [div_eq_mul_inv] using ((hasDerivAt_id u).div_const m).exp
+      have hz : HasDerivAt z (deriv θm u i - winfreeField ν κ (θ0 u) i) u :=
+        (hθm_i u).1.sub (hθ0_i u)
+      convert hexp.mul hz using 1
+      have hW := hW_eq u
+      field_simp [hm.ne']
+      linarith
+    have hftc_exp := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ ↦ hexpz_deriv u)
+      (Continuous.intervalIntegrable (by fun_prop) 0 s)
+    have hz0 : z 0 = 0 := by dsimp [z]; rw [congr_fun hθm.1 i, congr_fun hθ0.1 i, sub_self]
+    rw [hz0, mul_zero, sub_zero] at hftc_exp
+    have hz_eq : z s = ∫ u in (0 : ℝ)..s, Real.exp (-(s - u) / m) *
+        ((ω₀ i - winfreeField ν κ (θ0 u) i) + (1 / m) * J u) := by
+      have hmul := congr_arg (fun x ↦ Real.exp (-s / m) * x) hftc_exp
+      have hlhs : Real.exp (-s / m) * (Real.exp (s / m) * z s) = z s := by
+        rw [← mul_assoc, ← Real.exp_add, show -s / m + s / m = 0 by ring, Real.exp_zero, one_mul]
+      rw [hlhs, ← intervalIntegral.integral_const_mul] at hmul
+      rw [← hmul]
+      refine intervalIntegral.integral_congr fun u _ ↦ ?_
+      have hexp_mul : Real.exp (-s / m) * Real.exp (u / m) = Real.exp (-(s - u) / m) := by
+        rw [← Real.exp_add]; congr 1; ring
+      calc Real.exp (-s / m) *
+              (Real.exp (u / m) * ((ω₀ i - winfreeField ν κ (θ0 u) i) + (1 / m) * J u))
+          = (Real.exp (-s / m) * Real.exp (u / m)) *
+              ((ω₀ i - winfreeField ν κ (θ0 u) i) + (1 / m) * J u) := by ring
+        _ = Real.exp (-(s - u) / m) * ((ω₀ i - winfreeField ν κ (θ0 u) i) + (1 / m) * J u) := by
+            rw [hexp_mul]
+    let I_s : ℝ := 2 * κ * ∫ τ in (0 : ℝ)..s, err τ
+    have hJ_bound : ∀ u ∈ Set.Icc (0 : ℝ) s, |J u| ≤ I_s := fun u hu ↦ by
+      calc |J u|
+          ≤ ∫ τ in (0 : ℝ)..u, |winfreeField ν κ (θm τ) i - winfreeField ν κ (θ0 τ) i| :=
+            intervalIntegral.abs_integral_le_integral_abs hu.1
+        _ ≤ ∫ τ in (0 : ℝ)..u, 2 * κ * err τ := by
+            refine intervalIntegral.integral_mono_on hu.1
+              (Continuous.intervalIntegrable (hF_cont.abs) 0 u)
+              ((herr_cont.const_mul (2 * κ)).intervalIntegrable 0 u) fun τ _ ↦ ?_
+            exact abs_winfreeField_sub_le ν hκ.le (θm τ) (θ0 τ) i
+        _ = 2 * κ * ∫ τ in (0 : ℝ)..u, err τ := intervalIntegral.integral_const_mul _ _
+        _ ≤ 2 * κ * ∫ τ in (0 : ℝ)..s, err τ := by
+            refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+            have hadd := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
+              (herr_cont.intervalIntegrable 0 u) (herr_cont.intervalIntegrable u s)
+            have hrem : 0 ≤ ∫ τ in u..s, err τ :=
+              intervalIntegral.integral_nonneg hu.2 fun _ _ ↦ norm_nonneg _
+            linarith
+    have hmism : ∀ u : ℝ, |ω₀ i - winfreeField ν κ (θ0 u) i| ≤ ‖ω₀ - ν‖ + 2 * κ := fun u ↦ by
+      rw [winfreeField_apply]
+      have h1 : ω₀ i - (ν i - κ * orderParam (θ0 u) * Real.sin (θ0 u i)) =
+          (ω₀ i - ν i) + κ * orderParam (θ0 u) * Real.sin (θ0 u i) := by ring
+      rw [h1]
+      have h2 : |ω₀ i - ν i| ≤ ‖ω₀ - ν‖ := by
+        simpa [Pi.sub_apply, Real.norm_eq_abs] using norm_le_pi_norm (ω₀ - ν) i
+      have h3 : |κ * orderParam (θ0 u) * Real.sin (θ0 u i)| ≤ 2 * κ := by
+        rw [abs_mul, abs_mul, abs_of_pos hκ, abs_of_nonneg (orderParam_nonneg (θ0 u))]
+        calc κ * orderParam (θ0 u) * |Real.sin (θ0 u i)| ≤ κ * 2 * 1 :=
+              mul_le_mul (mul_le_mul_of_nonneg_left (orderParam_le_two _) hκ.le)
+                (Real.abs_sin_le_one _) (abs_nonneg _) (by positivity)
+          _ = 2 * κ := by ring
+      linarith [abs_add_le (ω₀ i - ν i) (κ * orderParam (θ0 u) * Real.sin (θ0 u i))]
+    have hcont_rhs : Continuous (fun u ↦ Real.exp (-(s - u) / m) *
+        ((ω₀ i - winfreeField ν κ (θ0 u) i) + (1 / m) * J u)) := by
+      fun_prop
+    have h1m_le1 : 1 - Real.exp (-s / m) ≤ 1 := by linarith [(Real.exp_pos (-s / m)).le]
+    have hIs_nn : 0 ≤ I_s :=
+      mul_nonneg (by positivity) (intervalIntegral.integral_nonneg hs fun _ _ ↦ norm_nonneg _)
+    calc |z s|
+        = |∫ u in (0 : ℝ)..s, Real.exp (-(s - u) / m) *
+            ((ω₀ i - winfreeField ν κ (θ0 u) i) + (1 / m) * J u)| := by rw [hz_eq]
+      _ ≤ ∫ u in (0 : ℝ)..s, |Real.exp (-(s - u) / m) *
+            ((ω₀ i - winfreeField ν κ (θ0 u) i) + (1 / m) * J u)| :=
+          intervalIntegral.abs_integral_le_integral_abs hs
+      _ ≤ ∫ u in (0 : ℝ)..s, Real.exp (-(s - u) / m) *
+            ((‖ω₀ - ν‖ + 2 * κ) + (1 / m) * I_s) := by
+          refine intervalIntegral.integral_mono_on hs
+            (hcont_rhs.abs.intervalIntegrable 0 s)
+            (Continuous.intervalIntegrable (by fun_prop) 0 s) fun u hu ↦ ?_
+          rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+          refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
+          calc |(ω₀ i - winfreeField ν κ (θ0 u) i) + (1 / m) * J u|
+              ≤ |ω₀ i - winfreeField ν κ (θ0 u) i| + |(1 / m) * J u| := abs_add_le _ _
+            _ = |ω₀ i - winfreeField ν κ (θ0 u) i| + (1 / m) * |J u| := by
+                rw [abs_mul, abs_of_pos (by positivity : 0 < 1 / m)]
+            _ ≤ (‖ω₀ - ν‖ + 2 * κ) + (1 / m) * I_s :=
+                add_le_add (hmism u) (mul_le_mul_of_nonneg_left (hJ_bound u hu) (by positivity))
+      _ = ((‖ω₀ - ν‖ + 2 * κ) + (1 / m) * I_s) * ∫ u in (0 : ℝ)..s, Real.exp (-(s - u) / m) := by
+          rw [← intervalIntegral.integral_const_mul]
+          refine intervalIntegral.integral_congr fun u _ ↦ mul_comm _ _
+      _ = ((‖ω₀ - ν‖ + 2 * κ) + (1 / m) * I_s) * (m * (1 - Real.exp (-s / m))) := by
+          rw [integral_exp_sub_div_tik hm]
+      _ = A * (1 - Real.exp (-s / m)) + (1 - Real.exp (-s / m)) * I_s := by
+          dsimp [A]; field_simp [hm.ne']
+      _ ≤ A * (1 - Real.exp (-s / m)) + 1 * I_s := by gcongr
+      _ = A * (1 - Real.exp (-s / m)) + 2 * κ * ∫ u in (0 : ℝ)..s, err u := by
+          dsimp [I_s]; ring
+  -- Integrating-factor Gronwall: `I(s) := Real.exp (-2 * κ * s) * ∫ u in 0..s, err u`
+  let I_gron : ℝ → ℝ := fun s ↦ Real.exp (-2 * κ * s) * ∫ u in (0 : ℝ)..s, err u
   have hI_deriv : ∀ s ≥ 0, HasDerivAt I_gron
-      (Real.exp (-3 * κ * s) * (err s - 3 * κ * ∫ u in (0 : ℝ)..s, err u)) s := fun s _ ↦ by
+      (Real.exp (-2 * κ * s) * (err s - 2 * κ * ∫ u in (0 : ℝ)..s, err u)) s := fun s _ ↦ by
     have hexp :
-        HasDerivAt (fun u ↦ Real.exp (-3 * κ * u)) (Real.exp (-3 * κ * s) * (-3 * κ)) s := by
-      simpa [mul_one] using ((hasDerivAt_id s).const_mul (-3 * κ)).exp
+        HasDerivAt (fun u ↦ Real.exp (-2 * κ * u)) (Real.exp (-2 * κ * s) * (-2 * κ)) s := by
+      simpa [mul_one] using ((hasDerivAt_id s).const_mul (-2 * κ)).exp
     have hint : HasDerivAt (fun u ↦ ∫ τ in (0 : ℝ)..u, err τ) (err s) s :=
       intervalIntegral.integral_hasDerivAt_right (herr_cont.intervalIntegrable 0 s)
         (herr_cont.stronglyMeasurableAtFilter _ _) herr_cont.continuousAt
     convert hexp.mul hint using 1; ring
-  have hI_bound : I_gron t ≤ (A / (3 * κ)) * (1 - Real.exp (-3 * κ * t)) := by
+  have hI_bound : I_gron t ≤ (A / (2 * κ)) * (1 - Real.exp (-2 * κ * t)) := by
     have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s hs ↦ hI_deriv s
       ((Set.uIcc_of_le ht) ▸ hs).1)
       ((Continuous.intervalIntegrable (by fun_prop) 0 t))
     have h0 : I_gron 0 = 0 := by simp [I_gron]
     rw [h0, sub_zero] at hftc
     have hmono :
-        ∫ s in (0 : ℝ)..t, Real.exp (-3 * κ * s) * (err s - 3 * κ * ∫ u in (0 : ℝ)..s, err u) ≤
-        ∫ s in (0 : ℝ)..t, A * Real.exp (-3 * κ * s) := by
+        ∫ s in (0 : ℝ)..t, Real.exp (-2 * κ * s) * (err s - 2 * κ * ∫ u in (0 : ℝ)..s, err u) ≤
+        ∫ s in (0 : ℝ)..t, A * Real.exp (-2 * κ * s) := by
       refine intervalIntegral.integral_mono_on ht
         (Continuous.intervalIntegrable (by fun_prop) 0 t)
         (Continuous.intervalIntegrable (by fun_prop) 0 t) fun s hs ↦ ?_
       have hg := herr_gronwall s hs.1
       have h1m_le1 : 1 - Real.exp (-s / m) ≤ 1 := by linarith [(Real.exp_pos (-s / m)).le]
-      have hdiff_le : err s - 3 * κ * ∫ u in (0 : ℝ)..s, err u ≤ A := by nlinarith
-      calc Real.exp (-3 * κ * s) * (err s - 3 * κ * ∫ u in (0 : ℝ)..s, err u)
-          ≤ Real.exp (-3 * κ * s) * A := mul_le_mul_of_nonneg_left hdiff_le (Real.exp_pos _).le
-        _ = A * Real.exp (-3 * κ * s) := mul_comm _ _
-    have hint_exp : ∫ s in (0 : ℝ)..t, A * Real.exp (-3 * κ * s) =
-        (A / (3 * κ)) * (1 - Real.exp (-3 * κ * t)) := by
+      have hdiff_le : err s - 2 * κ * ∫ u in (0 : ℝ)..s, err u ≤ A := by nlinarith
+      calc Real.exp (-2 * κ * s) * (err s - 2 * κ * ∫ u in (0 : ℝ)..s, err u)
+          ≤ Real.exp (-2 * κ * s) * A := mul_le_mul_of_nonneg_left hdiff_le (Real.exp_pos _).le
+        _ = A * Real.exp (-2 * κ * s) := mul_comm _ _
+    have hint_exp : ∫ s in (0 : ℝ)..t, A * Real.exp (-2 * κ * s) =
+        (A / (2 * κ)) * (1 - Real.exp (-2 * κ * t)) := by
       have hd : ∀ s ∈ Set.uIcc (0 : ℝ) t,
-          HasDerivAt (fun u ↦ -(A / (3 * κ)) * Real.exp (-3 * κ * u))
-            (A * Real.exp (-3 * κ * s)) s := by
+          HasDerivAt (fun u ↦ -(A / (2 * κ)) * Real.exp (-2 * κ * u))
+            (A * Real.exp (-2 * κ * s)) s := by
         intro s _
         have hexp :
-            HasDerivAt (fun u ↦ Real.exp (-3 * κ * u)) (Real.exp (-3 * κ * s) * (-3 * κ)) s := by
-          simpa [mul_one] using ((hasDerivAt_id s).const_mul (-3 * κ)).exp
-        convert hexp.const_mul (-(A / (3 * κ))) using 1
+            HasDerivAt (fun u ↦ Real.exp (-2 * κ * u)) (Real.exp (-2 * κ * s) * (-2 * κ)) s := by
+          simpa [mul_one] using ((hasDerivAt_id s).const_mul (-2 * κ)).exp
+        convert hexp.const_mul (-(A / (2 * κ))) using 1
         field_simp [hκ.ne']
       rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
         (Continuous.intervalIntegrable (by fun_prop) 0 t)]
       simp; ring
     linarith
-  have hint_t_le : 3 * κ * ∫ u in (0 : ℝ)..t, err u ≤ A * (Real.exp (3 * κ * t) - 1) := by
-    have hmul := mul_le_mul_of_nonneg_left hI_bound (Real.exp_pos (3 * κ * t)).le
-    have hcancel : Real.exp (3 * κ * t) * Real.exp (-3 * κ * t) = 1 := by
-      rw [← Real.exp_add, show 3 * κ * t + -3 * κ * t = 0 by ring, Real.exp_zero]
-    have hlhs : Real.exp (3 * κ * t) * I_gron t = ∫ u in (0 : ℝ)..t, err u := by
+  have hint_t_le : 2 * κ * ∫ u in (0 : ℝ)..t, err u ≤ A * (Real.exp (2 * κ * t) - 1) := by
+    have hmul := mul_le_mul_of_nonneg_left hI_bound (Real.exp_pos (2 * κ * t)).le
+    have hcancel : Real.exp (2 * κ * t) * Real.exp (-2 * κ * t) = 1 := by
+      rw [← Real.exp_add, show 2 * κ * t + -2 * κ * t = 0 by ring, Real.exp_zero]
+    have hlhs : Real.exp (2 * κ * t) * I_gron t = ∫ u in (0 : ℝ)..t, err u := by
       dsimp [I_gron]; rw [← mul_assoc, hcancel, one_mul]
-    have hrhs : Real.exp (3 * κ * t) * ((A / (3 * κ)) * (1 - Real.exp (-3 * κ * t))) =
-        (A / (3 * κ)) * (Real.exp (3 * κ * t) - 1) := by
-      calc Real.exp (3 * κ * t) * ((A / (3 * κ)) * (1 - Real.exp (-3 * κ * t)))
-          = (A / (3 * κ)) *
-              (Real.exp (3 * κ * t) - Real.exp (3 * κ * t) * Real.exp (-3 * κ * t)) := by ring
-        _ = (A / (3 * κ)) * (Real.exp (3 * κ * t) - 1) := by rw [hcancel]
+    have hrhs : Real.exp (2 * κ * t) * ((A / (2 * κ)) * (1 - Real.exp (-2 * κ * t))) =
+        (A / (2 * κ)) * (Real.exp (2 * κ * t) - 1) := by
+      calc Real.exp (2 * κ * t) * ((A / (2 * κ)) * (1 - Real.exp (-2 * κ * t)))
+          = (A / (2 * κ)) *
+              (Real.exp (2 * κ * t) - Real.exp (2 * κ * t) * Real.exp (-2 * κ * t)) := by ring
+        _ = (A / (2 * κ)) * (Real.exp (2 * κ * t) - 1) := by rw [hcancel]
     rw [hlhs, hrhs] at hmul
-    calc 3 * κ * ∫ u in (0 : ℝ)..t, err u
-        ≤ 3 * κ * ((A / (3 * κ)) * (Real.exp (3 * κ * t) - 1)) :=
+    calc 2 * κ * ∫ u in (0 : ℝ)..t, err u
+        ≤ 2 * κ * ((A / (2 * κ)) * (Real.exp (2 * κ * t) - 1)) :=
           mul_le_mul_of_nonneg_left hmul (by positivity)
-      _ = A * (Real.exp (3 * κ * t) - 1) := by field_simp [hκ.ne']
+      _ = A * (Real.exp (2 * κ * t) - 1) := by field_simp [hκ.ne']
   have herr_t := herr_gronwall t ht
   have hexp_t_pos : 0 < Real.exp (-t / m) := Real.exp_pos (-t / m)
-  have hexp_3_4 : Real.exp (3 * κ * t) ≤ Real.exp (4 * κ * t) :=
+  have hexp_2_4 : Real.exp (2 * κ * t) ≤ Real.exp (4 * κ * t) :=
     Real.exp_le_exp.mpr (by nlinarith)
   calc ‖θm t - θ0 t‖ = err t := rfl
-    _ ≤ A * (1 - Real.exp (-t / m)) + 3 * κ * ∫ u in (0 : ℝ)..t, err u := herr_t
-    _ < A * 1 + A * (Real.exp (3 * κ * t) - 1) := by nlinarith
-    _ = A * Real.exp (3 * κ * t) := by ring
-    _ ≤ A * Real.exp (4 * κ * t) := mul_le_mul_of_nonneg_left hexp_3_4 hA_pos.le
+    _ ≤ A * (1 - Real.exp (-t / m)) + 2 * κ * ∫ u in (0 : ℝ)..t, err u := herr_t
+    _ < A * 1 + A * (Real.exp (2 * κ * t) - 1) := by nlinarith
+    _ = A * Real.exp (2 * κ * t) := by ring
+    _ ≤ A * Real.exp (4 * κ * t) := mul_le_mul_of_nonneg_left hexp_2_4 hA_pos.le
 
-/-- **Quantitative Tikhonov theorem, velocity bound** (`\label{prop:mto0quant}`, part 2):
+/-- **Quantitative Tikhonov theorem, velocity bound** (Proposition 3.5, part 2, Eq. (22)):
 for $\kappa > 0$, $m > 0$, and all $t \ge 0$,
 $\|\dot{\Theta}(m, t) - \dot{\Theta}(0, t)\|_\infty <
 \bigl(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa\bigr) e^{-t/m} +
-3m\kappa\bigl(\|\mathcal{V}\|_\infty + 2\kappa\bigr) +
-3m\kappa\bigl(\|\Omega^0 - \mathcal{V}\|_\infty + 6\kappa\bigr) e^{4\kappa t}$. -/
+2m\kappa\bigl(\|\mathcal{V}\|_\infty + 2\kappa\bigr) +
+2m\kappa\bigl(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa\bigr) e^{4\kappa t}$. -/
 theorem tikhonov_vel_bound {N : ℕ} (hN : 0 < N) {ν : Fin N → ℝ} {κ m : ℝ}
     (hκ : 0 < κ) (hm : 0 < m) {θ₀ ω₀ : Fin N → ℝ}
     {θm θ0 : ℝ → Fin N → ℝ} (hθm : IsInertialWinfreeSol ν κ m θ₀ ω₀ θm)
     (hθ0 : IsFirstOrderWinfreeSol ν κ θ₀ θ0) {t : ℝ} (ht : 0 ≤ t) :
     ‖deriv θm t - deriv θ0 t‖ <
       (‖ω₀ - ν‖ + 2 * κ) * Real.exp (-t / m) +
-        3 * m * κ * (‖ν‖ + 2 * κ) +
-        3 * m * κ * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * t) := by
+        2 * m * κ * (‖ν‖ + 2 * κ) +
+        2 * m * κ * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * t) := by
   have hθm_cont : Continuous θm := Differentiable.continuous fun s ↦ (hθm.2.2 s).1.differentiableAt
   have hθ0_cont : Continuous θ0 := Differentiable.continuous fun s ↦ (hθ0.2 s).differentiableAt
   have hderiv0_eq : deriv θ0 t = winfreeField ν κ (θ0 t) := (hθ0.2 t).deriv
   let R_rhs : ℝ := (‖ω₀ - ν‖ + 2 * κ) * Real.exp (-t / m) +
-    3 * m * κ * (‖ν‖ + 2 * κ) +
-    3 * m * κ * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * t)
+    2 * m * κ * (‖ν‖ + 2 * κ) +
+    2 * m * κ * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * t)
   have hR_pos : 0 < R_rhs := by
     have := norm_nonneg (ω₀ - ν); have := norm_nonneg ν; have := Real.exp_pos (-t / m)
     have := Real.exp_pos (4 * κ * t); positivity
@@ -814,9 +874,9 @@ theorem tikhonov_vel_bound {N : ℕ} (hN : 0 < N) {ν : Fin N → ℝ} {κ m : �
       exact mul_le_mul_of_nonneg_right hmism (Real.exp_pos _).le
     have hterm2 : |(1 / m) * ∫ s in (0 : ℝ)..t, Real.exp (-(t - s) / m) *
         (winfreeField ν κ (θm s) i - winfreeField ν κ (θ0 s) i)| <
-        3 * m * κ * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * t) := by
+        2 * m * κ * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * t) := by
       rw [abs_mul, abs_of_pos (by positivity : 0 < 1 / m)]
-      let B_tik : ℝ := 3 * κ * (m * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * t))
+      let B_tik : ℝ := 2 * κ * (m * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * t))
       have hB_pos : 0 < B_tik := by have := norm_nonneg (ω₀ - ν); positivity
       have hint_le : |∫ s in (0 : ℝ)..t, Real.exp (-(t - s) / m) *
           (winfreeField ν κ (θm s) i - winfreeField ν κ (θ0 s) i)| ≤
@@ -832,16 +892,13 @@ theorem tikhonov_vel_bound {N : ℕ} (hN : 0 < N) {ν : Fin N → ℝ} {κ m : �
                 (Continuous.intervalIntegrable (by fun_prop) 0 t) fun s hs ↦ ?_
               rw [abs_mul, abs_of_pos (Real.exp_pos _)]
               have hLip : |winfreeField ν κ (θm s) i - winfreeField ν κ (θ0 s) i| ≤ B_tik := by
-                have h1 := norm_winfreeField_sub_le ν hκ.le (θm s) (θ0 s)
+                have h1 := abs_winfreeField_sub_le ν hκ.le (θm s) (θ0 s) i
                 have h2 := (tikhonov_phase_bound hκ hm hθm hθ0 hs.1).le
                 have h3 : Real.exp (4 * κ * s) ≤ Real.exp (4 * κ * t) :=
                   Real.exp_le_exp.mpr (by nlinarith [hs.2])
-                have hnorm : |winfreeField ν κ (θm s) i - winfreeField ν κ (θ0 s) i| ≤
-                    3 * κ * ‖θm s - θ0 s‖ := by
-                  simpa [Pi.sub_apply, Real.norm_eq_abs] using (norm_le_pi_norm _ i).trans h1
                 calc |winfreeField ν κ (θm s) i - winfreeField ν κ (θ0 s) i|
-                    ≤ 3 * κ * ‖θm s - θ0 s‖ := hnorm
-                  _ ≤ 3 * κ * (m * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * s)) :=
+                    ≤ 2 * κ * ‖θm s - θ0 s‖ := h1
+                  _ ≤ 2 * κ * (m * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * s)) :=
                       mul_le_mul_of_nonneg_left h2 (by positivity)
                   _ ≤ B_tik := by
                       dsimp [B_tik]
@@ -859,41 +916,38 @@ theorem tikhonov_vel_bound {N : ℕ} (hN : 0 < N) {ν : Fin N → ℝ} {κ m : �
             mul_le_mul_of_nonneg_left hint_le (by positivity)
         _ = B_tik * (1 - Real.exp (-t / m)) := by field_simp [hm.ne']
         _ < B_tik * 1 := mul_lt_mul_of_pos_left h1m_lt1 hB_pos
-        _ = 3 * m * κ * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * t) := by dsimp [B_tik]; ring
+        _ = 2 * m * κ * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * t) := by dsimp [B_tik]; ring
     have hterm3 : |(1 / m) * ∫ s in (0 : ℝ)..t, Real.exp (-(t - s) / m) *
         (winfreeField ν κ (θ0 t) i - winfreeField ν κ (θ0 s) i)| ≤
-        3 * m * κ * (‖ν‖ + 2 * κ) := by
+        2 * m * κ * (‖ν‖ + 2 * κ) := by
       rw [abs_mul, abs_of_pos (by positivity : 0 < 1 / m)]
       have hint_le : |∫ s in (0 : ℝ)..t, Real.exp (-(t - s) / m) *
           (winfreeField ν κ (θ0 t) i - winfreeField ν κ (θ0 s) i)| ≤
-          (3 * κ * fieldBound ν κ) *
+          (2 * κ * fieldBound ν κ) *
             (m ^ 2 * (1 - Real.exp (-t / m) - (t / m) * Real.exp (-t / m))) := by
         calc |∫ s in (0 : ℝ)..t, Real.exp (-(t - s) / m) *
                 (winfreeField ν κ (θ0 t) i - winfreeField ν κ (θ0 s) i)|
             ≤ ∫ s in (0 : ℝ)..t, |Real.exp (-(t - s) / m) *
                 (winfreeField ν κ (θ0 t) i - winfreeField ν κ (θ0 s) i)| :=
               intervalIntegral.abs_integral_le_integral_abs ht
-          _ ≤ ∫ s in (0 : ℝ)..t, (3 * κ * fieldBound ν κ) *
+          _ ≤ ∫ s in (0 : ℝ)..t, (2 * κ * fieldBound ν κ) *
                 ((t - s) * Real.exp (-(t - s) / m)) := by
               refine intervalIntegral.integral_mono_on ht
                 (Continuous.intervalIntegrable (by fun_prop) 0 t)
                 (Continuous.intervalIntegrable (by fun_prop) 0 t) fun s hs ↦ ?_
               rw [abs_mul, abs_of_pos (Real.exp_pos _)]
               have hLip : |winfreeField ν κ (θ0 t) i - winfreeField ν κ (θ0 s) i| ≤
-                  3 * κ * fieldBound ν κ * (t - s) := by
-                have h1 := norm_winfreeField_sub_le ν hκ.le (θ0 t) (θ0 s)
+                  2 * κ * fieldBound ν κ * (t - s) := by
+                have h1 := abs_winfreeField_sub_le ν hκ.le (θ0 t) (θ0 s) i
                 have h2 := firstOrderWinfreeSol_sub_norm_le hκ.le hθ0 hs.2
-                have hnorm : |winfreeField ν κ (θ0 t) i - winfreeField ν κ (θ0 s) i| ≤
-                    3 * κ * ‖θ0 t - θ0 s‖ := by
-                  simpa [Pi.sub_apply, Real.norm_eq_abs] using (norm_le_pi_norm _ i).trans h1
                 nlinarith
               calc Real.exp (-(t - s) / m) * |winfreeField ν κ (θ0 t) i - winfreeField ν κ (θ0 s) i|
-                  ≤ Real.exp (-(t - s) / m) * (3 * κ * fieldBound ν κ * (t - s)) :=
+                  ≤ Real.exp (-(t - s) / m) * (2 * κ * fieldBound ν κ * (t - s)) :=
                     mul_le_mul_of_nonneg_left hLip (Real.exp_pos _).le
-                _ = (3 * κ * fieldBound ν κ) * ((t - s) * Real.exp (-(t - s) / m)) := by ring
-          _ = (3 * κ * fieldBound ν κ) * ∫ s in (0 : ℝ)..t, (t - s) * Real.exp (-(t - s) / m) :=
+                _ = (2 * κ * fieldBound ν κ) * ((t - s) * Real.exp (-(t - s) / m)) := by ring
+          _ = (2 * κ * fieldBound ν κ) * ∫ s in (0 : ℝ)..t, (t - s) * Real.exp (-(t - s) / m) :=
               intervalIntegral.integral_const_mul _ _
-          _ = (3 * κ * fieldBound ν κ) *
+          _ = (2 * κ * fieldBound ν κ) *
                 (m ^ 2 * (1 - Real.exp (-t / m) - (t / m) * Real.exp (-t / m))) := by
               rw [integral_sub_mul_exp_sub_div_tik hm]
       have hfactor_le1 : 1 - Real.exp (-t / m) - (t / m) * Real.exp (-t / m) ≤ 1 := by
@@ -903,14 +957,14 @@ theorem tikhonov_vel_bound {N : ℕ} (hN : 0 < N) {ν : Fin N → ℝ} {κ m : �
       have hMF_nn : 0 ≤ fieldBound ν κ := fieldBound_nonneg ν hκ.le
       calc (1 / m) * |∫ s in (0 : ℝ)..t, Real.exp (-(t - s) / m) *
               (winfreeField ν κ (θ0 t) i - winfreeField ν κ (θ0 s) i)|
-          ≤ (1 / m) * ((3 * κ * fieldBound ν κ) *
+          ≤ (1 / m) * ((2 * κ * fieldBound ν κ) *
               (m ^ 2 * (1 - Real.exp (-t / m) - (t / m) * Real.exp (-t / m)))) :=
             mul_le_mul_of_nonneg_left hint_le (by positivity)
-        _ = 3 * m * κ * fieldBound ν κ * (1 - Real.exp (-t / m) - (t / m) * Real.exp (-t / m)) := by
+        _ = 2 * m * κ * fieldBound ν κ * (1 - Real.exp (-t / m) - (t / m) * Real.exp (-t / m)) := by
             field_simp [hm.ne']
-        _ ≤ 3 * m * κ * fieldBound ν κ * 1 :=
+        _ ≤ 2 * m * κ * fieldBound ν κ * 1 :=
             mul_le_mul_of_nonneg_left hfactor_le1 (by positivity)
-        _ = 3 * m * κ * (‖ν‖ + 2 * κ) := by rw [fieldBound_def]; ring
+        _ = 2 * m * κ * (‖ν‖ + 2 * κ) := by rw [fieldBound_def]; ring
     rw [hdecomp]
     calc |(ω₀ i - winfreeField ν κ (θ0 t) i) * Real.exp (-t / m) +
             ((1 / m) * ∫ s in (0 : ℝ)..t, Real.exp (-(t - s) / m) *
@@ -935,8 +989,8 @@ theorem tikhonov_vel_bound {N : ℕ} (hN : 0 < N) {ν : Fin N → ℝ} {κ m : �
               (winfreeField ν κ (θ0 t) i - winfreeField ν κ (θ0 s) i)| :=
           add_le_add_left (abs_add_le _ _) _
       _ < (‖ω₀ - ν‖ + 2 * κ) * Real.exp (-t / m) +
-            3 * m * κ * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * t) +
-            3 * m * κ * (‖ν‖ + 2 * κ) :=
+            2 * m * κ * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * t) +
+            2 * m * κ * (‖ν‖ + 2 * κ) :=
           add_lt_add_of_lt_of_le (add_lt_add_of_le_of_lt hterm1 hterm2) hterm3
       _ = R_rhs := by dsimp [R_rhs]; ring
   have hfin : (Finset.univ : Finset (Fin N)).Nonempty :=
@@ -962,7 +1016,7 @@ theorem classical_tikhonov_convergence {N : ℕ} (hN : 0 < N) {ν : Fin N → �
       Tendsto (fun m ↦ sSup {d : ℝ | ∃ t ∈ Set.Icc T₁ T₂,
         d = ‖deriv (θm m) t - deriv θ0 t‖}) (𝓝[>] 0) (𝓝 0)) := by
   refine ⟨fun T hT ↦ ?_, fun T₁ T₂ hT₁ hT₁₂ ↦ ?_⟩
-  · let C_T : ℝ := (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * T)
+  · let C_T : ℝ := (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * T)
     have hCT_pos : 0 < C_T := by have := norm_nonneg (ω₀ - ν); positivity
     have hCT_lim : Tendsto (fun m : ℝ ↦ C_T * m) (𝓝 (0 : ℝ)) (𝓝 (C_T * 0)) :=
       (tendsto_id : Tendsto (fun m : ℝ ↦ m) (𝓝 (0 : ℝ)) (𝓝 0)).const_mul C_T
@@ -975,8 +1029,8 @@ theorem classical_tikhonov_convergence {N : ℕ} (hN : 0 < N) {ν : Fin N → �
         have h1 := (tikhonov_phase_bound hκ hm (hθm m hm) hθ0 ht.1).le
         have h2 : Real.exp (4 * κ * t) ≤ Real.exp (4 * κ * T) :=
           Real.exp_le_exp.mpr (by nlinarith [ht.2])
-        calc ‖θm m t - θ0 t‖ ≤ m * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * t) := h1
-          _ ≤ m * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * T) := by
+        calc ‖θm m t - θ0 t‖ ≤ m * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * t) := h1
+          _ ≤ m * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * T) := by
               have := norm_nonneg (ω₀ - ν); have := hm.out; gcongr
           _ = m * C_T := by dsimp [C_T]; ring⟩
         ⟨0, ⟨le_rfl, hT.le⟩, rfl⟩)
@@ -986,12 +1040,12 @@ theorem classical_tikhonov_convergence {N : ℕ} (hN : 0 < N) {ν : Fin N → �
       have h1 := (tikhonov_phase_bound hκ hm (hθm m hm) hθ0 ht.1).le
       have h2 : Real.exp (4 * κ * t) ≤ Real.exp (4 * κ * T) :=
         Real.exp_le_exp.mpr (by nlinarith [ht.2])
-      calc ‖θm m t - θ0 t‖ ≤ m * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * t) := h1
-        _ ≤ m * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * T) := by
+      calc ‖θm m t - θ0 t‖ ≤ m * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * t) := h1
+        _ ≤ m * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * T) := by
             have := norm_nonneg (ω₀ - ν); have := hm.out; gcongr
         _ = C_T * m := by dsimp [C_T]; ring
   · let A₁ : ℝ := ‖ω₀ - ν‖ + 2 * κ
-    let A₂ : ℝ := 3 * κ * (‖ν‖ + 2 * κ) + 3 * κ * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * T₂)
+    let A₂ : ℝ := 2 * κ * (‖ν‖ + 2 * κ) + 2 * κ * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * T₂)
     have hA1_pos : 0 < A₁ := by have := norm_nonneg (ω₀ - ν); positivity
     have hA2_pos : 0 < A₂ := by have := norm_nonneg ν; have := norm_nonneg (ω₀ - ν); positivity
     have hlim_rhs : Tendsto (fun m : ℝ ↦ A₁ * Real.exp (-T₁ / m) + A₂ * m) (𝓝[>] 0) (𝓝 0) := by
@@ -1014,10 +1068,10 @@ theorem classical_tikhonov_convergence {N : ℕ} (hN : 0 < N) {ν : Fin N → �
         have hexp2 : Real.exp (4 * κ * t) ≤ Real.exp (4 * κ * T₂) :=
           Real.exp_le_exp.mpr (by nlinarith [ht.2])
         calc ‖deriv (θm m) t - deriv θ0 t‖
-            ≤ (‖ω₀ - ν‖ + 2 * κ) * Real.exp (-t / m) + 3 * m * κ * (‖ν‖ + 2 * κ) +
-                3 * m * κ * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * t) := h1
-          _ ≤ (‖ω₀ - ν‖ + 2 * κ) * Real.exp (-T₁ / m) + 3 * m * κ * (‖ν‖ + 2 * κ) +
-                3 * m * κ * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * T₂) := by
+            ≤ (‖ω₀ - ν‖ + 2 * κ) * Real.exp (-t / m) + 2 * m * κ * (‖ν‖ + 2 * κ) +
+                2 * m * κ * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * t) := h1
+          _ ≤ (‖ω₀ - ν‖ + 2 * κ) * Real.exp (-T₁ / m) + 2 * m * κ * (‖ν‖ + 2 * κ) +
+                2 * m * κ * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * T₂) := by
                 have := norm_nonneg (ω₀ - ν); have := norm_nonneg ν; have := hm.out
                 gcongr
           _ = A₁ * Real.exp (-T₁ / m) + A₂ * m := by dsimp [A₁, A₂]; ring⟩
@@ -1031,10 +1085,10 @@ theorem classical_tikhonov_convergence {N : ℕ} (hN : 0 < N) {ν : Fin N → �
       have hexp2 : Real.exp (4 * κ * t) ≤ Real.exp (4 * κ * T₂) :=
         Real.exp_le_exp.mpr (by nlinarith [ht.2])
       calc ‖deriv (θm m) t - deriv θ0 t‖
-          ≤ (‖ω₀ - ν‖ + 2 * κ) * Real.exp (-t / m) + 3 * m * κ * (‖ν‖ + 2 * κ) +
-              3 * m * κ * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * t) := h1
-        _ ≤ (‖ω₀ - ν‖ + 2 * κ) * Real.exp (-T₁ / m) + 3 * m * κ * (‖ν‖ + 2 * κ) +
-              3 * m * κ * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * T₂) := by
+          ≤ (‖ω₀ - ν‖ + 2 * κ) * Real.exp (-t / m) + 2 * m * κ * (‖ν‖ + 2 * κ) +
+              2 * m * κ * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * t) := h1
+        _ ≤ (‖ω₀ - ν‖ + 2 * κ) * Real.exp (-T₁ / m) + 2 * m * κ * (‖ν‖ + 2 * κ) +
+              2 * m * κ * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * T₂) := by
               have := norm_nonneg (ω₀ - ν); have := norm_nonneg ν; have := hm.out
               gcongr
         _ = A₁ * Real.exp (-T₁ / m) + A₂ * m := by dsimp [A₁, A₂]; ring

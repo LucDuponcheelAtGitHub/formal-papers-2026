@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2602.19132"
+  description: "Lean 4 formalization of \"Reciprocal Polynomials with Zeros on the Unit Circle and Derivatives of Chebyshev Polynomials of the Second Kind\" (arXiv:2602.19132)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Reciprocal Polynomials with Zeros on the Unit Circle and Derivatives of Chebyshev Polynomials of the Second Kind"
+    authors:
+      - "Dmitriy Dmitrishin"
+      - "Daniel Gray"
+      - "Alexander Stokolos"
+    id: "https://arxiv.org/abs/2602.19132"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2602.19132"
+    source_category: "arxiv"
+    arxiv: "2602.19132"
+    arxiv_version: "v2"
+    submitted_date: "2026-03-04"
+    updated_date: "2026-03-06"
+    note: "source_tarball_sha256=aca360bd769562e0a2834097cf683217b8dad6f35e0a3a39b61111a32afa552e"
+
+classification:
+  arxiv:
+    - "math.CV"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound)."

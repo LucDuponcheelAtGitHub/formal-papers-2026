@@ -39,10 +39,10 @@ and back* (`arXiv:2602.10926v1`, lines 5186–5440), proved under standard Lean 
   `Papers.«arxiv-2602.10926».posPreserverSet`, `Papers.«arxiv-2602.10926».posGeneratorSet`,
   `Papers.«arxiv-2602.10926».kPosGeneratorSet`: sets $\mathfrak{D}_{\mathcal{C}}$,
   $\mathfrak{d}_{\mathcal{C}}$, $\mathfrak{D}_+$, $\mathfrak{d}_+$, and
-  $\mathfrak{d}_{\mathrm{Pos}(K)}$ of preservers and semigroup generators (`\label{dfn:fDC}`).
+  $\mathfrak{d}_{\mathrm{Pos}(K)}$ of preservers and semigroup generators (Definition 130).
 * `Papers.«arxiv-2602.10926».mem_coneGeneratorSet_iff_resolvent`: resolvent characterization of
   $\mathfrak{d}_{\mathcal{C}}$ on any family of finite-dimensional invariant subspaces
-  (`\label{thm:fdCcara}`).
+  (Proposition 131).
 * `Papers.«arxiv-2602.10926».smul_id_mem_posGeneratorSet`,
   `Papers.«arxiv-2602.10926».pderiv_mem_posGeneratorSet`,
   `Papers.«arxiv-2602.10926».neg_pderiv_mem_posGeneratorSet`,
@@ -50,16 +50,16 @@ and back* (`arXiv:2602.10926v1`, lines 5186–5440), proved under standard Lean 
   `Papers.«arxiv-2602.10926».eulerDeriv1`,
   `Papers.«arxiv-2602.10926».eulerDeriv1_mem_posGeneratorSet`,
   `Papers.«arxiv-2602.10926».neg_eulerDeriv1_mem_posGeneratorSet`: Examples (a)–(d)
-  (`\label{exm:resolventProps}`) and Remark 6.4 (a)–(c) on sharpness of $[0, \varepsilon_d)$.
+  (Examples 132) and Remark 6.4 (a)–(c) on sharpness of $[0, \varepsilon_d)$.
 
 ## Source correspondence
 
 * `2026-02-10_MomenteOperators.tex` (`arXiv:2602.10926v1`,
   Ch. 10, §10.1, lines 5186–5440):
-  - `\label{dfn:fDC}` (lines 5207–5221): `conePreserverSet`, `coneGeneratorSet`,
+  - Definition 130 (lines 5207–5221): `conePreserverSet`, `coneGeneratorSet`,
     `posPreserverSet`, `posGeneratorSet`, `kPosGeneratorSet`.
-  - `\label{thm:fdCcara}` (lines 5232–5331): `mem_coneGeneratorSet_iff_resolvent`.
-  - `\label{exm:resolventProps}` (a)–(d) (lines 5334–5403) and Remark 6.4 (a)–(c)
+  - Proposition 131 (lines 5232–5331): `mem_coneGeneratorSet_iff_resolvent`.
+  - Examples 132 (a)–(d) (lines 5334–5403) and Remark 6.4 (a)–(c)
     (lines 5406–5440): scalar multiplication, first derivative, second derivative, and Euler
     operator resolvents and interval-sharpness results.
 
@@ -81,14 +81,15 @@ private abbrev Poly (n : ℕ) := MvPolynomial (Fin n) ℝ
 private abbrev PolyEnd (n : ℕ) := Module.End ℝ (MvPolynomial (Fin n) ℝ)
 private abbrev PolySub (n : ℕ) := Submodule ℝ (MvPolynomial (Fin n) ℝ)
 
-/-! ### 1. Preserver and Generator Sets (`\label{dfn:fDC}`) -/
+/-! ### 1. Preserver and Generator Sets (Definition 130) -/
 
 section Definitions
 
 variable {n : ℕ}
 
 /-- The set $\mathfrak{D}_{\mathcal{C}} := \{T \in \mathrm{End}_{\mathbb{R}}(\mathbb{R}[x]) \mid
-T(\mathcal{C}) \subseteq \mathcal{C}\}$ of $\mathcal{C}$-preservers (`\label{dfn:fDC}`). -/
+T(\mathcal{C}) \subseteq \mathcal{C}\}$ of $\mathcal{C}$-preservers (Definition 130). -/
+@[nolint defsWithUnderscore]
 def conePreserverSet (C : Set (MvPolynomial (Fin n) ℝ)) :
     Set (Module.End ℝ (MvPolynomial (Fin n) ℝ)) :=
   {T | ∀ p ∈ C, T p ∈ C}
@@ -118,7 +119,8 @@ theorem mul_mem_conePreserverSet {C : Set (MvPolynomial (Fin n) ℝ)}
 
 /-- The set $\mathfrak{d}_{\mathcal{C}} := \{A \in \mathfrak{d} \mid \forall t \ge 0,\;
 e^{tA} \in \mathfrak{D}_{\mathcal{C}}\}$ of generators of $\mathcal{C}$-preserving semigroups
-(`\label{dfn:fDC}`). -/
+(Definition 130). -/
+@[nolint defsWithUnderscore]
 def coneGeneratorSet (C : Set (MvPolynomial (Fin n) ℝ)) :
     Set (Module.End ℝ (MvPolynomial (Fin n) ℝ)) :=
   {A | ∃ hA : A ∈ fdSet n, ∀ t : ℝ, 0 ≤ t → fdExp A hA t ∈ conePreserverSet C}
@@ -150,7 +152,8 @@ theorem fdExp_mem_conePreserverSet_of_mem_coneGeneratorSet {C : Set (MvPolynomia
   hA.2 t ht
 
 /-- The set $\mathfrak{D}_+ := \mathfrak{D}_{\mathrm{Pos}(\mathbb{R}^n)}$ of positivity
-preservers (`\label{dfn:fDC}`). -/
+preservers (Definition 130). -/
+@[nolint defsWithUnderscore]
 def posPreserverSet (n : ℕ) : Set (Module.End ℝ (MvPolynomial (Fin n) ℝ)) :=
   conePreserverSet (MvPolynomial.posCone (Set.univ : Set (Fin n → ℝ)))
 
@@ -165,7 +168,8 @@ theorem mem_posPreserverSet_iff {T : Module.End ℝ (MvPolynomial (Fin n) ℝ)} 
     T ∈ posPreserverSet n ↔ IsPositivityPreserver T := by rfl
 
 /-- The set $\mathfrak{d}_+ := \mathfrak{d}_{\mathrm{Pos}(\mathbb{R}^n)}$ of generators of
-$\mathbb{R}^n$-positivity preserving semigroups (`\label{dfn:fDC}`). -/
+$\mathbb{R}^n$-positivity preserving semigroups (Definition 130). -/
+@[nolint defsWithUnderscore]
 def posGeneratorSet (n : ℕ) : Set (Module.End ℝ (MvPolynomial (Fin n) ℝ)) :=
   coneGeneratorSet (MvPolynomial.posCone (Set.univ : Set (Fin n → ℝ)))
 
@@ -181,7 +185,8 @@ theorem mem_posGeneratorSet_iff {A : Module.End ℝ (MvPolynomial (Fin n) ℝ)} 
       ∃ hA : A ∈ fdSet n, ∀ t : ℝ, 0 ≤ t → IsPositivityPreserver (fdExp A hA t) := by rfl
 
 /-- The set $\mathfrak{d}_{\mathrm{Pos}(K)}$ of generators of $K$-positivity preserving semigroups
-for a subset $K \subseteq \mathbb{R}^n$ (`\label{dfn:fDC}`). -/
+for a subset $K \subseteq \mathbb{R}^n$ (Definition 130). -/
+@[nolint defsWithUnderscore]
 def kPosGeneratorSet (K : Set (Fin n → ℝ)) : Set (Module.End ℝ (MvPolynomial (Fin n) ℝ)) :=
   coneGeneratorSet (MvPolynomial.posCone K)
 
@@ -203,7 +208,7 @@ theorem kPosGeneratorSet_univ (n : ℕ) :
 
 end Definitions
 
-/-! ### 2. Resolvent Characterization of $\mathfrak{d}_{\mathcal{C}}$ (`\label{thm:fdCcara}`) -/
+/-! ### 2. Resolvent Characterization of $\mathfrak{d}_{\mathcal{C}}$ (Proposition 131) -/
 
 section ResolventCharacterization
 
@@ -410,7 +415,7 @@ private lemma resolvent_mem_of_semigroup_mem {m : ℕ}
     one_mul]
   exact hstep_mem N hN
 
-/-- **Resolvent Characterization of $\mathfrak{d}_{\mathcal{C}}$** (`\label{thm:fdCcara}`,
+/-- **Resolvent Characterization of $\mathfrak{d}_{\mathcal{C}}$** (Proposition 131,
 di Dio 2025 Prop. 6.2): for a convex subset $\mathcal{C} \subseteq \mathbb{R}[x_1,\dots,x_n]$
 closed in the LF-topology, $A \in \mathfrak{d}$, and any covering family
 $\{V_i\}_{i \in \mathbb{N}}$ of finite-dimensional $A$-invariant subspaces,
@@ -500,7 +505,7 @@ theorem mem_coneGeneratorSet_iff_resolvent {C : Set (MvPolynomial (Fin n) ℝ)}
 
 end ResolventCharacterization
 
-/-! ### 3. Examples `\label{exm:resolventProps}` (a)–(d) and Remark 6.4 (a)–(c) -/
+/-! ### 3. Examples 132 (a)–(d) and Remark 6.4 (a)–(c) -/
 
 section ExamplesAndRemark
 
@@ -598,7 +603,7 @@ private lemma nilpotent_one_sub_unit {R : Type*} [Ring R] {x : R} {m : ℕ} (hx 
 
 /-! #### Example (a) and Remark 6.4 (a): Scalar Multiplication $A = a \cdot \mathrm{id}$ -/
 
-/-- **Example `\label{exm:resolventProps}` (a)**: scalar multiplication $a \cdot \mathrm{id}$
+/-- **Examples 132 (a)**: scalar multiplication $a \cdot \mathrm{id}$
 generates a positivity preserving semigroup for every $a \in \mathbb{R}$. -/
 theorem smul_id_mem_posGeneratorSet (a : ℝ) :
     a • (LinearMap.id : Module.End ℝ (MvPolynomial (Fin 1) ℝ)) ∈ posGeneratorSet 1 := by
@@ -611,7 +616,7 @@ theorem smul_id_mem_posGeneratorSet (a : ℝ) :
     MvPolynomial.eval_C]
   exact mul_nonneg (Real.exp_pos _).le (hf x trivial)
 
-/-- **Example `\label{exm:resolventProps}` (a)** resolvent formula: on `mvPolyDegreeLE 1 d`,
+/-- **Examples 132 (a)** resolvent formula: on `mvPolyDegreeLE 1 d`,
 whenever $1 - \lambda a > 0$, $\mathrm{id} - \lambda (a \cdot \mathrm{id})$ is invertible and its
 inverse multiplies by $(1 - \lambda a)^{-1} > 0$, preserving $\mathrm{Pos}(\mathbb{R})$. -/
 theorem smul_id_resolvent_preserves_posCone (a : ℝ) (d : ℕ) {lam : ℝ} (hpos : 0 < 1 - lam * a) :
@@ -637,7 +642,7 @@ theorem smul_id_resolvent_preserves_posCone (a : ℝ) (d : ℕ) {lam : ℝ} (hpo
     rw [Submodule.coe_smul_of_tower]
     exact MvPolynomial.smul_mem_posCone (inv_pos.mpr hpos).le hp
 
-/-- **Example `\label{exm:resolventProps}` (a)** ($a > 0$ case): for $a > 0$, the resolvent
+/-- **Examples 132 (a)** ($a > 0$ case): for $a > 0$, the resolvent
 preserves $\mathrm{Pos}(\mathbb{R}) \cap \mathbb{R}[x]_{\le d}$ for all $\lambda < a^{-1}$. -/
 theorem smul_id_resolvent_preserves_posCone_of_pos {a : ℝ} (ha : 0 < a) (d : ℕ) {lam : ℝ}
     (hlam : lam < a⁻¹) :
@@ -652,7 +657,7 @@ theorem smul_id_resolvent_preserves_posCone_of_pos {a : ℝ} (ha : 0 < a) (d : �
   obtain ⟨u, hu1, _, hu3⟩ := smul_id_resolvent_preserves_posCone a d (sub_pos.mpr h1)
   exact ⟨u, hu1, hu3⟩
 
-/-- **Example `\label{exm:resolventProps}` (a)** ($a \le 0$ case): for $a \le 0$, the resolvent
+/-- **Examples 132 (a)** ($a \le 0$ case): for $a \le 0$, the resolvent
 preserves $\mathrm{Pos}(\mathbb{R}) \cap \mathbb{R}[x]_{\le d}$ for all $\lambda \ge 0$. -/
 theorem smul_id_resolvent_preserves_posCone_of_nonpos {a : ℝ} (ha : a ≤ 0) (d : ℕ) {lam : ℝ}
     (hlam : 0 ≤ lam) :
@@ -775,6 +780,7 @@ theorem isMvMomentSeq_factorial1 :
 
 /-- The global resolvent operator $(\mathrm{id} - \lambda \partial_x)^{-1} =
 \sum_{k=0}^{\infty} \lambda^k \partial_x^k$ on $\mathbb{R}[x]$. -/
+@[nolint defsWithUnderscore]
 def pderivResolvent (lam : ℝ) : Module.End ℝ (MvPolynomial (Fin 1) ℝ) :=
   diffOpOfCoeffs (fun α : Fin 1 →₀ ℕ ↦ MvPolynomial.C (lam ^ (α 0)))
 
@@ -801,7 +807,7 @@ theorem pderivResolvent_eq_finset_sum (lam : ℝ) {d : ℕ} {p : MvPolynomial (F
   conv_lhs => rw [fin1_eq_single α]
   simp only [Finsupp.single_eq_same, iterPDeriv_single_zero, MvPolynomial.smul_eq_C_mul]
 
-/-- **Example `\label{exm:resolventProps}` (b)** resolvent positivity: for every $\lambda \in
+/-- **Examples 132 (b)** resolvent positivity: for every $\lambda \in
 \mathbb{R}$, `pderivResolvent lam` is a positivity preserver via the Hadamard product of
 $(k!)$ and $(\lambda^k)$. -/
 theorem isPositivityPreserver_pderivResolvent (lam : ℝ) :
@@ -815,7 +821,7 @@ theorem isPositivityPreserver_pderivResolvent (lam : ℝ) :
   rw [hseq]
   exact isMvMomentSeq_mul isMvMomentSeq_factorial1 (isMvMomentSeq_dirac (fun _ ↦ lam))
 
-/-- **Example `\label{exm:resolventProps}` (b)**: for every $d \in \mathbb{N}$ and every
+/-- **Examples 132 (b)**: for every $d \in \mathbb{N}$ and every
 $\lambda \in \mathbb{R}$, $(\mathrm{id} - \lambda \partial_x|_{\mathbb{R}[x]_{\le d}})^{-1}$
 exists, equals $\sum_{k=0}^d \lambda^k \partial_x^k$, and preserves $\mathrm{Pos}(\mathbb{R})$. -/
 theorem pderiv_resolvent_preserves_posCone (d : ℕ) (lam : ℝ) :
@@ -859,7 +865,7 @@ theorem pderiv_resolvent_preserves_posCone (d : ℕ) (lam : ℝ) :
   rw [hval]
   exact isPositivityPreserver_pderivResolvent lam p.1 hp
 
-/-- **Example `\label{exm:resolventProps}` (b)**: $\partial_x \in \mathfrak{d}_+$. -/
+/-- **Examples 132 (b)**: $\partial_x \in \mathfrak{d}_+$. -/
 theorem pderiv_mem_posGeneratorSet :
     (MvPolynomial.pderiv (0 : Fin 1)).toLinearMap ∈ posGeneratorSet 1 := by
   have hfd : (MvPolynomial.pderiv (0 : Fin 1)).toLinearMap ∈ fdSet 1 :=
@@ -874,7 +880,7 @@ theorem pderiv_mem_posGeneratorSet :
   obtain ⟨u, hu1, _, hu3⟩ := pderiv_resolvent_preserves_posCone d lam
   exact ⟨u, hu1, hu3⟩
 
-/-- **Example `\label{exm:resolventProps}` (b)**: $-\partial_x \in \mathfrak{d}_+$. -/
+/-- **Examples 132 (b)**: $-\partial_x \in \mathfrak{d}_+$. -/
 theorem neg_pderiv_mem_posGeneratorSet :
     -(MvPolynomial.pderiv (0 : Fin 1)).toLinearMap ∈ posGeneratorSet 1 := by
   have hfd : (MvPolynomial.pderiv (0 : Fin 1)).toLinearMap ∈ fdSet 1 :=
@@ -898,6 +904,7 @@ theorem neg_pderiv_mem_posGeneratorSet :
 
 /-- The global resolvent operator $(\mathrm{id} - \lambda \partial_x^2)^{-1} =
 \sum_{k=0}^{\infty} \lambda^k \partial_x^{2k}$ on $\mathbb{R}[x]$. -/
+@[nolint defsWithUnderscore]
 def pderivSqResolvent (lam : ℝ) : Module.End ℝ (MvPolynomial (Fin 1) ℝ) :=
   diffOpOfCoeffs (fun α : Fin 1 →₀ ℕ ↦
     MvPolynomial.C (if Even (α 0) then lam ^ (α 0 / 2) else 0))
@@ -980,7 +987,7 @@ private lemma isMvMomentSeq_evenPow {lam : ℝ} (hlam : 0 ≤ lam) :
     rw [(Nat.not_even_iff_odd.mp hev).neg_pow]
     ring
 
-/-- **Example `\label{exm:resolventProps}` (c)** resolvent positivity: for every $\lambda \ge 0$,
+/-- **Examples 132 (c)** resolvent positivity: for every $\lambda \ge 0$,
 `pderivSqResolvent lam` is a positivity preserver via the Hadamard product of $(k!)$ with the
 symmetric two-point measure
 $\frac{1}{2}\delta_{-\sqrt{\lambda}} + \frac{1}{2}\delta_{\sqrt{\lambda}}$. -/
@@ -996,7 +1003,7 @@ theorem isPositivityPreserver_pderivSqResolvent {lam : ℝ} (hlam : 0 ≤ lam) :
   rw [hseq]
   exact isMvMomentSeq_mul isMvMomentSeq_factorial1 (isMvMomentSeq_evenPow hlam)
 
-/-- **Example `\label{exm:resolventProps}` (c)**: for every $d \in \mathbb{N}$ and $\lambda \in
+/-- **Examples 132 (c)**: for every $d \in \mathbb{N}$ and $\lambda \in
 \mathbb{R}$, $(\mathrm{id} - \lambda \partial_x^2|_{\mathbb{R}[x]_{\le d}})^{-1}$ exists and equals
 $\sum_{k=0}^d \lambda^k \partial_x^{2k}$; for $\lambda \ge 0$ it preserves
 $\mathrm{Pos}(\mathbb{R})$. -/
@@ -1038,7 +1045,7 @@ theorem pderiv_sq_resolvent_eq (d : ℕ) (lam : ℝ) :
     Submodule.coe_smul_of_tower]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [hD2_pow]
 
-/-- **Example `\label{exm:resolventProps}` (c)**: $\partial_x^2 \in \mathfrak{d}_+$. -/
+/-- **Examples 132 (c)**: $\partial_x^2 \in \mathfrak{d}_+$. -/
 theorem pderiv_sq_mem_posGeneratorSet :
     ((MvPolynomial.pderiv (0 : Fin 1)).toLinearMap ^ 2) ∈ posGeneratorSet 1 := by
   have hfd : ((MvPolynomial.pderiv (0 : Fin 1)).toLinearMap ^ 2) ∈ fdSet 1 :=
@@ -1096,7 +1103,8 @@ theorem pderivSqResolvent_notMem_posPreserverSet_of_neg {lam : ℝ} (hlam : lam 
 /-! #### Example (d) and Remark 6.4 (c): Euler Operator $A = x \partial_x$ -/
 
 /-- The univariate Euler operator $x \partial_x : \mathbb{R}[x] \to \mathbb{R}[x]$
-(`\label{exm:resolventProps}` (d)). -/
+(Examples 132 (d)). -/
+@[nolint defsWithUnderscore]
 def eulerDeriv1 : Module.End ℝ (MvPolynomial (Fin 1) ℝ) :=
   (LinearMap.mulLeft ℝ (MvPolynomial.X (0 : Fin 1))).comp
     (MvPolynomial.pderiv (0 : Fin 1)).toLinearMap
@@ -1177,7 +1185,7 @@ theorem fdExp_eulerDeriv1_X_pow (t : ℝ) (m : ℕ) :
         map_smul, eulerDeriv1_X_pow, smul_smul, MvPolynomial.coeff_smul, smul_eq_mul]
   exact (eq_fdExp_of_isEvolutionSolution eulerDeriv1_mem_fdSet hu t).symm
 
-/-- **Example `\label{exm:resolventProps}` (d)** dilation formula:
+/-- **Examples 132 (d)** dilation formula:
 $(e^{t x\partial_x} p)(x) = p(e^t x)$ for all $t \in \mathbb{R}$, $x \in \mathbb{R}$, and
 $p \in \mathbb{R}[x]$. -/
 theorem eval_fdExp_eulerDeriv1 (t : ℝ) (x : Fin 1 → ℝ) (p : MvPolynomial (Fin 1) ℝ) :
@@ -1196,17 +1204,17 @@ theorem eval_fdExp_eulerDeriv1 (t : ℝ) (x : Fin 1 → ℝ) (p : MvPolynomial (
   | add p q hp hq =>
     rw [map_add, map_add, map_add, hp, hq]
 
-/-- **Example `\label{exm:resolventProps}` (d)**: $x \partial_x \in \mathfrak{d}_+$. -/
+/-- **Examples 132 (d)**: $x \partial_x \in \mathfrak{d}_+$. -/
 theorem eulerDeriv1_mem_posGeneratorSet : eulerDeriv1 ∈ posGeneratorSet 1 :=
   ⟨eulerDeriv1_mem_fdSet, fun t _ p hp x _ ↦ by
     rw [eval_fdExp_eulerDeriv1]; exact hp _ trivial⟩
 
-/-- **Example `\label{exm:resolventProps}` (d)**: $-x \partial_x \in \mathfrak{d}_+$. -/
+/-- **Examples 132 (d)**: $-x \partial_x \in \mathfrak{d}_+$. -/
 theorem neg_eulerDeriv1_mem_posGeneratorSet : -eulerDeriv1 ∈ posGeneratorSet 1 :=
   ⟨neg_mem_fdSet eulerDeriv1_mem_fdSet, fun t _ p hp x _ ↦ by
     rw [fdExp_neg_gen eulerDeriv1_mem_fdSet, eval_fdExp_eulerDeriv1]; exact hp _ trivial⟩
 
-/-- **Example `\label{exm:resolventProps}` (d)** explicit resolvent on `mvPolyDegreeLE 1 d`:
+/-- **Examples 132 (d)** explicit resolvent on `mvPolyDegreeLE 1 d`:
 whenever $1 - \lambda m \ne 0$ for all $m \le d$ (in particular, for all $\lambda \in \mathbb{R}$
 when $d = 0$, and for all $\lambda < d^{-1}$ when $d \ge 1$),
 $\mathrm{id} - \lambda (x\partial_x)|_{\mathbb{R}[x]_{\le d}}$ is invertible and satisfies

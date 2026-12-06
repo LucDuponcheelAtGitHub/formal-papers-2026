@@ -25,10 +25,10 @@ equivalence, and dynamic programming principle in `main.tex`
 
 1. Quasi-integrable extended-real expectation `expectedPayoff` and utility expectation
    `expectedUtility`, free of Bochner junk values when the negative part diverges to `∞`.
-2. Budget-feasible static problem (`\eqref{prob-kernel}`), dynamic discounted-admissible and
-   pointwise-admissible control problems (`\eqref{eq:main prob}`), Fenchel–Young upper bound
-   (`\eqref{eq:convex conjugate inequality}`), exact identification with `dualValueFun`,
-   concavification principle (`\eqref{eq:form of value function}`), direct control-linearity
+2. Budget-feasible static problem (Eq. (3.1)), dynamic discounted-admissible and
+   pointwise-admissible control problems (Eq. (1.1)), Fenchel–Young upper bound
+   (Eq. (3.8)), exact identification with `dualValueFun`,
+   concavification principle (Eq. (3.10)), direct control-linearity
    concavity, and strict monotonicity/concavity.
 3. Dynamic programming principle (`dpp_discountedControlValueEReal`, `dpp_discountedControlValue`)
    proved via tower-property dual identities and boundary-safe Fenchel bounds.
@@ -254,7 +254,7 @@ section PrimalProblems
 variable {d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
   {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω} {W : Fin d → ℝ≥0 → Ω → ℝ}
 
-/-- Static budget-feasible terminal wealth (`\eqref{prob-kernel}`): `ξ` is `ℱ T`-measurable,
+/-- Static budget-feasible terminal wealth (Eq. (3.1)): `ξ` is `ℱ T`-measurable,
 takes values in `effDom U` almost surely, and satisfies `𝔼[Z_{t₀, T} ξ] ≤ x`. -/
 def IsBudgetFeasibleTerminalWealth (M : BlackScholesMarket d) (U : ℝ → EReal)
     (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω) (W : Fin d → ℝ≥0 → Ω → ℝ)
@@ -269,16 +269,16 @@ theorem isBudgetFeasibleTerminalWealth_def (M : BlackScholesMarket d) (U : ℝ �
     IsBudgetFeasibleTerminalWealth M U ℱ P W t₀ T x ξ ↔
       Measurable[ℱ T] ξ ∧ (∀ᵐ ω ∂P, ξ ω ∈ effDom U) ∧
         Integrable (fun ω ↦ pricingRatio M W t₀ T ω * ξ ω) P ∧
-        ∫ ω, pricingRatio M W t₀ T ω * ξ ω ∂P ≤ x :=
-  Iff.rfl
+        ∫ ω, pricingRatio M W t₀ T ω * ξ ω ∂P ≤ x := by rfl
 
 /-- Risk-neutral budget identity: `𝔼_{ℚ_{t₀}}[e^{-r(T - t₀)} ξ] = 𝔼[Z_{t₀, T} ξ]`. -/
 theorem integral_riskNeutral_eq_integral_pricingRatio (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (t₀ T : ℝ≥0) (ξ : Ω → ℝ) :
     ∫ ω, Real.exp (-M.rate * ((T : ℝ) - (t₀ : ℝ))) * ξ ω ∂(riskNeutralMeasure M W t₀ T P) =
       ∫ ω, pricingRatio M W t₀ T ω * ξ ω ∂P := by
-  have hZ_m : Measurable (pricingRatio M W t₀ T) :=
-    ((pricingKernel_measurable M hW T).mono (ℱ.le T) le_rfl).div
+  have hZ_m : Measurable (pricingRatio M W t₀ T) := by
+    rw [pricingRatio_def]
+    exact ((pricingKernel_measurable M hW T).mono (ℱ.le T) le_rfl).div
       ((pricingKernel_measurable M hW t₀).mono (ℱ.le t₀) le_rfl)
   have hdens_m : Measurable (fun ω ↦ ENNReal.ofReal
       (Real.exp (M.rate * ((T : ℝ) - (t₀ : ℝ))) * pricingRatio M W t₀ T ω)) :=
@@ -294,7 +294,7 @@ theorem integral_riskNeutral_eq_integral_pricingRatio (M : BlackScholesMarket d)
   linear_combination (pricingRatio M W t₀ T ω * ξ ω) * hexp
 
 /-- Equivalent risk-neutral formulation of `IsBudgetFeasibleTerminalWealth`
-(`\eqref{prob-kernel}`). -/
+(Eq. (3.1)). -/
 theorem isBudgetFeasibleTerminalWealth_iff_riskNeutral (M : BlackScholesMarket d) (U : ℝ → EReal)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (t₀ T : ℝ≥0) (x : ℝ) (ξ : Ω → ℝ) :
     IsBudgetFeasibleTerminalWealth M U ℱ P W t₀ T x ξ ↔
@@ -305,7 +305,7 @@ theorem isBudgetFeasibleTerminalWealth_iff_riskNeutral (M : BlackScholesMarket d
   rw [isBudgetFeasibleTerminalWealth_def, integral_riskNeutral_eq_integral_pricingRatio M hW t₀ T]
 
 /-- Extended-real value of the static budget-constrained terminal wealth problem
-`\eqref{prob-kernel}`. -/
+Eq. (3.1). -/
 def terminalProblemValueEReal (M : BlackScholesMarket d) (U : ℝ → EReal)
     (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω) (W : Fin d → ℝ≥0 → Ω → ℝ)
     (t₀ T : ℝ≥0) (x : ℝ) : EReal :=
@@ -332,7 +332,7 @@ theorem terminalProblemValue_def (M : BlackScholesMarket d) (U : ℝ → EReal)
       (terminalProblemValueEReal M U ℱ P W t₀ T x).toReal := by rfl
 
 /-- Extended-real value of the dynamic stochastic control problem `(P_{t₀, x})` over
-discounted-admissible wealth processes (`\eqref{eq:main prob}`). -/
+discounted-admissible wealth processes (Eq. (1.1)). -/
 def discountedControlValueEReal (M : BlackScholesMarket d) (U : ℝ → EReal)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (t₀ T : ℝ≥0) (x : ℝ) : EReal :=
   ⨆ (π) (X) (_ : IsDiscountedAdmissibleWealth M U hW t₀ T x π X), expectedUtility U P (X T)
@@ -383,6 +383,7 @@ theorem isBudgetFeasibleTerminalWealth_of_discountedAdmissible (M : BlackScholes
     {X : ℝ≥0 → Ω → ℝ} (hX : IsDiscountedAdmissibleWealth M U hW t₀ T x π X) :
     IsBudgetFeasibleTerminalWealth M U ℱ P W t₀ T x (X T) := by
   obtain ⟨hint, -, hle, -⟩ := budget_condExp_le_of_discountedAdmissible M hU hW hc ht₀T hX
+  rw [isDiscountedAdmissibleWealth_def] at hX
   refine ⟨hX.1.adapted T, hX.2.mono fun ω hω ↦ ?_, hint, hle⟩
   simpa only [sub_self, mul_zero, Real.exp_zero, one_mul] using hω T ⟨ht₀T, le_rfl⟩
 
@@ -394,6 +395,7 @@ theorem isBudgetFeasibleTerminalWealth_of_pointwiseAdmissible (M : BlackScholesM
     {X : ℝ≥0 → Ω → ℝ} (hX : IsPointwiseAdmissibleWealth M U hW t₀ T x π X) :
     IsBudgetFeasibleTerminalWealth M U ℱ P W t₀ T x (X T) := by
   obtain ⟨hint, -, hle, -⟩ := budget_condExp_le_of_pointwiseAdmissible M hU hW hc ht₀T hX
+  rw [isPointwiseAdmissibleWealth_def] at hX
   exact ⟨hX.1.adapted T, hX.2.mono fun ω hω ↦ hω T ⟨ht₀T, le_rfl⟩, hint, hle⟩
 
 private lemma concaveEnvReal_le_utilityConjReal_add {U : ℝ → EReal} {L : ℝ}
@@ -405,7 +407,7 @@ private lemma concaveEnvReal_le_utilityConjReal_add {U : ℝ → EReal} {L : ℝ
     ← EReal.coe_add, EReal.coe_le_coe_iff] at hle
   linarith
 
-/-- Fenchel–Young duality upper bound (`\eqref{eq:convex conjugate inequality}`) for the concave
+/-- Fenchel–Young duality upper bound (Eq. (3.8)) for the concave
 envelope `U^{**}` on any budget-feasible terminal wealth `ξ` and multiplier `y > 0`. -/
 theorem expectedUtility_concaveEnv_le_expectedUtilityConj_add (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hθ : M.marketPriceOfRisk ≠ 0)
@@ -424,7 +426,7 @@ theorem expectedUtility_concaveEnv_le_expectedUtilityConj_add (M : BlackScholesM
       fun ω ↦ utilityConjReal U (y * pricingRatio M W t₀ T ω) +
         y * (pricingRatio M W t₀ T ω * ξ ω) :=
     hξ.2.1.mono fun ω hω ↦ by
-      change concaveEnvReal U (ξ ω) ≤ _
+      dsimp only; rw [realVal_def, ← concaveEnvReal_def]
       linarith [concaveEnvReal_le_utilityConjReal_add hU hInada hω
         (mul_pos hy (pricingRatio_pos M W t₀ T ω))]
   refine (expectedPayoff_le_coe_integral_of_ae_le hdom_le (hV_int.add hZX_int)).trans ?_
@@ -432,7 +434,7 @@ theorem expectedUtility_concaveEnv_le_expectedUtilityConj_add (M : BlackScholesM
     integral_utilityConjReal_eq_expectedUtilityConj M hW hθ hU hInada hT ht₀ hy]
   linarith [mul_le_mul_of_nonneg_left hξ.2.2.2 hy.le]
 
-/-- Fenchel–Young duality upper bound (`\eqref{eq:convex conjugate inequality}`) for `U` on any
+/-- Fenchel–Young duality upper bound (Eq. (3.8)) for `U` on any
 budget-feasible terminal wealth `ξ` and multiplier `y > 0`. -/
 theorem expectedUtility_le_expectedUtilityConj_add (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hθ : M.marketPriceOfRisk ≠ 0)
@@ -448,13 +450,15 @@ theorem expectedUtility_le_expectedUtilityConj_add (M : BlackScholesMarket d)
   have hpos_c : ∫⁻ ω, ENNReal.ofReal (max (realVal (concaveEnv U) (ξ ω)) 0) ∂P ≠ ⊤ := by
     refine ne_top_of_le_ne_top (lintegral_ofReal_pos_part_lt_top (hV_int.add hZX_int))
       (lintegral_mono_ae <| hξ.2.1.mono fun ω hω ↦ ENNReal.ofReal_le_ofReal (max_le_max ?_ le_rfl))
-    change concaveEnvReal U (ξ ω) ≤ _
-    simp only [Pi.add_apply]
+    rw [realVal_def, ← concaveEnvReal_def]; simp only [Pi.add_apply]
     linarith [concaveEnvReal_le_utilityConjReal_add hU hInada hω
       (mul_pos hy (pricingRatio_pos M W t₀ T ω))]
   have hle_c : expectedUtility U P ξ ≤ expectedUtility (concaveEnv U) P ξ := by
     rw [expectedUtility_eq_of_ae_mem hξ.2.1, expectedUtility_eq_of_ae_mem hdom']
-    exact expectedPayoff_mono_ae (hξ.2.1.mono fun ω hω ↦ le_concaveEnvReal_of_mem hU hω) hpos_c
+    exact expectedPayoff_mono_ae (hξ.2.1.mono fun ω hω ↦ by
+      dsimp only; rw [realVal_def (concaveEnv U), ← concaveEnvReal_def]
+      exact le_concaveEnvReal_of_mem hU hω)
+      hpos_c
   exact hle_c.trans
     (expectedUtility_concaveEnv_le_expectedUtilityConj_add M hW hθ hU hInada hPoly hT ht₀ hy hξ)
 
@@ -508,12 +512,13 @@ theorem expectedUtility_concaveEnv_optimalWealthProcess_terminal (M : BlackSchol
       fun ω ↦ realVal U (optimalWealthProcess M U hW hθ t₀ T x T ω) :=
     (optimalWealthProcess_terminal_ae M hW hc hθ hU hInada hPoly hT ht₀ hx).mono fun ω hω ↦ by
       dsimp only at hω ⊢
-      rw [hω]; exact concaveEnvReal_conjPoint_eq hU hInada (mul_pos hy (pricingRatio_pos ..))
+      rw [hω, realVal_def, ← concaveEnvReal_def]
+      exact concaveEnvReal_conjPoint_eq hU hInada (mul_pos hy (pricingRatio_pos ..))
   rw [expectedUtility_eq_of_ae_mem hdom, expectedPayoff_congr_ae hae,
     expectedPayoff_eq_coe_integral hint, heq]
 
 /-- Exact identification of the extended-real dynamic control value with `dualValueFun`
-(`\label{thm-opt-value}`, `\eqref{eq:form of value function}`). -/
+(Theorem 4.4, Eq. (3.10)). -/
 theorem discountedControlValueEReal_eq_dualValueFun (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun t ↦ W i t ω))
     (hθ : M.marketPriceOfRisk ≠ 0) {U : ℝ → EReal} {L : ℝ}
@@ -545,7 +550,7 @@ theorem discountedControlValue_eq_dualValueFun (M : BlackScholesMarket d)
     discountedControlValueEReal_eq_dualValueFun M hW hc hθ hU hInada hPoly hT ht₀ hx,
     EReal.toReal_coe]
 
-/-- Exact identification of the static budget-constrained terminal value (`\eqref{prob-kernel}`)
+/-- Exact identification of the static budget-constrained terminal value (Eq. (3.1))
 with `dualValueFun`. -/
 theorem terminalProblemValueEReal_eq_dualValueFun (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun t ↦ W i t ω))
@@ -606,7 +611,7 @@ theorem pointwiseControlValue_eq_dualValueFun_of_L_zero (M : BlackScholesMarket 
     pointwiseControlValueEReal_eq_dualValueFun_of_L_zero M hW hc hθ hU hInada hPoly hT ht₀ hx,
     EReal.toReal_coe]
 
-/-- Concavification principle (`\eqref{eq:form of value function}`): the dynamic control value for
+/-- Concavification principle (Eq. (3.10)): the dynamic control value for
 `concaveEnv U` equals `dualValueFun M U` in `EReal`. -/
 theorem discountedControlValueEReal_concaveEnv_eq_dualValueFun (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun t ↦ W i t ω))
@@ -635,7 +640,7 @@ theorem discountedControlValueEReal_concaveEnv_eq_dualValueFun (M : BlackScholes
         le_iSup_of_le ((hadm_iff _ _).mpr
           (isDiscountedAdmissibleWealth_optimal M hW hc hθ hU hInada hPoly hT ht₀ hx)) le_rfl
 
-/-- Concavification principle (`\eqref{eq:form of value function}` / line 1254): the primal control
+/-- Concavification principle (Eq. (3.10) / line 1254): the primal control
 value for `U` equals the primal control value for `concaveEnv U`. -/
 theorem discountedControlValue_eq_concaveEnv (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun t ↦ W i t ω))
@@ -650,7 +655,7 @@ theorem discountedControlValue_eq_concaveEnv (M : BlackScholesMarket d)
     discountedControlValueEReal_concaveEnv_eq_dualValueFun M hW hc hθ hU hInada hPoly hT ht₀ hx]
 
 /-- Direct primal control-linearity proof of concavity of `x ↦ discountedControlValue M U hW t₀ T x`
-via `IsWealthProcess.convexComb` and concavification (`\label{lem:concavity of value function}`,
+via `IsWealthProcess.convexComb` and concavification (Lemma 5.2,
 lines 1250–1283). -/
 theorem concaveOn_discountedControlValue_via_control (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun t ↦ W i t ω))
@@ -659,7 +664,7 @@ theorem concaveOn_discountedControlValue_via_control (M : BlackScholesMarket d)
     (hPoly : HasPolynomialDualGrowth U L) {t₀ T : ℝ≥0} (hT : (T : ℝ) = M.horizon)
     (ht₀ : t₀ < T) :
     ConcaveOn ℝ (discountedDom L M (t₀ : ℝ)) (discountedControlValue M U hW t₀ T) := by
-  refine ⟨convex_Ioi _, fun x₁ hx₁ x₂ hx₂ a b ha hb hab ↦ ?_⟩
+  refine ⟨by rw [discountedDom_def]; exact convex_Ioi _, fun x₁ hx₁ x₂ hx₂ a b ha hb hab ↦ ?_⟩
   simp only [smul_eq_mul]
   have hxab : a * x₁ + b * x₂ ∈ discountedDom L M (t₀ : ℝ) := by
     rw [discountedDom_def] at hx₁ hx₂ ⊢
@@ -674,6 +679,7 @@ theorem concaveOn_discountedControlValue_via_control (M : BlackScholesMarket d)
   let πab : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d) := fun s ω ↦ a • π₁ s ω + b • π₂ s ω
   let Xab : ℝ≥0 → Ω → ℝ := fun s ω ↦ a * X₁ s ω + b * X₂ s ω
   have hXab_U : IsDiscountedAdmissibleWealth M U hW t₀ T (a * x₁ + b * x₂) πab Xab := by
+    rw [isDiscountedAdmissibleWealth_def] at hopt₁ hopt₂ ⊢
     refine ⟨hopt₁.1.convexComb hc hopt₂.1 a b, ?_⟩
     filter_upwards [hopt₁.2, hopt₂.2] with ω h1 h2 s hs
     simpa only [Xab, smul_eq_mul, mul_add, mul_left_comm] using
@@ -706,7 +712,7 @@ theorem concaveOn_discountedControlValue_via_control (M : BlackScholesMarket d)
   have hpt_le : (fun ω ↦ a * concaveEnvReal U (X₁ T ω) + b * concaveEnvReal U (X₂ T ω)) ≤ᵐ[P]
       fun ω ↦ realVal (concaveEnv U) (Xab T ω) := by
     filter_upwards [hdom₁, hdom₂] with ω h1 h2
-    change _ ≤ concaveEnvReal U (a * X₁ T ω + b * X₂ T ω)
+    rw [realVal_def, ← concaveEnvReal_def]
     simpa only [smul_eq_mul] using (concaveOn_concaveEnvReal hU).2 h1 h2 ha hb hab
   have hy := dualMultiplier_pos M hU hInada hPoly hθ ht₀' hxab
   have hV_int := integrable_utilityConjReal_pricingRatio M hW hU hInada hPoly ht₀.le hy
@@ -716,8 +722,7 @@ theorem concaveOn_discountedControlValue_via_control (M : BlackScholesMarket d)
       (lintegral_ofReal_pos_part_lt_top (hV_int.add (hXab_feas.2.2.1.const_mul y_ab)))
       (lintegral_mono_ae <| hXab_feas.2.1.mono fun ω hω ↦
         ENNReal.ofReal_le_ofReal (max_le_max ?_ le_rfl))
-    change concaveEnvReal U (Xab T ω) ≤ _
-    simp only [Pi.add_apply]
+    rw [realVal_def, ← concaveEnvReal_def]; simp only [Pi.add_apply]
     linarith [concaveEnvReal_le_utilityConjReal_add hU hInada hω
       (mul_pos hy (pricingRatio_pos M W t₀ T ω))]
   have hEReal_le : ((a * discountedControlValue M U hW t₀ T x₁ +
@@ -763,7 +768,7 @@ theorem strictConcaveOn_discountedControlValue (M : BlackScholesMarket d)
     (hPoly : HasPolynomialDualGrowth U L) {t₀ T : ℝ≥0} (hT : (T : ℝ) = M.horizon)
     (ht₀ : t₀ < T) :
     StrictConcaveOn ℝ (discountedDom L M (t₀ : ℝ)) (discountedControlValue M U hW t₀ T) := by
-  refine ⟨convex_Ioi _, fun x₁ hx₁ x₂ hx₂ hne a b ha hb hab ↦ ?_⟩
+  refine ⟨by rw [discountedDom_def]; exact convex_Ioi _, fun x₁ hx₁ x₂ hx₂ hne a b ha hb hab ↦ ?_⟩
   have hxab : a • x₁ + b • x₂ ∈ discountedDom L M (t₀ : ℝ) := by
     rw [discountedDom_def] at hx₁ hx₂ ⊢
     exact convex_Ioi (L * Real.exp (-M.rate * (M.horizon - (t₀ : ℝ)))) hx₁ hx₂ ha.le hb.le hab
@@ -818,8 +823,9 @@ theorem condExp_utilityConjReal_pricingRatio (M : BlackScholesMarket d)
         (hgIm.comp (measurable_const.mul (measurable_fst.mul measurable_snd))))
   have hX : Measurable[ℱ s] (pricingRatio M W t₀ s) :=
     measurable_pricingRatio_filtration M hW ht₀s
-  have hY : Measurable (pricingRatio M W s T) :=
-    ((pricingKernel_measurable M hW T).mono (ℱ.le T) le_rfl).div
+  have hY : Measurable (pricingRatio M W s T) := by
+    rw [pricingRatio_def]
+    exact ((pricingKernel_measurable M hW T).mono (ℱ.le T) le_rfl).div
       ((pricingKernel_measurable M hW s).mono (ℱ.le s) le_rfl)
   have hval (z : ℝ) (hz : 0 < z) : utilityConjReal U z = gU z - z * gI z := by
     rw [utilityConjReal_eq_realVal_conjPoint_sub hU hInada hz,
@@ -881,8 +887,9 @@ theorem condExp_concaveEnvReal_conjPoint_pricingRatio (M : BlackScholesMarket d)
     hgUm.comp (measurable_const.mul (measurable_fst.mul measurable_snd))
   have hX : Measurable[ℱ s] (pricingRatio M W t₀ s) :=
     measurable_pricingRatio_filtration M hW ht₀s
-  have hY : Measurable (pricingRatio M W s T) :=
-    ((pricingKernel_measurable M hW T).mono (ℱ.le T) le_rfl).div
+  have hY : Measurable (pricingRatio M W s T) := by
+    rw [pricingRatio_def]
+    exact ((pricingKernel_measurable M hW T).mono (ℱ.le T) le_rfl).div
       ((pricingKernel_measurable M hW s).mono (ℱ.le s) le_rfl)
   have heq : (fun ω ↦ concaveEnvReal U (conjPoint U (y * pricingRatio M W t₀ T ω))) =
       fun ω ↦ f (pricingRatio M W t₀ s ω, pricingRatio M W s T ω) := by
@@ -945,6 +952,7 @@ theorem discountedControlValue_le_expectedUtilityConj_add (M : BlackScholesMarke
       (isBudgetFeasibleTerminalWealth_of_discountedAdmissible M hU hW hc hsT.le hX)
   let Xbond : ℝ≥0 → Ω → ℝ := fun u _ ↦ w * Real.exp (M.rate * ((u : ℝ) - (s : ℝ)))
   have hbond_adm : IsDiscountedAdmissibleWealth M U hW s T w 0 Xbond := by
+    rw [isDiscountedAdmissibleWealth_def]
     refine ⟨IsWealthProcess.pureBond M hW hc s T w, .of_forall fun _ u _ ↦ ?_⟩
     have hexp : Real.exp (M.rate * ((T : ℝ) - (u : ℝ))) *
         (w * Real.exp (M.rate * ((u : ℝ) - (s : ℝ)))) =
@@ -974,7 +982,7 @@ theorem discountedControlValue_le_expectedUtilityConj_add (M : BlackScholesMarke
     EReal.coe_toReal hne_top hne_bot]
   exact hupper
 
-/-- **Dynamic Programming Principle** in `EReal` (Appendix proof of `\label{lem:HJB equation}`):
+/-- **Dynamic Programming Principle** in `EReal` (Appendix proof of Lemma 5.3):
 for `t₀ ≤ s < T = M.horizon` and `x ∈ discountedDom L M t₀`,
 `u(t₀, x) = sup_{(π, X) admissible} 𝔼[u(s, X_s)]`. -/
 theorem dpp_discountedControlValueEReal (M : BlackScholesMarket d)
@@ -1021,6 +1029,7 @@ theorem dpp_discountedControlValueEReal (M : BlackScholesMarket d)
       le_iSup_of_le (optimalWealthProcess M U hW hθ t₀ T x) <|
         le_iSup_of_le hopt le_rfl
   · refine iSup_le fun π ↦ iSup_le fun X ↦ iSup_le fun hX ↦ ?_
+    rw [isDiscountedAdmissibleWealth_def] at hX
     have hX_sub : IsWealthProcess M hW t₀ s x π X :=
       ⟨hX.1.admissible_portfolio, hX.1.adapted, hX.1.ae_continuous,
         hX.1.sde.mono fun ω hω u hu ↦ hω u ⟨hu.1, hu.2.trans hsT.le⟩⟩
@@ -1064,5 +1073,9 @@ theorem dpp_discountedControlValue (M : BlackScholesMarket d)
     dpp_discountedControlValueEReal M hW hc hθ hU hInada hPoly hT ht₀s hsT hx]
 
 end DynamicProgramming
+
+attribute [nolint defsWithUnderscore]
+  expectedPayoff expectedUtility IsBudgetFeasibleTerminalWealth discountedControlValueEReal
+  discountedControlValue pointwiseControlValueEReal pointwiseControlValue
 
 end Papers.arxiv_2604_14924

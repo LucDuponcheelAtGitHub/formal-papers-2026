@@ -44,9 +44,9 @@ genuine-carrier counterexample to the paper's sign in Proposition 4.8(ii).
 
 ## Formalization notes
 
-- Proposition 4.6(a) (`\label{WT}`, line 727): `\omega_{T_k}(X_H, X_{f \circ \pi_Q}) =
+- Proposition 4.6(a) (line 727): `\omega_{T_k}(X_H, X_{f \circ \pi_Q}) =
   -k (i_{df} T_k)^{\mathrm{hom}} = k X_{f \circ \pi_Q}(T_k^{\mathrm{hom}})`.
-- Proposition 4.8(ii) (`\label{PropTk}`, line 761): `d(i_{X_H} \omega_{T_k})(X_{f \circ \pi_Q},
+- Proposition 4.8(ii) (line 761): `d(i_{X_H} \omega_{T_k})(X_{f \circ \pi_Q},
   X_{Y^\ell}) = (i_{df} i_{\flat Y} R_{T_k})^{\mathrm{hom}} - (i_{dV} i_{df} i_{\flat Y}
   T_k)^{\mathrm{hom}}` (opposite signs to the paper's display).
 -/
@@ -198,7 +198,7 @@ private theorem br_mech_b (g : Manifold.ContMDiffNondegenerateMetric (I := I) (M
   rw [mlieBracket_hamiltonianSection, hpb]; funext α
   rw [Pi.neg_apply, SmoothTwoForm.hamiltonianVectorField_neg, neg_neg, hamiltonianSection_apply]
 
-/-- **Proposition 4.6(a) (repaired sign)** (`\label{WT}`, line 727):
+/-- **Proposition 4.6(a) (repaired sign)** (line 727):
 `\omega_T(X_H, X_{f \circ \pi_Q}) = -k (i_{df} T)^{\mathrm{hom}}`. -/
 theorem eval₂_pulledBackSymplecticForm_basic
     (g : Manifold.ContMDiffNondegenerateMetric (I := I) (M := Q)) {k : ℕ}
@@ -404,7 +404,7 @@ private theorem ef_lie_sub_cov (g : Manifold.ContMDiffNondegenerateMetric (I := 
   simp_rw [hdf, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; push_cast
   rw [hln]; ring
 
-/-- **Proposition 4.6(b)** (`\label{WT}`, line 729, Appendix A): for `k = m + 1 \ge 1` and symmetric
+/-- **Proposition 4.6(b)** (line 729, Appendix A): for `k = m + 1 \ge 1` and symmetric
 `T : \mathcal{T}(m + 2)`,
 `\omega_T(X_H, X_{Y^\ell}) = (k L_Y T - i_{\flat Y} R_T)^{\mathrm{hom}} +
 (i_{dV} i_{\flat Y} T)^{\mathrm{hom}}`. -/
@@ -602,7 +602,7 @@ private theorem lT_lT_sub {k : ℕ} (Y Z : Cₛ^∞⟮I; E, (TangentSpace I : Q 
     ← mvfderiv_hom_hamiltonianSection_linearFunction, ← hfn Y, ← hfn Z,
     ← mvfderiv_hom_hamiltonianSection_linearFunction, ← hbr, br_ll]
 
-/-- **Proposition 4.8(i)** (`\label{PropTk}`, line 760): for symmetric `T : \mathcal{T}(m + 2)`,
+/-- **Proposition 4.8(i)** (line 760): for symmetric `T : \mathcal{T}(m + 2)`,
 `d(i_{X_H} \omega_T)(X_{f \circ \pi_Q}, X_{h \circ \pi_Q}) = 0`. -/
 theorem mextDeriv_interior_bundleMapOfTensor_basic_basic
     (g : Manifold.ContMDiffNondegenerateMetric (I := I) (M := Q)) {m : ℕ}
@@ -663,7 +663,7 @@ private theorem d_int_bl_aux (g : Manifold.ContMDiffNondegenerateMetric (I := I)
     lie_d₀, hom_add, Nat.cast_add, Nat.cast_one, ContMDiffMap.coe_add, ContMDiffMap.coe_sub,
     ContMDiffMap.coe_smul, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]; ring
 
-/-- **Proposition 4.8(ii) at `k = 1`** (`\label{PropTk}`, line 761): for symmetric
+/-- **Proposition 4.8(ii) at `k = 1`** (line 761): for symmetric
 `T_1 : \mathcal{T} 2`, `d(i_{X_H} \omega_{T_1})(X_{f \circ \pi_Q}, X_{Y^\ell}) =
 (i_{df} i_{\flat Y} R_{T_1})^{\mathrm{hom}}`. -/
 theorem mextDeriv_interior_bundleMapOfTensor_basic_linear_one
@@ -680,7 +680,7 @@ theorem mextDeriv_interior_bundleMapOfTensor_basic_linear_one
   rw [d_int_bl_aux g hT₁ V f Y α, mvfderiv_hom_hamiltonianSection_basicFunction_zero _ f α,
     add_zero]
 
-/-- **Proposition 4.8(ii) (repaired signs, `k \ge 2`)** (`\label{PropTk}`, line 761): for symmetric
+/-- **Proposition 4.8(ii) (repaired signs, `k \ge 2`)** (line 761): for symmetric
 `T : \mathcal{T}(m + 3)`, `d(i_{X_H} \omega_T)(X_{f \circ \pi_Q}, X_{Y^\ell}) =
 (i_{df} i_{\flat Y} R_T)^{\mathrm{hom}} - (i_{dV} i_{df} i_{\flat Y} T)^{\mathrm{hom}}`. -/
 theorem mextDeriv_interior_bundleMapOfTensor_basic_linear_of_two_le
@@ -703,7 +703,7 @@ theorem mextDeriv_interior_bundleMapOfTensor_basic_linear_of_two_le
       (mextDerivₗ I 0 (SmoothForm.ofFunction f)) (mextDerivₗ I 0 (SmoothForm.ofFunction V)),
     sub_eq_add_neg]
 
-/-- **Proposition 4.8(iii)** (`\label{PropTk}`, line 763): for symmetric `T : \mathcal{T}(m + 2)`,
+/-- **Proposition 4.8(iii)** (line 763): for symmetric `T : \mathcal{T}(m + 2)`,
 `d(i_{X_H} \omega_T)(X_{Y^\ell}, X_{Z^\ell}) = -(L_Y i_{\flat Z} R_T - L_Z i_{\flat Y} R_T -
 i_{\flat [Y, Z]} R_T)^{\mathrm{hom}} + (L_Y i_{dV} i_{\flat Z} T - L_Z i_{dV} i_{\flat Y} T -
 i_{dV} i_{\flat [Y, Z]} T)^{\mathrm{hom}}`. -/

@@ -73,7 +73,7 @@ theorem isSphericalDomain_def (Ω : Set (OnePoint ℂ)) :
     IsSphericalDomain Ω = (IsOpen Ω ∧ IsConnected Ω) := by rfl
 
 /-- Characterization of `IsSphericalDomain`. -/
-@[simp, grind =]
+@[grind =]
 theorem isSphericalDomain_iff {Ω : Set (OnePoint ℂ)} :
     IsSphericalDomain Ω ↔ IsOpen Ω ∧ IsConnected Ω := by rfl
 
@@ -96,7 +96,7 @@ theorem omitsOpenSet_def (Ω : Set (OnePoint ℂ)) :
     OmitsOpenSet Ω = ∃ U : Set (OnePoint ℂ), IsOpen U ∧ U.Nonempty ∧ Disjoint Ω U := by rfl
 
 /-- Characterization of `OmitsOpenSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem omitsOpenSet_iff {Ω : Set (OnePoint ℂ)} :
     OmitsOpenSet Ω ↔ ∃ U : Set (OnePoint ℂ), IsOpen U ∧ U.Nonempty ∧ Disjoint Ω U := by rfl
 
@@ -112,7 +112,7 @@ theorem omitsThreePoints_def (Ω : Set (OnePoint ℂ)) :
         p₁ ≠ p₂ ∧ p₁ ≠ p₃ ∧ p₂ ≠ p₃ ∧ p₁ ∉ Ω ∧ p₂ ∉ Ω ∧ p₃ ∉ Ω) := by rfl
 
 /-- Characterization of `OmitsThreePoints`. -/
-@[simp, grind =]
+@[grind =]
 theorem omitsThreePoints_iff {Ω : Set (OnePoint ℂ)} :
     OmitsThreePoints Ω ↔
       ∃ p₁ p₂ p₃ : OnePoint ℂ,

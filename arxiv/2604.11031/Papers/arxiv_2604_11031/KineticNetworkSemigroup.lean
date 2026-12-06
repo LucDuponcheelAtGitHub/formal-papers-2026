@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.Analysis.Semigroups.Generator.IteratedDomain
 
 This module establishes the general resolvent-bound Weiss $L^1$-admissibility criterion and
 constructs the explicit uncoupled Volterra resolvents for infinite kinetic transport networks
-under standard Lean axioms for `Papers/arxiv-2604.11031`:
+under standard Lean axioms for `Papers/arxiv_2604_11031`:
 
 1. **General $L^1$-admissibility from uniform $\|\lambda R(\lambda, A_{-1}) B\|$ bounds**:
    `norm_of_embed_eq_inputMap_le`, `isLpAdmissible_one_of_resolvent_mul_le`, and
@@ -48,15 +48,15 @@ under standard Lean axioms for `Papers/arxiv-2604.11031`:
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.11031».norm_of_embed_eq_inputMap_le`
-* `Papers.«arxiv-2604.11031».isLpAdmissible_one_of_resolvent_mul_le`
-* `Papers.«arxiv-2604.11031».norm_liftedInputMap_le_of_resolvent_mul_le`
-* `Papers.«arxiv-2604.11031».uncoupledEdgeResolventCLM`
-* `Papers.«arxiv-2604.11031».uncoupledHistoryResolventCLM`
-* `Papers.«arxiv-2604.11031».uncoupledNetworkResolventCLM`
-* `Papers.«arxiv-2604.11031».isResolventAt_uncoupledNetworkOp`
-* `Papers.«arxiv-2604.11031».resolvent_uncoupledNetworkOp`
-* `Papers.«arxiv-2604.11031».spectralBound_uncoupledNetworkOp`
+* `Papers.arxiv_2604_11031.norm_of_embed_eq_inputMap_le`
+* `Papers.arxiv_2604_11031.isLpAdmissible_one_of_resolvent_mul_le`
+* `Papers.arxiv_2604_11031.norm_liftedInputMap_le_of_resolvent_mul_le`
+* `Papers.arxiv_2604_11031.uncoupledEdgeResolventCLM`
+* `Papers.arxiv_2604_11031.uncoupledHistoryResolventCLM`
+* `Papers.arxiv_2604_11031.uncoupledNetworkResolventCLM`
+* `Papers.arxiv_2604_11031.isResolventAt_uncoupledNetworkOp`
+* `Papers.arxiv_2604_11031.resolvent_uncoupledNetworkOp`
+* `Papers.arxiv_2604_11031.spectralBound_uncoupledNetworkOp`
 
 ## Source correspondence
 
@@ -637,12 +637,9 @@ private lemma expKernel_meas_and_bdd {J : Type*} {l : J → ℝ} {vmin vmax : �
     _ ≤ |sgn| * ∫ _ in Set.Ioc 0 p.1, C_m := by
         refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
         rw [restrict_eq_restrict_Ioo_of_subset_Icc measurableSet_Ioc hsub]
-        by_cases hint : Integrable (fun y ↦ ‖(lam + q j (y, p.2)) / p.2‖)
-            ((volume.restrict (Set.Ioo 0 (l j))).restrict (Set.Ioc 0 p.1))
-        · exact integral_mono_ae hint (integrable_const _)
-            (ae_restrict_of_ae (hqp.mono fun y hy ↦ by
-              change ‖(lam + q j (y, p.2)) / p.2‖ ≤ C_m; rwa [Real.norm_eq_abs]))
-        · rw [integral_undef hint]; exact integral_nonneg fun _ ↦ by positivity
+        exact integral_mono_of_nonneg (ae_of_all _ fun _ ↦ norm_nonneg _) (integrable_const _)
+          (ae_restrict_of_ae (hqp.mono fun y hy ↦ by
+            change ‖(lam + q j (y, p.2)) / p.2‖ ≤ C_m; rwa [Real.norm_eq_abs]))
     _ = |sgn| * (C_m * p.1) := by
         rw [setIntegral_const, Measure.real_def, Real.volume_Ioc, sub_zero,
           ENNReal.toReal_ofReal hpin.1.le, smul_eq_mul, mul_comm C_m]

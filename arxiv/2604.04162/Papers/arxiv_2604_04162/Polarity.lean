@@ -34,7 +34,7 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
 ## Source correspondence
 
 - `Revised_Laplace_ghosts.tex`:
-  - Definition `\label{def_coco}` (L119–128): `IsCoPositiveDefinite`,
+  - Definition 2.5 (L119–128): `IsCoPositiveDefinite`,
     `isCoPositiveDefinite_of_monotone_of_integrable`,
     `IsCoPositiveDefinite.exists_monotone_normalized_rep`, `IsCoNegativeDefinite`, `IsPolar`.
   - Remark (L130–134): `IsCoPositiveDefinite.existsUnique_bochnerMeasure_vertical`,
@@ -42,7 +42,7 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
 
 ## Source notes
 
-None in Section 2 definitions (see `Papers/arxiv-2604.04162/README.md`, `## Formalization Notes`,
+None in Section 2 definitions (see `README.md`, `## Formalization Notes`,
 for Sections 3–6).
 -/
 

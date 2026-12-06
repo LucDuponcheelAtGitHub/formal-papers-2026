@@ -25,10 +25,10 @@ import TauCeti.LinearAlgebra.Dimension.Tower
 This module formalizes Sections 4.1–4.2 and Lemma 4.7 of Hilario, Salomão, and Martins
 (arXiv:2609.22557v3): Stöhr–Carvalho by-product divisors (fractional ideal sheaves on an integral
 proper curve), local and global degrees, invariance of degree under linear equivalence, linear
-systems (`g^r_d`), base points, singular gonality, the normalized-pencil lemma (Lemma 4.2), Möbius
-invariance of `𝒪⟨1, f⟩`, the degree decomposition formula for `𝒪⟨1, f⟩` (Proposition 4.3),
-regularity and linkage at non-split singularities (Lemmas 4.4 and 4.6), and the ordinary-cusp
-discrepancy analysis (Lemma 4.7).
+systems (`g^r_d`), free and base-point-free systems, removable and non-removable base points,
+singular gonality, the normalized-pencil lemma (Lemma 4.2), Möbius invariance of `𝒪⟨1, f⟩`, the
+degree decomposition formula for `𝒪⟨1, f⟩` (Proposition 4.3), regularity and linkage at non-split
+singularities (Lemmas 4.4 and 4.6), and the ordinary-cusp discrepancy analysis (Lemma 4.7).
 
 All results are proved under standard Lean axioms.
 -/
@@ -203,10 +203,6 @@ def globalSections (D : ByProductDivisor k X) : Submodule k X.functionField wher
     z ∈ D.globalSections ↔ ∀ Q, z ∈ D.stalk Q := by rfl
 theorem globalSections_mono {D E : ByProductDivisor k X} (h : D ≤ E) :
     D.globalSections ≤ E.globalSections := fun _ hz Q ↦ h Q (hz Q)
-end BasicOps
-
-section PrincipalAndDegree
-variable [X.IsCurveOver k]
 /-- The submodule `h⁻¹ • 𝒪_{X,Q}` of `k(X)` at a codimension-one point `Q`. -/
 def principalStalk (Q : CodimensionOnePoint X) (h : X.functionField) :
     Submodule (localSubring k X Q) X.functionField := Submodule.span (localSubring k X Q) {h⁻¹}
@@ -217,7 +213,7 @@ theorem mem_principalStalk_iff (Q : CodimensionOnePoint X) {h : X.functionField}
     change (h * z) * h⁻¹ = z; field_simp [hh]⟩⟩
   rw [← hr]; change h * ((r : X.functionField) * h⁻¹) ∈ localSubring k X Q
   rw [mul_left_comm, mul_inv_cancel₀ hh, mul_one]; exact r.2
-private theorem mem_mul_principalStalk_iff (Q : CodimensionOnePoint X)
+theorem mem_mul_principalStalk_iff (Q : CodimensionOnePoint X)
     (M : Submodule (localSubring k X Q) X.functionField) {h : X.functionField} (hh : h ≠ 0)
     (z : X.functionField) : z ∈ M * principalStalk (k := k) Q h ↔ h * z ∈ M :=
   ⟨fun hz ↦ Submodule.mul_induction_on hz (fun x hx y hy ↦ by
@@ -226,6 +222,32 @@ private theorem mem_mul_principalStalk_iff (Q : CodimensionOnePoint X)
       (fun _ _ hx hy ↦ by rw [mul_add]; exact M.add_mem hx hy), fun hhz ↦ by
     rw [show z = (h * z) * h⁻¹ by rw [mul_comm, inv_mul_cancel_left₀ hh]]
     exact Submodule.mul_mem_mul hhz (Submodule.subset_span rfl)⟩
+theorem one_lt_mul_principalStalk_iff (Q : CodimensionOnePoint X)
+    {M : Submodule (localSubring k X Q) X.functionField} {s : X.functionField}
+    (hs0 : s ≠ 0) (hsM : s ∈ M) :
+    (1 : Submodule (localSubring k X Q) X.functionField) < M * principalStalk (k := k) Q s ↔
+      M ≠ Submodule.span (localSubring k X Q) {s} := by
+  have h1 : (1 : Submodule (localSubring k X Q) X.functionField) ≤
+      M * principalStalk (k := k) Q s := fun z hz ↦ by
+    rw [mem_mul_principalStalk_iff Q M hs0, mul_comm]
+    exact M.smul_mem ⟨z, (mem_one_stalk_iff Q z).mp hz⟩ hsM
+  have heq : M * principalStalk (k := k) Q s = 1 ↔ M = Submodule.span (localSubring k X Q) {s} :=
+    ⟨fun h ↦ le_antisymm (fun z hz ↦ by
+        have hmem : s⁻¹ * z ∈ localSubring k X Q := (mem_one_stalk_iff Q _).mp
+          (by rwa [← h, mem_mul_principalStalk_iff Q M hs0, mul_inv_cancel_left₀ hs0])
+        exact Submodule.mem_span_singleton.mpr ⟨⟨s⁻¹ * z, hmem⟩, by
+          change (s⁻¹ * z) * s = z; rw [mul_comm, mul_inv_cancel_left₀ hs0]⟩)
+        (Submodule.span_le.mpr (by simpa)),
+      fun h ↦ le_antisymm (fun z hz ↦ by
+        rw [mem_mul_principalStalk_iff Q M hs0, h, Submodule.mem_span_singleton] at hz
+        obtain ⟨r, hr⟩ := hz
+        have hzr : z = r.1 := mul_left_cancel₀ hs0 (by rw [← hr]; exact mul_comm _ s)
+        exact (mem_one_stalk_iff Q z).mpr (hzr ▸ r.2)) h1⟩
+  exact ⟨fun h ↦ heq.mpr.mt h.ne.symm, fun h ↦ lt_of_le_of_ne h1 (Ne.symm (heq.mp.mt h))⟩
+end BasicOps
+
+section PrincipalAndDegree
+variable [X.IsCurveOver k]
 variable (k X) in
 /-- The **principal by-product divisor** `div(h) = ∏_Q h⁻¹ 𝒪_{X,Q}` of `h ∈ k(X)ˣ`. -/
 def principal (h : X.functionField) (hh : h ≠ 0) : ByProductDivisor k X where
@@ -383,7 +405,7 @@ def localDegree (D : ByProductDivisor k X) (Q : CodimensionOnePoint X) : ℤ :=
     localDegreeOfSubmodule (k := k) Q 1 = 0 := by
   dsimp only [localDegreeOfSubmodule]; rw [one_stalk_restrictScalars, sub_self]
 @[simp] theorem localDegree_one (Q : CodimensionOnePoint X) :
-    localDegree (1 : ByProductDivisor k X) Q = 0 := localDegreeOfSubmodule_one Q
+    localDegree (1 : ByProductDivisor k X) Q = 0 := by simp [localDegree, stalk_one]
 @[simp] theorem localDegree_structureSheaf (Q : CodimensionOnePoint X) :
     localDegree (structureSheaf k X) Q = 0 := localDegreeOfSubmodule_one Q
 theorem localDegreeOfSubmodule_eq_finrank_of_one_le (Q : CodimensionOnePoint X)
@@ -581,8 +603,9 @@ theorem finite_support_localDegree (D : ByProductDivisor k X) :
   D.finite_support.subset fun Q hQ h1 ↦ hQ (by simp [localDegree, h1])
 theorem degree_eq_sum_of_subset (D : ByProductDivisor k X) {S : Finset (CodimensionOnePoint X)}
     (hS : Function.support (localDegree D) ⊆ S) : degree D = ∑ Q ∈ S, localDegree D Q :=
-  finsum_eq_sum_of_support_subset _ hS
-@[simp] theorem degree_one : degree (1 : ByProductDivisor k X) = 0 := by simp [degree_def]
+  finsum_eq_sum_of_support_subset (localDegree D) hS
+@[simp] theorem degree_one : degree (1 : ByProductDivisor k X) = 0 := by
+  simp [degree_def, localDegree, stalk_one]
 @[simp] theorem degree_structureSheaf : degree (structureSheaf k X) = 0 := degree_one
 theorem degree_mono {D E : ByProductDivisor k X} (h : E ≤ D) : degree E ≤ degree D := by
   classical
@@ -628,9 +651,7 @@ theorem degree_eq_of_linearlyEquivalent {D E : ByProductDivisor k X}
 end PrincipalAndDegree
 end ByProductDivisor
 end ByProductDivisors
-
 /-! ### Section 2: Linear Systems, Singular Gonality, Lemma 4.2, and Möbius Invariance -/
-
 section LinearSystemsAndGonality
 variable {k : Type u} [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
 
@@ -717,21 +738,47 @@ theorem generatedDivisor_le_of_le_globalSections [X.IsCurveOver k] {D : ByProduc
     (hVD : V ≤ D.globalSections) : generatedDivisor k X V hVne hVfin ≤ D := fun Q ↦
   Submodule.span_le.mpr fun _ hv ↦ hVD hv Q
 variable (k X) in
-/-- A codimension-one point `Q` is a **base point** of `(D, V)` when `𝒪_{X,Q} · V ⊊ D_Q`. -/
-def IsBasePoint [IsIntegral X] (D : ByProductDivisor k X) (V : Submodule k X.functionField)
-    (Q : CodimensionOnePoint X) : Prop :=
-  Submodule.span (localSubring k X Q) (V : Set X.functionField) < D.stalk Q
-variable (k X) in
-/-- A linear system `(D, V)` is **base-point-free** when `𝒪_{X,Q} · V = D_Q` for every `Q`. -/
-def IsBasePointFree [IsIntegral X] (D : ByProductDivisor k X)
-    (V : Submodule k X.functionField) : Prop :=
+/-- A linear system `(D, V)` is **free** when `𝒪_{X,Q} · V = D_Q` for every `Q`. -/
+def IsFree [IsIntegral X] (D : ByProductDivisor k X) (V : Submodule k X.functionField) : Prop :=
   ∀ Q : CodimensionOnePoint X,
     Submodule.span (localSubring k X Q) (V : Set X.functionField) = D.stalk Q
+theorem isFree_def [IsIntegral X] (D : ByProductDivisor k X) (V : Submodule k X.functionField) :
+    IsFree k X D V ↔
+      ∀ Q, Submodule.span (localSubring k X Q) (V : Set X.functionField) = D.stalk Q := by rfl
+variable (k X) in
+/-- A codimension-one point `Q` is a **base point** of `(D, V)` when
+`𝒪_{X,Q} ⊊ s⁻¹ D_Q` for every nonzero `s ∈ V`. -/
+def IsBasePoint [IsIntegral X] (D : ByProductDivisor k X) (V : Submodule k X.functionField)
+    (Q : CodimensionOnePoint X) : Prop :=
+  ∀ s ∈ V, s ≠ 0 → (1 : Submodule (localSubring k X Q) X.functionField) <
+    D.stalk Q * ByProductDivisor.principalStalk (k := k) Q s
+theorem isBasePoint_def [IsIntegral X] (D : ByProductDivisor k X)
+    (V : Submodule k X.functionField) (Q : CodimensionOnePoint X) :
+    IsBasePoint k X D V Q ↔ ∀ s ∈ V, s ≠ 0 →
+      (1 : Submodule (localSubring k X Q) X.functionField) <
+        D.stalk Q * ByProductDivisor.principalStalk (k := k) Q s := by cases D; rfl
+variable (k X) in
+/-- A linear system `(D, V)` is **base-point-free** when it has no base point. -/
+def IsBasePointFree [IsIntegral X] (D : ByProductDivisor k X)
+    (V : Submodule k X.functionField) : Prop :=
+  ∀ Q : CodimensionOnePoint X, ¬ IsBasePoint k X D V Q
 theorem isBasePointFree_iff_forall_not_isBasePoint [IsIntegral X] {D : ByProductDivisor k X}
+    {V : Submodule k X.functionField} :
+    IsBasePointFree k X D V ↔ ∀ Q, ¬ IsBasePoint k X D V Q := Iff.rfl
+theorem isBasePointFree_iff_exists_stalk_eq_span [IsIntegral X] {D : ByProductDivisor k X}
     {V : Submodule k X.functionField} (hVD : V ≤ D.globalSections) :
-    IsBasePointFree k X D V ↔ ∀ Q, ¬ IsBasePoint k X D V Q :=
-  ⟨fun h Q hlt ↦ hlt.ne (h Q), fun h Q ↦ by_contra fun hne ↦
-    h Q (lt_of_le_of_ne (Submodule.span_le.mpr fun _ hv ↦ hVD hv Q) hne)⟩
+    IsBasePointFree k X D V ↔
+      ∀ Q, ∃ s ∈ V, s ≠ 0 ∧ D.stalk Q = Submodule.span (localSubring k X Q) {s} :=
+  forall_congr' fun Q ↦ by
+    simp only [IsBasePoint, not_forall, exists_prop]
+    exact exists_congr fun s ↦ and_congr_right fun hsV ↦ and_congr_right fun hs0 ↦
+      (ByProductDivisor.one_lt_mul_principalStalk_iff Q hs0 (hVD hsV Q)).not.trans not_not
+theorem isFree_of_isBasePointFree [IsIntegral X] {D : ByProductDivisor k X}
+    {V : Submodule k X.functionField} (hVD : V ≤ D.globalSections)
+    (hbpf : IsBasePointFree k X D V) : IsFree k X D V := fun Q ↦
+  let ⟨_, hsV, _, hEq⟩ := (isBasePointFree_iff_exists_stalk_eq_span hVD).mp hbpf Q
+  le_antisymm (Submodule.span_le.mpr fun _ hv ↦ hVD hv Q)
+    (hEq ▸ Submodule.span_le.mpr (Set.singleton_subset_iff.mpr (Submodule.subset_span hsV)))
 variable (k X) in
 /-- The **singular gonality** `gon(X) = min { d : ∃ g^1_d on X }` of an integral proper curve. -/
 def singularGonality [X.IsCurveOver k] : ℕ :=
@@ -870,7 +917,7 @@ theorem singularGonality_le_degree_adjoinOneDivisor [X.IsCurveOver k] {f : X.fun
   have hle : singularGonality k X ≤ (adjoinOneDivisor k X f).degree.toNat := Nat.sInf_le
     ⟨adjoinOneDivisor k X f, Submodule.span k {1, f}, isLinearSystem_adjoinOneDivisor hf⟩
   have hnn := degree_adjoinOneDivisor_nonneg (k := k) (X := X) f; omega
-/-- **Equation (10)**: `gon(X) = min { deg_X 𝒪⟨1, f⟩ : f ∈ k(X) \ k }`. -/
+/-- **Equation (11)**: `gon(X) = min { deg_X 𝒪⟨1, f⟩ : f ∈ k(X) \ k }`. -/
 theorem singularGonality_eq_sInf_adjoinOneDivisor [X.IsCurveOver k] :
     singularGonality k X =
       sInf {d : ℕ | ∃ f : X.functionField, f ∉ Set.range (algebraMap k X.functionField) ∧
@@ -926,7 +973,6 @@ theorem degree_adjoinOneDivisor_mobius [X.IsCurveOver k]
   ByProductDivisor.degree_eq_of_linearlyEquivalent
     (adjoinOneDivisor_mobius_linearlyEquivalent hdet hden)
 end LinearSystemsAndGonality
-
 /-! ### Section 3: Local Discrepancy and Proposition 4.3 -/
 
 section DegreeFormula
@@ -1095,7 +1141,7 @@ theorem abs_localGonalityDiscrepancy_le_of_isUnibranch_degree_one {Q : Codimensi
     |localGonalityDiscrepancy k X Q f| ≤ (singularityDegree k X Q : ℤ) :=
   let ⟨h0, hle⟩ := localGonalityDiscrepancy_bounds_of_isUnibranch_degree_one huni hP hdeg hf0
   (abs_of_nonneg h0).symm ▸ hle
-/-- **Proposition 4.3** (`\label{prop:degformula}` / `\label{eq:degformula}`):
+/-- **Proposition 4.3** (Equation (12)):
 `deg_X 𝒪⟨1, f⟩ = deg_X̃(div_∞(f)) + ∑_{Q ∈ Sing(X)} ε_Q(f)`. -/
 theorem degree_adjoinOneDivisor_eq {f : X.functionField} (hf0 : f ≠ 0) :
     (adjoinOneDivisor k X f).degree =
@@ -1150,7 +1196,6 @@ theorem degree_poles_le_degree_adjoinOneDivisor
 end DegreeFormula
 
 /-! ### Section 4: Regularity, Linkage, and Ordinary-Cusp Discrepancy (Lemmas 4.4–4.6) -/
-
 section RegularityLinkageAndCusp
 variable {k : Type u} [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))] [X.IsCurveOver k]
 /-- **Lemma 4.4**: at a non-split singularity `Q` with branch `P`,
@@ -1443,5 +1488,10 @@ theorem localGonalityDiscrepancy_of_isOrdinaryCusp {Q : CodimensionOnePoint X}
     · exact hbound 3 {-3, -1, 1} h3 (by decide) (fun m _ _ _ ↦ by
         rcases (show m = 0 ∨ m = 2 by omega) with rfl | rfl <;> decide) (by decide)
 end RegularityLinkageAndCusp
-
+attribute [nolint defsWithUnderscore] ByProductDivisor.stalk ByProductDivisor.structureSheaf
+  ByProductDivisor.instOne ByProductDivisor.instPartialOrder ByProductDivisor.instMul
+  ByProductDivisor.globalSections ByProductDivisor.principalStalk ByProductDivisor.principal
+  ByProductDivisor.LinearlyEquivalent ByProductDivisor.localDegreeOfSubmodule
+  ByProductDivisor.localDegree ByProductDivisor.degree IsLinearSystem generatedDivisor IsFree
+  IsBasePoint IsBasePointFree singularGonality adjoinOneDivisor localGonalityDiscrepancy
 end Papers.arxiv_2609_22557

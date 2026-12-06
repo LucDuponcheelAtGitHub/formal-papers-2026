@@ -31,7 +31,7 @@ type using the unified partition-pair infrastructure from `CombinatorialBijectio
 
 ## Source correspondence
 
-* Section 3.2 (`\label{eq zB Closed Rewrite}` of arXiv:2606.11011): `IsHPair`, `hPairCount`,
+* Section 3.2 (Eq. (3.2) of arXiv:2606.11011): `IsHPair`, `hPairCount`,
   `bijection_zB_closed_rewrite`, `hPairCount_eq`, `hPair_gf_eq`, `zB_closed_rewrite_formal`.
 -/
 
@@ -47,6 +47,7 @@ section Section32
 
 /-- Partition-pair predicate for `h(n; r)`: `λ = (1^l)` (`l ≥ 0`), `μ` has parts `≤ 2l - 1`,
 distinct odd parts, length `r`, and total weight `n`. -/
+@[nolint defsWithUnderscore]
 def IsHPair {n : ℕ} (r : ℕ) (pair : PartitionPair n) : Prop :=
   pair.2.1.parts = Multiset.replicate pair.1.1 1 ∧
   pair.2.2.parts.card = r ∧
@@ -59,10 +60,12 @@ theorem isHPair_def {n r : ℕ} {pair : PartitionPair n} :
       (∀ x ∈ pair.2.2.parts, x ≤ 2 * pair.1.1 - 1) ∧
       (∀ x ∈ pair.2.2.parts, Odd x → pair.2.2.parts.count x = 1) := by rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableIsHPair {n r : ℕ} {pair : PartitionPair n} : Decidable (IsHPair r pair) :=
   decidable_of_iff' _ isHPair_def
 
 /-- Finset of all partition pairs counted by `h(n; r)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hPairFinset (n r : ℕ) : Finset (PartitionPair n) :=
   Finset.univ.filter (IsHPair r)
 
@@ -72,11 +75,13 @@ theorem hPairFinset_def (n r : ℕ) : hPairFinset n r = Finset.univ.filter (IsHP
     pair ∈ hPairFinset n r ↔ IsHPair r pair := by simp [hPairFinset_def]
 
 /-- The partition-pair count `h(n; r)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hPairCount (n r : ℕ) : ℕ := (hPairFinset n r).card
 
 theorem hPairCount_def (n r : ℕ) : hPairCount n r = (hPairFinset n r).card := by rfl
 
 /-- Restricted `h(n; r)`-pair finset with `μ ≠ ∅` and `(λ, μ) ≠ ((1^l), (2l - 1))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hPairRestrictedFinset (n r : ℕ) : Finset (PartitionPair n) :=
   (hPairFinset n r).filter fun pair ↦ pair.2.2.parts ≠ 0 ∧ pair.2.2.parts ≠ {2 * pair.1.1 - 1}
 
@@ -92,6 +97,7 @@ theorem hPairRestrictedFinset_def (n r : ℕ) :
 
 /-- LHS partition-pair predicate for `(1 + q) z ℬ(z, q)`: `λ ∈ {∅, (1)}`, `μ` is a `b₂`-partition
 with `r` parts strictly greater than `1`, and total weight `n`. -/
+@[nolint defsWithUnderscore]
 def IsBLhsPair {n : ℕ} (r : ℕ) (pair : PartitionPair n) : Prop :=
   pair.1.1 ≤ 1 ∧ IsB2Partition pair.2.2 ∧ partsGtOneCount pair.2.2 = r
 
@@ -99,11 +105,13 @@ theorem isBLhsPair_def {n r : ℕ} {pair : PartitionPair n} :
     IsBLhsPair r pair ↔ pair.1.1 ≤ 1 ∧ IsB2Partition pair.2.2 ∧ partsGtOneCount pair.2.2 = r := by
   rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableIsBLhsPair {n r : ℕ} {pair : PartitionPair n} :
     Decidable (IsBLhsPair r pair) :=
   decidable_of_iff' _ isBLhsPair_def
 
 /-- Finset of LHS partition pairs for `(1 + q) z ℬ(z, q)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bLhsPairFinset (n r : ℕ) : Finset (PartitionPair n) :=
   Finset.univ.filter (IsBLhsPair r)
 
@@ -114,6 +122,7 @@ theorem bLhsPairFinset_def (n r : ℕ) :
     pair ∈ bLhsPairFinset n r ↔ IsBLhsPair r pair := by simp [bLhsPairFinset_def]
 
 /-- Explicit bijection between restricted `h(n; r)`-pairs and LHS `(1 + q) z ℬ(z, q)` pairs. -/
+@[nolint defsWithUnderscore]
 noncomputable def bijection_zB_closed_rewrite (n r : ℕ) :
     hPairRestrictedFinset n r ≃ bLhsPairFinset n r :=
   let e1 : hPairRestrictedFinset n r ≃ {p : PartitionPair n // IsRestrictedPair true r p} :=
@@ -147,7 +156,8 @@ private theorem hPairRestricted_card_eq (n r : ℕ) :
       exact congrArg Finset.card
         (by ext p; simp [isB2Partition_def, isB2PartitionWith_iff_isIntervalWith])
     rw [hb1]; by_cases hn : 1 ≤ n
-    · rw [ite_eq_left hn, ite_eq_left hn, b2Refined_def, b2RefinedFinset_def]
+    · rw [ite_eq_left hn, ite_eq_left hn, b2Refined_def (n - 1) (r - 1),
+        b2RefinedFinset_def (n - 1) (r - 1)]
       exact congrArg (b2Refined n (r - 1) + Finset.card ·) (by
         ext p; simp [isB2Partition_def, isB2PartitionWith_iff_isIntervalWith])
     · rw [ite_eq_right hn, ite_eq_right hn]
@@ -246,6 +256,7 @@ private theorem hPairCount_eq_zero_of_lt {n r : ℕ} (h : n < r) : hPairCount n 
   intro pair hp; have := (mem_hPairFinset.mp hp).2.1; have := multiset_card_le_sum pair.2.2; omega
 
 /-- Bivariate generating function `∑_{n, r ≥ 0} h(n; r) z^r q^n` in `ℤ[z]⟦q⟧`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hPairSeries : PowerSeries (Polynomial ℤ) :=
   PowerSeries.mk fun n ↦ ∑ r ∈ Finset.range (n + 1), Polynomial.monomial r (hPairCount n r : ℤ)
 
@@ -265,6 +276,7 @@ theorem hPairSeries_def : hPairSeries =
       have hj' := Finset.mem_range.mp hj; simp [show j ≠ r by omega]
 
 /-- Slice of `hPairSeries` with fixed `λ = (1^l)` (`l ≥ 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def hPairSliceSeries (l : ℕ) : PowerSeries (Polynomial ℤ) :=
   PowerSeries.mk fun n ↦
     ∑ r ∈ Finset.range (n + 1), Polynomial.monomial r
@@ -334,6 +346,7 @@ theorem hPairSliceSeries_mul_qPochhammer (l : ℕ) :
   rw [hPairSliceSeries_eq_X_pow_mul_bounded, mul_assoc, boundedSeries_mul_qPochhammer]
 
 /-- The `l`-th summand `((-z q; q^2)_l / (z q^2; q^2)_{l-1}) q^l` (`l ≥ 1`) of `hSeries`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hTerm (l : ℕ) : PowerSeries (Polynomial ℤ) :=
   PowerSeries.X ^ l *
     TauCeti.qPochhammer (-PowerSeries.C Polynomial.X * PowerSeries.X) (PowerSeries.X ^ 2) l *
@@ -354,6 +367,7 @@ theorem hTerm_mul_qPochhammer (l : ℕ) :
   rw [hTerm_def, mul_assoc, prod_geomSeriesPow_mul_qPochhammer, mul_one]
 
 /-- Formal bivariate series `1 + ∑_{l ≥ 1} ((-z q; q^2)_l / (z q^2; q^2)_{l-1}) q^l`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hSeries : PowerSeries (Polynomial ℤ) :=
   1 + PowerSeries.mk fun n ↦ ∑ l ∈ Finset.Icc 1 n, PowerSeries.coeff n (hTerm l)
 

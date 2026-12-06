@@ -33,7 +33,8 @@ This module formalizes the multiscale Taylor expansions across $(t_1, t_2, t_3) 
 (k, \varepsilon^{1/2} k, \varepsilon k)$, the order-by-order gradient descent hierarchy, the
 sharp-valley coordinate equations along $V = \{0\} \times Y$, the spectral split on
 $C \oplus^\perp C^\perp$, the Loewner kernel derivative vanishing identity on $V_{\mathrm{S}}$,
-and the codimension-one scalar sharpness bridges in Raphaël Berthier, *"The Multiple Timescales of
+and the codimension-one scalar sharpness bridges (including
+`nonneg_iff_traceCLM_nonneg_of_finrank_eq_one`) in Raphaël Berthier, *"The Multiple Timescales of
 Gradient Descent on the Edge of Stability: A Perturbative Derivation of the Central Flow"*
 (`arXiv:2609.01034v1`), under standard Lean axioms (`notes.tex`, Section 4.2 and Appendices A--C).
 -/
@@ -361,7 +362,7 @@ private theorem scale_shift_sub_isLittleO {F : ℝ → ℝ → Z} (φ : ℝ → 
   simpa using (Asymptotics.isBigO_refl φ (𝓝[>] (0 : ℝ))).smul_isLittleO
     (shift_sub_isLittleO_one hF t₂ t₃)
 
-/-- Multiscale LHS expansion of $\Delta_k Z_\varepsilon$ up to $o(\varepsilon)$ (`eq:lhs`). -/
+/-- Multiscale LHS expansion of $\Delta_k Z_\varepsilon$ up to $o(\varepsilon)$ (Eq. (4.9)). -/
 theorem lhs_multiscaleApprox2_isLittleO {z₀ z₁ z₂ : ℕ → ℝ → ℝ → Z}
     (hz₀ : ∀ t₁ : ℕ, ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ z₀ t₁ p.1 p.2))
     (hz₁ : ∀ t₁ : ℕ, ContDiff ℝ 1 (fun p : ℝ × ℝ ↦ z₁ t₁ p.1 p.2))
@@ -490,7 +491,7 @@ private theorem gradient_perturbedLoss {g h : Z → ℝ}
   simp
 
 /-- RHS Taylor expansion of $-\eta \nabla f_\varepsilon(Z_\varepsilon)$ up to $o(\varepsilon)$
-(`eq:rhs-general`). -/
+(Eq. (4.5)). -/
 theorem rhs_perturbedLoss_multiscaleApprox2_isLittleO {g h : Z → ℝ}
     (hg : ContDiff ℝ 3 g) (hh : ContDiff ℝ 1 h)
     (η : ℝ) (z₀ z₁ z₂ : ℕ → ℝ → ℝ → Z) (t₁ : ℕ) (t₂ t₃ : ℝ) :
@@ -606,7 +607,7 @@ theorem IsMultiscaleExpansion2.order_half {g h : Z → ℝ} {η : ℝ} {z₀ z�
       -η • fderiv ℝ (gradient g) (z₀ t₁ t₂ t₃) (z₁ t₁ t₂ t₃) :=
   sub_eq_zero.mp (order_hierarchy_of_isMultiscaleExpansion2 hg hh he t₁ t₂ t₃).2.1
 
-/-- Order-$\varepsilon$ equation (`notes.tex`, Eqs. `eq:rhs-general` and `eq:lhs`). -/
+/-- Order-$\varepsilon$ equation (`notes.tex`, Eqs. (4.5) and (4.9)). -/
 theorem IsMultiscaleExpansion2.order_one {g h : Z → ℝ} {η : ℝ} {z₀ z₁ z₂ : ℕ → ℝ → ℝ → Z}
     (hg : ContDiff ℝ 3 g) (hh : ContDiff ℝ 1 h)
     (he : IsMultiscaleExpansion2 g h η z₀ z₁ z₂) (t₁ : ℕ) (t₂ t₃ : ℝ) :
@@ -1189,48 +1190,28 @@ theorem orthogonalProjection_ker_two_sub_eq_alternating (S : SymmetricFrobenius 
       ring
     rw [hproj, ih, pow_succ, mul_comm _ (-1 : ℝ), mul_smul, neg_one_smul]
 
-/-- Summable decay on $\ker(2\,\mathrm{Id}_X - \eta S)^\perp$ when $0 < \eta$, $S \succ 0$, and
-$\eta S \preccurlyeq 2\,\mathrm{Id}_X$. -/
-theorem summable_norm_orthogonalProjection_ker_two_sub_orthogonal (S : SymmetricFrobenius X)
-    {η : ℝ} (hη : 0 < η) (hsp : IsStrictlyPositive S.toCLM)
-    (hle : η • S.toCLM ≤ (2 : ℝ) • ContinuousLinearMap.id ℝ X)
-    {φ : ℕ → X} (hstep : ∀ t₁ : ℕ, discreteDiff φ t₁ = -η • S.toCLM (φ t₁)) :
-    Summable (fun t₁ : ℕ ↦
-      ‖(LinearMap.ker ((2 : ℝ) • ContinuousLinearMap.id ℝ X -
-        η • S.toCLM).toLinearMap)ᗮ.orthogonalProjectionOnto (φ t₁)‖) := by
+/-- Uniform summable decay factor on $\ker(2\,\mathrm{Id}_X - \eta S)^\perp$ when $0 < \eta$,
+$S \succ 0$, and $\eta S \preccurlyeq 2\,\mathrm{Id}_X$. -/
+theorem exists_summable_bound_orthogonalProjection_ker_two_sub_orthogonal
+    (S : SymmetricFrobenius X) {η : ℝ} (hη : 0 < η) (hsp : IsStrictlyPositive S.toCLM)
+    (hle : η • S.toCLM ≤ (2 : ℝ) • ContinuousLinearMap.id ℝ X) :
+    ∃ c : ℕ → ℝ, (∀ t₁, 0 ≤ c t₁) ∧ Summable c ∧
+      ∀ (φ : ℕ → X), (∀ t₁ : ℕ, discreteDiff φ t₁ = -η • S.toCLM (φ t₁)) →
+        ∀ t₁ : ℕ,
+          ‖(LinearMap.ker ((2 : ℝ) • ContinuousLinearMap.id ℝ X -
+            η • S.toCLM).toLinearMap)ᗮ.orthogonalProjectionOnto (φ t₁)‖ ≤ c t₁ * ‖φ 0‖ := by
   set K := LinearMap.ker ((2 : ℝ) • ContinuousLinearMap.id ℝ X - η • S.toCLM).toLinearMap
   have hT := S.isSymmetric_toCLM
   let b := hT.eigenvectorBasis (rfl : Module.finrank ℝ X = Module.finrank ℝ X)
   let μ : Fin (Module.finrank ℝ X) → ℝ := fun i ↦ hT.eigenvalues rfl i
   have hb_eig : ∀ i, S.toCLM (b i) = μ i • b i := fun i ↦ hT.apply_eigenvectorBasis rfl i
-  have hcoord : ∀ i t₁, ⟪b i, φ t₁⟫_ℝ = (1 - η * μ i) ^ t₁ * ⟪b i, φ 0⟫_ℝ := fun i t₁ ↦ by
-    induction t₁ with
-    | zero => simp
-    | succ k ih =>
-      have hnext : φ (k + 1) = φ k - η • S.toCLM (φ k) := by
-        have h := hstep k; rw [discreteDiff_apply, sub_eq_iff_eq_add] at h; rw [h]; module
-      have hsym : ⟪b i, S.toCLM (φ k)⟫_ℝ = ⟪S.toCLM (b i), φ k⟫_ℝ := (hT (b i) (φ k)).symm
-      rw [hnext, inner_sub_right, inner_smul_right, hsym, hb_eig i,
-        inner_smul_left, RCLike.conj_to_real, ih, pow_succ]; ring
   have hpos_q := (isStrictlyPositive_toCLM_iff_forall_inner_pos S).mp hsp
   have hle_pos := ContinuousLinearMap.le_def.mp hle
   let S_idx := Finset.univ.filter fun i : Fin (Module.finrank ℝ X) ↦ η * μ i ≠ 2
-  have hproj_eq : ∀ t₁, Kᗮ.orthogonalProjectionOnto (φ t₁) =
-      ∑ i ∈ S_idx, ((1 - η * μ i) ^ t₁ * ⟪b i, φ 0⟫_ℝ) • Kᗮ.orthogonalProjectionOnto (b i) := by
-    intro t₁; conv_lhs => rw [← b.sum_repr (φ t₁)]
-    rw [map_sum, Finset.sum_subset (Finset.filter_subset _ _)]
-    · exact Finset.sum_congr rfl fun i _ ↦ by rw [map_smul, b.repr_apply_apply, hcoord i t₁]
-    · intro i _ hi
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_not] at hi
-      have hmemK : b i ∈ K := by
-        change (2 : ℝ) • b i - η • S.toCLM (b i) = 0; rw [hb_eig i, smul_smul, hi, sub_self]
-      have hp0 : Kᗮ.orthogonalProjectionOnto (b i) = 0 := ext_inner_right ℝ fun v ↦ by
-        rw [Kᗮ.inner_orthogonalProjectionOnto_eq_of_mem_right, inner_zero_left]
-        exact Submodule.inner_right_of_mem_orthogonal hmemK v.2
-      simp [hp0]
-  have hsum_bound : Summable (fun t₁ : ℕ ↦ ∑ i ∈ S_idx, |1 - η * μ i| ^ t₁ *
-      (|⟪b i, φ 0⟫_ℝ| * ‖Kᗮ.orthogonalProjectionOnto (b i)‖)) := summable_sum fun i hi ↦ by
-    have hi' : η * μ i ≠ 2 := (Finset.mem_filter.mp hi).2
+  refine ⟨fun t₁ ↦ ∑ i ∈ S_idx, |1 - η * μ i| ^ t₁ * ‖Kᗮ.orthogonalProjectionOnto (b i)‖,
+    fun t₁ ↦ Finset.sum_nonneg fun i _ ↦ mul_nonneg (pow_nonneg (abs_nonneg _) _) (norm_nonneg _),
+    summable_sum fun i hi ↦ ?_, fun φ hstep t₁ ↦ ?_⟩
+  · have hi' : η * μ i ≠ 2 := (Finset.mem_filter.mp hi).2
     have hμ_pos : 0 < μ i := by
       have hp := hpos_q (b i) (b.orthonormal.ne_zero i)
       rwa [hb_eig i, inner_smul_left, RCLike.conj_to_real,
@@ -1244,10 +1225,51 @@ theorem summable_norm_orthogonalProjection_ker_two_sub_orthogonal (S : Symmetric
     have hμ_lt : η * μ i < 2 := lt_of_le_of_ne hμ_le hi'
     exact (summable_geometric_of_lt_one (abs_nonneg _)
       (abs_lt.mpr ⟨by linarith, by nlinarith⟩)).mul_right _
-  refine Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun t₁ ↦ ?_) hsum_bound
-  rw [hproj_eq t₁]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
-  rw [norm_smul, Real.norm_eq_abs, abs_mul, abs_pow, mul_assoc]
+  · have hcoord : ∀ i t₁, ⟪b i, φ t₁⟫_ℝ = (1 - η * μ i) ^ t₁ * ⟪b i, φ 0⟫_ℝ := fun i k ↦ by
+      induction k with
+      | zero => simp
+      | succ k ih =>
+        have hnext : φ (k + 1) = φ k - η • S.toCLM (φ k) := by
+          have h := hstep k; rw [discreteDiff_apply, sub_eq_iff_eq_add] at h; rw [h]; module
+        have hsym : ⟪b i, S.toCLM (φ k)⟫_ℝ = ⟪S.toCLM (b i), φ k⟫_ℝ := (hT (b i) (φ k)).symm
+        rw [hnext, inner_sub_right, inner_smul_right, hsym, hb_eig i,
+          inner_smul_left, RCLike.conj_to_real, ih, pow_succ]; ring
+    have hproj_eq : Kᗮ.orthogonalProjectionOnto (φ t₁) =
+        ∑ i ∈ S_idx, ((1 - η * μ i) ^ t₁ * ⟪b i, φ 0⟫_ℝ) • Kᗮ.orthogonalProjectionOnto (b i) := by
+      conv_lhs => rw [← b.sum_repr (φ t₁)]
+      rw [map_sum, Finset.sum_subset (Finset.filter_subset _ _)]
+      · exact Finset.sum_congr rfl fun i _ ↦ by rw [map_smul, b.repr_apply_apply, hcoord i t₁]
+      · intro i _ hi
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_not] at hi
+        have hmemK : b i ∈ K := by
+          change (2 : ℝ) • b i - η • S.toCLM (b i) = 0; rw [hb_eig i, smul_smul, hi, sub_self]
+        have hp0 : Kᗮ.orthogonalProjectionOnto (b i) = 0 := ext_inner_right ℝ fun v ↦ by
+          rw [Kᗮ.inner_orthogonalProjectionOnto_eq_of_mem_right, inner_zero_left]
+          exact Submodule.inner_right_of_mem_orthogonal hmemK v.2
+        simp [hp0]
+    rw [hproj_eq, Finset.sum_mul]
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+    rw [norm_smul, Real.norm_eq_abs, abs_mul, abs_pow, mul_assoc, mul_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg (abs_nonneg (1 - η * μ i)) t₁)
+    have hbi : ‖b i‖ = 1 := b.orthonormal.norm_eq_one i
+    calc |⟪b i, φ 0⟫_ℝ| * ‖Kᗮ.orthogonalProjectionOnto (b i)‖
+        ≤ (‖b i‖ * ‖φ 0‖) * ‖Kᗮ.orthogonalProjectionOnto (b i)‖ :=
+          mul_le_mul_of_nonneg_right (abs_real_inner_le_norm (b i) (φ 0)) (norm_nonneg _)
+      _ = ‖Kᗮ.orthogonalProjectionOnto (b i)‖ * ‖φ 0‖ := by rw [hbi, one_mul, mul_comm]
+
+/-- Summable decay on $\ker(2\,\mathrm{Id}_X - \eta S)^\perp$ when $0 < \eta$, $S \succ 0$, and
+$\eta S \preccurlyeq 2\,\mathrm{Id}_X$. -/
+theorem summable_norm_orthogonalProjection_ker_two_sub_orthogonal (S : SymmetricFrobenius X)
+    {η : ℝ} (hη : 0 < η) (hsp : IsStrictlyPositive S.toCLM)
+    (hle : η • S.toCLM ≤ (2 : ℝ) • ContinuousLinearMap.id ℝ X)
+    {φ : ℕ → X} (hstep : ∀ t₁ : ℕ, discreteDiff φ t₁ = -η • S.toCLM (φ t₁)) :
+    Summable (fun t₁ : ℕ ↦
+      ‖(LinearMap.ker ((2 : ℝ) • ContinuousLinearMap.id ℝ X -
+        η • S.toCLM).toLinearMap)ᗮ.orthogonalProjectionOnto (φ t₁)‖) := by
+  obtain ⟨c, _, hc, hbound⟩ :=
+    exists_summable_bound_orthogonalProjection_ker_two_sub_orthogonal S hη hsp hle
+  exact Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun t₁ ↦ hbound φ hstep t₁)
+    (hc.mul_right ‖φ 0‖)
 
 /-- Convergence to zero on $\ker(2\,\mathrm{Id}_X - \eta S)^\perp$ as $t_1 \to +\infty$. -/
 theorem tendsto_orthogonalProjection_ker_two_sub_orthogonal (S : SymmetricFrobenius X)

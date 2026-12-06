@@ -38,7 +38,7 @@ import TauCeti.Topology.EMetricSpace.BoundedVariation
 /-!
 # The Riemann Zeta Example (`ex_zeta_function`)
 
-Formalization of Example `\label{ex_zeta_function}` (Section 5, L532–673) of
+Formalization of Example 5.1 (Section 5, L532–673) of
 Fontinha–Buescu–Ramalho (`arXiv:2604.04162`) under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 - $\Omega_{1,\infty}$ (`eq:zetamu`): `zetaMuRight` induces $\sum_{n \ge 1} \delta_{\log n}$

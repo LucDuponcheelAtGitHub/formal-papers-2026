@@ -20,20 +20,19 @@ import TauCeti.Probability.Independence.CondExp
 /-!
 # Dynamic Lagrange Multiplier Homogeneity and Optimal Feedback Representation
 
-Formalizes Theorem `\ref{thm:Lagrange multiplier identity and homogeneity}`(ii) (multiplicative
+Formalizes Theorem 4.3(ii) (multiplicative
 homogeneity of the dynamic Lagrange multiplier along the optimal wealth process, proved via the
 paper's conditional-expectation uniqueness argument), the accompanying economic shadow-price
-interpretation, Theorem `\ref{thm-opt-value}` (terminal wealth, smooth-in-`ξ_t` dynamic conjugate
-wealth representation, and deterministic feedback portfolio control `\boldsymbol{\Pi}`), and their
+interpretation, Theorem 4.4 (terminal wealth, smooth-in-`ξ_t` dynamic conjugate
+wealth representation, and deterministic feedback portfolio control `Π`), and their
 Section 6 stochastic process specializations on `benchmarkUtility` and
 `benchmarkMarket`, from `main.tex` (`arXiv:2604.14924v1`):
 
-1. **Conditional-expectation uniqueness & Theorem
-   `\ref{thm:Lagrange multiplier identity and homogeneity}`(ii)**:
+1. **Conditional-expectation uniqueness & Theorem 4.3(ii)**:
    - Uniqueness of the scaling parameter `a = b` from vanishing weighted difference
      `𝔼[Z_{t,T} (I(a Z_{t,T}) - I(b Z_{t,T}))] = 0`.
-   - `σ(ξ_t)`-conditional-expectation identities `\eqref{eq:def of X_t^*}` and
-     `\eqref{eq:Lagrange multiplier equality}`, yielding the vanishing conditional difference
+   - `σ(ξ_t)`-conditional-expectation identities Eq. (5.16) and Eq. (5.17),
+     yielding the vanishing conditional difference
      `𝔼[Z_{t,T} (I(λ(0, x₀) ξ_t Z_{t,T}) - I(λ(t, X^*_t) Z_{t,T})) | σ(ξ_t)] = 0` a.s.
    - General-start `[t₀, T)` and `t₀ = 0` simultaneous-in-time multiplicative homogeneity:
      `λ(t, X^*_t) = λ(t₀, x₀) Z_{t₀, t}` and `λ(t, X^*_t) = λ(0, x₀) ξ_t` almost surely, on both
@@ -41,14 +40,14 @@ Section 6 stochastic process specializations on `benchmarkUtility` and
 2. **Economic shadow-price interpretation (line 979)**:
    - `𝔼[U(X^*_T) | ℱ t] = dualValueFun M U t (X^*_t) = expectedRealVal M U t (λ(t, X^*_t))` a.s.,
      strictly decreasing in the shadow price `λ(t, X^*_t)`.
-3. **Theorem `\ref{thm-opt-value}` & deterministic feedback control `\boldsymbol{\Pi}`**:
+3. **Theorem 4.4 & deterministic feedback control `Π`**:
    - `feedbackPortfolioMap` defined directly from `dynConjDual` (`λ`) and `deriv (dynConjPoint)`
      (`∂_y i`), matching `dualOptimalPortfolio` on `discountedDom L M t` (with exact `-σ⁻¹ θ ...`
      coincidence under `M.vol.IsSymm`, including all `d = 1` markets).
    - Automatic `C^∞` smoothness of `ξ ↦ i(t, λ(0, x₀) ξ)` on `(0, ∞)` without extra hypotheses,
      terminal wealth `X^*_T = I(λ(0, x₀) ξ_T)`, dynamic conjugate wealth representation
      `X^*_t = i(t, λ(0, x₀) ξ_t) = i(t, λ(t, X^*_t))`, and feedback portfolio
-     `π^*_t = Π(t, X^*_t)`.
+     `π^*_t = Π(t, X^*_t)` on `[0, T)`.
 4. **Section 6 stochastic process specialization**:
    - Closed-form dynamic multiplier homogeneity, optimal wealth `X^*_t`, and feedback portfolio
      `π^*_t` for `benchmarkUtility` and the concrete 1D market `benchmarkMarket`.
@@ -75,8 +74,7 @@ Section 6 stochastic process specializations on `benchmarkUtility` and
 
 ## Source correspondence
 
-* `\label{thm:Lagrange multiplier identity and homogeneity}`(ii),
-  `\eqref{eq:def of X_t^*}`, `\eqref{eq:Lagrange multiplier equality}`:
+* Theorem 4.3(ii), Eq. (5.16), Eq. (5.17):
   `eq_of_integral_pricingRatio_mul_conjPoint_sub_eq_zero`,
   `condExp_comap_pricingKernel_optimalWealthProcess_zero`,
   `condExp_comap_pricingKernel_optimalWealthProcess_dynConjDual`,
@@ -87,13 +85,13 @@ Section 6 stochastic process specializations on `benchmarkUtility` and
   `dynConjDual_optimalWealthProcess_zero_dualDom_ae`.
 * Economic shadow-price remark (`main.tex`, line 979):
   `strictAntiOn_expectedRealVal`, `condExp_realVal_optimalWealthProcess_terminal`.
-* `\label{thm-opt-value}` and deterministic feedback map `\boldsymbol{\Pi}`:
+* Theorem 4.4 and deterministic feedback map `Π`:
   `feedbackPortfolioMap`, `feedbackPortfolioMap_eq_inv_of_isSymm`,
   `feedbackPortfolioMap_eq_dualOptimalPortfolio`,
   `contDiffOn_dynConjPoint_mul_pricingKernel`,
   `optimal_wealth_and_portfolio_representation`,
   `optimal_wealth_and_portfolio_representation_dualDom_zero`.
-* `\label{sec:example}` stochastic process specialization:
+* Section 6 stochastic process specialization:
   `benchmarkUtility_optimalWealthProcess_ae`, `benchmarkUtility_feedbackPortfolioMap`,
   `benchmarkMarket_optimal_process_representation`.
 
@@ -464,8 +462,9 @@ theorem condExp_realVal_optimalWealthProcess_terminal (M : BlackScholesMarket d)
     hgm.comp (measurable_const.mul (measurable_fst.mul measurable_snd))
   have hX : Measurable[ℱ t] (pricingRatio M W 0 t) :=
     measurable_pricingRatio_filtration M hW zero_le
-  have hY : Measurable (pricingRatio M W t T) :=
-    ((pricingKernel_measurable M hW T).mono (ℱ.le T) le_rfl).div
+  have hY : Measurable (pricingRatio M W t T) := by
+    rw [pricingRatio_def]
+    exact ((pricingKernel_measurable M hW T).mono (ℱ.le T) le_rfl).div
       ((pricingKernel_measurable M hW t).mono (ℱ.le t) le_rfl)
   have hae_term : (fun ω ↦ realVal U (optimalWealthProcess M U hW hθ 0 T x₀ T ω)) =ᵐ[P]
       fun ω ↦ f (pricingRatio M W 0 t ω, pricingRatio M W t T ω) := by
@@ -540,8 +539,7 @@ theorem feedbackPortfolioMap_def (M : BlackScholesMarket d) (U : ℝ → EReal)
       WithLp.toLp 2 (M.vol.transpose⁻¹.mulVec
         (-(dynConjDual U M.horizon D u t x *
           deriv (dynConjPoint U M.horizon D u t) (dynConjDual U M.horizon D u t x)) •
-          M.marketPriceOfRisk.ofLp)) := by
-  rfl
+          M.marketPriceOfRisk.ofLp)) := by rfl
 
 /-- When the volatility matrix `σ` is symmetric (in particular in every 1-dimensional market),
 `feedbackPortfolioMap` coincides literally with `-σ⁻¹ θ λ(t, x) ∂_y i(t, λ(t, x))`. -/
@@ -552,7 +550,7 @@ theorem feedbackPortfolioMap_eq_inv_of_isSymm (M : BlackScholesMarket d) (hsym :
         (-(dynConjDual U M.horizon D u t x *
           deriv (dynConjPoint U M.horizon D u t) (dynConjDual U M.horizon D u t x)) •
           M.marketPriceOfRisk.ofLp)) := by
-  rw [feedbackPortfolioMap_def, hsym.eq]
+  rw [feedbackPortfolioMap_def M, hsym.eq]
 
 /-- On `discountedDom L M t`, the dynamic-conjugate feedback control `feedbackPortfolioMap` agrees
 with `dualOptimalPortfolio`. -/
@@ -614,7 +612,7 @@ theorem contDiffOn_dynConjPoint_mul_pricingKernel (M : BlackScholesMarket d) {U 
 without extra differentiability assumptions: terminal wealth identity `X^*_T = I(λ(0, x₀) ξ_T)`,
 automatic `C^∞` regularity of `ξ ↦ i(t, λ(0, x₀) ξ)` on `(0, ∞)`, simultaneous dynamic conjugate
 wealth representation `X^*_t = i(t, λ(0, x₀) ξ_t) = i(t, λ(t, X^*_t))` on `[0, T)`, and
-simultaneous deterministic feedback portfolio representation `π^*_t = Π(t, X^*_t)` on `(0, T)`. -/
+simultaneous deterministic feedback portfolio representation `π^*_t = Π(t, X^*_t)` on `[0, T)`. -/
 theorem optimal_wealth_and_portfolio_representation (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun t ↦ W i t ω))
     (hθ : M.marketPriceOfRisk ≠ 0) {U : ℝ → EReal} {L : ℝ}
@@ -640,7 +638,7 @@ theorem optimal_wealth_and_portfolio_representation (M : BlackScholesMarket d)
         dynConjPoint U M.horizon (discountedDom L M) u (t : ℝ)
           (dynConjDual U M.horizon (discountedDom L M) u (t : ℝ)
             (optimalWealthProcess M U hW hθ 0 T x₀ t ω))) ∧
-    (∀ᵐ ω ∂P, ∀ t ∈ Set.Ioo (0 : ℝ≥0) T,
+    (∀ᵐ ω ∂P, ∀ t ∈ Set.Ico (0 : ℝ≥0) T,
       optimalPortfolio M U W 0 T x₀ t ω =
         feedbackPortfolioMap M U (discountedDom L M) u (t : ℝ)
           (optimalWealthProcess M U hW hθ 0 T x₀ t ω)) := by
@@ -675,13 +673,12 @@ theorem optimal_wealth_and_portfolio_representation (M : BlackScholesMarket d)
       dualMultiplier_optimalWealthProcess_ae M hW hc hθ hU hInada hPoly hT hTpos hx₀]
       with ω hπ hdom t ht
     have htH : (t : ℝ) < M.horizon := hT ▸ (by exact_mod_cast ht.2)
-    have htIco : t ∈ Set.Ico (0 : ℝ≥0) T := ⟨ht.1.le, ht.2⟩
-    rw [hπ t ht, feedbackPortfolioMap_eq_dualOptimalPortfolio M hU hInada hPoly hθ htH (hu t htIco)
-      (hdom t htIco).1]
+    rw [hπ t ht, feedbackPortfolioMap_eq_dualOptimalPortfolio M hU hInada hPoly hθ htH (hu t ht)
+      (hdom t ht).1]
 
 /-- Under symmetric volatility `M.vol.IsSymm` (in particular for `d = 1`), the optimal portfolio
 satisfies the literal formula
-`π^*_t = -σ⁻¹ θ λ(t, X^*_t) ∂_y i(t, λ(t, X^*_t))` simultaneously for all `t ∈ (0, T)` a.s. -/
+`π^*_t = -σ⁻¹ θ λ(t, X^*_t) ∂_y i(t, λ(t, X^*_t))` simultaneously for all `t ∈ [0, T)` a.s. -/
 theorem optimalPortfolio_eq_inv_vol_of_isSymm_ae (M : BlackScholesMarket d) (hsym : M.vol.IsSymm)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (hc : ∀ i, ∀ᵐ ω ∂P, Continuous (fun t ↦ W i t ω))
     (hθ : M.marketPriceOfRisk ≠ 0) {U : ℝ → EReal} {L : ℝ}
@@ -691,7 +688,7 @@ theorem optimalPortfolio_eq_inv_vol_of_isSymm_ae (M : BlackScholesMarket d) (hsy
     (hu : ∀ t ∈ Set.Ico (0 : ℝ≥0) T, Set.EqOn (u (t : ℝ)) (dualValueFun M U (t : ℝ))
       (discountedDom L M (t : ℝ)))
     {x₀ : ℝ} (hx₀ : x₀ ∈ discountedDom L M 0) :
-    ∀ᵐ ω ∂P, ∀ t ∈ Set.Ioo (0 : ℝ≥0) T,
+    ∀ᵐ ω ∂P, ∀ t ∈ Set.Ico (0 : ℝ≥0) T,
       optimalPortfolio M U W 0 T x₀ t ω =
         WithLp.toLp 2 (M.vol⁻¹.mulVec
           (-(dynConjDual U M.horizon (discountedDom L M) u (t : ℝ)
@@ -732,7 +729,7 @@ theorem optimal_wealth_and_portfolio_representation_dualDom_zero (M : BlackSchol
         dynConjPoint U M.horizon (fun _ ↦ dualDom 0 M) u (t : ℝ)
           (dynConjDual U M.horizon (fun _ ↦ dualDom 0 M) u (t : ℝ)
             (optimalWealthProcess M U hW hθ 0 T x₀ t ω))) ∧
-    (∀ᵐ ω ∂P, ∀ t ∈ Set.Ioo (0 : ℝ≥0) T,
+    (∀ᵐ ω ∂P, ∀ t ∈ Set.Ico (0 : ℝ≥0) T,
       optimalPortfolio M U W 0 T x₀ t ω =
         feedbackPortfolioMap M U (fun _ ↦ dualDom 0 M) u (t : ℝ)
           (optimalWealthProcess M U hW hθ 0 T x₀ t ω)) := by
@@ -854,7 +851,7 @@ theorem benchmarkMarket_optimal_process_representation {W1 : Fin 1 → ℝ≥0 �
             (dynConjDual benchmarkUtility 10 (fun _ ↦ dualDom 0 benchmarkMarket)
               (dualValueFun benchmarkMarket benchmarkUtility) 0 x₀ *
               pricingKernel benchmarkMarket W1 t ω)))) ∧
-    (∀ᵐ ω ∂P, ∀ t ∈ Set.Ioo (0 : ℝ≥0) T,
+    (∀ᵐ ω ∂P, ∀ t ∈ Set.Ico (0 : ℝ≥0) T,
       optimalPortfolio benchmarkMarket benchmarkUtility W1 0 T x₀ t ω 0 =
         (0.4 : ℝ) *
           (dynConjDual benchmarkUtility 10 (fun _ ↦ dualDom 0 benchmarkMarket)
@@ -894,7 +891,7 @@ theorem benchmarkMarket_optimal_process_representation {W1 : Fin 1 → ℝ≥0 �
   filter_upwards [hhom, hrep] with ω hhomω hrepω t ht
   have htH : (t : ℝ) < benchmarkMarket.horizon := hT ▸ (by exact_mod_cast ht.2)
   have hXt_pos : 0 < optimalWealthProcess benchmarkMarket benchmarkUtility hW hθ 0 T x₀ t ω := by
-    have hmem := (hhomω t ⟨ht.1.le, ht.2⟩).1
+    have hmem := (hhomω t ht).1
     rwa [dualDom_zero_eq_Ioi] at hmem
   rw [hrepω t ht, benchmarkUtility_feedbackPortfolioMap benchmarkMarket hθ htH hXt_pos]
   change (benchmarkMarket.vol.transpose⁻¹.mulVec _) 0 = _
@@ -907,5 +904,7 @@ theorem benchmarkMarket_optimal_process_representation {W1 : Fin 1 → ℝ≥0 �
   ring
 
 end BenchmarkProcess
+
+attribute [nolint defsWithUnderscore] feedbackPortfolioMap
 
 end Papers.arxiv_2604_14924

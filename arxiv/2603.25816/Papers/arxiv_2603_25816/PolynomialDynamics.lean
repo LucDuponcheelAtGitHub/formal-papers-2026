@@ -43,13 +43,12 @@ moment integrability criteria under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2603.25816v1`, `TAC/sections/2_problem.tex` (`\label{eq:system}`, lines 9–13) and
+* `arXiv:2603.25816v1`, `TAC/sections/2_problem.tex` (Eq. (1), lines 9–13) and
   `TAC/sections/5_sos.tex` (lines 27–29, 180, 219–220): `evalPolyDynamics`, `evalPolyController`,
   `evalPolyController_mem_basicClosedSet_of_sub_sosDot_isSumSq`.
-* `arXiv:2603.25816v1`, `TAC/sections/5_sos.tex` (`\label{th:one-shot-certificate}`, lines 42,
-  54, 88):
+* `arXiv:2603.25816v1`, `TAC/sections/5_sos.tex` (Theorem 6, lines 42, 54, 88):
   `closedLoopStepPoly`, `polyNextExpectation`, `eval_polyNextExpectation`.
-* `arXiv:2603.25816v1`, `TAC/sections/5_sos.tex` (`\label{lemma:dual}`, lines 191, 229, 369):
+* `arXiv:2603.25816v1`, `TAC/sections/5_sos.tex` (Lemma 8, lines 191, 229, 369):
   `openLoopNextExpectation`,
   `synthesisStepPoly`, `eval_synthesisStepPoly`, `substControllerPoly_synthesisStepPoly`.
 
@@ -68,6 +67,7 @@ variable {n m w : ℕ} (F : Fin n → MvPolynomial (Fin n ⊕ Fin m ⊕ Fin w) �
   (P : Fin m → MvPolynomial (Fin n) ℝ)
 
 /-- Evaluation of polynomial dynamics `F` at state `x`, control `u`, and disturbance `v`. -/
+@[nolint defsWithUnderscore]
 noncomputable def evalPolyDynamics (x : Fin n → ℝ) (u : Fin m → ℝ) (v : Fin w → ℝ) :
     Fin n → ℝ := fun j ↦ eval (Sum.elim x (Sum.elim u v)) (F j)
 theorem evalPolyDynamics_def :
@@ -92,6 +92,7 @@ theorem isMeasurableDynamics_evalPolyDynamics : IsMeasurableDynamics (evalPolyDy
   isMeasurableDynamics_of_continuous (continuous_evalPolyDynamics F)
 
 /-- Evaluation of a polynomial state-feedback controller `P` at state `x : Fin n → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def evalPolyController (x : Fin n → ℝ) : Fin m → ℝ := fun k ↦ eval x (P k)
 theorem evalPolyController_def : evalPolyController P = fun x k ↦ eval x (P k) := by rfl
 @[simp, grind =] theorem evalPolyController_apply (x : Fin n → ℝ) (k : Fin m) :
@@ -292,6 +293,7 @@ section PolyConditionalExpectation
 variable {n m w : ℕ} (F : Fin n → MvPolynomial (Fin n ⊕ Fin m ⊕ Fin w) ℝ)
   (P : Fin m → MvPolynomial (Fin n) ℝ)
 /-- Closed-loop one-step polynomial map substituting state, controller `P`, and disturbance. -/
+@[nolint defsWithUnderscore]
 noncomputable def closedLoopStepPoly : Fin n → MvPolynomial (Fin n ⊕ Fin w) ℝ :=
   fun j ↦ aeval (Sum.elim (fun i ↦ X (Sum.inl i))
     (Sum.elim (fun k ↦ rename Sum.inl (P k)) (fun r ↦ X (Sum.inr r)))) (F j)
@@ -324,6 +326,7 @@ theorem eval_aeval_closedLoopStepPoly (p : MvPolynomial (Fin n) ℝ)
     MvPolynomial.ringHom_ext' (by ext; simp) fun _ ↦ by simp
   exact DFunLike.congr_fun hhom p
 /-- Closed-form polynomial conditional expectation `x ↦ E[p(f(x, π(x), w))]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def polyNextExpectation (μw : Measure (Fin w → ℝ))
     (p : MvPolynomial (Fin n) ℝ) : MvPolynomial (Fin n) ℝ :=
   let Q := sumAlgEquiv ℝ (Fin w) (Fin n) (rename Sum.swap (aeval (closedLoopStepPoly F P) p))
@@ -430,6 +433,7 @@ private lemma map_marginalPolyExpectation {σ₁ σ₂ : Type*} {w : ℕ}
 
 variable {n m w : ℕ} (F : Fin n → MvPolynomial (Fin n ⊕ Fin m ⊕ Fin w) ℝ)
 /-- Open-loop polynomial dynamics reindexed into `((Fin m ⊕ Fin n) ⊕ Fin w)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def openLoopStepPoly : Fin n → MvPolynomial ((Fin m ⊕ Fin n) ⊕ Fin w) ℝ :=
   fun j ↦ rename (Sum.elim (Sum.inl ∘ Sum.inr) (Sum.elim (Sum.inl ∘ Sum.inl) Sum.inr)) (F j)
 theorem openLoopStepPoly_def : openLoopStepPoly F = fun j ↦ rename
@@ -454,6 +458,7 @@ private lemma eval_aeval_openLoopStepPoly (p : MvPolynomial (Fin n) ℝ)
     MvPolynomial.ringHom_ext' (by ext; simp) fun _ ↦ by simp
   exact DFunLike.congr_fun hhom p
 /-- Open-loop bivariate polynomial expectation `(u, x) ↦ ∫ v, eval (F(x, u, v)) p ∂μw`. -/
+@[nolint defsWithUnderscore]
 noncomputable def openLoopNextExpectation (μw : Measure (Fin w → ℝ))
     (p : MvPolynomial (Fin n) ℝ) : MvPolynomial (Fin m ⊕ Fin n) ℝ :=
   let Q := sumAlgEquiv ℝ (Fin w) (Fin m ⊕ Fin n)
@@ -495,6 +500,7 @@ theorem totalDegree_openLoopNextExpectation_le (μw : Measure (Fin w → ℝ))
   (totalDegree_marginalPolyExpectation_le μw _).trans
     (totalDegree_aeval_le _ p fun j ↦ (MvPolynomial.totalDegree_rename_le _ (F j)).trans (hdF j))
 /-- Bivariate controller-synthesis polynomial `g(u, x) = E[R(f(x, u, w))] - R(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def synthesisStepPoly (μw : Measure (Fin w → ℝ))
     (R : MvPolynomial (Fin n) ℝ) : MvPolynomial (Fin m ⊕ Fin n) ℝ :=
   openLoopNextExpectation F μw R - rename Sum.inr R
@@ -511,6 +517,7 @@ theorem eval_synthesisStepPoly {μw : Measure (Fin w → ℝ)}
   rw [synthesisStepPoly_apply, map_sub, eval_openLoopNextExpectation F hmom R u x, eval_rename]
   rfl
 /-- Substitution of a polynomial controller `P` into a bivariate polynomial `q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def substControllerPoly (P : Fin m → MvPolynomial (Fin n) ℝ)
     (q : MvPolynomial (Fin m ⊕ Fin n) ℝ) : MvPolynomial (Fin n) ℝ := aeval (Sum.elim P X) q
 theorem substControllerPoly_def (P : Fin m → MvPolynomial (Fin n) ℝ) :

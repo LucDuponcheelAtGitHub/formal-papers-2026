@@ -454,13 +454,13 @@ private theorem SetMultilinearABP.disjoint_blockVarsTo_blockVarsFrom {X F : Type
   exact hjx hzero
 
 /-- **Section 5.5 (first part of Theorem 3, set-multilinear case)**: any set-multilinear ABP `A`
-of size `s ≥ n` over `X × Fin N` (`n ≥ 2`, `N ≥ 2`) computing a `(p, ε)`-almost full-rank
+of size `s` over `X × Fin N` (`n ≥ 2`, `N ≥ 2`) computing a `(p, ε)`-almost full-rank
 set-multilinear polynomial (`ε ∈ (0, 1]`) yields a `(p, 2 log_N(s n / ε) + 2)`-balanced-chain
 set system `𝒳` over `X` of size at most `3 s² n`. -/
 theorem theorem_smabp_to_balanced_chain {X F : Type*} {N : ℕ} [Fintype X] [DecidableEq X] [Field F]
     (hn : 2 ≤ Fintype.card X) (hN : 2 ≤ N)
     {p ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1)
-    (A : SetMultilinearABP X F N) (hs : Fintype.card X ≤ A.size)
+    (A : SetMultilinearABP X F N)
     (hfull : IsSMAlmostFullRank N p ε A.toMlABP.eval) :
     ∃ (𝒳 : Finset (Finset X)) (k : ℕ),
       𝒳.card ≤ 3 * A.size ^ 2 * Fintype.card X ∧
@@ -469,7 +469,7 @@ theorem theorem_smabp_to_balanced_chain {X F : Type*} {N : ℕ} [Fintype X] [Dec
   classical
   set n := Fintype.card X
   set s := A.size
-  have hs_ge2 : 2 ≤ s := le_trans hn hs
+  have hs_ge1 : 1 ≤ s := Fin.pos A.src
   let Vset (v : Fin s) : Finset X := (A.blockVarsTo v).toFinset
   have hVset_coe : ∀ v, (Vset v : Set X) = A.blockVarsTo v := fun v => Set.coe_toFinset _
   have hVset_src : Vset A.src = ∅ := by
@@ -513,15 +513,17 @@ theorem theorem_smabp_to_balanced_chain {X F : Type*} {N : ℕ} [Fintype X] [Dec
           Finset.card_union_le _ _
       _ ≤ s ^ 2 * (n + 1) + (n + 1) := Nat.add_le_add hbi htail_le
       _ = (s ^ 2 + 1) * (n + 1) := by ring
-      _ ≤ 3 * s ^ 2 * n := by nlinarith
+      _ ≤ 3 * s ^ 2 * n := by
+          have hs2 : 1 ≤ s ^ 2 := by nlinarith
+          nlinarith
   let M : ℕ := Nat.ceil (2 * (s : ℝ) ^ 2 / ε)
   let k : ℕ := Nat.clog N M + 1
   have hM_ge2 : 2 ≤ M := by
-    have h8 : (8 : ℝ) ≤ 2 * (s : ℝ) ^ 2 / ε := by
+    have h2div : (2 : ℝ) ≤ 2 * (s : ℝ) ^ 2 / ε := by
       rw [le_div_iff₀ hε0]
-      have hsR : (2 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs_ge2
+      have hsR : (1 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs_ge1
       nlinarith
-    have h2 : (2 : ℝ) ≤ (M : ℝ) := le_trans (by norm_num) (h8.trans (Nat.le_ceil _))
+    have h2 : (2 : ℝ) ≤ (M : ℝ) := le_trans h2div (Nat.le_ceil _)
     exact_mod_cast h2
   have hNpow_k : 4 * (s : ℝ) ^ 2 / ε ≤ (N : ℝ) ^ k := by
     have h1 : (M : ℝ) ≤ (N : ℝ) ^ (Nat.clog N M) := by
@@ -535,7 +537,7 @@ theorem theorem_smabp_to_balanced_chain {X F : Type*} {N : ℕ} [Fintype X] [Dec
     nlinarith [pow_nonneg (by positivity : (0 : ℝ) ≤ N) (Nat.clog N M)]
   have hk_log : (k : ℝ) ≤ 2 * (Real.log ((s : ℝ) * (n : ℝ) / ε) / Real.log (N : ℝ)) + 2 := by
     set Xr : ℝ := (s : ℝ) * (n : ℝ) / ε
-    have hsR : (2 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs_ge2
+    have hsR : (1 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs_ge1
     have hnR : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
     have hNR : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
     have hlogN_pos : 0 < Real.log (N : ℝ) := Real.log_pos (by linarith)
@@ -632,8 +634,8 @@ theorem theorem_smabp_to_balanced_chain {X F : Type*} {N : ℕ} [Fintype X] [Dec
       have h1 : (ε / (2 * (s : ℝ) ^ 2)) * (N : ℝ) ^ (n / 2) < ε * (N : ℝ) ^ (n / 2) := by
         have hlt : ε / (2 * (s : ℝ) ^ 2) < ε := by
           rw [div_lt_iff₀ (by positivity)]
-          have hsR : (2 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs_ge2
-          have hs4 : (4 : ℝ) ≤ (s : ℝ) ^ 2 := by nlinarith
+          have hsR : (1 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs_ge1
+          have hs1 : (1 : ℝ) ≤ (s : ℝ) ^ 2 := by nlinarith
           nlinarith
         exact mul_lt_mul_of_pos_right hlt (by positivity)
       linarith [pow_nonneg (by positivity : (0 : ℝ) ≤ N) (n / 2 - (partSum f S).natAbs)]
@@ -867,17 +869,21 @@ structure IntervalSMABP (X F : Type*) (N : ℕ) [Fintype X] [DecidableEq X] [Com
   edge_label_vars : ∀ u v x a, abp.edge u v = true →
     (abp.label u v).coeff (x, a) ≠ 0 → x ∈ vset v \ vset u
 
+attribute [nolint defsWithUnderscore]
+  IntervalSMABP.π IntervalSMABP.abp IntervalSMABP.layer IntervalSMABP.vset
+
 /-- A finite sum of interval set-multilinear ABPs (Section 5.5). -/
 structure SumIntervalSMABP (X F : Type*) (N : ℕ) [Fintype X] [DecidableEq X] [CommSemiring F] where
   /-- Summand interval set-multilinear ABPs. -/
   terms : List (IntervalSMABP X F N)
 
 /-- Total size of a sum of interval set-multilinear ABPs. -/
-@[expose] def SumIntervalSMABP.size {X F : Type*} {N : ℕ} [Fintype X] [DecidableEq X]
-    [CommSemiring F] (S : SumIntervalSMABP X F N) : ℕ :=
+@[expose, nolint defsWithUnderscore] def SumIntervalSMABP.size {X F : Type*} {N : ℕ}
+    [Fintype X] [DecidableEq X] [CommSemiring F] (S : SumIntervalSMABP X F N) : ℕ :=
   (S.terms.map fun A => A.abp.size).sum
 
 /-- Polynomial computed by a sum of interval set-multilinear ABPs. -/
+@[nolint defsWithUnderscore]
 noncomputable def SumIntervalSMABP.eval {X F : Type*} {N : ℕ} [Fintype X] [DecidableEq X]
     [CommSemiring F] (S : SumIntervalSMABP X F N) : MvPolynomial (X × Fin N) F :=
   (S.terms.map fun A => A.abp.toMlABP.eval).sum

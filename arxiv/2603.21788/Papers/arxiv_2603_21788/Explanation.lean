@@ -1085,7 +1085,7 @@ theorem example3_true_true_gt [DecidableEq Var]
   rw [explChoices]
   simp [hPb, hQb, hgt, not_lt_of_gt hgt]
 
-/-- `Example 4` (`\label{truetrueor}`, `main.tex:158-160`, equal interest): if `P` and `Q` are
+/-- `Example 4` (`main.tex:158-160`, equal interest): if `P` and `Q` are
 both false and `intr(P) = intr(Q)`, then `expl(P ∧ Q)` admits either `expl(P)` or `expl(Q)`. -/
 theorem example4_false_false_eq [DecidableEq Var]
     [LinearOrder α] (I : Interpretation Sig) (env : Var → Sig.U) (atomIntr : GroundAtom Sig → α)
@@ -1098,7 +1098,7 @@ theorem example4_false_false_eq [DecidableEq Var]
   rw [explChoices]
   simp [hPb, hQb, heq]
 
-/-- `Example 4` (`\label{truetrueor}`, `main.tex:158-160`, strict inequality): if `P` and `Q` are
+/-- `Example 4` (`main.tex:158-160`, strict inequality): if `P` and `Q` are
 both false and `intr(P) > intr(Q)`, then `expl(P ∧ Q)` chooses the lesser-interest explanation
 `expl(Q)`. -/
 theorem example4_false_false_gt [DecidableEq Var]
@@ -1112,16 +1112,38 @@ theorem example4_false_false_gt [DecidableEq Var]
   simp [hPb, hQb, hgt, not_lt_of_gt hgt]
 
 /-- Section 5 iterative fault exclusion (`main.tex:513-517`): if `P` and `Q` are both false in an
-initial counterexample `I₁`, and excluding the fault behind `P` produces a new counterexample `I₂`
-where `P` holds while `Q` remains false, then `expl(P ∧ Q)` under `I₂` is necessarily `expl(Q)`,
-regardless of the relative interest measures of `P` and `Q`. -/
+initial counterexample `I₁`, then `intr(P ∧ Q) = min (intr(P)) (intr(Q))` and whichever conjunct has
+at most the interest of the other is included in `expl(P ∧ Q)`. If excluding that fault yields a
+new counterexample `I₂` where `P` holds while `Q` remains false, then `expl(P ∧ Q)` and
+`intr(P ∧ Q)` under `I₂` necessarily equal `expl(Q)` and `intr(Q)`, regardless of the relative
+interest measures of `P` and `Q`. -/
 theorem iterative_fault_exclusion_explains_second
     [DecidableEq Var] [LinearOrder α] (I₁ I₂ : Interpretation Sig) (env : Var → Sig.U)
     (atomIntr : GroundAtom Sig → α) (P Q : Formula Sig Var)
-    (_hP₁ : ¬ Sat I₁ env P) (_hQ₁ : ¬ Sat I₁ env Q)
+    (hP₁ : ¬ Sat I₁ env P) (hQ₁ : ¬ Sat I₁ env Q)
     (hP₂ : Sat I₂ env P) (hQ₂ : ¬ Sat I₂ env Q) :
-    explChoices I₂ env atomIntr (.and P Q) = explChoices I₂ env atomIntr Q :=
-  (example2_true_false_and I₂ env atomIntr P Q hP₂ hQ₂).1
+    (intr I₁ env atomIntr (.and P Q) = min (intr I₁ env atomIntr P) (intr I₁ env atomIntr Q) ∧
+      (intr I₁ env atomIntr P ≤ intr I₁ env atomIntr Q →
+        explChoices I₁ env atomIntr P ⊆ explChoices I₁ env atomIntr (.and P Q)) ∧
+      (intr I₁ env atomIntr Q ≤ intr I₁ env atomIntr P →
+        explChoices I₁ env atomIntr Q ⊆ explChoices I₁ env atomIntr (.and P Q))) ∧
+    (explChoices I₂ env atomIntr (.and P Q) = explChoices I₂ env atomIntr Q ∧
+      intr I₂ env atomIntr (.and P Q) = intr I₂ env atomIntr Q) := by
+  have hPb₁ : evalB I₁ env P = false := Bool.eq_false_iff.mpr hP₁
+  have hQb₁ : evalB I₁ env Q = false := Bool.eq_false_iff.mpr hQ₁
+  refine ⟨⟨?_, ?_, ?_⟩, (example2_true_false_and I₂ env atomIntr P Q hP₂ hQ₂).1,
+    (example2_true_false_and I₂ env atomIntr P Q hP₂ hQ₂).2.1⟩
+  · rw [intr]; simp [hPb₁, hQb₁]
+  · intro hle
+    rcases lt_or_eq_of_le hle with hlt | heq
+    · rw [explChoices_and_comm, example4_false_false_gt I₁ env atomIntr Q P hQ₁ hP₁ hlt]
+    · rw [example4_false_false_eq I₁ env atomIntr P Q hP₁ hQ₁ heq]
+      exact Finset.subset_union_left
+  · intro hle
+    rcases lt_or_eq_of_le hle with hlt | heq
+    · rw [example4_false_false_gt I₁ env atomIntr P Q hP₁ hQ₁ hlt]
+    · rw [example4_false_false_eq I₁ env atomIntr P Q hP₁ hQ₁ heq.symm]
+      exact Finset.subset_union_right
 
 /-- Contrasting interest measure choosing the *maximum* interest on the false-false conjunction
 case (`main.tex:250`). -/

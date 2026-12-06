@@ -42,15 +42,15 @@ proofs.
 | :--- | :--- | :--- |
 | Definition 1 (`def:obs`, L534–540) | `Defs.lean` | `ObsEquiv`, `outputProb`, `outputProj`, `obsEquiv_of_global_phase` |
 | Definition 2 (`def:adm`, L554–579) | `Defs.lean` | `Admissible`, `ApproxAdmissible`, `AdmissibleLiteral` |
-| Lemma 1 (`lem:gate`, L588–627) | `Soundness.lean` | `gate_soundness`, `gate_soundness_of_overapprox`, `gate_soundness_approx`, `gate_soundness_approx_dist`, `exists_diagonalUnitary_of_pointwise_phase` |
+| Lemma 1 (`lem:gate`, L588–627) | `Soundness.lean` | `gate_soundness`, `gate_soundness_of_overapprox`, `gate_soundness_approx`, `gate_soundness_approx_dist`, `exists_diagonalUnitary_of_pointwise_phase`, `admissible_of_pointwise_phase` |
 | Corollary 1 (`cor:approx`, L629–649) | `Soundness.lean` | `bounded_approx_composition`, `bounded_approx_composition_dist` |
 | Lemma 2 (`lem:over`, L658–681) | `Soundness.lean` | `reachable_overapprox_soundness`, `reachable_overapprox_soundness_approx` |
 | Theorem 1 (`thm:sound`, L683–718) | `Soundness.lean` | `allExact`, `compositional_soundness`, `compositional_soundness_reflTransGen` |
 | Section 4.1 (`\Reach(g)`, L433–453) | `ContextAndPass.lean` | `imgGate`, `forwardReach`, `exactReachableBasis_subset_forwardReach`, `imgGate_basisPerm_eq` |
-| Section 3.3 (error model, L319–348) | `ContextAndPass.lean` | `additiveInfidelity`, `exactInfidelity`, `additiveInfidelity_sub_exactInfidelity_le`, `uniform_infidelity_order_preserving` |
+| Section 3.3 (error model, L319–348) | `ContextAndPass.lean` | `additiveInfidelity`, `exactInfidelity`, `additiveInfidelity_sub_exactInfidelity_le`, `uniform_infidelity_order_preserving`, `heterogeneous_infidelity_not_order_preserving`, `heterogeneous_infidelity_order_preserving_of_gap` |
 | Section 4.2 (greedy selection, L455–483) | `ContextAndPass.lean` | `circuitBudget`, `separable_greedy_optimal`, `exists_separable_greedy_optimum` |
 | Algorithm 1 (`alg:pass`, L365–395) | `ContextAndPass.lean` | `annihilateAdjacentPairs_matrix_eq`, `verifiedPass`, `verifiedPass_sound`, `verifiedPassBudget_le_exact`, `structuralReduce_and_verifiedPass_sound` |
-| Section 4.5 (Figure 1, L731–791) | `ContextAndPass.lean` | `compute_uncompute_exact_cancel`, `fig1a_compute_uncompute_witness`, `phase_sensitive_hadamard_not_admissible` |
+| Section 4.5 (Figure 1, L731–791) | `ContextAndPass.lean` | `compute_uncompute_exact_cancel`, `fig1a_compute_uncompute_witness`, `fig1b_literal_hadamard_admissible`, `phase_sensitive_hadamard_not_admissible` |
 | Section 5.2 (control-drop & `√2`, L1096–1157) | `ContextAndPass.lean` | `control_drop_identity_admissible`, `control_drop_cnot_fst_admissible`, `control_drop_identity_deviation_quantized`, `control_drop_cnot_fst_deviation_quantized`, `control_drop_identity_approx_threshold`, `approx_composition_witness` |
 
 ## Formalization Notes
@@ -80,6 +80,9 @@ proofs.
      — restores Lemma 1 (`gate_soundness`), Corollary 1 (`bounded_approx_composition`), Lemma 2
      (`reachable_overapprox_soundness`), and Theorem 1 (`compositional_soundness`) in full, while
      rejecting the unsafe Hadamard-suffix example (`phase_sensitive_hadamard_not_admissible`).
+     `admissible_of_pointwise_phase` verifies that for any basis-permuting gate, pointwise
+     up-to-phase agreement on basis states `x ∈ S` together with downstream unobservability on
+     `reachableSubspace S` implies `Admissible`.
    - **Classical-prefix characterization**: `gate_soundness_literal_of_classical_prefix` confirms
      that when every reachable prefix output `V |x⟩` is itself a computational basis state,
      `AdmissibleLiteral` is sufficient for observational equivalence.
@@ -93,9 +96,29 @@ proofs.
    decompositions and exact-on-reachable control-drops under a single `Admissible` predicate.
 
 3. **Error-model monotonicity (`main.tex:340–342`)**:
-   The exact order-preservation between the additive surrogate `∑ ε_e` and multiplicative
-   infidelity `1 - ∏ (1 - ε_e)` holds under uniform calibrated two-qubit error rates `ε_e = p ∈
-   (0, 1)` (`uniform_infidelity_order_preserving`), which matches the uniform `p_{2q}` hardware
-   model used throughout the paper's evaluation; for general heterogeneous `ε_e ∈ [0, 1]`, we
-   prove the non-asymptotic quadratic bound `0 ≤ ∑ ε_e - (1 - ∏ (1 - ε_e)) ≤ (∑ ε_e)² / 2`
-   (`additiveInfidelity_sub_exactInfidelity_le`).
+   Section 3.3 states in general that the additive surrogate `∑ ε_e` is monotone in the exact
+   multiplicative infidelity `1 - ∏ (1 - ε_e)` and therefore order-preserving for selection. For
+   heterogeneous gate error rates, however, order-preservation fails even for arbitrarily small
+   errors: `Papers.arxiv_2606_31791.heterogeneous_infidelity_not_order_preserving` constructs, for
+   every `δ > 0`, two error lists in `(0, δ) ∩ (0, 1)` (`[2r - r²/2]` vs. `[r, r]`) whose
+   additive and exact infidelities have strictly opposite order. Exact order-preservation holds under
+   uniform calibrated two-qubit error rates `ε_e = p ∈ (0, 1)`
+   (`uniform_infidelity_order_preserving`), which matches the uniform `p_{2q}` hardware model used
+   throughout the paper's evaluation; for general heterogeneous `ε_e ∈ [0, 1]`, we prove the
+   non-asymptotic quadratic bound `0 ≤ ∑ ε_e - (1 - ∏ (1 - ε_e)) ≤ (∑ ε_e)² / 2`
+   (`additiveInfidelity_sub_exactInfidelity_le`) and show that ranking is preserved whenever the
+   additive gap exceeds `(∑ ε_e)² / 2` (`heterogeneous_infidelity_order_preserving_of_gap`).
+
+4. **Upstream superposition in Figure 1(b) (`main.tex:770–782`)**:
+   The diagram in Figure 1(b) (`main.tex:770–774`) depicts `CCX(q_0, q_1, a)` with ancilla `a`
+   initialized to `|0⟩` and no upstream gates (`V = []`), followed by `H` on `a` and measurement of
+   `a`. Because `a = |0⟩` before `CCX`, for every state `ψ` in the reachable subspace `span {|q_0,
+   q_1, 0⟩}`, `CCX |ψ⟩` has at most one nonzero basis component per `(q_0, q_1)` pair, so a
+   downstream single-qubit Hadamard `H_a` acts only within separate `(q_0, q_1)` fibers and cannot
+   rotate a diagonal phase `D` into a population difference. Accordingly,
+   `Papers.arxiv_2606_31791.fig1b_literal_hadamard_admissible` proves that for the literal `V = []`
+   circuit, every diagonal unitary `D` remains both `Admissible` and observationally equivalent on
+   `R = {x | x 2 = false}`. When an upstream Hadamard prefix `V = [H_a]` prepares `a` in
+   superposition before `CCX`, `H_a` rotates the relative phase into a population difference, and
+   `Papers.arxiv_2606_31791.phase_sensitive_hadamard_not_admissible` proves that both
+   `Admissible` and `ObsEquiv` fail so the verification gate rejects the substitution.

@@ -31,47 +31,48 @@ Positional Numeral System in the Normalized Mersenne Basis* (`arXiv:2609.25091v1
 
 ## Main declarations
 
-* `Papers.«arxiv-2609.25091».existsUnique_isCanonicalFinsupp`,
-  `Papers.«arxiv-2609.25091».isCanonicalFinsupp_iff_eq_greedyFinsupp`,
-  `Papers.«arxiv-2609.25091».len_eq_greedyLen_and_digits_eq_greedyDigits`,
-  `Papers.«arxiv-2609.25091».digits_eq_greedyDigits_of_isCanonicalForm`,
-  `Papers.«arxiv-2609.25091».canonicalFinsuppEquiv`: synthesis of existence and uniqueness into
+* `Papers.arxiv_2609_25091.existsUnique_isCanonicalFinsupp`,
+  `Papers.arxiv_2609_25091.isCanonicalFinsupp_iff_eq_greedyFinsupp`,
+  `Papers.arxiv_2609_25091.len_eq_greedyLen_and_digits_eq_greedyDigits`,
+  `Papers.arxiv_2609_25091.digits_eq_greedyDigits_of_isCanonicalForm`,
+  `Papers.arxiv_2609_25091.canonicalFinsuppEquiv`: synthesis of existence and uniqueness into
   `∃!` characterization, identification of every canonical decomposition with the greedy expansion,
   and the bijection between `ℕ` and canonical `Finsupp` digit sequences.
-* `Papers.«arxiv-2609.25091».linearPotentialSum`, `Papers.«arxiv-2609.25091».linearPotential`,
-  `Papers.«arxiv-2609.25091».linearPotentialNat`,
-  `Papers.«arxiv-2609.25091».quadraticPotentialSum`, `Papers.«arxiv-2609.25091».quadraticPotential`,
-  `Papers.«arxiv-2609.25091».quadraticPotentialNat`: linear ($P_1 = \sum_{k=1}^N c_k k$) and
+* `Papers.arxiv_2609_25091.linearPotentialSum`, `Papers.arxiv_2609_25091.linearPotential`,
+  `Papers.arxiv_2609_25091.linearPotentialNat`,
+  `Papers.arxiv_2609_25091.quadraticPotentialSum`, `Papers.arxiv_2609_25091.quadraticPotential`,
+  `Papers.arxiv_2609_25091.quadraticPotentialNat`: linear ($P_1 = \sum_{k=1}^N c_k k$) and
   quadratic ($P_2 = \sum_{k=1}^N c_k k^2$) Lyapunov weight potentials.
-* `Papers.«arxiv-2609.25091».localSplitAt`, `Papers.«arxiv-2609.25091».LocalSplitStep`,
-  `Papers.«arxiv-2609.25091».RegularSplitStep`,
-  `Papers.«arxiv-2609.25091».evalFinsupp_localSplitAt`,
-  `Papers.«arxiv-2609.25091».linearPotential_localSplitAt`,
-  `Papers.«arxiv-2609.25091».quadraticPotential_localSplitAt`,
-  `Papers.«arxiv-2609.25091».wellFounded_flip_localSplitStep`,
-  `Papers.«arxiv-2609.25091».wellFounded_flip_regularSplitStep`,
-  `Papers.«arxiv-2609.25091».localSplitChain_len_le`,
-  `Papers.«arxiv-2609.25091».exists_localSplitStar_alphabet_le_two`: local splitting transaction
+* `Papers.arxiv_2609_25091.localSplitAt`, `Papers.arxiv_2609_25091.LocalSplitStep`,
+  `Papers.arxiv_2609_25091.RegularSplitStep`,
+  `Papers.arxiv_2609_25091.evalFinsupp_localSplitAt`,
+  `Papers.arxiv_2609_25091.linearPotential_localSplitAt`,
+  `Papers.arxiv_2609_25091.quadraticPotential_localSplitAt`,
+  `Papers.arxiv_2609_25091.wellFounded_flip_localSplitStep`,
+  `Papers.arxiv_2609_25091.wellFounded_flip_regularSplitStep`,
+  `Papers.arxiv_2609_25091.localSplitChain_len_le`,
+  `Papers.arxiv_2609_25091.exists_localSplitStar_alphabet_le_two`: local splitting transaction
   $3 M_k \to M_{k+1} + 2 M_{k-1}$ (and boundary $3 M_1 \to M_2$), exact drops $\Delta P_1 = -1$ and
   $\Delta P_2 = 3 - 2 k \le -1$, well-foundedness, step bound, and reduction to $\{0, 1, 2\}$.
-* `Papers.«arxiv-2609.25091».errata_localSplit_not_canonical_five`,
-  `Papers.«arxiv-2609.25091».two_mul_mersenneNorm_add_eq`,
-  `Papers.«arxiv-2609.25091».carrySplitAt`, `Papers.«arxiv-2609.25091».CarrySplitStep`,
-  `Papers.«arxiv-2609.25091».wellFounded_flip_carrySplitStep`,
-  `Papers.«arxiv-2609.25091».isCanonicalFinsupp_iff_carrySplitNormal`,
-  `Papers.«arxiv-2609.25091».exists_carrySplitStar_isCanonicalFinsupp`: witness at $x = 5$
+* `Papers.arxiv_2609_25091.errata_localSplit_not_canonical_five`,
+  `Papers.arxiv_2609_25091.two_mul_mersenneNorm_add_eq`,
+  `Papers.arxiv_2609_25091.carrySplitAt`, `Papers.arxiv_2609_25091.CarrySplitStep`,
+  `Papers.arxiv_2609_25091.wellFounded_flip_carrySplitStep`,
+  `Papers.arxiv_2609_25091.isCanonicalFinsupp_iff_carrySplitNormal`,
+  `Papers.arxiv_2609_25091.exists_carrySplitStar_isCanonicalFinsupp`: witness at $x = 5$
   showing `LocalSplitStep` normal forms need not be canonical, and generalized carry-split cascade
   $2 M_m + M_j \to M_{m+1} + 2 M_{j-1}$ ($1 \le j \le m$) confluent to `greedyFinsupp x`.
-* `Papers.«arxiv-2609.25091».reverseSplitSignedAt`,
-  `Papers.«arxiv-2609.25091».evalSignedSum_reverseSplitSignedAt`,
-  `Papers.«arxiv-2609.25091».appendixC_cascade_seven`,
-  `Papers.«arxiv-2609.25091».evalSignedSum_spectralCoeff_eq_evalFinsupp_greedyFinsupp`: reverse
+* `Papers.arxiv_2609_25091.reverseSplitSignedAt`,
+  `Papers.arxiv_2609_25091.evalSignedSum_reverseSplitSignedAt`,
+  `Papers.arxiv_2609_25091.appendixC_cascade_seven`,
+  `Papers.arxiv_2609_25091.evalSignedSum_spectralCoeff_eq_evalFinsupp_greedyFinsupp`: reverse
   splitting on signed basis sums, six-step cascade on $x = 7$, and general spectral-canonical
   evaluation equivalence.
 
 ## Source correspondence
 
-* Abstract, Section 1, Theorems 4.2 and 5.1, and Section 6 (`\label{sec:conclusion}`):
+* Abstract, Section 1, Theorems 4.2 and 5.1, and Section 6
+  (`dyachenko_norm_mersenn_eng.tex:384-391`):
   `existsUnique_isCanonicalFinsupp`, `eq_greedyFinsupp_of_isCanonicalFinsupp`,
   `isCanonicalFinsupp_iff_eq_greedyFinsupp`, `len_eq_greedyLen_and_digits_eq_greedyDigits`,
   `digits_eq_greedyDigits_of_isCanonicalForm`, and `canonicalFinsuppEquiv`.
@@ -84,7 +85,7 @@ Positional Numeral System in the Normalized Mersenne Basis* (`arXiv:2609.25091v1
   $\Delta P_2 = 3 - 2 k \le -1$ for $k \ge 2$): `quadraticPotentialSum`, `quadraticPotential`,
   `quadraticPotentialNat`, `quadraticPotential_localSplitAt`,
   `quadraticPotential_localSplitAt_le_neg_one`, and `wellFounded_flip_regularSplitStep`.
-* Appendix C (`\label{app:equivalence}`, lines 538–565, Equation (39)): `reverseSplitSignedAt`,
+* Appendix C (`dyachenko_norm_mersenn_eng.tex:538-565`, Equation (39)): `reverseSplitSignedAt`,
   `evalSignedSum_reverseSplitSignedAt`, `appendixC_cascade_seven`,
   `evalSignedSum_spectralCoeff_seven_eq`, `evalFinsupp_greedyFinsupp_seven_eq`, and
   `evalSignedSum_spectralCoeff_eq_evalFinsupp_greedyFinsupp`.
@@ -829,5 +830,10 @@ theorem evalSignedSum_spectralCoeff_eq_evalFinsupp_greedyFinsupp (x : ℕ) :
     evalSignedSum (spectralLen x) (spectralCoeff x) = evalFinsupp (greedyFinsupp x) :=
   evalSignedSum_eq_evalFinsupp_of_isSpectralForm (isSpectralForm_spectralCoeff x)
     (isCanonicalFinsupp_greedyFinsupp x)
+
+attribute [nolint defsWithUnderscore]
+  canonicalFinsuppEquiv linearPotentialSum linearPotential linearPotentialNat quadraticPotentialSum
+  quadraticPotential quadraticPotentialNat localSplitAt LocalSplitStep RegularSplitStep carrySplitAt
+  CarrySplitStep reverseSplitSignedAt
 
 end Papers.arxiv_2609_25091

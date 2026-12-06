@@ -84,10 +84,9 @@ Corresponds to `arXiv_version_1.tex`:
   `exists_monotoneTM_solomonoffSemimeasure_eq_on_nonempty`,
   `exists_monotoneTM_solomonoffSemimeasure_eq_of_nil_eq_one`,
   `isUniversalSemimeasureEnumNonempty_enumMonotoneTM`.
-- Section 2.2 (lines 97–165, Lemma 2.1 `\label{lm:optimal-neq-utm}`, Lemma 2.2
-  `\label{lm:surjective-neq-optimal}`, Lemma 2.3 `\label{lm:universal-subsets}`, and Wood et al.
-  2013 Lemma 10): `IsSurjectiveTM`, `IsOptimalTM`, `IsUniversalByAdjunction`, `IsStrictWoodUTM`,
-  `canonicalUTM`, `infinite_emulatesWithPrefix_of_isUniversalByAdjunction`,
+- Section 2.2 (lines 97–165, Lemmas 2.1, 2.2, and 2.3, and Wood et al. 2013 Lemma 10):
+  `IsSurjectiveTM`, `IsOptimalTM`, `IsUniversalByAdjunction`, `IsStrictWoodUTM`, `canonicalUTM`,
+  `infinite_emulatesWithPrefix_of_isUniversalByAdjunction`,
   `solomonoffSemimeasure_mem_universalMixtureClassNonempty_of_isUniversalByAdjunction`,
   `exists_isOptimalTM_not_isUniversalByAdjunction`, `not_isOptimalTM_identityTM`,
   `exists_isSurjectiveTM_not_isOptimalTM`, `IsUniversalByAdjunction.isOptimalTM`,
@@ -108,7 +107,7 @@ Corresponds to `arXiv_version_1.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_01005
 
@@ -179,12 +178,12 @@ theorem containsAllUniversalMixturesNonempty_enumMonotoneTM :
 
 /-- A monotone Turing machine `U` is *surjective* (universal by surjection) if every binary output
 string `x : List Bool` is coded for by some finite input string `s : List Bool` on `U`. -/
-def IsSurjectiveTM (U : MonotoneTM) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsSurjectiveTM (U : MonotoneTM) : Prop :=
   ∀ x : List Bool, ∃ s : List Bool, U.CodesFor s x
 
 /-- Definitional unfolding of `IsSurjectiveTM`. -/
 lemma isSurjectiveTM_def (U : MonotoneTM) :
-    IsSurjectiveTM U = (∀ x : List Bool, ∃ s : List Bool, U.CodesFor s x) := rfl
+    IsSurjectiveTM U = (∀ x : List Bool, ∃ s : List Bool, U.CodesFor s x) := by rfl
 
 /-- Logical characterization of `IsSurjectiveTM`. -/
 @[simp, grind =] lemma isSurjectiveTM_iff {U : MonotoneTM} :
@@ -222,14 +221,14 @@ theorem not_isSurjectiveTM_allZeroesTM : ¬ IsSurjectiveTM allZeroesTM := by
 
 /-- A monotone Turing machine `U` is *optimal* if its Solomonoff semimeasure multiplicatively
 dominates the Solomonoff semimeasure of every monotone Turing machine `V`. -/
-def IsOptimalTM (U : MonotoneTM) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsOptimalTM (U : MonotoneTM) : Prop :=
   ∀ V : MonotoneTM, ∃ c : ℝ, 0 < c ∧
     ∀ x : List Bool, c * solomonoffSemimeasure V x ≤ solomonoffSemimeasure U x
 
 /-- Definitional unfolding of `IsOptimalTM`. -/
 lemma isOptimalTM_def (U : MonotoneTM) :
     IsOptimalTM U = (∀ V : MonotoneTM, ∃ c : ℝ, 0 < c ∧
-      ∀ x : List Bool, c * solomonoffSemimeasure V x ≤ solomonoffSemimeasure U x) := rfl
+      ∀ x : List Bool, c * solomonoffSemimeasure V x ≤ solomonoffSemimeasure U x) := by rfl
 
 /-- Logical characterization of `IsOptimalTM`. -/
 @[simp, grind =] lemma isOptimalTM_iff {U : MonotoneTM} :
@@ -279,12 +278,12 @@ theorem exists_isSurjectiveTM_not_isOptimalTM :
 
 /-- An indexed family `V : ℕ → MonotoneTM` is an *enumeration of all monotone Turing machines* if
 every monotone Turing machine `M` is coding-equivalent to `V i` for some `i : ℕ`. -/
-def IsTMEnumeration (V : ℕ → MonotoneTM) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsTMEnumeration (V : ℕ → MonotoneTM) : Prop :=
   ∀ M : MonotoneTM, ∃ i : ℕ, (V i).CodingEquiv M
 
 /-- Definitional unfolding of `IsTMEnumeration`. -/
 lemma isTMEnumeration_def (V : ℕ → MonotoneTM) :
-    IsTMEnumeration V = (∀ M : MonotoneTM, ∃ i : ℕ, (V i).CodingEquiv M) := rfl
+    IsTMEnumeration V = (∀ M : MonotoneTM, ∃ i : ℕ, (V i).CodingEquiv M) := by rfl
 
 /-- Logical characterization of `IsTMEnumeration`. -/
 @[simp, grind =] lemma isTMEnumeration_iff {V : ℕ → MonotoneTM} :
@@ -296,13 +295,13 @@ theorem isTMEnumeration_enumMonotoneTM : IsTMEnumeration enumMonotoneTM :=
 
 /-- A map `p : ℕ → List Bool` is a *prefix-free encoding* of natural numbers into binary words if it
 is injective and its range `Set.range p` is prefix-free. -/
-def IsPrefixFreeEncoding (p : ℕ → List Bool) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsPrefixFreeEncoding (p : ℕ → List Bool) : Prop :=
   Function.Injective p ∧ InformationTheory.IsPrefixFree (Set.range p)
 
 /-- Definitional unfolding of `IsPrefixFreeEncoding`. -/
 lemma isPrefixFreeEncoding_def (p : ℕ → List Bool) :
     IsPrefixFreeEncoding p =
-      (Function.Injective p ∧ InformationTheory.IsPrefixFree (Set.range p)) := rfl
+      (Function.Injective p ∧ InformationTheory.IsPrefixFree (Set.range p)) := by rfl
 
 /-- Logical characterization of `IsPrefixFreeEncoding`. -/
 @[simp, grind =] lemma isPrefixFreeEncoding_iff {p : ℕ → List Bool} :
@@ -333,10 +332,11 @@ theorem IsPrefixFreeEncoding.disjoint_wordCylinder {p : ℕ → List Bool}
 
 /-- Canonical self-delimiting unary prefix-free encoding `i ↦ 0^i 1`
 (`Computability.encodeWithIndex i [] = Computability.natAsString i ++ [true]`). -/
+@[nolint defsWithUnderscore]
 def unaryPrefixCode (i : ℕ) : List Bool := Computability.encodeWithIndex i []
 
 /-- Definitional unfolding of `unaryPrefixCode`. -/
-lemma unaryPrefixCode_def (i : ℕ) : unaryPrefixCode i = Computability.encodeWithIndex i [] := rfl
+lemma unaryPrefixCode_def (i : ℕ) : unaryPrefixCode i = Computability.encodeWithIndex i [] := by rfl
 
 /-- The length of `unaryPrefixCode i` is `i + 1`. -/
 @[simp, grind =] lemma length_unaryPrefixCode (i : ℕ) : (unaryPrefixCode i).length = i + 1 := by
@@ -354,12 +354,13 @@ theorem isPrefixFreeEncoding_encodeWithIndex_nil :
 
 /-- Monotone Turing machine `U` *emulates* `V` with prefix `p : List Bool` if prepending `p` to any
 input `s` on `U` codes for the exact same output strings as `s` on `V`. -/
+@[expose, nolint defsWithUnderscore]
 def EmulatesWithPrefix (U V : MonotoneTM) (p : List Bool) : Prop :=
   ∀ s x : List Bool, U.CodesFor (p ++ s) x ↔ V.CodesFor s x
 
 /-- Definitional unfolding of `EmulatesWithPrefix`. -/
 lemma emulatesWithPrefix_def (U V : MonotoneTM) (p : List Bool) :
-    EmulatesWithPrefix U V p = (∀ s x : List Bool, U.CodesFor (p ++ s) x ↔ V.CodesFor s x) := rfl
+    EmulatesWithPrefix U V p = (∀ s x : List Bool, U.CodesFor (p ++ s) x ↔ V.CodesFor s x) := by rfl
 
 /-- Logical characterization of `EmulatesWithPrefix`. -/
 @[simp, grind =] lemma emulatesWithPrefix_iff {U V : MonotoneTM} {p : List Bool} :
@@ -491,6 +492,7 @@ theorem add_two_inv_pow_mul_solomonoffSemimeasure_le_of_disjoint
 /-- A monotone Turing machine `U` is *universal by adjunction* (a *UTM*) if there exist an
 enumeration `V : ℕ → MonotoneTM` of all monotone Turing machines and a prefix-free encoding
 `p : ℕ → List Bool` such that `U` emulates `V i` with prefix `p i` for every `i : ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 def IsUniversalByAdjunction (U : MonotoneTM) : Prop :=
   ∃ (V : ℕ → MonotoneTM) (p : ℕ → List Bool),
     IsTMEnumeration V ∧ IsPrefixFreeEncoding p ∧ ∀ i : ℕ, EmulatesWithPrefix U (V i) (p i)
@@ -498,7 +500,8 @@ def IsUniversalByAdjunction (U : MonotoneTM) : Prop :=
 /-- Definitional unfolding of `IsUniversalByAdjunction`. -/
 lemma isUniversalByAdjunction_def (U : MonotoneTM) :
     IsUniversalByAdjunction U = (∃ (V : ℕ → MonotoneTM) (p : ℕ → List Bool),
-      IsTMEnumeration V ∧ IsPrefixFreeEncoding p ∧ ∀ i : ℕ, EmulatesWithPrefix U (V i) (p i)) := rfl
+      IsTMEnumeration V ∧ IsPrefixFreeEncoding p ∧
+        ∀ i : ℕ, EmulatesWithPrefix U (V i) (p i)) := by rfl
 
 /-- Logical characterization of `IsUniversalByAdjunction`. -/
 @[simp, grind =] lemma isUniversalByAdjunction_iff {U : MonotoneTM} :
@@ -508,7 +511,7 @@ lemma isUniversalByAdjunction_def (U : MonotoneTM) :
 
 /-- A monotone Turing machine `U` is a *strict Wood et al. UTM* if it is universal by adjunction via
 `(V, p)` and produces no nonempty output on any input `s` that does not begin with some `p i`. -/
-def IsStrictWoodUTM (U : MonotoneTM) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsStrictWoodUTM (U : MonotoneTM) : Prop :=
   ∃ (V : ℕ → MonotoneTM) (p : ℕ → List Bool),
     IsTMEnumeration V ∧ IsPrefixFreeEncoding p ∧ (∀ i : ℕ, EmulatesWithPrefix U (V i) (p i)) ∧
       ∀ s x : List Bool, x ≠ [] → U.CodesFor s x → ∃ i : ℕ, p i <+: s
@@ -517,7 +520,7 @@ def IsStrictWoodUTM (U : MonotoneTM) : Prop :=
 lemma isStrictWoodUTM_def (U : MonotoneTM) :
     IsStrictWoodUTM U = (∃ (V : ℕ → MonotoneTM) (p : ℕ → List Bool),
       IsTMEnumeration V ∧ IsPrefixFreeEncoding p ∧ (∀ i : ℕ, EmulatesWithPrefix U (V i) (p i)) ∧
-        ∀ s x : List Bool, x ≠ [] → U.CodesFor s x → ∃ i : ℕ, p i <+: s) := rfl
+        ∀ s x : List Bool, x ≠ [] → U.CodesFor s x → ∃ i : ℕ, p i <+: s) := by rfl
 
 /-- Logical characterization of `IsStrictWoodUTM`. -/
 @[simp, grind =] lemma isStrictWoodUTM_iff {U : MonotoneTM} :
@@ -570,6 +573,7 @@ theorem infinite_emulatesWithPrefix_of_isUniversalByAdjunction
 
 /-- Step-output function of `utmOfEnum V`, dispatching on `Computability.decodeWithIndex s` to
 `(V i).stepOutput t r` (or `[]` when `decodeWithIndex s = none`). -/
+@[nolint defsWithUnderscore]
 def utmOfEnumStepOutput (V : ℕ → MonotoneTM) (t : ℕ) (s : List Bool) : List Bool :=
   Option.casesOn (Computability.decodeWithIndex s) [] fun p ↦ (V p.1).stepOutput t p.2
 
@@ -588,7 +592,7 @@ lemma computable_utmOfEnumStepOutput (V : ℕ → MonotoneTM)
 /-- Universal monotone Turing machine constructed from a uniformly computable family
 `V : ℕ → MonotoneTM` by parsing the unary self-delimiting prefix `0^i 1` via
 `Computability.decodeWithIndex`. -/
-def utmOfEnum (V : ℕ → MonotoneTM)
+@[nolint defsWithUnderscore] def utmOfEnum (V : ℕ → MonotoneTM)
     (hV : Computable (fun q : (ℕ × ℕ) × List Bool ↦ (V q.1.1).stepOutput q.1.2 q.2)) :
     MonotoneTM where
   stepOutput := utmOfEnumStepOutput V
@@ -615,7 +619,7 @@ def utmOfEnum (V : ℕ → MonotoneTM)
 @[simp] lemma utmOfEnum_stepOutput (V : ℕ → MonotoneTM)
     (hV : Computable (fun q : (ℕ × ℕ) × List Bool ↦ (V q.1.1).stepOutput q.1.2 q.2))
     (t : ℕ) (s : List Bool) :
-    (utmOfEnum V hV).stepOutput t s = utmOfEnumStepOutput V t s := rfl
+    (utmOfEnum V hV).stepOutput t s = utmOfEnumStepOutput V t s := by rfl
 
 private lemma utmOfEnumStepOutput_encodeWithIndex (V : ℕ → MonotoneTM)
     (t : ℕ) (i : ℕ) (s : List Bool) :
@@ -686,7 +690,7 @@ theorem solomonoffSemimeasure_utmOfEnum_of_ne_nil (V : ℕ → MonotoneTM)
 
 /-- The canonical universal monotone Turing machine `canonicalUTM`, dispatching on
 `Computability.decodeWithIndex s` to `enumMonotoneTM`. -/
-def canonicalUTM : MonotoneTM :=
+@[nolint defsWithUnderscore] def canonicalUTM : MonotoneTM :=
   utmOfEnum enumMonotoneTM computable_enumMonotoneTM_stepOutput
 
 /-- `canonicalUTM` emulates `enumMonotoneTM i` with prefix `Computability.encodeWithIndex i []`. -/
@@ -705,7 +709,7 @@ theorem isUniversalByAdjunction_canonicalUTM : IsUniversalByAdjunction canonical
 /-! ### Part 3: Wood et al. Lemma 10, Lemmas 2.1 & 2.3, and Section 2.3 Error Bounds -/
 
 /-- Shifted monotone Turing machine `shiftTM U q`, running `U` on input `q ++ s`. -/
-def shiftTM (U : MonotoneTM) (q : List Bool) : MonotoneTM where
+@[expose, nolint defsWithUnderscore] def shiftTM (U : MonotoneTM) (q : List Bool) : MonotoneTM where
   stepOutput t s := U.stepOutput t (q ++ s)
   computable_stepOutput :=
     (U.computable_stepOutput.comp Computable.fst
@@ -718,7 +722,7 @@ def shiftTM (U : MonotoneTM) (q : List Bool) : MonotoneTM where
 /-- Every monotone Turing machine `U` emulates `shiftTM U q` with prefix `q`. -/
 theorem emulatesWithPrefix_shiftTM (U : MonotoneTM) (q : List Bool) :
     EmulatesWithPrefix U (shiftTM U q) q :=
-  fun _ _ ↦ Iff.rfl
+  fun s x ↦ (Iff.rfl : U.CodesFor (q ++ s) x ↔ (shiftTM U q).CodesFor s x)
 
 private lemma solomonoffSemimeasure_eq_sum_stringsOfLength (U : MonotoneTM) (m : ℕ)
     (x : List Bool) :
@@ -866,7 +870,7 @@ private def tailIdentityTM : MonotoneTM where
       exact identityTM.stepOutput_mono ht ⟨u, rfl⟩
 
 @[simp] private lemma tailIdentityTM_stepOutput (t : ℕ) (s : List Bool) :
-    tailIdentityTM.stepOutput t s = s.tail.take t := rfl
+    tailIdentityTM.stepOutput t s = s.tail.take t := by rfl
 
 private lemma isSurjectiveTM_tailIdentityTM : IsSurjectiveTM tailIdentityTM := by
   intro x
@@ -927,7 +931,7 @@ theorem IsOptimalTM.isSurjectiveTM {U : MonotoneTM} (hU : IsOptimalTM U) :
     isSurjectiveTM_iff_solomonoffSemimeasure_pos.mp isSurjectiveTM_identityTM x
   exact (mul_pos hc hpos).trans_le (hle x)
 
-/-- **Lemma 2.3 (`\label{lm:universal-subsets}`, first strict inclusion $A \subsetneq O$)**: The
+/-- **Lemma 2.3 (first strict inclusion $A \subsetneq O$)**: The
 set of universal-by-adjunction monotone Turing machines is a strict subset of the set of optimal
 monotone Turing machines. -/
 theorem setOf_isUniversalByAdjunction_ssubset_isOptimalTM :
@@ -938,7 +942,7 @@ theorem setOf_isUniversalByAdjunction_ssubset_isOptimalTM :
   obtain ⟨U, hopt, hnot⟩ := exists_isOptimalTM_not_isUniversalByAdjunction
   exact ⟨U, hopt, hnot⟩
 
-/-- **Lemma 2.3 (`\label{lm:universal-subsets}`, second strict inclusion $O \subsetneq S$)**: The
+/-- **Lemma 2.3 (second strict inclusion $O \subsetneq S$)**: The
 set of optimal monotone Turing machines is a strict subset of the set of surjective monotone
 Turing machines. -/
 theorem setOf_isOptimalTM_ssubset_isSurjectiveTM :
@@ -950,13 +954,14 @@ theorem setOf_isOptimalTM_ssubset_isSurjectiveTM :
 
 /-- The Kolmogorov complexity $K_U(M)$ of a monotone Turing machine `M` on `U`: the minimum length
 of a prefix `p : List Bool` such that `EmulatesWithPrefix U M p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def machineComplexityOn (U M : MonotoneTM) : ℕ :=
   sInf {n : ℕ | ∃ p : List Bool, p.length = n ∧ EmulatesWithPrefix U M p}
 
 /-- Definitional unfolding of `machineComplexityOn`. -/
 lemma machineComplexityOn_def (U M : MonotoneTM) :
     machineComplexityOn U M =
-      sInf {n : ℕ | ∃ p : List Bool, p.length = n ∧ EmulatesWithPrefix U M p} := rfl
+      sInf {n : ℕ | ∃ p : List Bool, p.length = n ∧ EmulatesWithPrefix U M p} := by rfl
 
 /-- If `EmulatesWithPrefix U M p`, then `machineComplexityOn U M ≤ p.length`. -/
 theorem machineComplexityOn_le_of_emulatesWithPrefix {U M : MonotoneTM} {p : List Bool}
@@ -1033,14 +1038,15 @@ theorem solomonoff_log_loss_le_machineComplexityOn
 
 /-- The class $\mathcal{U}_M$ of Solomonoff priors: enumerable semimeasures agreeing on all nonempty
 strings with `solomonoffSemimeasure U` for some `U` universal by adjunction. -/
-def solomonoffPriorClass : Set (List Bool → ℝ) :=
+@[expose, nolint defsWithUnderscore] def solomonoffPriorClass : Set (List Bool → ℝ) :=
   {μ | IsEnumerableSemimeasure μ ∧
     ∃ U : MonotoneTM, IsUniversalByAdjunction U ∧ EqOnNonempty μ (solomonoffSemimeasure U)}
 
 /-- Definitional unfolding of `solomonoffPriorClass`. -/
 lemma solomonoffPriorClass_def :
     solomonoffPriorClass = {μ | IsEnumerableSemimeasure μ ∧
-      ∃ U : MonotoneTM, IsUniversalByAdjunction U ∧ EqOnNonempty μ (solomonoffSemimeasure U)} := rfl
+      ∃ U : MonotoneTM, IsUniversalByAdjunction U ∧ EqOnNonempty μ (solomonoffSemimeasure U)} := by
+  rfl
 
 /-- Membership characterization for `solomonoffPriorClass`. -/
 @[simp, grind =] lemma mem_solomonoffPriorClass_iff {μ : List Bool → ℝ} :
@@ -1049,14 +1055,14 @@ lemma solomonoffPriorClass_def :
   Iff.rfl
 
 /-- The class of Solomonoff priors induced by strict Wood et al. UTMs (`IsStrictWoodUTM`). -/
-def strictWoodUTMPriorClass : Set (List Bool → ℝ) :=
+@[expose, nolint defsWithUnderscore] def strictWoodUTMPriorClass : Set (List Bool → ℝ) :=
   {μ | IsEnumerableSemimeasure μ ∧
     ∃ U : MonotoneTM, IsStrictWoodUTM U ∧ EqOnNonempty μ (solomonoffSemimeasure U)}
 
 /-- Definitional unfolding of `strictWoodUTMPriorClass`. -/
 lemma strictWoodUTMPriorClass_def :
     strictWoodUTMPriorClass = {μ | IsEnumerableSemimeasure μ ∧
-      ∃ U : MonotoneTM, IsStrictWoodUTM U ∧ EqOnNonempty μ (solomonoffSemimeasure U)} := rfl
+      ∃ U : MonotoneTM, IsStrictWoodUTM U ∧ EqOnNonempty μ (solomonoffSemimeasure U)} := by rfl
 
 /-- Membership characterization for `strictWoodUTMPriorClass`. -/
 @[simp, grind =] lemma mem_strictWoodUTMPriorClass_iff {μ : List Bool → ℝ} :
@@ -1065,14 +1071,14 @@ lemma strictWoodUTMPriorClass_def :
 
 /-- The class $\mathcal{U}_\delta$ of Solomonoff semimeasures over optimal monotone Turing machines.
 -/
-def optimalPriorClass : Set (List Bool → ℝ) :=
+@[expose, nolint defsWithUnderscore] def optimalPriorClass : Set (List Bool → ℝ) :=
   {μ | IsEnumerableSemimeasure μ ∧
     ∃ U : MonotoneTM, IsOptimalTM U ∧ EqOnNonempty μ (solomonoffSemimeasure U)}
 
 /-- Definitional unfolding of `optimalPriorClass`. -/
 lemma optimalPriorClass_def :
     optimalPriorClass = {μ | IsEnumerableSemimeasure μ ∧
-      ∃ U : MonotoneTM, IsOptimalTM U ∧ EqOnNonempty μ (solomonoffSemimeasure U)} := rfl
+      ∃ U : MonotoneTM, IsOptimalTM U ∧ EqOnNonempty μ (solomonoffSemimeasure U)} := by rfl
 
 /-- Membership characterization for `optimalPriorClass`. -/
 @[simp, grind =] lemma mem_optimalPriorClass_iff {μ : List Bool → ℝ} :
@@ -1096,12 +1102,13 @@ theorem optimalPriorClass_eq_setOf_isUniversallyDominantSemimeasure :
 
 /-- Padded machine enumeration placing `M₀` at the first `m` indices `0, ..., m - 1` and shifting
 `enumMonotoneTM` to indices `i ≥ m`. -/
-def paddedEnumTM (M₀ : MonotoneTM) (m : ℕ) (i : ℕ) : MonotoneTM :=
+@[expose, nolint defsWithUnderscore] def paddedEnumTM (M₀ : MonotoneTM) (m : ℕ) (i : ℕ) :
+    MonotoneTM :=
   if i < m then M₀ else enumMonotoneTM (i - m)
 
 /-- Definitional unfolding of `paddedEnumTM`. -/
 lemma paddedEnumTM_def (M₀ : MonotoneTM) (m i : ℕ) :
-    paddedEnumTM M₀ m i = if i < m then M₀ else enumMonotoneTM (i - m) := rfl
+    paddedEnumTM M₀ m i = if i < m then M₀ else enumMonotoneTM (i - m) := by rfl
 
 private lemma paddedEnumTM_of_lt (M₀ : MonotoneTM) {m i : ℕ} (h : i < m) :
     paddedEnumTM M₀ m i = M₀ :=

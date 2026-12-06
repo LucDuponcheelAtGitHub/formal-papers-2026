@@ -33,10 +33,8 @@ remainders $R_n(z)$ together with sharpness of $\gamma \ge 1$ at $q = 1$.
 
 ## Source correspondence
 
-* Subsection 3.3: Lemma 3.4
-  (`\label{lem:foxwright-coeff-logconcave}`, `foxWrightCoeff_logConcave`) and Theorem 3.5
-  (`\label{thm:prabhakar-remainders}`, `prabhakarFourRemainder_turan`,
-  `prabhakarFourRemainder_sharp_of_q_eq_one`).
+* Subsection 3.3: Lemma 3.4 (`foxWrightCoeff_logConcave`) and Theorem 3.5
+  (`prabhakarFourRemainder_turan`, `prabhakarFourRemainder_sharp_of_q_eq_one`).
 
 ## Formalization Notes
 
@@ -54,6 +52,7 @@ namespace Papers.arxiv_2607_02511
 
 /-- One-numerator, one-denominator Fox–Wright series coefficient
 $u_k = \frac{\Gamma(a + A k)}{k!\,\Gamma(b + B k)}$ for $k \in \mathbb{N}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def foxWrightCoeff (a A b B : ℝ) (k : ℕ) : ℝ :=
   Real.Gamma (a + A * k) / ((k.factorial : ℝ) * Real.Gamma (b + B * k))
 
@@ -305,6 +304,7 @@ theorem foxWrightCoeff_logConcave {a A b B : ℝ} (hA0 : 0 < A) (hA1 : A ≤ 1) 
 
 /-- Upper remainder $R_n(z) = E_{\alpha,\beta}^{\gamma,q,n}(z) = \sum_{k \ge n + 1} a_k z^k$
 of the four-parameter Prabhakar series. -/
+@[nolint defsWithUnderscore]
 noncomputable def prabhakarFourRemainder (α β γ q z : ℝ) (n : ℕ) : ℝ :=
   discreteTailSum (fun k ↦ prabhakarFourCoeff α β γ q k * z ^ k) (n + 1)
 

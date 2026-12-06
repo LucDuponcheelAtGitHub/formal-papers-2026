@@ -11,36 +11,37 @@ module
 -/
 
 public import Papers.arxiv_2610_03460.Defs
+import PaperLib.LinearAlgebra.FiniteDimensional.SubspaceCount
 
 /-!
 # Section 3: Subcode Distances under Add-and-Remove for General Matrix Codes
 
-This module formalizes Section 3 (`\label{sec:general}`) of
+This module formalizes Section 3 of
 *"Code distances of matrix rank-metric codes under Add-and-Remove transformations"*
 (`arXiv:2610.03460v1`) by Gianira N. Alfarano, Rakhi Pratihar, and Adrien Vinçotte.
 
 ## Main Results
 
-* `Papers.«arxiv-2610.03460».subcodeDist_Cs_ge_subcodeDist_C` (`\eqref{eq:remove-bound}`),
-  `subcodeDist_D_ge_subcodeDist_Cs` (`\eqref{eq:add-lower}`),
-  `subcodeDist_D_le_subcodeDist_Cs` (`\eqref{eq:add-upper}`),
-  `subcodeDist_D_ge_subcodeDist_C` (`\eqref{eq:general-lower}`),
-  `subcodeDist_D_le_subcodeDist_C` (`\eqref{eq:general-upper}`), and
-  `prop_general_subcodeDist_bounds`: Proposition 5 (`\label{prop:general}`).
-* `Papers.«arxiv-2610.03460».delsarteDual_inf_A_eq_delsarteDual_inf_D`,
+* `Papers.arxiv_2610_03460.subcodeDist_Cs_ge_subcodeDist_C` (Eq. (7)),
+  `subcodeDist_D_ge_subcodeDist_Cs` (Eq. (8)),
+  `subcodeDist_D_le_subcodeDist_Cs` (Eq. (9)),
+  `subcodeDist_D_ge_subcodeDist_C` (Eq. (10)),
+  `subcodeDist_D_le_subcodeDist_C` (Eq. (11)), and
+  `prop_general_subcodeDist_bounds`: Proposition 5.
+* `Papers.arxiv_2610_03460.delsarteDual_inf_A_eq_delsarteDual_inf_D`,
   `AddRemoveDecomposition.dual`, and `inAddRemove_delsarteDual`: Remark 6
-  (Delsarte duality interchanges $\ell_s$ and $\ell_a$, `\label{prop:dual-addremove}`).
-* `Papers.«arxiv-2610.03460».subcodeDist_eq_of_const_on_Icc` and
-  `subcodeDist_delsarteDual_eq_of_const_on_Icc`: Corollary 7 (`\label{cor:comparison}`).
+  (Delsarte duality interchanges $\ell_s$ and $\ell_a$).
+* `Papers.arxiv_2610_03460.subcodeDist_eq_of_const_on_Icc` and
+  `subcodeDist_delsarteDual_eq_of_const_on_Icc`: Corollary 7.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_03460
 
 open Module Matrix RankMetric
 
-/-! ### Proposition 5 (`\label{prop:general}`): Subcode Distance Inequalities -/
+/-! ### Proposition 5: Subcode Distance Inequalities -/
 
 section Primal
 
@@ -58,7 +59,7 @@ private lemma finrank_le_finrank_inf_add_codim
 
 variable {m n F : Type*} [Finite m] [Fintype n] [Field F]
 
-/-- **Proposition 5, Equation `\eqref{eq:remove-bound}`**: for
+/-- **Proposition 5, Eq. (7)**: for
 $\mathcal{D} = \mathcal{C}_s \oplus \mathcal{A} \in
 \mathrm{AddRemove}(\mathcal{C}, \ell_a, \ell_s)$ and $1 \le i \le k - \ell_s$,
 $$\alpha_i(\mathcal{C}_s) \ge \alpha_{i + \ell_s}(\mathcal{C}).$$ -/
@@ -88,7 +89,7 @@ theorem subcodeDist_Cs_ge_subcodeDist_C
     _ ≤ subcodeDist d.Cs i := minRankDist_le_subcodeDist_of_finrank_eq hW_Cs hdimW
 
 omit [Finite m] in
-/-- **Proposition 5, Equation `\eqref{eq:add-lower}`**: for
+/-- **Proposition 5, Eq. (8)**: for
 $\mathcal{D} = \mathcal{C}_s \oplus \mathcal{A} \in
 \mathrm{AddRemove}(\mathcal{C}, \ell_a, \ell_s)$ and $1 \le i \le k - \ell_s$,
 $$\alpha_i(\mathcal{D}) \ge \alpha_i(\mathcal{C}_s).$$ -/
@@ -98,7 +99,7 @@ theorem subcodeDist_D_ge_subcodeDist_Cs
     subcodeDist d.Cs i ≤ subcodeDist D i :=
   subcodeDist_mono_subcode d.Cs_le_D i
 
-/-- **Proposition 5, Equation `\eqref{eq:add-upper}`**: for
+/-- **Proposition 5, Eq. (9)**: for
 $\mathcal{D} = \mathcal{C}_s \oplus \mathcal{A} \in
 \mathrm{AddRemove}(\mathcal{C}, \ell_a, \ell_s)$ and $\ell_a < i \le k - \ell_s + \ell_a$,
 $$\alpha_i(\mathcal{D}) \le \alpha_{i - \ell_a}(\mathcal{C}_s).$$ -/
@@ -131,7 +132,7 @@ theorem subcodeDist_D_le_subcodeDist_Cs
     _ ≤ subcodeDist d.Cs (i - la) :=
       subcodeDist_anti_index hila_pos hr_ge hr_le
 
-/-- **Proposition 5, Equation `\eqref{eq:general-lower}`**: for
+/-- **Proposition 5, Eq. (10)**: for
 $\mathcal{D} = \mathcal{C}_s \oplus \mathcal{A} \in
 \mathrm{AddRemove}(\mathcal{C}, \ell_a, \ell_s)$ and $1 \le i \le k - \ell_s$,
 $$\alpha_i(\mathcal{D}) \ge \alpha_{i + \ell_s}(\mathcal{C}).$$ -/
@@ -142,7 +143,7 @@ theorem subcodeDist_D_ge_subcodeDist_C
     subcodeDist C (i + ls) ≤ subcodeDist D i :=
   (subcodeDist_Cs_ge_subcodeDist_C d hi hi_le).trans (subcodeDist_D_ge_subcodeDist_Cs d i)
 
-/-- `InAddRemove` version of `\eqref{eq:general-lower}`. -/
+/-- `InAddRemove` version of Eq. (10). -/
 theorem subcodeDist_ge_of_inAddRemove
     {C D : Submodule F (Matrix m n F)} {la ls : ℕ}
     (h : InAddRemove C la ls D) {i : ℕ}
@@ -151,7 +152,7 @@ theorem subcodeDist_ge_of_inAddRemove
   rcases h with ⟨d⟩
   exact subcodeDist_D_ge_subcodeDist_C d hi hi_le
 
-/-- **Proposition 5, Equation `\eqref{eq:general-upper}`**: for
+/-- **Proposition 5, Eq. (11)**: for
 $\mathcal{D} = \mathcal{C}_s \oplus \mathcal{A} \in
 \mathrm{AddRemove}(\mathcal{C}, \ell_a, \ell_s)$ and $\ell_a < i \le k - \ell_s + \ell_a$,
 $$\alpha_i(\mathcal{D}) \le \alpha_{i - \ell_a}(\mathcal{C}).$$ -/
@@ -163,7 +164,7 @@ theorem subcodeDist_D_le_subcodeDist_C
   (subcodeDist_D_le_subcodeDist_Cs d hla hi_le).trans
     (subcodeDist_mono_subcode d.Cs_le_C (i - la))
 
-/-- `InAddRemove` version of `\eqref{eq:general-upper}`. -/
+/-- `InAddRemove` version of Eq. (11). -/
 theorem subcodeDist_le_of_inAddRemove
     {C D : Submodule F (Matrix m n F)} {la ls : ℕ}
     (h : InAddRemove C la ls D) {i : ℕ}
@@ -172,7 +173,7 @@ theorem subcodeDist_le_of_inAddRemove
   rcases h with ⟨d⟩
   exact subcodeDist_D_le_subcodeDist_C d hla hi_le
 
-/-- **Proposition 5 (`\label{prop:general}`)**: complete five-inequality summary of subcode
+/-- **Proposition 5**: complete five-inequality summary of subcode
 distance bounds under Add-and-Remove transformations. -/
 theorem prop_general_subcodeDist_bounds
     {C D : Submodule F (Matrix m n F)} {la ls : ℕ}
@@ -193,9 +194,9 @@ theorem prop_general_subcodeDist_bounds
    fun _ hi hle ↦ subcodeDist_D_ge_subcodeDist_C d hi hle,
    fun _ hla hle ↦ subcodeDist_D_le_subcodeDist_C d hla hle⟩
 
-/-! ### Corollary 7 (`\label{cor:comparison}`, Primal): Constant-Interval Subcode Distances -/
+/-! ### Corollary 7 (Primal): Constant-Interval Subcode Distances -/
 
-/-- **Corollary 7 (`\label{cor:comparison}`)**: let
+/-- **Corollary 7**: let
 $\mathcal{D} = \mathcal{C}_s \oplus \mathcal{A} \in
 \mathrm{AddRemove}(\mathcal{C}, \ell_a, \ell_s)$ and $\ell_a < i \le k - \ell_s$. If the
 subcode distances of $\mathcal{C}$ with indices in $[i - \ell_a, i + \ell_s]$ are all equal to $v$,
@@ -218,7 +219,7 @@ theorem subcodeDist_eq_of_const_on_Icc
 
 end Primal
 
-/-! ### Remark 6 (`\label{prop:dual-addremove}`): Delsarte Duality and Add-and-Remove -/
+/-! ### Remark 6: Delsarte Duality and Add-and-Remove -/
 
 /-- Remark 6: for $\mathcal{D} = \mathcal{C}_s \oplus \mathcal{A} \in
 \mathrm{AddRemove}(\mathcal{C}, \ell_a, \ell_s)$,
@@ -282,11 +283,12 @@ theorem delsarteDual_inf_A_eq_delsarteDual_inf_D
     mem_delsarteDual_iff.mpr fun X hX ↦ mem_delsarteDual_iff.mp hY X (d.Cs_le_C hX)
   rw [hD, ← inf_assoc, inf_of_le_left hle]
 
-/-- **Remark 6 (`\label{prop:dual-addremove}`, explicit decomposition)**: every
+/-- **Remark 6 (explicit decomposition)**: every
 `AddRemoveDecomposition C D la ls` induces a dual `AddRemoveDecomposition (delsarteDual C)
 (delsarteDual D) ls la` with kept subcode
 $\mathcal{E} = \mathcal{C}^\perp \cap \mathcal{D}^\perp =
 \mathcal{C}^\perp \cap \mathcal{A}^\perp$. -/
+@[nolint defsWithUnderscore]
 noncomputable def AddRemoveDecomposition.dual
     {C D : Submodule F (Matrix m n F)} {la ls : ℕ}
     (d : AddRemoveDecomposition C D la ls) :
@@ -299,15 +301,15 @@ noncomputable def AddRemoveDecomposition.dual
 theorem AddRemoveDecomposition.dual_Cs
     {C D : Submodule F (Matrix m n F)} {la ls : ℕ}
     (d : AddRemoveDecomposition C D la ls) :
-    d.dual.Cs = delsarteDual C ⊓ delsarteDual D := rfl
+    d.dual.Cs = delsarteDual C ⊓ delsarteDual D := by rfl
 
 theorem AddRemoveDecomposition.dual_Cs_eq_inf_delsarteDual_A
     {C D : Submodule F (Matrix m n F)} {la ls : ℕ}
     (d : AddRemoveDecomposition C D la ls) :
-    d.dual.Cs = delsarteDual C ⊓ delsarteDual d.A :=
-  (delsarteDual_inf_A_eq_delsarteDual_inf_D d).symm
+    d.dual.Cs = delsarteDual C ⊓ delsarteDual d.A := by
+  rw [d.dual_Cs, delsarteDual_inf_A_eq_delsarteDual_inf_D]
 
-/-- **Remark 6 (`\label{prop:dual-addremove}`)**: if
+/-- **Remark 6**: if
 $\mathcal{D} \in \mathrm{AddRemove}(\mathcal{C}, \ell_a, \ell_s)$, then
 $\mathcal{D}^\perp \in \mathrm{AddRemove}(\mathcal{C}^\perp, \ell_s, \ell_a)$. -/
 theorem inAddRemove_delsarteDual
@@ -317,8 +319,8 @@ theorem inAddRemove_delsarteDual
   rcases h with ⟨d⟩
   exact ⟨d.dual⟩
 
-/-- **Corollary 7 (Dual statement, `\label{cor:comparison}`)**: by Remark 6
-(`\label{prop:dual-addremove}`), if $\mathcal{D} \in
+/-- **Corollary 7 (Dual statement)**: by Remark 6,
+if $\mathcal{D} \in
 \mathrm{AddRemove}(\mathcal{C}, \ell_a, \ell_s)$, $\ell_s < i \le
 \dim_{\mathbb{F}_q}(\mathcal{C}^\perp) - \ell_a$, and the subcode distances of
 $\mathcal{C}^\perp$ on $[i - \ell_s, i + \ell_a]$ are all equal to $v$, then

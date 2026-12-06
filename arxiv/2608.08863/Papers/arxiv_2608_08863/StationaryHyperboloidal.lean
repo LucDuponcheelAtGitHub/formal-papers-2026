@@ -43,8 +43,8 @@ import TauCeti.LinearAlgebra.QuadraticForm.Signature
 /-!
 # Stationary Hyperboloidal Coordinates and Energy Balance
 
-Formalization of Section III (`\label{sec:stationary}`) of `arXiv:2608.08863v1` under standard
-Lean axioms:
+Formalization of Section III ("Stationary hyperboloidal coordinates") of `arXiv:2608.08863v1` under
+standard Lean axioms:
 - General stationary scri-fixing compactification (`dr/dρ = L/Ω²`, metric determinant `-L²`,
   inverse metric block, radial null characteristic speeds, and outflow boundary limits).
 - Spherical conformal wave operator in divergence form and the conformal Ricci potential

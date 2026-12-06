@@ -68,15 +68,15 @@ for hydrodynamics with an accurate 2D nodal solver* (`main.tex`).
 ## Source correspondence
 
 - `main.tex`:
-  - Section 3.2 (`\label{chap:Lag:LMCV:space}`, lines 475–515);
-  - Section 3.4 (`\label{chap:Lag:LMCV:PVflux}`, lines 614–633).
+  - Section 3.2 (lines 475–515);
+  - Section 3.4 (lines 614–633).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -93,7 +93,7 @@ private abbrev euclCoordCLM (j : Fin 2) : EuclideanSpace ℝ (Fin 2) →L[ℝ] �
 private lemma q2Eval_eq {E : Type*} [AddCommGroup E] [Module ℝ E]
     (coeff : Fin 3 → Fin 3 → E) (ξ : EuclideanSpace ℝ (Fin 2)) :
     IsoparametricMCV.q2Eval coeff ξ =
-      ∑ i : Fin 3, ∑ j : Fin 3, ((ξ 0) ^ (i : ℕ) * (ξ 1) ^ (j : ℕ)) • coeff i j := rfl
+      ∑ i : Fin 3, ∑ j : Fin 3, ((ξ 0) ^ (i : ℕ) * (ξ 1) ^ (j : ℕ)) • coeff i j := by rfl
 
 /-! ### 1. Section 3.2: 5-Point VIA Equivalence, Pullback Edge & Center Derivatives -/
 
@@ -103,7 +103,7 @@ def fivePointVIA (J_c : ℝ) (J_r U_r : Fin 4 → ℝ) (U_c : ℝ) : ℝ :=
   (1 / (12 * J_c)) * (∑ r : Fin 4, J_r r * U_r r + 8 * J_c * U_c)
 theorem fivePointVIA_def (J_c : ℝ) (J_r U_r : Fin 4 → ℝ) (U_c : ℝ) :
     fivePointVIA J_c J_r U_r U_c =
-      (1 / (12 * J_c)) * (∑ r : Fin 4, J_r r * U_r r + 8 * J_c * U_c) := rfl
+      (1 / (12 * J_c)) * (∑ r : Fin 4, J_r r * U_r r + 8 * J_c * U_c) := by rfl
 
 /-- Exact algebraic round-trip from `fivePointVIA` back to `U_c` via
 `IsoparametricMCV.mcvCenterFromVIA` when `J_c ≠ 0`. -/
@@ -147,7 +147,7 @@ def refEdgeMidpoint (r : Fin 4) : EuclideanSpace ℝ (Fin 2) :=
   (1 / 2 : ℝ) • (IsoparametricMCV.refVertex r + IsoparametricMCV.refVertex (r + 1))
 theorem refEdgeMidpoint_def (r : Fin 4) :
     refEdgeMidpoint r =
-      (1 / 2 : ℝ) • (IsoparametricMCV.refVertex r + IsoparametricMCV.refVertex (r + 1)) := rfl
+      (1 / 2 : ℝ) • (IsoparametricMCV.refVertex r + IsoparametricMCV.refVertex (r + 1)) := by rfl
 @[simp, grind =] theorem refEdgeMidpoint_zero_0 : refEdgeMidpoint 0 0 = 0 := by
   simp [refEdgeMidpoint_def]
 @[simp, grind =] theorem refEdgeMidpoint_zero_1 : refEdgeMidpoint 0 1 = -1 := by
@@ -181,10 +181,11 @@ theorem refEdgeMidpoint_three : refEdgeMidpoint 3 = WithLp.toLp 2 ![-1, 0] := by
 
 /-- The reference square `[-1, 1]^2` viewed as a `QuadCell`. -/
 def refQuadCell : IsoparametricMCV.QuadCell := ⟨IsoparametricMCV.refVertex⟩
-theorem refQuadCell_def : refQuadCell = ⟨IsoparametricMCV.refVertex⟩ := rfl
+theorem refQuadCell_def : refQuadCell = ⟨IsoparametricMCV.refVertex⟩ := by rfl
 
 /-- `refQuadCell` is a positive quadrilateral with signed area `4`. -/
 theorem isPositiveQuad_refQuadCell : IsoparametricMCV.IsPositiveQuad refQuadCell := by
+  rw [IsoparametricMCV.isPositiveQuad_iff]
   refine ⟨?_, fun r ↦ ?_⟩
   · simp only [IsoparametricMCV.quadCell_signedArea_eq, refQuadCell_def, Fin.sum_univ_four]
     norm_num
@@ -207,10 +208,10 @@ def pullbackField {F : Type*} (c : IsoparametricMCV.QuadCell)
   f ∘ IsoparametricMCV.isoMap c
 theorem pullbackField_def {F : Type*} (c : IsoparametricMCV.QuadCell)
     (f : EuclideanSpace ℝ (Fin 2) → F) :
-    pullbackField c f = f ∘ IsoparametricMCV.isoMap c := rfl
+    pullbackField c f = f ∘ IsoparametricMCV.isoMap c := by rfl
 @[simp, grind =] theorem pullbackField_apply {F : Type*} (c : IsoparametricMCV.QuadCell)
     (f : EuclideanSpace ℝ (Fin 2) → F) (ξ : EuclideanSpace ℝ (Fin 2)) :
-    pullbackField c f ξ = f (IsoparametricMCV.isoMap c ξ) := rfl
+    pullbackField c f ξ = f (IsoparametricMCV.isoMap c ξ) := by rfl
 @[simp, grind =] theorem pullbackField_refQuadCell {F : Type*}
     (f : EuclideanSpace ℝ (Fin 2) → F) : pullbackField refQuadCell f = f := by ext ξ; simp
 
@@ -236,11 +237,11 @@ def refPullbackDerivEta {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 theorem refPullbackDerivXi_def {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (c : IsoparametricMCV.QuadCell) (f : EuclideanSpace ℝ (Fin 2) → F) (r : Fin 4) :
     refPullbackDerivXi c f r =
-      fderiv ℝ (pullbackField c f) (refEdgeMidpoint r) (EuclideanSpace.single 0 1) := rfl
+      fderiv ℝ (pullbackField c f) (refEdgeMidpoint r) (EuclideanSpace.single 0 1) := by rfl
 theorem refPullbackDerivEta_def {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (c : IsoparametricMCV.QuadCell) (f : EuclideanSpace ℝ (Fin 2) → F) (r : Fin 4) :
     refPullbackDerivEta c f r =
-      fderiv ℝ (pullbackField c f) (refEdgeMidpoint r) (EuclideanSpace.single 1 1) := rfl
+      fderiv ℝ (pullbackField c f) (refEdgeMidpoint r) (EuclideanSpace.single 1 1) := by rfl
 
 /-- Evaluation of `refPullbackDerivXi` via `HasFDerivAt` on the physical field at
 `c.midpointPolygon ℝ r`. -/
@@ -279,23 +280,23 @@ def mcvCenterSecondDeriv {E : Type*} [AddCommGroup E] [Module ℝ E]
 theorem mcvCenterFirstDeriv_def {E : Type*} [AddCommGroup E] [Module ℝ E]
     (U_xi U_eta : Fin 4 → E) :
     mcvCenterFirstDeriv U_xi U_eta =
-      ((1 / 4 : ℝ) • ∑ r : Fin 4, U_xi r, (1 / 4 : ℝ) • ∑ r : Fin 4, U_eta r) := rfl
+      ((1 / 4 : ℝ) • ∑ r : Fin 4, U_xi r, (1 / 4 : ℝ) • ∑ r : Fin 4, U_eta r) := by rfl
 theorem mcvCenterSecondDeriv_def {E : Type*} [AddCommGroup E] [Module ℝ E]
     (U_xi U_eta : Fin 4 → E) :
     mcvCenterSecondDeriv U_xi U_eta =
-      ((1 / 2 : ℝ) • (U_xi 1 - U_xi 3), (1 / 2 : ℝ) • (U_eta 2 - U_eta 0)) := rfl
+      ((1 / 2 : ℝ) • (U_xi 1 - U_xi 3), (1 / 2 : ℝ) • (U_eta 2 - U_eta 0)) := by rfl
 @[simp, grind =] theorem mcvCenterFirstDeriv_fst {E : Type*} [AddCommGroup E] [Module ℝ E]
     (U_xi U_eta : Fin 4 → E) :
-    (mcvCenterFirstDeriv U_xi U_eta).1 = (1 / 4 : ℝ) • ∑ r : Fin 4, U_xi r := rfl
+    (mcvCenterFirstDeriv U_xi U_eta).1 = (1 / 4 : ℝ) • ∑ r : Fin 4, U_xi r := by rfl
 @[simp, grind =] theorem mcvCenterFirstDeriv_snd {E : Type*} [AddCommGroup E] [Module ℝ E]
     (U_xi U_eta : Fin 4 → E) :
-    (mcvCenterFirstDeriv U_xi U_eta).2 = (1 / 4 : ℝ) • ∑ r : Fin 4, U_eta r := rfl
+    (mcvCenterFirstDeriv U_xi U_eta).2 = (1 / 4 : ℝ) • ∑ r : Fin 4, U_eta r := by rfl
 @[simp, grind =] theorem mcvCenterSecondDeriv_fst {E : Type*} [AddCommGroup E] [Module ℝ E]
     (U_xi U_eta : Fin 4 → E) :
-    (mcvCenterSecondDeriv U_xi U_eta).1 = (1 / 2 : ℝ) • (U_xi 1 - U_xi 3) := rfl
+    (mcvCenterSecondDeriv U_xi U_eta).1 = (1 / 2 : ℝ) • (U_xi 1 - U_xi 3) := by rfl
 @[simp, grind =] theorem mcvCenterSecondDeriv_snd {E : Type*} [AddCommGroup E] [Module ℝ E]
     (U_xi U_eta : Fin 4 → E) :
-    (mcvCenterSecondDeriv U_xi U_eta).2 = (1 / 2 : ℝ) • (U_eta 2 - U_eta 0) := rfl
+    (mcvCenterSecondDeriv U_xi U_eta).2 = (1 / 2 : ℝ) • (U_eta 2 - U_eta 0) := by rfl
 
 private lemma hasFDerivAt_q2Eval {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (coeff : Fin 3 → Fin 3 → F) (ξ : EuclideanSpace ℝ (Fin 2)) :
@@ -405,7 +406,7 @@ theorem mcvCenterFirstDeriv_affine {F : Type*} [NormedAddCommGroup F] [NormedSpa
               (1 + IsoparametricMCV.refVertex r 1 * ξ 1)) • euclCoordCLM 0 +
            ((1 / 4 : ℝ) * (1 + IsoparametricMCV.refVertex r 0 * ξ 0) *
               IsoparametricMCV.refVertex r 1) • euclCoordCLM 1).smulRight (c r)) ξ :=
-    fun ξ ↦ HasFDerivAt.fun_sum fun r _ ↦ by
+    fun ξ ↦ (HasFDerivAt.fun_sum fun r _ ↦ by
       have hc0 : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ y 0) (euclCoordCLM 0) ξ :=
         PiLp.hasFDerivAt_apply 2 ξ 0
       have hc1 : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ y 1) (euclCoordCLM 1) ξ :=
@@ -421,7 +422,8 @@ theorem mcvCenterFirstDeriv_affine {F : Type*} [NormedAddCommGroup F] [NormedSpa
           (Eventually.of_forall fun η ↦ by
             simp only [IsoparametricMCV.isoShape_def, Pi.mul_apply]; ring) |>.congr_fderiv ?_
         ext v; simp only [add_apply, smul_apply, smul_eq_mul, PiLp.proj_apply]; ring
-      exact hsh.smul_const (c r)
+      exact hsh.smul_const (c r)).congr_of_eventuallyEq
+        (Eventually.of_forall fun η ↦ IsoparametricMCV.isoMap_def c η)
   have hiso_eq : ∀ ξ e,
       IsoparametricMCV.isoJacobianCLM c ξ e =
         ∑ r : Fin 4,
@@ -514,7 +516,7 @@ theorem eulerMovingSpectralRadius_def (γ : ℝ) (U : Fin 4 → ℝ)
     (n v_tilde : EuclideanSpace ℝ (Fin 2)) :
     eulerMovingSpectralRadius γ U n v_tilde =
       |inner ℝ (Euler2D.eulerVelocity U - v_tilde) n| +
-        Euler2D.soundSpeed γ (Euler2D.eulerDensity U) (Euler2D.eulerPressure γ U) := rfl
+        Euler2D.soundSpeed γ (Euler2D.eulerDensity U) (Euler2D.eulerPressure γ U) := by rfl
 
 /-- Nonnegativity of `eulerMovingSpectralRadius`. -/
 theorem eulerMovingSpectralRadius_nonneg (γ : ℝ) (U : Fin 4 → ℝ)

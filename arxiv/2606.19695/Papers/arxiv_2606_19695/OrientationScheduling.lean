@@ -49,11 +49,11 @@ Appendix A (*Proof of Theorem 1*) of J. Bhargav, M. Ghasemi, and S. Sundaram,
      $V^q_{\theta j} \in \mathbb{N}$ (specialized to graph walks via `graphWalkCoverageCount`).
 2. **Missed detection probability, negative log-likelihood, and zero-sum game
    (`orientationScheduling.tex` §3.1)**:
-   - Equation `(1)` (`\label{eq:pmiss_prod}`):
+   - Equation `(1)`:
      $p_{\mathrm{miss}}(i, j) =
       \prod_{q \in \mathcal{S}} (1 - p_{\mathrm{detect}, q})^{V^q_{i_q, j}}$
      (`missedDetectionProb`).
-   - Equation `(2)` (`\label{eq:log_p_miss}`):
+   - Equation `(2)`:
      $-\log(p_{\mathrm{miss}}(i, j)) =
       -\sum_{q \in \mathcal{S}} V^q_{i_q, j} \log(1 - p_{\mathrm{detect}, q})$
      (`neg_log_missedDetectionProb_eq_sum`), together with the strict order equivalence
@@ -64,16 +64,16 @@ Appendix A (*Proof of Theorem 1*) of J. Bhargav, M. Ghasemi, and S. Sundaram,
      (`intruderPayoffMatrix`) satisfying $A^{\mathcal{S}} + B^{\mathcal{S}} = 0$, mixed strategy
      simplices $X = \Delta(\mathcal{S} \to \Theta)$ and $Y = \Delta(J)$, expected game payoff
      $x^\top A^{\mathcal{S}} y$ (`expectedGamePayoff`), Definition 1 (`IsZeroSumNashEquilibrium`),
-     and Problem 1 (`\label{prob:orient_prob}`, `\label{eq:zero-sum_game}`): existence of Nash
+     and Problem 1 (Equation `(3)`): existence of Nash
      equilibrium strategies $(x^\star, y^\star)$ and equality of the equilibrium value
      $v(\mathcal{S}) = x^{\star\top} A^{\mathcal{S}} y^\star =
       \max_{x \in X} \min_{y \in Y} x^\top A^{\mathcal{S}} y =
       \min_{y \in Y} \max_{x \in X} x^\top A^{\mathcal{S}} y$ (`schedulingGameValue`).
 3. **Sub-game decomposition, marginalization, and Theorem 1
    (`orientationScheduling.tex` §3.2, Appendix A)**:
-   - Equation `(4)` (`\label{eq:small_A}`): per-sensor sub-game matrices
+   - Equation `(4)`: per-sensor sub-game matrices
      $A^q_{k j} = -V^q_{k j} \log(1 - p_{\mathrm{detect}, q})$ (`subGameMatrix`).
-   - Equation `(10)` (`\label{eq:additive-lift}`, `appendix.tex:19-22`):
+   - Equation `(17)` (`appendix.tex:19-22`):
      $A^{\mathcal{S}}_{i j} = \sum_{q \in \mathcal{S}} A^q_{i_q, j}$
      (`defenderPayoffMatrix_eq_sum_subGameMatrix`).
    - Product mixed strategy $x = \bigotimes_{q \in \mathcal{S}} \sigma^q$ (`productMixedStrategy`)
@@ -82,35 +82,35 @@ Appendix A (*Proof of Theorem 1*) of J. Bhargav, M. Ghasemi, and S. Sundaram,
      (`marginalStrategy_productMixedStrategy`) and the marginalization identity
      $x^\top A^{\mathcal{S}} y = \sum_{q \in \mathcal{S}} (\mu_q(x))^\top A^q y$
      (`expectedGamePayoff_eq_sum_marginalStrategy`).
-   - **Theorem 1 (`\label{thm:dist_best_response}`)**: both the $\argmin$ best-response
+   - **Theorem 1**: both the $\argmin$ best-response
      decomposition (`productMixedStrategy_isMin_of_subGame_isMin`) and the dual $\argmax$
      best-response decomposition used in Line 4 of Algorithm 1
      (`productMixedStrategy_isMax_of_subGame_isMax`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2606.19695».SensingModel`,
-  `Papers.«arxiv-2606.19695».SensingModel.ofGraph`,
-  `Papers.«arxiv-2606.19695».graphWalkCoverageCount`,
-  `Papers.«arxiv-2606.19695».card_jointOrientations`
-- `Papers.«arxiv-2606.19695».missedDetectionProb`,
-  `Papers.«arxiv-2606.19695».neg_log_missedDetectionProb_eq_sum`,
-  `Papers.«arxiv-2606.19695».missedDetectionProb_le_iff_neg_log_le`
-- `Papers.«arxiv-2606.19695».defenderPayoffMatrix`,
-  `Papers.«arxiv-2606.19695».intruderPayoffMatrix`,
-  `Papers.«arxiv-2606.19695».expectedGamePayoff`,
-  `Papers.«arxiv-2606.19695».IsZeroSumNashEquilibrium`,
-  `Papers.«arxiv-2606.19695».matrixGameValue`,
-  `Papers.«arxiv-2606.19695».schedulingGameValue`,
-  `Papers.«arxiv-2606.19695».exists_isZeroSumNashEquilibrium_and_value`
-- `Papers.«arxiv-2606.19695».subGameMatrix`,
-  `Papers.«arxiv-2606.19695».defenderPayoffMatrix_eq_sum_subGameMatrix`,
-  `Papers.«arxiv-2606.19695».productMixedStrategy`,
-  `Papers.«arxiv-2606.19695».marginalStrategy`,
-  `Papers.«arxiv-2606.19695».marginalStrategy_productMixedStrategy`,
-  `Papers.«arxiv-2606.19695».expectedGamePayoff_eq_sum_marginalStrategy`,
-  `Papers.«arxiv-2606.19695».productMixedStrategy_isMin_of_subGame_isMin`,
-  `Papers.«arxiv-2606.19695».productMixedStrategy_isMax_of_subGame_isMax`
+- `Papers.arxiv_2606_19695.SensingModel`,
+  `Papers.arxiv_2606_19695.SensingModel.ofGraph`,
+  `Papers.arxiv_2606_19695.graphWalkCoverageCount`,
+  `Papers.arxiv_2606_19695.card_jointOrientations`
+- `Papers.arxiv_2606_19695.missedDetectionProb`,
+  `Papers.arxiv_2606_19695.neg_log_missedDetectionProb_eq_sum`,
+  `Papers.arxiv_2606_19695.missedDetectionProb_le_iff_neg_log_le`
+- `Papers.arxiv_2606_19695.defenderPayoffMatrix`,
+  `Papers.arxiv_2606_19695.intruderPayoffMatrix`,
+  `Papers.arxiv_2606_19695.expectedGamePayoff`,
+  `Papers.arxiv_2606_19695.IsZeroSumNashEquilibrium`,
+  `Papers.arxiv_2606_19695.matrixGameValue`,
+  `Papers.arxiv_2606_19695.schedulingGameValue`,
+  `Papers.arxiv_2606_19695.exists_isZeroSumNashEquilibrium_and_value`
+- `Papers.arxiv_2606_19695.subGameMatrix`,
+  `Papers.arxiv_2606_19695.defenderPayoffMatrix_eq_sum_subGameMatrix`,
+  `Papers.arxiv_2606_19695.productMixedStrategy`,
+  `Papers.arxiv_2606_19695.marginalStrategy`,
+  `Papers.arxiv_2606_19695.marginalStrategy_productMixedStrategy`,
+  `Papers.arxiv_2606_19695.expectedGamePayoff_eq_sum_marginalStrategy`,
+  `Papers.arxiv_2606_19695.productMixedStrategy_isMin_of_subGame_isMin`,
+  `Papers.arxiv_2606_19695.productMixedStrategy_isMax_of_subGame_isMax`
 
 ## Source correspondence
 
@@ -118,20 +118,20 @@ Appendix A (*Proof of Theorem 1*) of J. Bhargav, M. Ghasemi, and S. Sundaram,
   ground set $\mathcal{Q} = \mathcal{V} \times \mathcal{L}$, joint orientation space
   $m = |\Theta|^{|\mathcal{S}|}$, sensing model $0 < p_{\min, q} < p_{\max, q} < 1$.
 - `orientationScheduling.tex`:
-  - `\label{eq:pmiss_prod}` (lines 7–10), `\label{eq:log_p_miss}` (lines 12–15)
-  - Definition 1 (*Nash Equilibrium*, lines 24–26), Problem 1 (`\label{prob:orient_prob}`,
-    `\label{eq:zero-sum_game}`, lines 30–40)
-  - `\label{eq:small_A}` (lines 57–61)
-  - Theorem 1 (`\label{thm:dist_best_response}`, lines 78–87), Appendix A
-    (`\label{eq:additive-lift}`, `appendix.tex` lines 3–86)
+  - Equation `(1)` (lines 7–10), Equation `(2)` (lines 12–15)
+  - Definition 1 (*Nash Equilibrium*, lines 24–26), Problem 1
+    (Equation `(3)`, lines 30–40)
+  - Equation `(4)` (lines 57–61)
+  - Theorem 1 (lines 78–87), Appendix A
+    (Equation `(17)`, `appendix.tex` lines 3–86)
 
 ## Formalization notes
 
-None in the scope of this module (see `Papers/arxiv-2606.19695/EquilibriumSeeking.lean` and
-`## Formalization Notes` in `Papers/arxiv-2606.19695/README.md` for Algorithm 1 and Theorem 2).
+None in the scope of this module (see `Papers/arxiv_2606_19695/EquilibriumSeeking.lean` and
+`## Formalization Notes` in `README.md` for Algorithm 1 and Theorem 2).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_19695
 
@@ -219,7 +219,7 @@ $\theta \in \Theta$ the finite set of covered nodes in $N$, and a family of intr
 `pathWalk : ∀ j : J, G.Walk (orig j) (dest j)`, the graph-induced coverage count $V^q_{\theta j}$ is
 the number of distinct environment nodes covered by sensor $q$ under orientation $\theta$ that lie
 on intruder path $j$ (`background.tex:5-15`, `orientationScheduling.tex:6`). -/
-def graphWalkCoverageCount {N Q Θ J : Type*} [DecidableEq N] (G : SimpleGraph N)
+@[expose] def graphWalkCoverageCount {N Q Θ J : Type*} [DecidableEq N] (G : SimpleGraph N)
     (coveredRegions : Q → Θ → Finset N) {orig dest : J → N}
     (pathWalk : ∀ j : J, G.Walk (orig j) (dest j)) (q : Q) (θ : Θ) (j : J) : ℕ :=
   ((coveredRegions q θ).filter (fun v ↦ v ∈ (pathWalk j).support)).card
@@ -273,7 +273,7 @@ coverage map `coveredRegions : Q → Θ → Finset N`, and a family of intruder 
 `pathWalk : ∀ j : J, G.Walk (orig j) (dest j)`, setting
 `coverageCount := graphWalkCoverageCount G coveredRegions pathWalk`
 (`background.tex:5-15`). -/
-def SensingModel.ofGraph {N Q Θ J : Type*} [DecidableEq N] (G : SimpleGraph N)
+@[expose] def SensingModel.ofGraph {N Q Θ J : Type*} [DecidableEq N] (G : SimpleGraph N)
     (coveredRegions : Q → Θ → Finset N) {orig dest : J → N}
     (pathWalk : ∀ j : J, G.Walk (orig j) (dest j))
     (pMin pMax pDetect : Q → ℝ)
@@ -349,12 +349,13 @@ section SchedulingGameFormulation
 
 variable {Q Θ J : Type*}
 
-/-- **Overall probability of missed detection (`\label{eq:pmiss_prod}`,
+/-- **Overall probability of missed detection (Equation `(1)`,
 `orientationScheduling.tex:8-10`)**: for a deployed sensor placement $\mathcal{S} \subseteq Q$, a
 joint pure orientation strategy $i : \mathcal{S} \to \Theta$, and an intruder path $j \in J$,
 $$p_{\mathrm{miss}}(i, j) = \prod_{q \in \mathcal{S}} (1 - p_{\mathrm{detect}, q})^{V^q_{i_q, j}}.$$
 -/
-def missedDetectionProb (M : SensingModel Q Θ J) (S : Finset Q) (i : S → Θ) (j : J) : ℝ :=
+@[expose] def missedDetectionProb (M : SensingModel Q Θ J) (S : Finset Q) (i : S → Θ) (j : J) :
+    ℝ :=
   ∏ q : S, (1 - M.pDetect q.1) ^ (M.coverageCount q.1 (i q) j)
 
 /-- Definitional formula for `missedDetectionProb`. -/
@@ -368,11 +369,11 @@ theorem missedDetectionProb_pos (M : SensingModel Q Θ J) (S : Finset Q) (i : S 
     0 < missedDetectionProb M S i j :=
   Finset.prod_pos fun q _ ↦ pow_pos (M.one_sub_pDetect_pos q.1) _
 
-/-- **Equation `(4)` (`\label{eq:small_A}`, `orientationScheduling.tex:57-61`)**: the sub-game
+/-- **Equation `(4)` (`orientationScheduling.tex:57-61`)**: the sub-game
 payoff matrix $A^q \in \mathbb{R}^{\Theta \times J}$ associated with sensor $q \in Q$ in isolation,
 with entries
 $$A^q_{k j} = -V^q_{k j} \log(1 - p_{\mathrm{detect}, q}).$$ -/
-noncomputable def subGameMatrix (M : SensingModel Q Θ J) (q : Q) (k : Θ) (j : J) : ℝ :=
+@[expose] noncomputable def subGameMatrix (M : SensingModel Q Θ J) (q : Q) (k : Θ) (j : J) : ℝ :=
   -(M.coverageCount q k j : ℝ) * Real.log (1 - M.pDetect q)
 
 /-- Definitional formula for `subGameMatrix`. -/
@@ -381,7 +382,7 @@ theorem subGameMatrix_def (M : SensingModel Q Θ J) (q : Q) (k : Θ) (j : J) :
   rfl
 
 /-- Every entry $A^q_{k j}$ of a per-sensor sub-game matrix is nonnegative
-(`\label{eq:nonneg_assump}`, `appendix.tex:428-433`). -/
+(Equation `(19)`, `appendix.tex:428-433`). -/
 theorem subGameMatrix_nonneg (M : SensingModel Q Θ J) (q : Q) (k : Θ) (j : J) :
     0 ≤ subGameMatrix M q k j := by
   have h1 : 0 ≤ (M.coverageCount q k j : ℝ) := Nat.cast_nonneg _
@@ -392,7 +393,7 @@ theorem subGameMatrix_nonneg (M : SensingModel Q Θ J) (q : Q) (k : Θ) (j : J) 
 
 /-- **Defender's game payoff matrix $A^{\mathcal{S}}$ (`orientationScheduling.tex:18`)**:
 $$A^{\mathcal{S}}_{i j} = -\log(p_{\mathrm{miss}}(i, j)).$$ -/
-noncomputable def defenderPayoffMatrix (M : SensingModel Q Θ J) (S : Finset Q)
+@[expose] noncomputable def defenderPayoffMatrix (M : SensingModel Q Θ J) (S : Finset Q)
     (i : S → Θ) (j : J) : ℝ :=
   -Real.log (missedDetectionProb M S i j)
 
@@ -404,7 +405,7 @@ theorem defenderPayoffMatrix_def (M : SensingModel Q Θ J) (S : Finset Q)
 
 /-- **Intruder's game payoff matrix $B^{\mathcal{S}}$ (`orientationScheduling.tex:18`)**:
 $$B^{\mathcal{S}}_{i j} = \log(p_{\mathrm{miss}}(i, j)).$$ -/
-noncomputable def intruderPayoffMatrix (M : SensingModel Q Θ J) (S : Finset Q)
+@[expose] noncomputable def intruderPayoffMatrix (M : SensingModel Q Θ J) (S : Finset Q)
     (i : S → Θ) (j : J) : ℝ :=
   Real.log (missedDetectionProb M S i j)
 
@@ -420,9 +421,9 @@ $A^{\mathcal{S}}_{i j} + B^{\mathcal{S}}_{i j} = 0$ for every pure strategy pair
 theorem defenderPayoffMatrix_add_intruderPayoffMatrix (M : SensingModel Q Θ J) (S : Finset Q)
     (i : S → Θ) (j : J) :
     defenderPayoffMatrix M S i j + intruderPayoffMatrix M S i j = 0 :=
-  neg_add_cancel _
+  neg_add_cancel (Real.log (missedDetectionProb M S i j))
 
-/-- **Equation `(2)` (`\label{eq:log_p_miss}`, `orientationScheduling.tex:12-15`)**: negative
+/-- **Equation `(2)` (`orientationScheduling.tex:12-15`)**: negative
 log-likelihood representation of the probability of missed detection:
 $$-\log(p_{\mathrm{miss}}(i, j)) =
   -\sum_{q \in \mathcal{S}} V^q_{i_q, j} \log(1 - p_{\mathrm{detect}, q}).$$ -/
@@ -437,16 +438,16 @@ theorem neg_log_missedDetectionProb_eq_sum (M : SensingModel Q Θ J) (S : Finset
   · intro q _
     exact (pow_pos (M.one_sub_pDetect_pos q.1) _).ne'
 
-/-- **Equation `(10)` (`\label{eq:additive-lift}`, `appendix.tex:19-22`)**: the entries of the
+/-- **Equation `(17)` (`appendix.tex:19-22`)**: the entries of the
 overall defender payoff matrix $A^{\mathcal{S}}$ decompose additively across the per-sensor
 sub-game matrices $A^q$:
 $$A^{\mathcal{S}}_{i j} = \sum_{q \in \mathcal{S}} A^q_{i_q, j}.$$ -/
 theorem defenderPayoffMatrix_eq_sum_subGameMatrix (M : SensingModel Q Θ J) (S : Finset Q)
     (i : S → Θ) (j : J) :
     defenderPayoffMatrix M S i j = ∑ q : S, subGameMatrix M q.1 (i q) j := by
-  rw [defenderPayoffMatrix_def, neg_log_missedDetectionProb_eq_sum, ← Finset.sum_neg_distrib]
+  rw [defenderPayoffMatrix_def M, neg_log_missedDetectionProb_eq_sum M, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun q _ ↦ ?_
-  rw [subGameMatrix_def]
+  rw [subGameMatrix_def M]
   ring
 
 /-- Every entry of the defender payoff matrix $A^{\mathcal{S}}$ is nonnegative. -/
@@ -479,7 +480,7 @@ theorem missedDetectionProb_le_iff_neg_log_le (M : SensingModel Q Θ J) (S : Fin
 zero-sum matrix game $A : I \to J \to \mathbb{R}$ for defender mixed strategy
 $x \in \Delta(I)$ and intruder mixed strategy $y \in \Delta(J)$
 (`orientationScheduling.tex:22`). -/
-noncomputable def expectedGamePayoff {I J : Type*} [Fintype I] [Fintype J]
+@[expose] noncomputable def expectedGamePayoff {I J : Type*} [Fintype I] [Fintype J]
     (A : I → J → ℝ) (x : Convexity.StdSimplex ℝ I) (y : Convexity.StdSimplex ℝ J) : ℝ :=
   GameTheory.matrixBilinearPayoff A x y
 
@@ -523,7 +524,7 @@ $$x^\top A y^\star \le x^{\star\top} A y^\star \quad \text{and} \quad
   x^{\star\top} A y^\star \le x^{\star\top} A y,
   \qquad \forall x \in \Delta(I), \; \forall y \in \Delta(J).$$
 -/
-def IsZeroSumNashEquilibrium {I J : Type*} [Fintype I] [Fintype J]
+@[expose] def IsZeroSumNashEquilibrium {I J : Type*} [Fintype I] [Fintype J]
     (A : I → J → ℝ) (xStar : Convexity.StdSimplex ℝ I)
     (yStar : Convexity.StdSimplex ℝ J) : Prop :=
   (∀ x : Convexity.StdSimplex ℝ I,
@@ -576,7 +577,8 @@ theorem isZeroSumNashEquilibrium_iff_isSaddlePointOn_swap {I J : Type*} [Fintype
 $v(A) = \max_{x \in \Delta(I)} \min_{y \in \Delta(J)} x^\top A y$
 (`orientationScheduling.tex:25,35-39`, `appendix.tex:368-370`)**: formulated via `sSup` and `sInf`
 over the mixed strategy simplices. -/
-noncomputable def matrixGameValue {I J : Type*} [Fintype I] [Fintype J] (A : I → J → ℝ) : ℝ :=
+@[expose] noncomputable def matrixGameValue {I J : Type*} [Fintype I] [Fintype J]
+    (A : I → J → ℝ) : ℝ :=
   sSup ((fun x : Convexity.StdSimplex ℝ I ↦
     sInf ((fun y : Convexity.StdSimplex ℝ J ↦ expectedGamePayoff A x y) '' Set.univ)) '' Set.univ)
 
@@ -598,8 +600,8 @@ theorem matrixGameValue_eq_maximinValue_swap {I J : Type*} [Fintype I] [Fintype 
   rw [matrixGameValue_def, GameTheory.maximinValue_def]
   simp_rw [← expectedGamePayoff_eq_matrixBilinearPayoff_swap]
 
-/-- **Existence of Nash Equilibrium and value equality for Problem 1 (`\label{prob:orient_prob}`,
-`\label{eq:zero-sum_game}`, `orientationScheduling.tex:30-40`)**: every finite zero-sum matrix game
+/-- **Existence of Nash Equilibrium and value equality for Problem 1 (Equation `(3)`,
+`orientationScheduling.tex:30-40`)**: every finite zero-sum matrix game
 $A : I \to J \to \mathbb{R}$ over nonempty finite strategy sets $I, J$ admits a Nash equilibrium
 $(x^\star, y^\star) \in \Delta(I) \times \Delta(J)$, and every Nash equilibrium attains the optimal
 game value
@@ -718,10 +720,10 @@ theorem matrixGameValue_le_sup_expectedGamePayoff {I J : Type*} [Fintype I] [Fin
           rw [← Finset.sum_mul, xStar.total_of_fintype, one_mul]
 
 /-- **Optimal game value $v(\mathcal{S})$ of the `OrientationScheduling` problem
-(Problem 1, `\label{prob:orient_prob}`, `orientationScheduling.tex:30-40`)**: the Nash equilibrium
+(Problem 1, `orientationScheduling.tex:30-40`)**: the Nash equilibrium
 value of the zero-sum scheduling game with payoff matrix $A^{\mathcal{S}}$ induced by deployed
 sensor placement $\mathcal{S} \subseteq \mathcal{Q}$. -/
-noncomputable def schedulingGameValue [DecidableEq Q] [Fintype Θ] [Fintype J]
+@[expose] noncomputable def schedulingGameValue [DecidableEq Q] [Fintype Θ] [Fintype J]
     (M : SensingModel Q Θ J) (S : Finset Q) : ℝ :=
   matrixGameValue (defenderPayoffMatrix M S)
 
@@ -745,7 +747,7 @@ $\sigma^q \in \Delta(\Theta)$ for each $q \in \mathcal{S}$, the product distribu
 $I(\mathcal{S}) = (\mathcal{S} \to \Theta)$ assigns probability
 $x(i) = \prod_{q \in \mathcal{S}} \sigma^q(i_q)$ to each joint orientation
 $i : \mathcal{S} \to \Theta$. -/
-noncomputable def productMixedStrategy {S : Finset Q}
+@[expose] noncomputable def productMixedStrategy {S : Finset Q}
     (σ : S → Convexity.StdSimplex ℝ Θ) : Convexity.StdSimplex ℝ (S → Θ) :=
   mkStdSimplex (fun i : S → Θ ↦ ∏ q : S, (σ q).weights (i q))
     (fun i ↦ Finset.prod_nonneg fun q _ ↦ (σ q).weights_nonneg (i q))
@@ -772,7 +774,7 @@ theorem weights_productMixedStrategy_apply {S : Finset Q}
 (`appendix.tex:37-41`)**: for a joint mixed strategy $x \in \Delta(\mathcal{S} \to \Theta)$ and a
 deployed sensor $q \in \mathcal{S}$,
 $$\mu_q(x)(\theta) = \sum_{i \in \Theta^{\mathcal{S}} : i_q = \theta} x(i).$$ -/
-noncomputable def marginalStrategy {S : Finset Q} [DecidableEq Θ]
+@[expose] noncomputable def marginalStrategy {S : Finset Q} [DecidableEq Θ]
     (x : Convexity.StdSimplex ℝ (S → Θ)) (q : S) : Convexity.StdSimplex ℝ Θ :=
   mkStdSimplex
     (fun θ : Θ ↦ ∑ i ∈ Finset.univ.filter (fun i : S → Θ ↦ i q = θ), x.weights i)
@@ -919,11 +921,11 @@ theorem expectedGamePayoff_productMixedStrategy
     expectedGamePayoff (defenderPayoffMatrix M S) (productMixedStrategy σ) y =
       ∑ q : S, expectedGamePayoff (subGameMatrix M q.1) (σ q) y := by
   classical
-  rw [expectedGamePayoff_eq_sum_marginalStrategy]
+  rw [expectedGamePayoff_eq_sum_marginalStrategy M]
   refine Finset.sum_congr rfl fun q _ ↦ ?_
   rw [marginalStrategy_productMixedStrategy]
 
-/-- **Theorem 1 (`\label{thm:dist_best_response}`, `orientationScheduling.tex:78-87`, Appendix A
+/-- **Theorem 1 (`orientationScheduling.tex:78-87`, Appendix A
 `appendix.tex:3-86`, $\argmin$ form)**: if for each sensor $q \in \mathcal{S}$,
 $\sigma^{q\star} \in \argmin_{\sigma^q \in \Delta(\Theta)} \sigma^{q\top} A^q y$, then the joint
 product mixed strategy $x^\star = \bigotimes_{q \in \mathcal{S}} \sigma^{q\star}$ satisfies
@@ -938,10 +940,10 @@ theorem productMixedStrategy_isMin_of_subGame_isMin
     expectedGamePayoff (defenderPayoffMatrix M S) (productMixedStrategy σStar) y ≤
       expectedGamePayoff (defenderPayoffMatrix M S) x y := by
   classical
-  rw [expectedGamePayoff_productMixedStrategy, expectedGamePayoff_eq_sum_marginalStrategy]
+  rw [expectedGamePayoff_productMixedStrategy M, expectedGamePayoff_eq_sum_marginalStrategy M]
   exact Finset.sum_le_sum fun q _ ↦ hmin q (marginalStrategy x q)
 
-/-- **Theorem 1 (`\label{thm:dist_best_response}`, dual $\argmax$ form used in Line 4 of
+/-- **Theorem 1 (dual $\argmax$ form used in Line 4 of
 Algorithm 1, `orientationScheduling.tex:67`, `algorithm1.tex:10`)**: if for each sensor
 $q \in \mathcal{S}$,
 $\sigma^{q\star} \in \argmax_{\sigma^q \in \Delta(\Theta)} \sigma^{q\top} A^q y$, then the joint
@@ -957,7 +959,7 @@ theorem productMixedStrategy_isMax_of_subGame_isMax
     expectedGamePayoff (defenderPayoffMatrix M S) x y ≤
       expectedGamePayoff (defenderPayoffMatrix M S) (productMixedStrategy σStar) y := by
   classical
-  rw [expectedGamePayoff_productMixedStrategy, expectedGamePayoff_eq_sum_marginalStrategy]
+  rw [expectedGamePayoff_productMixedStrategy M, expectedGamePayoff_eq_sum_marginalStrategy M]
   exact Finset.sum_le_sum fun q _ ↦ hmax q (marginalStrategy x q)
 
 omit [DecidableEq Q] in
@@ -965,7 +967,7 @@ omit [DecidableEq Q] in
 `algorithm1.tex:10`)**: for a sensor $q \in \mathcal{S}$ and intruder mixed strategy
 $y \in \Delta(J)$, selects an orientation distribution in
 $\argmax_{\sigma \in \Delta(\Theta)} \sigma^\top A^q y$. -/
-noncomputable def perSensorBestResponse [Nonempty Θ]
+@[expose] noncomputable def perSensorBestResponse [Nonempty Θ]
     (M : SensingModel Q Θ J) (q : Q) (y : Convexity.StdSimplex ℝ J) :
     Convexity.StdSimplex ℝ Θ :=
   Convexity.StdSimplex.single
@@ -1019,7 +1021,7 @@ theorem perSensorBestResponse_isMax [Nonempty Θ]
 /-- **Joint distributed best response (Lines 4–5 of Algorithm 1, `algorithm1.tex:10-14`)**: the
 product of the per-sensor best responses `perSensorBestResponse M q.1 y` across
 $q \in \mathcal{S}$. -/
-noncomputable def distributedBestResponse [Nonempty Θ]
+@[expose] noncomputable def distributedBestResponse [Nonempty Θ]
     (M : SensingModel Q Θ J) (S : Finset Q) (y : Convexity.StdSimplex ℝ J) :
     Convexity.StdSimplex ℝ (S → Θ) :=
   productMixedStrategy (fun q : S ↦ perSensorBestResponse M q.1 y)
@@ -1036,6 +1038,29 @@ theorem distributedBestResponse_isMax [Nonempty Θ]
     (fun q σ ↦ perSensorBestResponse_isMax M q.1 y σ) x
 
 end DistributedBestResponse
+
+attribute [nolint defsWithUnderscore]
+  mkStdSimplex
+  normalizeWeights
+  empiricalStrategy
+  graphWalkCoverageCount
+  SensingModel.pMin
+  SensingModel.pMax
+  SensingModel.pDetect
+  SensingModel.coverageCount
+  SensingModel.ofGraph
+  missedDetectionProb
+  subGameMatrix
+  defenderPayoffMatrix
+  intruderPayoffMatrix
+  expectedGamePayoff
+  IsZeroSumNashEquilibrium
+  matrixGameValue
+  schedulingGameValue
+  productMixedStrategy
+  marginalStrategy
+  perSensorBestResponse
+  distributedBestResponse
 
 end Papers.arxiv_2606_19695
 

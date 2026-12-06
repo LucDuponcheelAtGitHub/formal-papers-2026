@@ -65,7 +65,7 @@ None. Nondegeneracy and positivity hypotheses (`eps ≠ 0`, `0 < a₀`, and `Int
 general fast-scale averaging) are stated explicitly.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -75,6 +75,7 @@ namespace Papers.arxiv_2606_13807
 
 /-- Two-scale first-order asymptotic ansatz `t ↦ u0 t + eps * u1 t (t / eps)` combining a
 leading-order slow function `u0` with an `O(eps)` fast-slow correction `u1(t, t / eps)`. -/
+@[expose]
 def twoScaleAnsatz (u0 : ℝ → ℝ) (u1 : ℝ → ℝ → ℝ) (eps t : ℝ) : ℝ :=
   u0 t + eps * u1 t (t / eps)
 
@@ -129,6 +130,7 @@ theorem deriv_twoScaleAnsatz {eps : ℝ} (heps : eps ≠ 0)
 
 /-- Right-hand side of the $O(1)$ two-scale van der Pol phase equation
 `ψ⁰_t + ψ¹_τ = vdpTwoScalePhaseRhs a0 psi0 t τ`. -/
+@[expose]
 def vdpTwoScalePhaseRhs (a0 psi0 : ℝ → ℝ) (t tau : ℝ) : ℝ :=
   (1 - a0 t ^ 2) * ((1 / 2) * Real.sin (2 * tau) * Real.cos (2 * psi0 t) +
       (1 / 2) * Real.cos (2 * tau) * Real.sin (2 * psi0 t)) -
@@ -154,6 +156,7 @@ theorem vdpTwoScalePhaseRhs_eq_sin_add (a0 psi0 : ℝ → ℝ) (t tau : ℝ) :
 
 /-- Right-hand side of the $O(1)$ two-scale van der Pol amplitude equation
 `a⁰_t + a¹_τ = vdpTwoScaleAmpRhs a0 psi0 t τ`. -/
+@[expose]
 def vdpTwoScaleAmpRhs (a0 psi0 : ℝ → ℝ) (t tau : ℝ) : ℝ :=
   (1 / 2) * a0 t - (1 / 4) * a0 t ^ 3 -
     (1 / 2) * a0 t *
@@ -569,6 +572,7 @@ theorem exists_sublinear_twoScale_corrections {a0 psi0 : ℝ → ℝ}
 
 /-- Limit-cycle radius `√2` of the leading-order van der Pol amplitude equation
 `a_t = (1 / 2) a - (1 / 4) a^3`. -/
+@[expose]
 def vdpLimitCycleAmp : ℝ := Real.sqrt 2
 
 /-- Definitional equation for `vdpLimitCycleAmp`. -/
@@ -593,6 +597,7 @@ theorem vdpLimitCycleAmp_equilibrium :
 
 /-- Exact closed-form solution `t ↦ √2 / √(1 + (2 / a₀^2 - 1) exp (-t))` to the leading-order
 Bernoulli amplitude ODE `a_t = (1 / 2) a - (1 / 4) a^3` with initial amplitude `a(0) = a₀ > 0`. -/
+@[expose]
 def vdpLeadingAmpExact (a₀ t : ℝ) : ℝ :=
   Real.sqrt 2 / Real.sqrt (1 + (2 / a₀ ^ 2 - 1) * Real.exp (-t))
 
@@ -684,5 +689,8 @@ theorem tendsto_vdpLeadingAmpExact {a₀ : ℝ} (ha₀ : 0 < a₀) :
       Filter.atTop (nhds (2 / 1)) := tendsto_const_nhds.div hD one_ne_zero
   rw [div_one] at hsq
   exact (Real.continuous_sqrt.continuousAt.tendsto.comp hsq).congr' hev
+
+attribute [nolint defsWithUnderscore]
+  twoScaleAnsatz vdpLeadingAmpExact vdpLimitCycleAmp vdpTwoScaleAmpRhs vdpTwoScalePhaseRhs
 
 end Papers.arxiv_2606_13807

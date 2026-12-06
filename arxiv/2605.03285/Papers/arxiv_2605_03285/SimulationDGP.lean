@@ -34,7 +34,7 @@ Survey-only Covariates* (`arXiv:2605.03285`):
 Source: `main.tex` (`arXiv:2605.03285`).
 
 - Section 3.1: `workingLinearModel`, `workingLogisticModel`, `workingMultinomialModel`.
-- Section 4.1 (`sec:sim`, Table 1 `\label{tab:dgp}`): `DgpCovarMode`, `dgpCovarApply`,
+- Section 4.1 (`sec:sim`, Table 1): `DgpCovarMode`, `dgpCovarApply`,
   `dgpCovarModes`, `dgpOutcomeFn`, `dgpPropensityFn`, `dgpAreaProbFn`, `dgp_dr_condition_iff`.
 
 ## Formalization Notes
@@ -56,12 +56,19 @@ inductive DgpCovarMode : Type
   deriving DecidableEq, Repr
 
 /-- Covariate pair map associated to `DgpCovarMode` on scalar `(x, z)`. -/
-def dgpCovarApply : DgpCovarMode → ℝ × ℝ → ℝ × ℝ
+@[expose] def dgpCovarApply : DgpCovarMode → ℝ × ℝ → ℝ × ℝ
   | .linear, p => p
   | .quadratic, p => (p.1 ^ 2, p.2 ^ 2)
 
+/-- Definitional equality for `dgpCovarApply`. -/
+theorem dgpCovarApply_def (m : DgpCovarMode) (p : ℝ × ℝ) :
+    dgpCovarApply m p = match m with
+      | .linear => p
+      | .quadratic => (p.1 ^ 2, p.2 ^ 2) := by
+  cases m <;> rfl
+
 /-- Table 1 covariate configurations `(D_Y, D_T, D_A)` for DGPs 1–8 (`tab:dgp`). -/
-def dgpCovarModes : Fin 8 → DgpCovarMode × DgpCovarMode × DgpCovarMode
+@[expose] def dgpCovarModes : Fin 8 → DgpCovarMode × DgpCovarMode × DgpCovarMode
   | 0 => (.linear, .linear, .linear)
   | 1 => (.linear, .quadratic, .linear)
   | 2 => (.linear, .linear, .quadratic)
@@ -71,32 +78,79 @@ def dgpCovarModes : Fin 8 → DgpCovarMode × DgpCovarMode × DgpCovarMode
   | 6 => (.quadratic, .quadratic, .linear)
   | 7 => (.quadratic, .quadratic, .quadratic)
 
+/-- Definitional equality for `dgpCovarModes`. -/
+theorem dgpCovarModes_def (i : Fin 8) :
+    dgpCovarModes i = match i with
+      | 0 => (.linear, .linear, .linear)
+      | 1 => (.linear, .quadratic, .linear)
+      | 2 => (.linear, .linear, .quadratic)
+      | 3 => (.linear, .quadratic, .quadratic)
+      | 4 => (.quadratic, .linear, .linear)
+      | 5 => (.quadratic, .linear, .quadratic)
+      | 6 => (.quadratic, .quadratic, .linear)
+      | 7 => (.quadratic, .quadratic, .quadratic) := by
+  fin_cases i <;> rfl
+
 /-- True outcome regression `f_t(D)` in Section 4.1 (`main.tex:805`). -/
-def dgpOutcomeFn (t : Bool) (d : ℝ × ℝ) : ℝ :=
+@[expose] def dgpOutcomeFn (t : Bool) (d : ℝ × ℝ) : ℝ :=
   if t then 2 + d.1 + 1.4 * d.2 else 1 + 0.5 * d.1 + 0.7 * d.2
 
+/-- Definitional equality for `dgpOutcomeFn`. -/
+theorem dgpOutcomeFn_def (t : Bool) (d : ℝ × ℝ) :
+    dgpOutcomeFn t d = if t then 2 + d.1 + 1.4 * d.2 else 1 + 0.5 * d.1 + 0.7 * d.2 := rfl
+
 /-- True logistic propensity `f_T(D)` in Section 4.1 (`main.tex:806`). -/
-noncomputable def dgpPropensityFn (d : ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def dgpPropensityFn (d : ℝ × ℝ) : ℝ :=
   Real.exp (-0.2 + 0.4 * d.1 + 0.4 * d.2) / (1 + Real.exp (-0.2 + 0.4 * d.1 + 0.4 * d.2))
 
+/-- Definitional equality for `dgpPropensityFn`. -/
+theorem dgpPropensityFn_def (d : ℝ × ℝ) :
+    dgpPropensityFn d =
+      Real.exp (-0.2 + 0.4 * d.1 + 0.4 * d.2) /
+        (1 + Real.exp (-0.2 + 0.4 * d.1 + 0.4 * d.2)) := rfl
+
 /-- True multinomial-logistic area probability `f_A(j | D)` (`main.tex:807`). -/
-noncomputable def dgpAreaProbFn {J : ℕ} (α : Fin J → ℝ × ℝ × ℝ) (j : Fin J) (d : ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def dgpAreaProbFn {J : ℕ} (α : Fin J → ℝ × ℝ × ℝ) (j : Fin J)
+    (d : ℝ × ℝ) : ℝ :=
   Real.exp ((α j).1 + (α j).2.1 * d.1 + (α j).2.2 * d.2) /
     ∑ l : Fin J, Real.exp ((α l).1 + (α l).2.1 * d.1 + (α l).2.2 * d.2)
 
+/-- Definitional equality for `dgpAreaProbFn`. -/
+theorem dgpAreaProbFn_def {J : ℕ} (α : Fin J → ℝ × ℝ × ℝ) (j : Fin J) (d : ℝ × ℝ) :
+    dgpAreaProbFn α j d =
+      Real.exp ((α j).1 + (α j).2.1 * d.1 + (α j).2.2 * d.2) /
+        ∑ l : Fin J, Real.exp ((α l).1 + (α l).2.1 * d.1 + (α l).2.2 * d.2) := rfl
+
 /-- Working linear-in-`(X, Z)` outcome model from Section 3.1 (`main.tex:566`). -/
-def workingLinearModel (β : Bool → ℝ × ℝ × ℝ) (t : Bool) (x z : ℝ) : ℝ :=
+@[expose] def workingLinearModel (β : Bool → ℝ × ℝ × ℝ) (t : Bool) (x z : ℝ) : ℝ :=
   (β t).1 + (β t).2.1 * x + (β t).2.2 * z
 
+/-- Definitional equality for `workingLinearModel`. -/
+theorem workingLinearModel_def (β : Bool → ℝ × ℝ × ℝ) (t : Bool) (x z : ℝ) :
+    workingLinearModel β t x z = (β t).1 + (β t).2.1 * x + (β t).2.2 * z := rfl
+
 /-- Working logistic propensity model from Section 3.1 (`main.tex:567-568`). -/
-noncomputable def workingLogisticModel (γ : ℝ × ℝ × ℝ) (x z : ℝ) : ℝ :=
+@[expose] noncomputable def workingLogisticModel (γ : ℝ × ℝ × ℝ) (x z : ℝ) : ℝ :=
   Real.exp (γ.1 + γ.2.1 * x + γ.2.2 * z) / (1 + Real.exp (γ.1 + γ.2.1 * x + γ.2.2 * z))
 
+/-- Definitional equality for `workingLogisticModel`. -/
+theorem workingLogisticModel_def (γ : ℝ × ℝ × ℝ) (x z : ℝ) :
+    workingLogisticModel γ x z =
+      Real.exp (γ.1 + γ.2.1 * x + γ.2.2 * z) /
+        (1 + Real.exp (γ.1 + γ.2.1 * x + γ.2.2 * z)) := rfl
+
 /-- Working multinomial-logistic area model from Section 3.1 (`main.tex:570-571`). -/
-noncomputable def workingMultinomialModel {J : ℕ} (α : Fin J → ℝ × ℝ × ℝ)
+@[expose] noncomputable def workingMultinomialModel {J : ℕ} (α : Fin J → ℝ × ℝ × ℝ)
     (j : Fin J) (x z : ℝ) : ℝ :=
   Real.exp ((α j).1 + (α j).2.1 * x + (α j).2.2 * z) /
     ∑ l : Fin J, Real.exp ((α l).1 + (α l).2.1 * x + (α l).2.2 * z)
+
+/-- Definitional equality for `workingMultinomialModel`. -/
+theorem workingMultinomialModel_def {J : ℕ} (α : Fin J → ℝ × ℝ × ℝ) (j : Fin J)
+    (x z : ℝ) :
+    workingMultinomialModel α j x z =
+      Real.exp ((α j).1 + (α j).2.1 * x + (α j).2.2 * z) /
+        ∑ l : Fin J, Real.exp ((α l).1 + (α l).2.1 * x + (α l).2.2 * z) := rfl
 
 private lemma not_quadratic_eq_affine {a b d : ℝ} (hd : d ≠ 0) :
     ∃ x : ℝ, d * x ^ 2 ≠ a + b * x := by

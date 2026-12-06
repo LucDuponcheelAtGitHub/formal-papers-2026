@@ -1,7 +1,8 @@
 module
 
 public import Papers.arxiv_2602_11796.DoubleDerangementBonferroni
-public import Papers.arxiv_2602_11796.DoubleDerangementAnalytic
+
+import Papers.arxiv_2602_11796.DoubleDerangementAnalytic
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduard Inozemtsev, Andrey Kupavskii,

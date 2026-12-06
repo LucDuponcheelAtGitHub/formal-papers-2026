@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Prantar Ghosh, Sahil Kuchlous, Shravan
    Mehra, Sagnik Mukhopadhyay, "The Power of the Score Sequence of a Tournament",
-   arXiv:2607.15260, https://arxiv.org/abs/2607.15260. Original paper copyright (c) 2026 the
+   arXiv:2607.15260v1, https://arxiv.org/abs/2607.15260v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,11 +17,13 @@ public import CslibFrontier.Computability.Communication.Protocol
 public import CslibFrontier.Computability.Communication.Randomized
 public import CslibFrontier.Computability.Streaming.Basic
 public import Mathlib.Data.Nat.Log
+public import Mathlib.Data.ZMod.Basic
 public import Papers.arxiv_2607_15260.Defs
 public import Papers.arxiv_2607_15260.GraphRecovery
 public import Papers.arxiv_2607_15260.Reconstruction
-public import Papers.arxiv_2607_15260.SparseRecovery
 import Papers.arxiv_2607_15260.Characterization
+import Papers.arxiv_2607_15260.SparseRecovery
+import Batteries.Tactic.Lint
 import CslibFrontier.Computability.Streaming.Communication
 import CslibFrontier.Probability.PMF.Event
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -29,7 +31,6 @@ import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.Nodup
-import Mathlib.Data.ZMod.Basic
 import Mathlib.NumberTheory.Bertrand
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -40,7 +41,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the algorithmic meta-theorems in the graph streaming, directed cut-query,
 and two-party communication models from Sections 1, 4, and 5 of Prantar Ghosh, Sahil Kuchlous,
 Shravan Mehra, and Sagnik Mukhopadhyay, *The Power of the Score Sequence of a Tournament*
-(`arXiv:2607.15260`).
+(`arXiv:2607.15260v1`).
 
 ## Main definitions
 
@@ -143,11 +144,9 @@ def allArcPairs (n : ℕ) : List (Fin n × Fin n) :=
 private theorem allArcPairs_nodup (n : ℕ) : (allArcPairs n).Nodup := by
   rw [allArcPairs, List.nodup_flatMap]
   refine ⟨fun u _ => (List.nodup_finRange n).map (fun _ _ h => (Prod.mk.inj h).2), ?_⟩
-  refine (List.nodup_finRange n).pairwise_of_forall_ne fun u _ v _ huv => ?_
-  intro x hx1 hx2
+  refine (List.nodup_finRange n).pairwise_of_forall_ne fun u _ v _ huv x hx1 hx2 => ?_
   simp only [List.mem_map] at hx1 hx2
-  rcases hx1 with ⟨_, _, rfl⟩
-  rcases hx2 with ⟨_, _, h2⟩
+  rcases hx1 with ⟨_, _, rfl⟩; rcases hx2 with ⟨_, _, h2⟩
   exact huv (Prod.mk.inj h2).1.symm
 
 private theorem mem_allArcPairs {n : ℕ} (e : Fin n × Fin n) : e ∈ allArcPairs n := by
@@ -169,13 +168,9 @@ theorem arcsToStream_length_le {n : ℕ} (E : Finset (Fin n × Fin n)) :
 theorem arcsToStream_append_isEdgeStream {n : ℕ} {E_A E_B : Finset (Fin n × Fin n)}
     (hdisj : Disjoint E_A E_B) :
     IsEdgeStream (digraphOfArcs (E_A ∪ E_B)) (arcsToStream n E_A ++ arcsToStream n E_B) := by
-  have hA := arcsToStream_isEdgeStream E_A
-  have hB := arcsToStream_isEdgeStream E_B
+  have hA := arcsToStream_isEdgeStream E_A; have hB := arcsToStream_isEdgeStream E_B
   refine ⟨List.nodup_append.mpr ⟨hA.1, hB.1, fun e heA e' heB hEq => ?_⟩, fun e => ?_⟩
-  · subst hEq
-    have h1 : e ∈ E_A := (hA.2 e).mp heA
-    have h2 : e ∈ E_B := (hB.2 e).mp heB
-    exact disjoint_left.mp hdisj h1 h2
+  · subst hEq; exact disjoint_left.mp hdisj ((hA.2 e).mp heA) ((hB.2 e).mp heB)
   · simp only [List.mem_append, hA.2, hB.2, digraphOfArcs, mem_union]
 
 theorem inCut_digraphOfArcs_union {n : ℕ} {E_A E_B : Finset (Fin n × Fin n)}
@@ -183,13 +178,10 @@ theorem inCut_digraphOfArcs_union {n : ℕ} {E_A E_B : Finset (Fin n × Fin n)}
     inCut (digraphOfArcs (E_A ∪ E_B)) U =
       inCut (digraphOfArcs E_A) U + inCut (digraphOfArcs E_B) U := by
   rw [inCut_eq_sum, inCut_eq_sum, inCut_eq_sum, ← sum_add_distrib]
-  refine sum_congr rfl fun u _ => ?_
-  rw [← sum_add_distrib]
-  refine sum_congr rfl fun v _ => ?_
-  simp only [digraphOfArcs, mem_union]
+  refine sum_congr rfl fun u _ => ?_; rw [← sum_add_distrib]
+  refine sum_congr rfl fun v _ => ?_; simp only [digraphOfArcs, mem_union]
   by_cases hA : (u, v) ∈ E_A
-  · have hB : (u, v) ∉ E_B := disjoint_left.mp hdisj hA
-    simp [hA, hB]
+  · simp [hA, disjoint_left.mp hdisj hA]
   · by_cases hB : (u, v) ∈ E_B <;> simp [hA, hB]
 
 theorem inCut_le_sq {n : ℕ} (G : Digraph (Fin n)) [DecidableRel G.Adj] (U : Finset (Fin n)) :
@@ -217,21 +209,15 @@ def bitStringToNat : {b : ℕ} → BitString b → ℕ
 theorem bitStringToNat_natToBitString {b k : ℕ} (hk : k < 2 ^ b) :
     bitStringToNat (natToBitString b k) = k := by
   induction b generalizing k with
-  | zero =>
-    simp only [pow_zero] at hk
-    have hk0 : k = 0 := by omega
-    subst hk0
-    rfl
+  | zero => simp only [pow_zero] at hk; obtain rfl : k = 0 := (by omega); rfl
   | succ b ih =>
     simp only [bitStringToNat]
     have htail : Fin.tail (natToBitString (b + 1) k) = natToBitString b (k / 2) := by
-      funext i
-      simp [Fin.tail, natToBitString, Nat.testBit_succ]
+      funext i; simp [Fin.tail, natToBitString, Nat.testBit_succ]
     rw [htail, ih (by rw [pow_succ'] at hk; omega)]
     have h0 : natToBitString (b + 1) k 0 = decide (k % 2 = 1) := by
       simp [natToBitString, Nat.testBit_zero]
-    rw [h0]
-    by_cases hmod : k % 2 = 1 <;> simp [hmod] <;> omega
+    rw [h0]; by_cases hmod : k % 2 = 1 <;> simp [hmod] <;> omega
 
 /-- A deterministic single-round (one-way) two-party communication protocol of cost `b` bits:
 Alice sends `aliceMsg x : BitString b` to Bob, who computes the output `bobOut msg y : β`. -/
@@ -258,8 +244,10 @@ theorem OneWayProtocol.run_toBoolProtocol {X Y : Type*} {b : ℕ} (P : OneWayPro
   cases P.bobOut (P.aliceMsg x) y <;> rfl
 
 theorem OneWayProtocol.depth_toBoolProtocol_le {X Y : Type*} {b : ℕ}
-    (P : OneWayProtocol X Y Bool b) : P.toBoolProtocol.depth ≤ b + 1 :=
-  Protocol.depth_aliceSend_le fun _ => by simp [Protocol.depth]
+    (P : OneWayProtocol X Y Bool b) : P.toBoolProtocol.depth ≤ b + 1 := by
+  change (Protocol.aliceSend b P.aliceMsg fun msg =>
+    Protocol.bob (P.bobOut msg) (Protocol.output false) (Protocol.output true)).depth ≤ b + 1
+  exact Protocol.depth_aliceSend_le fun _ => by simp [Protocol.depth]
 
 /-- Convert any deterministic streaming algorithm `A` using at most `b` bits on streams of length
 at most `m` into a deterministic single-round `OneWayProtocol` of cost `b` bits. -/
@@ -335,13 +323,29 @@ private theorem countP_eq_inDeg_of_isEdgeStream {n : ℕ} {G : Digraph (Fin n)} 
     simp only [List.mem_toFinset, List.mem_filter, decide_eq_true_eq]
     exact ⟨(hs.2 (u, v)).mpr hu, trivial⟩
 
+/-- Evaluate a digraph problem `P` on the digraph reconstructed from `(S, d)` via an arbitrary
+max-flow solver `flowSolver` (returning `default` if the equivalence class is empty). -/
+def solveOnSkelInDegWith {n : ℕ} {β : Type*}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (P : Digraph (Fin n) → β) (default : β)
+    (S : Skeleton (Fin n)) (d : Fin n → ℕ) : β :=
+  match reconstructDigraphWith flowSolver S d with
+  | some G' => P G'
+  | none => default
+
 /-- Evaluate a digraph problem `P` on the digraph reconstructed from `(S, d)` (returning `default`
 if the equivalence class is empty). -/
 def solveOnSkelInDeg {n : ℕ} {β : Type*} (P : Digraph (Fin n) → β) (default : β)
     (S : Skeleton (Fin n)) (d : Fin n → ℕ) : β :=
-  match reconstructDigraph S d with
-  | some G' => P G'
-  | none => default
+  solveOnSkelInDegWith (fun N => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense N).flow)
+    P default S d
+
+/-- Evaluate a tournament problem `P` on the tournament reconstructed from score sequence `d`
+via an arbitrary max-flow solver `flowSolver` (returning `default` if `d` is not graphical). -/
+def solveOnTournamentInDegWith {n : ℕ} {β : Type*}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (P : Digraph (Fin n) → β) (default : β) (d : Fin n → ℕ) : β :=
+  solveOnSkelInDegWith flowSolver P default (completeSkeleton (Fin n)) d
 
 /-- Evaluate a tournament problem `P` on the tournament reconstructed from score sequence `d`
 (returning `default` if `d` is not graphical). -/
@@ -351,12 +355,62 @@ def solveOnTournamentInDeg {n : ℕ} {β : Type*} (P : Digraph (Fin n) → β) (
   | some T' => P T'
   | none => default
 
+theorem solveOnSkelInDegWith_correct {n : ℕ} {β : Type*}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (P : Digraph (Fin n) → β) (default : β) (hP : IsCycleReversalInvariant P)
+    (G : Digraph (Fin n)) [DecidableRel G.Adj] (hG : IsLoopless G)
+    (hmax : (flowSolver (demandNetwork (skeleton G) (inDeg G))).IsMaxFlow) :
+    solveOnSkelInDegWith flowSolver P default (skeleton G) (inDeg G) = P G := by
+  classical
+  have hne : (EquivClass (skeleton G) (inDeg G)).Nonempty :=
+    ⟨G, (mem_equivClass_iff _ _ G).mpr ⟨hG, rfl, rfl⟩⟩
+  have hsome :=
+    (reconstructDigraphWith_isSome_iff flowSolver (skeleton G) (inDeg G) hmax).mpr hne
+  rcases Option.isSome_iff_exists.mp hsome with ⟨G', hG'⟩
+  have hmem := (mem_equivClass_iff _ _ G').mp (reconstructDigraphWith_mem_equivClass hG')
+  have hequiv : SkelIndegEquiv G' G := ⟨hmem.1, hG, hmem.2.1, hmem.2.2⟩
+  have hcrev : CycleReversible G' G := (skelIndegEquiv_iff_cycleReversible hmem.1).mp hequiv
+  have hclosed :
+      ∀ ⦃H₁ H₂ : Digraph (Fin n)⦄, IsLoopless H₁ → ReversesCycle H₁ H₂ → IsLoopless H₂ :=
+    fun _ _ h1 hr => (reversesCycle_skelIndegEquiv h1 hr).loopless₂
+  simp [solveOnSkelInDegWith, hG', hP.of_cycleReversible hclosed hmem.1 hcrev]
+
 private theorem solveOnSkelInDeg_correct {n : ℕ} {β : Type*} (P : Digraph (Fin n) → β)
     (default : β) (hP : IsCycleReversalInvariant P)
     (G : Digraph (Fin n)) [DecidableRel G.Adj] (hG : IsLoopless G) :
-    solveOnSkelInDeg P default (skeleton G) (inDeg G) = P G := by
-  obtain ⟨G', hrec, hEq⟩ := solve_from_skel_inDeg hP hG
-  simp [solveOnSkelInDeg, hrec, hEq]
+    solveOnSkelInDeg P default (skeleton G) (inDeg G) = P G :=
+  solveOnSkelInDegWith_correct _ P default hP G hG
+    (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense_correct
+      (demandNetwork_s_ne_t (skeleton G) (inDeg G))).1
+
+theorem solveOnTournamentInDegWith_correct {n : ℕ} {β : Type*}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (P : Digraph (Fin n) → β) (default : β)
+    (hP : IsCycleReversalInvariantOn {T | IsTournament T} P)
+    (T : Digraph (Fin n)) [DecidableRel T.Adj] (hT : IsTournament T)
+    (hmax : (flowSolver (demandNetwork (completeSkeleton (Fin n)) (inDeg T))).IsMaxFlow) :
+    solveOnTournamentInDegWith flowSolver P default (inDeg T) = P T := by
+  classical
+  have hskel := ((isTournament_iff_skeleton_eq_complete T).mp hT).2
+  have hne : (EquivClass (completeSkeleton (Fin n)) (inDeg T)).Nonempty :=
+    ⟨T, (mem_equivClass_iff _ _ T).mpr ⟨hT.loopless, hskel, rfl⟩⟩
+  have hsome := (reconstructDigraphWith_isSome_iff flowSolver
+    (completeSkeleton (Fin n)) (inDeg T) hmax).mpr hne
+  rcases Option.isSome_iff_exists.mp hsome with ⟨T', hT'⟩
+  have hmem := (mem_equivClass_iff _ _ T').mp (reconstructDigraphWith_mem_equivClass hT')
+  have hT'tour : IsTournament T' :=
+    (isTournament_iff_skeleton_eq_complete T').mpr ⟨hmem.1, hmem.2.1⟩
+  have hcrev : CycleReversible T' T :=
+    (tournament_inDeg_eq_iff_cycleReversible hT'tour hT).mp hmem.2.2
+  have hclosed :
+      ∀ ⦃H₁ H₂ : Digraph (Fin n)⦄, IsTournament H₁ → ReversesCycle H₁ H₂ → IsTournament H₂ := by
+    intro H₁ H₂ h1 hr
+    have heq := reversesCycle_skelIndegEquiv h1.loopless hr
+    have hs1 := ((isTournament_iff_skeleton_eq_complete H₁).mp h1).2
+    exact (isTournament_iff_skeleton_eq_complete H₂).mpr
+      ⟨heq.loopless₂, heq.skeleton_eq.symm.trans hs1⟩
+  simp [solveOnTournamentInDegWith, solveOnSkelInDegWith, hT',
+    hP.of_cycleReversible hclosed hT'tour hcrev]
 
 private theorem solveOnTournamentInDeg_correct {n : ℕ} {β : Type*} (P : Digraph (Fin n) → β)
     (default : β) (hP : IsCycleReversalInvariantOn {T | IsTournament T} P)
@@ -365,20 +419,32 @@ private theorem solveOnTournamentInDeg_correct {n : ℕ} {β : Type*} (P : Digra
   obtain ⟨T', hrec, hEq⟩ := solve_from_tournament_inDeg hP hT
   simp [solveOnTournamentInDeg, hrec, hEq]
 
+/-- Single-pass deterministic streaming algorithm for **Theorem 1.3** (`thm:cycinv`, parametric
+black-box max-flow form): maintains the clamped indegree vector of `Fin n` in
+`n * (Nat.log 2 n + 1)` bits (`O(n log n)` bits), then invokes `flowSolver` once on
+`demandNetwork (completeSkeleton (Fin n)) d`, orients the residual graph, and evaluates `P`. -/
+def tournamentStreamAlgWith (n : ℕ) {β : Type*}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (P : Digraph (Fin n) → β) (default : β) :
+    Streaming.Algorithm (Fin n → Fin (n + 1)) (Fin n × Fin n) β where
+  init := fun _ => ⟨0, by omega⟩
+  update := inDegStreamUpdate
+  output c := solveOnTournamentInDegWith flowSolver P default (fun v => (c v).1)
+
 /-- Single-pass deterministic streaming algorithm for **Theorem 1.3** (`thm:cycinv`): maintains the
 clamped indegree vector of `Fin n` in `n * (Nat.log 2 n + 1)` bits (`O(n log n)` bits), then
 reconstructs a tournament with the same score sequence and runs `P`. -/
 def tournamentStreamAlg (n : ℕ) {β : Type*} (P : Digraph (Fin n) → β) (default : β) :
-    Streaming.Algorithm (Fin n → Fin (n + 1)) (Fin n × Fin n) β where
-  init := fun _ => ⟨0, by omega⟩
-  update := inDegStreamUpdate
-  output c := solveOnTournamentInDeg P default (fun v => (c v).1)
+    Streaming.Algorithm (Fin n → Fin (n + 1)) (Fin n × Fin n) β :=
+  tournamentStreamAlgWith n (fun N => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense N).flow)
+    P default
 
-/-- Space bound for `tournamentStreamAlg`: at most `n * (Nat.log 2 n + 1)` bits (`O(n log n)`),
-independent of stream length. -/
-theorem tournamentStreamAlg_spaceLE (n : ℕ) {β : Type*} (P : Digraph (Fin n) → β)
-    (default : β) (m : ℕ) :
-    (tournamentStreamAlg n P default).SpaceLE m (n * (Nat.log 2 n + 1)) := by
+/-- Space bound for `tournamentStreamAlgWith`: at most `n * (Nat.log 2 n + 1)` bits (`O(n log n)`),
+independent of stream length and of `flowSolver`. -/
+theorem tournamentStreamAlgWith_spaceLE (n : ℕ) {β : Type*}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (P : Digraph (Fin n) → β) (default : β) (m : ℕ) :
+    (tournamentStreamAlgWith n flowSolver P default).SpaceLE m (n * (Nat.log 2 n + 1)) := by
   refine Algorithm.spaceLE_of_card_le ?_
   rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
   have h1 : n + 1 ≤ 2 ^ (Nat.log 2 n + 1) := by
@@ -388,15 +454,31 @@ theorem tournamentStreamAlg_spaceLE (n : ℕ) {β : Type*} (P : Digraph (Fin n) 
   calc (n + 1) ^ n ≤ (2 ^ (Nat.log 2 n + 1)) ^ n := Nat.pow_le_pow_left h1 n
     _ = 2 ^ (n * (Nat.log 2 n + 1)) := by rw [← pow_mul, mul_comm]
 
-/-- **Theorem 1.3 (`thm:cycinv`, Streaming)**: any cycle-reversal-invariant tournament problem `P`
-is solved deterministically in a single pass using `n * (Nat.log 2 n + 1)` bits (`O(n log n)`). -/
-theorem thm_cycinv_streaming (n : ℕ) {β : Type*} (P : Digraph (Fin n) → β) (default : β)
-    (hinv : IsCycleReversalInvariantOn {T | IsTournament T} P) :
-    (∀ m : ℕ, (tournamentStreamAlg n P default).SpaceLE m (n * (Nat.log 2 n + 1))) ∧
+/-- Space bound for `tournamentStreamAlg`: at most `n * (Nat.log 2 n + 1)` bits (`O(n log n)`),
+independent of stream length. -/
+theorem tournamentStreamAlg_spaceLE (n : ℕ) {β : Type*} (P : Digraph (Fin n) → β)
+    (default : β) (m : ℕ) :
+    (tournamentStreamAlg n P default).SpaceLE m (n * (Nat.log 2 n + 1)) :=
+  tournamentStreamAlgWith_spaceLE n _ P default m
+
+/-- **Theorem 1.3 (`thm:cycinv`, Streaming, parametric max-flow form)**: given any exact max-flow
+solver `flowSolver` on `demandNetwork (completeSkeleton (Fin n)) (inDeg T)` (with `n + 2` vertices
+and at most `n * (n - 1) + n` positive-capacity arcs), `tournamentStreamAlgWith` solves `P` in a
+single pass using `n * (Nat.log 2 n + 1)` bits (`O(n log n)`). -/
+theorem thm_cycinv_streaming_with (n : ℕ) {β : Type*}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (P : Digraph (Fin n) → β) (default : β)
+    (hinv : IsCycleReversalInvariantOn {T | IsTournament T} P)
+    (hmax : ∀ (T : Digraph (Fin n)) [DecidableRel T.Adj], IsTournament T →
+      (flowSolver (demandNetwork (completeSkeleton (Fin n)) (inDeg T))).IsMaxFlow) :
+    (∀ m : ℕ, (tournamentStreamAlgWith n flowSolver P default).SpaceLE m
+      (n * (Nat.log 2 n + 1))) ∧
     ∀ (T : Digraph (Fin n)) [DecidableRel T.Adj] (s : List (Fin n × Fin n)),
-      IsTournament T → IsEdgeStream T s → (tournamentStreamAlg n P default).run s = P T := by
-  refine ⟨tournamentStreamAlg_spaceLE n P default, fun T _ s hT hs => ?_⟩
-  have hdeg : (fun v : Fin n => (((tournamentStreamAlg n P default).state s) v).1) = inDeg T := by
+      IsTournament T → IsEdgeStream T s →
+      (tournamentStreamAlgWith n flowSolver P default).run s = P T := by
+  refine ⟨tournamentStreamAlgWith_spaceLE n flowSolver P default, fun T _ s hT hs => ?_⟩
+  have hdeg : (fun v : Fin n =>
+      (((tournamentStreamAlgWith n flowSolver P default).state s) v).1) = inDeg T := by
     funext v
     change ((s.foldl inDegStreamUpdate (fun _ => ⟨0, by omega⟩)) v).1 = inDeg T v
     rw [inDegStream_foldl_eq, countP_eq_inDeg_of_isEdgeStream hs v]
@@ -404,10 +486,22 @@ theorem thm_cycinv_streaming (n : ℕ) {β : Type*} (P : Digraph (Fin n) → β)
       rw [inDeg_eq_card_filter]
       simpa using card_le_univ (univ.filter fun u : Fin n => T.Adj u v)
     exact Nat.min_eq_right hle
-  change solveOnTournamentInDeg P default
-    (fun v : Fin n => (((tournamentStreamAlg n P default).state s) v).1) = P T
+  change solveOnTournamentInDegWith flowSolver P default
+    (fun v : Fin n => (((tournamentStreamAlgWith n flowSolver P default).state s) v).1) = P T
   rw [hdeg]
-  exact solveOnTournamentInDeg_correct P default hinv T hT
+  exact solveOnTournamentInDegWith_correct flowSolver P default hinv T hT (hmax T hT)
+
+/-- **Theorem 1.3 (`thm:cycinv`, Streaming)**: any cycle-reversal-invariant tournament problem `P`
+is solved deterministically in a single pass using `n * (Nat.log 2 n + 1)` bits (`O(n log n)`). -/
+theorem thm_cycinv_streaming (n : ℕ) {β : Type*} (P : Digraph (Fin n) → β) (default : β)
+    (hinv : IsCycleReversalInvariantOn {T | IsTournament T} P) :
+    (∀ m : ℕ, (tournamentStreamAlg n P default).SpaceLE m (n * (Nat.log 2 n + 1))) ∧
+    ∀ (T : Digraph (Fin n)) [DecidableRel T.Adj] (s : List (Fin n × Fin n)),
+      IsTournament T → IsEdgeStream T s → (tournamentStreamAlg n P default).run s = P T :=
+  thm_cycinv_streaming_with n
+    (fun N => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense N).flow) P default hinv fun T _ _ =>
+      (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense_correct
+        (demandNetwork_s_ne_t (completeSkeleton (Fin n)) (inDeg T))).1
 
 /-- Query `inCut G {v}` for every vertex `v ∈ vs` to obtain `inDeg G`. -/
 def queryInDegrees (n : ℕ) : List (Fin n) → FreeM (ValueQuery (Fin n) ℕ) (Fin n → ℕ)
@@ -434,13 +528,42 @@ private theorem queryInDegrees_spec {n : ℕ} (G : Digraph (Fin n)) [DecidableRe
       · subst hEq; simp [inCut_singleton G hG]
       · rw [Function.update_of_ne hEq]; exact ih.1 w hmem
 
+/-- Parametric directed cut-query algorithm for **Theorem 1.3** (`thm:cycinv`): makes `n`
+singleton cut queries to learn `inDeg T`, then invokes `solveOnTournamentInDegWith flowSolver`. -/
+def tournamentCutQueryAlgWith (n : ℕ) {β : Type}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (P : Digraph (Fin n) → β) (default : β) :
+    FreeM (ValueQuery (Fin n) ℕ) β := do
+  let d ← queryInDegrees n (List.finRange n)
+  pure (solveOnTournamentInDegWith flowSolver P default d)
+
 /-- Deterministic directed cut-query algorithm for **Theorem 1.3** (`thm:cycinv`): makes exactly `n`
 singleton cut queries to learn `inDeg T`, reconstructs a tournament with the same score sequence,
 and evaluates `P`. -/
 def tournamentCutQueryAlg (n : ℕ) {β : Type} (P : Digraph (Fin n) → β) (default : β) :
-    FreeM (ValueQuery (Fin n) ℕ) β := do
-  let d ← queryInDegrees n (List.finRange n)
-  pure (solveOnTournamentInDeg P default d)
+    FreeM (ValueQuery (Fin n) ℕ) β :=
+  tournamentCutQueryAlgWith n
+    (fun N => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense N).flow) P default
+
+/-- **Theorem 1.3 (`thm:cycinv`, Cut-Query, parametric max-flow form)**: any
+cycle-reversal-invariant tournament problem `P` is solved in `n` directed cut queries plus one call
+to `flowSolver`. -/
+theorem thm_cycinv_cutQuery_with (n : ℕ) {β : Type}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (P : Digraph (Fin n) → β) (default : β)
+    (hinv : IsCycleReversalInvariantOn {T | IsTournament T} P)
+    (T : Digraph (Fin n)) [DecidableRel T.Adj] (hT : IsTournament T)
+    (hmax : (flowSolver (demandNetwork (completeSkeleton (Fin n)) (inDeg T))).IsMaxFlow) :
+    (tournamentCutQueryAlgWith n flowSolver P default).eval (ValueQuery.oracleOf (inCut T)) = P T ∧
+    (tournamentCutQueryAlgWith n flowSolver P default).countQueries
+      (ValueQuery.oracleOf (inCut T)) = n := by
+  have hq := queryInDegrees_spec T hT.loopless (List.finRange n)
+  have hd : (queryInDegrees n (List.finRange n)).eval (ValueQuery.oracleOf (inCut T)) =
+      inDeg T := by
+    funext v; exact hq.1 v (List.mem_finRange v)
+  simp only [tournamentCutQueryAlgWith, FreeM.eval_bind, FreeM.eval_pure, FreeM.countQueries_bind,
+    FreeM.countQueries_pure, hd, hq.2, List.length_finRange, add_zero]
+  exact ⟨solveOnTournamentInDegWith_correct flowSolver P default hinv T hT hmax, trivial⟩
 
 /-- **Theorem 1.3 (`thm:cycinv`, Cut-Query)**: any cycle-reversal-invariant tournament problem `P`
 is solved deterministically using exactly `n` directed cut queries. -/
@@ -448,14 +571,22 @@ theorem thm_cycinv_cutQuery (n : ℕ) {β : Type} (P : Digraph (Fin n) → β) (
     (hinv : IsCycleReversalInvariantOn {T | IsTournament T} P)
     (T : Digraph (Fin n)) [DecidableRel T.Adj] (hT : IsTournament T) :
     (tournamentCutQueryAlg n P default).eval (ValueQuery.oracleOf (inCut T)) = P T ∧
-    (tournamentCutQueryAlg n P default).countQueries (ValueQuery.oracleOf (inCut T)) = n := by
-  have hq := queryInDegrees_spec T hT.loopless (List.finRange n)
-  have hd : (queryInDegrees n (List.finRange n)).eval (ValueQuery.oracleOf (inCut T)) =
-      inDeg T := by
-    funext v; exact hq.1 v (List.mem_finRange v)
-  simp only [tournamentCutQueryAlg, FreeM.eval_bind, FreeM.eval_pure, FreeM.countQueries_bind,
-    FreeM.countQueries_pure, hd, hq.2, List.length_finRange, add_zero]
-  exact ⟨solveOnTournamentInDeg_correct P default hinv T hT, trivial⟩
+    (tournamentCutQueryAlg n P default).countQueries (ValueQuery.oracleOf (inCut T)) = n :=
+  thm_cycinv_cutQuery_with n
+    (fun N => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense N).flow) P default hinv T hT
+    (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense_correct
+      (demandNetwork_s_ne_t (completeSkeleton (Fin n)) (inDeg T))).1
+
+/-- Parametric single-round `O(n log n)`-bit one-way communication protocol for **Theorem 1.3**
+(`thm:cycinv`). -/
+noncomputable def tournamentOneWayProtocolWith (n : ℕ) {β : Type*}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (P : Digraph (Fin n) → β) (default : β) :
+    OneWayProtocol (Finset (Fin n × Fin n)) (Finset (Fin n × Fin n)) β
+      (n * (Nat.log 2 n + 1)) :=
+  streamingToOneWay (tournamentStreamAlgWith n flowSolver P default)
+    (tournamentStreamAlgWith_spaceLE n flowSolver P default (n * n))
+    (arcsToStream n) (arcsToStream n)
 
 /-- Deterministic single-round `O(n log n)`-bit one-way communication protocol for
 **Theorem 1.3** (`thm:cycinv`). -/
@@ -463,9 +594,26 @@ noncomputable def tournamentOneWayProtocol (n : ℕ) {β : Type*}
     (P : Digraph (Fin n) → β) (default : β) :
     OneWayProtocol (Finset (Fin n × Fin n)) (Finset (Fin n × Fin n)) β
       (n * (Nat.log 2 n + 1)) :=
-  streamingToOneWay (tournamentStreamAlg n P default)
-    (tournamentStreamAlg_spaceLE n P default (n * n))
-    (arcsToStream n) (arcsToStream n)
+  tournamentOneWayProtocolWith n
+    (fun N => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense N).flow) P default
+
+/-- **Theorem 1.3 (`thm:cycinv`, Two-Party Communication, parametric max-flow form)**: any
+cycle-reversal-invariant tournament problem `P` has a deterministic `n * (Nat.log 2 n + 1)`-bit
+one-way communication protocol invoking `flowSolver` once. -/
+theorem thm_cycinv_communication_with (n : ℕ) {β : Type*}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (P : Digraph (Fin n) → β) (default : β)
+    (hinv : IsCycleReversalInvariantOn {T | IsTournament T} P)
+    (hmax : ∀ (T : Digraph (Fin n)) [DecidableRel T.Adj], IsTournament T →
+      (flowSolver (demandNetwork (completeSkeleton (Fin n)) (inDeg T))).IsMaxFlow)
+    (E_A E_B : Finset (Fin n × Fin n)) (hdisj : Disjoint E_A E_B)
+    (hT : IsTournament (digraphOfArcs (E_A ∪ E_B))) :
+    (tournamentOneWayProtocolWith n flowSolver P default).run E_A E_B =
+      P (digraphOfArcs (E_A ∪ E_B)) := by
+  rw [tournamentOneWayProtocolWith, streamingToOneWay_run _ _ _ _ (arcsToStream_length_le E_A)]
+  exact (thm_cycinv_streaming_with n flowSolver P default hinv hmax).2
+    (digraphOfArcs (E_A ∪ E_B))
+    (arcsToStream n E_A ++ arcsToStream n E_B) hT (arcsToStream_append_isEdgeStream hdisj)
 
 /-- **Theorem 1.3 (`thm:cycinv`, Two-Party Communication)**: any cycle-reversal-invariant
 tournament problem `P` has a deterministic single-round one-way communication protocol of cost
@@ -474,10 +622,11 @@ theorem thm_cycinv_communication (n : ℕ) {β : Type*} (P : Digraph (Fin n) →
     (hinv : IsCycleReversalInvariantOn {T | IsTournament T} P)
     (E_A E_B : Finset (Fin n × Fin n)) (hdisj : Disjoint E_A E_B)
     (hT : IsTournament (digraphOfArcs (E_A ∪ E_B))) :
-    (tournamentOneWayProtocol n P default).run E_A E_B = P (digraphOfArcs (E_A ∪ E_B)) := by
-  rw [tournamentOneWayProtocol, streamingToOneWay_run _ _ _ _ (arcsToStream_length_le E_A)]
-  exact (thm_cycinv_streaming n P default hinv).2 (digraphOfArcs (E_A ∪ E_B))
-    (arcsToStream n E_A ++ arcsToStream n E_B) hT (arcsToStream_append_isEdgeStream hdisj)
+    (tournamentOneWayProtocol n P default).run E_A E_B = P (digraphOfArcs (E_A ∪ E_B)) :=
+  thm_cycinv_communication_with n
+    (fun N => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense N).flow) P default hinv
+    (fun T _ _ => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense_correct
+      (demandNetwork_s_ne_t (completeSkeleton (Fin n)) (inDeg T))).1) E_A E_B hdisj hT
 
 end Theorem1_3
 
@@ -688,10 +837,12 @@ private theorem vecSupport_missingPairVec_card {n : ℕ} (G : Digraph (Fin n)) [
   rw [simpleEdgeCount_eq]
   omega
 
-/-- Single-pass deterministic streaming algorithm for **Corollary 1.5** (`cor:kclose`) using a
-prime `p > max (n * n) 3`: maintains clamped indegrees together with `2 * k` Vandermonde
-power-sum syndromes of the missing-edge indicator vector. -/
-noncomputable def kCloseStreamAlg (n k p : ℕ) [Fact p.Prime] {β : Type*}
+/-- Single-pass deterministic streaming algorithm for **Corollary 1.5** (`cor:kclose`, parametric
+black-box max-flow form) using a prime `p > max (n * n) 3`: maintains clamped indegrees together
+with `2 * k` Vandermonde power-sum syndromes, then invokes `flowSolver` once on `demandNetwork`
+and evaluates `P`. -/
+noncomputable def kCloseStreamAlgWith (n k p : ℕ) [Fact p.Prime] {β : Type*}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
     (P : Digraph (Fin n) → β) (default : β) :
     Streaming.Algorithm ((Fin n → Fin (n + 1)) × (Fin (2 * k) → ZMod p))
       (Fin n × Fin n) β where
@@ -704,12 +855,23 @@ noncomputable def kCloseStreamAlg (n k p : ℕ) [Fact p.Prime] {β : Type*}
   output st :=
     let x := pronyDecode (n * n) 1 p k st.2
     let S := skeletonOfMissingVec x
-    solveOnSkelInDeg P default S (fun v => (st.1 v).1)
+    solveOnSkelInDegWith flowSolver P default S (fun v => (st.1 v).1)
 
-private theorem kCloseStreamAlg_state_snd {n k p : ℕ} [Fact p.Prime] {β : Type*}
+/-- Single-pass deterministic streaming algorithm for **Corollary 1.5** (`cor:kclose`) using a
+prime `p > max (n * n) 3`: maintains clamped indegrees together with `2 * k` Vandermonde
+power-sum syndromes of the missing-edge indicator vector. -/
+noncomputable def kCloseStreamAlg (n k p : ℕ) [Fact p.Prime] {β : Type*}
+    (P : Digraph (Fin n) → β) (default : β) :
+    Streaming.Algorithm ((Fin n → Fin (n + 1)) × (Fin (2 * k) → ZMod p))
+      (Fin n × Fin n) β :=
+  kCloseStreamAlgWith n k p
+    (fun N => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense N).flow) P default
+
+private theorem kCloseStreamAlgWith_state_snd {n k p : ℕ} [Fact p.Prime] {β : Type*}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
     (P : Digraph (Fin n) → β) (default : β)
     (s : List (Fin n × Fin n)) :
-    ((kCloseStreamAlg n k p P default).state s).2 =
+    ((kCloseStreamAlgWith n k p flowSolver P default).state s).2 =
       syndrome p k
         (s.foldl
           (fun x e =>
@@ -718,7 +880,7 @@ private theorem kCloseStreamAlg_state_snd {n k p : ℕ} [Fact p.Prime] {β : Typ
               (x (unorderedPairIdx e.1 e.2) - 1))
           (allPairsVec n)) := by
   have haux : ∀ (s : List (Fin n × Fin n)) (c : Fin n → Fin (n + 1)) (x : Fin (n * n) → ℤ),
-      ((kCloseStreamAlg n k p P default).stateFrom (c, syndrome p k x) s).2 =
+      ((kCloseStreamAlgWith n k p flowSolver P default).stateFrom (c, syndrome p k x) s).2 =
         syndrome p k
           (s.foldl
             (fun y e =>
@@ -731,7 +893,7 @@ private theorem kCloseStreamAlg_state_snd {n k p : ℕ} [Fact p.Prime] {β : Typ
     | nil => intro _ _; rfl
     | cons e rest ih =>
       intro c x
-      simp only [Algorithm.stateFrom_cons, List.foldl_cons, kCloseStreamAlg]
+      simp only [Algorithm.stateFrom_cons, List.foldl_cons, kCloseStreamAlgWith]
       by_cases he : e.1 = e.2
       · simp only [he, ↓reduceIte]
         exact ih _ x
@@ -759,20 +921,21 @@ private theorem kCloseStreamAlg_state_snd {n k p : ℕ} [Fact p.Prime] {β : Typ
         exact ih _ _
   exact haux s (fun _ => ⟨0, by omega⟩) (allPairsVec n)
 
-private theorem kCloseStreamAlg_state_fst {n k p : ℕ} [Fact p.Prime] {β : Type*}
+private theorem kCloseStreamAlgWith_state_fst {n k p : ℕ} [Fact p.Prime] {β : Type*}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
     (P : Digraph (Fin n) → β) (default : β)
     (s : List (Fin n × Fin n)) :
-    ((kCloseStreamAlg n k p P default).state s).1 =
+    ((kCloseStreamAlgWith n k p flowSolver P default).state s).1 =
       s.foldl inDegStreamUpdate (fun _ => ⟨0, by omega⟩) := by
   have haux : ∀ (s : List (Fin n × Fin n)) (c : Fin n → Fin (n + 1)) (q : Fin (2 * k) → ZMod p),
-      ((kCloseStreamAlg n k p P default).stateFrom (c, q) s).1 =
+      ((kCloseStreamAlgWith n k p flowSolver P default).stateFrom (c, q) s).1 =
         s.foldl inDegStreamUpdate c := by
     intro s
     induction s with
     | nil => intro _ _; rfl
     | cons e rest ih =>
       intro c q
-      simp only [Algorithm.stateFrom_cons, List.foldl_cons, kCloseStreamAlg]
+      simp only [Algorithm.stateFrom_cons, List.foldl_cons, kCloseStreamAlgWith]
       exact ih _ _
   exact haux s (fun _ => ⟨0, by omega⟩) (syndrome p k (allPairsVec n))
 
@@ -885,12 +1048,17 @@ private theorem foldl_sub_eq_missingPairVec {n : ℕ} {G : Digraph (Fin n)} [Dec
 def kCloseSpaceBits (n k : ℕ) : ℕ :=
   n * (Nat.log 2 n + 1) + 2 * k * (Nat.log 2 (2 * (max (n * n) 3 + 1)) + 1)
 
-/-- **Corollary 1.5 (`cor:kclose`, Streaming)**: any cycle-reversal-invariant problem `P` on
-`k`-close-to-tournament digraphs admits a deterministic single-pass streaming algorithm using
-`kCloseSpaceBits n k` (`O((n + k) * log n)`) bits of space. -/
-theorem cor_kclose_streaming (n k : ℕ) {β : Type*}
+/-- **Corollary 1.5 (`cor:kclose`, Streaming, parametric max-flow form)**: given any exact
+max-flow solver `flowSolver` on `demandNetwork (skeleton G) (inDeg G)` (with `n + 2` vertices
+and at most `2 * edgeCount G + n` positive-capacity arcs), any cycle-reversal-invariant problem `P`
+on `k`-close-to-tournament digraphs admits a deterministic single-pass streaming algorithm using
+`kCloseSpaceBits n k` (`O((n + k) * log n)`) bits of space and calling `flowSolver` once. -/
+theorem cor_kclose_streaming_with (n k : ℕ) {β : Type*}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
     (P : Digraph (Fin n) → β) (default : β)
-    (hinv : IsCycleReversalInvariant P) :
+    (hinv : IsCycleReversalInvariant P)
+    (hmax : ∀ (G : Digraph (Fin n)) [DecidableRel G.Adj], IsKCloseToTournament k G →
+      (flowSolver (demandNetwork (skeleton G) (inDeg G))).IsMaxFlow) :
     ∃ (σ : Type) (A : Streaming.Algorithm σ (Fin n × Fin n) β),
       (∀ m : ℕ, A.SpaceLE m (kCloseSpaceBits n k)) ∧
       ∀ (G : Digraph (Fin n)) [DecidableRel G.Adj] (s : List (Fin n × Fin n)),
@@ -900,8 +1068,8 @@ theorem cor_kclose_streaming (n k : ℕ) {β : Type*}
   obtain ⟨p, hp, hQp, hp2Q⟩ := Nat.exists_prime_lt_and_le_two_mul Q hQ0
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
-  refine ⟨(Fin n → Fin (n + 1)) × (Fin (2 * k) → ZMod p), kCloseStreamAlg n k p P default,
-    ?_, ?_⟩
+  refine ⟨(Fin n → Fin (n + 1)) × (Fin (2 * k) → ZMod p),
+    kCloseStreamAlgWith n k p flowSolver P default, ?_, ?_⟩
   · intro m
     refine Algorithm.spaceLE_of_card_le ?_
     rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin,
@@ -922,28 +1090,65 @@ theorem cor_kclose_streaming (n k : ℕ) {β : Type*}
   · intro G _ s hG hs
     have hL := isKCloseToTournament_isLoopless hG
     have hno2 := isKCloseToTournament_no_two_cycle hG
-    have hfst : (fun v : Fin n => (((kCloseStreamAlg n k p P default).state s).1 v).1) =
-        inDeg G := by
+    have hfst : (fun v : Fin n =>
+        (((kCloseStreamAlgWith n k p flowSolver P default).state s).1 v).1) = inDeg G := by
       funext v
-      rw [kCloseStreamAlg_state_fst, inDegStream_foldl_eq, countP_eq_inDeg_of_isEdgeStream hs v]
+      rw [kCloseStreamAlgWith_state_fst, inDegStream_foldl_eq,
+        countP_eq_inDeg_of_isEdgeStream hs v]
       have hle : inDeg G v ≤ n := by
         rw [inDeg_eq_card_filter]
         simpa using card_le_univ (univ.filter fun u : Fin n => G.Adj u v)
       exact Nat.min_eq_right hle
-    have hsnd : ((kCloseStreamAlg n k p P default).state s).2 =
+    have hsnd : ((kCloseStreamAlgWith n k p flowSolver P default).state s).2 =
         syndrome p k (missingPairVec G) := by
-      rw [kCloseStreamAlg_state_snd, foldl_sub_eq_missingPairVec hno2 hs]
+      rw [kCloseStreamAlgWith_state_snd, foldl_sub_eq_missingPairVec hno2 hs]
     have hsparse : (vecSupport (missingPairVec G)).card ≤ k := by
       rw [vecSupport_missingPairVec_card]
       exact simpleEdgeCount_missingEdgesGraph_le hG
     have hdec : pronyDecode (n * n) 1 p k (syndrome p k (missingPairVec G)) = missingPairVec G :=
       pronyDecode_syndrome (by omega) (by omega) (missingPairVec_abs_le_one G) hsparse
-    change solveOnSkelInDeg P default
+    change solveOnSkelInDegWith flowSolver P default
       (skeletonOfMissingVec (pronyDecode (n * n) 1 p k
-        ((kCloseStreamAlg n k p P default).state s).2))
-      (fun v => (((kCloseStreamAlg n k p P default).state s).1 v).1) = P G
+        ((kCloseStreamAlgWith n k p flowSolver P default).state s).2))
+      (fun v => (((kCloseStreamAlgWith n k p flowSolver P default).state s).1 v).1) = P G
     rw [hsnd, hdec, hfst, skeletonOfMissingVec_eq G hL hno2]
-    exact solveOnSkelInDeg_correct P default hinv G hL
+    exact solveOnSkelInDegWith_correct flowSolver P default hinv G hL (hmax G hG)
+
+/-- **Corollary 1.5 (`cor:kclose`, Streaming)**: any cycle-reversal-invariant problem `P` on
+`k`-close-to-tournament digraphs admits a deterministic single-pass streaming algorithm using
+`kCloseSpaceBits n k` (`O((n + k) * log n)`) bits of space. -/
+theorem cor_kclose_streaming (n k : ℕ) {β : Type*}
+    (P : Digraph (Fin n) → β) (default : β)
+    (hinv : IsCycleReversalInvariant P) :
+    ∃ (σ : Type) (A : Streaming.Algorithm σ (Fin n × Fin n) β),
+      (∀ m : ℕ, A.SpaceLE m (kCloseSpaceBits n k)) ∧
+      ∀ (G : Digraph (Fin n)) [DecidableRel G.Adj] (s : List (Fin n × Fin n)),
+        IsKCloseToTournament k G → IsEdgeStream G s → A.run s = P G :=
+  cor_kclose_streaming_with n k
+    (fun N => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense N).flow) P default hinv fun G _ _ =>
+      (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense_correct
+        (demandNetwork_s_ne_t (skeleton G) (inDeg G))).1
+
+/-- **Corollary 1.5 (`cor:kclose`, Two-Party Communication, parametric max-flow form)**: any
+cycle-reversal-invariant problem `P` on `k`-close-to-tournament digraphs admits a deterministic
+single-round one-way communication protocol of cost `kCloseSpaceBits n k` bits invoking
+`flowSolver` once. -/
+theorem cor_kclose_communication_with (n k : ℕ) {β : Type*}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (P : Digraph (Fin n) → β) (default : β)
+    (hinv : IsCycleReversalInvariant P)
+    (hmax : ∀ (G : Digraph (Fin n)) [DecidableRel G.Adj], IsKCloseToTournament k G →
+      (flowSolver (demandNetwork (skeleton G) (inDeg G))).IsMaxFlow) :
+    ∃ prot : OneWayProtocol (Finset (Fin n × Fin n)) (Finset (Fin n × Fin n)) β
+        (kCloseSpaceBits n k),
+      ∀ (E_A E_B : Finset (Fin n × Fin n)),
+        Disjoint E_A E_B → IsKCloseToTournament k (digraphOfArcs (E_A ∪ E_B)) →
+        prot.run E_A E_B = P (digraphOfArcs (E_A ∪ E_B)) := by
+  obtain ⟨σ, A, hsp, hrun⟩ := cor_kclose_streaming_with n k flowSolver P default hinv hmax
+  refine ⟨streamingToOneWay A (hsp (n * n)) (arcsToStream n) (arcsToStream n),
+    fun E_A E_B hdisj hG => ?_⟩
+  rw [streamingToOneWay_run A (hsp (n * n)) _ _ (arcsToStream_length_le E_A)]
+  exact hrun (digraphOfArcs (E_A ∪ E_B)) _ hG (arcsToStream_append_isEdgeStream hdisj)
 
 /-- **Corollary 1.5 (`cor:kclose`, Two-Party Communication)**: any cycle-reversal-invariant
 problem `P` on `k`-close-to-tournament digraphs admits a deterministic single-round one-way
@@ -955,32 +1160,44 @@ theorem cor_kclose_communication (n k : ℕ) {β : Type*}
         (kCloseSpaceBits n k),
       ∀ (E_A E_B : Finset (Fin n × Fin n)),
         Disjoint E_A E_B → IsKCloseToTournament k (digraphOfArcs (E_A ∪ E_B)) →
-        prot.run E_A E_B = P (digraphOfArcs (E_A ∪ E_B)) := by
-  obtain ⟨σ, A, hsp, hrun⟩ := cor_kclose_streaming n k P default hinv
-  refine ⟨streamingToOneWay A (hsp (n * n)) (arcsToStream n) (arcsToStream n),
-    fun E_A E_B hdisj hG => ?_⟩
-  rw [streamingToOneWay_run A (hsp (n * n)) _ _ (arcsToStream_length_le E_A)]
-  exact hrun (digraphOfArcs (E_A ∪ E_B)) _ hG (arcsToStream_append_isEdgeStream hdisj)
+        prot.run E_A E_B = P (digraphOfArcs (E_A ∪ E_B)) :=
+  cor_kclose_communication_with n k
+    (fun N => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense N).flow) P default hinv fun G _ _ =>
+      (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense_correct
+        (demandNetwork_s_ne_t (skeleton G) (inDeg G))).1
+
+/-- Parametric directed cut-query algorithm for **Corollary 1.5** (`cor:kclose`): queries `n`
+singleton cuts for `inDeg G`, recovers `missingEdgesGraph G` via `simComplementCut` +
+`recoverSimpleGraph` (**Fact 2.2**), reconstructs an equivalent digraph via `flowSolver`, and
+evaluates `P`. -/
+noncomputable def kCloseCutQueryAlgWith (n : ℕ) {β : Type}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (P : Digraph (Fin n) → β) (default : β) :
+    FreeM (ValueQuery (Fin n) ℕ) β := do
+  let d ← queryInDegrees n (List.finRange n)
+  let M ← simComplementCut (recoverSimpleGraph n)
+  let S := @skeletonOfComplement n M (Classical.decRel M.Adj)
+  pure (solveOnSkelInDegWith flowSolver P default S d)
 
 /-- Deterministic directed cut-query algorithm for **Corollary 1.5** (`cor:kclose`): queries `n`
 singleton cuts for `inDeg G`, recovers `missingEdgesGraph G` via `simComplementCut` +
 `recoverSimpleGraph` (**Fact 2.2**), reconstructs an equivalent digraph, and evaluates `P`. -/
 noncomputable def kCloseCutQueryAlg (n : ℕ) {β : Type} (P : Digraph (Fin n) → β) (default : β) :
-    FreeM (ValueQuery (Fin n) ℕ) β := do
-  let d ← queryInDegrees n (List.finRange n)
-  let M ← simComplementCut (recoverSimpleGraph n)
-  let S := @skeletonOfComplement n M (Classical.decRel M.Adj)
-  pure (solveOnSkelInDeg P default S d)
+    FreeM (ValueQuery (Fin n) ℕ) β :=
+  kCloseCutQueryAlgWith n
+    (fun N => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense N).flow) P default
 
-/-- **Corollary 1.5 (`cor:kclose`, Cut-Query)**: any cycle-reversal-invariant problem `P` on
-`k`-close-to-tournament digraphs is solved deterministically in at most
-`3 * n + 2 * Nat.clog 2 n + 40 * k * (Nat.clog 2 n + 1)` (`O(n + (k + 1) * log n)`) directed cut
-queries (and also at most `4 * n² + 3 * n + 14 * Nat.clog 2 n + 12` queries). -/
-theorem cor_kclose_cutQuery (n k : ℕ) {β : Type} (P : Digraph (Fin n) → β) (default : β)
+/-- **Corollary 1.5 (`cor:kclose`, Cut-Query, parametric max-flow form)**: any
+cycle-reversal-invariant problem `P` on `k`-close-to-tournament digraphs is solved in
+`O(n + (k + 1) * log n)` directed cut queries plus one call to `flowSolver`. -/
+theorem cor_kclose_cutQuery_with (n k : ℕ) {β : Type}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (P : Digraph (Fin n) → β) (default : β)
     (hinv : IsCycleReversalInvariant P)
-    (G : Digraph (Fin n)) [DecidableRel G.Adj] (hG : IsKCloseToTournament k G) :
-    (kCloseCutQueryAlg n P default).eval (ValueQuery.oracleOf (inCut G)) = P G ∧
-    (kCloseCutQueryAlg n P default).countQueries (ValueQuery.oracleOf (inCut G)) ≤
+    (G : Digraph (Fin n)) [DecidableRel G.Adj] (hG : IsKCloseToTournament k G)
+    (hmax : (flowSolver (demandNetwork (skeleton G) (inDeg G))).IsMaxFlow) :
+    (kCloseCutQueryAlgWith n flowSolver P default).eval (ValueQuery.oracleOf (inCut G)) = P G ∧
+    (kCloseCutQueryAlgWith n flowSolver P default).countQueries (ValueQuery.oracleOf (inCut G)) ≤
       min (3 * n + 2 * Nat.clog 2 n + 40 * k * (Nat.clog 2 n + 1))
         (4 * n * n + 3 * n + 14 * Nat.clog 2 n + 12) := by
   have hL := isKCloseToTournament_isLoopless hG
@@ -997,11 +1214,11 @@ theorem cor_kclose_cutQuery (n k : ℕ) {β : Type} (P : Digraph (Fin n) → β)
     simpleEdgeCount_missingEdgesGraph_le hG
   have hMeq : (simComplementCut (recoverSimpleGraph n)).eval (ValueQuery.oracleOf (inCut G)) =
       missingEdgesGraph G := hsim.1.trans hrec.1
-  simp only [kCloseCutQueryAlg, FreeM.eval_bind, FreeM.eval_pure, FreeM.countQueries_bind,
+  simp only [kCloseCutQueryAlgWith, FreeM.eval_bind, FreeM.eval_pure, FreeM.countQueries_bind,
     FreeM.countQueries_pure, hd, hq.2, hMeq, hsim.2, List.length_finRange, add_zero]
   refine ⟨?_, le_min ?_ ?_⟩
   · rw [skeletonOfComplement_missingEdgesGraph G hL hno2]
-    exact solveOnSkelInDeg_correct P default hinv G hL
+    exact solveOnSkelInDegWith_correct flowSolver P default hinv G hL hmax
   · have hmul : 20 * simpleEdgeCount (missingEdgesGraph G) * (Nat.clog 2 n + 1) ≤
         20 * k * (Nat.clog 2 n + 1) :=
       Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hmle)
@@ -1010,16 +1227,57 @@ theorem cor_kclose_cutQuery (n k : ℕ) {β : Type} (P : Digraph (Fin n) → β)
   · have h4 : 2 * (2 * n * n) = 4 * n * n := by ring
     omega
 
+/-- **Corollary 1.5 (`cor:kclose`, Cut-Query)**: any cycle-reversal-invariant problem `P` on
+`k`-close-to-tournament digraphs is solved deterministically in at most
+`3 * n + 2 * Nat.clog 2 n + 40 * k * (Nat.clog 2 n + 1)` (`O(n + (k + 1) * log n)`) directed cut
+queries (and also at most `4 * n² + 3 * n + 14 * Nat.clog 2 n + 12` queries). -/
+theorem cor_kclose_cutQuery (n k : ℕ) {β : Type} (P : Digraph (Fin n) → β) (default : β)
+    (hinv : IsCycleReversalInvariant P)
+    (G : Digraph (Fin n)) [DecidableRel G.Adj] (hG : IsKCloseToTournament k G) :
+    (kCloseCutQueryAlg n P default).eval (ValueQuery.oracleOf (inCut G)) = P G ∧
+    (kCloseCutQueryAlg n P default).countQueries (ValueQuery.oracleOf (inCut G)) ≤
+      min (3 * n + 2 * Nat.clog 2 n + 40 * k * (Nat.clog 2 n + 1))
+        (4 * n * n + 3 * n + 14 * Nat.clog 2 n + 12) :=
+  cor_kclose_cutQuery_with n k
+    (fun N => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense N).flow) P default hinv G hG
+    (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense_correct
+      (demandNetwork_s_ne_t (skeleton G) (inDeg G))).1
+
 end Corollary1_5
 
 section GeneralCutQueryAndLemma5_1
 
+/-- Parametric `O(n²)` directed cut-query algorithm for any cycle-reversal-invariant problem `P`
+on general loopless digraphs (template for **Corollary 1.6** `cor:quadcutq`). -/
+def generalDigraphCutQueryAlgWith (n : ℕ) {β : Type}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (P : Digraph (Fin n) → β) (default : β) :
+    FreeM (ValueQuery (Fin n) ℕ) β := do
+  let (S, d) ← recoverSkeletonAndInDeg n
+  pure (solveOnSkelInDegWith flowSolver P default S d)
+
 /-- Deterministic `O(n²)` directed cut-query algorithm for any cycle-reversal-invariant problem `P`
 on general loopless digraphs (template for **Corollary 1.6** `cor:quadcutq`). -/
 def generalDigraphCutQueryAlg (n : ℕ) {β : Type} (P : Digraph (Fin n) → β) (default : β) :
-    FreeM (ValueQuery (Fin n) ℕ) β := do
-  let (S, d) ← recoverSkeletonAndInDeg n
-  pure (solveOnSkelInDeg P default S d)
+    FreeM (ValueQuery (Fin n) ℕ) β :=
+  generalDigraphCutQueryAlgWith n
+    (fun N => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense N).flow) P default
+
+/-- Correctness and `≤ 2 * n + 2 * n²` query complexity of `generalDigraphCutQueryAlgWith`. -/
+theorem generalDigraphCutQueryAlgWith_spec (n : ℕ) {β : Type}
+    (flowSolver : (N : Cslib.Algorithms.Lean.MaxFlow.Network (Fin (n + 2))) → N.Flow)
+    (P : Digraph (Fin n) → β) (default : β)
+    (hinv : IsCycleReversalInvariant P)
+    (G : Digraph (Fin n)) [DecidableRel G.Adj] (hG : IsLoopless G)
+    (hmax : (flowSolver (demandNetwork (skeleton G) (inDeg G))).IsMaxFlow) :
+    (generalDigraphCutQueryAlgWith n flowSolver P default).eval
+      (ValueQuery.oracleOf (inCut G)) = P G ∧
+    (generalDigraphCutQueryAlgWith n flowSolver P default).countQueries
+      (ValueQuery.oracleOf (inCut G)) ≤ 2 * n + 2 * n * n := by
+  have hrec := recoverSkeletonAndInDeg_spec G hG
+  simp only [generalDigraphCutQueryAlgWith, FreeM.eval_bind, FreeM.eval_pure,
+    FreeM.countQueries_bind, FreeM.countQueries_pure, hrec.1, add_zero]
+  exact ⟨solveOnSkelInDegWith_correct flowSolver P default hinv G hG hmax, hrec.2⟩
 
 /-- Correctness and `≤ 2 * n + 2 * n²` query complexity of `generalDigraphCutQueryAlg`. -/
 theorem generalDigraphCutQueryAlg_spec (n : ℕ) {β : Type} (P : Digraph (Fin n) → β) (default : β)
@@ -1027,11 +1285,11 @@ theorem generalDigraphCutQueryAlg_spec (n : ℕ) {β : Type} (P : Digraph (Fin n
     (G : Digraph (Fin n)) [DecidableRel G.Adj] (hG : IsLoopless G) :
     (generalDigraphCutQueryAlg n P default).eval (ValueQuery.oracleOf (inCut G)) = P G ∧
     (generalDigraphCutQueryAlg n P default).countQueries (ValueQuery.oracleOf (inCut G)) ≤
-      2 * n + 2 * n * n := by
-  have hrec := recoverSkeletonAndInDeg_spec G hG
-  simp only [generalDigraphCutQueryAlg, FreeM.eval_bind, FreeM.eval_pure, FreeM.countQueries_bind,
-    FreeM.countQueries_pure, hrec.1, add_zero]
-  exact ⟨solveOnSkelInDeg_correct P default hinv G hG, hrec.2⟩
+      2 * n + 2 * n * n :=
+  generalDigraphCutQueryAlgWith_spec n
+    (fun N => (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense N).flow) P default hinv G hG
+    (Cslib.Algorithms.Lean.MaxFlow.edmondsKarpDense_correct
+      (demandNetwork_s_ne_t (skeleton G) (inDeg G))).1
 
 /-- **Lemma 5.1 (`lem:qry-solve-semi-str`, Tournaments)**: if a tournament problem `P` is solved by
 *any* directed cut-query algorithm `alg` (regardless of the number of queries), then `P` has a
@@ -1083,19 +1341,14 @@ theorem lem_qry_implies_streaming_kclose (n k : ℕ) {β : Type}
     have heq : SkelIndegEquiv G₁ G₂ := reversesCycle_skelIndegEquiv hL₁ hrev
     have hcut : @inCut (Fin n) _ _ G₁ (Classical.decRel G₁.Adj) =
         @inCut (Fin n) _ _ G₂ (Classical.decRel G₂.Adj) := by
-      funext U
-      simpa [cutProfile_apply] using congrFun (cutProfile_eq_of_skelIndegEquiv heq) U
+      funext U; simpa [cutProfile_apply] using congrFun (cutProfile_eq_of_skelIndegEquiv heq) U
     simp only [Q, hcut]
   obtain ⟨σ, A, hsp, hrun⟩ := cor_kclose_streaming n k Q default hinvQ
   refine ⟨σ, A, hsp, fun G _ s hG hs => ?_⟩
   rw [hrun G s hG hs]
   have hQeq : Q G = alg.eval (ValueQuery.oracleOf (inCut G)) := by
-    simp only [Q]
-    congr 2
-    funext U
-    convert rfl
-  rw [hQeq]
-  exact halg G hG
+    simp only [Q]; congr 2; funext U; convert rfl
+  exact hQeq ▸ halg G hG
 
 end GeneralCutQueryAndLemma5_1
 
@@ -1158,8 +1411,7 @@ theorem cutQueryToProtocol_run {n : ℕ} {β : Type} (default : β)
     have hpos : 1 ≤ (FreeM.liftBind (ValueQuery.value U) cont).countQueries
         (ValueQuery.oracleOf (inCut (digraphOfArcs (E_A ∪ E_B)))) := by
       change 1 ≤ (FreeM.lift (ValueQuery.value U) >>= cont).countQueries _
-      rw [FreeM.countQueries_liftBind]
-      omega
+      rw [FreeM.countQueries_liftBind]; omega
     omega
   | q + 1, .liftBind (.value U) cont, hq => by
     simp only [cutQueryToProtocol, Protocol.run_aliceSend, Protocol.run_bobSend]
@@ -1174,8 +1426,7 @@ theorem cutQueryToProtocol_run {n : ℕ} {β : Type} (default : β)
           1 + (cont (inCut (digraphOfArcs (E_A ∪ E_B)) U)).countQueries
             (ValueQuery.oracleOf (inCut (digraphOfArcs (E_A ∪ E_B)))) := by
         change (FreeM.lift (ValueQuery.value U) >>= cont).countQueries _ = _
-        rw [FreeM.countQueries_liftBind]
-        rfl
+        rw [FreeM.countQueries_liftBind]; rfl
       omega
     exact cutQueryToProtocol_run default hdisj q _ hq_cont
 
@@ -1223,5 +1474,16 @@ theorem randCutQueryToPublicCoin_errorProb_le (n q : ℕ) {β : Type} (default :
   rwa [cutQueryToProtocol_run default hdisj q (A.runAlg ω) (hq ω hω_supp)] at hω_err
 
 end CutQueryToCommunication
+
+attribute [nolint defsWithUnderscore] IsEdgeStream OneWayProtocol.aliceMsg OneWayProtocol.bobOut
+  OneWayProtocol.run OneWayProtocol.toBoolProtocol RandCutQueryAlg.Coin RandCutQueryAlg.dist
+  RandCutQueryAlg.runAlg allArcPairs allPairsVec arcsToStream bitStringToNat cutMsgBits
+  cutQueryToProtocol digraphOfArcs generalDigraphCutQueryAlg generalDigraphCutQueryAlgWith
+  inDegStreamUpdate instDecidableRelDigraphOfArcs kCloseCutQueryAlg kCloseCutQueryAlgWith
+  kCloseSpaceBits kCloseStreamAlg kCloseStreamAlgWith missingPairVec natToBitString pairIdx
+  queryInDegrees randCutQueryToPublicCoin skeletonOfMissingVec solveOnSkelInDeg
+  solveOnSkelInDegWith solveOnTournamentInDeg solveOnTournamentInDegWith streamingToOneWay
+  tournamentCutQueryAlg tournamentCutQueryAlgWith tournamentOneWayProtocol
+  tournamentOneWayProtocolWith tournamentStreamAlg tournamentStreamAlgWith unorderedPairIdx
 
 end Papers.arxiv_2607_15260

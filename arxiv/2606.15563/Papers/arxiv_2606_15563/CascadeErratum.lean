@@ -17,7 +17,7 @@ public import Papers.arxiv_2606_15563.DelegationCascade
 # Theorem 1 Binary Cascade Equality Counterexample and Sharp Repair
 
 Formalizes the counterexample and sharp repair for the binary memoryless cascade equality claim of
-Theorem 1 in `arXiv:2606.15563v1` (Section 2, *Delegation capacity*):
+Theorem 1 in `arXiv:2606.15563v1` (Section 1, *Delegation capacity*):
 
 - **General $D$-stage strict bottleneck drop**:
   `governedCascade_capacity_strict_lt_min_of_noisy_stages` proves strict inequality

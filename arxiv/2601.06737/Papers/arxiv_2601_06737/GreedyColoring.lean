@@ -28,17 +28,20 @@ Problems"* (`arXiv:2601.06737`):
 
 - **Smallest unused positive color** (`mexPos`): computable `min {c ∈ ℤ⁺ : c ∉ used}` with
   exact minimality and `≤ used.card + 1` bound.
-- **Algorithm 2 — Welsh–Powell Greedy Coloring** (, `main.tex:342-364`):
+- **Algorithm 2 — Welsh–Powell Greedy Coloring** (`main.tex:342-364`):
   sorts vertices in non-increasing order of degree (`welshPowellOrder`), colors each vertex with
   the smallest positive color not used by its already-colored neighbors (`welshPowellColoring`),
   produces a valid coloring and valid course schedule using at most `Δ + 1` colors (and satisfying
   the sharper Welsh–Powell bound `χ(v_i) ≤ min(deg(v_i), i) + 1`), in `O(n² + m)` operations
-  (`welshPowellSteps_le`).
-- **Algorithm 3 — DSatur Coloring** (, `main.tex:365-393`): dynamically
+  (`welshPowellSteps_le`; see `WelshPowellWordRAM.lean` for the uniform `Basis.exact` Word-RAM
+  realization `exists_welshPowell_wordRAM_program`).
+- **Algorithm 3 — DSatur Coloring** (`main.tex:365-393`): dynamically
   selects an uncolored vertex maximizing `(sat[u], deg(u))` (`dsaturPick`), assigns the smallest
   unused positive color, updates neighbor saturation degrees (`dsaturLoop`), maintains the exact
   saturation invariant, produces a valid coloring and valid course schedule using at most `Δ + 1`
-  colors (`dsaturColoring_le_maxDegree_add_one`), in `O(n² + m)` operations (`dsaturSteps_le`).
+  colors (`dsaturColoring_le_maxDegree_add_one`), in `O(n² + m)` operations (`dsaturSteps_le`; see
+  `DSaturWordRAM.lean` for the uniform `Basis.exact` Word-RAM realization
+  `exists_dsatur_wordRAM_program`).
 - **Concrete Separation Witness**: an 8-vertex bipartite tree (`dsaturBeatsWelshPowellGraph`)
   where `welshPowellColoring` uses `3` colors while `dsaturColoring` finds an optimal `2`-coloring
   (`main.tex:392`).
@@ -137,6 +140,10 @@ def neighborColors (G : SimpleGraph V) [DecidableRel G.Adj]
     (col : V → Option ℕ) (v : V) : Finset ℕ :=
   (G.neighborFinset v).biUnion fun u => (col u).toFinset
 
+theorem neighborColors_def (G : SimpleGraph V) [DecidableRel G.Adj]
+    (col : V → Option ℕ) (v : V) :
+    neighborColors G col v = (G.neighborFinset v).biUnion fun u => (col u).toFinset := rfl
+
 /-- Membership characterization for `neighborColors`. -/
 theorem mem_neighborColors_iff (G : SimpleGraph V) [DecidableRel G.Adj]
     (col : V → Option ℕ) (v : V) (c : ℕ) :
@@ -200,6 +207,17 @@ def greedyLoop (G : SimpleGraph V) [DecidableRel G.Adj] :
     let used := neighborColors G col v
     let c := mexPos used
     greedyLoop G vs (Function.update col v (some c)) (steps + G.degree v + c)
+
+theorem greedyLoop_nil (G : SimpleGraph V) [DecidableRel G.Adj]
+    (col : V → Option ℕ) (steps : ℕ) :
+    greedyLoop G [] col steps = (col, steps) := rfl
+
+theorem greedyLoop_cons (G : SimpleGraph V) [DecidableRel G.Adj]
+    (v : V) (vs : List V) (col : V → Option ℕ) (steps : ℕ) :
+    greedyLoop G (v :: vs) col steps =
+      let used := neighborColors G col v
+      let c := mexPos used
+      greedyLoop G vs (Function.update col v (some c)) (steps + G.degree v + c) := rfl
 
 private structure GreedyInv (G : SimpleGraph V) [DecidableRel G.Adj]
     (rem : List V) (col : V → Option ℕ) : Prop where
@@ -343,16 +361,155 @@ end SequentialGreedy
 
 section WelshPowell
 
+/-- Insert `x` into a non-increasing `deg`-sorted list `ys`, returning the updated list and the
+exact number of pairwise degree comparisons performed. -/
+@[expose]
+def wpInsert {V : Type*} (deg : V → ℕ) (x : V) : List V → List V × ℕ
+  | [] => ([x], 0)
+  | y :: ys =>
+    if deg y < deg x then (x :: y :: ys, 1)
+    else
+      let res := wpInsert deg x ys
+      (y :: res.1, res.2 + 1)
+
+theorem wpInsert_nil {V : Type*} (deg : V → ℕ) (x : V) :
+    wpInsert deg x [] = ([x], 0) := rfl
+
+theorem wpInsert_cons {V : Type*} (deg : V → ℕ) (x y : V) (ys : List V) :
+    wpInsert deg x (y :: ys) =
+      if deg y < deg x then (x :: y :: ys, 1)
+      else
+        let res := wpInsert deg x ys
+        (y :: res.1, res.2 + 1) := rfl
+
+private theorem wpInsert_perm {V : Type*} (deg : V → ℕ) (x : V) (ys : List V) :
+    (wpInsert deg x ys).1.Perm (x :: ys) := by
+  induction ys with
+  | nil => simp [wpInsert]
+  | cons y ys ih =>
+    unfold wpInsert
+    split_ifs
+    · exact List.Perm.refl _
+    · exact ((ih.cons y).trans (List.Perm.swap x y ys))
+
+private theorem wpInsert_steps_le {V : Type*} (deg : V → ℕ) (x : V) (ys : List V) :
+    (wpInsert deg x ys).2 ≤ ys.length := by
+  induction ys with
+  | nil => simp [wpInsert]
+  | cons y ys ih =>
+    unfold wpInsert
+    split_ifs <;> simp only [List.length_cons] <;> omega
+
+private theorem wpInsert_pairwise {V : Type*} (deg : V → ℕ) (x : V) (ys : List V)
+    (hys : ys.Pairwise (fun u v => deg v ≤ deg u)) :
+    (wpInsert deg x ys).1.Pairwise (fun u v => deg v ≤ deg u) := by
+  induction ys with
+  | nil => simp [wpInsert]
+  | cons y ys ih =>
+    unfold wpInsert
+    split_ifs with hlt
+    · rw [List.pairwise_cons]
+      refine ⟨fun z hz => ?_, hys⟩
+      rcases List.mem_cons.mp hz with rfl | hmem
+      · exact Nat.le_of_lt hlt
+      · exact ((List.pairwise_cons.mp hys).1 z hmem).trans (Nat.le_of_lt hlt)
+    · rw [List.pairwise_cons] at hys ⊢
+      refine ⟨fun z hz => ?_, ih hys.2⟩
+      have hmem := (wpInsert_perm deg x ys).mem_iff.mp hz
+      rcases List.mem_cons.mp hmem with rfl | hys_mem
+      · omega
+      · exact hys.1 z hys_mem
+
+/-- Left-to-right insertion sort by non-increasing `deg`, accumulating exact pairwise degree
+comparison steps. -/
+@[expose]
+def wpSortAux {V : Type*} (deg : V → ℕ) : List V → List V × ℕ → List V × ℕ
+  | [], acc => acc
+  | x :: xs, acc =>
+    let r := wpInsert deg x acc.1
+    wpSortAux deg xs (r.1, acc.2 + r.2)
+
+theorem wpSortAux_nil {V : Type*} (deg : V → ℕ) (acc : List V × ℕ) :
+    wpSortAux deg [] acc = acc := rfl
+
+theorem wpSortAux_cons {V : Type*} (deg : V → ℕ) (x : V) (xs : List V) (acc : List V × ℕ) :
+    wpSortAux deg (x :: xs) acc =
+      let r := wpInsert deg x acc.1
+      wpSortAux deg xs (r.1, acc.2 + r.2) := rfl
+
+private theorem wpSortAux_perm {V : Type*} (deg : V → ℕ) :
+    ∀ (xs : List V) (acc : List V × ℕ), (wpSortAux deg xs acc).1.Perm (xs ++ acc.1)
+  | [], acc => List.Perm.refl _
+  | x :: xs, acc => by
+    dsimp only [wpSortAux]
+    exact (wpSortAux_perm deg xs _).trans
+      ((List.Perm.append_left xs (wpInsert_perm deg x acc.1)).trans List.perm_middle)
+
+private theorem wpSortAux_pairwise {V : Type*} (deg : V → ℕ) :
+    ∀ (xs : List V) (acc : List V × ℕ),
+      acc.1.Pairwise (fun u v => deg v ≤ deg u) →
+      (wpSortAux deg xs acc).1.Pairwise (fun u v => deg v ≤ deg u)
+  | [], _, hacc => hacc
+  | x :: xs, acc, hacc =>
+    wpSortAux_pairwise deg xs _ (wpInsert_pairwise deg x acc.1 hacc)
+
+private theorem wpSortAux_steps_le {V : Type*} (deg : V → ℕ) :
+    ∀ (xs : List V) (acc : List V × ℕ),
+      (wpSortAux deg xs acc).2 ≤
+        acc.2 + xs.length * acc.1.length + xs.length * (xs.length - 1) / 2
+  | [], acc => by simp [wpSortAux]
+  | x :: xs, acc => by
+    dsimp only [wpSortAux]
+    have hih := wpSortAux_steps_le deg xs
+      ((wpInsert deg x acc.1).1, acc.2 + (wpInsert deg x acc.1).2)
+    have hlen : (wpInsert deg x acc.1).1.length = acc.1.length + 1 := by
+      simpa using (wpInsert_perm deg x acc.1).length_eq
+    have hst : (wpInsert deg x acc.1).2 ≤ acc.1.length := wpInsert_steps_le deg x acc.1
+    rw [hlen] at hih
+    have hdiv : 2 * xs.length + xs.length * (xs.length - 1) = (xs.length + 1) * xs.length := by
+      cases hm : xs.length with
+      | zero => simp
+      | succ m => simp only [Nat.add_sub_cancel]; ring
+    have htri : xs.length + xs.length * (xs.length - 1) / 2 =
+        (xs.length + 1) * xs.length / 2 := by
+      rw [← hdiv, Nat.mul_add_div (by omega)]
+    have hdist : (xs.length + 1) * acc.1.length = xs.length * acc.1.length + acc.1.length := by
+      ring
+    have hk : xs.length * (acc.1.length + 1) = xs.length * acc.1.length + xs.length := by ring
+    simp only [List.length_cons, Nat.add_sub_cancel]
+    omega
+
+/-- Insertion sort on `List.finRange n` in non-increasing degree order, returning the sorted
+vertex list together with the exact number of pairwise degree comparisons (`≤ n(n-1)/2`). -/
+@[expose]
+def welshPowellSort {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
+    List (Fin n) × ℕ :=
+  wpSortAux (fun v => G.degree v) (List.finRange n) ([], 0)
+
+theorem welshPowellSort_def {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
+    welshPowellSort G = wpSortAux (fun v => G.degree v) (List.finRange n) ([], 0) := rfl
+
+/-- Exact comparison-count bound for `welshPowellSort G`: at most `n * (n - 1) / 2` degree
+comparisons. -/
+theorem welshPowellSort_steps_le {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
+    (welshPowellSort G).2 ≤ n * (n - 1) / 2 := by
+  simpa [welshPowellSort, List.length_finRange] using
+    wpSortAux_steps_le (fun v => G.degree v) (List.finRange n) ([], 0)
+
 /-- Degree-descending vertex ordering for Welsh–Powell (`main.tex:352`):
 `deg(v₁) ≥ deg(v₂) ≥ … ≥ deg(vₙ)`. -/
 @[expose]
 def welshPowellOrder {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : List (Fin n) :=
-  (List.finRange n).mergeSort (fun u v => decide (G.degree v ≤ G.degree u))
+  (welshPowellSort G).1
+
+theorem welshPowellOrder_def {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
+    welshPowellOrder G = (welshPowellSort G).1 := rfl
 
 /-- `welshPowellOrder G` is a permutation of `List.finRange n`. -/
 theorem welshPowellOrder_perm {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
-    (welshPowellOrder G).Perm (List.finRange n) :=
-  List.mergeSort_perm (List.finRange n) _
+    (welshPowellOrder G).Perm (List.finRange n) := by
+  simpa [welshPowellOrder, welshPowellSort] using
+    wpSortAux_perm (fun v => G.degree v) (List.finRange n) ([], 0)
 
 /-- `welshPowellOrder G` has no duplicate vertices. -/
 theorem welshPowellOrder_nodup {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
@@ -372,24 +529,16 @@ theorem length_welshPowellOrder {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRe
 /-- Line 1 of Algorithm 2 (`main.tex:352`): vertices in `welshPowellOrder G` are sorted in
 non-increasing order of degree (`deg(v_i) ≥ deg(v_j)` for `i < j`). -/
 theorem welshPowellOrder_pairwise_degree {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
-    (welshPowellOrder G).Pairwise (fun u v => G.degree v ≤ G.degree u) := by
-  have h := List.pairwise_mergeSort (l := List.finRange n)
-    (le := fun u v : Fin n => decide (G.degree v ≤ G.degree u))
-    (fun a b c hab hbc => by
-      simp only [decide_eq_true_eq] at hab hbc ⊢
-      exact hbc.trans hab)
-    (fun a b => by
-      simp only [Bool.or_eq_true, decide_eq_true_eq]
-      exact le_total (G.degree b) (G.degree a))
-  exact h.imp fun hab => decide_eq_true_eq.mp hab
+    (welshPowellOrder G).Pairwise (fun u v => G.degree v ≤ G.degree u) :=
+  wpSortAux_pairwise (fun v => G.degree v) (List.finRange n) ([], 0) List.Pairwise.nil
 
-/-- **Algorithm 2** (, `main.tex:346-359`): runs Welsh–Powell greedy
-coloring on `G : SimpleGraph (Fin n)`, returning both the coloring `χ : Fin n → ℤ⁺` and total
-elementary step count (charging `n ^ 2` for sorting plus exact loop steps). -/
+/-- **Algorithm 2** (`main.tex:346-359`): runs Welsh–Powell greedy coloring on
+`G : SimpleGraph (Fin n)`, returning both the coloring `χ : Fin n → ℤ⁺` and total elementary
+step count (exact insertion-sort degree comparisons plus greedy loop steps). -/
 @[expose]
 def welshPowell {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     GreedyColoringResult (Fin n) :=
-  let out := greedyLoop G (welshPowellOrder G) (fun _ => none) (n ^ 2)
+  let out := greedyLoop G (welshPowellOrder G) (fun _ => none) (welshPowellSort G).2
   { coloring := fun v => (out.1 v).getD 0
     steps := out.2 }
 
@@ -407,7 +556,8 @@ private theorem welshPowell_init_inv {n : ℕ} (G : SimpleGraph (Fin n)) [Decida
 theorem welshPowellColoring_pos {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (v : Fin n) :
     1 ≤ welshPowellColoring G v := by
-  obtain ⟨hall, _, _⟩ := greedyLoop_preserves G _ _ (n ^ 2) (welshPowell_init_inv G)
+  obtain ⟨hall, _, _⟩ :=
+    greedyLoop_preserves G _ _ (welshPowellSort G).2 (welshPowell_init_inv G)
   obtain ⟨c, hc, hpos, _⟩ := hall v
   simpa [welshPowellColoring, welshPowell, hc] using hpos
 
@@ -415,7 +565,8 @@ theorem welshPowellColoring_pos {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRe
 theorem welshPowellColoring_valid {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     {u v : Fin n} (huv : G.Adj u v) :
     welshPowellColoring G u ≠ welshPowellColoring G v := by
-  obtain ⟨hall, hval, _⟩ := greedyLoop_preserves G _ _ (n ^ 2) (welshPowell_init_inv G)
+  obtain ⟨hall, hval, _⟩ :=
+    greedyLoop_preserves G _ _ (welshPowellSort G).2 (welshPowell_init_inv G)
   obtain ⟨cu, hcu, _, _⟩ := hall u
   obtain ⟨cv, hcv, _, _⟩ := hall v
   simpa [welshPowellColoring, welshPowell, hcu, hcv] using hval u v cu cv huv hcu hcv
@@ -424,7 +575,8 @@ theorem welshPowellColoring_valid {n : ℕ} (G : SimpleGraph (Fin n)) [Decidable
 theorem welshPowellColoring_le_degree_add_one {n : ℕ} (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] (v : Fin n) :
     welshPowellColoring G v ≤ G.degree v + 1 := by
-  obtain ⟨hall, _, _⟩ := greedyLoop_preserves G _ _ (n ^ 2) (welshPowell_init_inv G)
+  obtain ⟨hall, _, _⟩ :=
+    greedyLoop_preserves G _ _ (welshPowellSort G).2 (welshPowell_init_inv G)
   obtain ⟨c, hc, _, hle⟩ := hall v
   simpa [welshPowellColoring, welshPowell, hc] using hle
 
@@ -455,9 +607,11 @@ theorem welshPowellColoring_getElem_le {n : ℕ} (G : SimpleGraph (Fin n)) [Deci
     (i : ℕ) (hi : i < (welshPowellOrder G).length) :
     welshPowellColoring G ((welshPowellOrder G)[i]) ≤
       min (G.degree ((welshPowellOrder G)[i])) i + 1 := by
-  obtain ⟨hall, _, _⟩ := greedyLoop_preserves G _ _ (n ^ 2) (welshPowell_init_inv G)
+  obtain ⟨hall, _, _⟩ :=
+    greedyLoop_preserves G _ _ (welshPowellSort G).2 (welshPowell_init_inv G)
   obtain ⟨c, hc, _, _⟩ := hall ((welshPowellOrder G)[i])
-  have hbound := greedyLoop_getElem_le G (welshPowellOrder G) (fun _ => none) (n ^ 2)
+  have hbound := greedyLoop_getElem_le G (welshPowellOrder G) (fun _ => none)
+    (welshPowellSort G).2
     (welshPowellOrder_nodup G) (fun u => ⟨fun _ => rfl, fun _ => mem_welshPowellOrder G u⟩)
     i hi c hc
   simpa [welshPowellColoring, welshPowell, hc] using hbound
@@ -490,7 +644,8 @@ theorem welshPowell_isValidSlotAssignment {n : ℕ} (G : SimpleGraph (Fin n)) [D
 bounded by `n² + 4m + n`, i.e., `O(n² + m)` where `n = |V|` and `m = |E|`. -/
 theorem welshPowellSteps_le {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     (welshPowell G).steps ≤ n ^ 2 + 4 * G.edgeFinset.card + n := by
-  obtain ⟨_, _, hsteps⟩ := greedyLoop_preserves G _ _ (n ^ 2) (welshPowell_init_inv G)
+  obtain ⟨_, _, hsteps⟩ :=
+    greedyLoop_preserves G _ _ (welshPowellSort G).2 (welshPowell_init_inv G)
   have hfinset : (welshPowellOrder G).toFinset = Finset.univ := by
     ext v
     simp [mem_welshPowellOrder G v]
@@ -500,7 +655,13 @@ theorem welshPowellSteps_le {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one]
     omega
   rw [hsum] at hsteps
-  change (greedyLoop G (welshPowellOrder G) (fun _ => none) (n ^ 2)).2 ≤ _
+  have hsort : (welshPowellSort G).2 ≤ n ^ 2 := by
+    have hs := welshPowellSort_steps_le G
+    have htri : n * (n - 1) / 2 ≤ n * n :=
+      (Nat.div_le_self _ _).trans (Nat.mul_le_mul_left n (Nat.sub_le n 1))
+    rw [Nat.pow_two]
+    exact hs.trans htri
+  change (greedyLoop G (welshPowellOrder G) (fun _ => none) (welshPowellSort G).2).2 ≤ _
   omega
 
 /-- Minimum time slots for a course conflict graph `G` never exceed `Δ(G) + 1`, bridging
@@ -525,6 +686,11 @@ def dsaturBetter {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (sat : Fin n → ℕ) (u v : Fin n) : Bool :=
   decide (sat v < sat u ∨ (sat v = sat u ∧ G.degree v < G.degree u))
 
+theorem dsaturBetter_def {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (sat : Fin n → ℕ) (u v : Fin n) :
+    dsaturBetter G sat u v =
+      decide (sat v < sat u ∨ (sat v = sat u ∧ G.degree v < G.degree u)) := rfl
+
 /-- Scan a nonempty list `best :: us` to select a vertex maximizing `(sat[u], deg(u))`
 (`arg max_{u ∈ U} (sat[u], deg(u))`, Algorithm 3, line 4, `main.tex:378`). -/
 @[expose]
@@ -533,6 +699,15 @@ def dsaturPick {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
   | best, [] => best
   | best, u :: us =>
     if dsaturBetter G sat u best then dsaturPick G sat u us else dsaturPick G sat best us
+
+theorem dsaturPick_nil {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (sat : Fin n → ℕ) (best : Fin n) :
+    dsaturPick G sat best [] = best := rfl
+
+theorem dsaturPick_cons {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (sat : Fin n → ℕ) (best u : Fin n) (us : List (Fin n)) :
+    dsaturPick G sat best (u :: us) =
+      if dsaturBetter G sat u best then dsaturPick G sat u us else dsaturPick G sat best us := rfl
 
 /-- `dsaturPick` always returns a member of `best :: us`. -/
 theorem dsaturPick_mem {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
@@ -588,7 +763,7 @@ theorem dsaturPick_isMax {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj
           omega
         · exact ih best u (List.mem_cons_of_mem best hws)
 
-/-- Main `while U ≠ ∅` loop of **Algorithm 3 (DSatur)** (, `main.tex:377-386`):
+/-- Main `while U ≠ ∅` loop of **Algorithm 3 (DSatur)** (`main.tex:377-386`):
 dynamically selects `v = argmax_{u ∈ U} (sat[u], deg(u))`, colors `v` with the smallest unused
 positive color, removes `v` from `U`, updates neighbor saturation sets in `U`, and accumulates the
 exact operation count (`|U|` argmax comparisons + `deg(v)` used-color scan + `c` mex probes +
@@ -613,17 +788,48 @@ def dsaturLoop {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     let stepWork := (u₀ :: us).length + G.degree v + c + G.degree v
     dsaturLoop G fuel rem col' satColors' (steps + stepWork)
 
-/-- **Algorithm 3 (DSatur Coloring)** (, `main.tex:369-388`): initializes
+theorem dsaturLoop_zero {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (uncolored : List (Fin n)) (col : Fin n → Option ℕ) (satColors : Fin n → Finset ℕ)
+    (steps : ℕ) :
+    dsaturLoop G 0 uncolored col satColors steps =
+      { coloring := fun v => (col v).getD 0, steps := steps } := rfl
+
+theorem dsaturLoop_succ_nil {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (fuel : ℕ) (col : Fin n → Option ℕ) (satColors : Fin n → Finset ℕ) (steps : ℕ) :
+    dsaturLoop G (fuel + 1) [] col satColors steps =
+      { coloring := fun v => (col v).getD 0, steps := steps } := rfl
+
+theorem dsaturLoop_succ_cons {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (fuel : ℕ) (u₀ : Fin n) (us : List (Fin n)) (col : Fin n → Option ℕ)
+    (satColors : Fin n → Finset ℕ) (steps : ℕ) :
+    dsaturLoop G (fuel + 1) (u₀ :: us) col satColors steps =
+      let v := dsaturPick G (fun u => (satColors u).card) u₀ us
+      let used := neighborColors G col v
+      let c := mexPos used
+      let col' := Function.update col v (some c)
+      let rem := (u₀ :: us).erase v
+      let satColors' := fun u =>
+        if u ∈ rem ∧ G.Adj v u then insert c (satColors u) else satColors u
+      let stepWork := (u₀ :: us).length + G.degree v + c + G.degree v
+      dsaturLoop G fuel rem col' satColors' (steps + stepWork) := rfl
+
+/-- **Algorithm 3 (DSatur Coloring)** (`main.tex:369-388`): initializes
 saturation sets to `∅` (`sat[v] = 0`) and `U = V`, then runs `dsaturLoop` for `n` steps. -/
 @[expose]
 def dsatur {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     GreedyColoringResult (Fin n) :=
   dsaturLoop G n (List.finRange n) (fun _ => none) (fun _ => ∅) 0
 
+theorem dsatur_def {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
+    dsatur G = dsaturLoop G n (List.finRange n) (fun _ => none) (fun _ => ∅) 0 := rfl
+
 /-- The vertex coloring produced by Algorithm 3 (DSatur). -/
 @[expose]
 def dsaturColoring {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Fin n → ℕ :=
   (dsatur G).coloring
+
+theorem dsaturColoring_def {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
+    dsaturColoring G = (dsatur G).coloring := rfl
 
 private structure DSaturInv {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (uncolored : List (Fin n)) (col : Fin n → Option ℕ) (satColors : Fin n → Finset ℕ) : Prop where

@@ -1,0 +1,8 @@
+✔ [8582/8606] Built Papers.arxiv_2611_12558.GelfandProps (16s)
+✔ [8600/8606] Built Papers.arxiv_2611_12558.SamplingAux (15s)
+Build completed successfully (8606 jobs).
+duplicate-declarations: checked 17 local modules and 6701 dependency modules; no duplicate declarations.
+axioms: audited 1070 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.MeasureTheory.haviv_regev_orthonormal_l2_discretization"]
+[«arxiv-2611-12558»/Papers_arxiv_2611_12558:default] Axiom audit: 4883 declarations checked; axioms used: [Quot.sound, Classical.choice, propext, _private.PaperLib.Analysis.Approximation.UniversalDiscretization.Megatheorems.0.PaperLib.MeasureTheory.haviv_regev_orthonormal_l2_discretization.megatheoremAx]
+-- Linting passed for «arxiv-2611-12558»/Papers_arxiv_2611_12558:default.

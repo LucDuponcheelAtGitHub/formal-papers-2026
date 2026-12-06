@@ -37,7 +37,7 @@ proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot
 
 ## Source correspondence
 
-* Theorem 4.7 (`\label{Normal_subgroups_of_a_group_whose_all_subgroups_are_nipotent}`) →
+* Theorem 4.7 (`On_the_normal_subgroups_of_a_split_extension.tex:484-495`) →
   `counterexample_minimal_non_nilpotent_center_not_normal`, `nonvacuity_minimal_non_nilpotent`,
   `nonvacuity_minimal_non_nilpotent_nonabelian`
 
@@ -53,7 +53,7 @@ public section
 
 namespace Papers.arxiv_2606_08591
 
-open SemidirectProduct
+open PaperLib SemidirectProduct
 open scoped commutatorElement
 
 section CounterexampleAndNonVacuity
@@ -78,11 +78,13 @@ private def v4OrderThreeAut : MulAut (Multiplicative (ZMod 2 × ZMod 2)) where
 
 /-- Action of `C_3 = Multiplicative (ZMod 3)` on `V_4 = Multiplicative (ZMod 2 × ZMod 2)` via
 `(a, b) ↦ (b, a + b)`, realizing `V_4 ⋊ C_3 ≅ A_4`. -/
+@[nolint defsWithUnderscore]
 def v4ActionModThree : Multiplicative (ZMod 3) →* MulAut (Multiplicative (ZMod 2 × ZMod 2)) :=
   zmodThreeAction v4OrderThreeAut (MulEquiv.ext (by decide))
 
 /-- Action of `C_9 = Multiplicative (ZMod 9)` on `V_4 = Multiplicative (ZMod 2 × ZMod 2)` via the
 canonical quotient `ZMod 9 →+* ZMod 3`, with kernel `Φ(C_9) = ⟨3⟩`. -/
+@[nolint defsWithUnderscore]
 def v4ActionModNine : Multiplicative (ZMod 9) →* MulAut (Multiplicative (ZMod 2 × ZMod 2)) :=
   v4ActionModThree.comp
     (ZMod.castHom (by decide : 3 ∣ 9) (ZMod 3)).toAddMonoidHom.toMultiplicative
@@ -263,6 +265,7 @@ private def q8OrderThreeAut : MulAut (QuaternionGroup 2) where
 
 /-- Action of `C_3 = Multiplicative (ZMod 3)` on `Q_8 = QuaternionGroup 2` cycling the three
 order-`4` cyclic subgroups (`a 1 ↦ xa 0 ↦ xa 1 ↦ a 1`), realizing `Q_8 ⋊ C_3 ≅ SL(2, 3)`. -/
+@[nolint defsWithUnderscore]
 def q8ActionModThree : Multiplicative (ZMod 3) →* MulAut (QuaternionGroup 2) :=
   zmodThreeAction q8OrderThreeAut (MulEquiv.ext (by decide))
 

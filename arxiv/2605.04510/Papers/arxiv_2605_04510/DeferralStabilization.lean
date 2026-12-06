@@ -24,9 +24,9 @@ import Mathlib.Tactic.Zify
 # Dual Stabilization, Deferral-Proofness, and Repaired Equivalence
 
 This module formalizes Section 5.1 (dual stabilization via deferral-proofness, Definition 1,
-Proposition 1, Equation `\label{link set partition new}`, and the dual price antitonicity
-constraint `ρ_{g, t+1} - ρ_{gt} ≤ 0`) and Appendix B.2 of Boussioux, Jacquillat, Reger, and
-Wachspress (`arXiv:2605.04510v1`), proved under standard Lean axioms.
+Proposition 1, Equation (5), and the dual price antitonicity constraint
+`ρ_{g, t+1} - ρ_{gt} ≤ 0`) and Appendix B.2 of Boussioux, Jacquillat, Reger, and Wachspress
+(`arXiv:2605.04510v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -52,10 +52,8 @@ Wachspress (`arXiv:2605.04510v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Section 5.1 (`\label{section:CG}`, Definition 1 `\label{def:deferral}`,
-Proposition 1 `\label{prop:deferral}`, Equation `\label{link set partition new}`, dual
-stabilization inequality `ρ_{g(t+1)} - ρ_{gt} ≤ 0`) and Appendix B.2 (proof of
-Proposition `\label{prop:deferral}`) of `main.tex`
+Corresponds to Section 5.1 (Definition 1, Proposition 1, Equation (5), dual stabilization
+inequality `ρ_{g(t+1)} - ρ_{gt} ≤ 0`) and Appendix B.2 (proof of Proposition 1) of `main.tex`
 (`arXiv:2605.04510v1`).
 
 ## Formalization notes
@@ -94,7 +92,7 @@ theorem isDeferralProof_def {T J : ℕ} (spec : FireSpec T J) :
       (∀ t ∈ Finset.Icc 1 T, t ≠ t₁ → t ≠ t₂ → fireDemand q₁ t = fireDemand q₂ t) →
       (∃ k : ℕ, fireDemand q₁ t₁ = fireDemand q₂ t₁ + k ∧
         fireDemand q₂ t₂ = fireDemand q₁ t₂ + k) →
-      firePlanCost q₁ ≤ firePlanCost q₂ := by exact Iff.rfl
+      firePlanCost q₁ ≤ firePlanCost q₂ := ⟨fun (h : IsDeferralProof spec) ↦ h, fun h ↦ h⟩
 
 /-- Equivalent integer-difference characterization of `IsDeferralProof`. -/
 theorem isDeferralProof_iff_int {T J : ℕ} (spec : FireSpec T J) :
@@ -757,8 +755,8 @@ theorem isEarlierShiftClosed_def {T J : ℕ} (spec : FireSpec T J) :
         fireDemand q t₁ < J →
         ∃ q' : FirePlan spec, fireDemand q' t₁ = fireDemand q t₁ + 1 ∧
           fireDemand q' t₂ = fireDemand q t₂ - 1 ∧
-          ∀ t ∈ Finset.Icc 1 T, t ≠ t₁ → t ≠ t₂ → fireDemand q' t = fireDemand q t := by
-  exact Iff.rfl
+          ∀ t ∈ Finset.Icc 1 T, t ≠ t₁ → t ≠ t₂ → fireDemand q' t = fireDemand q t :=
+  ⟨fun (h : IsEarlierShiftClosed spec) ↦ h, fun h ↦ h⟩
 
 /-- Any wildfire specification realizing every capacity-bounded demand vector in `{0, ..., J}^T`
 is earlier-shift realizable (`IsEarlierShiftClosed`). -/

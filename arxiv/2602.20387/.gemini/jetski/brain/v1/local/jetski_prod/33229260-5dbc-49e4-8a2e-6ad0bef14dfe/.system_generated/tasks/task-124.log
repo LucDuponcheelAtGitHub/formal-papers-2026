@@ -1,0 +1,13 @@
+✔ [7932/7954] Built Papers.arxiv_2602_20387.KLucas (3.5s)
+✔ [7934/7954] Built Papers.arxiv_2602_20387.CharacteristicPoly (5.6s)
+✔ [7936/7954] Built Papers.arxiv_2602_20387.NormAndHeight (7.0s)
+✔ [7944/7954] Built Papers.arxiv_2602_20387.AnalyticLemmas (16s)
+✔ [7946/7954] Built Papers.arxiv_2602_20387.GrowthAndBinet (26s)
+✖ [7948/7954] Building Papers.arxiv_2602_20387.MatveevBound (10s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2602_20387/MatveevBound.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2602_20387/MatveevBound.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2602_20387/MatveevBound.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2602_20387/MatveevBound.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2602_20387/MatveevBound.setup.json --json
+error: Papers/arxiv_2602_20387/MatveevBound.lean:574:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+Some required targets logged failures:
+- Papers.arxiv_2602_20387.MatveevBound
+error: build failed

@@ -68,57 +68,60 @@ T. Singh, *On the $S$-version of some special elements in commutative rings*
 
 ## Source correspondence
 
-* Section 3 introduction (localization equivalences):
-  `forall_isSVNR_iff_isVonNeumannRegular_isLocalization`,
+* Section 3 introduction (`S-version_of_some_special_element.tex:667-684`, localization
+  equivalences): `forall_isSVNR_iff_isVonNeumannRegular_isLocalization`,
   `forall_isSVNR_iff_isVonNeumannRegular_localization`,
   `forall_isSPiRegular_iff_isPiRegularRing_isLocalization`,
   `forall_isSPiRegular_iff_isPiRegularRing_localization`.
-* Definitions `\label{section-3-defns}`: `IsSBoolean`, `IsUniformlySBooleanWith`,
-  `IsUniformlySBoolean`, `IsUniformlySVNRWith`, `IsUniformlySVNR`,
+* Definitions 3.1 (`S-version_of_some_special_element.tex:687-694`): `IsSBoolean`,
+  `IsUniformlySBooleanWith`, `IsUniformlySBoolean`, `IsUniformlySVNRWith`, `IsUniformlySVNR`,
   `IsUniformlySPiRegularWith`, `IsUniformlySPiRegular`.
-* Remarks `\label{rems-on-defn}`: `IsUniformlySBooleanWith.one_of_booleanRing`,
-  `IsUniformlySBoolean.of_booleanRing`, `IsUniformlySBoolean.isSBoolean`,
-  `IsUniformlySBooleanWith.isUniformlySVNRWith`, `IsUniformlySBoolean.isUniformlySVNR`,
-  `IsUniformlySVNRWith.isUniformlySPiRegularWith`, `IsUniformlySVNR.isUniformlySPiRegular`,
-  `IsPiRegularRing.isUniformlySPiRegularWith`, `IsPiRegularRing.isUniformlySPiRegular`,
-  `isVonNeumannRegular_iff_isUniformlySVNR_units`,
+* Remarks 3.2 (`S-version_of_some_special_element.tex:697-707`):
+  `IsUniformlySBooleanWith.one_of_booleanRing`, `IsUniformlySBoolean.of_booleanRing`,
+  `IsUniformlySBoolean.isSBoolean`, `IsUniformlySBooleanWith.isUniformlySVNRWith`,
+  `IsUniformlySBoolean.isUniformlySVNR`, `IsUniformlySVNRWith.isUniformlySPiRegularWith`,
+  `IsUniformlySVNR.isUniformlySPiRegular`, `IsPiRegularRing.isUniformlySPiRegularWith`,
+  `IsPiRegularRing.isUniformlySPiRegular`, `isVonNeumannRegular_iff_isUniformlySVNR_units`,
   `isPiRegularRing_iff_isUniformlySPiRegular_units`.
-* Example `\label{uni-bool}`: `example33_isUniformlySBooleanWith_five`,
-  `example33_isUniformlySBoolean`, `example33_not_isBooleanRing`, `example33_isSBoolean`,
+* Example 3.3 (`S-version_of_some_special_element.tex:712-721`):
+  `example33_isUniformlySBooleanWith_five`, `example33_isUniformlySBoolean`,
+  `example33_not_isBooleanRing`, `example33_isSBoolean`,
   `example33_not_isBooleanRing_localization`.
-* Example `\label{exmp-S-vN-reg-not-u-S-vN-reg}`: `example34_isSBoolean`,
+* Example 3.4 (`S-version_of_some_special_element.tex:725-753`): `example34_isSBoolean`,
   `example34_not_isUniformlySBoolean`.
-* Example `\label{exmp-u-s-von-neum-not-u-s-bool}`: `example35_isUniformlySVNRWith_sBar`,
-  `example35_isUniformlySVNR`, `example35_not_isVonNeumannRegular`,
-  `example35_not_isUniformlySBoolean`, `localizationExample35EquivZModTwo`,
-  `isBooleanRing_localization_example35`.
-* Proposition `\label{prop-product-change-result-for-rings}`: `isSBoolean_pi_iff`,
+* Example 3.5 (`S-version_of_some_special_element.tex:757-768`):
+  `example35_isUniformlySVNRWith_sBar`, `example35_isUniformlySVNR`,
+  `example35_not_isVonNeumannRegular`, `example35_not_isUniformlySBoolean`,
+  `localizationExample35EquivZModTwo`, `isBooleanRing_localization_example35`.
+* Proposition 3.6 (`S-version_of_some_special_element.tex:772-780`): `isSBoolean_pi_iff`,
   `isUniformlySBoolean_pi_iff`, `isUniformlySVNR_pi_iff`, `isUniformlySVNR_pi_iff_of_finite`,
   `isUniformlySPiRegular_pi_iff_of_finite`, `exists_forall_isUniformlySBoolean_not_prod`,
   `exists_forall_isSBoolean_not_prod_general_S`,
   `exists_forall_isUniformlySVNR_not_pi_infinite`.
-* Example `\label{exmp-u-s-pi-not-pi}`: `prodZeroSubsemigroup_isUniformlySPiRegularWith`,
-  `prodZeroSubsemigroup_not_isPiRegularRing`, `exmp37_zmod2_prod_int`.
-* Example `\label{exmp-u-s-pi-not-u-s-von-reg}`:
-  `prodUnitsSubmonoid_isUniformlySPiRegularWith`,
-  `prodUnitsSubmonoid_not_isUniformlySVNR`, `exmp38_zmod2_prod_zmod4`.
-* Proposition `\label{r4}`: `IsSArtinian`, `IsUniformlySArtinianWith`, `IsUniformlySArtinian`,
-  `IsSArtinian.forall_isSPiRegular`, `IsSArtinian.isPiRegularRing_localization`,
-  `IsUniformlySArtinian.isUniformlySPiRegular`, `exists_isUniformlySPiRegular_not_isSArtinian`.
+* Example 3.7 (`S-version_of_some_special_element.tex:788-792`):
+  `prodZeroSubsemigroup_isUniformlySPiRegularWith`, `prodZeroSubsemigroup_not_isPiRegularRing`,
+  `exmp37_zmod2_prod_int`.
+* Example 3.8 (`S-version_of_some_special_element.tex:796-800`):
+  `prodUnitsSubmonoid_isUniformlySPiRegularWith`, `prodUnitsSubmonoid_not_isUniformlySVNR`,
+  `exmp38_zmod2_prod_zmod4`.
+* Proposition 3.9 (`S-version_of_some_special_element.tex:806-812`): `IsSArtinian`,
+  `IsUniformlySArtinianWith`, `IsUniformlySArtinian`, `IsSArtinian.forall_isSPiRegular`,
+  `IsSArtinian.isPiRegularRing_localization`, `IsUniformlySArtinian.isUniformlySPiRegular`,
+  `exists_isUniformlySPiRegular_not_isSArtinian`.
 
 ## Formalization Notes
 
-* In Example `\label{exmp-S-vN-reg-not-u-S-vN-reg}`, the introductory prose describes a
-  "uniformly $S$-Boolean ring which is not an $S$-Boolean ring", whereas the example exhibits
-  an $S$-Boolean ring ($\mathbb{Z}/3\mathbb{Z} \times \mathbb{Z}/3\mathbb{Z}$) which is not
-  uniformly $S$-Boolean (`example34_isSBoolean`, `example34_not_isUniformlySBoolean`).
-* In Example `\label{exmp-u-s-von-neum-not-u-s-bool}`, the concluding remark states that
-  $R_S = R$ is not Boolean; in fact, inverting $s = (1, 0)$ in $R = (\mathbb{Z}/2\mathbb{Z}
+* In Example 3.4 (`S-version_of_some_special_element.tex:723-753`), the introductory prose
+  describes a "uniformly $S$-Boolean ring which is not an $S$-Boolean ring", whereas the example
+  exhibits an $S$-Boolean ring ($\mathbb{Z}/3\mathbb{Z} \times \mathbb{Z}/3\mathbb{Z}$) which is
+  not uniformly $S$-Boolean (`example34_isSBoolean`, `example34_not_isUniformlySBoolean`).
+* In Example 3.5 (`S-version_of_some_special_element.tex:757-768`), the concluding remark states
+  that $R_S = R$ is not Boolean; in fact, inverting $s = (1, 0)$ in $R = (\mathbb{Z}/2\mathbb{Z}
   \times \mathbb{Z}/2\mathbb{Z})[X]/\langle sX, X^2 \rangle$ annihilates $(0, 1)$ and $X$, so
   $R_S \simeq \mathbb{Z}/2\mathbb{Z}$ is a Boolean ring and is not isomorphic to $R$
   (`localizationExample35EquivZModTwo`, `isBooleanRing_localization_example35`). Moreover,
   $R$ is not $S$-Boolean (`example35_not_isSBoolean`).
-* In Proposition `\label{prop-product-change-result-for-rings}`:
+* In Proposition 3.6 (`S-version_of_some_special_element.tex:772-780`):
   (1) Uniform $S$-Booleanity fails on direct products even for $S = \prod S_i$ with $1 \in S_i$
   (`exists_forall_isUniformlySBoolean_not_prod`), and non-uniform $S$-Booleanity fails for
   general non-product subsemigroups $S$ (`exists_forall_isSBoolean_not_prod_general_S`).
@@ -127,7 +130,7 @@ T. Singh, *On the $S$-version of some special elements in commutative rings*
   (`isUniformlySVNR_pi_iff`) or `[Finite I]` (`isUniformlySVNR_pi_iff_of_finite`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_18890
 
@@ -137,7 +140,7 @@ section ClassicalAndLocalization
 
 /-- A commutative ring $R$ is *Boolean* (as a `Prop` predicate compatible with an existing
 `CommRing R` instance) if every element of $R$ is idempotent. -/
-def IsBooleanRing (R : Type*) [CommRing R] : Prop :=
+@[expose, nolint defsWithUnderscore] def IsBooleanRing (R : Type*) [CommRing R] : Prop :=
   ∀ a : R, IsIdempotentElem a
 
 /-- Definitional unfolding of `IsBooleanRing`. -/
@@ -154,7 +157,7 @@ theorem isBooleanRing_of_booleanRing {R : Type*} [BooleanRing R] : IsBooleanRing
 
 /-- Package an `IsBooleanRing R` proof as a `BooleanRing R` extending the existing `CommRing R`
 instance. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def IsBooleanRing.toBooleanRing {R : Type*} [CommRing R] (h : IsBooleanRing R) :
     BooleanRing R :=
   { ‹CommRing R› with isIdempotentElem := fun a ↦ isBooleanRing_iff.mp h a }
@@ -168,7 +171,7 @@ theorem ringEquiv_isBooleanRing_iff {R T : Type*} [CommRing R] [CommRing T] (e :
 
 /-- A commutative ring $R$ is *$\pi$-regular* if every element of $R$ is $\pi$-regular:
 `piRegularSet R = Set.univ`. -/
-def IsPiRegularRing (R : Type*) [CommRing R] : Prop :=
+@[expose, nolint defsWithUnderscore] def IsPiRegularRing (R : Type*) [CommRing R] : Prop :=
   ∀ a : R, a ∈ piRegularSet R
 
 /-- Definitional unfolding of `IsPiRegularRing`. -/
@@ -318,7 +321,7 @@ variable {R : Type*} [CommRing R]
 
 variable (R) in
 /-- A commutative ring $R$ is *$S$-Boolean* if every element of $R$ is $S$-idempotent. -/
-def IsSBoolean (S : Subsemigroup R) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsSBoolean (S : Subsemigroup R) : Prop :=
   ∀ a : R, IsSIdempotent S a
 
 variable (R) in
@@ -339,6 +342,7 @@ theorem isSBoolean_iff_sIdempotentSet_eq_univ {S : Subsemigroup R} :
 variable (R) in
 /-- A commutative ring $R$ is *uniformly $S$-Boolean with respect to $s$* if $s \in S$ and every
 non-idempotent element of $R$ belongs to $s\text{-}\mathrm{idem}(R)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsUniformlySBooleanWith (S : Subsemigroup R) (s : R) : Prop :=
   s ∈ S ∧ ∀ a : R, ¬ IsIdempotentElem a → a ∈ fixedSIdempotentSet R s
 
@@ -356,7 +360,7 @@ theorem isUniformlySBooleanWith_iff {S : Subsemigroup R} {s : R} :
 variable (R) in
 /-- A commutative ring $R$ is *uniformly $S$-Boolean* if there exists $s \in S$ such that every
 non-idempotent element of $R$ belongs to $s\text{-}\mathrm{idem}(R)$. -/
-def IsUniformlySBoolean (S : Subsemigroup R) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsUniformlySBoolean (S : Subsemigroup R) : Prop :=
   ∃ s ∈ S, ∀ a : R, ¬ IsIdempotentElem a → a ∈ fixedSIdempotentSet R s
 
 variable (R) in
@@ -377,6 +381,7 @@ theorem isUniformlySBoolean_iff_exists_with {S : Subsemigroup R} :
 variable (R) in
 /-- A commutative ring $R$ is *uniformly $S$-von Neumann regular with respect to $s$* if $s \in S$
 and every element of $R$ belongs to $s\text{-}\mathrm{vnr}(R)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsUniformlySVNRWith (S : Subsemigroup R) (s : R) : Prop :=
   s ∈ S ∧ ∀ a : R, a ∈ fixedSVNRSet R s
 
@@ -397,7 +402,7 @@ theorem isUniformlySVNRWith_iff_exists {S : Subsemigroup R} {s : R} :
 variable (R) in
 /-- A commutative ring $R$ is *uniformly $S$-von Neumann regular* if there exists $s \in S$ such
 that every element of $R$ belongs to $s\text{-}\mathrm{vnr}(R)$. -/
-def IsUniformlySVNR (S : Subsemigroup R) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsUniformlySVNR (S : Subsemigroup R) : Prop :=
   ∃ s ∈ S, ∀ a : R, a ∈ fixedSVNRSet R s
 
 variable (R) in
@@ -416,6 +421,7 @@ theorem isUniformlySVNR_iff_exists_with {S : Subsemigroup R} :
 variable (R) in
 /-- A commutative ring $R$ is *uniformly $S$-$\pi$-regular with respect to $s$* if $s \in S$ and
 every element of $R$ belongs to $s\text{-}\pi\text{-}\mathrm{reg}(R)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsUniformlySPiRegularWith (S : Subsemigroup R) (s : R) : Prop :=
   s ∈ S ∧ ∀ a : R, a ∈ fixedSPiRegularSet R s
 
@@ -437,7 +443,7 @@ theorem isUniformlySPiRegularWith_iff_exists {S : Subsemigroup R} {s : R} :
 variable (R) in
 /-- A commutative ring $R$ is *uniformly $S$-$\pi$-regular* if there exists $s \in S$ such that
 every element of $R$ belongs to $s\text{-}\pi\text{-}\mathrm{reg}(R)$. -/
-def IsUniformlySPiRegular (S : Subsemigroup R) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsUniformlySPiRegular (S : Subsemigroup R) : Prop :=
   ∃ s ∈ S, ∀ a : R, a ∈ fixedSPiRegularSet R s
 
 variable (R) in
@@ -712,6 +718,7 @@ theorem example35_not_isSBoolean :
 
 /-- Canonical ring isomorphism `Localization example35S ≃+* ZMod 2`, showing that inverting
 `example35S` collapses `Example35Ring` to `ZMod 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def localizationExample35EquivZModTwo :
     Localization example35S ≃+* ZMod 2 := by
   let φ : Example35Ring →+* ZMod 2 := (RingHom.fst (ZMod 2) (ZMod 2)).comp example35EvalZero
@@ -752,7 +759,7 @@ noncomputable def localizationExample35EquivZModTwo :
 
 /-- Explicit `BooleanRing` structure on `Localization example35S` compatible with its canonical
 commutative ring structure. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def localizationExample35BooleanRing :
     BooleanRing (Localization example35S) where
   __ := (inferInstance : CommRing (Localization example35S))
@@ -1343,7 +1350,7 @@ variable (R) in
 /-- A commutative ring $R$ is *$S$-Artinian* if every descending sequence of ideals of $R$ is
 $S$-stationary: there exist $k \ge 1$ and $s \in S$ such that $s I_k \subseteq I_n$ for all
 $n \ge k$. -/
-def IsSArtinian (S : Subsemigroup R) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsSArtinian (S : Subsemigroup R) : Prop :=
   ∀ I : ℕ → Ideal R, Antitone I → ∃ k ≥ 1, ∃ s ∈ S, ∀ n ≥ k, ∀ x ∈ I k, s * x ∈ I n
 
 variable (R) in
@@ -1362,6 +1369,7 @@ theorem isSArtinian_iff {S : Subsemigroup R} :
 variable (R) in
 /-- A commutative ring $R$ is *uniformly $S$-Artinian with respect to $s$* if $s \in S$ and every
 descending sequence of ideals of $R$ is $S$-stationary with respect to $s$. -/
+@[expose, nolint defsWithUnderscore]
 def IsUniformlySArtinianWith (S : Subsemigroup R) (s : R) : Prop :=
   s ∈ S ∧ ∀ I : ℕ → Ideal R, Antitone I → ∃ k ≥ 1, ∀ n ≥ k, ∀ x ∈ I k, s * x ∈ I n
 
@@ -1381,7 +1389,7 @@ theorem isUniformlySArtinianWith_iff {S : Subsemigroup R} {s : R} :
 variable (R) in
 /-- A commutative ring $R$ is *uniformly $S$-Artinian* if there exists $s \in S$ such that every
 descending sequence of ideals of $R$ is $S$-stationary with respect to $s$. -/
-def IsUniformlySArtinian (S : Subsemigroup R) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsUniformlySArtinian (S : Subsemigroup R) : Prop :=
   ∃ s ∈ S, ∀ I : ℕ → Ideal R, Antitone I → ∃ k ≥ 1, ∀ n ≥ k, ∀ x ∈ I k, s * x ∈ I n
 
 variable (R) in

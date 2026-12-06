@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -46,10 +46,10 @@ fixed point $q = t g(q)$ used in Corollaries 3 and 4.
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`:
-  - Lemma 1 (`\label{lm-q}`, `article.tex`, lines 311--318) and Appendix A.1
-    (`\label{prf-lm-q}`, lines 1992--2004).
-  - Scalar overlap reduction for doubly stochastic matrices (`article.tex`, lines 341--358).
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`:
+  - Lemma 1 (`arxiv.tex`, lines 334--341) and Appendix A
+    (lines 2101--2113).
+  - Scalar overlap reduction for doubly stochastic matrices (`arxiv.tex`, lines 364--383).
 
 ## Formalization Notes
 
@@ -494,8 +494,8 @@ theorem mul_rowSumNorm_lt_one {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ}
     t * rowSumNorm (S n) < 1 :=
   (mul_rowSumNorm_lt_log_two hK ht hn).trans log_two_lt_one
 
-/-- **Lemma 1, Part 1**: Under Assumptions 1 and 2, for every $n > 0$, Equation
-`\eqref{eq-q}` admits a unique solution $q^{(n)} \in \mathbb{R}_+^n$
+/-- **Lemma 1, Part 1**: Under Assumptions 1 and 2, for every $n > 0$, Equation (2)
+admits a unique solution $q^{(n)} \in \mathbb{R}_+^n$
 (namely `overlapSol t h (S n)`). -/
 theorem existsUnique_isOverlapSolution {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ}
     {K : ℕ → ℝ} {Cs t : ℝ} (hK : SatisfiesAssK S K Cs) (ht : SatisfiesAssHT t S)
@@ -533,10 +533,10 @@ theorem iSup_norm_overlapSol_lt_log_two {S : ∀ n : ℕ, Matrix (Fin n) (Fin n)
       (mul_le_mul_of_nonneg_left (hK.rowSumNorm_le_cRow n.2) ht.pos.le)
   exact hle.trans_lt ht.mul_cRow_lt
 
-/-- **Lemma 1** (`\label{lm-q}`, combined statement): Under Assumptions `\ref{ass-K}` and
-`\ref{ass-HT}`, Equation `\eqref{eq-q}` admits a unique solution $q^{(n)} \in \mathbb{R}_+^n$ for
-every $n > 0$, the iteration $q^{(n), l+1} = t S^{(n)} g(q^{(n), l})$ converges to $q^{(n)}$ from
-every $q^{(n), 0} \in \mathbb{R}_+^n$, and $\sup_{n > 0} \|q^{(n)}\|_\infty < \log 2$. -/
+/-- **Lemma 1** (combined statement): Under Assumptions 1 and 2, Equation (2) admits a unique
+solution $q^{(n)} \in \mathbb{R}_+^n$ for every $n > 0$, the iteration
+$q^{(n), l+1} = t S^{(n)} g(q^{(n), l})$ converges to $q^{(n)}$ from every
+$q^{(n), 0} \in \mathbb{R}_+^n$, and $\sup_{n > 0} \|q^{(n)}\|_\infty < \log 2$. -/
 theorem lemma_q {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ}
     {K : ℕ → ℝ} {Cs t : ℝ} (hK : SatisfiesAssK S K Cs) (ht : SatisfiesAssHT t S) (h : ℝ) :
     (∀ n : ℕ, 0 < n → IsOverlapSolution t h (S n) (overlapSol t h (S n)) ∧

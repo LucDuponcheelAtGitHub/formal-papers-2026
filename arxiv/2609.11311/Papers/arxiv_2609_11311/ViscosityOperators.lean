@@ -48,15 +48,15 @@ pointwise evaluation of stationary and evolutionary viscosity subsolutions for $
 
 ## Source correspondence (`main.tex`, `arXiv:2609.11311`)
 
-* Lemma `\label{lem:Linfusc}`: `upperSemicontinuousOn_nonlocalInfLap_patchTestFun`,
+* Lemma 2.5: `upperSemicontinuousOn_nonlocalInfLap_patchTestFun`,
   `lowerSemicontinuousOn_nonlocalInfLap_patchTestFun`.
-* Lemma `\label{lem:simple}` (Appendix A): `coneAux`, `coneAux_def`, `one_lt_coneAux_le_two`.
-* Lemma `\label{lem:mincone}`: `nonlocalInfLap_min_sq`.
-* Lemma `\label{lem:Linfpointwisespace}`: `nonlocalInfLap_ge_of_isStationaryViscositySubsol`.
-* Corollary `\label{cor:Linfpointwise}`: `dt_sub_nonlocalInfLap_le_of_isViscositySubsol`.
+* Lemma A.1 (Appendix A): `coneAux`, `coneAux_def`, `one_lt_coneAux_le_two`.
+* Lemma 2.6: `nonlocalInfLap_min_sq`.
+* Lemma 2.7: `nonlocalInfLap_ge_of_isStationaryViscositySubsol`.
+* Corollary 2.8: `dt_sub_nonlocalInfLap_le_of_isViscositySubsol`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -147,7 +147,8 @@ variable {α T₀ T : ℝ} {u : EuclideanSpace ℝ (Fin n) × ℝ → ℝ}
 private lemma patch_pieces_bounds (hα0 : 0 < α) (hα1 : α ≤ 1)
     (hgrowth : HasSubAlphaGrowth α T₀ T u) (hN : IsOpen N)
     (hsub : N ×ˢ I ⊆ Set.univ ×ˢ Set.Ioo T₀ T) (hbdd : Bornology.IsBounded (N ×ˢ I))
-    (hφ : ContDiffOn ℝ 1 φ (closure (N ×ˢ I))) (hn : 0 < n) (hp : p ∈ N ×ˢ I) :
+    (hφ : ContDiffOn ℝ 1 φ (N ×ˢ I)) (hφ_cont : ContinuousOn φ (closure (N ×ˢ I)))
+    (hn : 0 < n) (hp : p ∈ N ×ˢ I) :
     ({y | y ∈ N ∧ y ≠ p.1}).Nonempty ∧ ({y | y ∉ N}).Nonempty ∧
     BddAbove (patchQuotIn φ α p '' {y | y ∈ N ∧ y ≠ p.1}) ∧
     BddBelow (patchQuotIn φ α p '' {y | y ∈ N ∧ y ≠ p.1}) ∧
@@ -170,14 +171,14 @@ private lemma patch_pieces_bounds (hα0 : 0 < α) (hα1 : α ≤ 1)
   obtain ⟨R, hR⟩ := (hbdd.fst_of_prod ⟨p.2, hp.2⟩).subset_closedBall (0 : EuclideanSpace ℝ (Fin n))
   have hne_out : ({y | y ∉ N}).Nonempty :=
     ⟨p.1 + (max R 0 + ‖p.1‖ + 1) • e, add_smul_notMem_of_subset_closedBall hR p.1 e he le_rfl⟩
-  obtain ⟨K₀, hev_lip⟩ := ((((hφ.mono subset_closure).comp
+  obtain ⟨K₀, hev_lip⟩ := (((hφ.comp
     (contDiff_id.prodMk contDiff_const).contDiffOn (fun y hy ↦ ⟨hy, hp.2⟩)).differentiableOn
     one_ne_zero p.1 hp.1).differentiableAt (hN.mem_nhds hp.1)).hasFDerivAt.isBigO_sub.bound
   let K := max K₀ 1; have hKpos : 0 < K := lt_of_lt_of_le zero_lt_one (le_max_right K₀ 1)
   obtain ⟨r₂, hr₂, hball_lip⟩ := Metric.eventually_nhds_iff.1 hev_lip
   let ρ := min (min r₁ r₂) 1; have hρ : 0 < ρ := lt_min (lt_min hr₁ hr₂) zero_lt_one
   obtain ⟨Mφ, hMφ⟩ := (isCompact_iff_isClosed_bounded.2
-    ⟨isClosed_closure, hbdd.closure⟩).exists_bound_of_continuousOn hφ.continuousOn
+    ⟨isClosed_closure, hbdd.closure⟩).exists_bound_of_continuousOn hφ_cont
   have hMin : ∀ y ∈ N, y ≠ p.1 → |patchQuotIn φ α p y| ≤ max K (2 * Mφ / ρ ^ α) := by
     intro y hyN hy_ne; have hxy_pos : 0 < ‖p.1 - y‖ := norm_sub_pos_iff.2 (Ne.symm hy_ne)
     dsimp only [patchQuotIn]; rw [abs_div, abs_of_pos (Real.rpow_pos_of_pos hxy_pos α)]
@@ -242,13 +243,14 @@ private lemma patch_pieces_bounds (hα0 : 0 < α) (hα1 : α ≤ 1)
 private lemma upperSemicontinuousWithinAt_patchTestFun_in (hα0 : 0 < α) (hα1 : α ≤ 1)
     (hgrowth : HasSubAlphaGrowth α T₀ T u) (hN : IsOpen N) (hI : IsOpen I)
     (hsub : N ×ˢ I ⊆ Set.univ ×ˢ Set.Ioo T₀ T) (hbdd : Bornology.IsBounded (N ×ˢ I))
-    (hφ : ContDiffOn ℝ 1 φ (closure (N ×ˢ I))) (hn : 0 < n) (hp₀ : p₀ ∈ N ×ˢ I) :
+    (hφ : ContDiffOn ℝ 1 φ (N ×ˢ I)) (hφ_cont : ContinuousOn φ (closure (N ×ˢ I)))
+    (hn : 0 < n) (hp₀ : p₀ ∈ N ×ˢ I) :
     UpperSemicontinuousWithinAt
       (fun p ↦ sSup (patchQuotIn φ α p '' {y | y ∈ N ∧ y ≠ p.1})) (N ×ˢ I) p₀ ∧
     UpperSemicontinuousWithinAt
       (fun p ↦ sInf (patchQuotIn φ α p '' {y | y ∈ N ∧ y ≠ p.1})) (N ×ˢ I) p₀ := by
   have hNI_open := hN.prod hI
-  have hfd_cont := (hφ.mono subset_closure).continuousOn_fderiv_of_isOpen hNI_open le_rfl
+  have hfd_cont := hφ.continuousOn_fderiv_of_isOpen hNI_open le_rfl
   have h_all_close : ∀ ε > 0, ∀ᶠ p in 𝓝[N ×ˢ I] p₀, ∀ y ∈ N, y ≠ p.1 →
       ∃ y' ∈ N, y' ≠ p₀.1 ∧ |patchQuotIn φ α p y - patchQuotIn φ α p₀ y'| ≤ ε := by
     intro ε hε; obtain ⟨r₁, hr₁, hball₁⟩ := Metric.isOpen_iff.1 hNI_open p₀ hp₀
@@ -263,7 +265,7 @@ private lemma upperSemicontinuousWithinAt_patchTestFun_in (hα0 : 0 < α) (hα1 
       rw [Metric.mem_ball] at hq ⊢; dsimp [ρ] at hq
       linarith [(min_le_left (min r₁ r₂) 1).trans (min_le_left r₁ r₂)]
     have hdiff_2ρ : ∀ q ∈ Metric.ball p₀ (2 * ρ), DifferentiableAt ℝ φ q := fun q hq ↦
-      ((hφ.mono subset_closure).differentiableOn one_ne_zero q (hball_2ρ hq)).differentiableAt
+      (hφ.differentiableOn one_ne_zero q (hball_2ρ hq)).differentiableAt
         (hNI_open.mem_nhds (hball_2ρ hq))
     have hmvt_pair : ∀ q₁ ∈ Metric.ball p₀ (2 * ρ), ∀ q₂ ∈ Metric.ball p₀ (2 * ρ),
         |(φ q₂ - φ q₁) - fderiv ℝ φ p₀ (q₂ - q₁)| ≤ (ε / 4) * ‖q₂ - q₁‖ := by
@@ -298,10 +300,10 @@ private lemma upperSemicontinuousWithinAt_patchTestFun_in (hα0 : 0 < α) (hα1 
         have hI_ne : I.Nonempty := ⟨p₀.2, hp₀.2⟩; have hN_ne : N.Nonempty := ⟨p₀.1, hp₀.1⟩
         rw [closure_prod_eq] at hq'_cl ⊢; exact ⟨hy'_far.1, hq'_cl.2⟩
       have hmap2 : MapsTo Prod.fst K_prod (closure (N ×ˢ I)) := fun _ h ↦ h.1.2
-      have hnum := (ContinuousOn.comp hφ.continuousOn
+      have hnum := (ContinuousOn.comp hφ_cont
         (continuous_snd.prodMk (continuous_snd.comp continuous_fst)).continuousOn hmap1
         (q, y) ⟨⟨hq_cb, hq_cl⟩, hy_far⟩).sub
-        (ContinuousOn.comp hφ.continuousOn continuous_fst.continuousOn hmap2
+        (ContinuousOn.comp hφ_cont continuous_fst.continuousOn hmap2
           (q, y) ⟨⟨hq_cb, hq_cl⟩, hy_far⟩)
       have hden : ContinuousWithinAt (fun pair : (EuclideanSpace ℝ (Fin n) × ℝ) ×
           EuclideanSpace ℝ (Fin n) ↦ ‖pair.1.1 - pair.2‖ ^ α) K_prod (q, y) :=
@@ -363,40 +365,43 @@ private lemma upperSemicontinuousWithinAt_patchTestFun_in (hα0 : 0 < α) (hα1 
   · let ε := b - sSup (patchQuotIn φ α p₀ '' {y | y ∈ N ∧ y ≠ p₀.1})
     filter_upwards [h_all_close (ε / 2) (half_pos (sub_pos.2 hb)), self_mem_nhdsWithin]
       with p hp hpNI
-    obtain ⟨hne_p, _, _⟩ := patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hn hpNI
-    obtain ⟨_, _, hab_p₀, _⟩ := patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hn hp₀
+    obtain ⟨hne_p, _, _⟩ := patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hφ_cont hn hpNI
+    obtain ⟨_, _, hab_p₀, _⟩ := patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hφ_cont hn hp₀
     have hsup1 : sSup (patchQuotIn φ α p '' {y | y ∈ N ∧ y ≠ p.1}) ≤
         sSup (patchQuotIn φ α p₀ '' {y | y ∈ N ∧ y ≠ p₀.1}) + ε / 2 := by
       refine csSup_le (hne_p.image _) ?_; rintro _ ⟨y, ⟨hyN, hy_ne⟩, rfl⟩
       obtain ⟨y', hy'N, hy'_ne, hdiff⟩ := hp y hyN hy_ne
       linarith [le_csSup hab_p₀ ⟨y', ⟨hy'N, hy'_ne⟩, rfl⟩, (abs_le.1 hdiff).2]
     dsimp [ε] at hsup1; linarith
-  · obtain ⟨hne_p₀, _, _, hbl_p₀, _⟩ := patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hn hp₀
+  · obtain ⟨hne_p₀, _, _, hbl_p₀, _⟩ :=
+      patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hφ_cont hn hp₀
     obtain ⟨_, ⟨y₀, ⟨hy₀N, hy₀_ne⟩, rfl⟩, hy₀_lt⟩ := (csInf_lt_iff hbl_p₀ (hne_p₀.image _)).1 hb
     have hmap0 : MapsTo (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦ (y₀, p.2))
         (N ×ˢ I) (closure (N ×ˢ I)) := fun p hp ↦ subset_closure ⟨hy₀N, hp.2⟩
     have hcont_q : ContinuousWithinAt (fun p ↦ patchQuotIn φ α p y₀) (N ×ˢ I) p₀ :=
-      ((hφ.continuousOn.comp (continuous_const.prodMk continuous_snd).continuousOn hmap0 p₀ hp₀).sub
-        ((hφ.continuousOn p₀ (subset_closure hp₀)).mono subset_closure)).div
+      ((hφ_cont.comp (continuous_const.prodMk continuous_snd).continuousOn hmap0 p₀ hp₀).sub
+        ((hφ_cont p₀ (subset_closure hp₀)).mono subset_closure)).div
         (continuousAt_rpow_norm_sub y₀ (Ne.symm hy₀_ne)).continuousWithinAt
         (Real.rpow_pos_of_pos (norm_pos_iff.2 (sub_ne_zero.2 (Ne.symm hy₀_ne))) α).ne'
     filter_upwards [hcont_q.eventually (gt_mem_nhds hy₀_lt),
       continuous_fst.continuousWithinAt.eventually (isOpen_ne.mem_nhds (Ne.symm hy₀_ne)),
       self_mem_nhdsWithin] with p hp_lt hp_ne hpNI
-    obtain ⟨_, _, _, hbl_p, _⟩ := patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hn hpNI
+    obtain ⟨_, _, _, hbl_p, _⟩ :=
+      patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hφ_cont hn hpNI
     exact (csInf_le hbl_p ⟨y₀, ⟨hy₀N, Ne.symm hp_ne⟩, rfl⟩).trans_lt hp_lt
 
 private lemma upperSemicontinuousWithinAt_patchTestFun_negOut (hα0 : 0 < α) (hα1 : α ≤ 1)
     (hgrowth : HasSubAlphaGrowth α T₀ T u)
     (husc : UpperSemicontinuousOn u (Set.univ ×ˢ Set.Ioo T₀ T))
     (hN : IsOpen N) (hsub : N ×ˢ I ⊆ Set.univ ×ˢ Set.Ioo T₀ T)
-    (hbdd : Bornology.IsBounded (N ×ˢ I)) (hφ : ContDiffOn ℝ 1 φ (closure (N ×ˢ I)))
+    (hbdd : Bornology.IsBounded (N ×ˢ I))
+    (hφ : ContDiffOn ℝ 1 φ (N ×ˢ I)) (hφ_cont : ContinuousOn φ (closure (N ×ˢ I)))
     (hn : 0 < n) (hp₀ : p₀ ∈ N ×ˢ I) :
     UpperSemicontinuousWithinAt
       (fun p ↦ sInf (patchQuotOut u φ α p '' {y | y ∉ N})) (N ×ˢ I) p₀ := by
   intro b hb
   obtain ⟨_, hne_out, _, _, _, hbl_p₀, _⟩ :=
-    patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hn hp₀
+    patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hφ_cont hn hp₀
   obtain ⟨_, ⟨y₀, hy₀N, rfl⟩, hy₀_lt⟩ := (csInf_lt_iff hbl_p₀ (hne_out.image _)).1 hb
   have hy₀_ne : p₀.1 ≠ y₀ := fun h ↦ hy₀N (h ▸ hp₀.1)
   have husc_u : UpperSemicontinuousWithinAt (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦ u (y₀, p.2))
@@ -405,7 +410,7 @@ private lemma upperSemicontinuousWithinAt_patchTestFun_negOut (hα0 : 0 < α) (h
       (g := fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦ (y₀, p.2))
       (continuous_const.prodMk continuous_snd).continuousWithinAt fun p hp ↦ ⟨trivial, (hsub hp).2⟩
   have hcont_φ : ContinuousWithinAt φ (N ×ˢ I) p₀ :=
-    (hφ.continuousOn p₀ (subset_closure hp₀)).mono subset_closure
+    (hφ_cont p₀ (subset_closure hp₀)).mono subset_closure
   have husc_num : UpperSemicontinuousWithinAt
       (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦ u (y₀, p.2) - φ p) (N ×ˢ I) p₀ := by
     simpa [sub_eq_add_neg] using husc_u.add hcont_φ.neg.upperSemicontinuousWithinAt
@@ -421,7 +426,8 @@ private lemma upperSemicontinuousWithinAt_patchTestFun_negOut (hα0 : 0 < α) (h
     rw [div_lt_iff₀ (Real.rpow_pos_of_pos (norm_pos_iff.2 (sub_ne_zero.2 h3)) α)]
     exact h1.trans h2
   filter_upwards [husc_q b hy₀_lt, self_mem_nhdsWithin] with p hp_lt hpNI
-  obtain ⟨_, _, _, _, _, hbl_p, _⟩ := patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hn hpNI
+  obtain ⟨_, _, _, _, _, hbl_p, _⟩ :=
+    patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hφ_cont hn hpNI
   exact (csInf_le hbl_p ⟨y₀, hy₀N, rfl⟩).trans_lt hp_lt
 
 private lemma nonneg_sSup_patchQuotOut (hα0 : 0 < α) (hgrowth : HasSubAlphaGrowth α T₀ T u)
@@ -471,7 +477,8 @@ private lemma upperSemicontinuousWithinAt_patchTestFun_posOut (hα0 : 0 < α) (h
     (hgrowth : HasSubAlphaGrowth α T₀ T u)
     (husc : UpperSemicontinuousOn u (Set.univ ×ˢ Set.Ioo T₀ T))
     (hN : IsOpen N) (hsub : N ×ˢ I ⊆ Set.univ ×ˢ Set.Ioo T₀ T)
-    (hbdd : Bornology.IsBounded (N ×ˢ I)) (hφ : ContDiffOn ℝ 1 φ (closure (N ×ˢ I)))
+    (hbdd : Bornology.IsBounded (N ×ˢ I))
+    (hφ : ContDiffOn ℝ 1 φ (N ×ˢ I)) (hφ_cont : ContinuousOn φ (closure (N ×ˢ I)))
     (hn : 0 < n) (hp₀ : p₀ ∈ N ×ˢ I) :
     UpperSemicontinuousWithinAt
       (fun p ↦ sSup (patchQuotOut u φ α p '' {y | y ∉ N})) (N ×ˢ I) p₀ := by
@@ -489,13 +496,13 @@ private lemma upperSemicontinuousWithinAt_patchTestFun_posOut (hα0 : 0 < α) (h
   choose seq hseq_mem hseq_ge using hfreq
   obtain ⟨r₁, hr₁, _⟩ := Metric.isOpen_iff.1 hN p₀.1 hp₀.1
   obtain ⟨Mφ, hMφ⟩ := (isCompact_iff_isClosed_bounded.2
-    ⟨isClosed_closure, hbdd.closure⟩).exists_bound_of_continuousOn hφ.continuousOn
+    ⟨isClosed_closure, hbdd.closure⟩).exists_bound_of_continuousOn hφ_cont
   have hgrowth' := hgrowth
   obtain ⟨C, hC, β, hβ0, hβα, hbound⟩ := hgrowth'
   have hy_exists : ∀ k : ℕ, ∃ y ∉ N, b' < patchQuotOut u φ α (seq k) y := by
     intro k
     obtain ⟨_, hne_out, _, _, hab_ab, _⟩ :=
-      patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hn (hseq_mem k).1
+      patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hφ_cont hn (hseq_mem k).1
     obtain ⟨_, ⟨y, hyN, rfl⟩, hy_gt⟩ :=
       (lt_csSup_iff hab_ab (hne_out.image _)).1 (hb'_lt.trans_le (hseq_ge k))
     exact ⟨y, hyN, hy_gt⟩
@@ -569,7 +576,8 @@ private lemma upperSemicontinuousWithinAt_patchTestFun_posOut (hα0 : 0 < α) (h
   have hseq_sub := hseq_tendsto.comp hψ_mono.tendsto_atTop
   have hxy_lim_ne : p₀.1 ≠ y_lim := fun h ↦ hy_lim_out (h ▸ hp₀.1)
   have hcontra_lim : patchQuotOut u φ α p₀ y_lim < b' := by
-    obtain ⟨_, _, _, _, hab_p₀, _⟩ := patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hn hp₀
+    obtain ⟨_, _, _, _, hab_p₀, _⟩ :=
+      patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hφ_cont hn hp₀
     have h1 := le_csSup hab_p₀ ⟨y_lim, hy_lim_out, rfl⟩; dsimp [b'] at hb ⊢; linarith
   obtain ⟨d, hd1, hd2⟩ := exists_between
     ((div_lt_iff₀ (Real.rpow_pos_of_pos (norm_pos_iff.2 (sub_ne_zero.2 hxy_lim_ne)) α)).1
@@ -580,7 +588,7 @@ private lemma upperSemicontinuousWithinAt_patchTestFun_posOut (hα0 : 0 < α) (h
   have hev_u := (hy_tendsto.prodMk_nhds
     (continuous_snd.continuousAt.tendsto.comp hseq_sub)).eventually husc_nhds
   have hφ_lim : Tendsto (fun k ↦ φ (seq (ψ k))) atTop (𝓝 (φ p₀)) :=
-    (hφ.continuousOn p₀ (subset_closure hp₀)).tendsto.comp
+    (hφ_cont p₀ (subset_closure hp₀)).tendsto.comp
       (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hseq_sub
         (Eventually.of_forall fun k ↦ subset_closure (hseq_mem (ψ k)).1))
   let δ := (b' * ‖p₀.1 - y_lim‖ ^ α - d) / 2
@@ -600,9 +608,9 @@ private lemma upperSemicontinuousWithinAt_patchTestFun_posOut (hα0 : 0 < α) (h
 end Helpers
 
 /-- Lemma `lem:Linfusc` (part 1): if $u$ is upper semicontinuous on $\mathbb{R}^n \times (T_0, T)$
-with sub-$\alpha$ growth and $\varphi \in C^1(\overline{N \times I})$ on a bounded open rectangle
-$N \times I \subset \mathbb{R}^n \times (T_0, T)$, then $(\mathcal{L}_\infty)^\alpha \varphi_N$ is
-upper semicontinuous on $N \times I$. -/
+with sub-$\alpha$ growth and $\varphi \in C^1(N \times I) \cap C(\overline{N \times I})$ on a
+bounded open rectangle $N \times I \subset \mathbb{R}^n \times (T_0, T)$, then
+$(\mathcal{L}_\infty)^\alpha \varphi_N$ is upper semicontinuous on $N \times I$. -/
 theorem upperSemicontinuousOn_nonlocalInfLap_patchTestFun {α T₀ T : ℝ}
     (hα0 : 0 < α) (hα1 : α ≤ 1)
     {u : EuclideanSpace ℝ (Fin n) × ℝ → ℝ}
@@ -613,7 +621,7 @@ theorem upperSemicontinuousOn_nonlocalInfLap_patchTestFun {α T₀ T : ℝ}
     (hsub : N ×ˢ I ⊆ Set.univ ×ˢ Set.Ioo T₀ T)
     (hbdd : Bornology.IsBounded (N ×ˢ I))
     {φ : EuclideanSpace ℝ (Fin n) × ℝ → ℝ}
-    (hφ : ContDiffOn ℝ 1 φ (closure (N ×ˢ I))) :
+    (hφ : ContDiffOn ℝ 1 φ (N ×ˢ I)) (hφ_cont : ContinuousOn φ (closure (N ×ˢ I))) :
     UpperSemicontinuousOn (fun p ↦ nonlocalInfLap α (patchTestFun u N I φ) p.1 p.2) (N ×ˢ I) := by
   by_cases hn : n = 0
   · subst hn
@@ -624,28 +632,28 @@ theorem upperSemicontinuousOn_nonlocalInfLap_patchTestFun {α T₀ T : ℝ}
   · have hnpos : 0 < n := Nat.pos_of_ne_zero hn
     intro p₀ hp₀
     have hin := upperSemicontinuousWithinAt_patchTestFun_in hα0 hα1 hgrowth hN hI hsub hbdd hφ
-      hnpos hp₀
+      hφ_cont hnpos hp₀
     have hnegOut := upperSemicontinuousWithinAt_patchTestFun_negOut hα0 hα1 hgrowth husc
-      hN hsub hbdd hφ hnpos hp₀
+      hN hsub hbdd hφ hφ_cont hnpos hp₀
     have hposOut := upperSemicontinuousWithinAt_patchTestFun_posOut hα0 hα1 hgrowth husc
-      hN hsub hbdd hφ hnpos hp₀
+      hN hsub hbdd hφ hφ_cont hnpos hp₀
     have hev_pos : (fun p ↦ max (sSup (patchQuotIn φ α p '' {y | y ∈ N ∧ y ≠ p.1}))
         (sSup (patchQuotOut u φ α p '' {y | y ∉ N}))) =ᶠ[𝓝[N ×ˢ I] p₀]
         (fun p ↦ nonlocalInfLapPos α (patchTestFun u N I φ) p.1 p.2) :=
       eventuallyEq_of_mem self_mem_nhdsWithin fun p hp ↦
-        (patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hnpos hp).2.2.2.2.2.2.1.symm
+        (patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hφ_cont hnpos hp).2.2.2.2.2.2.1.symm
     have hev_neg : (fun p ↦ min (sInf (patchQuotIn φ α p '' {y | y ∈ N ∧ y ≠ p.1}))
         (sInf (patchQuotOut u φ α p '' {y | y ∉ N}))) =ᶠ[𝓝[N ×ˢ I] p₀]
         (fun p ↦ nonlocalInfLapNeg α (patchTestFun u N I φ) p.1 p.2) :=
       eventuallyEq_of_mem self_mem_nhdsWithin fun p hp ↦
-        (patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hnpos hp).2.2.2.2.2.2.2.symm
+        (patch_pieces_bounds hα0 hα1 hgrowth hN hsub hbdd hφ hφ_cont hnpos hp).2.2.2.2.2.2.2.symm
     simpa only [nonlocalInfLap_def] using ((hin.1.sup hposOut).congr_of_eventuallyEq hp₀
       hev_pos).add ((hin.2.inf hnegOut).congr_of_eventuallyEq hp₀ hev_neg)
 
 /-- Lemma `lem:Linfusc` (part 2): if $v$ is lower semicontinuous on $\mathbb{R}^n \times (T_0, T)$
-with sub-$\alpha$ growth and $\varphi \in C^1(\overline{N \times I})$ on a bounded open rectangle
-$N \times I \subset \mathbb{R}^n \times (T_0, T)$, then $(\mathcal{L}_\infty)^\alpha \varphi_N$ is
-lower semicontinuous on $N \times I$. -/
+with sub-$\alpha$ growth and $\varphi \in C^1(N \times I) \cap C(\overline{N \times I})$ on a
+bounded open rectangle $N \times I \subset \mathbb{R}^n \times (T_0, T)$, then
+$(\mathcal{L}_\infty)^\alpha \varphi_N$ is lower semicontinuous on $N \times I$. -/
 theorem lowerSemicontinuousOn_nonlocalInfLap_patchTestFun {α T₀ T : ℝ}
     (hα0 : 0 < α) (hα1 : α ≤ 1)
     {v : EuclideanSpace ℝ (Fin n) × ℝ → ℝ}
@@ -656,13 +664,13 @@ theorem lowerSemicontinuousOn_nonlocalInfLap_patchTestFun {α T₀ T : ℝ}
     (hsub : N ×ˢ I ⊆ Set.univ ×ˢ Set.Ioo T₀ T)
     (hbdd : Bornology.IsBounded (N ×ˢ I))
     {φ : EuclideanSpace ℝ (Fin n) × ℝ → ℝ}
-    (hφ : ContDiffOn ℝ 1 φ (closure (N ×ˢ I))) :
+    (hφ : ContDiffOn ℝ 1 φ (N ×ˢ I)) (hφ_cont : ContinuousOn φ (closure (N ×ˢ I))) :
     LowerSemicontinuousOn (fun p ↦ nonlocalInfLap α (patchTestFun v N I φ) p.1 p.2) (N ×ˢ I) := by
   have hgrowth_neg : HasSubAlphaGrowth α T₀ T (-v) := by
     obtain ⟨C, hC, β, hβ0, hβα, hb⟩ := hgrowth
     exact ⟨C, hC, β, hβ0, hβα, fun x t ht ↦ by simpa [abs_neg] using hb x t ht⟩
   have h_usc := upperSemicontinuousOn_nonlocalInfLap_patchTestFun hα0 hα1 hgrowth_neg hlsc.neg
-    hN hI hsub hbdd hφ.neg
+    hN hI hsub hbdd hφ.neg hφ_cont.neg
   have hpatch_neg : patchTestFun (-v) N I (-φ) = -patchTestFun v N I φ := by
     ext ⟨x, t⟩; simp only [Pi.neg_apply]
     by_cases hp : (x, t) ∈ N ×ˢ I <;> simp [patchTestFun_of_mem, patchTestFun_of_notMem, hp]
@@ -680,7 +688,8 @@ section ConeAuxiliary
 /-- Auxiliary radial cone constant
 $h(\alpha) = \left(1 + \frac{\alpha}{2 - \alpha}\right)
 \left(1 - \frac{\alpha}{2 - \alpha}\right)^{1 - \alpha}$. -/
-def coneAux (α : ℝ) : ℝ := (1 + α / (2 - α)) * (1 - α / (2 - α)) ^ (1 - α)
+@[expose, nolint defsWithUnderscore] def coneAux (α : ℝ) : ℝ :=
+  (1 + α / (2 - α)) * (1 - α / (2 - α)) ^ (1 - α)
 
 theorem coneAux_def (α : ℝ) :
     coneAux α = (1 + α / (2 - α)) * (1 - α / (2 - α)) ^ (1 - α) := rfl
@@ -1060,13 +1069,19 @@ private lemma nonlocalInfLap_ge_of_spatial_touch {α K' t₀ : ℝ} (hα0 : 0 < 
     {ψ : EuclideanSpace ℝ (Fin n) → ℝ} (hψ : ContDiffOn ℝ 1 ψ N)
     (heq : ψ x₀ = w x₀) (hle : ∀ y ∈ N, w y ≤ ψ y)
     (hsub : ∀ r > 0, Metric.closedBall x₀ r ⊆ N →
+      BddAbove ((fun y ↦ (patchTestFunSpace w (Metric.ball x₀ r) ψ y -
+        patchTestFunSpace w (Metric.ball x₀ r) ψ x₀) / ‖x₀ - y‖ ^ α) '' {y | y ≠ x₀}) →
       K' ≤ nonlocalInfLap α (fun p ↦ patchTestFunSpace w (Metric.ball x₀ r) ψ p.1) x₀ t₀) :
     K' ≤ nonlocalInfLap α (fun p ↦ w p.1) x₀ t₀ := by
   obtain ⟨r₀, hr₀, hball₀⟩ := Metric.isOpen_iff.1 hN x₀ hx₀N
   by_cases hn : n = 0
   · subst hn
-    simpa [nonlocalInfLap_zero_dim] using
-      hsub (r₀ / 2) (half_pos hr₀) ((Metric.closedBall_subset_ball (half_lt_self hr₀)).trans hball₀)
+    have h0 := hsub (r₀ / 2) (half_pos hr₀)
+      ((Metric.closedBall_subset_ball (half_lt_self hr₀)).trans hball₀) (by
+        have hemp : {y : EuclideanSpace ℝ (Fin 0) | y ≠ x₀} = ∅ := by
+          ext y; simp [Subsingleton.elim y x₀]
+        simp [hemp])
+    simpa [nonlocalInfLap_zero_dim] using h0
   · obtain ⟨e, he⟩ := exists_unit_vec (Nat.pos_of_ne_zero hn)
     have hne_set : ({y : EuclideanSpace ℝ (Fin n) | y ≠ x₀}).Nonempty :=
       ⟨x₀ + e, fun h ↦ by
@@ -1159,6 +1174,7 @@ private lemma nonlocalInfLap_ge_of_spatial_touch {α K' t₀ : ℝ} (hα0 : 0 < 
         rw [← hq_y]; exact csInf_le (hbnd_r r hr hr_le).2 ⟨y, hy, rfl⟩
       have hsub_r := hsub r hr
         ((Metric.closedBall_subset_ball (hr_le.trans_lt (half_lt_self hr₁))).trans hball₁)
+        (hbnd_r r hr hr_le).1
       rw [nonlocalInfLap_def] at hsub_r; linarith
     refine le_of_forall_pos_le_add fun ε hε ↦ ?_
     obtain ⟨_, ⟨y₀, hy₀, rfl⟩, hy₀_lt⟩ :=
@@ -1211,6 +1227,7 @@ private lemma nonlocalInfLap_ge_of_spatial_touch {α K' t₀ : ℝ} (hα0 : 0 < 
       dsimp only at hle' hy₀_lt; rw [hq_y₀] at hle'; linarith
     have hsub_r := hsub r hr
       ((Metric.closedBall_subset_ball (hr_le.trans_lt (half_lt_self hr₁))).trans hball₁)
+      (hbnd_r r hr hr_le).1
     rw [nonlocalInfLap_def] at hsub_r; rw [nonlocalInfLap_def]; linarith
 
 /-- Lemma `lem:Linfpointwisespace`: for $0 < \alpha < 1$, if $u$ is a stationary viscosity
@@ -1224,11 +1241,11 @@ theorem nonlocalInfLap_ge_of_isStationaryViscositySubsol {α : ℝ} (hα0 : 0 < 
     {φ : EuclideanSpace ℝ (Fin n) → ℝ} (hφ : ContDiffOn ℝ 1 φ N)
     (heq : φ x₀ = u x₀) (hle : ∀ x ∈ N, u x ≤ φ x) :
     K ≤ nonlocalInfLap α (fun p ↦ u p.1) x₀ 0 :=
-  nonlocalInfLap_ge_of_spatial_touch hα0 hα1 hsub.2.1 hN hx₀N hφ heq hle fun r hr hcb_sub ↦
+  nonlocalInfLap_ge_of_spatial_touch hα0 hα1 hsub.2.1 hN hx₀N hφ heq hle fun r hr hcb_sub hbdd ↦
     hsub.2.2 x₀ hx₀ (Metric.ball x₀ r) Metric.isOpen_ball (Metric.mem_ball_self hr)
       ((Metric.ball_subset_closedBall.trans hcb_sub).trans hNE) φ
       (hφ.mono (Metric.ball_subset_closedBall.trans hcb_sub)) heq
-      fun y hy ↦ hle y ((Metric.ball_subset_closedBall.trans hcb_sub) hy)
+      (fun y hy ↦ hle y ((Metric.ball_subset_closedBall.trans hcb_sub) hy)) hbdd
 
 /-- Corollary `cor:Linfpointwise`: for $0 < \alpha < 1$, if $u$ is a viscosity subsolution of
 $\partial_t u - (\mathcal{L}_\infty)^\alpha u = K$ in a bounded open set $\Omega$ and
@@ -1268,7 +1285,7 @@ theorem dt_sub_nonlocalInfLap_le_of_isViscositySubsol {α : ℝ} (hα0 : 0 < α)
     have hge := nonlocalInfLap_ge_of_spatial_touch (t₀ := t₀)
       (K' := deriv (fun t ↦ φ (x₀, t)) t₀ - K) hα0 hα1 hgrowth_slice (hN.inter Metric.isOpen_ball)
       ⟨hxI.1, Metric.mem_ball_self (half_pos hrI)⟩ (hφ_slice.mono Set.inter_subset_left) heq
-      (fun y hy ↦ hle (y, t₀) ⟨hy.1, hxI.2⟩) fun r hr hcb_sub ↦ by
+      (fun y hy ↦ hle (y, t₀) ⟨hy.1, hxI.2⟩) fun r hr hcb_sub _ ↦ by
       have hr_lt_rI : r < rI := by
         have hpt := (hcb_sub (by
           rw [Metric.mem_closedBall, dist_eq_norm, norm_add_smul_sub he x₀ (half_pos hr).le]

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rafael Pass, "Matrix Multiplication from
-   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627,
+   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v1),
    https://arxiv.org/abs/2610.28627. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -9,8 +9,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import CslibFrontier.Foundations.LinearAlgebra.Tensor.Primal
+import Papers.arxiv_2610_28627.PrimalSeparate
 public import Papers.arxiv_2610_28627.Operations
+import Batteries.Tactic.Lint
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
@@ -23,9 +24,10 @@ import Mathlib.Tactic.Ring
 
 Formalizes Sections 3.1–3.2 (`sec:constructions`, `MM-rewritten-updated.tex:953–1177`) of Rafael
 Pass, *"Matrix Multiplication from Polynomial Packings: A Constructive and Elementary Proof of
-$\omega \le 9/4$"* (`arXiv:2610.28627`), under standard Lean axioms, building on
-`CslibFrontier.Foundations.LinearAlgebra.Tensor.{Primal,Degeneration,Polynomial}`. (Section 3.3,
-Lemma 3.4 `sl_to_pp`, is formalized at the top of `Conversion.lean`.)
+$\omega \le 9/4$"* (`arXiv:2610.28627v1`), under standard Lean axioms, proving the Section 3.1
+primal telescoping-sum packing inline via `Papers.arxiv_2610_28627.PrimalSeparate` (building only on
+tensor-rank / polynomial foundations). (Section 3.3, Lemma 3.4 `sl_to_pp`, is formalized at the top
+of `Conversion.lean`.)
 
 ## Main definitions
 
@@ -36,7 +38,7 @@ Lemma 3.4 `sl_to_pp`, is formalized at the top of `Conversion.lean`.)
   family (`c` copies of `Full_{a,b+t}[p,q,r]`) of Theorem 3.1 (`lem:primal`).
 * `Papers.arxiv_2610_28627.generalPairedShape`, `pairedShape`: General paired shape
   `(P ⊗ P^{(23)})^{⊗ d}` and specialized paired shape
-  `T^d_{a,b} = (Full_{a,b} ⊗ Mid_{a,b})^{⊗ d}` (`MM-rewritten-updated.tex:1074`, eq. (6)).
+  `T^d_{a,b} = (Full_{a,b} ⊗ Mid_{a,b})^{⊗ d}` (`MM-rewritten-updated.tex:1072`, eq. (7)).
 * `Papers.arxiv_2610_28627.balancedWords`: Words in `𝒫^d × 𝒟^d` with exactly `d` Full letters and
   `d` Mid letters (`MM-rewritten-updated.tex:1106`, Claim 3.3).
 
@@ -47,7 +49,7 @@ Lemma 3.4 `sl_to_pp`, is formalized at the top of `Conversion.lean`.)
 * `Papers.arxiv_2610_28627.balanced_word_count_ge_nat`, `balanced_word_count_ge`: **Claim 3.3**
   (`lem:count-words`) — Cauchy–Schwarz lower bound `M_d ≥ m^{2d} / (d + 1)`.
 * `Papers.arxiv_2610_28627.same_left_amplification_exact`, `same_left_amplification_modEps`:
-  **Lemma 3.2** (`lem:sl`, eqs. (6)–(7)) — exact and modulo-`ε` same-left amplification retaining
+  **Lemma 3.2** (`lem:sl`, eqs. (7)–(8)) — exact and modulo-`ε` same-left amplification retaining
   `w = ⌈m^{2d} / (d + 1)⌉` targets isomorphic to `T^d_{a,b}` using `u = n^{2d}` copies of
   `T^d_{a,b'}` with matrix dimensions `[(pq)^d, (pq)^d, r^{2d}]` (together with the general
   dual-shape versions `same_left_amplification_general_{exact,modEps}` used in Remark 4.5).
@@ -74,7 +76,10 @@ theorem SameLeftWitness.ofShapes {v m : ℕ} {I : Finset (Fin v → ℤ)} {F : F
 /-- Canonical `SameLeftWitness` for `n` copies of `S.withDims p q r`. -/
 theorem SameLeftWitness.constShape {v : ℕ} (S : Shape v) (p q r n : ℕ) :
     SameLeftWitness v S.leftSupp p q (fun _ : Fin n ↦ S.withDims p q r) :=
-  SameLeftWitness.ofShapes (fun _ ↦ rfl) p q r
+  { numVars_eq := fun _ ↦ rfl
+    leftSupp_eq := fun _ ↦ (rfl : S.leftSupp = S.leftSupp)
+    p_eq := fun _ ↦ rfl
+    q_eq := fun _ ↦ rfl }
 
 /-- Shared-left tensor of a shape family `F : Fin m → Shape v` with common left support `I`. -/
 def shapeSlTensor (R : Type*) [MulZeroOneClass R] {v m : ℕ} {I : Finset (Fin v → ℤ)}
@@ -224,7 +229,7 @@ theorem primal_packing {K : Type*} [CommRing K] {a b c t p q r : ℕ}
   rw [hasModEpsSLPP_iff_exists_isSLDegen (by omega : 1 ≤ c + 2)]
   refine ⟨1, isSLDegen_ofShapes_of_shapeSlTensor (primalTargetShape_leftSupp a b c)
     (fun _ ↦ fullShape_leftSupp a (b + t)) ?_ p q r⟩
-  rcases Cslib.Tensor.isSLDegen_primal (K := K) ha hb ht hct with ⟨β₀, γ₀, E₀, hE₀⟩
+  rcases primal_isSLDegen (K := K) ha hb ht hct with ⟨β₀, γ₀, E₀, hE₀⟩
   let s := a + b - 1
   let s' := a + (b + t) - 1
   have hle : s ≤ s' := by omega
@@ -320,7 +325,7 @@ theorem primal_packing {K : Type*} [CommRing K] {a b c t p q r : ℕ}
   have htgt : Cslib.Tensor.restrict (Cslib.Tensor.incl eL : Matrix _ _ K[X])
       (Cslib.Tensor.incl eTR) (Cslib.Tensor.incl eTO)ᵀ
       ((Cslib.Tensor.slSum
-        (Cslib.Tensor.primalTargets a b c : Fin (c + 2) → Cslib.Tensor K _ _ _)).map
+        (primalTargetsTensor a b c : Fin (c + 2) → Cslib.Tensor K _ _ _)).map
         Polynomial.C) =
       (shapeSlTensor K (I := uniIntervalSupp 0 a) (primalTargetShape a b c)).map Polynomial.C := by
     funext u ⟨i₂, v⟩ ⟨i₃, w⟩
@@ -334,8 +339,9 @@ theorem primal_packing {K : Type*} [CommRing K] {a b c t p q r : ℕ}
           (by simpa [primalTargetShape, hi] using v.2 : v.1 ∈ uniIntervalSupp 0 b)
         have hw := mem_uniIntervalSupp.mp
           (by simpa [primalTargetShape, hi, s] using w.2 : w.1 ∈ uniIntervalSupp 0 s)
-        simp only [eL, eTR, eTO, hi, ↓reduceDIte, true_and, Cslib.Tensor.primalTargets, ↓reduceIte,
-          Cslib.Tensor.full_apply]
+        simp only [eL, eTR, eTO, hi, ↓reduceDIte, ↓reduceIte, true_and]
+        rw [primalTargetsTensor_of_le hi]
+        simp only [Cslib.Tensor.full_apply]
         have heq : ((u.1 0).toNat < a ∧ (v.1 0).toNat < b ∧
             (u.1 0).toNat + (v.1 0).toNat = (w.1 0).toNat) ↔ u.1 + v.1 = w.1 := by
           simp only [funext_iff, Pi.add_apply, Fin.forall_fin_one]
@@ -345,8 +351,9 @@ theorem primal_packing {K : Type*} [CommRing K] {a b c t p q r : ℕ}
           (by simpa [primalTargetShape, hi] using v.2)
         have hw := (midShape_mem_supports a b w.1).2.2.mp
           (by simpa [primalTargetShape, hi] using w.2)
-        simp only [eL, eTR, eTO, hi, ↓reduceDIte, true_and, Cslib.Tensor.primalTargets, ↓reduceIte,
-          Cslib.Tensor.mid_apply]
+        simp only [eL, eTR, eTO, hi, ↓reduceDIte, ↓reduceIte, true_and]
+        rw [primalTargetsTensor_of_gt hi]
+        simp only [Cslib.Tensor.mid_apply]
         have heq : ((u.1 0).toNat < a ∧ (-w.1 0).toNat < b ∧
             (u.1 0).toNat + (-w.1 0).toNat = (-v.1 0).toNat) ↔ u.1 + v.1 = w.1 := by
           simp only [funext_iff, Pi.add_apply, Fin.forall_fin_one]
@@ -491,7 +498,7 @@ theorem balanced_word_count_ge {f g d : ℕ} (_hd : 1 ≤ d) (_hm : 1 ≤ f + g)
 /-! ### Section 3.2: Paired Shape `T^d_{a,b}` and Same-Left Amplification (Lemma 3.2, `lem:sl`) -/
 
 /-- General **paired shape** `(P ⊗ P^{(23)})^{⊗ d}` in `d * (v + v)` variables for an arbitrary
-shape `P : Shape v` (`MM-rewritten-updated.tex:1074,1562`, eq. (6) and Remark 4.5). -/
+shape `P : Shape v` (`MM-rewritten-updated.tex:1072,1562`, eq. (7) and Remark 4.5). -/
 def generalPairedShape (d : ℕ) {v : ℕ} (P : Shape v) : Shape (d * (v + v)) :=
   (P.tprod P.dual).tpow d
 
@@ -516,11 +523,11 @@ theorem generalPairedShape_leftSupp (d : ℕ) {v : ℕ} {P : Shape v} {I : Finse
 /-- Effort of `generalPairedShape d P` is `P.effort ^ (2 * d)`. -/
 theorem effort_generalPairedShape (d : ℕ) {v : ℕ} (P : Shape v) :
     (generalPairedShape d P).effort = P.effort ^ (2 * d) := by
-  rw [generalPairedShape, Shape.effort_tpow, Shape.effort_tprod, Shape.effort_roleExchange,
-    ← sq, ← pow_mul]
+  rw [generalPairedShape, Shape.effort_tpow, Shape.effort_tprod P P.dual,
+    Shape.effort_roleExchange, ← sq, ← pow_mul]
 
 /-- The **paired shape** `T^d_{a,b} = (Full_{a,b} ⊗ Mid_{a,b})^{⊗ d}` in `d * 2` variables
-(`MM-rewritten-updated.tex:1074`, eq. (6), `eq:paired-shape`). -/
+(`MM-rewritten-updated.tex:1072`, eq. (7), `eq:paired-shape`). -/
 abbrev pairedShape (d a b : ℕ) : Shape (d * (1 + 1)) :=
   generalPairedShape d (fullShape a b)
 
@@ -1233,7 +1240,7 @@ theorem same_left_amplification_general_modEps {K : Type*} [CommRing K] {v d m n
   exact ⟨U, hUL, hUIso, (hasModEpsSLPP_iff_exists_isSLDegen hw1 _ _).mpr ⟨_, hdeg⟩⟩
 
 /-- **Lemma 3.2: Same-left amplification (exact form)** (`MM-rewritten-updated.tex:1084`, `lem:sl`,
-eqs. (6)–(7)): an exact SL-PP packing `m` targets (each `Full_{a,b}[p,q,r]` or `Mid_{a,b}[p,q,r]`)
+eqs. (7)–(8)): an exact SL-PP packing `m` targets (each `Full_{a,b}[p,q,r]` or `Mid_{a,b}[p,q,r]`)
 using `n` copies of `Full_{a,b'}[p,q,r]` yields shapes `U_i ≅ T^d_{a,b}` (sharing common left
 support `pairedLeftSupp d a`) and an exact SL-PP packing `w = ⌈m^{2d} / (d + 1)⌉` targets
 `U_i[(pq)^d, (pq)^d, r^{2d}]` using `u = n^{2d}` copies of `T^d_{a,b'}[(pq)^d, (pq)^d, r^{2d}]`. -/
@@ -1258,7 +1265,7 @@ theorem same_left_amplification_exact {K : Type*} [CommRing K] {d m n a b b' p q
     (fullShape_leftSupp a b') (fun i ↦ by simpa only [midShape_eq_dual] using hFM i) hT hpack
 
 /-- **Lemma 3.2: Same-left amplification (modulo-`ε` form)** (`MM-rewritten-updated.tex:1084`,
-`lem:sl`, eqs. (6)–(7)): a modulo-`ε` SL-PP packing `m` targets (each `Full_{a,b}[p,q,r]` or
+`lem:sl`, eqs. (7)–(8)): a modulo-`ε` SL-PP packing `m` targets (each `Full_{a,b}[p,q,r]` or
 `Mid_{a,b}[p,q,r]`) using `n` copies of `Full_{a,b'}[p,q,r]` yields shapes `U_i ≅ T^d_{a,b}`
 (sharing common left support `pairedLeftSupp d a`) and a modulo-`ε` SL-PP packing
 `w = ⌈m^{2d} / (d + 1)⌉` targets `U_i[(pq)^d, (pq)^d, r^{2d}]` using `u = n^{2d}` copies of
@@ -1282,5 +1289,9 @@ theorem same_left_amplification_modEps {K : Type*} [CommRing K] {d m n a b b' p 
             ((p * q) ^ d) ((p * q) ^ d) (r ^ (2 * d))) :=
   same_left_amplification_general_modEps hd hm hn hp hq hr (fullShape_leftSupp a b)
     (fullShape_leftSupp a b') (fun i ↦ by simpa only [midShape_eq_dual] using hFM i) hT hpack
+
+attribute [nolint defsWithUnderscore]
+  balancedWords generalPairedLeftSupp generalPairedShape pairedLeftSupp pairedShape
+  primalSourceFamily primalTargetFamily primalTargetShape shapeSlTensor
 
 end Papers.arxiv_2610_28627

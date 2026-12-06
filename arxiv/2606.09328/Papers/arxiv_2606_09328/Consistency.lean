@@ -39,33 +39,36 @@ instantiation on the canonical fractional-Brownian-motion neuronal model.
   `Papers.arxiv_2606_09328.tendsto_hatAlpha_nhdsWithin_zero`,
   `Papers.arxiv_2606_09328.tendsto_hatA_nhdsWithin_zero`
 * `Papers.arxiv_2606_09328.ae_smallTime_consistency`,
-  `Papers.arxiv_2606_09328.fbm_smallTime_consistency`
+  `Papers.arxiv_2606_09328.fbm_smallTime_consistency`,
+  `Papers.arxiv_2606_09328.consistency_at_zero_counterexample`
 
 ## Source correspondence
 
 * `manuscript-final.tex` (`arXiv:2606.09328v1`):
-  * Section 2, Remark 2.2 and small-time decomposition Eqs. (2.11)–(2.13): `smallTimeRemainder`,
+  * Section 2, Remark 2.2 and small-time decomposition Eqs. (2.11)–(2.13)
+    (`manuscript-final.tex:242-249,290-312`): `smallTimeRemainder`,
     `one_sub_fractionalNeuronalState_eq`, `abs_smallTimeRemainder_le`,
     `log_one_sub_fractionalNeuronalState_eq`.
-  * Section 2, Theorem 2.3 and Eqs. (2.9)–(2.10):
+  * Section 2, Theorem 2.3 and Eqs. (2.9)–(2.10) (`manuscript-final.tex:272-287`):
     `exists_smallTime_hatAlpha_sub_le`, `exists_smallTime_hatA_sub_le`,
     `exists_smallTime_consistency_pathwise`, `tendsto_hatAlpha_nhdsWithin_zero`,
-    `tendsto_hatA_nhdsWithin_zero`, `ae_smallTime_consistency`, `fbm_smallTime_consistency`.
+    `tendsto_hatA_nhdsWithin_zero`, `ae_smallTime_consistency`, `fbm_smallTime_consistency`,
+    `consistency_at_zero_counterexample`.
 
 ## Formalization notes
 
-* In Section 2, Theorem 2.3 of `manuscript-final.tex`, the estimates
+* In Section 2, Theorem 2.3 (`manuscript-final.tex:272-287`), the estimates
   $|\hat\alpha_t - \alpha| \le C_\omega t^\alpha$ and
   $|\hat A_t - A| \le C_\omega t^\alpha |\log t|$ are stated for all $t \in [0, 1]$ rather than on
   the small-time window $(0, t_0(\omega) / 2]$ constructed in the proof. At $t = 0$, the indicator
-  $V_0 < 1$ fails so $\hat\alpha_0 = 0$ and $|\hat\alpha_0 - \alpha| = \alpha > 0$ while
-  $C_\omega \cdot 0^\alpha = 0$; on $(t_0(\omega) / 2, 1]$, a positive forcing $\eta$ can drive
-  $1 - V_t$ through $0$, causing $\log(1 - V_t)$ inside $\hat\alpha_t$ to blow up while
+  $V_0 < 1$ fails so $\hat\alpha_0 = 0$, $\hat A_0 = 0$, and both bounds fail unconditionally
+  (`consistency_at_zero_counterexample`); on $(t_0(\omega) / 2, 1]$, a positive forcing $\eta$ can
+  drive $1 - V_t$ through $0$, causing $\log(1 - V_t)$ inside $\hat\alpha_t$ to blow up while
   $t^\alpha \ge (t_0(\omega) / 2)^\alpha > 0$. Both bounds hold uniformly on $(0, t_0(\omega) / 2]$
   and yield almost-sure convergence as $t \to 0^+$.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal Real Topology
@@ -76,6 +79,7 @@ namespace Papers.arxiv_2606_09328
 
 /-- Small-time asymptotic remainder $E(t)$ in the expansion
 $1 - V_t = \frac{-A t^\alpha}{\Gamma(1 + \alpha)} - E(t)$ (Eq. (2.11)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def smallTimeRemainder (α A : ℝ) (η : ℝ → ℝ) (t : ℝ) : ℝ :=
   fractionalNeuronalState α A η t - 1 - A * t ^ α / Real.Gamma (1 + α)
 
@@ -767,5 +771,19 @@ theorem fbm_smallTime_consistency {α H₀ A : ℝ} {H : ℝ≥0}
   exact ⟨exists_smallTime_consistency_pathwise hα0 hαH hH1 hA hη0 hη,
     tendsto_hatAlpha_nhdsWithin_zero hα0 hαH hH1 hA hη0 hη,
     tendsto_hatA_nhdsWithin_zero hα0 hαH hH1 hA hη0 hη⟩
+
+/-- **Endpoint failure at `t = 0` for the literal `[0, 1]` formulation of Theorem 2.3**:
+since `V 0 = 1`, `hatAlpha V 0 = 0` and `hatA V 0 = 0`, so neither `|hatAlpha V t - α| ≤ C t ^ α`
+nor `|hatA V t - A| ≤ C t ^ α |log t|` can hold at `t = 0` for any `α > 0`, `A < 0`, and `C : ℝ`.
+-/
+theorem consistency_at_zero_counterexample {α A : ℝ} (hα : 0 < α) (hA : A < 0) (η : ℝ → ℝ)
+    (C : ℝ) :
+    ¬ (|hatAlpha (fractionalNeuronalState α A η) 0 - α| ≤ C * (0 : ℝ) ^ α) ∧
+      ¬ (|hatA (fractionalNeuronalState α A η) 0 - A| ≤
+        C * ((0 : ℝ) ^ α * |Real.log (0 : ℝ)|)) := by
+  have hV0 : fractionalNeuronalState α A η 0 = 1 := fractionalNeuronalState_zero α A η
+  rw [hatAlpha_at_zero hV0, hatA_at_zero hV0, Real.zero_rpow hα.ne']
+  simp only [zero_sub, abs_neg, mul_zero, zero_mul, not_le]
+  exact ⟨abs_pos.mpr hα.ne', abs_pos.mpr hA.ne⟩
 
 end Papers.arxiv_2606_09328

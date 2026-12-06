@@ -261,6 +261,7 @@ theorem card_le_pow_add_one_of_isCombActionSet {d m : ℕ} {A : Finset (Fin d �
 /-! ### 2. `Lazy-ComBand` Algorithm (`alg:lazy_comband`) and `Swap-ComBand` Parameters -/
 
 /-- Exploration parameter $\gamma = H^{-1/3}$ of `Lazy-ComBand`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lazyComBandGamma (H : ℕ) : ℝ :=
   1 / (H : ℝ) ^ ((1 : ℝ) / 3)
 
@@ -286,6 +287,7 @@ theorem lazyComBandGamma_le_one {H : ℕ} (hH : 1 ≤ H) : lazyComBandGamma H �
 
 /-- Learning rate $\eta = \lambda_{\min} / (H^{k + 2/3} m)$ of `Lazy-ComBand` at 0-indexed scale
 $k$ (representing 1-indexed scale $k + 1$, so $(k + 1) - 1/3 = k + 2/3$). -/
+@[nolint defsWithUnderscore]
 noncomputable def lazyComBandEta (H k m : ℕ) (lamMin : ℝ) : ℝ :=
   lamMin / ((H : ℝ) ^ k * (H : ℝ) ^ ((2 : ℝ) / 3) * (m : ℝ))
 
@@ -354,6 +356,7 @@ private theorem isProbDist_lazyComBandTilde {d h : ℕ} {A : Finset (Fin d → �
 
 /-- Exponential-weights distribution $\widetilde{p}_{k,l,h}$ of `Lazy-ComBand` after observing
 previous meta-day reward estimates `prev : Fin h → Fin d → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lazyComBandTildePMF {d h : ℕ} {A : Finset (Fin d → ℝ)}
     (hA : A.Nonempty) (η : ℝ) (prev : Fin h → Fin d → ℝ) : PMF A :=
   (isProbDist_lazyComBandTilde hA η prev).toPMF
@@ -413,6 +416,7 @@ theorem toReal_lazyComBandTildePMF_succ {d h : ℕ} {A : Finset (Fin d → ℝ)}
 /-- `Lazy-ComBand` interval policy (`alg:lazy_comband`): mixes the exponential-weights
 distribution `lazyComBandTildePMF` with the exploration distribution $\mu$ using weight $\gamma$.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def lazyComBandPolicy {d H : ℕ} {A : Finset (Fin d → ℝ)}
     (hA : A.Nonempty) (μ : PMF A) {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (η : ℝ) :
     LazyIntervalPolicy A H :=
@@ -439,6 +443,7 @@ theorem mul_le_toReal_lazyComBandPolicy {d H : ℕ} {A : Finset (Fin d → ℝ)}
   exact mul_le_toReal_mixPMF_apply hγ0 hγ1 (lazyComBandTildePMF hA η prev) μ M
 
 /-- Scale-learner family deploying `Lazy-ComBand` at every scale $k$ and restart interval $l$. -/
+@[nolint defsWithUnderscore]
 noncomputable def swapComBandScaleAlg {d K H : ℕ} {A : Finset (Fin d → ℝ)}
     (hA : A.Nonempty) (hH : 1 ≤ H) (m : ℕ) (μ : PMF A) (lamMin : ℝ) :
     Fin K → ℕ → LazyIntervalPolicy A H :=
@@ -462,6 +467,7 @@ theorem swapComBandScaleAlg_apply {d K H : ℕ} {A : Finset (Fin d → ℝ)}
         (lazyComBandEta H k.1 m lamMin) := by rfl
 
 /-- The `Swap-ComBand` bandit learner over horizon $T$. -/
+@[nolint defsWithUnderscore]
 noncomputable def swapComBandLearner {d T K H : ℕ} {A : Finset (Fin d → ℝ)}
     (hA : A.Nonempty) (hK : 1 ≤ K) (hH : 1 ≤ H) (m : ℕ) (μ : PMF A) (lamMin : ℝ) :
     BanditLearner A T :=
@@ -473,7 +479,8 @@ theorem swapComBandLearner_def {d T K H : ℕ} {A : Finset (Fin d → ℝ)}
       multiScaleMasterLearner T K H hK hH (swapComBandScaleAlg hA hH m μ lamMin) := by rfl
 
 /-- Per-interval external-regret factor $g(m, d, \lambda_{\min}) = m d + m^2 \log d /
-\lambda_{\min} + 2$ from Theorem F.4 (`thm:comband_no_regret_`). -/
+\lambda_{\min} + 2$ from Theorem G.4 (`thm:comband_no_regret_`). -/
+@[nolint defsWithUnderscore]
 noncomputable def swapComBand_g (m d : ℕ) (lamMin : ℝ) : ℝ :=
   (m : ℝ) * (d : ℝ) + (m : ℝ) ^ 2 * Real.log (d : ℝ) / lamMin + 2
 
@@ -481,8 +488,9 @@ theorem swapComBand_g_def (m d : ℕ) (lamMin : ℝ) :
     swapComBand_g m d lamMin =
       (m : ℝ) * (d : ℝ) + (m : ℝ) ^ 2 * Real.log (d : ℝ) / lamMin + 2 := by rfl
 
-/-- Coarser factor $m^2 d + m^2 \log d / \lambda_{\min} + 2 m$ from Theorem F.5
+/-- Coarser factor $m^2 d + m^2 \log d / \lambda_{\min} + 2 m$ from Theorem G.5
 (`thm: swap_lazy_comband`). -/
+@[nolint defsWithUnderscore]
 noncomputable def swapComBand_gPaper (m d : ℕ) (lamMin : ℝ) : ℝ :=
   (m : ℝ) ^ 2 * (d : ℝ) + (m : ℝ) ^ 2 * Real.log (d : ℝ) / lamMin + 2 * (m : ℝ)
 
@@ -510,6 +518,7 @@ theorem four_le_swapComBand_g {m d : ℕ} (hm : 1 ≤ m) (hd : 2 ≤ d) {lamMin 
 
 /-- Meta-day base parameter $H = \max(2, \lfloor \lfloor \log T \rfloor^3 g^3 \rfloor)$ of
 `Swap-ComBand`. -/
+@[nolint defsWithUnderscore]
 noncomputable def swapComBandH (T m d : ℕ) (lamMin : ℝ) : ℕ :=
   max 2 (Nat.floor ((Nat.floor (Real.log (T : ℝ)) : ℝ) ^ 3 * (swapComBand_g m d lamMin) ^ 3))
 
@@ -525,6 +534,7 @@ theorem one_le_swapComBandH (T m d : ℕ) (lamMin : ℝ) : 1 ≤ swapComBandH T 
   le_trans (by decide : 1 ≤ 2) (two_le_swapComBandH T m d lamMin)
 
 /-- Number of scales $K = \max(1, \lfloor \log T / \log H \rfloor)$ of `Swap-ComBand`. -/
+@[nolint defsWithUnderscore]
 noncomputable def swapComBandK (T H : ℕ) : ℕ :=
   max 1 (Nat.floor (Real.log (T : ℝ) / Real.log (H : ℝ)))
 
@@ -534,10 +544,11 @@ theorem swapComBandK_def (T H : ℕ) :
 theorem one_le_swapComBandK (T H : ℕ) : 1 ≤ swapComBandK T H :=
   le_max_left _ _
 
-/-! ### 3. Unbiasedness, Boundedness, and Variance of `Lazy-ComBand` (Lemma F.2) -/
+/-! ### 3. Unbiasedness, Boundedness, and Variance of `Lazy-ComBand` (Lemma G.2) -/
 
 /-- Trajectory evaluation of the exponential-weights distribution $\widetilde{p}_{k,l,h}(\omega)$
 under a master scale-learner family `scaleAlg`. -/
+@[nolint defsWithUnderscore]
 noncomputable def scaleTildePolicy {d T K H : ℕ} {A : Finset (Fin d → ℝ)}
     (hA : A.Nonempty) (hK : 1 ≤ K) (hH : 1 ≤ H)
     (scaleAlg : (k : Fin K) → (l : ℕ) → LazyIntervalPolicy A H)
@@ -640,7 +651,7 @@ theorem aggEstReward_unbiased_fixed {d T K H : ℕ} {A : Finset (Fin d → ℝ)}
   simpa only [one_mul] using
     expect_master_prefix_mul_broadcastEst_dotProduct hK hH hγ hμ hdom R t (fun _ ↦ (1 : ℝ)) hM
 
-/-- Lemma F.2, Part 1 (`comband: properties`): unbiasedness of `aggEstReward` weighted by
+/-- Lemma G.2, Part 1 (`comband: properties`): unbiasedness of `aggEstReward` weighted by
 $\widetilde{p}_{k,l,h}$. -/
 theorem lazyComBand_aggEstReward_unbiased {d T K H : ℕ} {A : Finset (Fin d → ℝ)}
     (hA : A.Nonempty) (hK : 1 ≤ K) (hH : 1 ≤ H)
@@ -735,7 +746,7 @@ theorem broadcastEst_dotProduct_abs_le {d m T K H : ℕ} {A : Finset (Fin d → 
         mul_le_mul (hR.abs_le_one t (ω t).2) hmat_le (abs_nonneg _) zero_le_one
     _ = (m : ℝ) / (γ * minNonzeroEigenvalue (isHermitian_coOccurrenceMatrix μ)) := one_mul _
 
-/-- Lemma F.2, Part 2 (`comband: properties`): $|\widetilde{X}_{k,l,h} \cdot M| \le
+/-- Lemma G.2, Part 2 (`comband: properties`): $|\widetilde{X}_{k,l,h} \cdot M| \le
 H^k m / (\gamma \lambda_{\min})$ (at 0-indexed scale $k$, i.e., $H^{(k+1)-1}$). -/
 theorem lazyComBand_aggEstReward_abs_le {d m T K H : ℕ} {A : Finset (Fin d → ℝ)}
     (hA : IsCombActionSet m A) (hK : 1 ≤ K) (hH : 1 ≤ H)
@@ -970,7 +981,7 @@ theorem lazyComBand_aggEstReward_sq_dotProduct_le_sharp {d m T K H : ℕ}
           (γ * minNonzeroEigenvalue (isHermitian_coOccurrenceMatrix μ)) := by
         rw [two_mul, pow_add]; ring
 
-/-- Lemma F.2, Part 3 (`comband: properties`): paper statement with factor $m^2 d$. -/
+/-- Lemma G.2, Part 3 (`comband: properties`): paper statement with factor $m^2 d$. -/
 theorem lazyComBand_aggEstReward_sq_dotProduct_le {d m T K H : ℕ}
     {A : Finset (Fin d → ℝ)} (hA : IsCombActionSet m A) (hK : 1 ≤ K) (hH : 1 ≤ H)
     {scaleAlg : (k : Fin K) → (l : ℕ) → LazyIntervalPolicy A H}

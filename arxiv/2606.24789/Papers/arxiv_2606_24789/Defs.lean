@@ -157,7 +157,7 @@ instance instAddCommGroup (n : ℕ) : AddCommGroup (PauliWord n) where
   add_comm P Q := by ext i <;> simp [add_comm]
 
 @[simp] theorem add_self {n : ℕ} (P : PauliWord n) : P + P = 0 := by
-  ext i <;> exact zmod2_add_self _
+  cases P; ext i <;> exact zmod2_add_self _
 
 /-- Single-qubit Pauli word constructor from `(x, z) : ZMod 2 × ZMod 2`. -/
 def single (x z : ZMod 2) : PauliWord 1 := ⟨fun _ ↦ x, fun _ ↦ z⟩
@@ -209,24 +209,24 @@ def toPauliOp {n : ℕ} (P : PauliWord n) : PauliOp (Fin n) :=
   PauliOp.ofLocalFactors 0 (fun q ↦ (P.xVec q, P.zVec q))
 
 @[simp] theorem toPauliOp_xVec {n : ℕ} (P : PauliWord n) : P.toPauliOp.xVec = P.xVec := by
-  rw [toPauliOp, PauliOp.ofLocalFactors_def]
+  cases P; rw [toPauliOp, PauliOp.ofLocalFactors_def]
 
 @[simp] theorem toPauliOp_zVec {n : ℕ} (P : PauliWord n) : P.toPauliOp.zVec = P.zVec := by
-  rw [toPauliOp, PauliOp.ofLocalFactors_def]
+  cases P; rw [toPauliOp, PauliOp.ofLocalFactors_def]
 
 @[simp] theorem toPauliOp_phase {n : ℕ} (P : PauliWord n) :
     P.toPauliOp.phase = ∑ q : Fin n, ((P.xVec q * P.zVec q).val : ZMod 4) := by
-  rw [toPauliOp, PauliOp.ofLocalFactors_def, zero_add]
+  cases P; rw [toPauliOp, PauliOp.ofLocalFactors_def, zero_add]
 
 @[simp] theorem toPauliOp_zero (n : ℕ) : (0 : PauliWord n).toPauliOp = 1 := by
   ext q
-  · simp
-  · simp
-  · simp
+  · rw [toPauliOp_phase, xVec_zero]; simp
+  · rw [toPauliOp_xVec, xVec_zero]; rfl
+  · rw [toPauliOp_zVec, zVec_zero]; rfl
 
 @[simp] theorem toPauliOp_mul_self {n : ℕ} (P : PauliWord n) :
-    P.toPauliOp * P.toPauliOp = 1 :=
-  PauliOp.ofLocalFactors_zero_mul_self _
+    P.toPauliOp * P.toPauliOp = 1 := by
+  cases P; exact PauliOp.ofLocalFactors_zero_mul_self _
 
 @[simp] theorem toPauliOp_inv {n : ℕ} (P : PauliWord n) : P.toPauliOp⁻¹ = P.toPauliOp :=
   inv_eq_of_mul_eq_one_right P.toPauliOp_mul_self
@@ -249,7 +249,7 @@ def ofPauliOp {n : ℕ} (P : PauliOp (Fin n)) : PauliWord n := ⟨P.xVec, P.zVec
   rfl
 
 @[simp] theorem ofPauliOp_toPauliOp {n : ℕ} (P : PauliWord n) : ofPauliOp P.toPauliOp = P := by
-  ext q <;> simp [ofPauliOp]
+  cases P; ext q <;> simp [ofPauliOp]
 
 @[simp] theorem ofPauliOp_one (n : ℕ) : ofPauliOp (1 : PauliOp (Fin n)) = 0 := by
   ext q <;> simp [ofPauliOp]
@@ -279,7 +279,7 @@ def localPhase {n : ℕ} (P : PauliOp (Fin n)) : ZMod 4 :=
 
 @[simp] theorem localPhase_toPauliOp {n : ℕ} (P : PauliWord n) :
     localPhase P.toPauliOp = 0 := by
-  simp [localPhase]
+  cases P; simp [localPhase]
 
 /-- Decomposition of any `PauliOp (Fin n)` into a global phase `i^(localPhase P)` times its
 unsigned Pauli word `(ofPauliOp P).toPauliOp`. -/
@@ -364,10 +364,10 @@ theorem revbin_apply {n : ℕ} (P : PauliWord n) (j : Fin (2 * n)) :
     P.revbin j = zmod2ToBool (P.revbinZMod j) := by rfl
 
 @[simp] theorem revbinZMod_zero (n : ℕ) : (0 : PauliWord n).revbinZMod = 0 := by
-  ext j; simp only [revbinZMod, Pi.zero_apply]; split_ifs <;> rfl
+  ext j; simp only [revbinZMod, Pi.zero_apply, xVec_zero, zVec_zero]; split_ifs <;> rfl
 
 @[simp] theorem revbin_zero (n : ℕ) : (0 : PauliWord n).revbin = fun _ ↦ false := by
-  ext j; simp [revbin]
+  ext j; simp only [revbin, revbinZMod, xVec_zero, zVec_zero]; split_ifs <;> rfl
 
 @[simp] theorem revbinZMod_add {n : ℕ} (P Q : PauliWord n) :
     (P + Q).revbinZMod = P.revbinZMod + Q.revbinZMod := by
@@ -375,7 +375,7 @@ theorem revbin_apply {n : ℕ} (P : PauliWord n) (j : Fin (2 * n)) :
 
 theorem revbinZMod_smul {n : ℕ} (c : ZMod 2) (P : PauliWord n) :
     (PauliWord.mk (c • P.xVec) (c • P.zVec)).revbinZMod = c • P.revbinZMod := by
-  ext j; simp only [revbinZMod, Pi.smul_apply]; split_ifs <;> rfl
+  cases P; ext j; simp only [revbinZMod, Pi.smul_apply]; split_ifs <;> rfl
 
 /-- `revbinZMod` is injective on `PauliWord n`. -/
 theorem revbinZMod_injective (n : ℕ) : Function.Injective (revbinZMod (n := n)) := by
@@ -539,7 +539,7 @@ instance instSMul (n : ℕ) : SMul ℂ (PauliLim n) := ⟨fun c L ↦ ⟨c * L.s
 
 theorem smul_smul_pauliLim {n : ℕ} (a b : ℂ) (L : PauliLim n) :
     a • (b • L) = (a * b) • L := by
-  ext <;> simp [mul_assoc]
+  cases L; ext <;> simp [mul_assoc]
 
 /-- Product of two Pauli-LIMs matching matrix multiplication. -/
 instance instMul (n : ℕ) : Mul (PauliLim n) where
@@ -572,24 +572,24 @@ theorem toLin_eq_smul {n : ℕ} (L : PauliLim n) :
     L.toLin = L.scalar • L.word.toPauliOp.toLin := by rfl
 
 @[simp] theorem toMatrix_one (n : ℕ) : (1 : PauliLim n).toMatrix = 1 := by
-  simp [toMatrix]
+  rw [toMatrix, scalar_one, word_one]; simp
 
 @[simp] theorem toMatrix_zero (n : ℕ) : (0 : PauliLim n).toMatrix = 0 := by
-  simp [toMatrix]
+  rw [toMatrix, scalar_zero, word_zero]; simp
 
 @[simp] theorem toLin_one (n : ℕ) : (1 : PauliLim n).toLin = LinearMap.id := by
-  simp [toLin]
+  rw [toLin, scalar_one, word_one]; simp
 
 @[simp] theorem toLin_zero (n : ℕ) : (0 : PauliLim n).toLin = 0 := by
-  simp [toLin]
+  rw [toLin, scalar_zero, word_zero]; simp
 
 @[simp] theorem toMatrix_smul {n : ℕ} (c : ℂ) (L : PauliLim n) :
     (c • L).toMatrix = c • L.toMatrix := by
-  simp [toMatrix, mul_smul]
+  cases L; simp [toMatrix, mul_smul]
 
 @[simp] theorem toLin_smul {n : ℕ} (c : ℂ) (L : PauliLim n) :
     (c • L).toLin = c • L.toLin := by
-  simp [toLin, mul_smul]
+  cases L; simp [toLin, mul_smul]
 
 @[simp] theorem toMatrix_ofPauliOp {n : ℕ} (P : PauliOp (Fin n)) :
     (ofPauliOp P).toMatrix = P.toMatrix := by
@@ -1055,6 +1055,7 @@ def consPauliOp {n : ℕ} (x₁ z₁ : ZMod 2) (P : PauliOp (Fin n)) : PauliOp (
 
 @[simp] theorem consPauliOp_word {n : ℕ} (x₁ z₁ : ZMod 2) (P : PauliWord n) :
     consPauliOp x₁ z₁ P.toPauliOp = (PauliWord.cons x₁ z₁ P).toPauliOp := by
+  cases P
   ext q
   · simp only [consPauliOp_phase, PauliWord.toPauliOp_phase, PauliWord.cons,
       Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ]

@@ -70,19 +70,21 @@ classical channels (`arXiv:2604.00089v1`):
 ## Source correspondence
 
 In `arXiv.tex` (`arXiv:2604.00089v1`):
-- `\label{def1}`, `\label{obs2}` (i), `\label{qu1}` (P1, P3):
-  `confusabilityGraph`, `singleShotZeroErrorCap`, `channelProd`, `noiselessClassicalChannel`,
-  `singleShotZeroErrorCap_prod_noiselessClassical`, `obs2_literal_counterexample`,
+- Section 2, Definitions 1–3, Observation 2(i), and Section 3.2, Question 1(P1, P3)
+  (`arXiv.tex:218–249, 425–434`): `confusabilityGraph`, `singleShotZeroErrorCap`, `channelProd`,
+  `noiselessClassicalChannel`, `singleShotZeroErrorCap_prod_noiselessClassical`,
+  `obs2_literal_counterexample`,
   `singleShotZeroErrorCap_dmcExtend_eq_zero_of_confusabilityGraph_eq_top`,
   `singleShotZeroErrorCap_prod_noiselessClassical_of_complete`.
-- `\label{def4}`, `\label{prop3}`: `outputRange`,
-  `inputDomain`, `IsFullyCorrupted`, `IsSNFC`, `SNFCChannel`, `supportGraph`, `supportMatrix`,
-  `confusabilityMatrix`, `snfcOfGraph`, `prop1_*`, `prop3_*`.
-- `\label{task-CI}`, `\label{theo4}`:
-  `ciUnassisted`, `ciClassicalAssisted`, `coloringDecoder`, `theo1_*`, `ciQuantumAssisted`,
-  `theo4_*`, `superactivationGap`, `quantumAdvantageRatio`.
-- Eq. (262) and Eq. (286): `exampleChannelExSup`,
-  `exampleChannelDigraph`.
+- Section 3.1, Definitions 4–8, Proposition 1, and Section 3.4, Proposition 3
+  (`arXiv.tex:256–357, 668–674`): `outputRange`, `inputDomain`, `IsFullyCorrupted`, `IsSNFC`,
+  `SNFCChannel`, `supportGraph`, `supportMatrix`, `confusabilityMatrix`, `snfcOfGraph`,
+  `prop1_*`, `prop3_*`.
+- Section 3.2–3.3, Task, Definition 9, Theorem 1, and Section 4, Theorem 4
+  (`arXiv.tex:438–447, 560–573, 761–776`): `ciUnassisted`, `ciClassicalAssisted`, `coloringDecoder`,
+  `theo1_*`, `ciQuantumAssisted`, `theo4_*`, `superactivationGap`, `quantumAdvantageRatio`.
+- Section 3.1, Eq. (4) (`arXiv.tex:261–270`) and Eq. (8) (`arXiv.tex:285–295`):
+  `exampleChannelExSup`, `exampleChannelDigraph`.
 
 ## Formalization notes
 
@@ -104,8 +106,8 @@ section ChannelsAndConfusability
 
 /-- The output-range $\Gamma_x$ of an input `x : X` under channel `N`: all outputs receiving
 positive transition probability from `x`. -/
-@[expose] def outputRange {X Y : Type*} (N : DiscreteChannel X Y) (x : X) : Set Y :=
-  {y | N x y ≠ 0}
+@[expose, nolint defsWithUnderscore]
+def outputRange {X Y : Type*} (N : DiscreteChannel X Y) (x : X) : Set Y := {y | N x y ≠ 0}
 
 /-- Definitional unfolding of `outputRange`. -/
 theorem outputRange_def {X Y : Type*} (N : DiscreteChannel X Y) (x : X) :
@@ -117,8 +119,8 @@ theorem outputRange_def {X Y : Type*} (N : DiscreteChannel X Y) (x : X) :
 
 /-- The input-domain $\Omega_y$ of an output `y : Y` under channel `N`: all inputs that can
 produce `y` with positive probability. -/
-@[expose] def inputDomain {X Y : Type*} (N : DiscreteChannel X Y) (y : Y) : Set X :=
-  {x | N x y ≠ 0}
+@[expose, nolint defsWithUnderscore]
+def inputDomain {X Y : Type*} (N : DiscreteChannel X Y) (y : Y) : Set X := {x | N x y ≠ 0}
 
 /-- Definitional unfolding of `inputDomain`. -/
 theorem inputDomain_def {X Y : Type*} (N : DiscreteChannel X Y) (y : Y) :
@@ -131,7 +133,8 @@ theorem inputDomain_def {X Y : Type*} (N : DiscreteChannel X Y) (y : Y) :
 /-- The confusability graph of a discrete channel `N : DiscreteChannel X Y`: distinct inputs `x`
 and `x'` are adjacent iff there exists an output `y` reachable from both with positive
 probability. -/
-@[expose] def confusabilityGraph {X Y : Type*} (N : DiscreteChannel X Y) : SimpleGraph X where
+@[expose, nolint defsWithUnderscore]
+def confusabilityGraph {X Y : Type*} (N : DiscreteChannel X Y) : SimpleGraph X where
   Adj x x' := x ≠ x' ∧ ∃ y : Y, N x y ≠ 0 ∧ N x' y ≠ 0
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, let ⟨y, hx, hx'⟩ := h.2; ⟨y, hx', hx⟩⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
@@ -146,13 +149,13 @@ theorem confusabilityGraph_def {X Y : Type*} (N : DiscreteChannel X Y) (x x' : X
     (confusabilityGraph N).Adj x x' ↔ x ≠ x' ∧ ∃ y : Y, N x y ≠ 0 ∧ N x' y ≠ 0 := Iff.rfl
 
 /-- Classical decidability of adjacency in `confusabilityGraph N`. -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance instDecidableRelConfusabilityGraphAdj {X Y : Type*}
-    (N : DiscreteChannel X Y) : DecidableRel (confusabilityGraph N).Adj :=
-  Classical.decRel _
+    (N : DiscreteChannel X Y) : DecidableRel (confusabilityGraph N).Adj := Classical.decRel _
 
 /-- Single-shot zero-error capacity $c_\circ(N) = \log_2 \alpha(\mathtt{G}_N)$ of a discrete
 channel on a finite input alphabet. -/
-noncomputable def singleShotZeroErrorCap {X Y : Type*} [Finite X]
+@[nolint defsWithUnderscore] noncomputable def singleShotZeroErrorCap {X Y : Type*} [Finite X]
     (N : DiscreteChannel X Y) : ℝ := by
   classical
   let _ : Fintype X := Fintype.ofFinite X
@@ -216,8 +219,7 @@ theorem singleShotZeroErrorCap_eq_zero_iff_confusabilityGraph_eq_top {X Y : Type
     · rw [← SimpleGraph.cliqueNum_compl, h, compl_top]
       exact SimpleGraph.cliqueNum_bot (α := X)
   rw [singleShotZeroErrorCap_def, Real.logb_eq_zero]
-  have hcast_pos : (0 : ℝ) < ((confusabilityGraph N).indepNum : ℝ) :=
-    Nat.cast_pos.mpr hind_pos
+  have hcast_pos : (0 : ℝ) < ((confusabilityGraph N).indepNum : ℝ) := Nat.cast_pos.mpr hind_pos
   have hcast_ne0 : ((confusabilityGraph N).indepNum : ℝ) ≠ 0 := hcast_pos.ne'
   have hcast_ne_neg1 : ((confusabilityGraph N).indepNum : ℝ) ≠ -1 := by linarith
   have h2_ne_neg1 : (2 : ℝ) ≠ -1 := by norm_num
@@ -225,7 +227,8 @@ theorem singleShotZeroErrorCap_eq_zero_iff_confusabilityGraph_eq_top {X Y : Type
     false_or, or_false, Nat.cast_eq_one, hind_iff]
 
 /-- Independent parallel product $N_1 \otimes N_2$ of two discrete channels. -/
-@[expose] noncomputable def channelProd {X₁ Y₁ X₂ Y₂ : Type*} (N₁ : DiscreteChannel X₁ Y₁)
+@[expose, nolint defsWithUnderscore]
+noncomputable def channelProd {X₁ Y₁ X₂ Y₂ : Type*} (N₁ : DiscreteChannel X₁ Y₁)
     (N₂ : DiscreteChannel X₂ Y₂) : DiscreteChannel (X₁ × X₂) (Y₁ × Y₂) :=
   fun p ↦ (N₁ p.1).bind fun y₁ ↦ (N₂ p.2).map (Prod.mk y₁)
 
@@ -248,8 +251,7 @@ theorem channelProd_def {X₁ Y₁ X₂ Y₂ : Type*} (N₁ : DiscreteChannel X�
 /-- Product-pair evaluation of `channelProd N₁ N₂`. -/
 theorem channelProd_apply_prod {X₁ Y₁ X₂ Y₂ : Type*} (N₁ : DiscreteChannel X₁ Y₁)
     (N₂ : DiscreteChannel X₂ Y₂) (p : X₁ × X₂) (q : Y₁ × Y₂) :
-    channelProd N₁ N₂ p q = N₁ p.1 q.1 * N₂ p.2 q.2 :=
-  channelProd_apply N₁ N₂ p.1 p.2 q.1 q.2
+    channelProd N₁ N₂ p q = N₁ p.1 q.1 * N₂ p.2 q.2 := channelProd_apply N₁ N₂ p.1 p.2 q.1 q.2
 
 private lemma exists_common_output_iff {X Y : Type*} (N : DiscreteChannel X Y) (x x' : X) :
     (∃ y : Y, N x y ≠ 0 ∧ N x' y ≠ 0) ↔ x = x' ∨ (confusabilityGraph N).Adj x x' := by
@@ -289,7 +291,8 @@ theorem confusabilityGraph_channelProd {X₁ Y₁ X₂ Y₂ : Type*} (N₁ : Dis
         rw [exists_common_output_iff N₁ p.1 q.1, exists_common_output_iff N₂ p.2 q.2]
 
 /-- The $k$-letter noiseless classical channel $\mathrm{id}^c_k$ on `Fin k`. -/
-@[expose] noncomputable def noiselessClassicalChannel (k : ℕ) : DiscreteChannel (Fin k) (Fin k) :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def noiselessClassicalChannel (k : ℕ) : DiscreteChannel (Fin k) (Fin k) :=
   fun x ↦ PMF.pure x
 
 /-- Definitional unfolding of `noiselessClassicalChannel`. -/
@@ -299,8 +302,7 @@ theorem noiselessClassicalChannel_def (k : ℕ) :
 /-- Pointwise transition probability of `noiselessClassicalChannel`. -/
 @[simp, grind =] theorem noiselessClassicalChannel_apply (k : ℕ) (x y : Fin k) :
     noiselessClassicalChannel k x y = if y = x then 1 else 0 := by
-  rw [noiselessClassicalChannel_def, PMF.pure_apply]
-  split_ifs <;> simp
+  rw [noiselessClassicalChannel_def, PMF.pure_apply]; split_ifs <;> simp
 
 /-- The confusability graph of a noiseless classical channel is edgeless. -/
 theorem confusabilityGraph_noiselessClassicalChannel (k : ℕ) :
@@ -316,8 +318,7 @@ theorem confusabilityGraph_noiselessClassicalChannel (k : ℕ) :
 private lemma indepNum_bot_fin (k : ℕ) : (⊥ : SimpleGraph (Fin k)).indepNum = k := by
   apply le_antisymm
   · obtain ⟨s, _, hscard⟩ := (⊥ : SimpleGraph (Fin k)).exists_isNIndepSet_indepNum
-    rw [← hscard]
-    exact (s.card_le_univ).trans_eq (Fintype.card_fin k)
+    rw [← hscard]; exact (s.card_le_univ).trans_eq (Fintype.card_fin k)
   · have hind : (⊥ : SimpleGraph (Fin k)).IsIndepSet (Finset.univ : Finset (Fin k)) := by
       intro _ _ _ _ _; simp
     simpa using hind.card_le_indepNum
@@ -404,8 +405,7 @@ theorem obs2_literal_counterexample :
     singleShotZeroErrorCap (noiselessClassicalChannel 2) = 1 ∧
       singleShotZeroErrorCap (noiselessClassicalChannel 2) ≠ (2 : ℝ) := by
   have h1 : singleShotZeroErrorCap (noiselessClassicalChannel 2) = 1 := by
-    rw [singleShotZeroErrorCap_noiselessClassicalChannel]
-    norm_num
+    rw [singleShotZeroErrorCap_noiselessClassicalChannel]; norm_num
   exact ⟨h1, by rw [h1]; norm_num⟩
 
 /-- If $\mathtt{G}_N = \mathtt{K}_{|X|}$, then every $k$-fold memoryless extension $N^{\otimes k}$
@@ -448,8 +448,8 @@ end ChannelsAndConfusability
 section SupportGraphAndSNFC
 
 /-- An input `x : X` of an XY-equivalent channel `N` is *fully corrupted* if `N x x = 0`. -/
-@[expose] def IsFullyCorrupted {X : Type*} (N : DiscreteChannel X X) (x : X) : Prop :=
-  N x x = 0
+@[expose, nolint defsWithUnderscore]
+def IsFullyCorrupted {X : Type*} (N : DiscreteChannel X X) (x : X) : Prop := N x x = 0
 
 /-- Definitional unfolding of `IsFullyCorrupted`. -/
 theorem isFullyCorrupted_def {X : Type*} (N : DiscreteChannel X X) (x : X) :
@@ -462,7 +462,7 @@ theorem isFullyCorrupted_def {X : Type*} (N : DiscreteChannel X X) (x : X) :
 /-- An XY-equivalent channel `N : DiscreteChannel X X` is *symmetric not-fully-corrupted* (SNFC)
 if its zero-nonzero support pattern is symmetric and every input has positive self-transition
 probability `N x x ≠ 0`. -/
-@[expose] def IsSNFC {X : Type*} (N : DiscreteChannel X X) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsSNFC {X : Type*} (N : DiscreteChannel X X) : Prop :=
   (∀ x x' : X, N x x' = 0 ↔ N x' x = 0) ∧ ∀ x : X, N x x ≠ 0
 
 /-- Definitional unfolding of `IsSNFC`. -/
@@ -490,16 +490,18 @@ theorem IsSNFC.not_isFullyCorrupted {X : Type*} {N : DiscreteChannel X X} (hN : 
     (x : X) : ¬ IsFullyCorrupted N x := hN.2 x
 
 /-- A symmetric not-fully-corrupted (SNFC) discrete classical channel on alphabet `X`. -/
-@[ext]
-structure SNFCChannel (X : Type*) where
+@[ext] structure SNFCChannel (X : Type*) where
   /-- The underlying discrete classical channel. -/
   channel : DiscreteChannel X X
   /-- Proof that `channel` is symmetric and not-fully-corrupted. -/
   isSNFC : IsSNFC channel
 
+attribute [nolint defsWithUnderscore] SNFCChannel.channel
+
 /-- The loopless simple support graph $\mathtt{S}_N$ of an XY-equivalent channel `N`: distinct
 vertices `x` and `x'` are adjacent iff both `N x x' ≠ 0` and `N x' x ≠ 0`. -/
-@[expose] def supportGraph {X : Type*} (N : DiscreteChannel X X) : SimpleGraph X where
+@[expose, nolint defsWithUnderscore]
+def supportGraph {X : Type*} (N : DiscreteChannel X X) : SimpleGraph X where
   Adj x x' := x ≠ x' ∧ N x x' ≠ 0 ∧ N x' x ≠ 0
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.2, h.2.1⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
@@ -513,9 +515,9 @@ theorem supportGraph_def {X : Type*} (N : DiscreteChannel X X) (x x' : X) :
     (supportGraph N).Adj x x' ↔ x ≠ x' ∧ N x x' ≠ 0 ∧ N x' x ≠ 0 := Iff.rfl
 
 /-- Classical decidability of adjacency in `supportGraph N`. -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance instDecidableRelSupportGraphAdj {X : Type*}
-    (N : DiscreteChannel X X) : DecidableRel (supportGraph N).Adj :=
-  Classical.decRel _
+    (N : DiscreteChannel X X) : DecidableRel (supportGraph N).Adj := Classical.decRel _
 
 /-- For an SNFC channel `N`, adjacency in `supportGraph N` simplifies to `x ≠ x' ∧ N x x' ≠ 0`. -/
 theorem supportGraph_adj_iff_of_isSNFC {X : Type*} {N : DiscreteChannel X X} (hN : IsSNFC N)
@@ -532,7 +534,8 @@ theorem ne_zero_iff_eq_or_supportGraph_adj_of_isSNFC {X : Type*} {N : DiscreteCh
 
 /-- The binary support matrix $\mathbb{S}_N$ with `(x', x)`-entry `1` if `N x x' ≠ 0` and `0`
 otherwise (including `1` on the diagonal when `N` is SNFC). -/
-@[expose] noncomputable def supportMatrix {X : Type*} (N : DiscreteChannel X X) : Matrix X X ℕ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def supportMatrix {X : Type*} (N : DiscreteChannel X X) : Matrix X X ℕ :=
   Matrix.of fun x' x ↦ by classical exact if N x x' ≠ 0 then 1 else 0
 
 /-- Definitional unfolding of `supportMatrix`. -/
@@ -546,7 +549,8 @@ theorem supportMatrix_apply {X : Type*} (N : DiscreteChannel X X) (x' x : X) :
 /-- The binary confusability adjacency matrix $\mathbb{G}_N$ (with `1` on the diagonal when every
 input has nonempty output support) whose `(x, x')`-entry is `1` iff `x` and `x'` share a reachable
 output. -/
-@[expose] noncomputable def confusabilityMatrix {X : Type*} (N : DiscreteChannel X X) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def confusabilityMatrix {X : Type*} (N : DiscreteChannel X X) :
     Matrix X X ℕ :=
   Matrix.of fun x x' ↦ by classical exact if ∃ y, N x y ≠ 0 ∧ N x' y ≠ 0 then 1 else 0
 
@@ -562,9 +566,9 @@ theorem confusabilityMatrix_apply {X : Type*} (N : DiscreteChannel X X) (x x' : 
 
 /-- Canonical SNFC channel `snfcOfGraph G` realizing any finite simple graph `G` by placing the
 uniform distribution over the closed neighborhood `{y | y = x ∨ G.Adj x y}` of each input `x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def snfcOfGraph {X : Type*} [Fintype X] (G : SimpleGraph X) :
-    DiscreteChannel X X :=
-  fun x ↦ by
+    DiscreteChannel X X := fun x ↦ by
     classical
     let nbr : Finset X := Finset.univ.filter fun y ↦ y = x ∨ G.Adj x y
     refine PMF.ofFintype (fun y : X ↦ if y ∈ nbr then (nbr.card : ℝ≥0∞)⁻¹ else 0) ?_
@@ -587,8 +591,7 @@ theorem snfcOfGraph_apply_ne_zero_iff {X : Type*} [Fintype X] (G : SimpleGraph X
     have hne : ((Finset.univ.filter fun z ↦ z = x ∨ G.Adj x z).card : ℝ≥0∞)⁻¹ ≠ 0 :=
       ENNReal.inv_ne_zero.mpr (ENNReal.natCast_ne_top _)
     exact iff_of_true hne hmem
-  · have hnmem : ¬ (y = x ∨ G.Adj x y) :=
-      fun hy ↦ h (Finset.mem_filter.mpr ⟨Finset.mem_univ y, hy⟩)
+  · have hnmem : ¬ (y = x ∨ G.Adj x y) := fun hy ↦ h (Finset.mem_filter.mpr ⟨Finset.mem_univ y, hy⟩)
     exact iff_of_false (not_not.mpr rfl) hnmem
 
 /-- For every finite simple graph `G`, `snfcOfGraph G` is an SNFC channel. -/
@@ -599,8 +602,7 @@ theorem isSNFC_snfcOfGraph {X : Type*} [Fintype X] (G : SimpleGraph X) :
     change snfcOfGraph G x x' ≠ 0 ↔ snfcOfGraph G x' x ≠ 0
     rw [snfcOfGraph_apply_ne_zero_iff, snfcOfGraph_apply_ne_zero_iff]
     exact or_congr eq_comm (G.adj_comm x x')
-  · rw [snfcOfGraph_apply_ne_zero_iff]
-    exact Or.inl rfl
+  · rw [snfcOfGraph_apply_ne_zero_iff]; exact Or.inl rfl
 
 /-- The support graph of `snfcOfGraph G` is `G`. -/
 theorem supportGraph_snfcOfGraph {X : Type*} [Fintype X] (G : SimpleGraph X) :
@@ -677,13 +679,10 @@ theorem prop3_confusabilityGraph_eq_top_iff_ediam_le_two {X : Type*} {N : Discre
     rcases eq_or_ne u v with rfl | hne
     · simp
     · have hadj : (confusabilityGraph N).Adj u v := by rw [htop]; exact hne
-      obtain ⟨y, hu, hv⟩ :=
-        (prop1_confusabilityGraph_adj_iff_common_closed_neighbor hN hne).mp hadj
-      have h1 : G.edist u y ≤ 1 :=
-        SimpleGraph.edist_le_one_iff_adj_or_eq.mpr hu.symm
+      obtain ⟨y, hu, hv⟩ := (prop1_confusabilityGraph_adj_iff_common_closed_neighbor hN hne).mp hadj
+      have h1 : G.edist u y ≤ 1 := SimpleGraph.edist_le_one_iff_adj_or_eq.mpr hu.symm
       have h2 : G.edist y v ≤ 1 := by
-        rw [SimpleGraph.edist_comm]
-        exact SimpleGraph.edist_le_one_iff_adj_or_eq.mpr hv.symm
+        rw [SimpleGraph.edist_comm]; exact SimpleGraph.edist_le_one_iff_adj_or_eq.mpr hv.symm
       calc
         G.edist u v ≤ G.edist u y + G.edist y v := G.edist_triangle
         _ ≤ 1 + 1 := add_le_add h1 h2
@@ -725,7 +724,8 @@ open scoped CStarAlgebra ComplexOrder MatrixOrder
 
 /-- A deterministic decoder `D : X → Option X` is zero-error for `N` if whenever input `x`
 produces output `y` with positive probability and `D y = some x'`, we have `x' = x`. -/
-@[expose] def IsZeroErrorDecoder {X : Type*} (N : DiscreteChannel X X) (D : X → Option X) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsZeroErrorDecoder {X : Type*} (N : DiscreteChannel X X) (D : X → Option X) : Prop :=
   ∀ x y x' : X, N x y ≠ 0 → D y = some x' → x' = x
 
 /-- Definitional unfolding of `IsZeroErrorDecoder`. -/
@@ -739,9 +739,9 @@ theorem isZeroErrorDecoder_def {X : Type*} (N : DiscreteChannel X X) (D : X → 
 
 /-- An input `x : X` is conclusively identified by decoder `D` over `N` if `N x x ≠ 0` and
 `D x = some x`. -/
-@[expose] def IsConclusivelyIdentified {X : Type*} (N : DiscreteChannel X X) (D : X → Option X)
-    (x : X) : Prop :=
-  N x x ≠ 0 ∧ D x = some x
+@[expose, nolint defsWithUnderscore]
+def IsConclusivelyIdentified {X : Type*} (N : DiscreteChannel X X) (D : X → Option X)
+    (x : X) : Prop := N x x ≠ 0 ∧ D x = some x
 
 /-- Definitional unfolding of `IsConclusivelyIdentified`. -/
 theorem isConclusivelyIdentified_def {X : Type*} (N : DiscreteChannel X X) (D : X → Option X)
@@ -760,11 +760,11 @@ private lemma natCard_subtype_eq_card_filter {X : Type*} [Fintype X] (p : X → 
 private lemma natCard_subtype_le_card {X : Type*} [Fintype X] (p : X → Prop) :
     Nat.card {x : X // p x} ≤ Fintype.card X := by
   classical
-  rw [natCard_subtype_eq_card_filter]
-  exact (Finset.card_filter_le _ _).trans_eq Finset.card_univ
+  rw [natCard_subtype_eq_card_filter]; exact (Finset.card_filter_le _ _).trans_eq Finset.card_univ
 
 /-- The unassisted single-shot conclusive identification index $\mathrm{ci}_\circ(N)$ on a
 finite alphabet: the maximum number of inputs conclusively identified by a zero-error decoder. -/
+@[nolint defsWithUnderscore]
 noncomputable def ciUnassisted {X : Type*} [Finite X] (N : DiscreteChannel X X) : ℕ := by
   classical
   let _ : Fintype X := Fintype.ofFinite X
@@ -862,8 +862,7 @@ theorem ciUnassisted_eq_card_isolated_of_isSNFC {X : Type*} [Finite X]
     refine ⟨hN.diag_ne_zero x, fun x' hx' ↦ by_contra fun hne ↦ ?_⟩
     exact h x' ⟨Ne.symm hne, hN.symm_ne_zero.mp hx'⟩
 
-/-- For an SNFC channel `N`, `ciUnassisted N = 0` iff `supportGraph N` has no isolated
-vertices. -/
+/-- For an SNFC channel `N`, `ciUnassisted N = 0` iff `supportGraph N` has no isolated vertices. -/
 theorem ciUnassisted_eq_zero_iff_no_isolated {X : Type*} [Finite X] {N : DiscreteChannel X X}
     (hN : IsSNFC N) : ciUnassisted N = 0 ↔ ∀ x : X, ¬ (supportGraph N).IsIsolated x := by
   classical
@@ -887,7 +886,8 @@ theorem ciUnassisted_noiselessClassicalChannel (β : ℕ) :
 
 /-- Zero-error decoding predicate for a classical-assisted protocol `(E, D)` over
 $N \otimes \mathrm{id}^c_\beta$. -/
-@[expose] def IsClassicalAssistedDecoder {X : Type*} {β : ℕ} (N : DiscreteChannel X X)
+@[expose, nolint defsWithUnderscore]
+def IsClassicalAssistedDecoder {X : Type*} {β : ℕ} (N : DiscreteChannel X X)
     (E : X → Fin β) (D : X × Fin β → Option X) : Prop :=
   ∀ x y x' : X, N x y ≠ 0 → D (y, E x) = some x' → x' = x
 
@@ -906,7 +906,8 @@ theorem isClassicalAssistedDecoder_def {X : Type*} {β : ℕ} (N : DiscreteChann
 /-- Canonical unique-within-color-class decoder for encoder `E : X → Fin β`: upon receiving
 `(y, c)`, outputs `some x` if `x` is the unique input in color class `c` with `N x y ≠ 0`, and
 `none` (inconclusive) otherwise. -/
-@[expose] noncomputable def coloringDecoder {X : Type*} {β : ℕ} (N : DiscreteChannel X X)
+@[expose, nolint defsWithUnderscore]
+noncomputable def coloringDecoder {X : Type*} {β : ℕ} (N : DiscreteChannel X X)
     (E : X → Fin β) : X × Fin β → Option X := fun p ↦ by
   classical
   exact if h : ∃ x : X, E x = p.2 ∧ N x p.1 ≠ 0 ∧ ∀ x' : X, E x' = p.2 → N x' p.1 ≠ 0 → x' = x
@@ -954,6 +955,7 @@ theorem coloringDecoder_apply_self_of_coloring {X : Type*} {β : ℕ} {N : Discr
 
 /-- The classically assisted single-shot conclusive identification index
 $\mathrm{ci}_\circ(N \otimes \mathrm{id}^c_\beta)$ of a finite SNFC channel `N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ciClassicalAssisted {X : Type*} [Fintype X] (N : SNFCChannel X)
     (β : ℕ) : ℕ := by
   classical
@@ -968,8 +970,12 @@ theorem ciClassicalAssisted_def {X : Type*} [Fintype X] (N : SNFCChannel X) (β 
         IsClassicalAssistedDecoder N.channel E D ∧
           Nat.card {x : X // D (x, E x) = some x} = k} := by
   classical
-  dsimp only [ciClassicalAssisted]; congr 1; ext k
-  simp only [Set.mem_ofPred_eq, natCard_subtype_eq_card_filter]
+  dsimp only [ciClassicalAssisted]
+  refine congrArg sSup (Set.ext fun k ↦ ⟨?_, ?_⟩)
+  · rintro ⟨E, D, (hD : IsClassicalAssistedDecoder N.channel E D), rfl⟩
+    exact ⟨E, D, hD, natCard_subtype_eq_card_filter _⟩
+  · rintro ⟨E, D, (hD : IsClassicalAssistedDecoder N.channel E D), rfl⟩
+    exact ⟨E, D, hD, (natCard_subtype_eq_card_filter _).symm⟩
 
 /-- The set of achievable classical-assisted conclusive-identification counts is bounded above by
 `Fintype.card X`. -/
@@ -1042,8 +1048,7 @@ theorem theo1_ciClassicalAssisted_eq_card_iff_colorable {X : Type*} [Fintype X]
         (fun x : X ↦ coloringDecoder N C (x, C x) = some x) = Finset.univ := by
       ext x
       simp [coloringDecoder_apply_self_of_coloring hN C x]
-    rw [huniv, Finset.card_univ] at hle
-    exact hle
+    rw [huniv, Finset.card_univ] at hle; exact hle
 
 /-- The minimum classical assistance needed to conclusively identify all inputs of an SNFC channel
 `N` is the chromatic number of `supportGraph N`. -/
@@ -1067,7 +1072,8 @@ theorem theo1_ciClassicalAssisted_chromaticNumber {X : Type*} [Fintype X]
 
 /-- Zero-error decoding predicate for a randomized classical encoder `E : X → PMF (Fin β)` and
 decoder `D : X × Fin β → Option X`. -/
-@[expose] def IsRandomizedClassicalAssistedDecoder {X : Type*} {β : ℕ} (N : DiscreteChannel X X)
+@[expose, nolint defsWithUnderscore]
+def IsRandomizedClassicalAssistedDecoder {X : Type*} {β : ℕ} (N : DiscreteChannel X X)
     (E : X → PMF (Fin β)) (D : X × Fin β → Option X) : Prop :=
   ∀ x y x' : X, ∀ c : Fin β, N x y ≠ 0 → E x c ≠ 0 → D (y, c) = some x' → x' = x
 
@@ -1099,7 +1105,8 @@ theorem colorable_of_randomizedClassicalAssistedDecoder {X : Type*} {β : ℕ}
 /-- Superactivation gap $\Delta(N) = \mathrm{ci}_\circ(N \otimes \mathrm{id}^c_\chi) -
 \mathrm{ci}_\circ(\mathrm{id}^c_\chi)$ for a finite SNFC channel with
 $\chi = \chi(\mathtt{S}_N)$. -/
-@[expose] noncomputable def superactivationGap {X : Type*} [Fintype X] (N : SNFCChannel X) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def superactivationGap {X : Type*} [Fintype X] (N : SNFCChannel X) : ℕ :=
   ciClassicalAssisted N (supportGraph N.channel).chromaticNumber.toNat -
     ciUnassisted (noiselessClassicalChannel (supportGraph N.channel).chromaticNumber.toNat)
 
@@ -1121,7 +1128,8 @@ theorem superactivationGap_eq_card_sub_chromaticNumber {X : Type*} [Fintype X]
 /-- Zero-error condition for a quantum-assisted conclusive identification protocol `(ρ, M)`
 over $N \otimes \mathrm{id}^q_\beta$: each `ρ x` is a density matrix and whenever `N x y ≠ 0`
 and `x' ≠ x`, the Born probability of falsely decoding `some x'` under `M y` is zero. -/
-@[expose] def IsQuantumAssistedScheme {X : Type*} [Fintype X] {β : ℕ} (N : DiscreteChannel X X)
+@[expose, nolint defsWithUnderscore]
+def IsQuantumAssistedScheme {X : Type*} [Fintype X] {β : ℕ} (N : DiscreteChannel X X)
     (ρ : X → CStarMatrix (Fin β) (Fin β) ℂ)
     (M : X → QuantumInformation.QuantumObservable (Fin β) (Option X)) : Prop :=
   (∀ x, CStarMatrix.IsDensityMatrix (ρ x)) ∧
@@ -1148,6 +1156,7 @@ theorem isQuantumAssistedScheme_def {X : Type*} [Fintype X] {β : ℕ} (N : Disc
 
 /-- The quantum-assisted single-shot conclusive identification index
 $\mathrm{ci}_\circ(N \otimes \mathrm{id}^q_\beta)$ of a finite SNFC channel `N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ciQuantumAssisted {X : Type*} [Fintype X] (N : SNFCChannel X)
     (β : ℕ) : ℕ := by
   classical
@@ -1168,8 +1177,12 @@ theorem ciQuantumAssisted_def {X : Type*} [Fintype X] (N : SNFCChannel X) (β : 
               (M x).prob (QuantumInformation.QuantumChannel.id (Fin β) (ρ x))
                 (some x) = 1} = k} := by
   classical
-  dsimp only [ciQuantumAssisted]; congr 1; ext k
-  simp only [Set.mem_ofPred_eq, natCard_subtype_eq_card_filter]
+  dsimp only [ciQuantumAssisted]
+  refine congrArg sSup (Set.ext fun k ↦ ⟨?_, ?_⟩)
+  · rintro ⟨ρ, M, (hM : IsQuantumAssistedScheme N.channel ρ M), rfl⟩
+    exact ⟨ρ, M, hM, natCard_subtype_eq_card_filter _⟩
+  · rintro ⟨ρ, M, (hM : IsQuantumAssistedScheme N.channel ρ M), rfl⟩
+    exact ⟨ρ, M, hM, (natCard_subtype_eq_card_filter _).symm⟩
 
 /-- The set of achievable quantum-assisted conclusive-identification counts is bounded above by
 `Fintype.card X`. -/
@@ -1179,8 +1192,7 @@ theorem bddAbove_ciQuantumAssisted {X : Type*} [Fintype X] (N : SNFCChannel X) (
         IsQuantumAssistedScheme N.channel ρ M ∧
           Nat.card {x : X //
             (M x).prob (QuantumInformation.QuantumChannel.id (Fin β) (ρ x))
-              (some x) = 1} = k} :=
-  ⟨Fintype.card X, by
+              (some x) = 1} = k} := ⟨Fintype.card X, by
     rintro k ⟨ρ, M, _, rfl⟩
     exact natCard_subtype_le_card _⟩
 
@@ -1195,8 +1207,7 @@ theorem ciQuantumAssisted_le_card {X : Type*} [Fintype X] (N : SNFCChannel X) (�
           Nat.card {x : X //
             (M x).prob (QuantumInformation.QuantumChannel.id (Fin β) (ρ x))
               (some x) = 1} = k} with hem | hne
-  · rw [hem, csSup_empty]
-    exact Nat.zero_le _
+  · rw [hem, csSup_empty]; exact Nat.zero_le _
   · exact csSup_le hne fun k ⟨_, _, _, hk⟩ ↦ hk ▸ natCard_subtype_le_card _
 
 /-- Any valid quantum-assisted scheme `(ρ, M)` lower-bounds `ciQuantumAssisted N β`. -/
@@ -1207,8 +1218,7 @@ theorem le_ciQuantumAssisted_of_scheme {X : Type*} [Fintype X] {N : SNFCChannel 
     Nat.card {x : X //
       (M x).prob (QuantumInformation.QuantumChannel.id (Fin β) (ρ x)) (some x) = 1} ≤
       ciQuantumAssisted N β := by
-  rw [ciQuantumAssisted_def]
-  exact le_csSup (bddAbove_ciQuantumAssisted N β) ⟨ρ, M, h, rfl⟩
+  rw [ciQuantumAssisted_def]; exact le_csSup (bddAbove_ciQuantumAssisted N β) ⟨ρ, M, h, rfl⟩
 
 private lemma star_pureState {β : ℕ} (u : Fin β → ℂ) :
     star (CStarMatrix.pureState u) = CStarMatrix.pureState u := by
@@ -1239,8 +1249,7 @@ private lemma one_sub_pureState_nonneg {β : ℕ} {u : Fin β → ℂ}
     rw [sub_mul, one_mul, mul_sub, mul_one, pureState_mul_pureState_of_unit hu,
       sub_self, sub_zero]
   have hnn : 0 ≤ star ((1 : CStarMatrix (Fin β) (Fin β) ℂ) - CStarMatrix.pureState u) *
-      (1 - CStarMatrix.pureState u) :=
-    star_mul_self_nonneg _
+      (1 - CStarMatrix.pureState u) := star_mul_self_nonneg _
   rwa [hstar, hidem] at hnn
 
 private lemma trace_pureState_mul_pureState {β : ℕ} (v w : Fin β → ℂ) :
@@ -1365,8 +1374,7 @@ theorem theo4_ciQuantumAssisted_eq_card_of_hasOrthogonalRep {X : Type*} [Fintype
       simp_rw [mul_comm (star (u x _)) (u x _)]
       exact hu_unit x
     rw [hu_unit x, hinner, mul_one]
-  rw [huniv, Finset.card_univ] at hle
-  exact hle
+  rw [huniv, Finset.card_univ] at hle; exact hle
 
 /-- For an SNFC channel `N`, a noiseless quantum channel of dimension equal to the orthogonal
 rank $\xi(\mathtt{S}_N)$ suffices to conclusively identify all `Fintype.card X` inputs. -/
@@ -1377,21 +1385,19 @@ theorem theo4_ciQuantumAssisted_orthogonalRank {X : Type*} [Fintype X]
     (supportGraph N).hasOrthogonalRep_orthogonalRank
 
 /-- The quantum advantage ratio $\mathtt{QA}(N) = \chi(\mathtt{S}_N) / \xi(\mathtt{S}_N)$. -/
-@[expose] noncomputable def quantumAdvantageRatio {X : Type*} [Fintype X]
+@[expose, nolint defsWithUnderscore] noncomputable def quantumAdvantageRatio {X : Type*} [Fintype X]
     (N : DiscreteChannel X X) : ℝ :=
   ((supportGraph N).chromaticNumber.toNat : ℝ) / ((supportGraph N).orthogonalRank : ℝ)
 
 /-- Definitional unfolding of `quantumAdvantageRatio`. -/
 theorem quantumAdvantageRatio_def {X : Type*} [Fintype X] (N : DiscreteChannel X X) :
     quantumAdvantageRatio N =
-      ((supportGraph N).chromaticNumber.toNat : ℝ) / ((supportGraph N).orthogonalRank : ℝ) :=
-  rfl
+      ((supportGraph N).chromaticNumber.toNat : ℝ) / ((supportGraph N).orthogonalRank : ℝ) := rfl
 
 /-- `quantumAdvantageRatio N` is nonnegative. -/
 theorem quantumAdvantageRatio_nonneg {X : Type*} [Fintype X] (N : DiscreteChannel X X) :
     0 ≤ quantumAdvantageRatio N := by
-  rw [quantumAdvantageRatio_def]
-  positivity
+  rw [quantumAdvantageRatio_def]; positivity
 
 /-- On a nonempty finite alphabet, `1 ≤ quantumAdvantageRatio N`. -/
 theorem one_le_quantumAdvantageRatio {X : Type*} [Fintype X] [Nonempty X]
@@ -1410,7 +1416,7 @@ section ConcreteExamples
 
 /-- Concrete 3-input, 2-output channel with transition columns `(1, 0)`, `(1/3, 2/3)`, and
 `(0, 1)`. -/
-noncomputable def exampleChannelExSup : DiscreteChannel (Fin 3) (Fin 2)
+@[nolint defsWithUnderscore] noncomputable def exampleChannelExSup : DiscreteChannel (Fin 3) (Fin 2)
   | 0 => PMF.ofFintype (fun y : Fin 2 ↦ if y = 0 then 1 else 0) (by simp)
   | 1 => PMF.ofFintype (fun y : Fin 2 ↦ ENNReal.ofReal (if y = 0 then 1 / 3 else 2 / 3)) (by
       rw [Fin.sum_univ_two]
@@ -1444,6 +1450,7 @@ theorem exampleChannelExSup_properties :
 
 /-- Concrete 3-input XY-equivalent channel with transition columns `(0, 1/4, 3/4)`,
 `(1/3, 1/3, 1/3)`, and `(0, 0, 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleChannelDigraph : DiscreteChannel (Fin 3) (Fin 3)
   | 0 => PMF.ofFintype (fun y : Fin 3 ↦
       ENNReal.ofReal (if y = 0 then 0 else if y = 1 then 1 / 4 else 3 / 4)) (by

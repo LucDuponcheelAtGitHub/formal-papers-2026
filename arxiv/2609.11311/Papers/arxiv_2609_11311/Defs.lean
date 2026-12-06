@@ -52,18 +52,18 @@ $(\mathcal{L}_\infty)^\alpha u = \tilde{K}$.
 
 ## Source correspondence (`main.tex`, `arXiv:2609.11311`)
 
-* Section `\label{subsec:generalnotation}`: `timeInf`, `timeSup`, `parabolicDomain`,
+* Section 2.1: `timeInf`, `timeSup`, `parabolicDomain`,
   `spatialProj`, `parabolicCyl`, `nbhdCyl`, `uscEnv`, `lscEnv`, `nonlocalInfLapPos`,
   `nonlocalInfLapNeg`, `nonlocalInfLap`.
-* Definition `\label{def:viscsol}`: `HasSubAlphaGrowth`, `patchTestFun`, `IsViscositySubsol`,
+* Definition 2.1: `HasSubAlphaGrowth`, `patchTestFun`, `IsViscositySubsol`,
   `IsViscositySupersol`, `IsViscositySol`.
-* Remark `\label{rmk:posneg}`: `nonlocalInfLapNeg_nonpos`, `nonlocalInfLapPos_nonneg`.
-* Remark `\label{rmk:strict_touching}`: `isViscositySubsol_iff_strict`.
-* Definition `\label{def:viscsolspace}`: `patchTestFunSpace`, `IsStationaryViscositySubsol`,
+* Remark 2.2: `nonlocalInfLapNeg_nonpos`, `nonlocalInfLapPos_nonneg`.
+* Remark 2.3: `isViscositySubsol_iff_strict`.
+* Definition 2.4: `patchTestFunSpace`, `IsStationaryViscositySubsol`,
   `IsStationaryViscositySupersol`, `IsStationaryViscositySol`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,35 +78,42 @@ variable {n : ℕ}
 
 /-- Initial time $T_0 = \inf \{ t \in \mathbb{R} : (x, t) \in \Omega \}$ of a space-time set
 $\Omega \subset \mathbb{R}^n \times \mathbb{R}$. -/
-def timeInf (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)) : ℝ :=
+@[expose, nolint defsWithUnderscore] def timeInf (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)) : ℝ :=
   sInf (Prod.snd '' Ω)
 
 /-- Terminal time $T = \sup \{ t \in \mathbb{R} : (x, t) \in \Omega \}$ of a space-time set
 $\Omega \subset \mathbb{R}^n \times \mathbb{R}$. -/
-def timeSup (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)) : ℝ :=
+@[expose, nolint defsWithUnderscore] def timeSup (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)) : ℝ :=
   sSup (Prod.snd '' Ω)
 
 /-- Ambient parabolic slab $D_\Omega = \mathbb{R}^n \times [T_0, T]$. -/
+@[expose, nolint defsWithUnderscore]
 def parabolicDomain (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)) :
     Set (EuclideanSpace ℝ (Fin n) × ℝ) :=
   Set.univ ×ˢ Set.Icc (timeInf Ω) (timeSup Ω)
 
 /-- Spatial projection $\Omega_E = \{ x \in \mathbb{R}^n : \exists t \in \mathbb{R},\
 (x, t) \in \Omega \}$. -/
-def spatialProj (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)) : Set (EuclideanSpace ℝ (Fin n)) :=
+@[expose, nolint defsWithUnderscore]
+def spatialProj (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)) :
+    Set (EuclideanSpace ℝ (Fin n)) :=
   Prod.fst '' Ω
 
 /-- Space-time cylinder $\mathcal{Q}_T = E \times (T_0, T)$. -/
+@[expose, nolint defsWithUnderscore]
 def parabolicCyl (E : Set (EuclideanSpace ℝ (Fin n))) (T₀ T : ℝ) :
     Set (EuclideanSpace ℝ (Fin n) × ℝ) :=
   E ×ˢ Set.Ioo T₀ T
 
 /-- Local cylindrical neighborhood $Q_r(x, t) = B_r(x) \times (t - r, t + r)$. -/
-def nbhdCyl (x : EuclideanSpace ℝ (Fin n)) (t r : ℝ) : Set (EuclideanSpace ℝ (Fin n) × ℝ) :=
+@[expose, nolint defsWithUnderscore]
+def nbhdCyl (x : EuclideanSpace ℝ (Fin n)) (t r : ℝ) :
+    Set (EuclideanSpace ℝ (Fin n) × ℝ) :=
   Metric.ball x r ×ˢ Set.Ioo (t - r) (t + r)
 
 /-- Parabolic boundary $\partial \tilde{\Omega} = \partial \Omega \cap
 (\mathbb{R}^n \times [T_0, T))$ excluding the top cap $\{t = T\}$. -/
+@[expose, nolint defsWithUnderscore]
 def reducedBoundary (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)) :
     Set (EuclideanSpace ℝ (Fin n) × ℝ) :=
   frontier Ω ∩ (Set.univ ×ˢ Set.Ico (timeInf Ω) (timeSup Ω))
@@ -116,6 +123,7 @@ theorem reducedBoundary_def (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)) :
 
 /-- Filter on $\mathbb{R}^n \times \mathbb{R}$ corresponding to $\|x\| \to \infty$ with
 $t \in [T_0, T]$. -/
+@[expose, nolint defsWithUnderscore]
 def atSpatialInf (T₀ T : ℝ) : Filter (EuclideanSpace ℝ (Fin n) × ℝ) :=
   Filter.comap norm Filter.atTop ×ˢ Filter.principal (Set.Icc T₀ T)
 
@@ -249,11 +257,13 @@ section EnvelopesAndOperator
 variable {n : ℕ}
 
 /-- Upper semicontinuous envelope $u^*$ on $D_\Omega$. -/
+@[expose, nolint defsWithUnderscore]
 def uscEnv (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (u : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) : EuclideanSpace ℝ (Fin n) × ℝ → ℝ :=
   PDE.uscEnvelopeOn (parabolicDomain Ω) u
 
 /-- Lower semicontinuous envelope $v_*$ on $D_\Omega$. -/
+@[expose, nolint defsWithUnderscore]
 def lscEnv (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
     (v : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) : EuclideanSpace ℝ (Fin n) × ℝ → ℝ :=
   PDE.lscEnvelopeOn (parabolicDomain Ω) v
@@ -268,18 +278,21 @@ theorem lscEnv_def (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ))
 
 /-- Positive part $(\mathcal{L}_\infty^+)^\alpha u(x, t) = \sup_{y \ne x}
 \frac{u(y, t) - u(x, t)}{\|x - y\|^\alpha}$ of the nonlocal infinity Laplacian. -/
+@[expose, nolint defsWithUnderscore]
 def nonlocalInfLapPos (α : ℝ) (u : EuclideanSpace ℝ (Fin n) × ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (t : ℝ) : ℝ :=
   sSup ((fun y ↦ (u (y, t) - u (x, t)) / ‖x - y‖ ^ α) '' {y | y ≠ x})
 
 /-- Negative part $(\mathcal{L}_\infty^-)^\alpha u(x, t) = \inf_{y \ne x}
 \frac{u(y, t) - u(x, t)}{\|x - y\|^\alpha}$ of the nonlocal infinity Laplacian. -/
+@[expose, nolint defsWithUnderscore]
 def nonlocalInfLapNeg (α : ℝ) (u : EuclideanSpace ℝ (Fin n) × ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (t : ℝ) : ℝ :=
   sInf ((fun y ↦ (u (y, t) - u (x, t)) / ‖x - y‖ ^ α) '' {y | y ≠ x})
 
 /-- Nonlocal infinity Laplacian $(\mathcal{L}_\infty)^\alpha u(x, t) =
 (\mathcal{L}_\infty^+)^\alpha u(x, t) + (\mathcal{L}_\infty^-)^\alpha u(x, t)$. -/
+@[expose, nolint defsWithUnderscore]
 def nonlocalInfLap (α : ℝ) (u : EuclideanSpace ℝ (Fin n) × ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (t : ℝ) : ℝ :=
   nonlocalInfLapPos α u x t + nonlocalInfLapNeg α u x t
@@ -300,6 +313,7 @@ theorem nonlocalInfLap_def (α : ℝ) (u : EuclideanSpace ℝ (Fin n) × ℝ →
 
 /-- Sub-$\alpha$ growth condition $|u(x, t)| \le C(1 + \|x\|^\beta)$ for all $x \in \mathbb{R}^n$
 and $t \in [T_0, T]$ with $C > 0$ and $0 \le \beta < \alpha$. -/
+@[expose, nolint defsWithUnderscore]
 def HasSubAlphaGrowth (α T₀ T : ℝ) (u : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) : Prop :=
   ∃ C > 0, ∃ β, 0 ≤ β ∧ β < α ∧ ∀ x : EuclideanSpace ℝ (Fin n), ∀ t ∈ Set.Icc T₀ T,
     |u (x, t)| ≤ C * (1 + ‖x‖ ^ β)
@@ -553,7 +567,8 @@ theorem nonlocalInfLap_neg (α : ℝ) (u : EuclideanSpace ℝ (Fin n) × ℝ →
   ring
 
 /-- Patched test function $\varphi_N(x, t) = \varphi(x, t)$ on $N \times I$ and $u(x, t)$
-elsewhere (`\eqref{eq:varphiN}`). -/
+elsewhere (Eq. (2.8)). -/
+@[expose, nolint defsWithUnderscore]
 def patchTestFun (u : EuclideanSpace ℝ (Fin n) × ℝ → ℝ)
     (N : Set (EuclideanSpace ℝ (Fin n))) (I : Set ℝ)
     (φ : EuclideanSpace ℝ (Fin n) × ℝ → ℝ)
@@ -567,6 +582,7 @@ theorem patchTestFun_def (u : EuclideanSpace ℝ (Fin n) × ℝ → ℝ)
     patchTestFun u N I φ p = @ite _ (p ∈ N ×ˢ I) (Classical.propDecidable _) (φ p) (u p) := rfl
 
 /-- Stationary patched test function $\varphi_N(x) = \varphi(x)$ on $N$ and $u(x)$ elsewhere. -/
+@[expose, nolint defsWithUnderscore]
 def patchTestFunSpace (u : EuclideanSpace ℝ (Fin n) → ℝ)
     (N : Set (EuclideanSpace ℝ (Fin n)))
     (φ : EuclideanSpace ℝ (Fin n) → ℝ)
@@ -603,6 +619,7 @@ theorem patchTestFunSpace_of_notMem {u : EuclideanSpace ℝ (Fin n) → ℝ}
 
 /-- Definition `def:viscsol` (subsolution): $u$ is a viscosity subsolution of
 $\partial_t u - (\mathcal{L}_\infty)^\alpha u = K$ in $\Omega$. -/
+@[expose, nolint defsWithUnderscore]
 def IsViscositySubsol (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)) (K : ℝ)
     (u : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) : Prop :=
   UpperSemicontinuousOn u Ω ∧
@@ -621,6 +638,7 @@ def IsViscositySubsol (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)) 
 /-- Definition `def:viscsol` (supersolution): $u$ is a viscosity supersolution of
 $\partial_t u - (\mathcal{L}_\infty)^\alpha u = K$ in $\Omega$ iff $-u$ is a viscosity subsolution
 with right-hand side $-K$. -/
+@[expose, nolint defsWithUnderscore]
 def IsViscositySupersol (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)) (K : ℝ)
     (u : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) : Prop :=
   IsViscositySubsol α Ω (-K) (-u)
@@ -632,12 +650,14 @@ theorem isViscositySupersol_def (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n)
 /-- Definition `def:viscsol` (solution): $u$ is a viscosity solution of
 $\partial_t u - (\mathcal{L}_\infty)^\alpha u = K$ in $\Omega$ iff it is both a viscosity
 subsolution and a viscosity supersolution. -/
+@[expose, nolint defsWithUnderscore]
 def IsViscositySol (α : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)) (K : ℝ)
     (u : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) : Prop :=
   IsViscositySubsol α Ω K u ∧ IsViscositySupersol α Ω K u
 
 /-- Definition `def:viscsolspace` (stationary subsolution): $u$ is a viscosity subsolution of
 $(\mathcal{L}_\infty)^\alpha u = \tilde{K}$ in $E \subset \mathbb{R}^n$. -/
+@[expose, nolint defsWithUnderscore]
 def IsStationaryViscositySubsol (α : ℝ) (E : Set (EuclideanSpace ℝ (Fin n))) (K : ℝ)
     (u : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   UpperSemicontinuousOn u E ∧
@@ -648,14 +668,18 @@ def IsStationaryViscositySubsol (α : ℝ) (E : Set (EuclideanSpace ℝ (Fin n))
       ContDiffOn ℝ 1 φ N →
       φ x₀ = u x₀ →
       (∀ x ∈ N, u x ≤ φ x) →
+      BddAbove ((fun y ↦ (patchTestFunSpace u N φ y -
+        patchTestFunSpace u N φ x₀) / ‖x₀ - y‖ ^ α) '' {y | y ≠ x₀}) →
       K ≤ nonlocalInfLap α (fun p ↦ patchTestFunSpace u N φ p.1) x₀ 0
 
 /-- Definition `def:viscsolspace` (stationary supersolution). -/
+@[expose, nolint defsWithUnderscore]
 def IsStationaryViscositySupersol (α : ℝ) (E : Set (EuclideanSpace ℝ (Fin n))) (K : ℝ)
     (u : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   IsStationaryViscositySubsol α E (-K) (-u)
 
 /-- Definition `def:viscsolspace` (stationary solution). -/
+@[expose, nolint defsWithUnderscore]
 def IsStationaryViscositySol (α : ℝ) (E : Set (EuclideanSpace ℝ (Fin n))) (K : ℝ)
     (u : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   IsStationaryViscositySubsol α E K u ∧ IsStationaryViscositySupersol α E K u
@@ -1100,6 +1124,50 @@ theorem isViscositySubsol_iff_strict {α : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1
         nonlocalInfLap α (patchTestFun u (Metric.ball x₀ r) (Metric.ball t₀ r) φ) x₀ t₀ + ε := by
     linarith
   linarith
+
+private example : ∃ u : EuclideanSpace ℝ (Fin 1) → ℝ,
+    u 0 ≠ u (EuclideanSpace.single 0 2) ∧
+    IsStationaryViscositySubsol (1 / 2) (Metric.ball 0 1) 0 u := by
+  let u : EuclideanSpace ℝ (Fin 1) → ℝ := fun x ↦ if ‖x‖ < 1 then 0 else 1
+  have hu_ne : u 0 ≠ u (EuclideanSpace.single 0 2) := by
+    dsimp [u]
+    have h0 : ‖(0 : EuclideanSpace ℝ (Fin 1))‖ = 0 := norm_zero
+    have h2 : ‖(EuclideanSpace.single 0 2 : EuclideanSpace ℝ (Fin 1))‖ = 2 := by simp
+    simp [h0, h2]
+  refine ⟨u, hu_ne, ?_, ⟨1, one_pos, 0, le_rfl, by norm_num, fun x ↦ ?_⟩, ?_⟩
+  · exact ((continuousOn_const (c := (0 : ℝ))).congr fun x hx ↦ by
+      rw [Metric.mem_ball, dist_zero_right] at hx; dsimp [u]; simp [hx]).upperSemicontinuousOn
+  · dsimp [u]; split_ifs <;> norm_num
+  · intro x₀ hx₀ N hN hx₀N hNE φ hφ heq hle hbdd
+    rw [Metric.mem_ball, dist_zero_right] at hx₀
+    have hu_nonneg : ∀ y, 0 ≤ u y := fun y ↦ by dsimp [u]; split_ifs <;> norm_num
+    have hquot_nonneg : ∀ y, 0 ≤ (patchTestFunSpace u N φ y -
+        patchTestFunSpace u N φ x₀) / ‖x₀ - y‖ ^ (1 / 2 : ℝ) := fun y ↦ by
+      rw [patchTestFunSpace_of_mem hx₀N, heq]
+      have hx₀_eq : u x₀ = 0 := by dsimp [u]; simp [hx₀]
+      rw [hx₀_eq, sub_zero]
+      refine div_nonneg ?_ (Real.rpow_nonneg (norm_nonneg _) _)
+      by_cases hyN : y ∈ N
+      · rw [patchTestFunSpace_of_mem hyN]
+        exact (hu_nonneg y).trans (hle y hyN)
+      · rw [patchTestFunSpace_of_notMem hyN]
+        exact hu_nonneg y
+    let y₀ : EuclideanSpace ℝ (Fin 1) := x₀ + EuclideanSpace.single 0 1
+    have hy₀ : y₀ ≠ x₀ := fun h ↦ by
+      have h1 : (EuclideanSpace.single 0 (1 : ℝ) : EuclideanSpace ℝ (Fin 1)) = 0 := by
+        simpa [y₀] using sub_eq_zero.2 h
+      have := congr_arg norm h1
+      simp at this
+    rw [nonlocalInfLap_def, nonlocalInfLapPos_def, nonlocalInfLapNeg_def]
+    have hpos : 0 ≤ sSup ((fun y ↦ (patchTestFunSpace u N φ y -
+        patchTestFunSpace u N φ x₀) / ‖x₀ - y‖ ^ (1 / 2 : ℝ)) '' {y | y ≠ x₀}) :=
+      (hquot_nonneg y₀).trans (le_csSup hbdd ⟨y₀, hy₀, rfl⟩)
+    have hneg : 0 ≤ sInf ((fun y ↦ (patchTestFunSpace u N φ y -
+        patchTestFunSpace u N φ x₀) / ‖x₀ - y‖ ^ (1 / 2 : ℝ)) '' {y | y ≠ x₀}) := by
+      refine le_csInf ⟨_, y₀, hy₀, rfl⟩ ?_
+      rintro _ ⟨y, _, rfl⟩
+      exact hquot_nonneg y
+    linarith
 
 end EnvelopesAndOperator
 

@@ -47,7 +47,7 @@ and slope dominance) of `arXiv:2603.12713`, inside `namespace Papers.«arxiv-260
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_12713
 
@@ -65,11 +65,11 @@ noncomputable def oneDimResidualG (F : LineageFeedback) (δ w : ℝ) : ℝ :=
   Function.invFunOn F.«λR» (Ici 0) (δ * F.diffGap w) - ratioCurve F δ w
 /-- Definitional unfolding of `oneDimResidualG`. -/
 theorem oneDimResidualG_def (F : LineageFeedback) (δ w : ℝ) : oneDimResidualG F δ w =
-    Function.invFunOn F.«λR» (Ici 0) (δ * F.diffGap w) - ratioCurve F δ w := rfl
+    Function.invFunOn F.«λR» (Ici 0) (δ * F.diffGap w) - ratioCurve F δ w := by rfl
 /-- Evaluation lemma for `oneDimResidualG`. -/
 @[simp, grind =] theorem oneDimResidualG_apply (F : LineageFeedback) (δ w : ℝ) :
     oneDimResidualG F δ w =
-      Function.invFunOn F.«λR» (Ici 0) (δ * F.diffGap w) - ratioCurve F δ w := rfl
+      Function.invFunOn F.«λR» (Ici 0) (δ * F.diffGap w) - ratioCurve F δ w := by rfl
 
 /-- Algebraic equivalence between interior equilibria of `reducedField F δ` and the Equalization
 and Ratio laws when `0 < δ` and `λ_P(W̄) ≠ 0`. -/
@@ -141,10 +141,10 @@ noncomputable def ratioCurveDeriv (F : LineageFeedback) (δ w : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `ratioCurveDeriv`. -/
 theorem ratioCurveDeriv_def (F : LineageFeedback) (δ w : ℝ) : ratioCurveDeriv F δ w =
-    δ * (F.«λP» w - w * deriv F.«λP» w) / F.«λP» w ^ 2 := rfl
+    δ * (F.«λP» w - w * deriv F.«λP» w) / F.«λP» w ^ 2 := by rfl
 /-- Evaluation lemma for `ratioCurveDeriv`. -/
 @[simp, grind =] theorem ratioCurveDeriv_apply (F : LineageFeedback) (δ w : ℝ) :
-    ratioCurveDeriv F δ w = δ * (F.«λP» w - w * deriv F.«λP» w) / F.«λP» w ^ 2 := rfl
+    ratioCurveDeriv F δ w = δ * (F.«λP» w - w * deriv F.«λP» w) / F.«λP» w ^ 2 := by rfl
 /-- Derivative of `ratioCurve F δ` at `w` for an explicit `HasDerivAt F.λP lamP' w`. -/
 theorem hasDerivAt_ratioCurve_of_hasDerivAt {F : LineageFeedback} {δ w lamP' : ℝ}
     (hlamP : HasDerivAt F.«λP» lamP' w) (hlamP_ne : F.«λP» w ≠ 0) :
@@ -226,6 +226,7 @@ theorem unique_interiorEquilibrium_of_slopeDominance {F : LineageFeedback} {δ :
 /-- Concrete `IsAdmissibleHill` witness (`mᵢ = 1`) satisfying all hypotheses of
 `thm:unique_equilibrium_strong` at `δ = 1`: `p̂₁ = 1/8`, `p̂₂ = 1/2`, `λ̂_P = 1`, `λ̂_R = 1/10`,
 `k₁ = 1/2`, `k₂ = 1`, `k₃ = 1/2`, `k₄ = 1`. -/
+@[expose]
 noncomputable def uniqueEquilHillCoeffs : HillCoeffs :=
   ⟨1 / 8, 1 / 2, 1, 1 / 10, 1 / 2, 1, 1 / 2, 1, 1, 1, 1, 1⟩
 /-- Admissibility proof for `uniqueEquilHillCoeffs`. -/
@@ -343,6 +344,7 @@ theorem uniqueEquilHillCoeffs_unique_equilibrium :
 `p₂(w) = 1/4 + (1/2)/(1+w)`, `λ_P(w) = 1/(1+w)`, `λ_R(p) = 1/2 + (1/10)/(1+p)`) satisfying
 `IsStandingFeedback`, all hypotheses of `thm:unique_equilibrium_strong` at `δ = 1`, AND admitting
 a unique interior equilibrium `∃! z, IsInteriorEquilibrium uniqueEquilFeedback 1 z`. -/
+@[expose]
 noncomputable def uniqueEquilFeedback : LineageFeedback where
   p₁ w := (1 / 8 : ℝ) / (1 + w); p₂ w := 1 / 4 + (1 / 2 : ℝ) / (1 + w)
   «λP» w := 1 / (1 + w); «λR» p := 1 / 2 + (1 / 10 : ℝ) / (1 + p)
@@ -475,6 +477,9 @@ theorem uniqueEquilFeedback_existsUnique_interiorEquilibrium :
   exact ⟨(ratioCurve uniqueEquilFeedback 1 w, w), heq, fun z hz ↦ huniq z _ hz heq⟩
 
 end Uniqueness1D
+
+attribute [nolint defsWithUnderscore]
+  oneDimResidualG ratioCurveDeriv uniqueEquilHillCoeffs uniqueEquilFeedback
 
 end Papers.arxiv_2603_12713
 end

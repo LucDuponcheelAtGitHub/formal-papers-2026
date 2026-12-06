@@ -1,0 +1,18 @@
+✔ [7966/7996] Built Papers.arxiv_2609_36709.LegendreL2 (6.1s)
+✔ [7968/7996] Built Papers.arxiv_2609_36709.TanhPolyEmulation (7.6s)
+✔ [7970/7996] Built Papers.arxiv_2609_36709.BernsteinChebyshev (3.9s)
+✔ [7972/7996] Built Papers.arxiv_2609_36709.Stechkin (4.3s)
+✔ [7974/7996] Built Papers.arxiv_2609_36709.CauchyLegendreBounds (9.5s)
+✔ [7976/7996] Built Papers.arxiv_2609_36709.Errata (3.3s)
+✔ [7978/7996] Built Papers.arxiv_2609_36709.AbstractAnchoredSummability (48s)
+✖ [7980/7996] Building Papers.arxiv_2609_36709.WeightedCoeffSummability (5.6s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2609_36709/WeightedCoeffSummability.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2609_36709/WeightedCoeffSummability.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2609_36709/WeightedCoeffSummability.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2609_36709/WeightedCoeffSummability.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2609_36709/WeightedCoeffSummability.setup.json --json
+error: Papers/arxiv_2609_36709/WeightedCoeffSummability.lean:530:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2609_36709/WeightedCoeffSummability.lean:944:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+Some required targets logged failures:
+- Papers.arxiv_2609_36709.WeightedCoeffSummability
+error: build failed

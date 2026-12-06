@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wai-Keong Mok, Tobias Haug, Wen Wei Ho,
    John Preskill, "Nature is stingy: Universality of Scrooge ensembles in quantum many-body
-   systems", arXiv:2601.00266 (v1), https://arxiv.org/abs/2601.00266, DOI:
+   systems", arXiv:2601.00266 (v3), https://arxiv.org/abs/2601.00266, DOI:
    https://doi.org/10.1103/tb52-jxmx. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,6 +17,7 @@ public import Mathlib.Probability.Distributions.Uniform
 public import Papers.arxiv_2601_00266.Defs
 public import Papers.arxiv_2601_00266.ScrambledOverlap
 
+import Papers.arxiv_2601_00266.MomentApprox
 import TauCeti.Analysis.Matrix.L2OpNorm
 import TauCeti.Probability.Distributions.Uniform.Finite
 import TauCeti.RepresentationTheory.Compact.Averaging
@@ -26,7 +27,7 @@ import TauCeti.Topology.Instances.Matrix
 /-!
 # Relative Unitary `t`-Designs and Scrambled Bipartite State-Moment Transfer
 
-Formalization of `arXiv:2601.00266v1` (`main_v7.tex`, App. E Eq. (2173)): canonical
+Formalization of `arXiv:2601.00266v3` (`main_v8.tex`, App. E l.2215): canonical
 relative-error unitary `t`-designs in completely positive (Choi–Jamiołkowski) Loewner order, exact
 satisfaction by the Haar measure and exact unitary `t`-designs, bipartite state-moment transfer
 `(I_A ⊗ U_B)|ψ⟩`, and shared measurability/continuity lemmas for scrambled projected ensembles.
@@ -42,7 +43,7 @@ satisfaction by the Haar measure and exact unitary `t`-designs, bipartite state-
   integrability and measurability infrastructure.
 
 ## Source correspondence
-`main_v7.tex` (`arXiv:2601.00266v1`): App. E Eq. (2173).
+`main_v8.tex` (`arXiv:2601.00266v3`): App. E l.2215.
 
 ## Formalization Notes
 None.
@@ -73,7 +74,7 @@ theorem choiBellVec_def (dB : Type*) [DecidableEq dB] :
     choiBellVec dB p = if p.1 = p.2 then 1 else 0 := by rfl
 
 /-- Relative-error unitary `t`-design in completely positive (Choi–Jamiołkowski) Loewner order
-(Brandão–Harrow–Horodecki 2016; `arXiv:2601.00266v1`, App. E Eq. (2173)). -/
+(Brandão–Harrow–Horodecki 2016; `arXiv:2601.00266v3`, App. E l.2215). -/
 def IsRelativeUnitaryDesign {Ω dB : Type*} [MeasurableSpace Ω] [Fintype dB] [DecidableEq dB]
     (μ : Measure Ω) (U : Ω → Matrix.unitaryGroup dB ℂ) (t : ℕ) (ε : ℝ) : Prop :=
   IsRelativeOperatorApprox
@@ -291,7 +292,7 @@ private lemma conj_ensembleMoment {Ω d m : Type*} [MeasurableSpace Ω] [Fintype
   refine Finset.sum_congr rfl fun Q _ ↦ ?_
   rw [integral_mul_const, integral_const_mul, ensembleMoment_apply]
 
-/-- **Bipartite state-moment transfer (`arXiv:2601.00266v1`, App. E Eq. (2173)).** If `U` is a
+/-- **Bipartite state-moment transfer (`arXiv:2601.00266v3`, App. E l.2215).** If `U` is a
 relative-error unitary `t`-design on `dB` with error `ε`, then for any bipartite vector
 `ψ : dA × dB → ℂ`, the `t`-th moment of `(I_A ⊗ U_B)|ψ⟩` approximates the Haar-scrambled `t`-th
 moment within relative operator error `ε`. -/

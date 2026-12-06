@@ -72,6 +72,7 @@ section BetaAndKarpSitnikDensity
 
 /-- Normalized Beta probability density on $(0, 1)$ with shape parameters $\alpha, \beta > 0$:
 $s^{\alpha - 1} (1 - s)^{\beta - 1} \Gamma(\alpha + \beta) / (\Gamma(\alpha) \Gamma(\beta))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def betaUnitDensity (α β s : ℝ) : ℝ :=
   s ^ (α - 1) * (1 - s) ^ (β - 1) * (Real.Gamma (α + β) / (Real.Gamma α * Real.Gamma β))
 
@@ -161,6 +162,7 @@ private theorem betaUnitDensity_shift (a b δ t : ℝ) (ha : 0 < a) (hab : a < b
 
 /-- Recursive $(q + 1)$-fold multiplicative Beta convolution Stieltjes density on $(0, 1)$
 associated with parameters $0 < a_k < b_k$ ($k = 0, \dots, q$). -/
+@[nolint defsWithUnderscore]
 noncomputable def karpSitnikDensity :
     (q : ℕ) → (Fin (q + 1) → ℝ) → (Fin (q + 1) → ℝ) → ℝ → ℝ
   | 0, a, b, s => betaUnitDensity (a 0) (b 0 - a 0) s
@@ -967,6 +969,7 @@ private theorem integrableOn_rpow_one_add_mul_karpSitnikDensity {q : ℕ} {a b :
 
 /-- The Karp–Sitnik generalized Stieltjes transform on $(-1, \infty)$:
 $\int_0^1 (1 + s x)^{-\sigma}\,\rho_q(\mathbf{a}; \mathbf{b}; s)\,\mathrm{d}s$. -/
+@[nolint defsWithUnderscore]
 noncomputable def karpSitnikStieltjes (q : ℕ) (σ : ℝ) (a b : Fin (q + 1) → ℝ) (x : ℝ) : ℝ :=
   ∫ s in Set.Ioo (0 : ℝ) 1, (1 + s * x) ^ (-σ) * karpSitnikDensity q a b s
 
@@ -1321,6 +1324,7 @@ private theorem monotonicitySignOn_neg_mul_div_one_add {σ : ℝ} (hσ : σ ≠ 
 
 /-- Two-parameter Karp–Sitnik Stieltjes weight $w_{x, \delta}(s) =
 (1 + s x)^{-\sigma}\,\rho_q(\mathbf{a} + \delta; \mathbf{b} + \delta; s)$ on $(0, 1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def karpSitnikWeight (q : ℕ) (σ : ℝ) (a b : Fin (q + 1) → ℝ) (x δ s : ℝ) : ℝ :=
   (1 + s * x) ^ (-σ) * karpSitnikDensity q (fun k ↦ a k + δ) (fun k ↦ b k + δ) s
 

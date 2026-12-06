@@ -81,7 +81,7 @@ Source file: `main.tex` (`arXiv:2607.25950v1`):
   `sdeLinear_variance_paper_formulas_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_25950
 
@@ -156,7 +156,7 @@ theorem sdeLinear_variance_paper_formulas_counterexample :
       integral_wedmdRefBump_Icc_zero_one_pos (by norm_num)
     let M0 : ℝ := ∫ τ in (0 : ℝ)..1, wedmdRefBump 2 τ
     have hfull : ∫ τ in (-1 : ℝ)..1, wedmdRefBump 2 τ = 2 * M0 :=
-      integral_wedmdRefBump_eq_two_mul 2
+      integral_wedmdRefBump_eq_two_mul (by norm_num : (0 : ℝ) ≤ 2)
     have hG_upper :
         (1 ^ 2 / 4 : ℝ) * ∫ τ₁ in (-1 : ℝ)..1, ∫ τ₂ in (-1 : ℝ)..1,
           wedmdRefBump 2 τ₁ * wedmdRefBump 2 τ₂ *
@@ -358,7 +358,8 @@ theorem sdeLinear_variance_paper_formulas_counterexample :
         0 < Var[fun ω ↦ wedmdDerivMatrix (1 : ℝ) (fun _ : Fin 3 ↦ wedmdTestFunc 2 1 (1 / 2))
             (canonicalCoordDict ℝ) (fun t ↦ sdeLinearFlow A0 C1 W x0 t ω) 0 0; P] := by
       let ψ0 : ℝ → ℝ := wedmdTestFunc 2 1 (1 / 2)
-      have hψ0_cd : ContDiff ℝ 1 ψ0 := contDiff_one_wedmdTestFunc (by norm_num) 1 (1 / 2)
+      have hψ0_cd : ContDiff ℝ 1 ψ0 :=
+        contDiff_one_wedmdTestFunc (by norm_num) 1 zero_lt_one (1 / 2)
       have hψ0_0 : ψ0 0 = 0 :=
         wedmdTestFunc_zero_of_mem_Icc (by norm_num) zero_lt_one (by norm_num)
       have hψ0_1 : ψ0 1 = 0 :=
@@ -716,11 +717,11 @@ theorem wedmdDiscreteGram_bivarMonomialDict_two_zero_expectation {nOrd : ℕ} (h
     (yTrue : Fin (N + 1) → EuclideanSpace ℝ (Fin 2))
     (eps : Fin (N + 1) → Ω → EuclideanSpace ℝ (Fin 2))
     (hLaw : ∀ j, HasLaw (fun ω ↦ eps j ω 0) (gaussianReal 0 1) P) (k : κ) :
-    let idx := bivarMonomialIdxEquiv nOrd (⟨2, by omega⟩, ⟨0, by omega⟩)
-    ∫ ω, wedmdDiscreteGram N dt ψ (bivarMonomialDict nOrd)
-        (fun j ↦ yTrue j + σ • eps j ω) k idx ∂P =
-      wedmdDiscreteGram N dt ψ (bivarMonomialDict nOrd) yTrue k idx +
-        σ ^ 2 * ∑ j : Fin (N + 1), dt * trapezoidWeight N j * ψ k ((j : ℝ) * dt) := by
+    (let idx := bivarMonomialIdxEquiv nOrd (⟨2, by omega⟩, ⟨0, by omega⟩)
+     ∫ ω, wedmdDiscreteGram N dt ψ (bivarMonomialDict nOrd)
+         (fun j ↦ yTrue j + σ • eps j ω) k idx ∂P =
+       wedmdDiscreteGram N dt ψ (bivarMonomialDict nOrd) yTrue k idx +
+         σ ^ 2 * ∑ j : Fin (N + 1), dt * trapezoidWeight N j * ψ k ((j : ℝ) * dt)) := by
   intro idx
   have hdict : ∀ z : EuclideanSpace ℝ (Fin 2), bivarMonomialDict nOrd z idx = (z 0) ^ 2 :=
     fun z ↦ by simp [idx]
@@ -748,10 +749,10 @@ theorem wedmdDiscreteGram_bivarMonomialDict_two_zero_biased {nOrd : ℕ} (hn : 2
     (eps : Fin (N + 1) → Ω → EuclideanSpace ℝ (Fin 2))
     (hLaw : ∀ j, HasLaw (fun ω ↦ eps j ω 0) (gaussianReal 0 1) P) {k : κ}
     (hsum : ∑ j : Fin (N + 1), dt * trapezoidWeight N j * ψ k ((j : ℝ) * dt) ≠ 0) :
-    let idx := bivarMonomialIdxEquiv nOrd (⟨2, by omega⟩, ⟨0, by omega⟩)
-    ∫ ω, wedmdDiscreteGram N dt ψ (bivarMonomialDict nOrd)
-        (fun j ↦ yTrue j + σ • eps j ω) k idx ∂P ≠
-      wedmdDiscreteGram N dt ψ (bivarMonomialDict nOrd) yTrue k idx := by
+    (let idx := bivarMonomialIdxEquiv nOrd (⟨2, by omega⟩, ⟨0, by omega⟩)
+     ∫ ω, wedmdDiscreteGram N dt ψ (bivarMonomialDict nOrd)
+         (fun j ↦ yTrue j + σ • eps j ω) k idx ∂P ≠
+       wedmdDiscreteGram N dt ψ (bivarMonomialDict nOrd) yTrue k idx) := by
   intro idx
   rw [wedmdDiscreteGram_bivarMonomialDict_two_zero_expectation hn N dt σ ψ yTrue eps hLaw k]
   intro h
@@ -768,10 +769,10 @@ theorem wedmdDiscreteGram_bivarMonomialDict_two_zero_biased_of_pos_node {nOrd : 
     (hLaw : ∀ j, HasLaw (fun ω ↦ eps j ω 0) (gaussianReal 0 1) P) {k : κ}
     (hψ_nn : ∀ j : Fin (N + 1), 0 ≤ ψ k ((j : ℝ) * dt))
     (hψ_pos : ∃ j : Fin (N + 1), 0 < ψ k ((j : ℝ) * dt)) :
-    let idx := bivarMonomialIdxEquiv nOrd (⟨2, by omega⟩, ⟨0, by omega⟩)
-    ∫ ω, wedmdDiscreteGram N dt ψ (bivarMonomialDict nOrd)
-        (fun j ↦ yTrue j + σ • eps j ω) k idx ∂P ≠
-      wedmdDiscreteGram N dt ψ (bivarMonomialDict nOrd) yTrue k idx := by
+    (let idx := bivarMonomialIdxEquiv nOrd (⟨2, by omega⟩, ⟨0, by omega⟩)
+     ∫ ω, wedmdDiscreteGram N dt ψ (bivarMonomialDict nOrd)
+         (fun j ↦ yTrue j + σ • eps j ω) k idx ∂P ≠
+       wedmdDiscreteGram N dt ψ (bivarMonomialDict nOrd) yTrue k idx) := by
   obtain ⟨j₀, hj₀⟩ := hψ_pos
   have hsum_pos : 0 < ∑ j : Fin (N + 1), dt * trapezoidWeight N j * ψ k ((j : ℝ) * dt) :=
     Finset.sum_pos'
@@ -789,11 +790,11 @@ theorem wedmdDiscreteDeriv_bivarMonomialDict_two_zero_expectation {nOrd : ℕ} (
     (yTrue : Fin (N + 1) → EuclideanSpace ℝ (Fin 2))
     (eps : Fin (N + 1) → Ω → EuclideanSpace ℝ (Fin 2))
     (hLaw : ∀ j, HasLaw (fun ω ↦ eps j ω 0) (gaussianReal 0 1) P) (k : κ) :
-    let idx := bivarMonomialIdxEquiv nOrd (⟨2, by omega⟩, ⟨0, by omega⟩)
-    ∫ ω, wedmdDiscreteDeriv N dt ψ (bivarMonomialDict nOrd)
-        (fun j ↦ yTrue j + σ • eps j ω) k idx ∂P =
-      wedmdDiscreteDeriv N dt ψ (bivarMonomialDict nOrd) yTrue k idx +
-        σ ^ 2 * ∑ j : Fin (N + 1), dt * trapezoidWeight N j * deriv (ψ k) ((j : ℝ) * dt) := by
+    (let idx := bivarMonomialIdxEquiv nOrd (⟨2, by omega⟩, ⟨0, by omega⟩)
+     ∫ ω, wedmdDiscreteDeriv N dt ψ (bivarMonomialDict nOrd)
+         (fun j ↦ yTrue j + σ • eps j ω) k idx ∂P =
+       wedmdDiscreteDeriv N dt ψ (bivarMonomialDict nOrd) yTrue k idx +
+         σ ^ 2 * ∑ j : Fin (N + 1), dt * trapezoidWeight N j * deriv (ψ k) ((j : ℝ) * dt)) := by
   intro idx
   have hdict : ∀ z : EuclideanSpace ℝ (Fin 2), bivarMonomialDict nOrd z idx = (z 0) ^ 2 :=
     fun z ↦ by simp [idx]
@@ -825,10 +826,10 @@ theorem wedmdDiscreteDeriv_bivarMonomialDict_two_zero_unbiased_of_sum_eq_zero {n
     (eps : Fin (N + 1) → Ω → EuclideanSpace ℝ (Fin 2))
     (hLaw : ∀ j, HasLaw (fun ω ↦ eps j ω 0) (gaussianReal 0 1) P) {k : κ}
     (hsum0 : ∑ j : Fin (N + 1), dt * trapezoidWeight N j * deriv (ψ k) ((j : ℝ) * dt) = 0) :
-    let idx := bivarMonomialIdxEquiv nOrd (⟨2, by omega⟩, ⟨0, by omega⟩)
-    ∫ ω, wedmdDiscreteDeriv N dt ψ (bivarMonomialDict nOrd)
-        (fun j ↦ yTrue j + σ • eps j ω) k idx ∂P =
-      wedmdDiscreteDeriv N dt ψ (bivarMonomialDict nOrd) yTrue k idx := by
+    (let idx := bivarMonomialIdxEquiv nOrd (⟨2, by omega⟩, ⟨0, by omega⟩)
+     ∫ ω, wedmdDiscreteDeriv N dt ψ (bivarMonomialDict nOrd)
+         (fun j ↦ yTrue j + σ • eps j ω) k idx ∂P =
+       wedmdDiscreteDeriv N dt ψ (bivarMonomialDict nOrd) yTrue k idx) := by
   intro idx
   rw [wedmdDiscreteDeriv_bivarMonomialDict_two_zero_expectation hn N dt σ ψ yTrue eps hLaw k,
     hsum0, mul_zero, add_zero]

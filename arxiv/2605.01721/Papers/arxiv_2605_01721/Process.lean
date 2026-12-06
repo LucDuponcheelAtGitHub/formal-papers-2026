@@ -150,16 +150,13 @@ theorem Run.mk {P : Process PropVar Act State} {ss : ωSequence State}
 
 @[simp]
 theorem labelTrace_apply (P : Process PropVar Act State) (ss : ωSequence State) (i : ℕ) :
-    P.labelTrace ss i = P.label (ss i) := by
-  rfl
+    P.labelTrace ss i = P.label (ss i) := by rfl
 
 theorem models_iff (P : Process PropVar Act State) (φ : LTLFormula PropVar) :
-    P.Models φ ↔ ∀ ss αs, P.Run ss αs → φ.ModelsWord (P.labelTrace ss) :=
-  Iff.rfl
+    P.Models φ ↔ ∀ ss αs, P.Run ss αs → φ.ModelsWord (P.labelTrace ss) := by rfl
 
 theorem hasInfiniteRun_iff (P : Process PropVar Act State) :
-    P.HasInfiniteRun ↔ ∃ ss αs, P.Run ss αs :=
-  Iff.rfl
+    P.HasInfiniteRun ↔ ∃ ss αs, P.Run ss αs := by rfl
 
 /-- The finite action alphabet `I ∪ O ∪ {τ}` of a process `P`. -/
 @[expose] def ActionType (P : Process PropVar Act State) : Type _ :=
@@ -475,38 +472,32 @@ def compose (P : Process PropVar Act S₁) (Q : Process PropVar Act S₂)
 @[simp]
 theorem compose_ap (P : Process PropVar Act S₁) (Q : Process PropVar Act S₂)
     (hO : Disjoint P.outputs Q.outputs) (hAP : Disjoint P.ap Q.ap) :
-    (P.compose Q hO hAP).ap = P.ap ∪ Q.ap := by
-  rfl
+    (P.compose Q hO hAP).ap = P.ap ∪ Q.ap := by rfl
 
 @[simp]
 theorem compose_inputs (P : Process PropVar Act S₁) (Q : Process PropVar Act S₂)
     (hO : Disjoint P.outputs Q.outputs) (hAP : Disjoint P.ap Q.ap) :
-    (P.compose Q hO hAP).inputs = (P.inputs ∪ Q.inputs) \ (P.outputs ∪ Q.outputs) := by
-  rfl
+    (P.compose Q hO hAP).inputs = (P.inputs ∪ Q.inputs) \ (P.outputs ∪ Q.outputs) := by rfl
 
 @[simp]
 theorem compose_outputs (P : Process PropVar Act S₁) (Q : Process PropVar Act S₂)
     (hO : Disjoint P.outputs Q.outputs) (hAP : Disjoint P.ap Q.ap) :
-    (P.compose Q hO hAP).outputs = P.outputs ∪ Q.outputs := by
-  rfl
+    (P.compose Q hO hAP).outputs = P.outputs ∪ Q.outputs := by rfl
 
 @[simp]
 theorem compose_init (P : Process PropVar Act S₁) (Q : Process PropVar Act S₂)
     (hO : Disjoint P.outputs Q.outputs) (hAP : Disjoint P.ap Q.ap) :
-    (P.compose Q hO hAP).init = (P.init, Q.init) := by
-  rfl
+    (P.compose Q hO hAP).init = (P.init, Q.init) := by rfl
 
 @[simp]
 theorem compose_label (P : Process PropVar Act S₁) (Q : Process PropVar Act S₂)
     (hO : Disjoint P.outputs Q.outputs) (hAP : Disjoint P.ap Q.ap) (s : S₁ × S₂) :
-    (P.compose Q hO hAP).label s = P.label s.1 ∪ Q.label s.2 := by
-  rfl
+    (P.compose Q hO hAP).label s = P.label s.1 ∪ Q.label s.2 := by rfl
 
 theorem compose_tr_iff (P : Process PropVar Act S₁) (Q : Process PropVar Act S₂)
     (hO : Disjoint P.outputs Q.outputs) (hAP : Disjoint P.ap Q.ap)
     {s s' : S₁ × S₂} {α : Option Act} :
-    (P.compose Q hO hAP).Tr s α s' ↔ composeTr P Q s α s' :=
-  Iff.rfl
+    (P.compose Q hO hAP).Tr s α s' ↔ composeTr P Q s α s' := by rfl
 
 theorem composeTr_iff (P : Process PropVar Act S₁) (Q : Process PropVar Act S₂)
     {s s' : S₁ × S₂} {α : Option Act} :
@@ -514,8 +505,7 @@ theorem composeTr_iff (P : Process PropVar Act S₁) (Q : Process PropVar Act S�
       (P.Tr s.1 α s'.1 ∧ s'.2 = s.2 ∧ ∀ a, α = some a → a ∉ Q.inputs ∪ Q.outputs) ∨
       (Q.Tr s.2 α s'.2 ∧ s'.1 = s.1 ∧ ∀ a, α = some a → a ∉ P.inputs ∪ P.outputs) ∨
       (∃ a, α = some a ∧ a ∈ (P.outputs ∩ Q.inputs) ∪ (Q.outputs ∩ P.inputs) ∧
-        P.Tr s.1 (some a) s'.1 ∧ Q.Tr s.2 (some a) s'.2) :=
-  Iff.rfl
+        P.Tr s.1 (some a) s'.1 ∧ Q.Tr s.2 (some a) s'.2) := by rfl
 
 /-- Silent `τ`-transitions of `P` are always local left moves in `P ∥ Q` (`main.tex:379-382`). -/
 theorem compose_tau_left {P : Process PropVar Act S₁} {Q : Process PropVar Act S₂}
@@ -589,17 +579,14 @@ def toLabelBuchi (P : Process PropVar Act S₁) : BuchiAutomaton S₁ (Set PropV
 
 @[simp]
 theorem toLabelBuchi_start (P : Process PropVar Act S₁) :
-    P.toLabelBuchi.start = {P.init} := by
-  rfl
+    P.toLabelBuchi.start = {P.init} := by rfl
 
 @[simp]
 theorem toLabelBuchi_accept (P : Process PropVar Act S₁) :
-    P.toLabelBuchi.accept = Set.univ := by
-  rfl
+    P.toLabelBuchi.accept = Set.univ := by rfl
 
 theorem toLabelBuchi_tr_iff (P : Process PropVar Act S₁) {s s' : S₁} {a : Set PropVar} :
-    P.toLabelBuchi.Tr s a s' ↔ a = P.label s ∧ ∃ α, P.Tr s α s' :=
-  Iff.rfl
+    P.toLabelBuchi.Tr s a s' ↔ a = P.label s ∧ ∃ α, P.Tr s α s' := by rfl
 
 /-- The language of `P.toLabelBuchi` consists of exactly the label traces of infinite runs of
 `P`. -/
@@ -643,7 +630,7 @@ theorem not_models_iff_inter_nonempty (P : Process PropVar Act S₁) (φ : LTLFo
     ¬ P.Models φ ↔
       (ωAcceptor.language P.toLabelBuchi ⊓
         ωAcceptor.language (ltlToBuchi φ.neg)).toSet.Nonempty := by
-  rw [models_iff_language_le, language_ltlToBuchi, language_ltlToBuchi, LTLFormula.language_neg,
+  rw [P.models_iff_language_le, language_ltlToBuchi, language_ltlToBuchi, LTLFormula.language_neg,
     ωLanguage.le_def, Set.not_subset]
   simp only [ωLanguage.inf_def, ωLanguage.compl_def, Set.Nonempty, Set.mem_inter_iff,
     Set.mem_compl_iff]

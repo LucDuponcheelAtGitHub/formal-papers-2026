@@ -25,7 +25,7 @@ import Mathlib.Topology.MetricSpace.Bounded
 # Submetric Spaces and the Topological Separation Hierarchy
 
 This module formalizes Section 2 of Adam Jakubowski, *Càdlàguity and
-compactness in submetric spaces* (`arXiv:2609.33841`), establishing the basic metric-compatibility
+compactness in submetric spaces* (`arXiv:2609.33841v1`), establishing the basic metric-compatibility
 characterizations of submetric spaces, the construction of compatible metrics from countable
 point-separating families of continuous functions, the general inclusions among metrizable (`MS`),
 submetric (`SS`), completely regular (`CR`), and Hausdorff (`HS`) spaces, and the three strictness
@@ -48,42 +48,43 @@ Smirnov deleted-sequence space, and the Tychonoff cube $[0, 1]^{[0, 1]}$).
   `Papers.arxiv_2609_33841.SeparableHilbertWeak`,
   `Papers.arxiv_2609_33841.isSubmetrizableSpace_separableHilbertWeak`,
   `Papers.arxiv_2609_33841.completelyRegularSpace_separableHilbertWeak`,
-  `Papers.arxiv_2609_33841.not_metrizableSpace_separableHilbertWeak`: Example `\ref{Ex:Hilb}`
+  `Papers.arxiv_2609_33841.not_metrizableSpace_separableHilbertWeak`: Example 2.3
   showing `MS ⊊ SS ∩ CR`.
 - `Papers.arxiv_2609_33841.smirnovZ`, `Papers.arxiv_2609_33841.smirnovTopology`,
   `Papers.arxiv_2609_33841.SmirnovReal`,
   `Papers.arxiv_2609_33841.isSubmetrizableSpace_smirnovReal`,
   `Papers.arxiv_2609_33841.t2Space_smirnovReal`,
   `Papers.arxiv_2609_33841.not_regularSpace_smirnovReal`,
-  `Papers.arxiv_2609_33841.not_completelyRegularSpace_smirnovReal`: Example `\ref{Ex:Smir}`
+  `Papers.arxiv_2609_33841.not_completelyRegularSpace_smirnovReal`: Example 2.4
   showing `SS ∩ CR ⊊ SS` and `CR ⊊ HS`.
 - `Papers.arxiv_2609_33841.TychonoffCube`,
   `Papers.arxiv_2609_33841.compactSpace_tychonoffCube`,
   `Papers.arxiv_2609_33841.t2Space_tychonoffCube`,
   `Papers.arxiv_2609_33841.completelyRegularSpace_tychonoffCube`,
-  `Papers.arxiv_2609_33841.not_isSubmetrizableSpace_tychonoffCube`: Example `\ref{Ex:Tych}`
+  `Papers.arxiv_2609_33841.not_isSubmetrizableSpace_tychonoffCube`: Example 2.5
   showing `SS ∩ CR ⊊ CR` and `SS ⊊ HS`.
 
 ## Source correspondence
 
-- `\label{Sec:SS}` (Definitions at L145–151): `Papers.arxiv_2609_33841.IsCompatibleMetric`,
+- Section 2 (`Definitions 2.1–2.2`, `Cadlaguity_ArXiv.tex:145–151`):
+  `Papers.arxiv_2609_33841.IsCompatibleMetric`,
   `Papers.arxiv_2609_33841.isCompatibleMetric_iff_forall_continuous_dist`,
   `Papers.arxiv_2609_33841.isSubmetrizableSpace_iff_exists_isCompatibleMetric`.
-- `\label{eq:2}` (L159–162): `Papers.arxiv_2609_33841.separatingFamilyMetric`,
+- Eq. (2) (`Cadlaguity_ArXiv.tex:159–162`): `Papers.arxiv_2609_33841.separatingFamilyMetric`,
   `Papers.arxiv_2609_33841.isCompatibleMetric_separatingFamilyMetric`,
   `Papers.arxiv_2609_33841.isSubmetrizableSpace_of_countable_separating`.
-- `\label{Ex:Hilb}`: `Papers.arxiv_2609_33841.SeparableHilbertSpace`,
+- Example 2.3 (`Cadlaguity_ArXiv.tex:210–214`): `Papers.arxiv_2609_33841.SeparableHilbertSpace`,
   `Papers.arxiv_2609_33841.SeparableHilbertWeak`,
   `Papers.arxiv_2609_33841.isSubmetrizableSpace_separableHilbertWeak`,
   `Papers.arxiv_2609_33841.completelyRegularSpace_separableHilbertWeak`,
   `Papers.arxiv_2609_33841.not_metrizableSpace_separableHilbertWeak`.
-- `\label{Ex:Smir}`: `Papers.arxiv_2609_33841.smirnovZ`,
+- Example 2.4 (`Cadlaguity_ArXiv.tex:216–227`): `Papers.arxiv_2609_33841.smirnovZ`,
   `Papers.arxiv_2609_33841.smirnovTopology`, `Papers.arxiv_2609_33841.SmirnovReal`,
   `Papers.arxiv_2609_33841.isSubmetrizableSpace_smirnovReal`,
   `Papers.arxiv_2609_33841.t2Space_smirnovReal`,
   `Papers.arxiv_2609_33841.not_regularSpace_smirnovReal`,
   `Papers.arxiv_2609_33841.not_completelyRegularSpace_smirnovReal`.
-- `\label{Ex:Tych}`: `Papers.arxiv_2609_33841.TychonoffCube`,
+- Example 2.5 (`Cadlaguity_ArXiv.tex:229–231`): `Papers.arxiv_2609_33841.TychonoffCube`,
   `Papers.arxiv_2609_33841.compactSpace_tychonoffCube`,
   `Papers.arxiv_2609_33841.t2Space_tychonoffCube`,
   `Papers.arxiv_2609_33841.completelyRegularSpace_tychonoffCube`,
@@ -107,6 +108,7 @@ variable {X : Type*} [tX : TopologicalSpace X]
 
 /-- A metric `d` on a topological space `(X, tX)` is *compatible* with `tX` if the metric
 topology `d.toUniformSpace.toTopologicalSpace` is coarser than `tX` (`tX ≤ τ_d`). -/
+@[nolint defsWithUnderscore]
 def IsCompatibleMetric (d : MetricSpace X) : Prop :=
   tX ≤ d.toUniformSpace.toTopologicalSpace
 
@@ -235,7 +237,7 @@ private noncomputable def separatingFamilyDist (f : ℕ → X → ℝ) (x y : X)
 /-- Given a sequence `f : ℕ → X → ℝ` separating points of `X`, `separatingFamilyMetric f hsep`
 is the compatible bounded metric
 $d(x, y) = \sum_{n=0}^{\infty} 2^{-(n+1)} \frac{|f_n(x) - f_n(y)|}{1 + |f_n(x) - f_n(y)|}$. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def separatingFamilyMetric {X : Type*} (f : ℕ → X → ℝ)
     (hsep : ∀ ⦃x y : X⦄, (∀ n : ℕ, f n x = f n y) → x = y) : MetricSpace X where
   dist := separatingFamilyDist f
@@ -393,15 +395,17 @@ end GeneralHierarchy
 section ExampleHilbertWeak
 
 /-- The separable infinite-dimensional real Hilbert space $\ell^2(\mathbb{N}, \mathbb{R})$. -/
+@[nolint defsWithUnderscore]
 abbrev SeparableHilbertSpace : Type :=
   lp (fun _ : ℕ ↦ ℝ) 2
 
 /-- The separable infinite-dimensional real Hilbert space equipped with the weak topology
 (realized canonically via `WeakDual ℝ SeparableHilbertSpace` under Riesz representation). -/
+@[nolint defsWithUnderscore]
 abbrev SeparableHilbertWeak : Type :=
   WeakDual ℝ SeparableHilbertSpace
 
-/-- Example `\ref{Ex:Hilb}`: the weak topology on a separable infinite-dimensional real Hilbert
+/-- Example 2.3: the weak topology on a separable infinite-dimensional real Hilbert
 space is submetrizable. -/
 theorem isSubmetrizableSpace_separableHilbertWeak :
     IsSubmetrizableSpace SeparableHilbertWeak := by
@@ -442,13 +446,13 @@ theorem isSubmetrizableSpace_separableHilbertWeak :
     exact WeakDual.toStrongDual.injective hzero_eq
   exact sub_eq_zero.mp (congrArg (fun f : SeparableHilbertWeak ↦ f x) hzero)
 
-/-- Example `\ref{Ex:Hilb}`: the weak topology on a separable infinite-dimensional real Hilbert
+/-- Example 2.3: the weak topology on a separable infinite-dimensional real Hilbert
 space is completely regular. -/
 theorem completelyRegularSpace_separableHilbertWeak :
     CompletelyRegularSpace SeparableHilbertWeak :=
   DFunLike.coe_injective.isEmbedding_induced.completelyRegularSpace
 
-/-- Example `\ref{Ex:Hilb}`: the weak topology on a separable infinite-dimensional real Hilbert
+/-- Example 2.3: the weak topology on a separable infinite-dimensional real Hilbert
 space is not metrizable. -/
 theorem not_metrizableSpace_separableHilbertWeak :
     ¬ MetrizableSpace SeparableHilbertWeak := by
@@ -574,7 +578,8 @@ end ExampleHilbertWeak
 section ExampleSmirnov
 
 /-- The deleted sequence $Z = \{1 / (n + 1) \mid n \in \mathbb{N}\} \subset \mathbb{R}$ in
-Smirnov's space (Example `\ref{Ex:Smir}`). -/
+Smirnov's space (Example 2.4). -/
+@[nolint defsWithUnderscore]
 def smirnovZ : Set ℝ :=
   {x : ℝ | ∃ n : ℕ, x = 1 / ((n : ℝ) + 1)}
 
@@ -592,7 +597,7 @@ lemma zero_notMem_smirnovZ : (0 : ℝ) ∉ smirnovZ := by
 /-- Smirnov's deleted-sequence topology on `ℝ`: a set `U` is open iff every `x ∈ U` has a
 Euclidean neighborhood contained in `U` (for `x ≠ 0`) or contained in `U ∪ smirnovZ` (for
 `x = 0`). -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def smirnovTopology : TopologicalSpace ℝ where
   IsOpen U :=
     ∀ x ∈ U, ∃ ε > 0, ∀ y : ℝ, |y - x| < ε → (x = 0 → y ∉ smirnovZ) → y ∈ U
@@ -609,6 +614,7 @@ def smirnovTopology : TopologicalSpace ℝ where
     exact ⟨ε, hε, fun y hy hZ ↦ Set.mem_sUnion.mpr ⟨U, hUS, hsub y hy hZ⟩⟩
 
 /-- Type synonym for `ℝ` equipped with `smirnovTopology`. -/
+@[nolint defsWithUnderscore]
 abbrev SmirnovReal : Type := ℝ
 
 /-- Explicit characterization of open sets in `smirnovTopology`. -/
@@ -626,13 +632,13 @@ theorem smirnovTopology_le_euclidean :
   rcases Metric.isOpen_iff.mp hU x hx with ⟨ε, hε, hball⟩
   exact ⟨ε, hε, fun y hy _ ↦ hball (by simpa [Metric.mem_ball, Real.dist_eq] using hy)⟩
 
-/-- Example `\ref{Ex:Smir}`: the Smirnov space is submetrizable. -/
+/-- Example 2.4: the Smirnov space is submetrizable. -/
 theorem isSubmetrizableSpace_smirnovReal :
     @IsSubmetrizableSpace SmirnovReal smirnovTopology := by
   rw [@isSubmetrizableSpace_iff_exists_coarser_metrizable SmirnovReal smirnovTopology]
   exact ⟨(inferInstance : TopologicalSpace ℝ), smirnovTopology_le_euclidean, inferInstance⟩
 
-/-- Example `\ref{Ex:Smir}`: the Smirnov space is Hausdorff. -/
+/-- Example 2.4: the Smirnov space is Hausdorff. -/
 theorem t2Space_smirnovReal : @T2Space SmirnovReal smirnovTopology :=
   @IsSubmetrizableSpace.t2Space SmirnovReal smirnovTopology isSubmetrizableSpace_smirnovReal
 
@@ -683,7 +689,7 @@ theorem isClosed_smirnovZ : @IsClosed SmirnovReal smirnovTopology smirnovZ := by
     rcases hiso with ⟨ε, hε, hsub⟩
     exact ⟨ε, hε, fun y hy _ ↦ hsub y hy⟩
 
-/-- Example `\ref{Ex:Smir}`: the Smirnov space is not regular. -/
+/-- Example 2.4: the Smirnov space is not regular. -/
 theorem not_regularSpace_smirnovReal : ¬ @RegularSpace SmirnovReal smirnovTopology := by
   let : TopologicalSpace SmirnovReal := smirnovTopology
   intro hreg
@@ -763,7 +769,7 @@ theorem not_regularSpace_smirnovReal : ¬ @RegularSpace SmirnovReal smirnovTopol
     linarith
   exact Set.disjoint_left.mp hdisj hyU (hWV hyW)
 
-/-- Example `\ref{Ex:Smir}`: the Smirnov space is not completely regular. -/
+/-- Example 2.4: the Smirnov space is not completely regular. -/
 theorem not_completelyRegularSpace_smirnovReal :
     ¬ @CompletelyRegularSpace SmirnovReal smirnovTopology := by
   intro hcr
@@ -775,23 +781,24 @@ end ExampleSmirnov
 
 section ExampleTychonoff
 
-/-- The Tychonoff cube $[0, 1]^{[0, 1]}$ of weight continuum (Example `\ref{Ex:Tych}`). -/
+/-- The Tychonoff cube $[0, 1]^{[0, 1]}$ of weight continuum (Example 2.5). -/
+@[nolint defsWithUnderscore]
 abbrev TychonoffCube : Type :=
   Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1
 
-/-- Example `\ref{Ex:Tych}`: the Tychonoff cube $[0, 1]^{[0, 1]}$ is compact. -/
+/-- Example 2.5: the Tychonoff cube $[0, 1]^{[0, 1]}$ is compact. -/
 theorem compactSpace_tychonoffCube : CompactSpace TychonoffCube :=
   inferInstance
 
-/-- Example `\ref{Ex:Tych}`: the Tychonoff cube $[0, 1]^{[0, 1]}$ is Hausdorff. -/
+/-- Example 2.5: the Tychonoff cube $[0, 1]^{[0, 1]}$ is Hausdorff. -/
 theorem t2Space_tychonoffCube : T2Space TychonoffCube :=
   inferInstance
 
-/-- Example `\ref{Ex:Tych}`: the Tychonoff cube $[0, 1]^{[0, 1]}$ is completely regular. -/
+/-- Example 2.5: the Tychonoff cube $[0, 1]^{[0, 1]}$ is completely regular. -/
 theorem completelyRegularSpace_tychonoffCube : CompletelyRegularSpace TychonoffCube :=
   inferInstance
 
-/-- Example `\ref{Ex:Tych}`: the Tychonoff cube $[0, 1]^{[0, 1]}$ is not submetrizable. -/
+/-- Example 2.5: the Tychonoff cube $[0, 1]^{[0, 1]}$ is not submetrizable. -/
 theorem not_isSubmetrizableSpace_tychonoffCube : ¬ IsSubmetrizableSpace TychonoffCube := by
   intro hsub
   have hmet : MetrizableSpace TychonoffCube := hsub.metrizableSpace_of_compactSpace

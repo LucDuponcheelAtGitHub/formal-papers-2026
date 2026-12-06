@@ -1,0 +1,5 @@
+expected_namespace_prefix: Papers.arxiv_2604_12553
+namespace_violations count: 0
+banned_primitives: []
+nolint_tags: []
+zero_projected_struct_fields: []

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,9 +30,8 @@ derivability (`QFormula.MutuallyDerivable`) for `NDQF`.
 ## Source correspondence
 
 `QLETF+.tex`:
-- **Section 4.1**, **Definition 4.1** (`\label{def.ND.qf}`): standard natural-deduction
-  compactness and cut metatheory supporting **Section 4.4** (`\label{th.completeness.qf}`) and
-  **Section 5** (`\label{th.replacement.qf}`).
+- **Section 4.1**, **Definition 4.1**: standard natural-deduction compactness and cut metatheory
+  supporting **Section 4.4** (Theorem 4.18) and **Section 5** (Theorem 5.4).
 
 -/
 
@@ -42,7 +41,7 @@ namespace Papers.arxiv_2604_18526
 
 open FirstOrder
 
-@[expose] public section
+public section
 
 section CompactnessCut
 variable {L : Language.{u, v}}
@@ -461,12 +460,12 @@ theorem NDQF.cut_insert [Infinite L.Constants] {Γ : Set (QFormula L)} {A B : QF
   hB.cut fun _ hC hCs ↦ (Set.mem_insert_iff.mp hC).elim (fun e ↦ e.symm ▸ hA) (fun hm ↦ .ax hm hCs)
 
 /-- Mutual derivability `A ⊣⊢_{QF} B` in `NDQF` (for sentences `A, B`). -/
-def QFormula.MutuallyDerivable (A B : QFormula L) : Prop := NDQF {A} B ∧ NDQF {B} A
+@[expose] def QFormula.MutuallyDerivable (A B : QFormula L) : Prop := NDQF {A} B ∧ NDQF {B} A
 
 theorem QFormula.mutuallyDerivable_def (A B : QFormula L) :
     A.MutuallyDerivable B = (NDQF {A} B ∧ NDQF {B} A) := rfl
 
-@[simp] theorem QFormula.mutuallyDerivable_iff (A B : QFormula L) :
+theorem QFormula.mutuallyDerivable_iff (A B : QFormula L) :
     A.MutuallyDerivable B ↔ NDQF {A} B ∧ NDQF {B} A := Iff.rfl
 
 /-- Reflexivity of `QFormula.MutuallyDerivable` on sentences (`IsSent`). -/

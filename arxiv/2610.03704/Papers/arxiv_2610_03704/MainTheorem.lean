@@ -11,10 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2610_03704.Defs
-public import Papers.arxiv_2610_03704.HypergraphConstruction
-public import Papers.arxiv_2610_03704.InducedSeparation
-public import Papers.arxiv_2610_03704.NonInducedSeparation
-public import Papers.arxiv_2610_03704.RamseyRepetition
+import Papers.arxiv_2610_03704.InducedSeparation
+import Papers.arxiv_2610_03704.NonInducedSeparation
+import Papers.arxiv_2610_03704.RamseyRepetition
 
 /-!
 # Distinct Vertex-Ramsey and Induced Vertex-Ramsey Classes of Non-Isomorphic Graphs
@@ -47,8 +46,8 @@ finite nonempty simple graphs).
 ## Source correspondence
 
 - `Vertex-Ramsey-ArXiv-v1.tex` (`arXiv:2610.03704v1`):
-  - Section 1 (`Introduction`), Theorem `\label{main}` (lines 148–150) and Section 3
-    (`\label{proof-main}`, lines 200–332): `exists_fin_inducedVertexRamsey_ne`,
+  - Section 1 (`Introduction`), Theorem 1.1 (lines 148–150) and Section 3
+    (lines 200–332): `exists_fin_inducedVertexRamsey_ne`,
     `inducedVertexRamseyClass_ne`, `nonIsomorphic_distinct_vertexRamseyClasses`.
 
 ## Formalization Notes

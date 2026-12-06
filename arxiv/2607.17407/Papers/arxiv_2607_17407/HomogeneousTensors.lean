@@ -18,12 +18,12 @@ import TauCeti.Geometry.Manifold.VectorBundle.Section.Extension
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Geometry.Manifold.VectorField.LieBracket
 /-! # Homogeneous Functions, Polarization, Hamiltonian Derivatives, and Killing Tensors
-Formalizes `ReebCosy.tex` (`arXiv:2607.17407v2`) Section 2 (`\label{Liouville}`,
-Proposition 2.1 `\label{lemma1}`, Killing tensors) & Section 4.
+Formalizes `ReebCosy.tex` (`arXiv:2607.17407v2`) Section 2 (Eq. (2.2),
+Proposition 2.1, Killing tensors) & Section 4.
 ## Formalization Notes
-1. Proposition 2.1(a) (`\label{lemma1}`, line 250): under `i_{X_H} ω_Q = dH`, `ω_Q = dq^i ∧ dp_i`,
+1. Proposition 2.1(a) (line 250): under `i_{X_H} ω_Q = dH`, `ω_Q = dq^i ∧ dp_i`,
    `X_{f ∘ π_Q} = -∂_{q^m} f ∂_{p_m}` gives `-(i_{df} T)^{\mathrm{hom}}`.
-2. Polarization formulas `\label{m1}` (lines 233–238) & `\label{m2}` (lines 551–556):
+2. Polarization formulas Eq. (2.3) (lines 233–238) & Eq. (4.9) (lines 551–556):
    `T^{\mathrm{hom}}`, `Ψ_T` already include `(k!)⁻¹`, so no outer `(k!)⁻¹` is needed. -/
 public section
 noncomputable section
@@ -110,7 +110,7 @@ theorem polarize_continuousMultilinearMap {V W : Type*} [AddCommGroup V] [Module
     (fun f hf ↦ ⟨Equiv.ofBijective f (hsurj f hf), Finset.mem_univ _, rfl⟩) fun _ _ ↦ rfl]
   simp_rw [show ∀ σ : Perm (Fin k), M (fun i ↦ v (σ i)) = M v from fun σ ↦ hM σ v]
   simp [Fintype.card_perm, ← Nat.cast_smul_eq_nsmul ℝ]
-/-- Nonempty-subset polarization for `1 ≤ k` (eqs. (2.2), (4.7) since `M 0 = 0`). -/
+/-- Nonempty-subset polarization for `1 ≤ k` (Eqs. (2.3), (4.9) since `M 0 = 0`). -/
 theorem polarize_continuousMultilinearMap_nonempty {V W : Type*} [AddCommGroup V] [Module ℝ V]
     [TopologicalSpace V] [AddCommGroup W] [Module ℝ W] [TopologicalSpace W] {k : ℕ} (hk : 1 ≤ k)
     (M : ContinuousMultilinearMap ℝ (fun _ : Fin k ↦ V) W)
@@ -194,7 +194,7 @@ theorem polarize_hom_eq {T : 𝒯 k} (hT : T.IsSymmetric) (q : Q)
       hom T (TotalSpace.mk' (E →L[ℝ] ℝ) (E := fun y : Q ↦ TangentSpace I y →L[ℝ] ℝ) q
         (∑ j ∈ s, ξ j))) = T q ξ := polarize_hom_finset Finset.univ q ξ
   (polarize_continuousMultilinearMap (T q) ((isSymmetric_iff T).mp hT q) ξ)
-/-- Nonempty-subset polarization of `T^{\mathrm{hom}}` for `1 ≤ k` (`\label{m1}`, lines 233–238);
+/-- Nonempty-subset polarization of `T^{\mathrm{hom}}` for `1 ≤ k` (Eq. (2.3), lines 233–238);
 `T^{\mathrm{hom}}` already includes `(k!)⁻¹`, so no outer `(k!)⁻¹` factor is needed. -/
 theorem polarize_hom_nonempty_eq {T : 𝒯 k} (hk : 1 ≤ k) (hT : T.IsSymmetric) (q : Q)
     (ξ : Fin k → TangentSpace I q →L[ℝ] ℝ) : (∑ s ∈ Finset.univ.erase (∅ : Finset (Fin k)),
@@ -202,7 +202,7 @@ theorem polarize_hom_nonempty_eq {T : 𝒯 k} (hk : 1 ≤ k) (hT : T.IsSymmetric
         TangentSpace I y →L[ℝ] ℝ) q (∑ j ∈ s, ξ j))) = T q ξ := polarize_hom_finset
   (Finset.univ.erase ∅) q ξ (polarize_continuousMultilinearMap_nonempty hk (T q)
     ((isSymmetric_iff T).mp hT q) ξ)
-/-- Including an extra outer `(k!)⁻¹` as in `\label{m1}` (lines 233–238) scales `T` by `(k!)⁻¹`. -/
+/-- Including an extra outer `(k!)⁻¹` as in Eq. (2.3) (lines 233–238) scales `T` by `(k!)⁻¹`. -/
 theorem polarize_hom_div_factorial_eq {T : 𝒯 k} (hk : 1 ≤ k) (hT : T.IsSymmetric) (q : Q)
     (ξ : Fin k → TangentSpace I q →L[ℝ] ℝ) : ((k.factorial : ℝ)⁻¹) *
         (∑ s ∈ Finset.univ.erase (∅ : Finset (Fin k)), (-1 : ℝ) ^ (k - s.card) *
@@ -217,7 +217,7 @@ theorem hom_injective_of_isSymmetric {S T : 𝒯 k} (hS : S.IsSymmetric) (hT : T
 theorem hom_eq_zero_iff_of_isSymmetric {T : 𝒯 k} (hT : T.IsSymmetric) : hom T = 0 ↔ T = 0 :=
   ⟨fun h ↦ hom_injective_of_isSymmetric hT isSymmetric_zero (h.trans hom_zero.symm),
     fun h ↦ h ▸ hom_zero⟩
-/-- Polarization of `Ψ_T` recovers a symmetric `(k + 1, 0)`-tensor `T` (`\label{m2}`, 551–556). -/
+/-- Polarization of `Ψ_T` recovers a symmetric `(k + 1, 0)`-tensor `T` (Eq. (4.9), 551–556). -/
 theorem polarize_bundleMapOfTensor_eq
     (g : Manifold.ContMDiffNondegenerateMetric (I := I) (M := Q)) {T : 𝒯 (k + 1)}
     (hT : T.IsSymmetric) (q : Q) (ξ : Fin k → TangentSpace I q →L[ℝ] ℝ) (v : TangentSpace I q) :
@@ -246,7 +246,7 @@ theorem polarize_bundleMapOfTensor_eq
   rw [bundleMapOfTensor_fiberMap_apply]; dsimp only [TotalSpace.mk', Mv]
   change (-1 : ℝ) ^ (k - s.card) * ((k.factorial : ℝ)⁻¹ * T q (Fin.snoc _ (g q v))) =
     (k.factorial : ℝ)⁻¹ * ((-1 : ℝ) ^ (k - s.card) * T q (Fin.snoc _ (g q v))); ring
-/-- Nonempty-subset polarization of `Ψ_T` for `1 ≤ k` (`\label{m2}`, lines 551–556). -/
+/-- Nonempty-subset polarization of `Ψ_T` for `1 ≤ k` (Eq. (4.9), lines 551–556). -/
 theorem polarize_bundleMapOfTensor_nonempty_eq
     (g : Manifold.ContMDiffNondegenerateMetric (I := I) (M := Q)) {T : 𝒯 (k + 1)} (hk : 1 ≤ k)
     (hT : T.IsSymmetric) (q : Q) (ξ : Fin k → TangentSpace I q →L[ℝ] ℝ) (v : TangentSpace I q) :
@@ -586,7 +586,7 @@ private theorem mvfderiv_hom_basic_helper {k : ℕ} (T : 𝒯 k) (f : C^∞⟮I,
     (fun _ ↦ degreeOneEquiv_mextDeriv_ofFunction f α.proj)
   rw [heq, map_zero, zero_sub]; congr 2; refine sum_congr rfl fun i _ ↦ ?_
   rw [evalForms_apply]; congr 1; funext j; by_cases hj : j = i <;> simp [hj, hθ₀_at]
-/-- **Proposition 2.1(a) at degree `0`** (`\label{lemma1}`, `ReebCosy.tex`, line 250):
+/-- **Proposition 2.1(a) at degree `0`** (`ReebCosy.tex`, line 250):
 `X_{f ∘ π_Q}(T^{\mathrm{hom}}) = 0` for a `(0, 0)`-tensor `T`. -/
 theorem mvfderiv_hom_hamiltonianSection_basicFunction_zero (T : 𝒯 0) (f : C^∞⟮I, Q; ℝ⟯)
     (α : CotangentBundle I Q) : mvfderiv (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) (hom T) α

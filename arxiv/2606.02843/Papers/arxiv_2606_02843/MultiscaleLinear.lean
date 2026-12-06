@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamás Gábriel, Máté Jánosik, Dávid
-   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843,
-   https://arxiv.org/abs/2606.02843. Original paper copyright (c) 2026 the author(s), licensed
+   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843v1,
+   https://arxiv.org/abs/2606.02843v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,11 +24,11 @@ This module defines the multiscale lattice point configuration `multiscaleSet` b
 modular patterns `rationalPattern (p k) (m k)` separated by strictly increasing gaps `g k` and
 thresholds `s k`, and establishes its two core quantitative properties under standard Lean axioms:
 
-1. **Line-intersection bound** (`ncard_multiscaleSet_inter_line_le`, Lemma 2.6): for every stage
+1. **Line-intersection bound** (`ncard_multiscaleSet_inter_line_le`, Lemma 2.9): for every stage
    $k \ge 1$, every $n \le s_k$, and every plane line $\ell \subseteq \mathbb{R}^2$, $\ell$ meets
    at most $(p_k / m_k) \cdot n$ points of `multiscaleSet p m g s` in $[1, n]^2$.
 2. **Recursive parameter selection and density bound** (`exists_multiscale_params_ge`,
-   `exists_multiscale_params`, Lemma 2.4): given strictly increasing rational ratios
+   `exists_multiscale_params`, Lemma 2.7): given strictly increasing rational ratios
    $p_k / m_k \in (0, 1)$, there exist strictly increasing sequences $g, s$ (respecting arbitrary
    lower bounds `minS` on `s`) such that for every $k \ge 1$ and every $n \ge s_{k+1}$, at least
    $(p_k / m_k) n^2$ points lie in $[1, n]^2$.
@@ -41,18 +41,17 @@ thresholds `s k`, and establishes its two core quantitative properties under sta
   `Papers.arxiv_2606_02843.multiscaleSet_disjoint_initial`,
   `Papers.arxiv_2606_02843.multiscalePiece_pairwiseDisjoint`: quadrant containment, initial
   empty square $[1, s_0]^2$, and disjointness of distinct stages.
-- `Papers.arxiv_2606_02843.ncard_multiscaleSet_inter_line_le`: Lemma 2.6.
+- `Papers.arxiv_2606_02843.ncard_multiscaleSet_inter_line_le`: Lemma 2.9.
 - `Papers.arxiv_2606_02843.exists_multiscale_params_ge`,
-  `Papers.arxiv_2606_02843.exists_multiscale_params`: Lemma 2.4.
+  `Papers.arxiv_2606_02843.exists_multiscale_params`: Lemma 2.7.
 
 ## Source correspondence
 
-- `toarxiv.tex` (`arXiv:2606.02843`):
+- `toarxiv.tex` (`arXiv:2606.02843v1`):
   - Inductive multiscale construction (lines 368–448): `multiscalePiece`, `multiscaleSet`,
     `isPositiveQuadrant_multiscaleSet`, `multiscaleSet_disjoint_initial`.
-  - Lemma 2.4 (`\label{lemma2}`, lines 449–466): `exists_multiscale_params_ge`,
-    `exists_multiscale_params`.
-  - Lemma 2.6 (`\label{lemma3}`, lines 540–561): `ncard_multiscaleSet_inter_line_le`.
+  - Lemma 2.7 (lines 449–466): `exists_multiscale_params_ge`, `exists_multiscale_params`.
+  - Lemma 2.9 (lines 540–561): `ncard_multiscaleSet_inter_line_le`.
 
 ## Formalization Notes
 
@@ -69,6 +68,7 @@ open Finset Set
 
 /-- The $k$th stage ($k \ge 1$) of the multiscale lattice construction: points of
 `rationalPattern (p k) (m k)` inside $(g_k, s_k]^2 \setminus [1, s_{k-1} + g_k]^2$. -/
+@[nolint defsWithUnderscore]
 def multiscalePiece (p m g s : ℕ → ℕ) (k : ℕ) : Set (ℤ × ℤ) :=
   {z : ℤ × ℤ |
     (g k : ℤ) < z.1 ∧ z.1 ≤ (s k : ℤ) ∧
@@ -95,6 +95,7 @@ lemma mem_multiscalePiece {p m g s : ℕ → ℕ} {k : ℕ} {z : ℤ × ℤ} :
   rfl
 
 /-- The full multiscale lattice configuration $\bigcup_{k \ge 1} S_k$. -/
+@[nolint defsWithUnderscore]
 def multiscaleSet (p m g s : ℕ → ℕ) : Set (ℤ × ℤ) :=
   ⋃ k ∈ Set.Ici 1, multiscalePiece p m g s k
 
@@ -149,7 +150,7 @@ theorem multiscalePiece_pairwiseDisjoint {p m g s : ℕ → ℕ} (hs : Monotone 
     have hg0 : (0 : ℤ) ≤ (g r₁ : ℤ) := Nat.cast_nonneg _
     rcases hz₁.2.2.2.2.1 with h1 | h2 <;> omega
 
-/-! ### Lemma 2.6: Line-Intersection Bound on `[1, n]^2` for `n ≤ s_k` -/
+/-! ### Lemma 2.9: Line-Intersection Bound on `[1, n]^2` for `n ≤ s_k` -/
 
 private lemma line_coord_domination {ℓ : AffineSubspace ℝ (ℝ × ℝ)} (hℓ : IsPlaneLine ℓ) :
     ∃ coord other : ℤ × ℤ → ℤ,

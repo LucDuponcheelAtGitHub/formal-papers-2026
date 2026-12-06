@@ -11,8 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.NumericalAnalysis.NeuralNetwork.SigmoidUniversal
+public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Papers.arxiv_2601_00284.NeuralArchitectures
+
+import PaperLib.NumericalAnalysis.NeuralNetwork.SigmoidUniversal
 
 import Mathlib.Analysis.Calculus.BumpFunction.Convolution
 import Mathlib.Analysis.Calculus.ContDiff.Convolution
@@ -46,18 +48,18 @@ functional time series on large domains"* (`arXiv:2601.00284v1`).
 
 ## Source correspondence
 
-* `spectral_NN.tex` (, lines 550–560;
-  , lines 1208–1238):
-  - : `HasUniversalApprox`
-  - : `hasUniversalApprox_sh_sigmoid`,
+* `spectral_NN.tex` (Section 3, lines 550–560; Appendix A, lines 1208–1238):
+  - Assumption 2 (Assumption 3.1): `HasUniversalApprox`
+  - Proposition 1 (Proposition A.1): `hasUniversalApprox_sh_sigmoid`,
     `hasUniversalApprox_sh_of_continuous_nonpoly`, `hasUniversalApprox_of_continuous_nonpoly`,
     `not_hasUniversalApprox_pointIndicator`.
 
 ## Formalization Notes
 
-*  (`spectral_NN.tex`, lines 1220–1225): Proposition 1 states without
-  regularity or non-degeneracy hypotheses on $\sigma : \mathbb{R} \to \mathbb{R}$ that if $\sigma$
-  is not a polynomial, then each class $\mathcal{C}^{\mathrm{nn}}$ is dense in $L^2(\mathcal{Q})$.
+* **Proposition 1 (Proposition A.1, `spectral_NN.tex`, lines 1220–1225)**: Proposition A.1 states
+  without regularity or non-degeneracy hypotheses on $\sigma : \mathbb{R} \to \mathbb{R}$ that if
+  $\sigma$ is not a polynomial, then each class $\mathcal{C}^{\mathrm{nn}}$ is dense in
+  $L^2(\mathcal{Q})$.
   Theorem 1 and Proposition 1 of Leshno, Lin, Pinkus, and Schocken (1993) require local essential
   boundedness, Lebesgue-null discontinuity set, and that $\sigma$ not agree almost everywhere with
   a polynomial (continuity suffices, matching lines 1213–1215). For the Borel-measurable bounded
@@ -169,7 +171,7 @@ private theorem hasUniversalApprox_sh_of_uniform_real {d : ℕ} {Q : Set (Euclid
 private theorem continuous_sigmoid : Continuous Real.sigmoid :=
   (NeuralNetwork.contDiff_sigmoid' (k := 0)).continuous
 
-/-- **Sigmoid Universal Approximation in $L^2(\mathcal{Q})$** ( for
+/-- **Sigmoid Universal Approximation in $L^2(\mathcal{Q})$** (Proposition A.1 for
 `Real.sigmoid`): on every compact $\mathcal{Q} \subseteq \mathbb{R}^d$, complex shallow networks
 with `Real.sigmoid` activation are dense in $L^2(\mathcal{Q})$. -/
 theorem hasUniversalApprox_sh_sigmoid {d : ℕ} {Q : Set (EuclideanDomain d)}
@@ -589,7 +591,7 @@ private theorem exists_1d_ridge_approx_Icc {σ : ℝ → ℝ} (hσ : Continuous 
     rw [dist_comm, dist_eq_norm] at hu_dist
     exact lt_of_le_of_lt hle hu_dist
 
-/-- **Proposition 1 (Repaired,  — Shallow Class)**: if
+/-- **Proposition A.1 (Repaired — Shallow Class)**: if
 $\sigma : \mathbb{R} \to \mathbb{R}$ is continuous and not a polynomial, then on every compact
 $\mathcal{Q} \subseteq \mathbb{R}^d$ the shallow network class $\mathcal{C}^{\mathrm{sh}}$ is
 dense in $L^2(\mathcal{Q})$ (Leshno–Lin–Pinkus–Schocken theorem). -/
@@ -689,7 +691,7 @@ theorem hasUniversalApprox_sh_of_continuous_nonpoly {d : ℕ} {Q : Set (Euclidea
     _ < δ / 2 + δ / 2 := add_lt_add hdiff_sig hsig_f
     _ = δ := add_halves δ
 
-/-- **Proposition 1 (Repaired,  — General $\mathcal{C}^{\mathrm{nn}}$)**: for
+/-- **Proposition 1 (Repaired, Proposition A.1 — General $\mathcal{C}^{\mathrm{nn}}$)**: for
 every architecture `kind : ArchKind` and every continuous non-polynomial activation $\sigma$,
 $\mathcal{C}^{\mathrm{nn}}$ is dense in $L^2(\mathcal{Q})$ on any compact
 $\mathcal{Q} \subseteq \mathbb{R}^d$. -/

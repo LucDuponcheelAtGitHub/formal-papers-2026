@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Duncan Adamson, Paul G Spirakis,
-   "Exploration of Always $S$-Connected Temporal Graphs", arXiv:2602.19657,
+   "Exploration of Always $S$-Connected Temporal Graphs", arXiv:2602.19657v1,
    https://arxiv.org/abs/2602.19657. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -55,6 +55,7 @@ section GridGraphDefs
 
 /-- The $m \times n$ grid graph on `Fin m × Fin n`, defined as the Cartesian product
 `pathGraph m □ pathGraph n`. -/
+@[nolint defsWithUnderscore]
 def gridGraph (m n : ℕ) : SimpleGraph (Fin m × Fin n) :=
   SimpleGraph.boxProd (SimpleGraph.pathGraph m) (SimpleGraph.pathGraph n)
 

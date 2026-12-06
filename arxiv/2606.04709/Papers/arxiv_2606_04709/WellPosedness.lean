@@ -53,7 +53,7 @@ the Product-of-Logistics and Comparison with Weighted-Sum Formulations* (`arXiv:
 
 From `journal_paper.tex` (`arXiv:2606.04709`):
 
-- `\label{subsec:well_posedness}`, `\label{eq:lipschitz_M}`:
+- Section 2.6, Theorem 1, Eq. (17)–(19) (`journal_paper.tex:936–1006`):
   `RegulatoryNetwork.contDiff_bcwVecField`, `RegulatoryNetwork.hasFDerivAt_bcwVecField`,
   `RegulatoryNetwork.abs_fderiv_bcwVecField_single_le`, `RegulatoryNetwork.bcwLipschitzBound`,
   `RegulatoryNetwork.norm_bcwVecField_sub_le`, `RegulatoryNetwork.lipschitzWith_bcwVecField`,
@@ -61,7 +61,7 @@ From `journal_paper.tex` (`arXiv:2606.04709`):
   `RegulatoryNetwork.eq_bcwTrajectory_of_hasDerivWithinAt_Ici`,
   `RegulatoryNetwork.invariantBox`, `RegulatoryNetwork.bcwTrajectory_mem_invariantBox`,
   `RegulatoryNetwork.thm_well_posedness`.
-- `\label{cor:no_shutdown}`, `\label{eq:no_shutdown}`:
+- Corollary 1, Eq. (20) (`journal_paper.tex:1020–1040`):
   `RegulatoryNetwork.bcwReg_pos`, `RegulatoryNetwork.bcwReg_zero_eq`,
   `RegulatoryNetwork.bcwVecField_zero_pos`, `RegulatoryNetwork.bcwVecField_zero_ne_zero`.
 
@@ -70,7 +70,7 @@ From `journal_paper.tex` (`arXiv:2606.04709`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped BigOperators ContDiff NNReal Topology
@@ -289,6 +289,7 @@ theorem sum_abs_w_eq_inDegree (hunit : G.IsUnitMagnitude) (i : Fin n) :
   rw [hsub, hones, Finset.sum_const, inDegree_def, nsmul_eq_mul, mul_one]
 
 /-- General global `ℓ^∞` Lipschitz constant for `bcwVecField` without unit-weight restriction. -/
+@[nolint defsWithUnderscore]
 noncomputable def bcwGeneralLipschitzNNReal : ℝ≥0 :=
   Finset.univ.sup fun i ↦
     ⟨|G.κ i| * (|G.lam| / 4) * (∑ j, |G.w i j|) + |G.γ i|, by positivity⟩
@@ -320,6 +321,7 @@ theorem lipschitzWith_bcwVecField_general :
 
 /-- Explicit Lipschitz constant `M = max_i (κ_i λ m_i / 4 + γ_i)` (as an `ℝ≥0` sup over `Fin n`,
 hence `0` when `n = 0`) for the unit-magnitude bias-corrected weighted GRN vector field. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bcwLipschitzBound : ℝ≥0 :=
   Finset.univ.sup fun i ↦
     ⟨max 0 (G.κ i * (G.lam * (G.inDegree i : ℝ) / 4) + G.γ i), le_max_left _ _⟩
@@ -426,6 +428,7 @@ theorem abs_prodReg_sub_le (i : Fin n) (x y : Fin n → ℝ) :
         rw [Finset.sum_const, inDegree_def, nsmul_eq_mul]; ring
 
 /-- General global `ℓ^∞` Lipschitz constant for `prodVecField`. -/
+@[nolint defsWithUnderscore]
 noncomputable def prodLipschitzBound : ℝ≥0 :=
   Finset.univ.sup fun i ↦
     ⟨|G.κ i| * (|G.lam| / 4) * (G.inDegree i : ℝ) + |G.γ i|, by positivity⟩
@@ -459,6 +462,7 @@ theorem lipschitzWith_prodVecField : LipschitzWith G.prodLipschitzBound G.prodVe
     simpa [dist_eq_norm] using G.norm_prodVecField_sub_le x y
 
 /-- Global solution curve `t ↦ x^{bcw}(t)` of the bias-corrected weighted GRN ODE from `x₀`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bcwTrajectory (x₀ : Fin n → ℝ) : ℝ → Fin n → ℝ :=
   ODE.globalSolution G.bcwVecField G.lipschitzWith_bcwVecField_general x₀
 
@@ -512,6 +516,7 @@ theorem eq_bcwTrajectory_of_hasDerivWithinAt_Ici {x₀ : Fin n → ℝ} {γ : �
     (by rw [h0, G.bcwTrajectory_zero x₀]) ⟨ht, le_rfl⟩
 
 /-- Global solution curve `t ↦ x^{prod}(t)` of the product-of-logistics GRN ODE from `x₀`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def prodTrajectory (x₀ : Fin n → ℝ) : ℝ → Fin n → ℝ :=
   ODE.globalSolution G.prodVecField G.lipschitzWith_prodVecField x₀
 
@@ -564,6 +569,7 @@ theorem eq_prodTrajectory_of_hasDerivWithinAt_Ici {x₀ : Fin n → ℝ} {γ : �
     (by rw [h0, G.prodTrajectory_zero x₀]) ⟨ht, le_rfl⟩
 
 /-- Compact positively invariant concentration hyper-rectangle `ℬ = ∏_i [0, κ_i / γ_i]`. -/
+@[expose, nolint defsWithUnderscore]
 def invariantBox : Set (Fin n → ℝ) :=
   {x | ∀ i, 0 ≤ x i ∧ x i ≤ G.κ i / G.γ i}
 

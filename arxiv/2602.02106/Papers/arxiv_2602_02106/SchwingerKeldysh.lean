@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeff Murugan, Hendrik J. R. van Zyl, "A
-   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v1),
+   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v2),
    https://arxiv.org/abs/2602.02106. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,8 +44,8 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 # Schwinger--Keldysh Closed-Time Generating Functional and Keldysh Rotation
 
 Formalization of Section 3 (*A brief review of the Schwinger-Keldysh formalism*), the Section 4
-introduction and Figure 1 (`SK-contour.png`), and the Section 4.1 final-time counting-field
-insertion of Murugan and van Zyl (`arXiv:2602.02106v1`), under standard Lean axioms:
+introduction and Figure 1 (`SK-contour.png`), and the Section 5.1 final-time counting-field
+insertion of Murugan and van Zyl (`arXiv:2602.02106v2`), under standard Lean axioms:
 * **In--In Trace & Amplitude Decomposition**: `trace_heisenberg_eq_amplitude_sum_general`,
   `trace_heisenberg_eq_amplitude_sum`, and `trace_heisenbergOp_eq_amplitude_sum`.
 * **Generating Functional & Duhamel Source Variation**: `krylovPosMatrix`, `skGenFun`,
@@ -119,6 +119,7 @@ theorem trace_heisenbergOp_eq_amplitude_sum {d : ℕ} {H : Matrix (Fin d) (Fin d
 /-! ## 2. Schwinger--Keldysh Generating Functional and Duhamel Source Variation -/
 
 /-- Krylov position operator `n̂ = diag(0, 1, ..., d - 1)` on `Fin d`. -/
+@[nolint defsWithUnderscore]
 def krylovPosMatrix (d : ℕ) : Matrix (Fin d) (Fin d) ℂ :=
   Matrix.diagonal (fun n : Fin d ↦ (n : ℂ))
 theorem krylovPosMatrix_def (d : ℕ) :
@@ -131,6 +132,7 @@ theorem krylovPosMatrix_isHermitian (d : ℕ) : (krylovPosMatrix d)ᴴ = krylovP
   congr 1; ext n; simp
 
 /-- Schwinger--Keldysh closed-contour generating functional `Z_SK[U₊, U₋] = Tr(U₊ ρ₀ U₋†)`. -/
+@[nolint defsWithUnderscore]
 def skGenFun {d : ℕ} (UPlus UMinus ρ₀ : Matrix (Fin d) (Fin d) ℂ) : ℂ :=
   Matrix.trace (UPlus * ρ₀ * UMinusᴴ)
 theorem skGenFun_def {d : ℕ} :
@@ -523,6 +525,7 @@ theorem skGenFun_reversedFinalKick_eq_timeZero {d : ℕ} {H N : Matrix (Fin d) (
 /-! ## 4. Keldysh Rotation and Closed-Contour Mechanical Actions -/
 
 /-- Classical (average) Keldysh field `x_c = (x₊ + x₋) / 2`. -/
+@[nolint defsWithUnderscore]
 def keldyshClassical {α : Type*} [Add α] [Div α] [OfNat α 2] (xPlus xMinus : α) : α :=
   (xPlus + xMinus) / 2
 theorem keldyshClassical_def {α : Type*} [Add α] [Div α] [OfNat α 2] :
@@ -533,6 +536,7 @@ theorem keldyshClassical_apply {α : Type*} [Add α] [Div α] [OfNat α 2] (xPlu
     keldyshClassical xPlus xMinus = (xPlus + xMinus) / 2 := by rw [keldyshClassical]
 
 /-- Quantum (difference) Keldysh field `x_q = x₊ - x₋`. -/
+@[nolint defsWithUnderscore]
 def keldyshQuantum {α : Type*} [Sub α] (xPlus xMinus : α) : α := xPlus - xMinus
 theorem keldyshQuantum_def {α : Type*} [Sub α] :
     (keldyshQuantum (α := α)) = fun xPlus xMinus ↦ xPlus - xMinus := by
@@ -563,6 +567,7 @@ theorem keldysh_source_eq {α : Type*} [Field α] [CharZero α] (JPlus JMinus nP
   simp only [keldyshClassical_apply, keldyshQuantum_apply]; ring
 
 /-- Free-particle classical action `S[x] = ∫₀ᵀ (m / 2) x'(t)² dt`. -/
+@[nolint defsWithUnderscore]
 noncomputable def freeParticleAction (m : ℝ) (x : ℝ → ℝ) (T : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..T, (m / 2) * deriv x t ^ 2
 theorem freeParticleAction_def :
@@ -653,6 +658,7 @@ theorem freeParticle_sk_action_diff {m : ℝ} {xPlus xMinus : ℝ → ℝ} {T : 
   rw [mul_comm]
 
 /-- Harmonic-oscillator classical action `S[x] = ∫₀ᵀ (m / 2) (x'(t)² - ω² x(t)²) dt`. -/
+@[nolint defsWithUnderscore]
 noncomputable def harmonicOscillatorAction (m ω : ℝ) (x : ℝ → ℝ) (T : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..T, (m / 2) * (deriv x t ^ 2 - ω ^ 2 * x t ^ 2)
 theorem harmonicOscillatorAction_def :

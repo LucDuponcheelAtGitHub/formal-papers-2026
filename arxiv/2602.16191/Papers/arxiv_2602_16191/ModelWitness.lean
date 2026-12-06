@@ -12,7 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2602_16191.BanachOsborn
-public import Papers.arxiv_2602_16191.GreensRegularity
+public import Papers.arxiv_2602_16191.CollocationRates
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -26,8 +26,8 @@ import TauCeti.Analysis.Normed.Operator.Compact.Spectrum
 # Section 5 Model Green's Kernel, Non-Vacuity Witnesses, and Errata Counterexamples
 
 Formalizes the concrete Section 5 Green's kernel example (`SKS-GR-ASR_v3.tex`, lines 962--975),
-joint intended-domain non-vacuity checks, and counterexamples on genuine carriers for the three
-compiled source discrepancies:
+joint intended-domain non-vacuity checks, and counterexamples on genuine carriers for the compiled
+source discrepancies:
 
 * `modelKappa1`, `modelKappa2`, `isGreensKernel_modelKappa`: the Dirichlet Green's kernel
   `κ(s, t) = min(s, t) * (1 - max(s, t))` is `IsGreensKernel r` for every `r : ℕ`.
@@ -40,12 +40,15 @@ compiled source discrepancies:
 * `erratum_alpha_gt_r_insufficient`: `C^1` piecewise regularity (`α = 1 > r = 0`) does not imply
   `IsGreensKernel 0` (`C^2` on `Ω₁`).
 * `erratum_eq004_constant_counterexample`: `|(K x)''(1/2)| = 2 > 1 = C_κ ‖x‖∞`, refuting the
-  missing factor `3` in `\eqref{Eq: 004}`.
+  missing factor `3` in (4).
 * `erratum_third_deriv_jump_counterexample`: `(K x)'''(1/2) = -1 ≠ -2`, refuting the jump formula
   in Section 2 (lines 231--232).
 * `erratum_oblique_projection_norm_counterexample`: `‖u - E u‖ = 2 > 1 = dist(u, range E)` on
-  `(Fin 2 → ℂ, ‖·‖∞)`, refuting the omitted `‖1 - E‖` factor in `\eqref{Eq: 0018}` and
-  `\eqref{Eq: 0021}`.
+  `(Fin 2 → ℂ, ‖·‖∞)`, refuting the omitted `‖1 - E‖` factor in (18) and
+  (21).
+* `erratum_r0_c2_insufficient_for_oh4`: a `C^2` Green's kernel (`IsGreensKernel 0`) for which
+  `‖K (I - Q_n) K (I - Q_n) x‖ ≤ C h^4` fails for all `C : ℝ`, proving that piecewise-`C^1`
+  regularity of `\partial_{ss} \kappa_i` is genuinely needed at `r = 0`.
 -/
 
 public section
@@ -60,10 +63,10 @@ namespace Papers.arxiv_2602_16191
 /-! ## 1. Section 5 Model Green's Kernel and Eigenpair -/
 
 /-- Lower-triangle piece `κ₁(s, t) = t(1 - s)` for `0 ≤ t ≤ s ≤ 1` (`Section 5`, line 970). -/
-@[expose] def modelKappa1 (p : ℝ × ℝ) : ℝ := p.2 * (1 - p.1)
+@[expose, nolint defsWithUnderscore] def modelKappa1 (p : ℝ × ℝ) : ℝ := p.2 * (1 - p.1)
 
 /-- Upper-triangle piece `κ₂(s, t) = s(1 - t)` for `0 ≤ s ≤ t ≤ 1` (`Section 5`, line 971). -/
-@[expose] def modelKappa2 (p : ℝ × ℝ) : ℝ := p.1 * (1 - p.2)
+@[expose, nolint defsWithUnderscore] def modelKappa2 (p : ℝ × ℝ) : ℝ := p.1 * (1 - p.2)
 
 theorem modelKappa1_def (p : ℝ × ℝ) : modelKappa1 p = p.2 * (1 - p.1) := rfl
 theorem modelKappa2_def (p : ℝ × ℝ) : modelKappa2 p = p.1 * (1 - p.2) := rfl
@@ -82,12 +85,12 @@ theorem isGreensKernel_modelKappa (r : ℕ) : IsGreensKernel r modelKappa1 model
     fun s _ ↦ by simp [modelKappa1, modelKappa2]⟩
 
 /-- Principal eigenfunction `φ(s) = sin(π s)` in `C([0, 1], ℝ)` (`Section 5`, line 974). -/
-@[expose] def modelEigenfun : C(unitIcc, ℝ) where
+@[expose, nolint defsWithUnderscore] def modelEigenfun : C(unitIcc, ℝ) where
   toFun s := Real.sin (Real.pi * s.1)
   continuous_toFun := Real.continuous_sin.comp (continuous_const.mul continuous_subtype_val)
 
 /-- Principal eigenvalue `λ = 1 / π²` (`Section 5`, line 974). -/
-@[expose] def modelEigenval : ℝ := 1 / Real.pi ^ 2
+@[expose, nolint defsWithUnderscore] def modelEigenval : ℝ := 1 / Real.pi ^ 2
 
 theorem modelEigenfun_apply (s : unitIcc) : modelEigenfun s = Real.sin (Real.pi * s.1) := rfl
 theorem modelEigenval_def : modelEigenval = 1 / Real.pi ^ 2 := rfl
@@ -895,9 +898,9 @@ private theorem iteratedFDerivWithin_clm_eq_zero {L : (ℝ × ℝ) →L[ℝ] ℝ
       iteratedFDerivWithin_clm_eq_zero hs hq (n + 2) (by omega)
     simp [fderivWithin_congr hprev (hprev hp), fderivWithin_const_apply]
 
-/-- **Erratum 2a (`\eqref{Eq: 004}`, Section 2, line 226):** For `r = 0`, `κ₁(s, t) = s - t`,
+/-- **Erratum 2a ((4), Section 2, line 226):** For `r = 0`, `κ₁(s, t) = s - t`,
 `κ₂(s, t) = t - s`, and `x = 1`, we have `C_κ = 1` and `‖x‖∞ = 1`, yet `|(K x)''(1/2)| = 2 > 1`,
-showing the missing factor `3` in `\eqref{Eq: 004}` (repaired in
+showing the missing factor `3` in (4) (repaired in
 `abs_iteratedDerivWithin_fredholmContOp_le_three`). -/
 theorem erratum_eq004_constant_counterexample :
     let L₁ : (ℝ × ℝ) →L[ℝ] ℝ := ContinuousLinearMap.fst ℝ ℝ ℝ - ContinuousLinearMap.snd ℝ ℝ ℝ
@@ -1094,11 +1097,11 @@ theorem erratum_third_deriv_jump_counterexample :
   refine ⟨hκ, hd3, ?_⟩
   rw [h20_1, h20_2]; simp [x]
 
-/-- **Erratum 3 (`\eqref{Eq: 0018}`--`\eqref{Eq: 0022}`, lines 398, 401, 412, 415):** On
+/-- **Erratum 3 ((18)--(22), lines 398, 401, 412, 415):** On
 `(Fin 2 → ℂ, ‖·‖∞)`, the oblique projection `E(v) = (v₀ + 2 v₁, 0)` is idempotent with
 `‖u - E u‖ = 2 > 1 = dist(u, range E)` at `u = (0, 1)`, showing that `‖1 - E‖` (together with
 `‖φ_n‖` for non-unit eigenvectors and reversed `directedGap` in
-`\eqref{Eq: 0019}`/`\eqref{Eq: 0022}`) cannot be omitted (repaired in
+(19)/(22)) cannot be omitted (repaired in
 `norm_sub_proj_le_mul_directedGap` and `BanachOsborn.lean`). -/
 theorem erratum_oblique_projection_norm_counterexample :
     ∃ (E : (Fin 2 → ℂ) →L[ℂ] (Fin 2 → ℂ)) (u : Fin 2 → ℂ),
@@ -1146,5 +1149,84 @@ theorem erratum_oblique_projection_norm_counterexample :
         rw [Pi.sub_apply, hy1, sub_zero]; simp [u]
       exact h1.trans (norm_le_pi_norm (u - E.toLinearMap v) 1)
   exact ⟨E, u, hE_idem, hdiff_norm, hdist, by linarith⟩
+
+/-! ## 3. Insufficiency of `IsGreensKernel 0` (`C^2`) for `O(h^4)` at `r = 0` -/
+
+/-- **Formalization note (Lemma 4.8 / Theorem 4.10, `SKS-GR-ASR_v3.tex`, lines 903--952,
+`r = 0`):** There exist a `C^2` Green's kernel (`IsGreensKernel 0 κ₁ κ₂`) and a smooth
+`x ∈ C^∞([0, 1])` such that no constant `C` satisfies `‖K (I - Q_n) K (I - Q_n) x‖ ≤ C h⁴` for all
+`n ≥ 1`, proving that piecewise-`C^1` regularity of `∂_{ss} κ_i` (Kulkarni--Nidhin
+Proposition 3.7) is genuinely required at `r = 0`. -/
+theorem erratum_r0_c2_insufficient_for_oh4 :
+    ∃ (κ₁ κ₂ : ℝ × ℝ → ℝ) (hκ : IsGreensKernel 0 κ₁ κ₂) (x : C(unitIcc, ℝ)),
+      ContDiffOn ℝ ⊤ (fun t ↦ x (Set.projIcc 0 1 zero_le_one t)) unitIcc ∧
+      ¬ ∃ C : ℝ, ∀ (n : ℕ) (hn : 1 ≤ n),
+        ‖(fredholmLInfOp hκ)
+          ((1 - interpProjUnitLInf n 0 hn)
+            (unitContToLInf (fredholmLInfToCont hκ
+              ((1 - interpProjUnitLInf n 0 hn) (unitContToLInf x)))))‖ ≤
+          C * (meshStep n) ^ 4 := by
+  obtain ⟨κ₁, κ₂, hκ, x, hx_cd, hlb⟩ := r0Counterexample_lower_bound
+  refine ⟨κ₁, κ₂, hκ, x, hx_cd, ?_⟩
+  rintro ⟨C, hC⟩
+  have hpow_cubic : ∀ m : ℕ, (m : ℝ) ^ 3 ≤ 100 * (2 : ℝ) ^ m := by
+    intro m; induction m with
+    | zero => norm_num
+    | succ k ih =>
+      by_cases hk : k ≤ 4
+      · interval_cases k <;> norm_num
+      · have hk5 : (5 : ℝ) ≤ k := by exact_mod_cast Nat.lt_of_not_le hk
+        have hstep : ((k : ℝ) + 1) ^ 3 ≤ 2 * (k : ℝ) ^ 3 := by
+          have hk4 : 0 ≤ (k : ℝ) - 4 := by linarith
+          nlinarith [sq_nonneg (k : ℝ), mul_nonneg hk4 (sq_nonneg (k : ℝ)),
+            mul_nonneg hk4 (by positivity : (0 : ℝ) ≤ k)]
+        push_cast
+        rw [pow_succ' (2 : ℝ) k]
+        linarith
+  let M : ℝ := max C 1
+  have hM : 0 < M := lt_of_lt_of_le zero_lt_one (le_max_right C 1)
+  obtain ⟨q, hq⟩ := exists_nat_gt (100 * M * (2 * Real.pi) ^ 3 / 800)
+  let n : ℕ := 2 ^ (q + 1)
+  have hn : 1 ≤ n := Nat.one_le_pow _ _ (by norm_num)
+  have h1 := (hlb q).trans (hC n hn)
+  have hh : 0 < meshStep n := meshStep_pos hn
+  have hh_pow : (meshStep n) ^ 3 ≠ 0 := (pow_pos hh 3).ne'
+  have hpi : 0 < (2 * Real.pi) ^ 3 := by positivity
+  have hq1 : (0 : ℝ) < q + 1 := by positivity
+  have h2 : 800 * (meshStep n) ^ 3 / ((q + 1 : ℝ) ^ 2 * (2 * Real.pi) ^ 3) ≤
+      (M * meshStep n) * (meshStep n) ^ 3 := by
+    refine h1.trans ?_
+    rw [mul_assoc, show meshStep n * (meshStep n) ^ 3 = (meshStep n) ^ 4 by ring]
+    exact mul_le_mul_of_nonneg_right (le_max_left C 1) (pow_nonneg hh.le 4)
+  have h3 : 800 / ((q + 1 : ℝ) ^ 2 * (2 * Real.pi) ^ 3) ≤ M * meshStep n := by
+    have hdiv := div_le_div_of_nonneg_right h2 (pow_nonneg hh.le 3)
+    have hL : (800 * (meshStep n) ^ 3 / ((q + 1 : ℝ) ^ 2 * (2 * Real.pi) ^ 3)) /
+        (meshStep n) ^ 3 = 800 / ((q + 1 : ℝ) ^ 2 * (2 * Real.pi) ^ 3) := by
+      field_simp [hh_pow]
+    have hR : ((M * meshStep n) * (meshStep n) ^ 3) / (meshStep n) ^ 3 = M * meshStep n := by
+      field_simp [hh_pow]
+    linarith
+  have h4 : 800 ≤ M * (2 * Real.pi) ^ 3 * ((q + 1 : ℝ) ^ 2 / (2 : ℝ) ^ (q + 1)) := by
+    have hm_eq : meshStep n = ((2 : ℝ) ^ (q + 1))⁻¹ := by
+      rw [meshStep_def]; dsimp [n]; push_cast; rw [one_div]
+    rw [hm_eq] at h3
+    have hden : 0 < (q + 1 : ℝ) ^ 2 * (2 * Real.pi) ^ 3 := by positivity
+    rw [div_le_iff₀ hden] at h3
+    nlinarith [div_eq_mul_inv ((q + 1 : ℝ) ^ 2) ((2 : ℝ) ^ (q + 1))]
+  have hcub := hpow_cubic (q + 1)
+  have hfrac : (q + 1 : ℝ) ^ 2 / (2 : ℝ) ^ (q + 1) ≤ 100 / (q + 1 : ℝ) := by
+    push_cast at hcub ⊢
+    rw [div_le_div_iff₀ (by positivity) hq1]
+    nlinarith
+  have h5 : 800 ≤ M * (2 * Real.pi) ^ 3 * (100 / (q + 1 : ℝ)) :=
+    h4.trans (mul_le_mul_of_nonneg_left hfrac (by positivity))
+  have h6 : 800 * (q + 1 : ℝ) ≤ 100 * M * (2 * Real.pi) ^ 3 := by
+    have := (mul_le_mul_of_nonneg_right h5 hq1.le)
+    field_simp [hq1.ne'] at this
+    linarith
+  have h7 : 100 * M * (2 * Real.pi) ^ 3 < 800 * (q + 1 : ℝ) := by
+    rw [div_lt_iff₀ (by norm_num : (0 : ℝ) < 800)] at hq
+    linarith
+  linarith
 
 end Papers.arxiv_2602_16191

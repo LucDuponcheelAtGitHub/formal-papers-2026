@@ -29,8 +29,8 @@ import TauCeti.Geometry.Manifold.VectorField.Regularity
 /-!
 # Poincaré-Ball Pullback, Regular-Ball Evolution Systems, and Stationary Erratum
 
-Formalization of the Poincaré-ball PDE pullback (`\eqref{eq:poincare_equation}`, Section III.D)
-and Appendix A (`\label{app:numerics}`) regular-ball first-order evolution systems of
+Formalization of the Poincaré-ball PDE pullback (Eq. (26), Section III.D)
+and Appendix A ("Numerical method") regular-ball first-order evolution systems of
 `arXiv:2608.08863v1` (`paper.tex`), proved under standard Lean
 axioms:
 

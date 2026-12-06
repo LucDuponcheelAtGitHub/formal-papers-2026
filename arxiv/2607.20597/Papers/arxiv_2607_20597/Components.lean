@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zbigniew Jelonek, "On mappings with
-   Jacobian one", arXiv:2607.20597, https://arxiv.org/abs/2607.20597. Original paper copyright
+   Jacobian one", arXiv:2607.20597v2, https://arxiv.org/abs/2607.20597. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,9 +19,9 @@ import Mathlib.Topology.GDelta.Basic
 # Irreducible Components of $X(n, d)$, Generic Counterexamples, and Main Theorem
 
 This module completes the formalization of Zbigniew Jelonek's *On mappings with Jacobian one*
-(`arXiv:2607.20597`), proving Jelonek's Main Theorem and Main Corollary from the Zariski closedness
-of `AVar n d` (`Closedness.lean`) and the `SL_n(ℂ)`-orbit dimension bound (`LinearOrbit.lean`).
-Every declaration in this module uses only standard Lean axioms.
+(`arXiv:2607.20597v2`), proving Jelonek's Main Theorem and Main Corollary from the Zariski
+closedness of `AVar n d` (`Closedness.lean`) and the `SL_n(ℂ)`-orbit dimension bound
+(`LinearOrbit.lean`). Every declaration in this module uses only standard Lean axioms.
 
 ## Main declarations
 
@@ -35,24 +35,27 @@ Every declaration in this module uses only standard Lean axioms.
   the component dichotomy and the `n ^ 2 - 1` Krull dimension lower bound for every Zariski
   irreducible component `Y` of `XVar n d`.
 - `Papers.arxiv_2607_20597.generic_counterexample_of_isIrreducible_XVar_of_not_bound`,
+  `Papers.arxiv_2607_20597.generic_counterexample_of_isIrreducible_XVar_three_seven`,
   `Papers.arxiv_2607_20597.generic_counterexample_of_isIrreducible_XVar_three_six`: **Jelonek's
-  Main Corollary** under irreducibility of `XVar n d` and either
-  `¬ MvPolynomial.JacobianConjectureBound ℂ n d` or (`3 ≤ n`, `6 ≤ d`, and
-  `¬ MvPolynomial.JacobianConjectureBound ℂ 3 6`).
+  Main Corollary** under irreducibility of `XVar n d` and
+  `¬ MvPolynomial.JacobianConjectureBound ℂ n d`, (`3 ≤ n`, `7 ≤ d`, and
+  `¬ MvPolynomial.JacobianConjectureBound ℂ 3 7`, matching `arXiv:2607.20597v2`), or the
+  preserved `(3, 6)` specialization.
 - `Papers.arxiv_2607_20597.joint_nonvacuity_component_fin_two_one`,
+  `Papers.arxiv_2607_20597.joint_nonvacuity_component_three_seven`,
   `Papers.arxiv_2607_20597.joint_nonvacuity_component_three_six`: concrete intended-domain
-  joint-satisfiability witnesses for `(n, d) = (2, 1)` and `(n, d) = (3, 6)`.
+  joint-satisfiability witnesses for `(n, d) = (2, 1)`, `(3, 7)`, and `(3, 6)`.
 
 ## Source correspondence
 
-- Zbigniew Jelonek, *On mappings with Jacobian one*, `arXiv:2607.20597`
-  (`jacobian-copy.tex`, Section 2, lines 107–120):
-  - Main Theorem (lines 107–112): `component_dichotomy_and_dim` (using
+- Zbigniew Jelonek, *On mappings with Jacobian one*, `arXiv:2607.20597v2`
+  (`jacobian-copy.tex`, Section 2, lines 120–133):
+  - Theorem 2.2 (lines 120–125): `component_dichotomy_and_dim` (using
     `dichotomy_subset_or_open_dense_diff_AVar` and `le_topologicalKrullDim_component_XVar`).
-  - Main Corollary (lines 114–120, conditional on `\cite{cjc}`):
-    `generic_counterexample_of_isIrreducible_XVar_three_six` (derived via
+  - Corollary 2.3 (lines 127–133, conditional on the unrefereed communication `\cite{cjc}`):
+    `generic_counterexample_of_isIrreducible_XVar_three_seven` (derived via
     `generic_counterexample_of_isIrreducible_XVar_of_not_bound` and
-    `not_XVar_subset_AVar_of_not_jacobianConjectureBound_three_six`).
+    `not_XVar_subset_AVar_of_not_jacobianConjectureBound_three_seven`).
 
 ## Formalization Notes
 
@@ -148,7 +151,7 @@ theorem dichotomy_subset_or_open_dense_diff_AVar {n d : ℕ} {Y : Set (OmegaSpac
 
 /-! ### 2. Jelonek's Main Theorem and Main Corollary -/
 
-/-- **Jelonek's Main Theorem** (`arXiv:2607.20597`, Section 2, Theorem): for every `n d : ℕ`
+/-- **Jelonek's Main Theorem** (`arXiv:2607.20597v2`, Section 2, Theorem 2.2): for every `n d : ℕ`
 and every Zariski irreducible component `Y` of `XVar n d` (`X(n, d)`), either `Y ⊆ AVar n d`
 (so `Y` consists entirely of polynomial automorphisms), or `Y \ AVar n d` is nonempty,
 Zariski-open, and Zariski-dense in `Y` (equivalently `Y ∩ AVar n d` is nowhere dense in `Y`) with
@@ -179,7 +182,8 @@ theorem component_dichotomy_and_dim (n d : ℕ) {Y : Set (OmegaSpace n d)}
   exact ⟨dichotomy_subset_or_open_dense_diff_AVar hY_sub hY_irr,
     le_topologicalKrullDim_component_XVar n d hY⟩
 
-/-- General conditional form of Jelonek's Corollary: if `XVar n d` is Zariski irreducible and
+/-- General conditional form of Jelonek's Corollary (`arXiv:2607.20597v2`, Section 2,
+Corollary 2.3): if `XVar n d` is Zariski irreducible and
 `MvPolynomial.JacobianConjectureBound ℂ n d` fails, then `XVar n d \ AVar n d` is nonempty,
 Zariski-open, and Zariski-dense in `XVar n d` (`XVar n d ∩ AVar n d` is nowhere dense in
 `XVar n d`), and every element of `XVar n d \ AVar n d` is a counterexample to the Jacobian
@@ -188,19 +192,20 @@ theorem generic_counterexample_of_isIrreducible_XVar_of_not_bound {n d : ℕ}
     (hX_irr : @IsIrreducible (OmegaSpace n d)
       (AlgebraicGeometry.affineZariskiTopology ℂ (BoundedPolyCoord n d)) (XVar n d))
     (h_not : ¬ MvPolynomial.JacobianConjectureBound ℂ n d) :
-    let U : Set (XVar n d) := {F : XVar n d | F.1 ∉ AVar n d}
     @IsOpen (XVar n d)
       (@instTopologicalSpaceSubtype _ _
-        (AlgebraicGeometry.affineZariskiTopology ℂ (BoundedPolyCoord n d))) U ∧
-    U.Nonempty ∧
+        (AlgebraicGeometry.affineZariskiTopology ℂ (BoundedPolyCoord n d)))
+      {F : XVar n d | F.1 ∉ AVar n d} ∧
+    ({F : XVar n d | F.1 ∉ AVar n d} : Set (XVar n d)).Nonempty ∧
     @Dense (XVar n d)
       (@instTopologicalSpaceSubtype _ _
-        (AlgebraicGeometry.affineZariskiTopology ℂ (BoundedPolyCoord n d))) U ∧
+        (AlgebraicGeometry.affineZariskiTopology ℂ (BoundedPolyCoord n d)))
+      {F : XVar n d | F.1 ∉ AVar n d} ∧
     @IsNowhereDense (XVar n d)
       (@instTopologicalSpaceSubtype _ _
         (AlgebraicGeometry.affineZariskiTopology ℂ (BoundedPolyCoord n d)))
       {F : XVar n d | F.1 ∈ AVar n d} ∧
-    ∀ F ∈ U, IsJacobianCounterexample F.1 := by
+    ∀ F ∈ ({F : XVar n d | F.1 ∉ AVar n d} : Set (XVar n d)), IsJacobianCounterexample F.1 := by
   have hmem : XVar n d ∈ AlgebraicGeometry.affineZariskiIrreducibleComponents (XVar n d) := by
     rw [AlgebraicGeometry.affineZariskiIrreducibleComponents_of_isIrreducible hX_irr]
     rfl
@@ -208,12 +213,39 @@ theorem generic_counterexample_of_isIrreducible_XVar_of_not_bound {n d : ℕ}
     rwa [XVar_subset_AVar_iff_jacobianConjectureBound]
   exact (component_dichotomy_and_dim n d hmem).1.resolve_left hnot_sub
 
-/-- **Jelonek's Main Corollary** (`arXiv:2607.20597`, Section 2, Corollary, conditional on the
-unrefereed counterexample claim `\cite{cjc}` in degree `6` and dimension `3`): if `XVar n d` is
-Zariski irreducible, `3 ≤ n`, `6 ≤ d`, and `¬ MvPolynomial.JacobianConjectureBound ℂ 3 6`, then
+/-- **Jelonek's Main Corollary** (`arXiv:2607.20597v2`, Section 2, Corollary 2.3, conditional on the
+unrefereed counterexample claim `\cite{cjc}` in dimension `3` and degree `7`): if `XVar n d` is
+Zariski irreducible, `3 ≤ n`, `7 ≤ d`, and `¬ MvPolynomial.JacobianConjectureBound ℂ 3 7`, then
 a Zariski-generic element of `XVar n d` is a counterexample to the Jacobian conjecture (the set
 `XVar n d \ AVar n d` is nonempty, Zariski-open, and Zariski-dense in `XVar n d`, while
 `XVar n d ∩ AVar n d` is nowhere dense in `XVar n d`). -/
+theorem generic_counterexample_of_isIrreducible_XVar_three_seven {n d : ℕ}
+    (hn : 3 ≤ n) (hd : 7 ≤ d)
+    (hX_irr : @IsIrreducible (OmegaSpace n d)
+      (AlgebraicGeometry.affineZariskiTopology ℂ (BoundedPolyCoord n d)) (XVar n d))
+    (h_cjc : ¬ MvPolynomial.JacobianConjectureBound ℂ 3 7) :
+    @IsOpen (XVar n d)
+      (@instTopologicalSpaceSubtype _ _
+        (AlgebraicGeometry.affineZariskiTopology ℂ (BoundedPolyCoord n d)))
+      {F : XVar n d | F.1 ∉ AVar n d} ∧
+    ({F : XVar n d | F.1 ∉ AVar n d} : Set (XVar n d)).Nonempty ∧
+    @Dense (XVar n d)
+      (@instTopologicalSpaceSubtype _ _
+        (AlgebraicGeometry.affineZariskiTopology ℂ (BoundedPolyCoord n d)))
+      {F : XVar n d | F.1 ∉ AVar n d} ∧
+    @IsNowhereDense (XVar n d)
+      (@instTopologicalSpaceSubtype _ _
+        (AlgebraicGeometry.affineZariskiTopology ℂ (BoundedPolyCoord n d)))
+      {F : XVar n d | F.1 ∈ AVar n d} ∧
+    ∀ F ∈ ({F : XVar n d | F.1 ∉ AVar n d} : Set (XVar n d)), IsJacobianCounterexample F.1 :=
+  generic_counterexample_of_isIrreducible_XVar_of_not_bound hX_irr
+    (MvPolynomial.not_jacobianConjectureBound_mono hn (by decide) hd h_cjc)
+
+/-- Preserved `(3, 6)` specialization of **Jelonek's Main Corollary**: if `XVar n d` is Zariski
+irreducible, `3 ≤ n`, `6 ≤ d`, and `¬ MvPolynomial.JacobianConjectureBound ℂ 3 6`, then a
+Zariski-generic element of `XVar n d` is a counterexample to the Jacobian conjecture. (See
+`generic_counterexample_of_isIrreducible_XVar_three_seven` for the `n ≥ 3, d ≥ 7` statement in
+`arXiv:2607.20597v2`.) -/
 theorem generic_counterexample_of_isIrreducible_XVar_three_six {n d : ℕ}
     (hn : 3 ≤ n) (hd : 6 ≤ d)
     (hX_irr : @IsIrreducible (OmegaSpace n d)
@@ -257,10 +289,29 @@ theorem joint_nonvacuity_component_fin_two_one :
   have hthm := component_dichotomy_and_dim 2 1 hmem
   exact ⟨hmem, (XVar_one_eq_AVar_one 2).subset, hthm.2⟩
 
-/-- Joint non-vacuity witness at `(n, d) = (3, 6)`: `XVar 3 6` contains a nonlinear quadratic shear
-automorphism of exact total degree `2`, `AVar 3 6` is Zariski closed, and `XVar 3 6` admits at
-least one Zariski irreducible component `Y` satisfying `component_dichotomy_and_dim 3 6` with
+/-- Joint non-vacuity witness at `(n, d) = (3, 7)`: `XVar 3 7` contains a nonlinear quadratic shear
+automorphism of exact total degree `2`, `AVar 3 7` is Zariski closed, and `XVar 3 7` admits at
+least one Zariski irreducible component `Y` satisfying `component_dichotomy_and_dim 3 7` with
 dimension lower bound `8 = 3 ^ 2 - 1 ≤ topologicalKrullDim Y`. -/
+theorem joint_nonvacuity_component_three_seven :
+    @IsClosed (OmegaSpace 3 7)
+      (AlgebraicGeometry.affineZariskiTopology ℂ (BoundedPolyCoord 3 7)) (AVar 3 7) ∧
+    (∃ F ∈ AVar 3 7, (polyOf F 0).totalDegree = 2) ∧
+    ∃ Y ∈ AlgebraicGeometry.affineZariskiIrreducibleComponents (XVar 3 7),
+      ((3 ^ 2 - 1 : ℕ) : WithBot ℕ∞) ≤
+        @topologicalKrullDim Y
+          (@instTopologicalSpaceSubtype _ _
+            (AlgebraicGeometry.affineZariskiTopology ℂ (BoundedPolyCoord 3 7))) := by
+  refine ⟨isClosed_affineZariski_AVar 3 7,
+    exists_quadratic_shear_mem_AVar (by decide) (by decide), ?_⟩
+  obtain ⟨Y, hY⟩ := nonempty_irreducibleComponents_XVar (n := 3) (d := 7) (by decide)
+  exact ⟨Y, hY, (component_dichotomy_and_dim 3 7 hY).2⟩
+
+/-- Preserved joint non-vacuity witness at `(n, d) = (3, 6)`: `XVar 3 6` contains a nonlinear
+quadratic shear automorphism of exact total degree `2`, `AVar 3 6` is Zariski closed, and
+`XVar 3 6` admits at least one Zariski irreducible component `Y` satisfying
+`component_dichotomy_and_dim 3 6` with dimension lower bound
+`8 = 3 ^ 2 - 1 ≤ topologicalKrullDim Y`. -/
 theorem joint_nonvacuity_component_three_six :
     @IsClosed (OmegaSpace 3 6)
       (AlgebraicGeometry.affineZariskiTopology ℂ (BoundedPolyCoord 3 6)) (AVar 3 6) ∧

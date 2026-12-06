@@ -266,7 +266,7 @@ theorem card_replayState (ℓ : ℕ) (M : Type*) [Fintype M] :
     BoundedBuf.card_boundedBuf, mul_assoc]
 
 /-- Transition relation of the replay gadget `R_ℓ(c)` (`def:replay`, `main.tex:610-682`). -/
-def replayTr {ChanId M : Type*} (cid : ChanId) (ℓ : ℕ) :
+@[expose] def replayTr {ChanId M : Type*} (cid : ChanId) (ℓ : ℕ) :
     ReplayState ℓ M → Option (ChannelAction ChanId M) → ReplayState ℓ M → Prop
   -- 1. Observe: (Consume, n, b) --c?⟨m⟩--> (Consume, n-1, b·m) for n > 1, |b| < ℓ
   | .consume n b, some (.peek c m), .consume n' b' =>
@@ -386,6 +386,20 @@ theorem replayGadget_outputs {PropVar ChanId M : Type*} [Finite M]
     (replayGadget (PropVar := PropVar) (M := M) cid ℓ done).outputs = sendActions cid := by
   rfl
 
+@[simp]
+theorem replayGadget_init {PropVar ChanId M : Type*} [Finite M]
+    (cid : ChanId) (ℓ : ℕ) (done : PropVar) :
+    (replayGadget (PropVar := PropVar) (M := M) cid ℓ done).init =
+      .consume ⟨ℓ, Nat.lt_succ_self ℓ⟩ BoundedBuf.empty := by
+  rfl
+
+theorem replayGadget_tr_iff {PropVar ChanId M : Type*} [Finite M]
+    (cid : ChanId) (ℓ : ℕ) (done : PropVar)
+    (s s' : ReplayState ℓ M) (α : Option (ChannelAction ChanId M)) :
+    (replayGadget (PropVar := PropVar) (M := M) cid ℓ done).Tr s α s' ↔
+      replayTr cid ℓ s α s' :=
+  Iff.rfl
+
 /-! ### Reorder Gadget `O_ℓ(c)` (`def:reorder`) -/
 
 /-- State space `{Init} ∪ ({Consume} × {0, ..., ℓ} × Buf_ℓ(M)) ∪ ({Replay} × Buf_ℓ(M)) ∪ {End}`
@@ -439,7 +453,7 @@ theorem card_reorderState (ℓ : ℕ) (M : Type*) [Fintype M] :
   omega
 
 /-- Transition relation of the reorder gadget `O_ℓ(c)` (`def:reorder`, `main.tex:728-780`). -/
-def reorderTr {ChanId M : Type*} (cid : ChanId) (ℓ : ℕ) :
+@[expose] def reorderTr {ChanId M : Type*} (cid : ChanId) (ℓ : ℕ) :
     ReorderState ℓ M → Option (ChannelAction ChanId M) → ReorderState ℓ M → Prop
   -- 1. Pass: Init --skip(c)--> Init
   | .init, some (.skip c), .init => c = cid
@@ -536,6 +550,19 @@ theorem reorderGadget_outputs {PropVar ChanId M : Type*} [Finite M]
     (cid : ChanId) (ℓ : ℕ) (done : PropVar) :
     (reorderGadget (PropVar := PropVar) (M := M) cid ℓ done).outputs = sendActions cid := by
   rfl
+
+@[simp]
+theorem reorderGadget_init {PropVar ChanId M : Type*} [Finite M]
+    (cid : ChanId) (ℓ : ℕ) (done : PropVar) :
+    (reorderGadget (PropVar := PropVar) (M := M) cid ℓ done).init = .init := by
+  rfl
+
+theorem reorderGadget_tr_iff {PropVar ChanId M : Type*} [Finite M]
+    (cid : ChanId) (ℓ : ℕ) (done : PropVar)
+    (s s' : ReorderState ℓ M) (α : Option (ChannelAction ChanId M)) :
+    (reorderGadget (PropVar := PropVar) (M := M) cid ℓ done).Tr s α s' ↔
+      reorderTr cid ℓ s α s' :=
+  Iff.rfl
 
 /-! ### Theorem (`prop:finite`): Finiteness of All Three Gadgets -/
 

@@ -47,11 +47,10 @@ Codimension-Three Riesz Reduction*):
 
 Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v1`):
 - Section 8.1: `lem:mixed-cell-spectrum`
-  (`\eqref{eq:mixed-cell-eigenvalues}`).
+  (mixed Neumann–Dirichlet cell eigenvalues and separated eigenmodes).
 - Section 8.2: `def:plate-scale-saturation`,
-  `prop:spectral-selection-cube` (`\eqref{eq:lateral-gap-upper-bound}`,
-  `\eqref{eq:max-lateral-gap}`, `\eqref{eq:cube-equality-condition}`),
-  `cor:aspect-ratio-gap` (`\eqref{eq:aspect-ratio-gap-ratio}`).
+  `prop:spectral-selection-cube` (lateral gap upper bound, maximum, and cubical equality),
+  `cor:aspect-ratio-gap` (aspect-ratio spectral gap).
 
 ## Formalization Notes
 

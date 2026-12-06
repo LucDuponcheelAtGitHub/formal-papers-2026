@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wai-Keong Mok, Tobias Haug, Wen Wei Ho,
    John Preskill, "Nature is stingy: Universality of Scrooge ensembles in quantum many-body
-   systems", arXiv:2601.00266 (v1), https://arxiv.org/abs/2601.00266, DOI:
+   systems", arXiv:2601.00266 (v3), https://arxiv.org/abs/2601.00266, DOI:
    https://doi.org/10.1103/tb52-jxmx. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,13 +13,13 @@ module
 
 public import PaperLib.InformationTheory.UnitaryDesign.HaarSphereMoment
 public import Papers.arxiv_2601_00266.Defs
-public import Papers.arxiv_2601_00266.ScrambledProxyBounds
 public import Papers.arxiv_2601_00266.ScrambledUnitaryDesign
-public import Papers.arxiv_2601_00266.ScroogeMomentProperties
 
 import Papers.arxiv_2601_00266.MomentApprox
 import Papers.arxiv_2601_00266.ScrambledOverlap
+import Papers.arxiv_2601_00266.ScrambledProxyBounds
 import Papers.arxiv_2601_00266.ScroogeApprox
+import Papers.arxiv_2601_00266.ScroogeMomentProperties
 import TauCeti.Analysis.Matrix.L2OpNorm
 import TauCeti.Topology.Algebra.UnitaryGroup
 import TauCeti.Topology.Instances.Matrix
@@ -27,21 +27,21 @@ import TauCeti.Topology.Instances.Matrix
 /-!
 # Proxy Trace-Norm and Normalization Error Bounds under `2k`-Design Scrambling
 
-Formalization of `arXiv:2601.00266v1` (`main_v7.tex`, App. E Eqs. (2245)–(2271)): symmetric-subspace
+Formalization of `arXiv:2601.00266v3` (`main_v8.tex`, App. E l.2288–2317): symmetric-subspace
 conversion of the proxy Hilbert–Schmidt variance bound to trace norm, integrability and unit trace
 norm of scrambled `projectedMoment`, and the relative-error `2k`-design normalization error bound
 comparing `projectedMoment` against the uniform-weight `unnormalizedProjectedMoment`.
 
 ## Main declarations
-* `scrambled_2kdesign_proxy_traceNorm_le`: proxy trace-norm bound (`App. E Eqs. (2245)–(2247)`).
+* `scrambled_2kdesign_proxy_traceNorm_le`: proxy trace-norm bound (`App. E l.2288–2293`).
 * `traceNorm_projectedMoment_eq_one`, `integrable_projectedMoment_entry`,
   `aestronglyMeasurable_traceNorm_projected_sub_unnormalized`: normalization and measurability
   infrastructure for scrambled projected moments.
 * `scrambled_2kdesign_norm_sub_proxy_le`: relative-error `2k`-design normalization error bound
-  (`App. E Eqs. (2252)–(2271)`).
+  (`App. E l.2294–2317`).
 
 ## Source correspondence
-`main_v7.tex` (`arXiv:2601.00266v1`): App. E Eqs. (2245)–(2271).
+`main_v8.tex` (`arXiv:2601.00266v3`): App. E l.2288–2317.
 
 ## Formalization Notes
 None.
@@ -57,8 +57,8 @@ namespace Papers.arxiv_2601_00266
 
 /-! ### 1. Proxy trace-norm bound -/
 
-/-- **Relative `2k`-design proxy trace-norm bound (`arXiv:2601.00266v1`, App. E
-Eqs. (2245)–(2247)).** Converts `scrambled_2kdesign_proxy_hsNorm_sq_le` to trace norm on the
+/-- **Relative `2k`-design proxy trace-norm bound (`arXiv:2601.00266v3`, App. E
+l.2288–2293).** Converts `scrambled_2kdesign_proxy_hsNorm_sq_le` to trace norm on the
 symmetric subspace via `traceNorm_le_sqrt_symSubspaceDim_mul_hsNorm` and Cauchy–Schwarz. -/
 theorem scrambled_2kdesign_proxy_traceNorm_le {Ω dA dB : Type*}
     [MeasurableSpace Ω] [Fintype dA] [DecidableEq dA] [Fintype dB] [DecidableEq dB]
@@ -635,7 +635,7 @@ private lemma scrambled_2kdesign_norm_sub_proxy_term {Ω dA dB : Type*}
     _ = (1 / DB) * Real.sqrt Rbnd := by
         rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (one_div_nonneg.mpr hDB_pos.le)]
 
-/-- **Normalization error bound (`arXiv:2601.00266v1`, App. E Eqs. (2252)–(2271)).** For any
+/-- **Normalization error bound (`arXiv:2601.00266v3`, App. E l.2294–2317).** For any
 relative-error unitary `2k`-design `(μ, U)` on `dB`, bounds the expected trace distance between the
 normalized projected `k`-th moment and the uniform-weight proxy moment. -/
 theorem scrambled_2kdesign_norm_sub_proxy_le {Ω dA dB : Type*}

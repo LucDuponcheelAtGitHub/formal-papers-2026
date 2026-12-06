@@ -41,7 +41,7 @@ the remaining App. D.2 statement discrepancy in `arXiv:2601.00266v3` (`main_v8.t
 
 ## Source correspondence
 `main_v8.tex` (`arXiv:2601.00266v3`): Sec. III.B.2
-(`\label{prop:scrooge_from_temporal}`, lines 519–521) and App. D.2 (lines 2045–2119, with
+(Proposition 1, lines 519–521) and App. D.2 (lines 2045–2119, with
 theorem statement at lines 2070–2085 and `\Delta_\beta` at line 2077).
 
 ## Formalization Notes

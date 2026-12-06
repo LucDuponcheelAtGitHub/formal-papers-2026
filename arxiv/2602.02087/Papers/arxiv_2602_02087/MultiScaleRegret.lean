@@ -559,6 +559,7 @@ theorem multiScale_combSwapRegret_le_of_interval_bound {d T K H : ℕ} {A : Fins
 /-- Horizon-free causal step of the Doubling Trick: round `t` (0-indexed) belongs to dyadic epoch
 $i = \lfloor \log_2(t + 1) \rfloor$ covering rounds $[2^i - 1, 2^{i+1} - 1)$ of length $2^i$, and
 evaluates `algFam (2 ^ i)` solely on the intra-epoch history since round $2^i - 1$. -/
+@[nolint defsWithUnderscore]
 def doublingTrickStep {d : ℕ} {A : Finset (Fin d → ℝ)}
     (algFam : (N : ℕ) → BanditLearner A N)
     (t : ℕ) (histA : Fin t → A) (histR : Fin t → ℝ) : PMF A :=
@@ -601,6 +602,7 @@ theorem doublingTrickStep_def {d : ℕ} {A : Finset (Fin d → ℝ)}
           omega⟩) := by rfl
 
 /-- Horizon-$T$ restriction of the horizon-free `doublingTrickStep` anytime bandit learner. -/
+@[nolint defsWithUnderscore]
 def doublingTrickLearner {d : ℕ} {A : Finset (Fin d → ℝ)}
     (algFam : (N : ℕ) → BanditLearner A N) (T : ℕ) : BanditLearner A T :=
   fun t histA histR ↦ doublingTrickStep algFam t.1 histA histR
@@ -619,6 +621,7 @@ theorem doublingTrickLearner_apply {d : ℕ} {A : Finset (Fin d → ℝ)}
 
 /-- Reward sequence for dyadic epoch $i$ of length $2^i$, equal to $R_{(2^i - 1) + s}$ before
 horizon $T$ and padded with $0$ after $T$. -/
+@[nolint defsWithUnderscore]
 def epochPaddedReward {d T : ℕ} (R : Fin T → Fin d → ℝ) (i : ℕ) : Fin (2 ^ i) → Fin d → ℝ :=
   fun s ↦ if h : (2 ^ i - 1) + s.1 < T then R ⟨(2 ^ i - 1) + s.1, h⟩ else 0
 
@@ -1117,6 +1120,7 @@ private theorem dyadic_harmonic_sum_le {T : ℕ} (hT : 3 ≤ T) :
 
 /-- Explicit universal constant $72 C + 4 \max(N_0, 4)$ for the Doubling Trick anytime swap-regret
 upper bound. -/
+@[nolint defsWithUnderscore]
 def doublingTrickRegretConst (C : ℝ) (N₀ : ℕ) : ℝ :=
   72 * C + 4 * ((max N₀ 4 : ℕ) : ℝ)
 

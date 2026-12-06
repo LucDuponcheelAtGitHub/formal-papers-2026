@@ -1,0 +1,25 @@
+✔ [8426/8446] Built Papers.arxiv_2601_17145.Defs (7.2s)
+✔ [8428/8446] Built Papers.arxiv_2601_17145.SchattenRandomization (8.1s)
+✔ [8430/8446] Built Papers.arxiv_2601_17145.StructuralIdentities (8.3s)
+✔ [8432/8446] Built Papers.arxiv_2601_17145.GaussianRounding (12s)
+✔ [8434/8446] Built Papers.arxiv_2601_17145.GramSchmidtWalk (14s)
+✔ [8436/8446] Built Papers.arxiv_2601_17145.MSEBounds (9.1s)
+✔ [8438/8446] Built Papers.arxiv_2601_17145.MSEGeneralizations (5.2s)
+✔ [8440/8446] Built Papers.arxiv_2601_17145.MinBisection (12s)
+✔ [8442/8446] Built Papers.arxiv_2601_17145.GSWGuarantees (9.1s)
+✔ [8444/8446] Built Papers.arxiv_2601_17145.Counterexamples (7.2s)
+Build completed successfully (8446 jobs).
+duplicate-declarations: checked 10 local modules and 6628 dependency modules; no duplicate declarations.
+axioms: audited 896 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.Computability.raghavendra_tan_minBisection"]
+[«arxiv-2601-17145»/Papers_arxiv_2601_17145:default] Axiom audit: 4439 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.Computability.Complexity.RaghavendraTan.0.PaperLib.Computability.raghavendra_tan_minBisection.megatheoremAx, propext]
+-- Found 2 errors in 2337 declarations (plus 2102 automatically generated ones) in «arxiv-2601-17145»/Papers_arxiv_2601_17145:default with 15 linters
+
+/- The `unusedArguments` linter reports:
+UNUSED ARGUMENTS.
+This linter can be disabled with `@[nolint unusedArguments]`. -/
+-- PaperLib.Optimization.Conic.SymmFrobenius
+/paperlib/PaperLib/Optimization/Conic/SymmFrobenius.lean:308:1: error: @Matrix.SymmFrobenius.posSemidef_toMatrix_outerSelf 1 unused argument:
+  argument 2: [Finite n]
+/paperlib/PaperLib/Optimization/Conic/SymmFrobenius.lean:313:1: error: @Matrix.SymmFrobenius.posSemidef_toMatrix_symmSingle_self 1 unused argument:
+  argument 2: [Finite n]

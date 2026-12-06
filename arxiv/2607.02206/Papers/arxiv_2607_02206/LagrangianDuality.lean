@@ -61,6 +61,7 @@ variable {𝒳 𝒜 𝒴 : Type*} [Fintype 𝒜] [Nonempty 𝒜] [MeasurableSpac
 
 /-- Pointwise Lagrangian supremum $m_\beta(x) := \sup_{s \in [0, 1]} \{\theta(x, s) + \beta s\}$
 (`06_appendix.tex:531`). -/
+@[nolint defsWithUnderscore]
 noncomputable def mBeta (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
     (β : ℝ) (x : 𝒳) : ℝ :=
   sSup ((fun s : ℝ ↦ theta κ u u_max x s + β * s) '' Set.Icc (0 : ℝ) 1)
@@ -74,6 +75,7 @@ theorem mBeta_def (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 →
 /-- Pointwise maximizer set
 $S(x, \beta) := \{s \in [0, 1] \mid \theta(x, s) + \beta s = m_\beta(x)\}$
 (`06_appendix.tex:160, 535`). -/
+@[nolint defsWithUnderscore]
 def maximizerSet (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
     (x : 𝒳) (β : ℝ) : Set ℝ :=
   {s ∈ Set.Icc (0 : ℝ) 1 | theta κ u u_max x s + β * s = mBeta κ u u_max β x}
@@ -95,6 +97,7 @@ theorem mem_maximizerSet_iff (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 �
 
 /-- Lower endpoint $t_{\mathrm{low}}(x, \beta) := \inf S(x, \beta)$
 (`06_appendix.tex:162, 539`). -/
+@[nolint defsWithUnderscore]
 noncomputable def tLow (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
     (x : 𝒳) (β : ℝ) : ℝ := sInf (maximizerSet κ u u_max x β)
 
@@ -105,6 +108,7 @@ theorem tLow_def (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → 
 
 /-- Upper endpoint $t_{\mathrm{high}}(x, \beta) := \sup S(x, \beta)$
 (`06_appendix.tex:162, 539`). -/
+@[nolint defsWithUnderscore]
 noncomputable def tHigh (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
     (x : 𝒳) (β : ℝ) : ℝ := sSup (maximizerSet κ u u_max x β)
 
@@ -396,6 +400,7 @@ theorem eq_tLow_of_mem_maximizerSet_of_subsingleton (κ : 𝒳 → Measure (𝒜
   hsub hs (tLow_mem_maximizerSet κ hu hmin hmax)
 
 /-- Canonical `unitInterval`-valued version of `tLow` (clamped onto `[0, 1]`). -/
+@[nolint defsWithUnderscore]
 noncomputable def tLowUI (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
     (x : 𝒳) (β : ℝ) : unitInterval :=
   ⟨max 0 (min 1 (tLow κ u u_max x β)), ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩⟩
@@ -414,6 +419,7 @@ theorem tLowUI_coe (κ : 𝒳 → Measure (𝒜 → 𝒴)) {u : 𝒜 → 𝒴 �
   rw [tLowUI_def, min_eq_right hmem.2, max_eq_right hmem.1]
 
 /-- Canonical `unitInterval`-valued version of `tHigh` (clamped onto `[0, 1]`). -/
+@[nolint defsWithUnderscore]
 noncomputable def tHighUI (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
     (x : 𝒳) (β : ℝ) : unitInterval :=
   ⟨max 0 (min 1 (tHigh κ u u_max x β)), ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩⟩

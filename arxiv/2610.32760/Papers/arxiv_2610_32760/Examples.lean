@@ -27,24 +27,24 @@ This module formalizes the additive cosine channel example on the unit-perimeter
 `AddCircle (1 : ℝ)` (`𝕋 = ℝ / ℤ`) from Section V of Sriramu, Gavalakis,
 Kontoyiannis, and Wagner (`arXiv:2610.32760v1`):
 
-For `X ~ Unif[0, 1]` and `Y = X + Z mod 1` (`\eqref{eq:origchannel}`) with independent noise
+For `X ~ Unif[0, 1]` and `Y = X + Z mod 1` (Equation (67)) with independent noise
 density `p_Z(θ) = 1 + α cos(2π θ)` (`|α| ≤ 1`), we verify finite differential entropy
 (`h(Y | X) > -∞`), strictly negative entropy (`h(Y | X) < 0`) whenever `α ≠ 0`, direct
-unconditional instantiation of `thm_main` (`\eqref{eq:main}`), and the subchannel mutual
+unconditional instantiation of `thm_main` (Equation (8)), and the subchannel mutual
 information identity `MI_i = h(U_i) - h(U_i | U_1^{i-1}, X^N) = -h(U_i | U_1^{i-1}, X^N)`
-(`\eqref{eq:MI}`).
+(Equation (71)).
 
 ## Main declarations
 
 - `Papers.arxiv_2610_32760.cosineDensity`, `Papers.arxiv_2610_32760.cosineNoiseMeasure`,
   `Papers.arxiv_2610_32760.additiveCosineKernel`,
   `Papers.arxiv_2610_32760.additiveCosineJoint`: the additive cosine channel
-  `Y = X + Z mod 1` (`\eqref{eq:origchannel}`).
+  `Y = X + Z mod 1` (Equation (67)).
 - `Papers.arxiv_2610_32760.additiveCosine_entropy_ne_bot`,
   `Papers.arxiv_2610_32760.additiveCosine_negEntropy_pos`,
   `Papers.arxiv_2610_32760.thm_main_additiveCosine`,
   `Papers.arxiv_2610_32760.subchannel_mutualInfo_eq_negEntropy`: finiteness, non-degeneracy,
-  unconditional `thm_main` instantiation, and `\eqref{eq:MI}` for the additive cosine channel.
+  unconditional `thm_main` instantiation, and Equation (71) for the additive cosine channel.
 - `Papers.arxiv_2610_32760.thm_main_additiveCosine_hyps_witness`: unconditional joint-hypothesis
   witness for `thm_main` / `thm_main_additiveCosine` on `AddCircle (1 : ℝ)`.
 - `Papers.arxiv_2610_32760.cosineNoiseMeasure_half_entropy_jump`: unconditional verification of
@@ -55,9 +55,9 @@ information identity `MI_i = h(U_i) - h(U_i | U_1^{i-1}, X^N) = -h(U_i | U_1^{i-
 
 Corresponds to `template_ITW_2027.tex`,
 Section V:
-- Equation `\eqref{eq:origchannel}` and `p_Z(θ) = 1 + α cos(2π θ)`: `cosineDensity`,
+- Equation (67) and `p_Z(θ) = 1 + α cos(2π θ)`: `cosineDensity`,
   `cosineDensity_coe`, `additiveCosineJoint`, `thm_main_additiveCosine`.
-- Equation `\eqref{eq:MI}`: `subchannel_mutualInfo_eq_negEntropy`.
+- Equation (71): `subchannel_mutualInfo_eq_negEntropy`.
 -/
 
 public section
@@ -210,6 +210,7 @@ end CircleFourierHelpers
 section AdditiveCosineChannel
 
 /-- Noise density `p_Z(θ) = 1 + α cos(2π θ)` on the unit circle `AddCircle (1 : ℝ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cosineDensity (α : ℝ) (θ : AddCircle (1 : ℝ)) : ℝ :=
   1 + α * (fourier (T := 1) 1 θ).re
 
@@ -272,6 +273,7 @@ theorem integral_cosineDensity_shift (α : ℝ) (x : AddCircle (1 : ℝ)) :
 
 /-- The additive cosine noise distribution `P_Z` on `AddCircle (1 : ℝ)` with density
 `p_Z(θ) = 1 + α cos(2π θ)` for `|α| ≤ 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cosineNoiseMeasure {α : ℝ} (_hα : |α| ≤ 1) : Measure (AddCircle (1 : ℝ)) :=
   volume.withDensity (fun θ ↦ ENNReal.ofReal (cosineDensity α θ))
 
@@ -287,6 +289,7 @@ scoped instance isProbabilityMeasure_cosineNoiseMeasure {α : ℝ} (hα : |α| �
 
 /-- The additive cosine channel kernel `P_{Y | X}(· | x)` sending `x` to the law of `x + Z mod 1`
 with `Z ~ cosineNoiseMeasure hα`. -/
+@[nolint defsWithUnderscore]
 noncomputable def additiveCosineKernel {α : ℝ} (_hα : |α| ≤ 1) :
     Kernel (AddCircle (1 : ℝ)) (AddCircle (1 : ℝ)) :=
   Kernel.withDensity (Kernel.const (AddCircle (1 : ℝ)) volume)
@@ -337,9 +340,9 @@ scoped instance isMarkovKernel_additiveCosineKernel {α : ℝ} (hα : |α| ≤ 1
     (ae_of_all _ fun θ ↦ cosineDensity_nonneg hα (θ - x)),
     integral_cosineDensity_shift α x, ENNReal.ofReal_one]
 
-/-- Joint distribution `P_{XY}` of `X ~ Unif[0, 1]` and `Y = X + Z mod 1` (`\eqref{eq:origchannel}`)
+/-- Joint distribution `P_{XY}` of `X ~ Unif[0, 1]` and `Y = X + Z mod 1` (Equation (67))
 on `AddCircle (1 : ℝ) × AddCircle (1 : ℝ)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def additiveCosineJoint {α : ℝ} (hα : |α| ≤ 1) :
     Measure (AddCircle (1 : ℝ) × AddCircle (1 : ℝ)) :=
   (volume : Measure (AddCircle (1 : ℝ))) ⊗ₘ additiveCosineKernel hα
@@ -501,7 +504,7 @@ theorem additiveCosine_negEntropy_pos {α : ℝ} (hα0 : α ≠ 0) (hα : |α| �
     exact hne hkl0
   rwa [← Channel.negEntropy_eq_neg_toReal_entropy]
 
-/-- **Main theorem instantiation on the additive cosine channel (`\eqref{eq:origchannel}`)**:
+/-- **Main theorem instantiation on the additive cosine channel (Equation (67))**:
 for `|α| ≤ 1`, `n > 1`, and `0 < ε < min (-h(Y | X)) (1 / 8)`, Arıkan's polar transform
 polarizes all but at most `4 (-h(Y | X))^{1/6} / (n ε^{10})^{1/12}` of the `2^n` subchannels. -/
 theorem thm_main_additiveCosine
@@ -517,7 +520,7 @@ theorem thm_main_additiveCosine
     standardBorelSpace_of_compact_t2_secondCountable (AddCircle (1 : ℝ))
   exact thm_main (additiveCosineJoint hα) (additiveCosine_entropy_ne_bot hα) hn hε0 hε_ub
 
-/-- **Equation (`\eqref{eq:MI}`)**: when `Y` has uniform marginal `volume` on `AddCircle (1 : ℝ)`
+/-- **Equation (71)**: when `Y` has uniform marginal `volume` on `AddCircle (1 : ℝ)`
 (in particular for `additiveCosineJoint hα`), each polar coordinate `U_i` has marginal `volume`
 (`h(U_i) = 0`), so the subchannel mutual information `h(U_i) - h(U_i | U_1^{i-1}, X^N)` equals
 `-h(U_i | U_1^{i-1}, X^N)`. -/

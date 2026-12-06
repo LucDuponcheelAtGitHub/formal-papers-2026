@@ -48,6 +48,7 @@ section LeimerAtomBounds
 variable {V : Type*} {G : SimpleGraph V}
 
 /-- The set of edges of `G` inside `U` that have at least one endpoint outside `K`. -/
+@[nolint defsWithUnderscore]
 def nonCliqueEdges (G : SimpleGraph V) (U K : Set V) : Set (Sym2 V) :=
   {e ∈ G.edgeSet | (∀ v ∈ e, v ∈ U) ∧ ∃ v ∈ e, v ∈ U \ K}
 

@@ -73,11 +73,10 @@ physics-informed neural networks (PINNs) for recirculation in a deep lid-driven 
 
 ## Source correspondence
 
-* `main.tex`, Sections 3.2--3.4 (`\label{eq:objective}`,
-  `\label{eq:mask}`, `\label{eq:mixture_expanded}`, `\label{eq:ssb_update}`, and Fig. 1).
+* `main.tex`, Sections 3.2--3.4 (Eqs. (18)--(21) and Fig. 1).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_38814
 
@@ -87,7 +86,7 @@ open scoped ContDiff
 
 /-- Upper-corner residual mask
 `M(x, y) = [1 - exp(-(x² + (1 - y)²)/r_m²)] [1 - exp(-((x - W)² + (1 - y)²)/r_m²)]`. -/
-noncomputable def upperCornerMask (W rm x y : ℝ) : ℝ :=
+@[expose] noncomputable def upperCornerMask (W rm x y : ℝ) : ℝ :=
   (1 - Real.exp (-(x ^ 2 + (1 - y) ^ 2) / rm ^ 2)) *
     (1 - Real.exp (-((x - W) ^ 2 + (1 - y) ^ 2) / rm ^ 2))
 
@@ -179,7 +178,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Envelope-scaled masked momentum collocation objective
 `J(θ) = N⁻¹ ∑_{i=1}^N [ (M_i R_{x,i} / E_i)² + (M_i R_{y,i} / E_i)² ]`. -/
-noncomputable def envelopeScaledLoss (M E Rx Ry : ι → ℝ) : ℝ :=
+@[expose] noncomputable def envelopeScaledLoss (M E Rx Ry : ι → ℝ) : ℝ :=
   (∑ i : ι, ((M i * Rx i / E i) ^ 2 + (M i * Ry i / E i) ^ 2)) / (Fintype.card ι : ℝ)
 
 lemma envelopeScaledLoss_def (M E Rx Ry : ι → ℝ) :
@@ -188,7 +187,7 @@ lemma envelopeScaledLoss_def (M E Rx Ry : ι → ℝ) :
         (Fintype.card ι : ℝ) := rfl
 
 /-- Soft-residual masked momentum collocation objective replacing `MR / E` with `MR / √E`. -/
-noncomputable def softResidualLoss (M E Rx Ry : ι → ℝ) : ℝ :=
+@[expose] noncomputable def softResidualLoss (M E Rx Ry : ι → ℝ) : ℝ :=
   (∑ i : ι, ((M i * Rx i / Real.sqrt (E i)) ^ 2 + (M i * Ry i / Real.sqrt (E i)) ^ 2)) /
     (Fintype.card ι : ℝ)
 
@@ -313,11 +312,19 @@ class IsNormalizedMixture (w : RegionalCollocationWeights) : Prop where
 /-- Balanced regional collocation mixture
 `q = 0.50 q_Ω + 0.30 q_upper + 0.15 q_floor + 0.05 q_corner` used across all four detailed
 `Re = 1000` workflows. -/
-noncomputable def balancedMixtureWeights : RegionalCollocationWeights where
+@[expose] noncomputable def balancedMixtureWeights : RegionalCollocationWeights where
   wDomain := 0.50
   wUpper := 0.30
   wFloor := 0.15
   wCorner := 0.05
+
+lemma balancedMixtureWeights_wDomain : balancedMixtureWeights.wDomain = 0.50 := rfl
+
+lemma balancedMixtureWeights_wUpper : balancedMixtureWeights.wUpper = 0.30 := rfl
+
+lemma balancedMixtureWeights_wFloor : balancedMixtureWeights.wFloor = 0.15 := rfl
+
+lemma balancedMixtureWeights_wCorner : balancedMixtureWeights.wCorner = 0.05 := rfl
 
 /-- Witness that `balancedMixtureWeights` (`0.50, 0.30, 0.15, 0.05`) is a normalized mixture. -/
 instance instIsNormalizedMixtureBalanced : IsNormalizedMixture balancedMixtureWeights where
@@ -329,11 +336,19 @@ instance instIsNormalizedMixtureBalanced : IsNormalizedMixture balancedMixtureWe
 
 /-- Precursor regional collocation mixture `0.50 q_Ω + 0.30 q_floor + 0.20 q_corner` used to train
 the `Re = 1000` refined initializer. -/
-noncomputable def refinedPrecursorWeights : RegionalCollocationWeights where
+@[expose] noncomputable def refinedPrecursorWeights : RegionalCollocationWeights where
   wDomain := 0.50
   wUpper := 0
   wFloor := 0.30
   wCorner := 0.20
+
+lemma refinedPrecursorWeights_wDomain : refinedPrecursorWeights.wDomain = 0.50 := rfl
+
+lemma refinedPrecursorWeights_wUpper : refinedPrecursorWeights.wUpper = 0 := rfl
+
+lemma refinedPrecursorWeights_wFloor : refinedPrecursorWeights.wFloor = 0.30 := rfl
+
+lemma refinedPrecursorWeights_wCorner : refinedPrecursorWeights.wCorner = 0.20 := rfl
 
 /-- Witness that `refinedPrecursorWeights` (`0.50, 0, 0.30, 0.20`) is a normalized mixture. -/
 instance instIsNormalizedMixturePrecursor : IsNormalizedMixture refinedPrecursorWeights where
@@ -345,7 +360,7 @@ instance instIsNormalizedMixturePrecursor : IsNormalizedMixture refinedPrecursor
 
 /-- Upper-corner collocation exclusion predicate: `(x, y)` lies outside both open disks of radius
 `rExcl` (`0.02 W`) centered at the two lid junctions `(0, 1)` and `(W, 1)`. -/
-def upperCornerExcluded (W rExcl x y : ℝ) : Prop :=
+@[expose] def upperCornerExcluded (W rExcl x y : ℝ) : Prop :=
   rExcl ^ 2 ≤ x ^ 2 + (1 - y) ^ 2 ∧ rExcl ^ 2 ≤ (x - W) ^ 2 + (1 - y) ^ 2
 
 @[simp, grind =]
@@ -354,12 +369,12 @@ lemma upperCornerExcluded_iff (W rExcl x y : ℝ) :
       rExcl ^ 2 ≤ x ^ 2 + (1 - y) ^ 2 ∧ rExcl ^ 2 ≤ (x - W) ^ 2 + (1 - y) ^ 2 := Iff.rfl
 
 /-- Polar map into the lower-left corner neighborhood `(x, y) = (r cos θ, 1 - D + r sin θ)`. -/
-noncomputable def lowerLeftCornerMap (D r θ : ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def lowerLeftCornerMap (D r θ : ℝ) : ℝ × ℝ :=
   (r * Real.cos θ, 1 - D + r * Real.sin θ)
 
 /-- Polar map into the lower-right corner neighborhood
 `(x, y) = (W - r cos θ, 1 - D + r sin θ)`. -/
-noncomputable def lowerRightCornerMap (W D r θ : ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def lowerRightCornerMap (W D r θ : ℝ) : ℝ × ℝ :=
   (W - r * Real.cos θ, 1 - D + r * Real.sin θ)
 
 private lemma polar_quadrant_bounds {W r θ : ℝ} (hW : 0 < W)
@@ -390,65 +405,70 @@ private lemma polar_quadrant_bounds {W r θ : ℝ} (hW : 0 < W)
   exact ⟨hrcos_pos, hrcos_lt, hrsin_pos, hrsin_le⟩
 
 /-- Every sample from the logarithmic lower-left corner neighborhood (`r / W ∈ [10⁻⁴, 0.25]`,
-`θ ∈ [0.01, π/2 - 0.01]`, `D = 5 W`) lies strictly inside `(0, W) × (1 - D, 1)`. -/
-theorem lowerLeftCornerMap_mem_interior {W r θ : ℝ} (hW : 0 < W)
+`θ ∈ [0.01, π/2 - 0.01]`, `0.25 W < D`) lies strictly inside `(0, W) × (1 - D, 1)`. -/
+theorem lowerLeftCornerMap_mem_interior {W D r θ : ℝ} (hW : 0 < W) (hD : 0.25 * W < D)
     (hr_lo : 1e-4 * W ≤ r) (hr_hi : r ≤ 0.25 * W)
     (hθ_lo : 0.01 ≤ θ) (hθ_hi : θ ≤ Real.pi / 2 - 0.01) :
-    let q := lowerLeftCornerMap (5 * W) r θ
-    0 < q.1 ∧ q.1 < W ∧ 1 - 5 * W < q.2 ∧ q.2 < 1 := by
+    let q := lowerLeftCornerMap D r θ
+    0 < q.1 ∧ q.1 < W ∧ 1 - D < q.2 ∧ q.2 < 1 := by
   obtain ⟨hcx, hcxW, hsy, hsyW⟩ := polar_quadrant_bounds hW hr_lo hr_hi hθ_lo hθ_hi
   refine ⟨hcx, hcxW, by simp [lowerLeftCornerMap]; linarith,
     by simp [lowerLeftCornerMap]; linarith⟩
 
 /-- Every sample from the logarithmic lower-right corner neighborhood (`r / W ∈ [10⁻⁴, 0.25]`,
-`θ ∈ [0.01, π/2 - 0.01]`, `D = 5 W`) lies strictly inside `(0, W) × (1 - D, 1)`. -/
-theorem lowerRightCornerMap_mem_interior {W r θ : ℝ} (hW : 0 < W)
+`θ ∈ [0.01, π/2 - 0.01]`, `0.25 W < D`) lies strictly inside `(0, W) × (1 - D, 1)`. -/
+theorem lowerRightCornerMap_mem_interior {W D r θ : ℝ} (hW : 0 < W) (hD : 0.25 * W < D)
     (hr_lo : 1e-4 * W ≤ r) (hr_hi : r ≤ 0.25 * W)
     (hθ_lo : 0.01 ≤ θ) (hθ_hi : θ ≤ Real.pi / 2 - 0.01) :
-    let q := lowerRightCornerMap W (5 * W) r θ
-    0 < q.1 ∧ q.1 < W ∧ 1 - 5 * W < q.2 ∧ q.2 < 1 := by
+    let q := lowerRightCornerMap W D r θ
+    0 < q.1 ∧ q.1 < W ∧ 1 - D < q.2 ∧ q.2 < 1 := by
   obtain ⟨hcx, hcxW, hsy, hsyW⟩ := polar_quadrant_bounds hW hr_lo hr_hi hθ_lo hθ_hi
   refine ⟨by simp [lowerRightCornerMap]; linarith, by simp [lowerRightCornerMap]; linarith,
     by simp [lowerRightCornerMap]; linarith, by simp [lowerRightCornerMap]; linarith⟩
 
-/-- Every lower-left corner sample lies outside both upper-corner `0.02 W` exclusion disks. -/
-theorem lowerLeftCornerMap_upperCornerExcluded {W r θ : ℝ} (hW : 0 < W)
+/-- Every lower-left corner sample lies outside both upper-corner `0.02 W` exclusion disks
+whenever `0.27 W ≤ D`. -/
+theorem lowerLeftCornerMap_upperCornerExcluded {W D r θ : ℝ} (hW : 0 < W) (hD : 0.27 * W ≤ D)
     (hr_lo : 1e-4 * W ≤ r) (hr_hi : r ≤ 0.25 * W)
     (hθ_lo : 0.01 ≤ θ) (hθ_hi : θ ≤ Real.pi / 2 - 0.01) :
-    let q := lowerLeftCornerMap (5 * W) r θ
+    let q := lowerLeftCornerMap D r θ
     upperCornerExcluded W (0.02 * W) q.1 q.2 := by
   obtain ⟨_, _, _, hsyW⟩ := polar_quadrant_bounds hW hr_lo hr_hi hθ_lo hθ_hi
   simp only [lowerLeftCornerMap, upperCornerExcluded_iff]
-  have h1y : 0.02 * W ≤ 1 - (1 - 5 * W + r * Real.sin θ) := by linarith
-  have hsq : (0.02 * W) ^ 2 ≤ (1 - (1 - 5 * W + r * Real.sin θ)) ^ 2 :=
+  have h1y : 0.02 * W ≤ 1 - (1 - D + r * Real.sin θ) := by linarith
+  have hsq : (0.02 * W) ^ 2 ≤ (1 - (1 - D + r * Real.sin θ)) ^ 2 :=
     sq_le_sq' (by linarith) h1y
   exact ⟨by linarith [sq_nonneg (r * Real.cos θ)],
     by linarith [sq_nonneg (r * Real.cos θ - W)]⟩
 
-/-- Every lower-right corner sample lies outside both upper-corner `0.02 W` exclusion disks. -/
-theorem lowerRightCornerMap_upperCornerExcluded {W r θ : ℝ} (hW : 0 < W)
+/-- Every lower-right corner sample lies outside both upper-corner `0.02 W` exclusion disks
+whenever `0.27 W ≤ D`. -/
+theorem lowerRightCornerMap_upperCornerExcluded {W D r θ : ℝ} (hW : 0 < W) (hD : 0.27 * W ≤ D)
     (hr_lo : 1e-4 * W ≤ r) (hr_hi : r ≤ 0.25 * W)
     (hθ_lo : 0.01 ≤ θ) (hθ_hi : θ ≤ Real.pi / 2 - 0.01) :
-    let q := lowerRightCornerMap W (5 * W) r θ
+    let q := lowerRightCornerMap W D r θ
     upperCornerExcluded W (0.02 * W) q.1 q.2 := by
   obtain ⟨_, _, _, hsyW⟩ := polar_quadrant_bounds hW hr_lo hr_hi hθ_lo hθ_hi
   simp only [lowerRightCornerMap, upperCornerExcluded_iff]
-  have h1y : 0.02 * W ≤ 1 - (1 - 5 * W + r * Real.sin θ) := by linarith
-  have hsq : (0.02 * W) ^ 2 ≤ (1 - (1 - 5 * W + r * Real.sin θ)) ^ 2 :=
+  have h1y : 0.02 * W ≤ 1 - (1 - D + r * Real.sin θ) := by linarith
+  have hsq : (0.02 * W) ^ 2 ≤ (1 - (1 - D + r * Real.sin θ)) ^ 2 :=
     sq_le_sq' (by linarith) h1y
   exact ⟨by linarith [sq_nonneg (W - r * Real.cos θ)],
     by linarith [sq_nonneg (W - r * Real.cos θ - W)]⟩
 
 /-- Log-uniform radial probability density `f(r) = [r log(r_max / r_min)]⁻¹` on `[r_min, r_max]`. -/
-noncomputable def logUniformDensity (rMin rMax r : ℝ) : ℝ :=
+@[expose] noncomputable def logUniformDensity (rMin rMax r : ℝ) : ℝ :=
   1 / (r * Real.log (rMax / rMin))
 
 lemma logUniformDensity_def (rMin rMax r : ℝ) :
     logUniformDensity rMin rMax r = 1 / (r * Real.log (rMax / rMin)) := rfl
 
 /-- Log-uniform cumulative distribution function `F(r) = log(r / r_min) / log(r_max / r_min)`. -/
-noncomputable def logUniformCDF (rMin rMax r : ℝ) : ℝ :=
+@[expose] noncomputable def logUniformCDF (rMin rMax r : ℝ) : ℝ :=
   Real.log (r / rMin) / Real.log (rMax / rMin)
+
+lemma logUniformCDF_def (rMin rMax r : ℝ) :
+    logUniformCDF rMin rMax r = Real.log (r / rMin) / Real.log (rMax / rMin) := rfl
 
 /-- Left endpoint vanishing `F(r_min) = 0` of the log-uniform radial CDF. -/
 @[simp]
@@ -519,7 +539,7 @@ structure OptimizerSchedule where
   evalSeed : ℕ
 
 /-- Canonical optimizer schedule shared by all four detailed `Re = 1000` workflows. -/
-noncomputable def detailedWorkflowSchedule : OptimizerSchedule where
+@[expose] noncomputable def detailedWorkflowSchedule : OptimizerSchedule where
   soapSteps := 10000
   soapLearningRate := 0.002
   soapResamplePeriod := 50
@@ -531,6 +551,32 @@ noncomputable def detailedWorkflowSchedule : OptimizerSchedule where
   wolfeC2 := 0.9
   trainSeed := 12345
   evalSeed := 20264
+
+lemma detailedWorkflowSchedule_soapSteps : detailedWorkflowSchedule.soapSteps = 10000 := rfl
+
+lemma detailedWorkflowSchedule_soapLearningRate :
+    detailedWorkflowSchedule.soapLearningRate = 0.002 := rfl
+
+lemma detailedWorkflowSchedule_soapResamplePeriod :
+    detailedWorkflowSchedule.soapResamplePeriod = 50 := rfl
+
+lemma detailedWorkflowSchedule_soapBatchSize :
+    detailedWorkflowSchedule.soapBatchSize = 131072 := rfl
+
+lemma detailedWorkflowSchedule_ssbSteps : detailedWorkflowSchedule.ssbSteps = 20000 := rfl
+
+lemma detailedWorkflowSchedule_ssbBatchSize :
+    detailedWorkflowSchedule.ssbBatchSize = 131072 := rfl
+
+lemma detailedWorkflowSchedule_chunkSize : detailedWorkflowSchedule.chunkSize = 65536 := rfl
+
+lemma detailedWorkflowSchedule_wolfeC1 : detailedWorkflowSchedule.wolfeC1 = 1e-4 := rfl
+
+lemma detailedWorkflowSchedule_wolfeC2 : detailedWorkflowSchedule.wolfeC2 = 0.9 := rfl
+
+lemma detailedWorkflowSchedule_trainSeed : detailedWorkflowSchedule.trainSeed = 12345 := rfl
+
+lemma detailedWorkflowSchedule_evalSeed : detailedWorkflowSchedule.evalSeed = 20264 := rfl
 
 /-- Verification that the frozen SSB batch size `131072` equals two evaluation chunks of `65536`. -/
 lemma detailedWorkflowSchedule_batch_eq_two_mul_chunk :
@@ -545,7 +591,8 @@ lemma detailedWorkflowSchedule_wolfe_order :
   norm_num [detailedWorkflowSchedule]
 
 /-- Self-scaled Broyden search direction `d_k = -H_k g_k`. -/
-def ssbSearchDirection {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ) (g : Fin d → ℝ) : Fin d → ℝ :=
+@[expose] def ssbSearchDirection {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ)
+    (g : Fin d → ℝ) : Fin d → ℝ :=
   -(H.mulVec g)
 
 @[simp, grind =]
@@ -553,8 +600,11 @@ lemma ssbSearchDirection_apply {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ) (g : F
     ssbSearchDirection H g = -(H.mulVec g) := rfl
 
 /-- Self-scaled Broyden parameter update `θ_{k+1} = θ_k + α_k d_k`. -/
-def ssbNextIterate {d : ℕ} (θ dVec : Fin d → ℝ) (α : ℝ) : Fin d → ℝ :=
+@[expose] def ssbNextIterate {d : ℕ} (θ dVec : Fin d → ℝ) (α : ℝ) : Fin d → ℝ :=
   θ + α • dVec
+
+lemma ssbNextIterate_def {d : ℕ} (θ dVec : Fin d → ℝ) (α : ℝ) :
+    ssbNextIterate θ dVec α = θ + α • dVec := rfl
 
 @[simp, grind =]
 lemma ssbNextIterate_sub {d : ℕ} (θ dVec : Fin d → ℝ) (α : ℝ) :
@@ -590,5 +640,19 @@ theorem wolfeCurvature_inner_pos {d : ℕ} {gCurr gNext dVec : Fin d → ℝ} {�
       smul_eq_mul]
   rw [hid]
   exact mul_pos hα hdiff
+
+attribute [nolint defsWithUnderscore]
+  upperCornerMask envelopeScaledLoss softResidualLoss
+  RegionalCollocationWeights.wDomain RegionalCollocationWeights.wUpper
+  RegionalCollocationWeights.wFloor RegionalCollocationWeights.wCorner
+  balancedMixtureWeights refinedPrecursorWeights
+  upperCornerExcluded lowerLeftCornerMap lowerRightCornerMap
+  logUniformDensity logUniformCDF
+  OptimizerSchedule.soapSteps OptimizerSchedule.soapLearningRate
+  OptimizerSchedule.soapResamplePeriod OptimizerSchedule.soapBatchSize
+  OptimizerSchedule.ssbSteps OptimizerSchedule.ssbBatchSize OptimizerSchedule.chunkSize
+  OptimizerSchedule.wolfeC1 OptimizerSchedule.wolfeC2
+  OptimizerSchedule.trainSeed OptimizerSchedule.evalSeed
+  detailedWorkflowSchedule ssbSearchDirection ssbNextIterate
 
 end Papers.arxiv_2610_38814

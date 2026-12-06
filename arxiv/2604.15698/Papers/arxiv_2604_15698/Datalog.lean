@@ -16,15 +16,17 @@ public import Papers.arxiv_2604_15698.Heterogeneous
 /-!
 # Tag-Seeded Datalog, Order-Invariant EDB/IDB Stores, and Concrete Benchmark
 
-Formalization of Appendix B.2, Corollary C.1, and the tag-seeded Datalog benchmark of Jianfeng Xu,
-*Rate-Distortion Theory for Deductive Sources under Closure Fidelity* (`arXiv:2604.15698v1`):
+Formalization of Appendix B.2, Corollary 11.1 (Appendix C), and the tag-seeded Datalog benchmark
+of Jianfeng Xu, *Rate-Distortion Theory for Deductive Sources under Closure Fidelity*
+(`arXiv:2604.15698v1`):
 
 - **Tag-seeded Datalog and core-disjointness** (Appendix B.2):
   `exists_mem_hasTag_of_mem_datalogStep_iterate`, `exists_mem_hasTag_of_mem_datalogClosure`,
-  Definition B.2 (`TagSeededDatalog`), and Proposition B.2
+  Definition 10.2 (`TagSeededDatalog`), and Proposition 10.2
   (`TagSeededDatalog.notMem_datalogClosure_erase_of_hasTag`,
   `TagSeededDatalog.hasTag_of_mem_zeroDistortionSet`, `TagSeededDatalog.isCoreDisjoint`).
-- **Order-invariant materialized EDB/IDB Datalog stores and joint non-vacuity** (Corollary C.1):
+- **Order-invariant materialized EDB/IDB Datalog stores and joint non-vacuity** (Corollary 11.1,
+  Appendix C):
   `edbStore`, `mem_datalogStep_iterate_iff_of_isEDB`, `mem_datalogClosure_iff_of_isEDB`,
   `edbStore_subset_essentialSet`, `datalogClosure_edbStore_eq`, `essentialSet_eq_edbStore`,
   `atomCore_eq_edbStore_of_subset_toFinset`, `atomCore_eq_edbStore_of_isCanonicalOrder`,
@@ -51,7 +53,8 @@ Formalization of Appendix B.2, Corollary C.1, and the tag-seeded Datalog benchma
 
 ## Source correspondence
 
-- `\label{app:datalog-disjointness}`, `\label{cor:edb-idb-order-invariant}`.
+- Appendix B.2 (`main.tex:3256-3316`): Definition 10.2, Proposition 10.2.
+- Appendix C (`main.tex:3426-3468`): Corollary 11.1.
 -/
 
 public section
@@ -108,42 +111,42 @@ variable {inst : FiniteDatalogInstance S} {order : List S}
 /-- In a tag-seeded Datalog instance, no fact carrying tag `τ a` (for `a ∈ \Atom(S_O)`) is
 derivable from `S_O \ {a}`. -/
 theorem notMem_datalogClosure_erase_of_hasTag (ts : TagSeededDatalog S Dom inst order)
-    {a w : S} (ha : a ∈ atomCore (datalogClosure inst) inst.S_O order)
+    {a w : S} (ha : a ∈ atomCore (datalogClosure inst) inst.sO order)
     (htag : ts.hasTag w (ts.τ a)) :
-    w ∉ datalogClosure inst (inst.S_O.erase a) := by
+    w ∉ datalogClosure inst (inst.sO.erase a) := by
   intro hw
   obtain ⟨s, hs_erase, hs_tag⟩ :=
-    exists_mem_hasTag_of_mem_datalogClosure ts.ts2_no_create hw htag
+    exists_mem_hasTag_of_mem_datalogClosure (hasTag := ts.hasTag) ts.ts2_no_create hw htag
   exact (mem_erase.mp hs_erase).1
     (ts.ts1_unique_in_store a ha s (mem_erase.mp hs_erase).2 hs_tag)
 
-/-- Key step of **Proposition B.2**: in a tag-seeded Datalog
+/-- Key step of **Proposition 10.2** (Appendix B.2): in a tag-seeded Datalog
 instance, every zero-distortion reconstruction `\hat s ∈ R_{\Cn}(a)` for a core fact
 `a ∈ \Atom(S_O)` must carry the tag `τ a`. -/
 theorem hasTag_of_mem_zeroDistortionSet (ts : TagSeededDatalog S Dom inst order)
     {S_hat : Finset S} {a s_hat : S}
-    (ha : a ∈ atomCore (datalogClosure inst) inst.S_O order)
-    (hsh : s_hat ∈ zeroDistortionSet (datalogClosure inst) inst.S_O S_hat a) :
+    (ha : a ∈ atomCore (datalogClosure inst) inst.sO order)
+    (hsh : s_hat ∈ zeroDistortionSet (datalogClosure inst) inst.sO S_hat a) :
     ts.hasTag s_hat (ts.τ a) := by
-  have ha_SO : a ∈ inst.S_O := atomCore_subset (datalogClosure inst) inst.S_O order ha
-  have hCn_eq : datalogClosure inst (insert s_hat (inst.S_O.erase a)) =
-      datalogClosure inst inst.S_O :=
+  have ha_SO : a ∈ inst.sO := atomCore_subset (datalogClosure inst) inst.sO order ha
+  have hCn_eq : datalogClosure inst (insert s_hat (inst.sO.erase a)) =
+      datalogClosure inst inst.sO :=
     (closureDistortion_eq_zero_iff_of_mem (datalogClosure inst) ha_SO s_hat).mp
       (mem_zeroDistortionSet_iff.mp hsh).2
   obtain ⟨w_a, hw_Cn, hw_tag, _⟩ := ts.ts3_witness a ha
   rw [← hCn_eq] at hw_Cn
   obtain ⟨s, hs_ins, hs_tag⟩ :=
-    exists_mem_hasTag_of_mem_datalogClosure ts.ts2_no_create hw_Cn hw_tag
+    exists_mem_hasTag_of_mem_datalogClosure (hasTag := ts.hasTag) ts.ts2_no_create hw_Cn hw_tag
   rcases mem_insert.mp hs_ins with rfl | hs_erase
   · exact hs_tag
   · exact False.elim ((mem_erase.mp hs_erase).1
       (ts.ts1_unique_in_store a ha s (mem_erase.mp hs_erase).2 hs_tag))
 
-/-- **Proposition B.2 (Tag seeding implies core-disjointness)**: for every tag-seeded finite
-active-domain Datalog instance
+/-- **Proposition 10.2 (Tag seeding implies core-disjointness, Appendix B.2)**: for every
+tag-seeded finite active-domain Datalog instance
 and any reconstruction alphabet `\hat S_O`, Assumption 3.1 (`IsCoreDisjoint`) holds. -/
 theorem isCoreDisjoint (ts : TagSeededDatalog S Dom inst order) (S_hat : Finset S) :
-    IsCoreDisjoint (datalogClosure inst) inst.S_O S_hat order := by
+    IsCoreDisjoint (datalogClosure inst) inst.sO S_hat order := by
   rw [isCoreDisjoint_iff]
   intro a₁ ha₁ a₂ ha₂ hne
   refine Finset.disjoint_left.mpr fun s_hat h₁ h₂ ↦ hne ?_
@@ -153,30 +156,29 @@ theorem isCoreDisjoint (ts : TagSeededDatalog S Dom inst order) (S_hat : Finset 
 
 end TagSeededDatalog
 
-/-! ### Corollary C.1: Order-Invariant Materialized EDB/IDB Stores -/
+/-! ### Corollary 11.1 (Appendix C): Order-Invariant Materialized EDB/IDB Stores -/
 
 section MaterializedEdbIdbStores
 
 variable {S : Type*}
 
 /-- The stored extensional database (EDB) part `S_O \cap \mathrm{EDB}` of a Datalog store
-`inst.S_O` with respect to an EDB predicate indicator `isEDB : S → Bool`
-(**Corollary C.1**). -/
+`inst.sO` with respect to an EDB predicate indicator `isEDB : S → Bool`
+(**Corollary 11.1**, Appendix C). -/
 @[expose] def edbStore (inst : FiniteDatalogInstance S) (isEDB : S → Bool) : Finset S :=
-  inst.S_O.filter fun s ↦ isEDB s = true
+  inst.sO.filter fun s ↦ isEDB s = true
 
 theorem edbStore_def (inst : FiniteDatalogInstance S) (isEDB : S → Bool) :
-    edbStore inst isEDB = inst.S_O.filter fun s ↦ isEDB s = true := by
-  unfold edbStore; rfl
+    edbStore inst isEDB = inst.sO.filter fun s ↦ isEDB s = true := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_edbStore_iff {inst : FiniteDatalogInstance S} {isEDB : S → Bool} {s : S} :
-    s ∈ edbStore inst isEDB ↔ s ∈ inst.S_O ∧ isEDB s = true := by
+    s ∈ edbStore inst isEDB ↔ s ∈ inst.sO ∧ isEDB s = true := by
   rw [edbStore_def, mem_filter]
 
 theorem edbStore_subset_S_O (inst : FiniteDatalogInstance S) (isEDB : S → Bool) :
-    edbStore inst isEDB ⊆ inst.S_O := by
-  rw [edbStore_def]; exact filter_subset _ _
+    edbStore inst isEDB ⊆ inst.sO := by
+  rw [edbStore_def (inst := inst)]; exact filter_subset _ _
 
 variable [DecidableEq S]
 
@@ -207,21 +209,21 @@ theorem mem_datalogClosure_iff_of_isEDB {inst : FiniteDatalogInstance S}
   exact mem_datalogStep_iterate_iff_of_isEDB hIDB (Fintype.card S) Γ he
 
 /-- When all rule heads are IDB predicates, every stored EDB fact is essential:
-`edbStore inst isEDB ⊆ essentialSet (datalogClosure inst) inst.S_O`. -/
+`edbStore inst isEDB ⊆ essentialSet (datalogClosure inst) inst.sO`. -/
 theorem edbStore_subset_essentialSet {inst : FiniteDatalogInstance S}
     {isEDB : S → Bool} (hIDB : ∀ r ∈ inst.rules, isEDB r.head = false) :
-    edbStore inst isEDB ⊆ essentialSet (datalogClosure inst) inst.S_O := by
+    edbStore inst isEDB ⊆ essentialSet (datalogClosure inst) inst.sO := by
   intro e he
   rcases mem_edbStore_iff.mp he with ⟨he_SO, he_edb⟩
-  rw [mem_essentialSet_iff, mem_datalogClosure_iff_of_isEDB hIDB (inst.S_O.erase e) he_edb]
-  exact ⟨he_SO, notMem_erase e inst.S_O⟩
+  rw [mem_essentialSet_iff, mem_datalogClosure_iff_of_isEDB hIDB (inst.sO.erase e) he_edb]
+  exact ⟨he_SO, notMem_erase e inst.sO⟩
 
-/-- When all stored facts in `inst.S_O` are materialized from the stored EDB facts
-(`inst.S_O ⊆ datalogClosure inst (edbStore inst isEDB)`), the EDB subset generates the full closure
-`datalogClosure inst inst.S_O`. -/
+/-- When all stored facts in `inst.sO` are materialized from the stored EDB facts
+(`inst.sO ⊆ datalogClosure inst (edbStore inst isEDB)`), the EDB subset generates the full closure
+`datalogClosure inst inst.sO`. -/
 theorem datalogClosure_edbStore_eq {inst : FiniteDatalogInstance S} {isEDB : S → Bool}
-    (hmat : inst.S_O ⊆ datalogClosure inst (edbStore inst isEDB)) :
-    datalogClosure inst (edbStore inst isEDB) = datalogClosure inst inst.S_O :=
+    (hmat : inst.sO ⊆ datalogClosure inst (edbStore inst isEDB)) :
+    datalogClosure inst (edbStore inst isEDB) = datalogClosure inst inst.sO :=
   Subset.antisymm ((datalogClosure inst).monotone (edbStore_subset_S_O inst isEDB))
     ((datalogClosure inst).idempotent (edbStore inst isEDB) ▸
       (datalogClosure inst).monotone hmat)
@@ -230,49 +232,49 @@ theorem datalogClosure_edbStore_eq {inst : FiniteDatalogInstance S} {isEDB : S �
 `\Ess(S_O)` equals `edbStore inst isEDB`. -/
 theorem essentialSet_eq_edbStore {inst : FiniteDatalogInstance S} {isEDB : S → Bool}
     (hIDB : ∀ r ∈ inst.rules, isEDB r.head = false)
-    (hmat : inst.S_O ⊆ datalogClosure inst (edbStore inst isEDB)) :
-    essentialSet (datalogClosure inst) inst.S_O = edbStore inst isEDB := by
+    (hmat : inst.sO ⊆ datalogClosure inst (edbStore inst isEDB)) :
+    essentialSet (datalogClosure inst) inst.sO = edbStore inst isEDB := by
   refine Subset.antisymm (fun s hs ↦ ?_) (edbStore_subset_essentialSet hIDB)
   rcases mem_essentialSet_iff.mp hs with ⟨hs_SO, hs_not_Cn⟩
   by_contra hs_not_edb
-  have hsub : edbStore inst isEDB ⊆ inst.S_O.erase s :=
+  have hsub : edbStore inst isEDB ⊆ inst.sO.erase s :=
     fun e he ↦ mem_erase.mpr ⟨fun h ↦ hs_not_edb (h ▸ he), (mem_edbStore_iff.mp he).1⟩
   exact hs_not_Cn ((datalogClosure inst).monotone hsub (hmat hs_SO))
 
-/-- **Corollary C.1 (Order invariance of `\Atom(S_O)` on materialized EDB/IDB stores)**: if
-`inst.S_O` consists of EDB facts together with
+/-- **Corollary 11.1 (Order invariance of `\Atom(S_O)` on materialized EDB/IDB stores,
+Appendix C)**: if `inst.sO` consists of EDB facts together with
 materialized IDB facts of a function-free Datalog program whose rule heads are all IDB predicates,
-then `\Atom(S_O) = edbStore inst isEDB` for every scan order covering `inst.S_O`. -/
+then `\Atom(S_O) = edbStore inst isEDB` for every scan order covering `inst.sO`. -/
 theorem atomCore_eq_edbStore_of_subset_toFinset {inst : FiniteDatalogInstance S}
     {isEDB : S → Bool} {order : List S}
     (hIDB : ∀ r ∈ inst.rules, isEDB r.head = false)
-    (hmat : inst.S_O ⊆ datalogClosure inst (edbStore inst isEDB))
-    (hcov : inst.S_O ⊆ order.toFinset) :
-    atomCore (datalogClosure inst) inst.S_O order = edbStore inst isEDB := by
+    (hmat : inst.sO ⊆ datalogClosure inst (edbStore inst isEDB))
+    (hcov : inst.sO ⊆ order.toFinset) :
+    atomCore (datalogClosure inst) inst.sO order = edbStore inst isEDB := by
   have hess := essentialSet_eq_edbStore hIDB hmat
-  have hgen : datalogClosure inst (essentialSet (datalogClosure inst) inst.S_O) =
-      datalogClosure inst inst.S_O := by
+  have hgen : datalogClosure inst (essentialSet (datalogClosure inst) inst.sO) =
+      datalogClosure inst inst.sO := by
     rw [hess, datalogClosure_edbStore_eq hmat]
   rw [atomCore_eq_essentialSet_of_closure_eq hcov hgen, hess]
 
-/-- **Corollary C.1**: for every canonical order `order` of
-`inst.S_O`, `\Atom(S_O) = edbStore inst isEDB`. -/
+/-- **Corollary 11.1** (Appendix C): for every canonical order `order` of
+`inst.sO`, `\Atom(S_O) = edbStore inst isEDB`. -/
 theorem atomCore_eq_edbStore_of_isCanonicalOrder {inst : FiniteDatalogInstance S}
     {isEDB : S → Bool} {order : List S}
     (hIDB : ∀ r ∈ inst.rules, isEDB r.head = false)
-    (hmat : inst.S_O ⊆ datalogClosure inst (edbStore inst isEDB))
-    (hord : IsCanonicalOrder inst.S_O order) :
-    atomCore (datalogClosure inst) inst.S_O order = edbStore inst isEDB :=
+    (hmat : inst.sO ⊆ datalogClosure inst (edbStore inst isEDB))
+    (hord : IsCanonicalOrder inst.sO order) :
+    atomCore (datalogClosure inst) inst.sO order = edbStore inst isEDB :=
   atomCore_eq_edbStore_of_subset_toFinset hIDB hmat
     (subset_toFinset_of_isCanonicalOrder hord)
 
-/-- **Corollary C.1 (Order-robust core on materialized EDB/IDB stores)**: every materialized
-EDB/IDB Datalog store whose rule heads
-are all IDB predicates satisfies `IsOrderRobustCore (datalogClosure inst) inst.S_O`. -/
+/-- **Corollary 11.1 (Order-robust core on materialized EDB/IDB stores, Appendix C)**: every
+materialized EDB/IDB Datalog store whose rule heads
+are all IDB predicates satisfies `IsOrderRobustCore (datalogClosure inst) inst.sO`. -/
 theorem isOrderRobustCore_of_edb_idb {inst : FiniteDatalogInstance S} {isEDB : S → Bool}
     (hIDB : ∀ r ∈ inst.rules, isEDB r.head = false)
-    (hmat : inst.S_O ⊆ datalogClosure inst (edbStore inst isEDB)) :
-    IsOrderRobustCore (datalogClosure inst) inst.S_O := by
+    (hmat : inst.sO ⊆ datalogClosure inst (edbStore inst isEDB)) :
+    IsOrderRobustCore (datalogClosure inst) inst.sO := by
   refine isOrderRobustCore_of_closure_essentialSet_eq ?_
   rw [essentialSet_eq_edbStore hIDB hmat, datalogClosure_edbStore_eq hmat]
 
@@ -286,7 +288,7 @@ section ConcreteTagSeededDatalogBenchmark
 EDB facts `0, 1`, materialized join IDB fact `2`, and ground rule `2 ← 0, 1`. -/
 @[expose] def exDatalogInst : FiniteDatalogInstance (Fin 3) where
   rules := {⟨{0, 1}, 2⟩}
-  S_O := {0, 1, 2}
+  sO := {0, 1, 2}
 
 /-- EDB predicate indicator on `Fin 3` selecting the extensional facts `{0, 1}`. -/
 @[expose] def exIsEDB (s : Fin 3) : Bool :=
@@ -315,51 +317,51 @@ theorem exDatalogInst_rules_head_idb :
   decide
 
 theorem exDatalogInst_materialized :
-    exDatalogInst.S_O ⊆ datalogClosure exDatalogInst (edbStore exDatalogInst exIsEDB) := by
+    exDatalogInst.sO ⊆ datalogClosure exDatalogInst (edbStore exDatalogInst exIsEDB) := by
   decide
 
-/-- By **Corollary C.1**, for every canonical order `order` of `exDatalogInst.S_O`,
+/-- By **Corollary 11.1** (Appendix C), for every canonical order `order` of `exDatalogInst.sO`,
 `\Atom(S_O) = {0, 1}`, and `IsOrderRobustCore` holds. -/
 theorem exDatalog_atomCore_eq :
-    (∀ order : List (Fin 3), IsCanonicalOrder exDatalogInst.S_O order →
-      atomCore (datalogClosure exDatalogInst) exDatalogInst.S_O order = {0, 1}) ∧
-      IsOrderRobustCore (datalogClosure exDatalogInst) exDatalogInst.S_O :=
+    (∀ order : List (Fin 3), IsCanonicalOrder exDatalogInst.sO order →
+      atomCore (datalogClosure exDatalogInst) exDatalogInst.sO order = {0, 1}) ∧
+      IsOrderRobustCore (datalogClosure exDatalogInst) exDatalogInst.sO :=
   ⟨fun _ hord ↦ (atomCore_eq_edbStore_of_isCanonicalOrder exDatalogInst_rules_head_idb
       exDatalogInst_materialized hord).trans edbStore_exDatalogInst,
    isOrderRobustCore_of_edb_idb exDatalogInst_rules_head_idb exDatalogInst_materialized⟩
 
 /-- Concrete instantiation of `TagSeededDatalog` on `exDatalogInst`, witnessing the joint
-satisfiability of Definition B.1, Proposition B.1, Definition B.2, Proposition B.2, and
-Corollary C.1. -/
+satisfiability of Definition 10.1, Proposition 10.1, Definition 10.2, Proposition 10.2, and
+Corollary 11.1. -/
 def exTagSeededDatalog : TagSeededDatalog (Fin 3) (Fin 2) exDatalogInst [0, 1, 2] where
   τ := exDatalogTau
-  hasTag := exDatalogHasTag
+  tagRel := {p : Fin 3 × Fin 2 | exDatalogHasTag p.1 p.2}
   τ_injOn := by
-    have hA : atomCore (datalogClosure exDatalogInst) exDatalogInst.S_O [0, 1, 2] = {0, 1} := by
+    have hA : atomCore (datalogClosure exDatalogInst) exDatalogInst.sO [0, 1, 2] = {0, 1} := by
       decide
     intro a₁ ha₁ a₂ ha₂ heq
     have h1 : a₁ ∈ ({0, 1} : Finset (Fin 3)) := hA ▸ ha₁
     have h2 : a₂ ∈ ({0, 1} : Finset (Fin 3)) := hA ▸ ha₂
     revert a₁ a₂ h1 h2 heq; decide
-  tag_unique := by decide
-  ts1_core := by decide
-  ts1_unique_in_store := by decide
-  ts2_propagate := by decide
-  ts2_no_create := by decide
-  ts3_witness := by decide
+  tag_unique := by simp only [Set.mem_ofPred_eq]; decide
+  ts1_core := by simp only [Set.mem_ofPred_eq]; decide
+  ts1_unique_in_store := by simp only [Set.mem_ofPred_eq]; decide
+  ts2_propagate := by simp only [Set.mem_ofPred_eq]; decide
+  ts2_no_create := by simp only [Set.mem_ofPred_eq]; decide
+  ts3_witness := by simp only [Set.mem_ofPred_eq]; decide
 
-/-- By **Proposition B.2**, `exTagSeededDatalog` satisfies `IsCoreDisjoint` for every reconstruction
-alphabet `S_hat`. -/
+/-- By **Proposition 10.2** (Appendix B.2), `exTagSeededDatalog` satisfies `IsCoreDisjoint` for
+every reconstruction alphabet `S_hat`. -/
 theorem exDatalog_isCoreDisjoint (S_hat : Finset (Fin 3)) :
-    IsCoreDisjoint (datalogClosure exDatalogInst) exDatalogInst.S_O S_hat [0, 1, 2] :=
+    IsCoreDisjoint (datalogClosure exDatalogInst) exDatalogInst.sO S_hat [0, 1, 2] :=
   exTagSeededDatalog.isCoreDisjoint S_hat
 
-/-- Joint evaluation of **Theorem 3.1**, **Corollary 7.2**, **Proposition B.2**, and
-**Corollary C.1** on `exDatalogInst` under the uniform source on `S_O = {0, 1, 2}`: both the full
+/-- Joint evaluation of **Theorem 3.1**, **Corollary 7.2**, **Proposition 10.2**, and
+**Corollary 11.1** on `exDatalogInst` under the uniform source on `S_O = {0, 1, 2}`: both the full
 reconstruction alphabet `S_O = {0, 1, 2}` and the restricted EDB-only receiver alphabet
 `V = {0, 1}` achieve the exact zero-distortion rate `2 / 3` bits per sample. -/
 theorem exDatalog_zeroRate :
-    let S_O := exDatalogInst.S_O
+    let S_O := exDatalogInst.sO
     let V : Finset (Fin 3) := {0, 1}
     let hS_O : S_O.Nonempty := ⟨0, by decide⟩
     let P_O := uniformOnFinset S_O hS_O
@@ -395,15 +397,15 @@ theorem exDatalog_zeroRate :
 benchmark `exDatalogInst` under the uniform source on `{0, 1, 2}`. -/
 noncomputable def exDatalogDeductiveSource : DeductiveSource (Fin 3) where
   Cn := datalogClosure exDatalogInst
-  S_O := exDatalogInst.S_O
+  sO := exDatalogInst.sO
   order := [0, 1, 2]
   isCanonicalOrder := isCanonicalOrder_iff.mpr ⟨by decide, by decide⟩
-  P_O := uniformOnFinset exDatalogInst.S_O ⟨0, by decide⟩
-  support_subset := (support_uniformOnFinset exDatalogInst.S_O ⟨0, by decide⟩).subset
+  pO := uniformOnFinset exDatalogInst.sO ⟨0, by decide⟩
+  support_subset := (support_uniformOnFinset exDatalogInst.sO ⟨0, by decide⟩).subset
 
 /-- Zero-distortion rate of `exDatalogDeductiveSource` evaluated via the `DeductiveSource` API. -/
 theorem exDatalogDeductiveSource_zeroRate :
-    exDatalogDeductiveSource.semanticRateDistortion exDatalogInst.S_O 0 = 2 / 3 := by
+    exDatalogDeductiveSource.semanticRateDistortion exDatalogInst.sO 0 = 2 / 3 := by
   rw [DeductiveSource.semanticRateDistortion_def]
   unfold exDatalogDeductiveSource
   exact exDatalog_zeroRate.1

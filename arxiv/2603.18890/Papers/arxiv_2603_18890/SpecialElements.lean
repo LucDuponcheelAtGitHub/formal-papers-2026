@@ -88,12 +88,13 @@ axioms:
 
 ## Source correspondence
 
-* Section `\label{section-2}` (definitions): `unitSet`, `idempotentSet`, `vnrSet`, `piRegularSet`,
-  `nilpotentSet`, `IsSInvertible`, `IsSIdempotent`, `IsSVNR`, `IsSPiRegular`, `IsSZero`,
-  `IsSNilpotent`, `sInvertibleSet`, `sIdempotentSet`, `sVNRSet`, `sPiRegularSet`, `sZeroSet`,
-  `sNilpotentSet`, `fixedSInvertibleSet`, `fixedSIdempotentSet`, `fixedSVNRSet`,
-  `fixedSPiRegularSet`, `fixedSZeroSet`, `fixedSNilpotentSet`.
-* Remarks `\label{rems-follows-defn}`: `coe_subset_sInvertibleSet`,
+* Section 2 (`S-version_of_some_special_element.tex:150-169`, Definition 2.1): `unitSet`,
+  `idempotentSet`, `vnrSet`, `piRegularSet`, `nilpotentSet`, `IsSInvertible`, `IsSIdempotent`,
+  `IsSVNR`, `IsSPiRegular`, `IsSZero`, `IsSNilpotent`, `sInvertibleSet`, `sIdempotentSet`,
+  `sVNRSet`, `sPiRegularSet`, `sZeroSet`, `sNilpotentSet`, `fixedSInvertibleSet`,
+  `fixedSIdempotentSet`, `fixedSVNRSet`, `fixedSPiRegularSet`, `fixedSZeroSet`,
+  `fixedSNilpotentSet`.
+* Remarks 2.2 (`S-version_of_some_special_element.tex:172-196`): `coe_subset_sInvertibleSet`,
   `unitSet_subset_sInvertibleSet`, `idempotentSet_subset_sIdempotentSet`, `vnrSet_subset_sVNRSet`,
   `piRegularSet_subset_sPiRegularSet`, `nilpotentSet_subset_sNilpotentSet`,
   `two_mem_sSpecial_not_classical_int`, `sInvertibleSet_units_eq_unitSet`,
@@ -103,19 +104,19 @@ axioms:
   `sIdempotentSet_subset_coe_union_zeroDivisors`,
   `sVNRSet_subset_sInvertibleSet_union_zeroDivisors`,
   `sPiRegularSet_subset_sInvertibleSet_union_zeroDivisors`.
-* Example `\label{2exmp-}`: `prime_mem_sInvertibleSet_not_mem`,
-  `prime_mem_sInvertibleSet_powers_not_mem`.
-* Unlabelled Proposition on $\mathrm{Max}(R)$ intersections:
+* Example 2.3 (`S-version_of_some_special_element.tex:200-202`):
+  `prime_mem_sInvertibleSet_not_mem`, `prime_mem_sInvertibleSet_powers_not_mem`.
+* Proposition 2.4 (`S-version_of_some_special_element.tex:210-219`):
   `singleton_zero_eq_iInter_maximal_sZeroSet`, `unitSet_eq_iInter_maximal_sInvertibleSet`,
   `nilpotentSet_eq_iInter_maximal_sNilpotentSet`,
   `idempotentSet_subset_iInter_maximal_sIdempotentSet`,
   `iInter_maximal_sIdempotentSet_subset_vnrSet`,
   `isUnit_of_mem_iInter_maximal_sIdempotentSet_of_mem_nonZeroDivisors`,
   `vnrSet_eq_iInter_maximal_sVNRSet`.
-* Definitions and unlabelled Proposition on $S$-fields: `IsSPrime`, `IsSMaximal`,
-  `IsSIntegralDomain`, `IsSField`, `isSIntegralDomain_iff_isSPrime_bot`,
-  `isSField_iff_forall_isSInvertible_or_isSZero`.
-* Proposition `\label{prop-on-interse-of-some-special-subset}`: `IsSInvertible.of_mul_left`,
+* Proposition 2.5 (`S-version_of_some_special_element.tex:292-298`) and preceding definitions:
+  `IsSPrime`, `IsSMaximal`, `IsSIntegralDomain`, `IsSField`,
+  `isSIntegralDomain_iff_isSPrime_bot`, `isSField_iff_forall_isSInvertible_or_isSZero`.
+* Proposition 2.6 (`S-version_of_some_special_element.tex:309-322`): `IsSInvertible.of_mul_left`,
   `sub_mem_fixedSIdempotentSet`, `mul_mem_fixedSIdempotentSet_of_sVNR`,
   `pow_mul_mem_fixedSIdempotentSet_of_sPiRegular`, `sInvertibleSubsemigroup`,
   `sIdempotentSubsemigroup`, `sVNRSubsemigroup`, `sPiRegularSubsemigroup`,
@@ -123,21 +124,23 @@ axioms:
   `isSTorsionSet_sIdempotentSet_inter_sNilpotentSet`,
   `isUniformlySTorsionSet_fixedSVNRSet_inter_fixedSNilpotentSet`,
   `isUniformlySTorsionSet_fixedSIdempotentSet_inter_fixedSNilpotentSet`.
-* Theorem `\label{thm-s-von-ele-char}`: `isSVNR_tfae`, `exists_isSVNR_not_exists_add_isUnit`.
-* Theorem `\label{thm-S-von-regualr-unique-decompostion}`: `exists_sVNR_decomp`,
+* Theorem 2.7 (`S-version_of_some_special_element.tex:366-375`): `isSVNR_tfae`,
+  `exists_isSVNR_not_exists_add_isUnit`, `exists_isSVNR_not_exists_add_isUnit_with_one`.
+* Theorem 2.8 (`S-version_of_some_special_element.tex:420-422`): `exists_sVNR_decomp`,
   `pow_four_mul_eq_of_sVNR_decomp`, `eq_of_sVNR_decomp_of_mem_nonZeroDivisors`.
 
 ## Formalization Notes
 
-* In `\label{thm-s-von-ele-char}`, assertion (5) writes $s a + b \in U(R)$, whereas the proof of
-  $(4) \Rightarrow (5) \Rightarrow (1)$ uses $s a + b \in \mathrm{S\text{-}u}(R)$. Literal $U(R)$
-  is refuted by $R = \mathbb{Z}$, $S = \langle 2 \rangle$, $a = 2$
-  (`exists_isSVNR_not_exists_add_isUnit`, and `exists_isSVNR_not_exists_add_isUnit_with_one` when
-  $1 \in S$). Assertion (5) uses `sInvertibleSet R S` in `isSVNR_tfae`, with `[Nontrivial R]` so
-  $\mathrm{S\text{-}vnr}(R) \setminus \{a\}$ in (4) is inhabited.
+* In Theorem 2.7 (`S-version_of_some_special_element.tex:366-375`), assertion (5) writes
+  $s a + b \in U(R)$, whereas the proof of $(4) \Rightarrow (5) \Rightarrow (1)$ uses
+  $s a + b \in \mathrm{S\text{-}u}(R)$. Literal $U(R)$ is refuted by $R = \mathbb{Z}$,
+  $S = \langle 2 \rangle$, $a = 2$ (`exists_isSVNR_not_exists_add_isUnit`, and
+  `exists_isSVNR_not_exists_add_isUnit_with_one` when $1 \in S$). Assertion (5) uses
+  `sInvertibleSet R S` in `isSVNR_tfae`, with `[Nontrivial R]` so
+  $\mathrm{S\text{-}vnr}(R) \setminus \{a\}$ in (4) is inhabited when $0 \in S$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_18890
 
@@ -148,26 +151,27 @@ section ClassicalSets
 variable (R : Type*) [CommRing R]
 
 /-- The set $\mathrm{u}(R)$ of invertible elements (units) of a commutative ring $R$. -/
-def unitSet : Set R := {a : R | IsUnit a}
+@[expose, nolint defsWithUnderscore] def unitSet : Set R := {a : R | IsUnit a}
 theorem unitSet_def : unitSet R = {a : R | IsUnit a} := rfl
 
 /-- The set $\mathrm{idem}(R)$ of idempotent elements of a commutative ring $R$. -/
-def idempotentSet : Set R := {a : R | IsIdempotentElem a}
+@[expose, nolint defsWithUnderscore] def idempotentSet : Set R := {a : R | IsIdempotentElem a}
 theorem idempotentSet_def : idempotentSet R = {a : R | IsIdempotentElem a} := rfl
 
 /-- The set $\mathrm{vnr}(R) = \{a \in R \mid \exists b \in R,\; a = a^2 b\}$ of von Neumann
 regular elements of a commutative ring $R$. -/
-def vnrSet : Set R := {a : R | ∃ b : R, a = a ^ 2 * b}
+@[expose, nolint defsWithUnderscore] def vnrSet : Set R := {a : R | ∃ b : R, a = a ^ 2 * b}
 theorem vnrSet_def : vnrSet R = {a : R | ∃ b : R, a = a ^ 2 * b} := rfl
 
 /-- The set $\pi\text{-}\mathrm{reg}(R) = \{a \in R \mid \exists b \in R,\; \exists n \ge 1,\;
 a^n = a^{2n} b\}$ of $\pi$-regular elements of a commutative ring $R$. -/
+@[expose, nolint defsWithUnderscore]
 def piRegularSet : Set R := {a : R | ∃ b : R, ∃ n ≥ 1, a ^ n = a ^ (2 * n) * b}
 theorem piRegularSet_def : piRegularSet R = {a : R | ∃ b : R, ∃ n ≥ 1, a ^ n = a ^ (2 * n) * b} :=
   rfl
 
 /-- The set $\mathrm{nil}(R)$ of nilpotent elements of a commutative ring $R$. -/
-def nilpotentSet : Set R := {a : R | IsNilpotent a}
+@[expose, nolint defsWithUnderscore] def nilpotentSet : Set R := {a : R | IsNilpotent a}
 theorem nilpotentSet_def : nilpotentSet R = {a : R | IsNilpotent a} := rfl
 
 variable {R}
@@ -214,6 +218,7 @@ section SDefinitions
 variable {R : Type*} [CommRing R]
 
 /-- An element $a \in R$ is *$S$-invertible* if $a b = s$ for some $s \in S$ and $b \in R$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSInvertible (S : Subsemigroup R) (a : R) : Prop := ∃ s ∈ S, ∃ b : R, a * b = s
 theorem isSInvertible_def (S : Subsemigroup R) (a : R) :
     IsSInvertible S a = (∃ s ∈ S, ∃ b : R, a * b = s) := rfl
@@ -226,6 +231,7 @@ theorem isSInvertible_iff_exists_mul_mem {S : Subsemigroup R} {a : R} :
   ⟨by rintro ⟨_, hs, b, rfl⟩; exact ⟨b, hs⟩, fun ⟨b, hb⟩ ↦ ⟨a * b, hb, b, rfl⟩⟩
 
 /-- An element $a \in R$ is *$S$-idempotent* if $s a = a^2$ for some $s \in S$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSIdempotent (S : Subsemigroup R) (a : R) : Prop := ∃ s ∈ S, s * a = a ^ 2
 theorem isSIdempotent_def (S : Subsemigroup R) (a : R) :
     IsSIdempotent S a = (∃ s ∈ S, s * a = a ^ 2) := rfl
@@ -234,6 +240,7 @@ theorem isSIdempotent_def (S : Subsemigroup R) (a : R) :
 
 /-- An element $a \in R$ is *$S$-von Neumann regular* if $s a = a^2 b$ for some $s \in S$,
 $b \in R$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSVNR (S : Subsemigroup R) (a : R) : Prop := ∃ s ∈ S, ∃ b : R, s * a = a ^ 2 * b
 theorem isSVNR_def (S : Subsemigroup R) (a : R) :
     IsSVNR S a = (∃ s ∈ S, ∃ b : R, s * a = a ^ 2 * b) := rfl
@@ -242,7 +249,7 @@ theorem isSVNR_def (S : Subsemigroup R) (a : R) :
 
 /-- An element $a \in R$ is *$S$-$\pi$-regular* if $s a^n = a^{2n} b$ for some $s \in S$,
 $b \in R$, and $n \ge 1$. -/
-def IsSPiRegular (S : Subsemigroup R) (a : R) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsSPiRegular (S : Subsemigroup R) (a : R) : Prop :=
   ∃ s ∈ S, ∃ b : R, ∃ n ≥ 1, s * a ^ n = a ^ (2 * n) * b
 theorem isSPiRegular_def (S : Subsemigroup R) (a : R) :
     IsSPiRegular S a = (∃ s ∈ S, ∃ b : R, ∃ n ≥ 1, s * a ^ n = a ^ (2 * n) * b) := rfl
@@ -250,57 +257,51 @@ theorem isSPiRegular_def (S : Subsemigroup R) (a : R) :
     IsSPiRegular S a ↔ ∃ s ∈ S, ∃ b : R, ∃ n ≥ 1, s * a ^ n = a ^ (2 * n) * b := Iff.rfl
 
 /-- An element $a \in R$ is *$S$-zero* if $s a = 0$ for some $s \in S$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSZero (S : Subsemigroup R) (a : R) : Prop := ∃ s ∈ S, s * a = 0
 theorem isSZero_def (S : Subsemigroup R) (a : R) : IsSZero S a = (∃ s ∈ S, s * a = 0) := rfl
 @[grind =] theorem isSZero_iff {S : Subsemigroup R} {a : R} :
     IsSZero S a ↔ ∃ s ∈ S, s * a = 0 := Iff.rfl
 
 /-- An element $a \in R$ is *$S$-nilpotent* if $s a^n = 0$ for some $s \in S$ and $n \ge 1$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSNilpotent (S : Subsemigroup R) (a : R) : Prop := ∃ s ∈ S, ∃ n ≥ 1, s * a ^ n = 0
 theorem isSNilpotent_def (S : Subsemigroup R) (a : R) :
     IsSNilpotent S a = (∃ s ∈ S, ∃ n ≥ 1, s * a ^ n = 0) := rfl
 @[grind =] theorem isSNilpotent_iff {S : Subsemigroup R} {a : R} :
     IsSNilpotent S a ↔ ∃ s ∈ S, ∃ n ≥ 1, s * a ^ n = 0 := Iff.rfl
 
-variable (R) in
+section
+variable (R)
 /-- The set $\mathrm{S\text{-}u}(R)$ of $S$-invertible elements of $R$. -/
+@[expose, nolint defsWithUnderscore]
 def sInvertibleSet (S : Subsemigroup R) : Set R := {a : R | IsSInvertible S a}
-variable (R) in
 theorem sInvertibleSet_def (S : Subsemigroup R) :
     sInvertibleSet R S = {a : R | IsSInvertible S a} := rfl
-
-variable (R) in
 /-- The set $\mathrm{S\text{-}idem}(R)$ of $S$-idempotent elements of $R$. -/
+@[expose, nolint defsWithUnderscore]
 def sIdempotentSet (S : Subsemigroup R) : Set R := {a : R | IsSIdempotent S a}
-variable (R) in
 theorem sIdempotentSet_def (S : Subsemigroup R) :
     sIdempotentSet R S = {a : R | IsSIdempotent S a} := rfl
-
-variable (R) in
 /-- The set $\mathrm{S\text{-}vnr}(R)$ of $S$-von Neumann regular elements of $R$. -/
+@[expose, nolint defsWithUnderscore]
 def sVNRSet (S : Subsemigroup R) : Set R := {a : R | IsSVNR S a}
-variable (R) in
 theorem sVNRSet_def (S : Subsemigroup R) : sVNRSet R S = {a : R | IsSVNR S a} := rfl
-
-variable (R) in
 /-- The set $\mathrm{S\text{-}\pi\text{-}reg}(R)$ of $S$-$\pi$-regular elements of $R$. -/
+@[expose, nolint defsWithUnderscore]
 def sPiRegularSet (S : Subsemigroup R) : Set R := {a : R | IsSPiRegular S a}
-variable (R) in
 theorem sPiRegularSet_def (S : Subsemigroup R) :
     sPiRegularSet R S = {a : R | IsSPiRegular S a} := rfl
-
-variable (R) in
 /-- The set $\mathrm{S\text{-}zero}(R)$ of $S$-zero elements of $R$. -/
+@[expose, nolint defsWithUnderscore]
 def sZeroSet (S : Subsemigroup R) : Set R := {a : R | IsSZero S a}
-variable (R) in
 theorem sZeroSet_def (S : Subsemigroup R) : sZeroSet R S = {a : R | IsSZero S a} := rfl
-
-variable (R) in
 /-- The set $\mathrm{S\text{-}nil}(R)$ of $S$-nilpotent elements of $R$. -/
+@[expose, nolint defsWithUnderscore]
 def sNilpotentSet (S : Subsemigroup R) : Set R := {a : R | IsSNilpotent S a}
-variable (R) in
 theorem sNilpotentSet_def (S : Subsemigroup R) :
     sNilpotentSet R S = {a : R | IsSNilpotent S a} := rfl
+end
 
 @[simp, grind =] theorem mem_sInvertibleSet_iff {S : Subsemigroup R} {a : R} :
     a ∈ sInvertibleSet R S ↔ IsSInvertible S a := Iff.rfl
@@ -315,46 +316,37 @@ theorem sNilpotentSet_def (S : Subsemigroup R) :
 @[simp, grind =] theorem mem_sNilpotentSet_iff {S : Subsemigroup R} {a : R} :
     a ∈ sNilpotentSet R S ↔ IsSNilpotent S a := Iff.rfl
 
-variable (R) in
+section
+variable (R)
 /-- The set $s\text{-}\mathrm{u}(R) = \{a \in R \mid \exists b \in R,\; a b = s\}$. -/
+@[expose, nolint defsWithUnderscore]
 def fixedSInvertibleSet (s : R) : Set R := {a : R | ∃ b : R, a * b = s}
-variable (R) in
 theorem fixedSInvertibleSet_def (s : R) :
     fixedSInvertibleSet R s = {a : R | ∃ b : R, a * b = s} := rfl
-
-variable (R) in
 /-- The set $s\text{-}\mathrm{idem}(R) = \{a \in R \mid s a = a^2\}$. -/
+@[expose, nolint defsWithUnderscore]
 def fixedSIdempotentSet (s : R) : Set R := {a : R | s * a = a ^ 2}
-variable (R) in
 theorem fixedSIdempotentSet_def (s : R) : fixedSIdempotentSet R s = {a : R | s * a = a ^ 2} := rfl
-
-variable (R) in
 /-- The set $s\text{-}\mathrm{vnr}(R) = \{a \in R \mid \exists b \in R,\; s a = a^2 b\}$. -/
+@[expose, nolint defsWithUnderscore]
 def fixedSVNRSet (s : R) : Set R := {a : R | ∃ b : R, s * a = a ^ 2 * b}
-variable (R) in
 theorem fixedSVNRSet_def (s : R) :
     fixedSVNRSet R s = {a : R | ∃ b : R, s * a = a ^ 2 * b} := rfl
-
-variable (R) in
 /-- The set $s\text{-}\pi\text{-}\mathrm{reg}(R) = \{a \in R \mid \exists b \in R,\;
 \exists n \ge 1,\; s a^n = a^{2n} b\}$. -/
-def fixedSPiRegularSet (s : R) : Set R := {a : R | ∃ b : R, ∃ n ≥ 1, s * a ^ n = a ^ (2 * n) * b}
-variable (R) in
+@[expose, nolint defsWithUnderscore] def fixedSPiRegularSet (s : R) : Set R :=
+  {a : R | ∃ b : R, ∃ n ≥ 1, s * a ^ n = a ^ (2 * n) * b}
 theorem fixedSPiRegularSet_def (s : R) :
     fixedSPiRegularSet R s = {a : R | ∃ b : R, ∃ n ≥ 1, s * a ^ n = a ^ (2 * n) * b} := rfl
-
-variable (R) in
 /-- The set $s\text{-}\mathrm{zero}(R) = \{a \in R \mid s a = 0\}$. -/
-def fixedSZeroSet (s : R) : Set R := {a : R | s * a = 0}
-variable (R) in
+@[expose, nolint defsWithUnderscore] def fixedSZeroSet (s : R) : Set R := {a : R | s * a = 0}
 theorem fixedSZeroSet_def (s : R) : fixedSZeroSet R s = {a : R | s * a = 0} := rfl
-
-variable (R) in
 /-- The set $s\text{-}\mathrm{nil}(R) = \{a \in R \mid \exists n \ge 1,\; s a^n = 0\}$. -/
+@[expose, nolint defsWithUnderscore]
 def fixedSNilpotentSet (s : R) : Set R := {a : R | ∃ n ≥ 1, s * a ^ n = 0}
-variable (R) in
 theorem fixedSNilpotentSet_def (s : R) :
     fixedSNilpotentSet R s = {a : R | ∃ n ≥ 1, s * a ^ n = 0} := rfl
+end
 
 @[simp, grind =] theorem mem_fixedSInvertibleSet_iff {s a : R} :
     a ∈ fixedSInvertibleSet R s ↔ ∃ b : R, a * b = s := Iff.rfl
@@ -873,7 +865,7 @@ variable {R : Type*} [CommRing R]
 
 /-- An ideal $P$ of $R$ is *$S$-prime* if $P \cap S = \emptyset$ and there exists $s \in S$ such
 that for all $a, b \in R$, $a b \in P$ implies $s a \in P$ or $s b \in P$. -/
-def IsSPrime (S : Subsemigroup R) (P : Ideal R) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsSPrime (S : Subsemigroup R) (P : Ideal R) : Prop :=
   Disjoint (P : Set R) (S : Set R) ∧
     ∃ s ∈ S, ∀ ⦃a b : R⦄, a * b ∈ P → s * a ∈ P ∨ s * b ∈ P
 
@@ -890,7 +882,7 @@ theorem isSPrime_def (S : Subsemigroup R) (P : Ideal R) :
 
 /-- An ideal $M$ of $R$ is *$S$-maximal* if $M \cap S = \emptyset$ and there exists $s \in S$ such
 that for every ideal $I$ with $M \le I$, either $s I \subseteq M$ or $I \cap S \neq \emptyset$. -/
-def IsSMaximal (S : Subsemigroup R) (M : Ideal R) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsSMaximal (S : Subsemigroup R) (M : Ideal R) : Prop :=
   Disjoint (M : Set R) (S : Set R) ∧
     ∃ s ∈ S, ∀ I : Ideal R, M ≤ I →
       (∀ x ∈ I, s * x ∈ M) ∨ ((I : Set R) ∩ (S : Set R)).Nonempty
@@ -934,7 +926,7 @@ theorem IsSMaximal.isSPrime {S : Subsemigroup R} {M : Ideal R} (hM : IsSMaximal 
 variable (R) in
 /-- A commutative ring $R$ is an *$S$-integral domain* if $0 \notin S$ and there exists $s \in S$
 such that $a b = 0$ implies $s a = 0$ or $s b = 0$. -/
-def IsSIntegralDomain (S : Subsemigroup R) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsSIntegralDomain (S : Subsemigroup R) : Prop :=
   (0 : R) ∉ S ∧ ∃ s ∈ S, ∀ ⦃a b : R⦄, a * b = 0 → s * a = 0 ∨ s * b = 0
 
 variable (R) in
@@ -966,6 +958,7 @@ theorem IsSIntegralDomain.of_isDomain [IsDomain R] {S : Subsemigroup R}
 
 variable (R) in
 /-- A commutative ring $R$ is an *$S$-field* if the zero ideal $(0)$ is an $S$-maximal ideal. -/
+@[expose, nolint defsWithUnderscore]
 def IsSField (S : Subsemigroup R) : Prop := IsSMaximal S (⊥ : Ideal R)
 
 variable (R) in
@@ -1031,6 +1024,7 @@ section SpecialSubsetProperties
 variable {R : Type*} [CommRing R]
 
 /-- A subset $A \subseteq R$ is *$S$-torsion* if every element of $A$ is $S$-zero. -/
+@[expose, nolint defsWithUnderscore]
 def IsSTorsionSet (S : Subsemigroup R) (A : Set R) : Prop := ∀ a ∈ A, IsSZero S a
 
 /-- Definitional unfolding of `IsSTorsionSet`. -/
@@ -1042,7 +1036,9 @@ theorem isSTorsionSet_def (S : Subsemigroup R) (A : Set R) :
 
 /-- A subset $A \subseteq R$ is *uniformly $S$-torsion* if there exists a single $s \in S$ such
 that $s a = 0$ for every $a \in A$. -/
-def IsUniformlySTorsionSet (S : Subsemigroup R) (A : Set R) : Prop := ∃ s ∈ S, ∀ a ∈ A, s * a = 0
+@[expose, nolint defsWithUnderscore]
+def IsUniformlySTorsionSet (S : Subsemigroup R) (A : Set R) : Prop :=
+  ∃ s ∈ S, ∀ a ∈ A, s * a = 0
 
 /-- Definitional unfolding of `IsUniformlySTorsionSet`. -/
 theorem isUniformlySTorsionSet_def (S : Subsemigroup R) (A : Set R) :
@@ -1153,24 +1149,28 @@ theorem IsSPiRegular.mul {S : Subsemigroup R} {a b : R}
     _ = (a * b) ^ (2 * (m * n)) * (x ^ n * y ^ m) := by rw [mul_pow]; ring
 
 /-- The multiplicative subsemigroup $\mathrm{S\text{-}u}(R)$ of $S$-invertible elements of $R$. -/
+@[expose, nolint defsWithUnderscore]
 def sInvertibleSubsemigroup (S : Subsemigroup R) : Subsemigroup R where
   carrier := sInvertibleSet R S
   mul_mem' ha hb := ha.mul hb
 
 /-- The multiplicative subsemigroup $\mathrm{S\text{-}idem}(R)$ of $S$-idempotent elements of $R$.
 -/
+@[expose, nolint defsWithUnderscore]
 def sIdempotentSubsemigroup (S : Subsemigroup R) : Subsemigroup R where
   carrier := sIdempotentSet R S
   mul_mem' ha hb := ha.mul hb
 
 /-- The multiplicative subsemigroup $\mathrm{S\text{-}vnr}(R)$ of $S$-von Neumann regular elements
 of $R$. -/
+@[expose, nolint defsWithUnderscore]
 def sVNRSubsemigroup (S : Subsemigroup R) : Subsemigroup R where
   carrier := sVNRSet R S
   mul_mem' ha hb := ha.mul hb
 
 /-- The multiplicative subsemigroup $\mathrm{S\text{-}\pi\text{-}reg}(R)$ of $S$-$\pi$-regular
 elements of $R$. -/
+@[expose, nolint defsWithUnderscore]
 def sPiRegularSubsemigroup (S : Subsemigroup R) : Subsemigroup R where
   carrier := sPiRegularSet R S
   mul_mem' ha hb := ha.mul hb

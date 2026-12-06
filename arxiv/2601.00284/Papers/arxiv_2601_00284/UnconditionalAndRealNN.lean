@@ -11,8 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2601_00284.MeasurableSpectral
 public import Papers.arxiv_2601_00284.SpectralClasses
+
+import Papers.arxiv_2601_00284.MeasurableSpectral
 
 /-!
 # Unconditional Theorem 1 and Real-Valued Neural Network Approximation
@@ -34,8 +35,7 @@ proves real-readout universal approximation for self-conjugate targets
 
 ## Source correspondence
 
-* `spectral_NN.tex` (, lines 562–568;
-  , lines 616–628).
+* `spectral_NN.tex` (Theorem 3.1, lines 562–568; Remark 3.1, lines 616–628).
 
 ## Formalization Notes
 
@@ -126,6 +126,8 @@ private theorem exists_rankOne_thmOne_of_dim_zero (hd : d = 0)
     (P : L2QProcess Q Ω μ) (hP : SummableAutocovKernel P) {kind : ArchKind} {σ : ℝ → ℝ}
     (hUA : HasUniversalApprox kind σ Q) {ε : ℝ} (hε : 0 < ε) :
     ∃ f : ℝ → L2QQ Q, InNNSpectralClass kind σ f ∧
+      IntervalIntegrable (fun θ ↦ ‖spectralDensityKernel P θ - f θ‖) volume
+        (-Real.pi) Real.pi ∧
       (∫ θ in (-Real.pi)..Real.pi, ‖spectralDensityKernel P θ - f θ‖) < ε := by
   subst hd
   obtain ⟨e₀, he₀_norm, -, hL2_eq⟩ := exists_dimZero_unit_basis hQ_pos hQ_fin
@@ -215,7 +217,18 @@ private theorem exists_rankOne_thmOne_of_dim_zero (hd : d = 0)
       · obtain rfl : h = 0 := by rcases abs_le.mp hh with ⟨_, _⟩; omega
         simpa [g_seq] using hg₀_nn
       · simp [g_seq, show h ≠ 0 by rintro rfl; simp at hh]
-  refine ⟨f, hf_in, ?_⟩
+  have hη₀_cont : Continuous η₀ := by
+    have hin : Continuous fun θ : ℝ ↦ ⟪e₀, spectralDensityOp P θ e₀⟫_ℂ :=
+      continuous_const.inner ((continuous_spectralDensityOp hP).clm_apply continuous_const)
+    exact Complex.continuous_re.comp (hin.congr fun θ ↦ (l2Inner_def _ _).symm)
+  have hf_cont : Continuous f := by
+    rw [show f = fun θ ↦ (η₀ θ : ℂ) • tensorKernel g₀ g₀ from funext fun θ ↦ by
+      simp [f, nnSpectralKernel_def, η, hg_eq θ]]
+    exact (Complex.continuous_ofReal.comp hη₀_cont).smul continuous_const
+  have hint : IntervalIntegrable (fun θ ↦ ‖spectralDensityKernel P θ - f θ‖) volume
+      (-Real.pi) Real.pi :=
+    ((continuous_spectralDensityKernel hP).sub hf_cont).norm.intervalIntegrable (-Real.pi) Real.pi
+  refine ⟨f, hf_in, hint, ?_⟩
   have hpt (θ : ℝ) : ‖spectralDensityKernel P θ - f θ‖ ≤ 3 * B * δ := by
     rw [hη₀_eq θ, show f θ = (η₀ θ : ℂ) • tensorKernel g₀ g₀ by
       simp [f, nnSpectralKernel_def, η, hg_eq θ], ← smul_sub, norm_smul,
@@ -229,16 +242,6 @@ private theorem exists_rankOne_thmOne_of_dim_zero (hd : d = 0)
           mul_le_mul (hη₀_le θ) htk (norm_nonneg _) hB_pos.le
       _ ≤ B * (3 * δ) := mul_le_mul_of_nonneg_left (by linarith [hg₀_err]) hB_pos.le
       _ = 3 * B * δ := by ring
-  have hη₀_cont : Continuous η₀ := by
-    have hin : Continuous fun θ : ℝ ↦ ⟪e₀, spectralDensityOp P θ e₀⟫_ℂ :=
-      continuous_const.inner ((continuous_spectralDensityOp hP).clm_apply continuous_const)
-    exact Complex.continuous_re.comp (hin.congr fun θ ↦ (l2Inner_def _ _).symm)
-  have hf_cont : Continuous f := by
-    rw [show f = fun θ ↦ (η₀ θ : ℂ) • tensorKernel g₀ g₀ from funext fun θ ↦ by
-      simp [f, nnSpectralKernel_def, η, hg_eq θ]]
-    exact (Complex.continuous_ofReal.comp hη₀_cont).smul continuous_const
-  have hint := ((continuous_spectralDensityKernel hP).sub hf_cont).norm.intervalIntegrable
-    (-Real.pi) Real.pi (μ := volume)
   refine (intervalIntegral.integral_mono_on neg_pi_le_pi_ua hint
     (intervalIntegrable_const (μ := volume)) fun θ _ ↦ hpt θ).trans_lt ?_
   rw [intervalIntegral.integral_const, smul_eq_mul,
@@ -252,7 +255,7 @@ private theorem exists_rankOne_thmOne_of_dim_zero (hd : d = 0)
         (by nlinarith [Real.pi_pos, hB_pos])) hε
     _ = ε := one_mul ε
 
-/-- **Unconditional Theorem 1 (, finite-measure domain)**: under Assumptions 1
+/-- **Unconditional Theorem 1 (Theorem 3.1, finite-measure domain)**: under Assumptions 1
 (`SummableAutocovKernel P`) and 2 (`HasUniversalApprox kind σ Q`), on every measurable
 finite-measure domain $\mathcal{Q} \subseteq \mathbb{R}^d$ every spectral density kernel $f^X$
 is approximated arbitrarily closely in $\int_{-\pi}^{\pi} \|f^X(\theta) -
@@ -262,6 +265,8 @@ theorem exists_inNNSpectralClass_integral_norm_lt
     (P : L2QProcess Q Ω μ) (hP : SummableAutocovKernel P) {kind : ArchKind} {σ : ℝ → ℝ}
     (hUA : HasUniversalApprox kind σ Q) {ε : ℝ} (hε : 0 < ε) :
     ∃ f : ℝ → L2QQ Q, InNNSpectralClass kind σ f ∧
+      IntervalIntegrable (fun θ ↦ ‖spectralDensityKernel P θ - f θ‖) volume
+        (-Real.pi) Real.pi ∧
       (∫ θ in (-Real.pi)..Real.pi, ‖spectralDensityKernel P θ - f θ‖) < ε := by
   by_cases hQ_zero : qMeasure Q Set.univ = 0
   · have : Subsingleton (L2Q Q) := subsingleton_L2Q_of_measure_zero hQ_zero
@@ -273,13 +278,15 @@ theorem exists_inNNSpectralClass_integral_norm_lt
       obtain ⟨D⟩ := exists_spectralDecomposition hdim hP
       exact exists_inNNSpectralClass_integral_norm_lt_of_decomp D hP hUA hε
 
-/-- **Unconditional Theorem 1 (, compact domain)**: compact spatial subsets
+/-- **Unconditional Theorem 1 (Theorem 3.1, compact domain)**: compact spatial subsets
 $\mathcal{Q} \subseteq \mathbb{R}^d$ automatically have measurable finite-measure
 `qMeasure Q`. -/
 theorem exists_inNNSpectralClass_integral_norm_lt_of_isCompact (hQ : IsCompact Q)
     (P : L2QProcess Q Ω μ) (hP : SummableAutocovKernel P) {kind : ArchKind} {σ : ℝ → ℝ}
     (hUA : HasUniversalApprox kind σ Q) {ε : ℝ} (hε : 0 < ε) :
     ∃ f : ℝ → L2QQ Q, InNNSpectralClass kind σ f ∧
+      IntervalIntegrable (fun θ ↦ ‖spectralDensityKernel P θ - f θ‖) volume
+        (-Real.pi) Real.pi ∧
       (∫ θ in (-Real.pi)..Real.pi, ‖spectralDensityKernel P θ - f θ‖) < ε :=
   exists_inNNSpectralClass_integral_norm_lt hQ.isClosed.measurableSet
     (by rw [qMeasure_def, Measure.restrict_apply_univ]; exact hQ.measure_lt_top) P hP hUA hε

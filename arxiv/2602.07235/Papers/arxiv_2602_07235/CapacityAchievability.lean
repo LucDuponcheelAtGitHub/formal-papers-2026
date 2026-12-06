@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Sajani Vithana, Carol Xuan
    Long, Oliver Kosut, Lalitha Sankar, Flavio P. Calmon, "ArcMark: Distortion-Free Multi-Byte
-   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v1),
+   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v2),
    https://arxiv.org/abs/2602.07235. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,10 +22,10 @@ import Mathlib.MeasureTheory.Integral.Pi
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Achievability of Multi-Bit Watermarking Capacity (Theorem 3.1)
+# Achievability of Multi-Bit Watermarking Capacity (Theorem 4.1)
 
-Proves `singleLetterCapacity P_Q Q ≤ watermarkOperationalCapacity P_Q Q` from Theorem 3.1
-(`\label{capacity}`, `main.tex:530-537`, Appendix A `main.tex:1222-1244`) of `arXiv:2602.07235v1`.
+Proves `singleLetterCapacity P_Q Q ≤ watermarkOperationalCapacity P_Q Q` from Theorem 4.1
+(`mydraft.tex:368-376`, Appendix C `mydraft.tex:675-698`) of `arXiv:2602.07235v2`.
 
 ## Main declarations
 
@@ -1323,7 +1323,7 @@ end ConverseBoundForBddAbove
 
 section MainAchievability
 
-/-- **Theorem 3.1 (Achievability direction)**: for every base token distribution law `(P_Q, Q)`,
+/-- **Theorem 4.1 (Achievability direction)**: for every base token distribution law `(P_Q, Q)`,
 `singleLetterCapacity P_Q Q ≤ watermarkOperationalCapacity P_Q Q`. -/
 theorem singleLetterCapacity_le_watermarkOperationalCapacity {X : Type u} {Ω_Q : Type v}
     [Fintype X] [Nonempty X] [MeasurableSpace X] [MeasurableSingletonClass X]

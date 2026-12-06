@@ -43,18 +43,15 @@ and single-law covariance identity for tail sums in Lean with standard axioms.
 
 ## Source correspondence
 
-* Subsection 2.5: `\eqref{def.truncated_laws}`, Lemma 2.25, Corollary 2.26
-  (`\label{cor:truncation-sign-rule}`,
-  `\eqref{eq.trunc-determinant}`), Example 2.27,
-  `\eqref{def.expectation.identity}`, Lemma 2.28,
-  Remark 2.30.
+* Subsection 2.5: Eq. (7), Lemma 2.25, Corollary 2.26 (Eq. (9)), Example 2.27, Eq. (10),
+  Lemma 2.28, Remark 2.30.
 
 ## Formalization Notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory ProbabilityTheory Set
 open scoped ContDiff ENNReal NNReal Topology
@@ -102,6 +99,7 @@ variable {α : Type*} [Preorder α] [MeasurableSpace α]
 
 /-- Lower truncated weight integral $\Phi^-(\lambda, x) = \int_{J \cap (-\infty, x]}
 w_\lambda(t)\,\mathrm{d}\mu(t)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lowerTruncIntegral (μ : Measure α) (J : Set α) (w : ℝ → α → ℝ) (l : ℝ)
     (x : α) : ℝ := ∫ t in J ∩ Set.Iic x, w l t ∂μ
 
@@ -111,6 +109,7 @@ theorem lowerTruncIntegral_def (μ : Measure α) (J : Set α) (w : ℝ → α �
 
 /-- Upper truncated weight integral $\Phi^+(\lambda, x) = \int_{J \cap [x, \infty)}
 w_\lambda(t)\,\mathrm{d}\mu(t)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def upperTruncIntegral (μ : Measure α) (J : Set α) (w : ℝ → α → ℝ) (l : ℝ)
     (x : α) : ℝ := ∫ t in J ∩ Set.Ici x, w l t ∂μ
 
@@ -119,6 +118,7 @@ theorem upperTruncIntegral_def (μ : Measure α) (J : Set α) (w : ℝ → α �
     upperTruncIntegral μ J w l x = ∫ t in J ∩ Set.Ici x, w l t ∂μ := rfl
 
 /-- Lower truncated probability law $P_x^-$ on $J \cap (-\infty, x]$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lowerTruncLaw (μ : Measure α) (J : Set α) (w : ℝ → α → ℝ) (l : ℝ)
     (x : α) : Measure α :=
   (μ.restrict J).withDensity
@@ -130,6 +130,7 @@ theorem lowerTruncLaw_def (μ : Measure α) (J : Set α) (w : ℝ → α → ℝ
       (fun t ↦ ENNReal.ofReal ((Set.Iic x).indicator (w l) t / lowerTruncIntegral μ J w l x)) := rfl
 
 /-- Upper truncated probability law $P_x^+$ on $J \cap [x, \infty)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def upperTruncLaw (μ : Measure α) (J : Set α) (w : ℝ → α → ℝ) (l : ℝ)
     (x : α) : Measure α :=
   (μ.restrict J).withDensity
@@ -595,6 +596,7 @@ theorem lowerIncompleteGamma_logSupermodular {l₁ l₂ x₁ x₂ : ℝ} (hl₁ 
 /-! ### 5. Discrete Sign Rule for Tail Sums and Single-Law Covariance -/
 
 /-- Upper tail sum $T_m = \sum_{n \ge m} u_n$ of a sequence $u : \mathbb{N} \to \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def discreteTailSum (u : ℕ → ℝ) (m : ℕ) : ℝ := ∑' n : ℕ, if m ≤ n then u n else 0
 
 /-- Unfolding identity for `discreteTailSum`. -/
@@ -618,11 +620,10 @@ theorem upperTruncIntegral_count_univ (u : ℕ → ℝ) (l : ℝ) (m : ℕ) :
     upperTruncIntegral Measure.count Set.univ (fun _ ↦ u) l m = discreteTailSum u m := by
   rw [upperTruncIntegral_def, Set.univ_inter, ← integral_indicator measurableSet_Ici,
     discreteTailSum_def, show (Set.Ici m).indicator u = fun n : ℕ ↦ if m ≤ n then u n else 0 from
-      funext fun n ↦ by by_cases h : m ≤ n <;> simp [h]]
-  by_cases hs : Summable (fun n : ℕ ↦ if m ≤ n then u n else 0)
-  · rw [integral_countable (integrable_count_iff.mpr (summable_norm_iff.mpr hs))]; simp
-  · rw [integral_undef (fun hi ↦ hs (summable_norm_iff.mp (integrable_count_iff.mp hi))),
-      tsum_eq_zero_of_not_summable hs]
+      funext fun n ↦ by by_cases h : m ≤ n <;> simp [h],
+    ← Measure.restrict_univ (μ := Measure.count),
+    ← weightIntegral_def Measure.count Set.univ (fun _ _ n ↦ if m ≤ n then u n else 0) 0 0,
+    weightIntegral_count_univ]
 
 /-- Symmetric bridge rewriting `discreteTailSum` as `upperTruncIntegral` at parameter $0$. -/
 theorem discreteTailSum_eq_upperTruncIntegral (u : ℕ → ℝ) (m : ℕ) :
@@ -645,6 +646,7 @@ theorem discreteTailSum_pos {u : ℕ → ℝ} (hu_pos : ∀ n, 0 < u n) (hu_sum 
 
 /-- Discrete upper-truncation probability law $P_m^+$ on $\mathbb{N}$ induced by a positive
 summable sequence $u$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def discreteTailLaw (u : ℕ → ℝ) (m : ℕ) : Measure ℕ :=
   upperTruncLaw Measure.count Set.univ (fun _ ↦ u) 0 m
 
@@ -664,6 +666,7 @@ theorem isProbabilityMeasure_discreteTailLaw {u : ℕ → ℝ} (hu_pos : ∀ n, 
     fun n _ ↦ (hu_pos n).le
 
 /-- Discrete forward-ratio kernel $\mathcal{K}(n) = u_{n + 1} / u_n$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def discreteForwardKernel (u : ℕ → ℝ) (n : ℕ) : ℝ := u (n + 1) / u n
 
 /-- Unfolding identity for `discreteForwardKernel`. -/

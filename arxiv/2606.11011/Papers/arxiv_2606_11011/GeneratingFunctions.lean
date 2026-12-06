@@ -31,7 +31,7 @@ convergent analytic bivariate generating-function identities for `arXiv:2606.110
 
 ## Source correspondence
 
-* Section 1 (`\label{eq zA-def}`, `\label{eq zB-def}` of arXiv:2606.11011):
+* Section 1 (Eqs. (1.3) and (1.5) of arXiv:2606.11011):
   `calAEval`, `calBEval`, `calAEval_eq_tsum`, `calBEval_eq_tsum`, `calAEval_one`, `calBEval_one`,
   `calAEval_neg_one`, `calBEval_neg_one`.
 * Section 3 (of arXiv:2606.11011): `a2SliceEquiv`, `b2SliceEquiv`,
@@ -48,7 +48,8 @@ open Finset
 section SliceBijections
 
 /-- Number of optional odd part slots for parameters `(l, k)`. -/
-@[expose] def oddLenOf (hasTopOdd : Bool) (l k : ℕ) : ℕ := if hasTopOdd then l - k else l - k - 1
+@[expose, nolint defsWithUnderscore]
+def oddLenOf (hasTopOdd : Bool) (l k : ℕ) : ℕ := if hasTopOdd then l - k else l - k - 1
 theorem oddLenOf_def (hasTopOdd : Bool) (l k : ℕ) :
     oddLenOf hasTopOdd l k = if hasTopOdd then l - k else l - k - 1 := rfl
 @[simp] theorem oddLenOf_false (l k : ℕ) : oddLenOf false l k = l - k - 1 := rfl
@@ -98,15 +99,17 @@ private theorem refined_eq_sum_slices_aux (b : Bool) (n r : ℕ) (S : Finset (Na
 
 /-- Slice decomposition of `a₂(n; r)` over parameter pairs `l ∈ [2, n]` and `k ∈ [1, l - 1]`. -/
 theorem a2Refined_eq_sum_slices (n r : ℕ) : a2Refined n r =
-    ∑ l ∈ Finset.Icc 2 n, ∑ k ∈ Finset.Icc 1 (l - 1), (a2SliceFinset n r l k).card :=
-  refined_eq_sum_slices_aux false n r (a2RefinedFinset n r) (a2SliceFinset n r)
+    ∑ l ∈ Finset.Icc 2 n, ∑ k ∈ Finset.Icc 1 (l - 1), (a2SliceFinset n r l k).card := by
+  rw [a2Refined_def]
+  exact refined_eq_sum_slices_aux false n r (a2RefinedFinset n r) (a2SliceFinset n r)
     (by ext p; simp [a2RefinedFinset_def, isA2Partition_def, isA2PartitionWith_iff_isIntervalWith])
     (fun l k ↦ by ext p; simp [a2SliceFinset_def, isA2PartitionWith_iff_isIntervalWith])
 
 /-- Slice decomposition of `b₂(n; r)` over parameter pairs `l ∈ [2, n]` and `k ∈ [1, l - 1]`. -/
 theorem b2Refined_eq_sum_slices (n r : ℕ) : b2Refined n r =
-    ∑ l ∈ Finset.Icc 2 n, ∑ k ∈ Finset.Icc 1 (l - 1), (b2SliceFinset n r l k).card :=
-  refined_eq_sum_slices_aux true n r (b2RefinedFinset n r) (b2SliceFinset n r)
+    ∑ l ∈ Finset.Icc 2 n, ∑ k ∈ Finset.Icc 1 (l - 1), (b2SliceFinset n r l k).card := by
+  rw [b2Refined_def]
+  exact refined_eq_sum_slices_aux true n r (b2RefinedFinset n r) (b2SliceFinset n r)
     (by ext p; simp [b2RefinedFinset_def, isB2Partition_def, isB2PartitionWith_iff_isIntervalWith])
     (fun l k ↦ by ext p; simp [b2SliceFinset_def, isB2PartitionWith_iff_isIntervalWith])
 
@@ -337,6 +340,7 @@ private noncomputable def intervalSliceEquiv (b : Bool) {n r l k : ℕ} (hl : 2 
 /-- Explicit bijection between `a2SliceFinset n r l k` and pairs `(e, o)` of optional even
 multiplicities on `{2k, ..., 2l - 2}` and optional distinct odd parts in `{2k + 1, ..., 2l - 3}`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def a2SliceEquiv {n r l k : ℕ} (hl : 2 ≤ l) (hk1 : 1 ≤ k) (hkl : k ≤ l - 1) :
     a2SliceFinset n r l k ≃
       {eo : (Fin (l - k) → ℕ) × (Fin (l - k - 1) → Bool) //
@@ -349,6 +353,7 @@ noncomputable def a2SliceEquiv {n r l k : ℕ} (hl : 2 ≤ l) (hk1 : 1 ≤ k) (h
 /-- Explicit bijection between `b2SliceFinset n r l k` and pairs `(e, o)` of optional even
 multiplicities on `{2k, ..., 2l - 2}` and optional distinct odd parts in `{2k + 1, ..., 2l - 1}`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def b2SliceEquiv {n r l k : ℕ} (hl : 2 ≤ l) (hk1 : 1 ≤ k) (hkl : k ≤ l - 1) :
     b2SliceFinset n r l k ≃
       {eo : (Fin (l - k) → ℕ) × (Fin (l - k) → Bool) //
@@ -359,11 +364,13 @@ noncomputable def b2SliceEquiv {n r l k : ℕ} (hl : 2 ≤ l) (hk1 : 1 ≤ k) (h
     ).trans (intervalSliceEquiv true hl hk1 hkl)
 
 /-- Bivariate slice generating function for `a₂`-partitions with parameters `(l, k)`. -/
-@[expose] noncomputable def sliceSeriesA (l k : ℕ) : PowerSeries (Polynomial ℤ) := PowerSeries.mk
+@[expose, nolint defsWithUnderscore]
+noncomputable def sliceSeriesA (l k : ℕ) : PowerSeries (Polynomial ℤ) := PowerSeries.mk
   fun n ↦ ∑ r ∈ Finset.range n, Polynomial.monomial r ((a2SliceFinset n r l k).card : ℤ)
 
 /-- Bivariate slice generating function for `b₂`-partitions with parameters `(l, k)`. -/
-@[expose] noncomputable def sliceSeriesB (l k : ℕ) : PowerSeries (Polynomial ℤ) := PowerSeries.mk
+@[expose, nolint defsWithUnderscore]
+noncomputable def sliceSeriesB (l k : ℕ) : PowerSeries (Polynomial ℤ) := PowerSeries.mk
   fun n ↦ ∑ r ∈ Finset.range n, Polynomial.monomial r ((b2SliceFinset n r l k).card : ℤ)
 
 theorem sliceSeriesA_def (l k : ℕ) : sliceSeriesA l k = PowerSeries.mk fun n ↦
@@ -658,10 +665,12 @@ section Analytic
 open scoped NNReal ENNReal
 
 /-- Analytic evaluation `𝒜(z, q) = ∑_{n ≥ 0} (𝒜_n(z)) q^n` over a normed field `𝕜`. -/
-@[expose] noncomputable def calAEval {𝕜 : Type*} [NormedField 𝕜] (z q : 𝕜) : 𝕜 :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def calAEval {𝕜 : Type*} [NormedField 𝕜] (z q : 𝕜) : 𝕜 :=
   ∑' n : ℕ, (Polynomial.aeval z (PowerSeries.coeff n calA)) * q ^ n
 /-- Analytic evaluation `ℬ(z, q) = ∑_{n ≥ 0} (ℬ_n(z)) q^n` over a normed field `𝕜`. -/
-@[expose] noncomputable def calBEval {𝕜 : Type*} [NormedField 𝕜] (z q : 𝕜) : 𝕜 :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def calBEval {𝕜 : Type*} [NormedField 𝕜] (z q : 𝕜) : 𝕜 :=
   ∑' n : ℕ, (Polynomial.aeval z (PowerSeries.coeff n calB)) * q ^ n
 theorem calAEval_def {𝕜 : Type*} [NormedField 𝕜] (z q : 𝕜) : calAEval z q =
     ∑' n : ℕ, (Polynomial.aeval z (PowerSeries.coeff n calA)) * q ^ n := rfl

@@ -21,10 +21,10 @@ import Mathlib.Analysis.Normed.Algebra.GelfandFormula
 This module formalizes Section 3.4 of Bogdan D. Djordjević,
 *Solving the Sylvester equation in Banach modules* (`arXiv:2605.13419`), establishing the
 group structure on $\mathcal{M}_0^{-1}$ (`Proposition 3.1`), the factorization correspondence
-with the generalized intertwining set $\Omega$ (`Lemma \label{MN1N2C}`), the matrix solvability
-and particular-solution theorem (`Theorem \label{part}`), the non-solvability of $ax - xa = 1$
-in any nontrivial complex unital Banach algebra (`Corollary \label{axxa1}`), and the two-equation
-parameter system (`Corollary \label{gensystemsol}`).
+with the generalized intertwining set $\Omega$ (`Lemma 3.3`), the matrix solvability
+and particular-solution theorem (`Theorem 3.3`), the non-solvability of $ax - xa = 1$
+in any nontrivial complex unital Banach algebra (`Corollary 3.1`), and the two-equation
+parameter system (`Corollary 3.2`).
 
 ## Main declarations
 
@@ -32,17 +32,17 @@ parameter system (`Corollary \label{gensystemsol}`).
   `Papers.arxiv_2605_13419.isUnit_commutantUpper_iff`: the unit group
   $\mathcal{M}_0^{-1} := (\mathcal{M}_0)^\times$ (`Proposition 3.1`).
 - `Papers.arxiv_2605_13419.exists_factorization_of_mem_intertwiningSet` and
-  `Papers.arxiv_2605_13419.mem_intertwiningSet_of_factorization`: `Lemma \label{MN1N2C}`.
+  `Papers.arxiv_2605_13419.mem_intertwiningSet_of_factorization`: `Lemma 3.3`.
 - `Papers.arxiv_2605_13419.sylvester_solvable_matrix_tfae`,
   `Papers.arxiv_2605_13419.particular_solution_matrix_uv_eq_and_solves`, and
-  `Papers.arxiv_2605_13419.particular_solution_uv_eq_and_solves`: `Theorem \label{part}`.
-- `Papers.arxiv_2605_13419.not_exists_commutator_eq_one`: `Corollary \label{axxa1}`.
+  `Papers.arxiv_2605_13419.particular_solution_uv_eq_and_solves`: `Theorem 3.3`.
+- `Papers.arxiv_2605_13419.not_exists_commutator_eq_one`: `Corollary 3.1`.
 - `Papers.arxiv_2605_13419.sylvester_solvable_iff_exists_uv_system`:
-  `Corollary \label{gensystemsol}`.
+  `Corollary 3.2`.
 
 ## Source correspondence
 
-- `Sylvester_equation_in_Banach_bimodules.tex:375-381` (`\label{M0-1}`, Proposition 3.1):
+- `Sylvester_equation_in_Banach_bimodules.tex:375-381` (Proposition 3.1):
   `commutantUpperUnitOfUnits`, `isUnit_commutantUpper_iff`.
 - `Sylvester_equation_in_Banach_bimodules.tex:386-435`:
   `exists_factorization_of_mem_intertwiningSet`, `mem_intertwiningSet_of_factorization`.
@@ -58,7 +58,7 @@ parameter system (`Corollary \label{gensystemsol}`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_13419
 
@@ -88,6 +88,7 @@ lemma commute_inv_of_commute {R : Type*} [Monoid R] {u : Rˣ} {x : R}
 of $\mathcal{M}_0$ with units $u_1 \in A_1^\times$ and $u_4 \in A_2^\times$ defines an element
 of the unit group $\mathcal{M}_0^{-1} := (\mathcal{M}_0)^\times$ with explicit inverse
 $\begin{bmatrix} u_1^{-1} & -u_1^{-1} u_2 u_4^{-1} \\ 0 & u_4^{-1} \end{bmatrix}$. -/
+@[expose, nolint defsWithUnderscore]
 def commutantUpperUnitOfUnits {a : A₁} {b : A₂} (u₁ : A₁ˣ) (u₂ : M) (u₄ : A₂ˣ)
     (hu₁ : Commute (u₁ : A₁) a) (hu₄ : Commute b (u₄ : A₂)) :
     (commutantUpperSubalgebra (M := M) a b)ˣ where
@@ -781,7 +782,7 @@ theorem particular_solution_uv_eq_and_solves {a : A₁ˣ} {b : A₂ˣ}
   exact ⟨heq, hsol⟩
 
 /-- **Corollary**: Under the assumptions of
-`Theorem \label{part}`, the Sylvester equation $ax - xb = c$ is solvable in $M$ if and only if
+`Theorem 3.3`, the Sylvester equation $ax - xb = c$ is solvable in $M$ if and only if
 there exist $u, v \in M$ solving the system
 $$av + ub = \bar{c}, \qquad a^3 v + a^2 v b + u b^3 + a u b^2 = 0,$$
 in which case $x_v := -(a^2 v b^{-1} + av)$ and $x_u := a^{-1} u b^2 + ub$ define one and the

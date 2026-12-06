@@ -113,14 +113,15 @@ private noncomputable def planeToComplexLM : EuclideanSpace ℝ (Fin 2) →ₗ[�
 
 /-- Canonical affine isometry equivalence `ℂ ≃ᵃⁱ[ℝ] EuclideanSpace ℝ (Fin 2)` agreeing with
 `complexToPlane`. -/
-@[expose] noncomputable def complexPlaneEquiv : ℂ ≃ᵃⁱ[ℝ] EuclideanSpace ℝ (Fin 2) :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def complexPlaneEquiv : ℂ ≃ᵃⁱ[ℝ] EuclideanSpace ℝ (Fin 2) :=
   LinearIsometryEquiv.toAffineIsometryEquiv
     { toFun := complexToPlane
       invFun := fun p => ⟨p 0, p 1⟩
       map_add' := fun x y => by ext i; fin_cases i <;> simp
       map_smul' := fun r x => by ext i; fin_cases i <;> simp
-      left_inv := fun _ => Complex.ext rfl rfl
-      right_inv := fun _ => by ext i; fin_cases i <;> rfl
+      left_inv := fun _ => Complex.ext (by simp) (by simp)
+      right_inv := fun _ => by ext i; fin_cases i <;> simp
       norm_map' := fun z => by
         change ‖complexToPlane z‖ = ‖z‖
         rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), EuclideanSpace.norm_sq_eq,
@@ -128,7 +129,7 @@ private noncomputable def planeToComplexLM : EuclideanSpace ℝ (Fin 2) →ₗ[�
         simp [Real.norm_eq_abs, sq] }
 
 @[simp]
-theorem complexPlaneEquiv_apply (z : ℂ) : complexPlaneEquiv z = complexToPlane z := rfl
+theorem complexPlaneEquiv_apply (z : ℂ) : complexPlaneEquiv z = complexToPlane z := by rfl
 
 theorem complexToPlane_injective : Function.Injective complexToPlane := fun _ _ h =>
   complexPlaneEquiv.injective (by simpa using h)
@@ -451,7 +452,8 @@ theorem orthRadius_eq_orthRadius_iff_im_conj_mul_eq_zero
 
 /-- Complex offset `ρ_k = i * s_k * s_{k+1} * conj(e_k) / (4 * A_k)` from `z` to the
 circumcenter of fan triangle `(z, Q k, Q (k + 1))`. -/
-@[expose] noncomputable def fanCircumcenterOffset (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def fanCircumcenterOffset (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) : ℂ :=
   Complex.I * spokeVec Q z k * spokeVec Q z (k + 1) * star (edgeVec Q k) /
     (4 * (triSignedArea Q z k : ℂ))
 
@@ -461,14 +463,16 @@ theorem fanCircumcenterOffset_def (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) :
         (4 * (triSignedArea Q z k : ℂ)) := rfl
 
 /-- Complex circumcenter `o_k = z + ρ_k` of fan triangle `(z, Q k, Q (k + 1))`. -/
-@[expose] noncomputable def fanCircumcenter (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def fanCircumcenter (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) : ℂ :=
   z + fanCircumcenterOffset Q z k
 
 theorem fanCircumcenter_def (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) :
     fanCircumcenter Q z k = z + fanCircumcenterOffset Q z k := rfl
 
 /-- Circumcircle `C_k` of fan triangle `(z, Q k, Q (k + 1))` in `EuclideanSpace ℝ (Fin 2)`. -/
-@[expose] noncomputable def fanCircumsphere (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def fanCircumsphere (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) :
     EuclideanGeometry.Sphere (EuclideanSpace ℝ (Fin 2)) :=
   ⟨complexToPlane (fanCircumcenter Q z k), ‖fanCircumcenterOffset Q z k‖⟩
 
@@ -486,6 +490,7 @@ theorem fanCircumsphere_radius (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) :
 
 /-- The `k`-th fan triangle `(z, Q k, Q (k + 1))` as an `Affine.Triangle` in
 `EuclideanSpace ℝ (Fin 2)` whenever `triSignedArea Q z k ≠ 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fanTri (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) (hAk : triSignedArea Q z k ≠ 0) :
     Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)) :=
   ⟨![complexToPlane z, complexToPlane (Q k), complexToPlane (Q (k + 1))],
@@ -744,7 +749,7 @@ theorem fanCircumcenterOffset_eq_invertedCorner {Q : Polygon ℂ 4} {z : ℂ} {k
 /-! ### Section 7.2: Canonical Parallelogram Lemma, Erratum Counterexample, and Corollary -/
 
 /-- Canonical normalized parallelogram `(1, q, -1, -q)`. -/
-@[expose] def canonicalParallelogram (q : ℂ) : Polygon ℂ 4 :=
+@[expose, nolint defsWithUnderscore] def canonicalParallelogram (q : ℂ) : Polygon ℂ 4 :=
   ⟨![1, q, -1, -q]⟩
 
 theorem canonicalParallelogram_def (q : ℂ) :

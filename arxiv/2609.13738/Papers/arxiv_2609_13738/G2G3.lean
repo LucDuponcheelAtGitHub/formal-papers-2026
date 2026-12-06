@@ -31,16 +31,16 @@ import TauCeti.Analysis.Calculus.Gradient
 
 This module formalizes Sections 3.1.2 and 3.2 of Liang–Zhang (`arXiv:2609.13738` v1, `CC BY 4.0`):
 
-1. `Papers.«arxiv-2609.13738».g2CrossConst` and `g2LargeConst`: explicit constants `C₁(N, p, q)`
+1. `Papers.arxiv_2609_13738.g2CrossConst` and `g2LargeConst`: explicit constants `C₁(N, p, q)`
    and `c(N, p, q) > 0` for `G_2`, both independent of `M`.
-2. `Papers.«arxiv-2609.13738».lem_G2_ineq` (`lem:q>2p/(p+1)`): differential inequality on `G_2`
+2. `Papers.arxiv_2609_13738.lem_G2_ineq` (`lem:q>2p/(p+1)`): differential inequality on `G_2`
    with `f(s) = -s` and `α = 0`, `γ = 1`.
-3. `Papers.«arxiv-2609.13738».theorem_G2` and `theorem_G2_per_pq` (`them:p>,q>`): interior gradient
+3. `Papers.arxiv_2609_13738.theorem_G2` and `theorem_G2_per_pq` (`them:p>,q>`): interior gradient
    estimate (with `C(N, M, q)` independent of `p` and `c = g2LargeConst N p q` independent of
    `M`) and Liouville theorem on `G_2` under `u ≥ c M^{2/(2p - (p+1)q)}`.
-4. `Papers.«arxiv-2609.13738».lem_G3_ineq` (`lem:ieqp<`): uniform orthogonal-frame inequality
+4. `Papers.arxiv_2609_13738.lem_G3_ineq` (`lem:ieqp<`): uniform orthogonal-frame inequality
    for `f(s) = -exp(s)` and `γ ≥ (4(N - 1) + 4)^2`.
-5. `Papers.«arxiv-2609.13738».theorem_G3` (`them:p,q<n+3,n+1`): universal interior `|∇u|/u`
+5. `Papers.arxiv_2609_13738.theorem_G3` (`them:p,q<n+3,n+1`): universal interior `|∇u|/u`
    gradient estimate (with constant independent of `M`) and Liouville theorem on `G_3`.
 -/
 
@@ -208,7 +208,8 @@ private lemma one_lt_of_inG2 {N : ℕ} (hN : 2 ≤ N) {p q : ℝ} (hpq : inG2 N 
   exact ⟨hp, lt_trans ((lt_div_iff₀ (by linarith : 0 < p + 1)).2 (by linarith)) hpq.2⟩
 
 /-- Explicit Young cross-term constant `C₁(N, p, q) > 0` in `G_2`, independent of `M`. -/
-@[expose] def g2CrossConst (N : ℕ) (p q : ℝ) : ℝ :=
+@[expose]
+def g2CrossConst (N : ℕ) (p q : ℝ) : ℝ :=
   let p₁ := 2 * p / (p - 1); let q₁ := 2 * p / (p + 1)
   let K₁ := (2 * p * ((2 * (N : ℝ))⁻¹ * p₁) ^ (-p₁⁻¹)) ^ q₁ / q₁
   let p₂ := (p + 1) * q / (2 * p); let q₂ := (p + 1) * q / ((p + 1) * q - 2 * p)
@@ -226,7 +227,8 @@ lemma g2CrossConst_pos {N : ℕ} (hN : 2 ≤ N) {p q : ℝ} (hpq : inG2 N p q) :
 
 /-- Explicit threshold constant `c(N, p, q) > 0` for `u ≥ c M^{2/(2p - (p+1)q)}` in `G_2`,
 independent of `M`. -/
-@[expose] def g2LargeConst (N : ℕ) (p q : ℝ) : ℝ :=
+@[expose]
+def g2LargeConst (N : ℕ) (p q : ℝ) : ℝ :=
   (2 * (N : ℝ) * g2CrossConst N p q + 1) ^ ((2 * p)⁻¹)
 
 theorem g2LargeConst_pos {N : ℕ} (hN : 2 ≤ N) {p q : ℝ} (hpq : inG2 N p q) :
@@ -353,20 +355,18 @@ private lemma lem_G2_ineq_aux {N : ℕ} (hN : 2 ≤ N) {M q : ℝ} (hM : 0 < M) 
 is independent of `M` and `C₂ = C₂(N, M, q)` is independent of `p`. -/
 theorem lem_G2_ineq {N : ℕ} (hN : 2 ≤ N) {M q : ℝ} (hM : 0 < M) (hq : 1 < q) :
     ∃ C₂ : ℝ, 0 < C₂ ∧ ∀ {p : ℝ}, inG2 N p q →
-    ∃ C₁ : ℝ, 0 < C₁ ∧
     ∀ {Ω : Opens (EuclideanSpace ℝ (Fin N))} {u : EuclideanSpace ℝ (Fin N) → ℝ}
       {x₀ x : EuclideanSpace ℝ (Fin N)} {R : ℝ} {k : ℕ},
       IsWeakSolutionEq1 N M p q Ω u → 0 < R → ball x₀ (3 * R / 4) ⊆ Ω → 1 ≤ k →
       x ∈ ball x₀ (3 * R / 4) → 0 < ‖∇ u x‖ ^ 2 →
-      let w := fun y ↦ ‖∇ u y‖ ^ 2;
+      (let w := fun y ↦ ‖∇ u y‖ ^ 2;
       let η := etaCutoff x₀ R k;
       ellipticOp (driftVec M q 0 (fun s ↦ -s) u) (fun y ↦ w y * η y) x ≤
         -(M ^ 2 / (2 * (N : ℝ))) * w x ^ q * η x - (2 * (N : ℝ))⁻¹ * u x ^ (2 * p) * η x +
-          C₁ * M ^ (-(4 * p / ((p + 1) * q - 2 * p))) * η x +
+          g2CrossConst N p q * M ^ (-(4 * p / ((p + 1) * q - 2 * p))) * η x +
           C₂ * (w x * (η x)⁻¹ * ‖∇ η x‖ ^ 2 + w x ^ ((q + 1) / 2) * ‖∇ η x‖ +
-            w x * (fderiv ℝ (∇ η) x).hilbertSchmidtNorm) :=
-  let ⟨C₂, hC₂, hineq⟩ := lem_G2_ineq_aux hN hM hq
-  ⟨C₂, hC₂, fun {p} hpq ↦ ⟨g2CrossConst N p q, g2CrossConst_pos hN hpq, @hineq p hpq⟩⟩
+            w x * (fderiv ℝ (∇ η) x).hilbertSchmidtNorm)) :=
+  lem_G2_ineq_aux hN hM hq
 
 private lemma G2_neg_rhs_of_gt {N : ℕ} (hN : 2 ≤ N) {M p q R C₁ C₂ Cη C₀ : ℝ}
     {w₀ η₀ gη d2η u₀ : ℝ} (hM : 0 < M) (hq : 1 < q) (hpq : inG2 N p q) (hR : 0 < R)
@@ -585,7 +585,7 @@ theorem lem_G3_ineq {N : ℕ} (hN : 2 ≤ N) {p q γ : ℝ}
       {x₀ x : EuclideanSpace ℝ (Fin N)} {R : ℝ} {k : ℕ},
       IsWeakSolutionEq1 N M p q Ω u → 0 < R → ball x₀ (3 * R / 4) ⊆ Ω → 1 ≤ k →
       x ∈ ball x₀ (3 * R / 4) → 0 < ‖∇ (fun y ↦ Real.log (u y)) x‖ ^ 2 →
-      let f : ℝ → ℝ := fun s ↦ -Real.exp s;
+      (let f : ℝ → ℝ := fun s ↦ -Real.exp s;
       let v : EuclideanSpace ℝ (Fin N) → ℝ := fun y ↦ Real.log (u y);
       let w : EuclideanSpace ℝ (Fin N) → ℝ := fun y ↦ ‖∇ v y‖ ^ 2;
       let η := etaCutoff x₀ R k;
@@ -598,7 +598,7 @@ theorem lem_G3_ineq {N : ℕ} (hN : 2 ≤ N) {p q γ : ℝ}
           γ * M ^ 2 / (2 * ((N : ℝ) - 1)) * u x ^ (2 * q - 2) * w x ^ q * η x +
           2 * w x ^ ((3 : ℝ) / 2) * ‖∇ η x‖ +
           C * ((η x) ^ (-3 : ℝ) * ‖∇ η x‖ ^ 4 +
-            (η x) ^ (-1 : ℝ) * (fderiv ℝ (∇ η) x).hilbertSchmidtNorm ^ 2) := by
+            (η x) ^ (-1 : ℝ) * (fderiv ℝ (∇ η) x).hilbertSchmidtNorm ^ 2)) := by
   obtain ⟨hγ_gt1, ht_pos, ht_le8, hNt, ht2, hv11_neg, hhalf_t⟩ := G3_gamma_bounds hN hγ
   obtain ⟨C, hC_pos, he1⟩ := lem_e1 hN (q := q) hγ_gt1.le
   refine ⟨C, hC_pos, ?_⟩; intro M Ω u x₀ x R k hu hR hsub hk hx hw_pos f v w η

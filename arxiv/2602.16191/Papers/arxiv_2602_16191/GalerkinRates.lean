@@ -25,8 +25,8 @@ import TauCeti.Analysis.Calculus.IteratedDeriv.Within
 /-!
 # Galerkin and Modified Galerkin Eigenvalue Convergence Rates for Green's Kernels
 
-Formalizes Section 4.1 (`Proposition \ref{pro1}`, `Lemma \ref{lem1}`, `Lemma \ref{lem2}`,
-`Theorem \ref{tp1}`, `Theorem \ref{tc2}`) and the finite-rank dimension reduction
+Formalizes Section 4.1 (Proposition 4.1, Lemma 4.2, Lemma 4.3,
+Theorem 4.4, Theorem 4.5) and the finite-rank dimension reduction
 $\dim \mathcal{R}(\mathcal{K}_n^M) \le 2n(2r + 1)$ (line 955) of
 `SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v3`):
 
@@ -48,7 +48,7 @@ open scoped BigOperators ContDiff ENNReal Interval Polynomial Real
 namespace Papers.arxiv_2602_16191
 
 /-! ### 1. Complexification Bridges and Product-Norm Bounds
-(`Lemma \ref{lem1}`, `Lemma \ref{lem2}`) -/
+(Lemma 4.2, Lemma 4.3) -/
 
 private noncomputable abbrev orthoProjUnit (n r : ℕ) (hn : 1 ≤ n) : UnitLInf →L[ℝ] UnitLInf :=
   orthoProjLInf n r hn
@@ -357,7 +357,7 @@ private lemma exists_rieszRange_single_step_bounds {r : ℕ} {κ₁ κ₂ : ℝ 
       have hnn : 0 ≤ (meshStep n) ^ 4 * ‖w‖ := by positivity
       nlinarith)
 
-/-- **`Lemma \ref{lem1}` (Standard Galerkin product-norm bounds):** On the Riesz spectral
+/-- **Lemma 4.2 (Standard Galerkin product-norm bounds):** On the Riesz spectral
 subspace $\mathcal{R}(E_0)$ associated with a nonzero isolated eigenvalue $\mu_0$ of
 $\mathcal{K}_{\mathbb{C}}$,
 $\|(\mathcal{K} - P_n \mathcal{K})\mathcal{K}|_{\mathcal{R}(E_0)}\| = O(h^{2r+1})$ (or $O(h)$ for
@@ -406,7 +406,7 @@ theorem galerkin_opNorm_bounds {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ} (hκ
       (norm_nonneg y))
     exact (mul_le_mul_of_nonneg_left (hw₂_norm y) (by positivity)).trans_eq (by ring)
 
-/-- **`Lemma \ref{lem2}` (Modified Galerkin product-norm bounds):** For Kulkarni's modified
+/-- **Lemma 4.3 (Modified Galerkin product-norm bounds):** For Kulkarni's modified
 Galerkin operator $\mathcal{K}_n^M = P_n \mathcal{K} + \mathcal{K} P_n - P_n \mathcal{K} P_n$,
 $\|(\mathcal{K} - \mathcal{K}_n^M)\mathcal{K}|_{\mathcal{R}(E_0)}\| = O(h^{2r+3})$ (or $O(h^3)$
 for $r = 0$) and $\|\mathcal{K}(\mathcal{K} - \mathcal{K}_n^M)\mathcal{K}|_{\mathcal{R}(E_0)}\|
@@ -513,7 +513,7 @@ theorem modifiedGalerkin_opNorm_bounds {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → �
             exact (mul_le_mul_of_nonneg_right hle hnn).trans_eq (by ring)
 
 /-! ### 3. Simple Eigenvalue and Eigenvector Convergence Rates
-(`Theorem \ref{tp1}`, `Theorem \ref{tc2}`) -/
+(Theorem 4.4, Theorem 4.5) -/
 
 private lemma eigenMean_eq_of_finrank_eq_one
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
@@ -662,7 +662,7 @@ private lemma projComplex_common_hypotheses {r : ℕ} {κ₁ κ₂ : ℝ × ℝ 
   ⟨fun n ↦ norm_projComplexOp_le n r, fun n ↦ isIdempotentElem_projComplexOp n r,
     tendsto_sub_orthoProj_complexify_mul hκ⟩
 
-/-- **`Theorem \ref{tp1}` (Standard Galerkin simple eigenvalue and eigenvector rates):** For a
+/-- **Theorem 4.4 (Standard Galerkin simple eigenvalue and eigenvector rates):** For a
 simple nonzero eigenvalue $\mu_0$ of $\mathcal{K}_{\mathbb{C}}$ isolated by a spectral cycle $C$
 excluding $0$, for all sufficiently large $n$:
 1. $P_n \mathcal{K}$ has a unique simple eigenvalue $\lambda_n^G$ inside $C$ with
@@ -770,7 +770,7 @@ private lemma modifiedProj_common_hypotheses {r : ℕ} {κ₁ κ₂ : ℝ × ℝ
     rw [← norm_neg ((K_nM n - K) * K), ← neg_mul, neg_sub]
     dsimp only [K_nM]; rw [sub_modifiedOp_eq, mul_assoc]; exact norm_mul_le _ _
 
-/-- **`Theorem \ref{tc2}` (Modified Galerkin simple eigenvalue and eigenvector rates):** For a
+/-- **Theorem 4.5 (Modified Galerkin simple eigenvalue and eigenvector rates):** For a
 simple nonzero eigenvalue $\mu_0$ of $\mathcal{K}_{\mathbb{C}}$ isolated by a spectral cycle $C$
 excluding $0$, for all sufficiently large $n$:
 1. $\mathcal{K}_n^M$ has a unique simple eigenvalue $\lambda_n^M$ inside $C$ with

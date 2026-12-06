@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Return Operator, Support Dynamics, Masking Index, and Corrector Threshold
 
 Formalizes the foundational quantities and dynamical laws of the delegation setup in
-`arXiv:2606.15563v1` (Section 2, *The delegation setup*, *The Return Operator*, and
+`arXiv:2606.15563v1` (Section 1, *The delegation setup*, *The Return Operator*, and
 *The Euler--Lagrange Solution*):
 
 - **Evidential and corrected support**: `correctedSupport` and `correctedSupportWithCoverage`
@@ -75,20 +75,20 @@ Formalizes the foundational quantities and dynamical laws of the delegation setu
 In `paper_complete.tex` (`arXiv:2606.15563v1`):
 - Lines 194–200 (binary entropy mutual-information identity): `bernoulliSupportMutualInfo`,
   `bernoulliSupportMutualInfo_def`, `bernoulliSupportMutualInfo_eq_infoCapacity_bsc`.
-- `\label{eq:sigma_dynamics}` (lines 332–339): `returnDynamicsRhs`, `returnDynamicsRhs_def`.
-- `\label{eq:fixed_point}` (lines 351–367): `returnFixedPoint`, `returnFixedPoint_def`,
+- Eq. (4) (lines 332–339): `returnDynamicsRhs`, `returnDynamicsRhs_def`.
+- Eq. (5) (lines 351–367): `returnFixedPoint`, `returnFixedPoint_def`,
   `returnFixedPoint_mem_Icc`, `tendsto_returnFixedPoint_atTop_eta`,
   `tendsto_returnFixedPoint_atTop_delta`, `returnFixedPointZero`, `returnFixedPoint_zero_eq`.
 - Lines 371–378 & 1141–1146 (spectral gap & calibration time): `returnSolution`,
   `hasDerivAt_returnSolution`, `returnSolution_unique`, `returnSolution_sub_fixedPoint`,
   `tendsto_returnSolution_atTop`, `calibrationTime`, `exp_decay_le_iff_calibrationTime_le`.
-- `\label{eq:sigma_corr}` (lines 385–395 & 1421): `correctedSupport`,
+- Eq. (6) (lines 385–395 & 1421): `correctedSupport`,
   `correctedSupportWithCoverage`, `maskingIndex`, `maskingIndex_eq_one_add`,
   `one_lt_maskingIndex_iff`, `maskingIndex_strictAntiOn_raw`.
 - Lines 518–526 & 543–550 (corrector capacity threshold & infeasibility):
   `correctorCapacityThreshold`, `correctorCapacityThreshold_le_iff`,
   `not_exists_feasible_coverage_of_one_lt_threshold`.
-- `\label{eq:gspn_sigma}` (lines 564–575): `gspnDynamicsRhs`,
+- Eq. (9) (lines 564–575): `gspnDynamicsRhs`,
   `gspnDynamicsRhs_eq_returnDynamicsRhs`.
 -/
 

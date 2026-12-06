@@ -111,17 +111,18 @@ hyperprior domain $\{U_j\}_{j \in \mathbb{N}}$ and is instead emulated on some $
 prefix program $p$ of length $\ell(p)$, each sample $x \in X$ incurs the prefix coding factor
 $2^{-\ell(p)}$ independently, yielding $P_{U_{j_0}}(X) \ge 2^{-|X|\ell(p)} P_{U_\mu}(X)$ and an
 excess log-loss upper bound $-\log_2 \Eta(U_{j_0}) + |X|\ell(p)$
-(`tmDatasetProb_ge_pow_of_prefix_bound`, `hsi_excess_log_loss_lt_of_prefix_bound`) rather than a
-dataset-size-independent constant $-\log_2(2^{-\ell(p)} \Eta(U_{j_0}))$. Indeed, when every machine
-in the hyperprior domain assigns positive probability to `[true]` (as holds for all universal,
-optimal, or surjective TMs, and concretely for the UTM-only enumeration `canonicalUTMEnum`) and
-$U_\mu = U_0$ (`allZeroesTM`), the dataset $X_n = (\text{``0''}, \dots, \text{``0''})$ of $n$
-copies of `"0"` satisfies $P_{U_0}(X_n) = 1$ while $P_\Eta(X_n) \to 0$ as $n \to \infty$
+(`tmDatasetProb_ge_pow_of_prefix_bound`, `hsi_excess_log_loss_lt_of_prefix_bound`,
+`hsi_average_excess_log_loss_lt_of_prefix_bound`) rather than a dataset-size-independent constant
+$-\log_2(2^{-\ell(p)} \Eta(U_{j_0}))$. Indeed, when every machine in the hyperprior domain assigns
+positive probability to `[true]` (as holds for all universal, optimal, or surjective TMs, and
+concretely for the UTM-only enumeration `canonicalUTMEnum`) and $U_\mu = U_0$ (`allZeroesTM`), the
+dataset $X_n = (\text{``0''}, \dots, \text{``0''})$ of $n$ copies of `"0"` satisfies
+$P_{U_0}(X_n) = 1$ while $P_\Eta(X_n) \to 0$ as $n \to \infty$
 (`tendsto_hsiDatasetProb_zeroDataset_zero`, `exists_not_hsi_footnote3_bound_of_all_surjective`,
 `not_hsi_footnote3_bound_canonicalUTMEnum`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_01005
 
@@ -130,17 +131,19 @@ namespace Papers.arxiv_2608_01005
 /-- The Hierarchical Solomonoff Induction (HSI) prior
 $P_\Eta(x) := \sum_{i \in \mathbb{N}} \Eta(U_i) P_{U_i}(x)$ over an indexed family of monotone
 Turing machines `U : ℕ → MonotoneTM` with hyperprior weights `η : ℕ → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hsiPrior (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (x : List Bool) : ℝ :=
   ∑' i : ℕ, η i * solomonoffSemimeasure (U i) x
 
 /-- Definitional unfolding of `hsiPrior`. -/
 lemma hsiPrior_def (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (x : List Bool) :
-    hsiPrior U η x = ∑' i : ℕ, η i * solomonoffSemimeasure (U i) x := rfl
+    hsiPrior U η x = ∑' i : ℕ, η i * solomonoffSemimeasure (U i) x := by rfl
 
 /-- `hsiPrior U η` coincides with the semimeasure mixture `semimeasureMixture` of the family
 `i ↦ solomonoffSemimeasure (U i)` with weight function `η`. -/
 theorem hsiPrior_eq_semimeasureMixture (U : ℕ → MonotoneTM) (η : ℕ → ℝ) :
-    hsiPrior U η = semimeasureMixture (fun i ↦ solomonoffSemimeasure (U i)) η := rfl
+    hsiPrior U η = semimeasureMixture (fun i ↦ solomonoffSemimeasure (U i)) η := by
+  funext x; rw [hsiPrior_def, semimeasureMixture_def]
 
 /-- At the empty string `[]`, `hsiPrior U η []` equals the total hyperprior mass `∑' i : ℕ, η i`. -/
 @[simp, grind =] theorem hsiPrior_nil (U : ℕ → MonotoneTM) (η : ℕ → ℝ) :
@@ -160,8 +163,9 @@ theorem hsiPrior_nonneg (U : ℕ → MonotoneTM) {η : ℕ → ℝ} (hη : ∀ i
 
 /-- For any mixture weight `η`, `hsiPrior U η` is a semimeasure. -/
 theorem isSemimeasure_hsiPrior (U : ℕ → MonotoneTM) {η : ℕ → ℝ} (hη : IsMixtureWeight η) :
-    IsSemimeasure (hsiPrior U η) :=
-  isSemimeasure_semimeasureMixture (fun i ↦ isSemimeasure_solomonoffSemimeasure (U i)) hη
+    IsSemimeasure (hsiPrior U η) := by
+  rw [hsiPrior_eq_semimeasureMixture]
+  exact isSemimeasure_semimeasureMixture (fun i ↦ isSemimeasure_solomonoffSemimeasure (U i)) hη
 
 /-- For any mixture weight `η`, `hsiPrior U η x ≤ 1` for every binary string `x`. -/
 theorem hsiPrior_le_one (U : ℕ → MonotoneTM) {η : ℕ → ℝ} (hη : IsMixtureWeight η)
@@ -170,12 +174,13 @@ theorem hsiPrior_le_one (U : ℕ → MonotoneTM) {η : ℕ → ℝ} (hη : IsMix
 
 /-- Single-sequence unnormalized conditioned hyperprior
 $\Eta(U_i \mid x) := \Eta(U_i) P_{U_i}(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def condHyperpriorSeq (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (x : List Bool) (i : ℕ) : ℝ :=
   η i * solomonoffSemimeasure (U i) x
 
 /-- Definitional unfolding of `condHyperpriorSeq`. -/
 lemma condHyperpriorSeq_def (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (x : List Bool) (i : ℕ) :
-    condHyperpriorSeq U η x i = η i * solomonoffSemimeasure (U i) x := rfl
+    condHyperpriorSeq U η x i = η i * solomonoffSemimeasure (U i) x := by rfl
 
 /-- Conditioning on the empty string `[]` leaves the hyperprior weight unchanged. -/
 @[simp, grind =] theorem condHyperpriorSeq_nil (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (i : ℕ) :
@@ -200,22 +205,23 @@ theorem summable_condHyperpriorSeq (U : ℕ → MonotoneTM) {η : ℕ → ℝ} (
 
 /-- The total weight of the single-sequence conditioned hyperprior equals `hsiPrior U η x`. -/
 theorem tsum_condHyperpriorSeq_eq_hsiPrior (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (x : List Bool) :
-    (∑' i : ℕ, condHyperpriorSeq U η x i) = hsiPrior U η x := rfl
+    (∑' i : ℕ, condHyperpriorSeq U η x i) = hsiPrior U η x := by rfl
 
 /-- Unnormalized HSI conditional prior for the next sequence `y` given an observed sequence `x`:
 $P_\Eta(y \mid x) := \sum_{i \in \mathbb{N}} \Eta(U_i \mid x) P_{U_i}(y)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hsiCondPriorSeq (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (x y : List Bool) : ℝ :=
   ∑' i : ℕ, condHyperpriorSeq U η x i * solomonoffSemimeasure (U i) y
 
 /-- Definitional unfolding of `hsiCondPriorSeq`. -/
 lemma hsiCondPriorSeq_def (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (x y : List Bool) :
     hsiCondPriorSeq U η x y =
-      ∑' i : ℕ, condHyperpriorSeq U η x i * solomonoffSemimeasure (U i) y := rfl
+      ∑' i : ℕ, condHyperpriorSeq U η x i * solomonoffSemimeasure (U i) y := by rfl
 
 /-- Expansion of `hsiCondPriorSeq` as $\sum_i \Eta(U_i) P_{U_i}(x) P_{U_i}(y)$. -/
 theorem hsiCondPriorSeq_eq_tsum_mul (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (x y : List Bool) :
     hsiCondPriorSeq U η x y =
-      ∑' i : ℕ, η i * solomonoffSemimeasure (U i) x * solomonoffSemimeasure (U i) y := rfl
+      ∑' i : ℕ, η i * solomonoffSemimeasure (U i) x * solomonoffSemimeasure (U i) y := by rfl
 
 /-- Exchangeability of `hsiCondPriorSeq` in the two sequences `x` and `y`. -/
 theorem hsiCondPriorSeq_comm (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (x y : List Bool) :
@@ -225,13 +231,14 @@ theorem hsiCondPriorSeq_comm (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (x y : 
 
 /-- Renormalized single-sequence conditioned hyperprior
 $\Eta_{\mathrm{norm}}(U_i \mid x) := \Eta(U_i) \frac{P_{U_i}(x)}{P_\Eta(x)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def normCondHyperpriorSeq (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (x : List Bool)
     (i : ℕ) : ℝ :=
   η i * (solomonoffSemimeasure (U i) x / hsiPrior U η x)
 
 /-- Definitional unfolding of `normCondHyperpriorSeq`. -/
 lemma normCondHyperpriorSeq_def (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (x : List Bool) (i : ℕ) :
-    normCondHyperpriorSeq U η x i = η i * (solomonoffSemimeasure (U i) x / hsiPrior U η x) := rfl
+    normCondHyperpriorSeq U η x i = η i * (solomonoffSemimeasure (U i) x / hsiPrior U η x) := by rfl
 
 /-- Explicit ratio-of-series representation of `normCondHyperpriorSeq`. -/
 theorem normCondHyperpriorSeq_eq_div_tsum (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (x : List Bool)
@@ -250,13 +257,14 @@ theorem tsum_normCondHyperpriorSeq_eq_one (U : ℕ → MonotoneTM) {η : ℕ →
 /-- Renormalized single-sequence conditional HSI prior
 $P_{\Eta_{\mathrm{norm}}(\cdot \mid x)}(y) := \sum_i \Eta_{\mathrm{norm}}(U_i \mid x) P_{U_i}(y)$.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def normHsiCondPriorSeq (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (x y : List Bool) : ℝ :=
   ∑' i : ℕ, normCondHyperpriorSeq U η x i * solomonoffSemimeasure (U i) y
 
 /-- Definitional unfolding of `normHsiCondPriorSeq`. -/
 lemma normHsiCondPriorSeq_def (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (x y : List Bool) :
     normHsiCondPriorSeq U η x y =
-      ∑' i : ℕ, normCondHyperpriorSeq U η x i * solomonoffSemimeasure (U i) y := rfl
+      ∑' i : ℕ, normCondHyperpriorSeq U η x i * solomonoffSemimeasure (U i) y := by rfl
 
 /-- `normHsiCondPriorSeq U η x y` equals `hsiCondPriorSeq U η x y / hsiPrior U η x`. -/
 theorem normHsiCondPriorSeq_eq_div (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (x y : List Bool) :
@@ -279,15 +287,16 @@ theorem normHsiCondPriorSeq_next_symbol_eq (U : ℕ → MonotoneTM) (η : ℕ �
 
 /-- Individual monotone TM dataset probability $P_M(X) := \prod_{x \in X} P_M(x)$ for a finite
 ordered dataset `X : List (List Bool)` of binary sequences. -/
+@[nolint defsWithUnderscore]
 noncomputable def tmDatasetProb (M : MonotoneTM) (X : List (List Bool)) : ℝ :=
   (X.map (solomonoffSemimeasure M)).prod
 
 /-- Definitional unfolding of `tmDatasetProb`. -/
 lemma tmDatasetProb_def (M : MonotoneTM) (X : List (List Bool)) :
-    tmDatasetProb M X = (X.map (solomonoffSemimeasure M)).prod := rfl
+    tmDatasetProb M X = (X.map (solomonoffSemimeasure M)).prod := by rfl
 
 /-- On the empty dataset `[]`, `tmDatasetProb M [] = 1`. -/
-@[simp, grind =] theorem tmDatasetProb_nil (M : MonotoneTM) : tmDatasetProb M [] = 1 := rfl
+@[simp, grind =] theorem tmDatasetProb_nil (M : MonotoneTM) : tmDatasetProb M [] = 1 := by rfl
 
 /-- On a cons dataset `x :: X`, `tmDatasetProb M (x :: X)` factors as
 `solomonoffSemimeasure M x * tmDatasetProb M X`. -/
@@ -304,7 +313,7 @@ lemma tmDatasetProb_def (M : MonotoneTM) (X : List (List Bool)) :
 /-- `tmDatasetProb M` is multiplicative across dataset concatenation `X₁ ++ X₂`. -/
 theorem tmDatasetProb_append (M : MonotoneTM) (X₁ X₂ : List (List Bool)) :
     tmDatasetProb M (X₁ ++ X₂) = tmDatasetProb M X₁ * tmDatasetProb M X₂ := by
-  simp [tmDatasetProb_def]
+  simp [tmDatasetProb_def M]
 
 /-- `tmDatasetProb M` is invariant under arbitrary dataset permutations `X₁.Perm X₂`. -/
 theorem tmDatasetProb_perm (M : MonotoneTM) {X₁ X₂ : List (List Bool)} (h : X₁.Perm X₂) :
@@ -363,16 +372,17 @@ private lemma isLeftCE_tmDatasetProb_of_isLeftCE {α : Type*} [Primcodable α]
     simp [tmDatasetProb_cons]
 
 /-- HSI dataset probability $P_\Eta(X) := \sum_{j \in \mathbb{N}} \Eta(U_j) P_{U_j}(X)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hsiDatasetProb (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (X : List (List Bool)) : ℝ :=
   ∑' j : ℕ, η j * tmDatasetProb (U j) X
 
 /-- Definitional unfolding of `hsiDatasetProb`. -/
 lemma hsiDatasetProb_def (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (X : List (List Bool)) :
-    hsiDatasetProb U η X = ∑' j : ℕ, η j * tmDatasetProb (U j) X := rfl
+    hsiDatasetProb U η X = ∑' j : ℕ, η j * tmDatasetProb (U j) X := by rfl
 
 /-- Explicit product-over-dataset expansion of `hsiDatasetProb`. -/
 theorem hsiDatasetProb_eq_tsum_prod (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (X : List (List Bool)) :
-    hsiDatasetProb U η X = ∑' j : ℕ, η j * (X.map (solomonoffSemimeasure (U j))).prod := rfl
+    hsiDatasetProb U η X = ∑' j : ℕ, η j * (X.map (solomonoffSemimeasure (U j))).prod := by rfl
 
 /-- On the empty dataset `[]`, `hsiDatasetProb U η [] = ∑' j : ℕ, η j`. -/
 @[simp, grind =] theorem hsiDatasetProb_nil (U : ℕ → MonotoneTM) (η : ℕ → ℝ) :
@@ -413,18 +423,19 @@ theorem hsiDatasetProb_le_one (U : ℕ → MonotoneTM) {η : ℕ → ℝ} (hη :
     hη.summable).trans hη.tsum_le_one)
 
 /-- Dataset-conditioned hyperprior $\Eta(U_i \mid X) := \Eta(U_i) \prod_{x \in X} P_{U_i}(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def condHyperpriorDataset (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (X : List (List Bool))
     (i : ℕ) : ℝ :=
   η i * tmDatasetProb (U i) X
 
 /-- Definitional unfolding of `condHyperpriorDataset`. -/
 lemma condHyperpriorDataset_def (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (X : List (List Bool)) (i : ℕ) :
-    condHyperpriorDataset U η X i = η i * tmDatasetProb (U i) X := rfl
+    condHyperpriorDataset U η X i = η i * tmDatasetProb (U i) X := by rfl
 
 /-- Explicit product expansion of `condHyperpriorDataset`. -/
 theorem condHyperpriorDataset_eq_mul_prod (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (X : List (List Bool))
     (i : ℕ) :
-    condHyperpriorDataset U η X i = η i * (X.map (solomonoffSemimeasure (U i))).prod := rfl
+    condHyperpriorDataset U η X i = η i * (X.map (solomonoffSemimeasure (U i))).prod := by rfl
 
 /-- Conditioning on the empty dataset `[]` leaves the hyperprior weight unchanged. -/
 @[simp, grind =] theorem condHyperpriorDataset_nil (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (i : ℕ) :
@@ -463,7 +474,7 @@ theorem summable_condHyperpriorDataset (U : ℕ → MonotoneTM) {η : ℕ → �
 /-- The sum of the dataset-conditioned hyperprior weights equals `hsiDatasetProb U η X`:
 $P_\Eta(X) = \sum_{i \in \mathbb{N}} \Eta(U_i \mid X)$. -/
 theorem tsum_condHyperpriorDataset_eq_hsiDatasetProb (U : ℕ → MonotoneTM) (η : ℕ → ℝ)
-    (X : List (List Bool)) : (∑' i : ℕ, condHyperpriorDataset U η X i) = hsiDatasetProb U η X :=
+    (X : List (List Bool)) : (∑' i : ℕ, condHyperpriorDataset U η X i) = hsiDatasetProb U η X := by
   rfl
 
 /-- If `0 < η i` and `U i` assigns positive Solomonoff semimeasure to every sequence `x ∈ X`, then
@@ -485,6 +496,7 @@ theorem isLeftCE_condHyperpriorDataset {U : ℕ → MonotoneTM} {η : ℕ → �
 
 /-- Unnormalized dataset-conditioned HSI prior for extrapolating a new sequence `x` from a dataset
 `X`: $P_\Eta(x \mid X) := \sum_{j \in \mathbb{N}} \Eta(U_j \mid X) P_{U_j}(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hsiCondPriorDataset (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (X : List (List Bool))
     (x : List Bool) : ℝ :=
   ∑' j : ℕ, condHyperpriorDataset U η X j * solomonoffSemimeasure (U j) x
@@ -492,7 +504,7 @@ noncomputable def hsiCondPriorDataset (U : ℕ → MonotoneTM) (η : ℕ → ℝ
 /-- Definitional unfolding of `hsiCondPriorDataset`. -/
 lemma hsiCondPriorDataset_def (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (X : List (List Bool))
     (x : List Bool) : hsiCondPriorDataset U η X x =
-      ∑' j : ℕ, condHyperpriorDataset U η X j * solomonoffSemimeasure (U j) x := rfl
+      ∑' j : ℕ, condHyperpriorDataset U η X j * solomonoffSemimeasure (U j) x := by rfl
 
 /-- On the empty dataset `[]`, `hsiCondPriorDataset U η []` reduces to `hsiPrior U η`. -/
 @[simp, grind =] theorem hsiCondPriorDataset_nil (U : ℕ → MonotoneTM) (η : ℕ → ℝ)
@@ -749,6 +761,7 @@ theorem exists_utm_eqOnNonempty_hsiCondPriorDataset_enumMonotoneTM {η : ℕ →
 
 /-- Normalized predictive distribution $P_{\Eta(\cdot \mid X)}(x) := P_\Eta(x \mid X) / P_\Eta(X)$
 for a new sequence `x` given dataset `X`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hsiPredictiveProb (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (X : List (List Bool))
     (x : List Bool) : ℝ :=
   hsiCondPriorDataset U η X x / hsiDatasetProb U η X
@@ -756,7 +769,7 @@ noncomputable def hsiPredictiveProb (U : ℕ → MonotoneTM) (η : ℕ → ℝ) 
 /-- Definitional unfolding of `hsiPredictiveProb`. -/
 lemma hsiPredictiveProb_def (U : ℕ → MonotoneTM) (η : ℕ → ℝ) (X : List (List Bool))
     (x : List Bool) :
-    hsiPredictiveProb U η X x = hsiCondPriorDataset U η X x / hsiDatasetProb U η X := rfl
+    hsiPredictiveProb U η X x = hsiCondPriorDataset U η X x / hsiDatasetProb U η X := by rfl
 
 /-- `hsiPredictiveProb U η X x` is the ratio of joint dataset probabilities
 $P_\Eta(X \mathbin{+\!+} [x]) / P_\Eta(X)$. -/
@@ -927,11 +940,11 @@ theorem hsi_excess_log_loss_lt_of_prefix_bound_of_containsAllUTMs {U : ℕ → M
 
 /-- The benchmark dataset $X_n := (\text{``0''}, \dots, \text{``0''})$ consisting of $n$ copies of
 the 1-bit string `[false]`. -/
-def zeroDataset (n : ℕ) : List (List Bool) :=
+@[nolint defsWithUnderscore] def zeroDataset (n : ℕ) : List (List Bool) :=
   List.replicate n [false]
 
 /-- Definitional unfolding of `zeroDataset`. -/
-lemma zeroDataset_def (n : ℕ) : zeroDataset n = List.replicate n [false] := rfl
+lemma zeroDataset_def (n : ℕ) : zeroDataset n = List.replicate n [false] := by rfl
 
 /-- The length of `zeroDataset n` is `n`. -/
 @[simp, grind =] theorem length_zeroDataset (n : ℕ) : (zeroDataset n).length = n :=
@@ -941,7 +954,7 @@ lemma zeroDataset_def (n : ℕ) : zeroDataset n = List.replicate n [false] := rf
 `tmDatasetProb M (zeroDataset n) = (solomonoffSemimeasure M [false]) ^ n`. -/
 @[simp] theorem tmDatasetProb_zeroDataset (M : MonotoneTM) (n : ℕ) :
     tmDatasetProb M (zeroDataset n) = (solomonoffSemimeasure M [false]) ^ n := by
-  simp [tmDatasetProb_def, zeroDataset_def]
+  simp [tmDatasetProb_def M, zeroDataset_def]
 
 /-- The all-zeroes monotone Turing machine `allZeroesTM` ($U_0$) assigns probability `1` to
 `zeroDataset n` for every `n : ℕ`. -/
@@ -1075,6 +1088,38 @@ theorem hsi_average_excess_log_loss_lt_of_containsAllUTMs {U : ℕ → MonotoneT
       (-Real.logb 2 (η j₀)) / (X.length : ℝ) :=
   div_lt_div_of_pos_right (hsi_excess_log_loss_lt_of_containsAllUTMs hU hη hpos₀)
     (Nat.cast_pos.mpr (List.length_pos_iff.mpr hX))
+
+/-- Sharp prefix-encoded average excess log-loss bound (repaired Footnote 3 + Equation 8):
+if `M` satisfies `(2 : ℝ)⁻¹ ^ p.length * P_M(x) ≤ P_{U_{j₀}}(x)` for all `x ∈ X` and `X ≠ []`,
+then the per-sample excess log-loss is strictly bounded by
+$-\log_2 \Eta(U_{j_0}) / |X| + \ell(p)$. -/
+theorem hsi_average_excess_log_loss_lt_of_prefix_bound {U : ℕ → MonotoneTM} {η : ℕ → ℝ}
+    (hη : IsMixtureWeight η) {M : MonotoneTM} {p : List Bool} {X : List (List Bool)}
+    (hX : X ≠ []) {j₀ j₁ : ℕ} (hne : j₁ ≠ j₀)
+    (hp : ∀ x ∈ X,
+      (2 : ℝ)⁻¹ ^ p.length * solomonoffSemimeasure M x ≤ solomonoffSemimeasure (U j₀) x)
+    (hposM : 0 < tmDatasetProb M X) (hpos₁ : 0 < tmDatasetProb (U j₁) X) :
+    (-Real.logb 2 (hsiDatasetProb U η X / tmDatasetProb M X)) / (X.length : ℝ) <
+      (-Real.logb 2 (η j₀)) / (X.length : ℝ) + (p.length : ℝ) := by
+  have hlen : (0 : ℝ) < (X.length : ℝ) := Nat.cast_pos.mpr (List.length_pos_iff.mpr hX)
+  have hlt := div_lt_div_of_pos_right
+    (hsi_excess_log_loss_lt_of_prefix_bound hη hne hp hposM hpos₁) hlen
+  rwa [add_div, mul_div_cancel_left₀ _ hlen.ne'] at hlt
+
+/-- Sharp prefix-encoded average excess log-loss bound (repaired Footnote 3 + Equation 8,
+UTM-containing domain form): if `U` contains all UTMs, $U_{j_0}$ emulates $M$ with prefix $p$,
+and `X ≠ []`, then the per-sample excess log-loss is strictly bounded by
+$-\log_2 \Eta(U_{j_0}) / |X| + \ell(p)$. -/
+theorem hsi_average_excess_log_loss_lt_of_prefix_bound_of_containsAllUTMs
+    {U : ℕ → MonotoneTM} {η : ℕ → ℝ} (hU : ContainsAllUTMs U) (hη : IsMixtureWeight η)
+    {M : MonotoneTM} {p : List Bool} {X : List (List Bool)} (hX : X ≠ []) {j₀ : ℕ}
+    (hp : EmulatesWithPrefix (U j₀) M p) (hposM : 0 < tmDatasetProb M X) :
+    (-Real.logb 2 (hsiDatasetProb U η X / tmDatasetProb M X)) / (X.length : ℝ) <
+      (-Real.logb 2 (η j₀)) / (X.length : ℝ) + (p.length : ℝ) := by
+  obtain ⟨j₁, hne, hsurj₁⟩ := exists_ne_isSurjectiveTM_of_containsAllUTMs hU j₀
+  exact hsi_average_excess_log_loss_lt_of_prefix_bound hη hX hne
+    (fun x _ ↦ two_inv_pow_mul_solomonoffSemimeasure_le_of_emulatesWithPrefix hp x) hposM
+    (dataset_prod_solomonoffSemimeasure_pos_of_isSurjectiveTM hsurj₁ X)
 
 /-- As the dataset size $n \to \infty$, the upper bound $-\log_2 c / n$ on HSI's average excess
 log-loss converges to $0$. -/

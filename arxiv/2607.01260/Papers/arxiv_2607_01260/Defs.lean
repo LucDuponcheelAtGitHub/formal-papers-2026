@@ -45,10 +45,16 @@ congruence, monotonicity, homogeneity, and Minkowski/quasi-triangle APIs.
 
 * `article__23_.tex`: Section 2 Definition 2.1 (lines
   298--304), Section 3 Definition 3.1 (lines 391--397), and Section 4 Theorem 4.1 (Equation
-  `(3.1)`, lines 499--507).
+  `(4.1)`, lines 499--507).
 
 ## Formalization notes
 
+* In Section 2 Definition 2.1 (`article__23_.tex:300`), the space is written with a global
+  membership clause `f ∈ (L^p_w, L^q_v)_t`; however, for `α > 0` an `\ell^r` central-block series
+  satisfying Theorem 3.2 need not lie in `(L^p_w, L^q_v)_t` (see
+  `Papers.arxiv_2607_01260.exists_counterexample_centralBlock_decomp_not_memWeightedAmalgam`).
+  `MemAnisoHerzAmalgam` therefore omits the global `(L^p_w, L^q_v)_t` clause so Theorem 3.2
+  holds faithfully, while Theorem 4.1 explicitly retains `MemWeightedAmalgam μ w v p q t g`.
 * In Section 3 Definition 3.1 (lines 395--396), item `(ii)` duplicates item `(i)` while omitting
   the norm bound `‖a‖_{(L^p_w, L^q_v)_t} ≤ b^{-l α}`; `IsCentralBlock` uses the active
   definition `(i)` employed in Theorem 3.2 and Theorem 4.1.
@@ -57,7 +63,7 @@ congruence, monotonicity, homogeneity, and Minkowski/quasi-triangle APIs.
 open MeasureTheory Set
 open scoped ENNReal NNReal
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_01260
 
@@ -70,6 +76,7 @@ variable {E F F' : Type*}
 `‖f‖_{\dot{K}(L^p_w, L^q_v)_t(E)}` in `[0, ∞]`, combining radial shell weights `b^{k α}`
 (`b = |det A|`) with the weighted Wiener amalgam quasi-seminorm on anisotropic shells
 `A.shell k = B_k \ B_{k-1}`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def eAnisoHerzAmalgamNorm [TopologicalSpace F] [ENorm F] [Zero F]
     (A : ExpansiveDilation E) (μ : Measure E) (w v : E → ℝ≥0∞)
     (α : ℝ) (p q r : ℝ≥0∞) (t : ℝ) (f : E → F) : ℝ≥0∞ :=
@@ -79,6 +86,7 @@ noncomputable def eAnisoHerzAmalgamNorm [TopologicalSpace F] [ENorm F] [Zero F]
 
 /-- Membership in the homogeneous anisotropic weighted Herz-Amalgam space
 `\dot{K}(L^p_w, L^q_v)_t(E)`. -/
+@[expose, nolint defsWithUnderscore]
 def MemAnisoHerzAmalgam [TopologicalSpace F] [ENorm F] [Zero F]
     (A : ExpansiveDilation E) (μ : Measure E) (w v : E → ℝ≥0∞)
     (α : ℝ) (p q r : ℝ≥0∞) (t : ℝ) (f : E → F) : Prop :=
@@ -86,6 +94,7 @@ def MemAnisoHerzAmalgam [TopologicalSpace F] [ENorm F] [Zero F]
     eAnisoHerzAmalgamNorm A μ w v α p q r t f < ∞
 
 /-- The real-valued homogeneous anisotropic weighted Herz-Amalgam quasi-seminorm. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def anisoHerzAmalgamNorm [TopologicalSpace F] [ENorm F] [Zero F]
     (A : ExpansiveDilation E) (μ : Measure E) (w v : E → ℝ≥0∞)
     (α : ℝ) (p q r : ℝ≥0∞) (t : ℝ) (f : E → F) : ℝ :=
@@ -94,6 +103,7 @@ noncomputable def anisoHerzAmalgamNorm [TopologicalSpace F] [ENorm F] [Zero F]
 /-- A function `a : E → F` is a central `(α, (L^p_w, L^q_v)_t)`-block of scale `l : ℤ` if it is
 `μ.withDensity w`-a.e. strongly measurable, supported in `A.ball l`, and satisfies
 `‖a‖_{(L^p_w, L^q_v)_t} ≤ b^{-l α}`. -/
+@[expose, nolint defsWithUnderscore]
 def IsCentralBlock [TopologicalSpace F] [ENorm F] [Zero F]
     (A : ExpansiveDilation E) (μ : Measure E) (w v : E → ℝ≥0∞)
     (α : ℝ) (p q : ℝ≥0∞) (t : ℝ) (l : ℤ) (a : E → F) : Prop :=
@@ -102,16 +112,20 @@ def IsCentralBlock [TopologicalSpace F] [ENorm F] [Zero F]
     eWeightedAmalgamNorm μ w v p q t a ≤ ENNReal.ofReal (A.base ^ (-(l : ℝ) * α))
 
 /-- Off-support anisotropic kernel decay condition for an operator `T` with constant `C₀ : ℝ≥0`:
-for every compactly supported function `g` and every `x ∉ closure (Function.support g)`,
+for every compactly supported function `g ∈ (L^p_w, L^q_v)_t` and every
+`x ∉ closure (Function.support g)`,
 `‖T g x‖ₑ ≤ C₀ * ∫⁻ y, ‖g y‖ₑ / ENNReal.ofReal (A.quasiNorm (x - y)) ∂μ`. -/
-def HasAnisoKernelDecay [ENorm F] [Zero F] [ENorm F']
-    (A : ExpansiveDilation E) (μ : Measure E)
+@[expose, nolint defsWithUnderscore]
+def HasAnisoKernelDecay [TopologicalSpace F] [ENorm F] [Zero F] [ENorm F']
+    (A : ExpansiveDilation E) (μ : Measure E) (w v : E → ℝ≥0∞) (p q : ℝ≥0∞) (t : ℝ)
     (T : (E → F) → (E → F')) (C₀ : ℝ≥0) : Prop :=
-  ∀ (g : E → F), HasCompactSupport g → ∀ x ∉ closure (Function.support g),
-    ‖T g x‖ₑ ≤ C₀ * ∫⁻ y, ‖g y‖ₑ / ENNReal.ofReal (A.quasiNorm (x - y)) ∂μ
+  ∀ (g : E → F), MemWeightedAmalgam μ w v p q t g → HasCompactSupport g →
+    ∀ x ∉ closure (Function.support g),
+      ‖T g x‖ₑ ≤ C₀ * ∫⁻ y, ‖g y‖ₑ / ENNReal.ofReal (A.quasiNorm (x - y)) ∂μ
 
 /-- Boundedness of an operator `T` on the weighted Wiener amalgam space `(L^p_w, L^q_v)_t` with
 operator bound `C_T : ℝ≥0`. -/
+@[expose, nolint defsWithUnderscore]
 def IsAmalgamBounded [TopologicalSpace F] [ENorm F] [TopologicalSpace F'] [ENorm F']
     (μ : Measure E) (w v : E → ℝ≥0∞) (p q : ℝ≥0∞) (t : ℝ)
     (T : (E → F) → (E → F')) (C_T : ℝ≥0) : Prop :=
@@ -121,6 +135,7 @@ def IsAmalgamBounded [TopologicalSpace F] [ENorm F] [TopologicalSpace F'] [ENorm
 
 /-- Homogeneity and countable series subadditivity on disjointly supported weighted-amalgam
 decompositions for a sublinear operator `T`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSublinearSeriesOp [NormedAddCommGroup F] [NormedSpace ℝ F] [ENorm F']
     (μ : Measure E) (w v : E → ℝ≥0∞) (p q : ℝ≥0∞) (t : ℝ)
     (T : (E → F) → (E → F')) : Prop :=

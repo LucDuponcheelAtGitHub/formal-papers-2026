@@ -60,7 +60,7 @@ refinements of relative Taylor flatness near `closure Σ`, and compiling counter
 
 ## Source correspondence
 
-- Section 3, Theorem 3.2 (`\label{DL1}`, lines 219–427): `IsFlatPerturbStable` through
+- Section 3, Theorem 3.2 (lines 219–427): `IsFlatPerturbStable` through
   `localMin_stability_singleton_tfae_of_pos_dim`.
 - Section 3, Remark 3.3(i) (lines 430–432): `HasGradientLojasiewicz.hasHornLojasiewicz` through
   `hasMixedLojasiewicz_iff_hasHornLojasiewicz`, `exists_not_localMin_hasMixed_not_hasGradient`.
@@ -70,7 +70,7 @@ refinements of relative Taylor flatness near `closure Σ`, and compiling counter
 - **Lines 190–192 (`arXiv:2602.13965v1`)**: Omitting the `j = 0` term `g(z)` from `T^r g(z)` admits
   nonzero constants into `F_r^Σ(x̄)`, violating Lemma 3.1
   (`exists_counterexample_taylorPolyReduced_bounds`).
-- **Theorem 3.2 (`\label{DL1}`, lines 219–299, `arXiv:2602.13965v1`)**:
+- **Theorem 3.2 (lines 219–299, `arXiv:2602.13965v1`)**:
   1. For general locally closed `Σ` and `r ≥ 2`, item (iii) is strictly stronger than (i), (ii),
      (iv), and (v): on `ℝ` with `f(x) = x^{2r}` and `Σ = {0} ∪ {±1/k : k ≥ 1}`, items (i), (ii),
      (iv), and (v) hold at `0` while (iii) fails (`exists_counterexample_mainTheorem_item3`).
@@ -82,7 +82,7 @@ refinements of relative Taylor flatness near `closure Σ`, and compiling counter
      holds (`localMin_stability_tfae_of_one_le`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Asymptotics Metric
 open scoped Topology NNReal ContDiff InnerProductSpace Pointwise Gradient
@@ -391,6 +391,7 @@ theorem flatPerturbSet_small_bounds_of_mem {n r : ℕ} (hr : 1 ≤ r)
 
 /-- Stability of the local minimum `xBar` of `f` under all `Σ`-flat `C^r` perturbations
 `g ∈ flatPerturbSet Σ r xBar`. -/
+@[expose, nolint defsWithUnderscore]
 def IsFlatPerturbStable {n : ℕ} («Σ» : Set (EuclideanSpace ℝ (Fin n))) (r : ℕ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (xBar : EuclideanSpace ℝ (Fin n)) : Prop :=
   ∀ g ∈ flatPerturbSet «Σ» r xBar, IsLocalMin (fun x ↦ f x + g x) xBar
@@ -410,6 +411,7 @@ theorem isFlatPerturbStable_iff {n : ℕ} {«Σ» : Set (EuclideanSpace ℝ (Fin
 
 /-- Relative value Łojasiewicz growth condition of degree `r` around `xBar`: there exist `c > 0`
 and `δ > 0` such that `c * Metric.infDist x Σ ^ r ≤ f x - f xBar` on `Metric.closedBall xBar δ`. -/
+@[expose, nolint defsWithUnderscore]
 def HasValueLojasiewicz {n : ℕ} («Σ» : Set (EuclideanSpace ℝ (Fin n))) (r : ℕ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (xBar : EuclideanSpace ℝ (Fin n)) : Prop :=
   ∃ c > (0 : ℝ), ∃ δ > (0 : ℝ), ∀ x ∈ Metric.closedBall xBar δ,
@@ -431,6 +433,7 @@ theorem hasValueLojasiewicz_iff {n : ℕ} {«Σ» : Set (EuclideanSpace ℝ (Fin
 /-- Relative gradient Łojasiewicz inequality of degree `r - 1` around `xBar`: there exist `c > 0`
 and `δ > 0` such that `c * Metric.infDist x Σ ^ (r - 1) ≤ ‖gradient f x‖` on
 `Metric.closedBall xBar δ`. -/
+@[expose, nolint defsWithUnderscore]
 def HasGradientLojasiewicz {n : ℕ} («Σ» : Set (EuclideanSpace ℝ (Fin n))) (r : ℕ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (xBar : EuclideanSpace ℝ (Fin n)) : Prop :=
   ∃ c > (0 : ℝ), ∃ δ > (0 : ℝ), ∀ x ∈ Metric.closedBall xBar δ,
@@ -455,6 +458,7 @@ theorem hasGradientLojasiewicz_iff {n : ℕ} {«Σ» : Set (EuclideanSpace ℝ (
 exist `c > 0` and `δ > 0` such that
 `c * Metric.infDist x Σ ^ r ≤ Metric.infDist x Σ * ‖gradient f x‖ + |f x - f xBar|` on
 `Metric.closedBall xBar δ`. -/
+@[expose, nolint defsWithUnderscore]
 def HasMixedLojasiewicz {n : ℕ} («Σ» : Set (EuclideanSpace ℝ (Fin n))) (r : ℕ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (xBar : EuclideanSpace ℝ (Fin n)) : Prop :=
   ∃ c > (0 : ℝ), ∃ δ > (0 : ℝ), ∀ x ∈ Metric.closedBall xBar δ,
@@ -480,6 +484,7 @@ theorem hasMixedLojasiewicz_iff {n : ℕ} {«Σ» : Set (EuclideanSpace ℝ (Fin
 /-- Horn-neighbourhood gradient Łojasiewicz inequality of degree `r` around `xBar`: there exist
 `c > 0`, `δ > 0`, and `wBar > 0` such that `c * Metric.infDist x Σ ^ (r - 1) ≤ ‖gradient f x‖` for
 all `x ∈ hornNhd Σ r f xBar wBar ∩ Metric.closedBall xBar δ`. -/
+@[expose, nolint defsWithUnderscore]
 def HasHornLojasiewicz {n : ℕ} («Σ» : Set (EuclideanSpace ℝ (Fin n))) (r : ℕ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (xBar : EuclideanSpace ℝ (Fin n)) : Prop :=
   ∃ c > (0 : ℝ), ∃ δ > (0 : ℝ), ∃ wBar > (0 : ℝ),

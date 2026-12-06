@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rafael Pass, "Matrix Multiplication from
-   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627,
+   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v1),
    https://arxiv.org/abs/2610.28627. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,6 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2610_28627.BasicOps
+import Batteries.Tactic.Lint
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
@@ -19,8 +20,8 @@ import Mathlib.Tactic.Ring
 
 Formalizes Lemma 2.7 (`lem:combine`), Lemma 2.8 (`lem:role-exchanges`), and Lemma 2.10
 (`lem:isomorphism`), together with the Appendix A.2 proofs (`MM-rewritten-updated.tex:876–952` and
-`1767–1908`), of Rafael Pass, *"Matrix Multiplication from Polynomial Packings: A Constructive and
-Elementary Proof of $\omega \le 9/4$"* (`arXiv:2610.28627`), under standard Lean axioms.
+`1745–1889`), of Rafael Pass, *"Matrix Multiplication from Polynomial Packings: A Constructive and
+Elementary Proof of $\omega \le 9/4$"* (`arXiv:2610.28627v1`), under standard Lean axioms.
 
 ## Main definitions & results
 
@@ -257,7 +258,7 @@ theorem HasModEpsPP.tprod {K : Type*} [CommRing K] {m₁ n₁ m₂ n₂ : ℕ}
 
 /-- **Lemma 2.7 (with output `ε`-degree additivity)**: tensoring modulo-`ε` PPs with output
 `ε`-degrees at most `d₁` and `d₂` yields a modulo-`ε` PP with output `ε`-degree at most `d₁ + d₂`
-(`MM-rewritten-updated.tex:884,1767`, `lem:combine`). -/
+(`MM-rewritten-updated.tex:884,1820`, `lem:combine`). -/
 theorem PolyPackingModEps.tprod_with_deg {K : Type*} [CommRing K] {m₁ n₁ m₂ n₂ d₁ d₂ : ℕ}
     {T₁ : Fin m₁ → SelectedProd} {S₁ : Fin n₁ → SelectedProd}
     {T₂ : Fin m₂ → SelectedProd} {S₂ : Fin n₂ → SelectedProd}
@@ -493,7 +494,7 @@ theorem HasModEpsSLPP.tprod {K : Type*} [CommRing K]
 
 /-- **Lemma 2.7 (SL-PP with output `ε`-degree additivity)**: tensoring modulo-`ε` SL-PPs with
 output `ε`-degrees at most `d₁` and `d₂` yields a modulo-`ε` SL-PP with output `ε`-degree at most
-`d₁ + d₂` (`MM-rewritten-updated.tex:884,1791`, `lem:combine`). -/
+`d₁ + d₂` (`MM-rewritten-updated.tex:884,1820,1838`, `lem:combine`). -/
 theorem SameLeftPolyPackingModEps.tprod_with_deg {K : Type*} [CommRing K]
     {v₁ v₂ p₁ q₁ p₂ q₂ m₁ n₁ m₂ n₂ d₁ d₂ : ℕ} (hm₁ : 1 ≤ m₁) (hm₂ : 1 ≤ m₂)
     {I₁ : Finset (Fin v₁ → ℤ)} {I₂ : Finset (Fin v₂ → ℤ)}
@@ -1489,5 +1490,7 @@ theorem HasModEpsSLPP.rename {K : Type*} [CommRing K] {v v' p q m n : ℕ} (hm :
   refine ⟨k, ?_⟩
   rw [← reindex_rename_slTensor K hT e, ← reindex_rename_slTensor K hS e]
   exact isSLDegen_id_reindex_all _ _ _ _ _ hk
+
+attribute [nolint defsWithUnderscore] SelectedProd.rename tprodFamily tprodLegEquiv
 
 end Papers.arxiv_2610_28627

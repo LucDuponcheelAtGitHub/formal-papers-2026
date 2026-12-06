@@ -58,7 +58,8 @@ private theorem digitCount_eq_succ_of_bounds {base k : ℕ} (hBase : 1 < base) {
 /-! ### Section 3.1.1: Toom-3 example with large evaluation points -/
 
 /-- Evaluation point vector `⟨10^10, 10^10 + 1, 10^10 + 2, 10^10 + 3, 10^10 + 4⟩` from §3.1.1. -/
-@[expose] def toom3LargePoints : Vector ℤ (3 + 3 - 1) :=
+@[expose, nolint defsWithUnderscore]
+def toom3LargePoints : Vector ℤ (3 + 3 - 1) :=
   Vector.ofFn fun i : Fin (3 + 3 - 1) ↦ (10 ^ 10 : ℤ) + (i.val : ℤ)
 
 /-- Entry formula for `toom3LargePoints`. -/
@@ -215,7 +216,8 @@ theorem toom3_example_threshold :
 
 /-- Asymmetric Toom-2.5 (`k_x = 2, k_y = 3`) evaluation point vector `⟨-2, -1, 0, 2⟩` containing
 negative, zero, and positive integers. -/
-@[expose] def toom25MixedPoints : Vector ℤ (2 + 3 - 1) :=
+@[expose, nolint defsWithUnderscore]
+def toom25MixedPoints : Vector ℤ (2 + 3 - 1) :=
   Vector.ofFn ![(-2 : ℤ), -1, 0, 2]
 
 /-- Entry formula for `toom25MixedPoints`. -/

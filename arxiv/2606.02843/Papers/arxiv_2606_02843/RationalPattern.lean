@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamás Gábriel, Máté Jánosik, Dávid
-   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843,
-   https://arxiv.org/abs/2606.02843. Original paper copyright (c) 2026 the author(s), licensed
+   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843v1,
+   https://arxiv.org/abs/2606.02843v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -49,11 +49,12 @@ bounds under standard Lean axioms.
 
 ## Source correspondence
 
-- `toarxiv.tex` (`arXiv:2606.02843`):
-  - Definition (lines 275–278): `unitFracGap`, `unitFracSet`.
-  - Notes (lines 279–284): `unitFracSet_disjoint_initial_rows_cols`, `mem_unitFracSet_add_sq_fst`,
-    `mem_unitFracSet_add_sq_snd`, `ncard_unitFracSet_horizontal_period`.
-  - Claim (`\label{claim1perm}`, lines 310–312) and Claim (`\label{claimpperq}`, lines 353–356):
+- `toarxiv.tex` (`arXiv:2606.02843v1`):
+  - Definition 2.2 (lines 275–278): `unitFracGap`, `unitFracSet`.
+  - Notes 2.3–2.4 (lines 279–284): `unitFracSet_disjoint_initial_rows_cols`,
+    `mem_unitFracSet_add_sq_fst`, `mem_unitFracSet_add_sq_snd`,
+    `ncard_unitFracSet_horizontal_period`.
+  - Claim 2.1 (lines 310–312) and Claim 2.5 (lines 353–356):
     `rationalPattern`, `rationalLinearSet`, `ncard_rationalPattern_rect_ge`.
 
 ## Formalization Notes
@@ -71,6 +72,7 @@ open Finset Set
 
 /-- The full $q^2$-periodic lattice pattern $\{(x, y) \in \mathbb{Z}^2 \mid (x - q y) \bmod q^2 <
 p q\}$ underlying the rational linear construction for $c = p / q$. -/
+@[nolint defsWithUnderscore]
 def rationalPattern (p q : ℕ) : Set (ℤ × ℤ) :=
   {z : ℤ × ℤ | (z.1 - (q : ℤ) * z.2) % ((q : ℤ) ^ 2) < (p : ℤ) * (q : ℤ)}
 
@@ -87,6 +89,7 @@ lemma mem_rationalPattern {p q : ℕ} {z : ℤ × ℤ} :
 
 /-- Width $A = 2 m^2$ of the initial empty row and column strip in the unit-fraction linear
 construction. -/
+@[nolint defsWithUnderscore]
 def unitFracGap (m : ℕ) : ℕ :=
   2 * m ^ 2
 
@@ -99,6 +102,7 @@ lemma unitFracGap_eq (m : ℕ) : unitFracGap m = 2 * m ^ 2 := by
 
 /-- Periodic lattice configuration $S \subseteq \mathbb{Z}_{> 2 m^2}^2$ for the linear limiter
 $k(n) = n / m$. -/
+@[nolint defsWithUnderscore]
 def unitFracSet (m : ℕ) : Set (ℤ × ℤ) :=
   {p : ℤ × ℤ | (unitFracGap m : ℤ) < p.1 ∧ (unitFracGap m : ℤ) < p.2 ∧
     (p.1 - (m : ℤ) * p.2) % ((m : ℤ) ^ 2) < (m : ℤ)}
@@ -118,6 +122,7 @@ lemma mem_unitFracSet {m : ℕ} {p : ℤ × ℤ} :
 
 /-- Periodic lattice configuration $S \subseteq \mathbb{Z}_{> 2 q^2}^2$ for the rational linear
 limiter $k(n) = (p / q) n$. -/
+@[nolint defsWithUnderscore]
 def rationalLinearSet (p q : ℕ) : Set (ℤ × ℤ) :=
   {z : ℤ × ℤ | (unitFracGap q : ℤ) < z.1 ∧ (unitFracGap q : ℤ) < z.2 ∧
     z ∈ rationalPattern p q}

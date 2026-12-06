@@ -209,25 +209,11 @@ private theorem coord1DEquiv_stdBasis : coord1DEquiv (stdBasis 0) = 1 := by
 `EuclideanSpace ℝ (Fin 1)` equals the ordinary derivative on `ℝ`. -/
 theorem partialDir_zero_oneD (u : ℝ → ℂ) (x : EuclideanSpace ℝ (Fin 1)) :
     partialDir 0 (fun y : EuclideanSpace ℝ (Fin 1) ↦ u (y 0)) x = deriv u (x 0) := by
-  rw [partialDir_def]
-  have hcomp : (fun y : EuclideanSpace ℝ (Fin 1) ↦ u (y 0)) = u ∘ coord1DEquiv := rfl
-  rw [hcomp]
-  by_cases hu : DifferentiableAt ℝ u (coord1DEquiv x)
-  · have hfd := (hu.hasFDerivAt.comp x
-      (coord1DEquiv : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ).hasFDerivAt).fderiv
-    rw [hfd, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-      coord1DEquiv_stdBasis, fderiv_apply_one_eq_deriv, coord1DEquiv_apply]
-  · have hnd : ¬ DifferentiableAt ℝ (u ∘ coord1DEquiv) x := by
-      intro h
-      have heq : u = (u ∘ coord1DEquiv) ∘ coord1DEquiv.symm := funext fun y ↦ by simp
-      have h1 : DifferentiableAt ℝ u (coord1DEquiv x) := by
-        rw [heq]
-        refine DifferentiableAt.comp (coord1DEquiv x) ?_ coord1DEquiv.symm.differentiableAt
-        simpa only [ContinuousLinearEquiv.symm_apply_apply] using h
-      exact hu h1
-    rw [← coord1DEquiv_apply, fderiv_zero_of_not_differentiableAt hnd,
-      deriv_zero_of_not_differentiableAt hu]
-    simp
+  rw [partialDir_def,
+    show (fun y : EuclideanSpace ℝ (Fin 1) ↦ u (y 0)) = u ∘ coord1DEquiv from rfl,
+    coord1DEquiv.comp_right_fderiv, ContinuousLinearMap.comp_apply,
+    ContinuousLinearEquiv.coe_coe, coord1DEquiv_stdBasis, fderiv_apply_one_eq_deriv,
+    coord1DEquiv_apply]
 
 /-- On `EuclideanSpace ℝ (Fin 1)`, `laplacian` of `y ↦ u (y 0)` equals `u'' (x 0)`. -/
 theorem laplacian_oneD (u : ℝ → ℂ) (x : EuclideanSpace ℝ (Fin 1)) :

@@ -32,7 +32,8 @@ Core data structures and definitions for Section II of Jianfeng Xu,
 
 ## Source correspondence
 
-- `\label{assump:proof-system}`, `\label{def:essential-set}`.
+- Section II (`main.tex:301-650`), Assumptions 2.1–2.3 (`main.tex:321-362`), and Definition 11.1
+  (Appendix C, `main.tex:3386-3394`).
 -/
 
 public section
@@ -53,7 +54,7 @@ theorem isCanonicalOrder_def {S : Type*} [DecidableEq S] (S_O : Finset S) (order
     IsCanonicalOrder S_O order = (order.Nodup ∧ order.toFinset = S_O) := by
   unfold IsCanonicalOrder; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isCanonicalOrder_iff {S : Type*} [DecidableEq S] {S_O : Finset S} {order : List S} :
     IsCanonicalOrder S_O order ↔ order.Nodup ∧ order.toFinset = S_O := by
   unfold IsCanonicalOrder; rfl
@@ -70,15 +71,15 @@ structure DeductiveSource (S : Type*) [DecidableEq S] where
   /-- Fixed deductive closure operator satisfying reflexivity, monotonicity, and idempotence. -/
   Cn : ClosureOperator (Finset S)
   /-- Finite transmitted knowledge base `S_O ⊆ S`. -/
-  S_O : Finset S
+  sO : Finset S
   /-- Fixed canonical scan order of `S_O`. -/
   order : List S
   /-- Proof that `order` is a duplicate-free enumeration of `S_O`. -/
-  isCanonicalOrder : IsCanonicalOrder S_O order
+  isCanonicalOrder : IsCanonicalOrder sO order
   /-- Probability distribution `P_O` on the statement universe supported on `S_O`. -/
-  P_O : PMF S
+  pO : PMF S
   /-- The source probability distribution `P_O` is supported on `S_O`. -/
-  support_subset : P_O.support ⊆ (S_O : Set S)
+  support_subset : pO.support ⊆ (sO : Set S)
 
 section CoreDefinitions
 
@@ -126,14 +127,14 @@ lemma redundantPart_def (Cn : ClosureOperator (Finset S)) (S_O : Finset S) (orde
     redundantPart Cn S_O order = S_O \ atomCore Cn S_O order := rfl
 
 /-- The **essential set** `\Ess(S_O) := \{s ∈ S_O : s ∉ \Cn(S_O \setminus \{s\})\}`
-(Definition C.1). -/
+(Definition 11.1, Appendix C). -/
 @[expose] def essentialSet (Cn : ClosureOperator (Finset S)) (S_O : Finset S) : Finset S :=
   S_O.filter fun s ↦ s ∉ Cn (S_O.erase s)
 
 lemma essentialSet_def (Cn : ClosureOperator (Finset S)) (S_O : Finset S) :
     essentialSet Cn S_O = S_O.filter fun s ↦ s ∉ Cn (S_O.erase s) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_essentialSet_iff {Cn : ClosureOperator (Finset S)} {S_O : Finset S} {s : S} :
     s ∈ essentialSet Cn S_O ↔ s ∈ S_O ∧ s ∉ Cn (S_O.erase s) := mem_filter
 
@@ -263,7 +264,7 @@ theorem feasibleTestChannels_def (S_hat : Finset S) (d : S → S → ℝ) (P_O :
         expectedDistortion d P_O W ≤ D} := by
   unfold feasibleTestChannels; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_feasibleTestChannels_iff {S_hat : Finset S} {d : S → S → ℝ} {P_O : PMF S} {D : ℝ}
     {W : DiscreteChannel S S} :
     W ∈ feasibleTestChannels S_hat d P_O D ↔

@@ -36,11 +36,11 @@ Prediction"* (`arXiv:2607.02206v1`):
   \mathbb{E}[t_{\mathrm{high}}(X, \beta^*)]]$ at any dual minimizer $\beta^* \ge 0$.
 * Explicit exogenous-seed endpoint mixture $t^*(x, \xi)$ solving `RA-CPO-2'-Rand` with exact
   binding coverage $\mathbb{E}[t^*(X, \Xi)] = 1 - \alpha$ and strong duality
-  $\mathbb{E}[\theta(X, t^*(X, \Xi))] = D(\beta^*)$ (Theorem `\ref{thm:seed_unified}`), together
+  $\mathbb{E}[\theta(X, t^*(X, \Xi))] = D(\beta^*)$ (Theorem A.6), together
   with induced optimality in `RA-CPO-2-Rand`, `RA-CPO-1-Rand`, and `RA-DPO-Rand`.
 * Deterministic coverage allocation rule $g(x, \beta)$ (`gOpt`) and explicit optimal threshold
   prediction sets $C^*(x, a) = \{y \in \mathcal{Y} \mid u(a, y) \ge \gamma(x, g(x, \beta^*), a)\}$
-  under almost-sure uniqueness of the pointwise Lagrangian maximizer (Theorem `\ref{thm:unified}`),
+  under almost-sure uniqueness of the pointwise Lagrangian maximizer (Theorem 3.4),
   together with induced optimality in `RA-CPO-2`, `RA-CPO-1`, and `RA-DPO`.
 
 ## Main declarations
@@ -55,20 +55,20 @@ Prediction"* (`arXiv:2607.02206v1`):
 * `Papers.arxiv_2607_02206.seedMixtureRule`,
   `Papers.arxiv_2607_02206.exists_seedMixture_optimal_raCPO2'Rand`,
   `Papers.arxiv_2607_02206.exists_seedMixture_optimal_raCPO_rand`: Theorem
-  `\ref{thm:seed_unified}` and randomized `RA-CPO`/`RA-DPO` optimality.
+  A.6 and randomized `RA-CPO`/`RA-DPO` optimality.
 * `Papers.arxiv_2607_02206.gOpt`, `Papers.arxiv_2607_02206.gOptUI`,
   `Papers.arxiv_2607_02206.exists_deterministic_optimal_raCPO2'`,
-  `Papers.arxiv_2607_02206.exists_deterministic_optimal_raCPO`: Eq. `\eqref{eq:def_g}`, Theorem
-  `\ref{thm:unified}`, Eq. `\eqref{eq:def_opt_sets}`, and Section 3.2 summary identities.
+  `Papers.arxiv_2607_02206.exists_deterministic_optimal_raCPO`: Eq. (3.3), Theorem
+  3.4, Eq. (3.4), and Section 3.2 summary identities.
 
 ## Source correspondence
 
 * `03_optimality.tex` & `06_appendix.tex`:
-  - Eq. `\eqref{eq:def_g}` (`03_optimality.tex:137`): `gOpt`, `gOptUI`.
-  - Theorem `\ref{thm:unified}` & Eq. `\eqref{eq:def_opt_sets}` (`03_optimality.tex:145-163`,
+  - Eq. (3.3) (`03_optimality.tex:137`): `gOpt`, `gOptUI`.
+  - Theorem 3.4 & Eq. (3.4) (`03_optimality.tex:145-163`,
     proof `06_appendix.tex:524`): `exists_deterministic_optimal_raCPO2'`,
     `exists_deterministic_optimal_raCPO`.
-  - Theorem `\ref{thm:seed_unified}` (`06_appendix.tex:165-176`, proof `06_appendix.tex:528-851`):
+  - Theorem A.6 (`06_appendix.tex:165-176`, proof `06_appendix.tex:528-851`):
     `dualExpectation`, `dualObjective`, `weak_duality_raCPO2'Rand`, `exists_dual_minimizer`,
     `tendsto_rightQuot_dualExpectation_nhdsGT`, `tendsto_leftQuot_dualExpectation_nhdsGT`,
     `one_sub_alpha_mem_Icc_at_dual_minimizer`, `seedMixtureRule`,
@@ -91,6 +91,7 @@ section DualDefs
 variable {Ω 𝒳 𝒜 𝒴 : Type*} [MeasurableSpace Ω] [Fintype 𝒜] [Nonempty 𝒜] [MeasurableSpace 𝒴]
 
 /-- Expected pointwise Lagrangian supremum $F(\beta) := \mathbb{E}_P[m_\beta(X)]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dualExpectation (P : Measure Ω) (X : Ω → 𝒳)
     (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ) (u_max β : ℝ) : ℝ :=
   ∫ ω, mBeta κ u u_max β (X ω) ∂P
@@ -102,6 +103,7 @@ theorem dualExpectation_def (P : Measure Ω) (X : Ω → 𝒳)
   rfl
 
 /-- Lagrangian dual objective $D(\beta) := \mathbb{E}_P[m_\beta(X)] - \beta(1 - \alpha)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dualObjective (P : Measure Ω) (X : Ω → 𝒳)
     (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ) (u_max α β : ℝ) : ℝ :=
   dualExpectation P X κ u u_max β - β * (1 - α)
@@ -439,6 +441,7 @@ variable {𝒳 𝒜 𝒴 : Type*} [Fintype 𝒜] [Nonempty 𝒜] [MeasurableSpac
 
 /-- Endpoint mixture coverage rule $t^*(x, \xi) := t_{\mathrm{low}}(x, \beta)$ if $\xi \le c$,
 else $t_{\mathrm{high}}(x, \beta)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def seedMixtureRule (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ)
     (u_max β : ℝ) (c : unitInterval) (p : 𝒳 × unitInterval) : unitInterval := by
   classical
@@ -755,6 +758,7 @@ variable {𝒳 𝒜 𝒴 : Type*} [Fintype 𝒜] [Nonempty 𝒜] [MeasurableSpac
 /-- Canonical deterministic conditional coverage allocation rule
 $g(x, \beta) := \sup S(x, \beta)$ (which equals the unique maximizer of
 $s \mapsto \theta(x, s) + \beta s$ on $[0, 1]$ whenever $S(x, \beta)$ is a subsingleton). -/
+@[nolint defsWithUnderscore]
 noncomputable def gOpt (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
     (x : 𝒳) (β : ℝ) : ℝ :=
   tHigh κ u u_max x β
@@ -766,6 +770,7 @@ theorem gOpt_def (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → 
   rfl
 
 /-- Canonical `unitInterval`-valued version of `gOpt`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gOptUI (κ : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
     (x : 𝒳) (β : ℝ) : unitInterval :=
   tHighUI κ u u_max x β

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William F. Klostermeyer, "Prime Nullspace
-   Matrices and Even Dominating Sets", arXiv:2610.31475, https://arxiv.org/abs/2610.31475.
+   Matrices and Even Dominating Sets", arXiv:2610.31475v3, https://arxiv.org/abs/2610.31475v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,9 +20,9 @@ public import PaperLib.NumberTheory.FibonacciPolynomial.CharTwo
 public import PaperLib.NumberTheory.Prime.Mersenne.Wagstaff
 public import Mathlib.Algebra.EuclideanDomain.Basic
 public import Mathlib.Data.ZMod.Basic
-public import Papers.arxiv_2610_31475.FastPolyVerify
 public import Papers.arxiv_2610_31475.NullspacePrimes
 
+import Papers.arxiv_2610_31475.FastPolyVerify
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.NumberTheory.LSeries.PrimesInAP
 import Mathlib.RingTheory.PrincipalIdealDomain
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 # Super Nullspace-Primes, Exponential Families, and Polynomial Criteria
 
 Formalization of the second half of Section 2 of William F. Klostermeyer, *Prime Nullspace
-Matrices and Even Dominating Sets* (`arXiv:2610.31475`, Section 2):
+Matrices and Even Dominating Sets* (`arXiv:2610.31475v3`, Section 2):
 
 1. **Super nullspace-primes and rectangular divisor characterization**:
    `Papers.arxiv_2610_31475.IsSuperNullspacePrime`,
@@ -64,10 +64,12 @@ Matrices and Even Dominating Sets* (`arXiv:2610.31475`, Section 2):
    `infinite_isNullspacePrime_prime_pow_of_infinite_prime_pow_existsNullspaceMatrix`,
    `Papers.arxiv_2610_31475.infinite_primes_existsNullspaceMatrix_pow_sub_one`,
    `Papers.arxiv_2610_31475.existsNullspaceMatrix_nineteen_pow_two_sub_one_not_prime_pow`.
-4. **Fermat-form divisibility (`Fact 2`) and irreducible Fibonacci criterion (`Theorem 3`)**:
+4. **Fermat-form divisibility (`Fact 6` / `Fact 2`) and irreducible Fibonacci criterion
+   (`Theorem 7` / `Theorem 3`)**:
    `Papers.arxiv_2610_31475.fact_two`,
    `Papers.arxiv_2610_31475.theorem_three`.
-5. **Product factorization (`Lemma 2`) and non-super-primality of `2 ^ (2 * n) - 1` (`Theorem 4`)**:
+5. **Product factorization (`Lemma 8` / `Lemma 2`) and non-super-primality of
+   `2 ^ (2 * n) - 1` (`Theorem 9` / `Theorem 4`)**:
    `Papers.arxiv_2610_31475.lemma_two`,
    `Papers.arxiv_2610_31475.theorem_four`.
 6. **Refuted Conjecture 2 and Question 3**:
@@ -82,15 +84,15 @@ Matrices and Even Dominating Sets* (`arXiv:2610.31475`, Section 2):
 
 ## Source correspondence
 
-* `prime.tex` (Section 2, second half): definition of super
+* `prime2.tex` (Section 2, second half): definition of super
   nullspace-primes, non-superness of `63` via `6 × 8` tiling, Conjecture 1 and
-  its links to Mersenne/Fermat primes and prime-power grids, Fact 2, Theorem 3, Lemma 2, Theorem
-  4, Conjecture 2 (backward direction proved and
+  its links to Mersenne/Fermat primes and prime-power grids, Fact 6, Theorem 7, Lemma 8, Theorem
+  9, Conjecture 2 (backward direction proved and
   forward direction refuted by `(x^4 + x^2)^3`), and Question 3.
 
 ## Formalization Notes
 
-* Section 2 (`prime.tex:181–182`): remarks that Conjecture 1 follows if infinitely many primes `p`
+* Section 2 (`prime2.tex:182`): remarks that Conjecture 1 follows if infinitely many primes `p`
   admit a `p ^ (k - 1) × p ^ (k - 1)` nullspace matrix for some `k > 0`. Under the literal
   dimension `p ^ (k - 1) × p ^ (k - 1)`, infinitely many primes `p` satisfy the premise
   unconditionally (`infinite_primes_existsNullspaceMatrix_pow_sub_one`, witnessed at `p = 19`,
@@ -102,11 +104,12 @@ Matrices and Even Dominating Sets* (`arXiv:2610.31475`, Section 2):
   concluding `IsSuperNullspacePrime (p ^ j)`
   (`conjectureOne_of_infinite_prime_pow_existsNullspaceMatrix`) additionally requires excluding
   off-diagonal rectangular divisor grids `(p ^ r - 1) × (p ^ s - 1)` (`1 ≤ r ≠ s ≤ j`).
-* Numerical prose discrepancies in Section 2 (`prime.tex:169, 179`) are documented and refuted in
-  `Papers.arxiv_2610_31475.ClassificationAndUpdates` and `README.md#formalization-notes`.
+* The Section 2 remark on `65,537` (`prime2.tex:169`) and the verification of `32,679`
+  (`prime2.tex:179`) are documented in `Papers.arxiv_2610_31475.ClassificationAndUpdates` and
+  `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix PaperLib
 open scoped Polynomial
@@ -118,7 +121,7 @@ section SuperNullspacePrimes
 /-- A natural number `n` is a **super nullspace-prime** if there exists an `(n - 1) × (n - 1)`
 nullspace matrix over `ZMod 2`, and no `(n - 1) × (n - 1)` nullspace matrix is composite (i.e.,
 every `(n - 1) × (n - 1)` nullspace matrix has no zero row and no zero column). -/
-def IsSuperNullspacePrime (n : ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsSuperNullspacePrime (n : ℕ) : Prop :=
   Combinatorics.LightsOut.ExistsNullspaceMatrix (n - 1) (n - 1) ∧
     ∀ M : Matrix (Fin (n - 1)) (Fin (n - 1)) (ZMod 2),
       ¬ IsCompositeNullspaceMatrix M
@@ -141,6 +144,7 @@ lemma isSuperNullspacePrime_iff (n : ℕ) :
   Iff.rfl
 
 /-- Decidability of `IsSuperNullspacePrime`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsSuperNullspacePrime (n : ℕ) : Decidable (IsSuperNullspacePrime n) :=
   let decEx : Decidable (Combinatorics.LightsOut.ExistsNullspaceMatrix (n - 1) (n - 1)) :=
     decidable_of_iff
@@ -311,7 +315,7 @@ end SixtyThreeExample
 section ConjectureOneAndPrimePowers
 
 /-- Statement that there are infinitely many super nullspace-primes. -/
-def ConjectureOne : Prop :=
+@[expose, nolint defsWithUnderscore] def ConjectureOne : Prop :=
   {n : ℕ | IsSuperNullspacePrime n}.Infinite
 
 /-- Definitional unfolding of `ConjectureOne`. -/
@@ -823,7 +827,7 @@ section ConjectureTwoAndQuestionThree
 and only if `p(X) = c + ∑_{k ∈ S} X ^ (2 ^ k)` with `1 ≤ k` for all `k ∈ S`, where the total
 number of nonzero monomial terms (`S.card + 1` when `c = 1`, `S.card` when `c = 0`) is odd when
 `c = 1` and even when `c = 0`. -/
-def ConjectureTwo : Prop :=
+@[expose, nolint defsWithUnderscore] def ConjectureTwo : Prop :=
   ∀ p : (ZMod 2)[X], p.IsEven →
     (p.IsSelfConjugate ↔
       ∃ (c : ZMod 2) (S : Finset ℕ),
@@ -955,7 +959,7 @@ theorem not_conjectureTwo : ¬ ConjectureTwo := by
 
 /-- Statement that a nullspace-prime `n` fails to be a super nullspace-prime if and only if
 `n = 2 ^ (2 * k) - 1` for some `k ≥ 1`. -/
-def QuestionThree : Prop :=
+@[expose, nolint defsWithUnderscore] def QuestionThree : Prop :=
   ∀ n : ℕ, IsNullspacePrime n →
     (¬ IsSuperNullspacePrime n ↔ ∃ k : ℕ, 1 ≤ k ∧ n = 2 ^ (2 * k) - 1)
 

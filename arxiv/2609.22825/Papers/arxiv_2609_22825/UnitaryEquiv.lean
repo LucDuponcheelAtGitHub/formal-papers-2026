@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Unitary Equivalence Criteria for Complex and Quaternionic Matrices
 
-This module formalizes Section 2 (`\label{sec2}`, lines 151–556) of Cailing Yao, Bingzhe Hou, and
+This module formalizes Section 2 (lines 151–556) of Cailing Yao, Bingzhe Hou, and
 Yue Xin, *The $\phi$-conjugation of quaternionic matrices and generalized Autonne-Takagi
 factorization* (`arXiv:2609.22825`). Quaternionic Schur triangularization and normal
 diagonalization (Section 3, lines 614–647) are formalized in
@@ -35,33 +35,33 @@ diagonalization (Section 3, lines 614–647) are formalized in
 
 ## Main declarations
 
-* `complex_unitaryEquiv_iff_star_pair_similar`: Proposition `\label{li}` (`\cite{Kh2003}`),
+* `complex_unitaryEquiv_iff_star_pair_similar`: Proposition 2.1 (`\cite{Kh2003}`),
   characterizing unitary equivalence of complex matrices $A, B \in M_n(\mathbb{C})$ via unitary
   equivalence or similarity of $\{A, A^*\}$ and $\{B, B^*\}$.
 * `areUnitaryEquiv_iff_star_pair_similar`, `areUnitaryEquiv_iff_star_pair_similar_general`:
-  Theorem `\label{shui}`, characterizing unitary equivalence of quaternionic matrices
+  Theorem 2.2, characterizing unitary equivalence of quaternionic matrices
   $A, B \in M_n(\mathbb{H})$ via simultaneous similarity of $\{A, A^*\}$ and $\{B, B^*\}$.
-* `exists_real_poly_eval_eq_star`: Lemma `\label{1011}`, constructing a real polynomial
+* `exists_real_poly_eval_eq_star`: Lemma 2.3, constructing a real polynomial
   $p \in \mathbb{R}[X]$ of degree at most $2n - 1$ satisfying $p(\lambda_i) = \overline{\lambda_i}$
   for given $\lambda_1, \dots, \lambda_n \in \mathbb{C}$.
-* `isStarNormal_iff_exists_real_poly_conjTranspose_eq`: Proposition `\label{2026.1.5.3}`,
+* `isStarNormal_iff_exists_real_poly_conjTranspose_eq`: Proposition 2.4,
   characterizing normal quaternionic matrices by $A^* = p(A)$ for $p \in \mathbb{R}[X]$ of
   degree at most $2n - 1$.
-* `AreQuatSimilar.areUnitaryEquiv_of_isStarNormal`: Corollary `\label{2026.1.5.2}`, similar normal
+* `AreQuatSimilar.areUnitaryEquiv_of_isStarNormal`: Corollary 2.5, similar normal
   quaternionic matrices are unitarily equivalent.
-* `areUnitaryEquiv_iff_hermitian_skewHermitian_pair_similar`: Theorem `\label{2026.2.5.10}`,
+* `areUnitaryEquiv_iff_hermitian_skewHermitian_pair_similar`: Theorem 2.6,
   characterizing unitary equivalence of $A, B \in M_n(\mathbb{H})$ via simultaneous similarity of
   their Hermitian and skew-Hermitian parts $\{H_1, H_2\}$ and $\{G_1, G_2\}$.
 
 ## Source correspondence
 
 * `The_phi-conjugation_of_quaternionic_matrices.tex`:
-  - Section 2 (`\label{sec2}`, lines 151–556): Proposition `\label{li}`, Theorem `\label{shui}`,
-    Lemma `\label{1011}`, Proposition `\label{2026.1.5.3}`, Corollary `\label{2026.1.5.2}`, and
-    Theorem `\label{2026.2.5.10}`.
+  - Section 2 (lines 151–556): Proposition 2.1, Theorem 2.2,
+    Lemma 2.3, Proposition 2.4, Corollary 2.5, and
+    Theorem 2.6.
 -/
 
-@[expose] public section
+public section
 
 open scoped Quaternion Matrix ComplexOrder
 
@@ -188,12 +188,12 @@ private theorem reindex_symm_reindex_quat {m n : Type*} (e : m ≃ n) (A : Matri
 
 end Helpers
 
-/-! ### Proposition `\label{li}` and Theorem `\label{shui}`: Simultaneous similarity of
+/-! ### Proposition 2.1 and Theorem 2.2: Simultaneous similarity of
 $\{A, A^*\}$ and $\{B, B^*\}$ -/
 
 section UnitaryEquivStarPair
 
-/-- Proposition `\label{li}` (`\cite{Kh2003}`): for any two complex matrices
+/-- Proposition 2.1 (`\cite{Kh2003}`): for any two complex matrices
 $A, B \in M_n(\mathbb{C})$, the following are equivalent:
 (1) $A$ and $B$ are unitarily equivalent;
 (2) $\{A, A^*\}$ and $\{B, B^*\}$ are unitarily equivalent;
@@ -406,7 +406,7 @@ theorem complex_unitaryEquiv_iff_star_pair_similar {n : Type*} [Fintype n] [Deci
         _ = B := by rw [hPAQ, hPQ', Matrix.mul_one]
   exact ⟨h12, h23⟩
 
-/-- Theorem `\label{shui}`: for any two quaternionic matrices $A, B \in M_n(\mathbb{H})$, the
+/-- Theorem 2.2: for any two quaternionic matrices $A, B \in M_n(\mathbb{H})$, the
 following are equivalent:
 (1) $A$ and $B$ are unitarily equivalent (`AreUnitaryEquiv A B`);
 (2) $\{A, A^*\}$ and $\{B, B^*\}$ are unitarily equivalent;
@@ -604,7 +604,7 @@ theorem areUnitaryEquiv_iff_star_pair_similar {n : ℕ} (A B : Matrix (Fin n) (F
         _ = B := by rw [hPAQ, hPQ', Matrix.mul_one]
   exact ⟨h12, h23⟩
 
-/-- General index-type version of Theorem `\label{shui}` over any finite type `m`. -/
+/-- General index-type version of Theorem 2.2 over any finite type `m`. -/
 theorem areUnitaryEquiv_iff_star_pair_similar_general {m : Type*} [Fintype m] [DecidableEq m]
     (A B : Matrix m m ℍ[ℝ]) :
     AreUnitaryEquiv A B ↔
@@ -654,11 +654,11 @@ theorem areUnitaryEquiv_iff_star_pair_similar_general {m : Type*} [Fintype m] [D
 
 end UnitaryEquivStarPair
 
-/-! ### Lemma `\label{1011}`: Real polynomial interpolating complex conjugation -/
+/-! ### Lemma 2.3: Real polynomial interpolating complex conjugation -/
 
 section RealPolyConjugation
 
-/-- Lemma `\label{1011}`: given $\lambda_1, \dots, \lambda_n \in \mathbb{C}$, there exists a
+/-- Lemma 2.3: given $\lambda_1, \dots, \lambda_n \in \mathbb{C}$, there exists a
 real-coefficient polynomial $p \in \mathbb{R}[X]$ of degree at most $2n - 1$ such that
 $p(\lambda_i) = \overline{\lambda_i}$ for all $1 \le i \le n$. -/
 theorem exists_real_poly_eval_eq_star (n : ℕ) (lam : Fin n → ℂ) :
@@ -749,12 +749,11 @@ theorem exists_real_poly_eval_eq_star (n : ℕ) (lam : Fin n → ℂ) :
 
 end RealPolyConjugation
 
-/-! ### Proposition `\label{2026.1.5.3}`, Corollary `\label{2026.1.5.2}`, and
-Theorem `\label{2026.2.5.10}` -/
+/-! ### Proposition 2.4, Corollary 2.5, and Theorem 2.6 -/
 
 section NormalPolynomialAndApplications
 
-/-- Proposition `\label{2026.1.5.3}`: $A \in M_n(\mathbb{H})$ is normal (`IsStarNormal A`) if
+/-- Proposition 2.4: $A \in M_n(\mathbb{H})$ is normal (`IsStarNormal A`) if
 and only if there exists a real polynomial $p \in \mathbb{R}[X]$ of degree at most $2n - 1$
 such that $A^* = p(A)$. -/
 theorem isStarNormal_iff_exists_real_poly_conjTranspose_eq {n : ℕ}
@@ -770,7 +769,7 @@ theorem isStarNormal_iff_exists_real_poly_conjTranspose_eq {n : ℕ}
     rw [isStarNormal_quat_iff, hpA]
     exact aeval_mul_self A p
 
-/-- Corollary `\label{2026.1.5.2}`: if two normal quaternionic matrices
+/-- Corollary 2.5: if two normal quaternionic matrices
 $A, B \in M_n(\mathbb{H})$ are similar (`AreQuatSimilar A B`), then they are unitarily equivalent
 (`AreUnitaryEquiv A B`). -/
 theorem AreQuatSimilar.areUnitaryEquiv_of_isStarNormal {n : ℕ}
@@ -839,7 +838,7 @@ theorem AreQuatSimilar.areUnitaryEquiv_of_isStarNormal {n : ℕ}
   exact (areUnitaryEquiv_iff_star_pair_similar A B).1.mpr
     ((areUnitaryEquiv_iff_star_pair_similar A B).2.mpr ⟨P, Q, hPQ, hQP, hPAQ, hPA'Q⟩)
 
-/-- Theorem `\label{2026.2.5.10}`: for $A, B \in M_n(\mathbb{H})$ with Cartesian decompositions
+/-- Theorem 2.6: for $A, B \in M_n(\mathbb{H})$ with Cartesian decompositions
 $A = H_1 + H_2$ and $B = G_1 + G_2$ into Hermitian and skew-Hermitian parts
 $H_1 = \frac{1}{2}(A + A^*)$, $H_2 = \frac{1}{2}(A - A^*)$,
 $G_1 = \frac{1}{2}(B + B^*)$, $G_2 = \frac{1}{2}(B - B^*)$, the following are equivalent:

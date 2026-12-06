@@ -31,6 +31,7 @@ open PaperLib
 section Normalization
 
 /-- The restricted permutation graph on nonzero coordinates `(Fin n \ {0}) × (Fin n \ {0})`. -/
+@[nolint defsWithUnderscore]
 def restGraph (n : ℕ) (σ : Equiv.Perm (Fin n)) : Finset (Fin n × Fin n) :=
   (BooleanFunction.permGraph n σ).filter fun p ↦ p.1.val ≠ 0 ∧ p.2.val ≠ 0
 
@@ -547,8 +548,9 @@ theorem card_minimal_hitting_sets_le {α : Type*} [DecidableEq α]
     exact heq ▸ hST
   exact hsub.trans (hT_size i)
 
-/-- Lemma `\ref{hitsets}`: `ℱ_γ(α_{t+1,n})` avoids every element of `[1, t-1]^2` (no 1-hitting
-sets) and has at most `(t - 2) ^ i` minimal `i`-hitting sets in `[1, t-1]^2` for `2 ≤ i ≤ t - 1`. -/
+/-- Lemma 6 (`diversity.tex:364-366`): `ℱ_γ(α_{t+1,n})` avoids every element of `[1, t-1]^2` (no
+1-hitting sets) and has at most `(t - 2) ^ i` minimal `i`-hitting sets in `[1, t-1]^2` for
+`2 ≤ i ≤ t - 1`. -/
 theorem hitsets_card_le {n t : ℕ} (ht : 3 ≤ t) (htn : t ≤ n)
     {ℱγ : Finset (Equiv.Perm (Fin n))}
     (hγ_ne0 : ∀ σ ∈ ℱγ, σ ⟨0, by omega⟩ ≠ ⟨0, by omega⟩)

@@ -30,7 +30,7 @@ Formalization of Section 3 (DP-SBP assumptions (A.1)–(A.4) and Remark 1, built
 `NumericalAnalysis.SummationByParts.IsDPSBPOperator` carrier) and Section 3.1 (semi-discrete
 forward and adjoint wave equations, energy estimates, and Lagrangian first variation) of
 Wiratama–Duru–Kim, *A space-time dual-pairing summation-by-parts framework for forward and
-adjoint wave equations* (`arXiv:2603.17014`). All theorems are proved under standard Lean axioms.
+adjoint wave equations* (`arXiv:2603.17014v1`). All theorems are proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -69,7 +69,7 @@ adjoint wave equations* (`arXiv:2603.17014`). All theorems are proved under stan
   `semiDiscrete_adjoint_energy_damped_bound`, `semiDiscrete_adjoint_sqrt_energy_bound`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_17014
 
@@ -174,6 +174,7 @@ end WeightedInnerHelpers
 
 section DPSBPOperator
 /-- Subspace of univariate polynomials of degree at most $p$ in $\mathbb{R} \to \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def polySubspace (p : ℕ) : Submodule ℝ (ℝ → ℝ) :=
   Submodule.span ℝ (Set.range fun k : Fin (p + 1) ↦ fun t : ℝ ↦ t ^ k.1)
 theorem polySubspace_def (p : ℕ) : polySubspace p =
@@ -212,11 +213,13 @@ end DPSBPOperator
 
 section SemiDiscreteOperators
 /-- First standard basis vector $e_1 = [1, 0, \dots, 0]^\top \in \mathbb{R}^N$. -/
+@[expose, nolint defsWithUnderscore]
 def stdBasisFirst (N : ℕ) : Fin N → ℝ := fun i ↦ if i.1 = 0 then 1 else 0
 theorem stdBasisFirst_def (N : ℕ) : stdBasisFirst N = fun i ↦ if i.1 = 0 then 1 else 0 := rfl
 @[simp, grind =] theorem stdBasisFirst_apply (N : ℕ) (i : Fin N) :
     stdBasisFirst N i = if i.1 = 0 then 1 else 0 := rfl
 /-- Last standard basis vector $e_N = [0, \dots, 0, 1]^\top \in \mathbb{R}^N$. -/
+@[expose, nolint defsWithUnderscore]
 def stdBasisLast (N : ℕ) : Fin N → ℝ := fun i ↦ if i.1 = N - 1 then 1 else 0
 theorem stdBasisLast_def (N : ℕ) : stdBasisLast N = fun i ↦ if i.1 = N - 1 then 1 else 0 := rfl
 @[simp, grind =] theorem stdBasisLast_apply (N : ℕ) (i : Fin N) :
@@ -238,6 +241,7 @@ theorem stdBasisLast_dotProduct {N : ℕ} (hN : 0 < N) (v : Fin N → ℝ) :
 theorem dotProduct_stdBasisLast {N : ℕ} (hN : 0 < N) (v : Fin N → ℝ) :
     v ⬝ᵥ stdBasisLast N = v ⟨N - 1, by omega⟩ := by rw [dotProduct_comm, stdBasisLast_dotProduct hN]
 /-- Rank-1 boundary projector $e_1 e_1^\top \in \mathbb{R}^{N \times N}$. -/
+@[expose, nolint defsWithUnderscore]
 def projFirst (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.vecMulVec (stdBasisFirst N) (stdBasisFirst N)
 theorem projFirst_def (N : ℕ) :
@@ -245,6 +249,7 @@ theorem projFirst_def (N : ℕ) :
 @[simp, grind =] theorem projFirst_apply (N : ℕ) (i j : Fin N) :
     projFirst N i j = (if i.1 = 0 then 1 else 0) * (if j.1 = 0 then 1 else 0) := rfl
 /-- Rank-1 boundary projector $e_N e_N^\top \in \mathbb{R}^{N \times N}$. -/
+@[expose, nolint defsWithUnderscore]
 def projLast (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.vecMulVec (stdBasisLast N) (stdBasisLast N)
 theorem projLast_def (N : ℕ) :
@@ -278,6 +283,7 @@ theorem sbpBoundaryOp_eq_projLast_sub_projFirst {N : ℕ} (hN : 2 ≤ N) :
         first | exact absurd (Fin.ext (by omega)) hij | exact mul_zero _ | exact zero_mul _
     simp [hij, hpL, hpF]
 /-- Diagonal matrix of entrywise squares $\mathrm{diag}(v_0^2, \dots, v_{N-1}^2)$. -/
+@[expose, nolint defsWithUnderscore]
 def diagSq {N : ℕ} (v : Fin N → ℝ) : Matrix (Fin N) (Fin N) ℝ := Matrix.diagonal fun i ↦ v i ^ 2
 theorem diagSq_def {N : ℕ} (v : Fin N → ℝ) : diagSq v = Matrix.diagonal (fun i ↦ v i ^ 2) := rfl
 @[simp, grind =] theorem diagSq_apply {N : ℕ} (v : Fin N → ℝ) (i j : Fin N) :
@@ -285,6 +291,7 @@ theorem diagSq_def {N : ℕ} (v : Fin N → ℝ) : diagSq v = Matrix.diagonal (f
 theorem diagSq_mulVec {N : ℕ} (v u : Fin N → ℝ) :
     diagSq v *ᵥ u = fun i ↦ v i ^ 2 * u i := by ext i; rw [diagSq_def, Matrix.mulVec_diagonal]
 /-- Diagonal matrix of entrywise reciprocals $\mathrm{diag}(v_0^{-1}, \dots, v_{N-1}^{-1})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def diagInv {N : ℕ} (v : Fin N → ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.diagonal fun i ↦ (v i)⁻¹
 theorem diagInv_def {N : ℕ} (v : Fin N → ℝ) : diagInv v = Matrix.diagonal (fun i ↦ (v i)⁻¹) := rfl
@@ -293,6 +300,7 @@ theorem diagInv_def {N : ℕ} (v : Fin N → ℝ) : diagInv v = Matrix.diagonal 
 theorem diagInv_mulVec {N : ℕ} (v u : Fin N → ℝ) :
     diagInv v *ᵥ u = fun i ↦ (v i)⁻¹ * u i := by ext i; rw [diagInv_def, Matrix.mulVec_diagonal]
 /-- Diagonal matrix of entrywise inverse squares $\mathrm{diag}(v_0^{-2}, \dots, v_{N-1}^{-2})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def diagInvSq {N : ℕ} (v : Fin N → ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.diagonal fun i ↦ (v i ^ 2)⁻¹
 theorem diagInvSq_def {N : ℕ} (v : Fin N → ℝ) :
@@ -321,8 +329,10 @@ theorem diagonal_mul_diagInv {N : ℕ} {w : Fin N → ℝ} (hw : ∀ i, w i ≠ 
   by_cases hij : i = j <;> simp [hij, hw]
 /-- Symmetric semi-discrete second spatial derivative operator
 $\widetilde{D}_{xx} = -H_x^{-1} (D_x^-)^\top H_x D_x^-$. -/
-noncomputable def semiDiscreteDxx {N : ℕ} (w : Fin N → ℝ) (Dm : Matrix (Fin N) (Fin N) ℝ) :
-    Matrix (Fin N) (Fin N) ℝ := -(diagInv w * Dmᵀ * Matrix.diagonal w * Dm)
+@[expose, nolint defsWithUnderscore]
+noncomputable def semiDiscreteDxx {N : ℕ} (w : Fin N → ℝ)
+    (Dm : Matrix (Fin N) (Fin N) ℝ) : Matrix (Fin N) (Fin N) ℝ :=
+  -(diagInv w * Dmᵀ * Matrix.diagonal w * Dm)
 theorem semiDiscreteDxx_def {N : ℕ} (w : Fin N → ℝ) (Dm : Matrix (Fin N) (Fin N) ℝ) :
     semiDiscreteDxx w Dm = -(diagInv w * Dmᵀ * Matrix.diagonal w * Dm) := rfl
 @[simp, grind =] theorem semiDiscreteDxx_apply {N : ℕ} (w : Fin N → ℝ)
@@ -336,6 +346,7 @@ theorem semiDiscreteDxx_mulVec {N : ℕ} (w : Fin N → ℝ) (Dm : Matrix (Fin N
 /-- Boundary damping matrix
 $B = H_x^{-1}\mathbf{c}^2\left(\frac{\beta_R}{\alpha_R} e_N e_N^\top -
 \frac{\beta_L}{\alpha_L} e_1 e_1^\top\right)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def semiDiscreteB {N : ℕ} (w c : Fin N → ℝ) (αL βL αR βR : ℝ) :
     Matrix (Fin N) (Fin N) ℝ :=
   diagInv w * diagSq c * ((βR / αR) • projLast N - (βL / αL) • projFirst N)
@@ -348,6 +359,7 @@ theorem semiDiscreteB_def {N : ℕ} (w c : Fin N → ℝ) (αL βL αR βR : ℝ
 /-- Effective source vector in the compact semi-discrete wave system:
 $\widetilde{\mathbf{S}}(t) = \mathbf{S}(t) - H_x^{-1}\mathbf{c}^2
 (\alpha_L^{-1} b_L(t) e_1 - \alpha_R^{-1} b_R(t) e_N)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def semiDiscreteTildeS {N : ℕ} (w c : Fin N → ℝ) (αL αR : ℝ)
     (S : ℝ → Fin N → ℝ) (bL bR : ℝ → ℝ) (t : ℝ) : Fin N → ℝ :=
   S t - diagInv w *ᵥ (diagSq c *ᵥ
@@ -363,6 +375,7 @@ theorem semiDiscreteTildeS_homog {N : ℕ} (w c : Fin N → ℝ) (αL αR : ℝ)
     (t : ℝ) : semiDiscreteTildeS w c αL αR S (fun _ ↦ 0) (fun _ ↦ 0) t = S t := by
   simp [semiDiscreteTildeS_def]
 /-- Right-hand side of the semi-discrete forward wave equation with SAT boundary penalties. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def semiDiscreteRHS {N : ℕ} (w c : Fin N → ℝ) (Dm Dp : Matrix (Fin N) (Fin N) ℝ)
     (αL βL αR βR τL τR : ℝ) (S : ℝ → Fin N → ℝ) (bL bR : ℝ → ℝ) (u : ℝ → Fin N → ℝ) (t : ℝ) :
     Fin N → ℝ :=
@@ -387,6 +400,7 @@ theorem semiDiscreteRHS_def {N : ℕ} (w c : Fin N → ℝ) (Dm Dp : Matrix (Fin
         (Dm *ᵥ u t + (βR / αR) • deriv u t - (αR⁻¹ * bR t) • stdBasisLast N))))) i := rfl
 /-- Solution predicate for the semi-discrete forward wave system with SAT boundary penalties and
 initial data $u(0) = f$, $u'(0) = g$ on $[0, T]$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSemiDiscreteForwardSol {N : ℕ} (T : ℝ) (w c σ : Fin N → ℝ) (Dm Dp : Matrix (Fin N) (Fin N) ℝ)
     (αL βL αR βR τL τR : ℝ) (S : ℝ → Fin N → ℝ) (bL bR : ℝ → ℝ) (f g : Fin N → ℝ)
     (u : ℝ → Fin N → ℝ) : Prop :=
@@ -410,6 +424,7 @@ theorem isSemiDiscreteForwardSol_def {N : ℕ} (T : ℝ) (w c σ : Fin N → ℝ
       u 0 = f ∧ deriv u 0 = g) := Iff.rfl
 /-- Solution predicate for the compact semi-discrete wave system
 $u'' + (\sigma^2 + B)u' = c^2 \widetilde{D}_{xx} u + \widetilde{S}(t)$ on $[0, T]$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSemiDiscreteCompactSol {N : ℕ} (T : ℝ) (w c σ : Fin N → ℝ) (Dm : Matrix (Fin N) (Fin N) ℝ)
     (αL βL αR βR : ℝ) (tildeS : ℝ → Fin N → ℝ) (f g : Fin N → ℝ) (u : ℝ → Fin N → ℝ) : Prop :=
   (∀ t ∈ Set.Icc 0 T, DifferentiableAt ℝ u t ∧ DifferentiableAt ℝ (deriv u) t) ∧
@@ -497,7 +512,8 @@ private theorem semiDiscreteRHS_add_B_eq {N p : ℕ} (hN : 2 ≤ N) {x w : Fin N
 $\tau_L = 1, \tau_R = -1$ and the compact form with effective forcing `semiDiscreteTildeS`. -/
 theorem semiDiscreteForward_iff_compact {N p : ℕ} {T : ℝ} (hN : 2 ≤ N) {x w c σ : Fin N → ℝ}
     {Dm Dp : Matrix (Fin N) (Fin N) ℝ} (hdp : IsDPSBPOperator (polySubspace p) x w Dp Dm)
-    {αL βL αR βR : ℝ} {S : ℝ → Fin N → ℝ} {bL bR : ℝ → ℝ} {f g : Fin N → ℝ} {u : ℝ → Fin N → ℝ} :
+    {αL βL αR βR : ℝ} (_hαL : αL ≠ 0) (_hαR : αR ≠ 0) {S : ℝ → Fin N → ℝ} {bL bR : ℝ → ℝ}
+    {f g : Fin N → ℝ} {u : ℝ → Fin N → ℝ} :
     IsSemiDiscreteForwardSol T w c σ Dm Dp αL βL αR βR 1 (-1) S bL bR f g u ↔
       IsSemiDiscreteCompactSol T w c σ Dm αL βL αR βR
         (semiDiscreteTildeS w c αL αR S bL bR) f g u := by
@@ -516,6 +532,7 @@ section ForwardEnergy
 /-- Semi-discrete wave energy
 $\mathcal{E}(t) = \frac{1}{2}(\|\mathbf{c}^{-1} \mathbf{u}'(t)\|_{H_x}^2 +
 \|D_x^- \mathbf{u}(t)\|_{H_x}^2)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def semiDiscreteEnergy {N : ℕ} (w c : Fin N → ℝ)
     (Dm : Matrix (Fin N) (Fin N) ℝ) (u : ℝ → Fin N → ℝ) (t : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (weightedNormSq w (diagInv c *ᵥ deriv u t) + weightedNormSq w (Dm *ᵥ u t))
@@ -543,7 +560,9 @@ theorem semiDiscreteEnergy_continuousOn {N : ℕ} {T : ℝ} (w c : Fin N → ℝ
     (continuousOn_mulVec (diagInv c) hcv)).add
     (continuousOn_weightedNormSq w (continuousOn_mulVec Dm hcu)))
 /-- Semi-discrete boundary energy flux term $\mathrm{BT}_h(t)$ for $N > 0$. -/
-noncomputable def semiDiscreteBT (N : ℕ) (αL βL αR βR : ℝ) (u : ℝ → Fin N → ℝ) (t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def semiDiscreteBT (N : ℕ) (αL βL αR βR : ℝ)
+    (u : ℝ → Fin N → ℝ) (t : ℝ) : ℝ :=
   if hN : 0 < N then
     (βR / αR) * (deriv u t ⟨N - 1, by omega⟩) ^ 2 - (βL / αL) * (deriv u t ⟨0, hN⟩) ^ 2
   else 0
@@ -584,8 +603,8 @@ private theorem weightedInner_diagInvSq_right {N : ℕ} (w c a b : Fin N → ℝ
 semi-discrete forward system with penalty parameters $\tau_L = 1, \tau_R = -1$. -/
 theorem semiDiscrete_energy_deriv_eq {N p : ℕ} (hN : 2 ≤ N) {x w c σ : Fin N → ℝ}
     {Dm Dp : Matrix (Fin N) (Fin N) ℝ} (hdp : IsDPSBPOperator (polySubspace p) x w Dp Dm)
-    (hc : ∀ i, c i ≠ 0) {αL βL αR βR : ℝ} {S : ℝ → Fin N → ℝ} {bL bR : ℝ → ℝ}
-    {u : ℝ → Fin N → ℝ} {t : ℝ} (hdu : DifferentiableAt ℝ u t)
+    (hc : ∀ i, c i ≠ 0) {αL βL αR βR : ℝ} (_hαL : αL ≠ 0) (_hαR : αR ≠ 0) {S : ℝ → Fin N → ℝ}
+    {bL bR : ℝ → ℝ} {u : ℝ → Fin N → ℝ} {t : ℝ} (hdu : DifferentiableAt ℝ u t)
     (hddu : DifferentiableAt ℝ (deriv u) t)
     (hode : deriv (deriv u) t + diagSq σ *ᵥ deriv u t =
       semiDiscreteRHS w c Dm Dp αL βL αR βR 1 (-1) S bL bR u t) :
@@ -641,7 +660,8 @@ theorem semiDiscrete_energy_deriv_eq {N p : ℕ} (hN : 2 ≤ N) {x w c σ : Fin 
 private theorem semiDiscrete_homog_energy_deriv {N p : ℕ} {T : ℝ} (hN : 2 ≤ N)
     {x w c σ : Fin N → ℝ} {Dm Dp : Matrix (Fin N) (Fin N) ℝ}
     (hdp : IsDPSBPOperator (polySubspace p) x w Dp Dm) (hc : ∀ i, c i ≠ 0)
-    {αL βL αR βR : ℝ} {S : ℝ → Fin N → ℝ} {f g : Fin N → ℝ} {u : ℝ → Fin N → ℝ}
+    {αL βL αR βR : ℝ} (hαL : αL ≠ 0) (hαR : αR ≠ 0) {S : ℝ → Fin N → ℝ} {f g : Fin N → ℝ}
+    {u : ℝ → Fin N → ℝ}
     (hsol : IsSemiDiscreteForwardSol T w c σ Dm Dp αL βL αR βR 1 (-1)
       S (fun _ ↦ 0) (fun _ ↦ 0) f g u) {t : ℝ} (ht : t ∈ Set.Icc 0 T) :
     HasDerivAt (semiDiscreteEnergy w c Dm u)
@@ -649,7 +669,8 @@ private theorem semiDiscrete_homog_energy_deriv {N p : ℕ} {T : ℝ} (hN : 2 �
           semiDiscreteBT N αL βL αR βR u t) +
         weightedInner w (S t) (diagInvSq c *ᵥ deriv u t)) t := by
   simpa only [mul_zero, sub_zero, add_zero] using
-    semiDiscrete_energy_deriv_eq hN hdp hc (hsol.1 t ht).1 (hsol.1 t ht).2 (hsol.2.1 t ht)
+    semiDiscrete_energy_deriv_eq hN hdp hc hαL hαR (hsol.1 t ht).1 (hsol.1 t ht).2
+      (hsol.2.1 t ht)
 private theorem continuousOn_homog_energy_deriv {N : ℕ} {T : ℝ} (hN : 0 < N)
     {w c σ : Fin N → ℝ} (αL βL αR βR : ℝ)
     {S : ℝ → Fin N → ℝ} (hS : ContinuousOn S (Set.Icc 0 T)) {u : ℝ → Fin N → ℝ}
@@ -682,7 +703,7 @@ theorem semiDiscrete_energy_conservation {N p : ℕ} {T : ℝ} (hN : 2 ≤ N) {x
       (-(weightedNormSq w (diagInv c *ᵥ (Matrix.diagonal σ *ᵥ deriv u s)) +
         semiDiscreteBT N αL βL αR βR u s)) s := fun s hs ↦ by
     rw [Set.uIcc_of_le ht.1] at hs
-    have hd := semiDiscrete_homog_energy_deriv hN hdp hc hsol (hsub hs)
+    have hd := semiDiscrete_homog_energy_deriv hN hdp hc hαL hαR hsol (hsub hs)
     rwa [show (fun _ : Fin N ↦ (0 : ℝ)) = 0 from rfl, weightedInner_zero_left, add_zero] at hd
   have hcont' : ContinuousOn (fun s ↦ -(weightedNormSq w (diagInv c *ᵥ
       (Matrix.diagonal σ *ᵥ deriv u s)) + semiDiscreteBT N αL βL αR βR u s)) (Set.Icc 0 t) := by
@@ -727,7 +748,7 @@ theorem semiDiscrete_energy_damped_bound {N p : ℕ} {T : ℝ} (hN : 2 ≤ N) {x
   have hderiv : ∀ s ∈ Set.uIcc 0 t, HasDerivAt (semiDiscreteEnergy w c Dm u) (E' s) s :=
     fun s hs ↦ by
       rw [Set.uIcc_of_le ht.1] at hs
-      exact semiDiscrete_homog_energy_deriv hN hdp hc hsol (hsub hs)
+      exact semiDiscrete_homog_energy_deriv hN hdp hc hαL hαR hsol (hsub hs)
   have hE'_int : IntervalIntegrable E' MeasureTheory.volume 0 t :=
     (intervalIntegrable_iff_integrableOn_Icc_of_le ht.1).mpr
       ((continuousOn_homog_energy_deriv hpos αL βL αR βR hS hsol.1).mono hsub).integrableOn_Icc
@@ -782,8 +803,8 @@ exponential decay rate $\gamma$ satisfying the energy-dissipation lower bound on
 theorem semiDiscrete_sqrt_energy_bound_of_rate {N p : ℕ} {T : ℝ} (hN : 2 ≤ N)
     {x w c σ : Fin N → ℝ} {Dm Dp : Matrix (Fin N) (Fin N) ℝ}
     (hdp : IsDPSBPOperator (polySubspace p) x w Dp Dm) (hc : ∀ i, c i ≠ 0)
-    {αL βL αR βR : ℝ} {S : ℝ → Fin N → ℝ} (hS : ContinuousOn S (Set.Icc 0 T))
-    {f g : Fin N → ℝ} {u : ℝ → Fin N → ℝ}
+    {αL βL αR βR : ℝ} (hαL : αL ≠ 0) (hαR : αR ≠ 0) {S : ℝ → Fin N → ℝ}
+    (hS : ContinuousOn S (Set.Icc 0 T)) {f g : Fin N → ℝ} {u : ℝ → Fin N → ℝ}
     (hsol : IsSemiDiscreteForwardSol T w c σ Dm Dp αL βL αR βR 1 (-1)
       S (fun _ ↦ 0) (fun _ ↦ 0) f g u) {t γ : ℝ} (ht : t ∈ Set.Icc 0 T)
     (hγ : ∀ s ∈ Set.Icc 0 t, 2 * γ * semiDiscreteEnergy w c Dm u s ≤
@@ -820,7 +841,7 @@ theorem semiDiscrete_sqrt_energy_bound_of_rate {N p : ℕ} {T : ℝ} (hN : 2 ≤
       have hexp : HasDerivAt (fun s ↦ Real.exp (2 * γ * s)) (Real.exp (2 * γ * s) * (2 * γ)) s := by
         simpa using ((hasDerivAt_id s).const_mul (2 * γ)).exp
       refine (hexp.mul
-        (semiDiscrete_homog_energy_deriv hN hdp hc hsol (hsub (hsub_r hs)))).congr_deriv
+        (semiDiscrete_homog_energy_deriv hN hdp hc hαL hαR hsol (hsub (hsub_r hs)))).congr_deriv
         (by dsimp only [F', E', E]; ring)
     have hF'_int : IntervalIntegrable F' MeasureTheory.volume 0 r :=
       (intervalIntegrable_iff_integrableOn_Icc_of_le hr.1).mpr
@@ -918,7 +939,7 @@ theorem semiDiscrete_sqrt_energy_bound {N p : ℕ} {T : ℝ} (hN : 2 ≤ N) {x w
         (by positivity : 0 ≤ 2 * semiDiscreteEnergy w c Dm u s)
       rw [div_mul_cancel₀ _ (by positivity)] at hmul; linarith
   exact ⟨Real.sInf_nonneg hS_nn,
-    semiDiscrete_sqrt_energy_bound_of_rate hN hdp hc hS hsol ht hrate⟩
+    semiDiscrete_sqrt_energy_bound_of_rate hN hdp hc hαL hαR hS hsol ht hrate⟩
 end ForwardEnergy
 
 /-! ### Section 4: Semi-Discrete Adjoint Problem and Repaired Estimates -/
@@ -940,6 +961,7 @@ theorem semiDiscreteDxx_selfAdjoint {N : ℕ} {w : Fin N → ℝ} (hw : ∀ i, w
   rw [hsym u v, weightedInner_symm w (semiDiscreteDxx w Dm *ᵥ u) v, hsym v u,
     weightedInner_symm w (Dm *ᵥ u)]
 /-- Continuous linear functional $\delta \mapsto (\mathbf{v}, \delta)_{H_x}$ on $\mathbb{R}^N$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def weightedInnerCLM {N : ℕ} (w v : Fin N → ℝ) : (Fin N → ℝ) →L[ℝ] ℝ :=
   ∑ i : Fin N,
     (w i * v i) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin N ↦ ℝ) i
@@ -948,6 +970,7 @@ noncomputable def weightedInnerCLM {N : ℕ} (w v : Fin N → ℝ) : (Fin N → 
   simp [weightedInnerCLM, weightedInner_def, mul_assoc]
 /-- Solution predicate for the semi-discrete adjoint wave system in reversed time $\tau = T - t$
 with homogeneous initial data $\bar{\pmb{\lambda}}(0) = \bar{\pmb{\lambda}}'(0) = 0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSemiDiscreteAdjointSol {N : ℕ} (T : ℝ) (w c σ : Fin N → ℝ) (Dm : Matrix (Fin N) (Fin N) ℝ)
     (αL βL αR βR : ℝ) (gradJ : ℝ → Fin N → ℝ) (lamBar : ℝ → Fin N → ℝ) : Prop :=
   (∀ tau ∈ Set.Icc 0 T, DifferentiableAt ℝ lamBar tau ∧ DifferentiableAt ℝ (deriv lamBar) tau) ∧
@@ -978,6 +1001,7 @@ theorem isSemiDiscreteAdjointSol_iff_compact {N : ℕ} {T : ℝ} {w c σ : Fin N
         (fun tau ↦ -(diagSq c *ᵥ gradJ (T - tau))) 0 0 lamBar := by
   simp only [isSemiDiscreteAdjointSol_iff, isSemiDiscreteCompactSol_iff, sub_eq_add_neg]
 /-- Semi-discrete adjoint wave energy $\widetilde{\mathcal{E}}(\tau)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def semiDiscreteAdjointEnergy {N : ℕ} (w c : Fin N → ℝ)
     (Dm : Matrix (Fin N) (Fin N) ℝ) (lamBar : ℝ → Fin N → ℝ) (tau : ℝ) : ℝ :=
   semiDiscreteEnergy w c Dm lamBar tau
@@ -990,6 +1014,7 @@ theorem semiDiscreteAdjointEnergy_def {N : ℕ} (w c : Fin N → ℝ) (Dm : Matr
       (weightedNormSq w (diagInv c *ᵥ deriv lamBar tau) +
         weightedNormSq w (Dm *ᵥ lamBar tau)) := rfl
 /-- Semi-discrete adjoint boundary energy flux term $\widetilde{\mathrm{BT}}_h(\tau)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def semiDiscreteAdjointBT (N : ℕ) (αL βL αR βR : ℝ)
     (lamBar : ℝ → Fin N → ℝ) (tau : ℝ) : ℝ := semiDiscreteBT N αL βL αR βR lamBar tau
 theorem semiDiscreteAdjointBT_def (N : ℕ) (αL βL αR βR : ℝ) (lamBar : ℝ → Fin N → ℝ) (tau : ℝ) :
@@ -1000,6 +1025,7 @@ theorem semiDiscreteAdjointBT_def (N : ℕ) (αL βL αR βR : ℝ) (lamBar : �
         (βL / αL) * (deriv lamBar tau ⟨0, hN⟩) ^ 2 := by simp [semiDiscreteAdjointBT, hN]
 /-- Semi-discrete Lagrangian functional $\mathcal{L}(\mathbf{u}, \pmb{\lambda})$ coupling the
 objective functional $J$ with the compact semi-discrete forward PDE constraint. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def semiDiscreteLagrangian {N : ℕ} (w c σ : Fin N → ℝ)
     (Dm : Matrix (Fin N) (Fin N) ℝ) (αL βL αR βR : ℝ) (tildeS : ℝ → Fin N → ℝ)
     (J : (Fin N → ℝ) → ℝ) (T : ℝ) (u lam : ℝ → Fin N → ℝ) : ℝ :=
@@ -1042,7 +1068,8 @@ private theorem diagInvSq_damping_symm {N : ℕ} {w c σ : Fin N → ℝ} (hw : 
 relating perturbations $\eta$ on $[0, T]$ to the reversed-time adjoint operator for
 $\bar{\pmb{\lambda}}(\tau) = \pmb{\lambda}(T - \tau)$. -/
 theorem semiDiscrete_first_variation_ibp {N : ℕ} {T : ℝ} (hT : 0 ≤ T) {w c σ : Fin N → ℝ}
-    (hw : ∀ i, w i ≠ 0) (hc : ∀ i, c i ≠ 0) (Dm : Matrix (Fin N) (Fin N) ℝ) (αL βL αR βR : ℝ)
+    (hw : ∀ i, w i ≠ 0) (hc : ∀ i, c i ≠ 0) (Dm : Matrix (Fin N) (Fin N) ℝ)
+    (αL βL αR βR : ℝ) (_hαL : αL ≠ 0) (_hαR : αR ≠ 0)
     {gradJ_t η lamBar : ℝ → Fin N → ℝ} (hG : ContinuousOn gradJ_t (Set.Icc 0 T))
     (hη : ∀ t ∈ Set.Icc 0 T, DifferentiableAt ℝ η t ∧ DifferentiableAt ℝ (deriv η) t)
     (hη2 : ContinuousOn (deriv (deriv η)) (Set.Icc 0 T))
@@ -1119,7 +1146,8 @@ theorem semiDiscrete_first_variation_ibp {N : ℕ} {T : ℝ} (hT : 0 ≤ T) {w c
 /-- Stationarity of the semi-discrete Lagrangian: the first variation equals zero at a solution
 of the semi-discrete adjoint problem `IsSemiDiscreteAdjointSol`. -/
 theorem semiDiscrete_lagrangian_first_variation {N : ℕ} {T : ℝ} (hT : 0 ≤ T) {w c σ : Fin N → ℝ}
-    (hw : ∀ i, w i ≠ 0) (hc : ∀ i, c i ≠ 0) (Dm : Matrix (Fin N) (Fin N) ℝ) (αL βL αR βR : ℝ)
+    (hw : ∀ i, w i ≠ 0) (hc : ∀ i, c i ≠ 0) (Dm : Matrix (Fin N) (Fin N) ℝ)
+    (αL βL αR βR : ℝ) (hαL : αL ≠ 0) (hαR : αR ≠ 0)
     {tildeS : ℝ → Fin N → ℝ} (hS : ContinuousOn tildeS (Set.Icc 0 T)) {J : (Fin N → ℝ) → ℝ}
     {gradJ : (Fin N → ℝ) → Fin N → ℝ} (hJ : ∀ v, HasFDerivAt J (weightedInnerCLM w (gradJ v)) v)
     (hgradJ : Continuous gradJ) {u η lamBar : ℝ → Fin N → ℝ}
@@ -1238,7 +1266,7 @@ theorem semiDiscrete_lagrangian_first_variation {N : ℕ} {T : ℝ} (hT : 0 ≤ 
     simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (∫ t in (0 : ℝ)..T, L1 t)).const_add
       (∫ t in (0 : ℝ)..T, L0 t))
   have hibp := semiDiscrete_first_variation_ibp (σ := σ)
-    hT hw hc Dm αL βL αR βR hG_c hη hη2 hlam.1 hlam2_c
+    hT hw hc Dm αL βL αR βR hαL hαR hG_c hη hη2 hlam.1 hlam2_c
   have hF_bd : (weightedInner w (lamBar (T - T)) (diagInvSq c *ᵥ deriv η T) +
         weightedInner w (deriv lamBar (T - T)) (diagInvSq c *ᵥ η T) +
         weightedInner w (diagInvSq c *ᵥ ((diagSq σ + B) *ᵥ lamBar (T - T))) (η T)) -
@@ -1271,15 +1299,15 @@ theorem semiDiscrete_lagrangian_first_variation {N : ℕ} {T : ℝ} (hT : 0 ≤ 
   rw [funext hsplit]; exact hsum.congr_deriv hzero_deriv
 private theorem adjoint_as_forward {N p : ℕ} {T : ℝ} (hN : 2 ≤ N) {x w c σ : Fin N → ℝ}
     {Dm Dp : Matrix (Fin N) (Fin N) ℝ} (hdp : IsDPSBPOperator (polySubspace p) x w Dp Dm)
-    {αL βL αR βR : ℝ} {gradJ : ℝ → Fin N → ℝ} (hgradJ : ContinuousOn gradJ (Set.Icc 0 T))
-    {lamBar : ℝ → Fin N → ℝ}
+    {αL βL αR βR : ℝ} (hαL : αL ≠ 0) (hαR : αR ≠ 0) {gradJ : ℝ → Fin N → ℝ}
+    (hgradJ : ContinuousOn gradJ (Set.Icc 0 T)) {lamBar : ℝ → Fin N → ℝ}
     (hsol : IsSemiDiscreteAdjointSol T w c σ Dm αL βL αR βR gradJ lamBar) :
     let S_adj : ℝ → Fin N → ℝ := fun s ↦ -(diagSq c *ᵥ gradJ (T - s))
     ContinuousOn S_adj (Set.Icc 0 T) ∧ IsSemiDiscreteForwardSol T w c σ Dm Dp αL βL αR βR 1 (-1)
       S_adj (fun _ ↦ 0) (fun _ ↦ 0) 0 0 lamBar := by
   refine ⟨(continuousOn_mulVec (diagSq c) (hgradJ.comp (continuous_sub_left T).continuousOn
     fun s hs ↦ ⟨by linarith [hs.2], by linarith [hs.1]⟩)).neg,
-    (semiDiscreteForward_iff_compact hN hdp).mpr ?_⟩
+    (semiDiscreteForward_iff_compact hN hdp hαL hαR).mpr ?_⟩
   rw [show semiDiscreteTildeS w c αL αR (fun s ↦ -(diagSq c *ᵥ gradJ (T - s)))
       (fun _ ↦ 0) (fun _ ↦ 0) = fun s ↦ -(diagSq c *ᵥ gradJ (T - s)) from
     funext fun t ↦ semiDiscreteTildeS_homog w c αL αR _ t]
@@ -1300,7 +1328,7 @@ theorem semiDiscrete_adjoint_energy_damped_bound {N p : ℕ} {T : ℝ} (hN : 2 �
     semiDiscreteAdjointEnergy w c Dm lamBar tau ≤
       semiDiscreteAdjointEnergy w c Dm lamBar 0 + (2 * sInf (Set.range fun i ↦ σ i ^ 2))⁻¹ *
           ∫ s in (0 : ℝ)..tau, weightedNormSq w (Matrix.diagonal c *ᵥ gradJ (T - s)) := by
-  obtain ⟨hS_cont, hf⟩ := adjoint_as_forward hN hdp hgradJ hsol
+  obtain ⟨hS_cont, hf⟩ := adjoint_as_forward hN hdp hαL hαR hgradJ hsol
   have hres := semiDiscrete_energy_damped_bound hN hdp hc hσ hαL hαR hL hR hS_cont hf htau
   have hnorm_eq : ∀ s, weightedNormSq w (diagInv c *ᵥ (-(diagSq c *ᵥ gradJ (T - s)))) =
       weightedNormSq w (Matrix.diagonal c *ᵥ gradJ (T - s)) := fun s ↦ by
@@ -1325,7 +1353,7 @@ theorem semiDiscrete_adjoint_sqrt_energy_bound {N p : ℕ} {T : ℝ} (hN : 2 ≤
       (Real.sqrt (semiDiscreteAdjointEnergy w c Dm lamBar 0) +
         ∫ s in (0 : ℝ)..tau,
           Real.exp (γh * s) * weightedNorm w (Matrix.diagonal c *ᵥ gradJ (T - s))) := by
-  obtain ⟨hS_cont, hf⟩ := adjoint_as_forward hN hdp hgradJ hsol
+  obtain ⟨hS_cont, hf⟩ := adjoint_as_forward hN hdp hαL hαR hgradJ hsol
   have hres := semiDiscrete_sqrt_energy_bound hN hdp hc hαL hαR hL hR hS_cont hf htau
   have hnorm_eq : ∀ s, weightedNorm w (diagInv c *ᵥ (-(diagSq c *ᵥ gradJ (T - s)))) =
       weightedNorm w (Matrix.diagonal c *ᵥ gradJ (T - s)) := fun s ↦ by

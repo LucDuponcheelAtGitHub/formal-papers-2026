@@ -32,12 +32,13 @@ outliers, under standard Lean axioms.
   `Papers.arxiv_2604_11584.corollary_persp_perspHA_relax_eq`,
   `Papers.arxiv_2604_11584.corollary_persp_perspHA_relax_sol_iff`,
   `Papers.arxiv_2604_11584.branched_strict_tightening`: global continuous-relaxation value and
-  optimal-solution coincidence between `(5)` and `(8)` (Corollary 2) and strict tightening on
+  optimal-solution coincidence between `(5)` and `(9)` (Corollary 2) and strict tightening on
   fixed-zero nodes.
 * `Papers.arxiv_2604_11584.IsLiteralNonnegWIntFeasible`,
-  `Papers.arxiv_2604_11584.erratum2_nonneg_w_counterexample`: full-column-rank `2 × 1`
-  counterexample showing the literal `w ∈ ℝ_+^n` domain forces `perspHAObj ≥ 1` globally and
-  `perspHAObj = ⊤` at `β = 0` for every `z`.
+  `Papers.arxiv_2604_11584.erratum2_nonneg_w_counterexample`,
+  `Papers.arxiv_2604_11584.erratum2_nonneg_w_relax_counterexample`: full-column-rank `2 × 1`
+  counterexamples showing the literal `w ∈ ℝ_+^n` domain forces `perspHAObj ≥ 1` globally and
+  `perspHAObj = ⊤` (and infeasibility in the relaxation `(11)`) at `β = 0`.
 * `Papers.arxiv_2604_11584.exists_armijo_step_nodeAugLag`,
   `Papers.arxiv_2604_11584.armijoStep`, `Papers.arxiv_2604_11584.alg1GDStep`,
   `Papers.arxiv_2604_11584.alg1GDStep_armijo_decrease`,
@@ -63,8 +64,8 @@ Read against `Sections/Mathemetical_Formulation.tex` (lines
   `IsPerspRelaxFeasible`, `IsPerspRelaxOptimal`, `corollary_persp_perspHA_relax_eq`,
   `corollary_persp_perspHA_relax_sol_iff`, `branched_strict_tightening`.
 * `Optimization.tex`, lines 14, 24: `IsLiteralNonnegWIntFeasible`,
-  `erratum2_nonneg_w_counterexample`.
-* `Optimization.tex`, `\label{alg:gd}`–`\label{alg:alm}` (Algorithms 1–2, lines 224–264):
+  `erratum2_nonneg_w_counterexample`, `erratum2_nonneg_w_relax_counterexample`.
+* `Optimization.tex`, `alg:gd`–`alg:alm` (Algorithms 1–2, lines 224–264):
   `exists_armijo_step_nodeAugLag`, `armijoStep`, `alg1GDStep`, `alg1GDStep_armijo_decrease`,
   `alg1GDStep_dual_bound`, `almNu1Update`, `almNu2Update`, `almNuMinusUpdate`,
   `almNuPlusUpdate`, `almDualUpdate_nonneg`, `alg2MultiplierStep`, `alg2Iter`,
@@ -74,13 +75,14 @@ Read against `Sections/Mathemetical_Formulation.tex` (lines
 
 * In `Sections/Optimization.tex` lines 14 and 24, the domain constraint writes
   $w, w^-, w^+ \in \mathbb{R}_+^n$ instead of $w \in \mathbb{R}^n$, $w^-, w^+ \in \mathbb{R}_+^n$
-  (`README.md#formalization-notes` §2). `erratum2_nonneg_w_counterexample` proves on a
-  full-column-rank $2 \times 1$
+  (`README.md#formalization-notes` §2). `erratum2_nonneg_w_counterexample` and
+  `erratum2_nonneg_w_relax_counterexample` prove on a full-column-rank $2 \times 1$
   instance that imposing $w \in \mathbb{R}_+^n$ forces `perspHAObj ≥ 1` globally (strictly above
-  the true optimum `1/2`) and `perspHAObj = ⊤` at `β = 0` for every `z`.
+  the true optimum `1/2`) and infeasibility (`⊤`) at `β = 0` in both the integer problem and the
+  continuous relaxation `(11)`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Set Topology
@@ -88,7 +90,7 @@ open scoped BigOperators InnerProductSpace Matrix
 
 namespace Papers.arxiv_2604_11584
 
-/-! ### Corollary 2: Global equivalence of the convex relaxations of (5) and (8) -/
+/-! ### Corollary 2: Global equivalence of the convex relaxations of (5) and (9) -/
 
 /-- Continuous relaxation feasibility for the standard perspective formulation `(5)`:
 `z_i ∈ [0, 1]`. -/
@@ -281,7 +283,7 @@ private lemma persp1D_eq_phiBar {r μ d : ℝ} (hμ : 0 < μ) (hd0 : 0 < d) (hd1
       v = (((1 / 2 : ℝ) * (r - w) ^ 2 + μ * z - d * w ^ 2 : ℝ) : EReal) +
         (d : EReal) * perspSq w z} = (phiBar μ d r : EReal) := by
   apply le_antisymm
-  · rw [← prop_perspectiveLoss hμ hd0 hd1]
+  · rw [← prop_perspectiveLoss hμ hd0 hd1, phi1D_def]
     refine le_sInf fun v ⟨wM, wP, zM, zP, hf, hv⟩ ↦ ?_
     have hz : 0 ≤ zM + zP ∧ zM + zP ≤ 1 :=
       ⟨add_nonneg hf.2.2.2.2.2.2.2.2.2.1 hf.2.2.2.2.2.2.2.2.2.2.1,
@@ -545,7 +547,7 @@ theorem corollary_persp_perspHA_relax_eq {n p : ℕ} (X : Matrix (Fin n) (Fin p)
 /-- Optimal-solution coincidence in Corollary 2: under `0 < μ` and `∀ i, 0 < d i < 1/2`, a
 tuple `(β, w, z)` is globally optimal for the continuous relaxation of `(5)` if and only if
 there exist `(wM, wP, zM, zP)` making `(β, w, z, wM, wP, zM, zP)` globally optimal for the
-continuous relaxation of `(8)` (`eq:LTS_perspHA`). -/
+continuous relaxation of `(9)` (`eq:LTS_perspHA`). -/
 theorem corollary_persp_perspHA_relax_sol_iff {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ)
     (y : Fin n → ℝ) (lam : ℝ) {μ : ℝ} (hμ : 0 < μ) {d : Fin n → ℝ}
     (hd0 : ∀ i, 0 < d i) (hd1 : ∀ i, d i < 1 / 2)
@@ -867,6 +869,114 @@ theorem erratum2_nonneg_w_counterexample :
       norm_num at hβ
     · exact erratum2_perspHAObj_top_of_not_hfin (β := 0)
         (fun i ↦ (hfeas.1.isPerspHARelaxFeasible.1 i).1.1) hfin
+
+/-- Continuous-relaxation (`eq:LTS_perspHA_relax`, Eq. `(11)`) counterpart of
+`erratum2_nonneg_w_counterexample`: on `(erratum2X, erratum2Y, lam = 2, μ = 1/2, erratum2D)`,
+the repaired Eq. `(11)` value `fR ... 0` at `β = 0` is `1/2`, whereas imposing `0 ≤ w i` forces
+`perspHAObj ≥ 1` over all continuous relaxation feasible tuples and makes `β = 0` strictly
+infeasible in Eq. `(11)`. -/
+theorem erratum2_nonneg_w_relax_counterexample :
+    Function.Injective erratum2X.mulVec ∧
+    fR erratum2X erratum2Y 2 (1 / 2) 0 0 1 1 erratum2D 0 = ((1 / 2 : ℝ) : EReal) ∧
+    (∀ (β : EuclideanSpace ℝ (Fin 1)) (w z wM wP zM zP : Fin 2 → ℝ),
+      IsPerspHARelaxFeasible erratum2X erratum2Y (1 / 2) β w z wM wP zM zP →
+      (∀ i, 0 ≤ w i) →
+      ((1 : ℝ) : EReal) ≤
+        perspHAObj erratum2X erratum2Y 2 (1 / 2) erratum2D β w z wM wP zM zP) ∧
+    (¬ ∃ (w z wM wP zM zP : Fin 2 → ℝ),
+      IsPerspHARelaxFeasible erratum2X erratum2Y (1 / 2) 0 w z wM wP zM zP ∧
+      ∀ i, 0 ≤ w i) := by
+  have hd_nn : ∀ i : Fin 2, 0 ≤ erratum2D i := fun i ↦ by fin_cases i <;> simp [erratum2D]
+  have hd_pos : ∀ i : Fin 2, 0 < erratum2D i := fun i ↦ by fin_cases i <;> simp [erratum2D]
+  have hd_lt : ∀ i : Fin 2, erratum2D i < 1 / 2 := fun i ↦ by
+    fin_cases i <;> norm_num [erratum2D]
+  have hband_imp : ∀ (β : EuclideanSpace ℝ (Fin 1)) (w z wM wP zM zP : Fin 2 → ℝ),
+      IsPerspHARelaxFeasible erratum2X erratum2Y (1 / 2) β w z wM wP zM zP →
+      (∀ i, 0 ≤ w i) → β 0 ≤ -1 := by
+    intro β w z wM wP zM zP hrelax hw_nn
+    have hsqrt : Real.sqrt (2 * (1 / 2 : ℝ)) = 1 := by norm_num
+    have hband := hrelax.2.2.2.1 0
+    rw [hsqrt] at hband
+    have hres0 : residual erratum2X erratum2Y β 0 = -2 - β 0 := by
+      simp [residual_def, erratum2X, erratum2Y]
+    have hlo := (abs_le.mp hband).1
+    rw [hres0] at hlo
+    have hzM0 := (hrelax.1 0).2.1.1
+    have hzP0 := (hrelax.1 0).2.2.1
+    have hw0 := hw_nn 0
+    nlinarith
+  refine ⟨erratum2_nonneg_w_counterexample.1, ?_, ?_, ?_⟩
+  · rw [fR_def]
+    simp only [norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
+      EReal.coe_zero, zero_add, Pi.zero_apply, Pi.one_apply]
+    rw [Fin.sum_univ_two, prop_perspectiveLoss (μ := 1 / 2) (by norm_num) (hd_pos 0) (hd_lt 0),
+      prop_perspectiveLoss (μ := 1 / 2) (by norm_num) (hd_pos 1) (hd_lt 1)]
+    have hr0 : residual erratum2X erratum2Y 0 0 = -2 := by
+      simp [residual_def, erratum2X, erratum2Y]
+    have hr1 : residual erratum2X erratum2Y 0 1 = 0 := by
+      simp [residual_def, erratum2X, erratum2Y]
+    have hphi0 : phiBar (1 / 2) (erratum2D 0) (-2) = 1 / 2 := by
+      have hsq1 : ¬ |-2| ≤ 2 * Real.sqrt ((1 / 2 : ℝ) * erratum2D 0) := by
+        rw [abs_neg, abs_of_pos zero_lt_two, not_le]
+        have hsq : (2 * Real.sqrt ((1 / 2 : ℝ) * erratum2D 0)) ^ 2 < 2 ^ 2 := by
+          rw [mul_pow, Real.sq_sqrt (mul_nonneg (by norm_num) (hd_nn 0))]
+          norm_num [erratum2D]
+        nlinarith [Real.sqrt_nonneg ((1 / 2 : ℝ) * erratum2D 0)]
+      have hsq2 : ¬ |-2| ≤ Real.sqrt ((1 / 2 : ℝ) / erratum2D 0) := by
+        rw [abs_neg, abs_of_pos zero_lt_two, not_le]
+        have hsq : (Real.sqrt ((1 / 2 : ℝ) / erratum2D 0)) ^ 2 < 2 ^ 2 := by
+          rw [Real.sq_sqrt (div_nonneg (by norm_num) (hd_nn 0))]
+          norm_num [erratum2D]
+        nlinarith [Real.sqrt_nonneg ((1 / 2 : ℝ) / erratum2D 0)]
+      rw [phiBar_def, ite_eq_right hsq1, ite_eq_right hsq2]
+    have hphi1 : phiBar (1 / 2) (erratum2D 1) 0 = 0 := by
+      have h0 : |(0 : ℝ)| ≤ 2 * Real.sqrt ((1 / 2 : ℝ) * erratum2D 1) := by
+        rw [abs_zero]; positivity
+      rw [phiBar_def, ite_eq_left h0]; norm_num
+    rw [hr0, hr1, hphi0, hphi1, ← EReal.coe_add]
+    congr 1; norm_num
+  · intro β w z wM wP zM zP hrelax hw_nn
+    by_cases hfin : (∀ i, zP i = 0 → wP i = 0) ∧ (∀ i, zM i = 0 → wM i = 0)
+    · have hβ := hband_imp β w z wM wP zM zP hrelax hw_nn
+      rw [perspHAObj_eq_coe_real erratum2X erratum2Y 2 (1 / 2) erratum2D β w z wM wP zM zP
+        (fun i ↦ (hrelax.1 i).2.2.1) (fun i ↦ (hrelax.1 i).2.1.1) hfin.1 hfin.2,
+        EReal.coe_le_coe_iff]
+      have htq : tildeQuadPart erratum2X erratum2Y 2 erratum2D β w =
+          ‖β‖ ^ 2 + (1 / 2 : ℝ) * ∑ i, (residual erratum2X erratum2Y β i - w i) ^ 2 -
+            ∑ i, erratum2D i * (w i) ^ 2 := by
+        linarith [tildeQuadPart_add_sum_sq erratum2X erratum2Y 2 erratum2D β w]
+      have hquad_sub : ∀ i : Fin 2,
+          erratum2D i * (w i) ^ 2 ≤
+            erratum2D i * (if zP i = 0 then 0 else (wP i) ^ 2 / zP i) +
+              erratum2D i * (if zM i = 0 then 0 else (wM i) ^ 2 / zM i) := fun i ↦ by
+        have hzP_nn : 0 ≤ zP i := (hrelax.1 i).2.2.1
+        have hzM_nn : 0 ≤ zM i := (hrelax.1 i).2.1.1
+        have hzsum : zM i + zP i ≤ 1 := by
+          linarith [(hrelax.2.2.2.2 i).1, (hrelax.1 i).1.2]
+        have hq := (real_persp_quad_sub_nonneg_shared (hd_nn i) hzM_nn hzP_nn hzsum
+          (hfin.2 i) (hfin.1 i)).1
+        rwa [← (hrelax.2.2.2.2 i).2] at hq
+      have hnorm : ‖β‖ ^ 2 = (β 0) ^ 2 := by
+        rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_one]; simp [sq]
+      have hβ_sq : 1 ≤ (β 0) ^ 2 := by nlinarith
+      have hres_nn : 0 ≤ (1 / 2 : ℝ) * ∑ i, (residual erratum2X erratum2Y β i - w i) ^ 2 :=
+        mul_nonneg (by norm_num) (Finset.sum_nonneg fun i _ ↦ sq_nonneg _)
+      have hz_nn : ∀ i : Fin 2, 0 ≤ (1 / 2 : ℝ) * z i := fun i ↦
+        mul_nonneg (by norm_num) (hrelax.1 i).1.1
+      rw [perspHAObjReal_def, htq, hnorm]
+      have hsum_ge : ∑ i : Fin 2, erratum2D i * (w i) ^ 2 ≤
+          ∑ i : Fin 2, ((1 / 2 : ℝ) * z i +
+            erratum2D i * (if zP i = 0 then 0 else (wP i) ^ 2 / zP i) +
+            erratum2D i * (if zM i = 0 then 0 else (wM i) ^ 2 / zM i)) := by
+        refine Finset.sum_le_sum fun i _ ↦ ?_
+        linarith [hquad_sub i, hz_nn i]
+      linarith
+    · rw [erratum2_perspHAObj_top_of_not_hfin (fun i ↦ (hrelax.1 i).1.1) hfin]
+      exact le_top
+  · rintro ⟨w, z, wM, wP, zM, zP, hrelax, hw_nn⟩
+    have hβ := hband_imp 0 w z wM wP zM zP hrelax hw_nn
+    rw [PiLp.zero_apply] at hβ
+    norm_num at hβ
 
 /-! ### Algorithms `alg:gd` and `alg:alm` (`Optimization.tex:224–264`) -/
 
@@ -1291,7 +1401,8 @@ theorem joint_intended_domain_witness :
         rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]; simp [sq]
       by_cases hnorm_ge : 1 / 2 ≤ ‖β'‖ ^ 2
       · have hs : 0 ≤ ∑ i : Fin 4, cappedLoss μ (residual X y β' i) :=
-          Finset.sum_nonneg fun i _ ↦ le_min (mul_nonneg (by norm_num) (sq_nonneg _)) (by norm_num)
+          Finset.sum_nonneg fun i _ ↦ by
+            rw [cappedLoss_def]; exact le_min (mul_nonneg (by norm_num) (sq_nonneg _)) (by norm_num)
         dsimp [lam]; linarith
       · push Not at hnorm_ge
         have hb0 : |β' 0| < 1 := by
@@ -1310,10 +1421,10 @@ theorem joint_intended_domain_witness :
           rw [cappedLoss_def, min_eq_right]; dsimp [μ]; nlinarith
         have hc3 : cappedLoss μ (residual X y β' 3) = 1 / 2 := by
           rw [cappedLoss_def, min_eq_right]; dsimp [μ]; nlinarith
-        have hc0 : 0 ≤ cappedLoss μ (residual X y β' 0) :=
-          le_min (mul_nonneg (by norm_num) (sq_nonneg _)) (by norm_num)
-        have hc1 : 0 ≤ cappedLoss μ (residual X y β' 1) :=
-          le_min (mul_nonneg (by norm_num) (sq_nonneg _)) (by norm_num)
+        have hc0 : 0 ≤ cappedLoss μ (residual X y β' 0) := by
+          rw [cappedLoss_def]; exact le_min (mul_nonneg (by norm_num) (sq_nonneg _)) (by norm_num)
+        have hc1 : 0 ≤ cappedLoss μ (residual X y β' 1) := by
+          rw [cappedLoss_def]; exact le_min (mul_nonneg (by norm_num) (sq_nonneg _)) (by norm_num)
         rw [Fin.sum_univ_four, hc2, hc3]
         have hlam_nn : 0 ≤ (lam / 2) * ‖β'‖ ^ 2 := by dsimp [lam]; positivity
         linarith
@@ -1336,7 +1447,7 @@ theorem joint_intended_domain_witness :
       (weightedRidgeSol X y lam ∅) 1 = 30 / 103 :=
     hbeta0_eq _ (weightedRidgeMatrix_mulVec_sol X y (by norm_num : (0 : ℝ) < lam) ∅)
   have halt1 : altMinSeq X y lam μ 1 = ({2, 3} : Finset (Fin 4)) := by
-    change altMinSupport X y μ (weightedRidgeSol X y lam ∅) = {2, 3}
+    rw [altMinSeq_succ, altMinSeq_zero, altMinStep_def]
     ext i
     simp only [mem_altMinSupport_iff, Finset.mem_insert, Finset.mem_singleton, residual_def,
       inner_rowVec_left, Fin.sum_univ_two]
@@ -1372,9 +1483,13 @@ theorem joint_intended_domain_witness :
     | zero => simpa using halt1
     | succ k ih =>
       rw [show 1 + (k + 1) = (1 + k) + 1 by omega]
-      change altMinStep X y lam μ (altMinSeq X y lam μ (1 + k)) = {2, 3}
-      rw [ih (by omega), halt2]
+      rw [altMinSeq_succ, ih (by omega), halt2]
   exact ⟨hinj, hX_ne, hgp, hd_bd, hlts, halt1, hstab, hsol23⟩
+
+attribute [nolint defsWithUnderscore] IsLiteralNonnegWIntFeasible IsPerspRelaxFeasible
+  IsPerspRelaxOptimal alg1GDStep alg2Iter alg2MultiplierStep almNu1Update almNu2Update
+  almNuMinusUpdate almNuPlusUpdate armijoStep erratum2D erratum2X erratum2Y jointWitnessX
+  jointWitnessY
 
 end Papers.arxiv_2604_11584
 

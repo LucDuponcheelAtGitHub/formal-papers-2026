@@ -34,27 +34,28 @@ with foundational characterization lemmas for unitary and normal matrices.
   `quat_mem_unitary_of_conjTranspose_mul_eq_one`, `quat_mul_eq_one_comm`,
   `isStarNormal_quat_iff`, `isStarNormal_of_unitary_conj_diagonal`: helper characterizations for
   unitary and star-normal complex and quaternionic matrices.
-* `exists_unitary_upperTriangular_quat`: Lemma `\label{2026.1.13.1}` (`\cite{Z}`), quaternionic
+* `exists_unitary_upperTriangular_quat`: Lemma 3.6 (`\cite{Z}`), quaternionic
   Schur triangularization with upper-half-plane complex diagonal right eigenvalues.
 * `isStarNormal_iff_exists_unitary_diagonal`, `isHermitian_iff_exists_unitary_diagonal_real`:
-  Corollary (`\cite{Z}`, lines 617–623), unitary diagonalization of normal and Hermitian
+  Corollary 3.7 (`\cite{Z}`, lines 617–623), unitary diagonalization of normal and Hermitian
   quaternionic matrices.
-* `exists_unitary_phiUpperTriangular`: Corollary (lines 625–627), unitary $\phi$-upper
+* `exists_unitary_phiUpperTriangular`: Corollary 3.8 (lines 625–627), unitary $\phi$-upper
   triangularization for $\phi \in \mathbb{S}^3$.
 * `isPhiConjugateNormal_iff_exists_areUnitaryPhiCongruent_diagonal`,
-  `exists_unitary_phiDiagonal_canonical_of_isPhiConjugateNormal`: Corollary `\label{11101}` and
-  Remark `\label{264142}` (lines 629–647), diagonalization and canonical form of $\phi$-conjugate
-  normal matrices for $\phi \in \mathbb{S}$.
+  `exists_unitary_phiDiagonal_canonical_of_isPhiConjugateNormal`,
+  `phiDiagonal_canonical_unique_perm`, `areUnitaryPhiCongruent_phiDiagonal_canonical_unique_perm`:
+  Corollary 3.9 and Remark 3.10 (lines 629–647), diagonalization and
+  canonical form (existence and uniqueness up to permutation) for $\phi \in \mathbb{S}$.
 
 ## Source correspondence
 
 * `The_phi-conjugation_of_quaternionic_matrices.tex`:
-  - Section 3 (lines 614–647): Lemma `\label{2026.1.13.1}`, normal/Hermitian diagonalization
-    corollary, $\phi$-upper triangularization corollary, Corollary `\label{11101}`, and
-    Remark `\label{264142}`.
+  - Section 3 (lines 614–647): Lemma 3.6, normal/Hermitian diagonalization
+    Corollary 3.7, $\phi$-upper triangularization Corollary 3.8, Corollary 3.9, and
+    Remark 3.10.
 -/
 
-@[expose] public section
+public section
 
 open scoped Quaternion Matrix
 
@@ -169,7 +170,7 @@ theorem isStarNormal_of_unitary_conj_diagonal {n : Type*} [Fintype n] [Decidable
 
 end UnitaryAndNormalHelpers
 
-/-! ### Lemma `\label{2026.1.13.1}` and Corollaries: Quaternionic Schur triangularization and
+/-! ### Lemma 3.6 and Corollaries: Quaternionic Schur triangularization and
 normal/Hermitian diagonalization -/
 
 section SchurAndNormalDiagonalization
@@ -265,7 +266,7 @@ private theorem coeComplex_diag_mem_rightEigenvalues_of_upperTriangular {n : ℕ
             Fin.cases_succ, hi0, zero_mul, zero_add]
           exact hwi
 
-/-- Lemma `\label{2026.1.13.1}` (`\cite{Z}`, quaternionic Schur triangularization): for any
+/-- Lemma 3.6 (`\cite{Z}`, quaternionic Schur triangularization): for any
 $A \in M_n(\mathbb{H})$, there exist a unitary matrix $U \in \mathrm{U}_n(\mathbb{H})$ and
 complex numbers $d_1, \dots, d_n \in \mathbb{C}$ with $\mathrm{Im}(d_t) \ge 0$ such that
 $U A U^*$ is upper triangular with diagonal entries $d_1, \dots, d_n$, and each $d_t$ is a right
@@ -624,7 +625,7 @@ private theorem mul_leftScalarMul_eq_leftScalarMul_phiConj {n : ℕ} {φ : ℍ[�
       rw [mul_star_self_of_mem_unitQuaternions hφ]
     _ = φ * ((star φ * U i k * φ) * A k l * Uᴴ l j) := by simp only [mul_assoc]
 
-/-- Remark `\label{264142}` (lines 637–647): for $\phi \in \mathbb{S}$, every $\phi$-conjugate
+/-- Remark 3.10 (lines 637–647): for $\phi \in \mathbb{S}$, every $\phi$-conjugate
 normal quaternionic matrix $A \in M_n(\mathbb{H})$ is unitarily $\phi$-congruent to a diagonal
 canonical form $\mathrm{diag}(\lambda_1, \dots, \lambda_n)$ where $\phi \lambda_s \in \mathbb{C}$
 has $\mathrm{Im}(\phi \lambda_s) \ge 0$ for each $1 \le s \le n$:
@@ -654,7 +655,212 @@ theorem exists_unitary_phiDiagonal_canonical_of_isPhiConjugateNormal {n : ℕ} {
   exact ⟨U, lam, hU, fun s ↦ ⟨z s, hz_im s, hφ_lam s⟩,
     leftScalarMul_injective hφ.1 hUφA⟩
 
-/-- Corollary `\label{11101}` (lines 629–631): for $A \in M_n(\mathbb{H})$ and
+/-- Helper for Remark 3.10: if two complex diagonal matrices with upper-half-plane
+entries (`0 ≤ (z₁ i).im`, `0 ≤ (z₂ i).im`) are unitarily equivalent over `ℍ[ℝ]`, then their
+diagonal entries agree up to a permutation `π : Equiv.Perm (Fin n)`. -/
+theorem exists_perm_of_unitaryEquiv_diag_coeComplex {n : ℕ} {z₁ z₂ : Fin n → ℂ}
+    (hz₁ : ∀ i, 0 ≤ (z₁ i).im) (hz₂ : ∀ i, 0 ≤ (z₂ i).im)
+    (heq : AreUnitaryEquiv
+      (Matrix.diagonal fun i ↦ ((z₁ i : ℂ) : ℍ[ℝ]))
+      (Matrix.diagonal fun i ↦ ((z₂ i : ℂ) : ℍ[ℝ]))) :
+    ∃ π : Equiv.Perm (Fin n), ∀ j : Fin n, z₂ j = z₁ (π j) := by
+  classical
+  obtain ⟨W, hW, hWD⟩ := heq
+  have hW_mul : Wᴴ * W = 1 ∧ W * Wᴴ = 1 := by
+    simpa [Unitary.mem_iff, Matrix.star_eq_conjTranspose] using hW
+  set D₁ : Matrix (Fin n) (Fin n) ℍ[ℝ] := Matrix.diagonal fun i ↦ ((z₁ i : ℂ) : ℍ[ℝ])
+  set D₂ : Matrix (Fin n) (Fin n) ℍ[ℝ] := Matrix.diagonal fun i ↦ ((z₂ i : ℂ) : ℍ[ℝ])
+  have hWDW : W * D₁ = D₂ * W := by
+    calc
+      W * D₁ = (W * D₁ * Wᴴ) * W := by simp only [Matrix.mul_assoc, hW_mul.1, Matrix.mul_one]
+      _ = D₂ * W := by rw [hWD]
+  have hzero : ∀ (j i : Fin n), z₁ i ≠ z₂ j → W j i = 0 := by
+    intro j i hne
+    by_contra hW0
+    have hentry := congr_fun₂ hWDW j i
+    simp only [D₁, D₂, Matrix.mul_diagonal, Matrix.diagonal_mul] at hentry
+    have hsim : Quaternion.IsQuatSimilar ((z₂ j : ℂ) : ℍ[ℝ]) ((z₁ i : ℂ) : ℍ[ℝ]) := by
+      rw [Quaternion.isQuatSimilar_iff]
+      refine ⟨W j i, hW0, ?_⟩
+      calc
+        ((z₁ i : ℂ) : ℍ[ℝ])
+            = (W j i)⁻¹ * (W j i * ((z₁ i : ℂ) : ℍ[ℝ])) := by
+              rw [← mul_assoc, inv_mul_cancel₀ hW0, one_mul]
+        _ = (W j i)⁻¹ * ((z₂ j : ℂ) : ℍ[ℝ]) * W j i := by
+              rw [hentry, mul_assoc]
+    have h1 := Quaternion.eq_stdUpperHalfRep_of_isQuatSimilar (hz₁ i) hsim.symm
+    have h2 := Quaternion.eq_stdUpperHalfRep_of_isQuatSimilar (hz₂ j)
+      (Quaternion.IsQuatSimilar.refl _)
+    exact hne (h1.trans h2.symm)
+  have hcard : ∀ c : ℂ,
+      (Finset.univ.filter fun i : Fin n ↦ z₁ i = c).card =
+        (Finset.univ.filter fun j : Fin n ↦ z₂ j = c).card := by
+    intro c
+    let E := Finset.univ.filter fun i : Fin n ↦ z₁ i = c
+    let F := Finset.univ.filter fun j : Fin n ↦ z₂ j = c
+    have hsum_re : ∀ (s : Finset (Fin n)) (g : Fin n → ℍ[ℝ]),
+        (∑ k ∈ s, g k).re = ∑ k ∈ s, (g k).re := by
+      intro s g
+      induction s using Finset.induction_on with
+      | empty => simp
+      | insert a s ha ih => simp [Finset.sum_insert ha, ih]
+    have hmul_star_re : ∀ q : ℍ[ℝ], (q * star q).re = Quaternion.normSq q := fun q ↦ by
+      simp [Quaternion.normSq_def']
+      ring
+    have hstar_mul_re : ∀ q : ℍ[ℝ], (star q * q).re = Quaternion.normSq q := fun q ↦ by
+      rw [Quaternion.star_mul_self]
+      rfl
+    have hsumE : (E.card : ℝ) = ∑ i ∈ E, ∑ j ∈ F, Quaternion.normSq (W j i) := by
+      rw [Finset.card_eq_sum_ones, Nat.cast_sum]
+      refine Finset.sum_congr rfl fun i hi ↦ ?_
+      have h1 : (Wᴴ * W) i i = 1 := by simp [hW_mul.1]
+      have hre : ((Wᴴ * W) i i).re = 1 := by simp [h1]
+      rw [Nat.cast_one]
+      calc
+        (1 : ℝ) = ((Wᴴ * W) i i).re := hre.symm
+        _ = ∑ j : Fin n, Quaternion.normSq (W j i) := by
+              simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, hsum_re, hstar_mul_re]
+        _ = ∑ j ∈ F, Quaternion.normSq (W j i) := by
+              symm
+              refine Finset.sum_subset (Finset.filter_subset _ _) fun j _ hjF ↦ ?_
+              have hz2j : z₂ j ≠ c := by simpa [F] using hjF
+              have hz1i : z₁ i = c := (Finset.mem_filter.mp hi).2
+              rw [hzero j i (by rw [hz1i]; exact Ne.symm hz2j), map_zero]
+    have hsumF : (F.card : ℝ) = ∑ j ∈ F, ∑ i ∈ E, Quaternion.normSq (W j i) := by
+      rw [Finset.card_eq_sum_ones, Nat.cast_sum]
+      refine Finset.sum_congr rfl fun j hj ↦ ?_
+      have h1 : (W * Wᴴ) j j = 1 := by simp [hW_mul.2]
+      have hre : ((W * Wᴴ) j j).re = 1 := by simp [h1]
+      rw [Nat.cast_one]
+      calc
+        (1 : ℝ) = ((W * Wᴴ) j j).re := hre.symm
+        _ = ∑ i : Fin n, Quaternion.normSq (W j i) := by
+              simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, hsum_re, hmul_star_re]
+        _ = ∑ i ∈ E, Quaternion.normSq (W j i) := by
+              symm
+              refine Finset.sum_subset (Finset.filter_subset _ _) fun i _ hiE ↦ ?_
+              have hz1i : z₁ i ≠ c := by simpa [E] using hiE
+              have hz2j : z₂ j = c := (Finset.mem_filter.mp hj).2
+              rw [hzero j i (by rw [hz2j]; exact hz1i), map_zero]
+    have hswap :
+        ∑ i ∈ E, ∑ j ∈ F, Quaternion.normSq (W j i) =
+          ∑ j ∈ F, ∑ i ∈ E, Quaternion.normSq (W j i) := Finset.sum_comm
+    exact Nat.cast_injective (hsumE.trans (hswap.trans hsumF.symm))
+  have hex_fiber : ∀ c : ℂ,
+      Nonempty ((Finset.univ.filter fun j : Fin n ↦ z₂ j = c) ≃
+        (Finset.univ.filter fun i : Fin n ↦ z₁ i = c)) := fun c ↦
+    ⟨Fintype.equivOfCardEq (by simp only [Fintype.card_coe]; exact (hcard c).symm)⟩
+  let f : ∀ c : ℂ,
+      (Finset.univ.filter fun j : Fin n ↦ z₂ j = c) ≃
+        (Finset.univ.filter fun i : Fin n ↦ z₁ i = c) := fun c ↦ Classical.choice (hex_fiber c)
+  have hfib_left : ∀ (c₁ c₂ : ℂ) (hc : c₁ = c₂)
+      (x : Finset.univ.filter fun j : Fin n ↦ z₂ j = c₂),
+      ((f c₁).symm ⟨(f c₂ x).1, Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+        ((Finset.mem_filter.mp (f c₂ x).2).2).trans hc.symm⟩⟩).1 = x.1 := by
+    intro c₁ c₂ hc x
+    subst hc
+    simp
+  have hfib_right : ∀ (c₁ c₂ : ℂ) (hc : c₁ = c₂)
+      (y : Finset.univ.filter fun i : Fin n ↦ z₁ i = c₂),
+      (f c₁ ⟨((f c₂).symm y).1, Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+        ((Finset.mem_filter.mp ((f c₂).symm y).2).2).trans hc.symm⟩⟩).1 = y.1 := by
+    intro c₁ c₂ hc y
+    subst hc
+    simp
+  refine ⟨
+    { toFun := fun j ↦ (f (z₂ j) ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, rfl⟩⟩).1
+      invFun := fun i ↦ ((f (z₁ i)).symm ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, rfl⟩⟩).1
+      left_inv := fun j ↦ by
+        have hj := (f (z₂ j) ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, rfl⟩⟩).2
+        exact hfib_left _ _ (Finset.mem_filter.mp hj).2
+          ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, rfl⟩⟩
+      right_inv := fun i ↦ by
+        have hi := ((f (z₁ i)).symm ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, rfl⟩⟩).2
+        exact hfib_right _ _ (Finset.mem_filter.mp hi).2
+          ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, rfl⟩⟩ },
+    fun j ↦ ?_⟩
+  have hj := (f (z₂ j) ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, rfl⟩⟩).2
+  exact ((Finset.mem_filter.mp hj).2).symm
+
+/-- Remark 3.10 (uniqueness up to permutation): for $\phi \in \mathbb{S}$, any two
+canonical diagonal forms $\mathrm{diag}(\lambda_1, \dots, \lambda_n)$ and
+$\mathrm{diag}(\mu_1, \dots, \mu_n)$ of $A \in M_n(\mathbb{H})$ satisfying
+$\overline{U_1}^{\phi} A U_1^* = \mathrm{diag}(\lambda)$ and
+$\overline{U_2}^{\phi} A U_2^* = \mathrm{diag}(\mu)$ with
+$\phi \lambda_s, \phi \mu_s \in \mathbb{C}$ having nonnegative imaginary parts agree up to a
+permutation of diagonal entries. -/
+theorem phiDiagonal_canonical_unique_perm {n : ℕ} {φ : ℍ[ℝ]}
+    (hφ : φ ∈ pureUnitQuaternions) {A : Matrix (Fin n) (Fin n) ℍ[ℝ]}
+    {U₁ U₂ : Matrix (Fin n) (Fin n) ℍ[ℝ]} {lam₁ lam₂ : Fin n → ℍ[ℝ]}
+    (hU₁ : U₁ ∈ unitary (Matrix (Fin n) (Fin n) ℍ[ℝ]))
+    (hU₂ : U₂ ∈ unitary (Matrix (Fin n) (Fin n) ℍ[ℝ]))
+    (hlam₁ : ∀ s : Fin n, ∃ z : ℂ, 0 ≤ z.im ∧ φ * lam₁ s = (z : ℍ[ℝ]))
+    (hlam₂ : ∀ s : Fin n, ∃ z : ℂ, 0 ≤ z.im ∧ φ * lam₂ s = (z : ℍ[ℝ]))
+    (hA₁ : phiConj φ U₁ * A * U₁ᴴ = Matrix.diagonal lam₁)
+    (hA₂ : phiConj φ U₂ * A * U₂ᴴ = Matrix.diagonal lam₂) :
+    ∃ π : Equiv.Perm (Fin n), ∀ s : Fin n, lam₂ s = lam₁ (π s) := by
+  choose z₁ hz₁ hφ₁ using hlam₁
+  choose z₂ hz₂ hφ₂ using hlam₂
+  have hdiag₁ : leftScalarMul φ (Matrix.diagonal lam₁) =
+      Matrix.diagonal fun s ↦ ((z₁ s : ℂ) : ℍ[ℝ]) := by
+    refine Matrix.ext fun i j ↦ ?_
+    by_cases hij : i = j
+    · subst hij
+      simp [hφ₁ i]
+    · simp [hij]
+  have hdiag₂ : leftScalarMul φ (Matrix.diagonal lam₂) =
+      Matrix.diagonal fun s ↦ ((z₂ s : ℂ) : ℍ[ℝ]) := by
+    refine Matrix.ext fun i j ↦ ?_
+    by_cases hij : i = j
+    · subst hij
+      simp [hφ₂ i]
+    · simp [hij]
+  have heq₁ : AreUnitaryEquiv (leftScalarMul φ A)
+      (Matrix.diagonal fun s ↦ ((z₁ s : ℂ) : ℍ[ℝ])) := by
+    refine ⟨U₁, hU₁, ?_⟩
+    rw [mul_leftScalarMul_eq_leftScalarMul_phiConj hφ.1 U₁ A, hA₁, hdiag₁]
+  have heq₂ : AreUnitaryEquiv (leftScalarMul φ A)
+      (Matrix.diagonal fun s ↦ ((z₂ s : ℂ) : ℍ[ℝ])) := by
+    refine ⟨U₂, hU₂, ?_⟩
+    rw [mul_leftScalarMul_eq_leftScalarMul_phiConj hφ.1 U₂ A, hA₂, hdiag₂]
+  obtain ⟨π, hπ⟩ := exists_perm_of_unitaryEquiv_diag_coeComplex hz₁ hz₂ (heq₁.symm.trans heq₂)
+  refine ⟨π, fun s ↦ ?_⟩
+  have hmul : φ * lam₂ s = φ * lam₁ (π s) := by
+    rw [hφ₂ s, hφ₁ (π s), hπ s]
+  calc
+    lam₂ s = (star φ * φ) * lam₂ s := by
+      rw [star_mul_self_of_mem_unitQuaternions hφ.1, one_mul]
+    _ = star φ * (φ * lam₂ s) := by rw [mul_assoc]
+    _ = star φ * (φ * lam₁ (π s)) := by rw [hmul]
+    _ = lam₁ (π s) := by
+      rw [← mul_assoc, star_mul_self_of_mem_unitQuaternions hφ.1, one_mul]
+
+/-- Remark 3.10 (uniqueness up to permutation via `AreUnitaryPhiCongruent`): for
+$\phi \in \mathbb{S}$, any two canonical diagonal forms of $A$ unitarily $\phi$-congruent to $A$
+agree up to a permutation of diagonal entries. -/
+theorem areUnitaryPhiCongruent_phiDiagonal_canonical_unique_perm {n : ℕ} {φ : ℍ[ℝ]}
+    (hφ : φ ∈ pureUnitQuaternions) {A : Matrix (Fin n) (Fin n) ℍ[ℝ]}
+    {lam₁ lam₂ : Fin n → ℍ[ℝ]}
+    (hlam₁ : ∀ s : Fin n, ∃ z : ℂ, 0 ≤ z.im ∧ φ * lam₁ s = (z : ℍ[ℝ]))
+    (hlam₂ : ∀ s : Fin n, ∃ z : ℂ, 0 ≤ z.im ∧ φ * lam₂ s = (z : ℍ[ℝ]))
+    (hA₁ : AreUnitaryPhiCongruent φ A (Matrix.diagonal lam₁))
+    (hA₂ : AreUnitaryPhiCongruent φ A (Matrix.diagonal lam₂)) :
+    ∃ π : Equiv.Perm (Fin n), ∀ s : Fin n, lam₂ s = lam₁ (π s) := by
+  obtain ⟨V₁, hV₁, hAV₁⟩ := hA₁
+  obtain ⟨V₂, hV₂, hAV₂⟩ := hA₂
+  have hU₁ : phiConj φ V₁ ∈ unitary (Matrix (Fin n) (Fin n) ℍ[ℝ]) :=
+    phiConj_mem_unitary hφ.1 hV₁
+  have hU₂ : phiConj φ V₂ ∈ unitary (Matrix (Fin n) (Fin n) ℍ[ℝ]) :=
+    phiConj_mem_unitary hφ.1 hV₂
+  have h1 : phiConj φ (phiConj φ V₁) * A * (phiConj φ V₁)ᴴ = Matrix.diagonal lam₁ := by
+    rw [phiConj_phiConj_of_mem_pure hφ, phiConj_conjTranspose]
+    exact hAV₁
+  have h2 : phiConj φ (phiConj φ V₂) * A * (phiConj φ V₂)ᴴ = Matrix.diagonal lam₂ := by
+    rw [phiConj_phiConj_of_mem_pure hφ, phiConj_conjTranspose]
+    exact hAV₂
+  exact phiDiagonal_canonical_unique_perm hφ hU₁ hU₂ hlam₁ hlam₂ h1 h2
+
+/-- Corollary 3.9 (lines 629–631): for $A \in M_n(\mathbb{H})$ and
 $\phi \in \mathbb{S}$, $A$ is $\phi$-conjugate normal (`IsPhiConjugateNormal φ A`) if and only
 if $A$ is unitarily $\phi$-congruent (`AreUnitaryPhiCongruent φ A (Matrix.diagonal d)`) to a
 diagonal matrix. -/

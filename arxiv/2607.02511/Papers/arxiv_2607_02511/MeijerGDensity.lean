@@ -1013,7 +1013,7 @@ theorem integral_exp_neg_mul_meijerGDensity {q : ℕ} {a b : Fin q → ℝ}
       (fun t ↦ Real.exp (-μ * t) * meijerGDensity q a b (Real.exp (-t))) _)]
   exact (integrableOn_and_integral_exp_neg_mul_meijerGDensity_nonneg ha hb hsum hμ.le).2
 
-/-- Mellin-to-Laplace bridge (`\eqref{eq:kk-gamma-laplace}`): under $a_i, b_i > 0$,
+/-- Mellin-to-Laplace bridge (Eq. (11)): under $a_i, b_i > 0$,
 $0 < \sum_i (b_i - a_i)$, and $\rho_{\mathbf{a}, \mathbf{b}} \ge 0$ on $(0, 1)$, the function
 $g_0(t) = \mathbf{1}_{(0, \infty)}(t)\,\rho_{\mathbf{a}, \mathbf{b}}(e^{-t})$ is nonnegative on
 $\mathbb{R}$ and satisfies
@@ -1134,6 +1134,7 @@ theorem integral_rpow_mul_meijerGDensity_div {q : ℕ} {a b : Fin q → ℝ}
 /-- Generalized Stieltjes transform associated with the Meijer-$G$ density on $(-1, \infty)$:
 $$\frac{\prod_{i=1}^q \Gamma(b_i)}{\prod_{i=1}^q \Gamma(a_i)}
   \int_0^1 (1 + x s)^{-\sigma}\,\rho_{\mathbf{a},\mathbf{b}}(s)\,\frac{\mathrm{d}s}{s}.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def meijerGStieltjes (q : ℕ) (σ : ℝ) (a b : Fin q → ℝ) (x : ℝ) : ℝ :=
   ((∏ i : Fin q, Real.Gamma (b i)) / (∏ i : Fin q, Real.Gamma (a i))) *
     ∫ s in Set.Ioo (0 : ℝ) 1, (1 + x * s) ^ (-σ) * (meijerGDensity q a b s / s)

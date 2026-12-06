@@ -63,12 +63,11 @@ weight modularity and cusp behavior of $\Theta_\psi(z)$ on the theta group
 
 ## Source correspondence
 
-Corresponds to Section 6 (`\label{sec quantum}`, lines 979--1110) of
-`ABDGL_joint_final.tex`:
+Corresponds to Section 6 (lines 979--1110) of `ABDGL_joint_final.tex`:
 - Character $\psi$ (lines 990--998): `Papers.«arxiv-2606.11011».psi`.
-- Partial theta $\vartheta_\psi$ and shadow $\Theta_\psi$ (`\label{eq:shadow}`, lines 1019--1040):
+- Partial theta $\vartheta_\psi$ and shadow $\Theta_\psi$ (Eq. (6.3), lines 1019--1040):
   `Papers.«arxiv-2606.11011».varthetaPsi`, `Papers.«arxiv-2606.11011».thetaShadowPsi`.
-- Conjugated group $\Gamma_\Theta$ (`\label{thm:quantum-modularity}`, lines 1080--1097):
+- Conjugated group $\Gamma_\Theta$ (Theorem 3, lines 1080--1097):
   `CongruenceSubgroup.conjGL (CongruenceSubgroup.Gamma1 16) (TauCeti.scaleGL 2)`,
   `Papers.«arxiv-2606.11011».conjByD`.
 
@@ -82,7 +81,7 @@ $D = \mathrm{diag}(2, 1)$ maps $\Gamma_\Theta$ into $\Gamma_1(16) \cap \Gamma^0(
 \Gamma_\theta$ (`Papers.arxiv_2606_11011.conjByD_mem_gammaTheta`).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Matrix Matrix.SpecialLinearGroup Real Topology UpperHalfPlane
 open scoped MatrixGroups ModularGroup Real
@@ -93,7 +92,7 @@ namespace Papers.arxiv_2606_11011
 
 /-- The odd periodic character $\psi$ modulo $8$, taking values $1$ at $1, 3 \pmod 8$,
 $-1$ at $5, 7 \pmod 8$, and $0$ on even integers. -/
-def psi (r : ℤ) : ℤ :=
+@[expose, nolint defsWithUnderscore] def psi (r : ℤ) : ℤ :=
   if r % 8 = 1 ∨ r % 8 = 3 then 1 else if r % 8 = 5 ∨ r % 8 = 7 then -1 else 0
 
 /-- Definitional equation for `psi`. -/
@@ -200,22 +199,26 @@ theorem gaussSum_psi (n : ℤ) : ∑ a ∈ Finset.range 8,
 /-! ### 2. The partial theta series $\vartheta_\psi$ and unary shadow $\Theta_\psi$ -/
 
 /-- The partial theta series $\vartheta_\psi(z) = \sum_{r \ge 0} \psi(r) e^{2\pi i z r^2 / 16}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def varthetaPsi (z : ℂ) : ℂ :=
   ∑' r : ℕ, (psi r : ℂ) * Complex.exp (2 * Real.pi * Complex.I * z * (r : ℂ) ^ 2 / 16)
 
 /-- Definitional equation for `varthetaPsi`. -/
 lemma varthetaPsi_def (z : ℂ) : varthetaPsi z =
-    ∑' r : ℕ, (psi r : ℂ) * Complex.exp (2 * Real.pi * Complex.I * z * (r : ℂ) ^ 2 / 16) := rfl
+    ∑' r : ℕ, (psi r : ℂ) * Complex.exp (2 * Real.pi * Complex.I * z * (r : ℂ) ^ 2 / 16) := by
+  unfold varthetaPsi; rfl
 
 /-- The unary weight-$3/2$ theta shadow
 $\Theta_\psi(z) = \sum_{r \in \mathbb{Z}} r\, \psi(r)\, e^{2\pi i z r^2 / 16}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def thetaShadowPsi (z : ℂ) : ℂ :=
   ∑' r : ℤ, (r : ℂ) * (psi r : ℂ) * Complex.exp (2 * Real.pi * Complex.I * z * (r : ℂ) ^ 2 / 16)
 
 /-- Definitional equation for `thetaShadowPsi`. -/
 lemma thetaShadowPsi_def (z : ℂ) : thetaShadowPsi z =
     ∑' r : ℤ, (r : ℂ) * (psi r : ℂ) *
-      Complex.exp (2 * Real.pi * Complex.I * z * (r : ℂ) ^ 2 / 16) := rfl
+      Complex.exp (2 * Real.pi * Complex.I * z * (r : ℂ) ^ 2 / 16) := by
+  unfold thetaShadowPsi; rfl
 
 private lemma norm_cexp_theta_term (z : ℂ) (r : ℝ) :
     ‖Complex.exp (2 * Real.pi * Complex.I * z * (r : ℂ) ^ 2 / 16)‖ =
@@ -774,6 +777,7 @@ theorem gammaTheta_eq_closure :
 /-- The conjugated congruence subgroup $\Gamma_\Theta = D^{-1} \Gamma_1(16) D \cap
 \mathrm{SL}_2(\mathbb{Z})$, where $D = \mathrm{diag}(2, 1)$, realized canonically as
 `CongruenceSubgroup.conjGL (CongruenceSubgroup.Gamma1 16) (TauCeti.scaleGL 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev gammaThetaConj : Subgroup SL(2, ℤ) :=
   CongruenceSubgroup.conjGL (CongruenceSubgroup.Gamma1 16) (TauCeti.scaleGL 2)
 
@@ -839,6 +843,7 @@ lemma mem_gammaThetaConj_iff (δ : SL(2, ℤ)) :
 /-- Conjugation isomorphism $\delta \mapsto D \delta D^{-1}$ from $\Gamma_\Theta$ into
 $\mathrm{SL}_2(\mathbb{Z})$, sending $\begin{pmatrix} a & b \\ c & d \end{pmatrix}$ to
 $\begin{pmatrix} a & 2b \\ c/2 & d \end{pmatrix}$, built via `TauCeti.conjScale 2`. -/
+@[nolint defsWithUnderscore]
 def conjByD : gammaThetaConj →* SL(2, ℤ) where
   toFun δ := TauCeti.conjScale 2 δ.1 (δ.1 1 0 / 2) (by
     have hdvd : (32 : ℤ) ∣ δ.1 1 0 := ((mem_gammaThetaConj_iff δ.1).mp δ.2).2.2
@@ -1087,6 +1092,7 @@ theorem exists_unique_multiplier_gammaTheta (γ : SL(2, ℤ)) (hγ : γ ∈ Modu
 
 /-- The canonical weight-$3/2$ multiplier system $\mu_\psi(\gamma)$ of $\Theta_\psi$ on
 `ModularGroup.GammaTheta` (extended by $1$ outside `ModularGroup.GammaTheta`). -/
+@[nolint defsWithUnderscore]
 noncomputable def muPsi (γ : SL(2, ℤ)) : ℂ := by
   classical
   exact if h : γ ∈ ModularGroup.GammaTheta then

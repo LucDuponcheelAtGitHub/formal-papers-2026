@@ -33,11 +33,11 @@ counterexamples to two false scalar $\phi$-similarity claims in the source text.
 
 ## Main declarations
 
-* `isQuatSimilar_iff_norm_eq_and_re_eq`: Lemma `\label{1151}` characterizing similarity of nonzero
+* `isQuatSimilar_iff_norm_eq_and_re_eq`: Lemma 3.2 characterizing similarity of nonzero
   quaternions via norm and real part.
 * `exists_quatPhiSimilar_iff`, `exists_quatPhiSimilar_iff_re_mul_left`,
   `exists_quatPhiSimilar_iff_of_mem_pure_or_pm_one`, `counterexample_lemma_1154`: repaired
-  Lemma `\label{1154}` characterizing scalar $\phi$-similarity via
+  Lemma 3.3 characterizing scalar $\phi$-similarity via
   $\mathrm{Re}(a\overline{\phi}) = \mathrm{Re}(b\overline{\phi})$ (equivalently
   $\mathrm{Re}(\overline{\phi} a) = \mathrm{Re}(\overline{\phi} b)$), its specialization to
   $\phi \in \mathbb{S} \cup \{\pm 1\}$, and an explicit counterexample for
@@ -45,28 +45,28 @@ counterexamples to two false scalar $\phi$-similarity claims in the source text.
 * `exists_quat_sylvester_sol`, `isQuatSimilar_mul_left_iff_exists_quatPhiSimilar_star`,
   `exists_quatPhi_sylvester_sol`, `exists_quatPhi_sylvester_sol_of_mem_pure_or_pm_one`,
   `counterexample_lemma_815`: Roth's quaternionic Sylvester theorem (`\cite{RE1944}`), repaired
-  Lemma `\label{815}` for $a x + b = \overline{x}^{\phi} c$ under $a \nsim_{\overline{\phi}} c$,
+  Lemma 3.4 for $a x + b = \overline{x}^{\phi} c$ under $a \nsim_{\overline{\phi}} c$,
   its specialization to $\phi \in \mathbb{S} \cup \{\pm 1\}$, and an explicit counterexample for
   $\phi \in \mathbb{S}'$.
 * `mem_rightPhiEigenvalues_iff_of_upperTriangular`,
-  `diag_mem_rightPhiEigenvalues_of_upperTriangular`: Theorem `\label{26416}` characterizing right
+  `diag_mem_rightPhiEigenvalues_of_upperTriangular`: Theorem 3.5 characterizing right
   $\phi$-eigenvalues of upper triangular quaternionic matrices for all $\phi \in \mathbb{S}^3$.
 * `quatCommutant`, `imagUnit`, `subalgebraC_Iphi`, `mem_subalgebraC_Iphi_of_commute`,
   `mem_range_coe_of_quatPhiConj_eq_star`, `entries_mem_subalgebraC_Iphi_of_isPhiHermitian`,
-  `isHermitian_and_exists_unitary_diag_of_isPhiHermitian`: Lemmas `\label{26414}` and
-  `\label{26413}`, Proposition `\label{26491}`, and Theorem `\label{26417}` on unitary
+  `isHermitian_and_exists_unitary_diag_of_isPhiHermitian`: Lemmas 3.11 and
+  3.12, Proposition 3.13, and Theorem 3.14 on unitary
   $\phi$-diagonalization of $\phi$-Hermitian matrices for $\phi \in \mathbb{S}'$.
-* `eq_zero_of_quatPhiConj_eq_neg`, `example_1163_neg_one_mem_rightPhiEigenvalues`,
-  `example_1163_one_notMem_rightPhiEigenvalues`: Lemma `\label{11201}` and Example
-  `\label{1163,1161,1162}` showing why negative diagonal entries persist when
-  $\phi \in \mathbb{S}'$.
+* `eq_zero_of_quatPhiConj_eq_neg_of_re_ne_zero`, `eq_zero_of_quatPhiConj_eq_neg`,
+  `example_1163_neg_one_mem_rightPhiEigenvalues`, `example_1163_one_notMem_rightPhiEigenvalues`,
+  `example_1163_real_diag_sum_eq_neg_three`, `example_1163_not_areUnitaryPhiCongruent_nonneg_diag`:
+  Lemma 3.16 and Example 3.17 on $\mathbb{S}^3 \setminus \mathbb{S}$.
 
 ## Source correspondence
 
 * `The_phi-conjugation_of_quaternionic_matrices.tex`:
-  - Section 3, Part 1 (`lines 581–880`): Lemmas `\label{1151}`, `\label{1154}`, `\label{815}`,
-    Theorem `\label{26416}`, Lemmas `\label{26414}`, `\label{26413}`, Proposition `\label{26491}`,
-    Theorem `\label{26417}`, Lemma `\label{11201}`, and Example `\label{1163,1161,1162}`.
+  - Section 3, Part 1 (`lines 581–880`): Lemmas 3.2, 3.3, 3.4,
+    Theorem 3.5, Lemmas 3.11, 3.12, Proposition 3.13,
+    Theorem 3.14, Lemma 3.16, and Example 3.17.
 
 ## Formalization notes
 
@@ -79,14 +79,13 @@ counterexamples to two false scalar $\phi$-similarity claims in the source text.
   (`counterexample_lemma_815`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Quaternion Matrix
 
 namespace Papers.arxiv_2609_22825
 
-/-! ### Scalar quaternion similarity and $\phi$-similarity (Lemmas `\label{1151}` and
-`\label{1154}`) -/
+/-! ### Scalar quaternion similarity and $\phi$-similarity (Lemmas 3.2 and 3.3) -/
 
 section ScalarPhiSimilarity
 
@@ -137,7 +136,7 @@ private theorem re_mul_comm (x y : ℍ[ℝ]) : (x * y).re = (y * x).re := by
   simp only [QuaternionAlgebra.re_mul]
   ring
 
-/-- Lemma `\label{1151}` (`\cite{Z}`): two nonzero real quaternions `a, b : ℍ[ℝ]` are similar
+/-- Lemma 3.2 (`\cite{Z}`): two nonzero real quaternions `a, b : ℍ[ℝ]` are similar
 (`Quaternion.IsQuatSimilar a b`) if and only if `‖a‖ = ‖b‖` and `a.re = b.re`. -/
 theorem isQuatSimilar_iff_norm_eq_and_re_eq {a b : ℍ[ℝ]} (ha : a ≠ 0) (hb : b ≠ 0) :
     Quaternion.IsQuatSimilar a b ↔ ‖a‖ = ‖b‖ ∧ a.re = b.re := by
@@ -173,7 +172,7 @@ private theorem exists_quatPhiSimilar_iff_isQuatSimilar_mul_star {φ : ℍ[ℝ]}
       _ = b * (star φ * φ) := by rw [mul_assoc]
       _ = b := by rw [star_mul_self_of_mem_unitQuaternions hφ, mul_one]
 
-/-- Repaired Lemma `\label{1154}` (first form): for `φ ∈ unitQuaternions` and nonzero
+/-- Repaired Lemma 3.3 (first form): for `φ ∈ unitQuaternions` and nonzero
 `a b : ℍ[ℝ]`, $a \sim_{\phi} b$ if and only if `‖a‖ = ‖b‖` and
 `(a * star φ).re = (b * star φ).re`. -/
 theorem exists_quatPhiSimilar_iff {φ : ℍ[ℝ]} (hφ : φ ∈ unitQuaternions)
@@ -190,7 +189,7 @@ theorem exists_quatPhiSimilar_iff {φ : ℍ[ℝ]} (hφ : φ ∈ unitQuaternions)
     isQuatSimilar_iff_norm_eq_and_re_eq (mul_ne_zero ha hsφ0) (mul_ne_zero hb hsφ0),
     norm_mul, norm_mul, hnormφ, mul_one, mul_one]
 
-/-- Repaired Lemma `\label{1154}` (equivalent left-multiplication form): for
+/-- Repaired Lemma 3.3 (equivalent left-multiplication form): for
 `φ ∈ unitQuaternions` and nonzero `a b : ℍ[ℝ]`, $a \sim_{\phi} b$ if and only if `‖a‖ = ‖b‖` and
 `(star φ * a).re = (star φ * b).re`. -/
 theorem exists_quatPhiSimilar_iff_re_mul_left {φ : ℍ[ℝ]} (hφ : φ ∈ unitQuaternions)
@@ -199,7 +198,7 @@ theorem exists_quatPhiSimilar_iff_re_mul_left {φ : ℍ[ℝ]} (hφ : φ ∈ unit
       ‖a‖ = ‖b‖ ∧ (star φ * a).re = (star φ * b).re := by
   rw [exists_quatPhiSimilar_iff hφ ha hb, re_mul_comm a (star φ), re_mul_comm b (star φ)]
 
-/-- Specialization of Lemma `\label{1154}` to $\phi \in \mathbb{S} \cup \{\pm 1\}$:
+/-- Specialization of Lemma 3.3 to $\phi \in \mathbb{S} \cup \{\pm 1\}$:
 for `φ ∈ pureUnitQuaternions ∨ φ = 1 ∨ φ = -1` and nonzero `a b : ℍ[ℝ]`, $a \sim_{\phi} b$ if and
 only if `‖a‖ = ‖b‖` and `(φ * a).re = (φ * b).re`. -/
 theorem exists_quatPhiSimilar_iff_of_mem_pure_or_pm_one {φ : ℍ[ℝ]}
@@ -215,7 +214,7 @@ theorem exists_quatPhiSimilar_iff_of_mem_pure_or_pm_one {φ : ℍ[ℝ]}
   · simp
   · simp
 
-/-- Counterexample to Lemma `\label{1154}` for $\phi \in \mathbb{S}'$: for
+/-- Counterexample to Lemma 3.3 for $\phi \in \mathbb{S}'$: for
 $\phi = \frac{1}{\sqrt{2}}(1 + \mathbf{i}) \in \mathbb{S}'$, $a = 1$, and $b = \mathbf{i}$,
 we have $a \sim_{\phi} b$ (via $p = \mathbf{j}$) even though $\mathrm{Re}(\phi a) \neq
 \mathrm{Re}(\phi b)$. -/
@@ -273,7 +272,7 @@ theorem counterexample_lemma_1154 :
 
 end ScalarPhiSimilarity
 
-/-! ### Quaternionic Sylvester equations (Lemma `\label{815}`) -/
+/-! ### Quaternionic Sylvester equations (Lemma 3.4) -/
 
 section SylvesterEquations
 
@@ -332,7 +331,7 @@ theorem isQuatSimilar_mul_left_iff_exists_quatPhiSimilar_star {φ : ℍ[ℝ]}
   rw [exists_quatPhiSimilar_iff_isQuatSimilar_mul_star hsφ, star_star]
   exact ⟨fun h ↦ hsim_a.symm.trans (h.trans hsim_c), fun h ↦ hsim_a.trans (h.trans hsim_c.symm)⟩
 
-/-- Repaired Lemma `\label{815}`: for `φ ∈ unitQuaternions` and `a b c : ℍ[ℝ]`, if
+/-- Repaired Lemma 3.4: for `φ ∈ unitQuaternions` and `a b c : ℍ[ℝ]`, if
 `¬ Quaternion.IsQuatSimilar (φ * a) (φ * c)` (equivalently
 `¬ ∃ p : ℍ[ℝ], p ≠ 0 ∧ p * a * (quatPhiConj (star φ) p)⁻¹ = c`), then
 `a * x + b = quatPhiConj φ x * c` admits a solution `x : ℍ[ℝ]`. -/
@@ -347,7 +346,7 @@ theorem exists_quatPhi_sylvester_sol {φ : ℍ[ℝ]} (hφ : φ ∈ unitQuaternio
     ← mul_assoc, ← quatPhiConj_def] at hmul
   exact hmul
 
-/-- Equivalent form of repaired Lemma `\label{815}` stated via $(star\ \phi)$-similarity. -/
+/-- Equivalent form of repaired Lemma 3.4 stated via $(star\ \phi)$-similarity. -/
 theorem exists_quatPhi_sylvester_sol_of_not_quatPhiSimilar_star {φ : ℍ[ℝ]}
     (hφ : φ ∈ unitQuaternions) {a c : ℍ[ℝ]}
     (hnot : ¬ ∃ p : ℍ[ℝ], p ≠ 0 ∧ p * a * (quatPhiConj (star φ) p)⁻¹ = c) (b : ℍ[ℝ]) :
@@ -355,7 +354,7 @@ theorem exists_quatPhi_sylvester_sol_of_not_quatPhiSimilar_star {φ : ℍ[ℝ]}
   exists_quatPhi_sylvester_sol hφ
     (mt (isQuatSimilar_mul_left_iff_exists_quatPhiSimilar_star hφ a c).mp hnot) b
 
-/-- Specialization of Lemma `\label{815}` to $\phi \in \mathbb{S} \cup \{\pm 1\}$:
+/-- Specialization of Lemma 3.4 to $\phi \in \mathbb{S} \cup \{\pm 1\}$:
 if `φ ∈ pureUnitQuaternions ∨ φ = 1 ∨ φ = -1` and `a` is not $\phi$-similar to `c`, then
 `a * x + b = quatPhiConj φ x * c` admits a solution `x : ℍ[ℝ]`. -/
 theorem exists_quatPhi_sylvester_sol_of_mem_pure_or_pm_one {φ : ℍ[ℝ]}
@@ -366,7 +365,7 @@ theorem exists_quatPhi_sylvester_sol_of_mem_pure_or_pm_one {φ : ℍ[ℝ]}
     (mem_unitQuaternions_of_mem_pure_or_pm_one hφ) ?_ b
   simpa only [quatPhiConj_star_eq_of_mem_pure_or_pm_one hφ] using hnot
 
-/-- Counterexample to Lemma `\label{815}` for $\phi \in \mathbb{S}'$: for
+/-- Counterexample to Lemma 3.4 for $\phi \in \mathbb{S}'$: for
 $\phi = \frac{1}{\sqrt{2}}(1 - \mathbf{i}) \in \mathbb{S}'$, $a = 1$, $b = \mathbf{j}$, and
 $c = \mathbf{i}$, we have $a \nsim_{\phi} c$ yet $a x + b = \overline{x}^{\phi} c$ has no
 solution $x \in \mathbb{H}$. -/
@@ -424,7 +423,7 @@ theorem counterexample_lemma_815 :
 
 end SylvesterEquations
 
-/-! ### Right $\phi$-eigenvalues of upper triangular matrices (Theorem `\label{26416}`) -/
+/-! ### Right $\phi$-eigenvalues of upper triangular matrices (Theorem 3.5) -/
 
 section UpperTriangularSpectrum
 
@@ -502,7 +501,7 @@ private theorem exists_quatPhi_left_sylvester_sol {φ : ℍ[ℝ]} (hφ : φ ∈ 
     _ = -b + x * c + b := by rw [hx]
     _ = x * c := by abel
 
-/-- Forward direction of Theorem `\label{26416}`: for any `φ ∈ unitQuaternions` and upper
+/-- Forward direction of Theorem 3.5: for any `φ ∈ unitQuaternions` and upper
 triangular `A : Matrix (Fin n) (Fin n) ℍ[ℝ]`, every right $\phi$-eigenvalue of `A` is
 $\phi$-similar to a diagonal entry of `A`. -/
 theorem mem_rightPhiEigenvalues_imp_exists_quatPhiSimilar_diag {n : ℕ} {φ : ℍ[ℝ]}
@@ -682,7 +681,7 @@ theorem diag_mem_rightPhiEigenvalues_of_upperTriangular {n : ℕ} {φ : ℍ[ℝ]
                 mul_zero, zero_mul]
             rw [hwj0, mul_zero]
 
-/-- Theorem `\label{26416}`: for any `φ ∈ unitQuaternions` and any upper triangular
+/-- Theorem 3.5: for any `φ ∈ unitQuaternions` and any upper triangular
 `A : Matrix (Fin n) (Fin n) ℍ[ℝ]`, a quaternion `lam` is a right $\phi$-eigenvalue of `A` if and
 only if `lam` is $\phi$-similar to some diagonal entry `A i i`. -/
 theorem mem_rightPhiEigenvalues_iff_of_upperTriangular {n : ℕ} {φ : ℍ[ℝ]}
@@ -696,7 +695,7 @@ theorem mem_rightPhiEigenvalues_iff_of_upperTriangular {n : ℕ} {φ : ℍ[ℝ]}
     obtain ⟨w, hw⟩ := diag_mem_rightPhiEigenvalues_of_upperTriangular hφ hA i
     exact ⟨_, hw.smul_right_phi hφ hp⟩
 
-/-- Specialization of Theorem `\label{26416}` to $\phi \in \mathbb{S} \cup \{\pm 1\}$. -/
+/-- Specialization of Theorem 3.5 to $\phi \in \mathbb{S} \cup \{\pm 1\}$. -/
 theorem mem_rightPhiEigenvalues_iff_of_upperTriangular_of_mem_pure_or_pm_one {n : ℕ} {φ : ℍ[ℝ]}
     (hφ : φ ∈ pureUnitQuaternions ∨ φ = 1 ∨ φ = -1) {A : Matrix (Fin n) (Fin n) ℍ[ℝ]}
     (hA : ∀ i j : Fin n, j < i → A i j = 0) (lam : ℍ[ℝ]) :
@@ -705,7 +704,7 @@ theorem mem_rightPhiEigenvalues_iff_of_upperTriangular_of_mem_pure_or_pm_one {n 
   mem_rightPhiEigenvalues_iff_of_upperTriangular
     (mem_unitQuaternions_of_mem_pure_or_pm_one hφ) hA lam
 
-/-- Lower-triangular counterpart of Theorem 3.5 (`\label{26416}`): for any
+/-- Lower-triangular counterpart of Theorem 3.5: for any
 `φ ∈ unitQuaternions` and any lower triangular `A : Matrix (Fin n) (Fin n) ℍ[ℝ]`, a quaternion
 `lam` is a right $\phi$-eigenvalue of `A` if and only if `lam` is $\phi$-similar to some
 diagonal entry `A i i`. -/
@@ -757,12 +756,13 @@ section CentralizerAndNonPureSpectral
 
 /-- The commutant $\{\psi\}' = \{q \in \mathbb{H} \mid q \psi = \psi q\}$ of
 $\psi \in \mathbb{H}$. -/
+@[nolint defsWithUnderscore]
 def quatCommutant (ψ : ℍ[ℝ]) : Set ℍ[ℝ] :=
   {q : ℍ[ℝ] | q * ψ = ψ * q}
 
 /-- Defining formula for `quatCommutant`. -/
 theorem quatCommutant_def (ψ : ℍ[ℝ]) :
-    quatCommutant ψ = {q : ℍ[ℝ] | q * ψ = ψ * q} := rfl
+    quatCommutant ψ = {q : ℍ[ℝ] | q * ψ = ψ * q} := by rfl
 
 @[simp, grind =]
 theorem mem_quatCommutant_iff (ψ q : ℍ[ℝ]) :
@@ -770,21 +770,23 @@ theorem mem_quatCommutant_iff (ψ q : ℍ[ℝ]) :
 
 /-- The imaginary unit $I_\psi = \|\mathrm{Im}(\psi)\|^{-1} \mathrm{Im}(\psi)$ of a quaternion
 $\psi \in \mathbb{H}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def imagUnit (ψ : ℍ[ℝ]) : ℍ[ℝ] :=
   (‖ψ.im‖⁻¹ : ℝ) • ψ.im
 
 /-- Defining formula for `imagUnit`. -/
 theorem imagUnit_def (ψ : ℍ[ℝ]) :
-    imagUnit ψ = (‖ψ.im‖⁻¹ : ℝ) • ψ.im := rfl
+    imagUnit ψ = (‖ψ.im‖⁻¹ : ℝ) • ψ.im := by rfl
 
 /-- The complex subalgebra $\mathbb{C}_{I_\psi} = \{a + b I_\psi \mid a, b \in \mathbb{R}\}$
 generated by $I_\psi$. -/
+@[nolint defsWithUnderscore]
 def subalgebraC_Iphi (ψ : ℍ[ℝ]) : Set ℍ[ℝ] :=
   {q : ℍ[ℝ] | ∃ a b : ℝ, q = (a : ℍ[ℝ]) + (b : ℍ[ℝ]) * imagUnit ψ}
 
 /-- Defining formula for `subalgebraC_Iphi`. -/
 theorem subalgebraC_Iphi_def (ψ : ℍ[ℝ]) :
-    subalgebraC_Iphi ψ = {q : ℍ[ℝ] | ∃ a b : ℝ, q = (a : ℍ[ℝ]) + (b : ℍ[ℝ]) * imagUnit ψ} := rfl
+    subalgebraC_Iphi ψ = {q : ℍ[ℝ] | ∃ a b : ℝ, q = (a : ℍ[ℝ]) + (b : ℍ[ℝ]) * imagUnit ψ} := by rfl
 
 @[simp, grind =]
 theorem mem_subalgebraC_Iphi_iff (ψ q : ℍ[ℝ]) :
@@ -822,7 +824,7 @@ private theorem eq_re_add_norm_im_mul_imagUnit {ψ : ℍ[ℝ]}
   have hnorm0 : ‖ψ.im‖ ≠ 0 := norm_ne_zero_iff.mpr him0
   ext <;> simp [imagUnit_def] <;> field_simp [hnorm0]
 
-/-- Lemma `\label{26414}`: if `ψ ∉ Set.range (algebraMap ℝ ℍ[ℝ])` and `ψ * ν = ν * ψ`, then
+/-- Lemma 3.11: if `ψ ∉ Set.range (algebraMap ℝ ℍ[ℝ])` and `ψ * ν = ν * ψ`, then
 `ν ∈ subalgebraC_Iphi ψ`. -/
 theorem mem_subalgebraC_Iphi_of_commute {ψ ν : ℍ[ℝ]}
     (hψ : ψ ∉ Set.range (algebraMap ℝ ℍ[ℝ])) (hcomm : ψ * ν = ν * ψ) :
@@ -918,7 +920,7 @@ private theorem commute_of_mem_subalgebraC_Iphi {ψ ν : ℍ[ℝ]}
     _ = ((ψ.re : ℍ[ℝ]) + (‖ψ.im‖ : ℍ[ℝ]) * I) * ((a : ℍ[ℝ]) + (b : ℍ[ℝ]) * I) := by
           noncomm_ring
 
-/-- Lemma `\label{26413}`: if `ψ.re ≠ 0` and `star ψ * a * ψ = star a`, then
+/-- Lemma 3.12: if `ψ.re ≠ 0` and `star ψ * a * ψ = star a`, then
 `a ∈ Set.range (algebraMap ℝ ℍ[ℝ])`. -/
 theorem mem_range_coe_of_quatPhiConj_eq_star {ψ a : ℍ[ℝ]}
     (hψ : ψ.re ≠ 0) (ha : star ψ * a * ψ = star a) :
@@ -1009,7 +1011,7 @@ private theorem subalgebraC_Iphi_sq_subset {φ : ℍ[ℝ]} (hφ : φ ∈ nonPure
     _ = (a : ℍ[ℝ]) + ((b * (‖(φ ^ 2).im‖⁻¹ * (2 * φ.re) * ‖φ.im‖) : ℝ) : ℍ[ℝ]) * imagUnit φ := by
           rw [← mul_assoc, ← Quaternion.coe_mul]
 
-/-- Proposition `\label{26491}`: if `φ ∈ nonPureUnitQuaternions` and `A : Matrix n n ℍ[ℝ]` is
+/-- Proposition 3.13: if `φ ∈ nonPureUnitQuaternions` and `A : Matrix n n ℍ[ℝ]` is
 $\phi$-Hermitian (`IsPhiHermitian φ A`), then every entry `A i j` belongs to
 `subalgebraC_Iphi φ`. -/
 theorem entries_mem_subalgebraC_Iphi_of_isPhiHermitian {n : Type*} {φ : ℍ[ℝ]}
@@ -1107,7 +1109,7 @@ private theorem embedSubalgebraC_projSubalgebraC {φ : ℍ[ℝ]}
   have h := projSubalgebraC_embedSubalgebraC hφ ⟨a, b⟩
   simpa [embedSubalgebraC] using congrArg (embedSubalgebraC φ) h
 
-/-- Theorem `\label{26417}`: if `φ ∈ nonPureUnitQuaternions` and `A : Matrix (Fin n) (Fin n) ℍ[ℝ]`
+/-- Theorem 3.14: if `φ ∈ nonPureUnitQuaternions` and `A : Matrix (Fin n) (Fin n) ℍ[ℝ]`
 is $\phi$-Hermitian (`IsPhiHermitian φ A`), then `A` is Hermitian (`A.IsHermitian`) and there
 exist a unitary matrix `U ∈ unitary (Matrix (Fin n) (Fin n) ℍ[ℝ])` with entries in
 `subalgebraC_Iphi φ` and a real vector `d : Fin n → ℝ` such that
@@ -1223,19 +1225,19 @@ theorem isHermitian_and_exists_unitary_diag_of_isPhiHermitian {n : ℕ} {φ : �
 
 end CentralizerAndNonPureSpectral
 
-/-! ### Lemma `\label{11201}` and Example `\label{1163,1161,1162}` -/
+/-! ### Lemma 3.16 and Example 3.17 -/
 
 section Lemma11201AndExample1163
 
-/-- Lemma `\label{11201}`: if `φ ∈ nonPureUnitQuaternions` and `star φ * a * φ = -a`, then
-`a = 0`. -/
-theorem eq_zero_of_quatPhiConj_eq_neg {φ a : ℍ[ℝ]}
-    (hφ : φ ∈ nonPureUnitQuaternions) (ha : star φ * a * φ = -a) :
+/-- Lemma 3.16 (for all $\phi \in \mathbb{S}^3 \setminus \mathbb{S}$, i.e. unit
+quaternions with `φ.re ≠ 0`, including `φ = ±1`): if `star φ * a * φ = -a`, then `a = 0`. -/
+theorem eq_zero_of_quatPhiConj_eq_neg_of_re_ne_zero {φ a : ℍ[ℝ]}
+    (hφ : φ ∈ unitQuaternions) (hre : φ.re ≠ 0) (ha : star φ * a * φ = -a) :
     a = 0 := by
   have hanti : a * φ + φ * a = 0 := by
     calc
       a * φ + φ * a = (φ * star φ) * a * φ + φ * a := by
-        rw [mul_star_self_of_mem_unitQuaternions hφ.1, one_mul]
+        rw [mul_star_self_of_mem_unitQuaternions hφ, one_mul]
       _ = φ * (star φ * a * φ) + φ * a := by simp only [mul_assoc]
       _ = φ * (-a) + φ * a := by rw [ha]
       _ = 0 := by rw [mul_neg, neg_add_cancel]
@@ -1270,23 +1272,29 @@ theorem eq_zero_of_quatPhiConj_eq_neg {φ a : ℍ[ℝ]}
   have ha1 : a.imI * φ.re = -a.re * φ.imI := by linarith
   have ha2 : a.imJ * φ.re = -a.re * φ.imJ := by linarith
   have ha3 : a.imK * φ.re = -a.re * φ.imK := by linarith
-  have hns : Quaternion.normSq φ = 1 := hφ.1
+  have hns : Quaternion.normSq φ = 1 := hφ
   rw [Quaternion.normSq_def'] at hns
   have hare0 : a.re = 0 := by
     have hcomb : a.re * (φ.re ^ 2 + φ.imI ^ 2 + φ.imJ ^ 2 + φ.imK ^ 2) = 0 := by
       linear_combination (1 / 2 : ℝ) * φ.re * h0 + φ.imI * ha1 + φ.imJ * ha2 + φ.imK * ha3
     rw [hns, mul_one] at hcomb
     exact hcomb
-  have hφre : φ.re ≠ 0 := hφ.2.1
-  have haimI : a.imI = 0 := (mul_eq_zero.mp (by rw [ha1, hare0]; ring)).resolve_right hφre
-  have haimJ : a.imJ = 0 := (mul_eq_zero.mp (by rw [ha2, hare0]; ring)).resolve_right hφre
-  have haimK : a.imK = 0 := (mul_eq_zero.mp (by rw [ha3, hare0]; ring)).resolve_right hφre
+  have haimI : a.imI = 0 := (mul_eq_zero.mp (by rw [ha1, hare0]; ring)).resolve_right hre
+  have haimJ : a.imJ = 0 := (mul_eq_zero.mp (by rw [ha2, hare0]; ring)).resolve_right hre
+  have haimK : a.imK = 0 := (mul_eq_zero.mp (by rw [ha3, hare0]; ring)).resolve_right hre
   ext <;> simp [hare0, haimI, haimJ, haimK]
 
-/-- Example `\label{1163,1161,1162}` (part 1): for `φ ∈ nonPureUnitQuaternions` and
+/-- Lemma 3.16: if `φ ∈ nonPureUnitQuaternions` and `star φ * a * φ = -a`, then
+`a = 0`. -/
+theorem eq_zero_of_quatPhiConj_eq_neg {φ a : ℍ[ℝ]}
+    (hφ : φ ∈ nonPureUnitQuaternions) (ha : star φ * a * φ = -a) :
+    a = 0 :=
+  eq_zero_of_quatPhiConj_eq_neg_of_re_ne_zero hφ.1 hφ.2.1 ha
+
+/-- Example 3.17 (part 1): for `φ ∈ unitQuaternions` and
 $A = \mathrm{diag}(-1, -2)$, `-1` is a right $\phi$-eigenvalue of `A`. -/
-theorem example_1163_neg_one_mem_rightPhiEigenvalues {φ : ℍ[ℝ]}
-    (hφ : φ ∈ nonPureUnitQuaternions) :
+theorem example_1163_neg_one_mem_rightPhiEigenvalues_of_mem_unit {φ : ℍ[ℝ]}
+    (hφ : φ ∈ unitQuaternions) :
     (-1 : ℍ[ℝ]) ∈ rightPhiEigenvalues φ
       (Matrix.of fun i j : Fin 2 ↦
         if i = j then (if i = 0 then (-1 : ℍ[ℝ]) else (-2 : ℍ[ℝ])) else 0) := by
@@ -1297,12 +1305,22 @@ theorem example_1163_neg_one_mem_rightPhiEigenvalues {φ : ℍ[ℝ]}
   · funext i
     fin_cases i <;>
       simp [Matrix.mulVec, dotProduct, vecPhiConj_apply, quatPhiConj_def,
-        star_mul_self_of_mem_unitQuaternions hφ.1]
+        star_mul_self_of_mem_unitQuaternions hφ]
 
-/-- Example `\label{1163,1161,1162}` (part 2): for `φ ∈ nonPureUnitQuaternions` and
-$A = \mathrm{diag}(-1, -2)$, `1` is not a right $\phi$-eigenvalue of `A`. -/
-theorem example_1163_one_notMem_rightPhiEigenvalues {φ : ℍ[ℝ]}
+/-- Example 3.17 (part 1): for `φ ∈ nonPureUnitQuaternions` and
+$A = \mathrm{diag}(-1, -2)$, `-1` is a right $\phi$-eigenvalue of `A`. -/
+theorem example_1163_neg_one_mem_rightPhiEigenvalues {φ : ℍ[ℝ]}
     (hφ : φ ∈ nonPureUnitQuaternions) :
+    (-1 : ℍ[ℝ]) ∈ rightPhiEigenvalues φ
+      (Matrix.of fun i j : Fin 2 ↦
+        if i = j then (if i = 0 then (-1 : ℍ[ℝ]) else (-2 : ℍ[ℝ])) else 0) :=
+  example_1163_neg_one_mem_rightPhiEigenvalues_of_mem_unit hφ.1
+
+/-- Example 3.17 (part 2, for all $\phi \in \mathbb{S}^3 \setminus \mathbb{S}$):
+for `φ ∈ unitQuaternions` with `φ.re ≠ 0` and $A = \mathrm{diag}(-1, -2)$, `1` is not a right
+$\phi$-eigenvalue of `A`. -/
+theorem example_1163_one_notMem_rightPhiEigenvalues_of_re_ne_zero {φ : ℍ[ℝ]}
+    (hφ : φ ∈ unitQuaternions) (hre : φ.re ≠ 0) :
     (1 : ℍ[ℝ]) ∉ rightPhiEigenvalues φ
       (Matrix.of fun i j : Fin 2 ↦
         if i = j then (if i = 0 then (-1 : ℍ[ℝ]) else (-2 : ℍ[ℝ])) else 0) := by
@@ -1324,22 +1342,155 @@ theorem example_1163_one_notMem_rightPhiEigenvalues {φ : ℍ[ℝ]}
   rw [hA10, hA11, zero_mul, zero_add] at hrow1
   have hv1 : v 1 = 0 := by
     have hns := congrArg Quaternion.normSq hrow1
-    simp only [map_mul, Quaternion.normSq_star, hφ.1, mul_one, one_mul] at hns
     have hns2 : Quaternion.normSq (-2 : ℍ[ℝ]) = 4 := by
       rw [Quaternion.normSq_def]
       norm_num
       rfl
-    rw [hns2] at hns
+    rw [map_mul, map_mul, map_mul, Quaternion.normSq_star, hφ, mul_one, one_mul, hns2] at hns
     have hnonneg : 0 ≤ Quaternion.normSq (v 1) := Quaternion.normSq_nonneg
     exact Quaternion.normSq_eq_zero.mp (by linarith)
   have hv0_comp : v 0 = 0 := by
-    refine eq_zero_of_quatPhiConj_eq_neg hφ ?_
+    refine eq_zero_of_quatPhiConj_eq_neg_of_re_ne_zero hφ hre ?_
     calc
       star φ * v 0 * φ = -((-1 : ℍ[ℝ]) * (star φ * v 0 * φ)) := by simp
       _ = -(v 0) := by rw [hrow0]
   apply hv0
   funext i
   fin_cases i <;> assumption
+
+/-- Example 3.17 (part 2): for `φ ∈ nonPureUnitQuaternions` and
+$A = \mathrm{diag}(-1, -2)$, `1` is not a right $\phi$-eigenvalue of `A`. -/
+theorem example_1163_one_notMem_rightPhiEigenvalues {φ : ℍ[ℝ]}
+    (hφ : φ ∈ nonPureUnitQuaternions) :
+    (1 : ℍ[ℝ]) ∉ rightPhiEigenvalues φ
+      (Matrix.of fun i j : Fin 2 ↦
+        if i = j then (if i = 0 then (-1 : ℍ[ℝ]) else (-2 : ℍ[ℝ])) else 0) :=
+  example_1163_one_notMem_rightPhiEigenvalues_of_re_ne_zero hφ.1 hφ.2.1
+
+/-- Helper: for any unitary matrix `U` and square matrix `M` over `ℍ[ℝ]`, the real part of the
+trace is invariant under `U * M * Uᴴ`. -/
+private theorem trace_re_unitary_conj {n : Type*} [Fintype n] [DecidableEq n]
+    {U M : Matrix n n ℍ[ℝ]} (hU : U ∈ unitary (Matrix n n ℍ[ℝ])) :
+    ((U * M * Uᴴ).trace).re = (M.trace).re := by
+  have hU_mul : Uᴴ * U = 1 := by
+    simpa [Unitary.mem_iff, Matrix.star_eq_conjTranspose] using hU.1
+  have hsum_re : ∀ (s : Finset n) (g : n → ℍ[ℝ]), (∑ i ∈ s, g i).re = ∑ i ∈ s, (g i).re :=
+    fun s g ↦ by
+      induction s using Finset.induction_on with
+      | empty => simp
+      | insert a s ha ih => simp [Finset.sum_insert ha, ih]
+  calc
+    ((U * M * Uᴴ).trace).re
+        = ∑ i : n, ∑ l : n, ∑ k : n, (U i k * M k l * Uᴴ l i).re := by
+          simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, hsum_re, Finset.sum_mul]
+    _ = ∑ l : n, ∑ i : n, ∑ k : n, (M k l * (Uᴴ l i * U i k)).re := by
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun l _ ↦ Finset.sum_congr rfl fun i _ ↦
+            Finset.sum_congr rfl fun k _ ↦ ?_
+          rw [mul_assoc, re_mul_comm (U i k), mul_assoc]
+    _ = ∑ k : n, ∑ l : n, ∑ i : n, (M k l * (Uᴴ l i * U i k)).re :=
+          (Finset.sum_congr rfl fun l _ ↦ Finset.sum_comm).trans Finset.sum_comm
+    _ = ∑ k : n, ∑ l : n, (M k l * (Uᴴ * U) l k).re := by
+          refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ ?_
+          simp only [Matrix.mul_apply, Finset.mul_sum, hsum_re]
+    _ = ∑ k : n, (M k k).re := Finset.sum_congr rfl fun k _ ↦ by
+          have hite : ∀ x : n,
+              (if x = k then M k x else (0 : ℍ[ℝ])).re = if x = k then (M k x).re else 0 :=
+            fun x ↦ by split_ifs <;> simp
+          simp [hU_mul, Matrix.one_apply, hite]
+    _ = (M.trace).re := by simp only [Matrix.trace, Matrix.diag, hsum_re]
+
+private theorem trace_re_rightScalarMul_diag2 (a : Fin 2 → ℝ) (φ : ℍ[ℝ]) :
+    (rightScalarMul (Matrix.diagonal fun i ↦ (a i : ℍ[ℝ])) (star φ)).trace.re =
+      (a 0 + a 1) * φ.re := by
+  have hcoe : ∀ r : ℝ, ((r : ℍ[ℝ]) * star φ).re = r * φ.re := fun r ↦ by
+    have h : (r : ℍ[ℝ]) = ⟨r, 0, 0, 0⟩ := rfl
+    rw [h]; simp
+  simp only [Matrix.trace, Matrix.diag, Fin.sum_univ_two, rightScalarMul_apply,
+    Matrix.diagonal_apply_eq, QuaternionAlgebra.re_add, hcoe]
+  ring
+
+private theorem example_1163_mat_eq_diag :
+    (Matrix.of fun i j : Fin 2 ↦
+        if i = j then (if i = 0 then (-1 : ℍ[ℝ]) else (-2 : ℍ[ℝ])) else 0) =
+      Matrix.diagonal (fun i : Fin 2 ↦ ((if i = 0 then (-1 : ℝ) else (-2 : ℝ) : ℝ) : ℍ[ℝ])) := by
+  refine Matrix.ext fun i j ↦ ?_; fin_cases i <;> fin_cases j <;> simp; norm_cast
+
+private theorem real_diag2_sum_eq_of_unitary_conj {φ : ℍ[ℝ]}
+    (hφ : φ ∈ unitQuaternions \ pureUnitQuaternions)
+    {U : Matrix (Fin 2) (Fin 2) ℍ[ℝ]} (hU : U ∈ unitary (Matrix (Fin 2) (Fin 2) ℍ[ℝ]))
+    {a b : Fin 2 → ℝ}
+    (hconj : U * rightScalarMul (Matrix.diagonal fun i ↦ (a i : ℍ[ℝ])) (star φ) * Uᴴ =
+      rightScalarMul (Matrix.diagonal fun i ↦ (b i : ℍ[ℝ])) (star φ)) :
+    a 0 + a 1 = b 0 + b 1 := by
+  have htr := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℍ[ℝ] ↦ (M.trace).re) hconj
+  rw [trace_re_unitary_conj hU, trace_re_rightScalarMul_diag2,
+    trace_re_rightScalarMul_diag2] at htr
+  exact mul_right_cancel₀ (fun h0 ↦ hφ.2 ⟨hφ.1, h0⟩) htr
+
+/-- Example 3.17 (trace obstruction on
+$\mathbb{S}^3 \setminus \mathbb{S}$): for every $\phi \in \mathbb{S}^3 \setminus \mathbb{S}$
+(including $\phi = \pm 1$), any real diagonal matrix $D = \mathrm{diag}(d_0, d_1)$ satisfying
+$D = U A U^{*\phi}$ for $A = \mathrm{diag}(-1, -2)$ and unitary $U \in \mathrm{U}_2(\mathbb{H})$ has
+$d_0 + d_1 = -3$. -/
+theorem example_1163_real_diag_sum_eq_neg_three {φ : ℍ[ℝ]}
+    (hφ : φ ∈ unitQuaternions \ pureUnitQuaternions)
+    {U : Matrix (Fin 2) (Fin 2) ℍ[ℝ]} (hU : U ∈ unitary (Matrix (Fin 2) (Fin 2) ℍ[ℝ]))
+    {d : Fin 2 → ℝ}
+    (hD : U * (Matrix.of fun i j : Fin 2 ↦
+        if i = j then (if i = 0 then (-1 : ℍ[ℝ]) else (-2 : ℍ[ℝ])) else 0) *
+        phiConjTranspose φ U =
+      Matrix.diagonal (fun i ↦ (d i : ℍ[ℝ]))) :
+    d 0 + d 1 = -3 := by
+  rw [example_1163_mat_eq_diag] at hD
+  have hconj := congrArg (fun M ↦ rightScalarMul M (star φ)) hD
+  rw [mul_phiConjTranspose_eq_rightScalarMul hφ.1] at hconj
+  have hsum := real_diag2_sum_eq_of_unitary_conj hφ hU hconj
+  norm_num at hsum; exact hsum.symm
+
+/-- Symmetric form of `example_1163_real_diag_sum_eq_neg_three`: if
+$A = U \mathrm{diag}(d_0, d_1) U^{*\phi}$ for $\phi \in \mathbb{S}^3 \setminus \mathbb{S}$ and
+unitary $U \in \mathrm{U}_2(\mathbb{H})$, then $d_0 + d_1 = -3$. -/
+theorem example_1163_real_diag_sum_eq_neg_three_symm {φ : ℍ[ℝ]}
+    (hφ : φ ∈ unitQuaternions \ pureUnitQuaternions)
+    {U : Matrix (Fin 2) (Fin 2) ℍ[ℝ]} (hU : U ∈ unitary (Matrix (Fin 2) (Fin 2) ℍ[ℝ]))
+    {d : Fin 2 → ℝ}
+    (hD : (Matrix.of fun i j : Fin 2 ↦
+        if i = j then (if i = 0 then (-1 : ℍ[ℝ]) else (-2 : ℍ[ℝ])) else 0) =
+      U * Matrix.diagonal (fun i ↦ (d i : ℍ[ℝ])) * phiConjTranspose φ U) :
+    d 0 + d 1 = -3 := by
+  rw [example_1163_mat_eq_diag] at hD
+  have hconj := congrArg (fun M ↦ rightScalarMul M (star φ)) hD
+  rw [mul_phiConjTranspose_eq_rightScalarMul hφ.1] at hconj
+  have hsum := real_diag2_sum_eq_of_unitary_conj hφ hU hconj.symm
+  norm_num at hsum; exact hsum
+
+/-- Example 3.17 (main conclusion): for every
+$\phi \in \mathbb{S}^3 \setminus \mathbb{S}$ (including $\phi = \pm 1$), the $\phi$-Hermitian
+matrix $A = \mathrm{diag}(-1, -2)$ cannot be transformed into a nonnegative real diagonal matrix
+under unitary $\phi$-congruence (in either direction). -/
+theorem example_1163_not_areUnitaryPhiCongruent_nonneg_diag {φ : ℍ[ℝ]}
+    (hφ : φ ∈ unitQuaternions \ pureUnitQuaternions) :
+    let A : Matrix (Fin 2) (Fin 2) ℍ[ℝ] :=
+      Matrix.of fun i j : Fin 2 ↦
+        if i = j then (if i = 0 then (-1 : ℍ[ℝ]) else (-2 : ℍ[ℝ])) else 0
+    IsPhiHermitian φ A ∧
+      (¬ ∃ d : Fin 2 → ℝ, (∀ i : Fin 2, 0 ≤ d i) ∧
+        AreUnitaryPhiCongruent φ A (Matrix.diagonal (fun i ↦ (d i : ℍ[ℝ])))) ∧
+      (¬ ∃ d : Fin 2 → ℝ, (∀ i : Fin 2, 0 ≤ d i) ∧
+        AreUnitaryPhiCongruent φ (Matrix.diagonal (fun i ↦ (d i : ℍ[ℝ]))) A) := by
+  intro A
+  refine ⟨?_, ?_, ?_⟩
+  · rw [isPhiHermitian_iff, show A = Matrix.diagonal (fun k : Fin 2 ↦
+        ((if k = 0 then (-1 : ℝ) else (-2 : ℝ) : ℝ) : ℍ[ℝ])) from example_1163_mat_eq_diag]
+    refine Matrix.ext fun i j ↦ ?_
+    fin_cases i <;> fin_cases j <;>
+      simp [phiConjTranspose_apply, Quaternion.star_coe, ← quatPhiConj_def,
+        quatPhiConj_coe hφ.1, star_mul_self_of_mem_unitQuaternions hφ.1]
+  · rintro ⟨d, hd, U, hU, hD⟩
+    linarith [hd 0, hd 1, example_1163_real_diag_sum_eq_neg_three hφ hU hD]
+  · rintro ⟨d, hd, U, hU, hD⟩
+    linarith [hd 0, hd 1, example_1163_real_diag_sum_eq_neg_three_symm hφ hU hD.symm]
 
 end Lemma11201AndExample1163
 

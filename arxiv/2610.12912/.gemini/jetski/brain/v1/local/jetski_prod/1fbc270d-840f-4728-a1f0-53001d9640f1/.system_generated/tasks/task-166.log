@@ -1,0 +1,6 @@
+✔ [15490/15492] Built Papers.arxiv_2610_12912.GroupFamilies (5.1s)
+Build completed successfully (15492 jobs).
+duplicate-declarations: checked 12 local modules and 10149 dependency modules; no duplicate declarations.
+axioms: audited 1664 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.GroupTheory.FiniteSimpleGroup.finite_isSimpleGroup_and_natCard_eq_iff"]
+ALL_OK

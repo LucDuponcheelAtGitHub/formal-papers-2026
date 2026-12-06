@@ -21,7 +21,7 @@ Constructs an explicit binary channel-metric pair `(altChannel, altMetric)` unde
 axioms with strictly positive metric bounded by `1` and uniform integrability (`IsNormMismatchUI`)
 for every input distribution sequence, whose maximized normalized expected mismatched information
 density equals `0` at odd blocklengths and at least `log 2 / 2` at positive even blocklengths,
-refuting the monotonicity and convergence claim in `\label{Cor:Exp}` (`TIT_vsub.tex`, line 555).
+refuting the monotonicity and convergence claim in Corollary 1 (`TIT_vsub.tex`, line 555).
 
 ## Main declarations
 
@@ -30,12 +30,12 @@ refuting the monotonicity and convergence claim in `\label{Cor:Exp}` (`TIT_vsub.
 ## Source correspondence
 
 In `TIT_vsub.tex`:
-- `\label{Cor:Exp}` (proof claim at line 555):
+- Corollary 1 (proof claim at line 555):
   `corExp_sup_seq_not_monotone_and_not_convergent`.
 
 ## Formalization Notes
 
-- The proof of `\label{Cor:Exp}` (`TIT_vsub.tex`, line 555) asserts that
+- The proof of Corollary 1 (`TIT_vsub.tex`, line 555) asserts that
   `sup_{P_{X^n}} (1/n) E[i_{q^n}(X^n, Y^n)]` is non-decreasing in `n` and hence converges.
   `corExp_sup_seq_not_monotone_and_not_convergent` exhibits a general channel-metric sequence
   satisfying all standing hypotheses (including uniform integrability) on which the supremum
@@ -65,7 +65,7 @@ private lemma log_four_eq_ennreal_log : (Real.log 4 : EReal) = ENNReal.log (4 : 
 
 end Helpers
 
-/-! ### Alternating channel-metric counterexample for `Cor:Exp` -/
+/-! ### Alternating channel-metric counterexample for Corollary 1 -/
 
 section CorExpMonotonicity
 
@@ -324,7 +324,7 @@ private lemma alt_even_unif_lower {m : ℕ} (hm : 1 ≤ m) :
     nlinarith [log_two_pos]
   exact h1.trans (mul_le_mul_of_nonneg_left hsum_ge (inv_nonneg.mpr hn_pos.le))
 
-/-- Explicit counterexample (`\label{Cor:Exp}` proof claim): there exist a binary channel
+/-- Explicit counterexample (Corollary 1 proof claim): there exist a binary channel
 sequence `W` and metric sequence `q` with `0 < q n x y ≤ 1` and uniform integrability
 `IsNormMismatchUI W q P` for every input distribution sequence `P`, such that the maximized
 normalized expected mismatched information density equals `0` at every odd blocklength `2 * m + 1`

@@ -156,6 +156,7 @@ inductive HyBBIExtDerives {K : Type u} {N : Type v} (Ax : Set (HyBBIFormula K N)
       HyBBIExtDerives Ax ((HyBBIFormula.at i (α.septraction β)).imp γ)
 
 /-- Base axiomatic Hybrid BBI ($\mathbf{HyBBI}$). -/
+@[nolint defsWithUnderscore]
 abbrev HyBBIDerives {K : Type u} {N : Type v} (φ : HyBBIFormula K N) : Prop :=
   HyBBIExtDerives (∅ : Set (HyBBIFormula K N)) φ
 
@@ -202,7 +203,8 @@ theorem of_cpc {φ : HyBBIFormula K N}
   | mp _ _ ih1 ih2 => exact .mp ih1 ih2
 
 /-- Structural embedding of a `HyBBIFormula` as a `PropForm (HyBBIFormula K N)`. -/
-@[expose] def toPropForm : HyBBIFormula K N → PropForm (HyBBIFormula K N)
+@[expose, nolint defsWithUnderscore]
+def toPropForm : HyBBIFormula K N → PropForm (HyBBIFormula K N)
   | .top => .top
   | .bot => .bot
   | .neg φ => (toPropForm φ).neg
@@ -378,7 +380,8 @@ theorem at_imp (i : N) {φ ψ : HyBBIFormula K N} (h : HyBBIExtDerives Ax (φ.im
   .mp (.axAtK i φ ψ) (.genAt i h)
 
 /-- Homomorphic interpretation of a `BBIFormula (HyBBIFormula K N)` into `HyBBIFormula K N`. -/
-@[expose] def evalBBI : BBIFormula (HyBBIFormula K N) → HyBBIFormula K N
+@[expose, nolint defsWithUnderscore]
+def evalBBI : BBIFormula (HyBBIFormula K N) → HyBBIFormula K N
   | .var φ => φ
   | .top => .top
   | .bot => .bot
@@ -613,7 +616,7 @@ end HyBBIExtDerives
 
 end HybridBBICalculus
 
-section RawHyBBISoundnessErratum
+section RawHyBBISoundnessCounterexamples
 
 /-- Unconstrained Hilbert rules for Hybrid BBI omitting the distinctness side condition $k \neq k'$
 in `sr1` (`Paste *`) and `sr2` (`Paste -⊛`). -/
@@ -800,6 +803,6 @@ theorem not_hyBBIRawDerives_sound :
     fun hd ↦ hRefSep (HyBBIExtDerives.validOnFrame twoElemXorFrame hd),
     fun hd ↦ hRefSept (HyBBIExtDerives.validOnFrame twoElemXorFrame hd)⟩
 
-end RawHyBBISoundnessErratum
+end RawHyBBISoundnessCounterexamples
 
 end Papers.arxiv_2608_07203

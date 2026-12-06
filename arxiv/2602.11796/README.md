@@ -33,16 +33,14 @@ verified with zero `sorry`s under **standard Lean axioms** (`propext`, `Classica
     (`thmfrdiv_card_le`), and homogeneous spread approximation (`homogeneous_spread_approx`)
     use the canonical upstream `PaperLib` modules under standard Lean axioms.
 - **Clarifications and repaired minor discrepancies**: Seven minor issues in `diversity.tex`
-  (derangement sum sign/index at line 134, equality clause of `\label{thmfrdiv}` on `Fin 7`,
-  monotonicity/sign of `|E_k|` at line 145, small-`n` guard for `\label{doubleder}`, `1 < rδ`
-  guard in `\label{spreadtheorem}`, missing `(t - 1)` factor in `\label{thmapprox}` (iii),
-  and `q₂ ≤ 0.75 n` in `\label{leminters}`) are proved as explicit counterexamples under standard
+  (derangement sum sign/index at line 134, equality clause of Theorem 1 on `Fin 7`,
+  monotonicity/sign of `|E_k|` at line 145, small-`n` guard for Lemma 5, `1 < rδ` and
+  `mδ ≤ 1` guards in Theorem 7, missing `(t - 1)` factor in Theorem 9 (iii),
+  and `q₂ ≤ 0.75 n` in Lemma 10) are proved as explicit counterexamples under standard
   Lean axioms and sharply repaired; see [Formalization Notes](#formalization-notes).
 
 ## Module Map (`Papers/arxiv_2602_11796/`)
 
-- [`Papers/arxiv_2602_11796.lean`](Papers/arxiv_2602_11796/) — Umbrella module exporting all
-  submodules below.
 - [`Defs.lean`](Papers/arxiv_2602_11796/Defs.lean) — Permutation stars, degrees, diversity, family isomorphism, partial
   permutations, `HFamily`, `hittingPermFamily`, `EFamily`, cross-intersection, and normalization.
 - [`SpreadLemma.lean`](Papers/arxiv_2602_11796/SpreadLemma.lean) — Stoeckl Spread Lemma (`stoeckl_spread_lemma`),
@@ -60,7 +58,7 @@ verified with zero `sorry`s under **standard Lean axioms** (`propext`, `Classica
 - [`WangXiao.lean`](Papers/arxiv_2602_11796/WangXiao.lean) — Proof of `wang_xiao_diversity_le` (`2 ^ 110 ≤ n`).
 - [`SpreadApprox.lean`](Papers/arxiv_2602_11796/SpreadApprox.lean) — Asymmetric homogeneous spread approximation
   (`thmapprox`), cross-intersection lemma (`leminters`), remainder bounds (`rem₁_card_le`,
-  `rem₂_card_le`), and the `\label{thmapprox}` (iii) counterexample.
+  `rem₂_card_le`), and the Theorem 9 (iii) counterexample.
 - [`CaseTwo.lean`](Papers/arxiv_2602_11796/CaseTwo.lean) — Maximal normalized family (`exists_normalized_maximal_family`),
   `t = k` uniqueness (`eq_eFamily_of_t_eq_k`), minimal hitting-set bound (`hitsets_card_le`), and
   Case 2 (`case_two_card_lt`).
@@ -81,7 +79,7 @@ Eduard Inozemtsev and Andrey Kupavskii, *Frankl's diversity theorem for permutat
 (`arXiv:2602.11796`, `diversity.tex`), together with a
 machine-checked counterexample under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) and the corresponding sharp repaired theorem used in the formalization. All
-main claims of the paper (including Theorem `\ref{diversity}` for `2 ^ 1000 ≤ n`) hold after
+main claims of the paper (including Theorem 2 for `2 ^ 1000 ≤ n`) hold after
 these repairs.
 
 1. **Derangement inclusion-exclusion formula (`diversity.tex:134`)**
@@ -96,7 +94,7 @@ these repairs.
      (`abs_numDerangements_sub_div_exp_le` in `ExactSize.lean` using
      `PaperLib.Combinatorics.Derangements.Rencontre`).
 
-2. **Equality characterization in Frankl–Kupavskii–Zakharov set diversity (`\label{thmfrdiv}`, `diversity.tex:115-119`)**
+2. **Equality characterization in Frankl–Kupavskii–Zakharov set diversity (Theorem 1, `diversity.tex:115-119`)**
    - **Source text**: States that equality in
      `|\FF| ≤ \binom{n-1}{m-1} + \binom{n-k-1}{m-k} - \binom{n-k-1}{m-1}`
      for `3 ≤ k ≤ m` and `n > 2m` is possible only if `\FF` is isomorphic to `\m A_k`.
@@ -129,7 +127,7 @@ these repairs.
      for `6 ≤ n, 2 ≤ k ≤ n - 4` (`card_eFamily_n_sub_three_lt`) and `#(EFamily n (n - 3)) ≤ #(EFamily n k)`
      for `5 ≤ n, 2 ≤ k ≤ n - 3` (`card_eFamily_n_sub_three_le`).
 
-4. **Double-derangement lower bound (`\label{doubleder}`, `diversity.tex:300-306`)**
+4. **Double-derangement lower bound (Lemma 5, `diversity.tex:300-306`)**
    - **Source text**: States `|\Sigma_{\overline{\sigma}, \overline{\pi}}[(x_1, y_1), (x_2, y_2)]| ≥ (n-2)!/e^2 - 2(n-3)!/e^2`
      without a lower bound on `n`.
    - **Discrepancy**: At `n = 5`, taking `s₁ = (0 1)`, `s₂ = (0 1)(3 4)`, and `{p, q} = {(0,0), (1,1)}`
@@ -142,7 +140,7 @@ these repairs.
      alternating-sum estimates in `DoubleDerangementAnalytic.lean`, avoiding any unquantified
      asymptotic ménage citation).
 
-5. **Spread Lemma (`\label{spreadtheorem}`, `diversity.tex:433-438`)**
+5. **Spread Lemma (Theorem 7, `diversity.tex:433-438`)**
    - **Source text**: States Stoeckl's Spread Lemma for `n, k, r, m ≥ 1` and `δ > 0` without
      requiring `r δ > 1`.
    - **Discrepancy**: Without `1 < r δ`, the denominator `log₂(r δ)` can be non-positive; at
@@ -151,9 +149,10 @@ these repairs.
    - **Formalized counterexample**:
      `Papers.arxiv_2602_11796.spreadtheorem_unguarded_counterexample` (`Diversity.lean`).
    - **Sharp repair**: `Papers.arxiv_2602_11796.stoeckl_spread_lemma` (`SpreadLemma.lean`)
-     adds the standard hypothesis `1 < r * δ` (from `PaperLib.Combinatorics.BooleanFunction.SpreadThreshold`).
+     adds the standard hypotheses `1 < r * δ` and `m * δ ≤ 1` (using `pBiasedMeasure` from
+     `PaperLib.Combinatorics.BooleanFunction.SpreadThreshold`).
 
-6. **Asymmetric spread approximation remainder bound (`\label{thmapprox}` (iii), `diversity.tex:467-468`)**
+6. **Asymmetric spread approximation remainder bound (Theorem 9 (iii), `diversity.tex:467-468`)**
    - **Source text**: Item (iii) states `|\FF'_i| ≤ τ_i^{-q_i - 1} n_i!` for both `i ∈ {1, 2}`,
      where `n_2 = t - 1`, `|\Sigma_{n_1}| = (n - 1)!`, and `\FF_2` lives inside the family of
      `(t - 2)`-element partial permutations on `[2, t]`.
@@ -171,8 +170,8 @@ these repairs.
      ambient size `(t - 1) * (t - 1)!`, giving `(#\FF'_2 : ℝ) ≤ τ₂^{-(q₂ + 1)} * (t - 1) * (t - 1)!`;
      the downstream remainder bound `rem₂_card_le` still proves `#\FF'_2 ≤ (k - 1)!` cleanly.
 
-7. **Parameter bound `q₂ ≤ 0.75 n` in Lemma `\ref{leminters}` (`diversity.tex:499`)**
-   - **Source text**: The proof of Lemma `\ref{leminters}` claims
+7. **Parameter bound `q₂ ≤ 0.75 n` in Lemma 10 (`diversity.tex:499`)**
+   - **Source text**: The proof of Lemma 10 claims
      `q₂ = \lceil 1.1(t - k) \rceil ≤ 0.75 n`.
    - **Discrepancy**: Inside Case 3 (`n ≤ 10000 k^2`, `k < t ≤ 4k`), for every `n ≥ 100` one
      can take `k = \lfloor (n + 3)/4 \rfloor` and `t = n`, giving `t ≤ 4k` while

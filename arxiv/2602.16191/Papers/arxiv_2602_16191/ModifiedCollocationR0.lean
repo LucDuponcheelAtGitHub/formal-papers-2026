@@ -15,6 +15,11 @@ public import Papers.arxiv_2602_16191.CollocationR0Deriv
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import TauCeti.Analysis.Calculus.ContDiff.ClosedInterval
 import TauCeti.Analysis.Calculus.IteratedDeriv.Within
 import TauCeti.MeasureTheory.Function.Lp.Norm
@@ -24,13 +29,16 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 Formalizes the `r = 0` Kulkarni--Nidhin Proposition 3.7 fourth-order bound
 `‖K (I - Q_n) K (I - Q_n) x‖ ≤ C ‖x‖_{2,∞} h^4` (assuming piecewise-`C^1` regularity of
-`\partial_{ss} \kappa_i`), used in `CollocationRates.lean` to prove `Lemma \ref{lem4}` and
-`Theorem \ref{tc2}` at `r = 0`.
+`\partial_{ss} \kappa_i`), used in `CollocationRates.lean` to prove Lemma 4.8 and
+Theorem 4.10 at `r = 0`, together with the sharp `C^2` counterexample kernel family showing that
+`IsGreensKernel 0` alone is insufficient for `O(h^4)`.
 
 * `interpProjFun_r0_eq_midpoint`: cellwise midpoint evaluation of `Q_n` at `r = 0`.
 * `hasDerivAt_kernelDerivTerm0_on_cell`: interior cell derivative `(K (I - Q_n) x)'`.
 * `norm_fredholmLInfOp_sub_interpProj_sq_r0_le_four`: `O(h^4)` estimate via Taylor expansion
   and midpoint antisymmetry on off-diagonal cells.
+* `isGreensKernel_r0Kern`, `r0Kern_first_op_eq`: `IsGreensKernel 0` kernel and its exact tail
+  projection formula on dyadic meshes `n = 2^{q+1}` (lower bound proved in `CollocationRates.lean`).
 -/
 
 public section
@@ -863,6 +871,539 @@ theorem norm_fredholmLInfOp_sub_interpProj_sq_r0_le_four
     _ ≤ C_tot * (normC2r2 0 x * (meshStep n) ^ 4) :=
         mul_le_mul_of_nonneg_right (by dsimp only [C_tot]; linarith) hnn
     _ = C_tot * normC2r2 0 x * (meshStep n) ^ 4 := by ring
+
+section R0Counterexample
+
+/-- Dyadic cosine frequency `2π · 2^{p + 1}` for the `r = 0` counterexample kernel. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def r0Freq (p : ℕ) : ℝ := 2 * Real.pi * (2 : ℝ) ^ (p + 1)
+
+/-- Fourier coefficient `((p + 1)² · r0Freq p²)⁻¹` for the `r = 0` counterexample kernel. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def r0Coeff (p : ℕ) : ℝ := ((p + 1 : ℝ) ^ 2 * r0Freq p ^ 2)⁻¹
+
+/-- `p`-th sine mode `r0Coeff p * sin(r0Freq p * u)` in the `r = 0` counterexample kernel. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def r0Term (p : ℕ) (u : ℝ) : ℝ :=
+  r0Coeff p * Real.sin (r0Freq p * u)
+
+/-- `C²` kernel profile `1000 - ∑' p, r0Term p u` for the `r = 0` sharpness counterexample. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def r0Kern (u : ℝ) : ℝ := 1000 - ∑' p : ℕ, r0Term p u
+
+theorem r0Freq_def (p : ℕ) : r0Freq p = 2 * Real.pi * (2 : ℝ) ^ (p + 1) := rfl
+theorem r0Coeff_def (p : ℕ) : r0Coeff p = ((p + 1 : ℝ) ^ 2 * r0Freq p ^ 2)⁻¹ := rfl
+theorem r0Term_def (p : ℕ) (u : ℝ) : r0Term p u = r0Coeff p * Real.sin (r0Freq p * u) := rfl
+theorem r0Kern_def (u : ℝ) : r0Kern u = 1000 - ∑' p : ℕ, r0Term p u := rfl
+
+theorem r0Freq_pos (p : ℕ) : 0 < r0Freq p := by rw [r0Freq_def]; positivity
+
+theorem r0Freq_ge (p : ℕ) : 12 ≤ r0Freq p := by
+  have hpi : 3 < Real.pi := Real.pi_gt_three
+  have h2 : (2 : ℝ) ≤ (2 : ℝ) ^ (p + 1) := by
+    have : (1 : ℝ) ≤ (2 : ℝ) ^ p := one_le_pow₀ (by norm_num)
+    rw [pow_succ]; linarith
+  rw [r0Freq_def]; nlinarith
+
+theorem r0Coeff_pos (p : ℕ) : 0 < r0Coeff p := by
+  have := r0Freq_pos p; rw [r0Coeff_def]; positivity
+
+theorem summable_inv_succ_sq : Summable (fun p : ℕ ↦ ((p + 1 : ℝ) ^ 2)⁻¹) := by
+  have h : Summable (fun p : ℕ ↦ ((p : ℝ) ^ 2)⁻¹) :=
+    Real.summable_nat_pow_inv.mpr (by norm_num : 1 < 2)
+  simpa [Nat.cast_add] using (summable_nat_add_iff 1).mpr h
+
+private lemma r0Coeff_mul_freq_le (p : ℕ) :
+    r0Coeff p * r0Freq p ≤ ((p + 1 : ℝ) ^ 2)⁻¹ := by
+  have h1 : 1 ≤ r0Freq p := by linarith [r0Freq_ge p]
+  have hp : (0 : ℝ) < (p + 1 : ℝ) ^ 2 := by positivity
+  have heq : r0Coeff p * r0Freq p = ((p + 1 : ℝ) ^ 2 * r0Freq p)⁻¹ := by
+    have hf := (r0Freq_pos p).ne'
+    rw [r0Coeff_def]; field_simp [hf]
+  rw [heq]
+  exact inv_anti₀ hp (le_mul_of_one_le_right hp.le h1)
+
+theorem r0Coeff_le_inv_sq (p : ℕ) : r0Coeff p ≤ ((p + 1 : ℝ) ^ 2)⁻¹ := by
+  have h1 : 1 ≤ r0Freq p := by linarith [r0Freq_ge p]
+  calc r0Coeff p ≤ r0Coeff p * r0Freq p := le_mul_of_one_le_right (r0Coeff_pos p).le h1
+    _ ≤ ((p + 1 : ℝ) ^ 2)⁻¹ := r0Coeff_mul_freq_le p
+
+private lemma r0Term_deriv (p : ℕ) (u : ℝ) :
+    HasDerivAt (r0Term p) (r0Coeff p * r0Freq p * Real.cos (r0Freq p * u)) u := by
+  have hlin : HasDerivAt (fun v ↦ r0Freq p * v) (r0Freq p) u := by
+    simpa using (hasDerivAt_id u).const_mul (r0Freq p)
+  have hsin := ((Real.hasDerivAt_sin (r0Freq p * u)).comp u hlin).const_mul (r0Coeff p)
+  exact (hsin.congr_deriv (by ring)).congr_of_eventuallyEq
+    (Eventually.of_forall fun v ↦ r0Term_def p v)
+
+private lemma r0Term_deriv2 (p : ℕ) (u : ℝ) :
+    HasDerivAt (fun v ↦ r0Coeff p * r0Freq p * Real.cos (r0Freq p * v))
+      (-(r0Coeff p * r0Freq p ^ 2 * Real.sin (r0Freq p * u))) u := by
+  have hlin : HasDerivAt (fun v ↦ r0Freq p * v) (r0Freq p) u := by
+    simpa using (hasDerivAt_id u).const_mul (r0Freq p)
+  have hcos := (Real.hasDerivAt_cos (r0Freq p * u)).comp u hlin
+  exact (hcos.const_mul (r0Coeff p * r0Freq p)).congr_deriv (by ring)
+
+theorem contDiff_r0Kern : ContDiff ℝ 2 r0Kern := by
+  change ContDiff ℝ 2 fun u ↦ 1000 - ∑' p : ℕ, r0Term p u
+  refine contDiff_const.sub (contDiff_tsum (α := ℕ) (f := r0Term)
+    (v := fun _ p ↦ ((p + 1 : ℝ) ^ 2)⁻¹) ?_ ?_ ?_)
+  · exact fun p ↦ contDiff_const.mul (Real.contDiff_sin.comp (contDiff_const.mul contDiff_id))
+  · exact fun _ _ ↦ summable_inv_succ_sq
+  · intro k p u hk
+    rcases k with _ | _ | _ | k
+    · rw [norm_iteratedFDeriv_zero, Real.norm_eq_abs, r0Term_def, abs_mul,
+        abs_of_pos (r0Coeff_pos p)]
+      exact (mul_le_of_le_one_right (r0Coeff_pos p).le (Real.abs_sin_le_one _)).trans
+        (r0Coeff_le_inv_sq p)
+    · rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv, iteratedDeriv_one,
+        (r0Term_deriv p u).deriv, Real.norm_eq_abs, abs_mul,
+        abs_of_nonneg (mul_nonneg (r0Coeff_pos p).le (r0Freq_pos p).le)]
+      exact (mul_le_of_le_one_right (mul_nonneg (r0Coeff_pos p).le (r0Freq_pos p).le)
+        (Real.abs_cos_le_one _)).trans (r0Coeff_mul_freq_le p)
+    · rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv, iteratedDeriv_succ, iteratedDeriv_one,
+        show deriv (r0Term p) = fun v ↦ r0Coeff p * r0Freq p * Real.cos (r0Freq p * v) from
+          funext fun v ↦ (r0Term_deriv p v).deriv,
+        (r0Term_deriv2 p u).deriv, Real.norm_eq_abs, abs_neg, abs_mul,
+        abs_of_nonneg (mul_nonneg (r0Coeff_pos p).le (sq_nonneg _))]
+      have hsq : r0Coeff p * r0Freq p ^ 2 = ((p + 1 : ℝ) ^ 2)⁻¹ := by
+        have hf := (r0Freq_pos p).ne'
+        rw [r0Coeff_def]; field_simp [hf]
+      rw [hsq]
+      exact mul_le_of_le_one_right (by positivity) (Real.abs_sin_le_one _)
+    · exfalso
+      have : (k + 3 : ℕ) ≤ 2 := by exact_mod_cast hk
+      omega
+
+theorem interpProjFun_r0_eq_midpoint_part {n : ℕ} (hn : 1 ≤ n) (f : ℝ → ℝ) (j : Fin n)
+    {t : ℝ} (ht : t ∈ subIntervalPart n hn j) :
+    interpProjFun n 0 hn f t = f ((gridPt n j.1 + gridPt n (j.1 + 1)) / 2) := by
+  rw [interpProjFun_eq_eval_subInterpPoly f ht, subInterpPoly_def, Lagrange.interpolate_apply,
+    Polynomial.eval_finsetSum]
+  have huniv : (Finset.univ : Finset (Fin (2 * 0 + 1))) = {0} := by ext z; simp
+  rw [huniv, Finset.sum_singleton]
+  have hbas : Lagrange.basis ({0} : Finset (Fin (2 * 0 + 1))) (collocNode n 0 j) 0 = 1 := by
+    simp [Lagrange.basis]
+  rw [hbas, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_one, mul_one]
+  congr 1; simp only [collocNode_def, affineFromUnit_def, refNode_zero, gridPt_succ]; ring
+
+private lemma r0_sin_subinterval_integral {n : ℕ} (_hn : 1 ≤ n) (p : ℕ) (s : ℝ) (k : Fin n) :
+    let w := r0Freq p
+    let m := (gridPt n k.1 + gridPt n (k.1 + 1)) / 2
+    ∫ t in gridPt n k.1..gridPt n (k.1 + 1), Real.sin (w * (s + t)) * (t - m) =
+      -(meshStep n / (2 * w)) *
+          (Real.cos (w * (s + gridPt n (k.1 + 1))) + Real.cos (w * (s + gridPt n k.1))) +
+        (Real.sin (w * (s + gridPt n (k.1 + 1))) - Real.sin (w * (s + gridPt n k.1))) / w ^ 2 := by
+  intro w m
+  let G : ℝ → ℝ := fun t ↦
+    -(t - m) * Real.cos (w * (s + t)) / w + Real.sin (w * (s + t)) / w ^ 2
+  have hG : ∀ t ∈ uIcc (gridPt n k.1) (gridPt n (k.1 + 1)),
+      HasDerivAt G (Real.sin (w * (s + t)) * (t - m)) t := fun t _ ↦ by
+    have hw : w ≠ 0 := (r0Freq_pos p).ne'
+    have h1 : HasDerivAt (fun v : ℝ ↦ -(v - m)) (-1) t :=
+      ((hasDerivAt_id t).sub_const m).fun_neg
+    have harg : HasDerivAt (fun v : ℝ ↦ w * (s + v)) w t := by
+      simpa using ((hasDerivAt_const t s).add (hasDerivAt_id t)).const_mul w
+    have h2 := (Real.hasDerivAt_cos (w * (s + t))).comp t harg
+    have h3 := (Real.hasDerivAt_sin (w * (s + t))).comp t harg
+    refine (((h1.mul h2).div_const w).add (h3.div_const (w ^ 2))).congr_deriv ?_
+    dsimp only [Function.comp_def]; field_simp [hw]; ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hG
+    (((Real.continuous_sin.comp (continuous_const.mul (continuous_const.add continuous_id))).mul
+      (continuous_id.sub continuous_const)).intervalIntegrable _ _)]
+  have ha : gridPt n k.1 - m = -(meshStep n / 2) := by
+    dsimp [m]; rw [gridPt_succ]; ring
+  have hb : gridPt n (k.1 + 1) - m = meshStep n / 2 := by
+    dsimp [m]; rw [gridPt_succ]; ring
+  have hw : w ≠ 0 := (r0Freq_pos p).ne'
+  dsimp only [G]; rw [ha, hb]; field_simp [hw]; ring
+
+theorem r0Freq_sin_periodic (p : ℕ) (x : ℝ) :
+    Real.sin (r0Freq p * (x + 1)) = Real.sin (r0Freq p * x) := by
+  have heq : r0Freq p * (x + 1) = r0Freq p * x + ((2 ^ (p + 1) : ℕ) : ℝ) * (2 * Real.pi) := by
+    rw [r0Freq_def]; push_cast; ring
+  rw [heq, Real.sin_add_nat_mul_two_pi]
+
+theorem r0Freq_cos_periodic (p : ℕ) (x : ℝ) :
+    Real.cos (r0Freq p * (x + 1)) = Real.cos (r0Freq p * x) := by
+  have heq : r0Freq p * (x + 1) = r0Freq p * x + ((2 ^ (p + 1) : ℕ) : ℝ) * (2 * Real.pi) := by
+    rw [r0Freq_def]; push_cast; ring
+  rw [heq, Real.cos_add_nat_mul_two_pi]
+
+private lemma r0_sum_mode_integral (q p : ℕ) (s : ℝ) :
+    let n : ℕ := 2 ^ (q + 1)
+    (∑ k : Fin n, ∫ t in gridPt n k.1..gridPt n (k.1 + 1),
+      r0Term p (s + t) * (t - (gridPt n k.1 + gridPt n (k.1 + 1)) / 2)) =
+      if q ≤ p then -(r0Coeff p / r0Freq p) * Real.cos (r0Freq p * s) else 0 := by
+  intro n
+  have hn : 1 ≤ n := Nat.one_le_pow _ _ (by norm_num)
+  have hpull : (∑ k : Fin n, ∫ t in gridPt n k.1..gridPt n (k.1 + 1),
+      r0Term p (s + t) * (t - (gridPt n k.1 + gridPt n (k.1 + 1)) / 2)) =
+      r0Coeff p * ∑ k : Fin n, ∫ t in gridPt n k.1..gridPt n (k.1 + 1),
+        Real.sin (r0Freq p * (s + t)) * (t - (gridPt n k.1 + gridPt n (k.1 + 1)) / 2) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr fun t _ ↦ ?_
+    rw [r0Term_def]; ring
+  rw [hpull]
+  simp_rw [r0_sin_subinterval_integral hn p s]
+  rw [Finset.sum_add_distrib]
+  have hsin_tel : (∑ k : Fin n, (Real.sin (r0Freq p * (s + gridPt n (k.1 + 1))) -
+      Real.sin (r0Freq p * (s + gridPt n k.1))) / r0Freq p ^ 2) = 0 := by
+    rw [← Finset.sum_div, Fin.sum_univ_eq_sum_range
+      (fun j ↦ Real.sin (r0Freq p * (s + gridPt n (j + 1))) -
+        Real.sin (r0Freq p * (s + gridPt n j))),
+      Finset.sum_range_sub (fun j ↦ Real.sin (r0Freq p * (s + gridPt n j))) n,
+      gridPt_self hn, gridPt_zero, add_zero, r0Freq_sin_periodic, sub_self, zero_div]
+  rw [hsin_tel, add_zero, ← Finset.mul_sum]
+  have hnh : (n : ℝ) * meshStep n = 1 := by
+    rw [meshStep_def]; field_simp [(Nat.cast_pos.mpr hn).ne']
+  by_cases hqp : q ≤ p
+  · simp only [hqp, ↓reduceIte]
+    have hcos_pt : ∀ j : ℕ, Real.cos (r0Freq p * (s + gridPt n j)) = Real.cos (r0Freq p * s) := by
+      intro j
+      have hgrid : gridPt n j = (j : ℝ) / (n : ℝ) := by
+        induction j with
+        | zero => simp
+        | succ m ih => rw [gridPt_succ, ih, meshStep_def]; push_cast; ring
+      have hpow : (2 : ℝ) ^ (p + 1) / (n : ℝ) = ((2 ^ (p - q) : ℕ) : ℝ) := by
+        dsimp [n]; push_cast
+        rw [show p + 1 = (q + 1) + (p - q) by omega, pow_add]
+        field_simp [pow_ne_zero (q + 1) (by norm_num : (2 : ℝ) ≠ 0)]
+      have heq : r0Freq p * (s + gridPt n j) =
+          r0Freq p * s + ((j * 2 ^ (p - q) : ℕ) : ℝ) * (2 * Real.pi) := by
+        rw [hgrid, mul_add, ← mul_div_assoc, ← mul_assoc, r0Freq_def]
+        rw [show 2 * Real.pi * (2 : ℝ) ^ (p + 1) * (j : ℝ) / (n : ℝ) =
+          (j : ℝ) * ((2 : ℝ) ^ (p + 1) / (n : ℝ)) * (2 * Real.pi) by ring, hpow]
+        push_cast; ring
+      rw [heq, Real.cos_add_nat_mul_two_pi]
+    have hsum_cos : (∑ k : Fin n, (Real.cos (r0Freq p * (s + gridPt n (k.1 + 1))) +
+        Real.cos (r0Freq p * (s + gridPt n k.1)))) = 2 * (n : ℝ) * Real.cos (r0Freq p * s) := by
+      simp_rw [hcos_pt, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      ring
+    rw [hsum_cos]
+    have hw : r0Freq p ≠ 0 := (r0Freq_pos p).ne'
+    calc r0Coeff p * (-(meshStep n / (2 * r0Freq p)) * (2 * (n : ℝ) * Real.cos (r0Freq p * s)))
+        = -((n : ℝ) * meshStep n) * (r0Coeff p / r0Freq p) * Real.cos (r0Freq p * s) := by
+            field_simp [hw]
+      _ = -(r0Coeff p / r0Freq p) * Real.cos (r0Freq p * s) := by rw [hnh]; ring
+  · simp only [hqp, ↓reduceIte]
+    have hpq : p < q := Nat.lt_of_not_le hqp
+    have hsin_prod : ∀ x y : ℝ, Real.sin (x + y) - Real.sin (x - y) =
+        2 * Real.cos x * Real.sin y := fun x y ↦ by
+      rw [Real.sin_add, Real.sin_sub]; ring
+    have hhalf_pos : 0 < Real.sin (r0Freq p * meshStep n / 2) := by
+      refine Real.sin_pos_of_pos_of_lt_pi (by positivity [r0Freq_pos p, meshStep_pos hn]) ?_
+      have h1 : r0Freq p * meshStep n / 2 = Real.pi * ((2 : ℝ) ^ (p + 1) / (n : ℝ)) := by
+        rw [r0Freq_def, meshStep_def]; ring
+      rw [h1]
+      have hstrict : (2 : ℝ) ^ (p + 1) / (n : ℝ) < 1 := by
+        rw [div_lt_one (by positivity)]
+        dsimp [n]; exact_mod_cast Nat.pow_lt_pow_right (by norm_num) (by omega)
+      nlinarith [Real.pi_pos]
+    have hstep : ∀ j : ℕ, r0Freq p * (s + gridPt n (j + 1)) - r0Freq p * meshStep n / 2 =
+        r0Freq p * (s + gridPt n j) + r0Freq p * meshStep n / 2 := fun j ↦ by
+      rw [gridPt_succ]; ring
+    have hsum0 : (∑ j ∈ Finset.range n, Real.cos (r0Freq p * (s + gridPt n j))) = 0 := by
+      have hmul : 2 * Real.sin (r0Freq p * meshStep n / 2) *
+          (∑ j ∈ Finset.range n, Real.cos (r0Freq p * (s + gridPt n j))) = 0 := by
+        rw [Finset.mul_sum]
+        calc ∑ j ∈ Finset.range n,
+              2 * Real.sin (r0Freq p * meshStep n / 2) * Real.cos (r0Freq p * (s + gridPt n j))
+            = ∑ j ∈ Finset.range n,
+                (Real.sin (r0Freq p * (s + gridPt n (j + 1)) - r0Freq p * meshStep n / 2) -
+                  Real.sin (r0Freq p * (s + gridPt n j) - r0Freq p * meshStep n / 2)) := by
+                refine Finset.sum_congr rfl fun j _ ↦ ?_
+                rw [hstep j, hsin_prod]; ring
+          _ = Real.sin (r0Freq p * (s + gridPt n n) - r0Freq p * meshStep n / 2) -
+                Real.sin (r0Freq p * (s + gridPt n 0) - r0Freq p * meshStep n / 2) :=
+              Finset.sum_range_sub
+                (fun j ↦ Real.sin (r0Freq p * (s + gridPt n j) - r0Freq p * meshStep n / 2)) n
+          _ = 0 := by
+              rw [gridPt_self hn, gridPt_zero, add_zero,
+                show r0Freq p * (s + 1) - r0Freq p * meshStep n / 2 =
+                  (r0Freq p * s - r0Freq p * meshStep n / 2) +
+                    ((2 ^ (p + 1) : ℕ) : ℝ) * (2 * Real.pi) by
+                  rw [r0Freq_def]; push_cast; ring,
+                Real.sin_add_nat_mul_two_pi, sub_self]
+      exact (mul_eq_zero.mp hmul).resolve_left (by positivity)
+    have hsum1 : (∑ j ∈ Finset.range n, Real.cos (r0Freq p * (s + gridPt n (j + 1)))) = 0 := by
+      have htel : (∑ j ∈ Finset.range n, (Real.cos (r0Freq p * (s + gridPt n (j + 1))) -
+          Real.cos (r0Freq p * (s + gridPt n j)))) = 0 := by
+        rw [Finset.sum_range_sub (fun j ↦ Real.cos (r0Freq p * (s + gridPt n j))) n,
+          gridPt_self hn, gridPt_zero, add_zero, r0Freq_cos_periodic, sub_self]
+      rw [Finset.sum_sub_distrib, hsum0, sub_zero] at htel; exact htel
+    have h1 : (∑ k : Fin n, Real.cos (r0Freq p * (s + gridPt n (k.1 + 1)))) = 0 := by
+      rw [Fin.sum_univ_eq_sum_range (fun j ↦ Real.cos (r0Freq p * (s + gridPt n (j + 1))))]
+      exact hsum1
+    have h0 : (∑ k : Fin n, Real.cos (r0Freq p * (s + gridPt n k.1))) = 0 := by
+      rw [Fin.sum_univ_eq_sum_range (fun j ↦ Real.cos (r0Freq p * (s + gridPt n j)))]; exact hsum0
+    rw [Finset.sum_add_distrib, h1, h0, add_zero, mul_zero, mul_zero]
+
+theorem summable_r0_tail (q : ℕ) :
+    Summable (fun p : ℕ ↦ r0Coeff (p + q) / r0Freq (p + q)) := by
+  refine Summable.of_nonneg_of_le (fun p ↦ by positivity [r0Coeff_pos (p + q), r0Freq_pos (p + q)])
+    (fun p ↦ ?_) ((summable_nat_add_iff q).mpr summable_inv_succ_sq)
+  exact (div_le_self (r0Coeff_pos _).le (by linarith [r0Freq_ge (p + q)])).trans
+    (r0Coeff_le_inv_sq _)
+
+theorem tsum_r0_tail_gt_le (q : ℕ) :
+    (∑' k : ℕ, r0Coeff (k + (q + 1)) / r0Freq (k + (q + 1))) ≤
+      (1 / 7 : ℝ) * (r0Coeff q / r0Freq q) := by
+  have hstep : ∀ k : ℕ,
+      r0Coeff (k + (q + 1)) / r0Freq (k + (q + 1)) ≤
+        (1 / 8 : ℝ) ^ (k + 1) * (r0Coeff q / r0Freq q) := fun k ↦ by
+    have hpow : r0Freq (k + (q + 1)) = (2 : ℝ) ^ (k + 1) * r0Freq q := by
+      rw [r0Freq_def, r0Freq_def, show k + (q + 1) + 1 = (q + 1) + (k + 1) by omega, pow_add]
+      ring
+    have hc : r0Coeff (k + (q + 1)) / r0Freq (k + (q + 1)) =
+        ((q + 1 : ℝ) ^ 2 / (k + (q + 1) + 1 : ℝ) ^ 2) *
+          ((1 / 8 : ℝ) ^ (k + 1) * (r0Coeff q / r0Freq q)) := by
+      have hf := (r0Freq_pos q).ne'
+      have hq1 : (q + 1 : ℝ) ≠ 0 := by positivity
+      have hk1 : (k + (q + 1) + 1 : ℝ) ≠ 0 := by positivity
+      rw [r0Coeff_def, r0Coeff_def, hpow]; push_cast
+      rw [show (1 / 8 : ℝ) = ((2 : ℝ) ^ 3)⁻¹ by norm_num, ← inv_pow, ← pow_mul]
+      field_simp [hf, hq1, hk1]
+      rw [← pow_mul, mul_comm (k + 1) 3, ← mul_pow]; norm_num
+    rw [hc]
+    have hfrac : (q + 1 : ℝ) ^ 2 / (k + (q + 1) + 1 : ℝ) ^ 2 ≤ 1 :=
+      (div_le_one (by positivity)).mpr (sq_le_sq' (by linarith) (by linarith))
+    exact mul_le_of_le_one_left (by positivity [r0Coeff_pos q, r0Freq_pos q]) hfrac
+  have hgeom_sum : Summable (fun k : ℕ ↦ (1 / 8 : ℝ) ^ k) :=
+    summable_geometric_of_lt_one (by norm_num) (by norm_num)
+  have hu_sum : Summable (fun k : ℕ ↦ (1 / 8 : ℝ) ^ (k + 1) * (r0Coeff q / r0Freq q)) := by
+    simp_rw [pow_succ']
+    exact (hgeom_sum.mul_left _).mul_right _
+  have hgeom : (∑' k : ℕ, (1 / 8 : ℝ) ^ (k + 1) * (r0Coeff q / r0Freq q)) =
+      (1 / 7 : ℝ) * (r0Coeff q / r0Freq q) := by
+    rw [tsum_mul_right]
+    simp_rw [pow_succ', tsum_mul_left, tsum_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 8)
+      (by norm_num : (1 / 8 : ℝ) < 1)]
+    norm_num
+  rw [← hgeom]
+  exact (summable_r0_tail (q + 1)).tsum_le_tsum hstep hu_sum
+
+theorem r0Coeff_tsum_le : (∑' p : ℕ, r0Coeff p) ≤ 1 / 100 := by
+  have hc_bd : ∀ p : ℕ, r0Coeff p ≤ (1 / 144 : ℝ) * (1 / 4 : ℝ) ^ p := fun p ↦ by
+    have hq : 1 ≤ ((p + 1 : ℝ) ^ 2) := by
+      have : (1 : ℝ) ≤ (p : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) p]
+      nlinarith
+    have hf : 144 * (4 : ℝ) ^ p ≤ r0Freq p ^ 2 := by
+      have hpi : 3 < Real.pi := Real.pi_gt_three
+      have heq : r0Freq p ^ 2 = (16 * Real.pi ^ 2) * (4 : ℝ) ^ p := by
+        rw [r0Freq_def, show (4 : ℝ) ^ p = ((2 : ℝ) ^ 2) ^ p by norm_num, ← pow_mul, mul_pow,
+          mul_pow, ← pow_mul, pow_succ]
+        ring
+      rw [heq]; refine mul_le_mul_of_nonneg_right (by nlinarith) (pow_nonneg (by norm_num) p)
+    have hden : 144 * (4 : ℝ) ^ p ≤ (p + 1 : ℝ) ^ 2 * r0Freq p ^ 2 :=
+      hf.trans (le_mul_of_one_le_left (sq_nonneg _) hq)
+    have := inv_anti₀ (by positivity : (0 : ℝ) < 144 * (4 : ℝ) ^ p) hden
+    rw [← r0Coeff_def] at this
+    exact this.trans_eq (by rw [mul_inv, ← inv_pow]; norm_num)
+  have hsum_geom : (∑' p : ℕ, (1 / 144 : ℝ) * (1 / 4 : ℝ) ^ p) = 1 / 108 := by
+    rw [tsum_mul_left, tsum_geometric_of_lt_one (by norm_num) (by norm_num)]; norm_num
+  have hg : Summable (fun p : ℕ ↦ (1 / 144 : ℝ) * (1 / 4 : ℝ) ^ p) :=
+    (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _
+  exact (Summable.tsum_le_tsum hc_bd
+    (Summable.of_nonneg_of_le (fun p ↦ (r0Coeff_pos p).le) hc_bd hg) hg).trans
+    (hsum_geom.le.trans (by norm_num))
+
+theorem ae_uIoc_sub_interpProj_r0 {n : ℕ} (hn : 1 ≤ n) (y : C(unitIcc, ℝ)) :
+    ∀ᵐ t ∂volume, t ∈ Set.uIoc (0 : ℝ) 1 →
+      (((1 : UnitLInf →L[ℝ] UnitLInf) - interpProjUnitLInf n 0 hn) (unitContToLInf y) :
+        ℝ → ℝ) t =
+        y (Set.projIcc 0 1 zero_le_one t) -
+          interpProjFun n 0 hn (fun w ↦ y (Set.projIcc 0 1 zero_le_one w)) t := by
+  rw [uIoc_of_le zero_le_one]
+  exact (ae_restrict_iff' measurableSet_Ioc).mp
+    (ae_mono (Measure.restrict_mono Ioc_subset_Icc_self le_rfl)
+      (unitContToLInf_sub_interpProj_ae_eq (r := 0) hn y))
+
+theorem intervalIntegrable_sub_interpProjFun_r0 {n : ℕ} (hn : 1 ≤ n)
+    (y : C(unitIcc, ℝ)) :
+    IntervalIntegrable
+      (fun t ↦ y (Set.projIcc 0 1 zero_le_one t) -
+        interpProjFun n 0 hn (fun w ↦ y (Set.projIcc 0 1 zero_le_one w)) t)
+      volume 0 1 := by
+  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one]
+  have hu := (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mp
+    (intervalIntegrable_unitLInf_rates ((1 - interpProjUnitLInf n 0 hn) (unitContToLInf y)))
+  refine hu.congr ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioc,
+    ae_restrict_of_ae (ae_uIoc_sub_interpProj_r0 hn y)] with t hmem ht
+  exact ht (by simpa [uIoc_of_le zero_le_one] using hmem)
+
+theorem isGreensKernel_r0Kern :
+    IsGreensKernel 0 (fun q : ℝ × ℝ ↦ r0Kern (q.1 + q.2)) (fun q : ℝ × ℝ ↦ r0Kern (q.1 + q.2)) :=
+  ⟨(contDiff_r0Kern.comp (contDiff_fst.add contDiff_snd)).contDiffOn,
+    (contDiff_r0Kern.comp (contDiff_fst.add contDiff_snd)).contDiffOn, fun _ _ ↦ rfl⟩
+
+theorem r0Kern_first_op_eq (q : ℕ) :
+    let n : ℕ := 2 ^ (q + 1)
+    let hn : 1 ≤ n := Nat.one_le_pow _ _ (by norm_num)
+    let x : C(unitIcc, ℝ) := ⟨fun s ↦ s.1, continuous_subtype_val⟩
+    ∀ s : unitIcc,
+      fredholmLInfToCont isGreensKernel_r0Kern
+        ((1 - interpProjUnitLInf n 0 hn) (unitContToLInf x)) s =
+        ∑' p : ℕ, (r0Coeff (p + q) / r0Freq (p + q)) * Real.cos (r0Freq (p + q) * s.1) := by
+  intro n hn x s
+  let κ₁ : ℝ × ℝ → ℝ := fun p ↦ r0Kern (p.1 + p.2)
+  have hkern_eq : ∀ s t, greensPiecewiseKernel κ₁ κ₁ s t = r0Kern (s + t) := fun s t ↦ by
+    rcases le_total t s with hts | hst
+    · rw [greensPiecewiseKernel_of_le _ _ hts]
+    · rcases eq_or_lt_of_le hst with rfl | hlt
+      · rw [greensPiecewiseKernel_diag]
+      · rw [greensPiecewiseKernel_of_gt _ _ hlt]
+  have hr0sum_all : ∀ u : ℝ, Summable (fun p : ℕ ↦ r0Term p u) := fun u ↦
+    Summable.of_norm_bounded summable_inv_succ_sq fun p ↦ by
+      rw [Real.norm_eq_abs, r0Term_def, abs_mul, abs_of_pos (r0Coeff_pos p)]
+      exact (mul_le_of_le_one_right (r0Coeff_pos p).le (Real.abs_sin_le_one _)).trans
+        (r0Coeff_le_inv_sq p)
+  let f : ℝ → ℝ := fun t ↦ x (Set.projIcc 0 1 zero_le_one t)
+  have hf_int := intervalIntegrable_sub_interpProjFun_r0 hn x
+  have hf_bd : ∀ t ∈ Set.Icc (0 : ℝ) 1, |f t - interpProjFun n 0 hn f t| ≤ 1 := fun t ht ↦ by
+    obtain ⟨j, hj, -⟩ := exists_unique_mem_subIntervalPart hn ht
+    rw [interpProjFun_r0_eq_midpoint_part hn f j hj]
+    have hm_icc : (gridPt n j.1 + gridPt n (j.1 + 1)) / 2 ∈ Set.Icc (0 : ℝ) 1 :=
+      ⟨by linarith [(gridPt_mem_Icc (show j.1 ≤ n by omega)).1,
+          (gridPt_mem_Icc (show j.1 + 1 ≤ n by omega)).1],
+        by linarith [(gridPt_mem_Icc (show j.1 ≤ n by omega)).2,
+          (gridPt_mem_Icc (show j.1 + 1 ≤ n by omega)).2]⟩
+    have hft : f t = t := by simp [f, x, Set.projIcc_of_mem zero_le_one ht]
+    have hfm : f ((gridPt n j.1 + gridPt n (j.1 + 1)) / 2) =
+        (gridPt n j.1 + gridPt n (j.1 + 1)) / 2 := by
+      simp [f, x, Set.projIcc_of_mem zero_le_one hm_icc]
+    rw [hft, hfm, abs_le]; constructor <;> linarith [ht.1, ht.2, hm_icc.1, hm_icc.2]
+  rw [fredholmLInfToCont_apply]
+  have hcongr1 : (∫ t in (0 : ℝ)..1, greensPiecewiseKernel κ₁ κ₁ s.1 t *
+        (((1 : UnitLInf →L[ℝ] UnitLInf) - interpProjUnitLInf n 0 hn) (unitContToLInf x) :
+          ℝ → ℝ) t) =
+      ∫ t in (0 : ℝ)..1, r0Kern (s.1 + t) * (f t - interpProjFun n 0 hn f t) := by
+    refine intervalIntegral.integral_congr_ae ?_
+    exact (ae_uIoc_sub_interpProj_r0 hn x).mono fun t ht ht_mem ↦ by rw [hkern_eq, ht ht_mem]
+  have hsplit_kern : ∀ t : ℝ, r0Kern (s.1 + t) * (f t - interpProjFun n 0 hn f t) =
+      1000 * (f t - interpProjFun n 0 hn f t) -
+        ∑' p : ℕ, r0Term p (s.1 + t) * (f t - interpProjFun n 0 hn f t) := fun t ↦ by
+    rw [r0Kern_def, sub_mul, ← (hr0sum_all (s.1 + t)).tsum_mul_right]
+  have h1000_0 : (∫ t in (0 : ℝ)..1, 1000 * (f t - interpProjFun n 0 hn f t)) = 0 := by
+    have hf_int' : IntervalIntegrable (fun t ↦ f t - interpProjFun n 0 hn f t) volume 0 1 :=
+      hf_int
+    rw [intervalIntegral.integral_const_mul, integral_unitIcc_eq_sum_subInterval hn hf_int']
+    have hcell : ∀ k : Fin n, ∫ t in gridPt n k.1..gridPt n (k.1 + 1),
+        (f t - interpProjFun n 0 hn f t) = 0 := fun k ↦ by
+      let a := gridPt n k.1; let b := gridPt n (k.1 + 1); let m := (a + b) / 2
+      have ha0 : 0 ≤ a := (gridPt_mem_Icc (show k.1 ≤ n by omega)).1
+      have hb1 : b ≤ 1 := (gridPt_mem_Icc (show k.1 + 1 ≤ n by omega)).2
+      have hab : a ≤ b := (gridPt_lt_succ hn k.1).le
+      have hcongr : (∫ t in a..b, (f t - interpProjFun n 0 hn f t)) =
+          ∫ t in a..b, (t - m) := by
+        refine intervalIntegral.integral_congr_ae ?_
+        rw [uIoc_of_le hab]
+        exact (ae_iff.mpr (by simp) : ∀ᵐ t ∂volume, t ≠ b).mono fun t hne ht_ioc ↦ by
+          have ht_icc : t ∈ Set.Icc (0 : ℝ) 1 := ⟨ha0.trans ht_ioc.1.le, ht_ioc.2.trans hb1⟩
+          rw [interpProjFun_r0_eq_midpoint hn f k ⟨ht_ioc.1, lt_of_le_of_ne ht_ioc.2 hne⟩]
+          have hm_icc : (a + b) / 2 ∈ Set.Icc (0 : ℝ) 1 := ⟨by linarith, by linarith⟩
+          change f t - f ((a + b) / 2) = t - m
+          simp only [f, x, ContinuousMap.coe_mk, Set.projIcc_of_mem zero_le_one ht_icc,
+            Set.projIcc_of_mem zero_le_one hm_icc]; rfl
+      have hG : ∀ t ∈ uIcc a b, HasDerivAt (fun t : ℝ ↦ (t - m) ^ 2 / 2) (t - m) t := fun t _ ↦
+        (((hasDerivAt_id t).sub_const m).pow 2 |>.div_const 2).congr_deriv
+          (by dsimp only [id]; ring)
+      rw [hcongr, intervalIntegral.integral_eq_sub_of_hasDerivAt hG
+        ((continuous_id.sub continuous_const).intervalIntegrable a b)]
+      dsimp [m]; ring
+    simp only [hcell, Finset.sum_const_zero, mul_zero]
+  have hint_term : ∀ p : ℕ, IntervalIntegrable
+      (fun t ↦ r0Term p (s.1 + t) * (f t - interpProjFun n 0 hn f t)) volume 0 1 := fun p ↦
+    hf_int.continuousOn_mul
+      ((continuous_const.mul (Real.continuous_sin.comp
+        (continuous_const.mul (continuous_const.add continuous_id)))).continuousOn)
+  have hF_sum : Summable (fun p : ℕ ↦ ∫ t in Set.Ioc (0 : ℝ) 1,
+      ‖r0Term p (s.1 + t) * (f t - interpProjFun n 0 hn f t)‖) := by
+    refine Summable.of_nonneg_of_le (fun _ ↦ setIntegral_nonneg measurableSet_Ioc fun _ _ ↦
+        norm_nonneg _) (fun p ↦ ?_) summable_inv_succ_sq
+    have hle : ∀ t ∈ Set.Ioc (0 : ℝ) 1,
+        ‖r0Term p (s.1 + t) * (f t - interpProjFun n 0 hn f t)‖ ≤ ((p + 1 : ℝ) ^ 2)⁻¹ :=
+      fun t ht ↦ by
+        rw [Real.norm_eq_abs, abs_mul, r0Term_def, abs_mul, abs_of_pos (r0Coeff_pos p)]
+        have h1 : r0Coeff p * |Real.sin (r0Freq p * (s.1 + t))| ≤ ((p + 1 : ℝ) ^ 2)⁻¹ :=
+          (mul_le_of_le_one_right (r0Coeff_pos p).le (Real.abs_sin_le_one _)).trans
+            (r0Coeff_le_inv_sq p)
+        exact (mul_le_mul h1 (hf_bd t (Ioc_subset_Icc_self ht)) (abs_nonneg _)
+          (by positivity)).trans (mul_one _).le
+    have hint_norm : IntegrableOn
+        (fun t ↦ ‖r0Term p (s.1 + t) * (f t - interpProjFun n 0 hn f t)‖)
+        (Set.Ioc (0 : ℝ) 1) :=
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mp (hint_term p)).norm
+    exact (setIntegral_mono_on hint_norm
+      (integrableOn_const (by rw [Real.volume_Ioc]; exact ENNReal.ofReal_ne_top))
+      measurableSet_Ioc hle).trans_eq (by simp [Real.volume_real_Ioc_of_le zero_le_one])
+  have htsum_int : (∫ t in (0 : ℝ)..1,
+        ∑' p : ℕ, r0Term p (s.1 + t) * (f t - interpProjFun n 0 hn f t)) =
+      ∑' p : ℕ, ∫ t in (0 : ℝ)..1, r0Term p (s.1 + t) * (f t - interpProjFun n 0 hn f t) := by
+    simp_rw [intervalIntegral.integral_of_le zero_le_one]
+    exact (integral_tsum_of_summable_integral_norm
+      (fun p ↦ (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mp (hint_term p))
+      hF_sum).symm
+  have hmode : ∀ p : ℕ,
+      (∫ t in (0 : ℝ)..1, r0Term p (s.1 + t) * (f t - interpProjFun n 0 hn f t)) =
+        if q ≤ p then -(r0Coeff p / r0Freq p) * Real.cos (r0Freq p * s.1) else 0 := fun p ↦ by
+    rw [integral_unitIcc_eq_sum_subInterval hn (hint_term p)]
+    have hcongr_k : ∀ k : Fin n,
+        (∫ t in gridPt n k.1..gridPt n (k.1 + 1),
+          r0Term p (s.1 + t) * (f t - interpProjFun n 0 hn f t)) =
+        ∫ t in gridPt n k.1..gridPt n (k.1 + 1),
+          r0Term p (s.1 + t) * (t - (gridPt n k.1 + gridPt n (k.1 + 1)) / 2) := fun k ↦ by
+      refine intervalIntegral.integral_congr_ae ?_
+      rw [uIoc_of_le (gridPt_lt_succ hn k.1).le]
+      exact (ae_iff.mpr (by simp) : ∀ᵐ t ∂volume, t ≠ gridPt n (k.1 + 1)).mono
+        fun t hne ht_ioc ↦ by
+          have ha0 : 0 ≤ gridPt n k.1 := (gridPt_mem_Icc (show k.1 ≤ n by omega)).1
+          have hb1 : gridPt n (k.1 + 1) ≤ 1 := (gridPt_mem_Icc (show k.1 + 1 ≤ n by omega)).2
+          have hab : gridPt n k.1 ≤ gridPt n (k.1 + 1) := (gridPt_lt_succ hn k.1).le
+          have ht_icc : t ∈ Set.Icc (0 : ℝ) 1 := ⟨ha0.trans ht_ioc.1.le, ht_ioc.2.trans hb1⟩
+          have hm_icc : (gridPt n k.1 + gridPt n (k.1 + 1)) / 2 ∈ Set.Icc (0 : ℝ) 1 :=
+            ⟨by linarith, by linarith⟩
+          rw [interpProjFun_r0_eq_midpoint hn f k ⟨ht_ioc.1, lt_of_le_of_ne ht_ioc.2 hne⟩]
+          simp [f, x, Set.projIcc_of_mem zero_le_one ht_icc,
+            Set.projIcc_of_mem zero_le_one hm_icc]
+    simp_rw [hcongr_k]
+    exact r0_sum_mode_integral q p s.1
+  have hint_ser : IntervalIntegrable
+      (fun t ↦ ∑' p : ℕ, r0Term p (s.1 + t) * (f t - interpProjFun n 0 hn f t)) volume 0 1 := by
+    have heq_ser : (fun t ↦ ∑' p : ℕ, r0Term p (s.1 + t) * (f t - interpProjFun n 0 hn f t)) =
+        fun t ↦ (1000 - r0Kern (s.1 + t)) * (f t - interpProjFun n 0 hn f t) := by
+      ext t; rw [(hr0sum_all (s.1 + t)).tsum_mul_right, r0Kern_def]; ring
+    rw [heq_ser]
+    exact hf_int.continuousOn_mul
+      (continuous_const.sub (contDiff_r0Kern.continuous.comp
+        (continuous_const.add continuous_id))).continuousOn
+  rw [hcongr1]
+  simp_rw [hsplit_kern]
+  rw [intervalIntegral.integral_sub (hf_int.const_mul 1000) hint_ser, h1000_0, zero_sub,
+    htsum_int]
+  simp_rw [hmode]
+  have hsum_neg : Summable (fun p : ℕ ↦
+      if q ≤ p then -(r0Coeff p / r0Freq p) * Real.cos (r0Freq p * s.1) else 0) := by
+    refine Summable.of_norm_bounded summable_inv_succ_sq fun p ↦ ?_
+    split_ifs
+    · rw [Real.norm_eq_abs, abs_mul, abs_neg, abs_of_pos (div_pos (r0Coeff_pos p) (r0Freq_pos p))]
+      exact (mul_le_of_le_one_right (div_pos (r0Coeff_pos p) (r0Freq_pos p)).le
+        (Real.abs_cos_le_one _)).trans
+        ((div_le_self (r0Coeff_pos p).le (by linarith [r0Freq_ge p])).trans
+          (r0Coeff_le_inv_sq p))
+    · rw [norm_zero]; positivity
+  rw [← hsum_neg.sum_add_tsum_nat_add q,
+    Finset.sum_eq_zero (fun p hp ↦ by
+      simp only [Nat.not_le.mpr (Finset.mem_range.mp hp), ↓reduceIte]),
+    zero_add, ← tsum_neg]
+  refine tsum_congr fun p ↦ ?_
+  simp only [Nat.le_add_left q p, ↓reduceIte]; ring
+
+end R0Counterexample
+
 end Papers.arxiv_2602_16191
 
 end

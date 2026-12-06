@@ -175,6 +175,7 @@ section KlusSystem
 
 /-- The planar nonlinear vector field `V(x₁, x₂) = (γ x₁, δ (x₂ - x₁²))` from Section V.A
 (lines 441–444). -/
+@[nolint defsWithUnderscore]
 def klusVectorField (γ δ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![γ * x 0, δ * (x 1 - (x 0) ^ 2)]
 
@@ -204,6 +205,7 @@ theorem continuous_klusVectorField (γ δ : ℝ) : Continuous (klusVectorField �
 /-- Exact continuous-time flow `Φ_t(x₁, x₂)` of the Klus nonlinear system (Section V.A,
 lines 441–444): `x₁(t) = e^{γ t} x₁(0)` and
 `x₂(t) = e^{δ t} x₂(0) + (δ / (2 γ - δ)) (e^{δ t} - e^{2 γ t}) x₁(0)²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def klusFlow (γ δ : ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![Real.exp (γ * t) * x 0,
@@ -260,7 +262,7 @@ theorem isDifferentialFlow_klusFlow {γ δ : ℝ} (hγδ : 2 * γ ≠ δ) :
     rw [hsq]; field_simp [hsub]; ring
   exact hasDerivAt_toLp_fin2 h0 h1
 
-/-- For `2 * γ ≠ δ`, `klusFlow γ δ` satisfies the integral flow equation `\label{equ:flow}`
+/-- For `2 * γ ≠ δ`, `klusFlow γ δ` satisfies the integral flow equation Eq. (1) (`main.tex:128`)
 for `klusVectorField γ δ`. -/
 theorem isIntegralFlow_klusFlow {γ δ : ℝ} (hγδ : 2 * γ ≠ δ) :
     IsIntegralFlow (klusVectorField γ δ) (klusFlow γ δ) :=
@@ -280,6 +282,7 @@ theorem isFlowGroup_klusFlow (γ δ : ℝ) : IsFlowGroup (klusFlow γ δ) := by
 
 /-- The fundamental linear Koopman eigenfunction `e₁(x₁, x₂) = x₁` of the Klus system
 with eigenvalue `γ` (Section V.A, line 442). -/
+@[nolint defsWithUnderscore]
 def klusLinearEigenfunction (x : EuclideanSpace ℝ (Fin 2)) : ℂ := (x 0 : ℂ)
 
 /-- Definitional unfolding of `klusLinearEigenfunction`. -/
@@ -290,6 +293,7 @@ lemma klusLinearEigenfunction_apply (x : EuclideanSpace ℝ (Fin 2)) :
 /-- The nonlinear Koopman eigenfunction
 `e₂(x₁, x₂) = ((2 γ - δ) / δ) x₂ + x₁²` of the Klus system with eigenvalue `δ`
 (Section V.A, line 444). -/
+@[nolint defsWithUnderscore]
 noncomputable def klusNonlinearEigenfunction (γ δ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   (((2 * γ - δ) / δ : ℝ) : ℂ) * (x 1 : ℂ) + (x 0 : ℂ) ^ 2
 
@@ -344,12 +348,14 @@ theorem empiricalKoopmanLoss_klusMonomialCombination_eq_zero {N : ℕ} {γ δ : 
     (isKoopmanEigenpair_klusMonomialCombination hδ hγδ n m) x₀ t
 
 /-- The benchmark parameter `γ = -8/10 = -0.8` from Section V.A (line 444). -/
+@[nolint defsWithUnderscore]
 noncomputable def klusBenchmarkGamma : ℝ := -8 / 10
 
 /-- Definitional unfolding of `klusBenchmarkGamma`. -/
 lemma klusBenchmarkGamma_def : klusBenchmarkGamma = -8 / 10 := by rfl
 
 /-- The benchmark parameter `δ = -7/10 = -0.7` from Section V.A (line 444). -/
+@[nolint defsWithUnderscore]
 noncomputable def klusBenchmarkDelta : ℝ := -7 / 10
 
 /-- Definitional unfolding of `klusBenchmarkDelta`. -/
@@ -402,6 +408,7 @@ theorem continuous_klusFlow (γ δ : ℝ) : Continuous (Function.uncurry (klusFl
 /-- Canonical `_root_.Flow ℝ (EuclideanSpace ℝ (Fin 2))` bundle for the Klus nonlinear system.
 Note: `klusFlow γ δ` is the true flow of `klusVectorField γ δ` under the non-resonance assumption
 `2 * γ ≠ δ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def klusContinuousFlow (γ δ : ℝ) : Flow ℝ (EuclideanSpace ℝ (Fin 2)) :=
   toFlow (klusFlow γ δ) (isFlowGroup_klusFlow γ δ) (continuous_klusFlow γ δ)
 
@@ -506,7 +513,7 @@ theorem eq_klusFlow_of_hasDerivAt {γ δ : ℝ} (hγδ : 2 * γ ≠ δ)
   exact euclideanFin2_ext (by simpa [klusFlow_apply_zero] using hcoord0 t)
     (by simpa [klusFlow_apply_one] using hcoord1)
 
-/-- Uniqueness of integral flows `\label{equ:flow}` for the Klus nonlinear system when
+/-- Uniqueness of integral flows Eq. (1) (`main.tex:128`) for the Klus nonlinear system when
 `2 * γ ≠ δ`. -/
 theorem eq_klusFlow_of_isIntegralFlow {γ δ : ℝ} (hγδ : 2 * γ ≠ δ)
     {Φ : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
@@ -519,6 +526,7 @@ theorem eq_klusFlow_of_isIntegralFlow {γ δ : ℝ} (hγδ : 2 * γ ≠ δ)
 
 /-- Exponent pairs `(a, b)` of the 14 bivariate monomials `x₁^a x₂^b` with total degree
 `1 ≤ a + b ≤ 4` (Section V.A, line 444: monomials up to order 4 without a constant term). -/
+@[nolint defsWithUnderscore]
 def klusOrder4Exponents : Fin 14 → ℕ × ℕ :=
   ![(1, 0), (0, 1),
     (2, 0), (1, 1), (0, 2),
@@ -535,6 +543,7 @@ lemma klusOrder4Exponents_def :
 
 /-- The 14-element dictionary `klusOrder4Dict` of planar monomials `x₁^a x₂^b` up to total degree 4
 without a constant term used in Section V.A (line 444). -/
+@[nolint defsWithUnderscore]
 def klusOrder4Dict (x : EuclideanSpace ℝ (Fin 2)) : Fin 14 → ℂ :=
   fun k ↦ (x 0 : ℂ) ^ (klusOrder4Exponents k).1 * (x 1 : ℂ) ^ (klusOrder4Exponents k).2
 
@@ -788,6 +797,7 @@ section HarmonicOscillator
 
 /-- The planar harmonic oscillator vector field `V(x₁, x₂) = (-ω x₂, ω x₁)` from Section V.B
 (lines 463–465). -/
+@[nolint defsWithUnderscore]
 def harmonicVectorField (ω : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-ω * x 1, ω * x 0]
 
@@ -817,6 +827,7 @@ theorem continuous_harmonicVectorField (ω : ℝ) : Continuous (harmonicVectorFi
 /-- Exact continuous-time rotation flow `Φ_t(x₁, x₂)` of the harmonic oscillator (Section V.B,
 lines 463–466): `x₁(t) = cos(ω t) x₁(0) - sin(ω t) x₂(0)` and
 `x₂(t) = sin(ω t) x₁(0) + cos(ω t) x₂(0)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def harmonicFlow (ω : ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![Real.cos (ω * t) * x 0 - Real.sin (ω * t) * x 1,
@@ -860,7 +871,7 @@ theorem isDifferentialFlow_harmonicFlow (ω : ℝ) :
     convert (hsin.mul_const (x 0)).add (hcos.mul_const (x 1)) using 1; ring
   exact hasDerivAt_toLp_fin2 h0 h1
 
-/-- `harmonicFlow ω` satisfies the integral flow equation `\label{equ:flow}` for
+/-- `harmonicFlow ω` satisfies the integral flow equation Eq. (1) (`main.tex:128`) for
 `harmonicVectorField ω`. -/
 theorem isIntegralFlow_harmonicFlow (ω : ℝ) :
     IsIntegralFlow (harmonicVectorField ω) (harmonicFlow ω) :=
@@ -877,6 +888,7 @@ theorem isFlowGroup_harmonicFlow (ω : ℝ) : IsFlowGroup (harmonicFlow ω) := b
 
 /-- The positive-frequency complex Koopman eigenfunction `z₊(x₁, x₂) = x₁ + i x₂` of the harmonic
 oscillator with eigenvalue `i ω` (Section V.B, line 466). -/
+@[nolint defsWithUnderscore]
 def harmonicEigenfunctionPos (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   (x 0 : ℂ) + Complex.I * (x 1 : ℂ)
 
@@ -887,6 +899,7 @@ lemma harmonicEigenfunctionPos_apply (x : EuclideanSpace ℝ (Fin 2)) :
 
 /-- The negative-frequency complex Koopman eigenfunction `z₋(x₁, x₂) = x₁ - i x₂` of the harmonic
 oscillator with eigenvalue `-i ω` (Section V.B, line 466). -/
+@[nolint defsWithUnderscore]
 def harmonicEigenfunctionNeg (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   (x 0 : ℂ) - Complex.I * (x 1 : ℂ)
 
@@ -896,6 +909,7 @@ lemma harmonicEigenfunctionNeg_apply (x : EuclideanSpace ℝ (Fin 2)) :
     harmonicEigenfunctionNeg x = (x 0 : ℂ) - Complex.I * (x 1 : ℂ) := by rfl
 
 /-- The harmonic oscillator Hamiltonian `H(x₁, x₂) = (1/2) (x₁² + x₂²)` (Section V.B, line 466). -/
+@[nolint defsWithUnderscore]
 noncomputable def harmonicHamiltonian (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 / 2 : ℝ) * ((x 0) ^ 2 + (x 1) ^ 2)
 
@@ -906,6 +920,7 @@ lemma harmonicHamiltonian_apply (x : EuclideanSpace ℝ (Fin 2)) :
 
 /-- The complex-valued Hamiltonian observable `x ↦ (H(x) : ℂ)` of the harmonic oscillator
 (Section V.B, line 466). -/
+@[nolint defsWithUnderscore]
 noncomputable def harmonicHamiltonianObservable (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   (harmonicHamiltonian x : ℂ)
 
@@ -973,6 +988,7 @@ theorem continuous_harmonicFlow (ω : ℝ) :
     ((hcos.mul hc0).sub (hsin.mul hc1)) ((hsin.mul hc0).add (hcos.mul hc1))
 
 /-- Canonical `_root_.Flow ℝ (EuclideanSpace ℝ (Fin 2))` bundle for the harmonic oscillator. -/
+@[nolint defsWithUnderscore]
 noncomputable def harmonicContinuousFlow (ω : ℝ) : Flow ℝ (EuclideanSpace ℝ (Fin 2)) :=
   toFlow (harmonicFlow ω) (isFlowGroup_harmonicFlow ω) (continuous_harmonicFlow ω)
 
@@ -1157,18 +1173,21 @@ theorem empiricalKoopmanLoss_harmonicEigenfunctionPos_pos_of_fine_interval {N : 
     (div_pos hf_pos hc_pos) ((div_lt_one hc_pos).mpr hf_lt)
 
 /-- The benchmark harmonic oscillator frequency `ω = 50` from Section V.B (line 467). -/
+@[nolint defsWithUnderscore]
 def harmonicBenchmarkOmega : ℝ := 50
 
 /-- Definitional unfolding of `harmonicBenchmarkOmega`. -/
 lemma harmonicBenchmarkOmega_def : harmonicBenchmarkOmega = 50 := by rfl
 
 /-- The coarse sampling interval `δ_coarse = 1/5 = 0.2` from Section V.B (line 467). -/
+@[nolint defsWithUnderscore]
 noncomputable def harmonicBenchmarkCoarseStep : ℝ := 1 / 5
 
 /-- Definitional unfolding of `harmonicBenchmarkCoarseStep`. -/
 lemma harmonicBenchmarkCoarseStep_def : harmonicBenchmarkCoarseStep = 1 / 5 := by rfl
 
 /-- The fine sampling interval `δ_fine = 1/100 = 0.01` from Section V.B (line 467). -/
+@[nolint defsWithUnderscore]
 noncomputable def harmonicBenchmarkFineStep : ℝ := 1 / 100
 
 /-- Definitional unfolding of `harmonicBenchmarkFineStep`. -/

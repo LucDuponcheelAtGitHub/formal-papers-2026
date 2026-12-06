@@ -18,16 +18,18 @@ public import Papers.arxiv_2603_18580.CenterAndRadius
 # Source Discrepancies and Counterexamples
 
 This module collects explicit Lean 4 counterexamples and cross-references to repaired
-formalizations for the five compiled-source discrepancies in Akhilesh Badra and Hemant Kumar Singh,
-*"Furtherness in finite topological spaces"*, `arXiv:2603.18580`
+formalizations for the compiled-source discrepancies and boundary guards in Akhilesh Badra and
+Hemant Kumar Singh, *"Furtherness in finite topological spaces"*, `arXiv:2603.18580`
 (`Paper_2.2.tex`).
 
 ## Main declarations
 
 - `Papers.arxiv_2603_18580.remark39_sierpinski_counterexample`,
-  `Papers.arxiv_2603_18580.remark39_bool_counterexample`: counterexamples to the unguarded
-  beat-point characterization of Remark 3.9, paired with the repaired characterizations
-  `isDownBeatPoint_iff_furtherness` and `isUpBeatPoint_iff_furtherness`.
+  `Papers.arxiv_2603_18580.remark39_bool_counterexample`,
+  `Papers.arxiv_2603_18580.remark224_nonT0_counterexample`: counterexamples to the unguarded
+  beat-point characterization of Remark 2.24 (omitting `z ≠ x ∧ z ≠ y`, `y ≠ x`, and `T0Space X`),
+  paired with the repaired characterizations `isDownBeatPoint_iff_furtherness` and
+  `isUpBeatPoint_iff_furtherness`.
 - `Papers.arxiv_2603_18580.symmTopology_indiscrete_counterexample`: two-point indiscrete
   counterexample showing that the symmetrized topology can remain connected for $|X| > 1$, paired
   with the repaired `not_connectedSpace_symm_of_not_indiscrete`.
@@ -47,21 +49,24 @@ formalizations for the five compiled-source discrepancies in Akhilesh Badra and 
   `Papers.arxiv_2603_18580.isClopen_quasiExample_pair`,
   `Papers.arxiv_2603_18580.quasiExample_quasiCenter_eq`,
   `Papers.arxiv_2603_18580.quasiExample_quasiRadius_eq`: counterexample showing that the family
-  listed in the Subsection 4.3 quasi-center example omits $\{0, 2\}$ and is not closed under
-  binary unions, and that in the generated topology the quasi-center and quasi-radius of
-  $\{0, 1\}$ are $\{0, 1\}$ and $1$ rather than $\{0\}$ and $2$.
+  listed in Example 4.17 (Subsection 4.3) omits $\{0, 2\}$ and is not closed under binary unions,
+  and that in the generated topology the quasi-center and quasi-radius of $\{0, 1\}$ are
+  $\{0, 1\}$ and $1$ rather than $\{0\}$ and $2$.
 - `Papers.arxiv_2603_18580.not_exists_thm226_ii_witness`: theorem proving that no finite
   topological space admits separated subsets satisfying the equal-radius shadow-covering
-  hypotheses of Subsection 4.2, paired with `centerShadow_eq_empty_of_radius_le` and the
-  unconditional equal-radius union theorems `radius_union_eq_of_radius_eq'` and
+  hypotheses of Theorem 4.13(ii) (Subsection 4.2), paired with `centerShadow_eq_empty_of_radius_le`
+  and the unconditional equal-radius union theorems `radius_union_eq_of_radius_eq'` and
   `center_union_eq_union_of_radius_eq`.
+- `Papers.arxiv_2603_18580.largest_forwardBall_zero_counterexample`: counterexample on `Sierpinski`
+  showing why the converse direction of Theorem 4.18 (`largest_forwardBall_subset_iff`) requires
+  the positivity guard `0 < quasiRadius A`.
 
 ## Source correspondence
 
 - `Paper_2.2.tex` (`arXiv:2603.18580`):
-  - Section 2.1, Remark 3.9 (lines 484–489): `remark39_sierpinski_counterexample`,
-    `remark39_bool_counterexample`; repaired in `isDownBeatPoint_iff_furtherness` and
-    `isUpBeatPoint_iff_furtherness`.
+  - Section 2.1, Remark 2.24 (lines 484–489): `remark39_sierpinski_counterexample`,
+    `remark39_bool_counterexample`, `remark224_nonT0_counterexample`; repaired in
+    `isDownBeatPoint_iff_furtherness` and `isUpBeatPoint_iff_furtherness`.
   - Section 3.1, remark following Remark 3.3 (lines 623–624):
     `symmTopology_indiscrete_counterexample`; repaired in
     `not_connectedSpace_symm_of_not_indiscrete`.
@@ -69,19 +74,21 @@ formalizations for the five compiled-source discrepancies in Akhilesh Badra and 
     `t0Space_subspaceCounterexample`, `subspaceCounterexample_subset`,
     `radius_subspaceCounterexample_singleton`, `radius_subtype_subspaceCounterexample_singleton`,
     `not_radius_le_radius_subtype_counterexample`; repaired in `radius_le_radius_subtype_of_isOpen`.
-  - Section 4.2, Theorem 2.25(ii) and Theorem 2.26(ii) (lines 974 and 1000):
+  - Section 4.2, Theorem 4.12(ii) and Theorem 4.13(ii) (lines 974 and 1000):
     `not_exists_thm226_ii_witness`; unconditional equal-radius union theorems in
     `radius_union_eq_of_radius_eq'` and `center_union_eq_union_of_radius_eq`.
-  - Section 4.3, quasi-center example (lines 1060–1063): `quasiExampleListedFamily`,
+  - Section 4.3, Example 4.17 (lines 1060–1063): `quasiExampleListedFamily`,
     `not_closed_union_quasiExampleListedFamily`, `quasiExampleTopology`,
     `quasiExampleTopology_eq_generateFrom`, `quasiExample_t0Space`,
     `isClopen_quasiExample_pair`, `quasiExample_quasiCenter_eq`, `quasiExample_quasiRadius_eq`.
+  - Section 4.3, Theorem 4.18 (lines 1084–1086): `largest_forwardBall_zero_counterexample`;
+    guarded in `largest_forwardBall_subset_iff`.
 
 ## Formalization Notes
 
-1. **Remark 3.9 (lines 484–489)**: omitting $y \neq x$ and $z \notin \{x, y\}$ makes the literal
-   furtherness condition hold nowhere on `Sierpinski` (even though `1` is a down beat point) and
-   hold at every point of discrete `Bool` (which has no beat points). Repaired in
+1. **Remark 2.24 (lines 484–489)**: omitting $y \neq x$, $z \notin \{x, y\}$, and $T_0$ separation
+   causes both directions of the furtherness beat-point characterization to fail (`Sierpinski`,
+   discrete `Bool`, `example1Topology`, and `nonT0ConverseTop`). Repaired in
    `isDownBeatPoint_iff_furtherness` and `isUpBeatPoint_iff_furtherness` (in
    `PreorderAndProduct.lean`).
 2. **Subsection 3.1 remark (lines 623–624)**: claims $(X, \overline{\mathcal{T}})$ is always
@@ -93,16 +100,22 @@ formalizations for the five compiled-source discrepancies in Akhilesh Badra and 
    `subspaceCounterexampleTopology` with $Y = \{0, 1\}$ and $A = \{0\}$, where
    $\mathrm{rad}_X(\{0\}) = 2 > 1 = \mathrm{rad}_Y(\{0\})$. Repaired for open $Y$ in
    `radius_le_radius_subtype_of_isOpen` (in `CenterAndRadius.lean`).
-4. **Subsection 4.3 Example (lines 1060–1063)**: the listed family $\mathcal{T}$ omits $\{0, 2\}$
-   ($= \{0\} \cup \{2\}$) and is therefore not a topology; moreover, in the topology generated by
-   that family, $\mathrm{QCent}_X(\{0, 1\}) = \{0, 1\}$ and $\mathrm{Qrad}_X(\{0, 1\}) = 1$
-   rather than $\{0\}$ and $2$.
-5. **Subsection 4.2, Theorem 2.25(ii) and Theorem 2.26(ii) (lines 974 and 1000)**: for separated
+4. **Subsection 4.3, Example 4.17 (lines 1060–1063)**: the listed family $\mathcal{T}$ omits
+   $\{0, 2\}$ ($= \{0\} \cup \{2\}$) and is therefore not a topology; moreover, in the topology
+   generated by that family, $\mathrm{QCent}_X(\{0, 1\}) = \{0, 1\}$ and
+   $\mathrm{Qrad}_X(\{0, 1\}) = 1$ rather than $\{0\}$ and $2$.
+5. **Subsection 4.2, Theorem 4.12(ii) and Theorem 4.13(ii) (lines 974 and 1000)**: for separated
    subsets $A, B$ of a finite space with $\mathrm{rad}_X(A) \le \mathrm{rad}_X(B)$,
    `centerShadow_eq_empty_of_radius_le` shows $\tilde{A} = \emptyset$. Thus when
-   $\mathrm{rad}_X(A) = \mathrm{rad}_X(B)$, both shadows vanish, making Theorem 2.25(ii) hold
+   $\mathrm{rad}_X(A) = \mathrm{rad}_X(B)$, both shadows vanish, making Theorem 4.12(ii) hold
    unconditionally (`radius_union_eq_of_radius_eq'`, `center_union_eq_union_of_radius_eq`) and
-   making the hypotheses of Theorem 2.26(ii) mutually inconsistent (`not_exists_thm226_ii_witness`).
+   making the hypotheses of Theorem 4.13(ii) mutually inconsistent (`not_exists_thm226_ii_witness`).
+6. **Subsection 4.3, Theorem 4.18 (lines 1084–1086)**: in the paper, forward open balls are
+   indexed by positive integers ($0 < n$). When $\mathrm{Qrad}_X(A) = 0$ (e.g. for $A = \{1\}$ in
+   `Sierpinski`), the degenerate ball of radius `0` is empty and lies vacuously in $A$ for every
+   center $x \in X$ (even $x \notin A$), so the converse characterization in
+   `largest_forwardBall_subset_iff` requires `0 < quasiRadius A`
+   (`largest_forwardBall_zero_counterexample`).
 -/
 
 public section
@@ -139,6 +152,126 @@ theorem remark39_bool_counterexample :
         ¬ ∃ z : Bool, z ≠ true ∧ z ≠ y ∧
           furtherness (true : Bool) z = 0 ∧ furtherness z y = 0) :=
   ⟨isMinimalFiniteSpace_bool.not_isDownBeatPoint true, existsUnique_literal_downBeat_bool true⟩
+
+@[instance_reducible]
+private def nonT0ConverseTop : TopologicalSpace (Fin 4) where
+  IsOpen s := ((1 : Fin 4) ∈ s ↔ (2 : Fin 4) ∈ s) ∧ ((0 : Fin 4) ∈ s → 1 ∈ s ∧ 2 ∈ s ∧ 3 ∈ s)
+  isOpen_univ := ⟨by simp, by simp⟩
+  isOpen_inter _ _ hs ht :=
+    ⟨⟨fun ⟨h1s, h1t⟩ ↦ ⟨hs.1.mp h1s, ht.1.mp h1t⟩,
+      fun ⟨h2s, h2t⟩ ↦ ⟨hs.1.mpr h2s, ht.1.mpr h2t⟩⟩,
+     fun ⟨h0s, h0t⟩ ↦ ⟨⟨(hs.2 h0s).1, (ht.2 h0t).1⟩, ⟨(hs.2 h0s).2.1, (ht.2 h0t).2.1⟩,
+       ⟨(hs.2 h0s).2.2, (ht.2 h0t).2.2⟩⟩⟩
+  isOpen_sUnion _ hS :=
+    ⟨⟨fun ⟨s, hs, h1s⟩ ↦ ⟨s, hs, (hS s hs).1.mp h1s⟩,
+      fun ⟨s, hs, h2s⟩ ↦ ⟨s, hs, (hS s hs).1.mpr h2s⟩⟩,
+     fun ⟨s, hs, h0s⟩ ↦ ⟨⟨s, hs, ((hS s hs).2 h0s).1⟩, ⟨s, hs, ((hS s hs).2 h0s).2.1⟩,
+       ⟨s, hs, ((hS s hs).2 h0s).2.2⟩⟩⟩
+
+/-- Without `[T0Space X]`, both directions of `isDownBeatPoint_iff_furtherness` fail even with
+`y ≠ x` and `z ∉ {x, y}` restored: in `example1Topology`, `2` is a down beat point yet no `y ≠ 2`
+satisfies the furtherness condition; in `nonT0ConverseTop` on `Fin 4`, `0` is not a down beat
+point yet `y = 3` uniquely satisfies the condition. -/
+theorem remark224_nonT0_counterexample :
+    (@IsDownBeatPoint (Fin 3) Example1.example1Topology 2 ∧
+      ¬ @ExistsUnique (Fin 3) fun y ↦ y ≠ 2 ∧
+        @furtherness (Fin 3) Example1.example1Topology 2 y = 0 ∧
+        ¬ ∃ z : Fin 3, z ≠ 2 ∧ z ≠ y ∧
+          @furtherness (Fin 3) Example1.example1Topology 2 z = 0 ∧
+          @furtherness (Fin 3) Example1.example1Topology z y = 0) ∧
+    (∃ t : TopologicalSpace (Fin 4),
+      ¬ @IsDownBeatPoint (Fin 4) t 0 ∧
+      @ExistsUnique (Fin 4) fun y ↦ y ≠ 0 ∧
+        @furtherness (Fin 4) t 0 y = 0 ∧
+        ¬ ∃ z : Fin 4, z ≠ 0 ∧ z ≠ y ∧
+          @furtherness (Fin 4) t 0 z = 0 ∧
+          @furtherness (Fin 4) t z y = 0) := by
+  constructor
+  · let _ : TopologicalSpace (Fin 3) := Example1.example1Topology
+    constructor
+    · refine ⟨0, ⟨by decide, ?_⟩, ?_⟩
+      · rw [specializes_iff_furthernessNat_eq_zero]
+        exact Example1.furthernessNat_two_eq_zero 0
+      · intro y hy _
+        rw [specializes_iff_furthernessNat_eq_zero]
+        fin_cases y
+        · exact furthernessNat_self 0
+        · exact Example1.furthernessNat_zero_one
+        · exact absurd rfl hy
+    · rintro ⟨y, ⟨hy2, _, hno⟩, _⟩
+      fin_cases y
+      · apply hno
+        refine ⟨1, by decide, by decide, ?_, ?_⟩
+        · rw [furtherness_eq_zero_iff]; exact Example1.furthernessNat_two_eq_zero 1
+        · rw [furtherness_eq_zero_iff, ← furthernessMatrix_apply, Example1.furthernessMatrix_eq]
+          simp
+      · apply hno
+        refine ⟨0, by decide, by decide, ?_, ?_⟩
+        · rw [furtherness_eq_zero_iff]; exact Example1.furthernessNat_two_eq_zero 0
+        · rw [furtherness_eq_zero_iff]; exact Example1.furthernessNat_zero_one
+      · exact hy2 rfl
+  · refine ⟨nonT0ConverseTop, ?_⟩
+    let _ : TopologicalSpace (Fin 4) := nonT0ConverseTop
+    have hopen12 : IsOpen ({1, 2} : Set (Fin 4)) := by
+      change (1 ∈ ({1, 2} : Set (Fin 4)) ↔ 2 ∈ ({1, 2} : Set (Fin 4))) ∧ _
+      exact ⟨by simp, fun h0 ↦ by simp at h0⟩
+    have hopen3 : IsOpen ({3} : Set (Fin 4)) := by
+      change (1 ∈ ({3} : Set (Fin 4)) ↔ 2 ∈ ({3} : Set (Fin 4))) ∧ _
+      exact ⟨by simp, fun h0 ↦ by simp at h0⟩
+    have h0all : ∀ y : Fin 4, furtherness (0 : Fin 4) y = 0 := by
+      intro y
+      rw [← mem_nhdsKer_singleton_iff_furtherness_eq_zero, mem_nhdsKer]
+      intro U hU h0U
+      have h0U' : (0 : Fin 4) ∈ U := h0U rfl
+      fin_cases y
+      · exact h0U'
+      · exact (hU.2 h0U').1
+      · exact (hU.2 h0U').2.1
+      · exact (hU.2 h0U').2.2
+    have h12 : furtherness (1 : Fin 4) 2 = 0 := by
+      rw [← mem_nhdsKer_singleton_iff_furtherness_eq_zero, mem_nhdsKer]
+      intro U hU h1U; exact hU.1.mp (h1U rfl)
+    have h21 : furtherness (2 : Fin 4) 1 = 0 := by
+      rw [← mem_nhdsKer_singleton_iff_furtherness_eq_zero, mem_nhdsKer]
+      intro U hU h2U; exact hU.1.mpr (h2U rfl)
+    have h13 : furtherness (1 : Fin 4) 3 ≠ 0 := by
+      intro h
+      rw [← mem_nhdsKer_singleton_iff_furtherness_eq_zero, mem_nhdsKer] at h
+      have hmem := h {1, 2} hopen12 (by simp)
+      simp at hmem
+    have h23 : furtherness (2 : Fin 4) 3 ≠ 0 := by
+      intro h
+      rw [← mem_nhdsKer_singleton_iff_furtherness_eq_zero, mem_nhdsKer] at h
+      have hmem := h {1, 2} hopen12 (by simp)
+      simp at hmem
+    have h31 : furtherness (3 : Fin 4) 1 ≠ 0 := by
+      intro h
+      rw [← mem_nhdsKer_singleton_iff_furtherness_eq_zero, mem_nhdsKer] at h
+      have hmem := h {3} hopen3 (by simp)
+      simp at hmem
+    constructor
+    · rintro ⟨m, ⟨hm0, _⟩, hmax⟩
+      fin_cases m
+      · exact hm0 rfl
+      · exact h13 (specializes_iff_furtherness_eq_zero.mp
+          (hmax 3 (by decide) (specializes_iff_furtherness_eq_zero.mpr (h0all 3))))
+      · exact h23 (specializes_iff_furtherness_eq_zero.mp
+          (hmax 3 (by decide) (specializes_iff_furtherness_eq_zero.mpr (h0all 3))))
+      · exact h31 (specializes_iff_furtherness_eq_zero.mp
+          (hmax 1 (by decide) (specializes_iff_furtherness_eq_zero.mpr (h0all 1))))
+    · refine ⟨3, ⟨by decide, h0all 3, ?_⟩, ?_⟩
+      · rintro ⟨z, hz0, hz3, _, hz3'⟩
+        fin_cases z
+        · exact hz0 rfl
+        · exact h13 hz3'
+        · exact h23 hz3'
+        · exact hz3 rfl
+      · rintro y ⟨hy0, _, hno⟩
+        fin_cases y
+        · exact absurd rfl hy0
+        · exfalso; exact hno ⟨2, by decide, by decide, h0all 2, h21⟩
+        · exfalso; exact hno ⟨1, by decide, by decide, h0all 1, h12⟩
+        · rfl
 
 end BeatPointCounterexamples
 
@@ -707,5 +840,41 @@ theorem not_exists_thm226_ii_witness (X : Type*) [TopologicalSpace X] [Finite X]
   exact ha_mem
 
 end EqualRadiusShadowEmpty
+
+/-! ### Discrepancy 6: Necessity of `0 < quasiRadius A` in Theorem 4.18 -/
+
+section QuasiRadiusZeroCounterexample
+
+/-- On `Sierpinski`, the nonempty proper subset `A = {1}` has `quasiRadius A = 0` and
+`0 ∉ quasiCenter A`, yet `{y | (furthernessNat 0 y : ℕ∞) < quasiRadius A} = ∅ ⊆ A`. Hence the
+positivity guard `0 < quasiRadius A` is necessary for the converse direction of
+`largest_forwardBall_subset_iff` when radius-`0` balls are admitted. -/
+theorem largest_forwardBall_zero_counterexample :
+    let A : Set Sierpinski := {1}
+    A.Nonempty ∧ Aᶜ.Nonempty ∧
+      quasiRadius A = 0 ∧
+      (0 : Sierpinski) ∉ quasiCenter A ∧
+      {y : Sierpinski | (furthernessNat (0 : Sierpinski) y : ℕ∞) < quasiRadius A} ⊆ A := by
+  intro A
+  have hAne : A.Nonempty := ⟨1, rfl⟩
+  have hAc : Aᶜ.Nonempty := ⟨0, by simp [A, Sierpinski.zero_ne_one]⟩
+  have h0_compl : (0 : Sierpinski) ∈ Aᶜ := by simp [A, Sierpinski.zero_ne_one]
+  have h1_fps : furthernessPointSet (1 : Sierpinski) Aᶜ = 0 := by
+    refine le_antisymm ?_ zero_le
+    calc
+      furthernessPointSet (1 : Sierpinski) Aᶜ
+          ≤ (furthernessNat (1 : Sierpinski) 0 : ℕ∞) := furthernessPointSet_le_of_mem h0_compl
+      _ = 0 := by simp [Sierpinski.furthernessNat_one_zero]
+  have hqrad : quasiRadius A = 0 := by
+    obtain ⟨a, ha⟩ := quasiCenter_nonempty hAne
+    have ha1 : a = 1 := by simpa [A] using quasiCenter_subset A ha
+    rw [quasiRadius_eq_furthernessPointSet ha, ha1, h1_fps]
+  refine ⟨hAne, hAc, hqrad, fun h0 ↦ ?_, ?_⟩
+  · have h0_eq : (0 : Sierpinski) = 1 := by simpa [A] using quasiCenter_subset A h0
+    exact Sierpinski.zero_ne_one h0_eq
+  · intro y hy
+    simp [hqrad] at hy
+
+end QuasiRadiusZeroCounterexample
 
 end Papers.arxiv_2603_18580

@@ -35,7 +35,7 @@ Ge, Wang, and Xu (`arXiv:2603.18948`), built on the core definitions in
   occurrence and family complementation.
 - `Papers.arxiv_2603_18948.sectionOut_iterDisjointOcc`,
   `Papers.arxiv_2603_18948.sectionIn_iterDisjointOcc_succ`: section identities for iterated
-  disjoint occurrence (`\eqref{eq:exchange1}`).
+  disjoint occurrence (Equation (1), `Improved_bound_on_s-saturated_families.tex:396`).
 - `Papers.arxiv_2603_18948.card_disjSups_le_card_compls_inter`: the
   Bucič–Letzter–Sudakov–Tran disjoint-occurrence inequality $|\mathcal{A} \Box \mathcal{B}| \le
   |\overline{\mathcal{A}} \cap \mathcal{B}|$ for increasing families.
@@ -55,20 +55,23 @@ Ge, Wang, and Xu (`arXiv:2603.18948`), built on the core definitions in
 
 - `Improved_bound_on_s-saturated_families.tex`
   (`arXiv:2603.18948v1`):
-  - `\label{lem:ineq of disjoint occ}`:
+  - Lemma 2.2 (`Improved_bound_on_s-saturated_families.tex:212-214`):
     `Papers.arxiv_2603_18948.card_disjSups_le_card_compls_inter`.
-  - `\label{claim:Increasing}`: `Papers.arxiv_2603_18948.IsMatchingSaturated.isUpperSet`.
-  - `\label{claim:RelationFG}`:
+  - Proposition 2.3 (`Improved_bound_on_s-saturated_families.tex:217-219`):
+    `Papers.arxiv_2603_18948.IsMatchingSaturated.isUpperSet`.
+  - Proposition 2.4 (`Improved_bound_on_s-saturated_families.tex:224-228`):
     `Papers.arxiv_2603_18948.IsMatchingSaturated.compls_compl_eq`,
     `Papers.arxiv_2603_18948.IsMatchingSaturated.compls_sdiff_univ_eq`.
-  - Section 3 (`\eqref{eq:exchange1}`): `Papers.arxiv_2603_18948.sectionOut_iterDisjointOcc`,
+  - Section 3 (Equation (1), `Improved_bound_on_s-saturated_families.tex:396`):
+    `Papers.arxiv_2603_18948.sectionOut_iterDisjointOcc`,
     `Papers.arxiv_2603_18948.sectionIn_iterDisjointOcc_succ`.
 
 ## Formalization notes
 
-- Proposition `\label{claim:RelationFG}` requires $s \le n + 1$ (explicit in the standing regime
-  $2 \le s \le n + 1$ of Section 4); for $n = 1, s = 3$, $\mathcal{F} = \{\{0\}\}$ is
-  $3$-saturated with $\overline{\mathcal{F}^c} = \{\{0\}\} \ne \emptyset = \mathcal{F}^{\Box 2}$.
+- Proposition 2.4 (`Improved_bound_on_s-saturated_families.tex:224-228`) requires $s \le n + 1$
+  (explicit in the standing regime $2 \le s \le n + 1$ of Section 4); for $n = 1, s = 3$,
+  $\mathcal{F} = \{\{0\}\}$ is $3$-saturated with
+  $\overline{\mathcal{F}^c} = \{\{0\}\} \ne \emptyset = \mathcal{F}^{\Box 2}$.
 -/
 
 public section
@@ -479,9 +482,9 @@ private lemma mem_iterDisjointOcc_of_matching_subset [Fintype α] {s : ℕ} {ℱ
         simp only [↓reduceIte]
         exact Finset.mem_union_right _ (Finset.mem_sdiff.mpr ⟨hxG, hxU⟩)
 
-/-- **Proposition 2.4** (`\label{claim:RelationFG}`, Bucič–Letzter–Sudakov–Tran 2018):
-for every $s$-saturated set family $\mathcal{F} \subseteq 2^V$ with $2 \le s \le |V| + 1$,
-$\overline{\mathcal{F}^c} = \mathcal{F}^{\Box (s - 1)}$. -/
+/-- **Proposition 2.4** (`Improved_bound_on_s-saturated_families.tex:224-228`,
+Bucič–Letzter–Sudakov–Tran 2018): for every $s$-saturated set family $\mathcal{F} \subseteq 2^V$
+with $2 \le s \le |V| + 1$, $\overline{\mathcal{F}^c} = \mathcal{F}^{\Box (s - 1)}$. -/
 theorem IsMatchingSaturated.compls_compl_eq [Fintype α] {s : ℕ}
     {ℱ : Finset (Finset α)} (hℱ : IsMatchingSaturated s ℱ)
     (hs : 2 ≤ s) (hsn : s ≤ Fintype.card α + 1) :

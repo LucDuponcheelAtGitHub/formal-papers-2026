@@ -51,7 +51,7 @@ Trimmed Squares (LTS) regression under standard Lean axioms, building directly o
 
 Read against `Sections/Mathemetical_Formulation.tex` (lines
 73–91, 243–245):
-* `Mathemetical_Formulation.tex`, `\label{prop:hyperplane}` (Proposition 2, lines 73–77):
+* `Mathemetical_Formulation.tex`, Proposition 2 (`prop:hyperplane`, lines 73–77):
   `centralArr`, `cover_schlafli_le`, `cover_schlafli_eq`, `prop_hyperplane_paper_bound_le`,
   `erratum_prop_hyperplane_counterexample`.
 * `Mathemetical_Formulation.tex`, lines 81–91 and 243–245: `thresholdArr`,
@@ -69,7 +69,7 @@ Read against `Sections/Mathemetical_Formulation.tex` (lines
   where $6 < 8$).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open HyperplaneArrangement
@@ -85,7 +85,7 @@ def centralArr {ι V : Type*} [AddCommGroup V] [Module ℝ V] (f : ι → (V →
     ι → (V →ₗ[ℝ] ℝ) × ℝ := fun i ↦ (f i, 0)
 
 theorem centralArr_def {ι V : Type*} [AddCommGroup V] [Module ℝ V] (f : ι → (V →ₗ[ℝ] ℝ)) :
-    centralArr f = fun i ↦ (f i, 0) := rfl
+    centralArr f = fun i ↦ (f i, 0) := by rfl
 
 @[simp, grind =]
 theorem eval_centralArr {ι V : Type*} [AddCommGroup V] [Module ℝ V] (f : ι → (V →ₗ[ℝ] ℝ))
@@ -98,7 +98,7 @@ def centralArrOfMatrix {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) :
   centralArr fun i ↦ (innerSL ℝ (rowVec X i)).toLinearMap
 
 theorem centralArrOfMatrix_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) :
-    centralArrOfMatrix X = centralArr fun i ↦ (innerSL ℝ (rowVec X i)).toLinearMap := rfl
+    centralArrOfMatrix X = centralArr fun i ↦ (innerSL ℝ (rowVec X i)).toLinearMap := by rfl
 
 @[simp, grind =]
 theorem eval_centralArrOfMatrix {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (i : Fin n)
@@ -108,6 +108,7 @@ theorem eval_centralArrOfMatrix {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (i 
 
 /-- Linear general position for central hyperplanes `f : ι → (V →ₗ[ℝ] ℝ)`: every subset of size at
 most `Module.finrank ℝ V` is linearly independent in `V →ₗ[ℝ] ℝ`. -/
+@[expose]
 def IsCentralGeneralPosition {ι V : Type*} [AddCommGroup V] [Module ℝ V]
     (f : ι → (V →ₗ[ℝ] ℝ)) : Prop :=
   ∀ (k : ℕ) (g : Fin k → ι), k ≤ Module.finrank ℝ V → Function.Injective g →
@@ -595,7 +596,7 @@ private noncomputable def centralSplitMap {ι V : Type*} [Finite ι] [AddCommGro
       exact finrank_inf_ker_eq_pred (vectorSpan ℝ G.1.1.1) hvG hfv
     have hker_dim := finrank_ker_eq_pred hf0
     have hGz : faceDim (⟨faceAt A z, hzero⟩ :
-        {F : Face (centralArr f) // ∀ x ∈ F.1, f none x = 0}).1.1 = faceDim (faceAt A z).1 := rfl
+        {F : Face (centralArr f) // ∀ x ∈ F.1, f none x = 0}).1.1 = faceDim (faceAt A z).1 := by rfl
     rw [hGz, G.1.2, hD] at hdim0
     omega⟩
 
@@ -1095,7 +1096,7 @@ def thresholdArr {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ
 
 theorem thresholdArr_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (μ : ℝ) :
     thresholdArr X y μ = fun ib ↦ ((innerSL ℝ (rowVec X ib.1)).toLinearMap,
-      if ib.2 then y ib.1 + Real.sqrt (2 * μ) else y ib.1 - Real.sqrt (2 * μ)) := rfl
+      if ib.2 then y ib.1 + Real.sqrt (2 * μ) else y ib.1 - Real.sqrt (2 * μ)) := by rfl
 
 @[simp, grind =]
 theorem eval_thresholdArr_false {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (μ : ℝ)
@@ -1156,6 +1157,7 @@ theorem thresholdArr_complement_eq {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) 
         abs_neg, abs_of_nonneg (Real.sqrt_nonneg _)]
 
 /-- Threshold-consistent binary indicator pair `(zMinus, zPlus)` witnessed by `β : ℝᵖ`. -/
+@[expose]
 def IsThresholdPatternFeasible {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (μ : ℝ)
     (β : EuclideanSpace ℝ (Fin p)) (zMinus zPlus : Fin n → ℝ) : Prop :=
   IsBinaryVec zMinus ∧ IsBinaryVec zPlus ∧ (∀ i, zMinus i + zPlus i ≤ 1) ∧
@@ -1173,6 +1175,7 @@ theorem isThresholdPatternFeasible_iff {n p : ℕ} {X : Matrix (Fin n) (Fin p) �
 
 /-- Strict threshold witness: `β` lies strictly inside the region of `thresholdArr X y μ`
 corresponding to `(zMinus, zPlus)`. -/
+@[expose]
 def IsStrictThresholdWitness {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (μ : ℝ)
     (β : EuclideanSpace ℝ (Fin p)) (zMinus zPlus : Fin n → ℝ) : Prop :=
   IsBinaryVec zMinus ∧ IsBinaryVec zPlus ∧ (∀ i, zMinus i + zPlus i ≤ 1) ∧
@@ -1284,6 +1287,7 @@ theorem thresholdArr_pattern_eq_of_faceAt_eq {n p : ℕ} {X : Matrix (Fin n) (Fi
 
 /-- Affine general position of the threshold hyperplanes: at every `β : ℝᵖ`, the row vectors of the
 active threshold hyperplanes `{i | |residual X y β i| = √(2μ)}` are linearly independent. -/
+@[expose]
 def IsThresholdGeneralPosition {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (μ : ℝ) : Prop :=
   ∀ β : EuclideanSpace ℝ (Fin p),
@@ -1484,5 +1488,9 @@ theorem card_generalPosition_thresholdPatterns_le {n p : ℕ}
     Fintype.card_le_of_injective φ hφ_inj
   exact ⟨hcard1, hcard1.trans (card_faceOfDim_thresholdArr_le X y μ),
     hcard1.trans (card_faceOfDim_thresholdArr_le_pow X y μ)⟩
+
+attribute [nolint defsWithUnderscore] IsCentralGeneralPosition IsStrictThresholdWitness
+  IsThresholdGeneralPosition IsThresholdPatternFeasible centralArr centralArrOfMatrix
+  erratum3Lin thresholdArr
 
 end Papers.arxiv_2604_11584

@@ -11,9 +11,9 @@ module
 
 public import PaperLib.Optimization.SumOfSquares.LasserreDuality
 public import Papers.arxiv_2603_25816.Defs
-public import Papers.arxiv_2603_25816.NonnegPolynomials
 public import Papers.arxiv_2603_25816.PolynomialDynamics
 
+import Papers.arxiv_2603_25816.NonnegPolynomials
 import PaperLib.Data.EReal.Lattice
 import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.Algebra.MvPolynomial.Funext
@@ -43,19 +43,19 @@ Laurenti, and Lahijanian (`arXiv:2603.25816v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2603.25816v1`, `TAC/sections/5_sos.tex` (`\label{lemma:dual}`, lines 178–322).
+* `arXiv:2603.25816v1`, `TAC/sections/5_sos.tex` (Lemma 8 and Lemma 9, lines 178–322).
 
 ## Formalization Notes
 
-In `TAC/sections/5_sos.tex:232-258, 300-308` (`arXiv:2603.25816v1`), `\eqref{eq:primal-moment}`
-maximizes `σ` over `y` while `\eqref{eq:dual-sos}` minimizes `λ` subject to
+In `TAC/sections/5_sos.tex:232-258, 300-308` (`arXiv:2603.25816v1`), Eq. (21a)–(21d)
+maximizes `σ` over `y` while Eq. (22a)–(22b) minimizes `λ` subject to
 `λ - g(π(x), x) = s₀(x)` without localizing multipliers on `X_{\bar s}`, claiming `J_p = J_d`
 under Slater's condition and `min_π max_{x ∈ X_{\bar s}} g(π(x), x) ≥ σ* ≥ 0` from feasible
 `σ* ≥ 0`. Theorem `counterexample_lemma_dual_and_zero_dual` refutes both claims on
 `n = m = w = 1` (`f(x, u, w) = w`, `(1/2) δ_{-1/2} + (1/2) δ_{1/2}`, `R(x) = x₀²`,
 `X_{\bar s} = [2, 3]` with `d = 1` Slater point, `U = [-1, 1]`, `P = 0`): `J_d = 1/4 > 0` while
-`J_p = -15/4 ≠ J_d` and `g(u, x) ≤ -15/4 < 0` on `U × X_{\bar s}`. Replacing `\eqref{eq:dual-sos}`
-by `IsPutinarSOSLowerBound d hsbar (substControllerPoly P g) σ` and `\eqref{eq:primal-moment}` by
+`J_p = -15/4 ≠ J_d` and `g(u, x) ≤ -15/4 < 0` on `U × X_{\bar s}`. Replacing Eq. (22a)–(22b)
+by `IsPutinarSOSLowerBound d hsbar (substControllerPoly P g) σ` and Eq. (21a)–(21d) by
 `momentMinVal d hsbar (substControllerPoly P g)` restores soundness, Slater zero duality gap, and
 asymptotic convergence as `d → ∞`.
 -/
@@ -68,6 +68,7 @@ open scoped ENNReal
 section BivariateSpecialization
 variable {m n : ℕ}
 /-- Specializes `g : MvPolynomial (Fin m ⊕ Fin n) ℝ` at fixed control `u : Fin m → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def evalControlAt (g : MvPolynomial (Fin m ⊕ Fin n) ℝ) (u : Fin m → ℝ) :
     MvPolynomial (Fin n) ℝ := aeval (Sum.elim (fun k ↦ C (u k)) X) g
 theorem evalControlAt_def : evalControlAt (m := m) (n := n) =
@@ -130,6 +131,7 @@ theorem totalDegree_evalControlAt_le (g : MvPolynomial (Fin m ⊕ Fin n) ℝ) (u
   rw [← substControllerPoly_const_eq_evalControlAt]
   simpa using totalDegree_substControllerPoly_le (dP := 0) (fun k ↦ C (u k)) g (by simp)
 /-- Coefficient polynomial `g_η(u) : MvPolynomial (Fin m) ℝ` in `g(u, x) = ∑_η g_η(u) x^η`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bivariateStateCoeff (g : MvPolynomial (Fin m ⊕ Fin n) ℝ)
     (η : Fin n →₀ ℕ) : MvPolynomial (Fin m) ℝ :=
   (sumAlgEquiv ℝ (Fin n) (Fin m) (rename Sum.swap g)).coeff η
@@ -263,6 +265,7 @@ end MeasureMinimaxWeakDuality
 
 section LiteralProgramsAndCounterexample
 /-- Feasibility for the literal primal moment program. -/
+@[nolint defsWithUnderscore]
 def IsLiteralPrimalMomentFeasible {m n ls : ℕ} (d : ℕ)
     (hsbar : Fin ls → MvPolynomial (Fin n) ℝ) (U : Set (Fin m → ℝ))
     (g : MvPolynomial (Fin m ⊕ Fin n) ℝ)
@@ -283,6 +286,7 @@ theorem isLiteralPrimalMomentFeasible_def {m n ls : ℕ} (d : ℕ)
       IsMomentRelaxFeasible d hsbar y ∧
         ∀ u ∈ U, σ ≤ truncatedRieszMap d y (evalControlAt g u) := by rfl
 /-- Optimal value `J_p : EReal` of the literal primal moment program. -/
+@[nolint defsWithUnderscore]
 noncomputable def literalPrimalMomentVal {m n ls : ℕ} (d : ℕ)
     (hsbar : Fin ls → MvPolynomial (Fin n) ℝ) (U : Set (Fin m → ℝ))
     (g : MvPolynomial (Fin m ⊕ Fin n) ℝ) : EReal :=
@@ -293,6 +297,7 @@ theorem literalPrimalMomentVal_def {m n ls : ℕ} (d : ℕ)
       sSup { v : EReal |
         ∃ y σ, IsLiteralPrimalMomentFeasible d hsbar U g y σ ∧ v = (σ : EReal) } := by rfl
 /-- Feasibility for the literal unlocalized upper-bound SOS program. -/
+@[nolint defsWithUnderscore]
 def IsLiteralDualSOSFeasible {m n : ℕ} (d : ℕ) (g : MvPolynomial (Fin m ⊕ Fin n) ℝ)
     (P : Fin m → MvPolynomial (Fin n) ℝ) (lam : ℝ) : Prop :=
   ∃ s₀ : MvPolynomial (Fin n) ℝ, IsBoundedDegreeSOS d s₀ ∧ C lam - substControllerPoly P g = s₀
@@ -307,6 +312,7 @@ theorem isLiteralDualSOSFeasible_def {m n : ℕ} (d : ℕ) (g : MvPolynomial (Fi
       ∃ s₀ : MvPolynomial (Fin n) ℝ,
         IsBoundedDegreeSOS d s₀ ∧ C lam - substControllerPoly P g = s₀ := by rfl
 /-- Optimal value `J_d : EReal` of the literal dual SOS program. -/
+@[nolint defsWithUnderscore]
 noncomputable def literalDualSOSVal {m n : ℕ} (d : ℕ) (g : MvPolynomial (Fin m ⊕ Fin n) ℝ)
     (P : Fin m → MvPolynomial (Fin n) ℝ) : EReal :=
   sInf ((fun lam : ℝ ↦ (lam : EReal)) '' {lam | IsLiteralDualSOSFeasible d g P lam})
@@ -603,7 +609,7 @@ theorem eval_add_le_nextStateExpectation_of_isPutinarSOSLowerBound {d : ℕ}
   rw [substControllerPoly_synthesisStepPoly, map_sub,
     eval_polyNextExpectation F P hmom R x] at hle
   linarith
-/-- **Repaired Lemma `lemma:dual` (one-step submartingale synthesis certificate)**. -/
+/-- **Repaired Lemma 8 (one-step submartingale synthesis certificate)**. -/
 theorem synthesis_step_nonneg_of_isPutinarSOSLowerBound {d : ℕ}
     {F : Fin n → MvPolynomial (Fin n ⊕ Fin m ⊕ Fin w) ℝ} {μw : Measure (Fin w → ℝ)}
     (hmom : ∀ β : Fin w →₀ ℕ, Integrable (fun v ↦ eval v (monomial β (1 : ℝ))) μw)
@@ -618,7 +624,7 @@ theorem synthesis_step_nonneg_of_isPutinarSOSLowerBound {d : ℕ}
           (fun x' ↦ eval x' R) x :=
   ⟨hσ.trans (le_eval_substControllerPoly_of_isPutinarSOSLowerBound hcert hx),
     by linarith [eval_add_le_nextStateExpectation_of_isPutinarSOSLowerBound hmom hcert hx]⟩
-/-- **Repaired Lemma `lemma:dual` (max–min synthesis lower bound)**. -/
+/-- **Repaired Lemma 8 (max–min synthesis lower bound)**. -/
 theorem le_sup_inf_synthesis_of_isPutinarSOSLowerBound {d : ℕ}
     {hsbar : Fin ls → MvPolynomial (Fin n) ℝ} {U : Set (Fin m → ℝ)}
     {A : Set (Fin m → MvPolynomial (Fin n) ℝ)}
@@ -671,7 +677,7 @@ theorem sup_momentMinVal_le_sup_sInf {d : ℕ} {hsbar : Fin ls → MvPolynomial 
       ⨆ P ∈ A, sInf ((fun x ↦ (eval (Sum.elim (evalPolyController P x) x) g : EReal)) ''
         basicClosedSet (Set.range hsbar)) :=
   iSup₂_mono fun P hP ↦ momentMinVal_synthesis_le_sInf (hdeg P hP) hd
-/-- **Repaired Lemma `lemma:zero-dual` (per-controller zero duality gap under Slater)**. -/
+/-- **Repaired Lemma 9 (per-controller zero duality gap under Slater)**. -/
 theorem sosMaxLowerBound_eq_momentMinVal_synthesis_of_slater {d : ℕ}
     {hsbar : Fin ls → MvPolynomial (Fin n) ℝ} {P : Fin m → MvPolynomial (Fin n) ℝ}
     {g : MvPolynomial (Fin m ⊕ Fin n) ℝ}
@@ -682,7 +688,7 @@ theorem sosMaxLowerBound_eq_momentMinVal_synthesis_of_slater {d : ℕ}
     sosMaxLowerBound d hsbar (substControllerPoly P g) =
       momentMinVal d hsbar (substControllerPoly P g) :=
   sosMaxLowerBound_eq_momentMinVal_of_slater hdeg hd hy₀
-/-- **Repaired Lemma `lemma:zero-dual` (certificate attainment under Slater)**. -/
+/-- **Repaired Lemma 9 (certificate attainment under Slater)**. -/
 theorem exists_isPutinarSOSLowerBound_synthesis_of_slater {d : ℕ}
     {hsbar : Fin ls → MvPolynomial (Fin n) ℝ} {P : Fin m → MvPolynomial (Fin n) ℝ}
     {g : MvPolynomial (Fin m ⊕ Fin n) ℝ}
@@ -698,7 +704,7 @@ theorem exists_isPutinarSOSLowerBound_synthesis_of_slater {d : ℕ}
   obtain ⟨σ, hcert, heq⟩ :=
     exists_isPutinarSOSLowerBound_eq_momentMinVal_of_slater hdeg hd hy₀ hfin
   exact ⟨σ, hcert, heq, fun x hx ↦ le_eval_substControllerPoly_of_isPutinarSOSLowerBound hcert hx⟩
-/-- **Repaired Lemma `lemma:zero-dual` (controller-family zero duality gap under Slater)**. -/
+/-- **Repaired Lemma 9 (controller-family zero duality gap under Slater)**. -/
 theorem sup_sosMaxLowerBound_eq_sup_momentMinVal_of_slater {d : ℕ}
     {hsbar : Fin ls → MvPolynomial (Fin n) ℝ}
     {A : Set (Fin m → MvPolynomial (Fin n) ℝ)} {g : MvPolynomial (Fin m ⊕ Fin n) ℝ}

@@ -10,12 +10,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.Group.Submonoid.Operations
 public import Mathlib.Algebra.Ring.Pi
 public import Mathlib.Algebra.Ring.Subring.Defs
 public import Papers.arxiv_2603_18890.ExampleRings
 public import Papers.arxiv_2603_18890.SpecialElements
 
+import Mathlib.Algebra.Group.Submonoid.Operations
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.RingTheory.Nilpotent.Basic
 import Mathlib.Tactic.FinCases
@@ -70,43 +70,49 @@ T. Singh, *On the $S$-version of some special elements in commutative rings*
 
 ## Source correspondence
 
-* Section `\label{section-2}`: `IsSReduced`, `IsUniformlySReduced`, `IsWeaklySReduced`,
-  implications, `subset_nonZeroDivisors_of_isSReduced`, `exists_isReduced_not_isSReduced`.
-* Example `\label{exmp-weakly-s-reduced-not-u-s-reduced}`:
+* Section 2 (`S-version_of_some_special_element.tex:477-486`, Definition 2.10): `IsSReduced`,
+  `IsUniformlySReduced`, `IsWeaklySReduced`, implications, `subset_nonZeroDivisors_of_isSReduced`,
+  `exists_isReduced_not_isSReduced`.
+* Example 2.11 (`S-version_of_some_special_element.tex:491-498`):
   `isWeaklySReduced_trivSqZeroExt_and_not_isUniformlySReduced`,
   `isWeaklySReduced_and_not_isUniformlySReduced_intPowTwoTorsion`.
-* Propositions `\label{prop-s-red-iff-s-torR-is-s-tor}` and
-  `\label{prop-u-s-red-iff-s-torR-is-u-s-tor}`: `isWeaklySReduced_iff_isSTorsionSet_sNilpotentSet`,
+* Propositions 2.12 and 2.13 (`S-version_of_some_special_element.tex:510-531`):
+  `isWeaklySReduced_iff_isSTorsionSet_sNilpotentSet`,
   `isUniformlySReduced_iff_exists_isUniformlySTorsionSet_fixedSNilpotentSet`.
-* Unlabelled subring theorem: `isWeaklySReduced_of_subring_sVNRSet`,
+* Theorem 2.14 (`S-version_of_some_special_element.tex:533-539`):
+  `isWeaklySReduced_of_subring_sVNRSet`,
   `isUniformlySReduced_of_finite_powers_of_subring_fixedSVNRSet`.
-* Proposition `\label{prop-if-2-u-s-inv-then-S-von-is-sum-of-2-S-inve}` &
-  Theorem `\label{thm-Svnr(R)-subring}`: `exists_mul_eq_add_sInvertible_of_two_mem_sInvertibleSet`,
-  `sVNRSet_subring_tfae`, `sVNRSet_add_closed_tfae`.
-* Propositions `\label{prop-homorphism-change-result}`,
-  `\label{prop-product-change-uni-result}`: transfer theorems
+* Proposition 2.15 (`S-version_of_some_special_element.tex:556-558`) and Theorem 2.16
+  (`S-version_of_some_special_element.tex:580-588`):
+  `exists_mul_eq_add_sInvertible_of_two_mem_sInvertibleSet`, `sVNRSet_subring_tfae`,
+  `sVNRSet_add_closed_tfae`.
+* Propositions 2.17--2.20 (`S-version_of_some_special_element.tex:616-666`): transfer theorems
   and counterexamples.
 
 ## Formalization Notes
 
-* Section 2 asserts every reduced ring is $S$-reduced; false for $R = \mathbb{Z}/6\mathbb{Z}$,
-  $S = \{1, 3\}$ (`exists_isReduced_not_isSReduced`). Holds when
-  $S \subseteq \mathrm{nonZeroDivisors}(R)$ (`isSReduced_of_isReduced_of_subset_nonZeroDivisors`).
-* Propositions `\label{prop-homorphism-change-result}` and
-  `\label{prop-homorphism-change-uni-result}` assert equality for every surjective homomorphism;
-  false on $\mathbb{Z} \to \mathbb{Z}/5\mathbb{Z}$ and $\mathbb{Z} \to \mathbb{Z}/6\mathbb{Z}$
-  with $S = \{1\}$. Holds for bijective homomorphisms.
-* Proposition `\label{prop-product-change-result}` (1)--(3) fail for general $S$ over
-  $I = \mathbb{N}$ (`not_product_eq_nat_int_pow_two`), and (2) fails even for $I = \mathrm{Fin}\ 2$
-  (`not_sIdempotentSet_pi_eq_finTwo`). Equalities (1)--(3) hold for product subsemigroups, and
-  (1), (3), (4), (5) hold for finite $I$ and nonempty $S$.
-* Proposition `\label{prop-product-change-uni-result}`(4) fails for $I = \mathrm{Bool}$,
+* Section 2 (`S-version_of_some_special_element.tex:482`) asserts every reduced ring is
+  $S$-reduced; false for $R = \mathbb{Z}/6\mathbb{Z}$, $S = \{1, 3\}$
+  (`exists_isReduced_not_isSReduced`). Holds when $S \subseteq \mathrm{nonZeroDivisors}(R)$
+  (`isSReduced_of_isReduced_of_subset_nonZeroDivisors`).
+* Definition 2.10 (`S-version_of_some_special_element.tex:485`) writes
+  "$\mathrm{nil}(R) = 0$ is $S$-torsion", a typographical slip for "$\mathrm{nil}(R)$ is
+  $S$-torsion" (as confirmed by Example 2.11 and Proposition 2.12); formalized accordingly as
+  `IsWeaklySReduced R S := IsSTorsionSet S (nilpotentSet R)`.
+* Propositions 2.17 and 2.18 (`S-version_of_some_special_element.tex:622, 637`) assert equality
+  for every surjective homomorphism; false on $\mathbb{Z} \to \mathbb{Z}/5\mathbb{Z}$ and
+  $\mathbb{Z} \to \mathbb{Z}/6\mathbb{Z}$ with $S = \{1\}$. Holds for bijective homomorphisms.
+* Proposition 2.19 (1)--(3) (`S-version_of_some_special_element.tex:645-647`) fail for general
+  $S$ over $I = \mathbb{N}$ (`not_product_eq_nat_int_pow_two`), and (2) fails even for
+  $I = \mathrm{Fin}\ 2$ (`not_sIdempotentSet_pi_eq_finTwo`). Equalities (1)--(3) hold for
+  product subsemigroups, and (1), (3), (4), (5) hold for finite $I$ and nonempty $S$.
+* Proposition 2.20 (4) (`S-version_of_some_special_element.tex:663`) fails for $I = \mathrm{Bool}$,
   $R_{\mathrm{false}} = \mathbb{Z}$, $R_{\mathrm{true}} = \mathbb{Z}/4\mathbb{Z}$, $s = (2, 1)$
   (`not_fixedSPiRegularSet_pi_eq_bool`). Holds when every $s_i \in \mathrm{vnr}(R_i)$
   (`fixedSPiRegularSet_pi_eq_of_finite_of_vnr`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_18890
 
@@ -136,7 +142,7 @@ section SReducedDefinitions
 variable (R : Type*) [CommRing R]
 
 /-- A commutative ring $R$ is *$S$-reduced* if every $S$-nilpotent element is zero. -/
-def IsSReduced (S : Subsemigroup R) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsSReduced (S : Subsemigroup R) : Prop :=
   ∀ a : R, IsSNilpotent S a → a = 0
 
 /-- Definitional unfolding of `IsSReduced`. -/
@@ -146,7 +152,7 @@ theorem isSReduced_def (S : Subsemigroup R) :
 
 /-- A commutative ring $R$ is *uniformly $S$-reduced* if $\mathrm{nil}(R)$ is uniformly
 $S$-torsion. -/
-def IsUniformlySReduced (S : Subsemigroup R) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsUniformlySReduced (S : Subsemigroup R) : Prop :=
   IsUniformlySTorsionSet S (nilpotentSet R)
 
 /-- Definitional unfolding of `IsUniformlySReduced`. -/
@@ -155,7 +161,7 @@ theorem isUniformlySReduced_def (S : Subsemigroup R) :
   rfl
 
 /-- A commutative ring $R$ is *weakly $S$-reduced* if $\mathrm{nil}(R)$ is $S$-torsion. -/
-def IsWeaklySReduced (S : Subsemigroup R) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsWeaklySReduced (S : Subsemigroup R) : Prop :=
   IsSTorsionSet S (nilpotentSet R)
 
 /-- Definitional unfolding of `IsWeaklySReduced`. -/
@@ -827,6 +833,7 @@ section ProductTransfer
 variable {I : Type*} {R : I → Type*}
 
 /-- Componentwise product subsemigroup $\prod_{i \in I} S_i$ inside $\prod_{i \in I} R_i$. -/
+@[expose, nolint defsWithUnderscore]
 def piSubsemigroup [∀ i, Mul (R i)] (S : ∀ i, Subsemigroup (R i)) :
     Subsemigroup (∀ i, R i) where
   carrier := Set.pi Set.univ fun i ↦ (S i : Set (R i))
@@ -1367,10 +1374,12 @@ theorem not_sIdempotentSet_pi_eq_finTwo :
   subst hk1_eq; omega
 
 /-- Two-factor ring family indexed by `Bool`, sending `false ↦ A` and `true ↦ B`. -/
+@[expose, nolint defsWithUnderscore]
 def BoolFamily.{u} (A B : Type u) (b : Bool) : Type u := Bool.rec A B b
 
 /-- `BoolFamily A B` inherits a `CommRing` instance componentwise. -/
-instance instCommRingBoolFamily.{u} {A B : Type u} [CommRing A] [CommRing B] (b : Bool) :
+@[nolint defsWithUnderscore]
+scoped instance instCommRingBoolFamily.{u} {A B : Type u} [CommRing A] [CommRing B] (b : Bool) :
     CommRing (BoolFamily A B b) :=
   Bool.rec (motive := fun x ↦ CommRing (BoolFamily A B x))
     (inferInstanceAs (CommRing A)) (inferInstanceAs (CommRing B)) b
@@ -1381,10 +1390,10 @@ instance instCommRingBoolFamily.{u} {A B : Type u} [CommRing A] [CommRing B] (b 
 /-- `BoolFamily A B true` reduces definitionally to `B`. -/
 @[simp, grind =] theorem boolFamily_true.{u} (A B : Type u) : BoolFamily A B true = B := rfl
 
-/-- Finite-index counterexample refuting literal `prop-product-change-uni-result` (4): over
-`BoolFamily ℤ (ZMod 4)` with $s = (2, 1)$ in $S = \langle (2, 1) \rangle$, $a = (2, 2)$ lies in
-$2\text{-}\pi\text{-}\mathrm{reg}(\mathbb{Z}) \times
-1\text{-}\pi\text{-}\mathrm{reg}(\mathbb{Z}/4\mathbb{Z})$ but not in
+/-- Finite-index counterexample refuting literal Proposition 2.20(4)
+(`S-version_of_some_special_element.tex:663`): over `BoolFamily ℤ (ZMod 4)` with $s = (2, 1)$
+in $S = \langle (2, 1) \rangle$, $a = (2, 2)$ lies in $2\text{-}\pi\text{-}\mathrm{reg}
+(\mathbb{Z}) \times 1\text{-}\pi\text{-}\mathrm{reg}(\mathbb{Z}/4\mathbb{Z})$ but not in
 $(2, 1)\text{-}\pi\text{-}\mathrm{reg}(\mathbb{Z} \times \mathbb{Z}/4\mathbb{Z})$. -/
 theorem not_fixedSPiRegularSet_pi_eq_bool :
     let R := BoolFamily ℤ (ZMod 4)

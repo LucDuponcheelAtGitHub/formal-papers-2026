@@ -80,7 +80,7 @@ Corresponds to `arXiv_version_1.tex` Section 3.2 (lines 308–331):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_01005
 
@@ -99,7 +99,7 @@ theorem strictWoodUTMPriorClass_eq_solomonoffPriorClass :
 /-- An indexed family `U : ℕ → MonotoneTM` of monotone Turing machines *contains all UTMs* (as a
 hyperprior domain) if `i ↦ solomonoffSemimeasure (U i)` is a semimeasure enumeration and every UTM's
 Solomonoff semimeasure appears in it up to nonempty-string equivalence. -/
-def ContainsAllUTMs (U : ℕ → MonotoneTM) : Prop :=
+@[expose, nolint defsWithUnderscore] def ContainsAllUTMs (U : ℕ → MonotoneTM) : Prop :=
   IsSemimeasureEnum (fun i ↦ solomonoffSemimeasure (U i)) ∧
     ∀ V : MonotoneTM, IsUniversalByAdjunction V →
       ∃ i : ℕ, EqOnNonempty (solomonoffSemimeasure (U i)) (solomonoffSemimeasure V)
@@ -108,7 +108,7 @@ def ContainsAllUTMs (U : ℕ → MonotoneTM) : Prop :=
 lemma containsAllUTMs_def (U : ℕ → MonotoneTM) :
     ContainsAllUTMs U = (IsSemimeasureEnum (fun i ↦ solomonoffSemimeasure (U i)) ∧
       ∀ V : MonotoneTM, IsUniversalByAdjunction V →
-        ∃ i : ℕ, EqOnNonempty (solomonoffSemimeasure (U i)) (solomonoffSemimeasure V)) := rfl
+        ∃ i : ℕ, EqOnNonempty (solomonoffSemimeasure (U i)) (solomonoffSemimeasure V)) := by rfl
 
 /-- Logical characterization of `ContainsAllUTMs`. -/
 @[simp, grind =] lemma containsAllUTMs_iff {U : ℕ → MonotoneTM} :
@@ -137,7 +137,7 @@ theorem ContainsAllUTMs.containsAllUniversalMixturesNonempty {U : ℕ → Monoto
 padded strict Wood UTM `utmOfEnum (paddedEnumTM (enumMonotoneTM n.unpair.1) (n.unpair.2 + 1))`.
 Every element of this enumeration is a strict Wood UTM, and every UTM's Solomonoff semimeasure
 appears up to nonempty-string equivalence. -/
-def canonicalUTMEnum (n : ℕ) : MonotoneTM :=
+@[nolint defsWithUnderscore] def canonicalUTMEnum (n : ℕ) : MonotoneTM :=
   utmOfEnum (paddedEnumTM (enumMonotoneTM n.unpair.1) (n.unpair.2 + 1))
     (computable_paddedEnumTM_stepOutput (enumMonotoneTM n.unpair.1) (n.unpair.2 + 1))
 
@@ -145,7 +145,7 @@ def canonicalUTMEnum (n : ℕ) : MonotoneTM :=
 lemma canonicalUTMEnum_def (n : ℕ) :
     canonicalUTMEnum n =
       utmOfEnum (paddedEnumTM (enumMonotoneTM n.unpair.1) (n.unpair.2 + 1))
-        (computable_paddedEnumTM_stepOutput (enumMonotoneTM n.unpair.1) (n.unpair.2 + 1)) := rfl
+        (computable_paddedEnumTM_stepOutput (enumMonotoneTM n.unpair.1) (n.unpair.2 + 1)) := by rfl
 
 /-- Every machine `canonicalUTMEnum n` is a strict Wood et al. UTM. -/
 theorem isStrictWoodUTM_canonicalUTMEnum (n : ℕ) : IsStrictWoodUTM (canonicalUTMEnum n) :=
@@ -279,6 +279,7 @@ theorem exists_ne_isSurjectiveTM_of_containsAllUTMs {U : ℕ → MonotoneTM}
       fun j _ ↦ mul_nonneg (isMixtureWeight_geomWeight.nonneg j)
         (solomonoffSemimeasure_nonneg _ _)
     rw [Finset.sum_singleton] at hle
+    rw [semimeasureMixture_def]
     exact hterm.trans_le hle
   have hne : i₁ ≠ i₂ := by
     intro hEq
@@ -315,12 +316,13 @@ theorem exists_ne_isSurjectiveTM_of_containsAllUTMs {U : ℕ → MonotoneTM}
 
 /-- The class of Hierarchical Solomonoff Induction (HSI) priors over a machine enumeration
 `U : ℕ → MonotoneTM`, up to nonempty-string equivalence. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hsiPriorClassOf (U : ℕ → MonotoneTM) : Set (List Bool → ℝ) :=
   mixtureClassOfNonempty (fun i ↦ solomonoffSemimeasure (U i))
 
 /-- Definitional unfolding of `hsiPriorClassOf`. -/
 lemma hsiPriorClassOf_def (U : ℕ → MonotoneTM) :
-    hsiPriorClassOf U = mixtureClassOfNonempty (fun i ↦ solomonoffSemimeasure (U i)) := rfl
+    hsiPriorClassOf U = mixtureClassOfNonempty (fun i ↦ solomonoffSemimeasure (U i)) := by rfl
 
 /-- Membership characterization for `hsiPriorClassOf U`. -/
 @[simp, grind =] lemma mem_hsiPriorClassOf_iff {U : ℕ → MonotoneTM} {μ : List Bool → ℝ} :
@@ -328,17 +330,18 @@ lemma hsiPriorClassOf_def (U : ℕ → MonotoneTM) :
       μ ∈ mixtureClassOfNonempty (fun i ↦ solomonoffSemimeasure (U i)) := Iff.rfl
 
 /-- The canonical class $\mathcal{U}_\Eta$ of HSI priors over `enumMonotoneTM`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hsiPriorClass : Set (List Bool → ℝ) :=
   hsiPriorClassOf enumMonotoneTM
 
 /-- Definitional unfolding of `hsiPriorClass`. -/
-lemma hsiPriorClass_def : hsiPriorClass = hsiPriorClassOf enumMonotoneTM := rfl
+lemma hsiPriorClass_def : hsiPriorClass = hsiPriorClassOf enumMonotoneTM := by rfl
 
 /-- Membership characterization for `hsiPriorClass`. -/
 @[simp, grind =] lemma mem_hsiPriorClass_iff {μ : List Bool → ℝ} :
     μ ∈ hsiPriorClass ↔ μ ∈ hsiPriorClassOf enumMonotoneTM := Iff.rfl
 
-/-- **Corollary 3.1.2 (`\label{cor:hsi-domain-equivalence}`, universal mixture form)**: For any
+/-- **Corollary 3.1.2 (universal mixture form)**: For any
 machine enumeration `U : ℕ → MonotoneTM` whose domain includes all UTMs (`ContainsAllUTMs U`), the
 class of HSI priors `hsiPriorClassOf U` equals `universalMixtureClassNonempty`. -/
 theorem hsiPriorClassOf_eq_universalMixtureClassNonempty {U : ℕ → MonotoneTM}
@@ -351,7 +354,7 @@ theorem hsiPriorClass_eq_universalMixtureClassNonempty :
     hsiPriorClass = universalMixtureClassNonempty :=
   hsiPriorClassOf_eq_universalMixtureClassNonempty containsAllUTMs_enumMonotoneTM
 
-/-- **Corollary 3.1.2 (`\label{cor:hsi-domain-equivalence}`, domain invariance form)**: The class of
+/-- **Corollary 3.1.2 (domain invariance form)**: The class of
 HSI priors `hsiPriorClassOf U` is identical across all hyperprior domains `U : ℕ → MonotoneTM` that
 include all UTMs (`hsiPriorClassOf U = hsiPriorClass`). -/
 theorem hsiPriorClassOf_eq_hsiPriorClass {U : ℕ → MonotoneTM} (hU : ContainsAllUTMs U) :
@@ -377,7 +380,7 @@ theorem dataset_prod_solomonoffSemimeasure_pos_of_isSurjectiveTM {U : MonotoneTM
     rw [List.map_cons, List.prod_cons]
     exact mul_pos (isSurjectiveTM_iff_solomonoffSemimeasure_pos.mp hU x) ih
 
-/-- **Corollary 3.1.2 (`\label{cor:hsi-domain-equivalence}`, conditioned hyperprior positivity)**:
+/-- **Corollary 3.1.2 (conditioned hyperprior positivity)**:
 For any UTM `U`, positive initial weight `η > 0`, and finite dataset `X : List (List Bool)`, the
 conditioned weight $\Eta(U \mid X) = \eta \prod_{x \in X} P_U(x)$ is strictly positive. -/
 theorem conditioned_weight_pos_of_isUniversalByAdjunction {U : MonotoneTM}
@@ -388,6 +391,7 @@ theorem conditioned_weight_pos_of_isUniversalByAdjunction {U : MonotoneTM}
 
 /-- The class $\mathcal{U}_\Xi$ of universal mixtures of universal mixtures up to nonempty-string
 equivalence. -/
+@[expose, nolint defsWithUnderscore]
 def umOfUmClassNonempty : Set (List Bool → ℝ) :=
   {Ξ | ∃ ν : ℕ → List Bool → ℝ, ContainsAllUniversalMixturesNonempty ν ∧
     (∀ i : ℕ, ν i ∈ universalMixtureClassNonempty) ∧ Ξ ∈ mixtureClassOfNonempty ν}
@@ -395,7 +399,7 @@ def umOfUmClassNonempty : Set (List Bool → ℝ) :=
 /-- Definitional unfolding of `umOfUmClassNonempty`. -/
 lemma umOfUmClassNonempty_def :
     umOfUmClassNonempty = {Ξ | ∃ ν : ℕ → List Bool → ℝ, ContainsAllUniversalMixturesNonempty ν ∧
-      (∀ i : ℕ, ν i ∈ universalMixtureClassNonempty) ∧ Ξ ∈ mixtureClassOfNonempty ν} := rfl
+      (∀ i : ℕ, ν i ∈ universalMixtureClassNonempty) ∧ Ξ ∈ mixtureClassOfNonempty ν} := by rfl
 
 /-- Membership characterization for `umOfUmClassNonempty`. -/
 @[simp, grind =] lemma mem_umOfUmClassNonempty_iff {Ξ : List Bool → ℝ} :
@@ -451,7 +455,7 @@ theorem hsiPriorClass_ssubset_optimalPriorClass :
   rw [hsiPriorClass_eq_universalMixtureClassNonempty]
   exact universalMixtureClassNonempty_ssubset_optimalPriorClass
 
-/-- **Corollary 3.1.4 (`\label{cor:optimal-solind>hsi}`, arbitrary hyperprior domain form)**: For
+/-- **Corollary 3.1.4 (arbitrary hyperprior domain form)**: For
 any machine enumeration `U : ℕ → MonotoneTM` containing all UTMs, `hsiPriorClassOf U` is a strict
 subset of `optimalPriorClass`. -/
 theorem hsiPriorClassOf_ssubset_optimalPriorClass {U : ℕ → MonotoneTM}

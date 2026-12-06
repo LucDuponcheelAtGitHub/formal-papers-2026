@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,37 +21,37 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
 
 /-!
-# Kinetic Transport Networks: Repaired Corollary 5.2 (Explicit ISS Gain Bounds)
+# Kinetic Transport Networks: Repaired Corollary 5.1 (Explicit ISS Gain Bounds)
 
-This module establishes the quantitative ISS bounds of Corollary 5.2 (`\label{Result2}`,
-`\eqref{ESTIMATE}`, `\eqref{Diri-ineq}`, `\eqref{ISS-estimate-trp}`) in `arXiv:2604.11031v1`
+This module establishes the quantitative ISS bounds of Corollary 5.1 (eqs. `(5.18)`,
+`(5.19)`, `(5.17)`) in `arXiv:2604.11031v1`
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. Mass-conservation feedback bound `norm_boundaryFeedbackCLM_zero_le_of_mass_conservation`,
 2. Repaired Dirichlet bound `norm_dirichletNetworkCLM_zero_le` (with sharpness witness
    `exists_dirichletNetworkCLM_zero_norm_gt_exp` showing the missing `lSup`/`rSup` factor
-   in eq. `(5.27)`),
+   in eq. `(5.19)`),
 3. Unconditional explicit ISS gain bounds `network_iss_estimate_of_hasGrowthBound` and
    `network_iss_of_mass_conservation` across all `p ∈ [1, ∞]` proved directly via the
    large-`λ` resolvent estimate without Appendix Lemma A.1's unachievable constant `c`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.11031».norm_boundaryFeedbackCLM_zero_le_of_mass_conservation`,
-  `Papers.«arxiv-2604.11031».norm_dirichletNetworkCLM_zero_le`,
-  `Papers.«arxiv-2604.11031».exists_dirichletNetworkCLM_zero_norm_gt_exp`
-* `Papers.«arxiv-2604.11031».network_iss_estimate_of_hasGrowthBound`,
-  `Papers.«arxiv-2604.11031».network_iss_of_mass_conservation`
+* `Papers.arxiv_2604_11031.norm_boundaryFeedbackCLM_zero_le_of_mass_conservation`,
+  `Papers.arxiv_2604_11031.norm_dirichletNetworkCLM_zero_le`,
+  `Papers.arxiv_2604_11031.exists_dirichletNetworkCLM_zero_norm_gt_exp`
+* `Papers.arxiv_2604_11031.network_iss_estimate_of_hasGrowthBound`,
+  `Papers.arxiv_2604_11031.network_iss_of_mass_conservation`
 
 ## Source correspondence
 
-* `Yassine_ISS.tex`, Section 5 (`\label{Result2}`, lines
-  1124–1167, eqs. `(5.22)`–`(5.27)`).
+* `Yassine_ISS.tex`, Section 5 (Corollary 5.1, lines
+  1124–1167, eqs. `(5.15)`–`(5.19)`).
 
 ## Formalization notes
 
-* Eq. `(5.27)` omits the `lSup`/`rSup` measure-length factor in `‖D_0‖` (witnessed by
-  `exists_dirichletNetworkCLM_zero_norm_gt_exp`), and `(5.25)` uses the refuted Appendix
+* Eq. `(5.19)` omits the `lSup`/`rSup` measure-length factor in `‖D_0‖` (witnessed by
+  `exists_dirichletNetworkCLM_zero_norm_gt_exp`), and `(5.17)` uses the refuted Appendix
   Lemma A.1 lower-bound constant `c`. `network_iss_of_mass_conservation` derives the
   explicit ISS gain estimate unconditionally from `norm_dirichletNetworkCLM_le_of_gt`.
 -/
@@ -288,7 +288,7 @@ private lemma norm_stieltjesExpCLM_le_of_nonneg_iss {J : Type*} {r : J → ℝ} 
     _ = varSup η r := by ring
 
 
-/-! ### 2. Repaired Corollary 5.2 (`\label{Result2}`, `\eqref{ESTIMATE}`–`\eqref{ISS-estimate-trp}`)
+/-! ### 2. Repaired Corollary 5.1 (eqs. `(5.17)`–`(5.19)`)
 -/
 
 section Corollary52
@@ -448,14 +448,21 @@ theorem norm_delayExpCLM_le_of_mass_conservation {J : Type*} {r : J → ℝ} {vm
   refine hasSum_le_of_le hd_sum (hh_sum.mul_left ((vmax / vmin) * varSup η r)) fun j ↦ ?_
   rw [delayExpCLM_apply]
   have hst := norm_stieltjesExpCLM_le_of_nonneg_iss hr hη hvar_bdd j hlam
-  have hsc := norm_scatterCLM_le_of_mass_conservation hvmin hv hβ hβ_nn j (hmass j)
-  calc ‖stieltjesExpCLM η r j lam (scatterCLM hvmin hv hβ j (h j))‖
-      ≤ ‖stieltjesExpCLM η r j lam‖ * (‖scatterCLM hvmin hv hβ j‖ * ‖h j‖) :=
-        ((stieltjesExpCLM η r j lam).le_opNorm _).trans
-          (mul_le_mul_of_nonneg_left ((scatterCLM hvmin hv hβ j).le_opNorm _) (norm_nonneg _))
-    _ ≤ varSup η r * ((vmax / vmin) * ‖h j‖) :=
-        mul_le_mul hst (mul_le_mul_of_nonneg_right hsc (norm_nonneg _))
-          (mul_nonneg (norm_nonneg _) (norm_nonneg _)) hvar_nn
+  have hfs := norm_fluxScatterCLM_le_of_mass_conservation hvmin hv hβ hβ_nn j (hmass j)
+  have hmid :
+      ‖stieltjesExpCLM η r j lam (fluxScatterCLM hvmin hv hβ j (h j))‖ ≤
+        varSup η r * (vmax * ‖h j‖) :=
+    ((stieltjesExpCLM η r j lam).le_opNorm _).trans
+      (mul_le_mul hst
+        (((fluxScatterCLM hvmin hv hβ j).le_opNorm _).trans
+          (mul_le_mul_of_nonneg_right hfs (norm_nonneg _)))
+        (norm_nonneg _) hvar_nn)
+  calc ‖invVelCLM hvmin hv (stieltjesExpCLM η r j lam (fluxScatterCLM hvmin hv hβ j (h j)))‖
+      ≤ ‖invVelCLM hvmin hv‖ *
+          ‖stieltjesExpCLM η r j lam (fluxScatterCLM hvmin hv hβ j (h j))‖ :=
+        (invVelCLM hvmin hv).le_opNorm _
+    _ ≤ vmin⁻¹ * (varSup η r * (vmax * ‖h j‖)) :=
+        mul_le_mul (norm_invVelCLM_le hvmin hv) hmid (norm_nonneg _) (inv_nonneg.mpr hvmin.le)
     _ = ((vmax / vmin) * varSup η r) * ‖h j‖ := by ring
 
 /-- Uniform-for-`0 ≤ lam` mass-conservation bound on `‖boundaryFeedbackCLM ... lam‖`. -/
@@ -496,7 +503,7 @@ theorem norm_boundaryFeedbackCLM_le_of_mass_conservation {J : Type*} {l r : J �
   exact ((norm_routingXiCLM_le_of_bounds hvmin hl hl_bdd hcoeff hq_bounds hM hlam).trans
     (mul_le_mul_of_nonneg_right hexp_le (colNormSup_nonneg M hM))).trans (le_max_right _ _)
 
-/-- **Eq. `(5.26)` (`\eqref{ESTIMATE}`)**: under mass conservation,
+/-- **Eq. `(5.18)`**: under mass conservation,
 `‖P D_0‖ ≤ max ((vmax / vmin) * varSup η r) (exp(lSup l * γbar / vmin) * colNormSup M)`. -/
 theorem norm_boundaryFeedbackCLM_zero_le_of_mass_conservation {J : Type*} {l r : J → ℝ}
     {vmin vmax : ℝ} (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
@@ -703,7 +710,7 @@ theorem norm_expLiftCLM_zero_le {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
   rw [hnorm_eq]
   exact mul_le_mul_of_nonneg_right (le_rSup hr_bdd j) (norm_nonneg _)
 
-/-- **Repaired Eq. `(5.27)` (`\eqref{Diri-ineq}`)**: sound operator norm bound on `D_0`
+/-- **Repaired Eq. `(5.19)`**: sound operator norm bound on `D_0`
 incorporating the measure-length factors `lSup l` and `rSup r` on `X^{\mathsf{e}}` and `X^o`. -/
 theorem norm_dirichletNetworkCLM_zero_le {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     (hvmin : 0 < vmin)
@@ -732,82 +739,254 @@ theorem norm_dirichletNetworkCLM_zero_le {J : Type*} {l r : J → ℝ} {vmin vma
           (h2.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _)))
     _ = M_D * ‖y‖ := by rw [← mul_add, WithLp.prod_norm_eq_of_L1]
 
-/-- **Sharpness counterexample for the unamended bound `(5.27)`**: on `J = Unit` with `l = 1`,
-`r = 2`, `vmin = 1`, `vmax = 2`, and `q = 0`, we have `lSup l * γbar / vmin = 0`, so
-`Real.exp (lSup l * γbar / vmin) = 1`, whereas `‖D_0‖ ≥ 2 > 1` due to the omitted delay length
-factor `rSup r = 2`. -/
+/-- **Sharpness counterexample for the unamended bound `(5.19)` on `J = ℕ`**: with
+`vmin = 1`, `vmax = 2`, `l_j = 1`, `r_j = 2`, `q_j = 0`, mass-preserving `β_j ≡ 1`, strictly
+positive routing matrix `M_{ij} = (1/16)(1/2)^{i+j+2}` (satisfying `HasColumnL1Bound M` and
+row-sum $\ell^1$ summability), and positive BV delay family
+`η_j(θ) = ((θ + 2)/8) • I_V` (`varSup η r ≤ 1/4`), every Corollary 5.1 hypothesis holds
+including mass conservation and `C < 1`, and `Real.exp (lSup l * 0 / vmin) = 1`, whereas
+`2 ≤ ‖D_0‖` due to the omitted delay length factor `rSup r = 2`. -/
 theorem exists_dirichletNetworkCLM_zero_norm_gt_exp :
     let vmin : ℝ := 1
     let vmax : ℝ := 2
-    let l : Unit → ℝ := fun _ ↦ 1
-    let r : Unit → ℝ := fun _ ↦ 2
-    let q : Unit → ℝ × ℝ → ℝ := fun _ _ ↦ 0
-    let β : Unit → ℝ × ℝ → ℝ := fun _ _ ↦ 0
-    ∃ hcoeff : KineticCoeffAssumptions l vmin vmax q β,
-      (1 : ℝ) = Real.exp (lSup l * (0 : ℝ) / vmin) ∧
-      (1 : ℝ) < ‖dirichletNetworkCLM (l := l) (r := r)
-        (by simp [vmin] : (0 : ℝ) < vmin) (fun _ ↦ by simp [l])
-        ⟨1, by rintro _ ⟨_, rfl⟩; simp [l]⟩ (fun _ ↦ by simp [r])
-        ⟨2, by rintro _ ⟨_, rfl⟩; simp [r]⟩ hcoeff 0‖ := by
-  intro vmin vmax l r q β
+    let l : ℕ → ℝ := fun _ ↦ 1
+    let r : ℕ → ℝ := fun _ ↦ 2
+    let q : ℕ → ℝ × ℝ → ℝ := fun _ _ ↦ 0
+    let β : ℕ → ℝ × ℝ → ℝ := fun _ _ ↦ 1
+    let M : ℕ → ℕ → ℝ := fun i j ↦ (1 / 16 : ℝ) * (1 / 2 : ℝ) ^ (i + j + 2)
+    let η : ℕ → ℝ → (VelocitySpace vmin vmax →L[ℝ] VelocitySpace vmin vmax) :=
+      fun _ θ ↦ ((θ + 2) / 8 : ℝ) • ContinuousLinearMap.id ℝ (VelocitySpace vmin vmax)
+    (∀ j : ℕ, 0 < l j) ∧ 0 < lInf l ∧ BddAbove (Set.range l) ∧
+      (∀ j : ℕ, 0 < r j) ∧ BddAbove (Set.range r) ∧
+      ∃ hcoeff : KineticCoeffAssumptions l vmin vmax q β,
+        BddAbove (Set.range fun j : ℕ ↦
+          (eLpNorm (β j) ⊤ (velocityPairMeasure vmin vmax)).toReal) ∧
+        DelayMeasureAssumptions r vmin vmax η ∧
+        IsPositiveStieltjesFamily η r ∧
+        BddAbove (Set.range fun j : ℕ ↦
+          (eVariationOn (η j) (Set.Icc (-(r j)) 0)).toReal) ∧
+        (∀ i j : ℕ, 0 < M i j) ∧ HasColumnL1Bound M ∧
+        (∀ i : ℕ, Summable (fun j : ℕ ↦ M i j)) ∧
+        Summable (fun i : ℕ ↦ |∑' j : ℕ, M i j|) ∧
+        (∀ j : ℕ, ∀ᵐ p ∂(edgeMeasure (l j) vmin vmax), (0 : ℝ) ≤ q j p ∧ q j p ≤ 0) ∧
+        (∀ j : ℕ, ∀ᵐ v' ∂(velocityMeasure vmin vmax),
+          (∫ v, β j (v, v') ∂(velocityMeasure vmin vmax)) = 1) ∧
+        max ((vmax / vmin) * varSup η r)
+          (Real.exp (lSup l * max |(0 : ℝ)| |(0 : ℝ)| / vmin) * colNormSup M) < 1 ∧
+        (1 : ℝ) = Real.exp (lSup l * (0 : ℝ) / vmin) ∧
+        (2 : ℝ) ≤ ‖dirichletNetworkCLM (l := l) (r := r)
+          (by simp [vmin] : (0 : ℝ) < vmin) (fun _ ↦ by simp [l])
+          ⟨1, by rintro _ ⟨_, rfl⟩; simp [l]⟩ (fun _ ↦ by simp [r])
+          ⟨2, by rintro _ ⟨_, rfl⟩; simp [r]⟩ hcoeff 0‖ := by
+  intro vmin vmax l r q β M η
+  have hl_pos : ∀ j : ℕ, 0 < l j := fun _ ↦ one_pos
+  have hl_inf : 0 < lInf l := by rw [lInf_def]; simp [l]
+  have hl_bdd : BddAbove (Set.range l) := ⟨1, by rintro _ ⟨_, rfl⟩; simp [l]⟩
+  have hr_pos : ∀ j : ℕ, 0 < r j := fun _ ↦ by simp [r]
+  have hr_bdd : BddAbove (Set.range r) := ⟨2, by rintro _ ⟨_, rfl⟩; simp [r]⟩
   have hcoeff : KineticCoeffAssumptions l vmin vmax q β :=
     { q_measurable := fun _ ↦ aestronglyMeasurable_const
       q_bounded := ⟨0, 0, fun _ ↦ Eventually.of_forall fun _ ↦ ⟨le_rfl, le_rfl⟩⟩
       β_measurable := fun _ ↦ aestronglyMeasurable_const
-      β_nonneg := fun _ ↦ Eventually.of_forall fun _ ↦ le_rfl
-      β_memLp_top := fun _ ↦ memLp_const 0 }
-  refine ⟨hcoeff, by simp, ?_⟩
+      β_nonneg := fun _ ↦ Eventually.of_forall fun _ ↦ zero_le_one
+      β_memLp_top := fun _ ↦ memLp_top_const (1 : ℝ) }
+  have hβ_le : ∀ j : ℕ, (eLpNorm (β j) ⊤ (velocityPairMeasure vmin vmax)).toReal ≤ 1 := fun j ↦ by
+    have h1 : eLpNorm (β j) ⊤ (velocityPairMeasure vmin vmax) ≤ 1 := by
+      change eLpNorm (fun _ : ℝ × ℝ ↦ (1 : ℝ)) ⊤ (velocityPairMeasure vmin vmax) ≤ 1
+      rw [eLpNorm_exponent_top aestronglyMeasurable_const, ← ENNReal.ofReal_one]
+      exact eLpNormEssSup_le_of_ae_bound (Eventually.of_forall fun _ ↦ (norm_one (α := ℝ)).le)
+    exact (ENNReal.toReal_mono ENNReal.one_ne_top h1).trans_eq ENNReal.toReal_one
+  have hβ_bdd : BddAbove (Set.range fun j : ℕ ↦
+      (eLpNorm (β j) ⊤ (velocityPairMeasure vmin vmax)).toReal) :=
+    ⟨1, by rintro _ ⟨j, rfl⟩; exact hβ_le j⟩
+  have hvar_le : ∀ j : ℕ, eVariationOn (η j) (Set.Icc (-(r j)) 0) ≤ ENNReal.ofReal (1 / 4) := by
+    intro j
+    have hid_enorm : ‖ContinuousLinearMap.id ℝ (VelocitySpace vmin vmax)‖ₑ ≤ 1 := by
+      rw [eNorm_eq_nnNorm]
+      exact_mod_cast ContinuousLinearMap.norm_id_le (𝕜 := ℝ) (E := VelocitySpace vmin vmax)
+    have hη_mono : ∀ θ₁ θ₂ : ℝ, θ₁ ≤ θ₂ →
+        edist (η j θ₁) (η j θ₂) ≤ ENNReal.ofReal ((θ₂ - θ₁) / 8) := fun θ₁ θ₂ h12 ↦ by
+      rw [edist_comm, eDist_eq_eNorm_sub]
+      have hsub : η j θ₂ - η j θ₁ =
+          ((θ₂ - θ₁) / 8 : ℝ) • ContinuousLinearMap.id ℝ (VelocitySpace vmin vmax) := by
+        dsimp [η]
+        rw [← sub_smul]
+        congr 1; ring
+      rw [hsub, eNorm_smul, Real.eNorm_eq_ofReal_abs,
+        abs_of_nonneg (div_nonneg (sub_nonneg.mpr h12) (by norm_num))]
+      exact (mul_le_mul_of_nonneg_left hid_enorm (by positivity)).trans_eq (mul_one _)
+    simp only [eVariationOn, iSup_le_iff, Prod.forall, Subtype.forall]
+    rintro n u ⟨hu, hu_mem⟩
+    have htele : ∀ k : ℕ,
+        (∑ i ∈ Finset.range k, edist (η j (u (i + 1))) (η j (u i))) ≤
+          ENNReal.ofReal ((u k - u 0) / 8) := by
+      intro k
+      induction k with
+      | zero => simp
+      | succ k ih =>
+        rw [Finset.sum_range_succ, edist_comm]
+        have hstep := hη_mono (u k) (u (k + 1)) (hu (Nat.le_succ k))
+        have hsum := add_le_add ih hstep
+        have hnonneg1 : 0 ≤ (u k - u 0) / 8 :=
+          div_nonneg (sub_nonneg.mpr (hu (Nat.zero_le k))) (by norm_num)
+        have hnonneg2 : 0 ≤ (u (k + 1) - u k) / 8 :=
+          div_nonneg (sub_nonneg.mpr (hu (Nat.le_succ k))) (by norm_num)
+        rw [← ENNReal.ofReal_add hnonneg1 hnonneg2] at hsum
+        refine hsum.trans_eq (congrArg ENNReal.ofReal (by ring))
+    refine (htele n).trans (ENNReal.ofReal_le_ofReal ?_)
+    have hu0 : (-2 : ℝ) ≤ u 0 := by simpa [r] using (hu_mem 0).1
+    have hun : u n ≤ 0 := (hu_mem n).2
+    linarith
+  have hη : DelayMeasureAssumptions r vmin vmax η :=
+    { bv := fun j ↦ ((hvar_le j).trans_lt ENNReal.ofReal_lt_top).ne
+      left_continuous := fun j θ₀ _ ↦
+        ((((continuous_id.add continuous_const).div_const 8).smul
+          continuous_const).continuousAt).continuousWithinAt }
+  have hη_pos : IsPositiveStieltjesFamily η r := by
+    rw [isPositiveStieltjesFamily_def]
+    intro j θ₁ θ₂ _ h12 _ w hw
+    rw [sub_apply]
+    change 0 ≤ (((θ₂ + 2) / 8 : ℝ) • ContinuousLinearMap.id ℝ _ w -
+      ((θ₁ + 2) / 8 : ℝ) • ContinuousLinearMap.id ℝ _ w)
+    rw [← sub_smul, ContinuousLinearMap.id_apply]
+    refine smul_nonneg ?_ hw
+    linarith
+  have hvar_toReal_le : ∀ j : ℕ,
+      (eVariationOn (η j) (Set.Icc (-(r j)) 0)).toReal ≤ (1 / 4 : ℝ) := fun j ↦ by
+    simpa [ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 1 / 4)] using
+      ENNReal.toReal_mono ENNReal.ofReal_ne_top (hvar_le j)
+  have hvar_bdd : BddAbove (Set.range fun j : ℕ ↦
+      (eVariationOn (η j) (Set.Icc (-(r j)) 0)).toReal) :=
+    ⟨1 / 4, by rintro _ ⟨j, rfl⟩; exact hvar_toReal_le j⟩
+  have hvar_sup : varSup η r ≤ (1 / 4 : ℝ) := by
+    rw [varSup_def]
+    exact Real.iSup_le hvar_toReal_le (by norm_num)
+  have hhalf_sum : HasSum (fun i : ℕ ↦ (1 / 2 : ℝ) ^ (i + 1)) 1 := by
+    simpa only [pow_succ', show (1 / 2 : ℝ) * 2 = 1 by norm_num] using
+      hasSum_geometric_two.mul_left (1 / 2 : ℝ)
+  have hM_pos : ∀ i j : ℕ, 0 < M i j := fun i j ↦ by dsimp [M]; positivity
+  have hcol : ∀ j : ℕ,
+      HasSum (fun i : ℕ ↦ |M i j|) ((1 / 16 : ℝ) * (1 / 2 : ℝ) ^ (j + 1)) := fun j ↦ by
+    have heq : (fun i : ℕ ↦ |M i j|) =
+        fun i : ℕ ↦ ((1 / 16 : ℝ) * (1 / 2 : ℝ) ^ (j + 1)) * (1 / 2 : ℝ) ^ (i + 1) := by
+      ext i
+      dsimp [M]
+      rw [abs_of_pos (by positivity), show i + j + 2 = (j + 1) + (i + 1) by omega, pow_add]
+      ring
+    rw [heq]
+    simpa only [mul_one] using hhalf_sum.mul_left ((1 / 16 : ℝ) * (1 / 2 : ℝ) ^ (j + 1))
+  have hM : HasColumnL1Bound M := by
+    rw [hasColumnL1Bound_def]
+    refine ⟨1 / 32, by norm_num, fun j ↦ ⟨(hcol j).summable, ?_⟩⟩
+    rw [(hcol j).tsum_eq]
+    have hpow : (1 / 2 : ℝ) ^ (j + 1) ≤ (1 / 2 : ℝ) ^ (1 : ℕ) :=
+      pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
+    linarith
+  have hcol_le : colNormSup M ≤ (1 / 32 : ℝ) := by
+    rw [colNormSup_def]
+    refine Real.iSup_le (fun j ↦ ?_) (by norm_num)
+    rw [(hcol j).tsum_eq]
+    have hpow : (1 / 2 : ℝ) ^ (j + 1) ≤ (1 / 2 : ℝ) ^ (1 : ℕ) :=
+      pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
+    linarith
+  have hrow : ∀ i : ℕ, HasSum (fun j : ℕ ↦ M i j) ((1 / 16 : ℝ) * (1 / 2 : ℝ) ^ (i + 1)) :=
+    fun i ↦ by
+      have heq : (fun j : ℕ ↦ M i j) =
+          fun j : ℕ ↦ ((1 / 16 : ℝ) * (1 / 2 : ℝ) ^ (i + 1)) * (1 / 2 : ℝ) ^ (j + 1) := by
+        ext j
+        dsimp [M]
+        rw [show i + j + 2 = (i + 1) + (j + 1) by omega, pow_add]
+        ring
+      rw [heq]
+      simpa only [mul_one] using hhalf_sum.mul_left ((1 / 16 : ℝ) * (1 / 2 : ℝ) ^ (i + 1))
+  have hrow_outer : HasSum (fun i : ℕ ↦ |∑' j : ℕ, M i j|) (1 / 16 : ℝ) := by
+    have heq : (fun i : ℕ ↦ |∑' j : ℕ, M i j|) =
+        fun i : ℕ ↦ (1 / 16 : ℝ) * (1 / 2 : ℝ) ^ (i + 1) := by
+      ext i
+      rw [(hrow i).tsum_eq, abs_of_pos (by positivity)]
+    rw [heq]
+    simpa only [mul_one] using hhalf_sum.mul_left (1 / 16 : ℝ)
+  have hq_bounds : ∀ j : ℕ, ∀ᵐ p ∂(edgeMeasure (l j) vmin vmax),
+      (0 : ℝ) ≤ q j p ∧ q j p ≤ 0 := fun _ ↦ Eventually.of_forall fun _ ↦ ⟨le_rfl, le_rfl⟩
+  have hmass : ∀ j : ℕ, ∀ᵐ v' ∂(velocityMeasure vmin vmax),
+      (∫ v, β j (v, v') ∂(velocityMeasure vmin vmax)) = 1 := fun _ ↦
+    Eventually.of_forall fun _ ↦ by
+      dsimp [β]
+      rw [velocityMeasure_def, integral_const, Measure.real_def, Measure.restrict_apply_univ,
+        Real.volume_Icc, show vmax - vmin = 1 by norm_num [vmin, vmax],
+        ENNReal.toReal_ofReal zero_le_one, smul_eq_mul, mul_one]
+  have hl_sup : lSup l = 1 := by rw [lSup_def]; simp [l]
+  have hC_lt : max ((vmax / vmin) * varSup η r)
+      (Real.exp (lSup l * max |(0 : ℝ)| |(0 : ℝ)| / vmin) * colNormSup M) < 1 := by
+    rw [hl_sup]
+    have h1 : (vmax / vmin) * varSup η r < 1 := by
+      have : (vmax / vmin) * varSup η r ≤ (2 / 1 : ℝ) * (1 / 4 : ℝ) := by
+        dsimp [vmin, vmax]; gcongr
+      linarith
+    have h2 : Real.exp ((1 : ℝ) * max |(0 : ℝ)| |(0 : ℝ)| / vmin) * colNormSup M < 1 := by
+      simp only [abs_zero, max_self, mul_zero, zero_div, Real.exp_zero, one_mul]
+      linarith
+    exact max_lt h1 h2
+  refine ⟨hl_pos, hl_inf, hl_bdd, hr_pos, hr_bdd, hcoeff, hβ_bdd, hη, hη_pos, hvar_bdd,
+    hM_pos, hM, fun i ↦ (hrow i).summable, hrow_outer.summable, hq_bounds, hmass, hC_lt,
+    by simp [hl_sup], ?_⟩
   have hmem_w : MemLp (fun _ : ℝ ↦ (1 : ℝ)) 1 (velocityMeasure vmin vmax) := memLp_const 1
   let w₀ : VelocitySpace vmin vmax := hmem_w.toLp (fun _ ↦ (1 : ℝ))
   have hw₀_norm : ‖w₀‖ = 1 := by
     rw [Lp.norm_toLp, eLpNorm_one_eq_lintegral_eNorm hmem_w.aestronglyMeasurable,
       velocityMeasure_def]
     simp [vmin, vmax]; norm_num
-  let h₀ : JunctionSpace Unit vmin vmax :=
-    lp.single (E := fun _ : Unit ↦ VelocitySpace vmin vmax) 1 () w₀
-  have hh₀_norm : ‖h₀‖ = 1 := by simp [h₀, hw₀_norm]
-  let y : NetworkBoundarySpace Unit vmin vmax := WithLp.toLp 1 (0, h₀)
+  let h₀ : JunctionSpace ℕ vmin vmax :=
+    lp.single (E := fun _ : ℕ ↦ VelocitySpace vmin vmax) 1 0 w₀
+  have hh₀_norm : ‖h₀‖ = 1 := by rw [lp.norm_single zero_lt_one, hw₀_norm]
+  let y : NetworkBoundarySpace ℕ vmin vmax := WithLp.toLp 1 (0, h₀)
   have hy_norm : ‖y‖ = 1 := by
     dsimp [y]; rw [WithLp.prod_norm_eq_of_L1, WithLp.toLp_fst, WithLp.toLp_snd, norm_zero,
       zero_add, hh₀_norm]
-  let hl_bdd : BddAbove (Set.range l) := ⟨1, by rintro _ ⟨_, rfl⟩; simp [l]⟩
-  let hr_bdd : BddAbove (Set.range r) := ⟨2, by rintro _ ⟨_, rfl⟩; simp [r]⟩
   let D0 := dirichletNetworkCLM (l := l) (r := r)
-    (by simp [vmin] : (0 : ℝ) < vmin) (fun _ ↦ by simp [l])
-    hl_bdd (fun _ ↦ by simp [r]) hr_bdd hcoeff 0
+    (by simp [vmin] : (0 : ℝ) < vmin) (fun j ↦ (hl_pos j).le) hl_bdd
+    (fun j ↦ (hr_pos j).le) hr_bdd hcoeff 0
   have hD0y_norm : ‖D0 y‖ = 2 := by
     dsimp only [D0, y]
     rw [dirichletNetworkCLM_apply]
     simp only [WithLp.prod_norm_eq_of_L1, WithLp.toLp_fst, WithLp.toLp_snd, map_zero, norm_zero,
       zero_add]
-    have hsum : ‖expLiftCLM (vmin := vmin) (vmax := vmax) (fun _ ↦ by simp [r])
-          hr_bdd 0 h₀‖ =
-        ‖expLiftCLM (vmin := vmin) (vmax := vmax) (fun _ ↦ by simp [r])
-          hr_bdd 0 h₀ ()‖ := by
+    have hcomp_norm : ∀ j : ℕ,
+        ‖expLiftCLM (vmin := vmin) (vmax := vmax) (fun k ↦ (hr_pos k).le) hr_bdd 0 h₀ j‖ =
+          r j * ‖h₀ j‖ := by
+      intro j
+      rw [Lp.norm_def, eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable _),
+        ← integral_norm_eq_lintegral_eNorm (Lp.aestronglyMeasurable _)]
+      calc ∫ p, ‖expLiftCLM (vmin := vmin) (vmax := vmax) (fun k ↦ (hr_pos k).le)
+              hr_bdd 0 h₀ j p‖ ∂(historyMeasure (r j) vmin vmax)
+          = ∫ p, Real.exp ((0 : ℝ) * p.1) * ‖h₀ j p.2‖ ∂(historyMeasure (r j) vmin vmax) := by
+            refine integral_congr_ae ((expLiftCLM_coeFn (fun k ↦ (hr_pos k).le)
+              hr_bdd 0 h₀ j).mono fun p hp ↦ ?_)
+            dsimp only; rw [hp, norm_mul, Real.norm_of_nonneg (Real.exp_nonneg _)]
+        _ = (∫ θ in Set.Ioo (-(r j)) 0, (1 : ℝ)) *
+              ∫ v, ‖h₀ j v‖ ∂(velocityMeasure vmin vmax) := by
+            simp only [zero_mul, Real.exp_zero]
+            exact integral_prod_mul (fun _ : ℝ ↦ (1 : ℝ)) (fun v : ℝ ↦ ‖h₀ j v‖)
+        _ = r j * ‖h₀ j‖ := by
+            rw [setIntegral_const, Measure.real_def, Real.volume_Ioo, sub_neg_eq_add, zero_add,
+              ENNReal.toReal_ofReal (hr_pos j).le, smul_eq_mul, mul_one,
+              integral_norm_eq_lintegral_eNorm (Lp.aestronglyMeasurable (h₀ j)),
+              ← eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable (h₀ j)), ← Lp.norm_def]
+    have hsum :
+        ‖expLiftCLM (vmin := vmin) (vmax := vmax) (fun k ↦ (hr_pos k).le) hr_bdd 0 h₀‖ =
+          ∑' j : ℕ, ‖expLiftCLM (vmin := vmin) (vmax := vmax) (fun k ↦ (hr_pos k).le)
+            hr_bdd 0 h₀ j‖ := by
       simpa [ENNReal.toReal_one] using
         (lp.hasSum_norm (by simp : 0 < (1 : ℝ≥0∞).toReal)
-          (expLiftCLM (vmin := vmin) (vmax := vmax) (fun _ ↦ by simp [r])
+          (expLiftCLM (vmin := vmin) (vmax := vmax) (fun k ↦ (hr_pos k).le)
             hr_bdd 0 h₀)).tsum_eq.symm
-    rw [hsum, Lp.norm_def, eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable _),
-      ← integral_norm_eq_lintegral_eNorm (Lp.aestronglyMeasurable _)]
-    calc ∫ p, ‖expLiftCLM (vmin := vmin) (vmax := vmax) (fun _ ↦ by simp [r])
-            hr_bdd 0 h₀ () p‖ ∂(historyMeasure (r ()) vmin vmax)
-        = ∫ p, Real.exp ((0 : ℝ) * p.1) * ‖h₀ () p.2‖ ∂(historyMeasure (r ()) vmin vmax) := by
-          refine integral_congr_ae ((expLiftCLM_coeFn (fun _ ↦ by simp [r])
-            hr_bdd 0 h₀ ()).mono fun p hp ↦ ?_)
-          dsimp only; rw [hp, norm_mul, Real.norm_of_nonneg (Real.exp_nonneg _)]
-      _ = (∫ θ in Set.Ioo (-(r ())) 0, (1 : ℝ)) * ∫ v, ‖w₀ v‖ ∂(velocityMeasure vmin vmax) := by
-          simp only [zero_mul, Real.exp_zero, h₀, lp.single_apply_self]
-          exact integral_prod_mul (fun _ : ℝ ↦ (1 : ℝ)) (fun v : ℝ ↦ ‖w₀ v‖)
-      _ = 2 := by
-          rw [setIntegral_const, Measure.real_def, Real.volume_Ioo, sub_neg_eq_add, zero_add,
-            ENNReal.toReal_ofReal (by norm_num [r]), smul_eq_mul, mul_one,
-            integral_norm_eq_lintegral_eNorm (Lp.aestronglyMeasurable w₀),
-            ← eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable w₀), ← Lp.norm_def,
-            hw₀_norm]
-          norm_num [r]
-  calc (1 : ℝ) < 2 := by norm_num
-    _ = ‖D0 y‖ := hD0y_norm.symm
+    rw [hsum]
+    simp_rw [hcomp_norm]
+    rw [tsum_eq_single 0]
+    · simp [h₀, hw₀_norm, r]
+    · intro j hj
+      simp [h₀, hj]
+  calc (2 : ℝ) = ‖D0 y‖ := hD0y_norm.symm
     _ ≤ ‖D0‖ * ‖y‖ := D0.le_opNorm y
     _ = ‖D0‖ := by rw [hy_norm, mul_one]
 
@@ -1101,7 +1280,7 @@ theorem network_iss_estimate_of_hasGrowthBound {J : Type*} {l r : J → ℝ} {vm
     (checkCp_pos (lt_of_lt_of_le zero_lt_one hb.one_le) ha zero_lt_one).le
   gcongr
 
-/-- **Corollary 5.2 (`\label{Result2}`, repaired `\eqref{ISS-estimate-trp}`)**: under mass
+/-- **Corollary 5.1 (repaired eq. `(5.17)`)**: under mass
 conservation and `C := max ((vmax / vmin) * varSup η r) (exp(lSup l * γbar / vmin) *
 colNormSup M) < 1`, we have:
 1. `‖P D_0‖ ≤ C < 1`,

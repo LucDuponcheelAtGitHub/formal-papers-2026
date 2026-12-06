@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2610.16010"
+  description: "Lean 4 formalization of \"Low Lying Zeros of Dedekind Zeta Functions\" (arXiv:2610.16010)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Low Lying Zeros of Dedekind Zeta Functions"
+    authors:
+      - "Timothy S. Trudgian"
+      - "Sebastian Zuniga Alterman"
+    id: "https://arxiv.org/abs/2610.16010"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2610.16010"
+    source_category: "arxiv"
+    arxiv: "2610.16010"
+    arxiv_version: "v5"
+    updated_date: "2026-11-10"
+    venue: "arXiv math.NT (2026)"
+    note: "source_tarball_sha256=0c0ae83545ac0317357bdc40412991a93544bd4dd96622cc0bf895177a219333"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

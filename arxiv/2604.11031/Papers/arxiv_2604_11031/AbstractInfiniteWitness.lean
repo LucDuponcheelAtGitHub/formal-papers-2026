@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Constructs an `ℕ`-indexed 1D damped half-line transport PDE boundary control network on
 `X = ℓ¹(ℕ; L¹(0, ∞))` and `Y = ℓ¹(ℕ)` jointly inhabiting `BoundaryCouplingAssumptions` and all
-hypotheses of `\label{Main1}`, `\label{Main2}`, `\eqref{ISS-estimate}`, and Remark 3.2 in
+hypotheses of Theorem 3.1, Theorem 3.2, eq. `(3.6)`, and Remark 3.2 in
 `arXiv:2604.11031v1` under standard Lean axioms.
 
 ## Source correspondence
@@ -864,7 +864,9 @@ theorem norm_halfLinePdCLM_zero_pos_and_lt_one :
         1 := by
   let PD0 := halfLineBoundaryCouplingAssumptions.pdCLM 0 spectralBound_halfLineUncoupledOp_lt_zero
   have heq : PD0 = Real.exp (-1) • hlM := ContinuousLinearMap.ext fun y ↦ by
-    dsimp [PD0]; rw [(dirichlet_and_couplingP_eq 0 neg_one_lt_zero y).2, zero_add, smul_apply]
+    dsimp [PD0]
+    rw [BoundaryCouplingAssumptions.pdCLM_apply,
+      (dirichlet_and_couplingP_eq 0 neg_one_lt_zero y).2, zero_add, smul_apply]
   refine ⟨?_, ?_⟩
   · let e₀ : HlB := S1 1 0 1
     have h0 : PD0 e₀ 0 = Real.exp (-1) * (1 / 16 : ℝ) := by
@@ -878,7 +880,7 @@ theorem norm_halfLinePdCLM_zero_pos_and_lt_one :
   · change ‖PD0‖ < 1; rw [heq, norm_smul, Real.norm_of_nonneg (Real.exp_nonneg _)]
     exact (mul_le_mul (Real.exp_le_one_iff.mpr (by norm_num)) norm_halfLineRoutingCLM_le
       (norm_nonneg _) zero_le_one).trans_lt (by norm_num)
-/-- **Well-posedness instantiation (`\label{Main1}`)** on the infinite half-line PDE network across
+/-- **Well-posedness instantiation (Theorem 3.1)** on the infinite half-line PDE network across
 all $p \in [1, \infty]$ with identity boundary control $K = I_{\ell^1(\mathbb{N})}$. -/
 theorem halfLine_main_wellPosedness (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     let hca := halfLineBoundaryCouplingAssumptions
@@ -899,7 +901,7 @@ theorem halfLine_main_wellPosedness (p : ℝ≥0∞) [Fact (1 ≤ p)] :
           ‖z τ‖ ≤ C * (‖z₀‖ + lpNormOn p τ u)) :=
   main_wellPosedness halfLineBoundaryCouplingAssumptions
     (ContinuousLinearMap.id ℝ HalfLineBoundary) p
-/-- **Exponential $L^p$-ISS instantiation (`\label{Main2}`)** for every $p \in [1, \infty]$. -/
+/-- **Exponential $L^p$-ISS instantiation (Theorem 3.2)** for every $p \in [1, \infty]$. -/
 theorem halfLine_isExpLpISS (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     IsExpLpISS halfLineBoundaryCouplingAssumptions.coupledSemigroup
       halfLineBoundaryCouplingAssumptions.coupledBoundaryControlOp
@@ -907,12 +909,12 @@ theorem halfLine_isExpLpISS (p : ℝ≥0∞) [Fact (1 ≤ p)] :
   (main_isExpLpISS_iff halfLineBoundaryCouplingAssumptions
     (ContinuousLinearMap.id ℝ HalfLineBoundary) p).mpr ⟨spectralBound_halfLineUncoupledOp_lt_zero,
       (gelfandRadius_le_norm _).trans_lt norm_halfLinePdCLM_zero_pos_and_lt_one.2⟩
-/-- **Exponential $L^\infty$-ISS instantiation (`\label{Main2}`)**. -/
+/-- **Exponential $L^\infty$-ISS instantiation (Theorem 3.2)**. -/
 theorem halfLine_isExpISS :
     IsExpISS halfLineBoundaryCouplingAssumptions.coupledSemigroup
       halfLineBoundaryCouplingAssumptions.coupledBoundaryControlOp
       (ContinuousLinearMap.id ℝ HalfLineBoundary) := halfLine_isExpLpISS ⊤
-/-- **Explicit ISS gain estimate (`\eqref{ISS-estimate}`)** across all $p \in [1, \infty]$ on the
+/-- **Explicit ISS gain estimate (eq. `(3.6)`)** across all $p \in [1, \infty]$ on the
 infinite half-line PDE network. -/
 theorem halfLine_main_iss_estimate :
     let hca := halfLineBoundaryCouplingAssumptions
@@ -933,10 +935,44 @@ theorem halfLine_main_iss_estimate :
   have hD0 : ‖hca.dirichletCLM 0 h0‖ = 1 := by
     have heq : hca.dirichletCLM 0 h0 = hlD 0 neg_one_lt_zero :=
       ContinuousLinearMap.ext fun y ↦ by
-        dsimp [hca, h0]; exact (dirichlet_and_couplingP_eq 0 neg_one_lt_zero y).1
+        rw [BoundaryCouplingAssumptions.dirichletCLM_apply]
+        exact (dirichlet_and_couplingP_eq 0 neg_one_lt_zero y).1
     rw [heq, (halfLineDirichletExplicitCLM_nonneg_and_norm 0 neg_one_lt_zero).2]; norm_num
   exact ⟨N, a, hN, ha, hb, fun p _ z₀ u _ ht ↦ by
     simpa only [K, norm_id, hD0, mul_one] using hbd p z₀ u ht⟩
+/-- **Explicit verbatim ISS gain estimate (eq. `(3.6)` with `c = 1` at `λ₀ = 0`)** across all
+$p \in [1, \infty]$ on the infinite half-line PDE network, instantiating
+`main_iss_estimate_of_nonneg_lambda0` with explicit `(lambda0, c) = (0, 1)`. -/
+theorem halfLine_main_iss_estimate_of_nonneg_lambda0 :
+    let hca := halfLineBoundaryCouplingAssumptions
+    let K := ContinuousLinearMap.id ℝ HalfLineBoundary
+    let h0 := spectralBound_halfLineUncoupledOp_lt_zero
+    ∃ N a : ℝ, 0 < N ∧ 0 < a ∧ hca.coupledSemigroup.HasGrowthBound (-a) N ∧
+      ∀ (p : ℝ≥0∞) [Fact (1 ≤ p)] (z₀ : HalfLineNetworkState)
+        (u : Lp HalfLineBoundary p posRayMeasure) {t : ℝ}, 0 ≤ t →
+        ‖coupledMildSolution hca K p z₀ (lp_memLpLoc u) t‖ ≤
+          N * Real.exp (-a * t) * ‖z₀‖ + (1 / (1 - ‖hca.pdCLM 0 h0‖)) *
+            checkCp N a 1 p * ‖u‖ := by
+  have : Nontrivial HalfLineBoundary := ⟨0, S1 1 0 (1 : ℝ), fun h ↦
+    (one_ne_zero (α := ℝ)) <| by simpa [lp0] using (congrArg (fun y : HlB ↦ y 0) h).symm⟩
+  let K := ContinuousLinearMap.id ℝ HalfLineBoundary
+  let h0 := spectralBound_halfLineUncoupledOp_lt_zero
+  have hlb : ∀ x : HalfLineNetworkState, 0 ≤ x →
+      (1 : ℝ) * ‖x‖ ≤ ‖(kerOp halfLineMaxOp halfLineTraceZero).resolvent 0 x‖ := fun _ hx ↦ by
+    rw [(hlRes neg_one_lt_zero).2,
+      (halfLineResolventCLM_nonneg_and_norm_eq 0 neg_one_lt_zero hx).2]
+    norm_num
+  obtain ⟨N, a, hN, ha, hb, hbd⟩ := main_iss_estimate_of_nonneg_lambda0
+    halfLineBoundaryCouplingAssumptions K h0 norm_halfLinePdCLM_zero_pos_and_lt_one.2
+    le_rfl one_pos hlb
+  have hD0 : ‖halfLineBoundaryCouplingAssumptions.dirichletCLM 0 h0‖ = 1 := by
+    have heq : halfLineBoundaryCouplingAssumptions.dirichletCLM 0 h0 = hlD 0 neg_one_lt_zero :=
+      ContinuousLinearMap.ext fun y ↦ by
+        rw [BoundaryCouplingAssumptions.dirichletCLM_apply]
+        exact (dirichlet_and_couplingP_eq 0 neg_one_lt_zero y).1
+    rw [heq, (halfLineDirichletExplicitCLM_nonneg_and_norm 0 neg_one_lt_zero).2]; norm_num
+  exact ⟨N, a, hN, ha, hb, fun p _ z₀ u _ ht ↦ by
+    simpa only [K, h0, norm_id, hD0, mul_one] using hbd p z₀ u ht⟩
 /-- **Infinite-time $L^p$-admissibility instantiation (Remark 3.2)** for all $p \in [1, \infty]$. -/
 theorem halfLine_isInfiniteTimeLpAdmissible (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     IsInfiniteTimeLpAdmissible halfLineBoundaryCouplingAssumptions.coupledSemigroup

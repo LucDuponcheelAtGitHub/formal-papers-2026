@@ -59,7 +59,7 @@ and permutation invariance.
 In the printed definition of `HBBI` (`main_archive_version.tex`, L569–578), rules 5 and 6 allow
 an arbitrary multiset $\Gamma$ of assumptions in the premise of the $\mathrel{-\mkern-6mu*}$
 adjunction rules (unlike rule 4 at L561–564, which restricts its premises to empty context), and
-the Appendix proof of Lemma 4.10 (`L1123`, mislabeled `\ref{lemma_HS4_b}` at `L1104`) invokes
+the Appendix proof of Lemma 4.10 (`L1123`, mislabeled "Proof of Lemma 4.3" at `L1104`) invokes
 the invalid object-level equivalence $\vdash_{\mathbf{BBI}} ((\alpha_1 * \alpha_2) \to \alpha_3)
 \leftrightarrow (\alpha_1 \to (\alpha_2 \mathrel{-\mkern-6mu*} \alpha_3))$. Under those
 unrestricted rules (`HBBIRawDerives`), a single propositional assumption $p_0$ derives
@@ -290,7 +290,7 @@ theorem hs4_complete {K : Type u} (Γ : List (ModalFormula K)) (α : ModalFormul
 
 end HS4System
 
-section HBBIRawAndErrata
+section HBBIRawAndCounterexamples
 
 /-- Verbatim transcription of the printed `HBBI` multiset-assumption calculus with unrestricted
 premise contexts $\Gamma$ in the magic-wand rules `wand1` and `wand2`. -/
@@ -461,7 +461,7 @@ theorem not_bbiDerives_sep_imp_iff_imp_wand :
     simpa only [toBBI_imp, toBBI_var, toBBI_box] using BBIExtDerives.mp hstep hchain
   exact not_s4Derives_var_imp_box_var (toBBI_faithful hbbi)
 
-end HBBIRawAndErrata
+end HBBIRawAndCounterexamples
 
 section HBBIRepairedSystem
 

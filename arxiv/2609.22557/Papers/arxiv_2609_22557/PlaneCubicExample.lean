@@ -769,7 +769,7 @@ private theorem natCard_rationalPlaces_planeCubic [Finite k] :
     Nat.card_congr (Place.ratFuncDegreeOneEquiv k).symm
   rw [h2, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_option]
 
-/-- **Example 2.5** (`\label{ex:cubic}`, non-split case): over a finite field `k` of odd cardinality
+/-- **Example 2.5** (non-split case): over a finite field `k` of odd cardinality
 `q` with `¬ IsSquare (-1)` (i.e. `q % 4 = 3`), `#C_q(k) = q + 2`. -/
 theorem planeCubic_numberOfRationalPoints_of_not_isSquare [Finite k] (hodd : Odd (Nat.card k))
     (hns : ¬ IsSquare (-1 : k)) :
@@ -782,7 +782,7 @@ theorem planeCubic_numberOfRationalPoints_of_not_isSquare [Finite k] (hodd : Odd
   rw [numberOfRationalPoints_of_forall_isNonSplit hall, natCard_rationalPlaces_planeCubic,
     planeCubic_singularLocus h2, Set.ncard_singleton]
 
-/-- **Example 2.5** (`\label{ex:cubic}`, split case): over a finite field `k` of odd cardinality
+/-- **Example 2.5** (split case): over a finite field `k` of odd cardinality
 `q` with `IsSquare (-1)` (i.e. `q % 4 = 1`), `#C_q(k) = q`. -/
 theorem planeCubic_numberOfRationalPoints_of_isSquare [Finite k] (hodd : Odd (Nat.card k))
     (hsq : IsSquare (-1 : k)) :

@@ -1,0 +1,743 @@
+/paperlib/PaperLib/RingTheory/Gorenstein/MCMCategory.lean:5:import TauCeti.Algebra.Homology.GorensteinProjective.Presentation
+/paperlib/PaperLib/RingTheory/Gorenstein/MCMCategory.lean:184:  obtain ⟨S, hS, ⟨e⟩, hfin, hproj, hGP⟩ := hM.isGorensteinProjective.exists_projectiveCopresentation
+/paperlib/PaperLib/RingTheory/Gorenstein/MCMCategory.lean:210:    eQ.isMaximalCohenMacaulay_iff.mpr (isMaximalCohenMacaulay_iff_isGorensteinProjective.mpr hGP)⟩
+/paperlib/PaperLib/RingTheory/Gorenstein/MaximalCohenMacaulay.lean:5:public import TauCeti.Algebra.Homology.GorensteinProjective.IwanagaGorenstein
+/paperlib/PaperLib/RingTheory/Gorenstein/MaximalCohenMacaulay.lean:21:`TauCeti.IsTotallyReflexive`, `TauCeti.IsGorensteinProjective`, `Module.IsReflexive`, and
+/paperlib/PaperLib/RingTheory/Gorenstein/MaximalCohenMacaulay.lean:38:  `Module.isMaximalCohenMacaulay_iff_isGorensteinProjective`,
+/paperlib/PaperLib/RingTheory/Gorenstein/MaximalCohenMacaulay.lean:722:`TauCeti.IsGorensteinProjective R (ModuleCat.of R M)` holds. -/
+/paperlib/PaperLib/RingTheory/Gorenstein/MaximalCohenMacaulay.lean:723:theorem Module.isMaximalCohenMacaulay_iff_isGorensteinProjective :
+/paperlib/PaperLib/RingTheory/Gorenstein/MaximalCohenMacaulay.lean:724:    Module.IsMaximalCohenMacaulay R M ↔ TauCeti.IsGorensteinProjective R (ModuleCat.of R M) := by
+/paperlib/PaperLib/RingTheory/Gorenstein/MaximalCohenMacaulay.lean:726:    TauCeti.isGorensteinProjective_iff_ext_eq_zero]
+/paperlib/PaperLib/RingTheory/Gorenstein/MaximalCohenMacaulay.lean:737:  exact Module.isMaximalCohenMacaulay_iff_isGorensteinProjective.trans
+/paperlib/PaperLib/RingTheory/Gorenstein/MaximalCohenMacaulay.lean:738:    (TauCeti.isTotallyReflexive_iff_isGorensteinProjective (ModuleCat.of R M)).symm
+/paperlib/PaperLib/RingTheory/Gorenstein/MaximalCohenMacaulay.lean:745:4. `TauCeti.IsGorensteinProjective R (ModuleCat.of R M)`. -/
+/paperlib/PaperLib/RingTheory/Gorenstein/MaximalCohenMacaulay.lean:751:       TauCeti.IsGorensteinProjective R (ModuleCat.of R M)] := by
+/paperlib/PaperLib/RingTheory/Gorenstein/MaximalCohenMacaulay.lean:756:  tfae_have 1 ↔ 4 := Module.isMaximalCohenMacaulay_iff_isGorensteinProjective
+/paperlib/PaperLib/RingTheory/Gorenstein/MaximalCohenMacaulay.lean:766:Gorenstein-projective (`TauCeti.IsGorensteinProjective`). -/
+/paperlib/PaperLib/RingTheory/Gorenstein/MaximalCohenMacaulay.lean:767:theorem Module.IsMaximalCohenMacaulay.isGorensteinProjective
+/paperlib/PaperLib/RingTheory/Gorenstein/MaximalCohenMacaulay.lean:769:    TauCeti.IsGorensteinProjective R (ModuleCat.of R M) :=
+/paperlib/PaperLib/RingTheory/Gorenstein/MaximalCohenMacaulay.lean:770:  Module.isMaximalCohenMacaulay_iff_isGorensteinProjective.mp hM
+/paperlib/PaperLib/RingTheory/Gorenstein/MaximalCohenMacaulay.lean:803:  subsingleton_of_forall_eq 0 fun e ↦ hM.isGorensteinProjective.ext_eq_zero (ModuleCat.of R P) e
+/paperlib/PaperLib/RingTheory/GradedAlgebra/GradedArtinAlgebra/AmiotOppermann.lean:25:and `TauCeti.IsGorensteinProjective`. Over an algebraically closed field `k`, a finitely generated
+/paperlib/PaperLib/RingTheory/GradedAlgebra/GradedArtinAlgebra/AmiotOppermann.lean:42:* `PaperLib.GradedModuleCat.isGorensteinProjective_twistFunctor_obj_iff`: twist invariance of
+/paperlib/PaperLib/RingTheory/GradedAlgebra/GradedArtinAlgebra/AmiotOppermann.lean:292:(`TauCeti.IsGorensteinProjective`). -/
+/paperlib/PaperLib/RingTheory/GradedAlgebra/GradedArtinAlgebra/AmiotOppermann.lean:293:@[simp] theorem isGorensteinProjective_twistFunctor_obj_iff (s : kˣ) (M : ModuleCat.{u} Λ) :
+/paperlib/PaperLib/RingTheory/GradedAlgebra/GradedArtinAlgebra/AmiotOppermann.lean:294:    TauCeti.IsGorensteinProjective Λ ((twistFunctor 𝒜 s).obj M) ↔
+/paperlib/PaperLib/RingTheory/GradedAlgebra/GradedArtinAlgebra/AmiotOppermann.lean:295:      TauCeti.IsGorensteinProjective Λ M := by
+/paperlib/PaperLib/RingTheory/GradedAlgebra/GradedArtinAlgebra/AmiotOppermann.lean:296:  have hfwd (u : kˣ) {N : ModuleCat.{u} Λ} (hN : TauCeti.IsGorensteinProjective Λ N) :
+/paperlib/PaperLib/RingTheory/GradedAlgebra/GradedArtinAlgebra/AmiotOppermann.lean:297:      TauCeti.IsGorensteinProjective Λ ((twistFunctor 𝒜 u).obj N) := by
+/paperlib/PaperLib/RingTheory/GradedAlgebra/GradedArtinAlgebra/AmiotOppermann.lean:298:    obtain ⟨P, hP, ⟨e⟩⟩ := (TauCeti.isGorensteinProjective_iff N).mp hN
+/paperlib/PaperLib/RingTheory/GradedAlgebra/GradedArtinAlgebra/AmiotOppermann.lean:303:    refine (TauCeti.isGorensteinProjective_iff _).mpr
+/paperlib/PaperLib/RingTheory/GradedAlgebra/GradedArtinAlgebra/AmiotOppermann.lean:337:  exact ⟨fun h ↦ (TauCeti.IsGorensteinProjective Λ).prop_of_iso
+/paperlib/PaperLib/RingTheory/GradedAlgebra/GradedArtinAlgebra/AmiotOppermann.lean:669:      TauCeti.IsGorensteinProjective Λ M ∧
+/paperlib/PaperLib/RingTheory/GradedAlgebra/GradedArtinAlgebra/AmiotOppermann.lean:683:  exact ⟨inferInstanceAs (Nontrivial Λ), haut, TauCeti.isGorensteinProjective_of_projective M,
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:9:public import TauCeti.Algebra.Homology.GorensteinProjective.Buchweitz
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:29:   (`CategoryTheory.GorensteinProjective.stableEquivalenceOfIsFrobenius`);
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:32:   `CategoryTheory.GorensteinProjective.toSingularityCategory_isTriangulated`).
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:85:  (GorensteinProjective.stableEquivalenceOfIsFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:87:    GorensteinProjective.toSingularityCategory (FGModuleCat.{u} Aᵐᵒᵖ)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:92:      (GorensteinProjective.stableEquivalenceOfIsFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:94:        GorensteinProjective.toSingularityCategory (FGModuleCat.{u} Aᵐᵒᵖ) :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:110:    GorensteinProjective.projectiveStableFunctor_comp_toSingularityCategory,
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:111:    GorensteinProjective.toSingularityCategoryFunctor, ← Functor.assoc]
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:115:  rw [GorensteinProjective.equivalenceOfIsFrobenius_inverse]
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:163:  let hG := GorensteinProjective.exactStructure_isFrobenius (C := FGModuleCat.{u} Aᵐᵒᵖ)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:167:    (GorensteinProjective.stableConflationExact_equivalenceOfIsFrobenius_functor hE')
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:168:    (GorensteinProjective.stableConflationExact_equivalenceOfIsFrobenius_inverse hE') hG hE'
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:169:  let := GorensteinProjective.toSingularityCategoryCommShift (FGModuleCat.{u} Aᵐᵒᵖ)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:180:    letI := (GorensteinProjective.exactStructure_isFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:183:      (GorensteinProjective.stableConflationExact_equivalenceOfIsFrobenius_functor hE)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:184:      (GorensteinProjective.stableConflationExact_equivalenceOfIsFrobenius_inverse hE)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:185:      GorensteinProjective.exactStructure_isFrobenius hE
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:186:    letI := GorensteinProjective.toSingularityCategoryCommShift (FGModuleCat.{u} Aᵐᵒᵖ)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:190:  let hG := GorensteinProjective.exactStructure_isFrobenius (C := FGModuleCat.{u} Aᵐᵒᵖ)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:194:    (GorensteinProjective.stableConflationExact_equivalenceOfIsFrobenius_functor hE')
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:195:    (GorensteinProjective.stableConflationExact_equivalenceOfIsFrobenius_inverse hE') hG hE'
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:196:  let := GorensteinProjective.toSingularityCategoryCommShift (FGModuleCat.{u} Aᵐᵒᵖ)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:199:  exact inferInstanceAs (NatTrans.CommShift (𝟙 ((GorensteinProjective.stableEquivalenceOfIsFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:200:    hE').inverse ⋙ GorensteinProjective.toSingularityCategory (FGModuleCat.{u} Aᵐᵒᵖ))) ℤ)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:216:  let hG := GorensteinProjective.exactStructure_isFrobenius (C := FGModuleCat.{u} Aᵐᵒᵖ)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:220:  let hF := GorensteinProjective.stableConflationExact_equivalenceOfIsFrobenius_functor hE'
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:221:  let hI := GorensteinProjective.stableConflationExact_equivalenceOfIsFrobenius_inverse hE'
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:224:  let := GorensteinProjective.toSingularityCategoryCommShift (FGModuleCat.{u} Aᵐᵒᵖ)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:225:  have := GorensteinProjective.stableEquivalenceOfIsFrobenius_isTriangulated hE'
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Category/FGModuleCat/Stable/Singularity.lean:226:  have := GorensteinProjective.toSingularityCategory_isTriangulated (C := FGModuleCat.{u} Aᵐᵒᵖ)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Basic.lean:21:* `TauCeti.IsGorensteinProjective.biprod`: binary biproducts preserve
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Basic.lean:23:* `TauCeti.GorensteinProjectiveModuleCat`: the additive full subcategory of
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Basic.lean:43:theorem isGorensteinProjective_of_isZero {M : ModuleCat.{v} A} (hM : IsZero M) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Basic.lean:44:    IsGorensteinProjective A M := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Basic.lean:48:  exact isGorensteinProjective_of_projective M
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Basic.lean:51:theorem IsGorensteinProjective.biprod {M N : ModuleCat.{v} A}
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Basic.lean:52:    (hM : IsGorensteinProjective A M) (hN : IsGorensteinProjective A N) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Basic.lean:53:    IsGorensteinProjective A (M ⊞ N) := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Basic.lean:54:  obtain ⟨P, hP, ⟨eP⟩⟩ := (isGorensteinProjective_iff M).mp hM
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Basic.lean:55:  obtain ⟨Q, hQ, ⟨eQ⟩⟩ := (isGorensteinProjective_iff N).mp hN
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Basic.lean:61:  apply (isGorensteinProjective_iff (M ⊞ N)).mpr
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Basic.lean:65:instance : (IsGorensteinProjective.{v} A).ContainsZero where
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Basic.lean:67:    isGorensteinProjective_of_isZero (ModuleCat.isZero_of_subsingleton _)⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Basic.lean:69:instance : (IsGorensteinProjective.{v} A).IsClosedUnderBinaryProducts :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Basic.lean:71:    IsGorensteinProjective.biprod
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Basic.lean:74:abbrev GorensteinProjectiveModuleCat (A : Type u) [Ring A] :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Basic.lean:75:  (IsGorensteinProjective.{v} A).FullSubcategory
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Buchweitz.lean:8:public import TauCeti.Algebra.Homology.GorensteinProjective.IwanagaGorenstein
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Buchweitz.lean:17:(`CategoryTheory.GorensteinProjective.fullyFaithfulToSingularityCategory`). It is also
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Buchweitz.lean:21:   (`CategoryTheory.GorensteinProjective.essSurj_toSingularityCategory_of_isSyzygy`).
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Buchweitz.lean:23:   (`FGModuleCat.isGorensteinProjective_of_isSyzygy`): among all modules it is still a `d`-th
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Buchweitz.lean:24:   syzygy, so `Ext^{>0}(M, A) = 0`, and `TauCeti.isGorensteinProjective_iff_ext_eq_zero` applies.
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Buchweitz.lean:32:  (`CategoryTheory.GorensteinProjective.toSingularityCategory_isTriangulated`), so this is an
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Buchweitz.lean:59:    (GorensteinProjective.toSingularityCategory (FGModuleCat.{u} A)).EssSurj := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Buchweitz.lean:61:  exact GorensteinProjective.essSurj_toSingularityCategory_of_isSyzygy d
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Buchweitz.lean:62:    fun _ hM ↦ FGModuleCat.isGorensteinProjective_of_isSyzygy hM
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Buchweitz.lean:68:    (GorensteinProjective.toSingularityCategory (FGModuleCat.{u} A)).IsEquivalence where
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/CompleteResolution.lean:8:public import TauCeti.Algebra.Homology.GorensteinProjective.Frobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/CompleteResolution.lean:21:in the definition of `TauCeti.IsGorensteinProjective`, is unique up to homotopy equivalence.
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/CompleteResolution.lean:26:  resolution in `TauCeti.GorensteinProjectiveModuleCat.exactStructure`.
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/CompleteResolution.lean:64:    (GorensteinProjectiveModuleCat.exactStructure.{v} A).CompleteResolution where
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/CompleteResolution.lean:65:  Z n := ⟨P.cycles n, hP.isGorensteinProjective_cycles n⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/CompleteResolution.lean:67:    isGorensteinProjective_of_projective _⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/CompleteResolution.lean:72:    rw [GorensteinProjectiveModuleCat.exactStructure_conflation_iff]
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/CompleteResolution.lean:77:    ⟨(GorensteinProjectiveModuleCat.exactStructure_isProjective_iff _).mpr (hP.projective n),
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/CompleteResolution.lean:78:      (GorensteinProjectiveModuleCat.exactStructure_isInjective_iff _).mpr (hP.projective n)⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/CompleteResolution.lean:83:    ((IsGorensteinProjective.{v} A).ι.mapHomologicalComplex _).obj
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/CompleteResolution.lean:103:  ((IsGorensteinProjective.{v} A).ι.mapHomologicalComplex _).preimage
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/CompleteResolution.lean:107:    ((IsGorensteinProjective.{v} A).ι.mapHomologicalComplex _).map (preimageHom hP hQ φ) =
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/CompleteResolution.lean:120:    ((IsGorensteinProjective.{v} A).ι.mapHomologicalComplex _).map
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/CompleteResolution.lean:129:  have h := (IsGorensteinProjective.{v} A).ι.congr_map
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/CompleteResolution.lean:146:  ((IsGorensteinProjective.{v} A).ι.mapHomologicalComplex _).map_injective
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/CompleteResolution.lean:155:    ((((IsGorensteinProjective.{v} A).ι.mapHomotopy H).compLeft
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/CompleteResolution.lean:173:    (hφ : (GorensteinProjectiveModuleCat.exactStructure.{v} A).projectiveInjective.FactorsThrough
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Extension.lean:8:public import TauCeti.Algebra.Homology.GorensteinProjective.Horseshoe
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Extension.lean:28:* `TauCeti.isGorensteinProjective_X₂_of_shortExact`: the middle term of a short exact sequence
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Extension.lean:30:* `TauCeti.IsGorensteinProjective.isExtensionClosed`: Gorenstein-projective modules are extension
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Extension.lean:119:  have hright : IsGorensteinProjective A U.S.X₃ :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Extension.lean:120:    (IsGorensteinProjective A).prop_of_iso U.rightIso.symm (hQ.isGorensteinProjective_cycles n)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Extension.lean:458:theorem isGorensteinProjective_X₂_of_shortExact
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Extension.lean:460:    (h₁ : IsGorensteinProjective A S.X₁) (h₃ : IsGorensteinProjective A S.X₃) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Extension.lean:461:    IsGorensteinProjective A S.X₂ := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Extension.lean:462:  obtain ⟨P, hP, ⟨eP⟩⟩ := (isGorensteinProjective_iff S.X₁).mp h₁
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Extension.lean:463:  obtain ⟨Q, hQ, ⟨eQ⟩⟩ := (isGorensteinProjective_iff S.X₃).mp h₃
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Extension.lean:465:  apply (isGorensteinProjective_iff S.X₂).mpr
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Extension.lean:474:theorem IsGorensteinProjective.isExtensionClosed :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Extension.lean:476:      (IsGorensteinProjective A) :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Extension.lean:477:  (ExactStructure.isExtensionClosed_abelian_iff (IsGorensteinProjective A)).mpr
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Extension.lean:478:    ⟨isGorensteinProjective_X₂_of_shortExact⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:8:public import TauCeti.Algebra.Homology.GorensteinProjective.Frobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:17:module sense (`TauCeti.IsGorensteinProjective`) if and only if it is a Gorenstein-projective object
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:18:of the abelian category `FGModuleCat A` (`FGModuleCat.isGorensteinProjective_iff`). This upgrades
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:20:`GorensteinProjectiveModuleCat A ≌ CategoryTheory.GorensteinProjective (FGModuleCat A)`.
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:24:triangulations (`GorensteinProjectiveModuleCat.stableEquivalenceFGModuleCat`). Composing with
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:26:`CategoryTheory.GorensteinProjective.toSingularityCategory (FGModuleCat A)` yields a fully
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:28:`GorensteinProjectiveModuleCat.toSingularityCategory A` from the stable category of finitely
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:34:In the namespace `TauCeti.GorensteinProjectiveModuleCat`:
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:39:  of `GorensteinProjectiveModuleCat A` and `CategoryTheory.GorensteinProjective (FGModuleCat A)`,
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:43:  `GorensteinProjectiveModuleCat A` to `SingularityCategory (FGModuleCat A)`, with shift
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:48:In the namespace `TauCeti.GorensteinProjectiveModuleCat`:
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:53:* `toSingularityCategory_isTriangulated`: Chen's functor on `GorensteinProjectiveModuleCat A` is a
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:76:namespace TauCeti.GorensteinProjectiveModuleCat
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:85:    GorensteinProjectiveModuleCat.{v} A ⥤
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:86:      CategoryTheory.GorensteinProjective (FGModuleCat.{v} A) :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:87:  ObjectProperty.lift (isGorensteinProjective (FGModuleCat.{v} A))
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:89:    fun X ↦ (FGModuleCat.isGorensteinProjective_iff _).2 X.property
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:94:    CategoryTheory.GorensteinProjective (FGModuleCat.{v} A) ⥤
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:95:      GorensteinProjectiveModuleCat.{v} A :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:96:  ObjectProperty.lift (IsGorensteinProjective.{v} A)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:97:    ((isGorensteinProjective (FGModuleCat.{v} A)).ι ⋙
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:99:    fun X ↦ (FGModuleCat.isGorensteinProjective_iff X.obj).1 X.property
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:116:    toFGModuleCat.{v} A ⋙ (isGorensteinProjective (FGModuleCat.{v} A)).ι =
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:123:    toFGModuleCat.{v} A ⋙ (isGorensteinProjective (FGModuleCat.{v} A)).ι ⋙
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:125:      (IsGorensteinProjective.{v} A).ι :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:131:    ofFGModuleCat.{v} A ⋙ (IsGorensteinProjective.{v} A).ι =
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:132:      (isGorensteinProjective (FGModuleCat.{v} A)).ι ⋙
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:139:theorem toFGModuleCat_obj_obj (X : GorensteinProjectiveModuleCat.{v} A) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:146:theorem toFGModuleCat_map_hom {X Y : GorensteinProjectiveModuleCat.{v} A} (f : X ⟶ Y) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:156:theorem ofFGModuleCat_obj_obj (X : CategoryTheory.GorensteinProjective (FGModuleCat.{v} A)) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:164:    {X Y : CategoryTheory.GorensteinProjective (FGModuleCat.{v} A)} (f : X ⟶ Y) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:173:    GorensteinProjectiveModuleCat.{v} A ≌
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:174:      CategoryTheory.GorensteinProjective (FGModuleCat.{v} A) where
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:213:      (CategoryTheory.GorensteinProjective.exactStructure (FGModuleCat.{v} A))
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:217:    rw [CategoryTheory.GorensteinProjective.exactStructure_conflation_iff]
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:220:        (isGorensteinProjective (FGModuleCat.{v} A)).ι).map F).ShortExact := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:230:    (CategoryTheory.GorensteinProjective.exactStructure (FGModuleCat.{v} A)).IsConflationExact
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:233:    rw [CategoryTheory.GorensteinProjective.exactStructure_conflation_iff] at hS
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:240:      (CategoryTheory.GorensteinProjective.exactStructure (FGModuleCat.{v} A))
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:249:      (CategoryTheory.GorensteinProjective.exactStructure (FGModuleCat.{v} A))
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:258:ring, comparing the projective stable category of `GorensteinProjectiveModuleCat A` with that of
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:259:`CategoryTheory.GorensteinProjective (FGModuleCat A)`. -/
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:262:      (CategoryTheory.GorensteinProjective.exactStructure
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:266:    exactStructure_isFrobenius CategoryTheory.GorensteinProjective.exactStructure_isFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:275:    exactStructure_isFrobenius CategoryTheory.GorensteinProjective.exactStructure_isFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:287:        (CategoryTheory.GorensteinProjective.exactStructure
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:297:        CategoryTheory.GorensteinProjective.exactStructure_isFrobenius :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:300:    exactStructure_isFrobenius CategoryTheory.GorensteinProjective.exactStructure_isFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:309:    (CategoryTheory.GorensteinProjective.exactStructure
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:321:    letI := (CategoryTheory.GorensteinProjective.exactStructure_isFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:326:    exactStructure_isFrobenius CategoryTheory.GorensteinProjective.exactStructure_isFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:333:    letI := (CategoryTheory.GorensteinProjective.exactStructure_isFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:338:    exactStructure_isFrobenius CategoryTheory.GorensteinProjective.exactStructure_isFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:341:`GorensteinProjectiveModuleCat A` and `CategoryTheory.GorensteinProjective (FGModuleCat A)`. -/
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:344:    letI := (CategoryTheory.GorensteinProjective.exactStructure_isFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:347:    letI := (CategoryTheory.GorensteinProjective.exactStructure_isFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:350:    letI := (CategoryTheory.GorensteinProjective.exactStructure_isFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:358:    exactStructure_isFrobenius CategoryTheory.GorensteinProjective.exactStructure_isFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:374:    CategoryTheory.GorensteinProjective.toSingularityCategory (FGModuleCat.{v} A)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:381:        CategoryTheory.GorensteinProjective.toSingularityCategory (FGModuleCat.{v} A) :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:396:/-- **Chen's theorem** for `GorensteinProjectiveModuleCat`: the functor from the projective stable
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:412:    CategoryTheory.GorensteinProjective.projectiveStableFunctor_comp_toSingularityCategory,
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:413:    CategoryTheory.GorensteinProjective.toSingularityCategoryFunctor, ← Functor.assoc,
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:421:    (X : GorensteinProjectiveModuleCat.{v} A) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:433:    {X Y : GorensteinProjectiveModuleCat.{v} A} (f : X ⟶ Y) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:449:  letI := (CategoryTheory.GorensteinProjective.exactStructure_isFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:452:  letI := CategoryTheory.GorensteinProjective.toSingularityCategoryCommShift (FGModuleCat.{v} A)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:456:/-- **Chen's functor on `GorensteinProjectiveModuleCat` is a triangle functor** for Happel's
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:466:  have hE' := CategoryTheory.GorensteinProjective.exactStructure_isFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:477:  let := CategoryTheory.GorensteinProjective.toSingularityCategoryCommShift (FGModuleCat.{v} A)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:479:  have := CategoryTheory.GorensteinProjective.toSingularityCategory_isTriangulated
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:485:      CategoryTheory.GorensteinProjective.toSingularityCategory (FGModuleCat.{v} A)).IsTriangulated)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/FGModuleCat.lean:489:end TauCeti.GorensteinProjectiveModuleCat
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:8:public import TauCeti.Algebra.Homology.GorensteinProjective.Extension
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:42:namespace TauCeti.GorensteinProjectiveModuleCat
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:48:def exactStructure : ExactStructure (GorensteinProjectiveModuleCat.{v} A) :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:50:    (IsGorensteinProjective A) IsGorensteinProjective.isExtensionClosed
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:55:theorem exactStructure_conflation_iff (S : ShortComplex (GorensteinProjectiveModuleCat.{v} A)) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:57:      (S.map (IsGorensteinProjective A).ι).ShortExact := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:63:private theorem exists_projective_sequence (X : GorensteinProjectiveModuleCat.{v} A) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:64:    ∃ (K P : GorensteinProjectiveModuleCat.{v} A) (i : K ⟶ P) (p : P ⟶ X)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:70:  let K : GorensteinProjectiveModuleCat.{v} A := ⟨S.X₁, hK⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:71:  let P : GorensteinProjectiveModuleCat.{v} A :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:72:    ⟨S.X₂, isGorensteinProjective_of_projective S.X₂⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:82:private theorem exists_injective_sequence (X : GorensteinProjectiveModuleCat.{v} A) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:83:    ∃ (I K : GorensteinProjectiveModuleCat.{v} A) (i : X ⟶ I) (p : I ⟶ K)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:89:  let I : GorensteinProjectiveModuleCat.{v} A :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:90:    ⟨S.X₂, isGorensteinProjective_of_projective S.X₂⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:91:  let K : GorensteinProjectiveModuleCat.{v} A := ⟨S.X₃, hK⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:104:theorem exactStructure_isProjective_iff (X : GorensteinProjectiveModuleCat.{v} A) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:113:        retract := by simpa using (IsGorensteinProjective A).ι.congr_map s.s_g }
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:117:      IsGorensteinProjective.isExtensionClosed X
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:123:theorem exactStructure_isInjective_iff (X : GorensteinProjectiveModuleCat.{v} A) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:132:        retract := by simpa using (IsGorensteinProjective A).ι.congr_map s.f_r }
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean:178:end TauCeti.GorensteinProjectiveModuleCat
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Horseshoe.lean:8:public import TauCeti.Algebra.Homology.GorensteinProjective.Projective
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Horseshoe.lean:38:injectivity by the splitting theorem `IsGorensteinProjective.nonempty_splitting_of_projective`.
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Horseshoe.lean:56:theorem IsGorensteinProjective.exists_copresentation_horseshoe
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Horseshoe.lean:57:    {S : ShortComplex (ModuleCat.{v} A)} (hN : IsGorensteinProjective A S.X₃)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Horseshoe.lean:76:  obtain ⟨r, hr⟩ := IsGorensteinProjective.exists_extend
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Horseshoe.lean:122:theorem IsGorensteinProjective.exists_projectiveCopresentation_of_shortExact
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Horseshoe.lean:123:    [Small.{v} A] {S : ShortComplex (ModuleCat.{v} A)} (hL : IsGorensteinProjective A S.X₁)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Horseshoe.lean:124:    (hN : IsGorensteinProjective A S.X₃) (hS : S.ShortExact) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Horseshoe.lean:127:      IsGorensteinProjective A U.X₁ ∧ IsGorensteinProjective A U.X₃ := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Hypersurface.lean:8:public import TauCeti.Algebra.Homology.GorensteinProjective.Presentation
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Hypersurface.lean:32:In the namespace `TauCeti.IsGorensteinProjective`:
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Hypersurface.lean:52:namespace TauCeti.IsGorensteinProjective
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Hypersurface.lean:63:    (hM : IsGorensteinProjective (S ⧸ Ideal.span {w}) M)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Hypersurface.lean:72:      (∀ N : ModuleCat.{u} (S ⧸ Ideal.span {w}), IsGorensteinProjective _ N →
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Hypersurface.lean:74:      ∀ N : ModuleCat.{u} (S ⧸ Ideal.span {w}), IsGorensteinProjective _ N →
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Hypersurface.lean:100:    (hM : IsGorensteinProjective (S ⧸ Ideal.span {w}) M) (hw : w ∈ nonZeroDivisors S) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Hypersurface.lean:110:    (hM : IsGorensteinProjective (S ⧸ Ideal.span {w}) M) (hw : w ∈ nonZeroDivisors S) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Hypersurface.lean:116:end TauCeti.IsGorensteinProjective
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/IwanagaGorenstein.lean:8:public import TauCeti.Algebra.Homology.GorensteinProjective.Transpose
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/IwanagaGorenstein.lean:36:  (`TauCeti.IsTotallyReflexive.isGorensteinProjective`).
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/IwanagaGorenstein.lean:40:* `TauCeti.isGorensteinProjective_iff_ext_eq_zero`: over an Iwanaga–Gorenstein ring, the
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/IwanagaGorenstein.lean:42:* `FGModuleCat.isGorensteinProjective_of_isSyzygy`: over an Iwanaga–Gorenstein ring with
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/IwanagaGorenstein.lean:64:theorem isGorensteinProjective_of_ext_eq_zero [IsIwanagaGorenstein A] (M : ModuleCat.{u} A)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/IwanagaGorenstein.lean:66:    IsGorensteinProjective A M := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/IwanagaGorenstein.lean:102:  exact (isTotallyReflexive_of_ext_transpose_eq_zero P hM hT).isGorensteinProjective
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/IwanagaGorenstein.lean:107:theorem isGorensteinProjective_iff_ext_eq_zero [IsIwanagaGorenstein A] (M : ModuleCat.{u} A) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/IwanagaGorenstein.lean:108:    IsGorensteinProjective A M ↔
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/IwanagaGorenstein.lean:111:    isGorensteinProjective_of_ext_eq_zero M hM⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/IwanagaGorenstein.lean:116:theorem _root_.FGModuleCat.isGorensteinProjective_of_isSyzygy [IsIwanagaGorenstein A] {d : ℕ}
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/IwanagaGorenstein.lean:119:    isGorensteinProjective (FGModuleCat.{u} A) M := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/IwanagaGorenstein.lean:128:  exact (FGModuleCat.isGorensteinProjective_iff M).2
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/IwanagaGorenstein.lean:129:    ((isGorensteinProjective_iff_ext_eq_zero (F.obj M)).2 ⟨inferInstance, fun n e ↦
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Presentation.lean:9:public import TauCeti.Algebra.Homology.GorensteinProjective.Basic
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Presentation.lean:24:* `TauCeti.IsGorensteinProjective.exists_projectivePresentation`: every
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Presentation.lean:27:* `TauCeti.IsGorensteinProjective.exists_projectiveCopresentation`: every
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Presentation.lean:30:* `TauCeti.IsGorensteinProjective.finitePresentation`: every Gorenstein-projective module is
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Presentation.lean:51:theorem IsGorensteinProjective.exists_projectivePresentation
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Presentation.lean:52:    {M : ModuleCat.{v} A} (hM : IsGorensteinProjective A M) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Presentation.lean:54:      Module.Finite A S.X₂ ∧ Projective S.X₂ ∧ IsGorensteinProjective A S.X₁ := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Presentation.lean:55:  obtain ⟨P, hP, ⟨e⟩⟩ := (isGorensteinProjective_iff M).mp hM
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Presentation.lean:63:  · simpa using hP.isGorensteinProjective_cycles (-1)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Presentation.lean:67:theorem IsGorensteinProjective.exists_projectiveCopresentation
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Presentation.lean:68:    {M : ModuleCat.{v} A} (hM : IsGorensteinProjective A M) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Presentation.lean:70:      Module.Finite A S.X₂ ∧ Projective S.X₂ ∧ IsGorensteinProjective A S.X₃ := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Presentation.lean:71:  obtain ⟨P, hP, ⟨e⟩⟩ := (isGorensteinProjective_iff M).mp hM
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Presentation.lean:78:  · simpa using hP.isGorensteinProjective_cycles 1
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Presentation.lean:82:theorem IsGorensteinProjective.finitePresentation [Small.{v} A]
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Presentation.lean:83:    {M : ModuleCat.{v} A} (hM : IsGorensteinProjective A M) : Module.FinitePresentation A M := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Projective.lean:8:public import TauCeti.Algebra.Homology.GorensteinProjective.Presentation
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Projective.lean:41:theorem IsGorensteinProjective.nonempty_splitting_of_projective
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Projective.lean:42:    {S : ShortComplex (ModuleCat.{v} A)} (hN : IsGorensteinProjective A S.X₃)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Projective.lean:45:  obtain ⟨P, hP, ⟨e⟩⟩ := (isGorensteinProjective_iff S.X₃).mp hN
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Projective.lean:73:theorem IsGorensteinProjective.exists_extend
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Projective.lean:74:    {S : ShortComplex (ModuleCat.{v} A)} (hN : IsGorensteinProjective A S.X₃)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Projective.lean:79:  obtain ⟨s⟩ := IsGorensteinProjective.nonempty_splitting_of_projective
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/SelfInjective.lean:19:(`CategoryTheory.isGorensteinProjective_of_isFrobenius`), which is the same as a
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/SelfInjective.lean:20:Gorenstein-projective module (`FGModuleCat.isGorensteinProjective_iff`).
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/SelfInjective.lean:44:theorem isGorensteinProjective_of_moduleInjective_self
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/SelfInjective.lean:47:    (M : ModuleCat.{u} Aᵐᵒᵖ) [Module.Finite Aᵐᵒᵖ M] : IsGorensteinProjective Aᵐᵒᵖ M := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/SelfInjective.lean:49:  exact (FGModuleCat.isGorensteinProjective_iff (FGModuleCat.of Aᵐᵒᵖ M)).mp
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/SelfInjective.lean:50:    (isGorensteinProjective_of_isFrobenius (FGModuleCat.abelian_isFrobenius k hr hl) _)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/TotallyReflexive.lean:30:* `Ext^{>0}(M, A) = 0` is `TauCeti.IsGorensteinProjective.ext_eq_zero`.
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/TotallyReflexive.lean:39:(`TauCeti.isGorensteinProjective_of_isCompleteResolutionStep`).
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/TotallyReflexive.lean:56:* `TauCeti.IsGorensteinProjective.isTotallyReflexive`: Gorenstein-projective modules are totally
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/TotallyReflexive.lean:58:* `TauCeti.IsTotallyReflexive.isGorensteinProjective`: over a left and right noetherian ring,
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/TotallyReflexive.lean:60:* `TauCeti.isTotallyReflexive_iff_isGorensteinProjective`: the two notions agree over a left and
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/TotallyReflexive.lean:175:theorem IsGorensteinProjective.isTotallyReflexive {M : ModuleCat.{u} A}
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/TotallyReflexive.lean:176:    (hM : IsGorensteinProjective A M) : IsTotallyReflexive A M := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/TotallyReflexive.lean:177:  obtain ⟨P, hP, ⟨i⟩⟩ := (isGorensteinProjective_iff M).1 hM
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/TotallyReflexive.lean:255:theorem IsTotallyReflexive.isGorensteinProjective [IsNoetherianRing A] [IsNoetherianRing Aᵐᵒᵖ]
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/TotallyReflexive.lean:256:    {M : ModuleCat.{u} A} (hM : IsTotallyReflexive A M) : IsGorensteinProjective A M :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/TotallyReflexive.lean:257:  isGorensteinProjective_of_isCompleteResolutionStep (extOrthogonal A) (IsTotallyReflexive A)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/TotallyReflexive.lean:262:theorem isTotallyReflexive_iff_isGorensteinProjective [IsNoetherianRing A]
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/TotallyReflexive.lean:264:    IsTotallyReflexive A M ↔ IsGorensteinProjective A M :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/TotallyReflexive.lean:265:  ⟨IsTotallyReflexive.isGorensteinProjective, IsGorensteinProjective.isTotallyReflexive⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/GorensteinProjective/Transpose.lean:8:public import TauCeti.Algebra.Homology.GorensteinProjective.TotallyReflexive
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian.lean:42:generated Gorenstein-projective modules: `FGModuleCat.isGorensteinProjective_iff`, in
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian.lean:44:notion `TauCeti.IsGorensteinProjective`. That module notion also covers finitely generated modules
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian.lean:51:* `CategoryTheory.isGorensteinProjective C`: the Gorenstein-projective objects of `C`.
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian.lean:58:* `CochainComplex.IsTotallyAcyclicProjective.isGorensteinProjective_cycles`: the cycles of a
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian.lean:60:* `CategoryTheory.isGorensteinProjective_of_projective`: projective objects are
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian.lean:62:* `CategoryTheory.isGorensteinProjective.biprod`: binary biproducts of Gorenstein-projective
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian.lean:224:def isGorensteinProjective : ObjectProperty C :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian.lean:230:lemma isGorensteinProjective_iff (M : C) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian.lean:231:    isGorensteinProjective C M ↔
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian.lean:235:instance : (isGorensteinProjective C).IsClosedUnderIsomorphisms where
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian.lean:263:theorem isGorensteinProjective_of_projective [Projective Q] : isGorensteinProjective C Q :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian.lean:268:instance : (isGorensteinProjective C).ContainsZero where
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian.lean:269:  exists_zero := ⟨0, isZero_zero C, isGorensteinProjective_of_projective 0⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian.lean:273:theorem isGorensteinProjective.biprod {G G' : C} (hG : isGorensteinProjective C G)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian.lean:274:    (hG' : isGorensteinProjective C G') : isGorensteinProjective C (G ⊞ G') := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian.lean:289:theorem isGorensteinProjective_cycles (hP : P.IsTotallyAcyclicProjective) (n : ℤ) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian.lean:290:    isGorensteinProjective C (P.cycles n) :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Ext.lean:30:* `CategoryTheory.isGorensteinProjective.ext_eq_zero`: `Ext^{n+1}(G, Q) = 0` for `G`
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Ext.lean:83:theorem isGorensteinProjective.ext_eq_zero {G : C} (hG : isGorensteinProjective C G) (Q : C)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Ext.lean:85:  obtain ⟨P, hP, ⟨i⟩⟩ := (isGorensteinProjective_iff G).1 hG
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Extension.lean:37:* `CategoryTheory.isGorensteinProjective_X₂_of_shortExact`: Gorenstein-projective objects are
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Extension.lean:144:theorem isGorensteinProjective_X₂_of_shortExact {S : ShortComplex C} (hS : S.ShortExact)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Extension.lean:145:    (h₁ : isGorensteinProjective C S.X₁) (h₃ : isGorensteinProjective C S.X₃) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Extension.lean:146:    isGorensteinProjective C S.X₂ := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Extension.lean:148:  obtain ⟨P₁, hP₁, ⟨e₁⟩⟩ := (isGorensteinProjective_iff _).1 h₁
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Extension.lean:149:  obtain ⟨P₃, hP₃, ⟨e₃⟩⟩ := (isGorensteinProjective_iff _).1 h₃
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Extension.lean:179:  exact (isGorensteinProjective_iff _).2 ⟨_,
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Extension.lean:187:theorem isGorensteinProjective_isExtensionClosed :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Extension.lean:188:    (ExactStructure.abelian C).IsExtensionClosed (isGorensteinProjective C) where
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Extension.lean:190:    isGorensteinProjective_X₂_of_shortExact ((ExactStructure.abelian_conflation _).1 hS) h₁ h₃
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Extension.lean:192:instance : (isGorensteinProjective C).IsClosedUnderBinaryProducts :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Extension.lean:193:  isGorensteinProjective_isExtensionClosed.isClosedUnderBinaryProducts
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Abelian.lean:23:(`CategoryTheory.isGorensteinProjective_of_isFrobenius`): splicing a complete resolution gives an
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Abelian.lean:28:by Happel's theorem (`CategoryTheory.GorensteinProjective.stableEquivalenceOfIsFrobenius`). Through
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Abelian.lean:34:* `CategoryTheory.GorensteinProjective.equivalenceOfIsFrobenius`: the inclusion
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Abelian.lean:36:* `CategoryTheory.GorensteinProjective.stableEquivalenceOfIsFrobenius`: the induced equivalence of
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Abelian.lean:41:* `CategoryTheory.isGorensteinProjective_of_isFrobenius`: in a Frobenius abelian category, every
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Abelian.lean:43:* `CategoryTheory.GorensteinProjective.isConflationExact_equivalenceOfIsFrobenius_functor` and
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Abelian.lean:46:* `CategoryTheory.GorensteinProjective.stableEquivalenceOfIsFrobenius_isTriangulated`: the stable
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Abelian.lean:71:theorem isGorensteinProjective_of_isFrobenius (X : C) : isGorensteinProjective C X := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Abelian.lean:78:  refine (isGorensteinProjective_iff X).2 ⟨_, CochainComplex.isTotallyAcyclicProjective_splice
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Abelian.lean:85:namespace GorensteinProjective
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Abelian.lean:93:noncomputable def equivalenceOfIsFrobenius : GorensteinProjective C ≌ C where
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Abelian.lean:94:  functor := (isGorensteinProjective C).ι
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Abelian.lean:95:  inverse := (isGorensteinProjective C).lift (𝟭 C) (isGorensteinProjective_of_isFrobenius hE)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Abelian.lean:173:end GorensteinProjective
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:16:(`CategoryTheory.isGorensteinProjective_isExtensionClosed`), so they inherit the exact structure of
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:32:modules over a Noetherian ring in `TauCeti/Algebra/Homology/GorensteinProjective/Frobenius.lean`
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:33:(`TauCeti.GorensteinProjectiveModuleCat.exactStructure_isFrobenius`): the full subcategory with its
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:40:* `CategoryTheory.GorensteinProjective C`: the full subcategory of Gorenstein-projective objects.
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:41:* `CategoryTheory.GorensteinProjective.exactStructure C`: its exact structure inherited from `C`.
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:45:* `CategoryTheory.GorensteinProjective.exactStructure_isProjective_iff` and
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:46:  `CategoryTheory.GorensteinProjective.exactStructure_isInjective_iff`: the relative projectives
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:48:* `CategoryTheory.GorensteinProjective.exactStructure_isProjective_factorsThrough_iff`: a morphism
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:51:* `CategoryTheory.GorensteinProjective.exactStructure_isFrobenius`: the exact structure is
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:73:abbrev GorensteinProjective := (isGorensteinProjective C).FullSubcategory
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:75:namespace GorensteinProjective
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:79:noncomputable def exactStructure : ExactStructure (GorensteinProjective C) :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:80:  (ExactStructure.abelian C).fullSubcategory _ isGorensteinProjective_isExtensionClosed
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:86:theorem exactStructure_conflation_iff (S : ShortComplex (GorensteinProjective C)) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:87:    (exactStructure C).Conflation S ↔ (S.map (isGorensteinProjective C).ι).ShortExact := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:92:private theorem exists_projective_sequence (X : GorensteinProjective C) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:93:    ∃ (K P : GorensteinProjective C) (i : K ⟶ P) (p : P ⟶ X) (h : i ≫ p = 0),
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:95:  obtain ⟨Q, hQ, ⟨e⟩⟩ := (isGorensteinProjective_iff _).1 X.property
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:97:  let K : GorensteinProjective C := ⟨Q.cycles (-1), hQ.isGorensteinProjective_cycles _⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:98:  let P : GorensteinProjective C := ⟨Q.X (-1), isGorensteinProjective_of_projective _⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:110:private theorem exists_injective_sequence (X : GorensteinProjective C) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:111:    ∃ (I K : GorensteinProjective C) (i : X ⟶ I) (p : I ⟶ K) (h : i ≫ p = 0),
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:113:  obtain ⟨Q, hQ, ⟨e⟩⟩ := (isGorensteinProjective_iff _).1 X.property
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:115:  let I : GorensteinProjective C := ⟨Q.X 0, isGorensteinProjective_of_projective _⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:116:  let K : GorensteinProjective C := ⟨Q.cycles 1, hQ.isGorensteinProjective_cycles _⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:130:theorem exactStructure_isProjective_iff (X : GorensteinProjective C) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:139:        retract := by simpa using (isGorensteinProjective C).ι.congr_map s.s_g }
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:143:      isGorensteinProjective_isExtensionClosed X
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:149:theorem exactStructure_isInjective_iff (X : GorensteinProjective C) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:158:        retract := by simpa using (isGorensteinProjective C).ι.congr_map s.f_r }
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:203:theorem exactStructure_isProjective_factorsThrough_iff {X Y : GorensteinProjective C}
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:210:  exact ⟨⟨Z, isGorensteinProjective_of_projective Z⟩,
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Frobenius/Basic.lean:214:end GorensteinProjective
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:40:* `CategoryTheory.GorensteinProjective.toSingularityCategory`: the functor from the stable
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:45:* `TauCeti.SingularityCategory.map_surjective_of_isGorensteinProjective`: for `G`
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:47:* `TauCeti.SingularityCategory.map_eq_zero_iff_of_isGorensteinProjective`: a morphism `G ⟶ Y` of
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:49:* `CategoryTheory.GorensteinProjective.fullyFaithfulToSingularityCategory`: **Chen's theorem**,
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:52:* `TauCeti.SingularityCategory.exists_iso_Q_obj_singleFunctor_of_isGorensteinProjective`: a
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:56:  `CategoryTheory.GorensteinProjective.mem_essImage_toSingularityCategory`: it lies in the essential
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:58:* `CategoryTheory.GorensteinProjective.essSurj_toSingularityCategory_of_isSyzygy`: in an abelian
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:317:theorem map_surjective_of_isGorensteinProjective {G : C} (hG : isGorensteinProjective C G)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:320:  obtain ⟨P, hP, ⟨e⟩⟩ := (isGorensteinProjective_iff G).1 hG
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:330:theorem map_eq_zero_iff_of_isGorensteinProjective {G Y : C} (hG : isGorensteinProjective C G)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:335:  · obtain ⟨P, hP, ⟨e⟩⟩ := (isGorensteinProjective_iff G).1 hG
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:350:theorem exists_iso_Q_obj_singleFunctor_of_isGorensteinProjective {G : C}
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:351:    (hG : isGorensteinProjective C G) (n : ℤ) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:352:    ∃ G' : C, isGorensteinProjective C G' ∧
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:355:  obtain ⟨P, hP, ⟨e⟩⟩ := (isGorensteinProjective_iff G).1 hG
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:357:  exact ⟨P.cycles (0 - n), hP.isGorensteinProjective_cycles _,
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:364:namespace CategoryTheory.GorensteinProjective
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:373:    GorensteinProjective C ⥤ TauCeti.SingularityCategory C :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:374:  (isGorensteinProjective C).ι ⋙ DerivedCategory.Bounded.singleFunctor C 0 ⋙
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:384:theorem toSingularityCategoryFunctor_obj (X : GorensteinProjective C) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:393:theorem toSingularityCategoryFunctor_map {X Y : GorensteinProjective C} (f : X ⟶ Y) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:409:      exact (TauCeti.SingularityCategory.map_eq_zero_iff_of_isGorensteinProjective X.property
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:427:theorem toSingularityCategory_obj_projectiveStableFunctor_obj (X : GorensteinProjective C) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:437:theorem toSingularityCategory_map_projectiveStableFunctor_map {X Y : GorensteinProjective C}
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:452:    obtain ⟨f, hf⟩ := TauCeti.SingularityCategory.map_surjective_of_isGorensteinProjective
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:468:      ← TauCeti.SingularityCategory.map_eq_zero_iff_of_isGorensteinProjective X.as.property]
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:470:      simpa using (isGorensteinProjective C).ι.map_sub (f := g₁) (g := g₂)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:480:functor (`TauCeti.SingularityCategory.exists_iso_Q_obj_singleFunctor_of_isGorensteinProjective`). -/
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:481:theorem mem_essImage_toSingularityCategory {G : C} (hG : isGorensteinProjective C G) (n : ℤ) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:485:    TauCeti.SingularityCategory.exists_iso_Q_obj_singleFunctor_of_isGorensteinProjective hG n
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:493:    (h : ∀ M : C, (isProjective C).IsSyzygy d M → isGorensteinProjective C M) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Singularity.lean:504:end CategoryTheory.GorensteinProjective
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Triangulated.lean:31:* `CategoryTheory.GorensteinProjective.stableSuspensionCompToSingularityCategoryIso`: the comparison
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Triangulated.lean:33:* `CategoryTheory.GorensteinProjective.toSingularityCategoryCommShift`: the induced commutation of
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Triangulated.lean:38:* `CategoryTheory.GorensteinProjective.toSingularityCategory_commShiftIso_one_hom_app`: the
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Triangulated.lean:40:* `CategoryTheory.GorensteinProjective.toSingularityCategory_isTriangulated`: Chen's functor is a
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Triangulated.lean:61:namespace CategoryTheory.GorensteinProjective
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Triangulated.lean:69:private noncomputable abbrev suspensionShortComplex (A : GorensteinProjective C) : ShortComplex C :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Triangulated.lean:71:    ((hF).suspensionPresentation A).zero).map (isGorensteinProjective C).ι
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Triangulated.lean:74:private theorem shortExact_suspensionShortComplex (A : GorensteinProjective C) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Triangulated.lean:81:noncomputable def toSingularityCategoryFunctorSuspensionMap (A : GorensteinProjective C) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Triangulated.lean:91:theorem toSingularityCategoryFunctorSuspensionMap_def (A : GorensteinProjective C) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Triangulated.lean:98:instance isIso_toSingularityCategoryFunctorSuspensionMap (A : GorensteinProjective C) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Triangulated.lean:108:theorem toSingularityCategoryFunctorSuspensionMap_naturality {A B : GorensteinProjective C}
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Triangulated.lean:153:theorem stableSuspensionCompToSingularityCategoryIso_hom_app (A : GorensteinProjective C) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Triangulated.lean:164:theorem stableSuspensionCompToSingularityCategoryIso_inv_app (A : GorensteinProjective C) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Triangulated.lean:199:    {S : ShortComplex (GorensteinProjective C)} (hS : (exactStructure C).Conflation S) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Triangulated.lean:206:  let φ : S.map (isGorensteinProjective C).ι ⟶ suspensionShortComplex S.X₁ :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Triangulated.lean:224:    {S : ShortComplex (GorensteinProjective C)} (hS : (exactStructure C).Conflation S) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Abelian/Triangulated.lean:285:end CategoryTheory.GorensteinProjective
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Basic.lean:51:* `TauCeti.IsGorensteinProjective`: the modules isomorphic to the degree-zero cycles of a totally
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Basic.lean:61:* `CochainComplex.IsTotallyAcyclic.isGorensteinProjective_cycles`: the cycles of a totally
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Basic.lean:64:* `TauCeti.IsGorensteinProjective.finite`: Gorenstein-projective modules are finitely generated.
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Basic.lean:65:* `TauCeti.isGorensteinProjective_of_projective`: a finitely generated projective module is
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Basic.lean:68:  `TauCeti.isGorensteinProjective_span_singleton`: for an exact pair of zero-divisors `a, b`, the
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Basic.lean:244:def IsGorensteinProjective : ObjectProperty (ModuleCat.{v} A) := fun M ↦
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Basic.lean:250:lemma isGorensteinProjective_iff (M : ModuleCat.{v} A) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Basic.lean:251:    IsGorensteinProjective A M ↔
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Basic.lean:255:instance : (IsGorensteinProjective.{v} A).IsClosedUnderIsomorphisms where
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Basic.lean:260:theorem IsGorensteinProjective.finite {M : ModuleCat.{v} A} (hM : IsGorensteinProjective A M) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Basic.lean:278:theorem isGorensteinProjective_cycles (hP : P.IsTotallyAcyclic) (n : ℤ) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Basic.lean:279:    TauCeti.IsGorensteinProjective A (P.cycles n) :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Basic.lean:334:theorem isGorensteinProjective_of_projective (M : ModuleCat.{v} A) [Module.Finite A M]
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Basic.lean:335:    [Projective M] : IsGorensteinProjective A M :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Basic.lean:432:theorem isGorensteinProjective_span_singleton
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Basic.lean:435:    IsGorensteinProjective A (ModuleCat.of A (Submodule.span A {b})) := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Ext.lean:22:`CategoryTheory.isGorensteinProjective.ext_eq_zero`, whose complete resolutions are tested
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Ext.lean:29:* `TauCeti.IsGorensteinProjective.ext_eq_zero`: `Ext^{n+1}(M, Q) = 0` for `M`
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Ext.lean:64:theorem IsGorensteinProjective.ext_eq_zero {M : ModuleCat.{v} A} (hM : IsGorensteinProjective A M)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Ext.lean:66:  obtain ⟨P, hP, ⟨i⟩⟩ := (isGorensteinProjective_iff M).1 hM
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/FGModuleCat.lean:24:module is Gorenstein-projective in the module sense (`TauCeti.IsGorensteinProjective`) if and
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/FGModuleCat.lean:26:(`CategoryTheory.isGorensteinProjective`).
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/FGModuleCat.lean:36:* `FGModuleCat.isGorensteinProjective_iff`: a finitely generated module is a Gorenstein-projective
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/FGModuleCat.lean:123:theorem isGorensteinProjective_iff (M : FGModuleCat.{v} A) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/FGModuleCat.lean:124:    isGorensteinProjective (FGModuleCat.{v} A) M ↔ TauCeti.IsGorensteinProjective.{v} A M.obj := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/FGModuleCat.lean:126:  rw [CategoryTheory.isGorensteinProjective_iff, TauCeti.isGorensteinProjective_iff]
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Splice.lean:33:* `TauCeti.isGorensteinProjective_of_isCompleteResolutionStep`: modules with iterated syzygies
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Splice.lean:111:theorem isGorensteinProjective_of_isCompleteResolutionStep (L R : ObjectProperty (ModuleCat.{v} A))
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Splice.lean:117:    {M : ModuleCat.{v} A} (hM : R M) : IsGorensteinProjective A M := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Splice.lean:139:  refine (isGorensteinProjective_iff M).2 ⟨CochainComplex.splice S e,
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Cycles.lean:8:public import TauCeti.Algebra.Homology.GorensteinProjective.Frobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Cycles.lean:114:abbrev cyclesFunctor (n : ℤ) : TotallyAcyclicComplex.{v} A ⥤ GorensteinProjectiveModuleCat.{v} A :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Cycles.lean:115:  (IsGorensteinProjective A).lift
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Cycles.lean:119:    (fun P ↦ P.property.isGorensteinProjective_cycles n)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Cycles.lean:139:    obtain ⟨P, hP, ⟨e⟩⟩ := (isGorensteinProjective_iff M.obj).mp M.property
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Cycles.lean:184:    ((GorensteinProjectiveModuleCat.exactStructure A).projectiveStableFunctor).map
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Cycles.lean:186:      ((GorensteinProjectiveModuleCat.exactStructure A).projectiveStableFunctor).map
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Cycles.lean:193:  let T : GorensteinProjectiveModuleCat.{v} A :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Cycles.lean:194:    ⟨Q.obj.X m, isGorensteinProjective_of_projective _⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Cycles.lean:195:  refine ⟨T, (GorensteinProjectiveModuleCat.exactStructure_isProjective_iff T).mpr
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Cycles.lean:205:      (GorensteinProjectiveModuleCat.exactStructure A).projectiveStableFunctor).kerIdeal := by
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Cycles.lean:214:    (GorensteinProjectiveModuleCat.exactStructure A).ProjectiveStableCategory :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Cycles.lean:216:    (GorensteinProjectiveModuleCat.exactStructure A).projectiveStableFunctor)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Cycles.lean:223:      (GorensteinProjectiveModuleCat.exactStructure A).projectiveStableFunctor :=
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Cycles.lean:231:      (GorensteinProjectiveModuleCat.exactStructure A).projectiveStableFunctor.obj
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Cycles.lean:240:      (GorensteinProjectiveModuleCat.exactStructure A).projectiveStableFunctor.map
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Equivalence.lean:8:public import TauCeti.Algebra.Homology.GorensteinProjective.CompleteResolution
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Equivalence.lean:62:      (GorensteinProjectiveModuleCat.exactStructure.{v} A).projectiveStableFunctor).kerIdeal ≤
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Equivalence.lean:65:  have hE := GorensteinProjectiveModuleCat.exactStructure_isFrobenius (A := A)
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Equivalence.lean:76:      (GorensteinProjectiveModuleCat.exactStructure.{v} A).projectiveStableFunctor).kerIdeal ≤
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Equivalence.lean:79:  let S := (GorensteinProjectiveModuleCat.exactStructure.{v} A).projectiveStableFunctor
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Equivalence.lean:105:      (GorensteinProjectiveModuleCat.exactStructure.{v} A).projectiveStableFunctor.map_surjective g
+/paperlib/.lake/packages/TauCeti/TauCeti/Algebra/Homology/TotallyAcyclic/Stable/Equivalence.lean:128:    (GorensteinProjectiveModuleCat.exactStructure.{v} A).ProjectiveStableCategory :=
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:11:public import TauCeti.Algebra.Homology.GorensteinProjective.Hypersurface
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:20:(`TauCeti.MatrixFactorization.HomotopyCategory.quotientGorensteinProjectiveStableCokernel`).
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:27:(`TauCeti.MatrixFactorization.quotientGorensteinProjectiveCokernel_essImage_iff`). A
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:30:(`quotientGorensteinProjectiveCokernel_essImage_iff_hasProjectiveDimensionLE`). When `S` has
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:33:(`TauCeti.IsGorensteinProjective.hasProjectiveDimensionLE_restrictScalars_quotient`), so the
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:46:* `quotientGorensteinProjectiveCokernel_essImage_iff_hasProjectiveDimensionLE`: a
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:49:* `quotientGorensteinProjectiveCokernel_essSurj`: in finite global dimension, every finitely
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:54:* `quotientGorensteinProjectiveStableCokernel_isEquivalence`: in finite global dimension, the
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:56:  `quotientGorensteinProjectiveStableCokernel_isEquivalence_of_isRegularLocalRing` and
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:57:  `quotientGorensteinProjectiveStableCokernel_isEquivalence_of_isRegularRing` are the cases of a
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:59:* `quotientGorensteinProjectiveStableCokernelEquivalence`: the equivalence
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:61:  `quotientGorensteinProjectiveStableCokernelEquivalence_isTriangulated`: it is a triangulated
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:92:theorem quotientGorensteinProjectiveCokernel_essImage_iff_hasProjectiveDimensionLE
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:93:    (hw : w ∈ nonZeroDivisors S) (M : GorensteinProjectiveModuleCat.{u} (S ⧸ Ideal.span {w})) :
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:94:    (quotientGorensteinProjectiveCokernel hw).essImage M ↔
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:110:  rw [quotientGorensteinProjectiveCokernel_essImage_iff hw, ← exists_quotientCokernel_iso_iff hw,
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:118:theorem quotientGorensteinProjectiveCokernel_essSurj
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:121:    (quotientGorensteinProjectiveCokernel hw).EssSurj where
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:123:    (quotientGorensteinProjectiveCokernel_essImage_iff_hasProjectiveDimensionLE hw M).2
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:132:theorem quotientGorensteinProjectiveStableCokernel_essSurj
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:135:    (quotientGorensteinProjectiveStableCokernel hw).EssSurj := by
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:136:  have := quotientGorensteinProjectiveCokernel_essSurj hw d hd
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:138:      quotientGorensteinProjectiveStableCokernel hw).EssSurj := by
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:139:    rw [quotientFunctor_comp_quotientGorensteinProjectiveStableCokernel]
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:142:    quotientGorensteinProjectiveStableCokernel hw).objObjPreimageIso Y⟩⟩⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:148:theorem quotientGorensteinProjectiveStableCokernel_isEquivalence
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:151:    (quotientGorensteinProjectiveStableCokernel hw).IsEquivalence where
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:152:  faithful := quotientGorensteinProjectiveStableCokernel_faithful hw
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:153:  full := quotientGorensteinProjectiveStableCokernel_full hw
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:154:  essSurj := quotientGorensteinProjectiveStableCokernel_essSurj hw d hd
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:159:theorem quotientGorensteinProjectiveStableCokernel_isEquivalence_of_isRegularLocalRing
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:161:    (quotientGorensteinProjectiveStableCokernel hw).IsEquivalence :=
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:162:  quotientGorensteinProjectiveStableCokernel_isEquivalence hw _
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:168:theorem quotientGorensteinProjectiveStableCokernel_isEquivalence_of_isRegularRing
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:170:    (quotientGorensteinProjectiveStableCokernel hw).IsEquivalence :=
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:172:  quotientGorensteinProjectiveStableCokernel_isEquivalence hw d hd
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:177:(`quotientGorensteinProjectiveStableCokernelEquivalence_functor`). -/
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:178:def quotientGorensteinProjectiveStableCokernelEquivalence
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:182:      (GorensteinProjectiveModuleCat.exactStructure.{u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:184:  haveI := quotientGorensteinProjectiveStableCokernel_isEquivalence hw d hd
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:185:  (quotientGorensteinProjectiveStableCokernel hw).asEquivalence
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:189:theorem quotientGorensteinProjectiveStableCokernelEquivalence_functor
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:192:    (quotientGorensteinProjectiveStableCokernelEquivalence hw d hd).functor =
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:193:      quotientGorensteinProjectiveStableCokernel hw :=
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:201:theorem quotientGorensteinProjectiveStableCokernelEquivalence_isTriangulated
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:204:    letI := (GorensteinProjectiveModuleCat.exactStructure_isFrobenius.{u, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:206:    letI := (GorensteinProjectiveModuleCat.exactStructure_isFrobenius.{u, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:208:    letI := (GorensteinProjectiveModuleCat.exactStructure_isFrobenius.{u, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:210:    letI := quotientGorensteinProjectiveStableCokernelCommShift hw
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:211:    letI : (quotientGorensteinProjectiveStableCokernelEquivalence hw d hd).functor.CommShift ℤ :=
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:213:        (eqToIso (quotientGorensteinProjectiveStableCokernelEquivalence_functor hw d hd).symm) ℤ
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:214:    letI := (quotientGorensteinProjectiveStableCokernelEquivalence hw d hd).commShiftInverse ℤ
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:215:    letI := (quotientGorensteinProjectiveStableCokernelEquivalence hw d hd).commShift_of_functor ℤ
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:216:    (quotientGorensteinProjectiveStableCokernelEquivalence hw d hd).IsTriangulated := by
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:217:  have hE' := GorensteinProjectiveModuleCat.exactStructure_isFrobenius.{u, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:222:  let := quotientGorensteinProjectiveStableCokernelCommShift hw
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:223:  let e := eqToIso (quotientGorensteinProjectiveStableCokernelEquivalence_functor hw d hd).symm
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:224:  let : (quotientGorensteinProjectiveStableCokernelEquivalence hw d hd).functor.CommShift ℤ :=
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:226:  let := (quotientGorensteinProjectiveStableCokernelEquivalence hw d hd).commShiftInverse ℤ
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:227:  let := (quotientGorensteinProjectiveStableCokernelEquivalence hw d hd).commShift_of_functor ℤ
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Equivalence.lean:229:  have := quotientGorensteinProjectiveStableCokernel_isTriangulated hw
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:8:public import TauCeti.CommutativeAlgebra.MatrixFactorization.Cokernel.GorensteinProjective
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:17:(`TauCeti.MatrixFactorization.quotientGorensteinProjectiveCokernel`). This file shows that the
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:30:  (`TauCeti.MatrixFactorization.quotientGorensteinProjectiveCokernel_full`).
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:37:  (`quotientGorensteinProjectiveCokernel_map_mem_projectiveStableIdeal_iff`).
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:48:* `quotientGorensteinProjectiveCokernel_full`: every `R`-linear map between cokernels is induced
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:50:* `quotientGorensteinProjectiveCokernel_map_mem_projectiveStableIdeal_iff`: the cokernel of a
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:52:* `HomotopyCategory.quotientGorensteinProjectiveStableCokernel_full` and
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:53:  `HomotopyCategory.quotientGorensteinProjectiveStableCokernel_faithful`: the cokernel functor
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:55:* `HomotopyCategory.fullyFaithfulQuotientGorensteinProjectiveStableCokernel`: the same functor as
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:129:theorem quotientGorensteinProjectiveCokernel_full (hw : w ∈ nonZeroDivisors S) :
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:130:    (quotientGorensteinProjectiveCokernel hw).Full := by
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:131:  have : (quotientGorensteinProjectiveCokernel hw ⋙
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:132:      (IsGorensteinProjective (S ⧸ Ideal.span {w})).ι).Full := by
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:133:    rw [quotientGorensteinProjectiveCokernel_comp_ι]
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:138:  exact Functor.Full.of_comp_faithful _ (IsGorensteinProjective (S ⧸ Ideal.span {w})).ι
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:242:theorem quotientGorensteinProjectiveCokernel_map_mem_projectiveStableIdeal_iff
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:244:    (quotientGorensteinProjectiveCokernel hw).map g ∈
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:245:        (GorensteinProjectiveModuleCat.exactStructure
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:248:  refine ⟨fun hg ↦ ?_, quotientGorensteinProjectiveCokernel_map_mem_projectiveStableIdeal hw⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:252:    (GorensteinProjectiveModuleCat.exactStructure_isProjective_iff Q).1 hQ
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:255:  have hip' : (quotientGorensteinProjectiveCokernel hw ⋙
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:256:      (IsGorensteinProjective (S ⧸ Ideal.span {w})).ι).map g = i.hom ≫ p.hom := by
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:258:  have e := Functor.congr_hom (quotientGorensteinProjectiveCokernel_comp_ι hw).symm g
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:266:theorem quotientGorensteinProjectiveStableCokernel_full (hw : w ∈ nonZeroDivisors S) :
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:267:    (quotientGorensteinProjectiveStableCokernel hw).Full := by
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:268:  have := quotientGorensteinProjectiveCokernel_full hw
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:270:      quotientGorensteinProjectiveStableCokernel hw).Full := by
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:271:    rw [quotientFunctor_comp_quotientGorensteinProjectiveStableCokernel]
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:276:        quotientGorensteinProjectiveStableCokernel hw).preimage φ),
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:278:        quotientGorensteinProjectiveStableCokernel hw) φ⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:282:theorem quotientGorensteinProjectiveStableCokernel_faithful (hw : w ∈ nonZeroDivisors S) :
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:283:    (quotientGorensteinProjectiveStableCokernel hw).Faithful := by
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:289:    ← quotientGorensteinProjectiveCokernel_map_mem_projectiveStableIdeal_iff hw, Functor.map_sub,
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:295:        quotientGorensteinProjectiveStableCokernel hw → Φ.map f = Φ.map g := by
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:298:  exact key _ (quotientFunctor_comp_quotientGorensteinProjectiveStableCokernel hw).symm
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:303:def fullyFaithfulQuotientGorensteinProjectiveStableCokernel (hw : w ∈ nonZeroDivisors S) :
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:304:    (quotientGorensteinProjectiveStableCokernel hw).FullyFaithful :=
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:305:  haveI := quotientGorensteinProjectiveStableCokernel_full hw
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/FullyFaithful.lean:306:  haveI := quotientGorensteinProjectiveStableCokernel_faithful hw
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:10:public import TauCeti.Algebra.Homology.GorensteinProjective.Frobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:35:category of a Frobenius exact category (`GorensteinProjectiveModuleCat.exactStructure_isFrobenius`),
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:48:* `TauCeti.MatrixFactorization.quotientGorensteinProjectiveCokernel`: the cokernel of the
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:51:* `TauCeti.MatrixFactorization.HomotopyCategory.quotientGorensteinProjectiveStableCokernel`: its
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:59:* `TauCeti.MatrixFactorization.isGorensteinProjective_cokernelFunctor_obj_baseChangeFunctor_obj`:
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:148:theorem isGorensteinProjective_cokernelFunctor_obj_baseChangeFunctor_obj
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:150:    IsGorensteinProjective (S ⧸ Ideal.span {w})
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:173:  exact (isGorensteinProjective_iff _).2
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:185:def quotientGorensteinProjectiveCokernel (hw : w ∈ nonZeroDivisors S) :
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:186:    MatrixFactorization S w ⥤ GorensteinProjectiveModuleCat.{u} (S ⧸ Ideal.span {w}) :=
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:189:    (isGorensteinProjective_cokernelFunctor_obj_baseChangeFunctor_obj hw)
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:191:/-- The underlying module of `quotientGorensteinProjectiveCokernel` is the cokernel of the
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:194:theorem quotientGorensteinProjectiveCokernel_obj_obj (hw : w ∈ nonZeroDivisors S)
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:196:    ((quotientGorensteinProjectiveCokernel hw).obj X).obj =
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:202:theorem quotientGorensteinProjectiveCokernel_comp_ι (hw : w ∈ nonZeroDivisors S) :
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:203:    quotientGorensteinProjectiveCokernel hw ⋙ (IsGorensteinProjective (S ⧸ Ideal.span {w})).ι =
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:208:instance (hw : w ∈ nonZeroDivisors S) : (quotientGorensteinProjectiveCokernel hw).Additive := by
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:209:  unfold quotientGorensteinProjectiveCokernel
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:214:theorem quotientGorensteinProjectiveCokernel_map_mem_projectiveStableIdeal
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:217:    (quotientGorensteinProjectiveCokernel hw).map g ∈
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:218:      (GorensteinProjectiveModuleCat.exactStructure
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:227:  let Q : GorensteinProjectiveModuleCat.{u} (S ⧸ Ideal.span {w}) :=
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:230:      isGorensteinProjective_of_projective _⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:231:  have hQ : (GorensteinProjectiveModuleCat.exactStructure _).isProjective Q := by
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:232:    rw [GorensteinProjectiveModuleCat.exactStructure_isProjective_iff]
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:234:  have hfac : (quotientGorensteinProjectiveCokernel hw).map g =
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:249:def quotientGorensteinProjectiveStableCokernel (hw : w ∈ nonZeroDivisors S) :
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:251:      (GorensteinProjectiveModuleCat.exactStructure.{u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:254:    (quotientGorensteinProjectiveCokernel hw ⋙
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:255:      (GorensteinProjectiveModuleCat.exactStructure (S ⧸ Ideal.span {w})).projectiveStableFunctor)
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:260:      exact quotientGorensteinProjectiveCokernel_map_mem_projectiveStableIdeal hw hg)
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:263:    (quotientGorensteinProjectiveStableCokernel hw).Additive := by
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:264:  unfold quotientGorensteinProjectiveStableCokernel
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:269:theorem quotientFunctor_comp_quotientGorensteinProjectiveStableCokernel
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:272:        quotientGorensteinProjectiveStableCokernel hw =
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:273:      quotientGorensteinProjectiveCokernel hw ⋙
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:274:        (GorensteinProjectiveModuleCat.exactStructure
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/GorensteinProjective.lean:276:  unfold quotientGorensteinProjectiveStableCokernel
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Orlov.lean:21:`quotientGorensteinProjectiveStableCokernel ⋙ GorensteinProjectiveModuleCat.toSingularityCategory R`
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Orlov.lean:22:(`HomotopyCategory.quotientGorensteinProjectiveStableCokernel_comp_toSingularityCategory`).
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Orlov.lean:27:Gorenstein-projective over `R` (`FGModuleCat.isGorensteinProjective_quotient_of_isSyzygy`). By the
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Orlov.lean:29:(`CategoryTheory.GorensteinProjective.essSurj_toSingularityCategory_of_isSyzygy`), Chen's functor
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Orlov.lean:31:(`TauCeti.GorensteinProjectiveModuleCat.singularityEquivalenceQuotient_isTriangulated`), and so is
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Orlov.lean:82:theorem isGorensteinProjective_quotient_of_isSyzygy {S : Type u} [CommRing S] [IsNoetherianRing S]
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Orlov.lean:87:    isGorensteinProjective (FGModuleCat.{u} (S ⧸ Ideal.span {w})) M := by
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Orlov.lean:103:  exact (FGModuleCat.isGorensteinProjective_iff M).2
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Orlov.lean:104:    (TauCeti.MatrixFactorization.isGorensteinProjective_of_hasProjectiveDimensionLE hw M.obj hpd)
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Orlov.lean:108:namespace TauCeti.GorensteinProjectiveModuleCat
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Orlov.lean:116:`CategoryTheory.GorensteinProjective.toSingularityCategory (FGModuleCat (S/(w)))` is essentially
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Orlov.lean:121:    (CategoryTheory.GorensteinProjective.toSingularityCategory
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Orlov.lean:123:  CategoryTheory.GorensteinProjective.essSurj_toSingularityCategory_of_isSyzygy d
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Orlov.lean:124:    fun _ hM ↦ FGModuleCat.isGorensteinProjective_quotient_of_isSyzygy hw (Nat.le_succ d) hd hM
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Orlov.lean:194:end TauCeti.GorensteinProjectiveModuleCat
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Orlov.lean:213:  have := quotientGorensteinProjectiveStableCokernel_essSurj hw d hd
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Orlov.lean:214:  have := GorensteinProjectiveModuleCat.essSurj_toSingularityCategory_quotient.{v, u} hw d hd
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Orlov.lean:215:  rw [← quotientGorensteinProjectiveStableCokernel_comp_toSingularityCategory hw]
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:8:public import TauCeti.CommutativeAlgebra.MatrixFactorization.Cokernel.GorensteinProjective
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:41:(`TauCeti.MatrixFactorization.isGorensteinProjective_of_exact`).
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:59:* `TauCeti.MatrixFactorization.quotientGorensteinProjectiveCokernel_essImage_iff`: the same
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:66:* `TauCeti.MatrixFactorization.isGorensteinProjective_of_exact` and
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:67:  `TauCeti.MatrixFactorization.isGorensteinProjective_of_hasProjectiveDimensionLE`: such modules
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:182:theorem isGorensteinProjective_of_exact (hw : w ∈ nonZeroDivisors S)
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:184:    (hg : Function.Surjective g) : IsGorensteinProjective (S ⧸ Ideal.span {w}) M :=
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:185:  (IsGorensteinProjective _).prop_of_iso (quotientCokernelIsoOfExact hf hfg hg)
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:186:    (isGorensteinProjective_cokernelFunctor_obj_baseChangeFunctor_obj hw _)
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:222:theorem quotientGorensteinProjectiveCokernel_essImage_iff (hw : w ∈ nonZeroDivisors S)
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:223:    (M : GorensteinProjectiveModuleCat.{u} (S ⧸ Ideal.span {w})) :
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:224:    (quotientGorensteinProjectiveCokernel hw).essImage M ↔
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:233:    exact ⟨X, ⟨eqToIso (quotientGorensteinProjectiveCokernel_obj_obj hw X).symm ≪≫
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:234:      (IsGorensteinProjective _).ι.mapIso e⟩⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:237:      (eqToIso (quotientGorensteinProjectiveCokernel_obj_obj hw X) ≪≫ e)⟩⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:300:theorem isGorensteinProjective_of_hasProjectiveDimensionLE (hw : w ∈ nonZeroDivisors S)
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:306:    IsGorensteinProjective (S ⧸ Ideal.span {w}) M := by
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:308:  exact (IsGorensteinProjective _).prop_of_iso e
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Resolution.lean:309:    (isGorensteinProjective_cokernelFunctor_obj_baseChangeFunctor_obj hw X)
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:10:public import TauCeti.Algebra.Homology.GorensteinProjective.FGModuleCat
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:32:`quotientGorensteinProjectiveStableCokernel` followed by Chen's functor
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:33:`GorensteinProjectiveModuleCat.toSingularityCategory`
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:34:(`quotientGorensteinProjectiveStableCokernel_comp_toSingularityCategory`). Both factors are
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:144:`quotientGorensteinProjectiveCokernel` recovers reduction modulo `w` followed by
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:146:theorem quotientGorensteinProjectiveCokernel_comp_ιOfLE
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:148:    quotientGorensteinProjectiveCokernel hw ⋙
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:152:    (quotientGorensteinProjectiveCokernel_obj_obj hw X)) fun X Y g ↦ ?_
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:157:  exact Functor.congr_hom (quotientGorensteinProjectiveCokernel_comp_ι hw) g
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:176:  have hG := (FGModuleCat.isGorensteinProjective_iff _).2
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:177:    (isGorensteinProjective_cokernelFunctor_obj_baseChangeFunctor_obj hw X)
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:178:  rw [SingularityCategory.map_eq_zero_iff_of_isGorensteinProjective hG,
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:203:  have hG := (FGModuleCat.isGorensteinProjective_iff _).2
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:204:    (isGorensteinProjective_cokernelFunctor_obj_baseChangeFunctor_obj hw X)
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:205:  obtain ⟨f, hf⟩ := SingularityCategory.map_surjective_of_isGorensteinProjective hG
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:301:theorem quotientGorensteinProjectiveStableCokernel_comp_toSingularityCategory
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:303:    quotientGorensteinProjectiveStableCokernel hw ⋙
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:304:        GorensteinProjectiveModuleCat.toSingularityCategory.{v, u} (S ⧸ Ideal.span {w}) =
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:309:      quotientGorensteinProjectiveStableCokernel hw) ⋙
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:310:      GorensteinProjectiveModuleCat.toSingularityCategory.{v, u} (S ⧸ Ideal.span {w}) =
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:313:  rw [quotientFunctor_comp_quotientGorensteinProjectiveStableCokernel, Functor.assoc,
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:314:    GorensteinProjectiveModuleCat.projectiveStableFunctor_comp_toSingularityCategory,
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:315:    ← Functor.assoc, quotientGorensteinProjectiveCokernel_comp_ιOfLE hw, Functor.assoc,
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:319:`quotientGorensteinProjectiveStableCokernel` and Chen's functor
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:320:`GorensteinProjectiveModuleCat.toSingularityCategory`. -/
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:321:def quotientGorensteinProjectiveStableCokernelCompToSingularityCategoryIso
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:323:    quotientGorensteinProjectiveStableCokernel hw ⋙
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:324:        GorensteinProjectiveModuleCat.toSingularityCategory.{v, u} (S ⧸ Ideal.span {w}) ≅
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:326:  eqToIso (quotientGorensteinProjectiveStableCokernel_comp_toSingularityCategory hw)
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:334:  letI := (GorensteinProjectiveModuleCat.exactStructure_isFrobenius.{u, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:336:  letI := quotientGorensteinProjectiveStableCokernelCommShift hw
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:337:  letI := GorensteinProjectiveModuleCat.toSingularityCategoryCommShift.{v, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:340:    (quotientGorensteinProjectiveStableCokernelCompToSingularityCategoryIso hw) ℤ
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:343:`quotientGorensteinProjectiveStableCokernelCompToSingularityCategoryIso` commutes with all
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:345:theorem quotientGorensteinProjectiveStableCokernelCompToSingularityCategoryIso_commShift
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:347:    letI := (GorensteinProjectiveModuleCat.exactStructure_isFrobenius.{u, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:349:    letI := quotientGorensteinProjectiveStableCokernelCommShift hw
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:350:    letI := GorensteinProjectiveModuleCat.toSingularityCategoryCommShift.{v, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:354:      (quotientGorensteinProjectiveStableCokernelCompToSingularityCategoryIso.{v, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:356:  let := (GorensteinProjectiveModuleCat.exactStructure_isFrobenius.{u, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:358:  let := quotientGorensteinProjectiveStableCokernelCommShift hw
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:359:  let := GorensteinProjectiveModuleCat.toSingularityCategoryCommShift.{v, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:362:    (quotientGorensteinProjectiveStableCokernelCompToSingularityCategoryIso.{v, u} hw) ℤ
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:371:  have hE' := GorensteinProjectiveModuleCat.exactStructure_isFrobenius.{u, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:376:  let := quotientGorensteinProjectiveStableCokernelCommShift hw
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:377:  let := GorensteinProjectiveModuleCat.toSingularityCategoryCommShift.{v, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:380:  have := quotientGorensteinProjectiveStableCokernel_isTriangulated hw
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:381:  have := GorensteinProjectiveModuleCat.toSingularityCategory_isTriangulated.{v, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:383:  have := quotientGorensteinProjectiveStableCokernelCompToSingularityCategoryIso_commShift.{v, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Singularity.lean:386:    (quotientGorensteinProjectiveStableCokernelCompToSingularityCategoryIso.{v, u} hw)
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:8:public import TauCeti.CommutativeAlgebra.MatrixFactorization.Cokernel.GorensteinProjective
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:20:(`TauCeti.MatrixFactorization.HomotopyCategory.quotientGorensteinProjectiveStableCokernel`).
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:51:* `quotientGorensteinProjectiveStableCokernelCommShift`: the compatibility of the cokernel
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:58:* `TauCeti.MatrixFactorization.stableConflationExact_quotientGorensteinProjectiveCokernel`: the
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:60:* `HomotopyCategory.stableToHomotopy_comp_quotientGorensteinProjectiveStableCokernel`, in the
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:63:* `HomotopyCategory.quotientGorensteinProjectiveStableCokernel_isTriangulated`, in the same
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:95:theorem stableConflationExact_quotientGorensteinProjectiveCokernel (hw : w ∈ nonZeroDivisors S) :
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:97:      (GorensteinProjectiveModuleCat.exactStructure.{u} (S ⧸ Ideal.span {w}))
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:98:      (quotientGorensteinProjectiveCokernel hw) where
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:109:    rw [GorensteinProjectiveModuleCat.exactStructure_conflation_iff, ← ShortComplex.map_comp]
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:111:      (T.mapNatIso (eqToIso (quotientGorensteinProjectiveCokernel_comp_ι hw).symm)) ?_
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:123:    have h := quotientGorensteinProjectiveCokernel_map_mem_projectiveStableIdeal hw
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:128:      (GorensteinProjectiveModuleCat.exactStructure_isFrobenius.projective_iff_injective _).1 h⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:137:theorem stableToHomotopy_comp_quotientGorensteinProjectiveStableCokernel
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:139:    stableToHomotopy S w ⋙ quotientGorensteinProjectiveStableCokernel hw =
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:140:      (stableConflationExact_quotientGorensteinProjectiveCokernel hw).stableFunctor
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:145:    quotientFunctor_comp_quotientGorensteinProjectiveStableCokernel]
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:152:        (stableConflationExact_quotientGorensteinProjectiveCokernel hw).stableFunctor
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:154:      quotientGorensteinProjectiveStableCokernel hw :=
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:156:    (eqToIso (stableToHomotopy_comp_quotientGorensteinProjectiveStableCokernel hw).symm)
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:163:def quotientGorensteinProjectiveStableCokernelCommShift (hw : w ∈ nonZeroDivisors S) :
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:164:    letI := (GorensteinProjectiveModuleCat.exactStructure_isFrobenius.{u, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:166:    (quotientGorensteinProjectiveStableCokernel hw).CommShift ℤ :=
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:168:  have hE' := GorensteinProjectiveModuleCat.exactStructure_isFrobenius.{u, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:174:  letI := (stableConflationExact_quotientGorensteinProjectiveCokernel hw).stableFunctorCommShift
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:183:    letI := (GorensteinProjectiveModuleCat.exactStructure_isFrobenius.{u, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:187:    letI := (stableConflationExact_quotientGorensteinProjectiveCokernel hw).stableFunctorCommShift
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:188:      (splitExact_isFrobenius S w) GorensteinProjectiveModuleCat.exactStructure_isFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:189:    letI := quotientGorensteinProjectiveStableCokernelCommShift hw
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:192:  let := (GorensteinProjectiveModuleCat.exactStructure_isFrobenius.{u, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:196:  let := (stableConflationExact_quotientGorensteinProjectiveCokernel hw).stableFunctorCommShift
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:197:    (splitExact_isFrobenius S w) GorensteinProjectiveModuleCat.exactStructure_isFrobenius
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:205:theorem quotientGorensteinProjectiveStableCokernel_isTriangulated (hw : w ∈ nonZeroDivisors S) :
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:206:    letI := (GorensteinProjectiveModuleCat.exactStructure_isFrobenius.{u, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:208:    letI := (GorensteinProjectiveModuleCat.exactStructure_isFrobenius.{u, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:210:    letI := (GorensteinProjectiveModuleCat.exactStructure_isFrobenius.{u, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:212:    letI := quotientGorensteinProjectiveStableCokernelCommShift hw
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:213:    (quotientGorensteinProjectiveStableCokernel hw).IsTriangulated := by
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:215:  have hE' := GorensteinProjectiveModuleCat.exactStructure_isFrobenius.{u, u}
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:226:  let := (stableConflationExact_quotientGorensteinProjectiveCokernel hw).stableFunctorCommShift
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:228:  let := quotientGorensteinProjectiveStableCokernelCommShift hw
+/paperlib/.lake/packages/TauCeti/TauCeti/CommutativeAlgebra/MatrixFactorization/Cokernel/Triangulated.lean:234:    (stableConflationExact_quotientGorensteinProjectiveCokernel hw).stableFunctorIsTriangulated

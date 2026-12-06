@@ -45,9 +45,9 @@ separating all 28 off-diagonal rays.
 
 ## Source correspondence
 
-From `QLS6_cardinality_29.tex` (`arXiv:2608.12607`), Appendix :
-- : `offDiagLabel`, `offDiagLabel_surjective`, `V29Entry_eq_of_offDiagLabel_eq`.
-- Projective invariance of support and coordinate ratios for :
+From `QLS6_cardinality_29.tex` (`arXiv:2608.12607`), Appendix A:
+- Eq. (27): `offDiagLabel`, `offDiagLabel_surjective`, `V29Entry_eq_of_offDiagLabel_eq`.
+- Projective invariance of support and coordinate ratios for Table 1:
   `vecSupport`, `coord_eq_zero_iff_of_smul`, `coord_ratio_eq_of_smul`,
   `coord_ratio_sqrt481_eq_of_smul`, and `not_prop_of_*`.
 
@@ -64,6 +64,7 @@ namespace Papers.arxiv_2608_12607
 
 /-- Canonical positive-scaled representatives in `ℝ⁵` for the 28 off-diagonal ray classes,
 indexed by `0, …, 27 : Fin 28`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rep28 (k : Fin 28) : EuclideanSpace ℝ (Fin 5) :=
   let s := Real.sqrt 481
   match k.val with
@@ -147,6 +148,7 @@ noncomputable def rep28 (k : Fin 28) : EuclideanSpace ℝ (Fin 5) :=
 
 /-- Off-diagonal ray-class label in `Fin 28` assigned to each off-diagonal cell `(i, j)` of the
 order-six array `V₂₉` (mapping off-diagonal labels `01..28` to `0..27`). -/
+@[nolint defsWithUnderscore]
 def offDiagLabel (i j : Fin 6) (hij : i ≠ j) : Fin 28 :=
   match i, j with
   | 0, 0 | 1, 1 | 2, 2 | 3, 3 | 4, 4 | 5, 5 => absurd rfl hij
@@ -602,6 +604,7 @@ theorem V29Entry_prop_iff_rep28_prop {i₁ j₁ i₂ j₂ : Fin 6}
 /-! ### Projective invariance lemmas -/
 
 /-- Coordinate support `{ k : Fin 5 | x k ≠ 0 }` of a vector in `EuclideanSpace ℝ (Fin 5)`. -/
+@[nolint defsWithUnderscore]
 def vecSupport (x : EuclideanSpace ℝ (Fin 5)) : Set (Fin 5) :=
   { k | x k ≠ 0 }
 

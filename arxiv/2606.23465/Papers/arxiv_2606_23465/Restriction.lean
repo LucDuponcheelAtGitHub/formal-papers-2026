@@ -22,8 +22,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Subspace Restriction and Classification of Boolean Degree One Functions
 
-Formalizes Section 4 (`\label{sec:restriction}`, `exposition.tex:370-522`) of Yuval Filmus,
-*Boolean degree one functions on the Grassmann scheme* (`arXiv:2606.23465`), proving under
+Formalizes Section 4 (`exposition.tex:374-487`) of Yuval Filmus,
+*Boolean degree one functions on the Grassmann scheme* (`arXiv:2606.23465v2`), proving under
 standard Lean axioms `dot_step`, `dot_step_both`,
 and `grassmann_is_dot` / `exists_nat_dot`.
 
@@ -39,7 +39,7 @@ and `grassmann_is_dot` / `exists_nat_dot`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_23465
 
@@ -1432,7 +1432,8 @@ theorem dot_step_both {F : Type*} [Field F] [Fintype F] {a b : ℕ}
   rw [Nat.add_comm] at h3; exact dot_duality h3
 
 /-- Explicit threshold $N_{\mathrm{main}}(q) = 2(\max(N_{\mathrm{list}}(q), 4) - 2)$ from the
-proof of `\label{thm:main}` (`exposition.tex:397-402`). -/
+proof of Theorem 1.2 (`exposition.tex:401-406`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def nMain (F : Type*) [Field F] [Fintype F] : ℕ :=
   2 * (max (Classical.choose (exists_coeff_four_values F)) 4 - 2)
 
@@ -1454,9 +1455,9 @@ private lemma dot_of_ge_nList_two (F : Type*) [Field F] [Fintype F]
     exact (isTrivial_of_coeff_mem_four_values' hm3 hf_bool.one_sub hc_eq
       (fun p ↦ (isStep1Coeff_def F (c p)).mpr (hc_mem p))).one_sub
 
-/-- **Main classification theorem** (`\label{thm:main}`, explicit threshold): for every finite field
-$F$, if $n \ge N_{\mathrm{main}}(F)$ and $\min(k, n - k) \ge 2$, then $J_q(n, k)$ is degree-one
-trivial. -/
+/-- **Main classification theorem** (Theorem 1.2, `exposition.tex:99-101`, explicit threshold):
+for every finite field $F$, if $n \ge N_{\mathrm{main}}(F)$ and $\min(k, n - k) \ge 2$, then
+$J_q(n, k)$ is degree-one trivial. -/
 theorem grassmann_is_dot (F : Type*) [Field F] [Fintype F] {n k : ℕ}
     (hn : nMain F ≤ n) (hk : 2 ≤ min k (n - k)) :
     IsDegreeOneTrivial F n k := by
@@ -1473,10 +1474,10 @@ theorem grassmann_is_dot (F : Type*) [Field F] [Fintype F] {n k : ℕ}
     have hdual := dot_duality (by rwa [hnk_k] : IsDegreeOneTrivial F ((n - k) + k) (n - k))
     rwa [hnk_k] at hdual
 
-/-- **Main classification theorem** (`\label{thm:main}`, existential form): for every finite field
-$F$, there exists $N_{\mathrm{main}} \in \mathbb{N}$ such that for all $n \ge N_{\mathrm{main}}$ and
-all $k \in \mathbb{N}$ with $\min(k, n - k) \ge 2$, the Grassmann scheme $J_q(n, k)$ is degree-one
-trivial. -/
+/-- **Main classification theorem** (Theorem 1.2, `exposition.tex:99-101`, existential form):
+for every finite field $F$, there exists $N_{\mathrm{main}} \in \mathbb{N}$ such that for all
+$n \ge N_{\mathrm{main}}$ and all $k \in \mathbb{N}$ with $\min(k, n - k) \ge 2$, the Grassmann
+scheme $J_q(n, k)$ is degree-one trivial. -/
 theorem exists_nat_dot (F : Type*) [Field F] [Fintype F] :
     ∃ N_main : ℕ, ∀ n ≥ N_main, ∀ k : ℕ, 2 ≤ min k (n - k) →
       IsDegreeOneTrivial F n k :=

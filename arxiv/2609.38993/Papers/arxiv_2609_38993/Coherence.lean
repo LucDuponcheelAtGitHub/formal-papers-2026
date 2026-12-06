@@ -20,7 +20,7 @@ import Mathlib.Data.Set.Card
 # Singleton Matching, Attacked Link Matchings, and Edge Coherence
 
 Formalizes the global defect bijection, attacked link matchings, enlarged coordinate perfect
-matchings, edge coherence, and coordinate-flip invariance from
+matchings, edge coherence, and coordinate-flip invariance from Section 5
 (lines 1523–1658) of *Pair-Defensive Silver Colourings of Hypercubes* (`arXiv:2609.38993v1`)
 under standard Lean axioms.
 
@@ -53,15 +53,15 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- (a): `defenderLinkGraph`, `defenderDefectCoord`, `defectMap`,
+- Proposition 5.2(a): `defenderLinkGraph`, `defenderDefectCoord`, `defectMap`,
   `defectMap_eq_singletonDefenderEquiv_symm`, `defectMap_bijective`, `defectEquiv`,
   `defectMatchingSubgraph`, `defectMatchingSubgraph_eq_singletonDefenderSubgraph`,
   `isPerfectMatching_defectMatchingSubgraph`.
-- (b): `attackedDefectCoord`, `coe_defectEquiv_symm`,
+- Proposition 5.2(b): `attackedDefectCoord`, `coe_defectEquiv_symm`,
   `openProfileCount_flipCoord_attackedDefectCoord`, `attackedLinkGraph`,
   `not_attackedLinkGraph_adj_attackedDefectCoord`, `existsUnique_attackedLinkGraph_adj_of_ne`,
   `isNearPerfectMatching_attackedLinkGraph`, `isPerfectMatching_attackedLinkGraph_induce`.
-- (c) and : `vertexDefectCoord`, `vertexLinkGraph`,
+- Proposition 5.2(c) and Eq. (4): `vertexDefectCoord`, `vertexLinkGraph`,
   `enlargedMatchingGraph`, `isPerfectMatching_enlargedMatchingGraph`, `enlargedMate`,
   `enlargedMate_flipCoord_self`.
 - Edge-translation invariance remark (lines 1645–1658):
@@ -184,7 +184,7 @@ theorem existsUnique_defenderLinkGraph_adj_of_ne {q : ℕ} (hq : 2 ≤ q) [Finty
     (hj : j ≠ defenderDefectCoord hq hα hc b) :
     ∃! ℓ : Fin (2 * q - 3), (defenderLinkGraph c b).Adj j ℓ := by
   simp_rw [defenderLinkGraph_def]
-  rw [defenderDefectCoord_def] at hj
+  rw [defenderDefectCoord_def hq hα hc] at hj
   exact existsUnique_linkGraph_adj_of_ne_defectCoord hq _ _ hj
 
 /-- Removing `defenderDefectCoord hq hα hc b` yields a spanning perfect matching in
@@ -239,7 +239,7 @@ theorem adj_defectMap {q : ℕ} (hq : 2 ≤ q) [Fintype α] (hα : Fintype.card 
     (hc : IsDefensiveSilver (hypercubeGraph (2 * q - 3)) (evenParity (2 * q - 3)) 2 c)
     (b : oddParity (2 * q - 3)) :
     (hypercubeGraph (2 * q - 3)).Adj b.1 (defectMap hq hα hc b).1 := by
-  rw [coe_defectMap]
+  rw [coe_defectMap hq hα hc]
   exact adj_flipCoord b.1 _
 
 /-- The defect map `ψ` coincides with the inverse of `singletonDefenderEquiv`. -/
@@ -393,7 +393,7 @@ theorem attackedDefectCoord_defectMap {q : ℕ} (hq : 2 ≤ q) [Fintype α] (hα
     (hc : IsDefensiveSilver (hypercubeGraph (2 * q - 3)) (evenParity (2 * q - 3)) 2 c)
     (b : oddParity (2 * q - 3)) :
     attackedDefectCoord hq hα hc (defectMap hq hα hc b) = defenderDefectCoord hq hα hc b := by
-  rw [attackedDefectCoord_def, ← defectEquiv_apply, Equiv.symm_apply_apply]
+  rw [attackedDefectCoord_def hq hα hc, ← defectEquiv_apply hq hα hc, Equiv.symm_apply_apply]
 
 /-- The singleton defender `ψ⁻¹(x)` of `x ∈ I` is obtained by flipping coordinate `δ(x)`. -/
 theorem coe_defectEquiv_symm {q : ℕ} (hq : 2 ≤ q) [Fintype α] (hα : Fintype.card α = q)
@@ -417,7 +417,7 @@ theorem coe_singletonDefenderEquiv {q : ℕ} (hq : 2 ≤ q) [Fintype α] (hα : 
     (hc : IsDefensiveSilver (hypercubeGraph (2 * q - 3)) (evenParity (2 * q - 3)) 2 c)
     (x : evenParity (2 * q - 3)) :
     (singletonDefenderEquiv hq hα hc x).1 = flipCoord (attackedDefectCoord hq hα hc x) x.1 := by
-  rw [← defectEquiv_symm_apply, coe_defectEquiv_symm]
+  rw [← defectEquiv_symm_apply hq hα hc, coe_defectEquiv_symm hq hα hc]
 
 /-- At an attacked vertex `x ∈ I`, the neighbour `flipCoord j x` is the unique defender of its
 colour at `x` if and only if `j = attackedDefectCoord hq hα hc x`. -/
@@ -615,7 +615,7 @@ theorem vertexDefectCoord_of_mem_evenParity {q : ℕ} (hq : 2 ≤ q) [Fintype α
     (hc : IsDefensiveSilver (hypercubeGraph (2 * q - 3)) (evenParity (2 * q - 3)) 2 c)
     {v : Fin (2 * q - 3) → Bool} (hv : v ∈ evenParity (2 * q - 3)) :
     vertexDefectCoord hq hα hc v = attackedDefectCoord hq hα hc ⟨v, hv⟩ := by
-  rw [vertexDefectCoord_def]
+  rw [vertexDefectCoord_def hq hα hc]
   simp only [hv, ↓reduceDIte]
 
 @[simp, grind =]
@@ -626,7 +626,7 @@ theorem vertexDefectCoord_of_mem_oddParity {q : ℕ} (hq : 2 ≤ q) [Fintype α]
     vertexDefectCoord hq hα hc v = defenderDefectCoord hq hα hc ⟨v, hv⟩ := by
   have hne : v ∉ evenParity (2 * q - 3) :=
     Set.disjoint_left.mp (disjoint_evenParity_oddParity _).symm hv
-  rw [vertexDefectCoord_def]
+  rw [vertexDefectCoord_def hq hα hc]
   simp only [hne, ↓reduceDIte]
 
 /-- Unified coordinate link graph at `v : Fin d → Bool`, equal to `attackedLinkGraph` (`Λ_v`) on
@@ -727,7 +727,7 @@ theorem enlargedMatchingGraph_adj_some_some {q : ℕ} (hq : 2 ≤ q) [Fintype α
     (hc : IsDefensiveSilver (hypercubeGraph (2 * q - 3)) (evenParity (2 * q - 3)) 2 c)
     (v : Fin (2 * q - 3) → Bool) (j ℓ : Fin (2 * q - 3)) :
     (enlargedMatchingGraph hq hα hc v).Adj (some j) (some ℓ) ↔ (vertexLinkGraph c v).Adj j ℓ := by
-  rfl
+  rw [enlargedMatchingGraph_def hq hα hc]
 
 @[simp, grind =]
 theorem enlargedMatchingGraph_adj_some_none {q : ℕ} (hq : 2 ≤ q) [Fintype α]
@@ -735,7 +735,7 @@ theorem enlargedMatchingGraph_adj_some_none {q : ℕ} (hq : 2 ≤ q) [Fintype α
     (hc : IsDefensiveSilver (hypercubeGraph (2 * q - 3)) (evenParity (2 * q - 3)) 2 c)
     (v : Fin (2 * q - 3) → Bool) (j : Fin (2 * q - 3)) :
     (enlargedMatchingGraph hq hα hc v).Adj (some j) none ↔ j = vertexDefectCoord hq hα hc v := by
-  rfl
+  rw [enlargedMatchingGraph_def hq hα hc]
 
 @[simp, grind =]
 theorem enlargedMatchingGraph_adj_none_some {q : ℕ} (hq : 2 ≤ q) [Fintype α]
@@ -743,14 +743,15 @@ theorem enlargedMatchingGraph_adj_none_some {q : ℕ} (hq : 2 ≤ q) [Fintype α
     (hc : IsDefensiveSilver (hypercubeGraph (2 * q - 3)) (evenParity (2 * q - 3)) 2 c)
     (v : Fin (2 * q - 3) → Bool) (j : Fin (2 * q - 3)) :
     (enlargedMatchingGraph hq hα hc v).Adj none (some j) ↔ j = vertexDefectCoord hq hα hc v := by
-  rfl
+  rw [enlargedMatchingGraph_def hq hα hc]
 
 theorem enlargedMatchingGraph_adj_none_none {q : ℕ} (hq : 2 ≤ q) [Fintype α]
     (hα : Fintype.card α = q) {c : (Fin (2 * q - 3) → Bool) → α}
     (hc : IsDefensiveSilver (hypercubeGraph (2 * q - 3)) (evenParity (2 * q - 3)) 2 c)
     (v : Fin (2 * q - 3) → Bool) :
-    ¬ (enlargedMatchingGraph hq hα hc v).Adj none none :=
-  id
+    ¬ (enlargedMatchingGraph hq hα hc v).Adj none none := by
+  rw [enlargedMatchingGraph_def hq hα hc]
+  exact id
 
 /-- For every vertex `v` of `Q_{2q-3}`, `enlargedMatchingGraph hq hα hc v` (`Π_v^+`) is a perfect
 matching of `Option (Fin (2 * q - 3))`. -/
@@ -830,7 +831,7 @@ theorem enlargedMate_none {q : ℕ} (hq : 2 ≤ q) [Fintype α] (hα : Fintype.c
     (hc : IsDefensiveSilver (hypercubeGraph (2 * q - 3)) (evenParity (2 * q - 3)) 2 c)
     (v : Fin (2 * q - 3) → Bool) :
     enlargedMate hq hα hc v none = some (vertexDefectCoord hq hα hc v) := by
-  rw [enlargedMate_eq_iff_adj, enlargedMatchingGraph_adj_none_some]
+  rw [enlargedMate_eq_iff_adj hq hα hc, enlargedMatchingGraph_adj_none_some hq hα hc]
 
 @[simp, grind =]
 theorem enlargedMate_some_vertexDefectCoord {q : ℕ} (hq : 2 ≤ q) [Fintype α]
@@ -838,7 +839,7 @@ theorem enlargedMate_some_vertexDefectCoord {q : ℕ} (hq : 2 ≤ q) [Fintype α
     (hc : IsDefensiveSilver (hypercubeGraph (2 * q - 3)) (evenParity (2 * q - 3)) 2 c)
     (v : Fin (2 * q - 3) → Bool) :
     enlargedMate hq hα hc v (some (vertexDefectCoord hq hα hc v)) = none := by
-  rw [enlargedMate_eq_iff_adj, enlargedMatchingGraph_adj_some_none]
+  rw [enlargedMate_eq_iff_adj hq hα hc, enlargedMatchingGraph_adj_some_none hq hα hc]
 
 /-- Link-edge agreement across a cube edge from `b ∈ D` to `x = b + e_j ∈ I`: `j` is paired with
 `ℓ` in `L_b` if and only if `j` is paired with `ℓ` in `Λ_{b + e_j}`. -/
@@ -910,7 +911,8 @@ theorem enlargedMatchingGraph_adj_flipCoord_left {q : ℕ} (hq : 2 ≤ q) [Finty
     (v : Fin (2 * q - 3) → Bool) (j : Fin (2 * q - 3)) (p : Option (Fin (2 * q - 3))) :
     (enlargedMatchingGraph hq hα hc (flipCoord j v)).Adj (some j) p ↔
       (enlargedMatchingGraph hq hα hc v).Adj (some j) p := by
-  rw [← enlargedMate_eq_iff_adj, enlargedMate_flipCoord_self, enlargedMate_eq_iff_adj]
+  rw [← enlargedMate_eq_iff_adj hq hα hc, enlargedMate_flipCoord_self hq hα hc,
+    enlargedMate_eq_iff_adj hq hα hc]
 
 /-- Translation invariance in direction `ℓ`: for any `j ℓ : Fin (2 * q - 3)`, the pair
 `{some j, some ℓ}` belongs to `Π_{v + e_ℓ}^+` if and only if it belongs to `Π_v^+`. -/
@@ -920,7 +922,7 @@ theorem enlargedMatchingGraph_adj_flipCoord_right {q : ℕ} (hq : 2 ≤ q) [Fint
     (v : Fin (2 * q - 3) → Bool) (j ℓ : Fin (2 * q - 3)) :
     (enlargedMatchingGraph hq hα hc (flipCoord ℓ v)).Adj (some j) (some ℓ) ↔
       (enlargedMatchingGraph hq hα hc v).Adj (some j) (some ℓ) := by
-  rw [adj_comm, enlargedMatchingGraph_adj_flipCoord_left, adj_comm]
+  rw [adj_comm, enlargedMatchingGraph_adj_flipCoord_left hq hα hc, adj_comm]
 
 /-- Set-level translation invariance of `{v | {some j, p} ∈ Π_v^+}` under `flipCoord j`. -/
 theorem preimage_flipCoord_enlargedMatchingGraph_adj_left {q : ℕ} (hq : 2 ≤ q) [Fintype α]

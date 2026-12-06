@@ -51,14 +51,14 @@ scheme for hydrodynamics with an accurate 2D nodal solver"*
 
 ## Source correspondence
 
-- `main.tex`: Appendix A (`\label{Apd.2rd}`, lines 2431–2452).
+- `main.tex`: Appendix A (lines 2431–2452).
 
 ## Formalization Notes
 
 None (the smooth-homeomorphism singularity counterexample is in `MeshAsymptotics.lean`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -77,12 +77,13 @@ private lemma norm_sq_e2 (u : EuclideanSpace ℝ (Fin 2)) : ‖u‖ ^ 2 = u 0 ^ 
   rw [PiLp.norm_sq_eq_of_L2]; simp [Fin.sum_univ_two, Real.norm_eq_abs, sq_abs]
 
 /-- Continuous linear coordinate projection on `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose]
 def coordCLM (i : Fin 2) : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ :=
   (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) i).comp
     (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 2 ↦ ℝ)).toContinuousLinearMap
 
 @[simp] theorem coordCLM_apply (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) :
-    coordCLM i x = x i := rfl
+    coordCLM i x = x i := by rfl
 
 /-- Coordinate projections on `EuclideanSpace ℝ (Fin 2)` are $C^\infty$. -/
 theorem contDiff_coord (i : Fin 2) :
@@ -119,9 +120,9 @@ def rot90 (v : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-v 1, v 0]
 
 theorem rotNeg90_def (v : EuclideanSpace ℝ (Fin 2)) :
-    rotNeg90 v = WithLp.toLp 2 ![v 1, -v 0] := rfl
+    rotNeg90 v = WithLp.toLp 2 ![v 1, -v 0] := by rfl
 theorem rot90_def (v : EuclideanSpace ℝ (Fin 2)) :
-    rot90 v = WithLp.toLp 2 ![-v 1, v 0] := rfl
+    rot90 v = WithLp.toLp 2 ![-v 1, v 0] := by rfl
 @[simp, grind =] theorem rotNeg90_zero : rotNeg90 0 = 0 := by
   ext i; fin_cases i <;> simp [rotNeg90_def]
 @[simp, grind =] theorem rot90_zero : rot90 0 = 0 := by
@@ -167,23 +168,28 @@ theorem rot90_def (v : EuclideanSpace ℝ (Fin 2)) :
   simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
 
 /-- Mesh vertex `x_{k, l} = φ(p + (k h) e₀ + (l h) e₁)` on the uniformly refined grid `M_h`. -/
+@[expose]
 def meshNode (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   φ (p + ((k : ℝ) * h) • EuclideanSpace.single 0 1 +
     ((l : ℝ) * h) • EuclideanSpace.single 1 1)
 /-- Directed horizontal edge vector `x_{k+1, l} - x_{k, l}`. -/
+@[expose]
 def meshEdgeVecX (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   meshNode φ p (k + 1) l h - meshNode φ p k l h
 /-- Directed vertical edge vector `x_{k, l+1} - x_{k, l}`. -/
+@[expose]
 def meshEdgeVecY (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   meshNode φ p k (l + 1) h - meshNode φ p k l h
 /-- Euclidean length `L_{k+1/2, l} = ‖x_{k+1, l} - x_{k, l}‖` of a horizontal edge. -/
+@[expose]
 def meshEdgeLenX (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) : ℝ :=
   ‖meshEdgeVecX φ p k l h‖
 /-- Euclidean length `L_{k, l+1/2} = ‖x_{k, l+1} - x_{k, l}‖` of a vertical edge. -/
+@[expose]
 def meshEdgeLenY (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) : ℝ :=
   ‖meshEdgeVecY φ p k l h‖
@@ -197,11 +203,13 @@ def meshEdgeMidY (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)
   (1 / 2 : ℝ) • (meshNode φ p k l h + meshNode φ p k (l + 1) h)
 /-- Unit normal `n_{k+1/2, l}` obtained by rotating `meshEdgeVecX` clockwise by $90^\circ$ and
 normalizing (`0` when edge length is `0`). -/
+@[expose]
 def meshEdgeNormalX (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (meshEdgeLenX φ p k l h)⁻¹ • rotNeg90 (meshEdgeVecX φ p k l h)
 /-- Unit normal `n_{k, l+1/2}` obtained by rotating `meshEdgeVecY` clockwise by $90^\circ$ and
 normalizing (`0` when edge length is `0`). -/
+@[expose]
 def meshEdgeNormalY (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (meshEdgeLenY φ p k l h)⁻¹ • rotNeg90 (meshEdgeVecY φ p k l h)
@@ -215,39 +223,39 @@ def meshCell (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
 theorem meshNode_def (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) :
     meshNode φ p k l h = φ (p + ((k : ℝ) * h) • EuclideanSpace.single 0 1 +
-      ((l : ℝ) * h) • EuclideanSpace.single 1 1) := rfl
+      ((l : ℝ) * h) • EuclideanSpace.single 1 1) := by rfl
 theorem meshEdgeVecX_def (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) :
-    meshEdgeVecX φ p k l h = meshNode φ p (k + 1) l h - meshNode φ p k l h := rfl
+    meshEdgeVecX φ p k l h = meshNode φ p (k + 1) l h - meshNode φ p k l h := by rfl
 theorem meshEdgeVecY_def (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) :
-    meshEdgeVecY φ p k l h = meshNode φ p k (l + 1) h - meshNode φ p k l h := rfl
+    meshEdgeVecY φ p k l h = meshNode φ p k (l + 1) h - meshNode φ p k l h := by rfl
 theorem meshEdgeLenX_def (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) :
-    meshEdgeLenX φ p k l h = ‖meshEdgeVecX φ p k l h‖ := rfl
+    meshEdgeLenX φ p k l h = ‖meshEdgeVecX φ p k l h‖ := by rfl
 theorem meshEdgeLenY_def (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) :
-    meshEdgeLenY φ p k l h = ‖meshEdgeVecY φ p k l h‖ := rfl
+    meshEdgeLenY φ p k l h = ‖meshEdgeVecY φ p k l h‖ := by rfl
 theorem meshEdgeMidX_def (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) :
     meshEdgeMidX φ p k l h =
-      (1 / 2 : ℝ) • (meshNode φ p k l h + meshNode φ p (k + 1) l h) := rfl
+      (1 / 2 : ℝ) • (meshNode φ p k l h + meshNode φ p (k + 1) l h) := by rfl
 theorem meshEdgeMidY_def (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) :
     meshEdgeMidY φ p k l h =
-      (1 / 2 : ℝ) • (meshNode φ p k l h + meshNode φ p k (l + 1) h) := rfl
+      (1 / 2 : ℝ) • (meshNode φ p k l h + meshNode φ p k (l + 1) h) := by rfl
 theorem meshEdgeNormalX_def (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) :
     meshEdgeNormalX φ p k l h =
-      (meshEdgeLenX φ p k l h)⁻¹ • rotNeg90 (meshEdgeVecX φ p k l h) := rfl
+      (meshEdgeLenX φ p k l h)⁻¹ • rotNeg90 (meshEdgeVecX φ p k l h) := by rfl
 theorem meshEdgeNormalY_def (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) :
     meshEdgeNormalY φ p k l h =
-      (meshEdgeLenY φ p k l h)⁻¹ • rotNeg90 (meshEdgeVecY φ p k l h) := rfl
+      (meshEdgeLenY φ p k l h)⁻¹ • rotNeg90 (meshEdgeVecY φ p k l h) := by rfl
 theorem meshCell_def (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) :
     meshCell φ p k l h = ⟨![meshNode φ p k l h, meshNode φ p (k + 1) l h,
-      meshNode φ p (k + 1) (l + 1) h, meshNode φ p k (l + 1) h]⟩ := rfl
+      meshNode φ p (k + 1) (l + 1) h, meshNode φ p k (l + 1) h]⟩ := by rfl
 @[simp, grind =] theorem meshNode_zero (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) : meshNode φ p k l 0 = φ p := by simp [meshNode_def]
 @[simp, grind =] theorem meshEdgeVecX_zero
@@ -296,16 +304,16 @@ theorem norm_meshEdgeNormalY_le_one (φ : EuclideanSpace ℝ (Fin 2) → Euclide
 
 @[simp] theorem meshCell_vertex_zero (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) :
-    (meshCell φ p k l h) 0 = meshNode φ p k l h := rfl
+    (meshCell φ p k l h) 0 = meshNode φ p k l h := by rfl
 @[simp] theorem meshCell_vertex_one (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) :
-    (meshCell φ p k l h) 1 = meshNode φ p (k + 1) l h := rfl
+    (meshCell φ p k l h) 1 = meshNode φ p (k + 1) l h := by rfl
 @[simp] theorem meshCell_vertex_two (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) :
-    (meshCell φ p k l h) 2 = meshNode φ p (k + 1) (l + 1) h := rfl
+    (meshCell φ p k l h) 2 = meshNode φ p (k + 1) (l + 1) h := by rfl
 @[simp] theorem meshCell_vertex_three (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) :
-    (meshCell φ p k l h) 3 = meshNode φ p k (l + 1) h := rfl
+    (meshCell φ p k l h) 3 = meshNode φ p k (l + 1) h := by rfl
 
 @[simp] theorem meshCell_edgeVec_zero (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) :

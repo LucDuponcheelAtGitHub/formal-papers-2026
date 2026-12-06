@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William F. Klostermeyer, "Prime Nullspace
-   Matrices and Even Dominating Sets", arXiv:2610.31475, https://arxiv.org/abs/2610.31475.
+   Matrices and Even Dominating Sets", arXiv:2610.31475v3, https://arxiv.org/abs/2610.31475v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,21 +38,20 @@ bit-level decision procedures directly to `Combinatorics.LightsOut.ExistsNullspa
   divisibility witness verifier yielding `ExistsNullspaceMatrix (r - 1) (c - 1)`.
 * `Papers.arxiv_2610_31475.checkRangeNonDiv`,
   `Papers.arxiv_2610_31475.not_existsNullspaceMatrix_of_checkRangeNonDiv`: binary-split range
-  exhaustion helper verifying nonexistence outside the small nullspace-prime list below `1000`.
+  exhaustion helper verifying nonexistence outside the small nullspace-prime list.
 
 ## Source correspondence
 
-* `prime.tex` (Sections 2–3): exact finite verification engine
-  supporting the concrete non-existence and existence claims for `n = 6, 33, 63, 129, 171, 511,
-  513, 683, 2047, 2049, 8193, 32679`, the non-super witness rectangles, and the classification of
-  all nullspace-primes strictly below `1000`.
+* `prime2.tex` (`arXiv:2610.31475v3`, Sections 2–3): exact finite verification engine
+  supporting the concrete non-existence and existence claims for Section 2 and Section 3 Updates
+  below `10,000`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open PaperLib
 open scoped Polynomial
@@ -74,6 +73,7 @@ private lemma zmod2_add_sq (a b : (ZMod 2)[X]) : (a + b) ^ 2 = a ^ 2 + b ^ 2 := 
     _ = a ^ 2 + b ^ 2 := by rw [zmod2_two_eq_zero, zero_mul, add_zero]
 
 /-- Interpretation of a natural number as a polynomial over `ZMod 2` via its binary expansion. -/
+@[nolint defsWithUnderscore]
 noncomputable def ofNatF2 (n : ℕ) : (ZMod 2)[X] :=
   Nat.binaryRec 0 (fun b _ p ↦ (if b then 1 else 0) + Polynomial.X * p) n
 
@@ -252,7 +252,7 @@ private lemma natDegree_ofNatF2_lt {a m : ℕ} (ha : a < 2 ^ m) :
       · rw [hd0, ofNatF2_zero, mul_zero, add_zero]
         split_ifs <;> simp
 
-private lemma lt_two_pow_of_natDegree_lt {a m : ℕ} (hm : 1 ≤ m)
+lemma lt_two_pow_of_natDegree_lt {a m : ℕ} (hm : 1 ≤ m)
     (hdeg : (ofNatF2 a).natDegree < m) : a < 2 ^ m := by
   induction m generalizing a with
   | zero => omega
@@ -294,31 +294,31 @@ private lemma lt_two_pow_of_natDegree_lt {a m : ℕ} (hm : 1 ≤ m)
         omega
 
 /-- Double-exponential block size `2 ^ (2 ^ d)` for divide-and-conquer `(ZMod 2)[X]` operations. -/
-def pow2pow' : ℕ → ℕ
+@[expose, nolint defsWithUnderscore] def pow2pow' : ℕ → ℕ
   | 0 => 2
   | d + 1 => let p := pow2pow' d; p * p
 
-private lemma pow2pow'_eq (d : ℕ) : pow2pow' d = 2 ^ (2 ^ d) := by
+lemma pow2pow'_eq (d : ℕ) : pow2pow' d = 2 ^ (2 ^ d) := by
   induction d with
   | zero => rfl
   | succ d ih =>
     rw [pow2pow', ih, ← pow_add, ← two_mul, ← pow_succ']
 
 /-- Strict natural-number forcing helper avoiding lazy WHNF thunk accumulation. -/
-@[inline] def forceNat {α : Type*} (x : ℕ) (k : ℕ → α) : α :=
+@[expose, inline, nolint defsWithUnderscore] def forceNat {α : Type*} (x : ℕ) (k : ℕ → α) : α :=
   match x with
   | 0 => k 0
   | n + 1 => k (n + 1)
 
-private lemma forceNat_eq {α : Type*} (x : ℕ) (k : ℕ → α) : forceNat x k = k x := by
+lemma forceNat_eq {α : Type*} (x : ℕ) (k : ℕ → α) : forceNat x k = k x := by
   cases x <;> rfl
 
 /-- Packed 4-bit squaring helper in `(ZMod 2)[X]`. -/
-@[inline] def sq4 (a : ℕ) : ℕ :=
+@[expose, inline, nolint defsWithUnderscore] def sq4 (a : ℕ) : ℕ :=
   a % 2 + 4 * ((a / 2) % 2) + 16 * ((a / 4) % 2) + 64 * ((a / 8) % 2)
 
 /-- Bit-packed squaring of polynomials of degree `< 2 ^ d` over `ZMod 2`. -/
-def sqF2 (d a : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def sqF2 (d a : ℕ) : ℕ :=
   match d with
   | 0 => a % 2
   | 1 => a % 2 + 4 * ((a / 2) % 2)
@@ -445,7 +445,7 @@ private lemma ofNatF2_sqF2 (d a : ℕ) (ha : a < pow2pow' d) :
         rw [ha_split, zmod2_add_sq, mul_pow, ← pow_mul, ← pow_succ]
 
 /-- Packed 4-bit `X ↦ X + 1` transform over `ZMod 2`. -/
-@[inline] def shift4 (a : ℕ) : ℕ :=
+@[expose, inline, nolint defsWithUnderscore] def shift4 (a : ℕ) : ℕ :=
   let b0 := a % 2
   let b1 := (a / 2) % 2
   let b2 := (a / 4) % 2
@@ -456,7 +456,7 @@ private lemma ofNatF2_sqF2 (d a : ℕ) (ha : a < pow2pow' d) :
   c0 + 2 * c1 + 4 * c2 + 8 * b3
 
 /-- Bit-packed composition with `X + 1` for polynomials of degree `< 2 ^ d` over `ZMod 2`. -/
-def shift1F2 (d a : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def shift1F2 (d a : ℕ) : ℕ :=
   match d with
   | 0 => a % 2
   | 1 => ((a % 2) ^^^ ((a / 2) % 2)) + 2 * ((a / 2) % 2)
@@ -522,7 +522,7 @@ private lemma ofNatF2_shift4 (r : ℕ) (hr : r < 16) :
   rw [hsq]
   ring
 
-private lemma ofNatF2_shift1F2 (d a : ℕ) (ha : a < pow2pow' d) :
+lemma ofNatF2_shift1F2 (d a : ℕ) (ha : a < pow2pow' d) :
     ofNatF2 (shift1F2 d a) = (ofNatF2 a).comp (Polynomial.X + 1) := by
   induction d generalizing a with
   | zero =>
@@ -566,7 +566,7 @@ private lemma ofNatF2_shift1F2 (d a : ℕ) (ha : a < pow2pow' d) :
           Polynomial.X_comp, X_add_one_pow_two_pow dsub]
         ring
 
-private lemma natDegree_fibonacciPoly_le (n : ℕ) :
+lemma natDegree_fibonacciPoly_le (n : ℕ) :
     (Polynomial.fibonacciPoly (ZMod 2) n).natDegree < n ∨ n = 0 := by
   induction n using Nat.twoStepInduction with
   | zero => exact Or.inr rfl
@@ -590,7 +590,7 @@ private lemma natDegree_fibonacciPoly_le (n : ℕ) :
     exact lt_of_le_of_lt (Polynomial.natDegree_add_le _ _) (by omega)
 
 /-- Bit-packed fast doubling computation of `(F_n(X), F_{n + 1}(X))` over `ZMod 2`. -/
-def fibF2 (d fuel n : ℕ) : ℕ × ℕ :=
+@[expose, nolint defsWithUnderscore] def fibF2 (d fuel n : ℕ) : ℕ × ℕ :=
   match fuel with
   | 0 => (0, 1)
   | f + 1 =>
@@ -606,7 +606,7 @@ def fibF2 (d fuel n : ℕ) : ℕ × ℕ :=
       | true => (f2k, f2k1)
       | false => (f2k1, (2 * f2k1) ^^^ f2k)
 
-private lemma ofNatF2_fibF2 (d fuel n : ℕ) (hf : n < 2 ^ fuel) (hd : n + 1 ≤ 2 ^ d) :
+lemma ofNatF2_fibF2 (d fuel n : ℕ) (hf : n < 2 ^ fuel) (hd : n + 1 ≤ 2 ^ d) :
     ofNatF2 (fibF2 d fuel n).1 = Polynomial.fibonacciPoly (ZMod 2) n ∧
       ofNatF2 (fibF2 d fuel n).2 = Polynomial.fibonacciPoly (ZMod 2) (n + 1) := by
   induction fuel generalizing n with
@@ -682,7 +682,7 @@ private lemma ofNatF2_fibF2 (d fuel n : ℕ) (hf : n < 2 ^ fuel) (hd : n + 1 ≤
             (by rw [show 2 * (n / 2) + 2 = n + 1 from by omega])
 
 /-- Partial trailing-zero power-of-`2` stripping helper for binary GCD over `ZMod 2`. -/
-@[inline] def stripTZ (x : ℕ) : ℕ :=
+@[expose, inline, nolint defsWithUnderscore] def stripTZ (x : ℕ) : ℕ :=
   let x := match Nat.beq (x % 256) 0 with | true => x / 256 | false => x
   let x := match Nat.beq (x % 16) 0 with | true => x / 16 | false => x
   let x := match Nat.beq (x % 4) 0 with | true => x / 4 | false => x
@@ -750,11 +750,11 @@ private lemma isCoprime_ofNatF2_xor_right_iff {a b : ℕ} :
     fun h ↦ (isCoprime_ofNatF2_xor_left_iff.mpr h.symm).symm⟩
 
 /-- Termination guard for binary GCD over `ZMod 2`. -/
-@[inline] def doneAB (a b : ℕ) : Bool :=
+@[expose, inline, nolint defsWithUnderscore] def doneAB (a b : ℕ) : Bool :=
   Nat.ble a 1 || Nat.ble b 1 || (Nat.beq (a % 2) 0 && Nat.beq (b % 2) 0)
 
 /-- Single binary Stein reduction step for bit-packed `(ZMod 2)[X]` polynomials. -/
-@[inline] def stein1 (a b : ℕ) : ℕ × ℕ :=
+@[expose, inline, nolint defsWithUnderscore] def stein1 (a b : ℕ) : ℕ × ℕ :=
   match doneAB a b with
   | true => (a, b)
   | false =>
@@ -816,7 +816,7 @@ private lemma isCoprime_of_stein1 {a b : ℕ}
           exact isCoprime_ofNatF2_xor_right_iff.mp h1
 
 /-- Eight unrolled binary Stein steps for bit-packed `(ZMod 2)[X]` polynomials. -/
-@[inline] def stein8 (a b : ℕ) : ℕ × ℕ :=
+@[expose, inline, nolint defsWithUnderscore] def stein8 (a b : ℕ) : ℕ × ℕ :=
   let (a, b) := stein1 a b
   let (a, b) := stein1 a b
   let (a, b) := stein1 a b
@@ -835,7 +835,7 @@ private lemma isCoprime_of_stein8 {a b : ℕ}
     isCoprime_of_stein1 <| isCoprime_of_stein1 h
 
 /-- Divide-and-conquer binary Stein GCD reduction driver over `ZMod 2`. -/
-def coprimeFast (d a b : ℕ) : ℕ × ℕ :=
+@[expose, nolint defsWithUnderscore] def coprimeFast (d a b : ℕ) : ℕ × ℕ :=
   match d with
   | 0 => stein8 a b
   | d' + 1 =>
@@ -871,7 +871,7 @@ private lemma isCoprime_of_coprimeFast (d a b : ℕ)
         exact ih a b (ih _ _ h)
 
 /-- Boolean coprimality check between bit-packed polynomials `a, b` over `ZMod 2`. -/
-def isCoprimeNat (n a b : ℕ) : Bool :=
+@[expose, nolint defsWithUnderscore] def isCoprimeNat (n a b : ℕ) : Bool :=
   let d := Nat.log2 (n / 4 + 2) + 1
   let (a', b') := coprimeFast d a b
   (Nat.beq a' 1 && !Nat.beq b' 0) || (Nat.beq b' 1 && !Nat.beq a' 0)
@@ -888,7 +888,7 @@ lemma isCoprime_of_isCoprimeNat (n a b : ℕ) (h : isCoprimeNat n a b = true) :
     exact isCoprime_one_right
 
 /-- Boolean verifier checking coprimality of `F_r(X)` and `F_c(X + 1)` over `ZMod 2`. -/
-def testPairCoprime (r c : ℕ) : Bool :=
+@[expose, nolint defsWithUnderscore] def testPairCoprime (r c : ℕ) : Bool :=
   let m := max r c
   let d := Nat.log2 (m + 2) + 1
   let f := (fibF2 d 16 r).1
@@ -943,7 +943,7 @@ lemma not_existsNullspaceMatrix_of_testPairCoprime {r c : ℕ} (hr1 : 1 ≤ r) (
       rwa [huv] at hdvd
 
 /-- Boolean verifier checking coprimality of `F_n(X)` and `F_n(X + 1)` over `ZMod 2`. -/
-def testFastCoprime (n : ℕ) : Bool :=
+@[expose, nolint defsWithUnderscore] def testFastCoprime (n : ℕ) : Bool :=
   let d := Nat.log2 (n + 2) + 1
   let f := (fibF2 d 16 n).1
   let g := shift1F2 d f
@@ -962,7 +962,7 @@ end FastF2Arithmetic
 section ModF2Witnesses
 
 /-- Bounded polynomial reduction loop modulo bit-packed polynomial `p` over `ZMod 2`. -/
-def modF2Loop (p dp fuel a : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def modF2Loop (p dp fuel a : ℕ) : ℕ :=
   match fuel with
   | 0 => a
   | f + 1 =>
@@ -1010,7 +1010,7 @@ private lemma dvd_add_modF2Loop (p dp fuel a : ℕ) :
         exact dvd_add hrec ⟨Polynomial.X ^ (Nat.log2 a - dp), mul_comm _ _⟩
 
 /-- Modular fast-doubling evaluator for `(F_n(X), F_{n+1}(X)) mod p` over `ZMod 2`. -/
-def fibModNat (p dp fuel n : ℕ) : ℕ × ℕ × Bool :=
+@[expose, nolint defsWithUnderscore] def fibModNat (p dp fuel n : ℕ) : ℕ × ℕ × Bool :=
   match fuel with
   | 0 => (0, 1, false)
   | f + 1 =>
@@ -1175,7 +1175,7 @@ private lemma dvd_fibonacciPoly_add_fibModNat (p dp fuel n : ℕ)
             exact dvd_add h1 h2
 
 /-- Verifier checking that `ofNatF2 p` divides both `F_r(X)` and `F_c(X + 1)` in `(ZMod 2)[X]`. -/
-def testFibDiv (p r c : ℕ) : Bool :=
+@[expose, nolint defsWithUnderscore] def testFibDiv (p r c : ℕ) : Bool :=
   let dp := Nat.log2 p
   let p' := shift1F2 4 p
   let dp' := Nat.log2 p'
@@ -1248,7 +1248,7 @@ end ModF2Witnesses
 section BatchVerification
 
 /-- List of nullspace-primes strictly below `1000`. -/
-def smallNullspacePrimes : List ℕ :=
+@[expose, nolint defsWithUnderscore] def smallNullspacePrimes : List ℕ :=
   [5, 6, 17, 31, 33, 63, 127, 129, 171, 257, 511, 683]
 
 /-- Definitional unfolding of `smallNullspacePrimes`. -/
@@ -1266,7 +1266,7 @@ lemma mem_smallNullspacePrimes_iff (p : ℕ) :
 
 /-- Binary-split range verifier checking that every `n` in `[lo, lo + 2 ^ d)` with `n < hi` is
 either divisible by some element of `smallNullspacePrimes` or passes `testFastCoprime n`. -/
-def checkRangeNonDiv (lo hi d : ℕ) : Bool :=
+@[expose, nolint defsWithUnderscore] def checkRangeNonDiv (lo hi d : ℕ) : Bool :=
   match d with
   | 0 =>
     if smallNullspacePrimes.any (fun p ↦ Nat.beq (lo % p) 0) then true

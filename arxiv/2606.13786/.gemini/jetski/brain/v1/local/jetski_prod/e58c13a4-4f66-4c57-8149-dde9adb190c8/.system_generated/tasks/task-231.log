@@ -1,0 +1,19 @@
+✖ [6550/6552] Building Papers.arxiv_2606_13786.SubextremalCuspProof (26s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2606_13786/SubextremalCuspProof.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2606_13786/SubextremalCuspProof.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2606_13786/SubextremalCuspProof.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2606_13786/SubextremalCuspProof.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2606_13786/SubextremalCuspProof.setup.json --json
+error: Papers/arxiv_2606_13786/SubextremalCuspProof.lean:733:71: This simp argument is unused:
+  eval_neg
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [eval_add, eval_sub, eval_mul, eval_pow, eval_C, eval_X, eval_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2606_13786/SubextremalCuspProof.lean:733:81: This simp argument is unused:
+  eval_ofNat
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [eval_add, eval_sub, eval_mul, eval_pow, eval_C, eval_X, eval_neg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Some required targets logged failures:
+- Papers.arxiv_2606_13786.SubextremalCuspProof
+error: build failed

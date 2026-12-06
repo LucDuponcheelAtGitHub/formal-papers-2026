@@ -29,13 +29,43 @@ import Mathlib.Analysis.Calculus.Monotone
 # Gamma Service-Time Analysis, Hazard-Rate Trichotomy, and Monotonicity Boundary Analysis
 
 Specializes the M/G/1/1 probabilistic-preemption formulas of
-`Papers.«arxiv-2608.01006».MG11Preemption` to Gamma service-time laws
+`Papers.arxiv_2608_01006.MG11Preemption` to Gamma service-time laws
 `TauCeti.Probability.gammaMeasure κ β` (Section IV of arXiv:2608.01006v1), under standard Lean
 axioms: Gamma PDF and moments (`gammaPDFReal_eq_of_pos`, `integral_id_gammaMeasure_eq`,
 `inv_integral_id_gammaMeasure_eq`, `variance_id_gammaMeasure_eq`), Laplace transforms, the
 Barlow--Marshall--Proschan hazard-rate trichotomy (`IsDFR`/`IsIFR`), preemptive vs. non-preemptive
 trichotomy, $\theta$- and $\lambda$-monotonicity, Section IV monotonicity boundary analyses and
 sharp thresholds, Fig. 4(a)/5(a) theorems, and exact numerical benchmarks from Figs. 4--6.
+
+## Source correspondence
+
+* Section IV (`Age_Dispersion.tex:498-760`), Gamma PDF/moments (`Age_Dispersion.tex:641-646`),
+  Figs. 4–6 (`Age_Dispersion.tex:503-628, 750-759`), hazard-rate trichotomy
+  (`Age_Dispersion.tex:662-664`), preemptive vs. non-preemptive comparison
+  (`Age_Dispersion.tex:725-745`).
+
+## Formalization notes
+
+Two qualitative monotonicity remarks in Section IV of `Age_Dispersion.tex` (`arXiv:2608.01006v1`)
+have sharp boundary thresholds when evaluated on the full positive half-line; both counterexamples
+and sharp repairs are proved here under standard Lean axioms:
+
+1. For $\mathrm{Gamma}(\kappa, \kappa\mu)$ with $\kappa > 1$ and $\mu > 0$
+   (`Age_Dispersion.tex:743-745`), $\overline{D}_{\mathrm{P}}(\lambda)$ is not monotone
+   increasing on $(0, \infty)$ (`not_monotoneOn_mg11PreemptiveDispersion_gammaMeasure_of_one_lt`,
+   `mg11PreemptiveDispersion_gamma_two_two_counterexample`): it is strictly decreasing on
+   $(0, \kappa\mu/(\kappa - 1)]$
+   (`strictAntiOn_mg11PreemptiveDispersion_gammaMeasure_Ioc_of_one_lt`),
+   attains its unique global minimum at $\lambda^\star = \kappa\mu/(\kappa - 1)$
+   (`isMinOn_mg11PreemptiveDispersion_gammaMeasure_of_one_lt`), and is strictly increasing on
+   $[\kappa\mu/(\kappa - 1), \infty)$
+   (`strictMonoOn_mg11PreemptiveDispersion_gammaMeasure_of_one_lt`).
+2. For $\mathrm{Gamma}(2, 2)$ at $\lambda = 2$ (`Age_Dispersion.tex:663`),
+   $\Delta(\theta) + \alpha\overline{D}(\theta)$ is not monotone increasing on $(0, 1]$ whenever
+   $0 \le \alpha < 1$ (`not_monotoneOn_mg11WeightedObjective_gamma_two_two_of_lt_one`,
+   `not_monotoneOn_mg11WeightedObjective_gamma_two_two_zero`), and is strictly increasing on
+   $(0, \infty)$ whenever $\alpha \ge 1$
+   (`strictMonoOn_mg11WeightedObjective_gamma_two_two_of_one_le`).
 -/
 
 public section
@@ -598,6 +628,41 @@ theorem not_monotoneOn_mg11WeightedObjective_gamma_two_two_zero :
   dsimp only at hle
   rw [mg11WeightedObjective_gamma_two_two_eq (by norm_num) 0,
     mg11WeightedObjective_gamma_two_two_eq (by norm_num) 0] at hle; norm_num at hle
+
+/-- **Sharp Monotonicity Failure ($0 \le \alpha < 1$)**: For $(\kappa, \beta) = (2, 2)$,
+$\lambda = 2$, and every $0 \le \alpha < 1$, the weighted objective is NOT monotone increasing on
+$(0, 1]$. -/
+theorem not_monotoneOn_mg11WeightedObjective_gamma_two_two_of_lt_one {alpha : ℝ}
+    (h0 : 0 ≤ alpha) (h1 : alpha < 1) :
+    ¬ MonotoneOn (fun theta ↦ mg11WeightedObjective (gammaMeasure 2 2) 2 theta alpha)
+      (Ioc 0 1) := by
+  intro hmono
+  set t := 1 - alpha
+  have ht0 : 0 < t := sub_pos.mpr h1
+  have ht1 : t ≤ 1 := by linarith
+  have ha_pos : 0 < t / 8 := by positivity
+  have hb_pos : 0 < t / 4 := by positivity
+  have hab : t / 8 ≤ t / 4 := by linarith
+  have hle := hmono ⟨ha_pos, by linarith⟩ ⟨hb_pos, by linarith⟩ hab
+  dsimp only at hle
+  rw [mg11WeightedObjective_gamma_two_two_eq ha_pos alpha,
+    mg11WeightedObjective_gamma_two_two_eq hb_pos alpha] at hle
+  have hdiff : ((alpha + 1) * (t / 4) ^ 2 + (4 * alpha + 3) * (t / 4) + (3 * alpha + 4)) /
+        (2 * (t / 4 + 1)) -
+      ((alpha + 1) * (t / 8) ^ 2 + (4 * alpha + 3) * (t / 8) + (3 * alpha + 4)) /
+        (2 * (t / 8 + 1)) =
+      -(t / 8) * (t * (8 + 10 * t + t ^ 2) / 32) / (2 * (t / 8 + 1) * (t / 4 + 1)) := by
+    have ⟨_, _⟩ : t / 8 + 1 ≠ 0 ∧ t / 4 + 1 ≠ 0 := ⟨by linarith, by linarith⟩
+    have halpha : alpha = 1 - t := by ring
+    rw [halpha]
+    field_simp
+    ring
+  have hneg : -(t / 8) * (t * (8 + 10 * t + t ^ 2) / 32) /
+      (2 * (t / 8 + 1) * (t / 4 + 1)) < 0 := by
+    have hnum : 0 < (t / 8) * (t * (8 + 10 * t + t ^ 2) / 32) := by positivity
+    have hden : 0 < 2 * (t / 8 + 1) * (t / 4 + 1) := by positivity
+    simpa [neg_div] using div_pos hnum hden
+  linarith
 
 /-- **Sharp Monotonicity Threshold**: For $(\kappa, \beta) = (2, 2)$ and $\lambda = 2$,
 whenever $\alpha \ge 1$ the weighted objective is strictly increasing on $(0, \infty)$. -/

@@ -68,7 +68,7 @@ This module connects the spatial alpha-damping discretizations of `arXiv:2608.17
   step equivalence to `IsDefectCorrectionStep1D`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set InnerProductSpace
 open scoped Matrix Topology RealInnerProductSpace
@@ -99,7 +99,7 @@ theorem scalarDiffusionFVMResidual_def {d : ℕ} (g : CellCenteredGrid d) (α : 
           (g.cellCenter (g.rightCell f)) (g.intUnitNormal f)
           (u (g.leftCell f)) (u (g.rightCell f))
           (gradU (g.leftCell f)) (gradU (g.rightCell f)) (xEval f), g.intUnitNormal f⟫)
-        (fun b _ ↦ bndFlux b) j 0 := rfl
+        (fun b _ ↦ bndFlux b) j 0 := by rfl
 
 @[simp, grind =]
 theorem scalarDiffusionFVMResidual_apply {d : ℕ} (g : CellCenteredGrid d) (α : ℝ)
@@ -111,7 +111,7 @@ theorem scalarDiffusionFVMResidual_apply {d : ℕ} (g : CellCenteredGrid d) (α 
           (g.cellCenter (g.rightCell f)) (g.intUnitNormal f)
           (u (g.leftCell f)) (u (g.rightCell f))
           (gradU (g.leftCell f)) (gradU (g.rightCell f)) (xEval f), g.intUnitNormal f⟫)
-        (fun b _ ↦ bndFlux b) j 0 := rfl
+        (fun b _ ↦ bndFlux b) j 0 := by rfl
 
 /-- Scalar finite-volume diffusion residual on `g : CellCenteredGrid d` using the unreconstructed
 alpha-damping face gradient `alphaDampingUnreconFaceGrad`. -/
@@ -134,7 +134,7 @@ theorem scalarDiffusionUnreconFVMResidual_def {d : ℕ} (g : CellCenteredGrid d)
           (g.cellCenter (g.rightCell f)) (g.intUnitNormal f)
           (u (g.leftCell f)) (u (g.rightCell f))
           (gradU (g.leftCell f)) (gradU (g.rightCell f)), g.intUnitNormal f⟫)
-        (fun b _ ↦ bndFlux b) j 0 := rfl
+        (fun b _ ↦ bndFlux b) j 0 := by rfl
 
 @[simp, grind =]
 theorem scalarDiffusionUnreconFVMResidual_apply {d : ℕ} (g : CellCenteredGrid d) (α : ℝ)
@@ -146,7 +146,7 @@ theorem scalarDiffusionUnreconFVMResidual_apply {d : ℕ} (g : CellCenteredGrid 
           (g.cellCenter (g.rightCell f)) (g.intUnitNormal f)
           (u (g.leftCell f)) (u (g.rightCell f))
           (gradU (g.leftCell f)) (gradU (g.rightCell f)), g.intUnitNormal f⟫)
-        (fun b _ ↦ bndFlux b) j 0 := rfl
+        (fun b _ ↦ bndFlux b) j 0 := by rfl
 
 /-- Affine exactness of `scalarDiffusionFVMResidual` for ANY closed cell (`isCellClosed`) and ANY
 damping evaluation point assignment `xEval` (in particular both `g.faceCentroid` and
@@ -356,7 +356,7 @@ theorem isDefectCorrectionFluxStep1D_def (α_Jac : ℝ) (N : ℕ) (f : ℝ → �
           ∀ j : ℤ, 3 ≤ j → j ≤ (N : ℤ) - 2 →
             jacobianOp1D α_Jac (gridStep1D N) du j =
               -residual1D f flux (fun k : ℤ ↦ ((k : ℝ) - 1 / 2) * gridStep1D N)
-                (gridStep1D N) u j := rfl
+                (gridStep1D N) u j := by rfl
 
 theorem isDefectCorrectionFluxStep1D_iff (α_Jac : ℝ) (N : ℕ) (f : ℝ → ℝ)
     (flux : (ℤ → ℝ) → ℤ → ℝ) (u uNext : ℤ → ℝ) :
@@ -405,7 +405,7 @@ def DefectCorrectionIter1D (α α_Jac : ℝ) (N : ℕ) (f : ℝ → ℝ) (seq : 
 
 theorem defectCorrectionIter1D_def (α α_Jac : ℝ) (N : ℕ) (f : ℝ → ℝ) (seq : ℕ → ℤ → ℝ) :
     DefectCorrectionIter1D α α_Jac N f seq =
-      ∀ n : ℕ, IsDefectCorrectionStep1D α α_Jac N f (seq n) (seq (n + 1)) := rfl
+      ∀ n : ℕ, IsDefectCorrectionStep1D α α_Jac N f (seq n) (seq (n + 1)) := by rfl
 
 @[simp, grind =]
 theorem defectCorrectionIter1D_iff (α α_Jac : ℝ) (N : ℕ) (f : ℝ → ℝ) (seq : ℕ → ℤ → ℝ) :
@@ -642,7 +642,7 @@ noncomputable def jacobianMatrix1D (α_Jac h : ℝ) (m : ℕ) : Matrix (Fin m) (
   -(α_Jac / h) • Matrix.poissonTridiag m
 
 theorem jacobianMatrix1D_def (α_Jac h : ℝ) (m : ℕ) :
-    jacobianMatrix1D α_Jac h m = -(α_Jac / h) • Matrix.poissonTridiag m := rfl
+    jacobianMatrix1D α_Jac h m = -(α_Jac / h) • Matrix.poissonTridiag m := by rfl
 
 @[simp, grind =]
 theorem jacobianMatrix1D_apply (α_Jac h : ℝ) (m : ℕ) (i j : Fin m) :
@@ -765,13 +765,13 @@ theorem oneDimLinearization_def (α α_Jac : ℝ) (N : ℕ) (f : ℝ → ℝ) (u
             if hk : 3 ≤ k ∧ k ≤ (N : ℤ) - 2 then uInt ⟨(k - 3).toNat, by omega⟩ else uBnd k
           residual1D f (alphaFlux1D α (gridStep1D N))
             (fun k : ℤ ↦ ((k : ℝ) - 1 / 2) * gridStep1D N) (gridStep1D N) uFull ((i.1 : ℤ) + 3)
-        lowOrderJacobian := fun _ ↦ jacobianMatrix1D α_Jac (gridStep1D N) (N - 4) } := rfl
+        lowOrderJacobian := fun _ ↦ jacobianMatrix1D α_Jac (gridStep1D N) (N - 4) } := by rfl
 
 @[simp, grind =]
 theorem oneDimLinearization_lowOrderJacobian (α α_Jac : ℝ) (N : ℕ) (f : ℝ → ℝ)
     (uBnd : ℤ → ℝ) (uInt : Fin (N - 4) → ℝ) :
     (oneDimLinearization α α_Jac N f uBnd).lowOrderJacobian uInt =
-      jacobianMatrix1D α_Jac (gridStep1D N) (N - 4) := rfl
+      jacobianMatrix1D α_Jac (gridStep1D N) (N - 4) := by rfl
 
 /-- Unique solvability of each 1D defect-correction step for any `N ≥ 5` and `α_Jac ≠ 0`. -/
 theorem oneDimLinearization_step_exists_unique (α : ℝ) {α_Jac : ℝ} (hJac : α_Jac ≠ 0)
@@ -862,5 +862,9 @@ theorem oneDimLinearization_step_iff_isDefectCorrectionStep1D (α α_Jac : ℝ) 
       rw [jacobianMatrix1D_mulVec_eq_jacobianOp1D, ← hsub]
       exact hJi
     · dsimp only [Pi.add_apply, Pi.sub_apply]; ring
+
+attribute [nolint defsWithUnderscore] scalarDiffusionFVMResidual scalarDiffusionUnreconFVMResidual
+  mixed2DMeshScaled IsDefectCorrectionFluxStep1D DefectCorrectionIter1D jacobianMatrix1D
+  oneDimLinearization
 
 end Papers.arxiv_2608_17664

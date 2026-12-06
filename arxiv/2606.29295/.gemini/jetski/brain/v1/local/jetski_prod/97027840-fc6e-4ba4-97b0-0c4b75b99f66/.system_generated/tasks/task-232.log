@@ -1,0 +1,59 @@
+✔ [37/72] Built Batteries.Tactic.Lint:c.o (185ms)
+✔ [40/72] Built Batteries.Tactic.Unreachable:c.o (256ms)
+✔ [43/72] Built Batteries.Lean.TagAttribute:c.o (225ms)
+✔ [50/72] Built Batteries.Util.LibraryNote:c.o (545ms)
+✔ [51/72] Built Batteries.Linter:c.o (190ms)
+✔ [52/72] Built Batteries.Tactic.Basic:c.o (146ms)
+✔ [53/72] Built Batteries.Lean.AttributeExtra:c.o (631ms)
+✔ [54/72] Built Batteries.Classes.Order:c.o (164ms)
+✔ [55/72] Built Batteries.Data.UInt:c.o (163ms)
+✔ [56/72] Built Batteries.Tactic.Lint.TypeClass:c.o (875ms)
+✔ [57/72] Built Batteries.Tactic.SeqFocus:c.o (804ms)
+✔ [58/72] Built Batteries.Tactic.Init:c.o (887ms)
+✔ [59/72] Built Batteries.CodeAction.Deprecated:c.o (1.2s)
+✔ [60/72] Built Batteries.Tactic.Lint.Misc:c.o (1.4s)
+✔ [61/72] Built Batteries.Linter.UnnecessarySeqFocus:c.o (1.4s)
+✔ [62/72] Built Batteries.Tactic.Lint.Basic:c.o (1.8s)
+✔ [63/72] Built Batteries.Linter.UnreachableTactic:c.o (1.6s)
+✔ [64/72] Built Batteries.Data.Array.Basic:c.o (1.4s)
+✔ [65/72] Built Batteries.Tactic.Lint.Simp:c.o (2.8s)
+✔ [66/72] Built Batteries.Tactic.Alias:c.o (4.3s)
+✔ [67/72] Built Batteries.Tactic.Lint.Frontend:c.o (4.5s)
+✔ [68/72] Built runLinter (4.2s)
+✔ [70/72] Built Batteries.Util.ProofWanted:c.o (5.2s)
+✔ [71/72] Built runLinter:c.o (4.2s)
+✔ [72/72] Built runLinter:exe (2.3s)
+[«arxiv-2606-29295»/Papers_arxiv_2606_29295:default] Axiom audit: 17401 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.GroupTheory.FiniteSimpleGroup.Classification.OrderClassification.0.PaperLib.GroupTheory.FiniteSimpleGroup.finite_isSimpleGroup_and_natCard_eq_iff.megatheoremAx, propext]
+-- Found 7 errors in 9877 declarations (plus 7524 automatically generated ones) in «arxiv-2606-29295»/Papers_arxiv_2606_29295:default with 15 linters
+
+/- The `simpNF` linter reports:
+SOME SIMP LEMMAS ARE NOT IN SIMP-NORMAL FORM.
+Please change the lemma to make sure their left-hand sides are in simp normal form.
+To learn about simp normal forms, see
+https://leanprover-community.github.io/extras/simp.html#simp-normal-form
+and https://lean-lang.org/doc/reference/latest/The-Simplifier/Simp-Normal-Forms/.
+This linter can be disabled with `@[nolint simpNF]`. -/
+-- PaperLib.CategoryTheory.Equivalence.OuterAut
+/paperlib/PaperLib/CategoryTheory/Equivalence/OuterAut.lean:885:1: error: CategoryTheory.SingleObj.outAut_mk_conj_swap_perm_fin_three simp can prove this:
+  by simp only [*, @MulAut.outAut_mk_conj]
+One of the lemmas above could be a duplicate.
+If that's not the case try reordering lemmas or adding @[priority].
+
+/- The `unusedArguments` linter reports:
+UNUSED ARGUMENTS.
+This linter can be disabled with `@[nolint unusedArguments]`. -/
+-- PaperLib.RepresentationTheory.Homological.RelativeProjectivity.CohomologicalDimension
+/paperlib/PaperLib/RepresentationTheory/Homological/RelativeProjectivity/CohomologicalDimension.lean:238:1: error: @Rep.cohomologicalDimension_eq_zero_of_isUnit_natCard 1 unused argument:
+  argument 5: [Finite G]
+
+-- Papers.arxiv_2606_29295.Supersoluble
+/work/paper/Papers/arxiv_2606_29295/Supersoluble.lean:119:1: error: @Papers.arxiv_2606_29295.natCard_ne_one_of_ne_bot_ideal✝ 1 unused argument:
+  argument 3: [Finite B]
+/work/paper/Papers/arxiv_2606_29295/Supersoluble.lean:129:1: error: @Papers.arxiv_2606_29295.natCard_ideal_mul_quotient✝ 1 unused argument:
+  argument 3: [Finite B]
+/work/paper/Papers/arxiv_2606_29295/Supersoluble.lean:150:1: error: @Papers.arxiv_2606_29295.natCard_dvd_of_surjective_hom✝ 1 unused argument:
+  argument 5: [Finite A]
+/work/paper/Papers/arxiv_2606_29295/Supersoluble.lean:160:1: error: @Papers.arxiv_2606_29295.natCard_dvd_of_injective_hom✝ 1 unused argument:
+  argument 5: [Finite C]
+/work/paper/Papers/arxiv_2606_29295/Supersoluble.lean:169:1: error: @Papers.arxiv_2606_29295.natCard_comap_quotientMk✝ 1 unused argument:
+  argument 3: [Finite B]

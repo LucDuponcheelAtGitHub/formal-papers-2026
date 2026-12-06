@@ -1386,4 +1386,10 @@ theorem corollary_37_canonical_expansion (R : Type*) [CommRing R] {n m r : ℕ}
       refine congrArg List.sum (List.map_congr_left fun t _ ↦ ?_)
       exact hΦ_term _ _ _ _
 
+attribute [nolint defsWithUnderscore]
+  LeftRemTerm.coeff LeftRemTerm.eVec LeftRemTerm.leftTab LeftRemTerm.rightTab LeftRemTerm.shape
+  TwoSidedRemTerm.coeff TwoSidedRemTerm.eVec TwoSidedRemTerm.fVec TwoSidedRemTerm.leftTab
+  TwoSidedRemTerm.rightTab TwoSidedRemTerm.shape VarLX antiDiagMatrix listLexLt revColTableau
+  revPerm
+
 end Papers.lipics_itcs_2026_49

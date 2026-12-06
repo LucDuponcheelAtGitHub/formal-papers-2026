@@ -39,7 +39,7 @@ cyclic ordering `cyclicSubsysPerm` matching Lemma 2.
 - `disjoint_rxSubIvaSet_txStepSubIvaSet`, `pairwise_disjoint_txStepSubIvaSet`,
   `disjoint_rxSubIvaSet_txSubIvaSet`, `notMem_subsysSubIvaSet_of_mem`,
   `known_subIvas_mem_of_step`, `known_subIvas_subset_of_step`: pairwise disjointness and the
-  sequential known-message inclusion `\eqref{eq:inc}`.
+  sequential known-message inclusion (Eq. (39)).
 - `card_subIvaIdx`, `card_rxSubIvaSet`, `card_txStepSubIvaSet`, `card_txSubIvaSet`,
   `card_subsysSubIvaSet`, `subIva_card_div_subsys_card_eq`: exact cardinalities via the
   hockey-stick identity and algebraic reduction to $\frac{\mathsf{K}(\mathsf{K}-1)\mathsf{r}}
@@ -53,10 +53,10 @@ cyclic ordering `cyclicSubsysPerm` matching Lemma 2.
 ## Source correspondence
 
 In `isit2026_ver7.tex` (`arXiv:2601.11844v1`):
-- Section V, Lemma 2 `\label{lma:upper_bound_lemma}` (lines 786–802) and `\eqref{eq:inc}`
+- Section V, Lemma 2 (lines 786–802) and Eq. (39)
   (line 817): `rxSubIvaSet`, `txStepSubIvaSet`, `txSubIvaSet`, `subsysSubIvaSet`,
   `cyclicSubsysPerm`, `cyclicSubsysSubIvaSet`, `known_subIvas_subset_of_step`.
-- Section V, `\eqref{eq:Su}`–line 989: `card_subIvaIdx`, `card_rxSubIvaSet`,
+- Section V, Eq. (45)–line 989: `card_subIvaIdx`, `card_rxSubIvaSet`,
   `card_txStepSubIvaSet`, `card_txSubIvaSet`, `card_subsysSubIvaSet`,
   `subIva_card_div_subsys_card_eq`, `fixed_cycle_multiplicity_not_uniform_K5_r2`,
   `sum_perm_subsysSubIvaSet_eq`.
@@ -355,7 +355,7 @@ lemma notMem_subsysSubIvaSet_of_mem {K r : ℕ} (hK : 2 ≤ K) {σ : Equiv.Perm 
     have hforb := ((mem_txStepSubIvaSet_iff σ m hm a).mp ha_step).2.2
     exact hforb ⟨1, by omega⟩ (by dsimp only; omega) (by dsimp only; omega) ha
 
-/-- Sequential known-message membership `\eqref{eq:inc}`: any sub-IVA stored at node `σ(m)`
+/-- Sequential known-message membership (Eq. (39)): any sub-IVA stored at node `σ(m)`
 ($2 \le m$) either lies outside $\mathcal{V}(\sigma)$, in $\mathcal{V}^{\mathrm{Rx}}(\sigma(1))$,
 or in $\mathcal{V}^{\mathrm{Tx}, \sigma(s)}(\sigma)$ for some strictly earlier step $2 \le s < m$.
 -/
@@ -378,7 +378,7 @@ theorem known_subIvas_mem_of_step {K r : ℕ} (σ : Equiv.Perm (Fin K)) (m : Fin
       exact Or.inr (Or.inr ⟨s, hs, hlt, ha_step⟩)
   · exact Or.inl hsub
 
-/-- `Finset` subset form of `\eqref{eq:inc}`. -/
+/-- `Finset` subset form of Eq. (39). -/
 theorem known_subIvas_subset_of_step {K r : ℕ} (σ : Equiv.Perm (Fin K)) (m : Fin K) (hm : 2 ≤ m.1) :
     (Finset.univ.filter fun a : SubIvaIdx K r ↦ σ m ∈ a.1.2.2) ⊆
       (Finset.univ \ subsysSubIvaSet σ) ∪ rxSubIvaSet (σ ⟨1, by omega⟩) ∪
@@ -399,7 +399,7 @@ private lemma card_sdiff_singleton_univ {K : ℕ} (T : Finset (Fin K)) :
     (Finset.univ \ T).card = K - T.card := by
   rw [Finset.card_sdiff_of_subset (Finset.subset_univ T), Finset.card_univ, Fintype.card_fin]
 
-/-- Total sub-IVA count `\eqref{eq:Vtot}`:
+/-- Total sub-IVA count (Eq. (46)):
 $|\mathcal{V}_{\mathrm{total}}| =
 \mathsf{r} \binom{\mathsf{K}}{\mathsf{r}} (\mathsf{K} - \mathsf{r})$. -/
 theorem card_subIvaIdx (K r : ℕ) :
@@ -577,7 +577,7 @@ theorem card_txSubIvaSet {K r : ℕ} (hK : 2 ≤ K) (hr : 1 ≤ r) (σ : Equiv.P
   · intro m₁ _ m₂ _ hne
     exact pairwise_disjoint_txStepSubIvaSet σ (Set.mem_univ m₁) (Set.mem_univ m₂) hne
 
-/-- Combined subsystem cardinality `\eqref{eq:Vl}`:
+/-- Combined subsystem cardinality (Eq. (50)):
 $|\mathcal{V}(\sigma)| = \binom{\mathsf{K}-2}{\mathsf{r}} +
 \mathsf{r} \binom{\mathsf{K}-1}{\mathsf{r}}$. -/
 theorem card_subsysSubIvaSet {K r : ℕ} (hK : 2 ≤ K) (hr : 1 ≤ r) (σ : Equiv.Perm (Fin K)) :
@@ -609,7 +609,7 @@ private lemma choose_mul_sub_eq_mul_choose (m r : ℕ) :
     · simp
     · simp [Nat.choose_eq_zero_of_lt hgt, Nat.choose_eq_zero_of_lt (by omega : m < r)]
 
-/-- Closed-form ratio simplification (`\eqref{eq:Su}`–line 988):
+/-- Closed-form ratio simplification (Eq. (45)–line 988, `isit2026_ver7.tex:956–988`):
 $\frac{|\mathcal{V}_{\mathrm{total}}|}{|\mathcal{V}|} =
 \frac{\mathsf{K}(\mathsf{K}-1)\mathsf{r}}{(\mathsf{K}-2)\mathsf{r} + \mathsf{K} - 1}$. -/
 theorem subIva_card_div_subsys_card_eq {K r : ℕ} (hK : 3 ≤ K) (hrK : r < K) :

@@ -41,11 +41,11 @@ This file formalizes Section 5 and Theorem 1.3 of Moreno-Earle, Ryoo, and To,
 - `existsUnique_alphaInf`: existence and uniqueness of the conjugate angle
   $\alpha^\infty \in (0, \pi/3)$ satisfying $\sin \alpha^\infty (1 + \cos \alpha^\infty) =
   \sin \alpha (1 + \cos \alpha)$ for $\alpha \in (\pi/3, \pi)$.
-- `ha_park_ryoo_first_order_sync` (`thm:HPR`): the first-order Winfree synchronization theorem
+- `ha_park_ryoo_first_order_sync` (Theorem 5.1): the first-order Winfree synchronization theorem
   (unique equilibrium in $[-\alpha, \alpha]^N$ lying in $(-\alpha^\infty, \alpha^\infty)^N$,
   finite-time entrance into $(-\alpha^\infty, \alpha^\infty)^N$, and exponential $\ell^1$
   contraction at rate $\kappa (2 \cos \alpha^\infty - 1)(\cos \alpha^\infty + 1)$).
-- `qualitative_zero_inertia_sync` (`thm:qualitative_mto0`): qualitative synchronization and
+- `qualitative_zero_inertia_sync` (Theorem 1.3): qualitative synchronization and
   high-coherence order-parameter limit $\lim_{t\to\infty} R(t) > 2 - \varepsilon$ in the
   small-inertia regime.
 -/
@@ -54,13 +54,13 @@ open Filter Topology
 
 namespace Papers.arxiv_2605_01695
 
-@[expose] public section
+public section
 
 /-! ### 1. The Unimodal Function `sin s (1 + cos s)` and Conjugate Angle `α∞` -/
 
 /-- The unimodal function $s \mapsto \sin s (1 + \cos s)$ governing first-order Winfree
 synchronization thresholds. -/
-noncomputable def winfreeUnimodal (s : ℝ) : ℝ :=
+@[expose] noncomputable def winfreeUnimodal (s : ℝ) : ℝ :=
   Real.sin s * (1 + Real.cos s)
 
 @[simp]
@@ -242,7 +242,7 @@ lemma exists_alpha_with_small_alphaInf {θmax δ : ℝ} (hθmax : θmax < Real.p
     linarith
   exact hαInf_lt_s.trans hs_lt_δ
 
-/-! ### 2. First-Order Winfree Synchronization (`thm:HPR`) -/
+/-! ### 2. First-Order Winfree Synchronization (Theorem 5.1) -/
 
 private lemma orderParam_ge_one_add_cos_of_norm_le {N : ℕ} (hN : 0 < N) {B : ℝ}
     (hB_pi : B ≤ Real.pi) {θ : Fin N → ℝ} (hθ : ‖θ‖ ≤ B) :

@@ -10,40 +10,43 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2610_03460.GabidulinAddRemove
-public import Papers.arxiv_2610_03460.GabidulinDual
-public import Papers.arxiv_2610_03460.RandomCodeBound
+public import Papers.arxiv_2610_03460.Defs
+import Papers.arxiv_2610_03460.GeneralBounds
+import Papers.arxiv_2610_03460.GabidulinAddRemove
+import Papers.arxiv_2610_03460.GabidulinDual
+import Papers.arxiv_2610_03460.RandomCodeBound
+import PaperLib.LinearAlgebra.FiniteDimensional.SubspaceCount
 
 /-!
 # Section 5: Application to MIRANDA and Proposition 12
 
 This module formalizes the cryptographic application to the MIRANDA signature scheme and
-Proposition 12 (`\label{prop:any-code}`) from Section 5 (`\label{sec:crypto}`) of
+Proposition 12 from Section 5 of
 *"Code distances of matrix rank-metric codes under Add-and-Remove transformations"*
 (`arXiv:2610.03460v1`) by Gianira N. Alfarano, Rakhi Pratihar, and Adrien Vinçotte. The Delsarte
 duality of matrix Gabidulin codes and finite-field extension basis existence are formalized in
 `GabidulinDual.lean`, and the Grassmannian second-moment variance bound and Chebyshev inequality
-(`\eqref{eq:chebyshev}`) with the NIST Level I bounds are formalized in `RandomCodeBound.lean`.
+(Eq. (21)) with the NIST Level I bounds are formalized in `RandomCodeBound.lean`.
 
 ## Main Results
 
-* `Papers.«arxiv-2610.03460».mirandaLevelI_dim_Cs`, `mirandaLevelI_dim_D`,
+* `Papers.arxiv_2610_03460.mirandaLevelI_dim_Cs`, `mirandaLevelI_dim_D`,
   `mirandaLevelI_codim_D`, `mirandaLevelI_dim_E`, `exists_mirandaLevelI_addRemove`,
   `mirandaLevelI_subcodeDist_eq`, and `miranda_gabidulinSubcode_inf_Cs`: MIRANDA primal subcode
   distances, NIST security level I parameters $(m, n, \kappa, \ell_a, \ell_s) =
   (113, 113, 107, 220, 3)$ with an explicit non-vacuity witness, and the intersection subcodes
   $\mathcal{C}_a \cap \mathcal{C}_s \le \mathcal{D}_{\mathrm{mat}}$ attaining the Singleton bound
   $n - a + 1$.
-* `Papers.«arxiv-2610.03460».miranda_dual_subcodeDist_profile` (`\eqref{eq:miranda-dual-profile}`),
-  `miranda_dual_subcodeDist_gap` (`\eqref{eq:miranda-dual-gap}`),
+* `Papers.arxiv_2610_03460.miranda_dual_subcodeDist_profile` (Eq. (19)),
+  `miranda_dual_subcodeDist_gap` (Eq. (20)),
   `miranda_dual_E_minRankDist_ge`, `miranda_dual_ls_zero_no_low_rank`, and
   `miranda_dual_profile_bounds_ne_of_m_le_la`: unconditional MIRANDA dual public code
   $\mathcal{D}_{\mathrm{mat}}^\perp$ subcode distance profile and minimum distance gap on
   $\mathcal{E} = \mathcal{C}^\perp \cap \mathcal{D}_{\mathrm{mat}}^\perp$ (using
   `GabidulinDual.lean`).
-* `Papers.«arxiv-2610.03460».prop_any_code`, `prop_any_code_from_basis`,
+* `Papers.arxiv_2610_03460.prop_any_code`, `prop_any_code_from_basis`,
   `miranda_same_dim_codim`, and `miranda_same_dim_inf_gabidulinSubcode`: Proposition 12
-  (`\label{prop:any-code}`) and the Section 5 same-dimension comparison bounds for arbitrary
+  and the Section 5 same-dimension comparison bounds for arbitrary
   codes $\mathcal{U} \le \mathbb{F}_q^{m \times n}$ of codimension $c$.
 -/
 
@@ -205,13 +208,13 @@ theorem miranda_gabidulinSubcode_inf_Cs (γ : Module.Basis m F E) {g : n → E}
 
 end MirandaPrimal
 
-/-! ### MIRANDA Dual Public Code Profile `\eqref{eq:miranda-dual-profile}` and Gap -/
+/-! ### MIRANDA Dual Public Code Profile (Eq. (19)) and Gap -/
 
 section MirandaDual
 
 variable {m n F E : Type*} [Fintype m] [Fintype n] [Field F] [Fintype F] [Field E] [Algebra F E]
 
-/-- **Section 5, Equation `\eqref{eq:miranda-dual-profile}`**: for any
+/-- **Section 5, Eq. (19)**: for any
 $\mathcal{D}_{\mathrm{mat}} \in
 \mathrm{AddRemove}(\Psi_\gamma(\mathrm{Gab}(g, \kappa)), \ell_a, \ell_s)$, since
 $\mathcal{C}^\perp = \Psi_{\gamma^*}(\mathrm{Gab}(h, n - \kappa))$ for a trace-dual basis
@@ -236,11 +239,11 @@ theorem miranda_dual_subcodeDist_profile
     hCperp ▸ inAddRemove_delsarteDual hD
   exact thm_gabidulin_addRemove_bounds γStar hh (Nat.sub_le _ _) hdual hj hj_le
 
-/-- **Section 5, Equation `\eqref{eq:miranda-dual-gap}` (from `\eqref{eq:miranda-dual-profile}`)**:
+/-- **Section 5, Eq. (20) (from Eq. (19))**:
 for any $\mathcal{D}_{\mathrm{mat}} \in
 \mathrm{AddRemove}(\Psi_\gamma(\mathrm{Gab}(g, \kappa)), \ell_a, \ell_s)$, at the largest index
 $j = \dim_{\mathbb{F}_q}(\mathcal{E}) = m(n - \kappa) - \ell_a \ge 1$, the lower bound in
-`\eqref{eq:miranda-dual-profile}` gives
+Eq. (19) gives
 $$\alpha_{m(n - \kappa) - \ell_a}(\mathcal{D}_{\mathrm{mat}}^\perp) \ge \kappa + 1.$$ -/
 theorem miranda_dual_subcodeDist_gap
     (γ : Module.Basis m F E) {g : n → E} (hg : LinearIndependent F g)
@@ -276,7 +279,7 @@ theorem miranda_dual_subcodeDist_gap
   omega
 
 omit [Fintype F] in
-/-- **Section 5, Direct Dual Subcode Bound (`\eqref{eq:miranda-dual-gap}`)**: for any
+/-- **Section 5, Direct Dual Subcode Bound (Eq. (20))**: for any
 `d : AddRemoveDecomposition C D la ls`, the subcode
 $\mathcal{E} := \mathcal{C}^\perp \cap \mathcal{D}^\perp \le \mathcal{D}^\perp$ of codimension
 $\ell_s$ in $\mathcal{D}^\perp$ and dimension $\dim(\mathcal{C}^\perp) - \ell_a$ satisfies
@@ -337,7 +340,7 @@ theorem miranda_dual_ls_zero_no_low_rank
   omega
 
 /-- Section 5: when $\ell_a \ge m > 0$, the lower and upper bounds in
-`\eqref{eq:miranda-dual-profile}` always differ, so `\eqref{eq:miranda-dual-profile}` alone
+Eq. (19) always differ, so Eq. (19) alone
 determines no value $\alpha_j(\mathcal{D}_{\mathrm{mat}}^\perp)$. -/
 theorem miranda_dual_profile_bounds_ne_of_m_le_la {m_card n_card la j : ℕ}
     (hm : 0 < m_card) (hla : m_card ≤ la)
@@ -354,22 +357,20 @@ theorem miranda_dual_profile_bounds_ne_of_m_le_la {m_card n_card la j : ℕ}
 
 end MirandaDual
 
-/-! ### Proposition 12 (`\label{prop:any-code}`): Universal Codimension Bounds -/
+/-! ### Proposition 12: Universal Codimension Bounds -/
 
 section AnyCodeBounds
 
-variable {m n F E : Type*} [Fintype m] [Fintype n] [Field F] [Finite F] [Field E] [Algebra F E]
+variable {m n F : Type*} [Fintype m] [Fintype n] [Field F] [Finite F]
 
-/-- **Proposition 12 (`\label{prop:any-code}`)**: let $m \ge n$ and let
-$\mathcal{U} \le \mathbb{F}_q^{m \times n}$ be any code of codimension $c$
-($\dim_{\mathbb{F}_q}(\mathcal{U}) + c = m n$). Then for $1 \le i \le m n - c$,
-$$n - \left\lceil \frac{i + c}{m} \right\rceil + 1 \le \alpha_i(\mathcal{U}) \le
-  n - \left\lceil \frac{i}{m} \right\rceil + 1.$$
-Proved via the paper's exact argument: $\Psi_\gamma(\mathrm{Gab}(g, n)) =
-\mathbb{F}_q^{m \times n}$ and $\mathcal{U} \in \mathrm{AddRemove}(\mathbb{F}_q^{m \times n},
-0, c)$, so Theorem 8 applies with $\kappa = n$, $\ell_s = c$, and $\ell_a = 0$. -/
-theorem prop_any_code (γ : Module.Basis m F E) {g : n → E}
-    (hg : LinearIndependent F g) {U : Submodule F (Matrix m n F)} {c : ℕ}
+/-- Helper form of Proposition 12 given an $\mathbb{F}_q$-basis $\gamma$
+of an extension field $E / \mathbb{F}_q$ when $|n| \le |m|$: constructing $g : n \to E$ by
+restricting $\gamma$ along an injection $n \hookrightarrow m$ yields
+$\Psi_\gamma(\mathrm{Gab}(g, n)) = \mathbb{F}_q^{m \times n}$ and
+$\mathcal{U} \in \mathrm{AddRemove}(\mathbb{F}_q^{m \times n}, 0, c)$, so Theorem 8 applies with
+$\kappa = n$, $\ell_s = c$, and $\ell_a = 0$. -/
+theorem prop_any_code_from_basis {E : Type*} [Field E] [Algebra F E] (γ : Module.Basis m F E)
+    (hnm : Fintype.card n ≤ Fintype.card m) {U : Submodule F (Matrix m n F)} {c : ℕ}
     (hcodim : Module.finrank F U + c = Fintype.card m * Fintype.card n)
     {i : ℕ} (hi : 1 ≤ i) (hi_le : i ≤ Fintype.card m * Fintype.card n - c) :
     Fintype.card n - (i + c + Fintype.card m - 1) / Fintype.card m + 1 ≤
@@ -377,12 +378,14 @@ theorem prop_any_code (γ : Module.Basis m F E) {g : n → E}
     subcodeDist U i ≤
       Fintype.card n - (i + Fintype.card m - 1) / Fintype.card m + 1 := by
   cases nonempty_fintype F
-  have htop : matrixGabidulinCode γ g (Fintype.card n) = ⊤ :=
+  obtain ⟨f, hf⟩ := Function.Embedding.nonempty_of_card_le hnm
+  have hg : LinearIndependent F (γ ∘ f) := γ.linearIndependent.comp f hf
+  have htop : matrixGabidulinCode γ (γ ∘ f) (Fintype.card n) = ⊤ :=
     matrixGabidulinCode_eq_top γ hg rfl
   have hdim_top : Module.finrank F (⊤ : Submodule F (Matrix m n F)) =
       Fintype.card m * Fintype.card n := by
     rw [finrank_top, Module.finrank_matrix, Module.finrank_self, mul_one]
-  let d : AddRemoveDecomposition (matrixGabidulinCode γ g (Fintype.card n)) U 0 c :=
+  let d : AddRemoveDecomposition (matrixGabidulinCode γ (γ ∘ f) (Fintype.card n)) U 0 c :=
     { Cs := U
       A := ⊥
       Cs_le_C := htop.symm ▸ le_top
@@ -392,10 +395,17 @@ theorem prop_any_code (γ : Module.Basis m F E) {g : n → E}
       sup_eq_D := sup_bot_eq U }
   exact thm_gabidulin_addRemove_bounds γ hg le_rfl ⟨d⟩ hi hi_le
 
-/-- Proposition 12 (`\label{prop:any-code}`) from any $\mathbb{F}_q$-basis $\gamma$ of $E$ when
-$|n| \le |m|$ (constructing $g : n \to E$ automatically by restricting $\gamma$ along an
-injection $n \hookrightarrow m$). -/
-theorem prop_any_code_from_basis (γ : Module.Basis m F E)
+/-- **Proposition 12**: let $m \ge n$ and let
+$\mathcal{U} \le \mathbb{F}_q^{m \times n}$ be any code of codimension $c$
+($\dim_{\mathbb{F}_q}(\mathcal{U}) + c = m n$). Then for $1 \le i \le m n - c$,
+$$n - \left\lceil \frac{i + c}{m} \right\rceil + 1 \le \alpha_i(\mathcal{U}) \le
+  n - \left\lceil \frac{i}{m} \right\rceil + 1.$$
+Proved via the paper's exact argument: constructing an extension field $E / \mathbb{F}_q$ with
+$\mathbb{F}_q$-basis $\gamma$ indexed by $m$ (`exists_finiteField_extension_basis`) and $g : n \to
+E$ via an injection $n \hookrightarrow m$, we have $\Psi_\gamma(\mathrm{Gab}(g, n)) =
+\mathbb{F}_q^{m \times n}$ and $\mathcal{U} \in \mathrm{AddRemove}(\mathbb{F}_q^{m \times n},
+0, c)$, so Theorem 8 applies with $\kappa = n$, $\ell_s = c$, and $\ell_a = 0$. -/
+theorem prop_any_code
     (hnm : Fintype.card n ≤ Fintype.card m) {U : Submodule F (Matrix m n F)} {c : ℕ}
     (hcodim : Module.finrank F U + c = Fintype.card m * Fintype.card n)
     {i : ℕ} (hi : 1 ≤ i) (hi_le : i ≤ Fintype.card m * Fintype.card n - c) :
@@ -403,9 +413,14 @@ theorem prop_any_code_from_basis (γ : Module.Basis m F E)
       subcodeDist U i ∧
     subcodeDist U i ≤
       Fintype.card n - (i + Fintype.card m - 1) / Fintype.card m + 1 := by
-  obtain ⟨f, hf⟩ := Function.Embedding.nonempty_of_card_le hnm
-  have hg : LinearIndependent F (γ ∘ f) := γ.linearIndependent.comp f hf
-  exact prop_any_code γ hg hcodim hi hi_le
+  have hm_pos : 0 < Fintype.card m := by
+    by_contra h0
+    have hm0 : Fintype.card m = 0 := by omega
+    rw [hm0, zero_mul, Nat.zero_sub] at hi_le
+    omega
+  have : Nonempty m := Fintype.card_pos_iff.mp hm_pos
+  obtain ⟨E, _, _, _, ⟨γ⟩⟩ := exists_finiteField_extension_basis m F
+  exact prop_any_code_from_basis γ hnm hcodim hi hi_le
 
 end AnyCodeBounds
 

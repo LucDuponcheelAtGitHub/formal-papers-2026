@@ -54,15 +54,15 @@ for penalized Least Trimmed Squares (LTS) regression under standard Lean axioms.
 
 Read against `Sections/Mathemetical_Formulation.tex` (lines
 125–213) and `Sections/appendix.tex` (lines 5–42):
-* `Mathemetical_Formulation.tex`, `\label{eq:logicalConstraints}` (lines 126–131) and
-  `\label{eq:HA_BigM}` (lines 134–139): `IsHALogical`, `IsHABigMCutFeasible`,
+* `Mathemetical_Formulation.tex`, Eq. `(7)` (`eq:logicalConstraints`, lines 126–131) and
+  Eq. `(8)` (`eq:HA_BigM`, lines 134–139): `IsHALogical`, `IsHABigMCutFeasible`,
   `isLTSOptimal_implies_isHALogical`, `isHABigMCutFeasible_iff_band`.
-* `Mathemetical_Formulation.tex`, `\label{eq:LTS_perspHA}` (lines 145–153): `perspHAObj`,
+* `Mathemetical_Formulation.tex`, Eq. `(9)` (`eq:LTS_perspHA`, lines 145–153): `perspHAObj`,
   `IsPerspHAOptimal`, `isPerspHAOptimal_iff_isLTSOptimal`, `IsPerspHARelaxFeasible`.
-* `Mathemetical_Formulation.tex`, `\label{eq:LTS_IP}` (lines 178–188): `ZPersp`, `ZHA`,
+* `Mathemetical_Formulation.tex`, Eq. `(10)` (`eq:LTS_IP`, lines 178–188): `ZPersp`, `ZHA`,
   `IsLTSIPFeasible`, `ltsIPObj`, `isLTSIPOptimal_iff_isLTSOptimal`.
-* `Mathemetical_Formulation.tex`, `\label{prop:hull}` (Proposition 3, lines 201–212) and
-  `appendix.tex`, `\label{sec:proofPropHull}` (lines 5–42): `barZ`, `projBarZ`,
+* `Mathemetical_Formulation.tex`, Proposition 3 (`prop:hull`, lines 201–212) and
+  `appendix.tex`, Section A.1 (`sec:proofPropHull`, lines 5–42): `barZ`, `projBarZ`,
   `convex_projBarZ`, `isClosed_projBarZ`, `convexHull_ZHA_eq_projBarZ`, `prop_hull`,
   `perspHA_relax_eq_clConv_LTSIP`.
 
@@ -73,7 +73,7 @@ Read against `Sections/Mathemetical_Formulation.tex` (lines
   (`README.md#formalization-notes` §2).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Set Topology
@@ -95,6 +95,7 @@ private lemma ereal_coe_mul_add {c : ℝ} (hc : 0 ≤ c) (a b : EReal) :
 /-! ### Logical constraints, Big-$M$ cuts, and repaired perspective HA formulation -/
 
 /-- Hyperplane-arrangement logical threshold conditions on inliers and outliers. -/
+@[expose]
 def IsHALogical {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (μ : ℝ)
     (β : EuclideanSpace ℝ (Fin p)) (z : Fin n → ℝ) : Prop :=
   ∀ i, (z i = 0 → β ∈ bandEq X y μ i) ∧ (z i = 1 → β ∈ bandLe X y μ i ∪ bandGe X y μ i)
@@ -111,6 +112,7 @@ theorem isLTSOptimal_implies_isHALogical {n p : ℕ} {X : Matrix (Fin n) (Fin p)
   prop_optimal_bands hμ hopt
 
 /-- Big-$M$ hyperplane-arrangement optimality cuts. -/
+@[expose]
 def IsHABigMCutFeasible {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (μ M : ℝ)
     (β : EuclideanSpace ℝ (Fin p)) (zMinus zPlus : Fin n → ℝ) : Prop :=
   IsBinaryVec zMinus ∧ IsBinaryVec zPlus ∧ (∀ i, zMinus i + zPlus i ≤ 1) ∧
@@ -148,9 +150,12 @@ theorem isHABigMCutFeasible_iff_band {n p : ℕ} {X : Matrix (Fin n) (Fin p) ℝ
   constructor
   · rintro ⟨hm, hp, hsum, h1, h2⟩
     refine ⟨hm, hp, hsum, fun i ↦ ⟨fun hpi ↦ ?_, fun hmi ↦ ?_, fun hmi hpi ↦ ?_⟩⟩
-    · have := (h1 i).1; rw [hpi, sub_self, mul_zero, sub_zero] at this; exact this
-    · have := (h1 i).2; rw [hmi, sub_self, mul_zero, add_zero] at this; exact this
-    · have h2i := h2 i; rw [hmi, hpi, add_zero, mul_zero, sub_zero, add_zero] at h2i; exact h2i
+    · have := (h1 i).1; rw [hpi, sub_self, mul_zero, sub_zero] at this
+      exact mem_bandGe_iff.mpr this
+    · have := (h1 i).2; rw [hmi, sub_self, mul_zero, add_zero] at this
+      exact mem_bandLe_iff.mpr this
+    · have h2i := h2 i; rw [hmi, hpi, add_zero, mul_zero, sub_zero, add_zero] at h2i
+      exact mem_bandEq_iff.mpr h2i
   · rintro ⟨hm, hp, hsum, hbands⟩
     refine ⟨hm, hp, hsum, fun i ↦ ?_, fun i ↦ ?_⟩
     · rcases hp i with hp0 | hp1 <;> rcases hm i with hm0 | hm1
@@ -198,10 +203,11 @@ theorem perspHAObj_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n �
     perspHAObj X y lam μ d β w z wMinus wPlus zMinus zPlus =
       (tildeQuadPart X y lam d β w : EReal) +
         ∑ i, (((μ * z i : ℝ) : EReal) + (d i : EReal) * perspSq (wPlus i) (zPlus i) +
-          (d i : EReal) * perspSq (wMinus i) (zMinus i)) := rfl
+          (d i : EReal) * perspSq (wMinus i) (zMinus i)) := by rfl
 
 /-- Continuous interval relaxation feasibility with `z, zMinus, zPlus ∈ [0, 1]`,
 `w ∈ ℝⁿ`, and `wMinus, wPlus ∈ ℝ₊ⁿ`. -/
+@[expose]
 def IsPerspHARelaxFeasible {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (μ : ℝ)
     (β : EuclideanSpace ℝ (Fin p)) (w z wMinus wPlus zMinus zPlus : Fin n → ℝ) : Prop :=
   (∀ i, z i ∈ Set.Icc (0 : ℝ) 1 ∧ zMinus i ∈ Set.Icc (0 : ℝ) 1 ∧ zPlus i ∈ Set.Icc (0 : ℝ) 1) ∧
@@ -228,6 +234,7 @@ theorem IsPerspHAIntFeasible.isPerspHARelaxFeasible {n p : ℕ} {X : Matrix (Fin
   ⟨fun i ↦ ⟨h.1.mem_Icc i, h.2.1.mem_Icc i, h.2.2.1.mem_Icc i⟩, h.2.2.2⟩
 
 /-- Optimality predicate for the integer perspective hyperplane-arrangement formulation. -/
+@[expose]
 def IsPerspHAOptimal {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (lam μ : ℝ)
     (d : Fin n → ℝ) (β : EuclideanSpace ℝ (Fin p))
     (w z wMinus wPlus zMinus zPlus : Fin n → ℝ) : Prop :=
@@ -512,6 +519,7 @@ theorem mem_ZPersp_of_mem_ZHA {b z w r t : ℝ} (h : (z, w, r, t) ∈ ZHA b) :
   ⟨h.1, h.2.1, h.2.2.1⟩
 
 /-- Mixed-integer epigraph formulation feasibility. -/
+@[expose]
 def IsLTSIPFeasible {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (μ : ℝ)
     (β : EuclideanSpace ℝ (Fin p)) (w z t : Fin n → ℝ) : Prop :=
   ∀ i, (z i, w i, residual X y β i, t i) ∈ ZHA (Real.sqrt (2 * μ))
@@ -528,9 +536,11 @@ def ltsIPObj {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (l
 
 theorem ltsIPObj_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (lam μ : ℝ)
     (d : Fin n → ℝ) (β : EuclideanSpace ℝ (Fin p)) (w z t : Fin n → ℝ) :
-    ltsIPObj X y lam μ d β w z t = tildeQuadPart X y lam d β w + ∑ i, (μ * z i + d i * t i) := rfl
+    ltsIPObj X y lam μ d β w z t = tildeQuadPart X y lam d β w + ∑ i, (μ * z i + d i * t i) :=
+  by rfl
 
-/-- Global optimality predicate for the mixed-integer epigraph formulation `(8)`. -/
+/-- Global optimality predicate for the mixed-integer epigraph formulation `(10)`. -/
+@[expose]
 def IsLTSIPOptimal {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (lam μ : ℝ)
     (d : Fin n → ℝ) (β : EuclideanSpace ℝ (Fin p)) (w z t : Fin n → ℝ) : Prop :=
   IsLTSIPFeasible X y μ β w z t ∧
@@ -1124,6 +1134,10 @@ theorem perspHA_relax_eq_clConv_LTSIP {n p : ℕ} (X : Matrix (Fin n) (Fin p) �
               ((∑ i, (μ * z i + d i * t i) : ℝ) : EReal) := add_le_add le_rfl hsum_le
         _ = (ltsIPObj X y lam μ d β w z t : EReal) := by rw [← EReal.coe_add, ltsIPObj_def]
         _ ≤ (v : EReal) := EReal.coe_le_coe_iff.mpr hobj
+
+attribute [nolint defsWithUnderscore] IsHABigMCutFeasible IsHALogical IsLTSIPFeasible
+  IsLTSIPOptimal IsPerspHAOptimal IsPerspHARelaxFeasible ZHA ZPersp barZ ltsIPObj perspHAObj
+  projBarZ
 
 end Papers.arxiv_2604_11584
 

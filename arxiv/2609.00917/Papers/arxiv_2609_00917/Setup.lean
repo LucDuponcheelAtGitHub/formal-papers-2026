@@ -47,23 +47,23 @@ Quadrilateral"* (`arXiv:2609.00917`):
 ## Source correspondence
 
 * `rippa_insertion.tex` (Sections 2–3):
-  - `\label{eq:edegs}`, `\label{eq:kernel}`: `edgeVec`, `spokeVec`,
+  - `Eq. (1)`, `Eq. (3)`: `edgeVec`, `spokeVec`,
     `triSignedArea`, `kernel`, `convex_kernel`, `kernel_nonempty`.
-  - `\label{eq:grad}`, `\label{eq:energy}`: `gradCoeff`, `triGrad`, `spokeCurrent`,
+  - `Eq. (4)`, `Eq. (7)`: `gradCoeff`, `triGrad`, `spokeCurrent`,
     `dirichletEnergy`.
-  - `\label{lem:sim}`: `dirichletEnergy_similarity`, `optEnergy_similarity_invariant`.
-  - `\label{eq:block}`, `\label{eq:Estar}`: `spokeWeight`, `cotWeightSum`,
+  - `Lemma 1`: `dirichletEnergy_similarity`, `optEnergy_similarity_invariant`.
+  - `Eq. (8)`, `Eq. (12)`: `spokeWeight`, `cotWeightSum`,
     `cotWeightSum_eq_sum_normSq`, `cotWeightSum_pos_of_mem_kernel`, `optValue`,
     `boundaryStiffnessMatrix`, `schurMatrix`, `optEnergy`, `dirichletEnergy_eq_optEnergy_add`,
     `optEnergy_eq_quadraticForm`.
-  - `\label{lem:closure}`: `sum_spokeCurrent_eq`, `sum_spokeCurrent_eq_zero_iff`.
+  - `Lemma 2`: `sum_spokeCurrent_eq`, `sum_spokeCurrent_eq_zero_iff`.
 
 ## Formalization Notes
 
 None for Sections 2–3.
 -/
 
-@[expose] public section
+public section
 
 open Complex Matrix
 open scoped ComplexConjugate EuclideanGeometry
@@ -73,18 +73,20 @@ namespace Papers.arxiv_2609_00917
 /-! ### Section 2: Fan Triangulation, Signed Areas, Kernel, and Gradients -/
 
 /-- The `k`-th directed edge vector `e_k = z_{k+1} - z_k` of a quadrilateral `Q`. -/
+@[nolint defsWithUnderscore]
 def edgeVec (Q : Polygon ℂ 4) (k : Fin 4) : ℂ :=
   Q (k + 1) - Q k
 
 /-- The `k`-th spoke vector `s_k = z_k - z` from inserted vertex `z` to corner `k`. -/
+@[nolint defsWithUnderscore]
 def spokeVec (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) : ℂ :=
   Q k - z
 
 theorem edgeVec_def (Q : Polygon ℂ 4) (k : Fin 4) :
-    edgeVec Q k = Q (k + 1) - Q k := rfl
+    edgeVec Q k = Q (k + 1) - Q k := by rfl
 
 theorem spokeVec_def (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) :
-    spokeVec Q z k = Q k - z := rfl
+    spokeVec Q z k = Q k - z := by rfl
 
 /-- Relation between edges and spokes: `e_k = s_{k+1} - s_k`. -/
 @[simp]
@@ -100,11 +102,13 @@ theorem sum_edgeVec (Q : Polygon ℂ 4) : ∑ k : Fin 4, edgeVec Q k = 0 := by
 
 /-- Signed area `A_k(z) = (1/2) Im(conj s_k * s_{k+1})` of fan triangle `T_k = (z, z_k, z_{k+1})`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def triSignedArea (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) : ℝ :=
   (1 / 2 : ℝ) * (star (spokeVec Q z k) * spokeVec Q z (k + 1)).im
 
 theorem triSignedArea_def (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) :
-    triSignedArea Q z k = (1 / 2 : ℝ) * (star (spokeVec Q z k) * spokeVec Q z (k + 1)).im := rfl
+    triSignedArea Q z k = (1 / 2 : ℝ) * (star (spokeVec Q z k) * spokeVec Q z (k + 1)).im := by
+  rfl
 
 /-- Explicit real-coordinate expansion of `2 * triSignedArea Q z k`. -/
 theorem two_mul_triSignedArea_eq (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) :
@@ -115,6 +119,7 @@ theorem two_mul_triSignedArea_eq (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) :
   ring
 
 /-- Canonical real affine identification of `ℂ` with the Euclidean plane `ℝ²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def complexToPlane : ℂ →ᵃ[ℝ] EuclideanSpace ℝ (Fin 2) :=
   ((WithLp.linearEquiv 2 ℝ (Fin 2 → ℝ)).symm.toLinearMap.comp
     ((ContinuousLinearEquiv.finTwoArrow ℝ ℝ).symm.toLinearMap.comp
@@ -180,6 +185,7 @@ theorem sum_triSignedArea (Q : Polygon ℂ 4) (z : ℂ) :
   ring
 
 /-- The kernel `K = {z ∈ ℂ | ∀ k, 0 < A_k(z)}` of points strictly seeing all four edges. -/
+@[nolint defsWithUnderscore]
 def kernel (Q : Polygon ℂ 4) : Set ℂ :=
   {z : ℂ | ∀ k : Fin 4, 0 < triSignedArea Q z k}
 
@@ -402,21 +408,23 @@ theorem edgeVec_ne_zero_of_mem_kernel {Q : Polygon ℂ 4} {z : ℂ} (hz : z ∈ 
   edgeVec_ne_zero_of_triSignedArea_ne_zero (fun j => (hz j).ne') k
 
 /-- Coefficient `c_k = u e_k - f_k s_{k+1} + f_{k+1} s_k` in the gradient formula on `T_k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradCoeff (Q : Polygon ℂ 4) (z : ℂ) (u : ℝ) (f : Fin 4 → ℝ) (k : Fin 4) : ℂ :=
   (u : ℂ) * edgeVec Q k - (f k : ℂ) * spokeVec Q z (k + 1) + (f (k + 1) : ℂ) * spokeVec Q z k
 
 theorem gradCoeff_def (Q : Polygon ℂ 4) (z : ℂ) (u : ℝ) (f : Fin 4 → ℝ) (k : Fin 4) :
     gradCoeff Q z u f k =
       (u : ℂ) * edgeVec Q k - (f k : ℂ) * spokeVec Q z (k + 1) +
-        (f (k + 1) : ℂ) * spokeVec Q z k := rfl
+        (f (k + 1) : ℂ) * spokeVec Q z k := by rfl
 
 /-- Constant real gradient `g_k = i c_k / (2 A_k)` of the linear interpolant on `T_k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def triGrad (Q : Polygon ℂ 4) (z : ℂ) (u : ℝ) (f : Fin 4 → ℝ) (k : Fin 4) : ℂ :=
   Complex.I * gradCoeff Q z u f k / (2 * (triSignedArea Q z k : ℂ))
 
 theorem triGrad_def (Q : Polygon ℂ 4) (z : ℂ) (u : ℝ) (f : Fin 4 → ℝ) (k : Fin 4) :
     triGrad Q z u f k =
-      Complex.I * gradCoeff Q z u f k / (2 * (triSignedArea Q z k : ℂ)) := rfl
+      Complex.I * gradCoeff Q z u f k / (2 * (triSignedArea Q z k : ℂ)) := by rfl
 
 private lemma re_I_mul_conj_mul_self (w : ℂ) : (Complex.I * (star w * w)).re = 0 := by
   have h : star w * w = ((Complex.normSq w : ℝ) : ℂ) := by
@@ -505,12 +513,13 @@ theorem re_conj_spokeVec_mul_triGrad_prev {Q : Polygon ℂ 4} {z : ℂ} (u : ℝ
   ring
 
 /-- Spoke current `τ_k ∈ ℝ` defined by `conj(s_k) * (g_k - g_{k-1}) = i τ_k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def spokeCurrent (Q : Polygon ℂ 4) (z : ℂ) (u : ℝ) (f : Fin 4 → ℝ) (k : Fin 4) : ℝ :=
   (star (spokeVec Q z k) * (triGrad Q z u f k - triGrad Q z u f (k - 1))).im
 
 theorem spokeCurrent_def (Q : Polygon ℂ 4) (z : ℂ) (u : ℝ) (f : Fin 4 → ℝ) (k : Fin 4) :
     spokeCurrent Q z u f k =
-      (star (spokeVec Q z k) * (triGrad Q z u f k - triGrad Q z u f (k - 1))).im := rfl
+      (star (spokeVec Q z k) * (triGrad Q z u f k - triGrad Q z u f (k - 1))).im := by rfl
 
 /-- Complex gradient jump identity `conj(s_k) * (g_k - g_{k-1}) = i τ_k`. -/
 theorem conj_spokeVec_mul_sub_triGrad {Q : Polygon ℂ 4} {z : ℂ} (u : ℝ) (f : Fin 4 → ℝ)
@@ -524,11 +533,13 @@ theorem conj_spokeVec_mul_sub_triGrad {Q : Polygon ℂ 4} {z : ℂ} (u : ℝ) (f
   · simp [spokeCurrent]
 
 /-- Unconstrained Dirichlet energy `E_D(z, u; f) = ∑ k, |c_k|^2 / (4 A_k)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dirichletEnergy (Q : Polygon ℂ 4) (z : ℂ) (u : ℝ) (f : Fin 4 → ℝ) : ℝ :=
   ∑ k : Fin 4, ‖gradCoeff Q z u f k‖ ^ 2 / (4 * triSignedArea Q z k)
 
 theorem dirichletEnergy_def (Q : Polygon ℂ 4) (z : ℂ) (u : ℝ) (f : Fin 4 → ℝ) :
-    dirichletEnergy Q z u f = ∑ k : Fin 4, ‖gradCoeff Q z u f k‖ ^ 2 / (4 * triSignedArea Q z k) :=
+    dirichletEnergy Q z u f =
+      ∑ k : Fin 4, ‖gradCoeff Q z u f k‖ ^ 2 / (4 * triSignedArea Q z k) := by
   rfl
 
 /-- Equivalence `E_D(z, u; f) = ∑ k, A_k * |g_k|^2`. -/
@@ -543,13 +554,14 @@ theorem dirichletEnergy_eq_sum_area_mul_normSq {Q : Polygon ℂ 4} {z : ℂ} (u 
   ring
 
 /-- Similarity map `w ↦ a * w + b` as a real affine map on `ℂ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def simAffineMap (a b : ℂ) : ℂ →ᵃ[ℝ] ℂ where
   toFun w := a * w + b
   linear := (LinearMap.mul ℂ ℂ a).restrictScalars ℝ
   map_vadd' v p := by simp [vadd_eq_add]; ring
 
 @[simp]
-theorem simAffineMap_apply (a b w : ℂ) : simAffineMap a b w = a * w + b := rfl
+theorem simAffineMap_apply (a b w : ℂ) : simAffineMap a b w = a * w + b := by rfl
 
 private lemma star_mul_conj_smul (a x y : ℂ) :
     star (a * x) * (a * y) = ((‖a‖ ^ 2 : ℝ) : ℂ) * (star x * y) := by
@@ -585,6 +597,7 @@ theorem dirichletEnergy_similarity (Q : Polygon ℂ 4) (z : ℂ) (u : ℝ) (f : 
 
 /-- Cotangent spoke weight `ω_k = Re(conj e_k * s_{k+1}) / (4 A_k) + Re(-conj e_{k-1} * s_{k-1}) /
 (4 A_{k-1})`. -/
+@[nolint defsWithUnderscore]
 noncomputable def spokeWeight (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) : ℝ :=
   (star (edgeVec Q k) * spokeVec Q z (k + 1)).re / (4 * triSignedArea Q z k) +
     (star (-edgeVec Q (k - 1)) * spokeVec Q z (k - 1)).re / (4 * triSignedArea Q z (k - 1))
@@ -592,15 +605,17 @@ noncomputable def spokeWeight (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) : ℝ :=
 theorem spokeWeight_def (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) :
     spokeWeight Q z k =
       (star (edgeVec Q k) * spokeVec Q z (k + 1)).re / (4 * triSignedArea Q z k) +
-        (star (-edgeVec Q (k - 1)) * spokeVec Q z (k - 1)).re / (4 * triSignedArea Q z (k - 1)) :=
+        (star (-edgeVec Q (k - 1)) * spokeVec Q z (k - 1)).re /
+          (4 * triSignedArea Q z (k - 1)) := by
   rfl
 
 /-- Sum of spoke weights `ℓ(z) = ∑ k, ω_k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cotWeightSum (Q : Polygon ℂ 4) (z : ℂ) : ℝ :=
   ∑ k : Fin 4, spokeWeight Q z k
 
 theorem cotWeightSum_def (Q : Polygon ℂ 4) (z : ℂ) :
-    cotWeightSum Q z = ∑ k : Fin 4, spokeWeight Q z k := rfl
+    cotWeightSum Q z = ∑ k : Fin 4, spokeWeight Q z k := by rfl
 
 private lemma re_conj_mul_self (w : ℂ) : (star w * w).re = ‖w‖ ^ 2 := by
   rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
@@ -633,14 +648,16 @@ theorem cotWeightSum_pos_of_mem_kernel {Q : Polygon ℂ 4} {z : ℂ} (hz : z ∈
   exact div_pos (pow_pos (norm_pos_iff.mpr he) 2) (mul_pos (by norm_num) (hz k))
 
 /-- Discrete harmonic value `u^*(z; f) = (∑ k, ω_k f_k) / ℓ(z)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optValue (Q : Polygon ℂ 4) (z : ℂ) (f : Fin 4 → ℝ) : ℝ :=
   (∑ k : Fin 4, spokeWeight Q z k * f k) / cotWeightSum Q z
 
 theorem optValue_def (Q : Polygon ℂ 4) (z : ℂ) (f : Fin 4 → ℝ) :
-    optValue Q z f = (∑ k : Fin 4, spokeWeight Q z k * f k) / cotWeightSum Q z := rfl
+    optValue Q z f = (∑ k : Fin 4, spokeWeight Q z k * f k) / cotWeightSum Q z := by rfl
 
 /-- The `4 × 4` corner-block stiffness matrix `L'(z)` with quadratic form
 `fᵀ L'(z) f = ∑ k, ‖f_{k+1} s_k - f_k s_{k+1}‖^2 / (4 A_k)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def boundaryStiffnessMatrix (Q : Polygon ℂ 4) (z : ℂ) : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun i j =>
     ∑ k : Fin 4,
@@ -841,6 +858,7 @@ theorem dirichletEnergy_eq_quad_u (Q : Polygon ℂ 4) (z : ℂ) (u : ℝ) (f : F
   ring
 
 /-- The `4 × 4` Schur complement stiffness matrix `L^*(z) = L'(z) - ℓ(z)^{-1} l l^T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def schurMatrix (Q : Polygon ℂ 4) (z : ℂ) : Matrix (Fin 4) (Fin 4) ℝ :=
   boundaryStiffnessMatrix Q z - (cotWeightSum Q z)⁻¹ •
     Matrix.vecMulVec (fun k => -spokeWeight Q z k) (fun k => -spokeWeight Q z k)
@@ -855,11 +873,12 @@ theorem schurMatrix_isSymm (Q : Polygon ℂ 4) (z : ℂ) : (schurMatrix Q z).IsS
   ring
 
 /-- Reduced Dirichlet energy `E_D^*(z; f) = E_D(z, u^*(z; f); f)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optEnergy (Q : Polygon ℂ 4) (z : ℂ) (f : Fin 4 → ℝ) : ℝ :=
   dirichletEnergy Q z (optValue Q z f) f
 
 theorem optEnergy_def (Q : Polygon ℂ 4) (z : ℂ) (f : Fin 4 → ℝ) :
-    optEnergy Q z f = dirichletEnergy Q z (optValue Q z f) f := rfl
+    optEnergy Q z f = dirichletEnergy Q z (optValue Q z f) f := by rfl
 
 /-- Completing the square in `u`: `E_D(z, u; f) = E_D^*(z; f) + ℓ(z) (u - u^*)^2`. -/
 theorem dirichletEnergy_eq_optEnergy_add {Q : Polygon ℂ 4} {z : ℂ} (u : ℝ) (f : Fin 4 → ℝ)

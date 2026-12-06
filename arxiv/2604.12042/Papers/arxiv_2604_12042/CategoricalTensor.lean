@@ -2,10 +2,10 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Trajan Murphy, "Karhunen Loève Expansions
-   of Hilbert Space-Valued Random Elements", arXiv:2604.12042, https://arxiv.org/abs/2604.12042.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
-   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   of Hilbert Space-Valued Random Elements", arXiv:2604.12042 (v1),
+   https://arxiv.org/abs/2604.12042. Original paper copyright (c) 2026 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
@@ -47,8 +47,8 @@ standard Lean axioms, together with the continuity analysis of the bilinear tens
 ## Source correspondence
 
 - `Appendix.tex`:
-  - `\label{Tensor Product Commutative Diagram}`: `innerTensorLift`, `innerTensorLift_tmul`,
-    `innerTensorLift_comp_tmul`
+  - Equation (5) (Tensor Product Commutative Diagram, lines 9–17): `innerTensorLift`,
+    `innerTensorLift_tmul`, `innerTensorLift_comp_tmul`
   - Lines 19–22 ($\otimes$ and $T_N$): `continuous_tmul_alg`, `continuous_tmul_hilbertTensor`,
     `T_partial`, `tendsto_T_partial`, `T_partial_l2_converges`
   - Line 24 ($S_N$ and failure of universal property in $\mathbf{Hilb}$): `S_alg`, `S_compl`,
@@ -95,14 +95,14 @@ theorem innerTensorLift_def :
     innerTensorLift H = TensorProduct.lift (innerₗ H) := by
   rfl
 
-/-- Commutativity of Diagram `\eqref{Tensor Product Commutative Diagram}` on elementary tensors:
+/-- Commutativity of Diagram (5) (`Appendix.tex`, lines 9–17) on elementary tensors:
 $\varphi(u \otimes v) = \langle u, v \rangle_{\mathcal{H}}$. -/
 @[simp, grind =]
 theorem innerTensorLift_tmul (u v : H) :
     innerTensorLift H (u ⊗ₜ[ℝ] v) = ⟪u, v⟫_ℝ := by
   simp [innerTensorLift_def]
 
-/-- Commutativity of Diagram `\eqref{Tensor Product Commutative Diagram}` as maps on
+/-- Commutativity of Diagram (5) (`Appendix.tex`, lines 9–17) as maps on
 $\mathcal{H} \times \mathcal{H}$. -/
 theorem innerTensorLift_comp_tmul :
     (fun p : H × H ↦ innerTensorLift H (p.1 ⊗ₜ[ℝ] p.2)) = fun p : H × H ↦ ⟪p.1, p.2⟫_ℝ := by
@@ -131,6 +131,7 @@ theorem continuous_tmul_hilbertTensor :
 
 /-- Partial sums $T_N = \sum_{n=1}^N \frac{1}{n}(e_n, e_n) \in \mathcal{H} \times \mathcal{H}$ from
 `Appendix.tex` lines 21–22. -/
+@[nolint defsWithUnderscore]
 noncomputable def T_partial (e : ℕ → H) (N : ℕ) : H × H :=
   ∑ n ∈ Finset.Icc 1 N, (1 / (n : ℝ)) • (e n, e n)
 
@@ -141,6 +142,7 @@ theorem T_partial_def (e : ℕ → H) (N : ℕ) :
 
 /-- Algebraic diagonal tensor partial sums $S_N = \sum_{n=1}^N \frac{1}{n} e_n \otimes e_n \in
 \mathcal{H} \otimes_{\mathbb{R}} \mathcal{H}$ from `Appendix.tex` line 24. -/
+@[nolint defsWithUnderscore]
 noncomputable def S_alg (e : ℕ → H) (N : ℕ) : H ⊗[ℝ] H :=
   ∑ n ∈ Finset.Icc 1 N, (1 / (n : ℝ)) • (e n ⊗ₜ[ℝ] e n)
 
@@ -151,6 +153,7 @@ theorem S_alg_def (e : ℕ → H) (N : ℕ) :
 
 /-- Completed Hilbert-tensor partial sums $S_N = \sum_{n=1}^N \frac{1}{n} e_n \otimes e_n \in
 \mathcal{H} \widehat{\otimes} \mathcal{H}$ from `Appendix.tex` line 24. -/
+@[nolint defsWithUnderscore]
 noncomputable def S_compl (e : ℕ → H) (N : ℕ) : HilbertTensor ℝ H H :=
   ∑ n ∈ Finset.Icc 1 N, (1 / (n : ℝ)) • HilbertTensor.tmul ℝ (e n) (e n)
 

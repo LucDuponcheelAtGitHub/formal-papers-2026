@@ -12,6 +12,8 @@ module
 
 public import Papers.arxiv_2602_08435.QualitativeRepresentation
 public import Papers.arxiv_2602_08435.StateSpaceAndNyquist
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
@@ -217,12 +219,12 @@ noncomputable def caseStudy1Nonlinearity : PiecewiseNonlinearity 3 where
 $\overline{\mathbf{X}} = [0, 2, 7, 20]$, $\mathbf{m} = [0, 9/10, 5/24, 5/24]$, and
 $\overline{\mathbf{Y}}_d = [0, 0, -3]$. -/
 noncomputable def caseStudy1Profile : QualitativeProfile 3 where
-  X_bar := ![2, 7, 20]
+  xBar := ![2, 7, 20]
   hX_pos := by intro j; fin_cases j <;> norm_num
   hX_mono := by intro i j hij; fin_cases i <;> fin_cases j <;> simp_all <;> norm_num
   m₀ := 0
   m := ![9 / 10, 5 / 24, 5 / 24]
-  Y_d := ![0, 0, -3]
+  yJump := ![0, 0, -3]
 
 /-- The qualitative describing function $\tilde{F}(X)$ of the First Case Study. -/
 noncomputable def caseStudy1QualitativeDF (X : ℝ) : ℝ :=
@@ -360,9 +362,9 @@ theorem caseStudy1QualitativeDF_of_mem_Icc_seven_twenty {X : ℝ} (h7 : 7 ≤ X)
       qualitativeBranch_zero]
     simp only [caseStudy1Profile, Fin.mk_zero, Matrix.cons_val_zero]
     rw [rationalPhiKernel_of_ge_one (by norm_num)]; norm_num
-  have hX1 : caseStudy1Profile.X_bar ⟨1, by decide⟩ = 7 := rfl
+  have hX1 : caseStudy1Profile.xBar ⟨1, by decide⟩ = 7 := rfl
   have hm1 : caseStudy1Profile.m ⟨1, by decide⟩ = 5 / 24 := rfl
-  have hY1 : caseStudy1Profile.Y_d ⟨1, by decide⟩ = 0 := rfl
+  have hY1 : caseStudy1Profile.yJump ⟨1, by decide⟩ = 0 := rfl
   rw [hX1, hm1, hY1, hF1_7, rationalPhiKernel_of_ge_one (by linarith : 1 ≤ X / 7), one_div_div]
   ring
 
@@ -384,9 +386,9 @@ theorem caseStudy1QualitativeDF_of_gt_twenty {X : ℝ} (h20 : 20 < X) :
     rw [← qualitativeDF_eq_branch_on_Icc caseStudy1Profile isQualitativePhiKernel_rationalPhiKernel
       (j := 1) (by decide) (by norm_num [caseStudy1Profile]) (by norm_num [caseStudy1Profile])]
     exact caseStudy1QualitativeDF_twenty
-  have hX2 : caseStudy1Profile.X_bar ⟨2, by decide⟩ = 20 := rfl
+  have hX2 : caseStudy1Profile.xBar ⟨2, by decide⟩ = 20 := rfl
   have hm2 : caseStudy1Profile.m ⟨2, by decide⟩ = 5 / 24 := rfl
-  have hY2 : caseStudy1Profile.Y_d ⟨2, by decide⟩ = -3 := rfl
+  have hY2 : caseStudy1Profile.yJump ⟨2, by decide⟩ = -3 := rfl
   rw [hX2, hm2, hY2, hF2_20, rationalPhiKernel_of_ge_one (by linarith : 1 ≤ X / 20), one_div_div]
   ring
 
@@ -665,6 +667,15 @@ theorem exists_isSelfSustaining_caseStudy1ExactDF_case_b :
     rw [isSelfSustaining_caseStudy1Transfer_iff_of_pos (by norm_num) caseStudy1Freq_pos]
     exact ⟨rfl, hFX₂.trans caseStudy1GainMargin_two_point_five.symm⟩
 
+private theorem caseStudy1ExactDF_inj_on_Ioo_two_seven {k X₁ Y : ℝ} (hk : 0 < k)
+    (hX₁ : X₁ ∈ Set.Ioo (2 : ℝ) 7) (hY : Y ∈ Set.Ioo (2 : ℝ) 7)
+    (hSS₁ : IsSelfSustaining caseStudy1ExactDF (caseStudy1Transfer k) caseStudy1Freq X₁)
+    (hSSY : IsSelfSustaining caseStudy1ExactDF (caseStudy1Transfer k) caseStudy1Freq Y) :
+    Y = X₁ := by
+  rw [isSelfSustaining_caseStudy1Transfer_iff_of_pos hk caseStudy1Freq_pos] at hSS₁ hSSY
+  exact strictMonoOn_caseStudy1ExactDF_Icc_two_seven.injOn
+    ⟨hY.1.le, hY.2.le⟩ ⟨hX₁.1.le, hX₁.2.le⟩ (hSSY.2.trans hSS₁.2.symm)
+
 /-- First Case Study, Working Condition (b) ($k = 5/2$, $\bar{K}^b = 2/5$): the exact describing
 function $F(X)$ has a unique ascending-branch self-sustaining solution $X_1^b \in (2, 7)$ (which
 is unstable) and a descending-branch self-sustaining solution $X_2^b \in (7, 20)$. -/
@@ -679,11 +690,8 @@ theorem exists_unique_isSelfSustaining_caseStudy1ExactDF_case_b :
       IsSelfSustaining caseStudy1ExactDF (caseStudy1Transfer (5 / 2)) caseStudy1Freq X₂) := by
   refine ⟨?_, ?_, ?_⟩
   · obtain ⟨X₁, hX₁, hSS₁⟩ := exists_isSelfSustaining_caseStudy1ExactDF_case_b.1
-    refine ⟨X₁, ⟨hX₁, hSS₁⟩, fun Y ⟨hY, hSSY⟩ ↦ ?_⟩
-    rw [isSelfSustaining_caseStudy1Transfer_iff_of_pos (by norm_num) caseStudy1Freq_pos]
-      at hSS₁ hSSY
-    exact strictMonoOn_caseStudy1ExactDF_Icc_two_seven.injOn
-      ⟨hY.1.le, hY.2.le⟩ ⟨hX₁.1.le, hX₁.2.le⟩ (hSSY.2.trans hSS₁.2.symm)
+    exact ⟨X₁, ⟨hX₁, hSS₁⟩, fun Y ⟨hY, hSSY⟩ ↦
+      caseStudy1ExactDF_inj_on_Ioo_two_seven (by norm_num) hX₁ hY hSS₁ hSSY⟩
   · intro X₁ hX₁ hSS₁
     rw [isSelfSustaining_caseStudy1Transfer_iff_of_pos (by norm_num) caseStudy1Freq_pos] at hSS₁
     rw [isUnstableLimitCycleIntersection_iff]
@@ -798,11 +806,8 @@ theorem exists_unique_isSelfSustaining_caseStudy1ExactDF_case_c_Ioo_two_seven :
         IsUnstableLimitCycleIntersection caseStudy1ExactDF (caseStudy1GainMargin 6) X₁) := by
   constructor
   · obtain ⟨X₁, hX₁, hSS₁⟩ := exists_isSelfSustaining_caseStudy1ExactDF_case_c
-    refine ⟨X₁, ⟨hX₁, hSS₁⟩, fun Y ⟨hY, hSSY⟩ ↦ ?_⟩
-    rw [isSelfSustaining_caseStudy1Transfer_iff_of_pos (by norm_num) caseStudy1Freq_pos]
-      at hSS₁ hSSY
-    exact strictMonoOn_caseStudy1ExactDF_Icc_two_seven.injOn
-      ⟨hY.1.le, hY.2.le⟩ ⟨hX₁.1.le, hX₁.2.le⟩ (hSSY.2.trans hSS₁.2.symm)
+    exact ⟨X₁, ⟨hX₁, hSS₁⟩, fun Y ⟨hY, hSSY⟩ ↦
+      caseStudy1ExactDF_inj_on_Ioo_two_seven (by norm_num) hX₁ hY hSS₁ hSSY⟩
   · intro X₁ hX₁ hSS₁
     rw [isSelfSustaining_caseStudy1Transfer_iff_of_pos (by norm_num) caseStudy1Freq_pos] at hSS₁
     rw [isUnstableLimitCycleIntersection_iff]
@@ -825,12 +830,12 @@ noncomputable def caseStudy2Nonlinearity : PiecewiseNonlinearity 3 where
 $\overline{\mathbf{X}} = [0, 3, 6, 10]$, $\mathbf{m} = [1, 0, 7/4, 0]$, and
 $\overline{\mathbf{Y}}_d = [0, 0, 0]$. -/
 noncomputable def caseStudy2Profile : QualitativeProfile 3 where
-  X_bar := ![3, 6, 10]
+  xBar := ![3, 6, 10]
   hX_pos := by intro j; fin_cases j <;> norm_num
   hX_mono := by intro i j hij; fin_cases i <;> fin_cases j <;> simp_all <;> norm_num
   m₀ := 1
   m := ![0, 7 / 4, 0]
-  Y_d := ![0, 0, 0]
+  yJump := ![0, 0, 0]
 
 /-- The qualitative describing function $\tilde{F}(X)$ of the Second Case Study. -/
 noncomputable def caseStudy2QualitativeDF (X : ℝ) : ℝ :=
@@ -949,9 +954,9 @@ theorem caseStudy2QualitativeDF_of_mem_Icc_six_ten {X : ℝ} (h6 : 6 ≤ X) (h10
       qualitativeBranch_zero]
     simp only [caseStudy2Profile, Fin.mk_zero, Matrix.cons_val_zero]
     rw [rationalPhiKernel_of_ge_one (by norm_num)]; norm_num
-  have hX1 : caseStudy2Profile.X_bar ⟨1, by decide⟩ = 6 := by simp [caseStudy2Profile]
+  have hX1 : caseStudy2Profile.xBar ⟨1, by decide⟩ = 6 := by simp [caseStudy2Profile]
   have hm1 : caseStudy2Profile.m ⟨1, by decide⟩ = 7 / 4 := by simp [caseStudy2Profile]
-  have hY1 : caseStudy2Profile.Y_d ⟨1, by decide⟩ = 0 := by simp [caseStudy2Profile]
+  have hY1 : caseStudy2Profile.yJump ⟨1, by decide⟩ = 0 := by simp [caseStudy2Profile]
   rw [hX1, hm1, hY1, hF1_6, rationalPhiKernel_of_ge_one (by linarith : 1 ≤ X / 6), one_div_div]
   ring
 
@@ -973,9 +978,9 @@ theorem caseStudy2QualitativeDF_of_ge_ten {X : ℝ} (h10 : 10 ≤ X) :
         isQualitativePhiKernel_rationalPhiKernel (j := 1) (by decide)
         (by norm_num [caseStudy2Profile]) (by norm_num [caseStudy2Profile])]
       exact caseStudy2QualitativeDF_ten
-    have hX2 : caseStudy2Profile.X_bar ⟨2, by decide⟩ = 10 := by simp [caseStudy2Profile]
+    have hX2 : caseStudy2Profile.xBar ⟨2, by decide⟩ = 10 := by simp [caseStudy2Profile]
     have hm2 : caseStudy2Profile.m ⟨2, by decide⟩ = 0 := by simp [caseStudy2Profile]
-    have hY2 : caseStudy2Profile.Y_d ⟨2, by decide⟩ = 0 := by simp [caseStudy2Profile]
+    have hY2 : caseStudy2Profile.yJump ⟨2, by decide⟩ = 0 := by simp [caseStudy2Profile]
     rw [hX2, hm2, hY2, hF2_10, rationalPhiKernel_of_ge_one (by linarith : 1 ≤ X / 10), one_div_div]
     ring
 

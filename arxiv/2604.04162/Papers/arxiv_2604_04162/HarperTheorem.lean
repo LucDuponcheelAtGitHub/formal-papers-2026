@@ -33,7 +33,7 @@ import TauCeti.Analysis.Fourier.LpSpace
 /-!
 # Repaired Harper's Theorem on Vertical Strips (`thm:Harper`)
 
-This module formalizes `thm_Harper` from Section 6 (`sec_ghosts`, L1116–1124) of
+This module formalizes `thm_Harper` from Section 6 (`sec_ghosts`, L1114–1122) of
 Fontinha–Buescu–Ramalho (`arXiv:2604.04162`) under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`): if $F$ is holomorphic on $\Omega_{-1, 1}$ and
 uniformly $L^2$-bounded on every compact subinterval of $(-1, 0)$ and $(0, 1)$, then $F$ admits
@@ -651,7 +651,7 @@ private lemma heatKernel_gaussian_fubini {f : ℝ → ℂ} {g : ℝ → ℂ} {σ
     _ = ∫ lam : ℝ, ∫ y : ℝ, F_prod (y, lam) := integral_integral_swap hprod_int
     _ = _ := integral_congr_ae (ae_of_all _ hrew_lam)
 
-/-- **Repaired Harper's Theorem** (`thm:Harper`, L1116–1124): if $F$ is holomorphic on
+/-- **Repaired Harper's Theorem** (`thm:Harper`, L1114–1122): if $F$ is holomorphic on
 $\Omega_{-1, 1}$ and uniformly square-integrable on every compact subinterval of $(-1, 0)$ and
 $(0, 1)$, then $F$ admits an absolutely continuous Laplace pair $(f_l, f_r)$ on $(-1, 0, 1)$
 whose difference produces a nulltemperature function

@@ -94,7 +94,7 @@ generation of the ideal is indispensable for localizing `I`-primality and `(I, J
 ## Source correspondence
 
 - `main.tex` (`arXiv:2602.18804v1`, Section 5):
-  - Proposition 5.3 (`\label{tklocalisations}`, lines 719–726):
+  - Proposition 5.3 (lines 719–726):
     `Papers.arxiv_2602_18804.IsIdealCoprime.localized`,
     `Papers.arxiv_2602_18804.IsIdealCoprime.localizedAtPrime`,
     `Papers.arxiv_2602_18804.IsIdealPairCoprime.localized`,
@@ -104,7 +104,7 @@ generation of the ideal is indispensable for localizing `I`-primality and `(I, J
     `Papers.arxiv_2602_18804.IsIdealPairPrime.localized`,
     `Papers.arxiv_2602_18804.IsIdealPairPrime.localizedAtPrime`, and
     `Papers.arxiv_2602_18804.PrimeLocalizationCounterexample`.
-  - Corollary 5.1(3) (`\label{did}`, line 750):
+  - Corollary 5.1(3) (line 750):
     `Papers.arxiv_2602_18804.IsCoprimeModule.localized`,
     `Papers.arxiv_2602_18804.IsCoprimeModule.localizedAtPrime`,
     `Papers.arxiv_2602_18804.IsWeaklyCoprimeModule.localized`,
@@ -116,7 +116,7 @@ generation of the ideal is indispensable for localizing `I`-primality and `(I, J
 
 ## Formalization Notes
 
-- Proposition 5.3 (`\label{tklocalisations}`, lines 719–726; detailed in
+- Proposition 5.3 (lines 719–726; detailed in
   `README.md#formalization-notes`): the source states without a finite-generation hypothesis
   that `I`-primality and `(I, J)`-primality pass to every prime localization `M_P`, appealing to
   Rotman's Lemma 4.87 (`Hom_R(R ⧸ I, M)_P ≅ Hom_{R_P}(R_P ⧸ I_P, M_P)`), which requires `I`
@@ -282,9 +282,11 @@ end GeneralSubmonoid
 namespace PrimeLocalizationCounterexample
 
 /-- Polynomial ring `ℚ[y, x₀, x₁, …]` (`none` encodes `y`, `some n` encodes `xₙ`). -/
+@[nolint defsWithUnderscore]
 abbrev PolyRing : Type := MvPolynomial (Option ℕ) ℚ
 
 /-- Evaluation homomorphism `ℚ[y, x₀, x₁, …] →ₐ[ℚ] ℚ[Y]` sending `y ↦ Y` and `xₙ ↦ 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def evalY : PolyRing →ₐ[ℚ] Polynomial ℚ :=
   MvPolynomial.aeval fun o : Option ℕ ↦ match o with
     | none => Polynomial.X
@@ -308,6 +310,7 @@ theorem evalY_X_some (n : ℕ) : evalY (MvPolynomial.X (some n)) = 0 := by
   simp [evalY]
 
 /-- Inclusion `ℚ[Y] →ₐ[ℚ] ℚ[y, x₀, x₁, …]` sending `Y ↦ y`. -/
+@[nolint defsWithUnderscore]
 noncomputable def liftY : Polynomial ℚ →ₐ[ℚ] PolyRing :=
   Polynomial.aeval (MvPolynomial.X none)
 
@@ -321,6 +324,7 @@ theorem liftY_X : liftY Polynomial.X = MvPolynomial.X none := by
   simp [liftY]
 
 /-- The non-finitely-generated prime ideal `P = (x₀, x₁, …)` in `ℚ[y, x₀, x₁, …]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def primeIdeal : Ideal PolyRing :=
   Ideal.span (Set.range fun n : ℕ ↦ MvPolynomial.X (some n))
 
@@ -424,6 +428,7 @@ theorem not_fg_primeIdeal : ¬ primeIdeal.FG := by
 
 /-- Coordinate-level ring homomorphism `PolyRing →+* TrivSqZeroExt ℚ ℚ`, sending `y ↦ k`,
 `xₙ ↦ ε` for `n < k`, and `xₙ ↦ 1` for `n ≥ k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def factorRingHom (k : ℕ) : PolyRing →+* TrivSqZeroExt ℚ ℚ :=
   (MvPolynomial.aeval fun o : Option ℕ ↦ match o with
     | none => TrivSqZeroExt.inl (k : ℚ)
@@ -439,7 +444,7 @@ theorem factorRingHom_def (k : ℕ) :
 
 /-- Coordinate module `ℚ[ε] / (ε²)` equipped with the `PolyRing`-module action induced by
 `factorRingHom k`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def FactorModule (_ : ℕ) : Type := TrivSqZeroExt ℚ ℚ
 
 /-- Definitional equality for `FactorModule`. -/
@@ -447,10 +452,12 @@ theorem FactorModule_def (k : ℕ) : FactorModule k = TrivSqZeroExt ℚ ℚ :=
   rfl
 
 /-- Additive group structure on `FactorModule k`, inherited from `TrivSqZeroExt ℚ ℚ`. -/
+@[nolint defsWithUnderscore]
 instance instAddCommGroupFactorModule (k : ℕ) : AddCommGroup (FactorModule k) :=
   inferInstanceAs (AddCommGroup (TrivSqZeroExt ℚ ℚ))
 
 /-- `PolyRing`-module structure on `FactorModule k` via `factorRingHom k`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instModulePolyRingFactorModule (k : ℕ) :
     Module PolyRing (FactorModule k) :=
   Module.compHom (TrivSqZeroExt ℚ ℚ) (factorRingHom k)
@@ -463,6 +470,7 @@ private lemma toDualNum_smul (k : ℕ) (p : PolyRing) (a : FactorModule k) :
   rfl
 
 /-- The product module `M = ∏_{k : ℕ} FactorModule k` over `PolyRing`. -/
+@[nolint defsWithUnderscore]
 abbrev CounterexampleModule : Type := ∀ k : ℕ, FactorModule k
 
 private lemma factorRingHom_X_some_eq_one {k n : ℕ} (hkn : k ≤ n) :

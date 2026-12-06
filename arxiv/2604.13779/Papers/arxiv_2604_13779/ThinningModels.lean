@@ -54,6 +54,9 @@ binomial thinning on a finite index type `ι` (`arXiv:2604.13779v3`, Section 4):
   `Papers.arxiv_2604_13779.iIndepFun.jointPGF_thinSum_indepThinMeasure_poissonMeasure`,
   `Papers.arxiv_2604_13779.covariance_thinSum_indepThinMeasure_of_ne`.
 * **Spread model and Poisson spread independence**: `Papers.arxiv_2604_13779.spreadSimplex`,
+  `Papers.arxiv_2604_13779.IsSpreadThinningModel`,
+  `Papers.arxiv_2604_13779.isSpreadThinningModel_spreadThinMeasure`,
+  `Papers.arxiv_2604_13779.IsSpreadThinningModel.eq_spreadThinMeasure`,
   `Papers.arxiv_2604_13779.spreadThinMeasure`, `Papers.arxiv_2604_13779.map_eval_spreadThinMeasure`,
   `Papers.arxiv_2604_13779.ae_sum_le_one_spreadThinMeasure`,
   `Papers.arxiv_2604_13779.spreadThinMeasure_real_both_one_of_ne`,
@@ -72,8 +75,7 @@ binomial thinning on a finite index type `ι` (`arXiv:2604.13779v3`, Section 4):
 
 ## Source correspondence
 
-* Section 4, Example 4.3 (`\label{example: inma independence}`) and Equation (10)
-  (`\label{equation: pgf Z independence}`): `Papers.arxiv_2604_13779.indepThinMeasure`,
+* Section 4, Example 4.3 and Equation (4.3): `Papers.arxiv_2604_13779.indepThinMeasure`,
   `Papers.arxiv_2604_13779.IsIndepThinningModel`,
   `Papers.arxiv_2604_13779.IsIndepThinningModel.eq_indepThinMeasure`,
   `Papers.arxiv_2604_13779.indepThinMeasure_real_both_one_of_ne`,
@@ -83,8 +85,9 @@ binomial thinning on a finite index type `ι` (`arXiv:2604.13779v3`, Section 4):
   `Papers.arxiv_2604_13779.jointPGF_indepThinMeasure_prod_fin`,
   `Papers.arxiv_2604_13779.iIndepFun.jointPGF_thinSum_indepThinMeasure_of_abs_le_one`,
   `Papers.arxiv_2604_13779.iIndepFun.jointPGF_thinSum_indepThinMeasure_poissonMeasure`.
-* Section 4, Example 4.4 (`\label{example: inma spread model}`), Equation (11)
-  (`\label{equation: pgf Z spread}`), and Equation (12) (`\label{equation: pgf Y spread}`):
+* Section 4, Example 4.4, Equation (4.4), and Equation (4.5):
+  `Papers.arxiv_2604_13779.IsSpreadThinningModel`,
+  `Papers.arxiv_2604_13779.IsSpreadThinningModel.eq_spreadThinMeasure`,
   `Papers.arxiv_2604_13779.spreadSimplex`, `Papers.arxiv_2604_13779.spreadThinMeasure`,
   `Papers.arxiv_2604_13779.map_eval_spreadThinMeasure`,
   `Papers.arxiv_2604_13779.ae_sum_le_one_spreadThinMeasure`,
@@ -255,6 +258,7 @@ variable {ι : Type*} [Fintype ι]
 /-- Canonical single-trial independence thinning law
 $\bigotimes_{i \in \iota} \mathrm{Ber}(\beta_i)$ on `ι → ℕ` with mutually independent Bernoulli
 coordinates of parameters `β i`. -/
+@[nolint defsWithUnderscore]
 def indepThinMeasure (β : ι → unitInterval) : Measure (ι → ℕ) :=
   Measure.pi fun i ↦ Ber((1 : ℕ), 0, β i)
 
@@ -435,6 +439,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Standard simplex parameter on `Option ι` assigning weight `β i` to each active cell `some i`
 and residual weight `1 - ∑ i, (β i : ℝ)` to the inactive cell `none`. -/
+@[nolint defsWithUnderscore]
 def spreadSimplex (β : ι → unitInterval) (hβ : ∑ i : ι, (β i : ℝ) ≤ 1) :
     StdSimplex ℝ≥0 (Option ι) where
   weights := Finsupp.equivFunOnFinite.symm fun o ↦
@@ -472,6 +477,7 @@ private lemma multinomialCellProbability_spreadSimplex_some (β : ι → unitInt
 /-- Single-trial multinomial spread thinning law on `ι → ℕ`, defined by projecting the one-trial
 multinomial measure on `Option ι` with parameter `spreadSimplex β hβ` onto the active cells
 `some i`. -/
+@[nolint defsWithUnderscore]
 def spreadThinMeasure (β : ι → unitInterval) (hβ : ∑ i : ι, (β i : ℝ) ≤ 1) : Measure (ι → ℕ) :=
   (TauCeti.Probability.multinomialMeasure 1 (spreadSimplex β hβ)).map (fun k i ↦ k (some i))
 
@@ -989,5 +995,266 @@ theorem covariance_thinSum_spreadThinMeasure_of_ne {Ω : Type*} [MeasurableSpace
   ring
 
 end SpreadModel
+
+/-! ### Abstract multinomial spread thinning predicate and uniqueness -/
+
+section SpreadModelPredicate
+
+variable {ι : Type*} [Fintype ι]
+
+/-- `IsSpreadThinningModel ζ β` states that a probability measure `ζ` on `ι → ℕ` concentrates
+almost surely on vectors with at most one active entry (`∑ i, z i ≤ 1`, i.e., at most one
+coordinate equals `1` and all others equal `0`) and has marginal distributions `Ber(β i)`. -/
+structure IsSpreadThinningModel (ζ : Measure (ι → ℕ)) (β : ι → unitInterval) : Prop where
+  /-- `ζ` is a probability measure. -/
+  isProbabilityMeasure : IsProbabilityMeasure ζ
+  /-- Almost surely under `ζ`, at most one coordinate equals `1` and all others equal `0`. -/
+  ae_sum_le_one : ∀ᵐ z ∂ζ, ∑ i : ι, z i ≤ 1
+  /-- Marginal `Ber(β i)` distribution of each coordinate evaluation `z ↦ z i`. -/
+  map_eval : ∀ i : ι, ζ.map (fun z ↦ z i) = Ber((1 : ℕ), 0, β i)
+
+@[simp, grind =]
+theorem isSpreadThinningModel_iff (ζ : Measure (ι → ℕ)) (β : ι → unitInterval) :
+    IsSpreadThinningModel ζ β ↔
+      IsProbabilityMeasure ζ ∧
+      (∀ᵐ z ∂ζ, ∑ i : ι, z i ≤ 1) ∧
+      ∀ i : ι, ζ.map (fun z ↦ z i) = Ber((1 : ℕ), 0, β i) :=
+  ⟨fun h ↦ ⟨h.1, h.2, h.3⟩, fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, h₃⟩⟩
+
+/-- Under `IsSpreadThinningModel ζ β`, coordinate `i` has law `Ber(β i)`. -/
+theorem IsSpreadThinningModel.hasLaw_eval {ζ : Measure (ι → ℕ)} {β : ι → unitInterval}
+    (h : IsSpreadThinningModel ζ β) (i : ι) :
+    HasLaw (fun z : ι → ℕ ↦ z i) Ber((1 : ℕ), 0, β i) ζ :=
+  ⟨(measurable_pi_apply i).aemeasurable, h.map_eval i⟩
+
+/-- Under `IsSpreadThinningModel ζ β`, coordinate `i` equals `1` with probability `(β i : ℝ)`. -/
+theorem IsSpreadThinningModel.measureReal_eq_one {ζ : Measure (ι → ℕ)} {β : ι → unitInterval}
+    (h : IsSpreadThinningModel ζ β) (i : ι) :
+    ζ.real {z | z i = 1} = (β i : ℝ) := by
+  have := h.isProbabilityMeasure
+  have hlaw := (h.hasLaw_eval i).measureReal_eq (p := fun k : ℕ ↦ k = 1)
+    (measurableSet_singleton 1)
+  simpa only [Set.ofPred_eq_eq_singleton, bernoulliMeasure_nat_real_singleton_one] using hlaw
+
+/-- Under `IsSpreadThinningModel ζ β`, every coordinate almost surely takes values in `{0, 1}`. -/
+theorem IsSpreadThinningModel.ae_le_one {ζ : Measure (ι → ℕ)} {β : ι → unitInterval}
+    (h : IsSpreadThinningModel ζ β) :
+    ∀ᵐ z ∂ζ, ∀ i : ι, z i ≤ 1 := by
+  filter_upwards [h.ae_sum_le_one] with z hz i
+  exact (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i)).trans hz
+
+/-- Under `IsSpreadThinningModel ζ β`, distinct coordinates `i ≠ j` cannot be simultaneously active:
+`ζ.real {z | z i = 1 ∧ z j = 1} = 0`. -/
+theorem IsSpreadThinningModel.measureReal_both_one_of_ne {ζ : Measure (ι → ℕ)}
+    {β : ι → unitInterval} (h : IsSpreadThinningModel ζ β) {i j : ι} (hij : i ≠ j) :
+    ζ.real {z | z i = 1 ∧ z j = 1} = 0 := by
+  classical
+  have hnull : ζ {z | z i = 1 ∧ z j = 1} = 0 := by
+    refine measure_mono_null (fun z hz ↦ ?_) (ae_iff.mp h.ae_sum_le_one)
+    simp only [Set.mem_ofPred_eq] at hz ⊢
+    have hpair_le : ∑ k ∈ ({i, j} : Finset ι), z k ≤ ∑ k : ι, z k :=
+      Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+    rw [Finset.sum_pair hij, hz.1, hz.2] at hpair_le
+    omega
+  rw [measureReal_def, hnull, ENNReal.toReal_zero]
+
+/-- Any `IsSpreadThinningModel ζ β` automatically satisfies $\sum_{i \in \iota} \beta_i \le 1$. -/
+theorem IsSpreadThinningModel.sum_le_one {ζ : Measure (ι → ℕ)} {β : ι → unitInterval}
+    (h : IsSpreadThinningModel ζ β) :
+    ∑ i : ι, (β i : ℝ) ≤ 1 := by
+  have := h.isProbabilityMeasure
+  let S : Set (ι → ℕ) := {z | ∑ i : ι, z i ≤ 1}
+  have hS_meas : MeasurableSet S :=
+    (Finset.measurable_sum Finset.univ fun i _ ↦ measurable_pi_apply i) measurableSet_Iic
+  have hS_compl : ζ Sᶜ = 0 := ae_iff.mp h.ae_sum_le_one
+  let E : ι → Set (ι → ℕ) := fun i ↦ {z | z i = 1} ∩ S
+  have hE_meas : ∀ i : ι, MeasurableSet (E i) := fun i ↦
+    (measurable_pi_apply i (measurableSet_singleton 1)).inter hS_meas
+  have hE_disj : Pairwise fun i j ↦ Disjoint (E i) (E j) := by
+    intro i j hij
+    rw [Set.disjoint_left]
+    intro z hzi hzj
+    classical
+    have hpair : ∑ k ∈ ({i, j} : Finset ι), z k ≤ ∑ k : ι, z k :=
+      Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+    simp only [E, S, Set.mem_inter_iff, Set.mem_ofPred_eq] at hzi hzj
+    rw [Finset.sum_pair hij, hzi.1, hzj.1] at hpair
+    omega
+  have hE_real (i : ι) : ζ.real (E i) = (β i : ℝ) := by
+    rw [← h.measureReal_eq_one i, measureReal_def, measureReal_def,
+      measure_inter_conull hS_compl]
+  calc
+    ∑ i : ι, (β i : ℝ) = ∑ i ∈ Finset.univ, ζ.real (E i) :=
+      Finset.sum_congr rfl fun i _ ↦ (hE_real i).symm
+    _ = ζ.real (⋃ i ∈ Finset.univ, E i) := by
+      rw [measureReal_biUnion_finset (fun i _ j _ hij ↦ hE_disj hij) fun i _ ↦ hE_meas i]
+    _ ≤ ζ.real Set.univ := measureReal_mono (Set.subset_univ _)
+    _ = 1 := probReal_univ
+
+/-- `spreadThinMeasure β hβ` satisfies `IsSpreadThinningModel · β`. -/
+theorem isSpreadThinningModel_spreadThinMeasure (β : ι → unitInterval)
+    (hβ : ∑ i : ι, (β i : ℝ) ≤ 1) :
+    IsSpreadThinningModel (spreadThinMeasure β hβ) β :=
+  ⟨inferInstance, ae_sum_le_one_spreadThinMeasure β hβ, map_eval_spreadThinMeasure β hβ⟩
+
+/-- Uniqueness of the spread thinning model: `IsSpreadThinningModel ζ β` uniquely determines
+`ζ = spreadThinMeasure β h.sum_le_one`. -/
+theorem IsSpreadThinningModel.eq_spreadThinMeasure {ζ : Measure (ι → ℕ)} {β : ι → unitInterval}
+    (h : IsSpreadThinningModel ζ β) :
+    ζ = spreadThinMeasure β h.sum_le_one := by
+  classical
+  have := h.isProbabilityMeasure
+  let hβ := h.sum_le_one
+  let μ := spreadThinMeasure β hβ
+  let S : Set (ι → ℕ) := {z | ∑ i : ι, z i ≤ 1}
+  have hS_meas : MeasurableSet S :=
+    (Finset.measurable_sum Finset.univ fun i _ ↦ measurable_pi_apply i) measurableSet_Iic
+  have hS_compl : ζ Sᶜ = 0 := ae_iff.mp h.ae_sum_le_one
+  have hμS_compl : μ Sᶜ = 0 := ae_iff.mp (ae_sum_le_one_spreadThinMeasure β hβ)
+  have hsingle (i : ι) : ζ {Pi.single i 1} = μ {Pi.single i 1} := by
+    have hset : ({Pi.single i 1} : Set (ι → ℕ)) = {w | w i = 1} ∩ S := by
+      ext w
+      simp only [Set.mem_singleton_iff, Set.mem_inter_iff, Set.mem_ofPred_eq, S]
+      constructor
+      · rintro rfl
+        refine ⟨by simp, ?_⟩
+        simp only [Finset.sum_pi_single', Finset.mem_univ, ↓reduceIte, le_refl]
+      · rintro ⟨hwi, hsum⟩
+        ext j
+        by_cases hji : j = i
+        · subst hji; simpa using hwi
+        · simp only [Pi.single_eq_of_ne hji]
+          have hpair : ∑ k ∈ ({i, j} : Finset ι), w k ≤ ∑ k : ι, w k :=
+            Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+          rw [Finset.sum_pair (Ne.symm hji), hwi] at hpair
+          omega
+    have hL : ζ {Pi.single i 1} = ζ {w | w i = 1} := by
+      rw [hset, measure_inter_conull hS_compl]
+    have h1 : ζ.real {w | w i = 1} = μ.real {Pi.single i 1} := by
+      rw [h.measureReal_eq_one i, spreadThinMeasure_real_singleton_single]
+    rw [hL, ← ENNReal.ofReal_toReal (measure_ne_top ζ {w | w i = 1}),
+      ← ENNReal.ofReal_toReal (measure_ne_top μ {Pi.single i 1}),
+      ← measureReal_def, ← measureReal_def, h1]
+  have hzero : ζ {0} = μ {0} := by
+    let T : Set (ι → ℕ) := {0} ∪ ⋃ i : ι, {Pi.single i 1}
+    have hT_eq : S = T := by
+      ext w
+      simp only [S, T, Set.mem_ofPred_eq, Set.mem_union, Set.mem_singleton_iff, Set.mem_iUnion]
+      constructor
+      · intro hw
+        interval_cases hsum : ∑ i : ι, w i
+        · left; ext i; exact Finset.sum_eq_zero_iff.mp hsum i (Finset.mem_univ i)
+        · right
+          have hex : ∃ i : ι, w i ≠ 0 := by
+            by_contra hall
+            push Not at hall
+            have : ∑ i : ι, w i = 0 := Finset.sum_eq_zero fun i _ ↦ hall i
+            omega
+          obtain ⟨i, hi⟩ := hex
+          refine ⟨i, ?_⟩
+          have hwi_le : w i ≤ 1 :=
+            (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i)).trans hsum.le
+          have hwi : w i = 1 := by omega
+          ext j
+          by_cases hji : j = i
+          · subst hji; simpa using hwi
+          · simp only [Pi.single_eq_of_ne hji]
+            have hpair : ∑ k ∈ ({i, j} : Finset ι), w k ≤ ∑ k : ι, w k :=
+              Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+            rw [Finset.sum_pair (Ne.symm hji), hwi, hsum] at hpair
+            omega
+      · rintro (rfl | ⟨i, rfl⟩)
+        · simp
+        · simp
+    have hdisj_zero : Disjoint ({0} : Set (ι → ℕ)) (⋃ i : ι, {Pi.single i 1}) := by
+      rw [Set.disjoint_left]
+      rintro w hw hU
+      rw [Set.mem_singleton_iff] at hw
+      rw [Set.mem_iUnion] at hU
+      rcases hU with ⟨i, hi⟩
+      rw [Set.mem_singleton_iff] at hi
+      have := congrFun (hw.symm.trans hi) i
+      simp at this
+    have hdisj_pi :
+        Pairwise fun i j ↦ Disjoint ({Pi.single i 1} : Set (ι → ℕ)) {Pi.single j 1} := by
+      intro i j hij
+      rw [Set.disjoint_singleton]
+      intro heq
+      have := congrFun heq i
+      simp [hij] at this
+    have hS_real (ν : Measure (ι → ℕ)) [IsProbabilityMeasure ν] (hν : ν Sᶜ = 0) :
+        ν.real S = 1 := by
+      rw [measureReal_def, prob_compl_eq_zero_iff hS_meas |>.mp hν, ENNReal.toReal_one]
+    have hsum_real (ν : Measure (ι → ℕ)) [IsProbabilityMeasure ν] (hν : ν Sᶜ = 0) :
+        ν.real {0} + ∑ i : ι, ν.real {Pi.single i 1} = 1 := by
+      have hU : (⋃ i ∈ (Finset.univ : Finset ι), ({Pi.single i 1} : Set (ι → ℕ))) =
+          ⋃ i : ι, {Pi.single i 1} := by simp
+      rw [← measureReal_biUnion_finset (fun i _ j _ hij ↦ hdisj_pi hij)
+        (fun i _ ↦ measurableSet_singleton _), hU,
+        ← measureReal_union (μ := ν) hdisj_zero
+          (MeasurableSet.iUnion fun _ ↦ measurableSet_singleton _)]
+      change ν.real T = 1
+      rw [← hT_eq, hS_real ν hν]
+    have hz := hsum_real ζ hS_compl
+    have hm := hsum_real μ hμS_compl
+    have hsingle_real : ∀ i : ι, ζ.real {Pi.single i 1} = μ.real {Pi.single i 1} := fun i ↦ by
+      rw [measureReal_def, measureReal_def, hsingle i]
+    have hzero_real : ζ.real {0} = μ.real {0} := by
+      simp_rw [hsingle_real] at hz
+      linarith
+    rw [← ENNReal.ofReal_toReal (measure_ne_top ζ {0}),
+      ← ENNReal.ofReal_toReal (measure_ne_top μ {0}),
+      ← measureReal_def, ← measureReal_def, hzero_real]
+  refine Measure.ext_of_singleton fun z ↦ ?_
+  by_cases hlt : 1 < ∑ i : ι, z i
+  · have hz_null : ζ {z} = 0 :=
+      measure_mono_null (fun w hw ↦ by
+        simp only [Set.mem_singleton_iff] at hw; subst hw
+        exact not_le.mpr hlt) hS_compl
+    rw [hz_null, spreadThinMeasure_singleton_of_one_lt_sum β hβ hlt]
+  · have hle : ∑ i : ι, z i ≤ 1 := Nat.le_of_not_lt hlt
+    interval_cases hsum : ∑ i : ι, z i
+    · have hz0 : z = 0 := by ext i; exact Finset.sum_eq_zero_iff.mp hsum i (Finset.mem_univ i)
+      rw [hz0]; exact hzero
+    · have hex : ∃ i : ι, z i ≠ 0 := by
+        by_contra hall; push Not at hall
+        have : ∑ i : ι, z i = 0 := Finset.sum_eq_zero fun i _ ↦ hall i
+        omega
+      obtain ⟨i, hi⟩ := hex
+      have hzi_le : z i ≤ 1 :=
+        (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i)).trans hsum.le
+      have hzi : z i = 1 := by omega
+      have hz_eq : z = Pi.single i 1 := by
+        ext j
+        by_cases hji : j = i
+        · subst hji; simpa using hzi
+        · simp only [Pi.single_eq_of_ne hji]
+          have hpair : ∑ k ∈ ({i, j} : Finset ι), z k ≤ ∑ k : ι, z k :=
+            Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+          rw [Finset.sum_pair (Ne.symm hji), hzi, hsum] at hpair
+          omega
+      rw [hz_eq]; exact hsingle i
+
+/-- A measure on `ι → ℕ` satisfies `IsSpreadThinningModel ζ β` if and only if
+`∑ i, (β i : ℝ) ≤ 1` and `ζ = spreadThinMeasure β hβ`. -/
+theorem isSpreadThinningModel_iff_exists (ζ : Measure (ι → ℕ)) (β : ι → unitInterval) :
+    IsSpreadThinningModel ζ β ↔ ∃ hβ : ∑ i : ι, (β i : ℝ) ≤ 1, ζ = spreadThinMeasure β hβ :=
+  ⟨fun h ↦ ⟨h.sum_le_one, h.eq_spreadThinMeasure⟩,
+   fun ⟨hβ, hζ⟩ ↦ hζ ▸ isSpreadThinningModel_spreadThinMeasure β hβ⟩
+
+/-- Under `IsSpreadThinningModel ζ β`, the zero vector has mass `1 - ∑ i, (β i : ℝ)`. -/
+theorem IsSpreadThinningModel.measureReal_singleton_zero {ζ : Measure (ι → ℕ)}
+    {β : ι → unitInterval} (h : IsSpreadThinningModel ζ β) :
+    ζ.real {0} = 1 - ∑ i : ι, (β i : ℝ) := by
+  rw [h.eq_spreadThinMeasure, spreadThinMeasure_real_singleton_zero]
+
+/-- Multivariate probability-generating function of any `IsSpreadThinningModel ζ β`:
+$\mathrm{pgf}_{\mathbf{Z}}(u) = 1 - \sum_{i \in \iota} \beta_i + \sum_{i \in \iota} \beta_i u_i$. -/
+theorem IsSpreadThinningModel.jointPGF_eq {ζ : Measure (ι → ℕ)} {β : ι → unitInterval}
+    (h : IsSpreadThinningModel ζ β) (u : ι → ℝ) :
+    jointPGF id ζ u = 1 - (∑ i : ι, (β i : ℝ)) + ∑ i : ι, (β i : ℝ) * u i := by
+  rw [h.eq_spreadThinMeasure, jointPGF_spreadThinMeasure]
+
+end SpreadModelPredicate
 
 end Papers.arxiv_2604_13779

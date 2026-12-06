@@ -37,10 +37,13 @@ repository and contain no formal mathematical claims in `main.tex`.
 | `Papers/arxiv_2605_01721/TokenAutomaton.lean` | Prefix-token LTL encoding, explicit `FinProcess`, single-pass breakpoint automaton, and linear configuration length bounds |
 | `Papers/arxiv_2605_01721/TokenLasso.lean` | Exact soundness and completeness of the single-pass token breakpoint lasso characterization |
 | `Papers/arxiv_2605_01721/ModelCheckPSPACE.lean` | Turing-machine `Cslib.Complexity.PSPACE` membership of explicit LTL model checking via Savitch's algorithm |
-| `Papers/arxiv_2605_01721/PSPACE.lean` | Polynomial-time Daisy reduction and `Cslib.Complexity.PSPACE` membership of R-∃ASP (`thm:easp-pspace`) |
-| `Papers/arxiv_2605_01721/TofuPSPACE.lean` | Polynomial-time parallel-composition reduction and `Cslib.Complexity.PSPACE` membership of Tofu model checking (Remark, `main.tex:496-502`) |
-| `Papers/arxiv_2605_01721/Witnesses.lean` | Non-degenerate intended-domain joint-hypothesis witnesses across `ThreatModel`, fault gadgets, composability, `RExistsASP`, and `TofuModelCheckValid` |
-| `Papers/arxiv_2605_01721.lean` | Umbrella module re-exporting all submodules |
+| `Papers/arxiv_2605_01721/LTLSimProcess.lean` | Cyclic bit-stream `FinProcess` (`simProcess`) and polynomial-time LTL formula combinators |
+| `Papers/arxiv_2605_01721/LTLModelCheckHardness.lean` | Turing-machine `PSPACE`-hardness of explicit LTL model checking (`ltlModelCheckViolation_pspaceHard`, `ltlModelCheckValid_pspaceHard`) via Cook–Levin tableau reduction |
+| `Papers/arxiv_2605_01721/CompModelCheck.lean` | Variable-arity parallel-composition breakpoint automaton, lasso characterization, and linear bit-length bounds |
+| `Papers/arxiv_2605_01721/CompModelCheckPSPACE.lean` | Turing-machine `Cslib.Complexity.PSPACE` membership of variable-arity parallel-composition LTL model checking (`CompMCViolation`, `CompMCValid`) |
+| `Papers/arxiv_2605_01721/PSPACE.lean` | Polynomial-time Daisy and variable-arity composition reductions proving `Cslib.Complexity.PSPACE` membership and `LTLModelCheckViolation` reducibility of full `RExistsASP` (`def:threat`, `thm:easp-pspace`) |
+| `Papers/arxiv_2605_01721/TofuPSPACE.lean` | Variable-arity multi-gadget `TofuModelCheckValid` (`P ∥ G₀ ∥ ⋯ ∥ G_j ⊨ φ`), binary specialization `TofuBinaryModelCheckValid`, and `Cslib.Complexity.PSPACE` upper bounds and `LTLModelCheckValid` reducibility (Remark, `main.tex:469-474, 496-502`) |
+| `Papers/arxiv_2605_01721/Witnesses.lean` | Non-degenerate intended-domain joint-hypothesis witnesses across `ThreatModel`, fault gadgets, composability, `RExistsASP`, `TofuBinaryModelCheckValid`, and multi-gadget `TofuModelCheckValid` |
 
 ## Paper-to-Lean Mapping
 
@@ -54,9 +57,9 @@ repository and contain no formal mathematical claims in `main.tex`.
 | Definition `def:channel` (L312–342): Channel Process | `ChannelAction`, `Channel`, `BoundedBuf`, `channelTr`, `channelProcess` |
 | Definition `def:composition` (L350–389): Asynchronous Composition | `Process.composeTr`, `Process.compose`, `composeFin` |
 | Theorem `thm:proc-ba` (L406–410): Process–BA Correspondence | `Process.toBuchi`, `Process.mem_language_toBuchi_iff`, `Process.toLabelBuchi`, `Process.mem_language_toLabelBuchi_iff`, `buchiToProcess`, `mem_language_iff_buchiToProcess` |
-| Definition `def:threat` (L432–443): Threat Model & R-∃ASP | `daisyProcess`, `Process.daisy`, `exists_attacker_iff_daisy`, `ThreatModel`, `ThreatModel.HasAttack`, `RExistsASP`, `mem_rExistsASP_iff_hasAttack` |
-| Theorem `thm:easp-pspace` (L477–494): R-∃ASP Reduction & PSPACE | `ThreatModel.hasAttack_iff_not_buchi_le`, `rExistsASP_polyTimeReducible_ltlModelCheck`, `rExistsASP_mem_PSPACE` |
-| Remark (L496–502): `Gadget(Q) ⊆ Daisy(Q)` & Tofu MC in PSPACE | `dropGadget_subset_daisy`, `replayGadget_subset_daisy`, `reorderGadget_subset_daisy`, `tofuModelCheck_polyTimeReducible_ltlModelCheck`, `tofuModelCheck_mem_PSPACE` |
+| Definition `def:threat` (L432–443): Threat Model & R-∃ASP | `daisyProcess`, `Process.daisy`, `exists_attacker_iff_daisy`, `ThreatModel`, `ThreatModel.HasAttack`, `RExistsASPInstance.IsThreatModel`, `RExistsASP`, `mem_rExistsASP_iff_hasAttack` |
+| Theorem `thm:easp-pspace` (L477–494): R-∃ASP Reduction & PSPACE | `ThreatModel.hasAttack_iff_not_buchi_le`, `rExistsASPCleanValid_mem_PSPACE`, `rExistsASPNontrivial_mem_PSPACE`, `rExistsASPDaisy_polyTimeReducible_ltlModelCheck`, `rExistsASPDaisy_mem_PSPACE`, `rExistsASP_mem_PSPACE`, `rExistsASP_polyTimeReducible_ltlModelCheck` |
+| Remark (L469–474, L496–502): `Gadget(Q) ⊆ Daisy(Q)` & Tofu MC in PSPACE | `channelAttackerDaisy`, `dropGadget_subset_channelAttackerDaisy`, `replayGadget_subset_channelAttackerDaisy`, `reorderGadget_subset_channelAttackerDaisy`, `dropGadget_subset_daisy`, `replayGadget_subset_daisy`, `reorderGadget_subset_daisy`, `TofuModelCheckValid`, `tofuModelCheck_polyTimeReducible_compMC`, `tofuModelCheck_mem_PSPACE`, `tofuModelCheck_polyTimeReducible_ltlModelCheck`, `TofuBinaryModelCheckValid`, `tofuModelCheck_singleton_iff_binary` |
 | Definition `def:drop` (L533–577): Drop Gadget `D_ℓ(c)` | `DropState`, `dropTr`, `dropGadget` |
 | Definition `def:replay` (L591–683): Replay Gadget `R_ℓ(c)` | `IsEraseOne`, `ReplayState`, `replayTr`, `replayGadget` |
 | Definition `def:reorder` (L707–781): Reorder Gadget `O_ℓ(c)` | `ReorderState`, `reorderTr`, `reorderGadget` |
@@ -66,8 +69,14 @@ repository and contain no formal mathematical claims in `main.tex`.
 | Appendix Theorem (L1229–1251): Livelock Freedom | `dropGadget_no_nonEnd_livelock`, `replayGadget_no_nonEnd_livelock`, `reorderGadget_no_nonEnd_livelock`, `dropGadget_gf_done_iff`, `replayGadget_gf_done_iff`, `reorderGadget_gf_done_iff`, `dropGadget_eventually_const`, `replayGadget_eventually_const`, `reorderGadget_eventually_const` |
 | Theorem `prop:composability` (L1253–1267): Multi-Channel Composability | `GadgetKind`, `mkChannelGadget`, `gadgets_compose_no_sync`, `tofu_composability_sound_and_complete` |
 
+## Formalization Notes
+
+- **Action-trace inclusion `Gadget(Q) ⊆ Daisy(Q)` (Remark, `main.tex:496–502`)**: In `main.tex`, `channelProcess c` has inputs `Send(c)` and outputs `Recv(c) ∪ Peek(c)`, whereas the fault gadgets `D_ℓ(c)`, `R_ℓ(c)`, and `O_ℓ(c)` act on the channel-attacker side (`Recv(c)`/`Peek(c)`/`Send(c)` polarity relative to `P`, plus the gadget-internal `skip(c)` action; see `gadget_channelProcess_polarity_mismatch` and `*_skip_not_in_channelProcess_daisy`). We formalize both direct, unmapped action-trace inclusion into the fixed-interface `channelAttackerDaisy c` process (`dropGadget_subset_channelAttackerDaisy`, `replayGadget_subset_channelAttackerDaisy`, `reorderGadget_subset_channelAttackerDaisy`, with composition soundness `models_compose_*_of_channelAttackerDaisy`) and trace inclusion into `(channelProcess c).daisy` modulo `hideChannelSkip` erasure of `skip(c)` to silent `τ` (`dropGadget_subset_daisy`, `replayGadget_subset_daisy`, `reorderGadget_subset_daisy`).
+- **Full `RExistsASP` threat-model obligations (`def:threat`, `thm:easp-pspace`, `main.tex:432–453, 477–494`)**: `RExistsASP` enforces all semantic conditions of `def:threat`—structural well-formedness, clean-system correctness (`P ∥ Q₀ ∥ ⋯ ∥ Qₘ ⊨ φ`), non-triviality (`HasInfiniteRun`), and Daisy attackability (`P ∥ Daisy(Q₀) ∥ ⋯ ∥ Daisy(Qₘ) ⊭ φ`)—with unconditional equivalence `mem_rExistsASP_iff_hasAttack` and unconditional `PSPACE` membership `rExistsASP_mem_PSPACE` proved via polynomial-time reductions to `CompMCValid`, `CompMCViolation`, and `LTLModelCheckValid` (`rExistsASPCleanValid_mem_PSPACE`, `rExistsASPNontrivial_mem_PSPACE`, `rExistsASPDaisy_mem_PSPACE`).
+- **Variable-arity multi-gadget Tofu model checking (Remark, `main.tex:469–474, 496–502`)**: `TofuMCInstance` and `TofuModelCheckValid` formalize variable-arity multi-gadget composition `P ∥ G₀ ∥ ⋯ ∥ G_j ⊨ φ`, proved in `PSPACE` via `CompMCValid` (`tofuModelCheck_mem_PSPACE`), while preserving the binary `(P, G, φ)` specialization `TofuBinaryModelCheckValid` (`tofuBinaryModelCheck_mem_PSPACE`) and exact singleton equivalence `tofuModelCheck_singleton_iff_binary`.
+
 ## Upstream Libraries Reused
 
 - **Cslib**: `Cslib.Automata.NA.Buchi`, `Cslib.Automata.ωAcceptor`, `Cslib.ωLanguage.IsRegular`, `Cslib.LTS`, `Cslib.ωSequence`.
-- **CslibFrontier**: `Cslib.Complexity.PSPACE`, `Cslib.Complexity.PolyTimeReducible`, `Cslib.Complexity.setOf_exists_mem_PSPACE`, `Cslib.Reachability.exists_polyBounded_space_savitch`, `Turing.MultiTapeTM.ComputableInPolyTime`, `Turing.MultiTapeTM.Decoder`, and `enc_structure`.
+- **CslibFrontier**: `Cslib.Complexity.PSPACE`, `Cslib.Complexity.PolyTimeReducible`, `Cslib.Complexity.inter_mem_PSPACE`, `Cslib.Complexity.setOf_exists_mem_PSPACE`, `Cslib.Reachability.exists_polyBounded_space_savitch`, `Turing.MultiTapeTM.ComputableInPolyTime`, `Turing.MultiTapeTM.Decoder`, and `enc_structure`.
 - **Mathlib**: finite sets and cardinalities (`Fintype`, `Finset`), lists and permutations (`List.Perm`), filters (`Filter.Frequently`), and reflexive-transitive closures (`Relation.ReflTransGen`, `Relation.TransGen`).

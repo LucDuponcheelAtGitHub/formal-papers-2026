@@ -99,7 +99,7 @@ theorem standardBorelSpace_ulift {α : Type u} [MeasurableSpace α] [StandardBor
   exact ⟨t, hb, hp⟩
 
 /-- Measurable equivalence between `ULift.{v} α` and `α`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def uliftMeasurableEquiv (α : Type u) [MeasurableSpace α] : ULift.{v} α ≃ᵐ α where
   toFun := ULift.down
   invFun := ULift.up
@@ -109,7 +109,7 @@ def uliftMeasurableEquiv (α : Type u) [MeasurableSpace α] : ULift.{v} α ≃�
   measurable_invFun _ hs := hs
 
 /-- Measurable equivalence between `ULift.{v} X × Y` and `X × Y`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def uliftProdMeasurableEquiv (X : Type u) [MeasurableSpace X]
     (Y : Type v) [MeasurableSpace Y] : ULift.{v} X × Y ≃ᵐ X × Y :=
   (uliftMeasurableEquiv X).prodCongr (MeasurableEquiv.refl Y)
@@ -129,6 +129,9 @@ structure Channel (Y : Type v) [MeasurableSpace Y] where
   kernel : Kernel Input Y
   [instIsMarkovKernel : IsMarkovKernel kernel]
 
+attribute [nolint defsWithUnderscore] Channel.Input Channel.instMeasurableSpace
+  Channel.inputMeasure Channel.kernel
+
 attribute [scoped instance] Channel.instMeasurableSpace Channel.instStandardBorelSpace
   Channel.instIsProbabilityMeasure Channel.instIsMarkovKernel
 
@@ -139,7 +142,7 @@ section Basic
 variable {Y : Type v} [MeasurableSpace Y]
 
 /-- The joint input-output distribution `P_Z ⊗ₘ W` on `𝒵 × Y`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def jointMeasure (W : Channel.{u, v} Y) : Measure (W.Input × Y) :=
   W.inputMeasure ⊗ₘ W.kernel
 
@@ -156,7 +159,7 @@ theorem fst_jointMeasure (W : Channel.{u, v} Y) : W.jointMeasure.fst = W.inputMe
   Measure.fst_compProd W.inputMeasure W.kernel
 
 /-- Product kernel `W ∥ₖ W` on `𝒵 × 𝒵 → Y × Y`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def pairKernel (W : Channel.{u, v} Y) :
     Kernel (W.Input × W.Input) (Y × Y) :=
   W.kernel ∥ₖ W.kernel
@@ -179,16 +182,18 @@ variable {Y : Type v} [AddGroup Y] [TopologicalSpace Y] [IsTopologicalAddGroup Y
 
 /-- Conditional Kullback–Leibler divergence of a channel `W` against normalized Haar measure
 `μ_Y` on `Y`. -/
+@[nolint defsWithUnderscore]
 noncomputable def condKlDiv (W : Channel.{u, v} Y) : ℝ≥0∞ :=
   klDiv W.jointMeasure (W.inputMeasure.prod (Measure.addHaarProbMeasure Y))
 
 /-- Definitional unfolding of `Channel.condKlDiv`. -/
 theorem condKlDiv_def (W : Channel.{u, v} Y) :
-    W.condKlDiv = klDiv W.jointMeasure (W.inputMeasure.prod (Measure.addHaarProbMeasure Y)) := by
-  rfl
+    W.condKlDiv =
+      klDiv W.jointMeasure (W.inputMeasure.prod (Measure.addHaarProbMeasure Y)) := by rfl
 
 /-- Conditional differential entropy `h(W) = h(Ŷ | Ẑ)` of a channel `W` relative to normalized
 Haar measure on `Y`. -/
+@[nolint defsWithUnderscore]
 noncomputable def entropy (W : Channel.{u, v} Y) : EReal :=
   condHaarDiffEntropy W.inputMeasure W.kernel
 
@@ -197,6 +202,7 @@ theorem entropy_def (W : Channel.{u, v} Y) :
     W.entropy = condHaarDiffEntropy W.inputMeasure W.kernel := by rfl
 
 /-- Pointwise output differential entropy `h(W | z) = h(Ŷ | Ẑ = z)` at input `z`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pointwiseEntropy (W : Channel.{u, v} Y) (z : W.Input) : EReal :=
   haarDiffEntropy Y (W.kernel z)
 
@@ -205,6 +211,7 @@ theorem pointwiseEntropy_def (W : Channel.{u, v} Y) (z : W.Input) :
     W.pointwiseEntropy z = haarDiffEntropy Y (W.kernel z) := by rfl
 
 /-- Nonnegative conditional negentropy `I(W) = -h(W) ∈ [0, ∞)` (with `0` when `h(W) = -∞`). -/
+@[nolint defsWithUnderscore]
 noncomputable def negEntropy (W : Channel.{u, v} Y) : ℝ :=
   W.condKlDiv.toReal
 
@@ -213,12 +220,12 @@ theorem negEntropy_def (W : Channel.{u, v} Y) : W.negEntropy = W.condKlDiv.toRea
 
 theorem condKlDiv_eq_lintegral (W : Channel.{u, v} Y) [SecondCountableTopology Y] :
     W.condKlDiv = ∫⁻ z, klDiv (W.kernel z) (Measure.addHaarProbMeasure Y) ∂W.inputMeasure := by
-  rw [condKlDiv_def, jointMeasure_def, ← Measure.compProd_const,
+  rw [W.condKlDiv_def, W.jointMeasure_def, ← Measure.compProd_const,
     klDiv_compProd_const_addHaarProbMeasure]
 
 theorem entropy_eq_neg_condKlDiv (W : Channel.{u, v} Y) :
     W.entropy = -(W.condKlDiv : EReal) := by
-  rw [entropy_def, condHaarDiffEntropy_def, condKlDiv_def, jointMeasure_def,
+  rw [W.entropy_def, condHaarDiffEntropy_def, W.condKlDiv_def, W.jointMeasure_def,
     ← Measure.compProd_const]
 
 theorem entropy_le_zero (W : Channel.{u, v} Y) : W.entropy ≤ 0 :=
@@ -228,19 +235,20 @@ theorem entropy_ne_top (W : Channel.{u, v} Y) : W.entropy ≠ ⊤ :=
   condHaarDiffEntropy_ne_top W.inputMeasure W.kernel
 
 theorem entropy_ne_bot_iff (W : Channel.{u, v} Y) : W.entropy ≠ ⊥ ↔ W.condKlDiv ≠ ⊤ := by
-  rw [entropy_eq_neg_condKlDiv, ne_eq, EReal.neg_eq_bot_iff, EReal.coe_ennreal_eq_top_iff]
+  rw [W.entropy_eq_neg_condKlDiv, ne_eq, EReal.neg_eq_bot_iff, EReal.coe_ennreal_eq_top_iff]
 
-theorem negEntropy_nonneg (W : Channel.{u, v} Y) : 0 ≤ W.negEntropy :=
-  ENNReal.toReal_nonneg
+theorem negEntropy_nonneg (W : Channel.{u, v} Y) : 0 ≤ W.negEntropy := by
+  rw [W.negEntropy_def]
+  exact ENNReal.toReal_nonneg
 
 theorem negEntropy_eq_neg_toReal_entropy (W : Channel.{u, v} Y) :
     W.negEntropy = -W.entropy.toReal := by
-  rw [negEntropy_def, entropy_eq_neg_condKlDiv, EReal.toReal_neg_eq, EReal.toReal_coe_ennreal,
+  rw [W.negEntropy_def, W.entropy_eq_neg_condKlDiv, EReal.toReal_neg_eq, EReal.toReal_coe_ennreal,
     neg_neg]
 
 theorem toReal_entropy_eq_neg_negEntropy (W : Channel.{u, v} Y) :
     W.entropy.toReal = -W.negEntropy := by
-  rw [negEntropy_eq_neg_toReal_entropy, neg_neg]
+  rw [W.negEntropy_eq_neg_toReal_entropy, neg_neg]
 
 end ChannelEntropy
 
@@ -251,7 +259,7 @@ variable {Y : Type v} [AddCommGroup Y] [TopologicalSpace Y] [IsTopologicalAddGro
 
 /-- Construct a `Channel Y` from a joint probability distribution `P` on `X × Y` where `X` is
 standard Borel and `Y` is nonempty, compact, Hausdorff, and second countable. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def ofJoint {X : Type u} [MeasurableSpace X] [StandardBorelSpace X] [Nonempty Y]
     (P : Measure (X × Y)) [IsProbabilityMeasure P] : Channel.{u, v} Y :=
   have : StandardBorelSpace (ULift.{v} X) := standardBorelSpace_ulift
@@ -301,6 +309,7 @@ theorem ofJoint_compProd_entropy {X : Type u} [MeasurableSpace X] [StandardBorel
     condHaarDiffEntropy_def, Measure.compProd_const]
 
 /-- Sheared product kernel mapping `(z₁, z₂)` to the law of `(Y₁ + Y₂, Y₂)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shearKernel (W : Channel.{u, v} Y) :
     Kernel (W.Input × W.Input) (Y × Y) :=
   (pairKernel W).map (addShearMeasurableEquiv Y)
@@ -314,6 +323,7 @@ scoped instance isMarkovKernel_shearKernel (W : Channel.{u, v} Y) :
   Kernel.IsMarkovKernel.map (pairKernel W) (addShearMeasurableEquiv Y).measurable
 
 /-- Joint distribution of `(((Z₁, Z₂), U₁), U₂)` on `((𝒵 × 𝒵) × Y) × Y`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shearJointMeasure (W : Channel.{u, v} Y) :
     Measure (((W.Input × W.Input) × Y) × Y) :=
   ((W.inputMeasure.prod W.inputMeasure) ⊗ₘ shearKernel W).map MeasurableEquiv.prodAssoc.symm
@@ -331,7 +341,7 @@ scoped instance isProbabilityMeasure_shearJointMeasure (W : Channel.{u, v} Y) :
 
 /-- The minus-channel `W₀ : 𝒵 × 𝒵 → Y` in the pairwise polarizing transform `(W₀, W₁) ← W`,
 mapping `(z₁, z₂)` to the law of `U₁ = Y₁ + Y₂`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def zeroChannel (W : Channel.{u, v} Y) : Channel.{u, v} Y where
   Input := W.Input × W.Input
   inputMeasure := W.inputMeasure.prod W.inputMeasure
@@ -340,7 +350,7 @@ noncomputable def zeroChannel (W : Channel.{u, v} Y) : Channel.{u, v} Y where
 
 /-- The plus-channel `W₁ : (𝒵 × 𝒵) × Y → Y` in the pairwise polarizing transform `(W₀, W₁) ← W`,
 mapping `(z₁, z₂, u₁)` to the conditional law of `U₂ = Y₂` given `(Z₁, Z₂, U₁) = (z₁, z₂, u₁)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def oneChannel (W : Channel.{u, v} Y) [Nonempty Y] : Channel.{u, v} Y :=
   have : StandardBorelSpace Y := standardBorelSpace_of_compact_t2_secondCountable Y
   { Input := (W.Input × W.Input) × Y
@@ -348,6 +358,7 @@ noncomputable def oneChannel (W : Channel.{u, v} Y) [Nonempty Y] : Channel.{u, v
     kernel := (shearJointMeasure W).condKernel }
 
 /-- The pairwise polarizing transform `(W₀, W₁) ← W` of Definition 2. -/
+@[nolint defsWithUnderscore]
 noncomputable def pairwiseTransform (W : Channel.{u, v} Y) [Nonempty Y] :
     Channel.{u, v} Y × Channel.{u, v} Y :=
   (W.zeroChannel, W.oneChannel)

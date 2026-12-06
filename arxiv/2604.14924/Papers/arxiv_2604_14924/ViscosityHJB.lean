@@ -21,10 +21,10 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 /-!
 # Viscosity HJB Solution Theory, Classical Equivalence, and Affine Contradiction
 
-Formalizes the viscosity HJB solution framework for `\eqref{eq:HJB of u}`, the viscosity solution
+Formalizes the viscosity HJB solution framework for Eq. (5.7), the viscosity solution
 theorems for `dualValueFun` and `discountedControlValue`, classical
-equivalence at locally `C^{1,2}` points (`\eqref{eq:classic HJB equation}`), and the affine
-interval contradiction used in the HJB proof of `\label{lem:concavity of value function}` from
+equivalence at locally `C^{1,2}` points (Eq. (5.8)), and the affine
+interval contradiction used in the HJB proof of Lemma 5.2 from
 `main.tex` (`arXiv:2604.14924v1`):
 
 1. Parabolic domain `nonnegJointDiscountedDom` (`[0, T) ×_t discountedDom L M t`) and `IsC12On`
@@ -62,19 +62,19 @@ section ViscosityHJB
 
 variable {d : ℕ}
 
-/-- Parabolic domain `[0, T) ×_t discountedDom L M t` for the HJB equation `\eqref{eq:HJB of u}`. -/
+/-- Parabolic domain `[0, T) ×_t discountedDom L M t` for the HJB equation Eq. (5.7). -/
 def nonnegJointDiscountedDom (L : ℝ) (M : BlackScholesMarket d) : Set (ℝ × ℝ) :=
   {p : ℝ × ℝ | p ∈ jointDiscountedDom L M ∧ 0 ≤ p.1}
 
 theorem nonnegJointDiscountedDom_def (L : ℝ) (M : BlackScholesMarket d) :
-    nonnegJointDiscountedDom L M = {p : ℝ × ℝ | p ∈ jointDiscountedDom L M ∧ 0 ≤ p.1} := by
-  rfl
+    nonnegJointDiscountedDom L M = {p : ℝ × ℝ | p ∈ jointDiscountedDom L M ∧ 0 ≤ p.1} := by rfl
 
 @[simp]
 theorem mem_nonnegJointDiscountedDom_iff (L : ℝ) (M : BlackScholesMarket d) (p : ℝ × ℝ) :
     p ∈ nonnegJointDiscountedDom L M ↔
       0 ≤ p.1 ∧ p.1 < M.horizon ∧ p.2 ∈ discountedDom L M p.1 := by
-  simp only [nonnegJointDiscountedDom_def, Set.mem_ofPred_eq, mem_jointDiscountedDom_iff]
+  simp only [nonnegJointDiscountedDom_def _ M, Set.mem_ofPred_eq, mem_jointDiscountedDom_iff _ M,
+    mem_discountedDom_iff _ M]
   tauto
 
 /-- `C^{1,2}` regularity of a time-space test function `φ : ℝ → ℝ → ℝ` on a domain `D ⊆ ℝ × ℝ`:
@@ -117,8 +117,7 @@ theorem isHJBViscositySupersolutionOn_def (D : Set (ℝ × ℝ)) (M : BlackSchol
           IsC12On (D ∩ V) φ → u p.1 p.2 = φ p.1 p.2 →
           IsLocalMinOn (fun q : ℝ × ℝ ↦ u q.1 q.2 - φ q.1 q.2) D p →
           0 ≤ -((deriv (fun t ↦ φ t p.2) p.1 : ℝ) : EReal) -
-            ⨆ π : EuclideanSpace ℝ (Fin d), (hjbOperator M p.1 p.2 φ π : EReal) :=
-  Iff.rfl
+            ⨆ π : EuclideanSpace ℝ (Fin d), (hjbOperator M p.1 p.2 φ π : EReal) := by rfl
 
 /-- Viscosity subsolution of the HJB equation `-∂_t u - sup_π ℒ(t, x, u; π) = 0` on `D`. -/
 def IsHJBViscositySubsolutionOn (D : Set (ℝ × ℝ)) (M : BlackScholesMarket d)
@@ -138,10 +137,9 @@ theorem isHJBViscositySubsolutionOn_def (D : Set (ℝ × ℝ)) (M : BlackScholes
           IsC12On (D ∩ V) φ → u p.1 p.2 = φ p.1 p.2 →
           IsLocalMaxOn (fun q : ℝ × ℝ ↦ u q.1 q.2 - φ q.1 q.2) D p →
           -((deriv (fun t ↦ φ t p.2) p.1 : ℝ) : EReal) -
-            ⨆ π : EuclideanSpace ℝ (Fin d), (hjbOperator M p.1 p.2 φ π : EReal) ≤ 0 :=
-  Iff.rfl
+            ⨆ π : EuclideanSpace ℝ (Fin d), (hjbOperator M p.1 p.2 φ π : EReal) ≤ 0 := by rfl
 
-/-- Viscosity solution of the HJB equation `\eqref{eq:HJB of u}` on `D`. -/
+/-- Viscosity solution of the HJB equation Eq. (5.7) on `D`. -/
 def IsHJBViscositySolutionOn (D : Set (ℝ × ℝ)) (M : BlackScholesMarket d)
     (u : ℝ → ℝ → ℝ) : Prop :=
   IsHJBViscositySubsolutionOn D M u ∧ IsHJBViscositySupersolutionOn D M u
@@ -149,8 +147,7 @@ def IsHJBViscositySolutionOn (D : Set (ℝ × ℝ)) (M : BlackScholesMarket d)
 theorem isHJBViscositySolutionOn_def (D : Set (ℝ × ℝ)) (M : BlackScholesMarket d)
     (u : ℝ → ℝ → ℝ) :
     IsHJBViscositySolutionOn D M u ↔
-      IsHJBViscositySubsolutionOn D M u ∧ IsHJBViscositySupersolutionOn D M u :=
-  Iff.rfl
+      IsHJBViscositySubsolutionOn D M u ∧ IsHJBViscositySupersolutionOn D M u := by rfl
 
 /-- Viscosity solutions depend only on the values of `u` on `D`. -/
 theorem IsHJBViscositySolutionOn.congr {D : Set (ℝ × ℝ)} {M : BlackScholesMarket d}
@@ -252,7 +249,7 @@ theorem isC12On_dualValueFun (M : BlackScholesMarket d) {U : ℝ → EReal} {L :
   have hcd := contDiffOn_joint_dualValueFun M hU hInada hPoly hθ
   have hopen := isOpen_jointDiscountedDom L M
   refine ⟨hcd.continuousOn, ?_, ?_, ?_, ?_, ?_⟩
-  · intro p hp
+  · intro p hp; rw [jointDiscountedDom_def] at hp
     exact (hasDerivAt_dualValueFun_t M hU hInada hPoly hθ hp.1 hp.2).differentiableAt
   · refine (((hcd.fderivWithin hopen.uniqueDiffOn (m := (1 : ℕ)) (by norm_cast)).clm_apply
         (contDiffOn_const (c := ((1 : ℝ), (0 : ℝ))))).continuousOn).congr fun p hp ↦ ?_
@@ -261,10 +258,11 @@ theorem isC12On_dualValueFun (M : BlackScholesMarket d) {U : ℝ → EReal} {L :
     rw [fderivWithin_of_isOpen hopen hp]
     exact (HasFDerivAt.comp_hasDerivAt p.1 hd.hasFDerivAt
       (HasDerivAt.prodMk (hasDerivAt_id p.1) (hasDerivAt_const p.1 p.2))).deriv
-  · intro p hp
+  · intro p hp; rw [jointDiscountedDom_def] at hp
     exact ⟨(hasDerivAt_dualValueFun_x M hU hInada hPoly hθ hp.1 hp.2).differentiableAt,
       (hasDerivAt_deriv_dualValueFun_x M hU hInada hPoly hθ hp.1 hp.2).differentiableAt⟩
   · refine (contDiffOn_joint_dualMultiplier M hU hInada hPoly hθ).continuousOn.congr fun p hp ↦ ?_
+    rw [jointDiscountedDom_def] at hp
     exact (hasDerivAt_dualValueFun_x M hU hInada hPoly hθ hp.1 hp.2).deriv
   · have hg'_cont : ContinuousOn (fun p : ℝ × ℝ ↦ deriv (dualExpectation M U p.1) p.2)
         (Set.Iio M.horizon ×ˢ Set.Ioi 0) := by
@@ -279,14 +277,18 @@ theorem isC12On_dualValueFun (M : BlackScholesMarket d) {U : ℝ → EReal} {L :
         (HasDerivAt.prodMk (hasDerivAt_const p.2 p.1) (hasDerivAt_id p.2))).deriv
     have hcomp := hg'_cont.comp
       (continuousOn_fst.prodMk (contDiffOn_joint_dualMultiplier M hU hInada hPoly hθ).continuousOn)
-      fun p hp ↦ ⟨hp.1, dualMultiplier_pos M hU hInada hPoly hθ hp.1 hp.2⟩
-    refine (hcomp.inv₀ fun p hp ↦
-      (deriv_dualExpectation_neg M hU hInada hPoly hθ hp.1
+      fun p hp ↦ by
+        rw [jointDiscountedDom_def] at hp
+        exact ⟨hp.1, dualMultiplier_pos M hU hInada hPoly hθ hp.1 hp.2⟩
+    refine (hcomp.inv₀ fun p hp ↦ by
+      rw [jointDiscountedDom_def] at hp
+      exact (deriv_dualExpectation_neg M hU hInada hPoly hθ hp.1
         (dualMultiplier_pos M hU hInada hPoly hθ hp.1 hp.2)).ne).congr fun p hp ↦ ?_
+    rw [jointDiscountedDom_def] at hp
     exact (hasDerivAt_deriv_dualValueFun_x M hU hInada hPoly hθ hp.1 hp.2).deriv
 
 /-- **Viscosity HJB Solution Theorem**: `dualValueFun M U` is a
-viscosity solution of `\eqref{eq:HJB of u}` on `nonnegJointDiscountedDom L M` (i.e., for all
+viscosity solution of Eq. (5.7) on `nonnegJointDiscountedDom L M` (i.e., for all
 `t ∈ [0, T)` and `x ∈ discountedDom L M t`, including the initial boundary `t = 0`). -/
 theorem isHJBViscositySolutionOn_dualValueFun (M : BlackScholesMarket d) {U : ℝ → EReal} {L : ℝ}
     (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeInada U L)
@@ -359,7 +361,9 @@ theorem isHJBViscositySolutionOn_dualValueFun (M : BlackScholesMarket d) {U : �
           (hjbOperator M p.1 p.2 (dualValueFun M U) π : EReal)) ≤
         ⨆ π : EuclideanSpace ℝ (Fin d), (hjbOperator M p.1 p.2 φ π : EReal) :=
       iSup_mono fun π ↦ EReal.coe_le_coe_iff.mpr (hL_le π)
-    have hcl := classical_hjb_dualValueFun M hU hInada hPoly hθ hp.1.1 hp.1.2
+    have hpj : p.1 < M.horizon ∧ p.2 ∈ discountedDom L M p.1 := by
+      simpa only [jointDiscountedDom_def, Set.mem_ofPred_eq] using hp.1
+    have hcl := classical_hjb_dualValueFun M hU hInada hPoly hθ hpj.1 hpj.2
     calc -((deriv (fun t ↦ φ t p.2) p.1 : ℝ) : EReal) -
             ⨆ π : EuclideanSpace ℝ (Fin d), (hjbOperator M p.1 p.2 φ π : EReal)
         ≤ -((deriv (fun t ↦ dualValueFun M U t p.2) p.1 : ℝ) : EReal) -
@@ -410,7 +414,9 @@ theorem isHJBViscositySolutionOn_dualValueFun (M : BlackScholesMarket d) {U : �
     have hsup_le : (⨆ π : EuclideanSpace ℝ (Fin d), (hjbOperator M p.1 p.2 φ π : EReal)) ≤
         ⨆ π : EuclideanSpace ℝ (Fin d), (hjbOperator M p.1 p.2 (dualValueFun M U) π : EReal) :=
       iSup_mono fun π ↦ EReal.coe_le_coe_iff.mpr (hL_le π)
-    have hcl := classical_hjb_dualValueFun M hU hInada hPoly hθ hp.1.1 hp.1.2
+    have hpj : p.1 < M.horizon ∧ p.2 ∈ discountedDom L M p.1 := by
+      simpa only [jointDiscountedDom_def, Set.mem_ofPred_eq] using hp.1
+    have hcl := classical_hjb_dualValueFun M hU hInada hPoly hθ hpj.1 hpj.2
     calc (0 : EReal)
         = -((deriv (fun t ↦ dualValueFun M U t p.2) p.1 : ℝ) : EReal) -
             ⨆ π : EuclideanSpace ℝ (Fin d), (hjbOperator M p.1 p.2 (dualValueFun M U) π : EReal) :=
@@ -421,7 +427,7 @@ theorem isHJBViscositySolutionOn_dualValueFun (M : BlackScholesMarket d) {U : �
 
 /-- The primal dynamic control value function
 `(t, x) ↦ discountedControlValue M U hW t.toNNReal T x` is a viscosity solution of the HJB equation
-`\eqref{eq:HJB of u}` on `nonnegJointDiscountedDom L M`. -/
+Eq. (5.7) on `nonnegJointDiscountedDom L M`. -/
 theorem isHJBViscositySolutionOn_discountedControlValue {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω} {W : Fin d → ℝ≥0 → Ω → ℝ}
     (M : BlackScholesMarket d) (hW : IsFilteredIndepPreBrownian ℱ W P)
@@ -439,7 +445,7 @@ theorem isHJBViscositySolutionOn_discountedControlValue {Ω : Type*} {mΩ : Meas
   rw [discountedControlValue_eq_dualValueFun M hW hc hθ hU hInada hPoly hT hlt hmem, hcoe]
 
 /-- Classical HJB equation at any locally `C^{1,2}` point of a viscosity solution (Proposition 4.5.6
-of Yong–Zhou, `\eqref{eq:classic HJB equation}`). -/
+of Yong–Zhou, Eq. (5.8)). -/
 theorem classical_hjb_of_isHJBViscositySolutionOn {D : Set (ℝ × ℝ)} {M : BlackScholesMarket d}
     {u : ℝ → ℝ → ℝ} (hu : IsHJBViscositySolutionOn D M u) {p : ℝ × ℝ} (hp : p ∈ D)
     {V : Set (ℝ × ℝ)} (hVopen : IsOpen V) (hpV : p ∈ V) (hc12 : IsC12On (D ∩ V) u) :
@@ -512,5 +518,9 @@ theorem not_hjb_supersolution_of_deriv_pos_deriv2_zero {D : Set (ℝ × ℝ)} {M
   exact absurd hsup (not_le_of_gt (EReal.bot_lt_coe 0))
 
 end ViscosityHJB
+
+attribute [nolint defsWithUnderscore]
+  nonnegJointDiscountedDom IsC12On IsHJBViscositySupersolutionOn IsHJBViscositySubsolutionOn
+  IsHJBViscositySolutionOn
 
 end Papers.arxiv_2604_14924

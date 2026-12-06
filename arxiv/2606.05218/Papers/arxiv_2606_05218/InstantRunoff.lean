@@ -49,25 +49,30 @@ theorems, and the full three-round four-candidate worked example.
 ## Source correspondence
 
 - `multiset-counting.tex` (`arXiv:2606.05218v1`):
-  - `\label{InstantSec}`, `\label{MltFunEqn}`:
-    `lstMap`, `natMltMap`, and their algebraic rules.
-  - Urn repainting illustration: `RepaintColour`, `repaintFn`, `repaintUrn_eq`.
-  - `\label{LstMltFunLem}`: `lstMap_comp`, `lstMap_id`, `natMltMap_comp`, `natMltMap_id`,
-    `lstMap_length`, `mltSize_natMltMap`, `acc_lstMap`, `acc_comp_lstMap`.
-  - Head and delete operations (`\head`, `\delete_a`): `headNE`, `headOpt`, `firstPrefs`,
-    `firstPrefs_eq_mapDomain_headNE`, `totalMass_firstPrefs_of_ne_nil`, `deleteCand`,
-    `headNE_example`, `deleteCand_example`.
-  - `\label{PrefSeqTable}`, and round-by-round trace: `irvPrefTable`,
-    `irvPrefTable_size`, `irvRound1_heads`, `irvRound1_no_majority`, `irvPhi1`, `irvPhi1_eq`,
-    `irvPhi1_size`, `irvRound2_heads`, `irvRound2_no_majority`, `irvPhi2`, `irvPhi2_eq`,
-    `irvPhi2_size`, `irvRound3_heads`, `irvRound3_winner`, `irvPrefTable_run`.
+  - Section 4 (`multiset-counting.tex:682-1019`), Definition 4.1
+    (`multiset-counting.tex:704-734`), Equation (4) (`multiset-counting.tex:713-720`), and
+    Equation (5) (`multiset-counting.tex:725-732`): `lstMap`, `natMltMap`, and their algebraic
+    rules.
+  - Urn repainting illustration (`multiset-counting.tex:745-763`): `RepaintColour`, `repaintFn`,
+    `repaintUrn_eq`.
+  - Lemma 4.2 (`multiset-counting.tex:770-787`): `lstMap_comp`, `lstMap_id`, `natMltMap_comp`,
+    `natMltMap_id`, `lstMap_length`, `mltSize_natMltMap`, `acc_lstMap`, `acc_comp_lstMap`.
+  - Head and delete operations (`\mathrm{hd}`, `\mathrm{del}_a`, `multiset-counting.tex:790-804`):
+    `headNE`, `headOpt`, `firstPrefs`, `firstPrefs_eq_mapDomain_headNE`,
+    `totalMass_firstPrefs_of_ne_nil`, `deleteCand`, `headNE_example`, `deleteCand_example`.
+  - Equation (6) (`multiset-counting.tex:811-830`), Equation (7)
+    (`multiset-counting.tex:870-881`), and round-by-round trace
+    (`multiset-counting.tex:885-1019`): `irvPrefTable`, `irvPrefTable_size`, `irvRound1_heads`,
+    `irvRound1_no_majority`, `irvPhi1`, `irvPhi1_eq`, `irvPhi1_size`, `irvRound2_heads`,
+    `irvRound2_no_majority`, `irvPhi2`, `irvPhi2_eq`, `irvPhi2_size`, `irvRound3_heads`,
+    `irvRound3_winner`, `irvPrefTable_run`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_05218
 
@@ -75,7 +80,7 @@ namespace Papers.arxiv_2606_05218
 
 /-- Functorial action `lstMap f` of `Lst` on a function `f : X → Y`, applying `f` entrywise to a
 list. -/
-def lstMap {X Y : Type*} (f : X → Y) (l : Lst X) : Lst Y :=
+@[expose, nolint defsWithUnderscore] def lstMap {X Y : Type*} (f : X → Y) (l : Lst X) : Lst Y :=
   l.map f
 
 /-- Definitional unfolding of `lstMap`. -/
@@ -103,7 +108,8 @@ theorem lstMap_append {X Y : Type*} (f : X → Y) (l₁ l₂ : Lst X) :
 
 /-- Functorial action `natMltMap f` of `NatMlt` on a function `f : X → Y`, pushing multiplicities
 forward along `f`. -/
-noncomputable def natMltMap {X Y : Type*} (f : X → Y) (φ : NatMlt X) : NatMlt Y :=
+@[expose, nolint defsWithUnderscore] noncomputable def natMltMap {X Y : Type*}
+    (f : X → Y) (φ : NatMlt X) : NatMlt Y :=
   φ.mapDomain f
 
 /-- Definitional unfolding of `natMltMap`. -/
@@ -137,11 +143,14 @@ inductive RepaintColour
   | P
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] instDecidableEqRepaintColour
+
 /-- `Fintype` instance for `RepaintColour`. -/
-instance : Fintype RepaintColour := derive_fintype% _
+@[nolint defsWithUnderscore] instance : Fintype RepaintColour :=
+  ⟨{.Y, .P}, fun c ↦ by cases c <;> simp⟩
 
 /-- Repainting map sending `R` and `G` to `Y`, and `B` to `P`. -/
-def repaintFn : Colour → RepaintColour
+@[expose, nolint defsWithUnderscore] def repaintFn : Colour → RepaintColour
   | .R => .Y
   | .B => .P
   | .G => .Y
@@ -247,7 +256,7 @@ theorem acc_comp_lstMap {X Y : Type*} (f : X → Y) :
 /-! ### Head extraction and candidate deletion -/
 
 /-- The head element of a non-empty list `l : {l : Lst X // l ≠ []}`. -/
-def headNE {X : Type*} (l : {l : Lst X // l ≠ []}) : X :=
+@[expose, nolint defsWithUnderscore] def headNE {X : Type*} (l : {l : Lst X // l ≠ []}) : X :=
   l.1.head l.2
 
 /-- Definitional unfolding of `headNE`. -/
@@ -264,7 +273,7 @@ theorem headNE_mk {X : Type*} (x : X) (xs : Lst X)
 
 /-- Totalized head function `headOpt : Lst X → Option X` returning `none` on `[]` and `some x` on
 `x :: l`. -/
-def headOpt {X : Type*} (l : Lst X) : Option X :=
+@[expose, nolint defsWithUnderscore] def headOpt {X : Type*} (l : Lst X) : Option X :=
   l.head?
 
 /-- Definitional unfolding of `headOpt`. -/
@@ -275,7 +284,7 @@ theorem headOpt_def {X : Type*} (l : Lst X) :
 /-- `headOpt` sends the empty list `[]` to `none`. -/
 @[simp]
 theorem headOpt_nil {X : Type*} :
-    headOpt ([] : Lst X) = none :=
+    headOpt (List.nil : Lst X) = none :=
   rfl
 
 /-- `headOpt` sends `x :: l` to `some x`. -/
@@ -293,7 +302,8 @@ theorem headOpt_eq_some_headNE {X : Type*} (l : {l : Lst X // l ≠ []}) :
 
 /-- First-preference tally homomorphism `(Lst X →₀ R) →+ (X →₀ R)`, mapping `[]` to `0` and
 `x :: _` to `Finsupp.single x r`. -/
-noncomputable def firstPrefs {X R : Type*} [AddCommMonoid R] : (Lst X →₀ R) →+ (X →₀ R) :=
+@[expose, nolint defsWithUnderscore] noncomputable def firstPrefs {X R : Type*} [AddCommMonoid R] :
+    (Lst X →₀ R) →+ (X →₀ R) :=
   Finsupp.liftAddHom fun
     | [] => 0
     | x :: _ => Finsupp.singleAddHom x
@@ -388,7 +398,8 @@ theorem mltSize_firstPrefs_of_ne_nil {X : Type*}
   totalMass_firstPrefs_of_ne_nil φ hφ
 
 /-- Delete all occurrences of candidate `a : X` from a preference list `l : Lst X`. -/
-def deleteCand {X : Type*} [DecidableEq X] (a : X) (l : Lst X) : Lst X :=
+@[expose, nolint defsWithUnderscore] def deleteCand {X : Type*} [DecidableEq X]
+    (a : X) (l : Lst X) : Lst X :=
   l.filter (· != a)
 
 /-- Definitional unfolding of `deleteCand`. -/
@@ -436,7 +447,8 @@ theorem deleteCand_example :
 /-- Candidate `x : X` has an absolute majority in ballot multiset `φ : NatMlt (Lst X)` when
 strictly more than half of the total ballots have `x` as their first preference:
 `mltSize φ < 2 * firstPrefs φ x`. -/
-def hasAbsoluteMajority {X : Type*} (φ : NatMlt (Lst X)) (x : X) : Prop :=
+@[expose, nolint defsWithUnderscore] def hasAbsoluteMajority {X : Type*}
+    (φ : NatMlt (Lst X)) (x : X) : Prop :=
   mltSize φ < 2 * firstPrefs φ x
 
 /-- Definitional unfolding of `hasAbsoluteMajority`. -/
@@ -445,7 +457,8 @@ theorem hasAbsoluteMajority_def {X : Type*} (φ : NatMlt (Lst X)) (x : X) :
   Iff.rfl
 
 /-- Decidability of `hasAbsoluteMajority φ`. -/
-noncomputable instance decidableHasAbsoluteMajority {X : Type*} (φ : NatMlt (Lst X)) :
+@[nolint defsWithUnderscore] noncomputable scoped instance decidableHasAbsoluteMajority
+    {X : Type*} (φ : NatMlt (Lst X)) :
     DecidablePred (hasAbsoluteMajority φ) :=
   fun x ↦ decidable_of_iff (mltSize φ < 2 * firstPrefs φ x) (hasAbsoluteMajority_def φ x).symm
 
@@ -481,7 +494,7 @@ theorem hasAbsoluteMajority_unique {X : Type*} {φ : NatMlt (Lst X)} {x y : X}
 
 /-- One instant-runoff elimination step removing candidate `a : X` from every ballot list in
 `φ : NatMlt (Lst X)` via `natMltMap (deleteCand a)`. -/
-noncomputable def irvElimStep {X : Type*} [DecidableEq X]
+@[expose, nolint defsWithUnderscore] noncomputable def irvElimStep {X : Type*} [DecidableEq X]
     (a : X) (φ : NatMlt (Lst X)) : NatMlt (Lst X) :=
   natMltMap (deleteCand a) φ
 
@@ -534,7 +547,7 @@ theorem irvElimStep_ne_nil {X : Type*} [DecidableEq X]
 absolute majority, it returns `some w`; otherwise if a unique `m ∈ active` minimizes
 first-preference votes among `active`, it eliminates `m` and recurses on `active.erase m` and
 `irvElimStep m φ`; otherwise it returns `none`. -/
-noncomputable def irvRun {X : Type*} [DecidableEq X]
+@[nolint defsWithUnderscore] noncomputable def irvRun {X : Type*} [DecidableEq X]
     (active : Finset X) (φ : NatMlt (Lst X)) : Option X :=
   let maj := active.filter (hasAbsoluteMajority φ)
   if hw : maj.card = 1 then
@@ -688,7 +701,7 @@ theorem irvRun_preserves_size {X : Type*} [DecidableEq X]
 
 /-- The 100-voter four-candidate preference multiset `φ₀ : NatMlt (Lst Cand4)` from the worked
 instant-runoff election table. -/
-noncomputable def irvPrefTable : NatMlt (Lst Cand4) :=
+@[expose, nolint defsWithUnderscore] noncomputable def irvPrefTable : NatMlt (Lst Cand4) :=
   ket 7 [.a, .b, .d, .c] + ket 2 [.a, .c, .d, .b] + ket 7 [.a, .d, .c, .b] +
     ket 8 [.b, .a, .c, .d] + ket 7 [.b, .c, .d, .a] + ket 19 [.b, .d, .c, .a] +
     ket 12 [.c, .a, .d, .b] + ket 12 [.d, .a, .b, .c] + ket 8 [.d, .a, .c, .b] +
@@ -730,7 +743,7 @@ theorem irvRound1_no_majority : ¬ ∃ x, hasAbsoluteMajority irvPrefTable x := 
   cases x <;> simp at hx
 
 /-- Round 2 ballot multiset `φ₁ := irvElimStep .c irvPrefTable` obtained after eliminating `c`. -/
-noncomputable def irvPhi1 : NatMlt (Lst Cand4) :=
+@[expose, nolint defsWithUnderscore] noncomputable def irvPhi1 : NatMlt (Lst Cand4) :=
   irvElimStep .c irvPrefTable
 
 /-- Definitional unfolding of `irvPhi1`. -/
@@ -786,7 +799,7 @@ theorem irvRound2_no_majority : ¬ ∃ x, hasAbsoluteMajority irvPhi1 x := by
   cases x <;> simp at hx
 
 /-- Round 3 ballot multiset `φ₂ := irvElimStep .a irvPhi1` obtained after eliminating `a`. -/
-noncomputable def irvPhi2 : NatMlt (Lst Cand4) :=
+@[expose, nolint defsWithUnderscore] noncomputable def irvPhi2 : NatMlt (Lst Cand4) :=
   irvElimStep .a irvPhi1
 
 /-- Definitional unfolding of `irvPhi2`. -/

@@ -18,7 +18,7 @@ import PaperLib.Combinatorics.Derangements.Rencontre
 
 /-! # Exact and Asymptotic Sizes of Extremal Families
 Exact counting formulas for `permWithAvoid`, `hittingPermFamily n (HFamily n k)`, and `EFamily n k`,
-monotonicity in `k` with the `n = 6` counterexamples to the L145 inequality, quantitative
+monotonicity in `k` with the `n = 6` counterexamples to `diversity.tex:145`, quantitative
 derangement approximation `abs_numDerangements_sub_div_exp_le`, and asymptotic bounds
 `hittingPermFamily_asymptotic_high_k`, `hittingPermFamily_asymptotic_mid_k`, and
 `sum_choose_mul_numDerangements_div_factorial_le` (standard Lean axioms).
@@ -235,7 +235,7 @@ private lemma disjoint_singleton_diagInterval_snd {n k : ℕ} (hk : 2 ≤ k) (hk
   have hmem := mem_diagInterval.mp hp
   have hval := congrArg Fin.val h0; simp only at hval; have := hmem.1; omega
 
-/-- Lemma `\ref{lemsizes}`, equation `\eqref{eqsizehk}`: exact cardinality of `𝒩(ℋ_k)`. -/
+/-- Lemma 3, Eq. (2.1) (`diversity.tex:176-182`): exact cardinality of `𝒩(ℋ_k)`. -/
 theorem card_hittingPermFamily_hFamily {n k : ℕ} (hk : 2 ≤ k) (hkn : k ≤ n) :
     #(hittingPermFamily n (HFamily n k)) =
       (n - 1).factorial -
@@ -251,7 +251,7 @@ theorem card_hittingPermFamily_hFamily {n k : ℕ} (hk : 2 ≤ k) (hkn : k ≤ n
     Finset.card_sdiff_of_subset (permWithAvoid_singleton_diagInterval_subset hk hkn),
     card_permWith_eq_factorial hB, hcB, havoid]
 
-/-- Lemma `\ref{lemsizes}`, equation `\eqref{eqsizeek}`: exact cardinality of `E_k`. -/
+/-- Lemma 3, Eq. (2.2) (`diversity.tex:176-182`): exact cardinality of `E_k`. -/
 theorem card_eFamily_eq {n k : ℕ} (hk : 2 ≤ k) (hkn : k ≤ n) :
     #(EFamily n k) = (n - 1).factorial -
       ∑ i ∈ Finset.range k, (k - 1).choose i * numDerangements (n - 1 - i) +
@@ -259,7 +259,7 @@ theorem card_eFamily_eq {n k : ℕ} (hk : 2 ≤ k) (hkn : k ≤ n) :
   rw [card_eFamily, add_comm, card_hittingPermFamily_hFamily hk hkn,
     card_hFamily (by omega) hkn, Nat.add_sub_assoc (Nat.factorial_le (by omega))]
 
-/-- Equation `\eqref{eqinex}`: inclusion-exclusion formula for `|𝒩(ℋ_k)|`. -/
+/-- Eq. (2.6) (`diversity.tex:212`): inclusion-exclusion formula for `|𝒩(ℋ_k)|`. -/
 theorem card_hittingPermFamily_hFamily_eq_inex {n k : ℕ} (hk : 2 ≤ k) (hkn : k ≤ n) :
     (#(hittingPermFamily n (HFamily n k)) : ℤ) =
       ∑ i ∈ Finset.Ico 1 (n - k + 1),
@@ -283,7 +283,7 @@ theorem card_hittingPermFamily_hFamily_eq_inex {n k : ℕ} (hk : 2 ≤ k) (hkn :
 
 end ExactCardinalities
 
-/-! ### 3. Monotonicity of `|E_k|`, `n - 3` vs `n - 2`, and L145 Counterexamples -/
+/-! ### 3. Monotonicity of `|E_k|`, `n - 3` vs `n - 2`, and `diversity.tex:145` Counterexamples -/
 
 section Monotonicity
 
@@ -468,7 +468,7 @@ theorem card_eFamily_pred_sub_counterexample_fin_six :
   refine ⟨6, 3, le_rfl, by norm_num, ?_⟩
   norm_num [card_eFamily_six_three, card_eFamily_six_two, numDerangements_four]
 
-/-- Literal counterexample at `n = 6, k = 3` refuting the L145 inverted sign
+/-- Literal counterexample at `n = 6, k = 3` refuting the `diversity.tex:145` inverted sign
 `|E_k| - |E_{k-1}| ≥ d_{n-2}`. -/
 theorem card_eFamily_l145_literal_counterexample : (EFamily 6 3).card < (EFamily 6 2).card :=
   card_eFamily_n_sub_three_lt le_rfl le_rfl (by norm_num)
@@ -556,7 +556,7 @@ theorem abs_numDerangements_sub_div_exp_le (m : ℕ) :
   have : (0 : ℝ) < (m : ℝ) + 1 := by positivity
   field_simp
 
-/-- Equation `\eqref{eqsizeekbound1}`: explicit upper and lower bounds for `|𝒩(ℋ_k)|` when `k` is
+/-- Eq. (2.4) (`diversity.tex:204`): explicit upper and lower bounds for `|𝒩(ℋ_k)|` when `k` is
 close to `n`. -/
 theorem hittingPermFamily_asymptotic_high_k {n k : ℕ} (hn : 3 ≤ n) (hk : 2 ≤ k)
     (hkn : k ≤ n - 2) :
@@ -1045,7 +1045,7 @@ private lemma abs_sum_choose_numDerangements_sub_le {n k : ℕ} (hn : 10000 ≤ 
           73 * (k : ℝ) * (Real.log (n : ℝ)) ^ 2 / (n : ℝ) ^ 2 := by linarith [hAB, hBD, h1_le_klog]
     _ = 74 * (k : ℝ) * (Real.log (n : ℝ)) ^ 2 / (n : ℝ) ^ 2 := by ring
 
-/-- Lemma `\ref{lemsizehk}`, equation `\eqref{eqsizeekbound2}`: asymptotic ratio
+/-- Lemma 4, Eq. (2.5) (`diversity.tex:202-208`): asymptotic ratio
 `|𝒩(ℋ_k)| / (n - 1)!` for `10000 ≤ n` and `2 ≤ k ≤ n - 2`. -/
 theorem hittingPermFamily_asymptotic_mid_k {n k : ℕ} (hn : 10000 ≤ n) (hk : 2 ≤ k)
     (hkn : k ≤ n - 2) :

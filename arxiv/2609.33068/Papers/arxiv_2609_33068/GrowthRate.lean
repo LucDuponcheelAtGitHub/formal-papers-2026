@@ -332,6 +332,7 @@ theorem reachable_mul_of_even_size {n : ℕ} {P₁ P₂ : Position n}
   simp [applyMoves_append, he₁]
 
 /-- The submonoid of `(FreeMonoid TokenColor)^n` consisting of reachable positions of even size. -/
+@[nolint defsWithUnderscore]
 def evenReachableSubmonoid (n : ℕ) : Submonoid (Position n) where
   carrier := {P : Position n | Reachable P ∧ Even (size P)}
   mul_mem' {P₁ P₂} h₁ h₂ :=
@@ -345,7 +346,8 @@ theorem mem_evenReachableSubmonoid {n : ℕ} {P : Position n} :
 
 /-- Elementary two-move generator placing a red token in column `j` and a yellow token in
 column `l` (giving `(R, Y, 1, ..., 1)` when `j ≠ l` and `(RY, 1, ..., 1)` when `j = l`). -/
-@[expose] def genPair {n : ℕ} (j l : Fin n) : Position n :=
+@[expose, nolint defsWithUnderscore]
+def genPair {n : ℕ} (j l : Fin n) : Position n :=
   Pi.mulSingle j (FreeMonoid.of .red) * Pi.mulSingle l (FreeMonoid.of .yellow)
 
 theorem genPair_apply {n : ℕ} (j l : Fin n) :
@@ -411,6 +413,7 @@ private lemma genPair_injective {n : ℕ} :
 
 /-- The finite generating set of `evenReachableSubmonoid n` consisting of the `n^2` two-move
 positions in the `S_n`-orbits of `(R, Y, 1, ..., 1)` and `(RY, 1, ..., 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def evenReachableGenerators (n : ℕ) : Finset (Position n) := by
   classical
   exact Finset.univ.image fun p : Fin n × Fin n ↦ genPair p.1 p.2
@@ -566,7 +569,8 @@ theorem growthRate_monotone : Monotone growthRate :=
 
 /-- Bottom-row position on a `2 * n`-column board placing a red token at the bottom of each
 column in `S` and a yellow token at the bottom of every other column. -/
-@[expose] def bottomRowPos (n : ℕ) (S : Finset (Fin (2 * n))) : Position (2 * n) :=
+@[expose, nolint defsWithUnderscore]
+def bottomRowPos (n : ℕ) (S : Finset (Fin (2 * n))) : Position (2 * n) :=
   fun j ↦ FreeMonoid.of (if j ∈ S then .red else .yellow)
 
 private noncomputable def twoColorBottomPos (n : ℕ) (A B : Finset (Fin (2 * n))) :
@@ -643,6 +647,7 @@ private lemma bottomRowPos_injective (n : ℕ) : Function.Injective (bottomRowPo
 
 /-- The set `M` of size-`2 * n` color-balanced positions on a `2 * n`-column board with all tokens
 on the bottom row. -/
+@[nolint defsWithUnderscore]
 noncomputable def bottomRowBalancedSet (n : ℕ) : Finset (Position (2 * n)) := by
   classical
   exact (Finset.univ.powersetCard n).image (bottomRowPos n)

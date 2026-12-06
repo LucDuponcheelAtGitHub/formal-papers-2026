@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ Algebraic and regularity properties of the pseudo-Lipschitz test function class 
 simultaneous Gaussian $L^2$ polynomial approximation of $\mathrm{Tanh}$ and $\mathrm{Tanh}'$
 (**Lemma 9**), comparison between the polynomial state-evolution variances
 $\check{q}^l$ and the TAP overlap iterates $q^l$ (**Lemma 10**), and a genuine
-counterexample documenting the omitted square exponent in displayed Equation `\eqref{iter-cq}`.
+counterexample documenting the omitted square exponent in displayed Equation (18).
 
 ## Main declarations
 
@@ -39,22 +39,22 @@ counterexample documenting the omitted square exponent in displayed Equation `\e
   `lemma_qcq`: **Lemma 10**: uniform bounds $\|q^l\|_\infty \le \log 2$,
   $\|\check{q}^l\|_\infty \le 1$, and $\|\check{q}^l - q^l\|_\infty \le 10 \sqrt{e}$.
 - `Papers.arxiv_2604_25535.cqIterUnsquaredLiteral`, `cqIterUnsquaredLiteral_counterexample`:
-  literal unsquared recursion from displayed Equation `\eqref{iter-cq}` and genuine $n = 2$
+  literal unsquared recursion from displayed Equation (18) and genuine $n = 2$
   counterexample showing negativity and failure of Lemma 10 without the square.
 
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`, Section 2.2:
-  - Class $\mathrm{PL}$ (`article.tex`, lines 1075--1085): `IsPseudoLipschitz` API.
-  - Lemma 9 (`\label{approx}`, `article.tex`, lines 1096--1132): `lemma_approx`.
-  - Lemma 10 (`\label{qcq}`, `article.tex`, lines 1134--1183): `lemma_qcq`.
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`, Section 2.3:
+  - Class $\mathrm{PL}$ (`arxiv.tex`, lines 1154--1164): `IsPseudoLipschitz` API.
+  - Lemma 9 (`arxiv.tex`, lines 1175--1211): `lemma_approx`.
+  - Lemma 10 (`arxiv.tex`, lines 1222--1262): `lemma_qcq`.
 
 ## Formalization Notes
 
-- Displayed Equation `\eqref{iter-cq}` (`article.tex`, line 1138) writes
+- Displayed Equation (18) (`arxiv.tex`, lines 1215--1218) writes
   $\check{q}^{l+1} = t S \mathbb{E} f(\widecheck{X}^l)$ without a square, whereas Lemma 10's proof
-  (line 1176) and Proposition 13's proof (lines 1321, 1393) use
+  (lines 1255, 1257) and Proposition 13's proof (line 1472) use
   $\check{q}^{l+1} = t S \mathbb{E}[f(\widecheck{X}^l)^2]$. Theorem
   `cqIterUnsquaredLiteral_counterexample` proves on a $2 \times 2$ variance profile that the literal
   unsquared formula takes strictly negative values at $l = 1$ when $h = -1$ and violates
@@ -242,7 +242,7 @@ theorem IsPseudoLipschitz.sq {φ : ℝ → ℝ} (hφ : IsPseudoLipschitz φ) :
     IsPseudoLipschitz (fun x ↦ φ x ^ 2) :=
   hφ.pow 2
 
-/-- Every real polynomial belongs to $\mathrm{PL}$ (`article.tex`, line 1082). -/
+/-- Every real polynomial belongs to $\mathrm{PL}$ (`arxiv.tex`, line 1161). -/
 theorem Polynomial.isPseudoLipschitz (f : Polynomial ℝ) :
     IsPseudoLipschitz (fun x ↦ f.eval x) := by
   have hsum : (fun x ↦ f.eval x) =
@@ -271,11 +271,11 @@ theorem lipschitzWith_skTanhDeriv (h : ℝ) : LipschitzWith 2 (skTanhDeriv h) :=
     (abs_add_le _ _).trans (by linarith [abs_skTanh_le_one h y, abs_skTanh_le_one h x])
   exact mul_le_mul hsum (abs_skTanh_sub_le h x y) (abs_nonneg _) zero_le_two
 
-/-- `skTanh h` belongs to $\mathrm{PL}$ (`article.tex`, line 1083). -/
+/-- `skTanh h` belongs to $\mathrm{PL}$ (`arxiv.tex`, line 1162). -/
 theorem isPseudoLipschitz_skTanh (h : ℝ) : IsPseudoLipschitz (skTanh h) :=
   IsPseudoLipschitz.of_lipschitzWith (lipschitzWith_skTanh h)
 
-/-- `skTanhDeriv h` belongs to $\mathrm{PL}$ (`article.tex`, line 1083). -/
+/-- `skTanhDeriv h` belongs to $\mathrm{PL}$ (`arxiv.tex`, line 1162). -/
 theorem isPseudoLipschitz_skTanhDeriv (h : ℝ) : IsPseudoLipschitz (skTanhDeriv h) :=
   IsPseudoLipschitz.of_lipschitzWith (lipschitzWith_skTanhDeriv h)
 
@@ -803,7 +803,7 @@ private lemma tendsto_integral_expRem_envelope {a B : ℝ} (ha : 0 ≤ a) (hB : 
     ((tendsto_const_nhds.mul ((tendsto_expRem_zero (a * |ξ|)).comp hidx)).mul
       tendsto_const_nhds).pow 2
 
-/-- **Lemma 9** (`\label{approx}`, `article.tex`, lines 1096--1132): For every $h \in \mathbb{R}$,
+/-- **Lemma 9** (`arxiv.tex`, lines 1175--1211): For every $h \in \mathbb{R}$,
 $C > 0$, and $e > 0$, there exists a real polynomial $p$ with $p(0) = \mathrm{Tanh}(0)$ such that
 both $\sup_{\alpha \in [0, C]} \mathbb{E}[(p(\alpha \xi) - \mathrm{Tanh}(\alpha \xi))^2] \le e$
 and $\sup_{\alpha \in [0, C]} \mathbb{E}[(p'(\alpha \xi) - \mathrm{Tanh}'(\alpha \xi))^2] \le e$
@@ -1196,7 +1196,7 @@ private lemma sq_integral_le_integral_sq {Ω : Type*} [MeasurableSpace Ω] (μ :
 
 /-- Uniform bound $\|q^l\|_\infty \le \log 2$ on the TAP overlap iterates $q^l$ initialized at $0$
 when $t \ge 0$ and $t \lvert\!\lvert\!\lvert S \rvert\!\rvert\!\rvert \le \log 2$
-(`article.tex`, lines 1145--1146, 1160--1161). -/
+(`arxiv.tex`, lines 1224--1225, 1239--1240). -/
 theorem norm_qIter_le_log_two {n : ℕ} {t : ℝ} (ht : 0 ≤ t) (h : ℝ)
     {S : Matrix (Fin n) (Fin n) ℝ} (hS_norm : t * rowSumNorm S ≤ Real.log 2) (l : ℕ) :
     ‖qIter t h S 0 l‖ ≤ Real.log 2 := by
@@ -1262,7 +1262,7 @@ private lemma abs_integral_poly_sq_sub_skTanh_sq_le (h : ℝ) {e : ℝ} (he : 0 
     _ ≤ 2 * Real.sqrt e + e := add_le_add (mul_le_mul_of_nonneg_left hcs zero_le_two) (hp α hα)
     _ ≤ 3 * Real.sqrt e := by linarith
 
-/-- Single-matrix version of **Lemma 10** (`\label{qcq}`, `article.tex`, lines 1143--1183):
+/-- Single-matrix version of **Lemma 10** (`arxiv.tex`, lines 1222--1262):
 when $t \ge 0$, $S$ has nonnegative entries, and $t \lvert\!\lvert\!\lvert S \rvert\!\rvert\!\rvert
 \le \log 2$, any polynomial $p$ satisfying $\sup_{\alpha \in [0, 1]}
 \mathbb{E}[(p(\alpha \xi) - \mathrm{Tanh}(\alpha \xi))^2] \le e$ yields $\check{q}^l \ge 0$,
@@ -1338,8 +1338,8 @@ theorem norm_cqIter_le_one_and_sub_qIter_le {n : ℕ} {t h : ℝ} (ht : 0 ≤ t)
           norm_add_le (qIter t h S 0 (l + 1)) (cqIter t S p (l + 1) - qIter t h S 0 (l + 1))
       linarith
 
-/-- **Lemma 10** (`\label{qcq}`, `article.tex`, lines 1143--1183): Under Assumptions `\ref{ass-K}`
-and `\ref{ass-HT}`, for every $n > 0$ and $l \in \mathbb{N}$:
+/-- **Lemma 10** (`arxiv.tex`, lines 1222--1262): Under Assumptions 1 and 2, for every $n > 0$ and
+$l \in \mathbb{N}$:
 (1) $\|q^{(n), l}\|_\infty \le \log 2$;
 (2) for any $e > 0$ with $\sqrt{e} \le (1 - \log 2) / 10$ and any polynomial $p$ satisfying
 $p(0) = \mathrm{Tanh}(0)$ and
@@ -1368,17 +1368,17 @@ theorem lemma_qcq {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : ℕ → ℝ
   exact ⟨norm_qIter_le_log_two ht.pos.le h hS_norm l, h1,
     norm_cqIter_le_one_and_sub_qIter_le ht.pos.le hS_nonneg hS_norm he he_small hp l⟩
 
-/-! ### Source erratum: literal unsquared recursion in displayed Equation `\eqref{iter-cq}` -/
+/-! ### Literal unsquared recursion in displayed Equation (18) -/
 
 /-- One step of the literal unsquared recursion $\check{q} \mapsto t S \mathbb{E} f(\widecheck{X})$
-written in displayed Equation `\eqref{iter-cq}` (`article.tex`, line 1138). -/
+written in displayed Equation (18) (`arxiv.tex`, lines 1215--1218). -/
 noncomputable def cqIterUnsquaredLiteralStep {n : ℕ} (t : ℝ) (S : Matrix (Fin n) (Fin n) ℝ)
     (f : Polynomial ℝ) (q : Fin n → ℝ) : Fin n → ℝ :=
   t • (S *ᵥ fun j ↦ ∫ ξ, f.eval (Real.sqrt (q j) * ξ) ∂gaussianReal 0 1)
 
 /-- Literal unsquared sequence $\check{q}^0_{\mathrm{lit}} = 0$,
 $\check{q}^{l+1}_{\mathrm{lit}} = t S \mathbb{E} f(\widecheck{X}^l_{\mathrm{lit}})$ from displayed
-Equation `\eqref{iter-cq}` (`article.tex`, line 1138). -/
+Equation (18) (`arxiv.tex`, lines 1215--1218). -/
 noncomputable def cqIterUnsquaredLiteral {n : ℕ} (t : ℝ) (S : Matrix (Fin n) (Fin n) ℝ)
     (f : Polynomial ℝ) : ℕ → Fin n → ℝ
   | 0 => 0
@@ -1396,7 +1396,7 @@ theorem cqIterUnsquaredLiteral_succ {n : ℕ} (t : ℝ) (S : Matrix (Fin n) (Fin
       cqIterUnsquaredLiteralStep t S f (cqIterUnsquaredLiteral t S f l) := by rfl
 
 /-- Genuine $2 \times 2$ variance-profile counterexample for the literal unsquared formula in
-displayed Equation `\eqref{iter-cq}` (`article.tex`, line 1138): for $n = 2$,
+displayed Equation (18) (`arxiv.tex`, lines 1215--1218): for $n = 2$,
 $S = \frac{1}{2}\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, $t = 1/2$
 ($t \lvert\!\lvert\!\lvert S \rvert\!\rvert\!\rvert = 1/4 < \log 2$), and $h = -1$, at $e = 10^{-4}$
 ($\sqrt{e} = 1/100 \le (1 - \log 2)/10$) EVERY polynomial $p$ satisfying $p(0) = \mathrm{Tanh}(0)$

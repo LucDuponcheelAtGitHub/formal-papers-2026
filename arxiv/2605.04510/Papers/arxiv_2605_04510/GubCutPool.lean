@@ -38,14 +38,16 @@ and proves period-support and integer-feasibility validity for every cut in the 
 
 ## Source correspondence
 
-Corresponds to Section 5.2 (`\label{section:cutting planes}`, Proposition 2
-`\label{prop:robust}`, Theorem 1 `\label{thm::GUB cover}`, Equation (8) `\label{gub_cover}`) and
-Electronic Companion Section B.5 (Algorithm 6 `\label{alg:enumerate_gub_cuts}`) of
-`main.tex` (`arXiv:2605.04510v1`).
+Corresponds to Section 5.2 (Proposition 2, Theorem 1, Equation `(8)`) and Electronic Companion
+Section B.5 (Algorithm 6) of `main.tex` (`arXiv:2605.04510v1`).
 
 ## Formalization notes
 
-None.
+In the proof of Theorem 1 (`main.tex:1461`), defining `γ_{ugjd} = 1` for `g ∈ G_u, d = 0` would sum
+to `|G_u|` rather than `1` when crew `j` is idle across `G_u` (and `|G_u| - 1` rather than `0` when
+working on a fire in `G_u`). `gubCoverRobustCut` normalizes these coefficients via
+`1 / |G_u|` for `d = 0` and `1 / |G_u| - 1` for `d = 1` when `G_u.Nonempty`, matching
+`CuttingPlanes.lean`.
 -/
 
 public section

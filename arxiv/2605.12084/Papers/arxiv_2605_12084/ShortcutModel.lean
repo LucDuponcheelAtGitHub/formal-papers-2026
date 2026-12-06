@@ -45,9 +45,8 @@ What Matters: Adaptive Information-Theoretic Objectives for Robot Exploration*,
 ## Source correspondence
 
 * `main.tex` (`arXiv:2605.12084v1`):
-  Section IV.C, Appendix A (`\label{apdx:fmpe}`, `\label{eq:apdx-conditioning}`
-  through `\label{eq:apdx-loglik-final}`), and Appendix B (`\label{apdx:deri-traj-log-likelihood}`,
-  `\label{eq:apdx-traj-factor}` through `\label{eq:apdx-step-loglik}`).
+  Section 4.3, Eq. (16)–(18), Appendix A (shortcut flow-matching objective and conditional
+  log-density), and Appendix B (surrogate trajectory likelihood and per-step score).
 
 ## Formalization Notes
 
@@ -463,7 +462,8 @@ def withSurrogateDynamics {d_s d_a m : ℕ} (M : HiddenParamMDP d_s d_a m)
     HiddenParamMDP d_s d_a m := { M with transDensity := q_θ }
 theorem withSurrogateDynamics_def {d_s d_a m : ℕ} (M : HiddenParamMDP d_s d_a m)
     (q_θ : StateSpace d_s → ActionSpace d_a → ParamSpace m → StateSpace d_s → ℝ) :
-    M.withSurrogateDynamics q_θ = { M with transDensity := q_θ } := by rfl
+    M.withSurrogateDynamics q_θ = { M with transDensity := q_θ } := by
+  exact Eq.refl (M.withSurrogateDynamics q_θ)
 
 @[simp] theorem withSurrogateDynamics_transDensity {d_s d_a m : ℕ} (M : HiddenParamMDP d_s d_a m)
     (q_θ : StateSpace d_s → ActionSpace d_a → ParamSpace m → StateSpace d_s → ℝ) :
@@ -484,7 +484,7 @@ theorem withSurrogateDynamics_trajDensity {d_s d_a m : ℕ} (M : HiddenParamMDP 
       M.initDensity (initState τ) *
         ∏ k : Fin t, π (stateAt τ k.castSucc) (actionAt τ k) *
           q_θ (stateAt τ k.castSucc) (actionAt τ k) φ (nextStateAt τ k) := by
-  rw [trajDensity_def]; rfl
+  rw [(M.withSurrogateDynamics q_θ).trajDensity_def]; rfl
 
 /-- Additive decomposition of the surrogate trajectory log-likelihood when all factors are
 positive. -/

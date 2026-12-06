@@ -314,9 +314,9 @@ theorem seb_verbatim_score_variance_ne_eifScoreS3_variance :
     norm_num
 
 /-- **Counterexample 5** (Section 3.4, `thm:an`): under a deterministic
-$O(n^{-1/3}) = o(n^{-1/4})$ perturbation $\widehat{\pi}_{A,n}$, the unorthogonalized Hájek
-denominator bias $\sqrt{n}\,|\mathbb{E}[w_{ij1}(W; \widehat{\eta}_n)] - 1| \to \infty$ as
-$n \to \infty$, whereas
+$O(n^{-1/3}) = o(n^{-1/4})$ probability-preserving perturbation $\widehat{\pi}_{A,n}$ taking values
+in $[1/4, 3/4]$ and summing to $1$ across areas, the unorthogonalized Hájek denominator bias
+$\sqrt{n}\,|\mathbb{E}[w_{ij1}(W; \widehat{\eta}_n)] - 1| \to \infty$ as $n \to \infty$, whereas
 $\mathbb{E}[w_{ij1}(W; \widehat{\eta}_n) + w_{ij2}(W; \widehat{\eta}_n)] = 1$
 for every $n$. -/
 theorem hajek_piA_perturbation_diverges_under_quarter_rate :
@@ -336,6 +336,8 @@ theorem hajek_piA_perturbation_diverges_under_quarter_rate :
       HasAreaCausalOverlap πS πA₀ e₀ ∧
       IsAreaIgnorable P X Z A T S Y hX hZ ∧
       areaATE P A Y true = 2 ∧
+      (∀ n j' x z, πAHat n j' x z ∈ Set.Icc (1 / 4 : ℝ) (3 / 4)) ∧
+      (∀ n x z, πAHat n false x z + πAHat n true x z = 1) ∧
       (∀ j x z, Tendsto (fun n : ℕ ↦
         (n + 1 : ℝ) ^ ((1 : ℝ) / 4) * |πAHat n j x z - πA₀ j x z|)
         atTop (nhds 0)) ∧
@@ -346,35 +348,56 @@ theorem hajek_piA_perturbation_diverges_under_quarter_rate :
       ∀ n : ℕ,
         ∫ ω, (drWeight₁ πS (areaProb P A) (πAHat n) true (X ω) (Z ω) (S ω) +
           drWeight₂ πS (areaProb P A) (πAHat n) true (X ω) (Z ω) (A ω) (S ω)) ∂P = 1 := by
-  let πAHat : ℕ → Bool → Bool → Bool → ℝ :=
-    fun n _ _ _ ↦ 1 / 2 + ((n + 1 : ℝ) ^ ((1 : ℝ) / 3))⁻¹
+  let πAHat : ℕ → Bool → Bool → Bool → ℝ := fun n j _ _ ↦
+    if j then 1 / 2 + 4⁻¹ * ((n + 1 : ℝ) ^ ((1 : ℝ) / 3))⁻¹
+    else 1 / 2 - 4⁻¹ * ((n + 1 : ℝ) ^ ((1 : ℝ) / 3))⁻¹
   obtain ⟨hY0, hY1, hπS, hπA₀, he₀, hm₀, hA1, hA2, hov, hA4⟩ := ce2_assumptions
   have hbase : Tendsto (fun n : ℕ ↦ (n : ℝ) + 1) atTop atTop :=
     tendsto_atTop_add_const_right (atTop : Filter ℕ) (1 : ℝ) tendsto_natCast_atTop_atTop
+  have hinv_bd : ∀ n : ℕ, 0 < ((n + 1 : ℝ) ^ ((1 : ℝ) / 3))⁻¹ ∧
+      ((n + 1 : ℝ) ^ ((1 : ℝ) / 3))⁻¹ ≤ 1 := fun n ↦ by
+    have hge1 : (1 : ℝ) ≤ (n + 1 : ℝ) := by linarith [Nat.cast_nonneg (α := ℝ) n]
+    have hrpow_ge1 : (1 : ℝ) ≤ (n + 1 : ℝ) ^ ((1 : ℝ) / 3) :=
+      Real.one_le_rpow hge1 (by norm_num)
+    exact ⟨inv_pos.mpr (zero_lt_one.trans_le hrpow_ge1), inv_le_one_of_one_le₀ hrpow_ge1⟩
   refine ⟨unifFin 32, inferInstance, ce1X, ce1Z, ce1A, ce1T, ce1S, ce2Y, ce1PiS, ce1PiA, ce1E,
     ce2M, πAHat, Measurable.of_discrete, Measurable.of_discrete, Measurable.of_discrete,
-    hY0, hY1, hπS, hπA₀, he₀, hm₀, hA1, hA2, hov, hA4, ce2_areaATE true, ?_, ?_, ?_⟩
+    hY0, hY1, hπS, hπA₀, he₀, hm₀, hA1, hA2, hov, hA4, ce2_areaATE true, ?_, ?_, ?_, ?_, ?_⟩
+  · intro n j' x z
+    obtain ⟨hlo, hhi⟩ := hinv_bd n
+    cases j' <;> dsimp [πAHat] <;> constructor <;> linarith
+  · intro n x z; dsimp [πAHat]; ring
   · intro j x z
-    have hlim : Tendsto (fun n : ℕ ↦ (n + 1 : ℝ) ^ (-((1 : ℝ) / 12))) atTop (nhds 0) :=
-      (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 12)).comp hbase
+    have hlim : Tendsto (fun n : ℕ ↦ 4⁻¹ * (n + 1 : ℝ) ^ (-((1 : ℝ) / 12))) atTop (nhds 0) := by
+      simpa only [mul_zero, Function.comp_apply] using
+        (((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 12)).comp hbase).const_mul 4⁻¹)
     refine hlim.congr fun n ↦ ?_
     have hn : (0 : ℝ) < (n + 1 : ℝ) := by positivity
-    have hinv : 0 < ((n + 1 : ℝ) ^ ((1 : ℝ) / 3))⁻¹ := inv_pos.mpr (Real.rpow_pos_of_pos hn _)
-    dsimp [πAHat, ce1PiA]
-    rw [add_sub_cancel_left, abs_of_pos hinv, ← Real.rpow_neg hn.le, ← Real.rpow_add hn]
-    norm_num
-  · have hlim : Tendsto (fun n : ℕ ↦ 2 * (n + 1 : ℝ) ^ ((1 : ℝ) / 6)) atTop atTop :=
+    have hinv : 0 < ((n + 1 : ℝ) ^ ((1 : ℝ) / 3))⁻¹ := (hinv_bd n).1
+    have habs : |πAHat n j x z - ce1PiA j x z| = 4⁻¹ * ((n + 1 : ℝ) ^ ((1 : ℝ) / 3))⁻¹ := by
+      cases j <;> dsimp [πAHat, ce1PiA]
+      · rw [show 1 / 2 - 4⁻¹ * ((n + 1 : ℝ) ^ ((1 : ℝ) / 3))⁻¹ - 1 / 2 =
+            -(4⁻¹ * ((n + 1 : ℝ) ^ ((1 : ℝ) / 3))⁻¹) by ring, abs_neg,
+          abs_of_pos (mul_pos (by norm_num) hinv)]
+      · rw [add_sub_cancel_left, abs_of_pos (mul_pos (by norm_num) hinv)]
+    rw [habs, ← Real.rpow_neg hn.le]
+    symm
+    calc (n + 1 : ℝ) ^ ((1 : ℝ) / 4) * (4⁻¹ * (n + 1 : ℝ) ^ (-((1 : ℝ) / 3)))
+        = 4⁻¹ * ((n + 1 : ℝ) ^ ((1 : ℝ) / 4) * (n + 1 : ℝ) ^ (-((1 : ℝ) / 3))) := by ring
+      _ = 4⁻¹ * (n + 1 : ℝ) ^ ((1 : ℝ) / 4 + -((1 : ℝ) / 3)) := by rw [← Real.rpow_add hn]
+      _ = 4⁻¹ * (n + 1 : ℝ) ^ (-((1 : ℝ) / 12)) := by norm_num
+  · have hlim : Tendsto (fun n : ℕ ↦ 2⁻¹ * (n + 1 : ℝ) ^ ((1 : ℝ) / 6)) atTop atTop :=
       Tendsto.const_mul_atTop (by norm_num)
         ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 6)).comp hbase)
     refine hlim.congr fun n ↦ ?_
     have hn : (0 : ℝ) < (n + 1 : ℝ) := by positivity
-    have hinv : 0 < ((n + 1 : ℝ) ^ ((1 : ℝ) / 3))⁻¹ := inv_pos.mpr (Real.rpow_pos_of_pos hn _)
+    have hinv : 0 < ((n + 1 : ℝ) ^ ((1 : ℝ) / 3))⁻¹ := (hinv_bd n).1
     have hint : ∫ ω, drWeight₁ ce1PiS (areaProb (unifFin 32) ce1A) (πAHat n) true
-        (ce1X ω) (ce1Z ω) (ce1S ω) ∂unifFin 32 = 1 + 2 * ((n + 1 : ℝ) ^ ((1 : ℝ) / 3))⁻¹ := by
+        (ce1X ω) (ce1Z ω) (ce1S ω) ∂unifFin 32 = 1 + 2⁻¹ * ((n + 1 : ℝ) ^ ((1 : ℝ) / 3))⁻¹ := by
       rw [integral_unifFin]
       have hcongr : (∑ ω : Fin 32, drWeight₁ ce1PiS (areaProb (unifFin 32) ce1A) (πAHat n) true
           (ce1X ω) (ce1Z ω) (ce1S ω)) =
-          (2 + 4 * ((n + 1 : ℝ) ^ ((1 : ℝ) / 3))⁻¹) *
+          (2 + ((n + 1 : ℝ) ^ ((1 : ℝ) / 3))⁻¹) *
             ∑ ω : Fin 32, if ce1S ω = true then (1 : ℝ) else 0 := by
         rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun ω _ ↦ ?_
         cases ce1S ω <;>
@@ -385,10 +408,10 @@ theorem hajek_piA_perturbation_diverges_under_quarter_rate :
     rw [hint, add_sub_cancel_left, abs_of_pos (mul_pos (by norm_num) hinv), Real.sqrt_eq_rpow,
       ← Real.rpow_neg hn.le]
     symm
-    calc (n + 1 : ℝ) ^ ((1 : ℝ) / 2) * (2 * (n + 1 : ℝ) ^ (-((1 : ℝ) / 3)))
-        = 2 * ((n + 1 : ℝ) ^ ((1 : ℝ) / 2) * (n + 1 : ℝ) ^ (-((1 : ℝ) / 3))) := by ring
-      _ = 2 * (n + 1 : ℝ) ^ ((1 : ℝ) / 2 + -((1 : ℝ) / 3)) := by rw [← Real.rpow_add hn]
-      _ = 2 * (n + 1 : ℝ) ^ ((1 : ℝ) / 6) := by norm_num
+    calc (n + 1 : ℝ) ^ ((1 : ℝ) / 2) * (2⁻¹ * (n + 1 : ℝ) ^ (-((1 : ℝ) / 3)))
+        = 2⁻¹ * ((n + 1 : ℝ) ^ ((1 : ℝ) / 2) * (n + 1 : ℝ) ^ (-((1 : ℝ) / 3))) := by ring
+      _ = 2⁻¹ * (n + 1 : ℝ) ^ ((1 : ℝ) / 2 + -((1 : ℝ) / 3)) := by rw [← Real.rpow_add hn]
+      _ = 2⁻¹ * (n + 1 : ℝ) ^ ((1 : ℝ) / 6) := by norm_num
   · intro n
     rw [integral_unifFin]
     have hcongr : (∑ ω : Fin 32,

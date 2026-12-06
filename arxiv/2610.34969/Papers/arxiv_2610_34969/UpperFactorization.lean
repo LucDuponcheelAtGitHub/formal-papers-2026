@@ -31,9 +31,11 @@ Formalization of Section 4 (through Theorem 4.5) of Dali Zangurashvili,
   `isHereditary_tfae_of_upperClosure`, `isHereditary_tfae_of_upperClosure_self`
   (Proposition 4.3).
 - `CondVIII`, `CondIX`, `CondX`, `CondXSelf`,
-  `condVIII_iff_condIX`, `condVIII_of_condX`,
+  `condVIII_iff_condIX`, `condVIII_of_condX`, `condVIII_of_condXSelf`,
   `erratum_prop4_4_counterexample`, `condVIII_tfae_of_condVII`,
-  `hereditaryRadicalOrderIsoUpperOrthFactorization` (Conditions (viii)–(x),
+  `condVIII_tfae_of_condVII_self`, `hereditaryRadicalOrderIsoUpperOrthFactorization`,
+  `hereditaryRadicalOrderIsoUpperOrthFactorizationX`,
+  `hereditaryRadicalOrderIsoUpperOrthFactorizationXSelf` (Conditions (viii)–(x),
   counterexample without `(vii)`, repaired Proposition 4.4, Theorem 4.5).
 
 ## Source correspondence
@@ -54,12 +56,15 @@ Formalizes Section 4 (lines 79 and 403–524) of
   `isHereditary_tfae_of_upperClosure_self`.
 - Conditions (viii)–(x), Prop. 4.4, Thm. 4.5 (lines 479–521): `CondVIII`,
   `CondIX`, `CondX`, `CondXSelf`, `condX_iff_self`,
-  `condVIII_iff_condIX`, `condVIII_of_condX`, `erratum_prop4_4_counterexample`,
-  `condVIII_tfae_of_condVII`, `isHereditary_iff_condVIII_upperOrthFactorization`,
+  `condVIII_iff_condIX`, `condVIII_of_condX`, `condVIII_of_condXSelf`,
+  `erratum_prop4_4_counterexample`, `condVIII_tfae_of_condVII`,
+  `condVIII_tfae_of_condVII_self`, `isHereditary_iff_condVIII_upperOrthFactorization`,
   `isHereditary_iff_condIX_upperOrthFactorization`, `isHereditary_iff_condX_upperOrthFactorization`,
+  `isHereditary_iff_condXSelf_upperOrthFactorization`,
   `hereditaryRadicalOrderIsoUpperOrthFactorization`,
   `hereditaryRadicalOrderIsoUpperOrthFactorizationIX`,
-  `hereditaryRadicalOrderIsoUpperOrthFactorizationX`.
+  `hereditaryRadicalOrderIsoUpperOrthFactorizationX`,
+  `hereditaryRadicalOrderIsoUpperOrthFactorizationXSelf`.
 
 ## Formalization Notes
 
@@ -69,10 +74,19 @@ Formalizes Section 4 (lines 79 and 403–524) of
   `(viii) ↔ (ix)` holds unconditionally and `(x) → (viii)` holds under `M ≤ monomorphisms`,
   whereas `(viii)` and `(ix)` do not imply `(x)` without `(vii)` even when `M ≤ monomorphisms`
   (`erratum_prop4_4_counterexample` via `intTorsionOrthFactorization`). Under `M ≤ monomorphisms`
-  and `(vii)`, `(viii) ↔ (ix) ↔ (x)` holds (`condVIII_tfae_of_condVII`).
+  and `(vii)`, `(viii) ↔ (ix) ↔ (x)` holds (`condVIII_tfae_of_condVII`,
+  `condVIII_tfae_of_condVII_self`).
+- Colon-ideal universe convention (lines 474–476, 493–503): forming `(N : a)` as a submodule of
+  the ring `Λ : Type u` requires `Λ` as an object of `ModuleCat`; this is provided both
+  universe-polymorphically on `ModuleCat.{max u v} Λ` via `uliftRingMod` / `uliftColonIdeal`
+  (`CondX`, `isHereditary_tfae_of_upperClosure`, `condVIII_tfae_of_condVII`,
+  `hereditaryRadicalOrderIsoUpperOrthFactorizationX`) and directly without `ULift` on
+  `ModuleCat.{u} Λ` via `ModuleCat.of Λ Λ` / `colonIdeal` (`CondXSelf`,
+  `isHereditary_tfae_of_upperClosure_self`, `condVIII_of_condXSelf`,
+  `condVIII_tfae_of_condVII_self`, `hereditaryRadicalOrderIsoUpperOrthFactorizationXSelf`).
 -/
 
-@[expose] public section
+public section
 
 universe v u
 
@@ -140,7 +154,7 @@ variable {Λ : Type u} [Ring Λ]
 
 /-- The upper closure operator `c^R` associated to a preradical `R` on `ModuleCat.{v} Λ`,
 sending a submodule `N ≤ M` to the preimage of `R (M ⧸ N)` along the quotient map `N.mkQ`. -/
-def upperClosure (R : ModulePreradical.{v, u} Λ) : ModuleClosureOperator.{v, u} Λ where
+@[expose] def upperClosure (R : ModulePreradical.{v, u} Λ) : ModuleClosureOperator.{v, u} Λ where
   cl M N := (R (ModuleCat.of Λ (M ⧸ N))).comap N.mkQ
   le_cl _ N x hx := by
     change N.mkQ x ∈ R (ModuleCat.of Λ (_ ⧸ N))
@@ -250,7 +264,7 @@ variable {Λ : Type u} [Ring Λ]
 
 /-- The upper orthogonal factorization system `(𝔼₂, 𝕄₂) = G(c^R)` associated to an idempotent
 radical `R` on `ModuleCat.{v} Λ`. -/
-def upperOrthFactorization (R : ModulePreradical.{v, u} Λ) (hIdem : R.IsIdempotent)
+@[expose] def upperOrthFactorization (R : ModulePreradical.{v, u} Λ) (hIdem : R.IsIdempotent)
     (hRad : R.IsRadical) : OrthFactorization (ModuleCat.{v} Λ) :=
   (OrderDual.ofDual (closureOrderIsoOrthFactorization
     ⟨upperClosure R, upperClosure_isIdempotent hRad,
@@ -363,7 +377,7 @@ section Theorem41
 variable {Λ : Type u} [Ring Λ]
 
 /-- Preradical recovered from a `ModuleClosureOperator` by evaluating on the zero submodule `⊥`. -/
-def ofClosureBot (c : ModuleClosureOperator.{v, u} Λ) : ModulePreradical.{v, u} Λ where
+@[expose] def ofClosureBot (c : ModuleClosureOperator.{v, u} Λ) : ModulePreradical.{v, u} Λ where
   obj M := c M ⊥
   map_le f := by have h := c.map_le f (⊥ : Submodule Λ _); rwa [Submodule.map_bot] at h
 
@@ -458,7 +472,7 @@ variable {Λ : Type u} [Ring Λ]
 submodules `K ≤ N ≤ M`, in the comparison diagram between factorizations `d` of `N ↪ M` and `d'`
 of `N/K ↪ M/K`, any lift `δ : d.Z ⟶ d'.Z` satisfies `(i_KN ≫ d.i) ≫ δ = 0` and exhibits `d'.Z`
 as a cokernel of `i_KN ≫ d.i`. -/
-def CondVII (E M_prop : MorphismProperty (ModuleCat.{v} Λ)) : Prop :=
+@[expose] def CondVII (E M_prop : MorphismProperty (ModuleCat.{v} Λ)) : Prop :=
   ∀ {M : ModuleCat.{v} Λ} {K N : Submodule Λ M} (hKN : K ≤ N),
     let ι_N : ModuleCat.of Λ N ⟶ M := ModuleCat.ofHom N.subtype
     let ι_NK : ModuleCat.of Λ (N ⧸ K.comap N.subtype) ⟶ ModuleCat.of Λ (M ⧸ K) :=
@@ -615,7 +629,7 @@ theorem upperOrthFactorization_condVII (R : ModulePreradical.{v, u} Λ) (hIdem :
 
 /-- **Theorem 4.2**: order-reversing bijection between idempotent radicals on `ModuleCat.{v} Λ`
 and orthogonal factorization systems satisfying `M ≤ monomorphisms` and condition `(vii)`. -/
-def idempotentRadicalOrderIsoUpperOrthFactorization :
+@[expose] def idempotentRadicalOrderIsoUpperOrthFactorization :
     { R : ModulePreradical.{v, u} Λ // R.IsIdempotent ∧ R.IsRadical } ≃o
       ({ fs : OrthFactorization (ModuleCat.{v} Λ) //
         fs.right ≤ monomorphisms (ModuleCat.{v} Λ) ∧ CondVII fs.left fs.right })ᵒᵈ where
@@ -703,7 +717,7 @@ end ConditionVIIAndTheorem42
 section ULiftColon
 
 /-- Left colon ideal `(N : a) = { r : Λ | r • a ∈ N }` of `a` relative to `N ≤ M`. -/
-def colonIdeal {Λ : Type u} [Ring Λ] {M : Type*} [AddCommGroup M] [Module Λ M]
+@[expose] def colonIdeal {Λ : Type u} [Ring Λ] {M : Type*} [AddCommGroup M] [Module Λ M]
     (N : Submodule Λ M) (a : M) : Submodule Λ Λ where
   carrier := { r : Λ | r • a ∈ N }
   zero_mem' := by simp
@@ -731,6 +745,7 @@ theorem colonIdeal_top {Λ : Type u} [Ring Λ] {M : Type*} [AddCommGroup M] [Mod
     colonIdeal (⊤ : Submodule Λ M) a = ⊤ := eq_top_iff.mpr fun _ _ ↦ Submodule.mem_top
 
 /-- Universe-lifted left regular module `ULift.{v} Λ` in `ModuleCat.{max u v} Λ`. -/
+@[expose]
 def uliftRingMod (Λ : Type u) [Ring Λ] : ModuleCat.{max u v} Λ := ModuleCat.of Λ (ULift.{v} Λ)
 
 /-- Definitional unfolding of `uliftRingMod`. -/
@@ -738,7 +753,7 @@ lemma uliftRingMod_def (Λ : Type u) [Ring Λ] :
     uliftRingMod.{v, u} Λ = ModuleCat.of Λ (ULift.{v} Λ) := rfl
 
 /-- Universe-lifted colon ideal `(N : a)` inside `uliftRingMod.{v, u} Λ`. -/
-def uliftColonIdeal {Λ : Type u} [Ring Λ] {M : ModuleCat.{max u v} Λ}
+@[expose] def uliftColonIdeal {Λ : Type u} [Ring Λ] {M : ModuleCat.{max u v} Λ}
     (N : Submodule Λ M) (a : M) : Submodule Λ (uliftRingMod.{v, u} Λ) :=
   (colonIdeal N a).comap ULift.moduleEquiv.toLinearMap
 
@@ -909,7 +924,7 @@ section ConditionsVIIItoXAndTheorem45
 variable {Λ : Type u} [Ring Λ]
 
 /-- Condition `(viii)` on `E` in `ModuleCat.{v} Λ`: `E (e' ≫ f) → Mono e' → Mono f → E e'`. -/
-def CondVIII (E : MorphismProperty (ModuleCat.{v} Λ)) : Prop :=
+@[expose] def CondVIII (E : MorphismProperty (ModuleCat.{v} Λ)) : Prop :=
   ∀ {A B C : ModuleCat.{v} Λ} (e : A ⟶ C) (e' : A ⟶ B) (f : B ⟶ C),
     E e → Mono e' → Mono f → e' ≫ f = e → E e'
 
@@ -920,7 +935,7 @@ lemma condVIII_def (E : MorphismProperty (ModuleCat.{v} Λ)) :
 
 /-- Condition `(ix)` on `(E, M_prop)` in `ModuleCat.{v} Λ`: pullback comparison from `K ↪ M` to
 `N ↪ M` stays in `E`. -/
-def CondIX (E M_prop : MorphismProperty (ModuleCat.{v} Λ)) : Prop :=
+@[expose] def CondIX (E M_prop : MorphismProperty (ModuleCat.{v} Λ)) : Prop :=
   ∀ {M : ModuleCat.{v} Λ} {K N : Submodule Λ M} (hKN : K ≤ N)
     (d : MapFactorizationData E M_prop (ModuleCat.ofHom K.subtype))
     {P : ModuleCat.{v} Λ} (p₁ : P ⟶ ModuleCat.of Λ N) (p₂ : P ⟶ d.Z),
@@ -955,7 +970,7 @@ theorem colonIdeal_le_range {E M_prop : MorphismProperty (ModuleCat.{u} Λ)}
 
 /-- Condition `(x)` on `(E, M_prop)` over `ModuleCat.{max u v} Λ`: `uliftColonIdeal` preserves
 `(E, M_prop)`-factorizations of submodule inclusions. -/
-def CondX (E M_prop : MorphismProperty (ModuleCat.{max u v} Λ)) : Prop :=
+@[expose] def CondX (E M_prop : MorphismProperty (ModuleCat.{max u v} Λ)) : Prop :=
   ∀ {M : ModuleCat.{max u v} Λ} (N : Submodule Λ M) (a : M)
     (d : MapFactorizationData E M_prop (ModuleCat.ofHom N.subtype)),
     E (ModuleCat.ofHom (Submodule.inclusion (uliftColonIdeal_le_range d a))) ∧
@@ -969,7 +984,7 @@ lemma condX_def (E M_prop : MorphismProperty (ModuleCat.{max u v} Λ)) :
         M_prop (ModuleCat.ofHom (uliftColonIdeal (LinearMap.range d.p.hom) a).subtype) := rfl
 
 /-- Direct version of condition `(x)` over `ModuleCat.{u} Λ` using `colonIdeal`. -/
-def CondXSelf (E M_prop : MorphismProperty (ModuleCat.{u} Λ)) : Prop :=
+@[expose] def CondXSelf (E M_prop : MorphismProperty (ModuleCat.{u} Λ)) : Prop :=
   ∀ {M : ModuleCat.{u} Λ} (N : Submodule Λ M) (a : M)
     (d : MapFactorizationData E M_prop (ModuleCat.ofHom N.subtype)),
     E (ModuleCat.ofHom (Submodule.inclusion (colonIdeal_le_range d a))) ∧
@@ -1110,6 +1125,16 @@ theorem condVIII_of_condX (E M_prop : MorphismProperty (ModuleCat.{max u v} Λ))
       range_inclusion_eq_comap_range hKN, hKN_top]
   exact mem_of_range_inclusion e e' f hfac hKN
     ((isDense_closureOfOrthFactorization_iff E M_prop hM incl).mp hdense_incl)
+
+/-- Direct `ModuleCat.{u} Λ` specialization of `condVIII_of_condX`: when `M_prop ≤ monomorphisms`,
+`CondXSelf E M_prop` implies `CondVIII E` in any orthogonal factorization system. -/
+theorem condVIII_of_condXSelf (E M_prop : MorphismProperty (ModuleCat.{u} Λ))
+    [IsOrthogonalFactorization E M_prop]
+    (hM : M_prop ≤ monomorphisms (ModuleCat.{u} Λ)) : CondXSelf E M_prop → CondVIII E := by
+  have := IsOrthogonalFactorization.respectsIso_left E M_prop
+  have := IsOrthogonalFactorization.respectsIso_right E M_prop
+  intro hX
+  exact condVIII_of_condX.{0, u} E M_prop hM ((condX_iff_self E M_prop).mpr hX)
 
 section Prop44Counterexample
 
@@ -1443,6 +1468,27 @@ def hereditaryRadicalOrderIsoUpperOrthFactorizationX :
         have h31 : CondX fs.left fs.right ↔ CondVIII fs.left :=
           (condVIII_tfae_of_condVII fs.left fs.right hM hVII).out 3 1
         OrderDual.toDual ⟨fs, hM, hVII, h31.mp (OrderDual.ofDual s).2.2.2⟩
+      left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl, map_rel_iff' := Iff.rfl }
+
+/-- **Theorem 4.5** (`CondXSelf` form): direct `ModuleCat.{u} Λ` order-reversing bijection
+between hereditary radicals and orthogonal factorization systems satisfying `M ≤ monomorphisms`,
+`(vii)`, and `CondXSelf`. -/
+def hereditaryRadicalOrderIsoUpperOrthFactorizationXSelf :
+    { R : ModulePreradical.{u, u} Λ // R.IsHereditary ∧ R.IsRadical } ≃o
+      ({ fs : OrthFactorization (ModuleCat.{u} Λ) //
+        fs.right ≤ monomorphisms (ModuleCat.{u} Λ) ∧
+          CondVII fs.left fs.right ∧ CondXSelf fs.left fs.right })ᵒᵈ :=
+  hereditaryRadicalOrderIsoUpperOrthFactorization.trans
+    { toFun := fun s ↦
+        let d := OrderDual.ofDual s
+        have h : CondVIII d.1.left ↔ CondXSelf d.1.left d.1.right :=
+          (condVIII_tfae_of_condVII_self d.1.left d.1.right d.2.1 d.2.2.1).out 1 3
+        OrderDual.toDual ⟨d.1, d.2.1, d.2.2.1, h.mp d.2.2.2⟩
+      invFun := fun s ↦
+        let d := OrderDual.ofDual s
+        have h : CondXSelf d.1.left d.1.right ↔ CondVIII d.1.left :=
+          (condVIII_tfae_of_condVII_self d.1.left d.1.right d.2.1 d.2.2.1).out 3 1
+        OrderDual.toDual ⟨d.1, d.2.1, d.2.2.1, h.mp d.2.2.2⟩
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl, map_rel_iff' := Iff.rfl }
 
 end ConditionsVIIItoXAndTheorem45

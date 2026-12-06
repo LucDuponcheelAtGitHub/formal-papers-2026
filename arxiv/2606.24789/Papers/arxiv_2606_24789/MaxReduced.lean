@@ -155,7 +155,7 @@ def SatisfiesMaxPrecedence {n : ℕ} (ord : LinearOrder (PauliLIMDD n))
 theorem satisfiesMaxPrecedence_iff {n : ℕ} (ord : LinearOrder (PauliLIMDD n))
     (u : PauliLIMDD n) (highL : PauliLim n) (w : PauliLIMDD n) :
     SatisfiesMaxPrecedence ord u highL w ↔
-      u = w ∨ ‖highL.scalar‖ < 1 ∨ (ord.lt u w ∧ ‖highL.scalar‖ = 1) := Iff.rfl
+      u = w ∨ ‖highL.scalar‖ < 1 ∨ (ord.lt u w ∧ ‖highL.scalar‖ = 1) := ⟨id, id⟩
 
 /-- **Low precedence (`main.tex` line 442)**: $u \preceq w$ under a total node order `ord`. -/
 def SatisfiesLowPrecedence {n : ℕ} (ord : LinearOrder (PauliLIMDD n))
@@ -572,7 +572,7 @@ theorem exists_highDeterministic_label {n : ℕ} {u w : PauliLIMDD n}
       (fun hdec ↦ hx' (of_decide_eq_false hdec))
   exact ⟨Lmin, hLmin_ne, hnorm, hequiv, hhd⟩
 
-/-! ### 4. Main Theorem of Appendix B (`main.tex:953–1009`): Max-reduced canonicity -/
+/-! ### 4. Appendix B uniqueness (`main.tex:968–1009`) -/
 
 /-- **Uniqueness part of Appendix B (`main.tex` lines 968–1009)**:
 Any two max-reduced Pauli-LIMDDs representing Pauli-equivalent states are equal. -/
@@ -760,118 +760,490 @@ theorem max_reduced_unique (ord : ∀ k, LinearOrder (PauliLIMDD k)) :
         let : LinearOrder (PauliLIMDD n) := ord n
         exact lt_asymm hlt1 hlt2
 
+/-! ### 5. Constructive `toMaxReduced` (`main.tex:959–966`) & Appendix B canonicity -/
+
+/-- Pick `(s, x) ∈ Bool × Bool` minimizing `f s x` (restricting to `x = false` when
+`allowX = false`). -/
+def pickMinBool2 {n : ℕ} (f : Bool → Bool → PauliLim n) (allowX : Bool) : Bool × Bool :=
+  let best0 := if f true false ≤ f false false then (true, false) else (false, false)
+  if allowX then
+    let best1 := if f true true ≤ f false true then (true, true) else (false, true)
+    if f best1.1 best1.2 ≤ f best0.1 best0.2 then best1 else best0
+  else best0
+
+private lemma pickMinBool2_spec {n : ℕ} (f : Bool → Bool → PauliLim n) (allowX : Bool) :
+    (allowX = false → (pickMinBool2 f allowX).2 = false) ∧
+    ∀ s x : Bool, (allowX = false → x = false) →
+      f (pickMinBool2 f allowX).1 (pickMinBool2 f allowX).2 ≤ f s x := by
+  set b0 := if f true false ≤ f false false then (true, false) else (false, false)
+  have hb0_snd : b0.2 = false := by by_cases h : f true false ≤ f false false <;> simp [b0, h]
+  have h0 : ∀ t : Bool, f b0.1 b0.2 ≤ f t false := fun t ↦ by
+    by_cases h : f true false ≤ f false false <;> dsimp only [b0]
+    · simp only [h, ↓reduceIte]; cases t <;> [exact h; exact le_rfl]
+    · simp only [h, ↓reduceIte]; cases t <;> [exact le_rfl; exact le_of_not_ge h]
+  cases ha : allowX
+  · refine ⟨fun _ ↦ ?_, fun s x hx ↦ ?_⟩
+    · simp only [pickMinBool2, Bool.false_eq_true, ↓reduceIte]
+      exact hb0_snd
+    · rw [hx rfl]
+      simpa only [pickMinBool2, Bool.false_eq_true, ↓reduceIte] using h0 s
+  · set b1 := if f true true ≤ f false true then (true, true) else (false, true)
+    have h1 : ∀ t : Bool, f b1.1 b1.2 ≤ f t true := fun t ↦ by
+      by_cases h : f true true ≤ f false true <;> dsimp only [b1]
+      · simp only [h, ↓reduceIte]; cases t <;> [exact h; exact le_rfl]
+      · simp only [h, ↓reduceIte]; cases t <;> [exact le_rfl; exact le_of_not_ge h]
+    refine ⟨by simp, fun s x _ ↦ ?_⟩
+    simp only [pickMinBool2, ↓reduceIte]
+    change f (if f b1.1 b1.2 ≤ f b0.1 b0.2 then b1 else b0).1
+        (if f b1.1 b1.2 ≤ f b0.1 b0.2 then b1 else b0).2 ≤ f s x
+    by_cases h2 : f b1.1 b1.2 ≤ f b0.1 b0.2
+    · simp only [h2, ↓reduceIte]; cases x <;> [exact le_trans h2 (h0 s); exact h1 s]
+    · simp only [h2, ↓reduceIte]; cases x <;> [exact h0 s; exact le_trans (le_of_not_ge h2) (h1 s)]
+
+/-- Constructive High Determinism step (`main.tex` Sections 3.1–3.2 & line 963):
+given REF stabilizer generating lists `S₀, S₁` for canonical children `u, w` and nonzero high
+label `L`, runs `singleChildMinimize` (when `sameChild = true`) or `zassenhausMinimize` (when
+`sameChild = false`), then minimizes over `(s, x) ∈ Bool × Bool`, returning `(edgeUpdate, L_min)`.
+-/
+def highDetStep {n : ℕ} (S₀ S₁ : List (Fin (2 * n) × PauliOp (Fin n))) (L : PauliLim n)
+    (sameChild : Bool) : PauliLim (n + 1) × PauliLim n :=
+  let (g, h) :=
+    if sameChild then
+      ((1 : PauliOp (Fin n)), (singleChildMinimize S₀ L.word).right)
+    else
+      let r := zassenhausMinimize (S₀.map Prod.snd) (S₁.map Prod.snd) L.word
+      (r.mid, r.right)
+  let (s, x) := pickMinBool2 (fun s x ↦ ucanTerm L.scalar L.word g h s x) sameChild
+  let Lmin := ucanTerm L.scalar L.word g h s x
+  let edgeUpd :=
+    (if x then consPauliLim 1 0 L else 1) *
+      PauliLim.ofPauliOp (consPauliOp 0 (if s then 1 else 0) g)
+  (edgeUpd, Lmin)
+
+private lemma highDetStep_spec {n : ℕ} {u w : PauliLIMDD n} (hu : u.eval ≠ 0) (hw : w.eval ≠ 0)
+    (hcan : PauliLim.PauliEquiv u.eval w.eval → u = w)
+    {L : PauliLim n} (hL : L.scalar ≠ 0)
+    {S₀ S₁ : List (Fin (2 * n) × PauliOp (Fin n))}
+    (hS₀_strict : (S₀.map Prod.fst).Pairwise (· < ·))
+    (hS₀_lead : ∀ p ∈ S₀, IsLeadingCol (PauliWord.ofPauliOp p.2).revbinZMod p.1)
+    (hS₀_gen : Subgroup.closure {g | ∃ p ∈ S₀, p.2 = g} = stateStabilizer u.eval)
+    (hS₁_gen : Subgroup.closure {h | ∃ p ∈ S₁, p.2 = h} = stateStabilizer w.eval)
+    (sameChild : Bool) (hsame : sameChild = true ↔ u = w) :
+    let res := highDetStep S₀ S₁ L sameChild
+    res.1.scalar ≠ 0 ∧
+    res.2.scalar ≠ 0 ∧
+    (u ≠ w → ‖res.2.scalar‖ = ‖L.scalar‖) ∧
+    res.1.toLin (shannonVec u.eval (res.2.toLin w.eval)) =
+      shannonVec u.eval (L.toLin w.eval) ∧
+    IsHighDeterministic u res.2 w := by
+  classical
+  set G₀ := stateStabilizerCode u.eval hu
+  set G₁ := stateStabilizerCode w.eval hw
+  have hG₀ : G₀.stabilizer = stateStabilizer u.eval := stateStabilizerCode_stabilizer u.eval hu
+  have hG₁ : G₁.stabilizer = stateStabilizer w.eval := stateStabilizerCode_stabilizer w.eval hw
+  have hS₀_code : Subgroup.closure {g | ∃ p ∈ S₀, p.2 = g} = G₀.stabilizer :=
+    hS₀_gen.trans hG₀.symm
+  have hS₀_map : Subgroup.closure {g | g ∈ S₀.map Prod.snd} = G₀.stabilizer := by
+    simpa [Set.mem_ofPred_eq] using hS₀_code
+  have hS₁_map : Subgroup.closure {h | h ∈ S₁.map Prod.snd} = G₁.stabilizer := by
+    simpa [Set.mem_ofPred_eq] using (hS₁_gen.trans hG₁.symm)
+  let pair : PauliOp (Fin n) × PauliOp (Fin n) :=
+    if sameChild then ((1 : PauliOp (Fin n)), (singleChildMinimize S₀ L.word).right)
+    else let r := zassenhausMinimize (S₀.map Prod.snd) (S₁.map Prod.snd) L.word
+      (r.mid, r.right)
+  have hpair_spec : pair.1 ∈ G₀.stabilizer ∧ pair.2 ∈ G₁.stabilizer ∧
+      ∀ g ∈ G₀.stabilizer, ∀ h ∈ G₁.stabilizer,
+        toLex (PauliWord.ofPauliOp (pair.1 * L.word.toPauliOp * pair.2)).revbin ≤
+          toLex (PauliWord.ofPauliOp (g * L.word.toPauliOp * h)).revbin := by
+    by_cases hsc : sameChild = true
+    · have huw : u = w := hsame.mp hsc
+      subst huw
+      have hsc_min := singleChildMinimize_correct (G₀ := G₀) S₀ L.word hS₀_strict hS₀_lead
+        hS₀_code
+      have hp_eq : pair = (1, (singleChildMinimize S₀ L.word).right) := by simp [pair, hsc]
+      rw [hp_eq]
+      refine ⟨G₀.stabilizer.one_mem, hG₁.symm ▸ hG₀ ▸ hsc_min.2.1, fun g hg h hh ↦ ?_⟩
+      simpa [hsc_min.1] using hsc_min.2.2.2 g hg h (hG₀ ▸ hG₁ ▸ hh)
+    · have hsc_f : sameChild = false := Bool.eq_false_iff.mpr hsc
+      have hz := zassenhausMinimize_correct (G₀ := G₀) (G₁ := G₁) L.word hS₀_map hS₁_map
+      simpa [pair, hsc_f] using hz
+  obtain ⟨hg_mem, hh_mem, hword_min⟩ := hpair_spec
+  set sx := pickMinBool2 (fun s x ↦ ucanTerm L.scalar L.word pair.1 pair.2 s x) sameChild
+  obtain ⟨hsx_x, hsx_min⟩ :=
+    pickMinBool2_spec (fun s x ↦ ucanTerm L.scalar L.word pair.1 pair.2 s x) sameChild
+  have hucan_min := greedy_minimization_achieves_ucan G₀ G₁ L.scalar L.word sameChild
+    hg_mem hh_mem hword_min hsx_x hsx_min
+  rw [isUcanMinimizer_iff] at hucan_min
+  have hg_stab : pair.1 ∈ stateStabilizer u.eval := hG₀ ▸ hg_mem
+  have hh_stab : pair.2 ∈ stateStabilizer w.eval := hG₁ ▸ hh_mem
+  have hx_imp : sx.2 = true → u.eval = w.eval ∧ L.scalar ≠ 0 := by
+    intro hx1
+    have hsc : sameChild = true := by
+      by_contra hne
+      exact Bool.false_ne_true ((hsx_x (Bool.eq_false_iff.mpr hne)).symm.trans hx1)
+    exact ⟨congrArg PauliLIMDD.eval (hsame.mp hsc), hL⟩
+  have hLmin_ne : (ucanTerm L.scalar L.word pair.1 pair.2 sx.1 sx.2).scalar ≠ 0 := by
+    rw [scalar_ucanTerm]
+    have h1 : (if sx.1 then (-1 : ℂ) else 1) ≠ 0 := by cases sx.1 <;> norm_num
+    have h2 : (if sx.2 then L.scalar⁻¹ else L.scalar) ≠ 0 := by
+      cases sx.2 <;> [exact hL; exact inv_ne_zero hL]
+    exact mul_ne_zero (mul_ne_zero h1 h2) (pow_ne_zero _ Complex.I_ne_zero)
+  have hnorm : u ≠ w → ‖(ucanTerm L.scalar L.word pair.1 pair.2 sx.1 sx.2).scalar‖ =
+      ‖L.scalar‖ := by
+    intro hne
+    have hsf : sameChild = false := Bool.eq_false_iff.mpr (fun h ↦ hne (hsame.mp h))
+    rw [scalar_ucanTerm, hsx_x hsf]
+    cases sx.1 <;> simp
+  have hedge_ne : ((if sx.2 then consPauliLim 1 0 L else 1) *
+      PauliLim.ofPauliOp (consPauliOp 0 (if sx.1 then 1 else 0) pair.1)).scalar ≠ 0 := by
+    apply PauliLim.scalar_mul_ne_zero _ (PauliLim.scalar_ofPauliOp_ne_zero _)
+    cases sx.2 <;> [exact one_ne_zero; simpa using hL]
+  have heq_vec : ((if sx.2 then consPauliLim 1 0 L else 1) *
+      PauliLim.ofPauliOp (consPauliOp 0 (if sx.1 then 1 else 0) pair.1)).toLin
+        (shannonVec u.eval ((ucanTerm L.scalar L.word pair.1 pair.2 sx.1 sx.2).toLin w.eval)) =
+      shannonVec u.eval (L.toLin w.eval) := by
+    rw [PauliLim.toLin_mul, LinearMap.comp_apply, PauliLim.toLin_ofPauliOp]
+    have hL_eta : (⟨L.scalar, L.word⟩ : PauliLim n) = L := rfl
+    have heq := shannonVec_eq_pauli_mul_ucan u.eval w.eval L.scalar L.word hg_stab hh_stab hu
+      sx.1 sx.2 hx_imp
+    rw [hL_eta] at heq; exact heq.symm
+  have hhd : IsHighDeterministic u (ucanTerm L.scalar L.word pair.1 pair.2 sx.1 sx.2) w := by
+    intro L' hL'
+    have hL_eta : (⟨L.scalar, L.word⟩ : PauliLim n) = L := rfl
+    have hequiv := pauliEquiv_ucan u.eval w.eval L.scalar L.word hg_stab hh_stab sx.1 sx.2 hx_imp
+    have hL'_from_L : PauliLim.PauliEquiv
+        (shannonVec u.eval ((⟨L.scalar, L.word⟩ : PauliLim n).toLin w.eval))
+        (shannonVec u.eval (L'.toLin w.eval)) := by
+      rw [hL_eta]; exact PauliLim.pauliEquiv_trans hequiv hL'
+    rw [pauliEquiv_shannon_iff_exists_ucanTerm hu hw hcan hL L.word] at hL'_from_L
+    rcases hL'_from_L with ⟨g', h', s', x', hg', hh', hx', rfl⟩
+    exact hucan_min.2.2.2 g' (hG₀.symm ▸ hg') h' (hG₁.symm ▸ hh') s' x'
+      (fun hsf ↦ hx' (fun heq ↦ Bool.false_ne_true (hsf.symm.trans (hsame.mpr heq))))
+  exact ⟨hedge_ne, hLmin_ne, hnorm, heq_vec, hhd⟩
+
+private def maxRedFinishNode {n : ℕ} (u' w' : PauliLIMDD n)
+    (S₀' S₁' : List (Fin (2 * n) × PauliOp (Fin n))) (L' : PauliLim n)
+    (C'' : PauliLim (n + 1)) (sameChild : Bool) :
+    PauliLim (n + 1) × PauliLIMDD (n + 1) × List (Fin (2 * (n + 1)) × PauliOp (Fin (n + 1))) :=
+  let hd := highDetStep S₀' S₁' L' sameChild
+  let S_new :=
+    if sameChild then
+      findStabGensSingleChild S₀' hd.2.scalar hd.2.word
+    else
+      findStabGensTwoChildRef (S₀'.map Prod.snd) (S₁'.map Prod.snd) hd.2.scalar hd.2.word false
+  (C'' * hd.1, .node 1 u' hd.2 w', S_new)
+
+private lemma maxRedFinishNode_spec {n : ℕ} (ord : ∀ k, LinearOrder (PauliLIMDD k))
+    {u' w' : PauliLIMDD n} (hu'_mr : IsMaxReduced ord u') (hw'_mr : IsMaxReduced ord w')
+    {S₀' S₁' : List (Fin (2 * n) × PauliOp (Fin n))} {L' : PauliLim n} {C'' : PauliLim (n + 1)}
+    (sameChild : Bool) (hsame : sameChild = true ↔ u' = w')
+    (hL'_ne : L'.scalar ≠ 0) (hC''_ne : C''.scalar ≠ 0)
+    (hmp' : SatisfiesMaxPrecedence (ord n) u' L' w')
+    (hS₀'_pw : (S₀'.map Prod.fst).Pairwise (· < ·))
+    (hS₀'_ld : ∀ p ∈ S₀', IsLeadingCol (PauliWord.ofPauliOp p.2).revbinZMod p.1)
+    (hS₀'_gen : Subgroup.closure {g | ∃ p ∈ S₀', p.2 = g} = stateStabilizer u'.eval)
+    (hS₁'_gen : Subgroup.closure {h | ∃ p ∈ S₁', p.2 = h} = stateStabilizer w'.eval)
+    {target : QubitHilbert (Fin (n + 1))}
+    (hC''_eq : C''.toLin (shannonVec u'.eval (L'.toLin w'.eval)) = target) :
+    let res := maxRedFinishNode u' w' S₀' S₁' L' C'' sameChild
+    res.1.scalar ≠ 0 ∧
+    IsMaxReduced ord res.2.1 ∧
+    res.1.toLin res.2.1.eval = target ∧
+    (res.2.2.map Prod.fst).Pairwise (· < ·) ∧
+    (∀ p ∈ res.2.2, IsLeadingCol (PauliWord.ofPauliOp p.2).revbinZMod p.1) ∧
+    Subgroup.closure {P | ∃ p ∈ res.2.2, p.2 = P} = stateStabilizer res.2.1.eval := by
+  classical
+  have hcan' : PauliLim.PauliEquiv u'.eval w'.eval → u' = w' :=
+    fun h ↦ max_reduced_unique ord hu'_mr hw'_mr h
+  obtain ⟨hedge_ne, hLmin_ne, hnorm_eq, heq_hd, hhd⟩ :=
+    highDetStep_spec hu'_mr.eval_ne_zero hw'_mr.eval_ne_zero hcan' hL'_ne
+      hS₀'_pw hS₀'_ld hS₀'_gen hS₁'_gen sameChild hsame
+  let edgeUpd := (highDetStep S₀' S₁' L' sameChild).1
+  let L_min := (highDetStep S₀' S₁' L' sameChild).2
+  have hmp_min : SatisfiesMaxPrecedence (ord n) u' L_min w' := by
+    dsimp only [L_min]
+    by_cases heq : u' = w'
+    · exact Or.inl heq
+    · have hne_norm := hnorm_eq heq
+      rcases hmp' with h | h | ⟨hlt, h1⟩
+      · exact (heq h).elim
+      · exact Or.inr (Or.inl (by rwa [hne_norm]))
+      · exact Or.inr (Or.inr ⟨hlt, by rwa [hne_norm]⟩)
+  let S_new := if sameChild then findStabGensSingleChild S₀' L_min.scalar L_min.word
+    else findStabGensTwoChildRef (S₀'.map Prod.snd) (S₁'.map Prod.snd) L_min.scalar L_min.word false
+  have hS_new_ok : (S_new.map Prod.fst).Pairwise (· < ·) ∧
+      (∀ p ∈ S_new, IsLeadingCol (PauliWord.ofPauliOp p.2).revbinZMod p.1) ∧
+      Subgroup.closure {P | ∃ p ∈ S_new, p.2 = P} =
+        stateStabilizer (shannonVec u'.eval (L_min.toLin w'.eval)) := by
+    have hLmin_eta : (⟨L_min.scalar, L_min.word⟩ : PauliLim n) = L_min := rfl
+    by_cases hsc : sameChild = true
+    · have huw : u' = w' := hsame.mp hsc
+      obtain ⟨hpw, hld, _, _, hcl⟩ := findStabGensSingleChild_correct
+        hu'_mr.eval_ne_zero L_min.scalar L_min.word S₀' hS₀'_pw hS₀'_ld hS₀'_gen
+      simp only [S_new, hsc, ↓reduceIte]
+      exact ⟨hpw, hld, by rw [hcl, hLmin_eta, huw]⟩
+    · have hsc_f : sameChild = false := Bool.eq_false_iff.mpr hsc
+      have huw_ne : u' ≠ w' := fun h ↦ hsc (hsame.mpr h)
+      have hS₀_set : {g | g ∈ S₀'.map Prod.snd} = {g | ∃ p ∈ S₀', p.2 = g} := by ext g; simp
+      have hS₁_set : {h | h ∈ S₁'.map Prod.snd} = {h | ∃ p ∈ S₁', p.2 = h} := by ext h; simp
+      have h2 := findStabGensTwoChildRef_correct hu'_mr.eval_ne_zero hw'_mr.eval_ne_zero
+        (fun h ↦ congrArg PauliLIMDD.eval (hcan' h)) L_min.scalar L_min.word
+        (by rw [hS₀_set, hS₀'_gen]) (by rw [hS₁_set, hS₁'_gen])
+      have hdec_f : decide (u'.eval = w'.eval) = false := decide_eq_false fun hev ↦
+        huw_ne (hcan' (by rw [hev]; exact PauliLim.pauliEquiv_refl _))
+      simp only [S_new, hsc_f, Bool.false_eq_true, ↓reduceIte]
+      rw [hdec_f] at h2
+      simpa [hLmin_eta] using h2
+  dsimp only [maxRedFinishNode]
+  refine ⟨PauliLim.scalar_mul_ne_zero hC''_ne hedge_ne,
+    ⟨hu'_mr, hw'_mr, rfl, fun h0 ↦ (hLmin_ne h0).elim, hmp_min, hhd⟩, ?_,
+    hS_new_ok.1, hS_new_ok.2.1, ?_⟩
+  · rw [PauliLIMDD.eval_node, PauliLim.toLin_one, LinearMap.id_apply,
+      PauliLim.toLin_mul, LinearMap.comp_apply, heq_hd, hC''_eq]
+  · simpa [PauliLIMDD.eval_node, PauliLim.toLin_one, LinearMap.id_apply] using hS_new_ok.2.2
+
+/-- Constructive bottom-up translation (`main.tex` lines 959–966):
+recursively translates child nodes, applies low factoring, enforces max precedence (swapping
+children when needed), minimizes the high label via `highDetStep` (`singleChildMinimize` /
+`zassenhausMinimize`), and propagates the REF stabilizer generating list bottom-up. Returns
+`(incomingEdge, maxReducedNode, stabRef)`. -/
+def toMaxReducedWithEdge (ord : ∀ k, LinearOrder (PauliLIMDD k)) :
+    {n : ℕ} → (v : PauliLIMDD n) →
+    PauliLim n × PauliLIMDD n × List (Fin (2 * n) × PauliOp (Fin n))
+  | 0, .leaf => (1, .leaf, [])
+  | n + 1, .node lowL u highL w =>
+    if lowL.scalar = 0 ∨ u.eval = 0 then
+      let (L₁, w_mr, S₁) := toMaxReducedWithEdge ord w
+      let L_high := highL * L₁
+      (consPauliLim 1 0 L_high, .node 1 w_mr 0 w_mr, findStabGensSingleChild S₁ 0 0)
+    else if highL.scalar = 0 ∨ w.eval = 0 then
+      let (L₀, u_mr, S₀) := toMaxReducedWithEdge ord u
+      let L_low := lowL * L₀
+      (consPauliLim 0 0 L_low, .node 1 u_mr 0 u_mr, findStabGensSingleChild S₀ 0 0)
+    else
+      let (L₀, u_mr, S₀) := toMaxReducedWithEdge ord u
+      let (L₁, w_mr, S₁) := toMaxReducedWithEdge ord w
+      -- Low factoring (main.tex:962)
+      let L_low := lowL * L₀
+      let L_high := highL * L₁
+      let C' := consPauliLim 0 0 L_low
+      let L_fact := L_low⁻¹ * L_high
+      -- Max precedence (main.tex:963)
+      let sameChild := @decide (u_mr = w_mr) (Classical.propDecidable _)
+      let swap := u_mr ≠ w_mr ∧
+        (1 < ‖L_fact.scalar‖ ∨ (‖L_fact.scalar‖ = 1 ∧ (ord n).lt w_mr u_mr))
+      if swap then
+        maxRedFinishNode w_mr u_mr S₁ S₀ L_fact⁻¹ (C' * consPauliLim 1 0 L_fact) sameChild
+      else
+        maxRedFinishNode u_mr w_mr S₀ S₁ L_fact C' sameChild
+
+theorem toMaxReducedWithEdge_spec (ord : ∀ k, LinearOrder (PauliLIMDD k)) :
+    ∀ {n : ℕ} (v : PauliLIMDD n), v.eval ≠ 0 →
+      let res := toMaxReducedWithEdge ord v
+      res.1.scalar ≠ 0 ∧
+      IsMaxReduced ord res.2.1 ∧
+      res.1.toLin res.2.1.eval = v.eval ∧
+      (res.2.2.map Prod.fst).Pairwise (· < ·) ∧
+      (∀ p ∈ res.2.2, IsLeadingCol (PauliWord.ofPauliOp p.2).revbinZMod p.1) ∧
+      Subgroup.closure {P | ∃ p ∈ res.2.2, p.2 = P} = stateStabilizer res.2.1.eval
+  | 0, .leaf, _ => by
+    refine ⟨one_ne_zero, trivial, by simp [toMaxReducedWithEdge], List.Pairwise.nil,
+      (fun _ h ↦ by cases h), ?_⟩
+    simpa [toMaxReducedWithEdge] using
+      (stateStabilizer_zero_qubits PauliLIMDD.leaf.eval PauliLIMDD.eval_leaf_ne_zero).symm
+  | n + 1, .node lowL u highL w, hv => by
+    classical
+    dsimp only
+    have h0_eq : (⟨0, 0⟩ : PauliLim n) = 0 := rfl
+    by_cases hlow0 : lowL.scalar = 0 ∨ u.eval = 0
+    · have hlow_zero : lowL.toLin u.eval = 0 := by
+        rcases hlow0 with h | h
+        · rw [PauliLim.toLin_eq_smul, h, zero_smul, LinearMap.zero_apply]
+        · rw [h, map_zero]
+      have hhigh_ne : highL.toLin w.eval ≠ 0 := by
+        intro h0; apply hv
+        rw [PauliLIMDD.eval_node, hlow_zero, h0]; ext x
+        have hcons : Fin.cons (x 0) (Fin.tail x) = x := Fin.cons_self_tail x
+        rcases zmod2_cases_mr (x 0) with hx | hx <;> rw [← hcons, hx] <;> simp
+      have hhigh_sc : highL.scalar ≠ 0 := fun h0 ↦
+        hhigh_ne (by rw [PauliLim.toLin_eq_smul, h0, zero_smul, LinearMap.zero_apply])
+      have hw_ne : w.eval ≠ 0 := fun h0 ↦ hhigh_ne (by rw [h0, map_zero])
+      obtain ⟨hL₁_ne, hw_mr, hL₁_eq, hS₁_pw, hS₁_ld, hS₁_gen⟩ :=
+        toMaxReducedWithEdge_spec ord w hw_ne
+      set L₁ := (toMaxReducedWithEdge ord w).1
+      set w_mr := (toMaxReducedWithEdge ord w).2.1
+      set S₁ := (toMaxReducedWithEdge ord w).2.2
+      obtain ⟨hS_pw, hS_ld, _, _, hS_gen⟩ :=
+        findStabGensSingleChild_correct hw_mr.eval_ne_zero 0 0 S₁ hS₁_pw hS₁_ld hS₁_gen
+      rw [h0_eq, PauliLim.toLin_zero, LinearMap.zero_apply] at hS_gen
+      have hres_eq : toMaxReducedWithEdge ord (.node lowL u highL w) =
+          (consPauliLim 1 0 (highL * L₁), .node 1 w_mr 0 w_mr,
+            findStabGensSingleChild S₁ 0 0) := by
+        simp [toMaxReducedWithEdge, hlow0, L₁, w_mr, S₁]
+      rw [hres_eq]
+      refine ⟨?_, ⟨hw_mr, hw_mr, rfl, fun _ ↦ rfl, Or.inl rfl, isHighDeterministic_zero w_mr w_mr⟩,
+        ?_, hS_pw, hS_ld, ?_⟩
+      · simpa using PauliLim.scalar_mul_ne_zero hhigh_sc hL₁_ne
+      · rw [PauliLIMDD.eval_node, PauliLim.toLin_one, LinearMap.id_apply, PauliLim.toLin_zero,
+          LinearMap.zero_apply, consPauliLim_X_toLin_shannon, map_zero, PauliLim.toLin_mul,
+          LinearMap.comp_apply, hL₁_eq, PauliLIMDD.eval_node, hlow_zero]
+      · simpa [PauliLIMDD.eval_node, PauliLim.toLin_one, LinearMap.id_apply] using hS_gen
+    · have hlow_sc : lowL.scalar ≠ 0 := fun h ↦ hlow0 (Or.inl h)
+      have hu_ne : u.eval ≠ 0 := fun h ↦ hlow0 (Or.inr h)
+      by_cases hhigh0 : highL.scalar = 0 ∨ w.eval = 0
+      · have hhigh_zero : highL.toLin w.eval = 0 := by
+          rcases hhigh0 with h | h
+          · rw [PauliLim.toLin_eq_smul, h, zero_smul, LinearMap.zero_apply]
+          · rw [h, map_zero]
+        obtain ⟨hL₀_ne, hu_mr, hL₀_eq, hS₀_pw, hS₀_ld, hS₀_gen⟩ :=
+          toMaxReducedWithEdge_spec ord u hu_ne
+        set L₀ := (toMaxReducedWithEdge ord u).1
+        set u_mr := (toMaxReducedWithEdge ord u).2.1
+        set S₀ := (toMaxReducedWithEdge ord u).2.2
+        obtain ⟨hS_pw, hS_ld, _, _, hS_gen⟩ :=
+          findStabGensSingleChild_correct hu_mr.eval_ne_zero 0 0 S₀ hS₀_pw hS₀_ld hS₀_gen
+        rw [h0_eq, PauliLim.toLin_zero, LinearMap.zero_apply] at hS_gen
+        have hres_eq : toMaxReducedWithEdge ord (.node lowL u highL w) =
+            (consPauliLim 0 0 (lowL * L₀), .node 1 u_mr 0 u_mr,
+              findStabGensSingleChild S₀ 0 0) := by
+          simp [toMaxReducedWithEdge, hlow0, hhigh0, L₀, u_mr, S₀]
+        rw [hres_eq]
+        refine ⟨?_, ⟨hu_mr, hu_mr, rfl, fun _ ↦ rfl, Or.inl rfl,
+          isHighDeterministic_zero u_mr u_mr⟩, ?_, hS_pw, hS_ld, ?_⟩
+        · simpa using PauliLim.scalar_mul_ne_zero hlow_sc hL₀_ne
+        · rw [PauliLIMDD.eval_node, PauliLim.toLin_one, LinearMap.id_apply, PauliLim.toLin_zero,
+            LinearMap.zero_apply, consPauliLim_I_toLin_shannon, map_zero, PauliLim.toLin_mul,
+            LinearMap.comp_apply, hL₀_eq, PauliLIMDD.eval_node, hhigh_zero]
+        · simpa [PauliLIMDD.eval_node, PauliLim.toLin_one, LinearMap.id_apply] using hS_gen
+      · have hhigh_sc : highL.scalar ≠ 0 := fun h ↦ hhigh0 (Or.inl h)
+        have hw_ne : w.eval ≠ 0 := fun h ↦ hhigh0 (Or.inr h)
+        obtain ⟨hL₀_ne, hu_mr, hL₀_eq, hS₀_pw, hS₀_ld, hS₀_gen⟩ :=
+          toMaxReducedWithEdge_spec ord u hu_ne
+        obtain ⟨hL₁_ne, hw_mr, hL₁_eq, hS₁_pw, hS₁_ld, hS₁_gen⟩ :=
+          toMaxReducedWithEdge_spec ord w hw_ne
+        set L₀ := (toMaxReducedWithEdge ord u).1
+        set u_mr := (toMaxReducedWithEdge ord u).2.1
+        set S₀ := (toMaxReducedWithEdge ord u).2.2
+        set L₁ := (toMaxReducedWithEdge ord w).1
+        set w_mr := (toMaxReducedWithEdge ord w).2.1
+        set S₁ := (toMaxReducedWithEdge ord w).2.2
+        set L_low := lowL * L₀
+        set L_high := highL * L₁
+        have hL_low_ne : L_low.scalar ≠ 0 := PauliLim.scalar_mul_ne_zero hlow_sc hL₀_ne
+        have hL_high_ne : L_high.scalar ≠ 0 := PauliLim.scalar_mul_ne_zero hhigh_sc hL₁_ne
+        set C' := consPauliLim 0 0 L_low
+        set L_fact := L_low⁻¹ * L_high
+        have hC'_ne : C'.scalar ≠ 0 := by simpa [C'] using hL_low_ne
+        have hL_fact_ne : L_fact.scalar ≠ 0 :=
+          PauliLim.scalar_mul_ne_zero (inv_ne_zero hL_low_ne) hL_high_ne
+        have hfact_eq : C'.toLin (shannonVec u_mr.eval (L_fact.toLin w_mr.eval)) =
+            (PauliLIMDD.node lowL u highL w).eval := by
+          rw [consPauliLim_I_toLin_shannon, PauliLIMDD.eval_node]
+          congr 1
+          · rw [← hL₀_eq, ← LinearMap.comp_apply, ← PauliLim.toLin_mul]
+          · change (L_low.toLin ∘ₗ L_fact.toLin) w_mr.eval = highL.toLin w.eval
+            rw [← PauliLim.toLin_mul, ← pauliLim_mul_assoc hL_low_ne (inv_ne_zero hL_low_ne)
+                hL_high_ne, PauliLim.mul_inv_cancel_of_ne_zero hL_low_ne,
+                pauliLim_one_mul hL_high_ne, PauliLim.toLin_mul, LinearMap.comp_apply, hL₁_eq]
+        set sameChild := @decide (u_mr = w_mr) (Classical.propDecidable _)
+        set swap := u_mr ≠ w_mr ∧
+          (1 < ‖L_fact.scalar‖ ∨ (‖L_fact.scalar‖ = 1 ∧ (ord n).lt w_mr u_mr))
+        have hsame_id : sameChild = true ↔ u_mr = w_mr :=
+          ⟨@of_decide_eq_true _ (Classical.propDecidable _),
+            @decide_eq_true _ (Classical.propDecidable _)⟩
+        have hbase : toMaxReducedWithEdge ord (PauliLIMDD.node lowL u highL w) =
+            if swap then
+              maxRedFinishNode w_mr u_mr S₁ S₀ L_fact⁻¹ (C' * consPauliLim 1 0 L_fact) sameChild
+            else maxRedFinishNode u_mr w_mr S₀ S₁ L_fact C' sameChild := by
+          simp only [toMaxReducedWithEdge, hlow0, hhigh0, ↓reduceIte]
+          rfl
+        by_cases hsw : swap
+        · rw [hbase]; simp only [hsw, ↓reduceIte]
+          refine maxRedFinishNode_spec ord hw_mr hu_mr sameChild (hsame_id.trans eq_comm)
+            (inv_ne_zero hL_fact_ne)
+            (PauliLim.scalar_mul_ne_zero hC'_ne (by simpa using hL_fact_ne)) ?_
+            hS₁_pw hS₁_ld hS₁_gen hS₀_gen ?_
+          · rcases hsw.2 with hgt | ⟨heq1, hlt⟩
+            · right; left; rw [PauliLim.scalar_inv, norm_inv]; exact inv_lt_one_of_one_lt₀ hgt
+            · right; right; exact ⟨hlt, by rw [PauliLim.scalar_inv, norm_inv, heq1, inv_one]⟩
+          · rw [PauliLim.toLin_mul, LinearMap.comp_apply, consPauliLim_X_toLin_shannon,
+              ← LinearMap.comp_apply, ← PauliLim.toLin_mul,
+              PauliLim.mul_inv_cancel_of_ne_zero hL_fact_ne, PauliLim.toLin_one,
+              LinearMap.id_apply, hfact_eq]
+        · rw [hbase]; simp only [hsw, ↓reduceIte]
+          refine maxRedFinishNode_spec ord hu_mr hw_mr sameChild hsame_id hL_fact_ne hC'_ne ?_
+            hS₀_pw hS₀_ld hS₀_gen hS₁_gen hfact_eq
+          by_contra hnot
+          rw [satisfiesMaxPrecedence_iff] at hnot
+          push Not at hnot
+          rcases lt_or_eq_of_le hnot.2.1 with hgt1 | heq1
+          · exact hsw ⟨hnot.1, Or.inl hgt1⟩
+          · let : LinearOrder (PauliLIMDD n) := ord n
+            rcases lt_trichotomy u_mr w_mr with hlt | heq | hlt
+            · exact hnot.2.2 hlt heq1.symm
+            · exact hnot.1 heq
+            · exact hsw ⟨hnot.1, Or.inr ⟨heq1.symm, hlt⟩⟩
+
+/-- Constructive bottom-up translation of any nonzero-eval Pauli-LIMDD (in particular any
+reduced Pauli-LIMDD) into its unique max-reduced representative (`main.tex` lines 960–966),
+using low factoring, max precedence, Zassenhaus/single-child high determinism, and recursive
+REF stabilizer finding. -/
+def toMaxReduced (ord : ∀ k, LinearOrder (PauliLIMDD k))
+    {n : ℕ} (v : PauliLIMDD n) (_hv : v.eval ≠ 0) : PauliLIMDD n :=
+  (toMaxReducedWithEdge ord v).2.1
+
+/-- Correctness of `toMaxReduced` (`main.tex` lines 960–966): for any nonzero Pauli-LIMDD `v`,
+`toMaxReduced ord v hv` is max-reduced and Pauli-equivalent to `v` (and hence the unique such
+node by `max_reduced_unique`). -/
+theorem toMaxReduced_spec {n : ℕ} (ord : ∀ k, LinearOrder (PauliLIMDD k))
+    (v : PauliLIMDD n) (hv : v.eval ≠ 0) :
+    IsMaxReduced ord (toMaxReduced ord v hv) ∧
+      PauliLim.PauliEquiv (toMaxReduced ord v hv).eval v.eval := by
+  obtain ⟨hC_ne, hv_mr, hC_eq, _⟩ := toMaxReducedWithEdge_spec ord v hv
+  exact ⟨hv_mr, PauliLim.pauliEquiv_iff.mpr ⟨(toMaxReducedWithEdge ord v).1, hC_ne, hC_eq⟩⟩
+
+private def ofVec : {n : ℕ} → QubitHilbert (Fin n) → PauliLim n × PauliLIMDD n
+  | 0, φ => (⟨φ Fin.elim0, 0⟩, .leaf)
+  | _ + 1, φ =>
+    let r₀ := ofVec (lowBranch φ)
+    let r₁ := ofVec (highBranch φ)
+    (1, .node r₀.1 r₀.2 r₁.1 r₁.2)
+
+private lemma ofVec_spec : ∀ {n : ℕ} (φ : QubitHilbert (Fin n)),
+    (ofVec φ).1.toLin (ofVec φ).2.eval = φ ∧
+      (φ ≠ 0 → (ofVec φ).1.scalar ≠ 0 ∧ (ofVec φ).2.eval ≠ 0)
+  | 0, φ => by
+    have heq : (⟨φ Fin.elim0, 0⟩ : PauliLim 0).toLin PauliLIMDD.leaf.eval = φ := by
+      ext x
+      have hx : x = Fin.elim0 := funext fun q ↦ Fin.elim0 q
+      rw [hx, PauliLim.toLin_eq_smul, PauliWord.toPauliOp_zero, PauliOp.toLin_one]
+      simp [PauliLIMDD.eval]
+    refine ⟨heq, fun hφ ↦ ⟨?_, PauliLIMDD.eval_leaf_ne_zero⟩⟩
+    intro h0; apply hφ; ext x
+    have hx : x = Fin.elim0 := funext fun q ↦ Fin.elim0 q
+    change φ x = 0; rw [hx]; simpa [ofVec] using h0
+  | n + 1, φ => by
+    have ih₀ := (ofVec_spec (lowBranch φ)).1
+    have ih₁ := (ofVec_spec (highBranch φ)).1
+    have heq : (ofVec φ).1.toLin (ofVec φ).2.eval = φ := by
+      simp only [ofVec, PauliLim.toLin_one, LinearMap.id_apply, PauliLIMDD.eval_node, ih₀, ih₁]
+      exact (shannon_decomp φ).symm
+    refine ⟨heq, fun hφ ↦ ⟨by simp [ofVec], fun h0 ↦ hφ ?_⟩⟩
+    rw [h0, map_zero] at heq; exact heq.symm
+
 /-- **Existence part of Appendix B (`main.tex` lines 959–966)**:
 Every nonzero $n$-qubit state vector $\lvert\phi\rangle$ is Pauli-equivalent to some max-reduced
 Pauli-LIMDD node $v$. -/
 theorem max_reduced_exists (ord : ∀ k, LinearOrder (PauliLIMDD k)) :
     ∀ {n : ℕ} (φ : QubitHilbert (Fin n)), φ ≠ 0 →
-      ∃ v : PauliLIMDD n, IsMaxReduced ord v ∧ PauliLim.PauliEquiv v.eval φ
-  | 0, φ, hφ => by
-    refine ⟨.leaf, trivial, ?_⟩
-    have hval : φ Fin.elim0 ≠ 0 := by
-      intro h0; apply hφ; ext x
-      have hx : x = Fin.elim0 := funext fun q ↦ Fin.elim0 q
-      rw [hx, h0]; rfl
-    rw [PauliLim.pauliEquiv_iff]
-    refine ⟨⟨φ Fin.elim0, 0⟩, hval, ?_⟩
-    ext x
-    have hx : x = Fin.elim0 := funext fun q ↦ Fin.elim0 q
-    rw [hx, PauliLim.toLin_eq_smul, PauliWord.toPauliOp_zero, PauliOp.toLin_one]
-    simp [PauliLIMDD.eval]
-  | n + 1, φ, hφ => by
-    have hbuild_low_ne : ∀ (ψ₀ ψ₁ : QubitHilbert (Fin n)), ψ₀ ≠ 0 →
-        ∃ v : PauliLIMDD (n + 1), IsMaxReduced ord v ∧
-          PauliLim.PauliEquiv v.eval (shannonVec ψ₀ ψ₁) := by
-      intro ψ₀ ψ₁ hψ₀
-      obtain ⟨u, hu_mr, hu_peq⟩ := max_reduced_exists ord ψ₀ hψ₀
-      rw [PauliLim.pauliEquiv_iff] at hu_peq
-      rcases hu_peq with ⟨L₀, hL₀_ne, hL₀_eq⟩
-      by_cases hψ₁ : ψ₁ = 0
-      · refine ⟨.node 1 u 0 u, ⟨hu_mr, hu_mr, rfl, fun _ ↦ rfl, Or.inl rfl,
-          isHighDeterministic_zero u u⟩, ?_⟩
-        rw [PauliLim.pauliEquiv_iff]
-        refine ⟨consPauliLim 0 0 L₀, by simpa using hL₀_ne, ?_⟩
-        rw [PauliLIMDD.eval_node, PauliLim.toLin_one, LinearMap.id_apply, PauliLim.toLin_zero,
-          LinearMap.zero_apply, consPauliLim_I_toLin_shannon, hL₀_eq, map_zero, hψ₁]
-      · obtain ⟨w, hw_mr, hw_peq⟩ := max_reduced_exists ord ψ₁ hψ₁
-        rw [PauliLim.pauliEquiv_iff] at hw_peq
-        rcases hw_peq with ⟨L₁, hL₁_ne, hL₁_eq⟩
-        set L : PauliLim n := L₀⁻¹ * L₁
-        have hL_ne : L.scalar ≠ 0 := PauliLim.scalar_mul_ne_zero (inv_ne_zero hL₀_ne) hL₁_ne
-        have hfact : PauliLim.PauliEquiv
-            (shannonVec u.eval (L.toLin w.eval)) (shannonVec ψ₀ ψ₁) := by
-          rw [PauliLim.pauliEquiv_iff]
-          refine ⟨consPauliLim 0 0 L₀, by simpa using hL₀_ne, ?_⟩
-          rw [consPauliLim_I_toLin_shannon, hL₀_eq]
-          congr 1
-          change (L₀.toLin ∘ₗ L.toLin) w.eval = ψ₁
-          rw [← PauliLim.toLin_mul, ← pauliLim_mul_assoc hL₀_ne (inv_ne_zero hL₀_ne) hL₁_ne,
-            PauliLim.mul_inv_cancel_of_ne_zero hL₀_ne, pauliLim_one_mul hL₁_ne, hL₁_eq]
-        have hswap : ∃ (u' w' : PauliLIMDD n) (L' : PauliLim n),
-            IsMaxReduced ord u' ∧ IsMaxReduced ord w' ∧ L'.scalar ≠ 0 ∧
-            SatisfiesMaxPrecedence (ord n) u' L' w' ∧
-            PauliLim.PauliEquiv
-              (shannonVec u'.eval (L'.toLin w'.eval)) (shannonVec u.eval (L.toLin w.eval)) := by
-          by_cases hmp : SatisfiesMaxPrecedence (ord n) u L w
-          · exact ⟨u, w, L, hu_mr, hw_mr, hL_ne, hmp, PauliLim.pauliEquiv_refl _⟩
-          · refine ⟨w, u, L⁻¹, hw_mr, hu_mr, inv_ne_zero hL_ne, ?_, ?_⟩
-            · rw [satisfiesMaxPrecedence_iff] at hmp ⊢
-              push Not at hmp
-              obtain ⟨hne, hge1, hnot_lt⟩ := hmp
-              rcases lt_or_eq_of_le hge1 with hgt1 | heq1
-              · right; left
-                rw [PauliLim.scalar_inv, norm_inv]
-                exact inv_lt_one_of_one_lt₀ hgt1
-              · right; right
-                have hlt_wu : (ord n).lt w u := by
-                  let : LinearOrder (PauliLIMDD n) := ord n
-                  rcases lt_trichotomy u w with h | h | h
-                  · exact (hnot_lt h heq1.symm).elim
-                  · exact (hne h).elim
-                  · exact h
-                exact ⟨hlt_wu, by rw [PauliLim.scalar_inv, norm_inv, ← heq1, inv_one]⟩
-            · rw [PauliLim.pauliEquiv_iff]
-              refine ⟨consPauliLim 1 0 L, by simpa using hL_ne, ?_⟩
-              rw [consPauliLim_X_toLin_shannon]
-              congr 1
-              change (L.toLin ∘ₗ L⁻¹.toLin) u.eval = u.eval
-              rw [← PauliLim.toLin_mul, PauliLim.mul_inv_cancel_of_ne_zero hL_ne,
-                PauliLim.toLin_one, LinearMap.id_apply]
-        rcases hswap with ⟨u', w', L', hu'_mr, hw'_mr, hL'_ne, hmp', heq_swap⟩
-        have hcan' : PauliLim.PauliEquiv u'.eval w'.eval → u' = w' :=
-          fun h ↦ max_reduced_unique ord hu'_mr hw'_mr h
-        obtain ⟨Lmin, hLmin_ne, hnorm_eq, heq_hd, hhd⟩ :=
-          exists_highDeterministic_label hu'_mr.eval_ne_zero hw'_mr.eval_ne_zero hcan' L' hL'_ne
-        have hmp_min : SatisfiesMaxPrecedence (ord n) u' Lmin w' := by
-          by_cases heq : u' = w'
-          · exact Or.inl heq
-          · rcases hmp' with h | h | ⟨hlt, h1⟩
-            · exact (heq h).elim
-            · exact Or.inr (Or.inl (by rwa [hnorm_eq heq]))
-            · exact Or.inr (Or.inr ⟨hlt, by rwa [hnorm_eq heq]⟩)
-        refine ⟨.node 1 u' Lmin w',
-          ⟨hu'_mr, hw'_mr, rfl, fun h0 ↦ (hLmin_ne h0).elim, hmp_min, hhd⟩, ?_⟩
-        rw [PauliLIMDD.eval_node, PauliLim.toLin_one, LinearMap.id_apply]
-        exact PauliLim.pauliEquiv_trans (PauliLim.pauliEquiv_symm heq_hd)
-          (PauliLim.pauliEquiv_trans heq_swap hfact)
-    have hdecomp := shannon_decomp φ
-    by_cases hlow : lowBranch φ ≠ 0
-    · obtain ⟨v, hv_mr, hv_eq⟩ := hbuild_low_ne (lowBranch φ) (highBranch φ) hlow
-      exact ⟨v, hv_mr, by rwa [← hdecomp] at hv_eq⟩
-    · push Not at hlow
-      have hhigh : highBranch φ ≠ 0 := by
-        intro h0
-        apply hφ
-        rw [hdecomp, hlow, h0]
-        ext x
-        have hcons : Fin.cons (x 0) (Fin.tail x) = x := Fin.cons_self_tail x
-        rcases zmod2_cases_mr (x 0) with hx | hx <;> rw [← hcons, hx] <;> simp
-      obtain ⟨v, hv_mr, hv_eq⟩ := hbuild_low_ne (highBranch φ) 0 hhigh
-      refine ⟨v, hv_mr, PauliLim.pauliEquiv_trans hv_eq ?_⟩
-      rw [PauliLim.pauliEquiv_iff]
-      refine ⟨consPauliLim 1 0 1, by simp, ?_⟩
-      rw [consPauliLim_X_toLin_shannon, PauliLim.toLin_one, LinearMap.id_apply, LinearMap.id_apply,
-        ← hlow, ← hdecomp]
+      ∃ v : PauliLIMDD n, IsMaxReduced ord v ∧ PauliLim.PauliEquiv v.eval φ := by
+  intro n φ hφ
+  obtain ⟨hL_ne, hv_ne⟩ := (ofVec_spec φ).2 hφ
+  obtain ⟨hC_ne, hv_mr, hC_eq, _⟩ := toMaxReducedWithEdge_spec ord (ofVec φ).2 hv_ne
+  refine ⟨_, hv_mr, PauliLim.pauliEquiv_iff.mpr
+    ⟨(ofVec φ).1 * (toMaxReducedWithEdge ord (ofVec φ).2).1,
+      PauliLim.scalar_mul_ne_zero hL_ne hC_ne, ?_⟩⟩
+  rw [PauliLim.toLin_mul, LinearMap.comp_apply, hC_eq, (ofVec_spec φ).1]
 
 /-- **Main Theorem of Appendix B (`main.tex` lines 953–955): Max-reduced Pauli-LIMDDs are
 canonical**:
@@ -893,28 +1265,7 @@ theorem max_reduced_canonical_of_norm_one {n : ℕ} (ord : ∀ k, LinearOrder (P
     ∃! v : PauliLIMDD n, IsMaxReduced ord v ∧ PauliLim.PauliEquiv v.eval φ :=
   max_reduced_canonical ord φ (fun h0 ↦ by simp [h0] at hnorm)
 
-/-! ### 5. Translation `toMaxReduced` (`main.tex:959–966`) and standard reduced canonicity -/
-
-/-- Translation of any nonzero-eval Pauli-LIMDD (in particular any reduced Pauli-LIMDD) into its
-unique max-reduced representative (`main.tex` lines 960–966). -/
-def toMaxReduced (ord : ∀ k, LinearOrder (PauliLIMDD k)) :
-    {n : ℕ} → (v : PauliLIMDD n) → v.eval ≠ 0 → PauliLIMDD n
-  | 0, .leaf, _ => .leaf
-  | _ + 1, v, hv => Classical.choose (max_reduced_exists ord v.eval hv)
-
-/-- Correctness of `toMaxReduced` (`main.tex` lines 960–966): for any nonzero Pauli-LIMDD `v`,
-`toMaxReduced ord v hv` is max-reduced and Pauli-equivalent to `v` (and hence the unique such
-node by `max_reduced_unique`). -/
-theorem toMaxReduced_spec {n : ℕ} (ord : ∀ k, LinearOrder (PauliLIMDD k))
-    (v : PauliLIMDD n) (hv : v.eval ≠ 0) :
-    IsMaxReduced ord (toMaxReduced ord v hv) ∧
-      PauliLim.PauliEquiv (toMaxReduced ord v hv).eval v.eval := by
-  cases n with
-  | zero =>
-    cases v with
-    | leaf => exact ⟨trivial, PauliLim.pauliEquiv_refl _⟩
-  | succ m =>
-    exact Classical.choose_spec (max_reduced_exists ord v.eval hv)
+/-! ### 6. Standard reduced Pauli-LIMDD canonicity (`main.tex:450`, Vinkhuijzen et al. Thm. 9) -/
 
 /-- **Standard reduced Pauli-LIMDD uniqueness (`main.tex` line 450, Vinkhuijzen et al. Thm. 9)**:
 Unconditionally proved under standard Lean axioms. -/

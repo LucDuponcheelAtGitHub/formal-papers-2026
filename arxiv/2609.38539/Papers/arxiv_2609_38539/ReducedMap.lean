@@ -1,18 +1,9 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: James Tian, "UCP Extension in Dimension
-   Three", arXiv:2609.38539, https://arxiv.org/abs/2609.38539. Original paper copyright (c) 2026
-   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: James Tian,
-"UCP Extension in Dimension Three", arXiv:2609.38539 (v1),
+"UCP Extension in Dimension Three", arXiv:2609.38539v1,
 https://arxiv.org/abs/2609.38539. Original paper copyright (c) 2026 James Tian,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +12,6 @@ Lean 4; no endorsement by the original author is implied.
 See README.md.
 -/
 
-public import PaperLib.Analysis.OperatorSpace.MultiplicativeDomain
 public import Papers.arxiv_2609_38539.MatrixEncoding
 public import TauCeti.Analysis.CStarAlgebra.CStarMatrix
 
@@ -53,10 +43,10 @@ $\widehat{\phi} : R(S) \to M_{3r}(B)$ of James Tian, *UCP Extension in Dimension
 ## Source correspondence
 
 Cites `ucp.tex` (`arXiv:2609.38539v1`):
-- `\label{sec:1}` (UCP extension set $\mathcal{E}_A(\phi, B)$): `IsSubsystemUCP`,
+- Section 1 (`ucp.tex:75-86`, UCP extension set $\mathcal{E}_A(\phi, B)$): `IsSubsystemUCP`,
   `ucpExtensionSet`, `mem_ucpExtensionSet_iff`, `convex_toLinearMap_image_ucpExtensionSet`,
   `convex_combination_mem_ucpExtensionSet`.
-- `\label{lem:2-3}` (definitions of $X_\phi$, $K_\phi$, and $\widehat{\phi}$):
+- Lemma 2.3 (`ucp.tex:547-579`, definitions of $X_\phi$, $K_\phi$, and $\widehat{\phi}$):
   `reducedSelfAdjointMatrixPackMap`, `reducedBlockMap`, `reducedMap`,
   `blockThreeEquiv_symm_reducedBlockMap`, `isSubsystemUCP_reducedMap`.
 
@@ -65,7 +55,7 @@ Cites `ucp.tex` (`arXiv:2609.38539v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -81,8 +71,9 @@ section UCPExtensionSet
 /-- A `ℂ`-linear map `φ : S →ₗ[ℂ] B` from a concrete operator subsystem `S : OperatorSubsystem A`
 into a unital complex C⋆-algebra `B` is **unital completely positive (UCP)** if `φ 1 = 1` and
 every finite matrix amplification `M.map φ` preserves positivity. -/
-def IsSubsystemUCP {A B : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
-    [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
+@[expose, nolint defsWithUnderscore]
+def IsSubsystemUCP {A B : Type*} [CStarAlgebra A] [PartialOrder A]
+    [StarOrderedRing A] [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
     (S : OperatorSubsystem A) (φ : S →ₗ[ℂ] B) : Prop :=
   φ 1 = 1 ∧ ∀ (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) S),
     0 ≤ M.map S.subtype → 0 ≤ M.map φ
@@ -95,7 +86,7 @@ theorem isSubsystemUCP_def {A B : Type*} [CStarAlgebra A] [PartialOrder A] [Star
       0 ≤ M.map S.subtype → 0 ≤ M.map φ) := rfl
 
 /-- Characterization of `IsSubsystemUCP`. -/
-@[simp, grind =] theorem isSubsystemUCP_iff {A B : Type*} [CStarAlgebra A] [PartialOrder A]
+@[grind =] theorem isSubsystemUCP_iff {A B : Type*} [CStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
     {S : OperatorSubsystem A} {φ : S →ₗ[ℂ] B} :
     IsSubsystemUCP S φ ↔ φ 1 = 1 ∧ ∀ (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) S),
@@ -124,8 +115,9 @@ theorem isSubsystemUCP_iff_isUnital_and_isCompletelyPositive {A B : Type*} [CSta
 $\mathcal{E}_A(\phi, B) = \{ \Phi : A \to_{\mathrm{CP}} B \mid \Phi(1_A) = 1_B \text{ and }
 \Phi|_S = \phi \}$
 of a linear map `φ : S →ₗ[ℂ] B` on an operator subsystem `S : OperatorSubsystem A`. -/
-def ucpExtensionSet {A B : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
-    [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
+@[expose, nolint defsWithUnderscore]
+def ucpExtensionSet {A B : Type*} [CStarAlgebra A] [PartialOrder A]
+    [StarOrderedRing A] [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
     (S : OperatorSubsystem A) (φ : S →ₗ[ℂ] B) : Set (A →CP B) :=
   { Φ : A →CP B | Φ 1 = 1 ∧ ∀ x : S, Φ (x : A) = φ x }
 
@@ -136,15 +128,16 @@ theorem ucpExtensionSet_def {A B : Type*} [CStarAlgebra A] [PartialOrder A] [Sta
     ucpExtensionSet S φ = { Φ : A →CP B | Φ 1 = 1 ∧ ∀ x : S, Φ (x : A) = φ x } := rfl
 
 /-- Membership criterion for `ucpExtensionSet`. -/
-@[simp, grind =] theorem mem_ucpExtensionSet_iff {A B : Type*} [CStarAlgebra A] [PartialOrder A]
+@[grind =] theorem mem_ucpExtensionSet_iff {A B : Type*} [CStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
     {S : OperatorSubsystem A} {φ : S →ₗ[ℂ] B} {Φ : A →CP B} :
     Φ ∈ ucpExtensionSet S φ ↔ Φ 1 = 1 ∧ ∀ x : S, Φ (x : A) = φ x := Iff.rfl
 
 /-- Nonnegative real linear combination `s • Φ₁ + t • Φ₂` of two completely positive maps
 `Φ₁ Φ₂ : A →CP B`. -/
-def nonnegComboCP {A B : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
-    [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
+@[expose, nolint defsWithUnderscore]
+def nonnegComboCP {A B : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A]
+    [StarOrderedRing A] [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
     (Φ₁ Φ₂ : A →CP B) (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t) : A →CP B where
   toLinearMap := s • Φ₁.toLinearMap + t • Φ₂.toLinearMap
   map_cstarMatrix_nonneg' k M hM := by
@@ -207,6 +200,7 @@ section ReducedMap
 
 /-- Placement of an $r \times r$ block `M` into the `(i, j)` block of a $3 \times 3$ block matrix
 $E_{ij} \otimes M$. -/
+@[expose, nolint defsWithUnderscore]
 def singleBlock {r : ℕ} {A : Type*} [Zero A] (i j : Fin 3)
     (M : CStarMatrix (Fin r) (Fin r) A) :
     CStarMatrix (Fin 3) (Fin 3) (CStarMatrix (Fin r) (Fin r) A) :=
@@ -310,6 +304,7 @@ theorem singleBlock_mul_star_same {r : ℕ} {A : Type*} [NonUnitalRing A]
 
 /-- The $j$-th diagonal $r \times r$ block projection $P_j = E_{jj} \otimes I_r$ in $M_{3r}(B)$
 for any rank parameter `r : ℕ` and unital C⋆-algebra `B`. -/
+@[expose, nolint defsWithUnderscore]
 def reducedBlockProjOf (r : ℕ) (B : Type*) [CStarAlgebra B] (j : Fin 3) :
     CStarMatrix (Fin (3 * r)) (Fin (3 * r)) B :=
   blockThreeEquiv r B (CStarMatrix.ofMatrix (Matrix.single j j 1))
@@ -358,6 +353,7 @@ theorem sum_reducedBlockProjOf (r : ℕ) (B : Type*) [CStarAlgebra B] :
 
 /-- The diagonal $3 \times 3$ block matrix $D = \mathrm{diag}(I_r, 2 I_r, 3 I_r) \in M_{3r}(B)$
 for any rank parameter `r : ℕ` and unital C⋆-algebra `B`. -/
+@[expose, nolint defsWithUnderscore]
 def reducedDiagOf (r : ℕ) (B : Type*) [CStarAlgebra B] :
     CStarMatrix (Fin (3 * r)) (Fin (3 * r)) B :=
   blockThreeEquiv r B
@@ -403,6 +399,7 @@ variable {A B : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
 
 /-- The encoded self-adjoint $r \times r$ matrix $X_\phi = \phi^{(r)}(X) = [\phi(x_{pq})]$ in
 $M_r(B)$ associated to a linear map `φ : S →ₗ[ℂ] B`. -/
+@[expose, nolint defsWithUnderscore]
 def reducedSelfAdjointMatrixPackMap (S : OperatorSubsystem A) (φ : S →ₗ[ℂ] B) :
     CStarMatrix (Fin (reductionRank S)) (Fin (reductionRank S)) B :=
   CStarMatrix.ofMatrix (Matrix.of fun p q ↦
@@ -420,6 +417,7 @@ theorem reducedSelfAdjointMatrixPackMap_apply (S : OperatorSubsystem A)
 $K_\phi = \phi^{(3r)}(K) =
 \begin{pmatrix} Q & I_r & I_r \\ I_r & X_\phi & V \\ I_r & V^* & 0 \end{pmatrix}$
 in $M_{3r}(B)$. -/
+@[expose, nolint defsWithUnderscore]
 def reducedBlockMap (S : OperatorSubsystem A) (φ : S →ₗ[ℂ] B) :
     CStarMatrix (Fin (3 * (reductionRank S))) (Fin (3 * (reductionRank S))) B :=
   CStarMatrix.ofMatrix (Matrix.of fun p q ↦
@@ -435,6 +433,7 @@ theorem reducedBlockMap_apply (S : OperatorSubsystem A) (φ : S →ₗ[ℂ] B)
 /-- The induced `ℂ`-linear map $\widehat{\phi} = \phi^{(3r)}|_{R(S)} : R(S) \to M_{3r}(B)$
 applying `φ` entrywise to each matrix in the reduced operator subsystem
 $R(S) \subseteq M_{3r}(S)$. -/
+@[expose, nolint defsWithUnderscore]
 def reducedMap (S : OperatorSubsystem A) (φ : S →ₗ[ℂ] B) :
     (reducedSystem S) →ₗ[ℂ]
       CStarMatrix (Fin (3 * (reductionRank S))) (Fin (3 * (reductionRank S))) B where

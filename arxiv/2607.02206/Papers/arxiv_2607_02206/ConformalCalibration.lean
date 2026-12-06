@@ -15,7 +15,7 @@ public import Papers.arxiv_2607_02206.CalibrationAlgorithm
 # Finite-Sample Policy-Coupled Conformal Coverage, Plug-in Baseline, and Real-Data Evaluation
 
 This module formalizes the observational counterfactual law, propensity covariate-shift identity,
-and finite-sample policy-coupled coverage guarantees of Section 4 / Appendix B.8, together with
+and finite-sample policy-coupled coverage guarantees of Section 4 / Appendix B.9, together with
 the plug-in baseline (Appendix C.2) and randomized-trial coverage identification (Appendix C.3),
 in Zheng and Jin (2026), *"Prediction Sets for Counterfactual Decisions: Coverage, Optimality, and
 Conformal Prediction"* (`arXiv:2607.02206v1`):
@@ -29,8 +29,9 @@ Conformal Prediction"* (`arXiv:2607.02206v1`):
   (`pcRacp_full_and_split_coverage_aHat`), under preferred-action max--min tie-breaking `piRAPref`
   (`pcRacp_full_and_split_coverage_piRAPref`), under canonical set-only `piRA` with strict
   dominance of non-selected actions (`pcRacp_full_and_split_coverage_piRA`), and end-to-end across
-  the 3-split Algorithm 1 with learned $\hat{\beta}$ and $\hat{a}$
-  (`pcRacp_algorithm1_threeSplit_coverage`).
+  the 3-split Algorithm 1 with training-dependent `κ_hat` and learned $\hat{\beta}, \hat{a}$
+  (`pcRacp_algorithm1_threeSplit_coverage`, `pcRacp_algorithm1_threeSplit_coverage_piRA`,
+  `pcRacp_algorithm1_fixedModel_coverage`).
 * **Appendices C.2 & C.3**: Plug-in baseline `pluginPredSet` with exact `piRA` / `nuRA`
   characterization, and randomized-trial coverage identification
   `randomized_trial_coverage_identification` / `randomized_trial_binary_coverage_identification`.
@@ -45,7 +46,9 @@ Conformal Prediction"* (`arXiv:2607.02206v1`):
   `Papers.arxiv_2607_02206.pcRacp_full_and_split_coverage_aHat`,
   `Papers.arxiv_2607_02206.pcRacp_full_and_split_coverage_piRAPref`,
   `Papers.arxiv_2607_02206.pcRacp_full_and_split_coverage_piRA`,
-  `Papers.arxiv_2607_02206.pcRacp_algorithm1_threeSplit_coverage`: repaired finite-sample
+  `Papers.arxiv_2607_02206.pcRacp_algorithm1_threeSplit_coverage`,
+  `Papers.arxiv_2607_02206.pcRacp_algorithm1_threeSplit_coverage_piRA`,
+  `Papers.arxiv_2607_02206.pcRacp_algorithm1_fixedModel_coverage`: repaired finite-sample
   coverage guarantees for `PC-RACP`.
 * `Papers.arxiv_2607_02206.pluginPredSet`,
   `Papers.arxiv_2607_02206.piRA_pluginPredSet_eq_pluginAction`,
@@ -57,11 +60,12 @@ Conformal Prediction"* (`arXiv:2607.02206v1`):
 ## Source correspondence
 
 * `04_cpset.tex` & `06_appendix.tex`:
-  - Theorem `\ref{thm:continuous-cov}`, Algorithm `\ref{alg:two_steps_short_betastar}`, and
-    Appendix B.8 Step 2 (`04_cpset.tex:131-163`, `06_appendix.tex:1062-1100`):
+  - Theorem 4.2, Algorithm 1, and
+    Appendix B.9 Step 2 (`04_cpset.tex:131-163`, `06_appendix.tex:1062-1100`):
     `loggedObsLaw`, `loggedObsLaw_restrict_withDensity_eq`,
     `pcRacp_full_and_split_coverage_aHat`, `pcRacp_full_and_split_coverage_piRAPref`,
-    `pcRacp_full_and_split_coverage_piRA`, `pcRacp_algorithm1_threeSplit_coverage`.
+    `pcRacp_full_and_split_coverage_piRA`, `pcRacp_algorithm1_threeSplit_coverage`,
+    `pcRacp_algorithm1_threeSplit_coverage_piRA`, `pcRacp_algorithm1_fixedModel_coverage`.
   - Appendix C.2 (`06_appendix.tex:1198-1229`): `pluginPredSet`, `pluginAction`, `pluginTheta`,
     `piRA_pluginPredSet_eq_pluginAction`, `nuRA_pluginPredSet_eq_pluginTheta`.
   - Appendix C.3 (`06_appendix.tex:1231-1246`): `randomized_trial_coverage_identification`,
@@ -418,7 +422,7 @@ section CalibAndTestFamilyDef
 abbrev CalibOrTestSpace {m : ℕ} (𝒳 𝒜 𝒴 : Type*) (o : Option (Fin m)) : Type _ :=
   Option.elim o (𝒳 × (𝒜 → 𝒴)) (fun _ ↦ 𝒳 × 𝒜 × 𝒴)
 
-instance instMeasurableSpaceCalibOrTestSpace {m : ℕ} {𝒳 𝒜 𝒴 : Type*}
+@[nolint defsWithUnderscore] instance instMeasurableSpaceCalibOrTestSpace {m : ℕ} {𝒳 𝒜 𝒴 : Type*}
     [MeasurableSpace 𝒳] [MeasurableSpace 𝒜] [MeasurableSpace 𝒴] (o : Option (Fin m)) :
     MeasurableSpace (CalibOrTestSpace 𝒳 𝒜 𝒴 o) :=
   match o with
@@ -578,6 +582,32 @@ theorem pcRacp_full_and_split_coverage_aHat {m : ℕ}
         (fun i ↦ Z_cal i ω) (X_test ω) (aHat (X_test ω)) (Y_test ω (aHat (X_test ω)))]
     exact hω
 
+omit [MeasurableSpace 𝒳] [MeasurableSpace 𝒜] [MeasurableSingletonClass 𝒜] in
+private lemma mem_pcRacpFullSet_of_rel {m : ℕ} (κ_hat : 𝒳 → Measure (𝒜 → 𝒴))
+    (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (π_b : 𝒳 → 𝒜 → ℝ≥0) (aHat : 𝒳 → 𝒜)
+    (α : ℝ) (Z_cal : Fin m → 𝒳 × 𝒜 × 𝒴) {x : 𝒳} {y : 𝒜 → 𝒴} {a_sel : 𝒜}
+    (hrel : pcRacpRel κ_hat u u_max (x, aHat x, y (aHat x))
+      (pcRacpBetaFull κ_hat u u_max π_b aHat α Z_cal x (y (aHat x))))
+    (hsel : pcRacpBetaFullMax κ_hat u u_max π_b aHat α Z_cal x ≠ ⊤ → a_sel = aHat x) :
+    y a_sel ∈ pcRacpFullSet κ_hat u u_max π_b aHat α Z_cal x a_sel := by
+  by_cases hb0 : pcRacpBetaFullMax κ_hat u u_max π_b aHat α Z_cal x = ⊤
+  · by_cases ha : a_sel = aHat x
+    · rw [ha]; exact (mem_pcRacpFullSet_aHat_iff _ _ _ _ _ _ _ _ _).mpr hrel
+    · rw [pcRacpFullSet_of_ne_of_top _ _ _ _ _ _ _ ha hb0]; exact Set.mem_univ _
+  · rw [hsel hb0]; exact (mem_pcRacpFullSet_aHat_iff _ _ _ _ _ _ _ _ _).mpr hrel
+
+omit [MeasurableSpace 𝒳] [MeasurableSpace 𝒜] [MeasurableSingletonClass 𝒜] in
+private lemma mem_pcRacpSet_of_rel {m : ℕ} (κ_hat : 𝒳 → Measure (𝒜 → 𝒴))
+    (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (π_b : 𝒳 → 𝒜 → ℝ≥0) (aHat : 𝒳 → 𝒜)
+    (α : ℝ) (Z_cal : Fin m → 𝒳 × 𝒜 × 𝒴) {x : 𝒳} {y : 𝒜 → 𝒴} {a_sel : 𝒜}
+    (hrel : pcRacpRel κ_hat u u_max (x, aHat x, y (aHat x))
+      (pcRacpBetaStar κ_hat u u_max π_b aHat α Z_cal x))
+    (hsel : pcRacpBetaStar κ_hat u u_max π_b aHat α Z_cal x ≠ ⊤ → a_sel = aHat x) :
+    y a_sel ∈ pcRacpSet κ_hat u u_max π_b aHat α Z_cal x a_sel := by
+  by_cases hb : pcRacpBetaStar κ_hat u u_max π_b aHat α Z_cal x = ⊤
+  · rw [pcRacpSet_of_top _ _ _ _ _ _ _ hb a_sel]; exact Set.mem_univ _
+  · rw [hsel hb]; exact (mem_pcRacpSet_aHat_iff _ _ _ _ _ _ _ _ _).mpr hrel
+
 /-- **Finite-sample policy-coupled coverage of `PC-RACP` under `piRAPref`**:
 Both `pcRacpFullSet` and `pcRacpSet` achieve marginal policy-coupled coverage
 `≥ ENNReal.ofReal (1 - α)` for `piRAPref u u_max aHat` without requiring any action-tie uniqueness
@@ -608,38 +638,16 @@ theorem pcRacp_full_and_split_coverage_piRAPref {m : ℕ}
        Y_test ω a_sel ∈ C_split ω (X_test ω) a_sel}) := by
   obtain ⟨hcov_full, hcov_split⟩ := pcRacp_full_and_split_coverage_aHat P_XY κ_hat hu hmin hmax
     hπ_meas hπ_sum haHat hπ_pos hZ_cal hX_test hY_test hindep hcal_law htest_law hα₀
-  refine ⟨hcov_full.trans (measure_mono fun ω hω ↦ ?_),
-    hcov_split.trans (measure_mono fun ω hω ↦ ?_)⟩
-  · classical
-    dsimp only [Set.mem_ofPred_eq] at hω ⊢
-    let b0 := pcRacpBetaFullMax κ_hat u u_max π_b aHat α (fun i ↦ Z_cal i ω) (X_test ω)
-    let a_sel := piRAPref u u_max aHat
-      (pcRacpFullSet κ_hat u u_max π_b aHat α (fun i ↦ Z_cal i ω)) (X_test ω)
-    change Y_test ω a_sel ∈
-      pcRacpFullSet κ_hat u u_max π_b aHat α (fun i ↦ Z_cal i ω) (X_test ω) a_sel
-    by_cases hb0 : b0 = ⊤
-    · by_cases ha : a_sel = aHat (X_test ω)
-      · rw [ha]; exact hω
-      · rw [pcRacpFullSet_of_ne_of_top _ _ _ _ _ _ _ ha hb0]
-        exact Set.mem_univ _
-    · have hpi : a_sel = aHat (X_test ω) :=
+  exact ⟨hcov_full.trans (measure_mono fun ω hω ↦
+      mem_pcRacpFullSet_of_rel κ_hat u u_max π_b aHat α (fun i ↦ Z_cal i ω)
+        ((mem_pcRacpFullSet_aHat_iff _ _ _ _ _ _ _ _ _).mp hω) fun hb0 ↦
         piRAPref_pcRacpFullSet_eq_aHat κ_hat hu hmin hmax π_b aHat α
-          (fun i ↦ Z_cal i ω) (X_test ω) hb0
-      rw [hpi]; exact hω
-  · classical
-    dsimp only [Set.mem_ofPred_eq] at hω ⊢
-    let bStar := pcRacpBetaStar κ_hat u u_max π_b aHat α (fun i ↦ Z_cal i ω) (X_test ω)
-    let a_sel := piRAPref u u_max aHat
-      (pcRacpSet κ_hat u u_max π_b aHat α (fun i ↦ Z_cal i ω)) (X_test ω)
-    change Y_test ω a_sel ∈
-      pcRacpSet κ_hat u u_max π_b aHat α (fun i ↦ Z_cal i ω) (X_test ω) a_sel
-    by_cases hb : bStar = ⊤
-    · rw [pcRacpSet_of_top _ _ _ _ _ _ _ hb]
-      exact Set.mem_univ _
-    · have hpi : a_sel = aHat (X_test ω) :=
+          (fun i ↦ Z_cal i ω) (X_test ω) hb0),
+    hcov_split.trans (measure_mono fun ω hω ↦
+      mem_pcRacpSet_of_rel κ_hat u u_max π_b aHat α (fun i ↦ Z_cal i ω)
+        ((mem_pcRacpSet_aHat_iff _ _ _ _ _ _ _ _ _).mp hω) fun hb ↦
         piRAPref_pcRacpSet_eq_aHat κ_hat hu hmin hmax π_b aHat α
-          (fun i ↦ Z_cal i ω) (X_test ω) hb
-      rw [hpi]; exact hω
+          (fun i ↦ Z_cal i ω) (X_test ω) hb)⟩
 
 /-- **Finite-sample policy-coupled coverage of `PC-RACP` under canonical `piRA`**:
 Under almost-sure strict dominance of `theta` over `gamma` for non-selected actions `a ≠ aHat x`
@@ -683,38 +691,16 @@ theorem pcRacp_full_and_split_coverage_piRA {m : ℕ}
        Y_test ω a_sel ∈ C_split ω (X_test ω) a_sel}) := by
   obtain ⟨hcov_full, hcov_split⟩ := pcRacp_full_and_split_coverage_aHat P_XY κ_hat hu hmin hmax
     hπ_meas hπ_sum haHat hπ_pos hZ_cal hX_test hY_test hindep hcal_law htest_law hα₀
-  refine ⟨hcov_full.trans (measure_mono_ae (hstrict_full.mono fun ω hstr hω ↦ ?_)),
-    hcov_split.trans (measure_mono_ae (hstrict_split.mono fun ω hstr hω ↦ ?_))⟩
-  · classical
-    dsimp only [Set.mem_ofPred_eq] at hω ⊢
-    let b0 := pcRacpBetaFullMax κ_hat u u_max π_b aHat α (fun i ↦ Z_cal i ω) (X_test ω)
-    let a_sel := piRA u u_max
-      (pcRacpFullSet κ_hat u u_max π_b aHat α (fun i ↦ Z_cal i ω)) (X_test ω)
-    change Y_test ω a_sel ∈
-      pcRacpFullSet κ_hat u u_max π_b aHat α (fun i ↦ Z_cal i ω) (X_test ω) a_sel
-    by_cases hb0 : b0 = ⊤
-    · by_cases ha : a_sel = aHat (X_test ω)
-      · rw [ha]; exact hω
-      · rw [pcRacpFullSet_of_ne_of_top _ _ _ _ _ _ _ ha hb0]
-        exact Set.mem_univ _
-    · have hpi : a_sel = aHat (X_test ω) :=
+  exact ⟨hcov_full.trans (measure_mono_ae (hstrict_full.mono fun ω hstr hω ↦
+      mem_pcRacpFullSet_of_rel κ_hat u u_max π_b aHat α (fun i ↦ Z_cal i ω)
+        ((mem_pcRacpFullSet_aHat_iff _ _ _ _ _ _ _ _ _).mp hω) fun hb0 ↦
         piRA_pcRacpFullSet_eq_aHat_of_strict κ_hat hu hmin hmax π_b aHat α
-          (fun i ↦ Z_cal i ω) (X_test ω) hb0 (hstr hb0)
-      rw [hpi]; exact hω
-  · classical
-    dsimp only [Set.mem_ofPred_eq] at hω ⊢
-    let bStar := pcRacpBetaStar κ_hat u u_max π_b aHat α (fun i ↦ Z_cal i ω) (X_test ω)
-    let a_sel := piRA u u_max
-      (pcRacpSet κ_hat u u_max π_b aHat α (fun i ↦ Z_cal i ω)) (X_test ω)
-    change Y_test ω a_sel ∈
-      pcRacpSet κ_hat u u_max π_b aHat α (fun i ↦ Z_cal i ω) (X_test ω) a_sel
-    by_cases hb : bStar = ⊤
-    · rw [pcRacpSet_of_top _ _ _ _ _ _ _ hb]
-      exact Set.mem_univ _
-    · have hpi : a_sel = aHat (X_test ω) :=
+          (fun i ↦ Z_cal i ω) (X_test ω) hb0 (hstr hb0))),
+    hcov_split.trans (measure_mono_ae (hstrict_split.mono fun ω hstr hω ↦
+      mem_pcRacpSet_of_rel κ_hat u u_max π_b aHat α (fun i ↦ Z_cal i ω)
+        ((mem_pcRacpSet_aHat_iff _ _ _ _ _ _ _ _ _).mp hω) fun hb ↦
         piRA_pcRacpSet_eq_aHat_of_strict κ_hat hu hmin hmax π_b aHat α
-          (fun i ↦ Z_cal i ω) (X_test ω) hb (hstr hb)
-      rw [hpi]; exact hω
+          (fun i ↦ Z_cal i ω) (X_test ω) hb (hstr hb)))⟩
 
 private lemma activeSubsetSplitThreshold_le_iff_of_ne_top {α₀ : Type*} {m : ℕ}
     (sel : α₀ → Prop) (w : α₀ → ℝ≥0) {R : α₀ → ℝ≥0∞ → Prop}
@@ -928,14 +914,395 @@ theorem pcRacpBetaFull_le_iff_of_nonneg {m : ℕ}
     (fun z ↦ pcRacpRel_rightClosed κ_hat hu hmin hmax z)
     (pcRacpRel_top κ_hat u u_max) hα Z_cal (x_test, aHat x_test, y) b
 
+private lemma measurable_pi_eval_act {Λ Γ 𝒳₀ 𝒜₀ 𝒴₀ : Type*}
+    [MeasurableSpace Λ] [MeasurableSpace Γ] [MeasurableSpace 𝒳₀]
+    [Countable 𝒜₀] [MeasurableSpace 𝒜₀] [MeasurableSingletonClass 𝒜₀] [MeasurableSpace 𝒴₀]
+    {aL : Λ → 𝒳₀ → 𝒜₀} (haL : Measurable fun p : Λ × 𝒳₀ ↦ aL p.1 p.2)
+    {gx : Λ × Γ → 𝒳₀} (hgx : Measurable gx)
+    {f : Λ × Γ → 𝒜₀ → 𝒴₀} (hf : ∀ a, Measurable fun p ↦ f p a) :
+    Measurable fun p : Λ × Γ ↦ f p (aL p.1 (gx p)) := by
+  intro s hs
+  have ha : Measurable fun p : Λ × Γ ↦ aL p.1 (gx p) := haL.comp (measurable_fst.prodMk hgx)
+  have hpre : (fun p : Λ × Γ ↦ f p (aL p.1 (gx p))) ⁻¹' s =
+      ⋃ a : 𝒜₀, {p | aL p.1 (gx p) = a} ∩ ((fun p : Λ × Γ ↦ f p a) ⁻¹' s) := by
+    ext p; simp
+  rw [hpre]
+  exact MeasurableSet.iUnion fun a ↦
+    ((measurableSet_singleton a).preimage ha).inter ((hf a) hs)
+
+private lemma pcRacp_algorithm1_threeSplit_rel_coverage {n_train n_learn m : ℕ}
+    (hn : 0 < n_learn) {P : Measure Ω} [IsProbabilityMeasure P]
+    (P_XY : Measure (𝒳 × (𝒜 → 𝒴))) [IsProbabilityMeasure P_XY]
+    (κ_hat : Kernel ((Fin n_train → 𝒳 × 𝒜 × 𝒴) × 𝒳) (𝒜 → 𝒴)) [IsMarkovKernel κ_hat]
+    {u : 𝒜 → 𝒴 → ℝ} {u_min u_max : ℝ} (hu : ∀ a, Measurable (u a))
+    (hmin : ∀ a y, u_min ≤ u a y) (hmax : ∀ a y, u a y ≤ u_max)
+    {π_b : 𝒳 → 𝒜 → ℝ≥0} (hπ_meas : ∀ a, Measurable fun x ↦ π_b x a)
+    (hπ_sum : ∀ x, ∑ a : 𝒜, π_b x a = 1) (hπ_pos : ∀ x a, 0 < π_b x a)
+    {Z_train : Fin n_train → Ω → 𝒳 × 𝒜 × 𝒴} (hZ_train : ∀ k, Measurable (Z_train k))
+    {X_learn : Fin n_learn → Ω → 𝒳} (hX_learn : ∀ j, Measurable (X_learn j))
+    {Z_cal : Fin m → Ω → 𝒳 × 𝒜 × 𝒴} (hZ_cal : ∀ i, Measurable (Z_cal i))
+    {X_test : Ω → 𝒳} (hX_test : Measurable X_test)
+    {Y_test : Ω → 𝒜 → 𝒴} (hY_test : ∀ a, Measurable fun ω ↦ Y_test ω a)
+    (hindep_tl : IndepFun (fun ω ↦ (fun k ↦ Z_train k ω, fun j ↦ X_learn j ω))
+      (fun ω ↦ (fun i ↦ Z_cal i ω, (X_test ω, Y_test ω))) P)
+    (hindep_cal : iIndepFun (calibAndTestFamily Z_cal X_test Y_test) P)
+    (hcal_law : ∀ i : Fin m, HasLaw (Z_cal i) (loggedObsLaw P_XY π_b) P)
+    (htest_law : HasLaw (fun ω ↦ (X_test ω, Y_test ω)) P_XY P)
+    {α : ℝ} (hα₀ : 0 < α) :
+    let κ_fit : Ω → Kernel 𝒳 (𝒜 → 𝒴) := fun ω ↦ condTrainKernel κ_hat (fun k ↦ Z_train k ω)
+    let β_hat : Ω → ℝ := fun ω ↦ learnedBeta (κ_fit ω) u u_max α (fun j ↦ X_learn j ω)
+    let aHat : Ω → 𝒳 → 𝒜 := fun ω x ↦ learnedPolicy (κ_fit ω) u u_max (β_hat ω) x
+    (ENNReal.ofReal (1 - α) ≤ P {ω |
+       pcRacpRel (κ_fit ω) u u_max (X_test ω, aHat ω (X_test ω), Y_test ω (aHat ω (X_test ω)))
+         (pcRacpBetaFull (κ_fit ω) u u_max π_b (aHat ω) α (fun i ↦ Z_cal i ω)
+           (X_test ω) (Y_test ω (aHat ω (X_test ω))))}) ∧
+    (ENNReal.ofReal (1 - α) ≤ P {ω |
+       pcRacpRel (κ_fit ω) u u_max (X_test ω, aHat ω (X_test ω), Y_test ω (aHat ω (X_test ω)))
+         (pcRacpBetaStar (κ_fit ω) u u_max π_b (aHat ω) α (fun i ↦ Z_cal i ω)
+           (X_test ω))}) := by
+  classical
+  intro κ_fit β_hat aHat
+  let 𝒯 := Fin n_train → 𝒳 × 𝒜 × 𝒴
+  let Λ := 𝒯 × (Fin n_learn → 𝒳)
+  let Γ := (Fin m → 𝒳 × 𝒜 × 𝒴) × (𝒳 × (𝒜 → 𝒴))
+  let W : Ω → Λ := fun ω ↦ (fun k ↦ Z_train k ω, fun j ↦ X_learn j ω)
+  let G : Ω → Γ := fun ω ↦ (fun i ↦ Z_cal i ω, (X_test ω, Y_test ω))
+  have hW : Measurable W := (measurable_pi_iff.mpr hZ_train).prodMk (measurable_pi_iff.mpr hX_learn)
+  have hG : Measurable G :=
+    (measurable_pi_iff.mpr hZ_cal).prodMk (hX_test.prodMk (measurable_pi_iff.mpr hY_test))
+  let μ_W : Measure Λ := P.map W
+  let Q : Measure Γ := P.map G
+  have _ : IsProbabilityMeasure μ_W :=
+    (Measure.isProbabilityMeasure_map_iff hW.aemeasurable).mpr inferInstance
+  have _ : IsProbabilityMeasure Q :=
+    (Measure.isProbabilityMeasure_map_iff hG.aemeasurable).mpr inferInstance
+  have hprod_law : P.map (fun ω ↦ (W ω, G ω)) = μ_W.prod Q :=
+    hindep_tl.map_prod_eq_prod_map_map hW.aemeasurable hG.aemeasurable
+  let βL : Λ → ℝ := fun l ↦ learnedBeta (condTrainKernel κ_hat l.1) u u_max α l.2
+  have hβL_meas : Measurable βL := by
+    refine measurable_of_Iic fun r ↦ ?_
+    by_cases hr : 0 ≤ r
+    · have hpre : βL ⁻¹' Set.Iic r = {l : Λ | 1 - α ≤
+          (∑ j : Fin n_learn, gOpt κ_hat u u_max (l.1, l.2 j) r) / (n_learn : ℝ)} := by
+        ext l
+        change learnedBeta (condTrainKernel κ_hat l.1) u u_max α l.2 ≤ r ↔ _
+        rw [learnedBeta_le_iff (condTrainKernel κ_hat l.1) hu hmin hmax hα₀ hn l.2 hr,
+          empiricalMeanCoverage_def]
+        simp_rw [gOpt_condTrainKernel]
+        rfl
+      rw [hpre]
+      exact measurableSet_le measurable_const ((Finset.measurable_sum Finset.univ fun j _ ↦
+        (measurable_gOpt_prod κ_hat hu hmin hmax).comp
+          ((measurable_fst.prodMk ((measurable_pi_apply j).comp measurable_snd)).prodMk
+            measurable_const)).div_const _)
+    · have hpre : βL ⁻¹' Set.Iic r = ∅ := by
+        ext l
+        simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_empty_iff_false, iff_false, not_le]
+        exact lt_of_lt_of_le (not_le.mp hr) (learnedBeta_nonneg _ u u_max α l.2)
+      rw [hpre]; exact MeasurableSet.empty
+  let aL : Λ → 𝒳 → 𝒜 := fun l x ↦ learnedPolicy (condTrainKernel κ_hat l.1) u u_max (βL l) x
+  have haL_prod : Measurable fun p : Λ × 𝒳 ↦ aL p.1 p.2 := by
+    have heq : (fun p : Λ × 𝒳 ↦ aL p.1 p.2) = fun p ↦ optAction κ_hat u u_max (p.1.1, p.2)
+        (gOptUI κ_hat u u_max (p.1.1, p.2) (βL p.1) : ℝ) := by
+      ext p; dsimp [aL]
+      rw [learnedPolicy_def, learnedCoverage_def, ← gOptUI_coe _ hu hmin hmax,
+        optAction_condTrainKernel, gOptUI_condTrainKernel]
+    rw [heq]
+    have htx : Measurable fun p : Λ × 𝒳 ↦ (p.1.1, p.2) :=
+      (measurable_fst.comp measurable_fst).prodMk measurable_snd
+    exact (measurable_optAction_prod κ_hat hu u_max).comp
+      (htx.prodMk ((measurable_gOptUI_prod κ_hat hu hmin hmax).comp
+        (htx.prodMk (hβL_meas.comp measurable_fst))))
+  have haL : ∀ l : Λ, Measurable (aL l) := fun l ↦
+    haL_prod.comp (measurable_const.prodMk measurable_id)
+  have hQ_indep : iIndepFun
+      (calibAndTestFamily (fun i (γ : Γ) ↦ γ.1 i) (fun γ ↦ γ.2.1) (fun γ ↦ γ.2.2)) Q := by
+    let ψ := calibAndTestFamily (fun i (γ : Γ) ↦ γ.1 i) (fun γ ↦ γ.2.1) (fun γ ↦ γ.2.2)
+    let hψ_meas : ∀ o : Option (Fin m), Measurable (ψ o)
+      | none => measurable_snd
+      | some i => (measurable_pi_apply i).comp measurable_fst
+    rw [iIndepFun_iff_measure_inter_preimage_eq_mul]
+    intro S sets hsets
+    have hG_pre : ∀ o : Option (Fin m), G ⁻¹' (ψ o ⁻¹' sets o) =
+        calibAndTestFamily Z_cal X_test Y_test o ⁻¹' sets o := fun o ↦ by
+      cases o <;> rfl
+    have hmeas_inter : MeasurableSet (⋂ o ∈ S, ψ o ⁻¹' sets o) :=
+      MeasurableSet.biInter (Finset.countable_toSet S) fun o ho ↦ (hψ_meas o) (hsets o ho)
+    change (P.map G) (⋂ o ∈ S, ψ o ⁻¹' sets o) = ∏ o ∈ S, (P.map G) (ψ o ⁻¹' sets o)
+    rw [Measure.map_apply hG hmeas_inter, Set.preimage_iInter₂]
+    simp_rw [hG_pre]
+    rw [hindep_cal.measure_inter_preimage_eq_mul S hsets]
+    exact Finset.prod_congr rfl fun o ho ↦ by
+      rw [Measure.map_apply hG ((hψ_meas o) (hsets o ho)), hG_pre o]
+  have hQ_cal : ∀ i : Fin m, HasLaw (fun γ : Γ ↦ γ.1 i) (loggedObsLaw P_XY π_b) Q := fun i ↦
+    let hm_i : Measurable fun γ : Γ ↦ γ.1 i := (measurable_pi_apply i).comp measurable_fst
+    ⟨hm_i.aemeasurable, by rw [Measure.map_map hm_i hG]; exact (hcal_law i).map_eq⟩
+  have hQ_test : HasLaw (fun γ : Γ ↦ γ.2) P_XY Q :=
+    ⟨measurable_snd.aemeasurable, by rw [Measure.map_map measurable_snd hG]; exact htest_law.map_eq⟩
+  have hR_meas := measurableSet_pcRacpRel κ_hat hu hmin hmax
+  have hx_test : Measurable fun p : Λ × Γ ↦ p.2.2.1 :=
+    measurable_fst.comp (measurable_snd.comp measurable_snd)
+  let zTestP : Λ × Γ → 𝒳 × 𝒜 × 𝒴 := fun p ↦
+    (p.2.2.1, aL p.1 p.2.2.1, p.2.2.2 (aL p.1 p.2.2.1))
+  have hzTestP_meas : Measurable zTestP := hx_test.prodMk
+    ((haL_prod.comp (measurable_fst.prodMk hx_test)).prodMk
+      (measurable_pi_eval_act haL_prod hx_test fun a ↦
+        (measurable_pi_apply a).comp (measurable_snd.comp (measurable_snd.comp measurable_snd))))
+  have hw_cal_meas : ∀ i : Fin m, Measurable fun p : Λ × Γ ↦
+      (propensityWeight π_b (aL p.1) (p.2.1 i) : ℝ≥0∞) := fun i ↦ by
+    have hx_i : Measurable fun p : Λ × Γ ↦ (p.2.1 i).1 :=
+      measurable_fst.comp ((measurable_pi_apply i).comp (measurable_fst.comp measurable_snd))
+    simp_rw [propensityWeight_def]
+    exact (measurable_pi_eval_act haL_prod hx_i
+      fun a ↦ (hπ_meas a).comp hx_i).inv.coe_nnreal_ennreal
+  have hw_test_meas : Measurable fun p : Λ × Γ ↦
+      (propensityWeight π_b (aL p.1) (zTestP p) : ℝ≥0∞) := by
+    simp_rw [propensityWeight_def]
+    exact (measurable_pi_eval_act haL_prod hx_test
+      fun a ↦ (hπ_meas a).comp hx_test).inv.coe_nnreal_ennreal
+  have hsel_cal_meas : ∀ i : Fin m, MeasurableSet {p : Λ × Γ | pcRacpSel (aL p.1) (p.2.1 i)} :=
+    fun i ↦ by
+      have hz_i : Measurable fun p : Λ × Γ ↦ p.2.1 i :=
+        (measurable_pi_apply i).comp (measurable_fst.comp measurable_snd)
+      have ha_i : Measurable fun p : Λ × Γ ↦ aL p.1 (p.2.1 i).1 :=
+        haL_prod.comp (measurable_fst.prodMk (measurable_fst.comp hz_i))
+      have heq : {p : Λ × Γ | pcRacpSel (aL p.1) (p.2.1 i)} =
+          ⋃ a : 𝒜, {p | (p.2.1 i).2.1 = a} ∩ {p | aL p.1 (p.2.1 i).1 = a} := by
+        ext p; simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_inter_iff, pcRacpSel_def]
+        exact ⟨fun h ↦ ⟨(p.2.1 i).2.1, rfl, h.symm⟩, fun ⟨_, h1, h2⟩ ↦ h1.trans h2.symm⟩
+      rw [heq]
+      exact MeasurableSet.iUnion fun a ↦ ((measurableSet_singleton a).preimage
+        (measurable_fst.comp (measurable_snd.comp hz_i))).inter
+        ((measurableSet_singleton a).preimage ha_i)
+  have hLHS_meas : Measurable fun p : Λ × Γ ↦ ENNReal.ofReal (1 - α) *
+      ((∑ i : Fin m, if pcRacpSel (aL p.1) (p.2.1 i)
+        then (propensityWeight π_b (aL p.1) (p.2.1 i) : ℝ≥0∞) else 0) +
+        (propensityWeight π_b (aL p.1) (zTestP p) : ℝ≥0∞)) :=
+    ((Finset.measurable_sum Finset.univ fun i _ ↦
+      Measurable.ite (hsel_cal_meas i) (hw_cal_meas i) measurable_const).add
+      hw_test_meas).const_mul _
+  have hR_lift : ∀ (f : Λ × Γ → 𝒳 × 𝒜 × 𝒴) (hf : Measurable f)
+      (g : Λ × Γ → ℝ≥0∞) (hg : Measurable g),
+      MeasurableSet {p : Λ × Γ | pcRacpRel (condTrainKernel κ_hat p.1.1) u u_max (f p) (g p)} :=
+    fun f hf g hg ↦ by
+      have heq : {p : Λ × Γ | pcRacpRel (condTrainKernel κ_hat p.1.1) u u_max (f p) (g p)} =
+          (fun p : Λ × Γ ↦ (((p.1.1, (f p).1), (f p).2.1, (f p).2.2), g p)) ⁻¹'
+            {q : ((𝒯 × 𝒳) × 𝒜 × 𝒴) × ℝ≥0∞ | pcRacpRel κ_hat u u_max q.1 q.2} := by
+        ext p; simp [pcRacpRel_condTrainKernel]
+      rw [heq]
+      exact hR_meas.preimage
+        (((((measurable_fst.comp measurable_fst).prodMk (measurable_fst.comp hf)).prodMk
+          ((measurable_fst.comp (measurable_snd.comp hf)).prodMk
+            (measurable_snd.comp (measurable_snd.comp hf))))).prodMk hg)
+  have hbFull_meas : Measurable fun p : Λ × Γ ↦
+      pcRacpBetaFull (condTrainKernel κ_hat p.1.1) u u_max π_b (aL p.1) α p.2.1 p.2.2.1
+        (p.2.2.2 (aL p.1 p.2.2.1)) := by
+    refine measurable_of_Iic fun b ↦ ?_
+    have hpre : (fun p : Λ × Γ ↦ pcRacpBetaFull (condTrainKernel κ_hat p.1.1) u u_max π_b
+        (aL p.1) α p.2.1 p.2.2.1 (p.2.2.2 (aL p.1 p.2.2.1))) ⁻¹' Set.Iic b =
+        {p : Λ × Γ | ENNReal.ofReal (1 - α) *
+          ((∑ i : Fin m, if pcRacpSel (aL p.1) (p.2.1 i)
+            then (propensityWeight π_b (aL p.1) (p.2.1 i) : ℝ≥0∞) else 0) +
+            (propensityWeight π_b (aL p.1) (zTestP p) : ℝ≥0∞)) ≤
+          (∑ i : Fin m, if pcRacpSel (aL p.1) (p.2.1 i) ∧
+              pcRacpRel (condTrainKernel κ_hat p.1.1) u u_max (p.2.1 i) b
+            then (propensityWeight π_b (aL p.1) (p.2.1 i) : ℝ≥0∞) else 0) +
+            (if pcRacpRel (condTrainKernel κ_hat p.1.1) u u_max (zTestP p) b
+              then (propensityWeight π_b (aL p.1) (zTestP p) : ℝ≥0∞) else 0)} := by
+      ext p; simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_ofPred_eq]; rw [pcRacpBetaFull_def]
+      exact activeSubsetFullThreshold_le_iff_of_nonneg (pcRacpSel (aL p.1))
+        (propensityWeight π_b (aL p.1))
+        (fun z ↦ pcRacpRel_mono (condTrainKernel κ_hat p.1.1) hu hmin hmax z)
+        (fun z ↦ pcRacpRel_rightClosed (condTrainKernel κ_hat p.1.1) hu hmin hmax z)
+        (pcRacpRel_top (condTrainKernel κ_hat p.1.1) u u_max) hα₀.le p.2.1 (zTestP p) b
+    rw [hpre]
+    exact measurableSet_le hLHS_meas
+      ((Finset.measurable_sum Finset.univ fun i _ ↦ Measurable.ite ((hsel_cal_meas i).inter
+        (hR_lift (fun p ↦ p.2.1 i)
+          ((measurable_pi_apply i).comp (measurable_fst.comp measurable_snd)) _ measurable_const))
+        (hw_cal_meas i) measurable_const).add
+        (Measurable.ite (hR_lift zTestP hzTestP_meas _ measurable_const)
+          hw_test_meas measurable_const))
+  have hbSplit_meas : Measurable fun p : Λ × Γ ↦
+      pcRacpBetaStar (condTrainKernel κ_hat p.1.1) u u_max π_b (aL p.1) α p.2.1 p.2.2.1 := by
+    refine measurable_of_Iic fun b ↦ ?_
+    by_cases hb : b = ⊤
+    · subst hb; simp
+    · have hpre : (fun p : Λ × Γ ↦
+          pcRacpBetaStar (condTrainKernel κ_hat p.1.1) u u_max π_b (aL p.1) α p.2.1 p.2.2.1) ⁻¹'
+            Set.Iic b =
+          {p : Λ × Γ | ENNReal.ofReal (1 - α) *
+            ((∑ i : Fin m, if pcRacpSel (aL p.1) (p.2.1 i)
+              then (propensityWeight π_b (aL p.1) (p.2.1 i) : ℝ≥0∞) else 0) +
+              (propensityWeight π_b (aL p.1) (zTestP p) : ℝ≥0∞)) ≤
+            ∑ i : Fin m, if pcRacpSel (aL p.1) (p.2.1 i) ∧
+                pcRacpRel (condTrainKernel κ_hat p.1.1) u u_max (p.2.1 i) b
+              then (propensityWeight π_b (aL p.1) (p.2.1 i) : ℝ≥0∞) else 0} := by
+        ext p; simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_ofPred_eq]
+        rw [pcRacpBetaStar_eq_activeSubsetSplitThreshold (condTrainKernel κ_hat p.1.1) u u_max π_b
+          (aL p.1) α p.2.1 p.2.2.1 (aL p.1 p.2.2.1) (p.2.2.2 (aL p.1 p.2.2.1))]
+        exact activeSubsetSplitThreshold_le_iff_of_ne_top (pcRacpSel (aL p.1))
+          (propensityWeight π_b (aL p.1))
+          (fun z ↦ pcRacpRel_mono (condTrainKernel κ_hat p.1.1) hu hmin hmax z)
+          (fun z ↦ pcRacpRel_rightClosed (condTrainKernel κ_hat p.1.1) hu hmin hmax z)
+          α p.2.1 (zTestP p) hb
+      rw [hpre]
+      exact measurableSet_le hLHS_meas (Finset.measurable_sum Finset.univ fun i _ ↦
+        Measurable.ite ((hsel_cal_meas i).inter
+          (hR_lift (fun p ↦ p.2.1 i)
+            ((measurable_pi_apply i).comp (measurable_fst.comp measurable_snd)) _ measurable_const))
+          (hw_cal_meas i) measurable_const)
+  let E_full : Set (Λ × Γ) := {p | pcRacpRel (condTrainKernel κ_hat p.1.1) u u_max (zTestP p)
+    (pcRacpBetaFull (condTrainKernel κ_hat p.1.1) u u_max π_b (aL p.1) α p.2.1 p.2.2.1
+      (p.2.2.2 (aL p.1 p.2.2.1)))}
+  let E_split : Set (Λ × Γ) := {p | pcRacpRel (condTrainKernel κ_hat p.1.1) u u_max (zTestP p)
+    (pcRacpBetaStar (condTrainKernel κ_hat p.1.1) u u_max π_b (aL p.1) α p.2.1 p.2.2.1)}
+  have hE_full_meas : MeasurableSet E_full := hR_lift zTestP hzTestP_meas _ hbFull_meas
+  have hE_split_meas : MeasurableSet E_split := hR_lift zTestP hzTestP_meas _ hbSplit_meas
+  have hslice : ∀ l : Λ,
+      ENNReal.ofReal (1 - α) ≤ Q (Prod.mk l ⁻¹' E_full) ∧
+      ENNReal.ofReal (1 - α) ≤ Q (Prod.mk l ⁻¹' E_split) := fun l ↦ by
+    have hcov_l := pcRacp_full_and_split_coverage_aHat (P := Q) P_XY
+      (condTrainKernel κ_hat l.1) hu hmin hmax hπ_meas hπ_sum (haL l)
+      (fun x ↦ hπ_pos x (aL l x)) (fun i ↦ (measurable_pi_apply i).comp measurable_fst)
+      (measurable_fst.comp measurable_snd)
+      (fun a ↦ (measurable_pi_apply a).comp (measurable_snd.comp measurable_snd))
+      hQ_indep hQ_cal hQ_test hα₀.le
+    exact ⟨hcov_l.1.trans (measure_mono fun γ hγ ↦
+        (mem_pcRacpFullSet_aHat_iff _ _ _ _ _ _ _ _ _).mp hγ),
+      hcov_l.2.trans (measure_mono fun γ hγ ↦
+        (mem_pcRacpSet_aHat_iff _ _ _ _ _ _ _ _ _).mp hγ)⟩
+  have hlift : ∀ {E : Set (Λ × Γ)}, MeasurableSet E →
+      (∀ l : Λ, ENNReal.ofReal (1 - α) ≤ Q (Prod.mk l ⁻¹' E)) →
+      ENNReal.ofReal (1 - α) ≤ P ((fun ω ↦ (W ω, G ω)) ⁻¹' E) := fun {E} hE hQ ↦ by
+    rw [← Measure.map_apply (hW.prodMk hG) hE, hprod_law, Measure.prod_apply hE]
+    calc ENNReal.ofReal (1 - α) = ∫⁻ _l, ENNReal.ofReal (1 - α) ∂μ_W := by simp [measure_univ]
+      _ ≤ ∫⁻ l, Q (Prod.mk l ⁻¹' E) ∂μ_W := lintegral_mono hQ
+  exact ⟨hlift hE_full_meas fun l ↦ (hslice l).1, hlift hE_split_meas fun l ↦ (hslice l).2⟩
+
 /-- **End-to-end 3-split Algorithm 1 coverage theorem (`PC-RACP`)**:
-Given a Markov outcome model `κ_hat` (from the training fold), a nonempty learning fold
-`X_learn : Fin n_learn → Ω → 𝒳` (`0 < n_learn`) from which $\hat{\beta}(\omega)$ and
-$\hat{a}_\omega(\cdot)$ are learned via `learnedBeta` and `learnedPolicy`, and an independent
+Given a training fold `Z_train : Fin n_train → Ω → 𝒳 × 𝒜 × 𝒴` fitting a training-dependent
+Markov outcome model `κ_hat : Kernel ((Fin n_train → 𝒳 × 𝒜 × 𝒴) × 𝒳) (𝒜 → 𝒴)`, a nonempty
+learning fold `X_learn : Fin n_learn → Ω → 𝒳` (`0 < n_learn`) from which $\hat{\beta}(\omega)$
+and $\hat{a}_\omega(\cdot)$ are learned via `learnedBeta` and `learnedPolicy`, and an independent
 calibration fold `Z_cal : Fin m → Ω → 𝒳 × 𝒜 × 𝒴` plus test pair `(X_test, Y_test)`, both
 `pcRacpFullSet` and `pcRacpSet` achieve unconditional marginal policy-coupled coverage
 `≥ ENNReal.ofReal (1 - α)` for `piRAPref` (`0 < α`). -/
-theorem pcRacp_algorithm1_threeSplit_coverage {n_learn m : ℕ} (hn : 0 < n_learn)
+theorem pcRacp_algorithm1_threeSplit_coverage {n_train n_learn m : ℕ} (hn : 0 < n_learn)
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    (P_XY : Measure (𝒳 × (𝒜 → 𝒴))) [IsProbabilityMeasure P_XY]
+    (κ_hat : Kernel ((Fin n_train → 𝒳 × 𝒜 × 𝒴) × 𝒳) (𝒜 → 𝒴)) [IsMarkovKernel κ_hat]
+    {u : 𝒜 → 𝒴 → ℝ} {u_min u_max : ℝ} (hu : ∀ a, Measurable (u a))
+    (hmin : ∀ a y, u_min ≤ u a y) (hmax : ∀ a y, u a y ≤ u_max)
+    {π_b : 𝒳 → 𝒜 → ℝ≥0} (hπ_meas : ∀ a, Measurable fun x ↦ π_b x a)
+    (hπ_sum : ∀ x, ∑ a : 𝒜, π_b x a = 1) (hπ_pos : ∀ x a, 0 < π_b x a)
+    {Z_train : Fin n_train → Ω → 𝒳 × 𝒜 × 𝒴} (hZ_train : ∀ k, Measurable (Z_train k))
+    {X_learn : Fin n_learn → Ω → 𝒳} (hX_learn : ∀ j, Measurable (X_learn j))
+    {Z_cal : Fin m → Ω → 𝒳 × 𝒜 × 𝒴} (hZ_cal : ∀ i, Measurable (Z_cal i))
+    {X_test : Ω → 𝒳} (hX_test : Measurable X_test)
+    {Y_test : Ω → 𝒜 → 𝒴} (hY_test : ∀ a, Measurable fun ω ↦ Y_test ω a)
+    (hindep_tl : IndepFun (fun ω ↦ (fun k ↦ Z_train k ω, fun j ↦ X_learn j ω))
+      (fun ω ↦ (fun i ↦ Z_cal i ω, (X_test ω, Y_test ω))) P)
+    (hindep_cal : iIndepFun (calibAndTestFamily Z_cal X_test Y_test) P)
+    (hcal_law : ∀ i : Fin m, HasLaw (Z_cal i) (loggedObsLaw P_XY π_b) P)
+    (htest_law : HasLaw (fun ω ↦ (X_test ω, Y_test ω)) P_XY P)
+    {α : ℝ} (hα₀ : 0 < α) :
+    let κ_fit : Ω → Kernel 𝒳 (𝒜 → 𝒴) := fun ω ↦ condTrainKernel κ_hat (fun k ↦ Z_train k ω)
+    let β_hat : Ω → ℝ := fun ω ↦ learnedBeta (κ_fit ω) u u_max α (fun j ↦ X_learn j ω)
+    let aHat : Ω → 𝒳 → 𝒜 := fun ω x ↦ learnedPolicy (κ_fit ω) u u_max (β_hat ω) x
+    (ENNReal.ofReal (1 - α) ≤ P {ω |
+       let C_full := pcRacpFullSet (κ_fit ω) u u_max π_b (aHat ω) α (fun i ↦ Z_cal i ω)
+       let a_sel := piRAPref u u_max (aHat ω) C_full (X_test ω)
+       Y_test ω a_sel ∈ C_full (X_test ω) a_sel}) ∧
+    (ENNReal.ofReal (1 - α) ≤ P {ω |
+       let C_split := pcRacpSet (κ_fit ω) u u_max π_b (aHat ω) α (fun i ↦ Z_cal i ω)
+       let a_sel := piRAPref u u_max (aHat ω) C_split (X_test ω)
+       Y_test ω a_sel ∈ C_split (X_test ω) a_sel}) := by
+  intro κ_fit β_hat aHat
+  have hrel := pcRacp_algorithm1_threeSplit_rel_coverage hn P_XY κ_hat hu hmin hmax hπ_meas
+    hπ_sum hπ_pos hZ_train hX_learn hZ_cal hX_test hY_test hindep_tl hindep_cal hcal_law
+    htest_law hα₀
+  exact ⟨hrel.1.trans (measure_mono fun ω hω ↦
+      mem_pcRacpFullSet_of_rel (κ_fit ω) u u_max π_b (aHat ω) α (fun i ↦ Z_cal i ω) hω fun hb0 ↦
+        piRAPref_pcRacpFullSet_eq_aHat (κ_fit ω) hu hmin hmax π_b (aHat ω) α
+          (fun i ↦ Z_cal i ω) (X_test ω) hb0),
+    hrel.2.trans (measure_mono fun ω hω ↦
+      mem_pcRacpSet_of_rel (κ_fit ω) u u_max π_b (aHat ω) α (fun i ↦ Z_cal i ω) hω fun hb ↦
+        piRAPref_pcRacpSet_eq_aHat (κ_fit ω) hu hmin hmax π_b (aHat ω) α
+          (fun i ↦ Z_cal i ω) (X_test ω) hb)⟩
+
+/-- **End-to-end 3-split Algorithm 1 coverage theorem (`PC-RACP`) under canonical `piRA`**:
+Under almost-sure strict dominance of `theta` over `gamma` for non-selected actions
+`a ≠ aHat ω (X_test ω)` at finite calibrated multipliers, both `pcRacpFullSet` and `pcRacpSet`
+achieve unconditional marginal policy-coupled coverage `≥ ENNReal.ofReal (1 - α)` for canonical
+set-only `piRA u u_max`. -/
+theorem pcRacp_algorithm1_threeSplit_coverage_piRA {n_train n_learn m : ℕ} (hn : 0 < n_learn)
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    (P_XY : Measure (𝒳 × (𝒜 → 𝒴))) [IsProbabilityMeasure P_XY]
+    (κ_hat : Kernel ((Fin n_train → 𝒳 × 𝒜 × 𝒴) × 𝒳) (𝒜 → 𝒴)) [IsMarkovKernel κ_hat]
+    {u : 𝒜 → 𝒴 → ℝ} {u_min u_max : ℝ} (hu : ∀ a, Measurable (u a))
+    (hmin : ∀ a y, u_min ≤ u a y) (hmax : ∀ a y, u a y ≤ u_max)
+    {π_b : 𝒳 → 𝒜 → ℝ≥0} (hπ_meas : ∀ a, Measurable fun x ↦ π_b x a)
+    (hπ_sum : ∀ x, ∑ a : 𝒜, π_b x a = 1) (hπ_pos : ∀ x a, 0 < π_b x a)
+    {Z_train : Fin n_train → Ω → 𝒳 × 𝒜 × 𝒴} (hZ_train : ∀ k, Measurable (Z_train k))
+    {X_learn : Fin n_learn → Ω → 𝒳} (hX_learn : ∀ j, Measurable (X_learn j))
+    {Z_cal : Fin m → Ω → 𝒳 × 𝒜 × 𝒴} (hZ_cal : ∀ i, Measurable (Z_cal i))
+    {X_test : Ω → 𝒳} (hX_test : Measurable X_test)
+    {Y_test : Ω → 𝒜 → 𝒴} (hY_test : ∀ a, Measurable fun ω ↦ Y_test ω a)
+    (hindep_tl : IndepFun (fun ω ↦ (fun k ↦ Z_train k ω, fun j ↦ X_learn j ω))
+      (fun ω ↦ (fun i ↦ Z_cal i ω, (X_test ω, Y_test ω))) P)
+    (hindep_cal : iIndepFun (calibAndTestFamily Z_cal X_test Y_test) P)
+    (hcal_law : ∀ i : Fin m, HasLaw (Z_cal i) (loggedObsLaw P_XY π_b) P)
+    (htest_law : HasLaw (fun ω ↦ (X_test ω, Y_test ω)) P_XY P)
+    {α : ℝ} (hα₀ : 0 < α)
+    (hstrict_full : ∀ᵐ ω ∂P,
+      let κ_fit := condTrainKernel κ_hat (fun k ↦ Z_train k ω)
+      let β_hat := learnedBeta κ_fit u u_max α (fun j ↦ X_learn j ω)
+      let aHat := fun x ↦ learnedPolicy κ_fit u u_max β_hat x
+      pcRacpBetaFullMax κ_fit u u_max π_b aHat α (fun i ↦ Z_cal i ω) (X_test ω) ≠ ⊤ →
+      let b := (pcRacpBetaFullMax κ_fit u u_max π_b aHat α
+        (fun i ↦ Z_cal i ω) (X_test ω)).toReal
+      ∀ a ≠ aHat (X_test ω),
+        gamma κ_fit u u_max (X_test ω) (gOpt κ_fit u u_max (X_test ω) b) a <
+          theta κ_fit u u_max (X_test ω) (gOpt κ_fit u u_max (X_test ω) b))
+    (hstrict_split : ∀ᵐ ω ∂P,
+      let κ_fit := condTrainKernel κ_hat (fun k ↦ Z_train k ω)
+      let β_hat := learnedBeta κ_fit u u_max α (fun j ↦ X_learn j ω)
+      let aHat := fun x ↦ learnedPolicy κ_fit u u_max β_hat x
+      pcRacpBetaStar κ_fit u u_max π_b aHat α (fun i ↦ Z_cal i ω) (X_test ω) ≠ ⊤ →
+      let b := (pcRacpBetaStar κ_fit u u_max π_b aHat α
+        (fun i ↦ Z_cal i ω) (X_test ω)).toReal
+      ∀ a ≠ aHat (X_test ω),
+        gamma κ_fit u u_max (X_test ω) (gOpt κ_fit u u_max (X_test ω) b) a <
+          theta κ_fit u u_max (X_test ω) (gOpt κ_fit u u_max (X_test ω) b)) :
+    let κ_fit : Ω → Kernel 𝒳 (𝒜 → 𝒴) := fun ω ↦ condTrainKernel κ_hat (fun k ↦ Z_train k ω)
+    let β_hat : Ω → ℝ := fun ω ↦ learnedBeta (κ_fit ω) u u_max α (fun j ↦ X_learn j ω)
+    let aHat : Ω → 𝒳 → 𝒜 := fun ω x ↦ learnedPolicy (κ_fit ω) u u_max (β_hat ω) x
+    (ENNReal.ofReal (1 - α) ≤ P {ω |
+       let C_full := pcRacpFullSet (κ_fit ω) u u_max π_b (aHat ω) α (fun i ↦ Z_cal i ω)
+       let a_sel := piRA u u_max C_full (X_test ω)
+       Y_test ω a_sel ∈ C_full (X_test ω) a_sel}) ∧
+    (ENNReal.ofReal (1 - α) ≤ P {ω |
+       let C_split := pcRacpSet (κ_fit ω) u u_max π_b (aHat ω) α (fun i ↦ Z_cal i ω)
+       let a_sel := piRA u u_max C_split (X_test ω)
+       Y_test ω a_sel ∈ C_split (X_test ω) a_sel}) := by
+  intro κ_fit β_hat aHat
+  have hrel := pcRacp_algorithm1_threeSplit_rel_coverage hn P_XY κ_hat hu hmin hmax hπ_meas
+    hπ_sum hπ_pos hZ_train hX_learn hZ_cal hX_test hY_test hindep_tl hindep_cal hcal_law
+    htest_law hα₀
+  refine ⟨hrel.1.trans (measure_mono_ae ?_), hrel.2.trans (measure_mono_ae ?_)⟩
+  · filter_upwards [hstrict_full] with ω hs hω
+    exact mem_pcRacpFullSet_of_rel (κ_fit ω) u u_max π_b (aHat ω) α (fun i ↦ Z_cal i ω) hω
+      fun hb0 ↦ piRA_pcRacpFullSet_eq_aHat_of_strict (κ_fit ω) hu hmin hmax π_b (aHat ω) α
+        (fun i ↦ Z_cal i ω) (X_test ω) hb0 (hs hb0)
+  · filter_upwards [hstrict_split] with ω hs hω
+    exact mem_pcRacpSet_of_rel (κ_fit ω) u u_max π_b (aHat ω) α (fun i ↦ Z_cal i ω) hω
+      fun hb ↦ piRA_pcRacpSet_eq_aHat_of_strict (κ_fit ω) hu hmin hmax π_b (aHat ω) α
+        (fun i ↦ Z_cal i ω) (X_test ω) hb (hs hb)
+
+/-- **Fixed-model corollary of `pcRacp_algorithm1_threeSplit_coverage`** (conditioning on the
+training fold via a fixed Markov kernel `κ_hat : Kernel 𝒳 (𝒜 → 𝒴)`, matching Appendix B.9). -/
+theorem pcRacp_algorithm1_fixedModel_coverage {n_learn m : ℕ} (hn : 0 < n_learn)
     {P : Measure Ω} [IsProbabilityMeasure P]
     (P_XY : Measure (𝒳 × (𝒜 → 𝒴))) [IsProbabilityMeasure P_XY]
     (κ_hat : Kernel 𝒳 (𝒜 → 𝒴)) [IsMarkovKernel κ_hat]
@@ -963,299 +1330,26 @@ theorem pcRacp_algorithm1_threeSplit_coverage {n_learn m : ℕ} (hn : 0 < n_lear
        let C_split := pcRacpSet κ_hat u u_max π_b (aHat ω) α (fun i ↦ Z_cal i ω)
        let a_sel := piRAPref u u_max (aHat ω) C_split (X_test ω)
        Y_test ω a_sel ∈ C_split (X_test ω) a_sel}) := by
-  classical
-  intro β_hat aHat
-  let Λ := Fin n_learn → 𝒳
-  let Γ := (Fin m → 𝒳 × 𝒜 × 𝒴) × (𝒳 × (𝒜 → 𝒴))
-  let W : Ω → Λ := fun ω j ↦ X_learn j ω
-  let G : Ω → Γ := fun ω ↦ (fun i ↦ Z_cal i ω, (X_test ω, Y_test ω))
-  have hW : Measurable W := measurable_pi_iff.mpr hX_learn
-  have hY_pi : Measurable Y_test := measurable_pi_iff.mpr hY_test
-  have hG : Measurable G := (measurable_pi_iff.mpr hZ_cal).prodMk (hX_test.prodMk hY_pi)
-  let μ_W : Measure Λ := P.map W
-  let Q : Measure Γ := P.map G
-  have _ : IsProbabilityMeasure μ_W :=
-    (Measure.isProbabilityMeasure_map_iff hW.aemeasurable).mpr inferInstance
-  have _ : IsProbabilityMeasure Q :=
-    (Measure.isProbabilityMeasure_map_iff hG.aemeasurable).mpr inferInstance
-  have hprod_law : P.map (fun ω ↦ (W ω, G ω)) = μ_W.prod Q :=
-    hindep_learn.map_prod_eq_prod_map_map hW.aemeasurable hG.aemeasurable
-  let aL : Λ → 𝒳 → 𝒜 := fun l x ↦
-    learnedPolicy κ_hat u u_max (learnedBeta κ_hat u u_max α l) x
-  have haL_prod : Measurable fun p : Λ × 𝒳 ↦ aL p.1 p.2 :=
-    (measurable_learnedPolicy_prod κ_hat hu hmin hmax).comp
-      (((measurable_learnedBeta κ_hat hu hmin hmax hα₀ hn).comp measurable_fst).prodMk
-        measurable_snd)
-  have haL : ∀ l : Λ, Measurable (aL l) := fun l ↦
-    haL_prod.comp (measurable_const.prodMk measurable_id)
-  have hQ_indep : iIndepFun
-      (calibAndTestFamily (fun i (γ : Γ) ↦ γ.1 i) (fun γ ↦ γ.2.1) (fun γ ↦ γ.2.2)) Q := by
-    let ψ := calibAndTestFamily (fun i (γ : Γ) ↦ γ.1 i) (fun γ ↦ γ.2.1) (fun γ ↦ γ.2.2)
-    have hψ_meas : ∀ o : Option (Fin m), Measurable (ψ o) := by
-      intro o
-      cases o with
-      | none =>
-          exact (measurable_fst.comp measurable_snd).prodMk
-            (measurable_snd.comp measurable_snd)
-      | some i => exact (measurable_pi_apply i).comp measurable_fst
-    rw [iIndepFun_iff_measure_inter_preimage_eq_mul]
-    intro S sets hsets
-    have hG_pre : ∀ o : Option (Fin m), G ⁻¹' (ψ o ⁻¹' sets o) =
-        calibAndTestFamily Z_cal X_test Y_test o ⁻¹' sets o := by
-      intro o; cases o <;> { ext ω; exact Iff.rfl }
-    have hmeas_inter : MeasurableSet (⋂ o ∈ S, ψ o ⁻¹' sets o) :=
-      MeasurableSet.biInter (Finset.countable_toSet S) fun o ho ↦ (hψ_meas o) (hsets o ho)
-    change (P.map G) (⋂ o ∈ S, ψ o ⁻¹' sets o) = ∏ o ∈ S, (P.map G) (ψ o ⁻¹' sets o)
-    rw [Measure.map_apply hG hmeas_inter, Set.preimage_iInter₂]
-    simp_rw [hG_pre]
-    rw [hindep_cal.measure_inter_preimage_eq_mul S hsets]
-    refine Finset.prod_congr rfl fun o ho ↦ ?_
-    rw [Measure.map_apply hG ((hψ_meas o) (hsets o ho)), hG_pre o]
-  have hQ_cal : ∀ i : Fin m, HasLaw (fun γ : Γ ↦ γ.1 i) (loggedObsLaw P_XY π_b) Q := fun i ↦ by
-    have hm_i : Measurable fun γ : Γ ↦ γ.1 i := (measurable_pi_apply i).comp measurable_fst
-    refine ⟨hm_i.aemeasurable, ?_⟩
-    rw [Measure.map_map hm_i hG]
-    exact (hcal_law i).map_eq
-  have hQ_test : HasLaw (fun γ : Γ ↦ γ.2) P_XY Q := by
-    refine ⟨measurable_snd.aemeasurable, ?_⟩
-    rw [Measure.map_map measurable_snd hG]
-    exact htest_law.map_eq
-  have hR_meas := measurableSet_pcRacpRel κ_hat hu hmin hmax
-  let zTestP : Λ × Γ → 𝒳 × 𝒜 × 𝒴 := fun p ↦
-    (p.2.2.1, aL p.1 p.2.2.1, p.2.2.2 (aL p.1 p.2.2.1))
-  have hzTestP_meas : Measurable zTestP := by
-    have hx : Measurable fun p : Λ × Γ ↦ p.2.2.1 :=
-      measurable_fst.comp (measurable_snd.comp measurable_snd)
-    have hy_all : Measurable fun p : Λ × Γ ↦ p.2.2.2 :=
-      measurable_snd.comp (measurable_snd.comp measurable_snd)
-    have ha_test : Measurable fun p : Λ × Γ ↦ aL p.1 p.2.2.1 :=
-      haL_prod.comp (measurable_fst.prodMk hx)
-    have hy_test : Measurable fun p : Λ × Γ ↦ p.2.2.2 (aL p.1 p.2.2.1) := by
-      intro s hs
-      have hpre : (fun p : Λ × Γ ↦ p.2.2.2 (aL p.1 p.2.2.1)) ⁻¹' s =
-          ⋃ a : 𝒜, {p : Λ × Γ | aL p.1 p.2.2.1 = a} ∩
-            ((fun p : Λ × Γ ↦ p.2.2.2 a) ⁻¹' s) := by
-        ext p; simp
-      rw [hpre]
-      exact MeasurableSet.iUnion fun a ↦
-        ((measurableSet_singleton a).preimage ha_test).inter
-          (hs.preimage ((measurable_pi_apply a).comp hy_all))
-    exact hx.prodMk (ha_test.prodMk hy_test)
-  have hw_cal_meas : ∀ i : Fin m, Measurable fun p : Λ × Γ ↦
-      (propensityWeight π_b (aL p.1) (p.2.1 i) : ℝ≥0∞) := fun i ↦ by
-    have hx_i : Measurable fun p : Λ × Γ ↦ (p.2.1 i).1 :=
-      measurable_fst.comp ((measurable_pi_apply i).comp (measurable_fst.comp measurable_snd))
-    have ha_i : Measurable fun p : Λ × Γ ↦ aL p.1 (p.2.1 i).1 :=
-      haL_prod.comp (measurable_fst.prodMk hx_i)
-    have hbase : Measurable fun p : Λ × Γ ↦ π_b (p.2.1 i).1 (aL p.1 (p.2.1 i).1) := by
-      intro s hs
-      have hpre : (fun p : Λ × Γ ↦ π_b (p.2.1 i).1 (aL p.1 (p.2.1 i).1)) ⁻¹' s =
-          ⋃ a : 𝒜, {p : Λ × Γ | aL p.1 (p.2.1 i).1 = a} ∩
-            ((fun p : Λ × Γ ↦ π_b (p.2.1 i).1 a) ⁻¹' s) := by
-        ext p; simp
-      rw [hpre]
-      exact MeasurableSet.iUnion fun a ↦
-        ((measurableSet_singleton a).preimage ha_i).inter (((hπ_meas a).comp hx_i) hs)
-    simp_rw [propensityWeight_def]
-    exact hbase.inv.coe_nnreal_ennreal
-  have hw_test_meas : Measurable fun p : Λ × Γ ↦
-      (propensityWeight π_b (aL p.1) (zTestP p) : ℝ≥0∞) := by
-    have hx : Measurable fun p : Λ × Γ ↦ p.2.2.1 :=
-      measurable_fst.comp (measurable_snd.comp measurable_snd)
-    have ha_t : Measurable fun p : Λ × Γ ↦ aL p.1 p.2.2.1 :=
-      haL_prod.comp (measurable_fst.prodMk hx)
-    have hbase : Measurable fun p : Λ × Γ ↦ π_b p.2.2.1 (aL p.1 p.2.2.1) := by
-      intro s hs
-      have hpre : (fun p : Λ × Γ ↦ π_b p.2.2.1 (aL p.1 p.2.2.1)) ⁻¹' s =
-          ⋃ a : 𝒜, {p : Λ × Γ | aL p.1 p.2.2.1 = a} ∩
-            ((fun p : Λ × Γ ↦ π_b p.2.2.1 a) ⁻¹' s) := by
-        ext p; simp
-      rw [hpre]
-      exact MeasurableSet.iUnion fun a ↦
-        ((measurableSet_singleton a).preimage ha_t).inter (((hπ_meas a).comp hx) hs)
-    simp_rw [propensityWeight_def]
-    exact hbase.inv.coe_nnreal_ennreal
-  have hsel_cal_meas : ∀ i : Fin m, MeasurableSet {p : Λ × Γ | pcRacpSel (aL p.1) (p.2.1 i)} :=
-    fun i ↦ by
-      have hz_i : Measurable fun p : Λ × Γ ↦ p.2.1 i :=
-        (measurable_pi_apply i).comp (measurable_fst.comp measurable_snd)
-      have ha_i : Measurable fun p : Λ × Γ ↦ aL p.1 (p.2.1 i).1 :=
-        haL_prod.comp (measurable_fst.prodMk (measurable_fst.comp hz_i))
-      have heq : {p : Λ × Γ | pcRacpSel (aL p.1) (p.2.1 i)} =
-          ⋃ a : 𝒜, {p : Λ × Γ | (p.2.1 i).2.1 = a} ∩ {p : Λ × Γ | aL p.1 (p.2.1 i).1 = a} := by
-        ext p
-        simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_inter_iff, pcRacpSel_def]
-        exact ⟨fun h ↦ ⟨(p.2.1 i).2.1, rfl, h.symm⟩, fun ⟨_, h1, h2⟩ ↦ h1.trans h2.symm⟩
-      rw [heq]
-      exact MeasurableSet.iUnion fun a ↦
-        ((measurableSet_singleton a).preimage
-          (measurable_fst.comp (measurable_snd.comp hz_i))).inter
-          ((measurableSet_singleton a).preimage ha_i)
-  have hbFull_meas : Measurable fun p : Λ × Γ ↦
-      pcRacpBetaFull κ_hat u u_max π_b (aL p.1) α p.2.1 p.2.2.1
-        (p.2.2.2 (aL p.1 p.2.2.1)) := by
-    refine measurable_of_Iic fun b ↦ ?_
-    have hpre : (fun p : Λ × Γ ↦ pcRacpBetaFull κ_hat u u_max π_b (aL p.1) α p.2.1 p.2.2.1
-        (p.2.2.2 (aL p.1 p.2.2.1))) ⁻¹' Set.Iic b =
-        {p : Λ × Γ | ENNReal.ofReal (1 - α) *
-          ((∑ i : Fin m, if pcRacpSel (aL p.1) (p.2.1 i)
-            then (propensityWeight π_b (aL p.1) (p.2.1 i) : ℝ≥0∞) else 0) +
-            (propensityWeight π_b (aL p.1) (zTestP p) : ℝ≥0∞)) ≤
-          (∑ i : Fin m, if pcRacpSel (aL p.1) (p.2.1 i) ∧ pcRacpRel κ_hat u u_max (p.2.1 i) b
-            then (propensityWeight π_b (aL p.1) (p.2.1 i) : ℝ≥0∞) else 0) +
-            (if pcRacpRel κ_hat u u_max (zTestP p) b
-              then (propensityWeight π_b (aL p.1) (zTestP p) : ℝ≥0∞) else 0)} := by
-      ext p
-      simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_ofPred_eq]
-      rw [pcRacpBetaFull_def]
-      exact activeSubsetFullThreshold_le_iff_of_nonneg (pcRacpSel (aL p.1))
-        (propensityWeight π_b (aL p.1))
-        (fun z ↦ pcRacpRel_mono κ_hat hu hmin hmax z)
-        (fun z ↦ pcRacpRel_rightClosed κ_hat hu hmin hmax z)
-        (pcRacpRel_top κ_hat u u_max) hα₀.le p.2.1 (zTestP p) b
-    rw [hpre]
-    have hLHS : Measurable fun p : Λ × Γ ↦ ENNReal.ofReal (1 - α) *
-        ((∑ i : Fin m, if pcRacpSel (aL p.1) (p.2.1 i)
-          then (propensityWeight π_b (aL p.1) (p.2.1 i) : ℝ≥0∞) else 0) +
-          (propensityWeight π_b (aL p.1) (zTestP p) : ℝ≥0∞)) :=
-      ((Finset.measurable_sum Finset.univ fun i _ ↦
-        Measurable.ite (hsel_cal_meas i) (hw_cal_meas i) measurable_const).add
-        hw_test_meas).const_mul _
-    have hRHS : Measurable fun p : Λ × Γ ↦
-        (∑ i : Fin m, if pcRacpSel (aL p.1) (p.2.1 i) ∧ pcRacpRel κ_hat u u_max (p.2.1 i) b
-          then (propensityWeight π_b (aL p.1) (p.2.1 i) : ℝ≥0∞) else 0) +
-          (if pcRacpRel κ_hat u u_max (zTestP p) b
-            then (propensityWeight π_b (aL p.1) (zTestP p) : ℝ≥0∞) else 0) := by
-      refine (Finset.measurable_sum Finset.univ fun i _ ↦ ?_).add ?_
-      · have hR_i : MeasurableSet {p : Λ × Γ | pcRacpRel κ_hat u u_max (p.2.1 i) b} := by
-          change MeasurableSet ((fun p : Λ × Γ ↦ (p.2.1 i, b)) ⁻¹'
-            {q : (𝒳 × 𝒜 × 𝒴) × ℝ≥0∞ | pcRacpRel κ_hat u u_max q.1 q.2})
-          exact hR_meas.preimage
-            (((measurable_pi_apply i).comp (measurable_fst.comp measurable_snd)).prodMk
-              measurable_const)
-        exact Measurable.ite ((hsel_cal_meas i).inter hR_i) (hw_cal_meas i) measurable_const
-      · have hR_t : MeasurableSet {p : Λ × Γ | pcRacpRel κ_hat u u_max (zTestP p) b} := by
-          change MeasurableSet ((fun p : Λ × Γ ↦ (zTestP p, b)) ⁻¹'
-            {q : (𝒳 × 𝒜 × 𝒴) × ℝ≥0∞ | pcRacpRel κ_hat u u_max q.1 q.2})
-          exact hR_meas.preimage (hzTestP_meas.prodMk measurable_const)
-        exact Measurable.ite hR_t hw_test_meas measurable_const
-    exact measurableSet_le hLHS hRHS
-  have hbSplit_meas : Measurable fun p : Λ × Γ ↦
-      pcRacpBetaStar κ_hat u u_max π_b (aL p.1) α p.2.1 p.2.2.1 := by
-    refine measurable_of_Iic fun b ↦ ?_
-    by_cases hb : b = ⊤
-    · subst hb
-      simp
-    · have hpre : (fun p : Λ × Γ ↦
-          pcRacpBetaStar κ_hat u u_max π_b (aL p.1) α p.2.1 p.2.2.1) ⁻¹' Set.Iic b =
-          {p : Λ × Γ | ENNReal.ofReal (1 - α) *
-            ((∑ i : Fin m, if pcRacpSel (aL p.1) (p.2.1 i)
-              then (propensityWeight π_b (aL p.1) (p.2.1 i) : ℝ≥0∞) else 0) +
-              (propensityWeight π_b (aL p.1) (zTestP p) : ℝ≥0∞)) ≤
-            ∑ i : Fin m, if pcRacpSel (aL p.1) (p.2.1 i) ∧ pcRacpRel κ_hat u u_max (p.2.1 i) b
-              then (propensityWeight π_b (aL p.1) (p.2.1 i) : ℝ≥0∞) else 0} := by
-        ext p
-        simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_ofPred_eq]
-        rw [pcRacpBetaStar_eq_activeSubsetSplitThreshold κ_hat u u_max π_b (aL p.1) α
-          p.2.1 p.2.2.1 (aL p.1 p.2.2.1) (p.2.2.2 (aL p.1 p.2.2.1))]
-        exact activeSubsetSplitThreshold_le_iff_of_ne_top (pcRacpSel (aL p.1))
-          (propensityWeight π_b (aL p.1))
-          (fun z ↦ pcRacpRel_mono κ_hat hu hmin hmax z)
-          (fun z ↦ pcRacpRel_rightClosed κ_hat hu hmin hmax z)
-          α p.2.1 (zTestP p) hb
-      rw [hpre]
-      have hLHS : Measurable fun p : Λ × Γ ↦ ENNReal.ofReal (1 - α) *
-          ((∑ i : Fin m, if pcRacpSel (aL p.1) (p.2.1 i)
-            then (propensityWeight π_b (aL p.1) (p.2.1 i) : ℝ≥0∞) else 0) +
-            (propensityWeight π_b (aL p.1) (zTestP p) : ℝ≥0∞)) :=
-        ((Finset.measurable_sum Finset.univ fun i _ ↦
-          Measurable.ite (hsel_cal_meas i) (hw_cal_meas i) measurable_const).add
-          hw_test_meas).const_mul _
-      have hRHS : Measurable fun p : Λ × Γ ↦
-          ∑ i : Fin m, if pcRacpSel (aL p.1) (p.2.1 i) ∧ pcRacpRel κ_hat u u_max (p.2.1 i) b
-            then (propensityWeight π_b (aL p.1) (p.2.1 i) : ℝ≥0∞) else 0 := by
-        refine Finset.measurable_sum Finset.univ fun i _ ↦ ?_
-        have hR_i : MeasurableSet {p : Λ × Γ | pcRacpRel κ_hat u u_max (p.2.1 i) b} := by
-          change MeasurableSet ((fun p : Λ × Γ ↦ (p.2.1 i, b)) ⁻¹'
-            {q : (𝒳 × 𝒜 × 𝒴) × ℝ≥0∞ | pcRacpRel κ_hat u u_max q.1 q.2})
-          exact hR_meas.preimage
-            (((measurable_pi_apply i).comp (measurable_fst.comp measurable_snd)).prodMk
-              measurable_const)
-        exact Measurable.ite ((hsel_cal_meas i).inter hR_i) (hw_cal_meas i) measurable_const
-      exact measurableSet_le hLHS hRHS
-  let E_full : Set (Λ × Γ) := {p | pcRacpRel κ_hat u u_max (zTestP p)
-    (pcRacpBetaFull κ_hat u u_max π_b (aL p.1) α p.2.1 p.2.2.1 (p.2.2.2 (aL p.1 p.2.2.1)))}
-  let E_split : Set (Λ × Γ) := {p | pcRacpRel κ_hat u u_max (zTestP p)
-    (pcRacpBetaStar κ_hat u u_max π_b (aL p.1) α p.2.1 p.2.2.1)}
-  have hE_full_meas : MeasurableSet E_full :=
-    hR_meas.preimage (hzTestP_meas.prodMk hbFull_meas)
-  have hE_split_meas : MeasurableSet E_split :=
-    hR_meas.preimage (hzTestP_meas.prodMk hbSplit_meas)
-  have hslice : ∀ l : Λ,
-      ENNReal.ofReal (1 - α) ≤ Q (Prod.mk l ⁻¹' E_full) ∧
-      ENNReal.ofReal (1 - α) ≤ Q (Prod.mk l ⁻¹' E_split) := fun l ↦ by
-    have hcov_l := pcRacp_full_and_split_coverage_aHat (P := Q) P_XY κ_hat hu hmin hmax
-      hπ_meas hπ_sum (haL l) (fun x ↦ hπ_pos x (aL l x))
-      (fun i ↦ (measurable_pi_apply i).comp measurable_fst)
-      (measurable_fst.comp measurable_snd)
-      (fun a ↦ (measurable_pi_apply a).comp (measurable_snd.comp measurable_snd))
-      hQ_indep hQ_cal hQ_test hα₀.le
-    refine ⟨hcov_l.1.trans (measure_mono fun γ hγ ↦ ?_),
-      hcov_l.2.trans (measure_mono fun γ hγ ↦ ?_)⟩
-    · dsimp only [Set.mem_ofPred_eq] at hγ
-      exact (mem_pcRacpFullSet_aHat_iff _ _ _ _ _ _ _ _ _).mp hγ
-    · dsimp only [Set.mem_ofPred_eq] at hγ
-      exact (mem_pcRacpSet_aHat_iff _ _ _ _ _ _ _ _ _).mp hγ
-  have hP_E_full : ENNReal.ofReal (1 - α) ≤ P ((fun ω ↦ (W ω, G ω)) ⁻¹' E_full) := by
-    rw [← Measure.map_apply (hW.prodMk hG) hE_full_meas, hprod_law,
-      Measure.prod_apply hE_full_meas]
-    calc ENNReal.ofReal (1 - α)
-        = ∫⁻ _l, ENNReal.ofReal (1 - α) ∂μ_W := by simp [measure_univ]
-      _ ≤ ∫⁻ l, Q (Prod.mk l ⁻¹' E_full) ∂μ_W := lintegral_mono fun l ↦ (hslice l).1
-  have hP_E_split : ENNReal.ofReal (1 - α) ≤ P ((fun ω ↦ (W ω, G ω)) ⁻¹' E_split) := by
-    rw [← Measure.map_apply (hW.prodMk hG) hE_split_meas, hprod_law,
-      Measure.prod_apply hE_split_meas]
-    calc ENNReal.ofReal (1 - α)
-        = ∫⁻ _l, ENNReal.ofReal (1 - α) ∂μ_W := by simp [measure_univ]
-      _ ≤ ∫⁻ l, Q (Prod.mk l ⁻¹' E_split) ∂μ_W := lintegral_mono fun l ↦ (hslice l).2
-  refine ⟨hP_E_full.trans (measure_mono fun ω hω ↦ ?_),
-    hP_E_split.trans (measure_mono fun ω hω ↦ ?_)⟩
-  · dsimp only [Set.mem_preimage, E_full, zTestP, W, G, Set.mem_ofPred_eq] at hω ⊢
-    change pcRacpRel κ_hat u u_max (X_test ω, aHat ω (X_test ω), Y_test ω (aHat ω (X_test ω)))
-      (pcRacpBetaFull κ_hat u u_max π_b (aHat ω) α (fun i ↦ Z_cal i ω)
-        (X_test ω) (Y_test ω (aHat ω (X_test ω)))) at hω
-    let C_full := pcRacpFullSet κ_hat u u_max π_b (aHat ω) α (fun i ↦ Z_cal i ω)
-    let a_sel := piRAPref u u_max (aHat ω) C_full (X_test ω)
-    change Y_test ω a_sel ∈ C_full (X_test ω) a_sel
-    let b0 := pcRacpBetaFullMax κ_hat u u_max π_b (aHat ω) α (fun i ↦ Z_cal i ω) (X_test ω)
-    by_cases hb0 : b0 = ⊤
-    · by_cases ha : a_sel = aHat ω (X_test ω)
-      · rw [ha]
-        exact (mem_pcRacpFullSet_aHat_iff _ _ _ _ _ _ _ _ _).mpr hω
-      · rw [show C_full (X_test ω) a_sel = Set.univ from
-          pcRacpFullSet_of_ne_of_top _ _ _ _ _ _ _ ha hb0]
-        exact Set.mem_univ _
-    · have hpi : a_sel = aHat ω (X_test ω) :=
-        piRAPref_pcRacpFullSet_eq_aHat κ_hat hu hmin hmax π_b (aHat ω) α
-          (fun i ↦ Z_cal i ω) (X_test ω) hb0
-      rw [hpi]
-      exact (mem_pcRacpFullSet_aHat_iff _ _ _ _ _ _ _ _ _).mpr hω
-  · dsimp only [Set.mem_preimage, E_split, zTestP, W, G, Set.mem_ofPred_eq] at hω ⊢
-    change pcRacpRel κ_hat u u_max (X_test ω, aHat ω (X_test ω), Y_test ω (aHat ω (X_test ω)))
-      (pcRacpBetaStar κ_hat u u_max π_b (aHat ω) α (fun i ↦ Z_cal i ω) (X_test ω)) at hω
-    let C_split := pcRacpSet κ_hat u u_max π_b (aHat ω) α (fun i ↦ Z_cal i ω)
-    let a_sel := piRAPref u u_max (aHat ω) C_split (X_test ω)
-    change Y_test ω a_sel ∈ C_split (X_test ω) a_sel
-    let bStar := pcRacpBetaStar κ_hat u u_max π_b (aHat ω) α (fun i ↦ Z_cal i ω) (X_test ω)
-    by_cases hb : bStar = ⊤
-    · rw [show C_split (X_test ω) a_sel = Set.univ from
-        pcRacpSet_of_top _ _ _ _ _ _ _ hb a_sel]
-      exact Set.mem_univ _
-    · have hpi : a_sel = aHat ω (X_test ω) :=
-        piRAPref_pcRacpSet_eq_aHat κ_hat hu hmin hmax π_b (aHat ω) α
-          (fun i ↦ Z_cal i ω) (X_test ω) hb
-      rw [hpi]
-      exact (mem_pcRacpSet_aHat_iff _ _ _ _ _ _ _ _ _).mpr hω
+  let κ' : Kernel ((Fin 0 → 𝒳 × 𝒜 × 𝒴) × 𝒳) (𝒜 → 𝒴) := κ_hat.comap Prod.snd measurable_snd
+  let Z0 : Fin 0 → Ω → 𝒳 × 𝒜 × 𝒴 := fun k ↦ k.elim0
+  have hindep' : IndepFun (fun ω ↦ (fun k ↦ Z0 k ω, fun j ↦ X_learn j ω))
+      (fun ω ↦ (fun i ↦ Z_cal i ω, (X_test ω, Y_test ω))) P := by
+    let e : (Fin n_learn → 𝒳) → (Fin 0 → 𝒳 × 𝒜 × 𝒴) × (Fin n_learn → 𝒳) :=
+      fun l ↦ (Fin.elim0, l)
+    have he : Measurable e := measurable_const.prodMk measurable_id
+    have hfun : (fun ω ↦ (fun k ↦ Z0 k ω, fun j ↦ X_learn j ω)) =
+        e ∘ (fun ω j ↦ X_learn j ω) := by
+      ext ω : 1
+      refine Prod.ext (funext fun k ↦ k.elim0) rfl
+    rw [hfun]
+    exact hindep_learn.comp he measurable_id
+  have hκ_eq : ∀ z : Fin 0 → 𝒳 × 𝒜 × 𝒴,
+      (condTrainKernel κ' z : 𝒳 → Measure (𝒜 → 𝒴)) = κ_hat := fun z ↦ by
+    ext x s
+    simp [κ', Kernel.comap_apply]
+  simpa [hκ_eq] using pcRacp_algorithm1_threeSplit_coverage (n_train := 0) hn P_XY κ' hu hmin
+    hmax hπ_meas hπ_sum hπ_pos (fun k ↦ k.elim0) hX_learn hZ_cal hX_test hY_test hindep'
+    hindep_cal hcal_law htest_law hα₀
 
 end CoverageTheorems
 
@@ -1264,7 +1358,7 @@ section PluginAndRandomizedEvaluation
 /-- Plug-in baseline prediction set (`06_appendix.tex:1224-1227`):
 $\widehat{C}_{\mathrm{plug}}(x, a) := \{y \in \mathcal{Y} : u(a, y) \ge
 \hat{\gamma}(x, 1 - \alpha, a)\}$. -/
-noncomputable def pluginPredSet {𝒳 𝒜 𝒴 : Type*} [MeasurableSpace 𝒴]
+@[nolint defsWithUnderscore] noncomputable def pluginPredSet {𝒳 𝒜 𝒴 : Type*} [MeasurableSpace 𝒴]
     (κ_hat : 𝒳 → Measure (𝒜 → 𝒴)) (u : 𝒜 → 𝒴 → ℝ) (u_max α : ℝ)
     (x : 𝒳) (a : 𝒜) : Set 𝒴 :=
   optimalThresholdSet κ_hat u u_max (1 - α) x a
@@ -1373,8 +1467,7 @@ theorem randomized_trial_coverage_identification {Ω 𝒳 𝒜 𝒴 : Type*}
       rfl
     rw [cond_apply hT_meas, hinter_obs, hindep_t, ← mul_assoc,
       ENNReal.inv_mul_cancel (hT_pos t) hT_top, one_mul]
-  rw [measureReal_def, hsum_ennreal,
-    ENNReal.toReal_sum fun t _ ↦ measure_ne_top _ _]
+  rw [measureReal_def, hsum_ennreal, ENNReal.toReal_sum fun t _ ↦ measure_ne_top _ _]
   rfl
 
 /-- Binary-arm (`Fin 2`, control `0` and treated `1`) specialization of
@@ -1399,5 +1492,6 @@ theorem randomized_trial_binary_coverage_identification {Ω 𝒳 𝒴 : Type*}
     Fin.sum_univ_two, add_comm]
 
 end PluginAndRandomizedEvaluation
-
+attribute [nolint defsWithUnderscore] loggedObsLaw CalibOrTestSpace calibAndTestFamily
+attribute [nolint defsWithUnderscore] pluginAction pluginTheta
 end Papers.arxiv_2607_02206

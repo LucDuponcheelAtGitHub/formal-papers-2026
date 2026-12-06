@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 /-!
 # Cavity Spin-Covariance Decay (Lemma 6) and Row-Scaling Derivatives
 
-Proof of **Lemma 6** (`\label{lm-var}`, cavity spin-covariance decay $\mathbb{E}[m_{(A), ij}^2]
+Proof of **Lemma 6** (cavity spin-covariance decay $\mathbb{E}[m_{(A), ij}^2]
 \le C / K_n$) together with the reusable tilt, continuity, integrability, row-scaling derivative,
 and canonical law reduction lemmas used for Lemma 7 in `PreTapBounds.lean`.
 
@@ -33,9 +33,9 @@ and canonical law reduction lemmas used for Lemma 7 in `PreTapBounds.lean`.
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`:
-  - Section 2.1 (`article.tex`, lines 613--619): Lemma 6.
-  - Appendix A.3 (`\label{prf-lm-var}`, `article.tex`, lines 2051--2145): proof of Lemma 6.
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`:
+  - Section 2.1 (`arxiv.tex`, lines 688--694): Lemma 6.
+  - Appendix C (`arxiv.tex`, lines 2160--2254): proof of Lemma 6.
 
 ## Formalization Notes
 
@@ -1263,11 +1263,10 @@ theorem integral_canonical_le_of_interpolated {n : ℕ} {t : ℝ}
         integral_mono hFΦ_int.integral_prod_right (integrable_const B) hcanon
     _ = B := by simp
 
-/-- **Lemma 6** (cavity form): Under Assumptions `\ref{ass-K}` and
-`\ref{ass-HT}` (including $t = 0$), there exists $C > 0$ depending only on $\boldsymbol{C}_s$,
-$\boldsymbol{C}_{\mathrm{row}}$, and $t$ such that for all $n > 0$, $u \in [0, 1]$,
-$q \in \mathbb{R}_+^n$, $(W, \eta)$ satisfying `IsInterpolatedSKField t (S n) q P W η`,
-$A \subseteq [n]$, and distinct $i, j \notin A$,
+/-- **Lemma 6** (cavity form): Under Assumptions 1 and 2 (including $t = 0$), there exists
+$C > 0$ depending only on $\boldsymbol{C}_s$, $\boldsymbol{C}_{\mathrm{row}}$, and $t$ such that for
+all $n > 0$, $u \in [0, 1]$, $q \in \mathbb{R}_+^n$, $(W, \eta)$ satisfying
+`IsInterpolatedSKField t (S n) q P W η`, $A \subseteq [n]$, and distinct $i, j \notin A$,
 $\mathbb{E}[m_{(A), ij}^2] \le C / K_n$. -/
 theorem lemma_var_cavity {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : ℕ → ℝ}
     {Cs t : ℝ} (hK : SatisfiesAssK S K Cs) (ht : SatisfiesAssHTNonneg t S) (h : ℝ) :
@@ -1338,8 +1337,8 @@ theorem lemma_var_cavity {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : ℕ 
           ∂stdUpperGaussianMeasure n := integral_mono hslice_int hdom_int hpt_le
     _ ≤ C_var / K n := delta_condMag_sq_le hK ht _ hn hV hV_le hi hj hij rfl b₀ τ₀
 
-/-- **Lemma 6** (`\label{lm-var}`, `article.tex`, lines 613--619): Under Assumptions
-`\ref{ass-K}` and `\ref{ass-HT}` (including $t = 0$), there exists $C > 0$ depending only on
+/-- **Lemma 6** (`arxiv.tex`, lines 688--694): Under Assumptions 1 and 2 (including $t = 0$),
+there exists $C > 0$ depending only on
 $\boldsymbol{C}_s$, $\boldsymbol{C}_{\mathrm{row}}$, and $t$ such that for all $n > 0$,
 $u \in [0, 1]$, $q \in \mathbb{R}_+^n$, $(W, \eta)$ satisfying `IsInterpolatedSKField`, and
 distinct $i, j \in [n]$, $\mathbb{E}[m_{ij}^2] \le C / K_n$. -/

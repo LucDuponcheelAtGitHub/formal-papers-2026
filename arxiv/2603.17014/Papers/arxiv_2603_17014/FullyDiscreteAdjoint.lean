@@ -24,10 +24,10 @@ import Mathlib.Tactic.Ring
 # Fully Discrete DP-SBP Adjoint Wave Problem, Time Multiblock, and Discrete Gradient
 
 Formalization of Section 3.2.2 (Lemmas 3 and 4, space-time Lagrangian, fully discrete adjoint
-system, adjoint energy, and Theorem 11), Appendix A (time multiblock formulation, Eqs. (51)–(52)),
-and Appendix C (discrete boundary misfit functional, initial displacement gradient Eq. (54), and
+system, adjoint energy, and Theorem 11), Appendix A (time multiblock formulation, Eqs. (59)–(60)),
+and Appendix C (discrete boundary misfit functional, initial displacement gradient Eq. (62), and
 Algorithm 1 reparameterization) of Wiratama–Duru–Kim, *A space-time dual-pairing summation-by-parts
-framework for forward and adjoint wave equations* (`arXiv:2603.17014`), proved under standard Lean
+framework for forward and adjoint wave equations* (`arXiv:2603.17014v1`), proved under standard Lean
 axioms, together with counterexamples for the semi-discrete and discrete errata.
 
 ## Main declarations
@@ -44,9 +44,9 @@ axioms, together with counterexamples for the semi-discrete and discrete errata.
   `IsFullyDiscreteAdjointSol`, `fullyDiscrete_lagrangian_first_variation`,
   `fullyDiscreteAdjointEnergy`, `fullyDiscreteAdjointBT`,
   `fullyDiscrete_adjoint_energy_damped_bound`.
-- Appendix A (`template.tex:1437–1460`, Eqs. (51)–(52)): `fullyDiscreteMultiSAT2`,
+- Appendix A (`template.tex:1437–1460`, Eqs. (59)–(60)): `fullyDiscreteMultiSAT2`,
   `IsFullyDiscreteTwoBlockSol`, `twoBlock_second_block_iff_penalized`.
-- Appendix C (`template.tex:1487–1514`, Eq. (54), Algorithm 1): `fullyDiscreteBoundaryMisfit`,
+- Appendix C (`template.tex:1487–1514`, Eq. (62), Algorithm 1): `fullyDiscreteBoundaryMisfit`,
   `fullyDiscreteGradInitDisplacement`, `fullyDiscreteBoundaryMisfit_first_variation`,
   `fullyDiscrete_grad_init_displacement_eq`, `fullyDiscrete_objective_grad_init_displacement_eq`,
   `fullyDiscrete_reparam_grad_eq`.
@@ -56,7 +56,7 @@ axioms, together with counterexamples for the semi-discrete and discrete errata.
   `fullyDiscrete_adjoint_damped_bound_erratum_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_17014
 
@@ -70,6 +70,7 @@ section TimeAdjointOperators
 /-- Adjoint temporal operator $\widehat{D}_t^{(k)} = D_{t,\mathrm{dual}}^{(k)} -
 H_t^{-1} e_M e_M^\top$, where $D_{t,\mathrm{dual}}^{(k)} = D_t^+$ when $D_t^{(k)} = D_t^-$,
 and $D_{t,\mathrm{dual}}^{(k)} = D_t$ when $D_t^{(k)} = D_t$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def timeAdjointOp {M : ℕ} (ht : Fin M → ℝ) (Dt_dual : Matrix (Fin M) (Fin M) ℝ) :
     Matrix (Fin M) (Fin M) ℝ :=
   Dt_dual - diagInv ht * projLast M
@@ -152,6 +153,7 @@ section DiscreteTimeReversal
 
 /-- Backward identity (order-reversal) matrix $R \in \mathbb{R}^{M \times M}$ with
 $R_{ij} = 1$ if $i = j.\mathrm{rev}$ and $0$ otherwise. -/
+@[expose, nolint defsWithUnderscore]
 def backwardIdentity (M : ℕ) (R : Type*) [Zero R] [One R] : Matrix (Fin M) (Fin M) R :=
   Matrix.of fun i j ↦ if i = j.rev then 1 else 0
 
@@ -281,6 +283,7 @@ theorem timeRevOp_poly_exact {M p : ℕ} (T : ℝ) {t : Fin M → ℝ}
 
 /-- Time-reversed penalized temporal operator
 $\widetilde{D}_\tau^{(k)} = D_\tau^{(k)} + H_t^{-1} e_1 e_1^\top$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def penalizedTauOp {M : ℕ} (ht : Fin M → ℝ) (Dtau : Matrix (Fin M) (Fin M) ℝ) :
     Matrix (Fin M) (Fin M) ℝ :=
   Dtau + diagInv ht * projFirst M
@@ -479,6 +482,7 @@ private lemma hasDerivAt_genWeightedInner_mulVec {ι : Type*} [Fintype ι] (w La
 
 /-- Space-time Lagrangian $\mathbf{L}(\mathbf{U}, \boldsymbol{\Lambda})$, where
 $H_t = \mathrm{diag}(h_1 \Delta t, \dots, h_M \Delta t)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fullyDiscreteLagrangian {M N : ℕ} (h : Fin M → ℝ) (Δt : ℝ)
     (wx c σ : Fin N → ℝ) (Dti Dtj : Matrix (Fin M) (Fin M) ℝ) (Dmx : Matrix (Fin N) (Fin N) ℝ)
     (αL βL αR βR : ℝ) (f g : Fin N → ℝ) (Sbar : Fin M × Fin N → ℝ)
@@ -494,6 +498,7 @@ noncomputable def fullyDiscreteLagrangian {M N : ℕ} (h : Fin M → ℝ) (Δt :
 
 /-- Fully discrete adjoint wave equation for
 $\bar{\boldsymbol{\Lambda}} = (R \otimes I_x)\boldsymbol{\Lambda}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsFullyDiscreteAdjointSol {M N : ℕ} (ht : Fin M → ℝ) (wx c σ : Fin N → ℝ)
     (Dtaui Dtauj : Matrix (Fin M) (Fin M) ℝ) (Dmx : Matrix (Fin N) (Fin N) ℝ)
     (αL βL αR βR : ℝ) (gradJtilde : Fin M × Fin N → ℝ) (LamBar : Fin M × Fin N → ℝ) : Prop :=
@@ -660,8 +665,9 @@ $\bar{\boldsymbol{\Lambda}} = (R \otimes I_x)\boldsymbol{\Lambda}$ solves the fu
 adjoint wave equation, the directional derivative of $\mathbf{L}(\mathbf{U}, \boldsymbol{\Lambda})$
 at $\mathbf{U}$ in direction $\delta\mathbf{U}$ vanishes. -/
 theorem fullyDiscrete_lagrangian_first_variation {M N : ℕ} {Δt : ℝ}
-    {wx c σ : Fin N → ℝ} {h : Fin M → ℝ}
+    {wx c σ : Fin N → ℝ} {h : Fin M → ℝ} (_hht : ∀ k, h k * Δt ≠ 0)
     (hwx : ∀ i, wx i ≠ 0) (hc : ∀ i, c i ≠ 0) {αL βL αR βR : ℝ}
+    (_hαL : αL ≠ 0) (_hαR : αR ≠ 0)
     {Dti Dtj Dhati Dhatj Dtaui Dtauj : Matrix (Fin M) (Fin M) ℝ}
     {Dmx : Matrix (Fin N) (Fin N) ℝ}
     (hi : Matrix.diagonal (fun k ↦ h k * Δt) * penalizedTimeOp (fun k ↦ h k * Δt) Dti =
@@ -711,6 +717,7 @@ theorem fullyDiscrete_lagrangian_first_variation {M N : ℕ} {Δt : ℝ}
   exact halg
 
 /-- Fully discrete adjoint energy $\widetilde{\mathcal{E}}_k$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fullyDiscreteAdjointEnergy {M N : ℕ} (ht : Fin M → ℝ) (wx c : Fin N → ℝ)
     (Dtauj : Matrix (Fin M) (Fin M) ℝ) (Dmx : Matrix (Fin N) (Fin N) ℝ)
     (LamBar : Fin M × Fin N → ℝ) (k : ℕ) : ℝ :=
@@ -718,6 +725,7 @@ noncomputable def fullyDiscreteAdjointEnergy {M N : ℕ} (ht : Fin M → ℝ) (w
     ((penalizedTauOp ht Dtauj ⊗ₖ (1 : Matrix (Fin N) (Fin N) ℝ)) *ᵥ LamBar) k
 
 /-- Adjoint boundary dissipation term $\widetilde{\mathrm{BT}}_{hk}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fullyDiscreteAdjointBT {M N : ℕ} (ht : Fin M → ℝ) (αL βL αR βR : ℝ)
     (Dtauj : Matrix (Fin M) (Fin M) ℝ) (LamBar : Fin M × Fin N → ℝ) (k : Fin M) : ℝ :=
   fullyDiscreteBT αL βL αR βR
@@ -754,8 +762,9 @@ theorem fullyDiscrete_adjoint_energy_damped_bound {M N px : ℕ} (hM : 2 ≤ M) 
     have hpeq : penalizedTimeOp ht Dtau = penalizedTauOp ht Dtau := by
       rw [penalizedTimeOp_def, penalizedTauOp_def]
     exact sub_eq_iff_eq_add.mpr (by rw [hpeq, hadj]; abel)
-  have hfwd := (fullyDiscreteForward_iff_penalized ht wx c σ Dtau Dtau Dmx αL βL αR βR 0 0
-    (-(((backwardIdentity M ℝ) ⊗ₖ diagSq c) *ᵥ gradJtilde)) LamBar).mpr hpen
+  have hht_ne : ∀ k, ht k ≠ 0 := fun k ↦ (mul_pos (hh k) hΔt).ne'
+  have hfwd := (fullyDiscreteForward_iff_penalized ht hht_ne wx c σ Dtau Dtau Dmx αL βL αR βR
+    hαL hαR 0 0 (-(((backwardIdentity M ℝ) ⊗ₖ diagSq c) *ᵥ gradJtilde)) LamBar).mpr hpen
   obtain ⟨_, hδ, hbound⟩ := fullyDiscrete_energy_damped_bound hM hN hΔt hh hx hup hup hc hσ
     hαL hαR hL hR (by norm_num) (by norm_num) rfl (by norm_num) hfwd
   have haux_eq : auxVelocity ht Dtau (-1) 0 LamBar =
@@ -770,12 +779,13 @@ theorem fullyDiscrete_adjoint_energy_damped_bound {M N px : ℕ} (hM : 2 ≤ M) 
 
 end FullyDiscreteAdjoint
 
-/-! ### Section 4: Time Multiblock Formulation (`template.tex`, Appendix A, Eqs. (51)–(52)) -/
+/-! ### Section 4: Time Multiblock Formulation (`template.tex`, Appendix A, Eqs. (59)–(60)) -/
 
 section TimeMultiblock
 
 /-- Second-block initial-data transfer operator $\widetilde{\mathrm{SAT}}^{(2)}$ coupling
 $\mathbf{U}^{(1)}$ on $[0, T/2]$ to $\mathbf{U}^{(2)}$ on $[T/2, T]$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fullyDiscreteMultiSAT2 {M N : ℕ} (ht : Fin M → ℝ) (wx c σ : Fin N → ℝ)
     (Dti Dtj : Matrix (Fin M) (Fin M) ℝ) (αL βL αR βR : ℝ)
     (U1 : Fin M × Fin N → ℝ) : Fin M × Fin N → ℝ :=
@@ -785,6 +795,7 @@ noncomputable def fullyDiscreteMultiSAT2 {M N : ℕ} (ht : Fin M → ℝ) (wx c 
   (((diagInv ht * e1eM * penalizedTimeOp ht Dtj) ⊗ₖ (1 : Matrix (Fin N) (Fin N) ℝ)) *ᵥ U1)
 
 /-- Two-block fully discrete forward system on $[0, T/2] \cup [T/2, T]$. -/
+@[expose, nolint defsWithUnderscore]
 def IsFullyDiscreteTwoBlockSol {M N : ℕ} (ht : Fin M → ℝ) (wx c σ : Fin N → ℝ)
     (Dti Dtj : Matrix (Fin M) (Fin M) ℝ) (Dmx : Matrix (Fin N) (Fin N) ℝ)
     (αL βL αR βR : ℝ) (f g : Fin N → ℝ)
@@ -800,8 +811,9 @@ the single-block penalized equation with interface initial displacement
 $\mathbf{f}^{(2)} = \mathbf{U}^{(1)}_M$ and interface initial velocity
 $\mathbf{g}^{(2)} = ((D_t^{(j)} \otimes I_x)\mathbf{U}^{(1)})_M$. -/
 theorem twoBlock_second_block_iff_penalized {M N : ℕ} (hM : 2 ≤ M) (ht : Fin M → ℝ)
-    (wx c σ : Fin N → ℝ) (Dti Dtj : Matrix (Fin M) (Fin M) ℝ) (Dmx : Matrix (Fin N) (Fin N) ℝ)
-    (αL βL αR βR : ℝ) (Sbar2 U1 U2 : Fin M × Fin N → ℝ) :
+    (_hht : ∀ k, ht k ≠ 0) (wx c σ : Fin N → ℝ) (Dti Dtj : Matrix (Fin M) (Fin M) ℝ)
+    (Dmx : Matrix (Fin N) (Fin N) ℝ) (αL βL αR βR : ℝ) (_hαL : αL ≠ 0) (_hαR : αR ≠ 0)
+    (Sbar2 U1 U2 : Fin M × Fin N → ℝ) :
     ((((penalizedTimeOp ht Dti * penalizedTimeOp ht Dtj) ⊗ₖ (1 : Matrix (Fin N) (Fin N) ℝ)) *ᵥ U2) +
       ((penalizedTimeOp ht Dtj ⊗ₖ (diagSq σ + semiDiscreteB wx c αL βL αR βR)) *ᵥ U2) -
       (((1 : Matrix (Fin M) (Fin M) ℝ) ⊗ₖ (diagSq c * semiDiscreteDxx wx Dmx)) *ᵥ U2) =
@@ -891,6 +903,7 @@ section DiscreteInverseGradient
 /-- Fully discrete boundary data misfit functional
 $\widetilde{\mathbf{J}}(\mathbf{U}) = \frac{1}{2}(\mathbf{U} - \mathbf{U}^{\mathrm{obs}})^\top
 (H_t \otimes (e_N e_N^\top + e_1 e_1^\top))(\mathbf{U} - \mathbf{U}^{\mathrm{obs}})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fullyDiscreteBoundaryMisfit {M N : ℕ} (ht : Fin M → ℝ)
     (Uobs U : Fin M × Fin N → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ((U - Uobs) ⬝ᵥ
@@ -899,6 +912,7 @@ noncomputable def fullyDiscreteBoundaryMisfit {M N : ℕ} (ht : Fin M → ℝ)
 /-- Discrete gradient $\nabla_{\mathbf{f}}\mathbf{L}(\mathbf{U}, \boldsymbol{\Lambda}) =
 \left((e_1^\top \widehat{D}_t^{(i)} \otimes \mathbf{c}^{-2}) -
 (e_1^\top \otimes \mathbf{c}^{-2}(\boldsymbol{\sigma}^2 + B))\right)\boldsymbol{\Lambda}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fullyDiscreteGradInitDisplacement {M N : ℕ} (hM : 0 < M) (wx c σ : Fin N → ℝ)
     (Dhati : Matrix (Fin M) (Fin M) ℝ) (αL βL αR βR : ℝ)
     (Lam : Fin M × Fin N → ℝ) : Fin N → ℝ :=
@@ -1035,10 +1049,12 @@ whenever $M > 0$, $h_k \Delta t \neq 0$, and
 $H_t \widetilde{D}_t^{(i)} = -(\widehat{D}_t^{(i)})^\top H_t$. -/
 theorem fullyDiscrete_grad_init_displacement_eq {M N : ℕ} (hM : 0 < M) {Δt : ℝ}
     {wx c σ : Fin N → ℝ} {h : Fin M → ℝ} (hht : ∀ k, h k * Δt ≠ 0)
+    (_hwx : ∀ i, wx i ≠ 0) (_hc : ∀ i, c i ≠ 0)
     {Dti Dtj Dhati : Matrix (Fin M) (Fin M) ℝ} {Dmx : Matrix (Fin N) (Fin N) ℝ}
     (hi : Matrix.diagonal (fun k ↦ h k * Δt) * penalizedTimeOp (fun k ↦ h k * Δt) Dti =
       -Dhatiᵀ * Matrix.diagonal (fun k ↦ h k * Δt))
-    {αL βL αR βR : ℝ} {f g : Fin N → ℝ} {Sbar : Fin M × Fin N → ℝ}
+    {αL βL αR βR : ℝ} (_hαL : αL ≠ 0) (_hαR : αR ≠ 0)
+    {f g : Fin N → ℝ} {Sbar : Fin M × Fin N → ℝ}
     {Jtilde : (Fin M × Fin N → ℝ) → ℝ} {U Lam : Fin M × Fin N → ℝ} (δf : Fin N → ℝ) :
     HasDerivAt (fun ε : ℝ ↦
         fullyDiscreteLagrangian h Δt wx c σ Dti Dtj Dmx αL βL αR βR (f + ε • δf) g Sbar
@@ -1077,6 +1093,7 @@ $(\delta\mathbf{f}, \nabla_{\mathbf{f}}\mathbf{L}(\mathbf{U}(0), \boldsymbol{\La
 theorem fullyDiscrete_objective_grad_init_displacement_eq {M N : ℕ} (hM : 0 < M) {Δt : ℝ}
     {wx c σ : Fin N → ℝ} {h : Fin M → ℝ} (hht : ∀ k, h k * Δt ≠ 0)
     (hwx : ∀ i, wx i ≠ 0) (hc : ∀ i, c i ≠ 0) {αL βL αR βR : ℝ}
+    (_hαL : αL ≠ 0) (_hαR : αR ≠ 0)
     {Dti Dtj Dhati Dhatj Dtaui Dtauj : Matrix (Fin M) (Fin M) ℝ}
     {Dmx : Matrix (Fin N) (Fin N) ℝ}
     (hi : Matrix.diagonal (fun k ↦ h k * Δt) * penalizedTimeOp (fun k ↦ h k * Δt) Dti =
@@ -1231,7 +1248,8 @@ theorem semiDiscrete_eq28_sign_erratum_counterexample :
       Pi.smul_apply, smul_eq_mul, stdBasisFirst_apply, stdBasisLast_apply, w, c, bL, bR,
       trapezoidalWeights_def]
     fin_cases i <;> norm_num
-  refine ⟨hdp, (semiDiscreteForward_iff_compact (by omega) hdp).mpr hcomp, fun hlit ↦ ?_⟩
+  refine ⟨hdp, (semiDiscreteForward_iff_compact (by omega) hdp one_ne_zero one_ne_zero).mpr hcomp,
+    fun hlit ↦ ?_⟩
   have h0 := congrFun (hlit.2.1 0 ⟨le_refl 0, zero_le_one⟩) ⟨0, by omega⟩
   rw [(hd2 0).deriv, hσB, Matrix.zero_mulVec, add_zero, semiDiscreteDxx_mulVec, hdm 0] at h0
   simp only [Matrix.mulVec_zero, neg_zero, zero_add, literalTildeS, diagInv_mulVec, diagSq_mulVec,

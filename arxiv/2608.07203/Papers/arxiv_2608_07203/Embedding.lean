@@ -30,7 +30,7 @@ extensions of S4 under standard Lean axioms (`propext`, `Classical.choice`, `Quo
   `BBIExtDerives.id_imp`, `BBIExtDerives.imp_trans`, `BBIExtDerives.iff_intro`, `bbi_sep_top_top`.
 - Embedding soundness: `toBBI_sound_ext`, `toBBI_sound`.
 - Reverse translation soundness: `toModal_sound_ext`, `toModal_sound`.
-- Cancellation analysis and erratum counterexamples: `stripModal`,
+- Cancellation analysis and counterexamples: `stripModal`,
   `toModal_toBBI_iff_stripModal`, `s4_toModal_toBBI_iff_stripModal`,
   `not_s4_toModal_toBBI_iff`, `not_s4_box_or_self_iff_box`, `not_modal_toModal_toBBI_Ax_elim`.
 - Faithfulness and equivalence: `toBBI_faithful_ext`, `toBBI_faithful`, `toBBI_iff_ext`,
@@ -38,22 +38,22 @@ extensions of S4 under standard Lean axioms (`propext`, `Classical.choice`, `Quo
 
 ## Source correspondence
 
-- `main_archive_version.tex` (`\label{Theorem:sound}`, L315–321): `toBBI_sound_ext`, `toBBI_sound`
+- `main_archive_version.tex` (Section 3, Theorem 3.2, L315–321): `toBBI_sound_ext`, `toBBI_sound`
   (correcting the source typographical conclusion $\vdash_{\mathbf{S4}} t(\alpha)$ to
   $\vdash_{\mathbf{BBI}} t(\alpha)$).
-- `main_archive_version.tex` (`\label{Prop:rev_sound}`, L329–332, proof L365–412):
+- `main_archive_version.tex` (Section 3, Proposition 3.3, L329–332, proof L365–412):
   `toModal_sound_ext`, `toModal_sound`.
-- `main_archive_version.tex` (`\label{Prop:cancel}`, L334–337, proof L414–436): formalizing both
-  the valid modal-erasure equivalence `toModal_toBBI_iff_stripModal` and Lean counterexamples
+- `main_archive_version.tex` (Section 3, Proposition 3.4, L334–337, proof L414–436): formalizing
+  both the valid modal-erasure equivalence `toModal_toBBI_iff_stripModal` and Lean counterexamples
   `not_s4_toModal_toBBI_iff` and `not_s4_box_or_self_iff_box` refuting the false claim
   $\vdash_{\mathbf{S4}} \Box\beta \lor \beta \leftrightarrow \Box\beta$ at L431.
-- `main_archive_version.tex` (`\label{Theor:Faithfulness}`, L341–346): `toBBI_faithful_ext`,
+- `main_archive_version.tex` (Section 3, Theorem 3.5, L341–346): `toBBI_faithful_ext`,
   `toBBI_faithful`, `toBBI_iff_ext`, `toBBI_iff`, proved unconditionally via S4 canonical-model
   completeness, rooted preorder resource frames, and BBI model soundness.
 
 ## Formalization Notes
 
-Proposition 3.4 (`\label{Prop:cancel}`, `main_archive_version.tex` L334–337, proof L431) asserts
+Proposition 3.4 (`main_archive_version.tex` L334–337, proof L431) asserts
 that $\vdash_{\mathbf{S4}} \alpha \leftrightarrow [t(\alpha)]'$ for every modal formula $\alpha$,
 concluding at L431 from $\Box\beta \to \beta$ that $\vdash_{\mathbf{S4}} \Box\beta \lor \beta$
 $\leftrightarrow \Box\beta$. In fact $\Box\beta \to \beta$ implies $\Box\beta \lor \beta$
@@ -569,7 +569,8 @@ theorem not_modal_toModal_toBBI_Ax_elim :
 
 /-- Modal-operator erasure sending both $\Box\varphi$ and $\Diamond\varphi$ to the erasure of
 $\varphi$. -/
-@[expose] def stripModal {K : Type u} : ModalFormula K → ModalFormula K
+@[expose, nolint defsWithUnderscore]
+def stripModal {K : Type u} : ModalFormula K → ModalFormula K
   | .var k => .var k
   | .top => .top
   | .bot => .bot
@@ -722,18 +723,20 @@ theorem forces_toBBI_iff {K : Type u} {M : Type w} (F : ResourceFrame M) (V : K 
 
 /-- Relational resource frame constructed on any rooted preorder `(W, R, r₀)` whose induced S4
 relation recovers `R`. -/
-def ResourceFrame.ofRootedPreorder {W : Type w} (R : SetRel W W) [R.IsRefl] [R.IsTrans]
-    (r₀ : W) (hroot : ∀ w : W, (r₀, w) ∈ R) : ResourceFrame W where
+@[expose, nolint defsWithUnderscore]
+def ResourceFrame.ofRootedPreorder {W : Type w} (R : SetRel W W) [R.IsRefl]
+    [R.IsTrans] (r₀ : W) (hroot : ∀ w : W, (r₀, w) ∈ R) : ResourceFrame W where
   e := r₀
-  rel a b c :=
-    (a = r₀ ∧ b = c) ∨ (b = r₀ ∧ a = c) ∨ (a ≠ r₀ ∧ b ≠ r₀ ∧ (a, c) ∈ R ∧ (b, c) ∈ R)
-  identity r₁ r₂ := by
+  relSet a b :=
+    { c | (a = r₀ ∧ b = c) ∨ (b = r₀ ∧ a = c) ∨
+      (a ≠ r₀ ∧ b ≠ r₀ ∧ (a, c) ∈ R ∧ (b, c) ∈ R) }
+  identity_mem r₁ r₂ := by
     refine ⟨?_, fun h ↦ Or.inl ⟨rfl, h⟩⟩
     rintro (⟨_, h⟩ | ⟨h1, h2⟩ | ⟨hne, _⟩)
     · exact h
     · exact h1.trans h2
     · exact False.elim (hne rfl)
-  commutativity r₁ r₂ r₃ := by
+  commutativity_mem r₁ r₂ r₃ := by
     refine ⟨?_, ?_⟩
     · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2, h3, h4⟩)
       · exact Or.inr (Or.inl ⟨h1, h2⟩)
@@ -743,7 +746,7 @@ def ResourceFrame.ofRootedPreorder {W : Type w} (R : SetRel W W) [R.IsRefl] [R.I
       · exact Or.inr (Or.inl ⟨h1, h2⟩)
       · exact Or.inl ⟨h1, h2⟩
       · exact Or.inr (Or.inr ⟨h2, h1, h4, h3⟩)
-  associativity r₁ r₂ r₃ r₄ := by
+  associativity_mem r₁ r₂ r₃ r₄ := by
     rintro ⟨r', h23, h1⟩
     by_cases hr₁ : r₁ = r₀
     · rcases h1 with ⟨_, h1b⟩ | ⟨h1a, h1b⟩ | ⟨hne, _⟩

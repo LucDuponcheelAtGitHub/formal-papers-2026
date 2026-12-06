@@ -35,9 +35,9 @@ standard Lean axioms that every Boolean degree one function $f : J_q(n, 2) \to \
 
 ## Source correspondence
 
-From `exposition.tex` (`arXiv:2606.23465`, Section 3):
-- Lemma `\label{lem:line-coeffs}`: `line_coeff_counts` and `line_coeff_zero_one_dichotomy`.
-- Proposition `\label{pro:step2}`: `isTrivial_of_coeff_mem_four_values` and
+From `exposition.tex` (`arXiv:2606.23465v2`, Section 3):
+- Lemma 3.2 (`exposition.tex:314-321`): `line_coeff_counts` and `line_coeff_zero_one_dichotomy`.
+- Proposition 3.1 (`exposition.tex:299-310`): `isTrivial_of_coeff_mem_four_values` and
   `isTrivial_of_coeff_mem_four_values'`.
 
 ## Formalization Notes
@@ -45,7 +45,7 @@ From `exposition.tex` (`arXiv:2606.23465`, Section 3):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_23465
 
@@ -55,6 +55,7 @@ section Step1CoeffsAndLines
 
 /-- The four permissible point-coefficient values $\{-(q - 1)/q, 0, 1/q, 1\}$ arising from
 Step 1 of the proof for $J_q(n, 2)$ over a finite field $F$ of cardinality $q$. -/
+@[nolint defsWithUnderscore]
 def IsStep1Coeff (F : Type*) [Fintype F] (x : ℝ) : Prop :=
   x ∈ ({-((Fintype.card F : ℝ) - 1) / Fintype.card F, 0, (Fintype.card F : ℝ)⁻¹, 1} : Set ℝ)
 
@@ -72,7 +73,8 @@ theorem isStep1Coeff_iff (F : Type*) [Fintype F] (x : ℝ) :
   simp [IsStep1Coeff]
 
 /-- The finite set of projective points contained in a line $\ell \in J_q(n, 2)$. -/
-noncomputable def linePoints {F : Type*} [Field F] [Fintype F] {n : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def linePoints
+    {F : Type*} [Field F] [Fintype F] {n : ℕ}
     (ℓ : GrassmannScheme F n 2) : Finset (GrassmannPoint F n) :=
   @Finset.filter _ (fun p ↦ p.1 ≤ ℓ.1) (Classical.decPred _) Finset.univ
 
@@ -409,8 +411,8 @@ theorem line_coeff_counts {F : Type*} [Field F] [Fintype F] {n : ℕ}
       rw [← hmul, h1, mul_one]
   exact nat_tuple_of_line_relations hq2 hsum hint
 
-/-- Dichotomy from `\label{lem:line-coeffs}`: on any line $\ell \in J_q(n, 2)$, either every
-point has $c_p \in \{0, 1\}$ or a unique point on $\ell$ has $c_p \in \{0, 1\}$. -/
+/-- Dichotomy from Lemma 3.2 (`exposition.tex:314-321`): on any line $\ell \in J_q(n, 2)$, either
+every point has $c_p \in \{0, 1\}$ or a unique point on $\ell$ has $c_p \in \{0, 1\}$. -/
 theorem line_coeff_zero_one_dichotomy {F : Type*} [Field F] [Fintype F] {n : ℕ}
     {f : GrassmannScheme F n 2 → ℝ} (hf : IsBoolean f)
     {c : GrassmannPoint F n → ℝ} (hc_eq : ∀ U, f U = ∑ p, c p * xPoint p U)
@@ -481,6 +483,7 @@ section ZeroOneSubspaceAndStep2
 
 /-- The linear subspace $V = \{v \in F^n : v = 0 \text{ or } c_{\langle v \rangle} \in \{0, 1\}\}$
 formed by the points whose coefficients lie in $\{0, 1\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def zeroOneSubspace {F : Type*} [Field F] [Fintype F] {n : ℕ}
     {f : GrassmannScheme F n 2 → ℝ} (hf : IsBoolean f)
     {c : GrassmannPoint F n → ℝ} (hc_eq : ∀ U, f U = ∑ p, c p * xPoint p U)

@@ -106,7 +106,7 @@ lines 163–220):
 None.
 -/
 
-@[expose] public section
+public section
 
 universe v u
 
@@ -206,6 +206,7 @@ variable {C : Type u} [Category.{v} C]
 
 /-- Extracts the `IsOrthogonalFactorization` typeclass instance from a bundled
 `OrthFactorization C`. -/
+@[expose]
 instance instIsOrthogonalFactorization (fs : OrthFactorization C) :
     IsOrthogonalFactorization fs.left fs.right :=
   fs.isOrthogonalFactorization
@@ -281,6 +282,7 @@ variable {Λ : Type u} [Ring Λ]
 
 /-- Given a morphism property `M_prop` on `ModuleCat Λ`, a submodule `N` of `X` is an
 `M_prop`-submodule if its canonical inclusion `ModuleCat.ofHom N.subtype` belongs to `M_prop`. -/
+@[expose]
 def IsMSubmodule (M_prop : MorphismProperty (ModuleCat.{v} Λ)) (X : ModuleCat.{v} Λ)
     (N : Submodule Λ X) : Prop :=
   M_prop (ModuleCat.ofHom N.subtype)
@@ -705,6 +707,7 @@ theorem isMSubmodule_sInf (E : MorphismProperty (ModuleCat.{v} Λ))
 
 /-- The smallest `M_prop`-submodule of a module `X`, defined as the intersection of all
 `M_prop`-submodules of `X`. -/
+@[expose]
 def smallestMSubmodule (M_prop : MorphismProperty (ModuleCat.{v} Λ)) (X : ModuleCat.{v} Λ) :
     Submodule Λ X :=
   sInf { N : Submodule Λ X | IsMSubmodule M_prop X N }
@@ -815,6 +818,7 @@ theorem isEQuotient_sSup (M : MorphismProperty (ModuleCat.{v} Λ))
 
 /-- The largest `E_prop`-quotient kernel of a module `X`, defined as the supremum of all
 submodules `K ≤ X` whose canonical projection `ModuleCat.ofHom K.mkQ` lies in `E_prop`. -/
+@[expose]
 def largestEQuotientKernel (E_prop : MorphismProperty (ModuleCat.{v} Λ))
     (X : ModuleCat.{v} Λ) : Submodule Λ X :=
   sSup { K : Submodule Λ X | E_prop (ModuleCat.ofHom K.mkQ) }
@@ -883,6 +887,7 @@ variable {Λ : Type u} [Ring Λ]
 
 /-- The canonical `(epimorphisms, monomorphisms)` orthogonal factorization system on
 `ModuleCat.{v} Λ`. -/
+@[expose]
 def epiMonoOrthFactorization : OrthFactorization (ModuleCat.{v} Λ) where
   left := epimorphisms (ModuleCat.{v} Λ)
   right := monomorphisms (ModuleCat.{v} Λ)

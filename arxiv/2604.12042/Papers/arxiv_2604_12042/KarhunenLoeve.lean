@@ -2,14 +2,15 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Trajan Murphy, "Karhunen Loève Expansions
-   of Hilbert Space-Valued Random Elements", arXiv:2604.12042, https://arxiv.org/abs/2604.12042.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
-   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   of Hilbert Space-Valued Random Elements", arXiv:2604.12042 (v1),
+   https://arxiv.org/abs/2604.12042. Original paper copyright (c) 2026 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2604_12042.BochnerExpectation
 public import Papers.arxiv_2604_12042.HilbertSchmidtIso
 public import PaperLib.Analysis.LocallyCompactQuantumGroups.HilbertTensor.Basic
 public import Mathlib.Topology.Algebra.Module.LinearPMap
@@ -30,19 +31,20 @@ standard Lean axioms.
 ## Main declarations & source correspondence
 
 - `H-valued_functions/Properties_of_the_KL-Expansion.tex`:
-  - Theorem (Hille): `hille_closed_integral_mem_graph`, `hille_closed_setIntegral_mem_domain`,
-    `hille_closed_setIntegral_comm`, `hille_closed_bochner_setIntegral_comm`,
-    `hille_closed_expectation_comm`, `isClosed_toPMap_top`, `hille_clm_setIntegral_comm`,
-    `hille_clm_expectationLp_comm`
-  - `\label{v has a KLE}`: `summable_rankLp_of_orthonormal`, `hasSum_rankLp_of_orthonormal`,
-    `exists_ordered_svd_of_isHilbertSchmidt`, `exists_kle_of_mem_L2`
+  - Theorem 2.5 (Hille, lines 70–72): `hille_closed_integral_mem_graph`,
+    `hille_closed_setIntegral_mem_domain`, `hille_closed_setIntegral_comm`,
+    `hille_closed_bochner_setIntegral_comm`, `hille_closed_expectation_comm`, `isClosed_toPMap_top`,
+    `hille_clm_setIntegral_comm`, `hille_clm_expectationLp_comm`
+  - Theorem 2.4 (existence of KLE, lines 4–6): `summable_rankLp_of_orthonormal`,
+    `hasSum_rankLp_of_orthonormal`, `exists_ordered_svd_of_isHilbertSchmidt`,
+    `exists_kle_of_mem_L2`
   - Necessity & sequential KLE equivalence: `hasSum_kle_iff_tendsto_partialSum`, `kleFromData`,
     `kleFromData_necessity`, `expectationLp_kleFromData`, `kleOfData`
-  - `\label{surjectivity}` & Corollary ($L^2 \cong \mathrm{HS} \cong L^2 \widehat{\otimes} H$):
-    `inducedEquiv`, `dense_span_rankLp`, `tensorToL2Equiv`, `tensorToHSEquiv`,
+  - Corollary 2.3 and Corollary 2.4 ($L^2 \cong \mathrm{HS} \cong L^2 \widehat{\otimes} H$, lines
+    25–31): `inducedEquiv`, `dense_span_rankLp`, `tensorToL2Equiv`, `tensorToHSEquiv`,
     `tensorToL2Equiv_trans_inducedEquiv`
 - `H-valued_functions/Naturality_and_Finite_Dimensional_Computation.tex`:
-  - Functoriality, Proposition ($v \mapsto H_v$), tensor naturality, and projections:
+  - Proposition 2.3 (naturality of $v \mapsto H_v$, lines 20–22), functoriality, and projections:
     `compLpL_id`, `compLpL_comp`, `hsFunctorMap`, `hsFunctorMap_id`, `hsFunctorMap_comp`,
     `inducedEquiv_naturality`, `inducedEquiv_naturality_clm`, `tensorToL2Equiv_naturality`,
     `inducedEquiv_orthogonalProjectionOnto`, `inducedEquiv_starProjection`

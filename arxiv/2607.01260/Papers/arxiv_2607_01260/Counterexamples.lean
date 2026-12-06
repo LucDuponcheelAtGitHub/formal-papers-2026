@@ -15,6 +15,8 @@ public import Papers.arxiv_2607_01260.Defs
 
 import PaperLib.MeasureTheory.Function.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # Counterexamples to Unqualified Statements in the Source Paper
@@ -29,18 +31,24 @@ added to the formalized main theorems:
 2. `Papers.arxiv_2607_01260.exists_counterexample_ball_indicator_small_radius`: the ball
    indicator bound $\|\chi_{B(y_0, s_0)}\|_{(L^p_w, L^q_v)_t} \lesssim s_0^{n/q}$ fails in
    the small-radius regime $s_0 \to 0^+$ when $q < p$.
-3. `Papers.arxiv_2607_01260.exists_counterexample_atomicDecomp_neg_alpha`: the reconstruction
+3. `Papers.arxiv_2607_01260.exists_counterexample_anisoBall_dual_norm_product_without_duality`:
+   Lemma 2.4 (`article__23_.tex:366--386`) fails under the averaging-operator hypothesis alone
+   when associate-space duality / dual-weight local integrability fails.
+4. `Papers.arxiv_2607_01260.exists_counterexample_centralBlock_decomp_not_memWeightedAmalgam`:
+   when $\alpha > 0$, an $\ell^r$ central-block series satisfying Theorem 3.2 need not belong to
+   the global amalgam space $(L^p_w, L^q_v)_t$, requiring Definition 2.1's global clause to be
+   omitted from `MemAnisoHerzAmalgam`.
+5. `Papers.arxiv_2607_01260.exists_counterexample_atomicDecomp_neg_alpha`: the reconstruction
    direction of the central atomic decomposition fails when $\alpha < 0$.
-4. `Papers.arxiv_2607_01260.exists_counterexample_sublinear_boundedness_without_ball_growth`:
+6. `Papers.arxiv_2607_01260.exists_counterexample_sublinear_boundedness_without_ball_growth`:
    Theorem 4.1 (`eAnisoHerzAmalgamNorm_op_le`) fails without the weight ball-growth hypothesis
    (`hnorm_ball`), even when $w = 1$ (with $C_w = 1$) and $v$ is positive, finite, and measurable.
 
 ## Source correspondence
 
-* `article__23_.tex`: Section 2 weighted amalgam Hölder
-  inequality (lines 308--318), Section 2 ball indicator lemma (lines 320--326), Section 3
-  atomic decomposition theorem (lines 404--414, 451), and Section 4 sublinear operator
-  boundedness theorem (lines 499--507).
+* `article__23_.tex`: Section 2 Definition 2.1 (line 300), weighted amalgam Hölder
+  inequality (lines 308--318), Lemma 2.2 (lines 320--326), Lemma 2.4 (lines 366--386),
+  Section 3 Theorem 3.2 (lines 404--414, 451), and Section 4 Theorem 4.1 (lines 499--507).
 -/
 
 open MeasureTheory Set
@@ -978,8 +986,8 @@ private lemma two_rpow_neg_half_mul_half :
     show (-1 : ℝ) / 2 + 1 / 2 = 0 by norm_num, ENNReal.rpow_zero]
 
 private lemma hasAnisoKernelDecay_cexSublinearOp :
-    HasAnisoKernelDecay dyadicDilationReal volume cexSublinearOp 2 := by
-  intro f _ x _
+    HasAnisoKernelDecay dyadicDilationReal volume 1 cexSublinearWeight 2 2 1 cexSublinearOp 2 := by
+  intro f _ _ x _
   by_cases hx : |x| < 4
   · unfold cexSublinearOp; simp [hx]
   · push Not at hx
@@ -1427,7 +1435,7 @@ theorem exists_counterexample_sublinear_boundedness_without_ball_growth :
         (volume.withDensity w (Metric.ball x 1)) ^ (1 / (2 : ℝ≥0∞).toReal) *
           (volume.withDensity (fun y ↦ w y ^ (1 - (2 : ℝ≥0∞).toReal)) (Metric.ball x 1)) ^
             (1 / (2 : ℝ≥0∞).toReal) ≤ C_w * volume (Metric.ball (0 : ℝ) 1)) ∧
-      HasAnisoKernelDecay A volume T C₀ ∧
+      HasAnisoKernelDecay A volume w v 2 2 1 T C₀ ∧
       IsAmalgamBounded volume w v 2 2 1 T C_T ∧
       IsSublinearSeriesOp volume w v 2 2 1 T ∧
       MemAnisoHerzAmalgam A volume w v (3 / 8) 2 2 1 1 g ∧

@@ -39,8 +39,8 @@ import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Riesz
 /-!
 # Homothetic Conformal Energy Balance and Nonlinear Monotonicity
 
-Formalization of Section IV.C (`\label{sec:homothetic-energy}`) of `arXiv:2608.08863v1` under
-standard Lean axioms:
+Formalization of Section IV.C ("Energy balance") of `arXiv:2608.08863v1` under standard Lean
+axioms:
 - Divergence form of the homothetic conformal wave operator, time-dependent energy-balance source
   `s` (vanishing for `p = 3` and nonnegative for odd `p ≥ 3`), and local conservation law.
 - Boundary fluxes at `ρ = 0` and `ρ = 1`, global differential and integrated energy balance,

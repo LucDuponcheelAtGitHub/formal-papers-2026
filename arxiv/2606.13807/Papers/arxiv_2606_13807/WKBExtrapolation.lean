@@ -49,7 +49,7 @@ Lean axioms.
   `extrapolateZeroEig`, `extrapolateVdp_eq_vdpAnsatz`, `extrapolateZeroEig_eq_zeroEigAnsatz`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,6 +63,7 @@ namespace Papers.arxiv_2606_13807
 section ShortTimeGrid
 
 /-- Uniform fine grid node `t₀ + j * dt` on the short simulation window. -/
+@[expose]
 def shortTimeGrid (t₀ dt : ℝ) (j : ℕ) : ℝ :=
   t₀ + (j : ℝ) * dt
 
@@ -86,6 +87,7 @@ theorem shortTimeGrid_succ (t₀ dt : ℝ) (j : ℕ) :
   ring
 
 /-- Short simulation window `[t₀, t₀ + L]`. -/
+@[expose]
 def shortWindowIcc (t₀ L : ℝ) : Set ℝ :=
   Set.Icc t₀ (t₀ + L)
 
@@ -963,6 +965,7 @@ private lemma polar2_norm_sub_le (a phi a' phi' : ℝ) {eps : ℝ} (heps : eps �
 
 /-- Predicate stating that `x` and all four explicit RK4 stage evaluations of `rhs` with step `dt`
 remain inside `S`. -/
+@[expose]
 def rk4StagesIn {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (rhs : E → E) (dt : ℝ) (S : Set E) (x : E) : Prop :=
   let k₁ := rhs x
@@ -1153,6 +1156,7 @@ section Extrapolation
 
 /-- Polar WKB extrapolation operator for two-dimensional systems:
 `t ↦ (√2 (a₀ + a₁ t) cos((phi₀ + phi₁ t) / eps), -√2 (a₀ + a₁ t) sin((phi₀ + phi₁ t) / eps))`. -/
+@[expose]
 def extrapolateVdp (a₀ a₁ phi₀ phi₁ eps t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   toEuclid ![Real.sqrt 2 * (a₀ + a₁ * t) * Real.cos ((phi₀ + phi₁ * t) / eps),
     -(Real.sqrt 2 * (a₀ + a₁ * t) * Real.sin ((phi₀ + phi₁ * t) / eps))]
@@ -1223,6 +1227,7 @@ theorem extrapolateVdp_phase_add_two_pi_mul (a₀ a₁ phi₀ phi₁ eps t : ℝ
     · exact h1
 
 /-- Polar WKB extrapolation operator for the three-dimensional zero-eigenvalue system. -/
+@[expose]
 def extrapolateZeroEig (a0₀ a0₁ a1₀ a1₁ phi1₀ phi1₁ eps t : ℝ) :
     EuclideanSpace ℝ (Fin 3) :=
   toEuclid ![Real.sqrt 2 * (a1₀ + a1₁ * t) * Real.cos ((phi1₀ + phi1₁ * t) / eps),
@@ -1464,5 +1469,8 @@ theorem norm_extrapolateZeroEig_fit_sub_euler_le {M : ℕ} {a0 a1 phi1 : ℝ →
     exact div_le_div_of_nonneg_right hphi_fit (abs_nonneg eps)
 
 end Extrapolation
+
+attribute [nolint defsWithUnderscore]
+  extrapolateVdp extrapolateZeroEig rk4StagesIn shortTimeGrid shortWindowIcc
 
 end Papers.arxiv_2606_13807

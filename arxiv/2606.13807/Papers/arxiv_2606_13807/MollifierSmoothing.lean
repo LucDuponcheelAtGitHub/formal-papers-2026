@@ -90,16 +90,19 @@ quadrature discretization for oscillatory systems, under standard Lean axioms:
 
 ## Source correspondence
 
-Formalizes Section 4.3 (`\label{subsec:Averaging_of_data}`, eqs. (30)–(32)) and Algorithm 10
-(`main.tex` lines 1689–1707, `\caption{Scaled Kernel Function}`, `scaled_rho`) of
+Formalizes Section 4.3 (`Smoothing of the amplitude and phase data`, eqs. (30)–(32)) and
+Algorithm 10 (`main.tex` lines 1689–1707, `Scaled Kernel Function`, `scaled_rho`) of
 `main.tex` (`arXiv:2606.13807`).
 
 ## Formalization Notes
 
-None.
+`bumpMass` and `wkbKernel` use the exact integral normalization
+`∫ s in (-1 / 2)..(1 / 2), unnormalizedBump s` rather than Algorithm 10 line 1693's 16-digit
+floating-point constant `0.007029858406609657`, matching Section 4.3 (`main.tex` line 564,
+`‖ρ‖_{L^1(ℝ)} = 1`), and `eta > 0` is guarded explicitly wherever division by `eta` occurs.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_13807
 
@@ -112,6 +115,7 @@ section BumpKernel
 
 /-- Unnormalized smooth bump kernel `exp(1 / ((s - 1/2) * (s + 1/2)))` for `|s| < 1/2` and `0`
 otherwise. -/
+@[expose]
 noncomputable def unnormalizedBump (s : ℝ) : ℝ :=
   if |s| < 1 / 2 then Real.exp (1 / ((s - 1 / 2) * (s + 1 / 2))) else 0
 
@@ -193,6 +197,7 @@ theorem continuous_unnormalizedBump : Continuous unnormalizedBump :=
   contDiff_unnormalizedBump.continuous
 
 /-- Normalization mass `∫ s in (-1 / 2)..(1 / 2), unnormalizedBump s`. -/
+@[expose]
 noncomputable def bumpMass : ℝ :=
   ∫ s in (-1 / 2 : ℝ)..(1 / 2), unnormalizedBump s
 
@@ -215,6 +220,7 @@ section NormalizedKernel
 
 /-- Unit-$L^1$-normalized smooth smoothing kernel `ρ(s) = bumpMass⁻¹ * unnormalizedBump s`
 supported in `[-1 / 2, 1 / 2]`. -/
+@[expose]
 noncomputable def wkbKernel (s : ℝ) : ℝ :=
   bumpMass⁻¹ * unnormalizedBump s
 
@@ -302,6 +308,7 @@ section ContinuousSmoothing
 
 /-- Continuous convolution smoothing of `f` over window width `eta`:
 `eta⁻¹ * ∫ s in (-(eta / 2))..(eta / 2), wkbKernel (s / eta) * f (t + s)`. -/
+@[expose]
 noncomputable def smoothData (eta : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   eta⁻¹ * ∫ s in (-(eta / 2))..(eta / 2), wkbKernel (s / eta) * f (t + s)
 
@@ -457,6 +464,7 @@ theorem abs_smoothData_sub_affine_le {eta M : ℝ} (heta : 0 < eta) {f : ℝ →
   rwa [smoothData_affine heta α β t] at hsub
 
 /-- $L^1([-1 / 2, 1 / 2])$ norm of the second derivative of `wkbKernel`. -/
+@[expose]
 noncomputable def wkbKernelSecondDerivL1 : ℝ :=
   ∫ u in (-1 / 2 : ℝ)..(1 / 2), |iteratedDeriv 2 wkbKernel u|
 
@@ -663,6 +671,7 @@ end ContinuousSmoothing
 section DiscreteQuadrature
 
 /-- Uniform smoothing grid node `-(eta / 2) + i * dt` on `[-(eta / 2), eta / 2]`. -/
+@[expose]
 noncomputable def discreteSmoothGrid (eta dt : ℝ) (i : ℕ) : ℝ :=
   -(eta / 2) + (i : ℝ) * dt
 
@@ -702,6 +711,7 @@ theorem discreteSmoothGrid_eq_trapezoidalNode {eta dt : ℝ} {K : ℕ}
   rw [hstep]
 
 /-- Scaled smoothing kernel weights `eta⁻¹ * wkbKernel (discreteSmoothGrid eta dt i / eta)`. -/
+@[expose]
 noncomputable def scaledRho (eta dt : ℝ) (i : ℕ) : ℝ :=
   eta⁻¹ * wkbKernel (discreteSmoothGrid eta dt i / eta)
 
@@ -715,8 +725,8 @@ theorem scaledRho_apply (eta dt : ℝ) (i : ℕ) :
     scaledRho eta dt i = eta⁻¹ * wkbKernel (discreteSmoothGrid eta dt i / eta) := rfl
 
 /-- Equivalence of `scaledRho` with the piecewise loop specification of the scaled kernel
-algorithm (`Algorithm 10`, `main.tex` lines 1689–1707). -/
-theorem scaledRho_eq_algorithm10 (eta dt : ℝ) (i : ℕ) :
+algorithm (`Algorithm 10`, `main.tex` lines 1689–1707) for `0 < eta`. -/
+theorem scaledRho_eq_algorithm10 {eta : ℝ} (_heta : 0 < eta) (dt : ℝ) (i : ℕ) :
     scaledRho eta dt i =
       if -1 / 2 < |discreteSmoothGrid eta dt i / eta| ∧
           |discreteSmoothGrid eta dt i / eta| < 1 / 2
@@ -744,13 +754,14 @@ theorem scaledRho_end_boundary {eta dt : ℝ} {K : ℕ}
   rw [scaledRho_apply, discreteSmoothGrid_end hK,
     show (eta / 2) / eta = (1 / 2 : ℝ) by field_simp, wkbKernel_boundary_pos, mul_zero]
 
-/-- Nonnegativity of `scaledRho` for `0 ≤ eta`. -/
-theorem scaledRho_nonneg {eta : ℝ} (heta : 0 ≤ eta) (dt : ℝ) (i : ℕ) :
+/-- Nonnegativity of `scaledRho` for `0 < eta`. -/
+theorem scaledRho_nonneg {eta : ℝ} (heta : 0 < eta) (dt : ℝ) (i : ℕ) :
     0 ≤ scaledRho eta dt i :=
-  mul_nonneg (inv_nonneg.mpr heta) (wkbKernel_nonneg _)
+  mul_nonneg (inv_nonneg.mpr heta.le) (wkbKernel_nonneg _)
 
 /-- Discrete trapezoidal quadrature approximation of `smoothData eta f t` on `[-(eta / 2), eta / 2]`
 with step `dt` and `K + 1` grid nodes. -/
+@[expose]
 noncomputable def discreteSmoothData (eta dt : ℝ) (K : ℕ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   eta⁻¹ * ∑ i ∈ Finset.range (K + 1),
     wkbKernel (discreteSmoothGrid eta dt i / eta) * f (t + discreteSmoothGrid eta dt i) * dt
@@ -893,5 +904,9 @@ theorem abs_smoothData_sub_discreteSmoothData_le {eta dt M : ℝ} {K : ℕ}
   rwa [halg] at hbound
 
 end DiscreteQuadrature
+
+attribute [nolint defsWithUnderscore]
+  bumpMass discreteSmoothData discreteSmoothGrid scaledRho smoothData unnormalizedBump wkbKernel
+  wkbKernelSecondDerivL1
 
 end Papers.arxiv_2606_13807

@@ -13,7 +13,8 @@ module
 public import Papers.arxiv_2607_23105.HomologicalPrelims
 public import PaperLib.CategoryTheory.RegularCategory.NormalSubobject
 public import Mathlib.CategoryTheory.Subobject.Basic
-public import Mathlib.Tactic.TFAE
+public import Mathlib.Data.List.TFAE
+import Mathlib.Tactic.TFAE
 
 /-!
 # Normal Subobject Suprema in Homological Categories
@@ -49,9 +50,9 @@ This module formalizes Section 3 (Propositions 3.2, 3.3, and 3.4) of Dali Zangur
 - `Papers.arxiv_2607_23105.isRegularEpi_comp_cokernel_iff_sup_eq_top`
 
 ## Source correspondence
-- `Factorization_system.tex` Section 3: Proposition 3.2 (, lines 285--301),
-  Proposition 3.3 (, lines 303--305),
-  Proposition 3.4 (, lines 309--358)
+- `Factorization_system.tex` Section 3: Proposition 3.2 (lines 285--301),
+  Proposition 3.3 (lines 303--305),
+  Proposition 3.4 (lines 309--358)
 
 ## Formalization Notes
 - Proposition 3.2 invokes the couniversal morphism `t` of Theorem 3.1; only monomorphicity of
@@ -434,7 +435,7 @@ theorem normalSup_diagram_isLUB (hC : IsHomological C) [HasBinaryProducts C]
     refine Subobject.mk_le_mk_of_comm (inv e ≫ g) ?_
     rw [Category.assoc, ← pullback.condition, IsIso.inv_hom_id_assoc]
 
-/-- Proposition 3.2(c) (, existence): in a homological category, any two normal
+/-- Proposition 3.2(c) (existence): in a homological category, any two normal
 subobjects `i₁ : H ⟶ X` and `i₂ : K ⟶ X` admit a supremum in `Subobject X`. -/
 theorem exists_normalSup (hC : IsHomological C) {X H K : C}
     {i₁ : H ⟶ X} {i₂ : K ⟶ X} (hi₁ : IsNormalMono i₁) (hi₂ : IsNormalMono i₂) :
@@ -470,7 +471,7 @@ end Proposition31
 
 section Proposition32
 
-/-- Proposition 3.3 (, first part): in the supremum diagram of Proposition 3.2,
+/-- Proposition 3.3 (first part): in the supremum diagram of Proposition 3.2,
 `φHK ≫ prod.fst : S ⟶ φH` is a cokernel of `i'₂ : K ⟶ S`, and `i'₂` is its kernel. -/
 theorem cokernel_of_right_incl_in_normalSup (hC : IsHomological C) [HasBinaryProducts C]
     {X H K Q φH φK S : C}
@@ -534,7 +535,7 @@ theorem cokernel_of_right_incl_in_normalSup (hC : IsHomological C) [HasBinaryPro
             rw [Category.assoc, hi'₂_i])
   exact ⟨hw, regularEpi_isCokernel_of_kernel hC hker, ⟨hker⟩⟩
 
-/-- Proposition 3.3 (, second part): in the supremum diagram of Proposition 3.2,
+/-- Proposition 3.3 (second part): in the supremum diagram of Proposition 3.2,
 `φHK ≫ prod.snd : S ⟶ φK` is a cokernel of `i'₁ : H ⟶ S`, and `i'₁` is its kernel. -/
 theorem cokernel_of_left_incl_in_normalSup (hC : IsHomological C) [HasBinaryProducts C]
     {X H K Q φH φK S : C}
@@ -618,7 +619,7 @@ private lemma isIso_iff_of_mk_eq_mk {X S₁ S₂ : C} {i₁ : S₁ ⟶ X} {i₂ 
     rw [← he]
     exact IsIso.comp_isIso
 
-/-- Proposition 3.4 (, core equivalence): for normal subobjects `i₁ : H ⟶ X` and
+/-- Proposition 3.4 (core equivalence): for normal subobjects `i₁ : H ⟶ X` and
 `i₂ : K ⟶ X` with cokernel `π₂ : X ⟶ Q₂` of `i₂` and supremum `i : S ⟶ X` in `Subobject X`,
 the composite `i₁ ≫ π₂` is a regular epimorphism if and only if `i` is an isomorphism. -/
 theorem isRegularEpi_comp_cokernel_iff_isIso_sup (hC : IsHomological C) {X H K Q₂ S : C}
@@ -738,7 +739,7 @@ theorem tfae_normalSup_isIso (hC : IsHomological C) {X H K Q₁ Q₂ S : C}
   tfae_have 3 ↔ 2 := h32
   tfae_finish
 
-/-- Proposition 3.4 (, top-subobject corollary): for normal subobjects
+/-- Proposition 3.4 (top-subobject corollary): for normal subobjects
 `i₁ : H ⟶ X` and `i₂ : K ⟶ X` with cokernel `π₂ : X ⟶ Q₂` of `i₂`, the composite `i₁ ≫ π₂` is a
 regular epimorphism if and only if the supremum of `i₁` and `i₂` in `Subobject X` is `⊤`. -/
 theorem isRegularEpi_comp_cokernel_iff_sup_eq_top (hC : IsHomological C) {X H K Q₂ : C}

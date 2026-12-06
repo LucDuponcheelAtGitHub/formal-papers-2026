@@ -54,7 +54,7 @@ From `exposition.tex` (`arXiv:2606.23465`, Section 1, lines 79–88):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_23465
 
@@ -63,6 +63,7 @@ open scoped BigOperators
 section QuadraticForm
 
 /-- The elliptic quadratic form $Q(x, y, z, w) = x^2 + y^2 + z^2 - w^2$ on $\mathbb{F}_3^4$. -/
+@[expose, nolint defsWithUnderscore]
 def bruenDrudgeQuad (v : Fin 4 → ZMod 3) : ZMod 3 :=
   v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 - v 3 ^ 2
 
@@ -80,6 +81,7 @@ private lemma zmod3_sq_eq_one {c : ZMod 3} (hc : c ≠ 0) : c ^ 2 = 1 := by
 
 /-- Evaluation of the quadratic form $Q(p) = x^2 + y^2 + z^2 - w^2$ on a projective point
 $p \in \mathrm{PG}(3, 3)$, well-defined since $c^2 = 1$ for every $c \in \mathbb{F}_3^\times$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bruenDrudgeQuadPoint (p : GrassmannPoint (ZMod 3) 4) : ZMod 3 :=
   bruenDrudgeQuad (exists_rep_point p).choose
 
@@ -103,6 +105,7 @@ section BruenDrudgeDefinition
 
 /-- Point weight in the Bruen–Drudge function: $1/2$ when $Q(p) = 0$, $1/6$ when $Q(p) = 1$,
 and $-1/6$ when $Q(p) = 2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bruenDrudgeWeight (p : GrassmannPoint (ZMod 3) 4) : ℝ :=
   if bruenDrudgeQuadPoint p = 0 then 1 / 2
   else if bruenDrudgeQuadPoint p = 1 then 1 / 6
@@ -117,6 +120,7 @@ theorem bruenDrudgeWeight_def (p : GrassmannPoint (ZMod 3) 4) :
 /-- The Bruen–Drudge counterexample function
 $f = \frac{1}{2}\sum_{Q(p)=0} x_p + \frac{1}{6}\sum_{Q(p)=1} x_p - \frac{1}{6}\sum_{Q(p)=2} x_p$
 on $J_3(4, 2)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bruenDrudgeFun (U : GrassmannScheme (ZMod 3) 4 2) : ℝ :=
   ∑ p : GrassmannPoint (ZMod 3) 4, bruenDrudgeWeight p * xPoint p U
 

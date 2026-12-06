@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,8 +32,8 @@ $\mathbb{E}[(m_l - m_{(i), l})^2] \le C / K_n$, together with joint continuity o
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`:
-  - Section 2.1 (`article.tex`, lines 621--638): Lemma 7.
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`:
+  - Section 2.1 (`arxiv.tex`, lines 699--712): Lemma 7.
 
 ## Formalization Notes
 
@@ -648,8 +648,8 @@ private lemma preTAP_remove_canonical_step {S : ∀ n : ℕ, Matrix (Fin n) (Fin
     _ ≤ 2 * (3 * (t * Cs / K n)) + 1 * M_cov := add_le_add hterm1 hterm2
     _ = C_step / K n := by simp only [C_step, M_cov]; ring
 
-/-- **Lemma 7, Part 2** (cavity form, `article.tex`, lines 512 and 634):
-under Assumptions `\ref{ass-K}` and `\ref{ass-HT}` (including $t = 0$), there exists $C > 0$
+/-- **Lemma 7, Part 2** (cavity form, `arxiv.tex`, lines 575--577 and 708--711):
+under Assumptions 1 and 2 (including $t = 0$), there exists $C > 0$
 depending only on $\boldsymbol{C}_s$, $\boldsymbol{C}_{\mathrm{row}}$, and $t$ such that for all
 $n > 0$, $u \in [0, 1]$, $q \in \mathbb{R}_+^n$, $(W, \eta)$ satisfying `IsInterpolatedSKField`,
 $A \subseteq [n]$, and distinct $i, l \notin A$,
@@ -767,7 +767,7 @@ theorem lemma_preTAP_remove_cavity {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ}
     _ ≤ C_step / K n + C_step / K n := add_le_add hstep_t hstep_f
     _ = (2 * C_step) / K n := by ring
 
-/-- **Lemma 7, Part 2** (`\label{preTAP}`, `article.tex`, line 634): for all distinct
+/-- **Lemma 7, Part 2** (`arxiv.tex`, lines 708--711): for all distinct
 $i, l \in [n]$, $\mathbb{E}[(m_l - m_{(i), l})^2] \le C / K_n$. -/
 theorem lemma_preTAP_remove {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : ℕ → ℝ}
     {Cs t : ℝ} (hK : SatisfiesAssK S K Cs) (ht : SatisfiesAssHTNonneg t S) (h : ℝ) :

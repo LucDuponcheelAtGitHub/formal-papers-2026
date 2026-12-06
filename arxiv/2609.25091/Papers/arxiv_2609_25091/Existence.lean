@@ -29,18 +29,18 @@ Positional Numeral System in the Normalized Mersenne Basis* (`arXiv:2609.25091v1
 
 ## Main declarations
 
-* `Papers.«arxiv-2609.25091».greedyIndex`, `Papers.«arxiv-2609.25091».greedyCoeff`,
-  `Papers.«arxiv-2609.25091».greedyNextRem`: single-step greedy index, coefficient
+* `Papers.arxiv_2609_25091.greedyIndex`, `Papers.arxiv_2609_25091.greedyCoeff`,
+  `Papers.arxiv_2609_25091.greedyNextRem`: single-step greedy index, coefficient
   $\lfloor R / M_k \rfloor \in \{1, 2\}$, and remainder operators on $\mathbb{Q}$.
-* `Papers.«arxiv-2609.25091».greedyRemSeq`, `Papers.«arxiv-2609.25091».greedySteps`,
-  `Papers.«arxiv-2609.25091».greedyTerms`: iterated remainder sequence, exact termination step
+* `Papers.arxiv_2609_25091.greedyRemSeq`, `Papers.arxiv_2609_25091.greedySteps`,
+  `Papers.arxiv_2609_25091.greedyTerms`: iterated remainder sequence, exact termination step
   bound $n \le 3 x$, and strictly index-decreasing sparse decomposition list.
-* `Papers.«arxiv-2609.25091».greedyLen`, `Papers.«arxiv-2609.25091».greedyDigits`,
-  `Papers.«arxiv-2609.25091».greedyFinsupp`: dense digit sequence and `Finsupp` representation.
-* `Papers.«arxiv-2609.25091».isCanonicalForm_greedyDigits`,
-  `Papers.«arxiv-2609.25091».isCanonicalFinsupp_greedyFinsupp`,
-  `Papers.«arxiv-2609.25091».exists_isCanonicalForm`,
-  `Papers.«arxiv-2609.25091».exists_isCanonicalFinsupp`: completeness (existence of canonical
+* `Papers.arxiv_2609_25091.greedyLen`, `Papers.arxiv_2609_25091.greedyDigits`,
+  `Papers.arxiv_2609_25091.greedyFinsupp`: dense digit sequence and `Finsupp` representation.
+* `Papers.arxiv_2609_25091.isCanonicalForm_greedyDigits`,
+  `Papers.arxiv_2609_25091.isCanonicalFinsupp_greedyFinsupp`,
+  `Papers.arxiv_2609_25091.exists_isCanonicalForm`,
+  `Papers.arxiv_2609_25091.exists_isCanonicalFinsupp`: completeness (existence of canonical
   representations for every $x \in \mathbb{N}$).
 * Concrete benchmark verifications for $x = 7$, $x = 27$, and $x = 19$ in both spectral and
   canonical forms.
@@ -52,13 +52,14 @@ Positional Numeral System in the Normalized Mersenne Basis* (`arXiv:2609.25091v1
   `greedyCoeff_mem_one_two`, and `greedyNextRem_lt_mersenneNorm_greedyIndex`.
 * Section 5.2, Equations (31)–(32): `greedyRemSeq`, `greedyRemSeq_succ_lt`,
   `three_mul_greedyRemSeq_strict_desc`, and `greedyIndex_greedyNextRem_lt`.
-* Section 5.3, Theorem 5.1 (Existence of Canonical Representation), Equations (33)–(34):
+* Section 5.3, Theorem 5.1 (Existence of Canonical Representation,
+  `dyachenko_norm_mersenn_eng.tex:325-327`), Equations (33)–(34):
   `greedyRemSeq_eq_zero_of_le`, `exists_greedyRemSeq_eq_zero`, `greedyTerms`, `sum_greedyTerms_eq`,
   `isCanonicalForm_greedyDigits`, `isCanonicalFinsupp_greedyFinsupp`, `exists_isCanonicalForm`,
   and `exists_isCanonicalFinsupp`.
-* Appendix A (`\label{app:example727}`): `isSpectralForm_seven`, `isCanonicalForm_seven`,
-  `isSpectralForm_twentySeven`, and `isCanonicalForm_twentySeven`.
-* Appendix B (`\label{app:algorithm}`): `greedyRemSeq_nineteen_zero` through
+* Appendix A (`dyachenko_norm_mersenn_eng.tex:448-498`): `isSpectralForm_seven`,
+  `isCanonicalForm_seven`, `isSpectralForm_twentySeven`, and `isCanonicalForm_twentySeven`.
+* Appendix B (`dyachenko_norm_mersenn_eng.tex:500-536`): `greedyRemSeq_nineteen_zero` through
   `greedyRemSeq_nineteen_five`, `greedyDigits_nineteen`, and `isCanonicalForm_nineteen`.
 -/
 
@@ -999,5 +1000,9 @@ theorem greedyDigits_nineteen : ∀ k ∈ Finset.Icc 1 5, greedyDigits 19 k = 1 
 /-- Verified canonical form `19 = M_5 + M_4 + M_3 + M_2 + M_1`. -/
 theorem isCanonicalForm_nineteen : IsCanonicalForm 19 5 (greedyDigits 19) :=
   greedyLen_nineteen ▸ isCanonicalForm_greedyDigits 19
+
+attribute [nolint defsWithUnderscore]
+  greedyIndex greedyCoeff greedyNextRem greedyRemSeq greedySteps greedyTerms greedyLen greedyDigits
+  greedyFinsupp
 
 end Papers.arxiv_2609_25091

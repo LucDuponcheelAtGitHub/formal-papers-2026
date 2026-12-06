@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,33 +25,32 @@ This module establishes the closed-loop operator $\mathcal{A} = \tilde{A}|_{\ker
 its Dirichlet characterization, the explicit coupled resolvent formula
 $R(\lambda, \mathcal{A}) = R(\lambda, A_0) + D_\lambda (I - P D_\lambda)^{-1} P R(\lambda, A_0)$,
 positivity of $R(\lambda, \mathcal{A})$, and density of both $D(A_0)$ and $D(\mathcal{A})$ in
-`NetworkStateSpace` under standard Lean axioms for `Papers/arxiv-2604.11031`.
+`NetworkStateSpace` under standard Lean axioms for `Papers/arxiv_2604_11031`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.11031».kineticCoupledOp`,
-  `Papers.«arxiv-2604.11031».mem_kineticCoupledOp_domain_iff`,
-  `Papers.«arxiv-2604.11031».kineticCoupledOp_apply`
-* `Papers.«arxiv-2604.11031».dirichletNetworkCLM_mem_domain`,
-  `Papers.«arxiv-2604.11031».networkMaxOp_dirichletNetworkCLM`,
-  `Papers.«arxiv-2604.11031».networkTraceG_dirichletNetworkCLM`,
-  `Papers.«arxiv-2604.11031».networkCouplingP_dirichletNetworkCLM`,
-  `Papers.«arxiv-2604.11031».dirichletNetworkCLM_eq_dirichletLinearMapOfResolvent`,
-  `Papers.«arxiv-2604.11031».dirichletNetworkCLM_antitone`,
-  `Papers.«arxiv-2604.11031».boundaryFeedbackCLM_antitone`
-* `Papers.«arxiv-2604.11031».prNetworkCLM`,
-  `Papers.«arxiv-2604.11031».coupledNetworkResolventCLM`,
-  `Papers.«arxiv-2604.11031».isResolventAt_kineticCoupledOp`,
-  `Papers.«arxiv-2604.11031».mem_resolventSet_kineticCoupledOp`,
-  `Papers.«arxiv-2604.11031».resolvent_kineticCoupledOp`,
-  `Papers.«arxiv-2604.11031».coupledNetworkResolventCLM_nonneg`
-* `Papers.«arxiv-2604.11031».dense_uncoupledNetworkOp_domain`,
-  `Papers.«arxiv-2604.11031».dense_kineticCoupledOp_domain`
+* `Papers.arxiv_2604_11031.kineticCoupledOp`,
+  `Papers.arxiv_2604_11031.mem_kineticCoupledOp_domain_iff`,
+  `Papers.arxiv_2604_11031.kineticCoupledOp_apply`
+* `Papers.arxiv_2604_11031.dirichletNetworkCLM_mem_domain`,
+  `Papers.arxiv_2604_11031.networkMaxOp_dirichletNetworkCLM`,
+  `Papers.arxiv_2604_11031.networkTraceG_dirichletNetworkCLM`,
+  `Papers.arxiv_2604_11031.networkCouplingP_dirichletNetworkCLM`,
+  `Papers.arxiv_2604_11031.dirichletNetworkCLM_eq_dirichletLinearMapOfResolvent`,
+  `Papers.arxiv_2604_11031.dirichletNetworkCLM_antitone`,
+  `Papers.arxiv_2604_11031.boundaryFeedbackCLM_antitone`
+* `Papers.arxiv_2604_11031.prNetworkCLM`,
+  `Papers.arxiv_2604_11031.coupledNetworkResolventCLM`,
+  `Papers.arxiv_2604_11031.isResolventAt_kineticCoupledOp`,
+  `Papers.arxiv_2604_11031.mem_resolventSet_kineticCoupledOp`,
+  `Papers.arxiv_2604_11031.resolvent_kineticCoupledOp`,
+  `Papers.arxiv_2604_11031.coupledNetworkResolventCLM_nonneg`
+* `Papers.arxiv_2604_11031.dense_uncoupledNetworkOp_domain`,
+  `Papers.arxiv_2604_11031.dense_kineticCoupledOp_domain`
 
 ## Source correspondence
 
-* `Yassine_ISS.tex`, Section 5 (`\label{Sec:4}`) and Section 4
-  (`\label{resolvent-operator}`, `(4.2)`).
+* `Yassine_ISS.tex`, Section 5 and Section 4 (eq. `(4.2)`).
 
 ## Formalization notes
 
@@ -117,7 +116,7 @@ theorem mem_kineticCoupledOp_domain_iff {J : Type*} {l r : J → ℝ} {vmin vmax
       ∃ hζ : ζ ∈ (networkMaxOp hl hr hcoeff).domain,
         networkTraceG hl hr hcoeff ⟨ζ, hζ⟩ =
           networkCouplingP hvmin hv hl hr hcoeff hβ_bdd hη hvar_bdd hM ⟨ζ, hζ⟩ := by
-  rw [kineticCoupledOp_def, mem_coupledOp_domain_iff]
+  rw [kineticCoupledOp_def (hcoeff := hcoeff), mem_coupledOp_domain_iff]
 
 /-- Evaluation of `kineticCoupledOp`. -/
 @[simp, grind =]
@@ -356,7 +355,7 @@ private lemma norm_delayOp_le {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
       (eVariationOn (η j) (Set.Icc (-(r j)) 0)).toReal))
     (φ : HistoryACDomain J r vmin vmax) :
     ‖delayOp hvmin hv hr hβ hβ_bdd hη hvar_bdd φ‖ ≤
-      max 0 (betaSup vmin vmax β * vmax * Real.log (vmax / vmin) * varSup η r) *
+      max 0 (betaSup vmin vmax β * vmax * ((vmax - vmin) / vmin) * varSup η r) *
         (‖historyTraceZero hr φ‖ + ‖historyDeriv hr φ‖) := by
   rcases isEmpty_or_nonempty J with _ | hJ
   · have h0 : delayOp hvmin hv hr hβ hβ_bdd hη hvar_bdd φ = 0 := Subsingleton.elim _ _
@@ -367,13 +366,19 @@ private lemma norm_delayOp_le {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
   have hB_norm : ‖B‖ ≤ 1 := ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun w ↦
     ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun T ↦ by
       simpa [B, mul_comm] using T.le_opNorm w
-  let C_sc := betaSup vmin vmax β * vmax * Real.log (vmax / vmin)
-  have hCsc_nn : 0 ≤ C_sc := mul_nonneg (mul_nonneg
+  let C_fs := betaSup vmin vmax β * vmax * (vmax - vmin)
+  have hCfs_nn : 0 ≤ C_fs := mul_nonneg (mul_nonneg
     (le_trans ENNReal.toReal_nonneg (le_betaSup hβ_bdd hJ.some)) (hvmin.le.trans hv))
-    (Real.log_nonneg ((one_le_div hvmin).mpr hv))
-  let C := max 0 (C_sc * varSup η r)
+    (sub_nonneg.mpr hv)
+  let C_sc := vmin⁻¹ * C_fs
+  let C := max 0 (betaSup vmin vmax β * vmax * ((vmax - vmin) / vmin) * varSup η r)
   have hvar_nn : 0 ≤ varSup η r := le_trans ENNReal.toReal_nonneg (le_varSup hvar_bdd hJ.some)
-  have hC_eq : C = C_sc * varSup η r := max_eq_right (mul_nonneg hCsc_nn hvar_nn)
+  have hC_eq : C = C_sc * varSup η r := by
+    dsimp [C]
+    rw [max_eq_right (mul_nonneg (mul_nonneg (mul_nonneg
+      (le_trans ENNReal.toReal_nonneg (le_betaSup hβ_bdd hJ.some)) (hvmin.le.trans hv))
+      (div_nonneg (sub_nonneg.mpr hv) hvmin.le)) hvar_nn)]
+    dsimp [C_sc, C_fs]; ring
   have hd_sum : HasSum (fun j : J ↦ ‖delayOp hvmin hv hr hβ hβ_bdd hη hvar_bdd φ j‖)
       ‖delayOp hvmin hv hr hβ hβ_bdd hη hvar_bdd φ‖ := by
     simpa [ENNReal.toReal_one] using lp.hasSum_norm (by simp : 0 < (1 : ℝ≥0∞).toReal)
@@ -389,26 +394,34 @@ private lemma norm_delayOp_le {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
   rw [delayOp_apply, hC_eq]
   have h1 := VectorMeasure.norm_setIntegral_le_of_norm_le_const
     (μ := delayVectorMeasure η r j) (B := B) (s := Set.Icc (-(r j)) 0)
-    (C := C_sc * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖))
-    (fun θ _ ↦ ((scatterCLM hvmin hv hβ j).le_opNorm _).trans
+    (C := C_fs * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖))
+    (fun θ _ ↦ ((fluxScatterCLM hvmin hv hβ j).le_opNorm _).trans
       ((mul_le_mul_of_nonneg_left (norm_historyContinuousRep_le hr φ j θ) (norm_nonneg _)).trans
-        (mul_le_mul_of_nonneg_right (norm_scatterCLM_le hvmin hv hβ hβ_bdd j)
+        (mul_le_mul_of_nonneg_right (norm_fluxScatterCLM_le hvmin hv hβ hβ_bdd j)
           (add_nonneg (norm_nonneg _) (norm_nonneg _)))))
   have hvar_j : (delayVectorMeasure η r j).variation.real (Set.Icc (-(r j)) 0) ≤ varSup η r :=
     ((ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono (subset_univ _))).trans
       (ENNReal.toReal_mono (hη.bv j)
         (variation_delayVectorMeasure_univ_le (hr j).le (hη.bv j)))).trans
       (le_varSup hvar_bdd j)
-  refine h1.trans ?_
-  calc (C_sc * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖)) * ‖B‖ *
-          (delayVectorMeasure η r j).variation.real (Set.Icc (-(r j)) 0)
-      ≤ (C_sc * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖)) * 1 * varSup η r :=
-        mul_le_mul (mul_le_mul_of_nonneg_left hB_norm
-          (mul_nonneg hCsc_nn (add_nonneg (norm_nonneg _) (norm_nonneg _)))) hvar_j
+  refine ((invVelCLM hvmin hv).le_opNorm _).trans ?_
+  calc ‖invVelCLM hvmin hv‖ *
+          ‖∫ᵛ θ in Set.Icc (-(r j)) 0,
+            fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ)
+            ∂[B; delayVectorMeasure η r j]‖
+      ≤ vmin⁻¹ * ((C_fs * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖)) * ‖B‖ *
+          (delayVectorMeasure η r j).variation.real (Set.Icc (-(r j)) 0)) :=
+        mul_le_mul (norm_invVelCLM_le hvmin hv) h1 (norm_nonneg _) (inv_nonneg.mpr hvmin.le)
+    _ ≤ vmin⁻¹ * ((C_fs * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖)) * 1 *
+          varSup η r) := by
+        refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr hvmin.le)
+        exact mul_le_mul (mul_le_mul_of_nonneg_left hB_norm
+          (mul_nonneg hCfs_nn (add_nonneg (norm_nonneg _) (norm_nonneg _)))) hvar_j
           ENNReal.toReal_nonneg
-          (mul_nonneg (mul_nonneg hCsc_nn (add_nonneg (norm_nonneg _) (norm_nonneg _)))
+          (mul_nonneg (mul_nonneg hCfs_nn (add_nonneg (norm_nonneg _) (norm_nonneg _)))
             zero_le_one)
-    _ = C_sc * varSup η r * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖) := by ring
+    _ = C_sc * varSup η r * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖) := by
+        dsimp [C_sc]; ring
 
 private lemma norm_edgeTraceEnd_le {J : Type*} {l : J → ℝ} {vmin vmax : ℝ}
     (hl : ∀ j : J, 0 < l j) (u : EdgeACDomain J l vmin vmax) :
@@ -555,7 +568,7 @@ private lemma norm_prNetwork_le {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
       (fun j ↦ (hr j).le) hr_bdd lam
     let γ₁ := Classical.choose hcoeff.q_bounded
     let γ₂ := Classical.choose (Classical.choose_spec hcoeff.q_bounded)
-    let C_del := max 0 (betaSup vmin vmax β * vmax * Real.log (vmax / vmin) * varSup η r)
+    let C_del := max 0 (betaSup vmin vmax β * vmax * ((vmax - vmin) / vmin) * varSup η r)
     let C_L := C_del * (|lam| * ‖Rθ‖ + 1)
     let C_F := colNormSup M * (vmin⁻¹ * ((|lam| * ‖Re‖ + 1) + max |γ₁| |γ₂| * ‖Re‖))
     ‖(P.comp (prNetworkToDom hvmin hl hl_bdd hr hr_bdd hcoeff lam)) z‖ ≤ max C_L C_F * ‖z‖ := by
@@ -566,7 +579,7 @@ private lemma norm_prNetwork_le {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     (fun j ↦ (hr j).le) hr_bdd lam
   let γ₁ := Classical.choose hcoeff.q_bounded
   let γ₂ := Classical.choose (Classical.choose_spec hcoeff.q_bounded)
-  let C_del := max 0 (betaSup vmin vmax β * vmax * Real.log (vmax / vmin) * varSup η r)
+  let C_del := max 0 (betaSup vmin vmax β * vmax * ((vmax - vmin) / vmin) * varSup η r)
   let C_L := C_del * (|lam| * ‖Rθ‖ + 1)
   let C_F := colNormSup M * (vmin⁻¹ * ((|lam| * ‖Re‖ + 1) + max |γ₁| |γ₂| * ‖Re‖))
   have hker_dom := (mem_kerOp_domain_iff (networkMaxOp hl hr hcoeff)
@@ -676,7 +689,7 @@ def prNetworkCLM {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     (fun j ↦ (hr j).le) hr_bdd lam
   let γ₁ := Classical.choose hcoeff.q_bounded
   let γ₂ := Classical.choose (Classical.choose_spec hcoeff.q_bounded)
-  let C_del := max 0 (betaSup vmin vmax β * vmax * Real.log (vmax / vmin) * varSup η r)
+  let C_del := max 0 (betaSup vmin vmax β * vmax * ((vmax - vmin) / vmin) * varSup η r)
   let C_L := C_del * (|lam| * ‖Rθ‖ + 1)
   let C_F := colNormSup M * (vmin⁻¹ * ((|lam| * ‖Re‖ + 1) + max |γ₁| |γ₂| * ‖Re‖))
   LinearMap.mkContinuous (P.comp (prNetworkToDom hvmin hl hl_bdd hr hr_bdd hcoeff lam))
@@ -707,7 +720,8 @@ theorem prNetworkCLM_apply {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
               (mem_resolventSet_uncoupledNetworkOp hvmin hl hl_bdd hr hr_bdd hcoeff lam)
               z)).1⟩ := by
   dsimp only [prNetworkCLM]
-  rw [LinearMap.mkContinuous_apply]; rfl
+  rw [LinearMap.mkContinuous_apply]
+  exact congrArg (networkCouplingP hvmin hv hl hr hcoeff hβ_bdd hη hvar_bdd hM) rfl
 
 /-- Positivity of `prNetworkCLM` when $d\eta_j \ge 0$ and $M_{ij} \ge 0$. -/
 theorem prNetworkCLM_nonneg {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
@@ -1032,11 +1046,11 @@ private lemma exists_smooth_compact_approx_interval_prod {a b vmin vmax : ℝ} (
   have hcomp_zero : Tendsto (fun n : ℕ ↦ μ (T_open \ K n)) atTop (𝓝 0) := by
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ?_ (fun _ ↦ bot_le)
       hcomp_meas
-    have hdiv_zero : Tendsto (fun n : ℕ ↦ (b - a) / (2 * ((n : ℝ) + 1))) atTop (𝓝 0) :=
+    have htendsto_zero : Tendsto (fun n : ℕ ↦ (b - a) / (2 * ((n : ℝ) + 1))) atTop (𝓝 0) :=
       tendsto_const_nhds.div_atTop
         (Tendsto.const_mul_atTop two_pos (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds))
     simpa [ENNReal.ofReal_zero] using
-      ENNReal.Tendsto.mul_const (ENNReal.tendsto_ofReal hdiv_zero)
+      ENNReal.Tendsto.mul_const (ENNReal.tendsto_ofReal htendsto_zero)
         (Or.inr (measure_ne_top μv Set.univ))
   have htail_zero : Tendsto (fun n : ℕ ↦ (∫⁻ p in T_open \ K n, ‖u p‖ₑ ∂μ).toReal)
       atTop (𝓝 0) := by

@@ -14,8 +14,9 @@ public import Papers.arxiv_2604_04162.ExamplesGammaBase
 public import Papers.arxiv_2604_04162.Polarity
 
 import PaperLib.Analysis.LaplaceTransform.ExponentialConvex.Basic
+import PaperLib.Analysis.LaplaceTransform.ExponentialConvex.BilateralInversion
+import Papers.arxiv_2604_04162.ExamplesGammaShifted
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.Prod
@@ -23,12 +24,14 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Gamma Quotient Example (`ex:gamma`, Part 6): Integer Difference & Alternating Polarity
 
-Formalization of Part 6 of Example `\label{ex:gamma}` (`eq:quot`, L872–931 and Figure 3) of
+Formalization of Part 6 of Example 5.4 (Eq. (25), L872–931 and Figure 3) of
 Fontinha–Buescu–Ramalho (`arXiv:2604.04162`):
 - quotient identity `gammaQuotient_sub_eq_prod` and removable singularities at $a + m + \mathbb{N}$,
 - restriction, congruence, real-translation, and product laws for `IsCoPositiveDefinite`,
   `IsCoNegativeDefinite`, and `IsPolar`,
 - single-factor polarity on $\Omega_{-\infty, c}$ and $\Omega_{c, +\infty}$ (L878),
+- non-polarity witness `not_isPolar_gammaQuotient_one_three_halves` when $a - b \notin \mathbb{Z}$
+  (L868–870),
 - alternating polarity of $\Gamma(a - s) / \Gamma(a + m - s)$ (Figure 3), $\Gamma(s)$, and
   `gammaQuotient (a : ℂ) ((a + m : ℝ) : ℂ)` across all vertical strips (L929).
 
@@ -37,7 +40,8 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
 ## Source correspondence
 
 - `Revised_Laplace_ghosts.tex`:
-  - Equation `\eqref{eq:quot}` (L873–877): `gammaQuotient_sub_eq_prod`,
+  - L868–870: `not_isPolar_gammaQuotient_one_three_halves`.
+  - Eq. (25) (L873–877): `gammaQuotient_sub_eq_prod`,
     `gammaQuotient_sub_eq_prod_of_ne`, `gammaQuotient_int_eq_Gamma_mul_prod`.
   - L878 and Figure 3 (L880–925): `isCoPositiveDefinite_inv_sub_left`,
     `isCoNegativeDefinite_inv_sub_right`, `isCoPositiveDefinite_gammaSubQuotient_left`,
@@ -818,5 +822,278 @@ theorem ex_gamma_integer_alternating_polarity {a : ℝ} (ha : 0 < a) {m : ℕ} (
    fun n ↦ by
      simpa [Complex.ofReal_add, Complex.ofReal_natCast] using
        isRemovableSingularityAt_gammaQuotient_add_nat (by simpa using ha) m n⟩
+
+/-! ### 6. Non-Polarity Witness When `a - b ∉ ℤ` (`ex:gamma`, L868–870) -/
+
+private lemma intervalIntegrable_one_sub_rpow_neg_half :
+    IntervalIntegrable (fun u : ℝ ↦ (1 - u) ^ (-1 / 2 : ℝ)) volume 0 1 := by
+  have h := (intervalIntegral.intervalIntegrable_rpow' (a := (0 : ℝ)) (b := 1)
+    (r := -1 / 2) (by norm_num)).comp_sub_left 1
+  simpa using h.symm
+
+private lemma integral_one_sub_rpow_neg_half :
+    ∫ u in (0 : ℝ)..1, (1 - u) ^ (-1 / 2 : ℝ) = 2 := by
+  rw [intervalIntegral.integral_comp_sub_left (fun u : ℝ ↦ u ^ (-1 / 2 : ℝ)) 1,
+    sub_zero, sub_self,
+    integral_rpow (Or.inl (by norm_num : (-1 : ℝ) < -1 / 2)),
+    show (-1 / 2 : ℝ) + 1 = 1 / 2 by norm_num, Real.zero_rpow (by norm_num), Real.one_rpow,
+    sub_zero]
+  norm_num
+
+private lemma gammaRightFn_one_three_halves_re (t : ℝ) :
+    (gammaRightFn 1 (3 / 2) 1 t).re = (Real.Gamma (1 / 2))⁻¹ *
+      ((∫ u in (0 : ℝ)..1, Real.exp (-Real.exp (-t) * u) * (1 - u) ^ (-1 / 2 : ℝ)) -
+        Real.exp t) := by
+  have hk := kummerM_eq_euler_integral_complex (a := 1) (b := 3 / 2)
+    (by simp) (by norm_num) (-(Real.exp (-t) : ℂ))
+  have hG32_ne : Complex.Gamma (3 / 2 : ℂ) ≠ 0 :=
+    Complex.Gamma_ne_zero_of_re_pos (by norm_num)
+  have hG12_eq : Complex.Gamma (3 / 2 - 1 : ℂ) = ((Real.Gamma (1 / 2) : ℝ) : ℂ) := by
+    rw [show (3 / 2 : ℂ) - 1 = ((1 / 2 : ℝ) : ℂ) by norm_num, Complex.Gamma_ofReal]
+  have hint_cexp :
+      (∫ u in (0 : ℝ)..1, Complex.exp (-(Real.exp (-t) : ℂ) * (u : ℂ)) *
+        (u : ℂ) ^ ((1 : ℂ) - 1) * (1 - (u : ℂ)) ^ ((3 / 2 : ℂ) - 1 - 1)) =
+      (((∫ u in (0 : ℝ)..1,
+        Real.exp (-Real.exp (-t) * u) * (1 - u) ^ (-1 / 2 : ℝ)) : ℝ) : ℂ) := by
+    have hcongr :
+        (∫ u in (0 : ℝ)..1, Complex.exp (-(Real.exp (-t) : ℂ) * (u : ℂ)) *
+          (u : ℂ) ^ ((1 : ℂ) - 1) * (1 - (u : ℂ)) ^ ((3 / 2 : ℂ) - 1 - 1)) =
+        ∫ u in (0 : ℝ)..1,
+          ((Real.exp (-Real.exp (-t) * u) * (1 - u) ^ (-1 / 2 : ℝ) : ℝ) : ℂ) := by
+      refine intervalIntegral.integral_congr_ae ?_
+      have hne1 : ∀ᵐ u : ℝ ∂volume, u ≠ 1 := MeasureTheory.ae_iff.2 (by simp)
+      filter_upwards [hne1] with u hu hmem
+      rw [Set.uIoc_of_le zero_le_one] at hmem
+      have hu1 : u < 1 := lt_of_le_of_ne hmem.2 hu
+      rw [sub_self, Complex.cpow_zero, mul_one, Complex.ofReal_mul, Complex.ofReal_exp,
+        Complex.ofReal_cpow (by linarith)]
+      congr 2
+      · push_cast; ring
+      · push_cast; ring
+      · norm_num
+    rw [hcongr, intervalIntegral.integral_ofReal]
+  have hbase : gammaBaseFn 1 (3 / 2) t = ((Real.Gamma (1 / 2))⁻¹ : ℂ) *
+      (((∫ u in (0 : ℝ)..1,
+        Real.exp (-Real.exp (-t) * u) * (1 - u) ^ (-1 / 2 : ℝ)) : ℝ) : ℂ) := by
+    rw [gammaBaseFn_apply, hk, Complex.Gamma_one, one_mul, hG12_eq, hint_cexp]
+    have hdiv : (1 : ℂ) / Complex.Gamma (3 / 2) *
+        (Complex.Gamma (3 / 2) / ((Real.Gamma (1 / 2) : ℝ) : ℂ)) =
+        ((Real.Gamma (1 / 2))⁻¹ : ℂ) := by
+      field_simp [hG32_ne]
+    rw [← mul_assoc, hdiv]
+  have hright : gammaRightCoeff 1 (3 / 2) 0 * Complex.exp ((1 + (0 : ℕ)) * t) =
+      -((Real.Gamma (1 / 2))⁻¹ : ℂ) * (Real.exp t : ℂ) := by
+    rw [gammaRightCoeff_apply]
+    simp only [zero_add, pow_one, Nat.factorial_zero, Nat.cast_one, div_one, sub_zero,
+      Complex.Gamma_one, hG12_eq, Nat.cast_zero, add_zero, one_mul, Complex.ofReal_exp, one_div]
+    ring
+  rw [gammaRightFn_apply, Finset.range_one, Finset.sum_singleton, hbase, hright]
+  rw [← Complex.ofReal_inv, ← Complex.ofReal_mul, ← Complex.ofReal_neg,
+    ← Complex.ofReal_mul, ← Complex.ofReal_add, Complex.ofReal_re]
+  ring
+
+private lemma gammaRightFn_one_three_halves_neg_at_log_three :
+    (gammaRightFn 1 (3 / 2) 1 (Real.log 3)).re < 0 := by
+  rw [gammaRightFn_one_three_halves_re, Real.exp_neg, Real.exp_log (by norm_num)]
+  have hGpos : 0 < (Real.Gamma (1 / 2))⁻¹ :=
+    inv_pos.2 (Real.Gamma_pos_of_pos (by norm_num))
+  have hint_le :
+      ∫ u in (0 : ℝ)..1, Real.exp (-(3 : ℝ)⁻¹ * u) * (1 - u) ^ (-1 / 2 : ℝ) ≤ 2 := by
+    refine le_trans ?_ integral_one_sub_rpow_neg_half.le
+    have hint1 : IntervalIntegrable
+        (fun u : ℝ ↦ Real.exp (-(3 : ℝ)⁻¹ * u) * (1 - u) ^ (-1 / 2 : ℝ)) volume 0 1 :=
+      intervalIntegrable_one_sub_rpow_neg_half.continuousOn_mul
+        ((by fun_prop : Continuous fun u : ℝ ↦ Real.exp (-(3 : ℝ)⁻¹ * u)).continuousOn)
+    refine intervalIntegral.integral_mono_ae_restrict zero_le_one hint1
+      intervalIntegrable_one_sub_rpow_neg_half ?_
+    filter_upwards [ae_restrict_mem measurableSet_Icc] with u hu
+    have hu_nn : 0 ≤ (1 - u) ^ (-1 / 2 : ℝ) := Real.rpow_nonneg (by linarith [hu.2]) _
+    have hexp_le : Real.exp (-(3 : ℝ)⁻¹ * u) ≤ 1 :=
+      Real.exp_le_one_iff.2 (by nlinarith [hu.1])
+    exact mul_le_of_le_one_left hu_nn hexp_le
+  exact mul_neg_of_pos_of_neg hGpos (by linarith)
+
+private lemma one_add_half_le_one_sub_rpow_neg_half {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u < 1) :
+    1 + u / 2 ≤ (1 - u) ^ (-1 / 2 : ℝ) := by
+  have h1u : 0 < 1 - u := by linarith
+  have hsq : ((1 + u / 2) * Real.sqrt (1 - u)) ^ 2 ≤ 1 := by
+    rw [mul_pow, Real.sq_sqrt h1u.le]
+    nlinarith [sq_nonneg u]
+  have hprod : (1 + u / 2) * Real.sqrt (1 - u) ≤ 1 := by nlinarith
+  have hle_inv : 1 + u / 2 ≤ (Real.sqrt (1 - u))⁻¹ := by
+    rw [inv_eq_one_div]
+    exact (le_div_iff₀ (Real.sqrt_pos.2 h1u)).2 (by linarith)
+  refine hle_inv.trans_eq ?_
+  rw [Real.sqrt_eq_rpow, ← Real.rpow_neg h1u.le]
+  norm_num
+
+private lemma gammaRightFn_one_three_halves_pos_at_neg_log_ten :
+    0 < (gammaRightFn 1 (3 / 2) 1 (-Real.log 10)).re := by
+  rw [gammaRightFn_one_three_halves_re, neg_neg, Real.exp_log (by norm_num),
+    Real.exp_neg, Real.exp_log (by norm_num)]
+  have hGpos : 0 < (Real.Gamma (1 / 2))⁻¹ :=
+    inv_pos.2 (Real.Gamma_pos_of_pos (by norm_num))
+  have hint_full : IntervalIntegrable
+      (fun u : ℝ ↦ Real.exp (-10 * u) * (1 - u) ^ (-1 / 2 : ℝ)) volume 0 1 :=
+    intervalIntegrable_one_sub_rpow_neg_half.continuousOn_mul
+      ((by fun_prop : Continuous fun u : ℝ ↦ Real.exp (-10 * u)).continuousOn)
+  have hint_half : IntervalIntegrable
+      (fun u : ℝ ↦ Real.exp (-10 * u) * (1 - u) ^ (-1 / 2 : ℝ)) volume 0 (1 / 2) :=
+    hint_full.mono_set (Set.uIcc_subset_uIcc_left (by norm_num : (1 / 2 : ℝ) ∈ Set.uIcc 0 1))
+  have h1 :
+      ∫ u in (0 : ℝ)..(1 / 2), Real.exp (-10 * u) * (1 - u) ^ (-1 / 2 : ℝ) ≤
+        ∫ u in (0 : ℝ)..1, Real.exp (-10 * u) * (1 - u) ^ (-1 / 2 : ℝ) := by
+    have hsplit := intervalIntegral.integral_add_adjacent_intervals hint_half
+      (hint_full.mono_set (Set.uIcc_subset_uIcc_right (by norm_num : (1 / 2 : ℝ) ∈ Set.uIcc 0 1)))
+    have htail : 0 ≤ ∫ u in (1 / 2 : ℝ)..1, Real.exp (-10 * u) * (1 - u) ^ (-1 / 2 : ℝ) := by
+      refine intervalIntegral.integral_nonneg (by norm_num) fun u hu ↦ ?_
+      exact mul_nonneg (Real.exp_pos _).le (Real.rpow_nonneg (by linarith [hu.2]) _)
+    linarith
+  have h2 :
+      ∫ u in (0 : ℝ)..(1 / 2), Real.exp (-10 * u) * (1 + u / 2) ≤
+        ∫ u in (0 : ℝ)..(1 / 2), Real.exp (-10 * u) * (1 - u) ^ (-1 / 2 : ℝ) := by
+    have hint_lin : IntervalIntegrable (fun u : ℝ ↦ Real.exp (-10 * u) * (1 + u / 2))
+        volume 0 (1 / 2) := (by fun_prop : Continuous _).intervalIntegrable 0 (1 / 2)
+    refine intervalIntegral.integral_mono_ae_restrict (by norm_num) hint_lin hint_half ?_
+    filter_upwards [ae_restrict_mem measurableSet_Icc] with u hu
+    exact mul_le_mul_of_nonneg_left
+      (one_add_half_le_one_sub_rpow_neg_half hu.1 (by linarith [hu.2])) (Real.exp_pos _).le
+  let F : ℝ → ℝ := fun u ↦ -Real.exp (-10 * u) * (21 + 10 * u) / 200
+  have hF_deriv (u : ℝ) : HasDerivAt F (Real.exp (-10 * u) * (1 + u / 2)) u := by
+    have h1' := (((hasDerivAt_id' u).const_mul (-10)).exp).fun_neg
+    have h2' := (hasDerivAt_const u (21 : ℝ)).fun_add ((hasDerivAt_id' u).const_mul 10)
+    exact ((h1'.fun_mul h2').div_const 200).congr_deriv (by ring)
+  have h3 : ∫ u in (0 : ℝ)..(1 / 2), Real.exp (-10 * u) * (1 + u / 2) =
+      21 / 200 - Real.exp (-5) * (26 / 200) := by
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ ↦ hF_deriv u)
+      ((by fun_prop : Continuous _).intervalIntegrable 0 (1 / 2))]
+    dsimp [F]; norm_num; ring
+  have hexp5 : 32 < Real.exp 5 := by
+    have h2lt : (2 : ℝ) < Real.exp 1 := by linarith [Real.add_one_lt_exp (one_ne_zero)]
+    have hp : (2 : ℝ) ^ 5 < (Real.exp 1) ^ 5 := pow_lt_pow_left₀ h2lt (by norm_num) (by norm_num)
+    rw [← Real.exp_nat_mul] at hp
+    norm_num at hp
+    exact hp
+  have hexp_neg5 : Real.exp (-5) < 1 / 32 := by
+    rw [Real.exp_neg, one_div]
+    exact (inv_lt_inv₀ (Real.exp_pos 5) (by norm_num)).2 hexp5
+  refine mul_pos hGpos ?_
+  linarith
+
+private lemma integral_re_nonneg_of_isCoPositiveDefinite {F : ℂ → ℂ} {g : ℝ → ℂ}
+    (hF : IsCoPositiveDefinite F 1 2) (hg_cont : Continuous g)
+    (hg_rep : BilateralLaplace.HasBilateralLaplaceOnStrip (absContPrimitive g) 1 2 F)
+    {t₁ t₂ : ℝ} (ht : t₁ ≤ t₂) :
+    0 ≤ ∫ t in t₁..t₂, (g t).re := by
+  obtain ⟨μ, hmono, hnorm, hrep⟩ := hF.exists_monotone_normalized_rep
+  have hL_μ : LocallyBoundedVariationOn (fun t : ℝ ↦ (μ t : ℂ)) univ :=
+    Complex.isometry_ofReal.lipschitzWith.comp_locallyBoundedVariationOn
+      (hmono.monotoneOn univ).locallyBoundedVariationOn
+  have hN_μ : Function.IsMidpointNormalized (fun t : ℝ ↦ (μ t : ℂ)) := by
+    rw [Function.isMidpointNormalized_iff]
+    have hRL (t : ℝ) :
+        Function.rightLim (fun u ↦ (μ u : ℂ)) t = ↑(Function.rightLim μ t : ℝ) :=
+      _root_.rightLim_eq_of_tendsto ((Complex.continuous_ofReal.tendsto _).comp
+        (hmono.tendsto_rightLim t))
+    have hLR (t : ℝ) :
+        Function.leftLim (fun u ↦ (μ u : ℂ)) t = ↑(Function.leftLim μ t : ℝ) :=
+      _root_.leftLim_eq_of_tendsto ((Complex.continuous_ofReal.tendsto _).comp
+        (hmono.tendsto_leftLim t))
+    refine ⟨by simp [hnorm.zero], fun t ↦ ?_⟩
+    rw [hRL, hLR]
+    have ht_eq := congrArg (fun r : ℝ ↦ (r : ℂ)) (hnorm.apply_eq t)
+    simp only [smul_eq_mul, Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_add] at ht_eq
+    simpa only [smul_eq_mul, Complex.real_smul, Complex.ofReal_inv,
+      Complex.ofReal_ofNat] using ht_eq
+  have hinv (u : ℝ) :
+      (μ u : ℂ) - limUnder atBot (fun v : ℝ ↦ (μ v : ℂ)) =
+        absContPrimitive g u - limUnder atBot (absContPrimitive g) := by
+    have h1 := BilateralLaplace.tendsto_inversion_of_pos_of_isMidpointNormalized
+      hL_μ hN_μ hrep (c := 3 / 2) (by norm_num) (EReal.coe_lt_coe_iff.2 (by norm_num))
+      (EReal.coe_lt_coe_iff.2 (by norm_num)) u
+    have h2 := BilateralLaplace.tendsto_inversion_of_pos_of_isMidpointNormalized
+      (locallyBoundedVariationOn_absContPrimitive hg_cont.locallyIntegrable)
+      (isMidpointNormalized_absContPrimitive hg_cont.locallyIntegrable) hg_rep
+      (c := 3 / 2) (by norm_num) (EReal.coe_lt_coe_iff.2 (by norm_num))
+      (EReal.coe_lt_coe_iff.2 (by norm_num)) u
+    exact tendsto_nhds_unique h1 h2
+  have heq_diff :
+      ((μ t₂ - μ t₁ : ℝ) : ℂ) = ∫ t in t₁..t₂, g t := by
+    have hsub := congrArg₂ (· - ·) (hinv t₂) (hinv t₁)
+    have hdiff : ((μ t₂ - μ t₁ : ℝ) : ℂ) = absContPrimitive g t₂ - absContPrimitive g t₁ := by
+      push_cast; linear_combination hsub
+    rw [hdiff, absContPrimitive_apply, absContPrimitive_apply,
+      intervalIntegral.integral_interval_sub_left
+        (hg_cont.intervalIntegrable 0 t₂) (hg_cont.intervalIntegrable 0 t₁)]
+  have hre : μ t₂ - μ t₁ = ∫ t in t₁..t₂, (g t).re := by
+    have h := congrArg Complex.re heq_diff
+    rw [Complex.ofReal_re, ← Complex.reCLM_apply] at h
+    rw [h, ← Complex.reCLM.intervalIntegral_comp_comm (hg_cont.intervalIntegrable t₁ t₂)]
+    rfl
+  rw [← hre]
+  exact sub_nonneg.2 (hmono ht)
+
+private lemma false_of_isCoPositiveDefinite_of_re_neg {F : ℂ → ℂ} {g : ℝ → ℂ}
+    (hF : IsCoPositiveDefinite F 1 2) (hg_cont : Continuous g)
+    (hg_rep : BilateralLaplace.HasBilateralLaplaceOnStrip (absContPrimitive g) 1 2 F)
+    {t₀ : ℝ} (ht₀ : (g t₀).re < 0) : False := by
+  have hcont_re : Continuous fun t : ℝ ↦ (g t).re := Complex.continuous_re.comp hg_cont
+  obtain ⟨δ, hδ, hball⟩ := Metric.continuousAt_iff.1 hcont_re.continuousAt _
+    (half_pos (neg_pos.2 ht₀))
+  have hle : ∀ t ∈ Set.Icc t₀ (t₀ + δ / 2), (g t).re ≤ (g t₀).re / 2 := fun t ht ↦ by
+    have hdist : dist t t₀ < δ := by
+      rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.2 ht.1)]; linarith [ht.2]
+    have hgdist := hball hdist
+    rw [Real.dist_eq] at hgdist
+    linarith [(abs_lt.1 hgdist).2]
+  have hint_neg : ∫ t in t₀..(t₀ + δ / 2), (g t).re ≤ (δ / 2) * ((g t₀).re / 2) := by
+    have hint1 : IntervalIntegrable (fun t : ℝ ↦ (g t).re) volume t₀ (t₀ + δ / 2) :=
+      hcont_re.intervalIntegrable _ _
+    have hint2 : IntervalIntegrable (fun _ : ℝ ↦ (g t₀).re / 2) volume t₀ (t₀ + δ / 2) :=
+      intervalIntegrable_const
+    refine (intervalIntegral.integral_mono_on (by linarith) hint1 hint2 hle).trans_eq ?_
+    simp [smul_eq_mul]; ring
+  have hnonneg := integral_re_nonneg_of_isCoPositiveDefinite hF hg_cont hg_rep
+    (by linarith : t₀ ≤ t₀ + δ / 2)
+  nlinarith
+
+/-- **Non-polarity witness when $a - b \notin \mathbb{Z}$** (`ex:gamma`, L868–870): for $a = 1$,
+$b = 3 / 2$, `gammaQuotient 1 (3 / 2)` is not polar on $\Omega_{1, 2}$ because its determining
+function $f_1(t)$ changes sign (positive at $t = -\log 10$, negative at $t = \log 3$). -/
+theorem not_isPolar_gammaQuotient_one_three_halves :
+    ¬ IsPolar (gammaQuotient 1 (3 / 2)) 1 2 := by
+  let g : ℝ → ℂ := gammaRightFn 1 (3 / 2) 1
+  have hg_cont : Continuous g := continuous_gammaRightFn 1 (3 / 2) 1
+  have hg_rep : BilateralLaplace.HasBilateralLaplaceOnStrip (absContPrimitive g) 1 2
+      (gammaQuotient 1 (3 / 2)) := by
+    have h := gammaRightFn_hasBilateralLaplace (a := 1) (b := 3 / 2) (by simp) (by norm_num)
+      (n := 1) le_rfl
+    rw [show ((1 : ℂ).re + (1 : ℕ) - 1 : ℝ) = 1 by norm_num,
+      show ((1 : ℂ).re + (1 : ℕ) : ℝ) = 2 by norm_num] at h
+    exact (BilateralLaplace.hasBilateralLaplaceOnStrip_iff _ _ _ _).2 fun s hs1 hs2 ↦
+      (BilateralLaplace.hasBilateralLaplaceOnStrip_iff _ _ _ _).1 h s hs1 <| by
+        rw [← one_add_one_eq_two, ← EReal.coe_one, ← EReal.coe_add, one_add_one_eq_two] at hs2
+        exact hs2
+  rw [isPolar_iff]
+  rintro (hpos | hneg)
+  · exact false_of_isCoPositiveDefinite_of_re_neg hpos hg_cont hg_rep
+      gammaRightFn_one_three_halves_neg_at_log_three
+  · rw [isCoNegativeDefinite_iff] at hneg
+    have hrep_neg : BilateralLaplace.HasBilateralLaplaceOnStrip (absContPrimitive (-g)) 1 2
+        (fun s ↦ -gammaQuotient 1 (3 / 2) s) := by
+      have heq : absContPrimitive (-g) = -absContPrimitive g := by
+        ext t; simp [absContPrimitive_apply, intervalIntegral.integral_neg]
+      rw [heq]
+      exact (BilateralLaplace.hasBilateralLaplaceOnStrip_iff _ _ _ _).2 fun s hs1 hs2 ↦
+        (BilateralLaplace.hasBilateralLaplace_iff _ _ _).2 <|
+          (((BilateralLaplace.hasBilateralLaplace_iff _ _ _).1
+            ((BilateralLaplace.hasBilateralLaplaceOnStrip_iff _ _ _ _).1 hg_rep s
+              hs1 hs2)).neg).congr fun _ ↦
+            (BilateralLaplace.riemannStieltjesCExp_neg _ _ _ _).symm
+    have hneg_lt : ((-g) (-Real.log 10)).re < 0 := by
+      change (-(gammaRightFn 1 (3 / 2) 1 (-Real.log 10))).re < 0
+      rw [Complex.neg_re, neg_lt_zero]
+      exact gammaRightFn_one_three_halves_pos_at_neg_log_ten
+    exact false_of_isCoPositiveDefinite_of_re_neg hneg hg_cont.neg hrep_neg hneg_lt
 
 end Papers.arxiv_2604_04162

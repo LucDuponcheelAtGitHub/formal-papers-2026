@@ -95,16 +95,16 @@ frequencies `0` and `1`:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2602.12334v1`, lines 3290–3376):
-  - `\label{sec:irrational}` (Appendix H, "The case of irrational probabilities: against
-    hypothetical/infinite frequentism", including Subsection H.1 on the single-column printer
-    and Subsection H.2 on the two-column printer).
+  - Appendix H ("The case of irrational probabilities: against hypothetical/infinite
+    frequentism", including Subsection H.1 on the single-column printer and Subsection H.2 on the
+    two-column printer).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_12334
 
@@ -122,6 +122,7 @@ instance : Fintype CoinOutcome where
 
 /-- Empirical relative frequency of outcome `v` over trials `1, …, n`
 (equal to `0` at `n = 0` by real division convention). -/
+@[expose]
 noncomputable def relFreq {α : Type*} [DecidableEq α] (f : ℕ → α) (v : α) (n : ℕ) : ℝ :=
   (((Finset.Icc 1 n).filter fun i ↦ f i = v).card : ℝ) / n
 
@@ -131,6 +132,7 @@ theorem relFreq_def {α : Type*} [DecidableEq α] (f : ℕ → α) (v : α) (n :
   rfl
 
 /-- Limiting relative frequency of outcome `v` along an infinite sequence `f : ℕ → α`. -/
+@[expose]
 def HasLimitingFreq {α : Type*} [DecidableEq α] (f : ℕ → α) (v : α) (p : ℝ) : Prop :=
   Filter.Tendsto (relFreq f v) Filter.atTop (nhds p)
 
@@ -391,6 +393,7 @@ private lemma two_pow_two_mul_add_two_sub_one_real (m : ℕ) :
 /-! ### Biased coin sequences `x` and `y` -/
 
 /-- Completely biased coin sequence `x` returning `tail` at every trial. -/
+@[expose]
 def constTailSeq : ℕ → CoinOutcome :=
   fun _ ↦ .tail
 
@@ -419,6 +422,7 @@ local instance decidableExistsPowTwo (n : ℕ) : Decidable (∃ k : ℕ, n = 2 ^
 
 /-- Biased coin sequence `y` returning `head` when `n = 2 ^ k` for some `k : ℕ` and `tail`
 otherwise. -/
+@[expose]
 def powTwoHeadSeq (n : ℕ) : CoinOutcome :=
   if ∃ k : ℕ, n = 2 ^ k then .head else .tail
 
@@ -532,6 +536,7 @@ instance : Fintype PrinterState where
   complete := fun x ↦ by cases x <;> simp
 
 /-- Toggles the internal state of the printer between `stateA` and `stateB`. -/
+@[expose]
 def PrinterState.toggle : PrinterState → PrinterState
   | .stateA => .stateB
   | .stateB => .stateA
@@ -552,6 +557,7 @@ theorem PrinterState.toggle_toggle (s : PrinterState) : s.toggle.toggle = s := b
   cases s <;> rfl
 
 /-- Internal printer state after the coin flip preceding step `t` (starting in `stateA` at `0`). -/
+@[expose]
 def printerStateAt (coin : ℕ → CoinOutcome) : ℕ → PrinterState
   | 0 => .stateA
   | t + 1 => match coin (t + 1) with
@@ -572,6 +578,7 @@ theorem printerStateAt_succ (coin : ℕ → CoinOutcome) (t : ℕ) :
   rfl
 
 /-- Single-column output rule given internal state and time step `t`. -/
+@[expose]
 def oneColRule : PrinterState → ℕ → Fin 2
   | .stateA, t => if Even t then 0 else 1
   | .stateB, _ => 0
@@ -587,6 +594,7 @@ theorem oneColRule_stateB (t : ℕ) : oneColRule .stateB t = 0 :=
   rfl
 
 /-- Single-column symbol sequence printed when driven by `coin`. -/
+@[expose]
 def oneColOutput (coin : ℕ → CoinOutcome) (t : ℕ) : Fin 2 :=
   oneColRule (printerStateAt coin t) t
 
@@ -953,6 +961,7 @@ theorem not_exists_hasLimitingFreq_oneColOutput_powTwoHeadSeq_one :
 /-! ### Two-column state-switching printer -/
 
 /-- Two-column output rule given internal state and time step `t`. -/
+@[expose]
 def twoColRule : PrinterState → ℕ → Fin 2 × Fin 2
   | .stateA, t => if Even t then (0, 1) else (1, 0)
   | .stateB, t => if Even t then (0, 0) else (1, 1)
@@ -970,6 +979,7 @@ theorem twoColRule_stateB (t : ℕ) :
   rfl
 
 /-- Two-column symbol sequence printed when driven by `coin`. -/
+@[expose]
 def twoColOutput (coin : ℕ → CoinOutcome) (t : ℕ) : Fin 2 × Fin 2 :=
   twoColRule (printerStateAt coin t) t
 

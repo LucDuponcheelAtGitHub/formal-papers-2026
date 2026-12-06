@@ -20,10 +20,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Divisor-Closed Bisymmetric Matrices and Ponomarenko Atoms
 
-This module formalizes Section 5 (`sec: divisor closed`) and the Section 1 Ponomarenko family
-corollary from *Atoms in the Semigroup of Non-Negative Integer Matrices* by Lindsay Dever,
-Eva G. Goedhart, Gregory S. Heilbrunn, and Tony W. H. Wong (`arXiv:2606.14914`, in Lean with
-standard axioms).
+This module formalizes Section 5 (`Atoms_in_Matrix_Semigroups.tex:336-398`) and the Section 1
+Ponomarenko family corollary from *Atoms in the Semigroup of Non-Negative Integer Matrices* by
+Lindsay Dever, Eva G. Goedhart, Gregory S. Heilbrunn, and Tony W. H. Wong (`arXiv:2606.14914`,
+in Lean with standard axioms).
 
 ## Main declarations
 
@@ -40,10 +40,11 @@ standard axioms).
 
 ## Source correspondence
 
-- Section 5 (`sec: divisor closed`): `thm_bisym_factors` (`thm:bisym factors`),
+- Section 5 (Theorem 5.1, `Atoms_in_Matrix_Semigroups.tex:342-343`): `thm_bisym_factors`,
   `isDivisorClosed_bisymStarSet`, `irreducible_in_bisymStarSet_iff`.
-- Section 1 & Section 5 (`Ponom22` family): `ponomarenko_mem_bisymStarSet`, `ponomarenko_atom`
-  (for `1 ≤ n`), and `erratum_ponomarenko_zero_not_irreducible` (for `n = 0`).
+- Section 1 & Section 5 (`Atoms_in_Matrix_Semigroups.tex:140,395-397`):
+  `ponomarenko_mem_bisymStarSet`, `ponomarenko_atom` (for `1 ≤ n`), and
+  `erratum_ponomarenko_zero_not_irreducible` (for `n = 0`).
 
 ## Formalization Notes
 
@@ -55,7 +56,7 @@ standard axioms).
   The claim holds for all `n ≥ 1` (`ponomarenko_atom`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_14914
 

@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Bilateral Laplace Representations for `ghostEntire`
 
 This module defines the left and right determining functions `ghostLeftFn` and `ghostRightFn`
-from Theorem `thm:ghost` (Section 6, L1068–1096) of Fontinha–Buescu–Ramalho (`arXiv:2604.04162`)
+from Theorem `thm:ghost` (Section 6, L1066–1094) of Fontinha–Buescu–Ramalho (`arXiv:2604.04162`)
 and proves via Fubini's theorem that they form an absolutely continuous Laplace pair for
 `ghostEntire` over $\mathbb{C}$ with separatrix $\mathrm{Re}\,s = 0$:
 - `ghostRightFn` and `ghostLeftFn`: supported on $[0, \infty)$ and $(-\infty, 0)$, with
@@ -35,7 +35,7 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
 ## Source correspondence
 
 - `Revised_Laplace_ghosts.tex`:
-  - Theorem `\label{thm:ghost}` (L1066–1094): `ghostRightFn`, `ghostLeftFn`,
+  - Theorem 6.4 (L1066–1094): `ghostRightFn`, `ghostLeftFn`,
     `ghostRightFn_sub_ghostLeftFn`, `locallyIntegrable_ghostRightFn`,
     `locallyIntegrable_ghostLeftFn`, `ghostEntire_hasBilateralLaplace_right`,
     `ghostEntire_hasBilateralLaplace_left`, `isAbsContLaplacePair_ghostEntire`.

@@ -23,8 +23,8 @@ Jin (2026), *"Prediction Sets for Counterfactual Decisions: Coverage, Optimality
 Prediction"* (`arXiv:2607.02206v1`), building on `Papers.arxiv_2607_02206.UpperQuantile`:
 
 * Optimal threshold prediction sets $C^*(x, a) = \{y \in \mathcal{Y} \mid \gamma(x, t, a) \le
-  u(a, y)\}$, conditional optimality and attainment (Propositions `\ref{thm:optimal-set}` and
-  `\ref{thm:random-optimal-set}`), and exact threshold worst-case utility.
+  u(a, y)\}$, conditional optimality and attainment (Propositions 3.3 and
+  A.5), and exact threshold worst-case utility.
 * Induced conditional coverage rules $t_C(x) = \min_{a \in \mathcal{A}} P(Y(a) \in C(x, a) \mid
   X = x)$ and the lossless equivalence between `RA-CPO-2` and `RA-CPO-2'` (both deterministic
   and exogenous-seed randomized).
@@ -46,10 +46,10 @@ Prediction"* (`arXiv:2607.02206v1`), building on `Papers.arxiv_2607_02206.UpperQ
 ## Source correspondence
 
 * `03_optimality.tex` & `06_appendix.tex`:
-  - Proposition `\ref{thm:optimal-set}` (`03_optimality.tex:99-105`, `06_appendix.tex:467-519`):
+  - Proposition 3.3 (`03_optimality.tex:99-105`, `06_appendix.tex:467-519`):
     `optimalThresholdSet`, `condCoverage_optimalThresholdSet`, `nuRA_le_theta_of_condCoverage`,
     `nuRA_optimalThresholdSet`.
-  - Proposition `\ref{thm:random-optimal-set}` (`06_appendix.tex:124-130`):
+  - Proposition A.5 (`06_appendix.tex:124-130`):
     `nuRARand_le_theta_of_condCoverage`, `nuRARand_optimalThresholdSet`.
   - Reformulation `RA-CPO-2` $\leftrightarrow$ `RA-CPO-2'` (`03_optimality.tex:110-132`):
     `inducedCoverageRule`, `raCPO2_to_raCPO2'`, `raCPO2'_to_raCPO2`, `raCPO2_sup_eq_raCPO2'`,
@@ -79,6 +79,7 @@ variable {𝒳 𝒜 𝒴 : Type*}
 /-- Optimal threshold prediction set
 $C^*(x, a) := \{y \in \mathcal{Y} \mid \gamma(x, t, a) \le u(a, y)\}$ (`03_optimality.tex:102`,
 `06_appendix.tex:127`). -/
+@[nolint defsWithUnderscore]
 def optimalThresholdSet [MeasurableSpace 𝒴] (κ : 𝒳 → Measure (𝒜 → 𝒴))
     (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (t : ℝ) (x : 𝒳) (a : 𝒜) : Set 𝒴 :=
   {y : 𝒴 | gamma κ u u_max x t a ≤ u a y}
@@ -159,7 +160,7 @@ section PropositionsOptimalSet
 
 variable [Fintype 𝒜] [Nonempty 𝒜] [MeasurableSpace 𝒴]
 
-/-- Proposition `\ref{thm:optimal-set}` (`03_optimality.tex:99-105`, pointwise optimality):
+/-- Proposition 3.3 (`03_optimality.tex:99-105`, pointwise optimality):
 for fixed `x` and `t ∈ [0, 1]`, any prediction set `C` satisfying
 `(κ x) {y | y a ∈ C x a} ≥ t` for every `a ∈ 𝒜` obeys `nuRA u u_max C x ≤ theta κ u u_max x t`. -/
 theorem nuRA_le_theta_of_condCoverage (κ : 𝒳 → Measure (𝒜 → 𝒴)) {u : 𝒜 → 𝒴 → ℝ}
@@ -183,7 +184,7 @@ theorem nuRA_le_theta_of_condCoverage (κ : 𝒳 → Measure (𝒜 → 𝒴)) {u
   rw [gamma_def]
   exact le_upperQuantileVal_of_measure_le (condUtilDist κ u x a) ht hc_le hcov_d
 
-/-- Proposition `\ref{thm:optimal-set}` (`03_optimality.tex:104`, attainment):
+/-- Proposition 3.3 (`03_optimality.tex:104`, attainment):
 `nuRA u u_max (optimalThresholdSet κ u u_max t) x = theta κ u u_max x t`. -/
 theorem nuRA_optimalThresholdSet (κ : 𝒳 → Measure (𝒜 → 𝒴)) {u : 𝒜 → 𝒴 → ℝ}
     {u_min u_max t : ℝ} {x : 𝒳} [IsProbabilityMeasure (κ x)] (hu : ∀ a, Measurable (u a))
@@ -192,7 +193,7 @@ theorem nuRA_optimalThresholdSet (κ : 𝒳 → Measure (𝒜 → 𝒴)) {u : �
   rw [nuRA_def, theta_def]; congr 1; ext a
   exact infUtility_optimalThresholdSet κ a (hu a) (hmin a) (hmax a) ht
 
-/-- Proposition `\ref{thm:random-optimal-set}` (`06_appendix.tex:124-130`, pointwise optimality):
+/-- Proposition A.5 (`06_appendix.tex:124-130`, pointwise optimality):
 for fixed `x`, `ξ`, and `t ∈ [0, 1]`, any randomized prediction set `C` obeying
 `(κ x) {y | y a ∈ C x a ξ} ≥ t` for every `a ∈ 𝒜` satisfies
 `nuRARand u u_max C x ξ ≤ theta κ u u_max x t`. -/
@@ -204,7 +205,7 @@ theorem nuRARand_le_theta_of_condCoverage (κ : 𝒳 → Measure (𝒜 → 𝒴)
     nuRARand u u_max C x ξ ≤ theta κ u u_max x t := by
   rw [nuRARand_def]; exact nuRA_le_theta_of_condCoverage κ hu hmin hmax ht hcov
 
-/-- Proposition `\ref{thm:random-optimal-set}` (`06_appendix.tex:129`, attainment):
+/-- Proposition A.5 (`06_appendix.tex:129`, attainment):
 the threshold prediction set `fun x' a _ ↦ optimalThresholdSet κ u u_max t x' a` attains
 `nuRARand = theta κ u u_max x t`. -/
 theorem nuRARand_optimalThresholdSet (κ : 𝒳 → Measure (𝒜 → 𝒴)) {u : 𝒜 → 𝒴 → ℝ}
@@ -226,6 +227,7 @@ variable {Ω 𝒳 𝒜 𝒴 : Type*}
 /-- Conditional coverage assignment rule
 $t_C(x) := \min_{a \in \mathcal{A}} P(Y(a) \in C(x, a) \mid X = x)$ induced by prediction sets `C`
 (`03_optimality.tex:113`), clamped at `1` so values lie canonically in `unitInterval`. -/
+@[nolint defsWithUnderscore]
 noncomputable def inducedCoverageRule [Fintype 𝒜] [Nonempty 𝒜] [MeasurableSpace 𝒴]
     (κ : 𝒳 → Measure (𝒜 → 𝒴)) (C : 𝒳 → 𝒜 → Set 𝒴) (x : 𝒳) : unitInterval :=
   ⟨min 1 (Finset.univ.inf' Finset.univ_nonempty fun a ↦ (κ x).real {y | y a ∈ C x a}),

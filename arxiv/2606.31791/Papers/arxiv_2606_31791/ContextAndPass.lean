@@ -24,8 +24,10 @@ This module formalizes the remaining mathematical results of Bartkiewicz and Tul
   as an over-approximation (`exactReachableBasis_subset_forwardReach`).
 * **Hardware error / fidelity model (Section 3.3, `main.tex:319-348`)**: `additiveInfidelity`,
   `exactInfidelity`, the union bound and quadratic error estimate
-  (`additiveInfidelity_sub_exactInfidelity_le`), and uniform-error order preservation
-  (`uniform_infidelity_order_preserving`).
+  (`additiveInfidelity_sub_exactInfidelity_le`), uniform-error order preservation
+  (`uniform_infidelity_order_preserving`), heterogeneous counterexample
+  (`heterogeneous_infidelity_not_order_preserving`), and gap-based order preservation
+  (`heterogeneous_infidelity_order_preserving_of_gap`).
 * **Error-budget selection (Section 4.2, `main.tex:455-483`)**: `circuitBudget` and global
   optimality of per-gate greedy selection in the separable regime (`separable_greedy_optimal`,
   `exists_separable_greedy_optimum`).
@@ -35,8 +37,10 @@ This module formalizes the remaining mathematical results of Bartkiewicz and Tul
   (`verifiedPass_sound`), and its certified budget bound (`verifiedPassBudget_le_exact`).
 * **Compute/uncompute cancellation & Figure 1 witnesses (Section 4.5, `main.tex:731-791`)**:
   `compute_uncompute_exact_cancel`, `fig1a_compute_uncompute_witness` (a concrete 4-qubit
-  non-degenerate joint-hypothesis witness for `Admissible` and `compositional_soundness`), and
-  `phase_sensitive_hadamard_not_admissible` (rejection under downstream interference).
+  non-degenerate joint-hypothesis witness for `Admissible` and `compositional_soundness`),
+  `fig1b_literal_hadamard_admissible` (showing the literal Fig. 1(b) circuit with `V = []` and
+  `a = |0⟩` remains phase-unobservable), and `phase_sensitive_hadamard_not_admissible` (rejection
+  when upstream superposition `V = [H_2]` reaches the downstream Hadamard).
 * **Exact-on-reachable control-drop & `√2` deviation quantization (Section 5.2,
   `main.tex:1096-1157`)**: `control_drop_identity_admissible`, `control_drop_cnot_fst_admissible`,
   `control_drop_identity_deviation_quantized`, `control_drop_cnot_fst_deviation_quantized`, and
@@ -55,10 +59,12 @@ variable {n : ℕ}
 
 /-- Basis-state support image of a set `S` under a single placed gate `g`: all basis states `y`
 receiving nonzero transition amplitude from some `x ∈ S`. -/
+@[nolint defsWithUnderscore]
 def imgGate (g : PlacedGate n) (S : Set (Fin n → Bool)) : Set (Fin n → Bool) :=
   { y : Fin n → Bool | ∃ x ∈ S, (g.matrix : Matrix _ _ ℂ) y x ≠ 0 }
 
 /-- Forward set-propagation through a circuit `C`, updating the support set gate-by-gate. -/
+@[nolint defsWithUnderscore]
 def forwardReach : Circuit n → Set (Fin n → Bool) → Set (Fin n → Bool)
   | [], S => S
   | g :: rest, S => forwardReach rest (imgGate g S)
@@ -151,11 +157,13 @@ theorem gate_soundness_of_forwardReach_coarsening {M : Finset (Fin n)}
 /-! ### Hardware error / fidelity model (Section 3.3, `main.tex:319-348`) -/
 
 /-- First-order additive infidelity surrogate `I(d) = ∑_{e ∈ 2q(d)} ε_e` (`main.tex:325`). -/
+@[nolint defsWithUnderscore]
 def additiveInfidelity (errs : List ℝ) : ℝ :=
   errs.sum
 
 /-- Exact multiplicative infidelity `1 - ∏_{e ∈ 2q(d)} (1 - ε_e)` under independent per-gate
 depolarizing errors (`main.tex:337-338`). -/
+@[nolint defsWithUnderscore]
 def exactInfidelity (errs : List ℝ) : ℝ :=
   1 - (errs.map fun ε ↦ 1 - ε).prod
 
@@ -244,9 +252,53 @@ theorem uniform_infidelity_order_preserving {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1
         pow_le_pow_of_le_one (by linarith) (by linarith) h
       linarith
 
+/-- **Failure of order preservation for heterogeneous error rates (`main.tex:340-342`)**:
+for any `δ > 0`, there exist two gate-error lists with every entry in `(0, δ) ∩ (0, 1)` for
+which the additive surrogate `additiveInfidelity` and exact multiplicative infidelity
+`exactInfidelity` reverse their strict order. Thus exact order-preservation holds under uniform
+error rates (`uniform_infidelity_order_preserving`) rather than arbitrary heterogeneous rates. -/
+theorem heterogeneous_infidelity_not_order_preserving {δ : ℝ} (hδ : 0 < δ) :
+    ∃ errs₁ errs₂ : List ℝ,
+      (∀ ε ∈ errs₁, 0 < ε ∧ ε < δ ∧ ε < 1) ∧
+      (∀ ε ∈ errs₂, 0 < ε ∧ ε < δ ∧ ε < 1) ∧
+      additiveInfidelity errs₁ < additiveInfidelity errs₂ ∧
+      exactInfidelity errs₂ < exactInfidelity errs₁ := by
+  let r : ℝ := min (δ / 3) (1 / 4)
+  have hr0 : 0 < r := lt_min (by positivity) (by norm_num)
+  have hr_lt_delta3 : r ≤ δ / 3 := min_le_left _ _
+  have hr_le_quarter : r ≤ 1 / 4 := min_le_right _ _
+  let errs₁ : List ℝ := [2 * r - r ^ 2 / 2]
+  let errs₂ : List ℝ := [r, r]
+  refine ⟨errs₁, errs₂, ?_, ?_, ?_, ?_⟩
+  · intro ε hε
+    simp only [errs₁, List.mem_singleton] at hε
+    subst hε
+    refine ⟨?_, ?_, ?_⟩ <;> nlinarith
+  · intro ε hε
+    simp only [errs₂, List.mem_cons, List.not_mem_nil, or_false] at hε
+    rcases hε with rfl | rfl <;> exact ⟨hr0, by linarith, by linarith⟩
+  · simp only [errs₁, errs₂, additiveInfidelity, List.sum_cons, List.sum_nil, add_zero]
+    nlinarith
+  · simp only [errs₁, errs₂, exactInfidelity, List.map_cons, List.map_nil, List.prod_cons,
+      List.prod_nil, mul_one]
+    nlinarith
+
+/-- **Approximate order preservation for heterogeneous rates (`main.tex:340-342`)**:
+whenever the additive infidelity gap between `errs₁` and `errs₂` exceeds the quadratic bound
+`(additiveInfidelity errs₂) ^ 2 / 2`, exact multiplicative infidelity preserves the ranking. -/
+theorem heterogeneous_infidelity_order_preserving_of_gap {errs₁ errs₂ : List ℝ}
+    (herr₁ : ∀ ε ∈ errs₁, 0 ≤ ε ∧ ε ≤ 1) (herr₂ : ∀ ε ∈ errs₂, 0 ≤ ε ∧ ε ≤ 1)
+    (hgap : additiveInfidelity errs₁ + (additiveInfidelity errs₂) ^ 2 / 2 ≤
+      additiveInfidelity errs₂) :
+    exactInfidelity errs₁ ≤ exactInfidelity errs₂ := by
+  have h₁ := exactInfidelity_le_additiveInfidelity errs₁ herr₁
+  have h₂ := (additiveInfidelity_sub_exactInfidelity_le errs₂ herr₂).2
+  linarith
+
 /-! ### Error-budget selection and separable greedy optimality (Section 4.2, `main.tex:455-483`) -/
 
 /-- Total circuit error budget `B(d) = ∑_g I(d_g)` (`main.tex:326, 460`). -/
+@[nolint defsWithUnderscore]
 def circuitBudget {ι α : Type*} [Fintype ι] (cost : α → ℝ) (choice : ι → α) : ℝ :=
   ∑ g : ι, cost (choice g)
 
@@ -276,14 +328,17 @@ theorem exists_separable_greedy_optimum {ι α : Type*} [Fintype ι] (A : ι →
 /-! ### Structural reduction and Algorithm 1 (`alg:pass`, `main.tex:365-395`) -/
 
 /-- A pure Toffoli network represented as a list of 3-qubit wire embeddings. -/
+@[nolint defsWithUnderscore]
 abbrev ToffoliNetwork (n : ℕ) := List (Fin 3 ↪ Fin n)
 
 /-- Realize a `ToffoliNetwork` as a quantum `Circuit n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def toffoliNetworkToCircuit (net : ToffoliNetwork n) : Circuit n :=
   net.map toffoliGate
 
 /-- Adjacent CCX-pair annihilation (`main.tex:365, 377-378`): cancel any two adjacent Toffoli
 gates acting on the exact same ordered triple of wires. -/
+@[nolint defsWithUnderscore]
 def annihilateAdjacentPairs : ToffoliNetwork n → ToffoliNetwork n
   | [] => []
   | [A] => [A]
@@ -318,6 +373,7 @@ theorem annihilateAdjacentPairs_matrix_eq (net : ToffoliNetwork n) :
 set `reach acc`, proposes a budget-selected decomposition `select acc g rest S`, runs the
 per-instance verification gate `verify S g rest proposed`, and commits `proposed` iff it passes,
 falling back to `exactDecomp g` otherwise. -/
+@[nolint defsWithUnderscore]
 def verifiedPassAux (reach : Circuit n → Set (Fin n → Bool))
     (select : Circuit n → PlacedGate n → Circuit n → Set (Fin n → Bool) → Circuit n)
     (verify : Set (Fin n → Bool) → PlacedGate n → Circuit n → Circuit n → Bool)
@@ -331,6 +387,7 @@ def verifiedPassAux (reach : Circuit n → Set (Fin n → Bool))
     verifiedPassAux reach select verify exactDecomp (acc ++ chosen) rest
 
 /-- Run the verified decomposition pass on an input circuit `C₀`. -/
+@[nolint defsWithUnderscore]
 def verifiedPass (reach : Circuit n → Set (Fin n → Bool))
     (select : Circuit n → PlacedGate n → Circuit n → Set (Fin n → Bool) → Circuit n)
     (verify : Set (Fin n → Bool) → PlacedGate n → Circuit n → Circuit n → Bool)
@@ -391,6 +448,7 @@ theorem verifiedPass_sound {M : Finset (Fin n)} {R : Set (Fin n → Bool)}
   exact compositional_soundness_reflTransGen exactDecomp hexact hrtg
 
 /-- Certified budget accumulator mirroring the final line of Algorithm 1 (`main.tex:393`). -/
+@[nolint defsWithUnderscore]
 def verifiedPassBudget (reach : Circuit n → Set (Fin n → Bool))
     (select : Circuit n → PlacedGate n → Circuit n → Set (Fin n → Bool) → Circuit n)
     (verify : Set (Fin n → Bool) → PlacedGate n → Circuit n → Circuit n → Bool)
@@ -476,6 +534,7 @@ theorem compute_uncompute_exact_cancel {g : PlacedGate n} {mid d₁ d₂ : Circu
 
 /-- A placed CNOT (`CX`) gate on two distinct wires `A : Fin 2 ↪ Fin n`, reusing
 `Cslib.Quantum.Gate.cnot`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cnotGate (A : Fin 2 ↪ Fin n) : PlacedGate n :=
   ⟨2, Gate.cnot, A⟩
 
@@ -546,10 +605,12 @@ theorem admissible_of_basisPerm_suffix {M : Finset (Fin n)} {S : Set (Fin n → 
     rw [hcomm, stateOutputProb_unitaryEquiv_of_isDiagonalUnitary M hD']
 
 /-- Wire embedding `(0, 1, 2) ↪ Fin 4` for the 4-qubit running example (`fig:method`(a)). -/
+@[nolint defsWithUnderscore]
 def fig1aToffoliWires : Fin 3 ↪ Fin 4 :=
   ⟨fun i ↦ ⟨i.1, by omega⟩, fun a b h ↦ Fin.ext (by simpa using congrArg Fin.val h)⟩
 
 /-- Wire embedding `(2, 3) ↪ Fin 4` for `CX(a, t)` in `fig:method`(a). -/
+@[nolint defsWithUnderscore]
 def fig1aCnotWires : Fin 2 ↪ Fin 4 :=
   ⟨fun i ↦ if i = 0 then 2 else 3, fun a b h ↦ by fin_cases a <;> fin_cases b <;> simp at h ⊢⟩
 
@@ -736,6 +797,120 @@ private noncomputable def phase111CP : unitaryGroup (Fin 3 → Bool) ℂ :=
   diagonalUnitary (fun x ↦ if x = ![true, true, true] then (-1 : ℂ) else 1) fun x ↦ by
     split_ifs <;> simp
 
+/-- **Literal Figure 1(b) circuit without upstream superposition (`main.tex:770-774`)**:
+when `V = []`, ancilla `a = 2` is pinned to `|0⟩` (`R = {x | x 2 = false}`), `g = CCX(0, 1, 2)`,
+and `W = [H_2]`, ANY diagonal phase `D` on `g` remains both `Admissible` (even on the full
+reachable subspace `span {|x⟩ : x ∈ R}`) and observationally equivalent on `R` for every
+measurement set `M`. Because `a = |0⟩` before `CCX`, `CCX |ψ⟩` has at most one nonzero component
+per `(q₀, q₁)` fiber, so `H_2` cannot interfere `|q₀, q₁, 0⟩` with `|q₀, q₁, 1⟩`. -/
+theorem fig1b_literal_hadamard_admissible (M : Finset (Fin 3)) (emb : Fin 1 ↪ Fin 3)
+    (hemb : emb 0 = 2) {D : unitaryGroup (Fin 3 → Bool) ℂ} (hD : IsDiagonalUnitary D)
+    {d : Circuit 3}
+    (hd : ∀ x : Fin 3 → Bool, x 2 = false →
+      d.eval (ket x) =
+        unitaryEquiv D ((toffoliGate (Equiv.refl (Fin 3)).toEmbedding).eval (ket x))) :
+    Admissible M (exactReachableBasis ([] : Circuit 3) { x : Fin 3 → Bool | x 2 = false })
+      (toffoliGate (Equiv.refl (Fin 3)).toEmbedding) [⟨1, Gate.hadamard, emb⟩] d ∧
+    ObsEquiv M { x : Fin 3 → Bool | x 2 = false }
+      (([] : Circuit 3) ++ [toffoliGate (Equiv.refl (Fin 3)).toEmbedding] ++
+        [⟨1, Gate.hadamard, emb⟩])
+      (([] : Circuit 3) ++ d ++ [⟨1, Gate.hadamard, emb⟩]) := by
+  let R : Set (Fin 3 → Bool) := { x : Fin 3 → Bool | x 2 = false }
+  let A : Fin 3 ↪ Fin 3 := (Equiv.refl (Fin 3)).toEmbedding
+  let g : PlacedGate 3 := toffoliGate A
+  let had : PlacedGate 3 := ⟨1, Gate.hadamard, emb⟩
+  have hS : exactReachableBasis ([] : Circuit 3) R = R := by
+    ext x
+    simp only [mem_exactReachableBasis_iff, Circuit.run, Circuit.eval_nil]
+    constructor
+    · rintro ⟨x₀, hx₀, hne⟩
+      have hx_eq : x = x₀ := by
+        by_contra h
+        exact hne (by simp [ket_apply, h])
+      rwa [hx_eq]
+    · intro hx
+      exact ⟨x, hx, by simp [ket_apply]⟩
+  have hsupport : ∀ ψ ∈ reachableSubspace R, ∀ z : Fin 3 → Bool,
+      z 2 ≠ (z 0 && z 1) → (g.eval ψ).ofLp z = 0 := by
+    intro ψ hψ z hz
+    rw [← sum_smul_ket ψ, map_sum]
+    simp_rw [map_smul]
+    have hsum : (∑ x : Fin 3 → Bool, ψ.ofLp x • g.eval (ket x)).ofLp z =
+        ∑ x : Fin 3 → Bool, (ψ.ofLp x • g.eval (ket x)).ofLp z := by
+      simp
+    rw [hsum]
+    refine Finset.sum_eq_zero fun x _ ↦ ?_
+    by_cases hxR : x ∈ R
+    · have hx2 : x 2 = false := hxR
+      rw [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul,
+        show g = toffoliGate A from rfl, eval_toffoliGate_ket, ket_apply]
+      have hne : z ≠ Function.update x (A 2) (x (A 2) ^^ (x (A 0) && x (A 1))) := by
+        rintro rfl
+        apply hz
+        have hA0 : A 0 = 0 := rfl
+        have hA1 : A 1 = 1 := rfl
+        have hA2 : A 2 = 2 := rfl
+        rw [hA0, hA1, hA2]
+        change Function.update x 2 (x 2 ^^ (x 0 && x 1)) 2 =
+          (Function.update x 2 (x 2 ^^ (x 0 && x 1)) 0 &&
+            Function.update x 2 (x 2 ^^ (x 0 && x 1)) 1)
+        simp [hx2]
+      simp [hne]
+    · have hzero : ψ.ofLp x = 0 := (mem_reachableSubspace_iff.mp hψ) x hxR
+      simp [hzero]
+  have hhad_zero : ∀ y x : Fin 3 → Bool, (x 0 ≠ y 0 ∨ x 1 ≠ y 1) →
+      (had.matrix : Matrix _ _ ℂ) y x = 0 := by
+    intro y x hxy
+    rw [show had = ⟨1, Gate.hadamard, emb⟩ from rfl, PlacedGate.matrix_apply]
+    have hnot : ¬ (∀ j : Fin 3, ¬emb 0 = j → y j = x j) := by
+      intro h
+      rcases hxy with h0 | h1
+      · exact h0.symm (h 0 (by rw [hemb]; decide))
+      · exact h1.symm (h 1 (by rw [hemb]; decide))
+    simp [hnot]
+  have heval_eq : ∀ (φ : Qubits 3) (y : Fin 3 → Bool),
+      (∀ z : Fin 3 → Bool, z 2 ≠ (z 0 && z 1) → φ.ofLp z = 0) →
+      (had.eval φ).ofLp y =
+        (had.matrix : Matrix _ _ ℂ) y (Function.update y 2 (y 0 && y 1)) *
+          φ.ofLp (Function.update y 2 (y 0 && y 1)) := by
+    intro φ y hφ
+    rw [PlacedGate.eval, unitaryEquiv_apply, mulVec, dotProduct]
+    refine Finset.sum_eq_single (Function.update y 2 (y 0 && y 1)) (fun x _ hne ↦ ?_) (by simp)
+    by_cases h01 : x 0 = y 0 ∧ x 1 = y 1
+    · have hz2 : x 2 ≠ (x 0 && x 1) := by
+        intro heq
+        apply hne
+        funext i
+        fin_cases i
+        · exact h01.1
+        · exact h01.2
+        · simpa [Function.update, h01.1, h01.2] using heq
+      rw [hφ x hz2, mul_zero]
+    · have hor : x 0 ≠ y 0 ∨ x 1 ≠ y 1 := not_and_or.mp h01
+      rw [hhad_zero y x hor, zero_mul]
+  have hadm : Admissible M (exactReachableBasis ([] : Circuit 3) R) g [had] d := by
+    rw [hS]
+    refine Admissible.of_phase D hD hd fun ψ hψ _ out ↦ ?_
+    have hsupp_g : ∀ z : Fin 3 → Bool, z 2 ≠ (z 0 && z 1) → (g.eval ψ).ofLp z = 0 :=
+      hsupport ψ hψ
+    have hsupp_Dg : ∀ z : Fin 3 → Bool, z 2 ≠ (z 0 && z 1) →
+        (unitaryEquiv D (g.eval ψ)).ofLp z = 0 := fun z hz ↦ by
+      rw [unitaryEquiv_of_isDiagonalUnitary hD, hsupp_g z hz, mul_zero]
+    have hnorm_sq : ∀ y : Fin 3 → Bool,
+        ‖(had.eval (unitaryEquiv D (g.eval ψ))).ofLp y‖ ^ 2 =
+          ‖(had.eval (g.eval ψ)).ofLp y‖ ^ 2 := fun y ↦ by
+      rw [heval_eq (unitaryEquiv D (g.eval ψ)) y hsupp_Dg, heval_eq (g.eval ψ) y hsupp_g,
+        unitaryEquiv_of_isDiagonalUnitary hD]
+      set z : Fin 3 → Bool := Function.update y 2 (y 0 && y 1)
+      have hmul :
+          (had.matrix : Matrix _ _ ℂ) y z * ((D : Matrix _ _ ℂ) z z * (g.eval ψ).ofLp z) =
+            (D : Matrix _ _ ℂ) z z * ((had.matrix : Matrix _ _ ℂ) y z * (g.eval ψ).ofLp z) := by
+        ring
+      rw [hmul, norm_mul, norm_diag_of_isDiagonalUnitary hD z, one_mul]
+    simp only [Circuit.eval_cons, Circuit.eval_nil, stateOutputProb_eq_measureProb, measureProb]
+    exact Finset.sum_congr rfl fun y _ ↦ hnorm_sq y
+  exact ⟨hadm, gate_soundness hadm⟩
+
 /-- **Rejection under downstream phase-sensitive interference (`fig:method`(b) / Section 5.1)**:
 for the 3-qubit circuit with `M = {2}`, `R = {x | x 2 = false}`, `V = [H_2]`, `g = CCX`,
 `W = [H_2]`, and relative-phase decomposition `d = [phase111 * CCX]`, literal basis-state
@@ -839,6 +1014,7 @@ theorem phase_sensitive_hadamard_not_admissible :
 /-! ### Exact-on-reachable control-drop & `√2` quantization (Section 5.2, `main.tex:1096-1157`) -/
 
 /-- Drop the first control wire `A 0` of a 3-wire Toffoli embedding `A`, retaining `(A 1, A 2)`. -/
+@[nolint defsWithUnderscore]
 def dropControl0 (A : Fin 3 ↪ Fin n) : Fin 2 ↪ Fin n :=
   ⟨fun i ↦ if i = 0 then A 1 else A 2, fun a b h ↦ by
     fin_cases a <;> fin_cases b
@@ -850,6 +1026,7 @@ def dropControl0 (A : Fin 3 ↪ Fin n) : Fin 2 ↪ Fin n :=
     · rfl⟩
 
 /-- Drop the second control wire `A 1` of a 3-wire Toffoli embedding `A`, retaining `(A 0, A 2)`. -/
+@[nolint defsWithUnderscore]
 def dropControl1 (A : Fin 3 ↪ Fin n) : Fin 2 ↪ Fin n :=
   ⟨fun i ↦ if i = 0 then A 0 else A 2, fun a b h ↦ by
     fin_cases a <;> fin_cases b

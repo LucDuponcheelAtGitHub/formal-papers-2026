@@ -22,14 +22,14 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 # Section 6 Benchmark Utility: Legendre–Fenchel Transforms and Dual Expectations
 
 Formalization of the Section 6 benchmark non-concave discontinuous utility
-function, its explicit Legendre–Fenchel transforms (`\eqref{eq:ex Legendre transfrom}`), and its
-closed-form Black–Scholes dual expectations and derivatives (`\eqref{eq:ex u}`, `\eqref{eq:ex g}`,
-`\eqref{eq:ex g deriv}`, `\eqref{eq:ex v deriv}`).
+function, its explicit Legendre–Fenchel transforms (Eq. (6.1)), and its
+closed-form Black–Scholes dual expectations and derivatives (Eq. (6.2), Eq. (6.3),
+Eq. (6.4), Eq. (6.7)).
 
 Note on upper semicontinuity at the jump point `x = 1`: in `main.tex`
 (Section 6), the display defines `U(x) = 0` on `[0, 1]` and `log x + 1` on `(1, ∞)`. At `x = 1`,
 `lim_{z ↓ 1} (log z + 1) = 1 > 0`, so the literal `[0, 1]`/`(1, ∞)` definition fails upper
-semicontinuity (Assumption `\ref{assp:utility}`(iv)) and produces the non-open concavification gap
+semicontinuity (Assumption 1(iv)) and produces the non-open concavification gap
 `(0, 1]`. Its upper semicontinuous hull `benchmarkUtility`, equal to `0` on `[0, 1)` and
 `log x + 1` on `[1, ∞)`, remains non-concave and discontinuous at `1`, satisfies all three
 assumptions of the paper (`IsAdmissibleUtility`, `HasEnvelopeInada`, `HasPolynomialDualGrowth`),
@@ -60,20 +60,20 @@ non-upper-semicontinuity counterexample and identical dual transforms) are forma
 
 ## Source correspondence
 
-* `\label{sec:example}`: `benchmarkUtility`, `benchmarkUtilityLiteral`,
+* Section 6: `benchmarkUtility`, `benchmarkUtilityLiteral`,
   `isAdmissibleUtility_benchmarkUtility`, `hasEnvelopeInada_benchmarkUtility`,
   `hasPolynomialDualGrowth_benchmarkUtility`.
-* `\eqref{eq:ex Legendre transfrom}`: `utilityConjReal_benchmarkUtility`,
+* Eq. (6.1): `utilityConjReal_benchmarkUtility`,
   `concaveEnvReal_benchmarkUtility`, `conjPoint_benchmarkUtility`,
   `conjDualPoint_benchmarkUtility`.
-* `\eqref{eq:ex u}`, `\eqref{eq:ex g}`, `\eqref{eq:ex g deriv}`, `\eqref{eq:ex v deriv}`:
+* Eq. (6.2), Eq. (6.3), Eq. (6.4), Eq. (6.7):
   `benchmarkD`, `dualExpectation_benchmarkUtility`, `hasDerivAt_dualExpectation_benchmarkUtility`,
   `expectedUtilityConj_benchmarkUtility`, `expectedConcaveEnv_benchmarkUtility`,
   `hasDerivAt_expectedUtilityConj_benchmarkUtility`,
   `hasDerivAt_expectedConcaveEnv_benchmarkUtility`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -97,7 +97,7 @@ theorem benchmarkUtility_def (x : ℝ) :
     benchmarkUtility x =
       if x < 0 then ⊥
       else if x < 1 then (0 : EReal)
-      else ((Real.log x + 1 : ℝ) : EReal) := rfl
+      else ((Real.log x + 1 : ℝ) : EReal) := by rfl
 
 theorem benchmarkUtility_of_neg {x : ℝ} (hx : x < 0) :
     benchmarkUtility x = ⊥ := by
@@ -190,7 +190,7 @@ private lemma hasDerivAt_realVal_benchmarkUtility_of_one_lt {x : ℝ} (hx : 1 < 
   filter_upwards [Ioi_mem_nhds hx] with z (hz : 1 < z)
   exact realVal_benchmarkUtility_of_one_le hz.le
 
-/-- `benchmarkUtility` satisfies Assumption `\ref{assp:utility}` with left endpoint `L = 0`. -/
+/-- `benchmarkUtility` satisfies Assumption 1 with left endpoint `L = 0`. -/
 theorem isAdmissibleUtility_benchmarkUtility : IsAdmissibleUtility benchmarkUtility 0 := by
   have hne_top : ∀ x : ℝ, benchmarkUtility x ≠ ⊤ := fun x ↦ by
     rw [benchmarkUtility_def]
@@ -257,7 +257,7 @@ theorem isAdmissibleUtility_benchmarkUtility : IsAdmissibleUtility benchmarkUtil
 
 end BenchmarkUtilityDef
 
-/-! ### 2. Explicit Legendre–Fenchel Transforms (`\eqref{eq:ex Legendre transfrom}`) -/
+/-! ### 2. Explicit Legendre–Fenchel Transforms (Eq. (6.1)) -/
 
 section BenchmarkLegendreFenchel
 
@@ -303,7 +303,7 @@ theorem utilityConj_benchmarkUtility {y : ℝ} (hy : 0 < y) :
       exact hle
 
 /-- Explicit Legendre–Fenchel conjugate `V(y)` of `benchmarkUtility`
-(`\eqref{eq:ex Legendre transfrom}`). -/
+(Eq. (6.1)). -/
 theorem utilityConjReal_benchmarkUtility {y : ℝ} (hy : 0 < y) :
     utilityConjReal benchmarkUtility y = if y < 1 then -Real.log y else 0 := by
   rw [utilityConjReal_def, utilityConj_benchmarkUtility hy, EReal.toReal_coe]
@@ -345,7 +345,7 @@ theorem concaveEnv_benchmarkUtility {x : ℝ} (hx : 0 ≤ x) :
       nlinarith
 
 /-- Explicit concave envelope `U^{**}(x)` of `benchmarkUtility`
-(`\eqref{eq:ex Legendre transfrom}`). -/
+(Eq. (6.1)). -/
 theorem concaveEnvReal_benchmarkUtility {x : ℝ} (hx : 0 ≤ x) :
     concaveEnvReal benchmarkUtility x = if x ≤ 1 then x else Real.log x + 1 := by
   rw [concaveEnvReal_def, concaveEnv_benchmarkUtility hx, EReal.toReal_coe]
@@ -413,7 +413,7 @@ theorem concaveEnvRightSlope_benchmarkUtility {x : ℝ} (hx : 0 ≤ x) :
   · rw [concaveEnvRightSlope_eq_coe_rightDeriv isAdmissibleUtility_benchmarkUtility hxpos,
       concaveEnvRightDeriv_benchmarkUtility hxpos]
 
-/-- `benchmarkUtility` satisfies the envelope Inada condition (Assumption `\ref{assumoption 1}`). -/
+/-- `benchmarkUtility` satisfies the envelope Inada condition (Assumption 2). -/
 theorem hasEnvelopeInada_benchmarkUtility : HasEnvelopeInada benchmarkUtility 0 := by
   refine HasEnvelopeInada.of_tendsto_atTop isAdmissibleUtility_benchmarkUtility ?_
   refine tendsto_inv_atTop_zero.congr' ?_
@@ -421,7 +421,7 @@ theorem hasEnvelopeInada_benchmarkUtility : HasEnvelopeInada benchmarkUtility 0 
   rw [concaveEnvRightDeriv_benchmarkUtility (by linarith)]
   simp only [not_le.mpr hx, ↓reduceIte]
 
-/-- Explicit conjugate point `I(y)` of `benchmarkUtility` (`\eqref{eq:ex Legendre transfrom}`). -/
+/-- Explicit conjugate point `I(y)` of `benchmarkUtility` (Eq. (6.1)). -/
 theorem conjPoint_benchmarkUtility {y : ℝ} (hy : 0 < y) :
     conjPoint benchmarkUtility y = if y < 1 then y⁻¹ else 0 := by
   have hU := isAdmissibleUtility_benchmarkUtility
@@ -433,7 +433,8 @@ theorem conjPoint_benchmarkUtility {y : ℝ} (hy : 0 < y) :
     · rw [conjPoint_le_iff hU hInada hy (by rw [effDom_benchmarkUtility]; exact hinv_pos.le),
         concaveEnvRightSlope_benchmarkUtility hinv_pos.le]
       simp only [not_le.mpr hinv_gt, ↓reduceIte, inv_inv, le_refl]
-    · refine le_csInf ?_ fun x ⟨hxdom, hxslope⟩ ↦ ?_
+    · rw [conjPoint_def]
+      refine le_csInf ?_ fun x ⟨hxdom, hxslope⟩ ↦ ?_
       · refine ⟨y⁻¹, by rw [effDom_benchmarkUtility]; exact hinv_pos.le, ?_⟩
         rw [concaveEnvRightSlope_benchmarkUtility hinv_pos.le]
         simp only [not_le.mpr hinv_gt, ↓reduceIte, inv_inv, le_refl]
@@ -450,7 +451,7 @@ theorem conjPoint_benchmarkUtility {y : ℝ} (hy : 0 < y) :
     exact not_lt.mp hy1
 
 /-- Explicit conjugate dual point `Λ(x)` of `benchmarkUtility`
-(`\eqref{eq:ex Legendre transfrom}`). -/
+(Eq. (6.1)). -/
 theorem conjDualPoint_benchmarkUtility {x : ℝ} (hx : 0 ≤ x) :
     conjDualPoint benchmarkUtility x = if x ≤ 1 then 1 else x⁻¹ := by
   rcases eq_or_lt_of_le hx with rfl | hxpos
@@ -477,10 +478,11 @@ theorem conjDualPoint_benchmarkUtility {x : ℝ} (hx : 0 ≤ x) :
   · rw [conjDualPoint_eq_rightDeriv isAdmissibleUtility_benchmarkUtility
       hasEnvelopeInada_benchmarkUtility hxpos, concaveEnvRightDeriv_benchmarkUtility hxpos]
 
-/-- `benchmarkUtility` satisfies polynomial dual growth (Assumption `\ref{assp}`) with
+/-- `benchmarkUtility` satisfies polynomial dual growth (Assumption 3) with
 `δ = 1`, `C₀ = 1`, `M = 1`. -/
 theorem hasPolynomialDualGrowth_benchmarkUtility :
     HasPolynomialDualGrowth benchmarkUtility 0 := by
+  rw [hasPolynomialDualGrowth_def]
   refine ⟨1, 1, 1, zero_lt_one, zero_lt_one, Nat.one_pos, ?_, ?_⟩
   · intro y hy
     rw [conjPoint_benchmarkUtility hy.1]
@@ -527,7 +529,7 @@ theorem benchmarkUtilityLiteral_def (x : ℝ) :
     benchmarkUtilityLiteral x =
       if x < 0 then ⊥
       else if x ≤ 1 then (0 : EReal)
-      else ((Real.log x + 1 : ℝ) : EReal) := rfl
+      else ((Real.log x + 1 : ℝ) : EReal) := by rfl
 
 theorem effDom_benchmarkUtilityLiteral : effDom benchmarkUtilityLiteral = Set.Ici 0 := by
   ext x
@@ -560,7 +562,7 @@ theorem not_upperSemicontinuous_benchmarkUtilityLiteral :
   rw [hz_val, EReal.coe_lt_coe_iff] at hz_lt
   linarith [Real.log_pos hz_gt]
 
-/-- Consequently, the literal `[0, 1]`/`(1, ∞)` definition violates Assumption `\ref{assp:utility}`
+/-- Consequently, the literal `[0, 1]`/`(1, ∞)` definition violates Assumption 1
 (specifically upper semicontinuity at `x = 1`). -/
 theorem not_isAdmissibleUtility_benchmarkUtilityLiteral :
     ¬ IsAdmissibleUtility benchmarkUtilityLiteral 0 :=
@@ -639,7 +641,7 @@ theorem conjDualPoint_benchmarkUtilityLiteral_eq (x : ℝ) :
     concaveEnv_benchmarkUtilityLiteral_eq]
 
 /-- The concavification gap of `benchmarkUtilityLiteral` is `(0, 1]`, which is not open
-(contrasting with Lemma `\ref{lem:enve properties}`(c)). -/
+(contrasting with Lemma 3.1(c)). -/
 theorem concavificationGap_benchmarkUtilityLiteral :
     concavificationGap benchmarkUtilityLiteral = Set.Ioc 0 1 := by
   ext x
@@ -681,12 +683,13 @@ def benchmarkD (M : BlackScholesMarket d) (t y : ℝ) : ℝ :=
   dHat M t y⁻¹
 
 theorem benchmarkD_def (M : BlackScholesMarket d) (t y : ℝ) :
-    benchmarkD M t y = dHat M t y⁻¹ := rfl
+    benchmarkD M t y = dHat M t y⁻¹ := by rfl
 
 theorem benchmarkD_eq (M : BlackScholesMarket d) (t y : ℝ) :
     benchmarkD M t y =
       -(1 / (‖M.marketPriceOfRisk‖ * Real.sqrt (M.horizon - t))) *
-        (Real.log y⁻¹ + (M.rate + ‖M.marketPriceOfRisk‖ ^ 2 / 2) * (M.horizon - t)) := rfl
+        (Real.log y⁻¹ + (M.rate + ‖M.marketPriceOfRisk‖ ^ 2 / 2) * (M.horizon - t)) := by
+  rw [benchmarkD_def M, dHat_def M]
 
 /-- Derivative of `y ↦ d(t, y)` for `t < M.horizon` and `y > 0`. -/
 theorem hasDerivAt_benchmarkD (M : BlackScholesMarket d) (hθ : M.marketPriceOfRisk ≠ 0)
@@ -819,7 +822,7 @@ private lemma integral_Iio_sub_mul_gaussianPDFReal (m : ℝ) {v : ℝ≥0} (hv :
   field_simp [hrt_ne]
   rw [Real.sq_sqrt hvpos.le]
 
-/-- Closed-form Black–Scholes dual expectation `g(t, y)` (`\eqref{eq:ex g}`). -/
+/-- Closed-form Black–Scholes dual expectation `g(t, y)` (Eq. (6.3)). -/
 theorem dualExpectation_benchmarkUtility (M : BlackScholesMarket d)
     (hθ : M.marketPriceOfRisk ≠ 0) {t y : ℝ} (ht : t < M.horizon) (hy : 0 < y) :
     dualExpectation M benchmarkUtility t y = y⁻¹ * (1 - stdNormalCDF (benchmarkD M t y)) := by
@@ -852,11 +855,11 @@ theorem dualExpectation_benchmarkUtility (M : BlackScholesMarket d)
 theorem dualExpectation_benchmarkUtility_pos (M : BlackScholesMarket d)
     (hθ : M.marketPriceOfRisk ≠ 0) {t y : ℝ} (ht : t < M.horizon) (hy : 0 < y) :
     0 < dualExpectation M benchmarkUtility t y := by
-  rw [dualExpectation_benchmarkUtility M hθ ht hy]
+  rw [dualExpectation_benchmarkUtility M hθ ht hy, stdNormalCDF_def]
   exact mul_pos (inv_pos.mpr hy)
     (sub_pos.mpr (TauCeti.Probability.cdf_gaussianReal_lt_one 0 one_ne_zero (benchmarkD M t y)))
 
-/-- Explicit `y`-derivative of `dualExpectation M benchmarkUtility t` (`\eqref{eq:ex g deriv}`). -/
+/-- Explicit `y`-derivative of `dualExpectation M benchmarkUtility t` (Eq. (6.4)). -/
 theorem hasDerivAt_dualExpectation_benchmarkUtility (M : BlackScholesMarket d)
     (hθ : M.marketPriceOfRisk ≠ 0) {t y : ℝ} (ht : t < M.horizon) (hy : 0 < y) :
     HasDerivAt (dualExpectation M benchmarkUtility t)
@@ -884,8 +887,9 @@ theorem deriv_dualExpectation_benchmarkUtility_neg (M : BlackScholesMarket d)
     (hθ : M.marketPriceOfRisk ≠ 0) {t y : ℝ} (ht : t < M.horizon) (hy : 0 < y) :
     deriv (dualExpectation M benchmarkUtility t) y < 0 := by
   rw [(hasDerivAt_dualExpectation_benchmarkUtility M hθ ht hy).deriv]
-  have h1 : 0 < 1 - stdNormalCDF (benchmarkD M t y) :=
-    sub_pos.mpr (TauCeti.Probability.cdf_gaussianReal_lt_one 0 one_ne_zero (benchmarkD M t y))
+  have h1 : 0 < 1 - stdNormalCDF (benchmarkD M t y) := by
+    rw [stdNormalCDF_def]
+    exact sub_pos.mpr (TauCeti.Probability.cdf_gaussianReal_lt_one 0 one_ne_zero (benchmarkD M t y))
   have h2 : 0 < stdNormalPDF (benchmarkD M t y) /
       (‖M.marketPriceOfRisk‖ * Real.sqrt (M.horizon - t)) :=
     div_pos (stdNormalPDF_pos _) (logPricingSigma_pos M hθ ht)
@@ -945,7 +949,7 @@ theorem expectedUtilityConj_benchmarkUtility (M : BlackScholesMarket d)
   ring
 
 /-- Closed-form Black–Scholes expected concave-envelope payoff `𝔼[U^{**}(I(y Z_{t,T}))]`
-(`\eqref{eq:ex u}` as a function of `y`). -/
+(Eq. (6.2) as a function of `y`). -/
 theorem expectedConcaveEnv_benchmarkUtility (M : BlackScholesMarket d)
     (hθ : M.marketPriceOfRisk ≠ 0) {t y : ℝ} (ht : t < M.horizon) (hy : 0 < y) :
     expectedConcaveEnv M benchmarkUtility t y =
@@ -962,7 +966,7 @@ theorem expectedConcaveEnv_benchmarkUtility (M : BlackScholesMarket d)
   rw [hcancel]
   ring
 
-/-- Closed-form Black–Scholes expected primal payoff `𝔼[U(I(y Z_{t,T}))]` (`\eqref{eq:ex u}`). -/
+/-- Closed-form Black–Scholes expected primal payoff `𝔼[U(I(y Z_{t,T}))]` (Eq. (6.2)). -/
 theorem expectedRealVal_benchmarkUtility (M : BlackScholesMarket d)
     (hθ : M.marketPriceOfRisk ≠ 0) {t y : ℝ} (ht : t < M.horizon) (hy : 0 < y) :
     expectedRealVal M benchmarkUtility t y =
@@ -973,7 +977,7 @@ theorem expectedRealVal_benchmarkUtility (M : BlackScholesMarket d)
       hasEnvelopeInada_benchmarkUtility t hy,
     expectedConcaveEnv_benchmarkUtility M hθ ht hy]
 
-/-- Explicit `y`-derivative of `v(t, y)` (`\eqref{eq:ex v deriv}`). -/
+/-- Explicit `y`-derivative of `v(t, y)` (Eq. (6.7)). -/
 theorem hasDerivAt_expectedUtilityConj_benchmarkUtility (M : BlackScholesMarket d)
     (hθ : M.marketPriceOfRisk ≠ 0) {t y : ℝ} (ht : t < M.horizon) (hy : 0 < y) :
     HasDerivAt (expectedUtilityConj M benchmarkUtility t)
@@ -990,9 +994,8 @@ theorem hasDerivAt_expectedUtilityConj_benchmarkUtility (M : BlackScholesMarket 
     ((Real.hasDerivAt_log hy.ne').neg).add_const μ0
   have hpdf_d : HasDerivAt stdNormalPDF (-(benchmarkD M t y) * stdNormalPDF (benchmarkD M t y))
       (benchmarkD M t y) := by
-    change HasDerivAt (gaussianPDFReal 0 1) _ _
     have h := TauCeti.Probability.hasDerivAt_gaussianPDFReal 0 1 (benchmarkD M t y)
-    simpa [stdNormalPDF_def] using h
+    simpa [show stdNormalPDF = gaussianPDFReal 0 1 from funext stdNormalPDF_def] using h
   have h3 : HasDerivAt (fun w : ℝ ↦ σ * stdNormalPDF (benchmarkD M t w))
       (σ * ((-(benchmarkD M t y) * stdNormalPDF (benchmarkD M t y)) *
         (1 / (y * ‖M.marketPriceOfRisk‖ * Real.sqrt (M.horizon - t))))) y :=
@@ -1015,7 +1018,7 @@ theorem hasDerivAt_expectedUtilityConj_benchmarkUtility (M : BlackScholesMarket 
   field_simp [hy.ne', hnorm, hrt]
   ring
 
-/-- Explicit `y`-derivative of `𝔼[U^{**}(I(y Z_{t,T}))]` matching `\eqref{eq:ex u deriv}`. -/
+/-- Explicit `y`-derivative of `𝔼[U^{**}(I(y Z_{t,T}))]` matching Eq. (6.5). -/
 theorem hasDerivAt_expectedConcaveEnv_benchmarkUtility (M : BlackScholesMarket d)
     (hθ : M.marketPriceOfRisk ≠ 0) {t y : ℝ} (ht : t < M.horizon) (hy : 0 < y) :
     HasDerivAt (expectedConcaveEnv M benchmarkUtility t)
@@ -1032,19 +1035,22 @@ theorem hasDerivAt_expectedConcaveEnv_benchmarkUtility (M : BlackScholesMarket d
 
 theorem dualExpectation_benchmarkUtilityLiteral_eq (M : BlackScholesMarket d) (t y : ℝ) :
     dualExpectation M benchmarkUtilityLiteral t y = dualExpectation M benchmarkUtility t y := by
-  simp only [dualExpectation_def, conjPoint_benchmarkUtilityLiteral_eq]
+  simp only [dualExpectation_def M, conjPoint_benchmarkUtilityLiteral_eq]
 
 theorem expectedConcaveEnv_benchmarkUtilityLiteral_eq (M : BlackScholesMarket d) (t y : ℝ) :
     expectedConcaveEnv M benchmarkUtilityLiteral t y =
       expectedConcaveEnv M benchmarkUtility t y := by
-  simp only [expectedConcaveEnv_def, concaveEnvReal_def, concaveEnv_benchmarkUtilityLiteral_eq,
+  simp only [expectedConcaveEnv_def M, concaveEnvReal_def, concaveEnv_benchmarkUtilityLiteral_eq,
     conjPoint_benchmarkUtilityLiteral_eq]
 
 theorem expectedUtilityConj_benchmarkUtilityLiteral_eq (M : BlackScholesMarket d) (t y : ℝ) :
     expectedUtilityConj M benchmarkUtilityLiteral t y =
       expectedUtilityConj M benchmarkUtility t y := by
-  simp only [expectedUtilityConj_def, utilityConjReal_def, utilityConj_benchmarkUtilityLiteral_eq]
+  simp only [expectedUtilityConj_def M, utilityConjReal_def,
+    utilityConj_benchmarkUtilityLiteral_eq]
 
 end BenchmarkBlackScholes
+
+attribute [nolint defsWithUnderscore] benchmarkUtility benchmarkUtilityLiteral benchmarkD
 
 end Papers.arxiv_2604_14924

@@ -1,0 +1,29 @@
+✖ [7588/7594] Building Papers.arxiv_2606_24908.DujellaPetho (3.9s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2606_24908/DujellaPetho.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2606_24908/DujellaPetho.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2606_24908/DujellaPetho.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2606_24908/DujellaPetho.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2606_24908/DujellaPetho.setup.json --json
+error: Papers/arxiv_2606_24908/DujellaPetho.lean:36:0: Not a definitional equality: the left-hand side
+  distInt x
+is not definitionally equal to the right-hand side
+  |x - ↑(round x)|
+
+Note: This theorem is exported from the current module. This requires that all definitions that need to be unfolded to prove this theorem must be exposed.
+error: Papers/arxiv_2606_24908/DujellaPetho.lean:52:0: Not a definitional equality: the left-hand side
+  dujellaPethoEps M γ μ q
+is not definitionally equal to the right-hand side
+  distInt (μ * ↑q) - ↑M * distInt (γ * ↑q)
+
+Note: This theorem is exported from the current module. This requires that all definitions that need to be unfolded to prove this theorem must be exposed.
+error: Papers/arxiv_2606_24908/DujellaPetho.lean:121:65: Application type mismatch: The argument
+  Nat.cast_nonneg u
+has type
+  0 ≤ ↑u
+but is expected to have type
+  0 ≤ ↑u * γ - ↑v + μ
+in the application
+  abs_of_nonneg (Nat.cast_nonneg u)
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Real.instLE ↦ 2
+✔ [7590/7594] Built Papers.arxiv_2606_24908.MatveevBound (22s)
+Some required targets logged failures:
+- Papers.arxiv_2606_24908.DujellaPetho
+error: build failed

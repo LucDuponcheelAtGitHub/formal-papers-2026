@@ -11,25 +11,22 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.Polynomial.Eval.Defs
-public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.MeasureTheory.Function.L2Space
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Mathlib.MeasureTheory.Integral.Pi
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-public import Mathlib.Probability.Independence.Basic
 public import TauCeti.Analysis.InnerProductSpace.HilbertSchmidt.Basic
-public import TauCeti.Analysis.InnerProductSpace.HilbertSchmidt.Columns
 public import TauCeti.Analysis.InnerProductSpace.L2.Product
-public import TauCeti.Analysis.InnerProductSpace.OrthogonalFamily
-public import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.Basic
 public import TauCeti.MeasureTheory.Function.Lp.Star
+
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.InnerProductSpace.Adjoint
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Integral.Bochner.Set
+import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+import TauCeti.Analysis.InnerProductSpace.HilbertSchmidt.Columns
+import TauCeti.Analysis.InnerProductSpace.OrthogonalFamily
 
 /-!
 # Preliminaries: Function Spaces and Hilbert-Schmidt Integral Operators
@@ -56,7 +53,7 @@ Section 2).
   and non-negative definite kernels and orthogonality identities for rank-one tensor sums.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_00284
 
@@ -69,11 +66,12 @@ open scoped InnerProductSpace ENNReal NNReal Topology
 abbrev EuclideanDomain (d : ℕ) : Type := EuclideanSpace ℝ (Fin d)
 
 /-- Lebesgue measure restricted to a spatial domain $\mathcal{Q} \subseteq \mathbb{R}^d$. -/
+@[expose]
 noncomputable def qMeasure {d : ℕ} (Q : Set (EuclideanDomain d)) : Measure (EuclideanDomain d) :=
   volume.restrict Q
 
 theorem qMeasure_def {d : ℕ} (Q : Set (EuclideanDomain d)) :
-    qMeasure Q = volume.restrict Q := rfl
+    qMeasure Q = volume.restrict Q := by rfl
 
 scoped instance instSigmaFiniteQMeasure {d : ℕ} (Q : Set (EuclideanDomain d)) :
     SigmaFinite (qMeasure Q) :=
@@ -91,21 +89,23 @@ abbrev L2QQ {d : ℕ} (Q : Set (EuclideanDomain d)) : Type :=
 
 /-- The paper's inner product $\langle f, g \rangle = \int_{\mathcal{Q}} f(u)\overline{g(u)}\,du$
 on $L^2(\mathcal{Q})$, which is linear in the first argument and conjugate-linear in the second. -/
+@[expose]
 noncomputable def l2Inner {d : ℕ} {Q : Set (EuclideanDomain d)} (f g : L2Q Q) : ℂ :=
   ⟪g, f⟫_ℂ
 
 theorem l2Inner_def {d : ℕ} {Q : Set (EuclideanDomain d)} (f g : L2Q Q) :
-    l2Inner f g = ⟪g, f⟫_ℂ := rfl
+    l2Inner f g = ⟪g, f⟫_ℂ := by rfl
 
 /-- The Hilbert-Schmidt inner product $\langle K_1, K_2 \rangle_{\mathcal{S}} =
 \int_{\mathcal{Q} \times \mathcal{Q}} K_1(u,v)\overline{K_2(u,v)}\,du\,dv$ on
 $L^2(\mathcal{Q} \times \mathcal{Q})$, linear in the first argument and conjugate-linear in the
 second. -/
+@[expose]
 noncomputable def hsInner {d : ℕ} {Q : Set (EuclideanDomain d)} (K₁ K₂ : L2QQ Q) : ℂ :=
   ⟪K₂, K₁⟫_ℂ
 
 theorem hsInner_def {d : ℕ} {Q : Set (EuclideanDomain d)} (K₁ K₂ : L2QQ Q) :
-    hsInner K₁ K₂ = ⟪K₂, K₁⟫_ℂ := rfl
+    hsInner K₁ K₂ = ⟪K₂, K₁⟫_ℂ := by rfl
 
 variable {d : ℕ} {Q : Set (EuclideanDomain d)}
 
@@ -244,11 +244,12 @@ theorem l2Inner_star_star (f g : L2Q Q) : l2Inner (star f) (star g) = l2Inner g 
 
 /-- The rank-one tensor kernel $(f \otimes g)(u, v) = f(u)\overline{g(v)}$ in
 $L^2(\mathcal{Q} \times \mathcal{Q})$. -/
+@[expose]
 noncomputable def tensorKernel (f g : L2Q Q) : L2QQ Q :=
   MeasureTheory.Lp.prodMul f (star g)
 
 theorem tensorKernel_def (f g : L2Q Q) :
-    tensorKernel f g = MeasureTheory.Lp.prodMul f (star g) := rfl
+    tensorKernel f g = MeasureTheory.Lp.prodMul f (star g) := by rfl
 
 @[simp]
 theorem inner_tensorKernel (f₁ g₁ f₂ g₂ : L2Q Q) :
@@ -355,6 +356,7 @@ theorem norm_tensorKernel_self_sub_le (f g : L2Q Q) :
         ring
 
 /-- Continuous linear map sending `f` to the rank-one tensor kernel `f ⊗ g`. -/
+@[expose]
 noncomputable def tensorRightCLM (g : L2Q Q) : L2Q Q →L[ℂ] L2QQ Q :=
   (MeasureTheory.Lp.prodMulL (𝕜 := ℂ) (μ := qMeasure Q) (ν := qMeasure Q)).flip (star g)
 
@@ -377,6 +379,7 @@ private theorem tensorRightCLM_smul (c : ℂ) (g : L2Q Q) :
 /-- The continuous linear map $g \mapsto \mathcal{K}_K(g)$ associated to a kernel
 $K \in L^2(\mathcal{Q} \times \mathcal{Q})$ via the Riesz representation theorem, characterized by
 $\langle f, \mathcal{K}_K(g) \rangle_{\mathbb{C}} = \langle f \otimes g, K \rangle_{\mathbb{C}}$. -/
+@[expose]
 noncomputable def kernelCLM (K : L2QQ Q) : L2Q Q →L[ℂ] L2Q Q :=
   LinearMap.mkContinuous
     { toFun g := (InnerProductSpace.toDual ℂ (L2Q Q)).symm
@@ -453,6 +456,7 @@ theorem norm_kernelCLM_sub_le (K₁ K₂ : L2QQ Q) :
 
 /-- The continuous linear map $K \mapsto \mathcal{K}_K$ sending a kernel in
 $L^2(\mathcal{Q} \times \mathcal{Q})$ to its integral operator on $L^2(\mathcal{Q})$. -/
+@[expose]
 noncomputable def kernelCLMMap : L2QQ Q →L[ℂ] (L2Q Q →L[ℂ] L2Q Q) :=
   LinearMap.mkContinuous
     { toFun := kernelCLM
@@ -464,7 +468,7 @@ noncomputable def kernelCLMMap : L2QQ Q →L[ℂ] (L2Q Q →L[ℂ] L2Q Q) :=
       exact norm_kernelCLM_le K
 
 @[simp]
-theorem kernelCLMMap_apply (K : L2QQ Q) : kernelCLMMap K = kernelCLM K := rfl
+theorem kernelCLMMap_apply (K : L2QQ Q) : kernelCLMMap K = kernelCLM K := by rfl
 
 theorem norm_kernelCLMMap_le :
     ‖(kernelCLMMap : L2QQ Q →L[ℂ] (L2Q Q →L[ℂ] L2Q Q))‖ ≤ 1 :=
@@ -480,6 +484,7 @@ theorem kernelCLM_tensorKernel (φ ψ g : L2Q Q) :
 
 /-- Pointwise complex conjugation of a Hilbert basis of $L^2(\mathcal{Q})$ is again a Hilbert
 basis of $L^2(\mathcal{Q})$. -/
+@[expose]
 noncomputable def hilbertBasisStar {ι : Type*} (b : HilbertBasis ι ℂ (L2Q Q)) :
     HilbertBasis ι ℂ (L2Q Q) :=
   HilbertBasis.mkOfOrthogonalEqBot
@@ -551,6 +556,7 @@ theorem hilbertSchmidtEnergy_kernelCLM {ι : Type*} (K : L2QQ Q)
 
 /-- Predicate asserting that a continuous linear operator on $L^2(\mathcal{Q})$ has finite
 Hilbert-Schmidt energy. -/
+@[expose]
 def IsHilbertSchmidtOperator (T : L2Q Q →L[ℂ] L2Q Q) : Prop :=
   ∀ {ι : Type*} (b : HilbertBasis ι ℂ (L2Q Q)), T.hilbertSchmidtEnergy b ≠ ∞
 
@@ -578,6 +584,7 @@ theorem isCompactOperator_kernelCLM (K : L2QQ Q) :
 
 /-- A kernel $K \in L^2(\mathcal{Q} \times \mathcal{Q})$ is self-adjoint if its integral operator
 $\mathcal{K}_K$ is self-adjoint on $L^2(\mathcal{Q})$. -/
+@[expose]
 def IsSelfAdjointKernel (K : L2QQ Q) : Prop :=
   IsSelfAdjoint (kernelCLM K)
 
@@ -591,6 +598,7 @@ theorem isSelfAdjointKernel_iff (K : L2QQ Q) :
 /-- A kernel $K \in L^2(\mathcal{Q} \times \mathcal{Q})$ is non-negative definite if its integral
 operator $\mathcal{K}_K$ is self-adjoint and $\mathrm{Re}\langle \mathcal{K}_K f, f \rangle
 \ge 0$ for all $f \in L^2(\mathcal{Q})$. -/
+@[expose]
 def IsNonnegDefiniteKernel (K : L2QQ Q) : Prop :=
   IsSelfAdjointKernel K ∧ ∀ f : L2Q Q, 0 ≤ (l2Inner (kernelCLM K f) f).re
 

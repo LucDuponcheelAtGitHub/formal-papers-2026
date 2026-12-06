@@ -1,0 +1,13 @@
+eligible for public
+Build completed successfully (8612 jobs).
+ M Papers/arxiv_2610_15770/AbsoluteBound.lean
+ M Papers/arxiv_2610_15770/MainTheorem.lean
+ M Papers/arxiv_2610_15770/Preliminaries.lean
+ M Papers/arxiv_2610_15770/ReductionTools.lean
+ M Papers/arxiv_2610_15770/RepdigitPalindrome.lean
+ M Papers/arxiv_2610_15770/ThetaConvergents.lean
+ M README.md
+ M formalization.yaml
+ M google-status.yaml
+?? .gemini/
+?? google-audits/2026-12-06-mega-repair.yaml

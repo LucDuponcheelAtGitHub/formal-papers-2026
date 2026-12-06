@@ -2,8 +2,8 @@
 
 ## Formalization Notes
 
-The notes below record five minor statement discrepancies observed in the compiled LaTeX source
-(`Paper_2.2.tex`, `arXiv:2603.18580v1`), together with compiling
+The notes below record six minor statement discrepancies and boundary guards observed in the
+compiled LaTeX source (`Paper_2.2.tex`, `arXiv:2603.18580v1`), together with compiling
 Lean 4 counterexamples, inconsistency proofs, and amended statements in
 [`Papers.arxiv_2603_18580.Errata`](Papers/arxiv_2603_18580/Errata.lean).
 
@@ -18,14 +18,15 @@ Lean 4 counterexamples, inconsistency proofs, and amended statements in
   (including the down beat point $1$ in the two-point Sierpiński space). Even if
   $z \notin \{x, y\}$ is supplied, omitting $y \ne x$ allows $y = x$ as a unique witness in any
   discrete space of size at least $2$, where no point is a beat point.
-- **Counterexamples**: [`remark39_sierpinski_counterexample`](Papers/arxiv_2603_18580/Errata.lean#L109-L116) on
-  `Sierpinski` and [`remark39_bool_counterexample`](Papers/arxiv_2603_18580/Errata.lean#L122-L127) on discrete `Bool`
-  (with underlying proofs in [`PreorderAndProduct.lean`](Papers/arxiv_2603_18580/PreorderAndProduct.lean)).
+- **Counterexamples**: [`remark39_sierpinski_counterexample`](Papers/arxiv_2603_18580/Errata.lean#L136-L143) on
+  `Sierpinski`, [`remark39_bool_counterexample`](Papers/arxiv_2603_18580/Errata.lean#L149-L154) on discrete `Bool`,
+  and [`remark224_nonT0_counterexample`](Papers/arxiv_2603_18580/Errata.lean#L175-L274) on `example1Topology` and a
+  four-point non-$T_0$ space (showing both directions fail without `[T0Space X]`, even with
+  $y \ne x$ and $z \notin \{x, y\}$ restored).
 - **Amended formalization**: [`isDownBeatPoint_iff_furtherness`](Papers/arxiv_2603_18580/PreorderAndProduct.lean) and
   [`isUpBeatPoint_iff_furtherness`](Papers/arxiv_2603_18580/PreorderAndProduct.lean) restore the missing constraints
   $y \ne x$ and $z \ne x \land z \ne y$, under the standard finite $T_0$ hypothesis (`[T0Space X]`)
-  required for beat points in Barmak's framework (without $T_0$ separation, distinct
-  inseparable witnesses can satisfy the condition, so uniqueness `∃! y` need not hold).
+  required for beat points in Barmak's framework.
 
 ### 2. Connectedness of the symmetrized topology for nontrivial indiscrete spaces (Section 3.1, lines 623–624)
 
@@ -35,7 +36,7 @@ Lean 4 counterexamples, inconsistency proofs, and amended statements in
 - **Note**: When $X$ carries the indiscrete topology with $|X| > 1$,
   $\mathcal{T} = \mathcal{T}^{\mathrm{op}} = \overline{\mathcal{T}}$ is indiscrete and therefore
   connected.
-- **Counterexample**: [`symmTopology_indiscrete_counterexample`](Papers/arxiv_2603_18580/Errata.lean#L139-L146) on `Fin 2`
+- **Counterexample**: [`symmTopology_indiscrete_counterexample`](Papers/arxiv_2603_18580/Errata.lean#L286-L293) on `Fin 2`
   with the indiscrete topology `⊤`.
 - **Amended formalization**: [`not_connectedSpace_symm_of_not_indiscrete`](Papers/arxiv_2603_18580/InducedTopologyAndMatrix.lean)
   (and [`connectedSpace_symm_iff_indiscrete`](Papers/arxiv_2603_18580/InducedTopologyAndMatrix.lean)) require that $X$ not
@@ -51,10 +52,10 @@ Lean 4 counterexamples, inconsistency proofs, and amended statements in
 - **Counterexample**: On `subspaceCounterexampleTopology` on `Fin 3` (a finite $T_0$ space with
   open sets $\emptyset, \{0\}, \{2\}, \{0, 2\}, \{0, 1, 2\}$), taking $A = \{0\}$ and
   $Y = \{0, 1\}$ gives $\mathrm{rad}_X(\{0\}) = 2$ and $\mathrm{rad}_Y(\{0\}) = 1$:
-  [`t0Space_subspaceCounterexample`](Papers/arxiv_2603_18580/Errata.lean#L211-L228),
-  [`radius_subspaceCounterexample_singleton`](Papers/arxiv_2603_18580/Errata.lean#L288-L303),
-  [`radius_subtype_subspaceCounterexample_singleton`](Papers/arxiv_2603_18580/Errata.lean#L307-L365), and
-  [`not_radius_le_radius_subtype_counterexample`](Papers/arxiv_2603_18580/Errata.lean#L371-L377).
+  [`t0Space_subspaceCounterexample`](Papers/arxiv_2603_18580/Errata.lean#L358-L375),
+  [`radius_subspaceCounterexample_singleton`](Papers/arxiv_2603_18580/Errata.lean#L435-L450),
+  [`radius_subtype_subspaceCounterexample_singleton`](Papers/arxiv_2603_18580/Errata.lean#L454-L512), and
+  [`not_radius_le_radius_subtype_counterexample`](Papers/arxiv_2603_18580/Errata.lean#L518-L524).
 - **Amended formalization**: [`radius_le_radius_subtype_of_isOpen`](Papers/arxiv_2603_18580/CenterAndRadius.lean) proves
   $\mathrm{rad}_X(A) \le \mathrm{rad}_Y(A)$ under the additional hypothesis `IsOpen Y`.
 
@@ -68,11 +69,11 @@ Lean 4 counterexamples, inconsistency proofs, and amended statements in
   $\mathcal{T}$ (which includes $\{a, c\}$), $\Psi(a, \{c, d\}) = \min(1, 2) = 1$ and
   $\Psi(b, \{c, d\}) = \min(1, 2) = 1$, so $\mathrm{QCent}_X(\{a, b\}) = \{a, b\}$ and
   $\mathrm{Qrad}_X(\{a, b\}) = 1$.
-- **Verification**: [`not_closed_union_quasiExampleListedFamily`](Papers/arxiv_2603_18580/Errata.lean#L405-L425),
-  [`not_isTopology_quasiExampleListedFamily`](Papers/arxiv_2603_18580/Errata.lean#L428-L446),
-  [`quasiExampleTopology_eq_generateFrom`](Papers/arxiv_2603_18580/Errata.lean#L481-L511),
-  [`quasiExample_quasiCenter_eq`](Papers/arxiv_2603_18580/Errata.lean#L630-L645), and
-  [`quasiExample_quasiRadius_eq`](Papers/arxiv_2603_18580/Errata.lean#L648-L653).
+- **Verification**: [`not_closed_union_quasiExampleListedFamily`](Papers/arxiv_2603_18580/Errata.lean#L552-L572),
+  [`not_isTopology_quasiExampleListedFamily`](Papers/arxiv_2603_18580/Errata.lean#L575-L593),
+  [`quasiExampleTopology_eq_generateFrom`](Papers/arxiv_2603_18580/Errata.lean#L628-L658),
+  [`quasiExample_quasiCenter_eq`](Papers/arxiv_2603_18580/Errata.lean#L777-L792), and
+  [`quasiExample_quasiRadius_eq`](Papers/arxiv_2603_18580/Errata.lean#L795-L800).
 
 ### 5. Equal-radius shadow vanishing in unions of separated subsets (Section 4.2, Theorems 4.12(ii) and 4.13(ii), lines 974 and 1000)
 
@@ -99,7 +100,7 @@ Lean 4 counterexamples, inconsistency proofs, and amended statements in
   every finite topological space, making Theorem 4.13(ii) vacuously true.
 - **Verification**: [`centerShadow_eq_empty_of_radius_le`](Papers/arxiv_2603_18580/CenterAndRadius.lean) proves
   $\tilde{A} = \emptyset$ whenever $A, B$ are separated with $\mathrm{rad}_X(A) \le \mathrm{rad}_X(B)$,
-  and [`not_exists_thm226_ii_witness`](Papers/arxiv_2603_18580/Errata.lean) proves that no finite topological space admits
+  and [`not_exists_thm226_ii_witness`](Papers/arxiv_2603_18580/Errata.lean#L830-L840) proves that no finite topological space admits
   a witness to the hypotheses of Theorem 4.13(ii).
 - **Strengthened formalization**: [`radius_union_eq_of_radius_eq'`](Papers/arxiv_2603_18580/CenterAndRadius.lean) and
   [`center_union_eq_union_of_radius_eq`](Papers/arxiv_2603_18580/CenterAndRadius.lean) prove the equal-radius conclusions
@@ -109,6 +110,23 @@ Lean 4 counterexamples, inconsistency proofs, and amended statements in
   [`radius_union_eq_of_radius_eq`](Papers/arxiv_2603_18580/CenterAndRadius.lean),
   [`center_union_eq_of_radius_eq`](Papers/arxiv_2603_18580/CenterAndRadius.lean), and
   [`radius_union_lt_of_radius_eq`](Papers/arxiv_2603_18580/CenterAndRadius.lean).
+
+### 6. Positivity guard in the largest-ball characterization (Section 4.3, Theorem 4.18, lines 1084–1086)
+
+- **Source statement**: For a nonempty proper subset $A$ of a finite space $X$, Theorem 4.18 states
+  that the largest forward open balls of $X$ entirely contained in $A$ are those whose centers
+  belong to $\mathrm{QCent}_X(A)$ and whose radius equals $\mathrm{Qrad}_X(A)$.
+- **Note**: In the paper (Section 3, line 563), forward open balls $B^+(x, n)$ are indexed by
+  positive integers ($n \in \mathbb{N} = \mathbb{Z}_{\ge 1}$, i.e. $0 < n$). In the formalization,
+  when $\mathrm{Qrad}_X(A) = 0$ (which happens whenever $A^\circ = \emptyset$), the degenerate
+  radius-$0$ ball $\{y \in X \mid \Psi(x, y) < 0\} = \emptyset$ is vacuously contained in $A$
+  for every $x \in X$, including $x \notin A$.
+- **Witness**: [`largest_forwardBall_zero_counterexample`](Papers/arxiv_2603_18580/Errata.lean#L852-L876) on
+  `Sierpinski` with $A = \{1\}$ shows $\mathrm{Qrad}_X(A) = 0$ and $0 \notin \mathrm{QCent}_X(A)$
+  while $\{y \mid \Psi(0, y) < \mathrm{Qrad}_X(A)\} \subseteq A$.
+- **Amended formalization**: [`largest_forwardBall_subset_iff`](Papers/arxiv_2603_18580/CenterAndRadius.lean#L1417-L1447)
+  includes the positive-radius guard `0 < n` on ball containment and `0 < quasiRadius A` on the
+  converse characterization `... ↔ x ∈ quasiCenter A`.
 
 ## Source & Attribution
 
@@ -124,11 +142,10 @@ Lean 4 counterexamples, inconsistency proofs, and amended statements in
 
 This formalization covers all compiled mathematical definitions, lemmas, propositions, theorems, corollaries, remarks, and benchmark examples in `Paper_2.2.tex` (`arXiv:2603.18580v1`). All proofs are verified in Lean 4 (`v4.36.0`), formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, no conditional open conjectures, and no external axiomatized pillars.
 
-Minor statement discrepancies present in the compiled source preprint (and their compiling Lean counterexamples and amended statements) are recorded in `## Formalization Notes` and [`Papers.arxiv_2603_18580.Errata`](Papers/arxiv_2603_18580/Errata.lean).
+Minor statement discrepancies and boundary guards present in the compiled source preprint (and their compiling Lean counterexamples and amended statements) are recorded in `## Formalization Notes` and [`Papers.arxiv_2603_18580.Errata`](Papers/arxiv_2603_18580/Errata.lean).
 
 ## Module Structure & Source Correspondence
 
-- [`Papers/arxiv_2603_18580.lean`](Papers/arxiv_2603_18580/): Umbrella module re-exporting all formalization components.
 - [`Papers/arxiv_2603_18580/Furtherness.lean`](Papers/arxiv_2603_18580/Furtherness.lean): Section 2 (excluding Subsections 2.1–2.2):
   - Finite maximal nested sequences of open sets around a point (`NestedOpenSeq`), existence and open-superset interpolation (`exists_nestedOpenSeq`, `exists_nestedOpenSeq_eq_of_isOpen`), and step decomposition (`NestedOpenSeq.step_eq_union`, Lemma 2.10).
   - $\mathbb{N}$-valued and $\mathbb{R}$-valued furtherness (`furthernessNat`, `furtherness`), self-vanishing, cardinality upper bounds, $T_0$ separation (`t0Space_iff_furtherness_eq_zero_iff`, Theorem 2.6), minimal open set characterization (`nhdsKer_singleton_eq_setOf_furtherness_eq_zero`, Theorem 2.8), and open singleton criterion.
@@ -137,7 +154,7 @@ Minor statement discrepancies present in the compiled source preprint (and their
 - [`Papers/arxiv_2603_18580/PreorderAndProduct.lean`](Papers/arxiv_2603_18580/PreorderAndProduct.lean): Subsections 2.1 and 2.2:
   - Specialization preorder characterization (`specializes_iff_furthernessNat_eq_zero`), continuity criterion (`continuous_iff_furtherness_eq_zero`, Proposition 2.18), homotopy and contractibility criteria (`homotopic_of_furtherness_eq_zero`, Proposition 2.19; `contractibleSpace_of_exists_furtherness_eq_zero`, Proposition 2.20).
   - $T_0$ separation quotient $X / {\sim}$, homotopy equivalence (`separationQuotientHomotopyEquiv`, Proposition 2.21), preservation of furtherness (`furthernessNat_separationQuotient`, Theorem 2.22), and quotient minimal-open-set formula (`furthernessNat_eq_ncard_sdiff_separationQuotient`, Corollary 2.23).
-  - Down/up beat points and minimal finite spaces (`IsDownBeatPoint`, `IsUpBeatPoint`, `IsMinimalFiniteSpace`), repaired furtherness characterizations (`isDownBeatPoint_iff_furtherness`, `isUpBeatPoint_iff_furtherness`), and the rigidity proposition (`continuousMap_eq_id_of_isMinimalFiniteSpace`, Proposition 2.25).
+  - Down/up beat points and minimal finite spaces (`IsDownBeatPoint`, `IsUpBeatPoint`, `IsMinimalFiniteSpace`, `exists_nonDiscrete_isMinimalFiniteSpace`), repaired furtherness characterizations (`isDownBeatPoint_iff_furtherness`, `isUpBeatPoint_iff_furtherness`), and the rigidity proposition (`continuousMap_eq_id_of_isMinimalFiniteSpace`, Proposition 2.25).
   - Furtherness-preserving maps (`IsFurthernessPreserving`), binary product formulas (`furthernessNat_prod_of_t0`, Theorem 2.27; `furthernessNat_prod`, Theorem 2.29), quotient product homeomorphisms (`separationQuotientProdHomeomorph`, `separationQuotientPiHomeomorph`), finite indexed product formula (`furthernessNat_pi`, Corollary 2.30), and the Sierpiński product benchmark (Example 2.28).
 - [`Papers/arxiv_2603_18580/InducedTopologyAndMatrix.lean`](Papers/arxiv_2603_18580/InducedTopologyAndMatrix.lean): Section 3:
   - Forward and backward open balls (`forwardBall`, `backwardBall`), basis and topology generation theorems (`generateFrom_forwardBalls_eq`, Theorem 3.1; `generateFrom_backwardBalls_eq_opposite`, Theorem 3.2) for the underlying and opposite topologies (`oppositeTopology`).
@@ -148,4 +165,4 @@ Minor statement discrepancies present in the compiled source preprint (and their
   - Center and radius of subsets (`center`, `radius`), nonemptiness, clopen characterization (`radius_eq_top_iff_isClopen`), interior/boundary criteria (`center_eq_self_and_radius_eq_zero_of_interior_eq_empty`, Theorem 4.7; `center_subset_interior_and_radius_pos`, Theorem 4.8; `interior_eq_empty_iff_radius_eq_zero`; `radius_pos_of_isOpen`, Corollary 4.9), monotonicity under `interior`, `closure`, and open subspaces (`radius_le_radius_interior`, `radius_le_radius_closure`, Theorem 4.11; `radius_le_radius_subtype_of_isOpen`), and concrete examples (`Example1.center_pair`, `Example2.center_pair`, `Example2.not_isClosed_center_pair`).
   - Center and radius of binary and finite unions of separated nonclopen subsets (`IsSeparatedSets`, `centerShadow`, `shadowFin`, `maxIndex`; Theorems 4.12, 4.13, and 4.14, plus `centerShadow_eq_empty_of_radius_le`, `radius_union_eq_of_radius_eq'`, and `center_union_eq_union_of_radius_eq` showing that the equal-radius shadow vanishes and Theorem 4.13(ii) is vacuously satisfied).
   - Quasi-center and quasi-radius (`quasiCenter`, `quasiRadius`) and characterization of largest forward open balls contained in a nonempty proper subset (`largest_forwardBall_subset_iff`, Theorem 4.18).
-- [`Papers/arxiv_2603_18580/Errata.lean`](Papers/arxiv_2603_18580/Errata.lean): Compiling Lean counterexamples, inconsistency proofs, and links to amended statements for the five compiled-source discrepancies listed in `## Formalization Notes`.
+- [`Papers/arxiv_2603_18580/Errata.lean`](Papers/arxiv_2603_18580/Errata.lean): Compiling Lean counterexamples, inconsistency proofs, and links to amended statements for the six compiled-source discrepancies and boundary guards listed in `## Formalization Notes`.

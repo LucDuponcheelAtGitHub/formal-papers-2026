@@ -84,15 +84,15 @@ free-algebra, and finite-sequence carriers (`Matrix (Fin d) (Fin d) ℂ`,
 
 * Source file `Noncommutative_algebraic_sets_are_not_generically_nc_manifolds_new.tex`
   in `arXiv:2610.33425v1`:
-  * Section 1, Lemma `\label{q ru}` (`lines 103–105`) and Section 4, `Theorem [commutative case]`
+  * Section 1, Lemma 1.1 (`lines 103–105`) and Section 4, Theorem 4.1
     (`lines 428–435`): `commZeroCoordsAt_qCommutatorPoly_one_dim_ge_six`,
     `commZeroCoordsAt_qCommutatorPoly_one_dim_ne_sq`,
     `ncZeroCoordsAt_qCommutatorPoly_neg_one_eq`,
     `ncZeroCoordsAt_qCommutatorPoly_neg_one_pow_four_dim_ne`.
-  * Section 1, Lemma `\label{q nru}` (`lines 107–109`):
+  * Section 1, Lemma 1.2 (`lines 107–109`):
     `ncZeroCoordsAt_qCommutatorPoly_zero_dim_ge_five`,
     `ncZeroCoordsAt_qCommutatorPoly_zero_dim_ne_sq`.
-  * Section 1, Theorem `\label{main}` (`lines 111–118`) and Section 4, proof of `\label{main}`
+  * Section 1, Theorem 1.3 (`lines 111–118`) and Section 4, proof of Theorem 1.3
     (`lines 448–458`): `ncZeroCoordsAt_homQuadFreePoly_reducible_dim_ge_five`,
     `ncZeroCoordsAt_homQuadFreePoly_reducible_counterexample`,
     `exists_noncommuting_mem_ncZeroLocusAt_homQuadFreePoly_disc_zero`,
@@ -100,30 +100,30 @@ free-algebra, and finite-sequence carriers (`Matrix (Fin d) (Fin d) ℂ`,
     `ncZeroCoordsAt_homQuadFreePoly_disc_zero_dim_ne_sq`,
     `ncZeroCoordsAt_homQuadFreePoly_commutator_eq`,
     `ncZeroCoordsAt_homQuadFreePoly_commutator_counterexample`.
-  * Section 3, Lemma `\label{inequality}` (`lines 195–201`):
+  * Section 3, Lemma 3.3 (`lines 195–201`):
     `sum_min_eq_twice_cross_of_perm_pos_ne`,
     `sum_min_eq_twice_cross_of_zero_pad_length_ne`.
 
 ## Formalization Notes
 
-* Lemma `\label{q ru}` (`lines 103–105`) and `Theorem [commutative case]` (`lines 428–430`) of
+* Lemma 1.1 (`lines 103–105`) and Theorem 4.1 (`lines 428–430`) of
   `arXiv:2610.33425v1`: the noncommutative formula `d² + ⌊d / n⌋` requires `n` to be the primitive
   multiplicative order of `q` (`IsPrimitiveRoot q n`), and the commutative formula `d²` requires
   `q ≠ 1` (since line 432 divides `(1 - q) Y X = 0` by `1 - q`).
-* Lemma `\label{q nru}` (`lines 107–109`): the noncommutative dimension `d²` for `q` not a root of
+* Lemma 1.2 (`lines 107–109`): the noncommutative dimension `d²` for `q` not a root of
   unity requires `q ≠ 0` (at `q = 0`, `X Y = 0` has dimension exceeding `d²` for `d ≥ 2`).
-* Theorem `\label{main}` (`lines 111–118`): as used explicitly in its proof (`line 457`), the
+* Theorem 1.3 (`lines 111–118`): as used explicitly in its proof (`line 457`), the
   homogeneous quadratic polynomial `a X² + b X Y + c Y X + d Y²` must be irreducible in
   `ℂ⟨X, Y⟩` (`a d ≠ b c`); in particular, in case (iii) (`Δ = 0`), irreducibility excludes `b = c`,
   where `(α X + β Y)² = 0` admits non-commuting nilpotent differences and dimension `> d²` for
   `d ≥ 2`, while the dimension statement `d²` additionally requires `a ≠ 0 ∨ d ≠ 0` (at `a = d = 0`,
   `X Y - Y X = 0` is the commuting variety with dimension `≥ 6` at `d = 2`).
-* Lemma `\label{inequality}` (`line 200`): equality in the pairwise-minimum sum holds up to
+* Lemma 3.3 (`line 200`): equality in the pairwise-minimum sum holds up to
   appending zeros and permuting positive entries (as noted at the start of the proof on `line 204`),
   characterized by `sum_min_self_add_sum_min_self_eq_iff` in `SequenceInequalities.lean`.
 -/
 
-@[expose] public section
+public section
 
 open AlgebraicGeometry Matrix Order Set TopologicalSpace Topology
 
@@ -133,7 +133,7 @@ namespace Papers.arxiv_2610_33425
 
 /-- The free `q`-commutator polynomial $X_0 X_1 - q X_1 X_0 \in \mathbb{C}\langle X_0, X_1 \rangle$.
 -/
-noncomputable def qCommutatorPoly (q : ℂ) : FreeAlgebra ℂ (Fin 2) :=
+@[expose] noncomputable def qCommutatorPoly (q : ℂ) : FreeAlgebra ℂ (Fin 2) :=
   FreeAlgebra.ι ℂ 0 * FreeAlgebra.ι ℂ 1 - q • (FreeAlgebra.ι ℂ 1 * FreeAlgebra.ι ℂ 0)
 
 /-- Definitional expansion of `qCommutatorPoly`. -/
@@ -154,7 +154,7 @@ theorem lift_qCommutatorPoly {d : ℕ} (q : ℂ) (x : Fin 2 → Matrix (Fin d) (
 
 /-- The general homogeneous degree-`2` free polynomial
 $a X_0^2 + b X_0 X_1 + c X_1 X_0 + d X_1^2 \in \mathbb{C}\langle X_0, X_1 \rangle$. -/
-noncomputable def homQuadFreePoly (a b c d : ℂ) : FreeAlgebra ℂ (Fin 2) :=
+@[expose] noncomputable def homQuadFreePoly (a b c d : ℂ) : FreeAlgebra ℂ (Fin 2) :=
   a • (FreeAlgebra.ι ℂ 0 * FreeAlgebra.ι ℂ 0) +
     b • (FreeAlgebra.ι ℂ 0 * FreeAlgebra.ι ℂ 1) +
     c • (FreeAlgebra.ι ℂ 1 * FreeAlgebra.ι ℂ 0) +
@@ -183,7 +183,7 @@ theorem lift_homQuadFreePoly {n : ℕ} (a b c d : ℂ) (x : Fin 2 → Matrix (Fi
 
 /-- Level-`d` noncommutative zero locus of `S ⊆ FreeAlgebra ℂ (Fin 2)` (`[NeZero d]`) represented
 in the affine coordinate space `Fin 2 × Fin d × Fin d → ℂ`. -/
-def ncZeroCoordsAt (d : ℕ) [NeZero d] (S : Set (FreeAlgebra ℂ (Fin 2))) :
+@[expose] def ncZeroCoordsAt (d : ℕ) [NeZero d] (S : Set (FreeAlgebra ℂ (Fin 2))) :
     Set (Fin 2 × Fin d × Fin d → ℂ) :=
   {z | (fun r : Fin 2 ↦ Matrix.of fun i j : Fin d ↦ z (r, i, j)) ∈
     ncZeroLocusAt ⟨d, NeZero.pos d⟩ S}
@@ -205,7 +205,7 @@ theorem mem_ncZeroCoordsAt_iff {d : ℕ} [NeZero d] {S : Set (FreeAlgebra ℂ (F
 
 /-- Level-`d` commutative zero locus of `S ⊆ FreeAlgebra ℂ (Fin 2)` (`[NeZero d]`) represented in
 the affine coordinate space `Fin 2 × Fin d × Fin d → ℂ`. -/
-def commZeroCoordsAt (d : ℕ) [NeZero d] (S : Set (FreeAlgebra ℂ (Fin 2))) :
+@[expose] def commZeroCoordsAt (d : ℕ) [NeZero d] (S : Set (FreeAlgebra ℂ (Fin 2))) :
     Set (Fin 2 × Fin d × Fin d → ℂ) :=
   {z | (fun r : Fin 2 ↦ Matrix.of fun i j : Fin d ↦ z (r, i, j)) ∈
     commZeroLocusAt ⟨d, NeZero.pos d⟩ S}
@@ -867,5 +867,8 @@ theorem sum_min_eq_twice_cross_of_zero_pad_length_ne :
         2 * ∑ i : Fin 1, ∑ j : Fin 2, min (m i) (n j) := by
   dsimp only
   exact ⟨by decide, by decide⟩
+
+attribute [nolint defsWithUnderscore]
+  qCommutatorPoly homQuadFreePoly ncZeroCoordsAt commZeroCoordsAt
 
 end Papers.arxiv_2610_33425

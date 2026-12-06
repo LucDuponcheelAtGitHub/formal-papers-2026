@@ -37,8 +37,9 @@ extension to the real order-six quantum Latin square `Φ₂₉`:
 ## Source correspondence
 
 From `QLS6_cardinality_29.tex` (`arXiv:2608.12607`), Section 3:
-- Proposition : `V29Entry_row_orthonormal`, `V29Entry_col_orthonormal`, `V29`.
-- Equation : `Phi29`, `Phi29_isReal`, `Phi29_card_eq_one_add`.
+- Proposition 3.1 (`QLS6_cardinality_29.tex:429-431`): `V29Entry_row_orthonormal`,
+  `V29Entry_col_orthonormal`, `V29`.
+- Eq. (26) (`QLS6_cardinality_29.tex:514-519`): `Phi29`, `Phi29_isReal`, `Phi29_card_eq_one_add`.
 
 ## Formalization Notes
 
@@ -518,6 +519,7 @@ theorem V29Entry_col_orthonormal :
 /-! ### Packaging `V₂₉` and `Φ₂₉` -/
 
 /-- The order-six real punctured orthonormal array `V₂₉` in `ℝ⁵`. -/
+@[nolint defsWithUnderscore]
 noncomputable def V29 : PuncturedOrthonormalArray ℝ 6 :=
   ⟨V29Entry, V29Entry_row_orthonormal, V29Entry_col_orthonormal⟩
 
@@ -527,6 +529,7 @@ theorem V29_entries (i j : Fin 6) (hij : i ≠ j) :
   rfl
 
 /-- The real order-six quantum Latin square `Φ₂₉` obtained by diagonal extension of `V₂₉`. -/
+@[nolint defsWithUnderscore]
 noncomputable def Phi29 : QuantumLatinSquare 6 :=
   diagonalExtension (by omega) V29.toComplex
 

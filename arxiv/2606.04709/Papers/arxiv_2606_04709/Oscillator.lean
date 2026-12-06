@@ -51,21 +51,21 @@ Comparison with Weighted-Sum Formulations* (`arXiv:2606.04709`).
 
 From `journal_paper.tex` (`arXiv:2606.04709`):
 
-- `\label{subsec:hopf_motif}`, `\label{eq:hopf_xstar}`:
+- Section 7.1, Eq. (65)–(66) (`journal_paper.tex:2556–2614`):
   `twoGeneOscillatorW`, `twoGeneOscillator`, `twoGeneOscillator_isUnitMagnitude`,
   `twoGeneOscillator_inDegree`, `twoGeneOscillator_isSelfConsistent`,
   `twoGeneOscillator_canonicalEquilibrium`.
-- `\label{subsec:hopf_four}`, `\label{eq:hopf_prod_A}`–`\label{eq:hopf_sam}`:
+- Section 7.2, Eq. (67)–(71) (`journal_paper.tex:2624–2674`):
   `twoGeneOscillator_prodVecField_apply`, `twoGeneOscillator_bcwVecField_apply`,
   `twoGeneOscillator_wgtVecField_apply`, `twoGeneOscillator_samuilikVecField_apply`.
-- `\label{subsec:hopf_equilibria}`:
+- Section 7.3 (`journal_paper.tex:2686–2720`):
   `twoGeneOscillator_shared_equilibrium`, `twoGeneOscillator_wgt_equilibrium_mismatch`,
   `twoGeneOscillator_samuilik_half_eq_iff`, `twoGeneOscillator_samuilik_eq_iff`.
-- `\label{subsec:hopf_linearisation}`,
-  `\label{eq:hopf_threshold_bcw}`: `hopfThresholdProd`, `hopfThresholdBcw`,
+- Section 7.4, Eq. (74)–(75) (`journal_paper.tex:2722–2794`):
+  `hopfThresholdProd`, `hopfThresholdBcw`,
   `twoGeneOscillator_prodJacobian`, `twoGeneOscillator_bcwJacobian`,
   `twoGeneOscillator_eigenvalues`, `twoGeneOscillator_hurwitz_bifurcation`.
-- `\label{subsec:hopf_numerics}`, `\label{subsec:hopf_takeaway}`:
+- Sections 7.5–7.6 (`journal_paper.tex:2795–2906`):
   `twoGeneOscillatorNum`, `twoGeneOscillatorNum_analysis`.
 
 ## Formalization Notes
@@ -73,7 +73,7 @@ From `journal_paper.tex` (`arXiv:2606.04709`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Matrix Polynomial Set
 open scoped BigOperators Topology
@@ -87,6 +87,7 @@ section OscillatorMotif
 /-- Signed regulatory wiring `W = [[1, -1], [1, 1]]` for the 2-gene motif (`subsec:hopf_motif`):
 gene `0` (`A`) self-activates and is repressed by `1` (`B`); gene `1` (`B`) is activated by `0`
 and self-activates. -/
+@[expose, nolint defsWithUnderscore]
 def twoGeneOscillatorW : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 then (if j = 0 then 1 else -1) else 1
 
@@ -94,6 +95,7 @@ def twoGeneOscillatorW : Matrix (Fin 2) (Fin 2) ℝ :=
 `eq:hopf_thetaAB`): uniform degradation `γ`, synthesis rates `κA, κB`, steepness `lam`, and
 self-consistent thresholds `θA = κA / (4 γ)` (on regulator `0`) and `θB = κB / (4 γ)`
 (on regulator `1`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def twoGeneOscillator (κA κB γ lam : ℝ) : RegulatoryNetwork 2 where
   κ := fun i ↦ if i = 0 then κA else κB
   γ := fun _ ↦ γ
@@ -433,6 +435,7 @@ private lemma matrix_finTwo_isHurwitzStable_iff (M : Matrix (Fin 2) (Fin 2) ℝ)
 
 /-- Synthesis-weighted interaction matrix `K W` for `K = diag(κA, κB)` and `W = [[1, -1], [1, 1]]`
 (`subsec:hopf_linearisation`). -/
+@[nolint defsWithUnderscore]
 def twoGeneOscillatorCoeffMatrix (κA κB : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.diagonal (fun i ↦ if i = 0 then κA else κB) * twoGeneOscillatorW
 
@@ -478,10 +481,12 @@ theorem moderate_asymmetry_iff {κA κB : ℝ} (hκB : 0 < κB) :
 
 /-- Product-of-logistics Hopf threshold `λ^{prod}_{Hopf} = 16 γ / (κA + κB)`
 (`eq:hopf_threshold_prod`). -/
+@[nolint defsWithUnderscore]
 noncomputable def hopfThresholdProd (κA κB γ : ℝ) : ℝ := 16 * γ / (κA + κB)
 
 /-- Bias-corrected weighted Hopf threshold `λ^{bcw}_{Hopf} = 32 γ / (3 (κA + κB))`
 (`eq:hopf_threshold_bcw`). -/
+@[nolint defsWithUnderscore]
 noncomputable def hopfThresholdBcw (κA κB γ : ℝ) : ℝ := 32 * γ / (3 * (κA + κB))
 
 /-- The bcw Hopf threshold is exactly `2 / 3` of the product Hopf threshold. -/
@@ -490,11 +495,13 @@ theorem hopfThresholdBcw_eq_two_thirds_prod (κA κB γ : ℝ) :
   rw [hopfThresholdBcw, hopfThresholdProd, div_eq_mul_inv, div_eq_mul_inv, mul_inv]; ring
 
 /-- Closed-form eigenvalue `μ^{prod}_±` (`s = ±1`) of the product Jacobian at `x^*`. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoGeneOscillatorEigProd (κA κB γ lam s : ℝ) : ℂ :=
   (((-γ + lam * (κA + κB) / 16 : ℝ) : ℂ)) +
     (s : ℂ) * Complex.I * (((lam * Real.sqrt (8 * κA * κB - (κA + κB) ^ 2) / 16 : ℝ) : ℂ))
 
 /-- Closed-form eigenvalue `μ^{bcw}_±` (`s = ±1`) of the bcw Jacobian at `x^*`. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoGeneOscillatorEigBcw (κA κB γ lam s : ℝ) : ℂ :=
   (((-γ + 3 * lam * (κA + κB) / 32 : ℝ) : ℂ)) +
     (s : ℂ) * Complex.I * (((3 * lam * Real.sqrt (8 * κA * κB - (κA + κB) ^ 2) / 32 : ℝ) : ℂ))
@@ -785,6 +792,7 @@ section NumericalIllustration
 
 /-- Concrete benchmark oscillator parameters (`subsec:hopf_numerics`):
 `κA = 1`, `κB = 11 / 10` (`1.1`), `γ = 1`, and `lam = 13 / 2` (`6.5`). -/
+@[nolint defsWithUnderscore]
 noncomputable def twoGeneOscillatorNum : RegulatoryNetwork 2 :=
   twoGeneOscillator 1 (11 / 10) 1 (13 / 2)
 

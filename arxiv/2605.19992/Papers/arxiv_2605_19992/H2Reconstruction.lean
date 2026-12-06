@@ -36,7 +36,7 @@ open TauCeti (W1p Wkp)
 /-! ### Section 1: Canonical $H^2(0, 1)$ inverse and classical-to-$H^2$ reconstruction -/
 
 theorem memH2_iff_exists_valH2L (z : ScalarL2) :
-    MemH2 z ↔ ∃ w : SobolevH2_01, valH2L w = z :=
+    MemH2 z ↔ ∃ w : SobolevH201, valH2L w = z :=
   ⟨fun ⟨w, hw⟩ ↦ ⟨w, Lp.ext (by rw [valH2L_apply]; exact hw)⟩,
     fun ⟨w, hw⟩ ↦ ⟨w, by rw [← valH2L_apply, hw]⟩⟩
 
@@ -44,20 +44,20 @@ private lemma dite_true_eq {α : Type*} {P : Prop} [Decidable P] (hP : P) (f : P
     (g : ¬P → α) : dite P f g = f hP := by
   split_ifs; rfl
 
-/-- Canonical right-inverse to `valH2L` on `MemH2`, yielding `SobolevH2_01` trajectories from
+/-- Canonical right-inverse to `valH2L` on `MemH2`, yielding `SobolevH201` trajectories from
 domain-valued $L^2$ evolutions. -/
-def h2OfL2 (z : ScalarL2) : SobolevH2_01 := by
-  classical exact if h : ∃ w : SobolevH2_01, valH2L w = z then h.choose else 0
+def h2OfL2 (z : ScalarL2) : SobolevH201 := by
+  classical exact if h : ∃ w : SobolevH201, valH2L w = z then h.choose else 0
 
-theorem h2OfL2_valH2L (w : SobolevH2_01) : h2OfL2 (valH2L w) = w := by
+theorem h2OfL2_valH2L (w : SobolevH201) : h2OfL2 (valH2L w) = w := by
   classical
-  have h : ∃ w' : SobolevH2_01, valH2L w' = valH2L w := ⟨w, rfl⟩
+  have h : ∃ w' : SobolevH201, valH2L w' = valH2L w := ⟨w, rfl⟩
   rw [h2OfL2, dite_true_eq h]
   exact valH2L_injective h.choose_spec
 
 theorem valH2L_h2OfL2 {z : ScalarL2} (hz : MemH2 z) : valH2L (h2OfL2 z) = z := by
   classical
-  have h : ∃ w : SobolevH2_01, valH2L w = z := (memH2_iff_exists_valH2L z).mp hz
+  have h : ∃ w : SobolevH201, valH2L w = z := (memH2_iff_exists_valH2L z).mp hz
   rw [h2OfL2, dite_true_eq h]
   exact h.choose_spec
 
@@ -301,7 +301,7 @@ theorem trackingBoundaryB2_def {N : ℕ} [NeZero N] (P : MASParams N)
 
 /-- $H^2(0, 1)$-valued quadratic lifting for the tracking-error system. -/
 def trackingLiftH2 {N : ℕ} [NeZero N] (P : MASParams N) (q d₀ d₁ qHatTrace : Fin N → ℝ → ℝ)
-    (i : Fin N) (t : ℝ) : SobolevH2_01 :=
+    (i : Fin N) (t : ℝ) : SobolevH201 :=
   quadLiftH2 (trackingBoundaryQH2 q d₀ qHatTrace i) (trackingBoundaryB2 P q d₀ d₁ qHatTrace i) t
 
 theorem trackingLiftH2_def {N : ℕ} [NeZero N] (P : MASParams N)
@@ -414,8 +414,8 @@ theorem evalOneDerivH2L_trackingLiftH2 {N : ℕ} [NeZero N] (P : MASParams N)
     evalOneH2L_quadLiftH2, trackingBoundaryQH2, trackingBoundaryQH2]
 
 theorem IsH2TrackingErrorSolution.toIsInhomogeneousClassicalSolution {N : ℕ} [NeZero N]
-    {P : MASParams N} {uTilde : Fin N → ℝ → SobolevH2_01} {qHatTrace : Fin N → ℝ → ℝ}
-    {fL2 : Fin N → ℝ → ScalarL2} {q d₀ d₁ : Fin N → ℝ → ℝ} {uTilde₀ : Fin N → SobolevH2_01}
+    {P : MASParams N} {uTilde : Fin N → ℝ → SobolevH201} {qHatTrace : Fin N → ℝ → ℝ}
+    {fL2 : Fin N → ℝ → ScalarL2} {q d₀ d₁ : Fin N → ℝ → ℝ} {uTilde₀ : Fin N → SobolevH201}
     (hsol : IsH2TrackingErrorSolution P uTilde qHatTrace fL2 q d₀ d₁ uTilde₀)
     (hq : ∀ i, IsC1OnIci (q i)) (hd₀ : ∀ i, IsC1OnIci (d₀ i)) (hd₁ : ∀ i, IsC1OnIci (d₁ i))
     (hqHat : ∀ i, IsC1OnIci (qHatTrace i)) :
@@ -474,8 +474,8 @@ private lemma zero_classical_solution {X : Type*} [NormedAddCommGroup X] [Normed
 
 /-- Unconditional $H^2 \cap C^1_t$ uniqueness for Theorem 4.1. -/
 theorem theorem_4_1_h2_uniqueness {N : ℕ} [NeZero N] (P : MASParams N)
-    {uTilde₁ uTilde₂ : Fin N → ℝ → SobolevH2_01} {qHatTrace : Fin N → ℝ → ℝ}
-    {fL2 : Fin N → ℝ → ScalarL2} {q d₀ d₁ : Fin N → ℝ → ℝ} {uTilde₀ : Fin N → SobolevH2_01}
+    {uTilde₁ uTilde₂ : Fin N → ℝ → SobolevH201} {qHatTrace : Fin N → ℝ → ℝ}
+    {fL2 : Fin N → ℝ → ScalarL2} {q d₀ d₁ : Fin N → ℝ → ℝ} {uTilde₀ : Fin N → SobolevH201}
     (h₁ : IsH2TrackingErrorSolution P uTilde₁ qHatTrace fL2 q d₀ d₁ uTilde₀)
     (h₂ : IsH2TrackingErrorSolution P uTilde₂ qHatTrace fL2 q d₀ d₁ uTilde₀)
     {i : Fin N} {t : ℝ} (ht : 0 ≤ t) : uTilde₁ i t = uTilde₂ i t := by
@@ -516,9 +516,9 @@ theorem theorem_4_1_h2_uniqueness {N : ℕ} [NeZero N] (P : MASParams N)
   exact valH2L_injective heq
 
 /-- Constructive un-lifted $H^2(0, 1) \cap C^1_t(L^2(0, 1))$ well-posedness and uniqueness for
-Theorem 4.1 on `SobolevH2_01` initial data. -/
+Theorem 4.1 on `SobolevH201` initial data. -/
 theorem theorem_4_1_h2_well_posedness {N : ℕ} [NeZero N] (P : MASParams N)
-    (uTilde₀ : Fin N → SobolevH2_01) {q d₀ d₁ qHatTrace : Fin N → ℝ → ℝ}
+    (uTilde₀ : Fin N → SobolevH201) {q d₀ d₁ qHatTrace : Fin N → ℝ → ℝ}
     {fL2 : Fin N → ℝ → ScalarL2} (hq : ∀ i, IsC2OnIci (q i)) (hd₀ : ∀ i, IsC2OnIci (d₀ i))
     (hd₁ : ∀ i, IsC2OnIci (d₁ i)) (hqHat : ∀ i, IsC2OnIci (qHatTrace i))
     (hf : ∀ i, IsC1OnIci (fL2 i))
@@ -531,7 +531,7 @@ theorem theorem_4_1_h2_well_posedness {N : ℕ} [NeZero N] (P : MASParams N)
     let Φ := (semigroupA P).duhamel F Φ₀
     let uTilde i t := h2OfL2 (Φ t i) + trackingLiftH2 P q d₀ d₁ qHatTrace i t
     IsH2TrackingErrorSolution P uTilde qHatTrace fL2 q d₀ d₁ uTilde₀ ∧
-      ∀ v : Fin N → ℝ → SobolevH2_01,
+      ∀ v : Fin N → ℝ → SobolevH201,
         IsH2TrackingErrorSolution P v qHatTrace fL2 q d₀ d₁ uTilde₀ →
         ∀ i : Fin N, ∀ t : ℝ, 0 ≤ t → v i t = uTilde i t := by
   intro F Φ₀ Φ uTilde
@@ -668,9 +668,7 @@ theorem obsTraceZeroVal_of_mem {N : ℕ} (P : MASParams N) {z : ScalarL2}
 theorem obsTraceZero_value_eq {N : ℕ} (P : MASParams N) (u : (opObsL2 P).domain) :
     W1p.value (weakSolOfForm (W1p.valueL (mu := volume) (Omega := interval01) (p := 2))
       (isCoercive_formObs P zero_le_one) ((u : ScalarL2) - opObsL2 P u)) = (u : ScalarL2) := by
-  obtain ⟨uH, huH, hweak⟩ := exists_weakSol_of_mem_opOfForm_domain (W1p.valueL (mu := volume)
-    (Omega := interval01) (p := 2)) denseRange_valueL_01 (isCoercive_formObs P zero_le_one) u
-  change ∀ v, formObs P 1 uH v = ⟪u.1 - opObsL2 P u, W1p.valueL v⟫_ℝ at hweak
+  obtain ⟨uH, huH, hweak⟩ := exists_h1_of_mem_opObsL2_domain P u
   rw [← eq_weakSolOfForm _ (isCoercive_formObs P zero_le_one) hweak]
   exact (W1p.valueL_apply uH).symm.trans huH
 
@@ -678,7 +676,7 @@ theorem evalZeroH2L_h2OfL2_eq_obsTraceZero {N : ℕ} (P : MASParams N) {z : Scal
     (hz : z ∈ (opObsL2 P).domain) :
     evalZeroH2L (h2OfL2 z) = obsTraceZero P ⟨z, hz⟩ := by
   have ⟨hv, hbc0, hbc1, hop⟩ := h2OfL2_opObsL2_spec P hz
-  have hweak : ∀ v : SobolevH1_01, formObs P 1 (h1OfH2L (h2OfL2 z)) v =
+  have hweak : ∀ v : SobolevH101, formObs P 1 (h1OfH2L (h2OfL2 z)) v =
       ⟪z - opObsL2 P ⟨z, hz⟩, W1p.valueL (mu := volume) (Omega := interval01) (p := 2) v⟫_ℝ :=
     fun v ↦ by
       rw [formObs_apply, sobolevH2_ibp, hbc0, hbc1, zero_mul, sub_zero, ← evalOneH2L_apply,
@@ -773,10 +771,10 @@ theorem causalObsTrace_isC2OnIci {N : ℕ} (P : MASParams N) (q : Fin N → ℝ 
     (((hdu_c2.sub hu₁_c2).add hf_c2).comp_clm (obsTraceCLM P)).congr heq
   exact (hq.sub htr_c2).congr fun _ _ ↦ rfl
 
-/-! ### Section 4: Closed-loop $H^2 \cap C^1_t$ reconstruction and uniqueness (Theorem 4.2) -/
+/-! ### Section 4: Closed-loop $H^2 \cap C^1_t$ reconstruction and uniqueness (Theorem 4.3) -/
 
 /-- $H^2(0, 1)$-valued quadratic lifting for the reference system and decoupled $w^{(i)}$-system. -/
-def refLiftH2 {N : ℕ} (P : MASParams N) (g : ℝ → ℝ) (t : ℝ) : SobolevH2_01 :=
+def refLiftH2 {N : ℕ} (P : MASParams N) (g : ℝ → ℝ) (t : ℝ) : SobolevH201 :=
   quadLiftH2 g (fun s ↦ -P.l * g s) t
 
 theorem refLiftH2_def {N : ℕ} (P : MASParams N) (g : ℝ → ℝ) (t : ℝ) :
@@ -829,10 +827,10 @@ theorem evalOneDerivH2L_refLiftH2 {N : ℕ} (P : MASParams N) (g : ℝ → ℝ) 
   rw [refLiftH2, evalOneDerivH2L_quadLiftH2, evalOneH2L_quadLiftH2]
 
 theorem IsH2ClosedLoopSolution.toIsH2TrackingErrorSolution {N : ℕ} [NeZero N] {P : MASParams N}
-    {u : Fin N → ℝ → SobolevH2_01} {uRef : ℝ → SobolevH2_01}
-    {v qHat : Fin N → ℝ → SobolevH2_01} {fL2 : Fin N → ℝ → ScalarL2}
-    {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ} {u₀ : Fin N → SobolevH2_01}
-    {uRef₀ : SobolevH2_01} {v₀ qHat₀ : Fin N → SobolevH2_01}
+    {u : Fin N → ℝ → SobolevH201} {uRef : ℝ → SobolevH201}
+    {v qHat : Fin N → ℝ → SobolevH201} {fL2 : Fin N → ℝ → ScalarL2}
+    {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ} {u₀ : Fin N → SobolevH201}
+    {uRef₀ : SobolevH201} {v₀ qHat₀ : Fin N → SobolevH201}
     (hcl : IsH2ClosedLoopSolution P u uRef v qHat fL2 q d₀ d₁ r u₀ uRef₀ v₀ qHat₀) :
     IsH2TrackingErrorSolution P (fun i t ↦ u i t - uRef t) (fun i t ↦ evalZeroH2L (qHat i t))
       fL2 q d₀ d₁ (fun i ↦ u₀ i - uRef₀) where
@@ -851,7 +849,7 @@ theorem IsH2ClosedLoopSolution.toIsH2TrackingErrorSolution {N : ℕ} [NeZero N] 
   ic := fun i ↦ by rw [hcl.ic_u i, hcl.ic_uRef]
 
 private lemma scalarDR_toIsInhomogeneousClassical {N : ℕ} (P : MASParams N)
-    {w : ℝ → SobolevH2_01} {w₀ : SobolevH2_01} {fL2 : ℝ → ScalarL2} {g : ℝ → ℝ}
+    {w : ℝ → SobolevH201} {w₀ : SobolevH201} {fL2 : ℝ → ScalarL2} {g : ℝ → ℝ}
     (hw : IsH2C1Solution w) (hg : IsC1OnIci g)
     (hpde : ∀ t : ℝ, 0 ≤ t → timeDerivL2 w t =
       P.α • secondDerivH2L (w t) - P.lam • valH2L (w t) + fL2 t)
@@ -886,10 +884,10 @@ private lemma scalarDR_toIsInhomogeneousClassical {N : ℕ} (P : MASParams N)
   abel
 
 theorem IsH2ClosedLoopSolution.uRef_toIsInhomogeneousClassicalSolution {N : ℕ} [NeZero N]
-    {P : MASParams N} {u : Fin N → ℝ → SobolevH2_01} {uRef : ℝ → SobolevH2_01}
-    {v qHat : Fin N → ℝ → SobolevH2_01} {fL2 : Fin N → ℝ → ScalarL2}
-    {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ} {u₀ : Fin N → SobolevH2_01}
-    {uRef₀ : SobolevH2_01} {v₀ qHat₀ : Fin N → SobolevH2_01}
+    {P : MASParams N} {u : Fin N → ℝ → SobolevH201} {uRef : ℝ → SobolevH201}
+    {v qHat : Fin N → ℝ → SobolevH201} {fL2 : Fin N → ℝ → ScalarL2}
+    {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ} {u₀ : Fin N → SobolevH201}
+    {uRef₀ : SobolevH201} {v₀ qHat₀ : Fin N → SobolevH201}
     (hcl : IsH2ClosedLoopSolution P u uRef v qHat fL2 q d₀ d₁ r u₀ uRef₀ v₀ qHat₀)
     (hr : IsC1OnIci r) :
     IsInhomogeneousClassicalSolution (opRefL2 P) (refLiftedFL2 P r)
@@ -900,10 +898,10 @@ theorem IsH2ClosedLoopSolution.uRef_toIsInhomogeneousClassicalSolution {N : ℕ}
   simpa only [Pi.zero_apply, zero_add] using h
 
 theorem IsH2ClosedLoopSolution.w_toIsInhomogeneousClassicalSolution {N : ℕ} [NeZero N]
-    {P : MASParams N} {u : Fin N → ℝ → SobolevH2_01} {uRef : ℝ → SobolevH2_01}
-    {v qHat : Fin N → ℝ → SobolevH2_01} {fL2 : Fin N → ℝ → ScalarL2}
-    {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ} {u₀ : Fin N → SobolevH2_01}
-    {uRef₀ : SobolevH2_01} {v₀ qHat₀ : Fin N → SobolevH2_01}
+    {P : MASParams N} {u : Fin N → ℝ → SobolevH201} {uRef : ℝ → SobolevH201}
+    {v qHat : Fin N → ℝ → SobolevH201} {fL2 : Fin N → ℝ → ScalarL2}
+    {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ} {u₀ : Fin N → SobolevH201}
+    {uRef₀ : SobolevH201} {v₀ qHat₀ : Fin N → SobolevH201}
     (hcl : IsH2ClosedLoopSolution P u uRef v qHat fL2 q d₀ d₁ r u₀ uRef₀ v₀ qHat₀)
     (hq : ∀ i, IsC1OnIci (q i)) (i : Fin N) :
     IsInhomogeneousClassicalSolution (opRefL2 P) (fun t ↦ fL2 i t + refLiftedFL2 P (q i) t)
@@ -921,10 +919,10 @@ theorem IsH2ClosedLoopSolution.w_toIsInhomogeneousClassicalSolution {N : ℕ} [N
     (by rw [hcl.ic_u i, hcl.ic_v i])
 
 theorem IsH2ClosedLoopSolution.qTilde_toIsInhomogeneousClassicalSolution {N : ℕ} [NeZero N]
-    {P : MASParams N} {u : Fin N → ℝ → SobolevH2_01} {uRef : ℝ → SobolevH2_01}
-    {v qHat : Fin N → ℝ → SobolevH2_01} {fL2 : Fin N → ℝ → ScalarL2}
-    {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ} {u₀ : Fin N → SobolevH2_01}
-    {uRef₀ : SobolevH2_01} {v₀ qHat₀ : Fin N → SobolevH2_01}
+    {P : MASParams N} {u : Fin N → ℝ → SobolevH201} {uRef : ℝ → SobolevH201}
+    {v qHat : Fin N → ℝ → SobolevH201} {fL2 : Fin N → ℝ → ScalarL2}
+    {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ} {u₀ : Fin N → SobolevH201}
+    {uRef₀ : SobolevH201} {v₀ qHat₀ : Fin N → SobolevH201}
     (hcl : IsH2ClosedLoopSolution P u uRef v qHat fL2 q d₀ d₁ r u₀ uRef₀ v₀ qHat₀)
     (i : Fin N) :
     IsInhomogeneousClassicalSolution (opObsL2 P) (fL2 i) (valH2L (u₀ i - v₀ i - qHat₀ i))
@@ -960,12 +958,12 @@ theorem IsH2ClosedLoopSolution.qTilde_toIsInhomogeneousClassicalSolution {N : �
     map_sub, smul_sub, smul_sub, smul_sub, smul_sub]
   abel
 
-/-- Unconditional $H^2 \cap C^1_t$ uniqueness for Theorem 4.2. -/
+/-- Unconditional $H^2 \cap C^1_t$ uniqueness for Theorem 4.3. -/
 theorem theorem_4_2_h2_uniqueness {N : ℕ} [NeZero N] (P : MASParams N)
-    {u₁ u₂ : Fin N → ℝ → SobolevH2_01} {uRef₁ uRef₂ : ℝ → SobolevH2_01}
-    {v₁ v₂ qHat₁ qHat₂ : Fin N → ℝ → SobolevH2_01} {fL2 : Fin N → ℝ → ScalarL2}
-    {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ} {u₀ : Fin N → SobolevH2_01}
-    {uRef₀ : SobolevH2_01} {v₀ qHat₀ : Fin N → SobolevH2_01}
+    {u₁ u₂ : Fin N → ℝ → SobolevH201} {uRef₁ uRef₂ : ℝ → SobolevH201}
+    {v₁ v₂ qHat₁ qHat₂ : Fin N → ℝ → SobolevH201} {fL2 : Fin N → ℝ → ScalarL2}
+    {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ} {u₀ : Fin N → SobolevH201}
+    {uRef₀ : SobolevH201} {v₀ qHat₀ : Fin N → SobolevH201}
     (hcl₁ : IsH2ClosedLoopSolution P u₁ uRef₁ v₁ qHat₁ fL2 q d₀ d₁ r u₀ uRef₀ v₀ qHat₀)
     (hcl₂ : IsH2ClosedLoopSolution P u₂ uRef₂ v₂ qHat₂ fL2 q d₀ d₁ r u₀ uRef₀ v₀ qHat₀) :
     ∀ t : ℝ, 0 ≤ t → uRef₁ t = uRef₂ t ∧ ∀ i : Fin N,
@@ -1091,7 +1089,7 @@ theorem theorem_4_2_h2_uniqueness {N : ℕ} [NeZero N] (P : MASParams N)
   refine ⟨hRef_eq ht, fun i ↦ ⟨hu_eq ht i, ?_, hqHat_eq i ht⟩⟩
   have hw := hw_eq i ht; rw [hu_eq ht i] at hw; exact sub_right_inj.mp hw
 
-private lemma scalarDR_well_posedness {N : ℕ} (P : MASParams N) (w₀ : SobolevH2_01)
+private lemma scalarDR_well_posedness {N : ℕ} (P : MASParams N) (w₀ : SobolevH201)
     {g : ℝ → ℝ} {fL2 : ℝ → ScalarL2} (hg : IsC2OnIci g) (hf : IsC1OnIci fL2)
     (hcc0 : evalZeroH2L w₀ = g 0) (hcc1 : evalOneDerivH2L w₀ = -P.l * evalOneH2L w₀) :
     let F := fun t ↦ fL2 t + refLiftedFL2 P g t
@@ -1134,7 +1132,7 @@ private lemma scalarDR_well_posedness {N : ℕ} (P : MASParams N) (w₀ : Sobole
       by rw [map_add, map_add, (hφ_bc t ht.le).2, evalOneDerivH2L_refLiftH2]; ring⟩
   · dsimp only [w]; rw [hφ_ic, h2OfL2_valH2L, sub_add_cancel]
 
-private lemma scalarDR_hom_well_posedness {N : ℕ} (P : MASParams N) (w₀ : SobolevH2_01)
+private lemma scalarDR_hom_well_posedness {N : ℕ} (P : MASParams N) (w₀ : SobolevH201)
     {g : ℝ → ℝ} (hg : IsC2OnIci g) (hcc0 : evalZeroH2L w₀ = g 0)
     (hcc1 : evalOneDerivH2L w₀ = -P.l * evalOneH2L w₀) :
     let φ₀ := valH2L (w₀ - refLiftH2 P g 0)
@@ -1149,10 +1147,10 @@ private lemma scalarDR_hom_well_posedness {N : ℕ} (P : MASParams N) (w₀ : So
   simpa only [Pi.zero_apply, zero_add, add_zero] using h
 
 /-- Constructive un-lifted $C(\mathbb{R}_{\ge 0}; (H^2(0, 1))^4) \cap C^1(\mathbb{R}_{\ge 0};
-(L^2(0, 1))^4)$ closed-loop well-posedness and uniqueness for Theorem 4.2
-on genuine `SobolevH2_01` initial data. -/
+(L^2(0, 1))^4)$ closed-loop well-posedness and uniqueness for Theorem 4.3
+on genuine `SobolevH201` initial data. -/
 theorem theorem_4_2_h2_well_posedness {N : ℕ} [NeZero N] (P : MASParams N)
-    (u₀ v₀ qHat₀ : Fin N → SobolevH2_01) (uRef₀ : SobolevH2_01)
+    (u₀ v₀ qHat₀ : Fin N → SobolevH201) (uRef₀ : SobolevH201)
     {fL2 : Fin N → ℝ → ScalarL2} {q d₀ d₁ : Fin N → ℝ → ℝ} {r : ℝ → ℝ}
     (hcc : H2CompatibilityConditions P u₀ v₀ qHat₀ uRef₀ q d₀ d₁ r)
     (hobs_left : ∀ i : Fin N, evalZeroDerivH2L (qHat₀ i) = evalZeroDerivH2L (u₀ i - v₀ i))
@@ -1183,8 +1181,8 @@ theorem theorem_4_2_h2_well_posedness {N : ℕ} [NeZero N] (P : MASParams N)
     let v i t := u i t - w i t
     IsH2ClosedLoopSolution P u uRef v qHat fL2 q d₀ d₁ r u₀ uRef₀ v₀ qHat₀ ∧
       (∀ i : Fin N, ∀ t : ℝ, 0 ≤ t → evalZeroH2L (qHat i t) = qHatTrace i t) ∧
-      ∀ (u' : Fin N → ℝ → SobolevH2_01) (uRef' : ℝ → SobolevH2_01)
-        (v' qHat' : Fin N → ℝ → SobolevH2_01),
+      ∀ (u' : Fin N → ℝ → SobolevH201) (uRef' : ℝ → SobolevH201)
+        (v' qHat' : Fin N → ℝ → SobolevH201),
         IsH2ClosedLoopSolution P u' uRef' v' qHat' fL2 q d₀ d₁ r u₀ uRef₀ v₀ qHat₀ →
         ∀ t : ℝ, 0 ≤ t → uRef' t = uRef t ∧ ∀ i : Fin N,
           u' i t = u i t ∧ v' i t = v i t ∧ qHat' i t = qHat i t := by
@@ -1344,6 +1342,10 @@ theorem theorem_4_2_h2_well_posedness {N : ℕ} [NeZero N] (P : MASParams N)
         rw [show qHat i 0 = w i 0 - qTilde i 0 from rfl, hw_ic i, hqT_ic i]; abel }
   exact ⟨hcl_sol, hqHat_eval, fun u' uRef' v' qHat' hcl' t ht ↦
     theorem_4_2_h2_uniqueness P hcl' hcl_sol t ht⟩
+
+attribute [nolint defsWithUnderscore]
+  h2OfL2 trackingBoundaryQH2 trackingBoundaryB2 trackingLiftH2 trackingLiftedFL2
+  obsTraceCLM obsTraceZero obsTraceZeroVal causalObsTrace refLiftH2 refLiftedFL2
 
 end Papers.arxiv_2605_19992
 end

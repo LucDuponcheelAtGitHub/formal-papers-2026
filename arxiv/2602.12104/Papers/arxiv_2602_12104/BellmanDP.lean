@@ -23,36 +23,37 @@ import Mathlib.Tactic.Ring
 /-!
 # Dynamic Programming Value Function and Lemma 1 Optimality
 
-Formalization of the dynamic programming formulation (`\eqref{eq:V}`), multi-step discrete
-liquidation trajectories, monotonicity of continuous and terminal liquidation profits, and
-Lemma 1 (`prop:dp`) proving equivalence with Algorithm 1 (`algoProfit`) from Sadeghi and
+Formalization of the dynamic programming formulation (Eq. (2), `arxiv.tex:273`), multi-step
+discrete liquidation trajectories, monotonicity of continuous and terminal liquidation profits, and
+Lemma 1 (`arxiv.tex:324`) proving equivalence with Algorithm 1 (`algoProfit`) from Sadeghi and
 Feinstein, *Liquidation Dynamics in DeFi and the Role of Transaction Fees* (`arXiv:2602.12104v1`),
 proved under standard Lean axioms.
 
 ## Main declarations
-- `bellmanAdmissibleSetLiteral`, `bellmanOperatorLiteral`: literal Bellman operator from
-  `\eqref{eq:V}` (`line 273`), plus `bellmanOperatorLiteral_self_loop` showing the `x = 0`
-  self-loop and `CF` boundary blockage.
+- `bellmanAdmissibleSetLiteral`, `bellmanOperatorLiteral`: literal Bellman operator from Eq. (2)
+  (`arxiv.tex:273`), plus `bellmanOperatorLiteral_self_loop` showing the `x = 0` self-loop and
+  `CF` boundary blockage.
 - `trajectoryProfit`, `trajectoryProfit_le_contLiqProfit`: cumulative profit of an arbitrary
   finite sequence of discrete liquidation steps and its upper bound by `contLiqProfit`.
 - `contLiqProfit_mono`, `singleStepProfit_mono_le_optimal`: monotonicity of stage-1 continuous
   profit and stage-2 terminal profit up to `x*`.
-- `bellmanValueRepaired`, `lemma1_dp_optimality`: repaired dynamic programming value function
-  and complete proof of Lemma 1 (`prop:dp`) equating `bellmanValueRepaired` with `algoProfit`
-  (see `Papers/arxiv-2602.12104/DiscreteTrajectory.lean` for the multi-step discrete trajectory
-  value function `bellmanTrajectoryValue` and `lemma1_bellman_trajectory_optimality`).
+- `bellmanValueRepaired`, `lemma1_dp_optimality`: two-stage dynamic programming value function
+  and equivalence with `algoProfit` (see `Papers/arxiv_2602_12104/BellmanOptimality.lean` for the
+  full multi-step discrete trajectory value function `bellmanTrajectoryValue`, its Bellman
+  fixed-point equation `bellmanTrajectoryValue_bellman_eq`, and
+  `lemma1_bellman_trajectory_optimality`).
 - `singleStepProfit_le_algoProfit`: incremental liquidation dominates any single lump-sum step.
 - `algoProfit_nonneg`, `algoProfit_le_two_mul_B`: non-negativity and reserve-proportional upper
   bound on `algoProfit` used in the limiting sandwich-attack analysis.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_12104
 
-/-- Literal admissible action set `[0, min {x_c, x_{κb}, x_{cf}}]` from `\eqref{eq:V}`
-(`line 273`). -/
-noncomputable def bellmanAdmissibleSetLiteral (pos : LendingPosition) (pool : CpmmPool)
+/-- Literal admissible action set `[0, min {x_c, x_{κb}, x_{cf}}]` from Eq. (2)
+(`arxiv.tex:273`). -/
+@[expose] noncomputable def bellmanAdmissibleSetLiteral (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : Set ℝ :=
   {x : ℝ | 0 ≤ x ∧
     x ≤ collateralCap pos params ∧
@@ -79,8 +80,8 @@ theorem zero_mem_bellmanAdmissibleSetLiteral {pos : LendingPosition} {pool : Cpm
     (0 : ℝ) ∈ bellmanAdmissibleSetLiteral pos pool params :=
   ⟨le_refl 0, hc, hb, hcf⟩
 
-/-- Literal Bellman operator `\eqref{eq:V}` (`line 273`). -/
-noncomputable def bellmanOperatorLiteral (params : LiquidationParams)
+/-- Literal Bellman operator from Eq. (2) (`arxiv.tex:273`). -/
+@[expose] noncomputable def bellmanOperatorLiteral (params : LiquidationParams)
     (V : LendingPosition → CpmmPool → ℝ) (pos : LendingPosition) (pool : CpmmPool) : ℝ :=
   if healthFactor pos pool ≤ params.CF then
     sSup ((fun x => singleStepProfit pool params.ℓ x +
@@ -111,9 +112,9 @@ theorem discretePost_zero (pos : LendingPosition) {pool : CpmmPool} (hA : pool.A
   · ext <;> simp [discretePostPosition_def, discreteStepCollateral_def, discreteStepDebt_def]
   · simp [discretePostPool_def, discreteStepCollateral_def, CpmmPool.swapA_zero pool hA]
 
-/-- Tautological `x = 0` self-loop in `\eqref{eq:V}`: whenever `0 ∈ bellmanAdmissibleSetLiteral`,
-`healthFactor pos pool ≤ params.CF`, and the Bellman image is bounded above,
-`V pos pool ≤ bellmanOperatorLiteral params V pos pool`. -/
+/-- Tautological `x = 0` self-loop in Eq. (2) (`arxiv.tex:273`): whenever
+`0 ∈ bellmanAdmissibleSetLiteral`, `healthFactor pos pool ≤ params.CF`, and the Bellman image is
+bounded above, `V pos pool ≤ bellmanOperatorLiteral params V pos pool`. -/
 theorem bellmanOperatorLiteral_self_loop {pos : LendingPosition} {pool : CpmmPool}
     {params : LiquidationParams} (V : LendingPosition → CpmmPool → ℝ)
     (hA : pool.A ≠ 0) (hhf : healthFactor pos pool ≤ params.CF)
@@ -135,7 +136,7 @@ theorem bellmanOperatorLiteral_self_loop {pos : LendingPosition} {pool : CpmmPoo
 
 /-- Cumulative profit generated by executing a finite sequence `xs : List ℝ` of sequential
 discrete liquidation steps starting from CPMM pool `pool` with bonus `ℓ`. -/
-noncomputable def trajectoryProfit (pool : CpmmPool) (ℓ : ℝ) : List ℝ → ℝ
+@[expose] noncomputable def trajectoryProfit (pool : CpmmPool) (ℓ : ℝ) : List ℝ → ℝ
   | [] => 0
   | x :: xs => singleStepProfit pool ℓ x + trajectoryProfit (contPostPool pool ℓ x) ℓ xs
 
@@ -269,8 +270,8 @@ theorem singleStepProfit_mono_le_optimal {pool : CpmmPool} (hpool : pool.Valid) 
   exact div_le_div₀ (by positivity) hnum_le (by positivity) hden_le
 
 /-- Effective first-stage continuous liquidation cap `x_liq = min {x_c, x_b, max(0, x_{cf})}` in
-Algorithm 1 (`algo:pi_liq` Step 3). -/
-noncomputable def stageOneCap (pos : LendingPosition) (pool : CpmmPool)
+Algorithm 1 Step 3 (`arxiv.tex:354`). -/
+@[expose] noncomputable def stageOneCap (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : ℝ :=
   minRealWithTop
     (minRealWithTop (collateralCap pos params) (fullDebtCapLiteral pos pool params))
@@ -285,9 +286,9 @@ theorem stageOneCap_def (pos : LendingPosition) (pool : CpmmPool)
         ((closingFactorCap pos pool params).map (max 0)) :=
   rfl
 
-/-- Effective second-stage terminal liquidation cap `x_last` in Algorithm 1 (`algo:pi_liq` Step 5)
-when `max(0, x_{cf}) < min {x_c, x_b}`, and `0` otherwise. -/
-noncomputable def stageTwoCap (pos : LendingPosition) (pool : CpmmPool)
+/-- Effective second-stage terminal liquidation cap `x_last` in Algorithm 1 Step 5
+(`arxiv.tex:363`) when `max(0, x_{cf}) < min {x_c, x_b}`, and `0` otherwise. -/
+@[expose] noncomputable def stageTwoCap (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : ℝ :=
   let xc := collateralCap pos params
   let xb := fullDebtCapLiteral pos pool params
@@ -332,7 +333,8 @@ theorem stageOneCap_nonneg {pos : LendingPosition} (hpos : pos.Valid)
     div_nonneg hpos.c_nonneg hparams.one_add_ℓ_pos.le
   have hxb :
       0 ≤ minRealWithTop (collateralCap pos params) (fullDebtCapLiteral pos pool params) := by
-    dsimp only [minRealWithTop_def, fullDebtCapLiteral_def, debtCapLiteral_def]
+    rw [minRealWithTop_def, fullDebtCapLiteral_def, debtCapLiteral_def]
+    dsimp only
     split_ifs with hd
     · exact hxc
     · push Not at hd
@@ -341,7 +343,7 @@ theorem stageOneCap_nonneg {pos : LendingPosition} (hpos : pos.Valid)
       have hb : 0 < pos.b := hpos.b_pos
       have hA : 0 < pool.A := hpool.A_pos
       positivity
-  dsimp only [stageOneCap_def]
+  rw [stageOneCap_def]
   cases closingFactorCap pos pool params with
   | top => exact hxb
   | coe r => exact le_min hxb (le_max_left 0 r)
@@ -350,7 +352,7 @@ theorem stageOneCap_nonneg {pos : LendingPosition} (hpos : pos.Valid)
 theorem stageTwoCap_nonneg (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) :
     0 ≤ stageTwoCap pos pool params := by
-  dsimp only [stageTwoCap_def]
+  rw [stageTwoCap_def]
   cases closingFactorCap pos pool params with
   | top => exact le_refl 0
   | coe r =>
@@ -369,7 +371,7 @@ theorem stageTwoCap_le_optimalTerminalStep {pool : CpmmPool} (hpool : pool.Valid
     | (r : ℝ) =>
       stageTwoCap pos pool params ≤
         optimalTerminalStep (contPostPool pool params.ℓ (max 0 r)) params.ℓ := by
-  dsimp only [stageTwoCap_def]
+  rw [stageTwoCap_def]
   cases closingFactorCap pos pool params with
   | top => rfl
   | coe r =>
@@ -386,8 +388,8 @@ theorem stageTwoCap_le_optimalTerminalStep {pool : CpmmPool} (hpool : pool.Valid
     · exact hopt_nonneg
 
 /-- Admissible two-stage strategy space
-`{(x₁, x₂) : 0 ≤ x₁ ≤ stageOneCap ∧ 0 ≤ x₂ ≤ stageTwoCap}` for the repaired DP (`prop:dp`). -/
-noncomputable def admissibleStrategyPairs (pos : LendingPosition) (pool : CpmmPool)
+`{(x₁, x₂) : 0 ≤ x₁ ≤ stageOneCap ∧ 0 ≤ x₂ ≤ stageTwoCap}` for the two-stage DP formulation. -/
+@[expose] noncomputable def admissibleStrategyPairs (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : Set (ℝ × ℝ) :=
   {p : ℝ × ℝ | 0 ≤ p.1 ∧ p.1 ≤ stageOneCap pos pool params ∧
     0 ≤ p.2 ∧ p.2 ≤ stageTwoCap pos pool params}
@@ -403,7 +405,7 @@ theorem admissibleStrategyPairs_def (pos : LendingPosition) (pool : CpmmPool)
 /-- Objective value `π_liq(x₁) + π_last(x₂)` of a two-stage strategy `(x₁, x₂)` where stage 1
 executes up to `stageOneCap` and stage 2 executes from the `x_{cf}` post-state when
 `max(0, x_{cf}) < min {x_c, x_b}`. -/
-noncomputable def twoStageObjective (pos : LendingPosition) (pool : CpmmPool)
+@[expose] noncomputable def twoStageObjective (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) (p : ℝ × ℝ) : ℝ :=
   let terminalPool :=
     match closingFactorCap pos pool params with
@@ -422,10 +424,10 @@ theorem twoStageObjective_def (pos : LendingPosition) (pool : CpmmPool)
       contLiqProfit pool params.ℓ p.1 + singleStepProfit terminalPool params.ℓ p.2 :=
   rfl
 
-/-- Repaired dynamic programming value function `V(c, b, A, B)` (`\eqref{eq:V}`, Lemma 1):
-returns `0` when `HF(c, b, A, B) > CF` or `γ ≥ ℓ / (1 + ℓ)`, and otherwise equals the supremum
-of `twoStageObjective` over all admissible two-stage liquidation strategies. -/
-noncomputable def bellmanValueRepaired (pos : LendingPosition) (pool : CpmmPool)
+/-- Two-stage dynamic programming value function `V(c, b, A, B)` (cf. Eq. (2), Lemma 1,
+`arxiv.tex:273,324`): returns `0` when `HF(c, b, A, B) > CF` or `γ ≥ ℓ / (1 + ℓ)`, and otherwise
+equals the supremum of `twoStageObjective` over all admissible two-stage liquidation strategies. -/
+@[expose] noncomputable def bellmanValueRepaired (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : ℝ :=
   if healthFactor pos pool > params.CF ∨ pool.γ ≥ feeThreshold params.ℓ then
     0
@@ -509,8 +511,8 @@ theorem twoStageObjective_le_algoProfit (pos : LendingPosition)
     twoStageObjective_def, twoStageObjective_def]
   linarith
 
-/-- **Lemma 1 (`prop:dp`)**: The repaired dynamic programming value function `bellmanValueRepaired`
-equals the output `algoProfit` of Algorithm 1 (`L(CF, κ)`). -/
+/-- **Two-stage DP equivalence (Lemma 1, `arxiv.tex:324`)**: the two-stage dynamic programming
+value function `bellmanValueRepaired` equals `algoProfit` of Algorithm 1 (`L(CF, κ)`). -/
 theorem lemma1_dp_optimality {pos : LendingPosition} (hpos : pos.Valid)
     {pool : CpmmPool} (hpool : pool.Valid) {params : LiquidationParams} (hparams : params.Valid) :
     bellmanValueRepaired pos pool params = algoProfit pos pool params := by

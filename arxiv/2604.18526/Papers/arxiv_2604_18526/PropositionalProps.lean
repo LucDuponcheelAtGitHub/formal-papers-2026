@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -51,27 +51,36 @@ $\bullet(A \lor B)$, and disjunctive and conjunctive normal forms.
 ## Source correspondence
 
 `QLETF+.tex`:
-- **Proposition 3.1** (`\label{prop.ND.con.letfp}`, lines 793–903): `NDFPrime`, `ndfPrime_iff_ndf`.
-- **Proposition 3.2** (`\label{prop.equiv.con}`, lines 908–931):
+- **Proposition 3.1** (lines 793–903): `NDFPrime`, `ndfPrime_iff_ndf`.
+- **Proposition 3.2** (lines 908–931):
   `ndf_con_and_mutuallyDerivable`, `ndf_con_or_mutuallyDerivable`.
-- **Proposition 3.3** (`\label{prop.incon.def.rules}`, lines 944–1029):
+- **Proposition 3.3** (lines 944–1029):
   `ndf_incon_cons`–`ndf_incon_incon_elim` and the dual pairs `(i)`–`(vi)`.
-- **Theorem 3.7** (`\label{th.repl.sent}`, lines 1091–1261):
+- **Theorem 3.7** (lines 1091–1261):
   `PropFormula.IsReplacement`, `ndf_replacement`.
-- **Proposition 3.8** (`\label{prop.bottom}`, lines 1271–1281):
+- **Proposition 3.8** (lines 1271–1281):
   `PropFormula.IsBottomParticle`, `PropFormula.IsTopParticle`, `ndf_isTopParticle`,
   `ndf_isBottomParticle_elim`, `isTopParticle_mutuallyDerivable`,
   `isBottomParticle_mutuallyDerivable`.
-- **Proposition 3.9** (`\label{prop.reduced.forms}`, lines 1285–1303):
+- **Proposition 3.9** (lines 1285–1303):
   `PrefixOp`, `applyPrefixOps`, `exists_prefix_reduced_form`.
-- **Proposition 3.10** (`\label{prop.equiv.inc}`, lines 1308–1325):
+- **Proposition 3.10** (lines 1308–1325):
   `ndf_incon_and_mutuallyDerivable`, `ndf_incon_or_mutuallyDerivable`.
-- **Proposition 3.11** (`\label{prop.normal.forms}`, lines 1331–1377):
+- **Proposition 3.11** (lines 1331–1377):
   `PropFormula.IsNormalLit`, `PropFormula.IsConjClause`, `PropFormula.IsDisjClause`,
   `PropFormula.IsDNF`, `PropFormula.IsCNF`, `exists_dnf`, `exists_cnf`.
+
+## Formalization notes
+
+- **Proposition 3.1** (lines 795–838): the text defines $ND_F'$ by
+  adding only the ten binary $\circ$-propagation rules for $\land$ and $\lor$ to $LET_F^-$
+  (Definition 2.1), omitting the three unary $\circ$-rules $I\circ\circ$, $I\circ\neg$, and
+  $E\circ\neg$ from Definition 2.2 (line 352); `NDFPrime` retains `conConIntro`, `conNegIntro`,
+  and `conNegElim` so `ndfPrime_iff_ndf` holds (the omitted-unary-rules system is refuted in
+  `Papers.arxiv_2604_18526.Errata`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_18526
 
@@ -752,7 +761,7 @@ variable {V : Type*}
 
 /-- A bottom particle in $LET_F^+$ is a formula of the form `(∘A ∧ A) ∧ ¬A`, `∘A ∧ •A`, or
 `••A`. -/
-def PropFormula.IsBottomParticle (B : PropFormula V) : Prop :=
+@[expose] def PropFormula.IsBottomParticle (B : PropFormula V) : Prop :=
   ∃ A : PropFormula V,
     B = (A.con.and A).and A.neg ∨ B = A.con.and A.incon ∨ B = A.incon.incon
 
@@ -765,7 +774,7 @@ theorem PropFormula.isBottomParticle_iff (B : PropFormula V) : B.IsBottomParticl
       B = (A.con.and A).and A.neg ∨ B = A.con.and A.incon ∨ B = A.incon.incon := Iff.rfl
 
 /-- A top particle in $LET_F^+$ is a formula of the form `∘∘A`. -/
-def PropFormula.IsTopParticle (B : PropFormula V) : Prop :=
+@[expose] def PropFormula.IsTopParticle (B : PropFormula V) : Prop :=
   ∃ A : PropFormula V, B = A.con.con
 
 theorem PropFormula.isTopParticle_def (B : PropFormula V) :
@@ -809,7 +818,7 @@ inductive PrefixOp : Type
 
 /-- Apply a list of prefix operators `s₁ :: s₂ :: ... :: sₙ` to a formula `A`
 (`s₁(s₂(...(sₙ A)))`). -/
-def applyPrefixOps : List PrefixOp → PropFormula V → PropFormula V
+@[expose] def applyPrefixOps : List PrefixOp → PropFormula V → PropFormula V
   | [], A => A
   | .neg :: ops, A => (applyPrefixOps ops A).neg
   | .con :: ops, A => (applyPrefixOps ops A).con
@@ -967,7 +976,7 @@ theorem ndf_incon_or_mutuallyDerivable (A B : PropFormula V) :
   exact h1.trans (h2.trans (h3a.and h3b))
 
 /-- A normal-form literal is an atom `p`, `¬p`, `∘p`, `•p`, `∘∘p`, or `••p`. -/
-def PropFormula.IsNormalLit (A : PropFormula V) : Prop :=
+@[expose] def PropFormula.IsNormalLit (A : PropFormula V) : Prop :=
   ∃ p : V, A = .atom p ∨ A = (PropFormula.atom p).neg ∨ A = (PropFormula.atom p).con ∨
     A = (PropFormula.atom p).incon ∨ A = (PropFormula.atom p).con.con ∨
       A = (PropFormula.atom p).incon.incon
@@ -984,7 +993,7 @@ theorem PropFormula.isNormalLit_iff (A : PropFormula V) : A.IsNormalLit ↔
 
 /-- Generalized normal-form literal permitting arbitrary top particles `∘∘D` and bottom
 particles in place of `∘∘p` and `••p`. -/
-def PropFormula.IsGenNormalLit (A : PropFormula V) : Prop :=
+@[expose] def PropFormula.IsGenNormalLit (A : PropFormula V) : Prop :=
   (∃ p : V, A = .atom p ∨ A = (PropFormula.atom p).neg ∨
     A = (PropFormula.atom p).con ∨ A = (PropFormula.atom p).incon) ∨
     A.IsTopParticle ∨ A.IsBottomParticle

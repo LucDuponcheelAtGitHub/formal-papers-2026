@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,14 +20,15 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 This module formalizes the literal velocity-space disturbance input space $U = V =
 L^1(v_{\min}, v_{\max})$ from Section 5 of `arXiv:2604.11031v1` (`u(t) := u(t, ·) ∈ V` and
-`K := (M, 0)^⊤ : V → ℓ(V) × ℓ(V)` in eqs. `(5.2)`, `(5.13)`–`(5.15)`, `(5.25)`, `(5.27)`) under
+`K := (M, 0)^⊤ : V → ℓ(V) × ℓ(V)` in eqs. `(5.2)`, `(5.7)–(5.9)`, `(5.17)`, `(5.19)`) under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Row-sum $\ell^1$ boundedness (`HasRowSumL1Bound`, `rowSumL1Norm`)**:
    the exact necessary and sufficient condition $\sum_{i \in J} |\sum_{j \in J} M_{ij}| < \infty$
    (with every row summable) ensuring that `u ↦ (∑' j, M i j) • u` defines a bounded linear
    operator `scalarRoutingCLM : VelocitySpace vmin vmax →L[ℝ] JunctionSpace J vmin vmax` and
-   `networkScalarInputK : VelocitySpace vmin vmax →L[ℝ] NetworkBoundarySpace J vmin vmax`.
+   `networkScalarInputK : VelocitySpace vmin vmax →L[ℝ] NetworkBoundarySpace J vmin vmax`
+   (necessity proved in `hasRowSumL1Bound_of_memℓp_scalarInput`).
 2. **Sharp counterexamples to unguarded Section 5 claims**:
    - `exists_hasColumnL1Bound_pos_not_rowSummable` and
      `not_memℓp_scalarInput_of_hasColumnL1Bound`: on `J = ℕ` with
@@ -37,42 +38,43 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
    - `exists_networkScalarInputK_norm_gt_colNormSup`: on `J = ℕ` with $M_{0, j} = 2^{-(j+2)}$ and
      $M_{i+1, j} = 2^{-(i+1+j+10)}$, `0 < M i j`, `HasColumnL1Bound M`, `HasRowSumL1Bound M`, and
      `colNormSup M = 257 / 1024 < 1`, yet `colNormSup M < ‖networkScalarInputK 1 2 M ...‖ =
-     257 / 512`, refuting eq. `(5.27)` `‖K‖ ≤ ‖M‖`.
+     257 / 512`, refuting eq. `(5.19)` `‖K‖ ≤ ‖M‖`.
 3. **Literal $V$-input Section 5 well-posedness and Theorem 5.1**:
    well-posedness (`networkScalar_wellPosedness`) and Theorem 5.1 (`networkScalar_isExpLpISS_iff`,
    `networkScalar_isExpISS_iff`) for $u \in L^p_{\mathrm{loc}}(\mathbb{R}_+; V)$
-   (see `KineticNetworkScalarISS.lean` for repaired Corollary 5.2 and Examples 5.1 & 5.2).
+   (see `KineticNetworkScalarISS.lean` for repaired Corollary 5.1 and Examples 5.1 & 5.2).
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.11031».HasRowSumL1Bound`, `Papers.«arxiv-2604.11031».rowSumL1Norm`
-* `Papers.«arxiv-2604.11031».scalarRoutingCLM`,
-  `Papers.«arxiv-2604.11031».networkScalarInputK`,
-  `Papers.«arxiv-2604.11031».norm_networkScalarInputK_eq`
-* `Papers.«arxiv-2604.11031».exists_hasColumnL1Bound_pos_not_rowSummable`,
-  `Papers.«arxiv-2604.11031».not_memℓp_scalarInput_of_hasColumnL1Bound`,
-  `Papers.«arxiv-2604.11031».exists_networkScalarInputK_norm_gt_colNormSup`
-* `Papers.«arxiv-2604.11031».networkScalar_wellPosedness`,
-  `Papers.«arxiv-2604.11031».networkScalar_isExpLpISS_iff`,
-  `Papers.«arxiv-2604.11031».networkScalar_isExpISS_iff`
+* `Papers.arxiv_2604_11031.HasRowSumL1Bound`, `Papers.arxiv_2604_11031.rowSumL1Norm`,
+  `Papers.arxiv_2604_11031.hasRowSumL1Bound_of_memℓp_scalarInput`
+* `Papers.arxiv_2604_11031.scalarRoutingCLM`,
+  `Papers.arxiv_2604_11031.networkScalarInputK`,
+  `Papers.arxiv_2604_11031.norm_networkScalarInputK_eq`
+* `Papers.arxiv_2604_11031.exists_hasColumnL1Bound_pos_not_rowSummable`,
+  `Papers.arxiv_2604_11031.not_memℓp_scalarInput_of_hasColumnL1Bound`,
+  `Papers.arxiv_2604_11031.exists_networkScalarInputK_norm_gt_colNormSup`
+* `Papers.arxiv_2604_11031.networkScalar_wellPosedness`,
+  `Papers.arxiv_2604_11031.networkScalar_isExpLpISS_iff`,
+  `Papers.arxiv_2604_11031.networkScalar_isExpISS_iff`
 
 ## Source correspondence
 
-* `Yassine_ISS.tex`, Section 5 (`\label{Sec:4}`, lines
-  895, 1006, 1011–1024, 1059–1120, eqs. `(5.2)`, `(5.13)`–`(5.21)`).
+* `Yassine_ISS.tex`, Section 5 (lines
+  895, 1006, 1011–1024, 1059–1120, eqs. `(5.2)`, `(5.7)`–`(5.14)`).
 
 ## Formalization notes
 
 * `Yassine_ISS.tex` specifies `u(t) := u(t, ·) ∈ V` and `K = (M, 0)^⊤ : V → ℓ(V) × ℓ(V)`, but
   `HasColumnL1Bound M` alone does not guarantee row summability into `ℓ(V)` (refuted by
-  `not_memℓp_scalarInput_of_hasColumnL1Bound`), and eq. `(5.27)` `‖K‖ ≤ ‖M‖` fails on `V` even
+  `not_memℓp_scalarInput_of_hasColumnL1Bound`), and eq. `(5.19)` `‖K‖ ≤ ‖M‖` fails on `V` even
   when `∑ i j |M i j| < ∞` (refuted by `exists_networkScalarInputK_norm_gt_colNormSup`).
   This module formalizes the literal `V`-input formulation under explicit `HasRowSumL1Bound M`,
   while `KineticNetworkWellPosedness.lean` / `KineticNetworkISS.lean` formalize the repaired
   junction-indexed `JunctionSpace` formulation.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -89,7 +91,7 @@ section ScalarInputOperators
 every row $j \mapsto M_{ij}$ is summable, and the row-sum sequence $i \mapsto |\sum_j M_{ij}|$
 is summable (exact necessary and sufficient condition for $u \mapsto ((\sum_j M_{ij}) u)_i$ to
 define a bounded operator $V \to \bm{\ell}(V)$ when $V$ is nontrivial). -/
-def HasRowSumL1Bound {J : Type*} (M : J → J → ℝ) : Prop :=
+@[expose] def HasRowSumL1Bound {J : Type*} (M : J → J → ℝ) : Prop :=
   (∀ i : J, Summable (fun j : J ↦ M i j)) ∧
     Summable (fun i : J ↦ |∑' j : J, M i j|)
 
@@ -97,7 +99,7 @@ def HasRowSumL1Bound {J : Type*} (M : J → J → ℝ) : Prop :=
 theorem hasRowSumL1Bound_def {J : Type*} (M : J → J → ℝ) :
     HasRowSumL1Bound M =
       ((∀ i : J, Summable (fun j : J ↦ M i j)) ∧
-        Summable (fun i : J ↦ |∑' j : J, M i j|)) := rfl
+        Summable (fun i : J ↦ |∑' j : J, M i j|)) := by rfl
 
 /-- Total $\ell^1(J \times J)$ summability `Summable (fun p : J × J ↦ |M p.1 p.2|)`
 implies `HasRowSumL1Bound M`. -/
@@ -119,7 +121,7 @@ noncomputable def rowSumL1Norm {J : Type*} (M : J → J → ℝ) : ℝ :=
 
 /-- Definitional unfolding of `rowSumL1Norm`. -/
 theorem rowSumL1Norm_def {J : Type*} (M : J → J → ℝ) :
-    rowSumL1Norm M = ∑' i : J, |∑' j : J, M i j| := rfl
+    rowSumL1Norm M = ∑' i : J, |∑' j : J, M i j| := by rfl
 
 /-- Nonnegativity `0 ≤ rowSumL1Norm M`. -/
 theorem rowSumL1Norm_nonneg {J : Type*} (M : J → J → ℝ) : 0 ≤ rowSumL1Norm M :=
@@ -163,7 +165,7 @@ noncomputable def scalarRoutingCLM {J : Type*} (vmin vmax : ℝ) (M : J → J �
 @[simp, grind =]
 theorem scalarRoutingCLM_apply {J : Type*} (vmin vmax : ℝ) (M : J → J → ℝ)
     (hrow : HasRowSumL1Bound M) (u : VelocitySpace vmin vmax) (i : J) :
-    scalarRoutingCLM vmin vmax M hrow u i = (∑' j : J, M i j) • u := rfl
+    scalarRoutingCLM vmin vmax M hrow u i = (∑' j : J, M i j) • u := by rfl
 
 /-- Exact operator norm upper bound `‖scalarRoutingCLM vmin vmax M hrow‖ ≤ rowSumL1Norm M`. -/
 theorem norm_scalarRoutingCLM_le {J : Type*} (vmin vmax : ℝ) (M : J → J → ℝ)
@@ -200,6 +202,22 @@ theorem norm_scalarRoutingCLM_eq {J : Type*} {vmin vmax : ℝ} (hv : vmin < vmax
         (scalarRoutingCLM vmin vmax M hrow).le_opNorm w₀
     _ = ‖scalarRoutingCLM vmin vmax M hrow‖ := by rw [hw₀_norm, mul_one]
 
+/-- **Necessity of `HasRowSumL1Bound M` for literal `V`-valued inputs**: whenever every row of `M`
+is summable and there exists a nonzero vector `w₀ : VelocitySpace vmin vmax` mapped into
+`ℓ¹(J; V)` by `i ↦ (∑' j, M i j) • w₀`, `HasRowSumL1Bound M` necessarily holds. -/
+theorem hasRowSumL1Bound_of_memℓp_scalarInput {J : Type*} {vmin vmax : ℝ}
+    (M : J → J → ℝ) (hrows : ∀ i : J, Summable (fun j : J ↦ M i j))
+    (hmem_ex : ∃ w₀ : VelocitySpace vmin vmax, w₀ ≠ 0 ∧
+      Memℓp (fun i : J ↦ (∑' j : J, M i j) • w₀) 1) :
+    HasRowSumL1Bound M := by
+  refine ⟨hrows, ?_⟩
+  rcases hmem_ex with ⟨w₀, hw₀, hmem⟩
+  have hw₀_pos : 0 < ‖w₀‖ := norm_pos_iff.mpr hw₀
+  have hsum : Summable (fun i : J ↦ ‖(∑' j : J, M i j) • w₀‖) := by
+    simpa [ENNReal.toReal_one] using hmem.summable (by simp : 0 < (1 : ℝ≥0∞).toReal)
+  refine (hsum.mul_right ‖w₀‖⁻¹).congr fun i ↦ ?_
+  rw [norm_smul, Real.norm_eq_abs, mul_assoc, mul_inv_cancel₀ hw₀_pos.ne', mul_one]
+
 /-- Positivity of `scalarRoutingCLM` when `0 ≤ M i j` for all `i, j`. -/
 theorem scalarRoutingCLM_nonneg {J : Type*} {vmin vmax : ℝ} {M : J → J → ℝ}
     (hrow : HasRowSumL1Bound M) (hpos : ∀ i j : J, 0 ≤ M i j)
@@ -234,7 +252,7 @@ noncomputable def networkScalarInputK {J : Type*} (vmin vmax : ℝ) (M : J → J
 theorem networkScalarInputK_apply {J : Type*} (vmin vmax : ℝ) (M : J → J → ℝ)
     (hrow : HasRowSumL1Bound M) (u : VelocitySpace vmin vmax) :
     networkScalarInputK vmin vmax M hrow u =
-      WithLp.toLp 1 (scalarRoutingCLM vmin vmax M hrow u, 0) := rfl
+      WithLp.toLp 1 (scalarRoutingCLM vmin vmax M hrow u, 0) := by rfl
 
 /-- Exact norm upper bound `‖networkScalarInputK vmin vmax M hrow‖ ≤ rowSumL1Norm M`. -/
 theorem norm_networkScalarInputK_le {J : Type*} (vmin vmax : ℝ) (M : J → J → ℝ)
@@ -267,7 +285,7 @@ theorem networkScalarInputK_nonneg {J : Type*} {vmin vmax : ℝ} {M : J → J �
 
 end ScalarInputOperators
 
-/-! ### 2. Counterexamples: Column-$\ell^1$ Failure of Row-Summability & Eq. `(5.27)` `‖K‖ ≤ ‖M‖` -/
+/-! ### 2. Counterexamples: Column-$\ell^1$ Failure of Row-Summability & Eq. `(5.19)` `‖K‖ ≤ ‖M‖` -/
 
 section Counterexamples
 
@@ -370,7 +388,7 @@ theorem not_memℓp_scalarInput_of_hasColumnL1Bound {vmin vmax : ℝ}
       exact mul_le_mul_of_nonneg_right (hrow_sum i) hw₀_pos.le
   nlinarith
 
-/-- **Counterexample 2 (refutation of Corollary 5.2 eq. `(5.27)` `‖K‖ ≤ ‖M‖` on `V`)**:
+/-- **Counterexample 2 (refutation of Corollary 5.1 eq. `(5.19)` `‖K‖ ≤ ‖M‖` on `V`)**:
 on `J = ℕ`, let $M_{0, j} := 2^{-(j + 2)}$ and $M_{i + 1, j} := 2^{-(i + 1 + j + 10)}$.
 Then `0 < M i j` for all `i, j`, `HasColumnL1Bound M` and `HasRowSumL1Bound M` hold with
 `colNormSup M = 257 / 1024 < 1`, yet on `V = L¹(1, 2)`,
@@ -502,8 +520,8 @@ theorem embed_networkMaxOp_eq_of_scalarBoundaryEq {J : Type*} {l r : J → ℝ} 
         (ζ : NetworkStateSpace J l r vmin vmax) +
       ((networkBoundaryControlB hvmin hv hl hl_inf hl_bdd hr hr_bdd hcoeff hβ_bdd hη hη_pos
         hvar_bdd hM hM_pos).comp (networkScalarInputK vmin vmax M hrow)) u := by
-  rw [embed_networkMaxOp_eq_add_networkBoundaryControlB, hbc, add_sub_cancel_left,
-    ContinuousLinearMap.comp_apply]
+  rw [embed_networkMaxOp_eq_add_networkBoundaryControlB (hcoeff := hcoeff), hbc,
+    add_sub_cancel_left, ContinuousLinearMap.comp_apply]
 
 /-- Weiss $L^p$-admissibility of `(networkCoupledSemigroup, B_c ∘ networkScalarInputK)` for all
 `p ∈ [1, ∞]`. -/
@@ -555,7 +573,7 @@ theorem isZeroClassLpAdmissible_networkBoundaryControlB_comp_scalar {J : Type*} 
   (isLpAdmissible_networkBoundaryControlB_comp_scalar hvmin hv hl hl_inf hl_bdd hr hr_bdd hcoeff
     hβ_bdd hη hη_pos hvar_bdd hM hM_pos hrow 1).isZeroClassLpAdmissible_of_lt hp
 
-/-- Mild augmented state trajectory $\zeta(t) = (z(t), \check{z}^t) \in X$ of `\eqref{Main-system1}`
+/-- Mild augmented state trajectory $\zeta(t) = (z(t), \check{z}^t) \in X$ of eq. `(5.7)`
 for initial data `(f₀, φ₀) ∈ X` and literal velocity-space disturbance
 `u ∈ L^p_{loc}(ℝ₊; VelocitySpace vmin vmax)`. -/
 def networkScalarMildState {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
@@ -599,9 +617,9 @@ theorem networkScalarMildState_def {J : Type*} {l r : J → ℝ} {vmin vmax : �
       mildSolution
         (isLpAdmissible_networkBoundaryControlB_comp_scalar hvmin hv hl hl_inf hl_bdd hr hr_bdd
           hcoeff hβ_bdd hη hη_pos hvar_bdd hM hM_pos hrow p)
-        (WithLp.toLp 1 (f₀, φ₀)) hu t := rfl
+        (WithLp.toLp 1 (f₀, φ₀)) hu t := by rfl
 
-/-- First component `z(t) = [ζ(t)]₁ ∈ X^{\mathsf{e}}` (`\eqref{Explicit}`) for literal
+/-- First component `z(t) = [ζ(t)]₁ ∈ X^{\mathsf{e}}` (eq. `(5.13)`) for literal
 `u ∈ L^p_{loc}(ℝ₊; V)`. -/
 def networkScalarEdgeSolution {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
@@ -640,7 +658,7 @@ theorem networkScalarEdgeSolution_def {J : Type*} {l r : J → ℝ} {vmin vmax :
     networkScalarEdgeSolution hvmin hv hl hl_inf hl_bdd hr hr_bdd hcoeff hβ_bdd hη hη_pos hvar_bdd
         hM hM_pos hrow p f₀ φ₀ hu t =
       (networkScalarMildState hvmin hv hl hl_inf hl_bdd hr hr_bdd hcoeff hβ_bdd hη hη_pos hvar_bdd
-        hM hM_pos hrow p f₀ φ₀ hu t).fst := rfl
+        hM hM_pos hrow p f₀ φ₀ hu t).fst := by rfl
 
 @[simp]
 theorem networkScalarMildState_zero {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
@@ -661,7 +679,10 @@ theorem networkScalarMildState_zero {J : Type*} {l r : J → ℝ} {vmin vmax : �
     networkScalarMildState hvmin hv hl hl_inf hl_bdd hr hr_bdd hcoeff hβ_bdd hη hη_pos hvar_bdd
         hM hM_pos hrow p f₀ φ₀ hu 0 =
       WithLp.toLp 1 (f₀, φ₀) :=
-  mildSolution_zero _ (WithLp.toLp 1 (f₀, φ₀)) hu
+  mildSolution_zero
+    (isLpAdmissible_networkBoundaryControlB_comp_scalar hvmin hv hl hl_inf hl_bdd hr hr_bdd
+      hcoeff hβ_bdd hη hη_pos hvar_bdd hM hM_pos hrow p)
+    (WithLp.toLp 1 (f₀, φ₀)) hu
 
 @[simp]
 theorem networkScalarEdgeSolution_zero {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
@@ -681,7 +702,7 @@ theorem networkScalarEdgeSolution_zero {J : Type*} {l r : J → ℝ} {vmin vmax 
     {u : ℝ → VelocitySpace vmin vmax} (hu : MemLpLoc p u) :
     networkScalarEdgeSolution hvmin hv hl hl_inf hl_bdd hr hr_bdd hcoeff hβ_bdd hη hη_pos hvar_bdd
         hM hM_pos hrow p f₀ φ₀ hu 0 = f₀ := by
-  rw [networkScalarEdgeSolution_def, networkScalarMildState_zero]; rfl
+  rw [networkScalarEdgeSolution_def, networkScalarMildState_zero (hcoeff := hcoeff)]; rfl
 
 theorem norm_networkScalarEdgeSolution_le {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
@@ -733,7 +754,10 @@ theorem embed_networkScalarMildState {J : Type*} {l r : J → ℝ} {vmin vmax : 
         (networkBoundaryControlB hvmin hv hl hl_inf hl_bdd hr hr_bdd hcoeff hβ_bdd hη hη_pos
           hvar_bdd hM hM_pos)
         (networkScalarInputK vmin vmax M hrow) (WithLp.toLp 1 (f₀, φ₀)) u t :=
-  embed_mildSolution _ (WithLp.toLp 1 (f₀, φ₀)) hu t
+  embed_mildSolution
+    (isLpAdmissible_networkBoundaryControlB_comp_scalar hvmin hv hl hl_inf hl_bdd hr hr_bdd
+      hcoeff hβ_bdd hη hη_pos hvar_bdd hM hM_pos hrow p)
+    (WithLp.toLp 1 (f₀, φ₀)) hu t
 
 /-- Continuity of `networkScalarMildState` on `[0, ∞)` across `p ∈ [1, ∞]`. -/
 theorem continuousOn_networkScalarMildState {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
@@ -798,7 +822,7 @@ theorem continuousOn_networkScalarEdgeSolution {J : Type*} {l r : J → ℝ} {vm
     (continuousOn_networkScalarMildState hvmin hv hl hl_inf hl_bdd hr hr_bdd hcoeff hβ_bdd hη
       hη_pos hvar_bdd hM hM_pos hrow p f₀ φ₀ hu)
 
-/-- Uniqueness of mild solutions to `\eqref{Main-system1}` on `[0, ∞)` for
+/-- Uniqueness of mild solutions to eq. `(5.7)` on `[0, ∞)` for
 `u ∈ L^p_{loc}(ℝ₊; V)`. -/
 theorem eqOn_networkScalarMildState {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
@@ -931,7 +955,7 @@ theorem norm_networkScalarMildState_le_uniform {J : Type*} {l r : J → ℝ} {vm
     _ = C * (‖f₀‖ + ‖φ₀‖ + lpNormOn p τ u) := by rw [hz₀_norm]; ring
 
 /-- Bundled well-posedness for the literal `VelocitySpace`-input kinetic transport network
-system `\eqref{Main-system1}` (`u ∈ L^p_{loc}(ℝ₊; V)`) across `p ∈ [1, ∞]`. -/
+system `(5.7)` (`u ∈ L^p_{loc}(ℝ₊; V)`) across `p ∈ [1, ∞]`. -/
 theorem networkScalar_wellPosedness {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
     (hl : ∀ j : J, 0 < l j) (hl_inf : 0 < lInf l) (hl_bdd : BddAbove (Set.range l))
@@ -997,7 +1021,7 @@ theorem networkScalar_wellPosedness {J : Type*} {l r : J → ℝ} {vmin vmax : �
   exact norm_networkScalarMildState_le_uniform hvmin hv hl hl_inf hl_bdd hr hr_bdd hcoeff hβ_bdd hη
     hη_pos hvar_bdd hM hM_pos hrow hτ p f₀ φ₀ hu
 
-/-- **Theorem 5.1 (`\label{Result1}`, `\eqref{Cond-ISS}`) for literal `V`-valued inputs**:
+/-- **Theorem 5.1 (eq. `(5.12)`) for literal `V`-valued inputs**:
 under standing assumptions (`0 < lInf l`, `lSup l < ∞`, `rSup r < ∞`, `betaSup < ∞`, `varSup < ∞`,
 `0 ≤ M`, `HasColumnL1Bound M`, `HasRowSumL1Bound M`, `IsPositiveStieltjesFamily η r`), for every
 `p ∈ [1, ∞]`, the coupled network with `networkScalarInputK` (`u ∈ L^p_{loc}(ℝ₊; V)`) is
@@ -1029,7 +1053,7 @@ theorem networkScalar_isExpLpISS_iff {J : Type*} {l r : J → ℝ} {vmin vmax : 
     (networkCoupledSemigroup_growthBound_lt_zero_iff_transmissionOp hvmin hv hl hl_inf hl_bdd hr
       hr_bdd hcoeff hβ_bdd hη hη_pos hvar_bdd hM hM_pos)
 
-/-- $p = \infty$ specialization of Theorem 5.1 (`\label{Result1}`) for literal `V`-valued inputs. -/
+/-- $p = \infty$ specialization of Theorem 5.1 for literal `V`-valued inputs. -/
 theorem networkScalar_isExpISS_iff {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
     (hl : ∀ j : J, 0 < l j) (hl_inf : 0 < lInf l) (hl_bdd : BddAbove (Set.range l))

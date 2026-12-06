@@ -23,7 +23,7 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 
 Formalizes the achievability bridge from cooperative Sum Degrees of Freedom to combinatorial
 wireless MapReduce Normalized Delivery Time (`combinatorialNDT_le_div_of_le_sdof`, Lemma 1,
-`\eqref{eq:DSDof}`): for $1 \le \mathsf{r} < \mathsf{K}$, bounded fading, and
+Eq. (11)): for $1 \le \mathsf{r} < \mathsf{K}$, bounded fading, and
 $0 < s \le \mathrm{SDoF}(\mathsf{r})$, the achievable combinatorial NDT set is nonempty and
 $\Delta(\mathsf{r}) \le (1 - \mathsf{r}/\mathsf{K}) / s$.
 
@@ -120,7 +120,7 @@ private lemma exists_achievableCoop_sum_gt_of_lt_sdof {K r : ℕ} {μ : Measure 
     have h0 : 0 ≤ s' * Real.logb 2 P := mul_nonneg hs'0 hlogP.le
     linarith
 
-/-! ### 2. Lemma 1 (`\label{lem:E}`, `\eqref{eq:DSDof}`): Operational Equivalence of NDT and SDoF -/
+/-! ### 2. Lemma 1 (Eq. (11)): Operational Equivalence of NDT and SDoF -/
 
 private lemma exists_baseline_comb_shuffle_of_pos_sdof {K r : ℕ} (hK : 1 ≤ K) (hrK : r < K)
     {μ : Measure ℝ} [IsProbabilityMeasure μ] (hsdof : 0 < sdof K r μ) :

@@ -66,27 +66,31 @@ Kahn–Kalai–Linial (KKL) influence theorem.
 
 - `Improved_bound_on_s-saturated_families.tex`
   (`arXiv:2603.18948v1`):
-  - `\label{lemma:Bool}`: `Papers.arxiv_2603_18948.coordInf_bool_eq_prob_flip`,
+  - Theorem 2.5 (`Improved_bound_on_s-saturated_families.tex:236-247`):
+    `Papers.arxiv_2603_18948.coordInf_bool_eq_prob_flip`,
     `Papers.arxiv_2603_18948.kkl_bool_setFamily_bound`,
     `Papers.arxiv_2603_18948.exists_coordInf_setFamily_ge_kkl`, and
     `Papers.arxiv_2603_18948.kkl_bool_function_bound`.
-  - `\label{lem:KKL}`: `Papers.arxiv_2603_18948.card_pair_liftSubtype_inter_eq_one_iff`,
+  - Lemma 2.6 (`Improved_bound_on_s-saturated_families.tex:288-297`):
+    `Papers.arxiv_2603_18948.card_pair_liftSubtype_inter_eq_one_iff`,
     `Papers.arxiv_2603_18948.exists_coord_boundary_ge_kkl`, and
     `Papers.arxiv_2603_18948.exists_coord_boundary_eq_one_ge_kkl` (proved from
     `Papers.arxiv_2603_18948.exists_coordInf_setFamily_ge_kkl` with exact constant
     $\frac{1}{2\sqrt{5}}$).
-  - `\eqref{eq:KKL-section-bound}`: `Papers.arxiv_2603_18948.exists_coord_sectionOut_le_kkl`.
-  - `\label{prop:inclusion}`:
+  - Equation (3) (`Improved_bound_on_s-saturated_families.tex:548`):
+    `Papers.arxiv_2603_18948.exists_coord_sectionOut_le_kkl`.
+  - Claim 3.1 (`Improved_bound_on_s-saturated_families.tex:329-336`):
     `Papers.arxiv_2603_18948.iterDisjointOcc_sectionOut_subset_compls`.
-  - `\label{prop:bound diversity}`:
+  - Claim 3.2 (`Improved_bound_on_s-saturated_families.tex:405-413`):
     `Papers.arxiv_2603_18948.card_iterDisjointOcc_diversity_bound`.
-  - `\label{thm:ViaKKL}`: `Papers.arxiv_2603_18948.card_ge_via_kkl_of_section_const` and
+  - Theorem 1.2 (`Improved_bound_on_s-saturated_families.tex:151-160`):
+    `Papers.arxiv_2603_18948.card_ge_via_kkl_of_section_const` and
     `Papers.arxiv_2603_18948.card_ge_via_kkl`.
 
 ## Formalization notes
 
-- Theorem `\label{thm:ViaKKL}` requires $s \le n + 1$ (implicit in the standing regime
-  $2 \le s \le n + 1$ of Section 4);
+- Theorem 1.2 (`Improved_bound_on_s-saturated_families.tex:151-160`) requires $s \le n + 1$
+  (implicit in the standing regime $2 \le s \le n + 1$ of Section 4);
   `Papers.arxiv_2603_18948.counterexample_via_kkl_fin_one_three` verifies that at
   $n = 1, s = 3$, $\mathcal{F} = \{\{0\}\}$ is $3$-saturated of size
   $1 < \frac{4}{3} = (1 - \frac{1}{3}) \cdot 2^1$, and
@@ -110,6 +114,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 /-- Signed Boolean indicator $1 - 2\mathbf{1}_{\mathcal{A}} : (V \to \mathrm{Bool}) \to
 \{\pm 1\}$ of a set family $\mathcal{A} \subseteq 2^V$, taking value $-1$ on configurations whose
 support lies in $\mathcal{A}$ and $+1$ otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def setFamilyBoolSign (𝒜 : Finset (Finset α)) (x : α → Bool) : ℝ :=
   if BooleanFunction.boolSupport x ∈ 𝒜 then -1 else 1
 
@@ -478,9 +483,10 @@ theorem exists_coord_boundary_eq_one_ge_kkl {𝒜 : Finset (Finset α)}
     exact card_pair_liftSubtype_inter_eq_one_iff 𝒜 i A
   rwa [hfilt]
 
-/-- **KKL Upper Bound on Minimum Lower Section** (`\eqref{eq:KKL-section-bound}`): for any
-increasing family $\mathcal{A} \subseteq 2^V$ ($|V| = n \ge 1$) with
-$|\mathcal{A}| \le 2^{n - 1}$, there exists $i \in V$ such that
+/-- **KKL Upper Bound on Minimum Lower Section** (Equation (3),
+`Improved_bound_on_s-saturated_families.tex:548`): for any increasing family
+$\mathcal{A} \subseteq 2^V$ ($|V| = n \ge 1$) with $|\mathcal{A}| \le 2^{n - 1}$, there exists
+$i \in V$ such that
 $2\,|\mathcal{A}(\overline{i})| \le
   \bigl(1 - \frac{\log n}{2\sqrt{5}\,n}\bigr)\,|\mathcal{A}|$. -/
 theorem exists_coord_sectionOut_le_kkl {𝒜 : Finset (Finset α)}

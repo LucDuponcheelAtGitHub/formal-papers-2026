@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thieu Khang Nguyen, Thu Huong Dang,
    Truong-Son Hy, "A Hybrid Matheuristic Framework for the Chinese Postman Problem with
-   Load-Dependent Costs", arXiv:2607.22542, https://arxiv.org/abs/2607.22542. Original paper
+   Load-Dependent Costs", arXiv:2607.22542v1, https://arxiv.org/abs/2607.22542. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,18 +25,18 @@ import Mathlib.Data.List.Permutation
 /-!
 # Chinese Postman Problem with Load-Dependent Costs: MaLD Matheuristic Framework
 
-Formalization of the MaLD hybrid matheuristic (`Algorithm \ref{alg:matheuristic}`), the general
-shift local search (`Algorithm \ref{alg:m-shift}`), the deadhead-prefix edge reordering procedure
-(`Algorithm \ref{alg:preprocess}`), the reduced-window MILP intensification bridge (Section 3.5,
-`Eqs. \eqref{eq:y-fix}`–`\eqref{eq:x-front-fix}`), and end-to-end invariant and cost bounds for
+Formalization of the MaLD hybrid matheuristic (Algorithm 1, `main.tex:282-303`), the general
+shift local search (Algorithm 2, `main.tex:314-332`), the deadhead-prefix edge reordering procedure
+(Algorithm 3, `main.tex:471-495`), the reduced-window MILP intensification bridge (Section 3.5,
+Eqs. (17)–(19), `main.tex:503-507`), and end-to-end invariant and cost bounds for
 the Chinese Postman Problem with load-dependent costs (CPP-LC), corresponding to Section 3
-(`\label{sec:methodology}`, lines 262–546) of Thieu Khang Nguyen, Thu Huong Dang, and Truong-Son Hy,
+(`main.tex:262-546`) of Thieu Khang Nguyen, Thu Huong Dang, and Truong-Son Hy,
 *"A Hybrid Matheuristic Framework for the Chinese Postman Problem with Load-Dependent Costs"*
-(`arXiv:2607.22542`, `main.tex`).
+(`arXiv:2607.22542v1`, `main.tex`).
 
 ## Main declarations
 
-- **General shift local search (`Algorithm \ref{alg:m-shift}`)**:
+- **General shift local search (Algorithm 2)**:
   - `Papers.arxiv_2607_22542.extractByIndices`,
     `Papers.arxiv_2607_22542.extractByIndices_perm`,
     `Papers.arxiv_2607_22542.generalShiftCand`,
@@ -45,7 +45,7 @@ the Chinese Postman Problem with load-dependent costs (CPP-LC), corresponding to
     `Papers.arxiv_2607_22542.generalShiftSearch`,
     `Papers.arxiv_2607_22542.generalShiftSearch_perm`,
     `Papers.arxiv_2607_22542.dpCost_generalShiftSearch_le`.
-- **Reordering procedure (`Algorithm \ref{alg:preprocess}`)**:
+- **Reordering procedure (Algorithm 3)**:
   - `Papers.arxiv_2607_22542.reorderingSingleMove`,
     `Papers.arxiv_2607_22542.reorderingSingleMove_perm`,
     `Papers.arxiv_2607_22542.reorderingSingleMove_none_iff`,
@@ -53,7 +53,7 @@ the Chinese Postman Problem with load-dependent costs (CPP-LC), corresponding to
     `Papers.arxiv_2607_22542.reorderingProcedure`,
     `Papers.arxiv_2607_22542.reorderingProcedure_perm`,
     `Papers.arxiv_2607_22542.reorderingProcedure_fixed_point_precedence`.
-- **Reduced-window MILP intensification and MaLD outer loop (`Algorithm \ref{alg:matheuristic}`)**:
+- **Reduced-window MILP intensification and MaLD outer loop (Algorithm 1)**:
   - `Papers.arxiv_2607_22542.reducedMilpCandidateSeq`,
     `Papers.arxiv_2607_22542.reducedMilpCandidateSeq_perm_edges`,
     `Papers.arxiv_2607_22542.dpCost_reducedMilpCandidateSeq_le`,
@@ -72,25 +72,30 @@ the Chinese Postman Problem with load-dependent costs (CPP-LC), corresponding to
 
 ## Source correspondence
 
-Anchored to `main.tex`, Section 3 (`\label{sec:methodology}`,
-lines 262–546):
-- Section 3.2 (`Algorithm \ref{alg:matheuristic}`, lines 282–303): `maldOuterStep`, `maldRun`,
+Anchored to `main.tex`, Section 3 (`main.tex:262-546`):
+- Section 3.2 (Algorithm 1, `main.tex:282-303`): `maldOuterStep`, `maldRun`,
   `maldRun_perm_edges`, `maldRun_cost_le_gch`, `tourOptVal_le_dpCost_maldRun`.
-- Section 3.3 (`Algorithm \ref{alg:m-shift}`, lines 305–390): `extractByIndices`,
+- Section 3.3 (Algorithm 2, `main.tex:305-390`): `extractByIndices`,
   `generalShiftCand`, `generalShiftStep`, `generalShiftSearch`, `dpCost_generalShiftSearch_le`.
-- Section 3.4 (`Algorithm \ref{alg:preprocess}`, Figure `\ref{fig:reordering}`, lines 392–495):
+- Section 3.4 (Algorithm 3, Figure 2, `main.tex:392-495`):
   `reorderingSingleMove`, `reorderingProcedure`, `reorderingSingleMove_none_iff`,
   `fiveVertexReorderingWitness`.
-- Section 3.5 (`Eqs. \eqref{eq:y-fix}`–`\eqref{eq:x-front-fix}`, lines 497–546):
+- Section 3.5 (Eqs. (17)–(19), `main.tex:497-546`):
   `reducedMilpCandidateSeq`, `maldIntensificationLoop`, `maldIntensificationLoop_early_break`.
 
 ## Formalization Notes
 
-None in Section 3; see `README.md#formalization-notes` for compiled source discrepancies in
-Sections 2.2–2.3.
+- `generalShiftCand` models the unguarded inner general shift move of Algorithm 2 (`main.tex`,
+  lines 324–330), whereas `generalShiftStep` guards updates with strict improvement
+  `dpCost I D cand < dpCost I D L` (not written explicitly in Algorithm 2's pseudocode) so that
+  `generalShiftSearch` and `maldRun` remain cost-monotone even when `θ ≥ 2`.
+- Because Lean 4 definitions are pure, `maldRun` and `maldOuterStep` accept the precomputed
+  deadheading edges, local-search removal schedules, and reduced-MILP candidate sequences as
+  explicit parameters (bridged from `IsReducedMilpFeasible` via `reducedMilpCandidateSeq`).
+See `README.md#formalization-notes` for full details across Sections 2–4.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_22542
 
@@ -103,6 +108,7 @@ def shiftIndicesDown (idxs : List ℕ) : List ℕ :=
     | n + 1 => some n
 
 /-- Partition `L` into `(removed, remaining)` according to the index set `idxs` (`0`-indexed). -/
+@[expose]
 def extractByIndices {α : Type*} : List α → List ℕ → List α × List α
   | [], _ => ([], [])
   | x :: xs, idxs =>
@@ -140,9 +146,10 @@ private lemma foldl_bestInsertion_perm_gen (I : CppLcInstance G) (D : V → V �
     exact (foldl_bestInsertion_perm_gen I D ds _).trans
       (((bestInsertion_perm I D d acc).append_right ds).trans List.perm_middle.symm)
 
-/-- Candidate sequence produced by one general shift move (`Algorithm \ref{alg:m-shift}`, lines
-324–330): remove the darts at indices `idxs` from `L` and reinsert each removed dart sequentially
-at its minimum-DP-cost position via `bestInsertion`. -/
+/-- Candidate sequence produced by one general shift move (`Algorithm 2`, lines 324–330):
+remove the darts at indices `idxs` from `L` and reinsert each removed dart sequentially at its
+minimum-DP-cost position via `bestInsertion`. -/
+@[expose]
 noncomputable def generalShiftCand (I : CppLcInstance G) (D : V → V → ℝ)
     (L : List G.Dart) (idxs : List ℕ) : List G.Dart :=
   let sub := extractByIndices L idxs
@@ -164,6 +171,7 @@ theorem generalShiftCand_perm (I : CppLcInstance G) (D : V → V → ℝ)
 
 /-- One general shift step accepting `generalShiftCand I D L idxs` iff it strictly reduces
 `dpCost I D`. -/
+@[expose]
 noncomputable def generalShiftStep (I : CppLcInstance G) (D : V → V → ℝ)
     (L : List G.Dart) (idxs : List ℕ) : List G.Dart := by
   classical
@@ -192,13 +200,14 @@ theorem dpCost_generalShiftStep_le (I : CppLcInstance G) (D : V → V → ℝ)
     (L : List G.Dart) (idxs : List ℕ) :
     dpCost I D (generalShiftStep I D L idxs) ≤ dpCost I D L := by
   classical
-  rw [generalShiftStep_def]; dsimp only
+  rw [generalShiftStep_def I]; dsimp only
   split_ifs with h
   · exact h.le
   · exact le_rfl
 
-/-- Iterated general shift local search (`Algorithm \ref{alg:m-shift}`, lines 322–331): applies
-`k_max^3` general shift attempts from `schedule` in sequence. -/
+/-- Iterated general shift local search (`Algorithm 2`, lines 322–331): applies `k_max^3` general
+shift attempts from `schedule` in sequence. -/
+@[expose]
 noncomputable def generalShiftSearch (I : CppLcInstance G) (D : V → V → ℝ)
     (L : List G.Dart) (schedule : List (List ℕ)) : List G.Dart :=
   schedule.foldl (generalShiftStep I D) L
@@ -210,22 +219,32 @@ lemma generalShiftSearch_def (I : CppLcInstance G) (D : V → V → ℝ)
 /-- `generalShiftSearch` preserves `List.Perm` across any schedule of removal sets. -/
 theorem generalShiftSearch_perm (I : CppLcInstance G) (D : V → V → ℝ) :
     ∀ (schedule : List (List ℕ)) (L : List G.Dart),
-      (generalShiftSearch I D L schedule).Perm L
-  | [], L => List.Perm.refl L
-  | idxs :: rest, L => by
-    rw [generalShiftSearch_def, List.foldl_cons]
-    exact (generalShiftSearch_perm I D rest (generalShiftStep I D L idxs)).trans
-      (generalShiftStep_perm I D L idxs)
+      (generalShiftSearch I D L schedule).Perm L := by
+  intro schedule
+  induction schedule with
+  | nil =>
+    intro L
+    rw [generalShiftSearch_def I]
+    exact List.Perm.refl L
+  | cons idxs rest ih =>
+    intro L
+    rw [generalShiftSearch_def I, List.foldl_cons]
+    exact (ih (generalShiftStep I D L idxs)).trans (generalShiftStep_perm I D L idxs)
 
 /-- `generalShiftSearch` monotonically improves or maintains `dpCost I D`. -/
 theorem dpCost_generalShiftSearch_le (I : CppLcInstance G) (D : V → V → ℝ) :
     ∀ (schedule : List (List ℕ)) (L : List G.Dart),
-      dpCost I D (generalShiftSearch I D L schedule) ≤ dpCost I D L
-  | [], _ => le_rfl
-  | idxs :: rest, L => by
-    rw [generalShiftSearch_def, List.foldl_cons]
-    exact (dpCost_generalShiftSearch_le I D rest (generalShiftStep I D L idxs)).trans
-      (dpCost_generalShiftStep_le I D L idxs)
+      dpCost I D (generalShiftSearch I D L schedule) ≤ dpCost I D L := by
+  intro schedule
+  induction schedule with
+  | nil =>
+    intro L
+    rw [generalShiftSearch_def I]
+    exact le_rfl
+  | cons idxs rest ih =>
+    intro L
+    rw [generalShiftSearch_def I, List.foldl_cons]
+    exact (ih (generalShiftStep I D L idxs)).trans (dpCost_generalShiftStep_le I D L idxs)
 
 end GeneralShiftLocalSearch
 
@@ -235,8 +254,8 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-- Find the earliest pair `(i, pos)` with `i + 1 < pos < L.length` such that `L[pos].edge`
 appears in `deadheadEdges L[i] L[i + 1]`, and relocate `L[pos]` to position `i + 1`
-(`Algorithm \ref{alg:preprocess}`, lines 481–494). Returns `none` when every deadheaded edge in
-each inter-segment gap `i` is already serviced at or before segment `i + 1`. -/
+(`Algorithm 3`, lines 481–494). Returns `none` when every deadheaded edge in each inter-segment
+gap `i` is already serviced at or before segment `i + 1`. -/
 def reorderingSingleMove [DecidableEq V]
     (deadheadEdges : G.Dart → G.Dart → List (Sym2 V)) (L : List G.Dart) : Option (List G.Dart) :=
   ((List.range L.length).findSome? fun i ↦
@@ -265,7 +284,7 @@ theorem reorderingSingleMove_perm [DecidableEq V]
 
 /-- `reorderingSingleMove deadheadEdges L = none` holds if and only if no edge deadheaded between
 consecutive darts `L[i]` and `L[i + 1]` is scheduled at a strictly later position `pos > i + 1`
-(the MILP Constraint `\eqref{eq:constraint9}` prefix-deadheading property). -/
+(the MILP Constraint Eq. (10) prefix-deadheading property). -/
 theorem reorderingSingleMove_none_iff [DecidableEq V]
     (deadheadEdges : G.Dart → G.Dart → List (Sym2 V)) (L : List G.Dart) :
     reorderingSingleMove deadheadEdges L = none ↔
@@ -291,6 +310,7 @@ theorem reorderingSingleMove_none_iff [DecidableEq V]
     · rfl
 
 /-- Fuel-bounded fixed-point iteration of `reorderingSingleMove`. -/
+@[expose]
 def reorderingLoop [DecidableEq V]
     (deadheadEdges : G.Dart → G.Dart → List (Sym2 V)) : ℕ → List G.Dart → List G.Dart
   | 0, L => L
@@ -310,8 +330,9 @@ lemma reorderingLoop_succ [DecidableEq V]
       | none => L
       | some L' => reorderingLoop deadheadEdges fuel L' := rfl
 
-/-- Deadhead-prefix edge reordering procedure (`Algorithm \ref{alg:preprocess}`, lines 477–495),
-running up to `L.length ^ 2` relocation steps. -/
+/-- Deadhead-prefix edge reordering procedure (`Algorithm 3`, lines 477–495), running up to
+`L.length ^ 2` relocation steps. -/
+@[expose]
 def reorderingProcedure [DecidableEq V]
     (deadheadEdges : G.Dart → G.Dart → List (Sym2 V)) (L : List G.Dart) : List G.Dart :=
   reorderingLoop deadheadEdges (L.length * L.length) L
@@ -390,9 +411,8 @@ theorem dpCost_reducedMilpCandidateSeq_le [Fintype V] [DecidableRel G.Adj]
   (dpCost_le_segmentedTourCost _).trans
     (exists_segmentedTour_of_milpVars hm hM.toIsMilpFeasible).choose_spec
 
-/-- Sandwich bound for the reduced-window MILP optimum (`Section 3.5`,
-`Eqs. \eqref{eq:y-fix}`–`\eqref{eq:x-front-fix}`) around any `SegmentedTour S` with simple
-deadheading walks:
+/-- Sandwich bound for the reduced-window MILP optimum (`Section 3.5`, `Eqs. (17)–(19)`) around
+any `SegmentedTour S` with simple deadheading walks:
 `I.tourOptVal ≤ reducedMilpOptVal I hm S.toMilpVars windowStart windowLen ≤ S.segmentedTourCost`. -/
 theorem tourOptVal_le_reducedMilpOptVal_of_segmentedTour [Fintype V] [DecidableRel G.Adj]
     {I : CppLcInstance G} {hm : 0 < G.edgeFinset.card}
@@ -405,9 +425,10 @@ theorem tourOptVal_le_reducedMilpOptVal_of_segmentedTour [Fintype V] [DecidableR
   exact (reducedMilpOptVal_le_self hM₀ windowStart windowLen).trans
     (milpObjective_toMilpVars_eq S hpath).le
 
-/-- Intensification inner loop (`Algorithm \ref{alg:matheuristic}`, lines 295–301): tests up to
-`k_max^2` reduced-window candidate sequences in order and breaks immediately upon finding the first
-valid permutation with strictly lower `dpCost I D`. -/
+/-- Intensification inner loop (`Algorithm 1`, lines 295–301): tests up to `k_max^2`
+reduced-window candidate sequences in order and breaks immediately upon finding the first valid
+permutation with strictly lower `dpCost I D`. -/
+@[expose]
 noncomputable def maldIntensificationLoop (I : CppLcInstance G) (D : V → V → ℝ)
     (L : List G.Dart) : List (List G.Dart) → List G.Dart
   | [] => L
@@ -422,48 +443,64 @@ noncomputable def maldIntensificationLoop (I : CppLcInstance G) (D : V → V →
 lemma maldIntensificationLoop_nil (I : CppLcInstance G) (D : V → V → ℝ) (L : List G.Dart) :
     maldIntensificationLoop I D L [] = L := rfl
 
-/-- Early-break property (`Algorithm \ref{alg:matheuristic}`, lines 297–300): as soon as the first
-candidate `cand` preserves the edge multiset and strictly improves `dpCost I D L`,
-`maldIntensificationLoop` accepts `cand` immediately without examining `rest`. -/
+private lemma maldIntensificationLoop_cons (I : CppLcInstance G) (D : V → V → ℝ)
+    (L cand : List G.Dart) (rest : List (List G.Dart)) :
+    maldIntensificationLoop I D L (cand :: rest) =
+      (by classical
+        exact if (cand.map SimpleGraph.Dart.edge).Perm (L.map SimpleGraph.Dart.edge) ∧
+            dpCost I D cand < dpCost I D L then
+          cand
+        else
+          maldIntensificationLoop I D L rest) := rfl
+
+/-- Early-break property (`Algorithm 1`, lines 297–300): as soon as the first candidate `cand`
+preserves the edge multiset and strictly improves `dpCost I D L`, `maldIntensificationLoop` accepts
+`cand` immediately without examining `rest`. -/
 theorem maldIntensificationLoop_early_break (I : CppLcInstance G) (D : V → V → ℝ)
     (L cand : List G.Dart) (rest : List (List G.Dart))
     (hperm : (cand.map SimpleGraph.Dart.edge).Perm (L.map SimpleGraph.Dart.edge))
     (hlt : dpCost I D cand < dpCost I D L) :
     maldIntensificationLoop I D L (cand :: rest) = cand := by
   classical
-  simp [maldIntensificationLoop, hperm, hlt]
+  rw [maldIntensificationLoop_cons I]
+  simp [hperm, hlt]
 
 /-- `maldIntensificationLoop` always preserves the edge multiset up to permutation. -/
 theorem maldIntensificationLoop_perm_edges (I : CppLcInstance G) (D : V → V → ℝ)
     (L : List G.Dart) :
     ∀ cands : List (List G.Dart),
       ((maldIntensificationLoop I D L cands).map SimpleGraph.Dart.edge).Perm
-        (L.map SimpleGraph.Dart.edge)
-  | [] => List.Perm.refl _
-  | cand :: rest => by
+        (L.map SimpleGraph.Dart.edge) := by
+  intro cands
+  induction cands with
+  | nil => rw [maldIntensificationLoop_nil I]
+  | cons cand rest ih =>
     classical
-    rw [maldIntensificationLoop]
+    rw [maldIntensificationLoop_cons I]
     split_ifs with h
     · exact h.1
-    · exact maldIntensificationLoop_perm_edges I D L rest
+    · exact ih
 
 /-- `maldIntensificationLoop` never increases `dpCost I D`. -/
 theorem dpCost_maldIntensificationLoop_le (I : CppLcInstance G) (D : V → V → ℝ)
     (L : List G.Dart) :
     ∀ cands : List (List G.Dart),
-      dpCost I D (maldIntensificationLoop I D L cands) ≤ dpCost I D L
-  | [] => le_rfl
-  | cand :: rest => by
+      dpCost I D (maldIntensificationLoop I D L cands) ≤ dpCost I D L := by
+  intro cands
+  induction cands with
+  | nil => rw [maldIntensificationLoop_nil I]
+  | cons cand rest ih =>
     classical
-    rw [maldIntensificationLoop]
+    rw [maldIntensificationLoop_cons I]
     split_ifs with h
     · exact h.2.le
-    · exact dpCost_maldIntensificationLoop_le I D L rest
+    · exact ih
 
-/-- One outer iteration of the MaLD scheme (`Algorithm \ref{alg:matheuristic}`, lines 291–302):
-1. Apply general shift local search (`generalShiftSearch`, `Algorithm \ref{alg:m-shift}`),
-2. Apply deadhead-prefix edge reordering (`reorderingProcedure`, `Algorithm \ref{alg:preprocess}`),
+/-- One outer iteration of the MaLD scheme (`Algorithm 1`, lines 291–302):
+1. Apply general shift local search (`generalShiftSearch`, `Algorithm 2`),
+2. Apply deadhead-prefix edge reordering (`reorderingProcedure`, `Algorithm 3`),
 3. Apply reduced-window MILP intensification with early break (`maldIntensificationLoop`). -/
+@[expose]
 noncomputable def maldOuterStep (I : CppLcInstance G) (D : V → V → ℝ)
     (deadheadEdges : G.Dart → G.Dart → List (Sym2 V))
     (L : List G.Dart) (roundData : List (List ℕ) × List (List G.Dart)) : List G.Dart :=
@@ -498,9 +535,8 @@ theorem dpCost_maldOuterStep_le_reordered (I : CppLcInstance G) (D : V → V →
       dpCost I D (reorderingProcedure deadheadEdges (generalShiftSearch I D L roundData.1)) :=
   dpCost_maldIntensificationLoop_le I D _ roundData.2
 
-/-- Whenever the reordering step does not increase `dpCost I D` (as in Section 3.4, Figure
-`\ref{fig:reordering}`), the entire `maldOuterStep` monotonically improves or maintains
-`dpCost I D L`. -/
+/-- Whenever the reordering step does not increase `dpCost I D` (as in Section 3.4, `Figure 2`),
+the entire `maldOuterStep` monotonically improves or maintains `dpCost I D L`. -/
 theorem dpCost_maldOuterStep_le_of_reordering_le (I : CppLcInstance G) (D : V → V → ℝ)
     (deadheadEdges : G.Dart → G.Dart → List (Sym2 V))
     (L : List G.Dart) (roundData : List (List ℕ) × List (List G.Dart))
@@ -511,9 +547,10 @@ theorem dpCost_maldOuterStep_le_of_reordering_le (I : CppLcInstance G) (D : V �
   (dpCost_maldOuterStep_le_reordered I D deadheadEdges L roundData).trans
     (hreord.trans (dpCost_generalShiftSearch_le I D roundData.1 L))
 
-/-- Complete MaLD matheuristic (`Algorithm \ref{alg:matheuristic}`, lines 290–302): initializes `S`
-via the Greedy Constructive Heuristic `gchSequence I D` and executes `k_max^1` outer iterations of
+/-- Complete MaLD matheuristic (`Algorithm 1`, lines 290–302): initializes `S` via the Greedy
+Constructive Heuristic `gchSequence I D` and executes `k_max^1` outer iterations of
 `maldOuterStep`. -/
+@[expose]
 noncomputable def maldRun [Fintype V] [DecidableRel G.Adj]
     (I : CppLcInstance G) (D : V → V → ℝ)
     (deadheadEdges : G.Dart → G.Dart → List (Sym2 V))
@@ -603,8 +640,8 @@ def fvD43 : fiveVertexGraph.Dart := ⟨(4, 3), by decide⟩
 /-- Dart `(2, 3)` in `fiveVertexGraph` (`{3, 4}` in 1-based numbering). -/
 def fvD23 : fiveVertexGraph.Dart := ⟨(2, 3), by decide⟩
 
-/-- Concrete Section 3.4 reordering witness (`Figure \ref{fig:reordering}`, lines 408–438): on
-`fiveVertexGraph`, given sequence `({1,2}, {2,4}, {3,2}, {1,5}, {5,4}, {3,4})` (`0`-indexed
+/-- Concrete Section 3.4 reordering witness (`Figure 2`, lines 408–438): on `fiveVertexGraph`,
+given sequence `({1,2}, {2,4}, {3,2}, {1,5}, {5,4}, {3,4})` (`0`-indexed
 `[fvD01, fvD13, fvD21, fvD04, fvD43, fvD23]`) where `s(2, 3)` (`{3, 4}`) is deadheaded between
 `{2, 4}` and `{3, 2}` while scheduled at position `5`, `reorderingProcedure` relocates `fvD23` to
 position `2`, yielding `({1,2}, {2,4}, {3,4}, {3,2}, {1,5}, {5,4})` with zero remaining premature
@@ -691,5 +728,10 @@ theorem maldRun_fiveVertexInstance :
     tourOptVal_le_dpCost_maldRun fiveVertexInstance hm fiveVertexGraph_connected _ _⟩
 
 end ConcreteMaLDWitnesses
+
+attribute [nolint defsWithUnderscore]
+  shiftIndicesDown extractByIndices generalShiftCand generalShiftStep generalShiftSearch
+  reorderingSingleMove reorderingLoop reorderingProcedure reducedMilpCandidateSeq
+  maldIntensificationLoop maldOuterStep maldRun fvD01 fvD13 fvD21 fvD04 fvD43 fvD23
 
 end Papers.arxiv_2607_22542

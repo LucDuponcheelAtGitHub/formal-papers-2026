@@ -34,7 +34,7 @@ Wachspress (`arXiv:2605.04510v1`) on canonical `Mathlib` carriers (`MeasureTheor
    `ihcScaleEstimate`, `ihcReportedCrews`, `ihcEquivalentCrews`, `personnelFromIhc`, and their
    exact inverse and fixed-effects decomposition theorems.
 2. **Double Machine Learning Counterfactual Orthogonalization** (`Section 6.2`):
-`outcomeNuisance`, `treatmentNuisance`,
+   `outcomeNuisance`, `treatmentNuisance`,
    `outcomeResidual`, `treatmentResidual`, `dmlCounterfactualCurve`, `dmlRobinsonScore`,
    conditional independence factorization, causal identification, residual centering,
    counterfactual decomposition, Robinson score Neyman orthogonality, quadratic perturbation
@@ -44,9 +44,8 @@ Wachspress (`arXiv:2605.04510v1`) on canonical `Mathlib` carriers (`MeasureTheor
    `activeCurveIndices`, `skipZeroEnsemble`, antitonicity preservation (`AntitoneOn` and
    `Antitone`), pointwise `inf'`/`sup'` envelope bounds, treatment-range preservation, and a
    four-model benchmark.
-4. **Piecewise Uniform Area Grid and Simple Linear Fire Spread** (`Appendix C.4–C.5`, Table EC.3
-`\label{tab:discretization_bins}`, Problem `\label{model::erin_model}` (EC.6),
-   `\label{erin_model::obj}`–`\label{area start}`):
+4. **Piecewise Uniform Area Grid and Simple Linear Fire Spread** (`Appendix C.4–C.5`, Table EC.3,
+   Problem `(EC.6)`):
    `areaGridBinCount` (`51,031`), `areaGridPoint`, `gridCeil` Galois connection, `10`-acre
    quantization error bound, `LinearFireSpread`, `IsLinearSpreadFeasible`, tight trajectory
    optimality (`linearSpreadMinPerim_le`, `linearSpreadMinArea_le`), `shiftCrewEarlier` crew-day
@@ -74,11 +73,8 @@ Wachspress (`arXiv:2605.04510v1`) on canonical `Mathlib` carriers (`MeasureTheor
 
 ## Source correspondence
 
-Corresponds to Section 6.2 and Appendix C.2–C.5
-(`\label{app:personnel_scaling}`,
-Table EC.3 `\label{tab:discretization_bins}`, Problem
-`\label{model::erin_model}` (EC.6) `\label{erin_model::obj}`–`\label{area start}`) of
-`main.tex` (`arXiv:2605.04510v1`).
+Corresponds to Section 6.2 and Appendix C.2–C.5 (personnel scaling, Table EC.3, Problem `(EC.6)`)
+of `main.tex` (`arXiv:2605.04510v1`).
 
 ## Formalization notes
 
@@ -999,8 +995,9 @@ theorem linearSpreadMinPerim_def (spread : LinearFireSpread)
     (s : Fin spread.horizon → ℕ) (t : Fin spread.horizon) :
     linearSpreadMinPerim spread s t.succ =
       max 0 (spread.growthRatio t * linearSpreadMinPerim spread s t.castSucc -
-        ((spread.growthRatio t + 1) / 2) * spread.effectiveness t * (s t : ℝ)) := by
-  dsimp only [linearSpreadMinPerim, Fin.val_succ, Fin.val_castSucc]; rw [dite_eq_left t.isLt]
+        ((spread.growthRatio t + 1) / 2) * spread.effectiveness t * (s t : ℝ)) :=
+  show linearSpreadMinPerim spread s t.succ = _ from by
+    dsimp only [linearSpreadMinPerim, Fin.val_succ, Fin.val_castSucc]; rw [dite_eq_left t.isLt]
 
 /-- Tight minimum cumulative burned area trajectory `a_{t+1} = a_t + (p_t + p_{t+1}) / 2`. -/
 noncomputable def linearSpreadMinArea (spread : LinearFireSpread)
@@ -1014,8 +1011,8 @@ theorem linearSpreadMinArea_def (spread : LinearFireSpread)
     linearSpreadMinArea spread s t = Nat.rec (0 : ℝ) (fun k ak ↦
       if hk : k < spread.horizon then
         ak + (linearSpreadMinPerim spread s ⟨k, Nat.lt_succ_of_lt hk⟩ +
-          linearSpreadMinPerim spread s ⟨k + 1, Nat.succ_lt_succ hk⟩) / 2 else 0) t.val := by
-  rfl
+          linearSpreadMinPerim spread s ⟨k + 1, Nat.succ_lt_succ hk⟩) / 2 else 0) t.val :=
+  by rfl
 
 @[simp] theorem linearSpreadMinArea_zero (spread : LinearFireSpread)
     (s : Fin spread.horizon → ℕ) : linearSpreadMinArea spread s 0 = 0 := by rfl
@@ -1023,8 +1020,9 @@ theorem linearSpreadMinArea_def (spread : LinearFireSpread)
 @[simp] theorem linearSpreadMinArea_succ (spread : LinearFireSpread)
     (s : Fin spread.horizon → ℕ) (t : Fin spread.horizon) :
     linearSpreadMinArea spread s t.succ = linearSpreadMinArea spread s t.castSucc +
-      (linearSpreadMinPerim spread s t.castSucc + linearSpreadMinPerim spread s t.succ) / 2 := by
-  dsimp only [linearSpreadMinArea, Fin.val_succ, Fin.val_castSucc]; rw [dite_eq_left t.isLt]; rfl
+      (linearSpreadMinPerim spread s t.castSucc + linearSpreadMinPerim spread s t.succ) / 2 :=
+  show linearSpreadMinArea spread s t.succ = _ from by
+    dsimp only [linearSpreadMinArea, Fin.val_succ, Fin.val_castSucc]; rw [dite_eq_left t.isLt]; rfl
 
 theorem linearSpreadMin_feasible (spread : LinearFireSpread)
     (hP : 0 ≤ spread.initPerim) (s : Fin spread.horizon → ℕ) :

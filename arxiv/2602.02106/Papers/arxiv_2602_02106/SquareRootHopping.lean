@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeff Murugan, Hendrik J. R. van Zyl, "A
-   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v1),
+   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v2),
    https://arxiv.org/abs/2602.02106. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Analysis.Normed.Algebra.Exponential
 /-!
 # Square-Root Hopping Model on Bosonic Fock Space
 
-Formalization of Section 4.1 (*Square-root hopping*, `arXiv:2602.02106v1`, eqs. (432)--(574))
+Formalization of Section 5.1 (*Square-root hopping*, `arXiv:2602.02106v2`, lines 429--576)
 on the canonical 1-mode symmetric bosonic Fock space `SymmetricFock.SymFock ℂ`:
 * **Fock Number Basis & Ladder Operators**: `fockNumberState n`, `annihilOp 1`, `createOp 1`, and
   `sqrtHoppingHamiltonian g = (g : ℂ) • SymmetricFock.fieldOp 1` with $b_{n+1} = g\sqrt{n+1}$.
@@ -54,7 +54,8 @@ namespace Papers.arxiv_2602_02106
 /-! ### 1. 1-Mode Fock Number Basis and Ladder Operators -/
 
 /-- The $n$-th Fock number basis state $|n\rangle$ in `SymmetricFock.SymFock ℂ`. -/
-@[expose] def fockNumberState (n : ℕ) : SymmetricFock.SymFock ℂ :=
+@[expose, nolint defsWithUnderscore]
+def fockNumberState (n : ℕ) : SymmetricFock.SymFock ℂ :=
   SymmetricFock.sectorIncl n (SymmetricFock.symPow n (1 : ℂ))
 
 theorem fockNumberState_def (n : ℕ) :
@@ -156,7 +157,8 @@ theorem createOp_fockNumberState (n : ℕ) :
 
 /-- Square-root hopping Hamiltonian $\hat H = g (a + a^\dagger)$ on `SymmetricFock.SymFock ℂ`
 with Lanczos coefficients $b_{n+1} = g\sqrt{n+1}$. -/
-@[expose] def sqrtHoppingHamiltonian (g : ℝ) :
+@[expose, nolint defsWithUnderscore]
+def sqrtHoppingHamiltonian (g : ℝ) :
     SymmetricFock.SymFock ℂ →ₗ.[ℂ] SymmetricFock.SymFock ℂ where
   domain := (SymmetricFock.numberOpSqrt (H := ℂ)).domain
   toFun := (g : ℂ) • (SymmetricFock.fieldOp (1 : ℂ)).toFun
@@ -249,7 +251,8 @@ theorem inner_fockNumberState_sqrtHoppingHamiltonian_of_ne {m n : ℕ} (g : ℝ)
 
 /-- Exact time-evolved Krylov state $|\psi(t)\rangle = D(-igt)|0\rangle$ for the square-root
 hopping Hamiltonian $\hat H = g(a + a^\dagger)$ starting from $|\psi_0\rangle = |0\rangle$. -/
-@[expose] def sqrtHoppingState (g t : ℝ) : SymmetricFock.SymFock ℂ :=
+@[expose, nolint defsWithUnderscore]
+def sqrtHoppingState (g t : ℝ) : SymmetricFock.SymFock ℂ :=
   SymmetricFock.weylOp (-Complex.I * ((g * t : ℝ) : ℂ)) SymmetricFock.vacuum
 
 theorem sqrtHoppingState_def (g t : ℝ) :
@@ -418,7 +421,8 @@ theorem sqrtHoppingAmplitude (g t : ℝ) (n : ℕ) :
       ((Real.sqrt (n.factorial : ℝ) : ℂ)⁻¹ * α ^ n) = _; ring
 
 /-- Spread probability $P(n, t) = |\langle n | \psi(t) \rangle|^2$ on the Krylov chain. -/
-@[expose] def sqrtSpreadProb (g t : ℝ) (n : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def sqrtSpreadProb (g t : ℝ) (n : ℕ) : ℝ :=
   ‖⟪fockNumberState n, sqrtHoppingState g t⟫_ℂ‖ ^ 2
 
 theorem sqrtSpreadProb_def (g t : ℝ) (n : ℕ) :
@@ -449,7 +453,8 @@ theorem hasSum_sqrtSpreadProb (g t : ℝ) : HasSum (sqrtSpreadProb g t) 1 := by
   (hasSum_sqrtSpreadProb g t).tsum_eq
 
 /-- Krylov complexity $K(t) = \sum_{n \ge 0} n \, P(n, t)$ for square-root hopping. -/
-@[expose] def sqrtKrylovComplexity (g t : ℝ) : ℝ := ∑' n : ℕ, (n : ℝ) * sqrtSpreadProb g t n
+@[expose, nolint defsWithUnderscore]
+def sqrtKrylovComplexity (g t : ℝ) : ℝ := ∑' n : ℕ, (n : ℝ) * sqrtSpreadProb g t n
 
 theorem sqrtKrylovComplexity_def (g t : ℝ) :
     sqrtKrylovComplexity g t = ∑' n : ℕ, (n : ℝ) * sqrtSpreadProb g t n := rfl
@@ -483,6 +488,7 @@ private def phaseEquiv (χ : ℝ) : ℂ ≃ₗᵢ[ℂ] ℂ where
 
 /-- Counting-field phase unitary $e^{i\chi \hat n} = \Gamma(e^{i\chi})$ on
 `SymmetricFock.SymFock ℂ`. -/
+@[nolint defsWithUnderscore]
 def numberPhaseOp (χ : ℝ) : SymmetricFock.SymFock ℂ ≃ₗᵢ[ℂ] SymmetricFock.SymFock ℂ :=
   SymmetricFock.secondQuantUnitary (phaseEquiv χ)
 
@@ -604,7 +610,8 @@ theorem inner_vacuum_weylOp_vacuum (δ : ℂ) :
 /-- Symmetric final-time Schwinger--Keldysh counting-field generating functional
 $Z(\chi) = \langle U_{J_-}(t,0)|0\rangle, U_{J_+}(t,0)|0\rangle \rangle$
 for $U_{J_\pm}(t,0) = e^{\pm i(\chi/2)\hat n} D(-igt)$. -/
-@[expose] def sqrtSKGenFun (g t χ : ℝ) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+def sqrtSKGenFun (g t χ : ℝ) : ℂ :=
   ⟪numberPhaseOp (-χ / 2)
       (SymmetricFock.weylOp (-Complex.I * ((g * t : ℝ) : ℂ)) SymmetricFock.vacuum),
     numberPhaseOp (χ / 2)
@@ -698,7 +705,8 @@ theorem sqrtSKGenFun_complexity_from_deriv (g t : ℝ) :
   simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, sub_self]; ring
 
 /-- Log generating functional $\ln Z(\chi) = g^2 t^2 (e^{i\chi} - 1)$ for cumulants. -/
-@[expose] def logSqrtSKGenFun (g t χ : ℝ) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+def logSqrtSKGenFun (g t χ : ℝ) : ℂ :=
   ((g * t) ^ 2 : ℂ) * (Complex.exp (Complex.I * (χ : ℂ)) - 1)
 
 theorem logSqrtSKGenFun_def (g t χ : ℝ) :

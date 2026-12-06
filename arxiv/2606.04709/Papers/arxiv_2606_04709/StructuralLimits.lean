@@ -42,25 +42,25 @@ Weighted-Sum Formulations* (`arXiv:2606.04709`).
 
 From `journal_paper.tex` (`arXiv:2606.04709`):
 
-- `\label{prop:no_global_eq}`, `\label{eq:reduced_b}`:
+- Proposition 6, Eq. (40)–(41) (`journal_paper.tex:1805–1858`):
   `properSubsets`, `logOddsLambda`, `strictConvexOn_logOddsLambda`,
   `RegulatoryNetwork.no_global_constant_equivalence`.
-- `\label{prop:mean_field}`, `\label{eq:mean_field_replace}`:
+- Proposition 7, Eq. (42) (`journal_paper.tex:1867–1897`):
   `prodSigmoid_eq_sigmoid_sub_logOddsLambda`,
   `RegulatoryNetwork.prodReg_eq_sigmoid_sub_logOddsLambda`,
   `RegulatoryNetwork.logit_prodReg_eq_sub_logOddsLambda`,
   `RegulatoryNetwork.shiftedWgtReg_neg_eq_prodReg_at_criticalPoint_iff`, `logOddsLambda_zero`.
-- `\label{prop:affine_limit}`, `\label{eq:affine_match}`:
+- Proposition 8, Eq. (43) (`journal_paper.tex:1917–1944`):
   `RegulatoryNetwork.no_affine_single_sigmoid_match`.
-- `\label{rem:nonuniform_lambda}`: `hetScaledInput`, `regulatorsOf`, `hetProdReg`, `hetBcwReg`,
-  `hetProdReg_sub_hetBcwReg_eq`, `het_slope_ratio_at_criticalPoint`.
+- Remark 6 (`journal_paper.tex:1961–1974`): `hetScaledInput`, `regulatorsOf`, `hetProdReg`,
+  `hetBcwReg`, `hetProdReg_sub_hetBcwReg_eq`, `het_slope_ratio_at_criticalPoint`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set
 open scoped BigOperators Topology
@@ -73,6 +73,7 @@ private lemma two_pow_sub_one_pos4 {m : ℕ} (hm : 1 ≤ m) : (0 : ℝ) < (2 : �
   linarith [pow_le_pow_right₀ (a := (2 : ℝ)) (by norm_num) hm]
 
 /-- Proper subsets `T ⊂neq s` of a finite set `s` (including `∅`, excluding `s`). -/
+@[nolint defsWithUnderscore]
 noncomputable def properSubsets {ι : Type*} (s : Finset ι) : Finset (Finset ι) := by
   classical exact s.powerset.erase s
 
@@ -82,6 +83,7 @@ theorem mem_properSubsets_iff {ι : Type*} {s T : Finset ι} :
   classical simp [properSubsets, Finset.mem_powerset, and_comm]
 
 /-- Mean-field log-sum-exp functional `Λ_s(u) = log ∑_{T ⊂neq s} exp(∑_{j ∈ T} u_j)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def logOddsLambda {ι : Type*} (s : Finset ι) (u : ι → ℝ) : ℝ :=
   Real.log (∑ T ∈ properSubsets s, Real.exp (∑ j ∈ T, u j))
 
@@ -470,23 +472,27 @@ end RegulatoryNetwork
 section HeterogeneousSteepness
 
 /-- Heterogeneous scaled regulator input `u_j = w_{ij} λ_{ij} (x_j - θ_{ij})`. -/
+@[nolint defsWithUnderscore]
 def hetScaledInput {n : ℕ} (w lamMat θ : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n)
     (x : Fin n → ℝ) : ℝ :=
   w i j * lamMat i j * (x j - θ i j)
 
 /-- Active regulators `regulatorsOf w i = {j : w_{ij} ≠ 0}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def regulatorsOf {n : ℕ} (w : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) :
     Finset (Fin n) := by
   classical exact Finset.univ.filter fun j ↦ w i j ≠ 0
 
 /-- Heterogeneous product-of-logistics
 `∏_{j ∈ regulatorsOf w i} σ(w_{ij} λ_{ij} (x_j - θ_{ij}))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hetProdReg {n : ℕ} (w lamMat θ : Matrix (Fin n) (Fin n) ℝ) (i : Fin n)
     (x : Fin n → ℝ) : ℝ :=
   prodSigmoid (regulatorsOf w i) fun j ↦ hetScaledInput w lamMat θ i j x
 
 /-- Heterogeneous bias-corrected weighted formulation
 `σ((∑_{j ∈ regulatorsOf w i} u_j) - log(2^{m_i} - 1))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hetBcwReg {n : ℕ} (w lamMat θ : Matrix (Fin n) (Fin n) ℝ) (i : Fin n)
     (x : Fin n → ℝ) : ℝ :=
   Real.sigmoid ((∑ j ∈ regulatorsOf w i, hetScaledInput w lamMat θ i j x) -

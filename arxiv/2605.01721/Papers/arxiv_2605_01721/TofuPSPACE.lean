@@ -10,8 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2605_01721.ModelCheckPSPACE
+public import Papers.arxiv_2605_01721.CompModelCheckPSPACE
 public import CslibFrontier.Computability.Complexity.Reduction
+import Papers.arxiv_2605_01721.LTLModelCheckHardness
 import CslibFrontier.Computability.Complexity.Classes.Space.Closure
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Captured
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
@@ -20,28 +21,37 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Option
 
 /-!
-# PSPACE Membership of Tofu Model Checking (Remark, `main.tex:496-502`)
+# PSPACE Membership of Tofu Model Checking (`main.tex:469-474, 496-502`)
 
-This module proves genuine Turing-machine `Cslib.Complexity.PSPACE` membership for Tofu's
-fault-gadget model-checking problem `P ∥ G ⊨ φ` (Remark, `main.tex:496-502`), by constructing
-an explicit quadratic-size parallel composition `composeFinProcess` and polynomial-time reduction
-to `LTLModelCheckValid` (`ModelCheckPSPACE`).
+This module proves genuine Turing-machine `Cslib.Complexity.PSPACE` membership for variable-arity
+multi-gadget Tofu model checking `P ∥ G₀ ∥ ⋯ ∥ G_j ⊨ φ` (`TofuModelCheckValid`,
+`main.tex:469-474, 496-502`), via polynomial-time reduction to `CompMCValid`
+(`CompModelCheckPSPACE`) and `LTLModelCheckValid` (`LTLModelCheckHardness`), as well as for the
+binary `(P, G, φ)` specialization (`TofuBinaryModelCheckValid`, `main.tex:473`) via the explicit
+quadratic-size parallel composition `composeFinProcess` and reduction to `LTLModelCheckValid`
+(`ModelCheckPSPACE`).
 
 ## Main definitions
 
 * `Papers.arxiv_2605_01721.TofuMCInstance`, `Papers.arxiv_2605_01721.encTofuMC`:
-  explicit Tofu model-checking instance `(P, G, φ)` and its bit-string encoding.
-* `Papers.arxiv_2605_01721.composeFinProcess`: explicit quadratic-size parallel composition
-  `P ∥ G` on `Fin (P.labels.length * G.labels.length)`.
-* `Papers.arxiv_2605_01721.TofuModelCheckValid`: explicit Tofu model-checking language
-  `{ (P, G, φ) | P ∥ G ⊨ φ }`.
+  variable-arity Tofu model-checking instance `(P, [G₀, …, G_j], φ)` and its bit-string encoding.
+* `Papers.arxiv_2605_01721.TofuModelCheckValid`: variable-arity Tofu model-checking language
+  `{ (P, [G₀, …, G_j], φ) | WellFormed ∧ (P ∥ G₀ ∥ ⋯ ∥ G_j) ⊨ φ }`.
+* `Papers.arxiv_2605_01721.TofuBinaryMCInstance`,
+  `Papers.arxiv_2605_01721.composeFinProcess`,
+  `Papers.arxiv_2605_01721.TofuBinaryModelCheckValid`: binary `(P, G, φ)` specialization.
 
 ## Main results
 
+* `Papers.arxiv_2605_01721.tofuModelCheck_polyTimeReducible_compMC`: polynomial-time
+  reduction from `TofuModelCheckValid` to `CompMCValid`.
+* `Papers.arxiv_2605_01721.tofuModelCheck_mem_PSPACE`:
+  `TofuModelCheckValid ∈ PSPACE encTofuMC` (Remark, `main.tex:469-474, 496-502`).
 * `Papers.arxiv_2605_01721.tofuModelCheck_polyTimeReducible_ltlModelCheck`: polynomial-time
   reduction from `TofuModelCheckValid` to `LTLModelCheckValid`.
-* `Papers.arxiv_2605_01721.tofuModelCheck_mem_PSPACE`:
-  `TofuModelCheckValid ∈ PSPACE encTofuMC` (Remark, `main.tex:496-502`).
+* `Papers.arxiv_2605_01721.tofuBinaryModelCheck_mem_PSPACE` and
+  `Papers.arxiv_2605_01721.tofuModelCheck_singleton_iff_binary`: binary specialization and
+  singleton equivalence.
 -/
 
 public section
@@ -50,34 +60,147 @@ namespace Papers.arxiv_2605_01721
 
 open Cslib Cslib.Complexity Turing.MultiTapeTM
 
-/-- Explicit Tofu model-checking instance `(P, G, φ)` asking whether `P ∥ G ⊨ φ`, where `G` is a
-synthesized fault gadget (`main.tex:473, 496-502`). -/
+/-! ### Part 1: Variable-Arity Multi-Gadget Tofu Model Checking (`main.tex:469-474, 496-502`) -/
+
+/-- Explicit variable-arity Tofu model-checking instance `(P, [G₀, …, G_j], φ)` asking whether
+`P ∥ G₀ ∥ ⋯ ∥ G_j ⊨ φ`, where `[G₀, …, G_j]` is a list of synthesized fault gadgets
+(`main.tex:469-474, 496-502`). -/
 @[ext]
 structure TofuMCInstance where
   /-- Protocol process `P`. -/
   proto : FinProcess
-  /-- Fault gadget process `G` (e.g., `D_ℓ(c)`, `R_ℓ(c)`, or `O_ℓ(c)`). -/
+  /-- Synthesized fault gadgets `[G₀, …, G_j]`. -/
+  gadgets : List FinProcess
+  /-- LTL correctness specification `φ`. -/
+  formula : LTLFormula ℕ
+  deriving DecidableEq, Repr
+
+/-- Standard bit-string encoding of a variable-arity `TofuMCInstance`. -/
+enc_structure encTofuMC : TofuMCInstance where
+  proto : encFinProcess,
+  gadgets : (encList encFinProcess),
+  formula : encLTL
+
+/-- View a `TofuMCInstance` directly as a `CompMCInstance`. -/
+@[expose] def TofuMCInstance.toCompMC (inst : TofuMCInstance) : CompMCInstance :=
+  ⟨inst.proto, inst.gadgets, inst.formula⟩
+
+/-- Structural well-formedness of a variable-arity `TofuMCInstance`: `P` and each `Gᵢ` are
+well-formed, and outputs and atomic propositions are pairwise disjoint across `P` and
+`G₀, …, G_j` (`def:composition`). -/
+@[expose] def TofuMCInstance.WellFormed (inst : TofuMCInstance) : Prop :=
+  inst.toCompMC.WellFormed
+
+/-- Computable Boolean checker for `TofuMCInstance.WellFormed`. -/
+@[expose] def TofuMCInstance.checkWellFormed (inst : TofuMCInstance) : Bool :=
+  inst.toCompMC.checkWellFormed
+
+/-- Exact correctness of `TofuMCInstance.checkWellFormed`. -/
+theorem TofuMCInstance.checkWellFormed_eq_true_iff (inst : TofuMCInstance) :
+    inst.checkWellFormed = true ↔ inst.WellFormed :=
+  CompMCInstance.checkWellFormed_eq_true_iff inst.toCompMC
+
+/-- Protocol well-formedness extracted from `TofuMCInstance.WellFormed`. -/
+theorem TofuMCInstance.WellFormed.proto_wf {inst : TofuMCInstance} (h : inst.WellFormed) :
+    inst.proto.WellFormed :=
+  CompMCInstance.WellFormed.proto_wf h
+
+/-- Gadget well-formedness extracted from `TofuMCInstance.WellFormed`. -/
+theorem TofuMCInstance.WellFormed.gadget_wf {inst : TofuMCInstance} (h : inst.WellFormed)
+    (i : Fin inst.gadgets.length) : inst.gadgets[i.val].WellFormed :=
+  CompMCInstance.WellFormed.comp_wf h i
+
+/-- Output disjointness between protocol and each gadget in a well-formed `TofuMCInstance`. -/
+theorem TofuMCInstance.disjoint_outputs {inst : TofuMCInstance} (h : inst.WellFormed)
+    (i : Fin inst.gadgets.length) :
+    Disjoint (inst.proto.toProcess h.proto_wf).outputs
+      (inst.gadgets[i.val].toProcess (h.gadget_wf i)).outputs :=
+  CompMCInstance.disjoint_proto_comp h i
+
+/-- Atomic proposition disjointness between protocol and each gadget in a well-formed
+`TofuMCInstance`. -/
+theorem TofuMCInstance.disjoint_ap {inst : TofuMCInstance} (h : inst.WellFormed)
+    (i : Fin inst.gadgets.length) :
+    Disjoint (inst.proto.toProcess h.proto_wf).ap
+      (inst.gadgets[i.val].toProcess (h.gadget_wf i)).ap :=
+  CompMCInstance.disjoint_proto_comp_ap h i
+
+/-- Composite system `P ∥ G₀ ∥ ⋯ ∥ G_j` of a well-formed `TofuMCInstance`. -/
+def TofuMCInstance.system (inst : TofuMCInstance) (h : inst.WellFormed) :
+    Process ℕ ℕ (ComposeState (Fin inst.proto.labels.length)
+      (fun i : Fin inst.gadgets.length => Fin inst.gadgets[i.val].labels.length)) :=
+  inst.toCompMC.system h
+
+/-- Unfolding equation for `TofuMCInstance.system`. -/
+theorem TofuMCInstance.system_eq (inst : TofuMCInstance) (h : inst.WellFormed) :
+    inst.system h = inst.toCompMC.system h := by rfl
+
+/-- The variable-arity Tofu model-checking problem (`main.tex:469-474, 496-502`):
+given `(P, [G₀, …, G_j], φ)`, does `P ∥ G₀ ∥ ⋯ ∥ G_j ⊨ φ`? -/
+@[expose] def TofuModelCheckValid : Set TofuMCInstance :=
+  { inst | ∃ h : inst.WellFormed, (inst.system h).Models inst.formula }
+
+/-- Membership characterization of `TofuModelCheckValid`. -/
+theorem mem_tofuModelCheckValid_iff (inst : TofuMCInstance) :
+    inst ∈ TofuModelCheckValid ↔
+      ∃ h : inst.WellFormed, (inst.system h).Models inst.formula := by rfl
+
+/-- **Polynomial-Time Reduction of Variable-Arity Tofu Model Checking to `CompMCValid`**. -/
+theorem tofuModelCheck_polyTimeReducible_compMC :
+    PolyTimeReducible encTofuMC encCompMC TofuModelCheckValid CompMCValid := by
+  refine ⟨TofuMCInstance.toCompMC, ?_, fun _ => Iff.rfl⟩
+  exact encCompMC_mk_polyTime
+    (encTofuMC_proto_polyTime ComputableInPolyTime.id')
+    (encTofuMC_gadgets_polyTime ComputableInPolyTime.id')
+    (encTofuMC_formula_polyTime ComputableInPolyTime.id')
+
+/-- **Remark (`main.tex:469-474, 496-502`, Tofu Model Checking Complexity)**: checking
+`P ∥ Gadget(Q₀) ∥ ⋯ ∥ Gadget(Q_j) ⊨ φ` for any finite-state protocol `P` and variable-arity
+list of fault gadgets `[G₀, …, G_j]` reduces in polynomial time to `CompMCValid` and therefore
+belongs to `PSPACE` (`Cslib.Complexity.PSPACE encTofuMC`). -/
+theorem tofuModelCheck_mem_PSPACE :
+    TofuModelCheckValid ∈ PSPACE encTofuMC :=
+  PolyTimeReducible.mem_PSPACE tofuModelCheck_polyTimeReducible_compMC compMCValid_mem_PSPACE
+
+/-- **Polynomial-Time Reduction of Variable-Arity Tofu Model Checking to `LTLModelCheckValid`**:
+since `TofuModelCheckValid ∈ PSPACE` (`tofuModelCheck_mem_PSPACE`) and `LTLModelCheckValid` is
+`PSPACE`-hard (`ltlModelCheckValid_pspaceHard`), `TofuModelCheckValid` reduces in polynomial time
+to `LTLModelCheckValid`. -/
+theorem tofuModelCheck_polyTimeReducible_ltlModelCheck :
+    PolyTimeReducible encTofuMC encMCInstance TofuModelCheckValid LTLModelCheckValid :=
+  ltlModelCheckValid_pspaceHard encTofuMC TofuModelCheckValid tofuModelCheck_mem_PSPACE
+
+/-! ### Part 2: Binary `(P, G, φ)` Specialization (`main.tex:473`) -/
+
+/-- Explicit binary Tofu model-checking instance `(P, G, φ)` asking whether `P ∥ G ⊨ φ`
+(`main.tex:473, 496-502`). -/
+@[ext]
+structure TofuBinaryMCInstance where
+  /-- Protocol process `P`. -/
+  proto : FinProcess
+  /-- Single fault gadget process `G` (e.g., `D_ℓ(c)`, `R_ℓ(c)`, or `O_ℓ(c)`). -/
   gadget : FinProcess
   /-- LTL correctness specification `φ`. -/
   formula : LTLFormula ℕ
   deriving DecidableEq, Repr
 
-/-- Standard bit-string encoding of a Tofu model-checking instance `(P, G, φ)`. -/
-enc_structure encTofuMC : TofuMCInstance where
+/-- Standard bit-string encoding of a binary Tofu model-checking instance `(P, G, φ)`. -/
+enc_structure encTofuBinaryMC : TofuBinaryMCInstance where
   proto : encFinProcess,
   gadget : encFinProcess,
   formula : encLTL
 
-/-- Well-formedness of a Tofu model-checking instance: both `P` and `G` are well-formed, their
-output sets are disjoint, and their atomic proposition sets are disjoint (`def:composition`). -/
-@[expose] def TofuMCInstance.WellFormed (inst : TofuMCInstance) : Prop :=
+/-- Well-formedness of a binary Tofu model-checking instance: both `P` and `G` are well-formed,
+their output sets are disjoint, and their atomic proposition sets are disjoint
+(`def:composition`). -/
+@[expose] def TofuBinaryMCInstance.WellFormed (inst : TofuBinaryMCInstance) : Prop :=
   inst.proto.WellFormed ∧
     inst.gadget.WellFormed ∧
     (∀ a ∈ inst.proto.outputs, a ∉ inst.gadget.outputs) ∧
     (∀ L₁ ∈ inst.proto.labels, ∀ L₂ ∈ inst.gadget.labels, ∀ p ∈ L₁, p ∉ L₂)
 
-/-- Computable Boolean checker for `TofuMCInstance.WellFormed`. -/
-@[expose] def TofuMCInstance.checkWellFormed (inst : TofuMCInstance) : Bool :=
+/-- Computable Boolean checker for `TofuBinaryMCInstance.WellFormed`. -/
+@[expose] def TofuBinaryMCInstance.checkWellFormed (inst : TofuBinaryMCInstance) : Bool :=
   inst.proto.checkWellFormed &&
     inst.gadget.checkWellFormed &&
     (inst.proto.outputs.all fun a => !inst.gadget.outputs.contains a) &&
@@ -85,8 +208,8 @@ output sets are disjoint, and their atomic proposition sets are disjoint (`def:c
       inst.gadget.labels.all fun L₂ =>
         L₁.all fun p => !L₂.contains p)
 
-/-- Exact correctness of `TofuMCInstance.checkWellFormed`. -/
-theorem TofuMCInstance.checkWellFormed_eq_true_iff (inst : TofuMCInstance) :
+/-- Exact correctness of `TofuBinaryMCInstance.checkWellFormed`. -/
+theorem TofuBinaryMCInstance.checkWellFormed_eq_true_iff (inst : TofuBinaryMCInstance) :
     inst.checkWellFormed = true ↔ inst.WellFormed := by
   simp only [checkWellFormed, WellFormed, Bool.and_eq_true, Bool.not_eq_true', Bool.eq_false_iff,
     List.all_eq_true, FinProcess.checkWellFormed_eq_true_iff]
@@ -100,18 +223,19 @@ theorem TofuMCInstance.checkWellFormed_eq_true_iff (inst : TofuMCInstance) :
       fun a ha hm => hO a ha (List.contains_iff_mem.mp hm)⟩,
       fun L₁ h₁ L₂ h₂ p hp hm => hAP L₁ h₁ L₂ h₂ p hp (List.contains_iff_mem.mp hm)⟩
 
-/-- Protocol well-formedness extracted from `TofuMCInstance.WellFormed`. -/
-theorem TofuMCInstance.WellFormed.proto_wf {inst : TofuMCInstance} (h : inst.WellFormed) :
-    inst.proto.WellFormed :=
+/-- Protocol well-formedness extracted from `TofuBinaryMCInstance.WellFormed`. -/
+theorem TofuBinaryMCInstance.WellFormed.proto_wf {inst : TofuBinaryMCInstance}
+    (h : inst.WellFormed) : inst.proto.WellFormed :=
   h.1
 
-/-- Gadget well-formedness extracted from `TofuMCInstance.WellFormed`. -/
-theorem TofuMCInstance.WellFormed.gadget_wf {inst : TofuMCInstance} (h : inst.WellFormed) :
-    inst.gadget.WellFormed :=
+/-- Gadget well-formedness extracted from `TofuBinaryMCInstance.WellFormed`. -/
+theorem TofuBinaryMCInstance.WellFormed.gadget_wf {inst : TofuBinaryMCInstance}
+    (h : inst.WellFormed) : inst.gadget.WellFormed :=
   h.2.1
 
-/-- Output disjointness of the semantic processes of a well-formed `TofuMCInstance`. -/
-theorem TofuMCInstance.disjoint_outputs {inst : TofuMCInstance} (h : inst.WellFormed) :
+/-- Output disjointness of the semantic processes of a well-formed `TofuBinaryMCInstance`. -/
+theorem TofuBinaryMCInstance.disjoint_outputs {inst : TofuBinaryMCInstance}
+    (h : inst.WellFormed) :
     Disjoint (inst.proto.toProcess h.proto_wf).outputs
       (inst.gadget.toProcess h.gadget_wf).outputs := by
   rw [Set.disjoint_left]
@@ -119,8 +243,9 @@ theorem TofuMCInstance.disjoint_outputs {inst : TofuMCInstance} (h : inst.WellFo
   rw [FinProcess.toProcess_outputs] at ha hmem
   exact h.2.2.1 a ha hmem
 
-/-- Atomic proposition disjointness of the semantic processes of a well-formed `TofuMCInstance`. -/
-theorem TofuMCInstance.disjoint_ap {inst : TofuMCInstance} (h : inst.WellFormed) :
+/-- Atomic proposition disjointness of the semantic processes of a well-formed
+`TofuBinaryMCInstance`. -/
+theorem TofuBinaryMCInstance.disjoint_ap {inst : TofuBinaryMCInstance} (h : inst.WellFormed) :
     Disjoint (inst.proto.toProcess h.proto_wf).ap (inst.gadget.toProcess h.gadget_wf).ap := by
   rw [Set.disjoint_left]
   intro p hp₁ hp₂
@@ -129,21 +254,18 @@ theorem TofuMCInstance.disjoint_ap {inst : TofuMCInstance} (h : inst.WellFormed)
   rcases hp₂ with ⟨L₂, h₂, hmem₂⟩
   exact h.2.2.2 L₁ h₁ L₂ h₂ p hmem₁ hmem₂
 
-/-- Left-only transitions for `composeFinProcess P G`. -/
 private def composeFinLeftTr (P G : FinProcess) : List (ℕ × Option ℕ × ℕ) :=
   (P.transitions.filter fun t =>
     t.2.1.elim true fun a => !(G.inputs.contains a || G.outputs.contains a)).flatMap fun t =>
     (List.range G.labels.length).map fun sg =>
       (t.1 * G.labels.length + sg, t.2.1, t.2.2 * G.labels.length + sg)
 
-/-- Right-only transitions for `composeFinProcess P G`. -/
 private def composeFinRightTr (P G : FinProcess) : List (ℕ × Option ℕ × ℕ) :=
   (G.transitions.filter fun t =>
     t.2.1.elim true fun a => !(P.inputs.contains a || P.outputs.contains a)).flatMap fun t =>
     (List.range P.labels.length).map fun sp =>
       (sp * G.labels.length + t.1, t.2.1, sp * G.labels.length + t.2.2)
 
-/-- Synchronized transition entry for a concrete action pair `(a, b)`. -/
 private def syncTrPair (P G : FinProcess) (tp tg : ℕ × Option ℕ × ℕ) (a b : ℕ) :
     List (ℕ × Option ℕ × ℕ) :=
   if decide (a = b) &&
@@ -152,12 +274,10 @@ private def syncTrPair (P G : FinProcess) (tp tg : ℕ × Option ℕ × ℕ) (a 
     [(tp.1 * G.labels.length + tg.1, some a, tp.2.2 * G.labels.length + tg.2.2)]
   else []
 
-/-- Synchronized transition entries for a transition pair `(tp, tg)`. -/
 private def syncTrMatch (P G : FinProcess) (tp tg : ℕ × Option ℕ × ℕ) :
     List (ℕ × Option ℕ × ℕ) :=
   tp.2.1.elim [] fun a => tg.2.1.elim [] fun b => syncTrPair P G tp tg a b
 
-/-- Synchronized transitions for `composeFinProcess P G`. -/
 private def composeFinSyncTr (P G : FinProcess) : List (ℕ × Option ℕ × ℕ) :=
   P.transitions.flatMap fun tp => G.transitions.flatMap fun tg => syncTrMatch P G tp tg
 
@@ -171,21 +291,20 @@ def composeFinProcess (P G : FinProcess) : FinProcess where
   labels := P.labels.flatMap fun lp => G.labels.map fun lg => lp ++ lg
   transitions := composeFinLeftTr P G ++ composeFinRightTr P G ++ composeFinSyncTr P G
 
-/-- The explicit Tofu model-checking problem: given `(P, G, φ)`, does `P ∥ G ⊨ φ`? -/
-def TofuModelCheckValid : Set TofuMCInstance :=
+/-- The binary Tofu model-checking problem: given `(P, G, φ)`, does `P ∥ G ⊨ φ`? -/
+@[expose] def TofuBinaryModelCheckValid : Set TofuBinaryMCInstance :=
   { inst | ∃ h : inst.WellFormed,
       ((inst.proto.toProcess h.proto_wf).compose (inst.gadget.toProcess h.gadget_wf)
-        (TofuMCInstance.disjoint_outputs h)
-        (TofuMCInstance.disjoint_ap h)).Models inst.formula }
+        (TofuBinaryMCInstance.disjoint_outputs h)
+        (TofuBinaryMCInstance.disjoint_ap h)).Models inst.formula }
 
-/-- Membership characterization of `TofuModelCheckValid`. -/
-theorem mem_tofuModelCheckValid_iff (inst : TofuMCInstance) :
-    inst ∈ TofuModelCheckValid ↔
+/-- Membership characterization of `TofuBinaryModelCheckValid`. -/
+theorem mem_tofuBinaryModelCheckValid_iff (inst : TofuBinaryMCInstance) :
+    inst ∈ TofuBinaryModelCheckValid ↔
       ∃ h : inst.WellFormed,
         ((inst.proto.toProcess h.proto_wf).compose (inst.gadget.toProcess h.gadget_wf)
-          (TofuMCInstance.disjoint_outputs h)
-          (TofuMCInstance.disjoint_ap h)).Models inst.formula := by
-  rfl
+          (TofuBinaryMCInstance.disjoint_outputs h)
+          (TofuBinaryMCInstance.disjoint_ap h)).Models inst.formula := by rfl
 
 private lemma mul_add_lt {a b m k : ℕ} (ha : a < m) (hb : b < k) : a * k + b < m * k := by
   calc a * k + b < a * k + k := Nat.add_lt_add_left hb _
@@ -223,8 +342,9 @@ private lemma getElem_labels_composeFinProcess (P G : FinProcess)
         simp only [List.flatMap_cons, List.getElem_cons_succ]
         have hlen : (G.labels.map fun lg => a ++ lg).length = G.labels.length := by simp
         rw [List.getElem_append_right (by rw [hlen, Nat.succ_mul]; omega)]
-        have hsub : (i + 1) * G.labels.length + sg.val - (G.labels.map fun lg => a ++ lg).length =
-            i * G.labels.length + sg.val := by
+        have hsub :
+            (i + 1) * G.labels.length + sg.val - (G.labels.map fun lg => a ++ lg).length =
+              i * G.labels.length + sg.val := by
           rw [hlen, Nat.succ_mul]; omega
         simp only [hsub]
         exact ih i (Nat.lt_of_succ_lt_succ hi)
@@ -293,12 +413,12 @@ private theorem composeFinProcess_wellFormed {P G : FinProcess} (hP : P.WellForm
             · exact Or.inr (Or.inr hgo)
           · cases hmem
 
-private theorem models_composeFinProcess_iff (inst : TofuMCInstance) (h : inst.WellFormed) :
+private theorem models_composeFinProcess_iff (inst : TofuBinaryMCInstance) (h : inst.WellFormed) :
     ((composeFinProcess inst.proto inst.gadget).toProcess
         (composeFinProcess_wellFormed h.proto_wf h.gadget_wf)).Models inst.formula ↔
       ((inst.proto.toProcess h.proto_wf).compose (inst.gadget.toProcess h.gadget_wf)
-        (TofuMCInstance.disjoint_outputs h)
-        (TofuMCInstance.disjoint_ap h)).Models inst.formula := by
+        (TofuBinaryMCInstance.disjoint_outputs h)
+        (TofuBinaryMCInstance.disjoint_ap h)).Models inst.formula := by
   let P := inst.proto
   let G := inst.gadget
   let hWFc := composeFinProcess_wellFormed h.proto_wf h.gadget_wf
@@ -432,7 +552,8 @@ private theorem models_composeFinProcess_iff (inst : TofuMCInstance) (h : inst.W
     have hmod := hcf ss' αs hrun'
     have htr_eq :
         ((P.toProcess h.proto_wf).compose (G.toProcess h.gadget_wf)
-          (TofuMCInstance.disjoint_outputs h) (TofuMCInstance.disjoint_ap h)).labelTrace ss =
+          (TofuBinaryMCInstance.disjoint_outputs h)
+          (TofuBinaryMCInstance.disjoint_ap h)).labelTrace ss =
         ((composeFinProcess P G).toProcess hWFc).labelTrace ss' := by
       ext k x
       rw [Process.labelTrace_apply, Process.labelTrace_apply, Process.compose_label]
@@ -445,7 +566,8 @@ private theorem models_composeFinProcess_iff (inst : TofuMCInstance) (h : inst.W
     let ss' : ωSequence (Fin P.labels.length × Fin G.labels.length) := ⟨fun k => e.symm (ss k)⟩
     have hrun' :
         ((P.toProcess h.proto_wf).compose (G.toProcess h.gadget_wf)
-          (TofuMCInstance.disjoint_outputs h) (TofuMCInstance.disjoint_ap h)).Run ss' αs := by
+          (TofuBinaryMCInstance.disjoint_outputs h)
+          (TofuBinaryMCInstance.disjoint_ap h)).Run ss' αs := by
       refine Process.Run.mk ?_ fun k => ?_
       · change e.symm (ss 0) = _
         rw [hrun.init_eq, Process.compose_init, ← he_init, Equiv.symm_apply_apply]
@@ -457,14 +579,13 @@ private theorem models_composeFinProcess_iff (inst : TofuMCInstance) (h : inst.W
     have hmod := hcomp ss' αs hrun'
     have htr_eq : ((composeFinProcess P G).toProcess hWFc).labelTrace ss =
         ((P.toProcess h.proto_wf).compose (G.toProcess h.gadget_wf)
-          (TofuMCInstance.disjoint_outputs h) (TofuMCInstance.disjoint_ap h)).labelTrace ss' := by
+          (TofuBinaryMCInstance.disjoint_outputs h)
+          (TofuBinaryMCInstance.disjoint_ap h)).labelTrace ss' := by
       ext k x
       rw [Process.labelTrace_apply, Process.labelTrace_apply, Process.compose_label]
       have hss_eq : ss k = e (ss' k) := (Equiv.apply_symm_apply e (ss k)).symm
       rw [hss_eq, he_label (ss' k)]
     rwa [htr_eq]
-
-/-! ### Polynomial-Time Reduction and `PSPACE` Membership -/
 
 private def trivialNoValidMC : MCInstance :=
   ({ init := 0, inputs := [], outputs := [], labels := [], transitions := [] }, .top)
@@ -473,90 +594,91 @@ private theorem trivialNoValidMC_notMem : trivialNoValidMC ∉ LTLModelCheckVali
   rintro ⟨hWF, _⟩
   exact Nat.not_lt_zero 0 hWF.1
 
-/-- Polynomial-time reduction map from `TofuModelCheckValid` to `LTLModelCheckValid`. -/
-def reduceTofuMC (inst : TofuMCInstance) : MCInstance :=
+/-- Polynomial-time reduction map from `TofuBinaryModelCheckValid` to `LTLModelCheckValid`. -/
+def reduceTofuBinaryMC (inst : TofuBinaryMCInstance) : MCInstance :=
   if inst.checkWellFormed then (composeFinProcess inst.proto inst.gadget, inst.formula)
   else trivialNoValidMC
 
-private theorem checkTofuWF_polyTime :
-    ComputableInPolyTime TofuMCInstance.checkWellFormed encTofuMC encBool := by
-  have hP := encTofuMC_proto_polyTime ComputableInPolyTime.id'
-  have hG := encTofuMC_gadget_polyTime ComputableInPolyTime.id'
+private theorem checkTofuBinaryWF_polyTime :
+    ComputableInPolyTime TofuBinaryMCInstance.checkWellFormed encTofuBinaryMC encBool := by
+  have hP := encTofuBinaryMC_proto_polyTime ComputableInPolyTime.id'
+  have hG := encTofuBinaryMC_gadget_polyTime ComputableInPolyTime.id'
   have h1 := computableInPolyTime_checkWellFormed.comp hP
   have h2 := computableInPolyTime_checkWellFormed.comp hG
   have h3 : ComputableInPolyTime
-      (fun inst : TofuMCInstance =>
+      (fun inst : TofuBinaryMCInstance =>
         inst.proto.outputs.all fun a => !inst.gadget.outputs.contains a)
-      encTofuMC encBool := by
-    refine ComputableInPolyTime.allWith (encA := encNat) (encP := encTofuMC)
-      (test := fun p : TofuMCInstance × ℕ => !p.1.gadget.outputs.contains p.2)
+      encTofuBinaryMC encBool := by
+    refine ComputableInPolyTime.allWith (encA := encNat) (encP := encTofuBinaryMC)
+      (test := fun p : TofuBinaryMCInstance × ℕ => !p.1.gadget.outputs.contains p.2)
       ?_ ComputableInPolyTime.id' (encFinProcess_outputs_polyTime hP)
     exact ComputableInPolyTime.bool_not.comp
       (ComputableInPolyTime.contains
-        (encFinProcess_outputs_polyTime (hG.comp (ComputableInPolyTime.fst encTofuMC encNat)))
-        (ComputableInPolyTime.snd encTofuMC encNat))
+        (encFinProcess_outputs_polyTime (hG.comp (ComputableInPolyTime.fst encTofuBinaryMC encNat)))
+        (ComputableInPolyTime.snd encTofuBinaryMC encNat))
   have h4 : ComputableInPolyTime
-      (fun inst : TofuMCInstance =>
+      (fun inst : TofuBinaryMCInstance =>
         inst.proto.labels.all fun L₁ =>
           inst.gadget.labels.all fun L₂ => L₁.all fun p => !L₂.contains p)
-      encTofuMC encBool := by
-    let encP1 := encPair encTofuMC (encList encNat)
+      encTofuBinaryMC encBool := by
+    let encP1 := encPair encTofuBinaryMC (encList encNat)
     let encP2 := encPair encP1 (encList encNat)
-    refine ComputableInPolyTime.allWith (encA := encList encNat) (encP := encTofuMC)
-      (test := fun p : TofuMCInstance × List ℕ =>
+    refine ComputableInPolyTime.allWith (encA := encList encNat) (encP := encTofuBinaryMC)
+      (test := fun p : TofuBinaryMCInstance × List ℕ =>
         p.1.gadget.labels.all fun L₂ => p.2.all fun x => !L₂.contains x)
       ?_ ComputableInPolyTime.id' (encFinProcess_labels_polyTime hP)
     refine ComputableInPolyTime.allWith (encA := encList encNat) (encP := encP1)
-      (test := fun q : (TofuMCInstance × List ℕ) × List ℕ =>
+      (test := fun q : (TofuBinaryMCInstance × List ℕ) × List ℕ =>
         q.1.2.all fun x => !q.2.contains x)
       ?_ ComputableInPolyTime.id'
       (encFinProcess_labels_polyTime
-        (hG.comp (ComputableInPolyTime.fst encTofuMC (encList encNat))))
+        (hG.comp (ComputableInPolyTime.fst encTofuBinaryMC (encList encNat))))
     refine ComputableInPolyTime.allWith (encA := encNat) (encP := encP2)
-      (test := fun r : ((TofuMCInstance × List ℕ) × List ℕ) × ℕ => !r.1.2.contains r.2)
+      (test := fun r : ((TofuBinaryMCInstance × List ℕ) × List ℕ) × ℕ => !r.1.2.contains r.2)
       ?_ ComputableInPolyTime.id'
-      ((ComputableInPolyTime.snd encTofuMC (encList encNat)).comp
+      ((ComputableInPolyTime.snd encTofuBinaryMC (encList encNat)).comp
         (ComputableInPolyTime.fst encP1 (encList encNat)))
     exact ComputableInPolyTime.bool_not.comp
       (ComputableInPolyTime.contains
         ((ComputableInPolyTime.snd encP1 (encList encNat)).comp
           (ComputableInPolyTime.fst encP2 encNat))
         (ComputableInPolyTime.snd encP2 encNat))
-  unfold TofuMCInstance.checkWellFormed
+  unfold TofuBinaryMCInstance.checkWellFormed
   exact ((h1.bool_and' h2).bool_and' h3).bool_and' h4
 
 private abbrev TrEnc : (ℕ × Option ℕ × ℕ) ↪ List Bool :=
   encPair encNat (encPair (encOption encNat) encNat)
 
 private theorem composeFinLeftTr_polyTime :
-    ComputableInPolyTime (fun inst : TofuMCInstance => composeFinLeftTr inst.proto inst.gadget)
-      encTofuMC (encList TrEnc) := by
-  have hP := encTofuMC_proto_polyTime ComputableInPolyTime.id'
-  have hG := encTofuMC_gadget_polyTime ComputableInPolyTime.id'
+    ComputableInPolyTime
+      (fun inst : TofuBinaryMCInstance => composeFinLeftTr inst.proto inst.gadget)
+      encTofuBinaryMC (encList TrEnc) := by
+  have hP := encTofuBinaryMC_proto_polyTime ComputableInPolyTime.id'
+  have hG := encTofuBinaryMC_gadget_polyTime ComputableInPolyTime.id'
   have hGin := encFinProcess_inputs_polyTime hG
   have hGout := encFinProcess_outputs_polyTime hG
   have hGlbl := encFinProcess_labels_polyTime hG
   have hPtr := encFinProcess_transitions_polyTime hP
   have hk_un := (ComputableInPolyTime.length_list (encList encNat)).comp hGlbl
   have hk_bin := ComputableInPolyTime.unary_to_binary.comp hk_un
-  let encPT := encPair encTofuMC TrEnc
+  let encPT := encPair encTofuBinaryMC TrEnc
   have hpf : ComputableInPolyTime
-      (fun inst : TofuMCInstance =>
+      (fun inst : TofuBinaryMCInstance =>
         inst.proto.transitions.filter fun t =>
           t.2.1.elim true fun a =>
             !(inst.gadget.inputs.contains a || inst.gadget.outputs.contains a))
-      encTofuMC (encList TrEnc) := by
-    refine ComputableInPolyTime.filterWith (encA := TrEnc) (encP := encTofuMC)
-      (test := fun p : TofuMCInstance × (ℕ × Option ℕ × ℕ) =>
+      encTofuBinaryMC (encList TrEnc) := by
+    refine ComputableInPolyTime.filterWith (encA := TrEnc) (encP := encTofuBinaryMC)
+      (test := fun p : TofuBinaryMCInstance × (ℕ × Option ℕ × ℕ) =>
         p.2.2.1.elim true fun a =>
           !(p.1.gadget.inputs.contains a || p.1.gadget.outputs.contains a))
       ?_ ComputableInPolyTime.id' hPtr
-    have hp1 := ComputableInPolyTime.fst encTofuMC TrEnc
-    have hp2 := ComputableInPolyTime.snd encTofuMC TrEnc
+    have hp1 := ComputableInPolyTime.fst encTofuBinaryMC TrEnc
+    have hp2 := ComputableInPolyTime.snd encTofuBinaryMC TrEnc
     have hopt := (ComputableInPolyTime.fst (encOption encNat) encNat).comp
       ((ComputableInPolyTime.snd encNat _).comp hp2)
     refine ComputableInPolyTime.optionElimWithInput
-      (value := fun p : TofuMCInstance × (ℕ × Option ℕ × ℕ) => p.2.2.1)
+      (value := fun p : TofuBinaryMCInstance × (ℕ × Option ℕ × ℕ) => p.2.2.1)
       (fallback := fun _ => true)
       (body := fun p a => !(p.1.gadget.inputs.contains a || p.1.gadget.outputs.contains a))
       hopt (ComputableInPolyTime.const true) ?_
@@ -566,25 +688,26 @@ private theorem composeFinLeftTr_polyTime :
       ((ComputableInPolyTime.contains (hGin.comp hr1) hr2).bool_or'
         (ComputableInPolyTime.contains (hGout.comp hr1) hr2))
   unfold composeFinLeftTr
-  refine ComputableInPolyTime.flatMapWith (encA := TrEnc) (encB := TrEnc) (encP := encTofuMC)
-    (f := fun p : TofuMCInstance × (ℕ × Option ℕ × ℕ) =>
+  refine ComputableInPolyTime.flatMapWith (encA := TrEnc) (encB := TrEnc)
+    (encP := encTofuBinaryMC)
+    (f := fun p : TofuBinaryMCInstance × (ℕ × Option ℕ × ℕ) =>
       (List.range p.1.gadget.labels.length).map fun sg =>
         (p.2.1 * p.1.gadget.labels.length + sg, p.2.2.1,
           p.2.2.2 * p.1.gadget.labels.length + sg))
     ?_ ComputableInPolyTime.id' hpf
   have hr : ComputableInPolyTime
-      (fun p : TofuMCInstance × (ℕ × Option ℕ × ℕ) => List.range p.1.gadget.labels.length)
+      (fun p : TofuBinaryMCInstance × (ℕ × Option ℕ × ℕ) => List.range p.1.gadget.labels.length)
       encPT (encList encUnary) :=
-    ComputableInPolyTime.range.comp (hk_un.comp (ComputableInPolyTime.fst encTofuMC TrEnc))
+    ComputableInPolyTime.range.comp (hk_un.comp (ComputableInPolyTime.fst encTofuBinaryMC TrEnc))
   refine ComputableInPolyTime.mapWith (encA := encUnary) (encB := TrEnc) (encP := encPT)
-    (f := fun q : (TofuMCInstance × (ℕ × Option ℕ × ℕ)) × ℕ =>
+    (f := fun q : (TofuBinaryMCInstance × (ℕ × Option ℕ × ℕ)) × ℕ =>
       (q.1.2.1 * q.1.1.gadget.labels.length + q.2, q.1.2.2.1,
         q.1.2.2.2 * q.1.1.gadget.labels.length + q.2))
     ?_ ComputableInPolyTime.id' hr
   have hq1 := ComputableInPolyTime.fst encPT encUnary
   have hq2 := ComputableInPolyTime.snd encPT encUnary
-  have hinst := (ComputableInPolyTime.fst encTofuMC TrEnc).comp hq1
-  have htr := (ComputableInPolyTime.snd encTofuMC TrEnc).comp hq1
+  have hinst := (ComputableInPolyTime.fst encTofuBinaryMC TrEnc).comp hq1
+  have htr := (ComputableInPolyTime.snd encTofuBinaryMC TrEnc).comp hq1
   have ht1 := (ComputableInPolyTime.fst encNat _).comp htr
   have ht2 := (ComputableInPolyTime.snd encNat _).comp htr
   have hta := (ComputableInPolyTime.fst (encOption encNat) encNat).comp ht2
@@ -596,10 +719,11 @@ private theorem composeFinLeftTr_polyTime :
   exact hc1.prod (hta.prod hc2)
 
 private theorem composeFinRightTr_polyTime :
-    ComputableInPolyTime (fun inst : TofuMCInstance => composeFinRightTr inst.proto inst.gadget)
-      encTofuMC (encList TrEnc) := by
-  have hP := encTofuMC_proto_polyTime ComputableInPolyTime.id'
-  have hG := encTofuMC_gadget_polyTime ComputableInPolyTime.id'
+    ComputableInPolyTime
+      (fun inst : TofuBinaryMCInstance => composeFinRightTr inst.proto inst.gadget)
+      encTofuBinaryMC (encList TrEnc) := by
+  have hP := encTofuBinaryMC_proto_polyTime ComputableInPolyTime.id'
+  have hG := encTofuBinaryMC_gadget_polyTime ComputableInPolyTime.id'
   have hPin := encFinProcess_inputs_polyTime hP
   have hPout := encFinProcess_outputs_polyTime hP
   have hPlbl := encFinProcess_labels_polyTime hP
@@ -608,24 +732,24 @@ private theorem composeFinRightTr_polyTime :
   have hp_un := (ComputableInPolyTime.length_list (encList encNat)).comp hPlbl
   have hk_bin := ComputableInPolyTime.unary_to_binary.comp
     ((ComputableInPolyTime.length_list (encList encNat)).comp hGlbl)
-  let encPT := encPair encTofuMC TrEnc
+  let encPT := encPair encTofuBinaryMC TrEnc
   have hgf : ComputableInPolyTime
-      (fun inst : TofuMCInstance =>
+      (fun inst : TofuBinaryMCInstance =>
         inst.gadget.transitions.filter fun t =>
           t.2.1.elim true fun a =>
             !(inst.proto.inputs.contains a || inst.proto.outputs.contains a))
-      encTofuMC (encList TrEnc) := by
-    refine ComputableInPolyTime.filterWith (encA := TrEnc) (encP := encTofuMC)
-      (test := fun p : TofuMCInstance × (ℕ × Option ℕ × ℕ) =>
+      encTofuBinaryMC (encList TrEnc) := by
+    refine ComputableInPolyTime.filterWith (encA := TrEnc) (encP := encTofuBinaryMC)
+      (test := fun p : TofuBinaryMCInstance × (ℕ × Option ℕ × ℕ) =>
         p.2.2.1.elim true fun a =>
           !(p.1.proto.inputs.contains a || p.1.proto.outputs.contains a))
       ?_ ComputableInPolyTime.id' hGtr
-    have hp1 := ComputableInPolyTime.fst encTofuMC TrEnc
-    have hp2 := ComputableInPolyTime.snd encTofuMC TrEnc
+    have hp1 := ComputableInPolyTime.fst encTofuBinaryMC TrEnc
+    have hp2 := ComputableInPolyTime.snd encTofuBinaryMC TrEnc
     have hopt := (ComputableInPolyTime.fst (encOption encNat) encNat).comp
       ((ComputableInPolyTime.snd encNat _).comp hp2)
     refine ComputableInPolyTime.optionElimWithInput
-      (value := fun p : TofuMCInstance × (ℕ × Option ℕ × ℕ) => p.2.2.1)
+      (value := fun p : TofuBinaryMCInstance × (ℕ × Option ℕ × ℕ) => p.2.2.1)
       (fallback := fun _ => true)
       (body := fun p a => !(p.1.proto.inputs.contains a || p.1.proto.outputs.contains a))
       hopt (ComputableInPolyTime.const true) ?_
@@ -635,25 +759,26 @@ private theorem composeFinRightTr_polyTime :
       ((ComputableInPolyTime.contains (hPin.comp hr1) hr2).bool_or'
         (ComputableInPolyTime.contains (hPout.comp hr1) hr2))
   unfold composeFinRightTr
-  refine ComputableInPolyTime.flatMapWith (encA := TrEnc) (encB := TrEnc) (encP := encTofuMC)
-    (f := fun p : TofuMCInstance × (ℕ × Option ℕ × ℕ) =>
+  refine ComputableInPolyTime.flatMapWith (encA := TrEnc) (encB := TrEnc)
+    (encP := encTofuBinaryMC)
+    (f := fun p : TofuBinaryMCInstance × (ℕ × Option ℕ × ℕ) =>
       (List.range p.1.proto.labels.length).map fun sp =>
         (sp * p.1.gadget.labels.length + p.2.1, p.2.2.1,
           sp * p.1.gadget.labels.length + p.2.2.2))
     ?_ ComputableInPolyTime.id' hgf
   have hr : ComputableInPolyTime
-      (fun p : TofuMCInstance × (ℕ × Option ℕ × ℕ) => List.range p.1.proto.labels.length)
+      (fun p : TofuBinaryMCInstance × (ℕ × Option ℕ × ℕ) => List.range p.1.proto.labels.length)
       encPT (encList encUnary) :=
-    ComputableInPolyTime.range.comp (hp_un.comp (ComputableInPolyTime.fst encTofuMC TrEnc))
+    ComputableInPolyTime.range.comp (hp_un.comp (ComputableInPolyTime.fst encTofuBinaryMC TrEnc))
   refine ComputableInPolyTime.mapWith (encA := encUnary) (encB := TrEnc) (encP := encPT)
-    (f := fun q : (TofuMCInstance × (ℕ × Option ℕ × ℕ)) × ℕ =>
+    (f := fun q : (TofuBinaryMCInstance × (ℕ × Option ℕ × ℕ)) × ℕ =>
       (q.2 * q.1.1.gadget.labels.length + q.1.2.1, q.1.2.2.1,
         q.2 * q.1.1.gadget.labels.length + q.1.2.2.2))
     ?_ ComputableInPolyTime.id' hr
   have hq1 := ComputableInPolyTime.fst encPT encUnary
   have hq2 := ComputableInPolyTime.snd encPT encUnary
-  have hinst := (ComputableInPolyTime.fst encTofuMC TrEnc).comp hq1
-  have htr := (ComputableInPolyTime.snd encTofuMC TrEnc).comp hq1
+  have hinst := (ComputableInPolyTime.fst encTofuBinaryMC TrEnc).comp hq1
+  have htr := (ComputableInPolyTime.snd encTofuBinaryMC TrEnc).comp hq1
   have ht1 := (ComputableInPolyTime.fst encNat _).comp htr
   have ht2 := (ComputableInPolyTime.snd encNat _).comp htr
   have hta := (ComputableInPolyTime.fst (encOption encNat) encNat).comp ht2
@@ -666,11 +791,12 @@ private theorem composeFinRightTr_polyTime :
 
 private theorem syncTrPair_polyTime :
     ComputableInPolyTime
-      (fun z : (((TofuMCInstance × (ℕ × Option ℕ × ℕ)) × (ℕ × Option ℕ × ℕ)) × ℕ) × ℕ =>
+      (fun z :
+          (((TofuBinaryMCInstance × (ℕ × Option ℕ × ℕ)) × (ℕ × Option ℕ × ℕ)) × ℕ) × ℕ =>
         syncTrPair z.1.1.1.1.proto z.1.1.1.1.gadget z.1.1.1.2 z.1.1.2 z.1.2 z.2)
-      (encPair (encPair (encPair (encPair encTofuMC TrEnc) TrEnc) encNat) encNat)
+      (encPair (encPair (encPair (encPair encTofuBinaryMC TrEnc) TrEnc) encNat) encNat)
       (encList TrEnc) := by
-  let encPT := encPair encTofuMC TrEnc
+  let encPT := encPair encTofuBinaryMC TrEnc
   let encQ := encPair encPT TrEnc
   let encR := encPair encQ encNat
   let encZ := encPair encR encNat
@@ -680,10 +806,10 @@ private theorem syncTrPair_polyTime :
   have hq := (ComputableInPolyTime.fst encQ encNat).comp hz1
   have hpt := (ComputableInPolyTime.fst encPT TrEnc).comp hq
   have htg := (ComputableInPolyTime.snd encPT TrEnc).comp hq
-  have hinst := (ComputableInPolyTime.fst encTofuMC TrEnc).comp hpt
-  have htp := (ComputableInPolyTime.snd encTofuMC TrEnc).comp hpt
-  have hP := encTofuMC_proto_polyTime hinst
-  have hG := encTofuMC_gadget_polyTime hinst
+  have hinst := (ComputableInPolyTime.fst encTofuBinaryMC TrEnc).comp hpt
+  have htp := (ComputableInPolyTime.snd encTofuBinaryMC TrEnc).comp hpt
+  have hP := encTofuBinaryMC_proto_polyTime hinst
+  have hG := encTofuBinaryMC_gadget_polyTime hinst
   have hPin := encFinProcess_inputs_polyTime hP
   have hGin := encFinProcess_inputs_polyTime hG
   have hPout := encFinProcess_outputs_polyTime hP
@@ -703,7 +829,8 @@ private theorem syncTrPair_polyTime :
       ((ComputableInPolyTime.contains hGout ha).bool_and'
         (ComputableInPolyTime.contains hPin ha)))
   have htrElem : ComputableInPolyTime
-      (fun z : (((TofuMCInstance × (ℕ × Option ℕ × ℕ)) × (ℕ × Option ℕ × ℕ)) × ℕ) × ℕ =>
+      (fun z :
+          (((TofuBinaryMCInstance × (ℕ × Option ℕ × ℕ)) × (ℕ × Option ℕ × ℕ)) × ℕ) × ℕ =>
         (z.1.1.1.2.1 * z.1.1.1.1.gadget.labels.length + z.1.1.2.1, some z.1.2,
           z.1.1.1.2.2.2 * z.1.1.1.1.gadget.labels.length + z.1.1.2.2.2))
       encZ TrEnc :=
@@ -717,55 +844,61 @@ private theorem syncTrPair_polyTime :
 
 private theorem syncTrMatch_polyTime :
     ComputableInPolyTime
-      (fun q : (TofuMCInstance × (ℕ × Option ℕ × ℕ)) × (ℕ × Option ℕ × ℕ) =>
+      (fun q : (TofuBinaryMCInstance × (ℕ × Option ℕ × ℕ)) × (ℕ × Option ℕ × ℕ) =>
         syncTrMatch q.1.1.proto q.1.1.gadget q.1.2 q.2)
-      (encPair (encPair encTofuMC TrEnc) TrEnc) (encList TrEnc) := by
-  let encPT := encPair encTofuMC TrEnc
+      (encPair (encPair encTofuBinaryMC TrEnc) TrEnc) (encList TrEnc) := by
+  let encPT := encPair encTofuBinaryMC TrEnc
   let encQ := encPair encPT TrEnc
   have hq1 := ComputableInPolyTime.fst encPT TrEnc
   have hq2 := ComputableInPolyTime.snd encPT TrEnc
   have htp_opt := (ComputableInPolyTime.fst (encOption encNat) encNat).comp
     ((ComputableInPolyTime.snd encNat _).comp
-      ((ComputableInPolyTime.snd encTofuMC TrEnc).comp hq1))
+      ((ComputableInPolyTime.snd encTofuBinaryMC TrEnc).comp hq1))
   unfold syncTrMatch
   refine ComputableInPolyTime.optionElimWithInput
-    (value := fun q : (TofuMCInstance × (ℕ × Option ℕ × ℕ)) × (ℕ × Option ℕ × ℕ) => q.1.2.2.1)
+    (value := fun q :
+        (TofuBinaryMCInstance × (ℕ × Option ℕ × ℕ)) × (ℕ × Option ℕ × ℕ) => q.1.2.2.1)
     (fallback := fun _ => [])
-    (body := fun q a => q.2.2.1.elim [] fun b => syncTrPair q.1.1.proto q.1.1.gadget q.1.2 q.2 a b)
+    (body := fun q a =>
+      q.2.2.1.elim [] fun b => syncTrPair q.1.1.proto q.1.1.gadget q.1.2 q.2 a b)
     htp_opt (ComputableInPolyTime.const []) ?_
   have hr1 := ComputableInPolyTime.fst encQ encNat
   have htg_opt := (ComputableInPolyTime.fst (encOption encNat) encNat).comp
     ((ComputableInPolyTime.snd encNat _).comp (hq2.comp hr1))
   exact ComputableInPolyTime.optionElimWithInput
-    (value := fun r : ((TofuMCInstance × (ℕ × Option ℕ × ℕ)) × (ℕ × Option ℕ × ℕ)) × ℕ => r.1.2.2.1)
+    (value := fun r :
+        ((TofuBinaryMCInstance × (ℕ × Option ℕ × ℕ)) × (ℕ × Option ℕ × ℕ)) × ℕ => r.1.2.2.1)
     (fallback := fun _ => [])
     (body := fun r b => syncTrPair r.1.1.1.proto r.1.1.1.gadget r.1.1.2 r.1.2 r.2 b)
     htg_opt (ComputableInPolyTime.const []) syncTrPair_polyTime
 
 private theorem composeFinSyncTr_polyTime :
-    ComputableInPolyTime (fun inst : TofuMCInstance => composeFinSyncTr inst.proto inst.gadget)
-      encTofuMC (encList TrEnc) := by
-  have hP := encTofuMC_proto_polyTime ComputableInPolyTime.id'
-  have hG := encTofuMC_gadget_polyTime ComputableInPolyTime.id'
+    ComputableInPolyTime
+      (fun inst : TofuBinaryMCInstance => composeFinSyncTr inst.proto inst.gadget)
+      encTofuBinaryMC (encList TrEnc) := by
+  have hP := encTofuBinaryMC_proto_polyTime ComputableInPolyTime.id'
+  have hG := encTofuBinaryMC_gadget_polyTime ComputableInPolyTime.id'
   have hPtr := encFinProcess_transitions_polyTime hP
   have hGtr := encFinProcess_transitions_polyTime hG
-  let encPT := encPair encTofuMC TrEnc
+  let encPT := encPair encTofuBinaryMC TrEnc
   unfold composeFinSyncTr
-  refine ComputableInPolyTime.flatMapWith (encA := TrEnc) (encB := TrEnc) (encP := encTofuMC)
-    (f := fun p : TofuMCInstance × (ℕ × Option ℕ × ℕ) =>
+  refine ComputableInPolyTime.flatMapWith (encA := TrEnc) (encB := TrEnc)
+    (encP := encTofuBinaryMC)
+    (f := fun p : TofuBinaryMCInstance × (ℕ × Option ℕ × ℕ) =>
       p.1.gadget.transitions.flatMap fun tg => syncTrMatch p.1.proto p.1.gadget p.2 tg)
     ?_ ComputableInPolyTime.id' hPtr
   exact ComputableInPolyTime.flatMapWith (encA := TrEnc) (encB := TrEnc) (encP := encPT)
-    (f := fun q : (TofuMCInstance × (ℕ × Option ℕ × ℕ)) × (ℕ × Option ℕ × ℕ) =>
+    (f := fun q : (TofuBinaryMCInstance × (ℕ × Option ℕ × ℕ)) × (ℕ × Option ℕ × ℕ) =>
       syncTrMatch q.1.1.proto q.1.1.gadget q.1.2 q.2)
     syncTrMatch_polyTime ComputableInPolyTime.id'
-    (hGtr.comp (ComputableInPolyTime.fst encTofuMC TrEnc))
+    (hGtr.comp (ComputableInPolyTime.fst encTofuBinaryMC TrEnc))
 
 private theorem composeFinProcess_polyTime :
-    ComputableInPolyTime (fun inst : TofuMCInstance => composeFinProcess inst.proto inst.gadget)
-      encTofuMC encFinProcess := by
-  have hP := encTofuMC_proto_polyTime ComputableInPolyTime.id'
-  have hG := encTofuMC_gadget_polyTime ComputableInPolyTime.id'
+    ComputableInPolyTime
+      (fun inst : TofuBinaryMCInstance => composeFinProcess inst.proto inst.gadget)
+      encTofuBinaryMC encFinProcess := by
+  have hP := encTofuBinaryMC_proto_polyTime ComputableInPolyTime.id'
+  have hG := encTofuBinaryMC_gadget_polyTime ComputableInPolyTime.id'
   have hPinit := encFinProcess_init_polyTime hP
   have hGinit := encFinProcess_init_polyTime hG
   have hPin := encFinProcess_inputs_polyTime hP
@@ -777,46 +910,47 @@ private theorem composeFinProcess_polyTime :
   have hk_bin := ComputableInPolyTime.unary_to_binary.comp
     ((ComputableInPolyTime.length_list (encList encNat)).comp hGlbl)
   have hinit : ComputableInPolyTime
-      (fun inst : TofuMCInstance => inst.proto.init * inst.gadget.labels.length + inst.gadget.init)
-      encTofuMC encNat :=
+      (fun inst : TofuBinaryMCInstance =>
+        inst.proto.init * inst.gadget.labels.length + inst.gadget.init)
+      encTofuBinaryMC encNat :=
     ComputableInPolyTime.binary_add' (ComputableInPolyTime.binary_mul' hPinit hk_bin) hGinit
   have hin : ComputableInPolyTime
-      (fun inst : TofuMCInstance =>
+      (fun inst : TofuBinaryMCInstance =>
         (inst.proto.inputs ++ inst.gadget.inputs).filter fun a =>
           !(inst.proto.outputs.contains a || inst.gadget.outputs.contains a))
-      encTofuMC (encList encNat) := by
-    refine ComputableInPolyTime.filterWith (encA := encNat) (encP := encTofuMC)
-      (test := fun p : TofuMCInstance × ℕ =>
+      encTofuBinaryMC (encList encNat) := by
+    refine ComputableInPolyTime.filterWith (encA := encNat) (encP := encTofuBinaryMC)
+      (test := fun p : TofuBinaryMCInstance × ℕ =>
         !(p.1.proto.outputs.contains p.2 || p.1.gadget.outputs.contains p.2))
       ?_ ComputableInPolyTime.id'
       ((ComputableInPolyTime.listAppend encNat).comp (hPin.prod hGin))
-    have hp1 := ComputableInPolyTime.fst encTofuMC encNat
-    have hp2 := ComputableInPolyTime.snd encTofuMC encNat
+    have hp1 := ComputableInPolyTime.fst encTofuBinaryMC encNat
+    have hp2 := ComputableInPolyTime.snd encTofuBinaryMC encNat
     exact ComputableInPolyTime.bool_not.comp
       ((ComputableInPolyTime.contains (hPout.comp hp1) hp2).bool_or'
         (ComputableInPolyTime.contains (hGout.comp hp1) hp2))
   have hout : ComputableInPolyTime
-      (fun inst : TofuMCInstance => inst.proto.outputs ++ inst.gadget.outputs)
-      encTofuMC (encList encNat) :=
+      (fun inst : TofuBinaryMCInstance => inst.proto.outputs ++ inst.gadget.outputs)
+      encTofuBinaryMC (encList encNat) :=
     (ComputableInPolyTime.listAppend encNat).comp (hPout.prod hGout)
   have hlbl : ComputableInPolyTime
-      (fun inst : TofuMCInstance =>
+      (fun inst : TofuBinaryMCInstance =>
         inst.proto.labels.flatMap fun lp => inst.gadget.labels.map fun lg => lp ++ lg)
-      encTofuMC (encList (encList encNat)) := by
-    let encP1 := encPair encTofuMC (encList encNat)
+      encTofuBinaryMC (encList (encList encNat)) := by
+    let encP1 := encPair encTofuBinaryMC (encList encNat)
     refine ComputableInPolyTime.flatMapWithInput hPlbl ?_
     refine ComputableInPolyTime.mapWithInput
-      (hGlbl.comp (ComputableInPolyTime.fst encTofuMC (encList encNat))) ?_
+      (hGlbl.comp (ComputableInPolyTime.fst encTofuBinaryMC (encList encNat))) ?_
     exact (ComputableInPolyTime.listAppend encNat).comp
-      (((ComputableInPolyTime.snd encTofuMC (encList encNat)).comp
+      (((ComputableInPolyTime.snd encTofuBinaryMC (encList encNat)).comp
         (ComputableInPolyTime.fst encP1 (encList encNat))).prod
         (ComputableInPolyTime.snd encP1 (encList encNat)))
   have htrans : ComputableInPolyTime
-      (fun inst : TofuMCInstance =>
+      (fun inst : TofuBinaryMCInstance =>
         composeFinLeftTr inst.proto inst.gadget ++
           composeFinRightTr inst.proto inst.gadget ++
           composeFinSyncTr inst.proto inst.gadget)
-      encTofuMC (encList TrEnc) :=
+      encTofuBinaryMC (encList TrEnc) :=
     (ComputableInPolyTime.listAppend TrEnc).comp
       (((ComputableInPolyTime.listAppend TrEnc).comp
         (composeFinLeftTr_polyTime.prod composeFinRightTr_polyTime)).prod
@@ -824,24 +958,27 @@ private theorem composeFinProcess_polyTime :
   have hmk := encFinProcess_mk_polyTime hinit hin hout hlbl htrans
   exact hmk.of_enc_eq fun _ => rfl
 
-/-- **Polynomial-Time Reduction of Tofu Model Checking to LTL Model Checking**. -/
-theorem tofuModelCheck_polyTimeReducible_ltlModelCheck :
-    PolyTimeReducible encTofuMC encMCInstance TofuModelCheckValid LTLModelCheckValid := by
-  refine ⟨reduceTofuMC, ?_, fun inst => ?_⟩
-  · unfold reduceTofuMC
-    exact ComputableInPolyTime.ite checkTofuWF_polyTime
-      (composeFinProcess_polyTime.prod (encTofuMC_formula_polyTime ComputableInPolyTime.id'))
+/-- **Polynomial-Time Reduction of Binary Tofu Model Checking to LTL Model Checking**. -/
+theorem tofuBinaryModelCheck_polyTimeReducible_ltlModelCheck :
+    PolyTimeReducible encTofuBinaryMC encMCInstance TofuBinaryModelCheckValid
+      LTLModelCheckValid := by
+  refine ⟨reduceTofuBinaryMC, ?_, fun inst => ?_⟩
+  · unfold reduceTofuBinaryMC
+    exact ComputableInPolyTime.ite checkTofuBinaryWF_polyTime
+      (composeFinProcess_polyTime.prod
+        (encTofuBinaryMC_formula_polyTime ComputableInPolyTime.id'))
       (ComputableInPolyTime.const trivialNoValidMC)
-  · unfold reduceTofuMC
+  · unfold reduceTofuBinaryMC
     cases hwf : inst.checkWellFormed
     · simp only [Bool.false_eq_true, ite_false]
       have hnotWF : ¬ inst.WellFormed := fun h => by
-        rw [(TofuMCInstance.checkWellFormed_eq_true_iff inst).mpr h] at hwf
+        rw [(TofuBinaryMCInstance.checkWellFormed_eq_true_iff inst).mpr h] at hwf
         exact absurd hwf (by decide)
       exact ⟨fun ⟨h, _⟩ => (hnotWF h).elim, fun h => (trivialNoValidMC_notMem h).elim⟩
     · simp only [ite_true]
-      have hWF : inst.WellFormed := (TofuMCInstance.checkWellFormed_eq_true_iff inst).mp hwf
-      rw [mem_tofuModelCheckValid_iff, mem_ltlModelCheckValid_iff]
+      have hWF : inst.WellFormed :=
+        (TofuBinaryMCInstance.checkWellFormed_eq_true_iff inst).mp hwf
+      rw [mem_tofuBinaryModelCheckValid_iff, mem_ltlModelCheckValid_iff]
       constructor
       · rintro ⟨_, hmod⟩
         refine ⟨composeFinProcess_wellFormed hWF.proto_wf hWF.gadget_wf, ?_⟩
@@ -852,12 +989,97 @@ theorem tofuModelCheck_polyTimeReducible_ltlModelCheck :
         by_contra hnot
         exact hnotviol ⟨composeFinProcess_wellFormed hWF.proto_wf hWF.gadget_wf, hnot⟩
 
-/-- **Remark (`main.tex:496-502`, Tofu Model Checking Complexity)**: checking `P ∥ Gadget(Q) ⊨ φ`
-for any finite-state protocol `P` and fault gadget `Gadget(Q)` reduces in polynomial time to
-`LTLModelCheckValid` and therefore belongs to `PSPACE` (`Cslib.Complexity.PSPACE encTofuMC`). -/
-theorem tofuModelCheck_mem_PSPACE :
-    TofuModelCheckValid ∈ PSPACE encTofuMC :=
-  PolyTimeReducible.mem_PSPACE tofuModelCheck_polyTimeReducible_ltlModelCheck
+/-- Binary specialization (`main.tex:473`): checking `P ∥ Gadget(Q_j) ⊨ φ` belongs to `PSPACE`. -/
+theorem tofuBinaryModelCheck_mem_PSPACE :
+    TofuBinaryModelCheckValid ∈ PSPACE encTofuBinaryMC :=
+  PolyTimeReducible.mem_PSPACE tofuBinaryModelCheck_polyTimeReducible_ltlModelCheck
     ltlModelCheckValid_mem_PSPACE
+
+private theorem composeFin_singleton_eq {PropVar Act : Type*} {S_P : Type}
+    {S_Q : Fin 1 → Type} (P : Process PropVar Act S_P)
+    (Q : ∀ i : Fin 1, Process PropVar Act (S_Q i))
+    (hPO : ∀ i : Fin 1, Disjoint P.outputs (Q i).outputs)
+    (hQQO : Pairwise fun i j : Fin 1 => Disjoint (Q i).outputs (Q j).outputs)
+    (hPAP : ∀ i : Fin 1, Disjoint P.ap (Q i).ap)
+    (hQQAP : Pairwise fun i j : Fin 1 => Disjoint (Q i).ap (Q j).ap) :
+    composeFin P Q hPO hQQO hPAP hQQAP = P.compose (Q 0) (hPO 0) (hPAP 0) := by
+  have hzero := composeFin_zero P (fun i : Fin 0 => Q i.castSucc)
+    (fun i => hPO i.castSucc)
+    (fun _ _ hij => hQQO ((Fin.castSucc_injective 0).ne hij))
+    (fun i => hPAP i.castSucc)
+    (fun _ _ hij => hQQAP ((Fin.castSucc_injective 0).ne hij))
+  have hO0 : Disjoint
+      (composeFin P (fun i : Fin 0 => Q i.castSucc)
+        (fun i => hPO i.castSucc)
+        (fun _ _ hij => hQQO ((Fin.castSucc_injective 0).ne hij))
+        (fun i => hPAP i.castSucc)
+        (fun _ _ hij => hQQAP ((Fin.castSucc_injective 0).ne hij))).outputs
+      (Q 0).outputs := by
+    rw [hzero]; exact hPO 0
+  have hAP0 : Disjoint
+      (composeFin P (fun i : Fin 0 => Q i.castSucc)
+        (fun i => hPO i.castSucc)
+        (fun _ _ hij => hQQO ((Fin.castSucc_injective 0).ne hij))
+        (fun i => hPAP i.castSucc)
+        (fun _ _ hij => hQQAP ((Fin.castSucc_injective 0).ne hij))).ap
+      (Q 0).ap := by
+    rw [hzero]; exact hPAP 0
+  rw [composeFin_succ P Q hPO hQQO hPAP hQQAP hO0 hAP0]
+  congr 1
+
+private theorem composeFin_singleton_models_aux {PropVar Act S_P : Type}
+    (P : Process PropVar Act S_P) (n : ℕ) (hn : n = 1)
+    (S_Q : Fin n → Type) (Q : ∀ i : Fin n, Process PropVar Act (S_Q i))
+    (hPO : ∀ i, Disjoint P.outputs (Q i).outputs)
+    (hQQO : Pairwise fun i j ↦ Disjoint (Q i).outputs (Q j).outputs)
+    (hPAP : ∀ i, Disjoint P.ap (Q i).ap)
+    (hQQAP : Pairwise fun i j ↦ Disjoint (Q i).ap (Q j).ap)
+    (φ : LTLFormula PropVar) :
+    (composeFin P Q hPO hQQO hPAP hQQAP).Models φ ↔
+      (P.compose (Q (Fin.cast hn.symm 0)) (hPO _) (hPAP _)).Models φ := by
+  subst hn
+  rw [composeFin_singleton_eq]
+  rfl
+
+private theorem compMC_singleton_models_iff (P G : FinProcess) (φ : LTLFormula ℕ)
+    (hc : (⟨P, [G], φ⟩ : CompMCInstance).WellFormed)
+    (hP : P.WellFormed) (hG : G.WellFormed)
+    (hPO : Disjoint (P.toProcess hP).outputs (G.toProcess hG).outputs)
+    (hPAP : Disjoint (P.toProcess hP).ap (G.toProcess hG).ap) :
+    ((⟨P, [G], φ⟩ : CompMCInstance).system hc).Models φ ↔
+      ((P.toProcess hP).compose (G.toProcess hG) hPO hPAP).Models φ := by
+  rw [CompMCInstance.system_eq]
+  exact composeFin_singleton_models_aux (P.toProcess hc.proto_wf) ([G] : List FinProcess).length
+    rfl _ _ _ _ _ _ φ
+
+/-- Exact equivalence between singleton variable-arity instances `(P, [G], φ)` in
+`TofuModelCheckValid` and binary instances `(P, G, φ)` in `TofuBinaryModelCheckValid`. -/
+theorem tofuModelCheck_singleton_iff_binary (b : TofuBinaryMCInstance) :
+    (⟨b.proto, [b.gadget], b.formula⟩ : TofuMCInstance) ∈ TofuModelCheckValid ↔
+      b ∈ TofuBinaryModelCheckValid := by
+  let inst : TofuMCInstance := ⟨b.proto, [b.gadget], b.formula⟩
+  have hwf_iff : inst.WellFormed ↔ b.WellFormed := by
+    change CompMCInstance.WellFormed ⟨b.proto, [b.gadget], b.formula⟩ ↔ b.WellFormed
+    constructor
+    · rintro ⟨hP, hG, hPO, _, hPAP, _⟩
+      exact ⟨hP, hG _ (by simp), fun a ha => hPO _ (by simp) a ha,
+        fun L₁ hL₁ L₂ hL₂ p hp => hPAP _ (by simp) L₁ hL₁ L₂ hL₂ p hp⟩
+    · rintro ⟨hP, hG, hPO, hPAP⟩
+      refine ⟨hP, fun Q hQ => by simp only [List.mem_singleton] at hQ; subst hQ; exact hG,
+        fun Q hQ => by simp only [List.mem_singleton] at hQ; subst hQ; exact hPO, ?_,
+        fun Q hQ => by simp only [List.mem_singleton] at hQ; subst hQ; exact hPAP, ?_⟩ <;>
+        intro i j hi hj hij <;> simp only [List.length_singleton] at hi hj <;> omega
+  rw [mem_tofuModelCheckValid_iff, mem_tofuBinaryModelCheckValid_iff]
+  constructor
+  · rintro ⟨hW, hmod⟩
+    have hB : b.WellFormed := hwf_iff.mp hW
+    refine ⟨hB, ?_⟩
+    exact (compMC_singleton_models_iff b.proto b.gadget b.formula hW hB.proto_wf hB.gadget_wf
+      (TofuBinaryMCInstance.disjoint_outputs hB) (TofuBinaryMCInstance.disjoint_ap hB)).mp hmod
+  · rintro ⟨hB, hmod⟩
+    have hW : inst.WellFormed := hwf_iff.mpr hB
+    refine ⟨hW, ?_⟩
+    exact (compMC_singleton_models_iff b.proto b.gadget b.formula hW hB.proto_wf hB.gadget_wf
+      (TofuBinaryMCInstance.disjoint_outputs hB) (TofuBinaryMCInstance.disjoint_ap hB)).mpr hmod
 
 end Papers.arxiv_2605_01721

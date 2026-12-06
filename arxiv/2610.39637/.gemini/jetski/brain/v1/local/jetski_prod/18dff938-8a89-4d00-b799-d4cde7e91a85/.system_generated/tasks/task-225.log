@@ -1,0 +1,6 @@
+Build completed successfully (9160 jobs).
+duplicate-declarations: checked 45 local modules and 6950 dependency modules; no duplicate declarations.
+axioms: audited 4811 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.MeasureTheory.kmrr_exists_folner_progressive_system"]
+[«arxiv-2610-39637»/Papers_arxiv_2610_39637:default] Axiom audit: 11137 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.Dynamics.Ergodic.ProgressiveCubeMeasure.0.PaperLib.MeasureTheory.kmrr_exists_folner_progressive_system.megatheoremAx, propext]
+-- Linting passed for «arxiv-2610-39637»/Papers_arxiv_2610_39637:default.

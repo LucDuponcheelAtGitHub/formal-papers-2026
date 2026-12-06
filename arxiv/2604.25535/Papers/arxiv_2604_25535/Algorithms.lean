@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,39 +21,39 @@ Canonical definitions of the reduced interaction matrices $W_{(A)}$, cavity magn
 $m_{(A)}$, the five intermediate iterative schemes ($y^l_{(A)}$, $\tilde{x}^l_{(A)}$,
 $\check{x}^l_{(A)}$, $\check{z}^l_{(j)} / \check{z}^k$, and $z^l$), the polynomial state-evolution
 recursion $\check{q}^l$, and the class $\mathrm{PL}$ of pseudo-Lipschitz test functions introduced
-in Section 2.2 of `arXiv:2604.25535v1`.
+in Section 2.3 of `arXiv:2604.25535v2`.
 
 ## Main declarations
 
 - `Papers.arxiv_2604_25535.zeroRowsCols`, `cavityMag`: reduced matrix $W_{(A)}$ with rows and
   columns in $A$ zeroed out, and reduced magnetization $m_{(A)} \in [-1, 1]^n$ (`0` on $A$).
 - `Papers.arxiv_2604_25535.yIter`: path-of-indices cavity iterates $y^l_{(A)}$ initialized at
-  $m_{(A)}$ (`article.tex`, lines 936--976).
+  $m_{(A)}$ (`arxiv.tex`, lines 1015--1057).
 - `Papers.arxiv_2604_25535.txIter`: path-of-indices iterates $\tilde{x}^l_{(A)}$ with activation
-  `skTanh h` initialized at $\mathrm{Tanh}(0)$ (`\label{tx}`, lines 980--1028).
+  `skTanh h` initialized at $\mathrm{Tanh}(0)$ (Equation (15), lines 1059--1108).
 - `Papers.arxiv_2604_25535.cxIter`: path-of-indices iterates $\check{x}^l_{(A)}$ with polynomial
-  activation $f$ (`\label{cx}`, lines 1000--1028, 1269--1274).
+  activation $f$ (Equation (16), lines 1079--1108, 1345--1352).
 - `Papers.arxiv_2604_25535.czCavityIter`, `czIter`: non-backtracking (NB) iterates
-  $\check{z}^l_{(j)}$ and terminal iterate $\check{z}^k$ (`article.tex`, lines 1034--1044).
-- `Papers.arxiv_2604_25535.ampZIter`: polynomial AMP iterates $z^l$ (`\label{amp-z}`,
-  lines 1045--1052).
+  $\check{z}^l_{(j)}$ and terminal iterate $\check{z}^k$ (`arxiv.tex`, lines 1110--1123).
+- `Papers.arxiv_2604_25535.ampZIter`: polynomial AMP iterates $z^l$ (Equation (17), lines
+  1124--1131).
 - `Papers.arxiv_2604_25535.cqIterStep`, `cqIter`: polynomial state-evolution variances
-  $\check{q}^{l+1} = t S \mathbb{E}[f(\widecheck{X}^l)^2]$ (`\label{iter-cq}`, lines 1134--1140,
-  1176, 1321, 1393).
+  $\check{q}^{l+1} = t S \mathbb{E}[f(\widecheck{X}^l)^2]$ (Equation (18), lines 1215--1218,
+  1255, 1257, 1472).
 - `Papers.arxiv_2604_25535.IsPseudoLipschitz`: pseudo-Lipschitz function class $\mathrm{PL}$
-  (`article.tex`, lines 1075--1085).
+  (`arxiv.tex`, lines 1154--1164).
 
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`, Section 2.2
-  (`article.tex`, lines 936--1142, 1266--1278).
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`, Section 2.3
+  (`arxiv.tex`, lines 1015--1220, 1345--1357).
 
 ## Formalization Notes
 
-- In `article.tex`, displayed Equation `\eqref{iter-cq}` (line 1138) omits the square exponent on
-  $f(\widecheck{X}^l)$, writing $\check{q}^{l+1} = t S \mathbb{E} f(\widecheck{X}^l)$, whereas the
-  proof of Lemma 10 (line 1176) and the proof of Proposition 13 (lines 1321 and 1393) use the
+- In `arxiv.tex`, displayed Equation (18) (lines 1215--1218) omits the square exponent
+  on $f(\widecheck{X}^l)$, writing $\check{q}^{l+1} = t S \mathbb{E} f(\widecheck{X}^l)$, whereas
+  the proof of Lemma 10 (lines 1255, 1257) and the proof of Proposition 13 (line 1472) use the
   variance recursion $\check{q}^{l+1} = t S \mathbb{E}[f(\widecheck{X}^l)^2]$. Here `cqIterStep`
   and `cqIter` implement the intended squared recursion; the literal unsquared recursion and its
   counterexample are analyzed in `PolyApprox.lean` and documented in
@@ -70,7 +70,7 @@ open scoped Topology ENNReal NNReal BigOperators
 /-! ### Reduced interaction matrices $W_{(A)}$ and cavity magnetizations $m_{(A)}$ -/
 
 /-- Matrix $W_{(A)}$ obtained from $W$ by setting all entries in rows $A$ and columns $A$ to zero
-(`article.tex`, lines 469--486 and 997--998). -/
+(`arxiv.tex`, lines 532--550 and 1076--1077). -/
 def zeroRowsCols {n : ℕ} (A : Finset (Fin n)) (W : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ if i ∈ A ∨ j ∈ A then 0 else W i j
@@ -139,7 +139,7 @@ theorem abs_cavityMag_le_one {n : ℕ} (A : Finset (Fin n)) (W : Matrix (Fin n) 
 
 /-! ### Path-of-indices algorithms: $y^l_{(A)}$, $\tilde{x}^l_{(A)}$, and $\check{x}^l_{(A)}$ -/
 
-/-- Path-of-indices cavity iterates $y^l_{(A)}$ (`article.tex`, lines 936--976), with
+/-- Path-of-indices cavity iterates $y^l_{(A)}$ (`arxiv.tex`, lines 1015--1055), with
 $y^l_{(A), i} = -h$ for $i \in A$ (so $\mathrm{Tanh}(y^l_{(A), i}) = 0$) and initialized at $l = 1$
 from `cavityMag (insert i A) W h`. -/
 noncomputable def yIter {n : ℕ} (h : ℝ) (W : Matrix (Fin n) (Fin n) ℝ) :
@@ -184,7 +184,7 @@ theorem yIter_succ_succ_of_notMem {n : ℕ} (h : ℝ) (W : Matrix (Fin n) (Fin n
     simp [yIter_of_mem h W (l + 1) hr]
 
 /-- Path-of-indices iterates $\tilde{x}^l_{(A)}$ with activation `skTanh h` initialized from
-$\tilde{x}^0_{(A), r} = 0$ for $r \notin A$ (`\label{tx}`, `article.tex`, lines 980--1028). -/
+$\tilde{x}^0_{(A), r} = 0$ for $r \notin A$ (Equation (15), `arxiv.tex`, lines 1059--1108). -/
 noncomputable def txIter {n : ℕ} (h : ℝ) (W : Matrix (Fin n) (Fin n) ℝ) :
     ℕ → Finset (Fin n) → Fin n → ℝ
   | 0, A, i => if i ∈ A then -h else 0
@@ -213,7 +213,7 @@ theorem txIter_succ_of_notMem {n : ℕ} (h : ℝ) (W : Matrix (Fin n) (Fin n) �
     simp [txIter_of_mem h W l hr]
 
 /-- Path-of-indices iterates $\check{x}^l_{(A)}$ with polynomial activation $f$
-(`\label{cx}`, `article.tex`, lines 1000--1028 and 1269--1274), with convention
+(Equation (16), `arxiv.tex`, lines 1079--1108 and 1345--1352), with convention
 $f(\check{x}^l_{(A), r}) = 0$ for $r \in A$ and $\check{x}^0 = 0$. -/
 noncomputable def cxIter {n : ℕ} (f : Polynomial ℝ) (W : Matrix (Fin n) (Fin n) ℝ) :
     ℕ → Finset (Fin n) → Fin n → ℝ
@@ -244,7 +244,7 @@ theorem cxIter_succ_of_notMem {n : ℕ} (f : Polynomial ℝ) (W : Matrix (Fin n)
 
 /-! ### Non-backtracking (NB) iterates $\check{z}^l_{(j)}, \check{z}^k$ and polynomial AMP $z^l$ -/
 
-/-- Non-backtracking message iterates $\check{z}^l_{(j), i}$ (`article.tex`, lines 1037--1040):
+/-- Non-backtracking message iterates $\check{z}^l_{(j), i}$ (`arxiv.tex`, lines 1116--1119):
 $\check{z}^0_{(j), i} = 0$ and
 $\check{z}^{l+1}_{(j), i} = \sum_{r \neq j} W_{ir} f(\check{z}^l_{(i), r})$. -/
 noncomputable def czCavityIter {n : ℕ} (f : Polynomial ℝ) (W : Matrix (Fin n) (Fin n) ℝ) :
@@ -265,7 +265,7 @@ theorem czCavityIter_succ {n : ℕ} (f : Polynomial ℝ) (W : Matrix (Fin n) (Fi
       ∑ r ∈ Finset.univ.filter (· ≠ j), W i r * f.eval (czCavityIter f W l i r) := by rfl
 
 /-- Terminal non-backtracking iterate $\check{z}^k_i = \sum_r W_{ir} f(\check{z}^{k-1}_{(i), r})$
-(`article.tex`, lines 1041--1044), with $\check{z}^0 = 0$. -/
+(`arxiv.tex`, lines 1120--1123), with $\check{z}^0 = 0$. -/
 noncomputable def czIter {n : ℕ} (f : Polynomial ℝ) (W : Matrix (Fin n) (Fin n) ℝ) :
     ℕ → Fin n → ℝ
   | 0, _ => 0
@@ -288,7 +288,7 @@ def hadamardSq {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin 
 theorem hadamardSq_apply {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) :
     hadamardSq W i j = (W i j) ^ 2 := by rfl
 
-/-- Polynomial AMP iterates $z^l$ (`\label{amp-z}`, `article.tex`, lines 1045--1052):
+/-- Polynomial AMP iterates $z^l$ (Equation (17), `arxiv.tex`, lines 1124--1131):
 $z^0 = 0$, $z^1 = W f(0)$, and
 $z^{l+2} = W f(z^{l+1}) - \mathrm{diag}((W \odot W) f'(z^{l+1})) f(z^l)$. -/
 noncomputable def ampZIter {n : ℕ} (f : Polynomial ℝ) (W : Matrix (Fin n) (Fin n) ℝ) :
@@ -319,7 +319,8 @@ theorem ampZIter_succ_succ {n : ℕ} (f : Polynomial ℝ) (W : Matrix (Fin n) (F
 
 /-- One step of the polynomial state-evolution variance recursion
 $\check{q} \mapsto t S \mathbb{E}[f(\widecheck{X})^2]$ where
-$\widecheck{X}_j \sim \mathcal{N}(0, \check{q}_j)$ (`article.tex`, lines 1138, 1176, 1321, 1393). -/
+$\widecheck{X}_j \sim \mathcal{N}(0, \check{q}_j)$ (`arxiv.tex`, lines 1215--1218, 1255,
+1257, 1472). -/
 noncomputable def cqIterStep {n : ℕ} (t : ℝ) (S : Matrix (Fin n) (Fin n) ℝ)
     (f : Polynomial ℝ) (q : Fin n → ℝ) : Fin n → ℝ :=
   t • (S *ᵥ fun j ↦ ∫ ξ, (f.eval (Real.sqrt (q j) * ξ)) ^ 2 ∂gaussianReal 0 1)
@@ -362,7 +363,7 @@ theorem cqIter_nonneg {n : ℕ} {t : ℝ} {S : Matrix (Fin n) (Fin n) ℝ}
       exact mul_nonneg ht (Finset.sum_nonneg fun j _ ↦
         mul_nonneg (hS i j) (integral_nonneg fun _ ↦ sq_nonneg _))
 
-/-- Class $\mathrm{PL}$ of pseudo-Lipschitz test functions (`article.tex`, lines 1075--1081):
+/-- Class $\mathrm{PL}$ of pseudo-Lipschitz test functions (`arxiv.tex`, lines 1154--1164):
 continuous functions $\varphi : \mathbb{R} \to \mathbb{R}$ satisfying
 $|\varphi(x) - \varphi(y)| \le C |x - y| (1 + |x|^a + |y|^a)$ for some $C > 0$ and integer
 $a > 0$. -/

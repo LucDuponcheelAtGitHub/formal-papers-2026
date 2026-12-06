@@ -21,20 +21,20 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 Formalizes DAG uncertainty propagation, recursive chain ceiling, super-multiplicative masking,
 governance-overhead duality, SDLC fan-out cascade, and diamond conditional fragility in
-`arXiv:2606.15563v1` (Section 2 and Figure 1).
+`arXiv:2606.15563v1` (Section 1 and Figure 1).
 
 ## Source correspondence (`paper_complete.tex`, `arXiv:2606.15563v1`)
-- `\label{eq:effective_skill}` (404–432): `prodAggregation`, `minAggregation`,
+- Eq. (7) (lines 404–432): `prodAggregation`, `minAggregation`,
   `weightedMeanAggregation`, `effectiveSkill`, `dagParentFinset`, `dagEffectiveSkillProd`,
   `dagEffectiveSkillMin`, `dagEffectiveSkillWeightedMean`,
   `dagEffectiveSkill_prod_le_min_le_weightedMean`, `dagRawQuality`, `dagCorrectedQuality`,
   `dagQuality_unique`, `dagQuality_mem_Icc`, `dagMaskingIndex`.
-- Lines 399–403, 434–444, `\label{fig:delegation}` (1156–1166): `sdlcDigraph`,
+- Lines 399–403, 434–444, Figure 1 (lines 1156–1166): `sdlcDigraph`,
   `sdlc_merge_masking_gt_branch`, `sdlc_supermultiplicative_masking`,
   `sdlc_worked_example_masking`, `sdlc_fanout_cascade_drop`.
 - Lines 435–438, 594, 887–891 (Table 1): `diamondDigraph`, `diamondJointPMF`,
   `diamond_fragility_ratio_gt_one`, `diamond_vs_independent_marginals`.
-- `\label{eq:capacity_chain}` (652–670) & 680–690: `chainCorrectedQuality`,
+- Eq. (11) (lines 652–670) & lines 680–690: `chainCorrectedQuality`,
   `prodChainCeiling_le_chainCorrectedQuality`, `supermultiplicative_chain_masking`,
   `governanceOverhead_le_iff_le_operationalCeiling`.
 -/

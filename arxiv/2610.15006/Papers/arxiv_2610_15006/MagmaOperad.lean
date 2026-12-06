@@ -23,20 +23,22 @@ import Mathlib.Probability.Kernel.Disintegration.Unique
 # Probability Magma-Operad, Renormalization Operator, and Asymmetry
 
 Formalizes Sections 7, 8, and Section 11 (bullet 4) of Xuexing Lu, *DisCo Algebra: Why
-Disintegration and Combination Are Not Inverses* (`arXiv:2610.15006`, `Disco___1.tex`), under
+Disintegration and Combination Are Not Inverses* (`arXiv:2610.15006v1`, `Disco___1.tex`), under
 standard Lean axioms: finite indexed product Markov kernels (`kernelPi`), independent block
 conditional kernels (`CoordPartition.indepCondKernel`), marginal admissibility (`IsAdmissible`),
 the combination map (`CoordPartition.combine`, Eq. `(OP)`), equivalence-class well-definedness
-(`combine_kernel_congr_ae`), block-permutation equivariance (`combine_perm`), the renormalization
-operator (`CoordPartition.renorm`), Proposition `prop:asym` (i)–(ii), and strict inclusion
+(`combine_kernel_congr_ae`), block-permutation equivariance (`combine_perm`), non-associativity
+witnesses (`exists_combine_iterated_ne_refined`, `exists_nested_combine_inadmissible_skeleton`), the
+renormalization operator (`CoordPartition.renorm`), Proposition 8.2 (i)–(ii), and strict inclusion
 (`exists_not_inCombineRange`).
 
 ## Source correspondence
 
-* Section 7 (`Disco___1.tex:321-432`), `\label{def:magma-operad}` & `\label{rem:magma}`:
+* Section 7 (`Disco___1.tex:321-432`), Definition 7.1 & Remark 7.2:
   `kernelPi`, `CoordPartition.indepCondKernel`, `CoordPartition.IsAdmissible`,
-  `CoordPartition.combine`, `CoordPartition.combine_kernel_congr_ae`, `CoordPartition.combine_perm`.
-* Section 8 (`Disco___1.tex:433-497`), $R_{\mathcal{I}}$ & `\label{prop:asym}`:
+  `CoordPartition.combine`, `CoordPartition.combine_kernel_congr_ae`, `CoordPartition.combine_perm`,
+  `exists_combine_iterated_ne_refined`, `exists_nested_combine_inadmissible_skeleton`.
+* Section 8 (`Disco___1.tex:433-497`), $R_{\mathcal{I}}$ & Proposition 8.2:
   `CoordPartition.renorm`, `CoordPartition.InCombineRange`,
   `CoordPartition.blockMeasure_combine_of_isAdmissible`,
   `CoordPartition.skeleton_combine_of_isAdmissible`,
@@ -60,6 +62,7 @@ open scoped unitInterval ENNReal NNReal BigOperators ProbabilityTheory
 /-- The finite indexed product of Markov kernels
 `κ : ∀ i, Kernel (α i) (β i)`, sending `a` to the product probability measure
 `Measure.pi fun i ↦ κ i (a i)`. -/
+@[nolint defsWithUnderscore]
 def kernelPi {ι : Type*} [Fintype ι] {α β : ι → Type*}
     [∀ i, MeasurableSpace (α i)] [∀ i, MeasurableSpace (β i)]
     (κ : ∀ i, Kernel (α i) (β i)) [∀ i, IsMarkovKernel (κ i)] :
@@ -225,6 +228,7 @@ variable {n k : ℕ} (P : CoordPartition n k)
 
 /-- The conditionally independent product kernel on `Fin n → I` given scalar block summaries
 `t : Fin k → I` and block marginals `ν : ∀ j : Fin k, ProbCube (P.blockSize j)`. -/
+@[nolint defsWithUnderscore]
 def indepCondKernel (ν : ∀ j : Fin k, ProbCube (P.blockSize j)) :
     Kernel (Fin k → I) (Fin n → I) :=
   (kernelPi fun j ↦ condDistrib id (cdfSummary (ν j)) (ν j : Measure _)).map P.piEquiv.symm
@@ -247,8 +251,9 @@ theorem indepCondKernel_apply (ν : ∀ j : Fin k, ProbCube (P.blockSize j)) (t 
         P.piEquiv.symm := by
   rw [indepCondKernel_def, Kernel.map_apply _ P.piEquiv.symm.measurable, kernelPi_apply]
 
-/-- Marginal admissibility condition (`def:magma-operad`, `rem:magma`): every coordinate marginal
+/-- Marginal admissibility condition (Definition 7.1, Remark 7.2): every coordinate marginal
 `(π_j)_* Φ` agrees with the CDF-summary pushforward `(Ψ_j)_* ν_j`. -/
+@[nolint defsWithUnderscore]
 def IsAdmissible (Φ : ProbCube k) (ν : ∀ j : Fin k, ProbCube (P.blockSize j)) : Prop :=
   ∀ j : Fin k, Φ.map (Function.eval j) = (ν j).map (cdfSummary (ν j))
 
@@ -258,7 +263,7 @@ theorem isAdmissible_iff (Φ : ProbCube k) (ν : ∀ j : Fin k, ProbCube (P.bloc
       ∀ j : Fin k, Φ.map (Function.eval j) = (ν j).map (cdfSummary (ν j)) := by rfl
 
 /-- Every disintegration pair `(P.skeleton μ, P.blockMeasure μ)` satisfies `IsAdmissible`
-(by `rem:compatibility`). -/
+(by Remark 4.1). -/
 @[simp]
 theorem isAdmissible_skeleton_blockMeasure (μ : ProbCube n) :
     P.IsAdmissible (P.skeleton μ) (P.blockMeasure μ) :=
@@ -318,9 +323,10 @@ theorem indepCondKernel_map_blockProj (ν : ∀ j : Fin k, ProbCube (P.blockSize
 
 /-! ### Section 7 (part 3): Combination map `combine`, well-definedness & equivariance -/
 
-/-- The magma-operad combination map (`def:magma-operad`, Equation `(OP)`):
+/-- The magma-operad combination map (Definition 7.1, Equation `(OP)`):
 $\gamma(\Phi_k; \mu_1, \dots, \mu_k) := \int_{\mathbb{I}^k}
 \bigl(\bigotimes_{j=1}^k \mu_j(\cdot \mid t_j)\bigr)\, d\Phi_k(t)$. -/
+@[nolint defsWithUnderscore]
 def combine (Φ : ProbCube k) (ν : ∀ j : Fin k, ProbCube (P.blockSize j)) : ProbCube n :=
   ⟨P.indepCondKernel ν ∘ₘ (Φ : Measure (Fin k → I)), inferInstance⟩
 
@@ -352,7 +358,7 @@ theorem integral_combine {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   · simp [Kernel.const_apply]
   · simpa [Kernel.comp_apply, Kernel.const_apply] using hf
 
-/-- Well-definedness on equivalence classes (`rem:magma`): on admissible inputs `(Φ, ν)`,
+/-- Well-definedness on equivalence classes (Remark 7.2): on admissible inputs `(Φ, ν)`,
 replacing each conditional kernel `condDistrib id (cdfSummary (ν j)) (ν j : Measure _)` by any
 `(ν j).map (cdfSummary (ν j))`-a.e. equal Markov kernel `κ j` leaves `combine` unchanged. -/
 theorem combine_kernel_congr_ae {Φ : ProbCube k} {ν : ∀ j : Fin k, ProbCube (P.blockSize j)}
@@ -377,6 +383,7 @@ theorem combine_kernel_congr_ae {Φ : ProbCube k} {ν : ∀ j : Fin k, ProbCube 
 
 /-- Reindex the blocks of `P` along a permutation `τ : Equiv.Perm (Fin k)`:
 new block `j` is `P.blocks (τ.symm j)`. -/
+@[nolint defsWithUnderscore]
 def permuteBlocks (τ : Equiv.Perm (Fin k)) : CoordPartition n k where
   blocks j := P.blocks (τ.symm j)
   nonempty j := P.nonempty (τ.symm j)
@@ -439,6 +446,7 @@ private theorem coordAt_blockRankEquiv {Q : CoordPartition n k} {jP jQ : Fin k}
 
 /-- Coordinate transport between equal blocks `P.blocks jP = Q.blocks jQ` as a measurable
 equivalence `(Fin (Q.blockSize jQ) → I) ≃ᵐ (Fin (P.blockSize jP) → I)`. -/
+@[nolint defsWithUnderscore]
 def blockTransport {Q : CoordPartition n k} {jP jQ : Fin k}
     (h : P.blocks jP = Q.blocks jQ) :
     (Fin (Q.blockSize jQ) → I) ≃ᵐ (Fin (P.blockSize jP) → I) :=
@@ -507,7 +515,7 @@ theorem isAdmissible_permuteBlocks (τ : Equiv.Perm (Fin k))
     rw [hΦ j, hcdf j]
     exact hAdm (τ.symm j)
 
-/-- Permutation equivariance (`def:magma-operad`, symmetric partial composition):
+/-- Permutation equivariance (Definition 7.1, symmetric partial composition):
 permuting the `k` blocks of `P`, the coordinates of the skeleton `Φ`, and the block marginals `ν`
 by `τ : Equiv.Perm (Fin k)` leaves the combined measure `combine` invariant on admissible inputs. -/
 theorem combine_perm (τ : Equiv.Perm (Fin k)) {Φ : ProbCube k}
@@ -587,11 +595,12 @@ theorem combine_perm (τ : Equiv.Perm (Fin k)) {Φ : ProbCube k}
   rw [hcomp_eq, ← Measure.map_map P.piEquiv.symm.measurable eL.measurable,
     Measure.pi_map_piCongrLeft τ.symm (fun j ↦ κ j (t j))]
 
-/-! ### Section 8: Renormalization operator and Proposition `prop:asym` -/
+/-! ### Section 8: Renormalization operator and Proposition 8.2 -/
 
 /-- The renormalization operator $R_{\mathcal{I}} := \gamma \circ \Delta_{\mathcal{I}}$:
 compresses `μ` to `(P.skeleton μ, P.blockMeasure μ)` and reconstructs via conditionally
 independent combination. -/
+@[nolint defsWithUnderscore]
 def renorm (μ : ProbCube n) : ProbCube n :=
   P.combine (P.skeleton μ) (P.blockMeasure μ)
 
@@ -607,6 +616,7 @@ theorem toMeasure_renorm (μ : ProbCube n) :
 
 /-- Membership in the image $\mathrm{im}(\gamma)$ of the partial combination map on admissible
 inputs. -/
+@[nolint defsWithUnderscore]
 def InCombineRange (μ : ProbCube n) : Prop :=
   ∃ (Φ : ProbCube k) (ν : ∀ j : Fin k, ProbCube (P.blockSize j)),
     P.IsAdmissible Φ ν ∧ P.combine Φ ν = μ
@@ -617,7 +627,7 @@ theorem inCombineRange_iff (μ : ProbCube n) :
       ∃ (Φ : ProbCube k) (ν : ∀ j : Fin k, ProbCube (P.blockSize j)),
         P.IsAdmissible Φ ν ∧ P.combine Φ ν = μ := by rfl
 
-/-- **Proposition `prop:asym` (i), block marginals** (`Disco___1.tex:449-458`):
+/-- **Proposition 8.2 (i), block marginals** (`Disco___1.tex:449-458`):
 combining an admissible pair `(Φ, ν)` preserves all block marginals. -/
 theorem blockMeasure_combine_of_isAdmissible {Φ : ProbCube k}
     {ν : ∀ j : Fin k, ProbCube (P.blockSize j)} (hAdm : P.IsAdmissible Φ ν) :
@@ -633,7 +643,7 @@ theorem blockMeasure_combine_of_isAdmissible {Φ : ProbCube k}
   rw [hmap, condDistrib_comp_map (measurable_cdfSummary _).aemeasurable aemeasurable_id,
     Measure.map_id]
 
-/-- **Proposition `prop:asym` (i), skeleton** (`Disco___1.tex:449-458`):
+/-- **Proposition 8.2 (i), skeleton** (`Disco___1.tex:449-458`):
 combining an admissible pair `(Φ, ν)` preserves the skeleton measure `Φ`. -/
 theorem skeleton_combine_of_isAdmissible {Φ : ProbCube k}
     {ν : ∀ j : Fin k, ProbCube (P.blockSize j)} (hAdm : P.IsAdmissible Φ ν) :
@@ -653,7 +663,7 @@ theorem skeleton_combine_of_isAdmissible {Φ : ProbCube k}
     exact map_eq_dirac_of_preimage_singleton_eq_one (P.indepCondKernel ν t) hfν ht
   rw [Measure.comp_congr hae, Measure.id_comp]
 
-/-- Conditional kernel identity from the proof of `prop:asym` (i) (`Disco___1.tex:478-479`):
+/-- Conditional kernel identity from the proof of Proposition 8.2 (i) (`Disco___1.tex:478-479`):
 for an admissible input `(Φ, ν)`, the regular conditional distribution of `P.combine Φ ν`
 along its joint CDF summary agrees `Φ`-a.e. with `P.indepCondKernel ν`. -/
 theorem condDistrib_combine_of_isAdmissible {Φ : ProbCube k}
@@ -698,13 +708,13 @@ theorem isAdmissible_iff_exists_disintegrate (Φ : ProbCube k)
   rintro ⟨μ, rfl, rfl⟩
   exact P.isAdmissible_skeleton_blockMeasure μ
 
-/-- Renormalization preserves all block marginals (`prop:asym`). -/
+/-- Renormalization preserves all block marginals (Proposition 8.2). -/
 @[simp]
 theorem blockMeasure_renorm (μ : ProbCube n) :
     P.blockMeasure (P.renorm μ) = P.blockMeasure μ :=
   P.blockMeasure_combine_of_isAdmissible (P.isAdmissible_skeleton_blockMeasure μ)
 
-/-- Renormalization preserves the skeleton measure (`prop:asym`). -/
+/-- Renormalization preserves the skeleton measure (Proposition 8.2). -/
 @[simp]
 theorem skeleton_renorm (μ : ProbCube n) :
     P.skeleton (P.renorm μ) = P.skeleton μ :=
@@ -717,7 +727,7 @@ theorem renorm_idempotent (μ : ProbCube n) :
     P.renorm (P.renorm μ) = P.renorm μ := by
   rw [renorm_def, P.skeleton_renorm μ, P.blockMeasure_renorm μ, ← renorm_def]
 
-/-- Characterization of the combination range (`prop:asym` (ii)):
+/-- Characterization of the combination range (Proposition 8.2 (ii)):
 `μ ∈ im(γ)` if and only if `P.renorm μ = μ`. -/
 theorem inCombineRange_iff_renorm_eq (μ : ProbCube n) :
     P.InCombineRange μ ↔ P.renorm μ = μ := by
@@ -726,7 +736,7 @@ theorem inCombineRange_iff_renorm_eq (μ : ProbCube n) :
   rw [renorm_def, P.skeleton_combine_of_isAdmissible hAdm,
     P.blockMeasure_combine_of_isAdmissible hAdm]
 
-/-- Conditional-kernel characterization of fixed points of `renorm` (`prop:asym` (ii),
+/-- Conditional-kernel characterization of fixed points of `renorm` (Proposition 8.2 (ii),
 `Disco___1.tex:491-496`): `P.renorm μ = μ` if and only if the true regular conditional
 distribution of `μ` along `P.jointSummary μ` agrees `P.skeleton μ`-a.e. with the conditionally
 independent product kernel `P.indepCondKernel (P.blockMeasure μ)`. -/
@@ -893,5 +903,558 @@ theorem exists_not_inCombineRange (hk : 2 ≤ k) (hblock : ∃ j₀ : Fin k, 2 �
   exact ⟨μ, hne, (P.inCombineRange_iff_renorm_eq μ).not.2 hne⟩
 
 end CoordPartition
+
+/-! ### Section 7 (`Remark 7.2`): Non-associativity of partial combination -/
+
+section MagmaNonAssociativity
+
+private theorem condDistrib_two_dirac_cdf_ne_right {m : ℕ} (ν : ProbCube m) {v₀ v₁ : Fin m → I}
+    (hν : (ν : Measure (Fin m → I)) =
+      (2 : ℝ≥0∞)⁻¹ • Measure.dirac v₀ + (2 : ℝ≥0∞)⁻¹ • Measure.dirac v₁)
+    {ψ₀ ψ₁ : I} (h0 : cdfSummary ν v₀ = ψ₀) (h1 : cdfSummary ν v₁ = ψ₁) (hne : ψ₀ ≠ ψ₁) :
+    condDistrib id (cdfSummary ν) (ν : Measure (Fin m → I)) ψ₀ = Measure.dirac v₀ := by
+  classical
+  have hψ : Measurable (cdfSummary ν) := measurable_cdfSummary ν
+  have hpair : Measurable (fun a ↦ (cdfSummary ν a, a)) := hψ.prodMk measurable_id
+  have hmap_single : ((ν : Measure (Fin m → I)).map (cdfSummary ν)) {ψ₀} = (2 : ℝ≥0∞)⁻¹ := by
+    rw [hν, map_two_dirac hψ, add_apply, smul_apply, smul_apply,
+      Measure.dirac_apply' _ (MeasurableSet.singleton ψ₀),
+      Measure.dirac_apply' _ (MeasurableSet.singleton ψ₀), h0, h1]
+    simp [hne.symm]
+  ext s hs
+  rw [condDistrib_apply_of_ne_zero hψ measurable_id ψ₀ (by rw [hmap_single]; simp),
+    hmap_single, hν]
+  simp only [id_eq]
+  rw [map_two_dirac hpair, add_apply, smul_apply, smul_apply,
+    Measure.dirac_apply' _ ((MeasurableSet.singleton ψ₀).prod hs),
+    Measure.dirac_apply' _ ((MeasurableSet.singleton ψ₀).prod hs),
+    Measure.dirac_apply' _ hs, smul_eq_mul, smul_eq_mul, inv_inv]
+  by_cases hvs : v₀ ∈ s
+  · rw [Set.indicator_of_mem (Set.mk_mem_prod h0 hvs),
+      Set.indicator_of_notMem
+        (fun (h : (cdfSummary ν v₁, v₁) ∈ {ψ₀} ×ˢ s) ↦ hne (h1 ▸ (Set.mem_prod.1 h).1.symm)),
+      Set.indicator_of_mem hvs, Pi.one_apply, Pi.one_apply, mul_one, mul_zero, add_zero]
+    exact ENNReal.mul_inv_cancel (by simp) (by simp)
+  · rw [Set.indicator_of_notMem (fun h ↦ hvs (Set.mem_prod.1 h).2),
+      Set.indicator_of_notMem
+        (fun (h : (cdfSummary ν v₁, v₁) ∈ {ψ₀} ×ˢ s) ↦ hne (h1 ▸ (Set.mem_prod.1 h).1.symm)),
+      Set.indicator_of_notMem hvs]
+    simp
+
+private theorem finest_combine_two_dirac_eq {m : ℕ} (ν : ProbCube m) {v₀ v₁ : Fin m → I}
+    (hν : (ν : Measure (Fin m → I)) =
+      (2 : ℝ≥0∞)⁻¹ • Measure.dirac v₀ + (2 : ℝ≥0∞)⁻¹ • Measure.dirac v₁)
+    (h01 : ∀ i : Fin m, (v₀ i = 0 ∧ v₁ i = 1) ∨ (v₀ i = 1 ∧ v₁ i = 0)) :
+    (CoordPartition.finest m).combine ((CoordPartition.finest m).skeleton ν)
+      ((CoordPartition.finest m).blockMeasure ν) = ν := by
+  let F := CoordPartition.finest m
+  have hbm : ∀ i : Fin m, (F.blockMeasure ν i : Measure (Fin (F.blockSize i) → I)) =
+      (2 : ℝ≥0∞)⁻¹ • Measure.dirac (F.blockProj i v₀) +
+        (2 : ℝ≥0∞)⁻¹ • Measure.dirac (F.blockProj i v₁) := fun i ↦ by
+    rw [CoordPartition.toMeasure_blockMeasure, hν]
+    exact map_two_dirac (F.measurable_blockProj i) _ _ v₀ v₁
+  have hker_pt : ∀ x : Fin m → I, (x = v₀ ∨ x = v₁) →
+      F.indepCondKernel (F.blockMeasure ν) (F.jointSummary ν x) = Measure.dirac x := by
+    intro x hx
+    have hcoord : ∀ i : Fin m,
+        condDistrib id (cdfSummary (F.blockMeasure ν i)) (F.blockMeasure ν i : Measure _)
+          (F.jointSummary ν x i) = Measure.dirac (F.blockProj i x) := fun i ↦ by
+      have hhalf_ne_one : (⟨1 / 2, by norm_num, by norm_num⟩ : I) ≠ 1 := fun h ↦ by
+        have hv := congrArg Subtype.val h; norm_num at hv
+      have hi := h01 i
+      have hw01 : F.blockProj i v₀ ≤ F.blockProj i v₁ ∧ ¬ F.blockProj i v₁ ≤ F.blockProj i v₀ ∨
+          F.blockProj i v₁ ≤ F.blockProj i v₀ ∧ ¬ F.blockProj i v₀ ≤ F.blockProj i v₁ := by
+        rcases hi with ⟨h0, h1⟩ | ⟨h0, h1⟩
+        · left
+          refine ⟨fun r ↦ by simp [F, h0, h1], fun h ↦ ?_⟩
+          have hr := h ⟨0, F.blockSize_pos i⟩
+          simp only [F, CoordPartition.finest_blockProj, h0, h1] at hr
+          exact absurd (Subtype.coe_le_coe.2 hr) (by norm_num)
+        · right
+          refine ⟨fun r ↦ by simp [F, h0, h1], fun h ↦ ?_⟩
+          have hr := h ⟨0, F.blockSize_pos i⟩
+          simp only [F, CoordPartition.finest_blockProj, h0, h1] at hr
+          exact absurd (Subtype.coe_le_coe.2 hr) (by norm_num)
+      rcases hw01 with ⟨hle, hnle⟩ | ⟨hle, hnle⟩
+      · have hc0 := cdfSummary_two_dirac_half (F.blockMeasure ν i) (hbm i) le_rfl hnle
+        have hc1 := cdfSummary_two_dirac_one (F.blockMeasure ν i) (hbm i) hle le_rfl
+        rcases hx with hx0 | hx1
+        · rw [hx0, F.jointSummary_apply ν v₀ i, hc0]
+          exact condDistrib_two_dirac_cdf_ne_right _ (hbm i) hc0 hc1 hhalf_ne_one
+        · rw [hx1, F.jointSummary_apply ν v₁ i, hc1]
+          exact condDistrib_two_dirac_cdf_ne_right _ ((hbm i).trans (add_comm _ _)) hc1 hc0
+            hhalf_ne_one.symm
+      · have hc1 := cdfSummary_two_dirac_half (F.blockMeasure ν i)
+          ((hbm i).trans (add_comm _ _)) le_rfl hnle
+        have hc0 := cdfSummary_two_dirac_one (F.blockMeasure ν i)
+          ((hbm i).trans (add_comm _ _)) hle le_rfl
+        rcases hx with hx0 | hx1
+        · rw [hx0, F.jointSummary_apply ν v₀ i, hc0]
+          exact condDistrib_two_dirac_cdf_ne_right _ (hbm i) hc0 hc1 hhalf_ne_one.symm
+        · rw [hx1, F.jointSummary_apply ν v₁ i, hc1]
+          exact condDistrib_two_dirac_cdf_ne_right _ ((hbm i).trans (add_comm _ _)) hc1 hc0
+            hhalf_ne_one
+    rw [F.indepCondKernel_apply]
+    simp_rw [hcoord]
+    have hpi : (Measure.pi fun i : Fin m ↦ Measure.dirac (F.blockProj i x)) =
+        Measure.dirac (F.piEquiv x) := by
+      have : ∀ i : Fin m, IsProbabilityMeasure (Measure.dirac (F.blockProj i x)) :=
+        fun _ ↦ inferInstance
+      refine Measure.pi_eq fun s hs ↦ ?_
+      rw [Measure.dirac_apply' _ (MeasurableSet.univ_pi hs)]
+      classical
+      by_cases hall : ∀ i : Fin m, F.blockProj i x ∈ s i
+      · have hmem : F.piEquiv x ∈ Set.univ.pi s :=
+          Set.mem_univ_pi.2 fun i ↦ by simpa [F.piEquiv_apply] using hall i
+        rw [Set.indicator_of_mem hmem, Pi.one_apply]
+        exact (Finset.prod_eq_one fun i _ ↦ by
+          rw [Measure.dirac_apply' _ (hs i), Set.indicator_of_mem (hall i), Pi.one_apply]).symm
+      · have hnmem : F.piEquiv x ∉ Set.univ.pi s := fun h ↦
+          hall fun i ↦ by simpa [F.piEquiv_apply] using Set.mem_univ_pi.1 h i
+        rw [Set.indicator_of_notMem hnmem]
+        push Not at hall
+        rcases hall with ⟨i₀, hi₀⟩
+        exact (Finset.prod_eq_zero (Finset.mem_univ i₀) (by
+          rw [Measure.dirac_apply' _ (hs i₀), Set.indicator_of_notMem hi₀])).symm
+    rw [hpi, Measure.map_dirac' F.piEquiv.symm.measurable, F.piEquiv.symm_apply_apply]
+  apply ProbabilityMeasure.toMeasure_injective
+  rw [F.toMeasure_combine, F.toMeasure_skeleton, hν,
+    map_two_dirac (F.measurable_jointSummary ν)]
+  ext s hs
+  rw [Measure.bind_apply hs (Kernel.aemeasurable _), lintegral_add_measure, lintegral_smul_measure,
+    lintegral_smul_measure, lintegral_dirac' _ (Kernel.measurable_coe _ hs),
+    lintegral_dirac' _ (Kernel.measurable_coe _ hs),
+    hker_pt v₀ (Or.inl rfl), hker_pt v₁ (Or.inr rfl), add_apply, smul_apply, smul_apply]
+
+private def assocTwoBlock : CoordPartition 3 2 where
+  blocks j := if j = 0 then {0, 1} else {2}
+  nonempty j := by fin_cases j <;> simp
+  pairwiseDisjoint j₁ j₂ h := by
+    fin_cases j₁ <;> fin_cases j₂
+    · exact (h rfl).elim
+    · decide
+    · decide
+    · exact (h rfl).elim
+  cover := by decide
+
+private theorem assocTwoBlock_blockSize_0 : assocTwoBlock.blockSize 0 = 2 := by
+  rw [CoordPartition.blockSize_def]; decide
+
+private theorem assocTwoBlock_blockSize_1 : assocTwoBlock.blockSize 1 = 1 := by
+  rw [CoordPartition.blockSize_def]; decide
+
+private theorem assocTwoBlock_coordAt_2 :
+    assocTwoBlock.coordAt 1 ⟨0, by rw [assocTwoBlock_blockSize_1]; decide⟩ = 2 := by
+  simpa [assocTwoBlock] using
+    assocTwoBlock.coordAt_mem 1 ⟨0, by rw [assocTwoBlock_blockSize_1]; decide⟩
+
+private theorem assocTwoBlock_not_le (p₀ p₁ : Fin 3 → I)
+    (hp₀ : p₀ = ![0, 1, 0]) (hp₁ : p₁ = ![1, 0, 1]) :
+    ¬ assocTwoBlock.blockProj 0 p₀ ≤ assocTwoBlock.blockProj 0 p₁ ∧
+      ¬ assocTwoBlock.blockProj 0 p₁ ≤ assocTwoBlock.blockProj 0 p₀ := by
+  subst hp₀; subst hp₁
+  have h0 : assocTwoBlock.coordAt 0 ⟨0, by rw [assocTwoBlock_blockSize_0]; decide⟩ ∈
+      ({0, 1} : Finset (Fin 3)) := by
+    simpa [assocTwoBlock] using
+      assocTwoBlock.coordAt_mem 0 ⟨0, by rw [assocTwoBlock_blockSize_0]; decide⟩
+  have h1 : assocTwoBlock.coordAt 0 ⟨1, by rw [assocTwoBlock_blockSize_0]; decide⟩ ∈
+      ({0, 1} : Finset (Fin 3)) := by
+    simpa [assocTwoBlock] using
+      assocTwoBlock.coordAt_mem 0 ⟨1, by rw [assocTwoBlock_blockSize_0]; decide⟩
+  have hne_c : assocTwoBlock.coordAt 0 ⟨0, by rw [assocTwoBlock_blockSize_0]; decide⟩ ≠
+      assocTwoBlock.coordAt 0 ⟨1, by rw [assocTwoBlock_blockSize_0]; decide⟩ := fun h ↦ by
+    have := assocTwoBlock.coordAt_injective 0 h; simp [Fin.ext_iff] at this
+  simp only [Finset.mem_insert, Finset.mem_singleton] at h0 h1
+  rcases h0 with ha | ha <;> rcases h1 with hb | hb
+  · exact absurd (ha.trans hb.symm) hne_c
+  · refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+    · have := h ⟨1, by rw [assocTwoBlock_blockSize_0]; decide⟩
+      simp only [CoordPartition.blockProj_apply, hb] at this
+      exact absurd (Subtype.coe_le_coe.2 this) (by norm_num)
+    · have := h ⟨0, by rw [assocTwoBlock_blockSize_0]; decide⟩
+      simp only [CoordPartition.blockProj_apply, ha] at this
+      exact absurd (Subtype.coe_le_coe.2 this) (by norm_num)
+  · refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+    · have := h ⟨0, by rw [assocTwoBlock_blockSize_0]; decide⟩
+      simp only [CoordPartition.blockProj_apply, ha] at this
+      exact absurd (Subtype.coe_le_coe.2 this) (by norm_num)
+    · have := h ⟨1, by rw [assocTwoBlock_blockSize_0]; decide⟩
+      simp only [CoordPartition.blockProj_apply, hb] at this
+      exact absurd (Subtype.coe_le_coe.2 this) (by norm_num)
+  · exact absurd (ha.trans hb.symm) hne_c
+
+/-- **Non-associativity of partial combination** (Remark 7.2, `Disco___1.tex:418-422`):
+for `P = ({0, 1}, {2})` on `Fin 3`, `F = finest 3`, and
+$\mu = \frac{1}{2}\delta_{(0,1,0)} + \frac{1}{2}\delta_{(1,0,1)}$, the inner `finest 2` combination
+on block `0` recovers `P.blockMeasure μ 0` losslessly and `F.combine` recovers `μ` losslessly,
+yet the two-stage combination `P.combine (P.skeleton μ) (P.blockMeasure μ)` disagrees with
+`F.combine (F.skeleton μ) (F.blockMeasure μ)` (and hence with `μ`). -/
+theorem exists_combine_iterated_ne_refined :
+    ∃ (P : CoordPartition 3 2) (F : CoordPartition 3 3) (μ : ProbCube 3),
+      (P.blockSize 0 = 2 ∧ P.blockSize 1 = 1) ∧
+      (∀ s : Fin 3, F.blockSize s = 1) ∧
+      F.combine (F.skeleton μ) (F.blockMeasure μ) = μ ∧
+      (let F₀ := CoordPartition.finest (P.blockSize 0)
+       F₀.combine (F₀.skeleton (P.blockMeasure μ 0)) (F₀.blockMeasure (P.blockMeasure μ 0)) =
+         P.blockMeasure μ 0) ∧
+      P.combine (P.skeleton μ) (P.blockMeasure μ) ≠
+        F.combine (F.skeleton μ) (F.blockMeasure μ) := by
+  let P := assocTwoBlock
+  let F := CoordPartition.finest 3
+  let p₀ : Fin 3 → I := ![0, 1, 0]
+  let p₁ : Fin 3 → I := ![1, 0, 1]
+  let μm : Measure (Fin 3 → I) :=
+    (2 : ℝ≥0∞)⁻¹ • Measure.dirac p₀ + (2 : ℝ≥0∞)⁻¹ • Measure.dirac p₁
+  let μ : ProbCube 3 := ⟨μm, ⟨by simp [μm, ENNReal.inv_two_add_inv_two]⟩⟩
+  have hP0 : P.blockSize 0 = 2 := assocTwoBlock_blockSize_0
+  have hP1 : P.blockSize 1 = 1 := assocTwoBlock_blockSize_1
+  have hbm0 : (P.blockMeasure μ 0 : Measure (Fin (P.blockSize 0) → I)) =
+      (2 : ℝ≥0∞)⁻¹ • Measure.dirac (P.blockProj 0 p₀) +
+        (2 : ℝ≥0∞)⁻¹ • Measure.dirac (P.blockProj 0 p₁) := by
+    rw [P.toMeasure_blockMeasure]
+    exact map_two_dirac (P.measurable_blockProj 0) _ _ p₀ p₁
+  have h01_μ : ∀ i : Fin 3, (p₀ i = 0 ∧ p₁ i = 1) ∨ (p₀ i = 1 ∧ p₁ i = 0) := by
+    intro i; fin_cases i <;> simp [p₀, p₁]
+  have h01_blk0 : ∀ r : Fin (P.blockSize 0),
+      (P.blockProj 0 p₀ r = 0 ∧ P.blockProj 0 p₁ r = 1) ∨
+        (P.blockProj 0 p₀ r = 1 ∧ P.blockProj 0 p₁ r = 0) := fun r ↦ by
+    simpa [CoordPartition.blockProj_apply] using h01_μ (P.coordAt 0 r)
+  have hinner : (CoordPartition.finest (P.blockSize 0)).combine
+      ((CoordPartition.finest (P.blockSize 0)).skeleton (P.blockMeasure μ 0))
+      ((CoordPartition.finest (P.blockSize 0)).blockMeasure (P.blockMeasure μ 0)) =
+      P.blockMeasure μ 0 :=
+    finest_combine_two_dirac_eq (P.blockMeasure μ 0) hbm0 h01_blk0
+  have hrefined : F.combine (F.skeleton μ) (F.blockMeasure μ) = μ :=
+    finest_combine_two_dirac_eq μ rfl h01_μ
+  have h_not01 := assocTwoBlock_not_le p₀ p₁ rfl rfl
+  have hbm1 : (P.blockMeasure μ 1 : Measure (Fin (P.blockSize 1) → I)) =
+      (2 : ℝ≥0∞)⁻¹ • Measure.dirac (P.blockProj 1 p₀) +
+        (2 : ℝ≥0∞)⁻¹ • Measure.dirac (P.blockProj 1 p₁) := by
+    rw [P.toMeasure_blockMeasure]
+    exact map_two_dirac (P.measurable_blockProj 1) _ _ p₀ p₁
+  have hp1_le : P.blockProj 1 p₀ ≤ P.blockProj 1 p₁ := fun r ↦ by
+    have hr : r = ⟨0, by rw [hP1]; decide⟩ := Fin.ext (by omega)
+    rw [hr, CoordPartition.blockProj_apply, CoordPartition.blockProj_apply, assocTwoBlock_coordAt_2]
+    simp [p₀, p₁]
+  have hp1_nle : ¬ P.blockProj 1 p₁ ≤ P.blockProj 1 p₀ := fun h ↦ by
+    have hr := h ⟨0, by rw [hP1]; decide⟩
+    rw [CoordPartition.blockProj_apply, CoordPartition.blockProj_apply,
+      assocTwoBlock_coordAt_2] at hr
+    simp only [p₀, p₁, Matrix.cons_val_two] at hr
+    exact absurd (Subtype.coe_le_coe.2 hr) (by norm_num)
+  let half : I := ⟨1 / 2, by norm_num, by norm_num⟩
+  have hhalf_ne_one : half ≠ 1 := fun h ↦ by
+    have hv := congrArg Subtype.val h; norm_num [half] at hv
+  have hc0_p0 : cdfSummary (P.blockMeasure μ 0) (P.blockProj 0 p₀) = half :=
+    cdfSummary_two_dirac_half _ hbm0 le_rfl h_not01.2
+  have hc0_p1 : cdfSummary (P.blockMeasure μ 0) (P.blockProj 0 p₁) = half :=
+    cdfSummary_two_dirac_half _ (hbm0.trans (add_comm _ _)) le_rfl h_not01.1
+  have hc1_p0 : cdfSummary (P.blockMeasure μ 1) (P.blockProj 1 p₀) = half :=
+    cdfSummary_two_dirac_half _ hbm1 le_rfl hp1_nle
+  have hc1_p1 : cdfSummary (P.blockMeasure μ 1) (P.blockProj 1 p₁) = 1 :=
+    cdfSummary_two_dirac_one _ hbm1 hp1_le le_rfl
+  let r_pt : Fin 3 → I := ![1, 0, 0]
+  have hr_p0 : r_pt ≠ p₀ := fun h ↦ by
+    have h0' := congrFun h 0; simp [r_pt, p₀] at h0'
+  have hr_p1 : r_pt ≠ p₁ := fun h ↦ by
+    have h2' := congrFun h 2; simp [r_pt, p₁] at h2'
+  have hr_proj0 : P.blockProj 0 r_pt = P.blockProj 0 p₁ := by
+    ext s
+    have hs : P.coordAt 0 s ∈ ({0, 1} : Finset (Fin 3)) := by
+      simpa [P, assocTwoBlock] using P.coordAt_mem 0 s
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hs
+    rcases hs with hc | hc <;> simp [CoordPartition.blockProj_apply, hc, r_pt, p₁]
+  have hr_proj1 : P.blockProj 1 r_pt = P.blockProj 1 p₀ := by
+    ext s
+    have hs : s = ⟨0, by rw [hP1]; decide⟩ := Fin.ext (by omega)
+    rw [hs, CoordPartition.blockProj_apply, CoordPartition.blockProj_apply, assocTwoBlock_coordAt_2]
+    simp [r_pt, p₀]
+  have hp01_0_ne : P.blockProj 0 p₀ ≠ P.blockProj 0 p₁ := fun h ↦ h_not01.1 h.le
+  let t₀ := P.jointSummary μ p₀
+  have hsk_eq : (P.skeleton μ : Measure (Fin 2 → I)) =
+      (2 : ℝ≥0∞)⁻¹ • Measure.dirac t₀ + (2 : ℝ≥0∞)⁻¹ • Measure.dirac (P.jointSummary μ p₁) := by
+    rw [P.toMeasure_skeleton]
+    exact map_two_dirac (P.measurable_jointSummary μ) _ _ p₀ p₁
+  have hcomb_ge : (2 : ℝ≥0∞)⁻¹ * P.indepCondKernel (P.blockMeasure μ) t₀ {r_pt} ≤
+      (P.combine (P.skeleton μ) (P.blockMeasure μ) : Measure (Fin 3 → I)) {r_pt} := by
+    rw [P.toMeasure_combine,
+      Measure.bind_apply (MeasurableSet.singleton r_pt) (Kernel.aemeasurable _),
+      hsk_eq, lintegral_add_measure, lintegral_smul_measure, lintegral_smul_measure,
+      lintegral_dirac' _ (Kernel.measurable_coe _ (MeasurableSet.singleton r_pt)),
+      lintegral_dirac' _ (Kernel.measurable_coe _ (MeasurableSet.singleton r_pt))]
+    exact le_self_add
+  have hk0 : condDistrib id (cdfSummary (P.blockMeasure μ 0))
+      (P.blockMeasure μ 0 : Measure _) (t₀ 0) {P.blockProj 0 r_pt} = (2 : ℝ≥0∞)⁻¹ := by
+    rw [show t₀ 0 = half from (P.jointSummary_apply μ p₀ 0).trans hc0_p0,
+      condDistrib_two_dirac_cdf _ hbm0 hc0_p0 hc0_p1, hr_proj0]
+    simp [hp01_0_ne.symm, ENNReal.inv_two_add_inv_two]
+  have hk1 : condDistrib id (cdfSummary (P.blockMeasure μ 1))
+      (P.blockMeasure μ 1 : Measure _) (t₀ 1) {P.blockProj 1 r_pt} = 1 := by
+    rw [show t₀ 1 = half from (P.jointSummary_apply μ p₀ 1).trans hc1_p0,
+      condDistrib_two_dirac_cdf _ hbm1 hc1_p0 hc1_p1, hr_proj1]
+    simpa [hhalf_ne_one] using
+      ENNReal.mul_inv_cancel (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)
+  have hker_r : P.indepCondKernel (P.blockMeasure μ) t₀ {r_pt} = (2 : ℝ≥0∞)⁻¹ := by
+    rw [P.indepCondKernel_apply,
+      Measure.map_apply P.piEquiv.symm.measurable (MeasurableSet.singleton r_pt),
+      show P.piEquiv.symm ⁻¹' {r_pt} = {P.piEquiv r_pt} by ext v; simp [P.piEquiv.symm_apply_eq],
+      Measure.pi_singleton, Fin.prod_univ_two, P.piEquiv_apply, P.piEquiv_apply, hk0, hk1, mul_one]
+  have hpos : (P.combine (P.skeleton μ) (P.blockMeasure μ) : Measure (Fin 3 → I)) {r_pt} ≠ 0 :=
+    fun h0' ↦ mul_ne_zero (by simp) (by simp)
+      (le_zero_iff.1 (h0' ▸ hker_r ▸ hcomb_ge : (2 : ℝ≥0∞)⁻¹ * (2 : ℝ≥0∞)⁻¹ ≤ 0))
+  have hzero : (μ : Measure (Fin 3 → I)) {r_pt} = 0 := by
+    change μm {r_pt} = 0
+    simp [μm, Measure.dirac_apply' _ (MeasurableSet.singleton r_pt), hr_p0.symm, hr_p1.symm]
+  refine ⟨P, F, μ, ⟨hP0, hP1⟩, fun s ↦ CoordPartition.finest_blockSize 3 s, hrefined, hinner, ?_⟩
+  intro heq
+  rw [hrefined] at heq
+  exact hpos ((congrArg (fun m : ProbCube 3 ↦ (m : Measure (Fin 3 → I)) {r_pt}) heq).trans hzero)
+
+/-- **Skeleton-admissibility obstruction to operad associativity** (Remark 7.2,
+`Disco___1.tex:418-422`): for `Q = ({0, 1}, {2})` on `Fin 3` and
+$\mu = \frac{1}{2}\delta_{(0,1,0)} + \frac{1}{2}\delta_{(1,0,1)}$, the 1D CDF-summary
+distribution of `ν' := Q.combine (Q.skeleton μ) (Q.blockMeasure μ)` differs from that of
+`Q.skeleton μ`, so an outer skeleton admissible for `ν'` is not admissible for `Q.skeleton μ`. -/
+theorem exists_nested_combine_inadmissible_skeleton :
+    ∃ (Q : CoordPartition 3 2) (μ : ProbCube 3),
+      (Q.blockSize 0 = 2 ∧ Q.blockSize 1 = 1) ∧
+      let ν' := Q.combine (Q.skeleton μ) (Q.blockMeasure μ)
+      ν'.map (cdfSummary ν') ≠ (Q.skeleton μ).map (cdfSummary (Q.skeleton μ)) := by
+  let Q := assocTwoBlock
+  let p₀ : Fin 3 → I := ![0, 1, 0]
+  let p₁ : Fin 3 → I := ![1, 0, 1]
+  let q₀ : Fin 3 → I := ![0, 1, 1]
+  let q₁ : Fin 3 → I := ![1, 0, 0]
+  let μm : Measure (Fin 3 → I) :=
+    (2 : ℝ≥0∞)⁻¹ • Measure.dirac p₀ + (2 : ℝ≥0∞)⁻¹ • Measure.dirac p₁
+  let μ : ProbCube 3 := ⟨μm, ⟨by simp [μm, ENNReal.inv_two_add_inv_two]⟩⟩
+  have hQ0 : Q.blockSize 0 = 2 := assocTwoBlock_blockSize_0
+  have hQ1 : Q.blockSize 1 = 1 := assocTwoBlock_blockSize_1
+  have h_not01 := assocTwoBlock_not_le p₀ p₁ rfl rfl
+  have hbm0 : (Q.blockMeasure μ 0 : Measure (Fin (Q.blockSize 0) → I)) =
+      (2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.blockProj 0 p₀) +
+        (2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.blockProj 0 p₁) := by
+    rw [Q.toMeasure_blockMeasure]
+    exact map_two_dirac (Q.measurable_blockProj 0) _ _ p₀ p₁
+  have hbm1 : (Q.blockMeasure μ 1 : Measure (Fin (Q.blockSize 1) → I)) =
+      (2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.blockProj 1 p₀) +
+        (2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.blockProj 1 p₁) := by
+    rw [Q.toMeasure_blockMeasure]
+    exact map_two_dirac (Q.measurable_blockProj 1) _ _ p₀ p₁
+  have hp1_le : Q.blockProj 1 p₀ ≤ Q.blockProj 1 p₁ := fun r ↦ by
+    have hr : r = ⟨0, by rw [hQ1]; decide⟩ := Fin.ext (by omega)
+    rw [hr, CoordPartition.blockProj_apply, CoordPartition.blockProj_apply, assocTwoBlock_coordAt_2]
+    simp [p₀, p₁]
+  have hp1_nle : ¬ Q.blockProj 1 p₁ ≤ Q.blockProj 1 p₀ := fun h ↦ by
+    have hr := h ⟨0, by rw [hQ1]; decide⟩
+    rw [CoordPartition.blockProj_apply, CoordPartition.blockProj_apply,
+      assocTwoBlock_coordAt_2] at hr
+    simp only [p₀, p₁, Matrix.cons_val_two] at hr
+    exact absurd (Subtype.coe_le_coe.2 hr) (by norm_num)
+  let half : I := ⟨1 / 2, by norm_num, by norm_num⟩
+  have hhalf_ne_one : half ≠ 1 := fun h ↦ by
+    have hv := congrArg Subtype.val h; norm_num [half] at hv
+  have hc0_p0 : cdfSummary (Q.blockMeasure μ 0) (Q.blockProj 0 p₀) = half :=
+    cdfSummary_two_dirac_half _ hbm0 le_rfl h_not01.2
+  have hc0_p1 : cdfSummary (Q.blockMeasure μ 0) (Q.blockProj 0 p₁) = half :=
+    cdfSummary_two_dirac_half _ (hbm0.trans (add_comm _ _)) le_rfl h_not01.1
+  have hc1_p0 : cdfSummary (Q.blockMeasure μ 1) (Q.blockProj 1 p₀) = half :=
+    cdfSummary_two_dirac_half _ hbm1 le_rfl hp1_nle
+  have hc1_p1 : cdfSummary (Q.blockMeasure μ 1) (Q.blockProj 1 p₁) = 1 :=
+    cdfSummary_two_dirac_one _ hbm1 hp1_le le_rfl
+  let t₀ := Q.jointSummary μ p₀
+  let t₁ := Q.jointSummary μ p₁
+  have ht0_le_t1 : t₀ ≤ t₁ := by
+    intro j; fin_cases j
+    · change Q.jointSummary μ p₀ 0 ≤ Q.jointSummary μ p₁ 0
+      rw [Q.jointSummary_apply μ p₀ 0, Q.jointSummary_apply μ p₁ 0, hc0_p0, hc0_p1]
+    · change Q.jointSummary μ p₀ 1 ≤ Q.jointSummary μ p₁ 1
+      rw [Q.jointSummary_apply μ p₀ 1, Q.jointSummary_apply μ p₁ 1, hc1_p0, hc1_p1]
+      exact unitInterval.le_one _
+  have hsk_eq : (Q.skeleton μ : Measure (Fin 2 → I)) =
+      (2 : ℝ≥0∞)⁻¹ • Measure.dirac t₀ + (2 : ℝ≥0∞)⁻¹ • Measure.dirac t₁ := by
+    rw [Q.toMeasure_skeleton]
+    exact map_two_dirac (Q.measurable_jointSummary μ) _ _ p₀ p₁
+  have hc_sk_t1 : cdfSummary (Q.skeleton μ) t₁ = 1 :=
+    cdfSummary_two_dirac_one (Q.skeleton μ) hsk_eq ht0_le_t1 le_rfl
+  have hsk_one_ne : (((Q.skeleton μ).map (cdfSummary (Q.skeleton μ)) : ProbabilityMeasure I) :
+      Measure I) {1} ≠ 0 := by
+    rw [ProbabilityMeasure.toMeasure_map, hsk_eq,
+      map_two_dirac (measurable_cdfSummary (Q.skeleton μ)), two_dirac_singleton, hc_sk_t1]
+    simp
+  let ν' := Q.combine (Q.skeleton μ) (Q.blockMeasure μ)
+  have hpi0_half : condDistrib id (cdfSummary (Q.blockMeasure μ 0))
+      (Q.blockMeasure μ 0 : Measure _) half =
+      (2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.blockProj 0 p₀) +
+        (2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.blockProj 0 p₁) := by
+    have hψ : Measurable (cdfSummary (Q.blockMeasure μ 0)) := measurable_cdfSummary _
+    have hpair : Measurable (fun a ↦ (cdfSummary (Q.blockMeasure μ 0) a, a)) :=
+      hψ.prodMk measurable_id
+    have hmap_single : ((Q.blockMeasure μ 0 : Measure _).map
+        (cdfSummary (Q.blockMeasure μ 0))) {half} = 1 := by
+      rw [hbm0, map_two_dirac hψ, two_dirac_singleton, hc0_p0, hc0_p1]
+      simp [ENNReal.inv_two_add_inv_two]
+    ext s hs
+    rw [condDistrib_apply_of_ne_zero hψ measurable_id half (by rw [hmap_single]; simp),
+      hmap_single, inv_one, one_mul, hbm0]
+    simp only [id_eq]
+    rw [map_two_dirac hpair]
+    simp only [add_apply, smul_apply, smul_eq_mul,
+      Measure.dirac_apply' _ ((MeasurableSet.singleton half).prod hs),
+      Measure.dirac_apply' _ hs]
+    by_cases h0s : Q.blockProj 0 p₀ ∈ s <;> by_cases h1s : Q.blockProj 0 p₁ ∈ s <;>
+      simp [Set.indicator, Set.mem_prod, hc0_p0, hc0_p1, h0s, h1s]
+  have hpi1_half : condDistrib id (cdfSummary (Q.blockMeasure μ 1))
+      (Q.blockMeasure μ 1 : Measure _) half = Measure.dirac (Q.blockProj 1 p₀) :=
+    condDistrib_two_dirac_cdf_ne_right _ hbm1 hc1_p0 hc1_p1 hhalf_ne_one
+  have hpi1_one : condDistrib id (cdfSummary (Q.blockMeasure μ 1))
+      (Q.blockMeasure μ 1 : Measure _) 1 = Measure.dirac (Q.blockProj 1 p₁) :=
+    condDistrib_two_dirac_cdf_ne_right _ (hbm1.trans (add_comm _ _)) hc1_p1 hc1_p0
+      hhalf_ne_one.symm
+  have hker_eval : ∀ (y : Fin 3 → I) (z₀ z₁ : Fin 3 → I),
+      Q.blockProj 0 z₀ = Q.blockProj 0 p₀ → Q.blockProj 0 z₁ = Q.blockProj 0 p₁ →
+      Q.blockProj 1 z₀ = Q.blockProj 1 y → Q.blockProj 1 z₁ = Q.blockProj 1 y →
+      (Measure.pi fun j : Fin 2 ↦ match j with
+        | ⟨0, _⟩ => ((2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.blockProj 0 p₀) +
+            (2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.blockProj 0 p₁))
+        | ⟨1, _⟩ => Measure.dirac (Q.blockProj 1 y)).map Q.piEquiv.symm =
+        (2 : ℝ≥0∞)⁻¹ • Measure.dirac z₀ + (2 : ℝ≥0∞)⁻¹ • Measure.dirac z₁ := by
+    intro y z₀ z₁ hz0_0 hz1_0 hz0_1 hz1_1
+    let ρ : ∀ j : Fin 2, Measure (Fin (Q.blockSize j) → I) := fun j ↦ match j with
+      | ⟨0, _⟩ => ((2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.blockProj 0 p₀) +
+          (2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.blockProj 0 p₁))
+      | ⟨1, _⟩ => Measure.dirac (Q.blockProj 1 y)
+    have : ∀ j : Fin 2, IsProbabilityMeasure (ρ j) := fun j ↦ ⟨by
+      fin_cases j
+      · simp [ρ, ENNReal.inv_two_add_inv_two]
+      · simp [ρ]⟩
+    have hpi : Measure.pi ρ =
+        (2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.piEquiv z₀) +
+          (2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.piEquiv z₁) := by
+      refine Measure.pi_eq fun s hs ↦ ?_
+      rw [Fin.prod_univ_two]
+      change ((2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.piEquiv z₀) +
+          (2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.piEquiv z₁)) (Set.univ.pi s) =
+        (ρ 0 (s 0)) * (ρ 1 (s 1))
+      simp only [ρ, add_apply, smul_apply, smul_eq_mul,
+        Measure.dirac_apply' _ (MeasurableSet.univ_pi hs),
+        Measure.dirac_apply' _ (hs 0), Measure.dirac_apply' _ (hs 1)]
+      have hm0 : Q.piEquiv z₀ ∈ Set.univ.pi s ↔
+          Q.blockProj 0 p₀ ∈ s 0 ∧ Q.blockProj 1 y ∈ s 1 := by
+        simp [Fin.forall_fin_two, Q.piEquiv_apply, hz0_0, hz0_1]
+      have hm1 : Q.piEquiv z₁ ∈ Set.univ.pi s ↔
+          Q.blockProj 0 p₁ ∈ s 0 ∧ Q.blockProj 1 y ∈ s 1 := by
+        simp [Fin.forall_fin_two, Q.piEquiv_apply, hz1_0, hz1_1]
+      classical
+      by_cases h00 : Q.blockProj 0 p₀ ∈ s 0 <;> by_cases h01 : Q.blockProj 0 p₁ ∈ s 0 <;>
+        by_cases h1y : Q.blockProj 1 y ∈ s 1 <;>
+        simp [Set.indicator, hm0, hm1, h00, h01, h1y]
+    rw [show (Measure.pi fun j : Fin 2 ↦ match j with
+        | ⟨0, _⟩ => ((2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.blockProj 0 p₀) +
+            (2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.blockProj 0 p₁))
+        | ⟨1, _⟩ => Measure.dirac (Q.blockProj 1 y)) = Measure.pi ρ from rfl,
+      hpi, map_two_dirac Q.piEquiv.symm.measurable, Q.piEquiv.symm_apply_apply,
+      Q.piEquiv.symm_apply_apply]
+  have hproj_q0_0 : Q.blockProj 0 q₀ = Q.blockProj 0 p₀ := by
+    ext s; have hs : Q.coordAt 0 s ∈ ({0, 1} : Finset (Fin 3)) := by
+      simpa [Q, assocTwoBlock] using Q.coordAt_mem 0 s
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hs
+    rcases hs with hc | hc <;> simp [CoordPartition.blockProj_apply, hc, q₀, p₀]
+  have hproj_q1_0 : Q.blockProj 0 q₁ = Q.blockProj 0 p₁ := by
+    ext s; have hs : Q.coordAt 0 s ∈ ({0, 1} : Finset (Fin 3)) := by
+      simpa [Q, assocTwoBlock] using Q.coordAt_mem 0 s
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hs
+    rcases hs with hc | hc <;> simp [CoordPartition.blockProj_apply, hc, q₁, p₁]
+  have hproj_q0_1 : Q.blockProj 1 q₀ = Q.blockProj 1 p₁ := by
+    ext s; have hs : s = ⟨0, by rw [hQ1]; decide⟩ := Fin.ext (by omega)
+    rw [hs, CoordPartition.blockProj_apply, CoordPartition.blockProj_apply, assocTwoBlock_coordAt_2]
+    simp [q₀, p₁]
+  have hproj_q1_1 : Q.blockProj 1 q₁ = Q.blockProj 1 p₀ := by
+    ext s; have hs : s = ⟨0, by rw [hQ1]; decide⟩ := Fin.ext (by omega)
+    rw [hs, CoordPartition.blockProj_apply, CoordPartition.blockProj_apply, assocTwoBlock_coordAt_2]
+    simp [q₁, p₀]
+  have hker_t0 : Q.indepCondKernel (Q.blockMeasure μ) t₀ =
+      (2 : ℝ≥0∞)⁻¹ • Measure.dirac p₀ + (2 : ℝ≥0∞)⁻¹ • Measure.dirac q₁ := by
+    rw [Q.indepCondKernel_apply]
+    have hfun : (fun j : Fin 2 ↦ condDistrib id (cdfSummary (Q.blockMeasure μ j))
+        (Q.blockMeasure μ j : Measure _) (t₀ j)) =
+        fun j : Fin 2 ↦ match j with
+        | ⟨0, _⟩ => ((2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.blockProj 0 p₀) +
+            (2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.blockProj 0 p₁))
+        | ⟨1, _⟩ => Measure.dirac (Q.blockProj 1 p₀) := by
+      funext j; fin_cases j
+      · simpa [show t₀ 0 = half from (Q.jointSummary_apply μ p₀ 0).trans hc0_p0] using hpi0_half
+      · simpa [show t₀ 1 = half from (Q.jointSummary_apply μ p₀ 1).trans hc1_p0] using hpi1_half
+    rw [hfun]
+    exact hker_eval p₀ p₀ q₁ rfl hproj_q1_0 rfl hproj_q1_1
+  have hker_t1 : Q.indepCondKernel (Q.blockMeasure μ) t₁ =
+      (2 : ℝ≥0∞)⁻¹ • Measure.dirac q₀ + (2 : ℝ≥0∞)⁻¹ • Measure.dirac p₁ := by
+    rw [Q.indepCondKernel_apply]
+    have hfun : (fun j : Fin 2 ↦ condDistrib id (cdfSummary (Q.blockMeasure μ j))
+        (Q.blockMeasure μ j : Measure _) (t₁ j)) =
+        fun j : Fin 2 ↦ match j with
+        | ⟨0, _⟩ => ((2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.blockProj 0 p₀) +
+            (2 : ℝ≥0∞)⁻¹ • Measure.dirac (Q.blockProj 0 p₁))
+        | ⟨1, _⟩ => Measure.dirac (Q.blockProj 1 p₁) := by
+      funext j; fin_cases j
+      · simpa [show t₁ 0 = half from (Q.jointSummary_apply μ p₁ 0).trans hc0_p1] using hpi0_half
+      · simpa [show t₁ 1 = 1 from (Q.jointSummary_apply μ p₁ 1).trans hc1_p1] using hpi1_one
+    rw [hfun]
+    exact hker_eval p₁ q₀ p₁ hproj_q0_0 rfl hproj_q0_1 rfl
+  have hν'_eq : (ν' : Measure (Fin 3 → I)) =
+      (4 : ℝ≥0∞)⁻¹ • Measure.dirac p₀ + (4 : ℝ≥0∞)⁻¹ • Measure.dirac q₁ +
+      (4 : ℝ≥0∞)⁻¹ • Measure.dirac q₀ + (4 : ℝ≥0∞)⁻¹ • Measure.dirac p₁ := by
+    rw [show (ν' : Measure (Fin 3 → I)) = Q.indepCondKernel (Q.blockMeasure μ) ∘ₘ
+        (Q.skeleton μ : Measure (Fin 2 → I)) from Q.toMeasure_combine _ _, hsk_eq]
+    ext s hs
+    rw [Measure.bind_apply hs (Kernel.aemeasurable _), lintegral_add_measure,
+      lintegral_smul_measure, lintegral_smul_measure,
+      lintegral_dirac' _ (Kernel.measurable_coe _ hs),
+      lintegral_dirac' _ (Kernel.measurable_coe _ hs), hker_t0, hker_t1]
+    simp only [add_apply, smul_apply, smul_eq_mul, mul_add]
+    have h4 : (2 : ℝ≥0∞)⁻¹ * (2 : ℝ≥0∞)⁻¹ = (4 : ℝ≥0∞)⁻¹ := by
+      rw [← ENNReal.mul_inv (Or.inl (by norm_num)) (Or.inl (by norm_num))]; norm_num
+    simp_rw [← mul_assoc, h4, add_assoc]
+  have hcdf_lt : ∀ x ∈ ({p₀, q₁, q₀, p₁} : Set (Fin 3 → I)), cdfSummary ν' x ≠ 1 := by
+    have hnot_le_of_missing : ∀ {x y : Fin 3 → I}, y ∈ ({p₀, q₁, q₀, p₁} : Set (Fin 3 → I)) →
+        ¬ y ≤ x → cdfSummary ν' x ≠ 1 := fun {x y} hy hnle h1' ↦ by
+      have hm1 : (ν' : Measure (Fin 3 → I)) (Set.Iic x) = 1 := by
+        rw [← ofReal_coe_cdfSummary, h1', show ((1 : I) : ℝ) = 1 from rfl, ENNReal.ofReal_one]
+      have hcompl : (ν' : Measure (Fin 3 → I)) (Set.Iic x)ᶜ = 0 := by
+        rw [measure_compl measurableSet_Iic (measure_ne_top _ _), hm1, measure_univ, tsub_self]
+      have hy_compl : y ∈ (Set.Iic x)ᶜ := by simpa [Set.mem_Iic] using hnle
+      have hpos_y : 0 < (ν' : Measure (Fin 3 → I)) (Set.Iic x)ᶜ := by
+        have hsing : (ν' : Measure (Fin 3 → I)) {y} ≤ (ν' : Measure (Fin 3 → I)) (Set.Iic x)ᶜ :=
+          measure_mono (Set.singleton_subset_iff.2 hy_compl)
+        have hpos' : (0 : ℝ≥0∞) < (ν' : Measure (Fin 3 → I)) {y} := by
+          rw [hν'_eq]
+          rcases hy with rfl | rfl | rfl | rfl <;>
+            simp [Measure.dirac_apply' _ (MeasurableSet.singleton _)]
+        exact lt_of_lt_of_le hpos' hsing
+      exact absurd hcompl hpos_y.ne'
+    intro x hx
+    rcases hx with rfl | rfl | rfl | rfl
+    · refine hnot_le_of_missing (y := p₁) (by simp) fun h ↦ ?_
+      have h0' := h 0; simp [p₁, p₀] at h0'
+    · refine hnot_le_of_missing (y := p₀) (by simp) fun h ↦ ?_
+      have h1' := h 1; simp [p₀, q₁] at h1'
+    · refine hnot_le_of_missing (y := p₁) (by simp) fun h ↦ ?_
+      have h0' := h 0; simp [p₁, q₀] at h0'
+    · refine hnot_le_of_missing (y := q₀) (by simp) fun h ↦ ?_
+      have h1' := h 1; simp [q₀, p₁] at h1'
+  have hν'_one_zero : ((ν'.map (cdfSummary ν') : ProbabilityMeasure I) : Measure I) {1} = 0 := by
+    rw [ProbabilityMeasure.toMeasure_map, Measure.map_apply (measurable_cdfSummary ν')
+      (MeasurableSet.singleton 1), hν'_eq]
+    have hdir : ∀ z ∈ ({p₀, q₁, q₀, p₁} : Set (Fin 3 → I)),
+        Measure.dirac z (cdfSummary ν' ⁻¹' {1}) = 0 := fun z hz ↦ by
+      rw [Measure.dirac_apply' _ ((measurable_cdfSummary ν') (MeasurableSet.singleton 1)),
+        Set.indicator_of_notMem (fun h' ↦ hcdf_lt z hz (by simpa using h'))]
+    simp [add_apply, smul_apply, hdir p₀ (by simp), hdir q₁ (by simp), hdir q₀ (by simp),
+      hdir p₁ (by simp)]
+  refine ⟨Q, μ, ⟨hQ0, hQ1⟩, fun heq ↦ hsk_one_ne ?_⟩
+  rw [← hν'_one_zero]
+  exact congrArg (fun m : ProbabilityMeasure I ↦ (m : Measure I) {1}) heq.symm
+
+end MagmaNonAssociativity
 
 end Papers.arxiv_2610_15006

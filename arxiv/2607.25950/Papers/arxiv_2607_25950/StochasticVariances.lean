@@ -78,7 +78,7 @@ Source file: `main.tex` (`arXiv:2607.25950v1`):
   `Papers.arxiv_2607_25950.StochasticNoiseAnalysis`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_25950
 
@@ -914,7 +914,7 @@ theorem variance_wedmdGramMatrix_testFunc_sdeLinearFlow {d m : ℕ} {κ Ω : Typ
           ∫ ω, sdeLinearFluct A C W x (c k + r / 2 * τ₁) ω n *
             sdeLinearFluct A C W x (c k + r / 2 * τ₂) ω n ∂P := by
   have hψ_cont : ∀ j, ContinuousOn (wedmdTestFunc p r (c j)) (Icc 0 tf) := fun j ↦
-    (continuous_wedmdTestFunc hp r (c j)).continuousOn
+    (continuous_wedmdTestFunc hp r hr (c j)).continuousOn
   rw [variance_wedmdGramMatrix_sdeLinearFlow hW A C x htf hψ_cont k n]
   have hinner : ∀ t₁ ∈ uIcc 0 tf,
       (∫ t₂ in (0 : ℝ)..tf, wedmdTestFunc p r (c k) t₁ * wedmdTestFunc p r (c k) t₂ *
@@ -1053,7 +1053,7 @@ theorem variance_wedmdDerivMatrix_testFunc_sdeLinearFlow {d m : ℕ} {κ Ω : Ty
           ∫ ω, sdeLinearFluct A C W x (c k + r / 2 * τ₁) ω n *
             sdeLinearFluct A C W x (c k + r / 2 * τ₂) ω n ∂P := by
   have hψ_cd : ∀ j, ContDiff ℝ 1 (wedmdTestFunc p r (c j)) := fun j ↦
-    contDiff_one_wedmdTestFunc hp r (c j)
+    contDiff_one_wedmdTestFunc hp r hr (c j)
   rw [variance_wedmdDerivMatrix_sdeLinearFlow hW A C x htf hψ_cd k n]
   have hinner : ∀ t₁ ∈ uIcc 0 tf,
       (∫ t₂ in (0 : ℝ)..tf,

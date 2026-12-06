@@ -1,0 +1,17 @@
+✔ [7832/7843] Built PaperLib.Meta.Megatheorem (1.8s)
+✔ [7834/7843] Built PaperLib.Algebra.KTheory.LeavittPathAlgebra.ExactSequence (11s)
+✖ [7836/7843] Building Papers.arxiv_2607_10351.MonomialSubgroup (17s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2607_10351/MonomialSubgroup.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2607_10351/MonomialSubgroup.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2607_10351/MonomialSubgroup.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2607_10351/MonomialSubgroup.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2607_10351/MonomialSubgroup.setup.json --json
+error: Papers/arxiv_2607_10351/MonomialSubgroup.lean:100:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2607_10351/MonomialSubgroup.lean:110:2: Invalid `⟨...⟩` notation: The expected type
+  PaperLib.Matrix.GeneralLinearGroup.IsMonomial (diagGL t)
+is not an inductive type
+
+Note: This notation can only be used when the expected type is an inductive type with a single constructor
+✔ [7840/7843] Built PaperLib.Algebra.KTheory.LeavittPathAlgebra.RoseKTheory (7.7s)
+✔ [7842/7843] Built Papers.arxiv_2607_10351.FullUnitGroup (8.3s)
+Some required targets logged failures:
+- Papers.arxiv_2607_10351.MonomialSubgroup
+error: build failed

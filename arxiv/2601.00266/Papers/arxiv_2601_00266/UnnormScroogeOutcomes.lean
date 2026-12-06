@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wai-Keong Mok, Tobias Haug, Wen Wei Ho,
    John Preskill, "Nature is stingy: Universality of Scrooge ensembles in quantum many-body
-   systems", arXiv:2601.00266 (v1), https://arxiv.org/abs/2601.00266, DOI:
+   systems", arXiv:2601.00266 (v3), https://arxiv.org/abs/2601.00266, DOI:
    https://doi.org/10.1103/tb52-jxmx. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,17 +14,18 @@ module
 public import PaperLib.InformationTheory.UnitaryDesign.HaarSphereMoment
 public import Papers.arxiv_2601_00266.CondOffDiagBlocks
 public import Papers.arxiv_2601_00266.Defs
-public import Papers.arxiv_2601_00266.ScroogeMomentProperties
 
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Algebra.QuadraticDiscriminant
 import Papers.arxiv_2601_00266.MomentApprox
+import Papers.arxiv_2601_00266.ScroogeApprox
+import Papers.arxiv_2601_00266.ScroogeMomentProperties
 import TauCeti.Analysis.Matrix.L2OpNorm
 
 /-!
 # Unnormalized Scrooge Generator Outcomes, Pullback States, and Proxy Error Bounds
 
-Formalization of `arXiv:2601.00266v1` (`main_v7.tex`, App. D lines 1546–1592): the unnormalized
+Formalization of `arXiv:2601.00266v3` (`main_v8.tex`, App. D lines 1589–1636): the unnormalized
 Scrooge generator `unnormScroogeGen σ φ`, conditional pullback matrices `condPullbackRaw` and
 `condPullbackState`, exact and bounded outcome-probability moments `E[p_z^l]`, and the expected
 trace-norm approximation bound between `projectedMoment` and `unnormalizedProjectedMoment`.
@@ -37,13 +38,13 @@ trace-norm approximation bound between `projectedMoment` and `unnormalizedProjec
 * `projOutcomeProb_eq_mul_scroogeWeight_condPullbackState`,
   `integral_unnormScrooge_projOutcomeProb_pow`, `integral_unnormScrooge_projOutcomeProb_pow_ge`,
   `integral_unnormScrooge_projOutcomeProb_pow_le`: exact formula and upper/lower moment bounds for
-  outcome probabilities (`App. D Eqs. (1582)–(1586)`).
+  outcome probabilities (`App. D Eqs. (1625)–(1629)`).
 * `integral_traceNorm_projectedMoment_sub_unnormalized_unnormScrooge_le`: expected trace-norm gap
-  between normalized and unnormalized projected moments (`App. D Eq. (1592)`).
+  between normalized and unnormalized projected moments (`App. D Eqs. (1619)–(1635)`).
 
 ## Source correspondence
-`main_v7.tex` (`arXiv:2601.00266v1`): App. D, lines 1546–1592
-(`Eqs. (1582)–(1592)`).
+`main_v8.tex` (`arXiv:2601.00266v3`): App. D, lines 1589–1636
+(`Eqs. (1619)–(1635)`).
 
 ## Formalization Notes
 None.
@@ -58,7 +59,7 @@ open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder InnerProduct
 namespace Papers.arxiv_2601_00266
 
 /-- Unnormalized Scrooge generator state `\sqrt{D} \sqrt{\sigma} |\phi\rangle`
-(`arXiv:2601.00266v1`, Sec. II.C and App. D line 1546). -/
+(`arXiv:2601.00266v3`, Sec. II.C and App. B line 1242). -/
 def unnormScroogeGen {d : Type*} [Fintype d] [DecidableEq d] (σ : Matrix d d ℂ) (φ : d → ℂ) :
     d → ℂ :=
   (Real.sqrt (Fintype.card d) : ℂ) • scroogeDistortVec σ φ
@@ -156,6 +157,96 @@ private lemma projOutcomeProb_unnormScroogeGen (σ : Matrix (dA × dB) (dA × dB
     scroogeDistortVec_def]
   rfl
 
+/-- If `σ` is positive semidefinite and `Re⟨z|σ_B|z⟩ = 0`, then `condPullbackRaw σ z = 0`. -/
+theorem condPullbackRaw_eq_zero_of_partialTraceLeft_re_eq_zero
+    {σ : Matrix (dA × dB) (dA × dB) ℂ} (hσ : σ.PosSemidef) {z : dB}
+    (hz : (σ.partialTraceLeft z z).re = 0) :
+    condPullbackRaw σ z = 0 := by
+  let R := condPullbackRaw σ z
+  have hsum : ∑ iA : dA, ∑ p : dA × dB, ‖R iA p‖ ^ 2 = 0 := by
+    have htr : (R * Rᴴ).trace.re = (σ.partialTraceLeft z z).re := by
+      rw [condPullbackRaw_mul_conjTranspose hσ z, trace_condMixedBlock]
+    have hsq : (R * Rᴴ).trace.re = ∑ iA : dA, ∑ p : dA × dB, ‖R iA p‖ ^ 2 := by
+      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
+        Complex.re_sum]
+      refine Finset.sum_congr rfl fun iA _ ↦ Finset.sum_congr rfl fun p _ ↦ ?_
+      rw [Complex.star_def, Complex.mul_conj', ← Complex.ofReal_pow, Complex.ofReal_re]
+    linarith
+  ext iA p
+  have hi : ∑ p : dA × dB, ‖R iA p‖ ^ 2 = 0 :=
+    (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
+      sq_nonneg _).mp hsum iA (Finset.mem_univ iA)
+  have hp : ‖R iA p‖ ^ 2 = 0 :=
+    (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hi p (Finset.mem_univ p)
+  exact norm_eq_zero.mp (sq_eq_zero_iff.mp hp)
+
+end BipartiteUnnormScrooge
+
+/-- If `σ` is positive semidefinite and `Re⟨z|σ_B|z⟩ = 0`, then `condMixedBlock σ z = 0`. -/
+theorem condMixedBlock_eq_zero_of_partialTraceLeft_re_eq_zero {dA dB : Type*} [Fintype dA]
+    {σ : Matrix (dA × dB) (dA × dB) ℂ} (hσ : σ.PosSemidef) {z : dB}
+    (hz : (σ.partialTraceLeft z z).re = 0) :
+    condMixedBlock σ z = 0 := by
+  classical
+  let M : Matrix dA dA ℂ := condMixedBlock σ z
+  have hM : M.PosSemidef := by
+    rw [show M = σ.submatrix (·, z) (·, z) from by ext a b; simp [M, condMixedBlock_apply]]
+    exact hσ.submatrix (·, z)
+  have htr : ∑ i : dA, (M i i).re = 0 := by
+    rw [← Complex.re_sum]
+    simpa [M, Matrix.partialTraceLeft_apply, condMixedBlock_apply] using hz
+  have hdiag (i : dA) : M i i = 0 := by
+    have hnn := Complex.nonneg_iff.mp (hM.diag_nonneg (i := i))
+    have hre : (M i i).re = 0 :=
+      (Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦
+        (Complex.nonneg_iff.mp (hM.diag_nonneg (i := j))).1).mp htr i (Finset.mem_univ i)
+    exact Complex.ext hre hnn.2.symm
+  ext i j
+  by_cases hij : i = j
+  · subst hij; exact hdiag i
+  · let v : dA → ℂ := fun k ↦ (if k = i then 1 else 0) + (if k = j then (-M j i) else 0)
+    have hquad : 0 ≤ (star v ⬝ᵥ M *ᵥ v).re :=
+      (Complex.nonneg_iff.mp (hM.dotProduct_mulVec_nonneg v)).1
+    have hinner (k : dA) : (M *ᵥ v) k = M k i + M k j * (-M j i) := by
+      simp only [Matrix.mulVec, dotProduct, v, mul_add, mul_ite, mul_zero, mul_one,
+        Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+    have houter : star v ⬝ᵥ M *ᵥ v =
+        (M i i + M i j * (-M j i)) + star (-M j i) * (M j i + M j j * (-M j i)) := by
+      simp only [dotProduct, hinner, v, Pi.star_apply, star_add, apply_ite star, star_zero,
+        star_one, add_mul, ite_mul, zero_mul, one_mul, Finset.sum_add_distrib, Finset.sum_ite_eq',
+        Finset.mem_univ, ↓reduceIte]
+    have hji : M j i = star (M i j) :=
+      (congrFun (congrFun hM.isHermitian.eq j) i).symm
+    have hnorm_eq : star v ⬝ᵥ M *ᵥ v = -((2 * ‖M i j‖ ^ 2 : ℝ) : ℂ) := by
+      rw [houter, hdiag i, hdiag j, zero_add, zero_mul, add_zero, hji, star_neg, star_star,
+        neg_mul, mul_neg, Complex.star_def, Complex.mul_conj']
+      push_cast; ring
+    rw [hnorm_eq, Complex.neg_re, Complex.ofReal_re] at hquad
+    have hnorm0 : ‖M i j‖ = 0 := by nlinarith [sq_nonneg ‖M i j‖]
+    exact norm_eq_zero.mp hnorm0
+
+/-- If `σ` is positive semidefinite and `Re⟨z|σ_B|z⟩ = 0`, then
+`normalizedCondMixedBlock σ z = 0`. -/
+theorem normalizedCondMixedBlock_eq_zero_of_partialTraceLeft_re_eq_zero {dA dB : Type*} [Fintype dA]
+    {σ : Matrix (dA × dB) (dA × dB) ℂ} (hσ : σ.PosSemidef) {z : dB}
+    (hz : (σ.partialTraceLeft z z).re = 0) :
+    normalizedCondMixedBlock σ z = 0 := by
+  rw [normalizedCondMixedBlock_def, condMixedBlock_eq_zero_of_partialTraceLeft_re_eq_zero hσ hz,
+    smul_zero]
+
+section BipartiteUnnormScrooge
+variable {dA dB : Type*} [Fintype dA] [DecidableEq dA] [Fintype dB] [DecidableEq dB]
+
+/-- If `σ` is positive semidefinite and `Re⟨z|σ_B|z⟩ = 0`, then `unnormScroogeGen σ φ` assigns
+zero outcome probability to `z` everywhere. -/
+theorem projOutcomeProb_unnormScroogeGen_eq_zero {σ : Matrix (dA × dB) (dA × dB) ℂ}
+    (hσ : σ.PosSemidef) {z : dB} (hz : (σ.partialTraceLeft z z).re = 0) (φ : dA × dB → ℂ) :
+    projOutcomeProb (unnormScroogeGen σ φ) z = 0 := by
+  rw [projOutcomeProb_unnormScroogeGen,
+    condPullbackRaw_eq_zero_of_partialTraceLeft_re_eq_zero hσ hz, Matrix.conjTranspose_zero,
+    Matrix.mul_zero, scroogeOverlap_def, Matrix.zero_mulVec, dotProduct_zero, Complex.zero_re,
+    mul_zero]
+
 private lemma trace_pow_conjTranspose_mul {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n]
     [DecidableEq n] (R : Matrix m n ℂ) (l : ℕ) :
     ((Rᴴ * R) ^ (l + 1)).trace = ((R * Rᴴ) ^ (l + 1)).trace := by
@@ -238,7 +329,7 @@ theorem projOutcomeProb_eq_mul_scroogeWeight_condPullbackState
   field_simp [hz.ne']; rw [Complex.ofReal_re]
 
 /-- Exact `l`-th moment of the projected outcome probability under `unnormScroogeGen σ`
-(`arXiv:2601.00266v1`, App. D Eq. (1582)). -/
+(`arXiv:2601.00266v3`, App. D Eq. (1625)). -/
 theorem integral_unnormScrooge_projOutcomeProb_pow [Nonempty dA] [Nonempty dB]
     {σ : Matrix (dA × dB) (dA × dB) ℂ} (hσ : σ.PosSemidef) {z : dB}
     (hz : 0 < (σ.partialTraceLeft z z).re) (l : ℕ) :
@@ -284,8 +375,8 @@ theorem integral_unnormScrooge_projOutcomeProb_pow [Nonempty dA] [Nonempty dB]
     rw [eq_div_iff hden_pos.ne', mul_comm]; exact hmom, hsum_eq]
   ring
 
-/-- Lower bound on `E[p_z^l]` under `unnormScroogeGen σ` (`arXiv:2601.00266v1`, App. D
-Eqs. (1582)–(1586)). -/
+/-- Lower bound on `E[p_z^l]` under `unnormScroogeGen σ` (`arXiv:2601.00266v3`, App. D
+Eqs. (1625)–(1629)). -/
 theorem integral_unnormScrooge_projOutcomeProb_pow_ge [Nonempty dA] [Nonempty dB]
     {σ : Matrix (dA × dB) (dA × dB) ℂ} (hσ : σ.PosSemidef) {z : dB}
     (hz : 0 < (σ.partialTraceLeft z z).re) (l : ℕ) :
@@ -301,8 +392,8 @@ theorem integral_unnormScrooge_projOutcomeProb_pow_ge [Nonempty dA] [Nonempty dB
     (sum_re_trace_replicaPerm_mul_tensorPower_ge (isDensityMatrix_normalizedCondMixedBlock hσ hz) l)
     (mul_nonneg (by positivity) (pow_nonneg hz.le l))
 
-/-- Upper bound on `E[p_z^l]` under `unnormScroogeGen σ` (`arXiv:2601.00266v1`, App. D
-Eq. (1586)). -/
+/-- Upper bound on `E[p_z^l]` under `unnormScroogeGen σ` (`arXiv:2601.00266v3`, App. D
+Eq. (1629)). -/
 theorem integral_unnormScrooge_projOutcomeProb_pow_le [Nonempty dA] [Nonempty dB]
     {σ : Matrix (dA × dB) (dA × dB) ℂ} (hσ : σ.PosSemidef) {z : dB}
     (hz : 0 < (σ.partialTraceLeft z z).re) (l : ℕ)
@@ -366,10 +457,10 @@ theorem two_mul_choose_two_le_sq_nat (n : ℕ) : 2 * Nat.choose n 2 ≤ n ^ 2 :=
   simpa [sq] using h1.trans (Nat.mul_le_mul_left n (Nat.sub_le n 1))
 
 /-- Expected trace-norm error between `projectedMoment` and `unnormalizedProjectedMoment` under
-`unnormScroogeGen σ` (`arXiv:2601.00266v1`, App. D Eq. (1592)). -/
+`unnormScroogeGen σ` (`arXiv:2601.00266v3`, App. D Eqs. (1619)–(1635)). -/
 theorem integral_traceNorm_projectedMoment_sub_unnormalized_unnormScrooge_le
     [Nonempty dA] [Nonempty dB] {σ : Matrix (dA × dB) (dA × dB) ℂ} (hσ : σ.PosSemidef)
-    (hq : ∀ z : dB, 0 < (σ.partialTraceLeft z z).re) {k : ℕ} (hk : 1 ≤ k)
+    {k : ℕ} (hk : 1 ≤ k)
     (hsmall : ∀ z : dB, 4 * (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ≤ 1) :
     ∫ φ : sphere (0 : EuclideanSpace ℂ (dA × dB)) 1,
         traceNorm (projectedMoment (unnormScroogeGen σ φ.val.ofLp) k -
@@ -380,6 +471,10 @@ theorem integral_traceNorm_projectedMoment_sub_unnormalized_unnormScrooge_le
         (σ.partialTraceLeft z z).re * hsNorm (normalizedCondMixedBlock σ z) := by
   set μS := uniformSphereMeasure (EuclideanSpace ℂ (dA × dB))
   let q : dB → ℝ := fun z ↦ (σ.partialTraceLeft z z).re
+  have hq_nn : ∀ z : dB, 0 ≤ q z := fun z ↦ (partialTraceLeft_diag_nonneg hσ z).1
+  have hzero : ∀ z : dB, q z = 0 → ∀ᵐ φ ∂μS,
+      projOutcomeProb (unnormScroogeGen σ φ.val.ofLp) z = 0 := fun z hz ↦
+    Filter.Eventually.of_forall fun φ ↦ projOutcomeProb_unnormScroogeGen_eq_zero hσ hz φ.val.ofLp
   have hp_cont (z : dB) (l : ℕ) : Continuous (fun φ : sphere (0 : EuclideanSpace ℂ (dA × dB)) 1 ↦
       projOutcomeProb (unnormScroogeGen σ φ.val.ofLp) z ^ l) := by
     simp_rw [projOutcomeProb_def]
@@ -392,18 +487,22 @@ theorem integral_traceNorm_projectedMoment_sub_unnormalized_unnormScrooge_le
       aestronglyMeasurable_matrix_of_entries fun I J ↦
         ((measurable_projectedMoment_entry σ k I J).sub
           (continuous_unnormalizedProjectedMoment_entry q σ k I J).measurable).aestronglyMeasurable
-  refine (integral_traceNorm_projectedMoment_sub_unnormalized_le hq hk hmeas
+  refine (integral_traceNorm_projectedMoment_sub_unnormalized_le_of_nonneg hq_nn hk hzero hmeas
     (fun z ↦ integrable_of_continuous_sphere (hp_cont z 2))
     (fun z ↦ integrable_of_continuous_sphere (hp_cont z (2 * k - 2)))).trans ?_
-  rw [Finset.mul_sum]; refine Finset.sum_le_sum fun z _ ↦ ?_
-  have hd := isDensityMatrix_condPullbackState hσ (hq z)
-  have hhs := hsNorm_condPullbackState hσ (hq z)
+  rw [Finset.mul_sum]
+  refine (Finset.sum_le_sum fun z hz ↦ ?_).trans
+    (Finset.sum_le_univ_sum_of_nonneg fun z ↦
+      mul_nonneg (by positivity) (mul_nonneg (hq_nn z) (hsNorm_nonneg _)))
+  have hqz : 0 < q z := (Finset.mem_filter.mp hz).2
+  have hd := isDensityMatrix_condPullbackState hσ hqz
+  have hhs := hsNorm_condPullbackState hσ hqz
   let X : sphere (0 : EuclideanSpace ℂ (dA × dB)) 1 → ℝ :=
     fun φ ↦ scroogeWeight (condPullbackState σ z) φ.val.ofLp
   have hX_cont : Continuous X := continuous_scroogeWeight _
   have hp_eq (l : ℕ) : ∫ φ, projOutcomeProb (unnormScroogeGen σ φ.val.ofLp) z ^ l ∂μS =
       q z ^ l * ∫ φ, X φ ^ l ∂μS := by
-    simp_rw [projOutcomeProb_eq_mul_scroogeWeight_condPullbackState hσ (hq z), mul_pow]
+    simp_rw [projOutcomeProb_eq_mul_scroogeWeight_condPullbackState hσ hqz, mul_pow]
     exact integral_const_mul _ _
   have hhs_le : hsNorm (condPullbackState σ z) ≤ 1 / 4 := by
     have hk1 : (1 : ℝ) ≤ (k : ℝ) ^ 2 := by exact_mod_cast Nat.one_le_pow 2 k hk
@@ -429,10 +528,10 @@ theorem integral_traceNorm_projectedMoment_sub_unnormalized_unnormScrooge_le
     rw [h2p, hp_eq p, hp_eq (2 * p)]
     have hq1 : 2 / q z ^ p * (q z ^ p * ∫ φ, X φ ^ p ∂μS) = 2 * ∫ φ, X φ ^ p ∂μS := by
       rw [div_eq_mul_inv, mul_assoc, mul_left_comm (q z ^ p)⁻¹,
-        mul_inv_cancel_left₀ (pow_pos (hq z) p).ne']
+        mul_inv_cancel_left₀ (pow_pos hqz p).ne']
     have hq2 : 1 / q z ^ (2 * p) * (q z ^ (2 * p) * ∫ φ, X φ ^ (2 * p) ∂μS) =
         ∫ φ, X φ ^ (2 * p) ∂μS := by
-      rw [one_div, inv_mul_cancel_left₀ (pow_pos (hq z) (2 * p)).ne']
+      rw [one_div, inv_mul_cancel_left₀ (pow_pos hqz (2 * p)).ne']
     rw [hq1, hq2]
     have hexp : 1 - 2 * (∫ φ, X φ ^ p ∂μS) + ∫ φ, X φ ^ (2 * p) ∂μS =
         ∫ φ, (1 - X φ ^ p) ^ 2 ∂μS := by
@@ -453,7 +552,7 @@ theorem integral_traceNorm_projectedMoment_sub_unnormalized_unnormScrooge_le
   rw [← Real.sqrt_mul (by positivity), show ((9 / 5 : ℝ) * q z ^ 2) *
       (5 * (p : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ^ 2) =
       (3 * (p : ℝ) * (q z * hsNorm (normalizedCondMixedBlock σ z))) ^ 2 by ring,
-    Real.sqrt_sq (mul_nonneg (by positivity) (mul_nonneg (hq z).le (hsNorm_nonneg _)))]
+    Real.sqrt_sq (mul_nonneg (by positivity) (mul_nonneg hqz.le (hsNorm_nonneg _)))]
 
 end BipartiteUnnormScrooge
 

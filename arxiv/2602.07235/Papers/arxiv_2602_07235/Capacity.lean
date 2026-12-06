@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Sajani Vithana, Carol Xuan
    Long, Oliver Kosut, Lalitha Sankar, Flavio P. Calmon, "ArcMark: Distortion-Free Multi-Byte
-   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v1),
+   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v2),
    https://arxiv.org/abs/2602.07235. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,10 +15,10 @@ public import Papers.arxiv_2602_07235.CapacityAchievability
 public import Papers.arxiv_2602_07235.CapacityConverse
 
 /-!
-# Multi-Bit Watermarking Capacity Theorem (Theorem 3.1)
+# Multi-Bit Watermarking Capacity Theorem (Theorem 4.1)
 
-Assembles Theorem 3.1 (`\label{capacity}`, `main.tex:530-537`) from
-`CapacityAchievability` and `CapacityConverse` of `arXiv:2602.07235v1`, establishing equality
+Assembles Theorem 4.1 (`mydraft.tex:368-376`) from
+`CapacityAchievability` and `CapacityConverse` of `arXiv:2602.07235v2`, establishing equality
 between operational multi-bit watermarking capacity and the single-letter mutual information
 capacity, together with the least-upper-bound characterization for both binary-exponent rates and
 general-alphabet message-count rates.
@@ -36,12 +36,12 @@ general-alphabet message-count rates.
 
 ## Source correspondence
 
-- Section 3 (`\label{capacity}`, `main.tex:526-537`): all results.
+- Section 4 (`mydraft.tex:368-376`): all results.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for Appendix A Fano inequality (`main.tex:1248`) note;
-Theorem 3.1 itself holds unconditionally as stated.
+See `README.md#formalization-notes` for Appendix C Fano inequality (`mydraft.tex:701-703`) note;
+Theorem 4.1 itself holds unconditionally as stated.
 -/
 
 public section
@@ -52,7 +52,7 @@ open MeasureTheory
 
 universe u v
 
-/-- **Theorem 3.1**: the operational multi-bit
+/-- **Theorem 4.1**: the operational multi-bit
 watermarking capacity equals the single-letter mutual information supremum
 `sup_{P_W, x(w, q)} I(W; X)` (in bits/token) over all feasible distortion-free channel rules. -/
 theorem watermarking_capacity_eq {X : Type u} {Ω_Q : Type v}

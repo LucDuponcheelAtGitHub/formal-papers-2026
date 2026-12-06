@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamás Gábriel, Máté Jánosik, Dávid
-   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843,
-   https://arxiv.org/abs/2606.02843. Original paper copyright (c) 2026 the author(s), licensed
+   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843v1,
+   https://arxiv.org/abs/2606.02843v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -59,15 +59,15 @@ extensible no-$(k(n)+1)$-in-line configurations under standard Lean axioms:
 
 ## Source correspondence
 
-- `toarxiv.tex` (`arXiv:2606.02843`):
-  - Equation (`\label{eq:sum_bound}`, lines 953–970): `diagonal_tiling_sum_bound`.
-  - Theorem (lines 245–247) and Theorem (lines 946–1000):
+- `toarxiv.tex` (`arXiv:2606.02843v1`):
+  - Eq. (3.1) (lines 953–970): `diagonal_tiling_sum_bound`.
+  - Theorem 1.6 (lines 245–247) and Theorem 3.1 (lines 946–1000):
     `exists_omega_pow_of_density_ge_897`, `omega_pow_of_density_ge_897`.
   - Corollary / discussion (lines 249, 1004): `pointSetDensity_lt_897_of_const`,
     `NoThreeInLine.pointSetDensity_lt_897`.
-  - Theorem (lines 1008–1042): `omega_pow_of_density_eq_one`.
-  - Lemma (`\label{upperboundlemma}`, lines 1047–1054): `pointSetDensity_le_liminf_ratio`.
-  - Lemma (lines 1056–1068): `pointSetDensity_le_liminf_step`,
+  - Theorem 3.2 (lines 1008–1042): `omega_pow_of_density_eq_one`.
+  - Lemma 3.3 (lines 1047–1054): `pointSetDensity_le_liminf_ratio`.
+  - Lemma 3.4 (lines 1056–1068): `pointSetDensity_le_liminf_step`,
     `pointSetDensity_le_liminf_step_of_isLittleO`, `pointSetDensity_le_liminf_mul_floor`.
 
 ## Formalization Notes

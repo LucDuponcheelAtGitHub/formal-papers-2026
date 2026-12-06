@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: You-Gan Wang, Jinran Wu, Geoffrey J.
    McLachlan, "Learning from Uncertainty-dependent Missing Labels for Semi-supervised
-   Classification", arXiv:2608.23960, https://arxiv.org/abs/2608.23960. Original paper copyright
+   Classification", arXiv:2608.23960v1, https://arxiv.org/abs/2608.23960. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Function.FactorsThrough
 /-!
 # Godambe Variability and Sensitivity Block Decompositions under MAR
 
-Section 3.2 of Wang, Wu, and McLachlan (`arXiv:2608.23960`) under
+Section 3.2 of Wang, Wu, and McLachlan (`arXiv:2608.23960v1`) under
 standard Lean axioms on `(Ω, mΩ, P₀)`: MAR and mechanism-specification block decompositions
 for the Godambe variability block `B_{θθ}` (`variabilityBlockTheta_cross_eq`,
 `variabilityBlockTheta_of_mech_specified`), the partial-labeling sensitivity block
@@ -41,7 +41,7 @@ splitting of `B_{θθ}`, Louis decomposition of `A_{θθ}^{\mathrm{pc}}`, and lo
 mechanism curvature decomposition of `A_{θθ}^{\mathrm{mech}}`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open MeasureTheory ProbabilityTheory Filter
 open scoped MatrixOrder BigOperators Matrix Topology ENNReal
@@ -452,7 +452,9 @@ theorem variabilityBlockTheta_of_mech_specified [StandardBorelSpace Ω] (hY : Me
   let q : Ω → ℝ := fun ω ↦ mechResidual h h' (η (Y ω)) (M ω)
   let Tpc : Ω → ι₁ → ℝ := fun ω k ↦ (1 - mInd (M ω)) * S_c ω k + mInd (M ω) * S_y ω k
   let T3 : Ω → ι₁ → ℝ := fun ω k ↦ q ω * η_dot ω k
-  have hSy_ae : ∀ i, (fun ω ↦ S_y ω i) =ᵐ[P₀] fun ω ↦ S_y' ω i := fun i ↦ (hSy_cond i).symm
+  have hSy_ae : ∀ i, (fun ω ↦ S_y ω i) =ᵐ[P₀] fun ω ↦ S_y' ω i := fun i ↦ by
+    simp only [S_y', condMeanScore_def]
+    exact (hSy_cond i).symm
   have hSy'_comp : ∀ i, ∃ s_y : 𝒴 → ℝ, Measurable s_y ∧ (fun ω ↦ S_y' ω i) = s_y ∘ Y := fun i ↦
     let ⟨f, hf, hfeq⟩ := StronglyMeasurable.exists_eq_measurable_comp
       (stronglyMeasurable_condMeanScore P₀ mY S_c i); ⟨f, hf.measurable, hfeq⟩

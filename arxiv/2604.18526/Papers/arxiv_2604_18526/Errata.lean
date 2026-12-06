@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,24 +12,33 @@ module
 
 public import Papers.arxiv_2604_18526.FirstOrderSemantics
 public import Papers.arxiv_2604_18526.FirstOrderDeduction
+public import Papers.arxiv_2604_18526.Propositional
 
 /-!
-# Counterexamples to Compiled-Source Discrepancies in `arXiv:2604.18526`
+# Counterexamples to Compiled-Source Discrepancies in `arXiv:2604.18526v1`
 
-This module formalizes compiling counterexamples on genuine carriers for two statement
-discrepancies in `QLETF+.tex` (`arXiv:2604.18526`):
+This module formalizes compiling counterexamples on genuine carriers for three statement
+discrepancies in `QLETF+.tex` (`arXiv:2604.18526v1`):
 
-1. **Definition 4.1 (`\label{def.ND.qf}`, line 1668)**: the paper prints the freshness side
+1. **Definition 4.1 (`QLETF+.tex`, line 1668)**: the paper prints the freshness side
    condition placing `c` outside `A`, `C`, and undischarged assumptions on unary $I\forall F$
    instead of binary $E\forall F$. We define `NDQFPaperDef41`, derive $(P(c_0))^F$ from
    $(\forall x_0\, P(x_0))^F$ (`errata_def41_derivable`), and refute six-valued soundness
    (`not_sound_ndqfPaperDef41`) via `errataStruct1`.
-2. **Proposition 4.2 (`\label{prop.ND.con.qf}`, lines 1739–1744)**: the paper defines $ND'_{QF}$
+2. **Proposition 4.2 (`QLETF+.tex`, lines 1739–1744)**: the paper defines $ND'_{QF}$
    by adding the eight quantifier rules, six $\circ$-quantifier rules, and $CD^\circ$ to $ND'_F$,
    omitting unrestricted $CD$. We define `NDQFPrimeNoCD` without `cd`, derive
    $\forall x_0 (q \lor P(x_0)) \vdash q \lor \forall x_0 P(x_0)$ in `NDQF` (`ndqf_cd_instance`),
    and refute it in `NDQFPrimeNoCD` via a two-world variable-domain Kripke model
    (`not_ndqfPrimeNoCD_cd_instance`, `exists_ndqf_not_ndqfPrimeNoCD`).
+3. **Proposition 3.1 (`QLETF+.tex`, lines 795–838)**: the paper defines $ND'_F$
+   by adding only the ten binary $\circ$-propagation rules to $LET_F^-$ (Definition 2.1), omitting
+   the three unary $\circ$-rules $I\circ\circ$, $I\circ\neg$, and $E\circ\neg$ of Definition 2.2
+   (line 352). We define `NDFPrimePaperProp31` without those three unary rules and prove it is
+   strictly weaker than `NDF`: nothing is derivable from `∅` (`not_ndfPrimePaperProp31_empty`),
+   and a four-coordinate valuation separates both `conNegIntro`
+   (`not_ndfPrimePaperProp31_con_to_con_neg`, `exists_ndf_not_ndfPrimePaperProp31`) and
+   `conNegElim` (`not_ndfPrimePaperProp31_con_neg_to_con`) on nonempty singleton premises.
 
 ## Main declarations
 
@@ -37,6 +46,8 @@ discrepancies in `QLETF+.tex` (`arXiv:2604.18526`):
   `errataStruct1_models_premise`, `errataStruct1_not_models_concl`, `not_sound_ndqfPaperDef41`.
 - `NDQFPrimeNoCD`, `errataLang2`, `qSent`, `pForm`, `ndqf_cd_instance`,
   `not_ndqfPrimeNoCD_cd_instance`, `exists_ndqf_not_ndqfPrimeNoCD`.
+- `NDFPrimePaperProp31`, `not_ndfPrimePaperProp31_empty`, `not_ndfPrimePaperProp31_con_to_con_neg`,
+  `not_ndfPrimePaperProp31_con_neg_to_con`, `exists_ndf_not_ndfPrimePaperProp31`.
 -/
 
 universe u v
@@ -45,7 +56,7 @@ namespace Papers.arxiv_2604_18526
 
 open FirstOrder
 
-@[expose] public section
+public section
 
 /-! ### 1. Erratum 1: Freshness Condition on $I\forall F$ vs. $E\forall F$ (Definition 4.1) -/
 
@@ -245,7 +256,7 @@ theorem errataStruct1_not_models_concl :
   have hval :
       errataStruct1.expandDiagram.interpRel
         ((errataLang1.lhomWithConstants Bool).onRelation (n := 1) ())
-        (fun i ↦ evalTermClosed errataStruct1.expandDiagram
+        (fun _ ↦ evalTermClosed errataStruct1.expandDiagram
           ((QTerm.const (L := errataLang1) 0).mapConst
             (@(errataLang1.lhomWithConstants Bool).onFunction 0))) = TwistVal.valT := rfl
   rw [hval]; decide
@@ -358,10 +369,10 @@ abbrev errataLang2 : Language.{0, 0} :=
   ⟨fun | 0 => ℕ | _ + 1 => Empty, fun | 0 => Unit | 1 => Unit | _ + 2 => Empty⟩
 
 /-- The nullary predicate sentence `q` in `errataLang2`. -/
-def qSent : QFormula errataLang2 := .pred (n := 0) () finZeroElim
+@[expose] def qSent : QFormula errataLang2 := .pred (n := 0) () finZeroElim
 
 /-- The unary atomic formula `P(x₀)` in `errataLang2`. -/
-def pForm : QFormula errataLang2 := .pred (n := 1) () (fun _ ↦ .var 0)
+@[expose] def pForm : QFormula errataLang2 := .pred (n := 1) () (fun _ ↦ .var 0)
 
 private lemma qSent_isSent : qSent.IsSent := by
   rw [qSent, QFormula.isSent_iff]; exact ⟨by ext z; simp, trivial⟩
@@ -1024,6 +1035,369 @@ theorem exists_ndqf_not_ndqfPrimeNoCD :
       NDQF Γ A ∧ ¬NDQFPrimeNoCD Γ A :=
   ⟨errataLang2, inferInstance, ⟨⟨1, ()⟩⟩, {(qSent.or pForm).all 0}, qSent.or (pForm.all 0),
     ndqf_cd_instance, not_ndqfPrimeNoCD_cd_instance⟩
+
+/-! ### 3. Erratum 3: Omitted Unary $\circ$-Rules in $ND'_F$ (Proposition 3.1) -/
+
+/-- Literal formalization of the system $ND'_F$ as stated in Proposition 3.1
+(`QLETF+.tex`, lines 795–838), extending `NDFMinus` with only the ten binary $\circ$-propagation
+rules for `∧` and `∨`, omitting the three unary rules `conConIntro` ($I\circ\circ$),
+`conNegIntro` ($I\circ\neg$), and `conNegElim` ($E\circ\neg$) of Definition 2.2. -/
+inductive NDFPrimePaperProp31 {V : Type*} : Set (PropFormula V) → PropFormula V → Prop
+  | ax {Γ} {A : PropFormula V} (h : A ∈ Γ) : NDFPrimePaperProp31 Γ A
+  | andIntro {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ A → NDFPrimePaperProp31 Γ B → NDFPrimePaperProp31 Γ (A.and B)
+  | andElimLeft {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ (A.and B) → NDFPrimePaperProp31 Γ A
+  | andElimRight {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ (A.and B) → NDFPrimePaperProp31 Γ B
+  | orIntroLeft {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ A → NDFPrimePaperProp31 Γ (A.or B)
+  | orIntroRight {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ B → NDFPrimePaperProp31 Γ (A.or B)
+  | orElim {Γ} {A B C : PropFormula V} :
+      NDFPrimePaperProp31 Γ (A.or B) → NDFPrimePaperProp31 (insert A Γ) C →
+        NDFPrimePaperProp31 (insert B Γ) C → NDFPrimePaperProp31 Γ C
+  | negAndIntroLeft {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ A.neg → NDFPrimePaperProp31 Γ (A.and B).neg
+  | negAndIntroRight {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ B.neg → NDFPrimePaperProp31 Γ (A.and B).neg
+  | negAndElim {Γ} {A B C : PropFormula V} :
+      NDFPrimePaperProp31 Γ (A.and B).neg → NDFPrimePaperProp31 (insert A.neg Γ) C →
+        NDFPrimePaperProp31 (insert B.neg Γ) C → NDFPrimePaperProp31 Γ C
+  | negOrIntro {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ A.neg → NDFPrimePaperProp31 Γ B.neg →
+        NDFPrimePaperProp31 Γ (A.or B).neg
+  | negOrElimLeft {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ (A.or B).neg → NDFPrimePaperProp31 Γ A.neg
+  | negOrElimRight {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ (A.or B).neg → NDFPrimePaperProp31 Γ B.neg
+  | dnIntro {Γ} {A : PropFormula V} :
+      NDFPrimePaperProp31 Γ A → NDFPrimePaperProp31 Γ A.neg.neg
+  | dnElim {Γ} {A : PropFormula V} :
+      NDFPrimePaperProp31 Γ A.neg.neg → NDFPrimePaperProp31 Γ A
+  | expCon {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ A.con → NDFPrimePaperProp31 Γ A → NDFPrimePaperProp31 Γ A.neg →
+        NDFPrimePaperProp31 Γ B
+  | pemCon {Γ} {A : PropFormula V} :
+      NDFPrimePaperProp31 Γ A.con → NDFPrimePaperProp31 Γ (A.or A.neg)
+  | conAndIntro1 {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ A.con → NDFPrimePaperProp31 Γ A →
+        NDFPrimePaperProp31 Γ B.con → NDFPrimePaperProp31 Γ B → NDFPrimePaperProp31 Γ (A.and B).con
+  | conAndIntro2Left {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ A.con → NDFPrimePaperProp31 Γ A.neg →
+        NDFPrimePaperProp31 Γ (A.and B).con
+  | conAndIntro2Right {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ B.con → NDFPrimePaperProp31 Γ B.neg →
+        NDFPrimePaperProp31 Γ (A.and B).con
+  | conAndElim1 {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ (A.and B).con → NDFPrimePaperProp31 Γ A →
+        NDFPrimePaperProp31 Γ B → NDFPrimePaperProp31 Γ (A.con.and B.con)
+  | conAndElim2 {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ (A.and B).con → NDFPrimePaperProp31 Γ (A.neg.or B.neg) →
+        NDFPrimePaperProp31 Γ ((A.con.and A.neg).or (B.con.and B.neg))
+  | conOrIntro1 {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ A.con → NDFPrimePaperProp31 Γ A.neg →
+        NDFPrimePaperProp31 Γ B.con → NDFPrimePaperProp31 Γ B.neg →
+          NDFPrimePaperProp31 Γ (A.or B).con
+  | conOrIntro2Left {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ A.con → NDFPrimePaperProp31 Γ A → NDFPrimePaperProp31 Γ (A.or B).con
+  | conOrIntro2Right {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ B.con → NDFPrimePaperProp31 Γ B → NDFPrimePaperProp31 Γ (A.or B).con
+  | conOrElim1 {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ (A.or B).con → NDFPrimePaperProp31 Γ A.neg →
+        NDFPrimePaperProp31 Γ B.neg → NDFPrimePaperProp31 Γ (A.con.and B.con)
+  | conOrElim2 {Γ} {A B : PropFormula V} :
+      NDFPrimePaperProp31 Γ (A.or B).con → NDFPrimePaperProp31 Γ (A.or B) →
+        NDFPrimePaperProp31 Γ ((A.con.and A).or (B.con.and B))
+
+/-- Every derivation in `NDFPrimePaperProp31` requires a nonempty premise set, since every rule
+has at least one premise. -/
+theorem NDFPrimePaperProp31.nonempty_premises {V : Type*} {Γ : Set (PropFormula V)}
+    {A : PropFormula V} (h : NDFPrimePaperProp31 Γ A) : Γ.Nonempty := by
+  induction h with
+  | ax hm => exact ⟨_, hm⟩
+  | andIntro _ _ i1 _ | orElim _ _ _ i1 _ _ | negAndElim _ _ _ i1 _ _ | negOrIntro _ _ i1 _
+  | expCon _ _ _ i1 _ _ | conAndIntro1 _ _ _ _ i1 _ _ _ | conAndIntro2Left _ _ i1 _
+  | conAndIntro2Right _ _ i1 _ | conAndElim1 _ _ _ i1 _ _ | conAndElim2 _ _ i1 _
+  | conOrIntro1 _ _ _ _ i1 _ _ _ | conOrIntro2Left _ _ i1 _ | conOrIntro2Right _ _ i1 _
+  | conOrElim1 _ _ _ i1 _ _ | conOrElim2 _ _ i1 _ => exact i1
+  | andElimLeft _ i | andElimRight _ i | orIntroLeft _ i | orIntroRight _ i
+  | negAndIntroLeft _ i | negAndIntroRight _ i | negOrElimLeft _ i | negOrElimRight _ i
+  | dnIntro _ i | dnElim _ i | pemCon _ i => exact i
+
+/-- `NDFPrimePaperProp31` cannot derive any formula from the empty premise set `∅`. -/
+theorem not_ndfPrimePaperProp31_empty {V : Type*} (A : PropFormula V) :
+    ¬NDFPrimePaperProp31 (V := V) ∅ A := fun h ↦
+  h.nonempty_premises.ne_empty rfl
+
+private structure QuadVal where
+  pos : Bool
+  neg : Bool
+  rel : Bool
+  negRel : Bool
+  classical_ok : (rel = true ∨ negRel = true) → neg = !pos
+
+private def QuadVal.and (a b : QuadVal) : QuadVal where
+  pos := a.pos && b.pos
+  neg := a.neg || b.neg
+  rel := (a.pos && a.rel && b.pos && b.rel) || (a.neg && a.rel) || (b.neg && b.rel)
+  negRel := false
+  classical_ok := by
+    rintro (h | h)
+    · rcases a with ⟨ap, an, ar, anr, ha⟩
+      rcases b with ⟨bp, bn, br, bnr, hb⟩
+      simp only [Bool.or_eq_true, Bool.and_eq_true] at h
+      rcases h with (⟨⟨⟨hap, har⟩, hbp⟩, hbr⟩ | ⟨han, har⟩) | ⟨hbn, hbr⟩
+      · have han := ha (Or.inl har)
+        have hbn := hb (Or.inl hbr)
+        simp [hap, hbp, han, hbn]
+      · have hap := ha (Or.inl har)
+        cases ap
+        · simp [han]
+        · rw [han] at hap; cases hap
+      · have hbp := hb (Or.inl hbr)
+        cases bp
+        · simp [hbn]
+        · rw [hbn] at hbp; cases hbp
+    · cases h
+
+private def QuadVal.or (a b : QuadVal) : QuadVal where
+  pos := a.pos || b.pos
+  neg := a.neg && b.neg
+  rel := (a.neg && a.rel && b.neg && b.rel) || (a.pos && a.rel) || (b.pos && b.rel)
+  negRel := false
+  classical_ok := by
+    rintro (h | h)
+    · rcases a with ⟨ap, an, ar, anr, ha⟩
+      rcases b with ⟨bp, bn, br, bnr, hb⟩
+      simp only [Bool.or_eq_true, Bool.and_eq_true] at h
+      dsimp only
+      rcases h with (⟨⟨⟨_han, har⟩, _hbn⟩, hbr⟩ | ⟨hap, har⟩) | ⟨hbp, hbr⟩
+      · have hap := ha (Or.inl har)
+        have hbp := hb (Or.inl hbr)
+        simp [hap, hbp]
+      · have han := ha (Or.inl har)
+        simp [han, hap]
+      · have hbn := hb (Or.inl hbr)
+        simp [hbn, hbp]
+    · cases h
+
+private def QuadVal.negOp (a : QuadVal) : QuadVal where
+  pos := a.neg
+  neg := a.pos
+  rel := a.negRel
+  negRel := a.rel
+  classical_ok := by
+    rcases a with ⟨p, n, r, nr, ha⟩
+    intro h
+    have hok := ha (Or.symm h)
+    dsimp only
+    rw [hok]
+    cases p <;> rfl
+
+private def QuadVal.conOp (a : QuadVal) : QuadVal where
+  pos := a.rel
+  neg := !a.rel
+  rel := true
+  negRel := true
+  classical_ok := fun _ ↦ rfl
+
+private def evalQuad {V : Type*} (v : V → QuadVal) : PropFormula V → QuadVal
+  | .atom p => v p
+  | .neg A => (evalQuad v A).negOp
+  | .and A B => (evalQuad v A).and (evalQuad v B)
+  | .or A B => (evalQuad v A).or (evalQuad v B)
+  | .con A => (evalQuad v A).conOp
+
+private lemma evalQuad_sound {V : Type*} {Γ : Set (PropFormula V)} {A : PropFormula V}
+    (h : NDFPrimePaperProp31 Γ A) (v : V → QuadVal)
+    (hΓ : ∀ B ∈ Γ, (evalQuad v B).pos = true) : (evalQuad v A).pos = true := by
+  induction h with
+  | ax hm => exact hΓ _ hm
+  | andIntro _ _ i1 i2 => simp [evalQuad, QuadVal.and, i1 hΓ, i2 hΓ]
+  | andElimLeft _ i =>
+    have hi := i hΓ
+    simp only [evalQuad, QuadVal.and, Bool.and_eq_true] at hi
+    exact hi.1
+  | andElimRight _ i =>
+    have hi := i hΓ
+    simp only [evalQuad, QuadVal.and, Bool.and_eq_true] at hi
+    exact hi.2
+  | orIntroLeft _ i => simp [evalQuad, QuadVal.or, i hΓ]
+  | orIntroRight _ i => simp [evalQuad, QuadVal.or, i hΓ]
+  | orElim _ _ _ i1 i2 i3 =>
+    have h1 := i1 hΓ
+    simp only [evalQuad, QuadVal.or, Bool.or_eq_true] at h1
+    rcases h1 with hA | hB
+    · exact i2 (Set.forall_mem_insert.mpr ⟨hA, hΓ⟩)
+    · exact i3 (Set.forall_mem_insert.mpr ⟨hB, hΓ⟩)
+  | negAndIntroLeft _ i =>
+    have hi := i hΓ
+    simp only [evalQuad, QuadVal.negOp] at hi
+    simp [evalQuad, QuadVal.negOp, QuadVal.and, hi]
+  | negAndIntroRight _ i =>
+    have hi := i hΓ
+    simp only [evalQuad, QuadVal.negOp] at hi
+    simp [evalQuad, QuadVal.negOp, QuadVal.and, hi]
+  | negAndElim _ _ _ i1 i2 i3 =>
+    have h1 := i1 hΓ
+    simp only [evalQuad, QuadVal.negOp, QuadVal.and, Bool.or_eq_true] at h1
+    rcases h1 with hA | hB
+    · exact i2 (Set.forall_mem_insert.mpr ⟨hA, hΓ⟩)
+    · exact i3 (Set.forall_mem_insert.mpr ⟨hB, hΓ⟩)
+  | negOrIntro _ _ i1 i2 =>
+    have h1 := i1 hΓ
+    have h2 := i2 hΓ
+    simp only [evalQuad, QuadVal.negOp] at h1 h2
+    simp [evalQuad, QuadVal.negOp, QuadVal.or, h1, h2]
+  | negOrElimLeft _ i =>
+    have hi := i hΓ
+    simp only [evalQuad, QuadVal.negOp, QuadVal.or, Bool.and_eq_true] at hi
+    exact hi.1
+  | negOrElimRight _ i =>
+    have hi := i hΓ
+    simp only [evalQuad, QuadVal.negOp, QuadVal.or, Bool.and_eq_true] at hi
+    exact hi.2
+  | dnIntro _ i => simpa [evalQuad, QuadVal.negOp] using i hΓ
+  | dnElim _ i => simpa [evalQuad, QuadVal.negOp] using i hΓ
+  | @expCon _ A₀ _ _ _ _ i1 i2 i3 =>
+    have h1 := i1 hΓ
+    have h2 := i2 hΓ
+    have h3 := i3 hΓ
+    simp only [evalQuad, QuadVal.conOp] at h1
+    simp only [evalQuad, QuadVal.negOp] at h3
+    have hok := (evalQuad v A₀).classical_ok (Or.inl h1)
+    rw [h2] at hok
+    cases h3.symm.trans hok
+  | @pemCon _ A₀ _ i =>
+    have h1 := i hΓ
+    simp only [evalQuad, QuadVal.conOp] at h1
+    have hok := (evalQuad v A₀).classical_ok (Or.inl h1)
+    simp only [evalQuad, QuadVal.or, QuadVal.negOp, Bool.or_eq_true]
+    cases hp : (evalQuad v A₀).pos
+    · simp only [hp, Bool.not_false] at hok
+      exact .inr hok
+    · exact .inl rfl
+  | conAndIntro1 _ _ _ _ i1 i2 i3 i4 =>
+    have h1 := i1 hΓ
+    have h2 := i2 hΓ
+    have h3 := i3 hΓ
+    have h4 := i4 hΓ
+    simp only [evalQuad, QuadVal.conOp] at h1 h3
+    simp [evalQuad, QuadVal.conOp, QuadVal.and, h1, h2, h3, h4]
+  | conAndIntro2Left _ _ i1 i2 =>
+    have h1 := i1 hΓ
+    have h2 := i2 hΓ
+    simp only [evalQuad, QuadVal.conOp, QuadVal.negOp] at h1 h2
+    simp [evalQuad, QuadVal.conOp, QuadVal.and, h1, h2]
+  | conAndIntro2Right _ _ i1 i2 =>
+    have h1 := i1 hΓ
+    have h2 := i2 hΓ
+    simp only [evalQuad, QuadVal.conOp, QuadVal.negOp] at h1 h2
+    simp [evalQuad, QuadVal.conOp, QuadVal.and, h1, h2]
+  | @conAndElim1 _ A₀ B₀ _ _ _ i1 i2 i3 =>
+    have h1 := i1 hΓ
+    have h2 := i2 hΓ
+    have h3 := i3 hΓ
+    simp only [evalQuad, QuadVal.conOp, QuadVal.and] at h1 ⊢
+    rcases hA : evalQuad v A₀ with ⟨ap, an, ar, anr, ha⟩
+    rcases hB : evalQuad v B₀ with ⟨bp, bn, br, bnr, hb⟩
+    simp only [hA, hB, Bool.or_eq_true, Bool.and_eq_true] at h1 h2 h3 ⊢
+    rcases h1 with (⟨⟨⟨_, har⟩, _⟩, hbr⟩ | ⟨han, har⟩) | ⟨hbn, hbr⟩
+    · exact ⟨har, hbr⟩
+    · have hca := ha (Or.inl har)
+      rw [h2, han] at hca
+      cases hca
+    · have hcb := hb (Or.inl hbr)
+      rw [h3, hbn] at hcb
+      cases hcb
+  | @conAndElim2 _ A₀ B₀ _ _ i1 i2 =>
+    have h1 := i1 hΓ
+    have h2 := i2 hΓ
+    simp only [evalQuad, QuadVal.conOp, QuadVal.negOp, QuadVal.and, QuadVal.or] at h1 h2 ⊢
+    rcases hA : evalQuad v A₀ with ⟨ap, an, ar, anr, ha⟩
+    rcases hB : evalQuad v B₀ with ⟨bp, bn, br, bnr, hb⟩
+    simp only [hA, hB, Bool.or_eq_true, Bool.and_eq_true] at h1 h2 ⊢
+    rcases h1 with (⟨⟨⟨hap, har⟩, hbp⟩, hbr⟩ | ⟨han, har⟩) | ⟨hbn, hbr⟩
+    · have hca := ha (Or.inl har)
+      have hcb := hb (Or.inl hbr)
+      rcases h2 with h | h
+      · rw [hap, h] at hca; cases hca
+      · rw [hbp, h] at hcb; cases hcb
+    · exact .inl ⟨har, han⟩
+    · exact .inr ⟨hbr, hbn⟩
+  | conOrIntro1 _ _ _ _ i1 i2 i3 i4 =>
+    have h1 := i1 hΓ
+    have h2 := i2 hΓ
+    have h3 := i3 hΓ
+    have h4 := i4 hΓ
+    simp only [evalQuad, QuadVal.conOp, QuadVal.negOp] at h1 h2 h3 h4
+    simp [evalQuad, QuadVal.conOp, QuadVal.or, h1, h2, h3, h4]
+  | conOrIntro2Left _ _ i1 i2 =>
+    have h1 := i1 hΓ
+    have h2 := i2 hΓ
+    simp only [evalQuad, QuadVal.conOp] at h1
+    simp [evalQuad, QuadVal.conOp, QuadVal.or, h1, h2]
+  | conOrIntro2Right _ _ i1 i2 =>
+    have h1 := i1 hΓ
+    have h2 := i2 hΓ
+    simp only [evalQuad, QuadVal.conOp] at h1
+    simp [evalQuad, QuadVal.conOp, QuadVal.or, h1, h2]
+  | @conOrElim1 _ A₀ B₀ _ _ _ i1 i2 i3 =>
+    have h1 := i1 hΓ
+    have h2 := i2 hΓ
+    have h3 := i3 hΓ
+    simp only [evalQuad, QuadVal.conOp, QuadVal.negOp, QuadVal.or, QuadVal.and] at h1 h2 h3 ⊢
+    rcases hA : evalQuad v A₀ with ⟨ap, an, ar, anr, ha⟩
+    rcases hB : evalQuad v B₀ with ⟨bp, bn, br, bnr, hb⟩
+    simp only [hA, hB, Bool.or_eq_true, Bool.and_eq_true] at h1 h2 h3 ⊢
+    rcases h1 with (⟨⟨⟨_, har⟩, _⟩, hbr⟩ | ⟨hap, har⟩) | ⟨hbp, hbr⟩
+    · exact ⟨har, hbr⟩
+    · have hca := ha (Or.inl har)
+      rw [hap, h2] at hca
+      cases hca
+    · have hcb := hb (Or.inl hbr)
+      rw [hbp, h3] at hcb
+      cases hcb
+  | @conOrElim2 _ A₀ B₀ _ _ i1 i2 =>
+    have h1 := i1 hΓ
+    have h2 := i2 hΓ
+    simp only [evalQuad, QuadVal.conOp, QuadVal.or, QuadVal.and] at h1 h2 ⊢
+    rcases hA : evalQuad v A₀ with ⟨ap, an, ar, anr, ha⟩
+    rcases hB : evalQuad v B₀ with ⟨bp, bn, br, bnr, hb⟩
+    simp only [hA, hB, Bool.or_eq_true, Bool.and_eq_true] at h1 h2 ⊢
+    rcases h1 with (⟨⟨⟨han, har⟩, hbn⟩, hbr⟩ | ⟨hap, har⟩) | ⟨hbp, hbr⟩
+    · have hca := ha (Or.inl har)
+      have hcb := hb (Or.inl hbr)
+      rcases h2 with h | h
+      · rw [han, h] at hca; cases hca
+      · rw [hbn, h] at hcb; cases hcb
+    · exact .inl ⟨har, hap⟩
+    · exact .inr ⟨hbr, hbp⟩
+
+/-- `NDFPrimePaperProp31` fails to derive `∘(¬p)` from `∘p` (rule $I\circ\neg$). -/
+theorem not_ndfPrimePaperProp31_con_to_con_neg :
+    ¬NDFPrimePaperProp31 {(PropFormula.atom (0 : ℕ)).con} (PropFormula.atom (0 : ℕ)).neg.con := by
+  intro h
+  have hs := evalQuad_sound h (fun _ ↦ ⟨true, false, true, false, fun _ ↦ rfl⟩)
+    (fun B hB ↦ by rw [Set.mem_singleton_iff.mp hB]; rfl)
+  cases hs
+
+/-- `NDFPrimePaperProp31` fails to derive `∘p` from `∘(¬p)` (rule $E\circ\neg$). -/
+theorem not_ndfPrimePaperProp31_con_neg_to_con :
+    ¬NDFPrimePaperProp31 {(PropFormula.atom (0 : ℕ)).neg.con} (PropFormula.atom (0 : ℕ)).con := by
+  intro h
+  have hs := evalQuad_sound h (fun _ ↦ ⟨true, false, false, true, fun _ ↦ rfl⟩)
+    (fun B hB ↦ by rw [Set.mem_singleton_iff.mp hB]; rfl)
+  cases hs
+
+/-- `NDFPrimePaperProp31` is strictly weaker than `NDF`: e.g., `∘p ⊢_F ∘(¬p)` holds in `NDF`
+by `conNegIntro`, whereas `NDFPrimePaperProp31 {∘p} (∘(¬p))` fails. -/
+theorem exists_ndf_not_ndfPrimePaperProp31 :
+    ∃ (Γ : Set (PropFormula ℕ)) (A : PropFormula ℕ),
+      NDF Γ A ∧ ¬NDFPrimePaperProp31 Γ A :=
+  ⟨{(PropFormula.atom 0).con}, (PropFormula.atom 0).neg.con,
+    .conNegIntro (.ax (Set.mem_singleton _)), not_ndfPrimePaperProp31_con_to_con_neg⟩
 
 end
 end Papers.arxiv_2604_18526

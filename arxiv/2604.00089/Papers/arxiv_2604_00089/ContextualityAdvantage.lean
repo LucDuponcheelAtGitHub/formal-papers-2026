@@ -30,28 +30,29 @@ Formalization of Sections 4.1–4.2 of `arXiv:2604.00089v1` under standard Lean 
 1. **KS configurations and orthogonality graphs**:
    `orthoGraphOfVecs`, `IsKSColoring`, `IsKochenSpeckerFamily`, `IsKSGraph`,
    `not_colorable_of_isKochenSpeckerFamily`.
-2. **Cabello 18-vector KS graph** (`\label{theo5}`, Figs. 6–7): `ks18Graph`, `ks18Contexts`,
-   parity KS proof, degree `7`, `63` edges, diameter `2`, $\xi = 4$, $\chi = 5$, $\alpha = 4$,
-   $9 / 2 \le \chi_f$, `theo5_ks18_channel`, `theo5_exists_quantum_advantage`.
-3. **Hypergraph clique subgraph**: `tildeKS18Graph` (`54` edges, strict subgraph),
-   $\chi = 5$, $\xi = 4$, `obs4_tildeKS18_quantum_advantage`, and verified erratum counterexample
-   `obs4_zeroErrorCap_counterexample` ($\mathrm{ediam} = 3$, $\alpha(\mathtt{G}_N) = 2$,
-   $c_\circ(N) = 1 \neq 0$).
-4. **Yu–Oh 13-ray SI-C graph** (`\label{theo6}`, Fig. 8): `yo13Graph`, `yo13Contexts`, non-KS
-   witness, unweighted/weighted operator identities ($13 / 3$ and $35 / 3 > 11$), diameter `2`,
-   $\xi = 3$, $\chi = 4$, $\alpha = 5$, $35 / 11 \le \chi_f$, `theo6_yo13_channel`.
-5. **Yu–Oh + hub 14-ray SD contextuality graph** (`\label{theo7}`, Table
-   `\label{tab:quantum-advantage}`): `yo14Graph`, universal hub, diameter `2`, $\xi = 4$,
-   $\chi = 5$, $46 / 11 \le \chi_f$, SD violation vs. non-SI witness, `theo7_yo14_channel`,
-   `theo7_exists_sd_quantum_advantage`, `table_quantum_advantage_summary`.
+2. **Cabello 18-vector KS graph** (Theorem 5, Figs. 6–7, `arXiv.tex:791–898`): `ks18Graph`,
+   `ks18Contexts`, parity KS proof, degree `7`, `63` edges, diameter `2`, $\xi = 4$, $\chi = 5$,
+   $\alpha = 4$, $9 / 2 \le \chi_f$, `theo5_ks18_channel`, `theo5_exists_quantum_advantage`.
+3. **Hypergraph clique subgraph** (Observation 4, `arXiv.tex:855–857`): `tildeKS18Graph`
+   (`54` edges, strict subgraph), $\chi = 5$, $\xi = 4$, `obs4_tildeKS18_quantum_advantage`, and
+   verified discrepancy counterexample `obs4_zeroErrorCap_counterexample` ($\mathrm{ediam} = 3$,
+   $\alpha(\mathtt{G}_N) = 2$, $c_\circ(N) = 1 \neq 0$).
+4. **Yu–Oh 13-ray SI-C graph** (Theorem 6, Fig. 8, `arXiv.tex:909–976`): `yo13Graph`,
+   `yo13Contexts`, non-KS witness, unweighted/weighted operator identities ($13 / 3$ and
+   $35 / 3 > 11$), diameter `2`, $\xi = 3$, $\chi = 4$, $\alpha = 5$, $35 / 11 \le \chi_f$,
+   `theo6_yo13_channel`.
+5. **Yu–Oh + hub 14-ray SD contextuality graph** (Theorem 7, Table 2, `arXiv.tex:931–987`):
+   `yo14Graph`, universal hub, diameter `2`, $\xi = 4$, $\chi = 5$, $46 / 11 \le \chi_f$, SD
+   violation vs. non-SI witness, `theo7_yo14_channel`, `theo7_exists_sd_quantum_advantage`,
+   `table_quantum_advantage_summary`.
 
 ## Formalization notes
 
-- Observation 4 claims Theorem 5 (including $c_\circ(N) = 0$) still holds for
-  $\tilde{\mathtt{KS}}^4_{18}$ (`54` edges). While $\mathrm{ci}_\circ = 0$, $\chi = 5$, $\xi = 4$,
-  and strict quantum advantage hold, $\mathrm{ediam}(\tilde{\mathtt{KS}}^4_{18}) = 3$ (vertices
-  $v_1$ and $v_{10}$ have disjoint closed neighborhoods), so $\alpha(\mathtt{G}_N) = 2$ and
-  $c_\circ(N) = 1 \neq 0$ (`obs4_zeroErrorCap_counterexample`).
+- Observation 4 (`arXiv.tex:855–857`) claims Theorem 5 (including $c_\circ(N) = 0$) still holds
+  for $\tilde{\mathtt{KS}}^4_{18}$ (`54` edges). While $\mathrm{ci}_\circ = 0$, $\chi = 5$,
+  $\xi = 4$, and strict quantum advantage hold, $\mathrm{ediam}(\tilde{\mathtt{KS}}^4_{18}) = 3$
+  (vertices $v_1$ and $v_{10}$ have disjoint closed neighborhoods), so $\alpha(\mathtt{G}_N) = 2$
+  and $c_\circ(N) = 1 \neq 0$ (`obs4_zeroErrorCap_counterexample`).
 -/
 
 public section
@@ -67,6 +68,7 @@ section KochenSpecker
 
 /-- Orthogonality graph of `v : V → Fin d → ℂ`: distinct vertices `i, j` are adjacent iff
 $\sum_k \overline{v_{i,k}} v_{j,k} = 0$. -/
+@[nolint defsWithUnderscore]
 def orthoGraphOfVecs {V : Type*} {d : ℕ} (v : V → Fin d → ℂ) : SimpleGraph V where
   Adj i j := i ≠ j ∧ ∑ k : Fin d, star (v i k) * v j k = 0
   symm := ⟨fun i j ⟨hne, horth⟩ ↦ ⟨hne.symm, by
@@ -111,6 +113,7 @@ private lemma intVec_ne_zero {d : ℕ} {u : Fin d → ℤ} (hu : ∃ k : Fin d, 
 
 /-- A $\{0, 1\}$-coloring `c : V → Bool` satisfies KS exclusivity and completeness on `contexts`
 iff every context contains a unique vertex colored `true`. -/
+@[nolint defsWithUnderscore]
 def IsKSColoring {V ι : Type*} (contexts : ι → Finset V) (c : V → Bool) : Prop :=
   ∀ j : ι, ((contexts j).filter fun v ↦ c v = true).card = 1
 
@@ -132,6 +135,7 @@ theorem isKSColoring_iff_sum_eq_one {V ι : Type*} {contexts : ι → Finset V} 
 
 /-- A Kochen–Specker configuration in dimension `d`: nonzero vectors in $\mathbb{C}^d$ and
 covering `d`-element pairwise-orthogonal contexts admitting no KS coloring. -/
+@[nolint defsWithUnderscore]
 def IsKochenSpeckerFamily {V ι : Type*} {d : ℕ} (v : V → Fin d → ℂ)
     (contexts : ι → Finset V) : Prop :=
   (∀ i : V, v i ≠ 0) ∧
@@ -162,6 +166,7 @@ theorem isKochenSpeckerFamily_def {V ι : Type*} {d : ℕ} (v : V → Fin d → 
 
 /-- A simple graph `G` is a Kochen–Specker graph in dimension `d` if it is the orthogonality graph
 of a finite-context Kochen–Specker family in $\mathbb{C}^d$. -/
+@[nolint defsWithUnderscore]
 def IsKSGraph {V : Type*} (G : SimpleGraph V) (d : ℕ) : Prop :=
   ∃ (v : V → Fin d → ℂ) (m : ℕ) (contexts : Fin m → Finset V),
     IsKochenSpeckerFamily v contexts ∧ G = orthoGraphOfVecs v
@@ -261,6 +266,7 @@ end KochenSpecker
 section CabelloKS18
 
 /-- Integer coordinates of Cabello's 18-vector 4D Kochen–Specker set (0-indexed). -/
+@[nolint defsWithUnderscore]
 def ks18IntVec (i : Fin 18) : Fin 4 → ℤ := match i.val with
   | 0 => vec4 1 0 0 0 | 1 => vec4 0 1 0 0 | 2 => vec4 0 0 1 1
   | 3 => vec4 0 0 1 (-1) | 4 => vec4 1 (-1) 0 0 | 5 => vec4 1 1 (-1) (-1)
@@ -270,6 +276,7 @@ def ks18IntVec (i : Fin 18) : Fin 4 → ℤ := match i.val with
   | 15 => vec4 0 1 (-1) 0 | 16 => vec4 0 1 1 0 | _ => vec4 0 0 0 1
 
 /-- Complex vector family for Cabello's 18-vector KS configuration in $\mathbb{C}^4$. -/
+@[nolint defsWithUnderscore]
 def ks18Vec (i : Fin 18) (k : Fin 4) : ℂ := (ks18IntVec i k : ℂ)
 
 /-- Pointwise evaluation of `ks18Vec`. -/
@@ -277,6 +284,7 @@ def ks18Vec (i : Fin 18) (k : Fin 4) : ℂ := (ks18IntVec i k : ℂ)
     ks18Vec i k = (ks18IntVec i k : ℂ) := (rfl)
 
 /-- The 18-vertex orthogonality graph $\mathtt{KS}^4_{18}$ of Cabello's KS configuration. -/
+@[nolint defsWithUnderscore]
 def ks18Graph : SimpleGraph (Fin 18) := orthoGraphOfVecs ks18Vec
 
 /-- Definitional unfolding of `ks18Graph`. -/
@@ -288,6 +296,7 @@ theorem ks18Graph_adj_iff_intDot {i j : Fin 18} :
   intVec_ortho_iff ks18IntVec
 
 /-- Decidable adjacency for `ks18Graph` via expanded integer dot products. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelKs18GraphAdj : DecidableRel ks18Graph.Adj := fun i j ↦
   decidable_of_iff
     (i ≠ j ∧ ks18IntVec i 0 * ks18IntVec j 0 + ks18IntVec i 1 * ks18IntVec j 1 +
@@ -296,6 +305,7 @@ instance instDecidableRelKs18GraphAdj : DecidableRel ks18Graph.Adj := fun i j �
 
 /-- The 9 four-vector contexts $\mathcal{C}_1, \ldots, \mathcal{C}_9$ of Cabello's KS hypergraph
 (0-indexed). -/
+@[nolint defsWithUnderscore]
 def ks18Contexts (j : Fin 9) : Finset (Fin 18) := match j.val with
   | 0 => {0, 1, 2, 3} | 1 => {3, 4, 5, 6} | 2 => {6, 7, 8, 9}
   | 3 => {9, 10, 11, 12} | 4 => {12, 13, 14, 15} | 5 => {15, 16, 17, 0}
@@ -383,6 +393,7 @@ private def ks18ColorFun (i : Fin 18) : Fin 5 := match i.val with
   | 3 | 8 | 11 | 15 => 3 | _ => 4
 
 /-- Explicit proper 5-coloring of `ks18Graph`. -/
+@[nolint defsWithUnderscore]
 def ks18Coloring : ks18Graph.Coloring (Fin 5) :=
   SimpleGraph.Coloring.mk ks18ColorFun fun {u v} hadj ↦
     (show ∀ b : Fin 18, ks18Graph.Adj u b → ks18ColorFun u ≠ ks18ColorFun b by
@@ -445,12 +456,13 @@ theorem ks18Graph_fractionalChromaticNumber_div_orthogonalRank_gt_one :
 
 end CabelloKS18
 
-/-! ### 3. Observation 4: `tildeKS18Graph`, Diameter of `ks18Graph`, Theorem 5, and Erratum -/
+/-! ### 3. Observation 4: `tildeKS18Graph`, Diameter of `ks18Graph`, Theorem 5, and Discrepancy -/
 
 section Observation4AndTheo5
 
 /-- The 54-edge context-clique graph $\tilde{\mathtt{KS}}^4_{18}$ obtained by replacing each of
 the 9 contexts of Cabello's KS hypergraph with a $K_4$. -/
+@[nolint defsWithUnderscore]
 def tildeKS18Graph : SimpleGraph (Fin 18) where
   Adj i j := i ≠ j ∧ ∃ c : Fin 9, i ∈ ks18Contexts c ∧ j ∈ ks18Contexts c
   symm := ⟨fun _ _ ⟨hne, c, hi, hj⟩ ↦ ⟨hne.symm, c, hj, hi⟩⟩
@@ -485,6 +497,7 @@ private lemma tildeKS18Graph_adj_iff_mem_nbrs {i j : Fin 18} :
       a ≠ b ∧ ∃ c : Fin 9, a ∈ ks18Contexts c ∧ b ∈ ks18Contexts c by decide) i j hmem
 
 /-- Decidable adjacency for `tildeKS18Graph`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelTildeKS18GraphAdj : DecidableRel tildeKS18Graph.Adj := fun i j ↦
   decidable_of_iff (i ≠ j ∧ ∃ c : Fin 9, i ∈ ks18Contexts c ∧ j ∈ ks18Contexts c)
     tildeKS18Graph_adj.symm
@@ -708,6 +721,7 @@ end Observation4AndTheo5
 section YuOh13
 
 /-- Integer coordinates of the 13 Yu–Oh rays in $\mathbb{C}^3$. -/
+@[nolint defsWithUnderscore]
 def yo13IntVec (i : Fin 13) : Fin 3 → ℤ := match i.val with
   | 0 => vec3 1 0 0 | 1 => vec3 0 1 0 | 2 => vec3 0 0 1
   | 3 => vec3 0 1 1 | 4 => vec3 0 1 (-1) | 5 => vec3 1 0 1
@@ -716,6 +730,7 @@ def yo13IntVec (i : Fin 13) : Fin 3 → ℤ := match i.val with
   | _ => vec3 1 1 (-1)
 
 /-- Complex vector family for the Yu–Oh 13-ray construction in $\mathbb{C}^3$. -/
+@[nolint defsWithUnderscore]
 def yo13Vec (i : Fin 13) (k : Fin 3) : ℂ := (yo13IntVec i k : ℂ)
 
 /-- Pointwise evaluation of `yo13Vec`. -/
@@ -723,6 +738,7 @@ def yo13Vec (i : Fin 13) (k : Fin 3) : ℂ := (yo13IntVec i k : ℂ)
     yo13Vec i k = (yo13IntVec i k : ℂ) := (rfl)
 
 /-- The 13-vertex orthogonality graph $\mathtt{YO}^3_{13}$ of the Yu–Oh rays. -/
+@[nolint defsWithUnderscore]
 def yo13Graph : SimpleGraph (Fin 13) := orthoGraphOfVecs yo13Vec
 
 /-- Definitional unfolding of `yo13Graph`. -/
@@ -734,6 +750,7 @@ theorem yo13Graph_adj_iff_intDot {i j : Fin 13} :
   intVec_ortho_iff yo13IntVec
 
 /-- Decidable adjacency for `yo13Graph` via expanded integer dot products. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelYo13GraphAdj : DecidableRel yo13Graph.Adj := fun i j ↦
   decidable_of_iff
     (i ≠ j ∧ yo13IntVec i 0 * yo13IntVec j 0 + yo13IntVec i 1 * yo13IntVec j 1 +
@@ -741,6 +758,7 @@ instance instDecidableRelYo13GraphAdj : DecidableRel yo13Graph.Adj := fun i j �
     (by rw [yo13Graph_adj_iff_intDot, Fin.sum_univ_three])
 
 /-- The 4 mutually orthogonal triples (contexts) of the Yu–Oh 13-ray set. -/
+@[nolint defsWithUnderscore]
 def yo13Contexts (j : Fin 4) : Finset (Fin 13) := match j.val with
   | 0 => {0, 1, 2} | 1 => {0, 3, 4} | 2 => {1, 5, 6} | _ => {2, 7, 8}
 
@@ -758,10 +776,12 @@ theorem yo13_not_isKochenSpeckerFamily :
   exact ⟨by decide, ⟨_, hcol⟩, fun hks ↦ hks.2.2.2 ⟨_, hcol⟩⟩
 
 /-- Reciprocal squared Euclidean norms (`1`, `1 / 2`, `1 / 3`) of the 13 Yu–Oh integer vectors. -/
+@[nolint defsWithUnderscore]
 def yo13NormSqInvQ (i : Fin 13) : ℚ :=
   if i.val < 3 then 1 else if i.val < 9 then 1 / 2 else 1 / 3
 
 /-- Normalized unit vectors of the Yu–Oh 13-ray set in $\mathbb{C}^3$. -/
+@[nolint defsWithUnderscore]
 noncomputable def yo13UnitVec (i : Fin 13) (k : Fin 3) : ℂ :=
   ((Real.sqrt (yo13NormSqInvQ i : ℝ)) : ℂ) * yo13Vec i k
 
@@ -771,6 +791,7 @@ noncomputable def yo13UnitVec (i : Fin 13) (k : Fin 3) : ℂ :=
 
 /-- Optimal Yu–Oh / Cabello–Kleinmann–Budroni SI-C vertex weights: `3` on `0..8`, `2` on
 `9..12`. -/
+@[nolint defsWithUnderscore]
 def yo13Weight (i : Fin 13) : ℕ := if i.val < 9 then 3 else 2
 
 /-- Pointwise evaluation of `yo13Weight`. -/
@@ -920,6 +941,7 @@ private def yo13ColorFun (i : Fin 13) : Fin 4 := match i.val with
   | 0 | 6 | 8 | 10 => 0 | 1 | 3 | 7 | 9 => 1 | 2 | 4 | 5 | 11 => 2 | _ => 3
 
 /-- Explicit proper 4-coloring of `yo13Graph`. -/
+@[nolint defsWithUnderscore]
 def yo13Coloring : yo13Graph.Coloring (Fin 4) :=
   SimpleGraph.Coloring.mk yo13ColorFun fun {u v} hadj ↦
     (show ∀ b : Fin 13, yo13Graph.Adj u b → yo13ColorFun u ≠ yo13ColorFun b by
@@ -1126,12 +1148,13 @@ theorem theo6_exists_quantum_advantage :
 
 end YuOh13
 
-/-! ### 5. Yu–Oh + Hub 14-Ray Graph, State-Dependent Contextuality, Theorem 7, and Table 1 -/
+/-! ### 5. Yu–Oh + Hub 14-Ray Graph, State-Dependent Contextuality, Theorem 7, and Table 2 -/
 
 section YuOh14
 
 /-- Integer coordinates of the 14 rays in $\mathbb{C}^4$: the 13 Yu–Oh rays in the first 3
 coordinates plus the orthogonal hub ray $v_{14} = (0, 0, 0, 1)$. -/
+@[nolint defsWithUnderscore]
 def yo14IntVec (i : Fin 14) (k : Fin 4) : ℤ :=
   if hi : i.val < 13 then if hk : k.val < 3 then yo13IntVec ⟨i.val, hi⟩ ⟨k.val, hk⟩ else 0
   else if k = 3 then 1 else 0
@@ -1143,6 +1166,7 @@ theorem yo14IntVec_def :
       else if k = 3 then 1 else 0 := (rfl)
 
 /-- Complex vector family for the 14-ray state-dependent contextuality set in $\mathbb{C}^4$. -/
+@[nolint defsWithUnderscore]
 def yo14Vec (i : Fin 14) (k : Fin 4) : ℂ := (yo14IntVec i k : ℂ)
 
 /-- Pointwise evaluation of `yo14Vec`. -/
@@ -1150,6 +1174,7 @@ def yo14Vec (i : Fin 14) (k : Fin 4) : ℂ := (yo14IntVec i k : ℂ)
     yo14Vec i k = (yo14IntVec i k : ℂ) := (rfl)
 
 /-- The 14-vertex orthogonality graph $\mathtt{YO}^4_{14}$. -/
+@[nolint defsWithUnderscore]
 def yo14Graph : SimpleGraph (Fin 14) := orthoGraphOfVecs yo14Vec
 
 /-- Definitional unfolding of `yo14Graph`. -/
@@ -1161,6 +1186,7 @@ theorem yo14Graph_adj_iff_intDot {i j : Fin 14} :
   intVec_ortho_iff yo14IntVec
 
 /-- Decidable adjacency for `yo14Graph` via expanded integer dot products. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelYo14GraphAdj : DecidableRel yo14Graph.Adj := fun i j ↦
   decidable_of_iff
     (i ≠ j ∧ yo14IntVec i 0 * yo14IntVec j 0 + yo14IntVec i 1 * yo14IntVec j 1 +
@@ -1303,6 +1329,7 @@ theorem yo14Graph_fractionalChromaticNumber_div_orthogonalRank_gt_one :
   constructor <;> norm_num <;> linarith
 
 /-- Normalized unit vectors of the 14-ray state-dependent contextuality set in $\mathbb{C}^4$. -/
+@[nolint defsWithUnderscore]
 noncomputable def yo14UnitVec (i : Fin 14) (k : Fin 4) : ℂ :=
   if hi : i.val < 13 then if hk : k.val < 3 then yo13UnitVec ⟨i.val, hi⟩ ⟨k.val, hk⟩ else 0
   else if k = 3 then 1 else 0

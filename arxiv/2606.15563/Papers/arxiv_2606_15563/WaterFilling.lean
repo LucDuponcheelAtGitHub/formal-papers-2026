@@ -23,7 +23,7 @@ import TauCeti.Probability.Moments.Tilted
 # Minimum Sufficient Oversight Principle and Water-Filling Allocation
 
 Formalizes the Fisher information geometry and variational optimization of governed delegation
-in `arXiv:2606.15563v1` (Section 2, *The Minimum Sufficient Oversight Principle* and
+in `arXiv:2606.15563v1` (Section 1, *The Minimum Sufficient Oversight Principle* and
 *The Euler--Lagrange Solution*):
 
 - **Bernoulli Fisher metric, canonical Fisher information, and pullback**:
@@ -69,16 +69,16 @@ in `arXiv:2606.15563v1` (Section 2, *The Minimum Sufficient Oversight Principle*
 ## Source correspondence
 
 In `paper_complete.tex` (`arXiv:2606.15563v1`):
-- `\label{eq:governance}` (lines 239–243): `governanceCeiling`, `governanceCeiling_mono`,
+- Eq. (1) (lines 239–243): `governanceCeiling`, `governanceCeiling_mono`,
   `waterFillingAlloc_governanceCeiling_mem_Icc`, `waterFillingAlloc_isGlobalMin_sum_governance`.
-- `\label{eq:mso}` (lines 255–262): `msoGovernanceBurden`, `msoDeliveredQuality`,
+- Eq. (2) (lines 255–262): `msoGovernanceBurden`, `msoDeliveredQuality`,
   `finGovernanceBurden`, `finDeliveredQuality`.
 - Lines 284–298 (endogenous scope and cherry-picking): `endogenousScopeBurden`,
   `endogenousScopeDelivered`, and `endogenousScope*` theorems.
-- `\label{eq:fisher}` (lines 303–310): `bernoulliFisherMetric`, `bernoulliFisherVolume`,
+- Eq. (3) (lines 303–310): `bernoulliFisherMetric`, `bernoulliFisherVolume`,
   `pullbackFisherMetric`, `pullbackFisherMetric_eq`, `bernoulliTiltFamily`,
   `fisherInfo_bernoulliTiltFamily_eq`, `fisherInfo_bernoulliTiltFamily_comp_eq`.
-- `\label{eq:el_solution}` (lines 480–505): `waterFillingWeight`,
+- Eq. (8) (lines 480–505): `waterFillingWeight`,
   `waterFillingWeight_le_three_quarters`, `waterFillingAlloc`,
   `waterFillingAlloc_isGlobalMin_*`, `exists_waterFillingMultiplier_*`.
 - Lines 550–554 (uniform-competence degeneracy): `waterFillingAlloc_uniform_eq`.
@@ -357,8 +357,7 @@ theorem waterFillingAlloc_mem_Icc {α_max lam σ : ℝ} (hmax : 0 ≤ α_max) (h
     min_le_left _ _⟩
 
 /-- Monotone baseline trust-policy governance ceiling
-$\alpha_{\max}(\sigma_{\mathrm{raw}}) = G(\sigma_{\mathrm{raw}})$ from Equation
-`(\ref{eq:governance})`. -/
+$\alpha_{\max}(\sigma_{\mathrm{raw}}) = G(\sigma_{\mathrm{raw}})$ from Eq. (1). -/
 def governanceCeiling (G : ℝ → ℝ) (σ_raw : ℝ) : ℝ := G σ_raw
 
 /-- Definitional unfolding of `governanceCeiling`. -/
@@ -527,7 +526,6 @@ $(S, \mu)$ with $\sigma(x) \in (0, 1)$, if $\alpha^*(x) = \mathrm{waterFillingAl
 $\int \alpha^* \sigma \, d\mu = p_{\min} \mu_{\mathrm{real}}(S)$, then $\alpha^*$ minimizes
 `msoGovernanceBurden` among integrable $\alpha$ with $\alpha(x) \le \alpha_{\max}(x)$ and
 $\int \alpha \sigma \, d\mu \ge p_{\min} \mu_{\mathrm{real}}(S)$. -/
-@[nolint unusedArguments]
 theorem waterFillingAlloc_isGlobalMin_integral {S : Type*} [MeasurableSpace S] (μ : Measure S)
     [IsFiniteMeasure μ] (σ α_max α : S → ℝ) {lam p_min : ℝ} (hlam : 0 ≤ lam)
     (hσ : ∀ x, σ x ∈ Ioo (0 : ℝ) 1) (hα_max : ∀ x, α x ≤ α_max x)
@@ -541,6 +539,7 @@ theorem waterFillingAlloc_isGlobalMin_integral {S : Type*} [MeasurableSpace S] (
     (hfeas : p_min * μ.real univ ≤ msoDeliveredQuality μ σ α) :
     msoGovernanceBurden μ σ (fun x ↦ waterFillingAlloc (α_max x) lam (σ x)) ≤
       msoGovernanceBurden μ σ α := by
+  have _hμ_fin : μ univ < ⊤ := measure_lt_top μ univ
   have hpt : ∀ x, lam * σ x * (α x - waterFillingAlloc (α_max x) lam (σ x)) ≤
       α x ^ 2 * bernoulliFisherVolume (σ x) -
         waterFillingAlloc (α_max x) lam (σ x) ^ 2 * bernoulliFisherVolume (σ x) := fun x ↦ by
@@ -668,7 +667,6 @@ theorem tendsto_msoDeliveredQuality_waterFillingAlloc_atTop {S : Type*} [Measura
 and integrable $\alpha_{\max}\sigma$, any target $T \ge 0$ with
 $T < \int_S \alpha_{\max}\sigma\,d\mu$ (or $T = 0$) is attained by some water level
 $\lambda \ge 0$. -/
-@[nolint unusedArguments]
 theorem exists_waterFillingMultiplier_integral {S : Type*} [MeasurableSpace S] (μ : Measure S)
     [IsFiniteMeasure μ] (σ α_max : S → ℝ) {target : ℝ}
     (hmax : ∀ x, 0 ≤ α_max x) (hσ : ∀ x, σ x ∈ Ioo (0 : ℝ) 1)
@@ -677,6 +675,7 @@ theorem exists_waterFillingMultiplier_integral {S : Type*} [MeasurableSpace S] (
     (ht0 : 0 ≤ target) (ht1 : target < msoDeliveredQuality μ σ α_max ∨ target = 0) :
     ∃ lam : ℝ, 0 ≤ lam ∧
       msoDeliveredQuality μ σ (fun x ↦ waterFillingAlloc (α_max x) lam (σ x)) = target := by
+  have _hμ_fin : μ univ < ⊤ := measure_lt_top μ univ
   have h0 : msoDeliveredQuality μ σ (fun x ↦ waterFillingAlloc (α_max x) 0 (σ x)) = 0 := by
     simp only [msoDeliveredQuality_def, waterFillingAlloc_def, zero_div, zero_mul]
     simp_rw [min_eq_right (hmax _), zero_mul]; exact integral_zero _ _

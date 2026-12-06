@@ -11,7 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2605_01695.Defs
-public import Papers.arxiv_2605_01695.Duhamel
+
+import Papers.arxiv_2605_01695.Duhamel
 
 /-!
 # Counterexample for Source Erratum (`arXiv:2605.01695v2`)
@@ -20,8 +21,8 @@ This module provides a compiling, `sorry`-free counterexample on the canonical i
 carrier for the typographical factor error documented in `README.md#formalization-notes`:
 
 - `tikhonov_half_factor_counterexample`: for $N = 1$, $\theta^0 = 0$, $\nu = 0$, $\omega^0 = 1$,
-  $\kappa = 10^{-3}$, and $m = 1$, both the velocity bound (`\eqref{eq:tik-vel}`) and the phase
-  bound (`\eqref{eq:tik-phase}`) of Proposition 3.5 fail when written
+  $\kappa = 10^{-3}$, and $m = 1$, both the velocity bound (Eq. (22)) and the phase
+  bound (Eq. (21)) of Proposition 3.5 fail when written
   with the spurious leading factor $\frac{1}{2}$ on the initial-mismatch terms
   $\frac{1}{2}(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa)e^{-t/m}$ and
   $\frac{1}{2}m(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa)e^{4\kappa t}$.
@@ -29,7 +30,7 @@ carrier for the typographical factor error documented in `README.md#formalizatio
 
 namespace Papers.arxiv_2605_01695
 
-@[expose] public section
+public section
 
 /-! ### Counterexample to the Spurious `1/2` Factor in Proposition 3.5 -/
 

@@ -45,7 +45,7 @@ Homology of loops* (`arXiv:2603.12093`, §3.2.1):
   `Papers.arxiv_2603_12093.bentQuadWalk`, `Papers.arxiv_2603_12093.bentQuadSupportEdges`,
   `Papers.arxiv_2603_12093.bentQuadWalk_cancels_zAxis_and_has_card_four`,
   `Papers.arxiv_2603_12093.bentQuad_cancels_zAxis_and_has_card_four`,
-  `Papers.arxiv_2603_12093.bentQuad_nonplanar_verts`,
+  `Papers.arxiv_2603_12093.bentQuadNonplanarVerts`,
   `Papers.arxiv_2603_12093.bentQuad_nonplanar_det_ne_zero`
 * `Papers.arxiv_2603_12093.cubeSkewFaceVertices`,
   `Papers.arxiv_2603_12093.vectorReciprocalCubePos_injective`,
@@ -467,7 +467,7 @@ theorem bentQuad_cancels_zAxis_and_has_card_four (s : CubeSpoke) :
 /-- The 3 vertices `(v₀, v₁, v₂)` of the bent-quad loop for spoke `s` other than `.ext`:
 * upper spokes: `(.top, .abe, .cad)`, `(.top, .bcf, .abe)`, `(.top, .cad, .bcf)`
 * lower spokes: `(.bot, .ade, .cfd)`, `(.bot, .bef, .ade)`, `(.bot, .cfd, .bef)`. -/
-@[expose] def bentQuad_nonplanar_verts : CubeSpoke → Fin 3 → PrismDualNode
+@[expose] def bentQuadNonplanarVerts : CubeSpoke → Fin 3 → PrismDualNode
   | .ua => ![.top, .abe, .cad]
   | .ub => ![.top, .bcf, .abe]
   | .uc => ![.top, .cad, .bcf]
@@ -503,12 +503,12 @@ private theorem linearIndependent_of_det3_ne_zero (u₀ u₁ u₂ : Fin 3 → �
   intro i; rw [hinv]; rfl
 
 /-- **Genuine 3D non-planarity of all 6 Mercedes-spoke bent quads**: for every spoke `s`, the 3
-spatial displacement vectors `prismDualGrad (bentQuad_nonplanar_verts s k) - prismDualGrad .ext`
+spatial displacement vectors `prismDualGrad (bentQuadNonplanarVerts s k) - prismDualGrad .ext`
 in `ℝ³` have determinant `-√3 / 4` (for `ua, ub, uc`) or `+√3 / 4` (for `ld, le, lf`), hence
 nonzero determinant and `LinearIndependent ℝ` in `ℝ³`. -/
 theorem bentQuad_nonplanar_det_ne_zero (s : CubeSpoke) :
     let d : Fin 3 → (Fin 3 → ℝ) :=
-      fun k ↦ prismDualGrad (bentQuad_nonplanar_verts s k) - prismDualGrad .ext
+      fun k ↦ prismDualGrad (bentQuadNonplanarVerts s k) - prismDualGrad .ext
     let M : Matrix (Fin 3) (Fin 3) ℝ :=
       !![d 0 0, d 0 1, d 0 2; d 1 0, d 1 1, d 1 2; d 2 0, d 2 1, d 2 2]
     M.det = (if s = .ua ∨ s = .ub ∨ s = .uc then -Real.sqrt 3 / 4 else Real.sqrt 3 / 4) ∧
@@ -519,7 +519,7 @@ theorem bentQuad_nonplanar_det_ne_zero (s : CubeSpoke) :
   have hdet :
       M.det = if s = .ua ∨ s = .ub ∨ s = .uc then -Real.sqrt 3 / 4 else Real.sqrt 3 / 4 := by
     cases s <;>
-      · simp only [M, d, bentQuad_nonplanar_verts, Matrix.det_fin_three, Pi.sub_apply,
+      · simp only [M, d, bentQuadNonplanarVerts, Matrix.det_fin_three, Pi.sub_apply,
           prismDualGrad_top, prismDualGrad_bot, prismDualGrad_ext, prismDualGrad_abe,
           prismDualGrad_bcf, prismDualGrad_cad, prismDualGrad_ade, prismDualGrad_bef,
           prismDualGrad_cfd, Matrix.of_apply, Matrix.cons_val_succ, Matrix.cons_val_zero,

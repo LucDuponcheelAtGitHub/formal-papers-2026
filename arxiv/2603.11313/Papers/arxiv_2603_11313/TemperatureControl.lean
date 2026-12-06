@@ -31,15 +31,15 @@ C_{15}, C_{16}$ as $n \to \infty$ ($h = x_0 / n \to 0$).
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.11313».costJ3_eq`, `discreteCostJ3_eq`: explicit polynomial evaluations of
+* `Papers.arxiv_2603_11313.costJ3_eq`, `discreteCostJ3_eq`: explicit polynomial evaluations of
   $J_3(b)$ and $J_3^h(b)$ using `bNorm_sq_const`.
-* `Papers.«arxiv-2603.11313».bop`, `costJ3_unique_minimizer`: continuous optimal boundary
+* `Papers.arxiv_2603_11313.bop`, `costJ3_unique_minimizer`: continuous optimal boundary
   temperature $b_{op}$ and its unique global optimality for $(P_3)$.
-* `Papers.«arxiv-2603.11313».e1Temp`, `bhop`, `discreteCostJ3_unique_minimizer`: discrete optimal
+* `Papers.arxiv_2603_11313.e1Temp`, `bhop`, `discreteCostJ3_unique_minimizer`: discrete optimal
   boundary temperature $b_{op}^h$ and its unique global optimality for $(P_3^h)$.
-* `Papers.«arxiv-2603.11313».c12`, `c13`, `c14Stated`, `c14Corr`, `c15`, `c15_radicand_eq_sos`,
+* `Papers.arxiv_2603_11313.c12`, `c13`, `c14Stated`, `c14Corr`, `c15`, `c15_radicand_eq_sos`,
   `c16Stated`, `c16Corr`: first-order error constants and positivity decomposition.
-* `Papers.«arxiv-2603.11313».tendsto_abs_discreteCostJ3_sub_costJ3_div_meshStep`,
+* `Papers.arxiv_2603_11313.tendsto_abs_discreteCostJ3_sub_costJ3_div_meshStep`,
   `tendsto_abs_bhop_sub_bop_div_meshStep`,
   `tendsto_abs_discreteCostJ3_bhop_sub_costJ3_bop_div_meshStep`,
   `tendsto_hNorm_discreteState_bhop_sub_exactState_bop_div_meshStep`,
@@ -49,22 +49,20 @@ C_{15}, C_{16}$ as $n \to \infty$ ($h = x_0 / n \to 0$).
 
 ## Source correspondence
 
-* `arXiv:2603.11313v1`, Subsection 5.1 (`\label{sec5}`):
-  Equations `\label{J3-explicito}`, `\label{bop-ubop}`, `\label{J3h-explicito}`, Lemma
-  `\label{Lema J3 J3h}` (Equation `\label{ec 5.3}`), Equations `\label{bhop}`–
-  `\label{J3hbop-J3bop}`, and Equation `\label{difu-problema3}`.
+* `arXiv:2603.11313v1`, Subsection 5.1: Equations (72)–(80), Lemma 15, Lemma 16, and
+  Lemma 17.
 
 ## Formalization notes
 
-1. Equation `\label{bop-ubop}` prints $1 + M / x_0$ in place of $1 + M_3 / x_0$, and Equation
-   `\label{J3h-derivada}` prints an extraneous factor $b$ in the constant linear perturbation term
+1. Equation (73) prints $1 + M / x_0$ in place of $1 + M_3 / x_0$, and Equation (79) prints an
+   extraneous factor $b$ in the constant linear perturbation term
    $-\frac{x_0 y_0}{2} g h (x_0 / 2 + h / 6)$ of $\frac{d}{db} J_3^h(b)$ (`bop` and `bhop` encode
    the exact minimizers).
-2. In the proof of Equation `\label{J3hbop-J3bop}`, the display for $C_{14}$ writes an un-absoluted
+2. In the proof of Equation (78) (Lemma 16(b)), the display for $C_{14}$ writes an un-absoluted
    prefactor $\frac{x_0^2 y_0 g}{2}$, which becomes negative when $g < 0$. `c14Corr` uses $|g|$, and
    `not_tendsto_abs_discreteCostJ3_bhop_sub_costJ3_bop_div_meshStep_c14Stated` refutes `c14Stated`
    on strictly positive domain/weight parameters with $g = -1$.
-3. In the proof of Equation `\label{difu-problema3}` part (b), $C_{16}$ is displayed as
+3. In the proof of Equation (80) (Lemma 17(b)), $C_{16}$ is displayed as
    $|g|\sqrt{x_0 y_0 / 2}$, whereas $\partial_x u^h_b - \partial_x u_{b'}$ is independent of $b, b'$
    and integrates to $|g|\sqrt{x_0 y_0 / 3}\,h$ (`c16Corr`), refuted for `c16Stated` by
    `not_tendsto_hNorm_partialX_discreteState_bhop_sub_div_meshStep_c16Stated`.
@@ -102,7 +100,7 @@ theorem costJ3_eq {x₀ y₀ : ℝ} (hx₀ : 0 < x₀) (hy₀ : 0 ≤ y₀) (g q
 
 /-- Continuous optimal boundary temperature
 $b_{op} = \frac{-g x_0^2 / 3 + q x_0 / 2 + z_d}{1 + M_3 / x_0}$ for problem $(P_3)$. -/
-noncomputable def bop (x₀ g q zd M₃ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def bop (x₀ g q zd M₃ : ℝ) : ℝ :=
   (-(g * x₀ ^ 2) / 3 + q * x₀ / 2 + zd) / (1 + M₃ / x₀)
 
 theorem bop_def (x₀ g q zd M₃ : ℝ) :
@@ -136,7 +134,7 @@ theorem exactState_bop_apply (x₀ g q zd M₃ x y : ℝ) :
       -(1 / 2) * g * x ^ 2 + (g * x₀ - q) * x + bop x₀ g q zd M₃ :=
   exactState_apply x₀ g q (bop x₀ g q zd M₃) x y
 
-/-! ### Discrete problem $(P_3^h)$, cost rate $C_{12}$, and the $C_{14}$ sign erratum -/
+/-! ### Discrete problem $(P_3^h)$, cost rate $C_{12}$, and the $C_{14}$ sign discrepancy -/
 
 /-- Explicit polynomial representation of the discrete boundary temperature cost functional
 $J_3^h(b)$ as a perturbation of $J_3(b)$ in powers of $h = x_0 / n$. -/
@@ -158,7 +156,7 @@ theorem discreteCostJ3_eq {x₀ y₀ : ℝ} {n : ℕ} (hx₀ : 0 < x₀) (hy₀ 
 /-- Asymptotic first-order constant
 $C_{12} = \frac{1}{2} x_0^2 y_0 |g| \left|-\frac{b}{2} + \frac{q x_0}{3} -
   \frac{5 g x_0^2}{24} + \frac{z_d}{2}\right|$ for $|J_3^h(b) - J_3(b)|$. -/
-noncomputable def c12 (x₀ y₀ g q b zd : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c12 (x₀ y₀ g q b zd : ℝ) : ℝ :=
   (1 / 2) * x₀ ^ 2 * y₀ * |g| * |-b / 2 + q * x₀ / 3 - 5 * g * x₀ ^ 2 / 24 + zd / 2|
 
 theorem c12_def (x₀ y₀ g q b zd : ℝ) :
@@ -188,14 +186,14 @@ theorem tendsto_abs_discreteCostJ3_sub_costJ3_div_meshStep {x₀ y₀ : ℝ}
 
 /-- Auxiliary coefficient $E_1 = \frac{1}{4 (1 + M_3 / x_0)}$ in the discrete optimal boundary
 temperature $b_{op}^h$. -/
-noncomputable def e1Temp (x₀ M₃ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def e1Temp (x₀ M₃ : ℝ) : ℝ :=
   1 / (4 * (1 + M₃ / x₀))
 
 theorem e1Temp_def (x₀ M₃ : ℝ) : e1Temp x₀ M₃ = 1 / (4 * (1 + M₃ / x₀)) := by rfl
 
 /-- Discrete optimal boundary temperature
 $b_{op}^h = b_{op} + E_1 g x_0 h \left(1 + \frac{h}{3 x_0}\right)$ for problem $(P_3^h)$. -/
-noncomputable def bhop (x₀ : ℝ) (n : ℕ) (g q zd M₃ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def bhop (x₀ : ℝ) (n : ℕ) (g q zd M₃ : ℝ) : ℝ :=
   bop x₀ g q zd M₃ + e1Temp x₀ M₃ * g * x₀ * meshStep x₀ n * (1 + meshStep x₀ n / (3 * x₀))
 
 theorem bhop_def (x₀ : ℝ) (n : ℕ) (g q zd M₃ : ℝ) :
@@ -233,7 +231,7 @@ theorem discreteCostJ3_unique_minimizer {x₀ y₀ M₃ : ℝ} {n : ℕ} (hx₀ 
     field_simp; ring
 
 /-- Asymptotic first-order constant $C_{13} = |E_1 g x_0|$ for $|b_{op}^h - b_{op}|$. -/
-noncomputable def c13 (x₀ g M₃ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c13 (x₀ g M₃ : ℝ) : ℝ :=
   |e1Temp x₀ M₃ * g * x₀|
 
 theorem c13_def (x₀ g M₃ : ℝ) : c13 x₀ g M₃ = |e1Temp x₀ M₃ * g * x₀| := by rfl
@@ -252,7 +250,7 @@ theorem tendsto_abs_bhop_sub_bop_div_meshStep {x₀ : ℝ} (hx₀ : 0 < x₀) (g
 
 /-- Literal printed expression for $C_{14}$ with un-absoluted prefactor $\frac{x_0^2 y_0 g}{2}$,
 which is negative whenever $g < 0$ and the second factor is nonzero. -/
-noncomputable def c14Stated (x₀ y₀ g q zd M₃ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c14Stated (x₀ y₀ g q zd M₃ : ℝ) : ℝ :=
   let b₀ := bop x₀ g q zd M₃
   (x₀ ^ 2 * y₀ * g / 2) *
     |e1Temp x₀ M₃ * (2 * b₀ * (1 + M₃ / x₀) + (2 / 3) * g * x₀ ^ 2 - q * x₀ - 2 * zd) -
@@ -267,7 +265,7 @@ theorem c14Stated_def (x₀ y₀ g q zd M₃ : ℝ) :
 
 /-- Repaired asymptotic first-order constant $C_{14}$ replacing $g$ by $|g|$ in the outer prefactor
 for $|J_3^h(b_{op}^h) - J_3(b_{op})|$. -/
-noncomputable def c14Corr (x₀ y₀ g q zd M₃ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c14Corr (x₀ y₀ g q zd M₃ : ℝ) : ℝ :=
   let b₀ := bop x₀ g q zd M₃
   (x₀ ^ 2 * y₀ * |g| / 2) *
     |e1Temp x₀ M₃ * (2 * b₀ * (1 + M₃ / x₀) + (2 / 3) * g * x₀ ^ 2 - q * x₀ - 2 * zd) -
@@ -344,12 +342,12 @@ theorem not_tendsto_abs_discreteCostJ3_bhop_sub_costJ3_bop_div_meshStep_c14State
   have hnn : 0 ≤ c14Corr 1 1 (-1) 1 1 1 := by rw [c14Corr_def]; positivity
   linarith
 
-/-! ### Optimal state and gradient $L^2(\Omega)$ error rates and the $C_{16}$ erratum -/
+/-! ### Optimal state and gradient $L^2(\Omega)$ error rates and the $C_{16}$ discrepancy -/
 
 /-- Asymptotic first-order constant
 $C_{15} = x_0 |g| \sqrt{\frac{x_0 y_0}{2}} \sqrt{2 E_1^2 - E_1 + \frac{1}{6}}$ for
 $\|u^h_{b_{op}^h} - u_{b_{op}}\|_H$. -/
-noncomputable def c15 (x₀ y₀ g M₃ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c15 (x₀ y₀ g M₃ : ℝ) : ℝ :=
   x₀ * |g| * Real.sqrt (x₀ * y₀ / 2) *
     Real.sqrt (2 * e1Temp x₀ M₃ ^ 2 - e1Temp x₀ M₃ + 1 / 6)
 
@@ -412,14 +410,14 @@ theorem tendsto_hNorm_discreteState_bhop_sub_exactState_bop_div_meshStep {x₀ y
 
 /-- Literal printed constant $C_{16}^{\mathrm{stated}} = |g| \sqrt{\frac{x_0 y_0}{2}}$ (with
 denominator $2$ in place of $3$). -/
-noncomputable def c16Stated (x₀ y₀ g : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c16Stated (x₀ y₀ g : ℝ) : ℝ :=
   |g| * Real.sqrt (x₀ * y₀ / 2)
 
 theorem c16Stated_def (x₀ y₀ g : ℝ) : c16Stated x₀ y₀ g = |g| * Real.sqrt (x₀ * y₀ / 2) := by rfl
 
 /-- True asymptotic first-order constant $C_{16} = |g| \sqrt{\frac{x_0 y_0}{3}}$ for
 $\|\partial_x u^h_{b_{op}^h} - \partial_x u_{b_{op}}\|_H$. -/
-noncomputable def c16Corr (x₀ y₀ g : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c16Corr (x₀ y₀ g : ℝ) : ℝ :=
   |g| * Real.sqrt (x₀ * y₀ / 3)
 
 theorem c16Corr_def (x₀ y₀ g : ℝ) : c16Corr x₀ y₀ g = |g| * Real.sqrt (x₀ * y₀ / 3) := by rfl

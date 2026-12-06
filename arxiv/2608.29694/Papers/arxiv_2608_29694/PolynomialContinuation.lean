@@ -68,16 +68,16 @@ invariant along free-flight segments. All results are proved under standard Lean
 ## Source correspondence
 
 * `main.tex` (`arXiv:2608.29694`):
-  - Section 2, equation `\eqref{eq:free-flight}`: `SatisfiesFreeFlightOn`.
-  - Section 2, Lemma `\label{lem:kozlov}`: `kozlov_polynomial_continuation`,
+  - Section 2, Eq. (2.1): `SatisfiesFreeFlightOn`.
+  - Section 2, Lemma 1: `kozlov_polynomial_continuation`,
     `kozlov_polynomial_continuation_of_isClopen`, `kozlov_polynomial_continuation_of_isConnected`.
-  - Section 3 (equation `\eqref{eq:global-reflection}` setup) and Section 4:
+  - Section 3 (Eq. (3.1) setup) and Section 4:
     `global_free_flight_of_extension`, `global_free_flight_of_connectedComponentIn`,
     `mvPolynomial_eq_C_of_bdd`, `evalEuclidPoly_eq_const_of_bdd`,
     `univariate_poly_eq_const_of_periodic`, `evalEuclidPoly_eq_zero_on_sphere_of_nhds`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped RealInnerProductSpace
@@ -89,6 +89,7 @@ namespace Papers.arxiv_2608_29694
 section Evaluation
 
 /-- Evaluation of a real multivariate polynomial in `n` variables at `x : Fin n → ℝ`. -/
+@[expose]
 noncomputable def evalCoordPoly {n : ℕ} (P : MvPolynomial (Fin n) ℝ) (x : Fin n → ℝ) : ℝ :=
   MvPolynomial.eval x P
 
@@ -149,6 +150,7 @@ theorem continuous_evalCoordPoly {n : ℕ} (P : MvPolynomial (Fin n) ℝ) :
   MvPolynomial.continuous_eval P
 
 /-- Evaluation of a real multivariate polynomial in `d` variables on `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 noncomputable def evalEuclidPoly {d : ℕ} (P : MvPolynomial (Fin d) ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   MvPolynomial.eval x.ofLp P
@@ -224,6 +226,7 @@ theorem continuous_evalEuclidPoly {d : ℕ} (P : MvPolynomial (Fin d) ℝ) :
 
 /-- Joint evaluation of a real multivariate polynomial in `d + d` variables at a position-momentum
 pair `(q, p)` in `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 noncomputable def evalJointEuclidPoly {d : ℕ} (P : MvPolynomial (Fin d ⊕ Fin d) ℝ)
     (q p : EuclideanSpace ℝ (Fin d)) : ℝ :=
   MvPolynomial.eval (Sum.elim q.ofLp p.ofLp) P
@@ -304,6 +307,7 @@ theorem continuous_evalJointEuclidPoly {d : ℕ} (P : MvPolynomial (Fin d ⊕ Fi
 /-- A function `f(q, p)` on `U × EuclideanSpace ℝ (Fin d)` is polynomial in momentum `p` (with
 uniformly bounded degree on `U` and arbitrary dependence on `q`) if there exist `r : ℕ` and
 polynomials `P q` of total degree at most `r` representing `f q` for every `q ∈ U`. -/
+@[expose]
 def IsPolyInMomentum {d : ℕ} (U : Set (EuclideanSpace ℝ (Fin d)))
     (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ∃ (r : ℕ) (P : EuclideanSpace ℝ (Fin d) → MvPolynomial (Fin d) ℝ),
@@ -796,6 +800,7 @@ section KozlovContinuation
 
 /-- A function `f(q, p)` satisfies the free-flight equation on `U` if `f(q + t • p, p) = f(q, p)`
 whenever `q ∈ U` and the closed segment `{q + (s * t) • p | s ∈ [0, 1]}` lies in `U`. -/
+@[expose]
 def SatisfiesFreeFlightOn {d : ℕ} (U : Set (EuclideanSpace ℝ (Fin d)))
     (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ∀ q ∈ U, ∀ p : EuclideanSpace ℝ (Fin d), ∀ t : ℝ,

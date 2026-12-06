@@ -40,7 +40,7 @@ Bohr–Mollerup characterization of $\log \Gamma$ in Lean with standard axioms.
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory ProbabilityTheory Set
 open scoped ContDiff ENNReal NNReal Topology

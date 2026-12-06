@@ -46,8 +46,8 @@ Formalization of Appendix A.1 and supporting uniform-law lemmas for Section III 
 
 ## Source correspondence
 
-- `\label{sec:exact-zero-rate}`,
-  `\label{cor:zero-rate-gain}`.
+- Section III (`main.tex:655-945`), Corollary 3.1 (`main.tex:865-916`), and
+  Appendix A.1 (`main.tex:2324-2420`).
 -/
 
 public section
@@ -87,7 +87,7 @@ theorem sourceMass_le_one (P_O : PMF S) (B : Finset S) : sourceMass P_O B ≤ 1 
 theorem sourceMass_empty (P_O : PMF S) : sourceMass P_O ∅ = 0 := by
   simp [sourceMass_def]
 
-@[simp, grind =]
+@[grind =]
 theorem sourceMass_eq_zero_iff (P_O : PMF S) (B : Finset S) :
     sourceMass P_O B = 0 ↔ ∀ s ∈ B, P_O s = 0 := by
   rw [sourceMass_def, Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ ENNReal.toReal_nonneg]

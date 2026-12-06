@@ -50,12 +50,12 @@ Formalization of Section 4 of Marc Alexa's *"The Discrete Harmonic Center of a Q
 ## Source correspondence
 
 * `rippa_insertion.tex` (Section 4):
-  - `\label{lem:affine}`: `affineCornerData`, `triGrad_affineCornerData`,
+  - `Lemma 3`: `affineCornerData`, `triGrad_affineCornerData`,
     `optValue_affineCornerData`, `optEnergy_affineCornerData`,
     `schurMatrix_mulVec_affineCornerData`.
-  - `\label{eq:n}`: `isAffineDep`, `affineDep`, `isAffineDep_affineDep`,
+  - `Eq. (15)`: `isAffineDep`, `affineDep`, `isAffineDep_affineDep`,
     `finrank_affineSubspace_eq_three`, `isAffineData_iff_dotProduct_affineDep`.
-  - `\label{prop:phi}`: `optScalarField`, `baseStiffnessMatrix`, `basePhi`,
+  - `Proposition 1`: `optScalarField`, `baseStiffnessMatrix`, `basePhi`,
     `schurMatrix_sub_eq_smul_vecMulVec`, `optEnergy_eq_baseQuadratic_add`,
     `optEnergy_decomposition_exists`.
 
@@ -64,7 +64,7 @@ Formalization of Section 4 of Marc Alexa's *"The Discrete Harmonic Center of a Q
 None for Section 4.
 -/
 
-@[expose] public section
+public section
 
 open Complex Matrix
 open scoped ComplexConjugate
@@ -74,12 +74,13 @@ namespace Papers.arxiv_2609_00917
 /-! ### Section 4: Affine Data, Linear Precision, and Landscape Decomposition -/
 
 /-- The signed area `(1 / 2) Im(conj(z_2 - z_0) * (z_3 - z_1))` of a quadrilateral `Q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadSignedArea (Q : Polygon ℂ 4) : ℝ :=
   (1 / 2 : ℝ) * (star (Q 2 - Q 0) * (Q 3 - Q 1)).im
 
 /-- Definitional expansion of `quadSignedArea`. -/
 theorem quadSignedArea_def (Q : Polygon ℂ 4) :
-    quadSignedArea Q = (1 / 2 : ℝ) * (star (Q 2 - Q 0) * (Q 3 - Q 1)).im := rfl
+    quadSignedArea Q = (1 / 2 : ℝ) * (star (Q 2 - Q 0) * (Q 3 - Q 1)).im := by rfl
 
 /-- The fan triangle signed areas sum to `quadSignedArea Q` independently of `z`. -/
 theorem sum_triSignedArea_eq_quadSignedArea (Q : Polygon ℂ 4) (z : ℂ) :
@@ -163,17 +164,18 @@ theorem optValue_smul (Q : Polygon ℂ 4) (z : ℂ) (c : ℝ) (f : Fin 4 → ℝ
   rw [hsum, mul_div_assoc]
 
 /-- Corner data sampled from an affine function `z ↦ Re(conj a * z) + b`. -/
+@[nolint defsWithUnderscore]
 def affineCornerData (Q : Polygon ℂ 4) (a : ℂ) (b : ℝ) : Fin 4 → ℝ :=
   fun k ↦ (star a * Q k).re + b
 
 /-- Definitional expansion of `affineCornerData`. -/
 theorem affineCornerData_def (Q : Polygon ℂ 4) (a : ℂ) (b : ℝ) :
-    affineCornerData Q a b = fun k ↦ (star a * Q k).re + b := rfl
+    affineCornerData Q a b = fun k ↦ (star a * Q k).re + b := by rfl
 
 /-- Evaluation formula for `affineCornerData`. -/
 @[simp]
 theorem affineCornerData_apply (Q : Polygon ℂ 4) (a : ℂ) (b : ℝ) (k : Fin 4) :
-    affineCornerData Q a b k = (star a * Q k).re + b := rfl
+    affineCornerData Q a b k = (star a * Q k).re + b := by rfl
 
 /-- Zero parameters produce zero corner data. -/
 @[simp]
@@ -194,18 +196,20 @@ theorem affineCornerData_smul (Q : Polygon ℂ 4) (r : ℝ) (a : ℂ) (b : ℝ) 
   ring
 
 /-- Predicate asserting that corner data `f : Fin 4 → ℝ` is sampled from a real affine function. -/
+@[nolint defsWithUnderscore]
 def isAffineData (Q : Polygon ℂ 4) (f : Fin 4 → ℝ) : Prop :=
   ∃ a : ℂ, ∃ b : ℝ, f = affineCornerData Q a b
 
 /-- Definitional unfolding of `isAffineData`. -/
 theorem isAffineData_def (Q : Polygon ℂ 4) (f : Fin 4 → ℝ) :
-    isAffineData Q f ↔ ∃ a : ℂ, ∃ b : ℝ, f = affineCornerData Q a b := Iff.rfl
+    isAffineData Q f ↔ ∃ a : ℂ, ∃ b : ℝ, f = affineCornerData Q a b := by exact Iff.rfl
 
 /-- Characterization of `isAffineData`. -/
 theorem isAffineData_iff {Q : Polygon ℂ 4} {f : Fin 4 → ℝ} :
-    isAffineData Q f ↔ ∃ a : ℂ, ∃ b : ℝ, f = affineCornerData Q a b := Iff.rfl
+    isAffineData Q f ↔ ∃ a : ℂ, ∃ b : ℝ, f = affineCornerData Q a b := by exact Iff.rfl
 
 /-- Linear evaluation map `(a, b) ↦ affineCornerData Q a b` from `ℂ × ℝ` into `ℝ⁴`. -/
+@[nolint defsWithUnderscore]
 def affineEvalMap (Q : Polygon ℂ 4) : (ℂ × ℝ) →ₗ[ℝ] (Fin 4 → ℝ) where
   toFun p := affineCornerData Q p.1 p.2
   map_add' p₁ p₂ := affineCornerData_add Q p₁.1 p₂.1 p₁.2 p₂.2
@@ -214,15 +218,16 @@ def affineEvalMap (Q : Polygon ℂ 4) : (ℂ × ℝ) →ₗ[ℝ] (Fin 4 → ℝ)
 /-- Evaluation formula for `affineEvalMap`. -/
 @[simp]
 theorem affineEvalMap_apply (Q : Polygon ℂ 4) (p : ℂ × ℝ) :
-    affineEvalMap Q p = affineCornerData Q p.1 p.2 := rfl
+    affineEvalMap Q p = affineCornerData Q p.1 p.2 := by rfl
 
 /-- The subspace `P ⊂ ℝ⁴` of affine corner data for `Q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def affineSubspace (Q : Polygon ℂ 4) : Submodule ℝ (Fin 4 → ℝ) :=
   LinearMap.range (affineEvalMap Q)
 
 /-- Definitional expansion of `affineSubspace`. -/
 theorem affineSubspace_def (Q : Polygon ℂ 4) :
-    affineSubspace Q = LinearMap.range (affineEvalMap Q) := rfl
+    affineSubspace Q = LinearMap.range (affineEvalMap Q) := by rfl
 
 /-- Membership in `affineSubspace Q` characterizes affine corner data. -/
 @[simp]
@@ -425,16 +430,17 @@ theorem schurMatrix_mulVec_affineSubspace_eq {Q : Polygon ℂ 4} {z₁ z₂ : �
 
 /-- Predicate defining an affine dependency `n ∈ ℝ⁴` of the quadrilateral corners:
 `∑ k, n_k = 0` and `∑ k, n_k z_k = 0`. -/
+@[nolint defsWithUnderscore]
 def isAffineDep (Q : Polygon ℂ 4) (n : Fin 4 → ℝ) : Prop :=
   ∑ k : Fin 4, n k = 0 ∧ ∑ k : Fin 4, n k • Q k = 0
 
 /-- Definitional unfolding of `isAffineDep`. -/
 theorem isAffineDep_def (Q : Polygon ℂ 4) (n : Fin 4 → ℝ) :
-    isAffineDep Q n ↔ ∑ k : Fin 4, n k = 0 ∧ ∑ k : Fin 4, n k • Q k = 0 := Iff.rfl
+    isAffineDep Q n ↔ ∑ k : Fin 4, n k = 0 ∧ ∑ k : Fin 4, n k • Q k = 0 := by exact Iff.rfl
 
 /-- Characterization of `isAffineDep`. -/
 theorem isAffineDep_iff {Q : Polygon ℂ 4} {n : Fin 4 → ℝ} :
-    isAffineDep Q n ↔ ∑ k : Fin 4, n k = 0 ∧ ∑ k : Fin 4, n k • Q k = 0 := Iff.rfl
+    isAffineDep Q n ↔ ∑ k : Fin 4, n k = 0 ∧ ∑ k : Fin 4, n k • Q k = 0 := by exact Iff.rfl
 
 private lemma dotProduct_affineCornerData_eq (Q : Polygon ℂ 4) (n : Fin 4 → ℝ) (a : ℂ) (b : ℝ) :
     dotProduct n (affineCornerData Q a b) =
@@ -474,6 +480,7 @@ theorem isAffineDep_iff_forall_mem_affineSubspace (Q : Polygon ℂ 4) (n : Fin 4
 
 /-- Canonical affine dependency vector `n ∈ ℝ⁴` given by the alternating signed areas of the
 corner triples `(Q(k+1), Q(k+2), Q(k+3))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def affineDep (Q : Polygon ℂ 4) (k : Fin 4) : ℝ :=
   (-1 : ℝ) ^ (k : ℕ) *
     ((1 / 2 : ℝ) * (star (Q (k + 2) - Q (k + 1)) * (Q (k + 3) - Q (k + 1))).im)
@@ -481,12 +488,12 @@ noncomputable def affineDep (Q : Polygon ℂ 4) (k : Fin 4) : ℝ :=
 /-- Definitional expansion of `affineDep`. -/
 theorem affineDep_def (Q : Polygon ℂ 4) :
     affineDep Q = fun k : Fin 4 ↦ (-1 : ℝ) ^ (k : ℕ) *
-      ((1 / 2 : ℝ) * (star (Q (k + 2) - Q (k + 1)) * (Q (k + 3) - Q (k + 1))).im) := rfl
+      ((1 / 2 : ℝ) * (star (Q (k + 2) - Q (k + 1)) * (Q (k + 3) - Q (k + 1))).im) := by rfl
 
 /-- Evaluation formula for `affineDep`. -/
 theorem affineDep_apply (Q : Polygon ℂ 4) (k : Fin 4) :
     affineDep Q k = (-1 : ℝ) ^ (k : ℕ) *
-      ((1 / 2 : ℝ) * (star (Q (k + 2) - Q (k + 1)) * (Q (k + 3) - Q (k + 1))).im) := rfl
+      ((1 / 2 : ℝ) * (star (Q (k + 2) - Q (k + 1)) * (Q (k + 3) - Q (k + 1))).im) := by rfl
 
 /-- The canonical vector `affineDep Q` satisfies the affine dependency equations `∑ k, n_k = 0`
 and `∑ k, n_k z_k = 0` for every quadrilateral `Q`. -/
@@ -661,29 +668,32 @@ theorem isAffineDep_iff_exists_smul {Q : Polygon ℂ 4} (hn : affineDep Q ≠ 0)
 
 /-- Canonical scalar field `z ↦ E_D^*(z; n) / (n ⬝ᵥ n)^2` governing the location dependence of
 `E_D^*(z; f)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optScalarField (Q : Polygon ℂ 4) (z : ℂ) : ℝ :=
   optEnergy Q z (affineDep Q) / (dotProduct (affineDep Q) (affineDep Q)) ^ 2
 
 /-- Definitional expansion of `optScalarField`. -/
 theorem optScalarField_def (Q : Polygon ℂ 4) (z : ℂ) :
     optScalarField Q z =
-      optEnergy Q z (affineDep Q) / (dotProduct (affineDep Q) (affineDep Q)) ^ 2 := rfl
+      optEnergy Q z (affineDep Q) / (dotProduct (affineDep Q) (affineDep Q)) ^ 2 := by rfl
 
 /-- Reference-point stiffness matrix `L_0 = L^*(w)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def baseStiffnessMatrix (Q : Polygon ℂ 4) (w : ℂ) : Matrix (Fin 4) (Fin 4) ℝ :=
   schurMatrix Q w
 
 /-- Definitional expansion of `baseStiffnessMatrix`. -/
 theorem baseStiffnessMatrix_def (Q : Polygon ℂ 4) (w : ℂ) :
-    baseStiffnessMatrix Q w = schurMatrix Q w := rfl
+    baseStiffnessMatrix Q w = schurMatrix Q w := by rfl
 
 /-- Reference-point scalar landscape `φ_w(z) = optScalarField Q z - optScalarField Q w`. -/
+@[nolint defsWithUnderscore]
 noncomputable def basePhi (Q : Polygon ℂ 4) (w z : ℂ) : ℝ :=
   optScalarField Q z - optScalarField Q w
 
 /-- Definitional expansion of `basePhi`. -/
 theorem basePhi_def (Q : Polygon ℂ 4) (w z : ℂ) :
-    basePhi Q w z = optScalarField Q z - optScalarField Q w := rfl
+    basePhi Q w z = optScalarField Q z - optScalarField Q w := by rfl
 
 /-- Changing the reference point shifts `basePhi` by a constant independent of `z`. -/
 theorem basePhi_offset (Q : Polygon ℂ 4) (w w' z : ℂ) :

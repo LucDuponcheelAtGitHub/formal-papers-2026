@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiaquan Zhang, Caiyan Qin, Haoyu Bian,
    Libin Cai, Yi Lu, Chaoning Zhang, Wei Dong, Yuanfang Guo, Yang Yang, Heng Tao Shen,
-   "Autoregression-Free Neural Operators for Time-Dependent PDEs", arXiv:2605.25413 (v1),
+   "Autoregression-Free Neural Operators for Time-Dependent PDEs", arXiv:2605.25413v3,
    https://arxiv.org/abs/2605.25413. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Normed.Operator.NormedSpace
 Parseval--Plancherel `L²` operator and Lipschitz bounds for Fourier neural operator layers,
 parameter-conditioned latent vector fields, periodic central-difference Sobolev bounds, and
 vanishing characterizations of the training loss functionals for *Autoregression-Free Neural
-Operators for Time-Dependent PDEs* (`arXiv:2605.25413v1`), proved under standard Lean axioms.
+Operators for Time-Dependent PDEs* (`arXiv:2605.25413v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Operators for Time-Dependent PDEs* (`arXiv:2605.25413v1`), proved under standard
 
 ## Source correspondence
 
-* `arxiv.tex` (`arXiv:2605.25413v1`):
+* `arxiv.tex` (`arXiv:2605.25413v3`):
   - Section 4.2: FNO spectral convolution and autoencoder Lipschitz bounds.
   - Section 4.3: flow-matching loss vanishing and latent consistency error.
   - Section 4.4: `alignParam`, `concatLatentParam`, `latentVectorField`.
@@ -301,6 +301,7 @@ section ParameterConditioning
 
 /-- Spatially aligned parameter embedding `b̃(x) = b`, broadcast constantly across all spatial
 grid points `x : G`. -/
+@[nolint defsWithUnderscore]
 def alignParam {G B : Type*} (b : B) : G → B := fun _ ↦ b
 
 /-- Definitional formula for `alignParam`. -/
@@ -330,6 +331,7 @@ theorem norm_toLp_alignParam {G B : Type*} [Fintype G] [NormedAddCommGroup B] (b
 
 /-- Channel-wise concatenation `[z, b̃]` of a latent grid field `z` and the spatially aligned
 parameter embedding `alignParam b`. -/
+@[nolint defsWithUnderscore]
 def concatLatentParam {G V B : Type*} (z : PiLp 2 (fun _ : G ↦ V)) (b : B) :
     PiLp 2 (fun _ : G ↦ V × B) :=
   toLp 2 fun x ↦ (z x, alignParam (G := G) b x)
@@ -366,6 +368,7 @@ theorem lipschitzWith_residualSpecLayer {G V : Type*} [AddCommGroup G] [Fintype 
 /-- Parameter-conditioned latent vector field `v_θ(z, b) = g_θ([z, b̃])` built from an initial
 pointwise `1×1` projection `conv0` on concatenated channels and stacked residual spectral layers
 `resLayers`. -/
+@[nolint defsWithUnderscore]
 noncomputable def latentVectorField {G V B : Type*} [AddCommGroup G] [Fintype G]
     [NormedAddCommGroup V] [NormedSpace ℂ V] [TopologicalSpace B] [AddCommMonoid B] [Module ℂ B]
     (conv0 : V × B →L[ℂ] V) (resLayers : List (FourierLayer G V))

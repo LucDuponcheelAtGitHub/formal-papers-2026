@@ -56,6 +56,42 @@ theorem tendstoInMeasure_of_abs_le_ae {P : Measure Ω} {l : Filter ℕ}
   simp only [Real.dist_eq, Pi.zero_apply, sub_zero] at hεf ⊢
   exact (hεf.trans hω).trans (le_abs_self _)
 
+/-- Convergence in probability is preserved when two sequences disagree only on events of
+vanishing probability. -/
+theorem tendstoInMeasure_of_tendstoInMeasure_ne_tendsto_zero {P : Measure Ω}
+    {f g : ℕ → Ω → ℝ} {l : Ω → ℝ}
+    (hf : TendstoInMeasure P f atTop l)
+    (hne : Tendsto (fun n ↦ P {ω | f n ω ≠ g n ω}) atTop (𝓝 0)) :
+    TendstoInMeasure P g atTop l := by
+  rw [tendstoInMeasure_iff_dist] at hf ⊢
+  intro ε hε
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+    (by simpa only [add_zero] using hne.add (hf ε hε))
+    (fun _ ↦ zero_le) fun n ↦ ?_
+  calc P {ω | ε ≤ dist (g n ω) (l ω)}
+      ≤ P ({ω | f n ω ≠ g n ω} ∪ {ω | ε ≤ dist (f n ω) (l ω)}) := measure_mono fun ω hω ↦ by
+          by_cases heq : f n ω = g n ω
+          · refine Or.inr ?_; simpa only [Set.mem_ofPred_eq, heq] using hω
+          · exact Or.inl heq
+    _ ≤ P {ω | f n ω ≠ g n ω} + P {ω | ε ≤ dist (f n ω) (l ω)} := measure_union_le _ _
+
+/-- Quarter-rate convergence in probability implies the event `¬ (g n ω ≤ 1)` has vanishing
+probability. -/
+theorem tendsto_measure_not_le_one_of_quarter_rate {P : Measure Ω} {g : ℕ → Ω → ℝ}
+    (hqr : TendstoInMeasure P (fun (n : ℕ) ω ↦ (n : ℝ) ^ ((1 : ℝ) / 4) * g n ω) atTop 0) :
+    Tendsto (fun n ↦ P {ω | ¬ g n ω ≤ 1}) atTop (𝓝 0) := by
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    ((tendstoInMeasure_iff_dist.mp hqr) 1 one_pos)
+    (Eventually.of_forall fun _ ↦ zero_le) (eventually_atTop.mpr ⟨1, fun n hn ↦ ?_⟩)
+  refine measure_mono fun ω hω ↦ ?_
+  have hlt : 1 < g n ω := lt_of_not_ge hω
+  have hrpow : 1 ≤ (n : ℝ) ^ ((1 : ℝ) / 4) :=
+    Real.one_le_rpow (Nat.one_le_cast.mpr hn) (by norm_num)
+  have hprod : (1 : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 4) * g n ω := by nlinarith [hrpow, hlt]
+  simp only [Set.mem_ofPred_eq, Real.dist_eq, Pi.zero_apply, sub_zero,
+    abs_of_nonneg (zero_le_one.trans hprod)]
+  exact hprod
+
 /-- Sum of two sequences converging in probability to constants converges to the sum. -/
 theorem tendstoInMeasure_add_const {P : Measure Ω}
     {l : Filter ℕ} {f g : ℕ → Ω → ℝ} {a b : ℝ}

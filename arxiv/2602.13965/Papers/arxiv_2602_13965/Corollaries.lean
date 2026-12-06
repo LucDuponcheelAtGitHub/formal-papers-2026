@@ -64,13 +64,13 @@ axioms on `EuclideanSpace ℝ (Fin n)`.
 
 - Section 3, Remark 3.3(iii) (lines 436–441): `exists_analyticAt_hasGradientLojasiewicz`,
   `localMin_stability_tfae_of_analyticAt`.
-- Section 3, Corollary 3.4 (`\label{HQ1}`, lines 446–498):
+- Section 3, Corollary 3.4 (lines 446–498):
   `isLocalMin_iff_isLocalMin_taylorPoly_of_hasHornLojasiewicz`,
   `isLocalMin_add_of_hasHornLojasiewicz`.
-- Section 3, Corollary 3.5 (`\label{HQ2}`, lines 502–522):
+- Section 3, Corollary 3.5 (lines 502–522):
   `isLocalMin_iff_isLocalMin_taylorPoly_singleton`,
   `isLocalMin_add_of_hasHornLojasiewicz_singleton`.
-- Section 3, Corollary 3.6 (`\label{HQ3}`, lines 526–547):
+- Section 3, Corollary 3.6 (lines 526–547):
   `hasGradientLojasiewicz_singleton_of_taylorPoly_isolated`,
   `isLocalMin_iff_isLocalMin_taylorPoly_of_taylorPoly_isolated`,
   `isLocalMin_add_of_taylorPoly_isolated`.
@@ -80,11 +80,12 @@ axioms on `EuclideanSpace ℝ (Fin n)`.
 ## Formalization Notes
 
 None (Corollary 3.6 uses the standard `j = 0 .. r - 1` `taylorPoly (r - 1) f xBar x = f xBar`
-convention documented in `Papers.arxiv-2602.13965.TaylorFlatness`, and Corollary 3.9 resolves the
-minor line-598 proof typo `dist(x, Σ)^r` for `‖∇f(x)‖^r`).
+convention documented in `Papers.arxiv_2602_13965.TaylorFlatness`, assumes `2 ≤ r` to exclude the
+degenerate `n = 0, r = 1` case, and Corollary 3.9 resolves the minor line-598 proof typo
+`dist(x, Σ)^r` for `‖∇f(x)‖^r`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Asymptotics Metric
 open scoped Topology NNReal ContDiff InnerProductSpace Pointwise Gradient
@@ -199,16 +200,25 @@ theorem localMin_stability_tfae_of_analyticAt {n : ℕ}
     (hf : AnalyticAt ℝ f xBar) (hV : IsOpen V) (hxV : xBar ∈ V)
     (hcrit : {x ∈ V | gradient f x = 0} ⊆ «Σ») (hmin : IsLocalMin f xBar) :
     ∃ m : ℕ, 1 ≤ m ∧ ∀ r : ℕ, m + 1 ≤ r →
-      ContDiffOn ℝ r f V →
       HasGradientLojasiewicz «Σ» r f xBar ∧
       IsFlatPerturbStable «Σ» r f xBar ∧
       HasValueLojasiewicz «Σ» r f xBar ∧
       HasMixedLojasiewicz «Σ» r f xBar ∧
       HasHornLojasiewicz «Σ» r f xBar := by
   obtain ⟨m, hm, hr_imp⟩ := exists_analyticAt_hasGradientLojasiewicz hf (hV.mem_nhds hxV) hcrit
-  refine ⟨m, hm, fun r hr hfr ↦ ?_⟩
+  obtain ⟨U₀, hU₀_nhds, hfU₀⟩ := hf.contDiffAt.contDiffOn (m := ∞) le_top (fun _ ↦ rfl)
+  obtain ⟨ρ, hρ, hball⟩ := Metric.mem_nhds_iff.1 (Filter.inter_mem hU₀_nhds (hV.mem_nhds hxV))
+  let U := Metric.ball xBar ρ
+  have hU : IsOpen U := Metric.isOpen_ball
+  have hxU : xBar ∈ U := Metric.mem_ball_self hρ
+  have hUV : U ⊆ V := hball.trans Set.inter_subset_right
+  have hcritU : {x ∈ U | gradient f x = 0} ⊆ «Σ» :=
+    fun x hx ↦ hcrit ⟨hUV hx.1, hx.2⟩
+  have hfU : ContDiffOn ℝ ∞ f U := hfU₀.mono (hball.trans Set.inter_subset_left)
+  refine ⟨m, hm, fun r hr ↦ ?_⟩
+  have hfr : ContDiffOn ℝ r f U := hfU.of_le (by simp)
   have hgrad := hr_imp r hr
-  have htfae := localMin_stability_tfae_of_two_le (by omega : 2 ≤ r) hV hxV hfr hcrit hmin
+  have htfae := localMin_stability_tfae_of_two_le (by omega : 2 ≤ r) hU hxU hfr hcritU hmin
   have hhorn : HasHornLojasiewicz «Σ» r f xBar := hgrad.hasHornLojasiewicz
   have hmix : HasMixedLojasiewicz «Σ» r f xBar := (htfae.out 3 4).2 hhorn
   have hval : HasValueLojasiewicz «Σ» r f xBar := (htfae.out 2 3).2 hmix
@@ -458,7 +468,7 @@ theorem isLocalMin_add_of_hasHornLojasiewicz_singleton {n r : ℕ} (hr : 1 ≤ r
 
 /-! ### Corollary 3.6: Isolated Leading Homogeneous Gradient Zero -/
 
-/-- **Corollary 3.6 (`\label{HQ3}`, gradient bound)**: if `2 ≤ r`, `f` is `C^r` at `xBar`,
+/-- **Corollary 3.6 (gradient bound)**: if `2 ≤ r`, `f` is `C^r` at `xBar`,
 `taylorPoly (r - 1) f xBar x = f xBar` for all `x`, and
 `gradient (taylorPoly r f xBar) x = 0 ↔ x = xBar`, then `HasGradientLojasiewicz {xBar} r f xBar`
 holds (i.e. `c * ‖x - xBar‖ ^ (r - 1) ≤ ‖gradient f x‖` near `xBar` for some `c > 0`). -/
@@ -539,7 +549,7 @@ theorem hasGradientLojasiewicz_singleton_of_taylorPoly_isolated {n r : ℕ} (hr 
   have h1 := hT_bd x
   linarith
 
-/-- **Corollary 3.6 (`\label{HQ3}`, Taylor determinacy)**: under the isolated leading homogeneous
+/-- **Corollary 3.6 (Taylor determinacy)**: under the isolated leading homogeneous
 gradient zero condition of `hasGradientLojasiewicz_singleton_of_taylorPoly_isolated`, `f` has a
 local minimum at `xBar` if and only if `taylorPoly r f xBar` has a local minimum at `xBar`. -/
 theorem isLocalMin_iff_isLocalMin_taylorPoly_of_taylorPoly_isolated {n r : ℕ} (hr : 2 ≤ r)
@@ -554,7 +564,7 @@ theorem isLocalMin_iff_isLocalMin_taylorPoly_of_taylorPoly_isolated {n r : ℕ} 
     ⟨c, hc, δ, hδ, 1, one_pos, fun x hx _ ↦ ?_⟩
   simpa [Metric.infDist_singleton, dist_eq_norm] using hbd x hx
 
-/-- **Corollary 3.6 (`\label{HQ3}`, perturbation stability)**: under the hypotheses of
+/-- **Corollary 3.6 (perturbation stability)**: under the hypotheses of
 `hasGradientLojasiewicz_singleton_of_taylorPoly_isolated`, if `f` has a local minimum at `xBar`,
 then there exists `ε₀ > 0` such that `f + h` has a local minimum at `xBar` whenever
 `∀ᶠ x in 𝓝 xBar, |h x - h xBar| ≤ ε₀ * ‖x - xBar‖ ^ r`. -/

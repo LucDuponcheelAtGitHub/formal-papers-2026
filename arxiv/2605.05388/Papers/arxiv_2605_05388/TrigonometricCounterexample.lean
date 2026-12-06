@@ -28,7 +28,7 @@ import TauCeti.Probability.Distributions.Uniform.AddCircle
 /-!
 # Trigonometric Sharpness Counterexample for Identically Distributed Pairs
 
-Formalizes Proposition `\label{p:id}` and equation `\eqref{e}` from
+Formalizes Proposition 3 and Equation (1) from
 Jnaneshwar Baslingker and Bálint Virág, *The Efron-Stein inequality for identically distributed
 pairs* (`arXiv:2605.05388`, `Efron-Stein.tex`, lines 105--133):
 for independent $X_1, \dots, X_n$ uniform on $[0, 2\pi]$ and
@@ -53,7 +53,7 @@ $E(Z_n - Z_0)^2 / \sum_{i=1}^n E(Z_i - Z_{i-1})^2$ converges to $n$ as $\varepsi
     `Papers.arxiv_2605_05388.measurable_modTwoPi`,
     `Papers.arxiv_2605_05388.measurePreserving_modTwoPi_add`,
     `Papers.arxiv_2605_05388.integral_cos_add_sq_uniformTwoPiMeasure`.
-* **Trigonometric counterexample (`\label{p:id}`, `\eqref{e}`)**:
+* **Trigonometric counterexample (Proposition 3, Equation (1))**:
   - `Papers.arxiv_2605_05388.sumSin`, `Papers.arxiv_2605_05388.sumSin_def`,
     `Papers.arxiv_2605_05388.sumSin_zero`, `Papers.arxiv_2605_05388.measurable_sumSin`.
   - `Papers.arxiv_2605_05388.identDistrib_modTwoPi`,
@@ -67,7 +67,7 @@ $E(Z_n - Z_0)^2 / \sum_{i=1}^n E(Z_i - Z_{i-1})^2$ converges to $n$ as $\varepsi
 ## Source correspondence
 
 * `Efron-Stein.tex`:
-  - Proposition `\label{p:id}` and equation `\eqref{e}` (lines 105--133):
+  - Proposition 3 and Equation (1) (lines 105--133):
     `Papers.arxiv_2605_05388.identDistrib_modTwoPi`,
     `Papers.arxiv_2605_05388.not_isExchangeablePair_modTwoPi`,
     `Papers.arxiv_2605_05388.iIndepFun_pair_modTwoPi`,
@@ -81,7 +81,7 @@ $E(Z_n - Z_0)^2 / \sum_{i=1}^n E(Z_i - Z_{i-1})^2$ converges to $n$ as $\varepsi
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05388
 
@@ -93,6 +93,7 @@ section UniformTwoPi
 
 /-- The uniform probability measure on the closed interval `[0, 2 * π]`, defined by conditioning
 Lebesgue measure on `Set.Icc 0 (2 * Real.pi)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def uniformTwoPiMeasure : Measure ℝ :=
   ProbabilityTheory.cond volume (Set.Icc 0 (2 * Real.pi))
 
@@ -139,6 +140,7 @@ theorem aemeasurable_of_map_eq_uniformTwoPiMeasure {Ω : Type*} [MeasurableSpace
   simp [Measure.dirac_apply' _ (measurableSet_singleton _)] at hsing
 
 /-- Reduction modulo `2 * π` onto `[0, 2 * π)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def modTwoPi (x : ℝ) : ℝ :=
   x - 2 * Real.pi * ⌊x / (2 * Real.pi)⌋
 
@@ -264,11 +266,12 @@ theorem integral_cos_add_sq_uniformTwoPiMeasure (θ : ℝ) :
 
 end UniformTwoPi
 
-/-! ### 2. Trigonometric Counterexample (`Proposition p:id`, eq `\eqref{e}`) -/
+/-! ### 2. Trigonometric Counterexample (Proposition 3, Equation (1)) -/
 
 section TrigonometricCounterexample
 
 /-- The sine-of-sum test function `f(x_1, ..., x_n) = sin(x_1 + ... + x_n)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sumSin {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   Real.sin (∑ i : Fin n, x i)
 
@@ -383,7 +386,7 @@ private lemma integral_cos_add_sq_of_indepFun {Ω : Type*} [MeasurableSpace Ω] 
     _ = 1 / 2 := by simp
 
 /-- Global squared discrepancy `E[(Z_n - Z_0)^2] = 2 sin^2(n ε)` for the trigonometric
-counterexample of Proposition `p:id`. -/
+counterexample of Proposition 3. -/
 theorem integral_trigonometric_last_sub_zero_sq {n : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {X : Fin n → Ω → ℝ}
     (hX_ind : iIndepFun X P) (hX_law : ∀ i, P.map (X i) = uniformTwoPiMeasure) (ε : ℝ) :
@@ -439,7 +442,7 @@ theorem integral_trigonometric_last_sub_zero_sq {n : ℕ} {Ω : Type*} [Measurab
   ring
 
 /-- Local step squared discrepancy `E[(Z_i - Z_{i-1})^2] = 2 sin^2(ε)` for each coordinate `i`
-in Proposition `p:id`. -/
+in Proposition 3. -/
 theorem integral_trigonometric_step_sq {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {X : Fin n → Ω → ℝ} (hX_ind : iIndepFun X P)
     (hX_law : ∀ i, P.map (X i) = uniformTwoPiMeasure) (ε : ℝ) (i : Fin n) :
@@ -517,7 +520,7 @@ theorem integral_trigonometric_step_sq {n : ℕ} {Ω : Type*} [MeasurableSpace �
   rw [integral_cos_add_sq_of_indepFun hind_sum.symm (hX_law i) hT_ae ε]
   ring
 
-/-- **Proposition `p:id`, equation `\eqref{e}`**: as `ε → 0`, the Efron--Stein ratio converges to
+/-- **Proposition 3, Equation (1)**: as `ε → 0`, the Efron--Stein ratio converges to
 `n`, showing the Cauchy--Schwarz factor `n` is sharp for independent identically distributed
 (non-exchangeable) pairs. -/
 theorem tendsto_trigonometric_efronStein_ratio {n : ℕ} [NeZero n] {Ω : Type*}
@@ -573,7 +576,7 @@ theorem tendsto_trigonometric_efronStein_ratio {n : ℕ} [NeZero n] {Ω : Type*}
     Fintype.card_fin, nsmul_eq_mul]
   field_simp [hn_ne, hε_ne, hsin_ne]
 
-/-- Concrete product-space witness for Proposition `p:id` on `Fin n → ℝ` equipped with the
+/-- Concrete product-space witness for Proposition 3 on `Fin n → ℝ` equipped with the
 product of `Papers.arxiv_2605_05388.uniformTwoPiMeasure`. -/
 theorem exists_trigonometric_sharpness_witness (n : ℕ) [NeZero n] :
     ∃ (P : Measure (Fin n → ℝ)) (X : Fin n → (Fin n → ℝ) → ℝ),

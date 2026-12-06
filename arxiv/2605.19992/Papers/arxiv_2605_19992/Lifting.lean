@@ -35,7 +35,7 @@ disturbances* (`arXiv:2605.19992v1`):
 3. **Quadratic lifting calculus**: `quadLift`, parabolic regularity preservation
    `isClassicalParabolicField_quadLift`, and bidirectional PDE equivalence
    `scalar_dr_quadLift_iff`.
-4. **Tracking error lift (Section 4.1, Eq. (14))**: `trackingBoundaryQ`, `trackingLiftH`,
+4. **Tracking error lift (Section 4.1, Eqs. (18)–(19))**: `trackingBoundaryQ`, `trackingLiftH`,
    `trackingLiftedPhi`, `trackingLiftedF`, `trackingLiftedInit`, bidirectional equivalence
    `trackingLiftedPhi_iff_isTrackingErrorSolution`, and compatibility lemma
    `trackingLiftedInit_compatibility`.
@@ -57,7 +57,7 @@ disturbances* (`arXiv:2605.19992v1`):
 
 ## Source correspondence
 
-* `MAS_arxive_0515.tex`, Section 4.1 (`\label{IV}`, lines
+* `MAS_arxive_0515.tex`, Section 4.1 (lines
   634–695) and compatibility conditions (Equations (11a)–(11b), lines 472–476).
 
 ## Formalization Notes
@@ -66,7 +66,7 @@ None in this module (see `Papers.arxiv_2605_19992.ExamplesAndErrata` and
 `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -86,7 +86,8 @@ def boundaryCouplingMatrix {N : ℕ} [NeZero N] (P : MASParams N) : Matrix (Fin 
 theorem boundaryCouplingMatrix_def {N : ℕ} [NeZero N] (P : MASParams N) :
     boundaryCouplingMatrix P =
       -P.l • (1 : Matrix (Fin N) (Fin N) ℝ) +
-        Matrix.of (fun i j ↦ if j = prevAgent i then P.k i else 0) := rfl
+        Matrix.of (fun i j ↦ if j = prevAgent i then P.k i else 0) := by
+  unfold boundaryCouplingMatrix; rfl
 
 @[simp] theorem boundaryCouplingMatrix_apply {N : ℕ} [NeZero N] (P : MASParams N) (i j : Fin N) :
     boundaryCouplingMatrix P i j =
@@ -95,6 +96,7 @@ theorem boundaryCouplingMatrix_def {N : ℕ} [NeZero N] (P : MASParams N) :
 
 theorem prevAgent_ne_self {N : ℕ} [NeZero N] (hN : 2 ≤ N) (i : Fin N) : prevAgent i ≠ i := by
   intro h
+  rw [prevAgent_def] at h
   have hval : (i.val + N - 1) % N = i.val := congrArg Fin.val h
   have hi := i.isLt
   rcases Nat.eq_zero_or_pos i.val with h0 | hpos
@@ -149,36 +151,36 @@ theorem sum_col_boundaryCouplingMatrix_neg {N : ℕ} [NeZero N] (P : MASParams N
 
 theorem InOperatorDomain.bc_right_mulVec {N : ℕ} [NeZero N] {P : MASParams N}
     {Φ : Fin N → ℝ → ℝ} (hΦ : InOperatorDomain P Φ) (i : Fin N) :
-    deriv (Φ i) 1 = (boundaryCouplingMatrix P).mulVec (fun j ↦ Φ j 1) i := by
+    derivWithin (Φ i) (Icc 0 1) 1 = (boundaryCouplingMatrix P).mulVec (fun j ↦ Φ j 1) i := by
   rw [boundaryCouplingMatrix_mulVec_apply, hΦ.bc_right i]
 
 /-- Classical spatial domain $D(\mathcal{A}_{\mathrm{ref}}) \cap C^2([0, 1])$ for the scalar
 homogeneous Dirichlet–Robin operator: $\psi(0) = 0$ and $\psi'(1) = -l \psi(1)$. -/
 structure InScalarDROperatorDomain {N : ℕ} (P : MASParams N) (ψ : ℝ → ℝ) : Prop where
-  /-- First-order spatial differentiability of $\psi$. -/
-  differentiable_x : Differentiable ℝ ψ
-  /-- Second-order spatial differentiability of $\psi$. -/
-  differentiable_xx : Differentiable ℝ (deriv ψ)
+  /-- First-order spatial differentiability of $\psi$ on $[0, 1]$. -/
+  differentiable_x : DifferentiableOn ℝ ψ (Icc 0 1)
+  /-- Second-order spatial differentiability of $\psi$ on $[0, 1]$. -/
+  differentiable_xx : DifferentiableOn ℝ (derivWithin ψ (Icc 0 1)) (Icc 0 1)
   /-- Continuity of $\psi''$ on $[0, 1]$. -/
-  continuousOn_xx : ContinuousOn (deriv (deriv ψ)) (Icc 0 1)
+  continuousOn_xx : ContinuousOn (derivWithin (derivWithin ψ (Icc 0 1)) (Icc 0 1)) (Icc 0 1)
   /-- Homogeneous left Dirichlet condition $\psi(0) = 0$. -/
   bc_left : ψ 0 = 0
   /-- Homogeneous right Robin condition $\psi'(1) = -l \psi(1)$. -/
-  bc_right : deriv ψ 1 = -P.l * ψ 1
+  bc_right : derivWithin ψ (Icc 0 1) 1 = -P.l * ψ 1
 
 /-- Classical spatial domain $D(\hat{\mathcal{A}}) \cap C^2([0, 1])$ for the scalar
 homogeneous Neumann–Robin observer operator: $\psi'(0) = 0$ and $\psi'(1) = -l \psi(1)$. -/
 structure InScalarNROperatorDomain {N : ℕ} (P : MASParams N) (ψ : ℝ → ℝ) : Prop where
-  /-- First-order spatial differentiability of $\psi$. -/
-  differentiable_x : Differentiable ℝ ψ
-  /-- Second-order spatial differentiability of $\psi$. -/
-  differentiable_xx : Differentiable ℝ (deriv ψ)
+  /-- First-order spatial differentiability of $\psi$ on $[0, 1]$. -/
+  differentiable_x : DifferentiableOn ℝ ψ (Icc 0 1)
+  /-- Second-order spatial differentiability of $\psi$ on $[0, 1]$. -/
+  differentiable_xx : DifferentiableOn ℝ (derivWithin ψ (Icc 0 1)) (Icc 0 1)
   /-- Continuity of $\psi''$ on $[0, 1]$. -/
-  continuousOn_xx : ContinuousOn (deriv (deriv ψ)) (Icc 0 1)
+  continuousOn_xx : ContinuousOn (derivWithin (derivWithin ψ (Icc 0 1)) (Icc 0 1)) (Icc 0 1)
   /-- Homogeneous left Neumann condition $\psi'(0) = 0$. -/
-  bc_left : deriv ψ 0 = 0
+  bc_left : derivWithin ψ (Icc 0 1) 0 = 0
   /-- Homogeneous right Robin condition $\psi'(1) = -l \psi(1)$. -/
-  bc_right : deriv ψ 1 = -P.l * ψ 1
+  bc_right : derivWithin ψ (Icc 0 1) 1 = -P.l * ψ 1
 
 /-- Classical solution predicate for a lifted scalar parabolic PDE with homogeneous
 Dirichlet–Robin boundary conditions $\phi(0, t) = 0$ and $\phi_x(1, t) = -l \phi(1, t)$. -/
@@ -222,7 +224,7 @@ $h(0, t) = h(1, t) = a(t)$ and $h_x(1, t) = b(t)$. -/
 def quadLift (a b : ℝ → ℝ) (x t : ℝ) : ℝ := a t + (x ^ 2 - x) * b t
 
 theorem quadLift_def (a b : ℝ → ℝ) (x t : ℝ) :
-    quadLift a b x t = a t + (x ^ 2 - x) * b t := rfl
+    quadLift a b x t = a t + (x ^ 2 - x) * b t := by unfold quadLift; rfl
 
 @[simp] theorem quadLift_zero (a b : ℝ → ℝ) (t : ℝ) : quadLift a b 0 t = a t := by
   dsimp [quadLift]; ring
@@ -236,18 +238,19 @@ theorem hasDerivAt_quadLift_x (a b : ℝ → ℝ) (x t : ℝ) :
     simpa [pow_one] using (hasDerivAt_pow 2 x).fun_sub (hasDerivAt_id x)
   exact ((hasDerivAt_const x (a t)).fun_add (h1.mul_const (b t))).congr_deriv (by ring)
 
-@[simp] theorem partialX_quadLift (a b : ℝ → ℝ) (x t : ℝ) :
+@[simp] theorem partialX_quadLift (a b : ℝ → ℝ) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) (t : ℝ) :
     partialX (quadLift a b) x t = (2 * x - 1) * b t :=
-  (hasDerivAt_quadLift_x a b x t).deriv
+  partialX_eq_of_hasDerivAt hx (hasDerivAt_quadLift_x a b x t)
 
-@[simp] theorem partialXX_quadLift (a b : ℝ → ℝ) (x t : ℝ) :
+@[simp] theorem partialXX_quadLift (a b : ℝ → ℝ) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) (t : ℝ) :
     partialXX (quadLift a b) x t = 2 * b t := by
-  have hd1 : deriv (fun y ↦ quadLift a b y t) = fun y ↦ (2 * y - 1) * b t :=
-    funext fun y ↦ (hasDerivAt_quadLift_x a b y t).deriv
-  rw [partialXX_def, hd1]
+  have hd1 : Set.EqOn (fun y ↦ partialX (quadLift a b) y t) (fun y ↦ (2 * y - 1) * b t)
+      (Icc 0 1) := fun y hy ↦ partialX_quadLift a b hy t
+  rw [partialXX_def, derivWithin_congr hd1 (hd1 hx)]
   have h1 : HasDerivAt (fun y : ℝ ↦ 2 * y - 1) 2 x := by
     simpa using ((hasDerivAt_id x).const_mul (2 : ℝ)).fun_sub (hasDerivAt_const x (1 : ℝ))
-  exact ((h1.mul_const (b t)).congr_deriv (by ring)).deriv
+  exact ((h1.mul_const (b t)).congr_deriv (by ring)).hasDerivWithinAt.derivWithin
+    (uniqueDiffOn_Icc zero_lt_one x hx)
 
 private lemma continuousOn_comp_qBarInfty {f : ℝ → ℝ} (hf : ContinuousOn f (Ici 0)) :
     ContinuousOn (fun p : ℝ × ℝ ↦ f p.2) qBarInfty :=
@@ -257,44 +260,39 @@ private lemma continuousOn_comp_qBarInfty {f : ℝ → ℝ} (hf : ContinuousOn f
 C^1([0, \infty))$. -/
 theorem isClassicalParabolicField_quadLift {a b : ℝ → ℝ}
     (ha_cont : ContinuousOn a (Ici 0)) (hb_cont : ContinuousOn b (Ici 0))
-    (ha_diff : Differentiable ℝ a) (hb_diff : Differentiable ℝ b)
-    (ha_dcont : ContinuousOn (deriv a) (Ici 0))
-    (hb_dcont : ContinuousOn (deriv b) (Ici 0)) :
+    (ha_diff : DifferentiableOn ℝ a (Ici 0)) (hb_diff : DifferentiableOn ℝ b (Ici 0))
+    (ha_dcont : ContinuousOn (derivWithin a (Ici 0)) (Ici 0))
+    (hb_dcont : ContinuousOn (derivWithin b (Ici 0)) (Ici 0)) :
     IsClassicalParabolicField (quadLift a b) where
   continuousOn := by
     have hpoly : ContinuousOn (fun p : ℝ × ℝ ↦ p.1 ^ 2 - p.1) qBarInfty :=
       (continuousOn_fst.pow 2).fun_sub continuousOn_fst
     exact (continuousOn_comp_qBarInfty ha_cont).fun_add
       (hpoly.fun_mul (continuousOn_comp_qBarInfty hb_cont))
-  differentiable_x t x := (hasDerivAt_quadLift_x a b x t).differentiableAt
-  differentiable_xx t := by
-    have hd1 : deriv (fun y ↦ quadLift a b y t) = fun y ↦ (2 * y - 1) * b t :=
-      funext fun y ↦ (hasDerivAt_quadLift_x a b y t).deriv
-    rw [hd1]
-    exact (((differentiable_id.const_mul 2).fun_sub (differentiable_const 1))).mul_const (b t)
-  differentiable_t x := (ha_diff.fun_add (hb_diff.const_mul (x ^ 2 - x)))
-  continuousOn_partialX := by
-    rw [show Function.uncurry (partialX (quadLift a b)) =
-        fun p : ℝ × ℝ ↦ (2 * p.1 - 1) * b p.2 from
-      funext fun ⟨x, t⟩ ↦ partialX_quadLift a b x t]
-    exact ((continuousOn_fst.const_mul 2).fun_sub continuousOn_const).fun_mul
-      (continuousOn_comp_qBarInfty hb_cont)
-  continuousOn_partialXX := by
-    rw [show Function.uncurry (partialXX (quadLift a b)) =
-        fun p : ℝ × ℝ ↦ 2 * b p.2 from
-      funext fun ⟨x, t⟩ ↦ partialXX_quadLift a b x t]
-    exact (continuousOn_comp_qBarInfty hb_cont).const_mul 2
+  differentiable_x t _ := fun x _ ↦
+    (hasDerivAt_quadLift_x a b x t).differentiableAt.differentiableWithinAt
+  differentiable_xx t _ := by
+    have hd1 : Set.EqOn (fun y ↦ partialX (quadLift a b) y t) (fun y ↦ (2 * y - 1) * b t)
+        (Icc 0 1) := fun y hy ↦ partialX_quadLift a b hy t
+    exact (((((differentiable_id.const_mul 2).fun_sub (differentiable_const 1))).mul_const
+      (b t)).differentiableOn).congr hd1
+  differentiable_t x _ := (ha_diff.fun_add (hb_diff.const_mul (x ^ 2 - x)))
+  continuousOn_partialX :=
+    (((continuousOn_fst.const_mul 2).fun_sub continuousOn_const).fun_mul
+      (continuousOn_comp_qBarInfty hb_cont)).congr fun ⟨x, t⟩ ⟨hx, _⟩ ↦
+      partialX_quadLift a b hx t
+  continuousOn_partialXX :=
+    ((continuousOn_comp_qBarInfty hb_cont).const_mul 2).congr fun ⟨x, t⟩ ⟨hx, _⟩ ↦
+      partialXX_quadLift a b hx t
   continuousOn_partialT := by
-    have ht_eq : Function.uncurry (partialT (quadLift a b)) =
-        fun p : ℝ × ℝ ↦ deriv a p.2 + (p.1 ^ 2 - p.1) * deriv b p.2 := by
-      ext ⟨x, t⟩; dsimp only [Function.uncurry]; rw [partialT_def]
-      exact ((ha_diff t).hasDerivAt.fun_add
-        ((hb_diff t).hasDerivAt.const_mul (x ^ 2 - x))).deriv
-    rw [ht_eq]
     have hpoly : ContinuousOn (fun p : ℝ × ℝ ↦ p.1 ^ 2 - p.1) qBarInfty :=
       (continuousOn_fst.pow 2).fun_sub continuousOn_fst
-    exact (continuousOn_comp_qBarInfty ha_dcont).fun_add
-      (hpoly.fun_mul (continuousOn_comp_qBarInfty hb_dcont))
+    refine ((continuousOn_comp_qBarInfty ha_dcont).fun_add
+      (hpoly.fun_mul (continuousOn_comp_qBarInfty hb_dcont))).congr fun ⟨x, t⟩ ⟨_, ht⟩ ↦ ?_
+    dsimp only [Function.uncurry]; rw [partialT_def]
+    exact ((ha_diff t ht).hasDerivWithinAt.fun_add
+      ((hb_diff t ht).hasDerivWithinAt.const_mul (x ^ 2 - x))).derivWithin
+      (uniqueDiffOn_Ici 0 t ht)
 
 /-- Generic quadratic lifting equivalence reducing a nonhomogeneous scalar Dirichlet–Robin parabolic
 PDE $u(0, t) = a(t)$, $u_x(1, t) = -l u(1, t) + g(t)$ to `IsLiftedScalarDRSolution`. -/
@@ -306,9 +304,9 @@ theorem scalar_dr_quadLift_iff {N : ℕ} (P : MASParams N)
     (hF : F = fun x t ↦ src x t + P.α * partialXX H x t - P.lam * H x t - partialT H x t)
     (hphi₀ : phi₀ = fun x ↦ u₀ x - H x 0)
     (ha_cont : ContinuousOn a (Ici 0)) (hg_cont : ContinuousOn g (Ici 0))
-    (ha_diff : Differentiable ℝ a) (hg_diff : Differentiable ℝ g)
-    (ha_dcont : ContinuousOn (deriv a) (Ici 0))
-    (hg_dcont : ContinuousOn (deriv g) (Ici 0)) :
+    (ha_diff : DifferentiableOn ℝ a (Ici 0)) (hg_diff : DifferentiableOn ℝ g (Ici 0))
+    (ha_dcont : ContinuousOn (derivWithin a (Ici 0)) (Ici 0))
+    (hg_dcont : ContinuousOn (derivWithin g (Ici 0)) (Ici 0)) :
     (IsClassicalParabolicField u ∧
       (∀ x ∈ Ioo (0 : ℝ) 1, ∀ t : ℝ, 0 < t →
         partialT u x t = P.α * partialXX u x t - P.lam * u x t + src x t) ∧
@@ -318,19 +316,19 @@ theorem scalar_dr_quadLift_iff {N : ℕ} (P : MASParams N)
     IsLiftedScalarDRSolution P phi F phi₀ := by
   let b : ℝ → ℝ := fun s ↦ -P.l * a s + g s
   have hb_cont : ContinuousOn b (Ici 0) := (ha_cont.const_mul (-P.l)).fun_add hg_cont
-  have hb_diff : Differentiable ℝ b := (ha_diff.const_mul (-P.l)).fun_add hg_diff
-  have hb_dcont : ContinuousOn (deriv b) (Ici 0) := by
-    have heq : deriv b = fun s ↦ -P.l * deriv a s + deriv g s := funext fun s ↦ by
-      change deriv (fun y ↦ -P.l * a y + g y) s = _
-      rw [deriv_fun_add ((ha_diff s).const_mul (-P.l)) (hg_diff s),
-        deriv_const_mul _ (ha_diff s)]
-    rw [heq]; exact (ha_dcont.const_mul (-P.l)).fun_add hg_dcont
+  have hb_diff : DifferentiableOn ℝ b (Ici 0) := (ha_diff.const_mul (-P.l)).fun_add hg_diff
+  have hb_dcont : ContinuousOn (derivWithin b (Ici 0)) (Ici 0) :=
+    ((ha_dcont.const_mul (-P.l)).fun_add hg_dcont).congr fun s hs ↦ by
+      have ha1 := (ha_diff s hs).const_mul (-P.l)
+      have hb1 := hg_diff s hs
+      dsimp only [b]
+      rw [derivWithin_fun_add ha1 hb1, derivWithin_const_mul _ (ha_diff s hs)]
   have hH_reg : IsClassicalParabolicField H := by
     rw [hH]
     exact isClassicalParabolicField_quadLift ha_cont hb_cont ha_diff hb_diff ha_dcont hb_dcont
   have hH0 : ∀ t, H 0 t = a t := fun t ↦ by rw [hH, quadLift_zero]
   have hH1 : ∀ t, partialX H 1 t = -P.l * H 1 t + g t := fun t ↦ by
-    rw [hH, partialX_quadLift, quadLift_one]; ring
+    rw [hH, partialX_quadLift a _ ⟨zero_le_one, le_rfl⟩, quadLift_one]; ring
   have hphi_at : ∀ x t, phi x t = u x t - H x t := fun x t ↦ congrFun (congrFun hphi x) t
   have hF_at : ∀ x t, F x t =
       src x t + P.α * partialXX H x t - P.lam * H x t - partialT H x t :=
@@ -341,10 +339,13 @@ theorem scalar_dr_quadLift_iff {N : ℕ} (P : MASParams N)
     refine
       { regularity := by rw [hphi]; exact hreg.sub hH_reg
         pde := fun x hx t ht ↦ by
-          rw [hphi, hF, partialT_sub hreg hH_reg, partialXX_sub hreg hH_reg, hpde x hx t ht]; ring
+          rw [hphi, hF, partialT_sub hreg hH_reg (Ioo_subset_Icc_self hx) ht.le,
+            partialXX_sub hreg hH_reg (Ioo_subset_Icc_self hx) ht.le, hpde x hx t ht]; ring
         bc_left := fun t ht ↦ by rw [hphi_at, hbc0 t ht, hH0 t, sub_self]
         bc_right := fun t ht ↦ by
-          rw [hphi_at 1 t, hphi, partialX_sub hreg.differentiable_x hH_reg.differentiable_x,
+          rw [hphi_at 1 t, hphi,
+            partialX_sub (hreg.differentiable_x t ht.le) (hH_reg.differentiable_x t ht.le)
+              ⟨zero_le_one, le_rfl⟩,
             hbc1 t ht, hH1 t]
           ring
         ic := fun x hx ↦ by rw [hphi_at, hphi0_at, hic x hx] }
@@ -354,9 +355,9 @@ theorem scalar_dr_quadLift_iff {N : ℕ} (P : MASParams N)
     refine ⟨hreg, ?_, ?_, ?_, ?_⟩
     · intro x hx t ht
       have hdT : partialT u x t = partialT phi x t + partialT H x t := by
-        rw [hu_eq, partialT_add hlift.regularity hH_reg]
+        rw [hu_eq, partialT_add hlift.regularity hH_reg (Ioo_subset_Icc_self hx) ht.le]
       have hdXX : partialXX u x t = partialXX phi x t + partialXX H x t := by
-        rw [hu_eq, partialXX_add hlift.regularity hH_reg]
+        rw [hu_eq, partialXX_add hlift.regularity hH_reg (Ioo_subset_Icc_self hx) ht.le]
       have hux : u x t = phi x t + H x t := by rw [hphi_at]; ring
       rw [hdT, hdXX, hlift.pde x hx t ht, hF_at, hux]
       ring
@@ -366,7 +367,8 @@ theorem scalar_dr_quadLift_iff {N : ℕ} (P : MASParams N)
     · intro t ht
       have h1 := hlift.bc_right t ht
       have hd : partialX u 1 t = partialX (fun x s ↦ phi x s + H x s) 1 t := by rw [← hu_eq]
-      rw [hd, partialX_add hlift.regularity.differentiable_x hH_reg.differentiable_x, h1, hH1 t]
+      rw [hd, partialX_add (hlift.regularity.differentiable_x t ht.le)
+          (hH_reg.differentiable_x t ht.le) ⟨zero_le_one, le_rfl⟩, h1, hH1 t]
       have hu1 : phi 1 t + H 1 t = u 1 t := by rw [hphi_at]; ring
       rw [← hu1]; ring
     · intro x hx
@@ -383,7 +385,8 @@ def trackingBoundaryQ {N : ℕ} (q d₀ : Fin N → ℝ → ℝ) (qHat : Fin N �
 
 theorem trackingBoundaryQ_def {N : ℕ} (q d₀ : Fin N → ℝ → ℝ) (qHat : Fin N → ℝ → ℝ → ℝ)
     (i : Fin N) (t : ℝ) :
-    trackingBoundaryQ q d₀ qHat i t = q i t + d₀ i t - qHat i 0 t := rfl
+    trackingBoundaryQ q d₀ qHat i t = q i t + d₀ i t - qHat i 0 t := by
+  unfold trackingBoundaryQ; rfl
 
 /-- Exact paper tracking-error boundary lifting function
 $h_i(x, t) := Q_i(t) + (x^2 - x)\big((B Q(t))_i + d_1^{(i)}(t)\big)$ (Section 4.1, line 658). -/
@@ -420,25 +423,25 @@ theorem trackingLiftH_def {N : ℕ} [NeZero N] (P : MASParams N)
       trackingBoundaryQ q d₀ qHat i t +
         (x ^ 2 - x) *
           ((boundaryCouplingMatrix P).mulVec (fun j ↦ trackingBoundaryQ q d₀ qHat j t) i +
-            d₁ i t) := rfl
+            d₁ i t) := by unfold trackingLiftH; rfl
 
 theorem trackingLiftedPhi_def {N : ℕ} [NeZero N] (P : MASParams N)
     (uTilde qHat : Fin N → ℝ → ℝ → ℝ) (q d₀ d₁ : Fin N → ℝ → ℝ) (i : Fin N) (x t : ℝ) :
     trackingLiftedPhi P uTilde qHat q d₀ d₁ i x t =
-      uTilde i x t - trackingLiftH P q d₀ d₁ qHat i x t := rfl
+      uTilde i x t - trackingLiftH P q d₀ d₁ qHat i x t := by unfold trackingLiftedPhi; rfl
 
 theorem trackingLiftedF_def {N : ℕ} [NeZero N] (P : MASParams N)
     (qHat f : Fin N → ℝ → ℝ → ℝ) (q d₀ d₁ : Fin N → ℝ → ℝ) (i : Fin N) (x t : ℝ) :
     trackingLiftedF P qHat f q d₀ d₁ i x t =
       f i x t + P.α * partialXX (trackingLiftH P q d₀ d₁ qHat i) x t -
         P.lam * trackingLiftH P q d₀ d₁ qHat i x t -
-        partialT (trackingLiftH P q d₀ d₁ qHat i) x t := rfl
+        partialT (trackingLiftH P q d₀ d₁ qHat i) x t := by unfold trackingLiftedF; rfl
 
 theorem trackingLiftedInit_def {N : ℕ} [NeZero N] (P : MASParams N)
     (uTilde₀ : Fin N → ℝ → ℝ) (q d₀ d₁ : Fin N → ℝ → ℝ) (qHat : Fin N → ℝ → ℝ → ℝ)
     (i : Fin N) (x : ℝ) :
     trackingLiftedInit P uTilde₀ q d₀ d₁ qHat i x =
-      uTilde₀ i x - trackingLiftH P q d₀ d₁ qHat i x 0 := rfl
+      uTilde₀ i x - trackingLiftH P q d₀ d₁ qHat i x 0 := by unfold trackingLiftedInit; rfl
 
 private lemma trackingLiftH_eq_quadLift {N : ℕ} [NeZero N] (P : MASParams N)
     (q d₀ d₁ : Fin N → ℝ → ℝ) (qHat : Fin N → ℝ → ℝ → ℝ) (i : Fin N) :
@@ -463,8 +466,8 @@ private lemma trackingLiftH_eq_quadLift {N : ℕ} [NeZero N] (P : MASParams N)
       -P.l * trackingLiftH P q d₀ d₁ qHat i 1 t +
         P.k i * trackingLiftH P q d₀ d₁ qHat (prevAgent i) 1 t + d₁ i t := by
   rw [trackingLiftH_one, trackingLiftH_one]
-  rw [trackingLiftH_eq_quadLift, partialX_quadLift, boundaryCouplingMatrix_mulVec_apply,
-    trackingBoundaryQ_def, trackingBoundaryQ_def]; ring
+  rw [trackingLiftH_eq_quadLift, partialX_quadLift _ _ ⟨zero_le_one, le_rfl⟩,
+    boundaryCouplingMatrix_mulVec_apply, trackingBoundaryQ_def, trackingBoundaryQ_def]; ring
 
 /-- Regularity of the quadratic tracking-error boundary lifting function $h_i$ under $C^1$
 boundary disturbances and classical observer states. -/
@@ -473,33 +476,36 @@ theorem trackingLiftH_regularity {N : ℕ} [NeZero N] (P : MASParams N)
     (hq_cont : ∀ i, ContinuousOn (q i) (Ici 0))
     (hd₀_cont : ∀ i, ContinuousOn (d₀ i) (Ici 0))
     (hd₁_cont : ∀ i, ContinuousOn (d₁ i) (Ici 0))
-    (hq_diff : ∀ i, Differentiable ℝ (q i))
-    (hd₀_diff : ∀ i, Differentiable ℝ (d₀ i))
-    (hd₁_diff : ∀ i, Differentiable ℝ (d₁ i))
-    (hq_dcont : ∀ i, ContinuousOn (deriv (q i)) (Ici 0))
-    (hd₀_dcont : ∀ i, ContinuousOn (deriv (d₀ i)) (Ici 0))
-    (hd₁_dcont : ∀ i, ContinuousOn (deriv (d₁ i)) (Ici 0))
+    (hq_diff : ∀ i, DifferentiableOn ℝ (q i) (Ici 0))
+    (hd₀_diff : ∀ i, DifferentiableOn ℝ (d₀ i) (Ici 0))
+    (hd₁_diff : ∀ i, DifferentiableOn ℝ (d₁ i) (Ici 0))
+    (hq_dcont : ∀ i, ContinuousOn (derivWithin (q i) (Ici 0)) (Ici 0))
+    (hd₀_dcont : ∀ i, ContinuousOn (derivWithin (d₀ i) (Ici 0)) (Ici 0))
+    (hd₁_dcont : ∀ i, ContinuousOn (derivWithin (d₁ i) (Ici 0)) (Ici 0))
     (hqHat_reg : ∀ i, IsClassicalParabolicField (qHat i)) (i : Fin N) :
     IsClassicalParabolicField (trackingLiftH P q d₀ d₁ qHat i) := by
+  have hx0 : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
   have hqHat0_cont : ∀ j, ContinuousOn (fun s ↦ qHat j 0 s) (Ici 0) := fun j ↦
     (hqHat_reg j).continuousOn.comp (continuousOn_const.prodMk continuousOn_id)
-      fun s hs ↦ ⟨⟨le_rfl, zero_le_one⟩, hs⟩
-  have hqHat0_diff : ∀ j, Differentiable ℝ (fun s ↦ qHat j 0 s) := fun j ↦
-    (hqHat_reg j).differentiable_t 0
-  have hqHat0_dcont : ∀ j, ContinuousOn (deriv (fun s ↦ qHat j 0 s)) (Ici 0) := fun j ↦
-    (hqHat_reg j).continuousOn_partialT.comp (continuousOn_const.prodMk continuousOn_id)
-      fun s hs ↦ ⟨⟨le_rfl, zero_le_one⟩, hs⟩
+      fun s hs ↦ ⟨hx0, hs⟩
+  have hqHat0_diff : ∀ j, DifferentiableOn ℝ (fun s ↦ qHat j 0 s) (Ici 0) := fun j ↦
+    (hqHat_reg j).differentiable_t 0 hx0
+  have hqHat0_dcont : ∀ j, ContinuousOn (derivWithin (fun s ↦ qHat j 0 s) (Ici 0)) (Ici 0) :=
+    fun j ↦ by
+      rw [show derivWithin (fun s ↦ qHat j 0 s) (Ici 0) = fun s ↦ partialT (qHat j) 0 s from
+        funext fun _ ↦ (partialT_def _ _ _).symm]
+      exact (hqHat_reg j).continuousOn_partialT.comp (continuousOn_const.prodMk continuousOn_id)
+        fun s hs ↦ ⟨hx0, hs⟩
   have hQ_cont : ∀ j, ContinuousOn (trackingBoundaryQ q d₀ qHat j) (Ici 0) := fun j ↦
     ((hq_cont j).fun_add (hd₀_cont j)).fun_sub (hqHat0_cont j)
-  have hQ_diff : ∀ j, Differentiable ℝ (trackingBoundaryQ q d₀ qHat j) := fun j ↦
+  have hQ_diff : ∀ j, DifferentiableOn ℝ (trackingBoundaryQ q d₀ qHat j) (Ici 0) := fun j ↦
     ((hq_diff j).fun_add (hd₀_diff j)).fun_sub (hqHat0_diff j)
-  have hQ_dcont : ∀ j, ContinuousOn (deriv (trackingBoundaryQ q d₀ qHat j)) (Ici 0) := fun j ↦ by
-    have heq : deriv (trackingBoundaryQ q d₀ qHat j) =
-        fun s ↦ deriv (q j) s + deriv (d₀ j) s - deriv (fun t ↦ qHat j 0 t) s := by
-      ext s; change deriv (fun t ↦ q j t + d₀ j t - qHat j 0 t) s = _
-      rw [deriv_fun_sub ((hq_diff j s).fun_add (hd₀_diff j s)) (hqHat0_diff j s),
-        deriv_fun_add (hq_diff j s) (hd₀_diff j s)]
-    rw [heq]; exact ((hq_dcont j).fun_add (hd₀_dcont j)).fun_sub (hqHat0_dcont j)
+  have hQ_dcont : ∀ j, ContinuousOn (derivWithin (trackingBoundaryQ q d₀ qHat j) (Ici 0)) (Ici 0) :=
+    fun j ↦ (((hq_dcont j).fun_add (hd₀_dcont j)).fun_sub (hqHat0_dcont j)).congr fun s hs ↦ by
+      change derivWithin (fun t ↦ q j t + d₀ j t - qHat j 0 t) (Ici 0) s = _
+      rw [derivWithin_fun_sub ((hq_diff j s hs).fun_add (hd₀_diff j s hs))
+          (hqHat0_diff j s hs),
+        derivWithin_fun_add (hq_diff j s hs) (hd₀_diff j s hs)]
   let b : ℝ → ℝ := fun s ↦
     (boundaryCouplingMatrix P).mulVec (fun j ↦ trackingBoundaryQ q d₀ qHat j s) i + d₁ i s
   have hb_eq : b = fun s ↦ -P.l * trackingBoundaryQ q d₀ qHat i s +
@@ -509,43 +515,41 @@ theorem trackingLiftH_regularity {N : ℕ} [NeZero N] (P : MASParams N)
     rw [hb_eq]
     exact (((hQ_cont i).const_mul (-P.l)).fun_add
       ((hQ_cont (prevAgent i)).const_mul (P.k i))).fun_add (hd₁_cont i)
-  have hb_diff : Differentiable ℝ b := by
+  have hb_diff : DifferentiableOn ℝ b (Ici 0) := by
     rw [hb_eq]
     exact (((hQ_diff i).const_mul (-P.l)).fun_add
       ((hQ_diff (prevAgent i)).const_mul (P.k i))).fun_add (hd₁_diff i)
-  have hb_dcont : ContinuousOn (deriv b) (Ici 0) := by
-    have heq : deriv b = fun s ↦ -P.l * deriv (trackingBoundaryQ q d₀ qHat i) s +
-        P.k i * deriv (trackingBoundaryQ q d₀ qHat (prevAgent i)) s + deriv (d₁ i) s := by
-      ext s; rw [hb_eq]
-      have h1 : DifferentiableAt ℝ (fun t ↦ -P.l * trackingBoundaryQ q d₀ qHat i t) s :=
-        (hQ_diff i s).const_mul (-P.l)
-      have h2 : DifferentiableAt ℝ
-          (fun t ↦ P.k i * trackingBoundaryQ q d₀ qHat (prevAgent i) t) s :=
-        (hQ_diff (prevAgent i) s).const_mul (P.k i)
-      rw [deriv_fun_add (h1.fun_add h2) (hd₁_diff i s), deriv_fun_add h1 h2,
-        deriv_const_mul _ (hQ_diff i s), deriv_const_mul _ (hQ_diff (prevAgent i) s)]
-    rw [heq]
-    exact (((hQ_dcont i).const_mul (-P.l)).fun_add
-      ((hQ_dcont (prevAgent i)).const_mul (P.k i))).fun_add (hd₁_dcont i)
+  have hb_dcont : ContinuousOn (derivWithin b (Ici 0)) (Ici 0) :=
+    (((hQ_dcont i).const_mul (-P.l)).fun_add
+      ((hQ_dcont (prevAgent i)).const_mul (P.k i))).fun_add (hd₁_dcont i) |>.congr fun s hs ↦ by
+      rw [hb_eq]
+      have h1 : DifferentiableWithinAt ℝ (fun t ↦ -P.l * trackingBoundaryQ q d₀ qHat i t)
+          (Ici 0) s := (hQ_diff i s hs).const_mul (-P.l)
+      have h2 : DifferentiableWithinAt ℝ
+          (fun t ↦ P.k i * trackingBoundaryQ q d₀ qHat (prevAgent i) t) (Ici 0) s :=
+        (hQ_diff (prevAgent i) s hs).const_mul (P.k i)
+      rw [derivWithin_fun_add (h1.fun_add h2) (hd₁_diff i s hs), derivWithin_fun_add h1 h2,
+        derivWithin_const_mul _ (hQ_diff i s hs),
+        derivWithin_const_mul _ (hQ_diff (prevAgent i) s hs)]
   rw [trackingLiftH_eq_quadLift]
   exact isClassicalParabolicField_quadLift (hQ_cont i) hb_cont (hQ_diff i) hb_diff (hQ_dcont i)
     hb_dcont
 
 /-- Bidirectional equivalence between classical solutions `IsTrackingErrorSolution` of Equation (9)
-and classical lifted solutions `IsLiftedTrackingSolution` of Equation (14), together with spatial
-operator-domain membership $\Phi(\cdot, t) \in D(\mathcal{A})$ for all $t > 0$ (Theorem 4.1
-lifting). -/
+and classical lifted solutions `IsLiftedTrackingSolution` of the Section 4.1 lifted system,
+together with spatial operator-domain membership $\Phi(\cdot, t) \in D(\mathcal{A})$ for all
+$t > 0$ (Theorem 4.1 lifting). -/
 theorem trackingLiftedPhi_iff_isTrackingErrorSolution {N : ℕ} [NeZero N] (P : MASParams N)
     {uTilde qHat f : Fin N → ℝ → ℝ → ℝ} {q d₀ d₁ uTilde₀ : Fin N → ℝ → ℝ}
     (hq_cont : ∀ i, ContinuousOn (q i) (Ici 0))
     (hd₀_cont : ∀ i, ContinuousOn (d₀ i) (Ici 0))
     (hd₁_cont : ∀ i, ContinuousOn (d₁ i) (Ici 0))
-    (hq_diff : ∀ i, Differentiable ℝ (q i))
-    (hd₀_diff : ∀ i, Differentiable ℝ (d₀ i))
-    (hd₁_diff : ∀ i, Differentiable ℝ (d₁ i))
-    (hq_dcont : ∀ i, ContinuousOn (deriv (q i)) (Ici 0))
-    (hd₀_dcont : ∀ i, ContinuousOn (deriv (d₀ i)) (Ici 0))
-    (hd₁_dcont : ∀ i, ContinuousOn (deriv (d₁ i)) (Ici 0))
+    (hq_diff : ∀ i, DifferentiableOn ℝ (q i) (Ici 0))
+    (hd₀_diff : ∀ i, DifferentiableOn ℝ (d₀ i) (Ici 0))
+    (hd₁_diff : ∀ i, DifferentiableOn ℝ (d₁ i) (Ici 0))
+    (hq_dcont : ∀ i, ContinuousOn (derivWithin (q i) (Ici 0)) (Ici 0))
+    (hd₀_dcont : ∀ i, ContinuousOn (derivWithin (d₀ i) (Ici 0)) (Ici 0))
+    (hd₁_dcont : ∀ i, ContinuousOn (derivWithin (d₁ i) (Ici 0)) (Ici 0))
     (hqHat_reg : ∀ i, IsClassicalParabolicField (qHat i)) :
     IsTrackingErrorSolution P uTilde qHat f q d₀ d₁ uTilde₀ ↔
       IsLiftedTrackingSolution P
@@ -569,26 +573,37 @@ theorem trackingLiftedPhi_iff_isTrackingErrorSolution {N : ℕ} [NeZero N] (P : 
         (trackingLiftedInit P uTilde₀ q d₀ d₁ qHat) :=
       { regularity := hreg
         pde := fun i x hx t ht ↦ by
-          rw [hphi_eq i, partialT_sub (hsol.regularity i) (hH_reg i),
-            partialXX_sub (hsol.regularity i) (hH_reg i), hsol.pde i x hx t ht,
-            trackingLiftedF_def]; ring
+          rw [hphi_eq i, partialT_sub (hsol.regularity i) (hH_reg i) (Ioo_subset_Icc_self hx) ht.le,
+            partialXX_sub (hsol.regularity i) (hH_reg i) (Ioo_subset_Icc_self hx) ht.le,
+            hsol.pde i x hx t ht, trackingLiftedF_def]; ring
         bc_left := fun i t ht ↦ by
           rw [trackingLiftedPhi_def, hsol.bc_left i t ht, trackingLiftH_zero, sub_self]
         bc_right := fun i t ht ↦ by
           rw [trackingLiftedPhi_def, trackingLiftedPhi_def, hphi_eq i,
-            partialX_sub (hsol.regularity i).differentiable_x (hH_reg i).differentiable_x,
+            partialX_sub ((hsol.regularity i).differentiable_x t ht.le)
+              ((hH_reg i).differentiable_x t ht.le) ⟨zero_le_one, le_rfl⟩,
             hsol.bc_right i t ht, partialX_trackingLiftH_one, trackingLiftH_one, trackingLiftH_one]
           ring
         ic := fun i x hx ↦ by
           rw [trackingLiftedPhi_def, trackingLiftedInit_def, hsol.ic i x hx] }
     refine ⟨hlift, fun t ht ↦
-      { differentiable_x := fun i ↦ (hlift.regularity i).differentiable_x t
-        differentiable_xx := fun i ↦ (hlift.regularity i).differentiable_xx t
-        continuousOn_xx := fun i ↦
-          (hlift.regularity i).continuousOn_partialXX.comp
+      { differentiable_x := fun i ↦ (hlift.regularity i).differentiable_x t ht.le
+        differentiable_xx := fun i ↦ by
+          rw [show derivWithin (fun x ↦ trackingLiftedPhi P uTilde qHat q d₀ d₁ i x t) (Icc 0 1) =
+              fun y ↦ partialX (trackingLiftedPhi P uTilde qHat q d₀ d₁ i) y t from
+            funext fun _ ↦ (partialX_def _ _ _).symm]
+          exact (hlift.regularity i).differentiable_xx t ht.le
+        continuousOn_xx := fun i ↦ by
+          rw [show derivWithin (derivWithin (fun x ↦
+                trackingLiftedPhi P uTilde qHat q d₀ d₁ i x t) (Icc 0 1)) (Icc 0 1) =
+              fun x ↦ partialXX (trackingLiftedPhi P uTilde qHat q d₀ d₁ i) x t from
+            funext fun _ ↦ by
+              rw [partialXX_def]; congr 1; exact funext fun _ ↦ (partialX_def _ _ _).symm]
+          exact (hlift.regularity i).continuousOn_partialXX.comp
             (continuousOn_id.prodMk continuousOn_const) fun x hx ↦ ⟨hx, ht.le⟩
         bc_left := fun i ↦ hlift.bc_left i t ht
-        bc_right := fun i ↦ hlift.bc_right i t ht }⟩
+        bc_right := fun i ↦ by
+          simpa only [← partialX_def] using hlift.bc_right i t ht }⟩
   · rintro ⟨hlift, _⟩
     have hu_eq : ∀ i, uTilde i = fun x t ↦
         trackingLiftedPhi P uTilde qHat q d₀ d₁ i x t + trackingLiftH P q d₀ d₁ qHat i x t :=
@@ -599,11 +614,13 @@ theorem trackingLiftedPhi_iff_isTrackingErrorSolution {N : ℕ} [NeZero N] (P : 
           have hdT : partialT (uTilde i) x t =
               partialT (trackingLiftedPhi P uTilde qHat q d₀ d₁ i) x t +
                 partialT (trackingLiftH P q d₀ d₁ qHat i) x t := by
-            rw [hu_eq i, partialT_add (hlift.regularity i) (hH_reg i)]
+            rw [hu_eq i,
+              partialT_add (hlift.regularity i) (hH_reg i) (Ioo_subset_Icc_self hx) ht.le]
           have hdXX : partialXX (uTilde i) x t =
               partialXX (trackingLiftedPhi P uTilde qHat q d₀ d₁ i) x t +
                 partialXX (trackingLiftH P q d₀ d₁ qHat i) x t := by
-            rw [hu_eq i, partialXX_add (hlift.regularity i) (hH_reg i)]
+            rw [hu_eq i, partialXX_add (hlift.regularity i) (hH_reg i)
+              (Ioo_subset_Icc_self hx) ht.le]
           rw [hdT, hdXX, hlift.pde i x hx t ht, trackingLiftedF_def, trackingLiftedPhi_def]
           ring
         bc_left := fun i t ht ↦ by
@@ -614,7 +631,8 @@ theorem trackingLiftedPhi_iff_isTrackingErrorSolution {N : ℕ} [NeZero N] (P : 
           have hd : partialX (uTilde i) 1 t =
               partialX (fun x s ↦ trackingLiftedPhi P uTilde qHat q d₀ d₁ i x s +
                 trackingLiftH P q d₀ d₁ qHat i x s) 1 t := by rw [← hu_eq i]
-          rw [hd, partialX_add (hlift.regularity i).differentiable_x (hH_reg i).differentiable_x,
+          rw [hd, partialX_add ((hlift.regularity i).differentiable_x t ht.le)
+              ((hH_reg i).differentiable_x t ht.le) ⟨zero_le_one, le_rfl⟩,
             h1, partialX_trackingLiftH_one, trackingLiftedPhi_def, trackingLiftedPhi_def]
           ring
         ic := fun i x hx ↦ by
@@ -642,11 +660,26 @@ theorem trackingLiftedInit_compatibility {N : ℕ} [NeZero N] {P : MASParams N}
           partialX (trackingLiftH P q d₀ d₁ qHat i) 1 0 := by
       change deriv (fun x ↦ trackingErrorInit u₀ uRef₀ i x -
         trackingLiftH P q d₀ d₁ qHat i x 0) 1 = _
-      rw [trackingLiftH_eq_quadLift]
-      exact deriv_fun_sub (((hu₀ i).fun_sub huRef₀) 1)
-        (hasDerivAt_quadLift_x _ _ 1 0).differentiableAt
+      rw [trackingLiftH_eq_quadLift, partialX_quadLift _ _ ⟨zero_le_one, le_rfl⟩,
+        show trackingErrorInit u₀ uRef₀ i = fun x ↦ u₀ i x - uRef₀ x from
+          funext (trackingErrorInit_def u₀ uRef₀ i)]
+      have hd1 : deriv (fun x ↦ (u₀ i x - uRef₀ x) -
+          quadLift (trackingBoundaryQ q d₀ qHat i) (fun s ↦
+            (boundaryCouplingMatrix P).mulVec (fun j ↦ trackingBoundaryQ q d₀ qHat j s) i +
+              d₁ i s) x 0) 1 =
+          deriv (fun x ↦ u₀ i x - uRef₀ x) 1 -
+            deriv (fun y ↦ quadLift (trackingBoundaryQ q d₀ qHat i) (fun s ↦
+              (boundaryCouplingMatrix P).mulVec (fun j ↦ trackingBoundaryQ q d₀ qHat j s) i +
+                d₁ i s) y 0) 1 :=
+        deriv_fun_sub (((hu₀ i).fun_sub huRef₀) 1)
+          (hasDerivAt_quadLift_x _ _ 1 0).differentiableAt
+      rw [hd1, (hasDerivAt_quadLift_x _ _ 1 0).deriv]
     rw [hd, hcc.cc_tracking_right i, partialX_trackingLiftH_one]
     dsimp [trackingLiftedInit]; ring
+
+attribute [nolint defsWithUnderscore]
+  boundaryCouplingMatrix quadLift trackingBoundaryQ
+  trackingLiftH trackingLiftedPhi trackingLiftedF trackingLiftedInit
 
 end Papers.arxiv_2605_19992
 

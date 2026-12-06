@@ -9,8 +9,7 @@ Locality* by Jacopo Surace, version `arXiv:2602.12334v1`
 
 ### 1. Domain of Uniqueness in Principle V
 
-- **Source location**: Section V.A.5, Principle V (`\label{prin:srigidity-under-symmetry}`,
-  `main.tex`, lines 858–863).
+- **Source location**: Section V.A.5, Principle V (`main.tex:858–863`).
 - **Note**: Principle V states that for a finite Boolean lattice $\mathcal{L}$, a
   non-bottom statement $s \in \mathcal{L} \setminus \{\bot\}$, and any $z \in \mathbb{C}$, there
   exists a unique admissible valuation $V : \mathcal{L} \to \mathbb{C}$ with $V(s) = z$ that
@@ -34,8 +33,8 @@ Locality* by Jacopo Surace, version `arXiv:2602.12334v1`
 
 ### 2. Partial-Domain Condition in Definition 4 and Principle IV
 
-- **Source location**: Section V.A.4, Definition 4 (`\label{def:consistent}`, `main.tex`,
-  lines 717–738) and Principle IV (`\label{prin:realisability}`, `main.tex`, lines 748–754).
+- **Source location**: Section V.A.4, Definition 4 (`main.tex:717–738`) and Principle IV
+  (`main.tex:748–754`).
 - **Note**: Definition 4 defines a partial valuation $p : \mathcal{S} \to \mathbb{C}$
   (with $\bot \in \mathcal{S} \subseteq \mathcal{L}$) to be consistent if $p(\bot) = \varphi$ and
   the deduction rules hold on every syntactic sub-universe $\mathcal{L}' \subseteq \mathcal{S}$
@@ -68,7 +67,7 @@ Locality* by Jacopo Surace, version `arXiv:2602.12334v1`
 - **Source**: https://arxiv.org/abs/2602.12334 (`arXiv:2602.12334v1`); arXiv quant-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
@@ -78,8 +77,8 @@ principles, lemmas, propositions, theorems, and examples of Jacopo Surace's prep
 Locality* (`arXiv:2602.12334v1`), proved entirely under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
-All declarations live inside `namespace Papers.arxiv_2602_12334` and are re-exported by the
-umbrella module [`Papers/arxiv_2602_12334.lean`](Papers/arxiv_2602_12334/). Two minor statement
+All declarations live inside `namespace Papers.arxiv_2602_12334` across the eight modules in
+[`Papers/arxiv_2602_12334/`](Papers/arxiv_2602_12334/). Two minor statement
 discrepancies identified in `arXiv:2602.12334v1` (the domain of uniqueness in Principle V and the
 partial-domain condition in Definition 4 / Principle IV) are documented with compiling
 counterexamples and sharp amended formulations in `## Formalization Notes`.

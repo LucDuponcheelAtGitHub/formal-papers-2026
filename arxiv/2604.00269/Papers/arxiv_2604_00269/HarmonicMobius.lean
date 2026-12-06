@@ -16,8 +16,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2604_00269.HarmonicOrder
+public import Papers.arxiv_2604_00269.Defs
 
+import Papers.arxiv_2604_00269.HarmonicOrder
 import Mathlib.Analysis.Complex.ExponentialBounds
 import TauCeti.Analysis.Complex.Conformal.Schwarzian
 

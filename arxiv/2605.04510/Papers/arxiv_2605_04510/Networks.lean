@@ -62,10 +62,9 @@ and deterministic wildfire dynamics:
 
 ## Source correspondence
 
-Corresponds to Section 4.1–4.2 and Appendix A.4 (`Lemma EC.1` `\label{lem crew route}` via
-`crewAssign_and_sum_mem_zero_one`, `Lemma EC.2` `\label{lem fire plan}` via
-`fireDemand_mem_Icc_maxArcReq`) of `main.tex`
-(`arXiv:2605.04510v1`), proved under standard Lean axioms. Remark 1 and
+Corresponds to Section 4.1–4.2 and Appendix A.4 (`Lemma EC.1` via
+`crewAssign_and_sum_mem_zero_one`, `Lemma EC.2` via `fireDemand_mem_Icc_maxArcReq`) of
+`main.tex` (`arXiv:2605.04510v1`), proved under standard Lean axioms. Remark 1 and
 Appendix A.2 are formalized in `MultiRestEquivalence.lean`.
 
 ## Formalization notes
@@ -297,7 +296,8 @@ either `τ(n) ≤ R_j` or `ν(n) = true`. -/
 /-- Characterization of `CrewNode.CanDepart`. -/
 theorem CrewNode.canDepart_iff {T : ℕ} {G : Type*} (spec : CrewSpec T G)
     (n : CrewNode spec) :
-    n.CanDepart spec ↔ (n.time : ℤ) ≤ spec.restDeadline ∨ n.rested = true := Iff.rfl
+    n.CanDepart spec ↔ (n.time : ℤ) ≤ spec.restDeadline ∨ n.rested = true :=
+  ⟨fun (h : n.CanDepart spec) ↦ h, fun h ↦ h⟩
 
 /-- Directed arc relation `𝒜_j ⊆ 𝒩_j × 𝒩_j` for the binary-rest time-space-rest network:
 1. Traveling arcs between distinct locations `ℓ₁ ≠ ℓ₂` preserving `r`, when `CanDepart` holds
@@ -361,25 +361,26 @@ noncomputable def crewArcCost {T : ℕ} {G : Type*} (spec : CrewSpec T G)
 /-- Evaluation of `crewArcCost` on a traveling arc (`n₁.loc ≠ n₂.loc`). -/
 theorem crewArcCost_of_loc_ne {T : ℕ} {G : Type*} (spec : CrewSpec T G)
     {n₁ n₂ : CrewNode spec} (h : (crewDigraph spec).Adj n₁ n₂) (hne : n₁.loc ≠ n₂.loc) :
-    crewArcCost spec h = spec.travelCost n₁.loc n₂.loc := by
-  classical rw [crewArcCost]; split_ifs; rfl
+    crewArcCost spec h = spec.travelCost n₁.loc n₂.loc :=
+  show crewArcCost spec h = _ from by
+    classical rw [crewArcCost]; split_ifs; rfl
 
 /-- Evaluation of `crewArcCost` on a working arc (`n₁.loc = n₂.loc = some g`). -/
 theorem crewArcCost_of_loc_eq_some {T : ℕ} {G : Type*} (spec : CrewSpec T G)
     {n₁ n₂ : CrewNode spec} (h : (crewDigraph spec).Adj n₁ n₂) (heq : n₁.loc = n₂.loc)
     {g : {g : G // g ∈ spec.fires}} (hg : n₁.loc = some g) :
-    crewArcCost spec h = spec.workCost g n₁.time n₁.rested := by
-  classical
-  rw [crewArcCost, ite_eq_right_iff.mpr (fun hne ↦ absurd heq hne), hg]
+    crewArcCost spec h = spec.workCost g n₁.time n₁.rested :=
+  show crewArcCost spec h = _ from by
+    classical rw [crewArcCost, ite_eq_right_iff.mpr (fun hne ↦ absurd heq hne), hg]
 
 /-- Evaluation of `crewArcCost` on a base arc (`n₁.loc = none`, `n₂.loc = none`). -/
 theorem crewArcCost_of_loc_eq_none {T : ℕ} {G : Type*} (spec : CrewSpec T G)
     {n₁ n₂ : CrewNode spec} (h : (crewDigraph spec).Adj n₁ n₂)
     (h₁ : n₁.loc = none) (h₂ : n₂.loc = none) :
     crewArcCost spec h = if n₁.rested = false ∧ n₂.rested = true then
-      spec.restCost n₁.time n₂.time else spec.baseCost n₁.time n₁.rested := by
-  classical
-  rw [crewArcCost, ite_eq_right_iff.mpr (fun hne ↦ absurd (h₁.trans h₂.symm) hne), h₁]
+      spec.restCost n₁.time n₂.time else spec.baseCost n₁.time n₁.rested :=
+  show crewArcCost spec h = _ from by
+    classical rw [crewArcCost, ite_eq_right_iff.mpr (fun hne ↦ absurd (h₁.trans h₂.symm) hne), h₁]
 
 /-- If all travel, work, base, and rest costs vanish on `spec`, every crew arc has cost `0`. -/
 theorem crewArcCost_eq_zero {T : ℕ} {G : Type*} {spec : CrewSpec T G}
@@ -496,7 +497,7 @@ theorem crewAssign_eq_zero_iff {T : ℕ} {G : Type*} {spec : CrewSpec T G}
 theorem crewAssign_mem_zero_one {T : ℕ} {G : Type*} {spec : CrewSpec T G}
     (p : CrewRoute spec) (g : G) (t : ℕ) :
     crewAssign p g t = 0 ∨ crewAssign p g t = 1 := by
-  classical rw [crewAssign_def]; split_ifs <;> simp
+  classical rw [crewAssign_def p g t]; split_ifs <;> simp
 
 private theorem walk_mem_arrows_target_le {T : ℕ} {G : Type*} {spec : CrewSpec T G}
     {n₁ n₂ : CrewNode spec} {p : ArrowWalk (crewDigraph spec).AdjHom n₁ n₂}
@@ -877,8 +878,7 @@ noncomputable def firePlanCost {T J : ℕ} {spec : FireSpec T J} (q : FirePlan s
 
 /-- Definitional formula for `firePlanCost`. -/
 theorem firePlanCost_def {T J : ℕ} {spec : FireSpec T J} (q : FirePlan spec) :
-    firePlanCost q = (q.walk.arrows.map (fun a ↦ fireArcCost a.2.2.down)).sum := by
-  rfl
+    firePlanCost q = (q.walk.arrows.map (fun a ↦ fireArcCost a.2.2.down)).sum := by rfl
 
 private noncomputable def benchFireSpec : FireSpec 2 2 where
   states := {0, 1, 3}

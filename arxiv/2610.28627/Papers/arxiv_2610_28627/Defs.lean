@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rafael Pass, "Matrix Multiplication from
-   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627,
+   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v1),
    https://arxiv.org/abs/2610.28627. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,13 +12,14 @@ module
 public import CslibFrontier.Foundations.LinearAlgebra.Tensor.Degeneration
 public import Mathlib.Algebra.Polynomial.Laurent
 public import Papers.arxiv_2610_28627.Shapes
+import Batteries.Tactic.Lint
 
 /-!
 # Polynomial Packings, Same-Left Packings, and Rational Bilinear Algorithms
 
 Exact and modulo-`ε` (over `K[ε, ε⁻¹]`, `LaurentPolynomial K`) polynomial packings (PP),
 same-left polynomial packings (SL-PP), rational bilinear algorithms, and the canonical scalar
-coordinate bridge to `Cslib.Tensor` for Rafael Pass (`arXiv:2610.28627`), Section 2.2
+coordinate bridge to `Cslib.Tensor` for Rafael Pass (`arXiv:2610.28627v1`), Section 2.2
 (`MM-rewritten-updated.tex:741–813`, Definition 2.2, eq. (3)), under standard Lean axioms.
 
 ## Main definitions
@@ -532,8 +533,7 @@ theorem SameLeftWitness.flatLeft_copyLeft {R : Type*} {v p q m : ℕ} {I : Finse
     {T : Fin m → SelectedProd} (hT : SameLeftWitness v I p q T)
     (A : I → Matrix (Fin p) (Fin q) R) (i : Fin m) (x : (T i).LeftIdx) :
     (T i).flatLeft (hT.copyLeft A i) x =
-      A (hT.leftIdxEquiv i x).1 (hT.leftIdxEquiv i x).2.1 (hT.leftIdxEquiv i x).2.2 := by
-  rfl
+      A (hT.leftIdxEquiv i x).1 (hT.leftIdxEquiv i x).2.1 (hT.leftIdxEquiv i x).2.2 := by rfl
 
 /-- Shared-left `Cslib.Tensor` of a same-left family `T` on common left coordinate space
 `I × (Fin p × Fin q)`. -/
@@ -550,7 +550,8 @@ theorem SameLeftWitness.slTensor_apply_same (R : Type*) [MulZeroOneClass R] {v p
     {I : Finset (Fin v → ℤ)} {T : Fin m → SelectedProd} (hT : SameLeftWitness v I p q T)
     (x : I × (Fin p × Fin q)) (i : Fin m) (y : (T i).RightIdx) (z : (T i).OutIdx) :
     hT.slTensor R x ⟨i, y⟩ ⟨i, z⟩ = (T i).toTensor R ((hT.leftIdxEquiv i).symm x) y z := by
-  simp [SameLeftWitness.slTensor]
+  change (if h : i = i then (T i).toTensor R ((hT.leftIdxEquiv i).symm x) y (h ▸ z) else 0) = _
+  simp
 
 /-- Off-diagonal blocks of `slTensor` vanish. -/
 theorem SameLeftWitness.slTensor_apply_of_ne (R : Type*) [MulZeroOneClass R] {v p q m : ℕ}
@@ -558,7 +559,9 @@ theorem SameLeftWitness.slTensor_apply_of_ne (R : Type*) [MulZeroOneClass R] {v 
     (x : I × (Fin p × Fin q)) {i₂ i₃ : Fin m} (h : i₂ ≠ i₃)
     (y : (T i₂).RightIdx) (z : (T i₃).OutIdx) :
     hT.slTensor R x ⟨i₂, y⟩ ⟨i₃, z⟩ = 0 := by
-  simp [SameLeftWitness.slTensor, h]
+  change (if h' : i₂ = i₃ then
+    (T i₂).toTensor R ((hT.leftIdxEquiv i₂).symm x) y (h' ▸ z) else 0) = 0
+  simp [h]
 
 /-- The bilinear map of `hT.slTensor R` computes `(T_i(A, B_i))_i`. -/
 theorem SameLeftWitness.bil_slTensor {R : Type*} [CommSemiring R] {v p q m : ℕ}
@@ -750,8 +753,13 @@ theorem PolyPackingModEps.output_eq_bil {K : Type*} [CommRing K] {m n : ℕ}
       (familyTensor (LaurentPolynomial K) S).bil
         (P.encL *ᵥ flatFamilyLeft T (fun i ↦ mapLeftInputC (T i) (A i)))
         (P.encR *ᵥ flatFamilyRight T (fun i ↦ mapRightInputC (T i) (B i)))) := by
-  simp only [PolyPackingModEps.output, ← bil_familyTensor, flatFamilyLeft_unflatFamilyLeft,
-    flatFamilyRight_unflatFamilyRight]
+  calc P.output A B
+      = unflatFamilyOut T (P.dec *ᵥ
+          (familyTensor (LaurentPolynomial K) S).bil
+            (P.encL *ᵥ flatFamilyLeft T (fun i ↦ mapLeftInputC (T i) (A i)))
+            (P.encR *ᵥ flatFamilyRight T (fun i ↦ mapRightInputC (T i) (B i)))) := by
+        simp only [PolyPackingModEps.output, ← bil_familyTensor, flatFamilyLeft_unflatFamilyLeft,
+          flatFamilyRight_unflatFamilyRight]
 
 /-- Bilinear-tensor expression for `PolyPackingModEps.errEval`. -/
 theorem PolyPackingModEps.errEval_eq_bil {K : Type*} [CommRing K] {m n : ℕ}
@@ -867,5 +875,22 @@ theorem SameLeftWitness.toTensor_leftIdxEquiv_symm (R : Type*) [MulZeroOneClass 
   subst hI
   simp [prodLeftIdxEquiv, SelectedProd.toTensor_eq, Cslib.Tensor.tprod_apply,
     Cslib.Tensor.mm_apply, Fin.ext_iff]
+
+attribute [nolint defsWithUnderscore]
+  ExactPolyPacking.dec ExactPolyPacking.encL ExactPolyPacking.encR ExactPolyPacking.output
+  ExactSameLeftPolyPacking.dec ExactSameLeftPolyPacking.encL ExactSameLeftPolyPacking.encR
+  ExactSameLeftPolyPacking.output FamilyLeftIdx FamilyOutIdx FamilyRightIdx HasExactPP HasExactSLPP
+  HasMatMulBilinearAlgo HasMatMulBilinearAlgoModEps HasModEpsPP HasModEpsSLPP
+  HasRationalBilinearAlgo PolyPackingModEps.HasOutputDegLe PolyPackingModEps.dec
+  PolyPackingModEps.encL PolyPackingModEps.encR PolyPackingModEps.err PolyPackingModEps.errEval
+  PolyPackingModEps.output SameLeftPolyPackingModEps.HasOutputDegLe SameLeftPolyPackingModEps.dec
+  SameLeftPolyPackingModEps.encL SameLeftPolyPackingModEps.encR SameLeftPolyPackingModEps.err
+  SameLeftPolyPackingModEps.errEval SameLeftPolyPackingModEps.output SameLeftWitness.copyLeft
+  SameLeftWitness.leftIdxEquiv SameLeftWitness.slTensor SelectedProd.LeftIdx SelectedProd.OutIdx
+  SelectedProd.RightIdx SelectedProd.flatLeft SelectedProd.flatOut SelectedProd.flatRight
+  SelectedProd.toTensor SelectedProd.unflatLeft SelectedProd.unflatOut SelectedProd.unflatRight
+  Shape.toTensor familyTensor flatFamilyLeft flatFamilyOut flatFamilyRight mapLeftInputC
+  mapOutCoeffC mapOutCoeffToLaurent mapRightInputC unflatFamilyLeft unflatFamilyOut
+  unflatFamilyRight
 
 end Papers.arxiv_2610_28627

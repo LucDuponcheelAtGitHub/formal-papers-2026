@@ -22,7 +22,7 @@ import TauCeti.Analysis.SpecialFunctions.RegularizedHypergeometric
 
 Definitions of `gammaQuotient`, `gammaBaseFn`, `gammaLeftCoeff`, `gammaRightCoeff`, `gammaLeftFn`,
 `gammaRightFn`, complex Euler integral representation for `Complex.kummerM`, and contiguous
-recurrences from Example `\label{ex:gamma}` (L792–834) of Fontinha–Buescu–Ramalho
+recurrences from Example 5.4 (L792–834) of Fontinha–Buescu–Ramalho
 (`arXiv:2604.04162`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 

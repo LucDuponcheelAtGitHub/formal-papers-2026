@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2602.19334"
+  description: "Lean 4 formalization of \"Implementation of Time-Varying Controllers for a Nonholonomic Mobile Robot: Experimental Studies\" (arXiv:2602.19334v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Implementation of Time-Varying Controllers for a Nonholonomic Mobile Robot: Experimental Studies"
+    authors:
+      - "Alexander Zuyev"
+      - "Victoria Grushkovskaya"
+      - "Sebastian Eisner"
+    id: "https://arxiv.org/abs/2602.19334"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2602.19334"
+    source_category: "arxiv"
+    arxiv: "2602.19334"
+    arxiv_version: "v2"
+    doi: "10.1007/978-3-032-32210-4_16"
+    venue: "Advances of Control and Automation, Vol. 3, Springer, 2027, pp. 185-197"
+    note: "source_tarball_sha256=cbaac1942b9b47f281b31abad1d17c78ec188abfd0b74352876b27a867076f11"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Section Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

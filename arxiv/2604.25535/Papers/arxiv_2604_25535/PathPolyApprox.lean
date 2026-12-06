@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -37,8 +37,8 @@ Gaussian $L^2$ polynomial approximation on $[0, \sqrt{2}]$, proving both a param
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`, Section 2.2,
-  Lemma 14 (`\label{tx-cx}`, `article.tex`, lines 1468--1588).
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`, Section 2.3,
+  Lemma 14 (`arxiv.tex`, lines 1549--1669).
 
 ## Formalization Notes
 
@@ -538,7 +538,7 @@ theorem lemma_tx_cx_of_approx_normN
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     _ = C * e := by field_simp [hn_pos.ne']
 
-/-- **Lemma 14** (`\label{tx-cx}`, `article.tex`, lines 1468--1588): for every $\varepsilon > 0$
+/-- **Lemma 14** (`arxiv.tex`, lines 1549--1669): for every $\varepsilon > 0$
 and $k \in \mathbb{N}$, there exist $e > 0$ and a polynomial $f_\varepsilon$ with
 $f_\varepsilon(0) = \mathrm{Tanh}(0)$ and
 $\sup_{\alpha \in [0, \sqrt{2}]} \mathbb{E}[(f_\varepsilon(\alpha\xi) -

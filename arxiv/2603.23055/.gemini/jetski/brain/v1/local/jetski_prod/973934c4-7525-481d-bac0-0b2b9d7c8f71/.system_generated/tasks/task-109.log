@@ -1,0 +1,99 @@
+✔ [6570/6685] Built TauCeti.MeasureTheory.MeasurableSpace.Pi (6.7s)
+✔ [6586/6689] Built TauCeti.Algebra.Order.BigOperators.BoundedDifferences (7.4s)
+✔ [6596/6697] Built TauCeti.MeasureTheory.Group.Arithmetic (9.4s)
+✔ [6598/6697] Built TauCeti.Topology.Algebra.Support (8.9s)
+✔ [6607/6701] Built TauCeti.MeasureTheory.Function.Monotone (9.9s)
+✔ [6613/6709] Built TauCeti.MeasureTheory.Measure.AEMeasurable (10s)
+✔ [6617/6709] Built TauCeti.Probability.Independence.DisjointBlocks (10s)
+✔ [6622/6719] Built TauCeti.Analysis.SpecialFunctions.Exp.Shift (10s)
+✔ [6674/6757] Built TauCeti.MeasureTheory.Measure.Tail (11s)
+✔ [6678/6761] Built TauCeti.Analysis.SpecialFunctions.Exp.Chord (11s)
+✔ [6682/6763] Built TauCeti.MeasureTheory.Function.LpSeminorm.Lintegral (12s)
+✔ [6687/6763] Built TauCeti.Analysis.Normed.Module.Basic (12s)
+✔ [6688/6763] Built TauCeti.MeasureTheory.Measure.Mod0MeasureIso (13s)
+✔ [6691/6787] Built TauCeti.MeasureTheory.Function.ConditionalExpectation (15s)
+✔ [6701/6795] Built TauCeti.Probability.Process.EmpiricalMeasure (15s)
+✔ [6746/6837] Built TauCeti.Data.Set.Countable (7.7s)
+✔ [6752/6843] Built TauCeti.MeasureTheory.Constructions.Pi (11s)
+✔ [6763/6851] Built TauCeti.MeasureTheory.MeasurableSpace.StrictMono (7.7s)
+✔ [6765/6859] Built TauCeti.Data.Fin.Tuple.OrderStatistic (8.5s)
+✔ [6767/6861] Built TauCeti.MeasureTheory.Function.ConditionalExpectation.WithDensity (12s)
+✔ [6768/6869] Built TauCeti.Probability.Independence.InfinitePi (10s)
+✔ [6771/6869] Built TauCeti.Probability.Process.Filtration.Comp (12s)
+✔ [6772/6875] Built TauCeti.MeasureTheory.Function.Lp.LIntegralRpow (9.9s)
+✔ [6775/6875] Built TauCeti.Probability.Density (8.3s)
+✔ [6781/6889] Built TauCeti.Analysis.SpecialFunctions.Sqrt (23s)
+✔ [6783/6889] Built TauCeti.Analysis.SpecialFunctions.Erf.Basic (12s)
+✔ [6787/6891] Built TauCeti.Data.Nat.Factorial.Basic (4.6s)
+✔ [6790/6898] Built TauCeti.MeasureTheory.Group.Measure (13s)
+✔ [6792/6898] Built TauCeti.Analysis.SpecialFunctions.Gamma.Basic (11s)
+✔ [6794/6898] Built TauCeti.Algebra.Group.Hom.Defs (4.5s)
+✔ [6798/6898] Built TauCeti.MeasureTheory.Measure.Real (9.3s)
+✔ [6800/6898] Built TauCeti.Analysis.SpecialFunctions.Log.MulLog (10s)
+✔ [6802/6898] Built TauCeti.MeasureTheory.Function.LocallyIntegrable (17s)
+✔ [6804/6898] Built TauCeti.Probability.Process.StoppedValue (10s)
+✔ [6806/6898] Built TauCeti.Data.Matrix.Basis (7.1s)
+✔ [6808/6898] Built TauCeti.MeasureTheory.Measure.AbsolutelyContinuous (10s)
+✔ [6810/6898] Built TauCeti.MeasureTheory.Measure.Decomposition.Lebesgue (11s)
+✔ [6812/6898] Built TauCeti.MeasureTheory.VectorMeasure.Decomposition.Jordan (10s)
+✔ [6814/6898] Built TauCeti.Probability.Martingale.Basic (12s)
+✔ [6816/6898] Built TauCeti.LinearAlgebra.Matrix.MulVec (9.6s)
+✔ [6818/6898] Built TauCeti.Analysis.SpecialFunctions.Log.BirkhoffCrossRatio (16s)
+✔ [6820/6898] Built TauCeti.Analysis.SpecialFunctions.Pow.Real (13s)
+✔ [6822/6898] Built TauCeti.Analysis.SpecialFunctions.Hyperbolic (13s)
+✔ [6824/6898] Built TauCeti.InformationTheory.KullbackLeibler.Variational (14s)
+✔ [6826/6898] Built TauCeti.Probability.Cdf (13s)
+✔ [6828/6898] Built TauCeti.Analysis.SpecialFunctions.IncompleteGamma.Basic (14s)
+✔ [6830/6898] Built TauCeti.Probability.Distributions.Uniform.Basic (12s)
+✔ [6832/6898] Built PaperLib.Analysis.SpecialFunctions.LambertW (15s)
+✔ [6834/6898] Built TauCeti.InformationTheory.KullbackLeibler.Basic (8.0s)
+✔ [6836/6898] Built TauCeti.MeasureTheory.Measure.TotalVariation.Basic (8.1s)
+✔ [6838/6898] Built TauCeti.MeasureTheory.Integral.Bochner.Basic (14s)
+✔ [6840/6898] Built TauCeti.Probability.Martingale.WithDensity (7.7s)
+✔ [6842/6898] Built TauCeti.Analysis.SpecialFunctions.Pow.NNReal (7.8s)
+✔ [6844/6898] Built TauCeti.Probability.Quantile (7.3s)
+✔ [6846/6898] Built TauCeti.Probability.Distributions.OrderStatistic.Joint (6.2s)
+✔ [6848/6898] Built PaperLib.Analysis.SpecialFunctions.LambertLower (6.6s)
+✔ [6850/6898] Built TauCeti.InformationTheory.KullbackLeibler.Pinsker (6.2s)
+✔ [6852/6898] Built TauCeti.MeasureTheory.Function.Lp.TendstoExponentTop (4.4s)
+✔ [6854/6898] Built TauCeti.Probability.Moments.Azuma (6.6s)
+✔ [6856/6898] Built PaperLib.Statistics.Sequential.Ville (7.1s)
+✔ [6858/6898] Built TauCeti.Data.Matrix.BirkhoffContraction (13s)
+✔ [6860/6898] Built TauCeti.MeasureTheory.Function.Lp.Iterated (4.1s)
+✔ [6862/6898] Built PaperLib.Probability.Concentration.BirnbaumTingey (9.8s)
+✔ [6864/6898] Built PaperLib.Statistics.Sequential.EProcess (6.4s)
+✔ [6866/6898] Built TauCeti.Data.Matrix.Scaling.Basic (7.3s)
+✔ [6868/6898] Built TauCeti.MeasureTheory.Integral.Pi (4.8s)
+✔ [6870/6898] Built PaperLib.Probability.Concentration.DvoretzkyKieferWolfowitzExt (12s)
+✔ [6872/6898] Built TauCeti.InformationTheory.KullbackLeibler.Finite (3.2s)
+✔ [6874/6898] Built TauCeti.Probability.McDiarmid.Basic (3.8s)
+✔ [6876/6898] Built PaperLib.Statistics.Sequential.PVariable (5.6s)
+✔ [6878/6898] Built PaperLib.Statistics.Sequential.Calibrator (4.2s)
+✔ [6880/6898] Built PaperLib.InformationTheory.KullbackLeibler.DivergenceBounds (5.7s)
+✔ [6882/6898] Built PaperLib.Statistics.Nonparametric.EmpiricalCdf (7.3s)
+✔ [6884/6898] Built PaperLib.Statistics.CoinBetting.BinaryInverse (6.6s)
+✖ [6886/6898] Building Papers.arxiv_2603_23055.Defs (4.8s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2603_23055/Defs.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2603_23055/Defs.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2603_23055/Defs.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2603_23055/Defs.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2603_23055/Defs.setup.json --json
+error: Papers/arxiv_2603_23055/Defs.lean:289:4: Unknown identifier `ProbabilityTheory.IsPToECalibrator`
+error: Papers/arxiv_2603_23055/Defs.lean:290:6: Unknown identifier `ProbabilityTheory.isPToECalibrator_iff`
+error: Papers/arxiv_2603_23055/Defs.lean:289:44: unsolved goals
+f : ℝ → ℝ≥0∞
+hf : IsECalibrator f
+⊢ sorry
+error: Papers/arxiv_2603_23055/Defs.lean:485:2: Unknown identifier `ProbabilityTheory.powerPToECalibrator`
+error: Papers/arxiv_2603_23055/Defs.lean:488:26: Unknown identifier `ProbabilityTheory.powerPToECalibrator`
+error: Papers/arxiv_2603_23055/Defs.lean:493:2: Unknown identifier `ProbabilityTheory.powerPToECalibrator_zero`
+error: Papers/arxiv_2603_23055/Defs.lean:497:27: Unknown identifier `ProbabilityTheory.powerPToECalibrator_of_mem_Ioc`
+error: Papers/arxiv_2603_23055/Defs.lean:496:65: unsolved goals
+τ p : ℝ
+hp : p ∈ Ioc 0 1
+⊢ sorry = ENNReal.ofReal ((1 - τ) * p ^ (-τ))
+error: Papers/arxiv_2603_23055/Defs.lean:502:30: Unknown identifier `ProbabilityTheory.shaferPToECalibrator`
+error: Papers/arxiv_2603_23055/Defs.lean:504:27: Unknown identifier `ProbabilityTheory.shaferPToECalibrator_def`
+error: Papers/arxiv_2603_23055/Defs.lean:502:72: unsolved goals
+p : ℝ
+⊢ sorry = sorry p
+✔ [6890/6898] Built PaperLib.Probability.Concentration.DvoretzkyKieferWolfowitz (5.9s)
+Some required targets logged failures:
+- Papers.arxiv_2603_23055.Defs
+error: build failed

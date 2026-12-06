@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thieu Khang Nguyen, Thu Huong Dang,
    Truong-Son Hy, "A Hybrid Matheuristic Framework for the Chinese Postman Problem with
-   Load-Dependent Costs", arXiv:2607.22542, https://arxiv.org/abs/2607.22542. Original paper
+   Load-Dependent Costs", arXiv:2607.22542v1, https://arxiv.org/abs/2607.22542. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Core definitions, weighted shortest-path distances, first-traversal-is-service w
 and `m`-segment tour structures for the Chinese Postman Problem with load-dependent costs (CPP-LC),
 corresponding to Sections 2.1–2.2 of Thieu Khang Nguyen, Thu Huong Dang, and Truong-Son Hy,
 *"A Hybrid Matheuristic Framework for the Chinese Postman Problem with Load-Dependent Costs"*
-(`arXiv:2607.22542`, `main.tex`).
+(`arXiv:2607.22542v1`, `main.tex`).
 
 ## Main declarations
 
@@ -53,18 +53,20 @@ corresponding to Sections 2.1–2.2 of Thieu Khang Nguyen, Thu Huong Dang, and T
 ## Source correspondence
 
 Anchored to `main.tex`:
-- Section 2.1 (`\label{sec:review}`, problem description): `CppLcInstance`, `totalDemand`,
+- Section 2.1 (`main.tex:176-186`, problem description): `CppLcInstance`, `totalDemand`,
   `deadheadCost`, `serviceCost`, `IsCoveringTour`, `walkTraversal`, `walkCost`.
-- Section 2.2 (`\label{sec:milp}`, `m`-segment partition and precedence): `SegmentedTour`,
+- Section 2.2 (`main.tex:188-232`, `m`-segment partition and precedence): `SegmentedTour`,
   `SegmentedTour.loadBefore`, `SegmentedTour.loadAfter`, `SegmentedTour.segmentedTourCost`.
 
 ## Formalization Notes
 
-None in this module; see `README.md#formalization-notes` for compiled source discrepancies in
-Sections 2.2–2.3.
+`CppLcInstance` adds `curbWeight_nonneg : 0 ≤ curbWeight`, which is physically implicit in the
+vehicle curb weight `W` (`main.tex`, line 180) and needed for nonnegative deadheading costs and
+shortest-path well-definedness; see `README.md#formalization-notes` for all modeling notes and
+compiled source discrepancies.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_22542
 
@@ -109,6 +111,7 @@ lemma demand_adj_nonneg {u v : V} (h : G.Adj u v) : 0 ≤ I.demand s(u, v) :=
 
 /-- Deadheading cost `d_e (W + f)` for traversing edge `e` without servicing at remaining load
 `remLoad`. -/
+@[expose]
 noncomputable def deadheadCost (e : Sym2 V) (remLoad : ℝ) : ℝ :=
   I.len e * (I.curbWeight + remLoad)
 
@@ -122,6 +125,7 @@ lemma deadheadCost_nonneg {e : Sym2 V} (he : e ∈ G.edgeSet) {remLoad : ℝ} (h
 
 /-- Service cost `d_e (W + f - q_e / 2)` for servicing edge `e` at pre-traversal load
 `remLoad`. -/
+@[expose]
 noncomputable def serviceCost (e : Sym2 V) (remLoad : ℝ) : ℝ :=
   I.len e * (I.curbWeight + remLoad - I.demand e / 2)
 
@@ -136,6 +140,7 @@ lemma serviceCost_nonneg {e : Sym2 V} (he : e ∈ G.edgeSet) {remLoad : ℝ}
 
 /-- Symmetric nonnegative vertex-pair edge length weight on `G`, equal to `I.len s(u, v)` on
 adjacent vertices and `0` otherwise. -/
+@[expose]
 noncomputable def adjLen [DecidableRel G.Adj] (u v : V) : ℝ :=
   if G.Adj u v then I.len s(u, v) else 0
 
@@ -163,6 +168,7 @@ theorem adjLen_nonneg [DecidableRel G.Adj] (u v : V) : 0 ≤ I.adjLen u v := by
   · rw [I.adjLen_of_not_adj h]
 
 /-- Total edge demand `Q = ∑_{e ∈ E} q_e` of a finite CPP-LC instance. -/
+@[expose]
 noncomputable def totalDemand [Fintype V] [DecidableRel G.Adj] : ℝ :=
   ∑ e ∈ G.edgeFinset, I.demand e
 
@@ -180,6 +186,7 @@ section ShortestDist
 variable {V : Type*} {G : SimpleGraph V} [DecidableRel G.Adj] (I : CppLcInstance G)
 
 /-- Shortest-path walk distance between two vertices under edge lengths `I.adjLen`. -/
+@[expose]
 noncomputable def shortestDist (u v : V) : ℝ := G.weightedDist I.adjLen u v
 
 lemma shortestDist_def (u v : V) : I.shortestDist u v = G.weightedDist I.adjLen u v := rfl
@@ -231,6 +238,7 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-- A closed walk `w : G.Walk v₀ v₀` is a covering tour on `G` if every edge of `G` appears in
 `w.edges`. -/
+@[expose]
 def IsCoveringTour (G : SimpleGraph V) (v₀ : V) (w : G.Walk v₀ v₀) : Prop :=
   ∀ e ∈ G.edgeSet, e ∈ w.edges
 
@@ -242,6 +250,7 @@ lemma isCoveringTour_iff (G : SimpleGraph V) (v₀ : V) (w : G.Walk v₀ v₀) :
 
 /-- Auxiliary state transition for traversing a list of darts under the first-traversal-is-service
 semantics, tracking `(cost, served, remLoad)`. -/
+@[expose]
 noncomputable def walkTraversalAux [DecidableEq V] (I : CppLcInstance G) :
     ℝ × Finset (Sym2 V) × ℝ → List G.Dart → ℝ × Finset (Sym2 V) × ℝ
   | st, [] => st
@@ -262,7 +271,11 @@ lemma walkTraversalAux_cons_mem [DecidableEq V] (I : CppLcInstance G)
     (hd : d.edge ∈ served) (ds : List G.Dart) :
     walkTraversalAux I (cost, served, remLoad) (d :: ds) =
       walkTraversalAux I (cost + I.deadheadCost d.edge remLoad, served, remLoad) ds := by
-  simp [walkTraversalAux, hd]
+  change (if d.edge ∈ served then
+      walkTraversalAux I (cost + I.deadheadCost d.edge remLoad, served, remLoad) ds
+    else walkTraversalAux I (cost + I.serviceCost d.edge remLoad,
+      insert d.edge served, remLoad - I.demand d.edge) ds) = _
+  simp [hd]
 
 @[simp]
 lemma walkTraversalAux_cons_notMem [DecidableEq V] (I : CppLcInstance G)
@@ -271,7 +284,11 @@ lemma walkTraversalAux_cons_notMem [DecidableEq V] (I : CppLcInstance G)
     walkTraversalAux I (cost, served, remLoad) (d :: ds) =
       walkTraversalAux I (cost + I.serviceCost d.edge remLoad,
         insert d.edge served, remLoad - I.demand d.edge) ds := by
-  simp [walkTraversalAux, hd]
+  change (if d.edge ∈ served then
+      walkTraversalAux I (cost + I.deadheadCost d.edge remLoad, served, remLoad) ds
+    else walkTraversalAux I (cost + I.serviceCost d.edge remLoad,
+      insert d.edge served, remLoad - I.demand d.edge) ds) = _
+  simp [hd]
 
 lemma walkTraversalAux_append [DecidableEq V] (I : CppLcInstance G)
     (st : ℝ × Finset (Sym2 V) × ℝ) (ds₁ ds₂ : List G.Dart) :
@@ -362,6 +379,7 @@ lemma walkTraversalAux_of_forall_mem [DecidableEq V] [DecidableRel G.Adj]
 
 /-- Final traversal state `(cost, served, remLoad)` along `w.darts` starting from
 `(0, ∅, I.totalDemand)`. -/
+@[expose]
 noncomputable def CppLcInstance.walkTraversal [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     (I : CppLcInstance G) {u v : V} (w : G.Walk u v) : ℝ × Finset (Sym2 V) × ℝ :=
   walkTraversalAux I (0, ∅, I.totalDemand) w.darts
@@ -371,6 +389,7 @@ lemma CppLcInstance.walkTraversal_def [Fintype V] [DecidableEq V] [DecidableRel 
     I.walkTraversal w = walkTraversalAux I (0, ∅, I.totalDemand) w.darts := rfl
 
 /-- Total load-dependent traversal cost of walk `w` under first-traversal-is-service semantics. -/
+@[expose]
 noncomputable def CppLcInstance.walkCost [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     (I : CppLcInstance G) {u v : V} (w : G.Walk u v) : ℝ := (I.walkTraversal w).1
 
@@ -379,6 +398,7 @@ lemma CppLcInstance.walkCost_def [Fintype V] [DecidableEq V] [DecidableRel G.Adj
     I.walkCost w = (I.walkTraversal w).1 := rfl
 
 /-- Set of edges serviced during the traversal of walk `w`. -/
+@[expose]
 noncomputable def CppLcInstance.walkFinalServed [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     (I : CppLcInstance G) {u v : V} (w : G.Walk u v) : Finset (Sym2 V) :=
   (I.walkTraversal w).2.1
@@ -388,6 +408,7 @@ lemma CppLcInstance.walkFinalServed_def [Fintype V] [DecidableEq V] [DecidableRe
     I.walkFinalServed w = (I.walkTraversal w).2.1 := rfl
 
 /-- Vehicle payload remaining at the end of walk `w`. -/
+@[expose]
 noncomputable def CppLcInstance.walkFinalLoad [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     (I : CppLcInstance G) {u v : V} (w : G.Walk u v) : ℝ := (I.walkTraversal w).2.2
 
@@ -489,6 +510,7 @@ namespace SegmentedTour
 variable {I : CppLcInstance G} {hm : 0 < G.edgeFinset.card}
 
 /-- Target start vertex following the deadheading walk of segment `k`. -/
+@[expose]
 def nextStart (S : SegmentedTour I hm) (k : Fin G.edgeFinset.card) : V :=
   if h : k.val + 1 < G.edgeFinset.card then
     (S.serviceDart ⟨k.val + 1, h⟩).fst
@@ -501,10 +523,12 @@ lemma nextStart_def (S : SegmentedTour I hm) (k : Fin G.edgeFinset.card) :
 
 lemma nextStart_of_lt (S : SegmentedTour I hm) {k : Fin G.edgeFinset.card}
     (h : k.val + 1 < G.edgeFinset.card) :
-    S.nextStart k = (S.serviceDart ⟨k.val + 1, h⟩).fst := by simp [nextStart, h]
+    S.nextStart k = (S.serviceDart ⟨k.val + 1, h⟩).fst := by
+  simp [nextStart_def S, h]
 
 lemma nextStart_of_not_lt (S : SegmentedTour I hm) {k : Fin G.edgeFinset.card}
-    (h : ¬k.val + 1 < G.edgeFinset.card) : S.nextStart k = I.depot := by simp [nextStart, h]
+    (h : ¬k.val + 1 < G.edgeFinset.card) : S.nextStart k = I.depot := by
+  simp [nextStart_def S, h]
 
 /-- The `serviceDart` edges biject onto `G.edgeFinset`. -/
 theorem image_serviceDart_edge_eq [DecidableEq V] (S : SegmentedTour I hm) :
@@ -530,6 +554,7 @@ theorem sum_demand_serviceDart (S : SegmentedTour I hm) :
   symm; rw [Finset.sum_image]; exact fun _ _ _ _ hab ↦ S.edge_injective hab
 
 /-- Vehicle payload immediately before servicing segment `k`. -/
+@[expose]
 noncomputable def loadBefore (S : SegmentedTour I hm) (k : Fin G.edgeFinset.card) : ℝ :=
   I.totalDemand - ∑ l ∈ Finset.univ.filter (· < k), I.demand (S.serviceDart l).edge
 
@@ -538,6 +563,7 @@ lemma loadBefore_def (S : SegmentedTour I hm) (k : Fin G.edgeFinset.card) :
       I.totalDemand - ∑ l ∈ Finset.univ.filter (· < k), I.demand (S.serviceDart l).edge := rfl
 
 /-- Vehicle payload immediately after servicing segment `k` (during `S.deadheadWalk k`). -/
+@[expose]
 noncomputable def loadAfter (S : SegmentedTour I hm) (k : Fin G.edgeFinset.card) : ℝ :=
   I.totalDemand - ∑ l ∈ Finset.univ.filter (· ≤ k), I.demand (S.serviceDart l).edge
 
@@ -555,7 +581,7 @@ lemma loadAfter_eq_loadBefore_sub (S : SegmentedTour I hm) (k : Fin G.edgeFinset
     S.loadAfter k = S.loadBefore k - I.demand (S.serviceDart k).edge := by
   have hfilt : Finset.univ.filter (· ≤ k) = insert k (Finset.univ.filter (· < k)) := by
     ext l; simp [le_iff_eq_or_lt, eq_comm]
-  rw [loadAfter_def, loadBefore_def, hfilt, Finset.sum_insert (by simp)]; ring
+  rw [loadAfter_def S, loadBefore_def S, hfilt, Finset.sum_insert (by simp)]; ring
 
 lemma loadBefore_succ (S : SegmentedTour I hm) {k : Fin G.edgeFinset.card}
     (h : k.val + 1 < G.edgeFinset.card) : S.loadBefore ⟨k.val + 1, h⟩ = S.loadAfter k := by
@@ -587,6 +613,7 @@ lemma demand_le_loadBefore (S : SegmentedTour I hm) (k : Fin G.edgeFinset.card) 
 
 /-- Total cost of a segmented tour, summing service and deadheading costs across all `m`
 segments. -/
+@[expose]
 noncomputable def segmentedTourCost (S : SegmentedTour I hm) : ℝ :=
   ∑ k : Fin G.edgeFinset.card,
     (I.serviceCost (S.serviceDart k).edge (S.loadBefore k) +
@@ -601,5 +628,14 @@ lemma segmentedTourCost_def (S : SegmentedTour I hm) :
 end SegmentedTour
 
 end SegmentedTours
+
+attribute [nolint defsWithUnderscore]
+  CppLcInstance.depot CppLcInstance.len CppLcInstance.demand CppLcInstance.curbWeight
+  CppLcInstance.deadheadCost CppLcInstance.serviceCost CppLcInstance.adjLen
+  CppLcInstance.totalDemand CppLcInstance.shortestDist IsCoveringTour walkTraversalAux
+  CppLcInstance.walkTraversal CppLcInstance.walkCost CppLcInstance.walkFinalServed
+  CppLcInstance.walkFinalLoad SegmentedTour.serviceDart SegmentedTour.deadheadWalk
+  SegmentedTour.nextStart SegmentedTour.loadBefore SegmentedTour.loadAfter
+  SegmentedTour.segmentedTourCost
 
 end Papers.arxiv_2607_22542

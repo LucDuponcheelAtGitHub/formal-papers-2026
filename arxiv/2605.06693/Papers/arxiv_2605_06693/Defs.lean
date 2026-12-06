@@ -11,7 +11,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Spectral.HilbertScale
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
@@ -72,27 +71,27 @@ Codimension-Three Riesz Reduction*):
 
 Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v1`):
 - Section 2: ambient mediator and brane restriction
-  `\eqref{eq:brane-restriction-operator-integral}`, `\eqref{eq:brane-restriction-quadratic-form}`.
+  (brane restriction operator integral and quadratic form).
 - Section 3: `dimensionalConstant` (`C_{3,s}`),
-  `couplingConstant` (`\eqref{eq:g-kappa-relation}`).
+  `couplingConstant` (`g = \kappa / (6\pi^2)`).
 - Section 4: `mollifierRescale`,
-  `mollifiedBraneQuadraticForm`, `transverseReductionOp` (`\eqref{eq:Tms-definition}`),
-  `criticalRieszExponent` (`\eqref{eq:critical-riesz-exponent}`).
+  `mollifiedBraneQuadraticForm`, `transverseReductionOp` ($T_{m,s}(L_B)$),
+  `criticalRieszExponent` ($s_*(m) = 1 + m/2$).
 - Section 6: `FinitePartPrescription`, `minimalFinitePart`,
-  `finitePart` (`\eqref{eq:minimal-finite-part}`, `\eqref{eq:R-finite-part}`).
+  `finitePart` (minimal and $\mathcal{R}$-renormalized heat-kernel finite parts).
 - Section 8: `rectCell`, `aspectCell`,
   `unitCubeCell`, `scaledCubeCell`, `firstTransverseDirichletScale`, `firstLateralNeumannScale`,
-  `IsPlateScaleSaturated`, `neumannHeatSum`,
-  `dirichletHeatSum`, `mixedCellHeatTrace`, `mixedCellSurfaceCoeff`, `lateralHeatCoeff`,
-  `flatGreenEnergy`, `aspectGreenEnergy`, `cubeBoxIntegral`, `gaussianIntervalOverlap`,
-  `refCellGreenEnergy`, `aspectRefEnergy`, `cubeRefEnergy`.
+  `IsPlateScaleSaturated`, `neumannHeatSum`, `dirichletHeatSum`, `mixedCellHeatTrace`,
+  `mixedCellSurfaceCoeff`, `lateralHeatCoeff`, `flatGreenEnergy`, `aspectGreenEnergy`,
+  `cubeBoxIntegral`, `gaussianIntervalOverlap`, `refCellGreenEnergy`, `aspectRefEnergy`,
+  `cubeRefEnergy`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ComplexInnerProductSpace ENNReal FourierTransform NNReal
@@ -107,8 +106,8 @@ noncomputable def shiftedInvRpow (qNormSq s x : ℝ) : ℝ :=
   x ^ s * (1 + qNormSq * x) ^ (-s)
 
 theorem shiftedInvRpow_def (qNormSq s x : ℝ) :
-    shiftedInvRpow qNormSq s x = x ^ s * (1 + qNormSq * x) ^ (-s) :=
-  rfl
+    shiftedInvRpow qNormSq s x = x ^ s * (1 + qNormSq * x) ^ (-s) := by
+  unfold shiftedInvRpow; rfl
 
 @[simp]
 theorem shiftedInvRpow_zero_left (s x : ℝ) :
@@ -171,8 +170,8 @@ noncomputable def heatKernelFn (t x : ℝ) : ℝ :=
   if x = 0 then 0 else Real.exp (-t / x)
 
 theorem heatKernelFn_def (t x : ℝ) :
-    heatKernelFn t x = if x = 0 then 0 else Real.exp (-t / x) :=
-  rfl
+    heatKernelFn t x = if x = 0 then 0 else Real.exp (-t / x) := by
+  unfold heatKernelFn; rfl
 
 @[simp]
 theorem heatKernelFn_zero (t : ℝ) : heatKernelFn t 0 = 0 := by
@@ -233,8 +232,8 @@ coordinate $x = \lambda^{-1}$. -/
 noncomputable def rpowInvFn (p x : ℝ) : ℝ :=
   x ^ p
 
-theorem rpowInvFn_def (p x : ℝ) : rpowInvFn p x = x ^ p :=
-  rfl
+theorem rpowInvFn_def (p x : ℝ) : rpowInvFn p x = x ^ p := by
+  unfold rpowInvFn; rfl
 
 @[simp]
 theorem rpowInvFn_zero (p : ℝ) (hp : p ≠ 0) : rpowInvFn p 0 = 0 := by
@@ -258,16 +257,16 @@ noncomputable def shiftedResolventPower (R : H →L[ℂ] H) (qNormSq s : ℝ) : 
   cfc (p := IsSelfAdjoint) (shiftedInvRpow qNormSq s) R
 
 theorem shiftedResolventPower_def (R : H →L[ℂ] H) (qNormSq s : ℝ) :
-    shiftedResolventPower R qNormSq s = cfc (p := IsSelfAdjoint) (shiftedInvRpow qNormSq s) R :=
-  rfl
+    shiftedResolventPower R qNormSq s = cfc (p := IsSelfAdjoint) (shiftedInvRpow qNormSq s) R := by
+  unfold shiftedResolventPower; rfl
 
 /-- Heat semigroup $e^{-t L_B}$ defined via continuous functional calculus on $R = L_B^{-1}$. -/
 noncomputable def heatSemigroup (R : H →L[ℂ] H) (t : ℝ) : H →L[ℂ] H :=
   cfc (p := IsSelfAdjoint) (heatKernelFn t) R
 
 theorem heatSemigroup_def (R : H →L[ℂ] H) (t : ℝ) :
-    heatSemigroup R t = cfc (p := IsSelfAdjoint) (heatKernelFn t) R :=
-  rfl
+    heatSemigroup R t = cfc (p := IsSelfAdjoint) (heatKernelFn t) R := by
+  unfold heatSemigroup; rfl
 
 /-- Negative fractional power $L_B^{-p}$ defined via continuous functional calculus on
 $R = L_B^{-1}$. -/
@@ -275,8 +274,8 @@ noncomputable def invPower (R : H →L[ℂ] H) (p : ℝ) : H →L[ℂ] H :=
   cfc (p := IsSelfAdjoint) (rpowInvFn p) R
 
 theorem invPower_def (R : H →L[ℂ] H) (p : ℝ) :
-    invPower R p = cfc (p := IsSelfAdjoint) (rpowInvFn p) R :=
-  rfl
+    invPower R p = cfc (p := IsSelfAdjoint) (rpowInvFn p) R := by
+  unfold invPower; rfl
 
 /-- Transverse momentum reduction operator
 $T_{m,s}(L_B) = \int_{\mathbb{R}^m} \frac{d^m q}{(2\pi)^m} (L_B + |q|^2)^{-s}$. -/
@@ -287,8 +286,8 @@ noncomputable def transverseReductionOp (m : ℕ) (s : ℝ) (R : H →L[ℂ] H) 
 theorem transverseReductionOp_def (m : ℕ) (s : ℝ) (R : H →L[ℂ] H) :
     transverseReductionOp m s R =
       ∫ q : EuclideanSpace ℝ (Fin m),
-        ((2 * Real.pi) ^ m)⁻¹ • shiftedResolventPower R (‖q‖ ^ 2) s :=
-  rfl
+        ((2 * Real.pi) ^ m)⁻¹ • shiftedResolventPower R (‖q‖ ^ 2) s := by
+  unfold transverseReductionOp; rfl
 
 /-- Brane-restricted codimension-three Riesz mediator
 $V_{B,s} = \kappa_s T_{3,s}(L_B)$. -/
@@ -296,8 +295,8 @@ noncomputable def braneRestrictedMediator (κ_s s : ℝ) (R : H →L[ℂ] H) : H
   κ_s • transverseReductionOp 3 s R
 
 theorem braneRestrictedMediator_def (κ_s s : ℝ) (R : H →L[ℂ] H) :
-    braneRestrictedMediator κ_s s R = κ_s • transverseReductionOp 3 s R :=
-  rfl
+    braneRestrictedMediator κ_s s R = κ_s • transverseReductionOp 3 s R := by
+  unfold braneRestrictedMediator; rfl
 
 /-- Isotropically rescaled transverse mollifier
 $\eta_\varepsilon(y) = \varepsilon^{-m} \eta(y / \varepsilon)$. -/
@@ -308,25 +307,30 @@ noncomputable def mollifierRescale (m : ℕ) (η : EuclideanSpace ℝ (Fin m) �
 omit [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] in
 theorem mollifierRescale_def (m : ℕ) (η : EuclideanSpace ℝ (Fin m) → ℝ)
     (ε : ℝ) (y : EuclideanSpace ℝ (Fin m)) :
-    mollifierRescale m η ε y = ε ^ (-(m : ℝ)) * η (ε⁻¹ • y) :=
-  rfl
+    mollifierRescale m η ε y = ε ^ (-(m : ℝ)) * η (ε⁻¹ • y) := by
+  unfold mollifierRescale; rfl
 
 /-- Mollified transverse restriction quadratic form
 $\langle R_\varepsilon J, L_M^{-s} R_\varepsilon K \rangle_{H_M}$ evaluated via transverse
-Plancherel representation. -/
+Plancherel representation in angular-frequency coordinates ($w = (2\pi)^{-1} q$, so Mathlib's
+unitary Fourier transform $\mathcal{F}f(w) = \int e^{-2\pi i \langle y, w \rangle} f(y)\,dy$
+evaluated at $(2\pi)^{-1} q$ equals $\int e^{-i \langle y, q \rangle} f(y)\,dy$, matching
+$(2\pi)^{-m}\,dq$ and $|q|^2$). -/
 noncomputable def mollifiedBraneQuadraticForm (m : ℕ) (s : ℝ) (R : H →L[ℂ] H)
     (η : EuclideanSpace ℝ (Fin m) → ℝ) (ε : ℝ) (J K : H) : ℂ :=
   ∫ q : EuclideanSpace ℝ (Fin m),
-    (((2 * Real.pi) ^ m)⁻¹ * ‖𝓕 (fun y ↦ (mollifierRescale m η ε y : ℂ)) q‖ ^ 2 : ℝ) •
+    (((2 * Real.pi) ^ m)⁻¹ *
+      ‖𝓕 (fun y ↦ (mollifierRescale m η ε y : ℂ)) ((2 * Real.pi)⁻¹ • q)‖ ^ 2 : ℝ) •
       ⟪J, shiftedResolventPower R (‖q‖ ^ 2) s K⟫
 
 theorem mollifiedBraneQuadraticForm_def (m : ℕ) (s : ℝ) (R : H →L[ℂ] H)
     (η : EuclideanSpace ℝ (Fin m) → ℝ) (ε : ℝ) (J K : H) :
     mollifiedBraneQuadraticForm m s R η ε J K =
       ∫ q : EuclideanSpace ℝ (Fin m),
-        (((2 * Real.pi) ^ m)⁻¹ * ‖𝓕 (fun y ↦ (mollifierRescale m η ε y : ℂ)) q‖ ^ 2 : ℝ) •
-          ⟪J, shiftedResolventPower R (‖q‖ ^ 2) s K⟫ :=
-  rfl
+        (((2 * Real.pi) ^ m)⁻¹ *
+          ‖𝓕 (fun y ↦ (mollifierRescale m η ε y : ℂ)) ((2 * Real.pi)⁻¹ • q)‖ ^ 2 : ℝ) •
+          ⟪J, shiftedResolventPower R (‖q‖ ^ 2) s K⟫ := by
+  unfold mollifiedBraneQuadraticForm; rfl
 
 end Operators
 
@@ -339,16 +343,16 @@ noncomputable def dimensionalConstant (m : ℕ) (s : ℝ) : ℝ :=
 
 theorem dimensionalConstant_def (m : ℕ) (s : ℝ) :
     dimensionalConstant m s =
-      (4 * Real.pi) ^ (-(m : ℝ) / 2) * (Real.Gamma (s - (m : ℝ) / 2) / Real.Gamma s) :=
-  rfl
+      (4 * Real.pi) ^ (-(m : ℝ) / 2) * (Real.Gamma (s - (m : ℝ) / 2) / Real.Gamma s) := by
+  unfold dimensionalConstant; rfl
 
 /-- Critical Riesz exponent $s_*(m) = 1 + m/2$ producing the brane Green power $L_B^{-1}$. -/
 noncomputable def criticalRieszExponent (m : ℕ) : ℝ :=
   1 + (m : ℝ) / 2
 
 theorem criticalRieszExponent_def (m : ℕ) :
-    criticalRieszExponent m = 1 + (m : ℝ) / 2 :=
-  rfl
+    criticalRieszExponent m = 1 + (m : ℝ) / 2 := by
+  unfold criticalRieszExponent; rfl
 
 @[simp]
 theorem criticalRieszExponent_three : criticalRieszExponent 3 = 5 / 2 := by
@@ -360,8 +364,8 @@ noncomputable def couplingConstant (κ : ℝ) : ℝ :=
   κ / (6 * Real.pi ^ 2)
 
 theorem couplingConstant_def (κ : ℝ) :
-    couplingConstant κ = κ / (6 * Real.pi ^ 2) :=
-  rfl
+    couplingConstant κ = κ / (6 * Real.pi ^ 2) := by
+  unfold couplingConstant; rfl
 
 /-- Evaluation $\Gamma(5/2) = \frac{3}{4}\sqrt{\pi}$. -/
 theorem gamma_five_half : Real.Gamma (5 / 2 : ℝ) = 3 * Real.sqrt Real.pi / 4 := by
@@ -447,8 +451,11 @@ theorem minimalFinitePart_def (R : FinitePartPrescription) (f : ℝ → ℝ) :
     minimalFinitePart R f =
       limUnder (𝓝[>] (0 : ℝ)) fun τ ↦
         f τ - (∑ β ∈ R.exponents, R.coeff β * τ ^ (-β)) -
-          R.logCoeff * Real.log (R.refScale ^ 2 * τ) :=
-  rfl
+          R.logCoeff * Real.log (R.refScale ^ 2 * τ) := by
+  unfold minimalFinitePart
+  exact Eq.refl (limUnder (𝓝[>] (0 : ℝ)) fun τ ↦
+    f τ - (∑ β ∈ R.exponents, R.coeff β * τ ^ (-β)) -
+      R.logCoeff * Real.log (R.refScale ^ 2 * τ))
 
 /-- Renormalized finite part $\mathrm{FP}_{\mathcal{R}, \tau \to 0^+} f(\tau)
 = \mathrm{FP}_{\min, \tau \to 0^+} f(\tau) + C_{\mathcal{R}}^{\mathrm{loc}}$. -/
@@ -456,8 +463,9 @@ noncomputable def finitePart (R : FinitePartPrescription) (f : ℝ → ℝ) : �
   minimalFinitePart R f + R.localCounterterm
 
 theorem finitePart_def (R : FinitePartPrescription) (f : ℝ → ℝ) :
-    finitePart R f = minimalFinitePart R f + R.localCounterterm :=
-  rfl
+    finitePart R f = minimalFinitePart R f + R.localCounterterm := by
+  unfold finitePart
+  exact Eq.refl (minimalFinitePart R f + R.localCounterterm)
 
 /-! ### 4. Plate-Compatible Rectangular Cells, Mixed Heat Trace, and Flat Green Energy -/
 
@@ -467,38 +475,38 @@ def rectCell (ℓ₁ ℓ₂ a : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
   {x | x 0 ∈ Icc 0 ℓ₁ ∧ x 1 ∈ Icc 0 ℓ₂ ∧ x 2 ∈ Icc 0 a}
 
 theorem mem_rectCell_iff (ℓ₁ ℓ₂ a : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
-    x ∈ rectCell ℓ₁ ℓ₂ a ↔ x 0 ∈ Icc 0 ℓ₁ ∧ x 1 ∈ Icc 0 ℓ₂ ∧ x 2 ∈ Icc 0 a :=
-  Iff.rfl
+    x ∈ rectCell ℓ₁ ℓ₂ a ↔ x 0 ∈ Icc 0 ℓ₁ ∧ x 1 ∈ Icc 0 ℓ₂ ∧ x 2 ∈ Icc 0 a := by
+  unfold rectCell; exact Iff.rfl
 
 /-- Unit-volume aspect-ratio cell $D_\alpha = [0, \alpha] \times [0, \alpha^{-1}] \times [0, 1]$. -/
 noncomputable def aspectCell (α : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
   rectCell α α⁻¹ 1
 
 theorem aspectCell_def (α : ℝ) :
-    aspectCell α = rectCell α α⁻¹ 1 :=
-  rfl
+    aspectCell α = rectCell α α⁻¹ 1 := by
+  unfold aspectCell; rfl
 
 /-- Unit cubical reference cell $C = [0, 1]^3$. -/
 def unitCubeCell : Set (EuclideanSpace ℝ (Fin 3)) :=
   rectCell 1 1 1
 
-theorem unitCubeCell_def : unitCubeCell = rectCell 1 1 1 :=
-  rfl
+theorem unitCubeCell_def : unitCubeCell = rectCell 1 1 1 := by
+  unfold unitCubeCell; rfl
 
 /-- Scaled cubical reference cell $C_a = [0, a]^3$. -/
 def scaledCubeCell (a : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
   rectCell a a a
 
-theorem scaledCubeCell_def (a : ℝ) : scaledCubeCell a = rectCell a a a :=
-  rfl
+theorem scaledCubeCell_def (a : ℝ) : scaledCubeCell a = rectCell a a a := by
+  unfold scaledCubeCell; rfl
 
 /-- First transverse Dirichlet eigenvalue $\lambda_\perp(a) = \pi^2 / a^2$. -/
 noncomputable def firstTransverseDirichletScale (a : ℝ) : ℝ :=
   Real.pi ^ 2 / a ^ 2
 
 theorem firstTransverseDirichletScale_def (a : ℝ) :
-    firstTransverseDirichletScale a = Real.pi ^ 2 / a ^ 2 :=
-  rfl
+    firstTransverseDirichletScale a = Real.pi ^ 2 / a ^ 2 := by
+  unfold firstTransverseDirichletScale; rfl
 
 /-- First positive lateral Neumann eigenvalue
 $\mu_\parallel(\ell_1, \ell_2) = \min\{\pi^2 / \ell_1^2, \pi^2 / \ell_2^2\}$. -/
@@ -506,8 +514,8 @@ noncomputable def firstLateralNeumannScale (ℓ₁ ℓ₂ : ℝ) : ℝ :=
   min (Real.pi ^ 2 / ℓ₁ ^ 2) (Real.pi ^ 2 / ℓ₂ ^ 2)
 
 theorem firstLateralNeumannScale_def (ℓ₁ ℓ₂ : ℝ) :
-    firstLateralNeumannScale ℓ₁ ℓ₂ = min (Real.pi ^ 2 / ℓ₁ ^ 2) (Real.pi ^ 2 / ℓ₂ ^ 2) :=
-  rfl
+    firstLateralNeumannScale ℓ₁ ℓ₂ = min (Real.pi ^ 2 / ℓ₁ ^ 2) (Real.pi ^ 2 / ℓ₂ ^ 2) := by
+  unfold firstLateralNeumannScale; rfl
 
 /-- Plate-scale saturation predicate for a plate-compatible rectangular cell
 ($\ell_1, \ell_2, a > 0$, $\ell_1 \ell_2 = a^2$, and
@@ -519,8 +527,8 @@ def IsPlateScaleSaturated (ℓ₁ ℓ₂ a : ℝ) : Prop :=
 theorem isPlateScaleSaturated_iff (ℓ₁ ℓ₂ a : ℝ) :
     IsPlateScaleSaturated ℓ₁ ℓ₂ a ↔
       0 < ℓ₁ ∧ 0 < ℓ₂ ∧ 0 < a ∧ ℓ₁ * ℓ₂ = a ^ 2 ∧
-        firstLateralNeumannScale ℓ₁ ℓ₂ = firstTransverseDirichletScale a :=
-  Iff.rfl
+        firstLateralNeumannScale ℓ₁ ℓ₂ = firstTransverseDirichletScale a := by
+  unfold IsPlateScaleSaturated; exact Iff.rfl
 
 /-- One-dimensional Neumann heat sum
 $\Theta_N(\ell; t) = \sum_{m=0}^\infty e^{-\pi^2 m^2 t / \ell^2}$. -/
@@ -528,8 +536,8 @@ noncomputable def neumannHeatSum (ℓ t : ℝ) : ℝ :=
   ∑' m : ℕ, Real.exp (-Real.pi ^ 2 * (m : ℝ) ^ 2 * t / ℓ ^ 2)
 
 theorem neumannHeatSum_def (ℓ t : ℝ) :
-    neumannHeatSum ℓ t = ∑' m : ℕ, Real.exp (-Real.pi ^ 2 * (m : ℝ) ^ 2 * t / ℓ ^ 2) :=
-  rfl
+    neumannHeatSum ℓ t = ∑' m : ℕ, Real.exp (-Real.pi ^ 2 * (m : ℝ) ^ 2 * t / ℓ ^ 2) := by
+  unfold neumannHeatSum; rfl
 
 /-- One-dimensional Dirichlet heat sum
 $\Theta_D(\ell; t) = \sum_{r=1}^\infty e^{-\pi^2 r^2 t / \ell^2}$. -/
@@ -538,8 +546,8 @@ noncomputable def dirichletHeatSum (ℓ t : ℝ) : ℝ :=
 
 theorem dirichletHeatSum_def (ℓ t : ℝ) :
     dirichletHeatSum ℓ t =
-      ∑' r : ℕ, Real.exp (-Real.pi ^ 2 * ((r + 1 : ℕ) : ℝ) ^ 2 * t / ℓ ^ 2) :=
-  rfl
+      ∑' r : ℕ, Real.exp (-Real.pi ^ 2 * ((r + 1 : ℕ) : ℝ) ^ 2 * t / ℓ ^ 2) := by
+  unfold dirichletHeatSum; rfl
 
 /-- Mixed-cell heat trace
 $K_{\ell_1, \ell_2, a}(t) = \Theta_N(\ell_1; t) \Theta_N(\ell_2; t) \Theta_D(a; t)$. -/
@@ -548,8 +556,8 @@ noncomputable def mixedCellHeatTrace (ℓ₁ ℓ₂ a t : ℝ) : ℝ :=
 
 theorem mixedCellHeatTrace_def (ℓ₁ ℓ₂ a t : ℝ) :
     mixedCellHeatTrace ℓ₁ ℓ₂ a t =
-      neumannHeatSum ℓ₁ t * neumannHeatSum ℓ₂ t * dirichletHeatSum a t :=
-  rfl
+      neumannHeatSum ℓ₁ t * neumannHeatSum ℓ₂ t * dirichletHeatSum a t := by
+  unfold mixedCellHeatTrace; rfl
 
 /-- First shape-dependent surface heat-trace coefficient
 $B(\ell_1, \ell_2, a) = (a(\ell_1 + \ell_2) - a^2) / (8\pi)$. -/
@@ -557,8 +565,8 @@ noncomputable def mixedCellSurfaceCoeff (ℓ₁ ℓ₂ a : ℝ) : ℝ :=
   (a * (ℓ₁ + ℓ₂) - a ^ 2) / (8 * Real.pi)
 
 theorem mixedCellSurfaceCoeff_def (ℓ₁ ℓ₂ a : ℝ) :
-    mixedCellSurfaceCoeff ℓ₁ ℓ₂ a = (a * (ℓ₁ + ℓ₂) - a ^ 2) / (8 * Real.pi) :=
-  rfl
+    mixedCellSurfaceCoeff ℓ₁ ℓ₂ a = (a * (ℓ₁ + ℓ₂) - a ^ 2) / (8 * Real.pi) := by
+  unfold mixedCellSurfaceCoeff; rfl
 
 /-- Artificial lateral boundary heat-trace coefficient
 $B_{\mathrm{lat}}(\ell_1, \ell_2, a) = a(\ell_1 + \ell_2) / (8\pi)$. -/
@@ -566,8 +574,8 @@ noncomputable def lateralHeatCoeff (ℓ₁ ℓ₂ a : ℝ) : ℝ :=
   a * (ℓ₁ + ℓ₂) / (8 * Real.pi)
 
 theorem lateralHeatCoeff_def (ℓ₁ ℓ₂ a : ℝ) :
-    lateralHeatCoeff ℓ₁ ℓ₂ a = a * (ℓ₁ + ℓ₂) / (8 * Real.pi) :=
-  rfl
+    lateralHeatCoeff ℓ₁ ℓ₂ a = a * (ℓ₁ + ℓ₂) / (8 * Real.pi) := by
+  unfold lateralHeatCoeff; rfl
 
 /-- Deterministic flat Green energy functional
 $\Delta_D = \int_D \int_D \|x - y\|^{-1}\,d^3 x\,d^3 y$. -/
@@ -575,8 +583,8 @@ noncomputable def flatGreenEnergy (D : Set (EuclideanSpace ℝ (Fin 3))) : ℝ :
   ∫ x in D, ∫ y in D, ‖x - y‖⁻¹
 
 theorem flatGreenEnergy_def (D : Set (EuclideanSpace ℝ (Fin 3))) :
-    flatGreenEnergy D = ∫ x in D, ∫ y in D, ‖x - y‖⁻¹ :=
-  rfl
+    flatGreenEnergy D = ∫ x in D, ∫ y in D, ‖x - y‖⁻¹ := by
+  unfold flatGreenEnergy; rfl
 
 /-- Flat Green energy $\Delta(\alpha) = \Delta_{D_\alpha}$ along the plate-compatible
 aspect-ratio family. -/
@@ -584,16 +592,16 @@ noncomputable def aspectGreenEnergy (α : ℝ) : ℝ :=
   flatGreenEnergy (aspectCell α)
 
 theorem aspectGreenEnergy_def (α : ℝ) :
-    aspectGreenEnergy α = flatGreenEnergy (aspectCell α) :=
-  rfl
+    aspectGreenEnergy α = flatGreenEnergy (aspectCell α) := by
+  unfold aspectGreenEnergy; rfl
 
 /-- Unit-cube inverse-distance box integral $\Delta_3(-1) = \Delta_C$. -/
 noncomputable def cubeBoxIntegral : ℝ :=
   flatGreenEnergy unitCubeCell
 
 theorem cubeBoxIntegral_def :
-    cubeBoxIntegral = flatGreenEnergy unitCubeCell :=
-  rfl
+    cubeBoxIntegral = flatGreenEnergy unitCubeCell := by
+  unfold cubeBoxIntegral; rfl
 
 /-- One-dimensional Gaussian interval overlap
 $I_L(t) = \int_0^L \int_0^L e^{-t(x - y)^2}\,dx\,dy$. -/
@@ -602,8 +610,8 @@ noncomputable def gaussianIntervalOverlap (L t : ℝ) : ℝ :=
 
 theorem gaussianIntervalOverlap_def (L t : ℝ) :
     gaussianIntervalOverlap L t =
-      ∫ x in Icc (0 : ℝ) L, ∫ y in Icc (0 : ℝ) L, Real.exp (-t * (x - y) ^ 2) :=
-  rfl
+      ∫ x in Icc (0 : ℝ) L, ∫ y in Icc (0 : ℝ) L, Real.exp (-t * (x - y) ^ 2) := by
+  unfold gaussianIntervalOverlap; rfl
 
 /-- Additive deterministic reference Green energy for $n^2$ cells of shape $D$ scaled by $a$:
 $U_D(\mathcal{Q}, n, a) = -(n^2 / a) \mathcal{Q} \Delta_D$. -/
@@ -612,23 +620,23 @@ noncomputable def refCellGreenEnergy (D : Set (EuclideanSpace ℝ (Fin 3)))
   -(n ^ 2 / a) * Qcal * flatGreenEnergy D
 
 theorem refCellGreenEnergy_def (D : Set (EuclideanSpace ℝ (Fin 3))) (Qcal n a : ℝ) :
-    refCellGreenEnergy D Qcal n a = -(n ^ 2 / a) * Qcal * flatGreenEnergy D :=
-  rfl
+    refCellGreenEnergy D Qcal n a = -(n ^ 2 / a) * Qcal * flatGreenEnergy D := by
+  unfold refCellGreenEnergy; rfl
 
 /-- Aspect-ratio deterministic reference Green energy $U_\alpha(\mathcal{Q}, n, a)$. -/
 noncomputable def aspectRefEnergy (α Qcal n a : ℝ) : ℝ :=
   refCellGreenEnergy (aspectCell α) Qcal n a
 
 theorem aspectRefEnergy_def (α Qcal n a : ℝ) :
-    aspectRefEnergy α Qcal n a = refCellGreenEnergy (aspectCell α) Qcal n a :=
-  rfl
+    aspectRefEnergy α Qcal n a = refCellGreenEnergy (aspectCell α) Qcal n a := by
+  unfold aspectRefEnergy; rfl
 
 /-- Cubical deterministic reference Green energy $U_\Delta(\mathcal{Q}, n, a)$. -/
 noncomputable def cubeRefEnergy (Qcal n a : ℝ) : ℝ :=
   refCellGreenEnergy unitCubeCell Qcal n a
 
 theorem cubeRefEnergy_def (Qcal n a : ℝ) :
-    cubeRefEnergy Qcal n a = refCellGreenEnergy unitCubeCell Qcal n a :=
-  rfl
+    cubeRefEnergy Qcal n a = refCellGreenEnergy unitCubeCell Qcal n a := by
+  unfold cubeRefEnergy; rfl
 
 end Papers.arxiv_2605_06693

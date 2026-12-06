@@ -84,15 +84,38 @@ Gnankan Landry Regis N'guessan and Bum Jun Kim,
     and $c^* = (1, 1)$, giving a counterexample to any uniform $\Omega(c_{\min}^2 \Delta^2)$ lower bound on
     $S_{\mu\mu}$ over `IsTwoIntervalWellSpread` grids.
 - **Amended statements in Lean**:
-  `Papers/arxiv_2601_22751/StabilityBounds.lean` proves:
-  - High-probability $\mathcal{O}(\sigma / \sqrt{N})$ concentration of `empiricalExponentScore` for
-    independent zero-mean bounded random noise via sub-Gaussian MGF bounds;
-  - General-$K$ linearized Gauss-Newton and local nonlinear empirical-loss stability bounds at fixed
-    true coefficients $c^*$ in terms of the actual Gram curvature constant $\kappa_{\widetilde{G}}$;
-    and
+  `Papers/arxiv_2601_22751/StabilityBounds.lean` and `Papers/arxiv_2601_22751/StabilityJoint.lean`
+  prove:
+  - High-probability $\mathcal{O}(\sigma / \sqrt{N})$ concentration of `empiricalExponentScore` and
+    `empiricalCoeffScore` for independent zero-mean bounded random noise via sub-Gaussian MGF
+    bounds;
+  - General-$K$ linearized Gauss-Newton, fixed-$c^*$ deterministic and high-probability local
+    nonlinear empirical-loss stability bounds (`nonlinear_empirical_stability_of_curv`,
+    `stability_and_separation_of_curv`), and joint-$(\hat{\mu}, \hat{c})$ deterministic and
+    high-probability local nonlinear stability bounds (`joint_nonlinear_empirical_stability_of_curv`,
+    `joint_stability_and_separation_of_curv`) in terms of the actual Gram curvature constant; and
   - The specialized $K^* = 2$ fixed-$c^*$ high-probability nonlinear local-minimizer bound achieving
     the exact $\mathcal{O}\bigl(\frac{\sigma}{c_{\min} \Delta^2 \sqrt{N}}\bigr)$ rate with a uniform
     constant $C > 0$ on two-interval well-spread sampling grids.
+
+### 2. Lower-Bound Floor in the Müntz-Szász Sequence Corollary of Theorem 4.1
+
+- **Source location**: `msn_pinn_arxiv.tex`, Section 4.1, Theorem 4.1 and following Müntz-Szász
+  remark (lines 524–531), in `arXiv:2601.22751v1`.
+- **Note**:
+  Theorem 4.1 itself is formalized verbatim by `universal_approximation_continuousMap` in
+  `Papers/arxiv_2601_22751/Approximation.lean`. The prose sentence immediately following Theorem 4.1
+  states the Müntz-Szász density criterion in terms of $\sum_{n=1}^\infty \lambda_n^{-1} = \infty$
+  for a sequence of positive exponents that grows sufficiently slowly. For arbitrary non-monotone
+  positive sequences without a uniform lower bound $\delta > 0$, divergence of
+  $\sum \lambda_n^{-1}$ does not suffice for uniform completeness in $C([0, 1], \mathbb{R})$: for
+  instance, $\lambda_n = 2^{-(n+1)}$ satisfies $\lambda_n > 0$ and $\sum \lambda_n^{-1} = \infty$
+  yet $\sum \lambda_n / (\lambda_n^2 + 1) < \infty$, failing the Full Müntz condition (witnessed by
+  `muntz_geometric_decay_summable_full_condition`). Accordingly,
+  `universal_approximation_muntz_sequence` states the uniform floor `∃ δ > 0, ∀ n, δ ≤ lam n`,
+  while `universal_approximation_muntz_sequence_of_strictMono` and
+  `universal_approximation_muntz_sequence_of_tendsto_atTop` eliminate that floor automatically when
+  $\lambda$ is strictly increasing or diverges to $+\infty$.
 
 ## Source & Attribution
 
@@ -113,8 +136,9 @@ hypotheses. Numerical PyTorch training logs, timing benchmarks, and empirical su
 Section 5 and Appendices H–J are empirical evaluations rather than mathematical theorems; all
 underlying analytical ODE/PDE solutions, Kondratiev wedge modes, and quantization characterizations
 referenced in those sections are formalized completely. Statement refinements (stochastic zero-mean
-independent noise, local basin, and fixed-$c^*$ scoping matching Appendix D's $H_{\mu\mu}$
-inversion) and accompanying counterexamples for Theorem 4.5 and Appendix D are documented in
+independent noise, local basin, fixed-$c^*$ and joint-$(\hat{\mu}, \hat{c})$ curvature-parameterized
+scoping for Theorem 4.5 and Appendix D, and the positive lower floor / monotonicity condition for
+the Müntz-Szász sequence corollary) and accompanying counterexamples are documented in
 `## Formalization Notes`.
 
 ## Module Map
@@ -130,8 +154,10 @@ inversion) and accompanying counterexamples for Theorem 4.5 and Appendix D are d
 - `Papers/arxiv_2601_22751/Approximation.lean`: Universal uniform approximation on
   $\{f \in C([0, 1], \mathbb{R}) : f(0) = 0\}$ via both Weierstrass polynomial approximation and
   general Müntz-Szász exponent sequences (`universal_approximation_continuousMap`,
-  `universal_approximation_muntz_sequence`), exact single-term $L^2([0, 1])$ quadratic loss and
-  Hilbert-space projection equivalence (`powerLawL2Error`, `optimalPowerLawCoeff`,
+  `universal_approximation_muntz_sequence`, `universal_approximation_muntz_sequence_of_strictMono`,
+  `universal_approximation_muntz_sequence_of_tendsto_atTop`,
+  `muntz_geometric_decay_summable_full_condition`), exact single-term $L^2([0, 1])$ quadratic loss
+  and Hilbert-space projection equivalence (`powerLawL2Error`, `optimalPowerLawCoeff`,
   `reducedPowerLawLoss`, `reducedPowerLawLoss_eq_infDist_muntzPowerLp_sq`), and asymptotic rates
   $R(\mu) = \mathcal{O}((\mu - \alpha)^2)$ and $c^*(\mu) = 1 + \mathcal{O}(|\mu - \alpha|)$ together
   with the $\Omega(|\mu - \alpha|)$ uniform-norm contrast lower bound
@@ -152,10 +178,15 @@ inversion) and accompanying counterexamples for Theorem 4.5 and Appendix D are d
   two-interval well-spread grids (`IsTwoIntervalWellSpread`,
   `two_exponent_logPowerGram_lower_bound`, `posDef_gaussNewtonExponentHessian_two`).
 - `Papers/arxiv_2601_22751/StabilityBounds.lean`: Sub-Gaussian Hoeffding concentration for
-  `empiricalExponentScore` under independent zero-mean bounded noise, linearized Gauss-Newton
-  M-estimation bounds, fixed-$c^*$ local nonlinear empirical-loss stability bounds, and the
-  uniform-$C$ $K^* = 2$ high-probability $\mathcal{O}(\sigma / (c_{\min} \Delta^2 \sqrt{N}))$
-  recovery theorem on two-interval well-spread grids, together with a non-vacuity instantiation.
+  `empiricalExponentScore` and `empiricalCoeffScore` under independent zero-mean bounded noise,
+  linearized Gauss-Newton M-estimation bounds, fixed-$c^*$ local nonlinear empirical-loss
+  stability bounds (`stability_and_separation_of_curv`), and the uniform-$C$ $K^* = 2$
+  high-probability $\mathcal{O}(\sigma / (c_{\min} \Delta^2 \sqrt{N}))$ recovery theorem on
+  two-interval well-spread grids, together with a non-vacuity instantiation.
+- `Papers/arxiv_2601_22751/StabilityJoint.lean`: Joint-$(\hat{\mu}, \hat{c})$ local nonlinear
+  empirical-loss stability bounds (`jointLocalRadius`, `jointNoiseThreshold`,
+  `joint_nonlinear_empirical_stability_of_curv`, `joint_stability_and_separation_of_curv`,
+  `joint_stability_nonvacuous_witness`) under joint Gauss-Newton Gram curvature $\kappa_J > 0$.
 - `Papers/arxiv_2601_22751/StabilitySharpness.lean`: Genuine-carrier counterexamples accompanying
   `## Formalization Notes` showing non-decaying $\Omega(\sigma)$ error under deterministic worst-case noise
   $|\epsilon_i| \le \sigma$, $\mathcal{O}(\Delta^4)$ curvature scaling for $K^* = 3$ equally spaced
@@ -171,4 +202,3 @@ inversion) and accompanying counterexamples for Theorem 4.5 and Appendix D are d
   `wedge_dn_quantization_iff`, `wedge_nd_quantization_iff`), and Clarke/Fréchet critical-point
   quantization for the constraint-aware wedge loss (`constraint_aware_critical_points`,
   `wedgeAnsatz_constraint_aware_critical_points`, `kondratiev_reentrant_corner_critical_point`).
-- `Papers/arxiv_2601_22751.lean`: Top-level umbrella module exporting all modules of the paper.

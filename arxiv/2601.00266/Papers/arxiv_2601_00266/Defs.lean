@@ -21,6 +21,8 @@ public import TauCeti.Probability.Distributions.Uniform.Sphere.Basic
 
 import Mathlib.Analysis.InnerProductSpace.Trace
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import Papers.arxiv_2601_00266.Subentropy
 import TauCeti.Analysis.InnerProductSpace.SingularValues
 import TauCeti.Analysis.InnerProductSpace.UnitarilyInvariantSeminorm.Schatten
 import TauCeti.Analysis.Matrix.FunctionalCalculus
@@ -210,7 +212,7 @@ variable [Fintype d]
 
 /-- Born-rule measurement outcome probability `\mathrm{Re}\,\mathrm{Tr}(M_y \rho)`. -/
 def povmOutcomeProb (ρ My : Matrix d d ℂ) : ℝ := (My * ρ).trace.re
-@[simp, grind =] theorem povmOutcomeProb_def (ρ My : Matrix d d ℂ) :
+@[grind =] theorem povmOutcomeProb_def (ρ My : Matrix d d ℂ) :
     povmOutcomeProb ρ My = (My * ρ).trace.re := by rfl
 theorem sum_povmOutcomeProb_of_isPOVM [DecidableEq d] {M : m → Matrix d d ℂ} (hM : IsPOVM M)
     (ρ : Matrix d d ℂ) : ∑ y : m, povmOutcomeProb ρ (M y) = ρ.trace.re := by
@@ -236,16 +238,6 @@ theorem accessibleInfo_def [DecidableEq d] (p : ι → ℝ) (ψ : ι → d → �
     accessibleInfo p ψ = sSup { r : ℝ | ∃ (n : ℕ) (M : Fin n → Matrix d d ℂ),
       IsPOVM M ∧ r = ensembleMeasurementMutualInfo p ψ M } := by rfl
 
-/-- Jozsa–Robb–Wootters subentropy `Q(\sigma)` of a Hermitian matrix `σ`. -/
-def subentropy [DecidableEq d] (σ : Matrix d d ℂ) : ℝ :=
-  @dite ℝ σ.IsHermitian (Classical.propDecidable _)
-    (fun hσ ↦ -∑ j : d, hσ.eigenvalues j * Real.log (hσ.eigenvalues j) *
-      ∏ k ∈ Finset.univ.erase j, (hσ.eigenvalues k / (hσ.eigenvalues k - hσ.eigenvalues j)))
-    (fun _ ↦ 0)
-theorem IsHermitian.subentropy_eq [DecidableEq d] {σ : Matrix d d ℂ} (hσ : σ.IsHermitian) :
-    subentropy σ = -∑ j : d, hσ.eigenvalues j * Real.log (hσ.eigenvalues j) *
-      ∏ k ∈ Finset.univ.erase j, (hσ.eigenvalues k / (hσ.eigenvalues k - hσ.eigenvalues j)) := by
-  simp [subentropy, hσ]
 end POVMAndAccessibleInfo
 
 /-! ### 3. Canonical Scrooge ensemble and exact / proxy Scrooge `k`-th moments -/
@@ -281,6 +273,124 @@ theorem scroogeOverlap_nonneg {ρ : Matrix d d ℂ} (hρ : ρ.PosSemidef) (ψ : 
 theorem scroogeOverlap_eq_re_trace_mul (ρ : Matrix d d ℂ) (ψ : d → ℂ) :
     scroogeOverlap ρ ψ = (ρ * pureStateProjector ψ).trace.re := by
   rw [scroogeOverlap_def, dotProduct_star_mulVec_eq_trace_mul]
+
+/-- Jozsa–Robb–Wootters subentropy `Q(\sigma)` of a quantum state `σ`
+(`arXiv:2601.00266v3`, Sec. II.A Eq. (290); Jozsa–Robb–Wootters 1994), expressed via the
+degeneracy-free Haar sphere integral
+`D \mathbb{E}_\phi[-\langle\phi|\sigma|\phi\rangle \ln\langle\phi|\sigma|\phi\rangle] -
+\sum_{k=2}^D k^{-1}`, which avoids the `main_v8.tex:292` `\lambda_k/(\lambda_k - \lambda_j)`
+typo and degenerate-eigenvalue `0/0` singularities. -/
+def subentropy (σ : Matrix d d ℂ) : ℝ :=
+  (Fintype.card d : ℝ) *
+    ∫ φ : sphere (0 : EuclideanSpace ℂ d) 1,
+      -(scroogeOverlap σ φ.val.ofLp * Real.log (scroogeOverlap σ φ.val.ofLp))
+      ∂uniformSphereMeasure (EuclideanSpace ℂ d) -
+    ∑ k ∈ Finset.Icc 2 (Fintype.card d), (k : ℝ)⁻¹
+
+theorem subentropy_def (σ : Matrix d d ℂ) :
+    subentropy σ = (Fintype.card d : ℝ) *
+      ∫ φ : sphere (0 : EuclideanSpace ℂ d) 1,
+        -(scroogeOverlap σ φ.val.ofLp * Real.log (scroogeOverlap σ φ.val.ofLp))
+        ∂uniformSphereMeasure (EuclideanSpace ℂ d) -
+      ∑ k ∈ Finset.Icc 2 (Fintype.card d), (k : ℝ)⁻¹ := by rfl
+
+theorem subentropy_maximallyMixed [DecidableEq d] [Nonempty d] :
+    subentropy (((Fintype.card d : ℝ)⁻¹ : ℂ) • (1 : Matrix d d ℂ)) =
+      Real.log (Fintype.card d) - ∑ k ∈ Finset.Icc 2 (Fintype.card d), (k : ℝ)⁻¹ := by
+  have hov (φ : sphere (0 : EuclideanSpace ℂ d) 1) :
+      scroogeOverlap (((Fintype.card d : ℝ)⁻¹ : ℂ) • (1 : Matrix d d ℂ)) φ.val.ofLp =
+        (Fintype.card d : ℝ)⁻¹ := by
+    rw [scroogeOverlap_def, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_smul, smul_eq_mul,
+      ← Complex.ofReal_inv, Complex.re_ofReal_mul]
+    have hnorm : dotProduct (star φ.val.ofLp) φ.val.ofLp = 1 := by
+      rw [dotProduct]; simp only [Pi.star_apply]
+      have hsq : ∑ i : d, ‖φ.val.ofLp i‖ ^ 2 = 1 := by
+        have hp := mem_sphere_zero_iff_norm.mp φ.property
+        simpa [hp] using (EuclideanSpace.norm_sq_eq φ.val).symm
+      calc ∑ i : d, star (φ.val.ofLp i) * φ.val.ofLp i
+          = ∑ i : d, ((‖φ.val.ofLp i‖ ^ 2 : ℝ) : ℂ) := Finset.sum_congr rfl fun i _ ↦ by
+            rw [Complex.star_def, mul_comm, Complex.mul_conj', Complex.ofReal_pow]
+        _ = 1 := by rw [← Complex.ofReal_sum, hsq, Complex.ofReal_one]
+    rw [hnorm, Complex.one_re, mul_one]
+  have : Nontrivial (EuclideanSpace ℂ d) := by
+    obtain ⟨i₀⟩ := ‹Nonempty d›
+    exact ⟨⟨EuclideanSpace.single i₀ 1, 0, fun h ↦ by
+      simpa using congrArg (fun v : EuclideanSpace ℂ d ↦ v i₀) h⟩⟩
+  rw [subentropy_def]
+  simp_rw [hov, Real.log_inv, mul_neg, neg_neg, integral_const, probReal_univ, one_smul]
+  have hD : (Fintype.card d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_pos.ne'
+  rw [← mul_assoc, mul_inv_cancel₀ hD, one_mul]
+
+private lemma integral_scroogeOverlap_hermitian [DecidableEq d] {σ : Matrix d d ℂ}
+    (hσ : σ.IsHermitian) {f : ℝ → ℝ} (hf : Continuous f) :
+    ∫ φ : sphere (0 : EuclideanSpace ℂ d) 1, f (scroogeOverlap σ φ.val.ofLp)
+        ∂uniformSphereMeasure (EuclideanSpace ℂ d) =
+      ∫ x : EuclideanSpace ℝ d, f (∑ i : d, hσ.eigenvalues i * x i)
+        ∂TauCeti.Probability.dirichletMeasure (fun _ : d ↦ (1 : ℝ)) := by
+  let U : Matrix.unitaryGroup d ℂ := star hσ.eigenvectorUnitary
+  let fU := Matrix.UnitaryGroup.toLinearIsometryEquiv U
+  let eU : EuclideanSpace ℂ d ≃ₗᵢ[ℝ] EuclideanSpace ℂ d :=
+    { toLinearEquiv := fU.toLinearEquiv.restrictScalars ℝ
+      norm_map' := fU.norm_map }
+  let gU : sphere (0 : EuclideanSpace ℂ d) 1 → sphere (0 : EuclideanSpace ℂ d) 1 :=
+    Subtype.map fU fun x hx ↦ by
+      rw [mem_sphere_zero_iff_norm, LinearIsometryEquiv.norm_map]
+      exact mem_sphere_zero_iff_norm.mp hx
+  have hmapU : (uniformSphereMeasure (EuclideanSpace ℂ d)).map gU =
+      uniformSphereMeasure (EuclideanSpace ℂ d) := eU.map_uniformSphereMeasure
+  have hcomp : (fun φ : sphere (0 : EuclideanSpace ℂ d) 1 ↦ f (scroogeOverlap σ φ.val.ofLp)) =
+      fun φ : sphere (0 : EuclideanSpace ℂ d) 1 ↦
+        f (∑ i : d, hσ.eigenvalues i * ‖(gU φ).val i‖ ^ 2) := funext fun φ ↦ by
+    dsimp only [gU, Subtype.map_coe]
+    congr 1; rw [scroogeOverlap_def]
+    let V : Matrix.unitaryGroup d ℂ := hσ.eigenvectorUnitary
+    let D : Matrix d d ℂ := Matrix.diagonal (RCLike.ofReal ∘ hσ.eigenvalues)
+    have hinner : dotProduct (star φ.val.ofLp) (σ.mulVec φ.val.ofLp) =
+        ⟪φ.val, Matrix.toEuclideanCLM (𝕜 := ℂ) σ φ.val⟫_ℂ := by
+      rw [EuclideanSpace.inner_eq_star_dotProduct]
+      simpa [dotProduct, Pi.star_apply] using Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
+    have hspec : σ = (V : Matrix d d ℂ) * D * (V : Matrix d d ℂ)ᴴ := by
+      simpa [V, D, Matrix.star_eq_conjTranspose] using hσ.spectral_theorem
+    rw [hinner]; conv_lhs => rw [hspec]
+    rw [Matrix.inner_toEuclideanCLM_mul_mul_conjTranspose]
+    set ψ : EuclideanSpace ℂ d := Matrix.toEuclideanCLM (𝕜 := ℂ) (V : Matrix d d ℂ)ᴴ φ.val
+    rw [show (⟪ψ, Matrix.toEuclideanCLM (𝕜 := ℂ) D ψ⟫_ℂ).re =
+        (⟪Matrix.toEuclideanCLM (𝕜 := ℂ) D ψ, ψ⟫_ℂ).re by rw [← inner_conj_symm, Complex.conj_re]]
+    have hψ : ψ = fU φ.val := by
+      ext i; simp [ψ, fU, U, V, Matrix.UnitaryGroup.toLinearIsometryEquiv_apply,
+        Matrix.star_eq_conjTranspose]
+    have hdiag := Matrix.re_inner_toEuclideanLin_diagonal_apply_self (𝕜 := ℂ) hσ.eigenvalues ψ
+    simpa [D, Function.comp_def, hψ, mul_comm] using hdiag
+  have hmeas_sphere : Continuous (fun ψ : sphere (0 : EuclideanSpace ℂ d) 1 ↦
+      f (∑ i : d, hσ.eigenvalues i * ‖ψ.val i‖ ^ 2)) := by fun_prop
+  have hmeas_dir : Continuous (fun x : EuclideanSpace ℝ d ↦
+      f (∑ i : d, hσ.eigenvalues i * x i)) := by fun_prop
+  rw [hcomp, ← MeasureTheory.integral_map (by fun_prop) hmeas_sphere.aestronglyMeasurable,
+    hmapU, ← map_norm_sq_uniformSphereMeasure,
+    MeasureTheory.integral_map (by fun_prop) hmeas_dir.aestronglyMeasurable]
+
+/-- For any density matrix `σ` with distinct eigenvalues, `subentropy σ` equals the
+Jozsa–Robb–Wootters (1994) eigenvalue formula
+`-\sum_j \lambda_j \ln \lambda_j \prod_{k \neq j} \lambda_j / (\lambda_j - \lambda_k)`. -/
+theorem IsHermitian.subentropy_eq [DecidableEq d] {σ : Matrix d d ℂ} (hσ : σ.IsHermitian)
+    (hpos : σ.PosSemidef) (htr : σ.trace = 1) (hinj : Function.Injective hσ.eigenvalues) :
+    subentropy σ = -∑ j : d, hσ.eigenvalues j * Real.log (hσ.eigenvalues j) *
+      ∏ k ∈ Finset.univ.erase j,
+        (hσ.eigenvalues j / (hσ.eigenvalues j - hσ.eigenvalues k)) := by
+  have : Nonempty d := by
+    by_contra hemp; rw [not_nonempty_iff] at hemp
+    have h0 : σ.trace = 0 := by simp [Matrix.trace]
+    rw [h0] at htr; exact zero_ne_one htr
+  have hsum_a : ∑ j : d, hσ.eigenvalues j = 1 := by
+    have htr_re : σ.trace.re = 1 := by rw [htr, Complex.one_re]
+    have hspec : (∑ j : d, (hσ.eigenvalues j : ℂ)) = σ.trace := hσ.trace_eq_sum_eigenvalues.symm
+    have hre := congrArg Complex.re hspec
+    simpa [Complex.re_sum, htr_re] using hre
+  have hf : Continuous (fun x : ℝ ↦ -(x * Real.log x)) := Real.continuous_mul_log.neg
+  rw [subentropy_def, integral_scroogeOverlap_hermitian hσ hf]
+  exact subentropy_dirichlet_eq_eigenvalue_formula
+    (fun j ↦ hpos.eigenvalues_nonneg j) hsum_a hinj
+
 
 /-- Scrooge distortion density weight `D \langle\psi|\rho|\psi\rangle`. -/
 def scroogeWeight (ρ : Matrix d d ℂ) (ψ : d → ℂ) : ℝ := (Fintype.card d : ℝ) * scroogeOverlap ρ ψ

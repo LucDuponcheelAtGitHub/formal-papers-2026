@@ -19,6 +19,7 @@ import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Option
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2601_06737.HospitalWordRAM
 
 /-!
 # Hospital Patient Scheduling via Network Flow
@@ -38,11 +39,12 @@ Problems"* (`arXiv:2601.06737`):
   equality between maximum integral flow value and maximum admitted patients
   (`HospitalInstance.maxFlow_value_eq_maxAdmitted`), and integrality of maximum real-valued flow
   over any linearly ordered field `K` (`HospitalInstance.isMaxRealFlow_of_isMaxAssignment`).
-- **Algorithm 1** (`main.tex:245-268`, ): executable Edmonds–Karp solver
-  `hospitalAssign`, correctness (`hospitalAssign_correct`), exact unit-capacity augmentation bound
+- **Algorithm 1** (`main.tex:245-268`): executable Edmonds–Karp solver `hospitalAssign`, correctness
+  (`hospitalAssign_correct`), exact unit-capacity augmentation bound
   `augmentations = maxFlow ≤ min n m` yielding the `O(VE) = O((|P| + |B|) · |P| · |B|)` work bound
-  (`main.tex:267`), and Word-RAM polynomial-time realization via
-  `Cslib.Algorithms.WordRAM.EdmondsKarp.exists_bipartiteMatching_program`.
+  (`main.tex:267`), and uniform `Basis.exact` Word-RAM realizations in `O(VE)` and `O(n³)` time
+  (`exists_hospitalAssign_wordRAM_program`, `exists_hospitalAssign_wordRAM_program_sharp`,
+  `exists_hospitalAssign_wordRAM_program_cubic`).
 
 All results are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -237,7 +239,9 @@ at most `1`. -/
 theorem HospitalInstance.flowNetwork_cap_add_symm_le_one (inst : HospitalInstance P B D)
     [DecidablePred (· ∈ inst.compat)] (u v : BipartiteVertex P B) :
     inst.flowNetwork.cap u v + inst.flowNetwork.cap v u ≤ 1 := by
-  cases u <;> cases v <;> simp only [flowNetwork, bipartiteNetwork] <;> (try split_ifs) <;> omega
+  change (bipartiteNetwork inst.compatGraph).cap u v +
+    (bipartiteNetwork inst.compatGraph).cap v u ≤ 1
+  cases u <;> cases v <;> simp only [bipartiteNetwork] <;> (try split_ifs) <;> omega
 
 /-- Exact edge count of `inst.flowNetwork`: `|P| + |B|` plus the number of compatible patient-bed
 pairs (`main.tex:239`). -/
@@ -722,7 +726,7 @@ private theorem edmondsKarpLoop_value_eq_augmentations {n : ℕ} {N : Network (F
         ring
       exact edmondsKarpLoop_value_eq_augmentations hst hunit fuel (k + 1) _ hval'
 
-/-- Output of Algorithm 1 (, `main.tex:245-265`): an optimal patient-to-bed
+/-- Output of Algorithm 1 (`main.tex:245-265`): an optimal patient-to-bed
 assignment, its maximum flow value, and the number of BFS augmentations performed by
 Edmonds–Karp. -/
 structure HospitalOutput (n m : ℕ) where
@@ -763,7 +767,7 @@ theorem extractAssignmentFin_eq_flowToAssignment {n m : ℕ} {D : Type*}
     simp only [decide_eq_true_eq] at hsome
     omega
 
-/-- **Algorithm 1** (, `main.tex:245-265`): constructs the unit-capacity flow
+/-- **Algorithm 1** (`main.tex:245-265`): constructs the unit-capacity flow
 network `G`, runs Edmonds–Karp (`edmondsKarpDense`), and extracts the optimal patient-to-bed
 assignment and maximum flow value. -/
 def hospitalAssign {n m : ℕ} {D : Type*} (inst : HospitalInstance (Fin n) (Fin m) D)
@@ -854,9 +858,9 @@ theorem hospitalAssign_work_le_cubic {n : ℕ} {D : Type*}
     ring
   exact h.trans_eq heq
 
-/-- Uniform polynomial-time Word-RAM realization of the Hospital Assignment Problem via
-`Cslib.Algorithms.WordRAM.EdmondsKarp.exists_bipartiteMatching_program`: a single uniform Word-RAM
-program solves every finite hospital instance in polynomial time `O((n + m + 1) ^ 5)`. -/
+/-- Uniform `O(VE)` Word-RAM realization of the Hospital Assignment Problem (`main.tex:245-268`):
+a single uniform flat program over `Basis.exact` solves every finite hospital instance in time
+`O((min n m + 1) * (n + m + n * m + 1))` using CSR adjacency lists and single-pass BFS phases. -/
 theorem exists_hospitalAssign_wordRAM_program :
     ∃ (R C pc : ℕ), 0 < C ∧ ∃ prog : Cslib.WordRAM.Program .exact R,
       ∀ {n m w : ℕ} {D : Type*} (inst : HospitalInstance (Fin n) (Fin m) D)
@@ -869,13 +873,72 @@ theorem exists_hospitalAssign_wordRAM_program :
               (Cslib.Algorithms.WordRAM.EdmondsKarp.encodeBipartiteInput inst.compatGraph))
             ⟨pc, y⟩ steps ∧
           Cslib.WordRAM.step w prog ⟨pc, y⟩ = .halt res ∧
-          steps + 1 ≤ C * (n + m + 1) ^ 5 ∧
+          steps + 1 ≤ C * ((min n m + 1) * (n + m + n * m + 1)) ∧
           inst.IsMaxAssignment A ∧ res = admittedCount A := by
-  obtain ⟨R, C, pc, hC, prog, hprog⟩ :=
-    Cslib.Algorithms.WordRAM.EdmondsKarp.exists_bipartiteMatching_program
+  obtain ⟨R, C, pc, hC, prog, hprog⟩ := exists_hb_bipartiteMatching_wordRAM_VE
   refine ⟨R, C, pc, hC, prog, ?_⟩
   intro n m w D inst _ hw
-  obtain ⟨y, steps, res, M, _, hruns, hhalt, hsteps, hM_max, _, _, hres, _, _, _⟩ :=
+  obtain ⟨y, steps, res, M, _, hruns, hhalt, hsteps, hM_max, _, _, hres⟩ :=
+    hprog inst.compatGraph hw
+  refine ⟨y, steps, res, matchingToAssignment M, hruns, hhalt, hsteps, ?_, ?_⟩
+  · refine ⟨isValidAssignment_matchingToAssignment hM_max.1, fun A' hA' => ?_⟩
+    rw [admittedCount_matchingToAssignment hM_max.1, ← card_assignmentToMatching A']
+    exact hM_max.2 (assignmentToMatching A') (isMatching_assignmentToMatching hA')
+  · rw [hres, admittedCount_matchingToAssignment hM_max.1]
+
+/-- Edge-sensitive `O(VE)` Word-RAM realization (`main.tex:267`): bounds instruction steps by
+`C * ((min n m + 1) * (|E| + 1) + n * m)` where `|E| = inst.flowNetwork.posArcs.card`. -/
+theorem exists_hospitalAssign_wordRAM_program_sharp :
+    ∃ (R C pc : ℕ), 0 < C ∧ ∃ prog : Cslib.WordRAM.Program .exact R,
+      ∀ {n m w : ℕ} {D : Type*} (inst : HospitalInstance (Fin n) (Fin m) D)
+        [DecidablePred (· ∈ inst.compat)],
+        Cslib.WordRAM.Fits w
+          (Cslib.Algorithms.WordRAM.EdmondsKarp.ekBound (2 + (n + m)) 1) →
+        ∃ (y : Cslib.WordRAM.Data R) (steps res : ℕ) (A : Fin n → Option (Fin m)),
+          Cslib.WordRAM.Runs w prog
+            (Cslib.WordRAM.State.init
+              (Cslib.Algorithms.WordRAM.EdmondsKarp.encodeBipartiteInput inst.compatGraph))
+            ⟨pc, y⟩ steps ∧
+          Cslib.WordRAM.step w prog ⟨pc, y⟩ = .halt res ∧
+          steps + 1 ≤ C * ((min n m + 1) * (inst.flowNetwork.posArcs.card + 1) + n * m) ∧
+          inst.IsMaxAssignment A ∧ res = admittedCount A := by
+  obtain ⟨R, C, pc, hC, prog, hprog⟩ := exists_hb_bipartiteMatching_wordRAM
+  refine ⟨R, C, pc, hC, prog, ?_⟩
+  intro n m w D inst _ hw
+  obtain ⟨y, steps, res, M, _, hruns, hhalt, hsteps, hM_max, _, _, hres⟩ :=
+    hprog inst.compatGraph hw
+  have hposArcs : n + m + hbEdgeCard inst.compatGraph = inst.flowNetwork.posArcs.card := by
+    have hc := inst.card_flowNetwork_posArcs
+    simp only [Fintype.card_fin] at hc
+    rw [hc]
+    congr 1
+  rw [hposArcs] at hsteps
+  refine ⟨y, steps, res, matchingToAssignment M, hruns, hhalt, hsteps, ?_, ?_⟩
+  · refine ⟨isValidAssignment_matchingToAssignment hM_max.1, fun A' hA' => ?_⟩
+    rw [admittedCount_matchingToAssignment hM_max.1, ← card_assignmentToMatching A']
+    exact hM_max.2 (assignmentToMatching A') (isMatching_assignmentToMatching hA')
+  · rw [hres, admittedCount_matchingToAssignment hM_max.1]
+
+/-- Cubic Word-RAM specialization (`main.tex:267`): when `|P| = |B| = n`, a uniform `Basis.exact`
+Word-RAM program solves the Hospital Assignment Problem in `O((n + 1) ^ 3)` steps. -/
+theorem exists_hospitalAssign_wordRAM_program_cubic :
+    ∃ (R C pc : ℕ), 0 < C ∧ ∃ prog : Cslib.WordRAM.Program .exact R,
+      ∀ {n w : ℕ} {D : Type*} (inst : HospitalInstance (Fin n) (Fin n) D)
+        [DecidablePred (· ∈ inst.compat)],
+        Cslib.WordRAM.Fits w
+          (Cslib.Algorithms.WordRAM.EdmondsKarp.ekBound (2 + (n + n)) 1) →
+        ∃ (y : Cslib.WordRAM.Data R) (steps res : ℕ) (A : Fin n → Option (Fin n)),
+          Cslib.WordRAM.Runs w prog
+            (Cslib.WordRAM.State.init
+              (Cslib.Algorithms.WordRAM.EdmondsKarp.encodeBipartiteInput inst.compatGraph))
+            ⟨pc, y⟩ steps ∧
+          Cslib.WordRAM.step w prog ⟨pc, y⟩ = .halt res ∧
+          steps + 1 ≤ C * (n + 1) ^ 3 ∧
+          inst.IsMaxAssignment A ∧ res = admittedCount A := by
+  obtain ⟨R, C, pc, hC, prog, hprog⟩ := exists_hb_bipartiteMatching_wordRAM_cubic
+  refine ⟨R, C, pc, hC, prog, ?_⟩
+  intro n w D inst _ hw
+  obtain ⟨y, steps, res, M, _, hruns, hhalt, hsteps, hM_max, _, _, hres⟩ :=
     hprog inst.compatGraph hw
   refine ⟨y, steps, res, matchingToAssignment M, hruns, hhalt, hsteps, ?_, ?_⟩
   · refine ⟨isValidAssignment_matchingToAssignment hM_max.1, fun A' hA' => ?_⟩

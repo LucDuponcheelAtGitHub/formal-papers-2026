@@ -1,0 +1,11 @@
+ℹ [9142/9150] Built Papers.arxiv_2603_25076.AnalyticContinuation (5.6s)
+info: Papers/arxiv_2603_25076/AnalyticContinuation.lean:731:53: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✔ [9144/9150] Built Papers.arxiv_2603_25076.PrimeZetaMobius (6.6s)
+✔ [9146/9150] Built Papers.arxiv_2603_25076.BranchCutAndZetaIdentity (5.1s)
+✔ [9148/9150] Built Papers.arxiv_2603_25076.MainTheorem (2.9s)
+Build completed successfully (9150 jobs).

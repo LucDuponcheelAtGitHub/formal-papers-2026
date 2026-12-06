@@ -41,11 +41,11 @@ import TauCeti.Analysis.Normed.Algebra.Logarithm.Basic
 /-! # Set $\mathfrak{d}$ of Generators of Well-Defined Polynomial Evolution Semigroups
 Chapter 9, §§9.1–9.2 & Problems of di Dio (*Linear Operators on Polynomials and $K$-Positivity
 Preserver*, `arXiv:2602.10926v1`, lines 4507–5036, 5161–5180) under standard Lean axioms:
-`IsEvolutionSolution`, `fdSet`, `bddTotalDegree_of_analyticOnNhd_univ` (`\label{prob:subDegree}`),
-`fdSet_tfae` (`\label{thm:fdCharac}`), `fdExp`, Taylor/Euler limits (`\label{cor:taylor}`,
-`\label{prob:expd}`), Erratum #5 (`not_tendsto_omitted_t_forwardEuler_zero`, line 4705 omits $t$),
-shift examples & `\label{lem:fdNotConvex}`, `primeShiftOp`, repaired Jordan classification
-(`\label{exm:jordan}`, Erratum #6 omitting $V = \{0\}$), and Corollary 4.5. -/
+`IsEvolutionSolution`, `fdSet`, `bddTotalDegree_of_analyticOnNhd_univ` (Ch. 9, Problem 1),
+`fdSet_tfae` (Theorem 118), `fdExp`, Taylor/Euler limits (Corollary 119,
+Ch. 9, Problem 2), Erratum #5 (`not_tendsto_omitted_t_forwardEuler_zero`, line 4705 omits $t$),
+shift examples & Proposition 120, `primeShiftOp`, repaired Jordan classification
+(Example 125, Erratum #6 omitting $V = \{0\}$), and Corollary 4.5. -/
 public section
 noncomputable section
 namespace Papers.arxiv_2602_10926
@@ -54,12 +54,13 @@ private abbrev Poly (n : ℕ) := MvPolynomial (Fin n) ℝ
 private abbrev PolyEnd (n : ℕ) := Module.End ℝ (MvPolynomial (Fin n) ℝ)
 private abbrev PolySub (n : ℕ) := Submodule ℝ (MvPolynomial (Fin n) ℝ)
 private abbrev FinCLM (m : ℕ) := (Fin m → ℝ) →L[ℝ] (Fin m → ℝ)
-/-! ### 1. Analytic Degree Bounds (`\label{prob:subDegree}`) and the Set $\mathfrak{d}$ -/
+/-! ### 1. Analytic Degree Bounds (Ch. 9, Problem 1) and the Set $\mathfrak{d}$ -/
 section EvolutionDefs
 variable {n : ℕ}
 /-- A polynomial curve `u : ℝ → MvPolynomial (Fin n) ℝ` is an **evolution solution** for $A$ with
 initial datum $f_0$ if $u(0) = f_0$, all coefficients are real-analytic on $\mathbb{R}$, and
 $\frac{d}{dt}(u(t))_\alpha = (A(u(t)))_\alpha$ (lines 4538–4561 of `arXiv:2602.10926v1`). -/
+@[nolint defsWithUnderscore]
 def IsEvolutionSolution (A : Module.End ℝ (MvPolynomial (Fin n) ℝ))
     (f₀ : MvPolynomial (Fin n) ℝ) (u : ℝ → MvPolynomial (Fin n) ℝ) : Prop :=
   u 0 = f₀ ∧ (∀ α : Fin n →₀ ℕ, AnalyticOnNhd ℝ (fun t ↦ (u t).coeff α) Set.univ) ∧
@@ -82,14 +83,16 @@ theorem IsEvolutionSolution.hasDerivAt_coeff {A : Module.End ℝ (MvPolynomial (
     HasDerivAt (fun s ↦ (u s).coeff α) ((A (u t)).coeff α) t := hu.2.2 α t
 /-- A linear operator $A$ on $\mathbb{R}[x_1,\dots,x_n]$ generates a **well-defined evolution
 semigroup** $(e^{tA})_{t \in \mathbb{R}}$ if a global analytic evolution family exists. -/
+@[nolint defsWithUnderscore]
 def HasWellDefinedSemigroup (A : Module.End ℝ (MvPolynomial (Fin n) ℝ)) : Prop :=
   ∃ T : ℝ → Module.End ℝ (MvPolynomial (Fin n) ℝ),
     ∀ f₀ : MvPolynomial (Fin n) ℝ, IsEvolutionSolution A f₀ (fun t ↦ T t f₀)
 theorem hasWellDefinedSemigroup_def (A : Module.End ℝ (MvPolynomial (Fin n) ℝ)) :
     HasWellDefinedSemigroup A ↔ ∃ T : ℝ → Module.End ℝ (MvPolynomial (Fin n) ℝ),
       ∀ f₀ : MvPolynomial (Fin n) ℝ, IsEvolutionSolution A f₀ (fun t ↦ T t f₀) := by rfl
-/-- Definition `\label{dfn:fd}`: the set $\mathfrak{d}$ of linear operators on
+/-- Definition 117: the set $\mathfrak{d}$ of linear operators on
 $\mathbb{R}[x_1,\dots,x_n]$ whose evolution family $(e^{tA})_{t \in \mathbb{R}}$ is well-defined. -/
+@[nolint defsWithUnderscore]
 def fdSet (n : ℕ) : Set (Module.End ℝ (MvPolynomial (Fin n) ℝ)) := {A | HasWellDefinedSemigroup A}
 theorem fdSet_def (n : ℕ) :
     fdSet n = {A : Module.End ℝ (MvPolynomial (Fin n) ℝ) | HasWellDefinedSemigroup A} := by rfl
@@ -139,7 +142,7 @@ private lemma bddTotalDegree_of_analyticOnNhd_preconnected {u : ℝ → Poly n} 
   refine ⟨(u t₀).totalDegree, fun t htU ↦ Finset.sup_le fun α hα ↦ MvPolynomial.le_totalDegree <|
     MvPolynomial.mem_support_iff.mpr fun h0 ↦
       ht₀Z (Set.mem_biUnion ⟨t, htU, MvPolynomial.mem_support_iff.mp hα⟩ ⟨ht₀U, h0⟩)⟩
-/-- **Uniform Degree Bound for Analytic Polynomial Families** (`\label{prob:subDegree}`). -/
+/-- **Uniform Degree Bound for Analytic Polynomial Families** (Ch. 9, Problem 1). -/
 theorem bddTotalDegree_of_analyticOnNhd_univ {u : ℝ → MvPolynomial (Fin n) ℝ}
     (hu : ∀ α : Fin n →₀ ℕ, AnalyticOnNhd ℝ (fun t ↦ (u t).coeff α) Set.univ) :
     ∃ D : ℕ, ∀ t : ℝ, (u t).totalDegree ≤ D :=
@@ -241,10 +244,11 @@ theorem IsEvolutionSolution.unique {A : Module.End ℝ (MvPolynomial (Fin n) ℝ
   exact sub_eq_zero.mp <| (poly_eq_sum_multiIndexLe (hD t)).trans <| Finset.sum_eq_zero fun γ hγ ↦
     by rw [show (w t).coeff γ = v t ⟨γ, hγ⟩ from rfl, hvt0]; simp
 end EvolutionDefs
-/-! ### 2. Characterization Theorem `\label{thm:fdCharac}` and the Exponential `fdExp` -/
+/-! ### 2. Characterization Theorem 118 and the Exponential `fdExp` -/
 section CharacterizationAndExp
 variable {n : ℕ}
 /-- The $A$-orbit subspace $\mathrm{span}_{\mathbb{R}}\{A^k p \mid k \in \mathbb{N}_0\}$. -/
+@[nolint defsWithUnderscore]
 def orbitSubspace (A : Module.End ℝ (MvPolynomial (Fin n) ℝ))
     (p : MvPolynomial (Fin n) ℝ) : Submodule ℝ (MvPolynomial (Fin n) ℝ) :=
   Submodule.span ℝ (Set.range fun k : ℕ ↦ (A ^ k) p)
@@ -270,7 +274,8 @@ theorem orbitSubspace_le_of_invariant {A : Module.End ℝ (MvPolynomial (Fin n) 
   | zero => simpa using hp
   | succ k ih => dsimp only at ih ⊢; rw [pow_succ', mul_apply_eq_comp]; exact hV _ ih
 /-- The $k$-th truncated orbit stage $V_{p, k} = \mathrm{span}_{\mathbb{R}}\{p, Ap, \dots, A^k p\}$
-(`\label{eq:increasingViSequence}`). -/
+(Eq. (38)). -/
+@[nolint defsWithUnderscore]
 def orbitStage (A : Module.End ℝ (MvPolynomial (Fin n) ℝ))
     (p : MvPolynomial (Fin n) ℝ) (k : ℕ) : Submodule ℝ (MvPolynomial (Fin n) ℝ) :=
   Submodule.span ℝ ((fun j : ℕ ↦ (A ^ j) p) '' Set.Iic k)
@@ -586,7 +591,7 @@ private lemma monomial_bdd_of_iSup_invariant {A : PolyEnd n} {V : ℕ → PolySu
   obtain ⟨D, hD⟩ := bddTotalDegree_of_finiteDimensional W
   exact ⟨D, by rintro _ ⟨k, rfl⟩; exact mem_mvPolyDegreeLE_iff.mp (hD
     (orbitSubspace_le_of_invariant hpW hW_inv (pow_apply_mem_orbitSubspace A (monomial α 1) k)))⟩
-/-- **Characterization Theorem for $\mathfrak{d}$** (`\label{thm:fdCharac}`, di Dio 2025 Thm. 4.4):
+/-- **Characterization Theorem for $\mathfrak{d}$** (Theorem 118, di Dio 2025 Thm. 4.4):
 equivalence of (1) $A \in \mathfrak{d}$, (2) $\sup_k \deg(A^k x^\alpha) < \infty$,
 (3) $\bigcup_i V_i = \mathbb{R}[x_1,\dots,x_n]$, and (4) $\bigsqcup_i V_i = \top$ for
 finite-dimensional $A$-invariant subspaces $V_i$. -/
@@ -625,7 +630,7 @@ theorem mem_fdSet_iff_exists_invariant_subspaces {A : Module.End ℝ (MvPolynomi
     A ∈ fdSet n ↔ ∃ V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ),
       (∀ i, FiniteDimensional ℝ (V i)) ∧ (⋃ i, (V i : Set (MvPolynomial (Fin n) ℝ))) = Set.univ ∧
       (∀ i, ∀ p ∈ V i, A p ∈ V i) := (fdSet_tfae A).out 1 3
-/-- Monotone exhaustion refinement of Theorem `\label{thm:fdCharac}` (iii). -/
+/-- Monotone exhaustion refinement of Theorem 118 (iii). -/
 theorem exists_monotone_invariant_subspaces_of_mem_fdSet
     {A : Module.End ℝ (MvPolynomial (Fin n) ℝ)} (hA : A ∈ fdSet n) :
     ∃ V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ), Monotone V ∧ (∀ i, FiniteDimensional ℝ (V i)) ∧
@@ -672,6 +677,7 @@ theorem mem_fdSet_of_local_solution {A : Module.End ℝ (MvPolynomial (Fin n) �
 /-- The evolution operator $e^{tA} : \mathbb{R}[x_1,\dots,x_n] \to \mathbb{R}[x_1,\dots,x_n]$ for
 $A \in \mathfrak{d}$ and $t \in \mathbb{R}$, glued linearly across finite-dimensional $A$-orbit
 subspaces. -/
+@[nolint defsWithUnderscore]
 def fdExp (A : Module.End ℝ (MvPolynomial (Fin n) ℝ)) (hA : A ∈ fdSet n) (t : ℝ) :
     Module.End ℝ (MvPolynomial (Fin n) ℝ) :=
   mkOrbitExp A (finiteDimensional_orbitSubspace_of_mem_fdSet hA) t
@@ -795,7 +801,7 @@ theorem hasDerivAt_coeff_fdExp_zero (hA : A ∈ fdSet n) (f₀ : MvPolynomial (F
 theorem eq_fdExp_of_isEvolutionSolution (hA : A ∈ fdSet n) {f₀ : MvPolynomial (Fin n) ℝ}
     {u : ℝ → MvPolynomial (Fin n) ℝ} (hu : IsEvolutionSolution A f₀ u) (t : ℝ) :
     u t = fdExp A hA t f₀ := congrFun (hu.unique (isEvolutionSolution_fdExp hA f₀)) t
-/-- **Problem `\label{prob:subDegree}`**: uniform degree bound on $\mathbb{R}$ and $[a, b]$. -/
+/-- **Ch. 9, Problem 1**: uniform degree bound on $\mathbb{R}$ and $[a, b]$. -/
 theorem bddTotalDegree_Icc_of_mem_fdSet (hA : A ∈ fdSet n) (f₀ : MvPolynomial (Fin n) ℝ)
     (a b : ℝ) : ∃ D : ℕ, (∀ t : ℝ, (fdExp A hA t f₀).totalDegree ≤ D) ∧
       (∀ t ∈ Set.Icc a b, (fdExp A hA t f₀).totalDegree ≤ D) :=
@@ -812,7 +818,7 @@ theorem zero_mem_fdSet : (0 : Module.End ℝ (MvPolynomial (Fin n) ℝ)) ∈ fdS
   mem_fdSet_iff_forall_bddTotalDegree.mpr fun p ↦ ⟨p.totalDegree, fun k ↦ by rcases k <;> simp⟩
 theorem one_mem_fdSet : (1 : Module.End ℝ (MvPolynomial (Fin n) ℝ)) ∈ fdSet n :=
   mem_fdSet_iff_forall_bddTotalDegree.mpr fun p ↦ ⟨p.totalDegree, fun _ ↦ by simp⟩
-/-- Cone property of $\mathfrak{d}$ (`\label{lem:fdNotConvex}`, first assertion). -/
+/-- Cone property of $\mathfrak{d}$ (Proposition 120, first assertion). -/
 theorem smul_mem_fdSet (c : ℝ) {A : Module.End ℝ (MvPolynomial (Fin n) ℝ)} (hA : A ∈ fdSet n) :
     c • A ∈ fdSet n := by
   rw [mem_fdSet_iff_forall_bddTotalDegree] at hA ⊢; intro p; obtain ⟨D, hD⟩ := hA p
@@ -854,7 +860,7 @@ theorem fdExp_one_op (t : ℝ) :
       HasSum (fun k : ℕ ↦ ((k.factorial : ℝ)⁻¹ • t ^ k) * p.coeff α) _).congr_fun fun k ↦ by
       rw [smul_eq_mul, div_eq_inv_mul, mul_comm (k.factorial : ℝ)⁻¹]
   exact (hasSum_coeff_fdExp (n := n) one_mem_fdSet t p α).unique (by simpa using hexp)
-/-- Sufficiency of degree filtration `\label{eq:invariantDegree}` (lines 4875–4890). -/
+/-- Sufficiency of degree filtration Eq. (41) (lines 4875–4890). -/
 theorem mem_fdSet_of_strictMono_degreeLE {d : ℕ → ℕ} (hd : StrictMono d)
     {A : Module.End ℝ (MvPolynomial (Fin n) ℝ)}
     (hinv : ∀ i, ∀ p ∈ mvPolyDegreeLE n (d i), A p ∈ mvPolyDegreeLE n (d i)) : A ∈ fdSet n := by
@@ -912,7 +918,7 @@ theorem fdExp_constCoeffToPolyOp (a : constCoeffLieAlg n) (t : ℝ) :
       ← constCoeffToPolyOp_apply, map_pow]
   exact (hasSum_coeff_fdExp (constCoeffToPolyOp_mem_fdSet a.1) t p α).unique
     (hsum_eq ▸ hasSum_sum_of_ne_finset_zero hzero_out)
-/-! ### 3. Taylor & Euler Formulas (`\label{cor:taylor}`, `\label{prob:expd}`, Erratum #5) -/
+/-! ### 3. Taylor & Euler Formulas (Corollary 119, Ch. 9, Problem 2, Erratum #5) -/
 private lemma continuous_evalOrbitLin_polyLF (W : PolySub n) [FiniteDimensional ℝ W] (x : W) :
     @Continuous (FinCLM (Module.finrank ℝ W)) (Poly n) inferInstance (polyLFTopology n ℝ)
       (evalOrbitLin W x) := by
@@ -928,7 +934,7 @@ private lemma restrict_one_add_smul_pow_val (A : PolyEnd n) (W : PolySub n)
     rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp]
     simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, Submodule.coe_add,
       Submodule.coe_smul_of_tower, LinearMap.restrict_apply, ih]
-/-- **Taylor Series in the LF-Space** (`\label{cor:taylor}` part 1, `\label{prob:expd}`). -/
+/-- **Taylor Series in the LF-Space** (Corollary 119 part 1, Ch. 9, Problem 2). -/
 theorem hasSum_fdExp_polyLF {A : Module.End ℝ (MvPolynomial (Fin n) ℝ)} (hA : A ∈ fdSet n)
     (t : ℝ) (p : MvPolynomial (Fin n) ℝ) :
     let _ : TopologicalSpace (MvPolynomial (Fin n) ℝ) := polyLFTopology n ℝ
@@ -940,7 +946,7 @@ theorem hasSum_fdExp_polyLF {A : Module.End ℝ (MvPolynomial (Fin n) ℝ)} (hA 
   rw [fdExp_eq_invariantSubspaceExp hA W (orbitSubspace_invariant A p) t x.2]
   exact ((invariantSubspace_taylor_euler_map A W (orbitSubspace_invariant A p) W.subtype t x
     (continuous_evalOrbitLin_polyLF W x)).1).congr_fun fun k ↦ by simp [restrict_pow_val, x]
-/-- **Repaired Forward Euler Limit in LF-Space** (`\label{cor:taylor}` part 2). -/
+/-- **Repaired Forward Euler Limit in LF-Space** (Corollary 119 part 2). -/
 theorem tendsto_forwardEuler_fdExp_polyLF {A : Module.End ℝ (MvPolynomial (Fin n) ℝ)}
     (hA : A ∈ fdSet n) (t : ℝ) (p : MvPolynomial (Fin n) ℝ) :
     @Tendsto ℕ (MvPolynomial (Fin n) ℝ) (fun k : ℕ ↦ ((1 + (t / (k : ℝ)) • A) ^ k) p) atTop
@@ -962,7 +968,7 @@ theorem eventually_isUnit_one_sub_restrict (A : Module.End ℝ (MvPolynomial (Fi
   rw [show 1 - (k : ℝ)⁻¹ • (t • e (A.restrict hW)) = e (1 - (t / (k : ℝ)) • A.restrict hW) by
     rw [map_sub e, map_one, map_smul, smul_smul, div_eq_mul_inv, mul_comm]] at hk
   simpa using hk.map e.symm.toMonoidHom
-/-- **Repaired Backward Euler / Resolvent Limit in LF-Space** (`\label{cor:taylor}` part 3). -/
+/-- **Repaired Backward Euler / Resolvent Limit in LF-Space** (Corollary 119 part 3). -/
 theorem tendsto_backwardEuler_fdExp_polyLF {A : Module.End ℝ (MvPolynomial (Fin n) ℝ)}
     (hA : A ∈ fdSet n) (W : Submodule ℝ (MvPolynomial (Fin n) ℝ)) [FiniteDimensional ℝ W]
     (hW : ∀ q ∈ W, A q ∈ W) (t : ℝ) {p : MvPolynomial (Fin n) ℝ} (hp : p ∈ W) :
@@ -974,7 +980,7 @@ theorem tendsto_backwardEuler_fdExp_polyLF {A : Module.End ℝ (MvPolynomial (Fi
   rw [fdExp_eq_invariantSubspaceExp hA W hW t hp]
   exact (invariantSubspace_taylor_euler_map A W hW W.subtype t ⟨p, hp⟩
     (continuous_evalOrbitLin_polyLF W ⟨p, hp⟩)).2.2
-/-- **Normed-Subspace Taylor & Euler Limits** (`\label{cor:taylor}` on $W \simeq_\mathbb{R} E$). -/
+/-- **Normed-Subspace Taylor & Euler Limits** (Corollary 119 on $W \simeq_\mathbb{R} E$). -/
 theorem fdExp_taylor_euler_normed {A : Module.End ℝ (MvPolynomial (Fin n) ℝ)} (hA : A ∈ fdSet n)
     (W : Submodule ℝ (MvPolynomial (Fin n) ℝ)) [FiniteDimensional ℝ W] (hW : ∀ q ∈ W, A q ∈ W)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (e : W ≃ₗ[ℝ] E) (t : ℝ)
@@ -1012,7 +1018,7 @@ theorem not_tendsto_omitted_t_forwardEuler_zero :
       mul_one] at hc; exact (Real.one_lt_exp_iff.mpr zero_lt_one).ne' hc
   exact ⟨one_mem_fdSet, ht1, hne, fun ht0 ↦ hne (tendsto_nhds_unique ht1 ht0)⟩
 end CharacterizationAndExp
-/-! ### 4. Non-Convexity `\label{lem:fdNotConvex}` & Shifts (`\label{exm:ABshiftEvenOdd}`) -/
+/-! ### 4. Non-Convexity Proposition 120 & Shifts (Example 121) -/
 section NonConvexityAndShifts
 private def monomialOp {n : ℕ} (f : (Fin n →₀ ℕ) → Poly n) : PolyEnd n :=
   (MvPolynomial.basisMonomials (Fin n) ℝ).constr ℝ f
@@ -1081,9 +1087,11 @@ private lemma evenCoordShiftOp_add_oddCoordShiftOp_notMem {n : ℕ} (i : Fin n) 
   have hdeg : D + 1 ≤ (ψ (u ^ (D + 1))).natDegree := by
     rw [map_pow, Polynomial.natDegree_pow]; exact Nat.le_mul_of_pos_right _ hψu
   have := hdeg.trans (natDegree_aeval_X_le_totalDegree (u ^ (D + 1))); rw [← hpow] at this; omega
-/-- Example `\label{exm:ABshiftEvenOdd}`: $A(x^{2m}) = x^{2m}$, $A(x^{2m+1}) = x^{2m+2}$. -/
+/-- Example 121: $A(x^{2m}) = x^{2m}$, $A(x^{2m+1}) = x^{2m+2}$. -/
+@[nolint defsWithUnderscore]
 def evenShiftOp : Module.End ℝ (MvPolynomial (Fin 1) ℝ) := evenCoordShiftOp 0
-/-- Example `\label{exm:ABshiftEvenOdd}`: $B(x^{2m}) = x^{2m+1}$, $B(x^{2m+1}) = x^{2m+1}$. -/
+/-- Example 121: $B(x^{2m}) = x^{2m+1}$, $B(x^{2m+1}) = x^{2m+1}$. -/
+@[nolint defsWithUnderscore]
 def oddShiftOp : Module.End ℝ (MvPolynomial (Fin 1) ℝ) := oddCoordShiftOp 0
 @[simp] theorem evenShiftOp_even (m : ℕ) : evenShiftOp (monomial (Finsupp.single 0 (2 * m)) 1) =
     monomial (Finsupp.single 0 (2 * m)) 1 := by
@@ -1126,14 +1134,14 @@ theorem oddShiftOp_mem_mvPolyDegreeLE_two_mul_add_one (m : ℕ) {p : MvPolynomia
   · simp only [Finsupp.single_eq_same, hev, ↓reduceIte, totalDegree_monomial_single]; exact hαle
 theorem evenShiftOp_add_oddShiftOp_notMem_fdSet : evenShiftOp + oddShiftOp ∉ fdSet 1 :=
   evenCoordShiftOp_add_oddCoordShiftOp_notMem 0
-/-- **Lemma `\label{lem:fdNotConvex}`**: for every $n \ge 1$, $\mathfrak{d}$ is not convex. -/
+/-- **Proposition 120**: for every $n \ge 1$, $\mathfrak{d}$ is not convex. -/
 theorem not_convex_fdSet (n : ℕ) [NeZero n] : ¬ Convex ℝ (fdSet n) := fun hconv ↦ by
   have hsum := smul_mem_fdSet (2 : ℝ) (hconv (evenCoordShiftOp_mem_fdSet (0 : Fin n))
     (oddCoordShiftOp_mem_fdSet (0 : Fin n)) (by norm_num : (0 : ℝ) ≤ 2⁻¹)
     (by norm_num : (0 : ℝ) ≤ 2⁻¹) (by norm_num))
   rw [smul_add, smul_smul, smul_smul] at hsum; norm_num at hsum
   exact evenCoordShiftOp_add_oddCoordShiftOp_notMem (0 : Fin n) hsum
-/-- Example `\label{exm:ABshiftEvenOdd2}`: $AB \notin \mathfrak{d}$. -/
+/-- Example 122: $AB \notin \mathfrak{d}$. -/
 theorem evenShiftOp_mul_oddShiftOp_notMem_fdSet : evenShiftOp * oddShiftOp ∉ fdSet 1 := by
   have hpow : ∀ k : ℕ, ((evenShiftOp * oddShiftOp) ^ k) 1 =
       monomial (Finsupp.single 0 (2 * k)) 1 := fun k ↦ by
@@ -1142,7 +1150,7 @@ theorem evenShiftOp_mul_oddShiftOp_notMem_fdSet : evenShiftOp * oddShiftOp ∉ f
       exact congrArg (fun m ↦ monomial (Finsupp.single 0 m) 1) (by omega)
   exact notMem_fdSet_of_unbounded 1 fun D ↦
     ⟨D + 1, by rw [hpow, totalDegree_monomial_single]; omega⟩
-/-- Example `\label{exm:ABshiftEvenOdd2}`: $BA \notin \mathfrak{d}$. -/
+/-- Example 122: $BA \notin \mathfrak{d}$. -/
 theorem oddShiftOp_mul_evenShiftOp_notMem_fdSet : oddShiftOp * evenShiftOp ∉ fdSet 1 := by
   have hpow : ∀ k : ℕ, ((oddShiftOp * evenShiftOp) ^ k) (monomial (Finsupp.single 0 1) 1) =
       monomial (Finsupp.single 0 (2 * k + 1)) 1 := fun k ↦ by
@@ -1151,7 +1159,7 @@ theorem oddShiftOp_mul_evenShiftOp_notMem_fdSet : oddShiftOp * evenShiftOp ∉ f
         show 2 * k + 2 = 2 * (k + 1) by omega, oddShiftOp_even]
   exact notMem_fdSet_of_unbounded (monomial (Finsupp.single 0 1) 1) fun D ↦
     ⟨D + 1, by rw [hpow, totalDegree_monomial_single]; omega⟩
-/-- Example `\label{exm:ABshiftEvenOdd3}`: $[A, B] = AB - BA \notin \mathfrak{d}$. -/
+/-- Example 123: $[A, B] = AB - BA \notin \mathfrak{d}$. -/
 theorem commutator_evenShiftOp_oddShiftOp_notMem_fdSet :
     evenShiftOp * oddShiftOp - oddShiftOp * evenShiftOp ∉ fdSet 1 := by
   let C := evenShiftOp * oddShiftOp - oddShiftOp * evenShiftOp
@@ -1224,10 +1232,11 @@ theorem commutator_mem_fdSet_of_common_invariant {n : ℕ}
   (monomial_bdd_of_iSup_invariant hfin hsup
     fun i p hp ↦ (V i).sub_mem (hA i _ (hB i p hp)) (hB i _ (hA i p hp)))
 end NonConvexityAndShifts
-/-! ### 5. Section 9.2: Prime-Shift Example, Jordan Block (`\label{exm:jordan}`), Corollary 4.5 -/
+/-! ### 5. Section 9.2: Prime-Shift Example, Jordan Block (Example 125), Corollary 4.5 -/
 section Section92ExamplesAndInvariance
 /-- Prime-shift operator (lines 4896–4932 of `arXiv:2602.10926v1`): $A(x^{2m}) = x^{p_{m+1}}$
 (`Nat.nth Nat.Prime m`) for $m \ge 1$, and $A(x^k) = 0$ otherwise. -/
+@[nolint defsWithUnderscore]
 def primeShiftOp : Module.End ℝ (MvPolynomial (Fin 1) ℝ) := monomialOp fun α ↦
   if Even (α 0) ∧ 0 < α 0 then monomial (Finsupp.single 0 (Nat.nth Nat.Prime (α 0 / 2))) 1 else 0
 @[simp] theorem primeShiftOp_one : primeShiftOp 1 = 0 := by
@@ -1305,7 +1314,7 @@ theorem pderiv_mem_fdSet {n : ℕ} (i : Fin n) : (MvPolynomial.pderiv i).toLinea
   preserves_totalDegree_mem_fdSet fun d p hp ↦ by
     change (MvPolynomial.pderiv i p).totalDegree ≤ d; rw [← iterPDeriv_single_one]
     exact ((totalDegree_iterPDeriv_le _ p).trans (Nat.sub_le _ _)).trans hp
-/-- **Erratum #6 Witness (`\label{exm:jordan}`)**: $\bot = \{0\}$ is finite-dimensional and
+/-- **Erratum #6 Witness (Example 125)**: $\bot = \{0\}$ is finite-dimensional and
 $\partial_x$-invariant, yet $\bot \ne \mathbb{R}[x]_{\le d}$ for all $d$. -/
 theorem bot_invariant_pderiv_and_ne_mvPolyDegreeLE :
     (∀ p ∈ (⊥ : Submodule ℝ (MvPolynomial (Fin 1) ℝ)),
@@ -1354,14 +1363,14 @@ theorem one_mem_of_pderiv_invariant_ne_bot {V : Submodule ℝ (MvPolynomial (Fin
     exact mul_ne_zero (Nat.cast_ne_zero.mpr (multiFactorial_ne_zero _))
       (coeff_single_totalDegree_ne_zero hp0)
   have h1 := V.smul_mem (q.coeff 0)⁻¹ (hq_eq ▸ hqV); rwa [inv_smul_smul₀ hq_ne] at h1
-/-- **Indecomposability of $\partial_x$ (`\label{exm:jordan}`, lines 4994–5006)**. -/
+/-- **Indecomposability of $\partial_x$ (Example 125, lines 4994–5006)**. -/
 theorem not_disjoint_pderiv_invariant_of_ne_bot
     {V₁ V₂ : Submodule ℝ (MvPolynomial (Fin 1) ℝ)} (hV₁ : V₁ ≠ ⊥) (hV₂ : V₂ ≠ ⊥)
     (hinv₁ : ∀ p ∈ V₁, MvPolynomial.pderiv 0 p ∈ V₁)
     (hinv₂ : ∀ p ∈ V₂, MvPolynomial.pderiv 0 p ∈ V₂) : ¬ Disjoint V₁ V₂ := fun hdisj ↦
   one_ne_zero (α := Poly 1) <| (Submodule.mem_bot ℝ).mp <| hdisj.le_bot
     ⟨one_mem_of_pderiv_invariant_ne_bot hV₁ hinv₁, one_mem_of_pderiv_invariant_ne_bot hV₂ hinv₂⟩
-/-- **Repaired Jordan Block Classification (`\label{exm:jordan}`, Erratum #6)**. -/
+/-- **Repaired Jordan Block Classification (Example 125, Erratum #6)**. -/
 theorem finiteDimensional_invariant_pderiv_iff (V : Submodule ℝ (MvPolynomial (Fin 1) ℝ))
     [FiniteDimensional ℝ V] :
     (∀ p ∈ V, MvPolynomial.pderiv 0 p ∈ V) ↔ V = ⊥ ∨ ∃ d : ℕ, V = mvPolyDegreeLE 1 d := by

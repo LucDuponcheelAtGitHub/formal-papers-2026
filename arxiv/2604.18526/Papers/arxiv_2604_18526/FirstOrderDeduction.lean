@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,12 +30,12 @@ derived rules for conjunction, disjunction, and non-classicality $\bullet A$.
 ## Source correspondence
 
 `QLETF+.tex`:
-- **Section 4.1**, **Definition 4.1** (`\label{def.ND.qf}`, lines 1503–1731): `NDQF` and basic
+- **Section 4.1**, **Definition 4.1** (lines 1503–1731): `NDQF` and basic
   derivability properties.
 
 ## Formalization notes
 
-- **Definition 4.1** (`\label{def.ND.qf}`, line 1668): the restriction placing $c$ outside $A$, $C$,
+- **Definition 4.1** (line 1668): the restriction placing $c$ outside $A$, $C$,
   and undischarged assumptions is printed on unary $I\forall F$ instead of binary $E\forall F$; here
   `NDQF.allNegRelElim` ($E\forall F$) carries the freshness side condition while
   `NDQF.allNegRelIntro` ($I\forall F$) is unrestricted.
@@ -47,7 +47,7 @@ namespace Papers.arxiv_2604_18526
 
 open FirstOrder
 
-@[expose] public section
+public section
 
 /-! ### 1. Natural Deduction System `NDQF` ($ND_{QF}$) -/
 

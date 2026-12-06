@@ -257,6 +257,147 @@ theorem integral_traceNorm_projectedMoment_sub_unnormalized_le {Ω dA dB : Type*
     (by simpa only [normalizedEnsembleMoment_condStateVec,
       unnormalizedProxyMoment_condStateVec] using hmeas)
     (fun zB ↦ by simpa only [heq] using hp2 zB) (fun zB ↦ by simpa only [heq] using hp2k2 zB)
+
+/-- Filtered version of `integral_traceNorm_general_approx_le` for nonnegative weights `q`
+where zero-weight outcomes have `0` probability a.e. -/
+theorem integral_traceNorm_general_approx_le_of_nonneg {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] [Fintype d] [DecidableEq d]
+    {q : ι → ℝ} (hq : ∀ j, 0 ≤ q j) {ψ' : Ω → ι → d → ℂ} {k : ℕ} (hk : 1 ≤ k)
+    (hzero : ∀ j, q j = 0 → ∀ᵐ ω ∂μ, ∑ a : d, ‖ψ' ω j a‖ ^ 2 = 0)
+    (hmeas : AEStronglyMeasurable (fun ω ↦
+      traceNorm (normalizedEnsembleMoment (ψ' ω) k - unnormalizedProxyMoment q (ψ' ω) k)) μ)
+    (hp2 : ∀ j, Integrable (fun ω ↦ (∑ a : d, ‖ψ' ω j a‖ ^ 2) ^ 2) μ)
+    (hp2k2 : ∀ j, Integrable (fun ω ↦ (∑ a : d, ‖ψ' ω j a‖ ^ 2) ^ (2 * k - 2)) μ) :
+    ∫ ω, traceNorm (normalizedEnsembleMoment (ψ' ω) k - unnormalizedProxyMoment q (ψ' ω) k) ∂μ ≤
+      ∑ j ∈ Finset.univ.filter (fun j ↦ 0 < q j),
+        Real.sqrt (∫ ω, (∑ a : d, ‖ψ' ω j a‖ ^ 2) ^ 2 ∂μ) *
+          Real.sqrt (1 - 2 / q j ^ (k - 1) * (∫ ω, (∑ a : d, ‖ψ' ω j a‖ ^ 2) ^ (k - 1) ∂μ) +
+            1 / q j ^ (2 * k - 2) * (∫ ω, (∑ a : d, ‖ψ' ω j a‖ ^ 2) ^ (2 * k - 2) ∂μ)) := by
+  classical
+  let s : Finset ι := Finset.univ.filter (fun j ↦ 0 < q j)
+  let p (ω : Ω) (j : ι) : ℝ := ∑ a : d, ‖ψ' ω j a‖ ^ 2
+  let g (j : ι) (ω : Ω) : ℝ := |1 - p ω j ^ (k - 1) / q j ^ (k - 1)|
+  have hp_nn (ω j) : 0 ≤ p ω j := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  have hp_m (j) : AEStronglyMeasurable (fun ω ↦ p ω j) μ := by
+    rw [show (fun ω ↦ p ω j) = fun ω ↦ Real.sqrt (p ω j ^ 2) from
+      funext fun ω ↦ (Real.sqrt_sq (hp_nn ω j)).symm]
+    exact Real.continuous_sqrt.comp_aestronglyMeasurable (hp2 j).aestronglyMeasurable
+  have hpk1 (j) : Integrable (fun ω ↦ p ω j ^ (k - 1)) μ :=
+    Integrable.mono' ((integrable_const (1 : ℝ)).add (hp2k2 j))
+      ((continuous_pow (k - 1)).comp_aestronglyMeasurable (hp_m j))
+      (Filter.Eventually.of_forall fun ω ↦ by
+        rw [Real.norm_of_nonneg (pow_nonneg (hp_nn ω j) _)]
+        change p ω j ^ (k - 1) ≤ 1 + p ω j ^ (2 * k - 2)
+        rw [show 2 * k - 2 = (k - 1) * 2 by omega, pow_mul]
+        nlinarith [sq_nonneg (p ω j ^ (k - 1) - 1)])
+  have hg2_eq (j : ι) (hj : j ∈ s) (ω : Ω) : g j ω ^ 2 =
+      1 - 2 / q j ^ (k - 1) * p ω j ^ (k - 1) + 1 / q j ^ (2 * k - 2) * p ω j ^ (2 * k - 2) := by
+    have hqj : 0 < q j := (Finset.mem_filter.mp hj).2
+    simp only [g, sq_abs]; rw [show 2 * k - 2 = (k - 1) * 2 by omega, pow_mul, pow_mul]
+    field_simp [(pow_pos hqj (k - 1)).ne']; ring
+  have hg2 (j : ι) (hj : j ∈ s) : Integrable (fun ω ↦ g j ω ^ 2) μ := by
+    simp_rw [hg2_eq j hj]
+    exact ((integrable_const (1 : ℝ)).sub ((hpk1 j).const_mul _)).add ((hp2k2 j).const_mul _)
+  have hfg (j : ι) (hj : j ∈ s) : Integrable (fun ω ↦ p ω j * g j ω) μ :=
+    Integrable.mono' (((hp2 j).add (hg2 j hj)).div_const 2)
+      ((hp_m j).mul ((continuous_abs.comp (continuous_const.sub
+        ((continuous_pow (k - 1)).div_const _))).comp_aestronglyMeasurable (hp_m j)))
+      (Filter.Eventually.of_forall fun ω ↦ by
+        rw [Real.norm_of_nonneg (mul_nonneg (hp_nn ω j) (abs_nonneg _))]
+        change p ω j * g j ω ≤ (p ω j ^ 2 + g j ω ^ 2) / 2; nlinarith [sq_nonneg (p ω j - g j ω)])
+  have hae_zero : ∀ᵐ ω ∂μ, ∀ j : ι, j ∉ s → p ω j = 0 := by
+    rw [ae_all_iff]
+    intro j
+    by_cases hjs : j ∈ s
+    · exact Filter.Eventually.of_forall fun _ h ↦ absurd hjs h
+    · have hq0 : q j = 0 := le_antisymm (not_lt.mp (fun h ↦ hjs (Finset.mem_filter.mpr
+        ⟨Finset.mem_univ j, h⟩))) (hq j)
+      filter_upwards [hzero j hq0] with ω hω _
+      exact hω
+  have hpt_ae : ∀ᵐ ω ∂μ,
+      traceNorm (normalizedEnsembleMoment (ψ' ω) k - unnormalizedProxyMoment q (ψ' ω) k) ≤
+        ∑ j ∈ s, p ω j * g j ω := by
+    filter_upwards [hae_zero] with ω hω
+    rw [show normalizedEnsembleMoment (ψ' ω) k - unnormalizedProxyMoment q (ψ' ω) k =
+        ∑ j : ι, ((((p ω j : ℝ) : ℂ) ^ (1 - (k : ℤ)) - ((q j : ℂ) ^ (1 - (k : ℤ))))) •
+          tensorPower k (pureStateProjector (ψ' ω j)) by
+      rw [normalizedEnsembleMoment_def, unnormalizedProxyMoment_def, unnormalizedProxyMoment_def,
+        ← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun _ _ ↦ (sub_smul _ _ _).symm]
+    refine (traceNorm_sum_le Finset.univ _).trans ?_
+    rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun j ↦ 0 < q j)]
+    have hrest : ∑ j ∈ Finset.univ.filter (fun j ↦ ¬ 0 < q j),
+        traceNorm (((((p ω j : ℝ) : ℂ) ^ (1 - (k : ℤ)) - ((q j : ℂ) ^ (1 - (k : ℤ))))) •
+          tensorPower k (pureStateProjector (ψ' ω j))) = 0 := by
+      refine Finset.sum_eq_zero fun j hj ↦ ?_
+      have hjs : j ∉ s := fun h ↦ (Finset.mem_filter.mp hj).2 (Finset.mem_filter.mp h).2
+      have hp0 : p ω j = 0 := hω j hjs
+      have hvec0 : ∀ a : d, ψ' ω j a = 0 := fun a ↦ norm_eq_zero.mp <| sq_eq_zero_iff.mp <|
+        (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hp0 a (Finset.mem_univ a)
+      have htp0 : tensorPower k (pureStateProjector (ψ' ω j)) = 0 := by
+        ext I J
+        have hk0 : (⟨0, hk⟩ : Fin k) ∈ (Finset.univ : Finset (Fin k)) := Finset.mem_univ _
+        rw [tensorPower_apply, Finset.prod_eq_zero hk0]
+        · simp
+        · simp [pureStateProjector_apply, hvec0]
+      rw [htp0, smul_zero, traceNorm_zero]
+    rw [hrest, add_zero]
+    refine Finset.sum_le_sum fun j _ ↦ ?_
+    rw [traceNorm_smul, traceNorm_tensorPower_pureStateProjector]
+    rcases (hp_nn ω j).eq_or_lt with hp0 | hp_pos
+    · change ‖(p ω j : ℂ) ^ (1 - (k : ℤ)) - (q j : ℂ) ^ (1 - (k : ℤ))‖ * p ω j ^ k ≤
+        p ω j * g j ω
+      rw [← hp0, zero_pow (Nat.ne_of_gt hk), mul_zero, zero_mul]
+    · have hpk1_pos : 0 < p ω j ^ (k - 1) := pow_pos hp_pos (k - 1)
+      rw [show ‖(p ω j : ℂ) ^ (1 - (k : ℤ)) - (q j : ℂ) ^ (1 - (k : ℤ))‖ =
+          |(p ω j ^ (k - 1))⁻¹ - (q j ^ (k - 1))⁻¹| by
+        rw [show (1 : ℤ) - (k : ℤ) = -((k - 1 : ℕ) : ℤ) by omega, ← Complex.ofReal_zpow,
+          ← Complex.ofReal_zpow, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
+          zpow_neg, zpow_natCast, zpow_neg, zpow_natCast],
+        show p ω j ^ k = p ω j * p ω j ^ (k - 1) by
+          conv_lhs => rw [show k = 1 + (k - 1) by omega, pow_add, pow_one],
+        show |(p ω j ^ (k - 1))⁻¹ - (q j ^ (k - 1))⁻¹| * (p ω j * p ω j ^ (k - 1)) =
+          p ω j * (|(p ω j ^ (k - 1))⁻¹ - (q j ^ (k - 1))⁻¹| * |p ω j ^ (k - 1)|) by
+          rw [abs_of_pos hpk1_pos]; ring,
+        ← abs_mul, sub_mul, inv_mul_cancel₀ hpk1_pos.ne', inv_mul_eq_div]
+  have hsum := integrable_finsetSum s fun j hj ↦ hfg j hj
+  have hnorm : Integrable (fun ω ↦
+      traceNorm (normalizedEnsembleMoment (ψ' ω) k - unnormalizedProxyMoment q (ψ' ω) k)) μ :=
+    Integrable.mono' hsum hmeas (by
+      filter_upwards [hpt_ae] with ω hω
+      rw [Real.norm_of_nonneg (traceNorm_nonneg _)]; exact hω)
+  calc ∫ ω, traceNorm (normalizedEnsembleMoment (ψ' ω) k - unnormalizedProxyMoment q (ψ' ω) k) ∂μ
+      ≤ ∫ ω, ∑ j ∈ s, p ω j * g j ω ∂μ := integral_mono_ae hnorm hsum hpt_ae
+    _ = ∑ j ∈ s, ∫ ω, p ω j * g j ω ∂μ := integral_finsetSum s fun j hj ↦ hfg j hj
+    _ ≤ ∑ j ∈ s, Real.sqrt (∫ ω, p ω j ^ 2 ∂μ) * Real.sqrt (∫ ω, g j ω ^ 2 ∂μ) :=
+        Finset.sum_le_sum fun j hj ↦ integral_mul_le_sqrt_mul_sqrt (hp2 j) (hg2 j hj) (hfg j hj)
+    _ = _ := Finset.sum_congr rfl fun j hj ↦ congrArg (Real.sqrt _ * Real.sqrt ·) <| by
+        simp_rw [hg2_eq j hj]
+        rw [integral_sub_add (integrable_const _) ((hpk1 j).const_mul _) ((hp2k2 j).const_mul _),
+          integral_const, probReal_univ, smul_eq_mul, mul_one, integral_const_mul,
+          integral_const_mul]
+
+/-- Filtered bipartite specialization of `integral_traceNorm_general_approx_le_of_nonneg`. -/
+theorem integral_traceNorm_projectedMoment_sub_unnormalized_le_of_nonneg {Ω dA dB : Type*}
+    [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] [Fintype dA] [DecidableEq dA]
+    [Fintype dB] {q : dB → ℝ} (hq : ∀ zB, 0 ≤ q zB) {Ψ : Ω → dA × dB → ℂ}
+    {k : ℕ} (hk : 1 ≤ k) (hzero : ∀ zB, q zB = 0 → ∀ᵐ ω ∂μ, projOutcomeProb (Ψ ω) zB = 0)
+    (hmeas : AEStronglyMeasurable (fun ω ↦
+      traceNorm (projectedMoment (Ψ ω) k - unnormalizedProjectedMoment q (Ψ ω) k)) μ)
+    (hp2 : ∀ zB, Integrable (fun ω ↦ projOutcomeProb (Ψ ω) zB ^ 2) μ)
+    (hp2k2 : ∀ zB, Integrable (fun ω ↦ projOutcomeProb (Ψ ω) zB ^ (2 * k - 2)) μ) :
+    ∫ ω, traceNorm (projectedMoment (Ψ ω) k - unnormalizedProjectedMoment q (Ψ ω) k) ∂μ ≤
+      ∑ zB ∈ Finset.univ.filter (fun z ↦ 0 < q z),
+        Real.sqrt (∫ ω, projOutcomeProb (Ψ ω) zB ^ 2 ∂μ) *
+          Real.sqrt (1 - 2 / q zB ^ (k - 1) * (∫ ω, projOutcomeProb (Ψ ω) zB ^ (k - 1) ∂μ) +
+            1 / q zB ^ (2 * k - 2) * (∫ ω, projOutcomeProb (Ψ ω) zB ^ (2 * k - 2) ∂μ)) := by
+  have heq (ω zB) : projOutcomeProb (Ψ ω) zB = ∑ a : dA, ‖condStateVec (Ψ ω) zB a‖ ^ 2 := by
+    rw [projOutcomeProb_def]; simp [condStateVec_apply]
+  simp_rw [← normalizedEnsembleMoment_condStateVec, ← unnormalizedProxyMoment_condStateVec, heq]
+  exact integral_traceNorm_general_approx_le_of_nonneg (ψ' := fun ω ↦ condStateVec (Ψ ω)) hq hk
+    (fun zB hz ↦ by simpa only [heq] using hzero zB hz)
+    (by simpa only [normalizedEnsembleMoment_condStateVec,
+      unnormalizedProxyMoment_condStateVec] using hmeas)
+    (fun zB ↦ by simpa only [heq] using hp2 zB) (fun zB ↦ by simpa only [heq] using hp2k2 zB)
 end GeneralMomentApprox
 
 /-! ### 2. Relative-error generator control (`lemma:projens_relerrorgens`) -/

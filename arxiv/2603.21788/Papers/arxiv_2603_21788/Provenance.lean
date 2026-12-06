@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2603_21788.Explanation
-public import Mathlib.Data.Fintype.Basic
+import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.Linarith
 
@@ -140,12 +140,57 @@ theorem atom_false_and_alternate_true
 /-- A provenance for a literal `L` (true in `M`) with respect to a theory `T` is a finite set `P`
 of closed formulas such that every `φ ∈ P` is true in both `M` and `M^L`, and `T ∪ P ⊨ L`
 (`Definition Provenance`, `main.tex:564-566`). -/
+@[expose]
 def IsProvenance [DecidableEq Var]
     (M : Interpretation Sig) (env : Var → Sig.U) (L : PredLit Sig)
     (T : Set (Formula Sig Var)) (P : Finset (Formula Sig Var)) : Prop :=
   (∀ φ ∈ P, φ.IsClosed) ∧
   (∀ φ ∈ P, Sat M env φ ∧ Sat (alternate M L) env φ) ∧
   (∀ I : Interpretation Sig, SatSet I env T → (∀ φ ∈ P, Sat I env φ) → evalPredLit I L = true)
+
+/-- Characterization of `IsProvenance` (`Definition Provenance`, `main.tex:564-566`). -/
+theorem isProvenance_iff [DecidableEq Var]
+    (M : Interpretation Sig) (env : Var → Sig.U) (L : PredLit Sig)
+    (T : Set (Formula Sig Var)) (P : Finset (Formula Sig Var)) :
+    IsProvenance M env L T P ↔
+      (∀ φ ∈ P, φ.IsClosed) ∧
+      (∀ φ ∈ P, Sat M env φ ∧ Sat (alternate M L) env φ) ∧
+      (∀ I : Interpretation Sig,
+        SatSet I env T → (∀ φ ∈ P, Sat I env φ) → evalPredLit I L = true) :=
+  by rfl
+
+/-- Constructor for `IsProvenance`. -/
+theorem IsProvenance.mk [DecidableEq Var]
+    {M : Interpretation Sig} {env : Var → Sig.U} {L : PredLit Sig}
+    {T : Set (Formula Sig Var)} {P : Finset (Formula Sig Var)}
+    (hcl : ∀ φ ∈ P, φ.IsClosed)
+    (hsat : ∀ φ ∈ P, Sat M env φ ∧ Sat (alternate M L) env φ)
+    (hent : ∀ I : Interpretation Sig,
+      SatSet I env T → (∀ φ ∈ P, Sat I env φ) → evalPredLit I L = true) :
+    IsProvenance M env L T P :=
+  ⟨hcl, hsat, hent⟩
+
+/-- Every formula in a provenance is closed. -/
+theorem IsProvenance.closed [DecidableEq Var]
+    {M : Interpretation Sig} {env : Var → Sig.U} {L : PredLit Sig}
+    {T : Set (Formula Sig Var)} {P : Finset (Formula Sig Var)}
+    (h : IsProvenance M env L T P) : ∀ φ ∈ P, φ.IsClosed :=
+  h.1
+
+/-- Every formula in a provenance holds in both `M` and `M^L`. -/
+theorem IsProvenance.sat_both [DecidableEq Var]
+    {M : Interpretation Sig} {env : Var → Sig.U} {L : PredLit Sig}
+    {T : Set (Formula Sig Var)} {P : Finset (Formula Sig Var)}
+    (h : IsProvenance M env L T P) : ∀ φ ∈ P, Sat M env φ ∧ Sat (alternate M L) env φ :=
+  h.2.1
+
+/-- Every model of `T ∪ P` satisfies `L`. -/
+theorem IsProvenance.entails [DecidableEq Var]
+    {M : Interpretation Sig} {env : Var → Sig.U} {L : PredLit Sig}
+    {T : Set (Formula Sig Var)} {P : Finset (Formula Sig Var)}
+    (h : IsProvenance M env L T P) :
+    ∀ I : Interpretation Sig, SatSet I env T → (∀ φ ∈ P, Sat I env φ) → evalPredLit I L = true :=
+  h.2.2
 
 /-- Necessary condition for provenance existence (`main.tex:568`): if `M^L ⊨ T`, then no
 provenance exists for `L` with respect to `T`. -/
@@ -404,12 +449,37 @@ theorem provenancePos_not
     provenancePos M env L (.not ψ) = provenanceNeg M env L ψ := by
   rw [provenancePos, provenanceAux_not]; rfl
 
-/-- One-step `Y` equation for disjunction: `Y(ψ₁ ∨ ψ₂) = Y_¬(¬ψ₁ ∧ ¬ψ₂)`. -/
+/-- One-step `Y` equation for `n`-ary disjunction (`main.tex:211`):
+`Y(P₁ ∨ … ∨ Pₙ) = Y_¬(¬P₁ ∧ … ∧ ¬Pₙ)`. -/
 theorem provenancePos_or
     [DecidableEq Var]
     (M : Interpretation Sig) (env : Var → Sig.U) (L : PredLit Sig) (ψ₁ ψ₂ : Formula Sig Var) :
-    provenancePos M env L (.or ψ₁ ψ₂) = provenanceNeg M env L (.and (.not ψ₁) (.not ψ₂)) := by
+    provenancePos M env L (.or ψ₁ ψ₂) =
+      provenanceNeg M env L
+        (conjListNe ((flattenOr (.or ψ₁ ψ₂)).map Formula.not)
+          (by simp [flattenOr_ne_nil])) := by
   rw [provenancePos, provenanceAux_or, rewriteStep_or, provenanceAux_not]; rfl
+
+/-- Specialization of `provenancePos_or` to a binary disjunction of non-disjunctions. -/
+theorem provenancePos_or_binary
+    [DecidableEq Var]
+    (M : Interpretation Sig) (env : Var → Sig.U) (L : PredLit Sig) (ψ₁ ψ₂ : Formula Sig Var)
+    (h₁ : flattenOr ψ₁ = [ψ₁]) (h₂ : flattenOr ψ₂ = [ψ₂]) :
+    provenancePos M env L (.or ψ₁ ψ₂) = provenanceNeg M env L (.and (.not ψ₁) (.not ψ₂)) := by
+  rw [provenancePos, provenanceAux_or, rewriteStep_or_binary ψ₁ ψ₂ h₁ h₂, provenanceAux_not]; rfl
+
+/-- Specialization of `provenancePos_or` to a right-nested ternary disjunction of
+non-disjunctions, showing `n`-ary flattening `Y(P ∨ (Q ∨ R)) = Y_¬(¬P ∧ ¬Q ∧ ¬R)`. -/
+theorem provenancePos_or_ternary
+    [DecidableEq Var]
+    (M : Interpretation Sig) (env : Var → Sig.U) (L : PredLit Sig)
+    (P Q R : Formula Sig Var)
+    (hP : flattenOr P = [P]) (hQ : flattenOr Q = [Q]) (hR : flattenOr R = [R]) :
+    provenancePos M env L (.or P (.or Q R)) =
+      provenanceNeg M env L (.and (.not P) (.and (.not Q) (.not R))) := by
+  rw [provenancePos_or]
+  simp only [flattenOr_or, hP, hQ, hR, List.cons_append, List.nil_append, List.map_cons,
+    List.map_nil, conjListNe_cons_cons, conjListNe_singleton]
 
 /-- One-step `Y` equation for biconditional: `Y(ψ₁ ↔ ψ₂) = Y((ψ₁ → ψ₂) ∧ (ψ₂ → ψ₁))`. -/
 theorem provenancePos_iff

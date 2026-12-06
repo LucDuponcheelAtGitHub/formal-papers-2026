@@ -40,15 +40,14 @@ convergence of $\vartheta_\psi$ to $\vartheta_\psi(\alpha)$.
 
 ## Source correspondence
 
-Supports Section 6 (`\label{sec quantum}`, lines 1050--1109) of
-`ABDGL_joint_final.tex` by supplying the vertical Eichler ray
-representation, general rational cusp decay, and upper-half-plane Stolz-cone convergence needed
+Supports Section 6 (lines 1050--1109) of `ABDGL_joint_final.tex` by supplying the vertical Eichler
+ray representation, general rational cusp decay, and upper-half-plane Stolz-cone convergence needed
 for the boundary quantum modularity theorems in `Papers.«arxiv-2606.11011».QuantumModularity`.
 
 ## Formalization notes
 
 None in this module; see `Papers.«arxiv-2606.11011».QuantumModularity` for the Section 6
-prefactor and $T$-multiplier errata.
+prefactor and $T$-multiplier discrepancies.
 -/
 
 public section

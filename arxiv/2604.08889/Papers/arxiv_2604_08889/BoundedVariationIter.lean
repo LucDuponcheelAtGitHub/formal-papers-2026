@@ -43,9 +43,9 @@ Rational Jumps* (`arXiv:2604.08889v1`), proved under standard Lean axioms.
   positivity of the Laplace–Stieltjes transform, scalar identity `Ψ ⬝ᵥ t = (λ + q) / d - Φ_q`,
   and strict bound `Φ_q < (λ + q) / d`.
 * `Papers.arxiv_2604_08889.bvPsiLim_riccati`, `bvPsiLim_isRiccatiSolution`: exact Riccati
-  equation `(2.7)` in vector and RAP matrix forms.
+  equation `(2.11)` in vector and RAP matrix forms.
 * `Papers.arxiv_2604_08889.tendsto_bvPsiIter`: convergence `Ψ_n → Ψ` of the recursive scheme
-  `(2.8)` via its nonnegative scalar Volterra kernel representation.
+  `(2.12)` via its nonnegative scalar Volterra kernel representation.
 -/
 
 public section
@@ -215,7 +215,7 @@ private lemma bvPsiIter_eq {d lam q : ℝ} (hd : d ≠ 0) (α : ι → ℝ) (T :
             (((lam + q) / d) • (1 : Matrix ι ι ℝ) - T)⁻¹) := by
   have hsyl : IsSylvesterSeq (bvCPlus d lam q) T (bvDPlusMinus d lam α) (bvDMinusPlus T)
       (fun n ↦ Matrix.of fun (_ : Unit) j ↦ bvPsiIter d lam q α T n j) :=
-    (isSylvesterSeq_bv_iff α T hU _).mpr fun _ ↦ rfl
+    (isSylvesterSeq_bv_iff hd α T hU _).mpr fun _ ↦ rfl
   rw [isSylvesterSeq_iff] at hsyl
   refine ⟨by ext j; exact congr_fun (congr_fun hsyl.1 ()) j, fun n ↦ ?_⟩
   have hn := hsyl.2 n

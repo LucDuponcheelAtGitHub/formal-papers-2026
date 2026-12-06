@@ -10,11 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2605_05388.CirculationDecomposition
-public import Papers.arxiv_2605_05388.CyclicFourier
 public import Papers.arxiv_2605_05388.Defs
-public import Papers.arxiv_2605_05388.ProductMultilinearity
+public import Papers.arxiv_2605_05388.HybridSequence
 public import Papers.arxiv_2605_05388.RhoConstant
+
+import Papers.arxiv_2605_05388.CirculationDecomposition
+import Papers.arxiv_2605_05388.CyclicFourier
+import Papers.arxiv_2605_05388.ProductMultilinearity
 
 /-! Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jnaneshwar Baslingker, Bálint Virág, "The
@@ -29,9 +31,9 @@ public import Papers.arxiv_2605_05388.RhoConstant
 /-!
 # Finite-Support Identically Distributed Efron--Stein Inequality
 
-Formalizes Theorem 3 of
+Formalizes Theorem 5 of
 `Efron-Stein.tex` (*The Efron-Stein inequality for identically
-distributed pairs*, Jnaneshwar Baslingker and Bálint Virág, `arXiv:2605.05388`, lines 159--197).
+distributed pairs*, Jnaneshwar Baslingker and Bálint Virág, `arXiv:2605.05388v2`, lines 159--197).
 
 ## Main declarations
 
@@ -51,7 +53,7 @@ distributed pairs*, Jnaneshwar Baslingker and Bálint Virág, `arXiv:2605.05388`
 ## Source correspondence
 
 * `Efron-Stein.tex`:
-  - Theorem 3 (`\label{thm: finite support}`, lines 159--197):
+  - Theorem 5 (lines 159--197):
     `Papers.arxiv_2605_05388.efronStein_finiteSupport_complex`,
     `Papers.arxiv_2605_05388.efronStein_finiteSupport_complex_le_sup_div_two`,
     `Papers.arxiv_2605_05388.efronStein_finiteSupport`,
@@ -59,10 +61,13 @@ distributed pairs*, Jnaneshwar Baslingker and Bálint Virág, `arXiv:2605.05388`
 
 ## Formalization Notes
 
-None.
+* In Theorem 5 of `Efron-Stein.tex`, $f$ is assumed bounded and measurable; since each
+  coordinate pair $(X_i, Y_i)$ is supported almost surely on a finite set $S_i$, boundedness on
+  $\prod_i S_i$ is automatic, so global boundedness on the ambient product space $\prod_i \alpha_i$
+  is not required.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05388
 
@@ -217,6 +222,23 @@ private lemma single_cycle_efronStein_complex {n : ℕ} {α : Fin n → Type*}
   exact cyclicShift_efronStein_uniform L hL g (rhoConst m)
     (sin_sum_sq_le_rhoConst_mul_sum_fin hcm)
 
+private lemma isProbabilityMeasure_sum_ofReal_smul_local {γ : Type*} [MeasurableSpace γ]
+    {R : ℕ} {w : Fin R → ℝ} {σ : Fin R → Measure γ}
+    (hσ : ∀ r, IsProbabilityMeasure (σ r))
+    (hw_nonneg : ∀ r, 0 ≤ w r) (hw_sum : ∑ r, w r = 1) :
+    IsProbabilityMeasure (∑ r : Fin R, ENNReal.ofReal (w r) • σ r) := by
+  refine ⟨?_⟩
+  rw [_root_.sum_apply]
+  simp only [smul_apply, smul_eq_mul, measure_univ, mul_one]
+  rw [← ENNReal.ofReal_sum_of_nonneg (fun r _ ↦ hw_nonneg r), hw_sum, ENNReal.ofReal_one]
+
+private lemma exists_abs_le_of_finite {γ : Type*} [Finite γ] (H : γ → ℝ) :
+    ∃ C : ℝ, ∀ z, |H z| ≤ C := by
+  rcases isEmpty_or_nonempty γ with _ | _
+  · exact ⟨0, fun z ↦ (IsEmpty.false z).elim⟩
+  · obtain ⟨z₀, hz₀⟩ := Finite.exists_max (fun z ↦ |H z|)
+    exact ⟨|H z₀|, hz₀⟩
+
 /-- **Finite-support complex Efron--Stein inequality with arbitrary cycle-length decomposition**:
 if each coordinate pair law `(X i, Y i)` decomposes on a finite support `S : Finset (α i)` as a
 convex combination of simple cycle laws of length at most `m i`, then the complex Efron--Stein
@@ -231,23 +253,50 @@ theorem efronStein_finiteSupport_complex_of_cycleLen_le {n : ℕ} {Ω : Type*} [
       P.map (fun ω ↦ (X i ω, Y i ω)) =
         (∑ r : Fin R, ENNReal.ofReal (w r) • (c r).measure).map
           (Prod.map Subtype.val Subtype.val))
-    {f : (∀ i, α i) → ℂ} (hf_meas : Measurable f) (hf_bdd : ∃ C : ℝ, ∀ x, ‖f x‖ ≤ C) :
+    {f : (∀ i, α i) → ℂ} (hf_meas : Measurable f) :
     ∫ ω, ‖hybridInterp f X Y (Fin.last n) ω - hybridInterp f X Y 0 ω‖ ^ 2 ∂P ≤
       rhoConst m * ∑ i : Fin n,
         ∫ ω, ‖hybridInterp f X Y i.succ ω - hybridInterp f X Y i.castSucc ω‖ ^ 2 ∂P := by
   choose S R w c hw_nonneg hw_sum hlen hmap_eq using hdecomp
   let ν : ∀ i, Measure (α i × α i) := fun i ↦ P.map (fun ω ↦ (X i ω, Y i ω))
-  let σ : ∀ i, Fin (R i) → Measure (α i × α i) :=
-    fun i r ↦ (c i r).measure.map (Prod.map (Subtype.val : ↥(S i) → α i) Subtype.val)
-  have hval2 : ∀ i, Measurable (Prod.map (Subtype.val : ↥(S i) → α i) Subtype.val) :=
+  let val2 : ∀ i, ↥(S i) × ↥(S i) → α i × α i := fun _ ↦ Prod.map Subtype.val Subtype.val
+  have hval2 : ∀ i, Measurable (val2 i) :=
     fun i ↦ (measurable_subtype_coe (p := (· ∈ S i))).prodMap
       (measurable_subtype_coe (p := (· ∈ S i)))
-  have hσ_prob : ∀ i r, IsProbabilityMeasure (σ i r) := fun i r ↦ inferInstance
-  have hν_eq : ∀ i, ν i = ∑ r : Fin (R i), ENNReal.ofReal (w i r) • σ i r := fun i ↦ by
-    dsimp [ν, σ]
-    rw [hmap_eq i, Measure.map_finset_sum' (hval2 i).aemeasurable]
+  let μS : ∀ i, Measure (↥(S i) × ↥(S i)) :=
+    fun i ↦ ∑ r : Fin (R i), ENNReal.ofReal (w i r) • (c i r).measure
+  let σ : ∀ i, Fin (R i) → Measure (α i × α i) :=
+    fun i r ↦ (c i r).measure.map (val2 i)
+  have hσS_prob : ∀ i r, IsProbabilityMeasure ((c i r).measure) := fun _ _ ↦ inferInstance
+  have hμS_prob : ∀ i, IsProbabilityMeasure (μS i) := fun i ↦
+    isProbabilityMeasure_sum_ofReal_smul_local (hσS_prob i) (hw_nonneg i) (hw_sum i)
+  have hν_prob : ∀ i, IsProbabilityMeasure (ν i) := fun i ↦ by
+    dsimp [ν]
+    rw [hmap_eq i]
+    have : IsProbabilityMeasure (μS i) := hμS_prob i
+    infer_instance
+  let ι : (∀ i, ↥(S i) × ↥(S i)) → (∀ i, α i × α i) := fun z i ↦ val2 i (z i)
+  have hι_mp : MeasurePreserving ι (Measure.pi μS) (Measure.pi ν) :=
+    measurePreserving_pi μS ν fun i ↦ ⟨hval2 i, (hmap_eq i).symm⟩
+  have hι_mp_r : ∀ r : (∀ i, Fin (R i)),
+      MeasurePreserving ι (Measure.pi fun i ↦ (c i (r i)).measure)
+        (Measure.pi fun i ↦ σ i (r i)) :=
+    fun r ↦ measurePreserving_pi _ _ fun i ↦ (hval2 i).measurePreserving (c i (r i)).measure
+  have h_expand : ∀ {G : (∀ i, α i × α i) → ℝ}, Measurable G →
+      ∫ z, G z ∂(Measure.pi ν) =
+        ∑ r : (∀ i, Fin (R i)), (∏ i, w i (r i)) *
+          ∫ z, G z ∂(Measure.pi fun i ↦ σ i (r i)) := by
+    intro G hG_meas
+    rw [← hι_mp.map_eq, integral_map hι_mp.measurable.aemeasurable
+      (hι_mp.map_eq ▸ hG_meas.aestronglyMeasurable)]
+    have hexp := integral_pi_sum_smul (ν := μS) hσS_prob hw_nonneg hw_sum (fun _ ↦ rfl)
+      (G := fun x ↦ G (ι x)) (hG_meas.comp hι_mp.measurable) (exists_abs_le_of_finite _)
+    rw [hexp]
     refine Finset.sum_congr rfl fun r _ ↦ ?_
-    rw [Measure.map_smul _ (hval2 i).aemeasurable]
+    congr 1
+    symm
+    rw [← (hι_mp_r r).map_eq, integral_map (hι_mp_r r).measurable.aemeasurable
+      ((hι_mp_r r).map_eq ▸ hG_meas.aestronglyMeasurable)]
   let Φ : Ω → ∀ i, α i × α i := fun ω i ↦ (X i ω, Y i ω)
   have hΦ_ae : AEMeasurable Φ P := aemeasurable_pi_iff.mpr fun i ↦ (hX i).prodMk (hY i)
   have hP_pi : P.map Φ = Measure.pi ν := iIndepFun.map_pair_eq_pi hX hY hind
@@ -265,19 +314,6 @@ theorem efronStein_finiteSupport_complex_of_cycleLen_le {n : ℕ} {Ω : Type*} [
   have hG_rhs_meas : ∀ j, Measurable (G_rhs j) := fun j ↦
     ((measurable_hybridInterp hf_meas hFst hSnd _).sub
       (measurable_hybridInterp hf_meas hFst hSnd _)).norm.pow_const 2
-  rcases hf_bdd with ⟨C, hC⟩
-  have h_bdd_fn : ∀ (s t : Fin (n + 1)) (z : ∀ i, α i × α i),
-      |‖hybridInterp f Fst Snd s z - hybridInterp f Fst Snd t z‖ ^ 2| ≤
-        (2 * max C 0) ^ 2 := by
-    intro s t z
-    rw [abs_of_nonneg (sq_nonneg _)]
-    have hnorm : ‖hybridInterp f Fst Snd s z - hybridInterp f Fst Snd t z‖ ≤ 2 * max C 0 := by
-      calc ‖hybridInterp f Fst Snd s z - hybridInterp f Fst Snd t z‖
-          ≤ ‖hybridInterp f Fst Snd s z‖ + ‖hybridInterp f Fst Snd t z‖ := norm_sub_le _ _
-        _ ≤ C + C := add_le_add (hC _) (hC _)
-        _ ≤ max C 0 + max C 0 := add_le_add (le_max_left _ _) (le_max_left _ _)
-        _ = 2 * max C 0 := by ring
-    exact pow_le_pow_left₀ (norm_nonneg _) hnorm 2
   have h_lhs_map :
       ∫ ω, ‖hybridInterp f X Y (Fin.last n) ω - hybridInterp f X Y 0 ω‖ ^ 2 ∂P =
         ∫ z, G_lhs z ∂(Measure.pi ν) := by
@@ -298,8 +334,7 @@ theorem efronStein_finiteSupport_complex_of_cycleLen_le {n : ℕ} {Ω : Type*} [
     rw [← hP_pi, integral_map hΦ_ae (hP_pi ▸ (hG_rhs_meas j).aestronglyMeasurable)]
   rw [h_lhs_map]
   simp_rw [h_rhs_map]
-  rw [integral_pi_sum_smul hσ_prob hw_nonneg hw_sum hν_eq hG_lhs_meas
-    ⟨(2 * max C 0) ^ 2, h_bdd_fn (Fin.last n) 0⟩]
+  rw [h_expand hG_lhs_meas]
   have h_rhs_expand :
       rhoConst m * ∑ j : Fin n, ∫ z, G_rhs j z ∂(Measure.pi ν) =
         ∑ r : (∀ i, Fin (R i)), (∏ i, w i (r i)) *
@@ -308,8 +343,7 @@ theorem efronStein_finiteSupport_complex_of_cycleLen_le {n : ℕ} {Ω : Type*} [
         ∑ j : Fin n, ∫ z, G_rhs j z ∂(Measure.pi ν) =
           ∑ r : (∀ i, Fin (R i)), (∏ i, w i (r i)) *
             ∑ j : Fin n, ∫ z, G_rhs j z ∂(Measure.pi fun i ↦ σ i (r i)) := by
-      simp_rw [fun j ↦ integral_pi_sum_smul hσ_prob hw_nonneg hw_sum hν_eq (hG_rhs_meas j)
-        ⟨(2 * max C 0) ^ 2, h_bdd_fn j.succ j.castSucc⟩]
+      simp_rw [fun j ↦ h_expand (hG_rhs_meas j)]
       rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun r _ ↦ by rw [← Finset.mul_sum]
     rw [hsum_eq, Finset.mul_sum]
@@ -333,11 +367,11 @@ theorem efronStein_finiteSupport_complex_of_cycleLen_le_sup_div_two {n : ℕ} {�
       P.map (fun ω ↦ (X i ω, Y i ω)) =
         (∑ r : Fin R, ENNReal.ofReal (w r) • (c r).measure).map
           (Prod.map Subtype.val Subtype.val))
-    {f : (∀ i, α i) → ℂ} (hf_meas : Measurable f) (hf_bdd : ∃ C : ℝ, ∀ x, ‖f x‖ ≤ C) :
+    {f : (∀ i, α i) → ℂ} (hf_meas : Measurable f) :
     ∫ ω, ‖hybridInterp f X Y (Fin.last n) ω - hybridInterp f X Y 0 ω‖ ^ 2 ∂P ≤
       ((↑(Finset.univ.sup m) : ℝ) / 2) * ∑ i : Fin n,
         ∫ ω, ‖hybridInterp f X Y i.succ ω - hybridInterp f X Y i.castSucc ω‖ ^ 2 ∂P := by
-  have hmain := efronStein_finiteSupport_complex_of_cycleLen_le hX hY hind hdecomp hf_meas hf_bdd
+  have hmain := efronStein_finiteSupport_complex_of_cycleLen_le hX hY hind hdecomp hf_meas
   have hsum_nonneg : 0 ≤ ∑ i : Fin n,
       ∫ ω, ‖hybridInterp f X Y i.succ ω - hybridInterp f X Y i.castSucc ω‖ ^ 2 ∂P :=
     Finset.sum_nonneg fun i _ ↦ integral_nonneg fun _ ↦ sq_nonneg _
@@ -360,15 +394,13 @@ theorem efronStein_finiteSupport_of_cycleLen_le {n : ℕ} {Ω : Type*} [Measurab
       P.map (fun ω ↦ (X i ω, Y i ω)) =
         (∑ r : Fin R, ENNReal.ofReal (w r) • (c r).measure).map
           (Prod.map Subtype.val Subtype.val))
-    {f : (∀ i, α i) → ℝ} (hf_meas : Measurable f) (hf_bdd : ∃ C : ℝ, ∀ x, |f x| ≤ C) :
+    {f : (∀ i, α i) → ℝ} (hf_meas : Measurable f) :
     ∫ ω, (hybridInterp f X Y (Fin.last n) ω - hybridInterp f X Y 0 ω) ^ 2 ∂P ≤
       rhoConst m * ∑ i : Fin n,
         ∫ ω, (hybridInterp f X Y i.succ ω - hybridInterp f X Y i.castSucc ω) ^ 2 ∂P := by
-  rcases hf_bdd with ⟨C, hC⟩
   let fC : (∀ i, α i) → ℂ := fun x ↦ (f x : ℂ)
   have hfC_meas : Measurable fC := Complex.continuous_ofReal.measurable.comp hf_meas
   have hC_complex := efronStein_finiteSupport_complex_of_cycleLen_le hX hY hind hdecomp hfC_meas
-    ⟨C, fun x ↦ by simpa only [fC, Complex.norm_real, Real.norm_eq_abs] using hC x⟩
   simpa only [fC, complex_ofReal_hybridInterp_sq] using hC_complex
 
 /-- **Upper-bound form of `efronStein_finiteSupport_of_cycleLen_le`**:
@@ -383,15 +415,14 @@ theorem efronStein_finiteSupport_of_cycleLen_le_sup_div_two {n : ℕ} {Ω : Type
       P.map (fun ω ↦ (X i ω, Y i ω)) =
         (∑ r : Fin R, ENNReal.ofReal (w r) • (c r).measure).map
           (Prod.map Subtype.val Subtype.val))
-    {f : (∀ i, α i) → ℝ} (hf_meas : Measurable f) (hf_bdd : ∃ C : ℝ, ∀ x, |f x| ≤ C) :
+    {f : (∀ i, α i) → ℝ} (hf_meas : Measurable f) :
     ∫ ω, (hybridInterp f X Y (Fin.last n) ω - hybridInterp f X Y 0 ω) ^ 2 ∂P ≤
       ((↑(Finset.univ.sup m) : ℝ) / 2) * ∑ i : Fin n,
         ∫ ω, (hybridInterp f X Y i.succ ω - hybridInterp f X Y i.castSucc ω) ^ 2 ∂P := by
-  rcases hf_bdd with ⟨C, hC⟩
   let fC : (∀ i, α i) → ℂ := fun x ↦ (f x : ℂ)
   have hfC_meas : Measurable fC := Complex.continuous_ofReal.measurable.comp hf_meas
-  have hC_complex := efronStein_finiteSupport_complex_of_cycleLen_le_sup_div_two hX hY hind hdecomp
-    hfC_meas ⟨C, fun x ↦ by simpa only [fC, Complex.norm_real, Real.norm_eq_abs] using hC x⟩
+  have hC_complex :=
+    efronStein_finiteSupport_complex_of_cycleLen_le_sup_div_two hX hY hind hdecomp hfC_meas
   simpa only [fC, complex_ofReal_hybridInterp_sq] using hC_complex
 
 private lemma exists_cycle_decomp_of_finset_support {n : ℕ} {Ω : Type*} [MeasurableSpace Ω]
@@ -419,7 +450,7 @@ private lemma exists_cycle_decomp_of_finset_support {n : ℕ} {Ω : Type*} [Meas
 
 /-- **Complex-valued finite-support Efron--Stein inequality**: for mutually independent,
 identically distributed pairs `(X i, Y i)` where `X i` takes at most `k i` values almost surely,
-and any bounded measurable complex-valued function `f`,
+and any measurable complex-valued function `f`,
 `E‖Z_n - Z_0‖² ≤ ρ(k) ∑_i E‖Z_i - Z_{i-1}‖²`. -/
 theorem efronStein_finiteSupport_complex {n : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {α : Fin n → Type*}
@@ -428,12 +459,12 @@ theorem efronStein_finiteSupport_complex {n : ℕ} {Ω : Type*} [MeasurableSpace
     (hident : ∀ i, IdentDistrib (X i) (Y i) P P)
     (hind : iIndepFun (fun i ω ↦ (X i ω, Y i ω)) P) {k : Fin n → ℕ}
     (hsupp : ∀ i, ∃ S : Finset (α i), S.card ≤ k i ∧ ∀ᵐ ω ∂P, X i ω ∈ S)
-    {f : (∀ i, α i) → ℂ} (hf_meas : Measurable f) (hf_bdd : ∃ C : ℝ, ∀ x, ‖f x‖ ≤ C) :
+    {f : (∀ i, α i) → ℂ} (hf_meas : Measurable f) :
     ∫ ω, ‖hybridInterp f X Y (Fin.last n) ω - hybridInterp f X Y 0 ω‖ ^ 2 ∂P ≤
       rhoConst k * ∑ i : Fin n,
         ∫ ω, ‖hybridInterp f X Y i.succ ω - hybridInterp f X Y i.castSucc ω‖ ^ 2 ∂P :=
   efronStein_finiteSupport_complex_of_cycleLen_le hX hY hind
-    (exists_cycle_decomp_of_finset_support hX hY hident hsupp) hf_meas hf_bdd
+    (exists_cycle_decomp_of_finset_support hX hY hident hsupp) hf_meas
 
 /-- **Upper-bound form of `efronStein_finiteSupport_complex`**:
 replaces $\rho(k)$ by $\max_i k_i / 2$. -/
@@ -444,16 +475,16 @@ theorem efronStein_finiteSupport_complex_le_sup_div_two {n : ℕ} {Ω : Type*} [
     (hident : ∀ i, IdentDistrib (X i) (Y i) P P)
     (hind : iIndepFun (fun i ω ↦ (X i ω, Y i ω)) P) {k : Fin n → ℕ}
     (hsupp : ∀ i, ∃ S : Finset (α i), S.card ≤ k i ∧ ∀ᵐ ω ∂P, X i ω ∈ S)
-    {f : (∀ i, α i) → ℂ} (hf_meas : Measurable f) (hf_bdd : ∃ C : ℝ, ∀ x, ‖f x‖ ≤ C) :
+    {f : (∀ i, α i) → ℂ} (hf_meas : Measurable f) :
     ∫ ω, ‖hybridInterp f X Y (Fin.last n) ω - hybridInterp f X Y 0 ω‖ ^ 2 ∂P ≤
       ((↑(Finset.univ.sup k) : ℝ) / 2) * ∑ i : Fin n,
         ∫ ω, ‖hybridInterp f X Y i.succ ω - hybridInterp f X Y i.castSucc ω‖ ^ 2 ∂P :=
   efronStein_finiteSupport_complex_of_cycleLen_le_sup_div_two hX hY hind
-    (exists_cycle_decomp_of_finset_support hX hY hident hsupp) hf_meas hf_bdd
+    (exists_cycle_decomp_of_finset_support hX hY hident hsupp) hf_meas
 
 /-- **Finite-support Efron--Stein inequality**: for mutually independent, identically distributed
-pairs `(X i, Y i)` where `X i` takes at most `k i` values almost surely, and any bounded
-measurable real-valued function `f`,
+pairs `(X i, Y i)` where `X i` takes at most `k i` values almost surely, and any measurable
+real-valued function `f`,
 `E[(Z_n - Z_0)²] ≤ ρ(k) ∑_i E[(Z_i - Z_{i-1})²]`. -/
 theorem efronStein_finiteSupport {n : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {α : Fin n → Type*}
@@ -462,12 +493,12 @@ theorem efronStein_finiteSupport {n : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (hident : ∀ i, IdentDistrib (X i) (Y i) P P)
     (hind : iIndepFun (fun i ω ↦ (X i ω, Y i ω)) P) {k : Fin n → ℕ}
     (hsupp : ∀ i, ∃ S : Finset (α i), S.card ≤ k i ∧ ∀ᵐ ω ∂P, X i ω ∈ S)
-    {f : (∀ i, α i) → ℝ} (hf_meas : Measurable f) (hf_bdd : ∃ C : ℝ, ∀ x, |f x| ≤ C) :
+    {f : (∀ i, α i) → ℝ} (hf_meas : Measurable f) :
     ∫ ω, (hybridInterp f X Y (Fin.last n) ω - hybridInterp f X Y 0 ω) ^ 2 ∂P ≤
       rhoConst k * ∑ i : Fin n,
         ∫ ω, (hybridInterp f X Y i.succ ω - hybridInterp f X Y i.castSucc ω) ^ 2 ∂P :=
   efronStein_finiteSupport_of_cycleLen_le hX hY hind
-    (exists_cycle_decomp_of_finset_support hX hY hident hsupp) hf_meas hf_bdd
+    (exists_cycle_decomp_of_finset_support hX hY hident hsupp) hf_meas
 
 /-- **Upper-bound form of `efronStein_finiteSupport`**:
 replaces $\rho(k)$ by $\max_i k_i / 2$. -/
@@ -478,12 +509,12 @@ theorem efronStein_finiteSupport_le_sup_div_two {n : ℕ} {Ω : Type*} [Measurab
     (hident : ∀ i, IdentDistrib (X i) (Y i) P P)
     (hind : iIndepFun (fun i ω ↦ (X i ω, Y i ω)) P) {k : Fin n → ℕ}
     (hsupp : ∀ i, ∃ S : Finset (α i), S.card ≤ k i ∧ ∀ᵐ ω ∂P, X i ω ∈ S)
-    {f : (∀ i, α i) → ℝ} (hf_meas : Measurable f) (hf_bdd : ∃ C : ℝ, ∀ x, |f x| ≤ C) :
+    {f : (∀ i, α i) → ℝ} (hf_meas : Measurable f) :
     ∫ ω, (hybridInterp f X Y (Fin.last n) ω - hybridInterp f X Y 0 ω) ^ 2 ∂P ≤
       ((↑(Finset.univ.sup k) : ℝ) / 2) * ∑ i : Fin n,
         ∫ ω, (hybridInterp f X Y i.succ ω - hybridInterp f X Y i.castSucc ω) ^ 2 ∂P :=
   efronStein_finiteSupport_of_cycleLen_le_sup_div_two hX hY hind
-    (exists_cycle_decomp_of_finset_support hX hY hident hsupp) hf_meas hf_bdd
+    (exists_cycle_decomp_of_finset_support hX hY hident hsupp) hf_meas
 
 end FiniteSupportEfronStein
 

@@ -27,35 +27,35 @@ import Mathlib.Tactic.Ring
 /-!
 # MEV Sandwich Attacks on Liquidation Events and Fee-Based Oracle Protection
 
-Formalization of the three-stage MEV/OEV sandwich-attack objective (`\eqref{eq:MEV-opt}`),
-maximal non-reverting attack bound `Δ_max` (Proposition 2, `pr:delta_max`), and limiting
+Formalization of the three-stage MEV/OEV sandwich-attack objective (Eq. (9), `arxiv.tex:494`),
+maximal non-reverting attack bound `Δ_max` (Proposition 2, `arxiv.tex:529`), and limiting
 profit/loss behavior as `Δ ↗ Δ_max` for frictionless (`γ = 0`) vs. fee-charging (`γ > 0`) CPMMs
-(Proposition 3, `pr:limit`) from Sadeghi and Feinstein, *Liquidation Dynamics in DeFi and the
+(Proposition 3, `arxiv.tex:549`) from Sadeghi and Feinstein, *Liquidation Dynamics in DeFi and the
 Role of Transaction Fees* (`arXiv:2602.12104v1`), proved under standard Lean axioms.
 
 ## Main declarations
-- `mevSandwichProfitWith`, `mevSandwichProfit`: MEV sandwich objective `\eqref{eq:MEV-opt}`.
+- `mevSandwichProfitWith`, `mevSandwichProfit`: MEV sandwich objective (Eq. (9), `arxiv.tex:494`).
 - `pureSandwichProfit`, `pureSandwichProfit_zero_liq_le`, `pureSandwichProfit_zero_liq_lt`:
   pure frontrun-plus-backrun leg and strict fee-induced loss when no liquidation is triggered.
 - `mevSandwichProfit_below_trigger_lt`: below `sandwichTriggerLowerBound`, any positive attack
   incurs strictly negative MEV profit whenever `γ > 0` and `HF > 1`.
-- `deltaMax`, `prop2_delta_max`, `prop2_delta_max_strict`: Proposition 2 (`pr:delta_max`)
+- `deltaMax`, `prop2_delta_max`, `prop2_delta_max_strict`: Proposition 2 (`arxiv.tex:529`)
   characterizing non-reverting attack feasibility `Δ ≤ Δ_max` in `WithTop ℝ`.
 - `prop3_limit_fee_zero`, `prop3_limit_fee_pos`, `prop3_mev_limit_fee_zero`,
-  `prop3_mev_limit_fee_pos`: Proposition 3 (`pr:limit`) proving convergence to `B₀ * c / (A₀ + c)`
-  when `γ = 0` and divergence to `-∞` (`Filter.atBot`) when `0 < γ < 1`.
+  `prop3_mev_limit_fee_pos`: Proposition 3 (`arxiv.tex:549`) proving convergence to
+  `B₀ * c / (A₀ + c)` when `γ = 0` and divergence to `-∞` (`Filter.atBot`) when `0 < γ < 1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_12104
 
 open Filter Topology
 
 /-- Pure frontrun-plus-backrun profit from selling `Δ` collateral into `pool` before a
-liquidation of size `x` (with bonus `ℓ`) and repurchasing `Δ` afterward (`\eqref{eq:MEV-opt}`,
+liquidation of size `x` (with bonus `ℓ`) and repurchasing `Δ` afterward (Eq. (9), `arxiv.tex:494`,
 first minus third term). -/
-noncomputable def pureSandwichProfit (pool : CpmmPool) (Δ x ℓ : ℝ) : ℝ :=
+@[expose] noncomputable def pureSandwichProfit (pool : CpmmPool) (Δ x ℓ : ℝ) : ℝ :=
   pool.swapOutA Δ - (pool.sandwichPost Δ x ℓ).buyInCostA Δ
 
 /-- Unfolding lemma for `pureSandwichProfit`. -/
@@ -64,9 +64,9 @@ theorem pureSandwichProfit_def (pool : CpmmPool) (Δ x ℓ : ℝ) :
       pool.swapOutA Δ - (pool.sandwichPost Δ x ℓ).buyInCostA Δ :=
   rfl
 
-/-- General MEV sandwich objective `\eqref{eq:MEV-opt}` (`line 494`) parameterized by a
+/-- General MEV sandwich objective (Eq. (9), `arxiv.tex:494`) parameterized by a
 continuation value function `V : ℝ → ℝ` and induced liquidation size `xOf : ℝ → ℝ`. -/
-noncomputable def mevSandwichProfitWith (pool : CpmmPool) (ℓ : ℝ)
+@[expose] noncomputable def mevSandwichProfitWith (pool : CpmmPool) (ℓ : ℝ)
     (V : ℝ → ℝ) (xOf : ℝ → ℝ) (Δ : ℝ) : ℝ :=
   pool.swapOutA Δ + V Δ - (pool.sandwichPost Δ (xOf Δ) ℓ).buyInCostA Δ
 
@@ -77,9 +77,9 @@ theorem mevSandwichProfitWith_def (pool : CpmmPool) (ℓ : ℝ)
       pool.swapOutA Δ + V Δ - (pool.sandwichPost Δ (xOf Δ) ℓ).buyInCostA Δ :=
   rfl
 
-/-- Canonical MEV sandwich objective `\eqref{eq:MEV-opt}` instantiated with the repaired
+/-- Canonical MEV sandwich objective (Eq. (9), `arxiv.tex:494`) instantiated with the repaired
 Bellman / Algorithm 1 continuation value `algoProfit pos (pool.sandwichMid Δ) params`. -/
-noncomputable def mevSandwichProfit (pos : LendingPosition) (pool : CpmmPool)
+@[expose] noncomputable def mevSandwichProfit (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) (xOf : ℝ → ℝ) (Δ : ℝ) : ℝ :=
   mevSandwichProfitWith pool params.ℓ (fun d => algoProfit pos (pool.sandwichMid d) params) xOf Δ
 
@@ -140,9 +140,8 @@ theorem mevSandwichProfit_below_trigger_lt {pos : LendingPosition} (hpos : pos.V
   exact pureSandwichProfit_zero_liq_lt hpool hγ hΔ hfeas params.ℓ
 
 /-- Maximal non-reverting sandwich attack size `Δ_max` in `WithTop ℝ` (Proposition 2,
-`pr:delta_max`, `line 531`): `⊤` (`+∞`) when `γ = 0`, and `↑((A₀ + (1 - γ) * c) / γ)` when
-`γ > 0`. -/
-noncomputable def deltaMax (pool : CpmmPool) (c : ℝ) : WithTop ℝ :=
+`arxiv.tex:531`): `⊤` (`+∞`) when `γ = 0`, and `↑((A₀ + (1 - γ) * c) / γ)` when `γ > 0`. -/
+@[expose] noncomputable def deltaMax (pool : CpmmPool) (c : ℝ) : WithTop ℝ :=
   if pool.γ = 0 then ⊤ else ↑((pool.A + (1 - pool.γ) * c) / pool.γ)
 
 /-- Unfolding lemma for `deltaMax`. -/
@@ -151,14 +150,14 @@ theorem deltaMax_def (pool : CpmmPool) (c : ℝ) :
   rfl
 
 /-- Post-liquidation collateral reserve `A₂(Δ, c / (1 + ℓ))` after frontrunning `Δ` and full
-collateral liquidation `x_c = c / (1 + ℓ)` (`line 535`). -/
+collateral liquidation `x_c = c / (1 + ℓ)` (`arxiv.tex:535`). -/
 theorem sandwichPost_collateralCap_A (pool : CpmmPool) (Δ c ℓ : ℝ) (h1ℓ : 1 + ℓ ≠ 0) :
     (pool.sandwichPost Δ (c / (1 + ℓ)) ℓ).A =
       pool.A + (1 - pool.γ) * Δ + (1 - pool.γ) * c := by
   rw [CpmmPool.sandwichPost_A_eq, div_mul_cancel₀ _ h1ℓ]
   ring
 
-/-- **Proposition 2 (`pr:delta_max`, `line 529`)**: When all borrower collateral `x_c = c / (1 + ℓ)`
+/-- **Proposition 2 (`arxiv.tex:529`)**: When all borrower collateral `x_c = c / (1 + ℓ)`
 is liquidated, an attack `Δ` is feasible without reversion (`Δ ≤ A₂(Δ, x_c)`) if and only
 if `(Δ : WithTop ℝ) ≤ deltaMax pool c`. -/
 theorem prop2_delta_max {pool : CpmmPool} (hpool : pool.Valid) {c ℓ : ℝ} (Δ : ℝ)
@@ -241,7 +240,7 @@ theorem tendsto_backrunCost_atTop_of_fee_zero {pool : CpmmPool} (hpool : pool.Va
   field_simp [hAc.ne', hd2]
   ring
 
-/-- **Proposition 3 (`pr:limit`, Case `γ = 0`, `line 552`)**: On a frictionless CPMM (`γ = 0`),
+/-- **Proposition 3 (Case `γ = 0`, `arxiv.tex:552`)**: On a frictionless CPMM (`γ = 0`),
 for any non-negative continuation value `V(Δ)` bounded by `C * B₁(Δ)`, the limiting MEV sandwich
 profit as `Δ → +∞` equals the collateral liquidation value `B₀ * c / (A₀ + c)`. -/
 theorem prop3_limit_fee_zero {pool : CpmmPool} (hpool : pool.Valid) (hγ : pool.γ = 0)
@@ -288,7 +287,7 @@ theorem prop3_mev_limit_fee_zero {pos : LendingPosition} (hpos : pos.Valid)
   rw [hγ'] at hb
   linarith
 
-/-- **Proposition 3 (`pr:limit`, Case `0 < γ < 1`, `line 553`)**: On a fee-charging CPMM
+/-- **Proposition 3 (Case `0 < γ < 1`, `arxiv.tex:553`)**: On a fee-charging CPMM
 (`0 < γ < 1`), as `Δ ↗ Δ_max = (A₀ + (1 - γ) * c) / γ`, the backrun repurchase cost diverges to
 `+∞` while frontrun revenue and bounded continuation value remain bounded above, so total MEV
 profit diverges to `-∞` (`Filter.atBot`). -/
@@ -427,10 +426,10 @@ theorem mevSandwichProfit_below_CF_trigger_lt {pos : LendingPosition} (hpos : po
   rw [mevSandwichProfit_def, mevSandwichProfitWith_def, halgo, add_zero, hx0]
   exact pureSandwichProfit_zero_liq_lt hpool hγ hΔ hfeas params.ℓ
 
-/-- **Remark 5 (`line 544`)**: On a frictionless CPMM (`γ = 0`) with strictly positive collateral
-`c > 0` and bonus `ℓ > 0`, for all sufficiently large sandwich attacks `Δ`, the post-frontrun
-Health Factor drops below `CF`, the full-debt cap `x_b` diverges to `⊤`, and the endogenous
-Algorithm 1 liquidated size equals the full collateral cap `x_c = c / (1 + ℓ)`. -/
+/-- **Remark 5 (`arxiv.tex:544`)**: On a frictionless CPMM (`γ = 0`) with strictly positive
+collateral `c > 0` and bonus `ℓ > 0`, for all sufficiently large sandwich attacks `Δ`, the
+post-frontrun Health Factor drops below `CF`, the full-debt cap `x_b` diverges to `⊤`, and the
+endogenous Algorithm 1 liquidated size equals the full collateral cap `x_c = c / (1 + ℓ)`. -/
 theorem eventually_sandwichMid_full_collateral_regime {pos : LendingPosition} (hpos : pos.Valid)
     (hc : 0 < pos.c) {pool : CpmmPool} (hpool : pool.Valid) (hγ : pool.γ = 0)
     {params : LiquidationParams} (hparams : params.Valid) (hℓ : 0 < params.ℓ) :
@@ -579,10 +578,10 @@ theorem eventually_sandwichMid_full_collateral_regime {pos : LendingPosition} (h
     rw [hpool0, hpos0, hxkb_top, sub_zero, minRealWithTop_top, min_eq_left hxstar,
       max_eq_right hxc_pos.le]
 
-/-- **Proposition 3 (`pr:limit`, Case `γ = 0` with endogenous liquidation size)**: On a frictionless
-CPMM (`γ = 0`), when the attacker's intermediate liquidation size is determined endogenously by
-Algorithm 1 (`algoTotalLiquidated pos (pool.sandwichMid Δ) params`), the limiting MEV sandwich
-profit as `Δ → +∞` equals `B₀ * c / (A₀ + c)`. -/
+/-- **Proposition 3 (Case `γ = 0` with endogenous liquidation size, `arxiv.tex:552`)**: On a
+frictionless CPMM (`γ = 0`), when the attacker's intermediate liquidation size is determined
+endogenously by Algorithm 1 (`algoTotalLiquidated pos (pool.sandwichMid Δ) params`), the limiting
+MEV sandwich profit as `Δ → +∞` equals `B₀ * c / (A₀ + c)`. -/
 theorem prop3_mev_limit_fee_zero_endogenous {pos : LendingPosition} (hpos : pos.Valid)
     (hc : 0 < pos.c) {pool : CpmmPool} (hpool : pool.Valid) (hγ : pool.γ = 0)
     {params : LiquidationParams} (hparams : params.Valid) (hℓ : 0 < params.ℓ) :

@@ -32,17 +32,17 @@ effective autonomy buffer, drifted/zero-drift Lévy autonomy times (Proposition 
 intervention scheduling, and DAG node priority (`arXiv:2606.15563v1`).
 
 ## Source correspondence (`paper_complete.tex`)
-- `\label{eq:process_entropy}` (914–930): `rvEntropyBits`, `processEntropy`,
+- Eq. (14) (lines 914–930): `rvEntropyBits`, `processEntropy`,
   `workflowProcessEntropy`, `workflowProcessEntropy_nonneg`, `deterministic_component_entropy_zero`,
   `rvEntropyBits_eq_logb_card_of_map_uniform`, `rvEntropyBits_uniform_bool_eq_one`,
   `rvEntropyBits_pi_finset_of_iIndepFun`, `workflowProcessEntropy_eq_joint_of_iIndepFun`,
   `condEntropyRVReal_prod_div_eq_add_of_condMutualInfo_zero`.
-- Prop 2 & `\label{eq:process_capacity}` (941–998): `mutualInfo_chain_rule_bounds_of_indep`,
+- Proposition 2 & Eq. (15) (lines 941–998): `mutualInfo_chain_rule_bounds_of_indep`,
   `mutualInfo_le_condMutualInfo_of_indep`, `isMode_of_half_le`,
   `expected_sq_dev_le_mul_pmfShannonEntropy`, `taylor_quadratic_bound_of_deriv_zero`,
   `local_processComplexity_revealed_channel`, `local_processComplexity_unrevealed`,
   `unrevealed_routing_processComplexity_counterexample`.
-- `\label{eq:effective_buffer}` & Prop 3 (1017–1126): `delegationProcessCapacity`,
+- Eq. (16) & Proposition 3 (lines 1017–1126): `delegationProcessCapacity`,
   `effectiveAutonomyBuffer`, `effectiveAutonomyBuffer_pos_iff`, `autonomyTime`, `qualityProcess`,
   `autonomyStoppingTime`, `expected_autonomyStoppingTime_eq_autonomyTime`,
   `variance_autonomyStoppingTime_eq`, `variance_autonomyStoppingTime_mono_nu`,
@@ -552,6 +552,26 @@ private lemma autonomyStoppingTime_eq_levelPassageTime {Ω : Type*}
     {t : ℝ≥0 | 0 ≤ t ∧ driftedBrownian (mu_eff / c) 1 W' t ω ∈ Ici ((σ₀ - p_min) / c)} from
       by ext t; simp only [Set.mem_ofPred_eq, hiff]]
 
+private lemma autonomyStoppingTime_nu_zero_pos_drift {Ω : Type*} (W : ℝ≥0 → Ω → ℝ)
+    (σ₀ p_min mu_eff : ℝ) (hmargin : 0 < σ₀ - p_min) (hmu : 0 < mu_eff) (ω : Ω) :
+    (((autonomyStoppingTime (qualityProcess σ₀ mu_eff 0 W) p_min ω).untopD 0 : ℝ≥0) : ℝ) =
+      (σ₀ - p_min) / mu_eff := by
+  let t₀ : ℝ≥0 := ⟨(σ₀ - p_min) / mu_eff, div_nonneg hmargin.le hmu.le⟩
+  have hmem : ∀ j : ℝ≥0, (0 ≤ j ∧ qualityProcess σ₀ mu_eff 0 W j ω ∈ Iic p_min) ↔ t₀ ≤ j := by
+    intro j
+    simp only [zero_le, true_and, mem_Iic, qualityProcess_def, zero_mul, add_zero]
+    change σ₀ - mu_eff * (j : ℝ) ≤ p_min ↔ (σ₀ - p_min) / mu_eff ≤ (j : ℝ)
+    rw [div_le_iff₀ hmu]
+    exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+  have hset : {i : ℝ≥0 | 0 ≤ i ∧ qualityProcess σ₀ mu_eff 0 W i ω ∈ Iic p_min} = Ici t₀ := by
+    ext j; exact hmem j
+  rw [autonomyStoppingTime_def, hittingAfter_def]
+  dsimp only
+  split_ifs with h
+  · simp only [hset, csInf_Ici]
+    rfl
+  · exact absurd ⟨t₀, (hmem t₀).mpr le_rfl⟩ h
+
 section
 open TauCeti.Probability (IsFilteredPreBrownianReal levyMeasure levyMeasure_eq_withDensity
   measurable_levyPDF levyPDF_eq_ofReal toReal_levyPDF levyPDFReal_of_lt cdf_levyMeasure_eq)
@@ -575,60 +595,83 @@ private lemma exists_brownian_reduction_of_ne_zero (σ₀ p_min mu_eff nu_eff : 
       autonomyStoppingTime_eq_levelPassageTime σ₀ p_min mu_eff nu_eff nu_eff hpos W
         (fun t ω ↦ -W t ω) (fun _ _ ↦ by ring) ω⟩
 
-/-- **Proposition 3 (Autonomy Time)**: under $\mu_{\mathrm{eff}} > 0$,
-$\sigma_0 - p_{\min} = B_{\mathrm{eff}} > 0$, and $\nu_{\mathrm{eff}} \ne 0$, the expected
-first-passage autonomy time equals $B_{\mathrm{eff}} / \mu_{\mathrm{eff}} = T_{\mathrm{auto}}^*$. -/
+/-- **Proposition 3 (Autonomy Time)**: under $\mu_{\mathrm{eff}} > 0$ and
+$\sigma_0 - p_{\min} = B_{\mathrm{eff}} > 0$, the expected first-passage autonomy time equals
+$B_{\mathrm{eff}} / \mu_{\mathrm{eff}} = T_{\mathrm{auto}}^*$ for all $\nu_{\mathrm{eff}} \in
+\mathbb{R}$. -/
 theorem expected_autonomyStoppingTime_eq_autonomyTime {C_op p_min lam H_W σ₀ mu_eff nu_eff : ℝ}
     (hmargin : σ₀ - p_min = effectiveAutonomyBuffer C_op p_min lam H_W)
-    (hB : 0 < effectiveAutonomyBuffer C_op p_min lam H_W) (hmu : 0 < mu_eff) (hnu : nu_eff ≠ 0) :
+    (hB : 0 < effectiveAutonomyBuffer C_op p_min lam H_W) (hmu : 0 < mu_eff) :
     ∫ ω, (((autonomyStoppingTime (qualityProcess σ₀ mu_eff nu_eff W) p_min ω).untopD 0 : ℝ≥0) : ℝ)
       ∂P = autonomyTime C_op p_min lam H_W mu_eff := by
-  obtain ⟨c, W', hc, _, hW', hcont', h0', heq⟩ :=
-    exists_brownian_reduction_of_ne_zero hW hcont h0 σ₀ p_min mu_eff nu_eff hnu
-  simp_rw [heq]
-  rw [hW'.integral_levelPassageTime_driftedBrownian hcont' h0' (div_pos hmu hc)
-    (div_pos (hmargin ▸ hB) hc), autonomyTime_def, ← hmargin]
-  field_simp [hc.ne', hmu.ne']
+  by_cases hnu : nu_eff = 0
+  · subst hnu
+    have : IsProbabilityMeasure P := (hW.hasLaw ∅).isProbabilityMeasure_iff.mpr inferInstance
+    simp_rw [autonomyStoppingTime_nu_zero_pos_drift W σ₀ p_min mu_eff (hmargin ▸ hB) hmu]
+    rw [integral_const, smul_eq_mul, Measure.real_def, measure_univ, ENNReal.toReal_one, one_mul,
+      autonomyTime_def, hmargin]
+  · obtain ⟨c, W', hc, _, hW', hcont', h0', heq⟩ :=
+      exists_brownian_reduction_of_ne_zero hW hcont h0 σ₀ p_min mu_eff nu_eff hnu
+    simp_rw [heq]
+    rw [hW'.integral_levelPassageTime_driftedBrownian hcont' h0' (div_pos hmu hc)
+      (div_pos (hmargin ▸ hB) hc), autonomyTime_def, ← hmargin]
+    field_simp [hc.ne', hmu.ne']
 
 /-- **Dispersion of first-passage autonomy time**: under the hypotheses of Proposition 3,
-$\mathrm{Var}(\tau_{p_{\min}}) = B_{\mathrm{eff}} \nu_{\mathrm{eff}}^2 / \mu_{\mathrm{eff}}^3$. -/
+$\mathrm{Var}(\tau_{p_{\min}}) = B_{\mathrm{eff}} \nu_{\mathrm{eff}}^2 / \mu_{\mathrm{eff}}^3$
+for all $\nu_{\mathrm{eff}} \in \mathbb{R}$. -/
 theorem variance_autonomyStoppingTime_eq {C_op p_min lam H_W σ₀ mu_eff nu_eff : ℝ}
     (hmargin : σ₀ - p_min = effectiveAutonomyBuffer C_op p_min lam H_W)
-    (hB : 0 < effectiveAutonomyBuffer C_op p_min lam H_W) (hmu : 0 < mu_eff) (hnu : nu_eff ≠ 0) :
+    (hB : 0 < effectiveAutonomyBuffer C_op p_min lam H_W) (hmu : 0 < mu_eff) :
     variance (fun ω ↦ (((autonomyStoppingTime (qualityProcess σ₀ mu_eff nu_eff W) p_min ω).untopD
       0 : ℝ≥0) : ℝ)) P = effectiveAutonomyBuffer C_op p_min lam H_W * nu_eff ^ 2 / mu_eff ^ 3 := by
-  obtain ⟨c, W', hc, hc2, hW', hcont', h0', heq⟩ :=
-    exists_brownian_reduction_of_ne_zero hW hcont h0 σ₀ p_min mu_eff nu_eff hnu
-  simp_rw [heq]
-  rw [hW'.variance_levelPassageTime_driftedBrownian hcont' h0' (div_pos hmu hc)
-    (div_pos (hmargin ▸ hB) hc), ← hmargin, ← hc2]
-  field_simp [hc.ne', hmu.ne']
+  by_cases hnu : nu_eff = 0
+  · subst hnu
+    have : IsProbabilityMeasure P := (hW.hasLaw ∅).isProbabilityMeasure_iff.mpr inferInstance
+    simp_rw [autonomyStoppingTime_nu_zero_pos_drift W σ₀ p_min mu_eff (hmargin ▸ hB) hmu]
+    rw [variance_eq_integral aemeasurable_const]
+    simp
+  · obtain ⟨c, W', hc, hc2, hW', hcont', h0', heq⟩ :=
+      exists_brownian_reduction_of_ne_zero hW hcont h0 σ₀ p_min mu_eff nu_eff hnu
+    simp_rw [heq]
+    rw [hW'.variance_levelPassageTime_driftedBrownian hcont' h0' (div_pos hmu hc)
+      (div_pos (hmargin ▸ hB) hc), ← hmargin, ← hc2]
+    field_simp [hc.ne', hmu.ne']
 
 /-- Variance of the drifted first-passage autonomy time is nondecreasing in
 $\nu_{\mathrm{eff}}^2$. -/
 theorem variance_autonomyStoppingTime_mono_nu {C_op p_min lam H_W σ₀ mu_eff nu₁ nu₂ : ℝ}
     (hmargin : σ₀ - p_min = effectiveAutonomyBuffer C_op p_min lam H_W)
-    (hB : 0 < effectiveAutonomyBuffer C_op p_min lam H_W) (hmu : 0 < mu_eff) (hnu₁ : nu₁ ≠ 0)
-    (hnu₂ : nu₂ ≠ 0) (hle : nu₁ ^ 2 ≤ nu₂ ^ 2) :
+    (hB : 0 < effectiveAutonomyBuffer C_op p_min lam H_W) (hmu : 0 < mu_eff)
+    (hle : nu₁ ^ 2 ≤ nu₂ ^ 2) :
     variance (fun ω ↦ (((autonomyStoppingTime (qualityProcess σ₀ mu_eff nu₁ W) p_min ω).untopD 0 :
         ℝ≥0) : ℝ)) P ≤
       variance (fun ω ↦ (((autonomyStoppingTime (qualityProcess σ₀ mu_eff nu₂ W) p_min ω).untopD 0 :
         ℝ≥0) : ℝ)) P := by
-  rw [variance_autonomyStoppingTime_eq hW hcont h0 hmargin hB hmu hnu₁,
-    variance_autonomyStoppingTime_eq hW hcont h0 hmargin hB hmu hnu₂]
+  rw [variance_autonomyStoppingTime_eq hW hcont h0 hmargin hB hmu,
+    variance_autonomyStoppingTime_eq hW hcont h0 hmargin hB hmu]
   exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hle hB.le) (pow_pos hmu 3).le
 
-/-- Under favorable drift ($\mu_{\mathrm{eff}} < 0$), $B_{\mathrm{eff}} > 0$, and
-$\nu_{\mathrm{eff}} \ne 0$, the hitting probability is strictly less than $1$. -/
+/-- Under favorable drift ($\mu_{\mathrm{eff}} < 0$) and $B_{\mathrm{eff}} > 0$, the hitting
+probability is strictly less than $1$ for all $\nu_{\mathrm{eff}} \in \mathbb{R}$. -/
 theorem probReal_autonomyStoppingTime_lt_one_of_neg_drift {C_op p_min lam H_W σ₀ mu_eff nu_eff : ℝ}
     (hmargin : σ₀ - p_min = effectiveAutonomyBuffer C_op p_min lam H_W)
-    (hB : 0 < effectiveAutonomyBuffer C_op p_min lam H_W) (hmu : mu_eff < 0) (hnu : nu_eff ≠ 0) :
+    (hB : 0 < effectiveAutonomyBuffer C_op p_min lam H_W) (hmu : mu_eff < 0) :
     P.real {ω | autonomyStoppingTime (qualityProcess σ₀ mu_eff nu_eff W) p_min ω < ⊤} < 1 := by
-  obtain ⟨c, W', hc, _, hW', hcont', h0', heq⟩ :=
-    exists_brownian_reduction_of_ne_zero hW hcont h0 σ₀ p_min mu_eff nu_eff hnu
-  simp_rw [heq]
-  exact hW'.probReal_levelPassageTime_driftedBrownian_lt_top_lt_one_of_neg hcont' h0'
-    (div_neg_of_neg_of_pos hmu hc) (div_pos (hmargin ▸ hB) hc)
+  by_cases hnu : nu_eff = 0
+  · subst hnu
+    have htop : ∀ ω, autonomyStoppingTime (qualityProcess σ₀ mu_eff 0 W) p_min ω = ⊤ := fun ω ↦ by
+      rw [autonomyStoppingTime_def, hittingAfter_eq_top_iff]
+      intro j _
+      simp only [mem_Iic, qualityProcess_def, zero_mul, add_zero, not_le]
+      have : 0 ≤ -mu_eff * (j : ℝ) := mul_nonneg (neg_pos.mpr hmu).le j.2
+      linarith [hmargin ▸ hB]
+    simp [htop]
+  · obtain ⟨c, W', hc, _, hW', hcont', h0', heq⟩ :=
+      exists_brownian_reduction_of_ne_zero hW hcont h0 σ₀ p_min mu_eff nu_eff hnu
+    simp_rw [heq]
+    exact hW'.probReal_levelPassageTime_driftedBrownian_lt_top_lt_one_of_neg hcont' h0'
+      (div_neg_of_neg_of_pos hmu hc) (div_pos (hmargin ▸ hB) hc)
 
 /-- **Zero-drift Lévy hitting law**: at $\mu_{\mathrm{eff}} = 0$, the autonomy stopping time
 follows `levyMeasure 0 ((σ₀ - p_min) ^ 2 / nu_eff ^ 2)`. -/

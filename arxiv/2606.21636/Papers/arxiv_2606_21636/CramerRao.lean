@@ -17,14 +17,14 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 /-!
 # Generalized Cramér–Rao Lower Bounds for Biased Estimators
 
-This module formalizes Section 3 (Equations 11–18) of Sergio Scarlatti, *"Second order mixed
-moment inequalities based on Gram matrices"* (`arXiv:2606.21636`, June 2026):
+This module formalizes Section 3 (Equations 11–17) of Sergio Scarlatti, *"Second order mixed
+moment inequalities based on Gram matrices"* (`arXiv:2606.21636v1`, June 2026):
 
 * Differentiation under the integral sign for the score and bias derivative (Equation 11).
 * Ordinary biased Cramér–Rao bound and Walker's lower bound (Equation 12).
 * Generalized $m$-auxiliary-variable Cramér–Rao lower bound (Equation 14).
-* Specialization to $N = 3$ ($m = 1$) and dominance over the Lupu–Tănase bound (Equations 15–17).
-* Optimality of Walker's bound for linear shrinkage estimators (Equation 18).
+* Specialization to $N = 3$ ($m = 1$) and dominance over the Lupu–Tănase bound (Equations 15–16).
+* Optimality of Walker's bound for linear shrinkage estimators (Equation 17).
 
 ## Main declarations
 
@@ -34,16 +34,17 @@ moment inequalities based on Gram matrices"* (`arXiv:2606.21636`, June 2026):
 * `biased_cramer_rao_bound`, `walker_cramer_rao_bound`: Equation (12).
 * `generalized_aux_cramer_rao_bound`: Equation (14).
 * `aux_one_dim_cramer_rao_bound`, `lupu_tanase_aux_cramer_rao_bound`,
-  `aux_one_dim_dominates_lupu_tanase`, `aux_one_dim_unit_reduces_to_walker`: Equations (15)–(17).
-* `walker_shrinkage_mse_eq`, `walker_shrinkage_attains_walker_bound`: Equation (18).
+  `aux_one_dim_dominates_lupu_tanase`, `aux_one_dim_unit_reduces_to_walker`: Equations (15)–(16).
+* `walker_shrinkage_mse_eq`, `walker_shrinkage_bias_eq`, `walker_shrinkage_deriv_bias_eq`,
+  `walker_shrinkage_attains_walker_bound`: Equation (17).
 
 ## Source correspondence
 
 * Equation (11) (`Sesca_Gram_CR.tex`, lines 310–313).
 * Equation (12) (`Sesca_Gram_CR.tex`, lines 314–321).
 * Equation (14) (`Sesca_Gram_CR.tex`, lines 322–354).
-* Equations (15)–(17) (`Sesca_Gram_CR.tex`, lines 355–397).
-* Equation (18) (`Sesca_Gram_CR.tex`, lines 398–402).
+* Equations (15)–(16) (`Sesca_Gram_CR.tex`, lines 355–397).
+* Equation (17) (`Sesca_Gram_CR.tex`, lines 398–402).
 -/
 
 public section
@@ -74,56 +75,56 @@ theorem hasDerivAt_integral_density_of_dominated
     h_bound bound_int h_diff).2
 
 private lemma integral_withDensity_ofReal {μ : Measure Ω} {f g : Ω → ℝ}
-    (hf_pos : ∀ ω, 0 < f ω) (hf_meas : Measurable f) :
+    (hf_nonneg : ∀ᵐ ω ∂μ, 0 ≤ f ω) (hf_meas : Measurable f) :
     ∫ ω, g ω ∂(μ.withDensity (fun ω ↦ ENNReal.ofReal (f ω))) = ∫ ω, f ω * g ω ∂μ := by
   have hcoe : (fun ω ↦ ENNReal.ofReal (f ω)) = fun ω ↦ (Real.toNNReal (f ω) : ℝ≥0∞) := rfl
   rw [hcoe, integral_withDensity_eq_integral_smul hf_meas.real_toNNReal g]
   refine integral_congr_ae ?_
-  filter_upwards with ω
-  rw [NNReal.smul_def, smul_eq_mul, Real.coe_toNNReal (f ω) (hf_pos ω).le]
+  filter_upwards [hf_nonneg] with ω hω
+  rw [NNReal.smul_def, smul_eq_mul, Real.coe_toNNReal (f ω) hω]
 
 private lemma real_univ_withDensity_ofReal {μ : Measure Ω} {f : Ω → ℝ}
-    (hf_pos : ∀ ω, 0 < f ω) (hf_meas : Measurable f) :
+    (hf_nonneg : ∀ᵐ ω ∂μ, 0 ≤ f ω) (hf_meas : Measurable f) :
     (μ.withDensity (fun ω ↦ ENNReal.ofReal (f ω))).real Set.univ = ∫ ω, f ω ∂μ := by
   rw [Measure.real, withDensity_apply _ MeasurableSet.univ, setLIntegral_univ,
-    ← integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall fun ω ↦ (hf_pos ω).le)
-      hf_meas.aestronglyMeasurable]
+    ← integral_eq_lintegral_of_nonneg_ae hf_nonneg hf_meas.aestronglyMeasurable]
 
-/-- Under differentiation under the integral sign of $\int f(\vartheta, \omega)\,\mathrm{d}\mu = 1$,
-the score $U_\theta = \partial_\theta \log f(\theta, \cdot)$ has expectation zero:
-$E_\theta[U_\theta] = 0$. -/
+/-- Under differentiation under the integral sign of $\int f(\vartheta, \omega)\,\mathrm{d}\mu = 1$
+on a neighborhood of $\theta$, the score $U_\theta = \partial_\theta \log f(\theta, \cdot)$ has
+expectation zero: $E_\theta[U_\theta] = 0$. -/
 theorem score_integral_zero
     {μ : Measure Ω} {P : ℝ → Measure Ω} {f : ℝ → Ω → ℝ} {θ : ℝ}
-    (hP : ∀ ϑ, P ϑ = μ.withDensity (fun ω ↦ ENNReal.ofReal (f ϑ ω)))
+    (hP : ∀ᶠ ϑ in 𝓝 θ, P ϑ = μ.withDensity (fun ω ↦ ENNReal.ofReal (f ϑ ω)))
     (hprob : ∀ᶠ ϑ in 𝓝 θ, IsProbabilityMeasure (P ϑ))
-    (hf_pos : ∀ ϑ ω, 0 < f ϑ ω)
-    (hf_meas : ∀ ϑ, Measurable (f ϑ))
+    (hf_pos : ∀ᶠ ϑ in 𝓝 θ, ∀ᵐ ω ∂μ, 0 < f ϑ ω)
+    (hf_meas : ∀ᶠ ϑ in 𝓝 θ, Measurable (f ϑ))
     (h_diff_f : HasDerivAt (fun ϑ ↦ ∫ ω, f ϑ ω ∂μ)
       (∫ ω, deriv (fun x ↦ f x ω) θ ∂μ) θ) :
     ∫ ω, scoreAt f θ ω ∂(P θ) = 0 := by
   have h_const : (fun ϑ ↦ ∫ ω, f ϑ ω ∂μ) =ᶠ[𝓝 θ] fun _ ↦ (1 : ℝ) := by
-    filter_upwards [hprob] with ϑ hϑ
+    filter_upwards [hP, hprob, hf_pos, hf_meas] with ϑ hPϑ hprobϑ hf_posϑ hf_measϑ
+    have := hprobϑ
     have h1 : (P ϑ).real Set.univ = 1 := probReal_univ
-    rwa [hP ϑ, real_univ_withDensity_ofReal (hf_pos ϑ) (hf_meas ϑ)] at h1
+    rwa [hPϑ, real_univ_withDensity_ofReal (hf_posϑ.mono fun _ h ↦ h.le) hf_measϑ] at h1
   have h_deriv_zero : ∫ ω, deriv (fun x ↦ f x ω) θ ∂μ = 0 :=
     (h_diff_f.congr_of_eventuallyEq h_const.symm).unique (hasDerivAt_const θ (1 : ℝ))
-  rw [hP θ, integral_withDensity_ofReal (hf_pos θ) (hf_meas θ)]
-  have h_pt : (fun ω ↦ f θ ω * scoreAt f θ ω) = fun ω ↦ deriv (fun x ↦ f x ω) θ := by
-    ext ω
-    rw [scoreAt_def, mul_div_cancel₀ _ (hf_pos θ ω).ne']
-  rw [h_pt, h_deriv_zero]
+  rw [hP.self_of_nhds,
+    integral_withDensity_ofReal (hf_pos.self_of_nhds.mono fun _ h ↦ h.le) hf_meas.self_of_nhds]
+  have h_pt : (fun ω ↦ f θ ω * scoreAt f θ ω) =ᵐ[μ] fun ω ↦ deriv (fun x ↦ f x ω) θ := by
+    filter_upwards [hf_pos.self_of_nhds] with ω hω
+    rw [scoreAt_def, mul_div_cancel₀ _ hω.ne']
+  rw [integral_congr_ae h_pt, h_deriv_zero]
 
-/-- **Equation (11)** (`\label{derivative}`): under differentiation under the integral sign for
-$f(\vartheta, \omega)$ and $T(\omega) f(\vartheta, \omega)$,
+/-- **Equation (11)**: under differentiation under the integral sign for
+$f(\vartheta, \omega)$ and $T(\omega) f(\vartheta, \omega)$ on a neighborhood of $\theta$,
 $$E_\theta[A_\theta U_\theta] = 1 + b'(\theta).$$ -/
 theorem integral_err_mul_score_eq_one_add_deriv_bias
     {μ : Measure Ω} {P : ℝ → Measure Ω} {f : ℝ → Ω → ℝ} {T : Ω → ℝ} {θ : ℝ}
-    (hP : ∀ ϑ, P ϑ = μ.withDensity (fun ω ↦ ENNReal.ofReal (f ϑ ω)))
+    (hP : ∀ᶠ ϑ in 𝓝 θ, P ϑ = μ.withDensity (fun ω ↦ ENNReal.ofReal (f ϑ ω)))
     (hprob : ∀ᶠ ϑ in 𝓝 θ, IsProbabilityMeasure (P ϑ))
-    (hf_pos : ∀ ϑ ω, 0 < f ϑ ω)
-    (hf_meas : ∀ ϑ, Measurable (f ϑ))
-    (h_int_f : ∀ ϑ, Integrable (f ϑ) μ)
-    (h_int_T : ∀ ϑ, Integrable T (P ϑ))
+    (hf_pos : ∀ᶠ ϑ in 𝓝 θ, ∀ᵐ ω ∂μ, 0 < f ϑ ω)
+    (hf_meas : ∀ᶠ ϑ in 𝓝 θ, Measurable (f ϑ))
+    (h_int_T : ∀ᶠ ϑ in 𝓝 θ, Integrable T (P ϑ))
     (h_int_deriv_f : Integrable (fun ω ↦ deriv (fun x ↦ f x ω) θ) μ)
     (h_int_Tf_deriv : Integrable (fun ω ↦ T ω * deriv (fun x ↦ f x ω) θ) μ)
     (h_diff_f : HasDerivAt (fun ϑ ↦ ∫ ω, f ϑ ω ∂μ)
@@ -132,57 +133,56 @@ theorem integral_err_mul_score_eq_one_add_deriv_bias
       (∫ ω, T ω * deriv (fun x ↦ f x ω) θ ∂μ) θ) :
     ∫ ω, estError T θ ω * scoreAt f θ ω ∂(P θ) = 1 + deriv (estBias P T) θ := by
   have hU_zero := score_integral_zero hP hprob hf_pos hf_meas h_diff_f
-  have hbias_eq : ∀ ϑ, estBias P T ϑ = (∫ ω, T ω * f ϑ ω ∂μ) - ϑ * (∫ ω, f ϑ ω ∂μ) := by
-    intro ϑ
+  have hbias_eq : estBias P T =ᶠ[𝓝 θ]
+      (fun ϑ ↦ (∫ ω, T ω * f ϑ ω ∂μ) - ϑ * (∫ ω, f ϑ ω ∂μ)) := by
+    filter_upwards [hP, hprob, hf_pos, hf_meas, h_int_T] with
+      ϑ hPϑ hprobϑ hf_posϑ hf_measϑ hTϑ
+    have := hprobϑ
     rw [estBias_def]
     have hsub : (fun ω ↦ estError T ϑ ω) = (fun ω ↦ T ω - ϑ) := rfl
-    rw [hsub]
-    have hconst_int : Integrable (fun _ : Ω ↦ ϑ) (P ϑ) := by
-      have : IsFiniteMeasure (P ϑ) := by
-        rw [hP ϑ]
-        exact isFiniteMeasure_withDensity_ofReal (h_int_f ϑ).2
-      exact integrable_const ϑ
-    rw [integral_sub (h_int_T ϑ) hconst_int, integral_const, smul_eq_mul, mul_comm ϑ]
+    rw [hsub, integral_sub hTϑ (integrable_const ϑ), integral_const, smul_eq_mul, mul_comm ϑ]
     congr 1
-    · rw [hP ϑ, integral_withDensity_ofReal (hf_pos ϑ) (hf_meas ϑ)]
+    · rw [hPϑ, integral_withDensity_ofReal (hf_posϑ.mono fun _ h ↦ h.le) hf_measϑ]
       refine integral_congr_ae ?_
       filter_upwards with ω
       ring
-    · rw [hP ϑ, real_univ_withDensity_ofReal (hf_pos ϑ) (hf_meas ϑ)]
+    · rw [hPϑ, real_univ_withDensity_ofReal (hf_posϑ.mono fun _ h ↦ h.le) hf_measϑ]
   have h_deriv_zero : ∫ ω, deriv (fun x ↦ f x ω) θ ∂μ = 0 := by
     have h1 := hU_zero
-    rw [hP θ, integral_withDensity_ofReal (hf_pos θ) (hf_meas θ)] at h1
-    have h_pt : (fun ω ↦ f θ ω * scoreAt f θ ω) = fun ω ↦ deriv (fun x ↦ f x ω) θ := by
-      ext ω
-      rw [scoreAt_def, mul_div_cancel₀ _ (hf_pos θ ω).ne']
-    rwa [h_pt] at h1
+    rw [hP.self_of_nhds,
+      integral_withDensity_ofReal (hf_pos.self_of_nhds.mono fun _ h ↦ h.le)
+        hf_meas.self_of_nhds] at h1
+    have h_pt : (fun ω ↦ f θ ω * scoreAt f θ ω) =ᵐ[μ] fun ω ↦ deriv (fun x ↦ f x ω) θ := by
+      filter_upwards [hf_pos.self_of_nhds] with ω hω
+      rw [scoreAt_def, mul_div_cancel₀ _ hω.ne']
+    rwa [integral_congr_ae h_pt] at h1
   have h_bias_deriv : HasDerivAt (estBias P T) ((∫ ω, T ω * deriv (fun x ↦ f x ω) θ ∂μ) - 1) θ := by
     have hprod := (hasDerivAt_id θ).mul h_diff_f
     have hsub := h_diff_Tf.sub hprod
-    have heq : estBias P T = (fun ϑ ↦ ∫ ω, T ω * f ϑ ω ∂μ) - id * fun ϑ ↦ ∫ ω, f ϑ ω ∂μ :=
-      funext hbias_eq
-    rw [heq]
+    have hsub' := hsub.congr_of_eventuallyEq hbias_eq
     have h_univ : ∫ ω, f θ ω ∂μ = 1 := by
-      have hp : IsProbabilityMeasure (P θ) := hprob.self_of_nhds
+      have : IsProbabilityMeasure (P θ) := hprob.self_of_nhds
       have h1 : (P θ).real Set.univ = 1 := probReal_univ
-      rwa [hP θ, real_univ_withDensity_ofReal (hf_pos θ) (hf_meas θ)] at h1
-    convert hsub using 1
+      rwa [hP.self_of_nhds,
+        real_univ_withDensity_ofReal (hf_pos.self_of_nhds.mono fun _ h ↦ h.le)
+          hf_meas.self_of_nhds] at h1
+    convert hsub' using 1
     rw [h_deriv_zero, h_univ, id_eq]
     ring
   have h_db : deriv (estBias P T) θ = (∫ ω, T ω * deriv (fun x ↦ f x ω) θ ∂μ) - 1 :=
     h_bias_deriv.deriv
-  rw [hP θ, integral_withDensity_ofReal (hf_pos θ) (hf_meas θ)]
-  have h_pt2 : (fun ω ↦ f θ ω * (estError T θ ω * scoreAt f θ ω)) =
+  rw [hP.self_of_nhds,
+    integral_withDensity_ofReal (hf_pos.self_of_nhds.mono fun _ h ↦ h.le) hf_meas.self_of_nhds]
+  have h_pt2 : (fun ω ↦ f θ ω * (estError T θ ω * scoreAt f θ ω)) =ᵐ[μ]
       fun ω ↦ T ω * deriv (fun x ↦ f x ω) θ - θ * deriv (fun x ↦ f x ω) θ := by
-    ext ω
+    filter_upwards [hf_pos.self_of_nhds] with ω hω
     rw [estError_apply, scoreAt_def]
-    have hne := (hf_pos θ ω).ne'
     calc f θ ω * ((T ω - θ) * (deriv (fun x ↦ f x ω) θ / f θ ω))
         = (T ω - θ) * (f θ ω * (deriv (fun x ↦ f x ω) θ / f θ ω)) := by ring
-      _ = (T ω - θ) * deriv (fun x ↦ f x ω) θ := by rw [mul_div_cancel₀ _ hne]
+      _ = (T ω - θ) * deriv (fun x ↦ f x ω) θ := by rw [mul_div_cancel₀ _ hω.ne']
       _ = T ω * deriv (fun x ↦ f x ω) θ - θ * deriv (fun x ↦ f x ω) θ := by ring
-  rw [h_pt2, integral_sub h_int_Tf_deriv (h_int_deriv_f.const_mul θ), integral_const_mul,
-    h_deriv_zero, mul_zero, sub_zero]
+  rw [integral_congr_ae h_pt2, integral_sub h_int_Tf_deriv (h_int_deriv_f.const_mul θ),
+    integral_const_mul, h_deriv_zero, mul_zero, sub_zero]
   linarith
 
 end DerivativeIdentity
@@ -227,7 +227,7 @@ theorem biased_cramer_rao_bound
   rw [hAU, hAA, hUU] at hcs
   rwa [div_le_iff₀ hI]
 
-/-- **Equation (12)** (`\label{Walker}`, Walker's biased Cramér–Rao bound):
+/-- **Equation (12)** (Walker's biased Cramér–Rao bound):
 $$\mathrm{MSE}(T) = E_\theta[A_\theta^2] \ge b(\theta)^2 + \frac{(1 + b'(\theta))^2}{I(\theta)}.$$
 Derived from the $N = 3$ residual Gram inequality applied to $(A_\theta, U_\theta, 1)$. -/
 theorem walker_cramer_rao_bound
@@ -295,7 +295,7 @@ theorem walker_cramer_rao_bound
     exact h5
   linarith
 
-/-- **Equation (14)** (`\label{general_CR}`, generalized auxiliary-variable Cramér–Rao bound):
+/-- **Equation (14)** (generalized auxiliary-variable Cramér–Rao bound):
 for $m$ square-integrable auxiliary random variables $H = (H_1, \dots, H_m)^T$ with positive
 definite Gram matrix $M_\theta = E_\theta[H H^T]$ and $I(\theta) - u_\theta^T M_\theta^{-1} u_\theta
 > 0$,
@@ -427,7 +427,7 @@ section OneDimAuxAndShrinkage
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- **Equation (15)** (`\label{me}`): specialization of Equation (14) to $N = 3$ ($m = 1$, single
+/-- **Equation (15)**: specialization of Equation (14) to $N = 3$ ($m = 1$, single
 auxiliary variable $Z$ with $S_Z = E_\theta[Z^2] > 0$, $a = E_\theta[A_\theta Z]$,
 $b = E_\theta[U_\theta Z]$, $c = E_\theta[A_\theta U_\theta] = 1 + b'(\theta)$):
 $$\mathrm{MSE}(T) \ge \frac{a^2}{S_Z} + \frac{(S_Z c - a b)^2}{S_Z (I(\theta) S_Z - b^2)}.$$ -/
@@ -523,7 +523,7 @@ theorem aux_one_dim_dominates_lupu_tanase
   have h_pos_denom : 0 < SZ * (I * SZ - b ^ 2) := mul_pos hSZ h_denom
   gcongr
 
-/-- **Equation (16)** (`\label{LT}`): the Lupu–Tănase auxiliary-variable Cramér–Rao bound follows
+/-- **Equation (16)**: the Lupu–Tănase auxiliary-variable Cramér–Rao bound follows
 immediately from `aux_one_dim_cramer_rao_bound` and `aux_one_dim_dominates_lupu_tanase`. -/
 theorem lupu_tanase_aux_cramer_rao_bound
     {P : ℝ → Measure Ω} {T : Ω → ℝ} {U : ℝ → Ω → ℝ} {Z : Ω → ℝ} {θ db : ℝ}
@@ -569,11 +569,12 @@ theorem aux_one_dim_unit_reduces_to_walker
   field_simp [hI]
   ring
 
-/-- **Equation (18)** (`\label{optimal}`): for Walker's linear shrinkage estimator
+/-- **Equation (17)**: for Walker's linear shrinkage estimator
 $T = w \widehat{\theta} + (1 - w) \mu$ where $\widehat{\theta}$ is unbiased
 ($E_\theta[\widehat{\theta}] = \theta$) and achieves the unbiased Cramér–Rao bound
 $\mathrm{Var}_\theta(\widehat{\theta}) = 1 / I$, the exact MSE is
-$(1 - w)^2 (\mu - \theta)^2 + w^2 / I$ and equals Walker's lower bound. -/
+$(1 - w)^2 (\mu - \theta)^2 + w^2 / I$ (attaining Walker's lower bound in
+`walker_shrinkage_attains_walker_bound`). -/
 theorem walker_shrinkage_mse_eq
     {P : ℝ → Measure Ω} {θhat : Ω → ℝ} {θ w μ I : ℝ}
     [IsProbabilityMeasure (P θ)]
@@ -615,18 +616,66 @@ theorem walker_shrinkage_mse_eq
   · exact (h_int1.const_mul _).add (h_int2.const_mul _)
   · exact integrable_const _
 
-/-- **Equation (18) optimality**: Walker's shrinkage estimator attains equality in Walker's lower
-bound $b(\theta)^2 + (1 + b'(\theta))^2 / I(\theta)$. -/
+/-- Bias of Walker's linear shrinkage estimator $T = w \widehat{\theta} + (1 - w) \mu$ when
+$\widehat{\theta}$ is unbiased at $\theta$: $b(\theta) = (1 - w)(\mu - \theta)$. -/
+theorem walker_shrinkage_bias_eq
+    {P : ℝ → Measure Ω} {θhat : Ω → ℝ} {θ w μ : ℝ}
+    [IsProbabilityMeasure (P θ)]
+    (hθhat : Integrable θhat (P θ))
+    (h_unbiased : ∫ ω, θhat ω ∂(P θ) = θ) :
+    let T : Ω → ℝ := fun ω ↦ w * θhat ω + (1 - w) * μ
+    estBias P T θ = (1 - w) * (μ - θ) := by
+  intro T
+  rw [estBias_def]
+  have h_eq : (fun ω ↦ estError T θ ω) =
+      fun ω ↦ w * θhat ω + ((1 - w) * μ - θ) := by
+    ext ω
+    simp only [estError_apply, T]
+    ring
+  rw [h_eq, integral_add (hθhat.const_mul w) (integrable_const _), integral_const_mul,
+    h_unbiased, integral_const, probReal_univ, one_smul]
+  ring
+
+/-- Derivative of the bias of Walker's linear shrinkage estimator
+$T = w \widehat{\theta} + (1 - w) \mu$ when $\widehat{\theta}$ is locally unbiased on a
+neighborhood of $\theta$: $b'(\theta) = -(1 - w)$. -/
+theorem walker_shrinkage_deriv_bias_eq
+    {P : ℝ → Measure Ω} {θhat : Ω → ℝ} {θ w μ : ℝ}
+    (hprob : ∀ᶠ ϑ in 𝓝 θ, IsProbabilityMeasure (P ϑ))
+    (hθhat_int : ∀ᶠ ϑ in 𝓝 θ, Integrable θhat (P ϑ))
+    (h_unbiased : ∀ᶠ ϑ in 𝓝 θ, ∫ ω, θhat ω ∂(P ϑ) = ϑ) :
+    let T : Ω → ℝ := fun ω ↦ w * θhat ω + (1 - w) * μ
+    deriv (estBias P T) θ = -(1 - w) := by
+  intro T
+  have hbias_nhds : estBias P T =ᶠ[𝓝 θ] fun ϑ ↦ (1 - w) * (μ - ϑ) := by
+    filter_upwards [hprob, hθhat_int, h_unbiased] with ϑ hprobϑ hθhatϑ h_unbϑ
+    have := hprobϑ
+    exact walker_shrinkage_bias_eq hθhatϑ h_unbϑ
+  have hderiv : HasDerivAt (fun ϑ ↦ (1 - w) * (μ - ϑ)) (-(1 - w)) θ := by
+    have h1 : HasDerivAt (fun ϑ ↦ μ - ϑ) (-1) θ := (hasDerivAt_id θ).const_sub μ
+    simpa [mul_neg, mul_one] using h1.const_mul (1 - w)
+  exact (hderiv.congr_of_eventuallyEq hbias_nhds).deriv
+
+/-- **Equation (17) optimality**: Walker's shrinkage estimator
+$T = w \widehat{\theta} + (1 - w) \mu$ attains equality in Walker's lower bound
+$b(\theta)^2 + (1 + b'(\theta))^2 / I(\theta)$. -/
 theorem walker_shrinkage_attains_walker_bound
     {P : ℝ → Measure Ω} {θhat : Ω → ℝ} {θ w μ I : ℝ}
-    [IsProbabilityMeasure (P θ)]
+    (hprob : ∀ᶠ ϑ in 𝓝 θ, IsProbabilityMeasure (P ϑ))
     (hθhat : MemLp θhat 2 (P θ))
-    (h_unbiased : ∫ ω, θhat ω ∂(P θ) = θ)
+    (hθhat_int : ∀ᶠ ϑ in 𝓝 θ, Integrable θhat (P ϑ))
+    (h_unbiased : ∀ᶠ ϑ in 𝓝 θ, ∫ ω, θhat ω ∂(P ϑ) = ϑ)
     (h_var : Var[θhat; P θ] = 1 / I) :
     let T : Ω → ℝ := fun ω ↦ w * θhat ω + (1 - w) * μ
-    estMSE P T θ = walkerLowerBound ((1 - w) * (μ - θ)) (-(1 - w)) I := by
+    estMSE P T θ = walkerLowerBound (estBias P T θ) (deriv (estBias P T) θ) I := by
   intro T
-  rw [walker_shrinkage_mse_eq hθhat h_unbiased h_var, walkerLowerBound_def]
+  have := hprob.self_of_nhds
+  have h_unb_at : ∫ ω, θhat ω ∂(P θ) = θ := h_unbiased.self_of_nhds
+  have hb : estBias P T θ = (1 - w) * (μ - θ) :=
+    walker_shrinkage_bias_eq (hθhat.integrable (by norm_num)) h_unb_at
+  have hdb : deriv (estBias P T) θ = -(1 - w) :=
+    walker_shrinkage_deriv_bias_eq hprob hθhat_int h_unbiased
+  rw [hb, hdb, walker_shrinkage_mse_eq hθhat h_unb_at h_var, walkerLowerBound_def]
   have h1 : 1 + -(1 - w) = w := by ring
   rw [h1]
   ring

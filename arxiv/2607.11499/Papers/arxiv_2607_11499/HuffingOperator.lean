@@ -72,7 +72,7 @@ Corresponds to Section 2 (lines 316–411) of `arXiv:2607.11499v3`:
   `huffingThree_inv_zetaMod_sq`, `huffingThree_inv_zetaMod_cube`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_11499
 
@@ -95,7 +95,7 @@ noncomputable def hirschhornP (R : Type*) [CommRing R] : R⟦X⟧ :=
 /-- Defining formula for `hirschhornP`. -/
 lemma hirschhornP_def (R : Type*) [CommRing R] :
     hirschhornP R = mk (Function.extend (fun n : ℤ ↦ pentagonal (-n))
-      (fun n : ℤ ↦ (n.negOnePow : R) * (6 * (n : R) + 1)) 0) := rfl
+      (fun n : ℤ ↦ (n.negOnePow : R) * (6 * (n : R) + 1)) 0) := by rfl
 
 private lemma pentagonal_neg_injective : Function.Injective (fun n : ℤ ↦ pentagonal (-n)) :=
   pentagonal_injective.comp neg_injective
@@ -742,7 +742,7 @@ section QVar
 noncomputable def qVar (R : Type*) [Semiring R] : R⸨X⸩ := HahnSeries.single 1 1
 
 /-- Unfolding lemma for `qVar`. -/
-lemma qVar_def (R : Type*) [Semiring R] : qVar R = HahnSeries.single 1 1 := rfl
+lemma qVar_def (R : Type*) [Semiring R] : qVar R = HahnSeries.single 1 1 := by rfl
 
 /-- Natural powers of `qVar`: `qVar R ^ n = HahnSeries.single n 1`. -/
 lemma qVar_pow {R : Type*} [Semiring R] (n : ℕ) : qVar R ^ n = HahnSeries.single (n : ℤ) 1 := by
@@ -806,10 +806,10 @@ noncomputable def huffingThree {R : Type*} [Semiring R] : R⸨X⸩ →ₗ[R] R�
 lemma huffingThree_def {R : Type*} [Semiring R] (f : R⸨X⸩) :
     huffingThree f = HahnSeries.ofSuppBddBelow (fun n : ℤ ↦ if 3 ∣ n then f.coeff n else 0)
       ⟨f.order, fun _ hn ↦ HahnSeries.order_le_of_coeff_ne_zero fun h0 ↦
-        (Function.mem_support.mp hn) (by simp [h0])⟩ := rfl
+        (Function.mem_support.mp hn) (by simp [h0])⟩ := by rfl
 
 @[simp, grind =] lemma coeff_huffingThree {R : Type*} [Semiring R] (f : R⸨X⸩) (n : ℤ) :
-    (huffingThree f).coeff n = if 3 ∣ n then f.coeff n else 0 := rfl
+    (huffingThree f).coeff n = if 3 ∣ n then f.coeff n else 0 := by rfl
 
 private lemma support_huffingThree_subset {R : Type*} [Semiring R] (f : R⸨X⸩) :
     (huffingThree f).support ⊆ f.support := fun n hn ↦ by
@@ -898,15 +898,17 @@ def SuppThreeDvd {R : Type*} [Zero R] (g : R⸨X⸩) : Prop :=
 
 /-- Unfolding equivalence for `SuppThreeDvd`. -/
 lemma suppThreeDvd_def {R : Type*} [Zero R] {g : R⸨X⸩} :
-    SuppThreeDvd g ↔ ∀ n : ℤ, ¬ (3 ∣ n) → g.coeff n = 0 := Iff.rfl
+    SuppThreeDvd g ↔ ∀ n : ℤ, ¬ (3 ∣ n) → g.coeff n = 0 := by exact Iff.rfl
 
 /-- Fixed-point equivalence `huffingThree f = f ↔ SuppThreeDvd f`. -/
 lemma huffingThree_eq_self_iff {R : Type*} [Semiring R] {f : R⸨X⸩} :
-    huffingThree f = f ↔ SuppThreeDvd f :=
-  ⟨fun h n hn ↦ by rw [← h, coeff_huffingThree, ite_eq_right hn],
+    huffingThree f = f ↔ SuppThreeDvd f := by
+  exact ⟨fun h n hn ↦ by rw [← h, coeff_huffingThree, ite_eq_right hn],
     huffingThree_eq_self_of_supp_three_dvd⟩
 
-@[simp] lemma suppThreeDvd_zero {R : Type*} [Zero R] : SuppThreeDvd (0 : R⸨X⸩) := fun _ _ ↦ rfl
+@[simp] lemma suppThreeDvd_zero {R : Type*} [Zero R] : SuppThreeDvd (0 : R⸨X⸩) := by
+  intro _ _
+  rfl
 
 @[simp] lemma suppThreeDvd_one {R : Type*} [Semiring R] : SuppThreeDvd (1 : R⸨X⸩) :=
   huffingThree_eq_self_iff.mp huffingThree_one
@@ -927,8 +929,9 @@ lemma suppThreeDvd_intCast {R : Type*} [Ring R] (z : ℤ) : SuppThreeDvd (z : R�
     SuppThreeDvd (huffingThree f) := huffingThree_eq_self_iff.mp (huffingThree_idem f)
 
 lemma suppThreeDvd_single {R : Type*} [Zero R] {m : ℤ} (hm : 3 ∣ m) (r : R) :
-    SuppThreeDvd (HahnSeries.single m r) := fun _ hn ↦
-  HahnSeries.coeff_single_of_ne fun h ↦ hn (h ▸ hm)
+    SuppThreeDvd (HahnSeries.single m r) := by
+  intro _ hn
+  exact HahnSeries.coeff_single_of_ne fun h ↦ hn (h ▸ hm)
 
 lemma suppThreeDvd_qVar_pow_three_mul {R : Type*} [Semiring R] (m : ℕ) :
     SuppThreeDvd (qVar R ^ (3 * m)) := by
@@ -1116,7 +1119,8 @@ noncomputable def zetaMod (K : Type*) [Field K] : K⸨X⸩ :=
 lemma zetaMod_def (K : Type*) [Field K] :
     zetaMod K = ((PowerSeries.pentagonalSeries K : K⸨X⸩) ^ 3) /
       (qVar K *
-        ((PowerSeries.expand 9 (by decide) (PowerSeries.pentagonalSeries K) : K⟦X⟧) : K⸨X⸩) ^ 3) :=
+        ((PowerSeries.expand 9 (by decide) (PowerSeries.pentagonalSeries K) : K⟦X⟧) :
+          K⸨X⸩) ^ 3) := by
   rfl
 
 /-- The modular Laurent series $T(q) = \frac{E_3^{12}}{q^3 E_9^{12}}$ in `K⸨X⸩`. -/
@@ -1131,7 +1135,7 @@ lemma modularT_def (K : Type*) [Field K] :
       (((PowerSeries.expand 3 (by decide) (PowerSeries.pentagonalSeries K) : K⟦X⟧) : K⸨X⸩) ^ 12) /
         (qVar K ^ 3 *
           ((PowerSeries.expand 9 (by decide) (PowerSeries.pentagonalSeries K) : K⟦X⟧) : K⸨X⸩) ^
-            12) := rfl
+            12) := by rfl
 
 private lemma constantCoeff_pentagonalSeries_one (K : Type*) [Field K] :
     PowerSeries.constantCoeff (PowerSeries.pentagonalSeries K) = 1 := by

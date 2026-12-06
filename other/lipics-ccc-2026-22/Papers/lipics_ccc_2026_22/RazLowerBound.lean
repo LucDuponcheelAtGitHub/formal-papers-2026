@@ -264,7 +264,7 @@ private theorem extract_balanced_subtree {X F : Type*} [DecidableEq X] [CommSemi
 /-- A `t`-level log-product polynomial on variable set `S`: a product of `t + 1` polynomials
 supported on pairwise disjoint blocks `B 0, ..., B t` partitioning `S`, where block `i` has size
 at least `|S| / 3 ^ (i + 1)`. -/
-@[expose] def IsBlockProd {X F : Type*} [DecidableEq X] [CommSemiring F]
+@[expose, nolint defsWithUnderscore] def IsBlockProd {X F : Type*} [DecidableEq X] [CommSemiring F]
     (S : Finset X) (t : ℕ) (P : MvPolynomial X F) : Prop :=
   ∃ (B : Fin (t + 1) → Finset X) (Q : Fin (t + 1) → MvPolynomial X F),
     (Pairwise fun i j => Disjoint (B i) (B j)) ∧

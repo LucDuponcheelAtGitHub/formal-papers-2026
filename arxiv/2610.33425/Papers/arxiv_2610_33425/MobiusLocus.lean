@@ -1446,4 +1446,6 @@ theorem le_topologicalKrullDim_ncZeroCoordsAt_mobiusFreePoly_id_example
 
 end MobiusDimensionBound
 
+attribute [nolint defsWithUnderscore] mobiusMatrix mobiusFreePoly mobiusApply
+
 end Papers.arxiv_2610_33425

@@ -10,19 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
-/-
-Source paper attribution (adapted work):
-Adapted from Davide Nobile and Philipp Grohs, "Robust and Fast Training via Per-Sample Clipping",
-arXiv:2605.02701 (v1, 2026-06-23), https://arxiv.org/abs/2605.02701.
-Copyright (c) 2026 Davide Nobile, Philipp Grohs. Licensed under Creative Commons Attribution 4.0
-International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
-(legal code: https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
-per Section 5 (Disclaimer of Warranties and Limitation of Liability).
-Modification notice: this file is an AI-generated Lean 4 formalization adapted from the source
-preprint, with no endorsement by the original authors implied.
--/
-
 public import Papers.arxiv_2605_02701.Defs
+public import Mathlib.Probability.Independence.Basic
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SumIntegralComparisons
@@ -48,6 +37,9 @@ and Grohs (2026), Sections 3.1 and Appendix B.
   `PS-Clip-SGD` under `0 < η_t < 1 / L`.
 - `in_expectation_upper_bound`: `Corollary 3.2`,
   constant step size `η_t = 1 / (2 L)` and `n = ⌈max {1, (σ^2 T / (Δ_1 L))^{p / (2(p-1))}}⌉`.
+- `in_expectation_sample_complexity`: `Corollary 3.2` sample-complexity bound
+  `O(Δ₁ L / ε² + (Δ₁ L / ε²)(σ / ε)^{p/(p-1)})` to achieve average expected squared gradient
+  norm `< ε²`.
 
 ## Source correspondence
 
@@ -59,7 +51,7 @@ and Grohs (2026), Sections 3.1 and Appendix B.
   - `Theorem 3.1`:
     `in_expectation_convergence_sgd`.
   - `Corollary 3.2`:
-    `in_expectation_upper_bound`.
+    `in_expectation_upper_bound`, `in_expectation_sample_complexity`.
 
 ## Formalization Notes
 
@@ -853,6 +845,114 @@ theorem in_expectation_upper_bound {d T : ℕ} {Ξ Ω : Type*}
       dsimp [A]; rw [inv_div]; field_simp)
   rw [hlhs, hterm1] at hthm
   linarith
+
+/-- **In-expectation sample complexity of `PS-Clip-SGD` (`Corollary 3.2`, lines 278–285).**
+For any target accuracy `ε > 0` with `ε ^ 2 ≤ 9 * Δ₁ * L`, choosing
+`T = ⌊9 Δ₁ L / ε^2⌋ + 1` and `n = ⌈max {1, (σ^2 T / (Δ₁ L))^{p / (2(p-1))}}⌉` achieves
+`T⁻¹ ∑_{t < T} 𝔼[‖∇F(x_t)‖^2] < ε^2` with total sample complexity
+`T * n ≤ C * (Δ₁ L / ε^2 + (Δ₁ L / ε^2) * (σ / ε)^{p / (p - 1)})` where
+`C = 18 * 18 ^ (p / (2 * (p - 1)))` depends only on `p`. -/
+theorem in_expectation_sample_complexity {d : ℕ} {Ξ Ω : Type*}
+    [MeasurableSpace Ξ] [MeasurableSpace Ω] {𝒟 : Measure Ξ}
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {F : EuclideanSpace ℝ (Fin d) → ℝ}
+    {gradF : EuclideanSpace ℝ (Fin d) → Ξ → EuclideanSpace ℝ (Fin d)}
+    {p σ L FStar : ℝ} (hass : OracleAssumptions 𝒟 F gradF p σ L FStar)
+    {x₁ : EuclideanSpace ℝ (Fin d)} (hΔ : 0 < initGap F FStar x₁)
+    {ε : ℝ} (hε : 0 < ε) (hε_le : ε ^ 2 ≤ 9 * initGap F FStar x₁ * L) :
+    let T : ℕ := Nat.floor (9 * initGap F FStar x₁ * L / ε ^ 2) + 1
+    let n : ℕ := Nat.ceil (max 1
+      ((σ ^ 2 * (T : ℝ) / (initGap F FStar x₁ * L)) ^ (p / (2 * (p - 1)))))
+    let C : ℝ := 18 * (18 : ℝ) ^ (p / (2 * (p - 1)))
+    1 ≤ T ∧ 1 ≤ n ∧
+      (T : ℝ) * (n : ℝ) ≤ C * (initGap F FStar x₁ * L / ε ^ 2 +
+        initGap F FStar x₁ * L / ε ^ 2 * (σ / ε) ^ (p / (p - 1))) ∧
+      ∀ {samples : ℕ → Fin n → Ω → Ξ},
+        (∀ t k, Measurable (samples t k)) →
+        iIndepFun (fun (tk : ℕ × Fin n) ω ↦ samples tk.1 tk.2 ω) P →
+        (∀ t k, Measure.map (samples t k) P = 𝒟) →
+        (T : ℝ)⁻¹ * ∑ t ∈ Finset.range T,
+          ∫ ω, ‖gradient F (psClipSGDIterate gradF σ p (fun _ ↦ 1 / (2 * L)) x₁
+            (fun s k ↦ samples s k ω) t)‖ ^ 2 ∂P < ε ^ 2 := by
+  intro T n C
+  have hT_ge : 1 ≤ T := Nat.le_add_left 1 _
+  have hT_pos : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.mpr hT_ge
+  have hn_ge : 1 ≤ n := Nat.one_le_ceil_iff.mpr (lt_of_lt_of_le zero_lt_one (le_max_left 1 _))
+  refine ⟨hT_ge, hn_ge, ?_, ?_⟩
+  · set X : ℝ := initGap F FStar x₁ * L / ε ^ 2
+    have hX_pos : 0 < X := div_pos (mul_pos hΔ hass.hL_pos) (sq_pos_of_pos hε)
+    have h9X_ge : 1 ≤ 9 * X := by
+      have hX_def : 9 * X = 9 * initGap F FStar x₁ * L / ε ^ 2 := by
+        change 9 * (initGap F FStar x₁ * L / ε ^ 2) = _; ring
+      rw [hX_def, le_div_iff₀ (sq_pos_of_pos hε)]
+      linarith
+    have hT_le : (T : ℝ) ≤ 18 * X := by
+      have h_arg : 9 * initGap F FStar x₁ * L / ε ^ 2 = 9 * X := by
+        change _ = 9 * (initGap F FStar x₁ * L / ε ^ 2); ring
+      have hT_eq : (T : ℝ) = (Nat.floor (9 * X) : ℝ) + 1 := by
+        change ((Nat.floor (9 * initGap F FStar x₁ * L / ε ^ 2) + 1 : ℕ) : ℝ) = _
+        rw [h_arg]; push_cast; rfl
+      have hfl : (Nat.floor (9 * X) : ℝ) ≤ 9 * X := Nat.floor_le (by positivity)
+      linarith
+    set q : ℝ := p / (2 * (p - 1))
+    have hq_pos : 0 < q :=
+      div_pos (by linarith [hass.hp_gt]) (mul_pos two_pos (sub_pos.mpr hass.hp_gt))
+    set A : ℝ := σ ^ 2 * (T : ℝ) / (initGap F FStar x₁ * L)
+    have hA_le : A ≤ 18 * (σ / ε) ^ 2 := by
+      have h_eq : A = (σ / ε) ^ 2 * ((T : ℝ) / X) := by
+        have hΔL : initGap F FStar x₁ * L ≠ 0 := (mul_pos hΔ hass.hL_pos).ne'
+        have hε2 : ε ^ 2 ≠ 0 := (sq_pos_of_pos hε).ne'
+        change σ ^ 2 * (T : ℝ) / (initGap F FStar x₁ * L) =
+          (σ / ε) ^ 2 * ((T : ℝ) / (initGap F FStar x₁ * L / ε ^ 2))
+        field_simp
+      rw [h_eq]
+      have hTX : (T : ℝ) / X ≤ 18 := (div_le_iff₀ hX_pos).mpr hT_le
+      exact (mul_le_mul_of_nonneg_left hTX (sq_nonneg _)).trans_eq (mul_comm _ _)
+    have hAq_le : A ^ q ≤ (18 : ℝ) ^ q * (σ / ε) ^ (p / (p - 1)) := by
+      have hA_nonneg : 0 ≤ A := div_nonneg (mul_nonneg (sq_nonneg _) hT_pos.le)
+        (mul_pos hΔ hass.hL_pos).le
+      have h_rpow : A ^ q ≤ (18 * (σ / ε) ^ 2) ^ q :=
+        Real.rpow_le_rpow hA_nonneg hA_le hq_pos.le
+      refine h_rpow.trans_eq ?_
+      rw [Real.mul_rpow (by norm_num) (sq_nonneg _), ← Real.rpow_natCast (σ / ε) 2,
+        ← Real.rpow_mul (div_nonneg hass.hσ_pos.le hε.le)]
+      congr 2; change 2 * (p / (2 * (p - 1))) = p / (p - 1); field_simp
+    have hn_le : (n : ℝ) ≤ 1 + (18 : ℝ) ^ q * (σ / ε) ^ (p / (p - 1)) := by
+      have hn_ceil : (n : ℝ) < max 1 (A ^ q) + 1 := Nat.ceil_lt_add_one (by positivity)
+      rcases le_or_gt (A ^ q) 1 with h_le1 | h_gt1
+      · have hn1 : (n : ℝ) = 1 := by
+          have h_max : max 1 (A ^ q) = 1 := max_eq_left h_le1
+          change (Nat.ceil (max 1 (A ^ q)) : ℝ) = 1
+          rw [h_max, Nat.ceil_one]; norm_num
+        have h1 : 0 ≤ (18 : ℝ) ^ q * (σ / ε) ^ (p / (p - 1)) :=
+          mul_nonneg (Real.rpow_nonneg (by norm_num) _)
+            (Real.rpow_nonneg (div_nonneg hass.hσ_pos.le hε.le) _)
+        linarith
+      · have hn_lt : (n : ℝ) < A ^ q + 1 := by rwa [max_eq_right h_gt1.le] at hn_ceil
+        linarith
+    have h18_le_C : 18 ≤ C := by
+      dsimp [C]
+      exact le_mul_of_one_le_right (by norm_num) (Real.one_le_rpow (by norm_num) hq_pos.le)
+    have h_prod : (T : ℝ) * (n : ℝ) ≤ (18 * X) * (1 + (18 : ℝ) ^ q * (σ / ε) ^ (p / (p - 1))) :=
+      mul_le_mul hT_le hn_le (Nat.cast_nonneg _) (by positivity)
+    refine h_prod.trans ?_
+    have h_expand : (18 * X) * (1 + (18 : ℝ) ^ q * (σ / ε) ^ (p / (p - 1))) =
+        18 * X + C * (X * (σ / ε) ^ (p / (p - 1))) := by
+      dsimp [C]; ring
+    rw [h_expand]
+    have h_le1 : 18 * X ≤ C * X := mul_le_mul_of_nonneg_right h18_le_C hX_pos.le
+    linarith [show C * (X + X * (σ / ε) ^ (p / (p - 1))) =
+      C * X + C * (X * (σ / ε) ^ (p / (p - 1))) by ring]
+  · intro samples hsamp_meas hsamp_indep hsamp_law
+    have hub := in_expectation_upper_bound hass hT_ge hΔ hsamp_meas hsamp_indep hsamp_law
+    have h_lt : 9 * initGap F FStar x₁ * L / ε ^ 2 < (T : ℝ) := by
+      dsimp [T]; push_cast; exact Nat.lt_floor_add_one _
+    have h_rate_lt : 9 * (initGap F FStar x₁ * L / (T : ℝ)) < ε ^ 2 := by
+      rw [mul_div_assoc', div_lt_iff₀ hT_pos]
+      have h1 : 9 * initGap F FStar x₁ * L < (T : ℝ) * ε ^ 2 := by
+        rwa [div_lt_iff₀ (sq_pos_of_pos hε)] at h_lt
+      linarith
+    exact hub.trans_lt h_rate_lt
 
 end Papers.arxiv_2605_02701
 

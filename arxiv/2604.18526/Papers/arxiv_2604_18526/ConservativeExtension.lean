@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,8 +30,8 @@ proves no new `L`-sentences from premises `Γ ⊆ Form(L)`.
 ## Source correspondence
 
 `QLETF+.tex`:
-- **Section 4.4** (`\label{sec.compl.qf}`, lines 2814–3029): syntactic constant-replacement
-  invariance underlying **Lemma 4.16** (`\label{lema.lind}`).
+- **Section 4.4** (lines 2814–3029): syntactic constant-replacement invariance underlying
+  **Lemma 4.16**.
 -/
 
 universe u v w
@@ -40,14 +40,14 @@ namespace Papers.arxiv_2604_18526
 
 open FirstOrder
 
-@[expose] public section
+public section
 
 section ConservativeExtension
 variable {L : Language.{u, v}}
 
 /-- Language homomorphism `L[[W]] →ᴸ L` mapping original symbols identically and interpreting each
 added constant `w : W` as `f w : L.Constants`. -/
-def liftConstsHom {W : Type w} (f : W → L.Constants) : L[[W]] →ᴸ L where
+@[expose] def liftConstsHom {W : Type w} (f : W → L.Constants) : L[[W]] →ᴸ L where
   onFunction {n} g := match n, g with
     | 0, .inl c => c
     | 0, .inr w => f w

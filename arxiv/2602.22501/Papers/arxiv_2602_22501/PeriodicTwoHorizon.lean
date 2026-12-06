@@ -26,15 +26,15 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Constructs the static periodic two-horizon Weyl potential `periodicTwoHorizonSigma`
 ($\sigma = -u_{\mathrm{PS}}$ where $u_{\mathrm{PS}} = u_{\mathrm{PS}}^- + u_{\mathrm{PS}}^+$ in
-`\eqref{KNMsol}`, `:502-516`, with $L = 8$, centers $z_0 = -2, z_1 = 2$, half-lengths
+`Eq. (38)`, `:502-516`, with $L = 8$, centers $z_0 = -2, z_1 = 2$, half-lengths
 $m_0 = m_1 = 1$), together with its quadrature metric function `periodicTwoHorizonQ` and horizon
 boundary conformal limit `periodicTwoHorizonGammaH`.
 
 Proves that `(periodicTwoHorizonSigma, 0, periodicTwoHorizonQ)` solves `IsReducedEinsteinOn`,
-`IsPeriodicStationaryAxisymmetric` on `periodicHorizons_two_witness` with integrable
+`IsPeriodicStationaryAxisymmetric` on `periodicHorizonsTwoWitness` with integrable
 $\exp(\gamma_H)$ and equal horizon areas, uniform large-$\rho$ asymptotic
 `-(1) * log ρ + O(1)`, and $z$-evenness around $0$ and every lifted horizon center
-`cyclicCenter periodicHorizons_two_witness k`, witnessing joint inhabitation of all standing
+`cyclicCenter periodicHorizonsTwoWitness k`, witnessing joint inhabitation of all standing
 hypotheses in `StationaryData.lean` and `NoStruts.lean`.
 
 ## Main declarations
@@ -75,7 +75,7 @@ open scoped Interval Topology
 
 section TwoHorizonSigma
 
-/-- Explicit static periodic two-horizon Weyl potential (`\eqref{KNMsol}`, `:502-512`) with period
+/-- Explicit static periodic two-horizon Weyl potential (`Eq. (38)`, `:502-512`) with period
 $L = 8$, centers $z_0 = -2, z_1 = 2$, and half-lengths $m_0 = m_1 = 1$, extended by $0$ on
 $\{\rho \le 0\}$ for total symmetry convenience. -/
 def periodicTwoHorizonSigma (p : ℝ × ℝ) : ℝ :=
@@ -156,7 +156,7 @@ theorem isZEvenAt_periodicTwoHorizonSigma_two : IsZEvenAt periodicTwoHorizonSigm
     rw [h1, h2]
 
 theorem isZEvenAt_periodicTwoHorizonSigma_cyclicCenter (k : ℤ) :
-    IsZEvenAt periodicTwoHorizonSigma (cyclicCenter periodicHorizons_two_witness k) := by
+    IsZEvenAt periodicTwoHorizonSigma (cyclicCenter periodicHorizonsTwoWitness k) := by
   have hN : (0 : ℤ) < 2 := by norm_num
   set r : ℤ := k % 2
   set q : ℤ := k / 2
@@ -290,7 +290,7 @@ theorem isReducedEinsteinOn_periodicTwoHorizonSigma :
       ext q; rw [partialZ_def]; simp
     simp [h0r, h0z, partialRho_def, partialZ_def]
 
-/-- **Double periodic Schwarzschild asymptotic (`\eqref{KNMsol}`, `:515`)**: uniformly for
+/-- **Double periodic Schwarzschild asymptotic (`Eq. (38)`, `:515`)**: uniformly for
 `ρ ≥ 1` and `z ∈ ℝ`, `|periodicTwoHorizonSigma (ρ, z) - (-Real.log ρ)| ≤ C`. -/
 theorem periodicTwoHorizonSigma_asymp_log :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ ρ ≥ (1 : ℝ), ∀ z : ℝ,
@@ -408,9 +408,9 @@ theorem axis_gap_periodicTwoHorizonSigma_bounds {a b : ℝ}
 
 theorem tendsto_axis_partialRho_periodicTwoHorizonSigma (k : ℤ)
     {z : ℝ} (hz : z ∈ Ioo
-      (cyclicCenter periodicHorizons_two_witness k + cyclicMass periodicHorizons_two_witness k)
-      (cyclicCenter periodicHorizons_two_witness (k + 1) -
-        cyclicMass periodicHorizons_two_witness (k + 1))) :
+      (cyclicCenter periodicHorizonsTwoWitness k + cyclicMass periodicHorizonsTwoWitness k)
+      (cyclicCenter periodicHorizonsTwoWitness (k + 1) -
+        cyclicMass periodicHorizonsTwoWitness (k + 1))) :
     Tendsto (fun ρ ↦ partialRho periodicTwoHorizonSigma (ρ, z)) (𝓝[>] 0) (𝓝 0) := by
   have hN : (0 : ℤ) < 2 := by norm_num
   set r : ℤ := k % 2
@@ -663,7 +663,7 @@ private lemma horizon_periodicRod8_bounds_Icc {a b : ℝ}
           dsimp [C0]
           linarith [sq_nonneg (1 + a)⁻¹, sq_nonneg (1 - b)⁻¹, hS_ρ0]
 
-private lemma horizon_periodicTwoHorizonSigma_bounds_Icc {a b : ℝ}
+theorem horizon_periodicTwoHorizonSigma_bounds_Icc {a b : ℝ}
     (ha : -3 < a) (hab : a ≤ b) (hb : b < -1) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ ρ ∈ Ioc (0 : ℝ) 1, ∀ z ∈ Icc a b,
       |partialRho periodicTwoHorizonSigma (ρ, z) + 2 / ρ| ≤ C * ρ ∧
@@ -697,8 +697,8 @@ theorem horizon_periodicTwoHorizonSigma_bounds_left {z : ℝ} (hz : z ∈ Ioo (-
   exact ⟨C, hC0, fun ρ hρ ↦ hbd ρ hρ z ⟨le_rfl, le_rfl⟩⟩
 
 theorem tendsto_horizon_mul_partialRho_periodicTwoHorizonSigma (i : Fin 2) {z : ℝ}
-    (hz : z ∈ Ioo (southPole periodicHorizons_two_witness i)
-      (northPole periodicHorizons_two_witness i)) :
+    (hz : z ∈ Ioo (southPole periodicHorizonsTwoWitness i)
+      (northPole periodicHorizonsTwoWitness i)) :
     Tendsto (fun ρ ↦ ρ * partialRho periodicTwoHorizonSigma (ρ, z)) (𝓝[>] 0) (𝓝 (-2)) := by
   have hlim_neg31 : ∀ w ∈ Ioo (-3 : ℝ) (-1),
       Tendsto (fun ρ ↦ ρ * partialRho periodicTwoHorizonSigma (ρ, w)) (𝓝[>] 0) (𝓝 (-2)) := by
@@ -716,12 +716,12 @@ theorem tendsto_horizon_mul_partialRho_periodicTwoHorizonSigma (i : Fin 2) {z : 
     exact hmul.trans (mul_le_mul_of_nonneg_left hρsq hC0)
   have hpole := periodicHorizons_two_witness_poles
   fin_cases i
-  · change z ∈ Ioo (southPole periodicHorizons_two_witness 0)
-      (northPole periodicHorizons_two_witness 0) at hz
+  · change z ∈ Ioo (southPole periodicHorizonsTwoWitness 0)
+      (northPole periodicHorizonsTwoWitness 0) at hz
     rw [hpole.1, hpole.2.1] at hz
     exact hlim_neg31 z hz
-  · change z ∈ Ioo (southPole periodicHorizons_two_witness 1)
-      (northPole periodicHorizons_two_witness 1) at hz
+  · change z ∈ Ioo (southPole periodicHorizonsTwoWitness 1)
+      (northPole periodicHorizonsTwoWitness 1) at hz
     rw [hpole.2.2.1, hpole.2.2.2.1] at hz
     have hneg : -z ∈ Ioo (-3 : ℝ) (-1) := ⟨by linarith [hz.2], by linarith [hz.1]⟩
     have hev : (fun ρ ↦ ρ * partialRho periodicTwoHorizonSigma (ρ, z)) =ᶠ[𝓝[>] 0]
@@ -1039,8 +1039,8 @@ def periodicTwoHorizonGammaH (i : Fin 2) (z : ℝ) : ℝ :=
         partialZ periodicTwoHorizonSigma (r, z') ^ 2)
 
 theorem tendsto_wlpGamma_periodicTwoHorizon (i : Fin 2) {z : ℝ}
-    (hz : z ∈ Ioo (southPole periodicHorizons_two_witness i)
-      (northPole periodicHorizons_two_witness i)) :
+    (hz : z ∈ Ioo (southPole periodicHorizonsTwoWitness i)
+      (northPole periodicHorizonsTwoWitness i)) :
     Tendsto (fun ρ ↦ wlpGamma periodicTwoHorizonQ periodicTwoHorizonSigma (ρ, z))
       (𝓝[>] 0) (𝓝 (periodicTwoHorizonGammaH i z)) := by
   have hlim0 : ∀ w ∈ Ioo (-3 : ℝ) (-1),
@@ -1095,14 +1095,14 @@ theorem tendsto_wlpGamma_periodicTwoHorizon (i : Fin 2) {z : ℝ}
     simpa [periodicTwoHorizonGammaH, gammaHIntegrand] using hsub.congr' hev.symm
   have hpole := periodicHorizons_two_witness_poles
   fin_cases i
-  · change z ∈ Ioo (southPole periodicHorizons_two_witness 0)
-      (northPole periodicHorizons_two_witness 0) at hz
+  · change z ∈ Ioo (southPole periodicHorizonsTwoWitness 0)
+      (northPole periodicHorizonsTwoWitness 0) at hz
     change Tendsto (fun ρ ↦ wlpGamma periodicTwoHorizonQ periodicTwoHorizonSigma (ρ, z))
       (𝓝[>] 0) (𝓝 (periodicTwoHorizonGammaH 0 z))
     rw [hpole.1, hpole.2.1] at hz
     exact hlim0 z hz
-  · change z ∈ Ioo (southPole periodicHorizons_two_witness 1)
-      (northPole periodicHorizons_two_witness 1) at hz
+  · change z ∈ Ioo (southPole periodicHorizonsTwoWitness 1)
+      (northPole periodicHorizonsTwoWitness 1) at hz
     change Tendsto (fun ρ ↦ wlpGamma periodicTwoHorizonQ periodicTwoHorizonSigma (ρ, z))
       (𝓝[>] 0) (𝓝 (periodicTwoHorizonGammaH 1 z))
     rw [hpole.2.2.1, hpole.2.2.2.1] at hz
@@ -1285,11 +1285,11 @@ private lemma exists_exp_periodicTwoHorizonGammaH_bound :
   exact hexp_le.trans (mul_le_mul_of_nonneg_left hrpow_le (Real.exp_pos K).le)
 
 /-- Exponential of the horizon limit $\gamma_H(i, \cdot)$ is interval-integrable on
-`[southPole ph i, northPole ph i]` for `periodicHorizons_two_witness`. -/
+`[southPole ph i, northPole ph i]` for `periodicHorizonsTwoWitness`. -/
 theorem intervalIntegrable_exp_periodicTwoHorizonGammaH (i : Fin 2) :
     IntervalIntegrable (fun z ↦ Real.exp (periodicTwoHorizonGammaH i z)) volume
-      (southPole periodicHorizons_two_witness i)
-      (northPole periodicHorizons_two_witness i) := by
+      (southPole periodicHorizonsTwoWitness i)
+      (northPole periodicHorizonsTwoWitness i) := by
   have hint0 : IntervalIntegrable (fun z ↦ Real.exp (periodicTwoHorizonGammaH 0 z))
       volume (-3) (-1) := by
     obtain ⟨C, _, hbd⟩ := exists_exp_periodicTwoHorizonGammaH_bound
@@ -1314,10 +1314,10 @@ theorem intervalIntegrable_exp_periodicTwoHorizonGammaH (i : Fin 2) :
   have hpole := periodicHorizons_two_witness_poles
   fin_cases i
   · change IntervalIntegrable (fun z ↦ Real.exp (periodicTwoHorizonGammaH 0 z)) volume
-      (southPole periodicHorizons_two_witness 0) (northPole periodicHorizons_two_witness 0)
+      (southPole periodicHorizonsTwoWitness 0) (northPole periodicHorizonsTwoWitness 0)
     rw [hpole.1, hpole.2.1]; exact hint0
   · change IntervalIntegrable (fun z ↦ Real.exp (periodicTwoHorizonGammaH 1 z)) volume
-      (southPole periodicHorizons_two_witness 1) (northPole periodicHorizons_two_witness 1)
+      (southPole periodicHorizonsTwoWitness 1) (northPole periodicHorizonsTwoWitness 1)
     rw [hpole.2.2.1, hpole.2.2.2.1]
     have heq : (fun z : ℝ ↦ Real.exp (periodicTwoHorizonGammaH 1 z)) =
         fun z ↦ Real.exp (periodicTwoHorizonGammaH 0 (-z)) := by
@@ -1330,8 +1330,8 @@ theorem intervalIntegrable_exp_periodicTwoHorizonGammaH (i : Fin 2) :
 /-- Positivity of the horizon area of `H_0` for `periodicTwoHorizonGammaH`. -/
 theorem horizonArea_periodicTwoHorizonGammaH_pos :
     0 < horizonArea (periodicTwoHorizonGammaH 0)
-      (southPole periodicHorizons_two_witness 0)
-      (northPole periodicHorizons_two_witness 0) := by
+      (southPole periodicHorizonsTwoWitness 0)
+      (northPole periodicHorizonsTwoWitness 0) := by
   have hpole := periodicHorizons_two_witness_poles
   have hInt : IntervalIntegrable (fun z ↦ Real.exp (periodicTwoHorizonGammaH 0 z))
       volume (-3) (-1) := by
@@ -1362,11 +1362,11 @@ theorem horizonArea_periodicTwoHorizonGammaH_pos :
 
 theorem horizonArea_periodicTwoHorizonGammaH_eq :
     horizonArea (periodicTwoHorizonGammaH 1)
-        (southPole periodicHorizons_two_witness 1)
-        (northPole periodicHorizons_two_witness 1) =
+        (southPole periodicHorizonsTwoWitness 1)
+        (northPole periodicHorizonsTwoWitness 1) =
       horizonArea (periodicTwoHorizonGammaH 0)
-        (southPole periodicHorizons_two_witness 0)
-        (northPole periodicHorizons_two_witness 0) := by
+        (southPole periodicHorizonsTwoWitness 0)
+        (northPole periodicHorizonsTwoWitness 0) := by
   have hpole := periodicHorizons_two_witness_poles
   rw [hpole.1, hpole.2.1, hpole.2.2.1, hpole.2.2.2.1, horizonArea_def, horizonArea_def]
   congr 1
@@ -1381,13 +1381,13 @@ theorem horizonArea_periodicTwoHorizonGammaH_eq :
 
 /-- **Joint non-vacuity witness**: the explicit static two-horizon potential
 `(periodicTwoHorizonSigma, 0, periodicTwoHorizonQ)` jointly inhabits
-`IsPeriodicStationaryAxisymmetric` on `periodicHorizons_two_witness` (with equal horizon areas
+`IsPeriodicStationaryAxisymmetric` on `periodicHorizonsTwoWitness` (with equal horizon areas
 and $J = 0$), `IsReducedEinsteinOn`, and $z$-evenness around $0$, $-2$, $+2$, and every lifted
 horizon center `cyclicCenter`. -/
 theorem stationary_two_horizon_nonvacuity :
     let A0 : ℝ := horizonArea (periodicTwoHorizonGammaH 0)
-      (southPole periodicHorizons_two_witness 0) (northPole periodicHorizons_two_witness 0)
-    IsPeriodicStationaryAxisymmetric periodicHorizons_two_witness (fun _ ↦ A0) (fun _ ↦ 0)
+      (southPole periodicHorizonsTwoWitness 0) (northPole periodicHorizonsTwoWitness 0)
+    IsPeriodicStationaryAxisymmetric periodicHorizonsTwoWitness (fun _ ↦ A0) (fun _ ↦ 0)
         (fun _ ↦ 0) periodicTwoHorizonGammaH periodicTwoHorizonSigma (fun _ ↦ 0)
         periodicTwoHorizonQ ∧
       IsReducedEinsteinOn periodicTwoHorizonSigma (fun _ ↦ 0) meridionalHalfPlane ∧
@@ -1395,9 +1395,9 @@ theorem stationary_two_horizon_nonvacuity :
       IsZEvenAt periodicTwoHorizonSigma (-2) ∧
       IsZEvenAt periodicTwoHorizonSigma 2 ∧
       (∀ k : ℤ, IsZEvenAt periodicTwoHorizonSigma
-        (cyclicCenter periodicHorizons_two_witness k)) ∧
-      (∀ z ∈ Ioo (axisLeft periodicHorizons_two_witness 0)
-        (axisRight periodicHorizons_two_witness 0),
+        (cyclicCenter periodicHorizonsTwoWitness k)) ∧
+      (∀ z ∈ Ioo (axisLeft periodicHorizonsTwoWitness 0)
+        (axisRight periodicHorizonsTwoWitness 0),
           Tendsto (fun ρ ↦ periodicTwoHorizonQ (ρ, z)) (𝓝[>] 0) (𝓝 0)) := by
   dsimp only
   have h0ρ : partialRho (fun _ : ℝ × ℝ ↦ (0 : ℝ)) = 0 := by ext q; rw [partialRho_def]; simp
@@ -1406,8 +1406,8 @@ theorem stationary_two_horizon_nonvacuity :
     contDiffOn_periodicTwoHorizonQ.of_le (by norm_num)
   have hJT : totalAngularMomentum (N := 2) (fun _ ↦ 0) = 0 :=
     totalAngularMomentum_zero 2
-  have hax0 : ∀ z ∈ Ioo (axisLeft periodicHorizons_two_witness 0)
-      (axisRight periodicHorizons_two_witness 0),
+  have hax0 : ∀ z ∈ Ioo (axisLeft periodicHorizonsTwoWitness 0)
+      (axisRight periodicHorizonsTwoWitness 0),
       Tendsto (fun ρ ↦ periodicTwoHorizonQ (ρ, z)) (𝓝[>] 0) (𝓝 0) := fun z hz ↦ by
     have hpole := periodicHorizons_two_witness_poles
     rw [hpole.2.2.2.2.1, hpole.2.2.2.2.2] at hz

@@ -21,9 +21,9 @@ constructing the associative $2 \times 2$ bimodule matrix algebra
 $$\mathcal{M} = \begin{bmatrix} A_1 & M \\ K & A_2 \end{bmatrix}$$
 with vanishing off-diagonal products $M \times K \to 0$ and $K \times M \to 0$, characterizing
 primary and nonprimary square roots of $N_0^2 = \mathrm{diag}(a^2, b^2)$ similar to
-$N_0^- = \mathrm{diag}(a, -b)$ (`Lemma \label{homsylsqrtM}` and `Theorem \label{0,0}`),
+$N_0^- = \mathrm{diag}(a, -b)$ (`Lemma 3.1` and `Theorem 3.1`),
 and specializing to the upper-triangular commutant subalgebra $\mathcal{M}_0$ to obtain
-`Lemma \label{n0+}` and `Theorem \label{main1}`.
+`Lemma 3.2` and `Theorem 3.2`.
 
 ## Main declarations
 
@@ -36,13 +36,13 @@ and specializing to the upper-triangular commutant subalgebra $\mathcal{M}_0$ to
   and the similarity orbit $(\sqrt{N_0^2})^\sim_-$.
 - `Papers.arxiv_2605_13419.hom_sylvester_defines_similarity`,
   `Papers.arxiv_2605_13419.adjoint_hom_sylvester_defines_similarity`, and
-  `Papers.arxiv_2605_13419.similarity_gives_hom_sylvester`: `Lemma \label{homsylsqrtM}`.
+  `Papers.arxiv_2605_13419.similarity_gives_hom_sylvester`: `Lemma 3.1`.
 - `Papers.arxiv_2605_13419.exists_nontrivial_coupled_hom_iff_exists_nonprimary_sqrt`:
-  `Theorem \label{0,0}`.
+  `Theorem 3.1`.
 - `Papers.arxiv_2605_13419.commutantUpperSubalgebra`,
   `Papers.arxiv_2605_13419.commute_posDiagMatrix_iff_hom_sylvester`, and
   `Papers.arxiv_2605_13419.exists_nontrivial_hom_sylvester_tfae`: $\mathcal{M}_0$,
-  `Lemma \label{n0+}`, and `Theorem \label{main1}`.
+  `Lemma 3.2`, and `Theorem 3.2`.
 
 ## Source correspondence
 
@@ -64,7 +64,7 @@ and specializing to the upper-triangular commutant subalgebra $\mathcal{M}_0$ to
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_13419
 
@@ -86,27 +86,36 @@ structure BimoduleMatrix (A₁ M K A₂ : Type*) where
   /-- Bottom-right entry in $A_2$. -/
   a22 : A₂
 
+attribute [nolint defsWithUnderscore] BimoduleMatrix.a11 BimoduleMatrix.a12
+attribute [nolint defsWithUnderscore] BimoduleMatrix.a21 BimoduleMatrix.a22
+
 namespace BimoduleMatrix
 
 section AddCommGroup
 
 variable {A₁ M K A₂ : Type*} [AddCommGroup A₁] [AddCommGroup M] [AddCommGroup K] [AddCommGroup A₂]
 
+@[nolint defsWithUnderscore]
 instance : Zero (BimoduleMatrix A₁ M K A₂) :=
   ⟨⟨0, 0, 0, 0⟩⟩
 
+@[nolint defsWithUnderscore]
 instance : Add (BimoduleMatrix A₁ M K A₂) :=
   ⟨fun X Y ↦ ⟨X.a11 + Y.a11, X.a12 + Y.a12, X.a21 + Y.a21, X.a22 + Y.a22⟩⟩
 
+@[nolint defsWithUnderscore]
 instance : Neg (BimoduleMatrix A₁ M K A₂) :=
   ⟨fun X ↦ ⟨-X.a11, -X.a12, -X.a21, -X.a22⟩⟩
 
+@[nolint defsWithUnderscore]
 instance : Sub (BimoduleMatrix A₁ M K A₂) :=
   ⟨fun X Y ↦ ⟨X.a11 - Y.a11, X.a12 - Y.a12, X.a21 - Y.a21, X.a22 - Y.a22⟩⟩
 
+@[nolint defsWithUnderscore]
 instance : SMul ℕ (BimoduleMatrix A₁ M K A₂) :=
   ⟨fun n X ↦ ⟨n • X.a11, n • X.a12, n • X.a21, n • X.a22⟩⟩
 
+@[nolint defsWithUnderscore]
 instance : SMul ℤ (BimoduleMatrix A₁ M K A₂) :=
   ⟨fun z X ↦ ⟨z • X.a11, z • X.a12, z • X.a21, z • X.a22⟩⟩
 
@@ -130,6 +139,7 @@ instance : SMul ℤ (BimoduleMatrix A₁ M K A₂) :=
 @[simp] theorem sub_a21 (X Y : BimoduleMatrix A₁ M K A₂) : (X - Y).a21 = X.a21 - Y.a21 := rfl
 @[simp] theorem sub_a22 (X Y : BimoduleMatrix A₁ M K A₂) : (X - Y).a22 = X.a22 - Y.a22 := rfl
 
+@[nolint defsWithUnderscore]
 instance : AddCommGroup (BimoduleMatrix A₁ M K A₂) where
   add_assoc X Y Z := by ext <;> exact add_assoc _ _ _
   zero_add X := by ext <;> exact zero_add _
@@ -154,13 +164,16 @@ variable [Ring A₁] [Ring A₂] [AddCommGroup M] [AddCommGroup K]
 variable [Module A₁ M] [Module A₂ᵐᵒᵖ M] [SMulCommClass A₁ A₂ᵐᵒᵖ M]
 variable [Module A₂ K] [Module A₁ᵐᵒᵖ K] [SMulCommClass A₂ A₁ᵐᵒᵖ K]
 
+@[nolint defsWithUnderscore]
 instance : One (BimoduleMatrix A₁ M K A₂) :=
   ⟨⟨1, 0, 0, 1⟩⟩
 
+@[nolint defsWithUnderscore]
 instance : Mul (BimoduleMatrix A₁ M K A₂) :=
   ⟨fun X Y ↦ ⟨X.a11 * Y.a11, X.a11 • Y.a12 + X.a12 <• Y.a22,
     X.a21 <• Y.a11 + X.a22 • Y.a21, X.a22 * Y.a22⟩⟩
 
+@[nolint defsWithUnderscore]
 instance : Ring (BimoduleMatrix A₁ M K A₂) where
   mul_assoc X Y Z := by
     ext
@@ -280,6 +293,7 @@ omit [SMulCommClass A₁ A₂ᵐᵒᵖ M] [SMulCommClass A₂ A₁ᵐᵒᵖ K] i
 
 /-- Explicit inverse of a matrix $\begin{bmatrix} u & m \\ k & v \end{bmatrix}$ whose diagonal
 entries $u \in A_1^\times$ and $v \in A_2^\times$ are units. -/
+@[expose, nolint defsWithUnderscore]
 def unitOfDiagUnits (u : A₁ˣ) (m : M) (k : K) (v : A₂ˣ) :
     (BimoduleMatrix A₁ M K A₂)ˣ where
   val := ⟨(u : A₁), m, k, (v : A₂)⟩
@@ -352,6 +366,7 @@ section SMul
 
 variable {R A₁ M K A₂ : Type*} [SMul R A₁] [SMul R M] [SMul R K] [SMul R A₂]
 
+@[nolint defsWithUnderscore]
 instance : SMul R (BimoduleMatrix A₁ M K A₂) :=
   ⟨fun r X ↦ ⟨r • X.a11, r • X.a12, r • X.a21, r • X.a22⟩⟩
 
@@ -372,6 +387,7 @@ variable [Algebra R A₁] [Algebra R A₂] [Module R M] [Module R K]
 variable [IsScalarTower R A₁ M] [IsScalarTower R A₂ᵐᵒᵖ M]
 variable [IsScalarTower R A₂ K] [IsScalarTower R A₁ᵐᵒᵖ K]
 
+@[nolint defsWithUnderscore]
 instance : Algebra R (BimoduleMatrix A₁ M K A₂) where
   algebraMap :=
     { toFun := fun r ↦ ⟨algebraMap R A₁ r, 0, 0, algebraMap R A₂ r⟩
@@ -407,6 +423,7 @@ section DiagonalDefs
 variable {A₁ M K A₂ : Type*} [Zero M] [Zero K]
 
 /-- The block-diagonal matrix $N_0^+ = \mathrm{diag}(a, b)$ in $\mathcal{M}$. -/
+@[expose, nolint defsWithUnderscore]
 def posDiagMatrix (a : A₁) (b : A₂) : BimoduleMatrix A₁ M K A₂ :=
   ⟨a, 0, 0, b⟩
 
@@ -423,6 +440,7 @@ def posDiagMatrix (a : A₁) (b : A₂) : BimoduleMatrix A₁ M K A₂ :=
     (posDiagMatrix (M := M) (K := K) a b).a22 = b := rfl
 
 /-- The block-diagonal matrix $N_0^- = \mathrm{diag}(a, -b)$ in $\mathcal{M}$. -/
+@[expose, nolint defsWithUnderscore]
 def negDiagMatrix [Neg A₂] (a : A₁) (b : A₂) : BimoduleMatrix A₁ M K A₂ :=
   ⟨a, 0, 0, -b⟩
 
@@ -439,6 +457,7 @@ def negDiagMatrix [Neg A₂] (a : A₁) (b : A₂) : BimoduleMatrix A₁ M K A�
     (negDiagMatrix (M := M) (K := K) a b).a22 = -b := rfl
 
 /-- The block-diagonal squared matrix $N_0^2 = \mathrm{diag}(a^2, b^2)$ in $\mathcal{M}$. -/
+@[expose, nolint defsWithUnderscore]
 def sqDiagMatrix [Pow A₁ ℕ] [Pow A₂ ℕ] (a : A₁) (b : A₂) : BimoduleMatrix A₁ M K A₂ :=
   ⟨a ^ 2, 0, 0, b ^ 2⟩
 
@@ -474,16 +493,19 @@ theorem negDiagMatrix_sq (a : A₁) (b : A₂) :
   ext <;> simp [sq]
 
 /-- The set $\sqrt{N_0^2} = \{N \in \mathcal{M} : N^2 = N_0^2\}$ of square roots of $N_0^2$. -/
+@[expose, nolint defsWithUnderscore]
 def matrixSquareRoots (a : A₁) (b : A₂) : Set (BimoduleMatrix A₁ M K A₂) :=
   {N | N ^ 2 = sqDiagMatrix a b}
 
 /-- A square root $N$ of $N_0^2$ is *primary* if it is block-diagonal,
 $N = \mathrm{diag}(\xi, \eta)$ with $\xi^2 = a^2$ and $\eta^2 = b^2$. -/
+@[expose, nolint defsWithUnderscore]
 def IsPrimarySquareRoot (a : A₁) (b : A₂) (N : BimoduleMatrix A₁ M K A₂) : Prop :=
   ∃ (ξ : A₁) (η : A₂), ξ ^ 2 = a ^ 2 ∧ η ^ 2 = b ^ 2 ∧ N = ⟨ξ, 0, 0, η⟩
 
 /-- The set $(\sqrt{N_0^2})^\sim_- = \{N \in \sqrt{N_0^2} : N \sim N_0^-\}$ of square roots
 of $N_0^2$ similar to $N_0^-$ in $\mathcal{M}$. -/
+@[expose, nolint defsWithUnderscore]
 def similarSquareRoots (a : A₁) (b : A₂) : Set (BimoduleMatrix A₁ M K A₂) :=
   {N ∈ matrixSquareRoots a b |
     ∃ U : (BimoduleMatrix A₁ M K A₂)ˣ,
@@ -865,6 +887,7 @@ variable [SMulCommClass A₁ A₂ᵐᵒᵖ M]
 $$\mathcal{M}_0 = \left\{\begin{bmatrix} u_1 & u_2 \\ 0 & u_4 \end{bmatrix} :
 u_1 a = a u_1,\; b u_4 = u_4 b\right\} \subseteq \mathcal{M}$$
 formed with the trivial lower-left bimodule $K = \mathrm{PUnit}$. -/
+@[expose, nolint defsWithUnderscore]
 def commutantUpperSubalgebra (a : A₁) (b : A₂) :
     Subalgebra ℂ (BimoduleMatrix A₁ M PUnit.{1} A₂) where
   carrier := {U | Commute U.a11 a ∧ Commute b U.a22}

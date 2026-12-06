@@ -336,37 +336,6 @@ inductive SemCtrl : Type
   /-- PDL Kleene iteration. -/
   | star : SemCtrl → SemCtrl
 
-/-- Embedding of ground arithmetic expressions into `SMCForm .aexp`. -/
-@[expose] def SemAExp.toForm : SemAExp → SMCForm .aexp
-  | .nat n => nat2AExp (natLit n)
-  | .var x => var2AExp (varLit x)
-  | .preInc x => SMC.preInc (varLit x)
-
-/-- Embedding of ground boolean expressions into `SMCForm .bexp`. -/
-@[expose] def SemBExp.toForm : SemBExp → SMCForm .bexp
-  | .bool b => bool2BExp (boolLit b)
-  | .le e₁ e₂ => leBExp e₁.toForm e₂.toForm
-
-/-- Embedding of ground statements into `SMCForm .stmt`. -/
-@[expose] def SemStmt.toForm : SemStmt → SMCForm .stmt
-  | .skip => skipStmt
-  | .assign x e => assignStmt (varLit x) e.toForm
-  | .ite b s₁ s₂ => iteStmt b.toForm s₁.toForm s₂.toForm
-  | .whileLoop b s => whileStmt b.toForm s.toForm
-  | .seq s₁ s₂ => seqStmt s₁.toForm s₂.toForm
-
-/-- Embedding of ground control-stack terms into `SMCForm .ctrlStack`. -/
-@[expose] def SemCtrl.toForm : SemCtrl → SMCForm .ctrlStack
-  | .atom a => ctrlAtom a
-  | .stmt s => cStmt s.toForm
-  | .aexp e => cAExp e.toForm
-  | .bexp b => cBExp b.toForm
-  | .var x => cVar (varLit x)
-  | .store x => cStore (varLit x)
-  | .union α β => pdlUnion α.toForm β.toForm
-  | .seq α β => pdlSeq α.toForm β.toForm
-  | .star α => pdlStar α.toForm
-
 /-- The variable-swap subprogram `aux ::= x; x ::= y; y ::= aux` as a ground SMC statement. -/
 @[expose] def swapStmt (x y aux : String) : SemStmt :=
   .seq (.assign aux (.var x)) (.seq (.assign x (.var y)) (.assign y (.var aux)))
@@ -383,6 +352,19 @@ inductive SemCtrl : Type
 /-- The `incrementMax` program as an `SMCForm .stmt` (`incrementMax`, Section 4.2). -/
 @[expose] def incrementMax (x y aux : SMCForm .var) : SMCForm .stmt :=
   iteStmt (leBExp (var2AExp x) (preInc y)) (swapPgm x y aux) skipStmt
+
+/-- Pure grammar term fragment for `SMC`: formulas built from nominals, state variables,
+disjunctions with a term branch, and total SMC grammar operators (excluding `pdlOp`,
+propositional variables, negations, `@`, and `∀`), guaranteeing world-inhabitation in
+`smcStandardFrame`. -/
+@[expose] def IsSMCTerm : ∀ {ss : List SMCSort}, FormL smcSymbols ss → Bool
+  | _, .nom _ => true
+  | _, .svar _ => true
+  | _, .cons φ ψs => IsSMCTerm φ && IsSMCTerm ψs
+  | _, .appl .pdlOp _ => false
+  | _, .appl _ args => IsSMCTerm args
+  | _, .or φ ψ => IsSMCTerm φ || IsSMCTerm ψ
+  | _, _ => false
 
 /-! ### Infinitary Axiom Schema Family `SMCAxiom` (Section 4.2) -/
 
@@ -464,12 +446,12 @@ inductive SMCAxiom : {s : SMCSort} → SMCForm s → Type
   /-- PDL sequential composition axiom. -/
   | aPDLSeq (α β : SMCForm .ctrlStack) (cfg : SMCForm .config) :
       SMCAxiom ((pdlOp α (pdlOp β cfg)).imp (pdlOp (pdlSeq α β) cfg))
-  /-- PDL left union introduction axiom (with a ground right-hand control program `β`). -/
-  | aPDLUnionL (α : SMCForm .ctrlStack) (β : SemCtrl) (cfg : SMCForm .config) :
-      SMCAxiom ((pdlOp α cfg).imp (pdlOp (pdlUnion α β.toForm) cfg))
-  /-- PDL right union introduction axiom (with a ground left-hand control program `α`). -/
-  | aPDLUnionR (α : SemCtrl) (β : SMCForm .ctrlStack) (cfg : SMCForm .config) :
-      SMCAxiom ((pdlOp β cfg).imp (pdlOp (pdlUnion α.toForm β) cfg))
+  /-- PDL left union introduction axiom (with term-fragment right-hand control stack `β`). -/
+  | aPDLUnionL (α β : SMCForm .ctrlStack) (hβ : IsSMCTerm β = true) (cfg : SMCForm .config) :
+      SMCAxiom ((pdlOp α cfg).imp (pdlOp (pdlUnion α β) cfg))
+  /-- PDL right union introduction axiom (with term-fragment left-hand control stack `α`). -/
+  | aPDLUnionR (α β : SMCForm .ctrlStack) (hα : IsSMCTerm α = true) (cfg : SMCForm .config) :
+      SMCAxiom ((pdlOp β cfg).imp (pdlOp (pdlUnion α β) cfg))
   /-- Operational decomposition of `if b then s₁ else s₂` via PDL sequence and choice. -/
   | aIfDecomp (b : SMCForm .bexp) (s₁ s₂ : SMCForm .stmt) (cfg : SMCForm .config) :
       SMCAxiom
@@ -550,15 +532,16 @@ def assignVarRule {vs : SMCForm .valStack} {mem : SMCForm .mem}
 
 /-- Derived **Rule of Conditional** (`conditional`, Section 4.2) supporting side-effecting
 boolean conditions `b`: from `φ → [c(b)] ⟨B ⬝ vs, mem⟩`, `⟨vs, mem⟩ ∧ @_true B → [c(s₁)] χ`,
-and `⟨vs, mem⟩ ∧ @_false B → [c(s₂)] χ`, derive `φ → [c(if b then s₁ else s₂)] χ`. -/
+and `⟨vs, mem⟩ ∧ @_false B → [c(s₂)] χ`, derive `φ → [c(if b then s₁ else s₂)] χ` for any
+term-fragment statements `s₁, s₂ : SMCForm .stmt`. -/
 def conditional {φ χ : SMCForm .config} {vs : SMCForm .valStack} {mem : SMCForm .mem}
-    {B : SMCForm .bool} {b : SMCForm .bexp} {s₁ s₂ : SemStmt}
+    {B : SMCForm .bool} {b : SMCForm .bexp} {s₁ s₂ : SMCForm .stmt}
     (h1 : SMCProof (φ.imp (pdlOp (cBExp b) (mkConfig (pushBool B vs) mem))))
-    (h2 : SMCProof
-      (((mkConfig vs mem).and (atBool .config true B)).imp (pdlOp (cStmt s₁.toForm) χ)))
-    (h3 : SMCProof
-      (((mkConfig vs mem).and (atBool .config false B)).imp (pdlOp (cStmt s₂.toForm) χ))) :
-    SMCProof (φ.imp (pdlOp (cStmt (iteStmt b s₁.toForm s₂.toForm)) χ)) := by
+    (h2 : SMCProof (((mkConfig vs mem).and (atBool .config true B)).imp (pdlOp (cStmt s₁) χ)))
+    (h3 : SMCProof (((mkConfig vs mem).and (atBool .config false B)).imp (pdlOp (cStmt s₂) χ)))
+    (hs₁ : IsSMCTerm s₁ = true := by rfl)
+    (hs₂ : IsSMCTerm s₂ = true := by rfl) :
+    SMCProof (φ.imp (pdlOp (cStmt (iteStmt b s₁ s₂)) χ)) := by
   let bTrue : SMCForm .bool := (boolLit true).and (atBool .bool true B)
   let bFalse : SMCForm .bool := (boolLit false).and (atBool .bool false B)
   have hPushSplit :
@@ -581,12 +564,12 @@ def conditional {φ χ : SMCForm .config} {vs : SMCForm .valStack} {mem : SMCFor
     rw [Context.subst_head] at hM
     rw [Context.subst_head, Context.subst_head] at hD
     exact Proof.impTrans hM hD
-  let ctrlTrue : SemCtrl := .seq (.atom .popTrue) (.stmt s₁)
-  let ctrlFalse : SemCtrl := .seq (.atom .popFalse) (.stmt s₂)
-  let ctrlBranch : SMCForm .ctrlStack := pdlUnion ctrlTrue.toForm ctrlFalse.toForm
+  let ctrlTrue : SMCForm .ctrlStack := pdlSeq (ctrlAtom .popTrue) (cStmt s₁)
+  let ctrlFalse : SMCForm .ctrlStack := pdlSeq (ctrlAtom .popFalse) (cStmt s₂)
+  let ctrlBranch : SMCForm .ctrlStack := pdlUnion ctrlTrue ctrlFalse
   have hBranch (flag : Bool) (hBranchPost : SMCProof
       (((mkConfig vs mem).and (atBool .config flag B)).imp
-        (pdlOp (if flag then cStmt s₁.toForm else cStmt s₂.toForm) χ))) :
+        (pdlOp (if flag then cStmt s₁ else cStmt s₂) χ))) :
       SMCProof
         ((mkConfig (pushBool ((boolLit flag).and (atBool .bool flag B)) vs) mem).imp
           (pdlOp ctrlBranch χ)) := by
@@ -609,7 +592,7 @@ def conditional {φ χ : SMCForm .config} {vs : SMCForm .valStack} {mem : SMCFor
         (Proof.applMono SMCOp.mkConfig Context.head hAtVal)
         (.back SMCOp.mkConfig (.ctNom flag) B _ Context.head)
     let popCtrl : SMCForm .ctrlStack := ctrlAtom (if flag then .popTrue else .popFalse)
-    let stmtCtrl : SMCForm .ctrlStack := if flag then cStmt s₁.toForm else cStmt s₂.toForm
+    let stmtCtrl : SMCForm .ctrlStack := if flag then cStmt s₁ else cStmt s₂
     have hPop : SMCProof ((mkConfig (pushBool (boolLit flag) vs) mem).imp
         (pdlOp popCtrl (mkConfig vs mem))) := by
       cases flag
@@ -636,8 +619,8 @@ def conditional {φ χ : SMCForm .config} {vs : SMCForm .valStack} {mem : SMCFor
     have hUnion :
         SMCProof ((pdlOp (pdlSeq popCtrl stmtCtrl) χ).imp (pdlOp ctrlBranch χ)) := by
       cases flag
-      · exact ofAxiom (.aPDLUnionR ctrlTrue ctrlFalse.toForm χ)
-      · exact ofAxiom (.aPDLUnionL ctrlTrue.toForm ctrlFalse χ)
+      · exact ofAxiom (.aPDLUnionR ctrlTrue ctrlFalse hs₁ χ)
+      · exact ofAxiom (.aPDLUnionL ctrlTrue ctrlFalse hs₂ χ)
     exact Proof.impTrans hBoth
       (Proof.impTrans hPushed (Proof.impTrans hRunStmt (Proof.impTrans hSeq hUnion)))
   have hAfterB :
@@ -646,7 +629,7 @@ def conditional {φ χ : SMCForm .config} {vs : SMCForm .valStack} {mem : SMCFor
   exact Proof.impTrans h1
     (Proof.impTrans (pdlOpMono hAfterB)
       (Proof.impTrans (ofAxiom (.aPDLSeq (cBExp b) ctrlBranch χ))
-        (ofAxiom (.aIfDecomp b s₁.toForm s₂.toForm χ))))
+        (ofAxiom (.aIfDecomp b s₁ s₂ χ))))
 
 /-- Correctness of the variable-swap program `swapPgm x y aux` (`swapCorrect`, Section 4.2). -/
 def swapCorrect {vs : SMCForm .valStack} {mem : SMCForm .mem}
@@ -746,6 +729,47 @@ def swapCorrect {vs : SMCForm .valStack} {mem : SMCForm .mem}
     Proof.impTrans (assignVarRule y aux xn) (pdlOpMono (mkConfigMemMono hm3))
   exact seqRule hStep1 (seqRule hStep2 hStep3)
 
+private def incrementMaxCondProof {vs : SMCForm .valStack} {mem : SMCForm .mem}
+    {x y : String} (neq1 : x ≠ y) :
+    let mInit := setMem (setMem mem (varLit x) (natLit 0)) (varLit y) (natLit 2)
+    let mAfterIncSwap := setMem (setMem mem (varLit y) (natLit 3)) (varLit x) (natLit 0)
+    SMCProof
+      ((mkConfig vs mInit).imp
+        (pdlOp (cBExp (leBExp (var2AExp (varLit x)) (preInc (varLit y))))
+          (mkConfig (pushBool (boolLit true) vs) mAfterIncSwap))) := by
+  let mInit := setMem (setMem mem (varLit x) (natLit 0)) (varLit y) (natLit 2)
+  let mInitSwap := setMem (setMem mem (varLit y) (natLit 2)) (varLit x) (natLit 0)
+  let mAfterInc := setMem (setMem mem (varLit x) (natLit 0)) (varLit y) (natLit 3)
+  let mAfterIncSwap := setMem (setMem mem (varLit y) (natLit 3)) (varLit x) (natLit 0)
+  have h1 : SMCProof ((mkConfig vs mInit).imp (mkConfig vs mInitSwap)) :=
+    mkConfigMemMono (ofAxiom (.aMemSwap mem x y neq1 0 2))
+  have h2 :
+      SMCProof
+        ((mkConfig vs mInitSwap).imp
+          (pdlOp (cAExp (var2AExp (varLit x)))
+            (mkConfig (pushNat (natLit 0) vs) mInit))) :=
+    Proof.impTrans
+      (ofAxiom (.aVarAExp vs (setMem mem (varLit y) (natLit 2)) x 0))
+      (pdlOpMono (mkConfigMemMono (ofAxiom (.aMemSwap mem y x neq1.symm 2 0))))
+  have h3 :
+      SMCProof
+        ((mkConfig (pushNat (natLit 0) vs) mInit).imp
+          (pdlOp (cAExp (preInc (varLit y)))
+            (mkConfig (pushNat (natLit 3) (pushNat (natLit 0) vs)) mAfterInc))) :=
+    ofAxiom (.aPreInc (pushNat (natLit 0) vs) (setMem mem (varLit x) (natLit 0)) y 2)
+  have h4 :
+      SMCProof
+        ((mkConfig (pushNat (natLit 3) (pushNat (natLit 0) vs)) mAfterInc).imp
+          (pdlOp (ctrlAtom .leOp)
+            (mkConfig (pushBool (boolLit true) vs) mAfterIncSwap))) :=
+    Proof.impTrans
+      (ofAxiom (.aLeOp vs mAfterInc 0 3))
+      (pdlOpMono (mkConfigMemMono (ofAxiom (.aMemSwap mem x y neq1 0 3))))
+  exact Proof.impTrans h1
+    (Proof.impTrans h2
+      (Proof.impTrans (pdlOpMono (Proof.impTrans h3 (pdlOpMono h4)))
+        (ofAxiom (.aLeBExp (var2AExp (varLit x)) (preInc (varLit y)) _))))
+
 /-- Correctness of `incrementMax x y aux` starting from `x ↦ 0, y ↦ 2` (Section 4.2, tracking
 the mutated auxiliary variable `aux ↦ 0` explicitly in the post-state). -/
 def incrementMaxCorrect {vs : SMCForm .valStack} {mem : SMCForm .mem}
@@ -756,63 +780,28 @@ def incrementMaxCorrect {vs : SMCForm .valStack} {mem : SMCForm .mem}
           (mkConfig vs
             (setMem (setMem (setMem mem (varLit x) (natLit 3)) (varLit aux) (natLit 0))
               (varLit y) (natLit 0))))) := by
-  let mInit := setMem (setMem mem (varLit x) (natLit 0)) (varLit y) (natLit 2)
-  let mInitSwap := setMem (setMem mem (varLit y) (natLit 2)) (varLit x) (natLit 0)
-  let mAfterInc := setMem (setMem mem (varLit x) (natLit 0)) (varLit y) (natLit 3)
   let mAfterIncSwap := setMem (setMem mem (varLit y) (natLit 3)) (varLit x) (natLit 0)
   let mFinal := setMem (setMem (setMem mem (varLit x) (natLit 3)) (varLit aux) (natLit 0))
     (varLit y) (natLit 0)
-  have hCond :
-      SMCProof
-        ((mkConfig vs mInit).imp
-          (pdlOp (cBExp (leBExp (var2AExp (varLit x)) (preInc (varLit y))))
-            (mkConfig (pushBool (boolLit true) vs) mAfterIncSwap))) := by
-    have h1 : SMCProof ((mkConfig vs mInit).imp (mkConfig vs mInitSwap)) :=
-      mkConfigMemMono (ofAxiom (.aMemSwap mem x y neq1 0 2))
-    have h2 :
-        SMCProof
-          ((mkConfig vs mInitSwap).imp
-            (pdlOp (cAExp (var2AExp (varLit x)))
-              (mkConfig (pushNat (natLit 0) vs) mInit))) :=
-      Proof.impTrans
-        (ofAxiom (.aVarAExp vs (setMem mem (varLit y) (natLit 2)) x 0))
-        (pdlOpMono (mkConfigMemMono (ofAxiom (.aMemSwap mem y x neq1.symm 2 0))))
-    have h3 :
-        SMCProof
-          ((mkConfig (pushNat (natLit 0) vs) mInit).imp
-            (pdlOp (cAExp (preInc (varLit y)))
-              (mkConfig (pushNat (natLit 3) (pushNat (natLit 0) vs)) mAfterInc))) :=
-      ofAxiom (.aPreInc (pushNat (natLit 0) vs) (setMem mem (varLit x) (natLit 0)) y 2)
-    have h4 :
-        SMCProof
-          ((mkConfig (pushNat (natLit 3) (pushNat (natLit 0) vs)) mAfterInc).imp
-            (pdlOp (ctrlAtom .leOp)
-              (mkConfig (pushBool (boolLit true) vs) mAfterIncSwap))) :=
-      Proof.impTrans
-        (ofAxiom (.aLeOp vs mAfterInc 0 3))
-        (pdlOpMono (mkConfigMemMono (ofAxiom (.aMemSwap mem x y neq1 0 3))))
-    exact Proof.impTrans h1
-      (Proof.impTrans h2
-        (Proof.impTrans (pdlOpMono (Proof.impTrans h3 (pdlOpMono h4)))
-          (ofAxiom (.aLeBExp (var2AExp (varLit x)) (preInc (varLit y)) _))))
+  have hCond := incrementMaxCondProof (vs := vs) (mem := mem) neq1
   have hTrue :
       SMCProof
         (((mkConfig vs mAfterIncSwap).and (atBool .config true (boolLit true))).imp
-          (pdlOp (cStmt (swapStmt x y aux).toForm) (mkConfig vs mFinal))) :=
+          (pdlOp (cStmt (swapPgm (varLit x) (varLit y) (varLit aux))) (mkConfig vs mFinal))) :=
     Proof.impTrans
       (.prop (by intro v; simp only [FormL.propEval_imp, FormL.propEval_and]; tauto))
       (swapCorrect neq1.symm neq2 neq3)
   have hFalse :
       SMCProof
         (((mkConfig vs mAfterIncSwap).and (atBool .config false (boolLit true))).imp
-          (pdlOp (cStmt SemStmt.skip.toForm) (mkConfig vs mFinal))) :=
+          (pdlOp (cStmt skipStmt) (mkConfig vs mFinal))) :=
     .mp
       (.prop (by
         intro v
         simp only [FormL.propEval_imp, FormL.propEval_and, FormL.propEval_neg]
         tauto))
       (ofAxiom .aBoolDistinct)
-  exact conditional (s₁ := swapStmt x y aux) (s₂ := .skip) hCond hTrue hFalse
+  exact conditional hCond hTrue hFalse
 
 /-- When the initial memory already binds `aux ↦ 0`, `incrementMax x y aux` transitions from
 `set(set(mem', x, 0), y, 2)` to `set(set(mem', x, 3), y, 0)` where `mem' = set(mem, aux, 0)`. -/
@@ -989,82 +978,63 @@ abbrev smcStandardFrame : Frame.{0, 0} smcSig where
     | .stmt, () => .skip
     | .ctrlStack, a => .atom a
 
-private theorem sat_semAExp_self (vp : {s : SMCSort} → String → Set (smcStandardFrame.W s))
-    (vn : {s : SMCSort} → String → smcStandardFrame.W s)
-    (g : Assignment smcSymbols smcStandardFrame) (e : SemAExp) :
-    Sat ⟨smcStandardFrame, vp, vn⟩ g e.toForm e := by
-  cases e with
-  | nat n =>
-    simp only [SemAExp.toForm, nat2AExp, natLit, Sat.appl_iff, Sat.nom_iff]
-    exact ⟨n, rfl, rfl⟩
-  | var x =>
-    simp only [SemAExp.toForm, var2AExp, varLit, Sat.appl_iff, Sat.nom_iff]
-    exact ⟨x, rfl, rfl⟩
-  | preInc x =>
-    simp only [SemAExp.toForm, SMC.preInc, varLit, Sat.appl_iff, Sat.nom_iff]
-    exact ⟨x, rfl, rfl⟩
-
-private theorem sat_semBExp_self (vp : {s : SMCSort} → String → Set (smcStandardFrame.W s))
-    (vn : {s : SMCSort} → String → smcStandardFrame.W s)
-    (g : Assignment smcSymbols smcStandardFrame) (b : SemBExp) :
-    Sat ⟨smcStandardFrame, vp, vn⟩ g b.toForm b := by
-  cases b with
-  | bool b =>
-    simp only [SemBExp.toForm, bool2BExp, boolLit, Sat.appl_iff, Sat.nom_iff]
-    exact ⟨b, rfl, rfl⟩
-  | le e₁ e₂ =>
-    simp only [SemBExp.toForm, leBExp, Sat.appl_iff, Sat.cons_iff]
-    exact ⟨(e₁, e₂), ⟨sat_semAExp_self vp vn g e₁, sat_semAExp_self vp vn g e₂⟩, rfl⟩
-
-private theorem sat_semStmt_self (vp : {s : SMCSort} → String → Set (smcStandardFrame.W s))
-    (vn : {s : SMCSort} → String → smcStandardFrame.W s)
-    (g : Assignment smcSymbols smcStandardFrame) (s : SemStmt) :
-    Sat ⟨smcStandardFrame, vp, vn⟩ g s.toForm s := by
-  induction s with
-  | skip => rfl
-  | assign x e =>
-    simp only [SemStmt.toForm, assignStmt, varLit, Sat.appl_iff, Sat.cons_iff, Sat.nom_iff]
-    exact ⟨(x, e), ⟨rfl, sat_semAExp_self vp vn g e⟩, rfl⟩
-  | ite b s₁ s₂ ih₁ ih₂ =>
-    simp only [SemStmt.toForm, iteStmt, Sat.appl_iff, Sat.cons_iff]
-    exact ⟨(b, s₁, s₂), ⟨sat_semBExp_self vp vn g b, ih₁, ih₂⟩, rfl⟩
-  | whileLoop b s ih =>
-    simp only [SemStmt.toForm, whileStmt, Sat.appl_iff, Sat.cons_iff]
-    exact ⟨(b, s), ⟨sat_semBExp_self vp vn g b, ih⟩, rfl⟩
-  | seq s₁ s₂ ih₁ ih₂ =>
-    simp only [SemStmt.toForm, seqStmt, Sat.appl_iff, Sat.cons_iff]
-    exact ⟨(s₁, s₂), ⟨ih₁, ih₂⟩, rfl⟩
-
-private theorem sat_semCtrl_self (vp : {s : SMCSort} → String → Set (smcStandardFrame.W s))
-    (vn : {s : SMCSort} → String → smcStandardFrame.W s)
-    (g : Assignment smcSymbols smcStandardFrame) (c : SemCtrl) :
-    Sat ⟨smcStandardFrame, vp, vn⟩ g c.toForm c := by
-  induction c with
-  | atom _ => rfl
-  | stmt s =>
-    simp only [SemCtrl.toForm, cStmt, Sat.appl_iff]
-    exact ⟨s, sat_semStmt_self vp vn g s, rfl⟩
-  | aexp e =>
-    simp only [SemCtrl.toForm, cAExp, Sat.appl_iff]
-    exact ⟨e, sat_semAExp_self vp vn g e, rfl⟩
-  | bexp b =>
-    simp only [SemCtrl.toForm, cBExp, Sat.appl_iff]
-    exact ⟨b, sat_semBExp_self vp vn g b, rfl⟩
-  | var x =>
-    simp only [SemCtrl.toForm, cVar, varLit, Sat.appl_iff, Sat.nom_iff]
-    exact ⟨x, rfl, rfl⟩
-  | store x =>
-    simp only [SemCtrl.toForm, cStore, varLit, Sat.appl_iff, Sat.nom_iff]
-    exact ⟨x, rfl, rfl⟩
-  | union α β ih₁ ih₂ =>
-    simp only [SemCtrl.toForm, pdlUnion, Sat.appl_iff, Sat.cons_iff]
-    exact ⟨(α, β), ⟨ih₁, ih₂⟩, rfl⟩
-  | seq α β ih₁ ih₂ =>
-    simp only [SemCtrl.toForm, pdlSeq, Sat.appl_iff, Sat.cons_iff]
-    exact ⟨(α, β), ⟨ih₁, ih₂⟩, rfl⟩
-  | star α ih =>
-    simp only [SemCtrl.toForm, pdlStar, Sat.appl_iff]
-    exact ⟨α, ih, rfl⟩
+private theorem sat_isSMCTerm_exists
+    (vp : ∀ {s : SMCSort}, smcSymbols.prop s → Set (smcStandardFrame.W s))
+    (vn : ∀ {s : SMCSort}, smcSymbols.nom s → smcStandardFrame.W s)
+    (g : Assignment smcSymbols smcStandardFrame) :
+    ∀ {ss : List SMCSort} (φ : FormL smcSymbols ss), IsSMCTerm φ = true →
+      ∃ w : WProd smcStandardFrame.W ss,
+        Sat ({ fr := smcStandardFrame, valProp := vp, valNom := vn } :
+          Model.{0, 0} smcSymbols) g φ w
+  | _, .prop _, hφ => by cases hφ
+  | _, .nom j, _ =>
+    ⟨Model.evalNom ({ fr := smcStandardFrame, valProp := vp, valNom := vn } :
+      Model.{0, 0} smcSymbols) j, rfl⟩
+  | _, .svar x, _ => ⟨g _ x, rfl⟩
+  | _, .neg _, hφ => by cases hφ
+  | _, .or ψ₁ ψ₂, hφ => by
+    simp only [IsSMCTerm, Bool.or_eq_true] at hφ
+    rcases hφ with h₁ | h₂
+    · obtain ⟨w, hw⟩ := sat_isSMCTerm_exists vp vn g ψ₁ h₁
+      exact ⟨w, Or.inl hw⟩
+    · obtain ⟨w, hw⟩ := sat_isSMCTerm_exists vp vn g ψ₂ h₂
+      exact ⟨w, Or.inr hw⟩
+  | _, .atNom _ _, hφ => by cases hφ
+  | _, .bind _ _, hφ => by cases hφ
+  | _, .cons φ₁ φ₂, hφ => by
+    simp only [IsSMCTerm, Bool.and_eq_true] at hφ
+    obtain ⟨w₁, hw₁⟩ := sat_isSMCTerm_exists vp vn g φ₁ hφ.1
+    obtain ⟨w₂, hw₂⟩ := sat_isSMCTerm_exists vp vn g φ₂ hφ.2
+    exact ⟨(w₁, w₂), hw₁, hw₂⟩
+  | _, .appl op args, hφ => by
+    have ih := sat_isSMCTerm_exists vp vn g args
+    cases op with
+    | pdlOp => cases hφ
+    | plusNat => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨w'.1 + w'.2, w', hw', rfl⟩
+    | leNat => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨decide (w'.1 ≤ w'.2), w', hw', rfl⟩
+    | nat2AExp => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.nat w', w', hw', rfl⟩
+    | var2AExp => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.var w', w', hw', rfl⟩
+    | preInc => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.preInc w', w', hw', rfl⟩
+    | bool2BExp => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.bool w', w', hw', rfl⟩
+    | leBExp => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.le w'.1 w'.2, w', hw', rfl⟩
+    | assignStmt => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.assign w'.1 w'.2, w', hw', rfl⟩
+    | iteStmt => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.ite w'.1 w'.2.1 w'.2.2, w', hw', rfl⟩
+    | whileStmt => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.whileLoop w'.1 w'.2, w', hw', rfl⟩
+    | seqStmt => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.seq w'.1 w'.2, w', hw', rfl⟩
+    | pushNat => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨Sum.inl w'.1 :: w'.2, w', hw', rfl⟩
+    | pushBool => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨Sum.inr w'.1 :: w'.2, w', hw', rfl⟩
+    | setMem =>
+      obtain ⟨w', hw'⟩ := ih hφ
+      exact ⟨Function.update w'.1 w'.2.1 w'.2.2, w', hw', rfl⟩
+    | cStmt => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.stmt w', w', hw', rfl⟩
+    | cAExp => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.aexp w', w', hw', rfl⟩
+    | cBExp => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.bexp w', w', hw', rfl⟩
+    | cVar => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.var w', w', hw', rfl⟩
+    | cStore => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.store w', w', hw', rfl⟩
+    | pdlUnion => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.union w'.1 w'.2, w', hw', rfl⟩
+    | pdlSeq => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.seq w'.1 w'.2, w', hw', rfl⟩
+    | pdlStar => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨.star w', w', hw', rfl⟩
+    | mkConfig => obtain ⟨w', hw'⟩ := ih hφ; exact ⟨(w'.1, w'.2), w', hw', rfl⟩
 
 /-- Soundness and consistency of `smcAxioms`: every model based on `smcStandardFrame` belongs to
 $Fr(\Lambda_{\mathrm{SMC}})$. -/
@@ -1081,259 +1051,190 @@ theorem smcStandardFrame_mem_frClass (M : Model.{0, 0} smcSymbols)
   | aPlusNat n₁ n₂ =>
     rw [Sat.iff_iff]
     simp only [plusNat, natLit, Sat.appl_iff, Sat.cons_iff, Sat.nom_iff]
-    constructor
-    · rintro ⟨⟨a, b⟩, ⟨ha, hb⟩, hr⟩
-      simp only [smcStandardFrame] at ha hb
-      change w = a + b at hr
-      rw [hr, ha, hb]
-      rfl
-    · intro hw
-      exact ⟨(n₁, n₂), ⟨rfl, rfl⟩, hw⟩
+    refine ⟨fun ⟨⟨a, b⟩, ⟨ha, hb⟩, hr⟩ ↦ ?_, fun hw ↦ ⟨(n₁, n₂), ⟨rfl, rfl⟩, hw⟩⟩
+    simp only [smcStandardFrame] at ha hb
+    change w = a + b at hr; rw [hr, ha, hb]; rfl
   | aLeNat n₁ n₂ =>
     rw [Sat.iff_iff]
     simp only [leNat, natLit, boolLit, Sat.appl_iff, Sat.cons_iff, Sat.nom_iff]
-    constructor
-    · rintro ⟨⟨a, b⟩, ⟨ha, hb⟩, hr⟩
-      simp only [smcStandardFrame] at ha hb
-      change w = decide (a ≤ b) at hr
-      rw [hr, ha, hb]
-      rfl
-    · intro hw
-      exact ⟨(n₁, n₂), ⟨rfl, rfl⟩, hw⟩
+    refine ⟨fun ⟨⟨a, b⟩, ⟨ha, hb⟩, hr⟩ ↦ ?_, fun hw ↦ ⟨(n₁, n₂), ⟨rfl, rfl⟩, hw⟩⟩
+    simp only [smcStandardFrame] at ha hb
+    change w = decide (a ≤ b) at hr; rw [hr, ha, hb]; rfl
   | aBoolDichotomy B =>
     simp only [boolLit, atBool, Sat.imp_iff, Sat.or_iff, Sat.and_iff, Sat.nom_iff, Sat.atNom_iff]
-    intro hB
-    cases w with
-    | false => exact Or.inr ⟨rfl, hB⟩
-    | true => exact Or.inl ⟨rfl, hB⟩
+    intro hB; cases w <;> [exact Or.inr ⟨rfl, hB⟩; exact Or.inl ⟨rfl, hB⟩]
   | aBoolDistinct =>
     simp only [boolLit, atBool, Sat.neg_iff, Sat.atNom_iff, Sat.nom_iff]
     exact Bool.false_ne_true
   | aId vs mem x n =>
-    rw [Sat.imp_iff]
-    intro hCfg
+    rw [Sat.imp_iff]; intro hCfg
     simp only [mkConfig, setMem, varLit, natLit, Sat.appl_iff, Sat.cons_iff, Sat.nom_iff] at hCfg
     obtain ⟨⟨vsW, mW⟩, ⟨hvs, ⟨⟨m₀, xW, nW⟩, ⟨hm₀, hx, hn⟩, hmEq⟩⟩, hwEq⟩ := hCfg
     simp only [smcStandardFrame] at hx hn
-    change mW = Function.update m₀ xW nW at hmEq
-    change w = (vsW, mW) at hwEq
+    change mW = Function.update m₀ xW nW at hmEq; change w = (vsW, mW) at hwEq
     subst xW nW hmEq hwEq
     simp only [pdlOp, cVar, mkConfig, pushNat, setMem, varLit, natLit, Sat.appl_iff,
       Sat.cons_iff, Sat.nom_iff]
-    refine ⟨(.var x, (Sum.inl n :: vsW, Function.update m₀ x n)), ⟨⟨x, rfl, rfl⟩, ?_⟩, ?_⟩
-    · exact ⟨(Sum.inl n :: vsW, Function.update m₀ x n),
-        ⟨⟨(n, vsW), ⟨rfl, hvs⟩, rfl⟩, ⟨(m₀, x, n), ⟨hm₀, rfl, rfl⟩, rfl⟩⟩, rfl⟩
-    · change SemExec (.var x) (vsW, Function.update m₀ x n)
-        (Sum.inl n :: vsW, Function.update m₀ x n)
-      have hEval := SemExec.var vsW (Function.update m₀ x n) x
-      simpa only [Function.update_self] using hEval
+    refine ⟨(.var x, (Sum.inl n :: vsW, Function.update m₀ x n)), ⟨⟨x, rfl, rfl⟩,
+      ⟨(Sum.inl n :: vsW, Function.update m₀ x n),
+        ⟨⟨(n, vsW), ⟨rfl, hvs⟩, rfl⟩, ⟨(m₀, x, n), ⟨hm₀, rfl, rfl⟩, rfl⟩⟩, rfl⟩⟩, ?_⟩
+    change SemExec (.var x) (vsW, Function.update m₀ x n)
+      (Sum.inl n :: vsW, Function.update m₀ x n)
+    simpa only [Function.update_self] using SemExec.var vsW (Function.update m₀ x n) x
   | aVarAExp vs mem x n =>
-    rw [Sat.imp_iff]
-    intro hCfg
+    rw [Sat.imp_iff]; intro hCfg
     simp only [mkConfig, setMem, varLit, natLit, Sat.appl_iff, Sat.cons_iff, Sat.nom_iff] at hCfg
     obtain ⟨⟨vsW, mW⟩, ⟨hvs, ⟨⟨m₀, xW, nW⟩, ⟨hm₀, hx, hn⟩, hmEq⟩⟩, hwEq⟩ := hCfg
     simp only [smcStandardFrame] at hx hn
-    change mW = Function.update m₀ xW nW at hmEq
-    change w = (vsW, mW) at hwEq
+    change mW = Function.update m₀ xW nW at hmEq; change w = (vsW, mW) at hwEq
     subst xW nW hmEq hwEq
     simp only [pdlOp, cAExp, var2AExp, mkConfig, pushNat, setMem, varLit, natLit, Sat.appl_iff,
       Sat.cons_iff, Sat.nom_iff]
     refine ⟨(.aexp (.var x), (Sum.inl n :: vsW, Function.update m₀ x n)),
-      ⟨⟨.var x, ⟨x, rfl, rfl⟩, rfl⟩, ?_⟩, ?_⟩
-    · exact ⟨(Sum.inl n :: vsW, Function.update m₀ x n),
-        ⟨⟨(n, vsW), ⟨rfl, hvs⟩, rfl⟩, ⟨(m₀, x, n), ⟨hm₀, rfl, rfl⟩, rfl⟩⟩, rfl⟩
-    · change SemExec (.aexp (.var x)) (vsW, Function.update m₀ x n)
-        (Sum.inl n :: vsW, Function.update m₀ x n)
-      have hEval := SemExec.aexpVar vsW (Function.update m₀ x n) x
-      simpa only [Function.update_self] using hEval
+      ⟨⟨.var x, ⟨x, rfl, rfl⟩, rfl⟩,
+      ⟨(Sum.inl n :: vsW, Function.update m₀ x n),
+        ⟨⟨(n, vsW), ⟨rfl, hvs⟩, rfl⟩, ⟨(m₀, x, n), ⟨hm₀, rfl, rfl⟩, rfl⟩⟩, rfl⟩⟩, ?_⟩
+    change SemExec (.aexp (.var x)) (vsW, Function.update m₀ x n)
+      (Sum.inl n :: vsW, Function.update m₀ x n)
+    simpa only [Function.update_self] using SemExec.aexpVar vsW (Function.update m₀ x n) x
   | aPreInc vs mem x n =>
-    rw [Sat.imp_iff]
-    intro hCfg
+    rw [Sat.imp_iff]; intro hCfg
     simp only [mkConfig, setMem, varLit, natLit, Sat.appl_iff, Sat.cons_iff, Sat.nom_iff] at hCfg
     obtain ⟨⟨vsW, mW⟩, ⟨hvs, ⟨⟨m₀, xW, nW⟩, ⟨hm₀, hx, hn⟩, hmEq⟩⟩, hwEq⟩ := hCfg
     simp only [smcStandardFrame] at hx hn
-    change mW = Function.update m₀ xW nW at hmEq
-    change w = (vsW, mW) at hwEq
+    change mW = Function.update m₀ xW nW at hmEq; change w = (vsW, mW) at hwEq
     subst xW nW hmEq hwEq
     simp only [pdlOp, cAExp, preInc, mkConfig, pushNat, setMem, varLit, natLit, Sat.appl_iff,
       Sat.cons_iff, Sat.nom_iff]
     refine ⟨(.aexp (.preInc x), (Sum.inl (n + 1) :: vsW, Function.update m₀ x (n + 1))),
-      ⟨⟨.preInc x, ⟨x, rfl, rfl⟩, rfl⟩, ?_⟩, ?_⟩
-    · exact ⟨(Sum.inl (n + 1) :: vsW, Function.update m₀ x (n + 1)),
-        ⟨⟨(n + 1, vsW), ⟨rfl, hvs⟩, rfl⟩, ⟨(m₀, x, n + 1), ⟨hm₀, rfl, rfl⟩, rfl⟩⟩, rfl⟩
-    · change SemExec (.aexp (.preInc x)) (vsW, Function.update m₀ x n)
-        (Sum.inl (n + 1) :: vsW, Function.update m₀ x (n + 1))
-      have hEval := SemExec.aexpPreInc vsW (Function.update m₀ x n) x
-      simpa only [Function.update_self, Function.update_idem] using hEval
+      ⟨⟨.preInc x, ⟨x, rfl, rfl⟩, rfl⟩,
+      ⟨(Sum.inl (n + 1) :: vsW, Function.update m₀ x (n + 1)),
+        ⟨⟨(n + 1, vsW), ⟨rfl, hvs⟩, rfl⟩, ⟨(m₀, x, n + 1), ⟨hm₀, rfl, rfl⟩, rfl⟩⟩, rfl⟩⟩, ?_⟩
+    change SemExec (.aexp (.preInc x)) (vsW, Function.update m₀ x n)
+      (Sum.inl (n + 1) :: vsW, Function.update m₀ x (n + 1))
+    simpa only [Function.update_self, Function.update_idem] using
+      SemExec.aexpPreInc vsW (Function.update m₀ x n) x
   | aLeOp vs mem n₁ n₂ =>
-    rw [Sat.imp_iff]
-    intro hCfg
+    rw [Sat.imp_iff]; intro hCfg
     simp only [mkConfig, pushNat, natLit, Sat.appl_iff, Sat.cons_iff, Sat.nom_iff] at hCfg
     obtain ⟨⟨vsW, mW⟩, ⟨⟨⟨a₂, vs₁⟩, ⟨ha₂, ⟨⟨a₁, vs₀⟩, ⟨ha₁, hvs₀⟩, hvs₁⟩⟩, hvsW⟩, hmW⟩, hwEq⟩ :=
       hCfg
     simp only [smcStandardFrame] at ha₁ ha₂
-    change vs₁ = Sum.inl a₁ :: vs₀ at hvs₁
-    change vsW = Sum.inl a₂ :: vs₁ at hvsW
-    change w = (vsW, mW) at hwEq
-    subst a₁ a₂ hvs₁ hvsW hwEq
+    change vs₁ = Sum.inl a₁ :: vs₀ at hvs₁; change vsW = Sum.inl a₂ :: vs₁ at hvsW
+    change w = (vsW, mW) at hwEq; subst a₁ a₂ hvs₁ hvsW hwEq
     simp only [pdlOp, ctrlAtom, mkConfig, pushBool, boolLit, Sat.appl_iff, Sat.cons_iff,
       Sat.nom_iff]
-    refine ⟨(.atom .leOp, (Sum.inr (decide (n₁ ≤ n₂)) :: vs₀, mW)),
+    exact ⟨(.atom .leOp, (Sum.inr (decide (n₁ ≤ n₂)) :: vs₀, mW)),
       ⟨rfl, ⟨(Sum.inr (decide (n₁ ≤ n₂)) :: vs₀, mW),
-        ⟨⟨(decide (n₁ ≤ n₂), vs₀), ⟨rfl, hvs₀⟩, rfl⟩, hmW⟩, rfl⟩⟩, ?_⟩
-    exact SemExec.leOp vs₀ mW n₁ n₂
+        ⟨⟨(decide (n₁ ≤ n₂), vs₀), ⟨rfl, hvs₀⟩, rfl⟩, hmW⟩, rfl⟩⟩,
+      SemExec.leOp vs₀ mW n₁ n₂⟩
   | aLeBExp e₁ e₂ cfg =>
-    rw [Sat.imp_iff]
-    intro h
+    rw [Sat.imp_iff]; intro h
     simp only [pdlOp, cAExp, ctrlAtom, cBExp, leBExp, Sat.appl_iff, Sat.cons_iff,
       Sat.nom_iff] at h ⊢
     obtain ⟨⟨c₁, cfg₁⟩, ⟨⟨e₁W, he₁, hc₁⟩,
-      ⟨⟨c₂, cfg₂⟩, ⟨⟨e₂W, he₂, hc₂⟩,
-        ⟨⟨c₃, cfg₃⟩, ⟨hc₃, hcfg₃⟩, hr₃⟩⟩, hr₂⟩⟩, hr₁⟩ := h
+      ⟨⟨c₂, cfg₂⟩, ⟨⟨e₂W, he₂, hc₂⟩, ⟨⟨c₃, cfg₃⟩, ⟨hc₃, hcfg₃⟩, hr₃⟩⟩, hr₂⟩⟩, hr₁⟩ := h
     simp only [smcStandardFrame] at hc₃
-    change c₁ = .aexp e₁W at hc₁
-    change c₂ = .aexp e₂W at hc₂
-    subst hc₁ hc₂ hc₃
+    change c₁ = .aexp e₁W at hc₁; change c₂ = .aexp e₂W at hc₂; subst hc₁ hc₂ hc₃
     exact ⟨(.bexp (.le e₁W e₂W), cfg₃),
-      ⟨⟨.le e₁W e₂W, ⟨(e₁W, e₂W), ⟨he₁, he₂⟩, rfl⟩, rfl⟩, hcfg₃⟩,
-      SemExec.bexpLe hr₁ hr₂ hr₃⟩
+      ⟨⟨.le e₁W e₂W, ⟨(e₁W, e₂W), ⟨he₁, he₂⟩, rfl⟩, rfl⟩, hcfg₃⟩, SemExec.bexpLe hr₁ hr₂ hr₃⟩
   | aStore vs mem x n =>
-    rw [Sat.imp_iff]
-    intro hCfg
+    rw [Sat.imp_iff]; intro hCfg
     simp only [mkConfig, pushNat, natLit, Sat.appl_iff, Sat.cons_iff, Sat.nom_iff] at hCfg
     obtain ⟨⟨vsW, mW⟩, ⟨⟨⟨a, vs₀⟩, ⟨ha, hvs₀⟩, hvsW⟩, hmW⟩, hwEq⟩ := hCfg
     simp only [smcStandardFrame] at ha
-    change vsW = Sum.inl a :: vs₀ at hvsW
-    change w = (vsW, mW) at hwEq
-    subst a hvsW hwEq
+    change vsW = Sum.inl a :: vs₀ at hvsW; change w = (vsW, mW) at hwEq; subst a hvsW hwEq
     simp only [pdlOp, cStore, mkConfig, setMem, varLit, natLit, Sat.appl_iff, Sat.cons_iff,
       Sat.nom_iff]
-    refine ⟨(.store x, (vs₀, Function.update mW x n)),
+    exact ⟨(.store x, (vs₀, Function.update mW x n)),
       ⟨⟨x, rfl, rfl⟩, ⟨(vs₀, Function.update mW x n),
-        ⟨hvs₀, ⟨(mW, x, n), ⟨hmW, rfl, rfl⟩, rfl⟩⟩, rfl⟩⟩, ?_⟩
-    exact SemExec.store vs₀ mW x n
+        ⟨hvs₀, ⟨(mW, x, n), ⟨hmW, rfl, rfl⟩, rfl⟩⟩, rfl⟩⟩, SemExec.store vs₀ mW x n⟩
   | aAssign x e cfg =>
-    rw [Sat.imp_iff]
-    intro h
+    rw [Sat.imp_iff]; intro h
     simp only [pdlOp, cAExp, cStore, cStmt, assignStmt, Sat.appl_iff, Sat.cons_iff] at h ⊢
     obtain ⟨⟨c₁, cfg₁⟩, ⟨⟨eW, he, hc₁⟩, ⟨⟨c₂, cfg₂⟩, ⟨⟨xW, hx, hc₂⟩, hcfg₂⟩, hr₂⟩⟩, hr₁⟩ := h
-    change c₁ = .aexp eW at hc₁
-    change c₂ = .store xW at hc₂
-    subst hc₁ hc₂
+    change c₁ = .aexp eW at hc₁; change c₂ = .store xW at hc₂; subst hc₁ hc₂
     exact ⟨(.stmt (.assign xW eW), cfg₂),
-      ⟨⟨.assign xW eW, ⟨(xW, eW), ⟨hx, he⟩, rfl⟩, rfl⟩, hcfg₂⟩,
-      SemExec.stmtAssign hr₁ hr₂⟩
+      ⟨⟨.assign xW eW, ⟨(xW, eW), ⟨hx, he⟩, rfl⟩, rfl⟩, hcfg₂⟩, SemExec.stmtAssign hr₁ hr₂⟩
   | aSkip cfg =>
-    rw [Sat.imp_iff]
-    intro h
+    rw [Sat.imp_iff]; intro h
     simp only [pdlOp, cStmt, skipStmt, Sat.appl_iff, Sat.cons_iff, Sat.nom_iff]
     exact ⟨(.stmt .skip, w), ⟨⟨.skip, rfl, rfl⟩, h⟩, SemExec.stmtSkip w⟩
   | aSeq s₁ s₂ cfg =>
-    rw [Sat.imp_iff]
-    intro h
+    rw [Sat.imp_iff]; intro h
     simp only [pdlOp, cStmt, seqStmt, Sat.appl_iff, Sat.cons_iff] at h ⊢
     obtain ⟨⟨c₁, cfg₁⟩, ⟨⟨s₁W, hs₁, hc₁⟩, ⟨⟨c₂, cfg₂⟩, ⟨⟨s₂W, hs₂, hc₂⟩, hcfg₂⟩, hr₂⟩⟩, hr₁⟩ := h
-    change c₁ = .stmt s₁W at hc₁
-    change c₂ = .stmt s₂W at hc₂
-    subst hc₁ hc₂
+    change c₁ = .stmt s₁W at hc₁; change c₂ = .stmt s₂W at hc₂; subst hc₁ hc₂
     exact ⟨(.stmt (.seq s₁W s₂W), cfg₂),
-      ⟨⟨.seq s₁W s₂W, ⟨(s₁W, s₂W), ⟨hs₁, hs₂⟩, rfl⟩, rfl⟩, hcfg₂⟩,
-      SemExec.stmtSeq hr₁ hr₂⟩
+      ⟨⟨.seq s₁W s₂W, ⟨(s₁W, s₂W), ⟨hs₁, hs₂⟩, rfl⟩, rfl⟩, hcfg₂⟩, SemExec.stmtSeq hr₁ hr₂⟩
   | aPopTrue vs mem =>
-    rw [Sat.imp_iff]
-    intro hCfg
+    rw [Sat.imp_iff]; intro hCfg
     simp only [mkConfig, pushBool, boolLit, Sat.appl_iff, Sat.cons_iff, Sat.nom_iff] at hCfg
     obtain ⟨⟨vsW, mW⟩, ⟨⟨⟨bW, vs₀⟩, ⟨hb, hvs₀⟩, hvsW⟩, hmW⟩, hwEq⟩ := hCfg
     simp only [smcStandardFrame] at hb
-    change vsW = Sum.inr bW :: vs₀ at hvsW
-    change w = (vsW, mW) at hwEq
-    subst hb hvsW hwEq
+    change vsW = Sum.inr bW :: vs₀ at hvsW; change w = (vsW, mW) at hwEq; subst hb hvsW hwEq
     simp only [pdlOp, ctrlAtom, mkConfig, Sat.appl_iff, Sat.cons_iff, Sat.nom_iff]
     exact ⟨(.atom .popTrue, (vs₀, mW)), ⟨rfl, ⟨(vs₀, mW), ⟨hvs₀, hmW⟩, rfl⟩⟩,
       SemExec.popTrue vs₀ mW⟩
   | aPopFalse vs mem =>
-    rw [Sat.imp_iff]
-    intro hCfg
+    rw [Sat.imp_iff]; intro hCfg
     simp only [mkConfig, pushBool, boolLit, Sat.appl_iff, Sat.cons_iff, Sat.nom_iff] at hCfg
     obtain ⟨⟨vsW, mW⟩, ⟨⟨⟨bW, vs₀⟩, ⟨hb, hvs₀⟩, hvsW⟩, hmW⟩, hwEq⟩ := hCfg
     simp only [smcStandardFrame] at hb
-    change vsW = Sum.inr bW :: vs₀ at hvsW
-    change w = (vsW, mW) at hwEq
-    subst hb hvsW hwEq
+    change vsW = Sum.inr bW :: vs₀ at hvsW; change w = (vsW, mW) at hwEq; subst hb hvsW hwEq
     simp only [pdlOp, ctrlAtom, mkConfig, Sat.appl_iff, Sat.cons_iff, Sat.nom_iff]
     exact ⟨(.atom .popFalse, (vs₀, mW)), ⟨rfl, ⟨(vs₀, mW), ⟨hvs₀, hmW⟩, rfl⟩⟩,
       SemExec.popFalse vs₀ mW⟩
   | aPDLSeq α β cfg =>
-    rw [Sat.imp_iff]
-    intro h
+    rw [Sat.imp_iff]; intro h
     simp only [pdlOp, pdlSeq, Sat.appl_iff, Sat.cons_iff] at h ⊢
     obtain ⟨⟨αW, cfg₁⟩, ⟨hα, ⟨⟨βW, cfg₂⟩, ⟨hβ, hcfg₂⟩, hr₂⟩⟩, hr₁⟩ := h
     exact ⟨(.seq αW βW, cfg₂), ⟨⟨(αW, βW), ⟨hα, hβ⟩, rfl⟩, hcfg₂⟩, SemExec.seq hr₁ hr₂⟩
-  | aPDLUnionL α β cfg =>
-    rw [Sat.imp_iff]
-    intro h
+  | aPDLUnionL α β hβ cfg =>
+    rw [Sat.imp_iff]; intro h
     simp only [pdlOp, pdlUnion, Sat.appl_iff, Sat.cons_iff] at h ⊢
     obtain ⟨⟨αW, cfg₁⟩, ⟨hα, hcfg₁⟩, hr⟩ := h
-    exact ⟨(.union αW β, cfg₁),
-      ⟨⟨(αW, β), ⟨hα, sat_semCtrl_self vp' vn' g β⟩, rfl⟩, hcfg₁⟩,
-      SemExec.unionL hr⟩
-  | aPDLUnionR α β cfg =>
-    rw [Sat.imp_iff]
-    intro h
+    obtain ⟨βW, hβW⟩ := sat_isSMCTerm_exists vp' vn' g β hβ
+    exact ⟨(.union αW βW, cfg₁), ⟨⟨(αW, βW), ⟨hα, hβW⟩, rfl⟩, hcfg₁⟩, SemExec.unionL hr⟩
+  | aPDLUnionR α β hα cfg =>
+    rw [Sat.imp_iff]; intro h
     simp only [pdlOp, pdlUnion, Sat.appl_iff, Sat.cons_iff] at h ⊢
     obtain ⟨⟨βW, cfg₁⟩, ⟨hβ, hcfg₁⟩, hr⟩ := h
-    exact ⟨(.union α βW, cfg₁),
-      ⟨⟨(α, βW), ⟨sat_semCtrl_self vp' vn' g α, hβ⟩, rfl⟩, hcfg₁⟩,
-      SemExec.unionR hr⟩
+    obtain ⟨αW, hαW⟩ := sat_isSMCTerm_exists vp' vn' g α hα
+    exact ⟨(.union αW βW, cfg₁), ⟨⟨(αW, βW), ⟨hαW, hβ⟩, rfl⟩, hcfg₁⟩, SemExec.unionR hr⟩
   | aIfDecomp b s₁ s₂ cfg =>
-    rw [Sat.imp_iff]
-    intro h
+    rw [Sat.imp_iff]; intro h
     simp only [pdlOp, pdlSeq, pdlUnion, cBExp, cStmt, ctrlAtom, iteStmt, Sat.appl_iff,
       Sat.cons_iff, Sat.nom_iff] at h ⊢
-    obtain ⟨⟨ctrlW, cfg₁⟩,
-      ⟨⟨⟨cBW, cBranch⟩, ⟨⟨bW, hbW, hcB⟩,
-        ⟨⟨cTrue, cFalse⟩,
-          ⟨⟨⟨pT, cS₁⟩, ⟨hpT, ⟨s₁W, hs₁W, hcS₁⟩⟩, hcTrue⟩,
-           ⟨⟨pF, cS₂⟩, ⟨hpF, ⟨s₂W, hs₂W, hcS₂⟩⟩, hcFalse⟩⟩,
-          hcBranch⟩⟩, hctrlW⟩,
-       hcfg₁⟩, hr⟩ := h
+    obtain ⟨⟨ctrlW, cfg₁⟩, ⟨⟨⟨cBW, cBranch⟩, ⟨⟨bW, hbW, hcB⟩,
+      ⟨⟨cTrue, cFalse⟩, ⟨⟨⟨pT, cS₁⟩, ⟨hpT, ⟨s₁W, hs₁W, hcS₁⟩⟩, hcTrue⟩,
+        ⟨⟨pF, cS₂⟩, ⟨hpF, ⟨s₂W, hs₂W, hcS₂⟩⟩, hcFalse⟩⟩, hcBranch⟩⟩, hctrlW⟩, hcfg₁⟩, hr⟩ := h
     simp only [smcStandardFrame] at hpT hpF
-    change cBW = .bexp bW at hcB
-    change cS₁ = .stmt s₁W at hcS₁
-    change cS₂ = .stmt s₂W at hcS₂
-    change cTrue = .seq pT cS₁ at hcTrue
-    change cFalse = .seq pF cS₂ at hcFalse
-    change cBranch = .union cTrue cFalse at hcBranch
-    change ctrlW = .seq cBW cBranch at hctrlW
+    change cBW = .bexp bW at hcB; change cS₁ = .stmt s₁W at hcS₁; change cS₂ = .stmt s₂W at hcS₂
+    change cTrue = .seq pT cS₁ at hcTrue; change cFalse = .seq pF cS₂ at hcFalse
+    change cBranch = .union cTrue cFalse at hcBranch; change ctrlW = .seq cBW cBranch at hctrlW
     subst hpT hpF hcB hcS₁ hcS₂ hcTrue hcFalse hcBranch hctrlW
     exact ⟨(.stmt (.ite bW s₁W s₂W), cfg₁),
       ⟨⟨.ite bW s₁W s₂W, ⟨(bW, s₁W, s₂W), ⟨hbW, hs₁W, hs₂W⟩, rfl⟩, rfl⟩, hcfg₁⟩,
       SemExec.stmtIte hr⟩
   | aMemSwap mem x y hne n₁ n₂ =>
-    rw [Sat.imp_iff]
-    intro h
+    rw [Sat.imp_iff]; intro h
     simp only [setMem, varLit, natLit, Sat.appl_iff, Sat.cons_iff, Sat.nom_iff] at h ⊢
     obtain ⟨⟨m₁, yW, n₂W⟩, ⟨⟨⟨m₀, xW, n₁W⟩, ⟨hm₀, hx, hn₁⟩, hm₁⟩, hy, hn₂⟩, hwEq⟩ := h
     simp only [smcStandardFrame] at hx hy hn₁ hn₂
-    change m₁ = Function.update m₀ xW n₁W at hm₁
-    change w = Function.update m₁ yW n₂W at hwEq
+    change m₁ = Function.update m₀ xW n₁W at hm₁; change w = Function.update m₁ yW n₂W at hwEq
     subst xW yW n₁W n₂W hm₁ hwEq
     refine ⟨(Function.update m₀ y n₂, x, n₁),
       ⟨⟨(m₀, y, n₂), ⟨hm₀, rfl, rfl⟩, rfl⟩, rfl, rfl⟩, ?_⟩
-    change Function.update (Function.update m₀ x n₁) y n₂ =
-      Function.update (Function.update m₀ y n₂) x n₁
     exact Function.update_comm hne n₁ n₂ m₀
   | aMemOverwrite mem x n₁ n₂ =>
-    rw [Sat.imp_iff]
-    intro h
+    rw [Sat.imp_iff]; intro h
     simp only [setMem, varLit, natLit, Sat.appl_iff, Sat.cons_iff, Sat.nom_iff] at h ⊢
     obtain ⟨⟨m₁, x₂W, n₂W⟩, ⟨⟨⟨m₀, x₁W, n₁W⟩, ⟨hm₀, hx₁, hn₁⟩, hm₁⟩, hx₂, hn₂⟩, hwEq⟩ := h
     simp only [smcStandardFrame] at hx₁ hx₂ hn₁ hn₂
-    change m₁ = Function.update m₀ x₁W n₁W at hm₁
-    change w = Function.update m₁ x₂W n₂W at hwEq
+    change m₁ = Function.update m₀ x₁W n₁W at hm₁; change w = Function.update m₁ x₂W n₂W at hwEq
     subst x₁W x₂W n₁W n₂W hm₁ hwEq
     refine ⟨(m₀, x, n₂), ⟨hm₀, rfl, rfl⟩, ?_⟩
-    change Function.update (Function.update m₀ x n₁) x n₂ = Function.update m₀ x n₂
     exact Function.update_idem n₁ n₂ m₀
 
 /-- Semantic correctness of `swapPgm` on the standard Plotkin SMC frame, obtained by combining
@@ -1362,6 +1263,201 @@ theorem incrementMaxCorrect_semantic {vs : SMCForm .valStack} {mem : SMCForm .me
             (setMem (setMem (setMem mem (varLit x) (natLit 3)) (varLit aux) (natLit 0))
               (varLit y) (natLit 0))))) :=
   soundness (incrementMaxCorrect neq1 neq2 neq3) M (smcStandardFrame_mem_frClass M hfr)
+
+/-! ### Counterexamples for Unguarded Section 4.2 Statements -/
+
+private abbrev smcCounterModel (m₀ : String → ℕ) (v₀ : String) : Model.{0, 0} smcSymbols where
+  fr := smcStandardFrame
+  valProp := fun _ ↦ ∅
+  valNom := fun {s} _ ↦
+    match s with
+    | .nat => 0
+    | .bool => false
+    | .var => v₀
+    | .aexp => .nat 0
+    | .bexp => .bool false
+    | .stmt => .skip
+    | .valStack => []
+    | .mem => m₀
+    | .ctrlStack => .stmt .skip
+    | .config => ([], m₀)
+
+/-- Counterexample showing why `SMCAxiom.aPDLUnionL` requires the `IsSMCTerm` guard on `β`:
+under Table 1 semantics, an unsatisfiable formula `β` makes `pdlUnion α β` and hence
+`pdlOp (pdlUnion α β) cfg` unsatisfiable on `smcStandardFrame`. -/
+theorem aPDLUnionL_unrestricted_unsound :
+    let α : SMCForm .ctrlStack := cStmt skipStmt
+    let β : SMCForm .ctrlStack := FormL.and (.prop "p") (.neg (.prop "p"))
+    let cfg : SMCForm .config := .nom (.nom "cfg")
+    ∃ M : Model.{0, 0} smcSymbols, M.fr = smcStandardFrame ∧
+      ¬ ValidInModel M ((pdlOp α cfg).imp (pdlOp (pdlUnion α β) cfg)) := by
+  let M := smcCounterModel (fun _ ↦ 0) ""
+  refine ⟨M, rfl, fun hVal ↦ ?_⟩
+  let g : Assignment smcSymbols smcStandardFrame := fun s _ ↦ (smcStandardFrame.wNonempty s).some
+  have hAt := hVal g ([], fun _ ↦ 0)
+  rw [Sat.imp_iff] at hAt
+  have hLhs : Sat M g (pdlOp (cStmt skipStmt) (.nom (.nom "cfg"))) ([], fun _ ↦ 0) :=
+    ⟨(.stmt .skip, ([], fun _ ↦ 0)), ⟨⟨.skip, rfl, rfl⟩, rfl⟩, SemExec.stmtSkip ([], fun _ ↦ 0)⟩
+  obtain ⟨⟨_, _⟩, ⟨⟨⟨_, _⟩, ⟨_, hBot⟩, _⟩, _⟩, _⟩ := hAt hLhs
+  simp only [Sat.and_iff, Sat.prop_iff, Sat.neg_iff] at hBot
+  exact hBot.2 hBot.1
+
+/-- Counterexample showing why `SMC.conditional` requires `IsSMCTerm` on its branch statements:
+if `s₂` is unsatisfiable, all three hypotheses of `conditional` remain derivable (when the false
+branch is unreachable) while the conclusion fails on `smcStandardFrame`. -/
+theorem conditional_unrestricted_unsound :
+    let vs : SMCForm .valStack := .nom (.nom "vs")
+    let mem : SMCForm .mem := .nom (.nom "mem")
+    let φ : SMCForm .config :=
+      mkConfig vs (setMem (setMem mem (varLit "x") (natLit 0)) (varLit "y") (natLit 2))
+    let b : SMCForm .bexp := leBExp (var2AExp (varLit "x")) (preInc (varLit "y"))
+    let B : SMCForm .bool := boolLit true
+    let mAfterIncSwap : SMCForm .mem :=
+      setMem (setMem mem (varLit "y") (natLit 3)) (varLit "x") (natLit 0)
+    let χ : SMCForm .config := mkConfig vs mAfterIncSwap
+    let s₁ : SMCForm .stmt := skipStmt
+    let s₂ : SMCForm .stmt := FormL.and (.prop "p") (.neg (.prop "p"))
+    Nonempty (SMCProof (φ.imp (pdlOp (cBExp b) (mkConfig (pushBool B vs) mAfterIncSwap)))) ∧
+    Nonempty (SMCProof (((mkConfig vs mAfterIncSwap).and (atBool .config true B)).imp
+      (pdlOp (cStmt s₁) χ))) ∧
+    Nonempty (SMCProof (((mkConfig vs mAfterIncSwap).and (atBool .config false B)).imp
+      (pdlOp (cStmt s₂) χ))) ∧
+    ∃ M : Model.{0, 0} smcSymbols, M.fr = smcStandardFrame ∧
+      ¬ ValidInModel M (φ.imp (pdlOp (cStmt (iteStmt b s₁ s₂)) χ)) := by
+  let vs : SMCForm .valStack := .nom (.nom "vs")
+  let mem : SMCForm .mem := .nom (.nom "mem")
+  let mInit := setMem (setMem mem (varLit "x") (natLit 0)) (varLit "y") (natLit 2)
+  let mAfterIncSwap := setMem (setMem mem (varLit "y") (natLit 3)) (varLit "x") (natLit 0)
+  let φ : SMCForm .config := mkConfig vs mInit
+  let b : SMCForm .bexp := leBExp (var2AExp (varLit "x")) (preInc (varLit "y"))
+  let B : SMCForm .bool := boolLit true
+  let χ : SMCForm .config := mkConfig vs mAfterIncSwap
+  let s₁ : SMCForm .stmt := skipStmt
+  let s₂ : SMCForm .stmt := FormL.and (.prop "p") (.neg (.prop "p"))
+  have hCond := incrementMaxCondProof (vs := vs) (mem := mem) (by decide : ("x" : String) ≠ "y")
+  have h2 : SMCProof (((mkConfig vs mAfterIncSwap).and (atBool .config true B)).imp
+      (pdlOp (cStmt s₁) χ)) :=
+    Proof.impTrans
+      (.prop (by intro v; simp only [FormL.propEval_imp, FormL.propEval_and]; tauto))
+      (ofAxiom (.aSkip χ))
+  have h3 : SMCProof (((mkConfig vs mAfterIncSwap).and (atBool .config false B)).imp
+      (pdlOp (cStmt s₂) χ)) :=
+    .mp (.prop (by
+      intro v; simp only [FormL.propEval_imp, FormL.propEval_and, FormL.propEval_neg]; tauto))
+      (ofAxiom .aBoolDistinct)
+  let M := smcCounterModel (fun _ ↦ 0) ""
+  refine ⟨⟨hCond⟩, ⟨h2⟩, ⟨h3⟩, M, rfl, fun hVal ↦ ?_⟩
+  let g : Assignment smcSymbols smcStandardFrame := fun s _ ↦ (smcStandardFrame.wNonempty s).some
+  let w₀ : SemConfig := ([], Function.update (Function.update (fun _ ↦ 0) "x" 0) "y" 2)
+  have hAt := hVal g w₀
+  rw [Sat.imp_iff] at hAt
+  have hPre : Sat M g φ w₀ :=
+    ⟨([], w₀.2), ⟨rfl, ⟨(Function.update (fun _ ↦ 0) "x" 0, "y", 2),
+      ⟨⟨((fun _ ↦ 0), "x", 0), ⟨rfl, rfl, rfl⟩, rfl⟩, rfl, rfl⟩, rfl⟩⟩, rfl⟩
+  obtain ⟨⟨_, _⟩, ⟨⟨_, ⟨⟨_, _, _⟩, ⟨_, _, hBot⟩, _⟩, _⟩, _⟩, _⟩ := hAt hPre
+  simp only [Sat.and_iff, Sat.prop_iff, Sat.neg_iff] at hBot
+  exact hBot.2 hBot.1
+
+private theorem semExec_incrementMax_aux_zero {vs : List SemVal} {m : String → ℕ}
+    {cOut : SemConfig} (hmx : m "x" = 0) (hmy : m "y" = 2)
+    (hExec : SemExec (.stmt (incrementMaxStmt "x" "y" "aux")) (vs, m) cOut) :
+    cOut.2 "aux" = 0 := by
+  cases hExec with | stmtIte h1 => cases h1 with | seq hBexp hBranch =>
+  cases hBexp with | bexpLe hE1 hE2 hLe =>
+  cases hE1; cases hE2; cases hLe
+  rw [hmx, hmy] at hBranch
+  cases hBranch with
+  | unionL hT => cases hT with | seq hP hSw =>
+    cases hP; cases hSw with | stmtSeq h1 h23 =>
+    cases h1 with | stmtAssign a1 s1 => cases a1; cases s1; cases h23 with | stmtSeq h2 h3 =>
+    cases h2 with | stmtAssign a2 s2 => cases a2; cases s2; cases h3 with | stmtAssign a3 s3 =>
+    cases a3; cases s3; simp [Function.update, hmx]
+  | unionR hF => cases hF with | seq hP _ => cases hP
+
+/-- Counterexample showing the paper's literal `ifCorr` post-state (without tracking `aux ↦ 0`)
+fails on `smcStandardFrame` when `aux` starts with a non-zero value. -/
+theorem ifCorr_literal_unsound :
+    let vs : SMCForm .valStack := .nom (.nom "vs")
+    let mem : SMCForm .mem := .nom (.nom "mem")
+    ∃ M : Model.{0, 0} smcSymbols, M.fr = smcStandardFrame ∧
+      ¬ ValidInModel M
+        ((mkConfig vs (setMem (setMem mem (varLit "x") (natLit 0)) (varLit "y") (natLit 2))).imp
+          (pdlOp (cStmt (incrementMax (varLit "x") (varLit "y") (varLit "aux")))
+            (mkConfig vs
+              (setMem (setMem mem (varLit "x") (natLit 3)) (varLit "y") (natLit 0))))) := by
+  let m₀ : String → ℕ := fun k ↦ if k = "aux" then 1 else 0
+  let M := smcCounterModel m₀ ""
+  refine ⟨M, rfl, fun hVal ↦ ?_⟩
+  let g : Assignment smcSymbols smcStandardFrame := fun s _ ↦ (smcStandardFrame.wNonempty s).some
+  let mInit : String → ℕ := Function.update (Function.update m₀ "x" 0) "y" 2
+  have hAt := hVal g ([], mInit)
+  rw [Sat.imp_iff] at hAt
+  have hPre : Sat M g
+      (mkConfig (.nom (.nom "vs"))
+        (setMem (setMem (.nom (.nom "mem")) (varLit "x") (natLit 0)) (varLit "y") (natLit 2)))
+      ([], mInit) :=
+    ⟨([], mInit), ⟨rfl, ⟨(Function.update m₀ "x" 0, "y", 2),
+      ⟨⟨(m₀, "x", 0), ⟨rfl, rfl, rfl⟩, rfl⟩, rfl, rfl⟩, rfl⟩⟩, rfl⟩
+  obtain ⟨⟨cW, cfgOut⟩, ⟨hcW, hCfgOut⟩, hExec⟩ := hAt hPre
+  simp only [cStmt, incrementMax, iteStmt, leBExp, var2AExp, preInc, swapPgm, seqStmt,
+    assignStmt, skipStmt, varLit, Sat.appl_iff, Sat.cons_iff, Sat.nom_iff] at hcW
+  rcases hcW with ⟨sW, ⟨⟨bW, s₁W, s₂W⟩, ⟨⟨⟨e₁W, e₂W⟩, ⟨⟨x₁, hx₁, he₁⟩, ⟨y₁, hy₁, he₂⟩⟩, hb⟩,
+    ⟨⟨s₁₁, s₁₂⟩, ⟨⟨⟨a₁, e₁'⟩, ⟨ha₁, ⟨x₂, hx₂, he₁'⟩⟩, hs₁₁⟩,
+      ⟨⟨s₂₁, s₂₂⟩, ⟨⟨⟨x₃, e₂'⟩, ⟨hx₃, ⟨y₂, hy₂, he₂'⟩⟩, hs₂₁⟩,
+        ⟨⟨y₃, e₃'⟩, ⟨hy₃, ⟨a₂, ha₂, he₃'⟩⟩, hs₂₂⟩⟩, hs₁₂⟩⟩, hs₁⟩, hs₂⟩, hs⟩, hcEq⟩
+  change e₁W = .var x₁ at he₁; change e₂W = .preInc y₁ at he₂; change bW = .le e₁W e₂W at hb
+  change e₁' = .var x₂ at he₁'; change s₁₁ = .assign a₁ e₁' at hs₁₁
+  change e₂' = .var y₂ at he₂'; change s₂₁ = .assign x₃ e₂' at hs₂₁
+  change e₃' = .var a₂ at he₃'; change s₂₂ = .assign y₃ e₃' at hs₂₂
+  change s₁₂ = .seq s₂₁ s₂₂ at hs₁₂; change s₁W = .seq s₁₁ s₁₂ at hs₁
+  change sW = .ite bW s₁W s₂W at hs; change cW = .stmt sW at hcEq
+  subst hx₁ hy₁ ha₁ hx₂ hx₃ hy₂ hy₃ ha₂ hs₂
+  subst he₁ he₂ hb he₁' hs₁₁ he₂' hs₂₁ he₃' hs₂₂ hs₁₂ hs₁ hs hcEq
+  have hAux0 : cfgOut.2 "aux" = 0 := by
+    apply semExec_incrementMax_aux_zero (m := mInit) (vs := [])
+    · simp [mInit, Function.update]
+    · simp [mInit]
+    · exact hExec
+  simp only [mkConfig, setMem, varLit, natLit, Sat.appl_iff, Sat.cons_iff, Sat.nom_iff] at hCfgOut
+  rcases hCfgOut with ⟨⟨vsO, mO⟩, ⟨_, ⟨⟨m₁, yW, n₂⟩,
+    ⟨⟨⟨m₂, xW, n₁⟩, ⟨hm₂, hxW, hn₁⟩, hm₁⟩, hyW, hn₂⟩, hmO⟩⟩, hcfgEq⟩
+  change m₂ = m₀ at hm₂; change m₁ = Function.update m₂ xW n₁ at hm₁
+  change mO = Function.update m₁ yW n₂ at hmO; change cfgOut = (vsO, mO) at hcfgEq
+  subst hxW hyW hn₁ hn₂ hm₂ hm₁ hmO hcfgEq
+  simp only [Function.update, m₀] at hAux0
+  cases hAux0
+
+/-- Counterexample showing why `SMCAxiom.aMemSwap` requires distinct `String` constant nominals
+`varLit x, varLit y` (`x ≠ y`) rather than arbitrary `x ≠ y : SMCForm .var`: distinct non-constant
+nominals can alias the same variable in a model. -/
+theorem memSwap_nonCtNom_unsound :
+    let x : SMCForm .var := .nom (.nom "v1")
+    let y : SMCForm .var := .nom (.nom "v2")
+    let mem : SMCForm .mem := .nom (.nom "mem")
+    x ≠ y ∧
+    ∃ M : Model.{0, 0} smcSymbols, M.fr = smcStandardFrame ∧
+      ¬ ValidInModel M
+        ((setMem (setMem mem x (natLit 0)) y (natLit 2)).imp
+          (setMem (setMem mem y (natLit 2)) x (natLit 0))) := by
+  refine ⟨(by intro h; simp at h), smcCounterModel (fun _ ↦ 0) "a", rfl, fun hVal ↦ ?_⟩
+  let M := smcCounterModel (fun _ ↦ 0) "a"
+  let g : Assignment smcSymbols smcStandardFrame := fun s _ ↦ (smcStandardFrame.wNonempty s).some
+  let w : String → ℕ := Function.update (Function.update (fun _ ↦ 0) "a" 0) "a" 2
+  have hAt := hVal g w
+  rw [Sat.imp_iff] at hAt
+  have hLhs : Sat M g
+      (setMem (setMem (.nom (.nom "mem")) (.nom (.nom "v1")) (natLit 0))
+        (.nom (.nom "v2")) (natLit 2)) w :=
+    ⟨(Function.update (fun _ ↦ 0) "a" 0, "a", 2),
+      ⟨⟨((fun _ ↦ 0), "a", 0), ⟨rfl, rfl, rfl⟩, rfl⟩, rfl, rfl⟩, rfl⟩
+  obtain ⟨⟨m₁, xW, n₁W⟩, ⟨⟨⟨m₀, yW, n₂W⟩, ⟨hm₀, hyW, hn₂⟩, hm₁⟩, hxW, hn₁⟩, hwEq⟩ := hAt hLhs
+  change m₁ = Function.update m₀ yW n₂W at hm₁
+  change w = Function.update m₁ xW n₁W at hwEq
+  subst hm₀ hyW hn₂ hxW hn₁ hm₁
+  have hwA := congrFun hwEq "a"
+  simp only [w, Function.update, Model.evalNom_nom] at hwA
+  change 2 = 0 at hwA
+  cases hwA
 
 end SMC
 

@@ -1242,5 +1242,9 @@ theorem refHillCoeffs_local_mildSol_witness :
     isNonnegDensity_unitIntervalDensity isNonnegDensity_unitIntervalDensity hM0 hτ.le le_rfl
   exact ⟨τ, hτ, P, W, hsol, hsol.at_zero hτ.le⟩
 
+attribute [nolint defsWithUnderscore]
+  mildSourceP mildRHS_P mildRHS_W IsMildSolOn IsGlobalMildSol
+  nonnegHorizonBall picardPairEval picardMap picardLipConst
+
 end Papers.arxiv_2603_12713
 

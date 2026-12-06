@@ -58,7 +58,7 @@ lines 196--205).
 ## Source correspondence
 
 * `Efron-Stein.tex`:
-  - Proof of `\label{thm: finite support}`, Part 2 (line 196): circulation polytope,
+  - Proof of Theorem 5, Part 2 (line 196): circulation polytope,
     Krein--Milman characterization, and convex decomposition into simple cycle laws.
   - Remark 1 (lines 199--205): length-at-most-`2` decomposition for symmetric/exchangeable pairs.
 
@@ -67,7 +67,7 @@ lines 196--205).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05388
 

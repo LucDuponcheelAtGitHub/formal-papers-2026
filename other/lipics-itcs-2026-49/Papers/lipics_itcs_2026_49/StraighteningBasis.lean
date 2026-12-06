@@ -1152,4 +1152,8 @@ theorem proposition_20_determinantalIdeal_span (R : Type*) [CommRing R] (n m r :
     rintro _ ⟨⟨σ, ⟨⟨S, T⟩, _⟩⟩, hr, rfl⟩
     exact bideterminant_mem_determinantalIdeal_of_le R hr S T
 
+attribute [nolint defsWithUnderscore]
+  AvoidVar StdBitableau bideProd elemProdLeft elemProdRight listLexLe pairExp
+  standardBideterminantBasis
+
 end Papers.lipics_itcs_2026_49

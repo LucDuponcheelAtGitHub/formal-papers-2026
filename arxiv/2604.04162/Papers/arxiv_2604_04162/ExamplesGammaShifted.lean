@@ -431,7 +431,7 @@ theorem gammaRightFn_succ_sub (a b : ℂ) (n : ℕ) (t : ℝ) :
   simp only [gammaRightFn_apply, Finset.sum_range_succ]; ring
 
 /-- Pointwise transition difference $f_{-n}(t) - f_{-n-1}(t)$ across the left pole $s = -n$
-(equation `\eqref{eq:confluenttrans}`). -/
+(Eq. (24)). -/
 theorem gammaLeftFn_sub_succ (a b : ℂ) (n : ℕ) (t : ℝ) :
     gammaLeftFn a b n t - gammaLeftFn a b (n + 1) t =
       gammaLeftCoeff a b n * Complex.exp (-(n : ℂ) * t) := by

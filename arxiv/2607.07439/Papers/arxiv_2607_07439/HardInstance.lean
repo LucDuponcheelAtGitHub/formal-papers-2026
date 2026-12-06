@@ -719,6 +719,8 @@ theorem alt_lower_bound_approx :
 
 end SweepsAndLowerBounds
 
+attribute [nolint defsWithUnderscore] hardRounds
+
 end Papers.arxiv_2607_07439
 
 end

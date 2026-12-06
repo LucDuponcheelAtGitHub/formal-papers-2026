@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Prantar Ghosh, Sahil Kuchlous, Shravan
    Mehra, Sagnik Mukhopadhyay, "The Power of the Score Sequence of a Tournament",
-   arXiv:2607.15260, https://arxiv.org/abs/2607.15260. Original paper copyright (c) 2026 the
+   arXiv:2607.15260v1, https://arxiv.org/abs/2607.15260v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,6 +22,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.Prod
+import Batteries.Tactic.Lint
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -32,7 +33,7 @@ import Mathlib.Tactic.Tauto
 
 This module sets up the foundational combinatorial objects from Section 2 (`sec:prelims`) and
 Section 3 of Prantar Ghosh, Sahil Kuchlous, Shravan Mehra, and Sagnik Mukhopadhyay,
-*The Power of the Score Sequence of a Tournament* (`arXiv:2607.15260`).
+*The Power of the Score Sequence of a Tournament* (`arXiv:2607.15260v1`).
 
 ## Main definitions
 
@@ -777,5 +778,12 @@ theorem IsCycleReversalInvariantOn.of_cycleReversible [Fintype V] [DecidableEq V
     exact ih.trans (hP hb (hclosed hb hbc) hbc)
 
 end CycleReversal
+
+attribute [nolint defsWithUnderscore] CycleReversible EquivClass IsCycleReversalInvariant
+  IsCycleReversalInvariantOn IsKCloseToTournament IsLoopless ReversesCycle ReversesDisjointCycles
+  Skeleton.IsSimple Skeleton.deg Skeleton.doubleDeg Skeleton.edgeCount Skeleton.mult
+  Skeleton.simpleDeg Skeleton.simplePart Skeleton.toSimpleGraph Skeleton.undirCut arcFinset
+  completeSkeleton cutProfile cycleArcs edgeCount inCut inDeg outCut outDeg reverseArcs skeleton
+  skeletonOfSimpleGraph
 
 end Papers.arxiv_2607_15260

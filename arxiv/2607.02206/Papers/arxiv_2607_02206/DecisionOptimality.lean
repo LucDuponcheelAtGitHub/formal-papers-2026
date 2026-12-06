@@ -19,25 +19,25 @@ import Mathlib.MeasureTheory.Measure.Dirac.Def
 # Minimax Optimality of Set-Induced Risk-Averse Decisions (Section 2)
 
 This module formalizes Section 2, Appendix B.1, and the Hillstrom worst-case utility table
-(`\label{eq:util_bd_table}`, `05_simu.tex:174-182`) of Zheng and Jin (2026),
+(Eq. (6.1), `05_simu.tex:174-182`) of Zheng and Jin (2026),
 *"Prediction Sets for Counterfactual Decisions: Coverage, Optimality, and Conformal Prediction"*
 (`arXiv:2607.02206v1`):
 
 * Under policy-coupled coverage (`P ∈ pccAmbiguitySet u u_max X Y C α`), the set-induced utility
   $\nu_{\mathrm{RA}}(x; C)$ is a valid utility certificate for $\pi_{\mathrm{RA}}(\cdot; C)$
-  (Eq. `\eqref{eq:nu_certificate}`).
+  (Eq. (2.7)).
 * For any prediction-set collection $C$ and miscoverage level $\alpha \in [0, 1)$, the set-induced
   max--min policy $\pi_{\mathrm{RA}}(\cdot; C)$ maximizes the worst-case risk objective
   $\inf_{P \in \mathcal{F}(C)} \nu(\pi, P)$ over all measurable policies $\pi : \mathcal{X} \to
   \mathcal{A}$, attaining the explicit saddle-point value
   $\inf_{x : C(x, \pi_{\mathrm{RA}}(x; C)) \ne \varnothing} \nu_{\mathrm{RA}}(x; C)$
-  (Theorem `\ref{thm:op-decision}`).
+  (Theorem 2.1).
 * Concrete non-vacuity and exact cell verification on the Hillstrom binary email-marketing utility
-  function (`05_simu.tex:113-119`, `\eqref{eq:util_bd_table}`).
+  function (`05_simu.tex:113-119`, Eq. (6.1)).
 
 ## Main declarations
 
-* `Papers.arxiv_2607_02206.nuRA_isUtilityCertificate`: Eq. `\eqref{eq:nu_certificate}`,
+* `Papers.arxiv_2607_02206.nuRA_isUtilityCertificate`: Eq. (2.7),
   showing `nuRA u u_max C` is a valid utility certificate for `piRA u u_max C` under any
   `P ∈ pccAmbiguitySet u u_max X Y C α`.
 * `Papers.arxiv_2607_02206.integral_nuRA_le_riskObjective`: lower bound
@@ -48,25 +48,25 @@ This module formalizes Section 2, Appendix B.1, and the Hillstrom worst-case uti
 * `Papers.arxiv_2607_02206.riskObjective_piRA_eq_saddleValue`: exact saddle-point identity
   `⨅ P ∈ pccAmbiguitySet ..., riskObjective ... (piRA ...) P α = saddleValue ...`.
 * `Papers.arxiv_2607_02206.piRA_worstCase_optimal` and
-  `Papers.arxiv_2607_02206.piRA_worstCase_optimal_canonical`: Theorem `\ref{thm:op-decision}`,
+  `Papers.arxiv_2607_02206.piRA_worstCase_optimal_canonical`: Theorem 2.1,
   proving $\inf_{P \in \mathcal{F}(C)} \nu(\pi, P) \le
   \inf_{P \in \mathcal{F}(C)} \nu(\pi_{\mathrm{RA}}(\cdot; C), P)$ for all measurable policies
   $\pi$.
 * `Papers.arxiv_2607_02206.hillstromUtility`,
   `Papers.arxiv_2607_02206.hillstrom_infUtility_table`,
   `Papers.arxiv_2607_02206.exists_hillstrom_pccAmbiguitySet_nonvacuous`: Hillstrom utility
-  matrix (`05_simu.tex:113-119`), Eq. `\eqref{eq:util_bd_table}`, and non-vacuity witness.
+  matrix (`05_simu.tex:113-119`), Eq. (6.1), and non-vacuity witness.
 
 ## Source correspondence
 
 * `02_prelim.tex`, `05_simu.tex` & `06_appendix.tex`:
-  - Eq. `\eqref{eq:nu_certificate}` (`02_prelim.tex:116`): `nuRA_isUtilityCertificate`,
+  - Eq. (2.7) (`02_prelim.tex:116`): `nuRA_isUtilityCertificate`,
     `integral_nuRA_le_riskObjective`.
-  - Theorem `\ref{thm:op-decision}` (`02_prelim.tex:103`, proof `06_appendix.tex:183-255`):
+  - Theorem 2.1 (`02_prelim.tex:103`, proof `06_appendix.tex:183-255`):
     `activeFeatureSet`, `saddleValue`, `saddleValue_le_riskObjective_piRA`,
     `inf_riskObjective_le_saddleValue`, `riskObjective_piRA_eq_saddleValue`,
     `piRA_worstCase_optimal`, `piRA_worstCase_optimal_canonical`.
-  - Eq. `\eqref{eq:util_bd_table}` (`05_simu.tex:174-182`): `hillstromUtility`,
+  - Eq. (6.1) (`05_simu.tex:174-182`): `hillstromUtility`,
     `hillstrom_infUtility_table`, `exists_hillstrom_pccAmbiguitySet_nonvacuous`.
 
 ## Formalization Notes
@@ -92,7 +92,7 @@ section CertificateValidity
 variable {Ω 𝒳 𝒜 𝒴 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒳]
   [Fintype 𝒜] [Nonempty 𝒜]
 
-/-- Equation `\eqref{eq:nu_certificate}`: under policy-coupled coverage
+/-- Equation (2.7): under policy-coupled coverage
 (`P ∈ pccAmbiguitySet u u_max X Y C α`), the set-induced risk-averse utility `nuRA u u_max C` is
 a valid utility certificate for `piRA u u_max C` under `P`. -/
 theorem nuRA_isUtilityCertificate {u : 𝒜 → 𝒴 → ℝ} {u_min u_max : ℝ}
@@ -148,6 +148,7 @@ variable {𝒳 𝒜 𝒴 : Type*} [Fintype 𝒜] [Nonempty 𝒜]
 /-- Active feature set
 $S := \{x \in \mathcal{X} \mid C(x, \pi_{\mathrm{RA}}(x; C)) \ne \varnothing\}$
 where the set-induced policy selects a nonempty prediction set. -/
+@[nolint defsWithUnderscore]
 def activeFeatureSet (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (C : 𝒳 → 𝒜 → Set 𝒴) : Set 𝒳 :=
   {x : 𝒳 | (C x (piRA u u_max C x)).Nonempty}
 
@@ -159,6 +160,7 @@ theorem mem_activeFeatureSet_iff (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (C : 
 
 /-- Saddle-point worst-case value $\inf_{x \in S} \nu_{\mathrm{RA}}(x; C)$ in `EReal`
 (taking value `⊤` when $S = \varnothing$). -/
+@[nolint defsWithUnderscore]
 noncomputable def saddleValue (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (C : 𝒳 → 𝒜 → Set 𝒴) : EReal :=
   sInf ((fun x : 𝒳 ↦ (nuRA u u_max C x : EReal)) '' activeFeatureSet u u_max C)
 
@@ -172,7 +174,7 @@ end Definitions
 
 variable {Ω 𝒳 𝒜 𝒴 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒳]
 
-/-- Lower bound in Theorem `\ref{thm:op-decision}`: for every
+/-- Lower bound in Theorem 2.1: for every
 `P ∈ pccAmbiguitySet u u_max X Y C α` (with `α < 1`),
 `saddleValue u u_max C ≤ riskObjective u u_max X Y (piRA u u_max C) P α`. -/
 theorem saddleValue_le_riskObjective_piRA [Fintype 𝒜] [Nonempty 𝒜]
@@ -277,13 +279,13 @@ section MainTheorems
 
 variable [Fintype 𝒜] [Nonempty 𝒜]
 
-/-- Upper bound in Theorem `\ref{thm:op-decision}`: whenever the sample space `(Ω, X, Y)` realizes
+/-- Upper bound in Theorem 2.1: whenever the sample space `(Ω, X, Y)` realizes
 every pair `(x, y) ∈ 𝒳 × (𝒜 → 𝒴)` and `α ∈ [0, 1)`, for every measurable policy `π : 𝒳 → 𝒜`,
 `⨅ P ∈ pccAmbiguitySet u u_max X Y C α, riskObjective u u_max X Y π P α ≤ saddleValue u u_max C`. -/
 theorem inf_riskObjective_le_saddleValue
     [MeasurableSpace 𝒜] [MeasurableSingletonClass 𝒜]
-    [MeasurableSpace 𝒴] {u : 𝒜 → 𝒴 → ℝ} (hu : ∀ a, Measurable (u a)) {u_max : ℝ}
-    (hmax : ∀ a y, u a y ≤ u_max)
+    [MeasurableSpace 𝒴] {u : 𝒜 → 𝒴 → ℝ} (hu : ∀ a, Measurable (u a))
+    {u_min u_max : ℝ} (hmin : ∀ a y, u_min ≤ u a y) (hmax : ∀ a y, u a y ≤ u_max)
     {X : Ω → 𝒳} (hX : Measurable X) {Y : Ω → 𝒜 → 𝒴} (hY : ∀ a, Measurable fun ω ↦ Y ω a)
     (hsurj : Function.Surjective fun ω ↦ (X ω, Y ω))
     (C : 𝒳 → 𝒜 → Set 𝒴) {π : 𝒳 → 𝒜} (hπ : Measurable π)
@@ -304,8 +306,10 @@ theorem inf_riskObjective_le_saddleValue
     have hinf_eq : sInf ((fun y ↦ u (piRA u u_max C x₀) y) '' C x₀ (piRA u u_max C x₀)) =
         nuRA u u_max C x₀ := by
       rw [← infUtility_of_nonempty u u_max hx₀ (piRA u u_max C x₀), infUtility_piRA_eq_nuRA]
+    have hbdd : BddBelow ((fun y ↦ u (piRA u u_max C x₀) y) '' C x₀ (piRA u u_max C x₀)) :=
+      ⟨u_min, fun _ ⟨y, _, hy⟩ ↦ hy ▸ hmin _ y⟩
     obtain ⟨_, ⟨y_tilde, hy_mem, rfl⟩, hy_lt⟩ :=
-      exists_lt_of_csInf_lt (hx₀.image (u (piRA u u_max C x₀)))
+      (csInf_lt_iff hbdd (hx₀.image (u (piRA u u_max C x₀)))).mp
         (by rw [hinf_eq]; exact lt_add_of_pos_right _ hε_pos)
     exact ⟨y_tilde, hy_mem, hy_lt.le⟩
   obtain ⟨y_tilde, hy_tilde, hy_tilde_le⟩ := hy_tilde_exists
@@ -360,7 +364,7 @@ theorem inf_riskObjective_le_saddleValue
         _ ≤ r := hhalf
   exact (iInf₂_le (Measure.dirac ω₀) hP₀_mem).trans hobj_le
 
-/-- Exact saddle-point value identity in Theorem `\ref{thm:op-decision}`: the worst-case risk
+/-- Exact saddle-point value identity in Theorem 2.1: the worst-case risk
 objective of `piRA u u_max C` over `pccAmbiguitySet u u_max X Y C α` equals
 `saddleValue u u_max C`. -/
 theorem riskObjective_piRA_eq_saddleValue [MeasurableSpace 𝒜] [MeasurableSingletonClass 𝒜]
@@ -374,10 +378,11 @@ theorem riskObjective_piRA_eq_saddleValue [MeasurableSpace 𝒜] [MeasurableSing
       riskObjective u u_max X Y (piRA u u_max C) P α) =
       saddleValue u u_max C :=
   le_antisymm
-    (inf_riskObjective_le_saddleValue hu hmax hX hY hsurj C (measurable_piRA hC_meas) hα₀ hα₁)
+    (inf_riskObjective_le_saddleValue hu hmin hmax hX hY hsurj C (measurable_piRA hC_meas)
+      hα₀ hα₁)
     (le_iInf₂ fun _ hP ↦ saddleValue_le_riskObjective_piRA hmin hmax hX Y hC_meas hα₁ hP)
 
-/-- **Theorem `\ref{thm:op-decision}`** on general sample spaces:
+/-- **Theorem 2.1** on general sample spaces:
 Given action-indexed prediction sets `C`, the max--min decision rule `piRA u u_max C` maximizes
 the worst-case expected-certificate objective `⨅ P ∈ pccAmbiguitySet u u_max X Y C α, ν(π, P)`
 over all measurable decision rules `π : 𝒳 → 𝒜`. -/
@@ -392,9 +397,9 @@ theorem piRA_worstCase_optimal [MeasurableSpace 𝒜] [MeasurableSingletonClass 
       (⨅ P ∈ pccAmbiguitySet u u_max X Y C α,
         riskObjective u u_max X Y (piRA u u_max C) P α) := by
   rw [riskObjective_piRA_eq_saddleValue hu hmin hmax hX hY hsurj hC_meas hα₀ hα₁]
-  exact inf_riskObjective_le_saddleValue hu hmax hX hY hsurj C hπ hα₀ hα₁
+  exact inf_riskObjective_le_saddleValue hu hmin hmax hX hY hsurj C hπ hα₀ hα₁
 
-/-- **Theorem `\ref{thm:op-decision}`** on the canonical joint product space
+/-- **Theorem 2.1** on the canonical joint product space
 `Ω = 𝒳 × (𝒜 → 𝒴)` with coordinate projections `Prod.fst` and `Prod.snd`:
 for any measurable space `𝒴`, `piRA u u_max C` maximizes the worst-case risk objective over
 all probability measures `P` on `𝒳 × (𝒜 → 𝒴)` satisfying policy-coupled coverage. -/
@@ -420,13 +425,14 @@ section HillstromBenchmarkAndWitness
 /-- Hillstrom email-marketing utility matrix (`05_simu.tex:113-119`):
 `u(0, 0) = 0.40`, `u(0, 1) = 0.25`, `u(1, 0) = 0.10`, `u(1, 1) = 0.90` on binary actions `Fin 2`
 and binary outcomes `Fin 2`. -/
+@[nolint defsWithUnderscore]
 def hillstromUtility : Fin 2 → Fin 2 → ℝ
   | 0, 0 => 0.40
   | 0, 1 => 0.25
   | 1, 0 => 0.10
   | 1, 1 => 0.90
 
-/-- Exact cell verification of Eq. `\eqref{eq:util_bd_table}` (`05_simu.tex:174-182`) for all six
+/-- Exact cell verification of Eq. (6.1) (`05_simu.tex:174-182`) for all six
 action-and-nonempty-prediction-set configurations on the Hillstrom utility matrix. -/
 theorem hillstrom_infUtility_table :
     infUtility hillstromUtility 1 {0} 0 = 0.40 ∧
@@ -458,7 +464,7 @@ theorem hillstrom_infUtility_table :
   · rw [infUtility_of_nonempty _ _ ⟨0, by simp⟩ 1, hpair 1]
     norm_num [hillstromUtility]
 
-/-- Joint non-vacuity witness for Theorem `\ref{thm:op-decision}` on the Hillstrom utility matrix:
+/-- Joint non-vacuity witness for Theorem 2.1 on the Hillstrom utility matrix:
 with two feature states `Fin 2`, action-dependent prediction sets selecting action `1` on state `0`
 (`C 0 1 = {1}`, utility `0.90`) and action `0` on state `1` (`C 1 0 = {0}`, utility `0.40`),
 `pccAmbiguitySet` is nonempty and the worst-case risk objective of `piRA` strictly beats the

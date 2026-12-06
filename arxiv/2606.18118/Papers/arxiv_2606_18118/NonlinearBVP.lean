@@ -25,9 +25,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Nonlinear Two-Point BVPs, Fréchet Newton Linearization, and Stopping Criteria
 
 This module formalizes the nonlinear boundary value problem framework, Fréchet Newton linearization,
-stopping criteria, and Birkisson--Driscoll benchmark from Section 1 (`\label{sec:intro}`,
-lines 118--148) of Nicolae Suciu, *"Programming with Chebfun. Case study: Richards equation"*,
-`arXiv:2606.18118`, under standard Lean axioms:
+stopping criteria, and Birkisson--Driscoll benchmark from Section 1 (Introduction,
+lines 121--151) of Nicolae Suciu, *"Programming with Chebfun. Case study: Richards equation"*,
+`arXiv:2606.18118v3`, under standard Lean axioms:
 
 1. **Interval and normed-space nonlinear two-point BVP formulations**:
    - Interval BVP solution predicate `IsBVPSolution` ($\Phi(u) = 0$ on $[a, b]$,
@@ -69,20 +69,19 @@ lines 118--148) of Nicolae Suciu, *"Programming with Chebfun. Case study: Richar
 
 ## Source correspondence
 
-`ProgrammingChebfun.tex`, Section 1 (`\label{sec:intro}`,
-lines 118--148):
-* Lines 118--135 (`\label{eq:bvp1}`--`\label{eq:crit3}`): `IsBVPSolution`, `IsNormedBVPSolution`,
+`ProgammingChebfun_v3.tex`, Section 1 (Introduction, lines 121--151):
+* Lines 121--138 (Equations (2)--(8)): `IsBVPSolution`, `IsNormedBVPSolution`,
   `IsLinearizedBVPStep`, `newtonUpdate`, `isNormedBVPSolution_newtonUpdate_of_affine`,
   `isBVPSolution_add_of_affine`, `meetsUpdateCriterion`, `bvpTotalResidualNorm`,
   `bvpTotalResidualNorm_eq_zero_iff`, `meetsRelativeResidualCriterion`, `meetsMaxIterCriterion`,
   `newtonBVPShouldStop`.
-* Lines 137--148: `birkissonOp`, `birkissonLeftBC`, `birkissonRightBC`,
+* Lines 140--151: `birkissonOp`, `birkissonLeftBC`, `birkissonRightBC`,
   `birkissonLinearizedOp`, `hasDerivAt_birkissonOp`, `hasDerivAt_birkissonLeftBC`,
   `hasDerivAt_birkissonRightBC`, `birkisson_initialGuess_id_residuals`.
 
 ## Formalization Notes
 
-None (in `\label{eq:crit2}`, evaluating the right boundary residual $\beta(u)$ at the right endpoint
+None (in Equation (7), evaluating the right boundary residual $\beta(u)$ at the right endpoint
 $x = b$ with non-vanishing iterate norm $\|u_k\| \neq 0$ is formalized directly under its intended
 mathematical meaning).
 -/

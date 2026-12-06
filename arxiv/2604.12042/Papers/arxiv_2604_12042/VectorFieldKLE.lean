@@ -2,10 +2,10 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Trajan Murphy, "Karhunen Loève Expansions
-   of Hilbert Space-Valued Random Elements", arXiv:2604.12042, https://arxiv.org/abs/2604.12042.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
-   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   of Hilbert Space-Valued Random Elements", arXiv:2604.12042 (v1),
+   https://arxiv.org/abs/2604.12042. Original paper copyright (c) 2026 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
@@ -50,11 +50,11 @@ standard Lean axioms.
 ## Source correspondence
 
 - `Example.tex`:
-  - `\label{Component-wise KLE}`: `vComp`, `componentWiseTruncation`,
+  - Equation (3) (Component-wise KLE, line 18): `vComp`, `componentWiseTruncation`,
     `componentWiseTruncation_eq_sum_comp`, `componentWiseSubspace`,
     `componentWiseTruncation_sub_expectation_eq_starProjection`
-  - `\label{Vector-field KL}` and optimality comparison (lines 32–39): `vectorFieldTruncation`,
-    `vectorFieldTruncation_mse_le`, `vectorFieldTruncation_relError_le`,
+  - Equation (4) (Vector-field KL, line 32) and optimality comparison (lines 32–39):
+    `vectorFieldTruncation`, `vectorFieldTruncation_mse_le`, `vectorFieldTruncation_relError_le`,
     `japaneseMortality_strict_suboptimality`
 
 ## Formalization notes
@@ -71,6 +71,8 @@ open Filter MeasureTheory TopologicalSpace
 open scoped ENNReal InnerProductSpace MeasureTheory Topology
 
 namespace Papers.arxiv_2604_12042
+
+open scoped KLE
 
 section VectorFieldKLE
 
@@ -344,7 +346,7 @@ theorem componentWiseTruncation_def (v : Ω →₂[P] VecFieldSpace I Q)
 
 /-- Equivalence between the centered-sum formula and the component-sum formula
 $\sum_{q < Q} (\mathbb{E}(v^q) + \sum_{r < R_0} \lambda_{q, r}^{1/2} Y_{q, r} \phi_{q, r})
-\mathbf{e}_q$ of equation `\eqref{Component-wise KLE}`. -/
+\mathbf{e}_q$ of Equation (3) (`Example.tex`, line 18). -/
 theorem componentWiseTruncation_eq_sum_comp (v : Ω →₂[P] VecFieldSpace I Q)
     (Kq : ∀ q : Fin Q, KLE P (vComp v q)) (R₀ : ℕ) :
     componentWiseTruncation v Kq R₀ =
@@ -441,7 +443,7 @@ private theorem orthonormal_compModeFamily {v : Ω →₂[P] VecFieldSpace I Q}
     simp [hq, hne]
 
 /-- The component-wise truncation subspace is finite-dimensional. -/
-instance instFiniteDimensionalComponentWiseSubspace {v : Ω →₂[P] VecFieldSpace I Q}
+scoped instance instFiniteDimensionalComponentWiseSubspace {v : Ω →₂[P] VecFieldSpace I Q}
     (Kq : ∀ q : Fin Q, KLE P (vComp v q)) (R₀ : ℕ) :
     FiniteDimensional ℝ (componentWiseSubspace Kq R₀) := by
   rw [componentWiseSubspace_eq_span_range]
@@ -579,8 +581,8 @@ theorem vectorFieldTruncation_def {H : Type*}
     vectorFieldTruncation v Kvec Q R₀ =
       constLp P (expectationLp v) +
         ∑ r ∈ (Finset.range (Q * R₀)).subtype (fun r : ℕ ↦ (r : ℕ∞) < Kvec.rank),
-          Real.sqrt (Kvec.eigval r) • rankLp (Kvec.stoch r) (Kvec.basis r) := by
-  rfl
+          Real.sqrt (Kvec.eigval r) • rankLp (Kvec.stoch r) (Kvec.basis r) :=
+  by rfl
 
 private theorem sub_eq_id_sub_starProjection_compLp {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H]

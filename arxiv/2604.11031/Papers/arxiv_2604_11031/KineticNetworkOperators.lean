@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,12 +25,15 @@ import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
 
 This module formalizes the bounded scattering, Laplace–Stieltjes delay, Dirichlet lift,
 boundary feedback, and transmission operators for infinite kinetic transport networks under
-standard Lean axioms for `Papers/arxiv-2604.11031`:
+standard Lean axioms for `Papers/arxiv_2604_11031`:
 
-1. **Scattering operator (`scatterCLM`)**:
-   general $L^\infty$ norm bound `norm_scatterCLM_le`, positivity `scatterCLM_nonneg`, and the
-   mass-conservation norm bound `norm_scatterCLM_le_of_mass_conservation` ($\|S_j\| \le
-   v_{\max}/v_{\min}$ when $\int \beta_j(v, v')\,dv = 1$).
+1. **Scattering operator (`scatterCLM` = `invVelCLM ∘ fluxScatterCLM`)**:
+   inverse-velocity multiplier `invVelCLM`, flux-scattering integral `fluxScatterCLM` (with
+   norm bounds `norm_fluxScatterCLM_le`, `norm_fluxScatterCLM_le_of_mass_conservation`),
+   and `scatterCLM` with general $L^\infty$ norm bound `norm_scatterCLM_le`, positivity
+   `scatterCLM_nonneg`, and mass-conservation norm bound
+   `norm_scatterCLM_le_of_mass_conservation` ($\|S_j\| \le v_{\max}/v_{\min}$ when
+   $\int \beta_j(v, v')\,dv = 1$).
 2. **Stieltjes and distributed delay operators**:
    `stieltjesExpCLM`, `delayOp` ($L$), `expLiftCLM` ($e_\lambda$), `delayExpCLM` ($L e_\lambda$),
    and the exact action identity `delayOp_expLiftCLM_apply`.
@@ -46,17 +49,18 @@ standard Lean axioms for `Papers/arxiv-2604.11031`:
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.11031».scatterCLM`, `Papers.«arxiv-2604.11031».norm_scatterCLM_le`,
-  `Papers.«arxiv-2604.11031».norm_scatterCLM_le_of_mass_conservation`
-* `Papers.«arxiv-2604.11031».stieltjesExpCLM`, `Papers.«arxiv-2604.11031».delayOp`,
-  `Papers.«arxiv-2604.11031».expLiftCLM`, `Papers.«arxiv-2604.11031».delayExpCLM`
-* `Papers.«arxiv-2604.11031».XiCLM`, `Papers.«arxiv-2604.11031».mem_domain_and_apply_XiCLM`,
-  `Papers.«arxiv-2604.11031».routingTraceF`, `Papers.«arxiv-2604.11031».routingXiCLM`
-* `Papers.«arxiv-2604.11031».networkMaxOp`, `Papers.«arxiv-2604.11031».networkTraceG`,
-  `Papers.«arxiv-2604.11031».networkCouplingP`, `Papers.«arxiv-2604.11031».networkInputK`,
-  `Papers.«arxiv-2604.11031».dirichletNetworkCLM`,
-  `Papers.«arxiv-2604.11031».boundaryFeedbackCLM`, `Papers.«arxiv-2604.11031».transmissionOp`,
-  `Papers.«arxiv-2604.11031».gelfandRadius_boundaryFeedbackCLM_zero_lt_one_iff`
+* `Papers.arxiv_2604_11031.invVelCLM`, `Papers.arxiv_2604_11031.fluxScatterCLM`,
+  `Papers.arxiv_2604_11031.scatterCLM`, `Papers.arxiv_2604_11031.norm_scatterCLM_le`,
+  `Papers.arxiv_2604_11031.norm_scatterCLM_le_of_mass_conservation`
+* `Papers.arxiv_2604_11031.stieltjesExpCLM`, `Papers.arxiv_2604_11031.delayOp`,
+  `Papers.arxiv_2604_11031.expLiftCLM`, `Papers.arxiv_2604_11031.delayExpCLM`
+* `Papers.arxiv_2604_11031.XiCLM`, `Papers.arxiv_2604_11031.mem_domain_and_apply_XiCLM`,
+  `Papers.arxiv_2604_11031.routingTraceF`, `Papers.arxiv_2604_11031.routingXiCLM`
+* `Papers.arxiv_2604_11031.networkMaxOp`, `Papers.arxiv_2604_11031.networkTraceG`,
+  `Papers.arxiv_2604_11031.networkCouplingP`, `Papers.arxiv_2604_11031.networkInputK`,
+  `Papers.arxiv_2604_11031.dirichletNetworkCLM`,
+  `Papers.arxiv_2604_11031.boundaryFeedbackCLM`, `Papers.arxiv_2604_11031.transmissionOp`,
+  `Papers.arxiv_2604_11031.gelfandRadius_boundaryFeedbackCLM_zero_lt_one_iff`
 
 ## Source correspondence
 
@@ -77,7 +81,46 @@ namespace Papers.arxiv_2604_11031
 
 open TauCeti
 
-/-! ### 1. Scattering Operator `scatterCLM` and Norm Bounds -/
+/-! ### 1. Scattering Operator `scatterCLM = invVelCLM ∘ fluxScatterCLM` -/
+
+/-- Velocity scattering operator `scatterCLM hvmin hv hβ j = invVelCLM ∘ fluxScatterCLM j`. -/
+@[expose] noncomputable def scatterCLM {J : Type*} {vmin vmax : ℝ} (hvmin : 0 < vmin)
+    (hv : vmin ≤ vmax) {β : J → ℝ × ℝ → ℝ}
+    (hβ : ∀ j : J, MemLp (β j) ⊤ (velocityPairMeasure vmin vmax)) (j : J) :
+    VelocitySpace vmin vmax →L[ℝ] VelocitySpace vmin vmax :=
+  (invVelCLM hvmin hv).comp (fluxScatterCLM hvmin hv hβ j)
+
+/-- Factorization `invVelCLM ∘ fluxScatterCLM = scatterCLM`. -/
+theorem invVelCLM_comp_fluxScatterCLM {J : Type*} {vmin vmax : ℝ} (hvmin : 0 < vmin)
+    (hv : vmin ≤ vmax) {β : J → ℝ × ℝ → ℝ}
+    (hβ : ∀ j : J, MemLp (β j) ⊤ (velocityPairMeasure vmin vmax)) (j : J) :
+    (invVelCLM hvmin hv).comp (fluxScatterCLM hvmin hv hβ j) = scatterCLM hvmin hv hβ j := by rfl
+
+/-- Pointwise operator factorization `invVelCLM (fluxScatterCLM j w) = scatterCLM j w`. -/
+@[simp]
+theorem invVelCLM_fluxScatterCLM_apply {J : Type*} {vmin vmax : ℝ} (hvmin : 0 < vmin)
+    (hv : vmin ≤ vmax) {β : J → ℝ × ℝ → ℝ}
+    (hβ : ∀ j : J, MemLp (β j) ⊤ (velocityPairMeasure vmin vmax))
+    (j : J) (w : VelocitySpace vmin vmax) :
+    invVelCLM hvmin hv (fluxScatterCLM hvmin hv hβ j w) = scatterCLM hvmin hv hβ j w := by rfl
+
+/-- Almost-everywhere evaluation of `scatterCLM`. -/
+theorem scatterCLM_coeFn {J : Type*} {vmin vmax : ℝ} (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
+    {β : J → ℝ × ℝ → ℝ} (hβ : ∀ j : J, MemLp (β j) ⊤ (velocityPairMeasure vmin vmax))
+    (j : J) (w : VelocitySpace vmin vmax) :
+    (scatterCLM hvmin hv hβ j w : ℝ → ℝ) =ᵐ[velocityMeasure vmin vmax]
+      fun v ↦ v⁻¹ * ∫ v', β j (v, v') * (v' * w v') ∂(velocityMeasure vmin vmax) := by
+  filter_upwards [invVelCLM_coeFn hvmin hv (fluxScatterCLM hvmin hv hβ j w),
+    fluxScatterCLM_coeFn hvmin hv hβ j w] with v hinv hflux
+  exact hinv.trans (congrArg (v⁻¹ * ·) hflux)
+
+/-- Positivity of `scatterCLM` when `0 ≤ᵐ β j`. -/
+theorem scatterCLM_nonneg {J : Type*} {vmin vmax : ℝ} (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
+    {β : J → ℝ × ℝ → ℝ} (hβ : ∀ j : J, MemLp (β j) ⊤ (velocityPairMeasure vmin vmax))
+    (hβ_nn : ∀ j : J, ∀ᵐ p ∂(velocityPairMeasure vmin vmax), 0 ≤ β j p)
+    (j : J) {w : VelocitySpace vmin vmax} (hw : 0 ≤ w) :
+    0 ≤ scatterCLM hvmin hv hβ j w :=
+  invVelCLM_nonneg hvmin hv (fluxScatterCLM_nonneg hvmin hv hβ hβ_nn j hw)
 
 private lemma integrable_scatter_prod {vmin vmax : ℝ} (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
     {βj : ℝ × ℝ → ℝ} (hβj : MemLp βj ⊤ (velocityPairMeasure vmin vmax))
@@ -86,148 +129,20 @@ private lemma integrable_scatter_prod {vmin vmax : ℝ} (hvmin : 0 < vmin) (hv :
         |βj p| ≤ (eLpNorm βj ⊤ (velocityPairMeasure vmin vmax)).toReal) ∧
       Integrable (fun p : ℝ × ℝ ↦ p.1⁻¹ * (βj p * (p.2 * w p.2)))
         (velocityPairMeasure vmin vmax) := by
-  let B := (eLpNorm βj ⊤ (velocityPairMeasure vmin vmax)).toReal
-  have hβ_ae : ∀ᵐ p ∂(velocityPairMeasure vmin vmax), |βj p| ≤ B := by
-    filter_upwards [ae_le_eLpNormEssSup (f := βj) (μ := velocityPairMeasure vmin vmax)] with p hp
-    have htop : eLpNormEssSup βj (velocityPairMeasure vmin vmax) < ⊤ := by
-      have h1 := hβj.eLpNorm_lt_top
-      rwa [eLpNorm_exponent_top hβj.aestronglyMeasurable] at h1
-    have h1 := ENNReal.toReal_mono htop.ne hp
-    rw [toReal_eNorm, Real.norm_eq_abs] at h1
-    rwa [← eLpNorm_exponent_top hβj.aestronglyMeasurable] at h1
-  refine ⟨hβ_ae, ((integrable_const (B * vmax / vmin)).mul_prod
-    (L1.integrable_coeFn w).norm).mono' ?_ ?_⟩
-  · have hinv : AEStronglyMeasurable (fun v : ℝ ↦ v⁻¹) (velocityMeasure vmin vmax) :=
-      ContinuousOn.aestronglyMeasurable
-        (continuousOn_id.inv₀ fun v (hv_in : v ∈ Set.Icc vmin vmax) ↦ (hvmin.trans_le hv_in.1).ne')
-        measurableSet_Icc
-    exact (hinv.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst).mul
+  obtain ⟨hβ_ae, hflux_int⟩ := integrable_fluxScatter_prod hvmin hv hβj w
+  have hinv : AEStronglyMeasurable (fun v : ℝ ↦ v⁻¹) (velocityMeasure vmin vmax) :=
+    ContinuousOn.aestronglyMeasurable
+      (continuousOn_id.inv₀ fun v (hv_in : v ∈ Set.Icc vmin vmax) ↦ (hvmin.trans_le hv_in.1).ne')
+      measurableSet_Icc
+  refine ⟨hβ_ae, (hflux_int.norm.const_mul vmin⁻¹).mono'
+    ((hinv.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst).mul
       (hβj.aestronglyMeasurable.mul
-        (continuous_snd.aestronglyMeasurable.mul (Lp.aestronglyMeasurable w).comp_snd))
-  · filter_upwards [hβ_ae, (MeasureTheory.QuasiMeasurePreserving.ae
-      Measure.quasiMeasurePreserving_fst (ae_restrict_mem measurableSet_Icc)).and
-      (MeasureTheory.QuasiMeasurePreserving.ae Measure.quasiMeasurePreserving_snd
-        (ae_restrict_mem measurableSet_Icc))] with p hβp hpm
-    have hp1_pos : 0 < p.1 := hvmin.trans_le hpm.1.1
-    have hp2_pos : 0 < p.2 := hvmin.trans_le hpm.2.1
-    have hvmax_nn : 0 ≤ vmax := hvmin.le.trans hv
-    have hB_nn : 0 ≤ B := ENNReal.toReal_nonneg
-    rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_of_pos (inv_pos.mpr hp1_pos),
-      abs_of_pos hp2_pos]
-    calc p.1⁻¹ * (|βj p| * (p.2 * |w p.2|))
-        ≤ vmin⁻¹ * (B * (vmax * |w p.2|)) :=
-          mul_le_mul (inv_anti₀ hvmin hpm.1.1)
-            (mul_le_mul hβp (mul_le_mul_of_nonneg_right hpm.2.2 (abs_nonneg _))
-              (mul_nonneg hp2_pos.le (abs_nonneg _)) hB_nn)
-            (mul_nonneg (abs_nonneg _) (mul_nonneg hp2_pos.le (abs_nonneg _)))
-            (inv_nonneg.mpr hvmin.le)
-      _ = (B * vmax / vmin) * |w p.2| := by ring
-
-private lemma memLp_scatter {vmin vmax : ℝ} (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
-    {βj : ℝ × ℝ → ℝ} (hβj : MemLp βj ⊤ (velocityPairMeasure vmin vmax))
-    (w : VelocitySpace vmin vmax) :
-    MemLp (fun v ↦ v⁻¹ * ∫ v', βj (v, v') * (v' * w v') ∂(velocityMeasure vmin vmax)) 1
-      (velocityMeasure vmin vmax) :=
-  memLp_one_iff_integrable.mpr <|
-    (integrable_scatter_prod hvmin hv hβj w).2.integral_prod_left.congr
-      (Eventually.of_forall fun v ↦ integral_const_mul v⁻¹ _)
-
-/-- Velocity scattering operator `scatterCLM hvmin hv hβ j : V →L[ℝ] V`. -/
-noncomputable def scatterCLM {J : Type*} {vmin vmax : ℝ} (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
-    {β : J → ℝ × ℝ → ℝ} (hβ : ∀ j : J, MemLp (β j) ⊤ (velocityPairMeasure vmin vmax)) (j : J) :
-    VelocitySpace vmin vmax →L[ℝ] VelocitySpace vmin vmax :=
-  let μv := velocityMeasure vmin vmax
-  let B_j : ℝ := (eLpNorm (β j) ⊤ (velocityPairMeasure vmin vmax)).toReal
-  LinearMap.mkContinuous
-    { toFun := fun w ↦ (memLp_scatter hvmin hv (hβ j) w).toLp _
-      map_add' := fun w₁ w₂ ↦ Lp.ext_iff.mpr <| by
-        filter_upwards [(memLp_scatter hvmin hv (hβ j) (w₁ + w₂)).coeFn_toLp,
-          Lp.coeFn_add ((memLp_scatter hvmin hv (hβ j) w₁).toLp _)
-            ((memLp_scatter hvmin hv (hβ j) w₂).toLp _),
-          (memLp_scatter hvmin hv (hβ j) w₁).coeFn_toLp,
-          (memLp_scatter hvmin hv (hβ j) w₂).coeFn_toLp,
-          (integrable_scatter_prod hvmin hv (hβ j) w₁).2.prod_right_ae,
-          (integrable_scatter_prod hvmin hv (hβ j) w₂).2.prod_right_ae,
-          ae_restrict_mem measurableSet_Icc] with v h12 hadd h1 h2 hi1 hi2 hv_in
-        have hv_ne : v ≠ 0 := (hvmin.trans_le hv_in.1).ne'
-        have hi1' : Integrable (fun v' ↦ β j (v, v') * (v' * w₁ v')) μv :=
-          (hi1.const_mul v).congr (Eventually.of_forall fun v' ↦ by
-            change v * (v⁻¹ * (β j (v, v') * (v' * w₁ v'))) = _
-            rw [← mul_assoc, mul_inv_cancel₀ hv_ne, one_mul])
-        have hi2' : Integrable (fun v' ↦ β j (v, v') * (v' * w₂ v')) μv :=
-          (hi2.const_mul v).congr (Eventually.of_forall fun v' ↦ by
-            change v * (v⁻¹ * (β j (v, v') * (v' * w₂ v'))) = _
-            rw [← mul_assoc, mul_inv_cancel₀ hv_ne, one_mul])
-        have hadd_fn : (fun v' ↦ β j (v, v') * (v' * (w₁ + w₂) v')) =ᵐ[μv]
-            fun v' ↦ β j (v, v') * (v' * w₁ v') + β j (v, v') * (v' * w₂ v') :=
-          (Lp.coeFn_add w₁ w₂).mono fun v' hv' ↦ by dsimp only; rw [hv', Pi.add_apply]; ring
-        rw [h12, hadd, Pi.add_apply, h1, h2, integral_congr_ae hadd_fn,
-          integral_add hi1' hi2', mul_add]
-      map_smul' := fun c w ↦ Lp.ext_iff.mpr <| by
-        simp only [RingHom.id_apply]
-        filter_upwards [(memLp_scatter hvmin hv (hβ j) (c • w)).coeFn_toLp,
-          Lp.coeFn_smul c ((memLp_scatter hvmin hv (hβ j) w).toLp _),
-          (memLp_scatter hvmin hv (hβ j) w).coeFn_toLp] with v hcw hsm hw1
-        have hsm_fn : (fun v' ↦ β j (v, v') * (v' * (c • w) v')) =ᵐ[μv]
-            fun v' ↦ c * (β j (v, v') * (v' * w v')) :=
-          (Lp.coeFn_smul c w).mono fun v' hv' ↦ by
-            dsimp only; rw [hv', Pi.smul_apply, smul_eq_mul]; ring
-        rw [hcw, hsm, Pi.smul_apply, hw1, smul_eq_mul, integral_congr_ae hsm_fn,
-          integral_const_mul]
-        ring }
-    (B_j * vmax * Real.log (vmax / vmin))
-    (fun w ↦ by
-      obtain ⟨hβ_ae, hprod_int⟩ := integrable_scatter_prod hvmin hv (hβ j) w
-      have hinv_int : ∫ v, v⁻¹ ∂μv = Real.log (vmax / vmin) := by
-        rw [MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hv,
-          integral_inv_of_pos hvmin (hvmin.trans_le hv)]
-      have hinv_integrable : Integrable (fun v : ℝ ↦ v⁻¹) μv :=
-        ContinuousOn.integrableOn_Icc
-          (continuousOn_id.inv₀ fun _ hv' ↦ (hvmin.trans_le hv'.1).ne')
-      rw [LinearMap.coe_mk, AddHom.coe_mk, Lp.norm_toLp, Lp.norm_def,
-        eLpNorm_one_eq_lintegral_eNorm (memLp_scatter hvmin hv (hβ j) w).aestronglyMeasurable,
-        ← integral_norm_eq_lintegral_eNorm (memLp_scatter hvmin hv (hβ j) w).aestronglyMeasurable]
-      calc ∫ v, ‖v⁻¹ * ∫ v', β j (v, v') * (v' * w v') ∂μv‖ ∂μv
-          ≤ ∫ v, (∫ v', ‖v⁻¹ * (β j (v, v') * (v' * w v'))‖ ∂μv) ∂μv :=
-            integral_mono_ae (memLp_one_iff_integrable.mp (memLp_scatter hvmin hv (hβ j) w)).norm
-              hprod_int.integral_norm_prod_left (Eventually.of_forall fun v ↦ by
-                have hconst : (fun v' ↦ ‖v⁻¹ * (β j (v, v') * (v' * w v'))‖) =
-                    fun v' ↦ ‖v⁻¹‖ * ‖β j (v, v') * (v' * w v')‖ := funext fun _ ↦ norm_mul _ _
-                dsimp only
-                rw [hconst, integral_const_mul, norm_mul]
-                exact mul_le_mul_of_nonneg_left (norm_integral_le_integral_norm _) (norm_nonneg _))
-        _ = ∫ p, ‖p.1⁻¹ * (β j p * (p.2 * w p.2))‖ ∂(velocityPairMeasure vmin vmax) :=
-            (integral_prod _ hprod_int.norm).symm
-        _ ≤ ∫ p, (p.1⁻¹ * (B_j * vmax * ‖w p.2‖)) ∂(velocityPairMeasure vmin vmax) := by
-            refine integral_mono_ae hprod_int.norm
-              (hinv_integrable.mul_prod ((L1.integrable_coeFn w).norm.const_mul (B_j * vmax))) ?_
-            filter_upwards [hβ_ae, (MeasureTheory.QuasiMeasurePreserving.ae
-              Measure.quasiMeasurePreserving_fst (ae_restrict_mem measurableSet_Icc)).and
-              (MeasureTheory.QuasiMeasurePreserving.ae Measure.quasiMeasurePreserving_snd
-                (ae_restrict_mem measurableSet_Icc))] with p hβp hpm
-            have hp1_pos : 0 < p.1 := hvmin.trans_le hpm.1.1
-            have hp2_pos : 0 < p.2 := hvmin.trans_le hpm.2.1
-            have hBj_nn : 0 ≤ B_j := ENNReal.toReal_nonneg
-            rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul, abs_mul,
-              abs_of_pos (inv_pos.mpr hp1_pos), abs_of_pos hp2_pos]
-            calc p.1⁻¹ * (|β j p| * (p.2 * |w p.2|))
-                ≤ p.1⁻¹ * (B_j * (vmax * |w p.2|)) := by gcongr; exact hpm.2.2
-              _ = p.1⁻¹ * (B_j * vmax * |w p.2|) := by ring
-        _ = (∫ v, v⁻¹ ∂μv) * ∫ v', B_j * vmax * ‖w v'‖ ∂μv :=
-            integral_prod_mul (fun v : ℝ ↦ v⁻¹) (fun v' : ℝ ↦ B_j * vmax * ‖w v'‖)
-        _ = (B_j * vmax * Real.log (vmax / vmin)) * ‖w‖ := by
-            rw [hinv_int, integral_const_mul,
-              integral_norm_eq_lintegral_eNorm (Lp.aestronglyMeasurable w),
-              ← eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable w), ← Lp.norm_def]
-            ring)
-
-/-- Almost-everywhere evaluation of `scatterCLM`. -/
-theorem scatterCLM_coeFn {J : Type*} {vmin vmax : ℝ} (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
-    {β : J → ℝ × ℝ → ℝ} (hβ : ∀ j : J, MemLp (β j) ⊤ (velocityPairMeasure vmin vmax))
-    (j : J) (w : VelocitySpace vmin vmax) :
-    (scatterCLM hvmin hv hβ j w : ℝ → ℝ) =ᵐ[velocityMeasure vmin vmax]
-      fun v ↦ v⁻¹ * ∫ v', β j (v, v') * (v' * w v') ∂(velocityMeasure vmin vmax) :=
-  (memLp_scatter hvmin hv (hβ j) w).coeFn_toLp
+        (continuous_snd.aestronglyMeasurable.mul (Lp.aestronglyMeasurable w).comp_snd))) ?_⟩
+  filter_upwards [MeasureTheory.QuasiMeasurePreserving.ae
+    Measure.quasiMeasurePreserving_fst (ae_restrict_mem measurableSet_Icc)] with p hpm
+  have hp1_pos : 0 < p.1 := hvmin.trans_le hpm.1
+  rw [norm_mul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hp1_pos)]
+  exact mul_le_mul_of_nonneg_right (inv_anti₀ hvmin hpm.1) (norm_nonneg _)
 
 /-- General $L^\infty$ operator-norm bound on `scatterCLM`. -/
 theorem norm_scatterCLM_le {J : Type*} {vmin vmax : ℝ} (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
@@ -235,6 +150,7 @@ theorem norm_scatterCLM_le {J : Type*} {vmin vmax : ℝ} (hvmin : 0 < vmin) (hv 
     (hbdd : BddAbove (Set.range fun j : J ↦
       (eLpNorm (β j) ⊤ (velocityPairMeasure vmin vmax)).toReal)) (j : J) :
     ‖scatterCLM hvmin hv hβ j‖ ≤ betaSup vmin vmax β * vmax * Real.log (vmax / vmin) := by
+  let μv := velocityMeasure vmin vmax
   let B_j := (eLpNorm (β j) ⊤ (velocityPairMeasure vmin vmax)).toReal
   have h1 : ‖scatterCLM hvmin hv hβ j‖ ≤ B_j * vmax * Real.log (vmax / vmin) :=
     ContinuousLinearMap.opNorm_le_bound _
@@ -242,22 +158,22 @@ theorem norm_scatterCLM_le {J : Type*} {vmin vmax : ℝ} (hvmin : 0 < vmin) (hv 
         (Real.log_nonneg ((one_le_div hvmin).mpr hv)))
       (fun w ↦ by
         obtain ⟨hβ_ae, hprod_int⟩ := integrable_scatter_prod hvmin hv (hβ j) w
-        have hinv_int : ∫ v, v⁻¹ ∂(velocityMeasure vmin vmax) = Real.log (vmax / vmin) := by
+        have hinv_int : ∫ v, v⁻¹ ∂μv = Real.log (vmax / vmin) := by
           rw [MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hv,
             integral_inv_of_pos hvmin (hvmin.trans_le hv)]
-        have hinv_integrable : Integrable (fun v : ℝ ↦ v⁻¹) (velocityMeasure vmin vmax) :=
+        have hinv_integrable : Integrable (fun v : ℝ ↦ v⁻¹) μv :=
           ContinuousOn.integrableOn_Icc
             (continuousOn_id.inv₀ fun _ hv' ↦ (hvmin.trans_le hv'.1).ne')
-        change ‖(memLp_scatter hvmin hv (hβ j) w).toLp _‖ ≤ _
-        rw [Lp.norm_toLp, Lp.norm_def,
-          eLpNorm_one_eq_lintegral_eNorm (memLp_scatter hvmin hv (hβ j) w).aestronglyMeasurable,
-          ← integral_norm_eq_lintegral_eNorm (memLp_scatter hvmin hv (hβ j) w).aestronglyMeasurable]
-        calc ∫ v, ‖v⁻¹ * ∫ v', β j (v, v') * (v' * w v') ∂(velocityMeasure vmin vmax)‖
-                ∂(velocityMeasure vmin vmax)
-            ≤ ∫ v, (∫ v', ‖v⁻¹ * (β j (v, v') * (v' * w v'))‖
-                ∂(velocityMeasure vmin vmax)) ∂(velocityMeasure vmin vmax) :=
+        rw [Lp.norm_def, eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable _),
+          ← integral_norm_eq_lintegral_eNorm (Lp.aestronglyMeasurable _)]
+        calc ∫ v, ‖scatterCLM hvmin hv hβ j w v‖ ∂μv
+            = ∫ v, ‖v⁻¹ * ∫ v', β j (v, v') * (v' * w v') ∂μv‖ ∂μv :=
+              integral_congr_ae ((scatterCLM_coeFn hvmin hv hβ j w).mono fun v hv' ↦
+                congrArg norm hv')
+          _ ≤ ∫ v, (∫ v', ‖v⁻¹ * (β j (v, v') * (v' * w v'))‖ ∂μv) ∂μv :=
               integral_mono_ae
-                (memLp_one_iff_integrable.mp (memLp_scatter hvmin hv (hβ j) w)).norm
+                ((L1.integrable_coeFn (scatterCLM hvmin hv hβ j w)).norm.congr
+                  ((scatterCLM_coeFn hvmin hv hβ j w).mono fun _ h' ↦ congrArg norm h'))
                 hprod_int.integral_norm_prod_left (Eventually.of_forall fun v ↦ by
                   have hconst : (fun v' ↦ ‖v⁻¹ * (β j (v, v') * (v' * w v'))‖) =
                       fun v' ↦ ‖v⁻¹‖ * ‖β j (v, v') * (v' * w v')‖ :=
@@ -284,8 +200,7 @@ theorem norm_scatterCLM_le {J : Type*} {vmin vmax : ℝ} (hvmin : 0 < vmin) (hv 
               calc p.1⁻¹ * (|β j p| * (p.2 * |w p.2|))
                   ≤ p.1⁻¹ * (B_j * (vmax * |w p.2|)) := by gcongr; exact hpm.2.2
                 _ = p.1⁻¹ * (B_j * vmax * |w p.2|) := by ring
-          _ = (∫ v, v⁻¹ ∂(velocityMeasure vmin vmax)) *
-                ∫ v', B_j * vmax * ‖w v'‖ ∂(velocityMeasure vmin vmax) :=
+          _ = (∫ v, v⁻¹ ∂μv) * ∫ v', B_j * vmax * ‖w v'‖ ∂μv :=
               integral_prod_mul (fun v : ℝ ↦ v⁻¹) (fun v' : ℝ ↦ B_j * vmax * ‖w v'‖)
           _ = (B_j * vmax * Real.log (vmax / vmin)) * ‖w‖ := by
               rw [hinv_int, integral_const_mul,
@@ -297,20 +212,6 @@ theorem norm_scatterCLM_le {J : Type*} {vmin vmax : ℝ} (hvmin : 0 < vmin) (hv 
   exact h1.trans (mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_right (le_betaSup hbdd j) hvmax) hlog)
 
-/-- Positivity of `scatterCLM` when `0 ≤ᵐ β j`. -/
-theorem scatterCLM_nonneg {J : Type*} {vmin vmax : ℝ} (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
-    {β : J → ℝ × ℝ → ℝ} (hβ : ∀ j : J, MemLp (β j) ⊤ (velocityPairMeasure vmin vmax))
-    (hβ_nn : ∀ j : J, ∀ᵐ p ∂(velocityPairMeasure vmin vmax), 0 ≤ β j p)
-    (j : J) {w : VelocitySpace vmin vmax} (hw : 0 ≤ w) :
-    0 ≤ scatterCLM hvmin hv hβ j w := by
-  rw [← Lp.coeFn_nonneg] at hw ⊢
-  filter_upwards [scatterCLM_coeFn hvmin hv hβ j w, Measure.ae_ae_of_ae_prod (hβ_nn j),
-    ae_restrict_mem measurableSet_Icc] with v hs hβv hv_in
-  rw [hs, Pi.zero_apply]
-  refine mul_nonneg (inv_nonneg.mpr (hvmin.le.trans hv_in.1)) (integral_nonneg_of_ae ?_)
-  filter_upwards [hβv, hw, ae_restrict_mem measurableSet_Icc] with v' hβ' hw' hv'_in
-  exact mul_nonneg hβ' (mul_nonneg (hvmin.le.trans hv'_in.1) hw')
-
 /-- Under mass conservation `∫ v, β j (v, v') dv = 1` a.e. and `0 ≤ᵐ β j`,
 `‖scatterCLM ... j‖ ≤ vmax / vmin`. -/
 theorem norm_scatterCLM_le_of_mass_conservation {J : Type*} {vmin vmax : ℝ}
@@ -320,69 +221,10 @@ theorem norm_scatterCLM_le_of_mass_conservation {J : Type*} {vmin vmax : ℝ}
     (hmass : ∀ᵐ v' ∂(velocityMeasure vmin vmax),
       (∫ v, β j (v, v') ∂(velocityMeasure vmin vmax)) = 1) :
     ‖scatterCLM hvmin hv hβ j‖ ≤ vmax / vmin := by
-  let μv := velocityMeasure vmin vmax
-  refine opNorm_le_of_nonneg (scatterCLM hvmin hv hβ j)
-    (fun w hw ↦ scatterCLM_nonneg hvmin hv hβ hβ_nn j hw)
-    (div_nonneg (hvmin.le.trans hv) hvmin.le) fun w hw ↦ ?_
-  obtain ⟨hβ_ae, hprod_int⟩ := integrable_scatter_prod hvmin hv (hβ j) w
-  have hsw_nn := (Lp.coeFn_nonneg _).mpr (scatterCLM_nonneg hvmin hv hβ hβ_nn j hw)
-  have hw_nn := (Lp.coeFn_nonneg _).mpr hw
-  let B_j := (eLpNorm (β j) ⊤ (velocityPairMeasure vmin vmax)).toReal
-  have hβw_int : Integrable (fun p : ℝ × ℝ ↦ (vmax / vmin) * β j p * w p.2)
-      (velocityPairMeasure vmin vmax) :=
-    (((integrable_const ((vmax / vmin) * B_j)).mul_prod (L1.integrable_coeFn w).norm)).mono'
-      (((hβ j).aestronglyMeasurable.const_mul (vmax / vmin)).mul
-        (Lp.aestronglyMeasurable w).comp_snd)
-      (hβ_ae.mono fun p hβp ↦ by
-        have hdiv : 0 ≤ vmax / vmin := div_nonneg (hvmin.le.trans hv) hvmin.le
-        rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg hdiv, ← Real.norm_eq_abs (w p.2)]
-        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hβp hdiv) (norm_nonneg _))
-  rw [Lp.norm_def, eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable _),
-    ← integral_norm_eq_lintegral_eNorm (Lp.aestronglyMeasurable _)]
-  calc ∫ v, ‖scatterCLM hvmin hv hβ j w v‖ ∂μv
-      = ∫ v, (∫ v', v⁻¹ * (β j (v, v') * (v' * w v')) ∂μv) ∂μv :=
-        integral_congr_ae <| by
-          filter_upwards [hsw_nn, scatterCLM_coeFn hvmin hv hβ j w] with v hnn hs
-          rw [Real.norm_eq_abs, abs_of_nonneg hnn, hs, ← integral_const_mul]
-    _ = ∫ p, p.1⁻¹ * (β j p * (p.2 * w p.2)) ∂(velocityPairMeasure vmin vmax) :=
-        (integral_prod _ hprod_int).symm
-    _ ≤ ∫ p, (vmax / vmin) * β j p * w p.2 ∂(velocityPairMeasure vmin vmax) := by
-        refine integral_mono_ae hprod_int hβw_int ?_
-        filter_upwards [hβ_nn j, MeasureTheory.QuasiMeasurePreserving.ae
-          Measure.quasiMeasurePreserving_snd hw_nn,
-          (MeasureTheory.QuasiMeasurePreserving.ae Measure.quasiMeasurePreserving_fst
-            (ae_restrict_mem measurableSet_Icc)).and
-            (MeasureTheory.QuasiMeasurePreserving.ae Measure.quasiMeasurePreserving_snd
-              (ae_restrict_mem measurableSet_Icc))] with p hβp hwp hpm
-        have hp1_pos : 0 < p.1 := hvmin.trans_le hpm.1.1
-        have hvmax_nn : 0 ≤ vmax := hvmin.le.trans hv
-        calc p.1⁻¹ * (β j p * (p.2 * w p.2))
-            ≤ vmin⁻¹ * (β j p * (vmax * w p.2)) := by
-              gcongr
-              · exact mul_nonneg hβp (mul_nonneg (hvmin.le.trans hpm.2.1) hwp)
-              · exact hpm.1.1
-              · exact hpm.2.2
-          _ = (vmax / vmin) * β j p * w p.2 := by ring
-    _ = ∫ v', (∫ v, ((vmax / vmin) * w v') * β j (v, v') ∂μv) ∂μv := by
-        rw [integral_prod_symm _ hβw_int]
-        exact integral_congr_ae (Eventually.of_forall fun v' ↦
-          integral_congr_ae (Eventually.of_forall fun _ ↦ by ring))
-    _ = (vmax / vmin) * ‖w‖ := by
-        have h1 : (∫ v', (∫ v, ((vmax / vmin) * w v') * β j (v, v') ∂μv) ∂μv) =
-            ∫ v', (vmax / vmin) * w v' ∂μv :=
-          integral_congr_ae (hmass.mono fun v' hm ↦ by
-            have h2 : (∫ v, ((vmax / vmin) * w v') * β j (v, v') ∂μv) =
-                ((vmax / vmin) * w v') * ∫ v, β j (v, v') ∂μv :=
-              integral_const_mul _ _
-            dsimp only
-            rw [h2, hm, mul_one])
-        rw [h1, integral_const_mul, Lp.norm_def,
-          eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable w),
-          ← integral_norm_eq_lintegral_eNorm (Lp.aestronglyMeasurable w)]
-        congr 1
-        exact integral_congr_ae (hw_nn.mono fun v' hv' ↦ by
-          change w v' = ‖w v'‖
-          rw [Real.norm_eq_abs, abs_of_nonneg hv'])
+  refine ((opNorm_comp_le _ _).trans (mul_le_mul (norm_invVelCLM_le hvmin hv)
+    (norm_fluxScatterCLM_le_of_mass_conservation hvmin hv hβ hβ_nn j hmass)
+    (norm_nonneg _) (inv_nonneg.mpr hvmin.le))).trans_eq ?_
+  ring
 
 /-! ### 2. Laplace–Stieltjes Delay Operators, `expLiftCLM`, and `delayExpCLM` -/
 
@@ -400,18 +242,21 @@ theorem stieltjesExpCLM_def {J : Type*} {vmin vmax : ℝ}
     stieltjesExpCLM η r j lam =
       ∫ᵛ θ in Set.Icc (-(r j)) 0, Real.exp (lam * θ) ∂•(delayVectorMeasure η r j) := by rfl
 
-private lemma integrable_delayOp_path {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
+/-- Integrability of the delay flux-scattering path
+`θ ↦ fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ)` against
+`delayVectorMeasure η r j`. -/
+lemma integrable_delayOp_path {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
     (hvmin : 0 < vmin) (hv : vmin ≤ vmax) (hr : ∀ j : J, 0 < r j)
     {β : J → ℝ × ℝ → ℝ} (hβ : ∀ j : J, MemLp (β j) ⊤ (velocityPairMeasure vmin vmax))
     (η : J → ℝ → (VelocitySpace vmin vmax →L[ℝ] VelocitySpace vmin vmax))
     (φ : HistoryACDomain J r vmin vmax) (j : J) :
     (delayVectorMeasure η r j).Integrable
-      (fun θ ↦ scatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ)) :=
+      (fun θ ↦ fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ)) :=
   Integrable.of_bound
-    (((scatterCLM hvmin hv hβ j).continuous.comp
+    (((fluxScatterCLM hvmin hv hβ j).continuous.comp
       (continuous_historyContinuousRep hr φ j)).aestronglyMeasurable)
-    (‖scatterCLM hvmin hv hβ j‖ * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖))
-    (Eventually.of_forall fun θ ↦ ((scatterCLM hvmin hv hβ j).le_opNorm _).trans
+    (‖fluxScatterCLM hvmin hv hβ j‖ * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖))
+    (Eventually.of_forall fun θ ↦ ((fluxScatterCLM hvmin hv hβ j).le_opNorm _).trans
       (mul_le_mul_of_nonneg_left (norm_historyContinuousRep_le hr φ j θ) (norm_nonneg _)))
 
 private lemma memℓp_delayOp {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
@@ -424,11 +269,11 @@ private lemma memℓp_delayOp {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
     (hvar_bdd : BddAbove (Set.range fun j : J ↦
       (eVariationOn (η j) (Set.Icc (-(r j)) 0)).toReal))
     (φ : HistoryACDomain J r vmin vmax) :
-    Memℓp (fun j : J ↦ ∫ᵛ θ in Set.Icc (-(r j)) 0,
-      scatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ)
+    Memℓp (fun j : J ↦ invVelCLM hvmin hv (∫ᵛ θ in Set.Icc (-(r j)) 0,
+      fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ)
       ∂[(ContinuousLinearMap.id ℝ
         (VelocitySpace vmin vmax →L[ℝ] VelocitySpace vmin vmax)).flip;
-        delayVectorMeasure η r j]) 1 := by
+        delayVectorMeasure η r j])) 1 := by
   rcases isEmpty_or_nonempty J with _ | hJ
   · exact memℓp_gen (by simp)
   let V := VelocitySpace vmin vmax
@@ -436,10 +281,12 @@ private lemma memℓp_delayOp {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
   have hB_norm : ‖B‖ ≤ 1 := ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun w ↦
     ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun T ↦ by
       simpa [B, mul_comm] using T.le_opNorm w
-  let C_sc := betaSup vmin vmax β * vmax * Real.log (vmax / vmin)
-  have hCsc_nn : 0 ≤ C_sc := mul_nonneg (mul_nonneg
+  let C_fs := betaSup vmin vmax β * vmax * (vmax - vmin)
+  have hCfs_nn : 0 ≤ C_fs := mul_nonneg (mul_nonneg
     (le_trans ENNReal.toReal_nonneg (le_betaSup hβ_bdd hJ.some)) (hvmin.le.trans hv))
-    (Real.log_nonneg ((one_le_div hvmin).mpr hv))
+    (sub_nonneg.mpr hv)
+  let C_sc := vmin⁻¹ * C_fs
+  have hCsc_nn : 0 ≤ C_sc := mul_nonneg (inv_nonneg.mpr hvmin.le) hCfs_nn
   have htr : Summable (fun j : J ↦ ‖historyTraceZero hr φ j‖) := by
     simpa [ENNReal.toReal_one] using (lp.hasSum_norm (by simp : 0 < (1 : ℝ≥0∞).toReal)
       (historyTraceZero hr φ)).summable
@@ -447,16 +294,16 @@ private lemma memℓp_delayOp {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
     simpa [ENNReal.toReal_one] using (lp.hasSum_norm (by simp : 0 < (1 : ℝ≥0∞).toReal)
       (historyDeriv hr φ)).summable
   have hle_j : ∀ j : J,
-      ‖∫ᵛ θ in Set.Icc (-(r j)) 0,
-          scatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ)
-          ∂[B; delayVectorMeasure η r j]‖ ≤
+      ‖invVelCLM hvmin hv (∫ᵛ θ in Set.Icc (-(r j)) 0,
+          fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ)
+          ∂[B; delayVectorMeasure η r j])‖ ≤
         (C_sc * varSup η r) * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖) := fun j ↦ by
     have h1 := VectorMeasure.norm_setIntegral_le_of_norm_le_const
       (μ := delayVectorMeasure η r j) (B := B) (s := Set.Icc (-(r j)) 0)
-      (C := C_sc * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖))
-      (fun θ _ ↦ ((scatterCLM hvmin hv hβ j).le_opNorm _).trans
+      (C := C_fs * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖))
+      (fun θ _ ↦ ((fluxScatterCLM hvmin hv hβ j).le_opNorm _).trans
         ((mul_le_mul_of_nonneg_left (norm_historyContinuousRep_le hr φ j θ) (norm_nonneg _)).trans
-          (mul_le_mul_of_nonneg_right (norm_scatterCLM_le hvmin hv hβ hβ_bdd j)
+          (mul_le_mul_of_nonneg_right (norm_fluxScatterCLM_le hvmin hv hβ hβ_bdd j)
             (add_nonneg (norm_nonneg _) (norm_nonneg _)))))
     have hvar_j : (delayVectorMeasure η r j).variation.real (Set.Icc (-(r j)) 0) ≤
         varSup η r :=
@@ -464,25 +311,35 @@ private lemma memℓp_delayOp {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
         (ENNReal.toReal_mono (hη.bv j)
           (variation_delayVectorMeasure_univ_le (hr j).le (hη.bv j)))).trans
         (le_varSup hvar_bdd j)
-    refine h1.trans ?_
-    calc (C_sc * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖)) * ‖B‖ *
-            (delayVectorMeasure η r j).variation.real (Set.Icc (-(r j)) 0)
-        ≤ (C_sc * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖)) * 1 * varSup η r :=
-          mul_le_mul (mul_le_mul_of_nonneg_left hB_norm
-            (mul_nonneg hCsc_nn (add_nonneg (norm_nonneg _) (norm_nonneg _)))) hvar_j
+    refine ((invVelCLM hvmin hv).le_opNorm _).trans ?_
+    calc ‖invVelCLM hvmin hv‖ *
+            ‖∫ᵛ θ in Set.Icc (-(r j)) 0,
+              fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ)
+              ∂[B; delayVectorMeasure η r j]‖
+        ≤ vmin⁻¹ * ((C_fs * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖)) * ‖B‖ *
+            (delayVectorMeasure η r j).variation.real (Set.Icc (-(r j)) 0)) :=
+          mul_le_mul (norm_invVelCLM_le hvmin hv) h1 (norm_nonneg _) (inv_nonneg.mpr hvmin.le)
+      _ ≤ vmin⁻¹ * ((C_fs * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖)) * 1 *
+            varSup η r) := by
+          refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr hvmin.le)
+          exact mul_le_mul (mul_le_mul_of_nonneg_left hB_norm
+            (mul_nonneg hCfs_nn (add_nonneg (norm_nonneg _) (norm_nonneg _)))) hvar_j
             ENNReal.toReal_nonneg
-            (mul_nonneg (mul_nonneg hCsc_nn (add_nonneg (norm_nonneg _) (norm_nonneg _)))
+            (mul_nonneg (mul_nonneg hCfs_nn (add_nonneg (norm_nonneg _) (norm_nonneg _)))
               zero_le_one)
-      _ = (C_sc * varSup η r) * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖) := by ring
+      _ = (C_sc * varSup η r) * (‖historyTraceZero hr φ j‖ + ‖historyDeriv hr φ j‖) := by
+          dsimp [C_sc]; ring
   have hsum : Summable (fun j : J ↦
-      ‖∫ᵛ θ in Set.Icc (-(r j)) 0,
-        scatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ)
-        ∂[B; delayVectorMeasure η r j]‖) :=
+      ‖invVelCLM hvmin hv (∫ᵛ θ in Set.Icc (-(r j)) 0,
+        fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ)
+        ∂[B; delayVectorMeasure η r j])‖) :=
     Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) hle_j
       ((htr.add hder).mul_left (C_sc * varSup η r))
   exact memℓp_gen (by simpa [ENNReal.toReal_one] using hsum)
 
-/-- Distributed delay operator $L : D(\tilde{A}_\theta) \toₗ[\mathbb{R}] \bm{\ell}(V)$. -/
+/-- Distributed delay operator $L : D(\tilde{A}_\theta) \toₗ[\mathbb{R}] \bm{\ell}(V)$,
+defined componentwise by $L_j(\varphi_j) = M_{1/v} \int_{-r_j}^0 d\eta_j(\theta) S_j^{\mathrm{flux}}
+\varphi_j(\theta)$. -/
 noncomputable def delayOp {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
     (hvmin : 0 < vmin) (hv : vmin ≤ vmax) (hr : ∀ j : J, 0 < r j)
     {β : J → ℝ × ℝ → ℝ} (hβ : ∀ j : J, MemLp (β j) ⊤ (velocityPairMeasure vmin vmax))
@@ -493,44 +350,44 @@ noncomputable def delayOp {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
     (hvar_bdd : BddAbove (Set.range fun j : J ↦
       (eVariationOn (η j) (Set.Icc (-(r j)) 0)).toReal)) :
     HistoryACDomain J r vmin vmax →ₗ[ℝ] JunctionSpace J vmin vmax where
-  toFun φ := ⟨fun j ↦ ∫ᵛ θ in Set.Icc (-(r j)) 0,
-    scatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ)
+  toFun φ := ⟨fun j ↦ invVelCLM hvmin hv (∫ᵛ θ in Set.Icc (-(r j)) 0,
+    fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ)
     ∂[(ContinuousLinearMap.id ℝ
       (VelocitySpace vmin vmax →L[ℝ] VelocitySpace vmin vmax)).flip;
-      delayVectorMeasure η r j],
+      delayVectorMeasure η r j]),
     memℓp_delayOp hvmin hv hr hβ hβ_bdd hη hvar_bdd φ⟩
   map_add' φ₁ φ₂ := lp.ext <| funext fun j ↦ by
     let B := (ContinuousLinearMap.id ℝ
       (VelocitySpace vmin vmax →L[ℝ] VelocitySpace vmin vmax)).flip
-    change (∫ᵛ θ in Set.Icc (-(r j)) 0,
-        scatterCLM hvmin hv hβ j (historyContinuousRep hr (φ₁ + φ₂) j θ)
+    change invVelCLM hvmin hv (∫ᵛ θ in Set.Icc (-(r j)) 0,
+        fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr (φ₁ + φ₂) j θ)
         ∂[B; delayVectorMeasure η r j]) =
-      (∫ᵛ θ in Set.Icc (-(r j)) 0,
-        scatterCLM hvmin hv hβ j (historyContinuousRep hr φ₁ j θ)
+      invVelCLM hvmin hv (∫ᵛ θ in Set.Icc (-(r j)) 0,
+        fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr φ₁ j θ)
         ∂[B; delayVectorMeasure η r j]) +
-      (∫ᵛ θ in Set.Icc (-(r j)) 0,
-        scatterCLM hvmin hv hβ j (historyContinuousRep hr φ₂ j θ)
+      invVelCLM hvmin hv (∫ᵛ θ in Set.Icc (-(r j)) 0,
+        fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr φ₂ j θ)
         ∂[B; delayVectorMeasure η r j])
-    have hfn : (fun θ ↦ scatterCLM hvmin hv hβ j (historyContinuousRep hr (φ₁ + φ₂) j θ)) =
-        fun θ ↦ scatterCLM hvmin hv hβ j (historyContinuousRep hr φ₁ j θ) +
-          scatterCLM hvmin hv hβ j (historyContinuousRep hr φ₂ j θ) :=
+    have hfn : (fun θ ↦ fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr (φ₁ + φ₂) j θ)) =
+        fun θ ↦ fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr φ₁ j θ) +
+          fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr φ₂ j θ) :=
       funext fun θ ↦ by rw [historyContinuousRep_add, map_add]
     rw [hfn, VectorMeasure.integral_fun_add
       (integrable_delayOp_path hvmin hv hr hβ η φ₁ j).integrableOn
-      (integrable_delayOp_path hvmin hv hr hβ η φ₂ j).integrableOn]
+      (integrable_delayOp_path hvmin hv hr hβ η φ₂ j).integrableOn, map_add]
   map_smul' c φ := lp.ext <| funext fun j ↦ by
     let B := (ContinuousLinearMap.id ℝ
       (VelocitySpace vmin vmax →L[ℝ] VelocitySpace vmin vmax)).flip
-    change (∫ᵛ θ in Set.Icc (-(r j)) 0,
-        scatterCLM hvmin hv hβ j (historyContinuousRep hr (c • φ) j θ)
+    change invVelCLM hvmin hv (∫ᵛ θ in Set.Icc (-(r j)) 0,
+        fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr (c • φ) j θ)
         ∂[B; delayVectorMeasure η r j]) =
-      c • (∫ᵛ θ in Set.Icc (-(r j)) 0,
-        scatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ)
+      c • invVelCLM hvmin hv (∫ᵛ θ in Set.Icc (-(r j)) 0,
+        fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ)
         ∂[B; delayVectorMeasure η r j])
-    have hfn : (fun θ ↦ scatterCLM hvmin hv hβ j (historyContinuousRep hr (c • φ) j θ)) =
-        fun θ ↦ c • scatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ) :=
+    have hfn : (fun θ ↦ fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr (c • φ) j θ)) =
+        fun θ ↦ c • fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ) :=
       funext fun θ ↦ by rw [historyContinuousRep_smul, map_smul]
-    rw [hfn, VectorMeasure.integral_fun_smul]
+    rw [hfn, VectorMeasure.integral_fun_smul, map_smul]
 
 /-- Coordinate evaluation of `delayOp`. -/
 @[simp, grind =]
@@ -545,11 +402,11 @@ theorem delayOp_apply {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
       (eVariationOn (η j) (Set.Icc (-(r j)) 0)).toReal))
     (φ : HistoryACDomain J r vmin vmax) (j : J) :
     delayOp hvmin hv hr hβ hβ_bdd hη hvar_bdd φ j =
-      ∫ᵛ θ in Set.Icc (-(r j)) 0,
-        scatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ)
+      invVelCLM hvmin hv (∫ᵛ θ in Set.Icc (-(r j)) 0,
+        fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ)
         ∂[(ContinuousLinearMap.id ℝ
           (VelocitySpace vmin vmax →L[ℝ] VelocitySpace vmin vmax)).flip;
-          delayVectorMeasure η r j] := by rfl
+          delayVectorMeasure η r j]) := by rfl
 
 private lemma ae_expLift_bdd {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
     (hr_bdd : BddAbove (Set.range r)) (lam : ℝ) (j : J) :
@@ -673,7 +530,8 @@ theorem historyShiftOp_expLiftCLM {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
   exact (historyTraceZero_and_historyDeriv_eq_of_isHistoryACRep hr
     (isHistoryACRep_expLiftCLM hr hr_bdd lam h)).choose_spec.2
 
-/-- Exact action `(delayOp (e_λ h))_j = stieltjesExpCLM η r j λ (scatterCLM ... j (h j))`. -/
+/-- Exact action
+`(delayOp (e_λ h))_j = invVelCLM (stieltjesExpCLM η r j λ (fluxScatterCLM ... j (h j)))`. -/
 theorem delayOp_expLiftCLM_apply {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
     (hvmin : 0 < vmin) (hv : vmin ≤ vmax) (hr : ∀ j : J, 0 < r j)
     (hr_bdd : BddAbove (Set.range r))
@@ -687,7 +545,7 @@ theorem delayOp_expLiftCLM_apply {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
     (lam : ℝ) (h : JunctionSpace J vmin vmax) (j : J) :
     delayOp hvmin hv hr hβ hβ_bdd hη hvar_bdd
       ⟨expLiftCLM (fun k ↦ (hr k).le) hr_bdd lam h, expLiftCLM_mem_domain hr hr_bdd lam h⟩ j =
-      stieltjesExpCLM η r j lam (scatterCLM hvmin hv hβ j (h j)) := by
+      invVelCLM hvmin hv (stieltjesExpCLM η r j lam (fluxScatterCLM hvmin hv hβ j (h j))) := by
   let V := VelocitySpace vmin vmax
   let B : V →L[ℝ] (V →L[ℝ] V) →L[ℝ] V := (ContinuousLinearMap.id ℝ (V →L[ℝ] V)).flip
   let φ : HistoryACDomain J r vmin vmax :=
@@ -717,15 +575,17 @@ theorem delayOp_expLiftCLM_apply {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
     rw [h1, integral_lam_exp_Ioc hθ.2 lam]
     ring
   rw [delayOp_apply, stieltjesExpCLM_def]
-  let w₀ : V := scatterCLM hvmin hv hβ j (h j)
+  congr 1
+  let w₀ : V := fluxScatterCLM hvmin hv hβ j (h j)
   let C_sm : ℝ →L[ℝ] V := ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) w₀
   have hcongr := VectorMeasure.setIntegral_congr_fun (μ := delayVectorMeasure η r j) (B := B)
     (s := Set.Icc (-(r j)) 0)
-    (f := fun θ ↦ scatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ))
+    (f := fun θ ↦ fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ))
     (g := fun θ ↦ C_sm (Real.exp (lam * θ)))
     (fun θ hθ ↦ by dsimp only; rw [hrep θ hθ, map_smul]; simp [C_sm, w₀])
   change (∫ᵛ θ in Set.Icc (-(r j)) 0,
-      scatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ) ∂[B; delayVectorMeasure η r j]) = _
+      fluxScatterCLM hvmin hv hβ j (historyContinuousRep hr φ j θ)
+        ∂[B; delayVectorMeasure η r j]) = _
   rw [hcongr]
   let μs := (delayVectorMeasure η r j).restrict (Set.Icc (-(r j)) 0)
   have hfin_μs : IsFiniteMeasure μs.variation := by
@@ -767,9 +627,10 @@ private lemma norm_stieltjesExp_comp_scatter_le {J : Type*} {r : J → ℝ} {vmi
     (hvar_bdd : BddAbove (Set.range fun j : J ↦
       (eVariationOn (η j) (Set.Icc (-(r j)) 0)).toReal))
     (lam : ℝ) (j : J) :
-    ‖(stieltjesExpCLM η r j lam).comp (scatterCLM hvmin hv hβ j)‖ ≤
+    ‖(invVelCLM hvmin hv).comp ((stieltjesExpCLM η r j lam).comp
+        (fluxScatterCLM hvmin hv hβ j))‖ ≤
       max 0 (Real.exp (|lam| * max 0 (rSup r)) * varSup η r *
-        (betaSup vmin vmax β * vmax * Real.log (vmax / vmin))) := by
+        (betaSup vmin vmax β * vmax * ((vmax - vmin) / vmin))) := by
   have hBl : ‖(lsmul ℝ ℝ : ℝ →L[ℝ]
       (VelocitySpace vmin vmax →L[ℝ] VelocitySpace vmin vmax) →L[ℝ]
       (VelocitySpace vmin vmax →L[ℝ] VelocitySpace vmin vmax))‖ ≤ 1 :=
@@ -796,10 +657,22 @@ private lemma norm_stieltjesExp_comp_scatter_le {J : Type*} {r : J → ℝ} {vmi
           mul_le_mul (mul_le_mul_of_nonneg_left hBl (Real.exp_nonneg _)) hvar_j
             ENNReal.toReal_nonneg (mul_nonneg (Real.exp_nonneg _) zero_le_one)
       _ = Real.exp (|lam| * max 0 (rSup r)) * varSup η r := by ring
-  exact ((opNorm_comp_le _ _).trans (mul_le_mul hst
-    (norm_scatterCLM_le hvmin hv hβ hβ_bdd j) (norm_nonneg _)
-    (mul_nonneg (Real.exp_nonneg _)
-      (le_trans ENNReal.toReal_nonneg (le_varSup hvar_bdd j))))).trans (le_max_right _ _)
+  have hcomp :
+      ‖(stieltjesExpCLM η r j lam).comp (fluxScatterCLM hvmin hv hβ j)‖ ≤
+        Real.exp (|lam| * max 0 (rSup r)) * varSup η r *
+          (betaSup vmin vmax β * vmax * (vmax - vmin)) :=
+    (opNorm_comp_le _ _).trans (mul_le_mul hst
+      (norm_fluxScatterCLM_le hvmin hv hβ hβ_bdd j) (norm_nonneg _)
+      (mul_nonneg (Real.exp_nonneg _)
+        (le_trans ENNReal.toReal_nonneg (le_varSup hvar_bdd j))))
+  have h1 : ‖(invVelCLM hvmin hv).comp ((stieltjesExpCLM η r j lam).comp
+      (fluxScatterCLM hvmin hv hβ j))‖ ≤
+      vmin⁻¹ * (Real.exp (|lam| * max 0 (rSup r)) * varSup η r *
+        (betaSup vmin vmax β * vmax * (vmax - vmin))) :=
+    (opNorm_comp_le _ _).trans (mul_le_mul (norm_invVelCLM_le hvmin hv) hcomp (norm_nonneg _)
+      (inv_nonneg.mpr hvmin.le))
+  refine (h1.trans_eq ?_).trans (le_max_right _ _)
+  ring
 
 /-- Bounded linear operator $L \circ e_\lambda : \bm{\ell}(V) \toL[\mathbb{R}] \bm{\ell}(V)$. -/
 noncomputable def delayExpCLM {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
@@ -814,9 +687,11 @@ noncomputable def delayExpCLM {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
       (eVariationOn (η j) (Set.Icc (-(r j)) 0)).toReal))
     (lam : ℝ) :
     JunctionSpace J vmin vmax →L[ℝ] JunctionSpace J vmin vmax :=
-  diagLpOneCLM (fun j ↦ (stieltjesExpCLM η r j lam).comp (scatterCLM hvmin hv hβ j))
+  diagLpOneCLM
+    (fun j ↦ (invVelCLM hvmin hv).comp
+      ((stieltjesExpCLM η r j lam).comp (fluxScatterCLM hvmin hv hβ j)))
     (max 0 (Real.exp (|lam| * max 0 (rSup r)) * varSup η r *
-      (betaSup vmin vmax β * vmax * Real.log (vmax / vmin))))
+      (betaSup vmin vmax β * vmax * ((vmax - vmin) / vmin))))
     (le_max_left _ _)
     (norm_stieltjesExp_comp_scatter_le hvmin hv hr hr_bdd hβ hβ_bdd hη hvar_bdd lam)
 
@@ -834,7 +709,7 @@ theorem delayExpCLM_apply {J : Type*} {r : J → ℝ} {vmin vmax : ℝ}
       (eVariationOn (η j) (Set.Icc (-(r j)) 0)).toReal))
     (lam : ℝ) (h : JunctionSpace J vmin vmax) (j : J) :
     delayExpCLM hvmin hv hr hr_bdd hβ hβ_bdd hη hvar_bdd lam h j =
-      stieltjesExpCLM η r j lam (scatterCLM hvmin hv hβ j (h j)) :=
+      invVelCLM hvmin hv (stieltjesExpCLM η r j lam (fluxScatterCLM hvmin hv hβ j (h j))) :=
   diagLpOneCLM_apply _ _ _ _ h j
 
 /-! ### 3. Edge Exponential Transport Lift `XiCLM` and Boundary Operators -/
@@ -935,12 +810,9 @@ private lemma xiKernel_meas_and_bdd {J : Type*} {l : J → ℝ} {vmin vmax : ℝ
     _ ≤ ∫ y in Set.Ioc 0 p.1, ‖(lam + q j (y, p.2)) / p.2‖ := norm_integral_le_integral_norm _
     _ ≤ ∫ _ in Set.Ioc 0 p.1, C_m := by
         rw [restrict_eq_restrict_Ioo_of_subset_Icc measurableSet_Ioc hsub]
-        by_cases hint : Integrable (fun y ↦ ‖(lam + q j (y, p.2)) / p.2‖)
-            ((volume.restrict (Set.Ioo 0 (l j))).restrict (Set.Ioc 0 p.1))
-        · exact integral_mono_ae hint (integrable_const _)
-            (ae_restrict_of_ae (hqp.mono fun y hy ↦ by
-              change ‖(lam + q j (y, p.2)) / p.2‖ ≤ C_m; rwa [Real.norm_eq_abs]))
-        · rw [integral_undef hint]; exact integral_nonneg fun _ ↦ by positivity
+        exact integral_mono_of_nonneg (ae_of_all _ fun _ ↦ norm_nonneg _) (integrable_const _)
+          (ae_restrict_of_ae (hqp.mono fun y hy ↦ by
+            change ‖(lam + q j (y, p.2)) / p.2‖ ≤ C_m; rwa [Real.norm_eq_abs]))
     _ = C_m * p.1 := by
         rw [setIntegral_const, Measure.real_def, Real.volume_Ioc, sub_zero,
           ENNReal.toReal_ofReal hpin.1.le, smul_eq_mul, mul_comm]
@@ -1144,12 +1016,9 @@ private lemma endKernel_meas_and_bdd {J : Type*} {l : J → ℝ} {vmin vmax : �
     _ ≤ ∫ y in Set.Ioc 0 (l j), ‖(lam + q j (y, v)) / v‖ := norm_integral_le_integral_norm _
     _ ≤ ∫ _ in Set.Ioc 0 (l j), C_m := by
         rw [restrict_eq_restrict_Ioo_of_subset_Icc measurableSet_Ioc Ioc_subset_Icc_self]
-        by_cases hint : Integrable (fun y ↦ ‖(lam + q j (y, v)) / v‖)
-            ((volume.restrict (Set.Ioo 0 (l j))).restrict (Set.Ioc 0 (l j)))
-        · exact integral_mono_ae hint (integrable_const _)
-            (ae_restrict_of_ae (hqp.mono fun y hy ↦ by
-              change ‖(lam + q j (y, v)) / v‖ ≤ C_m; rwa [Real.norm_eq_abs]))
-        · rw [integral_undef hint]; exact integral_nonneg fun _ ↦ by positivity
+        exact integral_mono_of_nonneg (ae_of_all _ fun _ ↦ norm_nonneg _) (integrable_const _)
+          (ae_restrict_of_ae (hqp.mono fun y hy ↦ by
+            change ‖(lam + q j (y, v)) / v‖ ≤ C_m; rwa [Real.norm_eq_abs]))
     _ = C_m * l j := by
         rw [setIntegral_const, Measure.real_def, Real.volume_Ioc, sub_zero,
           ENNReal.toReal_ofReal (hl j).le, smul_eq_mul, mul_comm]
@@ -1253,7 +1122,7 @@ theorem mem_networkMaxOp_domain_iff {J : Type*} {l r : J → ℝ} {vmin vmax : �
     {q β : J → ℝ × ℝ → ℝ} (hcoeff : KineticCoeffAssumptions l vmin vmax q β)
     (ζ : NetworkStateSpace J l r vmin vmax) :
     ζ ∈ (networkMaxOp hl hr hcoeff).domain ↔
-      ζ.fst ∈ EdgeACDomain J l vmin vmax ∧ ζ.snd ∈ HistoryACDomain J r vmin vmax := Iff.rfl
+      ζ.fst ∈ EdgeACDomain J l vmin vmax ∧ ζ.snd ∈ HistoryACDomain J r vmin vmax := by rfl
 
 /-- Evaluation of `networkMaxOp`. -/
 @[simp, grind =]
@@ -1290,8 +1159,7 @@ theorem networkTraceG_apply {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
         (edgeTraceZero hl ⟨ζ.1.fst,
           ((mem_networkMaxOp_domain_iff hl hr hcoeff ζ.1).mp ζ.2).1⟩,
          historyTraceZero hr ⟨ζ.1.snd,
-          ((mem_networkMaxOp_domain_iff hl hr hcoeff ζ.1).mp ζ.2).2⟩) := by
-  rfl
+          ((mem_networkMaxOp_domain_iff hl hr hcoeff ζ.1).mp ζ.2).2⟩) := by rfl
 
 /-- Network interconnection boundary operator $P : D(\tilde{A}) \toₗ[\mathbb{R}] Y$. -/
 noncomputable def networkCouplingP {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
@@ -1316,8 +1184,28 @@ noncomputable def networkCouplingP {J : Type*} {l r : J → ℝ} {vmin vmax : �
     ((delayOp hvmin hv hr hcoeff.β_memLp_top hβ_bdd hη hvar_bdd).map_smul c ⟨ζ.1.snd, ζ.2.2⟩)
     ((routingTraceF hl hM).map_smul c ⟨ζ.1.fst, ζ.2.1⟩)
 
+/-- Evaluation of `networkCouplingP`. -/
+@[simp, grind =]
+theorem networkCouplingP_apply {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
+    (hvmin : 0 < vmin) (hv : vmin ≤ vmax) (hl : ∀ j : J, 0 < l j) (hr : ∀ j : J, 0 < r j)
+    {q β : J → ℝ × ℝ → ℝ} (hcoeff : KineticCoeffAssumptions l vmin vmax q β)
+    (hβ_bdd : BddAbove (Set.range fun j : J ↦
+      (eLpNorm (β j) ⊤ (velocityPairMeasure vmin vmax)).toReal))
+    {η : J → ℝ → (VelocitySpace vmin vmax →L[ℝ] VelocitySpace vmin vmax)}
+    (hη : DelayMeasureAssumptions r vmin vmax η)
+    (hvar_bdd : BddAbove (Set.range fun j : J ↦
+      (eVariationOn (η j) (Set.Icc (-(r j)) 0)).toReal))
+    {M : J → J → ℝ} (hM : HasColumnL1Bound M)
+    (ζ : (networkMaxOp hl hr hcoeff).domain) :
+    networkCouplingP hvmin hv hl hr hcoeff hβ_bdd hη hvar_bdd hM ζ =
+      WithLp.toLp 1
+        (delayOp hvmin hv hr hcoeff.β_memLp_top hβ_bdd hη hvar_bdd
+           ⟨ζ.1.snd, ((mem_networkMaxOp_domain_iff hl hr hcoeff ζ.1).mp ζ.2).2⟩,
+         routingTraceF hl hM
+           ⟨ζ.1.fst, ((mem_networkMaxOp_domain_iff hl hr hcoeff ζ.1).mp ζ.2).1⟩) := by rfl
+
 /-- Network boundary input operator $K := (M, 0)^\top : \bm{\ell}(V) \toL[\mathbb{R}] Y$. -/
-noncomputable def networkInputK {J : Type*} (vmin vmax : ℝ)
+@[expose] noncomputable def networkInputK {J : Type*} (vmin vmax : ℝ)
     (M : J → J → ℝ) (hM : HasColumnL1Bound M) :
     JunctionSpace J vmin vmax →L[ℝ] NetworkBoundarySpace J vmin vmax :=
   LinearMap.mkContinuous
@@ -1333,7 +1221,7 @@ noncomputable def networkInputK {J : Type*} (vmin vmax : ℝ)
       exact (routingCLM vmin vmax M hM).le_opNorm u)
 
 /-- Dirichlet lift $D_\lambda(g, h) := (\Xi_\lambda g, e_\lambda h) : Y \toL[\mathbb{R}] X$. -/
-noncomputable def dirichletNetworkCLM {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
+@[expose] noncomputable def dirichletNetworkCLM {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     (hvmin : 0 < vmin) (hl : ∀ j : J, 0 ≤ l j) (hl_bdd : BddAbove (Set.range l))
     (hr : ∀ j : J, 0 ≤ r j) (hr_bdd : BddAbove (Set.range r))
     {q β : J → ℝ × ℝ → ℝ} (hcoeff : KineticCoeffAssumptions l vmin vmax q β) (lam : ℝ) :
@@ -1370,7 +1258,7 @@ theorem networkTraceG_surjective {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
 
 /-- Boundary feedback operator $P D_\lambda = \mathrm{blockAntiDiag}(L e_\lambda, \mathcal{F}
 \Xi_\lambda)$ on `NetworkBoundarySpace`. -/
-noncomputable def boundaryFeedbackCLM {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
+@[expose] noncomputable def boundaryFeedbackCLM {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
     (hvmin : 0 < vmin) (hv : vmin ≤ vmax)
     (hl : ∀ j : J, 0 < l j) (hl_bdd : BddAbove (Set.range l))
     (hr : ∀ j : J, 0 < r j) (hr_bdd : BddAbove (Set.range r))
@@ -1420,11 +1308,12 @@ theorem transmissionOp_apply {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
       (eVariationOn (η j) (Set.Icc (-(r j)) 0)).toReal))
     {M : J → J → ℝ} (hM : HasColumnL1Bound M) (g : JunctionSpace J vmin vmax) (j : J) :
     transmissionOp hvmin hv hl hl_bdd hr hr_bdd hcoeff hβ_bdd hη hvar_bdd hM g j =
-      stieltjesExpCLM η r j 0
-        (scatterCLM hvmin hv hcoeff.β_memLp_top j
-          (routingXiCLM hvmin hl hl_bdd hcoeff hM 0 g j)) := by
+      invVelCLM hvmin hv
+        (stieltjesExpCLM η r j 0
+          (fluxScatterCLM hvmin hv hcoeff.β_memLp_top j
+            (routingXiCLM hvmin hl hl_bdd hcoeff hM 0 g j))) := by
   dsimp only [transmissionOp, ContinuousLinearMap.comp_apply]
-  exact delayExpCLM_apply _ _ _ _ _ _ _ _ 0 _ j
+  exact delayExpCLM_apply hvmin hv hr hr_bdd hcoeff.β_memLp_top hβ_bdd hη hvar_bdd 0 _ j
 
 /-- Schur spectral-radius equivalence `gelfandRadius (P D_0) < 1 ↔ gelfandRadius Λ < 1`. -/
 theorem gelfandRadius_boundaryFeedbackCLM_zero_lt_one_iff {J : Type*} {l r : J → ℝ}
@@ -1443,7 +1332,9 @@ theorem gelfandRadius_boundaryFeedbackCLM_zero_lt_one_iff {J : Type*} {l r : J �
       (boundaryFeedbackCLM hvmin hv hl hl_bdd hr hr_bdd hcoeff hβ_bdd hη hvar_bdd hM 0) < 1 ↔
       gelfandRadius
         (transmissionOp hvmin hv hl hl_bdd hr hr_bdd hcoeff hβ_bdd hη hvar_bdd hM) < 1 :=
-  gelfandRadius_blockAntiDiag_lt_one_iff _ _
+  gelfandRadius_blockAntiDiag_lt_one_iff
+    (delayExpCLM hvmin hv hr hr_bdd hcoeff.β_memLp_top hβ_bdd hη hvar_bdd 0)
+    (routingXiCLM hvmin hl hl_bdd hcoeff hM 0)
 
 end Papers.arxiv_2604_11031
 

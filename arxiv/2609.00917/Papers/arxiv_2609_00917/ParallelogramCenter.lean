@@ -52,7 +52,7 @@ Quadrilateral"* (`arXiv:2609.00917`):
 * `rippa_insertion.tex` (Section 6, first half): Proposition 4 (`IsParallelogram`,
   `diagonalMidpoint`, `IsParallelogram.optEnergy_diagonalMidpoint_le`,
   `IsParallelogram.optEnergy_eq_diagonalMidpoint_iff`), cross ratio (`paperCrossRatio`,
-  `paperCrossRatio_swap_opposite`), `\label{eq:sigmaexplicit}` (`involutionMatrix`,
+  `paperCrossRatio_swap_opposite`), `Eq. (26)` (`involutionMatrix`,
   `involutionGL`, `involutionPGL`, `involutionPSL`, `exists_two_fixedPoints_involutionPGL`).
 
 ## Formalization Notes
@@ -130,7 +130,7 @@ theorem optEnergy_add_isAffineData {Q : Polygon ℂ 4} {z w : ℂ}
 
 /-- A quadrilateral `Q : Polygon ℂ 4` is a parallelogram if opposite corners sum equally:
 `Q 0 + Q 2 = Q 1 + Q 3`. -/
-@[expose] def IsParallelogram (Q : Polygon ℂ 4) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsParallelogram (Q : Polygon ℂ 4) : Prop :=
   Q 0 + Q 2 = Q 1 + Q 3
 
 theorem isParallelogram_def (Q : Polygon ℂ 4) :
@@ -158,7 +158,7 @@ theorem isParallelogram_map_simAffineMap (Q : Polygon ℂ 4) {a : ℂ} (ha : a �
   · intro h; linear_combination a * h
 
 /-- Midpoint of the `0`–`2` diagonal of a quadrilateral. -/
-@[expose] noncomputable def diagonalMidpoint (Q : Polygon ℂ 4) : ℂ :=
+@[expose, nolint defsWithUnderscore] noncomputable def diagonalMidpoint (Q : Polygon ℂ 4) : ℂ :=
   midpoint ℝ (Q 0) (Q 2)
 
 theorem diagonalMidpoint_def (Q : Polygon ℂ 4) :
@@ -208,12 +208,13 @@ theorem IsParallelogram.diagonalMidpoint_mem_kernel {Q : Polygon ℂ 4}
     simp only [hP.triSignedArea_diagonalMidpoint_eq]; ring
   have hpos : 0 < ∑ k : Fin 4, triSignedArea Q z₀ k :=
     Finset.sum_pos (fun k _ => mem_kernel_iff.mp hz₀ k) Finset.univ_nonempty
+  rw [mem_kernel_iff]
   intro k
   rw [hP.triSignedArea_diagonalMidpoint_eq k]
   linarith
 
 /-- Alternating unit data `(1, -1, 1, -1)`. -/
-@[expose] def altVec : Fin 4 → ℝ := fun k => (-1 : ℝ) ^ k.val
+@[expose, nolint defsWithUnderscore] def altVec : Fin 4 → ℝ := fun k => (-1 : ℝ) ^ k.val
 
 theorem altVec_def (k : Fin 4) : altVec k = (-1 : ℝ) ^ k.val := rfl
 
@@ -405,7 +406,8 @@ theorem IsParallelogram.optEnergy_eq_diagonalMidpoint_iff {Q : Polygon ℂ 4}
 
 /-- The quadrilateral cross ratio `((z₀ - z₂)(z₁ - z₃)) / ((z₁ - z₂)(z₀ - z₃))` implemented via
 `OnePoint.crossRatio z₀ z₃ z₁ z₂`. -/
-@[expose] noncomputable def paperCrossRatio (z₀ z₁ z₂ z₃ : OnePoint ℂ) : OnePoint ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def paperCrossRatio (z₀ z₁ z₂ z₃ : OnePoint ℂ) : OnePoint ℂ :=
   OnePoint.crossRatio z₀ z₃ z₁ z₂
 
 theorem paperCrossRatio_def (z₀ z₁ z₂ z₃ : OnePoint ℂ) :
@@ -450,7 +452,8 @@ theorem paperCrossRatio_swap_opposite {z₀ z₁ z₂ z₃ : OnePoint ℂ}
   congr 1; field_simp [sub_ne_zero.mpr ht1']; ring
 
 /-- Explicit `2 × 2` trace-zero matrix defining the Möbius involution `σ`. -/
-@[expose] def involutionMatrix (Q : Polygon ℂ 4) : Matrix (Fin 2) (Fin 2) ℂ :=
+@[expose, nolint defsWithUnderscore]
+def involutionMatrix (Q : Polygon ℂ 4) : Matrix (Fin 2) (Fin 2) ℂ :=
   let z₃₀ := Q 3 - Q 0
   let z₁₂ := Q 1 - Q 2
   Matrix.of fun i j => match i, j with
@@ -491,7 +494,8 @@ theorem involutionMatrix_det_ne_zero {Q : Polygon ℂ 4} (hQ : Function.Injectiv
     (sub_ne_zero.mpr (hQ.ne (by decide)))
 
 /-- `involutionMatrix Q` as an element of `GL (Fin 2) ℂ` for pairwise distinct corners. -/
-@[expose] noncomputable def involutionGL {Q : Polygon ℂ 4} (hQ : Function.Injective Q) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def involutionGL {Q : Polygon ℂ 4} (hQ : Function.Injective Q) :
     GL (Fin 2) ℂ :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero (involutionMatrix Q) (involutionMatrix_det_ne_zero hQ)
 
@@ -591,6 +595,7 @@ private lemma existsUnique_pgl_swap (z : Fin 4 ↪ OnePoint ℂ) :
 
 /-- The unique Möbius involution `σ ∈ PGL(2, ℂ)` exchanging opposite points of any quadruple of
 distinct points in `OnePoint ℂ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def involutionPGL (z : Fin 4 ↪ OnePoint ℂ) : PGL(2, ℂ) :=
   (existsUnique_pgl_swap z).choose
 
@@ -638,6 +643,7 @@ private lemma exists_psl_toPGL_eq (g : PGL(2, ℂ)) :
     ← hs, mul_smul, TauCeti.scalar_smul_onePoint_eq_self]
 
 /-- Lift of `involutionPGL z` to `PSL(2, ℂ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def involutionPSL (z : Fin 4 ↪ OnePoint ℂ) : PSL(2, ℂ) :=
   (exists_psl_toPGL_eq (involutionPGL z)).choose
 
@@ -658,7 +664,8 @@ theorem involutionPSL_sq_eq_one (z : Fin 4 ↪ OnePoint ℂ) :
   Matrix.ProjectiveSpecialLinearGroup.toPGL_injective (by simp)
 
 /-- Embedding of an injective polygon `Q : Polygon ℂ 4` into `OnePoint ℂ`. -/
-@[expose] def polygonEmb {Q : Polygon ℂ 4} (hQ : Function.Injective Q) : Fin 4 ↪ OnePoint ℂ :=
+@[expose, nolint defsWithUnderscore]
+def polygonEmb {Q : Polygon ℂ 4} (hQ : Function.Injective Q) : Fin 4 ↪ OnePoint ℂ :=
   ⟨fun k => (Q k : OnePoint ℂ), fun _ _ h => hQ (OnePoint.coe_eq_coe.mp h)⟩
 
 @[simp]

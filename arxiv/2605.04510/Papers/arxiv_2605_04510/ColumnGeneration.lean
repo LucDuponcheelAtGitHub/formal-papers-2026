@@ -51,8 +51,7 @@ Section 5.1), proved under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Section 5.1 (`\label{section:CG}`, Equations `\label{RMP}`, and Algorithm 1
-`\label{alg:2CG_verbose}`) of
+Corresponds to Section 5.1 (Problem `(2)` / RMP, Equations `(3)–(4)`, and Algorithm 1) of
 `main.tex` (`arXiv:2605.04510v1`).
 
 ## Formalization notes

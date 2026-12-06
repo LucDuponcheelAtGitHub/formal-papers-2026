@@ -30,25 +30,23 @@ Daniele Sansoni and Ranald Clouston, "Embedding Modal Logics into Logics of Bunc
 - `HyS4ExtDerives.axT`, `hyS4_at_box_of_at`: syntactic derivation of S4 reflexivity $\Box\alpha
   \to \alpha$ and rigid satisfaction $@_i\alpha \to \Box@_i\alpha$ inside `HyS4ExtDerives`.
 - `hyToBBI_sound_ext`, `hyToBBI_sound`: purely syntactic soundness of $t(-)$
-  (`\label{Theor:Soundness_HyBBI}`, under `[Infinite N]`).
+  (Theorem A.8, under `[Infinite N]`).
 - `hyToModal_sound_ext`, `hyToModal_sound`: purely syntactic soundness of $[-]'$
-  (`\label{Theor:Faithfulnes_1_HyBBI}`, under `[Infinite N]`).
+  (Lemma A.9, under `[Infinite N]`).
 - `hyToModal_hyToBBI_iff_hyStripModal`, `not_hyS4_toModal_toBBI_iff_box`,
   `not_hyS4_toModal_toBBI_iff_dia`: sharp cancellation characterization and Lean counterexamples
-  refuting Lemma `\label{Theor:Faithfulnes_2_HyBBI}`.
+  refuting Lemma A.10.
 
 ## Source correspondence
 
-- `main_archive_version.tex` (Appendix A.2, Definitions "Translation from
-  $\mathbf{S4}_{\mathcal{H}(@)}$ into HyBBI" & "Reverse Translation", L1387–1411): `hyToBBI`,
-  `hyToModal`.
-- `main_archive_version.tex` (Appendix A.2, L1415–1463):
+- `main_archive_version.tex` (Appendix A.2, Defs. A.6–A.7, L1387–1411): `hyToBBI`, `hyToModal`.
+- `main_archive_version.tex` (Appendix A.2, Theorem A.8 and Lemmas A.9–A.10, L1415–1463):
   `hyToBBI_sound_ext`, `hyToModal_sound_ext`, `hyToModal_hyToBBI_iff_hyStripModal`,
   `not_hyS4_toModal_toBBI_iff_box`, `not_hyS4_toModal_toBBI_iff_dia`.
 
 ## Formalization Notes
 
-Lemma `\label{Theor:Faithfulnes_2_HyBBI}` (`main_archive_version.tex` L1457–1463) asserts
+Lemma A.10 (`main_archive_version.tex` L1457–1463) asserts
 $\vdash_{\mathbf{S4}_{\mathcal{H}(@)}} \alpha \leftrightarrow [t(\alpha)]'$ for every hybrid
 formula $\alpha$. Because $[t(\Box\alpha)]' = \top \to (\Box [t(\alpha)]' \lor [t(\alpha)]')$ and
 $[t(\Diamond\alpha)]' \equiv [t(\alpha)]' \land \Diamond [t(\alpha)]'$, in $\mathbf{S4}$ every
@@ -481,7 +479,8 @@ variable {K : Type u} {N : Type v}
 
 /-- Hybrid embedding $t(-) : \mathcal{L}_{\mathbf{S4}_{\mathcal{H}(@)}} \to
 \mathcal{L}_{\mathbf{HyBBI}}$. -/
-@[expose] def hyToBBI : HyModalFormula K N → HyBBIFormula K N
+@[expose, nolint defsWithUnderscore]
+def hyToBBI : HyModalFormula K N → HyBBIFormula K N
   | .var k => .var k
   | .nom i => .nom i
   | .top => .top
@@ -536,7 +535,8 @@ variable {K : Type u} {N : Type v}
 
 /-- Reverse translation $[-]' : \mathcal{L}_{\mathbf{HyBBI}} \to
 \mathcal{L}_{\mathbf{S4}_{\mathcal{H}(@)}}$. -/
-@[expose] def hyToModal : HyBBIFormula K N → HyModalFormula K N
+@[expose, nolint defsWithUnderscore]
+def hyToModal : HyBBIFormula K N → HyModalFormula K N
   | .var k => .var k
   | .nom i => .nom i
   | .top => .top
@@ -595,7 +595,8 @@ variable {K : Type u} {N : Type v}
 
 /-- Modal erasure operator on `HyModalFormula K N`: deletes $\Box$ and $\Diamond$ while
 preserving propositional structure, nominals, and $@_i$. -/
-@[expose] def hyStripModal : HyModalFormula K N → HyModalFormula K N
+@[expose, nolint defsWithUnderscore]
+def hyStripModal : HyModalFormula K N → HyModalFormula K N
   | .var k => .var k
   | .nom i => .nom i
   | .top => .top

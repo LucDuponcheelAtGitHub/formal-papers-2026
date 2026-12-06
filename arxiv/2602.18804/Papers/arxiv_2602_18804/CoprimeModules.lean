@@ -104,7 +104,7 @@ from `Papers.arxiv_2602_18804.Defs` and `Module.IsIdealCoreduced` and
 ## Source correspondence
 
 - `main.tex` (`arXiv:2602.18804v1`, Section 3, lines 450–601):
-  - Proposition 3.1 (`\label{global-cpm}`, lines 457–467):
+  - Proposition 3.1 (lines 457–467):
     `Papers.arxiv_2602_18804.forall_pointwise_smul_top_eq_bot_or_top_iff`,
     `Papers.arxiv_2602_18804.IsCoprimeModule.instIsIdealCoprime`,
     `Papers.arxiv_2602_18804.isCoprimeModule_iff_forall_isIdealCoprime`.
@@ -120,14 +120,14 @@ from `Papers.arxiv_2602_18804.Defs` and `Module.IsIdealCoreduced` and
     `Papers.arxiv_2602_18804.IsIdealCoprime.ideal_of_sq_eq_self`,
     `Papers.arxiv_2602_18804.IsIdealCoprime.ideal_of_isIdempotentElem`,
     `Papers.arxiv_2602_18804.IsIdealCoprime.ideal_of_sq_eq_bot`.
-  - Proposition 3.3 (`\label{Icorem}`, lines 514–524, citing Ssevviiri 2024 Proposition 2.3):
+  - Proposition 3.3 (lines 514–524, citing Ssevviiri 2024 Proposition 2.3):
     already formalized in full generality (without finite generation of `I`) as
     `Module.isIdealCoreduced_tfae` in `PaperLib.RingTheory.AdicCompletion.ReducedModule`.
   - Proposition 3.4 (lines 529–536):
     `Papers.arxiv_2602_18804.isIdealPairCoprime_iff_quotient_linearEquiv`,
     `Papers.arxiv_2602_18804.isIdealPairCoprime_iff_tensor_linearEquiv`,
     `Papers.arxiv_2602_18804.isIdealPairCoprime_tfae`.
-  - Proposition 3.5 (`\label{diagram2}` and Chart `\label{dualimp}`, lines 537–567):
+  - Proposition 3.5 & Chart 2 (lines 537–567):
     `Papers.arxiv_2602_18804.IsCoprimeModule.toIsWeaklyCoprimeModule`,
     `Papers.arxiv_2602_18804.IsIdealCoprime.toIsIdealPairCoprimeLeft`,
     `Papers.arxiv_2602_18804.IsIdealCoprime.toIsIdealPairCoprimeRight`,
@@ -136,23 +136,23 @@ from `Papers.arxiv_2602_18804.Defs` and `Module.IsIdealCoreduced` and
     `Papers.arxiv_2602_18804.IsWeaklyCoprimeModule.instIsIdealPairCoprime`,
     `Papers.arxiv_2602_18804.IsWeaklyCoprimeModule.toIsCoreducedModule`, and
     `Module.IsCoreducedModule.instIsIdealCoreduced`.
-  - Example 3.2 (`\label{exICp1}`, lines 573–575):
+  - Example 3.2 (lines 573–575):
     `Papers.arxiv_2602_18804.isIdealCoprime_span_six_quotient_six_int`,
     `Papers.arxiv_2602_18804.not_isIdealCoprime_span_two_quotient_six_int`,
     `Papers.arxiv_2602_18804.not_isCoprimeModule_quotient_six_int`.
-  - Example 3.3 (`\label{exIcp3}`, lines 582–584):
+  - Example 3.3 (lines 582–584):
     `Papers.arxiv_2602_18804.isIdealPairCoprime_span_four_span_three_quotient_four_int`,
     `Papers.arxiv_2602_18804.sq_span_two_smul_top_quotient_four_eq_bot`,
     `Papers.arxiv_2602_18804.span_two_smul_top_quotient_four_ne_bot`,
     `Papers.arxiv_2602_18804.not_isWeaklyCoprimeModule_quotient_four_int`.
-  - Example 3.4 (`\label{exIJCp-ICp}`, lines 586–588):
+  - Example 3.4 (lines 586–588):
     `Papers.arxiv_2602_18804.isIdealPairCoprime_span_two_top_int`,
     `Papers.arxiv_2602_18804.not_isIdealCoprime_span_two_int`.
-  - Example 3.5 (`\label{exIcor-Icp}`, lines 589–591):
+  - Example 3.5 (lines 589–591):
     `Papers.arxiv_2602_18804.isIdealCoreduced_and_not_isIdealCoprime_of_sq_eq_self`,
     `Papers.arxiv_2602_18804.isIdealCoreduced_span_three_zmod_six`,
     `Papers.arxiv_2602_18804.not_isIdealCoprime_span_three_zmod_six`.
-  - Proposition 3.6 (`\label{tkimages}`, lines 595–600):
+  - Proposition 3.6 (lines 595–600):
     `Papers.arxiv_2602_18804.IsIdealCoprime.of_surjective`,
     `Papers.arxiv_2602_18804.IsIdealCoprime.quotient`,
     `Papers.arxiv_2602_18804.IsCoprimeModule.of_surjective`,

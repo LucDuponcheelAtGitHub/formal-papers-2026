@@ -39,8 +39,8 @@ This module proves `counterexample_pcRacp_tie_breaking_mismatch` (and re-exports
 ## Source correspondence
 
 * `04_cpset.tex` & `06_appendix.tex`:
-  - `04_cpset.tex:104`, `04_cpset.tex:125`, Theorem `\ref{thm:continuous-cov}`
-    (`04_cpset.tex:131-137`), and Appendix B.8 Steps 1 & 3 (`06_appendix.tex:1029-1036`,
+  - `04_cpset.tex:104`, `04_cpset.tex:125`, Theorem 4.2
+    (`04_cpset.tex:131-137`), and Appendix B.9 Steps 1 & 3 (`06_appendix.tex:1029-1036`,
     `06_appendix.tex:1105-1112`).
 
 ## Formalization Notes
@@ -919,7 +919,7 @@ theorem counterexample_pcRacp_tie_breaking_mismatch :
     tiePropensity_sum tieLearnAction_ne_tieFavAction (by norm_num) (by norm_num)
   have hπ_pos : ∀ x a, 0 < π_b x a :=
     tiePropensity_pos (by norm_num : (0 : ℝ) < 7 / 8) (by norm_num)
-  have hcov_repaired := pcRacp_algorithm1_threeSplit_coverage (π_b := π_b) zero_lt_one P_XY κ_hat
+  have hcov_repaired := pcRacp_algorithm1_fixedModel_coverage (π_b := π_b) zero_lt_one P_XY κ_hat
     measurable_uTie uTie_min uTie_max (fun _ ↦ measurable_const)
     hπ_sum hπ_pos (fun _ ↦ measurable_const) hZ_meas measurable_const hY_meas
     hindep_learn hindep_cal hcal_law htest_law (by norm_num : (0 : ℝ) < 1 / 4)

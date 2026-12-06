@@ -48,18 +48,14 @@ suppression formulation under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Section 5.2 (`\label{section:cutting planes}`, Equation (6) `\label{knapsack}`,
-Proposition 2 `\label{prop:robust}`, Equation (7) `\label{robust_inequality}`, Theorem 1
-`\label{thm::GUB cover}`, Equation (8) `\label{gub_cover}`, the `10`-crew `2`-fire GUB cover
-example, Theorem 2 `\label{thm:general_gub_aware_cut}`, and Equation (9)
-`\label{general_gub_ineq}`) and Electronic Companion Appendices B.3, B.4, and B.6
-(EC.2.3, EC.2.4, and EC.2.6: `Proof of Proposition \ref{prop:robust}`, `Proof of Theorem
-\ref{thm::GUB cover}`, and `Proof of Theorem \ref{thm:general_gub_aware_cut}`) of
-`main.tex` (`arXiv:2605.04510v1`).
+Corresponds to Section 5.2 (Equation (6), Proposition 2, Equation (7), Theorem 1, Equation (8),
+the `10`-crew `2`-fire GUB cover example, Theorem 2, and Equation (9)) and Electronic Companion
+Appendices B.3, B.4, and B.6 (EC.2.3, EC.2.4, and EC.2.6: Proof of Proposition 2, Proof of
+Theorem 1, and Proof of Theorem 2) of `main.tex` (`arXiv:2605.04510v1`).
 
 ## Formalization notes
 
-In the proof of Theorem 1 (`\label{thm::GUB cover}`, `main.tex:1461`), defining `γ_{ugjd} = 1`
+In the proof of Theorem 1 (`main.tex:1461`), defining `γ_{ugjd} = 1`
 for `g ∈ G_u, d = 0` would sum to `|G_u|` instead of `1` when crew `j` is idle across `G_u`
 (and `|G_u| - 1` instead of `0` when working on a fire in `G_u`). Both `agubCover_isRobust`
 (under `[Nonempty G]`) and `gubCover_isRobust` normalize these coefficients via
@@ -571,7 +567,7 @@ theorem agubCover_valid_ip [DecidableEq G] (crews : Fin J → CrewSpec T G)
     · have hM_cast : (M : ℝ) = (N : ℝ) + (J_u.card : ℝ) - (J : ℝ) := by
         change (((N + J_u.card - J : ℕ) : ℝ)) = _; rw [Nat.cast_sub hle, Nat.cast_add]
       linarith
-    · have hM0 : M = 0 := Nat.sub_eq_zero_of_le (by omega)
+    · have hM0 : M = 0 := by dsimp [M]; omega
       simpa [hM0] using hC_le_Ju
   linarith
 

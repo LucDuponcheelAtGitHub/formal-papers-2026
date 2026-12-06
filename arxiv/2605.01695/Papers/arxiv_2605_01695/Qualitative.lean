@@ -27,9 +27,11 @@ Source paper attribution (adapted work):
   Non-endorsement: Neither the original authors nor Creative Commons endorse this adaptation.
 -/
 
-public import Papers.arxiv_2605_01695.QualitativeFirstOrder
-public import Papers.arxiv_2605_01695.Tikhonov
-public import Papers.arxiv_2605_01695.Pathwise
+public import Papers.arxiv_2605_01695.Defs
+
+import Papers.arxiv_2605_01695.QualitativeFirstOrder
+import Papers.arxiv_2605_01695.Tikhonov
+import Papers.arxiv_2605_01695.Pathwise
 
 /-!
 # Qualitative Zero-Inertia Synchronization
@@ -44,9 +46,9 @@ open Filter Topology
 
 namespace Papers.arxiv_2605_01695
 
-@[expose] public section
+public section
 
-/-! ### 3. Qualitative Zero-Inertia Synchronization (`thm:qualitative_mto0`) -/
+/-! ### 3. Qualitative Zero-Inertia Synchronization (Theorem 1.3) -/
 
 /-- **Qualitative zero-inertia synchronization (unit-$\varepsilon$ helper)**: given $M_0 < \pi$
 and $\varepsilon \in (0, 1)$, there exist positive constants $a, b, c > 0$ depending only on $M_0$
@@ -106,7 +108,7 @@ private theorem qualitative_zero_inertia_sync_unit {M₀ ε : ℝ} (hM₀ : M₀
   have ha_pos : 0 < a := by positivity
   -- Choose `b > 0` small for `T ≥ m`, Tikhonov phase `< αInf`, and POD bound `≤ sin (2 * αInf)`
   let b₁ : ℝ := T_star
-  let b₂ : ℝ := αInf / ((a + c + 6) * Real.exp (4 * T_star))
+  let b₂ : ℝ := αInf / ((a + c + 2) * Real.exp (4 * T_star))
   let b₃ : ℝ := (Real.sin (2 * αInf) * denom_pod / 4) / (c * Real.exp (-1) + a + 2)
   let b : ℝ := min (min b₁ b₂) b₃
   have hb_pos : 0 < b := by
@@ -158,24 +160,24 @@ private theorem qualitative_zero_inertia_sync_unit {M₀ ε : ℝ} (hM₀ : M₀
       _ ≤ (c + a) * κ := by linarith
   have h4κT : 4 * κ * T = 4 * T_star := by
     dsimp [T]; field_simp [hκ.ne']
-  have htik_lt : m * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * T) < αInf := by
-    have h1 : m * (‖ω₀ - ν‖ + 6 * κ) ≤ (m * κ) * (a + c + 6) := by
-      have : ‖ω₀ - ν‖ + 6 * κ ≤ (a + c + 6) * κ := by linarith
-      calc m * (‖ω₀ - ν‖ + 6 * κ) ≤ m * ((a + c + 6) * κ) :=
+  have htik_lt : m * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * T) < αInf := by
+    have h1 : m * (‖ω₀ - ν‖ + 2 * κ) ≤ (m * κ) * (a + c + 2) := by
+      have : ‖ω₀ - ν‖ + 2 * κ ≤ (a + c + 2) * κ := by linarith
+      calc m * (‖ω₀ - ν‖ + 2 * κ) ≤ m * ((a + c + 2) * κ) :=
             mul_le_mul_of_nonneg_left this hm.le
-        _ = (m * κ) * (a + c + 6) := by ring
+        _ = (m * κ) * (a + c + 2) := by ring
     have hmk_b2 : m * κ < b₂ := hmk_lt_b.trans_le ((min_le_left _ _).trans (min_le_right _ _))
-    calc m * (‖ω₀ - ν‖ + 6 * κ) * Real.exp (4 * κ * T)
-        ≤ ((m * κ) * (a + c + 6)) * Real.exp (4 * T_star) := by
+    calc m * (‖ω₀ - ν‖ + 2 * κ) * Real.exp (4 * κ * T)
+        ≤ ((m * κ) * (a + c + 2)) * Real.exp (4 * T_star) := by
           rw [h4κT]
           exact mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le
-      _ < (b₂ * (a + c + 6)) * Real.exp (4 * T_star) := by
-          have : 0 < (a + c + 6) * Real.exp (4 * T_star) := by positivity
+      _ < (b₂ * (a + c + 2)) * Real.exp (4 * T_star) := by
+          have : 0 < (a + c + 2) * Real.exp (4 * T_star) := by positivity
           exact mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_right hmk_b2 (by positivity))
             (Real.exp_pos _)
       _ = αInf := by
           dsimp [b₂]
-          field_simp [(by positivity : (a + c + 6) * Real.exp (4 * T_star) ≠ 0)]
+          field_simp [(by positivity : (a + c + 2) * Real.exp (4 * T_star) ≠ 0)]
   have hθT_abs : ∀ i : Fin N, |θ T i| < 2 * αInf := by
     intro i
     have h0 := norm_le_pi_norm (θ T - θ_fo T) i
@@ -186,7 +188,8 @@ private theorem qualitative_zero_inertia_sync_unit {M₀ ε : ℝ} (hM₀ : M₀
       calc |θ T i| = |(θ T i - θ_fo T i) + θ_fo T i| := by ring_nf
         _ ≤ |θ T i - θ_fo T i| + |θ_fo T i| := abs_add_le _ _
     linarith
-  -- Step 3: Partial oscillator death criterion (`prop:pod`) at `t₀ = T`, `η = 1`, `ρ = 2 - ε / 2`
+  -- Step 3: Partial oscillator death criterion (Proposition 4.3)
+  -- at `t₀ = T`, `η = 1`, `ρ = 2 - ε / 2`
   let x : ℝ := Real.cos (2 * αInf)
   have hx_pos : 0 < x := by dsimp [x]; linarith [hε.2]
   have hx_lt1 : x < 1 := by

@@ -66,11 +66,12 @@ Formalization of Section 5 of Marc Alexa's *"The Discrete Harmonic Center of a Q
 ## Source correspondence
 
 * `rippa_insertion.tex` (Section 5):
-  - `\label{eq:H}`: `hopfDiff`, `sum_spokeCurrent_mul_add_triGrad`, `hasFDerivAt_optEnergy`,
-    `wirtinger_optEnergy_eq_hopfDiff`, `fderiv_optEnergy_eq_zero_iff_hopfDiff_eq_zero`.
-  - `\label{lem:struct}`: `fderiv_optEnergy_eq_smul_fderiv_optScalarField`,
+  - `Proposition 2 / Eq. (19)`: `hopfDiff`, `sum_spokeCurrent_mul_add_triGrad`,
+    `hasFDerivAt_optEnergy`, `wirtinger_optEnergy_eq_hopfDiff`,
+    `fderiv_optEnergy_eq_zero_iff_hopfDiff_eq_zero`.
+  - `Corollary 1`: `fderiv_optEnergy_eq_smul_fderiv_optScalarField`,
     `hopfDiff_proportional`, `hopfDiff_eq_zero_forall_of_nonAffine`.
-  - `\label{prop:convex}`: `convexOn_optEnergy`, `convexOn_optScalarField`, `convexOn_basePhi`,
+  - `Proposition 3`: `convexOn_optEnergy`, `convexOn_optScalarField`, `convexOn_basePhi`,
     `strictConvexOn_optEnergy`, `strictConvexOn_optScalarField`,
     `isMinOn_optEnergy_iff_hopfDiff_eq_zero`, `unique_min_optEnergy_of_nonAffine`.
 
@@ -79,7 +80,7 @@ Formalization of Section 5 of Marc Alexa's *"The Discrete Harmonic Center of a Q
 None for Section 5.
 -/
 
-@[expose] public section
+public section
 
 open Complex Matrix
 open scoped ComplexConjugate
@@ -100,6 +101,7 @@ private lemma re_conj_mul_self_normSq (w : ℂ) : (star w * w).re = ‖w‖ ^ 2 
 
 /-- The discrete Hopf differential `H(z) = ∑ k, τ_k (g_k + g_{k-1})` evaluated at `u = u^*(z; f)`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def hopfDiff (Q : Polygon ℂ 4) (f : Fin 4 → ℝ) (z : ℂ) : ℂ :=
   ∑ k : Fin 4, (spokeCurrent Q z (optValue Q z f) f k : ℂ) *
     (triGrad Q z (optValue Q z f) f k + triGrad Q z (optValue Q z f) f (k - 1))
@@ -107,7 +109,7 @@ noncomputable def hopfDiff (Q : Polygon ℂ 4) (f : Fin 4 → ℝ) (z : ℂ) : �
 /-- Definitional expansion of `hopfDiff`. -/
 theorem hopfDiff_def (Q : Polygon ℂ 4) (f : Fin 4 → ℝ) (z : ℂ) :
     hopfDiff Q f z = ∑ k : Fin 4, (spokeCurrent Q z (optValue Q z f) f k : ℂ) *
-      (triGrad Q z (optValue Q z f) f k + triGrad Q z (optValue Q z f) f (k - 1)) := rfl
+      (triGrad Q z (optValue Q z f) f k + triGrad Q z (optValue Q z f) f (k - 1)) := by rfl
 
 /-- Cyclic identity `∑ k, τ_k (g_k + g_{k-1}) = i ∑ k, conj(e_k) g_k^2`. -/
 theorem sum_spokeCurrent_mul_add_triGrad (Q : Polygon ℂ 4) {z : ℂ} (u : ℝ) (f : Fin 4 → ℝ)
@@ -149,13 +151,14 @@ theorem hopfDiff_eq_I_mul_sum_conj_edge_mul_sq {Q : Polygon ℂ 4} {z : ℂ} (f 
   sum_spokeCurrent_mul_add_triGrad Q (optValue Q z f) f hA
 
 /-- Continuous `ℝ`-linear functional `v ↦ (1 / 2) Re(conj H * v)` dual to a complex vector `H`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hopfGradMap (H : ℂ) : ℂ →L[ℝ] ℝ :=
   (1 / 2 : ℝ) • Complex.reCLM.comp (ContinuousLinearMap.mul ℝ ℂ (star H))
 
 /-- Evaluation of `hopfGradMap`. -/
 @[simp]
 theorem hopfGradMap_apply (H v : ℂ) :
-    hopfGradMap H v = (1 / 2 : ℝ) * (star H * v).re := rfl
+    hopfGradMap H v = (1 / 2 : ℝ) * (star H * v).re := by rfl
 
 private lemma hasFDerivAt_re_conj_mul (w z : ℂ) :
     HasFDerivAt (fun x : ℂ ↦ (star w * x).re)
@@ -415,7 +418,8 @@ theorem hasFDerivAt_basePhi {Q : Polygon ℂ 4} {z : ℂ} (hz : z ∈ kernel Q) 
     HasFDerivAt (basePhi Q w)
       (((dotProduct (affineDep Q) (affineDep Q)) ^ 2)⁻¹ •
         hopfGradMap (hopfDiff Q (affineDep Q) z)) z := by
-  have hfun : basePhi Q w = fun y ↦ optScalarField Q y - optScalarField Q w := rfl
+  have hfun : basePhi Q w = fun y ↦ optScalarField Q y - optScalarField Q w :=
+    funext fun y ↦ basePhi_def Q w y
   rw [hfun]; exact (hasFDerivAt_optScalarField hz).sub_const (optScalarField Q w)
 
 /-- Gradient proportionality: `∇E_D^*(z; f) = (nᵀ f)^2 ∇φ(z)` for every `z ∈ kernel Q` and
@@ -581,7 +585,8 @@ theorem convexOn_optScalarField (Q : Polygon ℂ 4) :
 /-- For every reference point `w : ℂ`, `basePhi Q w` is convex on `kernel Q`. -/
 theorem convexOn_basePhi (Q : Polygon ℂ 4) (w : ℂ) :
     ConvexOn ℝ (kernel Q) (basePhi Q w) := by
-  have hfun : basePhi Q w = optScalarField Q - fun _ ↦ optScalarField Q w := rfl
+  have hfun : basePhi Q w = optScalarField Q - fun _ ↦ optScalarField Q w :=
+    funext fun y ↦ basePhi_def Q w y
   rw [hfun]; exact (convexOn_optScalarField Q).sub (concaveOn_const _ (convex_kernel Q))
 
 /-- Equivalence of convexity of `E_D^*(·; f)` for all `f` and convexity of `optScalarField Q`
@@ -637,11 +642,7 @@ private lemma triGrad_eq_of_opposite_jumps {Q : Polygon ℂ 4} {z₁ : ℂ} (hz�
     (mem_kernel_iff.mp hz₁ i₀).ne' (mem_kernel_iff.mp hz₁ (i₀ - 1)).ne'
   have hc2 := conj_spokeVec_mul_sub_triGrad (Q := Q) (z := z₁) u₁ f (k := i₀ + 2)
     (mem_kernel_iff.mp hz₁ (i₀ + 2)).ne' (mem_kernel_iff.mp hz₁ (i₀ + 2 - 1)).ne'
-  change star (Q i₀ - z₁) * (g i₀ - g (i₀ - 1)) =
-    Complex.I * (spokeCurrent Q z₁ u₁ f i₀ : ℂ) at hc0
-  change star (Q (i₀ + 2) - z₁) * (g (i₀ + 2) - g (i₀ + 2 - 1)) =
-    Complex.I * (spokeCurrent Q z₁ u₁ f (i₀ + 2) : ℂ) at hc2
-  change g (i₀ + 1) = g i₀ at ha; change g (i₀ + 3) = g (i₀ + 2) at hb
+  rw [spokeVec_def] at hc0 hc2
   rw [hi₀_prev, hb] at hc0; rw [hi₂_prev, ha] at hc2
   have hτ2_eq : spokeCurrent Q z₁ u₁ f (i₀ + 2) = -spokeCurrent Q z₁ u₁ f i₀ := by linarith
   rw [hτ2_eq, Complex.ofReal_neg, mul_neg] at hc2
@@ -664,9 +665,9 @@ private lemma triGrad_eq_of_optEnergy_comb_eq {Q : Polygon ℂ 4} {f : Fin 4 →
   have hconv := dirichletEnergy_convex_comb hz₁ hz₂ u₁ u₂ f hs.le ht.le hst
   have hcomb_eq : dirichletEnergy Q (s • z₁ + t • z₂) (s * u₁ + t * u₂) f =
       s * dirichletEnergy Q z₁ u₁ f + t * dirichletEnergy Q z₂ u₂ f := by
-    have hE1 : dirichletEnergy Q z₁ u₁ f = optEnergy Q z₁ f := rfl
-    have hE2 : dirichletEnergy Q z₂ u₂ f = optEnergy Q z₂ f := rfl
-    rw [hE1, hE2]; exact le_antisymm hconv (by linarith)
+    have hE1 : dirichletEnergy Q z₁ u₁ f = optEnergy Q z₁ f := (optEnergy_def Q z₁ f).symm
+    have hE2 : dirichletEnergy Q z₂ u₂ f = optEnergy Q z₂ f := (optEnergy_def Q z₂ f).symm
+    exact le_antisymm hconv (by rw [hE1, hE2]; linarith)
   have hterm_eq : ∀ k : Fin 4,
       ‖gradCoeff Q (s • z₁ + t • z₂) (s * u₁ + t * u₂) f k‖ ^ 2 /
         (4 * triSignedArea Q (s • z₁ + t • z₂) k) =
@@ -791,7 +792,7 @@ theorem strictConvexOn_optEnergy {Q : Polygon ℂ 4} {f : Fin 4 → ℝ} (hf : �
           · exact hg2.trans hg1
           · exact hg0.symm
   apply hf
-  refine ⟨g 0, u₁ - (star (g 0) * z₁).re, funext fun k ↦ ?_⟩
+  refine isAffineData_iff.mpr ⟨g 0, u₁ - (star (g 0) * z₁).re, funext fun k ↦ ?_⟩
   have hre := re_conj_spokeVec_mul_triGrad (Q := Q) (z := z₁) u₁ f (mem_kernel_iff.mp hz₁ k).ne'
   rw [spokeVec_def] at hre
   change (star (Q k - z₁) * g k).re = f k - u₁ at hre
@@ -907,6 +908,7 @@ theorem unique_critical_optScalarField {Q : Polygon ℂ 4} {z₁ z₂ : ℂ}
 /-! ### Non-Vacuity Witness: Unit Diamond Square `(1, i, -1, -i)` -/
 
 /-- Benchmark quadrilateral with corners `(1, i, -1, -i)` and discrete harmonic center `0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def unitDiamondQuad : Polygon ℂ 4 := ⟨![1, Complex.I, -1, -Complex.I]⟩
 
 private lemma unitDiamondQuad_0 : unitDiamondQuad 0 = 1 := rfl

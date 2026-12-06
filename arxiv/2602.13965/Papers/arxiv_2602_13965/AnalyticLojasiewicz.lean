@@ -74,7 +74,7 @@ Pham, *"The local minimality of differentiable functions"*, `arXiv:2602.13965v1`
 
 ## Source correspondence
 
-- Section 1, Example 1.1(i) (`\label{VD11}`, lines 93–101): `contDiff_cauchyFlatExp`,
+- Section 1, Example 1.1(i) (lines 93–101): `contDiff_cauchyFlatExp`,
   `iteratedDeriv_cauchyFlatExp_zero`, `not_analyticAt_cauchyFlatExp_zero`,
   `taylorPoly_cauchyFlatExp_comp_coord_eq_zero`, `cauchyFlatExp_comp_coord_mem_flatPerturbSet`.
 - Section 3, Remark 3.3(iii) (lines 436–441, citing Bierstone & Milman 1988):
@@ -94,7 +94,7 @@ Pham, *"The local minimality of differentiable functions"*, `arXiv:2602.13965v1`
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Asymptotics Metric FirstOrder.Language Real.OMinimalStructure
 open scoped Topology NNReal ContDiff InnerProductSpace ENNReal

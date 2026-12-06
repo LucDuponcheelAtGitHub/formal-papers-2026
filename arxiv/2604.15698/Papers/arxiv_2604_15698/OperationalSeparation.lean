@@ -17,7 +17,7 @@ import PaperLib.InformationTheory.ChannelCapacity.Converse
 /-!
 # Deductive Source–Channel Separation and Zero-Distortion Thresholds
 
-Formalization of Remark `\label{rem:degenerate-core-cases}`, Theorem 7.1, and Eqs. (42)–(45) of
+Formalization of Remark 7.1, Theorem 7.1, and Eqs. (7.3)–(7.6) of
 Jianfeng Xu, *Rate-Distortion Theory for Deductive Sources under Closure Fidelity*
 (`arXiv:2604.15698v1`):
 
@@ -32,7 +32,7 @@ Jianfeng Xu, *Rate-Distortion Theory for Deductive Sources under Closure Fidelit
 - **Operational source–channel separation (Theorem 7.1 parts (i)–(iii))**:
   `semantic_sourceChannel_direct`, `semantic_sourceChannel_converse`,
   `delta_sourceChannel_direct`, `delta_sourceChannel_converse`.
-- **Zero-distortion and confusable-hypergraph thresholds (Eqs. (42)–(45))**:
+- **Zero-distortion and confusable-hypergraph thresholds (Eqs. (7.3)–(7.6))**:
   `isDistortionAchievable_zero_of_mul_entropy_lt`,
   `mul_entropy_le_of_isDistortionAchievable_zero`,
   `isDistortionAchievable_delta_zero_of_mul_entropy_lt`,
@@ -56,8 +56,8 @@ Jianfeng Xu, *Rate-Distortion Theory for Deductive Sources under Closure Fidelit
 
 ## Source correspondence
 
-- `\label{rem:degenerate-core-cases}`,
-  `\label{app:proof-separation}`.
+- Remark 7.1 (`main.tex:1705-1718`), Theorem 7.1 (Eqs. (7.3)–(7.6), `main.tex:1775-1855`),
+  and Appendix A.6 (`main.tex:2929-2974`).
 -/
 
 public section
@@ -102,13 +102,13 @@ def blockInducedChannel {n : ℕ} (W : DiscreteChannel X Y) (C : DeductiveBlockC
 theorem blockInducedChannel_def {n : ℕ} (W : DiscreteChannel X Y)
     (C : DeductiveBlockCode X Y S n) :
     blockInducedChannel W C = fun s ↦ (dmcExtend n W (C.encoder s)).map C.decoder := by
-  unfold blockInducedChannel; rfl
+  cases C; unfold blockInducedChannel; rfl
 
 @[simp, grind =]
 theorem blockInducedChannel_apply {n : ℕ} (W : DiscreteChannel X Y)
     (C : DeductiveBlockCode X Y S n) (s : S) :
     blockInducedChannel W C s = (dmcExtend n W (C.encoder s)).map C.decoder := by
-  unfold blockInducedChannel; rfl
+  cases C; unfold blockInducedChannel; rfl
 
 /-- **Finite-blocklength data-processing converse**: the mutual information between the source
 `P_O` and the decoder output of any length-`n` block code `C` over `dmcExtend n W` is at most `n *
@@ -356,7 +356,7 @@ theorem delta_sourceChannel_converse_ereal {F : FiniteStepClosure S} {S_O S_hat 
   rw [rateDepthDistortionEReal_def]
   exact rateDistortionEReal_le_mul_infoCapacity_of_isDistortionAchievable hach
 
-/-- **Eq. (42)**: operational zero-distortion separation
+/-- **Eq. (7.3)** (`main.tex:1817`): operational zero-distortion separation
 sufficiency in the disjoint-core regime: `P_A H(π_A) < κ C(W)` implies zero closure distortion is
 operationally achievable. -/
 theorem isDistortionAchievable_zero_of_mul_entropy_lt {Cn : ClosureOperator (Finset S)}
@@ -370,7 +370,7 @@ theorem isDistortionAchievable_zero_of_mul_entropy_lt {Cn : ClosureOperator (Fin
     (feasibleTestChannels_closureDistortion_zero_nonempty_of_subset hsupp hA_ne hA_sub) ?_
   exact (semanticRateDistortion_zero_le hsupp hA_ne hA_sub).trans_lt hlt
 
-/-- **Eq. (43)**: operational zero-distortion separation
+/-- **Eq. (7.4)** (`main.tex:1822`): operational zero-distortion separation
 converse in the disjoint-core regime: if zero closure distortion is operationally achievable, then
 `P_A H(π_A) ≤ κ C(W)`. -/
 theorem mul_entropy_le_of_isDistortionAchievable_zero {Cn : ClosureOperator (Finset S)}
@@ -384,7 +384,7 @@ theorem mul_entropy_le_of_isDistortionAchievable_zero {Cn : ClosureOperator (Fin
   rw [← semanticRateDistortion_zero_eq hsupp hA_ne hA_sub hdisj]
   exact (semantic_sourceChannel_converse W hach).2
 
-/-- **Eq. (44)**: operational zero `Δ`-distortion separation
+/-- **Eq. (7.5)** (`main.tex:1824`): operational zero `Δ`-distortion separation
 sufficiency: `P_Δ H(π_Δ) < κ C(W)` implies zero `Δ`-step closure distortion is operationally
 achievable whenever `S_hat` is nonempty and `deltaAtomCore F Δ S_O ⊆ S_hat`. -/
 theorem isDistortionAchievable_delta_zero_of_mul_entropy_lt {F : FiniteStepClosure S}
@@ -398,7 +398,7 @@ theorem isDistortionAchievable_delta_zero_of_mul_entropy_lt {F : FiniteStepClosu
     (feasibleTestChannels_deltaClosureDistortion_zero_nonempty hsupp hhat_ne hA_sub) ?_
   exact (rateDepthDistortion_zero_le hsupp hA_sub).trans_lt hlt
 
-/-- **Eq. (45)**: operational zero `Δ`-distortion separation
+/-- **Eq. (7.6)** (`main.tex:1829`): operational zero `Δ`-distortion separation
 converse: under `IsDeltaCoreDisjoint`, if zero `Δ`-step closure distortion is operationally
 achievable, then `P_Δ H(π_Δ) ≤ κ C(W)`. -/
 theorem mul_entropy_le_of_isDistortionAchievable_delta_zero {F : FiniteStepClosure S}

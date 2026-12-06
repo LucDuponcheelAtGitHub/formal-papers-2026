@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeff Murugan, Hendrik J. R. van Zyl, "A
-   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v1),
+   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v2),
    https://arxiv.org/abs/2602.02106. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,6 +18,9 @@ public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
+public import Mathlib.Probability.Independence.Basic
+public import PaperLib.Probability.StochasticIntegration.WienerIntegral.Basic
 public import Papers.arxiv_2602_02106.KeldyshAction
 public import Papers.arxiv_2602_02106.SchwingerKeldysh
 public import Papers.arxiv_2602_02106.SemiclassicalFlow
@@ -37,29 +40,38 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Measure.LevyConvergence
+import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 import Mathlib.Topology.Instances.Matrix
+import PaperLib.Probability.FunctionalLimit.Donsker
+import TauCeti.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
 # Krylov Fluctuations from the Schwinger--Keldysh Loop Expansion
 
-Appendix B and Section 6 loop-susceptibility scaling of Murugan and van Zyl (`arXiv:2602.02106v1`),
+Appendix B and Section 7 loop-susceptibility scaling of Murugan and van Zyl (`arXiv:2602.02106v2`),
 proved under standard Lean axioms.
-* Appendix B (lines 1197--1245): `msrjdLinearAction`, `deriv_keldyshAction_eq_msrjdLinearAction`,
+* Appendix B (lines 1188--1248): `msrjdLinearAction`, `deriv_keldyshAction_eq_msrjdLinearAction`,
   `msrjdLinearAction_eq_zero_of_trajectory`, `stabilityMatrix`, `trace_stabilityMatrix`,
   `det_stabilityMatrix`, `stabilityMatrix_growingManifold`, `symplecticResponse`,
   `hasDerivAt_msrjdIntegrand_fluctuation`, `skQuadraticAction`, `re_mul_I_skQuadraticAction_nonpos`.
-* Appendix B.1 (lines 1246--1280): `IsPropagator`, `IsRetardedPropagator`, `retardedOfPropagator`,
+* Appendix B.1 (lines 1249--1293): `IsPropagator`, `IsRetardedPropagator`, `retardedOfPropagator`,
   `fundamentalPropagator`, `det_eq_one_of_trace_eq_zero`, `duhamelSolution`,
   `hasDerivAt_duhamelSolution`, `eq_duhamelSolution_of_hasDerivAt`, `fluctuationCovariance`,
   `loopPositionVariance`, `transpose_fluctuationCovariance`, `fluctuationCovariance_posSemidef`,
   `loopPositionVariance_nonneg`, `hasDerivAt_fluctuationCovariance`.
-* Appendix B.2 & Section 6 (lines 1282--1300, 1075--1087): `growingManifoldPropagator`,
+* Stochastic Wiener-integral Langevin realization (`main.tex:1257-1291`): `duhamelKernelLp`,
+  `duhamelKernelLp_ae_eq`, `duhamelNoiseVec`, `integral_duhamelNoiseVec_eq_zero`,
+  `hasGaussianLaw_duhamelNoiseVec`, `covariance_duhamelNoiseVec`, `variance_duhamelNoiseVec`,
+  and unconditional witness `exists_duhamelNoiseVec_witness` on two independent standard
+  Brownian motions.
+* Appendix B.2 & Section 7 (lines 1294--1312, 1070--1093): `growingManifoldPropagator`,
   `hasDerivAt_growingManifoldPropagator`, `loopPositionVariance_growingManifoldPropagator`,
   `loopPositionVariance_crossover_bounds`, `growingManifoldPropagator_transverse_integral_bounds`,
   `loopPositionVariance_postCrossover_ge`, `rescaled_loopPositionVariance_ge`,
   `loopPositionVariance_linear_fixedPoint`.
-* Errata: Appendix B.1 (lines 1224--1236) pairs `∂_t - A(t)` with `symplecticResponse (η_q t) =
-  (p_q, -n_q)`; Section 6 (lines 1076--1085) & Appendix B.2 (lines 1294--1299) have `Var[n(t)] ~
+* Errata: Appendix B.1 (lines 1236--1248) pairs `∂_t - A(t)` with `symplecticResponse (η_q t) =
+  (p_q, -n_q)`; Section 7 (lines 1081--1093) & Appendix B.2 (lines 1294--1312) have `Var[n(t)] ~
   e^{4 α t}` for `b'(n) ≥ α > 0`, so linear `Θ(t_*)` scaling holds for `Var[n(t_*)]` and
   `e^{-4 α (t - t_*)} Var[n(t)]`.
 -/
@@ -92,6 +104,15 @@ private lemma continuous_matrix_iff {α : Type*} [TopologicalSpace α] {M : α �
     Continuous M ↔ ∀ i j : Fin 2, Continuous (fun s ↦ M s i j) := by
   rw [Matrix.linftyOpTopologicalSpace_eq (Fin 2) (Fin 2) ℝ]
   exact ⟨fun h i j ↦ h.matrix_elem i j, continuous_matrix⟩
+private def transposeCLE : Mat2 ≃L[ℝ] Mat2 where
+  toFun := Matrix.transpose
+  invFun := Matrix.transpose
+  left_inv := Matrix.transpose_transpose
+  right_inv := Matrix.transpose_transpose
+  map_add' _ _ := Matrix.transpose_add _ _
+  map_smul' _ _ := by ext; simp
+  continuous_toFun := continuous_matrix_iff.mpr fun i j ↦ (matEntryCLM j i).continuous
+  continuous_invFun := continuous_matrix_iff.mpr fun i j ↦ (matEntryCLM j i).continuous
 private lemma continuousOn_matrix_iff {S : Set ℝ} {M : ℝ → Mat2} :
     ContinuousOn M S ↔ ∀ i j : Fin 2, ContinuousOn (fun s ↦ M s i j) S := by
   simp only [continuousOn_iff_continuous_domRestrict]; exact continuous_matrix_iff
@@ -177,6 +198,7 @@ private lemma integral_le_of_Icc {f : ℝ → ℝ} {t d : ℝ} (ht : 0 ≤ t)
 /-! ## 1. Linearized MSRJD Action -/
 
 /-- First-order MSRJD action from expanding `keldyshAction` to linear order in `(n_q, p_q)`. -/
+@[nolint defsWithUnderscore]
 def msrjdLinearAction (b b' n_c p_c n_q p_q : ℝ → ℝ) (T : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..T, (p_q t * (deriv n_c t + 2 * b (n_c t) * Real.sin (p_c t)) +
     n_q t * (-deriv p_c t - 2 * b' (n_c t) * Real.cos (p_c t)))
@@ -225,6 +247,7 @@ theorem msrjdLinearAction_eq_zero_of_trajectory {b b' n_c p_c : ℝ → ℝ}
 /-! ## 2. Stability Matrix and Quadratic Fluctuation Action -/
 
 /-- Instantaneous `2 × 2` stability matrix `A(n, p)` of the semiclassical Krylov flow. -/
+@[nolint defsWithUnderscore]
 def stabilityMatrix (b b' b'' : ℝ → ℝ) (n p : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![-2 * b' n * Real.sin p, -2 * b n * Real.cos p],
               ![-2 * b'' n * Real.cos p, 2 * b' n * Real.sin p]]
@@ -250,6 +273,7 @@ theorem stabilityMatrix_growingManifold (b b' b'' : ℝ → ℝ) (n : ℝ) :
     stabilityMatrix b b' b'' n (-Real.pi / 2) = Matrix.diagonal ![2 * b' n, -2 * b' n] := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [neg_div, Real.sin_neg, Real.cos_neg]
 /-- Symplectic response map `η_q = (n_q, p_q) ↦ (p_q, -n_q)` coupling quantum fluctuations. -/
+@[nolint defsWithUnderscore]
 def symplecticResponse (η_q : Fin 2 → ℝ) : Fin 2 → ℝ := ![η_q 1, -η_q 0]
 /-- Unapplied definitional equation for `symplecticResponse`. -/
 theorem symplecticResponse_def : symplecticResponse = fun η_q : Fin 2 → ℝ ↦ ![η_q 1, -η_q 0] := by
@@ -294,6 +318,7 @@ theorem hasDerivAt_msrjdIntegrand_fluctuation {b b' b'' nStar pStar : ℝ → �
       Pi.sub_apply, Matrix.mulVec, stabilityMatrix_apply, Matrix.of_apply, Matrix.cons_val_zero,
       Matrix.cons_val_one, zero_mul, add_zero, one_mul]; ring
 /-- Complex quadratic Schwinger--Keldysh fluctuation action combining `∂_t - A(t)` and `D(t)`. -/
+@[nolint defsWithUnderscore]
 def skQuadraticAction (A D : ℝ → Matrix (Fin 2) (Fin 2) ℝ) (η_c η_q : ℝ → Fin 2 → ℝ) (T : ℝ) : ℂ :=
   ∫ t in (0 : ℝ)..T, (((dotProduct (symplecticResponse (η_q t))
       (deriv η_c t - A t *ᵥ η_c t) : ℝ) : ℂ) + (Complex.I / 2) *
@@ -344,6 +369,7 @@ theorem re_mul_I_skQuadraticAction_nonpos {A D : ℝ → Matrix (Fin 2) (Fin 2) 
 /-! ## 3. Retarded Propagator, Duhamel Langevin Solution, and Fluctuation Covariance -/
 
 /-- Two-time fundamental propagator `Φ(t, s)` satisfying `Φ(s, s) = 1` and `∂_t Φ = A(t) Φ`. -/
+@[nolint defsWithUnderscore]
 def IsPropagator (A : ℝ → Matrix (Fin 2) (Fin 2) ℝ)
     (Φ : ℝ → ℝ → Matrix (Fin 2) (Fin 2) ℝ) : Prop :=
   (∀ s : ℝ, Φ s s = 1) ∧ ∀ t s : ℝ, HasDerivAt (fun u ↦ Φ u s) (A t * Φ t s) t
@@ -357,6 +383,7 @@ theorem isPropagator_def : IsPropagator = fun A Φ ↦
       (∀ s : ℝ, Φ s s = 1) ∧ ∀ t s : ℝ, HasDerivAt (fun u ↦ Φ u s) (A t * Φ t s) t := by
   rw [IsPropagator]
 /-- Retarded Green's function `G(t, s)` of `∂_t - A(t)` with causality and unit jump. -/
+@[nolint defsWithUnderscore]
 def IsRetardedPropagator (A : ℝ → Matrix (Fin 2) (Fin 2) ℝ)
     (G : ℝ → ℝ → Matrix (Fin 2) (Fin 2) ℝ) : Prop :=
   (∀ t s : ℝ, t < s → G t s = 0) ∧ (∀ s : ℝ, G s s = 1) ∧
@@ -373,6 +400,7 @@ theorem isRetardedPropagator_def : IsRetardedPropagator = fun A G ↦
         ∀ s t : ℝ, s ≤ t → HasDerivWithinAt (fun u ↦ G u s) (A t * G t s) (Set.Ici s) t := by
   rw [IsRetardedPropagator]
 /-- Causal Heaviside truncation `θ(t - s) Φ(t, s)` of a two-time propagator `Φ`. -/
+@[nolint defsWithUnderscore]
 def retardedOfPropagator (Φ : ℝ → ℝ → Matrix (Fin 2) (Fin 2) ℝ) (t s : ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ := if s ≤ t then Φ t s else 0
 /-- Unapplied definitional equation for `retardedOfPropagator`. -/
@@ -393,6 +421,7 @@ theorem IsPropagator.isRetardedPropagator {A : ℝ → Matrix (Fin 2) (Fin 2) �
   rw [hle hst]; exact (hΦ.2 t s).hasDerivWithinAt.congr (fun _ hu ↦ hle (Set.mem_Ici.mp hu))
     (hle hst)
 /-- Two-time propagator `Φ(t, s) = X(t) X(s)⁻¹` of an invertible fundamental matrix `X(t)`. -/
+@[nolint defsWithUnderscore]
 def fundamentalPropagator (X : ℝ → Matrix (Fin 2) (Fin 2) ℝ) (t s : ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ := X t * (X s)⁻¹
 /-- Unapplied definitional equation for `fundamentalPropagator`. -/
@@ -425,6 +454,7 @@ theorem det_eq_one_of_trace_eq_zero {A X : ℝ → Matrix (Fin 2) (Fin 2) ℝ}
   have hc := is_const_of_deriv_eq_zero (fun s ↦ (hd s).differentiableAt) (fun s ↦ (hd s).deriv) t 0
   rwa [hX0, Matrix.det_one] at hc
 /-- Duhamel solution `η_c(t) = ∫₀ᵗ G(t, s) ξ(s) ds` of `∂_t η_c(t) = A(t) η_c(t) + ξ(t)`. -/
+@[nolint defsWithUnderscore]
 def duhamelSolution (G : ℝ → ℝ → Matrix (Fin 2) (Fin 2) ℝ) (ξ : ℝ → Fin 2 → ℝ) (t : ℝ) :
     Fin 2 → ℝ := ∫ s in (0 : ℝ)..t, G t s *ᵥ ξ s
 /-- Unapplied definitional equation for `duhamelSolution`. -/
@@ -483,6 +513,7 @@ theorem eq_duhamelSolution_of_hasDerivAt {A X : ℝ → Matrix (Fin 2) (Fin 2) �
     ← Matrix.mul_nonsing_inv (X t) (isUnit_iff_ne_zero.mpr (hdet t)), ← Matrix.mulVec_mulVec]
   change X t *ᵥ w t = 0; rw [hw_eq]; simp [w, δ, hη0]
 /-- One-loop fluctuation covariance matrix `Cov(t) = ∫₀ᵗ G(t, s) D(s) G(t, s)ᵀ ds`. -/
+@[nolint defsWithUnderscore]
 def fluctuationCovariance (G : ℝ → ℝ → Matrix (Fin 2) (Fin 2) ℝ)
     (D : ℝ → Matrix (Fin 2) (Fin 2) ℝ) (t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   ∫ s in (0 : ℝ)..t, G t s * D s * (G t s)ᵀ
@@ -496,6 +527,7 @@ theorem fluctuationCovariance_def :
     fluctuationCovariance G D t = ∫ s in (0 : ℝ)..t, G t s * D s * (G t s)ᵀ := by
   rw [fluctuationCovariance]
 /-- Second cumulant (loop position variance) `κ₂(t) = Var[n(t)] = [Cov(t)]₀₀` of Krylov position. -/
+@[nolint defsWithUnderscore]
 def loopPositionVariance (G : ℝ → ℝ → Matrix (Fin 2) (Fin 2) ℝ)
     (D : ℝ → Matrix (Fin 2) (Fin 2) ℝ) (t : ℝ) : ℝ := fluctuationCovariance G D t 0 0
 /-- Unapplied definitional equation for `loopPositionVariance`. -/
@@ -511,17 +543,14 @@ theorem transpose_fluctuationCovariance (G : ℝ → ℝ → Matrix (Fin 2) (Fin
     {D : ℝ → Matrix (Fin 2) (Fin 2) ℝ} (hD : ∀ s : ℝ, (D s)ᵀ = D s) (t : ℝ) :
     (fluctuationCovariance G D t)ᵀ = fluctuationCovariance G D t := by
   let F : ℝ → Mat2 := fun s ↦ G t s * D s * (G t s)ᵀ
-  have hF (s : ℝ) (i j : Fin 2) : F s j i = F s i j := congrFun (congrFun
-    (by simp [F, Matrix.transpose_mul, hD s, Matrix.mul_assoc] : (F s)ᵀ = F s) i) j
-  have hset (S : Set ℝ) (i j : Fin 2) : (∫ s in S, F s) j i = (∫ s in S, F s) i j := by
-    by_cases hI : Integrable F (volume.restrict S)
-    · exact ((matEntryCLM j i).integral_comp_comm hI).symm.trans
-        ((integral_congr_ae (Eventually.of_forall fun s ↦ hF s i j)).trans
-          ((matEntryCLM i j).integral_comp_comm hI))
-    · simp [integral_undef hI]
-  rw [fluctuationCovariance_apply, intervalIntegral]; dsimp only [F] at hset
-  ext i j; simp only [Matrix.transpose_apply, Matrix.sub_apply]
-  rw [hset (Set.Ioc 0 t) i j, hset (Set.Ioc t 0) i j]
+  have hF (s : ℝ) : transposeCLE (F s) = F s := by
+    simp [transposeCLE, F, Matrix.transpose_mul, hD s, Matrix.mul_assoc]
+  have hset (S : Set ℝ) : transposeCLE (∫ s in S, F s) = ∫ s in S, F s := by
+    rw [← transposeCLE.integral_comp_comm]
+    exact integral_congr_ae (Eventually.of_forall fun s ↦ hF s)
+  rw [fluctuationCovariance_apply, intervalIntegral]
+  change transposeCLE ((∫ s in Set.Ioc 0 t, F s) - ∫ s in Set.Ioc t 0, F s) = _
+  rw [map_sub, hset (Set.Ioc 0 t), hset (Set.Ioc t 0)]
 /-- Positive semidefiniteness of `fluctuationCovariance G D t` for `0 ≤ t` and PSD `D`. -/
 theorem fluctuationCovariance_posSemidef {G : ℝ → ℝ → Matrix (Fin 2) (Fin 2) ℝ}
     {D : ℝ → Matrix (Fin 2) (Fin 2) ℝ} {t : ℝ} (ht : 0 ≤ t)
@@ -593,6 +622,7 @@ theorem hasDerivAt_fluctuationCovariance {A X D : ℝ → Matrix (Fin 2) (Fin 2)
 /-! ## 4. Exact Growing-Manifold Propagator and Parametric Crossover Enhancement -/
 
 /-- Exact two-time diagonal propagator along a growing-manifold trajectory `n_*' = 2 * b(n_*)`. -/
+@[nolint defsWithUnderscore]
 def growingManifoldPropagator (b nStar : ℝ → ℝ) (t s : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.diagonal ![b (nStar t) / b (nStar s), b (nStar s) / b (nStar t)]
 /-- Unapplied definitional equation for `growingManifoldPropagator`. -/
@@ -865,6 +895,551 @@ theorem loopPositionVariance_linear_fixedPoint {α n₀ d₀ d₁ : ℝ} (hα : 
   have : (4 : ℝ) * α ≠ 0 := mul_ne_zero (by norm_num) hα
   have : Real.exp (4 * α * t) ≠ 0 := Real.exp_ne_zero _
   field_simp; ring
+
+/-! ## 5. Stochastic Duhamel Langevin Realization via Wiener Integrals (`main.tex:1257-1291`) -/
+
+section StochasticLangevin
+
+open ProbabilityTheory
+open scoped NNReal ENNReal InnerProductSpace
+
+private lemma memLp_of_continuousOn_timeMeasure {t : ℝ} (ht : 0 ≤ t) {f : ℝ → ℝ}
+    (hf : ContinuousOn f (Set.Icc 0 t)) :
+    MemLp (fun s : ℝ≥0 ↦ f (s : ℝ)) 2 (TauCeti.Probability.timeMeasure ⟨t, ht⟩) := by
+  let T : ℝ≥0 := ⟨t, ht⟩
+  obtain ⟨C, hC⟩ := (isCompact_Icc.image_of_continuousOn hf).isBounded.exists_norm_le
+  have hcont : ContinuousOn (fun s : ℝ≥0 ↦ f (s : ℝ)) (Set.Icc (0 : ℝ≥0) T) :=
+    hf.comp NNReal.continuous_coe.continuousOn fun _ hs ↦ ⟨hs.1, hs.2⟩
+  have hmeas : AEStronglyMeasurable
+      ((Set.Icc (0 : ℝ≥0) T).indicator (fun s : ℝ≥0 ↦ f (s : ℝ)))
+      (TauCeti.Probability.timeMeasure T) :=
+    (aestronglyMeasurable_indicator_iff measurableSet_Icc).mpr
+      (hcont.aestronglyMeasurable measurableSet_Icc)
+  have hsupp : MemLp ((Set.Icc (0 : ℝ≥0) T).indicator (fun s : ℝ≥0 ↦ f (s : ℝ))) 2
+      (TauCeti.Probability.timeMeasure T) := by
+    refine MemLp.of_bound hmeas (max C 0) ?_
+    filter_upwards with s
+    by_cases hs : s ∈ Set.Icc (0 : ℝ≥0) T
+    · rw [Set.indicator_of_mem hs]
+      exact (hC (f (s : ℝ)) ⟨(s : ℝ), ⟨hs.1, hs.2⟩, rfl⟩).trans (le_max_left C 0)
+    · rw [Set.indicator_of_notMem hs, norm_zero]
+      exact le_max_right C 0
+  refine hsupp.ae_eq ?_
+  have hae : ∀ᵐ s ∂TauCeti.Probability.timeMeasure T, s ∈ Set.Ioc 0 T := by
+    rw [TauCeti.Probability.timeMeasure_def]
+    exact ae_restrict_mem measurableSet_Ioc
+  filter_upwards [hae] with s hs
+  exact Set.indicator_of_mem (Set.Ioc_subset_Icc_self hs) _
+
+private lemma integral_timeMeasure_eq_intervalIntegral {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] (T : ℝ≥0) (f : ℝ → E)
+    (hf : ContinuousOn f (Set.Icc 0 T)) :
+    ∫ s, f (s : ℝ) ∂TauCeti.Probability.timeMeasure T = ∫ u in (0 : ℝ)..T, f u := by
+  have hsub : Set.Ioc (0 : ℝ) T ⊆ Set.Ici (0 : ℝ) := fun _ hu ↦ Set.mem_Ici.mpr hu.1.le
+  have hmap : (TauCeti.Probability.timeMeasure T).map ((↑) : ℝ≥0 → ℝ) =
+      volume.restrict (Set.Ioc (0 : ℝ) T) := by
+    rw [TauCeti.Probability.timeMeasure_def, ← NNReal.comap_volume_restrict_Ioc,
+      NNReal.isClosedEmbedding_coe.measurableEmbedding.map_comap, NNReal.range_coe,
+      Measure.restrict_restrict measurableSet_Ici, Set.inter_eq_right.mpr hsub]
+  have hint : IntegrableOn f (Set.Ioc (0 : ℝ) T) volume :=
+    (hf.integrableOn_Icc).mono_set Set.Ioc_subset_Icc_self
+  have hmeas : AEStronglyMeasurable f ((TauCeti.Probability.timeMeasure T).map ((↑) : ℝ≥0 → ℝ)) :=
+    by rw [hmap]; exact hint.aestronglyMeasurable
+  have hmap_int := integral_map (φ := ((↑) : ℝ≥0 → ℝ))
+    NNReal.continuous_coe.measurable.aemeasurable hmeas
+  rw [intervalIntegral.integral_of_le T.coe_nonneg, ← hmap, hmap_int]
+
+private lemma indepFun_wienerIntegralL2_indicator {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {B₀ B₁ : ℝ≥0 → Ω → ℝ}
+    (hB₀ : IsPreBrownianReal B₀ P) (hB₁ : IsPreBrownianReal B₁ P)
+    (hind : IndepFun (fun ω s ↦ B₀ s ω) (fun ω s ↦ B₁ s ω) P) (T : ℝ≥0)
+    {a₁ b₁ a₂ b₂ : ℝ≥0} (h₁ : a₁ ≤ b₁) (h₂ : a₂ ≤ b₂) :
+    IndepFun
+      (hB₀.wienerIntegralL2 T (indicatorConstLp 2 (s := Set.Ioc a₁ b₁) measurableSet_Ioc
+        (measure_ne_top _ _) 1))
+      (hB₁.wienerIntegralL2 T (indicatorConstLp 2 (s := Set.Ioc a₂ b₂) measurableSet_Ioc
+        (measure_ne_top _ _) 1)) P := by
+  have heq₀ : (hB₀.wienerIntegralL2 T (indicatorConstLp 2 (s := Set.Ioc a₁ b₁) measurableSet_Ioc
+      (measure_ne_top _ _) 1) : Lp ℝ 2 P) =ᵐ[P]
+      fun ω ↦ B₀ (min b₁ T) ω - B₀ (min a₁ T) ω := by
+    rw [hB₀.wienerIntegralL2_indicatorConstLp_Ioc_of_le T h₁, one_smul]
+    filter_upwards [Lp.coeFn_sub (hB₀.toL2 (min b₁ T)) (hB₀.toL2 (min a₁ T)),
+      hB₀.coeFn_toL2 (min b₁ T), hB₀.coeFn_toL2 (min a₁ T)] with ω hsub hb ha
+    rw [hsub, Pi.sub_apply, hb, ha]
+  have heq₁ : (hB₁.wienerIntegralL2 T (indicatorConstLp 2 (s := Set.Ioc a₂ b₂) measurableSet_Ioc
+      (measure_ne_top _ _) 1) : Lp ℝ 2 P) =ᵐ[P]
+      fun ω ↦ B₁ (min b₂ T) ω - B₁ (min a₂ T) ω := by
+    rw [hB₁.wienerIntegralL2_indicatorConstLp_Ioc_of_le T h₂, one_smul]
+    filter_upwards [Lp.coeFn_sub (hB₁.toL2 (min b₂ T)) (hB₁.toL2 (min a₂ T)),
+      hB₁.coeFn_toL2 (min b₂ T), hB₁.coeFn_toL2 (min a₂ T)] with ω hsub hb ha
+    rw [hsub, Pi.sub_apply, hb, ha]
+  have hm₁ : Measurable (fun x : ℝ≥0 → ℝ ↦ x (min b₁ T) - x (min a₁ T)) :=
+    (measurable_pi_apply _).sub (measurable_pi_apply _)
+  have hm₂ : Measurable (fun x : ℝ≥0 → ℝ ↦ x (min b₂ T) - x (min a₂ T)) :=
+    (measurable_pi_apply _).sub (measurable_pi_apply _)
+  exact (hind.comp hm₁ hm₂).congr heq₀.symm heq₁.symm
+
+private lemma inner_wienerIntegralL2_of_indepFun {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {B₀ B₁ : ℝ≥0 → Ω → ℝ}
+    (hB₀ : IsPreBrownianReal B₀ P) (hB₁ : IsPreBrownianReal B₁ P)
+    (hind : IndepFun (fun ω s ↦ B₀ s ω) (fun ω s ↦ B₁ s ω) P) (T : ℝ≥0)
+    (f g : Lp ℝ 2 (TauCeti.Probability.timeMeasure T)) :
+    ⟪hB₀.wienerIntegralL2 T f, hB₁.wienerIntegralL2 T g⟫_ℝ = 0 := by
+  have := (hB₀.hasLaw ∅).isProbabilityMeasure
+  have hind_cov {u v : Lp ℝ 2 P} (huv : IndepFun u v P)
+      (hu : ∫ ω, u ω ∂P = 0) (hv : ∫ ω, v ω ∂P = 0) : ⟪u, v⟫_ℝ = 0 := by
+    have hcov := huv.covariance_eq_zero (Lp.memLp u) (Lp.memLp v)
+    rw [covariance_eq_sub (Lp.memLp u) (Lp.memLp v), hu, hv, mul_zero, sub_zero] at hcov
+    rw [L2.inner_def, ← hcov]
+    exact integral_congr_ae (ae_of_all _ fun ω ↦ by simp [RCLike.inner_apply, mul_comm])
+  have hstep (f' : Lp ℝ 2 (TauCeti.Probability.timeMeasure T)) {a₂ b₂ : ℝ≥0} (h₂ : a₂ ≤ b₂) :
+      ⟪hB₀.wienerIntegralL2 T f', hB₁.wienerIntegralL2 T (indicatorConstLp 2
+        (s := Set.Ioc a₂ b₂) measurableSet_Ioc (measure_ne_top _ _) 1)⟫_ℝ = 0 := by
+    let e₂ := indicatorConstLp (μ := TauCeti.Probability.timeMeasure T) 2
+      (s := Set.Ioc a₂ b₂) measurableSet_Ioc (measure_ne_top _ _) (1 : ℝ)
+    let K := (Submodule.span ℝ {hB₁.wienerIntegralL2 T e₂})ᗮ
+    let proj : Lp ℝ 2 P →L[ℝ] Lp ℝ 2 P := K.subtypeL.comp K.orthogonalProjectionOnto
+    let L : Lp ℝ 2 (TauCeti.Probability.timeMeasure T) →L[ℝ] Lp ℝ 2 P :=
+      proj.comp (hB₀.wienerIntegralL2 T).toContinuousLinearMap
+    have hL : L = (hB₀.wienerIntegralL2 T).toContinuousLinearMap := by
+      refine hB₀.eq_wienerIntegralL2_of_indicatorConstLp_Ioc T L fun a₁ b₁ h₁ ↦ ?_
+      have horth := hind_cov (indepFun_wienerIntegralL2_indicator hB₀ hB₁ hind T h₁ h₂)
+        (hB₀.integral_wienerIntegralL2_eq_zero T _) (hB₁.integral_wienerIntegralL2_eq_zero T _)
+      have hmem : hB₀.wienerIntegralL2 T (indicatorConstLp 2 (s := Set.Ioc a₁ b₁)
+          measurableSet_Ioc (measure_ne_top _ _) 1) ∈ K := by
+        rw [Submodule.mem_orthogonal_singleton_iff_inner_right]
+        exact (real_inner_comm _ _).trans horth
+      have hself := congrArg K.subtype
+        (Submodule.orthogonalProjectionOnto_mem_subspace_eq_self ⟨_, hmem⟩)
+      simp only [L, ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap, proj,
+        Submodule.coe_subtypeL]
+      change K.subtype (K.orthogonalProjectionOnto _) = _
+      rw [hself]
+      change hB₀.wienerIntegralL2 T _ = _
+      rw [hB₀.wienerIntegralL2_indicatorConstLp_Ioc_of_le T h₁, one_smul]
+    have hmem' : hB₀.wienerIntegralL2 T f' ∈ K := by
+      have hfun := DFunLike.congr_fun hL f'
+      simp only [L, ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap, proj,
+        Submodule.coe_subtypeL] at hfun
+      rw [← hfun]; exact (K.orthogonalProjectionOnto (hB₀.wienerIntegralL2 T f')).2
+    rw [real_inner_comm]
+    exact Submodule.mem_orthogonal_singleton_iff_inner_right.mp hmem'
+  let K₂ := (Submodule.span ℝ {hB₀.wienerIntegralL2 T f})ᗮ
+  let proj₂ : Lp ℝ 2 P →L[ℝ] Lp ℝ 2 P := K₂.subtypeL.comp K₂.orthogonalProjectionOnto
+  let L₂ : Lp ℝ 2 (TauCeti.Probability.timeMeasure T) →L[ℝ] Lp ℝ 2 P :=
+    proj₂.comp (hB₁.wienerIntegralL2 T).toContinuousLinearMap
+  have hL₂ : L₂ = (hB₁.wienerIntegralL2 T).toContinuousLinearMap := by
+    refine hB₁.eq_wienerIntegralL2_of_indicatorConstLp_Ioc T L₂ fun a₂ b₂ h₂ ↦ ?_
+    have hmem : hB₁.wienerIntegralL2 T (indicatorConstLp 2 (s := Set.Ioc a₂ b₂)
+        measurableSet_Ioc (measure_ne_top _ _) 1) ∈ K₂ := by
+      rw [Submodule.mem_orthogonal_singleton_iff_inner_left]
+      exact (real_inner_comm _ _).trans (hstep f h₂)
+    have hself := congrArg K₂.subtype
+      (Submodule.orthogonalProjectionOnto_mem_subspace_eq_self ⟨_, hmem⟩)
+    simp only [L₂, ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap, proj₂,
+      Submodule.coe_subtypeL]
+    change K₂.subtype (K₂.orthogonalProjectionOnto _) = _
+    rw [hself]
+    change hB₁.wienerIntegralL2 T _ = _
+    rw [hB₁.wienerIntegralL2_indicatorConstLp_Ioc_of_le T h₂, one_smul]
+  have hmem'' : hB₁.wienerIntegralL2 T g ∈ K₂ := by
+    have hfun := DFunLike.congr_fun hL₂ g
+    simp only [L₂, ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap, proj₂,
+      Submodule.coe_subtypeL] at hfun
+    rw [← hfun]; exact (K₂.orthogonalProjectionOnto (hB₁.wienerIntegralL2 T g)).2
+  rw [real_inner_comm]; exact Submodule.mem_orthogonal_singleton_iff_inner_left.mp hmem''
+
+private lemma covariance_wienerIntegralL2_of_indepFun {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {B₀ B₁ : ℝ≥0 → Ω → ℝ}
+    (hB₀ : IsPreBrownianReal B₀ P) (hB₁ : IsPreBrownianReal B₁ P)
+    (hind : IndepFun (fun ω s ↦ B₀ s ω) (fun ω s ↦ B₁ s ω) P) (T : ℝ≥0)
+    (f g : Lp ℝ 2 (TauCeti.Probability.timeMeasure T)) :
+    cov[hB₀.wienerIntegralL2 T f, hB₁.wienerIntegralL2 T g; P] = 0 := by
+  have := (hB₀.hasLaw ∅).isProbabilityMeasure
+  rw [covariance_eq_sub (Lp.memLp _) (Lp.memLp _), hB₀.integral_wienerIntegralL2_eq_zero,
+    hB₁.integral_wienerIntegralL2_eq_zero, mul_zero, sub_zero,
+    ← inner_wienerIntegralL2_of_indepFun hB₀ hB₁ hind T f g, L2.inner_def]
+  exact integral_congr_ae (ae_of_all _ fun ω ↦ by simp [RCLike.inner_apply, mul_comm])
+
+private lemma hasLaw_wienerIntegralL2_add_of_indepFun {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {B₀ B₁ : ℝ≥0 → Ω → ℝ}
+    (hB₀ : IsPreBrownianReal B₀ P) (hB₁ : IsPreBrownianReal B₁ P)
+    (hind : IndepFun (fun ω s ↦ B₀ s ω) (fun ω s ↦ B₁ s ω) P) (T : ℝ≥0)
+    (f g : Lp ℝ 2 (TauCeti.Probability.timeMeasure T)) :
+    HasLaw (hB₀.wienerIntegralL2 T f + hB₁.wienerIntegralL2 T g)
+      (gaussianReal 0 (‖f‖₊ ^ 2 + ‖g‖₊ ^ 2)) P := by
+  have := (hB₀.hasLaw ∅).isProbabilityMeasure
+  let ι := {p : ℝ≥0 × ℝ≥0 // p.1 ≤ p.2}
+  let basis : ι → Lp ℝ 2 (TauCeti.Probability.timeMeasure T) := fun p ↦
+    indicatorConstLp 2 (s := Set.Ioc p.1.1 p.1.2) measurableSet_Ioc (measure_ne_top _ _) 1
+  let S : Submodule ℝ (Lp ℝ 2 (TauCeti.Probability.timeMeasure T)) :=
+    Submodule.span ℝ (Set.range basis)
+  have hdense (h : Lp ℝ 2 (TauCeti.Probability.timeMeasure T)) : h ∈ S.topologicalClosure := by
+    let K := S.topologicalClosure
+    let proj := K.subtypeL.comp K.orthogonalProjectionOnto
+    let Q := (hB₀.wienerIntegralL2 T).toContinuousLinearMap.comp proj
+    have hQ : Q = (hB₀.wienerIntegralL2 T).toContinuousLinearMap := by
+      refine hB₀.eq_wienerIntegralL2_of_indicatorConstLp_Ioc T Q fun a b hab ↦ ?_
+      have hmem : basis ⟨(a, b), hab⟩ ∈ K :=
+        S.le_topologicalClosure (Submodule.subset_span ⟨⟨(a, b), hab⟩, rfl⟩)
+      have hself := congrArg K.subtype
+        (Submodule.orthogonalProjectionOnto_mem_subspace_eq_self ⟨_, hmem⟩)
+      simp only [Q, ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap,
+        proj, Submodule.coe_subtypeL]
+      change (hB₀.wienerIntegralL2 T)
+        (K.subtype (K.orthogonalProjectionOnto (basis ⟨(a, b), hab⟩))) = _
+      rw [hself]
+      change (hB₀.wienerIntegralL2 T) (indicatorConstLp 2 (s := Set.Ioc a b) measurableSet_Ioc
+        (measure_ne_top _ _) 1) = _
+      rw [hB₀.wienerIntegralL2_indicatorConstLp_Ioc_of_le T hab, one_smul]
+    have heq := (hB₀.wienerIntegralL2 T).injective (DFunLike.congr_fun hQ h)
+    exact heq ▸ (K.orthogonalProjectionOnto h).2
+  have hind_span {u v : Lp ℝ 2 (TauCeti.Probability.timeMeasure T)} (hu : u ∈ S) (hv : v ∈ S) :
+      IndepFun (hB₀.wienerIntegralL2 T u) (hB₁.wienerIntegralL2 T v) P := by
+    obtain ⟨μ, rfl⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp hu
+    obtain ⟨ν, rfl⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp hv
+    have hmap_eq {B' : ℝ≥0 → Ω → ℝ} (hB' : IsPreBrownianReal B' P) (ρ : ι →₀ ℝ) :
+        (hB'.wienerIntegralL2 T (ρ.sum fun p c ↦ c • basis p) : Lp ℝ 2 P) =ᵐ[P]
+          fun ω ↦ ∑ p ∈ ρ.support,
+            ρ p * (B' (min p.1.2 T) ω - B' (min p.1.1 T) ω) := by
+      rw [Finsupp.sum, map_sum]
+      have hsum := Lp.coeFn_finsetSum (s := ρ.support)
+        (fun p ↦ hB'.wienerIntegralL2 T (ρ p • basis p))
+      have hterms : ∀ᶠ ω in ae P, ∀ p ∈ ρ.support,
+          (hB'.wienerIntegralL2 T (ρ p • basis p) : Lp ℝ 2 P) ω =
+            ρ p * (B' (min p.1.2 T) ω - B' (min p.1.1 T) ω) :=
+        eventually_all_finset ρ.support |>.mpr fun p _ ↦ by
+          rw [map_smul, hB'.wienerIntegralL2_indicatorConstLp_Ioc_of_le T p.2, one_smul]
+          filter_upwards [Lp.coeFn_smul (ρ p) (hB'.toL2 (min p.1.2 T) - hB'.toL2 (min p.1.1 T)),
+            Lp.coeFn_sub (hB'.toL2 (min p.1.2 T)) (hB'.toL2 (min p.1.1 T)),
+            hB'.coeFn_toL2 (min p.1.2 T), hB'.coeFn_toL2 (min p.1.1 T)] with ω hs hsub hb ha
+          rw [hs, Pi.smul_apply, smul_eq_mul, hsub, Pi.sub_apply, hb, ha]
+      filter_upwards [hsum, hterms] with ω hs ht'
+      rw [hs, Finset.sum_apply, Finset.sum_congr rfl ht']
+    have hm₀ : Measurable fun x : ℝ≥0 → ℝ ↦
+        ∑ p ∈ μ.support, μ p * (x (min p.1.2 T) - x (min p.1.1 T)) :=
+      Finset.measurable_sum _ fun _ _ ↦
+        measurable_const.mul ((measurable_pi_apply _).sub (measurable_pi_apply _))
+    have hm₁ : Measurable fun x : ℝ≥0 → ℝ ↦
+        ∑ p ∈ ν.support, ν p * (x (min p.1.2 T) - x (min p.1.1 T)) :=
+      Finset.measurable_sum _ fun _ _ ↦
+        measurable_const.mul ((measurable_pi_apply _).sub (measurable_pi_apply _))
+    exact (hind.comp hm₀ hm₁).congr (hmap_eq hB₀ μ).symm (hmap_eq hB₁ ν).symm
+  have hstep {u v : Lp ℝ 2 (TauCeti.Probability.timeMeasure T)} (hu : u ∈ S) (hv : v ∈ S) :
+      HasLaw (hB₀.wienerIntegralL2 T u + hB₁.wienerIntegralL2 T v)
+        (gaussianReal 0 (‖u‖₊ ^ 2 + ‖v‖₊ ^ 2)) P := by
+    have hG_add : HasGaussianLaw
+        (⇑(hB₀.wienerIntegralL2 T u) + ⇑(hB₁.wienerIntegralL2 T v)) P :=
+      iIndepFun.hasGaussianLaw_add (hB₀.hasGaussianLaw_wienerIntegralL2 T u)
+        (hB₁.hasGaussianLaw_wienerIntegralL2 T v) (hind_span hu hv)
+    have hG : HasGaussianLaw (hB₀.wienerIntegralL2 T u + hB₁.wienerIntegralL2 T v) P :=
+      hG_add.congr (Lp.coeFn_add _ _).symm
+    refine ⟨hG.aemeasurable, ?_⟩
+    rw [hG.map_eq_gaussianReal]
+    have hmean :
+        ∫ ω, (hB₀.wienerIntegralL2 T u + hB₁.wienerIntegralL2 T v : Lp ℝ 2 P) ω ∂P = 0 := by
+      have hae : (hB₀.wienerIntegralL2 T u + hB₁.wienerIntegralL2 T v : Lp ℝ 2 P) =ᵐ[P]
+          fun ω ↦ hB₀.wienerIntegralL2 T u ω + hB₁.wienerIntegralL2 T v ω := by
+        filter_upwards [Lp.coeFn_add (hB₀.wienerIntegralL2 T u)
+          (hB₁.wienerIntegralL2 T v)] with ω hω
+        simpa [Pi.add_apply] using hω
+      rw [integral_congr_ae hae, integral_add ((Lp.memLp _).integrable one_le_two)
+        ((Lp.memLp _).integrable one_le_two), hB₀.integral_wienerIntegralL2_eq_zero,
+        hB₁.integral_wienerIntegralL2_eq_zero, add_zero]
+    have hvar : Var[hB₀.wienerIntegralL2 T u + hB₁.wienerIntegralL2 T v; P] =
+        ‖u‖ ^ 2 + ‖v‖ ^ 2 := by
+      rw [variance_congr (Lp.coeFn_add _ _), variance_add (Lp.memLp _) (Lp.memLp _),
+        hB₀.variance_wienerIntegralL2, hB₁.variance_wienerIntegralL2,
+        covariance_wienerIntegralL2_of_indepFun hB₀ hB₁ hind T u v, mul_zero, add_zero]
+    rw [hmean, hvar]
+    congr 1; ext
+    rw [Real.coe_toNNReal _ (by positivity), NNReal.coe_add, NNReal.coe_pow, NNReal.coe_pow,
+      coe_nnNorm, coe_nnNorm]
+  obtain ⟨u, hu_mem, hu_tend⟩ := mem_closure_iff_seq_limit.mp (hdense f)
+  obtain ⟨v, hv_mem, hv_tend⟩ := mem_closure_iff_seq_limit.mp (hdense g)
+  let seq : ℕ → Lp ℝ 2 P := fun n ↦ hB₀.wienerIntegralL2 T (u n) + hB₁.wienerIntegralL2 T (v n)
+  let target : Lp ℝ 2 P := hB₀.wienerIntegralL2 T f + hB₁.wienerIntegralL2 T g
+  have hseq_tend : Tendsto seq atTop (𝓝 target) :=
+    ((hB₀.wienerIntegralL2 T).continuous.tendsto f |>.comp hu_tend).add
+      ((hB₁.wienerIntegralL2 T).continuous.tendsto g |>.comp hv_tend)
+  have heLp : Tendsto (fun n ↦ eLpNorm (⇑(seq n) - ⇑target) 2 P) atTop (𝓝 0) := by
+    have hnorm : Tendsto (fun n ↦ ‖seq n - target‖) atTop (𝓝 0) :=
+      tendsto_iff_norm_sub_tendsto_zero.mp hseq_tend
+    have hcoe : (fun n ↦ ENNReal.ofReal ‖seq n - target‖) =
+        fun n ↦ eLpNorm (⇑(seq n) - ⇑target) 2 P := by
+      ext n
+      rw [Lp.norm_def, ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top _),
+        eLpNorm_congr_ae (Lp.coeFn_sub (seq n) target)]
+    rw [← hcoe, ← ENNReal.ofReal_zero]
+    exact (ENNReal.continuous_ofReal.tendsto 0).comp hnorm
+  have hdist : TendstoInDistribution (fun n ↦ ⇑(seq n)) atTop (⇑target) (fun _ ↦ P) P :=
+    (tendstoInMeasure_of_tendsto_eLpNorm (by norm_num) heLp).tendstoInDistribution
+      fun n ↦ (Lp.stronglyMeasurable (seq n)).aemeasurable
+  refine ⟨(Lp.stronglyMeasurable target).aemeasurable, ?_⟩
+  apply Measure.ext_of_charFun; ext r
+  have hcf := hdist.tendsto_charFun r
+  have hcf_n : (fun n ↦ charFun (P.map (⇑(seq n))) r) = fun n ↦
+      Complex.exp (Complex.ofReal (-((‖u n‖ ^ 2 + ‖v n‖ ^ 2) * r ^ 2 / 2))) := by
+    ext n
+    rw [(hstep (hu_mem n) (hv_mem n)).map_eq, charFun_gaussianReal]
+    simp only [Complex.ofReal_zero, mul_zero, zero_mul, NNReal.coe_add, NNReal.coe_pow,
+      coe_nnNorm, Complex.ofReal_neg, Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_add,
+      Complex.ofReal_pow, Complex.ofReal_ofNat, zero_sub]
+  have hcf_lim : Tendsto
+      (fun n ↦ Complex.exp (Complex.ofReal (-((‖u n‖ ^ 2 + ‖v n‖ ^ 2) * r ^ 2 / 2)))) atTop
+      (𝓝 (Complex.exp (Complex.ofReal (-((‖f‖ ^ 2 + ‖g‖ ^ 2) * r ^ 2 / 2))))) := by
+    have hvn : Tendsto (fun n ↦ ‖u n‖ ^ 2 + ‖v n‖ ^ 2) atTop (𝓝 (‖f‖ ^ 2 + ‖g‖ ^ 2)) :=
+      (((continuous_norm.tendsto f).comp hu_tend).pow 2).add
+        (((continuous_norm.tendsto g).comp hv_tend).pow 2)
+    exact (Complex.continuous_exp.tendsto _).comp
+      ((Complex.continuous_ofReal.tendsto _).comp (((hvn.mul_const (r ^ 2)).div_const 2).neg))
+  rw [hcf_n] at hcf
+  change charFun (P.map (⇑target)) r = charFun (gaussianReal 0 (‖f‖₊ ^ 2 + ‖g‖₊ ^ 2)) r
+  rw [tendsto_nhds_unique hcf hcf_lim, charFun_gaussianReal]
+  simp only [Complex.ofReal_zero, mul_zero, zero_mul, NNReal.coe_add, NNReal.coe_pow,
+    coe_nnNorm, Complex.ofReal_neg, Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_add,
+    Complex.ofReal_pow, Complex.ofReal_ofNat, zero_sub]
+
+/-- `L²(timeMeasure t)` kernel `(G(t, ·) σ(·))_{i, k}` driving the Duhamel stochastic integral. -/
+@[nolint defsWithUnderscore]
+def duhamelKernelLp (G : ℝ → ℝ → Matrix (Fin 2) (Fin 2) ℝ)
+    (σ : ℝ → Matrix (Fin 2) (Fin 2) ℝ) {t : ℝ} (ht : 0 ≤ t) (i k : Fin 2) :
+    Lp ℝ 2 (TauCeti.Probability.timeMeasure ⟨t, ht⟩) :=
+  let φ : ℝ≥0 → ℝ := fun s ↦ (G t (s : ℝ) * σ (s : ℝ)) i k
+  by classical exact if h : MemLp φ 2 (TauCeti.Probability.timeMeasure ⟨t, ht⟩) then h.toLp φ else 0
+
+/-- Almost-everywhere evaluation of `duhamelKernelLp G σ ht i k` for continuous-on `(G t, σ)`. -/
+theorem duhamelKernelLp_ae_eq {G : ℝ → ℝ → Matrix (Fin 2) (Fin 2) ℝ}
+    {σ : ℝ → Matrix (Fin 2) (Fin 2) ℝ} {t : ℝ} (ht : 0 ≤ t)
+    (hG : ContinuousOn (fun s ↦ G t s) (Set.Icc 0 t))
+    (hσ : ContinuousOn σ (Set.Icc 0 t)) (i k : Fin 2) :
+    ⇑(duhamelKernelLp G σ ht i k) =ᵐ[TauCeti.Probability.timeMeasure ⟨t, ht⟩]
+      fun s : ℝ≥0 ↦ (G t (s : ℝ) * σ (s : ℝ)) i k := by
+  have hm := memLp_of_continuousOn_timeMeasure ht
+    (continuousOn_matrix_iff.mp (continuousOn_matrix_mul hG hσ) i k)
+  classical
+  simp only [duhamelKernelLp, hm, ↓reduceDIte]
+  exact hm.coeFn_toLp
+
+/-- Genuine stochastic Duhamel Langevin random vector
+`η_c(t)_i = ∑_{k=0}^1 ∫₀ᵗ (G(t, s) σ(s))_{i, k} dB^{(k)}_s` in `Lp ℝ 2 P` solving
+`dη_c(t) = A(t) η_c(t) dt + σ(t) dB_t` for noise covariance `D(s) = σ(s) σ(s)ᵀ`. -/
+@[nolint defsWithUnderscore]
+def duhamelNoiseVec {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {B : Fin 2 → ℝ≥0 → Ω → ℝ} (hB : ∀ k : Fin 2, IsPreBrownianReal (B k) P)
+    (G : ℝ → ℝ → Matrix (Fin 2) (Fin 2) ℝ) (σ : ℝ → Matrix (Fin 2) (Fin 2) ℝ)
+    {t : ℝ} (ht : 0 ≤ t) (i : Fin 2) : Lp ℝ 2 P :=
+  ∑ k : Fin 2, (hB k).wienerIntegralL2 ⟨t, ht⟩ (duhamelKernelLp G σ ht i k)
+
+/-- Mean-zero property `E[η_c(t)_i] = 0` of the stochastic Duhamel Langevin solution. -/
+theorem integral_duhamelNoiseVec_eq_zero {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {B : Fin 2 → ℝ≥0 → Ω → ℝ} (hB : ∀ k : Fin 2, IsPreBrownianReal (B k) P)
+    (G : ℝ → ℝ → Matrix (Fin 2) (Fin 2) ℝ) (σ : ℝ → Matrix (Fin 2) (Fin 2) ℝ)
+    {t : ℝ} (ht : 0 ≤ t) (i : Fin 2) :
+    ∫ ω, duhamelNoiseVec hB G σ ht i ω ∂P = 0 := by
+  have := ((hB 0).hasLaw ∅).isProbabilityMeasure
+  rw [duhamelNoiseVec]
+  have hsum := Lp.coeFn_finsetSum (s := (Finset.univ : Finset (Fin 2)))
+    (fun k ↦ (hB k).wienerIntegralL2 ⟨t, ht⟩ (duhamelKernelLp G σ ht i k))
+  rw [integral_congr_ae (by filter_upwards [hsum] with ω hω; rw [hω, Finset.sum_apply]),
+    integral_finsetSum _ fun k _ ↦ (Lp.memLp _).integrable one_le_two]
+  exact Finset.sum_eq_zero fun k _ ↦ (hB k).integral_wienerIntegralL2_eq_zero ⟨t, ht⟩ _
+
+/-- Exact covariance matrix identity `cov[η_c(t)_i, η_c(t)_j; P] = Cov(t)_{i, j}` for
+`D(s) = σ(s) σ(s)ᵀ`, rigorously deriving `fluctuationCovariance` from two independent
+pre-Brownian motions `B 0, B 1`. -/
+theorem covariance_duhamelNoiseVec {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {B : Fin 2 → ℝ≥0 → Ω → ℝ} (hB : ∀ k : Fin 2, IsPreBrownianReal (B k) P)
+    (hind : IndepFun (fun ω s ↦ B 0 s ω) (fun ω s ↦ B 1 s ω) P)
+    {G : ℝ → ℝ → Matrix (Fin 2) (Fin 2) ℝ} {σ : ℝ → Matrix (Fin 2) (Fin 2) ℝ} {t : ℝ}
+    (ht : 0 ≤ t) (hG : ContinuousOn (fun s ↦ G t s) (Set.Icc 0 t))
+    (hσ : ContinuousOn σ (Set.Icc 0 t)) (i j : Fin 2) :
+    cov[duhamelNoiseVec hB G σ ht i, duhamelNoiseVec hB G σ ht j; P] =
+      fluctuationCovariance G (fun s ↦ σ s * (σ s)ᵀ) t i j := by
+  have := ((hB 0).hasLaw ∅).isProbabilityMeasure
+  let T : ℝ≥0 := ⟨t, ht⟩
+  let X := fun (m : Fin 2) (k : Fin 2) ↦ (hB k).wienerIntegralL2 T (duhamelKernelLp G σ ht m k)
+  have hsum_eq (m : Fin 2) : (duhamelNoiseVec hB G σ ht m : Lp ℝ 2 P) =ᵐ[P]
+      fun ω ↦ ∑ k : Fin 2, X m k ω := by
+    rw [duhamelNoiseVec]
+    filter_upwards [Lp.coeFn_finsetSum (s := (Finset.univ : Finset (Fin 2)))
+      (fun k ↦ X m k)] with ω hω
+    simpa only [Finset.sum_apply] using hω
+  have hmem_sum (m : Fin 2) : MemLp (fun ω ↦ ∑ k : Fin 2, X m k ω) 2 P :=
+    (Lp.memLp (∑ k : Fin 2, X m k)).ae_eq
+      (Lp.coeFn_finsetSum (s := (Finset.univ : Finset (Fin 2))) (X m))
+  have hcov_eq : cov[duhamelNoiseVec hB G σ ht i, duhamelNoiseVec hB G σ ht j; P] =
+      cov[fun ω ↦ ∑ k : Fin 2, X i k ω, fun ω ↦ ∑ k : Fin 2, X j k ω; P] := by
+    rw [covariance_eq_sub (Lp.memLp _) (Lp.memLp _), covariance_eq_sub (hmem_sum i) (hmem_sum j),
+      integral_congr_ae (hsum_eq i), integral_congr_ae (hsum_eq j),
+      integral_congr_ae ((hsum_eq i).mul (hsum_eq j))]
+  rw [hcov_eq, covariance_fun_sum_fun_sum' (fun k _ ↦ Lp.memLp _) (fun l _ ↦ Lp.memLp _)]
+  have hoff : (∑ k : Fin 2, ∑ l : Fin 2, cov[X i k, X j l; P]) =
+      ∑ k : Fin 2, cov[X i k, X j k; P] := by
+    refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_eq_single k (fun l _ hlk ↦ ?_)
+      fun hk ↦ absurd (Finset.mem_univ k) hk
+    fin_cases k <;> fin_cases l
+    · exact absurd rfl hlk
+    · exact covariance_wienerIntegralL2_of_indepFun (hB 0) (hB 1) hind T _ _
+    · rw [covariance_comm]
+      exact covariance_wienerIntegralL2_of_indepFun (hB 0) (hB 1) hind T _ _
+    · exact absurd rfl hlk
+  rw [hoff]
+  have hGS_c (m k : Fin 2) : ContinuousOn (fun s ↦ (G t s * σ s) m k) (Set.Icc 0 t) :=
+    continuousOn_matrix_iff.mp (continuousOn_matrix_mul hG hσ) m k
+  have hterm (k : Fin 2) : cov[X i k, X j k; P] =
+      ∫ u in (0 : ℝ)..t, (G t u * σ u) i k * (G t u * σ u) j k := by
+    rw [(hB k).covariance_wienerIntegralL2 T, L2.inner_def]
+    have hint_ae : ∫ s, ⟪duhamelKernelLp G σ ht i k s, duhamelKernelLp G σ ht j k s⟫_ℝ
+          ∂TauCeti.Probability.timeMeasure T =
+        ∫ s, (G t (s : ℝ) * σ (s : ℝ)) i k * (G t (s : ℝ) * σ (s : ℝ)) j k
+          ∂TauCeti.Probability.timeMeasure T := by
+      refine integral_congr_ae ?_
+      filter_upwards [duhamelKernelLp_ae_eq ht hG hσ i k,
+        duhamelKernelLp_ae_eq ht hG hσ j k] with s hsi hsj
+      rw [hsi, hsj, RCLike.inner_apply, conj_trivial, mul_comm]
+    rw [hint_ae]
+    exact integral_timeMeasure_eq_intervalIntegral T
+      (fun u ↦ (G t u * σ u) i k * (G t u * σ u) j k) ((hGS_c i k).mul (hGS_c j k))
+  simp_rw [hterm]
+  have hint_prod (k : Fin 2) :
+      IntervalIntegrable (fun s ↦ (G t s * σ s) i k * (G t s * σ s) j k) volume 0 t :=
+    (Set.uIcc_of_le ht ▸ ((hGS_c i k).mul (hGS_c j k))).intervalIntegrable
+  rw [← intervalIntegral.integral_finsetSum fun k _ ↦ hint_prod k]
+  have hF_c : ContinuousOn (fun s ↦ G t s * (σ s * (σ s)ᵀ) * (G t s)ᵀ) (Set.Icc 0 t) :=
+    continuousOn_matrix_mul (continuousOn_matrix_mul hG (continuousOn_matrix_mul hσ
+      (continuousOn_matrix_iff.mpr fun a b ↦ continuousOn_matrix_iff.mp hσ b a)))
+      (continuousOn_matrix_iff.mpr fun a b ↦ continuousOn_matrix_iff.mp hG b a)
+  have hF_int :
+      IntervalIntegrable (fun s ↦ G t s * (σ s * (σ s)ᵀ) * (G t s)ᵀ) volume 0 t :=
+    (Set.uIcc_of_le ht ▸ hF_c).intervalIntegrable
+  have hcomm := ((matEntryCLM i j).intervalIntegral_comp_comm hF_int).symm
+  simp only [matEntryCLM_apply] at hcomm
+  rw [fluctuationCovariance_apply, hcomm]
+  refine intervalIntegral.integral_congr fun s _ ↦ ?_
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]; ring
+
+/-- Exact position variance identity `Var[η_c(t)_0; P] = loopPositionVariance G (σ σᵀ) t`. -/
+theorem variance_duhamelNoiseVec {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {B : Fin 2 → ℝ≥0 → Ω → ℝ} (hB : ∀ k : Fin 2, IsPreBrownianReal (B k) P)
+    (hind : IndepFun (fun ω s ↦ B 0 s ω) (fun ω s ↦ B 1 s ω) P)
+    {G : ℝ → ℝ → Matrix (Fin 2) (Fin 2) ℝ} {σ : ℝ → Matrix (Fin 2) (Fin 2) ℝ} {t : ℝ}
+    (ht : 0 ≤ t) (hG : ContinuousOn (fun s ↦ G t s) (Set.Icc 0 t))
+    (hσ : ContinuousOn σ (Set.Icc 0 t)) :
+    Var[duhamelNoiseVec hB G σ ht 0; P] =
+      loopPositionVariance G (fun s ↦ σ s * (σ s)ᵀ) t := by
+  rw [← covariance_self (Lp.stronglyMeasurable _).aemeasurable,
+    covariance_duhamelNoiseVec hB hind ht hG hσ 0 0, loopPositionVariance_apply]
+
+/-- Joint multivariate Gaussian law of the stochastic Duhamel vector `ω ↦ (η_c(t)_0 ω, η_c(t)_1 ω)`
+on `Fin 2 → ℝ` under `P`. -/
+theorem hasGaussianLaw_duhamelNoiseVec {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {B : Fin 2 → ℝ≥0 → Ω → ℝ} (hB : ∀ k : Fin 2, IsPreBrownianReal (B k) P)
+    (hind : IndepFun (fun ω s ↦ B 0 s ω) (fun ω s ↦ B 1 s ω) P)
+    (G : ℝ → ℝ → Matrix (Fin 2) (Fin 2) ℝ) (σ : ℝ → Matrix (Fin 2) (Fin 2) ℝ)
+    {t : ℝ} (ht : 0 ≤ t) :
+    HasGaussianLaw (fun ω (i : Fin 2) ↦ duhamelNoiseVec hB G σ ht i ω) P := by
+  have := ((hB 0).hasLaw ∅).isProbabilityMeasure
+  let T : ℝ≥0 := ⟨t, ht⟩
+  have haemeas : AEMeasurable (fun ω (i : Fin 2) ↦ duhamelNoiseVec hB G σ ht i ω) P :=
+    aemeasurable_pi_iff.mpr fun i ↦ (Lp.stronglyMeasurable _).aemeasurable
+  refine ⟨haemeas, isGaussian_of_map_eq_gaussianReal fun L ↦ ?_⟩
+  let c : Fin 2 → ℝ := fun i ↦ L (Pi.single i 1)
+  have hL_eval (v : Fin 2 → ℝ) : L v = c 0 * v 0 + c 1 * v 1 := by
+    have hv : v = v 0 • Pi.single 0 1 + v 1 • Pi.single 1 1 := by
+      ext i; fin_cases i <;> simp
+    conv_lhs => rw [hv]
+    rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+    dsimp only [c]; ring
+  let F : Fin 2 → Lp ℝ 2 (TauCeti.Probability.timeMeasure T) := fun k ↦
+    c 0 • duhamelKernelLp G σ ht 0 k + c 1 • duhamelKernelLp G σ ht 1 k
+  refine ⟨0, ‖F 0‖₊ ^ 2 + ‖F 1‖₊ ^ 2, ?_⟩
+  rw [AEMeasurable.map_map_of_aemeasurable L.continuous.measurable.aemeasurable haemeas]
+  have hae : L ∘ (fun ω (i : Fin 2) ↦ duhamelNoiseVec hB G σ ht i ω) =ᵐ[P]
+      ((hB 0).wienerIntegralL2 T (F 0) + (hB 1).wienerIntegralL2 T (F 1) : Lp ℝ 2 P) := by
+    have hcomp (i : Fin 2) : (duhamelNoiseVec hB G σ ht i : Lp ℝ 2 P) =ᵐ[P]
+        fun ω ↦ (hB 0).wienerIntegralL2 T (duhamelKernelLp G σ ht i 0) ω +
+          (hB 1).wienerIntegralL2 T (duhamelKernelLp G σ ht i 1) ω := by
+      rw [duhamelNoiseVec, Fin.sum_univ_two]
+      filter_upwards [Lp.coeFn_add
+        ((hB 0).wienerIntegralL2 T (duhamelKernelLp G σ ht i 0))
+        ((hB 1).wienerIntegralL2 T (duhamelKernelLp G σ ht i 1))] with ω hω
+      simpa only [Pi.add_apply] using hω
+    have hF (k : Fin 2) : (hB k).wienerIntegralL2 T (F k) =
+        c 0 • (hB k).wienerIntegralL2 T (duhamelKernelLp G σ ht 0 k) +
+          c 1 • (hB k).wienerIntegralL2 T (duhamelKernelLp G σ ht 1 k) := by
+      simp [F, map_add, map_smul]
+    have hF_ae (k : Fin 2) : ((hB k).wienerIntegralL2 T (F k) : Lp ℝ 2 P) =ᵐ[P] fun ω ↦
+        c 0 * (hB k).wienerIntegralL2 T (duhamelKernelLp G σ ht 0 k) ω +
+          c 1 * (hB k).wienerIntegralL2 T (duhamelKernelLp G σ ht 1 k) ω := by
+      rw [hF k]
+      filter_upwards [
+        Lp.coeFn_add (c 0 • (hB k).wienerIntegralL2 T (duhamelKernelLp G σ ht 0 k))
+          (c 1 • (hB k).wienerIntegralL2 T (duhamelKernelLp G σ ht 1 k)),
+        Lp.coeFn_smul (c 0) ((hB k).wienerIntegralL2 T (duhamelKernelLp G σ ht 0 k)),
+        Lp.coeFn_smul (c 1) ((hB k).wienerIntegralL2 T (duhamelKernelLp G σ ht 1 k))] with
+        ω hadd hs0 hs1
+      rw [hadd, Pi.add_apply, hs0, hs1]; simp [Pi.smul_apply, smul_eq_mul]
+    filter_upwards [hcomp 0, hcomp 1, hF_ae 0, hF_ae 1,
+      Lp.coeFn_add ((hB 0).wienerIntegralL2 T (F 0))
+        ((hB 1).wienerIntegralL2 T (F 1))] with ω hc0 hc1 hf0 hf1 hadd
+    simp only [Function.comp_apply, hL_eval, hc0, hc1]
+    rw [hadd, Pi.add_apply, hf0, hf1]; ring
+  rw [Measure.map_congr hae,
+    (hasLaw_wienerIntegralL2_add_of_indepFun (hB 0) (hB 1) hind T (F 0) (F 1)).map_eq]
+
+/-- Unconditional probability-space witness on `stdWienerInfinitePi.prod stdWienerInfinitePi`
+realizing two independent pre-Brownian motions `B 0, B 1` and the genuine centered Gaussian
+stochastic Duhamel Langevin vector with exact covariance `fluctuationCovariance` and variance
+`loopPositionVariance`. -/
+theorem exists_duhamelNoiseVec_witness :
+    ∃ (Ω : Type) (mΩ : MeasurableSpace Ω) (P : @Measure Ω mΩ) (_ : @IsProbabilityMeasure Ω mΩ P)
+      (B : Fin 2 → ℝ≥0 → Ω → ℝ) (hB : ∀ k : Fin 2, IsPreBrownianReal (B k) P),
+      IndepFun (fun ω s ↦ B 0 s ω) (fun ω s ↦ B 1 s ω) P ∧
+      ∀ {G : ℝ → ℝ → Matrix (Fin 2) (Fin 2) ℝ} {σ : ℝ → Matrix (Fin 2) (Fin 2) ℝ} {t : ℝ}
+        (ht : 0 ≤ t),
+        ContinuousOn (fun s ↦ G t s) (Set.Icc 0 t) → ContinuousOn σ (Set.Icc 0 t) →
+        (∀ i : Fin 2, ∫ ω, duhamelNoiseVec hB G σ ht i ω ∂P = 0) ∧
+        HasGaussianLaw (fun ω (i : Fin 2) ↦ duhamelNoiseVec hB G σ ht i ω) P ∧
+        (∀ i j : Fin 2, cov[duhamelNoiseVec hB G σ ht i, duhamelNoiseVec hB G σ ht j; P] =
+          fluctuationCovariance G (fun s ↦ σ s * (σ s)ᵀ) t i j) ∧
+        Var[duhamelNoiseVec hB G σ ht 0; P] =
+          loopPositionVariance G (fun s ↦ σ s * (σ s)ᵀ) t := by
+  let Ω₀ := ℕ → C(unitInterval, ℝ)
+  let P₀ : Measure Ω₀ := stdWienerInfinitePi
+  let Ω := Ω₀ × Ω₀
+  let P : Measure Ω := P₀.prod P₀
+  let B : Fin 2 → ℝ≥0 → Ω → ℝ := fun k t ω ↦
+    if k = 0 then gluedWienerProcess t ω.1 else gluedWienerProcess t ω.2
+  have hB₀ : IsPreBrownianReal (B 0) P :=
+    ⟨fun I ↦ (isPreBrownianReal_gluedWienerProcess.hasLaw I).comp
+      (measurePreserving_fst (μ := P₀) (ν := P₀)).hasLaw⟩
+  have hB₁ : IsPreBrownianReal (B 1) P :=
+    ⟨fun I ↦ (isPreBrownianReal_gluedWienerProcess.hasLaw I).comp
+      (measurePreserving_snd (μ := P₀) (ν := P₀)).hasLaw⟩
+  have hB : ∀ k : Fin 2, IsPreBrownianReal (B k) P := fun k ↦ by
+    fin_cases k; exacts [hB₀, hB₁]
+  have hm_glued : Measurable (fun (ω : Ω₀) (s : ℝ≥0) ↦ gluedWienerProcess s ω) := by
+    refine measurable_pi_iff.mpr fun s ↦ ?_
+    simp_rw [gluedWienerProcess_def]
+    let τ : unitInterval := ⟨(s : ℝ) - (⌊(s : ℝ)⌋₊ : ℝ),
+      ⟨sub_nonneg.mpr (Nat.floor_le s.coe_nonneg),
+        sub_le_iff_le_add'.mpr (Nat.lt_floor_add_one (s : ℝ)).le⟩⟩
+    refine (Finset.measurable_sum _ fun k _ ↦ ?_).add ?_
+    · exact ((ContinuousMap.measurable_eval 1).comp (measurable_pi_apply k)).sub
+        ((ContinuousMap.measurable_eval 0).comp (measurable_pi_apply k))
+    · exact ((ContinuousMap.measurable_eval τ).comp (measurable_pi_apply ⌊(s : ℝ)⌋₊)).sub
+        ((ContinuousMap.measurable_eval (0 : unitInterval)).comp
+          (measurable_pi_apply ⌊(s : ℝ)⌋₊))
+  have hind : IndepFun (fun ω s ↦ B 0 s ω) (fun ω s ↦ B 1 s ω) P := by
+    simpa [B] using indepFun_prod hm_glued hm_glued (μ := P₀) (ν := P₀)
+  refine ⟨Ω, inferInstance, P, inferInstance, B, hB, hind, fun ht hG hσ ↦
+    ⟨fun i ↦ integral_duhamelNoiseVec_eq_zero hB _ _ ht i,
+      hasGaussianLaw_duhamelNoiseVec hB hind _ _ ht,
+      fun i j ↦ covariance_duhamelNoiseVec hB hind ht hG hσ i j,
+      variance_duhamelNoiseVec hB hind ht hG hσ⟩⟩
+
+end StochasticLangevin
 
 end Papers.arxiv_2602_02106
 end

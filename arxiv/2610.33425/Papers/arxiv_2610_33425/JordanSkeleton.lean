@@ -9,13 +9,14 @@ mathematical statements and proofs translated and formalized in Lean 4; no endor
 original author is implied. See README.md. -/
 
 public import Mathlib.Basic.Complex.Basic
+public import PaperLib.LinearAlgebra.JordanNormalForm.Basic
 public import Papers.arxiv_2610_33425.RationalMapDim
-public import Papers.arxiv_2610_33425.SylvesterBlocks
 
 import PaperLib.AlgebraicGeometry.Variety.ModuleZariski
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import Papers.arxiv_2610_33425.SylvesterBlocks
 
 /-!
 # Jordan Canonical Form Skeletons, Orbit Strata, and Rational Jacobian Bounds
@@ -956,12 +957,12 @@ noncomputable def stratumQMat {d : ℕ} {q : ℂ} (hq : q ≠ 0) (S : JordanOrbi
     · simp [h]
 
 /-- For every `lam ∈ stratumGenericDomain q S`, `stratumQMat hq S` maps
-`(stratumQParamType q S → ℂ)` bijectively onto `twistedSylvesterKer q (J lam) (J lam)`. -/
+`(stratumQParamType q S → ℂ)` bijectively onto `{Q | Q * J = q • (J * Q)}`. -/
 theorem stratumQMat_mem_and_surj {d : ℕ} {q : ℂ} (hq : q ≠ 0) (S : JordanOrbitStratum d)
     {lam : Fin S.m → ℂ} (hlam : lam ∈ stratumGenericDomain q S) :
     let J := Matrix.jordanNormalMatrix S.r (eigOfTag q S.tag lam) S.hsum
-    (∀ w, stratumQMat hq S w ∈ twistedSylvesterKer q J J) ∧
-      ∀ Q ∈ twistedSylvesterKer q J J, ∃ w, stratumQMat hq S w = Q := by
+    (∀ w, stratumQMat hq S w * J = q • (J * stratumQMat hq S w)) ∧
+      ∀ Q, Q * J = q • (J * Q) → ∃ w, stratumQMat hq S w = Q := by
   classical
   intro J
   let μ := eigOfTag q S.tag lam
@@ -978,6 +979,7 @@ theorem stratumQMat_mem_and_surj {d : ℕ} {q : ℂ} (hq : q ≠ 0) (S : JordanO
     exact (twistedSylvesterKerJordanNormalEquiv q S.r μ S.hsum ⟨Q, hQ⟩ a b).2
   constructor
   · intro w
+    rw [← mem_twistedSylvesterKer_iff]
     let M : ∀ a b : Fin S.p,
         twistedSylvesterKer q (Matrix.upperJordanBlock (S.r a) (μ a))
           (Matrix.upperJordanBlock (S.r b) (μ b)) := fun a b ↦
@@ -996,7 +998,8 @@ theorem stratumQMat_mem_and_surj {d : ℕ} {q : ℂ} (hq : q ≠ 0) (S : JordanO
         ((twistedSylvesterKerJordanNormalEquiv q S.r μ S.hsum).symm M) a b) i j
       rw [LinearEquiv.apply_symm_apply] at h1; exact h1.symm
     rw [← heq]; exact ((twistedSylvesterKerJordanNormalEquiv q S.r μ S.hsum).symm M).2
-  · intro Q hQ
+  · intro Q hQ'
+    have hQ : Q ∈ twistedSylvesterKer q J J := mem_twistedSylvesterKer_iff.mpr hQ'
     let w : stratumQParamType q S → ℂ := fun ⟨⟨(a, b), h⟩, k⟩ ↦
       twistedSylvesterKerUpperJordanBlockEquiv hq (S.r a) (S.r b) 0
         ⟨matBlockEquiv S.r S.hsum Q a b, hblk_of_Q Q hQ a b h⟩ k
@@ -1260,7 +1263,8 @@ theorem rank_ratJacobiMatrixAt_stratum_le {d : ℕ} {q : ℂ} (hq : q ≠ 0)
   let J₀ : Matrix (Fin d) (Fin d) ℂ := Matrix.jordanNormalMatrix S.r (eigOfTag q S.tag lam₀) S.hsum
   let Q₀ : Matrix (Fin d) (Fin d) ℂ := stratumQMat hq S w₀
   have hdet₀ : P₀.det ≠ 0 := hx₀.1
-  have hQ₀_mem : Q₀ ∈ twistedSylvesterKer q J₀ J₀ := (stratumQMat_mem_and_surj hq S hx₀.2).1 w₀
+  have hQ₀_mem : Q₀ ∈ twistedSylvesterKer q J₀ J₀ :=
+    mem_twistedSylvesterKer_iff.mpr ((stratumQMat_mem_and_surj hq S hx₀.2).1 w₀)
   have hcomm_finrank : Module.finrank ℂ (twistedSylvesterKer 1 J₀ J₀) = stratumCommDim S := by
     rw [finrank_twistedSylvesterKer_jordanNormalMatrix one_ne_zero S.r
       (eigOfTag q S.tag lam₀) S.hsum]
@@ -1284,7 +1288,8 @@ theorem rank_ratJacobiMatrixAt_stratum_le {d : ℕ} {q : ℂ} (hq : q ≠ 0)
       _ = q • ((J₀ * C) * Q₀) - (q • (J₀ * Q₀)) * C := by rw [hC', hQ]
       _ = q • (J₀ * (C * Q₀ - Q₀ * C)) := by simp [Matrix.mul_sub, smul_sub, Matrix.mul_assoc]
   choose vOfC hvOfC using fun C : twistedSylvesterKer 1 J₀ J₀ ↦
-    (stratumQMat_mem_and_surj hq S hx₀.2).2 (C.1 * Q₀ - Q₀ * C.1) (hbracket_mem C.1 C.2)
+    (stratumQMat_mem_and_surj hq S hx₀.2).2 (C.1 * Q₀ - Q₀ * C.1)
+      (mem_twistedSylvesterKer_iff.mp (hbracket_mem C.1 C.2))
   let δOfC : twistedSylvesterKer 1 J₀ J₀ → (stratumParamVar q S → ℂ) := fun C ↦
     Sum.elim (fun ij ↦ (P₀ * C.1) ij.1 ij.2) (Sum.elim (fun _ ↦ 0) (fun u ↦ -vOfC C u))
   have hδ_ker :
@@ -1483,4 +1488,11 @@ theorem topologicalKrullDim_zariskiClosure_stratumImage_le {d : ℕ} {q : ℂ} (
     (fun _ hx ↦ rank_ratJacobiMatrixAt_stratum_le hq S hx)
 
 end StratumRationalParam
+
+attribute [nolint defsWithUnderscore] jordanCanonicalForms qCoveredBy qJordanSkeleton
+  jordanSkeleton JordanOrbitStratum.p JordanOrbitStratum.r JordanOrbitStratum.m
+  JordanOrbitStratum.tag eigOfTag stratumGenericDomain isCommBlockPair isQCommBlockPair
+  stratumCommDim stratumQCommDim stratumQParamType stratumQMat stratumParamVar
+  instFintypeStratumParamVar stratumRatNum stratumRatDen stratumOpenDomain
+
 end Papers.arxiv_2610_33425

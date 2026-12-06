@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiangdong Ai, Yizhe Ji, Xiaopan Lian, Kun
    Yang, "Effect of edge-stretching on Steklov eigenvalues and sharp Steklov eigenvalue bounds
-   on leaf--boundary trees", arXiv:2603.26251, https://arxiv.org/abs/2603.26251. Original paper
+   on leaf--boundary trees", arXiv:2603.26251v2, https://arxiv.org/abs/2603.26251. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,10 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Combinatorics.Caterpillar.Basic
 public import PaperLib.Combinatorics.SpectralGraph.BalancedTree
-public import Papers.arxiv_2603_26251.DirichletToNeumann
+public import PaperLib.Combinatorics.SpectralGraph.Steklov
 public import Papers.arxiv_2603_26251.SharpLambda2
 
+import Papers.arxiv_2603_26251.DirichletToNeumann
 import PaperLib.Combinatorics.SimpleGraph.TreeSplitting
 import Papers.arxiv_2603_26251.EdgeStretching
 
@@ -23,12 +25,12 @@ import Papers.arxiv_2603_26251.EdgeStretching
 
 This module formalizes the tree family `TS(ℓ, D)` of finite trees with `ℓ` leaves and maximum
 degree at most `D`, proves the exact Steklov eigenvalues underlying the mismatch observation in
-Section 3.2 (`obs:mismatch`, `fig:TS83`) and Section 4 (`prob:TS`) of `arXiv:2603.26251`, and
+Section 3.2 (Observation 3.1, Figure 4) and Section 4 (Problem 4.1) of `arXiv:2603.26251v2`, and
 establishes the finite boundary-case counterexamples documented in `README.md#formalization-notes`.
 
 Specifically:
 - Every tree in `TS(ℓ, D)` can be contracted to a homeomorphically irreducible tree in `TS(ℓ, D)`
-  without decreasing any Steklov eigenvalue (`exists_no_deg_two_in_tsFamily`, `cor:deg2`).
+  without decreasing any Steklov eigenvalue (`exists_no_deg_two_in_tsFamily`, Corollary 1.3).
 - In `TS(8, 3)`, the unbalanced `(4, 2, 2)` tree `treeTS83Opt` has `λ₂ = 1 / 5`, strictly exceeding
   the balanced minimum-height `(3, 3, 2)` candidate `treeTS83Balanced` with
   `λ₂ = (7 - √17) / 16`.
@@ -37,13 +39,13 @@ Specifically:
   `treeTS64BalancedFour` and the `(2, 2, 2)` balanced candidate `treeTS64Balanced`, each having
   `λ₂ = 1 / 3`.
 - On `K₂` (`⊤ : SimpleGraph (Fin 2)`), both vertices are adjacent leaves and `λ₂ = 2 > 1`,
-  demonstrating that `3 ≤ Fintype.card V` is required in `cor:leq1` and `thm:lambdak`.
+  demonstrating that `3 ≤ Fintype.card V` is required in Corollary 2.3 and Theorem 1.8.
 - On `SimpleGraph.balancedTree 1 ![1]` (`h = 1`, `m₀ = 1`), the depth-`0` root has degree `1` and
-  belongs to `leafFinset`, demonstrating that `2 ≤ m 0` is required in `def:levelregular` for the
+  belongs to `leafFinset`, demonstrating that `2 ≤ m 0` is required in Definition 1.5 for the
   leaf set to coincide with the depth-`h` level.
 - On `P₃` (`SimpleGraph.starGraph (0 : Fin 3)`, `D = 2`, `ℓ = 2`), leaf `1` is a leaf centroid of
   degree `1`, showing why `exists_interior_leafCentroid` is needed in the proof of
-  `thm:lambda2sharp` before applying `lem:vertex2value`.
+  Theorem 1.4 before applying Lemma 2.11.
 
 ## Main declarations
 
@@ -71,9 +73,9 @@ Specifically:
 
 ## Source correspondence
 
-- `\label{cor:deg2}`, `\label{prob:TS}` (`final2.tex:228-229, 756, 924-927`): `IsInTSFamily`,
+- Corollary 1.3, Problem 4.1 (`final2.tex:228-229, 756, 924-927`): `IsInTSFamily`,
   `isInTSFamily_def`, `isInTSFamily_iff`, `exists_no_deg_two_in_tsFamily`.
-- `\label{obs:mismatch}`, `\label{fig:TS83}` (`final2.tex:800-878`): `treeTS83Opt`,
+- Observation 3.1, Figure 4 (`final2.tex:800-878`): `treeTS83Opt`,
   `isInTSFamily_treeTS83Opt`, `steklovEigenvalue_two_treeTS83Opt`, `treeTS83Balanced`,
   `isInTSFamily_treeTS83Balanced`, `steklovEigenvalue_two_treeTS83Balanced`, `ts83_mismatch`,
   `treeTS64Opt`, `isInTSFamily_treeTS64Opt`, `steklovEigenvalue_two_treeTS64Opt`,
@@ -85,13 +87,13 @@ Specifically:
 
 - On `K₂` (`Fintype.card V = 2`, `ℓ = 2`, `D = 1`), `k2_steklovEigenvalue_two_eq_two` shows
   `λ₂(K₂, δΩ) = 2 > 1 = min(1, 16 · 1 · 2 / 2)`, confirming that `3 ≤ Fintype.card V` is needed in
-  `\label{cor:leq1}` and `\label{thm:lambdak}`.
+  Corollary 2.3 and Theorem 1.8.
 - On `SimpleGraph.balancedTree 1 ![1]` (`h = 1`, `m₀ = 1`),
   `balancedTree_one_root_mem_leafFinset` shows that the root at depth `0` is also a leaf,
-  confirming that `2 ≤ m 0` is needed in `\label{def:levelregular}` for the leaf set to equal the
+  confirming that `2 ≤ m 0` is needed in Definition 1.5 for the leaf set to equal the
   depth-`h` level.
 - On `P₃` (`SimpleGraph.starGraph (0 : Fin 3)`, `D = 2`, `ℓ = 2`),
-  `p3_leaf_is_leafCentroid_deg_one` shows that a leaf satisfies `\label{lem:centroid}` while having
+  `p3_leaf_is_leafCentroid_deg_one` shows that a leaf satisfies Lemma 2.10 while having
   degree `1 < 2`, confirming that `exists_interior_leafCentroid` is needed at `final2.tex:616-623`.
 -/
 
@@ -105,6 +107,7 @@ open Finset Matrix SimpleGraph
 
 /-- Membership in the family `TS(ℓ, D)` of finite trees `T` having `ℓ` leaves and maximum degree
 at most `D` (`final2.tex:756`, `prob:TS`). -/
+@[nolint defsWithUnderscore]
 def IsInTSFamily {V : Type*} [Fintype V] (T : SimpleGraph V) [DecidableRel T.Adj]
     (ℓ D : ℕ) : Prop :=
   T.IsTree ∧ T.leafFinset.card = ℓ ∧ T.maxDegree ≤ D
@@ -423,6 +426,7 @@ private lemma steklovEigenvalue_eq_of_int_eigenfunctions {n m : ℕ} {G : Simple
 
 /-- Unbalanced tree `T₁ ∈ TS(8, 3)` (`fig:TS83` left) on `14` vertices with leaf split `(4, 2, 2)`
 at its leaf-centroid root `0` and leaves `6..13`. -/
+@[expose, nolint defsWithUnderscore]
 def treeTS83Opt : SimpleGraph (Fin 14) where
   Adj u v :=
     (u, v) ∈ ([(0, 1), (0, 4), (0, 5), (1, 2), (1, 3), (2, 6), (2, 7),
@@ -433,6 +437,7 @@ def treeTS83Opt : SimpleGraph (Fin 14) where
   loopless := ⟨by decide⟩
 
 /-- Decidable adjacency on `treeTS83Opt`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelTreeTS83OptAdj : DecidableRel treeTS83Opt.Adj := fun u v ↦
   inferInstanceAs (Decidable (
     (u, v) ∈ ([(0, 1), (0, 4), (0, 5), (1, 2), (1, 3), (2, 6), (2, 7),
@@ -489,6 +494,7 @@ theorem steklovEigenvalue_two_treeTS83Opt :
 
 /-- Balanced minimum-height candidate tree `T_b^*(8, 3) ∈ TS(8, 3)` (`fig:TS83` right) on `14`
 vertices with leaf split `(3, 3, 2)` at root `0` and leaves `6..13`. -/
+@[expose, nolint defsWithUnderscore]
 def treeTS83Balanced : SimpleGraph (Fin 14) where
   Adj u v :=
     (u, v) ∈ ([(0, 1), (0, 2), (0, 3), (1, 4), (1, 8), (4, 6), (4, 7),
@@ -499,6 +505,7 @@ def treeTS83Balanced : SimpleGraph (Fin 14) where
   loopless := ⟨by decide⟩
 
 /-- Decidable adjacency on `treeTS83Balanced`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelTreeTS83BalancedAdj : DecidableRel treeTS83Balanced.Adj := fun u v ↦
   inferInstanceAs (Decidable (
     (u, v) ∈ ([(0, 1), (0, 2), (0, 3), (1, 4), (1, 8), (4, 6), (4, 7),
@@ -681,6 +688,7 @@ theorem ts83_mismatch :
 
 /-- Unbalanced tree in `TS(6, 4)` on `8` vertices with leaf split `(3, 1, 1, 1)` at root `0` and
 leaves `2..7` (`final2.tex:801, 808`). -/
+@[expose, nolint defsWithUnderscore]
 def treeTS64Opt : SimpleGraph (Fin 8) where
   Adj u v :=
     (u, v) ∈ ([(0, 1), (0, 2), (0, 3), (0, 4), (1, 5), (1, 6), (1, 7)] : List (Fin 8 × Fin 8)) ∨
@@ -689,6 +697,7 @@ def treeTS64Opt : SimpleGraph (Fin 8) where
   loopless := ⟨by decide⟩
 
 /-- Decidable adjacency on `treeTS64Opt`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelTreeTS64OptAdj : DecidableRel treeTS64Opt.Adj := fun u v ↦
   inferInstanceAs (Decidable (
     (u, v) ∈ ([(0, 1), (0, 2), (0, 3), (0, 4), (1, 5), (1, 6), (1, 7)] : List (Fin 8 × Fin 8)) ∨
@@ -741,6 +750,7 @@ theorem steklovEigenvalue_two_treeTS64Opt :
 
 /-- Balanced minimum-height candidate tree `T_b^*(6, 4) ∈ TS(6, 4)` on `10` vertices with leaf
 split `(2, 2, 2)` at root `0` and leaves `4..9` (`final2.tex:801, 808`). -/
+@[expose, nolint defsWithUnderscore]
 def treeTS64Balanced : SimpleGraph (Fin 10) where
   Adj u v :=
     (u, v) ∈ ([(0, 1), (0, 2), (0, 3), (1, 4), (1, 5), (2, 6), (2, 7),
@@ -751,6 +761,7 @@ def treeTS64Balanced : SimpleGraph (Fin 10) where
   loopless := ⟨by decide⟩
 
 /-- Decidable adjacency on `treeTS64Balanced`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelTreeTS64BalancedAdj : DecidableRel treeTS64Balanced.Adj := fun u v ↦
   inferInstanceAs (Decidable (
     (u, v) ∈ ([(0, 1), (0, 2), (0, 3), (1, 4), (1, 5), (2, 6), (2, 7),
@@ -808,6 +819,7 @@ theorem steklovEigenvalue_two_treeTS64Balanced :
 
 /-- Four-branch balanced minimum-height candidate tree `T_b^*(6, 4) ∈ TS(6, 4)` on `9` vertices
 with leaf split `(2, 2, 1, 1)` at root `0` and leaves `3..8` (`final2.tex:801, 808`). -/
+@[expose, nolint defsWithUnderscore]
 def treeTS64BalancedFour : SimpleGraph (Fin 9) where
   Adj u v :=
     (u, v) ∈ ([(0, 1), (0, 2), (0, 3), (0, 4), (1, 5), (1, 6), (2, 7),
@@ -818,6 +830,7 @@ def treeTS64BalancedFour : SimpleGraph (Fin 9) where
   loopless := ⟨by decide⟩
 
 /-- Decidable adjacency on `treeTS64BalancedFour`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelTreeTS64BalancedFourAdj : DecidableRel treeTS64BalancedFour.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (
     (u, v) ∈ ([(0, 1), (0, 2), (0, 3), (0, 4), (1, 5), (1, 6), (2, 7),
@@ -997,11 +1010,15 @@ theorem balancedTree_one_leafFinset_ne_last_level :
 why `exists_interior_leafCentroid` is needed before applying `lem:vertex2value` in the proof of
 `thm:lambda2sharp` (`final2.tex:616-623`). -/
 theorem p3_leaf_is_leafCentroid_deg_one :
-    let T : SimpleGraph (Fin 3) := SimpleGraph.starGraph 0
-    T.IsTree ∧ T.maxDegree = 2 ∧ T.leafFinset.card = 2 ∧ T.degree 1 = 1 ∧
-      (∀ y : Fin 3, T.Adj 1 y →
-        bridgeBranchBoundaryCard T T.leafFinset y 1 ≤ T.leafFinset.card / 2) := by
-  intro T
+    (SimpleGraph.starGraph (0 : Fin 3)).IsTree ∧
+      (SimpleGraph.starGraph (0 : Fin 3)).maxDegree = 2 ∧
+      (SimpleGraph.starGraph (0 : Fin 3)).leafFinset.card = 2 ∧
+      (SimpleGraph.starGraph (0 : Fin 3)).degree 1 = 1 ∧
+      (∀ y : Fin 3, (SimpleGraph.starGraph (0 : Fin 3)).Adj 1 y →
+        bridgeBranchBoundaryCard (SimpleGraph.starGraph (0 : Fin 3))
+          (SimpleGraph.starGraph (0 : Fin 3)).leafFinset y 1 ≤
+          (SimpleGraph.starGraph (0 : Fin 3)).leafFinset.card / 2) := by
+  let T : SimpleGraph (Fin 3) := SimpleGraph.starGraph 0
   have hT : T.IsTree := SimpleGraph.isTree_starGraph 0
   have hleaf : T.leafFinset = {1, 2} := by
     rw [leafFinset_eq_filter_degree_eq_one]

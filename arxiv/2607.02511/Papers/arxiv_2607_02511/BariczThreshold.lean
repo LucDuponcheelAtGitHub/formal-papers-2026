@@ -15,7 +15,7 @@ import Mathlib.Analysis.Calculus.SmoothSeries
 /-!
 # Local Monotonicity Threshold in the Zero-Balanced Gauss Quotient
 
-This module formalizes Subsection 3.4 (`\label{sec:baricz}`, Theorem `\label{thm:baricz-threshold}`)
+This module formalizes Subsection 3.4 (Theorem 3.6)
 of `arXiv:2607.02511` in Lean with standard axioms.
 
 ## Main declarations
@@ -65,7 +65,8 @@ namespace Papers.arxiv_2607_02511
 
 /-- Zero-balanced Gauss contiguous quotient
 $R(x) = {}_2F_1(a + 1, b + 1; a + b + 1; x) / {}_2F_1(a, b; a + b; x)$. -/
-@[expose] noncomputable def zeroBalancedGaussQuotient (a b x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def zeroBalancedGaussQuotient (a b x : ℝ) : ℝ :=
   ordinaryHypergeometric (a + 1) (b + 1) (a + b + 1) x /
     ordinaryHypergeometric a b (a + b) x
 
@@ -85,7 +86,8 @@ theorem zeroBalancedGaussQuotient_apply (a b x : ℝ) :
   rfl
 
 /-- Contiguous weight ratio $\ell(n) = (1 + n/a)(1 + n/b) / (1 + n/(a + b))$ on $\mathbb{N}$. -/
-@[expose] noncomputable def bariczWeightRatio (a b : ℝ) (n : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def bariczWeightRatio (a b : ℝ) (n : ℕ) : ℝ :=
   (1 + (n : ℝ) / a) * (1 + (n : ℝ) / b) / (1 + (n : ℝ) / (a + b))
 
 /-- Unfolding identity for `bariczWeightRatio`. -/
@@ -1377,7 +1379,7 @@ theorem hasDerivAt_deriv_zeroBalancedGaussQuotient_zero {a b : ℝ} (ha : 0 < a)
   field_simp [hab.ne', hab1.ne']
   ring
 
-/-- Local failure of Baricz's conjectured inequality (Theorem `thm:baricz-threshold`, §3.4):
+/-- Local failure of Baricz's conjectured inequality (Theorem 3.6, §3.4):
 for every $a > 0$ and $b > \sqrt{a(a + 1)}$, one has $\partial_b R(x) > 0$ for all sufficiently
 small $x > 0$. -/
 theorem baricz_threshold_failure {a b : ℝ} (ha : 0 < a) (hb : Real.sqrt (a * (a + 1)) < b) :

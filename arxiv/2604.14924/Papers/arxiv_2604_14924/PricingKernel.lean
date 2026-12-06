@@ -53,13 +53,13 @@ risk-neutral measure `ℚ_t`, and lognormal CDF/PDF of `Z_{t,T}` from
 ## Source correspondence
 
 Corresponds to `main.tex`:
-* `\label{sec:model}` (lines 303–340, 536–556, 613–615): Black–Scholes market, `θ`, `ξ_t`,
+* Section 2 (lines 303–340, 536–556, 613–615): Black–Scholes market, `θ`, `ξ_t`,
   `Z_{t,s}`, `𝔼[Z_{t,s}] = e^{-r(s-t)}`, and `ℚ_t`.
-* `\label{sec:technical discussion}` (lines 1032–1066): lognormal CDF `F_{Z_{t,T}}`, PDF
+* Section 5.1 (lines 1032–1066): lognormal CDF `F_{Z_{t,T}}`, PDF
   `f_{Z_{t,T}}`, and weighted density `ψ`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -97,7 +97,7 @@ def BlackScholesMarket.horizonNNReal (M : BlackScholesMarket d) : ℝ≥0 :=
 
 @[simp]
 theorem BlackScholesMarket.coe_horizonNNReal (M : BlackScholesMarket d) :
-    (M.horizonNNReal : ℝ) = M.horizon := rfl
+    (M.horizonNNReal : ℝ) = M.horizon := by rfl
 
 theorem BlackScholesMarket.horizonNNReal_pos (M : BlackScholesMarket d) :
     0 < M.horizonNNReal := M.horizon_pos
@@ -162,7 +162,7 @@ def onesVec (d : ℕ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun _ : Fin d ↦ (1 : ℝ))
 
 @[simp, grind =]
-theorem onesVec_apply (d : ℕ) (i : Fin d) : onesVec d i = 1 := rfl
+theorem onesVec_apply (d : ℕ) (i : Fin d) : onesVec d i = 1 := by rfl
 
 /-- The market price of risk vector `θ := σ⁻¹ (μ - r 𝟏_d)`. -/
 def BlackScholesMarket.marketPriceOfRisk (M : BlackScholesMarket d) :
@@ -171,7 +171,7 @@ def BlackScholesMarket.marketPriceOfRisk (M : BlackScholesMarket d) :
 
 theorem BlackScholesMarket.marketPriceOfRisk_def (M : BlackScholesMarket d) :
     M.marketPriceOfRisk = WithLp.toLp 2 (M.vol⁻¹.mulVec (M.drift - M.rate • onesVec d).ofLp) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem BlackScholesMarket.vol_mulVec_marketPriceOfRisk (M : BlackScholesMarket d) :
@@ -213,23 +213,23 @@ def pricingKernel (M : BlackScholesMarket d) (W : Fin d → ℝ≥0 → Ω → �
 theorem pricingKernel_def (M : BlackScholesMarket d) (W : Fin d → ℝ≥0 → Ω → ℝ) :
     pricingKernel M W = fun (t : ℝ≥0) (ω : Ω) ↦
       Real.exp (-(M.rate + ‖M.marketPriceOfRisk‖ ^ 2 / 2) * (t : ℝ) -
-        ∑ i : Fin d, M.marketPriceOfRisk i * W i t ω) := rfl
+        ∑ i : Fin d, M.marketPriceOfRisk i * W i t ω) := by rfl
 
 @[simp, grind =]
 theorem pricingKernel_apply (M : BlackScholesMarket d) (W : Fin d → ℝ≥0 → Ω → ℝ)
     (t : ℝ≥0) (ω : Ω) :
     pricingKernel M W t ω =
       Real.exp (-(M.rate + ‖M.marketPriceOfRisk‖ ^ 2 / 2) * (t : ℝ) -
-        ∑ i : Fin d, M.marketPriceOfRisk i * W i t ω) := rfl
+        ∑ i : Fin d, M.marketPriceOfRisk i * W i t ω) := by rfl
 
 theorem pricingKernel_pos (M : BlackScholesMarket d) (W : Fin d → ℝ≥0 → Ω → ℝ)
-    (t : ℝ≥0) (ω : Ω) : 0 < pricingKernel M W t ω :=
-  Real.exp_pos _
+    (t : ℝ≥0) (ω : Ω) : 0 < pricingKernel M W t ω := by
+  rw [pricingKernel_apply M]; exact Real.exp_pos _
 
 theorem pricingKernel_zero (M : BlackScholesMarket d) (W : Fin d → ℝ≥0 → Ω → ℝ)
     {ω : Ω} (hW0 : ∀ i : Fin d, W i 0 ω = 0) :
     pricingKernel M W 0 ω = 1 := by
-  simp [pricingKernel_apply, hW0]
+  rw [pricingKernel_apply M]; simp [hW0]
 
 /-- The truncated pricing kernel ratio `Z_{t,s} := ξ_s / ξ_t`. -/
 def pricingRatio (M : BlackScholesMarket d) (W : Fin d → ℝ≥0 → Ω → ℝ)
@@ -237,12 +237,12 @@ def pricingRatio (M : BlackScholesMarket d) (W : Fin d → ℝ≥0 → Ω → �
   pricingKernel M W s ω / pricingKernel M W t ω
 
 theorem pricingRatio_def (M : BlackScholesMarket d) (W : Fin d → ℝ≥0 → Ω → ℝ) :
-    pricingRatio M W = fun t s ω ↦ pricingKernel M W s ω / pricingKernel M W t ω := rfl
+    pricingRatio M W = fun t s ω ↦ pricingKernel M W s ω / pricingKernel M W t ω := by rfl
 
 @[simp, grind =]
 theorem pricingRatio_apply (M : BlackScholesMarket d) (W : Fin d → ℝ≥0 → Ω → ℝ)
     (t s : ℝ≥0) (ω : Ω) :
-    pricingRatio M W t s ω = pricingKernel M W s ω / pricingKernel M W t ω := rfl
+    pricingRatio M W t s ω = pricingKernel M W s ω / pricingKernel M W t ω := by rfl
 
 theorem pricingRatio_pos (M : BlackScholesMarket d) (W : Fin d → ℝ≥0 → Ω → ℝ)
     (t s : ℝ≥0) (ω : Ω) : 0 < pricingRatio M W t s ω :=
@@ -257,7 +257,7 @@ theorem pricingRatio_eq_exp (M : BlackScholesMarket d) (W : Fin d → ℝ≥0 �
     pricingRatio M W t s ω =
       Real.exp (-(M.rate + ‖M.marketPriceOfRisk‖ ^ 2 / 2) * ((s : ℝ) - (t : ℝ)) -
         ∑ i : Fin d, M.marketPriceOfRisk i * (W i s ω - W i t ω)) := by
-  rw [pricingRatio_apply, pricingKernel_apply, pricingKernel_apply, ← Real.exp_sub]
+  rw [pricingRatio_apply M, pricingKernel_apply M, pricingKernel_apply M, ← Real.exp_sub]
   congr 1; simp only [mul_sub, Finset.sum_sub_distrib]; ring
 
 theorem pricingKernel_mul_pricingRatio (M : BlackScholesMarket d) (W : Fin d → ℝ≥0 → Ω → ℝ)
@@ -277,8 +277,9 @@ theorem pricingKernel_zero_ae_eq_one {ℱ : Filtration ℝ≥0 mΩ} {P : Measure
 theorem pricingKernel_measurable {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω}
     {W : Fin d → ℝ≥0 → Ω → ℝ} (M : BlackScholesMarket d)
     (hW : IsFilteredIndepPreBrownian ℱ W P) (t : ℝ≥0) :
-    Measurable[ℱ t] (pricingKernel M W t) :=
-  Measurable.exp (measurable_const.sub
+    Measurable[ℱ t] (pricingKernel M W t) := by
+  rw [pricingKernel_def M]
+  exact Measurable.exp (measurable_const.sub
     (Finset.measurable_sum Finset.univ fun i _ ↦ measurable_const.mul (hW.2.2.1 i t)))
 
 /-- For `t ≤ s`, `Z_{t,s}` is independent of `ℱ t` under `P`. -/
@@ -442,7 +443,7 @@ def riskNeutralMeasure (M : BlackScholesMarket d) (W : Fin d → ℝ≥0 → Ω 
 theorem riskNeutralMeasure_def (M : BlackScholesMarket d) (W : Fin d → ℝ≥0 → Ω → ℝ)
     (t T : ℝ≥0) (P : Measure Ω) :
     riskNeutralMeasure M W t T P = P.withDensity fun ω ↦
-      ENNReal.ofReal (Real.exp (M.rate * ((T : ℝ) - (t : ℝ))) * pricingRatio M W t T ω) := rfl
+      ENNReal.ofReal (Real.exp (M.rate * ((T : ℝ) - (t : ℝ))) * pricingRatio M W t T ω) := by rfl
 
 lemma aemeasurable_pricingRatio {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω}
     {W : Fin d → ℝ≥0 → Ω → ℝ} (M : BlackScholesMarket d)
@@ -468,8 +469,8 @@ theorem isProbabilityMeasure_riskNeutralMeasure {ℱ : Filtration ℝ≥0 mΩ} {
 
 theorem riskNeutralMeasure_absolutelyContinuous (M : BlackScholesMarket d)
     (W : Fin d → ℝ≥0 → Ω → ℝ) (t T : ℝ≥0) (P : Measure Ω) :
-    riskNeutralMeasure M W t T P ≪ P :=
-  withDensity_absolutelyContinuous _ _
+    riskNeutralMeasure M W t T P ≪ P := by
+  rw [riskNeutralMeasure_def M]; exact withDensity_absolutelyContinuous _ _
 
 theorem absolutelyContinuous_riskNeutralMeasure {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω}
     {W : Fin d → ℝ≥0 → Ω → ℝ} (M : BlackScholesMarket d)
@@ -493,14 +494,14 @@ def stdNormalCDF (x : ℝ) : ℝ :=
   ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) x
 
 theorem stdNormalCDF_def (x : ℝ) :
-    stdNormalCDF x = ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) x := rfl
+    stdNormalCDF x = ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) x := by rfl
 
 /-- Standard normal probability density function `Φ'`. -/
 def stdNormalPDF (x : ℝ) : ℝ :=
   ProbabilityTheory.gaussianPDFReal 0 1 x
 
 theorem stdNormalPDF_def (x : ℝ) :
-    stdNormalPDF x = ProbabilityTheory.gaussianPDFReal 0 1 x := rfl
+    stdNormalPDF x = ProbabilityTheory.gaussianPDFReal 0 1 x := by rfl
 
 theorem hasDerivAt_stdNormalCDF (x : ℝ) :
     HasDerivAt stdNormalCDF (stdNormalPDF x) x :=
@@ -520,7 +521,7 @@ def dHat (M : BlackScholesMarket d) (t z : ℝ) : ℝ :=
 
 theorem dHat_def (M : BlackScholesMarket d) (t z : ℝ) :
     dHat M t z = -(1 / (‖M.marketPriceOfRisk‖ * Real.sqrt (M.horizon - t))) *
-      (Real.log z + (M.rate + ‖M.marketPriceOfRisk‖ ^ 2 / 2) * (M.horizon - t)) := rfl
+      (Real.log z + (M.rate + ‖M.marketPriceOfRisk‖ ^ 2 / 2) * (M.horizon - t)) := by rfl
 
 /-- Cumulative distribution function `F_{Z_{t,T}}(z)` of the truncated pricing kernel ratio
 `Z_{t,T}`: `1 - Φ(d̂(t, z))` for `z > 0` and `0` otherwise. -/
@@ -528,7 +529,7 @@ def pricingRatioCDF (M : BlackScholesMarket d) (t z : ℝ) : ℝ :=
   if 0 < z then 1 - stdNormalCDF (dHat M t z) else 0
 
 theorem pricingRatioCDF_def (M : BlackScholesMarket d) (t z : ℝ) :
-    pricingRatioCDF M t z = if 0 < z then 1 - stdNormalCDF (dHat M t z) else 0 := rfl
+    pricingRatioCDF M t z = if 0 < z then 1 - stdNormalCDF (dHat M t z) else 0 := by rfl
 
 /-- Probability density function `f_{Z_{t,T}}(z)` of `Z_{t,T}`:
 `(z ‖θ‖₂ √(T - t))⁻¹ Φ'(d̂(t, z))` for `z > 0` and `0` otherwise. -/
@@ -541,27 +542,27 @@ theorem pricingRatioPDF_def (M : BlackScholesMarket d) (t z : ℝ) :
     pricingRatioPDF M t z =
       if 0 < z then
         (1 / (z * ‖M.marketPriceOfRisk‖ * Real.sqrt (M.horizon - t))) * stdNormalPDF (dHat M t z)
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Weighted density `ψ(z) := z f_{Z_{t,T}}(z)`. -/
 def weightedPricingRatioPDF (M : BlackScholesMarket d) (t z : ℝ) : ℝ :=
   z * pricingRatioPDF M t z
 
 theorem weightedPricingRatioPDF_def (M : BlackScholesMarket d) (t z : ℝ) :
-    weightedPricingRatioPDF M t z = z * pricingRatioPDF M t z := rfl
+    weightedPricingRatioPDF M t z = z * pricingRatioPDF M t z := by rfl
 
 theorem pricingRatioCDF_nonpos (M : BlackScholesMarket d) (t : ℝ) {z : ℝ} (hz : z ≤ 0) :
-    pricingRatioCDF M t z = 0 := by simp [pricingRatioCDF, hz.not_gt]
+    pricingRatioCDF M t z = 0 := by simp [pricingRatioCDF_def M, hz.not_gt]
 
 theorem pricingRatioPDF_nonpos (M : BlackScholesMarket d) (t : ℝ) {z : ℝ} (hz : z ≤ 0) :
-    pricingRatioPDF M t z = 0 := by simp [pricingRatioPDF, hz.not_gt]
+    pricingRatioPDF M t z = 0 := by simp [pricingRatioPDF_def M, hz.not_gt]
 
 theorem pricingRatioPDF_nonneg (M : BlackScholesMarket d) (t z : ℝ) :
     0 ≤ pricingRatioPDF M t z := by
   by_cases hz : 0 < z
-  · simp only [pricingRatioPDF, hz, ↓reduceIte]
+  · simp only [pricingRatioPDF_def M, hz, ↓reduceIte]
     exact mul_nonneg (by positivity) (stdNormalPDF_nonneg _)
-  · simp [pricingRatioPDF, hz]
+  · simp [pricingRatioPDF_def M, hz]
 
 theorem pricingRatioPDF_pos (M : BlackScholesMarket d) {t z : ℝ}
     (hθ : M.marketPriceOfRisk ≠ 0) (ht : t < M.horizon) (hz : 0 < z) :
@@ -766,6 +767,7 @@ section Witnesses
 
 /-- Canonical 1-dimensional Black–Scholes benchmark market (`T = 10, r = 0.05, μ = 0.086, σ = 0.3`)
 with non-zero market price of risk `θ = 0.12`. -/
+@[expose]
 def benchmarkMarket : BlackScholesMarket 1 where
   horizon := 10
   horizon_pos := by norm_num
@@ -784,7 +786,7 @@ def benchmarkMarket : BlackScholesMarket 1 where
     rw [h, EuclideanSpace.norm_sq_eq]; simp⟩
 
 @[simp]
-theorem benchmarkMarket_horizon : benchmarkMarket.horizon = 10 := rfl
+theorem benchmarkMarket_horizon : benchmarkMarket.horizon = 10 := by rfl
 
 theorem benchmarkMarket_marketPriceOfRisk_ne_zero :
     benchmarkMarket.marketPriceOfRisk ≠ 0 := by
@@ -794,5 +796,12 @@ theorem benchmarkMarket_marketPriceOfRisk_ne_zero :
   norm_num [benchmarkMarket, onesVec] at h0
 
 end Witnesses
+
+attribute [nolint defsWithUnderscore]
+  BlackScholesMarket.horizon BlackScholesMarket.rate BlackScholesMarket.drift
+  BlackScholesMarket.vol BlackScholesMarket.horizonNNReal BlackScholesMarket.invertibleVol
+  onesVec BlackScholesMarket.marketPriceOfRisk pricingKernel pricingRatio riskNeutralMeasure
+  stdNormalCDF stdNormalPDF dHat pricingRatioCDF pricingRatioPDF weightedPricingRatioPDF
+  benchmarkMarket
 
 end Papers.arxiv_2604_14924

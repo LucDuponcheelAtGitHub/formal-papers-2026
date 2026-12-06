@@ -22,7 +22,7 @@ import PaperLib.ModelTheory.OMinimality.Closure.CurveSelection
 # Sharpened Real-Analytic Łojasiewicz Gradient Exponent for the Winfree Potential
 
 Proves the real-analytic Łojasiewicz gradient inequality with exponent $\theta_L \in [3/4, 1)$
-near every critical point $\Theta^*$ of the Winfree potential $P(\Theta)$ (`\eqref{def:P}`):
+near every critical point $\Theta^*$ of the Winfree potential $P(\Theta)$ (Eq. (13)):
 $|P(\Theta) - P(\Theta^*)|^{\theta_L} \le C \sqrt{\sum_{i=1}^N F_i(\Theta)^2}$.
 
 The proof selects a minimal-gradient curve in $\mathbb{R}_{\mathrm{an}}^*$ via
@@ -38,14 +38,14 @@ coordinate via Puiseux series (`Real.isPuiseuxAtTop_of_isDefinableFun_anStar`) t
 ## Source correspondence
 
 * `main_v2.tex` (`arXiv:2605.01695`, Section 2.1):
-  real-analytic Łojasiewicz gradient inequality (`\eqref{def:P}`) used in Proposition 2.1.
+  real-analytic Łojasiewicz gradient inequality (Eq. (13)) used in Proposition 2.1.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 

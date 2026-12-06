@@ -18,10 +18,9 @@ import Mathlib.Analysis.Normed.Ring.InfiniteSum
 /-!
 # Interval-Restricted Weighted Partitions: Direct Heine--Rogers--Fine Proof of Theorem 1
 
-Independent analytic and formal power series proof of Theorem 1 (`\label{thm main-1}`,
-Conjecture `\label{conj1}`) from Section 4.2 (`\label{sec direct proof main-1}`) of Andrews,
-El Bachraoui, Dhar, Goswami, and Li (`arXiv:2606.11011`), without using the bivariate master
-identity.
+Independent analytic and formal power series proof of Theorem 1 (Conjecture 1) from Section 4.2
+of Andrews, El Bachraoui, Dhar, Goswami, and Li (`arXiv:2606.11011`), without using the bivariate
+master identity.
 
 Starting from the defining double series for $A(q) = \mathcal{A}(-1, q)$, the proof rewrites the
 inner $j$-sum `directIk` as a ${}_2\phi_1$ series, applies Heine's third transformation, expands
@@ -41,10 +40,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 4.2 (`\label{sec direct proof main-1}`, `\label{eq direct A start}`,
-  `\label{eq direct A Ik}`, `\label{eq direct Ik heine}`, `\label{eq direct geom}`,
-  `\label{eq direct before RF}`, `\label{eq direct after RF}`, `\label{thm main-1}`,
-  `\label{conj1}` of arXiv:2606.11011):
+* Section 4.2 (Eqs. (4.4)--(4.9), Theorem 1, Conjecture 1 of arXiv:2606.11011):
   all declarations in this module.
 
 -/
@@ -115,6 +111,7 @@ private lemma qPochhammer_pos_pow_ne_zero {𝕜 : Type*} [NormedField 𝕜] {q :
 /-- The inner hypergeometric series
 $I_{k+1}(q) = \sum_{j \ge 0} \frac{(q^{2k+3}; q^2)_j}{(-q^{2k+4}; q^2)_j} q^j$
 over a normed field `𝕜` (indexing the paper's $k \ge 1$ by `k + 1` for `k : ℕ`). -/
+@[nolint defsWithUnderscore]
 noncomputable def directIk {𝕜 : Type*} [NormedField 𝕜] (q : 𝕜) (k : ℕ) : 𝕜 :=
   ∑' j : ℕ, TauCeti.qPochhammer (q ^ (2 * k + 3)) (q ^ 2) j /
     TauCeti.qPochhammer (-(q ^ (2 * k + 4))) (q ^ 2) j * q ^ j
@@ -124,8 +121,7 @@ theorem directIk_def {𝕜 : Type*} [NormedField 𝕜] (q : 𝕜) (k : ℕ) :
     directIk q k = ∑' j : ℕ, TauCeti.qPochhammer (q ^ (2 * k + 3)) (q ^ 2) j /
       TauCeti.qPochhammer (-(q ^ (2 * k + 4))) (q ^ 2) j * q ^ j := by rfl
 
-/-- Decomposition of $A(q) = \mathcal{A}(-1, q)$ over the inner series $I_{k+1}(q)$
-(`\label{eq direct A Ik}`):
+/-- Decomposition of $A(q) = \mathcal{A}(-1, q)$ over the inner series $I_{k+1}(q)$ (Eq. (4.5)):
 $A(q) = \sum_{k \ge 0} \frac{q^{3(k+1)}}{1 + q^{2(k+1)}} I_{k+1}(q)$. -/
 theorem direct_A_eq_sum_Ik {𝕜 : Type*} [NormedField 𝕜] [CompleteSpace 𝕜] {q : 𝕜}
     (hq : ‖q‖ < 1) :
@@ -163,7 +159,7 @@ theorem directIk_eq_phi21 {𝕜 : Type*} [NormedField 𝕜] {q : 𝕜} (hq : ‖
     QCalculus.qPochhammer_self_ne_zero_of_norm_lt_one hq2 j
   rw [mul_comm (TauCeti.qPochhammer (q ^ 2) (q ^ 2) j), mul_div_mul_right _ _ hqq]
 
-/-- Heine's third transformation applied to $I_{k+1}(q)$ (`\label{eq direct Ik heine}`):
+/-- Heine's third transformation applied to $I_{k+1}(q)$ (Eq. (4.6)):
 for $\lVert q \rVert < 1$ and $q \ne 0$,
 $I_{k+1}(q) = \frac{(-q^2; q^2)_\infty}{(q; q^2)_\infty}
 \sum_{n \ge 0} \frac{1 + q^{2k+2}}{1 + q^{2k+2+2n}}
@@ -365,7 +361,7 @@ private lemma tsum_swap_three {𝕜 : Type*} [NormedField 𝕜] [CompleteSpace �
     hF.prod_symm.prod.prod_symm.tsum_prod
   exact h1.trans (h2.trans (h3.trans h4))
 
-/-- Geometric series expansion and Fubini summation swap for $A(q)$ (`\label{eq direct geom}`):
+/-- Geometric series expansion and Fubini summation swap for $A(q)$ (Eq. (4.7)):
 for $\lVert q \rVert < 1$ and $q \ne 0$,
 $A(q) = \frac{(-q^2; q^2)_\infty}{(q; q^2)_\infty}
 \sum_{h \ge 0} (-1)^h \frac{q^{2h+3}}{1 - q^{2h+3}}
@@ -404,7 +400,7 @@ theorem direct_inner_sum_qBinomial {𝕜 : Type*} [NormedField 𝕜] [CompleteSp
       rw [neg_mul_neg, ← pow_succ']]
 
 /-- Reduction of $A(q)$ before applying the Rogers--Fine identity
-(`\label{eq direct before RF}`): for $\lVert q \rVert < 1$ and $q \ne 0$,
+(Eq. (4.8)): for $\lVert q \rVert < 1$ and $q \ne 0$,
 $A(q) = \frac{q^3}{(1 - q)(1 - q^3)}
 \sum_{h \ge 0} \frac{(-q^2; q^2)_h}{(q^5; q^2)_h} (-q^2)^h$. -/
 theorem direct_A_before_rogersFine {𝕜 : Type*} [NormedField 𝕜] [CompleteSpace 𝕜] {q : 𝕜}
@@ -475,7 +471,7 @@ theorem direct_A_before_rogersFine {𝕜 : Type*} [NormedField 𝕜] [CompleteSp
 
 /-! ### Application of the Rogers--Fine identity and proof of Theorem 1 -/
 
-/-- Application of the Rogers--Fine identity to $A(q)$ (`\label{eq direct after RF}`):
+/-- Application of the Rogers--Fine identity to $A(q)$ (Eq. (4.9)):
 for $\lVert q \rVert < 1$ and $q \ne 0$,
 $A(q) = q^3 \sum_{n \ge 0} (-1)^n q^{2n^2 + 5n}
 \frac{1 - q^{2n+2}}{(1 - q^{2n+1})(1 - q^{2n+3})}$. -/

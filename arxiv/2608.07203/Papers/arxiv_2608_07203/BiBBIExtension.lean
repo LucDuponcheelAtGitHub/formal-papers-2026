@@ -12,7 +12,7 @@ module
 
 public import Papers.arxiv_2608_07203.Defs
 public import Papers.arxiv_2608_07203.Embedding
-public import Papers.arxiv_2608_07203.S4Completeness
+import Papers.arxiv_2608_07203.S4Completeness
 
 /-!
 # Extension of the S4 Embedding to BiBBI Logics
@@ -61,7 +61,7 @@ co-implication $\backslash^*$, and multiplicative falsum $\bot^*$.
 
 ## Formalization Notes
 
-Theorem 6.4 (`\label{Theor:Embedding_BiBBI}`, `main_archive_version.tex` L970–971) states that if
+Theorem 6.4 (`main_archive_version.tex` L970–971) states that if
 $\vdash_{\mathbf{S4} + \alpha} [\beta]'$, then $\vdash_{\mathbf{S4} + Ax + [\beta]'} \alpha \iff
 \vdash_{\mathbf{BiBBI.b} + t(Ax) + \beta} t(\alpha)$, invoking cancellation of $[-]'$ at L988.
 1. Under the literal precondition $\vdash_{\mathbf{S4} + \alpha} [\beta]'$, taking $\alpha = \bot$
@@ -119,6 +119,7 @@ inductive BiBBIFormula (K : Type u) : Type u
 namespace BiBBIFormula
 
 /-- Default `BiBBIFormula` constant $\top$. -/
+@[nolint defsWithUnderscore]
 instance instInhabited (K : Type u) : Inhabited (BiBBIFormula K) := ⟨.top⟩
 
 /-- `BiBBIFormula K` has distinct constants $\top \neq \bot$. -/
@@ -128,28 +129,32 @@ instance instNontrivial (K : Type u) : Nontrivial (BiBBIFormula K) :=
 variable {K : Type u}
 
 /-- Derived classical implication $\varphi \to \psi := \neg\varphi \lor \psi$. -/
-@[expose] def imp (φ ψ : BiBBIFormula K) : BiBBIFormula K := φ.neg.or ψ
+@[expose, nolint defsWithUnderscore]
+def imp (φ ψ : BiBBIFormula K) : BiBBIFormula K := φ.neg.or ψ
 
 /-- Definitional expansion of `BiBBIFormula.imp`. -/
 lemma imp_def (φ ψ : BiBBIFormula K) : φ.imp ψ = φ.neg.or ψ := rfl
 
 /-- Derived biconditional
 $\varphi \leftrightarrow \psi := (\varphi \to \psi) \land (\psi \to \varphi)$. -/
-@[expose] def iff (φ ψ : BiBBIFormula K) : BiBBIFormula K := (φ.imp ψ).and (ψ.imp φ)
+@[expose, nolint defsWithUnderscore]
+def iff (φ ψ : BiBBIFormula K) : BiBBIFormula K := (φ.imp ψ).and (ψ.imp φ)
 
 /-- Definitional expansion of `BiBBIFormula.iff`. -/
 lemma iff_def (φ ψ : BiBBIFormula K) : φ.iff ψ = (φ.imp ψ).and (ψ.imp φ) := rfl
 
 /-- Septraction
 $\varphi \mathrel{-\!\!\circledast} \psi := \neg(\varphi \mathrel{-\mkern-6mu*} \neg\psi)$. -/
-@[expose] def septraction (φ ψ : BiBBIFormula K) : BiBBIFormula K := (φ.magicWand ψ.neg).neg
+@[expose, nolint defsWithUnderscore]
+def septraction (φ ψ : BiBBIFormula K) : BiBBIFormula K := (φ.magicWand ψ.neg).neg
 
 /-- Definitional expansion of `BiBBIFormula.septraction`. -/
 lemma septraction_def (φ ψ : BiBBIFormula K) :
     φ.septraction ψ = (φ.magicWand ψ.neg).neg := rfl
 
 /-- Finite additive conjunction of a list of `BiBBIFormula`s, defaulting to $\top$ on `[]`. -/
-@[expose] def conjList : List (BiBBIFormula K) → BiBBIFormula K
+@[expose, nolint defsWithUnderscore]
+def conjList : List (BiBBIFormula K) → BiBBIFormula K
   | [] => .top
   | φ :: tl => .and φ (conjList tl)
 
@@ -168,7 +173,8 @@ lemma conjList_def (l : List (BiBBIFormula K)) :
 end BiBBIFormula
 
 /-- Canonical syntactic inclusion of `BBIFormula K` into `BiBBIFormula K`. -/
-@[expose] def BBIFormula.toBiBBI {K : Type u} : BBIFormula K → BiBBIFormula K
+@[expose, nolint defsWithUnderscore]
+def BBIFormula.toBiBBI {K : Type u} : BBIFormula K → BiBBIFormula K
   | .var k => .var k
   | .top => .top
   | .bot => .bot
@@ -246,19 +252,41 @@ end BBIFormula
 relation `coRel` (interpreting $\lor^*$ and its residual $\backslash^*$) and a dual falsum set
 `unitBotSet` (interpreting $\bot^*$). -/
 @[ext] structure BiBBIFrame (M : Type w) extends ResourceFrame M where
-  /-- Dual ternary relation $r_1, r_2 \triangleleft r$ interpreting $\lor^*$ and $\backslash^*$. -/
-  coRel : M → M → M → Prop
+  /-- Set-valued dual ternary relation $r \in \mathrm{coRelSet}(r_1, r_2)$ interpreting $\lor^*$ and
+  $\backslash^*$. -/
+  coRelSet : M → M → Set M
   /-- Commutativity of the dual relation in its first two arguments. -/
-  coCommutativity : ∀ r₁ r₂ r : M, coRel r₁ r₂ r ↔ coRel r₂ r₁ r
+  coCommutativity_mem : ∀ r₁ r₂ r : M, r ∈ coRelSet r₁ r₂ ↔ r ∈ coRelSet r₂ r₁
   /-- Worlds forcing the multiplicative falsum constant $\bot^*$. -/
   unitBotSet : Set M
 
+namespace BiBBIFrame
+
+attribute [nolint defsWithUnderscore] BiBBIFrame.coRelSet BiBBIFrame.unitBotSet
+
+/-- Dual ternary relation $r_1, r_2 \triangleleft r$ interpreting $\lor^*$ and $\backslash^*$. -/
+@[expose, nolint defsWithUnderscore]
+def coRel {M : Type w} (F : BiBBIFrame M) (r₁ r₂ r : M) : Prop :=
+  r ∈ F.coRelSet r₁ r₂
+
+/-- Definitional expansion of `BiBBIFrame.coRel`. -/
+lemma coRel_def {M : Type w} (F : BiBBIFrame M) (r₁ r₂ r : M) :
+    F.coRel r₁ r₂ r = (r ∈ F.coRelSet r₁ r₂) := rfl
+
+/-- Commutativity of the dual relation in its first two arguments. -/
+theorem coCommutativity {M : Type w} (F : BiBBIFrame M) (r₁ r₂ r : M) :
+    F.coRel r₁ r₂ r ↔ F.coRel r₂ r₁ r :=
+  F.coCommutativity_mem r₁ r₂ r
+
+end BiBBIFrame
+
 /-- Canonical `BiBBIFrame` induced by any `ResourceFrame`, equipping it with the diagonal dual
 relation `coRel r₁ r₂ r := r₁ = r ∧ r₂ = r` and empty `unitBotSet`. -/
-@[expose] def ResourceFrame.toBiBBIFrame {M : Type w} (F : ResourceFrame M) : BiBBIFrame M where
+@[expose, nolint defsWithUnderscore]
+def ResourceFrame.toBiBBIFrame {M : Type w} (F : ResourceFrame M) : BiBBIFrame M where
   toResourceFrame := F
-  coRel r₁ r₂ r := r₁ = r ∧ r₂ = r
-  coCommutativity _ _ _ := and_comm
+  coRelSet r₁ r₂ := { r | r₁ = r ∧ r₂ = r }
+  coCommutativity_mem _ _ _ := and_comm
   unitBotSet := ∅
 
 /-- Underlying `ResourceFrame` of `F.toBiBBIFrame` is `F`. -/
@@ -267,7 +295,8 @@ relation `coRel r₁ r₂ r := r₁ = r ∧ r₂ = r` and empty `unitBotSet`. -/
 
 /-- Dual relation of `F.toBiBBIFrame` is diagonal equality. -/
 @[simp] lemma ResourceFrame.toBiBBIFrame_coRel {M : Type w} (F : ResourceFrame M)
-    (r₁ r₂ r : M) : F.toBiBBIFrame.coRel r₁ r₂ r ↔ r₁ = r ∧ r₂ = r := Iff.rfl
+    (r₁ r₂ r : M) : F.toBiBBIFrame.coRel r₁ r₂ r ↔ r₁ = r ∧ r₂ = r :=
+  @Iff.rfl (F.toBiBBIFrame.coRel r₁ r₂ r)
 
 /-- Dual falsum set of `F.toBiBBIFrame` is empty. -/
 @[simp] lemma ResourceFrame.toBiBBIFrame_unitBotSet {M : Type w} (F : ResourceFrame M) :
@@ -278,7 +307,8 @@ namespace BiBBIFormula
 variable {K : Type u} {M : Type w}
 
 /-- Forcing relation $r \Vdash \varphi$ in a relational `BiBBI` model `(F, v)`. -/
-@[expose] def Forces (F : BiBBIFrame M) (v : K → Set M) : M → BiBBIFormula K → Prop
+@[expose, nolint defsWithUnderscore]
+def Forces (F : BiBBIFrame M) (v : K → Set M) : M → BiBBIFormula K → Prop
   | r, .var k => r ∈ v k
   | _, .top => True
   | _, .bot => False
@@ -306,64 +336,76 @@ lemma forces_def (F : BiBBIFrame M) (v : K → Set M) (r : M) (φ : BiBBIFormula
       | .magicWand ψ χ => ∀ r₁ r₂ : M, F.rel r r₁ r₂ → ψ.Forces F v r₁ → χ.Forces F v r₂
       | .sepDisj ψ χ => ∀ r₁ r₂ : M, F.coRel r₁ r₂ r → ψ.Forces F v r₁ ∨ χ.Forces F v r₂
       | .coImp ψ χ => ∃ r₁ r₂ : M, F.coRel r₂ r r₁ ∧ ψ.Forces F v r₁ ∧ ¬ χ.Forces F v r₂
-      | .unitBot => r ∈ F.unitBotSet := by
-  cases φ <;> rfl
+      | .unitBot => r ∈ F.unitBotSet :=
+  (by cases φ <;> rfl : φ.Forces F v r = _)
 
 /-- Forcing clause for propositional variables. -/
 @[simp] lemma forces_var (F : BiBBIFrame M) (v : K → Set M) (r : M) (k : K) :
-    (var k).Forces F v r ↔ r ∈ v k := Iff.rfl
+    (var k).Forces F v r ↔ r ∈ v k :=
+  @Iff.rfl ((var k).Forces F v r)
 
 /-- Forcing clause for $\top$. -/
 @[simp] lemma forces_top (F : BiBBIFrame M) (v : K → Set M) (r : M) :
-    (top : BiBBIFormula K).Forces F v r := trivial
+    (top : BiBBIFormula K).Forces F v r :=
+  (trivial : (top : BiBBIFormula K).Forces F v r)
 
 /-- Forcing clause for $\bot$. -/
 @[simp] lemma forces_bot (F : BiBBIFrame M) (v : K → Set M) (r : M) :
-    ¬ (bot : BiBBIFormula K).Forces F v r := id
+    ¬ (bot : BiBBIFormula K).Forces F v r :=
+  (id : ¬ (bot : BiBBIFormula K).Forces F v r)
 
 /-- Forcing clause for conjunction. -/
 @[simp] lemma forces_and (F : BiBBIFrame M) (v : K → Set M) (r : M) (φ ψ : BiBBIFormula K) :
-    (φ.and ψ).Forces F v r ↔ φ.Forces F v r ∧ ψ.Forces F v r := Iff.rfl
+    (φ.and ψ).Forces F v r ↔ φ.Forces F v r ∧ ψ.Forces F v r :=
+  @Iff.rfl ((φ.and ψ).Forces F v r)
 
 /-- Forcing clause for disjunction. -/
 @[simp] lemma forces_or (F : BiBBIFrame M) (v : K → Set M) (r : M) (φ ψ : BiBBIFormula K) :
-    (φ.or ψ).Forces F v r ↔ φ.Forces F v r ∨ ψ.Forces F v r := Iff.rfl
+    (φ.or ψ).Forces F v r ↔ φ.Forces F v r ∨ ψ.Forces F v r :=
+  @Iff.rfl ((φ.or ψ).Forces F v r)
 
 /-- Forcing clause for negation. -/
 @[simp] lemma forces_neg (F : BiBBIFrame M) (v : K → Set M) (r : M) (φ : BiBBIFormula K) :
-    φ.neg.Forces F v r ↔ ¬ φ.Forces F v r := Iff.rfl
+    φ.neg.Forces F v r ↔ ¬ φ.Forces F v r :=
+  @Iff.rfl (φ.neg.Forces F v r)
 
 /-- Forcing clause for multiplicative unit $I$. -/
 @[simp] lemma forces_unitI (F : BiBBIFrame M) (v : K → Set M) (r : M) :
-    (unitI : BiBBIFormula K).Forces F v r ↔ r = F.e := Iff.rfl
+    (unitI : BiBBIFormula K).Forces F v r ↔ r = F.e :=
+  @Iff.rfl ((unitI : BiBBIFormula K).Forces F v r)
 
 /-- Forcing clause for separating conjunction. -/
 @[simp] lemma forces_sepConj (F : BiBBIFrame M) (v : K → Set M) (r : M)
     (φ ψ : BiBBIFormula K) :
     (φ.sepConj ψ).Forces F v r ↔
-      ∃ r₁ r₂ : M, F.rel r₁ r₂ r ∧ φ.Forces F v r₁ ∧ ψ.Forces F v r₂ := Iff.rfl
+      ∃ r₁ r₂ : M, F.rel r₁ r₂ r ∧ φ.Forces F v r₁ ∧ ψ.Forces F v r₂ :=
+  @Iff.rfl ((φ.sepConj ψ).Forces F v r)
 
 /-- Forcing clause for magic wand. -/
 @[simp] lemma forces_magicWand (F : BiBBIFrame M) (v : K → Set M) (r : M)
     (φ ψ : BiBBIFormula K) :
     (φ.magicWand ψ).Forces F v r ↔
-      ∀ r₁ r₂ : M, F.rel r r₁ r₂ → φ.Forces F v r₁ → ψ.Forces F v r₂ := Iff.rfl
+      ∀ r₁ r₂ : M, F.rel r r₁ r₂ → φ.Forces F v r₁ → ψ.Forces F v r₂ :=
+  @Iff.rfl ((φ.magicWand ψ).Forces F v r)
 
 /-- Forcing clause for multiplicative disjunction $\lor^*$. -/
 @[simp] lemma forces_sepDisj (F : BiBBIFrame M) (v : K → Set M) (r : M)
     (φ ψ : BiBBIFormula K) :
     (φ.sepDisj ψ).Forces F v r ↔
-      ∀ r₁ r₂ : M, F.coRel r₁ r₂ r → φ.Forces F v r₁ ∨ ψ.Forces F v r₂ := Iff.rfl
+      ∀ r₁ r₂ : M, F.coRel r₁ r₂ r → φ.Forces F v r₁ ∨ ψ.Forces F v r₂ :=
+  @Iff.rfl ((φ.sepDisj ψ).Forces F v r)
 
 /-- Forcing clause for co-implication $\backslash^*$. -/
 @[simp] lemma forces_coImp (F : BiBBIFrame M) (v : K → Set M) (r : M)
     (φ ψ : BiBBIFormula K) :
     (φ.coImp ψ).Forces F v r ↔
-      ∃ r₁ r₂ : M, F.coRel r₂ r r₁ ∧ φ.Forces F v r₁ ∧ ¬ ψ.Forces F v r₂ := Iff.rfl
+      ∃ r₁ r₂ : M, F.coRel r₂ r r₁ ∧ φ.Forces F v r₁ ∧ ¬ ψ.Forces F v r₂ :=
+  @Iff.rfl ((φ.coImp ψ).Forces F v r)
 
 /-- Forcing clause for multiplicative falsum $\bot^*$. -/
 @[simp] lemma forces_unitBot (F : BiBBIFrame M) (v : K → Set M) (r : M) :
-    (unitBot : BiBBIFormula K).Forces F v r ↔ r ∈ F.unitBotSet := Iff.rfl
+    (unitBot : BiBBIFormula K).Forces F v r ↔ r ∈ F.unitBotSet :=
+  @Iff.rfl ((unitBot : BiBBIFormula K).Forces F v r)
 
 /-- On `F.toBiBBIFrame`, $\varphi \lor^* \psi$ reduces to additive disjunction. -/
 theorem forces_toBiBBIFrame_sepDisj (F : ResourceFrame M) (v : K → Set M) (r : M)
@@ -388,17 +430,17 @@ theorem forces_toBiBBIFrame_coImp (F : ResourceFrame M) (v : K → Set M) (r : M
 /-- On `F.toBiBBIFrame`, $\bot^*$ is never forced. -/
 theorem forces_toBiBBIFrame_unitBot (F : ResourceFrame M) (v : K → Set M) (r : M) :
     ¬ (unitBot : BiBBIFormula K).Forces F.toBiBBIFrame v r :=
-  id
+  (id : ¬ (unitBot : BiBBIFormula K).Forces F.toBiBBIFrame v r)
 
 /-- Forcing clause for classical implication. -/
 @[simp] theorem forces_imp (F : BiBBIFrame M) (v : K → Set M) (r : M) (φ ψ : BiBBIFormula K) :
     (φ.imp ψ).Forces F v r ↔ (φ.Forces F v r → ψ.Forces F v r) := by
-  simp only [imp_def, forces_or, forces_neg, imp_iff_not_or]
+  simp only [imp_def, forces_or F, forces_neg F, imp_iff_not_or]
 
 /-- Forcing clause for biconditional. -/
 @[simp] theorem forces_iff (F : BiBBIFrame M) (v : K → Set M) (r : M) (φ ψ : BiBBIFormula K) :
     (φ.iff ψ).Forces F v r ↔ (φ.Forces F v r ↔ ψ.Forces F v r) := by
-  simp only [iff_def, forces_and, forces_imp]
+  simp only [iff_def, forces_and F, forces_imp F]
   exact iff_iff_implies_and_implies.symm
 
 /-- Forcing clause for septraction. -/
@@ -406,12 +448,13 @@ theorem forces_toBiBBIFrame_unitBot (F : ResourceFrame M) (v : K → Set M) (r :
     (φ ψ : BiBBIFormula K) :
     (φ.septraction ψ).Forces F v r ↔
       ∃ r₁ r₂ : M, F.rel r r₁ r₂ ∧ φ.Forces F v r₁ ∧ ψ.Forces F v r₂ := by
-  simp only [septraction_def, forces_neg, forces_magicWand]
+  simp only [septraction_def, forces_neg F, forces_magicWand F]
   push Not
   rfl
 
 /-- Model validity $(F, v) \models \varphi$: $r \Vdash \varphi$ for every $r \in M$. -/
-@[expose] def ValidInModel (F : BiBBIFrame M) (v : K → Set M) (φ : BiBBIFormula K) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def ValidInModel (F : BiBBIFrame M) (v : K → Set M) (φ : BiBBIFormula K) : Prop :=
   ∀ r : M, φ.Forces F v r
 
 /-- Definitional expansion of `BiBBIFormula.ValidInModel`. -/
@@ -423,7 +466,8 @@ lemma validInModel_def (F : BiBBIFrame M) (v : K → Set M) (φ : BiBBIFormula K
     φ.ValidInModel F v ↔ ∀ r : M, φ.Forces F v r := Iff.rfl
 
 /-- Frame validity $F \models \varphi$: $(F, v) \models \varphi$ for every valuation `v`. -/
-@[expose] def ValidOnFrame (F : BiBBIFrame M) (φ : BiBBIFormula K) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def ValidOnFrame (F : BiBBIFrame M) (φ : BiBBIFormula K) : Prop :=
   ∀ v : K → Set M, φ.ValidInModel F v
 
 /-- Definitional expansion of `BiBBIFormula.ValidOnFrame`. -/
@@ -442,13 +486,13 @@ end BiBBIFormula
     (v : K → Set M) (r : M) (φ : BBIFormula K) :
     φ.toBiBBI.Forces F v r ↔ φ.Forces F.toResourceFrame v r := by
   induction φ generalizing r with
-  | var k => rfl
-  | top => rfl
-  | bot => rfl
+  | var k => exact @Iff.rfl ((BBIFormula.var k).toBiBBI.Forces F v r)
+  | top => exact @Iff.rfl ((BBIFormula.top : BBIFormula K).toBiBBI.Forces F v r)
+  | bot => exact @Iff.rfl ((BBIFormula.bot : BBIFormula K).toBiBBI.Forces F v r)
   | and ψ χ ihψ ihχ => simp [ihψ r, ihχ r]
   | or ψ χ ihψ ihχ => simp [ihψ r, ihχ r]
   | neg ψ ih => simp [ih r]
-  | unitI => rfl
+  | unitI => exact @Iff.rfl ((BBIFormula.unitI : BBIFormula K).toBiBBI.Forces F v r)
   | sepConj ψ χ ihψ ihχ =>
     simp only [toBiBBI_sepConj, BiBBIFormula.forces_sepConj, BBIFormula.forces_sepConj]
     exact exists_congr fun r₁ ↦ exists_congr fun r₂ ↦ and_congr_right fun _ ↦
@@ -494,6 +538,7 @@ inductive BiBBIExtDerives {K : Type u} (Ax : Set (BiBBIFormula K)) : BiBBIFormul
       BiBBIExtDerives Ax ((α.sepDisj β).imp (β.sepDisj α))
 
 /-- Derivability in base `BiBBI.b` ($\vdash_{\mathbf{BiBBI.b}} \varphi$). -/
+@[nolint defsWithUnderscore]
 abbrev BiBBIDerives {K : Type u} (φ : BiBBIFormula K) : Prop :=
   BiBBIExtDerives (∅ : Set (BiBBIFormula K)) φ
 
@@ -529,7 +574,8 @@ theorem of_cpc {φ : BiBBIFormula K}
 
 /-- Structural embedding of a `BiBBIFormula` as a `PropForm (BiBBIFormula K)` treating atoms and
 all multiplicative operators as opaque propositional atoms. -/
-@[expose] def toPropForm : BiBBIFormula K → PropForm (BiBBIFormula K)
+@[expose, nolint defsWithUnderscore]
+def toPropForm : BiBBIFormula K → PropForm (BiBBIFormula K)
   | .top => .top
   | .bot => .bot
   | .neg φ => (toPropForm φ).neg
@@ -711,7 +757,8 @@ theorem BBIFormula.toBiBBI_sound_ext {K : Type u} {Ax : Set (BBIFormula K)} {φ 
   | sep_mono _ _ ih1 ih2 => exact .sep_mono ih1 ih2
 
 /-- Embedding translation $t(-)$ from `ModalFormula K` into `BiBBIFormula K`. -/
-@[expose] def toBiBBI {K : Type u} : ModalFormula K → BiBBIFormula K
+@[expose, nolint defsWithUnderscore]
+def toBiBBI {K : Type u} : ModalFormula K → BiBBIFormula K
   | .var k => .var k
   | .top => .top
   | .bot => .bot
@@ -781,7 +828,8 @@ theorem toBiBBI_eq_toBBI_toBiBBI {K : Type u} (φ : ModalFormula K) :
 /-- Extended reverse translation $[-]'$ from `BiBBIFormula K` into `ModalFormula K`, mapping
 $\varphi \lor^* \psi \mapsto [\varphi]' \lor [\psi]'$,
 $\varphi \backslash^* \psi \mapsto [\varphi]' \land \neg[\psi]'$, and $\bot^* \mapsto \bot$. -/
-@[expose] def biBBIToModal {K : Type u} : BiBBIFormula K → ModalFormula K
+@[expose, nolint defsWithUnderscore]
+def biBBIToModal {K : Type u} : BiBBIFormula K → ModalFormula K
   | .var k => .var k
   | .top => .top
   | .bot => .bot
@@ -1226,7 +1274,7 @@ S4 preorder model `(F.toResourceFrame.inducedS4Rel, V)`. -/
 theorem forces_toBiBBI_iff {K : Type u} {M : Type w} (F : BiBBIFrame M) (V : K → Set M)
     (r : M) (φ : ModalFormula K) :
     (toBiBBI φ).Forces F V r ↔ φ.Satisfies F.toResourceFrame.inducedS4Rel V r := by
-  rw [toBiBBI_eq_toBBI_toBiBBI, BBIFormula.forces_toBiBBI_iff, forces_toBBI_iff]
+  rw [toBiBBI_eq_toBBI_toBiBBI, BBIFormula.forces_toBiBBI_iff F, forces_toBBI_iff]
 
 private theorem toBiBBI_faithful_of_extra_valid {K : Type u} {Ax : Set (ModalFormula K)}
     {Extra : Set (BiBBIFormula K)}
@@ -1383,10 +1431,10 @@ theorem not_embedding_biBBI_of_modalDerives_singleton :
       | some _, some _, _ => True
     let F₀ : ResourceFrame (Option Bool) := {
       e := none
-      rel := relOpt
-      identity := fun _ _ ↦ Iff.rfl
-      commutativity := fun r₁ r₂ _ ↦ by cases r₁ <;> cases r₂ <;> rfl
-      associativity := by
+      relSet := fun a b ↦ { c | relOpt a b c }
+      identity_mem := fun _ _ ↦ Iff.rfl
+      commutativity_mem := fun r₁ r₂ _ ↦ by cases r₁ <;> cases r₂ <;> rfl
+      associativity_mem := by
         intro r₁ r₂ r₃ r₄ ⟨r', h23, h1⟩
         cases r₁ with
         | none => exact ⟨r₂, rfl, h1 ▸ h23⟩

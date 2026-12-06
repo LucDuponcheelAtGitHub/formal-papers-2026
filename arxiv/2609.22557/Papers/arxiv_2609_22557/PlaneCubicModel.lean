@@ -843,4 +843,7 @@ theorem planeCubicPointOfPlace_injective_away_from_node {P₁ P₂ : Place k (Ra
 
 end PlaneCubicGeometry
 
+attribute [nolint defsWithUnderscore] planeCubicTuple planeCubicSmooth planeCubicMorphism
+  planeCubicCurve toPlaneCubicCurve planeCubicCurveι planeCubicSmoothIsoNormalization
+  planeCubicFunctionFieldEquiv planeCubicPointOfPlace planeCubicNode
 end Papers.arxiv_2609_22557

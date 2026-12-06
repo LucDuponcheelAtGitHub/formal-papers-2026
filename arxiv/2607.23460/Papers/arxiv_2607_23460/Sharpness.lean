@@ -88,6 +88,8 @@ theorem heavyBaseThreshold_table1 :
 def sharpnessProfile : Fin 5 → ℕ :=
   ![17, 16, 13, 16, 17]
 
+attribute [nolint defsWithUnderscore] sharpnessProfile
+
 /-- Every entry of `sharpnessProfile` is at least `13 = B(3, 6, 4) - 1`, attained at column `2`. -/
 theorem sharpnessProfile_min_eq :
     (∀ c : Fin 5, 13 ≤ sharpnessProfile c) ∧

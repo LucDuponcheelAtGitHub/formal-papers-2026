@@ -335,6 +335,7 @@ theorem omd_step_le {d m : ℕ} {A : Finset (Fin d → ℝ)} (hA : IsCombActionS
 
 /-- Sequence of OMD iterates driven by a stream `X : ℕ → Fin d → ℝ` of meta-day reward
 estimates. -/
+@[nolint defsWithUnderscore]
 noncomputable def lazyComBCPSeq {d : ℕ} (q₀ : Fin d → ℝ) (η : ℝ)
     (proj : (Fin d → ℝ) → (Fin d → ℝ)) (X : ℕ → Fin d → ℝ) : ℕ → (Fin d → ℝ)
   | 0 => q₀
@@ -497,6 +498,7 @@ theorem genKLDivergence_le_log_inv_of_ge {d m : ℕ} {A : Finset (Fin d → ℝ)
 
 /-- Recursive primal iterate $q_{k,l,h} \in \mathcal{P}$ of `Lazy-ComBCP` (`alg:lazy_combcp`) at
 meta-day `h` given past aggregated reward estimates `estSeq : Fin h → Fin d → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lazyComBCPState {d : ℕ} (q₀ : Fin d → ℝ) (η : ℝ)
     (proj : (Fin d → ℝ) → (Fin d → ℝ)) :
     (h : ℕ) → (Fin h → Fin d → ℝ) → (Fin d → ℝ)
@@ -550,6 +552,7 @@ theorem lazyComBCPState_mem_and_pos {d m : ℕ} {A : Finset (Fin d → ℝ)} (hA
 
 /-- The `Lazy-ComBCP` interval policy (`alg:lazy_combcp`) mixing the Carathéodory decomposition of
 the primal iterate `lazyComBCPState` with exploration distribution `μ` at rate `γ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lazyComBCPPolicy {d H : ℕ} {A : Finset (Fin d → ℝ)}
     (q₀ : Fin d → ℝ) (μ : PMF A) {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (η : ℝ)
     (decomp : (Fin d → ℝ) → PMF A) (proj : (Fin d → ℝ) → (Fin d → ℝ)) :
@@ -584,6 +587,7 @@ theorem lazyComBCPPolicy_ge_mul_exploration {d H : ℕ} {A : Finset (Fin d → �
 
 /-- General `Swap-ComBCP` master learner parameterized by initial state `q₀`, exploration
 distribution `μ`, mixing rate `γ`, and per-scale step sizes `η : Fin K → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def swapComBCPLearner {d : ℕ} {A : Finset (Fin d → ℝ)}
     (T K H : ℕ) (hK : 1 ≤ K) (hH : 1 ≤ H)
     (q₀ : Fin d → ℝ) (μ : PMF A) {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
@@ -605,6 +609,7 @@ theorem swapComBCPLearner_def {d : ℕ} {A : Finset (Fin d → ℝ)}
 /-- Canonical `Swap-ComBCP` learner instantiating Algorithm 1 + Algorithm 2 (`alg:lazy_combcp`)
 with `μ = spannerUniformPMF hd hb hspan`, uniform initial vector `q₀ = [1/d, ..., 1/d]`, mixing
 parameter `γ = H^{-1/3}`, and scale step sizes `η_k = (d^3 √m H^{k - 1/3})^{-1}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def swapComBCP {d m : ℕ} {A : Finset (Fin d → ℝ)} (hd : 1 ≤ d)
     (T K H : ℕ) (hK : 1 ≤ K) (hH : 1 ≤ H) {C : ℝ} {b : Fin d → Fin d → ℝ}
     (hb : Optimization.IsApproxBarycentricSpanner C (A : Set (Fin d → ℝ)) b)

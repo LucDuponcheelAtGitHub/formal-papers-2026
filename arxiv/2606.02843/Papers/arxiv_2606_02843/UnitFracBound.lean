@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamás Gábriel, Máté Jánosik, Dávid
-   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843,
-   https://arxiv.org/abs/2606.02843. Original paper copyright (c) 2026 the author(s), licensed
+   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843v1,
+   https://arxiv.org/abs/2606.02843v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -34,9 +34,8 @@ $m$-separated steps versus a rational-slope coprimality obstruction).
 
 ## Source correspondence
 
-- `toarxiv.tex` (`arXiv:2606.02843`):
-  - Claim (`\label{claim1perm}`, Case 0 through Case 3, lines 316–344):
-    `ncard_unitFracCore_inter_line_le`.
+- `toarxiv.tex` (`arXiv:2606.02843v1`):
+  - Claim 2.1 (Case 0 through Case 3, lines 316–344): `ncard_unitFracCore_inter_line_le`.
 
 ## Formalization Notes
 

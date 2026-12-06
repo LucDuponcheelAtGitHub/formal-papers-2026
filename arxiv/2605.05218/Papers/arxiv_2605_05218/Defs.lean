@@ -55,7 +55,7 @@ From Section 3 ("Problem Formulation") of `main.tex`
   `IsPredictedOptimalAction`, `realizedUtility`, `exists_equal_mse_distinct_optimal_action`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05218
 
@@ -66,30 +66,32 @@ open scoped InnerProductSpace
 
 /-- Windowed multistep forecast produced by a model taking a length-`w` observation window and a
 lead-time horizon `k`. -/
+@[nolint defsWithUnderscore]
 def windowForecast {E Ω : Type*} {w : ℕ} (model : (Fin w → E) → ℕ → E)
     (hist : Ω → Fin w → E) (k : ℕ) (ω : Ω) : E :=
   model (hist ω) k
 
 theorem windowForecast_def {E Ω : Type*} {w : ℕ} (model : (Fin w → E) → ℕ → E)
     (hist : Ω → Fin w → E) :
-    windowForecast model hist = fun k ω ↦ model (hist ω) k :=
+    windowForecast model hist = fun k ω ↦ model (hist ω) k := by
   rfl
 
 @[simp, grind =]
 theorem windowForecast_apply {E Ω : Type*} {w : ℕ} (model : (Fin w → E) → ℕ → E)
     (hist : Ω → Fin w → E) (k : ℕ) (ω : Ω) :
-    windowForecast model hist k ω = model (hist ω) k :=
+    windowForecast model hist k ω = model (hist ω) k := by
   rfl
 
 /-- Mean squared error loss $\int_\Omega \|X(\omega) - \hat{X}(\omega)\|^2 \, d\mu(\omega)$
 under a measure `μ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mseLoss {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
     (μ : Measure Ω) (X Xhat : Ω → E) : ℝ :=
   ∫ ω, ‖X ω - Xhat ω‖ ^ 2 ∂μ
 
 theorem mseLoss_def {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
     (μ : Measure Ω) (X Xhat : Ω → E) :
-    mseLoss μ X Xhat = ∫ ω, ‖X ω - Xhat ω‖ ^ 2 ∂μ :=
+    mseLoss μ X Xhat = ∫ ω, ‖X ω - Xhat ω‖ ^ 2 ∂μ := by
   rfl
 
 theorem mseLoss_nonneg {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
@@ -117,13 +119,14 @@ theorem mseLoss_congr_ae {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup
 
 /-- Horizon-`k` mean squared error loss $L_k(h) = \mathbb{E}[\|X_k - \hat{X}_k^h\|^2]$ for a
 model `h` in hypothesis space `H`. -/
+@[nolint defsWithUnderscore]
 noncomputable def horizonMseLoss {H Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
     (μ : Measure Ω) (X : ℕ → Ω → E) (Xhat : H → ℕ → Ω → E) (k : ℕ) (h : H) : ℝ :=
   mseLoss μ (X k) (Xhat h k)
 
 theorem horizonMseLoss_def {H Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
     (μ : Measure Ω) (X : ℕ → Ω → E) (Xhat : H → ℕ → Ω → E) (k : ℕ) (h : H) :
-    horizonMseLoss μ X Xhat k h = mseLoss μ (X k) (Xhat h k) :=
+    horizonMseLoss μ X Xhat k h = mseLoss μ (X k) (Xhat h k) := by
   rfl
 
 theorem horizonMseLoss_nonneg {H Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
@@ -134,23 +137,26 @@ theorem horizonMseLoss_nonneg {H Ω E : Type*} [MeasurableSpace Ω] [NormedAddCo
 /-! ### Horizon-Constrained Rashomon Sets -/
 
 /-- Optimal achievable loss $\inf_{h \in S} L(h)$ over a hypothesis set `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optimalLoss {H : Type*} (L : H → ℝ) (S : Set H) : ℝ :=
   sInf (L '' S)
 
 theorem optimalLoss_def {H : Type*} (L : H → ℝ) (S : Set H) :
-    optimalLoss L S = sInf (L '' S) :=
+    optimalLoss L S = sInf (L '' S) := by
   rfl
 
 /-- Single-horizon Rashomon set $\{h \in S : L(h) \le L^* + \varepsilon\}$ with tolerance
 `eps`. -/
+@[nolint defsWithUnderscore]
 def rashomonSet {H : Type*} (L : H → ℝ) (S : Set H) (eps : ℝ) : Set H :=
   {h ∈ S | L h ≤ optimalLoss L S + eps}
 
 theorem rashomonSet_def {H : Type*} (L : H → ℝ) (S : Set H) (eps : ℝ) :
-    rashomonSet L S eps = {h ∈ S | L h ≤ optimalLoss L S + eps} :=
+    rashomonSet L S eps = {h ∈ S | L h ≤ optimalLoss L S + eps} := by
   rfl
 
 /-- Finset version of the single-horizon Rashomon set over a finite hypothesis pool `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rashomonFinset {H : Type*} (L : H → ℝ) (S : Finset H) (eps : ℝ) : Finset H := by
   classical
   exact S.filter fun h ↦ L h ≤ optimalLoss L (S : Set H) + eps
@@ -164,14 +170,16 @@ theorem rashomonFinset_def {H : Type*} (L : H → ℝ) (S : Finset H) (eps : ℝ
 
 /-- Joint multi-horizon Rashomon set $\bigcap_{k=1}^K \mathcal{R}_{\varepsilon_k}^{(k)}$ over
 a hypothesis set `S`. -/
+@[nolint defsWithUnderscore]
 def jointRashomonSet {H : Type*} (L : ℕ → H → ℝ) (S : Set H) (eps : ℕ → ℝ) (K : ℕ) : Set H :=
   ⋂ k ∈ Finset.Icc 1 K, rashomonSet (L k) S (eps k)
 
 theorem jointRashomonSet_def {H : Type*} (L : ℕ → H → ℝ) (S : Set H) (eps : ℕ → ℝ) (K : ℕ) :
-    jointRashomonSet L S eps K = ⋂ k ∈ Finset.Icc 1 K, rashomonSet (L k) S (eps k) :=
+    jointRashomonSet L S eps K = ⋂ k ∈ Finset.Icc 1 K, rashomonSet (L k) S (eps k) := by
   rfl
 
 /-- Finset version of the joint multi-horizon Rashomon set over a finite hypothesis pool `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jointRashomonFinset {H : Type*} (L : ℕ → H → ℝ) (S : Finset H)
     (eps : ℕ → ℝ) (K : ℕ) : Finset H := by
   classical
@@ -428,17 +436,19 @@ theorem mseLoss_sub_eq_mseLoss_of_orthogonal {Ω E : Type*} [MeasurableSpace Ω]
 
 /-- Expected decision utility $\mathbb{E}[u(Z, a)]$ for action `a` under state distribution
 induced by `Z`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expectedUtility {Ω E A : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (u : E → A → ℝ) (Z : Ω → E) (a : A) : ℝ :=
   ∫ ω, u (Z ω) a ∂μ
 
 theorem expectedUtility_def {Ω E A : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (u : E → A → ℝ) (Z : Ω → E) (a : A) :
-    expectedUtility μ u Z a = ∫ ω, u (Z ω) a ∂μ :=
+    expectedUtility μ u Z a = ∫ ω, u (Z ω) a ∂μ := by
   rfl
 
 /-- Predicate stating that `a_star` belongs to `actions` and maximizes expected utility under the
 predicted state distribution `Xhat`. -/
+@[nolint defsWithUnderscore]
 def IsPredictedOptimalAction {Ω E A : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (u : E → A → ℝ) (Xhat : Ω → E) (actions : Set A) (a_star : A) : Prop :=
   a_star ∈ actions ∧ IsMaxOn (expectedUtility μ u Xhat) actions a_star
@@ -446,18 +456,19 @@ def IsPredictedOptimalAction {Ω E A : Type*} [MeasurableSpace Ω] (μ : Measure
 theorem isPredictedOptimalAction_def {Ω E A : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (u : E → A → ℝ) (Xhat : Ω → E) (actions : Set A) (a_star : A) :
     IsPredictedOptimalAction μ u Xhat actions a_star ↔
-      a_star ∈ actions ∧ IsMaxOn (expectedUtility μ u Xhat) actions a_star :=
-  Iff.rfl
+      a_star ∈ actions ∧ IsMaxOn (expectedUtility μ u Xhat) actions a_star := by
+  rfl
 
 /-- Realized expected utility $\mathbb{E}[u(X, a^*)]$ of action `a_star` under the true state
 `X`. -/
+@[nolint defsWithUnderscore]
 noncomputable def realizedUtility {Ω E A : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (u : E → A → ℝ) (X : Ω → E) (a_star : A) : ℝ :=
   expectedUtility μ u X a_star
 
 theorem realizedUtility_def {Ω E A : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (u : E → A → ℝ) (X : Ω → E) (a_star : A) :
-    realizedUtility μ u X a_star = expectedUtility μ u X a_star :=
+    realizedUtility μ u X a_star = expectedUtility μ u X a_star := by
   rfl
 
 /-- Explicit continuous asymmetric newsvendor witness on `EuclideanSpace ℝ (Fin 1)` showing that

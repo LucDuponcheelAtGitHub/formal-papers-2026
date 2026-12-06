@@ -19,6 +19,7 @@ import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.Complex.SummableUniformlyOn
 import Mathlib.Analysis.Normed.Group.FunctionSeries
+import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -39,22 +40,25 @@ Fontinha–Buescu–Ramalho (`arXiv:2604.04162`):
    exponentially integrable Laplace kernels $t \mapsto e^{-s t} f(t)$ on $(0, \infty)$ for
    $\mathrm{Re}\,s > 0$ and on $(-\infty, 0]$ for $\mathrm{Re}\,s < 0$, inducing bilateral
    Laplace convergence for `apRightFn f` and `apLeftFn f`.
-3. **Repaired Laplace-pair theorem for discrete spectrum and summable Bohr–Fourier series (repaired
-   L765–773)**: the literal claim at L765–773 for *arbitrary* Stepanoff almost periodic functions
-   fails when `Fourier.bohrSpectrum f` has finite accumulation points (see `Errata.lean`); under the
-   sharp additional hypotheses of discrete spectrum and absolutely summable Bohr–Fourier
-   coefficients, `apLaplaceSeries f` is meromorphic on $\mathbb{C}$, analytic off
-   $\{i \lambda : \lambda \in \sigma(f)\}$, has simple poles at $s = i \lambda$ with residue
-   `Fourier.bohrFourierCoeff f lam`, forms an absolutely continuous Laplace pair
-   `(apLeftFn f, apRightFn f)` on $\Omega_{-\infty, \infty}$ with separatrix $\mathrm{Re}\,s = 0$,
-   and recovers $f = f_r - f_l$ almost everywhere as its Bohr–Fourier series.
+3. **Repaired Laplace-pair theorem for discrete spectrum (repaired L765–773)**: the literal claim
+   at L765–773 for *arbitrary* Stepanoff almost periodic functions fails when
+   `Fourier.bohrSpectrum f` has finite accumulation points (see `Errata.lean`); under discrete
+   Bohr spectrum and the sharp series convergence condition
+   `Summable (fun lam ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))`, `apLaplaceSeries f` is
+   meromorphic on $\mathbb{C}$, analytic off $\{i \lambda : \lambda \in \sigma(f)\}$, has simple
+   poles at $s = i \lambda$ with residue `Fourier.bohrFourierCoeff f lam`, and forms an
+   absolutely continuous Laplace pair `(apLeftFn f, apRightFn f)` on $\Omega_{-\infty, \infty}$
+   with separatrix $\mathrm{Re}\,s = 0$ (`stepanoff_almostPeriodic_laplacePair_of_summable_div`).
+   Under the stronger hypothesis `Summable (fun lam ↦ ‖Fourier.bohrFourierCoeff f lam‖)`, one
+   additionally recovers $f = f_r - f_l$ almost everywhere as its Bohr–Fourier series
+   (`repaired_stepanoff_almostPeriodic_laplacePair`).
 
 All theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
 - `Revised_Laplace_ghosts.tex`:
-  - Example `\label{ex:almostperiodic}` (L745–787): `apRightFn`, `apLeftFn`,
+  - Example 5.3 (L745–787): `apRightFn`, `apLeftFn`,
     `exists_bochnerFejer_transition_seq`, `integrableOn_cexp_neg_mul_Ioi_of_stepanoff`,
     `integrableOn_cexp_neg_mul_Iic_of_stepanoff`, `apLaplaceSeries`,
     `meromorphicOn_apLaplaceSeries`, `analyticAt_apLaplaceSeries`,
@@ -156,18 +160,12 @@ theorem exists_bochnerFejer_transition_seq {f : ℝ → ℂ}
 
 /-! ### Half-Plane Laplace Integrability of Stepanoff Almost Periodic Functions -/
 
-private lemma integrableOn_cexp_neg_mul_Ioi_of_stepanoffENorm {f : ℝ → ℂ}
-    (hf_meas : AEStronglyMeasurable f volume) (hf_fin : Fourier.stepanoffENorm f < ⊤)
-    {s : ℂ} (hs : 0 < s.re) :
-    IntegrableOn (fun t : ℝ ↦ Complex.exp (-s * (t : ℂ)) * f t) (Ioi 0) volume := by
-  refine ⟨((by fun_prop : Continuous fun t : ℝ ↦
-      Complex.exp (-s * (t : ℂ))).aestronglyMeasurable.mul hf_meas).restrict, ?_⟩
+private lemma lintegral_cexp_neg_mul_Ioi_le {f : ℝ → ℂ} {s : ℂ} (hs : 0 < s.re) :
+    ∫⁻ t in Ioi (0 : ℝ), ‖Complex.exp (-s * (t : ℂ)) * f t‖ₑ ≤
+      (1 - ENNReal.ofReal (Real.exp (-s.re)))⁻¹ * Fourier.stepanoffENorm f := by
   have hcov : Ioi (0 : ℝ) ⊆ ⋃ n : ℕ, Ico (n : ℝ) ((n : ℝ) + 1) := fun t ht ↦
     mem_iUnion.mpr ⟨Nat.floor t, Nat.floor_le (le_of_lt ht), Nat.lt_floor_add_one t⟩
   let r : ℝ≥0∞ := ENNReal.ofReal (Real.exp (-s.re))
-  have hr_lt_one : r < 1 := by
-    rw [← ENNReal.ofReal_one]
-    exact (ENNReal.ofReal_lt_ofReal_iff one_pos).mpr (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hs))
   have hterm (n : ℕ) :
       ∫⁻ t in Ico (n : ℝ) ((n : ℝ) + 1), ‖Complex.exp (-s * (t : ℂ)) * f t‖ₑ ≤
         r ^ n * Fourier.stepanoffENorm f := by
@@ -186,17 +184,27 @@ private lemma integrableOn_cexp_neg_mul_Ioi_of_stepanoffENorm {f : ℝ → ℂ}
           lintegral_const_mul' _ _ (ENNReal.pow_ne_top ENNReal.ofReal_ne_top)
       _ ≤ r ^ n * Fourier.stepanoffENorm f := by
           gcongr; exact Fourier.setLIntegral_Ico_enorm_le_stepanoffENorm f n
-  have hsum_lt : (∑' n : ℕ, r ^ n * Fourier.stepanoffENorm f) < ⊤ := by
-    rw [ENNReal.tsum_mul_right, ENNReal.tsum_geometric]
-    exact ENNReal.mul_lt_top (ENNReal.inv_lt_top.mpr (tsub_pos_iff_lt.mpr hr_lt_one)) hf_fin
-  change ∫⁻ t in Ioi (0 : ℝ), ‖Complex.exp (-s * (t : ℂ)) * f t‖ₑ < ⊤
   calc ∫⁻ t in Ioi (0 : ℝ), ‖Complex.exp (-s * (t : ℂ)) * f t‖ₑ
       ≤ ∫⁻ t in ⋃ n : ℕ, Ico (n : ℝ) ((n : ℝ) + 1), ‖Complex.exp (-s * (t : ℂ)) * f t‖ₑ :=
         lintegral_mono_set hcov
     _ ≤ ∑' n : ℕ, ∫⁻ t in Ico (n : ℝ) ((n : ℝ) + 1), ‖Complex.exp (-s * (t : ℂ)) * f t‖ₑ :=
         lintegral_iUnion_le _ _
     _ ≤ ∑' n : ℕ, r ^ n * Fourier.stepanoffENorm f := tsum_le_tsum hterm
-    _ < ⊤ := hsum_lt
+    _ = (1 - r)⁻¹ * Fourier.stepanoffENorm f := by
+        rw [ENNReal.tsum_mul_right, ENNReal.tsum_geometric]
+
+private lemma integrableOn_cexp_neg_mul_Ioi_of_stepanoffENorm {f : ℝ → ℂ}
+    (hf_meas : AEStronglyMeasurable f volume) (hf_fin : Fourier.stepanoffENorm f < ⊤)
+    {s : ℂ} (hs : 0 < s.re) :
+    IntegrableOn (fun t : ℝ ↦ Complex.exp (-s * (t : ℂ)) * f t) (Ioi 0) volume := by
+  refine ⟨((by fun_prop : Continuous fun t : ℝ ↦
+      Complex.exp (-s * (t : ℂ))).aestronglyMeasurable.mul hf_meas).restrict, ?_⟩
+  let r : ℝ≥0∞ := ENNReal.ofReal (Real.exp (-s.re))
+  have hr_lt_one : r < 1 := by
+    rw [← ENNReal.ofReal_one]
+    exact (ENNReal.ofReal_lt_ofReal_iff one_pos).mpr (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hs))
+  exact (lintegral_cexp_neg_mul_Ioi_le hs).trans_lt
+    (ENNReal.mul_lt_top (ENNReal.inv_lt_top.mpr (tsub_pos_iff_lt.mpr hr_lt_one)) hf_fin)
 
 private lemma stepanoffENorm_neg_arg_le {f : ℝ → ℂ} :
     Fourier.stepanoffENorm (fun t : ℝ ↦ f (-t)) ≤ Fourier.stepanoffENorm f := by
@@ -510,22 +518,61 @@ private lemma sub_im_le_norm_sub_mul_I_of_notMem_Icc {s : ℂ} {R lam : ℝ} (hR
     _ = |(s - (lam : ℂ) * Complex.I).im| := by rw [him_diff]
     _ ≤ ‖s - (lam : ℂ) * Complex.I‖ := Complex.abs_im_le_norm _
 
-private lemma norm_div_sub_mul_I_le {f : ℝ → ℂ} {s : ℂ} {R C : ℝ}
-    (hdisc : (Fourier.bohrSpectrum f ∩ Icc (-R) R).Finite) (hC : 0 < C)
-    (hbd : C ≤ R - |s.im|) {lam : ℝ} (hnot : lam ∉ hdisc.toFinset) :
-    ‖Fourier.bohrFourierCoeff f lam / (s - (lam : ℂ) * Complex.I)‖ ≤
-      ‖Fourier.bohrFourierCoeff f lam‖ / C := by
-  by_cases ha : Fourier.bohrFourierCoeff f lam = 0
-  · simp [ha]
-  · have hnot_Icc : lam ∉ Icc (-R) R := fun hmem ↦ hnot
-      (hdisc.mem_toFinset.mpr ⟨(Fourier.mem_bohrSpectrum_iff f lam).mpr ha, hmem⟩)
-    have hden : C ≤ ‖s - (lam : ℂ) * Complex.I‖ :=
-      hbd.trans (sub_im_le_norm_sub_mul_I_of_notMem_Icc (by linarith [abs_nonneg s.im]) hnot_Icc)
-    rw [norm_div]
-    exact div_le_div_of_nonneg_left (norm_nonneg _) hC hden
+private lemma summable_div_add_abs_of_summable {a : ℝ → ℂ}
+    (hsum : Summable fun lam : ℝ ↦ ‖a lam‖) :
+    Summable fun lam : ℝ ↦ ‖a lam‖ / (1 + |lam|) :=
+  hsum.of_nonneg_of_le (fun _ ↦ by positivity)
+    (fun lam ↦ div_le_self (norm_nonneg _) (by linarith [abs_nonneg lam]))
 
-private lemma exists_local_decomp_apLaplaceSeries {f : ℝ → ℂ}
-    (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖)
+private lemma norm_div_sub_mul_I_le_of_notMem_Icc {a : ℝ → ℂ} {s : ℂ} {R : ℝ}
+    (hR : 1 ≤ R) (hbd : |s.im| ≤ R - 1 / 2) {lam : ℝ} (hnot : lam ∉ Icc (-R) R) :
+    ‖a lam / (s - (lam : ℂ) * Complex.I)‖ ≤ (2 * R + 3) * (‖a lam‖ / (1 + |lam|)) := by
+  have hsub := sub_im_le_norm_sub_mul_I_of_notMem_Icc (s := s) (by positivity) hnot
+  have h12 : 1 / 2 ≤ ‖s - (lam : ℂ) * Complex.I‖ := by linarith
+  have hR_lt : R < |lam| := by
+    rw [mem_Icc, not_and_or, not_le, not_le] at hnot
+    rcases hnot with hlt | hgt
+    · rw [abs_of_neg (by linarith)]; linarith
+    · rw [abs_of_pos (by linarith)]; exact hgt
+  have hd_eq : |lam| - |s.im| ≤ ‖s - (lam : ℂ) * Complex.I‖ := by
+    have him_diff : (s - (lam : ℂ) * Complex.I).im = s.im - lam := by simp
+    calc |lam| - |s.im| ≤ |lam - s.im| := abs_sub_abs_le_abs_sub lam s.im
+      _ = |s.im - lam| := abs_sub_comm lam s.im
+      _ = |(s - (lam : ℂ) * Complex.I).im| := by rw [him_diff]
+      _ ≤ ‖s - (lam : ℂ) * Complex.I‖ := Complex.abs_im_le_norm _
+  have hd_ge : 1 / 2 ≤ |lam| - |s.im| := by linarith
+  have hden_ge : 1 + |lam| ≤ (2 * R + 3) * ‖s - (lam : ℂ) * Complex.I‖ := by
+    have h1 : 1 ≤ 2 * (|lam| - |s.im|) := by linarith
+    have h2 : |s.im| ≤ 2 * R * (|lam| - |s.im|) := by nlinarith
+    have h3 : 1 + |lam| ≤ (2 * R + 3) * (|lam| - |s.im|) := by linarith
+    exact h3.trans (mul_le_mul_of_nonneg_left hd_eq (by positivity))
+  have hnorm_pos : 0 < ‖s - (lam : ℂ) * Complex.I‖ := by linarith
+  rw [norm_div, mul_div_assoc', div_le_div_iff₀ hnorm_pos (by positivity)]
+  nlinarith [norm_nonneg (a lam)]
+
+private lemma norm_div_sub_mul_I_le_of_re_ne_zero {a : ℝ → ℂ} {s : ℂ} (hs : s.re ≠ 0) (lam : ℝ) :
+    ‖a lam / (s - (lam : ℂ) * Complex.I)‖ ≤
+      ((1 + |s.im|) / |s.re| + 1) * (‖a lam‖ / (1 + |lam|)) := by
+  have hre_pos : 0 < |s.re| := abs_pos.mpr hs
+  have hre_le : |s.re| ≤ ‖s - (lam : ℂ) * Complex.I‖ := by
+    simpa using Complex.abs_re_le_norm (s - (lam : ℂ) * Complex.I)
+  have him_le : |lam| - |s.im| ≤ ‖s - (lam : ℂ) * Complex.I‖ := by
+    have him_diff : (s - (lam : ℂ) * Complex.I).im = s.im - lam := by simp
+    calc |lam| - |s.im| ≤ |lam - s.im| := abs_sub_abs_le_abs_sub lam s.im
+      _ = |s.im - lam| := abs_sub_comm lam s.im
+      _ = |(s - (lam : ℂ) * Complex.I).im| := by rw [him_diff]
+      _ ≤ ‖s - (lam : ℂ) * Complex.I‖ := Complex.abs_im_le_norm _
+  have hnorm_pos : 0 < ‖s - (lam : ℂ) * Complex.I‖ := hre_pos.trans_le hre_le
+  have h1_le : 1 + |s.im| ≤ ((1 + |s.im|) / |s.re|) * ‖s - (lam : ℂ) * Complex.I‖ := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ hre_pos]
+    exact mul_le_mul_of_nonneg_left hre_le (by positivity)
+  have hden_ge : 1 + |lam| ≤ ((1 + |s.im|) / |s.re| + 1) * ‖s - (lam : ℂ) * Complex.I‖ := by
+    linarith
+  rw [norm_div, mul_div_assoc', div_le_div_iff₀ hnorm_pos (by positivity)]
+  nlinarith [norm_nonneg (a lam)]
+
+private lemma exists_local_decomp_apLaplaceSeries_of_summable_div {f : ℝ → ℂ}
+    (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))
     (hdisc : ∀ R : ℝ, (Fourier.bohrSpectrum f ∩ Set.Icc (-R) R).Finite) (s₀ : ℂ) :
     ∃ (F : Finset ℝ) (tail : ℂ → ℂ),
       (↑F = Fourier.bohrSpectrum f ∩ Icc (-(|s₀.im| + 1)) (|s₀.im| + 1)) ∧
@@ -535,7 +582,8 @@ private lemma exists_local_decomp_apLaplaceSeries {f : ℝ → ℂ}
           (∑ lam ∈ F, Fourier.bohrFourierCoeff f lam / (s - (lam : ℂ) * Complex.I)) +
             tail s := by
   let R : ℝ := |s₀.im| + 1
-  have hR_nn : 0 ≤ R := by dsimp [R]; positivity
+  have hR_one : 1 ≤ R := by dsimp [R]; linarith [abs_nonneg s₀.im]
+  have hR_nn : 0 ≤ R := by positivity
   let F : Finset ℝ := (hdisc R).toFinset
   let a : ℝ → ℂ := Fourier.bohrFourierCoeff f
   let tailTerm : ℝ → ℂ → ℂ := fun lam s ↦
@@ -547,14 +595,17 @@ private lemma exists_local_decomp_apLaplaceSeries {f : ℝ → ℂ}
     have htri := abs_add_le (s.im - s₀.im) s₀.im
     rw [sub_add_cancel] at htri
     linarith
-  have htail_bd : ∀ lam : ℝ, ∀ s ∈ Metric.ball s₀ (1 / 2), ‖tailTerm lam s‖ ≤ 2 * ‖a lam‖ := by
+  have htail_bd : ∀ lam : ℝ, ∀ s ∈ Metric.ball s₀ (1 / 2),
+      ‖tailTerm lam s‖ ≤ (2 * R + 3) * (‖a lam‖ / (1 + |lam|)) := by
     intro lam s hs
     dsimp [tailTerm]
     split_ifs with hmem
     · rw [norm_zero]; positivity
-    · have hbd := norm_div_sub_mul_I_le (s := s) (hdisc R) (by positivity : (0 : ℝ) < 1 / 2)
-        (by linarith [him_lt s hs]) hmem
-      linarith
+    · by_cases ha : a lam = 0
+      · simp [ha]
+      · have hnot_Icc : lam ∉ Icc (-R) R := fun hm ↦ hmem
+          ((hdisc R).mem_toFinset.mpr ⟨(Fourier.mem_bohrSpectrum_iff f lam).mpr ha, hm⟩)
+        exact norm_div_sub_mul_I_le_of_notMem_Icc hR_one (him_lt s hs).le hnot_Icc
   have htail_diff : ∀ lam : ℝ, ∀ s ∈ Metric.ball s₀ (1 / 2),
       DifferentiableAt ℂ (tailTerm lam) s := by
     intro lam s hs
@@ -575,7 +626,8 @@ private lemma exists_local_decomp_apLaplaceSeries {f : ℝ → ℂ}
           (differentiableAt_id.sub (differentiableAt_const _)) hden_ne
   have hloc : SummableLocallyUniformlyOn tailTerm (Metric.ball s₀ (1 / 2)) := by
     refine SummableLocallyUniformlyOn_of_locally_bounded Metric.isOpen_ball fun K hK _ ↦
-      ⟨fun lam ↦ 2 * ‖a lam‖, hsum.mul_left 2, fun lam s hs ↦ htail_bd lam s (hK hs)⟩
+      ⟨fun lam ↦ (2 * R + 3) * (‖a lam‖ / (1 + |lam|)), hsum.mul_left (2 * R + 3),
+        fun lam s hs ↦ htail_bd lam s (hK hs)⟩
   have htail_an : AnalyticAt ℂ tail s₀ :=
     (hloc.differentiableOn Metric.isOpen_ball htail_diff).analyticAt
       (Metric.ball_mem_nhds s₀ (by norm_num))
@@ -586,7 +638,7 @@ private lemma exists_local_decomp_apLaplaceSeries {f : ℝ → ℂ}
   have hhead_sum : Summable headTerm :=
     summable_of_ne_finset_zero (s := F) fun lam hlam ↦ by simp [headTerm, hlam]
   have htail_sum : Summable (fun lam ↦ tailTerm lam s) :=
-    (hsum.mul_left 2).of_norm_bounded (fun lam ↦ htail_bd lam s hs)
+    (hsum.mul_left (2 * R + 3)).of_norm_bounded (fun lam ↦ htail_bd lam s hs)
   have hadd : (fun lam : ℝ ↦ headTerm lam + tailTerm lam s) =
       fun lam : ℝ ↦ a lam / (s - (lam : ℂ) * Complex.I) := by
     ext lam; dsimp [headTerm, tailTerm]; split_ifs <;> simp
@@ -598,70 +650,98 @@ private lemma exists_local_decomp_apLaplaceSeries {f : ℝ → ℂ}
     rw [apLaplaceSeries_apply, ← hadd, hhead_sum.tsum_add htail_sum, hhead_eq]
 
 /-- Pointwise summability of `apLaplaceSeries f s` away from
+$\{i \lambda : \lambda \in \sigma(f)\}$ under discrete Bohr spectrum and
+`Summable (fun lam ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))`. -/
+theorem summable_apLaplaceSeries_of_summable_div {f : ℝ → ℂ}
+    (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))
+    (hdisc : ∀ R : ℝ, (Fourier.bohrSpectrum f ∩ Set.Icc (-R) R).Finite)
+    {s : ℂ} (_hs : s ∉ {z : ℂ | ∃ lam ∈ Fourier.bohrSpectrum f, z = (lam : ℂ) * Complex.I}) :
+    Summable fun lam : ℝ ↦ Fourier.bohrFourierCoeff f lam / (s - (lam : ℂ) * Complex.I) := by
+  let R : ℝ := |s.im| + 1
+  have hR_one : 1 ≤ R := by dsimp [R]; linarith [abs_nonneg s.im]
+  let F : Finset ℝ := (hdisc R).toFinset
+  let a : ℝ → ℂ := Fourier.bohrFourierCoeff f
+  let headTerm : ℝ → ℂ := fun lam ↦ if lam ∈ F then a lam / (s - (lam : ℂ) * Complex.I) else 0
+  let tailTerm : ℝ → ℂ := fun lam ↦ if lam ∈ F then 0 else a lam / (s - (lam : ℂ) * Complex.I)
+  have hhead : Summable headTerm :=
+    summable_of_ne_finset_zero (s := F) fun lam hlam ↦ by simp [headTerm, hlam]
+  have htail : Summable tailTerm := by
+    refine (hsum.mul_left (2 * R + 3)).of_norm_bounded fun lam ↦ ?_
+    dsimp [tailTerm]
+    split_ifs with hmem
+    · rw [norm_zero]; positivity
+    · by_cases ha : a lam = 0
+      · simp [a, ha]
+      · have hnot_Icc : lam ∉ Icc (-R) R := fun hm ↦ hmem
+          ((hdisc R).mem_toFinset.mpr ⟨(Fourier.mem_bohrSpectrum_iff f lam).mpr ha, hm⟩)
+        exact norm_div_sub_mul_I_le_of_notMem_Icc hR_one (by dsimp [R]; linarith) hnot_Icc
+  exact (hhead.add htail).congr fun lam ↦ by
+    dsimp [headTerm, tailTerm, a]; split_ifs <;> simp
+
+/-- Pointwise summability of `apLaplaceSeries f s` away from
 $\{i \lambda : \lambda \in \sigma(f)\}$ under discrete spectrum and summable Bohr–Fourier
 coefficients. -/
 theorem summable_apLaplaceSeries {f : ℝ → ℂ}
     (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖)
     (hdisc : ∀ R : ℝ, (Fourier.bohrSpectrum f ∩ Set.Icc (-R) R).Finite)
     {s : ℂ} (hs : s ∉ {z : ℂ | ∃ lam ∈ Fourier.bohrSpectrum f, z = (lam : ℂ) * Complex.I}) :
-    Summable fun lam : ℝ ↦ Fourier.bohrFourierCoeff f lam / (s - (lam : ℂ) * Complex.I) := by
-  let R : ℝ := |s.im| + 1
-  let F : Finset ℝ := (hdisc R).toFinset
-  have hR_nn : 0 ≤ R := by dsimp [R]; positivity
-  have hlow : ∃ c : ℝ, 0 < c ∧ ∀ lam ∈ Fourier.bohrSpectrum f,
-      c ≤ ‖s - (lam : ℂ) * Complex.I‖ := by
-    by_cases hne : F.Nonempty
-    · refine ⟨min 1 (F.inf' hne fun lam ↦ ‖s - (lam : ℂ) * Complex.I‖), ?_, fun lam hlam ↦ ?_⟩
-      · refine lt_min zero_lt_one ((Finset.lt_inf'_iff hne).2 fun lam hlam ↦ ?_)
-        have hmem : lam ∈ Fourier.bohrSpectrum f := ((hdisc R).mem_toFinset.mp hlam).1
-        exact norm_pos_iff.mpr fun h0 ↦ hs ⟨lam, hmem, sub_eq_zero.mp h0⟩
-      · by_cases hmem : lam ∈ F
-        · exact (min_le_right _ _).trans (Finset.inf'_le _ hmem)
-        · have hnot_Icc : lam ∉ Icc (-R) R := fun hm ↦
-            hmem ((hdisc R).mem_toFinset.mpr ⟨hlam, hm⟩)
-          have h1 : 1 ≤ ‖s - (lam : ℂ) * Complex.I‖ := by
-            have hsub := sub_im_le_norm_sub_mul_I_of_notMem_Icc (s := s) hR_nn hnot_Icc
-            dsimp [R] at hsub
-            linarith
-          exact (min_le_left _ _).trans h1
-    · refine ⟨1, zero_lt_one, fun lam hlam ↦ ?_⟩
-      have hnot_F : lam ∉ F := fun hm ↦ hne ⟨lam, hm⟩
-      have hnot_Icc : lam ∉ Icc (-R) R := fun hm ↦
-        hnot_F ((hdisc R).mem_toFinset.mpr ⟨hlam, hm⟩)
-      have hsub := sub_im_le_norm_sub_mul_I_of_notMem_Icc (s := s) hR_nn hnot_Icc
-      dsimp [R] at hsub
-      linarith
-  obtain ⟨c, hc, hbd⟩ := hlow
-  refine (hsum.div_const c).of_norm_bounded fun lam ↦ ?_
-  by_cases ha : Fourier.bohrFourierCoeff f lam = 0
-  · simp only [ha, zero_div, norm_zero, le_rfl]
-  · have hlam : lam ∈ Fourier.bohrSpectrum f := (Fourier.mem_bohrSpectrum_iff f lam).mpr ha
-    rw [norm_div]
-    exact div_le_div_of_nonneg_left (norm_nonneg _) hc (hbd lam hlam)
+    Summable fun lam : ℝ ↦ Fourier.bohrFourierCoeff f lam / (s - (lam : ℂ) * Complex.I) :=
+  summable_apLaplaceSeries_of_summable_div (summable_div_add_abs_of_summable hsum) hdisc hs
+
+/-- Under discrete Bohr spectrum and
+`Summable (fun lam ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))`, `apLaplaceSeries f` is
+meromorphic on all of $\mathbb{C}$. -/
+theorem meromorphicOn_apLaplaceSeries_of_summable_div {f : ℝ → ℂ}
+    (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))
+    (hdisc : ∀ R : ℝ, (Fourier.bohrSpectrum f ∩ Set.Icc (-R) R).Finite) :
+    MeromorphicOn (apLaplaceSeries f) univ := by
+  intro s₀ _
+  obtain ⟨F, tail, _, htail_an, hEq⟩ :=
+    exists_local_decomp_apLaplaceSeries_of_summable_div hsum hdisc s₀
+  refine ((MeromorphicAt.fun_sum fun lam _ ↦ by fun_prop).add
+    htail_an.meromorphicAt).congr (nhdsWithin_le_nhds hEq.symm)
 
 /-- Under discrete Bohr spectrum and summable Bohr–Fourier coefficients, `apLaplaceSeries f` is
 meromorphic on all of $\mathbb{C}$. -/
 theorem meromorphicOn_apLaplaceSeries {f : ℝ → ℂ}
     (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖)
     (hdisc : ∀ R : ℝ, (Fourier.bohrSpectrum f ∩ Set.Icc (-R) R).Finite) :
-    MeromorphicOn (apLaplaceSeries f) univ := by
-  intro s₀ _
-  obtain ⟨F, tail, _, htail_an, hEq⟩ := exists_local_decomp_apLaplaceSeries hsum hdisc s₀
-  refine ((MeromorphicAt.fun_sum fun lam _ ↦ by fun_prop).add
-    htail_an.meromorphicAt).congr (nhdsWithin_le_nhds hEq.symm)
+    MeromorphicOn (apLaplaceSeries f) univ :=
+  meromorphicOn_apLaplaceSeries_of_summable_div (summable_div_add_abs_of_summable hsum) hdisc
+
+/-- Away from $\{i \lambda : \lambda \in \sigma(f)\}$, `apLaplaceSeries f` is complex analytic
+under discrete Bohr spectrum and
+`Summable (fun lam ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))`. -/
+theorem analyticAt_apLaplaceSeries_of_summable_div {f : ℝ → ℂ}
+    (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))
+    (hdisc : ∀ R : ℝ, (Fourier.bohrSpectrum f ∩ Set.Icc (-R) R).Finite)
+    {s₀ : ℂ} (hs₀ : s₀ ∉ {z : ℂ | ∃ lam ∈ Fourier.bohrSpectrum f, z = (lam : ℂ) * Complex.I}) :
+    AnalyticAt ℂ (apLaplaceSeries f) s₀ := by
+  obtain ⟨F, tail, hF_coe, htail_an, hEq⟩ :=
+    exists_local_decomp_apLaplaceSeries_of_summable_div hsum hdisc s₀
+  refine ((Finset.analyticAt_fun_sum F fun lam hlam ↦ ?_).add htail_an).congr hEq.symm
+  have hmem : lam ∈ (F : Set ℝ) := hlam
+  rw [hF_coe] at hmem
+  exact analyticAt_const.div (analyticAt_id.sub analyticAt_const)
+    fun h0 ↦ hs₀ ⟨lam, hmem.1, sub_eq_zero.mp h0⟩
 
 /-- Away from $\{i \lambda : \lambda \in \sigma(f)\}$, `apLaplaceSeries f` is complex analytic. -/
 theorem analyticAt_apLaplaceSeries {f : ℝ → ℂ}
     (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖)
     (hdisc : ∀ R : ℝ, (Fourier.bohrSpectrum f ∩ Set.Icc (-R) R).Finite)
     {s₀ : ℂ} (hs₀ : s₀ ∉ {z : ℂ | ∃ lam ∈ Fourier.bohrSpectrum f, z = (lam : ℂ) * Complex.I}) :
-    AnalyticAt ℂ (apLaplaceSeries f) s₀ := by
-  obtain ⟨F, tail, hF_coe, htail_an, hEq⟩ := exists_local_decomp_apLaplaceSeries hsum hdisc s₀
-  refine ((Finset.analyticAt_fun_sum F fun lam hlam ↦ ?_).add htail_an).congr hEq.symm
-  have hmem : lam ∈ (F : Set ℝ) := hlam
-  rw [hF_coe] at hmem
-  exact analyticAt_const.div (analyticAt_id.sub analyticAt_const)
-    fun h0 ↦ hs₀ ⟨lam, hmem.1, sub_eq_zero.mp h0⟩
+    AnalyticAt ℂ (apLaplaceSeries f) s₀ :=
+  analyticAt_apLaplaceSeries_of_summable_div (summable_div_add_abs_of_summable hsum) hdisc hs₀
+
+/-- `apLaplaceSeries f` is analytic on the complement of $\{i \lambda : \lambda \in \sigma(f)\}$
+under discrete Bohr spectrum and
+`Summable (fun lam ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))`. -/
+theorem analyticOnNhd_apLaplaceSeries_of_summable_div {f : ℝ → ℂ}
+    (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))
+    (hdisc : ∀ R : ℝ, (Fourier.bohrSpectrum f ∩ Set.Icc (-R) R).Finite) :
+    AnalyticOnNhd ℂ (apLaplaceSeries f)
+      {z : ℂ | ∃ lam ∈ Fourier.bohrSpectrum f, z = (lam : ℂ) * Complex.I}ᶜ :=
+  fun _ hs ↦ analyticAt_apLaplaceSeries_of_summable_div hsum hdisc hs
 
 /-- `apLaplaceSeries f` is analytic on the complement of $\{i \lambda : \lambda \in \sigma(f)\}$. -/
 theorem analyticOnNhd_apLaplaceSeries {f : ℝ → ℂ}
@@ -669,17 +749,18 @@ theorem analyticOnNhd_apLaplaceSeries {f : ℝ → ℂ}
     (hdisc : ∀ R : ℝ, (Fourier.bohrSpectrum f ∩ Set.Icc (-R) R).Finite) :
     AnalyticOnNhd ℂ (apLaplaceSeries f)
       {z : ℂ | ∃ lam ∈ Fourier.bohrSpectrum f, z = (lam : ℂ) * Complex.I}ᶜ :=
-  fun _ hs ↦ analyticAt_apLaplaceSeries hsum hdisc hs
+  analyticOnNhd_apLaplaceSeries_of_summable_div (summable_div_add_abs_of_summable hsum) hdisc
 
-private lemma exists_simplePole_decomp {f : ℝ → ℂ}
-    (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖)
+private lemma exists_simplePole_decomp_of_summable_div {f : ℝ → ℂ}
+    (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))
     (hdisc : ∀ R : ℝ, (Fourier.bohrSpectrum f ∩ Set.Icc (-R) R).Finite)
     {lam₀ : ℝ} (hlam₀ : lam₀ ∈ Fourier.bohrSpectrum f) :
     ∃ g : ℂ → ℂ, AnalyticAt ℂ g ((lam₀ : ℂ) * Complex.I) ∧
       apLaplaceSeries f =ᶠ[𝓝 ((lam₀ : ℂ) * Complex.I)]
         fun s : ℂ ↦ Fourier.bohrFourierCoeff f lam₀ / (s - (lam₀ : ℂ) * Complex.I) + g s := by
   let s₀ : ℂ := (lam₀ : ℂ) * Complex.I
-  obtain ⟨F, tail, hF_coe, htail_an, hEq⟩ := exists_local_decomp_apLaplaceSeries hsum hdisc s₀
+  obtain ⟨F, tail, hF_coe, htail_an, hEq⟩ :=
+    exists_local_decomp_apLaplaceSeries_of_summable_div hsum hdisc s₀
   have hlam₀_F : lam₀ ∈ F := by
     change lam₀ ∈ (F : Set ℝ)
     rw [hF_coe]
@@ -703,16 +784,17 @@ private lemma exists_simplePole_decomp {f : ℝ → ℂ}
   rw [hs, ← Finset.add_sum_erase _ _ hlam₀_F, add_assoc]
 
 /-- At each spectral frequency $\lambda \in \sigma(f)$, `apLaplaceSeries f` has a simple pole at
-$s = i \lambda$. -/
-theorem isPoleOfOrderAt_apLaplaceSeries {f : ℝ → ℂ}
-    (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖)
+$s = i \lambda$ under discrete Bohr spectrum and
+`Summable (fun lam ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))`. -/
+theorem isPoleOfOrderAt_apLaplaceSeries_of_summable_div {f : ℝ → ℂ}
+    (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))
     (hdisc : ∀ R : ℝ, (Fourier.bohrSpectrum f ∩ Set.Icc (-R) R).Finite)
     {lam : ℝ} (hlam : lam ∈ Fourier.bohrSpectrum f) :
     Complex.IsPoleOfOrderAt (apLaplaceSeries f) ((lam : ℂ) * Complex.I) 1 := by
   let s₀ : ℂ := (lam : ℂ) * Complex.I
-  obtain ⟨g, hg_an, hEq⟩ := exists_simplePole_decomp hsum hdisc hlam
+  obtain ⟨g, hg_an, hEq⟩ := exists_simplePole_decomp_of_summable_div hsum hdisc hlam
   rw [Complex.isPoleOfOrderAt_iff_tendsto_mul_pow_ne_zero]
-  refine ⟨one_pos, meromorphicOn_apLaplaceSeries hsum hdisc s₀ (mem_univ s₀),
+  refine ⟨one_pos, meromorphicOn_apLaplaceSeries_of_summable_div hsum hdisc s₀ (mem_univ s₀),
     Fourier.bohrFourierCoeff f lam, (Fourier.mem_bohrSpectrum_iff f lam).mp hlam, ?_⟩
   have hlim : Tendsto (fun z : ℂ ↦ Fourier.bohrFourierCoeff f lam + (z - s₀) * g z)
       (𝓝[≠] s₀) (𝓝 (Fourier.bohrFourierCoeff f lam)) := by
@@ -724,16 +806,26 @@ theorem isPoleOfOrderAt_apLaplaceSeries {f : ℝ → ℂ}
   filter_upwards [nhdsWithin_le_nhds hEq, self_mem_nhdsWithin] with z hz hzne
   rw [hz, pow_one, mul_add, mul_div_cancel₀ _ (sub_ne_zero.mpr hzne)]
 
-/-- At every frequency $\lambda \in \mathbb{R}$, the residue of `apLaplaceSeries f` at $i \lambda$
-equals `Fourier.bohrFourierCoeff f lam`. -/
-theorem residue_apLaplaceSeries {f : ℝ → ℂ}
+/-- At each spectral frequency $\lambda \in \sigma(f)$, `apLaplaceSeries f` has a simple pole at
+$s = i \lambda$. -/
+theorem isPoleOfOrderAt_apLaplaceSeries {f : ℝ → ℂ}
     (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖)
+    (hdisc : ∀ R : ℝ, (Fourier.bohrSpectrum f ∩ Set.Icc (-R) R).Finite)
+    {lam : ℝ} (hlam : lam ∈ Fourier.bohrSpectrum f) :
+    Complex.IsPoleOfOrderAt (apLaplaceSeries f) ((lam : ℂ) * Complex.I) 1 :=
+  isPoleOfOrderAt_apLaplaceSeries_of_summable_div (summable_div_add_abs_of_summable hsum) hdisc hlam
+
+/-- At every frequency $\lambda \in \mathbb{R}$, the residue of `apLaplaceSeries f` at $i \lambda$
+equals `Fourier.bohrFourierCoeff f lam` under discrete Bohr spectrum and
+`Summable (fun lam ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))`. -/
+theorem residue_apLaplaceSeries_of_summable_div {f : ℝ → ℂ}
+    (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))
     (hdisc : ∀ R : ℝ, (Fourier.bohrSpectrum f ∩ Set.Icc (-R) R).Finite) (lam : ℝ) :
     TauCeti.Contour.residue (apLaplaceSeries f) ((lam : ℂ) * Complex.I) =
       Fourier.bohrFourierCoeff f lam := by
   let s₀ : ℂ := (lam : ℂ) * Complex.I
   by_cases hlam : lam ∈ Fourier.bohrSpectrum f
-  · obtain ⟨g, hg_an, hEq⟩ := exists_simplePole_decomp hsum hdisc hlam
+  · obtain ⟨g, hg_an, hEq⟩ := exists_simplePole_decomp_of_summable_div hsum hdisc hlam
     have hEqNE : apLaplaceSeries f =ᶠ[𝓝[≠] s₀]
         (fun s : ℂ ↦ Fourier.bohrFourierCoeff f lam / (s - s₀)) + g :=
       nhdsWithin_le_nhds hEq
@@ -753,97 +845,278 @@ theorem residue_apLaplaceSeries {f : ℝ → ℂ}
       exact hlam (him ▸ hμ)
     rw [hcoeff0]
     exact TauCeti.Contour.residue_eq_zero_of_analyticAt
-      (analyticAt_apLaplaceSeries hsum hdisc hs₀_not)
+      (analyticAt_apLaplaceSeries_of_summable_div hsum hdisc hs₀_not)
 
-private lemma tsum_eq_subtype_bohrSpectrum {f : ℝ → ℂ} (g : ℝ → ℂ)
-    (hg : ∀ lam : ℝ, Fourier.bohrFourierCoeff f lam = 0 → g lam = 0) :
-    (∑' lam : ℝ, g lam) = ∑' lam : ↥(Fourier.bohrSpectrum f), g lam.1 := by
-  refine (tsum_subtype_eq_of_support_subset fun lam hne ↦ ?_).symm
-  rw [Fourier.mem_bohrSpectrum_iff]
-  exact fun h0 ↦ hne (hg lam h0)
-
-private lemma setIntegral_cexp_neg_mul_eq {f : ℝ → ℂ}
-    (hf : Fourier.IsStepanoffAlmostPeriodic f)
+/-- At every frequency $\lambda \in \mathbb{R}$, the residue of `apLaplaceSeries f` at $i \lambda$
+equals `Fourier.bohrFourierCoeff f lam`. -/
+theorem residue_apLaplaceSeries {f : ℝ → ℂ}
     (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖)
-    {A : Set ℝ} (hA : MeasurableSet A) {s c : ℂ}
+    (hdisc : ∀ R : ℝ, (Fourier.bohrSpectrum f ∩ Set.Icc (-R) R).Finite) (lam : ℝ) :
+    TauCeti.Contour.residue (apLaplaceSeries f) ((lam : ℂ) * Complex.I) =
+      Fourier.bohrFourierCoeff f lam :=
+  residue_apLaplaceSeries_of_summable_div (summable_div_add_abs_of_summable hsum) hdisc lam
+
+private lemma norm_setIntegral_cexp_neg_mul_Ioi_le {g : ℝ → ℂ}
+    (hg : Fourier.IsStepanoffAlmostPeriodic g) {s : ℂ} (hs : 0 < s.re) :
+    ‖∫ t in Ioi (0 : ℝ), Complex.exp (-s * (t : ℂ)) * g t‖ ≤
+      ((1 - ENNReal.ofReal (Real.exp (-s.re)))⁻¹).toReal * Fourier.stepanoffNorm g := by
+  have hint := integrableOn_cexp_neg_mul_Ioi_of_stepanoff hg hs
+  have hr_lt_one : ENNReal.ofReal (Real.exp (-s.re)) < 1 := by
+    rw [← ENNReal.ofReal_one]
+    exact (ENNReal.ofReal_lt_ofReal_iff one_pos).mpr (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hs))
+  have hinv_ne_top : (1 - ENNReal.ofReal (Real.exp (-s.re)))⁻¹ ≠ ⊤ :=
+    (ENNReal.inv_lt_top.mpr (tsub_pos_iff_lt.mpr hr_lt_one)).ne
+  have hmul_ne_top :
+      (1 - ENNReal.ofReal (Real.exp (-s.re)))⁻¹ * Fourier.stepanoffENorm g ≠ ⊤ :=
+    ENNReal.mul_ne_top hinv_ne_top hg.stepanoffENorm_lt_top.ne
+  calc ‖∫ t in Ioi (0 : ℝ), Complex.exp (-s * (t : ℂ)) * g t‖
+      ≤ ∫ t in Ioi (0 : ℝ), ‖Complex.exp (-s * (t : ℂ)) * g t‖ :=
+        norm_integral_le_integral_norm _
+    _ = (∫⁻ t in Ioi (0 : ℝ), ‖Complex.exp (-s * (t : ℂ)) * g t‖ₑ).toReal :=
+        integral_norm_eq_lintegral_eNorm hint.aestronglyMeasurable
+    _ ≤ ((1 - ENNReal.ofReal (Real.exp (-s.re)))⁻¹ * Fourier.stepanoffENorm g).toReal :=
+        ENNReal.toReal_mono hmul_ne_top (lintegral_cexp_neg_mul_Ioi_le hs)
+    _ = ((1 - ENNReal.ofReal (Real.exp (-s.re)))⁻¹).toReal * Fourier.stepanoffNorm g := by
+        rw [ENNReal.toReal_mul, Fourier.stepanoffNorm_def]
+
+private lemma norm_setIntegral_cexp_neg_mul_Iic_le {g : ℝ → ℂ}
+    (hg : Fourier.IsStepanoffAlmostPeriodic g) {s : ℂ} (hs : s.re < 0) :
+    ‖∫ t in Iic (0 : ℝ), Complex.exp (-s * (t : ℂ)) * g t‖ ≤
+      ((1 - ENNReal.ofReal (Real.exp s.re))⁻¹).toReal * Fourier.stepanoffNorm g := by
+  have hint := integrableOn_cexp_neg_mul_Iic_of_stepanoff hg hs
+  have hmp : MeasurePreserving (fun t : ℝ ↦ -t) volume volume :=
+    Measure.measurePreserving_neg (volume : Measure ℝ)
+  have hemb : MeasurableEmbedding (fun t : ℝ ↦ -t) :=
+    (Homeomorph.neg ℝ).isClosedEmbedding.measurableEmbedding
+  have hpre : (fun t : ℝ ↦ -t) ⁻¹' Ioi (0 : ℝ) = Iio (0 : ℝ) := by ext t; simp
+  have hlint_eq :
+      ∫⁻ t in Iic (0 : ℝ), ‖Complex.exp (-s * (t : ℂ)) * g t‖ₑ =
+        ∫⁻ t in Ioi (0 : ℝ), ‖Complex.exp (-(-s) * (t : ℂ)) * g (-t)‖ₑ := by
+    rw [Measure.restrict_congr_set Iio_ae_eq_Iic.symm, ← hpre]
+    simpa [Complex.ofReal_neg, mul_neg, neg_mul] using
+      hmp.setLIntegral_comp_preimage_emb hemb
+        (fun u : ℝ ↦ ‖Complex.exp (-(-s) * (u : ℂ)) * g (-u)‖ₑ) (Ioi 0)
+  have hs' : 0 < (-s).re := by simpa using neg_pos.mpr hs
+  have hlint_le :
+      ∫⁻ t in Iic (0 : ℝ), ‖Complex.exp (-s * (t : ℂ)) * g t‖ₑ ≤
+        (1 - ENNReal.ofReal (Real.exp s.re))⁻¹ * Fourier.stepanoffENorm g := by
+    rw [hlint_eq]
+    calc ∫⁻ t in Ioi (0 : ℝ), ‖Complex.exp (-(-s) * (t : ℂ)) * g (-t)‖ₑ
+        ≤ (1 - ENNReal.ofReal (Real.exp (-(-s).re)))⁻¹ *
+            Fourier.stepanoffENorm (fun t : ℝ ↦ g (-t)) :=
+          lintegral_cexp_neg_mul_Ioi_le hs'
+      _ ≤ (1 - ENNReal.ofReal (Real.exp s.re))⁻¹ * Fourier.stepanoffENorm g := by
+          simp only [Complex.neg_re, neg_neg]
+          gcongr
+          exact stepanoffENorm_neg_arg_le
+  have hr_lt_one : ENNReal.ofReal (Real.exp s.re) < 1 := by
+    rw [← ENNReal.ofReal_one]
+    exact (ENNReal.ofReal_lt_ofReal_iff one_pos).mpr (Real.exp_lt_one_iff.mpr hs)
+  have hinv_ne_top : (1 - ENNReal.ofReal (Real.exp s.re))⁻¹ ≠ ⊤ :=
+    (ENNReal.inv_lt_top.mpr (tsub_pos_iff_lt.mpr hr_lt_one)).ne
+  have hmul_ne_top : (1 - ENNReal.ofReal (Real.exp s.re))⁻¹ * Fourier.stepanoffENorm g ≠ ⊤ :=
+    ENNReal.mul_ne_top hinv_ne_top hg.stepanoffENorm_lt_top.ne
+  calc ‖∫ t in Iic (0 : ℝ), Complex.exp (-s * (t : ℂ)) * g t‖
+      ≤ ∫ t in Iic (0 : ℝ), ‖Complex.exp (-s * (t : ℂ)) * g t‖ :=
+        norm_integral_le_integral_norm _
+    _ = (∫⁻ t in Iic (0 : ℝ), ‖Complex.exp (-s * (t : ℂ)) * g t‖ₑ).toReal :=
+        integral_norm_eq_lintegral_eNorm hint.aestronglyMeasurable
+    _ ≤ ((1 - ENNReal.ofReal (Real.exp s.re))⁻¹ * Fourier.stepanoffENorm g).toReal :=
+        ENNReal.toReal_mono hmul_ne_top hlint_le
+    _ = ((1 - ENNReal.ofReal (Real.exp s.re))⁻¹).toReal * Fourier.stepanoffNorm g := by
+        rw [ENNReal.toReal_mul, Fourier.stepanoffNorm_def]
+
+private lemma setIntegral_cexp_neg_mul_eq_of_summable_div {f : ℝ → ℂ}
+    (hf : Fourier.IsStepanoffAlmostPeriodic f)
+    (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))
+    {A : Set ℝ} (hA : MeasurableSet A) {s c : ℂ} (hs_re : s.re ≠ 0)
+    (hf_int : IntegrableOn (fun t : ℝ ↦ Complex.exp (-s * (t : ℂ)) * f t) A volume)
     (hre_int : IntegrableOn (fun t : ℝ ↦ Real.exp (-s.re * t)) A volume)
+    (hnorm_bd : ∃ K : ℝ, ∀ g : ℝ → ℂ, Fourier.IsStepanoffAlmostPeriodic g →
+      ‖∫ t in A, Complex.exp (-s * (t : ℂ)) * g t‖ ≤ K * Fourier.stepanoffNorm g)
     (heval : ∀ lam : ℝ,
       c * (∫ t in A, Complex.exp (-(s - (lam : ℂ) * Complex.I) * (t : ℂ))) =
         (s - (lam : ℂ) * Complex.I)⁻¹) :
     c * (∫ t in A, Complex.exp (-s * (t : ℂ)) * f t) = apLaplaceSeries f s := by
   let a : ℝ → ℂ := Fourier.bohrFourierCoeff f
-  let g : ℝ → ℂ := fun t ↦ ∑' lam : ℝ, a lam * Complex.exp ((lam : ℂ) * Complex.I * (t : ℂ))
-  have hcongr : ∫ t in A, Complex.exp (-s * (t : ℂ)) * f t =
-      ∫ t in A, Complex.exp (-s * (t : ℂ)) * g t := by
-    refine setIntegral_congr_ae hA ?_
-    filter_upwards [ae_eq_bohrFourierSeries hf hsum] with t ht _
-    rw [ht]
-  rw [hcongr]
-  have : Countable ↥(Fourier.bohrSpectrum f) := hf.countable_bohrSpectrum.to_subtype
-  let F : ↥(Fourier.bohrSpectrum f) → ℝ → ℂ := fun lam t ↦
-    a lam.1 * Complex.exp (-(s - (lam.1 : ℂ) * Complex.I) * (t : ℂ))
-  have hnorm_F (lam : ↥(Fourier.bohrSpectrum f)) (t : ℝ) :
-      ‖F lam t‖ = ‖a lam.1‖ * Real.exp (-s.re * t) := by
-    rw [norm_mul, Complex.norm_exp]
-    have hre : (-(s - (lam.1 : ℂ) * Complex.I) * (t : ℂ)).re = -s.re * t := by simp
-    rw [hre]
-  have hF_int (lam : ↥(Fourier.bohrSpectrum f)) : Integrable (F lam) (volume.restrict A) := by
-    refine Integrable.mono' (hre_int.const_mul ‖a lam.1‖)
-      (by fun_prop : Continuous (F lam)).aestronglyMeasurable ?_
+  obtain ⟨F, k, hk_prop, htend_norm⟩ := hf.exists_bochnerFejer_seq
+  let S : ℕ → ℝ → ℂ := fun N ↦
+    Fourier.trigPolynomial (F N) (fun lam ↦ ((k N lam : ℝ) : ℂ) • a lam)
+  have hS_int (N : ℕ) :
+      IntegrableOn (fun t : ℝ ↦ Complex.exp (-s * (t : ℂ)) * S N t) A volume := by
+    have hS_bd : ∃ M : ℝ, ∀ t : ℝ, ‖S N t‖ ≤ M := by
+      refine ⟨∑ lam ∈ F N, ‖((k N lam : ℝ) : ℂ) • a lam‖, fun t ↦ ?_⟩
+      dsimp [S]
+      rw [Fourier.trigPolynomial_apply]
+      refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun lam _ ↦ ?_)
+      rw [norm_smul, Complex.norm_exp]
+      have hre : ((lam : ℂ) * Complex.I * (t : ℂ)).re = 0 := by simp [mul_assoc]
+      rw [hre, Real.exp_zero, one_mul]
+    obtain ⟨M, hM⟩ := hS_bd
+    have hcont : Continuous fun t : ℝ ↦ Complex.exp (-s * (t : ℂ)) * S N t :=
+      (by fun_prop : Continuous fun t : ℝ ↦ Complex.exp (-s * (t : ℂ))).mul
+        (Fourier.continuous_trigPolynomial _ _)
+    refine (hre_int.const_mul M).mono' hcont.aestronglyMeasurable.restrict ?_
     filter_upwards with t
-    exact (hnorm_F lam t).le
-  have hF_norm_sum :
-      Summable fun lam : ↥(Fourier.bohrSpectrum f) ↦ ∫ t in A, ‖F lam t‖ := by
-    have heq (lam : ↥(Fourier.bohrSpectrum f)) :
-        ∫ t in A, ‖F lam t‖ = ‖a lam.1‖ * ∫ t in A, Real.exp (-s.re * t) := by
-      simp_rw [hnorm_F, integral_const_mul]
-    simp_rw [heq]
-    exact (hsum.comp_injective Subtype.coe_injective).mul_right _
-  have hintegrand : (fun t : ℝ ↦ Complex.exp (-s * (t : ℂ)) * g t) =
-      fun t : ℝ ↦ ∑' lam : ↥(Fourier.bohrSpectrum f), F lam t := by
-    ext t
-    have hg_sub : g t = ∑' lam : ↥(Fourier.bohrSpectrum f),
-        a lam.1 * Complex.exp ((lam.1 : ℂ) * Complex.I * (t : ℂ)) :=
-      tsum_eq_subtype_bohrSpectrum _ fun lam h0 ↦ by simp [a, h0]
-    rw [hg_sub, ← tsum_mul_left]
-    refine tsum_congr fun lam ↦ ?_
-    dsimp [F]
-    rw [mul_left_comm, ← Complex.exp_add]
-    congr 2
-    ring
-  have hap_sub : apLaplaceSeries f s =
-      ∑' lam : ↥(Fourier.bohrSpectrum f), a lam.1 / (s - (lam.1 : ℂ) * Complex.I) := by
+    rw [norm_mul, Complex.norm_exp]
+    have hre : (-s * (t : ℂ)).re = -s.re * t := by simp
+    rw [hre, mul_comm M]
+    exact mul_le_mul_of_nonneg_left (hM t) (Real.exp_pos _).le
+  have hS_eval (N : ℕ) :
+      c * (∫ t in A, Complex.exp (-s * (t : ℂ)) * S N t) =
+        ∑' lam : ℝ, ((k N lam : ℝ) : ℂ) * (a lam / (s - (lam : ℂ) * Complex.I)) := by
+    have hterm_int (lam : ℝ) :
+        IntegrableOn (fun t : ℝ ↦
+          ((k N lam : ℝ) : ℂ) * a lam * Complex.exp (-(s - (lam : ℂ) * Complex.I) * (t : ℂ)))
+          A volume := by
+      refine (hre_int.const_mul ‖((k N lam : ℝ) : ℂ) * a lam‖).mono'
+        (by fun_prop : Continuous _).aestronglyMeasurable.restrict ?_
+      filter_upwards with t
+      rw [norm_mul, Complex.norm_exp]
+      have hre : (-(s - (lam : ℂ) * Complex.I) * (t : ℂ)).re = -s.re * t := by simp
+      rw [hre, mul_comm ‖_‖]
+    have hrew : (fun t : ℝ ↦ Complex.exp (-s * (t : ℂ)) * S N t) =
+        fun t : ℝ ↦ ∑ lam ∈ F N,
+          ((k N lam : ℝ) : ℂ) * a lam *
+            Complex.exp (-(s - (lam : ℂ) * Complex.I) * (t : ℂ)) := by
+      ext t
+      dsimp [S]
+      rw [Fourier.trigPolynomial_complex_apply, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun lam _ ↦ ?_
+      rw [mul_left_comm, ← Complex.exp_add]
+      congr 2
+      ring
+    rw [hrew, MeasureTheory.integral_finsetSum _ fun lam _ ↦ hterm_int lam, Finset.mul_sum]
+    have hsum_eq :
+        (∑ lam ∈ F N, c * ∫ t in A,
+          ((k N lam : ℝ) : ℂ) * a lam *
+            Complex.exp (-(s - (lam : ℂ) * Complex.I) * (t : ℂ))) =
+          ∑ lam ∈ F N, ((k N lam : ℝ) : ℂ) * (a lam / (s - (lam : ℂ) * Complex.I)) := by
+      refine Finset.sum_congr rfl fun lam _ ↦ ?_
+      rw [integral_const_mul, mul_left_comm, heval lam]
+      ring
+    rw [hsum_eq, tsum_eq_sum (s := F N) fun lam hlam ↦ ?_]
+    simp [(hk_prop N).2.2 lam hlam]
+  have htend_int :
+      Tendsto (fun N : ℕ ↦ c * ∫ t in A, Complex.exp (-s * (t : ℂ)) * S N t)
+        atTop (𝓝 (c * ∫ t in A, Complex.exp (-s * (t : ℂ)) * f t)) := by
+    obtain ⟨K, hK⟩ := hnorm_bd
+    have hK_lim : Tendsto (fun N : ℕ ↦ K * Fourier.stepanoffNorm (f - S N)) atTop (𝓝 0) := by
+      have heq : (fun N : ℕ ↦ K * Fourier.stepanoffNorm (f - S N)) = fun N : ℕ ↦
+          K * Fourier.stepanoffNorm (fun t : ℝ ↦
+            f t - Fourier.trigPolynomial (F N) (fun lam ↦ ((k N lam : ℝ) : ℂ) • a lam) t) := by
+        ext N; congr 2
+      rw [heq]
+      simpa only [mul_zero] using htend_norm.const_mul K
+    have hdiff_zero :
+        Tendsto (fun N : ℕ ↦ ‖∫ t in A, Complex.exp (-s * (t : ℂ)) * (f t - S N t)‖)
+          atTop (𝓝 0) := by
+      refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hK_lim
+        (fun _ ↦ norm_nonneg _)
+        (fun N ↦ hK (f - S N) (hf.sub (Fourier.isStepanoffAlmostPeriodic_trigPolynomial _ _)))
+    have hsub_zero :
+        Tendsto (fun N : ℕ ↦
+          (∫ t in A, Complex.exp (-s * (t : ℂ)) * f t) -
+            (∫ t in A, Complex.exp (-s * (t : ℂ)) * S N t)) atTop (𝓝 0) := by
+      refine (tendsto_zero_iff_norm_tendsto_zero.mpr hdiff_zero).congr fun N ↦ ?_
+      rw [← integral_sub hf_int (hS_int N)]
+      exact setIntegral_congr_fun hA fun t _ ↦ by ring
+    have hS_tend :
+        Tendsto (fun N : ℕ ↦ ∫ t in A, Complex.exp (-s * (t : ℂ)) * S N t)
+          atTop (𝓝 (∫ t in A, Complex.exp (-s * (t : ℂ)) * f t)) := by
+      have hsub' : Tendsto (fun N : ℕ ↦
+          (∫ t in A, Complex.exp (-s * (t : ℂ)) * f t) -
+            ((∫ t in A, Complex.exp (-s * (t : ℂ)) * f t) -
+              (∫ t in A, Complex.exp (-s * (t : ℂ)) * S N t))) atTop
+          (𝓝 ((∫ t in A, Complex.exp (-s * (t : ℂ)) * f t) - 0)) :=
+        tendsto_const_nhds.sub hsub_zero
+      simpa only [sub_sub_cancel, sub_zero] using hsub'
+    exact hS_tend.const_mul c
+  have htend_series :
+      Tendsto (fun N : ℕ ↦
+        ∑' lam : ℝ, ((k N lam : ℝ) : ℂ) * (a lam / (s - (lam : ℂ) * Complex.I)))
+        atTop (𝓝 (apLaplaceSeries f s)) := by
     rw [apLaplaceSeries_apply]
-    exact tsum_eq_subtype_bohrSpectrum _ fun lam h0 ↦ by simp [h0]
-  rw [hintegrand, ← integral_tsum_of_summable_integral_norm hF_int hF_norm_sum,
-    ← tsum_mul_left, hap_sub]
-  refine tsum_congr fun lam ↦ ?_
-  dsimp [F, a]
-  rw [integral_const_mul, mul_left_comm, heval lam.1, div_eq_mul_inv]
+    refine tendsto_tsum_of_dominated_convergence
+      (bound := fun lam ↦ ((1 + |s.im|) / |s.re| + 1) * (‖a lam‖ / (1 + |lam|)))
+      (hsum.mul_left _) (fun lam ↦ ?_) (Eventually.of_forall fun N lam ↦ ?_)
+    · have hk_lim : Tendsto (fun N : ℕ ↦ ((k N lam : ℝ) : ℂ) * a lam) atTop (𝓝 (a lam)) := by
+        refine tendsto_iff_norm_sub_tendsto_zero.mpr ?_
+        refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds htend_norm
+          (fun _ ↦ norm_nonneg _) (fun N ↦ ?_)
+        have hcoeff_sub : Fourier.bohrFourierCoeff (f - S N) lam =
+            a lam - ((k N lam : ℝ) : ℂ) * a lam := by
+          rw [hf.bohrFourierCoeff_sub (Fourier.isStepanoffAlmostPeriodic_trigPolynomial _ _) lam,
+            Fourier.bohrFourierCoeff_trigPolynomial]
+          by_cases hmem : lam ∈ F N
+          · simp [a, hmem]
+          · simp [a, hmem, (hk_prop N).2.2 lam hmem]
+        have hbd := (hf.sub (Fourier.isStepanoffAlmostPeriodic_trigPolynomial (F N)
+          (fun mu ↦ ((k N mu : ℝ) : ℂ) • a mu))).norm_bohrFourierCoeff_le_stepanoffNorm lam
+        rwa [hcoeff_sub, norm_sub_rev] at hbd
+      simpa only [mul_div_assoc'] using hk_lim.div_const (s - (lam : ℂ) * Complex.I)
+    · have hk_norm : ‖((k N lam : ℝ) : ℂ)‖ ≤ 1 := by
+        rw [Complex.norm_real, Real.norm_of_nonneg ((hk_prop N).2.1 lam).1]
+        exact ((hk_prop N).2.1 lam).2
+      rw [norm_mul]
+      exact (mul_le_of_le_one_left (norm_nonneg _) hk_norm).trans
+        (norm_div_sub_mul_I_le_of_re_ne_zero hs_re lam)
+  exact tendsto_nhds_unique htend_int (htend_series.congr fun N ↦ (hS_eval N).symm)
 
-private lemma integral_Ioi_cexp_neg_mul_apSeries {f : ℝ → ℂ}
+private lemma integral_Ioi_cexp_neg_mul_apSeries_of_summable_div {f : ℝ → ℂ}
     (hf : Fourier.IsStepanoffAlmostPeriodic f)
-    (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖)
+    (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))
     {s : ℂ} (hs : 0 < s.re) :
     (∫ t in Ioi (0 : ℝ), Complex.exp (-s * (t : ℂ)) * f t) = apLaplaceSeries f s := by
-  simpa only [one_mul] using setIntegral_cexp_neg_mul_eq hf hsum measurableSet_Ioi (c := 1)
-    (integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hs) 0) fun lam ↦ by
+  simpa only [one_mul] using setIntegral_cexp_neg_mul_eq_of_summable_div hf hsum measurableSet_Ioi
+    (c := 1) hs.ne' (integrableOn_cexp_neg_mul_Ioi_of_stepanoff hf hs)
+    (integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hs) 0)
+    ⟨_, fun _ hg ↦ norm_setIntegral_cexp_neg_mul_Ioi_le hg hs⟩ fun lam ↦ by
       have hre : (-(s - (lam : ℂ) * Complex.I)).re < 0 := by simp [hs]
       rw [one_mul, integral_exp_mul_complex_Ioi hre 0]
       simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero]
       rw [neg_div_neg_eq, one_div]
 
-private lemma neg_integral_Iic_cexp_neg_mul_apSeries {f : ℝ → ℂ}
+private lemma neg_integral_Iic_cexp_neg_mul_apSeries_of_summable_div {f : ℝ → ℂ}
     (hf : Fourier.IsStepanoffAlmostPeriodic f)
-    (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖)
+    (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))
     {s : ℂ} (hs : s.re < 0) :
     (-∫ t in Iic (0 : ℝ), Complex.exp (-s * (t : ℂ)) * f t) = apLaplaceSeries f s := by
-  simpa only [neg_one_mul] using setIntegral_cexp_neg_mul_eq hf hsum measurableSet_Iic (c := -1)
-    (integrableOn_exp_mul_Iic (neg_pos.mpr hs) 0) fun lam ↦ by
+  simpa only [neg_one_mul] using setIntegral_cexp_neg_mul_eq_of_summable_div hf hsum
+    measurableSet_Iic (c := -1) hs.ne (integrableOn_cexp_neg_mul_Iic_of_stepanoff hf hs)
+    (integrableOn_exp_mul_Iic (neg_pos.mpr hs) 0)
+    ⟨_, fun _ hg ↦ norm_setIntegral_cexp_neg_mul_Iic_le hg hs⟩ fun lam ↦ by
       have hre : 0 < (-(s - (lam : ℂ) * Complex.I)).re := by simp [hs]
       rw [neg_one_mul, integral_exp_mul_complex_Iic hre 0]
       simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero]
       rw [div_neg, neg_neg, one_div]
+
+/-- **Repaired Laplace-pair theorem for Stepanoff almost periodic functions** (repaired
+L765–773): assuming discrete Bohr spectrum and
+`Summable (fun lam ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))`, `(apLeftFn f, apRightFn f)`
+forms an absolutely continuous Laplace pair for `apLaplaceSeries f` on
+$\Omega_{-\infty, \infty} = \mathbb{C}$ with separatrix $\mathrm{Re}\,s = 0$. -/
+theorem isAbsContLaplacePair_apLaplaceSeries_of_summable_div {f : ℝ → ℂ}
+    (hf : Fourier.IsStepanoffAlmostPeriodic f)
+    (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))
+    (hdisc : ∀ R : ℝ, (Fourier.bohrSpectrum f ∩ Set.Icc (-R) R).Finite) :
+    IsAbsContLaplacePair (apLaplaceSeries f) (apLeftFn f) (apRightFn f) ⊥ 0 ⊤ where
+  hac := EReal.bot_lt_coe 0
+  hcb := EReal.coe_lt_top 0
+  meromorphicOn := fun s _ ↦
+    meromorphicOn_apLaplaceSeries_of_summable_div hsum hdisc s (mem_univ s)
+  locInt_left := locallyIntegrable_apLeftFn hf.locallyIntegrable
+  locInt_right := locallyIntegrable_apRightFn hf.locallyIntegrable
+  rep_left := fun s hs ↦ by
+    rw [mem_verticalStrip_iff] at hs
+    have hs_neg : s.re < 0 := EReal.coe_lt_coe_iff.mp hs.2
+    rw [← neg_integral_Iic_cexp_neg_mul_apSeries_of_summable_div hf hsum hs_neg]
+    exact tendsto_bilateral_cexp_apLeftFn hf hs_neg
+  rep_right := fun s hs ↦ by
+    rw [mem_verticalStrip_iff] at hs
+    have hs_pos : 0 < s.re := EReal.coe_lt_coe_iff.mp hs.1
+    rw [← integral_Ioi_cexp_neg_mul_apSeries_of_summable_div hf hsum hs_pos]
+    exact tendsto_bilateral_cexp_apRightFn hf hs_pos
 
 /-- **Repaired Laplace-pair theorem for Stepanoff almost periodic functions** (repaired
 L765–773): assuming discrete Bohr spectrum and absolutely summable Bohr–Fourier coefficients,
@@ -853,22 +1126,40 @@ theorem isAbsContLaplacePair_apLaplaceSeries {f : ℝ → ℂ}
     (hf : Fourier.IsStepanoffAlmostPeriodic f)
     (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖)
     (hdisc : ∀ R : ℝ, (Fourier.bohrSpectrum f ∩ Set.Icc (-R) R).Finite) :
-    IsAbsContLaplacePair (apLaplaceSeries f) (apLeftFn f) (apRightFn f) ⊥ 0 ⊤ where
-  hac := EReal.bot_lt_coe 0
-  hcb := EReal.coe_lt_top 0
-  meromorphicOn := fun s _ ↦ meromorphicOn_apLaplaceSeries hsum hdisc s (mem_univ s)
-  locInt_left := locallyIntegrable_apLeftFn hf.locallyIntegrable
-  locInt_right := locallyIntegrable_apRightFn hf.locallyIntegrable
-  rep_left := fun s hs ↦ by
-    rw [mem_verticalStrip_iff] at hs
-    have hs_neg : s.re < 0 := EReal.coe_lt_coe_iff.mp hs.2
-    rw [← neg_integral_Iic_cexp_neg_mul_apSeries hf hsum hs_neg]
-    exact tendsto_bilateral_cexp_apLeftFn hf hs_neg
-  rep_right := fun s hs ↦ by
-    rw [mem_verticalStrip_iff] at hs
-    have hs_pos : 0 < s.re := EReal.coe_lt_coe_iff.mp hs.1
-    rw [← integral_Ioi_cexp_neg_mul_apSeries hf hsum hs_pos]
-    exact tendsto_bilateral_cexp_apRightFn hf hs_pos
+    IsAbsContLaplacePair (apLaplaceSeries f) (apLeftFn f) (apRightFn f) ⊥ 0 ⊤ :=
+  isAbsContLaplacePair_apLaplaceSeries_of_summable_div hf
+    (summable_div_add_abs_of_summable hsum) hdisc
+
+/-- **Sharp combined repaired `ex:almostperiodic` theorem**: for a Stepanoff almost periodic
+function $f$ with discrete Bohr spectrum and
+`Summable (fun lam ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))`, `apLaplaceSeries f` forms
+an absolutely continuous Laplace pair `(apLeftFn f, apRightFn f)` on $\mathbb{C}$ with separatrix
+$\mathrm{Re}\,s = 0$, is analytic off $\{i \lambda : \lambda \in \sigma(f)\}$, has simple poles
+with residue `Fourier.bohrFourierCoeff f lam` at each $s = i \lambda$ ($\lambda \in \sigma(f)$),
+and satisfies `exists_bochnerFejer_transition_seq` in `Fourier.stepanoffNorm`. -/
+theorem stepanoff_almostPeriodic_laplacePair_of_summable_div {f : ℝ → ℂ}
+    (hf : Fourier.IsStepanoffAlmostPeriodic f)
+    (hsum : Summable fun lam : ℝ ↦ ‖Fourier.bohrFourierCoeff f lam‖ / (1 + |lam|))
+    (hdisc : ∀ R : ℝ, (Fourier.bohrSpectrum f ∩ Set.Icc (-R) R).Finite) :
+    IsAbsContLaplacePair (apLaplaceSeries f) (apLeftFn f) (apRightFn f) ⊥ 0 ⊤ ∧
+      AnalyticOnNhd ℂ (apLaplaceSeries f)
+        {z : ℂ | ∃ lam ∈ Fourier.bohrSpectrum f, z = (lam : ℂ) * Complex.I}ᶜ ∧
+      (∀ lam ∈ Fourier.bohrSpectrum f,
+        Complex.IsPoleOfOrderAt (apLaplaceSeries f) ((lam : ℂ) * Complex.I) 1 ∧
+          TauCeti.Contour.residue (apLaplaceSeries f) ((lam : ℂ) * Complex.I) =
+            Fourier.bohrFourierCoeff f lam) ∧
+      ∃ (F : ℕ → Finset ℝ) (k : ℕ → ℝ → ℝ),
+        (∀ N : ℕ, (↑(F N) ⊆ Fourier.bohrSpectrum f) ∧ (∀ lam, 0 ≤ k N lam ∧ k N lam ≤ 1) ∧
+          (∀ lam ∉ F N, k N lam = 0)) ∧
+        Tendsto (fun N : ℕ ↦ Fourier.stepanoffNorm (fun t : ℝ ↦
+          (apRightFn f t - apLeftFn f t) -
+            ∑ lam ∈ F N, ((k N lam : ℝ) : ℂ) * Fourier.bohrFourierCoeff f lam *
+              Complex.exp ((lam : ℂ) * Complex.I * (t : ℂ)))) atTop (𝓝 0) :=
+  ⟨isAbsContLaplacePair_apLaplaceSeries_of_summable_div hf hsum hdisc,
+    analyticOnNhd_apLaplaceSeries_of_summable_div hsum hdisc,
+    fun lam hlam ↦ ⟨isPoleOfOrderAt_apLaplaceSeries_of_summable_div hsum hdisc hlam,
+      residue_apLaplaceSeries_of_summable_div hsum hdisc lam⟩,
+    exists_bochnerFejer_transition_seq hf⟩
 
 /-- **Combined repaired `ex:almostperiodic` theorem**: for a Stepanoff almost periodic function $f$
 with discrete spectrum and summable Bohr–Fourier coefficients, `apLaplaceSeries f` forms a

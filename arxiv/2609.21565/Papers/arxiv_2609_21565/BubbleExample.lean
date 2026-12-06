@@ -57,14 +57,14 @@ six-agent filter-bubble formation example (including Figure 1) from Section 4.3 
 ## Source correspondence
 
 - `main.tex`:
-  - Section 4.3 (, Figure 1 )
+  - Section 4.3 (Eq. (4.8), Figure 1)
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_21565
 
@@ -78,7 +78,7 @@ section HammingProfileDist
 $\delta_{\mathrm{H}}(S, T) = \frac{|S \setminus T| + |T \setminus S|}{|P|}$
 on attitude profiles $S, T \subseteq P$ for a finite proposition set $P$ (normalized over nonempty
 $P$). -/
-noncomputable def hammingProfileDist {P : Type uP} [Fintype P]
+@[expose] noncomputable def hammingProfileDist {P : Type uP} [Fintype P]
     (S T : Set P) : ℝ := by
   classical
   exact (((S.toFinset \ T.toFinset).card + (T.toFinset \ S.toFinset).card : ℕ) : ℝ) /
@@ -159,19 +159,19 @@ section InitialSixAgentModel
 
 /-- Bubble nominal set $I = \{i_1, i_2, i_3\}$ encoded as $\{0, 1, 2\} \subseteq \mathrm{Fin}\ 6$.
 -/
-def exampleGroup : Finset (Fin 6) := {0, 1, 2}
+@[expose] def exampleGroup : Finset (Fin 6) := {0, 1, 2}
 
 /-- Definitional expansion of `exampleGroup`. -/
 lemma exampleGroup_def : exampleGroup = ({0, 1, 2} : Finset (Fin 6)) := rfl
 
 /-- Cohesion threshold $\varepsilon = \frac{1}{3} \in G$ for resolution $m = 3$. -/
-def exampleEps : ThresholdGrid 3 := ThresholdGrid.ofNatLe 3 1 (by decide)
+@[expose] def exampleEps : ThresholdGrid 3 := ThresholdGrid.ofNatLe 3 1 (by decide)
 
 /-- Definitional expansion of `exampleEps`. -/
 lemma exampleEps_def : exampleEps = ThresholdGrid.ofNatLe 3 1 (by decide) := rfl
 
 /-- Separation threshold $\eta = \frac{2}{3} \in G$ for resolution $m = 3$. -/
-def exampleEta : ThresholdGrid 3 := ThresholdGrid.ofNatLe 3 2 (by decide)
+@[expose] def exampleEta : ThresholdGrid 3 := ThresholdGrid.ofNatLe 3 2 (by decide)
 
 /-- Definitional expansion of `exampleEta`. -/
 lemma exampleEta_def : exampleEta = ThresholdGrid.ofNatLe 3 2 (by decide) := rfl
@@ -187,7 +187,7 @@ theorem exampleEps_lt_exampleEta : exampleEps < exampleEta := by
 
 /-- Initial atomic valuation $V$ assigning profiles $100, 010, 001, 110, 101, 011$ (in order
 $p_1, p_2, p_3$) to agents $a_1, \dots, a_6$. -/
-def exampleValAtom : Fin 3 → Set (Fin 6)
+@[expose] def exampleValAtom : Fin 3 → Set (Fin 6)
   | 0 => {0, 3, 4}
   | 1 => {1, 3, 5}
   | 2 => {2, 4, 5}
@@ -203,7 +203,7 @@ def exampleValAtom : Fin 3 → Set (Fin 6)
 
 /-- Initial network model $M$ for the six-agent example under the normalized Hamming distance
 $\delta_{\mathrm{H}}$. -/
-noncomputable def exampleModel : StaticModel (Fin 3) (Fin 6) 3 :=
+@[expose] noncomputable def exampleModel : StaticModel (Fin 3) (Fin 6) 3 :=
   StaticModel.ofAttitude (Fin 6) (Equiv.refl _) exampleValAtom hammingProfileDist
 
 /-- Definitional expansion of `exampleModel`. -/
@@ -330,14 +330,14 @@ end InitialSixAgentModel
 section ExampleFeedModel
 
 /-- Preconditions for the concrete four-event feed model $\mathcal{F}$. -/
-def examplePre : Fin 4 → StaticFormula (Fin 3) (Fin 6) 3
+@[expose] def examplePre : Fin 4 → StaticFormula (Fin 3) (Fin 6) 3
   | 0 => .nom 0
   | 1 => .nom 1
   | 2 => .nom 2
   | 3 => ((StaticFormula.nom 3).or (.nom 4)).or (.nom 5)
 
 /-- Postconditions for the concrete four-event feed model $\mathcal{F}$. -/
-noncomputable def examplePost : Fin 4 → Fin 3 → StaticFormula (Fin 3) (Fin 6) 3
+@[expose] noncomputable def examplePost : Fin 4 → Fin 3 → StaticFormula (Fin 3) (Fin 6) 3
   | 0, 0 => StaticFormula.top
   | 0, 1 => StaticFormula.bot
   | 0, 2 => .atom 2
@@ -354,7 +354,7 @@ noncomputable def examplePost : Fin 4 → Fin 3 → StaticFormula (Fin 3) (Fin 6
       ((StaticFormula.and (.atom 0) (.atom 2)).or (.and (.atom 1) (.atom 2)))
 
 /-- Feed specification $\mathcal{F} = (E, \pre, \post)$ with four events $e_0, e_1, e_2, e_3$. -/
-noncomputable def exampleFeedSpec : FeedSpec (Fin 3) (Fin 6) 3 where
+@[expose] noncomputable def exampleFeedSpec : FeedSpec (Fin 3) (Fin 6) 3 where
   Event := Fin 4
   fintypeEvent := inferInstance
   defaultEvent := 0
@@ -392,7 +392,7 @@ theorem exampleFeed_isFeedModel : IsFeedModel exampleFeedSpec where
       fin_cases k <;> simp [exampleFeedSpec_pre_def, examplePre] at h₁ h₂
 
 /-- The concrete four-event feed model $\mathcal{F}$. -/
-noncomputable def exampleFeed : FeedModel (Fin 3) (Fin 6) 3 :=
+@[expose] noncomputable def exampleFeed : FeedModel (Fin 3) (Fin 6) 3 :=
   ⟨exampleFeedSpec, exampleFeed_isFeedModel⟩
 
 /-- Definitional expansion of `exampleFeed`. -/

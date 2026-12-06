@@ -27,7 +27,7 @@ https://arxiv.org/abs/2607.12715v1).
 
 ## Main declarations
 
-All declarations live in `namespace Papers.«arxiv-2607.12715»`:
+All declarations live in `namespace Papers.arxiv_2607_12715`:
 
 * Discrete gradient flows: `discreteGradFlowField`, `dpacField`, `dchField`,
   `dpacField_steadyState_equiv`, `wMean_eq_of_discreteGradFlow`,
@@ -47,26 +47,26 @@ All declarations live in `namespace Papers.«arxiv-2607.12715»`:
 
 ## Source correspondence
 
-* Section 2, `\eqref{D-PAC}`--`\eqref{D-CH}`, steady-state equivalence, energy dissipation:
+* Section 2, Eqs. (4)--(5), steady-state equivalence, energy dissipation:
   `discreteGradFlowField`, `dpacField`, `dchField`, `dpacField_steadyState_equiv`,
   `wMean_eq_of_discreteGradFlow`, `hasDerivAt_comp_discreteGradFlow`,
   `antitone_comp_discreteGradFlow`.
-* Section 2.1, `\eqref{HIOSD}`: `hisdReflection`, `hisdVecProj`, `hisdUField`, `hisdVField`,
+* Section 2.1, Eq. (7): `hisdReflection`, `hisdVecProj`, `hisdUField`, `hisdVField`,
   `hisdField`.
-* Section 2.1, `\eqref{raylei-quotient}`--`\eqref{v_d_eps}`: `rayleighQuotient`,
+* Section 2.1, Eqs. (9)--(13): `rayleighQuotient`,
   `rayleighLagrangian`, `rayleighLagrangianGrad`, `fderiv_rayleighLagrangian_apply_eq_aInner`,
   `lagrangeMultipliers_of_unnormalized_eq`, `lagrangeMultipliers_of_normalized_eq`,
   `cgisdVField_satisfies_orthogonality_deriv`.
-* Section 2.1, `\eqref{GiSD}` & Remark 1 (`\label{PSD}`): `cgisdReflection`, `cgisdVecProj`,
-  `cgisdReflection_sq`, `cgisdUField`, `cgisdVField`, `cgisdField`, `psdReflection`, `psdVecProj`,
-  `psdUField`, `psdVField`, `psdField`, `psdField_eq_cgisdField_massProj`,
-  `v_mem_zeroMeanSubspace_of_cgisdV`, `wMean_eq_of_cgisd`, `aInner_v_eq_delta_of_cgisd`,
-  `cgisd_trajectory_invariants`.
-* Section 2.2, `\eqref{M-GiSD}`: `mgisdUField`, `mgisdField`, `wMean_sub_eq_exp_of_mgisd`,
+* Section 2.1, Eq. (14) & Remark 1 (`cas-sc-template.tex:436-437`): `cgisdReflection`,
+  `cgisdVecProj`, `cgisdReflection_sq`, `cgisdUField`, `cgisdVField`, `cgisdField`,
+  `psdReflection`, `psdVecProj`, `psdUField`, `psdVField`, `psdField`,
+  `psdField_eq_cgisdField_massProj`, `v_mem_zeroMeanSubspace_of_cgisdV`, `wMean_eq_of_cgisd`,
+  `aInner_v_eq_delta_of_cgisd`, `cgisd_trajectory_invariants`.
+* Section 2.2, Eq. (15): `mgisdUField`, `mgisdField`, `wMean_sub_eq_exp_of_mgisd`,
   `mgisdField_eq_cgisdField_along_trajectory`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,7 +90,7 @@ def wMeanCLM (w : ι → ℝ) : EuclideanSpace ℝ ι →L[ℝ] ℝ :=
     EuclideanSpace ℝ ι →ₗ[ℝ] ℝ).toContinuousLinearMap
 
 @[simp, grind =]
-theorem wMeanCLM_apply (w : ι → ℝ) (u : EuclideanSpace ℝ ι) : wMeanCLM w u = wMean w u := rfl
+theorem wMeanCLM_apply (w : ι → ℝ) (u : EuclideanSpace ℝ ι) : wMeanCLM w u = wMean w u := by rfl
 
 private def wInnerBilin (w : ι → ℝ) :
     EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι →L[ℝ] ℝ :=
@@ -167,11 +167,11 @@ private theorem continuousOn_aInner_aHessian [DecidableEq ι]
       fun i ↦ (happ.clm_apply continuousWithinAt_const).div_const (w i)
     exact ((PiLp.continuous_toLp 2 (fun _ : ι ↦ ℝ)).continuousAt.comp_continuousWithinAt
       (continuousWithinAt_pi.mpr hcoord)).congr
-      (fun s _ ↦ (wHessian_def w F (u s) (massProj w (y s))).symm)
-      (wHessian_def w F (u t) (massProj w (y t))).symm
+      (fun s _ ↦ wHessian_def w F (u s) (massProj w (y s)))
+      (wHessian_def w F (u t) (massProj w (y t)))
   have haH : ContinuousOn (fun t ↦ aHessian w A F (u t) (massProj w (y t))) J :=
     (A.continuous.comp_continuousOn hwH).congr fun t _ ↦
-      (aHessian_apply w A F (u t) (massProj w (y t))).symm
+      aHessian_apply w A F (u t) (massProj w (y t))
   exact (((aInnerBilin hw_pos hw_sum hA).continuous.comp_continuousOn hx).clm_apply haH).congr
     fun t _ ↦ rfl
 
@@ -212,12 +212,13 @@ def discreteGradFlowField (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] 
 
 theorem discreteGradFlowField_def (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
     (M : ℝ) (F : EuclideanSpace ℝ ι → ℝ) (u : EuclideanSpace ℝ ι) :
-    discreteGradFlowField w A M F u = (-M) • aGrad w A F u := rfl
+    discreteGradFlowField w A M F u = (-M) • aGrad w A F u := by rfl
 
 @[simp, grind =]
 theorem discreteGradFlowField_apply (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
     (M : ℝ) (F : EuclideanSpace ℝ ι → ℝ) (u : EuclideanSpace ℝ ι) :
-    discreteGradFlowField w A M F u = (-M) • A (wGrad w F u) := rfl
+    discreteGradFlowField w A M F u = (-M) • A (wGrad w F u) := by
+  rw [discreteGradFlowField_def, aGrad_apply]
 
 /-- The discrete conservative Allen--Cahn vector field `-M₁ • P_h (∇ F(u))`. -/
 def dpacField [Fintype ι] (w : ι → ℝ) (M₁ : ℝ) (F : EuclideanSpace ℝ ι → ℝ)
@@ -226,11 +227,12 @@ def dpacField [Fintype ι] (w : ι → ℝ) (M₁ : ℝ) (F : EuclideanSpace ℝ
 
 theorem dpacField_def [Fintype ι] (w : ι → ℝ) (M₁ : ℝ) (F : EuclideanSpace ℝ ι → ℝ)
     (u : EuclideanSpace ℝ ι) :
-    dpacField w M₁ F u = discreteGradFlowField w (massProj w) M₁ F u := rfl
+    dpacField w M₁ F u = discreteGradFlowField w (massProj w) M₁ F u := by rfl
 
 @[simp, grind =]
 theorem dpacField_apply [Fintype ι] (w : ι → ℝ) (M₁ : ℝ) (F : EuclideanSpace ℝ ι → ℝ)
-    (u : EuclideanSpace ℝ ι) : dpacField w M₁ F u = (-M₁) • massProj w (wGrad w F u) := rfl
+    (u : EuclideanSpace ℝ ι) : dpacField w M₁ F u = (-M₁) • massProj w (wGrad w F u) := by
+  rw [dpacField_def, discreteGradFlowField_apply]
 
 /-- The discrete Cahn--Hilliard vector field parametrized by the positive semidefinite negated
 discrete Laplacian `negLap = -Δ_h`, equal to `(-M₂) • negLap (∇ F(u))`. -/
@@ -240,12 +242,13 @@ def dchField (w : ι → ℝ) (negLap : EuclideanSpace ℝ ι →L[ℝ] Euclidea
 
 theorem dchField_def (w : ι → ℝ) (negLap : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι) (M₂ : ℝ)
     (F : EuclideanSpace ℝ ι → ℝ) (u : EuclideanSpace ℝ ι) :
-    dchField w negLap M₂ F u = discreteGradFlowField w negLap M₂ F u := rfl
+    dchField w negLap M₂ F u = discreteGradFlowField w negLap M₂ F u := by rfl
 
 @[simp, grind =]
 theorem dchField_apply (w : ι → ℝ) (negLap : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
     (M₂ : ℝ) (F : EuclideanSpace ℝ ι → ℝ) (u : EuclideanSpace ℝ ι) :
-    dchField w negLap M₂ F u = (-M₂) • negLap (wGrad w F u) := rfl
+    dchField w negLap M₂ F u = (-M₂) • negLap (wGrad w F u) := by
+  rw [dchField_def, discreteGradFlowField_apply]
 
 /-- When `negLap` represents `-lap` (`∀ x, negLap x = -lap x`), `dchField` equals
 `M₂ • lap (∇ F(u))`. -/
@@ -391,7 +394,7 @@ def hisdReflection {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι) :
 
 @[simp, grind =]
 theorem hisdReflection_apply {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι) (x : EuclideanSpace ℝ ι) :
-    hisdReflection v x = x - (2 : ℝ) • ∑ i, ⟪v i, x⟫_ℝ • v i := rfl
+    hisdReflection v x = x - (2 : ℝ) • ∑ i, ⟪v i, x⟫_ℝ • v i := by rfl
 
 /-- When `v` is orthonormal under the standard inner product, `hisdReflection v` is an
 involution. -/
@@ -424,7 +427,7 @@ def hisdVecProj {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι) (i : Fin k) :
 @[simp, grind =]
 theorem hisdVecProj_apply {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι) (i : Fin k)
     (x : EuclideanSpace ℝ ι) : hisdVecProj v i x =
-      x - ⟪v i, x⟫_ℝ • v i - (2 : ℝ) • ∑ j ∈ Finset.Iio i, ⟪v j, x⟫_ℝ • v j := rfl
+      x - ⟪v i, x⟫_ℝ • v i - (2 : ℝ) • ∑ j ∈ Finset.Iio i, ⟪v j, x⟫_ℝ • v j := by rfl
 
 /-- The reflection operator `I - 2 ∑ i, v_i v_i^{w,⊤}` for projection saddle dynamics (PSD). -/
 def psdReflection (w : ι → ℝ) {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι) :
@@ -439,7 +442,7 @@ def psdReflection (w : ι → ℝ) {k : ℕ} (v : Fin k → EuclideanSpace ℝ �
 
 @[simp, grind =]
 theorem psdReflection_apply (w : ι → ℝ) {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι)
-    (x : EuclideanSpace ℝ ι) : psdReflection w v x = x - (2 : ℝ) • ∑ i, wInner w (v i) x • v i :=
+    (x : EuclideanSpace ℝ ι) : psdReflection w v x = x - (2 : ℝ) • ∑ i, wInner w (v i) x • v i := by
   rfl
 
 /-- The sequential directional projection `I - v_i v_i^{w,⊤} - 2 ∑_{j < i} v_j v_j^{w,⊤}` for
@@ -458,7 +461,7 @@ def psdVecProj (w : ι → ℝ) {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι) 
 @[simp, grind =]
 theorem psdVecProj_apply (w : ι → ℝ) {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι) (i : Fin k)
     (x : EuclideanSpace ℝ ι) : psdVecProj w v i x =
-      x - wInner w (v i) x • v i - (2 : ℝ) • ∑ j ∈ Finset.Iio i, wInner w (v j) x • v j := rfl
+      x - wInner w (v i) x • v i - (2 : ℝ) • ∑ j ∈ Finset.Iio i, wInner w (v j) x • v j := by rfl
 
 section CGiSDOperators
 
@@ -480,7 +483,7 @@ def cgisdReflection {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι) :
 @[simp, grind =]
 theorem cgisdReflection_apply {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι) (x : EuclideanSpace ℝ ι) :
     cgisdReflection w A hw_pos hw_sum hA v x =
-      x - (2 : ℝ) • ∑ i, aInner w A hw_pos hw_sum hA (v i) x • v i := rfl
+      x - (2 : ℝ) • ∑ i, aInner w A hw_pos hw_sum hA (v i) x • v i := by rfl
 
 /-- The sequential `A`-metric directional projection
 `I - v_i v_i^{w,⊤} A₀⁻¹ - 2 ∑_{j < i} v_j v_j^{w,⊤} A₀⁻¹` for CGiSD. -/
@@ -500,7 +503,7 @@ def cgisdVecProj {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι) (i : Fin k) :
 theorem cgisdVecProj_apply {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι) (i : Fin k)
     (x : EuclideanSpace ℝ ι) : cgisdVecProj w A hw_pos hw_sum hA v i x =
       x - aInner w A hw_pos hw_sum hA (v i) x • v i -
-        (2 : ℝ) • ∑ j ∈ Finset.Iio i, aInner w A hw_pos hw_sum hA (v j) x • v j := rfl
+        (2 : ℝ) • ∑ j ∈ Finset.Iio i, aInner w A hw_pos hw_sum hA (v j) x • v j := by rfl
 
 end CGiSDOperators
 
@@ -512,7 +515,7 @@ theorem cgisdReflection_mem_zeroMeanSubspace {w : ι → ℝ}
     {k : ℕ} {v : Fin k → EuclideanSpace ℝ ι} (hv : ∀ i, v i ∈ zeroMeanSubspace w)
     {x : EuclideanSpace ℝ ι} (hx : x ∈ zeroMeanSubspace w) :
     cgisdReflection w A hw_pos hw_sum hA v x ∈ zeroMeanSubspace w := by
-  rw [cgisdReflection_apply]
+  rw [cgisdReflection_apply w A hw_pos hw_sum hA]
   exact Submodule.sub_mem _ hx (Submodule.smul_mem _ _
     (Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (hv i)))
 
@@ -588,12 +591,12 @@ def hisdUField (F : EuclideanSpace ℝ ι → ℝ) {k : ℕ} (u : EuclideanSpace
     (v : Fin k → EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι := -hisdReflection v (gradient F u)
 
 theorem hisdUField_def (F : EuclideanSpace ℝ ι → ℝ) {k : ℕ} (u : EuclideanSpace ℝ ι)
-    (v : Fin k → EuclideanSpace ℝ ι) : hisdUField F u v = -hisdReflection v (gradient F u) := rfl
+    (v : Fin k → EuclideanSpace ℝ ι) : hisdUField F u v = -hisdReflection v (gradient F u) := by rfl
 
 @[simp, grind =]
 theorem hisdUField_apply (F : EuclideanSpace ℝ ι → ℝ) {k : ℕ} (u : EuclideanSpace ℝ ι)
     (v : Fin k → EuclideanSpace ℝ ι) :
-    hisdUField F u v = -(gradient F u - (2 : ℝ) • ∑ i, ⟪v i, gradient F u⟫_ℝ • v i) := rfl
+    hisdUField F u v = -(gradient F u - (2 : ℝ) • ∑ i, ⟪v i, gradient F u⟫_ℝ • v i) := by rfl
 
 /-- The `v`-component of the unconstrained HiSD vector field. -/
 def hisdVField [DecidableEq ι] (F : EuclideanSpace ℝ ι → ℝ) {k : ℕ} (u : EuclideanSpace ℝ ι)
@@ -603,7 +606,7 @@ def hisdVField [DecidableEq ι] (F : EuclideanSpace ℝ ι → ℝ) {k : ℕ} (u
 @[simp, grind =]
 theorem hisdVField_apply [DecidableEq ι] (F : EuclideanSpace ℝ ι → ℝ) {k : ℕ}
     (u : EuclideanSpace ℝ ι) (v : Fin k → EuclideanSpace ℝ ι) (i : Fin k) :
-    hisdVField F u v i = -hisdVecProj v i (wHessian (fun _ ↦ (1 : ℝ)) F u (v i)) := rfl
+    hisdVField F u v i = -hisdVecProj v i (wHessian (fun _ ↦ (1 : ℝ)) F u (v i)) := by rfl
 
 /-- The unconstrained index-`k` HiSD vector field on `EuclideanSpace ℝ ι × (Fin k → _)`. -/
 def hisdField [DecidableEq ι] (F : EuclideanSpace ℝ ι → ℝ) (k : ℕ) :
@@ -614,7 +617,7 @@ def hisdField [DecidableEq ι] (F : EuclideanSpace ℝ ι → ℝ) (k : ℕ) :
 @[simp, grind =]
 theorem hisdField_apply [DecidableEq ι] (F : EuclideanSpace ℝ ι → ℝ) (k : ℕ)
     (u : EuclideanSpace ℝ ι) (v : Fin k → EuclideanSpace ℝ ι) :
-    hisdField F k (u, v) = (hisdUField F u v, hisdVField F u v) := rfl
+    hisdField F k (u, v) = (hisdUField F u v, hisdVField F u v) := by rfl
 
 section CGiSDFields
 
@@ -628,12 +631,12 @@ def cgisdUField {k : ℕ} (u : EuclideanSpace ℝ ι) (v : Fin k → EuclideanSp
 
 theorem cgisdUField_def {k : ℕ} (u : EuclideanSpace ℝ ι) (v : Fin k → EuclideanSpace ℝ ι) :
     cgisdUField w A hw_pos hw_sum hA F u v =
-      -cgisdReflection w A hw_pos hw_sum hA v (aGrad w A F u) := rfl
+      -cgisdReflection w A hw_pos hw_sum hA v (aGrad w A F u) := by rfl
 
 @[simp, grind =]
 theorem cgisdUField_apply {k : ℕ} (u : EuclideanSpace ℝ ι) (v : Fin k → EuclideanSpace ℝ ι) :
     cgisdUField w A hw_pos hw_sum hA F u v = -(aGrad w A F u -
-      (2 : ℝ) • ∑ i, aInner w A hw_pos hw_sum hA (v i) (aGrad w A F u) • v i) := rfl
+      (2 : ℝ) • ∑ i, aInner w A hw_pos hw_sum hA (v i) (aGrad w A F u) • v i) := by rfl
 
 /-- The `v`-component of CGiSD:
 `-(I - v_i v_i^{w,⊤} A₀⁻¹ - 2 ∑_{j < i} v_j v_j^{w,⊤} A₀⁻¹) ∇²_A F(u)[P_h v_i]`. -/
@@ -644,7 +647,7 @@ def cgisdVField {k : ℕ} (u : EuclideanSpace ℝ ι) (v : Fin k → EuclideanSp
 @[simp, grind =]
 theorem cgisdVField_apply {k : ℕ} (u : EuclideanSpace ℝ ι) (v : Fin k → EuclideanSpace ℝ ι)
     (i : Fin k) : cgisdVField w A hw_pos hw_sum hA F u v i =
-      -cgisdVecProj w A hw_pos hw_sum hA v i (aHessian w A F u (massProj w (v i))) := rfl
+      -cgisdVecProj w A hw_pos hw_sum hA v i (aHessian w A F u (massProj w (v i))) := by rfl
 
 /-- The full CGiSD vector field on `EuclideanSpace ℝ ι × (Fin k → EuclideanSpace ℝ ι)`. -/
 def cgisdField (k : ℕ) :
@@ -656,7 +659,7 @@ def cgisdField (k : ℕ) :
 @[simp, grind =]
 theorem cgisdField_apply (k : ℕ) (u : EuclideanSpace ℝ ι) (v : Fin k → EuclideanSpace ℝ ι) :
     cgisdField w A hw_pos hw_sum hA F k (u, v) =
-      (cgisdUField w A hw_pos hw_sum hA F u v, cgisdVField w A hw_pos hw_sum hA F u v) := rfl
+      (cgisdUField w A hw_pos hw_sum hA F u v, cgisdVField w A hw_pos hw_sum hA F u v) := by rfl
 
 /-- The `u`-component of Modified CGiSD with penalty parameter `μ` and target mean `m₀`. -/
 def mgisdUField (μ m₀ : ℝ) {k : ℕ} (u : EuclideanSpace ℝ ι) (v : Fin k → EuclideanSpace ℝ ι) :
@@ -666,7 +669,7 @@ def mgisdUField (μ m₀ : ℝ) {k : ℕ} (u : EuclideanSpace ℝ ι) (v : Fin k
 @[simp, grind =]
 theorem mgisdUField_apply (μ m₀ : ℝ) {k : ℕ} (u : EuclideanSpace ℝ ι)
     (v : Fin k → EuclideanSpace ℝ ι) : mgisdUField w A hw_pos hw_sum hA F μ m₀ u v =
-      cgisdUField w A hw_pos hw_sum hA F u v - μ • (wMean w u - m₀) • onesVec := rfl
+      cgisdUField w A hw_pos hw_sum hA F u v - μ • (wMean w u - m₀) • onesVec := by rfl
 
 /-- The full Modified CGiSD vector field on `EuclideanSpace ℝ ι × (Fin k → EuclideanSpace ℝ ι)`. -/
 def mgisdField (μ m₀ : ℝ) (k : ℕ) :
@@ -678,7 +681,8 @@ def mgisdField (μ m₀ : ℝ) (k : ℕ) :
 @[simp, grind =]
 theorem mgisdField_apply (μ m₀ : ℝ) (k : ℕ) (u : EuclideanSpace ℝ ι)
     (v : Fin k → EuclideanSpace ℝ ι) : mgisdField w A hw_pos hw_sum hA F μ m₀ k (u, v) =
-      (mgisdUField w A hw_pos hw_sum hA F μ m₀ u v, cgisdVField w A hw_pos hw_sum hA F u v) := rfl
+      (mgisdUField w A hw_pos hw_sum hA F μ m₀ u v, cgisdVField w A hw_pos hw_sum hA F u v) := by
+  rfl
 
 end CGiSDFields
 
@@ -692,7 +696,7 @@ def psdUField {k : ℕ} (u : EuclideanSpace ℝ ι) (v : Fin k → EuclideanSpac
 
 @[simp, grind =]
 theorem psdUField_apply {k : ℕ} (u : EuclideanSpace ℝ ι) (v : Fin k → EuclideanSpace ℝ ι) :
-    psdUField w F u v = -psdReflection w v (massProj w (wGrad w F u)) := rfl
+    psdUField w F u v = -psdReflection w v (massProj w (wGrad w F u)) := by rfl
 
 /-- The `v`-component of the projected `L²` saddle dynamics (PSD) vector field. -/
 def psdVField {k : ℕ} (u : EuclideanSpace ℝ ι) (v : Fin k → EuclideanSpace ℝ ι) (i : Fin k) :
@@ -701,7 +705,7 @@ def psdVField {k : ℕ} (u : EuclideanSpace ℝ ι) (v : Fin k → EuclideanSpac
 @[simp, grind =]
 theorem psdVField_apply {k : ℕ} (u : EuclideanSpace ℝ ι) (v : Fin k → EuclideanSpace ℝ ι)
     (i : Fin k) : psdVField w F u v i =
-      -psdVecProj w v i (massProj w (wHessian w F u (massProj w (v i)))) := rfl
+      -psdVecProj w v i (massProj w (wHessian w F u (massProj w (v i)))) := by rfl
 
 /-- The full PSD vector field on `EuclideanSpace ℝ ι × (Fin k → EuclideanSpace ℝ ι)`. -/
 def psdField (k : ℕ) :
@@ -711,7 +715,7 @@ def psdField (k : ℕ) :
 
 @[simp, grind =]
 theorem psdField_apply (k : ℕ) (u : EuclideanSpace ℝ ι) (v : Fin k → EuclideanSpace ℝ ι) :
-    psdField w F k (u, v) = (psdUField w F u v, psdVField w F u v) := rfl
+    psdField w F k (u, v) = (psdUField w F u v, psdVField w F u v) := by rfl
 
 end PSDFields
 
@@ -787,7 +791,7 @@ def rayleighQuotient (x : EuclideanSpace ℝ ι) : ℝ :=
 theorem rayleighQuotient_def (x : EuclideanSpace ℝ ι) :
     rayleighQuotient w A hw_pos hw_sum hA F u x =
       wInner w x (massProj w (wHessian w F u (massProj w x))) /
-        aInner w A hw_pos hw_sum hA x x := rfl
+        aInner w A hw_pos hw_sum hA x x := by rfl
 
 /-- The Lagrangian `L_i(x; ξ₁, ..., ξ_i)` for the `i`-th generalized Rayleigh quotient with
 normalization and orthogonality constraints against `v_j` (`j < i`). -/
@@ -802,7 +806,7 @@ theorem rayleighLagrangian_def {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι) (
     rayleighLagrangian w A hw_pos hw_sum hA F u v i xi x =
       wInner w x (massProj w (wHessian w F u (massProj w x))) -
         xi i * (aInner w A hw_pos hw_sum hA x x - 1) -
-        ∑ j ∈ Finset.Iio i, xi j * aInner w A hw_pos hw_sum hA (v j) x := rfl
+        ∑ j ∈ Finset.Iio i, xi j * aInner w A hw_pos hw_sum hA (v j) x := by rfl
 
 end RayleighDefs
 
@@ -819,7 +823,7 @@ theorem rayleighLagrangianGrad_def (w : ι → ℝ)
     (u : EuclideanSpace ℝ ι) {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι) (i : Fin k)
     (xi : Fin k → ℝ) (x : EuclideanSpace ℝ ι) : rayleighLagrangianGrad w A F u v i xi x =
       (2 : ℝ) • aHessian w A F u (massProj w x) - (2 * xi i) • x -
-        ∑ j ∈ Finset.Iio i, xi j • v j := rfl
+        ∑ j ∈ Finset.Iio i, xi j • v j := by rfl
 
 /-- `rayleighLagrangianGrad` lies in `zeroMeanSubspace w` whenever `x` and `v j` (`j < i`) do. -/
 theorem rayleighLagrangianGrad_mem_zeroMeanSubspace {w : ι → ℝ}

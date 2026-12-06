@@ -48,9 +48,9 @@ analysis to algebra and back* (`arXiv:2602.10926v1`), proved under standard Lean
 ## Source correspondence
 
 * `2026-02-10_MomenteOperators.tex` (`arXiv:2602.10926v1`,
-  Ch. 4, §4.1, `\label{ch:topVecSpaces}`, lines 1794–1903):
-  `\label{exm:frechet}`, `\label{rem:frechet}`, non-normability remark (lines 1879–1882),
-  `\label{lem:momConeClosedFrechet}`.
+  Ch. 4, §4.1, lines 1794–1903):
+  Example 37, Remark 38, non-normability remark (lines 1879–1882),
+  Lemma 41.
 
 ## Formalization notes
 
@@ -91,6 +91,7 @@ private lemma seqIndexLe_mono {n d₁ d₂ : ℕ} (h : d₁ ≤ d₂) :
 
 /-- The degree-$d$ supremum seminorm $|s|_d = \sup_{|\alpha| \le d} \|s_\alpha\|$ on
 `(Fin n →₀ ℕ) → 𝕜`. -/
+@[nolint defsWithUnderscore]
 def seqSeminorm (n : ℕ) (𝕜 : Type*) [NormedField 𝕜] (d : ℕ) :
     Seminorm 𝕜 ((Fin n →₀ ℕ) → 𝕜) :=
   (seqIndexLe n d).sup fun α ↦ (normSeminorm 𝕜 𝕜).comp (LinearMap.proj α)
@@ -167,6 +168,7 @@ theorem seq_tendsto_atTop_iff_seqSeminorm {n : ℕ} {𝕜 : Type*} [Nontrivially
 /-- Weighted Fréchet metric
 $m(s, t) = \sum_\alpha 2^{-\iota(\alpha)} \frac{d(s_\alpha, t_\alpha)}{1 + d(s_\alpha, t_\alpha)}$
 on `(Fin n →₀ ℕ) → 𝕜`. -/
+@[nolint defsWithUnderscore]
 def seqDist {n : ℕ} {𝕜 : Type*} [PseudoMetricSpace 𝕜] (ι : (Fin n →₀ ℕ) ↪ ℕ)
     (s t : (Fin n →₀ ℕ) → 𝕜) : ℝ :=
   ∑' α : Fin n →₀ ℕ, (2 : ℝ)⁻¹ ^ (ι α) * (dist (s α) (t α) / (1 + dist (s α) (t α)))
@@ -340,6 +342,7 @@ open scoped MvPowerSeries.WithPiTopology
 
 /-- Topological $\mathbb{K}$-linear equivalence between `(Fin n →₀ ℕ) → 𝕜` and formal multivariate
 power series `MvPowerSeries (Fin n) 𝕜` equipped with the coefficient-wise product topology. -/
+@[nolint defsWithUnderscore]
 def seqEquivMvPowerSeries (n : ℕ) (𝕜 : Type*) [Semiring 𝕜] [TopologicalSpace 𝕜] :
     ((Fin n →₀ ℕ) → 𝕜) ≃L[𝕜] MvPowerSeries (Fin n) 𝕜 where
   toFun s := s
@@ -403,6 +406,7 @@ end SequenceFrechet
 section MomentConeClosed
 
 /-- The cone of $K$-moment sequences in `(Fin n →₀ ℕ) → ℝ`. -/
+@[nolint defsWithUnderscore]
 def mvMomentSeqCone {n : ℕ} (K : Set (Fin n → ℝ)) : Set ((Fin n →₀ ℕ) → ℝ) :=
   {s | IsMvMomentSeq K s}
 
@@ -415,6 +419,7 @@ theorem mem_mvMomentSeqCone_iff {n : ℕ} {K : Set (Fin n → ℝ)} {s : (Fin n 
 
 /-- The image of the real $K$-moment sequence cone inside the complex Fréchet space
 `(Fin n →₀ ℕ) → ℂ` via coordinate-wise inclusion $\mathbb{R} \hookrightarrow \mathbb{C}$. -/
+@[nolint defsWithUnderscore]
 def mvMomentSeqConeComplex {n : ℕ} (K : Set (Fin n → ℝ)) : Set ((Fin n →₀ ℕ) → ℂ) :=
   (fun (s : (Fin n →₀ ℕ) → ℝ) α ↦ (s α : ℂ)) '' mvMomentSeqCone K
 

@@ -17,6 +17,7 @@ import Mathlib.Data.List.Nodup
 import Mathlib.Data.List.Perm.Basic
 import Mathlib.Data.List.Range
 import Mathlib.Data.List.Zip
+import Batteries.Tactic.Lint
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Tauto
 
@@ -835,5 +836,7 @@ theorem tournament_determinedByInDeg_iff_cycleReversalInvariant {β : Type*} [No
     exact hinv.of_cycleReversible hclosed hT hcrev
 
 end MainCharacterization
+
+attribute [nolint defsWithUnderscore] IsBalancedArcSet arcInDeg arcOutDeg
 
 end Papers.arxiv_2607_15260

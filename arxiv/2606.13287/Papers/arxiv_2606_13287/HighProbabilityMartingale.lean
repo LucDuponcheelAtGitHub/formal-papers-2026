@@ -71,10 +71,10 @@ descent analysis for Clipped Asynchronous SGD from Samuel Erickson and Mikael Jo
 * High-probability martingale difference overview (Section 4, `main.tex:616-635`):
   `highProbMartingaleDiff`, `highProbMartingaleDiff_eq_neg_eta_inner`,
   `freedman_maskedMartingaleDiff_sum_bound`.
-* Lemma B.5 (`\label{lem:descent}`, `main.tex:1352-1396`):
+* Lemma B.5 (`main.tex:1352-1396`):
   `lemma_b5_high_prob_descent`, `IsSmoothObjective.lemma_b5_high_prob_descent`,
   `isMartingaleDifference_highProbMartingaleDiff`.
-* Theorem B.6 Case I (`\label{thm:sub-weibull-hom-high-prob}`, `main.tex:1413-1465`):
+* Theorem B.6 Case I (`main.tex:1413-1465`):
   `smallGradIndicator`, `maskedMartingaleDiff`, `isMartingaleDifference_maskedMartingaleDiff`,
   `ae_abs_maskedMartingaleDiff_le`, `condExp_maskedMartingaleDiff_sq_le`,
   `freedman_maskedMartingaleDiff_sum_bound`, `case_one_descent_sum_of_freedman_bound`,
@@ -107,6 +107,7 @@ variable {Ω E : Type*} {mΩ : MeasurableSpace Ω}
 $Z_t(\omega) = -\eta \langle \nabla f(x_t(\omega)), g_t(\omega) - \mathbb{E}_t g_t(\omega) \rangle
 - \eta \langle \nabla f(\tilde{x}_t(\omega)) - \nabla f(x_t(\omega)),
   g_t(\omega) - \mathbb{E}_t g_t(\omega) \rangle$. -/
+@[nolint defsWithUnderscore]
 def highProbMartingaleDiff (grad_f : E → E) (x x_tilde g : ℕ → Ω → E)
     (ℱ : Filtration ℕ mΩ) (μ : Measure Ω) (η : ℝ) (t : ℕ) (ω : Ω) : ℝ :=
   -η * ⟪grad_f (x t ω), g t ω - μ[g t | ℱ t] ω⟫_ℝ -
@@ -139,6 +140,7 @@ theorem highProbMartingaleDiff_eq_inner_neg_eta_smul (grad_f : E → E) (x x_til
 
 /-- The small-gradient indicator
 $\psi_t(\omega) = \mathbf{1}\{\|\nabla f(x_t(\omega))\| \le c/2\}$. -/
+@[nolint defsWithUnderscore]
 def smallGradIndicator (grad_f : E → E) (x : ℕ → Ω → E) (c : ℝ) (t : ℕ) (ω : Ω) : ℝ :=
   ({ω' | ‖grad_f (x t ω')‖ ≤ c / 2} : Set Ω).indicator (fun _ ↦ (1 : ℝ)) ω
 
@@ -149,6 +151,7 @@ theorem smallGradIndicator_def (grad_f : E → E) (x : ℕ → Ω → E) (c : �
 
 /-- The large-gradient indicator
 $1 - \psi_t(\omega) = \mathbf{1}\{\|\nabla f(x_t(\omega))\| > c/2\}$. -/
+@[nolint defsWithUnderscore]
 def largeGradIndicator (grad_f : E → E) (x : ℕ → Ω → E) (c : ℝ) (t : ℕ) (ω : Ω) : ℝ :=
   ({ω' | c / 2 < ‖grad_f (x t ω')‖} : Set Ω).indicator (fun _ ↦ (1 : ℝ)) ω
 
@@ -272,6 +275,7 @@ theorem stronglyMeasurable_largeGradIndicator {m : MeasurableSpace Ω}
     (measurableSet_Ioi.preimage ((hgrad.comp_stronglyMeasurable hx).norm.measurable))
 
 /-- The masked martingale difference term $\psi_t(\omega) Z_t(\omega)$. -/
+@[nolint defsWithUnderscore]
 def maskedMartingaleDiff (grad_f : E → E) (x x_tilde g : ℕ → Ω → E)
     (ℱ : Filtration ℕ mΩ) (μ : Measure Ω) (η c : ℝ) (t : ℕ) (ω : Ω) : ℝ :=
   smallGradIndicator grad_f x c t ω * highProbMartingaleDiff grad_f x x_tilde g ℱ μ η t ω
@@ -703,6 +707,7 @@ theorem freedman_maskedMartingaleDiff_sum_bound [CompleteSpace E]
 $B_{\mathrm{clip}} = (8 \sigma^2 \Gamma(2\theta + 1) + 4 \zeta^2)
 \exp\left(-\left(\frac{c - 2\zeta}{4\sigma}\right)^{1/\theta}\right)$ on
 $\|\mathbb{E}_t g_t - \nabla f(x_t)\|^2$ when $\|\nabla f(x_t)\| \le c / 2$. -/
+@[nolint defsWithUnderscore]
 def highProbClipBiasBound (σ θ ζ c : ℝ) : ℝ :=
   (8 * σ ^ 2 * Real.Gamma (2 * θ + 1) + 4 * ζ ^ 2) *
     Real.exp (-((c - 2 * ζ) / (4 * σ)) ^ (1 / θ))
@@ -712,7 +717,6 @@ theorem highProbClipBiasBound_def (σ θ ζ c : ℝ) :
       (8 * σ ^ 2 * Real.Gamma (2 * θ + 1) + 4 * ζ ^ 2) *
         Real.exp (-((c - 2 * ζ) / (4 * σ)) ^ (1 / θ)) := by rfl
 
-@[simp, grind =]
 theorem highProbClipBiasBound_apply (σ θ ζ c : ℝ) :
     highProbClipBiasBound σ θ ζ c =
       (8 * σ ^ 2 * Real.Gamma (2 * θ + 1) + 4 * ζ ^ 2) *
@@ -726,6 +730,7 @@ theorem highProbClipBiasBound_nonneg {σ θ ζ c : ℝ} (hθ : 0 < θ) :
 
 /-- High-probability sub-Weibull noise quantile bound
 $B_{\mathrm{noise}} = \sigma^2 \log^{2\theta}(4T/\delta) + \zeta^2$. -/
+@[nolint defsWithUnderscore]
 def highProbNoiseBound (σ θ ζ : ℝ) (T : ℕ) (δ : ℝ) : ℝ :=
   σ ^ 2 * (Real.log (4 * (T : ℝ) / δ)) ^ (2 * θ) + ζ ^ 2
 
@@ -733,7 +738,6 @@ theorem highProbNoiseBound_def (σ θ ζ : ℝ) (T : ℕ) (δ : ℝ) :
     highProbNoiseBound σ θ ζ T δ =
       σ ^ 2 * (Real.log (4 * (T : ℝ) / δ)) ^ (2 * θ) + ζ ^ 2 := by rfl
 
-@[simp, grind =]
 theorem highProbNoiseBound_apply (σ θ ζ : ℝ) (T : ℕ) (δ : ℝ) :
     highProbNoiseBound σ θ ζ T δ =
       σ ^ 2 * (Real.log (4 * (T : ℝ) / δ)) ^ (2 * θ) + ζ ^ 2 := by rfl
@@ -751,6 +755,7 @@ theorem highProbNoiseBound_nonneg {σ θ ζ : ℝ} {T : ℕ} {δ : ℝ}
 /-- The per-step right-hand side of the combined high-probability telescoping inequality:
 $$\frac{\Delta}{\eta T} + \frac{3}{4} \eta^2 c^2 \tau_C^2 L^2 + \frac{1}{2} \eta c^2 L
 + \frac{1}{2} B_{\mathrm{clip}} + \frac{32 c^2 \log(2/\delta)}{T}.$$ -/
+@[nolint defsWithUnderscore]
 def highProbRateRHS (Δ η c L : ℝ) (τ_C : ℕ) (B_clip δ : ℝ) (T : ℕ) : ℝ :=
   Δ / (η * (T : ℝ)) +
     (3 / 4) * η ^ 2 * c ^ 2 * (τ_C : ℝ) ^ 2 * L ^ 2 +
@@ -764,7 +769,6 @@ theorem highProbRateRHS_def (Δ η c L : ℝ) (τ_C : ℕ) (B_clip δ : ℝ) (T 
         (1 / 2) * η * c ^ 2 * L + (1 / 2) * B_clip +
         (32 * c ^ 2 * Real.log (2 / δ)) / (T : ℝ) := by rfl
 
-@[simp, grind =]
 theorem highProbRateRHS_apply (Δ η c L : ℝ) (τ_C : ℕ) (B_clip δ : ℝ) (T : ℕ) :
     highProbRateRHS Δ η c L τ_C B_clip δ T =
       Δ / (η * (T : ℝ)) + (3 / 4) * η ^ 2 * c ^ 2 * (τ_C : ℝ) ^ 2 * L ^ 2 +

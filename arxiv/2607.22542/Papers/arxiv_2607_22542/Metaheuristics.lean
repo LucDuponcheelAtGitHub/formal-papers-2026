@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thieu Khang Nguyen, Thu Huong Dang,
    Truong-Son Hy, "A Hybrid Matheuristic Framework for the Chinese Postman Problem with
-   Load-Dependent Costs", arXiv:2607.22542, https://arxiv.org/abs/2607.22542. Original paper
+   Load-Dependent Costs", arXiv:2607.22542v1, https://arxiv.org/abs/2607.22542. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,9 +25,9 @@ import Mathlib.Data.List.Permutation
 Formalization of the Greedy Constructive Heuristic (GCH), list neighborhood operators (`1-Opt`,
 `2-Opt`, `2-Exchange`), iterated edge-exchange perturbations, simultaneous Iterated Local Search
 (ILS), and ordered Variable Neighborhood Descent / Search (VND/GVNS) finite convergence for CPP-LC,
-corresponding to Section 2.3 (`\label{subse:existingAlgs}`, lines 255–258) of Thieu Khang Nguyen,
+corresponding to Section 2.3 (`main.tex:255-258`) of Thieu Khang Nguyen,
 Thu Huong Dang, and Truong-Son Hy, *"A Hybrid Matheuristic Framework for the Chinese Postman
-Problem with Load-Dependent Costs"* (`arXiv:2607.22542`, `main.tex`).
+Problem with Load-Dependent Costs"* (`arXiv:2607.22542v1`, `main.tex`).
 
 ## Main declarations
 
@@ -61,11 +61,11 @@ Problem with Load-Dependent Costs"* (`arXiv:2607.22542`, `main.tex`).
 
 ## Source correspondence
 
-Anchored to `main.tex`, Section 2.3 (`\label{subse:existingAlgs}`,
-lines 255–258): GCH sorting and insertion (`gchSortedEdges`, `bestInsertion`, `gchSequence`),
-neighborhood moves (`oneOptMove`, `twoOptMove`, `twoExchangeMove`, `iteratedExchangeMove`), and
-ILS/VNS local search and finite convergence (`cppLcVnsOperators`, `cppLcIlsOperator`,
-`exists_vndLoop_cppLcVns_converged`, `gch_vndLoop_converged`, `gvnsRun_cppLc_converged`).
+Anchored to `main.tex`, Section 2.3 (`main.tex:255-258`): GCH sorting and insertion
+(`gchSortedEdges`, `bestInsertion`, `gchSequence`), neighborhood moves (`oneOptMove`, `twoOptMove`,
+`twoExchangeMove`, `iteratedExchangeMove`), and ILS/VNS local search and finite convergence
+(`cppLcVnsOperators`, `cppLcIlsOperator`, `exists_vndLoop_cppLcVns_converged`,
+`gch_vndLoop_converged`, `gvnsRun_cppLc_converged`).
 
 ## Formalization Notes
 
@@ -73,14 +73,17 @@ None in the GCH/VNS/ILS specification; see `README.md#formalization-notes` for c
 discrepancies in Sections 2.2–2.3.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_22542
+
+open PaperLib
 
 section GCHAndLocalSearch
 
 /-- Single-step minimization update keeping `cand b` if `cost (cand b) < cost best` and `best`
 otherwise. -/
+@[expose]
 noncomputable def argminStep {α β : Type*} (cost : α → ℝ) (cand : β → α)
     (best : α) (b : β) : α := by
   classical exact if cost (cand b) < cost best then cand b else best
@@ -116,6 +119,7 @@ section ListMoves
 variable {α : Type*}
 
 /-- Insert `x` into `L` at position `pos` (appending at the end when `L.length ≤ pos`). -/
+@[expose]
 def insertAt (pos : ℕ) (x : α) (L : List α) : List α := L.take pos ++ x :: L.drop pos
 
 lemma insertAt_def (pos : ℕ) (x : α) (L : List α) :
@@ -136,6 +140,7 @@ theorem insertAt_perm (pos : ℕ) (x : α) (L : List α) : (insertAt pos x L).Pe
     (insertAt pos x L).length = L.length + 1 := (insertAt_perm pos x L).length_eq
 /-- Relocate (`1-Opt`) move: remove the element at index `s` and reinsert it at position `t`
 (leaving `L` unchanged when `L.length ≤ s`). -/
+@[expose]
 def oneOptMove (s t : ℕ) (L : List α) : List α :=
   if hs : s < L.length then insertAt t L[s] (L.eraseIdx s) else L
 lemma oneOptMove_def (s t : ℕ) (L : List α) :
@@ -158,6 +163,7 @@ private lemma drop_eraseIdx_self : ∀ (L : List α) (s : ℕ), (L.eraseIdx s).d
   · rfl
 /-- Reversal (`2-Opt`) move: reverse the contiguous sublist `[s..t]` (leaving `L` unchanged when
 `t < s`). -/
+@[expose]
 def twoOptMove (s t : ℕ) (L : List α) : List α :=
   if s ≤ t then L.take s ++ ((L.take (t + 1)).drop s).reverse ++ L.drop (t + 1) else L
 lemma twoOptMove_def (s t : ℕ) (L : List α) : twoOptMove s t L =
@@ -185,6 +191,7 @@ theorem twoOptMove_perm (s t : ℕ) (L : List α) : (twoOptMove s t L).Perm L :=
   rw [hrev, ← htake, List.take_append_drop, List.take_append_drop]
 /-- Pairwise swap (`2-Exchange`) move: swap elements at indices `s` and `t` (leaving `L` unchanged
 when either index is out of bounds). -/
+@[expose]
 def twoExchangeMove (s t : ℕ) (L : List α) : List α :=
   if hs : s < L.length then if ht : t < L.length then (L.set s L[t]).set t L[s] else L else L
 lemma twoExchangeMove_def (s t : ℕ) (L : List α) : twoExchangeMove s t L =
@@ -234,6 +241,7 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-- Insert dart `d` into `L` at a position `pos ≤ L.length` minimizing
 `dpCost I D (insertAt pos d L)`. -/
+@[expose]
 noncomputable def bestInsertion (I : CppLcInstance G) (D : V → V → ℝ)
     (d : G.Dart) (L : List G.Dart) : List G.Dart :=
   (List.range (L.length + 1)).foldl (argminStep (dpCost I D) (fun pos ↦ insertAt pos d L))
@@ -286,7 +294,10 @@ noncomputable def gchSortedEdges [Fintype V] [DecidableRel G.Adj]
 /-- `gchSortedEdges I` is a permutation of `G.edgeFinset.toList`. -/
 theorem gchSortedEdges_perm [Fintype V] [DecidableRel G.Adj] (I : CppLcInstance G) :
     (gchSortedEdges I).Perm G.edgeFinset.toList := by
-  classical exact List.perm_insertionSort _ G.edgeFinset.toList
+  classical
+  change (G.edgeFinset.toList.insertionSort
+    (fun e₁ e₂ ↦ I.len e₂ * I.demand e₂ ≤ I.len e₁ * I.demand e₁)).Perm G.edgeFinset.toList
+  exact List.perm_insertionSort _ G.edgeFinset.toList
 
 /-- `gchSortedEdges I` is sorted non-increasingly by `I.len e * I.demand e`. -/
 theorem gchSortedEdges_pairwise [Fintype V] [DecidableRel G.Adj] (I : CppLcInstance G) :
@@ -306,10 +317,12 @@ noncomputable def gchSortedDarts [Fintype V] [DecidableRel G.Adj]
 
 lemma gchSortedDarts_map_edge [Fintype V] [DecidableRel G.Adj] (I : CppLcInstance G) :
     (gchSortedDarts I).map SimpleGraph.Dart.edge = gchSortedEdges I := by
-  rw [gchSortedDarts, List.map_map]; simp [Function.comp_def]
+  change ((gchSortedEdges I).attach.map _).map SimpleGraph.Dart.edge = gchSortedEdges I
+  rw [List.map_map]; simp [Function.comp_def]
 
 /-- Greedy Constructive Heuristic (GCH) dart sequence: inserts the darts of `gchSortedDarts I`
 sequentially into an initially empty list using `bestInsertion` under `dpCost I D`. -/
+@[expose]
 noncomputable def gchSequence [Fintype V] [DecidableRel G.Adj]
     (I : CppLcInstance G) (D : V → V → ℝ) : List G.Dart :=
   (gchSortedDarts I).foldl (fun acc d ↦ bestInsertion I D d acc) []
@@ -353,6 +366,7 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-- Select a neighbor of `L` from a finite operator family `ops : Fin k → List G.Dart → List G.Dart`
 minimizing `dpCost I D (ops i L)` (returning `L` when `k = 0`). -/
+@[expose]
 noncomputable def bestNeighbor (I : CppLcInstance G) (D : V → V → ℝ) {k : ℕ}
     (ops : Fin k → List G.Dart → List G.Dart) (L : List G.Dart) : List G.Dart :=
   match k with
@@ -415,6 +429,7 @@ def twoOptMoves (m : ℕ) (idx : Fin (m * m)) (L : List G.Dart) : List G.Dart :=
   let st := finProdFinEquiv.symm idx; twoOptMove st.1.val st.2.val L
 /-- Iterated pairwise edge-exchange perturbation applying a sequence of index pairs `(s, t)` in
 order via `twoExchangeMove`, modeling the `m / 5` random edge exchanges in ILS and VNS. -/
+@[expose]
 def iteratedExchangeMove (pairs : List (ℕ × ℕ)) (L : List G.Dart) : List G.Dart :=
   pairs.foldl (fun acc st ↦ twoExchangeMove st.1 st.2 acc) L
 lemma iteratedExchangeMove_def (pairs : List (ℕ × ℕ)) (L : List G.Dart) :
@@ -583,7 +598,7 @@ perturbation family `shake : Fin r → List G.Dart → List G.Dart`. -/
 theorem gvnsRun_cppLc_converged {r : ℕ} (I : CppLcInstance G) (D : V → V → ℝ) (m : ℕ)
     (shake : Fin r → List G.Dart → List G.Dart)
     (hShake : ∀ j : Fin r, ∀ L : List G.Dart, (shake j L).Perm L)
-    {vndFuel maxRounds : ℕ} {L₀ : List G.Dart} (hr : 0 < r) (hRounds : 0 < maxRounds)
+    {vndFuel maxRounds : ℕ} {L₀ : List G.Dart} (_hr : 0 < r) (_hRounds : 0 < maxRounds)
     (hFuel : (dpCost I D '' {L : List G.Dart | L.Perm L₀}).ncard ≤ vndFuel)
     (hD : ∀ u v, 0 ≤ D u v) :
     let out := Optimization.gvnsRun (dpCost I D) shake (cppLcVnsOperators I D m)
@@ -602,7 +617,7 @@ theorem gvnsRun_cppLc_converged {r : ℕ} (I : CppLcInstance G) (D : V → V →
    Optimization.gvnsRun_obj_le (dpCost I D) shake (cppLcVnsOperators I D m) vndFuel maxRounds L₀,
    Optimization.gvnsRun_isLocalMinimum_of_finite (Feas := fun y : List G.Dart ↦ y.Perm L₀)
       (finite_dpCost_image_perm I D L₀) (fun j _ hL ↦ (hShake j _).trans hL)
-      (fun k _ hL ↦ (cppLcVnsOperators_perm I D m k _).trans hL) hFuel hr hRounds
+      (fun k _ hL ↦ (cppLcVnsOperators_perm I D m k _).trans hL) hFuel
       (List.Perm.refl L₀)⟩
 
 /-- Concrete GVNS convergence instantiation combining GCH initialization (`gchSequence I D`) with
@@ -720,25 +735,39 @@ theorem gvnsRun_triangleCounterSeq_iteratedExchange_converged :
   obtain ⟨hperm, hnonneg, -, hmin⟩ := gvnsRun_cppLc_converged triangleInstance
     triangleInstance.shortestDist 3 shake (fun _ L ↦ iteratedExchangeMove_perm [(1, 2)] L)
     Nat.zero_lt_one Nat.zero_lt_one hfuel triangleInstance.shortestDist_nonneg
-  have hshake_eq : shake 0 triangleCounterSeq =
-      [⟨(0, 1), by decide⟩, ⟨(1, 2), by decide⟩, ⟨(0, 2), by decide⟩] := by
-    change iteratedExchangeMove [(1, 2)] triangleCounterSeq = _
-    rw [iteratedExchangeMove_cons, iteratedExchangeMove_nil, htri]; simp [twoExchangeMove_def]
-  have hout_eq : out = (Optimization.gvnsRound
-      (dpCost triangleInstance triangleInstance.shortestDist) shake
-      (cppLcVnsOperators triangleInstance triangleInstance.shortestDist 3) 6 0
-      triangleCounterSeq).2 := by
-    rw [show out = Optimization.gvnsRun _ shake _ 6 1 triangleCounterSeq from rfl,
-      Optimization.gvnsRun_def,
-      Optimization.gvnsLoop_succ_of_lt _ _ _ _ 0 Nat.zero_lt_one triangleCounterSeq,
-      Optimization.gvnsLoop_zero]; rfl
-  have hle83 : dpCost triangleInstance triangleInstance.shortestDist out ≤ 83 / 2 := by
-    rw [hout_eq]
-    calc dpCost triangleInstance triangleInstance.shortestDist
-          (Optimization.gvnsRound _ shake _ 6 0 triangleCounterSeq).2
-        ≤ dpCost triangleInstance triangleInstance.shortestDist (shake 0 triangleCounterSeq) :=
-          Optimization.gvnsRound_snd_le_shake _ _ _ _ _ _
-      _ = 83 / 2 := by rw [hshake_eq, dpCost_triangleSwappedSeq]
+  let f := dpCost triangleInstance triangleInstance.shortestDist
+  let N := cppLcVnsOperators triangleInstance triangleInstance.shortestDist 3
+  have h0 : f (N 0 triangleCounterSeq) ≤ 83 / 2 := by
+    have hsw : twoExchangeMoves 3 (finProdFinEquiv ((1 : Fin 3), (2 : Fin 3))) triangleCounterSeq =
+        [⟨(0, 1), by decide⟩, ⟨(1, 2), by decide⟩, ⟨(0, 2), by decide⟩] := by
+      simp [twoExchangeMoves, htri, twoExchangeMove_def]
+    calc f (N 0 triangleCounterSeq)
+        ≤ f (twoExchangeMoves 3 (finProdFinEquiv ((1 : Fin 3), (2 : Fin 3)))
+            triangleCounterSeq) :=
+          dpCost_bestNeighbor_le triangleInstance triangleInstance.shortestDist
+            (twoExchangeMoves 3) triangleCounterSeq _
+      _ = 83 / 2 := by rw [hsw]; dsimp only [f]; exact dpCost_triangleSwappedSeq
+  have hlt : f (N 0 triangleCounterSeq) < f triangleCounterSeq := by
+    change dpCost triangleInstance triangleInstance.shortestDist (N 0 triangleCounterSeq) <
+      dpCost triangleInstance triangleInstance.shortestDist triangleCounterSeq
+    rw [dpCost_triangleCounterSeq]; linarith
+  have hacc : Optimization.acceptIfBetter f (N 0) triangleCounterSeq =
+      (true, N 0 triangleCounterSeq) := by
+    classical rw [Optimization.acceptIfBetter_def]; simp [hlt]
+  have hvnd_sweep : Optimization.vndSweep f N triangleCounterSeq =
+      (true, N 0 triangleCounterSeq) := by
+    rw [Optimization.vndSweep_def, Optimization.vndSweepFrom_of_lt f N (by omega : 0 < 3)]
+    change (let r := Optimization.acceptIfBetter f (N 0) triangleCounterSeq
+      if r.1 then r else Optimization.vndSweepFrom f N 1 triangleCounterSeq) = _
+    rw [hacc]; rfl
+  have hvnd_loop : f (Optimization.vndLoop f N 6 triangleCounterSeq).2 ≤ 83 / 2 := by
+    rw [show (6 : ℕ) = 5 + 1 from rfl, Optimization.vndLoop_succ, hvnd_sweep]
+    dsimp only; simp only [↓reduceIte]
+    exact (Optimization.vndLoop_snd_le f N 5 _).trans h0
+  have hle83 : f out ≤ 83 / 2 := by
+    change f (Optimization.gvnsRun f shake N 6 1 triangleCounterSeq) ≤ 83 / 2
+    rw [Optimization.gvnsRun_def]
+    exact (Optimization.gvnsLoop_snd_le f shake N 6 1 0 _).trans hvnd_loop
   exact ⟨hperm, (hperm.map SimpleGraph.Dart.edge).trans triangleCounterSeq_map_edge_perm,
     hnonneg, hle83, by rw [dpCost_triangleCounterSeq]; linarith, hmin⟩
 
@@ -774,5 +803,10 @@ theorem gvnsRun_fiveVertex_iteratedExchange_converged {maxRounds : ℕ} (hRounds
     hnonneg, hle, hmin⟩
 
 end MetaheuristicWitnesses
+
+attribute [nolint defsWithUnderscore]
+  argminStep insertAt oneOptMove oneOptMoves twoOptMove twoOptMoves twoExchangeMove
+  twoExchangeMoves bestNeighbor edgeToDart gchSortedEdges gchSortedDarts bestInsertion
+  gchSequence iteratedExchangeMove cppLcVnsOperators cppLcIlsOperator
 
 end Papers.arxiv_2607_22542

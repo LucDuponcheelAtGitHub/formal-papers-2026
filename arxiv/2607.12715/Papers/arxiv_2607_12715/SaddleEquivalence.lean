@@ -19,20 +19,20 @@ public import TauCeti.Analysis.Calculus.Morse.Index
 # Index-k Saddle Point Equivalence Across Mass-Conserving Operators
 
 Formalization of index-`k` mass-conserving saddle points, their spectral and quadratic-form
-characterizations, and the equilibrium equivalence theorem (Theorem 2) from Section 2.3 of
+characterizations, and the equilibrium equivalence theorem (Theorem 5) from Section 2.3 of
 Longjing Li, Guanghua Ji, and Zhen Xu, *Mass-Conserving Saddle Dynamics via Generalized Inner
 Product: Theory, Algorithms, and Applications* (`arXiv:2607.12715v1`,
 https://arxiv.org/abs/2607.12715v1).
 
 ## Main declarations
 
-All declarations live in `namespace Papers.«arxiv-2607.12715»`:
+All declarations live in `namespace Papers.arxiv_2607_12715`:
 
 * Restricted Hessian & symmetric model: `finrank_orthoWeightSubspace`, `projHessianSub`,
   `aHessianSub`, `aHessianModel`, `isSymmetric_aHessianModel`, `inner_aHessianModel_eq_sndFDeriv`.
 * Index-`k` saddle points & characterizations: `restrictedHessianQuad`, `IsIndexKSaddlePoint`,
   `isIndexKSaddlePoint_iff_eigenbasis`, `isIndexKSaddlePoint_iff_sigNeg`.
-* Theorem 2 (operator invariance): `aGrad_eq_zero_iff_of_isMassConservingOperator`,
+* Theorem 5 (operator invariance): `aGrad_eq_zero_iff_of_isMassConservingOperator`,
   `bijective_aHessianSub_iff_of_isMassConservingOperator`, `orthoWeightOp`, `orthoProjHessianOp`,
   `negInertia_sqrt_congr_eq_of_isMassConservingOperator`,
   `isIndexKSaddlePoint_iff_of_isMassConservingOperator`.
@@ -42,17 +42,17 @@ All declarations live in `namespace Papers.«arxiv-2607.12715»`:
 
 ## Source correspondence
 
-* Section 2.1--2.2, restricted Hessian & `aInner`-orthonormal eigenbasis (`\label{A_orthogonal}`):
+* Section 2.1--2.2, restricted Hessian & `aInner`-orthonormal eigenbasis (Lemma 2):
   `projHessianSub`, `aHessianSub`, `aHessianModel`, `isSymmetric_aHessianModel`,
   `inner_aHessianModel_eq_sndFDeriv`, `isIndexKSaddlePoint_iff_eigenbasis`.
-* Section 2.3, `\label{theorem:equilibrium}` (Theorem 2):
+* Section 2.3, Theorem 5 (`cas-sc-template.tex:578-581`):
   `aGrad_eq_zero_iff_of_isMassConservingOperator`,
   `bijective_aHessianSub_iff_of_isMassConservingOperator`,
   `negInertia_sqrt_congr_eq_of_isMassConservingOperator`,
   `isIndexKSaddlePoint_iff_of_isMassConservingOperator`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -87,13 +87,13 @@ theorem projHessianSub_def (w : ι → ℝ) (hw_sum : ∑ i, w i = 1) (F : Eucli
     (u : EuclideanSpace ℝ ι) :
     projHessianSub w hw_sum F u =
       ((massProj w).comp (wHessian w F u)).toLinearMap.restrict
-        fun _ _ ↦ massProj_mem_zeroMeanSubspace hw_sum _ := rfl
+        fun _ _ ↦ massProj_mem_zeroMeanSubspace hw_sum _ := by rfl
 
 @[simp, grind =]
 theorem coe_projHessianSub_apply (w : ι → ℝ) (hw_sum : ∑ i, w i = 1)
     (F : EuclideanSpace ℝ ι → ℝ) (u : EuclideanSpace ℝ ι) (v : zeroMeanSubspace w) :
     ((projHessianSub w hw_sum F u v : zeroMeanSubspace w) : EuclideanSpace ℝ ι) =
-      massProj w (wHessian w F u v) := rfl
+      massProj w (wHessian w F u v) := by rfl
 
 /-- Pairing `v₁` with `projHessianSub w hw_sum F u v₂` under `wInner w` evaluates
 `D²F(u)(v₂, v₁)`. -/
@@ -124,15 +124,15 @@ def aHessianSub (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanS
 theorem aHessianSub_def (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
     (hA : IsMassConservingOperator w A) (F : EuclideanSpace ℝ ι → ℝ) (u : EuclideanSpace ℝ ι) :
     aHessianSub w A hA F u =
-      (aHessian w A F u).toLinearMap.restrict fun _ _ ↦ aHessian_mem_zeroMeanSubspace hA F u _ :=
-  rfl
+      (aHessian w A F u).toLinearMap.restrict
+        fun _ _ ↦ aHessian_mem_zeroMeanSubspace hA F u _ := by rfl
 
 @[simp, grind =]
 theorem coe_aHessianSub_apply (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
     (hA : IsMassConservingOperator w A) (F : EuclideanSpace ℝ ι → ℝ) (u : EuclideanSpace ℝ ι)
     (v : zeroMeanSubspace w) :
     ((aHessianSub w A hA F u v : zeroMeanSubspace w) : EuclideanSpace ℝ ι) =
-      aHessian w A F u v := rfl
+      aHessian w A F u v := by rfl
 
 /-- Factorization `aHessianSub = A₀ ∘ projHessianSub` on `zeroMeanSubspace w`. -/
 theorem aHessianSub_eq_zeroMeanEquiv_comp_projHessianSub {w : ι → ℝ}
@@ -142,8 +142,16 @@ theorem aHessianSub_eq_zeroMeanEquiv_comp_projHessianSub {w : ι → ℝ}
     aHessianSub w A hA F u =
       (zeroMeanEquiv w A hw_pos hA).toLinearMap.comp (projHessianSub w hw_sum F u) := by
   ext v i
-  change aHessian w A F u v i = A (massProj w (wHessian w F u v)) i
-  rw [aHessian_apply, hA.apply_massProj]
+  have hL : ((aHessianSub w A hA F u v : zeroMeanSubspace w) : EuclideanSpace ℝ ι) =
+      aHessian w A F u v := coe_aHessianSub_apply w A hA F u v
+  have hR : ((((zeroMeanEquiv w A hw_pos hA).toLinearMap.comp
+      (projHessianSub w hw_sum F u)) v : zeroMeanSubspace w) : EuclideanSpace ℝ ι) =
+      A (massProj w (wHessian w F u v)) := by
+    rw [LinearMap.comp_apply]
+    change (((zeroMeanEquiv w A hw_pos hA) (projHessianSub w hw_sum F u v) :
+      zeroMeanSubspace w) : EuclideanSpace ℝ ι) = _
+    rw [coe_zeroMeanEquiv_apply, coe_projHessianSub_apply]
+  rw [hL, hR, aHessian_apply, hA.apply_massProj]
 
 /-- The symmetric model of `aHessian w A F u` on
 `(Submodule.span ℝ {weightedL2Equiv w hw_pos onesVec})ᗮ` obtained by conjugating
@@ -161,7 +169,7 @@ theorem aHessianModel_def (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] 
     (F : EuclideanSpace ℝ ι → ℝ) (u : EuclideanSpace ℝ ι) :
     aHessianModel w A hw_pos hw_sum hA F u =
       (aMetricIso w A hw_pos hw_sum hA).toLinearMap.comp
-        ((aHessianSub w A hA F u).comp (aMetricIso w A hw_pos hw_sum hA).symm.toLinearMap) := rfl
+        ((aHessianSub w A hA F u).comp (aMetricIso w A hw_pos hw_sum hA).symm.toLinearMap) := by rfl
 
 @[simp, grind =]
 theorem aHessianModel_apply (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
@@ -170,7 +178,7 @@ theorem aHessianModel_apply (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ
     (x : (Submodule.span ℝ {weightedL2Equiv w hw_pos onesVec})ᗮ) :
     aHessianModel w A hw_pos hw_sum hA F u x =
       aMetricIso w A hw_pos hw_sum hA
-        (aHessianSub w A hA F u ((aMetricIso w A hw_pos hw_sum hA).symm x)) := rfl
+        (aHessianSub w A hA F u ((aMetricIso w A hw_pos hw_sum hA).symm x)) := by rfl
 
 /-- Left-pairing identity for `aHessianModel` with the second Fréchet derivative of `F`. -/
 theorem inner_aHessianModel_left_eq_sndFDeriv (w : ι → ℝ)
@@ -197,7 +205,8 @@ theorem inner_aHessianModel_eq_sndFDeriv (w : ι → ℝ)
       fderiv ℝ (fderiv ℝ F) u
         ((aMetricIso w A hw_pos hw_sum hA).symm x : EuclideanSpace ℝ ι)
         ((aMetricIso w A hw_pos hw_sum hA).symm y : EuclideanSpace ℝ ι) := by
-  rw [real_inner_comm, inner_aHessianModel_left_eq_sndFDeriv,
+  rw [real_inner_comm,
+    inner_aHessianModel_left_eq_sndFDeriv w A hw_pos hw_sum hA F u y x,
     hF.isSymmSndFDerivAt (by simp) _ _]
 
 /-- When `F` is `C²` at `u`, `aHessianModel w A hw_pos hw_sum hA F u` is symmetric. -/
@@ -206,7 +215,8 @@ theorem isSymmetric_aHessianModel (w : ι → ℝ) (A : EuclideanSpace ℝ ι �
     (F : EuclideanSpace ℝ ι → ℝ) (u : EuclideanSpace ℝ ι) (hF : ContDiffAt ℝ 2 F u) :
     (aHessianModel w A hw_pos hw_sum hA F u).IsSymmetric := by
   intro x y
-  rw [inner_aHessianModel_left_eq_sndFDeriv, inner_aHessianModel_eq_sndFDeriv _ _ _ _ _ _ _ hF]
+  rw [inner_aHessianModel_left_eq_sndFDeriv,
+    inner_aHessianModel_eq_sndFDeriv w A hw_pos hw_sum hA F u hF]
 
 /-- `aHessianModel` is bijective if and only if `aHessianSub` is bijective. -/
 theorem bijective_aHessianModel_iff (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
@@ -241,7 +251,7 @@ def restrictedHessianQuad (w : ι → ℝ) (F : EuclideanSpace ℝ ι → ℝ) (
 theorem restrictedHessianQuad_def (w : ι → ℝ) (F : EuclideanSpace ℝ ι → ℝ)
     (u : EuclideanSpace ℝ ι) :
     restrictedHessianQuad w F u =
-      (TauCeti.hessianQuadraticForm F u).comp (zeroMeanSubspace w).subtype := rfl
+      (TauCeti.hessianQuadraticForm F u).comp (zeroMeanSubspace w).subtype := by rfl
 
 @[simp, grind =]
 theorem restrictedHessianQuad_apply (w : ι → ℝ) (F : EuclideanSpace ℝ ι → ℝ)
@@ -488,7 +498,7 @@ theorem isIndexKSaddlePoint_iff_sigNeg (w : ι → ℝ)
 
 end SpectralAndQuadBridge
 
-/-! ### 3. Theorem 2: Equilibrium Equivalence Across Mass-Conserving Operators -/
+/-! ### 3. Theorem 5: Equilibrium Equivalence Across Mass-Conserving Operators -/
 
 section OrthoWeightOperator
 
@@ -509,7 +519,7 @@ theorem orthoWeightOp_def (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] 
     orthoWeightOp w A hw_pos hA =
       (zeroMeanEquivOrthogonal w hw_pos).toLinearMap.comp
         ((zeroMeanEquiv w A hw_pos hA).toLinearMap.comp
-          (zeroMeanEquivOrthogonal w hw_pos).symm.toLinearMap) := rfl
+          (zeroMeanEquivOrthogonal w hw_pos).symm.toLinearMap) := by rfl
 
 @[simp, grind =]
 theorem orthoWeightOp_apply (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)
@@ -517,7 +527,7 @@ theorem orthoWeightOp_apply (w : ι → ℝ) (A : EuclideanSpace ℝ ι →L[ℝ
     (x : (Submodule.span ℝ {weightedL2Equiv w hw_pos onesVec})ᗮ) :
     orthoWeightOp w A hw_pos hA x =
       zeroMeanEquivOrthogonal w hw_pos
-        (zeroMeanEquiv w A hw_pos hA ((zeroMeanEquivOrthogonal w hw_pos).symm x)) := rfl
+        (zeroMeanEquiv w A hw_pos hA ((zeroMeanEquivOrthogonal w hw_pos).symm x)) := by rfl
 
 private theorem inner_orthoWeightOp_eq (w : ι → ℝ)
     (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι) (hw_pos : ∀ i, 0 < w i)
@@ -550,7 +560,7 @@ theorem inner_self_orthoWeightOp_pos (w : ι → ℝ)
   rw [inner_orthoWeightOp_eq]
   have hsymm_ne : (zeroMeanEquivOrthogonal w hw_pos).symm x ≠ 0 := fun h0 ↦
     hx ((zeroMeanEquivOrthogonal w hw_pos).symm.injective (h0.trans (map_zero _).symm))
-  exact wInner_self_restrictZeroMean_pos hw_pos A hA hsymm_ne
+  simpa [coe_restrictZeroMean_apply] using wInner_self_restrictZeroMean_pos hw_pos A hA hsymm_ne
 
 /-- In any orthonormal basis of `(Submodule.span ℝ {weightedL2Equiv w hw_pos onesVec})ᗮ`, the
 matrix of `orthoWeightOp` is positive definite. -/
@@ -613,7 +623,7 @@ theorem orthoProjHessianOp_def (w : ι → ℝ) (hw_pos : ∀ i, 0 < w i) (hw_su
     orthoProjHessianOp w hw_pos hw_sum F u =
       (zeroMeanEquivOrthogonal w hw_pos).toLinearMap.comp
         ((projHessianSub w hw_sum F u).comp
-          (zeroMeanEquivOrthogonal w hw_pos).symm.toLinearMap) := rfl
+          (zeroMeanEquivOrthogonal w hw_pos).symm.toLinearMap) := by rfl
 
 @[simp, grind =]
 theorem orthoProjHessianOp_apply (w : ι → ℝ) (hw_pos : ∀ i, 0 < w i) (hw_sum : ∑ i, w i = 1)
@@ -621,7 +631,7 @@ theorem orthoProjHessianOp_apply (w : ι → ℝ) (hw_pos : ∀ i, 0 < w i) (hw_
     (x : (Submodule.span ℝ {weightedL2Equiv w hw_pos onesVec})ᗮ) :
     orthoProjHessianOp w hw_pos hw_sum F u x =
       zeroMeanEquivOrthogonal w hw_pos
-        (projHessianSub w hw_sum F u ((zeroMeanEquivOrthogonal w hw_pos).symm x)) := rfl
+        (projHessianSub w hw_sum F u ((zeroMeanEquivOrthogonal w hw_pos).symm x)) := by rfl
 
 private theorem inner_orthoProjHessianOp_eq (w : ι → ℝ) (hw_pos : ∀ i, 0 < w i)
     (hw_sum : ∑ i, w i = 1) (F : EuclideanSpace ℝ ι → ℝ) (u : EuclideanSpace ℝ ι)
@@ -715,7 +725,7 @@ theorem negInertia_toMatrix_aHessianModel_eq_negInertia_sqrt_congr {κ : Type*} 
       (Matrix.isHermitian_transpose_mul_mul P hM_H), hcongr1, ← hcongr2]
   exact Matrix.IsHermitian.negInertia_congr_eq (by rw [sqrt_transpose_real M_A]) _ _
 
-/-- **Sylvester congruence bridge for Theorem 2**: for any two admissible mass-conserving
+/-- **Sylvester congruence bridge for Theorem 5**: for any two admissible mass-conserving
 operators `L` and `T`, the normalized congruence matrices `M_L^{1/2} M_H M_L^{1/2}` and
 `M_T^{1/2} M_H M_T^{1/2}` are congruent by the invertible matrix `C = M_T^{-1/2} M_L^{1/2}`,
 hence have identical negative inertia by `Matrix.IsHermitian.negInertia_transpose_mul_mul`. -/
@@ -765,7 +775,7 @@ theorem negInertia_sqrt_congr_eq_of_isMassConservingOperator {κ : Type*} [Finty
     (Matrix.isHermitian_transpose_mul_mul C (Matrix.isHermitian_sqrt_mul_mul_sqrt M_T hM_H))
     (Matrix.isHermitian_sqrt_mul_mul_sqrt M_L hM_H)] at hinert
 
-/-- **Theorem 2 (`\label{theorem:equilibrium}`)**: for any two admissible mass-conserving
+/-- **Theorem 5 (`cas-sc-template.tex:578-581`)**: for any two admissible mass-conserving
 operators `L` and `T` with respect to positive weights `w` summing to `1`, a point `u` is an
 index-`k` saddle point of `F` under `⟨·, ·⟩_L` if and only if it is an index-`k` saddle point
 of `F` under `⟨·, ·⟩_T`. -/
@@ -828,7 +838,7 @@ def finThreeIndefiniteQuad (u : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   (1 / 2 : ℝ) * (u 0 ^ 2 - u 1 ^ 2)
 
 theorem finThreeIndefiniteQuad_def (u : EuclideanSpace ℝ (Fin 3)) :
-    finThreeIndefiniteQuad u = (1 / 2 : ℝ) * (u 0 ^ 2 - u 1 ^ 2) := rfl
+    finThreeIndefiniteQuad u = (1 / 2 : ℝ) * (u 0 ^ 2 - u 1 ^ 2) := by rfl
 
 private theorem hasFDerivAt_finThreeIndefiniteQuad (u : EuclideanSpace ℝ (Fin 3)) :
     HasFDerivAt finThreeIndefiniteQuad (finThreeHessBilin u) u := by
@@ -939,7 +949,7 @@ theorem isIndexKSaddlePoint_massProj_finThreeIndefiniteQuad :
 
 /-- On `EuclideanSpace ℝ (Fin 3)` with weights `finThreeWeights`, `0` is a nondegenerate
 index-`1` saddle point of `finThreeIndefiniteQuad` under `finThreeDiffOp`, deduced from
-`isIndexKSaddlePoint_massProj_finThreeIndefiniteQuad` via Theorem 2. -/
+`isIndexKSaddlePoint_massProj_finThreeIndefiniteQuad` via Theorem 5. -/
 theorem isIndexKSaddlePoint_finThreeDiffOp_finThreeIndefiniteQuad :
     IsIndexKSaddlePoint finThreeWeights finThreeDiffOp finThreeWeights_pos finThreeWeights_sum
       isMassConservingOperator_finThreeDiffOp finThreeIndefiniteQuad 1 0 :=

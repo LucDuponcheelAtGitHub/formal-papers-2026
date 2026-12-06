@@ -96,7 +96,7 @@ Section 3):
    $\beta = \pi / 3$ (`ampUnreconWithGrad_erratum_witness`).
 -/
 
-@[expose] public section
+public section
 
 open Set PaperLib
 
@@ -111,12 +111,12 @@ noncomputable def jacobianOp1D (α_Jac h : ℝ) (du : ℤ → ℝ) (j : ℤ) : �
 
 theorem jacobianOp1D_def (α_Jac h : ℝ) (du : ℤ → ℝ) (j : ℤ) :
     jacobianOp1D α_Jac h du j =
-      (α_Jac / h) * du (j - 1) - (2 * α_Jac / h) * du j + (α_Jac / h) * du (j + 1) := rfl
+      (α_Jac / h) * du (j - 1) - (2 * α_Jac / h) * du j + (α_Jac / h) * du (j + 1) := by rfl
 
 @[simp, grind =]
 theorem jacobianOp1D_apply (α_Jac h : ℝ) (du : ℤ → ℝ) (j : ℤ) :
     jacobianOp1D α_Jac h du j =
-      (α_Jac / h) * du (j - 1) - (2 * α_Jac / h) * du j + (α_Jac / h) * du (j + 1) := rfl
+      (α_Jac / h) * du (j - 1) - (2 * α_Jac / h) * du j + (α_Jac / h) * du (j + 1) := by rfl
 
 /-- `jacobianOp1D` equals the difference of adjacent unreconstructed no-gradient fluxes. -/
 theorem jacobianOp1D_eq_alphaFluxUnreconNoGrad_diff (α_Jac h : ℝ) (du : ℤ → ℝ) (j : ℤ) :
@@ -162,7 +162,7 @@ theorem isDefectCorrectionStep1D_def (α α_Jac : ℝ) (N : ℕ) (f : ℝ → �
           ∀ j : ℤ, 3 ≤ j → j ≤ (N : ℤ) - 2 →
             jacobianOp1D α_Jac (gridStep1D N) du j =
               -residual1D f (alphaFlux1D α (gridStep1D N))
-                (fun k : ℤ ↦ ((k : ℝ) - 1 / 2) * gridStep1D N) (gridStep1D N) u j := rfl
+                (fun k : ℤ ↦ ((k : ℝ) - 1 / 2) * gridStep1D N) (gridStep1D N) u j := by rfl
 
 theorem isDefectCorrectionStep1D_iff (α α_Jac : ℝ) (N : ℕ) (f : ℝ → ℝ) (u uNext : ℤ → ℝ) :
     IsDefectCorrectionStep1D α α_Jac N f u uNext ↔
@@ -229,11 +229,11 @@ noncomputable def centralDiffGrad1DC (h : ℝ) (u : ℤ → ℂ) (j : ℤ) : ℂ
   (u (j + 1) - u (j - 1)) / (2 * (h : ℂ))
 
 theorem centralDiffGrad1DC_def (h : ℝ) (u : ℤ → ℂ) (j : ℤ) :
-    centralDiffGrad1DC h u j = (u (j + 1) - u (j - 1)) / (2 * (h : ℂ)) := rfl
+    centralDiffGrad1DC h u j = (u (j + 1) - u (j - 1)) / (2 * (h : ℂ)) := by rfl
 
 @[simp, grind =]
 theorem centralDiffGrad1DC_apply (h : ℝ) (u : ℤ → ℂ) (j : ℤ) :
-    centralDiffGrad1DC h u j = (u (j + 1) - u (j - 1)) / (2 * (h : ℂ)) := rfl
+    centralDiffGrad1DC h u j = (u (j + 1) - u (j - 1)) / (2 * (h : ℂ)) := by rfl
 
 /-- Complex-valued linear-reconstruction alpha-damping flux at face `j + 1/2`. -/
 noncomputable def alphaFlux1DC (α h : ℝ) (u : ℤ → ℂ) (j : ℤ) : ℂ :=
@@ -247,7 +247,7 @@ theorem alphaFlux1DC_def (α h : ℝ) (u : ℤ → ℂ) (j : ℤ) :
       (centralDiffGrad1DC h u j + centralDiffGrad1DC h u (j + 1)) / 2 +
         ((α : ℂ) / (h : ℂ)) *
           ((u (j + 1) - ((h : ℂ) / 2) * centralDiffGrad1DC h u (j + 1)) -
-            (u j + ((h : ℂ) / 2) * centralDiffGrad1DC h u j)) := rfl
+            (u j + ((h : ℂ) / 2) * centralDiffGrad1DC h u j)) := by rfl
 
 @[simp, grind =]
 theorem alphaFlux1DC_apply (α h : ℝ) (u : ℤ → ℂ) (j : ℤ) :
@@ -255,7 +255,7 @@ theorem alphaFlux1DC_apply (α h : ℝ) (u : ℤ → ℂ) (j : ℤ) :
       (centralDiffGrad1DC h u j + centralDiffGrad1DC h u (j + 1)) / 2 +
         ((α : ℂ) / (h : ℂ)) *
           ((u (j + 1) - ((h : ℂ) / 2) * centralDiffGrad1DC h u (j + 1)) -
-            (u j + ((h : ℂ) / 2) * centralDiffGrad1DC h u j)) := rfl
+            (u j + ((h : ℂ) / 2) * centralDiffGrad1DC h u j)) := by rfl
 
 /-- Complex-valued homogeneous residual flux difference `f_{j+1/2} - f_{j-1/2}` (with `1/h`
 scaling) for the linear-reconstruction alpha-damping flux. -/
@@ -263,11 +263,11 @@ noncomputable def fluxDiff1DC (α h : ℝ) (u : ℤ → ℂ) (j : ℤ) : ℂ :=
   alphaFlux1DC α h u j - alphaFlux1DC α h u (j - 1)
 
 theorem fluxDiff1DC_def (α h : ℝ) (u : ℤ → ℂ) (j : ℤ) :
-    fluxDiff1DC α h u j = alphaFlux1DC α h u j - alphaFlux1DC α h u (j - 1) := rfl
+    fluxDiff1DC α h u j = alphaFlux1DC α h u j - alphaFlux1DC α h u (j - 1) := by rfl
 
 @[simp, grind =]
 theorem fluxDiff1DC_apply (α h : ℝ) (u : ℤ → ℂ) (j : ℤ) :
-    fluxDiff1DC α h u j = alphaFlux1DC α h u j - alphaFlux1DC α h u (j - 1) := rfl
+    fluxDiff1DC α h u j = alphaFlux1DC α h u j - alphaFlux1DC α h u (j - 1) := by rfl
 
 /-- Complex-valued quadratic-reconstruction alpha-damping flux at face `j + 1/2`. -/
 noncomputable def alphaFluxQuad1DC (α h : ℝ) (u : ℤ → ℂ) (j : ℤ) : ℂ :=
@@ -289,7 +289,7 @@ theorem alphaFluxQuad1DC_def (α h : ℝ) (u : ℤ → ℂ) (j : ℤ) :
                 ((h : ℂ) / 2) ^ 2) -
             (u j + ((h : ℂ) / 2) * centralDiffGrad1DC h u j +
               (1 / 2 : ℂ) * ((u (j + 1) - 2 * u j + u (j - 1)) / (h : ℂ) ^ 2) *
-                ((h : ℂ) / 2) ^ 2)) := rfl
+                ((h : ℂ) / 2) ^ 2)) := by rfl
 
 @[simp, grind =]
 theorem alphaFluxQuad1DC_apply (α h : ℝ) (u : ℤ → ℂ) (j : ℤ) :
@@ -301,7 +301,7 @@ theorem alphaFluxQuad1DC_apply (α h : ℝ) (u : ℤ → ℂ) (j : ℤ) :
                 ((h : ℂ) / 2) ^ 2) -
             (u j + ((h : ℂ) / 2) * centralDiffGrad1DC h u j +
               (1 / 2 : ℂ) * ((u (j + 1) - 2 * u j + u (j - 1)) / (h : ℂ) ^ 2) *
-                ((h : ℂ) / 2) ^ 2)) := rfl
+                ((h : ℂ) / 2) ^ 2)) := by rfl
 
 /-- Complex-valued homogeneous residual flux difference `f_{j+1/2} - f_{j-1/2}` (with `1/h`
 scaling) for the quadratic-reconstruction alpha-damping flux. -/
@@ -309,11 +309,11 @@ noncomputable def fluxDiffQuad1DC (α h : ℝ) (u : ℤ → ℂ) (j : ℤ) : ℂ
   alphaFluxQuad1DC α h u j - alphaFluxQuad1DC α h u (j - 1)
 
 theorem fluxDiffQuad1DC_def (α h : ℝ) (u : ℤ → ℂ) (j : ℤ) :
-    fluxDiffQuad1DC α h u j = alphaFluxQuad1DC α h u j - alphaFluxQuad1DC α h u (j - 1) := rfl
+    fluxDiffQuad1DC α h u j = alphaFluxQuad1DC α h u j - alphaFluxQuad1DC α h u (j - 1) := by rfl
 
 @[simp, grind =]
 theorem fluxDiffQuad1DC_apply (α h : ℝ) (u : ℤ → ℂ) (j : ℤ) :
-    fluxDiffQuad1DC α h u j = alphaFluxQuad1DC α h u j - alphaFluxQuad1DC α h u (j - 1) := rfl
+    fluxDiffQuad1DC α h u j = alphaFluxQuad1DC α h u j - alphaFluxQuad1DC α h u (j - 1) := by rfl
 
 /-- Complex-valued homogeneous residual flux difference `f_{j+1/2} - f_{j-1/2}` for the
 unreconstructed flux retaining the averaged central gradient. -/
@@ -328,7 +328,7 @@ theorem fluxDiffUnreconWithGrad1DC_def (α h : ℝ) (u : ℤ → ℂ) (j : ℤ) 
       ((centralDiffGrad1DC h u j + centralDiffGrad1DC h u (j + 1)) / 2 +
           ((α : ℂ) / (h : ℂ)) * (u (j + 1) - u j)) -
         ((centralDiffGrad1DC h u (j - 1) + centralDiffGrad1DC h u j) / 2 +
-          ((α : ℂ) / (h : ℂ)) * (u j - u (j - 1))) := rfl
+          ((α : ℂ) / (h : ℂ)) * (u j - u (j - 1))) := by rfl
 
 @[simp, grind =]
 theorem fluxDiffUnreconWithGrad1DC_apply (α h : ℝ) (u : ℤ → ℂ) (j : ℤ) :
@@ -336,7 +336,7 @@ theorem fluxDiffUnreconWithGrad1DC_apply (α h : ℝ) (u : ℤ → ℂ) (j : ℤ
       ((centralDiffGrad1DC h u j + centralDiffGrad1DC h u (j + 1)) / 2 +
           ((α : ℂ) / (h : ℂ)) * (u (j + 1) - u j)) -
         ((centralDiffGrad1DC h u (j - 1) + centralDiffGrad1DC h u j) / 2 +
-          ((α : ℂ) / (h : ℂ)) * (u j - u (j - 1))) := rfl
+          ((α : ℂ) / (h : ℂ)) * (u j - u (j - 1))) := by rfl
 
 /-- Complex-valued homogeneous residual flux difference `f_{j+1/2} - f_{j-1/2}` for the
 unreconstructed no-gradient flux. -/
@@ -345,12 +345,12 @@ noncomputable def fluxDiffUnreconNoGrad1DC (α h : ℝ) (u : ℤ → ℂ) (j : �
 
 theorem fluxDiffUnreconNoGrad1DC_def (α h : ℝ) (u : ℤ → ℂ) (j : ℤ) :
     fluxDiffUnreconNoGrad1DC α h u j =
-      ((α : ℂ) / (h : ℂ)) * (u (j + 1) - u j) - ((α : ℂ) / (h : ℂ)) * (u j - u (j - 1)) := rfl
+      ((α : ℂ) / (h : ℂ)) * (u (j + 1) - u j) - ((α : ℂ) / (h : ℂ)) * (u j - u (j - 1)) := by rfl
 
 @[simp, grind =]
 theorem fluxDiffUnreconNoGrad1DC_apply (α h : ℝ) (u : ℤ → ℂ) (j : ℤ) :
     fluxDiffUnreconNoGrad1DC α h u j =
-      ((α : ℂ) / (h : ℂ)) * (u (j + 1) - u j) - ((α : ℂ) / (h : ℂ)) * (u j - u (j - 1)) := rfl
+      ((α : ℂ) / (h : ℂ)) * (u (j + 1) - u j) - ((α : ℂ) / (h : ℂ)) * (u j - u (j - 1)) := by rfl
 
 /-- Complex-valued tridiagonal Jacobian operator on `ℤ → ℂ`. -/
 noncomputable def jacobianOp1DC (α_Jac h : ℝ) (du : ℤ → ℂ) (j : ℤ) : ℂ :=
@@ -360,13 +360,13 @@ noncomputable def jacobianOp1DC (α_Jac h : ℝ) (du : ℤ → ℂ) (j : ℤ) : 
 theorem jacobianOp1DC_def (α_Jac h : ℝ) (du : ℤ → ℂ) (j : ℤ) :
     jacobianOp1DC α_Jac h du j =
       ((α_Jac : ℂ) / (h : ℂ)) * du (j - 1) -
-        (2 * (α_Jac : ℂ) / (h : ℂ)) * du j + ((α_Jac : ℂ) / (h : ℂ)) * du (j + 1) := rfl
+        (2 * (α_Jac : ℂ) / (h : ℂ)) * du j + ((α_Jac : ℂ) / (h : ℂ)) * du (j + 1) := by rfl
 
 @[simp, grind =]
 theorem jacobianOp1DC_apply (α_Jac h : ℝ) (du : ℤ → ℂ) (j : ℤ) :
     jacobianOp1DC α_Jac h du j =
       ((α_Jac : ℂ) / (h : ℂ)) * du (j - 1) -
-        (2 * (α_Jac : ℂ) / (h : ℂ)) * du j + ((α_Jac : ℂ) / (h : ℂ)) * du (j + 1) := rfl
+        (2 * (α_Jac : ℂ) / (h : ℂ)) * du j + ((α_Jac : ℂ) / (h : ℂ)) * du (j + 1) := by rfl
 
 /-- Stencil weights for the 1D unreconstructed scheme retaining the averaged central gradient:
 `α` at offset `1`, `1` at offset `2`, and `0` elsewhere. -/
@@ -374,11 +374,11 @@ def alphaUnreconWithGradWeights (α : ℝ) (m : ℕ) : ℝ :=
   if m = 1 then α else if m = 2 then 1 else 0
 
 theorem alphaUnreconWithGradWeights_def (α : ℝ) (m : ℕ) :
-    alphaUnreconWithGradWeights α m = if m = 1 then α else if m = 2 then 1 else 0 := rfl
+    alphaUnreconWithGradWeights α m = if m = 1 then α else if m = 2 then 1 else 0 := by rfl
 
 @[simp, grind =]
 theorem alphaUnreconWithGradWeights_apply (α : ℝ) (m : ℕ) :
-    alphaUnreconWithGradWeights α m = if m = 1 then α else if m = 2 then 1 else 0 := rfl
+    alphaUnreconWithGradWeights α m = if m = 1 then α else if m = 2 then 1 else 0 := by rfl
 
 /-! #### Bridges from complex operators to real `OneDimDiffusionScheme` operators -/
 
@@ -594,11 +594,11 @@ noncomputable def fourierMode1D (U0 : ℂ) (β : ℝ) (k : ℤ) : ℂ :=
   U0 * Complex.exp (Complex.I * (k : ℂ) * (β : ℂ))
 
 theorem fourierMode1D_def (U0 : ℂ) (β : ℝ) (k : ℤ) :
-    fourierMode1D U0 β k = U0 * Complex.exp (Complex.I * (k : ℂ) * (β : ℂ)) := rfl
+    fourierMode1D U0 β k = U0 * Complex.exp (Complex.I * (k : ℂ) * (β : ℂ)) := by rfl
 
 @[simp, grind =]
 theorem fourierMode1D_apply (U0 : ℂ) (β : ℝ) (k : ℤ) :
-    fourierMode1D U0 β k = U0 * Complex.exp (Complex.I * (k : ℂ) * (β : ℂ)) := rfl
+    fourierMode1D U0 β k = U0 * Complex.exp (Complex.I * (k : ℂ) * (β : ℂ)) := by rfl
 
 /-- Cell-center shifted complex 1D Fourier mode `k ↦ U0 * exp(I * (k - 1/2) * β)`. -/
 noncomputable def fourierModeShift1D (U0 : ℂ) (β : ℝ) (k : ℤ) : ℂ :=
@@ -606,12 +606,12 @@ noncomputable def fourierModeShift1D (U0 : ℂ) (β : ℝ) (k : ℤ) : ℂ :=
 
 theorem fourierModeShift1D_def (U0 : ℂ) (β : ℝ) (k : ℤ) :
     fourierModeShift1D U0 β k =
-      U0 * Complex.exp (Complex.I * (((k : ℝ) - 1 / 2 : ℝ) : ℂ) * (β : ℂ)) := rfl
+      U0 * Complex.exp (Complex.I * (((k : ℝ) - 1 / 2 : ℝ) : ℂ) * (β : ℂ)) := by rfl
 
 @[simp, grind =]
 theorem fourierModeShift1D_apply (U0 : ℂ) (β : ℝ) (k : ℤ) :
     fourierModeShift1D U0 β k =
-      U0 * Complex.exp (Complex.I * (((k : ℝ) - 1 / 2 : ℝ) : ℂ) * (β : ℂ)) := rfl
+      U0 * Complex.exp (Complex.I * (((k : ℝ) - 1 / 2 : ℝ) : ℂ) * (β : ℂ)) := by rfl
 
 /-- Cell-center shifted Fourier mode equals `fourierMode1D` with phase-shifted amplitude
 `U0 * exp(-I * β / 2)`. -/
@@ -633,11 +633,11 @@ noncomputable def lambdaLHS (α_Jac h β : ℝ) : ℝ :=
   2 * α_Jac * (Real.cos β - 1) / h
 
 theorem lambdaLHS_def (α_Jac h β : ℝ) :
-    lambdaLHS α_Jac h β = 2 * α_Jac * (Real.cos β - 1) / h := rfl
+    lambdaLHS α_Jac h β = 2 * α_Jac * (Real.cos β - 1) / h := by rfl
 
 @[simp, grind =]
 theorem lambdaLHS_apply (α_Jac h β : ℝ) :
-    lambdaLHS α_Jac h β = 2 * α_Jac * (Real.cos β - 1) / h := rfl
+    lambdaLHS α_Jac h β = 2 * α_Jac * (Real.cos β - 1) / h := by rfl
 
 /-- Fourier symbol of the linear-reconstruction residual operator:
 `(α * (sin² β + 2 * cos β - 2) - sin² β) / h`. -/
@@ -645,11 +645,11 @@ noncomputable def lambdaRHSLin (α h β : ℝ) : ℝ :=
   (α * (Real.sin β ^ 2 + 2 * Real.cos β - 2) - Real.sin β ^ 2) / h
 
 theorem lambdaRHSLin_def (α h β : ℝ) :
-    lambdaRHSLin α h β = (α * (Real.sin β ^ 2 + 2 * Real.cos β - 2) - Real.sin β ^ 2) / h := rfl
+    lambdaRHSLin α h β = (α * (Real.sin β ^ 2 + 2 * Real.cos β - 2) - Real.sin β ^ 2) / h := by rfl
 
 @[simp, grind =]
 theorem lambdaRHSLin_apply (α h β : ℝ) :
-    lambdaRHSLin α h β = (α * (Real.sin β ^ 2 + 2 * Real.cos β - 2) - Real.sin β ^ 2) / h := rfl
+    lambdaRHSLin α h β = (α * (Real.sin β ^ 2 + 2 * Real.cos β - 2) - Real.sin β ^ 2) / h := by rfl
 
 /-- Fourier symbol of the quadratic-reconstruction residual operator:
 `(α * (sin² β + 2 * cos β - 2) - 2 * sin² β) / (2 * h)`. -/
@@ -658,12 +658,12 @@ noncomputable def lambdaRHSQuad (α h β : ℝ) : ℝ :=
 
 theorem lambdaRHSQuad_def (α h β : ℝ) :
     lambdaRHSQuad α h β =
-      (α * (Real.sin β ^ 2 + 2 * Real.cos β - 2) - 2 * Real.sin β ^ 2) / (2 * h) := rfl
+      (α * (Real.sin β ^ 2 + 2 * Real.cos β - 2) - 2 * Real.sin β ^ 2) / (2 * h) := by rfl
 
 @[simp, grind =]
 theorem lambdaRHSQuad_apply (α h β : ℝ) :
     lambdaRHSQuad α h β =
-      (α * (Real.sin β ^ 2 + 2 * Real.cos β - 2) - 2 * Real.sin β ^ 2) / (2 * h) := rfl
+      (α * (Real.sin β ^ 2 + 2 * Real.cos β - 2) - 2 * Real.sin β ^ 2) / (2 * h) := by rfl
 
 /-- Printed quadratic-reconstruction symbol from `arXiv:2608.17664` omitting the factor `2` in
 the denominator: `(α * (sin² β + 2 * cos β - 2) - 2 * sin² β) / h`. -/
@@ -672,12 +672,12 @@ noncomputable def lambdaRHSQuadPrinted (α h β : ℝ) : ℝ :=
 
 theorem lambdaRHSQuadPrinted_def (α h β : ℝ) :
     lambdaRHSQuadPrinted α h β =
-      (α * (Real.sin β ^ 2 + 2 * Real.cos β - 2) - 2 * Real.sin β ^ 2) / h := rfl
+      (α * (Real.sin β ^ 2 + 2 * Real.cos β - 2) - 2 * Real.sin β ^ 2) / h := by rfl
 
 @[simp, grind =]
 theorem lambdaRHSQuadPrinted_apply (α h β : ℝ) :
     lambdaRHSQuadPrinted α h β =
-      (α * (Real.sin β ^ 2 + 2 * Real.cos β - 2) - 2 * Real.sin β ^ 2) / h := rfl
+      (α * (Real.sin β ^ 2 + 2 * Real.cos β - 2) - 2 * Real.sin β ^ 2) / h := by rfl
 
 /-- The printed quadratic symbol equals twice the true quadratic symbol `lambdaRHSQuad`. -/
 theorem lambdaRHSQuadPrinted_eq_two_mul_lambdaRHSQuad (α h β : ℝ) :
@@ -691,11 +691,11 @@ noncomputable def lambdaRHSUnreconNoGrad (α h β : ℝ) : ℝ :=
   2 * α * (Real.cos β - 1) / h
 
 theorem lambdaRHSUnreconNoGrad_def (α h β : ℝ) :
-    lambdaRHSUnreconNoGrad α h β = 2 * α * (Real.cos β - 1) / h := rfl
+    lambdaRHSUnreconNoGrad α h β = 2 * α * (Real.cos β - 1) / h := by rfl
 
 @[simp, grind =]
 theorem lambdaRHSUnreconNoGrad_apply (α h β : ℝ) :
-    lambdaRHSUnreconNoGrad α h β = 2 * α * (Real.cos β - 1) / h := rfl
+    lambdaRHSUnreconNoGrad α h β = 2 * α * (Real.cos β - 1) / h := by rfl
 
 /-- Fourier symbol of the unreconstructed with-gradient residual operator:
 `(2 * α * (cos β - 1) - sin² β) / h`. -/
@@ -703,11 +703,11 @@ noncomputable def lambdaRHSUnreconWithGrad (α h β : ℝ) : ℝ :=
   (2 * α * (Real.cos β - 1) - Real.sin β ^ 2) / h
 
 theorem lambdaRHSUnreconWithGrad_def (α h β : ℝ) :
-    lambdaRHSUnreconWithGrad α h β = (2 * α * (Real.cos β - 1) - Real.sin β ^ 2) / h := rfl
+    lambdaRHSUnreconWithGrad α h β = (2 * α * (Real.cos β - 1) - Real.sin β ^ 2) / h := by rfl
 
 @[simp, grind =]
 theorem lambdaRHSUnreconWithGrad_apply (α h β : ℝ) :
-    lambdaRHSUnreconWithGrad α h β = (2 * α * (Real.cos β - 1) - Real.sin β ^ 2) / h := rfl
+    lambdaRHSUnreconWithGrad α h β = (2 * α * (Real.cos β - 1) - Real.sin β ^ 2) / h := by rfl
 
 /-! #### Bridges from 1D Fourier symbols to `NumericalAnalysis.diffusionSymbol` -/
 
@@ -734,7 +734,7 @@ theorem lambdaRHSQuad_eq_diffusionSymbol_div (α h β : ℝ) :
 
 /-- Bridge from `lambdaRHSUnreconNoGrad` to `lambdaLHS`. -/
 theorem lambdaRHSUnreconNoGrad_eq_lambdaLHS (α h β : ℝ) :
-    lambdaRHSUnreconNoGrad α h β = lambdaLHS α h β := rfl
+    lambdaRHSUnreconNoGrad α h β = lambdaLHS α h β := by rfl
 
 /-- Bridge from `lambdaRHSUnreconNoGrad` to `NumericalAnalysis.diffusionSymbol`. -/
 theorem lambdaRHSUnreconNoGrad_eq_diffusionSymbol_div (α h β : ℝ) :
@@ -781,7 +781,7 @@ private lemma fourierMode1D_action_of_sym (M : ℕ) (D : ℕ → ℝ) (h : ℝ) 
   · subst hh; simp
   · have hhc : (h : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hh
     have hmul : fourierMode1D U0 β =
-        fun k : ℤ ↦ U0 * Complex.exp (Complex.I * (k : ℂ) * (β : ℂ)) := rfl
+        fun k : ℤ ↦ U0 * Complex.exp (Complex.I * (k : ℂ) * (β : ℂ)) := by rfl
     rw [hmul, symmetricDiffComb_complex_const_mul,
       NumericalAnalysis.symmetricDiffComb_fourierMode M D hh β j, Complex.real_smul]
     dsimp only
@@ -855,11 +855,11 @@ noncomputable def realExpMode1D (U0 β : ℝ) (k : ℤ) : ℝ :=
   U0 * Real.exp ((k : ℝ) * β)
 
 theorem realExpMode1D_def (U0 β : ℝ) (k : ℤ) :
-    realExpMode1D U0 β k = U0 * Real.exp ((k : ℝ) * β) := rfl
+    realExpMode1D U0 β k = U0 * Real.exp ((k : ℝ) * β) := by rfl
 
 @[simp, grind =]
 theorem realExpMode1D_apply (U0 β : ℝ) (k : ℤ) :
-    realExpMode1D U0 β k = U0 * Real.exp ((k : ℝ) * β) := rfl
+    realExpMode1D U0 β k = U0 * Real.exp ((k : ℝ) * β) := by rfl
 
 /-- Exact action of `jacobianOp1D` on the real exponential `realExpMode1D`: the eigenvalue is
 `2 * α_Jac * (cosh β - 1) / h` instead of `lambdaLHS α_Jac h β`. -/
@@ -993,44 +993,44 @@ noncomputable def ampLin (α α_Jac β : ℝ) : ℝ :=
   1 - (α * (1 - Real.cos β) + (1 + Real.cos β)) / (2 * α_Jac)
 
 theorem ampLin_def (α α_Jac β : ℝ) :
-    ampLin α α_Jac β = 1 - (α * (1 - Real.cos β) + (1 + Real.cos β)) / (2 * α_Jac) := rfl
+    ampLin α α_Jac β = 1 - (α * (1 - Real.cos β) + (1 + Real.cos β)) / (2 * α_Jac) := by rfl
 
 @[simp, grind =]
 theorem ampLin_apply (α α_Jac β : ℝ) :
-    ampLin α α_Jac β = 1 - (α * (1 - Real.cos β) + (1 + Real.cos β)) / (2 * α_Jac) := rfl
+    ampLin α α_Jac β = 1 - (α * (1 - Real.cos β) + (1 + Real.cos β)) / (2 * α_Jac) := by rfl
 
 /-- Simplified amplification factor of the quadratic-reconstruction scheme on `[0, π]`. -/
 noncomputable def ampQuad (α α_Jac β : ℝ) : ℝ :=
   1 - (α * (1 - Real.cos β) + 2 * (1 + Real.cos β)) / (4 * α_Jac)
 
 theorem ampQuad_def (α α_Jac β : ℝ) :
-    ampQuad α α_Jac β = 1 - (α * (1 - Real.cos β) + 2 * (1 + Real.cos β)) / (4 * α_Jac) := rfl
+    ampQuad α α_Jac β = 1 - (α * (1 - Real.cos β) + 2 * (1 + Real.cos β)) / (4 * α_Jac) := by rfl
 
 @[simp, grind =]
 theorem ampQuad_apply (α α_Jac β : ℝ) :
-    ampQuad α α_Jac β = 1 - (α * (1 - Real.cos β) + 2 * (1 + Real.cos β)) / (4 * α_Jac) := rfl
+    ampQuad α α_Jac β = 1 - (α * (1 - Real.cos β) + 2 * (1 + Real.cos β)) / (4 * α_Jac) := by rfl
 
 /-- Amplification factor of the unreconstructed no-gradient scheme: `1 - α / α_Jac`. -/
 noncomputable def ampUnreconNoGrad (α α_Jac : ℝ) : ℝ :=
   1 - α / α_Jac
 
 theorem ampUnreconNoGrad_def (α α_Jac : ℝ) :
-    ampUnreconNoGrad α α_Jac = 1 - α / α_Jac := rfl
+    ampUnreconNoGrad α α_Jac = 1 - α / α_Jac := by rfl
 
 @[simp, grind =]
 theorem ampUnreconNoGrad_apply (α α_Jac : ℝ) :
-    ampUnreconNoGrad α α_Jac = 1 - α / α_Jac := rfl
+    ampUnreconNoGrad α α_Jac = 1 - α / α_Jac := by rfl
 
 /-- Simplified amplification factor of the unreconstructed scheme with the averaged gradient. -/
 noncomputable def ampUnreconWithGrad (α α_Jac β : ℝ) : ℝ :=
   1 - (α + (1 + Real.cos β) / 2) / α_Jac
 
 theorem ampUnreconWithGrad_def (α α_Jac β : ℝ) :
-    ampUnreconWithGrad α α_Jac β = 1 - (α + (1 + Real.cos β) / 2) / α_Jac := rfl
+    ampUnreconWithGrad α α_Jac β = 1 - (α + (1 + Real.cos β) / 2) / α_Jac := by rfl
 
 @[simp, grind =]
 theorem ampUnreconWithGrad_apply (α α_Jac β : ℝ) :
-    ampUnreconWithGrad α α_Jac β = 1 - (α + (1 + Real.cos β) / 2) / α_Jac := rfl
+    ampUnreconWithGrad α α_Jac β = 1 - (α + (1 + Real.cos β) / 2) / α_Jac := by rfl
 
 private lemma cos_lt_one_of_mem_Ioc {β : ℝ} (hβ : β ∈ Set.Ioc 0 Real.pi) : Real.cos β < 1 := by
   rw [← Real.cos_zero]
@@ -1489,4 +1489,10 @@ theorem ampUnreconWithGrad_erratum_witness :
       1 < |ampUnreconWithGrad 1 (3 / 5) (Real.pi / 3)| := by
   rw [ampUnreconWithGrad_apply, Real.cos_pi_div_three]; norm_num
 
+attribute [nolint defsWithUnderscore] jacobianOp1D IsDefectCorrectionStep1D centralDiffGrad1DC
+  alphaFlux1DC fluxDiff1DC alphaFluxQuad1DC fluxDiffQuad1DC fluxDiffUnreconWithGrad1DC
+  fluxDiffUnreconNoGrad1DC jacobianOp1DC alphaUnreconWithGradWeights fourierMode1D
+  fourierModeShift1D lambdaLHS lambdaRHSLin lambdaRHSQuad lambdaRHSQuadPrinted
+  lambdaRHSUnreconNoGrad lambdaRHSUnreconWithGrad realExpMode1D ampLin ampQuad ampUnreconNoGrad
+  ampUnreconWithGrad
 end Papers.arxiv_2608_17664

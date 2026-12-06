@@ -1,0 +1,255 @@
+✔ [4257/4567] Built PaperLib.Combinatorics.Derangements.Rencontre (4.7s)
+✔ [4307/4685] Built PaperLib.Order.Monotone.ErdosSzekeres (5.4s)
+✔ [6251/6475] Built TauCeti.GroupTheory.OrderOfElement.PPart (6.3s)
+✔ [6314/6533] Built TauCeti.MeasureTheory.Measure.AEMeasurable (5.2s)
+✔ [6316/6533] Built TauCeti.Order.SymmDiff (2.0s)
+✔ [6330/6537] Built TauCeti.MeasureTheory.Group.Arithmetic (5.3s)
+✔ [6382/6543] Built TauCeti.MeasureTheory.Function.Lusin (5.9s)
+✔ [6388/6543] Built TauCeti.MeasureTheory.Measure.Typeclasses.Finite (4.5s)
+✔ [6395/6543] Built TauCeti.MeasureTheory.Function.LpSeminorm.Lintegral (6.2s)
+✔ [6396/6543] Built TauCeti.MeasureTheory.Function.LpSeminorm.EDist (6.0s)
+✔ [6397/6543] Built TauCeti.Probability.Kernel.Composition.MeasureCompProd (5.1s)
+✔ [6402/6553] Built TauCeti.Topology.Semicontinuity.Approximation (6.7s)
+✔ [6404/6553] Built TauCeti.MeasureTheory.Measure.Dirac (5.9s)
+✔ [6420/6561] Built TauCeti.Topology.EMetricSpace.Rpow (4.6s)
+✔ [6449/6573] Built TauCeti.MeasureTheory.Function.Monotone (4.7s)
+✔ [6505/6609] Built TauCeti.MeasureTheory.Measure.Real (7.6s)
+✔ [6543/6639] Built PaperLib.NumberTheory.Cyclotomic.PrimaryPart (6.4s)
+✔ [6705/6821] Built TauCeti.MeasureTheory.OuterMeasure.SymmDiff (5.2s)
+✔ [6751/6877] Built PaperLib.Statistics.Dependence.Copula.Basic (10s)
+✔ [6817/6925] Built TauCeti.Algebra.Order.Ring.Abs (6.0s)
+✔ [6819/6927] Built TauCeti.MeasureTheory.Measure.Mod0MeasureIso (7.3s)
+✔ [6882/7005] Built PaperLib.Combinatorics.PermutationPattern.Defs (13s)
+✔ [6925/7067] Built TauCeti.MeasureTheory.Measure.Prod (6.0s)
+✔ [7065/7187] Built TauCeti.MeasureTheory.Function.Lp.LIntegralRpow (7.5s)
+✔ [7067/7187] Built TauCeti.Probability.Density (6.9s)
+✔ [7148/7295] Built TauCeti.MeasureTheory.Measure.LowerSemicontinuousLintegral (8.5s)
+✔ [7152/7303] Built TauCeti.MeasureTheory.Group.Measure (9.7s)
+✔ [7158/7303] Built TauCeti.MeasureTheory.Measure.ProbabilityMeasure.Map (7.9s)
+✔ [7159/7303] Built TauCeti.MeasureTheory.OptimalTransport.Coupling (9.7s)
+✔ [7162/7303] Built TauCeti.MeasureTheory.Measure.ProductKernel (7.4s)
+✔ [7171/7305] Built TauCeti.Probability.Distributions.Relations (6.5s)
+✔ [7192/7323] Built TauCeti.Probability.Moments.ComplexMGF (6.7s)
+✔ [7201/7333] Built TauCeti.MeasureTheory.Measure.ZeroOne (6.5s)
+✔ [7224/7339] Built TauCeti.Probability.Moments.Basic (8.3s)
+✔ [7226/7339] Built TauCeti.Topology.MetricSpace.Kuratowski (8.0s)
+✔ [7233/7339] Built TauCeti.MeasureTheory.MeasurableSpace.StrictMono (5.3s)
+✔ [7234/7339] Built TauCeti.Probability.Kernel.Disintegration.Countable (6.0s)
+✔ [7243/7353] Built TauCeti.Data.Fin.Tuple.OrderStatistic (6.2s)
+✔ [7245/7353] Built TauCeti.Probability.Independence.DisjointBlocks (5.2s)
+✔ [7249/7353] Built TauCeti.MeasureTheory.MeasurableSpace.Pi (2.6s)
+✔ [7251/7353] Built TauCeti.MeasureTheory.Measure.Atom (4.5s)
+✔ [7253/7361] Built TauCeti.Probability.Distributions.Gamma.PDF (7.9s)
+✔ [7255/7365] Built TauCeti.Analysis.SpecialFunctions.Exp.Shift (4.0s)
+✔ [7256/7371] Built TauCeti.MeasureTheory.OptimalTransport.GraphPlan.Basic (7.5s)
+✔ [7259/7371] Built TauCeti.Probability.Distributions.Uniform.Basic (8.0s)
+✔ [7260/7371] Built TauCeti.MeasureTheory.OptimalTransport.Compactness (7.9s)
+✔ [7262/7377] Built TauCeti.Probability.Cdf (9.4s)
+✔ [7267/7377] Built TauCeti.Probability.Process.EmpiricalMeasure (8.1s)
+✔ [7268/7389] Built PaperLib.Probability.Kernel.BivariateDensity (11s)
+✔ [7270/7389] Built TauCeti.Probability.Moments.Determinacy (6.7s)
+✔ [7283/7401] Built TauCeti.Analysis.SpecialFunctions.Sqrt (16s)
+✔ [7285/7411] Built TauCeti.Algebra.Order.BigOperators.BoundedDifferences (3.1s)
+✔ [7291/7415] Built TauCeti.Topology.Algebra.Support (5.5s)
+✔ [7293/7417] Built TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Basic (7.8s)
+✔ [7295/7417] Built TauCeti.MeasureTheory.Measure.Tail (4.3s)
+✔ [7297/7417] Built TauCeti.Analysis.SpecialFunctions.Exp.Chord (7.3s)
+✔ [7298/7417] Built TauCeti.Probability.Independence.InfinitePi (7.0s)
+✔ [7301/7429] Built TauCeti.Analysis.Normed.Module.Basic (6.5s)
+✔ [7303/7429] Built TauCeti.MeasureTheory.OptimalTransport.Gluing (9.3s)
+✔ [7304/7429] Built TauCeti.MeasureTheory.Constructions.Pi (7.9s)
+✔ [7305/7429] Built TauCeti.MeasureTheory.OptimalTransport.Cost.Basic (6.5s)
+✔ [7309/7429] Built TauCeti.Probability.Cdf.Density (6.1s)
+✔ [7311/7443] Built TauCeti.MeasureTheory.Function.ConditionalExpectation (10s)
+✔ [7323/7459] Built TauCeti.Probability.Distributions.Uniform.Finite (7.3s)
+✔ [7325/7459] Built TauCeti.Analysis.SpecialFunctions.Pow.Real (7.2s)
+✔ [7331/7459] Built TauCeti.Probability.Quantile (8.9s)
+✔ [7333/7461] Built TauCeti.Analysis.Analytic.OfScalars (9.0s)
+✔ [7337/7461] Built TauCeti.Data.ENNReal.Inv (6.8s)
+✔ [7339/7461] Built TauCeti.MeasureTheory.Integral.Lebesgue.SetOfEqZero (6.9s)
+✔ [7341/7475] Built TauCeti.MeasureTheory.Integral.Bind (7.7s)
+✔ [7345/7479] Built TauCeti.MeasureTheory.Measure.Sub (5.7s)
+✔ [7347/7479] Built TauCeti.Probability.Distributions.OrderStatistic.Joint (8.8s)
+✔ [7349/7479] Built TauCeti.Probability.Concentration.SubgaussianTail (8.0s)
+✔ [7350/7479] Built TauCeti.Probability.Distributions.Uniform.Action (6.3s)
+✔ [7353/7485] Built TauCeti.MeasureTheory.OptimalTransport.Existence.Basic (8.4s)
+✔ [7355/7491] Built TauCeti.MeasureTheory.Function.L1Space.Integrable (9.5s)
+✔ [7359/7491] Built TauCeti.Probability.HasLaw (7.7s)
+✔ [7360/7491] Built TauCeti.MeasureTheory.Function.LocallyIntegrable (13s)
+✔ [7363/7491] Built TauCeti.Analysis.Bochner.CharFun.Basic (6.7s)
+✔ [7364/7495] Built TauCeti.MeasureTheory.Function.Lp.LinearIsometry (14s)
+✔ [7367/7495] Built TauCeti.Analysis.SpecialFunctions.Pow.NNReal (7.0s)
+✔ [7369/7495] Built TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure (8.4s)
+✔ [7371/7495] Built TauCeti.Probability.Distributions.Gamma.Basic (9.8s)
+✔ [7373/7495] Built TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Comp (15s)
+✔ [7375/7497] Built TauCeti.Topology.Algebra.InfiniteSum.ENNReal (7.5s)
+✔ [7377/7497] Built TauCeti.MeasureTheory.Measure.IntegerValued.Basic (7.7s)
+✔ [7379/7497] Built TauCeti.MeasureTheory.Group.Convolution.Power (10s)
+✔ [7381/7499] Built TauCeti.Analysis.SpecialFunctions.Exp.Negative (7.2s)
+✔ [7383/7499] Built TauCeti.Probability.Distributions.Uniform.Permutation (9.4s)
+✔ [7385/7501] Built TauCeti.Probability.Independence.Basic (9.2s)
+✔ [7389/7501] Built TauCeti.MeasureTheory.Integral.ContinuousMap (14s)
+✔ [7391/7505] Built TauCeti.MeasureTheory.Measure.Weighted (9.0s)
+✔ [7397/7513] Built TauCeti.Probability.GeneratingFunction (13s)
+✔ [7400/7513] Built TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Basic (14s)
+✔ [7403/7513] Built TauCeti.MeasureTheory.Function.Lp.TendstoExponentTop (10s)
+✔ [7405/7513] Built TauCeti.MeasureTheory.Integral.Bochner.Basic (14s)
+✔ [7407/7513] Built TauCeti.MeasureTheory.MeasurableSpace.CountablyGenerated (12s)
+✔ [7409/7513] Built TauCeti.Topology.ContinuousMap.Separation (3.0s)
+✔ [7410/7525] Built TauCeti.Analysis.SpecialFunctions.Log.ERealExp (9.8s)
+✔ [7414/7535] Built PaperLib.Probability.Concentration.BirnbaumTingey (18s)
+✔ [7420/7537] Built TauCeti.Probability.Distributions.Gamma.CharFun (13s)
+✔ [7423/7537] Built PaperLib.Probability.Concentration.DvoretzkyKieferWolfowitzExt (24s)
+✔ [7425/7539] Built TauCeti.Probability.Independence.ConvolutionPower (11s)
+✔ [7426/7539] Built TauCeti.Probability.RandomMeasure.LaplaceFunctional (10s)
+✔ [7428/7543] Built TauCeti.Probability.Distributions.Poisson.SizeBias (8.7s)
+✔ [7431/7551] Built TauCeti.MeasureTheory.Function.Lp.Basic (16s)
+✔ [7433/7551] Built TauCeti.MeasureTheory.Measure.Measurability (9.5s)
+✔ [7437/7561] Built TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun (14s)
+✔ [7439/7563] Built TauCeti.Probability.Distributions.Poisson.Basic (8.0s)
+✔ [7441/7563] Built PaperLib.Probability.Combinatorics.RandomPermutation.Basic (11s)
+✔ [7443/7587] Built TauCeti.Probability.Distributions.Bernoulli.Basic (9.0s)
+✔ [7445/7587] Built TauCeti.MeasureTheory.Measure.BooleanPartition (5.8s)
+✖ [7458/7600] Running PaperLib.Analysis.PlanarSobolev.MonotoneDerivative
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/Analysis/PlanarSobolev/MonotoneDerivative.lean
+✖ [7460/7600] Running Papers.arxiv_2610_30382.VariationalReformulation
+error: Papers/arxiv_2610_30382/VariationalReformulation.lean: bad import 'PaperLib.Analysis.PlanarSobolev.MonotoneDerivative'
+✖ [7462/7600] Running Papers.arxiv_2610_30382.MainLLN
+error: Papers/arxiv_2610_30382/MainLLN.lean: bad import 'Papers.arxiv_2610_30382.VariationalReformulation'
+✖ [7464/7600] Running Papers.arxiv_2610_30382.Applications
+error: Papers/arxiv_2610_30382/Applications.lean: bad import 'Papers.arxiv_2610_30382.MainLLN'
+error: Papers/arxiv_2610_30382/Applications.lean: bad import 'Papers.arxiv_2610_30382.VariationalReformulation'
+✔ [7466/7600] Built TauCeti.MeasureTheory.Measure.GiryMonad (5.8s)
+✔ [7468/7600] Built TauCeti.MeasureTheory.Function.Lp.Iterated (8.1s)
+✔ [7470/7600] Built TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Quantile.Basic (8.4s)
+✔ [7472/7600] Built TauCeti.MeasureTheory.Measure.NNReal (5.8s)
+✔ [7474/7600] Built TauCeti.Probability.RandomMeasure.Superposition (5.6s)
+✔ [7476/7600] Built TauCeti.Probability.Moments.Pi (7.4s)
+✔ [7478/7600] Built TauCeti.Probability.Distributions.Poisson.Measurability (5.7s)
+✔ [7480/7600] Built TauCeti.Probability.Moments.Azuma (9.7s)
+✔ [7482/7600] Built TauCeti.Probability.Distributions.Exponential.Basic (8.3s)
+✔ [7484/7600] Built TauCeti.Probability.Hazard (6.5s)
+✔ [7486/7600] Built TauCeti.MeasureTheory.Measure.FiniteMeasure.Ext (12s)
+✔ [7488/7600] Built TauCeti.Probability.PointProcess.Poisson.Basic (7.5s)
+✔ [7490/7600] Built PaperLib.Analysis.Subadditive.PositiveFekete (8.5s)
+✔ [7492/7600] Built TauCeti.Probability.RandomMeasure.Law (6.1s)
+✔ [7494/7600] Built TauCeti.Probability.StochasticOrder (7.3s)
+✔ [7496/7600] Built TauCeti.Probability.Distributions.Poisson.Transforms (5.0s)
+✔ [7498/7600] Built TauCeti.Probability.Moments.Mixture (7.6s)
+✔ [7500/7600] Built TauCeti.Probability.Distributions.Binomial.Basic (8.0s)
+✔ [7502/7600] Built TauCeti.MeasureTheory.Function.Lp.Norm (12s)
+✔ [7504/7600] Built TauCeti.Probability.Distributions.Minimum (4.8s)
+✔ [7506/7600] Built TauCeti.MeasureTheory.Integral.Pi (8.1s)
+✔ [7508/7600] Built TauCeti.Probability.Distributions.CompoundPoisson.Basic (6.5s)
+✔ [7510/7600] Built PaperLib.Statistics.Dependence.Copula.Sklar (8.0s)
+✔ [7512/7600] Built TauCeti.Probability.PointProcess.Poisson.Acceptance (4.6s)
+✔ [7514/7600] Built TauCeti.Probability.PointProcess.Poisson.IntegerValued (4.6s)
+✔ [7516/7600] Built TauCeti.Probability.Moments.CompactDeterminacy (5.7s)
+✔ [7518/7600] Built TauCeti.Probability.PointProcess.Poisson.Law (5.7s)
+✔ [7520/7600] Built TauCeti.Probability.Distributions.CompoundPoisson.RandomSum (3.8s)
+✔ [7522/7600] Built TauCeti.Probability.Moments.Variance (5.1s)
+✔ [7524/7600] Built TauCeti.Probability.McDiarmid.Basic (5.0s)
+✔ [7526/7600] Built TauCeti.Probability.Moments.LaplaceDeterminacy.Multivariate (4.3s)
+✔ [7528/7600] Built PaperLib.Statistics.Survival.Defs (6.7s)
+✔ [7530/7600] Built TauCeti.Probability.PointProcess.Poisson.Finite (4.9s)
+✔ [7532/7600] Built TauCeti.Probability.Concentration.EfronStein (4.3s)
+✔ [7534/7600] Built PaperLib.Probability.Copula.Measure (9.2s)
+✔ [7536/7600] Built TauCeti.Probability.PointProcess.Poisson.LaplaceCharacterization (4.5s)
+✔ [7538/7600] Built PaperLib.Statistics.Dependence.Copula.SurvivalSklar (5.6s)
+✔ [7540/7600] Built PaperLib.Statistics.Nonparametric.EmpiricalCdf (9.1s)
+✔ [7542/7600] Built TauCeti.Probability.PointProcess.Poisson.Construction (3.7s)
+✔ [7544/7600] Built PaperLib.Probability.Concentration.BoundedDifferences (6.8s)
+✔ [7546/7600] Built PaperLib.Probability.Permuton.Basic (5.7s)
+✔ [7548/7600] Built PaperLib.Probability.Copula.Checkerboard (8.6s)
+✔ [7550/7600] Built PaperLib.Probability.Concentration.DvoretzkyKieferWolfowitz (7.6s)
+✔ [7552/7600] Built PaperLib.Probability.IncreasingSubsequence.BernoulliBurke (14s)
+✔ [7554/7600] Built PaperLib.Probability.Permuton.Empirical (6.3s)
+✔ [7556/7600] Built PaperLib.Probability.IncreasingSubsequence.Basic (6.8s)
+✔ [7558/7600] Built Papers.arxiv_2610_30382.Defs (7.1s)
+✔ [7560/7600] Built PaperLib.Probability.IncreasingSubsequence.Variational (8.8s)
+✔ [7562/7600] Built PaperLib.Probability.IncreasingSubsequence.PoissonLIS (16s)
+✔ [7564/7600] Built Papers.arxiv_2610_30382.GrowthRatePsi (16s)
+✔ [7566/7600] Built Papers.arxiv_2610_30382.VariationalBridge (15s)
+✔ [7568/7600] Built Papers.arxiv_2610_30382.AppendixLemmas (17s)
+✖ [7570/7600] Building Papers.arxiv_2610_30382.ExponentialAndLuce (18s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_30382/ExponentialAndLuce.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_30382/ExponentialAndLuce.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_30382/ExponentialAndLuce.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_30382/ExponentialAndLuce.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_30382/ExponentialAndLuce.setup.json --json
+error: Papers/arxiv_2610_30382/ExponentialAndLuce.lean:387:6: Type mismatch
+  propext (inducedPerm_eq_iff hy.right σ)
+has type
+  (inducedPerm y = σ) = StrictMono fun k ↦ y (σ⁻¹ k)
+but is expected to have type
+  y ∈ inducedPerm ⁻¹' {σ} ↔ StrictMono fun k ↦ y (σ⁻¹ k)
+error: Papers/arxiv_2610_30382/ExponentialAndLuce.lean:913:12: Type mismatch
+  eq_true (LE.le.trans (LT.lt.le (luceCdf_lt_one hf_meas hf_pos (LT.lt.le (div_pos he hfu)))) hy1)
+has type
+  (luceCdf f (e / f u) ≤ y) = True
+but is expected to have type
+  luceCdf f (e / f u) ≤ y ↔ True
+error: Papers/arxiv_2610_30382/ExponentialAndLuce.lean:879:70: This simp argument is unused:
+  eq_iff_iff
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mem_preimage, mem_Iic, Function.comp_apply, φ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2610_30382/ExponentialAndLuce.lean:995:40: This simp argument is unused:
+  eq_iff_iff
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mem_preimage, mem_Ioc]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2610_30382/ExponentialAndLuce.lean:1268:74: This simp argument is unused:
+  eq_iff_iff
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mem_preimage, mem_singleton_iff, Function.comp_apply, Ψ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2610_30382/ExponentialAndLuce.lean:1321:18: Invalid `⟨...⟩` notation: The expected type of this term could not be determined
+✔ [7572/7600] Built Papers.arxiv_2610_30382.GrowthRateExamples (18s)
+✔ [7576/7600] Built PaperLib.Probability.IncreasingSubsequence.PoissonScaling (13s)
+✔ [7578/7600] Built PaperLib.Probability.IncreasingSubsequence.VariationalApproximation (32s)
+✔ [7580/7600] Built PaperLib.Probability.IncreasingSubsequence.PoissonAsymptotics (13s)
+✔ [7582/7600] Built PaperLib.Probability.IncreasingSubsequence.SliceTemplates (31s)
+✔ [7584/7600] Built PaperLib.Probability.IncreasingSubsequence.InhomogeneousCoupling (18s)
+✔ [7586/7600] Built PaperLib.Probability.IncreasingSubsequence.Asymptotics (10s)
+✖ [7588/7600] Building Papers.arxiv_2610_30382.SuperuniformityAndUpperBound (12s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.setup.json --json
+error: Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.lean:123:6: Type mismatch
+  propext hiff
+has type
+  (inducedPerm (φ y) = σ) = (inducedPerm y = 1)
+but is expected to have type
+  y ∈ ⇑φ ⁻¹' inducedPerm ⁻¹' {σ} ↔ y ∈ inducedPerm ⁻¹' {1}
+error: Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.lean:177:6: `simp` made no progress
+error: Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.lean:387:24: `simp` made no progress
+error: Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.lean:402:8: Type mismatch
+  propext (expCondFiniteQuantile_le_iff hr hcd hu)
+has type
+  (expCondFiniteQuantile r c d u ≤ ?m.500) = (u ≤ (1 - Real.exp (-r * (?m.500 - c))) / (1 - Real.exp (-r * (d - c))))
+but is expected to have type
+  u ∈ expCondFiniteQuantile r c d ⁻¹' Iic t ↔ u ∈ Iic g
+error: Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.lean:424:26: `simp` made no progress
+error: Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.lean:447:24: `simp` made no progress
+error: Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.lean:459:6: Type mismatch
+  propext (expCondTopQuantile_le_iff hr hu)
+has type
+  (expCondTopQuantile r ?m.381 u ≤ ?m.383) = (u ≤ 1 - Real.exp (-r * (?m.383 - ?m.381)))
+but is expected to have type
+  u ∈ expCondTopQuantile r c ⁻¹' Iic t ↔ u ∈ Iic g
+error: Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.lean:516:22: `simp` made no progress
+error: Papers/arxiv_2610_30382/SuperuniformityAndUpperBound.lean:1178:22: `simp` made no progress
+✖ [7598/7600] Building Papers.arxiv_2610_30382.RestrictedPermutonLLN (32s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_30382/RestrictedPermutonLLN.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_30382/RestrictedPermutonLLN.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_30382/RestrictedPermutonLLN.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_30382/RestrictedPermutonLLN.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_30382/RestrictedPermutonLLN.setup.json --json
+error: Papers/arxiv_2610_30382/RestrictedPermutonLLN.lean:560:58: `simp` made no progress
+Some required targets logged failures:
+- PaperLib.Analysis.PlanarSobolev.MonotoneDerivative
+- Papers.arxiv_2610_30382.VariationalReformulation
+- Papers.arxiv_2610_30382.MainLLN
+- Papers.arxiv_2610_30382.Applications
+- Papers.arxiv_2610_30382.ExponentialAndLuce
+- Papers.arxiv_2610_30382.SuperuniformityAndUpperBound
+- Papers.arxiv_2610_30382.RestrictedPermutonLLN
+error: build failed

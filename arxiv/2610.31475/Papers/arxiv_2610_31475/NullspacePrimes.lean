@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William F. Klostermeyer, "Prime Nullspace
-   Matrices and Even Dominating Sets", arXiv:2610.31475, https://arxiv.org/abs/2610.31475.
+   Matrices and Even Dominating Sets", arXiv:2610.31475v3, https://arxiv.org/abs/2610.31475v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Prime and Composite Nullspace Matrices, Periodicity, and Infinitude of Nullspace-Primes
 
 Formalization of the first half of Section 2 of William F. Klostermeyer, *Prime Nullspace Matrices
-and Even Dominating Sets* (`arXiv:2610.31475`, Section 2, through the infinitude of
+and Even Dominating Sets* (`arXiv:2610.31475v3`, Section 2, through the infinitude of
 nullspace-primes):
 
 1. **Composite and prime nullspace matrices**:
@@ -57,7 +57,8 @@ nullspace-primes):
    `Papers.arxiv_2610_31475.existsNullspaceMatrix_sq_iff_exists_isNullspacePrime_dvd`,
    `Papers.arxiv_2610_31475.existsNullspaceMatrix_sq_iff_exists_mul_sub_one`,
    `Papers.arxiv_2610_31475.not_isNullspacePrime_ten`.
-3. **Row and column periodicity, repaired Lemma 1, and literal Lemma 1 counterexample**:
+3. **Row and column periodicity, repaired Lemma 4 (Lemma 1 in lemma-only numbering), and literal
+   counterexample**:
    `Papers.arxiv_2610_31475.lemma_one_row_period`,
    `Papers.arxiv_2610_31475.lemma_one_col_period`,
    `Papers.arxiv_2610_31475.lemma_one_repaired`,
@@ -66,29 +67,29 @@ nullspace-primes):
    `Papers.arxiv_2610_31475.isCompositeNullspaceMatrix_lemmaOneCounterexampleMatrix`,
    `Papers.arxiv_2610_31475.not_exists_zero_row_lemmaOneCounterexampleMatrix`,
    `Papers.arxiv_2610_31475.not_lemma_one_literal`.
-4. **Infinitude of nullspace-primes (Theorem 2)**:
+4. **Infinitude of nullspace-primes (Theorem 5 / Theorem 2 in theorem-only numbering)**:
    `Papers.arxiv_2610_31475.mod_eq_one_of_prime_dvd_two_pow_sub_one`,
    `Papers.arxiv_2610_31475.exists_isNullspacePrime_ge`,
    `Papers.arxiv_2610_31475.theorem_two`.
 
 ## Source correspondence
 
-* `prime.tex` (Section 2, first half): definitions of composite
+* `prime2.tex` (Section 2, first half): definitions of composite
   and prime nullspace matrices, nullspace-primes, non-nullspace-primality of `10`, square divisor
-  characterization, Lemma 1 (`\label{rows}`, with exact `11 × 11` counterexample to the literal
-  row-only formulation and full row-or-column repaired version), and Theorem 2 (infinitely many
+  characterization, Lemma 4 (with exact `11 × 11` counterexample to the literal
+  row-only formulation and full row-or-column repaired version), and Theorem 5 (infinitely many
   nullspace-primes via Mersenne divisors and exponential grids).
 
 ## Formalization Notes
 
-* Lemma 1 (`\label{rows}`, `prime.tex:141-147`): the literal statement claims every composite
+* Lemma 4 (`prime2.tex:141-147`): the literal statement claims every composite
   `n × n` nullspace matrix has periodically recurring zero rows, whereas rotating only guarantees
   that *either* every `k`-th row *or* every `k`-th column is all-zeroes (proven by
   `lemma_one_repaired`, refuted in literal form by `not_lemma_one_literal` on the `11 × 11`
   matrix `lemmaOneCounterexampleMatrix`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix PaperLib
 open scoped Polynomial
@@ -100,7 +101,8 @@ section CompositeAndPrime
 /-- A binary matrix `A : Matrix (Fin m) (Fin n) (ZMod 2)` is a **composite nullspace matrix** if
 it is a nullspace matrix having at least one identically zero row or at least one identically zero
 column. -/
-def IsCompositeNullspaceMatrix {m n : ℕ} (A : Matrix (Fin m) (Fin n) (ZMod 2)) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsCompositeNullspaceMatrix {m n : ℕ}
+    (A : Matrix (Fin m) (Fin n) (ZMod 2)) : Prop :=
   Combinatorics.LightsOut.IsNullspaceMatrix A ∧
     ((∃ i : Fin m, ∀ j : Fin n, A i j = 0) ∨ (∃ j : Fin n, ∀ i : Fin m, A i j = 0))
 
@@ -120,6 +122,7 @@ lemma isCompositeNullspaceMatrix_iff {m n : ℕ} (A : Matrix (Fin m) (Fin n) (ZM
   Iff.rfl
 
 /-- Decidability of `IsCompositeNullspaceMatrix`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsCompositeNullspaceMatrix {m n : ℕ}
     (A : Matrix (Fin m) (Fin n) (ZMod 2)) : Decidable (IsCompositeNullspaceMatrix A) :=
   let hNull : Decidable (Combinatorics.LightsOut.IsNullspaceMatrix A) :=
@@ -154,7 +157,8 @@ theorem IsCompositeNullspaceMatrix.isNullspaceMatrix {m n : ℕ}
 
 /-- A binary matrix `A : Matrix (Fin m) (Fin n) (ZMod 2)` is a **prime nullspace matrix** if it is
 a nullspace matrix with no identically zero row and no identically zero column. -/
-def IsPrimeNullspaceMatrix {m n : ℕ} (A : Matrix (Fin m) (Fin n) (ZMod 2)) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsPrimeNullspaceMatrix {m n : ℕ}
+    (A : Matrix (Fin m) (Fin n) (ZMod 2)) : Prop :=
   Combinatorics.LightsOut.IsNullspaceMatrix A ∧ ¬ IsCompositeNullspaceMatrix A
 
 /-- Definitional unfolding of `IsPrimeNullspaceMatrix`. -/
@@ -189,6 +193,7 @@ theorem isPrimeNullspaceMatrix_iff_forall_ne_zero {m n : ℕ}
   rfl
 
 /-- Decidability of `IsPrimeNullspaceMatrix`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsPrimeNullspaceMatrix {m n : ℕ}
     (A : Matrix (Fin m) (Fin n) (ZMod 2)) : Decidable (IsPrimeNullspaceMatrix A) :=
   inferInstanceAs
@@ -254,7 +259,7 @@ section NullspacePrimes
 /-- A natural number `n` is a **nullspace-prime** if there exists an `(n - 1) × (n - 1)` binary
 nullspace matrix over `ZMod 2`, and no proper divisor `m` of `n` admits an `(m - 1) × (m - 1)`
 binary nullspace matrix. -/
-def IsNullspacePrime (n : ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsNullspacePrime (n : ℕ) : Prop :=
   Combinatorics.LightsOut.ExistsNullspaceMatrix (n - 1) (n - 1) ∧
     ∀ m : ℕ, m ∣ n → m < n →
       ¬ Combinatorics.LightsOut.ExistsNullspaceMatrix (m - 1) (m - 1)
@@ -277,6 +282,7 @@ lemma isNullspacePrime_iff (n : ℕ) :
   Iff.rfl
 
 /-- Decidability of `IsNullspacePrime`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsNullspacePrime (n : ℕ) : Decidable (IsNullspacePrime n) :=
   let decEx (k : ℕ) :
       Decidable (Combinatorics.LightsOut.ExistsNullspaceMatrix k k) :=
@@ -757,7 +763,8 @@ theorem lemma_one_repaired {n : ℕ} {M : Matrix (Fin n) (Fin n) (ZMod 2)}
 
 /-- Prime `11 × 5` seed nullspace matrix generated by initial row `![1, 1, 0, 0, 0]`, having no
 zero rows and no zero columns. -/
-def lemmaOneCounterexampleSeed : Matrix (Fin 11) (Fin 5) (ZMod 2) :=
+@[expose, nolint defsWithUnderscore] def lemmaOneCounterexampleSeed :
+    Matrix (Fin 11) (Fin 5) (ZMod 2) :=
   Matrix.of
     ![![1, 1, 0, 0, 0],
       ![0, 0, 1, 0, 0],
@@ -799,7 +806,8 @@ theorem isPrimeNullspaceMatrix_lemmaOneCounterexampleSeed :
 /-- `11 × 11` composite nullspace matrix obtained by `1 × 2` reflection tiling of
 `lemmaOneCounterexampleSeed`: its middle column `5` is all zeroes, while none of its `11` rows
 is all zeroes. -/
-def lemmaOneCounterexampleMatrix : Matrix (Fin 11) (Fin 11) (ZMod 2) :=
+@[expose, nolint defsWithUnderscore] def lemmaOneCounterexampleMatrix :
+    Matrix (Fin 11) (Fin 11) (ZMod 2) :=
   Combinatorics.LightsOut.reflectTile lemmaOneCounterexampleSeed 1 2
 
 /-- `lemmaOneCounterexampleMatrix` is an `11 × 11` composite nullspace matrix. -/

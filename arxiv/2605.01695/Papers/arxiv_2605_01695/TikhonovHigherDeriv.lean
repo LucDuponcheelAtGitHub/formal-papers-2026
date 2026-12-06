@@ -10,14 +10,17 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2605_01695.TikhonovHigherDerivPoly
+public import Papers.arxiv_2605_01695.Defs
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2605_01695.TikhonovHigherDerivPoly
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Higher-Order Quantitative Tikhonov Convergence (Section 3, Proposition 3.5(3))
 
-Formalizes Part 3 (`\label{prop:mto0quant}`, `\eqref{eq:tik-higher}`) of Proposition 3.5 in
+Formalizes Part 3 (Eq. (23)) of Proposition 3.5 in
 `main_v2.tex` (`arXiv:2605.01695v2`), establishing uniform-in-time
 quantitative $C^\infty(0, \infty)$ small-$m$ error bounds between higher derivatives
 $\Theta^{(n)}(m, t)$ of the second-order inertial Winfree system and $\Theta^{(n)}(0, t)$ of the
@@ -26,12 +29,12 @@ first-order Winfree system for every order $n \ge 1$.
 ## Main declarations
 
 * `Papers.arxiv_2605_01695.tikhonov_higher_deriv_bound`: Proposition 3.5(3)
-  (`\label{prop:mto0quant}`, `\eqref{eq:tik-higher}`).
+  (Eq. (23)).
 
 ## Source correspondence
 
 * `main_v2.tex` (`arXiv:2605.01695`, Section 3):
-  - Proposition 3.5(3) (`\label{prop:mto0quant}`, `\eqref{eq:tik-higher}`):
+  - Proposition 3.5(3) (Eq. (23)):
     `tikhonov_higher_deriv_bound`.
 
 ## Formalization Notes
@@ -886,7 +889,7 @@ private lemma norm_iteratedDeriv_diff_le
 end HigherDerivError
 
 /-- **Quantitative Tikhonov theorem, higher-derivative error bound**
-(`\label{prop:mto0quant}`, part 3, `\eqref{eq:tik-higher}`):
+(Proposition 3.5, part 3, Eq. (23)):
 for every integer $n \ge 1$, there exist multivariate polynomials
 $P_n \in \mathbb{R}[x_0, x_1, x_2]$ and $Q_n \in \mathbb{R}[y_0, y_1]$ (depending only on $n$)
 such that for every $N \ge 1$,

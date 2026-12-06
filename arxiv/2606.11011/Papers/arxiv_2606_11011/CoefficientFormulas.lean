@@ -34,16 +34,13 @@ of Andrews, El Bachraoui, Dhar, Goswami, and Li (arXiv:2606.11011), under standa
 
 ## Source correspondence
 
-* Section 4.3 (`\label{lem false theta block}`, `\label{eq exact c(n)}`,
-  `\label{id lem main-2}`, `\label{thm main-2}`, `\label{conj2-id}`, `\label{coeff-R}`,
-  `\label{coeff-C}`, Conjecture `\label{conj2}` of arXiv:2606.11011):
+* Section 4.3 (Lemma 1, Eqs. (4.10)--(4.13), Theorem 2, Eq. (1.11), Conjecture 2 of
+  arXiv:2606.11011):
   `falseThetaBlockSeries`, `blockPoly`, `falseThetaBlockSeries_coeff_eq`,
   `falseThetaBlockSeries_coeff_eq_zero_of_u8`, `falseThetaBlockSeries_coeff_mem_mod4`,
   `thm_main2_formal`, `thm_main2_formal_inv`, `thm_main2_analytic`, `rationalPartB`,
   `coeff_rationalPartB_eq_rho`, `b2Signed_mem_range`.
-* Section 5 (`\label{cor ordinary relation}`, `\label{eq ordinary relation}`,
-  `\label{cor fixed-r}`, `\label{eq fixed-r relation}`, `\label{eq fixed-r coeff relation}`,
-  `\label{cor exact formula for bpp}`, `\label{eq exact bpp}` of arXiv:2606.11011):
+* Section 5 (Corollaries 2--4, Eqs. (1.12)--(1.16) of arXiv:2606.11011):
   `cor_ordinary_relation_analytic`, `cor_ordinary_relation_formal`,
   `cor_ordinary_relation_formal_inv`, `cor_ordinary_relation_coeff`, `cor_fixed_r_zero`,
   `cor_fixed_r_pos`, `cor_fixed_r_coeff`, `cor_b2Signed_exact`.
@@ -63,6 +60,7 @@ section FalseThetaBlock
 /-- The false theta block series
 $C(q) = \frac{q}{1 + q^2} \sum_{n \ge 0} \chi(n) q^{\binom{n+1}{2}} \in
 \mathbb{Z}\llbracket q \rrbracket$. -/
+@[nolint defsWithUnderscore]
 noncomputable def falseThetaBlockSeries : PowerSeries ℤ :=
   PowerSeries.X * falseThetaSeries * PowerSeries.invOfUnit (1 + PowerSeries.X ^ 2) 1
 
@@ -84,6 +82,7 @@ theorem one_add_X_sq_mul_falseThetaBlockSeries :
     _ = PowerSeries.X * falseThetaSeries := by rw [hinv, one_mul]
 
 /-- The $m$-th finite block polynomial $t(m)$ isolating $C(q)$ on $(T_{8m}, T_{8m+8}]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def blockPoly (m : ℕ) : PowerSeries ℤ :=
   ∑ s ∈ Finset.range 4,
     PowerSeries.C (chi (8 * m + s)) * PowerSeries.X ^ (tri (8 * m + s) + 1) *
@@ -407,8 +406,7 @@ private lemma sign_blockPoly_term {m s n : ℕ} (hs : s < 4) (h1 : tri (8 * m + 
   rw [neg_one_pow_eq_ite, hchi_s, chi_def]
   exact sign_mod4_aux ha1 han hsub_par
 
-/-- Exact coefficient formula for $C(q)$ on each triangular block (Lemma 1,
-`\label{lem false theta block}`, `\label{eq exact c(n)}`):
+/-- Exact coefficient formula for $C(q)$ on each triangular block (Lemma 1, Eq. (4.10)):
 for $m \ge 0$, $1 \le u \le 8$, and $T_{8m+u-1} < n \le T_{8m+u}$,
 $c(n) = \mu_u(n) \chi(n - 1)$. -/
 theorem falseThetaBlockSeries_coeff_eq {m u n : ℕ} (hu1 : 1 ≤ u) (hu8 : u ≤ 8)
@@ -677,6 +675,7 @@ theorem thm_main2_analytic {𝕜 : Type*} [NormedField 𝕜] [CompleteSpace 𝕜
 
 /-- The rational part $R(q) = \frac{q + q^2 + q^3 - q^4}{(1 - q)(1 + q^2)(1 + q + q^2)}$
 of $B(q)$ in $\mathbb{Z}\llbracket q \rrbracket$. -/
+@[nolint defsWithUnderscore]
 noncomputable def rationalPartB : PowerSeries ℤ :=
   (PowerSeries.X + PowerSeries.X ^ 2 + PowerSeries.X ^ 3 - PowerSeries.X ^ 4) *
     PowerSeries.invOfUnit

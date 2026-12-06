@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Mohamed Amine Aouichaoui, Ryan O'Loughlin,
+   "Sharp spectral constants for scaled $q$-numerical ranges", arXiv:2608.09866 (v1),
+   https://arxiv.org/abs/2608.09866. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import PaperLib.Analysis.CrouzeixPalencia.SpectralSet
 public import PaperLib.Analysis.CrouzeixTheorem.CrouzeixConjecture
 public import Papers.arxiv_2608_09866.AbstractTransfer
@@ -8,7 +17,7 @@ public import Papers.arxiv_2608_09866.AbstractTransfer
 # Sharp Spectral Constants for Scaled $q$-Numerical Ranges
 
 This module formalizes Section 4 and the main result of
-`arXiv:2608.09866` (*Sharp spectral constants for scaled $q$-numerical ranges*, by Mohamed Amine
+`arXiv:2608.09866v1` (*Sharp spectral constants for scaled $q$-numerical ranges*, by Mohamed Amine
 Aouichaoui and Ryan O'Loughlin):
 
 1. **General numerical-range transfer (`scaledQNumericalRange_isCSpectralSet_of_numericalRange`)**:
@@ -41,9 +50,9 @@ Aouichaoui and Ryan O'Loughlin):
 
 ## Source correspondence
 
-- `sharp_similarity_transfer_scaled_q_numerical_ranges.tex`
-  (`arXiv:2608.09866`):
-  - Section 1 & Section 4:
+- `sharp_similarity_transfer_scaled_q_numerical_ranges.tex` (`arXiv:2608.09866v1`):
+  - Section 1, Eq. (1.3) (`sharp_similarity_transfer_scaled_q_numerical_ranges.tex:128-132`) and
+    Section 4, Theorem 4.1 (`sharp_similarity_transfer_scaled_q_numerical_ranges.tex:717-726`):
     `scaledQNumericalRange_isCSpectralSet_of_numericalRange`,
     `scaledQNumericalRange_isCSpectralSet_crouzeixPalencia`,
     `le_universalScaledQSpectralConst_of_isUniversalScaledQSpectralConst`,
@@ -51,7 +60,13 @@ Aouichaoui and Ryan O'Loughlin):
 
 ## Formalization Notes
 
-None.
+- Theorem 4.1 (`sharp_similarity_transfer_scaled_q_numerical_ranges.tex:717-726`) invokes a 2026
+  preprint (`Jin`, Preprints 202607.1919 v4; see also `arXiv:2608.03841v1`) for Crouzeix's
+  $2$-spectral-set conjecture on classical numerical ranges $W(B)$. Here `thm_q_transfer` and
+  `thm_q_transfer_piecewise` take `(hCr : Matrix.CrouzeixConjecture.{u})` as an explicit
+  propositional hypothesis, while `scaledQNumericalRange_isCSpectralSet_of_numericalRange`,
+  `scaledQNumericalRange_isCSpectralSet_crouzeixPalencia`, and `le_universalScaledQSpectralConst`
+  are proved unconditionally under standard Lean axioms.
 -/
 
 public section
@@ -333,9 +348,10 @@ end SharpnessLowerBound
 
 section MainTheorem
 
-/-- **Main Theorem**: assuming Crouzeix's $2$-spectral-set conjecture
-`Matrix.CrouzeixConjecture`, for every $q \in \mathbb{C}$ with $0 < |q| \le 1$, the least
-universal scaled $q$-spectral constant $\mathfrak{C}_q$ equals
+/-- **Main Theorem** (Theorem 4.1,
+`sharp_similarity_transfer_scaled_q_numerical_ranges.tex:717-726`): assuming Crouzeix's
+$2$-spectral-set conjecture `Matrix.CrouzeixConjecture`, for every $q \in \mathbb{C}$ with
+$0 < |q| \le 1$, the least universal scaled $q$-spectral constant $\mathfrak{C}_q$ equals
 $$\mathfrak{C}_q = \max\left\{1, \frac{2|q|}{1 + \sqrt{1 - |q|^2}}\right\}.$$ -/
 theorem thm_q_transfer.{u} (hCr : Matrix.CrouzeixConjecture.{u}) {q : ℂ}
     (hq0 : 0 < ‖q‖) (hq1 : ‖q‖ ≤ 1) :

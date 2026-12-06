@@ -138,7 +138,7 @@ All references below are to the compiled text of `main_archive_version.tex` (`ar
 - **Source**: <https://arxiv.org/abs/2608.07203> (`arXiv:2608.07203v1`, submitted 2026-08-07, updated 2026-08-10)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: Both the original preprint and this adapted formalization are provided without warranties of any kind (see Section 5 of CC BY 4.0 at <https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2608_07203.lean`, `Papers/arxiv_2608_07203/*.lean`) and companion documentation (`README.md`) are an AI-generated adapted work derived from `arXiv:2608.07203v1`. All definitions, calculi, embeddings, soundness/completeness theorems, semantic correspondences, and accompanying counterexamples and repairs have been translated and machine-checked in Lean 4 (`v4.36.0`).
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2608_07203/*.lean`) and companion documentation (`README.md`) are an AI-generated adapted work derived from `arXiv:2608.07203v1`. All definitions, calculi, embeddings, soundness/completeness theorems, semantic correspondences, and accompanying counterexamples and repairs have been translated and machine-checked in Lean 4 (`v4.36.0`).
 - **Non-Endorsement**: No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
@@ -161,7 +161,7 @@ Rather than duplicating standard modal or propositional logic infrastructure, th
 
 ## Module Architecture & Source Correspondence
 
-The umbrella module [Papers/arxiv_2608_07203.lean](Papers/arxiv_2608_07203/) imports 18 focused modules:
+The formalization is organized into 18 focused modules under [Papers/arxiv_2608_07203/](Papers/arxiv_2608_07203/):
 
 | Module | Paper Section(s) | Key Formalized Contents |
 |:--- |:--- |:--- |
@@ -199,7 +199,7 @@ Run the scoped build, linter, module-system, and axiom checks from the repositor
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe module-system PaperLib Papers
-lake exe axioms --module Papers.arxiv_2608_07203
+lake exe runLinter --no-build Papers_arxiv_2608_07203
+lake exe module-system Papers
+lake exe axioms --module Papers.arxiv_2608_07203.ErrataCounterexamples
 ```

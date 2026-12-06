@@ -112,23 +112,23 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-`ProgrammingChebfun.tex`, Section 3.1 (`\label{sec:formulation}`,
-lines 283--294) and Section 3.4 (`\label{sec:Basha}`, lines 410--454):
-* Line 291: `bashaConductivity`, `bashaConductivity_pos`,
+`ProgammingChebfun_v3.tex`, Subsection 3.1 (Problem formulation,
+lines 283--294) and Subsection 3.4 (Chebfun solutions with Basha model, lines 413--454):
+* Line 292: `bashaConductivity`, `bashaConductivity_pos`,
   `bashaConductivity_le_one`, `strictAntiOn_bashaConductivity`, `contDiffAt_bashaConductivity`,
   `hasDerivAt_bashaConductivity`.
-* Lines 283--286, 412--417 (`\label{eq:uptake}`, `\label{eq:bvpB1}`--`\label{eq:bvpB3}`):
+* Lines 284--287, 415--420 (Equations (16) and (25)--(27)):
   `bashaUptakeOp`, `bashaHomogOp`, `bashaLeftBC`, `bashaRightBC`,
   `deriv_bashaConductivity_mul_deriv_add_one_eq_neg_iff`,
   `bashaConductivity_mul_deriv_add_one_eq_iff`, `isBVPSolution_bashaUptakeOp_iff_richardsFlux`,
   `potentialFlux_bashaUptakeOp_eq_sub_integral`.
-* Lines 310--312, 392--394, 447--453:
+* Lines 312--314, 394--396, 450--455:
   `bashaFrechetUptakeOp`, `bashaFrechetHomogOp`, `bashaFrechetLeftBC`, `bashaFrechetRightBC`,
   `hasDerivAt_bashaUptakeOp`, `hasDerivAt_bashaHomogOp`, `hasDerivAt_bashaLeftBC`,
   `hasDerivAt_bashaRightBC`, `IsBashaFrechetStep`, `isBashaFrechetStep_zero_iff`,
   `bashaLinearizedUptakeOp`, `bashaImplicitLOp`, `IsBashaImplicitLStep`,
   `isBashaImplicitLStep_self_iff`, `potentialFlux_bashaUptakeOp_rootWaterUptake`.
-* Lines 419, 433: `isBVPSolution_bashaHomogOp_iff_firstIntegral`,
+* Lines 422, 436: `isBVPSolution_bashaHomogOp_iff_firstIntegral`,
   `bashaEquilibrium`, `bashaQuadrature`, `bashaUpperBracket`, `bashaExactSol`,
   `isBVPSolution_bashaExactSol`, `eqOn_bashaExactSol_of_isBVPSolution`,
   `existsUnique_bashaHomogBVP_on_Icc`, `bashaBenchmark_n3_q001`, `bashaBenchmark_n3_q01`,
@@ -136,9 +136,9 @@ lines 283--294) and Section 3.4 (`\label{sec:Basha}`, lines 410--454):
 
 ## Formalization Notes
 
-None (minor typographical notations in `\label{eq:bvpB1}` and `\label{eq:bvpB2}`—parenthesized
+None (minor typographical notations in Equations (25) and (26)—parenthesized
 algebraic power $n u^{(n-1)}$ for $n u^{n-1}$ and unclosed parenthesis in $(1 + u^n(0) * q$—and
-figure caption equation cross-references in lines 429, 438, and 443 are formalized under their
+figure caption equation cross-references in lines 432, 441, and 446 are formalized under their
 intended mathematical meaning).
 -/
 

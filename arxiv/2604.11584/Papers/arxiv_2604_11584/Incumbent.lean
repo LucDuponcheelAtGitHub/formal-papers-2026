@@ -36,8 +36,12 @@ stabilization of alternating minimization, under standard Lean axioms.
   `Papers.arxiv_2604_11584.opt_phi1D_root_sum_eq_optZ`,
   `Papers.arxiv_2604_11584.optZ_ge_half_iff`,
   `Papers.arxiv_2604_11584.phiBar_ge_mostFractionalPhiVal_iff`,
-  `Papers.arxiv_2604_11584.abs_optZ_sub_half_eq`: exact 1D optimal `z = z⁻ + z⁺` attainment,
-  uniqueness, and rounding/fractionality equivalences.
+  `Papers.arxiv_2604_11584.abs_optZ_sub_half_eq`,
+  `Papers.arxiv_2604_11584.section4_4_argmin_counterexample`: exact 1D optimal `z = z⁻ + z⁺`
+  attainment, uniqueness, rounding/fractionality equivalences, and a counterexample showing
+  $\arg\min_i |\bar{\phi}(r_i) - \phi_0|$ differs from
+  $\arg\min_i |z_i^*(r_i) - \tfrac{1}{2}| = \arg\min_i ||r_i| - r_0|$ inside
+  $(2\sqrt{\mu d}, \sqrt{\mu/d})$.
 * `Papers.arxiv_2604_11584.fixedSupportLTSObj`, `Papers.arxiv_2604_11584.weightedRidgeMatrix`,
   `Papers.arxiv_2604_11584.weightedRidgeSol`,
   `Papers.arxiv_2604_11584.isMin_fixedSupportLTSObj_weightedRidgeSol`: positive definiteness of
@@ -51,23 +55,31 @@ stabilization of alternating minimization, under standard Lean axioms.
 
 Read against `Sections/Optimization.tex` (lines 149–290) and
 `Sections/appendix.tex` (lines 374–419):
-* `Optimization.tex`, `\label{eq:Lagnode}`–`\label{eq:node}` (lines 150–160):
+* `Optimization.tex`, `eq:Lagnode`–`eq:node` (lines 150–160):
   `nodeBoxOfSets`, `prop_node_weak_duality`, `node_dual_bound_le_relax`.
-* `Optimization.tex`, `subsect:implementation` (lines 272–287) and `appendix.tex`,
-  `subsect:incumbent` (lines 413–417): `optZ`, `phiBar_attained_by_optZ`,
+* `Optimization.tex`, Section 4.4 (`BnB configuration`, lines 272–287) and `appendix.tex`,
+  Appendix A.4 (lines 413–417): `optZ`, `phiBar_attained_by_optZ`,
   `optZ_pos_lt_one_iff`, `phiBar_lt_cappedLoss_iff_optZ`, `opt_phi1D_root_sum_eq_optZ`,
-  `optZ_ge_half_iff`, `phiBar_ge_mostFractionalPhiVal_iff`, `abs_optZ_sub_half_eq`.
-* `appendix.tex`, `\label{eq:upper}`–`\label{alg:incumbent}` (Algorithm 3, lines 374–412):
+  `optZ_ge_half_iff`, `phiBar_ge_mostFractionalPhiVal_iff`, `abs_optZ_sub_half_eq`,
+  `section4_4_argmin_counterexample`.
+* `appendix.tex`, `eq:upper`–`alg:incumbent` (Algorithm 3, lines 374–412):
   `fixedSupportLTSObj`, `weightedRidgeMatrix`, `weightedRidgeSol`,
   `isMin_fixedSupportLTSObj_weightedRidgeSol`, `altMinSupport`, `altMinStep`,
   `altMinSeq`, `alg_incumbent_monotone`, `alg_incumbent_terminates`.
 
 ## Formalization Notes
 
-None.
+* In `Sections/Optimization.tex` lines 273–286 (Section 4.4), the paper claims that branching on
+  the index minimizing $|z_i^- + z_i^+ - 1/2|$ is equivalent both to
+  $\arg\min_i ||r_i| - r_0|$ and to $\arg\min_i |\bar{\phi}(r_i) - \phi_0|$. While the binary
+  rounding threshold equivalences (`optZ_ge_half_iff`, `phiBar_ge_mostFractionalPhiVal_iff`)
+  and the linear proportionality $|z^*(r) - 1/2| \propto ||r| - r_0|$ on
+  $[2\sqrt{\mu d}, \sqrt{\mu/d}]$ (`abs_optZ_sub_half_eq`) hold, the strict concavity of
+  $\bar{\phi}$ on $(2\sqrt{\mu d}, \sqrt{\mu/d})$ prevents $|\bar{\phi}(r_i) - \phi_0|$ from
+  preserving the distance ordering to $r_0$ (`section4_4_argmin_counterexample`, `README.md` §5).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped BigOperators InnerProductSpace Matrix
@@ -89,19 +101,19 @@ def nodeBoxOfSets {n : ℕ} (F0 Fm Fp : Finset (Fin n)) : NodeBox n where
 
 @[simp]
 theorem nodeBoxOfSets_lM {n : ℕ} (F0 Fm Fp : Finset (Fin n)) (i : Fin n) :
-    (nodeBoxOfSets F0 Fm Fp).lM i = if i ∈ Fm then 1 else 0 := rfl
+    (nodeBoxOfSets F0 Fm Fp).lM i = if i ∈ Fm then 1 else 0 := by rfl
 
 @[simp]
 theorem nodeBoxOfSets_lP {n : ℕ} (F0 Fm Fp : Finset (Fin n)) (i : Fin n) :
-    (nodeBoxOfSets F0 Fm Fp).lP i = if i ∈ Fp then 1 else 0 := rfl
+    (nodeBoxOfSets F0 Fm Fp).lP i = if i ∈ Fp then 1 else 0 := by rfl
 
 @[simp]
 theorem nodeBoxOfSets_uM {n : ℕ} (F0 Fm Fp : Finset (Fin n)) (i : Fin n) :
-    (nodeBoxOfSets F0 Fm Fp).uM i = if i ∈ F0 ∨ i ∈ Fp then 0 else 1 := rfl
+    (nodeBoxOfSets F0 Fm Fp).uM i = if i ∈ F0 ∨ i ∈ Fp then 0 else 1 := by rfl
 
 @[simp]
 theorem nodeBoxOfSets_uP {n : ℕ} (F0 Fm Fp : Finset (Fin n)) (i : Fin n) :
-    (nodeBoxOfSets F0 Fm Fp).uP i = if i ∈ F0 ∨ i ∈ Fm then 0 else 1 := rfl
+    (nodeBoxOfSets F0 Fm Fp).uP i = if i ∈ F0 ∨ i ∈ Fm then 0 else 1 := by rfl
 
 theorem isBinaryBox_nodeBoxOfSets {n : ℕ} {F0 Fm Fp : Finset (Fin n)}
     (h0m : Disjoint F0 Fm) (h0p : Disjoint F0 Fp) (hmp : Disjoint Fm Fp) :
@@ -686,6 +698,58 @@ theorem abs_optZ_sub_half_eq {r μ d : ℝ} (hμ : 0 < μ) (hd0 : 0 < d) (hd1 : 
       · rw [ite_eq_right ha, ite_eq_right hb]
   rw [hmid, hlin, abs_mul, abs_of_nonneg (by positivity)]
 
+/-- Explicit Section 4.4 counterexample: for `μ = 1` and `d = 1/4`, both residuals `r₁ = 13/10`
+and `r₂ = 9/5` lie strictly inside `(2√(μd), √(μ/d)) = (1, 2)`, and `r₁` is strictly closer to
+`r₀ = mostFractionalThreshold μ d` (equivalently `optZ r₁ μ d` is strictly closer to `1/2`),
+whereas `phiBar μ d r₂` is strictly closer to `φ₀ = mostFractionalPhiVal μ d`. Thus
+`arg min_i |φ̄(r_i) - φ₀|` is not equivalent to `arg min_i ||r_i| - r₀|` or
+`arg min_i |z*(r_i) - 1/2|`. -/
+theorem section4_4_argmin_counterexample :
+    let μ : ℝ := 1
+    let d : ℝ := 1 / 4
+    let r₁ : ℝ := 13 / 10
+    let r₂ : ℝ := 9 / 5
+    2 * Real.sqrt (μ * d) < r₁ ∧ r₁ < Real.sqrt (μ / d) ∧
+    2 * Real.sqrt (μ * d) < r₂ ∧ r₂ < Real.sqrt (μ / d) ∧
+    |optZ r₁ μ d - 1 / 2| < |optZ r₂ μ d - 1 / 2| ∧
+    |(|r₁| - mostFractionalThreshold μ d)| < |(|r₂| - mostFractionalThreshold μ d)| ∧
+    |phiBar μ d r₂ - mostFractionalPhiVal μ d| < |phiBar μ d r₁ - mostFractionalPhiVal μ d| := by
+  intro μ d r₁ r₂
+  have hsqrt1 : Real.sqrt (μ * d) = 1 / 2 := by
+    dsimp [μ, d]
+    rw [show (1 : ℝ) * (1 / 4) = (1 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hsqrt2 : Real.sqrt (μ / d) = 2 := by
+    dsimp [μ, d]
+    rw [show (1 : ℝ) / (1 / 4) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hsqrt3 : Real.sqrt (d / μ) = 1 / 2 := by
+    dsimp [μ, d]
+    rw [show (1 / 4 : ℝ) / 1 = (1 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hr₁_abs : |r₁| = 13 / 10 := by norm_num [r₁]
+  have hr₂_abs : |r₂| = 9 / 5 := by norm_num [r₂]
+  have hopt1 : optZ r₁ μ d = 3 / 10 := by
+    rw [optZ, ite_eq_right (by rw [hr₁_abs, hsqrt1]; norm_num [r₁]),
+      ite_eq_right (by rw [hr₁_abs, hsqrt2]; norm_num [r₁]), hr₁_abs, hsqrt3]
+    dsimp [d, r₁]; norm_num
+  have hopt2 : optZ r₂ μ d = 4 / 5 := by
+    rw [optZ, ite_eq_right (by rw [hr₂_abs, hsqrt1]; norm_num [r₂]),
+      ite_eq_right (by rw [hr₂_abs, hsqrt2]; norm_num [r₂]), hr₂_abs, hsqrt3]
+    dsimp [d, r₂]; norm_num
+  have hphi1 : phiBar μ d r₁ = 151 / 200 := by
+    rw [phiBar_def, ite_eq_right (by rw [hr₁_abs, hsqrt1]; norm_num [r₁]),
+      ite_eq_left (by rw [hr₁_abs, hsqrt2]; norm_num [r₁]), hr₁_abs, hsqrt1]
+    dsimp [d, μ, r₁]; norm_num
+  have hphi2 : phiBar μ d r₂ = 98 / 100 := by
+    rw [phiBar_def, ite_eq_right (by rw [hr₂_abs, hsqrt1]; norm_num [r₂]),
+      ite_eq_left (by rw [hr₂_abs, hsqrt2]; norm_num [r₂]), hr₂_abs, hsqrt1]
+    dsimp [d, μ, r₂]; norm_num
+  have hr0 : mostFractionalThreshold μ d = 3 / 2 := by
+    rw [mostFractionalThreshold_def, hsqrt2]; dsimp [d]; norm_num
+  have hphi0 : mostFractionalPhiVal μ d = 7 / 8 := by
+    rw [mostFractionalPhiVal_def]; dsimp [μ, d]; norm_num
+  rw [hsqrt1, hsqrt2, hopt1, hopt2, hr₁_abs, hr₂_abs, hr0, hphi1, hphi2, hphi0]
+  dsimp [r₁, r₂]
+  norm_num
+
 /-! ### Weighted ridge closed form and alternating minimization incumbent (`alg:incumbent`) -/
 
 /-- Fixed-support ridge-regularized LTS objective
@@ -703,7 +767,7 @@ def weightedRidgeMatrix {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (lam : ℝ)
 theorem weightedRidgeMatrix_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (lam : ℝ)
     (S : Finset (Fin n)) :
     weightedRidgeMatrix X lam S =
-      Xᵀ * Matrix.diagonal (fun i ↦ if i ∈ S then (0 : ℝ) else 1) * X + lam • 1 := rfl
+      Xᵀ * Matrix.diagonal (fun i ↦ if i ∈ S then (0 : ℝ) else 1) * X + lam • 1 := by rfl
 
 /-- Weighted ridge right-hand side vector `Xᵀ W y` with diagonal inlier weights `1_{i ∉ S}`. -/
 def weightedRidgeRhs {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
@@ -712,7 +776,7 @@ def weightedRidgeRhs {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n →
 
 theorem weightedRidgeRhs_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (S : Finset (Fin n)) :
-    weightedRidgeRhs X y S = Xᵀ *ᵥ fun i ↦ if i ∈ S then 0 else y i := rfl
+    weightedRidgeRhs X y S = Xᵀ *ᵥ fun i ↦ if i ∈ S then 0 else y i := by rfl
 
 /-- Closed-form weighted ridge minimizer `β*(S) = (Xᵀ W X + λ I)⁻¹ Xᵀ W y`. -/
 def weightedRidgeSol {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (lam : ℝ)
@@ -950,13 +1014,20 @@ def altMinStep {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) 
 
 theorem altMinStep_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (lam μ : ℝ)
     (S : Finset (Fin n)) :
-    altMinStep X y lam μ S = altMinSupport X y μ (weightedRidgeSol X y lam S) := rfl
+    altMinStep X y lam μ S = altMinSupport X y μ (weightedRidgeSol X y lam S) := by rfl
 
 /-- Sequence of outlier supports `S_k` generated by alternating minimization from `S₀ = ∅`. -/
 def altMinSeq {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (lam μ : ℝ) :
     ℕ → Finset (Fin n)
   | 0 => ∅
   | k + 1 => altMinStep X y lam μ (altMinSeq X y lam μ k)
+
+theorem altMinSeq_zero {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (lam μ : ℝ) :
+    altMinSeq X y lam μ 0 = ∅ := by rfl
+
+theorem altMinSeq_succ {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (lam μ : ℝ)
+    (k : ℕ) :
+    altMinSeq X y lam μ (k + 1) = altMinStep X y lam μ (altMinSeq X y lam μ k) := by rfl
 
 /-- Monotone descent of alternating minimization: for `lam > 0`, the support sequence `(S_k)`
 satisfies `F*(S_{k+1}; β*(S_{k+1})) ≤ F*(S_k; β*(S_k))` at every step, with strict inequality
@@ -1043,6 +1114,9 @@ theorem alg_incumbent_terminates {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y
       altMinSeq X y lam μ (a.1 + 1)
     rw [ih (by omega)]
     exact hstep
+
+attribute [nolint defsWithUnderscore] altMinSeq altMinStep altMinSupport fixedSupportLTSObj
+  nodeBoxOfSets optZ weightedRidgeMatrix weightedRidgeRhs weightedRidgeSol
 
 end Papers.arxiv_2604_11584
 

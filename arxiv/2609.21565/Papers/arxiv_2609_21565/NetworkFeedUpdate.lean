@@ -13,6 +13,7 @@ module
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Algebra.Order.Floor.Defs
 public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Data.Finset.Max
 public import Papers.arxiv_2609_21565.StaticSemantics
 
 /-!
@@ -50,19 +51,15 @@ This module formalizes Sections 3.1–3.2 of Li and Yan's *Logics of Filter Bubb
 ## Source correspondence
 
 - `main.tex`:
-  - Section 3.1 (, , Definition 3.1
-    , , Proposition 3.2
-    )
-  - Section 3.2 (Definition 3.3, Definition 3.4, ,
-    , , Proposition 3.5
-    )
+  - Section 3.1 (Eqs. (3.1)–(3.3), Definition 3.1, Proposition 3.2)
+  - Section 3.2 (Definition 3.3, Definition 3.4, Eqs. (3.4)–(3.6), Proposition 3.5)
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_21565
 
@@ -76,7 +73,7 @@ variable {P : Type uP} {Ω : Type uO} {m : ℕ}
 
 /-- Attitude profile $S_V(a) := \{p \in P : a \in V(p)\}$ induced by an atomic valuation `valAtom`
 at agent `a`. -/
-def attitudeSetOf {Agent : Type uA} (valAtom : P → Set Agent) (a : Agent) : Set P :=
+@[expose] def attitudeSetOf {Agent : Type uA} (valAtom : P → Set Agent) (a : Agent) : Set P :=
   {p : P | a ∈ valAtom p}
 
 /-- Definitional expansion of `attitudeSetOf`. -/
@@ -91,7 +88,8 @@ theorem mem_attitudeSetOf_iff {Agent : Type uA} (valAtom : P → Set Agent) (a :
   Iff.rfl
 
 /-- Attitude profile $S_M(a) := \{p \in P : a \in V_M(p)\}$ of agent `a` in model `M`. -/
-def StaticModel.attitudeSet (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent) : Set P :=
+@[expose] def StaticModel.attitudeSet (M : StaticModel.{uP, uO, uA} P Ω m)
+    (a : M.Agent) : Set P :=
   attitudeSetOf M.valAtom a
 
 /-- Definitional expansion of `StaticModel.attitudeSet`. -/
@@ -102,12 +100,13 @@ lemma StaticModel.attitudeSet_def (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.A
 /-- Membership in `M.attitudeSet a`. -/
 @[simp, grind =]
 theorem StaticModel.mem_attitudeSet_iff (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent)
-    (p : P) : p ∈ M.attitudeSet a ↔ a ∈ M.valAtom p :=
-  Iff.rfl
+    (p : P) : p ∈ M.attitudeSet a ↔ a ∈ M.valAtom p := by
+  rw [M.attitudeSet_def]
+  exact Iff.rfl
 
 /-- Finite attitude profile $S_M(a)$ as a `Finset P` when `P` is finite. -/
-noncomputable def StaticModel.attitudeFinset [Fintype P] (M : StaticModel.{uP, uO, uA} P Ω m)
-    (a : M.Agent) : Finset P := by
+@[expose] noncomputable def StaticModel.attitudeFinset [Fintype P]
+    (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent) : Finset P := by
   classical
   exact Finset.univ.filter fun p ↦ a ∈ M.valAtom p
 
@@ -124,14 +123,14 @@ lemma StaticModel.attitudeFinset_def [Fintype P] (M : StaticModel.{uP, uO, uA} P
 theorem StaticModel.mem_attitudeFinset_iff [Fintype P] (M : StaticModel.{uP, uO, uA} P Ω m)
     (a : M.Agent) (p : P) : p ∈ M.attitudeFinset a ↔ a ∈ M.valAtom p := by
   classical
-  simp [StaticModel.attitudeFinset]
+  simp [M.attitudeFinset_def]
 
 /-- Coercion of `M.attitudeFinset a` to `Set P` equals `M.attitudeSet a`. -/
 @[simp]
 theorem StaticModel.coe_attitudeFinset [Fintype P] (M : StaticModel.{uP, uO, uA} P Ω m)
     (a : M.Agent) : (M.attitudeFinset a : Set P) = M.attitudeSet a := by
   ext p
-  simp
+  simp [M.mem_attitudeFinset_iff, M.mem_attitudeSet_iff]
 
 end AttitudeProfiles
 
@@ -165,7 +164,7 @@ section GridCeil
 /-- Upward grid rounding
 $\lceil x \rceil_G := \min\{r \in G : x \le r\} = \frac{\lceil mx \rceil}{m}$
 for $x \in [0, 1]$, clamped to $G$. -/
-noncomputable def gridCeil (m : ℕ) (x : ℝ) : ThresholdGrid m :=
+@[expose] noncomputable def gridCeil (m : ℕ) (x : ℝ) : ThresholdGrid m :=
   ThresholdGrid.ofNatLe m (min m (Nat.ceil ((m : ℝ) * x))) (Nat.min_le_left m _)
 
 /-- Definitional expansion of `gridCeil`. -/
@@ -253,7 +252,7 @@ class IsNetworkModel [NeZero m] (δ : Set P → Set P → ℝ)
 
 /-- Construct a `StaticModel` from an agent domain, nominal bijection, atomic valuation, and
 profile pseudometric $\delta$ via $a \sim_r b \iff \lceil \delta(S(a), S(b)) \rceil_G \le r$. -/
-noncomputable def StaticModel.ofAttitude (Agent : Type uA) (denote : Ω ≃ Agent)
+@[expose] noncomputable def StaticModel.ofAttitude (Agent : Type uA) (denote : Ω ≃ Agent)
     (valAtom : P → Set Agent) (δ : Set P → Set P → ℝ) : StaticModel.{uP, uO, uA} P Ω m where
   Agent := Agent
   denote := denote
@@ -410,7 +409,7 @@ variable {P : Type uP} {Ω : Type uO} {m : ℕ} [Nonempty P] [NeZero m]
 /-- Updated model $M \otimes \mathcal{F} = (A, (\sim_r^\otimes)_{r \in G}, V^\otimes)$ of a static
 network model $M$ under feed model $\mathcal{F}$ with respect to profile pseudometric $\delta$
 (Definition 3.4). -/
-noncomputable def StaticModel.feedUpdate (M : StaticModel.{uP, uO, uA} P Ω m)
+@[expose] noncomputable def StaticModel.feedUpdate (M : StaticModel.{uP, uO, uA} P Ω m)
     [IsStaticNetworkModel M] (F : FeedModel P Ω m) (δ : Set P → Set P → ℝ) :
     StaticModel.{uP, uO, uA} P Ω m :=
   StaticModel.ofAttitude M.Agent M.denote
@@ -422,38 +421,40 @@ theorem StaticModel.feedUpdate_agent (M : StaticModel.{uP, uO, uA} P Ω m)
     (M.feedUpdate F δ).Agent = M.Agent :=
   rfl
 
-/-- Nominal denotation is unchanged in $M \otimes \mathcal{F}$ (equation \eqref{eq:updatenominal}).
--/
+/-- Nominal denotation is unchanged in $M \otimes \mathcal{F}$ (Eq. (3.5)). -/
 @[simp]
 theorem StaticModel.feedUpdate_denote (M : StaticModel.{uP, uO, uA} P Ω m)
     [IsStaticNetworkModel M] (F : FeedModel P Ω m) (δ : Set P → Set P → ℝ) (i : Ω) :
     (M.feedUpdate F δ).denote i = M.denote i :=
   rfl
 
-/-- Updated atomic valuation $V^\otimes(p)$ (equation \eqref{eq:updatevaluation}). -/
+/-- Updated atomic valuation $V^\otimes(p)$ (Eq. (3.4)). -/
 @[simp, grind =]
 theorem StaticModel.mem_feedUpdate_valAtom_iff (M : StaticModel.{uP, uO, uA} P Ω m)
     [IsStaticNetworkModel M] (F : FeedModel P Ω m) (δ : Set P → Set P → ℝ)
     (p : P) (a : M.Agent) :
-    a ∈ (M.feedUpdate F δ).valAtom p ↔ M.Satisfies a (F.1.post (F.selectedEvent M a) p) :=
-  Iff.rfl
+    a ∈ (M.feedUpdate F δ).valAtom p ↔ M.Satisfies a (F.1.post (F.selectedEvent M a) p) := by
+  let _ := M
+  exact Iff.rfl
 
 /-- Updated attitude profile $S_{V^\otimes}(a)$ at agent $a$. -/
 @[simp, grind =]
 theorem StaticModel.mem_feedUpdate_attitudeSet_iff (M : StaticModel.{uP, uO, uA} P Ω m)
     [IsStaticNetworkModel M] (F : FeedModel P Ω m) (δ : Set P → Set P → ℝ)
     (a : M.Agent) (p : P) :
-    p ∈ (M.feedUpdate F δ).attitudeSet a ↔ M.Satisfies a (F.1.post (F.selectedEvent M a) p) :=
-  Iff.rfl
+    p ∈ (M.feedUpdate F δ).attitudeSet a ↔ M.Satisfies a (F.1.post (F.selectedEvent M a) p) := by
+  let _ := M
+  exact Iff.rfl
 
-/-- Updated threshold relation $a \sim_r^\otimes b$ (equation \eqref{eq:updaterelation}). -/
+/-- Updated threshold relation $a \sim_r^\otimes b$ (Eq. (3.6)). -/
 @[simp, grind =]
 theorem StaticModel.mem_feedUpdate_rel_iff (M : StaticModel.{uP, uO, uA} P Ω m)
     [IsStaticNetworkModel M] (F : FeedModel P Ω m) (δ : Set P → Set P → ℝ)
     (r : ThresholdGrid m) (a b : M.Agent) :
     (a, b) ∈ (M.feedUpdate F δ).rel r ↔
-      gridCeil m (δ ((M.feedUpdate F δ).attitudeSet a) ((M.feedUpdate F δ).attitudeSet b)) ≤ r :=
-  Iff.rfl
+      gridCeil m (δ ((M.feedUpdate F δ).attitudeSet a) ((M.feedUpdate F δ).attitudeSet b)) ≤ r := by
+  let _ := M
+  exact Iff.rfl
 
 /-- Closure of network models under feed updates: if $M$ is a network model relative to $\delta$
 and $\mathcal{F}$ is a feed model, then $M \otimes \mathcal{F}$ is a network model relative to

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yeonseok Lee, "Separation Logic for
-   Verifying Physical Collisions of CNC Programs", arXiv:2605.10437,
+   Verifying Physical Collisions of CNC Programs", arXiv:2605.10437v1,
    https://arxiv.org/abs/2605.10437. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module formalizes Section 4.1 (Raw G-Code Input Syntax), Section 5 (`Compil
 `C_seq`, and the 1D Trace Example), and Section 7 (Case Study: Scenario A Safe Traversal &
 Cutting and Scenario B Deterministic Collision Detection) of Yeonseok Lee,
 *"Separation Logic for Verifying Physical Collisions of CNC Programs"*
-(`arXiv:2605.10437`, `main.tex`).
+(`arXiv:2605.10437v1`, `main.tex`).
 
 ## Main definitions
 
@@ -98,18 +98,27 @@ def workspaceAssertion (vTool : Finset Voxel) (st : ParserState) : Assertion Sta
       (region st.cEmpty .empty))
     (region st.cEnv .environment)
 
-/-- Output of `Compile_Program`: initial precondition `Σ₀`, compiled zero-store command `C_SL`,
-final postcondition `Σ_final`, and final discrete tool position `pos_final`
+/-- Output of `Compile_Program`: tool voxel mask `V_tool`, initial parser state `st₀`,
+compiled zero-store command `C_SL`, and final discrete tool position `pos_final`
 (Section 5.1, `main.tex:442`). -/
 structure CompiledTriple : Type where
-  /-- Initial spatial precondition `Σ₀`. -/
-  pre : Assertion Status
+  /-- Discretized tool mask `V_tool`. -/
+  vTool : Finset Voxel
+  /-- Initial parser state `(pos₀, C_stock, C_empty, C_env)`. -/
+  initState : ParserState
   /-- Compiled zero-store Separation Logic command sequence `C_SL`. -/
   cmd : Cmd
-  /-- Final spatial postcondition `Σ_final = ℛ(V_end, Tool) ∗ true`. -/
-  post : Assertion Status
   /-- Final discrete tool coordinate `pos_final`. -/
   finalPos : Voxel
+
+/-- Initial spatial precondition `Σ₀` of a compiled triple (Section 5.1, `main.tex:425`). -/
+def CompiledTriple.pre (t : CompiledTriple) : Assertion Status :=
+  workspaceAssertion t.vTool t.initState
+
+/-- Final spatial postcondition `Σ_final = ℛ(V_end, Tool) ∗ true` of a compiled triple
+(Section 5.1, `main.tex:437`). -/
+def CompiledTriple.post (t : CompiledTriple) : Assertion Status :=
+  sepConj (region (minkowskiSum {t.finalPos} t.vTool) .tool) sTrue
 
 /-- Recursive compilation algorithm `C_seq` (Section 5.2, `main.tex:450-485`), exhausting the
 Store into static discrete coordinate sets and emitting assertions paired with `G00`/`G01`.
@@ -172,10 +181,9 @@ noncomputable def compileProgram (μ : ℕ) (W : Finset Voxel)
       cEmpty := cEmpty
       cEnv := cEnv }
   let res := compileSeq μ vTool st₀ prog
-  let vEnd := minkowskiSum {res.2.pos} vTool
-  { pre := workspaceAssertion vTool st₀
+  { vTool := vTool
+    initState := st₀
     cmd := res.1
-    post := sepConj (region vEnd .tool) sTrue
     finalPos := res.2.pos }
 
 /-- Static geometric safety conditions checked across a raw G-code sequence during `compileSeq`. -/
@@ -487,7 +495,7 @@ theorem trace1D_valid :
         decide
       · exact CompileSafe.nil _
   have hsound := compileProgram_sound hsafe
-  dsimp only [compileProgram] at hsound ⊢
+  dsimp only [compileProgram, CompiledTriple.pre, CompiledTriple.post] at hsound ⊢
   have hpos : (compileSeq 1 (gridScaleFinset 1 pointToolRaw)
       { store := fun _ ↦ 0
         pos := (0, 0, 0)
@@ -595,15 +603,15 @@ theorem caseStudy_initHeap_satisfies_pre : caseStudyPre caseStudyInitHeap := by
   · rw [heapDisjoint_iff_keys, keys_mkRegionHeap, keys_mkRegionHeap]; decide
 
 /-- Scenario A command `N10 G00 X3` (`main.tex:797, 804`). -/
-def scenarioA_N10 : Cmd :=
+def scenarioAN10 : Cmd :=
   .g00 {(0, 0, 0)} {(3, 0, 0)} (pathBox (0, 0, 0) (3, 0, 0))
 
 /-- Scenario A command `N20 G01 X6 F100` (`main.tex:798, 816`). -/
-def scenarioA_N20 : Cmd :=
+def scenarioAN20 : Cmd :=
   .g01 {(3, 0, 0)} {(6, 0, 0)} (pathLin (3, 0, 0) (6, 0, 0))
 
 /-- Scenario B erroneous command `N30 G00 X9` (`main.tex:828, 834`). -/
-def scenarioB_N30 : Cmd :=
+def scenarioBN30 : Cmd :=
   .g00 {(6, 0, 0)} {(9, 0, 0)} (pathBox (6, 0, 0) (9, 0, 0))
 
 /-- Exact postcondition after Scenario A (`main.tex:823`): tool at `{6}`, stock empty,
@@ -621,12 +629,12 @@ def scenarioAPost : Assertion Status :=
 establishes `scenarioAPost` (using `g00_workspace_rule` and the verbatim Eq. (12) special case
 `g01_rule_of_disjoint_empty`). -/
 theorem caseStudy_scenarioA_safe :
-    ValidTriple caseStudyPre (.seq scenarioA_N10 scenarioA_N20) scenarioAPost := by
+    ValidTriple caseStudyPre (.seq scenarioAN10 scenarioAN20) scenarioAPost := by
   have hp10 : pathBox (0, 0, 0) (3, 0, 0) = {(0, 0, 0), (1, 0, 0), (2, 0, 0), (3, 0, 0)} := by
     rw [pathBox_xAxis (by decide)]; decide
   have hp20 : pathLin (3, 0, 0) (6, 0, 0) = {(3, 0, 0), (4, 0, 0), (5, 0, 0), (6, 0, 0)} := by
     rw [pathLin_xAxis (by decide)]; decide
-  have hn10 : ValidTriple caseStudyPre scenarioA_N10
+  have hn10 : ValidTriple caseStudyPre scenarioAN10
       (sepConj
         (sepConj
           (sepConj (region {(3, 0, 0)} .tool) (region caseStudyStock .stock))
@@ -646,7 +654,7 @@ theorem caseStudy_scenarioA_safe :
           (sepConj (region {(3, 0, 0)} .tool) (region caseStudyStock .stock))
           (region {(0, 0, 0), (1, 0, 0), (2, 0, 0), (7, 0, 0), (10, 0, 0)} .empty))
         (region caseStudyEnv .environment))
-      scenarioA_N20
+      scenarioAN20
       (sepConj
         (sepConj
           (sepConj (region {(6, 0, 0)} .tool)
@@ -693,12 +701,12 @@ starting from the concrete Section 7.1 heap `caseStudyInitHeap`, executing Scena
 deterministically transitions to `fault` (`F_G00`). -/
 theorem caseStudy_scenarioB_deterministic_fault :
     ∃ hA : SpatialHeap Status,
-      Eval (.seq scenarioA_N10 scenarioA_N20) caseStudyInitHeap (some hA) ∧
+      Eval (.seq scenarioAN10 scenarioAN20) caseStudyInitHeap (some hA) ∧
       scenarioAPost hA ∧
-      Eval scenarioB_N30 hA none := by
+      Eval scenarioBN30 hA none := by
   obtain ⟨hnf, hpost⟩ := (validTriple_iff _ _ _).mp caseStudy_scenarioA_safe caseStudyInitHeap
     caseStudy_initHeap_satisfies_pre
-  obtain ⟨r, hr⟩ := eval_total (.seq scenarioA_N10 scenarioA_N20) caseStudyInitHeap
+  obtain ⟨r, hr⟩ := eval_total (.seq scenarioAN10 scenarioAN20) caseStudyInitHeap
   cases r with
   | none => exact absurd hr hnf
   | some hA =>
@@ -716,5 +724,13 @@ theorem caseStudy_scenarioB_deterministic_fault :
         rw [pathBox_xAxis (by decide)]; decide
       refine ⟨(8, 0, 0), h8_path, Or.inl ?_⟩
       rw [heq, heapUnion_lookup_right_of_disjoint hd h8_keys, hrEnv.2 (8, 0, 0) h8_env]
+
+attribute [nolint defsWithUnderscore]
+  Store evalAxis ParserState.store ParserState.pos ParserState.cStock ParserState.cEmpty
+  ParserState.cEnv workspaceAssertion CompiledTriple.vTool CompiledTriple.initState
+  CompiledTriple.cmd CompiledTriple.finalPos CompiledTriple.pre CompiledTriple.post compileSeq
+  compileProgram trace1DWorkspace trace1DProg trace1DStockRaw pointToolRaw caseStudyW caseStudyEnv
+  caseStudyStock caseStudyEmpty caseStudyPre caseStudyInitHeap scenarioAN10 scenarioAN20
+  scenarioBN30 scenarioAPost
 
 end Papers.arxiv_2605_10437

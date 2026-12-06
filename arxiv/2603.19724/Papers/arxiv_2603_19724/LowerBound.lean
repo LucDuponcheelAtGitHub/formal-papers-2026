@@ -205,6 +205,7 @@ theorem arcosh_one_add_bounds {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
 
 /-- Embedding of the `m`-dimensional binary Hamming cube `{0, 1}^m` into `HyperbolicHalfSpace m`
 at uniform height `z > 0`: `x ↦ (z, x)` (`main.tex:697`). -/
+@[nolint defsWithUnderscore]
 def embedHamming (m : ℕ) (z : ℝ) (hz : 0 < z) (x : Fin m → Bool) : HyperbolicHalfSpace m :=
   ⟨z, WithLp.toLp 2 (fun i => if x i then (1 : ℝ) else 0), hz⟩
 

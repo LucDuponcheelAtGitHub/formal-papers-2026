@@ -505,11 +505,11 @@ theorem tafazolian_witness_f81 :
     tafazolian_rationalPlaces_pow_add_one (k := F81) (p := 3) (r := 2) (g := 2)
       (by decide) (by decide) (by decide) hk (by decide)
 
-/-- Maximality of the explicit `ConcreteCurves.f_g2max` curve `y² = x⁵ + 1` over `𝔽_81`. -/
+/-- Maximality of the explicit `ConcreteCurves.fG2max` curve `y² = x⁵ + 1` over `𝔽_81`. -/
 theorem isMaximal_f_g2max :
-    FunctionField.IsMaximal (isFunctionField_hyperellipticFF f_g2max) := by
+    FunctionField.IsMaximal (isFunctionField_hyperellipticFF fG2max) := by
   have hsq : Nat.card F81 = 9 ^ 2 := by rw [natCard_F81]; norm_num
-  rw [FunctionField.isMaximal_iff_of_natCard_eq_sq (isFunctionField_hyperellipticFF f_g2max) hsq,
+  rw [FunctionField.isMaximal_iff_of_natCard_eq_sq (isFunctionField_hyperellipticFF fG2max) hsq,
     TauCeti.rationalPlaceCard_def, ← Nat.card_coe_set_eq, natCard_rationalPlaces_f_g2max,
     genus_f_g2max]
   norm_num

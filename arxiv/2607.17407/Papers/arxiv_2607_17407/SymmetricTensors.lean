@@ -47,7 +47,7 @@ Levi-Civita covariant derivatives, Killing tensors, and obstruction tensors `R_{
 ## Source correspondence
 
 - `ReebCosy.tex` (`arXiv:2607.17407v2`): Section 2
-  (`\label{secmotivation}`, lines 186–287) and Section 4 (`\label{sec3}`, lines 488–754).
+  (lines 186–287) and Section 4 (lines 488–754).
 -/
 
 public section

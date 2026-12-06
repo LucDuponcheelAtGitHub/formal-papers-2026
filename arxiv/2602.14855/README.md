@@ -96,18 +96,25 @@ under all standing hypotheses and sharp repaired theorems:
      `gammaRemove C₁ C₂ c x hce`, the number of clusters $C \in \mathcal{C}^{(2)}$ that either
      contain $x$ or match with $C_1 \setminus \{x\}$ in $\tilde{\mathcal{C}}^{(1)}$.
 
-2. **Cluster-collision (merge) condition under single-object edits (Theorem 3, `main.tex:209–223`, Lemma 4, `main.tex:229–234`, and Appendix A, `main.tex:380–383`, `main.tex:403–431`, `main.tex:453–460`, `arXiv:2602.14855v2`)**:
+2. **Cluster-collision (merge) and nonemptiness conditions under single-object edits (Theorem 3, `main.tex:209–223`, Lemma 4, `main.tex:229–234`, and Appendix A, `main.tex:380–383`, `main.tex:403–431`, `main.tex:453–460`, `arXiv:2602.14855v2`)**:
    Section 3 (`main.tex:103`) defines a clustering as a *set* of distinct nonempty subsets of $X$.
    When $x \notin C_1$ is added to an existing cluster $C_1 \in \mathcal{C}^{(1)}$ and
-   $C_1 \cup \{x\}$ already belongs to $\mathcal{C}^{(1)}$, replacing $C_1$ by $C_1 \cup \{x\}$
-   merges two clusters: $|\tilde{\mathcal{C}}^{(1)}| = |\mathcal{C}^{(1)}| - 1 \neq |\mathcal{C}^{(1)}|$,
-   and the total cluster mass changes from $A$ to $A - |C_1|$ rather than $A + 1$. This violates
-   the $A + 1$ denominator step in the proof of Lemma 4 (`main.tex:415–417`), and places the edit
-   into the "Otherwise" branch of Theorem 3 (`main.tex:219–222`) governed by
-   $\Gamma = |\{C \in \mathcal{C}^{(2)} : x \in C\}|$, even though merging two clusters can shift
-   both $\hat{F}^*_w$ and $F^*_{wo}$ by a fixed constant when $\Gamma = 0$.
-   - **Counterexamples (`Papers.arxiv_2602_14855.errata_lem_two_merge` and
-     `Papers.arxiv_2602_14855.errata_thm_robust_merge`)**: In
+   $C_1 \cup \{x\}$ already belongs to $\mathcal{C}^{(1)}$—or symmetrically when $x \in C_1$ is
+   removed from a cluster $C_1 \in \mathcal{C}^{(1)}$ and $C_1 \setminus \{x\} \neq \emptyset$
+   already belongs to $\mathcal{C}^{(1)}$—replacing $C_1$ merges two clusters:
+   $|\tilde{\mathcal{C}}^{(1)}| = |\mathcal{C}^{(1)}| - 1 \neq |\mathcal{C}^{(1)}|$, and the total
+   cluster mass drops by $|C_1|$ rather than changing by $1$. This violates the $A + 1$ denominator
+   step in the proof of Lemma 4 (`main.tex:415–417`), and places the edit into the "Otherwise"
+   branch of Theorem 3 (`main.tex:219–222`) governed by $\Gamma = |\{C \in \mathcal{C}^{(2)} :
+   x \in C\}|$, even though merging two clusters can shift both $\hat{F}^*_w$ and $F^*_{wo}$ by a
+   fixed constant when $\Gamma = 0$. In addition, Lemma 4's $\mathcal{O}(1 / A)$ bound requires
+   $A > 0$ ($\mathcal{C}^{(1)} \neq \emptyset$) so that $1 / A$ does not reduce to Lean's
+   totalized division-by-zero value `0`.
+   - **Counterexamples (`Papers.arxiv_2602_14855.errata_lem_two_merge`,
+     `Papers.arxiv_2602_14855.errata_thm_robust_merge`,
+     `Papers.arxiv_2602_14855.errata_lem_two_remove_merge`,
+     `Papers.arxiv_2602_14855.errata_thm_robust_remove_merge`, and
+     `Papers.arxiv_2602_14855.lem_two_empty_counterexample`)**: In
      `Papers/arxiv_2602_14855/Counterexamples.lean`, for any $m \ge 1$ on
      $X = \mathrm{Fin}(2m + 1)$ partitioned into $S$ (size $m$), $\{x\}$, and $T$ (size $m$) with
      $B = S \cup \{x\}$, taking $\mathcal{C}^{(1)} = \{S, B, T\}$ ($A = 3m + 1$) and
@@ -115,15 +122,19 @@ under all standing hypotheses and sharp repaired theorems:
      $|\hat{F}^*_w(\mathcal{C}^{(1)}, \mathcal{C}^{(2)}) -
      \hat{F}^*_w(\tilde{\mathcal{C}}^{(1)}, \mathcal{C}^{(2)})| \ge 1/12$ and
      $|F^*_{wo}(\mathcal{C}^{(1)}, \mathcal{C}^{(2)}) -
-     F^*_{wo}(\tilde{\mathcal{C}}^{(1)}, \mathcal{C}^{(2)})| \ge 1/24$, exceeding $K / A$ and
-     $K / (2m + 1)$ for every $K \in \mathbb{R}$ once $m > 12 \max(K, 0)$.
+     F^*_{wo}(\tilde{\mathcal{C}}^{(1)}, \mathcal{C}^{(2)})| \ge 1/24$ both when adding $x$ to
+     $S$ and when removing $x$ from $B$, exceeding $K / A$ and $K / (2m + 1)$ for every
+     $K \in \mathbb{R}$ once $m > 12 \max(K, 0)$. For $\mathcal{C}^{(1)} = \emptyset$, adding a
+     singleton cluster $\{0\}$ matching $\mathcal{C}^{(2)} = \{\{0\}\}$ shifts $\hat{F}^*_w$ from
+     `0` to `1` while `K / 0 = 0` (`lem_two_empty_counterexample`).
    - **Sharp repair**: Formalized in `Papers/arxiv_2602_14855/Robustness.lean` as
      `Papers.arxiv_2602_14855.abs_asymWeightedFStar_sub_addToCluster_le`,
      `Papers.arxiv_2602_14855.abs_asymWeightedFStar_sub_removeFromCluster_le`,
      `Papers.arxiv_2602_14855.exists_const_asymWeightedFStar_move_le`, and
      `Papers.arxiv_2602_14855.exists_const_fStarWO_robust`, making the non-collision hypotheses
-     (`insert x c ∉ C₁` for addition, `c.erase x ∉ C₁` for non-singleton removal) explicit, with
-     joint non-vacuity verified in `Papers.arxiv_2602_14855.witness_fStarWO_robust_edits`.
+     (`insert x c ∉ C₁` for addition, `c.erase x ∉ C₁` for non-singleton removal) and the
+     nonemptiness guard (`C₁.clusters.Nonempty` in Lemma 4) explicit, with joint non-vacuity
+     verified in `Papers.arxiv_2602_14855.witness_fStarWO_robust_edits`.
 
 ## Module Structure
 
@@ -132,14 +143,13 @@ under all standing hypotheses and sharp repaired theorems:
 | Section 3 (*The Method*, lines 100–156) | `Papers/arxiv_2602_14855/Defs.lean` | `Clustering`, `f1Score`, `fStar`, `fStar_eq_f1Score_div`, `f1Score_eq_two_mul_fStar_div`, `asymFStarWO_eq_jaccardSimilarity`, `clusterMatchScore`, `asymWeightedFStar`, `symWeightedFStar`, `asymFStarWO`, `fStarWO`, `witness_fStarWO_overlapping_outliers` |
 | Section 4 (*Properties*, lines 158–206) | `Papers/arxiv_2602_14855/Properties.lean` | `clusteringOfLabeling`, `fStarWO_clusteringOfLabeling_relabel`, `fStarWO_label_invariant`, `fStarWO_mem_Icc`, `fStarWO_eq_one_iff_eq`, `singletonizeOutliers`, `not_exists_pseudoMetricSpace_fStarWODist`, `not_exists_pseudoMetricSpace_fStarWDist` |
 | Section 4 & Appendix A (lines 208–239, 361–532) | `Papers/arxiv_2602_14855/Robustness.lean` | `addToCluster`, `removeFromCluster`, `addSingletonCluster`, `removeSingletonCluster`, `ValidSingleObjectEdit`, `exists_const_asymWeightedFStar_move_le`, `isBigO_asymWeightedFStar_singleObjectEdit`, `isBigO_asymWeightedFStar_singleObjectEdit_nat`, `robustBound`, `exists_const_fStarWO_robust`, `isBigO_fStarWO_singleObjectEdit`, `isBigO_fStarWO_inv_card_of_count_le`, `abs_fStarWO_sub_le_inv_card_of_maxMembership_le`, `isBigO_fStarWO_inv_card_of_maxMembership_le`, `witness_fStarWO_robust_edits` |
-| Section 4 & Appendix A (boundary counterexamples) | `Papers/arxiv_2602_14855/Counterexamples.lean` | `errata_thm_robust_removal_asymmetry`, `errata_lem_two_merge`, `errata_thm_robust_merge` |
+| Section 4 & Appendix A (boundary counterexamples) | `Papers/arxiv_2602_14855/Counterexamples.lean` | `errata_thm_robust_removal_asymmetry`, `errata_lem_two_merge`, `errata_thm_robust_merge`, `errata_lem_two_remove_merge`, `errata_thm_robust_remove_merge`, `lem_two_empty_counterexample` |
 | Section 5.2 (*Graph Aware Clustering Comparison*, lines 308–342) | `Papers/arxiv_2602_14855/GraphAware.lean` | `inducedEdgeClustering`, `inducedVertexClustering`, `edgeClusteringClosure`, `edgeClusteringClosure_inducedEdgeClustering`, `graphEdgeFStarWO`, `graphClosedEdgeFStarWO`, `graphEdgeFStarWO_iso_invariant`, `witness_graphEdgeFStarWO_strictly_between_zero_and_one` |
-| Umbrella export | `Papers/arxiv_2602_14855.lean` | Re-exports all submodules |
 
 ## Verification
 
 ```bash
 lake build
 lake exe runLinter --no-build
-lake env .lake/build/bin/module-system 'Papers.arxiv_2602_14855'
+lake exe module-system Papers.arxiv_2602_14855.Defs Papers.arxiv_2602_14855.Properties Papers.arxiv_2602_14855.Robustness Papers.arxiv_2602_14855.Counterexamples Papers.arxiv_2602_14855.GraphAware
 ```

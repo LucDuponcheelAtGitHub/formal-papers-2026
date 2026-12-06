@@ -11,23 +11,23 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-public import Mathlib.Probability.Moments.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Papers.arxiv_2601_00284.Preliminaries
 
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Analysis.Normed.Group.Tannery
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.Probability.Moments.Basic
 
 /-!
 # Stationary $L^2(\mathcal{Q})$ Processes, Spectral Density Operators, Cospectrum, and Quadspectrum
 
 This module formalizes the second-order stationary functional time series setting, Assumption 1,
 the spectral density operator $F^X(\theta)$ and kernel $f^X(\theta)$, the cospectrum
-$p^X(\theta)$, the quadspectrum $q^X(\theta)$, and Hermitian symmetry ( part 1) from Section 2
-of Neda
-Mohammadi, Soham Sarkar, and Piotr Kokoszka, *"Deep learning estimation of the spectral density of
-functional time series on large domains"* (`arXiv:2601.00284v1`).
+$p^X(\theta)$, the quadspectrum $q^X(\theta)$, and Hermitian symmetry (Remark 3.1, part 1) from
+Section 2 of Neda Mohammadi, Soham Sarkar, and Piotr Kokoszka, *"Deep learning estimation of the
+spectral density of functional time series on large domains"* (`arXiv:2601.00284v1`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ functional time series on large domains"* (`arXiv:2601.00284v1`).
   $C_h = \mathcal{K}_{c_h}$.
 * `IsMeanZeroWeaklyStationary`, `IsRealValuedProcess`: mean-zero and real-valued trajectory
   conditions.
-* `SummableAutocovKernel`: Assumption 1,
+* `SummableAutocovKernel`: Assumption 1 (Assumption 2.1),
   $\sum_{h \in \mathbb{Z}} \|c_h\|_{L^2(\mathcal{Q} \times \mathcal{Q})} < \infty$.
 * `spectralDensityKernel`, `spectralDensityOp`: the spectral density kernel
   $f^X(\theta) = \frac{1}{2\pi} \sum_{h \in \mathbb{Z}} c_h e^{-\mi h \theta}$ and operator
@@ -51,22 +51,21 @@ functional time series on large domains"* (`arXiv:2601.00284v1`).
 
 ## Source correspondence
 
-* `spectral_NN.tex` (, lines 300–353;
-  , lines 616–627):
-  - : `SummableAutocovKernel`, `IsMeanZeroWeaklyStationary`,
+* `spectral_NN.tex` (Section 2, lines 300–353; Remark 3.1, lines 616–627):
+  - Assumption 1 (Assumption 2.1): `SummableAutocovKernel`, `IsMeanZeroWeaklyStationary`,
     `IsRealValuedProcess`
-  - : `spectralDensityKernel`, `spectralDensityOp`, `hasSum_spectralDensityKernel`,
+  - Eq. (2.1): `spectralDensityKernel`, `spectralDensityOp`, `hasSum_spectralDensityKernel`,
     `hasSum_spectralDensityOp`
-  - : `cospectrum`, `hasSum_cospectrum`
-  - : `quadspectrum`, `hasSum_quadspectrum`
-  -  (part 1): `spectralDensityKernel_neg`, `spectralDensityOp_neg`.
+  - Eq. (2.2): `cospectrum`, `hasSum_cospectrum`
+  - Eq. (2.3): `quadspectrum`, `hasSum_quadspectrum`
+  - Remark 3.1 (part 1): `spectralDensityKernel_neg`, `spectralDensityOp_neg`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_00284
 
@@ -103,23 +102,25 @@ structure L2QProcess {d : ℕ} (Q : Set (EuclideanDomain d))
     Integrable (fun ω ↦ tensorKernel (X (t + h) ω - mean) (X t ω - mean)) μ
 
 /-- The lag-$h$ autocovariance kernel $c_h \in L^2(\mathcal{Q} \times \mathcal{Q})$. -/
+@[expose]
 def autocovKernel {d : ℕ} {Q : Set (EuclideanDomain d)} {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} (P : L2QProcess Q Ω μ) (h : ℤ) : L2QQ Q :=
   P.autocov h
 
 theorem autocovKernel_def {d : ℕ} {Q : Set (EuclideanDomain d)} {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} (P : L2QProcess Q Ω μ) (h : ℤ) :
-    autocovKernel P h = P.autocov h := rfl
+    autocovKernel P h = P.autocov h := by rfl
 
 /-- The lag-$h$ autocovariance operator $C_h = \mathcal{K}_{c_h} : L^2(\mathcal{Q}) \to
 L^2(\mathcal{Q})$. -/
+@[expose]
 noncomputable def autocovOp {d : ℕ} {Q : Set (EuclideanDomain d)} {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} (P : L2QProcess Q Ω μ) (h : ℤ) : L2Q Q →L[ℂ] L2Q Q :=
   kernelCLM (autocovKernel P h)
 
 theorem autocovOp_def {d : ℕ} {Q : Set (EuclideanDomain d)} {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} (P : L2QProcess Q Ω μ) (h : ℤ) :
-    autocovOp P h = kernelCLM (autocovKernel P h) := rfl
+    autocovOp P h = kernelCLM (autocovKernel P h) := by rfl
 
 @[simp]
 theorem hilbertSchmidtNorm_autocovOp {d : ℕ} {Q : Set (EuclideanDomain d)} {Ω : Type*}
@@ -128,6 +129,7 @@ theorem hilbertSchmidtNorm_autocovOp {d : ℕ} {Q : Set (EuclideanDomain d)} {Ω
   hilbertSchmidtNorm_kernelCLM (autocovKernel P h)
 
 /-- Weakly stationary mean-zero condition: $\mathbb{E}[X_t] = 0$ for all $t \in \mathbb{Z}$. -/
+@[expose]
 def IsMeanZeroWeaklyStationary {d : ℕ} {Q : Set (EuclideanDomain d)} {Ω : Type*}
     [MeasurableSpace Ω] {μ : Measure Ω} (P : L2QProcess Q Ω μ) : Prop :=
   P.mean = 0
@@ -135,17 +137,18 @@ def IsMeanZeroWeaklyStationary {d : ℕ} {Q : Set (EuclideanDomain d)} {Ω : Typ
 @[simp]
 theorem isMeanZeroWeaklyStationary_iff {d : ℕ} {Q : Set (EuclideanDomain d)} {Ω : Type*}
     [MeasurableSpace Ω] {μ : Measure Ω} (P : L2QProcess Q Ω μ) :
-    IsMeanZeroWeaklyStationary P ↔ P.mean = 0 := Iff.rfl
+    IsMeanZeroWeaklyStationary P ↔ P.mean = 0 := by rfl
 
 /-- Real-valuedness of an $L^2(\mathcal{Q})$ process: every trajectory satisfies
 $\overline{X_t(\omega)} = X_t(\omega)$ in $L^2(\mathcal{Q})$. -/
+@[expose]
 def IsRealValuedProcess {d : ℕ} {Q : Set (EuclideanDomain d)} {Ω : Type*}
     [MeasurableSpace Ω] {μ : Measure Ω} (P : L2QProcess Q Ω μ) : Prop :=
   ∀ t : ℤ, ∀ ω : Ω, star (P.X t ω) = P.X t ω
 
 theorem isRealValuedProcess_iff {d : ℕ} {Q : Set (EuclideanDomain d)} {Ω : Type*}
     [MeasurableSpace Ω] {μ : Measure Ω} (P : L2QProcess Q Ω μ) :
-    IsRealValuedProcess P ↔ ∀ t : ℤ, ∀ ω : Ω, star (P.X t ω) = P.X t ω := Iff.rfl
+    IsRealValuedProcess P ↔ ∀ t : ℤ, ∀ ω : Ω, star (P.X t ω) = P.X t ω := by rfl
 
 end ProcessDefinitions
 
@@ -157,11 +160,12 @@ variable {d : ℕ} {Q : Set (EuclideanDomain d)} {Ω : Type*} [MeasurableSpace �
   {μ : Measure Ω}
 
 /-- Centered second moment $\mathbb{E}\|X_0 - \mathrm{mean}\|^2$. -/
+@[expose]
 noncomputable def varianceL2Q (P : L2QProcess Q Ω μ) : ℝ :=
   ∫ ω, ‖P.X 0 ω - P.mean‖ ^ 2 ∂μ
 
 theorem varianceL2Q_def (P : L2QProcess Q Ω μ) :
-    varianceL2Q P = ∫ ω, ‖P.X 0 ω - P.mean‖ ^ 2 ∂μ := rfl
+    varianceL2Q P = ∫ ω, ‖P.X 0 ω - P.mean‖ ^ 2 ∂μ := by rfl
 
 theorem integrable_norm_sq_sub_mean (P : L2QProcess Q Ω μ) (t : ℤ) [IsFiniteMeasure μ] :
     Integrable (fun ω ↦ ‖P.X t ω - P.mean‖ ^ 2) μ :=
@@ -261,11 +265,12 @@ theorem star_autocovKernel {P : L2QProcess Q Ω μ} (h0 : IsMeanZeroWeaklyStatio
 /-- **Assumption 1**: the autocovariance operators $\{C_h\}_{h \in
 \mathbb{Z}}$ satisfy $\sum_{h \in \mathbb{Z}} \|C_h\|_{\mathcal{S}} < \infty$ (equivalently
 $\sum_{h \in \mathbb{Z}} \|c_h\|_{L^2(\mathcal{Q} \times \mathcal{Q})} < \infty$). -/
+@[expose]
 def SummableAutocovKernel (P : L2QProcess Q Ω μ) : Prop :=
   Summable fun h : ℤ ↦ ‖autocovKernel P h‖
 
 theorem summableAutocovKernel_iff {P : L2QProcess Q Ω μ} :
-    SummableAutocovKernel P ↔ Summable fun h : ℤ ↦ ‖autocovKernel P h‖ := Iff.rfl
+    SummableAutocovKernel P ↔ Summable fun h : ℤ ↦ ‖autocovKernel P h‖ := by rfl
 
 theorem summableAutocovKernel_iff_hsNorm {P : L2QProcess Q Ω μ} :
     SummableAutocovKernel P ↔ Summable fun h : ℤ ↦ (autocovOp P h).hilbertSchmidtNorm := by
@@ -332,12 +337,13 @@ variable {d : ℕ} {Q : Set (EuclideanDomain d)} {Ω : Type*} [MeasurableSpace �
 
 /-- Fourier weight $\frac{1}{2\pi} e^{-\mi h \theta} \in \mathbb{C}$ for lag $h \in \mathbb{Z}$
 and frequency $\theta \in \mathbb{R}$. -/
+@[expose]
 noncomputable def spectralWeight (h : ℤ) (θ : ℝ) : ℂ :=
   ((2 * Real.pi : ℝ) : ℂ)⁻¹ * Complex.exp (-((h : ℂ) * (θ : ℂ) * Complex.I))
 
 theorem spectralWeight_def (h : ℤ) (θ : ℝ) :
     spectralWeight h θ =
-      ((2 * Real.pi : ℝ) : ℂ)⁻¹ * Complex.exp (-((h : ℂ) * (θ : ℂ) * Complex.I)) := rfl
+      ((2 * Real.pi : ℝ) : ℂ)⁻¹ * Complex.exp (-((h : ℂ) * (θ : ℂ) * Complex.I)) := by rfl
 
 @[simp]
 theorem norm_spectralWeight (h : ℤ) (θ : ℝ) :
@@ -375,39 +381,45 @@ theorem star_spectralWeight (h : ℤ) (θ : ℝ) :
 frequency $\theta \in \mathbb{R}$:
 $f^X(\theta) = \frac{1}{2\pi} \sum_{h \in \mathbb{Z}} e^{-\mi h \theta} c_h \in
 L^2(\mathcal{Q} \times \mathcal{Q})$. -/
+@[expose]
 noncomputable def spectralDensityKernel (P : L2QProcess Q Ω μ) (θ : ℝ) : L2QQ Q :=
   ∑' h : ℤ, spectralWeight h θ • autocovKernel P h
 
 theorem spectralDensityKernel_def (P : L2QProcess Q Ω μ) (θ : ℝ) :
-    spectralDensityKernel P θ = ∑' h : ℤ, spectralWeight h θ • autocovKernel P h := rfl
+    spectralDensityKernel P θ = ∑' h : ℤ, spectralWeight h θ • autocovKernel P h := by rfl
 
 /-- The **spectral density operator** $F^X(\theta) = \mathcal{K}_{f^X(\theta)} :
 L^2(\mathcal{Q}) \to L^2(\mathcal{Q})$. -/
+@[expose]
 noncomputable def spectralDensityOp (P : L2QProcess Q Ω μ) (θ : ℝ) : L2Q Q →L[ℂ] L2Q Q :=
   kernelCLM (spectralDensityKernel P θ)
 
 theorem spectralDensityOp_def (P : L2QProcess Q Ω μ) (θ : ℝ) :
-    spectralDensityOp P θ = kernelCLM (spectralDensityKernel P θ) := rfl
+    spectralDensityOp P θ = kernelCLM (spectralDensityKernel P θ) := by rfl
 
 /-- The **cospectrum**:
 $p^X(\theta) = \frac{1}{2\pi} \sum_{h \in \mathbb{Z}} \cos(h \theta) c_h \in
 L^2(\mathcal{Q} \times \mathcal{Q})$. -/
+@[expose]
 noncomputable def cospectrum (P : L2QProcess Q Ω μ) (θ : ℝ) : L2QQ Q :=
   ∑' h : ℤ, (((2 * Real.pi : ℝ)⁻¹ * Real.cos ((h : ℝ) * θ) : ℝ) : ℂ) • autocovKernel P h
 
 theorem cospectrum_def (P : L2QProcess Q Ω μ) (θ : ℝ) :
     cospectrum P θ =
-      ∑' h : ℤ, (((2 * Real.pi : ℝ)⁻¹ * Real.cos ((h : ℝ) * θ) : ℝ) : ℂ) • autocovKernel P h := rfl
+      ∑' h : ℤ, (((2 * Real.pi : ℝ)⁻¹ * Real.cos ((h : ℝ) * θ) : ℝ) : ℂ) •
+        autocovKernel P h := by rfl
 
 /-- The **quadspectrum**:
 $q^X(\theta) = \frac{1}{2\pi} \sum_{h \in \mathbb{Z}} \sin(h \theta) c_h \in
 L^2(\mathcal{Q} \times \mathcal{Q})$. -/
+@[expose]
 noncomputable def quadspectrum (P : L2QProcess Q Ω μ) (θ : ℝ) : L2QQ Q :=
   ∑' h : ℤ, (((2 * Real.pi : ℝ)⁻¹ * Real.sin ((h : ℝ) * θ) : ℝ) : ℂ) • autocovKernel P h
 
 theorem quadspectrum_def (P : L2QProcess Q Ω μ) (θ : ℝ) :
     quadspectrum P θ =
-      ∑' h : ℤ, (((2 * Real.pi : ℝ)⁻¹ * Real.sin ((h : ℝ) * θ) : ℝ) : ℂ) • autocovKernel P h := rfl
+      ∑' h : ℤ, (((2 * Real.pi : ℝ)⁻¹ * Real.sin ((h : ℝ) * θ) : ℝ) : ℂ) •
+        autocovKernel P h := by rfl
 
 end SpectralDensityDefinitions
 
@@ -502,7 +514,7 @@ theorem continuous_spectralDensityOp {P : L2QProcess Q Ω μ} (hP : SummableAuto
 /-- Periodicity of the spectral density kernel: $f^X(\theta + 2\pi) = f^X(\theta)$. -/
 theorem spectralDensityKernel_add_two_pi (P : L2QProcess Q Ω μ) (θ : ℝ) :
     spectralDensityKernel P (θ + 2 * Real.pi) = spectralDensityKernel P θ := by
-  simp only [spectralDensityKernel_def, spectralWeight_def]
+  simp only [spectralDensityKernel_def P, spectralWeight_def]
   congr 1
   ext h
   have hexp : Complex.exp (-((h : ℂ) * ((θ + 2 * Real.pi : ℝ) : ℂ) * Complex.I)) =
@@ -577,7 +589,7 @@ theorem star_quadspectrum_of_star_mean {P : L2QProcess Q Ω μ} (hP : SummableAu
   rw [heq] at hstar
   exact hstar.unique (hasSum_quadspectrum hP θ)
 
-/-- Conjugate symmetry in frequency ( part 1):
+/-- Conjugate symmetry in frequency (Remark 3.1, part 1):
 $f^X(-\theta) = \overline{f^X(\theta)}$ when $X_t$ is real-valued. -/
 theorem spectralDensityKernel_neg {P : L2QProcess Q Ω μ} (hP : SummableAutocovKernel P)
     (hreal : IsRealValuedProcess P) (hmean : star P.mean = P.mean) (θ : ℝ) :

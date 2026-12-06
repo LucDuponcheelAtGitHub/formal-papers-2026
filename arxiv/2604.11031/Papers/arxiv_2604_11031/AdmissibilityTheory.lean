@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -45,7 +45,7 @@ Reference: `Yassine_ISS.tex`, Section 2.2, Definition 2.1, Remark 2.1, Definitio
 Remark 2.2.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -116,7 +116,7 @@ def liftedInputMap {T : StronglyContinuousSemigroup X} {B : Y →L[ℝ] Extrapol
 theorem liftedInputMap_def {T : StronglyContinuousSemigroup X} {B : Y →L[ℝ] ExtrapolationSpace T}
     {p : ℝ≥0∞} [Fact (1 ≤ p)] (hadm : IsLpAdmissible T B p) (t : ℝ)
     {v : ℝ → Y} (hv : MemLpLoc p v) :
-    liftedInputMap hadm t hv = liftedInputMapCLM hadm t (truncateToPosRayLp hv t) := rfl
+    liftedInputMap hadm t hv = liftedInputMapCLM hadm t (truncateToPosRayLp hv t) := by rfl
 
 @[simp]
 theorem embed_liftedInputMap {T : StronglyContinuousSemigroup X}
@@ -149,7 +149,7 @@ def admissibilityConst {T : StronglyContinuousSemigroup X} {B : Y →L[ℝ] Extr
 theorem admissibilityConst_def {T : StronglyContinuousSemigroup X}
     {B : Y →L[ℝ] ExtrapolationSpace T} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (hadm : IsLpAdmissible T B p) (t : ℝ) :
-    admissibilityConst hadm t = ‖liftedInputMapCLM hadm t‖ := rfl
+    admissibilityConst hadm t = ‖liftedInputMapCLM hadm t‖ := by rfl
 
 theorem admissibilityConst_nonneg {T : StronglyContinuousSemigroup X}
     {B : Y →L[ℝ] ExtrapolationSpace T} {p : ℝ≥0∞} [Fact (1 ≤ p)]
@@ -285,14 +285,14 @@ theorem admissibilityConst_add_le {T : StronglyContinuousSemigroup X}
         ring
 
 /-- **Definition 2.2(1)**: Infinite-time $L^p$-admissibility of $(A, B)$. -/
-def IsInfiniteTimeLpAdmissible (T : StronglyContinuousSemigroup X)
+@[expose] def IsInfiniteTimeLpAdmissible (T : StronglyContinuousSemigroup X)
     (B : Y →L[ℝ] ExtrapolationSpace T) (p : ℝ≥0∞) [Fact (1 ≤ p)] : Prop :=
   ∃ hadm : IsLpAdmissible T B p, BddAbove (Set.range (admissibilityConst hadm))
 
 theorem isInfiniteTimeLpAdmissible_def (T : StronglyContinuousSemigroup X)
     (B : Y →L[ℝ] ExtrapolationSpace T) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     IsInfiniteTimeLpAdmissible T B p =
-      ∃ hadm : IsLpAdmissible T B p, BddAbove (Set.range (admissibilityConst hadm)) := rfl
+      ∃ hadm : IsLpAdmissible T B p, BddAbove (Set.range (admissibilityConst hadm)) := by rfl
 
 @[simp, grind =]
 theorem isInfiniteTimeLpAdmissible_iff (T : StronglyContinuousSemigroup X)
@@ -330,14 +330,14 @@ theorem norm_liftedInputMap_le_infiniteTimeConst {T : StronglyContinuousSemigrou
       (lpNormOn_nonneg p t v))
 
 /-- **Definition 2.2(2)**: Zero-class $L^p$-admissibility of $(A, B)$. -/
-def IsZeroClassLpAdmissible (T : StronglyContinuousSemigroup X)
+@[expose] def IsZeroClassLpAdmissible (T : StronglyContinuousSemigroup X)
     (B : Y →L[ℝ] ExtrapolationSpace T) (p : ℝ≥0∞) [Fact (1 ≤ p)] : Prop :=
   ∃ hadm : IsLpAdmissible T B p, Tendsto (admissibilityConst hadm) (𝓝[>] 0) (𝓝 0)
 
 theorem isZeroClassLpAdmissible_def (T : StronglyContinuousSemigroup X)
     (B : Y →L[ℝ] ExtrapolationSpace T) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     IsZeroClassLpAdmissible T B p =
-      ∃ hadm : IsLpAdmissible T B p, Tendsto (admissibilityConst hadm) (𝓝[>] 0) (𝓝 0) := rfl
+      ∃ hadm : IsLpAdmissible T B p, Tendsto (admissibilityConst hadm) (𝓝[>] 0) (𝓝 0) := by rfl
 
 @[simp, grind =]
 theorem isZeroClassLpAdmissible_iff (T : StronglyContinuousSemigroup X)
@@ -465,7 +465,7 @@ omit [CompleteSpace Y] in
 theorem mildSolution_def {T : StronglyContinuousSemigroup X} {B : Y →L[ℝ] ExtrapolationSpace T}
     {K : U →L[ℝ] Y} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (hadm : IsLpAdmissible T (B.comp K) p) (z₀ : X) {u : ℝ → U} (hu : MemLpLoc p u) (t : ℝ) :
-    mildSolution hadm z₀ hu t = T.realOperator t z₀ + liftedInputMap hadm t hu := rfl
+    mildSolution hadm z₀ hu t = T.realOperator t z₀ + liftedInputMap hadm t hu := by rfl
 
 omit [CompleteSpace Y] in
 @[simp]
@@ -627,7 +627,8 @@ private theorem continuousOn_liftedInputMap_of_continuous
         exact eLpNormEssSup_le_of_ae_bound hae_bd
       have hcmp := MeasureTheory.eLpNorm_le_eLpNorm_mul_rpow_measure_univ
         (le_top : p ≤ ⊤) hdiff_mem.aestronglyMeasurable
-      rw [ENNReal.toReal_top, div_zero, sub_zero, intervalMeasure_univ] at hcmp
+      have htop0 : (1 : ℝ) / (⊤ : ℝ≥0∞).toReal = 0 := by simp
+      rw [htop0, sub_zero, intervalMeasure_univ] at hcmp
       have hle_enn : eLpNorm (g - φ) p (intervalMeasure t) ≤
           ENNReal.ofReal η * ENNReal.ofReal t ^ (1 / p.toReal) :=
         hcmp.trans (mul_le_mul' htop_le le_rfl)

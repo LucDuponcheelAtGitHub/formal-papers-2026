@@ -132,6 +132,7 @@ section HarmonicDictionaries
 
 /-- The linear state dictionary `G(x₁, x₂) = (x₁, x₂)` on `EuclideanSpace ℝ (Fin 2)` for the
 harmonic oscillator in Section V.B (spanning `z₊` and `z₋`). -/
+@[nolint defsWithUnderscore]
 def harmonicLinearDict (x : EuclideanSpace ℝ (Fin 2)) : Fin 2 → ℂ :=
   ![(x 0 : ℂ), (x 1 : ℂ)]
 
@@ -221,6 +222,7 @@ theorem lambdaM_harmonicLinear_regular_aliasing {N : ℕ} (ω : ℝ)
 
 /-- The augmented dictionary `G(x₁, x₂) = (x₁, x₂, H(x₁, x₂))` for the harmonic oscillator in
 Section V.B (spanning `z₊`, `z₋`, and the conserved Hamiltonian `H` at `λ = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def harmonicLinearAndHamDict (x : EuclideanSpace ℝ (Fin 2)) : Fin 3 → ℂ :=
   ![(x 0 : ℂ), (x 1 : ℂ), harmonicHamiltonianObservable x]
 

@@ -57,6 +57,7 @@ lemma exists_min_of_nonempty [Finite V] (α : V → ℕ) {U : Set V} (hU : U.Non
     fun x hx ↦ hmin x ((Set.Finite.mem_toFinset _).mpr hx)⟩
 
 /-- The vertex `u ∈ U` minimizing `α` on a nonempty finite set `U ⊆ V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mcsMinVert [Finite V] (α : V → ℕ) (U : Set V) (hU : U.Nonempty) : U :=
   ⟨(exists_min_of_nonempty α hU).choose, (exists_min_of_nonempty α hU).choose_spec.1⟩
 
@@ -66,6 +67,7 @@ theorem mcsMinVert_le [Finite V] (α : V → ℕ) {U : Set V} (hU : U.Nonempty)
 
 /-- Auxiliary tail-recursive loop of the Recursive Decomposition Algorithm (Algorithm 2, RDA)
 accumulating the discovered atoms of `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rdaTraceAux (G : SimpleGraph V) [Finite V] (α : V → ℕ)
     (U : Set V) (acc : List (Set V)) : List (Set V) := by
   classical
@@ -91,6 +93,7 @@ theorem rdaTraceAux_of_not_nonempty [Finite V] (α : V → ℕ) {U : Set V}
   conv_lhs => rw [rdaTraceAux]; simp only [hU, ↓reduceDIte]
 
 /-- Auxiliary list of all step hulls $H$ examined by RDA starting from active vertex set `U`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rdaStepHullsAux (G : SimpleGraph V) [Finite V] (α : V → ℕ)
     (U : Set V) : List (Set V) := by
   classical
@@ -112,6 +115,7 @@ theorem rdaStepHullsAux_of_not_nonempty [Finite V] (α : V → ℕ) {U : Set V} 
 
 /-- The list of step hulls examined across all iterations of the Recursive Decomposition Algorithm
 (RDA) on `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rdaStepHulls (G : SimpleGraph V) [Finite V] (α : V → ℕ) : List (Set V) :=
   rdaStepHullsAux G α Set.univ
 
@@ -120,6 +124,7 @@ lemma rdaStepHulls_def (G : SimpleGraph V) [Finite V] (α : V → ℕ) :
 
 /-- The set $\mathcal{U}_G$ of atoms returned by the Recursive Decomposition Algorithm (Algorithm 2,
 RDA) on `G` with ordering `α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rdaAtoms (G : SimpleGraph V) [Finite V] (α : V → ℕ) : Set (Set V) :=
   {H : Set V | H ∈ rdaTraceAux G α Set.univ []}
 
@@ -217,6 +222,7 @@ private lemma image_setClosedNeighborSet_subset_rdaNextVerts {U H : Set V} {M : 
 
 /-- Auxiliary recursive function of the Parallel Recursive Decomposition Algorithm (Algorithm 3,
 PRDA), branching in parallel across all connected components `M` of `G_U` on `U \ H`. -/
+@[nolint defsWithUnderscore]
 noncomputable def prdaAtomsAux (G : SimpleGraph V) [Finite V] (α : V → ℕ)
     (U : Set V) : Set (Set V) := by
   classical
@@ -244,6 +250,7 @@ theorem prdaAtomsAux_of_not_nonempty [Finite V] (α : V → ℕ) {U : Set V} (hU
 
 /-- The set $\mathcal{U}_G$ of atoms returned by the Parallel Recursive Decomposition Algorithm
 (Algorithm 3, PRDA) on `G` with ordering `α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def prdaAtoms (G : SimpleGraph V) [Finite V] (α : V → ℕ) : Set (Set V) :=
   prdaAtomsAux G α Set.univ
 

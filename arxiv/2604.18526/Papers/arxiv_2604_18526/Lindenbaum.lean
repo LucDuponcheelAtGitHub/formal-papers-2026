@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,8 +30,7 @@ of sentences over a language `L` with infinitely many constants extends to a reg
 ## Source correspondence
 
 `QLETF+.tex`:
-- **Section 4.4**, **Lemma 4.16** (`\label{lema.lind}`, lines 2814–3029):
-  `exists_regularHenkinSet_extension`.
+- **Section 4.4**, **Lemma 4.16** (lines 2814–3029): `exists_regularHenkinSet_extension`.
 -/
 
 universe u v w u' v'
@@ -40,7 +39,7 @@ namespace Papers.arxiv_2604_18526
 
 open FirstOrder
 
-@[expose] public section
+public section
 
 section Lindenbaum
 variable {L : Language.{u, v}}
@@ -503,7 +502,7 @@ private lemma stage_embLe_delta [Infinite L.Constants] {Γ : Set (QFormula L)} {
     exact (mapLang_toInfHom_injective m hCe) ▸ hC
   induction h with
   | refl => exact ⟨B, hB, rfl⟩
-  | @step m hnm ih =>
+  | @step m _ ih =>
     rcases ih with ⟨C, hCm, hCe⟩
     exact ⟨C.mapLang (embStep m), nextDelta_subset_stage_succ hΓ hA hnd m (.inl ⟨C, hCm, rfl⟩),
       by rw [QFormula.mapLang_comp, toInfHom_comp_embStep, hCe]⟩
@@ -519,7 +518,7 @@ private lemma stage_embLe_phi [Infinite L.Constants] {Γ : Set (QFormula L)} {A 
     exact (mapLang_toInfHom_injective m hCe) ▸ hC
   induction h with
   | refl => exact ⟨B, hB, rfl⟩
-  | @step m hnm ih =>
+  | @step m _ ih =>
     rcases ih with ⟨C, hCm, hCe⟩
     exact ⟨C.mapLang (embStep m), nextPhi_subset_stage_succ hΓ hA hnd m (.inl ⟨C, hCm, rfl⟩),
       by rw [QFormula.mapLang_comp, toInfHom_comp_embStep, hCe]⟩

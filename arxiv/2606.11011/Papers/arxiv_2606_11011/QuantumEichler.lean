@@ -56,14 +56,13 @@ $\mathbb{H}^-$ under $\Gamma_\theta$.
 
 ## Source correspondence
 
-Corresponds to Section 6 (`\label{sec quantum}`, lines 1016--1090) of
-`ABDGL_joint_final.tex`:
+Corresponds to Section 6 (lines 1016--1090) of `ABDGL_joint_final.tex`:
 - Partial theta radial values and $\Theta(\tau) = \vartheta_\psi(2\tau)$ (lines 1016--1029):
   `Papers.«arxiv-2606.11011».thetaUpper`, `Papers.«arxiv-2606.11011».varthetaPsiRat`,
   `Papers.«arxiv-2606.11011».thetaRat`, `Papers.«arxiv-2606.11011».tendsto_varthetaPsi_rat`,
   `Papers.«arxiv-2606.11011».tendsto_theta_rat`.
 - Non-holomorphic Eichler integral $\widehat{\Theta}_\psi$ and obstruction cocycles
-  $r_{\gamma,\psi}$ and $R_{\delta,\psi}$ (`\label{eq:quantum-cocycle}`, lines 1051--1089):
+  $r_{\gamma,\psi}$ and $R_{\delta,\psi}$ (Eq. (6.5), lines 1051--1089):
   `Papers.«arxiv-2606.11011».eichlerRayIntegral`, `Papers.«arxiv-2606.11011».eichlerLower`,
   `Papers.«arxiv-2606.11011».widehatThetaPsi`, `Papers.«arxiv-2606.11011».rGammaPsi`,
   `Papers.«arxiv-2606.11011».RDeltaPsi`,
@@ -71,7 +70,7 @@ Corresponds to Section 6 (`\label{sec quantum}`, lines 1016--1090) of
 
 ## Formalization notes
 
-In `arXiv:2606.11011`, `\label{eq:shadow}` defines $\Theta_\psi$ as the bilateral sum over
+In `arXiv:2606.11011`, Eq. (6.3) defines $\Theta_\psi$ as the bilateral sum over
 $r \in \mathbb{Z}$, which equals twice the unilateral sum over $r \ge 1$. Accordingly, the Eichler
 integrals `eichlerRayIntegral`, `widehatThetaPsi`, `rGammaPsi`, and `RDeltaPsi` use the adjusted
 prefactor $(32i)^{-1/2} = (2\sqrt{8i})^{-1}$; the factor-$2$ discrepancy with $(8i)^{-1/2}$ is
@@ -88,6 +87,7 @@ namespace Papers.arxiv_2606_11011
 /-! ### 1. Rational radial values and Abel summation radial limits -/
 
 /-- The dilated partial theta series $\Theta(\tau) = \vartheta_\psi(2\tau)$ on $\mathbb{C}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def thetaUpper (τ : ℂ) : ℂ := varthetaPsi (2 * τ)
 
 /-- Definitional equation for `thetaUpper`. -/
@@ -100,6 +100,7 @@ theorem thetaUpper_eq_tsum (τ : ℂ) : thetaUpper τ =
 
 /-- Exact radial limit value of $\vartheta_\psi$ at a rational point $\alpha \in \mathbb{Q}$,
 given by the finite period sum over $1 \le r \le 16\,\mathrm{den}(\alpha)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def varthetaPsiRat (α : ℚ) : ℂ :=
   -(∑ r ∈ Finset.Icc 1 (16 * α.den), (psi r : ℂ) *
     Complex.exp (2 * Real.pi * Complex.I * (α : ℂ) * (r : ℂ) ^ 2 / 16) *
@@ -113,6 +114,7 @@ lemma varthetaPsiRat_def (α : ℚ) : varthetaPsiRat α =
 
 /-- Exact radial limit value $\Theta(\alpha) = \vartheta_\psi(2\alpha)$ at
 $\alpha \in \mathbb{Q}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def thetaRat (α : ℚ) : ℂ := varthetaPsiRat (2 * α)
 
 /-- Definitional equation for `thetaRat`. -/
@@ -598,6 +600,7 @@ theorem varthetaPsiRat_neg (α : ℚ) : varthetaPsiRat (-α) = starRingEnd ℂ (
 
 /-- Vertical Eichler ray integral from $w_0$ to $i\infty$:
 $(32i)^{-1/2} \int_0^\infty \Theta_\psi(w_0 + it)(w_0 + it - z)^{-1/2} i\,dt$. -/
+@[nolint defsWithUnderscore]
 noncomputable def eichlerRayIntegral (w₀ z : ℂ) : ℂ :=
   ((32 * Complex.I : ℂ) ^ (1 / 2 : ℂ))⁻¹ *
     ∫ t in Ioi (0 : ℝ), thetaShadowPsi (w₀ + (t : ℂ) * Complex.I) *
@@ -611,6 +614,7 @@ lemma eichlerRayIntegral_def (w₀ z : ℂ) : eichlerRayIntegral w₀ z =
 
 /-- The lower-half-plane non-holomorphic Eichler integral
 $E(z) = (32i)^{-1/2} \int_{\overline{z}}^{i\infty} \Theta_\psi(w)(w - z)^{-1/2}\,dw$. -/
+@[nolint defsWithUnderscore]
 noncomputable def eichlerLower (z : ℂ) : ℂ := eichlerRayIntegral (starRingEnd ℂ z) z
 
 /-- Definitional equation for `eichlerLower`. -/
@@ -619,6 +623,7 @@ lemma eichlerLower_def (z : ℂ) : eichlerLower z = eichlerRayIntegral (starRing
 /-- The non-holomorphic Eichler integral
 $\widehat{\Theta}_\psi(\tau) = (32i)^{-1/2} \int_{-\overline{\tau}}^{i\infty}
 \Theta_\psi(w)(w + \tau)^{-1/2}\,dw = E(-\tau)$ for $\mathrm{im}\,\tau > 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def widehatThetaPsi (τ : ℂ) : ℂ := eichlerLower (-τ)
 
 /-- Definitional equation for `widehatThetaPsi`. -/
@@ -634,6 +639,7 @@ theorem widehatThetaPsi_eq_integral (τ : ℂ) : widehatThetaPsi τ =
 /-- The modular obstruction cocycle $r_{\gamma,\psi}(z)$ for $\gamma \in \mathrm{SL}_2(\mathbb{Z})$,
 equal to $0$ when $\gamma_{1,0} = 0$ and to the vertical Eichler integral from
 $\gamma^{-1}(i\infty) = -d/c$ to $i\infty$ when $c = \gamma_{1,0} \neq 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def rGammaPsi (γ : SL(2, ℤ)) (z : ℂ) : ℂ :=
   if γ 1 0 = 0 then 0 else eichlerRayIntegral (-(γ 1 1 : ℂ) / (γ 1 0 : ℂ)) z
 
@@ -650,6 +656,7 @@ lemma rGammaPsi_one (z : ℂ) : rGammaPsi 1 z = 0 := by simp
 
 /-- The dilated modular obstruction $R_{\delta,\psi}(\tau) = r_{D\delta D^{-1},\psi}(2\tau)$
 for $\delta \in \Gamma_\Theta$. -/
+@[nolint defsWithUnderscore]
 noncomputable def RDeltaPsi (δ : gammaThetaConj) (τ : ℂ) : ℂ := rGammaPsi (conjByD δ) (2 * τ)
 
 /-- Definitional equation for `RDeltaPsi`. -/

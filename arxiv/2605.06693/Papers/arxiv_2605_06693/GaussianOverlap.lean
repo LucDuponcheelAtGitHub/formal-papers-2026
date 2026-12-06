@@ -52,11 +52,10 @@ Codimension-Three Riesz Reduction*):
 Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v1`):
 - Section 8.4:
   `flatGreenEnergy_le_of_subset_ball`, `flatGreenEnergy_smul`, `refCellGreenEnergy_eq`,
-  `aspectRefEnergy_eq`, `cubeRefEnergy_eq`
-  (`\eqref{eq:reference-cell-delta}`–`\eqref{eq:n2-cube-energy}`).
+  `aspectRefEnergy_eq`, `cubeRefEnergy_eq` (reference-cell flat Green energies).
 - Appendix C:
-  `strictConcaveOn_log_gaussianIntervalOverlap` (`\label{lem:gaussian-interval-log-concavity}`,
-  `\eqref{eq:appendix-H-second-derivative}`–`\eqref{eq:appendix-k-definition}`).
+  `strictConcaveOn_log_gaussianIntervalOverlap` (Lemma C.1, strict log-concavity of Gaussian
+  interval overlaps).
 - Appendix D: `refCellGreenEnergy_operator_norm`.
 
 ## Formalization Notes

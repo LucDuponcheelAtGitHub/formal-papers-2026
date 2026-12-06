@@ -11,22 +11,23 @@ module
 -/
 
 public import Papers.arxiv_2610_03460.ExampleF8
+import Papers.arxiv_2610_03460.GabidulinAddRemove
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Universal Quantification for Example 13 and Proposition 11 Witness over $\mathbb{F}_8$
 
-This module extends `Papers.«arxiv-2610.03460».ExampleF8` with two results for
+This module extends `Papers.arxiv_2610_03460.ExampleF8` with two results for
 *"Code distances of matrix rank-metric codes under Add-and-Remove transformations"*
 (`arXiv:2610.03460v1`) by Gianira N. Alfarano, Rakhi Pratihar, and Adrien Vinçotte, proved under
 standard Lean axioms:
 
-1. **Universal Example 13 (`\label{ex:f8}`)**: for every matrix
+1. **Universal Example 13**: for every matrix
    $A' \in \mathbb{F}_2^{3 \times 3} \setminus \mathcal{C}$, the code
    $\mathcal{C}_0' \oplus \langle A' \rangle_{\mathbb{F}_2} \in \mathrm{AddRemove}(\mathcal{C},
    1, 1)$ contains no $3$-dimensional subcode of minimum rank distance $3$, and satisfies
    $\alpha_3(\mathcal{C}_0' \oplus \langle A' \rangle_{\mathbb{F}_2}) = 2$.
-2. **Concrete non-vacuity witness for Proposition 11 (`\label{prop:fqm-removal}`)**: the
+2. **Concrete non-vacuity witness for Proposition 11**: the
    $3$-dimensional column-$0$ subspace
    $\mathcal{A} = \langle E_{11}, E_{21}, E_{31} \rangle_{\mathbb{F}_2} \le
    \mathbb{F}_2^{3 \times 3}$ satisfies $\dim_{\mathbb{F}_2}(\mathcal{A}) = 3$ and
@@ -44,6 +45,7 @@ open Module Matrix RankMetric
 
 /-- The single-entry matrix $E_{i, 0} \in \mathbb{F}_2^{3 \times 3}$ with $1$ at $(i, 0)$ and
 $0$ elsewhere. Note that `f8Col0Mat 0 = f8E11`. -/
+@[nolint defsWithUnderscore]
 def f8Col0Mat (i : Fin 3) : Matrix (Fin 3) (Fin 3) (ZMod 2) :=
   Matrix.of fun r c : Fin 3 ↦ if r = i ∧ c = 0 then 1 else 0
 
@@ -62,6 +64,7 @@ theorem f8Col0Mat_zero : f8Col0Mat 0 = f8E11 := by
 
 /-- The $3$-dimensional subspace $\mathcal{A} = \langle E_{0,0}, E_{1,0}, E_{2,0}
 \rangle_{\mathbb{F}_2} \le \mathbb{F}_2^{3 \times 3}$ of matrices supported in column $0$. -/
+@[nolint defsWithUnderscore]
 def f8Col0Subspace : Submodule (ZMod 2) (Matrix (Fin 3) (Fin 3) (ZMod 2)) :=
   Submodule.span (ZMod 2) (Set.range f8Col0Mat)
 
@@ -171,8 +174,7 @@ theorem disjoint_f8Col0Subspace_f8GabidulinC :
 private lemma f8GabidulinParamMap_one_zero :
     f8GabidulinParamMap (![1, 0] : Fin 2 → F8) = (1 : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
   ext i j
-  change f8Basis.repr (qPolyEval (ZMod 2) (![1, 0] : Fin 2 → F8) (f8Basis j)) i =
-    (1 : Matrix (Fin 3) (Fin 3) (ZMod 2)) i j
+  rw [f8GabidulinParamMap_apply]
   have heval : qPolyEval (ZMod 2) (![1, 0] : Fin 2 → F8) (f8Basis j) = f8Basis j := by
     rw [qPolyEval_apply, Fin.sum_univ_two]
     simp
@@ -188,9 +190,8 @@ private lemma one_mem_f8GabidulinC :
 
 private lemma entry_zero_zero_eq_zero_of_mem_f8CodeC0Prime
     {M : Matrix (Fin 3) (Fin 3) (ZMod 2)} (hM : M ∈ f8CodeC0Prime) : M 0 0 = 0 := by
-  rcases Submodule.mem_map.mp hM with ⟨f, hfker, rfl⟩
-  have hf0 : (f 0).c0 = (f 1).c0 := sub_eq_zero.mp (LinearMap.mem_ker.mp hfker)
-  change f8Basis.repr (qPolyEval (ZMod 2) f (f8Basis 0)) 0 = 0
+  rcases mem_f8CodeC0Prime_iff.mp hM with ⟨f, hf0, rfl⟩
+  rw [f8GabidulinParamMap_apply]
   have heval : qPolyEval (ZMod 2) f (f8Basis 0) = f 0 + f 1 := by
     rw [qPolyEval_apply, Fin.sum_univ_two, f8Basis_zero]
     simp
@@ -297,7 +298,7 @@ private def f8GabidulinExplicit (f : Fin 2 → F8) : Matrix (Fin 3) (Fin 3) (ZMo
 private lemma f8GabidulinParamMap_eq_explicit' (f : Fin 2 → F8) :
     f8GabidulinParamMap f = f8GabidulinExplicit f := by
   ext i j
-  change f8Basis.repr (qPolyEval (ZMod 2) f (f8Basis j)) i = _
+  rw [f8GabidulinParamMap_apply]
   have heval : qPolyEval (ZMod 2) f (f8Basis j) =
       f 0 * f8Gamma j + f 1 * (f8Gamma j * f8Gamma j) := by
     rw [qPolyEval_apply, Fin.sum_univ_two, f8Basis_eq_f8Gamma]
@@ -325,15 +326,13 @@ private lemma mem_f8CodeC0Prime_sup_reducedB_iff {c0 c1 c2 c3 : ZMod 2}
   rw [Submodule.mem_sup]
   constructor
   · rintro ⟨S, hS, B, hB, rfl⟩
-    rcases Submodule.mem_map.mp hS with ⟨f, hfker, rfl⟩
+    rcases mem_f8CodeC0Prime_iff.mp hS with ⟨f, hf0, rfl⟩
     rcases Submodule.mem_span_singleton.mp hB with ⟨d, rfl⟩
-    have hf0 : (f 0).c0 = (f 1).c0 := sub_eq_zero.mp (LinearMap.mem_ker.mp hfker)
     exact ⟨f, d, hf0, by rw [f8GabidulinParamMap_eq_explicit']⟩
   · rintro ⟨f, d, hf0, rfl⟩
-    refine ⟨f8GabidulinParamMap f, Submodule.mem_map.mpr ⟨f, ?_, rfl⟩,
+    refine ⟨f8GabidulinParamMap f, mem_f8CodeC0Prime_iff.mpr ⟨f, hf0, rfl⟩,
       d • f8ReducedB c0 c1 c2 c3, Submodule.mem_span_singleton.mpr ⟨d, rfl⟩, ?_⟩
-    · exact LinearMap.mem_ker.mpr (sub_eq_zero.mpr hf0)
-    · rw [f8GabidulinParamMap_eq_explicit']
+    rw [f8GabidulinParamMap_eq_explicit']
 
 private lemma f8GabidulinExplicit_col0 (f : Fin 2 → F8) :
     (f8GabidulinExplicit f).mulVec (![1, 0, 0]) =
@@ -595,7 +594,7 @@ theorem f8CodeC0Prime_sup_inAddRemove
     sup_eq_D := rfl
   }⟩
 
-/-- **Example 13 (`\label{ex:f8}`, Universal Statement)**: for every
+/-- **Example 13 (Universal Statement)**: for every
 $A' \in \mathbb{F}_2^{3 \times 3} \setminus \mathcal{C}$, the code
 $\mathcal{C}_0' \oplus \langle A' \rangle_{\mathbb{F}_2}$ contains no $3$-dimensional subcode of
 minimum rank distance $3$. -/
@@ -673,7 +672,7 @@ theorem no_three_dim_dist_three_subcode_in_f8CodeC0Prime_sup
     rw [f8Det3_eq_det, ← hMv_val] at hdet0
     exact det_ne_zero_of_rank_ge_three hMv_rk hdet0
 
-/-- **Example 13 (`\label{ex:f8}`, Universal Subcode Distance)**: for every
+/-- **Example 13 (Universal Subcode Distance)**: for every
 $A' \in \mathbb{F}_2^{3 \times 3} \setminus \mathcal{C}$,
 $\alpha_3(\mathcal{C}_0' \oplus \langle A' \rangle_{\mathbb{F}_2}) = 2$. -/
 theorem subcodeDist_f8CodeC0Prime_sup_eq_two
@@ -681,6 +680,7 @@ theorem subcodeDist_f8CodeC0Prime_sup_eq_two
     subcodeDist (f8CodeC0Prime ⊔ Submodule.span (ZMod 2) {A'}) 3 = 2 := by
   have hκn : 2 ≤ Fintype.card (Fin 3) := by simp
   have hAR := f8CodeC0Prime_sup_inAddRemove A' hA'
+  rw [f8GabidulinC_def] at hAR
   have hcases :
       subcodeDist (f8CodeC0Prime ⊔ Submodule.span (ZMod 2) {A'}) 3 = 3 ∨
       subcodeDist (f8CodeC0Prime ⊔ Submodule.span (ZMod 2) {A'}) 3 = 2 := by
@@ -692,7 +692,7 @@ theorem subcodeDist_f8CodeC0Prime_sup_eq_two
     rcases hAR with ⟨d⟩
     have hdim :
         Module.finrank (ZMod 2) ↥(f8CodeC0Prime ⊔ Submodule.span (ZMod 2) {A'}) = 6 := by
-      rw [d.finrank_D, finrank_f8GabidulinC]
+      rw [d.finrank_D, ← f8GabidulinC_def, finrank_f8GabidulinC]
     have hle :
         3 ≤ Module.finrank (ZMod 2) ↥(f8CodeC0Prime ⊔ Submodule.span (ZMod 2) {A'}) := by
       omega
@@ -702,9 +702,9 @@ theorem subcodeDist_f8CodeC0Prime_sup_eq_two
       ⟨E, hED, hdimE, by omega⟩
   · exact h2
 
-/-! ### 5. Explicit Non-Vacuity Witness for Proposition 11 (`\label{prop:fqm-removal}`) -/
+/-! ### 5. Explicit Non-Vacuity Witness for Proposition 11 -/
 
-/-- Explicit non-vacuity witness for Proposition 11 (`\label{prop:fqm-removal}`) over
+/-- Explicit non-vacuity witness for Proposition 11 over
 $\mathbb{F}_8/\mathbb{F}_2$ with $(m, n, \kappa) = (3, 3, 2)$,
 $\mathcal{C}_0 = \Psi_\gamma(\mathrm{Gab}(g, 1))$, and
 $\mathcal{A} = \langle E_{0,0}, E_{1,0}, E_{2,0} \rangle_{\mathbb{F}_2}$: verifies both
@@ -729,8 +729,9 @@ theorem prop_fqm_removal_witness_f8 :
         Fintype.card (Fin 3) - 2 + 1) := by
   have hdimA : Module.finrank (ZMod 2) f8Col0Subspace = Fintype.card (Fin 3) := by
     rw [finrank_f8Col0Subspace, Fintype.card_fin]
-  have hdisj : Disjoint f8Col0Subspace (matrixGabidulinCode f8Basis f8Basis 2) :=
-    disjoint_f8Col0Subspace_f8GabidulinC
+  have hdisj : Disjoint f8Col0Subspace (matrixGabidulinCode f8Basis f8Basis 2) := by
+    rw [← f8GabidulinC_def]
+    exact disjoint_f8Col0Subspace_f8GabidulinC
   refine ⟨hdimA, hdisj, ?_, ?_, ?_⟩
   · intro i hi hi_le
     exact prop_fqm_removal_subcodeDist f8Basis f8Basis_linearIndependent
@@ -765,7 +766,7 @@ theorem prop_fqm_removal_witness_f8_values :
   have hE11_mem :
       f8E11 ∈ (matrixGabidulinCode f8Basis f8Basis 1 ⊔ f8Col0Subspace :
         Submodule (ZMod 2) (Matrix (Fin 3) (Fin 3) (ZMod 2))) :=
-    Submodule.mem_sup_right (Submodule.subset_span ⟨0, rfl⟩)
+    Submodule.mem_sup_right (Submodule.subset_span ⟨0, f8Col0Mat_zero⟩)
   have hD_ne :
       (matrixGabidulinCode f8Basis f8Basis 1 ⊔ f8Col0Subspace :
         Submodule (ZMod 2) (Matrix (Fin 3) (Fin 3) (ZMod 2))) ≠ ⊥ := by

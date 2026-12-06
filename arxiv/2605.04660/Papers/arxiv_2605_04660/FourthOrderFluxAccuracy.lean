@@ -28,15 +28,16 @@ import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Papers.arxiv_2605_04660.MeshAsymptotics
 import TauCeti.Analysis.Asymptotics.Lemmas
 
 /-!
-# Fourth-Order Augmented Nodal Flux Accuracy (Theorem 2 and Appendix B Lemma 2)
+# Fourth-Order Augmented Nodal Flux Accuracy (Theorem 2 and Appendix B Lemma 3)
 
 Formalization of the Lagrangian moving-frame Simpson reference flux $\mathbf{F}_S$ (`eq. 2570`),
-the augmented nodal solver edge flux $\mathbf{F}_M$ (`eq. 2578`), Appendix B Lemma 2
-("Flux accuracy from $\delta\tilde{\mathbf{v}}$", lines 2717–2812), Section 4.4 Theorem 2
-(`\label{remark_hoo}`, lines 1465–1469) across all four edges of `meshCell φ p k l h`, and a
+the augmented nodal solver edge flux $\mathbf{F}_M$ (`eq. 2578`), Lemma 3
+("Flux accuracy from $\delta\tilde{\mathbf{v}}$", Appendix B, lines 2717–2812), Section 4.4
+Theorem 2 (lines 1465–1469) across all four edges of `meshCell φ p k l h`, and a
 non-orthogonal curved diffeomorphism witness via `warpDiffeo` from Zhang, Wang, Shen, and Yang,
 *"A third-order multi-moment cell-centered Lagrangian scheme for hydrodynamics with an accurate 2D
 nodal solver"* (`main.tex`).
@@ -52,9 +53,9 @@ nodal solver"* (`main.tex`).
   `Papers.arxiv_2605_04660.LagrangianMCV.simpsonEdgeFlux_swap`,
   `Papers.arxiv_2605_04660.LagrangianMCV.ansEdgeFlux_swap_endpoints`,
   `Papers.arxiv_2605_04660.LagrangianMCV.sum_ansEdgeFlux_eq_neg_viaRHS`.
-- **Appendix B Lemma 2 (`lines 2717–2812`)**:
+- **Lemma 3 (Appendix B, `lines 2717–2812`)**:
   `Papers.arxiv_2605_04660.LagrangianMCV.flux_accuracy_from_deltaV`.
-- **Section 4.4 Theorem 2 (`\label{remark_hoo}`, `lines 1465–1469`) & curved witness**:
+- **Section 4.4 Theorem 2 (`lines 1465–1469`) & curved witness**:
   `Papers.arxiv_2605_04660.LagrangianMCV.meshEdgeSimpsonFluxX`,
   `Papers.arxiv_2605_04660.LagrangianMCV.meshEdgeAnsFluxX`,
   `Papers.arxiv_2605_04660.LagrangianMCV.meshEdgeSimpsonFluxY`,
@@ -63,13 +64,14 @@ nodal solver"* (`main.tex`).
   `Papers.arxiv_2605_04660.LagrangianMCV.ansEdgeFlux_sub_simpsonEdgeFlux_X_isBigO`,
   `Papers.arxiv_2605_04660.LagrangianMCV.ansEdgeFlux_sub_simpsonEdgeFlux_Y_isBigO`,
   `Papers.arxiv_2605_04660.LagrangianMCV.theorem_flux_accuracy_meshCell`,
-  `Papers.arxiv_2605_04660.LagrangianMCV.warpDiffeo_flux_accuracy_witness`.
+  `Papers.arxiv_2605_04660.LagrangianMCV.warpDiffeo_flux_accuracy_witness`,
+  `Papers.arxiv_2605_04660.LagrangianMCV.not_isBigO_meshDeltaVel_alpha_zero`,
+  `Papers.arxiv_2605_04660.LagrangianMCV.not_isBigO_theorem_flux_accuracy_alpha_zero`.
 
 ## Source correspondence
 
-- `main.tex`: Sec. 4.3 (`eq. 796`), Sec. 4.4 (Theorem 2
-  `\label{remark_hoo}`, lines 1465–1469), and Appendix B (`eqs. 2569–2588`, Lemma 2 lines
-  2717–2812).
+- `main.tex`: Sec. 4.3 (`eq. 796`), Sec. 4.4 (Theorem 2, lines 1465–1469), and Appendix B
+  (`eqs. 2569–2588`, Lemma 3 lines 2717–2812).
 
 ## Formalization Notes
 
@@ -82,7 +84,7 @@ nodal solver"* (`main.tex`).
   energy remainder `(A_r a - A_{r+1} b)(ṽ_r - ṽ_{r+1}) = O(h^3) * O(h) = O(h^4)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -109,16 +111,16 @@ def lagrangianMovingFlux (v : EuclideanSpace ℝ (Fin 2)) (P : ℝ)
 
 theorem lagrangianMovingFlux_def (v : EuclideanSpace ℝ (Fin 2)) (P : ℝ)
     (n : EuclideanSpace ℝ (Fin 2)) :
-    lagrangianMovingFlux v P n = ![-inner ℝ v n, P * n 0, P * n 1, P * inner ℝ v n] := rfl
+    lagrangianMovingFlux v P n = ![-inner ℝ v n, P * n 0, P * n 1, P * inner ℝ v n] := by rfl
 
 @[simp, grind =] theorem lagrangianMovingFlux_zero (v : EuclideanSpace ℝ (Fin 2)) (P : ℝ)
-    (n : EuclideanSpace ℝ (Fin 2)) : lagrangianMovingFlux v P n 0 = -inner ℝ v n := rfl
+    (n : EuclideanSpace ℝ (Fin 2)) : lagrangianMovingFlux v P n 0 = -inner ℝ v n := by rfl
 @[simp, grind =] theorem lagrangianMovingFlux_one (v : EuclideanSpace ℝ (Fin 2)) (P : ℝ)
-    (n : EuclideanSpace ℝ (Fin 2)) : lagrangianMovingFlux v P n 1 = P * n 0 := rfl
+    (n : EuclideanSpace ℝ (Fin 2)) : lagrangianMovingFlux v P n 1 = P * n 0 := by rfl
 @[simp, grind =] theorem lagrangianMovingFlux_two (v : EuclideanSpace ℝ (Fin 2)) (P : ℝ)
-    (n : EuclideanSpace ℝ (Fin 2)) : lagrangianMovingFlux v P n 2 = P * n 1 := rfl
+    (n : EuclideanSpace ℝ (Fin 2)) : lagrangianMovingFlux v P n 2 = P * n 1 := by rfl
 @[simp, grind =] theorem lagrangianMovingFlux_three (v : EuclideanSpace ℝ (Fin 2)) (P : ℝ)
-    (n : EuclideanSpace ℝ (Fin 2)) : lagrangianMovingFlux v P n 3 = P * inner ℝ v n := rfl
+    (n : EuclideanSpace ℝ (Fin 2)) : lagrangianMovingFlux v P n 3 = P * inner ℝ v n := by rfl
 
 /-- Compatibility of `lagrangianMovingFlux` with
 `Euler2D.eulerFluxNormal_sub_smul_eulerConservative` in the momentum (`1, 2`) and energy (`3`)
@@ -150,25 +152,25 @@ theorem simpsonEdgeFlux_def (P_r P_m P_r1 : ℝ)
         ((1 / 6 : ℝ) * P_r + (2 / 3 : ℝ) * P_m + (1 / 6 : ℝ) * P_r1) * n 0,
         ((1 / 6 : ℝ) * P_r + (2 / 3 : ℝ) * P_m + (1 / 6 : ℝ) * P_r1) * n 1,
         inner ℝ ((1 / 6 : ℝ) • (P_r • v_r) + (2 / 3 : ℝ) • (P_m • v_m) +
-          (1 / 6 : ℝ) • (P_r1 • v_r1)) n] := rfl
+          (1 / 6 : ℝ) • (P_r1 • v_r1)) n] := by rfl
 
 @[simp, grind =] theorem simpsonEdgeFlux_zero (P_r P_m P_r1 : ℝ)
     (v_r v_m v_r1 n : EuclideanSpace ℝ (Fin 2)) :
     simpsonEdgeFlux P_r P_m P_r1 v_r v_m v_r1 n 0 =
-      -inner ℝ ((1 / 6 : ℝ) • v_r + (2 / 3 : ℝ) • v_m + (1 / 6 : ℝ) • v_r1) n := rfl
+      -inner ℝ ((1 / 6 : ℝ) • v_r + (2 / 3 : ℝ) • v_m + (1 / 6 : ℝ) • v_r1) n := by rfl
 @[simp, grind =] theorem simpsonEdgeFlux_one (P_r P_m P_r1 : ℝ)
     (v_r v_m v_r1 n : EuclideanSpace ℝ (Fin 2)) :
     simpsonEdgeFlux P_r P_m P_r1 v_r v_m v_r1 n 1 =
-      ((1 / 6 : ℝ) * P_r + (2 / 3 : ℝ) * P_m + (1 / 6 : ℝ) * P_r1) * n 0 := rfl
+      ((1 / 6 : ℝ) * P_r + (2 / 3 : ℝ) * P_m + (1 / 6 : ℝ) * P_r1) * n 0 := by rfl
 @[simp, grind =] theorem simpsonEdgeFlux_two (P_r P_m P_r1 : ℝ)
     (v_r v_m v_r1 n : EuclideanSpace ℝ (Fin 2)) :
     simpsonEdgeFlux P_r P_m P_r1 v_r v_m v_r1 n 2 =
-      ((1 / 6 : ℝ) * P_r + (2 / 3 : ℝ) * P_m + (1 / 6 : ℝ) * P_r1) * n 1 := rfl
+      ((1 / 6 : ℝ) * P_r + (2 / 3 : ℝ) * P_m + (1 / 6 : ℝ) * P_r1) * n 1 := by rfl
 @[simp, grind =] theorem simpsonEdgeFlux_three (P_r P_m P_r1 : ℝ)
     (v_r v_m v_r1 n : EuclideanSpace ℝ (Fin 2)) :
     simpsonEdgeFlux P_r P_m P_r1 v_r v_m v_r1 n 3 =
       inner ℝ ((1 / 6 : ℝ) • (P_r • v_r) + (2 / 3 : ℝ) • (P_m • v_m) +
-        (1 / 6 : ℝ) • (P_r1 • v_r1)) n := rfl
+        (1 / 6 : ℝ) • (P_r1 • v_r1)) n := by rfl
 
 /-- `simpsonEdgeFlux` equals the Simpson-weighted combination
 `(1/6) F_r + (2/3) F_m + (1/6) F_{r+1}` of `lagrangianMovingFlux`. -/
@@ -201,28 +203,28 @@ theorem ansEdgeFlux_def (P_r P_m P_r1 α_r α_m α_r1 : ℝ)
       ![-(1 / 2 : ℝ) * inner ℝ (v_tilde_r + v_tilde_r1) n,
         (1 / 2 : ℝ) * (P_L + P_R) * n 0,
         (1 / 2 : ℝ) * (P_L + P_R) * n 1,
-        (1 / 2 : ℝ) * inner ℝ (P_L • v_tilde_r + P_R • v_tilde_r1) n] := rfl
+        (1 / 2 : ℝ) * inner ℝ (P_L • v_tilde_r + P_R • v_tilde_r1) n] := by rfl
 
 @[simp, grind =] theorem ansEdgeFlux_zero (P_r P_m P_r1 α_r α_m α_r1 : ℝ)
     (v_r v_m v_r1 v_tilde_r v_tilde_r1 n : EuclideanSpace ℝ (Fin 2)) :
     ansEdgeFlux P_r P_m P_r1 α_r α_m α_r1 v_r v_m v_r1 v_tilde_r v_tilde_r1 n 0 =
-      -(1 / 2 : ℝ) * inner ℝ (v_tilde_r + v_tilde_r1) n := rfl
+      -(1 / 2 : ℝ) * inner ℝ (v_tilde_r + v_tilde_r1) n := by rfl
 @[simp, grind =] theorem ansEdgeFlux_one (P_r P_m P_r1 α_r α_m α_r1 : ℝ)
     (v_r v_m v_r1 v_tilde_r v_tilde_r1 n : EuclideanSpace ℝ (Fin 2)) :
     ansEdgeFlux P_r P_m P_r1 α_r α_m α_r1 v_r v_m v_r1 v_tilde_r v_tilde_r1 n 1 =
       (1 / 2 : ℝ) * (ansHalfPressureLeft P_r P_m α_r α_m v_r v_m v_r1 v_tilde_r n +
-        ansHalfPressureRight P_m P_r1 α_m α_r1 v_r v_m v_r1 v_tilde_r1 n) * n 0 := rfl
+        ansHalfPressureRight P_m P_r1 α_m α_r1 v_r v_m v_r1 v_tilde_r1 n) * n 0 := by rfl
 @[simp, grind =] theorem ansEdgeFlux_two (P_r P_m P_r1 α_r α_m α_r1 : ℝ)
     (v_r v_m v_r1 v_tilde_r v_tilde_r1 n : EuclideanSpace ℝ (Fin 2)) :
     ansEdgeFlux P_r P_m P_r1 α_r α_m α_r1 v_r v_m v_r1 v_tilde_r v_tilde_r1 n 2 =
       (1 / 2 : ℝ) * (ansHalfPressureLeft P_r P_m α_r α_m v_r v_m v_r1 v_tilde_r n +
-        ansHalfPressureRight P_m P_r1 α_m α_r1 v_r v_m v_r1 v_tilde_r1 n) * n 1 := rfl
+        ansHalfPressureRight P_m P_r1 α_m α_r1 v_r v_m v_r1 v_tilde_r1 n) * n 1 := by rfl
 @[simp, grind =] theorem ansEdgeFlux_three (P_r P_m P_r1 α_r α_m α_r1 : ℝ)
     (v_r v_m v_r1 v_tilde_r v_tilde_r1 n : EuclideanSpace ℝ (Fin 2)) :
     ansEdgeFlux P_r P_m P_r1 α_r α_m α_r1 v_r v_m v_r1 v_tilde_r v_tilde_r1 n 3 =
       (1 / 2 : ℝ) * inner ℝ
         (ansHalfPressureLeft P_r P_m α_r α_m v_r v_m v_r1 v_tilde_r n • v_tilde_r +
-          ansHalfPressureRight P_m P_r1 α_m α_r1 v_r v_m v_r1 v_tilde_r1 n • v_tilde_r1) n := rfl
+          ansHalfPressureRight P_m P_r1 α_m α_r1 v_r v_m v_r1 v_tilde_r1 n • v_tilde_r1) n := by rfl
 
 /-- Orientation reversal identity for `simpsonEdgeFlux`: swapping edge endpoints `(r ↔ r+1)` and
 negating the normal `n ↦ -n` negates `simpsonEdgeFlux`. -/
@@ -292,7 +294,7 @@ theorem sum_ansEdgeFlux_eq_neg_viaRHS (L_edge : Fin 4 → ℝ)
 
 end FluxDefinitions
 
-/-! ### Section 2: Asymptotic Helpers and Appendix B Lemma 2 -/
+/-! ### Section 2: Asymptotic Helpers and Appendix B Lemma 3 -/
 
 section FluxAccuracyLemma
 
@@ -497,8 +499,9 @@ private lemma weighted_mid_scalar_diff_isBigO {l : Filter ℝ} (hl : l ≤ 𝓝 
     inner_add_left _ _ _
   rw [hsum]; ring
 
-/-- Appendix B Lemma 2 ("Flux accuracy from $\delta\tilde{\mathbf{v}}$", `main.tex` lines
-2717–2812): along any filter `l ≤ 𝓝 0` on a smooth edge family `[x_r h, x_r1 h]` with midpoint
+/-- Lemma 3 (Appendix B, "Flux accuracy from $\delta\tilde{\mathbf{v}}$", `main.tex` lines
+2717–2812, whose proof heading at line 2727 prints "Proof of Lemma 2"): along any filter
+`l ≤ 𝓝 0` on a smooth edge family `[x_r h, x_r1 h]` with midpoint
 `x_m h = (1/2) • (x_r h + x_r1 h)` converging to `y₀` (`x_r1 - x_r = O(h)`, `‖n h‖ ≤ 1`), if
 `v` is `C^1` and `P, α` are `C^2` at `y₀`, and `δṽ` satisfies the three properties of
 `lem_deltaV_properties`, then `ansEdgeFlux - simpsonEdgeFlux = O(h^4)`. -/
@@ -697,7 +700,7 @@ private lemma tendsto_meshNode_nhdsWithin {φ : E2 → E2} {p : E2} (hφ : ContD
       nhdsWithin_le_nhds).trans_tendsto
       ((continuous_id.tendsto 0).mono_left nhdsWithin_le_nhds))
 
-/-- Theorem 2 (`\label{remark_hoo}`, horizontal edge): `meshEdgeAnsFluxX - meshEdgeSimpsonFluxX
+/-- Theorem 2 (horizontal edge): `meshEdgeAnsFluxX - meshEdgeSimpsonFluxX
 = O(h^4)` along `𝓝[≠] (0 : ℝ)`. -/
 theorem ansEdgeFlux_sub_simpsonEdgeFlux_X_isBigO {φ v P α p} (hφ : ContDiffAt ℝ 3 φ p)
     (hdet : (fderiv ℝ φ p (EuclideanSpace.single 0 1)) 0 *
@@ -708,16 +711,19 @@ theorem ansEdgeFlux_sub_simpsonEdgeFlux_X_isBigO {φ v P α p} (hφ : ContDiffAt
     (hα : ContDiffAt ℝ 2 α (φ p)) (hα_pos : 0 < α (φ p)) (k l : ℤ) :
     (fun h ↦ meshEdgeAnsFluxX φ v P α p k l h - meshEdgeSimpsonFluxX φ v P p k l h) =O[𝓝[≠] 0]
       (· ^ 4) := by
+  simp only [meshEdgeAnsFluxX, meshEdgeSimpsonFluxX, meshEdgeMidX_def]
   refine flux_accuracy_from_deltaV nhdsWithin_le_nhds (tendsto_meshNode_nhdsWithin hφ k l)
     ((mesh_edgeVecX_isBigO (hφ.of_le (by norm_num)) k l).mono nhdsWithin_le_nhds)
     (Eventually.of_forall (norm_meshEdgeNormalX_le_one φ p k l))
     (hv.of_le (by norm_num)) hP hα
-    (meshDeltaVel_isBigO P hφ hdet hv hα hα_pos k l)
-    (meshDeltaVel_diffX_isBigO P hφ hdet hv hα hα_pos k l) ?_
+    ((meshDeltaVel_isBigO P hφ hdet hv hα hα_pos k l).congr_left fun h ↦
+      meshDeltaVel_def φ v P α p k l h)
+    ((meshDeltaVel_diffX_isBigO P hφ hdet hv hα hα_pos k l).congr_left fun h ↦ by
+      simp only [meshDeltaVel_def]) ?_
   simpa only [real_inner_comm, meshDeltaVel_def, meshEdgeMidX_def] using
     meshDeltaVel_sumX_isBigO P hφ hdet hv hα hα_pos k l
 
-/-- Theorem 2 (`\label{remark_hoo}`, vertical edge): `meshEdgeAnsFluxY - meshEdgeSimpsonFluxY
+/-- Theorem 2 (vertical edge): `meshEdgeAnsFluxY - meshEdgeSimpsonFluxY
 = O(h^4)` along `𝓝[≠] (0 : ℝ)`. -/
 theorem ansEdgeFlux_sub_simpsonEdgeFlux_Y_isBigO {φ v P α p} (hφ : ContDiffAt ℝ 3 φ p)
     (hdet : (fderiv ℝ φ p (EuclideanSpace.single 0 1)) 0 *
@@ -728,12 +734,15 @@ theorem ansEdgeFlux_sub_simpsonEdgeFlux_Y_isBigO {φ v P α p} (hφ : ContDiffAt
     (hα : ContDiffAt ℝ 2 α (φ p)) (hα_pos : 0 < α (φ p)) (k l : ℤ) :
     (fun h ↦ meshEdgeAnsFluxY φ v P α p k l h - meshEdgeSimpsonFluxY φ v P p k l h) =O[𝓝[≠] 0]
       (· ^ 4) := by
+  simp only [meshEdgeAnsFluxY, meshEdgeSimpsonFluxY, meshEdgeMidY_def]
   refine flux_accuracy_from_deltaV nhdsWithin_le_nhds (tendsto_meshNode_nhdsWithin hφ k l)
     ((mesh_edgeVecY_isBigO (hφ.of_le (by norm_num)) k l).mono nhdsWithin_le_nhds)
     (Eventually.of_forall (norm_meshEdgeNormalY_le_one φ p k l))
     (hv.of_le (by norm_num)) hP hα
-    (meshDeltaVel_isBigO P hφ hdet hv hα hα_pos k l)
-    (meshDeltaVel_diffY_isBigO P hφ hdet hv hα hα_pos k l) ?_
+    ((meshDeltaVel_isBigO P hφ hdet hv hα hα_pos k l).congr_left fun h ↦
+      meshDeltaVel_def φ v P α p k l h)
+    ((meshDeltaVel_diffY_isBigO P hφ hdet hv hα hα_pos k l).congr_left fun h ↦ by
+      simp only [meshDeltaVel_def]) ?_
   simpa only [real_inner_comm, meshDeltaVel_def, meshEdgeMidY_def] using
     meshDeltaVel_sumY_isBigO P hφ hdet hv hα hα_pos k l
 
@@ -749,9 +758,9 @@ theorem meshCellStarNodalVel_def (φ v : EuclideanSpace ℝ (Fin 2) → Euclidea
     meshCellStarNodalVel φ v P α p k l h =
       ![meshStarNodalVel φ v P α p k l h, meshStarNodalVel φ v P α p (k + 1) l h,
         meshStarNodalVel φ v P α p (k + 1) (l + 1) h,
-        meshStarNodalVel φ v P α p k (l + 1) h] := rfl
+        meshStarNodalVel φ v P α p k (l + 1) h] := by rfl
 
-/-- Theorem 2 (`\label{remark_hoo}`, `main.tex` lines 1465–1469): for every edge `r : Fin 4` of
+/-- Theorem 2 (`main.tex` lines 1465–1469): for every edge `r : Fin 4` of
 `c := meshCell φ p k l h`, the augmented nodal solver flux `ansEdgeFlux` approximates
 `simpsonEdgeFlux` to fourth order `O(h^4)` along `𝓝[≠] (0 : ℝ)`. -/
 theorem theorem_flux_accuracy_meshCell {φ v P α p} (hφ : ContDiffAt ℝ 3 φ p)
@@ -790,7 +799,8 @@ theorem theorem_flux_accuracy_meshCell {φ v P α p} (hφ : ContDiffAt ℝ 3 φ 
     refine flux_accuracy_from_deltaV nhdsWithin_le_nhds
       (tendsto_meshNode_nhdsWithin hφ (k + 1) (l + 1)) ?_ ?_
       (hv.of_le (by norm_num)) hP hα
-      (meshDeltaVel_isBigO P hφ hdet hv hα hα_pos (k + 1) (l + 1)) ?_ ?_
+      ((meshDeltaVel_isBigO P hφ hdet hv hα hα_pos (k + 1) (l + 1)).congr_left fun h ↦
+        meshDeltaVel_def φ v P α p (k + 1) (l + 1) h) ?_ ?_
     · exact ((mesh_edgeVecX_isBigO (hφ.of_le (by norm_num)) k (l + 1)).neg_left.mono
         nhdsWithin_le_nhds).congr_left fun h ↦ by simp only [meshEdgeVecX_def]; abel
     · exact Eventually.of_forall fun h ↦ by
@@ -813,7 +823,8 @@ theorem theorem_flux_accuracy_meshCell {φ v P α p} (hφ : ContDiffAt ℝ 3 φ 
     refine flux_accuracy_from_deltaV nhdsWithin_le_nhds
       (tendsto_meshNode_nhdsWithin hφ k (l + 1)) ?_ ?_
       (hv.of_le (by norm_num)) hP hα
-      (meshDeltaVel_isBigO P hφ hdet hv hα hα_pos k (l + 1)) ?_ ?_
+      ((meshDeltaVel_isBigO P hφ hdet hv hα hα_pos k (l + 1)).congr_left fun h ↦
+        meshDeltaVel_def φ v P α p k (l + 1) h) ?_ ?_
     · exact ((mesh_edgeVecY_isBigO (hφ.of_le (by norm_num)) k l).neg_left.mono
         nhdsWithin_le_nhds).congr_left fun h ↦ by simp only [meshEdgeVecY_def]; abel
     · exact Eventually.of_forall fun h ↦ by
@@ -860,7 +871,10 @@ theorem warpDiffeo_flux_accuracy_witness (k l : ℤ) (r : Fin 4) :
       ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 2 ↦ ℝ)).symm.toContinuousLinearMap.comp
         (ContinuousLinearMap.pi fun i ↦ if i = 0 then d0 else d1)) 0 :=
     (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 2 ↦ ℝ)).symm.hasFDerivAt.comp 0
-      (hasFDerivAt_pi.2 fun i ↦ by fin_cases i <;> [exact hu; exact hv_m])
+      (hasFDerivAt_pi.2 fun i ↦ by
+        fin_cases i
+        · exact hu.congr_of_eventuallyEq (Eventually.of_forall fun y ↦ warpDiffeo_zero y)
+        · exact hv_m.congr_of_eventuallyEq (Eventually.of_forall fun y ↦ warpDiffeo_one y))
   have hdet : (fderiv ℝ warpDiffeo 0 (EuclideanSpace.single 0 1)) 0 *
       (fderiv ℝ warpDiffeo 0 (EuclideanSpace.single 1 1)) 1 -
       (fderiv ℝ warpDiffeo 0 (EuclideanSpace.single 0 1)) 1 *
@@ -875,6 +889,132 @@ theorem warpDiffeo_flux_accuracy_witness (k l : ℤ) (r : Fin 4) :
   have hα_pos : 0 < α (warpDiffeo 0) := by dsimp [α]; positivity
   exact theorem_flux_accuracy_meshCell (contDiff_warpDiffeo.of_le (by simp)).contDiffAt hdet
     hv4 hP2 hP2 hα_pos k l r
+
+/-- Whenever `φ` is continuous at `p`, `v` is continuous at `φ p`, and `v (φ p) ≠ 0`, taking
+zero acoustic impedance `α = 0` causes `meshDeltaVel =O[𝓝[≠] 0] (· ^ 2)` to fail, confirming
+that positive acoustic impedance `0 < α (φ p)` in `lem_deltaV_properties` and
+`theorem_flux_accuracy_meshCell` cannot be omitted. -/
+theorem not_isBigO_meshDeltaVel_alpha_zero
+    {φ v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
+    {P : EuclideanSpace ℝ (Fin 2) → ℝ} {p : EuclideanSpace ℝ (Fin 2)} (k l : ℤ)
+    (hφ : ContinuousAt φ p) (hv : ContinuousAt v (φ p)) (hv0 : v (φ p) ≠ 0) :
+    ¬ meshDeltaVel φ v P (fun _ ↦ 0) p k l =O[𝓝[≠] (0 : ℝ)] (· ^ 2) := by
+  intro hO
+  have hp2 : Tendsto (fun h : ℝ ↦ h ^ 2) (𝓝[≠] (0 : ℝ)) (𝓝 0) := by
+    simpa using (continuous_pow 2).tendsto (0 : ℝ) |>.mono_left nhdsWithin_le_nhds
+  have hlim_zero : Tendsto (fun h ↦ ‖meshDeltaVel φ v P (fun _ ↦ 0) p k l h‖)
+      (𝓝[≠] (0 : ℝ)) (𝓝 0) := by
+    simpa using (hO.trans_tendsto hp2).norm
+  have hlin : Tendsto (fun h : ℝ ↦ p + ((k : ℝ) * h) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
+      ((l : ℝ) * h) • EuclideanSpace.single (1 : Fin 2) (1 : ℝ)) (𝓝 (0 : ℝ)) (𝓝 p) := by
+    have hc : Continuous (fun h : ℝ ↦
+        p + ((k : ℝ) * h) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
+        ((l : ℝ) * h) • EuclideanSpace.single (1 : Fin 2) (1 : ℝ)) := by fun_prop
+    simpa using hc.tendsto 0
+  have hnode : Tendsto (fun h ↦ meshNode φ p k l h) (𝓝[≠] (0 : ℝ)) (𝓝 (φ p)) := by
+    have hcomp : Tendsto (fun h ↦ φ (p +
+        ((k : ℝ) * h) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
+        ((l : ℝ) * h) • EuclideanSpace.single (1 : Fin 2) (1 : ℝ))) (𝓝 (0 : ℝ)) (𝓝 (φ p)) :=
+      hφ.tendsto.comp hlin
+    have heq : (fun h ↦ φ (p +
+        ((k : ℝ) * h) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
+        ((l : ℝ) * h) • EuclideanSpace.single (1 : Fin 2) (1 : ℝ))) = meshNode φ p k l :=
+      funext fun h ↦ (meshNode_def φ p k l h).symm
+    exact (heq ▸ hcomp).mono_left nhdsWithin_le_nhds
+  have hlim_v : Tendsto (fun h ↦ ‖meshDeltaVel φ v P (fun _ ↦ 0) p k l h‖)
+      (𝓝[≠] (0 : ℝ)) (𝓝 ‖v (φ p)‖) := by
+    have hcongr : (fun h ↦ ‖meshDeltaVel φ v P (fun _ ↦ 0) p k l h‖) =
+        fun h ↦ ‖v (meshNode φ p k l h)‖ := by
+      ext h; simp [meshDeltaVel_def, meshStarNodalVel_alpha_zero]
+    rw [hcongr]
+    exact (hv.tendsto.comp hnode).norm
+  exact hv0 (norm_eq_zero.mp (tendsto_nhds_unique hlim_v hlim_zero))
+
+/-- For constant velocity `v(x) = e₀`, `P ≡ 1`, `φ = id`, and `α ≡ 0`, the Theorem 2 flux
+error `ansEdgeFlux - simpsonEdgeFlux` on edge `r = 1` of `meshCell id 0 0 0 h` has norm at least
+`1` for every `h > 0`, confirming `0 < α (φ p)` cannot be omitted from
+`theorem_flux_accuracy_meshCell`. -/
+theorem not_isBigO_theorem_flux_accuracy_alpha_zero :
+    let v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+      fun _ ↦ EuclideanSpace.single 0 1
+    let P : EuclideanSpace ℝ (Fin 2) → ℝ := fun _ ↦ 1
+    let α : EuclideanSpace ℝ (Fin 2) → ℝ := fun _ ↦ 0
+    ¬ (fun h ↦
+        let c := meshCell id 0 0 0 h
+        let xr := c 1; let xm := c.midpointPolygon ℝ 1; let xr1 := c 2
+        let nr := quadOutwardNormal c 1
+        let vStar := meshCellStarNodalVel id v P α 0 0 0 h
+        ansEdgeFlux (P xr) (P xm) (P xr1) (α xr) (α xm) (α xr1)
+          (v xr) (v xm) (v xr1) (vStar 1) (vStar 2) nr -
+        simpsonEdgeFlux (P xr) (P xm) (P xr1) (v xr) (v xm) (v xr1) nr) =O[𝓝[≠] (0 : ℝ)]
+          (· ^ 4) := by
+  intro v P α hO
+  have hp4 : Tendsto (fun h : ℝ ↦ h ^ 4) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+    simpa using (continuous_pow 4).tendsto (0 : ℝ) |>.mono_left nhdsWithin_le_nhds
+  have hO' := hO.mono (nhdsWithin_mono (0 : ℝ) fun _ hx ↦ ne_of_gt (Set.mem_Ioi.mp hx))
+  have hlim_zero : Tendsto (fun h ↦
+      ‖let c := meshCell id 0 0 0 h
+        let xr := c 1; let xm := c.midpointPolygon ℝ 1; let xr1 := c 2
+        let nr := quadOutwardNormal c 1
+        let vStar := meshCellStarNodalVel id v P α 0 0 0 h
+        ansEdgeFlux (P xr) (P xm) (P xr1) (α xr) (α xm) (α xr1)
+          (v xr) (v xm) (v xr1) (vStar 1) (vStar 2) nr -
+        simpsonEdgeFlux (P xr) (P xm) (P xr1) (v xr) (v xm) (v xr1) nr‖)
+      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+    simpa using (hO'.trans_tendsto hp4).norm
+  have hge : ∀ᶠ h in 𝓝[>] (0 : ℝ),
+      (1 : ℝ) ≤ ‖let c := meshCell id 0 0 0 h
+        let xr := c 1; let xm := c.midpointPolygon ℝ 1; let xr1 := c 2
+        let nr := quadOutwardNormal c 1
+        let vStar := meshCellStarNodalVel id v P α 0 0 0 h
+        ansEdgeFlux (P xr) (P xm) (P xr1) (α xr) (α xm) (α xr1)
+          (v xr) (v xm) (v xr1) (vStar 1) (vStar 2) nr -
+        simpsonEdgeFlux (P xr) (P xm) (P xr1) (v xr) (v xm) (v xr1) nr‖ := by
+    filter_upwards [self_mem_nhdsWithin] with h hh
+    change (0 : ℝ) < h at hh
+    have hnode : ∀ a b : ℤ,
+        meshNode id 0 a b h = WithLp.toLp 2 ![(a : ℝ) * h, (b : ℝ) * h] := fun a b ↦ by
+      ext i; fin_cases i <;> simp [meshNode_def, EuclideanSpace.single]
+    have hn1 : quadOutwardNormal (meshCell id 0 0 0 h) 1 = EuclideanSpace.single 0 1 := by
+      rw [meshCell_outwardNormal_one, meshEdgeNormalY_def, meshEdgeLenY_def, meshEdgeVecY_def,
+        hnode, hnode]
+      have hvec : WithLp.toLp 2 ![((0 + 1 : ℤ) : ℝ) * h, ((0 + 1 : ℤ) : ℝ) * h] -
+          WithLp.toLp 2 ![((0 + 1 : ℤ) : ℝ) * h, ((0 : ℤ) : ℝ) * h] =
+          WithLp.toLp 2 ![0, h] := by
+        ext i; fin_cases i <;> simp
+      rw [hvec]
+      have hnorm : ‖WithLp.toLp 2 ![(0 : ℝ), h]‖ = h := by
+        have hsq : ‖WithLp.toLp 2 ![(0 : ℝ), h]‖ ^ 2 = h ^ 2 := by
+          rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]; simp
+        nlinarith [norm_nonneg (WithLp.toLp 2 ![(0 : ℝ), h]), hh]
+      rw [hnorm, rotNeg90_def]
+      ext i; fin_cases i <;> simp [EuclideanSpace.single, hh.ne']
+    have hv1 : meshCellStarNodalVel id v P α 0 0 0 h 1 = 0 := by
+      simp [meshCellStarNodalVel_def, α, meshStarNodalVel_alpha_zero]
+    have hv2 : meshCellStarNodalVel id v P α 0 0 0 h 2 = 0 := by
+      simp [meshCellStarNodalVel_def, α, meshStarNodalVel_alpha_zero]
+    let err : Fin 4 → ℝ :=
+      let c := meshCell id 0 0 0 h
+      let xr := c 1; let xm := c.midpointPolygon ℝ 1; let xr1 := c 2
+      let nr := quadOutwardNormal c 1
+      let vStar := meshCellStarNodalVel id v P α 0 0 0 h
+      ansEdgeFlux (P xr) (P xm) (P xr1) (α xr) (α xm) (α xr1)
+        (v xr) (v xm) (v xr1) (vStar 1) (vStar 2) nr -
+      simpsonEdgeFlux (P xr) (P xm) (P xr1) (v xr) (v xm) (v xr1) nr
+    have hcomp0 : err 0 = 1 := by
+      dsimp only [err]
+      rw [Pi.sub_apply, ansEdgeFlux_zero, simpsonEdgeFlux_zero, hv1, hv2, hn1]
+      have hvsum : (1 / 6 : ℝ) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
+          (2 / 3 : ℝ) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
+          (1 / 6 : ℝ) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) =
+          EuclideanSpace.single (0 : Fin 2) (1 : ℝ) := by
+        ext i; fin_cases i <;> norm_num
+      simp only [v, add_zero, inner_zero_left, mul_zero, zero_sub, neg_neg]
+      rw [hvsum, inner_e2]
+      simp [EuclideanSpace.single]
+    calc (1 : ℝ) = |err 0| := by rw [hcomp0, abs_one]
+      _ ≤ ‖err‖ := (Real.norm_eq_abs (err 0)).symm.trans_le (norm_le_pi_norm err 0)
+  exact absurd (le_of_tendsto_of_tendsto tendsto_const_nhds hlim_zero hge) (by norm_num)
 
 end TheoremTwo
 

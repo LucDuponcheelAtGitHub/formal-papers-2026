@@ -16,9 +16,9 @@ public import Papers.arxiv_2609_22528.PollardHildingStability
 /-!
 # Concrete $\ell^2(\mathbb{N})$ Pollard–Hilding and Mixed-Power HS-Frame Examples
 
-Formalizes all concrete $\ell^2(\mathbb{N})$ examples in Section 4 (`\label{secp}`) of
+Formalizes all concrete $\ell^2(\mathbb{N})$ examples in Section 4 of
 Jyoti, Ruchi, and Lalit Kumar Vashisht, *Nagy and Pollard-Hilding-Type Stability of
-Hilbert-Schmidt Frames* (`arXiv:2609.22528`), under standard Lean axioms (`propext`,
+Hilbert-Schmidt Frames* (`arXiv:2609.22528v2`), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -34,7 +34,7 @@ Hilbert-Schmidt Frames* (`arXiv:2609.22528`), under standard Lean axioms (`prope
 
 ## Source correspondence
 
-From `LalitKV.tex` (`arXiv:2609.22528`), Section 4 (`\label{secp}`):
+From `LalitKV.tex` (`arXiv:2609.22528v2`), Section 4:
 
 - Example 4.3 (lines 501–525): `isHSFrameWithBounds_exPerturbed_pollardHilding_ge_one`,
   `isHSFrameWithBounds_exPerturbed_pollardHilding_lt_one`.

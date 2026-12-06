@@ -63,7 +63,7 @@ Graph-aware extensions of clusterings and the $F^*_{wo}$ similarity measure from
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_14855
 
@@ -74,6 +74,7 @@ section InducedEdgeClustering
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The set of edges of `G` whose endpoints both lie in the vertex subset `c`. -/
+@[expose, nolint defsWithUnderscore]
 def inducedEdgeCluster (G : SimpleGraph V) [DecidableRel G.Adj]
     (c : Finset V) : Finset ↥G.edgeFinset :=
   Finset.univ.filter (fun e : ↥G.edgeFinset ↦ ∀ v ∈ (e : Sym2 V), v ∈ c)
@@ -114,6 +115,7 @@ lemma inducedEdgeCluster_empty (G : SimpleGraph V) [DecidableRel G.Adj] :
 
 /-- The edge clustering $\mathcal{E}_G(\mathcal{C})$ induced by a vertex clustering `C`,
 retaining all nonempty sets of intra-cluster edges. -/
+@[expose, nolint defsWithUnderscore]
 def inducedEdgeClustering (G : SimpleGraph V) [DecidableRel G.Adj]
     (C : Clustering V) : Clustering ↥G.edgeFinset where
   clusters := (C.clusters.image (inducedEdgeCluster G)).filter Finset.Nonempty
@@ -178,6 +180,7 @@ section InducedVertexClustering
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The set of vertices incident to at least one edge in `ec`. -/
+@[expose, nolint defsWithUnderscore]
 def inducedVertexCluster (G : SimpleGraph V) [DecidableRel G.Adj]
     (ec : Finset ↥G.edgeFinset) : Finset V :=
   Finset.univ.filter (fun v : V ↦ ∃ e ∈ ec, v ∈ (e : Sym2 V))
@@ -218,6 +221,7 @@ lemma inducedVertexCluster_nonempty {G : SimpleGraph V} [DecidableRel G.Adj]
   exact ⟨(e : Sym2 V).out.1, mem_inducedVertexCluster_iff.mpr ⟨e, he, Sym2.out_fst_mem _⟩⟩
 
 /-- The vertex clustering $\mathcal{C}_G(\mathcal{E})$ induced by an edge clustering `Ecl`. -/
+@[expose, nolint defsWithUnderscore]
 def inducedVertexClustering (G : SimpleGraph V) [DecidableRel G.Adj]
     (Ecl : Clustering ↥G.edgeFinset) : Clustering V where
   clusters := Ecl.clusters.image (inducedVertexCluster G)
@@ -297,6 +301,7 @@ lemma inducedEdgeCluster_inducedVertexCluster_inducedEdgeCluster
 /-- The closure $\bar{\mathcal{E}}_G(\mathcal{E}) =
 \mathcal{E}_G(\mathcal{C}_G(\mathcal{E}))$ of an edge clustering `Ecl`, adding all internal
 edges whose endpoints both lie in the vertex span of a cluster of `Ecl`. -/
+@[expose, nolint defsWithUnderscore]
 def edgeClusteringClosure (G : SimpleGraph V) [DecidableRel G.Adj]
     (Ecl : Clustering ↥G.edgeFinset) : Clustering ↥G.edgeFinset :=
   inducedEdgeClustering G (inducedVertexClustering G Ecl)
@@ -343,7 +348,7 @@ theorem outliers_edgeClusteringClosure_subset (G : SimpleGraph V) [DecidableRel 
   rw [Clustering.mem_outliers_iff] at he ⊢
   intro ec hec hemem
   exact he (inducedEdgeCluster G (inducedVertexCluster G ec))
-    (mem_edgeClusteringClosure_of_mem G hec)
+    (mem_edgeClusteringClosure_of_mem G (Ecl := Ecl) hec)
     (subset_inducedEdgeCluster_inducedVertexCluster G ec hemem)
 
 /-- Closing an edge clustering preserves its induced vertex clustering. -/
@@ -368,7 +373,7 @@ theorem inducedVertexClustering_edgeClusteringClosure (G : SimpleGraph V) [Decid
 theorem edgeClusteringClosure_idem (G : SimpleGraph V) [DecidableRel G.Adj]
     (Ecl : Clustering ↥G.edgeFinset) :
     edgeClusteringClosure G (edgeClusteringClosure G Ecl) = edgeClusteringClosure G Ecl := by
-  rw [edgeClusteringClosure_def, inducedVertexClustering_edgeClusteringClosure,
+  rw [edgeClusteringClosure_def, inducedVertexClustering_edgeClusteringClosure G Ecl,
     ← edgeClusteringClosure_def]
 
 /-- Passing from a vertex clustering `C` to edges, back to vertices, and back to edges
@@ -409,6 +414,7 @@ variable {V W : Type*} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
 
 /-- Graph-aware edge-level $F^*_{wo}$ similarity between two vertex clusterings `C₁` and `C₂`
 on `G`, defined as `fStarWO (inducedEdgeClustering G C₁) (inducedEdgeClustering G C₂)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def graphEdgeFStarWO (G : SimpleGraph V) [DecidableRel G.Adj]
     (C₁ C₂ : Clustering V) : ℝ :=
   fStarWO (inducedEdgeClustering G C₁) (inducedEdgeClustering G C₂)
@@ -442,6 +448,7 @@ lemma graphEdgeFStarWO_self (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-- Graph-aware comparison score between two edge clusterings `E₁` and `E₂` on `G` after
 closing each clustering to include all intra-cluster edges. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def graphClosedEdgeFStarWO (G : SimpleGraph V) [DecidableRel G.Adj]
     (E₁ E₂ : Clustering ↥G.edgeFinset) : ℝ :=
   fStarWO (edgeClusteringClosure G E₁) (edgeClusteringClosure G E₂)
@@ -485,11 +492,12 @@ theorem graphClosedEdgeFStarWO_inducedEdgeClustering_right
     (E : Clustering ↥G.edgeFinset) (C : Clustering V) :
     graphClosedEdgeFStarWO G E (inducedEdgeClustering G C) =
       fStarWO (edgeClusteringClosure G E) (inducedEdgeClustering G C) := by
-  rw [graphClosedEdgeFStarWO_def, edgeClusteringClosure_inducedEdgeClustering]
+  rw [graphClosedEdgeFStarWO_def G E, edgeClusteringClosure_inducedEdgeClustering G C]
 
 omit [DecidableEq V] [DecidableEq W] in
 /-- A graph isomorphism `φ : G ≃g H` induces a bijection between the finite edge sets
 `↥G.edgeFinset` and `↥H.edgeFinset`. -/
+@[expose, nolint defsWithUnderscore]
 def mapEdgeFinsetEquiv (G : SimpleGraph V) (H : SimpleGraph W)
     [DecidableRel G.Adj] [DecidableRel H.Adj] (φ : G ≃g H) :
     ↥G.edgeFinset ≃ ↥H.edgeFinset where
@@ -607,7 +615,7 @@ theorem edgeClusteringClosure_map_iso {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (φ : G ≃g H) (Ecl : Clustering ↥G.edgeFinset) :
     edgeClusteringClosure H (Ecl.map (mapEdgeFinsetEquiv G H φ).toEmbedding) =
       (edgeClusteringClosure G Ecl).map (mapEdgeFinsetEquiv G H φ).toEmbedding := by
-  rw [edgeClusteringClosure_def, inducedVertexClustering_map_iso,
+  rw [edgeClusteringClosure_def, inducedVertexClustering_map_iso φ Ecl,
     inducedEdgeClustering_map_iso, ← edgeClusteringClosure_def]
 
 /-- `graphEdgeFStarWO` is invariant under graph isomorphisms. -/
@@ -635,12 +643,14 @@ section Witness
 
 /-- Explicit simple graph on `Fin 5` formed by two triangles on `{0, 1, 2}` and `{2, 3, 4}`
 joined by an additional bridge edge `{0, 4}`. -/
+@[nolint defsWithUnderscore]
 def witnessGraph : SimpleGraph (Fin 5) :=
   SimpleGraph.fromRel fun u v : Fin 5 ↦
     (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 0 ∧ v = 2) ∨
     (u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 4) ∨ (u = 2 ∧ v = 4) ∨
     (u = 0 ∧ v = 4)
 
+@[nolint defsWithUnderscore]
 instance : DecidableRel witnessGraph.Adj :=
   fun u v ↦ inferInstanceAs (Decidable ((SimpleGraph.fromRel fun a b : Fin 5 ↦
     (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 2) ∨ (a = 0 ∧ b = 2) ∨
@@ -648,31 +658,38 @@ instance : DecidableRel witnessGraph.Adj :=
     (a = 0 ∧ b = 4)).Adj u v))
 
 /-- Edge `{0, 1}` of `witnessGraph`. -/
+@[nolint defsWithUnderscore]
 def witnessEdge01 : ↥witnessGraph.edgeFinset :=
   ⟨s(0, 1), SimpleGraph.mem_edgeFinset.mpr (by decide)⟩
 
 /-- Edge `{1, 2}` of `witnessGraph`. -/
+@[nolint defsWithUnderscore]
 def witnessEdge12 : ↥witnessGraph.edgeFinset :=
   ⟨s(1, 2), SimpleGraph.mem_edgeFinset.mpr (by decide)⟩
 
 /-- Edge `{0, 2}` of `witnessGraph`. -/
+@[nolint defsWithUnderscore]
 def witnessEdge02 : ↥witnessGraph.edgeFinset :=
   ⟨s(0, 2), SimpleGraph.mem_edgeFinset.mpr (by decide)⟩
 
 /-- Edge `{2, 3}` of `witnessGraph`. -/
+@[nolint defsWithUnderscore]
 def witnessEdge23 : ↥witnessGraph.edgeFinset :=
   ⟨s(2, 3), SimpleGraph.mem_edgeFinset.mpr (by decide)⟩
 
 /-- Edge `{3, 4}` of `witnessGraph`. -/
+@[nolint defsWithUnderscore]
 def witnessEdge34 : ↥witnessGraph.edgeFinset :=
   ⟨s(3, 4), SimpleGraph.mem_edgeFinset.mpr (by decide)⟩
 
 /-- Edge `{0, 4}` of `witnessGraph`. -/
+@[nolint defsWithUnderscore]
 def witnessEdge04 : ↥witnessGraph.edgeFinset :=
   ⟨s(0, 4), SimpleGraph.mem_edgeFinset.mpr (by decide)⟩
 
 /-- First witness vertex clustering on `Fin 5` with two overlapping triangles `{0, 1, 2}` and
 `{2, 3, 4}` sharing vertex `2`. -/
+@[nolint defsWithUnderscore]
 def witnessVertexClustering₁ : Clustering (Fin 5) where
   clusters := {({0, 1, 2} : Finset (Fin 5)), ({2, 3, 4} : Finset (Fin 5))}
   nonempty_mem c hc := by
@@ -681,6 +698,7 @@ def witnessVertexClustering₁ : Clustering (Fin 5) where
 
 /-- Second witness vertex clustering on `Fin 5` with overlapping clusters `{0, 1}` and
 `{1, 2, 3}`, leaving vertex `4` as an outlier. -/
+@[nolint defsWithUnderscore]
 def witnessVertexClustering₂ : Clustering (Fin 5) where
   clusters := {({0, 1} : Finset (Fin 5)), ({1, 2, 3} : Finset (Fin 5))}
   nonempty_mem c hc := by
@@ -689,6 +707,7 @@ def witnessVertexClustering₂ : Clustering (Fin 5) where
 
 /-- Partial edge clustering on `witnessGraph` whose clusters `{0-1, 1-2}` and `{2-3, 3-4}` omit
 internal triangle edges `{0, 2}` and `{2, 4}`. -/
+@[nolint defsWithUnderscore]
 def witnessPartialEdgeClustering : Clustering ↥witnessGraph.edgeFinset where
   clusters := {{witnessEdge01, witnessEdge12}, {witnessEdge23, witnessEdge34}}
   nonempty_mem ec hec := by

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leyi Cui, Shrey Tiwari, Rohan Padhye,
-   "DateSAT: A Framework for Solving Date and Period Constraints", arXiv:2605.25180,
+   "DateSAT: A Framework for Solving Date and Period Constraints", arXiv:2605.25180v1,
    https://arxiv.org/abs/2605.25180. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Linarith
 # SMT Encodings of DateSAT# into `𝒯_LIA`
 
 This module formalizes the encoding mappings `ℳ_ε : Φ_{𝒯_Date} → Φ_{𝒯_LIA}` from Section 4 of
-*DateSAT: A Framework for Solving Date and Period Constraints* (`arXiv:2605.25180`,
+*DateSAT: A Framework for Solving Date and Period Constraints* (`arXiv:2605.25180v1`,
 `main.tex:556-666`):
 
 * Section 4.1 (`sec:naive`, `main.tex:569-589`): **Naive** encoding (`encodeNaive`) using
@@ -26,7 +26,8 @@ This module formalizes the encoding mappings `ℳ_ε : Φ_{𝒯_Date} → Φ_{�
   one-day `ITE` transitions.
 * Section 4.2 (`sec:epoch`, `main.tex:590-607`): **Epoch-based** encoding (`encodeEpoch`) using
   single integer day offsets `a_Δ` relative to `η = |2000, 3, 1|`.
-* Section 4.3 (`main.tex:608-626`): **Hybrid** encoding (`encodeHybrid`) maintaining dual
+* Section 4.3 (`main.tex:608-626`): **Hybrid** encodings (`encodeHybrid` / `Hybrid_init_ymd` and
+  the PLDI 2026 / v2 variant `encodeHybridInitEpoch` / `Hybrid_init_epoch`) maintaining dual
   `((a_y, a_m, a_d), a_Δ, a_ymd, a_η)` representations with concrete encoder-level boolean flags
   and lazy `fixYmd`/`fixDelta` synchronization.
 * Section 4.4 (`sec:alpha-beta`, `main.tex:627-638`): **Alpha-Beta** encoding (`encodeAlphaBeta`)
@@ -580,11 +581,13 @@ inductive EncVar (α : Type*) where
   | dateBeta (z : α)
   deriving DecidableEq, Repr
 
-/-- The four unbounded encoding strategies verified in Section 4.6 (`main.tex:648-699`). -/
+/-- The unbounded encoding strategies (`naive`, `epoch`, `hybrid` / `Hybrid_init_ymd`,
+`hybridInitEpoch` / `Hybrid_init_epoch`, and `alphaBeta`). -/
 inductive EncodingStrategy where
   | naive
   | epoch
   | hybrid
+  | hybridInitEpoch
   | alphaBeta
   deriving DecidableEq, Repr
 
@@ -815,9 +818,58 @@ structure HybridDateTerm (V : Type u) (B : Type v) where
       | .eq => .eq (encodeIntHybrid e₁) (encodeIntHybrid e₂)
   | .cmpDate op d₁ d₂ => hybridCmpTerm op (encodeDateHybrid d₁) (encodeDateHybrid d₂)
 
-/-- Full Hybrid encoding `ℳ_hybrid(C)` (`main.tex:613-626`). -/
+/-- Full Hybrid (`Hybrid_init_ymd`) encoding `ℳ_hybrid(C)` (`main.tex:613-626`). -/
 @[expose] def encodeHybrid {α : Type*} (C : SharpConstraint α) : LIAFormula (EncVar α) α :=
   .and (naiveDateVarConstraints C.dateVars) (encodeBodyHybrid C)
+
+/-- Alias highlighting that `encodeHybrid` is the `Hybrid_init_ymd` variant. -/
+abbrev encodeHybridInitYmd {α : Type*} (C : SharpConstraint α) : LIAFormula (EncVar α) α :=
+  encodeHybrid C
+
+/-- Hybrid (`Hybrid_init_epoch`) date-expression encoder (PLDI 2026 / v2 revision):
+initializes every free `DATE_VAR` `z` in its epoch representation `z_Δ` (`ymdValid = false`,
+`deltaValid = true`). -/
+@[expose] def encodeDateHybridInitEpoch {α : Type*} :
+    SharpDateExpr α → HybridDateTerm (EncVar α) α
+  | .var z => ⟨⟨.const 2000, .const 3, .const 1⟩, .var (.dateDelta z), false, true⟩
+  | .lit y m d => ⟨⟨.const y, .const m, .const d⟩, .const (rawDateToEpoch ⟨y, m, d⟩), true, true⟩
+  | .addPeriod d p => hybridAddPeriodTerm (encodeDateHybridInitEpoch d) (evalPeriodExpr p)
+  | .subPeriod d p => hybridAddPeriodTerm (encodeDateHybridInitEpoch d) (-(evalPeriodExpr p))
+
+/-- Hybrid (`Hybrid_init_epoch`) integer-expression encoder. -/
+@[expose] def encodeIntHybridInitEpoch {α : Type*} : SharpIntExpr α → LIATerm (EncVar α) α
+  | .lit n => .const n
+  | .var x => .var (.intVar x)
+  | .add e₁ e₂ => .add (encodeIntHybridInitEpoch e₁) (encodeIntHybridInitEpoch e₂)
+  | .sub e₁ e₂ => .sub (encodeIntHybridInitEpoch e₁) (encodeIntHybridInitEpoch e₂)
+  | .neg e => .neg (encodeIntHybridInitEpoch e)
+  | .mulLeft k e => .smul k (encodeIntHybridInitEpoch e)
+  | .mulRight e k => .smul k (encodeIntHybridInitEpoch e)
+  | .field d f =>
+      let h := (encodeDateHybridInitEpoch d).fixYmd
+      match f with
+      | .year => h.ymd.y
+      | .month => h.ymd.m
+      | .day => h.ymd.d
+
+/-- Hybrid (`Hybrid_init_epoch`) constraint encoder `ℳ_{hybrid,init_epoch}(C)` (PLDI 2026 / v2
+revision). No separate date-validity side constraints are needed since `z_Δ` ranges over `ℤ`. -/
+@[expose] def encodeHybridInitEpoch {α : Type*} : SharpConstraint α → LIAFormula (EncVar α) α
+  | .tt => .tt
+  | .ff => .ff
+  | .var y => .bvar y
+  | .not c => .not (encodeHybridInitEpoch c)
+  | .and c₁ c₂ => .and (encodeHybridInitEpoch c₁) (encodeHybridInitEpoch c₂)
+  | .or c₁ c₂ => .or (encodeHybridInitEpoch c₁) (encodeHybridInitEpoch c₂)
+  | .imp c₁ c₂ => .imp (encodeHybridInitEpoch c₁) (encodeHybridInitEpoch c₂)
+  | .beq c₁ c₂ => .biff (encodeHybridInitEpoch c₁) (encodeHybridInitEpoch c₂)
+  | .bne c₁ c₂ => .not (.biff (encodeHybridInitEpoch c₁) (encodeHybridInitEpoch c₂))
+  | .cmpInt op e₁ e₂ =>
+      match op with
+      | .lt => .lt (encodeIntHybridInitEpoch e₁) (encodeIntHybridInitEpoch e₂)
+      | .eq => .eq (encodeIntHybridInitEpoch e₁) (encodeIntHybridInitEpoch e₂)
+  | .cmpDate op d₁ d₂ =>
+      hybridCmpTerm op (encodeDateHybridInitEpoch d₁) (encodeDateHybridInitEpoch d₂)
 
 /-! ### 4.4 Alpha-Beta Encoding (`sec:alpha-beta`, `main.tex:627-638`) -/
 
@@ -898,13 +950,14 @@ structure AlphaBetaTerm (V : Type u) (B : Type v) where
 
 /-! ## Unified Dispatch and Definition 7 (Evaluation) -/
 
-/-- Dispatch the SMT encoding `ℳ_ε(C)` for strategy `ε ∈ {naive, epoch, hybrid, alphaBeta}`. -/
+/-- Dispatch the SMT encoding `ℳ_ε(C)` for strategy `ε`. -/
 @[expose] def encode {α : Type*} (ε : EncodingStrategy) (C : SharpConstraint α) :
     LIAFormula (EncVar α) α :=
   match ε with
   | .naive => encodeNaive C
   | .epoch => encodeEpoch C
   | .hybrid => encodeHybrid C
+  | .hybridInitEpoch => encodeHybridInitEpoch C
   | .alphaBeta => encodeAlphaBeta C
 
 /-- **Definition 7 (Evaluation)** (`main.tex:663-665`):
@@ -923,41 +976,35 @@ and evaluating it on the concrete assignment `envToLIA E`. -/
 
 /-- Precomputed 48-month days-in-month lookup table `\mathit{DIM}_{48}` for the 4-year leap cycle
 starting at March 2000 (`main.tex:645`). -/
-@[expose] def dim48 (i : Fin 48) : ℤ :=
-  dimAlpha i.val
+@[expose] def dim48 (i : Fin 48) : ℤ := dimAlpha i.val
 
 /-- Precomputed 48-month days-before-month lookup table `\mathit{DBM}_{48}` for the 4-year leap
 cycle starting at March 2000 (`main.tex:645`). -/
-@[expose] def dbm48 (i : Fin 48) : ℤ :=
-  alphaBetaToEpoch i.val 0
+@[expose] def dbm48 (i : Fin 48) : ℤ := alphaBetaToEpoch i.val 0
 
 /-- Corrected Alpha-Beta-Table conversion to epoch days: includes the `1461 * (α / 48)` 4-year
 cycle multiple omitted in the prose formula of `main.tex:646`. -/
 @[expose] def alphaBetaTableToEpoch (α β : ℤ) : ℤ :=
   let idx : Fin 48 := ⟨(α % 48).toNat, by
-    have h1 := Int.emod_lt_of_pos α (by decide : (0 : ℤ) < 48)
-    omega⟩
+    have := Int.emod_lt_of_pos α (by decide : (0 : ℤ) < 48); omega⟩
   1461 * (α / 48) + dbm48 idx + β
 
 /-- Literal Section 4.5 prose formula for `a_Δ` (`main.tex:646`), omitting `1461 * (α / 48)`. -/
 @[expose] def alphaBetaTableToEpochLiteralProse (α β : ℤ) : ℤ :=
   let idx : Fin 48 := ⟨(α % 48).toNat, by
-    have h1 := Int.emod_lt_of_pos α (by decide : (0 : ℤ) < 48)
-    omega⟩
+    have := Int.emod_lt_of_pos α (by decide : (0 : ℤ) < 48); omega⟩
   dbm48 idx + β
 
 /-- Verify the paper's concrete table examples `DIM_48[2] = 31` and `DBM_48[2] = 61`
 (`main.tex:645`). -/
-theorem dim48_and_dbm48_examples :
-    dim48 ⟨2, by decide⟩ = 31 ∧ dbm48 ⟨2, by decide⟩ = 61 := by
+theorem dim48_and_dbm48_examples : dim48 ⟨2, by decide⟩ = 31 ∧ dbm48 ⟨2, by decide⟩ = 61 := by
   decide
 
 /-- Exactness of `dim48` over March 1900 through January 2100 (`-1200 ≤ α ≤ 1198`).
 (At `α = 1199`, February 2100 has 28 days while `dim48 47 = 29`; see `README.md`.) -/
 theorem dim48_eq_dimAlpha_of_bounds {α : ℤ} (hlo : -1200 ≤ α) (hhi : α ≤ 1198) :
     dim48 ⟨(α % 48).toNat, by
-      have h1 := Int.emod_lt_of_pos α (by decide : (0 : ℤ) < 48)
-      omega⟩ = dimAlpha α := by
+      have := Int.emod_lt_of_pos α (by decide : (0 : ℤ) < 48); omega⟩ = dimAlpha α := by
   unfold dim48 dimAlpha
   simp only [daysInMonth_eq_ite, isLeapYear_eq_decide]
   set r := α % 48
@@ -988,8 +1035,7 @@ theorem dim48_eq_dimAlpha_of_bounds {α : ℤ} (hlo : -1200 ≤ α) (hhi : α �
 `|1900, 3, 1|` (`α = -1200`) through `|2100, 2, 28|` (`α = 1199`). -/
 theorem alphaBetaTableToEpoch_eq_alphaBetaToEpoch {α β : ℤ} (hlo : -1200 ≤ α) (hhi : α ≤ 1199) :
     alphaBetaTableToEpoch α β = alphaBetaToEpoch α β := by
-  unfold alphaBetaTableToEpoch dbm48 alphaBetaToEpoch
-  dsimp only
+  unfold alphaBetaTableToEpoch dbm48 alphaBetaToEpoch; dsimp only
   set q := α / 48
   set r := α % 48
   have hr0 : 0 ≤ r := Int.emod_nonneg α (by omega)
@@ -1035,15 +1081,13 @@ theorem alphaBetaToRawDate_eq (α β : ℤ) :
 
 theorem alphaBetaAddPeriod_eq (α β : ℤ) (p : Period) :
     alphaBetaAddPeriod α β p =
-      let α'' := α + (12 * p.years + p.months)
-      let β''' := min β (dimAlpha α'' - 1) + p.days
+      let α'' := α + (12 * p.years + p.months); let β''' := min β (dimAlpha α'' - 1) + p.days
       if 0 ≤ β''' ∧ β''' < dimAlpha α'' then (α'', β''')
       else epochToAlphaBeta (alphaBetaToEpoch α'' β''') := rfl
 
 theorem alphaBetaAddPeriodLiteralProse_eq (α β : ℤ) (p : Period) :
     alphaBetaAddPeriodLiteralProse α β p =
-      let α'' := α + (12 * p.years + p.months)
-      let β''' := min β (dimAlpha α'') + p.days
+      let α'' := α + (12 * p.years + p.months); let β''' := min β (dimAlpha α'') + p.days
       if 0 ≤ β''' ∧ β''' < dimAlpha α'' then (α'', β''')
       else epochToAlphaBeta (alphaBetaToEpoch α'' β''') := rfl
 
@@ -1061,28 +1105,24 @@ theorem alphaBetaAddPeriodLiteralProse_eq (α β : ℤ) (p : Period) :
     (envToLIA E).intVal (.dateAlpha z) = (rawDateToAlphaBeta (E.getRawDate z)).1 := rfl
 @[simp] theorem envToLIA_intVal_dateBeta (E : Env α) (z : α) :
     (envToLIA E).intVal (.dateBeta z) = (rawDateToAlphaBeta (E.getRawDate z)).2 := rfl
-@[simp] theorem envToLIA_boolVal (E : Env α) (y : α) :
-    (envToLIA E).boolVal y = E.getBool y := rfl
+@[simp] theorem envToLIA_boolVal (E : Env α) (y : α) : (envToLIA E).boolVal y = E.getBool y := rfl
 
 @[simp] theorem encodeDateNaive_var (z : α) :
     encodeDateNaive (.var z) = ⟨.var (.dateY z), .var (.dateM z), .var (.dateD z)⟩ := rfl
 @[simp] theorem encodeDateNaive_lit (y m d : ℤ) :
     encodeDateNaive (.lit y m d : SharpDateExpr α) = ⟨.const y, .const m, .const d⟩ := rfl
 @[simp] theorem encodeDateNaive_addPeriod (d : SharpDateExpr α) (p : PeriodExpr) :
-    encodeDateNaive (.addPeriod d p) =
-      let pv := evalPeriodExpr p
+    encodeDateNaive (.addPeriod d p) = let pv := evalPeriodExpr p
       naiveAddDaysTerm (addMonthsTerm (encodeDateNaive d) (12 * pv.years + pv.months)) pv.days :=
   rfl
 @[simp] theorem encodeDateNaive_subPeriod (d : SharpDateExpr α) (p : PeriodExpr) :
-    encodeDateNaive (.subPeriod d p) =
-      let pv := -(evalPeriodExpr p)
+    encodeDateNaive (.subPeriod d p) = let pv := -(evalPeriodExpr p)
       naiveAddDaysTerm (addMonthsTerm (encodeDateNaive d) (12 * pv.years + pv.months)) pv.days :=
   rfl
 
 @[simp] theorem encodeIntNaive_lit (n : ℤ) :
     encodeIntNaive (.lit n : SharpIntExpr α) = .const n := rfl
-@[simp] theorem encodeIntNaive_var (x : α) :
-    encodeIntNaive (.var x) = .var (.intVar x) := rfl
+@[simp] theorem encodeIntNaive_var (x : α) : encodeIntNaive (.var x) = .var (.intVar x) := rfl
 @[simp] theorem encodeIntNaive_add (e₁ e₂ : SharpIntExpr α) :
     encodeIntNaive (.add e₁ e₂) = .add (encodeIntNaive e₁) (encodeIntNaive e₂) := rfl
 @[simp] theorem encodeIntNaive_sub (e₁ e₂ : SharpIntExpr α) :
@@ -1123,8 +1163,7 @@ theorem alphaBetaAddPeriodLiteralProse_eq (α β : ℤ) (p : Period) :
     encodeBodyNaive (.cmpDate op d₁ d₂) =
       cmpRawDateTerm op (encodeDateNaive d₁) (encodeDateNaive d₂) := rfl
 
-@[simp] theorem naiveDateVarConstraints_nil :
-    naiveDateVarConstraints ([] : List α) = .tt := rfl
+@[simp] theorem naiveDateVarConstraints_nil : naiveDateVarConstraints ([] : List α) = .tt := rfl
 @[simp] theorem naiveDateVarConstraints_cons (z : α) (t : List α) :
     naiveDateVarConstraints (z :: t) =
       .and (validYMDFormula (.var (.dateY z)) (.var (.dateM z)) (.var (.dateD z)))
@@ -1133,29 +1172,25 @@ theorem alphaBetaAddPeriodLiteralProse_eq (α β : ℤ) (p : Period) :
 theorem encodeNaive_eq (C : SharpConstraint α) :
     encodeNaive C = .and (naiveDateVarConstraints C.dateVars) (encodeBodyNaive C) := rfl
 
-@[simp] theorem encodeDateEpoch_var (z : α) :
-    encodeDateEpoch (.var z) = .var (.dateDelta z) := rfl
+@[simp] theorem encodeDateEpoch_var (z : α) : encodeDateEpoch (.var z) = .var (.dateDelta z) := rfl
 @[simp] theorem encodeDateEpoch_lit (y m d : ℤ) :
     encodeDateEpoch (.lit y m d : SharpDateExpr α) = .const (rawDateToEpoch ⟨y, m, d⟩) := rfl
 @[simp] theorem encodeDateEpoch_addPeriod (d : SharpDateExpr α) (p : PeriodExpr) :
     encodeDateEpoch (.addPeriod d p) =
-      let pv := evalPeriodExpr p
-      let base := encodeDateEpoch d
+      let pv := evalPeriodExpr p; let base := encodeDateEpoch d
       if pv.years = 0 ∧ pv.months = 0 then .add base (.const pv.days)
       else .add (dateToEpochTerm (addMonthsTerm (epochToDateTerm base)
         (12 * pv.years + pv.months))) (.const pv.days) := rfl
 @[simp] theorem encodeDateEpoch_subPeriod (d : SharpDateExpr α) (p : PeriodExpr) :
     encodeDateEpoch (.subPeriod d p) =
-      let pv := -(evalPeriodExpr p)
-      let base := encodeDateEpoch d
+      let pv := -(evalPeriodExpr p); let base := encodeDateEpoch d
       if pv.years = 0 ∧ pv.months = 0 then .add base (.const pv.days)
       else .add (dateToEpochTerm (addMonthsTerm (epochToDateTerm base)
         (12 * pv.years + pv.months))) (.const pv.days) := rfl
 
 @[simp] theorem encodeIntEpoch_lit (n : ℤ) :
     encodeIntEpoch (.lit n : SharpIntExpr α) = .const n := rfl
-@[simp] theorem encodeIntEpoch_var (x : α) :
-    encodeIntEpoch (.var x) = .var (.intVar x) := rfl
+@[simp] theorem encodeIntEpoch_var (x : α) : encodeIntEpoch (.var x) = .var (.intVar x) := rfl
 @[simp] theorem encodeIntEpoch_add (e₁ e₂ : SharpIntExpr α) :
     encodeIntEpoch (.add e₁ e₂) = .add (encodeIntEpoch e₁) (encodeIntEpoch e₂) := rfl
 @[simp] theorem encodeIntEpoch_sub (e₁ e₂ : SharpIntExpr α) :
@@ -1208,11 +1243,9 @@ theorem HybridDateTerm.fixDelta_eq (h : HybridDateTerm V B) :
 theorem hybridAddPeriodTerm_eq (h : HybridDateTerm V B) (pv : Period) :
     hybridAddPeriodTerm h pv =
       if pv.years = 0 ∧ pv.months = 0 then
-        let h1 := h.fixDelta
-        ⟨h1.ymd, .add h1.delta (.const pv.days), false, true⟩
+        let h1 := h.fixDelta; ⟨h1.ymd, .add h1.delta (.const pv.days), false, true⟩
       else
-        let h1 := h.fixYmd
-        let ymd' := addMonthsTerm h1.ymd (12 * pv.years + pv.months)
+        let h1 := h.fixYmd; let ymd' := addMonthsTerm h1.ymd (12 * pv.years + pv.months)
         if pv.days = 0 then ⟨ymd', h1.delta, true, false⟩
         else ⟨ymd', .add (dateToEpochTerm ymd') (.const pv.days), false, true⟩ := rfl
 
@@ -1221,9 +1254,7 @@ theorem hybridCmpTerm_eq (op : SharpCmpOp) (a b : HybridDateTerm V B) :
       if a.deltaValid && b.deltaValid then
         match op with | .lt => .lt a.delta b.delta | .eq => .eq a.delta b.delta
       else if a.ymdValid && b.ymdValid then cmpRawDateTerm op a.ymd b.ymd
-      else
-        let a' := a.fixDelta
-        let b' := b.fixDelta
+      else let a' := a.fixDelta; let b' := b.fixDelta
         match op with | .lt => .lt a'.delta b'.delta | .eq => .eq a'.delta b'.delta := rfl
 
 @[simp] theorem encodeDateHybrid_var (z : α) :
@@ -1241,8 +1272,7 @@ theorem hybridCmpTerm_eq (op : SharpCmpOp) (a b : HybridDateTerm V B) :
 
 @[simp] theorem encodeIntHybrid_lit (n : ℤ) :
     encodeIntHybrid (.lit n : SharpIntExpr α) = .const n := rfl
-@[simp] theorem encodeIntHybrid_var (x : α) :
-    encodeIntHybrid (.var x) = .var (.intVar x) := rfl
+@[simp] theorem encodeIntHybrid_var (x : α) : encodeIntHybrid (.var x) = .var (.intVar x) := rfl
 @[simp] theorem encodeIntHybrid_add (e₁ e₂ : SharpIntExpr α) :
     encodeIntHybrid (.add e₁ e₂) = .add (encodeIntHybrid e₁) (encodeIntHybrid e₂) := rfl
 @[simp] theorem encodeIntHybrid_sub (e₁ e₂ : SharpIntExpr α) :
@@ -1286,14 +1316,82 @@ theorem hybridCmpTerm_eq (op : SharpCmpOp) (a b : HybridDateTerm V B) :
 theorem encodeHybrid_eq (C : SharpConstraint α) :
     encodeHybrid C = .and (naiveDateVarConstraints C.dateVars) (encodeBodyHybrid C) := rfl
 
+@[simp] theorem encodeDateHybridInitEpoch_var (z : α) :
+    encodeDateHybridInitEpoch (.var z) =
+      ⟨⟨.const 2000, .const 3, .const 1⟩, .var (.dateDelta z), false, true⟩ := rfl
+@[simp] theorem encodeDateHybridInitEpoch_lit (y m d : ℤ) :
+    encodeDateHybridInitEpoch (.lit y m d : SharpDateExpr α) =
+      ⟨⟨.const y, .const m, .const d⟩, .const (rawDateToEpoch ⟨y, m, d⟩), true, true⟩ := rfl
+@[simp] theorem encodeDateHybridInitEpoch_addPeriod (d : SharpDateExpr α) (p : PeriodExpr) :
+    encodeDateHybridInitEpoch (.addPeriod d p) =
+      hybridAddPeriodTerm (encodeDateHybridInitEpoch d) (evalPeriodExpr p) := rfl
+@[simp] theorem encodeDateHybridInitEpoch_subPeriod (d : SharpDateExpr α) (p : PeriodExpr) :
+    encodeDateHybridInitEpoch (.subPeriod d p) =
+      hybridAddPeriodTerm (encodeDateHybridInitEpoch d) (-(evalPeriodExpr p)) := rfl
+
+@[simp] theorem encodeIntHybridInitEpoch_lit (n : ℤ) :
+    encodeIntHybridInitEpoch (.lit n : SharpIntExpr α) = .const n := rfl
+@[simp] theorem encodeIntHybridInitEpoch_var (x : α) :
+    encodeIntHybridInitEpoch (.var x) = .var (.intVar x) := rfl
+@[simp] theorem encodeIntHybridInitEpoch_add (e₁ e₂ : SharpIntExpr α) :
+    encodeIntHybridInitEpoch (.add e₁ e₂) =
+      .add (encodeIntHybridInitEpoch e₁) (encodeIntHybridInitEpoch e₂) := rfl
+@[simp] theorem encodeIntHybridInitEpoch_sub (e₁ e₂ : SharpIntExpr α) :
+    encodeIntHybridInitEpoch (.sub e₁ e₂) =
+      .sub (encodeIntHybridInitEpoch e₁) (encodeIntHybridInitEpoch e₂) := rfl
+@[simp] theorem encodeIntHybridInitEpoch_neg (e : SharpIntExpr α) :
+    encodeIntHybridInitEpoch (.neg e) = .neg (encodeIntHybridInitEpoch e) := rfl
+@[simp] theorem encodeIntHybridInitEpoch_mulLeft (k : ℤ) (e : SharpIntExpr α) :
+    encodeIntHybridInitEpoch (.mulLeft k e) = .smul k (encodeIntHybridInitEpoch e) := rfl
+@[simp] theorem encodeIntHybridInitEpoch_mulRight (e : SharpIntExpr α) (k : ℤ) :
+    encodeIntHybridInitEpoch (.mulRight e k) = .smul k (encodeIntHybridInitEpoch e) := rfl
+@[simp] theorem encodeIntHybridInitEpoch_field_year (d : SharpDateExpr α) :
+    encodeIntHybridInitEpoch (.field d .year) = (encodeDateHybridInitEpoch d).fixYmd.ymd.y := rfl
+@[simp] theorem encodeIntHybridInitEpoch_field_month (d : SharpDateExpr α) :
+    encodeIntHybridInitEpoch (.field d .month) = (encodeDateHybridInitEpoch d).fixYmd.ymd.m := rfl
+@[simp] theorem encodeIntHybridInitEpoch_field_day (d : SharpDateExpr α) :
+    encodeIntHybridInitEpoch (.field d .day) = (encodeDateHybridInitEpoch d).fixYmd.ymd.d := rfl
+
+@[simp] theorem encodeHybridInitEpoch_tt :
+    encodeHybridInitEpoch (.tt : SharpConstraint α) = .tt := rfl
+@[simp] theorem encodeHybridInitEpoch_ff :
+    encodeHybridInitEpoch (.ff : SharpConstraint α) = .ff := rfl
+@[simp] theorem encodeHybridInitEpoch_var (y : α) : encodeHybridInitEpoch (.var y) = .bvar y := rfl
+@[simp] theorem encodeHybridInitEpoch_not (c : SharpConstraint α) :
+    encodeHybridInitEpoch (.not c) = .not (encodeHybridInitEpoch c) := rfl
+@[simp] theorem encodeHybridInitEpoch_and (c₁ c₂ : SharpConstraint α) :
+    encodeHybridInitEpoch (.and c₁ c₂) =
+      .and (encodeHybridInitEpoch c₁) (encodeHybridInitEpoch c₂) := rfl
+@[simp] theorem encodeHybridInitEpoch_or (c₁ c₂ : SharpConstraint α) :
+    encodeHybridInitEpoch (.or c₁ c₂) =
+      .or (encodeHybridInitEpoch c₁) (encodeHybridInitEpoch c₂) := rfl
+@[simp] theorem encodeHybridInitEpoch_imp (c₁ c₂ : SharpConstraint α) :
+    encodeHybridInitEpoch (.imp c₁ c₂) =
+      .imp (encodeHybridInitEpoch c₁) (encodeHybridInitEpoch c₂) := rfl
+@[simp] theorem encodeHybridInitEpoch_beq (c₁ c₂ : SharpConstraint α) :
+    encodeHybridInitEpoch (.beq c₁ c₂) =
+      .biff (encodeHybridInitEpoch c₁) (encodeHybridInitEpoch c₂) := rfl
+@[simp] theorem encodeHybridInitEpoch_bne (c₁ c₂ : SharpConstraint α) :
+    encodeHybridInitEpoch (.bne c₁ c₂) =
+      .not (.biff (encodeHybridInitEpoch c₁) (encodeHybridInitEpoch c₂)) := rfl
+@[simp] theorem encodeHybridInitEpoch_cmpInt_lt (e₁ e₂ : SharpIntExpr α) :
+    encodeHybridInitEpoch (.cmpInt .lt e₁ e₂) =
+      .lt (encodeIntHybridInitEpoch e₁) (encodeIntHybridInitEpoch e₂) := rfl
+@[simp] theorem encodeHybridInitEpoch_cmpInt_eq (e₁ e₂ : SharpIntExpr α) :
+    encodeHybridInitEpoch (.cmpInt .eq e₁ e₂) =
+      .eq (encodeIntHybridInitEpoch e₁) (encodeIntHybridInitEpoch e₂) := rfl
+@[simp] theorem encodeHybridInitEpoch_cmpDate (op : SharpCmpOp) (d₁ d₂ : SharpDateExpr α) :
+    encodeHybridInitEpoch (.cmpDate op d₁ d₂) =
+      hybridCmpTerm op (encodeDateHybridInitEpoch d₁) (encodeDateHybridInitEpoch d₂) := rfl
+
 theorem alphaBetaAddPeriodTerm_eq (ab : AlphaBetaTerm V B) (pv : Period) :
     alphaBetaAddPeriodTerm ab pv =
       let α'' : LIATerm V B := .add ab.alpha (.const (12 * pv.years + pv.months))
       let β''' : LIATerm V B :=
         .add (minTerm ab.beta (.sub (dimAlphaTerm α'') (.const 1))) (.const pv.days)
-      let inRange : LIAFormula V B := validAlphaBetaFormula α'' β'''
-      let fallback := epochToAlphaBetaTerm (alphaBetaToEpochTerm α'' β''')
-      ⟨.ite inRange α'' fallback.1, .ite inRange β''' fallback.2⟩ := rfl
+      let cond := validAlphaBetaFormula α'' β'''
+      let fb := epochToAlphaBetaTerm (alphaBetaToEpochTerm α'' β''')
+      ⟨.ite cond α'' fb.1, .ite cond β''' fb.2⟩ := rfl
 
 @[simp] theorem encodeDateAlphaBeta_var (z : α) :
     encodeDateAlphaBeta (.var z) = ⟨.var (.dateAlpha z), .var (.dateBeta z)⟩ := rfl
@@ -1323,12 +1421,10 @@ theorem alphaBetaAddPeriodTerm_eq (ab : AlphaBetaTerm V B) (pv : Period) :
     encodeIntAlphaBeta (.mulRight e k) = .smul k (encodeIntAlphaBeta e) := rfl
 @[simp] theorem encodeIntAlphaBeta_field_year (d : SharpDateExpr α) :
     encodeIntAlphaBeta (.field d .year) =
-      .add (.const 2000) (.ediv (.add (encodeDateAlphaBeta d).alpha (.const 2)) 12) :=
-  rfl
+      .add (.const 2000) (.ediv (.add (encodeDateAlphaBeta d).alpha (.const 2)) 12) := rfl
 @[simp] theorem encodeIntAlphaBeta_field_month (d : SharpDateExpr α) :
     encodeIntAlphaBeta (.field d .month) =
-      .add (.emod (.add (encodeDateAlphaBeta d).alpha (.const 2)) 12) (.const 1) :=
-  rfl
+      .add (.emod (.add (encodeDateAlphaBeta d).alpha (.const 2)) 12) (.const 1) := rfl
 @[simp] theorem encodeIntAlphaBeta_field_day (d : SharpDateExpr α) :
     encodeIntAlphaBeta (.field d .day) = .add (encodeDateAlphaBeta d).beta (.const 1) := rfl
 
@@ -1338,14 +1434,11 @@ theorem alphaBetaAddPeriodTerm_eq (ab : AlphaBetaTerm V B) (pv : Period) :
 @[simp] theorem encodeBodyAlphaBeta_not (c : SharpConstraint α) :
     encodeBodyAlphaBeta (.not c) = .not (encodeBodyAlphaBeta c) := rfl
 @[simp] theorem encodeBodyAlphaBeta_and (c₁ c₂ : SharpConstraint α) :
-    encodeBodyAlphaBeta (.and c₁ c₂) =
-      .and (encodeBodyAlphaBeta c₁) (encodeBodyAlphaBeta c₂) := rfl
+    encodeBodyAlphaBeta (.and c₁ c₂) = .and (encodeBodyAlphaBeta c₁) (encodeBodyAlphaBeta c₂) := rfl
 @[simp] theorem encodeBodyAlphaBeta_or (c₁ c₂ : SharpConstraint α) :
-    encodeBodyAlphaBeta (.or c₁ c₂) =
-      .or (encodeBodyAlphaBeta c₁) (encodeBodyAlphaBeta c₂) := rfl
+    encodeBodyAlphaBeta (.or c₁ c₂) = .or (encodeBodyAlphaBeta c₁) (encodeBodyAlphaBeta c₂) := rfl
 @[simp] theorem encodeBodyAlphaBeta_imp (c₁ c₂ : SharpConstraint α) :
-    encodeBodyAlphaBeta (.imp c₁ c₂) =
-      .imp (encodeBodyAlphaBeta c₁) (encodeBodyAlphaBeta c₂) := rfl
+    encodeBodyAlphaBeta (.imp c₁ c₂) = .imp (encodeBodyAlphaBeta c₁) (encodeBodyAlphaBeta c₂) := rfl
 @[simp] theorem encodeBodyAlphaBeta_beq (c₁ c₂ : SharpConstraint α) :
     encodeBodyAlphaBeta (.beq c₁ c₂) =
       .biff (encodeBodyAlphaBeta c₁) (encodeBodyAlphaBeta c₂) := rfl
@@ -1360,13 +1453,11 @@ theorem alphaBetaAddPeriodTerm_eq (ab : AlphaBetaTerm V B) (pv : Period) :
       .eq (encodeIntAlphaBeta e₁) (encodeIntAlphaBeta e₂) := rfl
 @[simp] theorem encodeBodyAlphaBeta_cmpDate_lt (d₁ d₂ : SharpDateExpr α) :
     encodeBodyAlphaBeta (.cmpDate .lt d₁ d₂) =
-      let a := encodeDateAlphaBeta d₁
-      let b := encodeDateAlphaBeta d₂
+      let a := encodeDateAlphaBeta d₁; let b := encodeDateAlphaBeta d₂
       .or (.lt a.alpha b.alpha) (.and (.eq a.alpha b.alpha) (.lt a.beta b.beta)) := rfl
 @[simp] theorem encodeBodyAlphaBeta_cmpDate_eq (d₁ d₂ : SharpDateExpr α) :
     encodeBodyAlphaBeta (.cmpDate .eq d₁ d₂) =
-      let a := encodeDateAlphaBeta d₁
-      let b := encodeDateAlphaBeta d₂
+      let a := encodeDateAlphaBeta d₁; let b := encodeDateAlphaBeta d₂
       .and (.eq a.alpha b.alpha) (.eq a.beta b.beta) := rfl
 
 @[simp] theorem alphaBetaDateVarConstraints_nil :
@@ -1382,6 +1473,8 @@ theorem encodeAlphaBeta_eq (C : SharpConstraint α) :
 @[simp] theorem encode_naive (C : SharpConstraint α) : encode .naive C = encodeNaive C := rfl
 @[simp] theorem encode_epoch (C : SharpConstraint α) : encode .epoch C = encodeEpoch C := rfl
 @[simp] theorem encode_hybrid (C : SharpConstraint α) : encode .hybrid C = encodeHybrid C := rfl
+@[simp] theorem encode_hybridInitEpoch (C : SharpConstraint α) :
+    encode .hybridInitEpoch C = encodeHybridInitEpoch C := rfl
 @[simp] theorem encode_alphaBeta (C : SharpConstraint α) :
     encode .alphaBeta C = encodeAlphaBeta C := rfl
 

@@ -17,7 +17,7 @@ public import PaperLib.InformationTheory.Entropy.CompactGroup
 # Arıkan's Polar Butterfly, Bit-Reversal Permutation, and Measurable Automorphism
 
 This module formalizes the binary index equivalences, bit-reversal permutation `B_N`,
-Arıkan's recursive butterfly polar transform `polarTransform` (`\eqref{eq:HadamardPT}`) on an
+Arıkan's recursive butterfly polar transform `polarTransform` (Equation (7)) on an
 additive abelian group `Y`, its measurable automorphism realization `polarTransformEquiv` on
 compact-like topological Borel groups, and the MSB-first binary indexing `bitsOfFin`.
 
@@ -36,7 +36,7 @@ compact-like topological Borel groups, and the MSB-first binary indexing `bitsOf
 ## Source correspondence
 
 Corresponds to `template_ITW_2027.tex`, Sections III–V:
-- Recursive butterfly transform (`\eqref{eq:HadamardPT}`):
+- Recursive butterfly transform (Equation (7)):
   `Papers.arxiv_2610_32760.polarTransform`, `Papers.arxiv_2610_32760.polarTransformEquiv`.
 - MSB-first subchannel indexing `i ↔ b^n`: `Papers.arxiv_2610_32760.bitsOfFin`.
 -/
@@ -53,7 +53,7 @@ section BitReversalAndButterfly
 
 /-- Equivalence splitting `Fin (2 ^ (n + 1))` into high bit `Fin 2` and low `n`-bit index
 `Fin (2 ^ n)` via `(q, r) ↦ q * 2^n + r`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def splitEquiv (n : ℕ) : Fin 2 × Fin (2 ^ n) ≃ Fin (2 ^ (n + 1)) where
   toFun p := ⟨p.1.1 * 2 ^ n + p.2.1, by
     have hq : p.1.1 ≤ 1 := Nat.lt_succ_iff.mp p.1.2
@@ -88,7 +88,7 @@ theorem splitEquiv_apply (n : ℕ) (p : Fin 2 × Fin (2 ^ n)) :
 
 /-- Equivalence pairing `Fin (2 ^ n) × Fin 2` into adjacent elements `2 * j + q` of
 `Fin (2 ^ (n + 1))`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def pairEquiv (n : ℕ) : Fin (2 ^ n) × Fin 2 ≃ Fin (2 ^ (n + 1)) where
   toFun p := ⟨2 * p.1.1 + p.2.1, by
     have hj : p.1.1 < 2 ^ n := p.1.2
@@ -118,7 +118,7 @@ theorem pairEquiv_apply (n : ℕ) (p : Fin (2 ^ n) × Fin 2) :
 
 /-- Equivalence splitting `Fin (2 ^ n) ⊕ Fin (2 ^ n)` into the lower and upper halves of
 `Fin (2 ^ (n + 1))`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def halfSumEquiv (n : ℕ) : Fin (2 ^ n) ⊕ Fin (2 ^ n) ≃ Fin (2 ^ (n + 1)) where
   toFun
     | .inl r => ⟨r.1, by
@@ -162,7 +162,7 @@ theorem halfSumEquiv_inr (n : ℕ) (r : Fin (2 ^ n)) :
     (halfSumEquiv n (.inr r)).1 = 2 ^ n + r.1 := rfl
 
 /-- The bit-reversal permutation `B_N` on `Fin (2 ^ n)` (`N = 2^n`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def bitRevPerm : (n : ℕ) → Equiv.Perm (Fin (2 ^ n))
   | 0 => Equiv.refl _
   | n + 1 =>
@@ -177,8 +177,8 @@ theorem bitRevPerm_splitEquiv (n : ℕ) (q : Fin 2) (r : Fin (2 ^ n)) :
   simp [bitRevPerm]
 
 /-- Arıkan's recursive polar transform `U^N = Y^N B_N [[1, 0], [1, 1]]^{\otimes n}`
-(`\eqref{eq:HadamardPT}`) on an additive abelian group `Y`. -/
-@[expose]
+(Equation (7)) on an additive abelian group `Y`. -/
+@[expose, nolint defsWithUnderscore]
 def polarTransform {Y : Type*} [AddCommGroup Y] :
     (n : ℕ) → (Fin (2 ^ n) → Y) → (Fin (2 ^ n) → Y)
   | 0, y => y
@@ -224,7 +224,7 @@ section PolarMeasurableEquiv
 
 /-- Equivalence splitting `Fin (2 ^ n) ⊕ Fin (2 ^ n)` into even (`2j`) and odd (`2j + 1`) indices
 of `Fin (2 ^ (n + 1))`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def sumPairEquiv (n : ℕ) : Fin (2 ^ n) ⊕ Fin (2 ^ n) ≃ Fin (2 ^ (n + 1)) where
   toFun
     | .inl j => pairEquiv n (j, 0)
@@ -262,7 +262,7 @@ theorem sumPairEquiv_inr (n : ℕ) (j : Fin (2 ^ n)) :
 
 /-- Measurable equivalence splitting `Fin (2 ^ (n + 1)) → α` into adjacent pairs
 `j ↦ (f (2j), f (2j + 1))`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def pairPiMeasurableEquiv (α : Type*) [MeasurableSpace α] (n : ℕ) :
     (Fin (2 ^ (n + 1)) → α) ≃ᵐ (Fin (2 ^ n) → α × α) :=
   ((MeasurableEquiv.piCongrLeft (fun _ : Fin (2 ^ (n + 1)) ↦ α) (sumPairEquiv n)).symm.trans
@@ -298,7 +298,7 @@ theorem measurePreserving_pairPiMeasurableEquiv {α : Type*} [MeasurableSpace α
   exact h3.comp (h2.comp h1)
 
 /-- Measurable group automorphism of `Fin (2 ^ n) → Y` induced by Arıkan's polar transform. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def polarTransformEquiv (Y : Type v) [AddCommGroup Y] [TopologicalSpace Y]
     [IsTopologicalAddGroup Y] [MeasurableSpace Y] [BorelSpace Y] [SecondCountableTopology Y] :
     (n : ℕ) → (Fin (2 ^ n) → Y) ≃ᵐ (Fin (2 ^ n) → Y)
@@ -407,6 +407,7 @@ private theorem bitsOfFinTo_inv : ∀ (n : ℕ) (b : Fin n → Bool),
 
 /-- MSB-first binary expansion `Fin (2 ^ n) ≃ (Fin n → Bool)` matching the recursive tree order:
 bit `0` is `false` on `0 ≤ i < 2^{n-1}` and `true` on `2^{n-1} ≤ i < 2^n`. -/
+@[nolint defsWithUnderscore]
 def bitsOfFin (n : ℕ) : Fin (2 ^ n) ≃ (Fin n → Bool) where
   toFun := bitsOfFinTo n
   invFun := bitsOfFinInv n

@@ -18,8 +18,8 @@ import Mathlib.Analysis.MeanInequalitiesPow
 /-!
 # Preliminaries on Hilbert–Schmidt Frames, Rank-One Operators, and Auxiliary Inequalities
 
-Formalizes Section 2 (`\label{sec2}`) of Jyoti, Ruchi, and Lalit Kumar Vashisht,
-*Nagy and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames* (`arXiv:2609.22528`).
+Formalizes Section 2 of Jyoti, Ruchi, and Lalit Kumar Vashisht,
+*Nagy and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames* (`arXiv:2609.22528v2`).
 
 ## Main declarations
 
@@ -38,20 +38,20 @@ Formalizes Section 2 (`\label{sec2}`) of Jyoti, Ruchi, and Lalit Kumar Vashisht,
   `IsDualHSFrame`, `canonicalDualHSFrame`.
 - Auxiliary inequalities and Retherford stability predicates:
   `young_ineq`, `mul_le_eps_sq_add`, `rpow_mul_rpow_le_weighted`,
-  `IsPollardHildingStableSeq`, `IsNagyStableSeq`.
+  `IsPollardHildingStableSeq`, `IsNagyStableSeq`, `eq_of_literalPollardHildingStableSeq`.
 
 ## Source correspondence
 
-From `LalitKV.tex` (`arXiv:2609.22528`):
+From `LalitKV.tex` (`arXiv:2609.22528v2`):
 
-- Section 2 (`\label{sec2}`, lines 93–116): Hilbert–Schmidt trace/norm/inner-product identities
+- Section 2 (lines 93–116): Hilbert–Schmidt trace/norm/inner-product identities
   (`TauCeti.HilbertSchmidtOp.sq_norm_eq_tsum`, `TauCeti.HilbertSchmidtOp.inner_eq_tsum`,
   `ContinuousLinearMap.operatorTrace_adjoint_comp`) and rank-one tensor operator $x \otimes y$ on
   $\mathcal{K}$ with properties $(i)$–$(v)$ (`rankOneHS` and associated lemmas).
-- Definition 2.1 (`\label{eq3.2mf}`, lines 120–128): Hilbert–Schmidt frames, Parseval HS-frames,
+- Definition 2.1 (Eq. (2.1), lines 120–128): Hilbert–Schmidt frames, Parseval HS-frames,
   and HS-Bessel sequences (`IsHSFrameWithBounds`, `IsHSFrame`, `IsParsevalHSFrame`,
   `IsHSBesselWithBound`, `IsHSBessel`).
-- Lines 129–145 (`\label{fo}`): pre-frame operator $\mathcal{T}_G$ (`hsPreFrameOp`), analysis
+- Lines 129–145 (Eq. (2.2)): pre-frame operator $\mathcal{T}_G$ (`hsPreFrameOp`), analysis
   operator $\mathcal{T}_G^*$ (`hsAnalysisOp`), frame operator $\mathcal{S}_G$ (`hsFrameOp`),
   norm bounds (`opNorm_hsPreFrameOp_eq_hsAnalysisOp`, `IsHSBesselWithBound.opNorm_hsAnalysisOp_le`,
   `IsHSBesselWithBound.opNorm_hsPreFrameOp_le`), positivity/invertibility (`isPositive_hsFrameOp`,
@@ -60,11 +60,11 @@ From `LalitKV.tex` (`arXiv:2609.22528`):
 - Definition 2.2 (lines 147–153): dual HS-frames (`IsDualHSFrame` via
   `InnerProductSpace.IsDualGFramePair`) and canonical dual HS-frame (`canonicalDualHSFrame`,
   `IsHSFrameWithBounds.canonicalDualHSFrame`, `IsHSFrame.isDualHSFrame_canonicalDualHSFrame`).
-- Lemma 2.3 (`\label{L1}`, lines 157–167): Casazza–Christensen Banach-space invertibility lemma
+- Lemma 2.3 (lines 157–167): Casazza–Christensen Banach-space invertibility lemma
   (reused from `PaperLib.Analysis.NormedSpace.CasazzaChristensen`).
-- Theorem 2.4 (`\label{Young,y2}`, lines 169–177): Young's inequality (`young_ineq`) and its
+- Theorem 2.4 (Eq. (2.3), lines 169–177): Young's inequality (`young_ineq`) and its
   $\epsilon$-quadratic form (`mul_le_eps_sq_add`).
-- Theorem 2.5 (`\label{Theorem 2.8}`, lines 179–187): Hilding's power-sum inequality (reused
+- Theorem 2.5 (lines 179–187): Hilding's power-sum inequality (reused
   from `PaperLib.Analysis.GeneralizedFrame.Perturbation`,
   `Real.rpow_add_rpow_le_hildingPowerConst`).
 - Definition 2.6 (lines 191–210): Retherford's Pollard–Hilding (`IsPollardHildingStableSeq`) and
@@ -88,7 +88,8 @@ variable {𝕜 K : Type*} [RCLike 𝕜]
 /-- The rank-one Hilbert–Schmidt operator $(x \otimes y)(u) = \langle u, y \rangle x$ on $K$,
 realized as `TauCeti.HilbertSchmidtOp.rankOne y x` (since Mathlib's `⟪y, u⟫_𝕜` is linear in $u$ and
 conjugate-linear in $y$). -/
-@[expose] noncomputable def rankOneHS (x y : K) : TauCeti.HilbertSchmidtOp 𝕜 K K :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def rankOneHS (x y : K) : TauCeti.HilbertSchmidtOp 𝕜 K K :=
   TauCeti.HilbertSchmidtOp.rankOne y x
 
 /-- Definitional formula for `rankOneHS`. -/
@@ -185,6 +186,7 @@ variable {𝕜 H K ι : Type*} [RCLike 𝕜]
 
 /-- A family `G : ι → H →L[𝕜] TauCeti.HilbertSchmidtOp 𝕜 K K` is an HS-Bessel sequence with bound
 `B` if `0 ≤ B` and `∑' i, ‖G i x‖ ^ 2 ≤ B * ‖x‖ ^ 2` for every `x : H`. -/
+@[nolint defsWithUnderscore]
 abbrev IsHSBesselWithBound (G : ι → H →L[𝕜] TauCeti.HilbertSchmidtOp 𝕜 K K) (B : ℝ) : Prop :=
   InnerProductSpace.IsGBesselWithBound (K := fun _ : ι ↦ TauCeti.HilbertSchmidtOp 𝕜 K K) G B
 
@@ -201,6 +203,7 @@ theorem isHSBesselWithBound_iff :
   InnerProductSpace.isGBesselWithBound_iff
 
 /-- A family `G` is an HS-Bessel sequence if it admits some HS-Bessel bound `B`. -/
+@[nolint defsWithUnderscore]
 abbrev IsHSBessel (G : ι → H →L[𝕜] TauCeti.HilbertSchmidtOp 𝕜 K K) : Prop :=
   InnerProductSpace.IsGBessel (K := fun _ : ι ↦ TauCeti.HilbertSchmidtOp 𝕜 K K) G
 
@@ -218,6 +221,7 @@ theorem isHSBessel_iff :
 /-- A family `G : ι → H →L[𝕜] TauCeti.HilbertSchmidtOp 𝕜 K K` is an HS-frame for `H` with
 respect to `K` with frame bounds `A, B > 0` if
 `A * ‖x‖ ^ 2 ≤ ∑' i, ‖G i x‖ ^ 2 ≤ B * ‖x‖ ^ 2` for every `x : H`. -/
+@[nolint defsWithUnderscore]
 abbrev IsHSFrameWithBounds (G : ι → H →L[𝕜] TauCeti.HilbertSchmidtOp 𝕜 K K) (A B : ℝ) : Prop :=
   InnerProductSpace.IsGFrameWithBounds (K := fun _ : ι ↦ TauCeti.HilbertSchmidtOp 𝕜 K K) G A B
 
@@ -253,6 +257,7 @@ theorem IsHSFrameWithBounds.isHSBesselWithBound (hG : IsHSFrameWithBounds G A B)
   InnerProductSpace.IsGFrameWithBounds.isGBesselWithBound hG
 
 /-- A family `G` is an HS-frame for `H` with respect to `K` if it admits positive frame bounds. -/
+@[nolint defsWithUnderscore]
 abbrev IsHSFrame (G : ι → H →L[𝕜] TauCeti.HilbertSchmidtOp 𝕜 K K) : Prop :=
   InnerProductSpace.IsGFrame (K := fun _ : ι ↦ TauCeti.HilbertSchmidtOp 𝕜 K K) G
 
@@ -272,6 +277,7 @@ theorem IsHSFrameWithBounds.isHSFrame (hG : IsHSFrameWithBounds G A B) : IsHSFra
   InnerProductSpace.IsGFrameWithBounds.isGFrame hG
 
 /-- A Parseval HS-frame is an HS-frame with bounds `A = B = 1`. -/
+@[nolint defsWithUnderscore]
 abbrev IsParsevalHSFrame (G : ι → H →L[𝕜] TauCeti.HilbertSchmidtOp 𝕜 K K) : Prop :=
   InnerProductSpace.IsParsevalGFrame (K := fun _ : ι ↦ TauCeti.HilbertSchmidtOp 𝕜 K K) G
 
@@ -288,6 +294,7 @@ theorem isParsevalHSFrame_iff :
 
 /-- The analysis operator `𝒯_G* : H →L[𝕜] lp (fun _ : ι ↦ TauCeti.HilbertSchmidtOp 𝕜 K K) 2`
 sending `x` to `i ↦ G i x`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev hsAnalysisOp (G : ι → H →L[𝕜] TauCeti.HilbertSchmidtOp 𝕜 K K) :
     H →L[𝕜] lp (fun _ : ι ↦ TauCeti.HilbertSchmidtOp 𝕜 K K) 2 :=
   InnerProductSpace.gAnalysisCLM G
@@ -318,6 +325,7 @@ variable {𝕜 H K ι : Type*} [RCLike 𝕜]
 /-- The pre-frame (synthesis) operator
 `𝒯_G : lp (fun _ : ι ↦ TauCeti.HilbertSchmidtOp 𝕜 K K) 2 →L[𝕜] H`, sending `{A_i}` to
 `∑' i, (G i).adjoint (A i)`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev hsPreFrameOp (G : ι → H →L[𝕜] TauCeti.HilbertSchmidtOp 𝕜 K K) :
     lp (fun _ : ι ↦ TauCeti.HilbertSchmidtOp 𝕜 K K) 2 →L[𝕜] H :=
   InnerProductSpace.gSynthesisCLM G
@@ -347,6 +355,7 @@ theorem IsHSBesselWithBound.opNorm_hsPreFrameOp_le (hG : IsHSBesselWithBound G B
 
 /-- The HS-frame operator `𝒮_G = 𝒯_G ∘L 𝒯_G* : H →L[𝕜] H`, sending `x` to
 `∑' i, (G i).adjoint (G i x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev hsFrameOp (G : ι → H →L[𝕜] TauCeti.HilbertSchmidtOp 𝕜 K K) : H →L[𝕜] H :=
   InnerProductSpace.gFrameCLM G
 
@@ -404,6 +413,7 @@ theorem IsHSFrame.hasSum_decomposition_left (hG : IsHSFrame G) (x : H) :
 
 /-- `Gtilde` is a dual HS-frame of an HS-frame `G` if both are HS-frames and
 `∑' i, (G i).adjoint (Gtilde i x) = ∑' i, (Gtilde i).adjoint (G i x) = x` for all `x : H`. -/
+@[nolint defsWithUnderscore]
 abbrev IsDualHSFrame (G Gtilde : ι → H →L[𝕜] TauCeti.HilbertSchmidtOp 𝕜 K K) : Prop :=
   InnerProductSpace.IsDualGFramePair
     (K := fun _ : ι ↦ TauCeti.HilbertSchmidtOp 𝕜 K K) G Gtilde
@@ -442,6 +452,7 @@ theorem IsDualHSFrame.hasSum_left (h : IsDualHSFrame G Gtilde) (x : H) :
   InnerProductSpace.IsDualGFramePair.hasSum_left h x
 
 /-- Canonical dual HS-frame `i ↦ (G i).comp (Ring.inverse (hsFrameOp G))`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev canonicalDualHSFrame
     (G : ι → H →L[𝕜] TauCeti.HilbertSchmidtOp 𝕜 K K) (i : ι) :
     H →L[𝕜] TauCeti.HilbertSchmidtOp 𝕜 K K :=
@@ -511,12 +522,17 @@ theorem rpow_mul_rpow_le_weighted {α β u v : ℝ} (hα : 0 < α) (hβ : 0 < β
   Real.geom_mean_le_arith_mean2_weighted hα.le hβ.le hu hv hαβ
 
 /-- Retherford's Pollard–Hilding stability condition for two sequences `x, y : ℕ → X` in a normed
-space `X`. -/
+space `X`: there exist `k > 0` and constants `lam1, lam2 ∈ [0, min 1 (2 ^ (k - 1)))` such that
+`‖∑ i ∈ Finset.range n, a i • (x i - y i)‖ ≤`
+`(lam1 * ‖∑ i ∈ Finset.range n, a i • x i‖ ^ k +`
+`lam2 * ‖∑ i ∈ Finset.range n, a i • y i‖ ^ k) ^ (1 / k)`
+for all `n : ℕ` and scalar coefficients `a : ℕ → 𝕜`. -/
+@[nolint defsWithUnderscore]
 abbrev IsPollardHildingStableSeq {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X]
     (x y : ℕ → X) : Prop :=
-  ∀ k : ℝ, 0 < k → ∃ lam1 lam2 : ℝ,
-    0 ≤ lam1 ∧ lam1 < min 1 ((2 : ℝ) ^ (1 - 1 / k)) ∧
-    0 ≤ lam2 ∧ lam2 < min 1 ((2 : ℝ) ^ (1 - 1 / k)) ∧
+  ∃ k : ℝ, 0 < k ∧ ∃ lam1 lam2 : ℝ,
+    0 ≤ lam1 ∧ lam1 < min 1 ((2 : ℝ) ^ (k - 1)) ∧
+    0 ≤ lam2 ∧ lam2 < min 1 ((2 : ℝ) ^ (k - 1)) ∧
     ∀ (n : ℕ) (a : ℕ → 𝕜),
       ‖∑ i ∈ Finset.range n, a i • (x i - y i)‖ ≤
         (lam1 * ‖∑ i ∈ Finset.range n, a i • x i‖ ^ k +
@@ -526,9 +542,9 @@ abbrev IsPollardHildingStableSeq {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGr
 theorem isPollardHildingStableSeq_def {𝕜 X : Type*} [RCLike 𝕜]
     [NormedAddCommGroup X] [NormedSpace 𝕜 X] (x y : ℕ → X) :
     IsPollardHildingStableSeq (𝕜 := 𝕜) x y =
-      (∀ k : ℝ, 0 < k → ∃ lam1 lam2 : ℝ,
-        0 ≤ lam1 ∧ lam1 < min 1 ((2 : ℝ) ^ (1 - 1 / k)) ∧
-        0 ≤ lam2 ∧ lam2 < min 1 ((2 : ℝ) ^ (1 - 1 / k)) ∧
+      (∃ k : ℝ, 0 < k ∧ ∃ lam1 lam2 : ℝ,
+        0 ≤ lam1 ∧ lam1 < min 1 ((2 : ℝ) ^ (k - 1)) ∧
+        0 ≤ lam2 ∧ lam2 < min 1 ((2 : ℝ) ^ (k - 1)) ∧
         ∀ (n : ℕ) (a : ℕ → 𝕜),
           ‖∑ i ∈ Finset.range n, a i • (x i - y i)‖ ≤
             (lam1 * ‖∑ i ∈ Finset.range n, a i • x i‖ ^ k +
@@ -536,6 +552,7 @@ theorem isPollardHildingStableSeq_def {𝕜 X : Type*} [RCLike 𝕜]
 
 /-- Retherford's Nagy stability condition for two sequences `x, y : ℕ → X` in a normed space `X`.
 -/
+@[nolint defsWithUnderscore]
 abbrev IsNagyStableSeq {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X]
     (x y : ℕ → X) : Prop :=
   ∃ lam mu nu : ℝ,
@@ -559,6 +576,108 @@ theorem isNagyStableSeq_def {𝕜 X : Type*} [RCLike 𝕜]
             lam * ‖∑ i ∈ Finset.range n, a i • x i‖ ^ 2 +
               mu * ‖∑ i ∈ Finset.range n, a i • x i‖ * ‖∑ i ∈ Finset.range n, a i • y i‖ +
               nu * ‖∑ i ∈ Finset.range n, a i • y i‖ ^ 2) := rfl
+
+example : ∃ x y : ℕ → ℝ, x ≠ y ∧
+    IsPollardHildingStableSeq (𝕜 := ℝ) x y ∧ IsNagyStableSeq (𝕜 := ℝ) x y := by
+  refine ⟨fun _ ↦ (1 : ℝ), fun _ ↦ (2 : ℝ), ?_, ?_, ?_⟩
+  · intro h
+    have h0 := congrFun h 0
+    norm_num at h0
+  · refine ⟨1, zero_lt_one, 0, 3 / 4, le_rfl, by norm_num, by norm_num, by norm_num, fun n a ↦ ?_⟩
+    simp only [smul_eq_mul, mul_one, ← Finset.sum_mul, div_one, Real.rpow_one, zero_mul, zero_add]
+    rw [show (1 : ℝ) - 2 = -1 by norm_num, mul_neg_one, norm_neg, Real.norm_eq_abs,
+      Real.norm_eq_abs, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+    linarith [abs_nonneg (∑ i ∈ Finset.range n, a i)]
+  · refine ⟨0, 0, 1 / 2, le_rfl, by norm_num, by norm_num, by norm_num, le_rfl, by norm_num,
+      fun n a ↦ ?_⟩
+    simp only [smul_eq_mul, mul_one, ← Finset.sum_mul, zero_mul, zero_add]
+    rw [show (1 : ℝ) - 2 = -1 by norm_num, mul_neg_one, norm_neg, Real.norm_eq_abs,
+      Real.norm_eq_abs, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+    nlinarith [sq_nonneg |∑ i ∈ Finset.range n, a i|]
+
+/-- The literal wording of Definition 2.6 in `LalitKV.tex`—quantifying universally over `k > 0`
+with upper threshold `min 1 (2 ^ (1 - 1 / k))`—forces `x = y`: as `k → 0⁺`, the threshold
+`2 ^ (1 - 1 / k)` tends to `0` super-exponentially. -/
+theorem eq_of_literalPollardHildingStableSeq
+    {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X]
+    {x y : ℕ → X}
+    (h : ∀ k : ℝ, 0 < k → ∃ lam1 lam2 : ℝ,
+      0 ≤ lam1 ∧ lam1 < min 1 ((2 : ℝ) ^ (1 - 1 / k)) ∧
+      0 ≤ lam2 ∧ lam2 < min 1 ((2 : ℝ) ^ (1 - 1 / k)) ∧
+      ∀ (n : ℕ) (a : ℕ → 𝕜),
+        ‖∑ i ∈ Finset.range n, a i • (x i - y i)‖ ≤
+          (lam1 * ‖∑ i ∈ Finset.range n, a i • x i‖ ^ k +
+            lam2 * ‖∑ i ∈ Finset.range n, a i • y i‖ ^ k) ^ (1 / k)) :
+    x = y := by
+  ext m
+  by_contra hm
+  have hpos : 0 < ‖x m - y m‖ := norm_sub_pos_iff.mpr hm
+  set M : ℝ := max ‖x m‖ ‖y m‖ + 1
+  have hM0 : 0 < M := by positivity
+  obtain ⟨N, hN⟩ := exists_pow_lt_of_lt_one (div_pos hpos hM0) (by norm_num : (1 / 2 : ℝ) < 1)
+  have hNM : (1 / 2 : ℝ) ^ N * M < ‖x m - y m‖ := (lt_div_iff₀ hM0).mp hN
+  set k : ℝ := 1 / ((N : ℝ) + 3)
+  have hk0 : 0 < k := by positivity
+  have hk1 : 1 / k = (N : ℝ) + 3 := by simp [k]
+  obtain ⟨lam1, lam2, hlam1_0, hlam1_lt, hlam2_0, hlam2_lt, hineq⟩ := h k hk0
+  have hlam1_b : lam1 ≤ (2 : ℝ) ^ (-(N : ℝ) - 2) := by
+    have hlt := lt_of_lt_of_le hlam1_lt (min_le_right _ _)
+    rw [hk1, show (1 : ℝ) - ((N : ℝ) + 3) = -(N : ℝ) - 2 by ring] at hlt
+    exact hlt.le
+  have hlam2_b : lam2 ≤ (2 : ℝ) ^ (-(N : ℝ) - 2) := by
+    have hlt := lt_of_lt_of_le hlam2_lt (min_le_right _ _)
+    rw [hk1, show (1 : ℝ) - ((N : ℝ) + 3) = -(N : ℝ) - 2 by ring] at hlt
+    exact hlt.le
+  have hsingle := hineq (m + 1) (fun i ↦ if i = m then (1 : 𝕜) else 0)
+  have hsum_xy : ∑ i ∈ Finset.range (m + 1),
+      (if i = m then (1 : 𝕜) else 0) • (x i - y i) = x m - y m := by
+    simp [Finset.mem_range]
+  have hsum_x : ∑ i ∈ Finset.range (m + 1),
+      (if i = m then (1 : 𝕜) else 0) • x i = x m := by
+    simp [Finset.mem_range]
+  have hsum_y : ∑ i ∈ Finset.range (m + 1),
+      (if i = m then (1 : 𝕜) else 0) • y i = y m := by
+    simp [Finset.mem_range]
+  rw [hsum_xy, hsum_x, hsum_y] at hsingle
+  have hxM : ‖x m‖ ^ k ≤ M ^ k :=
+    Real.rpow_le_rpow (norm_nonneg _)
+      (le_trans (le_max_left _ _) (le_add_of_nonneg_right zero_le_one)) hk0.le
+  have hyM : ‖y m‖ ^ k ≤ M ^ k :=
+    Real.rpow_le_rpow (norm_nonneg _)
+      (le_trans (le_max_right _ _) (le_add_of_nonneg_right zero_le_one)) hk0.le
+  have hbase : lam1 * ‖x m‖ ^ k + lam2 * ‖y m‖ ^ k ≤ (2 : ℝ) ^ (-(N : ℝ) - 1) * M ^ k := by
+    have h1 : lam1 * ‖x m‖ ^ k ≤ (2 : ℝ) ^ (-(N : ℝ) - 2) * M ^ k :=
+      mul_le_mul hlam1_b hxM (Real.rpow_nonneg (norm_nonneg _) _) (by positivity)
+    have h2 : lam2 * ‖y m‖ ^ k ≤ (2 : ℝ) ^ (-(N : ℝ) - 2) * M ^ k :=
+      mul_le_mul hlam2_b hyM (Real.rpow_nonneg (norm_nonneg _) _) (by positivity)
+    have htwo : (2 : ℝ) ^ (-(N : ℝ) - 2) + (2 : ℝ) ^ (-(N : ℝ) - 2) =
+        (2 : ℝ) ^ (-(N : ℝ) - 1) := by
+      have hsplit : (-(N : ℝ) - 1) = (-(N : ℝ) - 2) + 1 := by ring
+      rw [hsplit, Real.rpow_add (by norm_num), Real.rpow_one]
+      ring
+    calc lam1 * ‖x m‖ ^ k + lam2 * ‖y m‖ ^ k
+        ≤ (2 : ℝ) ^ (-(N : ℝ) - 2) * M ^ k + (2 : ℝ) ^ (-(N : ℝ) - 2) * M ^ k :=
+          add_le_add h1 h2
+      _ = ((2 : ℝ) ^ (-(N : ℝ) - 2) + (2 : ℝ) ^ (-(N : ℝ) - 2)) * M ^ k := by ring
+      _ = (2 : ℝ) ^ (-(N : ℝ) - 1) * M ^ k := by rw [htwo]
+  have hrpow : (lam1 * ‖x m‖ ^ k + lam2 * ‖y m‖ ^ k) ^ (1 / k) ≤
+      ((2 : ℝ) ^ (-(N : ℝ) - 1) * M ^ k) ^ ((N : ℝ) + 3) := by
+    rw [hk1]
+    exact Real.rpow_le_rpow (by positivity) hbase (by positivity)
+  have hrhs : ((2 : ℝ) ^ (-(N : ℝ) - 1) * M ^ k) ^ ((N : ℝ) + 3) ≤ (1 / 2 : ℝ) ^ N * M := by
+    rw [Real.mul_rpow (by positivity) (by positivity),
+      ← Real.rpow_mul hM0.le, show k * ((N : ℝ) + 3) = 1 by dsimp [k]; field_simp,
+      Real.rpow_one, ← Real.rpow_mul (by norm_num)]
+    have hexp : (-(N : ℝ) - 1) * ((N : ℝ) + 3) ≤ -(N : ℝ) := by
+      have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+      nlinarith
+    have hpow2 : (2 : ℝ) ^ ((-(N : ℝ) - 1) * ((N : ℝ) + 3)) ≤ (2 : ℝ) ^ (-(N : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) hexp
+    have hpowhalf : (2 : ℝ) ^ (-(N : ℝ)) = (1 / 2 : ℝ) ^ N := by
+      rw [Real.rpow_neg (by norm_num), Real.rpow_natCast, inv_eq_one_div, one_div_pow]
+    rw [hpowhalf] at hpow2
+    exact mul_le_mul_of_nonneg_right hpow2 hM0.le
+  linarith
 
 end InequalitiesAndSequenceStability
 

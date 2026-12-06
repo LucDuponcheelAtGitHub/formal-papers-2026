@@ -37,15 +37,14 @@ eigenproblem `K U = λ̃ M U` from Section 2 of Sun, Li, Lin, and Lyu (`arXiv:26
 
 ## Source correspondence
 
-- `main_arxiv.tex` (`\eqref{eq:K_Q_block_form}`–
-  `\eqref{eq:discrete_gevp}`, `\eqref{eq:null_space_U0}`–`\eqref{thm:discrete_divergence_free}`).
+- `main_arxiv.tex` (Eqs. (2.13)–(2.16), Eq. (2.17)–Theorem 2.1).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Finset BigOperators
 open scoped ComplexOrder
@@ -57,19 +56,20 @@ section ModeOperatorsDefs
 variable {ι : Type*} [DecidableEq ι]
 
 /-- Diagonal wave-number operator `Q_c = diag(q_{ξ, c})` for component `c ∈ {0, 1, 2}`
-(`\eqref{eq:K_Q_block_form}`). -/
+(Eq. (2.13)). -/
+@[nolint defsWithUnderscore]
 def diagWaveBlock (q : ι → Fin 3 → ℝ) (c : Fin 3) : Matrix ι ι ℂ :=
   Matrix.diagonal fun ξ ↦ (q ξ c : ℂ)
 
 /-- Definitional expansion of `diagWaveBlock`. -/
 theorem diagWaveBlock_def (q : ι → Fin 3 → ℝ) (c : Fin 3) :
-    diagWaveBlock q c = Matrix.diagonal fun ξ ↦ (q ξ c : ℂ) :=
+    diagWaveBlock q c = Matrix.diagonal fun ξ ↦ (q ξ c : ℂ) := by
   rfl
 
 @[simp]
 theorem diagWaveBlock_apply (q : ι → Fin 3 → ℝ) (c : Fin 3) (ξ₁ ξ₂ : ι) :
-    diagWaveBlock q c ξ₁ ξ₂ = if ξ₁ = ξ₂ then (q ξ₁ c : ℂ) else 0 :=
-  Matrix.diagonal_apply _ ξ₁ ξ₂
+    diagWaveBlock q c ξ₁ ξ₂ = if ξ₁ = ξ₂ then (q ξ₁ c : ℂ) else 0 := by
+  exact Matrix.diagonal_apply _ ξ₁ ξ₂
 
 /-- `Q_c^* = Q_c` because `q_{ξ, c} ∈ ℝ`. -/
 @[simp]
@@ -83,40 +83,48 @@ theorem diagWaveBlock_conjTranspose (q : ι → Fin 3 → ℝ) (c : Fin 3) :
   · simp [h, Ne.symm h]
 
 /-- Global Fourier stiffness matrix `K ∈ ℂ^{3N_F × 3N_F}` acting modewise via
-`Q_ξ^* Q_ξ` (`\eqref{eq:K_Q_block_form}`). -/
+`Q_ξ^* Q_ξ` (Eq. (2.13)). -/
+@[nolint defsWithUnderscore]
 def stiffnessMatrix (q : ι → Fin 3 → ℝ) : Matrix (Fin 3 × ι) (Fin 3 × ι) ℂ :=
   Matrix.of fun ⟨c₁, ξ₁⟩ ⟨c₂, ξ₂⟩ ↦
     if ξ₁ = ξ₂ then ((curlSymbol (q ξ₁))ᴴ * curlSymbol (q ξ₁)) c₁ c₂ else 0
 
 theorem stiffnessMatrix_apply (q : ι → Fin 3 → ℝ) (c₁ c₂ : Fin 3) (ξ₁ ξ₂ : ι) :
     stiffnessMatrix q (c₁, ξ₁) (c₂, ξ₂) =
-      if ξ₁ = ξ₂ then ((curlSymbol (q ξ₁))ᴴ * curlSymbol (q ξ₁)) c₁ c₂ else 0 :=
+      if ξ₁ = ξ₂ then ((curlSymbol (q ξ₁))ᴴ * curlSymbol (q ξ₁)) c₁ c₂ else 0 := by
   rfl
 
 /-- Discrete gradient operator `G = [Q_1; Q_2; Q_3] ∈ ℂ^{3N_F × N_F}`
-(`\eqref{eq:null_space_U0}`). -/
+(Eq. (2.17)). -/
+@[nolint defsWithUnderscore]
 def discreteGrad (q : ι → Fin 3 → ℝ) : Matrix (Fin 3 × ι) ι ℂ :=
   Matrix.of fun ⟨c, ξ₁⟩ ξ₂ ↦ if ξ₁ = ξ₂ then (q ξ₁ c : ℂ) else 0
 
 @[simp]
 theorem discreteGrad_apply (q : ι → Fin 3 → ℝ) (c : Fin 3) (ξ₁ ξ₂ : ι) :
-    discreteGrad q (c, ξ₁) ξ₂ = if ξ₁ = ξ₂ then (q ξ₁ c : ℂ) else 0 :=
+    discreteGrad q (c, ξ₁) ξ₂ = if ξ₁ = ξ₂ then (q ξ₁ c : ℂ) else 0 := by
   rfl
 
 /-- Global discrete curl operator `Q ∈ ℂ^{3N_F × 3N_F}` acting modewise through `Q_ξ`
-(`\eqref{eq:discrete_operator}`). -/
+(Eq. (2.18)). -/
+@[nolint defsWithUnderscore]
 def discreteCurl (q : ι → Fin 3 → ℝ) : Matrix (Fin 3 × ι) (Fin 3 × ι) ℂ :=
   Matrix.of fun ⟨c₁, ξ₁⟩ ⟨c₂, ξ₂⟩ ↦ if ξ₁ = ξ₂ then curlSymbol (q ξ₁) c₁ c₂ else 0
 
 @[simp]
 theorem discreteCurl_apply (q : ι → Fin 3 → ℝ) (c₁ c₂ : Fin 3) (ξ₁ ξ₂ : ι) :
-    discreteCurl q (c₁, ξ₁) (c₂, ξ₂) = if ξ₁ = ξ₂ then curlSymbol (q ξ₁) c₁ c₂ else 0 :=
+    discreteCurl q (c₁, ξ₁) (c₂, ξ₂) = if ξ₁ = ξ₂ then curlSymbol (q ξ₁) c₁ c₂ else 0 := by
   rfl
 
 /-- Global discrete divergence operator `D = G^* ∈ ℂ^{N_F × 3N_F}`
-(`\eqref{eq:discrete_operator}`). -/
+(Eq. (2.18)). -/
+@[nolint defsWithUnderscore]
 def discreteDiv (q : ι → Fin 3 → ℝ) : Matrix ι (Fin 3 × ι) ℂ :=
   (discreteGrad q)ᴴ
+
+theorem discreteDiv_eq_conjTranspose_discreteGrad (q : ι → Fin 3 → ℝ) :
+    discreteDiv q = (discreteGrad q)ᴴ := by
+  rfl
 
 @[simp]
 theorem discreteDiv_apply (q : ι → Fin 3 → ℝ) (ξ₁ : ι) (c : Fin 3) (ξ₂ : ι) :
@@ -139,7 +147,7 @@ theorem diagWaveBlock_comm (q : ι → Fin 3 → ℝ) (c₁ c₂ : Fin 3) :
   · ring
   · rfl
 
-/-- Component-wise `(c₁, c₂)` block formula for `K` matching `\eqref{eq:K_Q_block_form}`:
+/-- Component-wise `(c₁, c₂)` block formula for `K` matching Eq. (2.13):
 `K = [[Q_2^2 + Q_3^2, -Q_1 Q_2, -Q_1 Q_3], [-Q_1 Q_2, Q_1^2 + Q_3^2, -Q_2 Q_3],
       [-Q_1 Q_3, -Q_2 Q_3, Q_1^2 + Q_2^2]]`. -/
 theorem stiffnessMatrix_block_eq (q : ι → Fin 3 → ℝ) (c₁ c₂ : Fin 3) :
@@ -163,7 +171,7 @@ theorem stiffnessMatrix_block_eq (q : ι → Fin 3 → ℝ) (c₁ c₂ : Fin 3) 
   · fin_cases c₁ <;> fin_cases c₂ <;>
       simp [stiffnessMatrix_apply, diagWaveBlock, sq, Matrix.diagonal_mul_diagonal, hξ]
 
-/-- Factorized stiffness identity `K = Q^* Q` (`\eqref{eq:double_curl_operator}`). -/
+/-- Factorized stiffness identity `K = Q^* Q` (Eq. (2.19)). -/
 theorem stiffnessMatrix_eq_conjTranspose_curl_mul_curl (q : ι → Fin 3 → ℝ) :
     stiffnessMatrix q = (discreteCurl q)ᴴ * discreteCurl q := by
   ext ⟨c₁, ξ₁⟩ ⟨c₂, ξ₂⟩
@@ -180,7 +188,7 @@ theorem stiffnessMatrix_eq_conjTranspose_curl_mul_curl (q : ι → Fin 3 → ℝ
       simp [hξ]
     · simp [h1]
 
-/-- Discrete curl-gradient exactness `Q G = 0` (`\eqref{eq:discrete_operator_identity_1}`). -/
+/-- Discrete curl-gradient exactness `Q G = 0` (Eq. (2.20)). -/
 theorem discreteCurl_mul_discreteGrad (q : ι → Fin 3 → ℝ) :
     discreteCurl q * discreteGrad q = 0 := by
   ext ⟨c, ξ₁⟩ ξ₂
@@ -197,7 +205,7 @@ theorem discreteCurl_mul_discreteGrad (q : ι → Fin 3 → ℝ) :
     · simp [h1]
 
 /-- Discrete divergence-adjoint-curl exactness `D Q^* = 0`
-(`\eqref{eq:discrete_operator_identity_1}`). -/
+(Eq. (2.20)). -/
 theorem discreteDiv_mul_conjTranspose_discreteCurl (q : ι → Fin 3 → ℝ) :
     discreteDiv q * (discreteCurl q)ᴴ = 0 := by
   have h := congrArg Matrix.conjTranspose (discreteCurl_mul_discreteGrad q)
@@ -290,7 +298,7 @@ theorem ker_stiffnessMatrix_eq_range_discreteGrad
 /-- **Theorem 2.1**: Every eigenvector `U` of the discrete
 generalized eigenvalue problem `K U = λ̃ M U` with nonzero eigenvalue `λ̃ ≠ 0` (in particular
 `λ̃ > 0`) satisfies the mass-weighted discrete divergence constraint `D M U = G^* M U = 0`
-(`\eqref{eq:discrete_operator_identity_2}`). -/
+(Eq. (2.21)). -/
 theorem thm_discrete_divergence_free
     (q : ι → Fin 3 → ℝ) (M : Matrix (Fin 3 × ι) (Fin 3 × ι) ℂ)
     (U : Fin 3 × ι → ℂ) (lam : ℂ) (hlam : lam ≠ 0)
@@ -319,24 +327,39 @@ end ModeOperatorsAlgebra
 section PseudospectralMass
 
 /-- Block-diagonal grid permittivity operator `𝒟_ℰ ∈ ℂ^{3N_F × 3N_F}` evaluated at the 6D tensor
-grid points `x_m` (`\eqref{eq:pseudospectral_mass_blocks}`). -/
+grid points `x_m` (Eq. (2.14)). -/
+@[nolint defsWithUnderscore]
 noncomputable def gridPermittivityMatrix
     (N : ℕ) (T : Fin 6 → ℝ) (E : (Fin 6 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ) :
     Matrix (Fin 3 × GridPointIdx N) (Fin 3 × GridPointIdx N) ℂ :=
   Matrix.of fun ⟨c₁, m₁⟩ ⟨c₂, m₂⟩ ↦
     if m₁ = m₂ then (E (gridPoint6D T N m₁) c₁ c₂ : ℂ) else 0
 
+theorem gridPermittivityMatrix_def
+    (N : ℕ) (T : Fin 6 → ℝ) (E : (Fin 6 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ) :
+    gridPermittivityMatrix N T E = Matrix.of fun ⟨c₁, m₁⟩ ⟨c₂, m₂⟩ ↦
+      if m₁ = m₂ then (E (gridPoint6D T N m₁) c₁ c₂ : ℂ) else 0 := by
+  rfl
+
 /-- Block 6D discrete Fourier transform `I_3 ⊗ ℱ_N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def blockDft6D (N : ℕ) :
     Matrix (Fin 3 × FourierModeIdx N) (Fin 3 × GridPointIdx N) ℂ :=
   Matrix.of fun ⟨c₁, j⟩ ⟨c₂, m⟩ ↦ if c₁ = c₂ then dft6D N j m else 0
 
 /-- Pseudospectral mass matrix `M = (I_3 ⊗ ℱ_N) 𝒟_ℰ (I_3 ⊗ ℱ_N)^*`
-(`\eqref{eq:pseudospectral_mass_blocks}`). -/
+(Eq. (2.14)). -/
+@[nolint defsWithUnderscore]
 noncomputable def pseudospectralMass
     (N : ℕ) (T : Fin 6 → ℝ) (E : (Fin 6 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ) :
     Matrix (Fin 3 × FourierModeIdx N) (Fin 3 × FourierModeIdx N) ℂ :=
   blockDft6D N * gridPermittivityMatrix N T E * (blockDft6D N)ᴴ
+
+theorem pseudospectralMass_def
+    (N : ℕ) (T : Fin 6 → ℝ) (E : (Fin 6 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ) :
+    pseudospectralMass N T E =
+      blockDft6D N * gridPermittivityMatrix N T E * (blockDft6D N)ᴴ := by
+  rfl
 
 theorem blockDft6D_mul_conjTranspose_self (N : ℕ) (hN : 0 < N) :
     blockDft6D N * (blockDft6D N)ᴴ = 1 := by
@@ -393,7 +416,7 @@ theorem blockDft6D_conjTranspose_mul_self (N : ℕ) (hN : 0 < N) :
     · simp
 
 /-- Each `(c₁, c₂)` block of `M` equals `ℱ_N D_ℰ^{(c₁, c₂)} ℱ_N^*`
-(`\eqref{eq:pseudospectral_mass_blocks}`). -/
+(Eq. (2.14)). -/
 theorem pseudospectralMass_block_eq
     (N : ℕ) (T : Fin 6 → ℝ) (E : (Fin 6 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ) (c₁ c₂ : Fin 3) :
     (Matrix.of fun j₁ j₂ ↦ pseudospectralMass N T E (c₁, j₁) (c₂, j₂)) =

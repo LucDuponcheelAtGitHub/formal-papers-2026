@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yeonseok Lee, "Separation Logic for
-   Verifying Physical Collisions of CNC Programs", arXiv:2605.10437,
+   Verifying Physical Collisions of CNC Programs", arXiv:2605.10437v1,
    https://arxiv.org/abs/2605.10437. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Tauto
 
 This module formalizes the discrete 3D spatial geometry of Sections 3 and 4 of
 Yeonseok Lee, *"Separation Logic for Verifying Physical Collisions of CNC Programs"*
-(`arXiv:2605.10437`, `main.tex`).
+(`arXiv:2605.10437v1`, `main.tex`).
 
 ## Main definitions
 
@@ -878,5 +878,10 @@ theorem tool_subset_expandedTool (tool : Finset Voxel) (ε : ℕ) :
   intro c hc
   rw [expandedTool, mem_minkowskiSum_iff]
   exact ⟨c, hc, 0, zero_mem_safetyBox ε, add_zero c⟩
+
+attribute [nolint defsWithUnderscore]
+  Voxel chebyshevNorm safetyBox voxelMin voxelMax pathBox bresenhamStep bresenhamAux
+  bresenhamDrive bresenham3DList pathLin gridScale1D gridScale gridScaleFinset minkowskiSum
+  sweptVolume expandedTool
 
 end Papers.arxiv_2605_10437

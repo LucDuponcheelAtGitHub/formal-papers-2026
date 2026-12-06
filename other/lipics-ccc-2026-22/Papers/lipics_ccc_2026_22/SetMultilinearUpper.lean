@@ -1006,7 +1006,7 @@ theorem theorem_balanced_chain_to_smabp {X F : Type*} {N : ℕ} [Fintype X] [Dec
 
 /-- **Section 5.5 (tight `N = n^{Θ(1)}` characterization)**: for even `n = |X| ≥ 2`, block size
 `N = n ^ d` (`d ≥ 1`), and parameter `c ≥ 1` over any infinite field `F`:
-1. Any `SetMultilinearABP X F N` of size `n ≤ s ≤ n ^ c` computing a full-rank set-multilinear
+1. Any `SetMultilinearABP X F N` of size `s ≤ n ^ c` computing a full-rank set-multilinear
    polynomial yields a `k`-balanced-chain set system of size `≤ 3 n^{2c + 1}` with
    `k ≤ 2 (c + 1) + 2`.
 2. Conversely, any `c`-balanced-chain set system of size `≤ n ^ c` yields a full-rank
@@ -1017,7 +1017,7 @@ theorem theorem_set_multilinear_tight_char {X F : Type*} [Fintype X] [DecidableE
     {d c : ℕ} (hd : 1 ≤ d) (hc : 1 ≤ c) :
     let n := Fintype.card X
     let N := n ^ d
-    (∀ (A : SetMultilinearABP X F N), n ≤ A.size → A.size ≤ n ^ c →
+    (∀ (A : SetMultilinearABP X F N), A.size ≤ n ^ c →
         IsSMFullRank N A.toMlABP.eval →
         ∃ (𝒳 : Finset (Finset X)) (k : ℕ),
           𝒳.card ≤ 3 * n ^ (2 * c + 1) ∧ k ≤ 2 * (c + 1) + 2 ∧ IsBalancedChain k 𝒳) ∧
@@ -1027,7 +1027,7 @@ theorem theorem_set_multilinear_tight_char {X F : Type*} [Fintype X] [DecidableE
   classical
   intro n N
   constructor
-  · intro A hs_lo hs_hi hfull
+  · intro A hs_hi hfull
     have hN : 2 ≤ N := le_trans hn (Nat.le_self_pow (by omega) n)
     have halmost : IsSMAlmostFullRank N 1 1 A.toMlABP.eval := by
       refine ⟨hfull.1, ?_⟩
@@ -1041,7 +1041,7 @@ theorem theorem_set_multilinear_tight_char {X F : Type*} [Fintype X] [DecidableE
         intro f hf; rw [one_mul, hfull.2 f (mem_balancedPartitions.mp hf)]; norm_cast
       rw [hfilt, div_self hpos.ne']
     obtain ⟨𝒳, k, hcard, hk_log, havg⟩ :=
-      theorem_smabp_to_balanced_chain hn hN (ε := 1) (by norm_num) le_rfl A hs_lo halmost
+      theorem_smabp_to_balanced_chain hn hN (ε := 1) (by norm_num) le_rfl A halmost
     refine ⟨𝒳, k, ?_, ?_, ?_⟩
     · calc 𝒳.card ≤ 3 * A.size ^ 2 * n := hcard
         _ ≤ 3 * (n ^ c) ^ 2 * n := by
@@ -1057,7 +1057,7 @@ theorem theorem_set_multilinear_tight_char {X F : Type*} [Fintype X] [DecidableE
       have hlog_sn : Real.log ((A.size : ℝ) * (n : ℝ) / 1) ≤
           ((c + 1 : ℕ) : ℝ) * Real.log (n : ℝ) := by
         have h1 := Real.log_le_log (by
-          have : 2 ≤ A.size := le_trans hn hs_lo; positivity) hsn_le
+          have : 1 ≤ A.size := Fin.pos A.src; positivity) hsn_le
         rwa [Real.log_pow] at h1
       have hdiv_le : Real.log ((A.size : ℝ) * (n : ℝ) / 1) / Real.log (N : ℝ) ≤ (c + 1 : ℕ) := by
         rw [hlogN, div_le_iff₀ (by positivity)]

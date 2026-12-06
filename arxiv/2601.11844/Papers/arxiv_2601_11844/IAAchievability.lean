@@ -47,8 +47,9 @@ establish:
 ## Source correspondence
 
 In `isit2026_ver7.tex` (`arXiv:2601.11844v1`):
-- Section IV-B, `\eqref{eq:diff}`: `iaRateRatio`, `tendsto_iaRateRatio`, `schemeSDoF_le_sdof`.
-- Section III, Theorem 1 `\label{thm:achievable}`, `\eqref{eqn:achievable}`:
+- Section IV-B, node DoF identity (`isit2026_ver7.tex:478–481`): `iaRateRatio`,
+  `tendsto_iaRateRatio`, `schemeSDoF_le_sdof`.
+- Section III, Theorem 1, Eq. (12) (`isit2026_ver7.tex:258–270`):
   `combinatorialNDT_le_achievableNDTBound`, `optimalNDT_le_achievableNDTBound`.
 -/
 
@@ -576,7 +577,7 @@ theorem schemeSDoF_le_sdof {K H_max : ℕ} (hK5 : 5 ≤ K) (hK15 : K ≤ 15)
       (isBoundedUnder_sdofRatio_le (K := K) (r := halfLoad K) hμ)
   linarith
 
-/-- **Theorem 1 (`\label{thm:achievable}`, `\eqref{eqn:achievable}`)**: for all `5 ≤ K ≤ 15`,
+/-- **Theorem 1 (Eq. (12), `isit2026_ver7.tex:258–270`)**: for all `5 ≤ K ≤ 15`,
 `r = ⌊(K - 1)/2⌋`, and bounded fading `IsBoundedFadingLaw H_max μ`, the combinatorial NDT is
 achievable and satisfies `combinatorialNDT K (halfLoad K) μ ≤ achievableNDTBound K (halfLoad K)`. -/
 theorem combinatorialNDT_le_achievableNDTBound {K H_max : ℕ} (hK5 : 5 ≤ K) (hK15 : K ≤ 15)
@@ -600,7 +601,7 @@ theorem combinatorialNDT_le_achievableNDTBound {K H_max : ℕ} (hK5 : 5 ≤ K) (
     (schemeSDoF_le_sdof hK5 hK15 hμ)
   rwa [one_sub_div_div_schemeSDoF_eq_achievableNDTBound hK5] at hbridge
 
-/-- **Theorem 1 (`\label{thm:achievable}`, `\eqref{eqn:achievable}`) on operational NDT**: for all
+/-- **Theorem 1 (Eq. (12), `isit2026_ver7.tex:258–270`) on operational NDT**: for all
 `5 ≤ K ≤ 15`, `r = ⌊(K - 1)/2⌋`, and bounded fading `IsBoundedFadingLaw H_max μ`,
 `optimalNDT K (halfLoad K : ℝ) μ ≤ achievableNDTBound K (halfLoad K)`. -/
 theorem optimalNDT_le_achievableNDTBound {K H_max : ℕ} (hK5 : 5 ≤ K) (hK15 : K ≤ 15)

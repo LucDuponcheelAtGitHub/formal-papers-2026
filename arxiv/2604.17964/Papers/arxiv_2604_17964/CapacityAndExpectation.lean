@@ -16,27 +16,27 @@ public import Papers.arxiv_2604_17964.UniformIntegrability
 /-!
 # General Mismatch Capacity Formula, Observations, and Expectation Upper Bounds
 
-Formalizes Theorem 3 (`\label{Th:CM}`, `\eqref{Th:CM_LD}`, `\eqref{eq:thach}`), Section 3
-Observations 1–5 (matched capacity `\eqref{eq:CMLD_ML}`, `s = 1` tilting invariance, strong
-converse equivalence via Han's `\limsup`, `\varepsilon`-mismatch capacity, and generalized
+Formalizes Theorem 3 (Eqs. (38)–(39)), Section 3
+Observations 1–5 (matched capacity Eq. (51), `s = 1` tilting invariance, strong
+converse equivalence via Han's `limsup`, `ε`-mismatch capacity, and generalized
 decoding `f(q)`), Proposition 1, and the repaired Corollary 1 of Molina and Guillén i Fàbregas
 (`arXiv:2604.17964v1`).
 
 ## Source correspondence
 
 In `TIT_vsub.tex`:
-- `\label{Th:CM}`, `\eqref{Th:CM_LD}`, `\eqref{eq:thach}`:
+- Theorem 3 (Eqs. (38)–(39)):
   `mismatchCapacity_converse_of_gt`–`thCM_converse`.
 - Section 3 Obs. 1–5: `channelCapacity_eq_iSup_spectralInfInfo`–`mismatchCapacity_comp`.
-- `\label{Prop:Exp}`, `\label{Cor:Exp}`:
+- Proposition 1, Corollary 1:
   `ui_bddAbove_abs_mean`–`corExp_repaired_liminf_of_finite`.
 
 ## Formalization Notes
 
-- `\label{Th:CM}` achievability requires `0 ≤ ⨆ P, spectralInfMismatchRate W q P` (`q ≡ 0`
+- Theorem 3 achievability requires `0 ≤ ⨆ P, spectralInfMismatchRate W q P` (`q ≡ 0`
   gives `⨆ P, I_q = ⊥` and error `1`).
-- Section 3 Obs. 3 requires Han's `\limsup` operator `spectralSupMismatchRateHan`.
-- `\label{Cor:Exp}` is repaired with `\liminf_{n→∞}` and explicit `IsNormMismatchUI`.
+- Section 3 Obs. 3 requires Han's `limsup` operator `spectralSupMismatchRateHan`.
+- Corollary 1 is repaired with `liminf_{n→∞}` and explicit `IsNormMismatchUI`.
 -/
 
 public section
@@ -599,7 +599,7 @@ theorem nonneg_iSup_spectralInf_iff_exists_zero_error (W : ChannelSeq X Y) (q : 
           probLe_pure_neg_eq_zeroProb W q hn x₀ (by norm_num)]
     exact coe_le_pliminf_of_tendsto _ _ (ht.congr' (hev.mono fun _ h ↦ h.symm))
 
-/-- **Theorem 3 (`\label{Th:CM}`, `\eqref{Th:CM_LD}`)**: unconditionally for any channel sequence
+/-- **Theorem 3 (Eq. (38))**: unconditionally for any channel sequence
 `W` and metric sequence `q`, the operational mismatch capacity equals
 `⨆ P, spectralInfMismatchRate W q P`. -/
 theorem mismatchCapacity_eq_iSup_spectralInf (W : ChannelSeq X Y) (q : MetricSeq X Y) :
@@ -624,7 +624,7 @@ private lemma exists_rate_err_threshold {X Y : Type*} (W : ChannelSeq X Y) (q : 
       (herr.eventually (Iio_mem_nhds hδ)))
   exact ⟨M, hM, C, T, fun n hn ↦ ⟨(hT n hn).1.le, (hT n hn).2.le⟩⟩
 
-/-- Achievability equivalence in Theorem 3 (`\eqref{eq:thach}`): codes achieving
+/-- Achievability equivalence in Theorem 3 (Eq. (39)): codes achieving
 `⨆ P, spectralInfMismatchRate W q P` with vanishing error exist if and only if
 `0 ≤ ⨆ P, spectralInfMismatchRate W q P`. -/
 theorem thCM_achievability_iff (W : ChannelSeq X Y) (q : MetricSeq X Y) :
@@ -846,14 +846,14 @@ theorem channelCapacity_eq_iSup_spectralInfInfo (W : ChannelSeq X Y) :
   simp_rw [spectralInfMismatchRate_matched]
 
 /-- Mismatch capacity never exceeds mismatch capacity under the matched metric
-(`\eqref{eq:CMLD_ML}`). -/
+(Eq. (51)). -/
 theorem mismatchCapacity_le_matched (W : ChannelSeq X Y) (q : MetricSeq X Y) :
     mismatchCapacity W q ≤ mismatchCapacity W (fun n ↦ matchedMetric (W n)) := by
   rw [mismatchCapacity_matched, mismatchCapacity_eq_iSup_spectralInf,
     channelCapacity_eq_iSup_spectralInfInfo]
   exact iSup_mono fun P ↦ spectralInfMismatchRate_le_spectralInfInfoRate W q P
 
-/-- **Section 3 Observation 1 (`\eqref{eq:CMLD_ML}`)**: mismatch capacity never exceeds
+/-- **Section 3 Observation 1 (Eq. (51))**: mismatch capacity never exceeds
 operational channel capacity. -/
 theorem mismatchCapacity_le_channelCapacity (W : ChannelSeq X Y) (q : MetricSeq X Y) :
     mismatchCapacity W q ≤ channelCapacity W := by
@@ -1112,6 +1112,7 @@ theorem epsMismatchCapacity_eq_iSup (ε : ℝ) (W : ChannelSeq X Y) (q : MetricS
 
 /-- **Section 3 Observation 5**: transformed decoding metric `f(q)` defined pointwise by
 `fun n x y ↦ f (q n x y)`. -/
+@[nolint defsWithUnderscore]
 def compMetric (f : ℝ≥0 → ℝ≥0) (q : MetricSeq X Y) : MetricSeq X Y :=
   fun n x y ↦ f (q n x y)
 

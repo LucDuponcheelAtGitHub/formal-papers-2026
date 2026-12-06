@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vanshika Datta, C. Nahak, "Robust sensor
-   coverage in the presence of spatial obstacles and exclusion zones", arXiv:2607.11449,
+   coverage in the presence of spatial obstacles and exclusion zones", arXiv:2607.11449v3,
    https://arxiv.org/abs/2607.11449. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,14 +11,13 @@ module
 -/
 
 public import PaperLib.Geometry.Euclidean.AnnularSector
-public import PaperLib.Geometry.Polygon.Quadrilateral
 
 /-!
-# Camera Sensing Geometry, Surveillance Constraints, 3D Occlusion, and Sector Clipping
+# Camera Sensing Geometry, Surveillance Constraints, and 3D Occlusion
 
-Formalization of Sections 3.1, 3.2, 3.3, 4.1, and 4.2 of Vanshika Datta and C. Nahak,
+Formalization of Sections 3.1, 3.2, and 3.3 of Vanshika Datta and C. Nahak,
 *Robust sensor coverage in the presence of spatial obstacles and exclusion zones*
-(`main.tex`, `arXiv:2607.11449`).
+(`main.tex`, `arXiv:2607.11449v3`).
 
 ## Main declarations
 
@@ -30,32 +29,27 @@ Formalization of Sections 3.1, 3.2, 3.3, 4.1, and 4.2 of Vanshika Datta and C. N
   `PTZCamera.imagingResolution_maxRange`, `PTZCamera.reqResolution_le_imagingResolution_iff`,
   `PTZCamera.horizFOV_anti_focalLength`, `PTZCamera.vertFOV_anti_focalLength`,
   `PTZCamera.imagingResolution_mono_focalLength`, `PTZCamera.maxRange_mono_focalLength`,
-  `PTZCamera.adjustOrientation`.
+  `PTZCamera.adjustOrientation`, `PTZCamera.opticalAxis`, `PTZCamera.horizAxis`,
+  `PTZCamera.vertAxis`.
 * **Section 3.2**: `relTargetVec`, `dist_eq_sqrt_coords`, `rangeIndicator`, `coneAngleIndicator`,
-  `inclinationIndicator`, `surveillanceIndicator`, `surveillanceIndicator_eq_one_iff`,
-  `ptzSurveillanceIndicator`, `ptzSurveillanceIndicator_eq_one_iff`, `erratum_eqn1_onAxis_false`.
+  `projPlaneVec`, `projConeAngleIndicator`, `inclinationIndicator`, `surveillanceIndicator`,
+  `surveillanceIndicator_eq_one_iff`, `ptzSurveillanceIndicator`,
+  `ptzSurveillanceIndicator_eq_one_iff`, `ptzSurveillanceIndicator_eq_one_iff_frustum`,
+  `ptzSurveillanceIndicator_eq_one_of_minCone`, `ptzSurveillanceIndicator_strict_frustum_witness`,
+  `erratum_eqn1_onAxis_false`.
 * **Section 3.3**: `CuboidObstacle`, `CuboidObstacle.IsPhysical`, `CuboidObstacle.sampleCuboid`,
   `cuboidBox3D`, `cuboidGroundShadow`, `trapezoidO1`, `trapezoidO2`,
   `cuboidGroundShadow_ae_eq_union`, `measureReal_trapezoidO1`, `measureReal_trapezoidO2`,
   `measureReal_cuboidGroundShadow`, `clippedSensingRegion`, `measurableSet_clippedSensingRegion`,
   `measureReal_clippedSensingRegion_le`, `measureReal_annularSector_sub_le_clippedSensingRegion`,
   `measureReal_clippedSensingRegion_cuboid`.
-* **Sections 4.1 & 4.2**: `paperInterP1`–`paperInterP6`, `repairedInterP2`, `repairedInterP3`,
-  `paperInterP1_P4_mem_annularSector`, `repairedInterP2_mem_sidelines_iff`,
-  `repairedInterP2_mem_sidelines_of_case2`, `repairedInterP3_mem_sidelines_iff`,
-  `repairedInterP3_mem_sidelines_of_case3`, `paperInterP5_mem_sidelines_iff`,
-  `paperInterP5_mem_sidelines_of_case5`, `paperInterP6_mem_sidelines_iff`,
-  `paperInterP6_mem_sidelines_of_case6`, `erratum_P2_P3_sign_counterexample`,
-  `erratum_P2_P3_notMem_annularSector`, `triangleArea_eq_heron`, `mem_sideline_coord_iff_rays`,
-  `mem_innerArc_iff_coords_of_first_quadrant`, `mem_outerArc_iff_coords_of_first_quadrant`,
-  `erratum_arc_coord_interval_counterexample`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2607.11449`): Sections 3.1–3.3 and 4.1–4.2.
+* `main.tex` (`arXiv:2607.11449v3`): Sections 3.1–3.3.
 -/
 
-@[expose] public section
+public section
 
 open EuclideanGeometry MeasureTheory Metric Set
 open scoped EuclideanGeometry InnerProductSpace Real
@@ -87,12 +81,12 @@ namespace PTZCamera
 def IsPhysical (cam : PTZCamera) : Prop :=
   0 < cam.focalLength ∧ 0 < cam.sensorWidth ∧ 0 < cam.sensorLength ∧
     0 < cam.horizPixels ∧ 0 < cam.reqResolution
-@[simp, grind =]
+@[grind =]
 theorem isPhysical_iff (cam : PTZCamera) : cam.IsPhysical ↔ 0 < cam.focalLength ∧
-    0 < cam.sensorWidth ∧ 0 < cam.sensorLength ∧ 0 < cam.horizPixels ∧ 0 < cam.reqResolution :=
-  Iff.rfl
+    0 < cam.sensorWidth ∧ 0 < cam.sensorLength ∧ 0 < cam.horizPixels ∧
+    0 < cam.reqResolution := by rfl
 /-- Concrete physical PTZ camera witnessing `IsPhysical` and `minRange < maxRange`. -/
-noncomputable def samplePTZCamera : PTZCamera where
+@[expose] noncomputable def samplePTZCamera : PTZCamera where
   focalLength := 10; sensorWidth := 6; sensorLength := 4
   horizPixels := 1920; reqResolution := 20; panAngle := 0; tiltAngle := Real.pi / 4
 /-- `samplePTZCamera` satisfies `PTZCamera.IsPhysical`. -/
@@ -110,13 +104,13 @@ theorem samplePTZCamera_isPhysical : samplePTZCamera.IsPhysical := by
 @[simp, grind =] theorem samplePTZCamera_reqResolution : samplePTZCamera.reqResolution = 20 := rfl
 
 /-- Horizontal field-of-view angle $\theta_i^H = 2 \arctan(w_i / (2 f_i))$. -/
-noncomputable def horizFOV (cam : PTZCamera) : ℝ :=
+@[expose] noncomputable def horizFOV (cam : PTZCamera) : ℝ :=
   2 * Real.arctan (cam.sensorWidth / (2 * cam.focalLength))
 /-- Definitional unfolding of `PTZCamera.horizFOV`. -/
 theorem horizFOV_def (cam : PTZCamera) :
     cam.horizFOV = 2 * Real.arctan (cam.sensorWidth / (2 * cam.focalLength)) := rfl
 /-- Vertical field-of-view angle $\theta_i^V = 2 \arctan(l_i / (2 f_i))$. -/
-noncomputable def vertFOV (cam : PTZCamera) : ℝ :=
+@[expose] noncomputable def vertFOV (cam : PTZCamera) : ℝ :=
   2 * Real.arctan (cam.sensorLength / (2 * cam.focalLength))
 /-- Definitional unfolding of `PTZCamera.vertFOV`. -/
 theorem vertFOV_def (cam : PTZCamera) :
@@ -124,11 +118,11 @@ theorem vertFOV_def (cam : PTZCamera) :
 /-- Exact horizontal FOV tangent identity $\tan(\theta_i^H / 2) = w_i / (2 f_i)$. -/
 theorem tan_half_horizFOV (cam : PTZCamera) :
     Real.tan (cam.horizFOV / 2) = cam.sensorWidth / (2 * cam.focalLength) := by
-  rw [horizFOV_def, mul_div_cancel_left₀ _ two_ne_zero, Real.tan_arctan]
+  rw [horizFOV_def cam, mul_div_cancel_left₀ _ two_ne_zero, Real.tan_arctan]
 /-- Exact vertical FOV tangent identity $\tan(\theta_i^V / 2) = l_i / (2 f_i)$. -/
 theorem tan_half_vertFOV (cam : PTZCamera) :
     Real.tan (cam.vertFOV / 2) = cam.sensorLength / (2 * cam.focalLength) := by
-  rw [vertFOV_def, mul_div_cancel_left₀ _ two_ne_zero, Real.tan_arctan]
+  rw [vertFOV_def cam, mul_div_cancel_left₀ _ two_ne_zero, Real.tan_arctan]
 /-- For a physical PTZ camera, `cam.horizFOV` lies strictly in `(0, π)`. -/
 theorem horizFOV_mem_Ioo {cam : PTZCamera} (h : cam.IsPhysical) :
     cam.horizFOV ∈ Set.Ioo 0 Real.pi := by
@@ -142,14 +136,14 @@ theorem vertFOV_mem_Ioo {cam : PTZCamera} (h : cam.IsPhysical) :
   exact ⟨mul_pos zero_lt_two (Real.arctan_pos.mpr (div_pos h.2.2.1 (by linarith [h.1]))),
     by linarith [Real.arctan_lt_pi_div_two (cam.sensorLength / (2 * cam.focalLength))]⟩
 /-- Minimum sensing range $r_i = f_i / 2$, half of the focal length. -/
-noncomputable def minRange (cam : PTZCamera) : ℝ := cam.focalLength / 2
+@[expose] noncomputable def minRange (cam : PTZCamera) : ℝ := cam.focalLength / 2
 /-- Definitional unfolding of `PTZCamera.minRange`. -/
 theorem minRange_def (cam : PTZCamera) : cam.minRange = cam.focalLength / 2 := rfl
 /-- Defining relation `2 * r_i = f_i` for the minimum sensing range. -/
 theorem two_mul_minRange (cam : PTZCamera) : 2 * cam.minRange = cam.focalLength := by
-  rw [minRange_def]; ring
+  rw [minRange_def cam]; ring
 /-- Horizontal field width $\mathcal{F}_h = d \cdot (w_i / f_i)$ at distance `d`. -/
-noncomputable def horizField (cam : PTZCamera) (d : ℝ) : ℝ :=
+@[expose] noncomputable def horizField (cam : PTZCamera) (d : ℝ) : ℝ :=
   d * (cam.sensorWidth / cam.focalLength)
 /-- Definitional unfolding of `PTZCamera.horizField`. -/
 theorem horizField_def (cam : PTZCamera) (d : ℝ) :
@@ -158,7 +152,7 @@ theorem horizField_def (cam : PTZCamera) (d : ℝ) :
 theorem horizField_pos {cam : PTZCamera} (h : cam.IsPhysical) {d : ℝ} (hd : 0 < d) :
     0 < cam.horizField d := by rw [horizField_def]; exact mul_pos hd (div_pos h.2.1 h.1)
 /-- Imaging resolution $\mathrm{Resolution}(d) = n_h / \mathcal{F}_h$ at distance `d`. -/
-noncomputable def imagingResolution (cam : PTZCamera) (d : ℝ) : ℝ :=
+@[expose] noncomputable def imagingResolution (cam : PTZCamera) (d : ℝ) : ℝ :=
   cam.horizPixels / cam.horizField d
 /-- Definitional unfolding of `PTZCamera.imagingResolution`. -/
 theorem imagingResolution_def (cam : PTZCamera) (d : ℝ) :
@@ -166,9 +160,10 @@ theorem imagingResolution_def (cam : PTZCamera) (d : ℝ) :
 /-- Explicit rational formula for imaging resolution at distance `d`. -/
 theorem imagingResolution_eq (cam : PTZCamera) (d : ℝ) :
     cam.imagingResolution d = cam.horizPixels * cam.focalLength / (d * cam.sensorWidth) := by
-  rw [imagingResolution_def, horizField_def]; simp only [div_eq_mul_inv, mul_inv, inv_inv]; ring
+  rw [imagingResolution_def cam, horizField_def cam]
+  simp only [div_eq_mul_inv, mul_inv, inv_inv]; ring
 /-- Maximum sensing range $R_i = (f_i / w_i) \cdot (n_h / \mathrm{Resolution})$. -/
-noncomputable def maxRange (cam : PTZCamera) : ℝ :=
+@[expose] noncomputable def maxRange (cam : PTZCamera) : ℝ :=
   (cam.focalLength / cam.sensorWidth) * (cam.horizPixels / cam.reqResolution)
 /-- Definitional unfolding of `PTZCamera.maxRange`. -/
 theorem maxRange_def (cam : PTZCamera) :
@@ -227,8 +222,7 @@ theorem imagingResolution_mono_focalLength {cam₁ cam₂ : PTZCamera} (h₁ : c
     {d : ℝ} (hd : 0 < d) (hf : cam₁.focalLength ≤ cam₂.focalLength) :
     cam₁.imagingResolution d ≤ cam₂.imagingResolution d := by
   rw [imagingResolution_eq, imagingResolution_eq, hw, hpix]
-  exact div_le_div_of_nonneg_right
-    (mul_le_mul_of_nonneg_left hf (by linarith [h₁.2.2.2.1, hpix]))
+  exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hf (by linarith [h₁.2.2.2.1, hpix]))
     (mul_pos hd (by linarith [h₁.2.1, hw])).le
 /-- Maximum sensing range is monotone in `focalLength`. -/
 theorem maxRange_mono_focalLength {cam₁ cam₂ : PTZCamera} (h₁ : cam₁.IsPhysical)
@@ -239,7 +233,7 @@ theorem maxRange_mono_focalLength {cam₁ cam₂ : PTZCamera} (h₁ : cam₁.IsP
   exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hf (by linarith [h₁.2.1, hw]))
     (div_nonneg (by linarith [h₁.2.2.2.1, hpix]) (by linarith [h₁.2.2.2.2, hres]))
 /-- Adjust the pan and tilt angles of `cam` by `deltaPan` and `deltaTilt`. -/
-def adjustOrientation (cam : PTZCamera) (deltaPan deltaTilt : ℝ) : PTZCamera :=
+@[expose] def adjustOrientation (cam : PTZCamera) (deltaPan deltaTilt : ℝ) : PTZCamera :=
   { cam with panAngle := cam.panAngle + deltaPan, tiltAngle := cam.tiltAngle + deltaTilt }
 /-- Definitional unfolding of `PTZCamera.adjustOrientation`. -/
 theorem adjustOrientation_def (cam : PTZCamera) (deltaPan deltaTilt : ℝ) :
@@ -254,19 +248,76 @@ theorem adjustOrientation_def (cam : PTZCamera) (deltaPan deltaTilt : ℝ) :
 theorem adjustOrientation_isPhysical {cam : PTZCamera} (h : cam.IsPhysical) (dp dt : ℝ) :
     (cam.adjustOrientation dp dt).IsPhysical := h
 @[simp] theorem adjustOrientation_zero (cam : PTZCamera) : cam.adjustOrientation 0 0 = cam := by
-  ext <;> simp [adjustOrientation_def]
+  ext <;> simp [adjustOrientation_def cam]
 /-- Sequential pan/tilt adjustments compose additively. -/
 theorem adjustOrientation_add (cam : PTZCamera) (dp₁ dt₁ dp₂ dt₂ : ℝ) :
     (cam.adjustOrientation dp₁ dt₁).adjustOrientation dp₂ dt₂ =
       cam.adjustOrientation (dp₁ + dp₂) (dt₁ + dt₂) := by
+  rw [adjustOrientation_def cam]
   ext <;> simp [adjustOrientation_def, add_assoc]
 
+/-- Unit optical axis vector $\mathbf{o}_i$ from `cam.panAngle` and `cam.tiltAngle`. -/
+@[expose] noncomputable def opticalAxis (cam : PTZCamera) : EuclideanSpace ℝ (Fin 3) :=
+  WithLp.toLp 2 ![Real.cos cam.panAngle * Real.cos cam.tiltAngle,
+    Real.sin cam.panAngle * Real.cos cam.tiltAngle, Real.sin cam.tiltAngle]
+/-- Unit horizontal transverse axis orthogonal to `cam.opticalAxis`. -/
+@[expose] noncomputable def horizAxis (cam : PTZCamera) : EuclideanSpace ℝ (Fin 3) :=
+  WithLp.toLp 2 ![-Real.sin cam.panAngle, Real.cos cam.panAngle, 0]
+/-- Unit vertical transverse axis orthogonal to `cam.opticalAxis` and `cam.horizAxis`. -/
+@[expose] noncomputable def vertAxis (cam : PTZCamera) : EuclideanSpace ℝ (Fin 3) :=
+  WithLp.toLp 2 ![-Real.cos cam.panAngle * Real.sin cam.tiltAngle,
+    -Real.sin cam.panAngle * Real.sin cam.tiltAngle, Real.cos cam.tiltAngle]
+theorem norm_opticalAxis (cam : PTZCamera) : ‖cam.opticalAxis‖ = 1 := by
+  have hsq : ‖cam.opticalAxis‖ ^ 2 = 1 := by
+    simp only [← real_inner_self_eq_norm_sq, EuclideanSpace.inner_eq_star_dotProduct, dotProduct,
+      Fin.sum_univ_three, opticalAxis, star_trivial, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val]
+    nlinarith [Real.sin_sq_add_cos_sq cam.panAngle, Real.sin_sq_add_cos_sq cam.tiltAngle]
+  nlinarith [norm_nonneg cam.opticalAxis]
+theorem norm_horizAxis (cam : PTZCamera) : ‖cam.horizAxis‖ = 1 := by
+  have hsq : ‖cam.horizAxis‖ ^ 2 = 1 := by
+    simp only [← real_inner_self_eq_norm_sq, EuclideanSpace.inner_eq_star_dotProduct, dotProduct,
+      Fin.sum_univ_three, horizAxis, star_trivial, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val]
+    linarith [Real.sin_sq_add_cos_sq cam.panAngle]
+  nlinarith [norm_nonneg cam.horizAxis]
+theorem norm_vertAxis (cam : PTZCamera) : ‖cam.vertAxis‖ = 1 := by
+  have hsq : ‖cam.vertAxis‖ ^ 2 = 1 := by
+    simp only [← real_inner_self_eq_norm_sq, EuclideanSpace.inner_eq_star_dotProduct, dotProduct,
+      Fin.sum_univ_three, vertAxis, star_trivial, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val]
+    nlinarith [Real.sin_sq_add_cos_sq cam.panAngle, Real.sin_sq_add_cos_sq cam.tiltAngle]
+  nlinarith [norm_nonneg cam.vertAxis]
+theorem inner_opticalAxis_horizAxis (cam : PTZCamera) : ⟪cam.opticalAxis, cam.horizAxis⟫_ℝ = 0 := by
+  calc ⟪cam.opticalAxis, cam.horizAxis⟫_ℝ
+      = (-Real.cos cam.panAngle * Real.sin cam.panAngle +
+          Real.sin cam.panAngle * Real.cos cam.panAngle) * Real.cos cam.tiltAngle := by
+        simp only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three,
+          opticalAxis, horizAxis, star_trivial, Matrix.cons_val_zero, Matrix.cons_val_one,
+          Matrix.cons_val]
+        ring
+    _ = 0 := by ring
+theorem inner_opticalAxis_vertAxis (cam : PTZCamera) : ⟪cam.opticalAxis, cam.vertAxis⟫_ℝ = 0 := by
+  simp only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three, opticalAxis,
+    vertAxis, star_trivial, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+  calc _ = (1 - (Real.cos cam.panAngle ^ 2 + Real.sin cam.panAngle ^ 2)) *
+        Real.cos cam.tiltAngle * Real.sin cam.tiltAngle := by ring
+    _ = 0 := by rw [Real.cos_sq_add_sin_sq]; ring
+theorem inner_horizAxis_vertAxis (cam : PTZCamera) : ⟪cam.horizAxis, cam.vertAxis⟫_ℝ = 0 := by
+  calc ⟪cam.horizAxis, cam.vertAxis⟫_ℝ
+      = (Real.sin cam.panAngle * Real.cos cam.panAngle -
+          Real.cos cam.panAngle * Real.sin cam.panAngle) * Real.sin cam.tiltAngle := by
+        simp only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three,
+          horizAxis, vertAxis, star_trivial, Matrix.cons_val_zero, Matrix.cons_val_one,
+          Matrix.cons_val]
+        ring
+    _ = 0 := by ring
 end PTZCamera
 
 /-! ### Section 3.2: 3D Surveillance Constraints and Angular-Deviation Erratum -/
 
 /-- Relative 3D position vector $\mathbf{r}_{ij} = t_j - s_i$ from sensor `s` to target `t`. -/
-def relTargetVec (s t : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) := t - s
+@[expose] def relTargetVec (s t : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) := t - s
 /-- Definitional unfolding of `Papers.arxiv_2607_11449.relTargetVec`. -/
 theorem relTargetVec_def (s t : EuclideanSpace ℝ (Fin 3)) : relTargetVec s t = t - s := rfl
 @[simp, grind =] theorem norm_relTargetVec_eq_dist (s t : EuclideanSpace ℝ (Fin 3)) :
@@ -277,7 +328,7 @@ theorem dist_eq_sqrt_coords (s t : EuclideanSpace ℝ (Fin 3)) :
   rw [dist_comm, EuclideanSpace.dist_eq, Fin.sum_univ_three]
   simp only [Real.dist_eq, sq_abs, add_assoc]
 /-- Range indicator $\tau_{ij} \in \{0, 1\}$, equal to `1` iff `r ≤ dist s t ≤ R`. -/
-noncomputable def rangeIndicator (r R : ℝ) (s t : EuclideanSpace ℝ (Fin 3)) : ℝ :=
+@[expose] noncomputable def rangeIndicator (r R : ℝ) (s t : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   if r ≤ dist s t ∧ dist s t ≤ R then 1 else 0
 /-- Definitional unfolding of `Papers.arxiv_2607_11449.rangeIndicator`. -/
 theorem rangeIndicator_def (r R : ℝ) (s t : EuclideanSpace ℝ (Fin 3)) :
@@ -286,13 +337,13 @@ theorem rangeIndicator_def (r R : ℝ) (s t : EuclideanSpace ℝ (Fin 3)) :
 theorem rangeIndicator_eq_zero_or_one (r R : ℝ) (s t : EuclideanSpace ℝ (Fin 3)) :
     rangeIndicator r R s t = 0 ∨ rangeIndicator r R s t = 1 := by
   rw [rangeIndicator_def]; split_ifs <;> simp
-@[simp, grind =] theorem rangeIndicator_eq_one_iff (r R : ℝ) (s t : EuclideanSpace ℝ (Fin 3)) :
+@[grind =] theorem rangeIndicator_eq_one_iff (r R : ℝ) (s t : EuclideanSpace ℝ (Fin 3)) :
     rangeIndicator r R s t = 1 ↔ r ≤ dist s t ∧ dist s t ≤ R := by
   rw [rangeIndicator_def]; split_ifs with h
   · exact iff_of_true rfl h
   · exact iff_of_false zero_ne_one h
 /-- Repaired 3D cone-angle indicator $\alpha_{ij} \in \{0, 1\}$. -/
-noncomputable def coneAngleIndicator (o : EuclideanSpace ℝ (Fin 3)) (θ : ℝ)
+@[expose] noncomputable def coneAngleIndicator (o : EuclideanSpace ℝ (Fin 3)) (θ : ℝ)
     (s t : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   if o ≠ 0 ∧ s ≠ t ∧
       Real.arccos (⟪o, relTargetVec s t⟫_ℝ / (‖o‖ * ‖relTargetVec s t‖)) ≤ θ / 2 then 1 else 0
@@ -307,7 +358,7 @@ theorem coneAngleIndicator_eq_zero_or_one (o : EuclideanSpace ℝ (Fin 3)) (θ :
     (s t : EuclideanSpace ℝ (Fin 3)) :
     coneAngleIndicator o θ s t = 0 ∨ coneAngleIndicator o θ s t = 1 := by
   rw [coneAngleIndicator_def]; split_ifs <;> simp
-@[simp, grind =] theorem coneAngleIndicator_eq_one_iff (o : EuclideanSpace ℝ (Fin 3)) (θ : ℝ)
+@[grind =] theorem coneAngleIndicator_eq_one_iff (o : EuclideanSpace ℝ (Fin 3)) (θ : ℝ)
     (s t : EuclideanSpace ℝ (Fin 3)) :
     coneAngleIndicator o θ s t = 1 ↔ o ≠ 0 ∧ s ≠ t ∧
       Real.arccos (⟪o, relTargetVec s t⟫_ℝ / (‖o‖ * ‖relTargetVec s t‖)) ≤ θ / 2 := by
@@ -334,7 +385,8 @@ theorem coneAngleIndicator_eq_one_iff_inner {o s t : EuclideanSpace ℝ (Fin 3)}
   simp only [ho_ne, hst, ne_eq, not_false_eq_true, true_and, mul_comm]
 /-- Inclination indicator $\beta_{ij} \in \{0, 1\}$, equal to `1` iff `s ≠ t` and
 $\arccos((s_z - t_z) / d(s, t)) \le \beta^{\mathrm{req}}$. -/
-noncomputable def inclinationIndicator (βReq : ℝ) (s t : EuclideanSpace ℝ (Fin 3)) : ℝ :=
+@[expose] noncomputable def inclinationIndicator (βReq : ℝ) (s t : EuclideanSpace ℝ (Fin 3)) :
+    ℝ :=
   if s ≠ t ∧ Real.arccos ((s 2 - t 2) / dist s t) ≤ βReq then 1 else 0
 /-- Definitional unfolding of `Papers.arxiv_2607_11449.inclinationIndicator`. -/
 theorem inclinationIndicator_def (βReq : ℝ) (s t : EuclideanSpace ℝ (Fin 3)) :
@@ -344,14 +396,14 @@ theorem inclinationIndicator_def (βReq : ℝ) (s t : EuclideanSpace ℝ (Fin 3)
 theorem inclinationIndicator_eq_zero_or_one (βReq : ℝ) (s t : EuclideanSpace ℝ (Fin 3)) :
     inclinationIndicator βReq s t = 0 ∨ inclinationIndicator βReq s t = 1 := by
   rw [inclinationIndicator_def]; split_ifs <;> simp
-@[simp, grind =] theorem inclinationIndicator_eq_one_iff (βReq : ℝ)
+@[grind =] theorem inclinationIndicator_eq_one_iff (βReq : ℝ)
     (s t : EuclideanSpace ℝ (Fin 3)) :
     inclinationIndicator βReq s t = 1 ↔ s ≠ t ∧ Real.arccos ((s 2 - t 2) / dist s t) ≤ βReq := by
   rw [inclinationIndicator_def]; split_ifs with h
   · exact iff_of_true rfl h
   · exact iff_of_false zero_ne_one h
 /-- Combined surveillance indicator $\gamma_{ij} = \tau_{ij} \cdot \alpha_{ij} \cdot \beta_{ij}$. -/
-noncomputable def surveillanceIndicator (r R θ βReq : ℝ)
+@[expose] noncomputable def surveillanceIndicator (r R θ βReq : ℝ)
     (o s t : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   rangeIndicator r R s t * coneAngleIndicator o θ s t * inclinationIndicator βReq s t
 /-- Definitional unfolding of `Papers.arxiv_2607_11449.surveillanceIndicator`. -/
@@ -370,7 +422,7 @@ theorem surveillanceIndicator_eq_zero_or_one (r R θ βReq : ℝ) (o s t : Eucli
     rcases coneAngleIndicator_eq_zero_or_one o θ s t with hα | hα <;>
     rcases inclinationIndicator_eq_zero_or_one βReq s t with hβ | hβ <;> simp [hτ, hα, hβ]
 /-- Exact equivalence characterizing when `surveillanceIndicator r R θ βReq o s t = 1`. -/
-@[simp, grind =]
+@[grind =]
 theorem surveillanceIndicator_eq_one_iff (r R θ βReq : ℝ) (o s t : EuclideanSpace ℝ (Fin 3)) :
     surveillanceIndicator r R θ βReq o s t = 1 ↔ (r ≤ dist s t ∧ dist s t ≤ R) ∧
       (o ≠ 0 ∧ s ≠ t ∧
@@ -386,36 +438,270 @@ theorem surveillanceIndicator_eq_one_iff (r R θ βReq : ℝ) (o s t : Euclidean
       (coneAngleIndicator_eq_zero_or_one o θ s t),
     rangeIndicator_eq_one_iff, coneAngleIndicator_eq_one_iff, inclinationIndicator_eq_one_iff]
   tauto
+/-- Orthogonal projection of `r` onto the plane spanned by `o` and `u`. -/
+@[expose] noncomputable def projPlaneVec (o u r : EuclideanSpace ℝ (Fin 3)) :
+    EuclideanSpace ℝ (Fin 3) :=
+  let uPerp := u - (⟪o, u⟫_ℝ / ‖o‖ ^ 2) • o
+  (⟪o, r⟫_ℝ / ‖o‖ ^ 2) • o + (⟪uPerp, r⟫_ℝ / ‖uPerp‖ ^ 2) • uPerp
+theorem projPlaneVec_of_orthonormal {o u r : EuclideanSpace ℝ (Fin 3)}
+    (ho : ‖o‖ = 1) (hu : ‖u‖ = 1) (hou : ⟪o, u⟫_ℝ = 0) :
+    projPlaneVec o u r = ⟪o, r⟫_ℝ • o + ⟪u, r⟫_ℝ • u := by simp [projPlaneVec, ho, hu, hou]
+private lemma projPlaneVec_norm_sq {o u r : EuclideanSpace ℝ (Fin 3)}
+    (ho : ‖o‖ = 1) (hu : ‖u‖ = 1) (hou : ⟪o, u⟫_ℝ = 0) :
+    ‖projPlaneVec o u r‖ ^ 2 = ⟪o, r⟫_ℝ ^ 2 + ⟪u, r⟫_ℝ ^ 2 := by
+  have huo : ⟪u, o⟫_ℝ = 0 := by rw [real_inner_comm, hou]
+  rw [projPlaneVec_of_orthonormal ho hu hou, ← real_inner_self_eq_norm_sq]
+  simp only [inner_add_left, inner_add_right, inner_smul_left, inner_smul_right,
+    real_inner_self_eq_norm_sq, starRingEnd_apply, star_trivial, ho, hu, hou, huo]; ring
+private lemma inner_projPlaneVec_left {o u r : EuclideanSpace ℝ (Fin 3)}
+    (ho : ‖o‖ = 1) (hu : ‖u‖ = 1) (hou : ⟪o, u⟫_ℝ = 0) : ⟪o, projPlaneVec o u r⟫_ℝ = ⟪o, r⟫_ℝ := by
+  rw [projPlaneVec_of_orthonormal ho hu hou, inner_add_right, inner_smul_right,
+    inner_smul_right, real_inner_self_eq_norm_sq, ho, hou]; ring
+private lemma projPlaneVec_sq_le_norm_sq {o u r : EuclideanSpace ℝ (Fin 3)}
+    (ho : ‖o‖ = 1) (hu : ‖u‖ = 1) (hou : ⟪o, u⟫_ℝ = 0) :
+    ⟪o, r⟫_ℝ ^ 2 + ⟪u, r⟫_ℝ ^ 2 ≤ ‖r‖ ^ 2 := by
+  have huo : ⟪u, o⟫_ℝ = 0 := by rw [real_inner_comm, hou]
+  have hro : ⟪r, o⟫_ℝ = ⟪o, r⟫_ℝ := real_inner_comm o r
+  have hru : ⟪r, u⟫_ℝ = ⟪u, r⟫_ℝ := real_inner_comm u r
+  have hnn : 0 ≤ ‖r - (⟪o, r⟫_ℝ • o + ⟪u, r⟫_ℝ • u)‖ ^ 2 := sq_nonneg _
+  rw [← real_inner_self_eq_norm_sq] at hnn
+  simp only [inner_sub_left, inner_sub_right, inner_add_left, inner_add_right, inner_smul_left,
+    inner_smul_right, real_inner_self_eq_norm_sq, starRingEnd_apply, star_trivial, ho, hu, hou,
+    huo, hro, hru] at hnn
+  linarith
+/-- Projected 2D cone-angle indicator in the plane spanned by `o` and `u`. -/
+@[expose] noncomputable def projConeAngleIndicator (o u : EuclideanSpace ℝ (Fin 3)) (θ : ℝ)
+    (s t : EuclideanSpace ℝ (Fin 3)) : ℝ :=
+  let rProj := projPlaneVec o u (relTargetVec s t)
+  if o ≠ 0 ∧ rProj ≠ 0 ∧ Real.arccos (⟪o, rProj⟫_ℝ / (‖o‖ * ‖rProj‖)) ≤ θ / 2 then 1 else 0
+theorem projConeAngleIndicator_def (o u : EuclideanSpace ℝ (Fin 3)) (θ : ℝ)
+    (s t : EuclideanSpace ℝ (Fin 3)) :
+    projConeAngleIndicator o u θ s t = let rProj := projPlaneVec o u (relTargetVec s t)
+      if o ≠ 0 ∧ rProj ≠ 0 ∧
+          Real.arccos (⟪o, rProj⟫_ℝ / (‖o‖ * ‖rProj‖)) ≤ θ / 2 then 1 else 0 := rfl
+theorem projConeAngleIndicator_eq_zero_or_one (o u : EuclideanSpace ℝ (Fin 3)) (θ : ℝ)
+    (s t : EuclideanSpace ℝ (Fin 3)) :
+    projConeAngleIndicator o u θ s t = 0 ∨ projConeAngleIndicator o u θ s t = 1 := by
+  rw [projConeAngleIndicator_def]; dsimp only; split_ifs <;> simp
+@[grind =] theorem projConeAngleIndicator_eq_one_iff (o u : EuclideanSpace ℝ (Fin 3))
+    (θ : ℝ) (s t : EuclideanSpace ℝ (Fin 3)) :
+    projConeAngleIndicator o u θ s t = 1 ↔ let rProj := projPlaneVec o u (relTargetVec s t)
+      o ≠ 0 ∧ rProj ≠ 0 ∧ Real.arccos (⟪o, rProj⟫_ℝ / (‖o‖ * ‖rProj‖)) ≤ θ / 2 := by
+  rw [projConeAngleIndicator_def]; dsimp only
+  split_ifs with h <;> [exact iff_of_true rfl h; exact iff_of_false zero_ne_one h]
+private lemma arccos_proj_le_iff {o rP : EuclideanSpace ℝ (Fin 3)} {θ : ℝ}
+    (ho : ‖o‖ = 1) (hrP : rP ≠ 0) (hθ0 : 0 ≤ θ) (hθ2 : θ ≤ 2 * Real.pi) :
+    Real.arccos (⟪o, rP⟫_ℝ / (‖o‖ * ‖rP‖)) ≤ θ / 2 ↔ ‖rP‖ * Real.cos (θ / 2) ≤ ⟪o, rP⟫_ℝ := by
+  have hp : 0 < ‖rP‖ := norm_pos_iff.mpr hrP
+  have hden : 0 < ‖o‖ * ‖rP‖ := mul_pos (by rw [ho]; exact zero_lt_one) hp
+  have hm₁ : ⟪o, rP⟫_ℝ / (‖o‖ * ‖rP‖) ∈ Set.Icc (-1 : ℝ) 1 := by
+    rw [Set.mem_Icc, ← abs_le, abs_div, abs_of_pos hden, div_le_one hden]
+    exact abs_real_inner_le_norm o rP
+  have hm₂ : Real.cos (θ / 2) ∈ Set.Icc (-1 : ℝ) 1 := ⟨Real.neg_one_le_cos _, Real.cos_le_one _⟩
+  have hcos : Real.arccos (Real.cos (θ / 2)) = θ / 2 := Real.arccos_cos (by linarith) (by linarith)
+  conv_lhs => rw [← hcos]
+  rw [Real.strictAntiOn_arccos.le_iff_ge hm₁ hm₂, ho, one_mul, le_div_iff₀ hp, mul_comm]
+/-- Inner-product equivalence for `projConeAngleIndicator` when `(o, u)` is orthonormal. -/
+theorem projConeAngleIndicator_eq_one_iff_inner {o u s t : EuclideanSpace ℝ (Fin 3)} {θ : ℝ}
+    (ho : ‖o‖ = 1) (hu : ‖u‖ = 1) (hou : ⟪o, u⟫_ℝ = 0) (hθ0 : 0 ≤ θ) (hθ2 : θ ≤ 2 * Real.pi) :
+    projConeAngleIndicator o u θ s t = 1 ↔
+      (⟪o, relTargetVec s t⟫_ℝ ≠ 0 ∨ ⟪u, relTargetVec s t⟫_ℝ ≠ 0) ∧
+        ‖projPlaneVec o u (relTargetVec s t)‖ * Real.cos (θ / 2) ≤ ⟪o, relTargetVec s t⟫_ℝ := by
+  set r := relTargetVec s t; set rProj := projPlaneVec o u r
+  have ho_ne : o ≠ 0 := fun h0 ↦ by rw [h0, norm_zero] at ho; norm_num at ho
+  have hr_ne : rProj ≠ 0 ↔ ⟪o, r⟫_ℝ ≠ 0 ∨ ⟪u, r⟫_ℝ ≠ 0 := by
+    rw [ne_eq, ← norm_eq_zero, ← sq_eq_zero_iff, projPlaneVec_norm_sq ho hu hou]; constructor
+    · intro h; by_contra h0; push Not at h0; exact h (by simp [h0.1, h0.2])
+    · intro h hsq; rcases h with h1 | h2 <;>
+        [exact h1 (by nlinarith [sq_nonneg ⟪u, r⟫_ℝ]); exact h2 (by nlinarith [sq_nonneg ⟪o, r⟫_ℝ])]
+  rw [projConeAngleIndicator_eq_one_iff]; dsimp only; constructor
+  · rintro ⟨_, hrp, harc⟩; exact ⟨hr_ne.mp hrp, by
+      simpa [inner_projPlaneVec_left ho hu hou] using (arccos_proj_le_iff ho hrp hθ0 hθ2).mp harc⟩
+  · rintro ⟨hxy, hle⟩; have hrp := hr_ne.mpr hxy
+    refine ⟨ho_ne, hrp, (arccos_proj_le_iff ho hrp hθ0 hθ2).mpr ?_⟩
+    rwa [inner_projPlaneVec_left ho hu hou]
+/-- Tangent-cone equivalence for `projConeAngleIndicator` when `(o, u)` is orthonormal and
+`0 < θ < π`. -/
+theorem projConeAngleIndicator_eq_one_iff_tan {o u s t : EuclideanSpace ℝ (Fin 3)} {θ : ℝ}
+    (ho : ‖o‖ = 1) (hu : ‖u‖ = 1) (hou : ⟪o, u⟫_ℝ = 0) (hθ0 : 0 < θ) (hθπ : θ < Real.pi) :
+    projConeAngleIndicator o u θ s t = 1 ↔ 0 < ⟪o, relTargetVec s t⟫_ℝ ∧
+        |⟪u, relTargetVec s t⟫_ℝ| ≤ ⟪o, relTargetVec s t⟫_ℝ * Real.tan (θ / 2) := by
+  rw [projConeAngleIndicator_eq_one_iff_inner ho hu hou hθ0.le (by linarith [Real.pi_pos])]
+  set a := ⟪o, relTargetVec s t⟫_ℝ; set b := ⟪u, relTargetVec s t⟫_ℝ
+  have hcos : 0 < Real.cos (θ / 2) := Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩
+  have hsin : 0 < Real.sin (θ / 2) := Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+  have hn : ‖projPlaneVec o u (relTargetVec s t)‖ = Real.sqrt (a ^ 2 + b ^ 2) := by
+    rw [← Real.sqrt_sq (norm_nonneg _), projPlaneVec_norm_sq ho hu hou]
+  rw [hn, Real.tan_eq_sin_div_cos, mul_div_assoc', le_div_iff₀ hcos]; constructor
+  · rintro ⟨hxy, hle⟩
+    have hsqp : 0 < a ^ 2 + b ^ 2 := by rcases hxy with h1 | h2 <;> positivity
+    have ha : 0 < a := lt_of_lt_of_le (mul_pos (Real.sqrt_pos.mpr hsqp) hcos) hle
+    have hsq : (a ^ 2 + b ^ 2) * Real.cos (θ / 2) ^ 2 ≤ a ^ 2 := by
+      have h1 := pow_le_pow_left₀ (by positivity) hle 2; rwa [mul_pow, Real.sq_sqrt hsqp.le] at h1
+    have htrig : (|b| * Real.cos (θ / 2)) ^ 2 ≤ (a * Real.sin (θ / 2)) ^ 2 := by
+      rw [mul_pow, mul_pow, sq_abs]; nlinarith [Real.sin_sq_add_cos_sq (θ / 2)]
+    exact ⟨ha, by nlinarith [htrig, mul_nonneg (abs_nonneg b) hcos.le, mul_nonneg ha.le hsin.le]⟩
+  · rintro ⟨ha, hle⟩; refine ⟨Or.inl ha.ne', ?_⟩
+    have hsq : (Real.sqrt (a ^ 2 + b ^ 2) * Real.cos (θ / 2)) ^ 2 ≤ a ^ 2 := by
+      have h1 : (|b| * Real.cos (θ / 2)) ^ 2 ≤ (a * Real.sin (θ / 2)) ^ 2 :=
+        pow_le_pow_left₀ (by positivity) hle 2
+      rw [mul_pow, mul_pow, sq_abs] at h1; rw [mul_pow, Real.sq_sqrt (by positivity)]
+      nlinarith [Real.sin_sq_add_cos_sq (θ / 2)]
+    nlinarith [Real.sqrt_nonneg (a ^ 2 + b ^ 2), hcos]
 /-- PTZ-coupled 3D surveillance indicator enforcing `cam.minRange ≤ dist s t ≤ cam.maxRange`,
-both angular aperture bounds `cam.horizFOV` and `cam.vertFOV` via `min cam.horizFOV cam.vertFOV`,
-and the inclination bound `βReq`. -/
-noncomputable def ptzSurveillanceIndicator (cam : PTZCamera) (βReq : ℝ)
-    (o s t : EuclideanSpace ℝ (Fin 3)) : ℝ :=
-  surveillanceIndicator cam.minRange cam.maxRange (min cam.horizFOV cam.vertFOV) βReq o s t
-/-- Definitional unfolding of `Papers.arxiv_2607_11449.ptzSurveillanceIndicator`. -/
+separate horizontal and vertical projected angular cones (`cam.horizFOV` along `(o, uH)` and
+`cam.vertFOV` along `(o, uV)`), and inclination bound `βReq`. -/
+@[expose] noncomputable def ptzSurveillanceIndicator (cam : PTZCamera) (βReq : ℝ)
+    (o uH uV s t : EuclideanSpace ℝ (Fin 3)) : ℝ :=
+  rangeIndicator cam.minRange cam.maxRange s t * projConeAngleIndicator o uH cam.horizFOV s t *
+    projConeAngleIndicator o uV cam.vertFOV s t * inclinationIndicator βReq s t
 theorem ptzSurveillanceIndicator_def (cam : PTZCamera) (βReq : ℝ)
-    (o s t : EuclideanSpace ℝ (Fin 3)) :
-    ptzSurveillanceIndicator cam βReq o s t =
-      surveillanceIndicator cam.minRange cam.maxRange (min cam.horizFOV cam.vertFOV) βReq o s t :=
-  rfl
-/-- `ptzSurveillanceIndicator cam βReq o s t` equals `1` iff the range indicator, both the
-horizontal and vertical PTZ cone indicators, and the inclination indicator all equal `1`. -/
-@[simp, grind =]
-theorem ptzSurveillanceIndicator_eq_one_iff (cam : PTZCamera) (βReq : ℝ)
-    (o s t : EuclideanSpace ℝ (Fin 3)) :
-    ptzSurveillanceIndicator cam βReq o s t = 1 ↔
+    (o uH uV s t : EuclideanSpace ℝ (Fin 3)) :
+    ptzSurveillanceIndicator cam βReq o uH uV s t =
+      rangeIndicator cam.minRange cam.maxRange s t * projConeAngleIndicator o uH cam.horizFOV s t *
+        projConeAngleIndicator o uV cam.vertFOV s t * inclinationIndicator βReq s t := rfl
+@[grind =] theorem ptzSurveillanceIndicator_eq_one_iff (cam : PTZCamera) (βReq : ℝ)
+    (o uH uV s t : EuclideanSpace ℝ (Fin 3)) :
+    ptzSurveillanceIndicator cam βReq o uH uV s t = 1 ↔
       rangeIndicator cam.minRange cam.maxRange s t = 1 ∧
-      coneAngleIndicator o cam.horizFOV s t = 1 ∧
-      coneAngleIndicator o cam.vertFOV s t = 1 ∧
-      inclinationIndicator βReq s t = 1 := by
-  rw [ptzSurveillanceIndicator_def, surveillanceIndicator_eq_one_iff, rangeIndicator_eq_one_iff,
-    coneAngleIndicator_eq_one_iff, coneAngleIndicator_eq_one_iff, inclinationIndicator_eq_one_iff]
-  have hmin : (min cam.horizFOV cam.vertFOV) / 2 = min (cam.horizFOV / 2) (cam.vertFOV / 2) := by
-    rcases le_total cam.horizFOV cam.vertFOV with h | h
-    · rw [min_eq_left h, min_eq_left (by linarith)]
-    · rw [min_eq_right h, min_eq_right (by linarith)]
-  rw [hmin, le_min_iff]
-  tauto
+      projConeAngleIndicator o uH cam.horizFOV s t = 1 ∧
+      projConeAngleIndicator o uV cam.vertFOV s t = 1 ∧ inclinationIndicator βReq s t = 1 := by
+  rw [ptzSurveillanceIndicator_def]
+  rcases rangeIndicator_eq_zero_or_one cam.minRange cam.maxRange s t with h1 | h1 <;>
+    rcases projConeAngleIndicator_eq_zero_or_one o uH cam.horizFOV s t with h2 | h2 <;>
+    rcases projConeAngleIndicator_eq_zero_or_one o uV cam.vertFOV s t with h3 | h3 <;>
+    rcases inclinationIndicator_eq_zero_or_one βReq s t with h4 | h4 <;> simp [h1, h2, h3, h4]
+/-- Rectangular perspective-frustum characterization of `ptzSurveillanceIndicator`. -/
+theorem ptzSurveillanceIndicator_eq_one_iff_frustum {cam : PTZCamera} (hcam : cam.IsPhysical)
+    {βReq : ℝ} {o uH uV s t : EuclideanSpace ℝ (Fin 3)} (ho : ‖o‖ = 1) (huH : ‖uH‖ = 1)
+    (huV : ‖uV‖ = 1) (hoH : ⟪o, uH⟫_ℝ = 0) (hoV : ⟪o, uV⟫_ℝ = 0) :
+    ptzSurveillanceIndicator cam βReq o uH uV s t = 1 ↔
+      (cam.minRange ≤ dist s t ∧ dist s t ≤ cam.maxRange) ∧ 0 < ⟪o, relTargetVec s t⟫_ℝ ∧
+      |⟪uH, relTargetVec s t⟫_ℝ| ≤
+        ⟪o, relTargetVec s t⟫_ℝ * (cam.sensorWidth / (2 * cam.focalLength)) ∧
+      |⟪uV, relTargetVec s t⟫_ℝ| ≤
+        ⟪o, relTargetVec s t⟫_ℝ * (cam.sensorLength / (2 * cam.focalLength)) ∧
+      s ≠ t ∧ Real.arccos ((s 2 - t 2) / dist s t) ≤ βReq := by
+  have hfH := cam.horizFOV_mem_Ioo hcam; have hfV := cam.vertFOV_mem_Ioo hcam
+  rw [ptzSurveillanceIndicator_eq_one_iff, rangeIndicator_eq_one_iff,
+    projConeAngleIndicator_eq_one_iff_tan ho huH hoH hfH.1 hfH.2,
+    projConeAngleIndicator_eq_one_iff_tan ho huV hoV hfV.1 hfV.2,
+    inclinationIndicator_eq_one_iff, cam.tan_half_horizFOV, cam.tan_half_vertFOV]; tauto
+/-- The inscribed isotropic circular cone is contained in `ptzSurveillanceIndicator`. -/
+theorem ptzSurveillanceIndicator_eq_one_of_minCone {cam : PTZCamera} (hcam : cam.IsPhysical)
+    {βReq : ℝ} {o uH uV s t : EuclideanSpace ℝ (Fin 3)} (ho : ‖o‖ = 1) (huH : ‖uH‖ = 1)
+    (huV : ‖uV‖ = 1) (hoH : ⟪o, uH⟫_ℝ = 0) (hoV : ⟪o, uV⟫_ℝ = 0)
+    (hcone : surveillanceIndicator cam.minRange cam.maxRange
+      (min cam.horizFOV cam.vertFOV) βReq o s t = 1) :
+    ptzSurveillanceIndicator cam βReq o uH uV s t = 1 := by
+  rw [surveillanceIndicator_eq_one_iff] at hcone; rcases hcone with ⟨hr, ⟨_, hst, harc⟩, hinc⟩
+  have hfH := cam.horizFOV_mem_Ioo hcam; have hfV := cam.vertFOV_mem_Ioo hcam
+  have hmin0 : 0 ≤ min cam.horizFOV cam.vertFOV := le_min hfH.1.le hfV.1.le
+  have hmin_lt : min cam.horizFOV cam.vertFOV < Real.pi := (min_le_left _ _).trans_lt hfH.2
+  have hinner : ‖relTargetVec s t‖ * Real.cos (min cam.horizFOV cam.vertFOV / 2) ≤
+      ⟪o, relTargetVec s t⟫_ℝ := by
+    rw [← coneAngleIndicator_eq_one_iff_inner ho hst hmin0 (by linarith [Real.pi_pos, hmin_lt]),
+      coneAngleIndicator_eq_one_iff]
+    exact ⟨fun h0 ↦ by rw [h0, norm_zero] at ho; norm_num at ho, hst, harc⟩
+  have hproj : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → ⟪o, u⟫_ℝ = 0 → ∀ θ : ℝ,
+      min cam.horizFOV cam.vertFOV ≤ θ → θ < Real.pi → projConeAngleIndicator o u θ s t = 1 := by
+    intro u hu hou θ hle hθπ
+    rw [projConeAngleIndicator_eq_one_iff_inner ho hu hou (hmin0.trans hle)
+      (by linarith [Real.pi_pos, hθπ])]
+    have hcos_le : Real.cos (θ / 2) ≤ Real.cos (min cam.horizFOV cam.vertFOV / 2) :=
+      Real.cos_le_cos_of_nonneg_of_le_pi (by linarith)
+        (by linarith [Real.pi_pos, hθπ]) (by linarith)
+    have hp_le : ‖projPlaneVec o u (relTargetVec s t)‖ ≤ ‖relTargetVec s t‖ := by
+      have hsq : ‖projPlaneVec o u (relTargetVec s t)‖ ^ 2 ≤ ‖relTargetVec s t‖ ^ 2 := by
+        rw [projPlaneVec_norm_sq ho hu hou]; exact projPlaneVec_sq_le_norm_sq ho hu hou
+      nlinarith [norm_nonneg (projPlaneVec o u (relTargetVec s t)), norm_nonneg (relTargetVec s t)]
+    have hcp : 0 < Real.cos (min cam.horizFOV cam.vertFOV / 2) :=
+      Real.cos_pos_of_mem_Ioo ⟨by linarith [lt_min hfH.1 hfV.1], by linarith [hmin_lt]⟩
+    have ha_ne : ⟪o, relTargetVec s t⟫_ℝ ≠ 0 := by
+      have hrp : 0 < ‖relTargetVec s t‖ := by rw [norm_relTargetVec_eq_dist]; exact dist_pos.mpr hst
+      linarith [mul_pos hrp hcp]
+    have hcp2 : 0 ≤ Real.cos (θ / 2) :=
+      Real.cos_nonneg_of_mem_Icc ⟨by linarith [hmin0, hle], by linarith [Real.pi_pos, hθπ]⟩
+    exact ⟨Or.inl ha_ne, (mul_le_mul hp_le hcos_le hcp2 (norm_nonneg _)).trans hinner⟩
+  rw [ptzSurveillanceIndicator_eq_one_iff, rangeIndicator_eq_one_iff,
+    inclinationIndicator_eq_one_iff]
+  exact ⟨hr, hproj uH huH hoH cam.horizFOV (min_le_left _ _) hfH.2,
+    hproj uV huV hoV cam.vertFOV (min_le_right _ _) hfV.2, hinc⟩
+/-- Horizontal off-axis witness strictly separating `ptzSurveillanceIndicator` from the
+inscribed isotropic cone of aperture `min cam.horizFOV cam.vertFOV`. -/
+theorem ptzSurveillanceIndicator_strict_frustum_witness :
+    let cam : PTZCamera := { PTZCamera.samplePTZCamera with tiltAngle := 0 }
+    let s : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![0, 0, 10]
+    let t : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![10, 5 / 2, 10]
+    ptzSurveillanceIndicator cam (Real.pi / 2) cam.opticalAxis cam.horizAxis cam.vertAxis s t = 1 ∧
+      surveillanceIndicator cam.minRange cam.maxRange
+        (min cam.horizFOV cam.vertFOV) (Real.pi / 2) cam.opticalAxis s t = 0 := by
+  dsimp only; let cam : PTZCamera := { PTZCamera.samplePTZCamera with tiltAngle := 0 }
+  let s : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![0, 0, 10]
+  let t : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![10, 5 / 2, 10]
+  have hcam : cam.IsPhysical := PTZCamera.samplePTZCamera_isPhysical
+  have ho : cam.opticalAxis = WithLp.toLp 2 ![1, 0, 0] := by
+    ext i; fin_cases i <;> simp [PTZCamera.opticalAxis, cam, PTZCamera.samplePTZCamera]
+  have huH : cam.horizAxis = WithLp.toLp 2 ![0, 1, 0] := by
+    ext i; fin_cases i <;> simp [PTZCamera.horizAxis, cam, PTZCamera.samplePTZCamera]
+  have huV : cam.vertAxis = WithLp.toLp 2 ![0, 0, 1] := by
+    ext i; fin_cases i <;> simp [PTZCamera.vertAxis, cam, PTZCamera.samplePTZCamera]
+  have hio : ⟪cam.opticalAxis, relTargetVec s t⟫_ℝ = 10 := by
+    simp [ho, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three,
+      relTargetVec_def, s, t]
+  have hiH : ⟪cam.horizAxis, relTargetVec s t⟫_ℝ = 5 / 2 := by
+    simp [huH, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three,
+      relTargetVec_def, s, t]
+  have hiV : ⟪cam.vertAxis, relTargetVec s t⟫_ℝ = 0 := by
+    simp [huV, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three,
+      relTargetVec_def, s, t]
+  have hdsq : dist s t ^ 2 = 425 / 4 := by
+    rw [dist_eq_sqrt_coords, Real.sq_sqrt (by positivity)]; simp [s, t]; norm_num
+  have hst : s ≠ t := fun h ↦ by have := congrArg (· 0) h; simp [s, t] at this
+  have hdp : 0 < dist s t := dist_pos.mpr hst
+  have hdr : cam.minRange ≤ dist s t ∧ dist s t ≤ cam.maxRange := by
+    rw [PTZCamera.minRange_def, PTZCamera.maxRange_def]; simp only [cam, PTZCamera.samplePTZCamera]
+    constructor <;> nlinarith
+  refine ⟨?_, ?_⟩
+  · rw [ptzSurveillanceIndicator_eq_one_iff_frustum hcam cam.norm_opticalAxis cam.norm_horizAxis
+      cam.norm_vertAxis cam.inner_opticalAxis_horizAxis cam.inner_opticalAxis_vertAxis]
+    refine ⟨hdr, by linarith, ?_, ?_, hst, ?_⟩
+    · rw [hio, hiH]; simp [cam, PTZCamera.samplePTZCamera]; norm_num
+    · rw [hio, hiV]; simp [cam, PTZCamera.samplePTZCamera]; norm_num
+    · simp
+  · by_contra hne
+    have h1 := (surveillanceIndicator_eq_zero_or_one cam.minRange cam.maxRange
+      (min cam.horizFOV cam.vertFOV) (Real.pi / 2) cam.opticalAxis s t).resolve_left hne
+    rw [surveillanceIndicator_def] at h1
+    have hc1 : coneAngleIndicator cam.opticalAxis (min cam.horizFOV cam.vertFOV) s t = 1 := by
+      have hr := rangeIndicator_eq_zero_or_one cam.minRange cam.maxRange s t
+      have hc := coneAngleIndicator_eq_zero_or_one cam.opticalAxis
+        (min cam.horizFOV cam.vertFOV) s t
+      have hi := inclinationIndicator_eq_zero_or_one (Real.pi / 2) s t
+      rcases hr with ha | ha <;> rcases hc with hb | hb <;> rcases hi with hc' | hc'
+      · simp [ha, hb, hc'] at h1
+      · simp [ha, hb, hc'] at h1
+      · exact hb
+      · exact hb
+      · simp [ha, hb, hc'] at h1
+      · simp [ha, hb, hc'] at h1
+      · exact hb
+      · exact hb
+    have hfH := cam.horizFOV_mem_Ioo hcam; have hfV := cam.vertFOV_mem_Ioo hcam
+    have hmin_in := (coneAngleIndicator_eq_one_iff_inner cam.norm_opticalAxis hst
+      (le_min hfH.1.le hfV.1.le)
+      ((min_le_left _ _).trans (hfH.2.le.trans (by linarith [Real.pi_pos])))).mp hc1
+    have hcos_v : Real.cos (cam.vertFOV / 2) = 1 / Real.sqrt (1 + (1 / 5 : ℝ) ^ 2) := by
+      rw [PTZCamera.vertFOV_def, mul_div_cancel_left₀ _ two_ne_zero, Real.cos_arctan]
+      simp [cam, PTZCamera.samplePTZCamera]; norm_num
+    have hmin_eq : min cam.horizFOV cam.vertFOV = cam.vertFOV := by
+      refine min_eq_right ?_; rw [PTZCamera.horizFOV_def, PTZCamera.vertFOV_def]
+      exact mul_le_mul_of_nonneg_left
+        (Real.arctan_mono (by simp [cam, PTZCamera.samplePTZCamera]; norm_num)) two_pos.le
+    rw [hmin_eq, hcos_v, norm_relTargetVec_eq_dist, hio] at hmin_in
+    have hsq1 : (dist s t * (1 / Real.sqrt (1 + (1 / 5 : ℝ) ^ 2))) ^ 2 ≤ 10 ^ 2 :=
+      pow_le_pow_left₀ (by positivity) hmin_in 2
+    rw [mul_pow, div_pow, one_pow, Real.sq_sqrt (by positivity), hdsq] at hsq1; norm_num at hsq1
 /-- **Surveillance angular-interval counterexample**: at $o = \pi$ and $\theta_H = \pi / 3$, an
 on-axis target yields relative angle $\delta = \arccos(1) = 0 \notin [5\pi / 6, 7\pi / 6]$. -/
 theorem erratum_eqn1_onAxis_false :
@@ -463,9 +749,9 @@ namespace CuboidObstacle
 /-- Physical admissibility of a cuboid obstacle: `l, d ≥ 0` and `a, b, c > 0`. -/
 def IsPhysical (obs : CuboidObstacle) : Prop :=
   0 ≤ obs.offsetX ∧ 0 ≤ obs.offsetY ∧ 0 < obs.lenX ∧ 0 < obs.lenY ∧ 0 < obs.height
-@[simp, grind =]
+@[grind =]
 theorem isPhysical_iff (obs : CuboidObstacle) : obs.IsPhysical ↔ 0 ≤ obs.offsetX ∧
-    0 ≤ obs.offsetY ∧ 0 < obs.lenX ∧ 0 < obs.lenY ∧ 0 < obs.height := Iff.rfl
+    0 ≤ obs.offsetY ∧ 0 < obs.lenX ∧ 0 < obs.lenY ∧ 0 < obs.height := by rfl
 /-- Concrete cuboid obstacle instance witnessing `CuboidObstacle.IsPhysical`. -/
 def sampleCuboid : CuboidObstacle := ⟨2, 3, 4, 5, 2⟩
 /-- `sampleCuboid` satisfies `CuboidObstacle.IsPhysical`. -/
@@ -473,20 +759,21 @@ theorem sampleCuboid_isPhysical : sampleCuboid.IsPhysical := by simp [isPhysical
 end CuboidObstacle
 
 /-- Closed 3D box `[l, l + a] × [d, d + b] × [0, c]` in `EuclideanSpace ℝ (Fin 3)`. -/
-def cuboidBox3D (obs : CuboidObstacle) : Set (EuclideanSpace ℝ (Fin 3)) :=
+@[expose] def cuboidBox3D (obs : CuboidObstacle) : Set (EuclideanSpace ℝ (Fin 3)) :=
   {q | q 0 ∈ Set.Icc obs.offsetX (obs.offsetX + obs.lenX) ∧
        q 1 ∈ Set.Icc obs.offsetY (obs.offsetY + obs.lenY) ∧ q 2 ∈ Set.Icc 0 obs.height}
 /-- Definitional unfolding of `Papers.arxiv_2607_11449.cuboidBox3D`. -/
 theorem cuboidBox3D_def (obs : CuboidObstacle) :
     cuboidBox3D obs = {q | q 0 ∈ Set.Icc obs.offsetX (obs.offsetX + obs.lenX) ∧
       q 1 ∈ Set.Icc obs.offsetY (obs.offsetY + obs.lenY) ∧ q 2 ∈ Set.Icc 0 obs.height} := rfl
-@[simp, grind =]
+@[grind =]
 theorem mem_cuboidBox3D_iff {obs : CuboidObstacle} {q : EuclideanSpace ℝ (Fin 3)} :
     q ∈ cuboidBox3D obs ↔ q 0 ∈ Set.Icc obs.offsetX (obs.offsetX + obs.lenX) ∧
       q 1 ∈ Set.Icc obs.offsetY (obs.offsetY + obs.lenY) ∧ q 2 ∈ Set.Icc 0 obs.height := Iff.rfl
 /-- `cuboidBox3D obs` is closed in `EuclideanSpace ℝ (Fin 3)`. -/
-theorem isClosed_cuboidBox3D (obs : CuboidObstacle) : IsClosed (cuboidBox3D obs) :=
-  (isClosed_Icc.preimage (PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 0)).inter
+theorem isClosed_cuboidBox3D (obs : CuboidObstacle) : IsClosed (cuboidBox3D obs) := by
+  rw [cuboidBox3D_def obs]
+  exact (isClosed_Icc.preimage (PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 0)).inter
     ((isClosed_Icc.preimage (PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 1)).inter
       (isClosed_Icc.preimage (PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 2)))
 /-- `cuboidBox3D obs` is Borel measurable. -/
@@ -506,7 +793,7 @@ private lemma rayPoint3D_mem_cuboidBox3D_iff {obs : CuboidObstacle} {h t : ℝ}
   have h2 : rayPoint3D h p t 2 = (1 - t) * h := by simp [rayPoint3D]
   rw [mem_cuboidBox3D_iff, h0, h1, h2]
 /-- Ground shadow cast by `obs` from `(0, 0, h)` outside `[l, l + a] × [d, d + b]`. -/
-noncomputable def cuboidGroundShadow (obs : CuboidObstacle) (h : ℝ) :
+@[expose] noncomputable def cuboidGroundShadow (obs : CuboidObstacle) (h : ℝ) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   {p | ¬ (p 0 ∈ Set.Icc obs.offsetX (obs.offsetX + obs.lenX) ∧
           p 1 ∈ Set.Icc obs.offsetY (obs.offsetY + obs.lenY)) ∧
@@ -521,7 +808,7 @@ theorem cuboidGroundShadow_def (obs : CuboidObstacle) (h : ℝ) :
            ∃ t ∈ Set.Icc (0 : ℝ) 1,
              ((1 - t) • WithLp.toLp 2 ![0, 0, h] + t • WithLp.toLp 2 ![p 0, p 1, 0]) ∈
                cuboidBox3D obs} := rfl
-@[simp, grind =]
+@[grind =]
 theorem mem_cuboidGroundShadow_iff {obs : CuboidObstacle} {h : ℝ} {p : EuclideanSpace ℝ (Fin 2)} :
     p ∈ cuboidGroundShadow obs h ↔
       ¬ (p 0 ∈ Set.Icc obs.offsetX (obs.offsetX + obs.lenX) ∧
@@ -561,7 +848,7 @@ theorem measurableSet_cuboidGroundShadow (obs : CuboidObstacle) (h : ℝ) :
   exact hfoot.isOpen_compl.measurableSet.inter hproj.measurableSet
 
 /-- First occluded trapezoidal region $O_1$ cast across the face $x = l + a$. -/
-def trapezoidO1 (obs : CuboidObstacle) (h : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def trapezoidO1 (obs : CuboidObstacle) (h : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {p | p 0 ∈ Set.Icc (obs.offsetX + obs.lenX) (h / (h - obs.height) * (obs.offsetX + obs.lenX)) ∧
        p 1 ∈ Set.Icc (obs.offsetY / (obs.offsetX + obs.lenX) * p 0)
                ((obs.offsetY + obs.lenY) / (obs.offsetX + obs.lenX) * p 0)}
@@ -570,7 +857,7 @@ theorem trapezoidO1_def (obs : CuboidObstacle) (h : ℝ) : trapezoidO1 obs h =
     {p | p 0 ∈ Set.Icc (obs.offsetX + obs.lenX) (h / (h - obs.height) * (obs.offsetX + obs.lenX)) ∧
       p 1 ∈ Set.Icc (obs.offsetY / (obs.offsetX + obs.lenX) * p 0)
         ((obs.offsetY + obs.lenY) / (obs.offsetX + obs.lenX) * p 0)} := rfl
-@[simp, grind =]
+@[grind =]
 theorem mem_trapezoidO1_iff {obs : CuboidObstacle} {h : ℝ} {p : EuclideanSpace ℝ (Fin 2)} :
     p ∈ trapezoidO1 obs h ↔
       p 0 ∈ Set.Icc (obs.offsetX + obs.lenX) (h / (h - obs.height) * (obs.offsetX + obs.lenX)) ∧
@@ -578,7 +865,7 @@ theorem mem_trapezoidO1_iff {obs : CuboidObstacle} {h : ℝ} {p : EuclideanSpace
                ((obs.offsetY + obs.lenY) / (obs.offsetX + obs.lenX) * p 0) := Iff.rfl
 
 /-- Second occluded trapezoidal region $O_2$ cast across the face $y = d + b$. -/
-def trapezoidO2 (obs : CuboidObstacle) (h : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def trapezoidO2 (obs : CuboidObstacle) (h : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {p | p 1 ∈ Set.Icc (obs.offsetY + obs.lenY) (h / (h - obs.height) * (obs.offsetY + obs.lenY)) ∧
        p 0 ∈ Set.Icc (obs.offsetX / (obs.offsetY + obs.lenY) * p 1)
                ((obs.offsetX + obs.lenX) / (obs.offsetY + obs.lenY) * p 1)}
@@ -587,7 +874,7 @@ theorem trapezoidO2_def (obs : CuboidObstacle) (h : ℝ) : trapezoidO2 obs h =
     {p | p 1 ∈ Set.Icc (obs.offsetY + obs.lenY) (h / (h - obs.height) * (obs.offsetY + obs.lenY)) ∧
       p 0 ∈ Set.Icc (obs.offsetX / (obs.offsetY + obs.lenY) * p 1)
         ((obs.offsetX + obs.lenX) / (obs.offsetY + obs.lenY) * p 1)} := rfl
-@[simp, grind =]
+@[grind =]
 theorem mem_trapezoidO2_iff {obs : CuboidObstacle} {h : ℝ} {p : EuclideanSpace ℝ (Fin 2)} :
     p ∈ trapezoidO2 obs h ↔
       p 1 ∈ Set.Icc (obs.offsetY + obs.lenY) (h / (h - obs.height) * (obs.offsetY + obs.lenY)) ∧
@@ -607,7 +894,6 @@ private noncomputable def swapPlanarLI :
         planarPoint_apply_one, add_comm]
     change ‖planarPoint (v 1) (v 0)‖ = ‖v‖
     nlinarith [norm_nonneg (planarPoint (v 1) (v 0)), norm_nonneg v]
-
 @[simp] private lemma swapPlanarLI_apply_zero (p : EuclideanSpace ℝ (Fin 2)) :
     swapPlanarLI p 0 = p 1 := planarPoint_apply_zero _ _
 @[simp] private lemma swapPlanarLI_apply_one (p : EuclideanSpace ℝ (Fin 2)) :
@@ -629,6 +915,7 @@ private lemma swapPlanarLI_rayPoint3D_mem_iff {obs : CuboidObstacle} {h t : ℝ}
   simp only [swapObstacle, swapPlanarLI_apply_zero, swapPlanarLI_apply_one]; tauto
 /-- `trapezoidO1 obs h` is closed in `EuclideanSpace ℝ (Fin 2)`. -/
 theorem isClosed_trapezoidO1 (obs : CuboidObstacle) (h : ℝ) : IsClosed (trapezoidO1 obs h) := by
+  rw [trapezoidO1_def obs h]
   have hc0 := PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 0
   have hc1 := PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 1
   exact (isClosed_Icc.preimage hc0).inter ((isClosed_le (continuous_const.mul hc0) hc1).inter
@@ -664,7 +951,6 @@ private lemma mem_trapezoidO1_ray_hit {obs : CuboidObstacle} {h : ℝ} (hobs : o
       by rw [div_mul_eq_mul_div, div_le_iff₀ hx_pos]; linarith⟩,
     ⟨mul_nonneg (sub_nonneg.mpr ((div_le_one hx_pos).mpr hx_lo)) hh_pos.le,
       by have hmul := (div_le_iff₀ hh_pos).mp ht_lo; linarith⟩⟩
-
 private lemma ray_hit_slope_mem_trapezoidO1 {obs : CuboidObstacle} {h : ℝ} (hobs : obs.IsPhysical)
     (hh : obs.height < h) {p : EuclideanSpace ℝ (Fin 2)}
     (hnf : ¬ (p 0 ∈ Set.Icc obs.offsetX (obs.offsetX + obs.lenX) ∧
@@ -705,8 +991,8 @@ theorem cuboidGroundShadow_eq_union_sdiff {obs : CuboidObstacle} {h : ℝ}
     cuboidGroundShadow obs h = (trapezoidO1 obs h ∪ trapezoidO2 obs h) \
       {p | p 0 ∈ Set.Icc obs.offsetX (obs.offsetX + obs.lenX) ∧
            p 1 ∈ Set.Icc obs.offsetY (obs.offsetY + obs.lenY)} := by
-  ext p
-  simp only [mem_cuboidGroundShadow_iff, mem_sdiff, mem_union, mem_ofPred_eq, and_comm (a := ¬ _)]
+  ext p; simp only [mem_cuboidGroundShadow_iff, mem_sdiff, mem_union, mem_ofPred_eq,
+    and_comm (a := ¬ _)]
   refine and_congr_left fun hnf ↦ ⟨?_, ?_⟩
   · rintro ⟨t, ht01, hbox⟩; change rayPoint3D h p t ∈ cuboidBox3D obs at hbox
     by_cases hslope : (obs.offsetX + obs.lenX) * p 1 ≤ (obs.offsetY + obs.lenY) * p 0
@@ -742,7 +1028,6 @@ theorem cuboidGroundShadow_ae_eq_union {obs : CuboidObstacle} {h : ℝ} (hobs : 
   exact ⟨measure_mono_null (sdiff_eq_empty.mpr hsub).subset (by simp),
     measure_mono_null hdiff
       (measure_union_null (volume_vertical_line _) (volume_horizontal_line _))⟩
-
 private lemma volume_trapezoidO1 {obs : CuboidObstacle} {h : ℝ} (hobs : obs.IsPhysical)
     (hh : obs.height < h) : volume (trapezoidO1 obs h) = ENNReal.ofReal
       (obs.lenY * obs.height * (obs.lenX + obs.offsetX) * (2 * h - obs.height) /
@@ -826,8 +1111,7 @@ theorem volume_trapezoidO1_inter_trapezoidO2 {obs : CuboidObstacle} (hobs : obs.
     rw [hpre, volume_preserving_planarMeasurableEquiv.measure_preimage hLp.nullMeasurableSet,
       Measure.prod_apply hLp]
     simp [fun x : ℝ ↦ show volume (Prod.mk x ⁻¹' Lp) = 0 by
-      rw [show Prod.mk x ⁻¹' Lp =
-          {(obs.offsetY + obs.lenY) / (obs.offsetX + obs.lenX) * x} from by
+      rw [show Prod.mk x ⁻¹' Lp = {(obs.offsetY + obs.lenY) / (obs.offsetX + obs.lenX) * x} from by
         ext y; simp only [mem_preimage, Lp, mem_ofPred_eq, mem_singleton_iff]
         exact ⟨fun hxy ↦ by field_simp [hla_pos.ne']; linarith,
           fun hxy ↦ by rw [hxy]; field_simp [hla_pos.ne']⟩, Real.volume_singleton]]
@@ -855,17 +1139,16 @@ theorem sampleCuboid_shadow_area_witness :
   simp only [CuboidObstacle.sampleCuboid]; norm_num
 /-- Effective visible sensing region obtained by clipping `annularSector s r R o θ` against
 `occluded` and `excl`. -/
-def clippedSensingRegion (s : EuclideanSpace ℝ (Fin 2)) (r R o θ : ℝ)
+@[expose] def clippedSensingRegion (s : EuclideanSpace ℝ (Fin 2)) (r R o θ : ℝ)
     (occluded excl : Set (EuclideanSpace ℝ (Fin 2))) : Set (EuclideanSpace ℝ (Fin 2)) :=
   annularSector s r R o θ \ (occluded ∪ excl)
 /-- Definitional unfolding of `Papers.arxiv_2607_11449.clippedSensingRegion`. -/
 theorem clippedSensingRegion_def (s : EuclideanSpace ℝ (Fin 2)) (r R o θ : ℝ)
     (occluded excl : Set (EuclideanSpace ℝ (Fin 2))) :
-    clippedSensingRegion s r R o θ occluded excl = annularSector s r R o θ \ (occluded ∪ excl) :=
-  rfl
-@[simp, grind =]
-theorem mem_clippedSensingRegion_iff {s p : EuclideanSpace ℝ (Fin 2)} {r R o θ : ℝ}
-    {occluded excl : Set (EuclideanSpace ℝ (Fin 2))} :
+    clippedSensingRegion s r R o θ occluded excl =
+      annularSector s r R o θ \ (occluded ∪ excl) := rfl
+@[grind =] theorem mem_clippedSensingRegion_iff {s p : EuclideanSpace ℝ (Fin 2)}
+    {r R o θ : ℝ} {occluded excl : Set (EuclideanSpace ℝ (Fin 2))} :
     p ∈ clippedSensingRegion s r R o θ occluded excl ↔
       p ∈ annularSector s r R o θ ∧ p ∉ occluded ∧ p ∉ excl := by
   simp only [clippedSensingRegion_def, mem_sdiff, mem_union, not_or]
@@ -916,7 +1199,6 @@ theorem measureReal_annularSector_sub_le_clippedSensingRegion (s : EuclideanSpac
       ← ENNReal.toReal_add hclip_fin hoccl_fin, ← ENNReal.toReal_add hsum_fin hexcl_fin]
     exact ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hsum_fin, hexcl_fin⟩) hvol_le
   rw [measureReal_annularSector s hr hrR hθ0 hθ2] at hreal; linarith
-
 /-- Exact visible area when the cuboid ground shadow lies inside the sensing sector. -/
 theorem measureReal_clippedSensingRegion_cuboid (s : EuclideanSpace ℝ (Fin 2)) {r R o θ : ℝ}
     (hr : 0 ≤ r) (hrR : r ≤ R) (hθ0 : 0 ≤ θ) (hθ2 : θ ≤ 2 * Real.pi)
@@ -929,403 +1211,9 @@ theorem measureReal_clippedSensingRegion_cuboid (s : EuclideanSpace ℝ (Fin 2))
   have hsec_fin : volume (annularSector s r R o θ) ≠ ⊤ := by
     rw [volume_annularSector s hr hrR hθ0 hθ2]; exact ENNReal.ofReal_ne_top
   rw [show clippedSensingRegion s r R o θ (cuboidGroundShadow obs h) ∅ =
-      annularSector s r R o θ \ cuboidGroundShadow obs h from by
-    rw [clippedSensingRegion_def, union_empty],
+        annularSector s r R o θ \ cuboidGroundShadow obs h from by
+      rw [clippedSensingRegion_def, union_empty],
     measureReal_sdiff hsub (measurableSet_cuboidGroundShadow obs h) hsec_fin,
     measureReal_annularSector s hr hrR hθ0 hθ2, measureReal_cuboidGroundShadow hobs hh]
 
-/-! ### Sections 4.1 & 4.2: Sector-Grid Intersections, Sign Erratum, Heron Area, and Bridges -/
-
-/-- Horizontal-line left outer-arc intersection coordinate `P₁`. -/
-noncomputable def paperInterP1 (x_s R_s h : ℝ) : ℝ := outerArcInterLeft x_s R_s h
-/-- Definitional unfolding of `Papers.arxiv_2607_11449.paperInterP1`. -/
-theorem paperInterP1_def (x_s R_s h : ℝ) :
-    paperInterP1 x_s R_s h = outerArcInterLeft x_s R_s h := rfl
-/-- Unrepaired horizontal-line intersection formula `P₂ = x_s - h / tan (β_s + θ_s / 2)`. -/
-noncomputable def paperInterP2 (x_s h β_s θ_s : ℝ) : ℝ := x_s - h / Real.tan (β_s + θ_s / 2)
-/-- Definitional unfolding of `Papers.arxiv_2607_11449.paperInterP2`. -/
-theorem paperInterP2_def (x_s h β_s θ_s : ℝ) :
-    paperInterP2 x_s h β_s θ_s = x_s - h / Real.tan (β_s + θ_s / 2) := rfl
-/-- Unrepaired horizontal-line intersection formula `P₃ = x_s - h / tan (β_s + θ_s / 2)`. -/
-noncomputable def paperInterP3 (x_s h β_s θ_s : ℝ) : ℝ := x_s - h / Real.tan (β_s + θ_s / 2)
-/-- Definitional unfolding of `Papers.arxiv_2607_11449.paperInterP3`. -/
-theorem paperInterP3_def (x_s h β_s θ_s : ℝ) :
-    paperInterP3 x_s h β_s θ_s = x_s - h / Real.tan (β_s + θ_s / 2) := rfl
-/-- Horizontal-line right outer-arc intersection coordinate `P₄`. -/
-noncomputable def paperInterP4 (x_s R_s h : ℝ) : ℝ := outerArcInterRight x_s R_s h
-/-- Definitional unfolding of `Papers.arxiv_2607_11449.paperInterP4`. -/
-theorem paperInterP4_def (x_s R_s h : ℝ) :
-    paperInterP4 x_s R_s h = outerArcInterRight x_s R_s h := rfl
-/-- Horizontal-line right-sideline intersection coordinate `P₅`. -/
-noncomputable def paperInterP5 (x_s h β_s θ_s : ℝ) : ℝ :=
-  sidelineHorizInter x_s h (β_s - θ_s / 2)
-/-- Definitional unfolding of `Papers.arxiv_2607_11449.paperInterP5`. -/
-theorem paperInterP5_def (x_s h β_s θ_s : ℝ) :
-    paperInterP5 x_s h β_s θ_s = sidelineHorizInter x_s h (β_s - θ_s / 2) := rfl
-/-- Horizontal-line right-sideline intersection coordinate `P₆`. -/
-noncomputable def paperInterP6 (x_s h β_s θ_s : ℝ) : ℝ :=
-  sidelineHorizInter x_s h (β_s - θ_s / 2)
-/-- Definitional unfolding of `Papers.arxiv_2607_11449.paperInterP6`. -/
-theorem paperInterP6_def (x_s h β_s θ_s : ℝ) :
-    paperInterP6 x_s h β_s θ_s = sidelineHorizInter x_s h (β_s - θ_s / 2) := rfl
-/-- Repaired left-sideline horizontal intersection coordinate `x_s + h / tan (β_s + θ_s / 2)`. -/
-noncomputable def repairedInterP2 (x_s h β_s θ_s : ℝ) : ℝ :=
-  sidelineHorizInter x_s h (β_s + θ_s / 2)
-/-- Definitional unfolding of `Papers.arxiv_2607_11449.repairedInterP2`. -/
-theorem repairedInterP2_def (x_s h β_s θ_s : ℝ) :
-    repairedInterP2 x_s h β_s θ_s = sidelineHorizInter x_s h (β_s + θ_s / 2) := rfl
-/-- Repaired left-sideline horizontal intersection coordinate `x_s + h / tan (β_s + θ_s / 2)`. -/
-noncomputable def repairedInterP3 (x_s h β_s θ_s : ℝ) : ℝ :=
-  sidelineHorizInter x_s h (β_s + θ_s / 2)
-/-- Definitional unfolding of `Papers.arxiv_2607_11449.repairedInterP3`. -/
-theorem repairedInterP3_def (x_s h β_s θ_s : ℝ) :
-    repairedInterP3 x_s h β_s θ_s = sidelineHorizInter x_s h (β_s + θ_s / 2) := rfl
-/-- Outer-arc membership in `annularSector` for `paperInterP1` and `paperInterP4`. -/
-theorem paperInterP1_P4_mem_annularSector {x_s r_s R_s β_s θ_s h : ℝ} (hh : 0 < h)
-    (hhR : h ≤ R_s) (hrR : r_s ≤ R_s) (hθ2 : θ_s ≤ 2 * Real.pi)
-    (hα₁ : Real.arcsin (h / R_s) ∈ Set.Icc (β_s - θ_s / 2) (β_s + θ_s / 2))
-    (hα₂ : Real.pi - Real.arcsin (h / R_s) ∈ Set.Icc (β_s - θ_s / 2) (β_s + θ_s / 2)) :
-    planarPoint (paperInterP1 x_s R_s h) h ∈ annularSector (planarPoint x_s 0) r_s R_s β_s θ_s ∧
-      planarPoint (paperInterP4 x_s R_s h) h ∈ annularSector (planarPoint x_s 0) r_s R_s β_s θ_s ∧
-      Real.pi - 2 * Real.arcsin (h / R_s) ≤ θ_s :=
-  outerArcInter_mem_annularSector hh hhR hrR hθ2 hα₁ hα₂
-/-- Ray parameterization of `planarPoint (repairedInterP2 x_s h β_s θ_s) h`. -/
-theorem planarPoint_repairedInterP2_eq_ray (x_s h : ℝ) {β_s θ_s : ℝ}
-    (hlo : 0 < β_s + θ_s / 2) (hhi : β_s + θ_s / 2 < Real.pi) :
-    planarPoint (repairedInterP2 x_s h β_s θ_s) h =
-      planarPoint x_s 0 + (h / Real.sin (β_s + θ_s / 2)) • unitDir (β_s + θ_s / 2) :=
-  planarPoint_sidelineHorizInter_eq_add_smul_unitDir x_s h hlo hhi
-/-- Exact sideline membership characterization for `repairedInterP2`. -/
-theorem repairedInterP2_mem_sidelines_iff {x_s r_s R_s β_s θ_s h : ℝ} (hh : 0 < h)
-    (hlo : 0 < β_s + θ_s / 2) (hhi : β_s + θ_s / 2 < Real.pi) :
-    planarPoint (repairedInterP2 x_s h β_s θ_s) h ∈
-        annularSectorSidelines (planarPoint x_s 0) r_s R_s β_s θ_s ↔
-      r_s * Real.sin (β_s + θ_s / 2) ≤ h ∧ h ≤ R_s * Real.sin (β_s + θ_s / 2) :=
-  mem_annularSectorSidelines_planarPoint_sidelineHorizInter_iff hh hlo hhi (Or.inr rfl)
-/-- Exact sideline membership characterization for `repairedInterP3`. -/
-theorem repairedInterP3_mem_sidelines_iff {x_s r_s R_s β_s θ_s h : ℝ} (hh : 0 < h)
-    (hlo : 0 < β_s + θ_s / 2) (hhi : β_s + θ_s / 2 < Real.pi) :
-    planarPoint (repairedInterP3 x_s h β_s θ_s) h ∈
-        annularSectorSidelines (planarPoint x_s 0) r_s R_s β_s θ_s ↔
-      r_s * Real.sin (β_s + θ_s / 2) ≤ h ∧ h ≤ R_s * Real.sin (β_s + θ_s / 2) :=
-  mem_annularSectorSidelines_planarPoint_sidelineHorizInter_iff hh hlo hhi (Or.inr rfl)
-/-- Exact sideline membership characterization for `paperInterP5`. -/
-theorem paperInterP5_mem_sidelines_iff {x_s r_s R_s β_s θ_s h : ℝ} (hh : 0 < h)
-    (hlo : 0 < β_s - θ_s / 2) (hhi : β_s - θ_s / 2 < Real.pi) :
-    planarPoint (paperInterP5 x_s h β_s θ_s) h ∈
-        annularSectorSidelines (planarPoint x_s 0) r_s R_s β_s θ_s ↔
-      r_s * Real.sin (β_s - θ_s / 2) ≤ h ∧ h ≤ R_s * Real.sin (β_s - θ_s / 2) :=
-  mem_annularSectorSidelines_planarPoint_sidelineHorizInter_iff hh hlo hhi (Or.inl rfl)
-/-- Exact sideline membership characterization for `paperInterP6`. -/
-theorem paperInterP6_mem_sidelines_iff {x_s r_s R_s β_s θ_s h : ℝ} (hh : 0 < h)
-    (hlo : 0 < β_s - θ_s / 2) (hhi : β_s - θ_s / 2 < Real.pi) :
-    planarPoint (paperInterP6 x_s h β_s θ_s) h ∈
-        annularSectorSidelines (planarPoint x_s 0) r_s R_s β_s θ_s ↔
-      r_s * Real.sin (β_s - θ_s / 2) ≤ h ∧ h ≤ R_s * Real.sin (β_s - θ_s / 2) :=
-  mem_annularSectorSidelines_planarPoint_sidelineHorizInter_iff hh hlo hhi (Or.inl rfl)
-private lemma sin_le_sin_of_mem_Icc_arcsin {x φ : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
-    (hlo : Real.arcsin x ≤ φ) (hhi : φ ≤ Real.pi - Real.arcsin x) : x ≤ Real.sin φ := by
-  have ha_nn := Real.arcsin_nonneg.mpr hx0; have ha_le := Real.arcsin_le_pi_div_two x
-  have hpi := Real.pi_pos; have hsin_a := Real.sin_arcsin (by linarith) hx1
-  by_cases hmid : φ ≤ Real.pi / 2
-  · exact hsin_a ▸ Real.strictMonoOn_sin.monotoneOn ⟨by linarith, ha_le⟩ ⟨by linarith, hmid⟩ hlo
-  · push Not at hmid; rw [← Real.sin_pi_sub φ, ← hsin_a]
-    exact Real.strictMonoOn_sin.monotoneOn ⟨by linarith, ha_le⟩ ⟨by linarith, by linarith⟩
-      (by linarith)
-/-- When `β_s ∈ (arcsin (h / R_s), π - arcsin (h / R_s))`, `π - arcsin (h / R_s) ∉ [β_s - θ_s / 2,
-β_s + θ_s / 2]`, `0 ≤ θ_s`, `β_s + θ_s / 2 < π`, and `r_s * sin (β_s + θ_s / 2) ≤ h`,
-`planarPoint (repairedInterP2 ...) h` lies on `annularSectorSidelines`. -/
-theorem repairedInterP2_mem_sidelines_of_case2 {x_s r_s R_s β_s θ_s h : ℝ} (hh : 0 < h)
-    (hhR : h ≤ R_s) (hθ0 : 0 ≤ θ_s) (hhi : β_s + θ_s / 2 < Real.pi)
-    (hnot₂ : Real.pi - Real.arcsin (h / R_s) ∉ Set.Icc (β_s - θ_s / 2) (β_s + θ_s / 2))
-    (hβ_lo : Real.arcsin (h / R_s) < β_s) (hβ_hi : β_s < Real.pi - Real.arcsin (h / R_s))
-    (hr_le : r_s * Real.sin (β_s + θ_s / 2) ≤ h) :
-    planarPoint (repairedInterP2 x_s h β_s θ_s) h ∈
-      annularSectorSidelines (planarPoint x_s 0) r_s R_s β_s θ_s := by
-  have hR_pos := hh.trans_le hhR
-  have hα_nn := Real.arcsin_nonneg.mpr (div_nonneg hh.le hR_pos.le)
-  have hsin := sin_le_sin_of_mem_Icc_arcsin (div_nonneg hh.le hR_pos.le)
-    ((div_le_one hR_pos).mpr hhR) (by linarith) (lt_of_not_ge fun hge ↦ hnot₂ ⟨by linarith, hge⟩).le
-  rw [repairedInterP2_mem_sidelines_iff hh (by linarith) hhi]
-  exact ⟨hr_le, by rwa [div_le_iff₀ hR_pos, mul_comm] at hsin⟩
-/-- Under Case 3 conditions (`0 < h ≤ r_s ≤ R_s`, `β_s + θ_s / 2 < π`,
-`π - arcsin (h / r_s) ∈ [β_s - θ_s / 2, β_s + θ_s / 2]`, and
-`π - arcsin (h / R_s) ∉ [β_s - θ_s / 2, β_s + θ_s / 2]`), `planarPoint (repairedInterP3 ...) h`
-lies on `annularSectorSidelines`. -/
-theorem repairedInterP3_mem_sidelines_of_case3 {x_s r_s R_s β_s θ_s h : ℝ} (hh : 0 < h)
-    (hhr : h ≤ r_s) (hrR : r_s ≤ R_s) (hhi : β_s + θ_s / 2 < Real.pi)
-    (hmem_r : Real.pi - Real.arcsin (h / r_s) ∈ Set.Icc (β_s - θ_s / 2) (β_s + θ_s / 2))
-    (hnot_R : Real.pi - Real.arcsin (h / R_s) ∉ Set.Icc (β_s - θ_s / 2) (β_s + θ_s / 2)) :
-    planarPoint (repairedInterP3 x_s h β_s θ_s) h ∈
-      annularSectorSidelines (planarPoint x_s 0) r_s R_s β_s θ_s := by
-  have hr_pos := hh.trans_le hhr
-  have hR_pos := hr_pos.trans_le hrR
-  have ha_le : Real.arcsin (h / r_s) ≤ Real.pi / 2 := Real.arcsin_le_pi_div_two _
-  have hlo : 0 < β_s + θ_s / 2 := by linarith [hmem_r.2, Real.pi_pos]
-  have ha_mono : Real.arcsin (h / R_s) ≤ Real.arcsin (h / r_s) :=
-    Real.arcsin_le_arcsin (div_le_div_of_nonneg_left hh.le hr_pos hrR)
-  have hlt_R : β_s + θ_s / 2 < Real.pi - Real.arcsin (h / R_s) :=
-    lt_of_not_ge fun hge ↦ hnot_R ⟨hmem_r.1.trans (by linarith), hge⟩
-  have hle_R : h / R_s ≤ Real.sin (β_s + θ_s / 2) :=
-    sin_le_sin_of_mem_Icc_arcsin (div_nonneg hh.le hR_pos.le)
-      ((div_le_one hR_pos).mpr (hhr.trans hrR))
-      (by
-        have haR_nn := Real.arcsin_nonneg.mpr (div_nonneg hh.le hR_pos.le)
-        linarith [hmem_r.2, ha_le, Real.pi_pos])
-      hlt_R.le
-  have hle_r : Real.sin (β_s + θ_s / 2) ≤ h / r_s := by
-    rw [← Real.sin_pi_sub (β_s + θ_s / 2),
-      ← Real.sin_arcsin (by linarith [div_nonneg hh.le hr_pos.le]) ((div_le_one hr_pos).mpr hhr)]
-    exact Real.strictMonoOn_sin.monotoneOn
-      ⟨by linarith [Real.pi_pos, hhi], by linarith [Real.pi_pos, hmem_r.2, ha_le]⟩
-      ⟨by linarith [Real.arcsin_nonneg.mpr (div_nonneg hh.le hr_pos.le), Real.pi_pos], ha_le⟩
-      (by linarith [hmem_r.2])
-  rw [repairedInterP3_mem_sidelines_iff hh hlo hhi]
-  exact ⟨by rwa [le_div_iff₀ hr_pos, mul_comm] at hle_r,
-    by rwa [div_le_iff₀ hR_pos, mul_comm] at hle_R⟩
-/-- Under Case 5 conditions (`0 < h ≤ R_s`, `0 ≤ θ_s`, `0 < β_s - θ_s / 2`,
-`arcsin (h / R_s) ∉ [β_s - θ_s / 2, β_s + θ_s / 2]`,
-`arcsin (h / R_s) < β_s < π - arcsin (h / R_s)`, and `r_s * sin (β_s - θ_s / 2) ≤ h`),
-`planarPoint (paperInterP5 ...) h` lies on `annularSectorSidelines`. -/
-theorem paperInterP5_mem_sidelines_of_case5 {x_s r_s R_s β_s θ_s h : ℝ} (hh : 0 < h)
-    (hhR : h ≤ R_s) (hθ0 : 0 ≤ θ_s) (hlo : 0 < β_s - θ_s / 2)
-    (hnot₁ : Real.arcsin (h / R_s) ∉ Set.Icc (β_s - θ_s / 2) (β_s + θ_s / 2))
-    (hβ_lo : Real.arcsin (h / R_s) < β_s) (hβ_hi : β_s < Real.pi - Real.arcsin (h / R_s))
-    (hr_le : r_s * Real.sin (β_s - θ_s / 2) ≤ h) :
-    planarPoint (paperInterP5 x_s h β_s θ_s) h ∈
-      annularSectorSidelines (planarPoint x_s 0) r_s R_s β_s θ_s := by
-  have hR_pos := hh.trans_le hhR
-  have ha_nn := Real.arcsin_nonneg.mpr (div_nonneg hh.le hR_pos.le)
-  have hhi : β_s - θ_s / 2 < Real.pi := by linarith
-  have hsin := sin_le_sin_of_mem_Icc_arcsin (div_nonneg hh.le hR_pos.le)
-    ((div_le_one hR_pos).mpr hhR) (lt_of_not_ge fun hle ↦ hnot₁ ⟨hle, by linarith⟩).le (by linarith)
-  rw [paperInterP5_mem_sidelines_iff hh hlo hhi]
-  exact ⟨hr_le, by rwa [div_le_iff₀ hR_pos, mul_comm] at hsin⟩
-/-- Under Case 6 conditions (`0 < h ≤ r_s ≤ R_s`, `0 < β_s - θ_s / 2`,
-`arcsin (h / r_s) ∈ [β_s - θ_s / 2, β_s + θ_s / 2]`, and
-`arcsin (h / R_s) ∉ [β_s - θ_s / 2, β_s + θ_s / 2]`), `planarPoint (paperInterP6 ...) h` lies on
-`annularSectorSidelines`. -/
-theorem paperInterP6_mem_sidelines_of_case6 {x_s r_s R_s β_s θ_s h : ℝ} (hh : 0 < h)
-    (hhr : h ≤ r_s) (hrR : r_s ≤ R_s) (hlo : 0 < β_s - θ_s / 2)
-    (hmem_r : Real.arcsin (h / r_s) ∈ Set.Icc (β_s - θ_s / 2) (β_s + θ_s / 2))
-    (hnot_R : Real.arcsin (h / R_s) ∉ Set.Icc (β_s - θ_s / 2) (β_s + θ_s / 2)) :
-    planarPoint (paperInterP6 x_s h β_s θ_s) h ∈
-      annularSectorSidelines (planarPoint x_s 0) r_s R_s β_s θ_s := by
-  have hr_pos := hh.trans_le hhr
-  have hR_pos := hr_pos.trans_le hrR
-  have ha_mono : Real.arcsin (h / R_s) ≤ Real.arcsin (h / r_s) :=
-    Real.arcsin_le_arcsin (div_le_div_of_nonneg_left hh.le hr_pos hrR)
-  have hlt_R : Real.arcsin (h / R_s) < β_s - θ_s / 2 :=
-    lt_of_not_ge fun hge ↦ hnot_R ⟨hge, ha_mono.trans hmem_r.2⟩
-  have ha_le : Real.arcsin (h / r_s) ≤ Real.pi / 2 := Real.arcsin_le_pi_div_two _
-  have hhi : β_s - θ_s / 2 < Real.pi := by linarith [hmem_r.1, ha_le, Real.pi_pos]
-  have hle_R : h / R_s ≤ Real.sin (β_s - θ_s / 2) :=
-    sin_le_sin_of_mem_Icc_arcsin (div_nonneg hh.le hR_pos.le)
-      ((div_le_one hR_pos).mpr (hhr.trans hrR)) hlt_R.le
-      (by linarith [hmem_r.1, ha_le, Real.arcsin_nonneg.mpr (div_nonneg hh.le hR_pos.le),
-        Real.pi_pos])
-  have hle_r : Real.sin (β_s - θ_s / 2) ≤ h / r_s := by
-    rw [← Real.sin_arcsin (by linarith [div_nonneg hh.le hr_pos.le]) ((div_le_one hr_pos).mpr hhr)]
-    exact Real.strictMonoOn_sin.monotoneOn
-      ⟨by linarith [hlo, hmem_r.1, Real.pi_pos], by linarith [hmem_r.1, ha_le]⟩
-      ⟨by linarith [Real.arcsin_nonneg.mpr (div_nonneg hh.le hr_pos.le), Real.pi_pos], ha_le⟩
-      hmem_r.1
-  rw [paperInterP6_mem_sidelines_iff hh hlo hhi]
-  exact ⟨by rwa [le_div_iff₀ hr_pos, mul_comm] at hle_r,
-    by rwa [div_le_iff₀ hR_pos, mul_comm] at hle_R⟩
-private lemma arcsin_one_tenth_lt_pi_div_six : Real.arcsin (1 / 10 : ℝ) < Real.pi / 6 := by
-  rw [← Real.arcsin_sin (by linarith [Real.pi_pos] : -(Real.pi / 2) ≤ Real.pi / 6)
-    (by linarith [Real.pi_pos] : Real.pi / 6 ≤ Real.pi / 2), Real.sin_pi_div_six]
-  exact Real.strictMonoOn_arcsin ⟨by norm_num, by norm_num⟩ ⟨by norm_num, by norm_num⟩ (by norm_num)
-/-- **Sign-flip counterexample for `P₂` and `P₃`**: at `x_s = 0`, `h = 1`, `R_s = 10`,
-`β_s = π / 2`, `θ_s = π / 3`, the left-sideline intersection hypotheses hold, yet `paperInterP2`
-and `paperInterP3` equal `1 / √3 > 0` (off the `β_s + θ_s / 2` ray), while
-`repairedInterP2 = -(1 / √3) < 0` lies on `annularSectorSidelines`. -/
-theorem erratum_P2_P3_sign_counterexample :
-    let x_s : ℝ := 0; let h : ℝ := 1; let R_s : ℝ := 10
-    let β_s : ℝ := Real.pi / 2; let θ_s : ℝ := Real.pi / 3
-    (Real.arcsin (h / R_s) ∉ Set.Icc (β_s - θ_s / 2) (β_s + θ_s / 2) ∧
-      Real.pi - Real.arcsin (h / R_s) ∉ Set.Icc (β_s - θ_s / 2) (β_s + θ_s / 2) ∧
-      θ_s < Real.pi - 2 * Real.arcsin (h / R_s) ∧
-      Real.arcsin (h / R_s) < β_s ∧ β_s < Real.pi - Real.arcsin (h / R_s)) ∧
-      paperInterP2 x_s h β_s θ_s = 1 / Real.sqrt 3 ∧
-      paperInterP3 x_s h β_s θ_s = 1 / Real.sqrt 3 ∧
-      repairedInterP2 x_s h β_s θ_s = -(1 / Real.sqrt 3) ∧
-      0 < paperInterP2 x_s h β_s θ_s ∧ repairedInterP2 x_s h β_s θ_s < 0 ∧
-      (¬ ∃ ρ : ℝ, planarPoint (paperInterP2 x_s h β_s θ_s) h =
-        planarPoint x_s 0 + ρ • unitDir (β_s + θ_s / 2)) ∧
-      planarPoint (repairedInterP2 x_s h β_s θ_s) h ∈
-        annularSectorSidelines (planarPoint x_s 0) 1 R_s β_s θ_s := by
-  dsimp only; have ha_nn := Real.arcsin_nonneg.mpr (by norm_num : (0 : ℝ) ≤ 1 / 10)
-  have ha_lt := arcsin_one_tenth_lt_pi_div_six; have hpi := Real.pi_pos
-  have hang : Real.pi / 2 + Real.pi / 3 / 2 = 2 * Real.pi / 3 := by ring
-  have hsin : Real.sin (2 * Real.pi / 3) = Real.sqrt 3 / 2 := by
-    rw [show (2 * Real.pi / 3 : ℝ) = Real.pi - Real.pi / 3 by ring, Real.sin_pi_sub,
-      Real.sin_pi_div_three]
-  have hcos : Real.cos (2 * Real.pi / 3) = -(1 / 2) := by
-    rw [show (2 * Real.pi / 3 : ℝ) = Real.pi - Real.pi / 3 by ring, Real.cos_pi_sub,
-      Real.cos_pi_div_three]
-  have htan : Real.tan (2 * Real.pi / 3) = -Real.sqrt 3 := by
-    rw [Real.tan_eq_sin_div_cos, hsin, hcos]; ring
-  have hP2 : paperInterP2 0 1 (Real.pi / 2) (Real.pi / 3) = 1 / Real.sqrt 3 := by
-    rw [paperInterP2_def, hang, htan]; ring
-  have hP3 : paperInterP3 0 1 (Real.pi / 2) (Real.pi / 3) = 1 / Real.sqrt 3 := by
-    rw [paperInterP3_def, hang, htan]; ring
-  have hrep : repairedInterP2 0 1 (Real.pi / 2) (Real.pi / 3) = -(1 / Real.sqrt 3) := by
-    rw [repairedInterP2_def, sidelineHorizInter_def, hang, htan]; ring
-  have hinv := div_pos zero_lt_one (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 3))
-  refine ⟨⟨fun hm ↦ by linarith [hm.1], fun hm ↦ by linarith [hm.2], by linarith, by linarith,
-    by linarith⟩, hP2, hP3, hrep, by rw [hP2]; exact hinv, by rw [hrep]; linarith, ?_, ?_⟩
-  · rintro ⟨ρ, hρ⟩
-    have h0 := congrArg (fun q : EuclideanSpace ℝ (Fin 2) ↦ q 0) hρ
-    have h1 := congrArg (fun q : EuclideanSpace ℝ (Fin 2) ↦ q 1) hρ
-    simp only [planarPoint_apply_zero, planarPoint_apply_one, PiLp.add_apply, PiLp.smul_apply,
-      smul_eq_mul, unitDir_apply_zero, unitDir_apply_one, hang, hsin, hcos, hP2, zero_add] at h0 h1
-    have hρ_neg : ρ < 0 := by linarith
-    nlinarith [Real.sqrt_nonneg 3]
-  · rw [repairedInterP2_mem_sidelines_iff zero_lt_one (by linarith) (by linarith), hang, hsin]
-    exact ⟨by nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)],
-      by nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3), Real.sqrt_nonneg 3]⟩
-/-- Strong sector-exclusion witness for the sign flip in `P₂` and `P₃`: at `x_s = 0`, `h = 1`,
-`r_s = √2`, `R_s = 10`, `β_s = 3π / 4`, `θ_s = π / 6`, the inner-arc/outer-arc separation
-conditions hold, yet `paperInterP2` and `paperInterP3` fall outside `annularSector`. -/
-theorem erratum_P2_P3_notMem_annularSector :
-    let x_s : ℝ := 0; let h : ℝ := 1; let r_s : ℝ := Real.sqrt 2; let R_s : ℝ := 10
-    let β_s : ℝ := 3 * Real.pi / 4; let θ_s : ℝ := Real.pi / 6
-    (Real.pi - Real.arcsin (h / r_s) ∈ Set.Icc (β_s - θ_s / 2) (β_s + θ_s / 2) ∧
-      Real.pi - Real.arcsin (h / R_s) ∉ Set.Icc (β_s - θ_s / 2) (β_s + θ_s / 2) ∧
-      θ_s < Real.pi - 2 * Real.arcsin (h / r_s)) ∧
-      planarPoint (paperInterP2 x_s h β_s θ_s) h ∉
-        annularSector (planarPoint x_s 0) r_s R_s β_s θ_s ∧
-      planarPoint (paperInterP3 x_s h β_s θ_s) h ∉
-        annularSector (planarPoint x_s 0) r_s R_s β_s θ_s ∧
-      planarPoint (repairedInterP2 x_s h β_s θ_s) h ∈
-        annularSectorSidelines (planarPoint x_s 0) r_s R_s β_s θ_s := by
-  dsimp only; have ha_R := arcsin_one_tenth_lt_pi_div_six; have hpi := Real.pi_pos
-  have ha_r : Real.arcsin (1 / Real.sqrt 2 : ℝ) = Real.pi / 4 := by
-    rw [show (1 / Real.sqrt 2 : ℝ) = Real.sqrt 2 / 2 by
-      rw [div_eq_div_iff (Real.sqrt_ne_zero'.mpr (by norm_num)) two_ne_zero]
-      linarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)], ← Real.sin_pi_div_four,
-      Real.arcsin_sin (by linarith) (by linarith)]
-  have h56 : 3 * Real.pi / 4 + Real.pi / 6 / 2 = Real.pi - Real.pi / 6 := by ring
-  have htan56 : Real.tan (3 * Real.pi / 4 + Real.pi / 6 / 2) = -(1 / Real.sqrt 3) := by
-    rw [h56, Real.tan_eq_sin_div_cos, Real.sin_pi_sub, Real.cos_pi_sub, Real.sin_pi_div_six,
-      Real.cos_pi_div_six]; field_simp
-  have hsin56 : Real.sin (3 * Real.pi / 4 + Real.pi / 6 / 2) = 1 / 2 := by
-    rw [h56, Real.sin_pi_sub, Real.sin_pi_div_six]
-  have hP2 : paperInterP2 0 1 (3 * Real.pi / 4) (Real.pi / 6) = Real.sqrt 3 := by
-    rw [paperInterP2_def, htan56]; field_simp; ring
-  have hP3 : paperInterP3 0 1 (3 * Real.pi / 4) (Real.pi / 6) = Real.sqrt 3 := by
-    rw [paperInterP3_def, htan56]; field_simp; ring
-  have hnot : planarPoint (Real.sqrt 3) 1 ∉
-      annularSector (planarPoint 0 0) (Real.sqrt 2) 10 (3 * Real.pi / 4) (Real.pi / 6) := by
-    rintro hmem; rcases (mem_annularSector_iff.mp hmem) with ⟨_, _, hang⟩
-    have hnorm : ‖planarPoint (Real.sqrt 3) 1 - planarPoint 0 0‖ = 2 := by
-      have hsq : ‖planarPoint (Real.sqrt 3) 1 - planarPoint 0 0‖ ^ 2 = 4 := by
-        rw [← dist_eq_norm, dist_sq_eq]; simp only [planarPoint_apply_zero, planarPoint_apply_one,
-          sub_zero]; nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
-      nlinarith [norm_nonneg (planarPoint (Real.sqrt 3) 1 - planarPoint 0 0)]
-    have hcos_12 := Real.cos_nonneg_of_mem_Icc (⟨by linarith, by linarith⟩ :
-      Real.pi / 6 / 2 ∈ Set.Icc (-(Real.pi / 2)) (Real.pi / 2))
-    have hinner_neg : ⟪unitDir (3 * Real.pi / 4), planarPoint (Real.sqrt 3) 1 - planarPoint 0 0⟫_ℝ <
-        0 := by
-      rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]
-      simp only [PiLp.sub_apply, unitDir_apply_zero, unitDir_apply_one, planarPoint_apply_zero,
-        planarPoint_apply_one, sub_zero, star_trivial,
-        show (3 * Real.pi / 4 : ℝ) = Real.pi - Real.pi / 4 by ring, Real.cos_pi_sub,
-        Real.sin_pi_sub, Real.cos_pi_div_four, Real.sin_pi_div_four]
-      nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3), Real.sqrt_nonneg 3,
-        Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)]
-    rw [hnorm] at hang; linarith
-  refine ⟨⟨⟨by linarith, by linarith⟩, fun hm ↦ by linarith [hm.2], by linarith⟩,
-    by rwa [hP2], by rwa [hP3], ?_⟩
-  rw [repairedInterP2_mem_sidelines_iff zero_lt_one (by linarith) (by linarith), hsin56]
-  exact ⟨by nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2], by norm_num⟩
-/-- **Heron's formula for planar triangles**: `volume.real (convexHull ℝ (Set.range t.points))`
-equals `√(s * ∏ i : Fin 3, (s - t.toPolygon.edgeLength i))`. -/
-theorem triangleArea_eq_heron (t : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2))) :
-    volume.real (convexHull ℝ (Set.range t.points)) =
-      Real.sqrt (t.toPolygon.semiperimeter *
-        ∏ i : Fin 3, (t.toPolygon.semiperimeter - t.toPolygon.edgeLength i)) := by
-  have hvol : t.volume = volume.real (convexHull ℝ (Set.range t.points)) := by
-    rw [t.measureReal_convexHull_eq_abs_signedArea,
-      t.abs_signedArea_toPolygon_eq_volume stdPlaneOrientation]
-  rw [← hvol, ← t.volume_sq_eq_heron, Real.sqrt_sq (hvol ▸ measureReal_nonneg)]
-/-- Explicit three-side-length form of Heron's formula for a planar triangle. -/
-theorem triangleArea_eq_heron_sides (t : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2))) :
-    let e₁ := dist (t.points 0) (t.points 1); let e₂ := dist (t.points 1) (t.points 2)
-    let e₃ := dist (t.points 2) (t.points 0); let d := (e₁ + e₂ + e₃) / 2
-    volume.real (convexHull ℝ (Set.range t.points)) =
-      Real.sqrt (d * (d - e₁) * (d - e₂) * (d - e₃)) := by
-  rw [triangleArea_eq_heron t]
-  have he0 : t.toPolygon.edgeLength 0 = dist (t.points 0) (t.points 1) := rfl
-  have he1 : t.toPolygon.edgeLength 1 = dist (t.points 1) (t.points 2) := rfl
-  have he2 : t.toPolygon.edgeLength 2 = dist (t.points 2) (t.points 0) := rfl
-  have hs : t.toPolygon.semiperimeter = (dist (t.points 0) (t.points 1) +
-      dist (t.points 1) (t.points 2) + dist (t.points 2) (t.points 0)) / 2 := by
-    rw [Polygon.semiperimeter_def, Polygon.perimeter_def, Fin.sum_univ_three, he0, he1, he2]; ring
-  rw [Fin.prod_univ_three, hs, he0, he1, he2]; congr 1; ring
-/-- **Sideline coordinate bridge**: the coordinate sideline equation together with
-`r_s ≤ dist p s ≤ R_s` characterizes the two boundary rays of `annularSector`. -/
-theorem mem_sideline_coord_iff_rays {x_s y_s a₀ b₀ r_s R_s β_s θ_H : ℝ}
-    (hr : 0 ≤ r_s) (hθ0 : 0 ≤ θ_H) (hθ2 : θ_H ≤ 2 * Real.pi) :
-    ((a₀ - x_s) * Real.cos β_s + (b₀ - y_s) * Real.sin β_s =
-          Real.sqrt ((a₀ - x_s) ^ 2 + (b₀ - y_s) ^ 2) * Real.cos (θ_H / 2) ∧
-        r_s ≤ dist (planarPoint a₀ b₀) (planarPoint x_s y_s) ∧
-        dist (planarPoint a₀ b₀) (planarPoint x_s y_s) ≤ R_s) ↔
-      ∃ ρ ∈ Set.Icc r_s R_s,
-        planarPoint a₀ b₀ = planarPoint x_s y_s + ρ • unitDir (β_s - θ_H / 2) ∨
-        planarPoint a₀ b₀ = planarPoint x_s y_s + ρ • unitDir (β_s + θ_H / 2) := by
-  rw [← mem_annularSectorSidelines_iff_rays hr hθ0 hθ2, mem_annularSectorSidelines_iff,
-    show ⟪unitDir β_s, planarPoint a₀ b₀ - planarPoint x_s y_s⟫_ℝ =
-        (a₀ - x_s) * Real.cos β_s + (b₀ - y_s) * Real.sin β_s from by
-      rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]
-      simp [planarPoint_apply_zero, planarPoint_apply_one, unitDir_apply_zero, unitDir_apply_one],
-    show ‖planarPoint a₀ b₀ - planarPoint x_s y_s‖ =
-        Real.sqrt ((a₀ - x_s) ^ 2 + (b₀ - y_s) ^ 2) from by
-      rw [← dist_eq_norm, ← Real.sqrt_sq dist_nonneg, dist_sq_eq]
-      simp [planarPoint_apply_zero, planarPoint_apply_one]]
-  tauto
-/-- **First-quadrant inner circular-arc coordinate bridge** for
-`[β_s - θ_H / 2, β_s + θ_H / 2] ⊆ [0, π / 2]`. -/
-theorem mem_innerArc_iff_coords_of_first_quadrant {x_s y_s a₀ b₀ r_s β_s θ_H : ℝ}
-    (hr : 0 ≤ r_s) (hθ : 0 ≤ θ_H) (hlo : 0 ≤ β_s - θ_H / 2) (hhi : β_s + θ_H / 2 ≤ Real.pi / 2) :
-    planarPoint a₀ b₀ ∈ annularSector (planarPoint x_s y_s) r_s r_s β_s θ_H ↔
-      dist (planarPoint a₀ b₀) (planarPoint x_s y_s) = r_s ∧
-      a₀ ∈ Set.Icc (r_s * Real.cos (β_s + θ_H / 2) + x_s)
-        (r_s * Real.cos (β_s - θ_H / 2) + x_s) ∧
-      b₀ ∈ Set.Icc (r_s * Real.sin (β_s - θ_H / 2) + y_s)
-        (r_s * Real.sin (β_s + θ_H / 2) + y_s) := by
-  rw [mem_arc_iff_coords_of_first_quadrant hr hθ hlo hhi]
-  simp only [planarPoint_apply_zero, planarPoint_apply_one, add_comm x_s, add_comm y_s]
-/-- **First-quadrant outer circular-arc coordinate bridge** for
-`[β_s - θ_H / 2, β_s + θ_H / 2] ⊆ [0, π / 2]`. -/
-theorem mem_outerArc_iff_coords_of_first_quadrant {x_s y_s a₀ b₀ R_s β_s θ_H : ℝ}
-    (hR : 0 ≤ R_s) (hθ : 0 ≤ θ_H) (hlo : 0 ≤ β_s - θ_H / 2) (hhi : β_s + θ_H / 2 ≤ Real.pi / 2) :
-    planarPoint a₀ b₀ ∈ annularSector (planarPoint x_s y_s) R_s R_s β_s θ_H ↔
-      dist (planarPoint a₀ b₀) (planarPoint x_s y_s) = R_s ∧
-      a₀ ∈ Set.Icc (R_s * Real.cos (β_s + θ_H / 2) + x_s)
-        (R_s * Real.cos (β_s - θ_H / 2) + x_s) ∧
-      b₀ ∈ Set.Icc (R_s * Real.sin (β_s - θ_H / 2) + y_s)
-        (R_s * Real.sin (β_s + θ_H / 2) + y_s) := by
-  rw [mem_arc_iff_coords_of_first_quadrant hR hθ hlo hhi]
-  simp only [planarPoint_apply_zero, planarPoint_apply_one, add_comm x_s, add_comm y_s]
-/-- **Arc coordinate-interval counterexample**: outside the first quadrant, at
-`s = planarPoint 0 0`, `ρ = 1`, `β_s = π / 2`, `θ_H = π / 2`, `planarPoint 0 1` lies on the unit
-arc yet fails the Cartesian coordinate bounding-box characterization. -/
-theorem erratum_arc_coord_interval_counterexample :
-    let s := planarPoint 0 0; let p := planarPoint 0 1
-    let ρ : ℝ := 1; let β_s : ℝ := Real.pi / 2; let θ_H : ℝ := Real.pi / 2
-    p ∈ annularSector s ρ ρ β_s θ_H ∧ dist p s = ρ ∧
-      ¬ (p 0 ∈ Set.Icc (ρ * Real.cos (β_s + θ_H / 2) + s 0)
-                 (ρ * Real.cos (β_s - θ_H / 2) + s 0) ∧
-         p 1 ∈ Set.Icc (ρ * Real.sin (β_s - θ_H / 2) + s 1)
-                 (ρ * Real.sin (β_s + θ_H / 2) + s 1)) := by
-  dsimp only; have h := unitDir_pi_div_two_mem_arc_not_coords_bounds
-  rw [show planarPoint 0 1 = unitDir (Real.pi / 2) from by
-      ext i; fin_cases i <;> simp [planarPoint_apply_zero, planarPoint_apply_one],
-    show planarPoint 0 0 = (0 : EuclideanSpace ℝ (Fin 2)) from by
-      ext i; fin_cases i <;> simp [planarPoint_apply_zero, planarPoint_apply_one]]
-  refine ⟨h.1, by simp, ?_⟩
-  simpa only [PiLp.zero_apply, add_zero] using h.2
 end Papers.arxiv_2607_11449

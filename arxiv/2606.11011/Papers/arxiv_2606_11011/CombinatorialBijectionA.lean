@@ -35,7 +35,7 @@ directly on Mathlib's canonical `Nat.Partition` type.
 
 ## Source correspondence
 
-* Section 3.1 (`\label{eq zA-closed Rewrite}` of arXiv:2606.11011): `IsFPair`, `fPairCount`,
+* Section 3.1 (Eq. (3.1) of arXiv:2606.11011): `IsFPair`, `fPairCount`,
   `bijection_zA_closed_rewrite`, `fPairNonempty_card_eq`, `fPair_gf_eq_qF`,
   `zA_closed_rewrite_formal`.
 
@@ -52,10 +52,12 @@ open Finset
 section Infrastructure
 
 /-- A pair `(λ, μ)` of genuine `Nat.Partition`s whose weights sum to `n`. -/
+@[nolint defsWithUnderscore]
 abbrev PartitionPair (n : ℕ) : Type :=
   Σ m : Fin (n + 1), Nat.Partition m.1 × Nat.Partition (n - m.1)
 
 /-- The unique partition of `m` into all `1`s: `(1^m)`. -/
+@[nolint defsWithUnderscore]
 def onesPartition (m : ℕ) : Nat.Partition m where
   parts := Multiset.replicate m 1
   parts_pos hi := by rw [(Multiset.mem_replicate.mp hi).2]; exact Nat.zero_lt_one
@@ -121,6 +123,7 @@ theorem multiset_card_le_sum {n : ℕ} (p : Nat.Partition n) : p.parts.card ≤ 
   rwa [p.parts_sum] at hle
 
 /-- Minimum element of a nonempty multiset of natural numbers. -/
+@[nolint defsWithUnderscore]
 def multisetMin {s : Multiset ℕ} (hne : s ≠ 0) : ℕ :=
   s.toFinset.min' (let ⟨x, hx⟩ := Multiset.exists_mem_of_ne_zero hne
     ⟨x, Multiset.mem_toFinset.mpr hx⟩)
@@ -187,6 +190,7 @@ theorem partitionPair_ext {n : ℕ} {p q : PartitionPair n} (h1 : p.1.1 = q.1.1)
 /-! ### Formal geometric and bounded-part generating series -/
 
 /-- Formal geometric series `∑_{k ≥ 0} a^k X^{d k}` in `R⟦X⟧`. -/
+@[nolint defsWithUnderscore]
 noncomputable def geomSeriesPow {R : Type*} [CommRing R] (a : R) (d : ℕ) :
     PowerSeries R :=
   PowerSeries.mk fun n ↦ if d ∣ n then a ^ (n / d) else 0
@@ -228,6 +232,7 @@ theorem prod_geomSeriesPow_mul_qPochhammer (m : ℕ) :
   rw [hexp]; exact geomSeriesPow_mul_one_sub Polynomial.X (by omega)
 
 /-- Partitions of `n` with even parts `≤ 2 * maxE` and distinct odd parts `< 2 * maxO`. -/
+@[nolint defsWithUnderscore]
 def IsBoundedOddDistinct (maxE maxO : ℕ) {n : ℕ} (p : Nat.Partition n) : Prop :=
   (∀ x ∈ p.parts, Even x → x ≤ 2 * maxE) ∧
   (∀ x ∈ p.parts, Odd x → x < 2 * maxO ∧ p.parts.count x = 1)
@@ -237,12 +242,14 @@ theorem isBoundedOddDistinct_def {maxE maxO n : ℕ} {p : Nat.Partition n} :
       (∀ x ∈ p.parts, Even x → x ≤ 2 * maxE) ∧
       (∀ x ∈ p.parts, Odd x → x < 2 * maxO ∧ p.parts.count x = 1) := by rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableIsBoundedOddDistinct {maxE maxO n : ℕ} {p : Nat.Partition n} :
     Decidable (IsBoundedOddDistinct maxE maxO p) :=
   decidable_of_iff' _ isBoundedOddDistinct_def
 
 /-- Finset of length-`r` partitions of `n` with even parts `≤ 2 * maxE` and distinct odd parts
 `< 2 * maxO`. -/
+@[nolint defsWithUnderscore]
 noncomputable def boundedFinset (maxE maxO n r : ℕ) : Finset (Nat.Partition n) :=
   Finset.univ.filter fun p ↦ IsBoundedOddDistinct maxE maxO p ∧ p.parts.card = r
 
@@ -262,6 +269,7 @@ theorem boundedFinset_card_eq_zero_of_lt {maxE maxO n r : ℕ} (h : n < r) :
 
 /-- Bivariate generating series of partitions with even parts `≤ 2 * maxE` and distinct odd parts
 `< 2 * maxO`. -/
+@[nolint defsWithUnderscore]
 noncomputable def boundedSeries (maxE maxO : ℕ) : PowerSeries (Polynomial ℤ) :=
   PowerSeries.mk fun n ↦
     ∑ r ∈ Finset.range (n + 1), Polynomial.monomial r ((boundedFinset maxE maxO n r).card : ℤ)
@@ -481,6 +489,7 @@ theorem boundedSeries_eq_prod (maxE maxO : ℕ) :
 /-- Unified RHS partition-pair predicate parameterized by `hasTopOdd`: `λ = (1^l)`, `μ` nonempty
 of length `r` with distinct odd parts and upper bound `2l - 2` (`false`) or `2l - 1` (`true`,
 excluding `μ = (2l - 1)`). -/
+@[nolint defsWithUnderscore]
 def IsRestrictedPair (hasTopOdd : Bool) {n : ℕ} (r : ℕ) (pair : PartitionPair n) : Prop :=
   pair.2.1.parts = Multiset.replicate pair.1.1 1 ∧
   pair.2.2.parts.card = r ∧
@@ -500,6 +509,7 @@ theorem isRestrictedPair_def {hasTopOdd : Bool} {n r : ℕ} {pair : PartitionPai
 
 /-- Unified LHS partition-pair predicate: `λ ∈ {∅, (1)}`, `μ` satisfies `IsIntervalWith hasTopOdd`,
 and `μ` has `r` parts strictly greater than `1`. -/
+@[nolint defsWithUnderscore]
 def IsLhsIntervalPair (hasTopOdd : Bool) {n : ℕ} (r : ℕ) (pair : PartitionPair n) : Prop :=
   pair.1.1 ≤ 1 ∧ (∃ l k, IsIntervalWith hasTopOdd l k pair.2.2) ∧ partsGtOneCount pair.2.2 = r
 
@@ -508,6 +518,7 @@ theorem isLhsIntervalPair_def {hasTopOdd : Bool} {n r : ℕ} {pair : PartitionPa
       pair.1.1 ≤ 1 ∧ (∃ l k, IsIntervalWith hasTopOdd l k pair.2.2) ∧
       partsGtOneCount pair.2.2 = r := by rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableIsLhsIntervalPair {b : Bool} {n r : ℕ} {pair : PartitionPair n} :
     Decidable (IsLhsIntervalPair b r pair) :=
   decidable_of_iff' _ isLhsIntervalPair_def
@@ -879,6 +890,7 @@ private theorem restrictedToLhs_right_inv (b : Bool) {n r : ℕ}
         _ = y.1.2.2.parts := by rw [← hc1]; exact (multiset_replicate_one_add_gt_one y.1.2.2).symm
 
 /-- Unified explicit bijection between restricted RHS pairs and LHS interval-partition pairs. -/
+@[nolint defsWithUnderscore]
 noncomputable def pairBijectionAux (b : Bool) (n r : ℕ) :
     {p : PartitionPair n // IsRestrictedPair b r p} ≃
       {p : PartitionPair n // IsLhsIntervalPair b r p} :=
@@ -1011,6 +1023,7 @@ section Section31
 
 /-- Partition-pair predicate for `f(n; r)`: `λ = (1^l)` with `l > 0`, `μ` has parts `≤ 2l - 2`,
 distinct odd parts, length `r`, and total weight `n`. -/
+@[nolint defsWithUnderscore]
 def IsFPair {n : ℕ} (r : ℕ) (pair : PartitionPair n) : Prop :=
   0 < pair.1.1 ∧
   pair.2.1.parts = Multiset.replicate pair.1.1 1 ∧
@@ -1024,10 +1037,12 @@ theorem isFPair_def {n r : ℕ} {pair : PartitionPair n} :
       pair.2.2.parts.card = r ∧ (∀ x ∈ pair.2.2.parts, x ≤ 2 * pair.1.1 - 2) ∧
       (∀ x ∈ pair.2.2.parts, Odd x → pair.2.2.parts.count x = 1) := by rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableIsFPair {n r : ℕ} {pair : PartitionPair n} : Decidable (IsFPair r pair) :=
   decidable_of_iff' _ isFPair_def
 
 /-- Finset of all partition pairs counted by `f(n; r)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fPairFinset (n r : ℕ) : Finset (PartitionPair n) :=
   Finset.univ.filter (IsFPair r)
 
@@ -1037,11 +1052,13 @@ theorem fPairFinset_def (n r : ℕ) : fPairFinset n r = Finset.univ.filter (IsFP
     pair ∈ fPairFinset n r ↔ IsFPair r pair := by simp [fPairFinset_def]
 
 /-- The partition-pair count `f(n; r)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fPairCount (n r : ℕ) : ℕ := (fPairFinset n r).card
 
 theorem fPairCount_def (n r : ℕ) : fPairCount n r = (fPairFinset n r).card := by rfl
 
 /-- Finset of `f(n; r)`-pairs with nonempty second partition `μ ≠ ∅`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fPairNonemptyFinset (n r : ℕ) : Finset (PartitionPair n) :=
   (fPairFinset n r).filter fun pair ↦ pair.2.2.parts ≠ 0
 
@@ -1054,6 +1071,7 @@ theorem fPairNonemptyFinset_def (n r : ℕ) :
 
 /-- LHS partition-pair predicate for `(1 + q) z 𝒜(z, q)`: `λ ∈ {∅, (1)}`, `μ` is an `a₂`-partition
 with `r` parts strictly greater than `1`, and total weight `n`. -/
+@[nolint defsWithUnderscore]
 def IsALhsPair {n : ℕ} (r : ℕ) (pair : PartitionPair n) : Prop :=
   pair.1.1 ≤ 1 ∧ IsA2Partition pair.2.2 ∧ partsGtOneCount pair.2.2 = r
 
@@ -1061,11 +1079,13 @@ theorem isALhsPair_def {n r : ℕ} {pair : PartitionPair n} :
     IsALhsPair r pair ↔ pair.1.1 ≤ 1 ∧ IsA2Partition pair.2.2 ∧ partsGtOneCount pair.2.2 = r := by
   rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableIsALhsPair {n r : ℕ} {pair : PartitionPair n} :
     Decidable (IsALhsPair r pair) :=
   decidable_of_iff' _ isALhsPair_def
 
 /-- Finset of LHS partition pairs for `(1 + q) z 𝒜(z, q)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def aLhsPairFinset (n r : ℕ) : Finset (PartitionPair n) :=
   Finset.univ.filter (IsALhsPair r)
 
@@ -1076,6 +1096,7 @@ theorem aLhsPairFinset_def (n r : ℕ) :
     pair ∈ aLhsPairFinset n r ↔ IsALhsPair r pair := by simp [aLhsPairFinset_def]
 
 /-- Explicit bijection between nonempty `f(n; r)`-pairs and LHS `(1 + q) z 𝒜(z, q)` pairs. -/
+@[nolint defsWithUnderscore]
 noncomputable def bijection_zA_closed_rewrite (n r : ℕ) :
     fPairNonemptyFinset n r ≃ aLhsPairFinset n r :=
   let e1 : fPairNonemptyFinset n r ≃ {p : PartitionPair n // IsRestrictedPair false r p} :=
@@ -1134,7 +1155,8 @@ theorem fPairNonempty_card_eq (n r : ℕ) (hr : 1 ≤ r) :
     exact congrArg Finset.card
       (by ext p; simp [isA2Partition_def, isA2PartitionWith_iff_isIntervalWith])
   rw [ha1]; by_cases hn : 1 ≤ n
-  · rw [ite_eq_left hn, ite_eq_left hn, a2Refined_def, a2RefinedFinset_def]
+  · rw [ite_eq_left hn, ite_eq_left hn, a2Refined_def (n - 1) (r - 1),
+      a2RefinedFinset_def (n - 1) (r - 1)]
     exact congrArg (a2Refined n (r - 1) + Finset.card ·) (by
       ext p; simp [isA2Partition_def, isA2PartitionWith_iff_isIntervalWith])
   · rw [ite_eq_right hn, ite_eq_right hn]
@@ -1145,6 +1167,7 @@ private theorem fPairCount_eq_zero_of_le {n r : ℕ} (h : n ≤ r) : fPairCount 
   have := multiset_card_le_sum pair.2.2; omega
 
 /-- Bivariate generating function `∑_{n, r ≥ 0} f(n; r) z^r q^n` in `ℤ[z]⟦q⟧`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fPairSeries : PowerSeries (Polynomial ℤ) :=
   PowerSeries.mk fun n ↦ ∑ r ∈ Finset.range n, Polynomial.monomial r (fPairCount n r : ℤ)
 
@@ -1164,6 +1187,7 @@ theorem fPairSeries_def : fPairSeries =
       have hj' := Finset.mem_range.mp hj; simp [show j ≠ r by omega]
 
 /-- Slice of `fPairSeries` with fixed `λ = (1^l)` (`l ≥ 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def fPairSliceSeries (l : ℕ) : PowerSeries (Polynomial ℤ) :=
   PowerSeries.mk fun n ↦
     ∑ r ∈ Finset.range n, Polynomial.monomial r
@@ -1230,6 +1254,7 @@ theorem fPairSliceSeries_mul_qPochhammer {l : ℕ} (hl : 1 ≤ l) :
   rw [fPairSliceSeries_eq_X_pow_mul_bounded hl, mul_assoc, boundedSeries_mul_qPochhammer]
 
 /-- The `l`-th summand `((-z q; q^2)_l / (z q^2; q^2)_l) q^{l+1}` of `q F(z, q)` in `ℤ[z]⟦q⟧`. -/
+@[nolint defsWithUnderscore]
 noncomputable def qFTerm (l : ℕ) : PowerSeries (Polynomial ℤ) :=
   PowerSeries.X ^ (l + 1) *
     TauCeti.qPochhammer (-PowerSeries.C Polynomial.X * PowerSeries.X) (PowerSeries.X ^ 2) l *
@@ -1248,6 +1273,7 @@ theorem qFTerm_mul_qPochhammer (l : ℕ) :
   rw [qFTerm_def, mul_assoc, prod_geomSeriesPow_mul_qPochhammer, mul_one]
 
 /-- Formal bivariate series `q F(z, q) = ∑_{l ≥ 0} ((-z q; q^2)_l / (z q^2; q^2)_l) q^{l+1}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def qFSeries : PowerSeries (Polynomial ℤ) :=
   PowerSeries.mk fun n ↦ ∑ l ∈ Finset.range n, PowerSeries.coeff n (qFTerm l)
 

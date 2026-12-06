@@ -26,19 +26,19 @@ This module formalizes results from `main.tex`
 
 1. The dynamic conjugate function `dynConjFun` (`v(t, y)`), dynamic conjugate point
    `dynConjPoint` (`i(t, y)`), and dynamic conjugate dual point `dynConjDual` (`λ(t, x)`)
-   together with their terminal-time identities at `t = T` (`\label{def:conjugate functions}`,
-   `\eqref{def V}`, `\eqref{def nu_t}`).
-2. The analytical consistency and duality theorems (`\label{prop of V}`,
-   `\label{thm:Lagrange multiplier identity and homogeneity}`(i),
-   `\eqref{eq:equality of derivatives}`, `\eqref{eq:deriv of u}`, `\eqref{eq:deriv of v}`,
-   `\eqref{eq:derivative duality}`, `\eqref{eq:deriv and multiplier}`, `\eqref{eq:first_equal}`) in
+   together with their terminal-time identities at `t = T` (Definition 4.1,
+   Eq. (4.1), Eq. (4.2)).
+2. The analytical consistency and duality theorems (Theorem 4.2,
+   Theorem 4.3(i),
+   Eq. (5.9), Eq. (5.10), Eq. (5.13),
+   Eq. (5.14), Eq. (5.15), Eq. (4.3)) in
    general value-function form for any `u : ℝ → ℝ → ℝ` and domain family `D : ℝ → Set ℝ` agreeing
    with `dualValueFun M U` on `D t`, together with specializations to `discountedDom L M` and the
    `L = 0` domain `dualDom 0 M`.
 3. The complete Section 6 explicit `x`-variable formulas
-   (`\eqref{eq:ex u}`, `\eqref{eq:ex u deriv}`, `\eqref{eq:ex lambda deriv}`,
-   `\eqref{eq:ex v deriv}`) and direct verification of Theorems `\ref{prop of V}` and
-   `\ref{thm:Lagrange multiplier identity and homogeneity}`(i) on `benchmarkUtility` and the
+   (Eq. (6.2), Eq. (6.5), Eq. (6.6),
+   Eq. (6.7)) and direct verification of Theorems 4.2 and
+   Theorem 4.3(i) on `benchmarkUtility` and the
    1-dimensional benchmark market `benchmarkMarket` (`T = 10, r = 0.05, μ = 0.086, σ = 0.3`).
 
 ## Main declarations
@@ -65,24 +65,24 @@ This module formalizes results from `main.tex`
 
 ## Source correspondence
 
-* `\label{def:conjugate functions}`, `\eqref{def V}`, `\eqref{def nu_t}`:
+* Definition 4.1, Eq. (4.1), Eq. (4.2):
   `dynConjFun`, `IsDynConjMaximizer`, `dynConjPoint`, `IsDynConjDualMinimizer`, `dynConjDual`.
-* `\label{prop of V}`, `\eqref{eq:equality of derivatives}`, `\eqref{eq:deriv of u}`:
+* Theorem 4.2, Eq. (5.9), Eq. (5.10):
   `dynConjFun_eq_expectedUtilityConj`, `dynConjFun_eq_expectedRealVal_sub`,
   `dynConjPoint_eq_dualExpectation`, `deriv_dualValueFun_eq_chain_rule`.
-* `\label{thm:Lagrange multiplier identity and homogeneity}`(i), `\eqref{eq:deriv of v}`,
-  `\eqref{eq:derivative duality}`, `\eqref{eq:deriv and multiplier}`, `\eqref{eq:first_equal}`:
+* Theorem 4.3(i), Eq. (5.13),
+  Eq. (5.14), Eq. (5.15), Eq. (4.3):
   `hasDerivAt_dynConjFun`, `strictConvexOn_dynConjFun`, `dynConjDual_eq_dualMultiplier`,
   `hasDerivAt_valueFun_eq_dynConjDual`, `hasDerivAt_dualValueFun_comp_dualExpectation`.
-* `\label{sec:example}`, `\eqref{eq:ex u}`, `\eqref{eq:ex u deriv}`, `\eqref{eq:ex lambda deriv}`,
-  `\eqref{eq:ex v deriv}`: Section 3 below.
+* Section 6, Eq. (6.2), Eq. (6.5), Eq. (6.6),
+  Eq. (6.7): Section 3 below.
 
 ## Formalization notes
 
 See `Papers/arxiv_2604_14924/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -95,13 +95,13 @@ open Filter MeasureTheory Set Topology
 section DynamicConjugateDefs
 
 /-- The dynamic conjugate function `v(t, y) = sup_{x ∈ D t} (u(t, x) - x y)` for `t < T`,
-extended by `V(y)` at terminal time `t = T` (`\eqref{def V}`). -/
+extended by `V(y)` at terminal time `t = T` (Eq. (4.1)). -/
 def dynConjFun (U : ℝ → EReal) (T : ℝ) (D : ℝ → Set ℝ) (u : ℝ → ℝ → ℝ) (t y : ℝ) : ℝ :=
   if t < T then sSup ((fun x ↦ u t x - x * y) '' D t) else utilityConjReal U y
 
 theorem dynConjFun_def (U : ℝ → EReal) (T : ℝ) (D : ℝ → Set ℝ) (u : ℝ → ℝ → ℝ) (t y : ℝ) :
     dynConjFun U T D u t y =
-      if t < T then sSup ((fun x ↦ u t x - x * y) '' D t) else utilityConjReal U y := rfl
+      if t < T then sSup ((fun x ↦ u t x - x * y) '' D t) else utilityConjReal U y := by rfl
 
 theorem dynConjFun_of_lt (U : ℝ → EReal) {T : ℝ} (D : ℝ → Set ℝ) (u : ℝ → ℝ → ℝ) {t : ℝ}
     (ht : t < T) (y : ℝ) :
@@ -113,7 +113,7 @@ theorem dynConjFun_terminal (U : ℝ → EReal) (T : ℝ) (D : ℝ → Set ℝ) 
     dynConjFun U T D u T y = utilityConjReal U y := by
   simp [dynConjFun_def]
 
-/-- Maximizer predicate `x ∈ argmax_{z ∈ D} (u z - z y)` (`\eqref{def V}`). -/
+/-- Maximizer predicate `x ∈ argmax_{z ∈ D} (u z - z y)` (Eq. (4.1)). -/
 def IsDynConjMaximizer (D : Set ℝ) (u : ℝ → ℝ) (y x : ℝ) : Prop :=
   x ∈ D ∧ ∀ z ∈ D, u z - z * y ≤ u x - x * y
 
@@ -121,13 +121,13 @@ theorem isDynConjMaximizer_def (D : Set ℝ) (u : ℝ → ℝ) (y x : ℝ) :
     IsDynConjMaximizer D u y x ↔ x ∈ D ∧ ∀ z ∈ D, u z - z * y ≤ u x - x * y := Iff.rfl
 
 /-- The dynamic conjugate point `i(t, y) = argmax_{x ∈ D t} (u(t, x) - x y)` for `t < T`,
-extended by `I(y)` at terminal time `t = T` (`\eqref{def V}`). -/
+extended by `I(y)` at terminal time `t = T` (Eq. (4.1)). -/
 def dynConjPoint (U : ℝ → EReal) (T : ℝ) (D : ℝ → Set ℝ) (u : ℝ → ℝ → ℝ) (t y : ℝ) : ℝ :=
   if t < T then sInf {x : ℝ | IsDynConjMaximizer (D t) (u t) y x} else conjPoint U y
 
 theorem dynConjPoint_def (U : ℝ → EReal) (T : ℝ) (D : ℝ → Set ℝ) (u : ℝ → ℝ → ℝ) (t y : ℝ) :
     dynConjPoint U T D u t y =
-      if t < T then sInf {x : ℝ | IsDynConjMaximizer (D t) (u t) y x} else conjPoint U y := rfl
+      if t < T then sInf {x : ℝ | IsDynConjMaximizer (D t) (u t) y x} else conjPoint U y := by rfl
 
 theorem dynConjPoint_of_lt (U : ℝ → EReal) {T : ℝ} (D : ℝ → Set ℝ) (u : ℝ → ℝ → ℝ) {t : ℝ}
     (ht : t < T) (y : ℝ) :
@@ -139,7 +139,7 @@ theorem dynConjPoint_terminal (U : ℝ → EReal) (T : ℝ) (D : ℝ → Set ℝ
     dynConjPoint U T D u T y = conjPoint U y := by
   simp [dynConjPoint_def]
 
-/-- Dual minimizer predicate `y ∈ argmin_{w > 0} (v w + x w)` (`\eqref{def nu_t}`). -/
+/-- Dual minimizer predicate `y ∈ argmin_{w > 0} (v w + x w)` (Eq. (4.2)). -/
 def IsDynConjDualMinimizer (v : ℝ → ℝ) (x y : ℝ) : Prop :=
   0 < y ∧ ∀ w : ℝ, 0 < w → v y + x * y ≤ v w + x * w
 
@@ -147,7 +147,7 @@ theorem isDynConjDualMinimizer_def (v : ℝ → ℝ) (x y : ℝ) :
     IsDynConjDualMinimizer v x y ↔ 0 < y ∧ ∀ w : ℝ, 0 < w → v y + x * y ≤ v w + x * w := Iff.rfl
 
 /-- The dynamic conjugate dual point `λ(t, x) = argmin_{y > 0} (v(t, y) + x y)` for `t < T`,
-extended by `Λ(x)` at terminal time `t = T` (`\eqref{def nu_t}`). -/
+extended by `Λ(x)` at terminal time `t = T` (Eq. (4.2)). -/
 def dynConjDual (U : ℝ → EReal) (T : ℝ) (D : ℝ → Set ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
   if t < T then sInf {y : ℝ | IsDynConjDualMinimizer (dynConjFun U T D u t) x y}
   else conjDualPoint U x
@@ -155,7 +155,7 @@ def dynConjDual (U : ℝ → EReal) (T : ℝ) (D : ℝ → Set ℝ) (u : ℝ →
 theorem dynConjDual_def (U : ℝ → EReal) (T : ℝ) (D : ℝ → Set ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) :
     dynConjDual U T D u t x =
       if t < T then sInf {y : ℝ | IsDynConjDualMinimizer (dynConjFun U T D u t) x y}
-      else conjDualPoint U x := rfl
+      else conjDualPoint U x := by rfl
 
 theorem dynConjDual_of_lt (U : ℝ → EReal) {T : ℝ} (D : ℝ → Set ℝ) (u : ℝ → ℝ → ℝ) {t : ℝ}
     (ht : t < T) (x : ℝ) :
@@ -188,12 +188,12 @@ theorem dualExpectation_mem_discountedDom (M : BlackScholesMarket d) {U : ℝ �
 /-- When `L = 0`, `discountedDom 0 M t = (0, ∞)`. -/
 theorem discountedDom_zero_eq_Ioi (M : BlackScholesMarket d) (t : ℝ) :
     discountedDom 0 M t = Set.Ioi 0 := by
-  simp [discountedDom_def]
+  simp [discountedDom_def 0 M]
 
 /-- When `L = 0`, `dualDom 0 M = (0, ∞)`. -/
 theorem dualDom_zero_eq_Ioi (M : BlackScholesMarket d) :
     dualDom 0 M = Set.Ioi 0 := by
-  simp [dualDom_def]
+  simp [dualDom_def 0 M]
 
 /-- When `L = 0`, `dualExpectation M U t y > 0` for all `t < M.horizon` and `y > 0`. -/
 theorem dualExpectation_pos_of_zero (M : BlackScholesMarket d) {U : ℝ → EReal}
@@ -235,7 +235,8 @@ private lemma dualValueFun_sub_mul_lt_of_ne (M : BlackScholesMarket d) {U : ℝ 
     simpa [f, one_mul] using (hasDerivAt_dualValueFun_x M hU hInada hPoly hθ ht hw).fun_sub
       ((hasDerivAt_id w).mul_const y)
   rcases lt_or_gt_of_ne hne with hlt | hgt
-  · have hsub : Set.Icc z x₀ ⊆ discountedDom L M t := fun w hw ↦ lt_of_lt_of_le hz hw.1
+  · have hsub : Set.Icc z x₀ ⊆ discountedDom L M t := fun w hw ↦ by
+      rw [mem_discountedDom_iff] at hz ⊢; exact lt_of_lt_of_le hz hw.1
     obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope f (fun w ↦ dualMultiplier M U t w - y) hlt
       (fun w hw ↦ (hf w (hsub hw)).continuousAt.continuousWithinAt)
       (fun w hw ↦ hf w (hsub (Set.Ioo_subset_Icc_self hw)))
@@ -247,7 +248,8 @@ private lemma dualValueFun_sub_mul_lt_of_ne (M : BlackScholesMarket d) {U : ℝ 
     have : 0 < f x₀ - f z := (div_pos_iff_of_pos_right hsub_pos).mp hpos
     dsimp only [f] at this
     linarith
-  · have hsub : Set.Icc x₀ z ⊆ discountedDom L M t := fun w hw ↦ lt_of_lt_of_le hx₀ hw.1
+  · have hsub : Set.Icc x₀ z ⊆ discountedDom L M t := fun w hw ↦ by
+      rw [mem_discountedDom_iff] at hx₀ ⊢; exact lt_of_lt_of_le hx₀ hw.1
     obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope f (fun w ↦ dualMultiplier M U t w - y) hgt
       (fun w hw ↦ (hf w (hsub hw)).continuousAt.continuousWithinAt)
       (fun w hw ↦ hf w (hsub (Set.Ioo_subset_Icc_self hw)))
@@ -313,7 +315,7 @@ theorem strictConvexOn_expectedUtilityConj (M : BlackScholesMarket d) {U : ℝ �
     fun y hy ↦ deriv_deriv_expectedUtilityConj_pos M hU hInada hPoly hθ ht hy
 
 /-- Derivative duality `\partial_y [u(t, g(t, y))] = y \partial_y g(t, y)`
-(`\eqref{eq:derivative duality}`). -/
+(Eq. (5.14)). -/
 theorem hasDerivAt_dualValueFun_comp_dualExpectation (M : BlackScholesMarket d) {U : ℝ → EReal}
     {L : ℝ} (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeInada U L)
     (hPoly : HasPolynomialDualGrowth U L) (hθ : M.marketPriceOfRisk ≠ 0) {t y : ℝ}
@@ -326,8 +328,8 @@ theorem hasDerivAt_dualValueFun_comp_dualExpectation (M : BlackScholesMarket d) 
   rw [dualValueFun_def, dualMultiplier_dualExpectation M hU hInada hPoly hθ ht hw]
 
 /-- Chain-rule formula `\partial_x u(t, x) = Y(t, x) \partial_x Y(t, x) \partial_y g(t, Y(t, x))`
-(`\eqref{eq:equality of derivatives}`, `\eqref{eq:deriv of u}`,
-`\eqref{eq:deriv and multiplier}`). -/
+(Eq. (5.9), Eq. (5.10),
+Eq. (5.15)). -/
 theorem deriv_dualValueFun_eq_chain_rule (M : BlackScholesMarket d) {U : ℝ → EReal} {L : ℝ}
     (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeInada U L)
     (hPoly : HasPolynomialDualGrowth U L) (hθ : M.marketPriceOfRisk ≠ 0) {t x : ℝ}
@@ -382,7 +384,7 @@ theorem existsUnique_isDynConjMaximizer (M : BlackScholesMarket d) {U : ℝ → 
   rw [hu hgy, hu hx.1] at hge
   linarith
 
-/-- Consistency of the dynamic conjugate point `i(t, y) = g(t, y)` (Theorem `\ref{prop of V}`). -/
+/-- Consistency of the dynamic conjugate point `i(t, y) = g(t, y)` (Theorem 4.2). -/
 theorem dynConjPoint_eq_dualExpectation (M : BlackScholesMarket d) {U : ℝ → EReal} {L : ℝ}
     (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeInada U L)
     (hPoly : HasPolynomialDualGrowth U L) (hθ : M.marketPriceOfRisk ≠ 0) {D : ℝ → Set ℝ}
@@ -401,7 +403,7 @@ theorem dynConjPoint_eq_dualExpectation (M : BlackScholesMarket d) {U : ℝ → 
   rw [dynConjPoint_of_lt U D u ht, hset, csInf_singleton]
 
 /-- Consistency of the dynamic conjugate function `v(t, y) = 𝔼[V(y Z_{t,T})]`
-(Theorem `\ref{prop of V}`). -/
+(Theorem 4.2). -/
 theorem dynConjFun_eq_expectedUtilityConj (M : BlackScholesMarket d) {U : ℝ → EReal} {L : ℝ}
     (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeInada U L)
     (hPoly : HasPolynomialDualGrowth U L) (hθ : M.marketPriceOfRisk ≠ 0) {D : ℝ → Set ℝ}
@@ -425,7 +427,7 @@ theorem dynConjFun_eq_expectedUtilityConj (M : BlackScholesMarket d) {U : ℝ �
   ring
 
 /-- Primal-expectation representation `v(t, y) = 𝔼[U(I(y Z_{t,T}))] - y g(t, y)`
-(Theorem `\ref{prop of V}`). -/
+(Theorem 4.2). -/
 theorem dynConjFun_eq_expectedRealVal_sub (M : BlackScholesMarket d) {U : ℝ → EReal} {L : ℝ}
     (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeInada U L)
     (hPoly : HasPolynomialDualGrowth U L) (hθ : M.marketPriceOfRisk ≠ 0) {D : ℝ → Set ℝ}
@@ -437,7 +439,7 @@ theorem dynConjFun_eq_expectedRealVal_sub (M : BlackScholesMarket d) {U : ℝ �
     expectedUtilityConj_eq_expectedConcaveEnv_sub M hU hInada hPoly hθ ht hy,
     expectedRealVal_eq_expectedConcaveEnv M hU hInada t hy]
 
-/-- Derivative identity `\partial_y v(t, y) = -g(t, y)` (`\eqref{eq:deriv of v}`). -/
+/-- Derivative identity `\partial_y v(t, y) = -g(t, y)` (Eq. (5.13)). -/
 theorem hasDerivAt_dynConjFun (M : BlackScholesMarket d) {U : ℝ → EReal} {L : ℝ}
     (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeInada U L)
     (hPoly : HasPolynomialDualGrowth U L) (hθ : M.marketPriceOfRisk ≠ 0) {D : ℝ → Set ℝ}
@@ -455,7 +457,7 @@ theorem hasDerivAt_dynConjFun (M : BlackScholesMarket d) {U : ℝ → EReal} {L 
   exact dynConjFun_eq_expectedUtilityConj M hU hInada hPoly hθ ht hD_sub hu hw hgw
 
 /-- Derivative duality `\partial_y [u(t, g(t, y))] = y \partial_y g(t, y)` for any value function
-`u` agreeing with `dualValueFun M U` on an open `D t` (`\eqref{eq:derivative duality}`). -/
+`u` agreeing with `dualValueFun M U` on an open `D t` (Eq. (5.14)). -/
 theorem hasDerivAt_valueFun_comp_dualExpectation (M : BlackScholesMarket d) {U : ℝ → EReal} {L : ℝ}
     (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeInada U L)
     (hPoly : HasPolynomialDualGrowth U L) (hθ : M.marketPriceOfRisk ≠ 0) {D : ℝ → Set ℝ}
@@ -554,7 +556,7 @@ theorem existsUnique_isDynConjDualMinimizer (M : BlackScholesMarket d) {U : ℝ 
   linarith
 
 /-- Equivalence of dynamic Lagrange multiplier and conjugate dual point `λ(t, x) = Y(t, x)`
-(Theorem `\ref{thm:Lagrange multiplier identity and homogeneity}`(i), `\eqref{eq:first_equal}`). -/
+(Theorem 4.3(i), Eq. (4.3)). -/
 theorem dynConjDual_eq_dualMultiplier (M : BlackScholesMarket d) {U : ℝ → EReal} {L : ℝ}
     (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeInada U L)
     (hPoly : HasPolynomialDualGrowth U L) (hθ : M.marketPriceOfRisk ≠ 0) {D : ℝ → Set ℝ}
@@ -574,7 +576,7 @@ theorem dynConjDual_eq_dualMultiplier (M : BlackScholesMarket d) {U : ℝ → ER
   rw [dynConjDual_of_lt U D u ht, hset, csInf_singleton]
 
 /-- Marginal value identity `\partial_x u(t, x) = λ(t, x)`
-(Theorem `\ref{thm:Lagrange multiplier identity and homogeneity}`(i), `\eqref{eq:first_equal}`). -/
+(Theorem 4.3(i), Eq. (4.3)). -/
 theorem hasDerivAt_valueFun_eq_dynConjDual (M : BlackScholesMarket d) {U : ℝ → EReal} {L : ℝ}
     (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeInada U L)
     (hPoly : HasPolynomialDualGrowth U L) (hθ : M.marketPriceOfRisk ≠ 0) {D : ℝ → Set ℝ}
@@ -640,7 +642,7 @@ theorem hasDerivAt_valueFun_discountedDom (M : BlackScholesMarket d) {U : ℝ �
   hasDerivAt_valueFun_eq_dynConjDual M hU hInada hPoly hθ ht Subset.rfl
     (isOpen_discountedDom L M t) hu hx
 
-/-- Theorem `\ref{prop of V}` specialized to the exact `L = 0` paper domain
+/-- Theorem 4.2 specialized to the exact `L = 0` paper domain
 `D_U = (0, ∞)` and `D_I = (0, ∞)`. -/
 theorem dynConj_consistency_dualDom_zero (M : BlackScholesMarket d) {U : ℝ → EReal}
     (hU : IsAdmissibleUtility U 0) (hInada : HasEnvelopeInada U 0)
@@ -660,7 +662,7 @@ theorem dynConj_consistency_dualDom_zero (M : BlackScholesMarket d) {U : ℝ →
     dynConjFun_eq_expectedRealVal_sub M hU hInada hPoly hθ ht hsub hu hy0 hgy,
     dynConjPoint_eq_dualExpectation M hU hInada hPoly hθ ht hsub hu hy0 hgy⟩
 
-/-- `\eqref{eq:deriv of v}` and strict convexity of `v(t, ·)` specialized to `L = 0`
+/-- Eq. (5.13) and strict convexity of `v(t, ·)` specialized to `L = 0`
 (`D_U = (0, ∞)`). -/
 theorem hasDerivAt_and_strictConvexOn_dynConjFun_dualDom_zero (M : BlackScholesMarket d)
     {U : ℝ → EReal} (hU : IsAdmissibleUtility U 0) (hInada : HasEnvelopeInada U 0)
@@ -679,7 +681,7 @@ theorem hasDerivAt_and_strictConvexOn_dynConjFun_dualDom_zero (M : BlackScholesM
   exact hasDerivAt_dynConjFun M hU hInada hPoly hθ ht hsub (isOpen_dualDom 0 M) hu hy0
     (hrange y hy0)
 
-/-- Theorem `\ref{thm:Lagrange multiplier identity and homogeneity}`(i) specialized to the exact
+/-- Theorem 4.3(i) specialized to the exact
 `L = 0` paper domain `D_U = (0, ∞)`. -/
 theorem dynConj_duality_dualDom_zero (M : BlackScholesMarket d) {U : ℝ → EReal}
     (hU : IsAdmissibleUtility U 0) (hInada : HasEnvelopeInada U 0)
@@ -714,7 +716,7 @@ private lemma mem_dualMultiplierRange_benchmarkUtility (M : BlackScholesMarket d
     hasEnvelopeInada_benchmarkUtility hasPolynomialDualGrowth_benchmarkUtility hθ]
   exact hy
 
-/-- Explicit `x`-variable value function formula for `benchmarkUtility` (`\eqref{eq:ex u}`). -/
+/-- Explicit `x`-variable value function formula for `benchmarkUtility` (Eq. (6.2)). -/
 theorem dualValueFun_benchmarkUtility (M : BlackScholesMarket d)
     (hθ : M.marketPriceOfRisk ≠ 0) {t x : ℝ} (ht : t < M.horizon) (hx : 0 < x) :
     dualValueFun M benchmarkUtility t x =
@@ -727,7 +729,7 @@ theorem dualValueFun_benchmarkUtility (M : BlackScholesMarket d)
     expectedConcaveEnv_benchmarkUtility M hθ ht (dualMultiplier_benchmarkUtility_pos M hθ ht hx)]
 
 /-- Derivative formula `\partial_x Y(t, x) = (\partial_y g(t, Y(t, x)))⁻¹` for `benchmarkUtility`
-(`\eqref{eq:ex lambda deriv}`). -/
+(Eq. (6.6)). -/
 theorem hasDerivAt_dualMultiplier_benchmarkUtility (M : BlackScholesMarket d)
     (hθ : M.marketPriceOfRisk ≠ 0) {t x : ℝ} (ht : t < M.horizon) (hx : 0 < x) :
     HasDerivAt (dualMultiplier M benchmarkUtility t)
@@ -740,8 +742,9 @@ private lemma benchmark_denom_pos (M : BlackScholesMarket d) (hθ : M.marketPric
     {t y : ℝ} (ht : t < M.horizon) :
     0 < 1 - stdNormalCDF (benchmarkD M t y) +
       stdNormalPDF (benchmarkD M t y) /
-        (‖M.marketPriceOfRisk‖ * Real.sqrt (M.horizon - t)) :=
-  add_pos
+        (‖M.marketPriceOfRisk‖ * Real.sqrt (M.horizon - t)) := by
+  rw [stdNormalCDF_def]
+  exact add_pos
     (sub_pos.mpr (TauCeti.Probability.cdf_gaussianReal_lt_one 0 one_ne_zero (benchmarkD M t y)))
     (div_pos (stdNormalPDF_pos _)
       (mul_pos (norm_pos_iff.mpr hθ) (Real.sqrt_pos.mpr (sub_pos.mpr ht))))
@@ -767,7 +770,7 @@ private lemma benchmark_ex_cancel (M : BlackScholesMarket d) (hθ : M.marketPric
   ring
 
 /-- Closed-form derivative `\partial_x Y(t, x)` for `benchmarkUtility` obtained by substituting
-`\eqref{eq:ex g deriv}` into `\eqref{eq:ex lambda deriv}`. -/
+Eq. (6.4) into Eq. (6.6). -/
 theorem deriv_dualMultiplier_benchmarkUtility (M : BlackScholesMarket d)
     (hθ : M.marketPriceOfRisk ≠ 0) {t x : ℝ} (ht : t < M.horizon) (hx : 0 < x) :
     deriv (dualMultiplier M benchmarkUtility t) x =
@@ -781,8 +784,8 @@ theorem deriv_dualMultiplier_benchmarkUtility (M : BlackScholesMarket d)
     (hasDerivAt_dualExpectation_benchmarkUtility M hθ ht hy).deriv]
   field_simp [hy.ne', hden]
 
-/-- Simplified `\eqref{eq:ex u deriv}` (second equality, line 1902 of the source) for
-`benchmarkUtility`, obtained by differentiating `\eqref{eq:ex u}` via the chain rule. -/
+/-- Simplified Eq. (6.5) (second equality, line 1902 of the source) for
+`benchmarkUtility`, obtained by differentiating Eq. (6.2) via the chain rule. -/
 theorem deriv_dualValueFun_benchmarkUtility_eq_ex (M : BlackScholesMarket d)
     (hθ : M.marketPriceOfRisk ≠ 0) {t x : ℝ} (ht : t < M.horizon) (hx : 0 < x) :
     deriv (dualValueFun M benchmarkUtility t) x =
@@ -801,12 +804,15 @@ theorem deriv_dualValueFun_benchmarkUtility_eq_ex (M : BlackScholesMarket d)
         (1 - stdNormalCDF (benchmarkD M t (dualMultiplier M benchmarkUtility t x)) +
           stdNormalPDF (benchmarkD M t (dualMultiplier M benchmarkUtility t x)) /
             (‖M.marketPriceOfRisk‖ * Real.sqrt (M.horizon - t))) *
-        deriv (dualMultiplier M benchmarkUtility t) x) x :=
-    (hasDerivAt_expectedConcaveEnv_benchmarkUtility M hθ ht hy).comp x hY
+        deriv (dualMultiplier M benchmarkUtility t) x) x := by
+    simpa only [show dualValueFun M benchmarkUtility t =
+        expectedConcaveEnv M benchmarkUtility t ∘ dualMultiplier M benchmarkUtility t from
+      funext fun w ↦ dualValueFun_def M benchmarkUtility t w] using
+      (hasDerivAt_expectedConcaveEnv_benchmarkUtility M hθ ht hy).comp x hY
   rw [hcomp.deriv]
   ring
 
-/-- Expanded `\eqref{eq:ex u deriv}` (first equality, lines 1900–1901 of the source) for
+/-- Expanded Eq. (6.5) (first equality, lines 1900–1901 of the source) for
 `benchmarkUtility`. -/
 theorem deriv_dualValueFun_benchmarkUtility_eq_ex_expanded (M : BlackScholesMarket d)
     (hθ : M.marketPriceOfRisk ≠ 0) {t x : ℝ} (ht : t < M.horizon) (hx : 0 < x) :
@@ -824,7 +830,7 @@ theorem deriv_dualValueFun_benchmarkUtility_eq_ex_expanded (M : BlackScholesMark
     benchmark_ex_cancel M hθ ht]
 
 /-- Direct Section 6 verification of `\partial_x u(t, x) = Y(t, x)` by substituting
-`\eqref{eq:ex lambda deriv}` and `\eqref{eq:ex g deriv}` into `\eqref{eq:ex u deriv}`. -/
+Eq. (6.6) and Eq. (6.4) into Eq. (6.5). -/
 theorem deriv_dualValueFun_benchmarkUtility (M : BlackScholesMarket d)
     (hθ : M.marketPriceOfRisk ≠ 0) {t x : ℝ} (ht : t < M.horizon) (hx : 0 < x) :
     deriv (dualValueFun M benchmarkUtility t) x = dualMultiplier M benchmarkUtility t x := by
@@ -851,7 +857,7 @@ theorem dynConjFun_benchmarkUtility (M : BlackScholesMarket d)
     (Set.eqOn_refl _ _) (mem_dualMultiplierRange_benchmarkUtility M hθ hy)).1
   rw [hcons, expectedUtilityConj_benchmarkUtility M hθ ht hy]
 
-/-- Explicit `y`-derivative of `v(t, y)` for `benchmarkUtility` (`\eqref{eq:ex v deriv}`). -/
+/-- Explicit `y`-derivative of `v(t, y)` for `benchmarkUtility` (Eq. (6.7)). -/
 theorem hasDerivAt_dynConjFun_benchmarkUtility (M : BlackScholesMarket d)
     (hθ : M.marketPriceOfRisk ≠ 0) {t y : ℝ} (ht : t < M.horizon) (hy : 0 < y) :
     HasDerivAt
@@ -898,7 +904,7 @@ theorem dynConjDual_benchmarkUtility_eq_dualMultiplier (M : BlackScholesMarket d
     (Set.eqOn_refl _ _) (by rw [dualDom_zero_eq_Ioi]; exact hx)).1
 
 /-- Verification of `\partial_x u(t, x) = λ(t, x)` for `benchmarkUtility`
-(Theorem `\ref{thm:Lagrange multiplier identity and homogeneity}`(i), Section 6). -/
+(Theorem 4.3(i), Section 6). -/
 theorem hasDerivAt_dualValueFun_benchmarkUtility_eq_dynConjDual (M : BlackScholesMarket d)
     (hθ : M.marketPriceOfRisk ≠ 0) {t x : ℝ} (ht : t < M.horizon) (hx : 0 < x) :
     HasDerivAt (dualValueFun M benchmarkUtility t)
@@ -910,11 +916,11 @@ theorem hasDerivAt_dualValueFun_benchmarkUtility_eq_dynConjDual (M : BlackSchole
 
 /-! #### Concrete `benchmarkMarket` (`T = 10, r = 0.05, μ = 0.086, σ = 0.3`) Specialization -/
 
-theorem benchmarkMarket_rate : benchmarkMarket.rate = 0.05 := rfl
+theorem benchmarkMarket_rate : benchmarkMarket.rate = 0.05 := by rfl
 
-private lemma benchmarkMarket_vol_apply : benchmarkMarket.vol 0 0 = 0.3 := rfl
+private lemma benchmarkMarket_vol_apply : benchmarkMarket.vol 0 0 = 0.3 := by rfl
 
-private lemma benchmarkMarket_drift_apply : benchmarkMarket.drift 0 = 0.086 := rfl
+private lemma benchmarkMarket_drift_apply : benchmarkMarket.drift 0 = 0.086 := by rfl
 
 theorem benchmarkMarket_marketPriceOfRisk_apply :
     benchmarkMarket.marketPriceOfRisk 0 = 0.12 := by
@@ -935,7 +941,7 @@ theorem norm_benchmarkMarket_marketPriceOfRisk :
   have hnn : 0 ≤ ‖benchmarkMarket.marketPriceOfRisk‖ := norm_nonneg _
   nlinarith
 
-/-- Theorem `\ref{prop of V}` and `\eqref{eq:ex v deriv}` specialized to the Section 6 concrete
+/-- Theorem 4.2 and Eq. (6.7) specialized to the Section 6 concrete
 market `benchmarkMarket` (`T = 10, r = 0.05, μ = 0.086, σ = 0.3`, `‖θ‖ = 0.12`). -/
 theorem benchmarkMarket_dynConj_consistency {t y : ℝ} (ht : t < 10) (hy : 0 < y) :
     dynConjFun benchmarkUtility 10 (fun _ ↦ dualDom 0 benchmarkMarket)
@@ -962,7 +968,7 @@ theorem benchmarkMarket_dynConj_consistency {t y : ℝ} (ht : t < 10) (hy : 0 < 
     by simpa [benchmarkMarket_horizon] using
       hasDerivAt_dynConjFun_benchmarkUtility benchmarkMarket hθ ht' hy⟩
 
-/-- Theorem `\ref{thm:Lagrange multiplier identity and homogeneity}`(i) and `\eqref{eq:ex u}`
+/-- Theorem 4.3(i) and Eq. (6.2)
 specialized to `benchmarkMarket` (`T = 10, r = 0.05, μ = 0.086, σ = 0.3`, `‖θ‖ = 0.12`). -/
 theorem benchmarkMarket_lagrangeMultiplier_identity {t x : ℝ} (ht : t < 10) (hx : 0 < x) :
     dualValueFun benchmarkMarket benchmarkUtility t x =
@@ -1034,5 +1040,8 @@ theorem benchmarkMarket_nonvacuity_witness :
     by simpa [benchmarkMarket_horizon] using hcons.2.2, hdual.2.1, hdual.2.2⟩
 
 end BenchmarkExample
+
+attribute [nolint defsWithUnderscore]
+  dynConjFun IsDynConjMaximizer dynConjPoint IsDynConjDualMinimizer dynConjDual
 
 end Papers.arxiv_2604_14924

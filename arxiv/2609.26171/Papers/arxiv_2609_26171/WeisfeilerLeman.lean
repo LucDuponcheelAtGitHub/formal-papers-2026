@@ -46,13 +46,13 @@ reachability in Bingham (arXiv:2609.26171v1).
 ## Source correspondence
 - `main.tex`, Section 2.1 (`Preliminaries`, lines 146–155): 1-WL colour refinement and MPNN
   expressivity.
-- `main.tex`, Section 4.3 (`Necessary, not sufficient`, lines 340–346) & Section 5.2
+- `main.tex`, Section 4.3 (`Necessary, not sufficient`, lines 340–346) & Section 6.2
   (`Per-leak replication and a natural experiment`, lines 447–459): reachability fraction at
   radius $L$ and Pandora separation between footprint degree and reach.
 - `main.tex`, Section 4.4 (`From orbits to a computable proxy`, lines 347–356) & Section 9
   (`Orbits via a proxy`, lines 733–742): WL colour classes as coarser computable surrogates for
   $\mathrm{Stab}(e)$-orbits.
-- `main.tex`, Section 5.3 (`A trained GNN obeys the floor`, lines 375–380, 502–520), Section 6.3
+- `main.tex`, Section 6.3 (`A trained GNN obeys the floor`, lines 375–380, 502–520), Section 7
   (`Trap 4`, lines 622–626), Section 6.4 (`WL-matched decoys`, lines 563–574), and Section 6.5
   (`Stronger expressivity does not lift the floor`, lines 585–599): MPNN collapse and exact
   $1/2$ ROC-AUC floor on isolated owners.
@@ -61,7 +61,7 @@ reachability in Bingham (arXiv:2609.26171v1).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_26171
 
@@ -72,15 +72,15 @@ universe u u₁ u₂ v w
 /-- The colour space $\mathcal{C}_k(\mathcal{T})$ after $k$ rounds of 1-Weisfeiler--Leman
 colour refinement, starting from initial vertex types $\mathcal{T}$ at $k = 0$ and pairing
 the previous colour with the multiset of neighbour colours at each round. -/
-def WLColor (T : Type v) : ℕ → Type v
+@[expose] def WLColor (T : Type v) : ℕ → Type v
   | 0 => T
   | k + 1 => WLColor T k × Multiset (WLColor T k)
 
 /-- The $k$-round 1-Weisfeiler--Leman colour $c^{(k)}_G(w)$ of a vertex $w$ in a finite typed
 graph $G = (V, E, \tau)$, initialized at $c^{(0)}_G(w) = \tau(w)$ and updated via
 $c^{(k+1)}_G(w) = \bigl(c^{(k)}_G(w), \{\!\{c^{(k)}_G(z) : z \in N_G(w)\}\!\}\bigr)$. -/
-def wlColor {V : Type u} {T : Type v} [Fintype V] (G : TypedGraph V T)
-    [DecidableRel G.graph.Adj] : (k : ℕ) → V → WLColor T k
+@[expose] def wlColor {V : Type u} {T : Type v} [Fintype V]
+    (G : TypedGraph V T) [DecidableRel G.graph.Adj] : (k : ℕ) → V → WLColor T k
   | 0, w => G.nodeType w
   | k + 1, w => (wlColor G k w, (G.graph.neighborFinset w).val.map (wlColor G k))
 
@@ -98,8 +98,8 @@ theorem wlColor_succ {V : Type u} {T : Type v} [Fintype V] (G : TypedGraph V T)
 
 /-- The $k$-round 1-Weisfeiler--Leman colour class $[o]_{\mathrm{WL}}^{(k)}$ of all vertices
 sharing the same $k$-round WL colour as $o$. -/
-def wlColorClass {V : Type u} {T : Type v} [Fintype V] (G : TypedGraph V T)
-    [DecidableRel G.graph.Adj] (k : ℕ) (o : V) : Set V :=
+@[expose] def wlColorClass {V : Type u} {T : Type v} [Fintype V]
+    (G : TypedGraph V T) [DecidableRel G.graph.Adj] (k : ℕ) (o : V) : Set V :=
   {w : V | wlColor G k w = wlColor G k o}
 
 @[simp]
@@ -143,13 +143,13 @@ $[o]_{\mathrm{WL}}^{(k+1)} \subseteq [o]_{\mathrm{WL}}^{(k)}$. -/
 theorem wlColorClass_succ_subset {V : Type u} {T : Type v} [Fintype V]
     (G : TypedGraph V T) [DecidableRel G.graph.Adj] (k : ℕ) (o : V) :
     wlColorClass G (k + 1) o ⊆ wlColorClass G k o :=
-  fun _ hw ↦ wlColor_refines_prev hw
+  fun _ hw ↦ wlColor_refines_prev (G := G) hw
 
 /-- For $k_1 \le k_2$, $[o]_{\mathrm{WL}}^{(k_2)} \subseteq [o]_{\mathrm{WL}}^{(k_1)}$. -/
 theorem wlColorClass_subset_of_le {V : Type u} {T : Type v} [Fintype V]
     (G : TypedGraph V T) [DecidableRel G.graph.Adj] {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) (o : V) :
     wlColorClass G k₂ o ⊆ wlColorClass G k₁ o :=
-  fun _ hw ↦ wlColor_eq_of_le hk hw
+  fun _ hw ↦ wlColor_eq_of_le (G := G) hk hw
 
 private theorem map_neighborFinset_eq_of_typedIso {V₁ : Type u₁} {V₂ : Type u₂} {T : Type v}
     [Fintype V₁] [Fintype V₂] {G₁ : TypedGraph V₁ T} {G₂ : TypedGraph V₂ T}
@@ -252,7 +252,7 @@ theorem isolatedClass_subset_wlColorClass {V : Type u} {T : Type v} [Fintype V]
     (G : TypedGraph V T) [DecidableRel G.graph.Adj] {t : T} {o : V}
     (ho : o ∈ isolatedClass G t) (k : ℕ) :
     isolatedClass G t ⊆ wlColorClass G k o :=
-  fun _ hw ↦ isolated_wlColor_eq hw ho k
+  fun _ hw ↦ isolated_wlColor_eq (G := G) hw ho k
 
 /-- After at least one round ($k + 1 \ge 1$), the 1-WL colour class of any isolated vertex
 $o \in I_t(G)$ coincides with $I_t(G)$. -/
@@ -375,8 +375,8 @@ structure MPNNModel (T : Type v) (H : Type w) (L : ℕ) where
   layers : Fin L → MPNNLayer H
 
 /-- Intermediate node representation $h_w^{(k)}$ after $k \le L$ message-passing layers. -/
-def mpnnLayerEmbed {V : Type u} {T : Type v} {H : Type w} [Fintype V]
-    (G : TypedGraph V T) [DecidableRel G.graph.Adj] {L : ℕ}
+@[expose] def mpnnLayerEmbed {V : Type u} {T : Type v} {H : Type w}
+    [Fintype V] (G : TypedGraph V T) [DecidableRel G.graph.Adj] {L : ℕ}
     (model : MPNNModel T H L) : (k : ℕ) → k ≤ L → V → H
   | 0, _, w => model.init (G.nodeType w)
   | k + 1, hk, w =>
@@ -385,15 +385,15 @@ def mpnnLayerEmbed {V : Type u} {T : Type v} {H : Type w} [Fintype V]
         ((G.graph.neighborFinset w).val.map (mpnnLayerEmbed G model k (Nat.le_of_succ_le hk)))
 
 /-- Final $L$-layer MPNN node embedding $h_w^{(L)}$. -/
-def mpnnEmbed {V : Type u} {T : Type v} {H : Type w} [Fintype V]
-    (G : TypedGraph V T) [DecidableRel G.graph.Adj] {L : ℕ}
+@[expose] def mpnnEmbed {V : Type u} {T : Type v} {H : Type w}
+    [Fintype V] (G : TypedGraph V T) [DecidableRel G.graph.Adj] {L : ℕ}
     (model : MPNNModel T H L) (w : V) : H :=
   mpnnLayerEmbed G model L (le_refl L) w
 
 /-- Augmenting a finite typed graph's vertex types with observed footprint degrees
 $w \mapsto (\tau(w), d_{\mathrm{obs}}(w))$, capturing degree-initialized MPNN features. -/
-def TypedGraph.withDegreeType {V : Type u} {T : Type v} [Fintype V]
-    (G : TypedGraph V T) [DecidableRel G.graph.Adj] : TypedGraph V (T × ℕ) where
+@[expose] def TypedGraph.withDegreeType {V : Type u} {T : Type v}
+    [Fintype V] (G : TypedGraph V T) [DecidableRel G.graph.Adj] : TypedGraph V (T × ℕ) where
   graph := G.graph
   nodeType w := (G.nodeType w, footprintDeg G w)
 
@@ -403,7 +403,8 @@ theorem TypedGraph.withDegreeType_graph {V : Type u} {T : Type v} [Fintype V]
     G.withDegreeType.graph = G.graph :=
   rfl
 
-instance {V : Type u} {T : Type v} [Fintype V]
+/-- Decidable adjacency instance for `TypedGraph.withDegreeType`. -/
+scoped instance instDecidableRelWithDegreeType {V : Type u} {T : Type v} [Fintype V]
     (G : TypedGraph V T) [DecidableRel G.graph.Adj] :
     DecidableRel G.withDegreeType.graph.Adj :=
   inferInstanceAs (DecidableRel G.graph.Adj)
@@ -434,7 +435,7 @@ theorem mpnn_factors_through_wlColor {V : Type u} {T : Type v} {H : Type w} [Fin
 
 /-- Canonical isolated-node embedding $h_\emptyset(t)$ computed by an $L$-layer MPNN on an
 isolated vertex of type $t$. -/
-def mpnnIsolatedEmbed {T : Type v} {H : Type w} {L : ℕ}
+@[expose] def mpnnIsolatedEmbed {T : Type v} {H : Type w} {L : ℕ}
     (model : MPNNModel T H L) (t : T) : H :=
   mpnnEmbed (V := Unit) ⟨⊥, fun _ ↦ t⟩ model ()
 
@@ -470,7 +471,7 @@ theorem mpnn_const_on_isolated {V : Type u} {T : Type v} {H : Type w} [Fintype V
 
 /-- Any GNN link predictor $s(u, v) = \mathrm{decoder}(h_u^{(L)}, h_v^{(L)})$ achieves exact
 empirical ROC-AUC $1 / 2$ under faithful vary-owner evaluation against isolated decoys in
-$I_t(G) \setminus \{e\}$ (Sections 5.3 and 6.3). -/
+$I_t(G) \setminus \{e\}$ (Sections 6.3 and 7). -/
 theorem mpnn_isolated_auc_eq_half {V : Type u} {T : Type v} {H : Type w} [Fintype V]
     {G : TypedGraph V T} [DecidableRel G.graph.Adj] {L : ℕ}
     (model : MPNNModel T H L) (decoder : H → H → ℝ) {t : T} {e o : V}
@@ -523,9 +524,9 @@ theorem mpnnWithDegree_isolated_auc_eq_half {V : Type u} {T : Type v} {H : Type 
 /-! ### Bounded-radius reachability fraction and Pandora separation -/
 
 /-- The reachability fraction at radius $L$: the share of concealed target pairs $(o, e) \in R$
-joined by an observed walk of length at most $L$ (Section 5.2). -/
-noncomputable def reachFrac {V : Type u} {T : Type v} (G : TypedGraph V T)
-    (R : Finset (V × V)) (L : ℕ) : ℝ :=
+joined by an observed walk of length at most $L$ (Section 6.2). -/
+@[expose] noncomputable def reachFrac {V : Type u} {T : Type v}
+    (G : TypedGraph V T) (R : Finset (V × V)) (L : ℕ) : ℝ :=
   ((@Finset.filter (V × V) (fun p ↦ ReachableWithin G L p.1 p.2)
     (Classical.decPred _) R).card : ℝ) / (R.card : ℝ)
 
@@ -604,7 +605,7 @@ private theorem pandoraGraph_not_reachable : ¬ pandoraGraph.graph.Reachable 0 2
   have h02 := hlt p (by decide)
   simp at h02
 
-/-- Concrete Pandora-type separation witness (Sections 4.3 and 5.2): there exists a finite typed
+/-- Concrete Pandora-type separation witness (Sections 4.3 and 6.2): there exists a finite typed
 graph and a nonempty target edge set $R$ in which every target owner and entity has positive
 observed footprint degree $d_{\mathrm{obs}} \ge 1$, yet the observed neighbourhood scaffolding of
 owner and entity never meets, so $\mathrm{reachFrac}(G, R, L) = 0$ for every radius $L \in

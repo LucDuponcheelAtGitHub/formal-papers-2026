@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Duncan Adamson, Paul G Spirakis,
-   "Exploration of Always $S$-Connected Temporal Graphs", arXiv:2602.19657,
+   "Exploration of Always $S$-Connected Temporal Graphs", arXiv:2602.19657v1,
    https://arxiv.org/abs/2602.19657. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2602_19657.Divisions
 public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import PaperLib.Combinatorics.SimpleGraph.IntervalGraph.Basic
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Finset.Sort
@@ -24,21 +25,25 @@ import Mathlib.Tactic.Ring
 /-!
 # Interval Graphs, Maximal Cliques, Clique Paths, and Division Counterexample
 
-This module formalizes interval graphs, their maximal cliques and clique-path representation,
-the maximal-clique count bound (`main.tex:465-474`), and a counterexample on the squared paths
-$P_{m^3}^2$ refuting the literal `(4 n^(2/3), χ_k)`-division claim (`main.tex:476-482`) for every
-strictness constant `c > 0`. The sharp repaired division theorem and exploration bound are in
-`Papers.arxiv_2602_19657.IntervalExploration`.
+This module formalizes interval graphs (reusing
+`PaperLib.Combinatorics.IntervalGraph.IsIntervalGraph` and
+`PaperLib.Combinatorics.IntervalGraph.IsClosedIntervalRepr`), their maximal cliques and
+clique-path representation, the maximal-clique count bound (`main.tex:465-474`), and a
+counterexample on the squared paths $P_{m^3}^2$ refuting the literal `(4 n^(2/3), χ_k)`-division
+claim (`main.tex:476-482`) for every strictness constant `c > 0`. The sharp repaired division
+theorem and exploration bound are in `Papers.arxiv_2602_19657.IntervalExploration`.
 
 ## Main definitions
 
 * `Papers.arxiv_2602_19657.IsIntervalRepr`: closed real interval representation `[l v, r v]` of
-  a simple graph `G`.
-* `Papers.arxiv_2602_19657.IsIntervalGraph`: predicate that `G` admits an interval
-  representation.
-* `Papers.arxiv_2602_19657.IsMaximalClique`: inclusion-maximal clique of `G`.
-* `Papers.arxiv_2602_19657.maximalCliques`: finset of all inclusion-maximal cliques of a finite
-  simple graph `G`.
+  a simple graph `G` (backed by `PaperLib.Combinatorics.IntervalGraph.IsClosedIntervalRepr`).
+* `Papers.arxiv_2602_19657.IsIntervalGraph`: closed real interval-graph predicate.
+* `Papers.arxiv_2602_19657.IsMaximalClique`: inclusion-maximal clique of `G` (backed by
+  `Maximal G.IsClique`).
+* `Papers.arxiv_2602_19657.maximalCliques`: finset of all inclusion-maximal cliques
+  (`Maximal G.IsClique`) of a finite simple graph `G` (kept free of
+  `PaperLib.Combinatorics.GraphMinor.Treewidth` so downstream modules importing
+  `CslibFrontier`'s treewidth API do not inherit a symbol clash on `SimpleGraph.Iso.treewidth_eq`).
 * `Papers.arxiv_2602_19657.squaredPathGraph`: the squared path graph $P_n^2$ on `Fin n`.
 
 ## Main results
@@ -56,6 +61,10 @@ public section
 
 namespace Papers.arxiv_2602_19657
 
+open PaperLib.Combinatorics.IntervalGraph
+  (IsClosedIntervalRepr isClosedIntervalRepr_iff_max_le_min
+   isIntervalGraph_iff_exists_isClosedIntervalRepr)
+
 universe u
 
 section IntervalDefs
@@ -64,18 +73,22 @@ variable {V : Type u}
 
 /-- A closed real interval representation `(l, r)` of `G`: every vertex `v` is assigned a nonempty
 closed interval `[l v, r v]`, and two distinct vertices are adjacent iff their intervals overlap. -/
+@[nolint defsWithUnderscore]
 def IsIntervalRepr (G : SimpleGraph V) (l r : V → ℝ) : Prop :=
-  (∀ v : V, l v ≤ r v) ∧
-  ∀ u v : V, G.Adj u v ↔ u ≠ v ∧ max (l u) (l v) ≤ min (r u) (r v)
+  IsClosedIntervalRepr G l r
 
 /-- Characterization of `IsIntervalRepr`. -/
 theorem isIntervalRepr_iff (G : SimpleGraph V) (l r : V → ℝ) :
     IsIntervalRepr G l r ↔
       (∀ v : V, l v ≤ r v) ∧
-      ∀ u v : V, G.Adj u v ↔ u ≠ v ∧ max (l u) (l v) ≤ min (r u) (r v) :=
-  Iff.rfl
+      ∀ u v : V, G.Adj u v ↔ u ≠ v ∧ max (l u) (l v) ≤ min (r u) (r v) := by
+  rw [IsIntervalRepr, isClosedIntervalRepr_iff_max_le_min]
+  refine and_congr_right fun _ ↦ ⟨fun h u v ↦ ?_, fun h u v hne ↦ ?_⟩
+  · exact ⟨fun hadj ↦ ⟨hadj.ne, (h hadj.ne).mp hadj⟩, fun ⟨hne, hmax⟩ ↦ (h hne).mpr hmax⟩
+  · exact ⟨fun hadj ↦ ((h u v).mp hadj).2, fun hmax ↦ (h u v).mpr ⟨hne, hmax⟩⟩
 
-/-- A simple graph `G` is an *interval graph* if it admits a closed real interval representation. -/
+/-- A simple graph `G` admits a closed real interval representation. -/
+@[nolint defsWithUnderscore]
 def IsIntervalGraph (G : SimpleGraph V) : Prop :=
   ∃ l r : V → ℝ, IsIntervalRepr G l r
 
@@ -84,25 +97,39 @@ theorem isIntervalGraph_iff (G : SimpleGraph V) :
     IsIntervalGraph G ↔ ∃ l r : V → ℝ, IsIntervalRepr G l r :=
   Iff.rfl
 
+/-- On finite vertex types, closed real interval representability coincides with
+`PaperLib.Combinatorics.IntervalGraph.IsIntervalGraph`. -/
+theorem isIntervalGraph_iff_paperLib [Finite V] (G : SimpleGraph V) :
+    IsIntervalGraph G ↔ PaperLib.Combinatorics.IntervalGraph.IsIntervalGraph G :=
+  isIntervalGraph_iff_exists_isClosedIntervalRepr.symm
+
 /-- `C` is an inclusion-maximal clique of `G`. -/
+@[nolint defsWithUnderscore]
 def IsMaximalClique (G : SimpleGraph V) (C : Finset V) : Prop :=
-  G.IsClique (C : Set V) ∧ ∀ v : V, G.IsClique (insert v (C : Set V)) → v ∈ C
+  Maximal G.IsClique (C : Set V)
 
 /-- Characterization of `IsMaximalClique`. -/
 theorem isMaximalClique_iff (G : SimpleGraph V) (C : Finset V) :
     IsMaximalClique G C ↔
-      G.IsClique (C : Set V) ∧ ∀ v : V, G.IsClique (insert v (C : Set V)) → v ∈ C :=
-  Iff.rfl
+      G.IsClique (C : Set V) ∧ ∀ v : V, G.IsClique (insert v (C : Set V)) → v ∈ C := by
+  constructor
+  · intro hC
+    refine ⟨hC.prop, fun v hv ↦ ?_⟩
+    exact hC.le_of_ge hv (Set.subset_insert v (C : Set V)) (Set.mem_insert v (C : Set V))
+  · rintro ⟨hcl, hmax⟩
+    refine ⟨hcl, fun S hS hsub v hvS ↦ hmax v ?_⟩
+    exact hS.subset (Set.insert_subset_iff.mpr ⟨hvS, hsub⟩)
 
 /-- The finset of all inclusion-maximal cliques of a finite simple graph `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def maximalCliques [Fintype V] (G : SimpleGraph V) : Finset (Finset V) := by
   classical
-  exact Finset.univ.filter (IsMaximalClique G)
+  exact Finset.univ.filter fun C : Finset V ↦ Maximal G.IsClique (C : Set V)
 
 /-- Membership characterization of `maximalCliques`. -/
 @[simp]
 theorem mem_maximalCliques [Fintype V] {G : SimpleGraph V} {C : Finset V} :
-    C ∈ maximalCliques G ↔ IsMaximalClique G C := by
+    C ∈ maximalCliques G ↔ Maximal G.IsClique (C : Set V) := by
   classical
   simp [maximalCliques]
 
@@ -117,23 +144,31 @@ theorem exists_maximalClique_superset [Fintype V] {G : SimpleGraph V} {K : Finse
     induction d with
     | zero =>
       intro K hcard hcl
-      refine ⟨K, mem_maximalCliques.mpr ⟨hcl, fun v _ ↦ ?_⟩, Finset.Subset.rfl⟩
+      refine ⟨K, mem_maximalCliques.mpr ⟨hcl, fun S hS hsub v hvS ↦ ?_⟩, Finset.Subset.rfl⟩
       by_contra hv
-      have hlt : K.card < Fintype.card V := by
+      have hsub' : insert v K ⊆ Finset.univ := Finset.subset_univ _
+      have hcard_lt : K.card < Fintype.card V := by
         have h1 : (insert v K).card ≤ Fintype.card V := Finset.card_le_univ _
         rw [Finset.card_insert_of_notMem hv] at h1
         omega
       omega
     | succ d ih =>
       intro K hcard hcl
-      by_cases hmax : ∀ v : V, G.IsClique (insert v (K : Set V)) → v ∈ K
-      · exact ⟨K, mem_maximalCliques.mpr ⟨hcl, hmax⟩, Finset.Subset.rfl⟩
-      · push Not at hmax
-        obtain ⟨v, hvcl, hvnot⟩ := hmax
+      by_cases hmax : Maximal G.IsClique (K : Set V)
+      · exact ⟨K, mem_maximalCliques.mpr hmax, Finset.Subset.rfl⟩
+      · have hnot : ∃ S : Set V, G.IsClique S ∧ (K : Set V) ⊆ S ∧ ¬ S ⊆ (K : Set V) := by
+          by_contra h
+          push Not at h
+          exact hmax ⟨hcl, fun S hS hsub ↦ h S hS hsub⟩
+        obtain ⟨S, hS, hK_sub_S, hnot_sub⟩ := hnot
+        rw [Set.not_subset] at hnot_sub
+        obtain ⟨v, hvS, hvnot⟩ := hnot_sub
         have hvcl' : G.IsClique ((insert v K : Finset V) : Set V) := by
-          simpa [Finset.coe_insert] using hvcl
+          rw [Finset.coe_insert]
+          exact hS.subset (Set.insert_subset_iff.mpr ⟨hvS, hK_sub_S⟩)
+        have hvnot' : v ∉ K := hvnot
         have hcard' : Fintype.card V - (insert v K).card = d := by
-          rw [Finset.card_insert_of_notMem hvnot]
+          rw [Finset.card_insert_of_notMem hvnot']
           have hle : K.card ≤ Fintype.card V := Finset.card_le_univ K
           omega
         obtain ⟨C, hC, hsub⟩ := ih (insert v K) hcard' hvcl'
@@ -147,7 +182,14 @@ theorem IsMaximalClique.nonempty [Nonempty V] {G : SimpleGraph V} {C : Finset V}
   rw [Finset.not_nonempty_iff_eq_empty] at hemp
   subst hemp
   obtain ⟨v⟩ := ‹Nonempty V›
-  exact Finset.notMem_empty v (hC.2 v (by simp [SimpleGraph.IsClique]))
+  have hsub : ({v} : Set V) ⊆ ((∅ : Finset V) : Set V) :=
+    hC.le_of_ge (by simp [SimpleGraph.IsClique]) (by simp)
+  exact Set.notMem_empty v (Finset.coe_empty (α := V) ▸ hsub (Set.mem_singleton v))
+
+/-- Every inclusion-maximal clique of a nonempty finite graph is nonempty. -/
+theorem mem_maximalCliques_nonempty [Fintype V] [Nonempty V] {G : SimpleGraph V}
+    {C : Finset V} (hC : C ∈ maximalCliques G) : C.Nonempty :=
+  IsMaximalClique.nonempty (mem_maximalCliques.mp hC)
 
 /-- Every finite graph admits an antitone enumeration of its maximal cliques by cardinality. -/
 theorem exists_antitone_maximalCliques_equiv [Fintype V] (G : SimpleGraph V) :
@@ -197,18 +239,20 @@ private noncomputable def cliqueAt [Fintype V] (l r : V → ℝ) (x : ℝ) : Fin
   exact Finset.univ.filter fun v : V ↦ l v ≤ x ∧ x ≤ r v
 
 private lemma cliqueAt_isClique [Fintype V] {G : SimpleGraph V} {l r : V → ℝ}
-    (hrep : IsIntervalRepr G l r) (x : ℝ) :
+    (hrep : IsClosedIntervalRepr G l r) (x : ℝ) :
     G.IsClique ((cliqueAt l r x : Finset V) : Set V) := by
   classical
   intro u hu v hv huv
   simp only [Finset.mem_coe, cliqueAt, Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
-  exact (hrep.2 u v).mpr ⟨huv, le_trans (max_le hu.1 hv.1) (le_min hu.2 hv.2)⟩
+  exact (hrep.adj_iff_max_le_min huv).mpr (le_trans (max_le hu.1 hv.1) (le_min hu.2 hv.2))
 
 private lemma exists_leftMax_eq_cliqueAt [Fintype V] [Nonempty V] {G : SimpleGraph V}
-    {l r : V → ℝ} (hrep : IsIntervalRepr G l r) {C : Finset V} (hC : IsMaximalClique G C) :
+    {l r : V → ℝ} (hrep : IsClosedIntervalRepr G l r) {C : Finset V}
+    (hC : C ∈ maximalCliques G) :
     ∃ v ∈ C, C = cliqueAt l r (l v) ∧ ∀ u ∈ C, l u ≤ l v := by
   classical
-  have hne : C.Nonempty := hC.nonempty
+  have hmax := mem_maximalCliques.mp hC
+  have hne : C.Nonempty := mem_maximalCliques_nonempty hC
   obtain ⟨v, hvC, hvmax⟩ := Finset.exists_max_image C l hne
   refine ⟨v, hvC, ?_, hvmax⟩
   ext u
@@ -217,12 +261,11 @@ private lemma exists_leftMax_eq_cliqueAt [Fintype V] [Nonempty V] {G : SimpleGra
   · intro huC
     refine ⟨hvmax u huC, ?_⟩
     by_cases huv : u = v
-    · rw [huv]; exact hrep.1 v
-    · have hadj : G.Adj u v := hC.1 huC hvC huv
-      have hov := ((hrep.2 u v).mp hadj).2
+    · rw [huv]; exact hrep.le v
+    · have hadj : G.Adj u v := hmax.prop huC hvC huv
+      have hov := (hrep.adj_iff_max_le_min huv).mp hadj
       exact le_trans (le_max_right (l u) (l v)) (le_trans hov (min_le_left (r u) (r v)))
   · intro hu_at
-    apply hC.2 u
     have hsub : insert u (C : Set V) ⊆ (cliqueAt l r (l v) : Set V) := by
       intro w hw
       simp only [Finset.mem_coe, cliqueAt, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -230,22 +273,23 @@ private lemma exists_leftMax_eq_cliqueAt [Fintype V] [Nonempty V] {G : SimpleGra
       · exact hu_at
       · refine ⟨hvmax w hwC, ?_⟩
         by_cases hwv : w = v
-        · rw [hwv]; exact hrep.1 v
-        · have hadj : G.Adj w v := hC.1 hwC hvC hwv
-          have hov := ((hrep.2 w v).mp hadj).2
+        · rw [hwv]; exact hrep.le v
+        · have hadj : G.Adj w v := hmax.prop hwC hvC hwv
+          have hov := (hrep.adj_iff_max_le_min hwv).mp hadj
           exact le_trans (le_max_right (l w) (l v)) (le_trans hov (min_le_left (r w) (r v)))
-    exact (cliqueAt_isClique hrep (l v)).subset hsub
+    have hcl : G.IsClique (insert u (C : Set V)) := (cliqueAt_isClique hrep (l v)).subset hsub
+    exact hmax.le_of_ge hcl (Set.subset_insert u _) (Set.mem_insert u _)
 
 /-- Lemma (`main.tex:465-474`): every nonempty finite interval graph on `n` vertices contains at
 most `n` inclusion-maximal cliques. -/
 theorem card_maximalCliques_le_card [Fintype V] [Nonempty V] {G : SimpleGraph V}
-    (hG : IsIntervalGraph G) :
+    (hG : PaperLib.Combinatorics.IntervalGraph.IsIntervalGraph G) :
     (maximalCliques G).card ≤ Fintype.card V := by
   classical
-  obtain ⟨l, r, hrep⟩ := hG
+  obtain ⟨l, r, hrep⟩ := isIntervalGraph_iff_exists_isClosedIntervalRepr.mp hG
   have hex : ∀ C ∈ maximalCliques G, ∃ v : V, C = cliqueAt l r (l v) := by
     intro C hC
-    obtain ⟨v, _, hEq, _⟩ := exists_leftMax_eq_cliqueAt hrep (mem_maximalCliques.mp hC)
+    obtain ⟨v, _, hEq, _⟩ := exists_leftMax_eq_cliqueAt hrep hC
     exact ⟨v, hEq⟩
   let pick : Finset V → V := fun C ↦
     if hC : C ∈ maximalCliques G then (hex C hC).choose else Classical.arbitrary V
@@ -264,7 +308,7 @@ theorem card_maximalCliques_le_card [Fintype V] [Nonempty V] {G : SimpleGraph V}
 `Fin (maximalCliques G).card` onto `maximalCliques G` satisfying the running-intersection property
 (`i ≤ j → j ≤ k → v ∈ bag i → v ∈ bag k → v ∈ bag j`). -/
 theorem exists_cliquePath [Fintype V] [Nonempty V] {G : SimpleGraph V}
-    (hG : IsIntervalGraph G) :
+    (hG : PaperLib.Combinatorics.IntervalGraph.IsIntervalGraph G) :
     ∃ bag : Fin (maximalCliques G).card → Finset V,
       Function.Injective bag ∧
       (∀ i, bag i ∈ maximalCliques G) ∧
@@ -272,10 +316,10 @@ theorem exists_cliquePath [Fintype V] [Nonempty V] {G : SimpleGraph V}
       (∀ {v : V} {i j k : Fin (maximalCliques G).card},
         i ≤ j → j ≤ k → v ∈ bag i → v ∈ bag k → v ∈ bag j) := by
   classical
-  obtain ⟨l, r, hrep⟩ := hG
+  obtain ⟨l, r, hrep⟩ := isIntervalGraph_iff_exists_isClosedIntervalRepr.mp hG
   have hpt : ∀ C ∈ maximalCliques G, ∃ x : ℝ, C = cliqueAt l r x := by
     intro C hC
-    obtain ⟨v, _, hEq, _⟩ := exists_leftMax_eq_cliqueAt hrep (mem_maximalCliques.mp hC)
+    obtain ⟨v, _, hEq, _⟩ := exists_leftMax_eq_cliqueAt hrep hC
     exact ⟨l v, hEq⟩
   let xOf : Finset V → ℝ := fun C ↦ if hC : C ∈ maximalCliques G then (hpt C hC).choose else 0
   have hxOf_eq : ∀ C ∈ maximalCliques G, C = cliqueAt l r (xOf C) := by
@@ -379,6 +423,7 @@ section IntervalCounterexample
 adjacent. This is an interval graph with intervals `[i, i + 2]`, and for `n = m^3` it refutes
 the literal `(4 n^(2/3), χ_k)`-division claim (`main.tex:476-482`) for every strictness constant
 `c > 0`. -/
+@[nolint defsWithUnderscore]
 def squaredPathGraph (n : ℕ) : SimpleGraph (Fin n) where
   Adj u v := u ≠ v ∧ u.val ≤ v.val + 2 ∧ v.val ≤ u.val + 2
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.2, h.2.1⟩⟩
@@ -391,16 +436,18 @@ theorem squaredPathGraph_adj {n : ℕ} {u v : Fin n} :
 
 /-- `squaredPathGraph n` is an interval graph with intervals `I_i = [i, i + 2]`. -/
 theorem isIntervalGraph_squaredPathGraph (n : ℕ) :
-    IsIntervalGraph (squaredPathGraph n) := by
-  refine ⟨fun i ↦ (i.val : ℝ), fun i ↦ (i.val : ℝ) + 2, fun _ ↦ by linarith, fun u v ↦ ?_⟩
-  simp only [squaredPathGraph, max_le_iff, le_min_iff]
+    PaperLib.Combinatorics.IntervalGraph.IsIntervalGraph (squaredPathGraph n) := by
+  refine PaperLib.Combinatorics.IntervalGraph.IsClosedIntervalRepr.isIntervalGraph
+    (l := fun i ↦ (i.val : ℝ)) (r := fun i ↦ (i.val : ℝ) + 2)
+    (isClosedIntervalRepr_iff_max_le_min.mpr ⟨fun _ ↦ by linarith, fun u v hne ↦ ?_⟩)
+  simp only [squaredPathGraph, hne, ne_eq, not_false_eq_true, true_and, max_le_iff, le_min_iff]
   constructor
-  · rintro ⟨hne, h1, h2⟩
+  · rintro ⟨h1, h2⟩
     have h1r : (u.val : ℝ) ≤ (v.val : ℝ) + 2 := by exact_mod_cast h1
     have h2r : (v.val : ℝ) ≤ (u.val : ℝ) + 2 := by exact_mod_cast h2
-    exact ⟨hne, ⟨by linarith, h2r⟩, ⟨h1r, by linarith⟩⟩
-  · rintro ⟨hne, ⟨_, h2r⟩, ⟨h1r, _⟩⟩
-    exact ⟨hne, by exact_mod_cast h1r, by exact_mod_cast h2r⟩
+    exact ⟨⟨by linarith, h2r⟩, ⟨h1r, by linarith⟩⟩
+  · rintro ⟨⟨_, h2r⟩, ⟨h1r, _⟩⟩
+    exact ⟨by exact_mod_cast h1r, by exact_mod_cast h2r⟩
 
 /-- Every maximal clique of `squaredPathGraph n` (for `n ≥ 3`) has cardinality exactly `3`. -/
 theorem card_eq_three_of_mem_maximalCliques_squaredPathGraph {n : ℕ} (hn : 3 ≤ n)
@@ -409,13 +456,13 @@ theorem card_eq_three_of_mem_maximalCliques_squaredPathGraph {n : ℕ} (hn : 3 �
   classical
   have hmax := mem_maximalCliques.mp hC
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
-  have hne : C.Nonempty := hmax.nonempty
+  have hne : C.Nonempty := mem_maximalCliques_nonempty hC
   obtain ⟨a, haC, hamin⟩ := Finset.exists_min_image C Fin.val hne
   obtain ⟨b, hbC, hbmax⟩ := Finset.exists_max_image C Fin.val hne
   have hba : b.val ≤ a.val + 2 := by
     by_cases hab : a = b
     · rw [hab]; omega
-    · exact (hmax.1 hbC haC (Ne.symm hab)).2.1
+    · exact (hmax.prop hbC haC (Ne.symm hab)).2.1
   let s : ℕ := min a.val (n - 3)
   have hs_le : s ≤ a.val := Nat.min_le_left _ _
   have hs_n : s + 2 < n := by dsimp only [s]; omega
@@ -444,12 +491,13 @@ theorem card_eq_three_of_mem_maximalCliques_squaredPathGraph {n : ℕ} (hn : 3 �
     · exact Or.inr (Or.inr (Fin.ext h))
   have hK_sub_C : K ⊆ C := by
     intro u huK
-    apply hmax.2 u
-    refine hK_cl.subset ?_
-    intro w hw
-    rcases Set.mem_insert_iff.mp hw with rfl | hwC
-    · exact huK
-    · exact hC_sub_K hwC
+    have hcl : (squaredPathGraph n).IsClique (insert u (C : Set (Fin n))) := by
+      refine hK_cl.subset ?_
+      intro w hw
+      rcases Set.mem_insert_iff.mp hw with rfl | hwC
+      · exact huK
+      · exact hC_sub_K hwC
+    exact hmax.le_of_ge hcl (Set.subset_insert u _) (Set.mem_insert u _)
   have hEq : C = K := Finset.Subset.antisymm hC_sub_K hK_sub_C
   rw [hEq]
   have hne01 : (⟨s, by omega⟩ : Fin n) ≠ ⟨s + 1, by omega⟩ := fun h ↦ by
@@ -577,7 +625,7 @@ theorem counterexample_interval_division :
     ¬ ∃ c : ℝ, 0 < c ∧
       ∀ (n : ℕ) (G : SimpleGraph (Fin n)),
         2 ≤ n →
-        IsIntervalGraph G →
+        PaperLib.Combinatorics.IntervalGraph.IsIntervalGraph G →
         ∀ (e : Fin (maximalCliques G).card ≃ {C // C ∈ maximalCliques G}),
           Antitone (fun i ↦ (e i).val.card) →
           ∀ (k : ℕ) (hk1 : 1 ≤ k) (hkp : k < (maximalCliques G).card),
@@ -600,7 +648,8 @@ theorem counterexample_interval_division :
     have : 10 ^ 3 ≤ m ^ 3 := Nat.pow_le_pow_left hm10 3
     dsimp only [n]; omega
   let G := squaredPathGraph n
-  have hG_int : IsIntervalGraph G := isIntervalGraph_squaredPathGraph n
+  have hG_int : PaperLib.Combinatorics.IntervalGraph.IsIntervalGraph G :=
+    isIntervalGraph_squaredPathGraph n
   obtain ⟨e, hanti⟩ := exists_antitone_maximalCliques_equiv G
   have hcard3 : ∀ i : Fin (maximalCliques G).card, (e i).val.card = 3 :=
     fun i ↦ card_eq_three_of_mem_maximalCliques_squaredPathGraph (by omega) (e i).property
@@ -618,29 +667,27 @@ theorem counterexample_interval_division :
       {⟨t.val, by omega⟩, ⟨t.val + 1, by omega⟩, ⟨t.val + 2, by omega⟩}
     have hmem : ∀ t : Fin (n - 2), mkC t ∈ maximalCliques G := by
       intro t
-      rw [mem_maximalCliques, isMaximalClique_iff]
-      refine ⟨?_, ?_⟩
+      rw [mem_maximalCliques]
+      refine ⟨?_, fun S hS hsub v hvS ↦ ?_⟩
       · intro u hu v hv huv
         simp only [mkC, Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
           Set.mem_singleton_iff] at hu hv
         refine ⟨huv, ?_, ?_⟩ <;> rcases hu with rfl | rfl | rfl <;>
           rcases hv with rfl | rfl | rfl <;> simp <;> omega
-      · intro v hcl
-        have h0 : v = ⟨t.val, by omega⟩ ∨ (v ≠ ⟨t.val, by omega⟩ ∧ v.val ≤ t.val + 2) := by
+      · have h0 : v = ⟨t.val, by omega⟩ ∨ (v ≠ ⟨t.val, by omega⟩ ∧ v.val ≤ t.val + 2) := by
           by_cases hv0 : v = ⟨t.val, by omega⟩
           · exact Or.inl hv0
           · right
-            have hadj := hcl (Set.mem_insert v _)
-              (Set.mem_insert_of_mem v (by simp [mkC])) hv0
+            have hadj := hS hvS (hsub (by simp [mkC])) hv0
             exact ⟨hv0, hadj.2.1⟩
         have h2 : v = ⟨t.val + 2, by omega⟩ ∨ (v ≠ ⟨t.val + 2, by omega⟩ ∧ t.val ≤ v.val) := by
           by_cases hv2 : v = ⟨t.val + 2, by omega⟩
           · exact Or.inl hv2
           · right
-            have hadj := hcl (Set.mem_insert v _)
-              (Set.mem_insert_of_mem v (by simp [mkC])) hv2
+            have hadj := hS hvS (hsub (by simp [mkC])) hv2
             exact ⟨hv2, by have h' := hadj.2.2; simp at h'; omega⟩
-        simp only [mkC, Finset.mem_insert, Finset.mem_singleton]
+        simp only [mkC, Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
+          Set.mem_singleton_iff]
         rcases h0 with rfl | ⟨_, hle⟩
         · exact Or.inl rfl
         · rcases h2 with rfl | ⟨_, hge⟩

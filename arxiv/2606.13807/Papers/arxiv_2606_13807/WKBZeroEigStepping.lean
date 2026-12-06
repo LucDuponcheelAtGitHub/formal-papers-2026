@@ -58,7 +58,7 @@ Two pseudocode discrepancies in `Algorithm 1` of `main.tex`
    `wkbPolarMacroStepZeroEig` fits the adjusted sequence `phiShort`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -93,6 +93,7 @@ private lemma findWrappedAngle_polar_mod_zeroEig {r θ : ℝ} (hr : 0 < r) :
 /-- One polar macro-step of `Algorithm 1` for the zero-eigenvalue system from a precomputed
 short-time fine trajectory `traj : ℕ → EuclideanSpace ℝ (Fin 3)` on nodes
 `shortTimeGrid t₀ dt j` (`j ≤ K`), returning `(y(t₀ + dT), phi_1(t₀ + dT))`. -/
+@[expose]
 def wkbPolarMacroStepZeroEig (traj : ℕ → EuclideanSpace ℝ (Fin 3)) (stepIdx : ℕ)
     (phiPrev t₀ dt : ℝ) (K : ℕ) (eps dT : ℝ) : EuclideanSpace ℝ (Fin 3) × ℝ :=
   let tGrid : Fin (K + 1) → ℝ := fun j ↦ shortTimeGrid t₀ dt j
@@ -132,6 +133,7 @@ theorem wkbPolarMacroStepZeroEig_def (traj : ℕ → EuclideanSpace ℝ (Fin 3))
 
 /-- Full single WKB macro-step of `Algorithm 1` for `zeroEigSystem lam`: runs `K` steps of
 classical RK4 with step `dt` from `(x₀, t₀)` and applies `wkbPolarMacroStepZeroEig`. -/
+@[expose]
 def wkbStepZeroEig (lam eps dt dT : ℝ) (K stepIdx : ℕ)
     (x₀ : EuclideanSpace ℝ (Fin 3)) (phiPrev t₀ : ℝ) : EuclideanSpace ℝ (Fin 3) × ℝ :=
   let traj := rk4Integrate (weaklyNonlinearField (zeroEigSystem lam) eps) x₀ dt
@@ -155,6 +157,7 @@ theorem wkbStepZeroEig_apply (lam eps dt dT : ℝ) (K stepIdx : ℕ)
         stepIdx phiPrev t₀ dt K eps dT := rfl
 
 /-- Iterated `N`-step WKB time-stepping loop of `Algorithm 1` starting from `(x₀, Tmin)`. -/
+@[expose]
 def wkbIntegrateZeroEig (lam eps dt dT Tmin : ℝ) (K : ℕ)
     (x₀ : EuclideanSpace ℝ (Fin 3)) : ℕ → EuclideanSpace ℝ (Fin 3) × ℝ
   | 0 => (x₀, 0)
@@ -964,7 +967,7 @@ theorem wkbStepZeroEig_benchmark_nonvacuous {eps dT : ℝ} (heps : 0 < eps) (hdT
   have hg0 : g 0 = 0 := by simp [g, x₀]
   have hg_cont : ContinuousAt g 0 :=
     (continuousAt_rk4Step_zero hM_pos hf_ball).sub
-      (hasDerivAt_zeroEigBenchmarkSol eps zero_le_one le_rfl).continuousAt
+      (hasDerivAt_zeroEigBenchmarkSol eps heps.ne' zero_le_one le_rfl).continuousAt
   obtain ⟨r, hr_pos, hr_ball⟩ := Metric.continuousAt_iff.mp hg_cont δ_rk4 hδ_pos
   let dt : ℝ := min (min dT (r / 2)) (eps * Real.pi / 4)
   have hdt_pos : 0 < dt :=
@@ -1013,7 +1016,7 @@ theorem wkbStepZeroEig_benchmark_nonvacuous {eps dT : ℝ} (heps : 0 < eps) (hdT
     have hnn : 0 ≤ Real.sqrt 2 * δ_rk4 / a1_min := by positivity
     have htwo : 2 * (Real.sqrt 2 * δ_rk4 / a1_min) = 2 * Real.sqrt 2 * δ_rk4 / a1_min := by ring
     linarith [Real.pi_pos]
-  refine ⟨isForwardWeaklyNonlinearSol_zeroEigBenchmarkSol eps zero_lt_one,
+  refine ⟨isForwardWeaklyNonlinearSol_zeroEigBenchmarkSol eps heps.ne' zero_lt_one,
     not_isWeaklyNonlinearSol_of_pos_of_ne_zero zero_lt_one hy0_ne,
     ha0_c2, ha1_c2, hMa0_I, hMa1_I, dt, hdt_pos, hdt_le_dT, ?_⟩
   have hbound := wkbStepZeroEig_error_bound (lam := 1) (δ_prev := 0) (stepIdx := 0) (K := 1)
@@ -1023,5 +1026,8 @@ theorem wkbStepZeroEig_benchmark_nonvacuous {eps dT : ℝ} (heps : 0 < eps) (hdT
   simpa only [Nat.cast_one, one_mul, zero_add, ↓reduceIte, ← hy_ansatz dT, x₀] using hbound
 
 end ZeroEigTimeStepping
+
+attribute [nolint defsWithUnderscore]
+  wkbIntegrateZeroEig wkbPolarMacroStepZeroEig wkbStepZeroEig
 
 end Papers.arxiv_2606_13807

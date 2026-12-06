@@ -46,7 +46,7 @@ of matrix solution loci from below:
 
 ## Source correspondence
 
-* Section 4 (`\label{q ru}`, and the Möbius matrix zero-locus bound) of Jiachen
+* Section 4 (proof of Lemma 1.1 and the Möbius matrix zero-locus bound) of Jiachen
   Lu, *Noncommutative algebraic sets are not generically nc manifolds*, `arXiv:2610.33425v1`:
   dimension lower bounds for rational conjugacy/orbit parametrizations of matrix varieties.
 

@@ -25,17 +25,16 @@ This formalization builds directly on canonical library carriers rather than red
 
 ## Module Structure & Main Results
 
-All declarations live in `namespace Papers.arxiv_2606_24789` and are re-exported by
-`Papers/arxiv_2606_24789.lean`:
+All declarations live in `namespace Papers.arxiv_2606_24789` across six standalone modules:
 
 | Module | Paper Section | Key Declarations |
 | :--- | :--- | :--- |
 | `Defs.lean` | §2 (`sec:prelims`), Def. 1 (`def:vectorization`) | `PauliWord`, `PauliWord.revbin`, `PauliLim`, `PauliLim.instLinearOrder`, `PauliLim.PauliEquiv`, `stateStabilizer`, `stateStabilizerCode`, `shannonVec`, `commSign`, `xp_group_two_identities` |
 | `HighDeterminism.lean` | §3.1 (`sec:hd-problem-statement`), §3.2 (`L628–632`), App. A (`sec:gbh-proof`) | `ucanTerm`, `IsUcanMinimizer`, `gbh_eq_pm_of_word_eq`, `gbh_eq_pm_of_isUcanMinimizer`, `greedy_minimization_achieves_ucan`, `shannonVec_eq_pauli_mul_ucan`, `ucan_eq_pauli_mul_shannonVec`, `eq_xzgmin_literal_counterexample`, `singleChild_min_word_iff` |
 | `Zassenhaus.lean` | §3.2 (`sec:hd-alg-min-high-label`), Eq. (3) (`eq:minimal-objective`) | `ZassenhausRow`, `initZassenhaus`, `zassenhausElim`, `zassenhausElim_isRowEchelon`, `zassenhausElim_valid` (Prop. ii), `zassenhausElim_left_linearIndependent` & `zassenhausElim_left_span` (Prop. i), `zassenhausElim_zeros_generate_inter`, `zassenhausElim_rowOps_le`, `zassenhausMinimize_correct`, `singleChildMinimize_correct` |
-| `StabilizerFinding.lean` | §3.3 (`sec:stabilizerfindingalgo`), Eqs. (4)–(8) | `stateStabilizer_zero_qubits`, `mem_stateStabilizer_IZ_iff`, `mem_stateStabilizer_XY_iff`, `stateStabilizer_zero_high`, `zero_high_ref_preserved`, `zCaseLift`, `xCaseGenOption`, `findStabGensTwoChild_correct`, `findStabGensSingleChildRef_correct` |
-| `MaxReduced.lean` | §2.2 (`sec:prelims-limdds`), App. B (`app:max_precedence`), Defs. `def:max-precedence`, `def:max-reduced` | `PauliLIMDD`, `MergedDAG`, `MergedDAG.unfold_injective_of_merged`, `SatisfiesMaxPrecedence`, `IsHighDeterministic`, `IsMaxReduced`, `IsReduced`, `pauliEquiv_shannon_iff_exists_ucanTerm`, `max_reduced_canonical`, `max_reduced_canonical_of_norm_one`, `toMaxReduced_spec`, `reduced_canonical` |
-| `Examples.lean` | Worked Examples 1–5 (`L334, 504, 531–536, 590–625, 642–648, 676–693, 725–734`) | `example_revbin_YZ`, `example_vectorization_order`, `example_high_det_and_zassenhaus`, `example_stabilizer_finding`, `maxReduced_nonvacuity_entangled` |
+| `StabilizerFinding.lean` | §3.3 (`sec:stabilizerfindingalgo`), Eqs. (4)–(8) | `stateStabilizer_zero_qubits`, `mem_stateStabilizer_IZ_iff`, `mem_stateStabilizer_XY_iff`, `stateStabilizer_zero_high`, `zero_high_ref_preserved`, `zCaseLift`, `xCaseGenOption`, `insertRefRow`, `findStabGensTwoChild_correct`, `findStabGensTwoChildRef_correct`, `findStabGensSingleChildRef_correct`, `findStabGensSingleChild_correct` |
+| `MaxReduced.lean` | §2.2 (`sec:prelims-limdds`), App. B (`app:max_precedence`), Defs. `def:max-precedence`, `def:max-reduced` | `PauliLIMDD`, `MergedDAG`, `MergedDAG.unfold_injective_of_merged`, `SatisfiesMaxPrecedence`, `IsHighDeterministic`, `IsMaxReduced`, `IsReduced`, `pauliEquiv_shannon_iff_exists_ucanTerm`, `max_reduced_canonical`, `max_reduced_canonical_of_norm_one`, `highDetStep`, `toMaxReducedWithEdge_spec`, `toMaxReduced`, `toMaxReduced_spec`, `reduced_canonical` |
+| `Examples.lean` | Worked Examples 1–5 (`L334, 504, 531–536, 590–625, 642–648, 676–693, 725–734`) | `example_revbin_YZ`, `example_vectorization_order`, `example_high_det_and_zassenhaus`, `example_stabilizer_finding`, `example_stabilizer_finding_ref`, `maxReduced_nonvacuity_entangled` |
 
 ## Formalization Notes
 

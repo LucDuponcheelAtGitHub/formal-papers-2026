@@ -15,6 +15,8 @@ public import Papers.arxiv_2609_06965.NullSpaceFree
 public import PaperLib.Analysis.Matrix.HermitianInverse
 public import PaperLib.NumericalAnalysis.LinearAlgebra.Conditioning
 
+import PaperLib.Analysis.Matrix.UnitarySVD
+
 /-! # Inverse Lanczos Method with Orthogonalized Inner Solves
 
 This module formalizes Section 4 of Sun, Li, Lin, and Lyu
@@ -44,10 +46,7 @@ This module formalizes Section 4 of Sun, Li, Lin, and Lyu
 
 ## Source correspondence
 
-- `main_arxiv.tex` (`\label{sec:inverse_lanczos}`,
-  `\eqref{eq:V_M_block_def}`–`\eqref{eq:Kr_inverse_orthogonalized}`,
-  `\eqref{eq:exact_inverse_action_inner}`–
-  `\eqref{eq:perturbed_lanczos_recurrence}`).
+- `main_arxiv.tex` (Section 4, Eqs. (4.1)–(4.9), Eqs. (4.14)–(4.18)).
 
 ## Formalization Notes
 
@@ -68,37 +67,45 @@ section BlockPartition
 variable {ι : Type*}
 
 private theorem reducedCurlDiagSqrt_eq [DecidableEq ι] (q : ι → Fin 3 → ℝ) :
-    reducedCurlDiagSqrt q = Matrix.diagonal fun ⟨_, ξ⟩ ↦ ((Real.sqrt (normSq q ξ) : ℝ) : ℂ) := rfl
+    reducedCurlDiagSqrt q = Matrix.diagonal fun ⟨_, ξ⟩ ↦ ((Real.sqrt (normSq q ξ) : ℝ) : ℂ) :=
+  reducedCurlDiagSqrt_def q
 
 private theorem transverseBasis1_eq [DecidableEq ι] (q : ι → Fin 3 → ℝ) :
     transverseBasis1 q = Matrix.of fun ⟨c, ξ₁⟩ ξ₂ ↦ if ξ₁ = ξ₂ then
       (((normSq q ξ₁ - q ξ₁ c * (q ξ₁ 0 + q ξ₁ 1 + q ξ₁ 2)) / Real.sqrt (u1Denom q ξ₁) : ℝ) : ℂ)
-    else 0 := rfl
+    else 0 :=
+  transverseBasis1_def q
 
 private theorem transverseBasis2_eq [DecidableEq ι] (q : ι → Fin 3 → ℝ) :
     transverseBasis2 q = Matrix.of fun ⟨c, ξ₁⟩ ξ₂ ↦ if ξ₁ = ξ₂ then (((match c with
       | 0 => q ξ₁ 2 - q ξ₁ 1 | 1 => q ξ₁ 0 - q ξ₁ 2 | 2 => q ξ₁ 1 - q ξ₁ 0) /
-      Real.sqrt (transverseDenom q ξ₁) : ℝ) : ℂ) else 0 := rfl
+      Real.sqrt (transverseDenom q ξ₁) : ℝ) : ℂ) else 0 :=
+  transverseBasis2_def q
 
 private theorem transverseBasis_eq [DecidableEq ι] (q : ι → Fin 3 → ℝ) :
     transverseBasis q = Matrix.of fun ⟨c, ξ₁⟩ ⟨k, ξ₂⟩ ↦
-      match k with | 0 => transverseBasis1 q (c, ξ₁) ξ₂ | 1 => transverseBasis2 q (c, ξ₁) ξ₂ := rfl
+      match k with | 0 => transverseBasis1 q (c, ξ₁) ξ₂ | 1 => transverseBasis2 q (c, ξ₁) ξ₂ :=
+  transverseBasis_def q
 
 private theorem reducedStiffnessMatrix_eq [Fintype ι] [DecidableEq ι]
     (q : ι → Fin 3 → ℝ) (M : Matrix (Fin 3 × ι) (Fin 3 × ι) ℂ) :
     reducedStiffnessMatrix q M = reducedCurlDiagSqrt q * (transverseBasis q)ᴴ * M⁻¹ *
-      transverseBasis q * reducedCurlDiagSqrt q := rfl
+      transverseBasis q * reducedCurlDiagSqrt q :=
+  reducedStiffnessMatrix_def q M
 
 private theorem gridPermittivityMatrix_eq
     (N : ℕ) (T : Fin 6 → ℝ) (E : (Fin 6 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ) :
     gridPermittivityMatrix N T E = Matrix.of fun ⟨c₁, m₁⟩ ⟨c₂, m₂⟩ ↦
-      if m₁ = m₂ then (E (gridPoint6D T N m₁) c₁ c₂ : ℂ) else 0 := rfl
+      if m₁ = m₂ then (E (gridPoint6D T N m₁) c₁ c₂ : ℂ) else 0 :=
+  gridPermittivityMatrix_def N T E
 
 private theorem pseudospectralMass_eq
     (N : ℕ) (T : Fin 6 → ℝ) (E : (Fin 6 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ) :
-    pseudospectralMass N T E = blockDft6D N * gridPermittivityMatrix N T E * (blockDft6D N)ᴴ := rfl
+    pseudospectralMass N T E = blockDft6D N * gridPermittivityMatrix N T E * (blockDft6D N)ᴴ :=
+  pseudospectralMass_def N T E
 
-/-- Scaled transverse basis `V = U_r Q_r^{1/2} ∈ ℂ^{3N_F × 2N_F}` (`\eqref{eq:V_block_def}`). -/
+/-- Scaled transverse basis `V = U_r Q_r^{1/2} ∈ ℂ^{3N_F × 2N_F}` (Eq. (4.1a)). -/
+@[nolint defsWithUnderscore]
 noncomputable def transverseScaledBasis [Fintype ι] [DecidableEq ι] (q : ι → Fin 3 → ℝ) :
     Matrix (Fin 3 × ι) (Fin 2 × ι) ℂ :=
   transverseBasis q * reducedCurlDiagSqrt q
@@ -117,6 +124,7 @@ theorem transverseScaledBasis_apply [Fintype ι] [DecidableEq ι]
 
 /-- Modewise row permutation equivalence `(Fin 2 × ι) ⊕ ι ≃ Fin 3 × ι` induced by
 `σ : ι → Equiv.Perm (Fin 3)`. -/
+@[nolint defsWithUnderscore]
 def modewiseRowEquiv (σ : ι → Equiv.Perm (Fin 3)) : (Fin 2 × ι) ⊕ ι ≃ Fin 3 × ι where
   toFun
     | Sum.inl (r, ξ) => (σ ξ r.castSucc, ξ)
@@ -145,7 +153,8 @@ theorem modewiseRowEquiv_apply_inr (σ : ι → Equiv.Perm (Fin 3)) (ξ : ι) :
     modewiseRowEquiv σ (Sum.inr ξ) = (σ ξ 2, ξ) := by rfl
 
 /-- Top block `V_1 ∈ ℂ^{α × 2N_F}` after row partition `e : α ⊕ β ≃ Fin 3 × ι`
-(`\eqref{eq:V_block_def}`). -/
+(Eq. (4.1a)). -/
+@[nolint defsWithUnderscore]
 noncomputable def permutedTopBasis [Fintype ι] [DecidableEq ι] {α β : Type*}
     (q : ι → Fin 3 → ℝ) (e : α ⊕ β ≃ Fin 3 × ι) : Matrix α (Fin 2 × ι) ℂ :=
   Matrix.of fun a j ↦ transverseScaledBasis q (e (Sum.inl a)) j
@@ -160,7 +169,8 @@ theorem permutedTopBasis_apply [Fintype ι] [DecidableEq ι] {α β : Type*}
     permutedTopBasis q e a j = transverseScaledBasis q (e (Sum.inl a)) j := by rfl
 
 /-- Bottom block `V_2 ∈ ℂ^{β × 2N_F}` after row partition `e : α ⊕ β ≃ Fin 3 × ι`
-(`\eqref{eq:V_block_def}`). -/
+(Eq. (4.1a)). -/
+@[nolint defsWithUnderscore]
 noncomputable def permutedBottomBasis [Fintype ι] [DecidableEq ι] {α β : Type*}
     (q : ι → Fin 3 → ℝ) (e : α ⊕ β ≃ Fin 3 × ι) : Matrix β (Fin 2 × ι) ℂ :=
   Matrix.of fun b j ↦ transverseScaledBasis q (e (Sum.inr b)) j
@@ -175,7 +185,8 @@ theorem permutedBottomBasis_apply [Fintype ι] [DecidableEq ι] {α β : Type*}
     (q : ι → Fin 3 → ℝ) (e : α ⊕ β ≃ Fin 3 × ι) (b : β) (j : Fin 2 × ι) :
     permutedBottomBasis q e b j = transverseScaledBasis q (e (Sum.inr b)) j := by rfl
 
-/-- Top-left mass block `M_1 ∈ ℂ^{α × α}` (`\eqref{eq:M_block_def_lanczos}`). -/
+/-- Top-left mass block `M_1 ∈ ℂ^{α × α}` (Eq. (4.1b)). -/
+@[nolint defsWithUnderscore]
 def permutedMassTopLeft {α β : Type*} (M : Matrix (Fin 3 × ι) (Fin 3 × ι) ℂ)
     (e : α ⊕ β ≃ Fin 3 × ι) : Matrix α α ℂ :=
   Matrix.of fun a₁ a₂ ↦ M (e (Sum.inl a₁)) (e (Sum.inl a₂))
@@ -185,7 +196,8 @@ theorem permutedMassTopLeft_apply {α β : Type*} (M : Matrix (Fin 3 × ι) (Fin
     (e : α ⊕ β ≃ Fin 3 × ι) (a₁ a₂ : α) :
     permutedMassTopLeft M e a₁ a₂ = M (e (Sum.inl a₁)) (e (Sum.inl a₂)) := by rfl
 
-/-- Bottom-right mass block `M_2 ∈ ℂ^{β × β}` (`\eqref{eq:M_block_def_lanczos}`). -/
+/-- Bottom-right mass block `M_2 ∈ ℂ^{β × β}` (Eq. (4.1b)). -/
+@[nolint defsWithUnderscore]
 def permutedMassBottomRight {α β : Type*} (M : Matrix (Fin 3 × ι) (Fin 3 × ι) ℂ)
     (e : α ⊕ β ≃ Fin 3 × ι) : Matrix β β ℂ :=
   Matrix.of fun b₁ b₂ ↦ M (e (Sum.inr b₁)) (e (Sum.inr b₂))
@@ -195,7 +207,8 @@ theorem permutedMassBottomRight_apply {α β : Type*} (M : Matrix (Fin 3 × ι) 
     (e : α ⊕ β ≃ Fin 3 × ι) (b₁ b₂ : β) :
     permutedMassBottomRight M e b₁ b₂ = M (e (Sum.inr b₁)) (e (Sum.inr b₂)) := by rfl
 
-/-- Top-right mass block `M_3 ∈ ℂ^{α × β}` (`\eqref{eq:M_block_def_lanczos}`). -/
+/-- Top-right mass block `M_3 ∈ ℂ^{α × β}` (Eq. (4.1b)). -/
+@[nolint defsWithUnderscore]
 def permutedMassTopRight {α β : Type*} (M : Matrix (Fin 3 × ι) (Fin 3 × ι) ℂ)
     (e : α ⊕ β ≃ Fin 3 × ι) : Matrix α β ℂ :=
   Matrix.of fun a b ↦ M (e (Sum.inl a)) (e (Sum.inr b))
@@ -340,6 +353,7 @@ end BlockPartition
 section ExplicitInverse
 
 /-- Schur coupling weight `W = V_1^{-*} V_2^* ∈ ℂ^{α × β}` (`V₁ : Matrix α α ℂ`). -/
+@[nolint defsWithUnderscore]
 noncomputable def schurWeight {α β : Type*} [Fintype α] [DecidableEq α]
     (V₁ : Matrix α α ℂ) (V₂ : Matrix β α ℂ) : Matrix α β ℂ :=
   V₁⁻¹ᴴ * V₂ᴴ
@@ -354,8 +368,9 @@ theorem schurWeight_apply {α β : Type*} [Fintype α] [DecidableEq α]
     schurWeight V₁ V₂ a b = ∑ j : α, V₁⁻¹ᴴ a j * V₂ᴴ j b := by
   rw [schurWeight_def, Matrix.mul_apply]
 
-/-- Block matrix `[-W; I] ∈ ℂ^{(α ⊕ β) × β}` appearing in `\eqref{eq:SM_def}` and
-`\eqref{eq:Qtilde_def}`. -/
+/-- Block matrix `[-W; I] ∈ ℂ^{(α ⊕ β) × β}` appearing in Eq. (4.2b) and
+Eq. (4.6). -/
+@[nolint defsWithUnderscore]
 def blockNegWId {α β : Type*} [DecidableEq β] (W : Matrix α β ℂ) : Matrix (α ⊕ β) β ℂ :=
   Matrix.of fun r b ↦
     match r with
@@ -395,7 +410,8 @@ theorem blockNegWId_mulVec_injective {α β : Type*} [Fintype β] [DecidableEq �
   simpa [mulVec, dotProduct, Fintype.sum_sum_type] using congrFun hxy (Sum.inr b)
 
 /-- Mass Schur complement `S_M = M_2 - M_3^* W - W^* M_3 + W^* M_1 W ∈ ℂ^{β × β}`
-(`\eqref{eq:SM_def}`). -/
+(Eq. (4.2b)). -/
+@[nolint defsWithUnderscore]
 def schurComplement {α β : Type*} [Fintype α]
     (M₁ : Matrix α α ℂ) (M₂ : Matrix β β ℂ) (M₃ : Matrix α β ℂ) (W : Matrix α β ℂ) :
     Matrix β β ℂ :=
@@ -405,7 +421,7 @@ theorem schurComplement_def {α β : Type*} [Fintype α]
     (M₁ : Matrix α α ℂ) (M₂ : Matrix β β ℂ) (M₃ : Matrix α β ℂ) (W : Matrix α β ℂ) :
     schurComplement M₁ M₂ M₃ W = M₂ - M₃ᴴ * W - Wᴴ * M₃ + Wᴴ * M₁ * W := by rfl
 
-/-- Factorization `S_M = [-W^*, I] [[M_1, M_3], [M_3^*, M_2]] [-W; I]` (`\eqref{eq:SM_def}`). -/
+/-- Factorization `S_M = [-W^*, I] [[M_1, M_3], [M_3^*, M_2]] [-W; I]` (Eq. (4.2b)). -/
 theorem schurComplement_eq_conjTranspose_fromBlocks_mul {α β : Type*}
     [Fintype α] [Fintype β] [DecidableEq β]
     (M₁ : Matrix α α ℂ) (M₂ : Matrix β β ℂ) (M₃ : Matrix α β ℂ) (W : Matrix α β ℂ) :
@@ -444,7 +460,7 @@ private lemma reindex_eq_fromBlocks_of_isHermitian {ι α β : Type*}
       (congrFun (congrFun hM.eq (e (Sum.inr b₁))) (e (Sum.inl a₂))).symm
   · simp [Matrix.reindex_apply, permutedMassBottomRight_apply]
 
-/-- Positive definiteness of the mass Schur complement `S_M` (`\eqref{eq:SM_def}`). -/
+/-- Positive definiteness of the mass Schur complement `S_M` (Eq. (4.2b)). -/
 theorem schurComplement_posDef {ι α β : Type*} [Fintype α] [Finite β]
     {M : Matrix (Fin 3 × ι) (Fin 3 × ι) ℂ} (hM : M.PosDef)
     (e : α ⊕ β ≃ Fin 3 × ι) (W : Matrix α β ℂ) :
@@ -456,7 +472,7 @@ theorem schurComplement_posDef {ι α β : Type*} [Fintype α] [Finite β]
     ← reindex_eq_fromBlocks_of_isHermitian hM.isHermitian e]
   exact (posDef_reindex hM e.symm).conjTranspose_mul_mul_same (blockNegWId_mulVec_injective W)
 
-/-- **Explicit inverse representation** (`\eqref{eq:Kr_inverse_explicit_main}`):
+/-- **Explicit inverse representation** (Eq. (4.2a)):
 `K_r^{-1} = V_1^{-1} (M_1 - (M_3 - M_1 W) S_M^{-1} (M_3^* - W^* M_1)) V_1^{-*}`. -/
 theorem reducedStiffnessMatrix_inv_eq_explicit {ι β : Type*}
     [Fintype ι] [DecidableEq ι] [Fintype β] [DecidableEq β]
@@ -561,11 +577,11 @@ theorem reducedStiffnessMatrix_inv_eq_explicit {ι β : Type*}
 end ExplicitInverse
 
 /-! ### Orthogonalized Inner System
-(`\eqref{eq:Qtilde_def}`–`\eqref{eq:Kr_inverse_orthogonalized}`) -/
+(Eqs. (4.6)–(4.9)) -/
 
 section OrthogonalizedInnerSystem
 
-/-- `H = I + W^* W` is Hermitian positive definite (`\eqref{eq:Qtilde_def}`). -/
+/-- `H = I + W^* W` is Hermitian positive definite (Eq. (4.6)). -/
 theorem one_add_conjTranspose_mul_self_posDef {α β : Type*} [Fintype α] [Finite β] [DecidableEq β]
     (W : Matrix α β ℂ) :
     (1 + Wᴴ * W).PosDef := by
@@ -578,57 +594,23 @@ theorem one_add_conjTranspose_mul_self_posDef {α β : Type*} [Fintype α] [Fini
       (Matrix.posSemidef_conjTranspose_mul_self W).dotProduct_mulVec_nonneg v
     exact add_pos_of_pos_of_nonneg h1 h2
 
-/-- Existence of a nonsingular factor `R_H` with `R_H^* R_H = I + W^* W`
-(`\eqref{eq:Qtilde_def}`). -/
+/-- Existence and uniqueness of the upper-triangular Cholesky factor `R_H` with positive real
+diagonal satisfying `R_H^* R_H = I + W^* W` and `IsUnit R_H` (Eq. (4.6)). -/
 theorem exists_factor_one_add_conjTranspose_mul_self {α β : Type*}
-    [Fintype α] [Fintype β] [DecidableEq β] (W : Matrix α β ℂ) :
-    ∃ R_H : Matrix β β ℂ, IsUnit R_H ∧ R_Hᴴ * R_H = 1 + Wᴴ * W := by
+    [Fintype α] [Fintype β] [LinearOrder β] (W : Matrix α β ℂ) :
+    ∃! R_H : Matrix β β ℂ,
+      R_H.IsUpperTriangular ∧ (∀ i : β, 0 < R_H i i) ∧
+      IsUnit R_H ∧ R_Hᴴ * R_H = 1 + Wᴴ * W := by
   have hH : (1 + Wᴴ * W).PosDef := one_add_conjTranspose_mul_self_posDef W
-  let U : Matrix β β ℂ := (hH.isHermitian.eigenvectorUnitary : Matrix β β ℂ)
-  let D : Matrix β β ℂ :=
-    Matrix.diagonal fun i : β ↦ ((Real.sqrt (hH.isHermitian.eigenvalues i) : ℝ) : ℂ)
-  let Dinv : Matrix β β ℂ :=
-    Matrix.diagonal fun i : β ↦ ((1 / Real.sqrt (hH.isHermitian.eigenvalues i) : ℝ) : ℂ)
-  refine ⟨D * Uᴴ, ?_, ?_⟩
-  · have hD_mul : D * Dinv = 1 := by
-      ext i j
-      simp only [D, Dinv, Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply, Matrix.one_apply]
-      split_ifs with hij
-      · subst hij
-        have hpos : Real.sqrt (hH.isHermitian.eigenvalues i) ≠ 0 :=
-          (Real.sqrt_pos.mpr (hH.eigenvalues_pos i)).ne'
-        rw [← Complex.ofReal_mul, mul_one_div_cancel hpos, Complex.ofReal_one]
-      · rfl
-    have hD_det := congrArg Matrix.det hD_mul
-    rw [Matrix.det_mul, Matrix.det_one] at hD_det
-    have hU_det := congrArg Matrix.det (Unitary.coe_star_mul_self hH.isHermitian.eigenvectorUnitary)
-    rw [Matrix.det_mul, Matrix.det_one] at hU_det
-    exact ((Matrix.isUnit_iff_isUnit_det D).mpr
-        (isUnit_of_mul_isUnit_left (hD_det ▸ isUnit_one))).mul
-      ((Matrix.isUnit_iff_isUnit_det Uᴴ).mpr
-        (isUnit_of_mul_isUnit_left (hU_det ▸ isUnit_one)))
-  · have hDH : Dᴴ = D := by
-      ext i j
-      by_cases hij : i = j
-      · subst hij; simp [D]
-      · simp [D, hij, Ne.symm hij]
-    have hDD : D * D = Matrix.diagonal (RCLike.ofReal ∘ hH.isHermitian.eigenvalues) := by
-      ext i j
-      simp only [D, Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply, Function.comp_apply]
-      split_ifs with hij
-      · subst hij
-        rw [← Complex.ofReal_mul, Real.mul_self_sqrt (hH.eigenvalues_pos i).le]
-        rfl
-      · rfl
-    have hspec := hH.isHermitian.spectral_theorem
-    rw [Unitary.conjStarAlgAut_apply] at hspec
-    calc (D * Uᴴ)ᴴ * (D * Uᴴ) = U * (D * D) * Uᴴ := by
-          simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, hDH,
-            Matrix.mul_assoc]
-      _ = 1 + Wᴴ * W := by rw [hDD]; exact hspec.symm
+  obtain ⟨R_H, ⟨hUt, hdiag, hgram⟩, huniq⟩ :=
+    hH.existsUnique_isUpperTriangular_conjTranspose_mul_self
+  refine ⟨R_H, ⟨hUt, hdiag, hH.isUnit_of_eq_conjTranspose_mul_self hgram.symm, hgram⟩, ?_⟩
+  rintro R' ⟨hUt', hdiag', _, hgram'⟩
+  exact huniq R' ⟨hUt', hdiag', hgram'⟩
 
 /-- Orthogonalized block basis `Q̃ = [-W; I] R_H^{-1} ∈ ℂ^{(α ⊕ β) × β}`
-(`\eqref{eq:Qtilde_def}`). -/
+(Eq. (4.6)). -/
+@[nolint defsWithUnderscore]
 noncomputable def orthoSchurBasis {α β : Type*} [Fintype β] [DecidableEq β]
     (W : Matrix α β ℂ) (R_H : Matrix β β ℂ) : Matrix (α ⊕ β) β ℂ :=
   blockNegWId W * R_H⁻¹
@@ -643,7 +625,8 @@ theorem orthoSchurBasis_apply {α β : Type*} [Fintype β] [DecidableEq β]
     orthoSchurBasis W R_H r b = ∑ b' : β, blockNegWId W r b' * R_H⁻¹ b' b := by
   rw [orthoSchurBasis_def, Matrix.mul_apply]
 
-/-- Orthogonally compressed mass matrix `M̂ = Q̃^* M Q̃ ∈ ℂ^{β × β}` (`\eqref{eq:Mhat_def}`). -/
+/-- Orthogonally compressed mass matrix `M̂ = Q̃^* M Q̃ ∈ ℂ^{β × β}` (Eq. (4.7)). -/
+@[nolint defsWithUnderscore]
 noncomputable def compressedMass {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
     (M : Matrix (α ⊕ β) (α ⊕ β) ℂ) (W : Matrix α β ℂ) (R_H : Matrix β β ℂ) :
     Matrix β β ℂ :=
@@ -654,7 +637,8 @@ theorem compressedMass_def {α β : Type*} [Fintype α] [Fintype β] [DecidableE
     compressedMass M W R_H = (orthoSchurBasis W R_H)ᴴ * M * orthoSchurBasis W R_H := by rfl
 
 /-- Right factor `B_r = V_1^{-1} (M_3 - M_1 W) R_H^{-1} ∈ ℂ^{α × β}` in
-`\eqref{eq:Kr_inverse_orthogonalized}`. -/
+Eq. (4.9). -/
+@[nolint defsWithUnderscore]
 noncomputable def orthoSchurRightFactor {α β : Type*} [Fintype α] [DecidableEq α]
     [Fintype β] [DecidableEq β]
     (V₁ : Matrix α α ℂ) (M₁ : Matrix α α ℂ) (M₃ : Matrix α β ℂ)
@@ -667,7 +651,7 @@ theorem orthoSchurRightFactor_def {α β : Type*} [Fintype α] [DecidableEq α]
     (W : Matrix α β ℂ) (R_H : Matrix β β ℂ) :
     orthoSchurRightFactor V₁ M₁ M₃ W R_H = V₁⁻¹ * (M₃ - M₁ * W) * R_H⁻¹ := by rfl
 
-/-- Column orthonormality `Q̃^* Q̃ = I` (`\eqref{eq:Qtilde_def}`). -/
+/-- Column orthonormality `Q̃^* Q̃ = I` (Eq. (4.6)). -/
 theorem orthoSchurBasis_conjTranspose_mul_self {α β : Type*}
     [Fintype α] [Fintype β] [DecidableEq β]
     (W : Matrix α β ℂ) {R_H : Matrix β β ℂ} (hR : IsUnit R_H)
@@ -694,7 +678,7 @@ theorem compressedMass_posDef {α β : Type*} [Fintype α] [Fintype β] [Decidab
   have h1 := congrArg (fun z ↦ (orthoSchurBasis W R_H)ᴴ *ᵥ z) hxy
   simpa only [mulVec_mulVec, hQ_orth, one_mulVec] using h1
 
-/-- Orthogonal factorization `S_M = R_H^* M̂ R_H` (`\eqref{eq:SM_orthogonal_factorization}`). -/
+/-- Orthogonal factorization `S_M = R_H^* M̂ R_H` (Eq. (4.8)). -/
 theorem schurComplement_eq_conjTranspose_mul_compressedMass_mul {α β : Type*}
     [Fintype α] [Fintype β] [DecidableEq β]
     (M₁ : Matrix α α ℂ) (M₂ : Matrix β β ℂ) (M₃ : Matrix α β ℂ)
@@ -709,7 +693,7 @@ theorem schurComplement_eq_conjTranspose_mul_compressedMass_mul {α β : Type*}
   simp only [compressedMass_def, Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
 /-- Inverse factorization `S_M^{-1} = R_H^{-1} M̂^{-1} R_H^{-*}`
-(`\eqref{eq:SM_orthogonal_factorization}`). -/
+(Eq. (4.8)). -/
 theorem schurComplement_inv_eq {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
     (M₁ : Matrix α α ℂ) (M₂ : Matrix β β ℂ) (M₃ : Matrix α β ℂ)
     (W : Matrix α β ℂ) {R_H : Matrix β β ℂ} (hR : IsUnit R_H)
@@ -729,7 +713,7 @@ theorem schurComplement_inv_eq {α β : Type*} [Fintype α] [Fintype β] [Decida
             Matrix.mul_nonsing_inv Mhat hMhat_det, Matrix.mul_one, Matrix.conjTranspose_mul]
     _ = 1 := by rw [Matrix.nonsing_inv_mul R_H hR_det, Matrix.conjTranspose_one]
 
-/-- **Orthogonalized explicit inverse representation** (`\eqref{eq:Kr_inverse_orthogonalized}`):
+/-- **Orthogonalized explicit inverse representation** (Eq. (4.9)):
 `K_r^{-1} = V_1^{-1} M_1 V_1^{-*} - B_r M̂^{-1} B_r^*`. -/
 theorem reducedStiffnessMatrix_inv_eq_orthogonalized {ι β : Type*}
     [Fintype ι] [DecidableEq ι] [Fintype β] [DecidableEq β]
@@ -872,6 +856,7 @@ theorem isometry_conjTranspose_mul_mul_eigenvalue_bounds {m β : Type*}
   exact ⟨hMhat, hmin_le, hMhat.isHermitian.minEigenvalue_le_maxEigenvalue, hmax_le, hcond_le⟩
 
 /-- Grid minimum permittivity eigenvalue `ε_{min,N} = min_m λ_min(ℰ(x_m))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gridMinPermittivityEig (N : ℕ) (hN : 0 < N) (T : Fin 6 → ℝ)
     (E : (Fin 6 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ)
     (hE : ∀ m : GridPointIdx N, (E (gridPoint6D T N m)).PosDef) : ℝ :=
@@ -886,6 +871,7 @@ theorem gridMinPermittivityEig_def (N : ℕ) (hN : 0 < N) (T : Fin 6 → ℝ)
         fun m : GridPointIdx N ↦ (hE m).isHermitian.minEigenvalue := by rfl
 
 /-- Grid maximum permittivity eigenvalue `ε_{max,N} = max_m λ_max(ℰ(x_m))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gridMaxPermittivityEig (N : ℕ) (hN : 0 < N) (T : Fin 6 → ℝ)
     (E : (Fin 6 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ)
     (hE : ∀ m : GridPointIdx N, (E (gridPoint6D T N m)).PosDef) : ℝ :=
@@ -1151,7 +1137,7 @@ private lemma unitary_conjTranspose_mul_mul_eigenvalues {m n : Type*}
 
 /-- Exact spectral endpoints `ε_{min,N} = λ_min(M)` and `ε_{max,N} = λ_max(M)` for the
 pseudospectral mass matrix `M = (I_3 ⊗ ℱ_N) 𝒟_ℰ (I_3 ⊗ ℱ_N)^*`
-(`\eqref{eq:Mhat_eigenvalue_bounds}`). -/
+(Eq. (4.10)). -/
 theorem pseudospectralMass_min_max_eigenvalue_eq
     (N : ℕ) (hN : 0 < N) (T : Fin 6 → ℝ)
     (E : (Fin 6 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ)
@@ -1174,8 +1160,8 @@ theorem pseudospectralMass_min_max_eigenvalue_eq
   obtain ⟨hM', hD_eq_M_min, hD_eq_M_max⟩ :=
     unitary_conjTranspose_mul_mul_eigenvalues hD hU1 hU2
   have hM_eq : Uᴴ * gridPermittivityMatrix N T E * U = pseudospectralMass N T E := by
-    change ((blockDft6D N)ᴴ)ᴴ * gridPermittivityMatrix N T E * (blockDft6D N)ᴴ =
-      blockDft6D N * gridPermittivityMatrix N T E * (blockDft6D N)ᴴ
+    rw [pseudospectralMass_eq N T E]
+    dsimp [U]
     rw [Matrix.conjTranspose_conjTranspose]
   have hmin_DM : hD.isHermitian.minEigenvalue = hM.isHermitian.minEigenvalue :=
     hD_eq_M_min.trans (Matrix.IsHermitian.minEigenvalue_congr hM_eq hM'.isHermitian hM.isHermitian)
@@ -1222,7 +1208,8 @@ theorem thm_condition_number_Mhat {β : Type*} [Fintype β] [DecidableEq β] [No
       gridMaxPermittivityEig N hN T E hE / gridMinPermittivityEig N hN T E hE := by
     rw [Matrix.l2CondNumber_def, hM.l2_opNorm_mul_l2_opNorm_inv, hεMin_eq, hεMax_eq]
   refine ⟨hMhat, hεMin_eq, hmin_le, hmin_max, hmax_le, hεMax_eq.symm, hcond_le, hM_cond, ?_⟩
-  intro εMin εMax ⟨hεMin_pos, hspd⟩
+  intro εMin εMax hspd_all
+  obtain ⟨hεMin_pos, hspd⟩ := (isUniformlySPD_iff E εMin εMax).mp hspd_all
   refine ⟨hcond_le, ?_⟩
   have hlow : εMin ≤ gridMinPermittivityEig N hN T E hE := by
     refine (Finset.le_inf'_iff _ _).mpr fun m _ ↦ ?_
@@ -1259,7 +1246,7 @@ private lemma inexact_cg_inverse_action_alg {α β : Type*} [Fintype α] [Fintyp
     Matrix.nonsing_inv_mul Mhat hMhat_det, one_mulVec, ← mulVec_mulVec, ← mulVec_mulVec]
   abel
 
-/-- Exact perturbation identity `\eqref{eq:cg_perturbed_inverse_action}` for a single inexact
+/-- Exact perturbation identity Eq. (4.15) for a single inexact
 inner solve `r_j = B_r^* z_j - M̂ c̃_j`:
 `p̃_j = K_r^{-1} z_j + f_j` with `f_j = B_r M̂^{-1} r_j`. -/
 theorem inexact_cg_inverse_action_eq {ι β : Type*}
@@ -1288,7 +1275,7 @@ theorem inexact_cg_inverse_action_eq {ι β : Type*}
     (compressedMass_posDef (posDef_reindex hM e.symm) _ hR hHR)
     (reducedStiffnessMatrix_inv_eq_orthogonalized hM e hV₁ hR hHR) z_j ctilde_j
 
-/-- Residual-to-perturbation norm bound `\eqref{eq:fj_bound}`:
+/-- Residual-to-perturbation norm bound Eq. (4.16):
 `‖f_j‖_2 ≤ (‖B_r‖_2 / λ_min(M̂)) ‖r_j‖_2`. -/
 theorem inexact_cg_perturbation_norm_le {ι β : Type*}
     [Fintype ι] [Fintype β] [DecidableEq β] [Nonempty β]
@@ -1308,7 +1295,7 @@ theorem inexact_cg_perturbation_norm_le {ι β : Type*}
     _ = (‖B_r‖ / hMhat.isHermitian.minEigenvalue) * ‖WithLp.toLp 2 r_j‖ := by
           rw [div_eq_mul_inv, mul_assoc]
 
-/-- Stopping-tolerance perturbation bound `\eqref{eq:eta_bound}`:
+/-- Stopping-tolerance perturbation bound Eq. (4.17):
 if `‖r_j‖_2 ≤ τ_CG ‖B_r^* z_j‖_2` and `‖z_j‖_2 = 1`, then
 `‖f_j‖_2 ≤ (‖B_r‖_2^2 / λ_min(M̂)) τ_CG`. -/
 theorem inexact_cg_perturbation_norm_le_tol {ι β : Type*}
@@ -1461,7 +1448,7 @@ theorem alg_inverse_lanczos_recovery {ι : Type*} [Fintype ι] [DecidableEq ι]
       _ = θ_i⁻¹ • v_i := by rw [← h1]
   let V : Matrix (Fin 3 × ι) (Fin 2 × ι) ℂ := transverseBasis q * reducedCurlDiagSqrt q
   have hK_fac : stiffnessMatrix q = V * Vᴴ := by
-    obtain ⟨_, _, _, hK_decomp, _⟩ := thm_null_space_free_basis hq
+    obtain ⟨_, _, _, hK_decomp, _, _⟩ := thm_null_space_free_basis hq
     calc
       stiffnessMatrix q = transverseBasis q * reducedCurlDiag q * (transverseBasis q)ᴴ := hK_decomp
       _ = transverseBasis q * (reducedCurlDiagSqrt q * reducedCurlDiagSqrt q) *
@@ -1483,4 +1470,28 @@ theorem alg_inverse_lanczos_recovery {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 end InexactCGAndRitzBound
 
+/-- Non-vacuity witness for `exists_factor_one_add_conjTranspose_mul_self` and Theorem 4.1. -/
+theorem witness_inverseLanczos_nondegenerate :
+    let W : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun _ _ ↦ 1
+    let j0 : FourierModeIdx 1 := fun _ ↦ ⟨0, Finset.mem_Ico.mpr ⟨by norm_num, by norm_num⟩⟩
+    let Qtilde : Matrix (Fin 3 × FourierModeIdx 1) (Fin 2) ℂ :=
+      Matrix.of fun ⟨c, j⟩ b ↦ if c = b.castSucc ∧ j = j0 then 1 else 0
+    let E : (Fin 6 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ :=
+      fun x ↦ Matrix.diagonal ![1 + (Real.cos (x 0)) ^ 2, 2, 3]
+    (∃! R_H : Matrix (Fin 2) (Fin 2) ℂ, R_H.IsUpperTriangular ∧ (∀ i, 0 < R_H i i) ∧
+        IsUnit R_H ∧ R_Hᴴ * R_H = 1 + Wᴴ * W) ∧
+      (Qtildeᴴ * Qtilde = 1 ∧
+        (Qtildeᴴ * pseudospectralMass 1 (fun _ ↦ 2 * Real.pi) E * Qtilde).l2CondNumber ≤ 3) := by
+  intro W j0 Qtilde E
+  refine ⟨exists_factor_one_add_conjTranspose_mul_self W, ?_⟩
+  have hQ : Qtildeᴴ * Qtilde = 1 := by
+    ext b₁ b₂; fin_cases b₁ <;> fin_cases b₂ <;>
+      simp [Qtilde, Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_three]
+  have hE : ∀ m : GridPointIdx 1, (E (gridPoint6D (fun _ ↦ 2 * Real.pi) 1 m)).PosDef := fun m ↦
+    Matrix.posDef_diagonal_iff.mpr fun c ↦ by
+      fin_cases c <;> [exact add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _); norm_num; norm_num]
+  obtain ⟨_, _, _, _, _, _, _, _, hbound⟩ :=
+    thm_condition_number_Mhat 1 Nat.one_pos (fun _ ↦ 2 * Real.pi) E hE hQ
+  obtain ⟨hle1, hle2⟩ := hbound (witness_projectionGrid_nondegenerate).2.2.2.1
+  exact ⟨hQ, (hle1.trans hle2).trans (by norm_num)⟩
 end Papers.arxiv_2609_06965

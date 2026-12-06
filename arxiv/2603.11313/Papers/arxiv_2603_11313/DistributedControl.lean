@@ -37,18 +37,18 @@ $L^2(\Omega)$ norm identities shared with Subsection 3.2.
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.11313».gop`, `ghop`: continuous and discrete optimal distributed controls
+* `Papers.arxiv_2603_11313.gop`, `ghop`: continuous and discrete optimal distributed controls
   for $(P_1)$ and $(P_1^h)$, defined without division by $q$.
-* `Papers.«arxiv-2603.11313».a1Coeff`–`a5Coeff`: auxiliary dimensionless coefficients $A_1$–$A_5$
+* `Papers.arxiv_2603_11313.a1Coeff`–`a5Coeff`: auxiliary dimensionless coefficients $A_1$–$A_5$
   and bridge identities for $q \ne 0$.
-* `Papers.«arxiv-2603.11313».c2Corr`, `c2Stated`, `c3Star`, `c3`, `c4`, `c5`, `c6`: asymptotic
+* `Papers.arxiv_2603_11313.c2Corr`, `c2Stated`, `c3Star`, `c3`, `c4`, `c5`, `c6`: asymptotic
   first-order rate constants for $(P_1)$ and $(P_1^h)$.
-* `Papers.«arxiv-2603.11313».costJ1_gop_isLeast`, `discreteCostJ1_ghop_isLeast`: global optimality
+* `Papers.arxiv_2603_11313.costJ1_gop_isLeast`, `discreteCostJ1_ghop_isLeast`: global optimality
   and uniqueness for $(P_1)$ and $(P_1^h)$.
-* `Papers.«arxiv-2603.11313».tendsto_costJ1_sub_discreteCostJ1_div_meshStep`,
+* `Papers.arxiv_2603_11313.tendsto_costJ1_sub_discreteCostJ1_div_meshStep`,
   `counterexample_c2Stated`: repaired first-order convergence of $|J_1(g) - J_1^h(g)| / h$ to
   `c2Corr` and counterexample for the unguarded sign in `c2Stated`.
-* `Papers.«arxiv-2603.11313».tendsto_gop_sub_ghop_abs_div_meshStep`,
+* `Papers.arxiv_2603_11313.tendsto_gop_sub_ghop_abs_div_meshStep`,
   `tendsto_costJ1_gop_sub_discreteCostJ1_ghop_div_meshStep`,
   `tendsto_hNorm_state_gop_ghop_div_meshStep`,
   `tendsto_hNorm_partialX_gop_ghop_div_meshStep`: first-order convergence rates for optimal
@@ -56,14 +56,12 @@ $L^2(\Omega)$ norm identities shared with Subsection 3.2.
 
 ## Source correspondence
 
-* `arXiv:2603.11313v1`, Section 3 (`\label{sec3}`), Subsection 3.1 (`\label{sec3.1}`):
-  Equations `\label{J1-explicito}`, `\label{gop}`, `\label{ugop}`, `\label{J1h-explicito}`,
-  `\label{ec 3.3}` (`\label{Lema:J1(g)-J1h(g)}`), `\label{ec 3.4}`–`\label{C3*}`
-  (`\label{lema:goph}`), and `\label{lema-dif norm ugop-uhghop}`.
+* `arXiv:2603.11313v1`, Section 3, Subsection 3.1: Equations (28)–(38), Lemma 3, Lemma 4, and
+  Lemma 5.
 
 ## Formalization notes
 
-In `\label{Lema:J1(g)-J1h(g)}`, the printed constant $C_2$ places $g q$ outside the absolute
+In Lemma 3, the printed constant $C_2$ places $g q$ outside the absolute
 value; when $g q < 0$, $C_2 < 0$ whereas $|J_1(g) - J_1^h(g)| / h \ge 0$
 (`counterexample_c2Stated`). Replacing $g q$ by $|g q|$ (in `q`-division-free form, `c2Corr`)
 yields the exact limit for all real parameters. See `README.md#formalization-notes`.
@@ -263,14 +261,14 @@ theorem tendsto_hNorm_div_meshStep_of_sq {x₀ y₀ R : ℝ} (hx₀ : 0 < x₀) 
 /-! ### Auxiliary coefficients, optimal controls, and rate constants for $(P_1)$ and $(P_1^h)$ -/
 
 /-- Auxiliary dimensionless coefficient $A_1 = \frac{5}{8} - \frac{b - z_d}{q x_0}$. -/
-noncomputable def a1Coeff (x₀ q b zd : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def a1Coeff (x₀ q b zd : ℝ) : ℝ :=
   5 / 8 - (b - zd) / (q * x₀)
 
 /-- Definitional expansion of `a1Coeff`. -/
 theorem a1Coeff_def (x₀ q b zd : ℝ) : a1Coeff x₀ q b zd = 5 / 8 - (b - zd) / (q * x₀) := by rfl
 
 /-- Auxiliary dimensionless coefficient $A_2 = \frac{3(b - z_d)}{4 q x_0} - \frac{1}{2}$. -/
-noncomputable def a2Coeff (x₀ q b zd : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def a2Coeff (x₀ q b zd : ℝ) : ℝ :=
   3 * (b - zd) / (4 * q * x₀) - 1 / 2
 
 /-- Definitional expansion of `a2Coeff`. -/
@@ -278,7 +276,7 @@ theorem a2Coeff_def (x₀ q b zd : ℝ) :
     a2Coeff x₀ q b zd = 3 * (b - zd) / (4 * q * x₀) - 1 / 2 := by rfl
 
 /-- Auxiliary dimensionless coefficient $A_3 = \frac{b - z_d}{4 q x_0} - \frac{1}{8}$. -/
-noncomputable def a3Coeff (x₀ q b zd : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def a3Coeff (x₀ q b zd : ℝ) : ℝ :=
   (b - zd) / (4 * q * x₀) - 1 / 8
 
 /-- Definitional expansion of `a3Coeff`. -/
@@ -287,7 +285,7 @@ theorem a3Coeff_def (x₀ q b zd : ℝ) :
 
 /-- Strictly positive dimensionless coercivity coefficient
 $A_4 = \frac{2}{15} + \frac{M_1}{x_0^4}$. -/
-noncomputable def a4Coeff (x₀ M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def a4Coeff (x₀ M₁ : ℝ) : ℝ :=
   2 / 15 + M₁ / x₀ ^ 4
 
 /-- Definitional expansion of `a4Coeff`. -/
@@ -295,7 +293,7 @@ theorem a4Coeff_def (x₀ M₁ : ℝ) : a4Coeff x₀ M₁ = 2 / 15 + M₁ / x₀
 
 /-- Discretization perturbation $A_5(h) = \frac{h}{12 x_0}\left(\frac{h^3}{15 x_0^3} +
 \frac{h^2}{2 x_0^2} + \frac{h}{3 x_0} - \frac{5}{2}\right)$ of the quadratic coefficient. -/
-noncomputable def a5Coeff (x₀ h : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def a5Coeff (x₀ h : ℝ) : ℝ :=
   (h / (12 * x₀)) * (h ^ 3 / (15 * x₀ ^ 3) + h ^ 2 / (2 * x₀ ^ 2) + h / (3 * x₀) - 5 / 2)
 
 /-- Definitional expansion of `a5Coeff`. -/
@@ -338,7 +336,7 @@ theorem a4Coeff_add_a5Coeff_pos {x₀ M₁ : ℝ} {n : ℕ} (hx₀ : 0 < x₀) (
 
 /-- Continuous optimal distributed control $g_{\mathrm{op}}$ for problem $(P_1)$, defined in
 `q`-division-free form for all $q, b, z_d \in \mathbb{R}$. -/
-noncomputable def gop (x₀ q b zd M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def gop (x₀ q b zd M₁ : ℝ) : ℝ :=
   ((5 / 8) * q - (b - zd) / x₀) / (3 * x₀ * a4Coeff x₀ M₁)
 
 /-- Definitional expansion of `gop`. -/
@@ -347,7 +345,7 @@ theorem gop_def (x₀ q b zd M₁ : ℝ) :
 
 /-- Discrete optimal distributed control $g_{\mathrm{op}}^h$ for problem $(P_1^h)$, defined in
 `q`-division-free form for all $q, b, z_d \in \mathbb{R}$. -/
-noncomputable def ghop (x₀ : ℝ) (n : ℕ) (q b zd M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def ghop (x₀ : ℝ) (n : ℕ) (q b zd M₁ : ℝ) : ℝ :=
   let h := meshStep x₀ n
   (((5 / 8) * q - (b - zd) / x₀) +
       (h / x₀) * (3 * (b - zd) / (4 * x₀) - (1 / 2) * q) +
@@ -364,7 +362,7 @@ theorem ghop_def (x₀ : ℝ) (n : ℕ) (q b zd M₁ : ℝ) :
 
 /-- Exact nonnegative first-order asymptotic rate constant $C_2$ for $|J_1(g) - J_1^h(g)| / h$,
 valid for all $q, b, z_d, g \in \mathbb{R}$. -/
-noncomputable def c2Corr (x₀ y₀ q b zd g : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c2Corr (x₀ y₀ q b zd g : ℝ) : ℝ :=
   (1 / 2) * x₀ ^ 2 * y₀ * |g| * |-(5 / 24) * g * x₀ ^ 2 + (1 / 3) * q * x₀ - (1 / 2) * (b - zd)|
 
 /-- Definitional expansion of `c2Corr`. -/
@@ -374,7 +372,7 @@ theorem c2Corr_def (x₀ y₀ q b zd g : ℝ) :
         |-(5 / 24) * g * x₀ ^ 2 + (1 / 3) * q * x₀ - (1 / 2) * (b - zd)| := by rfl
 
 /-- Literally printed constant $C_2$ with unguarded factor $g q$ outside the absolute value. -/
-noncomputable def c2Stated (x₀ y₀ q b zd g : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c2Stated (x₀ y₀ q b zd g : ℝ) : ℝ :=
   (1 / 2) * x₀ ^ 3 * y₀ * g * q *
     |-(5 / 24) * (g * x₀ / q) + 1 / 3 - (1 / 2) * ((b - zd) / (q * x₀))|
 
@@ -385,7 +383,7 @@ theorem c2Stated_def (x₀ y₀ q b zd g : ℝ) :
         |-(5 / 24) * (g * x₀ / q) + 1 / 3 - (1 / 2) * ((b - zd) / (q * x₀))| := by rfl
 
 /-- Signed first-order asymptotic slope $C_3^*$ of $(g_{\mathrm{op}}^h - g_{\mathrm{op}}) / h$. -/
-noncomputable def c3Star (x₀ q b zd M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c3Star (x₀ q b zd M₁ : ℝ) : ℝ :=
   ((3 * (b - zd) / (4 * x₀) - (1 / 2) * q) * a4Coeff x₀ M₁ +
       (5 / 24) * ((5 / 8) * q - (b - zd) / x₀)) /
     (3 * x₀ ^ 2 * a4Coeff x₀ M₁ ^ 2)
@@ -399,7 +397,7 @@ theorem c3Star_def (x₀ q b zd M₁ : ℝ) :
 
 /-- Nonnegative first-order convergence constant $C_3 = |C_3^*|$ for
 $|g_{\mathrm{op}} - g_{\mathrm{op}}^h| / h$. -/
-noncomputable def c3 (x₀ q b zd M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c3 (x₀ q b zd M₁ : ℝ) : ℝ :=
   |c3Star x₀ q b zd M₁|
 
 /-- Definitional expansion of `c3`. -/
@@ -407,7 +405,7 @@ theorem c3_def (x₀ q b zd M₁ : ℝ) : c3 x₀ q b zd M₁ = |c3Star x₀ q b
 
 /-- First-order optimal-cost convergence constant $C_4$ for
 $|J_1(g_{\mathrm{op}}) - J_1^h(g_{\mathrm{op}}^h)| / h$. -/
-noncomputable def c4 (x₀ y₀ q b zd M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c4 (x₀ y₀ q b zd M₁ : ℝ) : ℝ :=
   let qA₁ := (5 / 8) * q - (b - zd) / x₀
   let qA₂ := 3 * (b - zd) / (4 * x₀) - (1 / 2) * q
   (1 / 2) * x₀ ^ 2 * y₀ * |qA₁ * (5 * qA₁ + 48 * qA₂ * a4Coeff x₀ M₁) / (216 * a4Coeff x₀ M₁ ^ 2)|
@@ -422,7 +420,7 @@ theorem c4_def (x₀ y₀ q b zd M₁ : ℝ) :
 
 /-- First-order $L^2(\Omega)$ state-error constant $C_5$ for
 $\|u_{g_{\mathrm{op}}} - u^h_{g_{\mathrm{op}}^h}\|_H / h$. -/
-noncomputable def c5 (x₀ y₀ q b zd M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c5 (x₀ y₀ q b zd M₁ : ℝ) : ℝ :=
   let G := gop x₀ q b zd M₁
   let c := c3Star x₀ q b zd M₁
   Real.sqrt ((1 / 120) * x₀ ^ 3 * y₀ * (10 * G ^ 2 - 25 * x₀ * G * c + 16 * x₀ ^ 2 * c ^ 2))
@@ -438,7 +436,7 @@ theorem c5_def (x₀ y₀ q b zd M₁ : ℝ) :
 
 /-- First-order $L^2(\Omega)$ spatial-derivative error constant $C_6$ for
 $\|\partial_x u_{g_{\mathrm{op}}} - \partial_x u^h_{g_{\mathrm{op}}^h}\|_H / h$. -/
-noncomputable def c6 (x₀ y₀ q b zd M₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def c6 (x₀ y₀ q b zd M₁ : ℝ) : ℝ :=
   let G := gop x₀ q b zd M₁
   let c := c3Star x₀ q b zd M₁
   Real.sqrt ((x₀ * y₀ / 6) * (2 * G ^ 2 - 3 * x₀ * G * c + 2 * x₀ ^ 2 * c ^ 2))

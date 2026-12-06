@@ -53,7 +53,8 @@ namespace Papers.arxiv_2603_14038
 /-! ### Polynomial representation and Vandermonde interpolation correctness (§2) -/
 
 /-- The polynomial over `ℚ` whose coefficients are given by `coeffs : Vector ℕ n`. -/
-@[expose] noncomputable def polyOfVec {n : ℕ} (coeffs : Vector ℕ n) : Polynomial ℚ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def polyOfVec {n : ℕ} (coeffs : Vector ℕ n) : Polynomial ℚ :=
   ∑ j : Fin n, Polynomial.C (coeffs.get j : ℚ) * Polynomial.X ^ j.val
 
 /-- Evaluating `polyOfVec coeffs` at `(u : ℚ)` agrees with `(evalVecPoly coeffs u : ℚ)`. -/
@@ -212,7 +213,8 @@ Switches to direct multiplication whenever `problemSize base x y ≤ baseCaseThr
 otherwise splits `|x|, |y|` into `kx, ky` base-`B` chunks, recursively multiplies the evaluations
 at the `kx + ky - 1` distinct integer nodes `points`, interpolates over `ℚ` via the inverse
 Vandermonde matrix, evaluates at `B`, and restores the product sign. -/
-@[expose] noncomputable def toomCook
+@[expose, nolint defsWithUnderscore]
+noncomputable def toomCook
     (base kx ky : ℕ)
     (hBase : 1 < base)
     (hk : 1 < kx ∧ 1 < ky)

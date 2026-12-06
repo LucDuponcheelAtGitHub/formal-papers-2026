@@ -16,12 +16,12 @@ public import Papers.arxiv_2607_02511.HypergeometricKernels
 /-!
 # Quotients, Determinantal Inequalities, and Log-Convexity of Generalized Hypergeometric Series
 
-This module formalizes Section 1 (`\eqref{eq:intro-three-logderivs}`) and Subsection 3.1 of
+This module formalizes Section 1 (Eq. (1)) and Subsection 3.1 of
 `arXiv:2607.02511` in Lean with standard axioms.
 
 ## Source correspondence
 
-* Section 1 (`\eqref{eq:intro-three-logderivs}`): `kummer_quotient_log_deriv_x_nonpos`,
+* Section 1 (Eq. (1)): `kummer_quotient_log_deriv_x_nonpos`,
   `kummer_quotient_log_deriv_a_nonpos`, `kummer_quotient_log_deriv_c_nonneg`.
 * Subsection 3.1: `hypergeom_quotient_sign_upper_upper`,
   `hypergeom_quotient_sign_lower_lower`, `hypergeom_quotient_sign_upper_lower`,
@@ -569,8 +569,7 @@ theorem hypergeom_upper_kernel_deriv_integral_nonpos {p q : ℕ} {a : Fin p → 
   exact ⟨hprob, hypergeom_upper_log_second_deriv_eq_variance_add_integral ha hb i₀ hx0 hconv hl,
     integral_nonpos fun n ↦ deriv_hypergeomUpperKernel_nonpos hl n, hcov⟩
 
-/-! ### 3. Section 1 Kummer Confluent Hypergeometric Quotients
-(`\eqref{eq:intro-three-logderivs}`) -/
+/-! ### 3. Section 1 Kummer Confluent Hypergeometric Quotients (Eq. (1)) -/
 
 private lemma real_kummerM_eq_tsum_poch (a c x : ℝ) (hc : 0 < c) :
     Real.kummerM a c x = ∑' n : ℕ,
@@ -612,7 +611,7 @@ private lemma deriv_log_div_sign {f g : ℝ → ℝ} {x : ℝ} (hfx : 0 < f x) (
   rw [deriv.log (hf.fun_div hg hgx.ne') hpos.ne']
   exact ⟨fun hd ↦ div_nonpos_of_nonpos_of_nonneg hd hpos.le, fun hd ↦ div_nonneg hd hpos.le⟩
 
-/-- First log-derivative sign in `\eqref{eq:intro-three-logderivs}` (§1): for $a, c, \delta, x > 0$,
+/-- First log-derivative sign in Eq. (1) (§1): for $a, c, \delta, x > 0$,
 $\partial_x \log(M(a; c + \delta; x) / M(a; c; x)) \le 0$. -/
 theorem kummer_quotient_log_deriv_x_nonpos {a c δ x : ℝ} (ha : 0 < a) (hc : 0 < c)
     (hδ : 0 < δ) (hx : 0 < x) :
@@ -651,7 +650,7 @@ theorem kummer_quotient_log_deriv_x_nonpos {a c δ x : ℝ} (ha : 0 < a) (hc : 0
   exact (deriv_log_div_sign (real_kummerM_pos_of_nonneg ha hcδ hx.le)
     (real_kummerM_pos_of_nonneg ha hc hx.le) (hdiff_k hcδ) (hdiff_k hc)).1 (by linarith)
 
-/-- Second log-derivative sign in `\eqref{eq:intro-three-logderivs}` (§1): for
+/-- Second log-derivative sign in Eq. (1) (§1): for
 $a, c, \delta, x > 0$, $\partial_a \log(M(a; c + \delta; x) / M(a; c; x)) \le 0$. -/
 theorem kummer_quotient_log_deriv_a_nonpos {a c δ x : ℝ} (ha : 0 < a) (hc : 0 < c)
     (hδ : 0 < δ) (hx : 0 < x) :
@@ -670,7 +669,7 @@ theorem kummer_quotient_log_deriv_a_nonpos {a c δ x : ℝ} (ha : 0 < a) (hc : 0
     (g := fun t ↦ Real.kummerM t c x) (real_kummerM_pos_of_nonneg ha hcδ hx.le)
     (real_kummerM_pos_of_nonneg ha hc hx.le) (hdiff_k hcδ) (hdiff_k hc)).1 (by linarith)
 
-/-- Third log-derivative sign in `\eqref{eq:intro-three-logderivs}` (§1): for
+/-- Third log-derivative sign in Eq. (1) (§1): for
 $a, c, \delta, x > 0$, $\partial_c \log(M(a; c + \delta; x) / M(a; c; x)) \ge 0$. -/
 theorem kummer_quotient_log_deriv_c_nonneg {a c δ x : ℝ} (ha : 0 < a) (hc : 0 < c)
     (hδ : 0 < δ) (hx : 0 < x) :

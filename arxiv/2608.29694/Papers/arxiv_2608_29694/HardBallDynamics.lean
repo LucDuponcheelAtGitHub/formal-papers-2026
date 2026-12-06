@@ -10,11 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Geometry.Euclidean.ReflectionGroup
 public import Papers.arxiv_2608_29694.OrthogonalInvariants
-public import Papers.arxiv_2608_29694.PolynomialContinuation
 
+import PaperLib.Geometry.Euclidean.ReflectionGroup
 import Mathlib.Topology.Connected.LocallyConnected
+import Papers.arxiv_2608_29694.PolynomialContinuation
 
 /-!
 # Boltzmann--Gibbs Hard-Ball Gas Dynamics, Trajectories, and First Integrals
@@ -64,7 +64,7 @@ results are proved under standard Lean axioms.
     `IsHardBallPolyInMomentum`, `IsHardBallFirstIntegral`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Set Topology
@@ -77,6 +77,7 @@ namespace Papers.arxiv_2608_29694
 section Setup
 
 /-- The interior box `∏ k, (ρ, L k - ρ)` in which ball centers must remain. -/
+@[expose]
 def boxInterior (d : ℕ) (ρ : ℝ) (L : Fin d → ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ k : Fin d, ρ < x k ∧ x k < L k - ρ}
 
@@ -119,6 +120,7 @@ theorem convex_boxInterior (d : ℕ) (ρ : ℝ) (L : Fin d → ℝ) : Convex ℝ
     · exact ⟨by nlinarith, by nlinarith⟩
 
 /-- The collision-free configuration space of `N` hard balls of radius `ρ` inside the box `L`. -/
+@[expose]
 def collisionFreeConfig (N d : ℕ) (ρ : ℝ) (L : Fin d → ℝ) : Set (ConfigSpace d N) :=
   {q | (∀ i : Fin N, q i ∈ boxInterior d ρ L) ∧ ∀ i j : Fin N, i ≠ j → 2 * ρ < ‖q i - q j‖}
 
@@ -166,6 +168,7 @@ theorem isOpen_collisionFreeConfig (N d : ℕ) (ρ : ℝ) (L : Fin d → ℝ) :
     (isOpen_iInter_of_finite fun p ↦ isOpen_pairDist_gt p.1.1 p.1.2 (2 * ρ))
 
 /-- Predicate expressing that `S` is a connected component of `Ω`. -/
+@[expose]
 def IsConnectedComponentIn {α : Type*} [TopologicalSpace α] (Ω S : Set α) : Prop :=
   ∃ q₀ ∈ Ω, S = connectedComponentIn Ω q₀
 
@@ -215,6 +218,7 @@ theorem IsConnectedComponentIn.subset_of_isConnected {α : Type*} [TopologicalSp
 /-- A configuration `q` represents a pure pair collision between distinct balls `i` and `j` if all
 ball centers lie in `boxInterior d ρ L`, `‖q i - q j‖ = 2 * ρ`, and all other pairs are strictly
 separated beyond `2 * ρ`. -/
+@[expose]
 def IsPurePairCollision (N d : ℕ) (ρ : ℝ) (L : Fin d → ℝ) (i j : Fin N)
     (q : ConfigSpace d N) : Prop :=
   i ≠ j ∧ (∀ a : Fin N, q a ∈ boxInterior d ρ L) ∧ ‖q i - q j‖ = 2 * ρ ∧
@@ -238,6 +242,7 @@ theorem IsPurePairCollision.symm {N d : ℕ} {ρ : ℝ} {L : Fin d → ℝ} {i j
 /-- A configuration `q` represents a pure wall collision of ball `i` against the `k`-th coordinate
 wall (`upper = true` for `L k - ρ`, `upper = false` for `ρ`) if all other coordinates of ball `i`,
 all other balls, and all pairwise distances satisfy the strict interior inequalities. -/
+@[expose]
 def IsPureWallCollision (N d : ℕ) (ρ : ℝ) (L : Fin d → ℝ) (i : Fin N) (k : Fin d)
     (upper : Bool) (q : ConfigSpace d N) : Prop :=
   (q i k = if upper then L k - ρ else ρ) ∧
@@ -258,6 +263,7 @@ theorem isPureWallCollision_iff (N d : ℕ) (ρ : ℝ) (L : Fin d → ℝ) (i : 
 /-- The collision graph on `Fin N` associated with a subset `Ω_γ`: distinct balls `i` and `j` are
 adjacent when a continuous path in `Ω_γ` on `[0, 1)` ends in a pure `(i, j)` pair collision at
 time `1`. -/
+@[expose]
 def collisionGraph (N d : ℕ) (ρ : ℝ) (L : Fin d → ℝ) (Ω_γ : Set (ConfigSpace d N)) :
     SimpleGraph (Fin N) where
   Adj i j := i ≠ j ∧ ∃ γ : ℝ → ConfigSpace d N,
@@ -284,6 +290,7 @@ section Dynamics
 
 /-- Outward unit normal vector to the `k`-th coordinate wall (`upper = true` for `+e_k`,
 `upper = false` for `-e_k`). -/
+@[expose]
 def wallNormal (d : ℕ) (k : Fin d) (upper : Bool) : EuclideanSpace ℝ (Fin d) :=
   (if upper then (1 : ℝ) else -1) • EuclideanSpace.single k (1 : ℝ)
 
@@ -311,6 +318,7 @@ theorem norm_wallNormal (d : ℕ) (k : Fin d) (upper : Bool) : ‖wallNormal d k
   cases upper <;> norm_num
 
 /-- Affine reflection of the `i`-th ball's position across the `k`-th coordinate wall. -/
+@[expose]
 def ballWallAffineReflect (N d : ℕ) (ρ : ℝ) (L : Fin d → ℝ) (i : Fin N) (k : Fin d)
     (upper : Bool) (q : ConfigSpace d N) : ConfigSpace d N :=
   WithLp.toLp 2 (fun a ↦
@@ -342,6 +350,7 @@ theorem ballWallAffineReflect_apply (N d : ℕ) (ρ : ℝ) (L : Fin d → ℝ) (
   rfl
 
 /-- Linear reflection of the `i`-th ball's momentum across the `k`-th coordinate wall. -/
+@[expose]
 def ballWallLinearReflect (N d : ℕ) (i : Fin N) (k : Fin d) (p : ConfigSpace d N) :
     ConfigSpace d N :=
   flipCoordConfig i k p
@@ -385,6 +394,7 @@ theorem norm_ballWallLinearReflect (N d : ℕ) (i : Fin N) (k : Fin d) (p : Conf
   exact Finset.sum_congr rfl fun a _ ↦ by rw [norm_ballWallLinearReflect_particle]
 
 /-- Elastic post-collision momenta for balls `i` and `j` at configuration `q` with radius `ρ`. -/
+@[expose]
 def pairCollisionVel (N d : ℕ) (ρ : ℝ) (i j : Fin N) (q p : ConfigSpace d N) :
     ConfigSpace d N :=
   pairCollideConfig i j ((1 / (2 * ρ)) • (q i - q j)) p
@@ -487,6 +497,7 @@ theorem pairCollisionVel_sq_norm_add {N d : ℕ} {ρ : ℝ} {i j : Fin N} (hij :
 /-- Partition witness for a piecewise-linear hard-ball trajectory `(q, p)` on `[a, b]` inside
 `Ω_γ` with `k ≥ 1` free-flight segments and pure wall or pure pair collisions at each interior
 node. -/
+@[expose]
 def IsHardBallTrajectoryPartition (N d : ℕ) (ρ : ℝ) (L : Fin d → ℝ)
     (Ω_γ : Set (ConfigSpace d N)) (a b : ℝ) (q p : ℝ → ConfigSpace d N)
     (k : ℕ) (t : Fin (k + 1) → ℝ) (v : Fin k → ConfigSpace d N) : Prop :=
@@ -508,6 +519,7 @@ def IsHardBallTrajectoryPartition (N d : ℕ) (ρ : ℝ) (L : Fin d → ℝ)
 
 /-- A curve `(q, p)` on `[a, b]` is a hard-ball trajectory in `Ω_γ` if it admits a finite partition
 into free-flight segments separated by pure wall or pure pair collisions. -/
+@[expose]
 def HardBallTrajectory (N d : ℕ) (ρ : ℝ) (L : Fin d → ℝ) (Ω_γ : Set (ConfigSpace d N))
     (a b : ℝ) (q p : ℝ → ConfigSpace d N) : Prop :=
   ∃ (k : ℕ) (t : Fin (k + 1) → ℝ) (v : Fin k → ConfigSpace d N),
@@ -524,6 +536,7 @@ theorem hardBallTrajectory_iff (N d : ℕ) (ρ : ℝ) (L : Fin d → ℝ) (Ω_γ
 /-- A phase-space function `f(q, p)` is polynomial in momentum on `U` with uniformly bounded degree
 if there exist `r : ℕ` and `P : ConfigSpace d N → MvPolynomial (Fin N × Fin d) ℝ` with
 `(P q).totalDegree ≤ r` and `f q p = evalConfigPoly (P q) p` on `U`. -/
+@[expose]
 def IsHardBallPolyInMomentum (N d : ℕ) (U : Set (ConfigSpace d N))
     (f : ConfigSpace d N → ConfigSpace d N → ℝ) : Prop :=
   ∃ (r : ℕ) (P : ConfigSpace d N → MvPolynomial (Fin N × Fin d) ℝ),
@@ -539,6 +552,7 @@ theorem isHardBallPolyInMomentum_iff (N d : ℕ) (U : Set (ConfigSpace d N))
 
 /-- A phase-space function `f` is a hard-ball first integral on `Ω_γ` if it is constant on the
 union of open free-flight intervals along every `HardBallTrajectory`. -/
+@[expose]
 def IsHardBallFirstIntegral (N d : ℕ) (ρ : ℝ) (L : Fin d → ℝ) (Ω_γ : Set (ConfigSpace d N))
     (f : ConfigSpace d N → ConfigSpace d N → ℝ) : Prop :=
   ∀ (a b : ℝ) (q p : ℝ → ConfigSpace d N) (k : ℕ) (t : Fin (k + 1) → ℝ)
@@ -561,6 +575,7 @@ theorem isHardBallFirstIntegral_iff (N d : ℕ) (ρ : ℝ) (L : Fin d → ℝ)
   Iff.rfl
 
 /-- Total kinetic energy `(1 / 2) * ∑ i, ‖p i‖^2` of the `N`-ball system. -/
+@[expose]
 def totalKineticEnergy {d N : ℕ} (p : ConfigSpace d N) : ℝ :=
   (1 / 2 : ℝ) * ∑ i : Fin N, ‖p i‖ ^ 2
 
@@ -570,6 +585,7 @@ theorem totalKineticEnergy_def {d N : ℕ} (p : ConfigSpace d N) :
   rfl
 
 /-- Partial kinetic energy `(1 / 2) * ∑ i ∈ C, ‖p i‖^2` of a subset `C ⊆ Fin N` of balls. -/
+@[expose]
 def componentKineticEnergy {d N : ℕ} (C : Set (Fin N)) [DecidablePred (· ∈ C)]
     (p : ConfigSpace d N) : ℝ :=
   (1 / 2 : ℝ) * ∑ i ∈ Finset.univ.filter (· ∈ C), ‖p i‖ ^ 2

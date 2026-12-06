@@ -43,11 +43,11 @@ surjectivity for `dualExpectation` (`g(t, y)`) and `expectedUtilityConj` (`v(t, 
 
 ## Source correspondence
 
-* `\label{sec:DMCT}` (`\eqref{eq:def of Y}`, `\eqref{eq:domain_new}`): strict antitonicity of
+* Section 3 (Eq. (3.5), Eq. (3.6)): strict antitonicity of
   `y ↦ g(t, y)` on `(0, ∞)`, boundary limits `\lim_{y \downarrow 0} g(t, y) = +\infty` and
   `\lim_{y \uparrow \infty} g(t, y) = L e^{-r(T - t)}`, and exact range
   `dualExpectation M U t '' (0, ∞) = discountedDom L M t`.
-* `\label{sec:technical discussion}` and `\label{lem:HJB equation}`: Gaussian heat-kernel
+* Section 5.1 and Lemma 5.3: Gaussian heat-kernel
   representations and regularity for `dualExpectation` and `expectedUtilityConj`.
 
 ## Formalization notes
@@ -55,7 +55,7 @@ surjectivity for `dualExpectation` (`g(t, y)`) and `expectedUtilityConj` (`v(t, 
 See `Papers/arxiv_2604_14924/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,7 +76,7 @@ def heatTransform (h : ℝ → ℝ) (a v : ℝ) : ℝ :=
 theorem heatTransform_def (h : ℝ → ℝ) (a v : ℝ) :
     heatTransform h a v =
       ∫ s : ℝ, h s * (1 / Real.sqrt (2 * Real.pi * v)) * Real.exp (-(s - a) ^ 2 / (2 * v)) :=
-  rfl
+  by rfl
 
 private def heatMoment (h : ℝ → ℝ) (k : ℕ) (a v : ℝ) : ℝ :=
   ∫ s : ℝ, h s * (s - a) ^ k * Real.exp (-(s - a) ^ 2 / (2 * v))
@@ -555,6 +555,7 @@ variable {d : ℕ}
 theorem exp_growth_conjPoint {U : ℝ → EReal} {L : ℝ} (hU : IsAdmissibleUtility U L)
     (hInada : HasEnvelopeInada U L) (hPoly : HasPolynomialDualGrowth U L) :
     ∃ C M : ℝ, 0 ≤ C ∧ 0 ≤ M ∧ ∀ s : ℝ, |conjPoint U (Real.exp s)| ≤ C * Real.exp (M * |s|) := by
+  rw [hasPolynomialDualGrowth_def] at hPoly
   obtain ⟨δ, C₀, K, hδ, hC₀, hK, hbI, _⟩ := hPoly
   obtain ⟨C, hC, hbdd⟩ := global_conjPoint_poly_bound hU hInada hδ hC₀ hK hbI
   refine ⟨|L| + 2 * C, (K : ℝ), by positivity, Nat.cast_nonneg K, fun s ↦ ?_⟩
@@ -734,8 +735,9 @@ theorem tendsto_dualExpectation_zero_atTop (M : BlackScholesMarket d) {U : ℝ �
   have hint_ψ : IntegrableOn ψ (Set.Ioi 0) := hψ_eq ▸ (SchwartzMap.integrable _).integrableOn
   obtain ⟨z₀, hz₀, hmin⟩ := (isCompact_Icc (a := (1 : ℝ)) (b := 2)).exists_isMinOn
     ⟨(1 : ℝ), by norm_num⟩ hψ_cont.continuousOn
-  have hψ_min_pos : 0 < ψ z₀ :=
-    mul_pos (lt_of_lt_of_le zero_lt_one hz₀.1)
+  have hψ_min_pos : 0 < ψ z₀ := by
+    simp only [ψ, weightedPricingRatioPDF_def]
+    exact mul_pos (lt_of_lt_of_le zero_lt_one hz₀.1)
       (pricingRatioPDF_pos M hθ ht (lt_of_lt_of_le zero_lt_one hz₀.1))
   set c : ℝ := ∫ z in Set.Ioo (1 : ℝ) 2, ψ z
   have hc_pos : 0 < c := by
@@ -779,12 +781,15 @@ theorem tendsto_dualExpectation_zero_atTop (M : BlackScholesMarket d) {U : ℝ �
         mul_le_mul_of_nonneg_right (sub_le_sub_right
           (antitoneOn_conjPoint hU hInada (mul_pos hy (hIoo_sub hz)) (mul_pos two_pos hy)
             (by nlinarith [hz.2])) L)
-          (mul_nonneg (hIoo_sub hz).le (pricingRatioPDF_nonneg M t z))
+          (by simp only [ψ, weightedPricingRatioPDF_def]
+              exact mul_nonneg (hIoo_sub hz).le (pricingRatioPDF_nonneg M t z))
   have hmono2 : ∫ z in Set.Ioo (1 : ℝ) 2, (conjPoint U (y * z) - L) * ψ z ≤
       ∫ z in Set.Ioi 0, (conjPoint U (y * z) - L) * ψ z :=
     setIntegral_mono_set hdiff_int ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall
       fun z (hz : 0 < z) ↦ mul_nonneg (sub_nonneg.2 (L_le_conjPoint hU hInada (mul_pos hy hz)))
-        (mul_nonneg hz.le (pricingRatioPDF_nonneg M t z)))) (Eventually.of_forall hIoo_sub)
+        (by simp only [ψ, weightedPricingRatioPDF_def]
+            exact mul_nonneg hz.le (pricingRatioPDF_nonneg M t z))))
+      (Eventually.of_forall hIoo_sub)
   dsimp only [Function.comp_apply]
   linarith
 
@@ -803,8 +808,10 @@ theorem tendsto_dualExpectation_atTop (M : BlackScholesMarket d) {U : ℝ → ER
       (hasHalfLineTemperedGrowth_conjPoint hU hInada hPoly)
       (weightedPricingRatioSchwartz M hθ ht) zero_lt_one).1
       (fun z _ ↦ by simp [ψ, weightedPricingRatioSchwartz_apply]) measurableSet_Ioi
-  rw [show L * Real.exp (-M.rate * (M.horizon - t)) = ∫ z in Set.Ioi 0, L * ψ z by
-    rw [integral_const_mul, integral_weightedPricingRatioPDF M hθ ht]]
+  rw [show dualExpectation M U t = fun y ↦ ∫ z in Set.Ioi 0, conjPoint U (y * z) * ψ z from
+        funext fun y ↦ dualExpectation_def M U t y,
+      show L * Real.exp (-M.rate * (M.horizon - t)) = ∫ z in Set.Ioi 0, L * ψ z by
+        rw [integral_const_mul, integral_weightedPricingRatioPDF M hθ ht]]
   refine tendsto_integral_filter_of_dominated_convergence
     (bound := fun z ↦ (|L| + |conjPoint U z|) * ψ z) ?_ ?_ ?_ ?_
   · filter_upwards [eventually_gt_atTop (0 : ℝ)] with y hy
@@ -817,7 +824,9 @@ theorem tendsto_dualExpectation_atTop (M : BlackScholesMarket d) {U : ℝ → ER
   · filter_upwards [eventually_ge_atTop (1 : ℝ)] with y hy
     refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun z (hz : 0 < z) ↦ ?_)
     have hy0 : 0 < y := lt_of_lt_of_le zero_lt_one hy
-    have hψ_nn : 0 ≤ ψ z := mul_nonneg hz.le (pricingRatioPDF_nonneg M t z)
+    have hψ_nn : 0 ≤ ψ z := by
+      simp only [ψ, weightedPricingRatioPDF_def]
+      exact mul_nonneg hz.le (pricingRatioPDF_nonneg M t z)
     have h1 := L_le_conjPoint hU hInada (mul_pos hy0 hz)
     have h2 := antitoneOn_conjPoint hU hInada hz (mul_pos hy0 hz) (le_mul_of_one_le_left hz.le hy)
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hψ_nn]
@@ -826,7 +835,9 @@ theorem tendsto_dualExpectation_atTop (M : BlackScholesMarket d) {U : ℝ → ER
         by linarith [le_abs_self (conjPoint U z), abs_nonneg L]⟩) hψ_nn
   · have hint_abs : IntegrableOn (fun z ↦ |conjPoint U z| * ψ z) (Set.Ioi 0) :=
       IntegrableOn.congr_fun hint_1.norm (fun z (hz : 0 < z) ↦ by
-        have hψ_nn : 0 ≤ ψ z := mul_nonneg hz.le (pricingRatioPDF_nonneg M t z)
+        have hψ_nn : 0 ≤ ψ z := by
+          simp only [ψ, weightedPricingRatioPDF_def]
+          exact mul_nonneg hz.le (pricingRatioPDF_nonneg M t z)
         rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hψ_nn]) measurableSet_Ioi
     exact IntegrableOn.congr_fun ((hint_ψ.const_mul |L|).add hint_abs)
       (fun _ _ ↦ by simp only [Pi.add_apply]; ring) measurableSet_Ioi
@@ -848,6 +859,7 @@ theorem image_dualExpectation_Ioi (M : BlackScholesMarket d) {U : ℝ → EReal}
       le_of_tendsto (tendsto_dualExpectation_atTop M hU hInada hPoly hθ ht) (by
         filter_upwards [eventually_ge_atTop (y + 1)] with w hw
         exact hanti.antitoneOn (show 0 < y + 1 by linarith) (show 0 < w by linarith) hw)
+    rw [mem_discountedDom_iff]
     exact lt_of_le_of_lt hle (hanti hy0 (show 0 < y + 1 by linarith) (by linarith))
   · intro hx
     rw [mem_discountedDom_iff] at hx
@@ -864,6 +876,8 @@ theorem image_dualExpectation_Ioi (M : BlackScholesMarket d) {U : ℝ → EReal}
     exact ⟨y, lt_of_lt_of_le hy₁_pos hy_mem.1, hy_eq⟩
 
 end DualExpectationProperties
+
+attribute [nolint defsWithUnderscore] heatTransform
 
 end Papers.arxiv_2604_14924
 

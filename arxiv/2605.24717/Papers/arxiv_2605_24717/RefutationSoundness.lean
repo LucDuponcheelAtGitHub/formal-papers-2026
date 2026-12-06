@@ -10,7 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2605_24717.Completeness
+import Papers.arxiv_2605_24717.Completeness
+public import Papers.arxiv_2605_24717.AlgebraicSemantics
 public import Papers.arxiv_2605_24717.RefutationCalculus
 
 /-!

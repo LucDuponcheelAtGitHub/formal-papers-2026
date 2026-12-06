@@ -10,16 +10,18 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is
 implied. See README.md. -/
 
-public import Papers.arxiv_2606_09328.Model
+public import PaperLib.Analysis.FractionalCalculus.MarchaudCaputo.Basic
+public import PaperLib.Analysis.FractionalCalculus.MarchaudCaputo.Mesh
+public import PaperLib.Analysis.SpecialFunctions.RiemannLiouville
 
 /-!
 # Euler–Maruyama and L1 Discrete Simulation Schemes (Algorithm 1)
 
-Formalizes the discrete-time simulation recurrences in Section 3.1 (`\label{algorithm:1}`, lines
-511–554 of `manuscript-final.tex`) for the generalized
-Ornstein–Uhlenbeck noise process and the L1 Caputo time-stepping scheme for the fractional neuronal
-state, and proves that the piecewise-linear interpolant of `l1NeuronalScheme` solves the exact
-discrete L1 fractional difference equation at every grid node `n * Δt` (`n ≥ 2`).
+Formalizes the discrete-time simulation recurrences in Section 3.1 (Algorithm 1,
+`manuscript-final.tex:511-554`) for the generalized Ornstein–Uhlenbeck noise process and the L1
+Caputo time-stepping scheme for the fractional neuronal state, and proves that the piecewise-linear
+interpolant of `l1NeuronalScheme` solves the exact discrete L1 fractional difference equation at
+every grid node `n * Δt` (`n ≥ 2`).
 
 ## Main declarations
 
@@ -42,23 +44,23 @@ discrete L1 fractional difference equation at every grid node `n * Δt` (`n ≥ 
 ## Source correspondence
 
 * `manuscript-final.tex` (`arXiv:2606.09328v1`):
-  * Section 3.1 Algorithm 1 Step 3 (lines 521–531): `eulerMaruyamaNoise` and
+  * Section 3.1 Algorithm 1 Step 3 (`manuscript-final.tex:521-531`): `eulerMaruyamaNoise` and
     `eulerMaruyamaNoisePaper`.
-  * Section 3.1 Algorithm 1 Step 4 (lines 533–549): `l1NeuronalScheme`,
+  * Section 3.1 Algorithm 1 Step 4 (`manuscript-final.tex:533-549`): `l1NeuronalScheme`,
     `caputoDeriv_piecewiseLinearMesh_l1NeuronalScheme_one`,
     `caputoDeriv_piecewiseLinearMesh_l1NeuronalScheme`, and
     `marchaudCaputoDeriv_piecewiseLinearMesh_l1NeuronalScheme`.
 
 ## Formalization Notes
 
-* In Section 3.1 Algorithm 1 Step 3 (line 528 of `manuscript-final.tex`), the Euler–Maruyama
-  update for `dη(t) = Θ(b - η(t)) dt + σ dG_t` (`\eqref{Gmod}`) is printed with drift coefficient
+* In Section 3.1 Algorithm 1 Step 3 (`manuscript-final.tex:528`), the Euler–Maruyama
+  update for `dη(t) = Θ(b - η(t)) dt + σ dG_t` (Eq. (2.1)) is printed with drift coefficient
   `(b - Θ) * η((n - 1) * Δt) * Δt` (`eulerMaruyamaNoisePaper`) rather than
   `Θ * (b - η((n - 1) * Δt)) * Δt` (`eulerMaruyamaNoise`). Both expressions coincide when `b = 0`
   (`eulerMaruyamaNoisePaper_eq_of_b_zero`), which is the setting used throughout Section 3.2.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped BigOperators Real
@@ -69,6 +71,7 @@ namespace Papers.arxiv_2606_09328
 
 /-- Exact Euler–Maruyama discretization of $\mathrm{d}\eta(t) = \Theta(b - \eta(t))\,\mathrm{d}t +
 \sigma\,\mathrm{d}G_t$ starting from $\eta_0 = 0$ on a uniform grid of step `Δt`. -/
+@[expose, nolint defsWithUnderscore]
 def eulerMaruyamaNoise (Θ b σ Δt : ℝ) (g : ℕ → ℝ) : ℕ → ℝ
   | 0 => 0
   | n + 1 => eulerMaruyamaNoise Θ b σ Δt g n +
@@ -94,6 +97,7 @@ theorem eulerMaruyamaNoise_const_noise (Θ b σ Δt c : ℝ) (n : ℕ) :
 
 /-- Literal Euler–Maruyama recurrence printed in Algorithm 1 Step 3 (line 528), using drift
 `(b - Θ) * η_n * Δt`. -/
+@[expose, nolint defsWithUnderscore]
 def eulerMaruyamaNoisePaper (Θ b σ Δt : ℝ) (g : ℕ → ℝ) : ℕ → ℝ
   | 0 => 0
   | n + 1 => eulerMaruyamaNoisePaper Θ b σ Δt g n +
@@ -122,6 +126,7 @@ theorem eulerMaruyamaNoisePaper_eq_of_b_zero (Θ σ Δt : ℝ) (g : ℕ → ℝ)
 
 /-- Iterative L1 Caputo simulation scheme for `V(n * Δt)` from Algorithm 1 Step 4 (lines 534–549),
 given initial value `v₀`, step size `Δt`, and discrete noise sequence `η : ℕ → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def l1NeuronalScheme (α A b v₀ Δt : ℝ) (η : ℕ → ℝ) : ℕ → ℝ
   | 0 => v₀
   | 1 => v₀ + (Δt ^ α * Real.Gamma (2 - α) / 2) * (A * v₀ + b + η 1)

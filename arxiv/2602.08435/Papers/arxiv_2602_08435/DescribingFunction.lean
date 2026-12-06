@@ -11,8 +11,9 @@ module
 -/
 
 public import PaperLib.Optimization.Control.DescribingFunction
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
@@ -147,7 +148,7 @@ def IsSymmetricNonlinearity (y : ℝ → ℝ) : Prop :=
 theorem isSymmetricNonlinearity_def (y : ℝ → ℝ) :
     IsSymmetricNonlinearity y = Function.Odd y := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isSymmetricNonlinearity_iff (y : ℝ → ℝ) :
     IsSymmetricNonlinearity y ↔ ∀ x, y (-x) = -y x := by rfl
 
@@ -294,6 +295,16 @@ theorem complexDescribingFunction_eq_of_odd {y : ℝ → ℝ}
   unfold complexDescribingFunction
   rw [firstHarmonicAmp_eq_abs_fourierB1_of_odd hy X, abs_of_nonneg hb,
     firstHarmonicPhase_eq_zero_of_odd hy X]
+  simp
+
+/-- Unconditional polar-form reduction for an odd static nonlinearity: under the one-argument
+phase definition $\varphi_1 = \arctan(a_1/b_1) = 0$, the complex describing function equals
+$|b_1(X)| / X$ (requiring $b_1(X) \ge 0$ to recover $b_1(X) / X$). -/
+theorem complexDescribingFunction_eq_abs_of_odd {y : ℝ → ℝ}
+    (hy : IsSymmetricNonlinearity y) (X : ℝ) :
+    complexDescribingFunction y X = ((|fourierB1 y X| / X : ℝ) : ℂ) := by
+  unfold complexDescribingFunction
+  rw [firstHarmonicAmp_eq_abs_fourierB1_of_odd hy X, firstHarmonicPhase_eq_zero_of_odd hy X]
   simp
 
 /-- Quarter-period symmetry reduction for the sine Fourier coefficient $b_1(X)$ of an odd
@@ -585,7 +596,7 @@ theorem integral_sin_sq_zero_pi_div_two :
   have hInt : IntervalIntegrable (fun θ ↦ Real.sin θ ^ 2) volume 0 (Real.pi / 2) :=
     (Real.continuous_sin.pow 2).intervalIntegrable 0 (Real.pi / 2)
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hInt]
-  simp [Real.cos_pi_div_two, Real.sin_zero]
+  simp only [Real.cos_pi_div_two, Real.sin_zero]
   ring
 
 /-- The describing function of a linear function $y(x) = m x$ is the constant gain $m$ for all

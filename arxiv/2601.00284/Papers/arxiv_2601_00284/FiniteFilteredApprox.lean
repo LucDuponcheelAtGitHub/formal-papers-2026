@@ -12,9 +12,12 @@ module
 -/
 
 public import Papers.arxiv_2601_00284.DynamicFPC
-public import Papers.arxiv_2601_00284.IsometricSpectralFilter
-public import Papers.arxiv_2601_00284.UnconditionalAndRealNN
+public import Papers.arxiv_2601_00284.SpectralClasses
 
+import Papers.arxiv_2601_00284.IsometricSpectralFilter
+import Papers.arxiv_2601_00284.UnconditionalAndRealNN
+
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import TauCeti.MeasureTheory.Function.Lp.Norm
 import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
@@ -24,7 +27,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 
 This module proves zero expectation for the dynamic FPC scores $Y_{m, t}$, the integrated
 Hilbert–Schmidt formula for the $L^2$-error of finite-lag filtered FPC approximations
-(Lemma 4 /  specialized to truncated neural filters), and the Proposition 2 neural-field
+(Lemma C.1 specialized to truncated neural filters), and the Proposition C.1 neural-field
 approximation family on positive-measure zero-dimensional
 domains ($d = 0$).
 
@@ -38,8 +41,8 @@ domains ($d = 0$).
 
 ## Source correspondence
 
-* `spectral_NN.tex` (, lines 1591–1708;
-  , lines 616–628).
+* `spectral_NN.tex` (Proposition C.1, lines 1591–1708;
+  Remark 3.1, lines 616–628).
 
 ## Formalization Notes
 

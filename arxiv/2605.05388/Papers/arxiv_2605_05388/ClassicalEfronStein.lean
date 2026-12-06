@@ -14,6 +14,7 @@ public import Papers.arxiv_2605_05388.ExchangeableEfronStein
 public import TauCeti.Probability.Distributions.Rademacher.Basic
 
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2605_05388.RademacherEfronStein
 
 /-! Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jnaneshwar Baslingker, Bálint Virág, "The
@@ -50,7 +51,7 @@ of `Papers.arxiv_2605_05388.efronStein_exchangeable_lintegral`.
 ## Source correspondence
 
 * `Efron-Stein.tex`:
-  - `\label{thm: efron-stein}` (lines 40--45):
+  - Theorem 1 (lines 40--45):
     `Papers.arxiv_2605_05388.efronStein_indep_lintegral`,
     `Papers.arxiv_2605_05388.efronStein_indep`,
     `Papers.arxiv_2605_05388.efronStein_indep_of_bdd`.
@@ -60,7 +61,7 @@ of `Papers.arxiv_2605_05388.efronStein_exchangeable_lintegral`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05388
 

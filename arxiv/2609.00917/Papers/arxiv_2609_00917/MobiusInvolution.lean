@@ -60,10 +60,10 @@ Quadrilateral"* (`arXiv:2609.00917`), building on
 
 ## Source correspondence
 
-* `rippa_insertion.tex` (Section 6, second half): `\label{lem:invertedclosure}`
-  (`sum_spokeCurrent_mul_invertedCorner`), `\label{lem:inversionparallelogram}`
-  (`involutionPGL_fixedPoint_iff_isParallelogram_invertedPolygon`), `\label{prop:degenerate}`
-  (`collinear_invertedPolygon_circle_or_line`, `prop_degenerate`), `\label{cor:tau}`
+* `rippa_insertion.tex` (Section 6, second half): `Lemma 4`
+  (`sum_spokeCurrent_mul_invertedCorner`), `Lemma 5`
+  (`involutionPGL_fixedPoint_iff_isParallelogram_invertedPolygon`), `Proposition 5`
+  (`collinear_invertedPolygon_circle_or_line`, `prop_degenerate`), `Corollary 2`
   (`spokeCurrent_eq_alternating_of_fixedPoint`), Theorem 1 (`hopfDiff_eq_zero_of_fixedPoint`,
   `hasDerivAt_optEnergy_line`, `optEnergy_min_of_fixedPoint_mem_kernel`), Remarks 1–2
   (`cotWeightSum_eq_zero_of_degenerate`, `exists_convex_isSimple_fixedPoints_notMem_kernel`,
@@ -105,14 +105,16 @@ private lemma mat2_det (a b c d : ℂ) : (mat2 a b c d).det = a * d - b * c := b
 /-! ### Inverted Corners, Closure, and Parallelogram Equivalence -/
 
 /-- The `k`-th corner inverted at `z`: `w_k(z) = 1 / (Q k - z)`. -/
-@[expose] noncomputable def invertedCorner (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def invertedCorner (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) : ℂ :=
   1 / (Q k - z)
 
 theorem invertedCorner_def (Q : Polygon ℂ 4) (z : ℂ) (k : Fin 4) :
     invertedCorner Q z k = 1 / (Q k - z) := rfl
 
 /-- Polygon of corners inverted at `z`. -/
-@[expose] noncomputable def invertedPolygon (Q : Polygon ℂ 4) (z : ℂ) : Polygon ℂ 4 :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def invertedPolygon (Q : Polygon ℂ 4) (z : ℂ) : Polygon ℂ 4 :=
   ⟨invertedCorner Q z⟩
 
 @[simp]
@@ -908,7 +910,7 @@ theorem cotWeightSum_eq_zero_of_degenerate {Q : Polygon ℂ 4} (hQ : Function.In
 
 /-- Explicit convex simple obtuse cyclic quadrilateral with vertices `20 ± 15i, 24 ± 7i` on
 `|z| = 25`, whose Möbius fixed points both lie outside `kernel obtuseCyclicQuad`. -/
-@[expose] def obtuseCyclicQuad : Polygon ℂ 4 :=
+@[expose, nolint defsWithUnderscore] def obtuseCyclicQuad : Polygon ℂ 4 :=
   ⟨![20 - 15 * Complex.I, 24 - 7 * Complex.I, 24 + 7 * Complex.I, 20 + 15 * Complex.I]⟩
 
 /-- `obtuseCyclicQuad` is strictly positively convex. -/
@@ -939,7 +941,8 @@ theorem exists_convex_isSimple_fixedPoints_notMem_kernel :
       ∀ v : ℂ, involutionGL isSimple_obtuseCyclicQuad.injective • (v : OnePoint ℂ) = v →
         v ∉ kernel obtuseCyclicQuad := by
   refine ⟨isStrictlyPosConvex_obtuseCyclicQuad, isSimple_obtuseCyclicQuad, ?_, ?_⟩
-  · intro k
+  · rw [mem_kernel_iff]
+    intro k
     rw [← mul_pos_iff_of_pos_left (by norm_num : (0 : ℝ) < 2), two_mul_triSignedArea_eq]
     fin_cases k <;> norm_num [obtuseCyclicQuad]
   · intro v hfix hvK

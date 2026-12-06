@@ -58,9 +58,8 @@ wildfire suppression model under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to Section 7.2 / Table 7 and
-Section 4.3 (`\label{subsec:SP}`, Problem (1) `\label{set partition}`) of
-`main.tex` (`arXiv:2605.04510v1`).
+Corresponds to Section 7.2 / Table 7 and Section 4.3 (`Problem (1)`) of `main.tex`
+(`arXiv:2605.04510v1`).
 
 ## Formalization notes
 
@@ -471,9 +470,15 @@ private theorem liftFireNode_injective {T J : ℕ} (spec : FireSpec T J) (J' : �
       injection h with hs ht; subst ht
       exact congrArg (fun s ↦ FireNode.later s t₁) (Subtype.ext (Subtype.mk.inj hs))
 @[simp] private theorem liftFireNode_state {T J : ℕ} (spec : FireSpec T J) (J' : ℕ)
-    (n : FireNode spec) : (liftFireNode spec J' n).state = n.state := by cases n <;> rfl
+    (n : FireNode spec) : (liftFireNode spec J' n).state = n.state := by
+  cases n with
+  | start => exact liftFireSpecBudget_initState spec J'
+  | later _ _ => rfl
 @[simp] private theorem liftFireNode_time {T J : ℕ} (spec : FireSpec T J) (J' : ℕ)
-    (n : FireNode spec) : (liftFireNode spec J' n).time = n.time := by cases n <;> rfl
+    (n : FireNode spec) : (liftFireNode spec J' n).time = n.time := by
+  cases n with
+  | start => rw [show liftFireNode spec J' .start = .start from rfl]; rfl
+  | later _ _ => rfl
 private theorem liftFireNode_adj {T J : ℕ} (spec : FireSpec T J) {J' : ℕ} (hJ : J ≤ J')
     {n₁ n₂ : FireNode spec} (h : (fireDigraph spec).Adj n₁ n₂) :
     (fireDigraph (liftFireSpecBudget spec J')).Adj

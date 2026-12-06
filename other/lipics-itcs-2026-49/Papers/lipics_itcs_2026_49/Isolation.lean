@@ -485,4 +485,7 @@ theorem exists_monomialSubst_unique_min {A : Type*} [CommRing A] {ℓ K M : ℕ}
     hv₀min (toVec e) (mem_image_of_mem _ he) fun heq ↦ hne (htoVec_inj heq)
   exact ⟨z, hz, e₀, he₀, hmin, (coeff_monomialSubst_of_unique_min he₀ hmin).1⟩
 
+attribute [nolint defsWithUnderscore]
+  AmbiguousCoord linearFormVal minLinearForms monomialSubst
+
 end Papers.lipics_itcs_2026_49

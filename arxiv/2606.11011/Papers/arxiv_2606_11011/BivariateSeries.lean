@@ -31,11 +31,9 @@ Dhar, Goswami, and Li (arXiv:2606.11011).
 
 ## Source correspondence
 
-* Section 1 (`\label{eq zA-closed}`, `\label{eq zB-closed}` of arXiv:2606.11011):
+* Section 1 (Eqs. (1.6) and (1.7) of arXiv:2606.11011):
   `seriesF`, `seriesH`, `seriesHReg`, `one_sub_mul_seriesH_eq_seriesHReg`.
-* Section 2 (`\label{Andr-Subb-Vidy}`, `\label{rem DG specialization}`,
-  `\label{eq DG three parameter}`, `\label{eq zshift1}`, `\label{eq zshift2}`,
-  `\label{eq ziterate1}`, `\label{eq ziterate2}`, `\label{eq FH-relation}` of arXiv:2606.11011):
+* Section 2 (Remark 1 and Eqs. (2.1)--(2.7) of arXiv:2606.11011):
   `remark_dixitGoswami_specialization`, `zshift1`, `zshift2`, `ziterate1`, `ziterate2`,
   `ziterate2_succ_reg`, `seriesHReg_sub_seriesF_eq`, `one_sub_mul_seriesH_sub_seriesF_eq`.
 
@@ -57,12 +55,14 @@ variable {𝕜 : Type*} [NormedField 𝕜]
 
 /-- The auxiliary $q$-series $F(z, q) = \sum_{n \ge 0} \frac{(-z q; q^2)_n q^n}{(z q^2; q^2)_n}$
 over a normed field `𝕜`. -/
+@[nolint defsWithUnderscore]
 noncomputable def seriesF (z q : 𝕜) : 𝕜 :=
   ∑' n : ℕ, TauCeti.qPochhammer (-z * q) (q ^ 2) n * q ^ n /
     TauCeti.qPochhammer (z * q ^ 2) (q ^ 2) n
 
 /-- The auxiliary $q$-series $H(z, q) = \sum_{n \ge 0} \frac{(-z q; q^2)_n q^n}{(z; q^2)_n}$
 over a normed field `𝕜`. -/
+@[nolint defsWithUnderscore]
 noncomputable def seriesH (z q : 𝕜) : 𝕜 :=
   ∑' n : ℕ, TauCeti.qPochhammer (-z * q) (q ^ 2) n * q ^ n /
     TauCeti.qPochhammer z (q ^ 2) n
@@ -70,6 +70,7 @@ noncomputable def seriesH (z q : 𝕜) : 𝕜 :=
 /-- The regularized product
 $(1 - z) H(z, q) = \sum_{n \ge 0} (1 - z q^{2n}) \frac{(-z q; q^2)_n q^n}{(z q^2; q^2)_n}$,
 analytic at $z = 1$, over a normed field `𝕜`. -/
+@[nolint defsWithUnderscore]
 noncomputable def seriesHReg (z q : 𝕜) : 𝕜 :=
   ∑' n : ℕ, (1 - z * q ^ (2 * n)) *
     (TauCeti.qPochhammer (-z * q) (q ^ 2) n * q ^ n /

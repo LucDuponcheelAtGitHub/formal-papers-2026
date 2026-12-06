@@ -56,7 +56,7 @@ Formalizes Section 2.1 of `Idempotent_radicals3.tex`
   formalizes the standard condition `R(R(M)) = R(M)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_34969
 
@@ -197,6 +197,7 @@ variable {Λ : Type u} [Ring Λ]
 
 /-- Convert a `ModulePreradical.{v, u} Λ` into a categorical `Abelian.Preradical (ModuleCat.{v} Λ)`
 for an arbitrary associative ring `Λ` with unity. -/
+@[expose]
 def toPreradical (R : ModulePreradical.{v, u} Λ) : Abelian.Preradical (ModuleCat.{v} Λ) :=
   let F : ModuleCat.{v} Λ ⥤ ModuleCat.{v} Λ :=
     { obj M := ModuleCat.of Λ (R M)
@@ -277,6 +278,7 @@ theorem subobjectModule_map_le_iff_factors {M M' : ModuleCat.{v} Λ}
 
 /-- Recover a `ModulePreradical.{v, u} Λ` from a categorical `Abelian.Preradical (ModuleCat.{v} Λ)`.
 -/
+@[expose]
 noncomputable def ofPreradical (Φ : Abelian.Preradical (ModuleCat.{v} Λ)) :
     ModulePreradical.{v, u} Λ where
   obj M := ModuleCat.subobjectModule M (Φ.subobject M)
@@ -301,6 +303,7 @@ theorem ofPreradical_toPreradical (R : ModulePreradical.{v, u} Λ) :
 
 /-- Order isomorphism between `ModulePreradical.{v, u} Λ` and functorial objectwise subobject
 families in `ModuleCat.{v} Λ`. -/
+@[expose]
 noncomputable def orderIsoSubobjectFamily :
     ModulePreradical.{v, u} Λ ≃o
       { S : ∀ M : ModuleCat.{v} Λ, Subobject M //
@@ -324,6 +327,7 @@ noncomputable def orderIsoSubobjectFamily :
 
 /-- Order isomorphism between `ModulePreradical.{v, u} Λ` and `Subobject (𝟭 (ModuleCat.{v} Λ))`
 for any associative ring `Λ` with unity. -/
+@[expose]
 noncomputable def orderIsoSubobjectId :
     ModulePreradical.{v, u} Λ ≃o Subobject (𝟭 (ModuleCat.{v} Λ)) :=
   orderIsoSubobjectFamily.trans Abelian.Preradical.subobjectIdOrderIsoSubobjectFamily.symm
@@ -407,6 +411,7 @@ variable {Λ : Type u} [Ring Λ]
 
 /-- A preradical `R` on `ModuleCat.{v} Λ` is **idempotent** if `R (R M) = R M` inside `M` for
 every module `M`. -/
+@[expose]
 def IsIdempotent (R : ModulePreradical.{v, u} Λ) : Prop :=
   ∀ M : ModuleCat.{v} Λ, (R (ModuleCat.of Λ (R M))).map (R M).subtype = R M
 
@@ -454,6 +459,7 @@ theorem isIdempotent_iff_toPreradical (R : ModulePreradical.{v, u} Λ) :
 
 /-- A preradical `R` on `ModuleCat.{v} Λ` is **hereditary** if `R N = R M ⊓ N` inside `M` for
 every submodule `N` of `M`. -/
+@[expose]
 def IsHereditary (R : ModulePreradical.{v, u} Λ) : Prop :=
   ∀ {M : ModuleCat.{v} Λ} (N : Submodule Λ M), (R (ModuleCat.of Λ N)).map N.subtype = R M ⊓ N
 
@@ -511,6 +517,7 @@ theorem IsHereditary.isIdempotent {R : ModulePreradical.{v, u} Λ} (hR : R.IsHer
 
 /-- A preradical `R` on `ModuleCat.{v} Λ` is **cohereditary** if
 `R (M ⧸ N) = (N ⊔ R M) / N` for every submodule `N` of `M`. -/
+@[expose]
 def IsCohereditary (R : ModulePreradical.{v, u} Λ) : Prop :=
   ∀ {M : ModuleCat.{v} Λ} (N : Submodule Λ M), R (ModuleCat.of Λ (M ⧸ N)) = (N ⊔ R M).map N.mkQ
 
@@ -556,6 +563,7 @@ theorem isCohereditary_iff_epi (R : ModulePreradical.{v, u} Λ) :
 
 /-- A preradical `R` on `ModuleCat.{v} Λ` is a **radical** if `R (M ⧸ R M) = ⊥` for every
 module `M`. -/
+@[expose]
 def IsRadical (R : ModulePreradical.{v, u} Λ) : Prop :=
   ∀ M : ModuleCat.{v} Λ, R (ModuleCat.of Λ (M ⧸ R M)) = ⊥
 
@@ -607,6 +615,7 @@ section IntTorsion
 
 /-- The classical integer torsion preradical on `ModuleCat.{v} ℤ`, assigning to each `ℤ`-module
 `M` its torsion submodule `{x : M | ∃ n : ℤ, n ≠ 0 ∧ n • x = 0}`. -/
+@[expose]
 def intTorsionPreradical : ModulePreradical.{v, 0} ℤ where
   obj M :=
     { carrier := {x : M | ∃ n : ℤ, n ≠ 0 ∧ n • x = 0}

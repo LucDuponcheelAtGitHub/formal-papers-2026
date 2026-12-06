@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2601_00284.LagWindowCov
+public import Papers.arxiv_2601_00284.UniversalApproximation
 
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -41,12 +42,12 @@ functional time series on large domains"* (`arXiv:2601.00284v1`, Section 3 and A
 
 ## Source correspondence
 
-* `spectral_NN.tex` (, lines 682-695;
-  , lines 697-704; proof of , lines 1771-1872).
+* `spectral_NN.tex` (Theorem 3.3, lines 682–695;
+  Remark 3.2, lines 697–704; proof of Theorem 3.3, lines 1771–1872).
 
 ## Formalization Notes
 
-None (the Theorem 3 proof erratum is isolated and repaired in `TheoremThreeErratum.lean`).
+None (the Theorem 3.3 proof discrepancy is isolated and repaired in `TheoremThreeErratum.lean`).
 -/
 
 public section
@@ -280,29 +281,28 @@ private theorem exists_lagWindow_uniform_approx_core
       (IsRealValuedProcess P → ∀ M L, IsRealValuedProcess (N_fam M L).toL2QProcess ∧
         (∀ m h, |h| ≤ (L : ℤ) → star ((N_fam M L).g m h) = (N_fam M L).g m h) ∧
         (∀ m t ω, star ((N_fam M L).ξ m t ω) = (N_fam M L).ξ m t ω)) ∧
-      (∀ {ε : ℝ}, 0 < ε → ∃ M₀ : ℕ, ∀ M ≥ M₀, ∃ L₀ : ℕ, ∀ L ≥ L₀,
+      (∀ {ε : ℝ}, 0 < ε → ∃ M₀ L₀ : ℕ, ∀ M ≥ M₀, ∀ L ≥ L₀,
         ∀ h : ℤ, (autocovOp (N_fam M L).toL2QProcess h - autocovOp P h).hilbertSchmidtNorm ^ 2 <
           ε) := by
     by_cases hreal : IsRealValuedProcess P
     · obtain ⟨N_fam, hML, hR, hlim⟩ := exists_real_lag_sup_hilbertSchmidtNorm_sq_autocovOp_sub_lt
         hQ_meas hQ_fin P h0 hP hreal hUA
-      exact ⟨N_fam, hML, fun _ M L ↦ hR M L, fun hε ↦ let ⟨M₀, hM⟩ := hlim hε;
-        ⟨M₀, fun M h1 ↦ let ⟨L₀, hL⟩ := hM M h1; ⟨L₀, fun L h2 ↦ (hL L h2).1⟩⟩⟩
+      exact ⟨N_fam, hML, fun _ M L ↦ hR M L, fun hε ↦ let ⟨M₀, L₀, hML₀⟩ := hlim hε;
+        ⟨M₀, L₀, fun M h1 L h2 ↦ (hML₀ M h1 L h2).1⟩⟩
     · obtain ⟨N_fam, hML, hlim⟩ := exists_lag_sup_hilbertSchmidtNorm_sq_autocovOp_sub_lt
         hQ_meas hQ_fin P h0 hP hUA
-      exact ⟨N_fam, hML, fun hr ↦ absurd hr hreal, fun hε ↦ let ⟨M₀, hM⟩ := hlim hε;
-        ⟨M₀, fun M h1 ↦ let ⟨L₀, hL⟩ := hM M h1; ⟨L₀, fun L h2 ↦ (hL L h2).1⟩⟩⟩
+      exact ⟨N_fam, hML, fun hr ↦ absurd hr hreal, fun hε ↦ let ⟨M₀, L₀, hML₀⟩ := hlim hε;
+        ⟨M₀, L₀, fun M h1 L h2 ↦ (hML₀ M h1 L h2).1⟩⟩
   obtain ⟨N_fam, hML, hR, hlim⟩ := hbuild
   refine ⟨q₀, hq₀_one, fun q hq ↦ ?_⟩
   let r : ℝ := (η / 2) / ((2 * Real.pi)⁻¹ * (2 * (q : ℝ) + 1))
   have hr_pos : 0 < r := by positivity
-  obtain ⟨M₀, hM₀⟩ := hlim (sq_pos_of_pos hr_pos)
-  obtain ⟨L₀, hL₀⟩ := hM₀ M₀ le_rfl
+  obtain ⟨M₀, L₀, hML₀⟩ := hlim (sq_pos_of_pos hr_pos)
   let N := N_fam M₀ L₀
   have hcov (h : ℤ) : ‖autocovKernel P h - autocovKernel N.toL2QProcess h‖ < r := by
     have hsq : ‖autocovKernel N.toL2QProcess h - autocovKernel P h‖ ^ 2 < r ^ 2 := by
       simpa only [autocovOp_def, ← kernelCLM_sub, hilbertSchmidtNorm_kernelCLM] using
-        hL₀ L₀ le_rfl h
+        hML₀ M₀ le_rfl L₀ le_rfl h
     rw [norm_sub_rev]
     exact lt_of_pow_lt_pow_left₀ 2 hr_pos.le hsq
   have hdiff_q (θ : ℝ) : ‖lagWindowSpectralKernel ω q P θ -
@@ -366,9 +366,9 @@ private theorem intervalIntegral_norm_sq_lt_of_pointwise_lt {f g : ℝ → L2QQ 
   rw [intervalIntegral.integral_const, smul_eq_mul, show Real.pi - -Real.pi = 2 * Real.pi by ring]
   exact hη_lt
 
-/-- **Theorem 3 (, normalized `(2π)⁻¹` form)**: under Assumptions 1, 2, and 4
+/-- **Theorem 3.3 (normalized `(2π)⁻¹` form)**: under Assumptions 2.1, 3.1, and 3.3
 (`SummableAutocovKernel P`, `HasUniversalApprox kind σ Q`, `HasLagWindowDecay ω P`), for every
-$\varepsilon > 0$ there exist $q \ge 1$ and a `NeuralFieldProcess` $N$ satisfying Assumption 3
+$\varepsilon > 0$ there exist $q \ge 1$ and a `NeuralFieldProcess` $N$ satisfying Assumption 3.2
 such that $\int_{-\pi}^\pi \|f^X(\theta) - \frac{1}{2\pi}\sum_{|h|\le q}
 \omega(h/q) c_h^N e^{-\mi h \theta}\|_{\mathcal{S}}\, d\theta < \varepsilon$. -/
 theorem exists_lagWindow_neuralFieldProcess_integral_norm_lt
@@ -389,8 +389,8 @@ theorem exists_lagWindow_neuralFieldProcess_integral_norm_lt
     (continuous_spectralDensityKernel hP) (continuous_lagWindowSpectralKernel ω q₀ N.toL2QProcess)
     hη_lt hpt⟩
 
-/-- **Theorem 3 (, literal unnormalized form)**: exact formalization of lines
-682-695 of `spectral_NN.tex`:
+/-- **Theorem 3.3 (literal unnormalized form)**: exact formalization of lines
+682–695 of `spectral_NN.tex`:
 $\int_{-\pi}^\pi \|f^X(\theta) - \sum_{|h|\le q} \omega(h/q) c_h^{\mathfrak{X}} e^{-\mi h \theta}
 \|_{\mathcal{S}}\, d\theta < \varepsilon$, obtained by rescaling latent scores via
 `NeuralFieldProcess.scaleScores`. -/
@@ -414,7 +414,7 @@ theorem exists_lagWindow_neuralFieldProcess_integral_norm_literal_lt
     (continuous_literalLagWindowSumKernel ω q₀ N'.toL2QProcess) hη_lt fun θ ↦ ?_⟩
   rw [literalLagWindowSumKernel_scaleScores_inv_sqrt_two_pi]; exact hpt θ
 
-/-- **Theorem 3 (, Hilbert-Schmidt operator norm)**:
+/-- **Theorem 3.3 (Hilbert-Schmidt operator norm)**:
 $\int_{-\pi}^\pi \|F^X(\theta) - \sum_{|h|\le q} \omega(h/q) C_h^{\mathfrak{X}} e^{-\mi h \theta}
 \|_{\mathcal{S}}\, d\theta < \varepsilon$. -/
 theorem exists_lagWindow_neuralFieldProcess_op_integral_norm_literal_lt
@@ -433,8 +433,8 @@ theorem exists_lagWindow_neuralFieldProcess_op_integral_norm_literal_lt
   simpa only [spectralDensityOp_def, literalLagWindowSumOp_def, ← kernelCLM_sub,
     hilbertSchmidtNorm_kernelCLM] using hlt
 
-/-- **Theorem 3 on compact spatial domains** with continuous non-polynomial
-activation $\sigma$ (combining Proposition 1 and Theorem 3). -/
+/-- **Theorem 3.3 on compact spatial domains** with continuous non-polynomial
+activation $\sigma$ (combining Proposition A.1 and Theorem 3.3). -/
 theorem exists_lagWindow_neuralFieldProcess_integral_norm_lt_of_isCompact
     (hQ : IsCompact Q) [IsFiniteMeasure μ] (P : L2QProcess Q Ω μ)
     (h0 : IsMeanZeroWeaklyStationary P) (hP : SummableAutocovKernel P) (kind : ArchKind)
@@ -461,7 +461,7 @@ theorem exists_lagWindow_neuralFieldProcess_integral_norm_lt_of_isCompact
     (continuous_literalLagWindowSumKernel ω q₀ N'.toL2QProcess) hη_lt fun θ ↦ by
       rw [literalLagWindowSumKernel_scaleScores_inv_sqrt_two_pi]; exact hpt θ⟩
 
-/-- **Theorem 3 + Remark 1**: when $X_t$ is real-valued,
+/-- **Theorem 3.3 + Remark 3.1**: when $X_t$ is real-valued,
 the approximating `NeuralFieldProcess` can simultaneously be taken real-valued (real layers
 `N.g`, real scores `N.ξ`, and `IsRealValuedProcess N.toL2QProcess`) for both the normalized and
 literal unnormalized forms. -/
@@ -499,7 +499,7 @@ theorem exists_real_lagWindow_neuralFieldProcess_integral_norm_lt
       rw [literalLagWindowSumKernel_scaleScores_inv_sqrt_two_pi]; exact hpt θ
   exact ⟨⟨q₀, N, hq₀, hR1, hR2, hR3, h1⟩, ⟨q₀, N', hq₀, hR1', hR2', hR3', h2⟩⟩
 
-/-- **Theorem 3 along any admissible bandwidth sequence** $q_n \to \infty$,
+/-- **Theorem 3.3 along any admissible bandwidth sequence** $q_n \to \infty$,
 $q_n / n \to 0$ (`IsAdmissibleBandwidthSeq`): for sufficiently large $n$, both the normalized and
 literal unnormalized approximations hold with bandwidth $q_n$. -/
 theorem exists_lagWindow_neuralFieldProcess_along_bandwidth
@@ -528,7 +528,7 @@ theorem exists_lagWindow_neuralFieldProcess_along_bandwidth
       (Real.sqrt (2 * Real.pi))⁻¹).toL2QProcess) hη_lt fun θ ↦ by
       rw [literalLagWindowSumKernel_scaleScores_inv_sqrt_two_pi]; exact hpt θ⟩
 
-/-- **Remark 2 (, squared Hilbert-Schmidt norm variant)**:
+/-- **Remark 3.2 (squared Hilbert-Schmidt norm variant)**:
 $\int_{-\pi}^\pi \|f^X(\theta) - \hat{f}_{\omega, q}^{\mathfrak{X}}(\theta)\|_{\mathcal{S}}^2\,
 d\theta < \varepsilon$ (both normalized and literal unnormalized forms). -/
 theorem exists_lagWindow_neuralFieldProcess_integral_norm_sq_lt
@@ -557,7 +557,7 @@ theorem exists_lagWindow_neuralFieldProcess_integral_norm_sq_lt
       (continuous_literalLagWindowSumKernel ω q₀ N'.toL2QProcess) hη_sq fun θ ↦ by
         rw [literalLagWindowSumKernel_scaleScores_inv_sqrt_two_pi]; exact hpt θ⟩
 
-/-- **Remark 2 (, truncated-$C_h^X$ target variants for arbitrary $q$)**:
+/-- **Remark 3.2 (truncated-$C_h^X$ target variants for arbitrary $q$)**:
 replacing $f^X(\theta)$ by the finite lag-window sum of $P$, both the $L^1$-norm and squared-$L^2$
 distances (in both normalized and literal unnormalized forms) can be made $< \varepsilon$ for
 every bandwidth $q : \mathbb{N}$. -/
@@ -582,13 +582,12 @@ theorem exists_lagWindow_neuralFieldProcess_sub_lagWindow_lt
     exists_lag_sup_hilbertSchmidtNorm_sq_autocovOp_sub_lt hQ_meas hQ_fin P h0 hP hUA
   let r : ℝ := η / ((2 * (q : ℝ) + 1) + 1)
   have hr : 0 < r := by positivity
-  obtain ⟨M₀, hM₀⟩ := hlim (sq_pos_of_pos hr)
-  obtain ⟨L₀, hL₀⟩ := hM₀ M₀ le_rfl
+  obtain ⟨M₀, L₀, hML₀⟩ := hlim (sq_pos_of_pos hr)
   let N := N_fam M₀ L₀
   have hcov (h : ℤ) : ‖autocovKernel P h - autocovKernel N.toL2QProcess h‖ < r := by
     have hsq : ‖autocovKernel N.toL2QProcess h - autocovKernel P h‖ ^ 2 < r ^ 2 := by
       simpa only [autocovOp_def, ← kernelCLM_sub, hilbertSchmidtNorm_kernelCLM] using
-        (hL₀ L₀ le_rfl).1 h
+        (hML₀ M₀ le_rfl L₀ le_rfl).1 h
     rw [norm_sub_rev]; exact lt_of_pow_lt_pow_left₀ 2 hr.le hsq
   have hpt_lit (θ : ℝ) :
       ‖literalLagWindowSumKernel ω q P θ - literalLagWindowSumKernel ω q N.toL2QProcess θ‖ < η := by

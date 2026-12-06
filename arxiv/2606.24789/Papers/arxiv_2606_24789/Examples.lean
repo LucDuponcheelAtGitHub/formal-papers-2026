@@ -33,8 +33,10 @@ nontrivial 2-qubit entangled states.
 * `Papers.arxiv_2606_24789.example_high_det_and_zassenhaus`: Examples 1, 2, and 4
   (`zassenhausMinimize` recovers minimal word `YI`, `ucanTerm I (IY) (-YY) 1 true false = i YI`,
   and zero-left rows of `zassenhausElim` generate `(0, +XX, +XX)` and `(0, -YY, +YY)`).
-* `Papers.arxiv_2606_24789.example_stabilizer_finding`: Examples 3 & 5
-  (`findStabGensSingleChildRef` returns `[(2, ZZ)]` and `some (-YX)` generating
+* `Papers.arxiv_2606_24789.example_stabilizer_finding` and
+  `Papers.arxiv_2606_24789.example_stabilizer_finding_ref`: Examples 3 & 5
+  (`findStabGensSingleChildRef` returns `[(2, ZZ)]` and `some (-YX)`, and
+  `findStabGensSingleChild` inserts `-YX` into REF returning `[(0, -YX), (2, ZZ)]` generating
   `Stab(|00⟩ - i|11⟩)`).
 * `Papers.arxiv_2606_24789.maxReduced_nonvacuity_entangled`: joint non-vacuity of
   `IsMaxReduced` and `max_reduced_canonical` on entangled 2-qubit states with `|β| < 1` and
@@ -564,6 +566,48 @@ theorem example_stabilizer_finding :
   · rintro (⟨p, rfl, rfl⟩ | h)
     · exact Or.inl rfl
     · exact Or.inr h.symm
+
+/-- **Wrapped REF verification of Examples 3 & 5 (`main.tex` lines 737–743)**:
+`findStabGensSingleChild` wraps `findStabGensSingleChildRef` with `insertRefRow`, inserting `-YX`
+(leading column `0`) ahead of `(2, ZZ)` in `0` row multiplications to produce the strict REF
+generating list `[(0, -YX), (2, ZZ)]` for `Stab(|00⟩ - i |11⟩)`. -/
+theorem example_stabilizer_finding_ref :
+    let S₀ : List (Fin 2 × PauliOp (Fin 1)) := [(⟨1, by omega⟩, PauliWord.pZ.toPauliOp)]
+    let out := findStabGensSingleChild S₀ (-Complex.I) PauliWord.pX
+    out = [(⟨0, by omega⟩, consPauliOp 1 1 (PauliOp.negOne * PauliWord.pX.toPauliOp)),
+      (⟨2, by omega⟩, consPauliOp 0 1 PauliWord.pZ.toPauliOp)] ∧
+    findStabGensSingleChildInsertOps S₀ (-Complex.I) PauliWord.pX = 0 ∧
+    Subgroup.closure {P | ∃ p ∈ out, p.2 = P} =
+      stateStabilizer (shannonVec ketZeroOne ((⟨-Complex.I, PauliWord.pX⟩ : PauliLim 1).toLin
+        ketZeroOne)) := by
+  dsimp only
+  obtain ⟨h1, h2, hgen⟩ := example_stabilizer_finding
+  set q := consPauliOp 1 1 (PauliOp.negOne * PauliWord.pX.toPauliOp)
+  set r := consPauliOp 0 1 PauliWord.pZ.toPauliOp
+  have hlead_q : firstLeadingCol (PauliWord.ofPauliOp q).revbinZMod = some ⟨0, by omega⟩ := by
+    rw [firstLeadingCol_some_iff, isLeadingCol_iff]
+    refine ⟨?_, fun j hj ↦ absurd (Nat.not_lt_zero j.val) (not_not.mpr hj)⟩
+    rw [PauliWord.revbinZMod_apply]
+    simp [q, cons_xVec_one]
+  have hout : findStabGensSingleChild [(⟨1, by omega⟩, PauliWord.pZ.toPauliOp)] (-Complex.I)
+      PauliWord.pX = [(⟨0, by omega⟩, q), (⟨2, by omega⟩, r)] := by
+    rw [findStabGensSingleChild_of_some _ _ _ h2, h1]
+    exact insertRefRow_cons_of_lt _ _ _ _ hlead_q (by decide)
+  have hops : findStabGensSingleChildInsertOps [(⟨1, by omega⟩, PauliWord.pZ.toPauliOp)]
+      (-Complex.I) PauliWord.pX = 0 := by
+    rw [findStabGensSingleChildInsertOps_of_some _ _ _ h2, h1]
+    exact insertRefRowOps_cons_of_lt _ _ _ _ hlead_q (by decide)
+  refine ⟨hout, hops, ?_⟩
+  rw [hout, ← hgen]
+  congr 1
+  ext P
+  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, List.mem_cons,
+    List.not_mem_nil, or_false]
+  constructor
+  · rintro ⟨p, rfl | rfl, rfl⟩ <;> [exact Or.inr rfl; exact Or.inl rfl]
+  · rintro (rfl | rfl)
+    · exact ⟨_, Or.inr rfl, rfl⟩
+    · exact ⟨_, Or.inl rfl, rfl⟩
 
 /-- **Joint non-vacuity witness for `IsMaxReduced` and `max_reduced_canonical`**:
 On $n = 2$ qubits, for any total node order `ord`, the entangled state

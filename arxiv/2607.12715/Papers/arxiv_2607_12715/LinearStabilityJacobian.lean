@@ -21,15 +21,15 @@ import Mathlib.LinearAlgebra.Matrix.Block
 /-!
 # Spectral Decomposition and Fréchet Jacobian of Modified CGiSD
 
-Formalization of Section 2.2 Lemma 3 (`\label{FA_decomposed}`), the exact Fréchet derivative and
-block Jacobian of Modified CGiSD (`\eqref{M-GiSD}`), and characteristic polynomial / block
+Formalization of Section 2.2 Lemma 3 (`cas-sc-template.tex:454-459`), the exact Fréchet derivative
+and block Jacobian of Modified CGiSD (Eq. (15)), and characteristic polynomial / block
 eigenvalue formulas from Longjing Li, Guanghua Ji, and Zhen Xu, *Mass-Conserving Saddle Dynamics
 via Generalized Inner Product: Theory, Algorithms, and Applications* (`arXiv:2607.12715v1`,
 https://arxiv.org/abs/2607.12715v1).
 
 ## Main declarations
 
-All declarations live in `namespace Papers.«arxiv-2607.12715»`:
+All declarations live in `namespace Papers.arxiv_2607_12715`:
 
 * Spectral decomposition (Lemma 3): `aHessian_comp_massProj_eq_sum_outer`.
 * Modified CGiSD Jacobian & Fréchet derivative: `rankTwoAInnerCLM`, `wHessianApplyFDeriv`,
@@ -43,19 +43,19 @@ All declarations live in `namespace Papers.«arxiv-2607.12715»`:
 
 ## Source correspondence
 
-* Section 2.2, `\label{FA_decomposed}` (Lemma 3, eq. (457)):
+* Section 2.2, Lemma 3 (`cas-sc-template.tex:454-459`):
   `aHessian_comp_massProj_eq_sum_outer`.
-* Section 2.2, Jacobian of `\eqref{M-GiSD}` (eqs. (505)--(519)):
+* Section 2.2, Jacobian of Eq. (15) (`cas-sc-template.tex:505-519`):
   `wHessianApplyFDeriv`, `mgisdJacobianU`, `mgisdJacobianUV`, `mgisdJacobianVU`,
   `mgisdJacobianVDiag`, `mgisdJacobianVOff`, `mgisdJacobian`, `hasFDerivAt_mgisdField`.
-* Section 2.2, block spectrum of `J^*` (eqs. (526)--(541)):
+* Section 2.2, block spectrum of `J^*` (`cas-sc-template.tex:526-541`):
   `charpoly_mgisdJacobian_eq_of_aGrad_eq_zero`,
   `isHurwitzStable_mgisdJacobian_iff_of_aGrad_eq_zero`, `wMeanCLM_mgisdJacobianU_apply`,
   `mgisdJacobianU_apply_of_lt`, `mgisdJacobianU_apply_of_ge`, `mgisdJacobianVDiag_onesVec`,
   `mgisdJacobianVDiag_apply_of_le`, `mgisdJacobianVDiag_apply_of_gt`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -98,7 +98,7 @@ private theorem aInner_massProj_right {w : ι → ℝ}
     aInner w A hw_pos hw_sum hA u (massProj w x) = aInner w A hw_pos hw_sum hA u x := by
   rw [aInner_def, aInner_def, zeroMeanInvExt_apply, zeroMeanInvExt_apply]
   have hm : massProjRangeCLM w hw_sum (massProj w x) = massProjRangeCLM w hw_sum x :=
-    Subtype.ext (massProj_massProj hw_sum x)
+    Subtype.ext (by simp only [coe_massProjRangeCLM_apply, massProj_massProj hw_sum])
   rw [hm]
 
 private theorem aInner_onesVec_left {w : ι → ℝ}
@@ -137,6 +137,7 @@ theorem zeroMeanOrthonormalBasis_apply [Nonempty ι] {w : ι → ℝ}
     (hv_orth : ∀ i j, aInner w A hw_pos hw_sum hA (v i) (v j) = if i = j then 1 else 0)
     (i : Fin (Fintype.card ι - 1)) :
     (zeroMeanOrthonormalBasis hw_pos hw_sum hA hv_mem hv_orth i : EuclideanSpace ℝ ι) = v i := by
+  show (zeroMeanOrthonormalBasis hw_pos hw_sum hA hv_mem hv_orth i : EuclideanSpace ℝ ι) = v i
   simp [zeroMeanOrthonormalBasis, coe_basisOfLinearIndependentOfCardEqFinrank']
 
 private theorem sum_aInner_smul_eq_massProj [Nonempty ι] {w : ι → ℝ}
@@ -164,9 +165,10 @@ private theorem sum_aInner_smul_eq_massProj [Nonempty ι] {w : ι → ℝ}
     simp_rw [aInner_smul_right, hv_orth j, mul_ite, mul_one, mul_zero]; simp
   linarith
 
-/-- **Lemma 3 (`\label{FA_decomposed}`)**: if `v_1, ..., v_{d-1} ∈ zeroMeanSubspace w` form an
-`aInner`-orthonormal family of eigenvectors of `∇²_A F(u) P_h` with eigenvalues `λ_1, ..., λ_{d-1}`,
-then `∇²_A F(u) P_h x = ∑ i, (λ_i * ⟨v_i, x⟩_A) • v_i` for every `x : EuclideanSpace ℝ ι`. -/
+/-- **Lemma 3 (`cas-sc-template.tex:454-459`)**: if `v_1, ..., v_{d-1} ∈ zeroMeanSubspace w`
+form an `aInner`-orthonormal family of eigenvectors of `∇²_A F(u) P_h` with eigenvalues
+`λ_1, ..., λ_{d-1}`, then `∇²_A F(u) P_h x = ∑ i, (λ_i * ⟨v_i, x⟩_A) • v_i` for every
+`x : EuclideanSpace ℝ ι`. -/
 theorem aHessian_comp_massProj_eq_sum_outer [Nonempty ι] [DecidableEq ι] {w : ι → ℝ}
     {A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι} (hw_pos : ∀ i, 0 < w i)
     (hw_sum : ∑ i, w i = 1) (hA : IsMassConservingOperator w A) (F : EuclideanSpace ℝ ι → ℝ)
@@ -212,7 +214,7 @@ omit [DecidableEq ι] in
 theorem rankTwoAInnerCLM_apply (a b x : EuclideanSpace ℝ ι) :
     rankTwoAInnerCLM w A hw_pos hw_sum hA a b x =
       (2 : ℝ) • (aInner w A hw_pos hw_sum hA x b • a +
-        aInner w A hw_pos hw_sum hA a b • x) := rfl
+        aInner w A hw_pos hw_sum hA a b • x) := by rfl
 
 variable (F : EuclideanSpace ℝ ι → ℝ)
 
@@ -229,14 +231,14 @@ def wHessianApplyFDeriv (u y : EuclideanSpace ℝ ι) :
 theorem wHessianApplyFDeriv_def (u y δu : EuclideanSpace ℝ ι) :
     wHessianApplyFDeriv w F u y δu =
       WithLp.toLp 2 fun r ↦
-        fderiv ℝ (fderiv ℝ (fderiv ℝ F)) u δu y (EuclideanSpace.single r 1) / w r := rfl
+        fderiv ℝ (fderiv ℝ (fderiv ℝ F)) u δu y (EuclideanSpace.single r 1) / w r := by rfl
 
 @[simp, grind =]
 theorem wHessianApplyFDeriv_apply (u y δu : EuclideanSpace ℝ ι) (r : ι) :
     wHessianApplyFDeriv w F u y δu r =
-      fderiv ℝ (fderiv ℝ (fderiv ℝ F)) u δu y (EuclideanSpace.single r 1) / w r := rfl
+      fderiv ℝ (fderiv ℝ (fderiv ℝ F)) u δu y (EuclideanSpace.single r 1) / w r := by rfl
 
-/-- The `(u, u)` Jacobian block `J_u` of Modified CGiSD `\eqref{M-GiSD}` at `(u, v)`. -/
+/-- The `(u, u)` Jacobian block `J_u` of Modified CGiSD (Eq. (15)) at `(u, v)`. -/
 def mgisdJacobianU (μ : ℝ) {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι)
     (u : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι :=
   -(cgisdReflection w A hw_pos hw_sum hA v).comp (aHessian w A F u) -
@@ -246,16 +248,16 @@ theorem mgisdJacobianU_def (μ : ℝ) {k : ℕ} (v : Fin k → EuclideanSpace �
     (u δu : EuclideanSpace ℝ ι) :
     mgisdJacobianU w A hw_pos hw_sum hA F μ v u δu =
       -cgisdReflection w A hw_pos hw_sum hA v (aHessian w A F u δu) -
-        μ • wMeanCLM w δu • onesVec := rfl
+        μ • wMeanCLM w δu • onesVec := by rfl
 
 @[simp, grind =]
 theorem mgisdJacobianU_apply (μ : ℝ) {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι)
     (u δu : EuclideanSpace ℝ ι) :
     mgisdJacobianU w A hw_pos hw_sum hA F μ v u δu =
       -cgisdReflection w A hw_pos hw_sum hA v (aHessian w A F u δu) -
-        μ • wMeanCLM w δu • onesVec := rfl
+        μ • wMeanCLM w δu • onesVec := by rfl
 
-/-- The `(u, v_i)` Jacobian block `J_{u,i}` of Modified CGiSD `\eqref{M-GiSD}` at `(u, v)`. -/
+/-- The `(u, v_i)` Jacobian block `J_{u,i}` of Modified CGiSD (Eq. (15)) at `(u, v)`. -/
 def mgisdJacobianUV {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι)
     (u : EuclideanSpace ℝ ι) (i : Fin k) : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι :=
   rankTwoAInnerCLM w A hw_pos hw_sum hA (v i) (aGrad w A F u)
@@ -265,7 +267,7 @@ theorem mgisdJacobianUV_apply {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι)
     (u : EuclideanSpace ℝ ι) (i : Fin k) (δv : EuclideanSpace ℝ ι) :
     mgisdJacobianUV w A hw_pos hw_sum hA F v u i δv =
       (2 : ℝ) • (aInner w A hw_pos hw_sum hA δv (aGrad w A F u) • v i +
-        aInner w A hw_pos hw_sum hA (v i) (aGrad w A F u) • δv) := rfl
+        aInner w A hw_pos hw_sum hA (v i) (aGrad w A F u) • δv) := by rfl
 
 /-- At a constrained critical point `aGrad w A F u = 0`, every top-right block `J_{u,i}`
 vanishes. -/
@@ -276,7 +278,7 @@ theorem mgisdJacobianUV_eq_zero_of_aGrad_eq_zero {k : ℕ} (v : Fin k → Euclid
   rw [mgisdJacobianUV_apply, hgrad, aInner_zero_right, aInner_zero_right, zero_smul, zero_smul,
     add_zero, smul_zero, zero_apply]
 
-/-- The `(v_i, u)` Jacobian block of Modified CGiSD `\eqref{M-GiSD}` at `(u, v)`. -/
+/-- The `(v_i, u)` Jacobian block of Modified CGiSD (Eq. (15)) at `(u, v)`. -/
 def mgisdJacobianVU {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι)
     (u : EuclideanSpace ℝ ι) (i : Fin k) : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι :=
   (-cgisdVecProj w A hw_pos hw_sum hA v i).comp
@@ -287,9 +289,9 @@ theorem mgisdJacobianVU_apply {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι)
     (u : EuclideanSpace ℝ ι) (i : Fin k) (δu : EuclideanSpace ℝ ι) :
     mgisdJacobianVU w A hw_pos hw_sum hA F v u i δu =
       -cgisdVecProj w A hw_pos hw_sum hA v i
-        (A (wHessianApplyFDeriv w F u (massProj w (v i)) δu)) := rfl
+        (A (wHessianApplyFDeriv w F u (massProj w (v i)) δu)) := by rfl
 
-/-- The diagonal `(v_i, v_i)` Jacobian block `J_i` of Modified CGiSD `\eqref{M-GiSD}` at
+/-- The diagonal `(v_i, v_i)` Jacobian block `J_i` of Modified CGiSD (Eq. (15)) at
 `(u, v)`. -/
 def mgisdJacobianVDiag (u : EuclideanSpace ℝ ι) {k : ℕ} (v : Fin k → EuclideanSpace ℝ ι)
     (i : Fin k) : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι :=
@@ -310,7 +312,7 @@ theorem mgisdJacobianVDiag_apply (u : EuclideanSpace ℝ ι) {k : ℕ}
     mgisdJacobianVDiag w A hw_pos hw_sum hA F u v i δv =
       -cgisdVecProj w A hw_pos hw_sum hA v i (aHessian w A F u (massProj w δv)) +
         aInner w A hw_pos hw_sum hA (v i) (aHessian w A F u (massProj w (v i))) • δv +
-        aInner w A hw_pos hw_sum hA δv (aHessian w A F u (massProj w (v i))) • v i := rfl
+        aInner w A hw_pos hw_sum hA δv (aHessian w A F u (massProj w (v i))) • v i := by rfl
 
 /-- The off-diagonal `(v_i, v_j)` Jacobian block `J_{i,j}` (`j < i`) of Modified CGiSD at
 `(u, v)`. -/
@@ -334,7 +336,7 @@ theorem mgisdJacobianVOff_apply_of_ge (u : EuclideanSpace ℝ ι) {k : ℕ}
     mgisdJacobianVOff w A hw_pos hw_sum hA F u v i j δv = 0 := by
   simp [mgisdJacobianVOff, not_lt.mpr hj]
 
-/-- The full Jacobian operator `J(u, v)` of Modified CGiSD `\eqref{M-GiSD}` on
+/-- The full Jacobian operator `J(u, v)` of Modified CGiSD (Eq. (15)) on
 `EuclideanSpace ℝ ι × (Fin k → EuclideanSpace ℝ ι)`. -/
 def mgisdJacobian (μ : ℝ) (k : ℕ) (u : EuclideanSpace ℝ ι) (v : Fin k → EuclideanSpace ℝ ι) :
     (EuclideanSpace ℝ ι × (Fin k → EuclideanSpace ℝ ι)) →L[ℝ]
@@ -369,7 +371,7 @@ theorem mgisdJacobian_apply (μ : ℝ) (k : ℕ) (u : EuclideanSpace ℝ ι)
         ∑ i, mgisdJacobianUV w A hw_pos hw_sum hA F v u i (δv i),
        fun i ↦ mgisdJacobianVU w A hw_pos hw_sum hA F v u i δu +
         mgisdJacobianVDiag w A hw_pos hw_sum hA F u v i (δv i) +
-        ∑ j ∈ Finset.Iio i, mgisdJacobianVOff w A hw_pos hw_sum hA F u v i j (δv j)) := rfl
+        ∑ j ∈ Finset.Iio i, mgisdJacobianVOff w A hw_pos hw_sum hA F u v i j (δv j)) := by rfl
 
 end JacobianDefs
 
@@ -446,7 +448,13 @@ private theorem hasFDerivAt_aHessian {F : EuclideanSpace ℝ ι → ℝ} {u₀ :
            hvec, map_smul] } :
       (EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι →L[ℝ] ℝ) →ₗ[ℝ]
         (EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι)).toContinuousLinearMap
-  exact ⟨_, liftCLM.hasFDerivAt.comp u₀ hfd2, fun δu y ↦ rfl⟩
+  refine ⟨_, (liftCLM.hasFDerivAt.comp u₀ hfd2).congr_of_eventuallyEq
+    (Filter.Eventually.of_forall fun z ↦ ?_), fun δu y ↦ ?_⟩
+  · ext1 y
+    rw [Function.comp_apply, aHessian_apply, wHessian_def]
+    rfl
+  · simp only [ContinuousLinearMap.comp_apply, liftCLM, wHessianApplyFDeriv_def,
+      LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk]
 
 private theorem hasFDerivAt_mgisdUField {F : EuclideanSpace ℝ ι → ℝ} (μ m₀ : ℝ) (k : ℕ)
     {u₀ : EuclideanSpace ℝ ι} (hF : ContDiffAt ℝ 3 F u₀) (v₀ : Fin k → EuclideanSpace ℝ ι) :
@@ -578,15 +586,17 @@ private theorem hasFDerivAt_mgisdVField {F : EuclideanSpace ℝ ι → ℝ} (μ 
         simp [Finset.mem_Iio.mp hj, rankTwoAInnerCLM_apply]
     rw [hcongr, Finset.sum_add_distrib]; module
 
-/-- **Exact Fréchet differentiability of Modified CGiSD `\eqref{M-GiSD}`**: for any `C³` functional
+/-- **Exact Fréchet differentiability of Modified CGiSD (Eq. (15))**: for any `C³` functional
 `F` at `u₀`, `mgisdField` has Fréchet derivative `mgisdJacobian` at `(u₀, v₀)`. -/
 theorem hasFDerivAt_mgisdField {F : EuclideanSpace ℝ ι → ℝ} (μ m₀ : ℝ) (k : ℕ)
     {u₀ : EuclideanSpace ℝ ι} (hF : ContDiffAt ℝ 3 F u₀) (v₀ : Fin k → EuclideanSpace ℝ ι) :
     HasFDerivAt (mgisdField w A hw_pos hw_sum hA F μ m₀ k)
-      (mgisdJacobian w A hw_pos hw_sum hA F μ k u₀ v₀) (u₀, v₀) :=
-  ((hasFDerivAt_mgisdUField hw_pos hw_sum hA μ m₀ k hF v₀).prodMk
+      (mgisdJacobian w A hw_pos hw_sum hA F μ k u₀ v₀) (u₀, v₀) := by
+  refine (((hasFDerivAt_mgisdUField hw_pos hw_sum hA μ m₀ k hF v₀).prodMk
     (hasFDerivAt_pi.mpr fun i ↦ hasFDerivAt_mgisdVField hw_pos hw_sum hA μ k hF v₀ i)).congr_fderiv
-    (ContinuousLinearMap.ext fun _ ↦ rfl)
+    (ContinuousLinearMap.ext fun _ ↦ rfl)).congr_of_eventuallyEq
+    (Filter.Eventually.of_forall fun ⟨u, v⟩ ↦ ?_)
+  exact mgisdField_apply w A hw_pos hw_sum hA F μ m₀ k u v
 
 end JacobianFDeriv
 

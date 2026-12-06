@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,10 +28,9 @@ This module defines Henkin sets, regular sets, and regular Henkin sets of senten
 ## Source correspondence
 
 `QLETF+.tex`:
-- **Section 4.4** (`\label{sec.compl.qf}`, lines 2666–2793):
-  - **Definition 4.14** (`\label{def.henkinset}`): `IsHenkinSet`, `IsRegularSet`,
-    `IsRegularHenkinSet`.
-  - **Lemma 4.15** (`\label{lema.semantico}`): `IsRegularHenkinSet.mem_*` items `(1)–(18)`.
+- **Section 4.4** (lines 2666–2793):
+  - **Definition 4.14**: `IsHenkinSet`, `IsRegularSet`, `IsRegularHenkinSet`.
+  - **Lemma 4.15**: `IsRegularHenkinSet.mem_*` items `(1)–(18)`.
 -/
 
 universe u v
@@ -40,7 +39,7 @@ namespace Papers.arxiv_2604_18526
 
 open FirstOrder
 
-@[expose] public section
+public section
 
 section RegularHenkin
 variable {L : Language.{u, v}}
@@ -48,7 +47,7 @@ variable {L : Language.{u, v}}
 /-- A set of sentences `Δ ⊆ Sent(L)` is a *Henkin set* (**Definition 4.14**) when existential
 derivability coincides with derivability of some constant witness and universal derivability
 coincides with derivability of every constant instance. -/
-def IsHenkinSet (Δ : Set (QFormula L)) : Prop :=
+@[expose] def IsHenkinSet (Δ : Set (QFormula L)) : Prop :=
   (∀ B ∈ Δ, B.IsSent) ∧
   (∀ {x : ℕ} {B : QFormula L}, (B.ex x).IsSent →
     (NDQF Δ (B.ex x) ↔ ∃ c : L.Constants, NDQF Δ (B.substConst x c))) ∧
@@ -71,7 +70,7 @@ theorem isHenkinSet_iff (Δ : Set (QFormula L)) :
 
 /-- A set of sentences `Δ ⊆ Sent(L)` is a *regular set* (**Definition 4.14**) when it is
 non-trivial, closed under `NDQF`, and disjunctive. -/
-def IsRegularSet (Δ : Set (QFormula L)) : Prop :=
+@[expose] def IsRegularSet (Δ : Set (QFormula L)) : Prop :=
   (∀ B ∈ Δ, B.IsSent) ∧ (∃ A : QFormula L, A.IsSent ∧ ¬NDQF Δ A) ∧
   (∀ {A : QFormula L}, NDQF Δ A → A ∈ Δ) ∧
   (∀ {A B : QFormula L}, NDQF Δ (A.or B) → NDQF Δ A ∨ NDQF Δ B)
@@ -87,7 +86,7 @@ theorem isRegularSet_iff (Δ : Set (QFormula L)) :
       (∀ {A B : QFormula L}, NDQF Δ (A.or B) → NDQF Δ A ∨ NDQF Δ B) := Iff.rfl
 
 /-- A set `Δ` of sentences is a *regular Henkin set* when it is both regular and a Henkin set. -/
-def IsRegularHenkinSet (Δ : Set (QFormula L)) : Prop :=
+@[expose] def IsRegularHenkinSet (Δ : Set (QFormula L)) : Prop :=
   IsRegularSet Δ ∧ IsHenkinSet Δ
 
 theorem isRegularHenkinSet_def (Δ : Set (QFormula L)) :

@@ -12,11 +12,11 @@ module
 
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Order.Interval.Finset.Nat
 public import PaperLib.LinearAlgebra.FiniteDimensional.GaussianBinomial
 public import PaperLib.LinearAlgebra.FiniteDimensional.MatrixRankCount
+import Mathlib.Data.ZMod.Basic
 import PaperLib.LinearAlgebra.FiniteDimensional.SubspaceCount
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -36,7 +36,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Second-Moment and Chebyshev Bound for Random Matrix Rank-Metric Codes
 
-This module formalizes the second-moment and Chebyshev argument from Section 5 (Equation (17)) of
+This module formalizes the second-moment and Chebyshev argument from Section 5 (Eq. (21)) of
 Alfarano, Pratihar, and Vinçotte (`arXiv:2610.03460v1`).
 
 Over a finite field `F` of cardinality `q = |F|`, let `U` be drawn uniformly at random from the
@@ -58,13 +58,14 @@ let `X = hitCount U r = |U ∩ B_r|`. Under standard Lean axioms we prove:
 
 namespace Papers.arxiv_2610_03460
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
 /-! ### Core definitions -/
 
 /-- The Grassmannian of all `K`-dimensional `F`-subspaces of `F^{m × n}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def grassmannian (F : Type*) [Field F] [Fintype F] (m n K : ℕ) :
     Finset (Submodule F (Matrix (Fin m) (Fin n) F)) :=
   let _ := Classical.decEq (Submodule F (Matrix (Fin m) (Fin n) F))
@@ -74,7 +75,7 @@ theorem grassmannian_def (F : Type*) [Field F] [Fintype F] (m n K : ℕ) :
     grassmannian F m n K =
       let _ := Classical.decEq (Submodule F (Matrix (Fin m) (Fin n) F))
       Finset.univ.filter fun U : Submodule F (Matrix (Fin m) (Fin n) F) =>
-        Module.finrank F U = K :=
+        Module.finrank F U = K := by
   rfl
 
 @[simp]
@@ -85,6 +86,7 @@ theorem mem_grassmannian {F : Type*} [Field F] [Fintype F] {m n K : ℕ}
   simp [grassmannian]
 
 /-- The punctured rank ball `B_r = { M ∈ F^{m × n} | M ≠ 0 ∧ rk(M) ≤ r }`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rankBall (F : Type*) [Field F] [Fintype F] (m n r : ℕ) :
     Finset (Matrix (Fin m) (Fin n) F) :=
   let _ := Classical.decEq (Matrix (Fin m) (Fin n) F)
@@ -93,7 +95,7 @@ noncomputable def rankBall (F : Type*) [Field F] [Fintype F] (m n r : ℕ) :
 theorem rankBall_def (F : Type*) [Field F] [Fintype F] (m n r : ℕ) :
     rankBall F m n r =
       let _ := Classical.decEq (Matrix (Fin m) (Fin n) F)
-      Finset.univ.filter fun M : Matrix (Fin m) (Fin n) F => M ≠ 0 ∧ M.rank ≤ r :=
+      Finset.univ.filter fun M : Matrix (Fin m) (Fin n) F => M ≠ 0 ∧ M.rank ≤ r := by
   rfl
 
 @[simp]
@@ -104,6 +106,7 @@ theorem mem_rankBall {F : Type*} [Field F] [Fintype F] {m n r : ℕ}
   simp [rankBall]
 
 /-- The hit count `X(U) = |U ∩ B_r|` of nonzero matrices of rank at most `r` in a code `U`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hitCount {F : Type*} [Field F] [Fintype F] {m n : ℕ}
     (U : Submodule F (Matrix (Fin m) (Fin n) F)) (r : ℕ) : ℕ :=
   let _ : DecidablePred (· ∈ U) := Classical.decPred _
@@ -113,10 +116,11 @@ theorem hitCount_def {F : Type*} [Field F] [Fintype F] {m n : ℕ}
     (U : Submodule F (Matrix (Fin m) (Fin n) F)) (r : ℕ) :
     hitCount U r =
       let _ : DecidablePred (· ∈ U) := Classical.decPred _
-      ((rankBall F m n r).filter (· ∈ U)).card :=
+      ((rankBall F m n r).filter (· ∈ U)).card := by
   rfl
 
 /-- The uniform expectation `𝔼[X]` of `hitCount U r` over `U ∈ grassmannian F m n K`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expectedHitCount (F : Type*) [Field F] [Fintype F] (m n K r : ℕ) : ℝ :=
   (∑ U ∈ grassmannian F m n K, (hitCount U r : ℝ)) / ((grassmannian F m n K).card : ℝ)
 
@@ -126,6 +130,7 @@ theorem expectedHitCount_def (F : Type*) [Field F] [Fintype F] (m n K r : ℕ) :
   rfl
 
 /-- The uniform variance `Var(X) = 𝔼[(X - 𝔼[X])^2]` over `U ∈ grassmannian F m n K`. -/
+@[nolint defsWithUnderscore]
 noncomputable def varianceHitCount (F : Type*) [Field F] [Fintype F] (m n K r : ℕ) : ℝ :=
   (∑ U ∈ grassmannian F m n K, ((hitCount U r : ℝ) - expectedHitCount F m n K r) ^ 2) /
     ((grassmannian F m n K).card : ℝ)
@@ -136,6 +141,7 @@ theorem varianceHitCount_def (F : Type*) [Field F] [Fintype F] (m n K r : ℕ) :
         ((grassmannian F m n K).card : ℝ) := by rfl
 
 /-- The uniform probability `Pr[X = 0]` over `U ∈ grassmannian F m n K`. -/
+@[nolint defsWithUnderscore]
 noncomputable def probZeroHit (F : Type*) [Field F] [Fintype F] (m n K r : ℕ) : ℝ :=
   let _ : DecidablePred (fun U : Submodule F (Matrix (Fin m) (Fin n) F) => hitCount U r = 0) :=
     Classical.decPred _
@@ -148,7 +154,7 @@ theorem probZeroHit_def (F : Type*) [Field F] [Fintype F] (m n K r : ℕ) :
           (fun U : Submodule F (Matrix (Fin m) (Fin n) F) => hitCount U r = 0) :=
         Classical.decPred _
       (((grassmannian F m n K).filter fun U => hitCount U r = 0).card : ℝ) /
-        ((grassmannian F m n K).card : ℝ) :=
+        ((grassmannian F m n K).card : ℝ) := by
   rfl
 
 /-! ### Grassmannian counting and Gaussian binomial identities -/
@@ -596,9 +602,9 @@ theorem varianceHitCount_le (F : Type*) [Field F] [Fintype F] (m n K r : ℕ)
   rw [varianceHitCount_eq_second_moment_sub_sq hKmn]
   linarith
 
-/-! ### Chebyshev bound (Equation (17)) -/
+/-! ### Chebyshev bound (Eq. (21)) -/
 
-/-- Equation (17) (`eq:chebyshev`): Chebyshev's inequality for the probability that a uniformly
+/-- **Eq. (21)**: Chebyshev's inequality for the probability that a uniformly
 random `K`-dimensional matrix code `U ≤ F^{m × n}` contains no nonzero matrix of rank at most `r`,
 combined with the variance bound `Var(X) ≤ (q - 1) * 𝔼[X]`:
 `Pr[X = 0] ≤ Var(X) / 𝔼[X]^2 ≤ (q - 1) / 𝔼[X]`. -/
@@ -645,7 +651,7 @@ theorem probZeroHit_le_chebyshev (F : Type*) [Field F] [Fintype F] (m n K r : �
       _ = ((Fintype.card F : ℝ) - 1) / expectedHitCount F m n K r := by
           field_simp [hμ.ne']
 
-/-- Direct upper bound `Pr[X = 0] ≤ (q - 1) / 𝔼[X]` from Equation (17). -/
+/-- Direct upper bound `Pr[X = 0] ≤ (q - 1) / 𝔼[X]` from Eq. (21). -/
 theorem probZeroHit_le (F : Type*) [Field F] [Fintype F] (m n K r : ℕ)
     (hK1 : 1 ≤ K) (hKmn : K ≤ m * n) (hμ : 0 < expectedHitCount F m n K r) :
     probZeroHit F m n K r ≤ ((Fintype.card F : ℝ) - 1) / expectedHitCount F m n K r :=

@@ -65,7 +65,7 @@ for `arXiv:2603.12713`, inside `namespace Papers.arxiv_2603_12713`.
   `monotone_of_reducedField_pos`, `antitone_of_reducedField_neg`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_12713
 

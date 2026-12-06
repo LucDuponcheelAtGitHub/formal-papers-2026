@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,13 +27,13 @@ centered-row-sum Onsager remainders, and the polynomial approximation error $c$.
 ## Main declarations
 
 - `Papers.arxiv_2604_25535.ampZIter_sub_ampXIter_succ_succ_step`: Onsager inductive step
-  for $\|z^{l+2} - x^{l+2}\|_n^2 \mathbf{1}_{\{\|W\| \le C_W\}}$ (`\eqref{ons}`).
+  for $\|z^{l+2} - x^{l+2}\|_n^2 \mathbf{1}_{\{\|W\| \le C_W\}}$ (Equation (26)).
 
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`, Section 2.2, Proof of
-  Lemma 17 (`\label{z-x}`, `\eqref{ons}`, `article.tex`, lines 1828--1902).
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`, Section 2.3, Proof of
+  Lemma 17 (Equation (26), `arxiv.tex`, lines 1938--2012).
 
 ## Formalization Notes
 
@@ -47,7 +47,7 @@ namespace Papers.arxiv_2604_25535
 open MeasureTheory ProbabilityTheory Filter Matrix
 open scoped Topology ENNReal NNReal BigOperators
 
-/-- One-step Onsager inequality for Lemma 17 (`\label{z-x}`, `\eqref{ons}`): given inductive
+/-- One-step Onsager inequality for Lemma 17 (Equation (26)): given inductive
 bounds `b₁` and `b₀` at steps `l + 1` and `l` on the bounded-norm event
 `{spectralNorm (W n ω) ≤ C_W}` and Onsager remainder bounds `≤ ε₁ / 8`,
 $\mathbb{E}[\|z^{l+2} - x^{l+2}\|_n^2 \mathbf{1}_{\mathcal{E}}] \le

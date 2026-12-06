@@ -53,9 +53,9 @@ This module establishes the foundational geometric objects on the cotangent bund
 
 - `ReebCosy.tex` (`arXiv:2607.17407v2`):
   - Section 2 (lines 186–246): kinetic energy `K` and fiberwise linear momentum functions.
-  - Section 3 (`\label{sec2}`, lines 293–394): bundle maps
+  - Section 3 (lines 293–394): bundle maps
     over the identity, semi-basic `1`-forms, fouling maps, basic/linear functions, and `L_Ψ`.
-  - Section 4 (`\label{sec3}`, lines 488–580): mechanical Hamiltonian functions and
+  - Section 4 (lines 488–580): mechanical Hamiltonian functions and
     semi-Riemannian musical isomorphisms / dual metric.
 -/
 

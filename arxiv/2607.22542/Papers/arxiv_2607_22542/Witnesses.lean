@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thieu Khang Nguyen, Thu Huong Dang,
    Truong-Son Hy, "A Hybrid Matheuristic Framework for the Chinese Postman Problem with
-   Load-Dependent Costs", arXiv:2607.22542, https://arxiv.org/abs/2607.22542. Original paper
+   Load-Dependent Costs", arXiv:2607.22542v1, https://arxiv.org/abs/2607.22542. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ segmented tours on 3-vertex path, 3-vertex triangle (`K_3`), and 5-vertex 6-edge
 corresponding to Sections 2.1–2.3 and Section 3 of Thieu Khang Nguyen, Thu Huong Dang, and
 Truong-Son Hy,
 *"A Hybrid Matheuristic Framework for the Chinese Postman Problem with Load-Dependent Costs"*
-(`arXiv:2607.22542`, `main.tex`).
+(`arXiv:2607.22542v1`, `main.tex`).
 
 ## Main declarations
 
@@ -49,13 +49,14 @@ None in this module; see `README.md#formalization-notes` for compiled source dis
 Sections 2.2–2.3.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_22542
 
 section ConcreteInstances
 
 /-- The 3-vertex path graph `0 - 1 - 2` on `Fin 3`. -/
+@[expose]
 def pathThreeGraph : SimpleGraph (Fin 3) where
   Adj u v := (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1)
   symm := ⟨by omega⟩
@@ -86,10 +87,12 @@ theorem pathThreeGraph_connected : pathThreeGraph.Connected :=
 theorem pathThreeGraph_edgeFinset_card : pathThreeGraph.edgeFinset.card = 2 := by decide
 
 /-- Edge length function for `pathThreeInstance`. -/
+@[expose]
 noncomputable def pathThreeLen (e : Sym2 (Fin 3)) : ℝ :=
   if e = s(0, 1) then 3 else if e = s(1, 2) then 5 else 0
 
 /-- Edge demand function for `pathThreeInstance`. -/
+@[expose]
 noncomputable def pathThreeDemand (e : Sym2 (Fin 3)) : ℝ :=
   if e = s(0, 1) then 2 else if e = s(1, 2) then 4 else 0
 
@@ -98,6 +101,7 @@ lemma pathThreeDemand_def (e : Sym2 (Fin 3)) :
 
 /-- Concrete CPP-LC instance on `pathThreeGraph` with depot `0`, curb weight `1`, edge `s(0, 1)`
 of length `3` and demand `2`, and edge `s(1, 2)` of length `5` and demand `4`. -/
+@[expose]
 noncomputable def pathThreeInstance : CppLcInstance pathThreeGraph where
   depot := 0; len := pathThreeLen; demand := pathThreeDemand; curbWeight := 1
   len_nonneg _ _ := by rw [pathThreeLen]; split_ifs <;> norm_num
@@ -146,6 +150,7 @@ theorem pathThreeInstance_walkCost_pathThreeTour :
     ↓reduceIte]; norm_num
 
 /-- Complete triangle graph `K₃` on `Fin 3`. -/
+@[expose]
 def triangleGraph : SimpleGraph (Fin 3) := ⊤
 
 lemma triangleGraph_def : triangleGraph = (⊤ : SimpleGraph (Fin 3)) := rfl
@@ -158,15 +163,18 @@ theorem triangleGraph_connected : triangleGraph.Connected :=
   SimpleGraph.Connected.mk fun _ _ ↦ SimpleGraph.reachable_top
 
 /-- Edge length function for `triangleInstance`. -/
+@[expose]
 noncomputable def triangleLen (e : Sym2 (Fin 3)) : ℝ :=
   if e = s(0, 1) then 2 else if e = s(1, 2) then 3 else if e = s(0, 2) then 10 else 0
 
 /-- Edge demand function for `triangleInstance`. -/
+@[expose]
 noncomputable def triangleDemand (e : Sym2 (Fin 3)) : ℝ :=
   if e = s(0, 1) then 3 else if e = s(1, 2) then 1 else if e = s(0, 2) then 2 else 0
 
 /-- Concrete non-uniform CPP-LC instance on `triangleGraph` where the shortest path `0 - 1 - 2`
 of length `5` is strictly shorter than the direct edge length `10` on `s(0, 2)`. -/
+@[expose]
 noncomputable def triangleInstance : CppLcInstance triangleGraph where
   depot := 0; len := triangleLen; demand := triangleDemand; curbWeight := 1
   len_nonneg _ _ := by rw [triangleLen]; split_ifs <;> norm_num
@@ -229,11 +237,13 @@ theorem triangleInstance_shortestDist_zero_two : triangleInstance.shortestDist 0
 
 /-- Edge set of the 5-vertex, 6-edge graph (`{0,1}, {0,4}, {2,1}, {1,3}, {4,3}, {2,3}` in
 0-indexed coordinates). -/
+@[expose]
 def fiveVertexEdges : Finset (Sym2 (Fin 5)) :=
   {s(0, 1), s(0, 4), s(1, 2), s(1, 3), s(3, 4), s(2, 3)}
 
 /-- The 5-vertex, 6-edge undirected graph on `Fin 5` matching `{0,1}, {0,4}, {2,1}, {1,3},
 {4,3}, {2,3}`. -/
+@[expose]
 def fiveVertexGraph : SimpleGraph (Fin 5) where
   Adj u v := s(u, v) ∈ fiveVertexEdges
   symm := ⟨fun u v h ↦ by simpa [Sym2.eq_swap] using h⟩
@@ -267,17 +277,20 @@ theorem fiveVertexGraph_edgeFinset_eq : fiveVertexGraph.edgeFinset = fiveVertexE
 theorem fiveVertexGraph_edgeFinset_card : fiveVertexGraph.edgeFinset.card = 6 := by decide
 
 /-- Edge length function for `fiveVertexInstance`. -/
+@[expose]
 noncomputable def fiveVertexLen (e : Sym2 (Fin 5)) : ℝ :=
   if e = s(0, 1) then 2 else if e = s(0, 4) then 3 else if e = s(1, 2) then 4
   else if e = s(1, 3) then 5 else if e = s(2, 3) then 1 else if e = s(3, 4) then 3 else 0
 
 /-- Edge demand function for `fiveVertexInstance`. -/
+@[expose]
 noncomputable def fiveVertexDemand (e : Sym2 (Fin 5)) : ℝ :=
   if e = s(0, 1) then 4 else if e = s(0, 4) then 2 else if e = s(1, 2) then 6
   else if e = s(1, 3) then 2 else if e = s(2, 3) then 4 else if e = s(3, 4) then 2 else 0
 
 /-- Concrete non-degenerate CPP-LC instance on `fiveVertexGraph` with depot `0` and curb weight
 `1`. -/
+@[expose]
 noncomputable def fiveVertexInstance : CppLcInstance fiveVertexGraph where
   depot := 0; len := fiveVertexLen; demand := fiveVertexDemand; curbWeight := 1
   len_nonneg _ _ := by rw [fiveVertexLen]; split_ifs <;> norm_num
@@ -390,5 +403,13 @@ noncomputable def fiveVertexSegmentedTour :
       | (have hk6 : k + 6 < 6 := fiveVertexGraph_edgeFinset_card ▸ hk; omega)
 
 end ConcreteInstances
+
+attribute [nolint defsWithUnderscore]
+  pathThreeGraph instDecidableRelPathThreeGraphAdj pathThreeLen pathThreeDemand
+  pathThreeInstance pathThreeTour triangleGraph instDecidableRelTriangleGraphAdj
+  triangleLen triangleDemand triangleInstance triangleTour fiveVertexEdges
+  fiveVertexGraph instDecidableRelFiveVertexGraphAdj fiveVertexLen fiveVertexDemand
+  fiveVertexInstance fiveVertexTour fiveVertexServiceDart fiveVertexDeadhead
+  fiveVertexSegmentedTour
 
 end Papers.arxiv_2607_22542

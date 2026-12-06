@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.Ring
-import all Papers.arxiv_2601_11844.PrecodingScheme
+import Papers.arxiv_2601_11844.PrecodingScheme
 
 /-!
 # Verified Jacobian Algebraic Independence for $5 \le \mathsf{K} \le 15$
@@ -42,7 +42,7 @@ $\mathbb{Z} \hookrightarrow \mathrm{Frac}(R)$.
 ## Source correspondence
 
 In `isit2026_ver7.tex` (`arXiv:2601.11844v1`):
-- Section IV-B, `\label{sec:scheme}` (line 469, algebraic independence for
+- Section IV-B (`isit2026_ver7.tex:469`, algebraic independence for
   $6 \le \mathsf{K} \le 15$, combined with $\mathsf{K} = 5$ in Section IV-C):
   `algebraicIndependent_effectiveChannelPoly_over`, `algebraicIndependent_effectiveChannelPoly`.
 

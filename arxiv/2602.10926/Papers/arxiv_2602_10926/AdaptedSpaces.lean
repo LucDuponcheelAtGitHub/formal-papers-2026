@@ -41,12 +41,12 @@ analysis to algebra and back* (`arXiv:2602.10926v1`), proved under standard Lean
 
 * `2026-02-10_MomenteOperators.tex` (`arXiv:2602.10926v1`,
   Ch. 2, §§2.1–2.2, lines 900–1050):
-  `\label{dfn:cV+}`, `\label{dfn:dominate}`, `\label{lem:adapted}`, `\label{dfn:adaptedSpace}`,
-  `\label{lem:adaptedCompact}`, polynomial adapted space example (`\label{prob:adaptedPolynomials}`,
-  lines 993–1001), `\label{thm:basicrepresentation}`.
+  Definition 15, Definition 16, Lemma 17, Definition 18,
+  Lemma 19, polynomial adapted space example (Ch. 2, Problem 3,
+  lines 993–1001), Basic Representation Theorem 21.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_10926
 
@@ -57,6 +57,7 @@ section PositiveConesAndAdaptedSpaces
 
 /-- The positive cone $\mathcal{V}_+ := \{f \in \mathcal{V} \mid f \ge 0\}$ of a real vector
 subspace $\mathcal{V}$ of real-valued functions on $X$. -/
+@[nolint defsWithUnderscore]
 def nonnegCone {X : Type*} (V : Submodule ℝ (X → ℝ)) : PointedCone ℝ (X → ℝ) where
   carrier := {f | f ∈ V ∧ 0 ≤ f}
   zero_mem' := ⟨V.zero_mem, le_rfl⟩
@@ -65,10 +66,11 @@ def nonnegCone {X : Type*} (V : Submodule ℝ (X → ℝ)) : PointedCone ℝ (X 
 
 @[simp, grind =]
 theorem mem_nonnegCone_iff {X : Type*} {V : Submodule ℝ (X → ℝ)} {f : X → ℝ} :
-    f ∈ nonnegCone V ↔ f ∈ V ∧ ∀ x : X, 0 ≤ f x := Iff.rfl
+    f ∈ nonnegCone V ↔ f ∈ V ∧ ∀ x : X, 0 ≤ f x := by exact Iff.rfl
 
 /-- The positive cone $E_+ := \{f \in E \mid f \ge 0\}$ of a real subspace
 $E \subseteq C(X, \mathbb{R})$ of continuous functions. -/
+@[expose, nolint defsWithUnderscore]
 def continuousNonnegCone {X : Type*} [TopologicalSpace X] (E : Submodule ℝ C(X, ℝ)) :
     PointedCone ℝ C(X, ℝ) where
   carrier := {f | f ∈ E ∧ 0 ≤ f}
@@ -79,22 +81,24 @@ def continuousNonnegCone {X : Type*} [TopologicalSpace X] (E : Submodule ℝ C(X
 @[simp, grind =]
 theorem mem_continuousNonnegCone_iff {X : Type*} [TopologicalSpace X]
     {E : Submodule ℝ C(X, ℝ)} {f : C(X, ℝ)} :
-    f ∈ continuousNonnegCone E ↔ f ∈ E ∧ ∀ x : X, 0 ≤ f x := Iff.rfl
+    f ∈ continuousNonnegCone E ↔ f ∈ E ∧ ∀ x : X, 0 ≤ f x := by exact Iff.rfl
 
 /-- Domination relation on nonnegative continuous functions: $f$ dominates $g$ if $f, g \ge 0$ and
 for every $\varepsilon > 0$ there exists $h_\varepsilon \in C_c(X, \mathbb{R})$ with
 $g \le \varepsilon f + h_\varepsilon$. -/
+@[expose, nolint defsWithUnderscore]
 def Dominates {X : Type*} [TopologicalSpace X] (f g : C(X, ℝ)) : Prop :=
   0 ≤ f ∧ 0 ≤ g ∧ ∀ ε : ℝ, 0 < ε → ∃ h : C_c(X, ℝ), g ≤ ε • f + h.toContinuousMap
 
 theorem dominates_def {X : Type*} [TopologicalSpace X] (f g : C(X, ℝ)) :
     Dominates f g =
-      (0 ≤ f ∧ 0 ≤ g ∧ ∀ ε : ℝ, 0 < ε → ∃ h : C_c(X, ℝ), g ≤ ε • f + h.toContinuousMap) := rfl
+      (0 ≤ f ∧ 0 ≤ g ∧ ∀ ε : ℝ, 0 < ε → ∃ h : C_c(X, ℝ), g ≤ ε • f + h.toContinuousMap) := by rfl
 
 @[simp, grind =]
 theorem dominates_iff {X : Type*} [TopologicalSpace X] {f g : C(X, ℝ)} :
     Dominates f g ↔
-      0 ≤ f ∧ 0 ≤ g ∧ ∀ ε : ℝ, 0 < ε → ∃ h : C_c(X, ℝ), g ≤ ε • f + h.toContinuousMap := Iff.rfl
+      0 ≤ f ∧ 0 ≤ g ∧ ∀ ε : ℝ, 0 < ε → ∃ h : C_c(X, ℝ), g ≤ ε • f + h.toContinuousMap :=
+        by exact Iff.rfl
 
 /-- Domination by a compactly supported additive error is equivalent to pointwise control
 $g(x) \le \varepsilon f(x)$ outside a compact set $K_\varepsilon \subseteq X$. -/
@@ -205,26 +209,28 @@ variable {ι : Type*}
 
 /-- The $\mathbb{R}$-linear evaluation map sending multivariate polynomials in
 $\mathbb{R}[X_i : i \in \iota]$ to continuous functions on $K \subseteq \mathbb{R}^\iota$. -/
-noncomputable def evalContinuousMap (K : Set (ι → ℝ)) : MvPolynomial ι ℝ →ₗ[ℝ] C(K, ℝ) where
+@[expose, nolint defsWithUnderscore] noncomputable def evalContinuousMap (K : Set (ι → ℝ)) :
+    MvPolynomial ι ℝ →ₗ[ℝ] C(K, ℝ) where
   toFun p := ⟨fun x : K ↦ MvPolynomial.eval x.1 p, p.continuous_eval.comp continuous_subtype_val⟩
   map_add' p q := by ext x; simp
   map_smul' c p := by rw [RingHom.id_apply]; ext x; simp
 
 @[simp, grind =]
 theorem evalContinuousMap_apply (K : Set (ι → ℝ)) (p : MvPolynomial ι ℝ) (x : K) :
-    evalContinuousMap K p x = MvPolynomial.eval x.1 p := rfl
+    evalContinuousMap K p x = MvPolynomial.eval x.1 p := by rfl
 
 /-- The subspace of polynomial functions on $K \subseteq \mathbb{R}^\iota$ inside
 $C(K, \mathbb{R})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def evalSubmodule (K : Set (ι → ℝ)) : Submodule ℝ C(K, ℝ) :=
   LinearMap.range (evalContinuousMap K)
 
 theorem evalSubmodule_def (K : Set (ι → ℝ)) :
-    evalSubmodule K = LinearMap.range (evalContinuousMap K) := rfl
+    evalSubmodule K = LinearMap.range (evalContinuousMap K) := by rfl
 
 @[simp, grind =]
 theorem mem_evalSubmodule_iff {K : Set (ι → ℝ)} {f : C(K, ℝ)} :
-    f ∈ evalSubmodule K ↔ ∃ p : MvPolynomial ι ℝ, evalContinuousMap K p = f := Iff.rfl
+    f ∈ evalSubmodule K ↔ ∃ p : MvPolynomial ι ℝ, evalContinuousMap K p = f := by exact Iff.rfl
 
 private noncomputable def radialWeightPoly (ι : Type*) [Fintype ι] : MvPolynomial ι ℝ :=
   1 + ∑ i : ι, (MvPolynomial.X i) ^ 2

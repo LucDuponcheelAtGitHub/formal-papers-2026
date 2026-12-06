@@ -1491,4 +1491,6 @@ lemma partitionLexLt_replace_two (σ : YoungDiagram) {i₁ i₂ k : ℕ}
   have hpos_τ : 0 < τ.rowLen j₀ := hrow_j0 ▸ Nat.succ_pos p
   simp only [rowLenCode_eq, Nat.ne_of_gt hpos_j0, Nat.ne_of_gt hpos_τ, ↓reduceIte]
   exact WithTop.coe_lt_coe.2 (hrow_j0 ▸ Nat.lt_succ_of_le hj₀_spec)
+attribute [nolint defsWithUnderscore] BlockSplit blockSplitPerm blockSplitSumEquiv garnirColFun
+  garnirMatrix garnirRowFun weightedRowSum youngDiagramOfList
 end Papers.lipics_itcs_2026_49

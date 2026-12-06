@@ -73,7 +73,7 @@ multi-moment cell-centered Lagrangian scheme for hydrodynamics with an accurate 
 
 ## Source correspondence
 
-- `main.tex`: Appendix A (`\label{lem:Mh_geo}`, lines 2431–2545).
+- `main.tex`: Appendix A (Lemma 1, lines 2431–2545).
 
 ## Formalization Notes
 
@@ -86,7 +86,7 @@ multi-moment cell-centered Lagrangian scheme for hydrodynamics with an accurate 
   and nonzero Jacobian determinant at `p`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -128,13 +128,13 @@ theorem meshTangentAvgX_def (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace 
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) :
     meshTangentAvgX φ p k l h = ∫ t in (0 : ℝ)..1, fderiv ℝ φ
       (p + (((k : ℝ) + t) * h) • EuclideanSpace.single 0 1 +
-        ((l : ℝ) * h) • EuclideanSpace.single 1 1) (EuclideanSpace.single 0 1) := rfl
+        ((l : ℝ) * h) • EuclideanSpace.single 1 1) (EuclideanSpace.single 0 1) := by rfl
 
 theorem meshTangentAvgY_def (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (k l : ℤ) (h : ℝ) :
     meshTangentAvgY φ p k l h = ∫ t in (0 : ℝ)..1, fderiv ℝ φ
       (p + ((k : ℝ) * h) • EuclideanSpace.single 0 1 +
-        (((l : ℝ) + t) * h) • EuclideanSpace.single 1 1) (EuclideanSpace.single 1 1) := rfl
+        (((l : ℝ) + t) * h) • EuclideanSpace.single 1 1) (EuclideanSpace.single 1 1) := by rfl
 
 @[simp, grind =] theorem meshTangentAvgX_zero
     (φ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
@@ -656,11 +656,11 @@ differential at `(0, 0)`, refuting the $O(h)$ normal-difference estimate when `D
 def cuspHomeo (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![x 0 ^ 3, x 1 * (1 + x 0 ^ 2)]
 theorem cuspHomeo_def (x : EuclideanSpace ℝ (Fin 2)) :
-    cuspHomeo x = WithLp.toLp 2 ![x 0 ^ 3, x 1 * (1 + x 0 ^ 2)] := rfl
+    cuspHomeo x = WithLp.toLp 2 ![x 0 ^ 3, x 1 * (1 + x 0 ^ 2)] := by rfl
 @[simp, grind =] theorem cuspHomeo_zero (x : EuclideanSpace ℝ (Fin 2)) :
-    cuspHomeo x 0 = x 0 ^ 3 := rfl
+    cuspHomeo x 0 = x 0 ^ 3 := by rfl
 @[simp, grind =] theorem cuspHomeo_one (x : EuclideanSpace ℝ (Fin 2)) :
-    cuspHomeo x 1 = x 1 * (1 + x 0 ^ 2) := rfl
+    cuspHomeo x 1 = x 1 * (1 + x 0 ^ 2) := by rfl
 
 /-- `cuspHomeo` is $C^\infty$ on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem contDiff_cuspHomeo : ContDiff ℝ ∞ cuspHomeo :=
@@ -670,7 +670,7 @@ theorem contDiff_cuspHomeo : ContDiff ℝ ∞ cuspHomeo :=
 /-- Real cube root function `x ↦ sign(x) |x|^{1/3}` used for `cuspHomeoEquiv`. -/
 def realCbrt (y : ℝ) : ℝ := if 0 ≤ y then y ^ (1 / 3 : ℝ) else -((-y) ^ (1 / 3 : ℝ))
 theorem realCbrt_def (y : ℝ) :
-    realCbrt y = if 0 ≤ y then y ^ (1 / 3 : ℝ) else -((-y) ^ (1 / 3 : ℝ)) := rfl
+    realCbrt y = if 0 ≤ y then y ^ (1 / 3 : ℝ) else -((-y) ^ (1 / 3 : ℝ)) := by rfl
 
 @[simp, grind =] theorem realCbrt_pow_three (y : ℝ) : realCbrt y ^ 3 = y := by
   rw [realCbrt_def]
@@ -722,10 +722,11 @@ def cuspHomeoEquiv : EuclideanSpace ℝ (Fin 2) ≃ₜ EuclideanSpace ℝ (Fin 2
   continuous_invFun := by
     refine (PiLp.continuous_toLp 2 (fun _ : Fin 2 ↦ ℝ)).comp (continuous_pi fun i ↦ ?_)
     fin_cases i
-    · exact continuous_realCbrt.comp ((coordCLM 0).continuous)
+    · exact continuous_realCbrt.comp (contDiff_coord 0).continuous
     · have hc0 : Continuous fun y : EuclideanSpace ℝ (Fin 2) ↦ realCbrt (y 0) :=
-        continuous_realCbrt.comp (coordCLM 0).continuous
-      exact (coordCLM 1).continuous.div (continuous_const.add (hc0.pow 2)) fun y ↦ by positivity
+        continuous_realCbrt.comp (contDiff_coord 0).continuous
+      exact (contDiff_coord 1).continuous.div (continuous_const.add (hc0.pow 2)) fun y ↦ by
+        positivity
 
 /-- Exact constant norm `√(2 - √2)` of the opposite-edge normal difference for `cuspHomeo` at
 `(0, 0)` for every `h > 0`. -/

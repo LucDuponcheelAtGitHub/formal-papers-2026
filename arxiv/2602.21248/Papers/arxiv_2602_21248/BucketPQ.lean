@@ -17,6 +17,7 @@ public import Mathlib.Data.Fintype.Card
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Algorithm 2: Bucket Priority Queue for BuffCut (arXiv:2602.21248)
@@ -120,13 +121,13 @@ theorem Valid.unique_pos {q : BucketPQ V B} (hq : q.Valid) {b₁ b₂ : Fin B} {
 theorem size_eq_zero_iff (q : BucketPQ V B) :
     q.size = 0 ↔ ∀ b : Fin B, (q.buckets b).size = 0 := by
   unfold size
-  rw [Finset.sum_eq_zero_iff]
+  rw [Finset.sum_eq_zero_iff (f := fun b ↦ (q.buckets b).size)]
   simp only [Finset.mem_univ, forall_const]
 
 /-- The queue is nonempty (`0 < size`) iff some bucket is nonempty. -/
 theorem size_pos_iff (q : BucketPQ V B) :
     0 < q.size ↔ ∃ b : Fin B, 0 < (q.buckets b).size := by
-  rw [Nat.pos_iff_ne_zero, ne_eq, size_eq_zero_iff]
+  rw [Nat.pos_iff_ne_zero, ne_eq, size_eq_zero_iff q]
   push Not
   simp only [Nat.pos_iff_ne_zero]
 
@@ -157,7 +158,7 @@ theorem mem_memSet [Fintype V] {q : BucketPQ V B} {v : V} : v ∈ q.memSet ↔ q
 /-- `q.mem v` holds iff `q.keyOf v` is `some _`. -/
 theorem mem_iff_keyOf_isSome (q : BucketPQ V B) (v : V) :
     q.mem v ↔ (q.keyOf v).isSome := by
-  simp only [mem, keyOf, Option.isSome_map]
+  simp only [mem, keyOf, Option.isSome_map (x := q.loc v)]
 
 /-- In a valid queue over a finite vertex type `V`, `|memSet| = size`. -/
 theorem Valid.card_memSet_eq_size [Fintype V] {q : BucketPQ V B} (hq : q.Valid) :
@@ -231,17 +232,20 @@ def insert [DecidableEq V] (q : BucketPQ V B) (v : V) (b : Fin B) : BucketPQ V B
 @[simp]
 theorem insert_buckets [DecidableEq V] (q : BucketPQ V B) (v : V) (b : Fin B) :
     (q.insert v b).buckets = Function.update q.buckets b ((q.buckets b).push v) := by
-  simp only [insert]
+  unfold insert
+  exact Eq.refl (Function.update q.buckets b ((q.buckets b).push v))
 
 @[simp]
 theorem insert_loc [DecidableEq V] (q : BucketPQ V B) (v : V) (b : Fin B) :
     (q.insert v b).loc = Function.update q.loc v (some (b, (q.buckets b).size)) := by
-  simp only [insert]
+  unfold insert
+  exact Eq.refl (Function.update q.loc v (some (b, (q.buckets b).size)))
 
 @[simp]
 theorem insert_top [DecidableEq V] (q : BucketPQ V B) (v : V) (b : Fin B) :
     (q.insert v b).top = max q.top b := by
-  simp only [insert]
+  unfold insert
+  exact Eq.refl (max q.top b)
 
 /-- Helper: updating a single bucket changes `size` by the bucket-size delta. -/
 private theorem sum_update_array_size (f : Fin B → Array V) (b : Fin B) (arr : Array V) :
@@ -925,7 +929,7 @@ theorem dom_toIndexedMinPQ {n : ℕ} (q : BucketPQ (Fin n) B) :
   ext v
   simp only [Cslib.DataStructure.PriorityQueue.IndexedMinPQ.dom, Finset.mem_filter,
     Finset.mem_univ, true_and, toIndexedMinPQ, Option.isSome_map, mem_memSet,
-    mem_iff_keyOf_isSome]
+    q.mem_iff_keyOf_isSome]
 
 /-- Optimality bridge to `Cslib.DataStructure.PriorityQueue.IndexedMinPQ.findMin`: every element
 extracted by `BucketPQ.extractMax` attains the exact minimum reversed key `(B - 1) - q.top.val`
@@ -966,5 +970,10 @@ theorem extractMax_achieves_indexedMinPQ_minKey {n : ℕ} {q : BucketPQ (Fin n) 
   exact ⟨v, q', steps, h, hext, hrev_v, hfm⟩
 
 end BucketPQ
+
+attribute [nolint defsWithUnderscore] BucketPQ BucketPQ.buckets BucketPQ.loc BucketPQ.top
+  BucketPQ.size BucketPQ.mem BucketPQ.instDecidableMem BucketPQ.memSet BucketPQ.keyOf
+  BucketPQ.empty BucketPQ.insert BucketPQ.increaseKey BucketPQ.scanTop BucketPQ.extractMax
+  BucketPQ.toIndexedMinPQ
 
 end Papers.arxiv_2602_21248

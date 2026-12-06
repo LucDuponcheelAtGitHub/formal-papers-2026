@@ -41,7 +41,7 @@ analysis to algebra and back* (`arXiv:2602.10926v1`), under standard Lean axioms
   exponential type (Omori 1997, Def. 3.1) and the Fréchet vector-group witness.
 - `Papers.«arxiv-2602.10926».HasOmoriDerivAt`, `Papers.«arxiv-2602.10926».omoriDeriv`,
   `Papers.«arxiv-2602.10926».IsOmoriC1Curve`, `Papers.«arxiv-2602.10926».omoriC1Space`:
-  Omori curve differentiability and $C^1(G, \mathfrak{g})$ (`\label{dfn:C1}`).
+  Omori curve differentiability and $C^1(G, \mathfrak{g})$ (Definition 91).
 - `Papers.«arxiv-2602.10926».chartedSpaceOfGlobalHomeomorph`,
   `Papers.«arxiv-2602.10926».isSmoothFrechetManifold_ofGlobalHomeomorph`,
   `Papers.«arxiv-2602.10926».isSmooth_ofGlobalHomeomorph_iff`,
@@ -52,19 +52,19 @@ analysis to algebra and back* (`arXiv:2602.10926v1`), under standard Lean axioms
   `Papers.«arxiv-2602.10926».isFrechetLieGroup_multiplicative`,
   `Papers.«arxiv-2602.10926».isRegularFrechetLieGroup_multiplicative`,
   `Papers.«arxiv-2602.10926».isRegularFrechetLieGroup_multiplicative_natSeq`: global-chart
-  Fréchet manifolds, (regular) Fréchet Lie groups (`\label{dfn:frechetLieGroup}`), and the
+  Fréchet manifolds, (regular) Fréchet Lie groups (Definition 92), and the
   infinite-dimensional sequence-space witness `Multiplicative (ℕ → ℝ)`.
 
 ## Source correspondence
 
-Chapter 6 (`\label{ch:lieGroups}`), Section 6.3, lines 3265–3377 of `arXiv:2602.10926v1`.
+Chapter 6, Section 6.3, lines 3265–3377 of `arXiv:2602.10926v1`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_10926
 
@@ -169,7 +169,7 @@ theorem isExponentialTypeGroup_multiplicative (E : Type*)
     IsExponentialTypeGroup (Multiplicative E) E Multiplicative.ofAdd (fun _ X ↦ X) where
   continuous_exp := continuous_ofAdd
   continuous_Ad := continuous_snd
-  exp_zero := rfl
+  exp_zero := by rfl
   exp_add_smul X s t := by rw [add_smul, ofAdd_add]
   eq_iff_forall_exp_smul_eq X Y := by
     refine ⟨by rintro rfl _; rfl, fun h ↦ ?_⟩
@@ -218,6 +218,7 @@ section OmoriC1
 
 /-- **Omori Curve Differentiability**: `(c (t₀ + s / (n + 1)) * (c t₀)⁻¹) ^ (n + 1)` converges
 uniformly on every compact interval `[a, b]` (`a < b`) to `s ↦ expMap (s • v)`. -/
+@[nolint defsWithUnderscore]
 def HasOmoriDerivAt {G 𝔤 : Type*} [UniformSpace G] [Group G] [SMul ℝ 𝔤]
     (expMap : 𝔤 → G) (c : ℝ → G) (v : 𝔤) (t₀ : ℝ) : Prop :=
   Continuous c ∧ ∀ a b : ℝ, a < b →
@@ -232,7 +233,7 @@ theorem hasOmoriDerivAt_def {G 𝔤 : Type*} [UniformSpace G] [Group G] [SMul �
       (Continuous c ∧ ∀ a b : ℝ, a < b →
         TendstoUniformlyOn
           (fun (n : ℕ) (s : ℝ) ↦ (c (t₀ + s / ((n + 1 : ℕ) : ℝ)) * (c t₀)⁻¹) ^ (n + 1))
-          (fun s : ℝ ↦ expMap (s • v)) atTop (Set.Icc a b)) := rfl
+          (fun s : ℝ ↦ expMap (s • v)) atTop (Set.Icc a b)) := by rfl
 
 @[simp, grind =]
 theorem hasOmoriDerivAt_iff {G 𝔤 : Type*} [UniformSpace G] [Group G] [SMul ℝ 𝔤]
@@ -241,10 +242,11 @@ theorem hasOmoriDerivAt_iff {G 𝔤 : Type*} [UniformSpace G] [Group G] [SMul �
       Continuous c ∧ ∀ a b : ℝ, a < b →
         TendstoUniformlyOn
           (fun (n : ℕ) (s : ℝ) ↦ (c (t₀ + s / ((n + 1 : ℕ) : ℝ)) * (c t₀)⁻¹) ^ (n + 1))
-          (fun s : ℝ ↦ expMap (s • v)) atTop (Set.Icc a b) := Iff.rfl
+          (fun s : ℝ ↦ expMap (s • v)) atTop (Set.Icc a b) := by exact Iff.rfl
 
 /-- Selected Omori derivative $\dot{c}(t_0) \in \mathfrak{g}$ of a curve `c : ℝ → G` at `t₀ : ℝ`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def omoriDeriv {G 𝔤 : Type*} [UniformSpace G] [Group G] [Zero 𝔤] [SMul ℝ 𝔤]
     (expMap : 𝔤 → G) (c : ℝ → G) (t₀ : ℝ) : 𝔤 := by
   classical exact if h : ∃ v : 𝔤, HasOmoriDerivAt expMap c v t₀ then h.choose else 0
@@ -253,9 +255,11 @@ noncomputable def omoriDeriv {G 𝔤 : Type*} [UniformSpace G] [Group G] [Zero �
 theorem omoriDeriv_def {G 𝔤 : Type*} [UniformSpace G] [Group G] [Zero 𝔤] [SMul ℝ 𝔤]
     (expMap : 𝔤 → G) (c : ℝ → G) (t₀ : ℝ) :
     omoriDeriv expMap c t₀ =
-      by classical exact if h : ∃ v : 𝔤, HasOmoriDerivAt expMap c v t₀ then h.choose else 0 := rfl
+      by classical exact if h : ∃ v : 𝔤, HasOmoriDerivAt expMap c v t₀ then h.choose else 0 :=
+        by rfl
 
 /-- A curve `c : ℝ → G` is an Omori $C^1$-curve if it admits a continuous Omori derivative. -/
+@[nolint defsWithUnderscore]
 def IsOmoriC1Curve {G 𝔤 : Type*} [UniformSpace G] [Group G] [TopologicalSpace 𝔤] [SMul ℝ 𝔤]
     (expMap : 𝔤 → G) (c : ℝ → G) : Prop :=
   ∃ X : ℝ → 𝔤, Continuous X ∧ ∀ t₀ : ℝ, HasOmoriDerivAt expMap c (X t₀) t₀
@@ -264,26 +268,27 @@ def IsOmoriC1Curve {G 𝔤 : Type*} [UniformSpace G] [Group G] [TopologicalSpace
 theorem isOmoriC1Curve_def {G 𝔤 : Type*} [UniformSpace G] [Group G] [TopologicalSpace 𝔤]
     [SMul ℝ 𝔤] (expMap : 𝔤 → G) (c : ℝ → G) :
     IsOmoriC1Curve expMap c =
-      ∃ X : ℝ → 𝔤, Continuous X ∧ ∀ t₀ : ℝ, HasOmoriDerivAt expMap c (X t₀) t₀ := rfl
+      ∃ X : ℝ → 𝔤, Continuous X ∧ ∀ t₀ : ℝ, HasOmoriDerivAt expMap c (X t₀) t₀ := by rfl
 
 @[simp, grind =]
 theorem isOmoriC1Curve_iff {G 𝔤 : Type*} [UniformSpace G] [Group G] [TopologicalSpace 𝔤]
     [SMul ℝ 𝔤] {expMap : 𝔤 → G} {c : ℝ → G} :
     IsOmoriC1Curve expMap c ↔
-      ∃ X : ℝ → 𝔤, Continuous X ∧ ∀ t₀ : ℝ, HasOmoriDerivAt expMap c (X t₀) t₀ := Iff.rfl
+      ∃ X : ℝ → 𝔤, Continuous X ∧ ∀ t₀ : ℝ, HasOmoriDerivAt expMap c (X t₀) t₀ := by exact Iff.rfl
 
 /-- The set $C^1(G, \mathfrak{g})$ of all Omori $C^1$-curves in `G`. -/
+@[nolint defsWithUnderscore]
 def omoriC1Space {G 𝔤 : Type*} [UniformSpace G] [Group G] [TopologicalSpace 𝔤] [SMul ℝ 𝔤]
     (expMap : 𝔤 → G) : Set (ℝ → G) := {c | IsOmoriC1Curve expMap c}
 
 /-- Definitional expansion of `omoriC1Space`. -/
 theorem omoriC1Space_def {G 𝔤 : Type*} [UniformSpace G] [Group G] [TopologicalSpace 𝔤]
-    [SMul ℝ 𝔤] (expMap : 𝔤 → G) : omoriC1Space expMap = {c | IsOmoriC1Curve expMap c} := rfl
+    [SMul ℝ 𝔤] (expMap : 𝔤 → G) : omoriC1Space expMap = {c | IsOmoriC1Curve expMap c} := by rfl
 
 @[simp, grind =]
 theorem mem_omoriC1Space_iff {G 𝔤 : Type*} [UniformSpace G] [Group G] [TopologicalSpace 𝔤]
     [SMul ℝ 𝔤] {expMap : 𝔤 → G} {c : ℝ → G} :
-    c ∈ omoriC1Space expMap ↔ IsOmoriC1Curve expMap c := Iff.rfl
+    c ∈ omoriC1Space expMap ↔ IsOmoriC1Curve expMap c := by exact Iff.rfl
 
 section ExpTypeOmori
 
@@ -338,21 +343,23 @@ end OmoriC1
 section FrechetLieGroup
 
 /-- Canonical homeomorphism `Multiplicative E ≃ₜ E` given by `Multiplicative.toAdd`. -/
-def multiplicativeToAddHomeomorph (E : Type*) [TopologicalSpace E] : Multiplicative E ≃ₜ E where
+@[expose, nolint defsWithUnderscore]
+def multiplicativeToAddHomeomorph (E : Type*) [TopologicalSpace E] :
+    Multiplicative E ≃ₜ E where
   toEquiv := Multiplicative.toAdd
   continuous_toFun := continuous_toAdd
   continuous_invFun := continuous_ofAdd
 
 @[simp, grind =]
 theorem multiplicativeToAddHomeomorph_apply {E : Type*} [TopologicalSpace E]
-    (x : Multiplicative E) : multiplicativeToAddHomeomorph E x = Multiplicative.toAdd x := rfl
+    (x : Multiplicative E) : multiplicativeToAddHomeomorph E x = Multiplicative.toAdd x := by rfl
 
 @[simp, grind =]
 theorem multiplicativeToAddHomeomorph_symm_apply {E : Type*} [TopologicalSpace E] (x : E) :
-    (multiplicativeToAddHomeomorph E).symm x = Multiplicative.ofAdd x := rfl
+    (multiplicativeToAddHomeomorph E).symm x = Multiplicative.ofAdd x := by rfl
 
 /-- Canonical single-chart `ChartedSpace F M` induced by a global homeomorphism `h : M ≃ₜ F`. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def chartedSpaceOfGlobalHomeomorph {F M : Type*} [TopologicalSpace F] [TopologicalSpace M]
     (h : M ≃ₜ F) : ChartedSpace F M :=
   h.toOpenPartialHomeomorph.singletonChartedSpace rfl
@@ -360,12 +367,12 @@ def chartedSpaceOfGlobalHomeomorph {F M : Type*} [TopologicalSpace F] [Topologic
 theorem chartedSpaceOfGlobalHomeomorph_chartAt {F M : Type*} [TopologicalSpace F]
     [TopologicalSpace M] (h : M ≃ₜ F) (x : M) :
     @chartAt F _ M _ (chartedSpaceOfGlobalHomeomorph h) x = h.toOpenPartialHomeomorph :=
-  rfl
+  by rfl
 
 theorem chartedSpaceOfGlobalHomeomorph_atlas {F M : Type*} [TopologicalSpace F]
     [TopologicalSpace M] (h : M ≃ₜ F) :
     @atlas F _ M _ (chartedSpaceOfGlobalHomeomorph h) = {h.toOpenPartialHomeomorph} :=
-  rfl
+  by rfl
 
 /-- Every global homeomorphism `h : M ≃ₜ F` into a real Fréchet space `F` induces a smooth
 Fréchet manifold structure `FrechetLie.IsSmoothFrechetManifold F M`. -/
@@ -495,6 +502,7 @@ theorem isSmooth_prod_ofGlobalHomeomorph_iff {F M : Type*}
 /-- A curve `c : ℝ → M` is a Fréchet-$C^1$ curve (`IsFrechetC1Curve F c`) if `c` is continuous
 and in every chart `e ∈ atlas (H := F) M`, `e ∘ c` admits a continuous `HasTVSDerivAt`
 derivative on `c ⁻¹' e.source`. -/
+@[nolint defsWithUnderscore]
 def IsFrechetC1Curve (F : Type*) [AddCommGroup F] [Module ℝ F] [TopologicalSpace F]
     {M : Type*} [TopologicalSpace M] [ChartedSpace F M] (c : ℝ → M) : Prop :=
   Continuous c ∧ ∀ ⦃e : OpenPartialHomeomorph M F⦄, e ∈ atlas (H := F) M →
@@ -507,7 +515,7 @@ theorem isFrechetC1Curve_def (F : Type*) [AddCommGroup F] [Module ℝ F] [Topolo
     IsFrechetC1Curve F c =
       (Continuous c ∧ ∀ ⦃e : OpenPartialHomeomorph M F⦄, e ∈ atlas (H := F) M →
         ∃ γ' : ℝ → F, ContinuousOn γ' (c ⁻¹' e.source) ∧
-          ∀ t ∈ c ⁻¹' e.source, HasTVSDerivAt (e ∘ c) (γ' t) t) := rfl
+          ∀ t ∈ c ⁻¹' e.source, HasTVSDerivAt (e ∘ c) (γ' t) t) := by rfl
 
 /-- Characterization of `IsFrechetC1Curve` for `chartedSpaceOfGlobalHomeomorph h`. -/
 theorem isFrechetC1Curve_ofGlobalHomeomorph_iff {F M : Type*}

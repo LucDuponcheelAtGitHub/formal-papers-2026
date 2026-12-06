@@ -15,10 +15,10 @@ continuity and openness* (`arXiv:2608.06285`, by João Areias and Jorge Picado, 
   `BasicContinuousMap.isBasicOpen_iff`: a basic continuous map `f : BasicContinuousMap S T` is a
   basic open map when `f.basicImage (S.openElem U)` is an open domain of `T` for every
   `U : S.opens`.
-- `IsTDClosureSystem`, `IsTDTopologicalSpace`, `bd_eq_top_of_isTDClosureSystem`,
-  `basicImage_eq_image_of_isTDClosureSystem`, `isBasicOpen_ofClosureSystem_iff`,
-  `isBasicOpen_ofTopologicalSpace_iff`: coincidence of basic open maps with open maps for
-  $T_D$-closure spaces and $T_D$-topological spaces (Remark 8.1(1)).
+- `IsTDClosureSystem`, `IsTDTopologicalSpace`, `IsTDClosureSystem.empty_mem`,
+  `bd_eq_top_of_isTDClosureSystem`, `basicImage_eq_image_of_isTDClosureSystem`,
+  `isBasicOpen_ofClosureSystem_iff`, `isBasicOpen_ofTopologicalSpace_iff`: coincidence of basic
+  open maps with open maps for $T_D$-closure spaces and $T_D$-topological spaces (Note 8.1(1)).
 - `BasicContinuousMap.basicPreimageCoframeHom`, `BasicContinuousMap.basicPreimage_openElem`,
   `B0Space.finGenOpens`, `B0Space.instBoundedOrderFinGenOpens`,
   `B0Space.instDistribLatticeFinGenOpens`, `BasicContinuousMap.finOpenPreimage`: the coframe
@@ -31,9 +31,11 @@ continuity and openness* (`arXiv:2608.06285`, by João Areias and Jorge Picado, 
 - `isBasicOpen_iff_exists_leftAdjoint_finOpenPreimage`: Joyal–Tierney characterization of basic
   open maps when `S.opens` is closed under finite meets (Theorem 8.4).
 - `counterexampleSpace₁`, `counterexampleSpace₂`, `counterexampleMap`,
-  `counterexampleMap_isBasicOpen`, `counterexample_not_finOpen_preserved`: the 8-element and
-  4-element Boolean algebra counterexample showing the necessity of finite-meet closure of
-  `S.opens` (Remark 8.5).
+  `counterexampleMap_isBasicOpen`, `counterexample_not_finOpen_preserved`,
+  `counterexample_not_iInf_opens_closed`, `counterexample_exists_leftAdjoint_finOpenPreimage`:
+  the 8-element and 4-element Boolean algebra example from Remark 8.5 showing why `g_→` fails to
+  map `finGenOpens` to `finGenOpens`, together with a disproof of Remark 8.5's literal claim that
+  `g_←^{𝔣𝔬}` lacks a left adjoint satisfying conditions (1) and (2) of Theorem 8.4.
 - `BasicContinuousMap.openPreimage`, `isBasicOpen_iff_exists_leftAdjoint_openPreimage`: simplified
   Joyal–Tierney characterization when basic images of open domains are intersections of
   `¬V ⊔ W` for open domains `V, W` (Proposition 8.6).
@@ -44,7 +46,7 @@ continuity and openness* (`arXiv:2608.06285`, by João Areias and Jorge Picado, 
   - Section 8:
     - Definition of basic open map: `BasicContinuousMap.IsBasicOpen`,
       `BasicContinuousMap.isBasicOpen_def`, `BasicContinuousMap.isBasicOpen_iff`.
-    - Remark 8.1: `IsTDClosureSystem`, `IsTDTopologicalSpace`,
+    - Note 8.1: `IsTDClosureSystem`, `IsTDTopologicalSpace`, `IsTDClosureSystem.empty_mem`,
       `bd_eq_top_of_isTDClosureSystem`, `basicImage_eq_image_of_isTDClosureSystem`,
       `isBasicOpen_ofClosureSystem_iff`, `isBasicOpen_ofTopologicalSpace_iff`.
     - Finitely generated open domains and finite open restriction: `B0Space.finGenOpens`,
@@ -56,16 +58,32 @@ continuity and openness* (`arXiv:2608.06285`, by João Areias and Jorge Picado, 
     - Theorem 8.4:
       `isBasicOpen_iff_exists_leftAdjoint_finOpenPreimage`.
     - Remark 8.5: `counterexampleSpace₁`, `counterexampleSpace₂`, `counterexampleMap`,
-      `counterexampleMap_isBasicOpen`, `counterexample_not_finOpen_preserved`.
+      `counterexampleMap_isBasicOpen`, `counterexample_not_finOpen_preserved`,
+      `counterexample_not_iInf_opens_closed`, `counterexample_exists_leftAdjoint_finOpenPreimage`.
     - Proposition 8.6:
       `BasicContinuousMap.openPreimage`, `isBasicOpen_iff_exists_leftAdjoint_openPreimage`.
 
 ## Formalization Notes
 
-None.
+- **Note 8.1(1) (`Basic_Zero_Spaces.tex:860-865`)**: Because `B0Space.ofClosureSystem` relies on
+  Proposition 3.6 (`Basic_Zero_Spaces.tex:536-540`), the domain closure space in
+  `isBasicOpen_ofClosureSystem_iff` carries the groundedness hypothesis `(h₁ : ∅ ∈ 𝒞₁)` (which
+  is strictly needed for `B0Space.ofClosureSystem 𝒞₁ h₁`; see
+  `exists_closureSystem_not_b0Space_of_not_empty_mem`). On the $T_D$ codomain `𝒞₂`, groundedness
+  `∅ ∈ 𝒞₂` holds automatically by `IsTDClosureSystem.empty_mem`.
+- **Remark 8.5 (`Basic_Zero_Spaces.tex:956-1025`)**: `counterexampleMap` is basic open
+  (`counterexampleMap_isBasicOpen`), `counterexampleSpace₁` violates `Λ^𝔣 𝒪(S₁) = 𝒪(S₁)`
+  (`counterexample_not_iInf_opens_closed`), and `counterexampleMap.basicImage` fails to map
+  `↓b ∈ 𝒪^𝔣(B₁)` into `𝒪^𝔣(B₂)` (`counterexample_not_finOpen_preserved`), so the construction
+  `U ↦ g_→[U]` from the `⇒` proof of Theorem 8.4 fails here. However, the literal statement in
+  `Basic_Zero_Spaces.tex:1024` that `g_←^{𝔣𝔬}` admits no left adjoint `h` satisfying conditions
+  (1) and (2) of Theorem 8.4 is false: `counterexample_exists_leftAdjoint_finOpenPreimage`
+  constructs an explicit left adjoint `h` satisfying both (1) and (2). (The mistake in Remark 8.5
+  arises because the `⇐` proof of Theorem 8.4 only yields `g_→[U] = h[U]` for `U ∈ 𝒪(S)`, not for
+  all `U ∈ 𝒪^𝔣(S)`.)
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_06285
 
@@ -80,7 +98,7 @@ section BasicOpenDef
 /-- A basic continuous map `f : BasicContinuousMap S T` is a *basic open map* if for every
 open domain `U : S.opens`, the basic image `(f.basicImage (S.openElem U) : Set T)` belongs to
 `T.opens`. -/
-def BasicContinuousMap.IsBasicOpen {S : B0Space.{u}} {T : B0Space.{v}}
+@[expose] def BasicContinuousMap.IsBasicOpen {S : B0Space.{u}} {T : B0Space.{v}}
     (f : BasicContinuousMap S T) : Prop :=
   ∀ U : S.opens, (f.basicImage (S.openElem U) : Set T) ∈ T.opens
 
@@ -144,13 +162,13 @@ theorem BasicContinuousMap.IsBasicOpen.comp {S₁ : B0Space.{u}} {S₂ : B0Space
 
 end BasicOpenDef
 
-/-! ### Remark 8.1(1): $T_D$-closure spaces and $T_D$-topological spaces -/
+/-! ### Note 8.1(1): $T_D$-closure spaces and $T_D$-topological spaces -/
 
 section TDSpaces
 
 /-- A closure system `𝒞` on `X` is *$T_D$* if `𝒞.toClosureOperator {x} \ {x} ∈ 𝒞` for every
 `x : X`. -/
-def IsTDClosureSystem {X : Type u} (𝒞 : Order.ClosureSystem X) : Prop :=
+@[expose] def IsTDClosureSystem {X : Type u} (𝒞 : Order.ClosureSystem X) : Prop :=
   ∀ x : X, 𝒞.toClosureOperator {x} \ {x} ∈ 𝒞
 
 /-- Unfolding formula for `IsTDClosureSystem`. -/
@@ -162,7 +180,7 @@ theorem isTDClosureSystem_iff {X : Type u} (𝒞 : Order.ClosureSystem X) :
     IsTDClosureSystem 𝒞 ↔ ∀ x : X, 𝒞.toClosureOperator {x} \ {x} ∈ 𝒞 := Iff.rfl
 
 /-- A topological space `X` is *$T_D$* if `closure {x} \ {x}` is closed for every `x : X`. -/
-def IsTDTopologicalSpace (X : Type u) [TopologicalSpace X] : Prop :=
+@[expose] def IsTDTopologicalSpace (X : Type u) [TopologicalSpace X] : Prop :=
   ∀ x : X, IsClosed (closure ({x} : Set X) \ {x})
 
 /-- Unfolding formula for `IsTDTopologicalSpace`. -/
@@ -174,7 +192,7 @@ theorem isTDTopologicalSpace_iff (X : Type u) [TopologicalSpace X] :
     IsTDTopologicalSpace X ↔ ∀ x : X, IsClosed (closure ({x} : Set X) \ {x}) := Iff.rfl
 
 /-- The closure system of closed subsets of a topological space `X`. -/
-def closedClosureSystem (X : Type u) [TopologicalSpace X] : Order.ClosureSystem X :=
+@[expose] def closedClosureSystem (X : Type u) [TopologicalSpace X] : Order.ClosureSystem X :=
   Order.ClosureSystem.mk {s : Set X | IsClosed s} isClosed_univ fun _ hS ↦ isClosed_sInter hS
 
 private lemma closedClosureSystem_toClosureOperator_apply (X : Type u) [TopologicalSpace X]
@@ -192,8 +210,32 @@ theorem isTDTopologicalSpace_iff_isTDClosureSystem (X : Type u) [TopologicalSpac
     closedClosureSystem_toClosureOperator_apply]
   rfl
 
-/-- **Remark 8.1(1) (part 1)**: For a grounded $T_D$-closure system `(X, 𝒞)`, every subset of `X`
-is a basic domain of `B0Space.ofClosureSystem 𝒞 hempty`. -/
+/-- Every $T_D$-closure system is grounded (`∅ ∈ 𝒞`): if `A = ⋂₀ 𝒞` were nonempty with `x ∈ A`,
+then `𝒞.toClosureOperator {x} = A`, so $T_D$ would give `A \ {x} ∈ 𝒞`, contradicting
+`A = ⋂₀ 𝒞`. -/
+theorem IsTDClosureSystem.empty_mem {X : Type u} {𝒞 : Order.ClosureSystem X}
+    (hTD : IsTDClosureSystem 𝒞) : ∅ ∈ 𝒞 := by
+  let A : Set X := ⋂₀ (𝒞 : Set (Set X))
+  have hA : A ∈ 𝒞 := 𝒞.sInter_mem fun _ h ↦ h
+  by_cases hne : A.Nonempty
+  · rcases hne with ⟨x, hxA⟩
+    have hcl : 𝒞.toClosureOperator {x} = A := by
+      apply Set.Subset.antisymm
+      · exact Set.sInter_subset_of_mem ⟨hA, Set.singleton_subset_iff.mpr hxA⟩
+      · refine Set.subset_sInter ?_
+        rintro Y ⟨hY, _⟩
+        exact Set.sInter_subset_of_mem hY
+    have hdiff : A \ {x} ∈ 𝒞 := by
+      rw [← hcl]
+      exact hTD x
+    have hsub : A ⊆ A \ {x} := Set.sInter_subset_of_mem hdiff
+    exact False.elim ((hsub hxA).2 rfl)
+  · rw [Set.not_nonempty_iff_eq_empty] at hne
+    rwa [← hne]
+
+/-- **Note 8.1(1) (part 1)**: For a grounded $T_D$-closure system `(X, 𝒞)` (note that
+`IsTDClosureSystem.empty_mem` yields `∅ ∈ 𝒞` automatically), every subset of `X` is a basic domain
+of `B0Space.ofClosureSystem 𝒞 hempty`. -/
 theorem bd_eq_top_of_isTDClosureSystem {X : Type u} (𝒞 : Order.ClosureSystem X)
     (hempty : ∅ ∈ 𝒞) (hTD : IsTDClosureSystem 𝒞) (A : Set X) :
     A ∈ (B0Space.ofClosureSystem 𝒞 hempty).Bd := by
@@ -242,7 +284,7 @@ theorem basicClosure_eq_of_isTDClosureSystem {X : Type u} (𝒞 : Order.ClosureS
         (B0Space.ofClosureSystem 𝒞 hempty).Bd))).mpr Subset.rfl
   · exact (B0Space.ofClosureSystem 𝒞 hempty).subset_basicClosure Z
 
-/-- **Remark 8.1(1) (part 2)**: For any basic continuous map into a grounded $T_D$-closure space,
+/-- **Note 8.1(1) (part 2)**: For any basic continuous map into a grounded $T_D$-closure space,
 the basic image `f.basicImage M` coincides with the set-theoretic image `f '' M`. -/
 theorem basicImage_eq_image_of_isTDClosureSystem {S : B0Space.{u}} {Y : Type v}
     (𝒞₂ : Order.ClosureSystem Y) (h₂ : ∅ ∈ 𝒞₂) (hTD : IsTDClosureSystem 𝒞₂)
@@ -286,7 +328,7 @@ theorem mem_opens_ofClosureSystem_iff {X : Type u} (𝒞 : Order.ClosureSystem X
     dsimp only
     rw [coe_openOfClosed_of_isTopological' htop, compl_compl]
 
-/-- **Remark 8.1(1) (part 3)**: Between grounded closure spaces where the codomain is $T_D$, a
+/-- **Note 8.1(1) (part 3)**: Between grounded closure spaces where the codomain is $T_D$, a
 basic continuous map is basic open if and only if it maps open sets (`Uᶜ ∈ 𝒞₁`) to open sets
 (`(f '' U)ᶜ ∈ 𝒞₂`). -/
 theorem isBasicOpen_ofClosureSystem_iff {X : Type u} {Y : Type v}
@@ -302,7 +344,7 @@ theorem isBasicOpen_ofClosureSystem_iff {X : Type u} {Y : Type v}
   · exact (mem_opens_ofClosureSystem_iff 𝒞₂ h₂ _).mpr
       (h U.1 ((mem_opens_ofClosureSystem_iff 𝒞₁ h₁ U.1).mp U.2))
 
-/-- **Remark 8.1(1) (part 4)**: For topological spaces where the codomain is $T_D$, a basic
+/-- **Note 8.1(1) (part 4)**: For topological spaces where the codomain is $T_D$, a basic
 continuous map between their closure-space b0-spaces is basic open if and only if it is an open
 map (`IsOpenMap f`). -/
 theorem isBasicOpen_ofTopologicalSpace_iff {X : Type u} {Y : Type v}
@@ -339,7 +381,7 @@ theorem basicPreimage_openElem (f : BasicContinuousMap S T) (V : T.opens) :
 
 /-- **Theorem 6.1**: For any basic continuous map `f : BasicContinuousMap S T`, the basic preimage
 `f.basicPreimage : T.Bd → S.Bd` is a `CoframeHom`. -/
-def basicPreimageCoframeHom (f : BasicContinuousMap S T) : CoframeHom T.Bd S.Bd where
+@[expose] def basicPreimageCoframeHom (f : BasicContinuousMap S T) : CoframeHom T.Bd S.Bd where
   toFun := f.basicPreimage
   map_sup' := f.basicPreimage_sup
   map_bot' := f.basicPreimage_bot
@@ -355,7 +397,7 @@ namespace B0Space
 
 /-- The set `𝒪^𝔣(S)` of *finitely generated open domains* of a b0-space `S`, formed as finite
 joins of finite meets of open domains in `S.Bd`. -/
-def finGenOpens (S : B0Space.{u}) : Set S.Bd :=
+@[expose] def finGenOpens (S : B0Space.{u}) : Set S.Bd :=
   {M : S.Bd | ∃ (n : ℕ) (m : Fin n → ℕ) (U : ∀ i : Fin n, Fin (m i) → S.opens),
     M = ⨆ i : Fin n, ⨅ j : Fin (m i), S.openElem (U i j)}
 
@@ -556,7 +598,7 @@ theorem basicPreimage_mem_finGenOpens (f : BasicContinuousMap S T) {K : T.Bd}
     exact S.inf_mem_finGenOpens ha hb
 
 /-- The finite open restriction `f_←^{𝔣𝔬} : T.finGenOpens → S.finGenOpens` of `f.basicPreimage`. -/
-def finOpenPreimage (f : BasicContinuousMap S T) (V : T.finGenOpens) : S.finGenOpens :=
+@[expose] def finOpenPreimage (f : BasicContinuousMap S T) (V : T.finGenOpens) : S.finGenOpens :=
   ⟨f.basicPreimage V.1, f.basicPreimage_mem_finGenOpens V.2⟩
 
 /-- Unfolding formula for `BasicContinuousMap.finOpenPreimage`. -/
@@ -1080,48 +1122,30 @@ noncomputable def counterexampleMap :
               counterexampleSpace₂.Bd) : Set CounterexampleB2) = Set.Iic u₀ ∧
           counterexampleFun v₀ ≤ u₀ := by
       intro C₀ D₀
-      let uC₀ := (principalIdealOrderIso CounterexampleB2).symm
-        ⟨C₀.1, counterexampleSpace₂.closeds_subset C₀.2⟩
-      let uD₀ := (principalIdealOrderIso CounterexampleB2).symm
-        ⟨D₀.1, counterexampleSpace₂.closeds_subset D₀.2⟩
-      have hC₀ : C₀.1 = Set.Iic uC₀ :=
-        (congrArg Subtype.val ((principalIdealOrderIso CounterexampleB2).apply_symm_apply
-          ⟨C₀.1, counterexampleSpace₂.closeds_subset C₀.2⟩)).symm
-      have hD₀ : D₀.1 = Set.Iic uD₀ :=
-        (congrArg Subtype.val ((principalIdealOrderIso CounterexampleB2).apply_symm_apply
-          ⟨D₀.1, counterexampleSpace₂.closeds_subset D₀.2⟩)).symm
-      let vC₀ := (principalIdealOrderIso CounterexampleB1).symm
-        ⟨counterexampleFun ⁻¹' C₀.1, counterexampleSpace₁.closeds_subset
-          (counterexample_preimage_closeds C₀)⟩
-      let vD₀ := (principalIdealOrderIso CounterexampleB1).symm
-        ⟨counterexampleFun ⁻¹' D₀.1, counterexampleSpace₁.closeds_subset
-          (counterexample_preimage_closeds D₀)⟩
-      have hvC₀ : counterexampleFun ⁻¹' C₀.1 = Set.Iic vC₀ :=
-        (congrArg Subtype.val ((principalIdealOrderIso CounterexampleB1).apply_symm_apply
-          ⟨counterexampleFun ⁻¹' C₀.1, counterexampleSpace₁.closeds_subset
-            (counterexample_preimage_closeds C₀)⟩)).symm
-      have hvD₀ : counterexampleFun ⁻¹' D₀.1 = Set.Iic vD₀ :=
-        (congrArg Subtype.val ((principalIdealOrderIso CounterexampleB1).apply_symm_apply
-          ⟨counterexampleFun ⁻¹' D₀.1, counterexampleSpace₁.closeds_subset
-            (counterexample_preimage_closeds D₀)⟩)).symm
-      refine ⟨vC₀ ⊔ (vD₀)ᶜ, uC₀ ⊔ (uD₀)ᶜ, ?_, ?_, ?_⟩
+      obtain ⟨uC₀, hC₀⟩ : ∃ u, (C₀.1 : Set CounterexampleB2) = Set.Iic u :=
+        let ⟨u, _, h⟩ := C₀.2; ⟨u, h.symm⟩
+      obtain ⟨uD₀, hD₀⟩ : ∃ u, (D₀.1 : Set CounterexampleB2) = Set.Iic u :=
+        let ⟨u, _, h⟩ := D₀.2; ⟨u, h.symm⟩
+      obtain ⟨vC₀, hvC₀⟩ : ∃ v, counterexampleFun ⁻¹' C₀.1 = Set.Iic v :=
+        let ⟨v, _, h⟩ := counterexample_preimage_closeds C₀; ⟨v, h.symm⟩
+      obtain ⟨vD₀, hvD₀⟩ : ∃ v, counterexampleFun ⁻¹' D₀.1 = Set.Iic v :=
+        let ⟨v, _, h⟩ := counterexample_preimage_closeds D₀; ⟨v, h.symm⟩
+      refine ⟨vC₀ ⊔ vD₀ᶜ, uC₀ ⊔ uD₀ᶜ, ?_, ?_, ?_⟩
       · rw [B0Space.basisElem_def]
-        exact hsupIic _ _ vC₀ (vD₀)ᶜ hvC₀ (openOfClosed_ofPrincipalIdeal_eq _ vD₀ hvD₀)
+        exact hsupIic _ _ vC₀ vD₀ᶜ hvC₀ (openOfClosed_ofPrincipalIdeal_eq _ vD₀ hvD₀)
       · rw [B0Space.basisElem_def]
-        exact hsupIic _ _ uC₀ (uD₀)ᶜ hC₀ (openOfClosed_ofPrincipalIdeal_eq D₀ uD₀ hD₀)
+        exact hsupIic _ _ uC₀ uD₀ᶜ hC₀ (openOfClosed_ofPrincipalIdeal_eq D₀ uD₀ hD₀)
       · rw [counterexample_map_sup]
         refine sup_le ?_ ?_
-        · have hvmem : vC₀ ∈ Set.Iic vC₀ := Set.self_mem_Iic
-          rw [← hvC₀, Set.mem_preimage, hC₀, Set.mem_Iic] at hvmem
+        · have hvmem : vC₀ ∈ counterexampleFun ⁻¹' C₀.1 := hvC₀ ▸ Set.self_mem_Iic
+          rw [Set.mem_preimage, hC₀, Set.mem_Iic] at hvmem
           exact hvmem.trans le_sup_left
-        · have hvmem : (vD₀)ᶜ ∈ (counterexampleSpace₁.openOfClosed
+        · have hvmem : vD₀ᶜ ∈ (counterexampleSpace₁.openOfClosed
               ⟨counterexampleFun ⁻¹' D₀.1, counterexample_preimage_closeds D₀⟩ :
               Set CounterexampleB1) := by
-            rw [openOfClosed_ofPrincipalIdeal_eq _ vD₀ hvD₀]
-            exact Set.self_mem_Iic
+            rw [openOfClosed_ofPrincipalIdeal_eq _ vD₀ hvD₀]; exact Set.self_mem_Iic
           have hmem' := counterexample_open_preimage_subset D₀ hvmem
-          rw [Set.mem_preimage, openOfClosed_ofPrincipalIdeal_eq D₀ uD₀ hD₀,
-            Set.mem_Iic] at hmem'
+          rw [Set.mem_preimage, openOfClosed_ofPrincipalIdeal_eq D₀ uD₀ hD₀, Set.mem_Iic] at hmem'
           exact hmem'.trans le_sup_right
     have hex : ∀ (k : ℕ) (C' D' : Fin k → counterexampleSpace₂.closeds),
         ∃ (v : CounterexampleB1) (u : CounterexampleB2),
@@ -1197,64 +1221,64 @@ theorem counterexampleMap_isBasicOpen : counterexampleMap.IsBasicOpen := by
     Set CounterexampleB2)) = Set.Iic (counterexampleFun uᶜ)
   rw [openOfClosed_ofPrincipalIdeal_eq _ v rfl, hEq]
 
+private lemma counterexampleSpace₂_finGenOpens_subset :
+    counterexampleSpace₂.finGenOpens ⊆
+      {M : counterexampleSpace₂.Bd |
+        ∃ v ∈ ({b2Zero, b2X, b2One} : Finset CounterexampleB2),
+          M = principalIdealOrderIso CounterexampleB2 v} := by
+  refine counterexampleSpace₂.finGenOpens_subset_of_closed ?_
+    ⟨b2Zero, by simp, Subtype.ext bot_ofPrincipalIdeal_eq⟩
+    ⟨b2One, by simp, Subtype.ext Set.Iic_top.symm⟩ ?_ ?_
+  · rintro ⟨_, C, rfl⟩
+    rcases C.2 with ⟨v, hv, hCv⟩
+    exact ⟨vᶜ, by clear C hCv; revert v hv; decide,
+      Subtype.ext (openOfClosed_ofPrincipalIdeal_eq C v hCv.symm)⟩
+  · rintro _ ⟨w₁, hw₁, rfl⟩ _ ⟨w₂, hw₂, rfl⟩
+    exact ⟨w₁ ⊔ w₂, by revert w₁ hw₁ w₂ hw₂; decide,
+      ((principalIdealOrderIso CounterexampleB2).map_sup w₁ w₂).symm⟩
+  · rintro _ ⟨w₁, hw₁, rfl⟩ _ ⟨w₂, hw₂, rfl⟩
+    exact ⟨w₁ ⊓ w₂, by revert w₁ hw₁ w₂ hw₂; decide,
+      ((principalIdealOrderIso CounterexampleB2).map_inf w₁ w₂).symm⟩
+
+private def counterexampleUd : counterexampleSpace₁.opens :=
+  ⟨Set.Iic b1D, ⟨⟨Set.Iic b1C, ⟨b1C, by simp [counterexampleGen₁], rfl⟩⟩,
+    openOfClosed_ofPrincipalIdeal_eq _ b1C rfl⟩⟩
+
+private def counterexampleUf : counterexampleSpace₁.opens :=
+  ⟨Set.Iic b1F, ⟨⟨Set.Iic b1A, ⟨b1A, by simp [counterexampleGen₁], rfl⟩⟩,
+    openOfClosed_ofPrincipalIdeal_eq _ b1A rfl⟩⟩
+
+private lemma counterexampleUd_inf_Uf :
+    counterexampleSpace₁.openElem counterexampleUd ⊓
+      counterexampleSpace₁.openElem counterexampleUf =
+      principalIdealOrderIso CounterexampleB1 b1B :=
+  Subtype.ext (by
+    change Set.Iic b1D ∩ Set.Iic b1F = Set.Iic b1B
+    rw [Set.Iic_inter_Iic, show b1D ⊓ b1F = b1B by decide])
+
+private lemma counterexample_b1B_mem_finGenOpens :
+    (principalIdealOrderIso CounterexampleB1 b1B : counterexampleSpace₁.Bd) ∈
+      counterexampleSpace₁.finGenOpens := by
+  rw [← counterexampleUd_inf_Uf]
+  exact counterexampleSpace₁.inf_mem_finGenOpens
+    (counterexampleSpace₁.openElem_mem_finGenOpens counterexampleUd)
+    (counterexampleSpace₁.openElem_mem_finGenOpens counterexampleUf)
+
 /-- **Remark 8.5 (part 2)**: There exists a finitely generated open domain `W = ↓b = ↓d ⊓ ↓f` in
 `counterexampleSpace₁.finGenOpens` whose basic image `g_→[↓b] = ↓y` does not belong to
 `counterexampleSpace₂.finGenOpens`. -/
 theorem counterexample_not_finOpen_preserved :
     ∃ W : counterexampleSpace₁.finGenOpens,
       counterexampleMap.basicImage W.1 ∉ counterexampleSpace₂.finGenOpens := by
-  let Ud : counterexampleSpace₁.opens :=
-    ⟨Set.Iic b1D, ⟨⟨Set.Iic b1C, ⟨b1C, by simp [counterexampleGen₁], rfl⟩⟩,
-      openOfClosed_ofPrincipalIdeal_eq _ b1C rfl⟩⟩
-  let Uf : counterexampleSpace₁.opens :=
-    ⟨Set.Iic b1F, ⟨⟨Set.Iic b1A, ⟨b1A, by simp [counterexampleGen₁], rfl⟩⟩,
-      openOfClosed_ofPrincipalIdeal_eq _ b1A rfl⟩⟩
-  have hb_eq : (principalIdealOrderIso CounterexampleB1 b1B : counterexampleSpace₁.Bd) =
-      counterexampleSpace₁.openElem Ud ⊓ counterexampleSpace₁.openElem Uf := by
-    apply Subtype.ext
-    change Set.Iic b1B = Set.Iic b1D ∩ Set.Iic b1F
-    rw [Set.Iic_inter_Iic, show b1D ⊓ b1F = b1B by decide]
-  have hb_mem : (principalIdealOrderIso CounterexampleB1 b1B : counterexampleSpace₁.Bd) ∈
-      counterexampleSpace₁.finGenOpens := by
-    rw [hb_eq]
-    exact counterexampleSpace₁.inf_mem_finGenOpens
-      (counterexampleSpace₁.openElem_mem_finGenOpens Ud)
-      (counterexampleSpace₁.openElem_mem_finGenOpens Uf)
-  refine ⟨⟨principalIdealOrderIso CounterexampleB1 b1B, hb_mem⟩, ?_⟩
-  let chain₂ : Finset CounterexampleB2 := {b2Zero, b2X, b2One}
-  have hsub2 : counterexampleSpace₂.finGenOpens ⊆
-      {M : counterexampleSpace₂.Bd | ∃ w ∈ (chain₂ : Set CounterexampleB2),
-        M = principalIdealOrderIso CounterexampleB2 w} := by
-    refine counterexampleSpace₂.finGenOpens_subset_of_closed ?_ ?_ ?_ ?_ ?_
-    · intro V
-      rcases V.2 with ⟨C, hCV⟩
-      have hV : counterexampleSpace₂.openElem V = counterexampleSpace₂.openOfClosed C :=
-        Subtype.ext hCV.symm
-      rw [hV]
-      rcases C.2 with ⟨v, hv, hCv⟩
-      have hmem : vᶜ ∈ (chain₂ : Set CounterexampleB2) := by
-        clear hV hCV C hCv; revert v hv; decide
-      exact ⟨vᶜ, hmem, Subtype.ext (openOfClosed_ofPrincipalIdeal_eq C v hCv.symm)⟩
-    · refine ⟨b2Zero, by simp [chain₂], Subtype.ext bot_ofPrincipalIdeal_eq⟩
-    · refine ⟨b2One, by simp [chain₂], Subtype.ext Set.Iic_top.symm⟩
-    · rintro _ ⟨w₁, hw₁, rfl⟩ _ ⟨w₂, hw₂, rfl⟩
-      have hsup : w₁ ⊔ w₂ ∈ (chain₂ : Set CounterexampleB2) := by
-        revert w₁ hw₁ w₂ hw₂; decide
-      exact ⟨w₁ ⊔ w₂, hsup, ((principalIdealOrderIso CounterexampleB2).map_sup w₁ w₂).symm⟩
-    · rintro _ ⟨w₁, hw₁, rfl⟩ _ ⟨w₂, hw₂, rfl⟩
-      have hinf : w₁ ⊓ w₂ ∈ (chain₂ : Set CounterexampleB2) := by
-        revert w₁ hw₁ w₂ hw₂; decide
-      exact ⟨w₁ ⊓ w₂, hinf, ((principalIdealOrderIso CounterexampleB2).map_inf w₁ w₂).symm⟩
-  intro hmem2
+  refine ⟨⟨principalIdealOrderIso CounterexampleB1 b1B, counterexample_b1B_mem_finGenOpens⟩,
+    fun hmem2 ↦ ?_⟩
   have himg_eq : counterexampleMap.basicImage (principalIdealOrderIso CounterexampleB1 b1B) =
       principalIdealOrderIso CounterexampleB2 b2Y :=
     Subtype.ext (counterexampleMap_basicImage_Iic b1B)
   rw [himg_eq] at hmem2
-  rcases hsub2 hmem2 with ⟨w, hw, hwEq⟩
+  rcases counterexampleSpace₂_finGenOpens_subset hmem2 with ⟨w, hw, hwEq⟩
   have hwy : b2Y = w := (principalIdealOrderIso CounterexampleB2).injective hwEq
-  subst hwy
-  revert hw
-  decide
+  subst hwy; revert hw; decide
 
 /-- **Remark 8.5 (part 3)**: In `counterexampleSpace₁`, `Λ^𝔣 𝒪(S₁) ≠ 𝒪(S₁)` since `↓b = ↓d ⊓ ↓f`
 is a binary meet of open domains that is not itself an open domain. -/
@@ -1263,27 +1287,120 @@ theorem counterexample_not_iInf_opens_closed :
       ((⨅ i : Fin n, counterexampleSpace₁.openElem (U i) : counterexampleSpace₁.Bd) :
         Set CounterexampleB1) ∈ counterexampleSpace₁.opens := by
   intro hall
-  let Ud : counterexampleSpace₁.opens :=
-    ⟨Set.Iic b1D, ⟨⟨Set.Iic b1C, ⟨b1C, by simp [counterexampleGen₁], rfl⟩⟩,
-      openOfClosed_ofPrincipalIdeal_eq _ b1C rfl⟩⟩
-  let Uf : counterexampleSpace₁.opens :=
-    ⟨Set.Iic b1F, ⟨⟨Set.Iic b1A, ⟨b1A, by simp [counterexampleGen₁], rfl⟩⟩,
-      openOfClosed_ofPrincipalIdeal_eq _ b1A rfl⟩⟩
-  have h2 := hall 2 ![Ud, Uf]
-  have hmeet : ((⨅ i : Fin 2, counterexampleSpace₁.openElem (![Ud, Uf] i) :
-      counterexampleSpace₁.Bd) : Set CounterexampleB1) = Set.Iic b1B := by
-    rw [B0Space.iInf_fin_succ', iInf_unique]
-    change Set.Iic b1D ∩ Set.Iic b1F = Set.Iic b1B
-    rw [Set.Iic_inter_Iic, show b1D ⊓ b1F = b1B by decide]
+  have h2 := hall 2 ![counterexampleUd, counterexampleUf]
+  have hmeet :
+      (⨅ i : Fin 2, counterexampleSpace₁.openElem (![counterexampleUd, counterexampleUf] i)) =
+        principalIdealOrderIso CounterexampleB1 b1B := by
+    rw [B0Space.iInf_fin_succ', iInf_unique]; exact counterexampleUd_inf_Uf
   rw [hmeet] at h2
-  rcases h2 with ⟨C, hCb⟩
-  dsimp only at hCb
-  rcases C.2 with ⟨u, hu, hCu⟩
+  rcases h2 with ⟨C, hCb⟩; rcases C.2 with ⟨u, hu, hCu⟩
   have heq := openOfClosed_ofPrincipalIdeal_eq C u hCu.symm
-  rw [heq, Set.Iic_inj] at hCb
-  clear C hCu heq
-  revert u hu hCb
-  decide
+  dsimp only at hCb; rw [heq] at hCb
+  change Set.Iic uᶜ = Set.Iic b1B at hCb
+  rw [Set.Iic_inj] at hCb; clear C hCu heq; revert u hu hCb; decide
+
+private def counterexampleLeftAdjFun (u : CounterexampleB1) : CounterexampleB2 :=
+  if u = b1Zero then b2Zero else if u ≤ b1E then b2X else b2One
+
+private def counterexamplePreFun (v : CounterexampleB2) : CounterexampleB1 :=
+  if v = b2Zero then b1Zero else if v = b2X then b1E else b1One
+
+private lemma counterexampleLeftAdjFun_mem_opens (u : CounterexampleB1) :
+    (principalIdealOrderIso CounterexampleB2 (counterexampleLeftAdjFun u) :
+      Set CounterexampleB2) ∈ counterexampleSpace₂.opens := by
+  have hex : ∃ v ∈ (counterexampleGen₂ : Set CounterexampleB2),
+      vᶜ = counterexampleLeftAdjFun u := by revert u; decide
+  rcases hex with ⟨v, hv, hvEq⟩
+  refine ⟨⟨Set.Iic v, ⟨v, hv, rfl⟩⟩, ?_⟩
+  change (counterexampleSpace₂.openOfClosed ⟨Set.Iic v, ⟨v, hv, rfl⟩⟩ : Set CounterexampleB2) = _
+  rw [openOfClosed_ofPrincipalIdeal_eq _ v rfl, hvEq]; rfl
+
+/-- **Remark 8.5 (correction to the literal non-existence claim)**: Although `g_→[↓b] = ↓y`
+falls outside `counterexampleSpace₂.finGenOpens` (`counterexample_not_finOpen_preserved`), the
+finite open restriction `counterexampleMap.finOpenPreimage` *does* admit a left adjoint
+`h : counterexampleSpace₁.finGenOpens → counterexampleSpace₂.finGenOpens` satisfying both
+conditions (1) and (2) of Theorem 8.4 (`isBasicOpen_iff_exists_leftAdjoint_finOpenPreimage`). -/
+theorem counterexample_exists_leftAdjoint_finOpenPreimage :
+    ∃ h : counterexampleSpace₁.finGenOpens → counterexampleSpace₂.finGenOpens,
+      GaloisConnection h counterexampleMap.finOpenPreimage ∧
+      (∀ U : counterexampleSpace₁.opens,
+        ((h ⟨counterexampleSpace₁.openElem U,
+          counterexampleSpace₁.openElem_mem_finGenOpens U⟩ : counterexampleSpace₂.Bd) :
+          Set CounterexampleB2) ∈ counterexampleSpace₂.opens) ∧
+      (∀ (U : counterexampleSpace₁.opens) (n : ℕ) (V : Fin n → counterexampleSpace₂.opens),
+        (h ⟨counterexampleSpace₁.openElem U ⊓
+            counterexampleMap.basicPreimage (⨅ i : Fin n, counterexampleSpace₂.openElem (V i)),
+            counterexampleSpace₁.inf_mem_finGenOpens
+              (counterexampleSpace₁.openElem_mem_finGenOpens U)
+              (counterexampleMap.basicPreimage_mem_finGenOpens
+                (iInf_opens_mem_finGenOpens counterexampleSpace₂ n V))⟩ :
+            counterexampleSpace₂.Bd) =
+          (h ⟨counterexampleSpace₁.openElem U,
+            counterexampleSpace₁.openElem_mem_finGenOpens U⟩ : counterexampleSpace₂.Bd) ⊓
+            (⨅ i : Fin n, counterexampleSpace₂.openElem (V i))) := by
+  let h : counterexampleSpace₁.finGenOpens → counterexampleSpace₂.finGenOpens := fun W ↦
+    ⟨(principalIdealOrderIso CounterexampleB2
+        (counterexampleLeftAdjFun ((principalIdealOrderIso CounterexampleB1).symm W.1)) :
+        counterexampleSpace₂.Bd),
+      counterexampleSpace₂.openElem_mem_finGenOpens ⟨_, counterexampleLeftAdjFun_mem_opens _⟩⟩
+  have hadj : ∀ (u : CounterexampleB1) (v : CounterexampleB2),
+      v ∈ ({b2Zero, b2X, b2One} : Finset CounterexampleB2) →
+        (counterexampleLeftAdjFun u ≤ v ↔ counterexampleFun u ≤ v) := by decide
+  have hpre : ∀ (w : CounterexampleB1) (v : CounterexampleB2),
+      v ∈ ({b2Zero, b2X, b2One} : Finset CounterexampleB2) →
+        (counterexampleFun w ≤ v ↔ w ≤ counterexamplePreFun v) := by decide
+  have himg_le : ∀ (u : CounterexampleB1) (v : CounterexampleB2),
+      (counterexampleMap.basicImage (principalIdealOrderIso CounterexampleB1 u) ≤
+        principalIdealOrderIso CounterexampleB2 v) ↔ counterexampleFun u ≤ v := fun u v ↦ by
+    change (counterexampleMap.basicImage (principalIdealOrderIso CounterexampleB1 u) :
+      Set CounterexampleB2) ⊆ Set.Iic v ↔ counterexampleFun u ≤ v
+    rw [counterexampleMap_basicImage_Iic u, Set.Iic_subset_Iic]
+  have hpre_eq : ∀ v ∈ ({b2Zero, b2X, b2One} : Finset CounterexampleB2),
+      counterexampleMap.basicPreimage (principalIdealOrderIso CounterexampleB2 v) =
+        principalIdealOrderIso CounterexampleB1 (counterexamplePreFun v) := fun v hv ↦ by
+    refine le_antisymm ?_ ?_
+    · set w := (principalIdealOrderIso CounterexampleB1).symm
+        (counterexampleMap.basicPreimage (principalIdealOrderIso CounterexampleB2 v))
+      have hle : counterexampleMap.basicPreimage (principalIdealOrderIso CounterexampleB2 v) =
+          principalIdealOrderIso CounterexampleB1 w :=
+        ((principalIdealOrderIso CounterexampleB1).apply_symm_apply _).symm
+      rw [hle, (principalIdealOrderIso CounterexampleB1).le_iff_le]
+      exact (hpre w v hv).mp ((himg_le w v).mp
+        ((counterexampleMap.basicImage_le_iff_le_basicPreimage _ _).mpr hle.ge))
+    · rw [← counterexampleMap.basicImage_le_iff_le_basicPreimage, himg_le]
+      exact (hpre (counterexamplePreFun v) v hv).mpr le_rfl
+  refine ⟨h, fun W V ↦ ?_, fun _ ↦ counterexampleLeftAdjFun_mem_opens _, fun U n V ↦ ?_⟩
+  · rcases counterexampleSpace₂_finGenOpens_subset V.2 with ⟨v, hv, hV⟩
+    change (h W : counterexampleSpace₂.Bd) ≤ V.1 ↔ W.1 ≤ counterexampleMap.basicPreimage V.1
+    rw [hV, ← counterexampleMap.basicImage_le_iff_le_basicPreimage]
+    set u := (principalIdealOrderIso CounterexampleB1).symm W.1
+    have hW : W.1 = principalIdealOrderIso CounterexampleB1 u :=
+      ((principalIdealOrderIso CounterexampleB1).apply_symm_apply W.1).symm
+    rw [(show ((h W : counterexampleSpace₂.Bd) ≤ principalIdealOrderIso CounterexampleB2 v) ↔
+      counterexampleLeftAdjFun u ≤ v from (principalIdealOrderIso CounterexampleB2).le_iff_le)]
+    conv_rhs => rw [hW]
+    rw [himg_le u v]; exact hadj u v hv
+  · rcases U.2 with ⟨C, hCU⟩; rcases C.2 with ⟨c, hc, hCc⟩
+    have hU_eq : counterexampleSpace₁.openElem U = principalIdealOrderIso CounterexampleB1 cᶜ :=
+      Subtype.ext (by change U.1 = Set.Iic cᶜ; rw [← hCU]
+                      exact openOfClosed_ofPrincipalIdeal_eq C c hCc.symm)
+    rcases counterexampleSpace₂_finGenOpens_subset
+        (iInf_opens_mem_finGenOpens counterexampleSpace₂ n V) with ⟨v, hv, hV⟩
+    have hfrob : ∀ c ∈ (counterexampleGen₁ : Set CounterexampleB1),
+        ∀ v ∈ ({b2Zero, b2X, b2One} : Finset CounterexampleB2),
+          counterexampleLeftAdjFun (cᶜ ⊓ counterexamplePreFun v) =
+            counterexampleLeftAdjFun cᶜ ⊓ v := by decide
+    change principalIdealOrderIso CounterexampleB2
+        (counterexampleLeftAdjFun ((principalIdealOrderIso CounterexampleB1).symm
+          (counterexampleSpace₁.openElem U ⊓
+            counterexampleMap.basicPreimage (⨅ i : Fin n, counterexampleSpace₂.openElem (V i))))) =
+      principalIdealOrderIso CounterexampleB2
+          (counterexampleLeftAdjFun ((principalIdealOrderIso CounterexampleB1).symm
+            (counterexampleSpace₁.openElem U))) ⊓
+        (⨅ i : Fin n, counterexampleSpace₂.openElem (V i))
+    rw [hU_eq, hV, hpre_eq v hv, ← (principalIdealOrderIso CounterexampleB1).map_inf,
+      OrderIso.symm_apply_apply, OrderIso.symm_apply_apply,
+      ← (principalIdealOrderIso CounterexampleB2).map_inf, hfrob c hc v hv]
 
 end CounterexampleRemark85
 
@@ -1292,7 +1409,7 @@ end CounterexampleRemark85
 section SimplifiedJoyalTierney
 
 /-- The open-domain restriction `f_←^𝔬 : T.opens → S.opens` of `f.basicPreimage`. -/
-noncomputable def BasicContinuousMap.openPreimage {S : B0Space.{u}} {T : B0Space.{v}}
+@[expose] noncomputable def BasicContinuousMap.openPreimage {S : B0Space.{u}} {T : B0Space.{v}}
     (f : BasicContinuousMap S T) (V : T.opens) : S.opens :=
   ⟨(f.basicPreimage (T.openElem V) : Set S), f.basicPreimage_openElem V⟩
 
@@ -1320,8 +1437,7 @@ theorem inf_openElem_mem_opens {S : B0Space.{u}}
     ((S.openElem U₁ ⊓ S.openElem U₂ : S.Bd) : Set S) ∈ S.opens := by
   have h := hS 2 ![U₁, U₂]
   have heq : (⨅ i : Fin 2, S.openElem (![U₁, U₂] i)) = S.openElem U₁ ⊓ S.openElem U₂ := by
-    rw [B0Space.iInf_fin_succ', iInf_unique]
-    rfl
+    rw [B0Space.iInf_fin_succ', iInf_unique]; rfl
   rwa [heq] at h
 
 /-- **Proposition 8.6**: Let `S` and `T` be b0-spaces whose families of open domains are closed
@@ -1349,14 +1465,9 @@ theorem isBasicOpen_iff_exists_leftAdjoint_openPreimage {S : B0Space.{u}} {T : B
             inf_openElem_mem_opens hS U (f.openPreimage V)⟩) =
             T.openElem (h U) ⊓ T.openElem V := by
   refine ⟨fun hf ↦ ?_, fun ⟨h, hgc, hfrob⟩ ↦ ?_⟩
-  · refine ⟨fun U ↦ ⟨(f.basicImage (S.openElem U) : Set T), hf U⟩, ?_, ?_⟩
-    · intro U V
-      exact f.basicImage_galoisConnection (S.openElem U) (T.openElem V)
-    · intro U V
-      have hopen : T.openElem (⟨(f.basicImage (S.openElem U) : Set T), hf U⟩ : T.opens) =
-          f.basicImage (S.openElem U) := rfl
-      rw [hopen]
-      exact f.basicImage_inf_basicPreimage_openElem U V
+  · refine ⟨fun U ↦ ⟨(f.basicImage (S.openElem U) : Set T), hf U⟩,
+      fun U V ↦ f.basicImage_galoisConnection (S.openElem U) (T.openElem V), fun U V ↦ ?_⟩
+    exact f.basicImage_inf_basicPreimage_openElem U V
   · intro U
     have hle₁ : f.basicImage (S.openElem U) ≤ T.openElem (h U) :=
       f.basicImage_galoisConnection.l_le (hgc.le_u_l U)
@@ -1364,23 +1475,18 @@ theorem isBasicOpen_iff_exists_leftAdjoint_openPreimage {S : B0Space.{u}} {T : B
       rw [happrox U]
       refine le_sInf ?_
       rintro _ ⟨V, W, V', hV, rfl, himg_le⟩
-      rw [sup_comm V' (T.openElem W)] at himg_le ⊢
-      rw [isCompl_inf_le_iff_le_sup hV] at himg_le ⊢
+      rw [sup_comm V' (T.openElem W), isCompl_inf_le_iff_le_sup hV] at himg_le ⊢
       rw [← f.basicImage_inf_basicPreimage_openElem U V] at himg_le
       have hsub : (⟨((S.openElem U ⊓ f.basicPreimage (T.openElem V) : S.Bd) : Set S),
           inf_openElem_mem_opens hS U (f.openPreimage V)⟩ : S.opens) ≤ f.openPreimage W :=
         (f.basicImage_galoisConnection _ (T.openElem W)).mp himg_le
       have hh : T.openElem (h ⟨((S.openElem U ⊓ f.basicPreimage (T.openElem V) : S.Bd) : Set S),
-          inf_openElem_mem_opens hS U (f.openPreimage V)⟩) ≤ T.openElem W :=
-        (hgc _ W).mpr hsub
+          inf_openElem_mem_opens hS U (f.openPreimage V)⟩) ≤ T.openElem W := (hgc _ W).mpr hsub
       rw [hfrob U V] at hh
       have hT_used : T.openElem (h U) ⊓ T.openElem V =
           T.openElem ⟨_, inf_openElem_mem_opens hT (h U) V⟩ := rfl
-      rw [hT_used] at hh ⊢
-      exact hh
-    have heq : f.basicImage (S.openElem U) = T.openElem (h U) := le_antisymm hle₁ hle₂
-    rw [heq]
-    exact (h U).2
+      rw [hT_used] at hh ⊢; exact hh
+    rw [le_antisymm hle₁ hle₂]; exact (h U).2
 
 end SimplifiedJoyalTierney
 

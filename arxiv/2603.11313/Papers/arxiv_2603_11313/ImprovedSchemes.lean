@@ -31,38 +31,38 @@ counterexamples for $g < 0$ against the unguarded signed constants under standar
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.11313».threePoint_backward_neumann_iff`,
+* `Papers.arxiv_2603_11313.threePoint_backward_neumann_iff`,
   `threePoint_forward_robin_iff`, `ghostPoint_neumann_iff`: algebraic equivalence of the
   three-point boundary discretizations, the ghost-point formulation, and the modified two-point
   boundary equations.
-* `Papers.«arxiv-2603.11313».dirichletMatrix_mulVec_improved_iff`,
+* `Papers.arxiv_2603_11313.dirichletMatrix_mulVec_improved_iff`,
   `robinMatrix_mulVec_improved_iff`, `improvedState_gridNode`,
   `tendsto_improvedRobinState_atTop`: unique nodal solutions of $(\widetilde{S}^h)$ and
   $(\widetilde{S}_\alpha^h)$, nodal exactness, and $\widetilde{u}_\alpha^h \to \widetilde{u}^h$
   as $\alpha \to \infty$.
-* `Papers.«arxiv-2603.11313».exactState_sub_improvedState_on_Icc`,
+* `Papers.arxiv_2603_11313.exactState_sub_improvedState_on_Icc`,
   `exactRobinState_sub_improvedRobinState`: factored cellwise error profile
   $E_i(x) = -\frac{g}{2}(x - i h)(x - (i - 1) h)$ and pointwise coincidence $E_{\alpha, i} = E_i$.
-* `Papers.«arxiv-2603.11313».d1Corr`, `d1TildeCorr`, `d2Corr`, `d2TildeCorr`,
+* `Papers.arxiv_2603_11313.d1Corr`, `d1TildeCorr`, `d2Corr`, `d2TildeCorr`,
   `hNorm_exactState_sub_improvedState_eq`, `hNorm_exactRobinState_sub_improvedRobinState_eq`:
   exact second-order state error and first-order derivative error formulas and bounds.
-* `Papers.«arxiv-2603.11313».d1Stated`, `d1TildeStated`, `d2Stated`, `d2TildeStated`,
+* `Papers.arxiv_2603_11313.d1Stated`, `d1TildeStated`, `d2Stated`, `d2TildeStated`,
   `hNorm_improved_le_stated_of_nonneg_g`, `not_hNorm_improved_le_stated_of_neg_g`: literal signed
   constants, validity for $g \ge 0$, and concrete counterexamples at $g = -1$.
 
 ## Source correspondence
 
-* `arXiv:2603.11313v1`, Section 7 (`\label{sec7}`): Equations
-  `\label{aprox-Neumann-nueva}`–`\label{uhalpha-nueva}`, `\label{Cota u uh tilde}`,
-  `\label{Cota u uh alpha}`.
+* `arXiv:2603.11313v1`, Section 7: Equations (91)–(113), Lemma 21, and Lemma 22.
 
 ## Formalization notes
 
-In Section 7 (`\label{Cota u uh tilde}` and `\label{Cota u uh alpha}`), taking square roots of
+In Section 7 (Lemma 21 and Lemma 22), taking square roots of
 $g^2$ yields $|g|$ rather than $g$ in $D_1, \widetilde{D}_1, D_2, \widetilde{D}_2$; both the
 literal signed constants (`d1Stated`, `d1TildeStated`, `d2Stated`, `d2TildeStated`, refuted at
 $g = -1$ in `not_hNorm_improved_le_stated_of_neg_g`) and the repaired non-negative constants
-(`d1Corr`, `d1TildeCorr`, `d2Corr`, `d2TildeCorr`) are formalized here. See
+(`d1Corr`, `d1TildeCorr`, `d2Corr`, `d2TildeCorr`) are formalized here. Additionally,
+`dirichletMatrix_mulVec_improved_iff` explicitly assumes `2 ≤ n`, which is implicitly required by
+the tridiagonal system $(A, \widetilde{T}^h)$ and the three-point backward Neumann stencil. See
 `README.md#formalization-notes`.
 -/
 
@@ -425,44 +425,52 @@ theorem exactRobinState_sub_improvedRobinState (x₀ : ℝ) (n : ℕ) (α g q b 
   rw [exactRobinState_def, improvedRobinState_def, exactState_def, improvedState_def]; ring
 
 /-- Literal signed constant $D_1 = \sqrt{x_0 y_0 / 120}\, g$. -/
+@[nolint defsWithUnderscore]
 noncomputable def d1Stated (x₀ y₀ g : ℝ) : ℝ := Real.sqrt (x₀ * y₀ / 120) * g
 /-- Unfolding equation for `d1Stated`. -/
 theorem d1Stated_def (x₀ y₀ g : ℝ) : d1Stated x₀ y₀ g = Real.sqrt (x₀ * y₀ / 120) * g := by rfl
 
 /-- Literal signed derivative constant $\widetilde{D}_1 = \sqrt{x_0 y_0 / 12}\, g$. -/
+@[nolint defsWithUnderscore]
 noncomputable def d1TildeStated (x₀ y₀ g : ℝ) : ℝ := Real.sqrt (x₀ * y₀ / 12) * g
 /-- Unfolding equation for `d1TildeStated`. -/
 theorem d1TildeStated_def (x₀ y₀ g : ℝ) :
     d1TildeStated x₀ y₀ g = Real.sqrt (x₀ * y₀ / 12) * g := by rfl
 
 /-- Literal signed Robin constant $D_2 = \sqrt{x_0 y_0 / 120}\, g$. -/
+@[nolint defsWithUnderscore]
 noncomputable def d2Stated (x₀ y₀ g : ℝ) : ℝ := Real.sqrt (x₀ * y₀ / 120) * g
 /-- Unfolding equation for `d2Stated`. -/
 theorem d2Stated_def (x₀ y₀ g : ℝ) : d2Stated x₀ y₀ g = Real.sqrt (x₀ * y₀ / 120) * g := by rfl
 
 /-- Literal signed Robin derivative constant $\widetilde{D}_2 = \sqrt{x_0 y_0 / 12}\, g$. -/
+@[nolint defsWithUnderscore]
 noncomputable def d2TildeStated (x₀ y₀ g : ℝ) : ℝ := Real.sqrt (x₀ * y₀ / 12) * g
 /-- Unfolding equation for `d2TildeStated`. -/
 theorem d2TildeStated_def (x₀ y₀ g : ℝ) :
     d2TildeStated x₀ y₀ g = Real.sqrt (x₀ * y₀ / 12) * g := by rfl
 
 /-- Non-negative second-order state error constant $D_1 = \sqrt{x_0 y_0 / 120}\, |g|$. -/
+@[nolint defsWithUnderscore]
 noncomputable def d1Corr (x₀ y₀ g : ℝ) : ℝ := Real.sqrt (x₀ * y₀ / 120) * |g|
 /-- Unfolding equation for `d1Corr`. -/
 theorem d1Corr_def (x₀ y₀ g : ℝ) : d1Corr x₀ y₀ g = Real.sqrt (x₀ * y₀ / 120) * |g| := by rfl
 
 /-- Non-negative derivative error constant $\widetilde{D}_1 = \sqrt{x_0 y_0 / 12}\, |g|$. -/
+@[nolint defsWithUnderscore]
 noncomputable def d1TildeCorr (x₀ y₀ g : ℝ) : ℝ := Real.sqrt (x₀ * y₀ / 12) * |g|
 /-- Unfolding equation for `d1TildeCorr`. -/
 theorem d1TildeCorr_def (x₀ y₀ g : ℝ) :
     d1TildeCorr x₀ y₀ g = Real.sqrt (x₀ * y₀ / 12) * |g| := by rfl
 
 /-- Non-negative second-order Robin state error constant $D_2 = \sqrt{x_0 y_0 / 120}\, |g|$. -/
+@[nolint defsWithUnderscore]
 noncomputable def d2Corr (x₀ y₀ g : ℝ) : ℝ := Real.sqrt (x₀ * y₀ / 120) * |g|
 /-- Unfolding equation for `d2Corr`. -/
 theorem d2Corr_def (x₀ y₀ g : ℝ) : d2Corr x₀ y₀ g = Real.sqrt (x₀ * y₀ / 120) * |g| := by rfl
 
 /-- Non-negative Robin derivative error constant $\widetilde{D}_2 = \sqrt{x_0 y_0 / 12}\, |g|$. -/
+@[nolint defsWithUnderscore]
 noncomputable def d2TildeCorr (x₀ y₀ g : ℝ) : ℝ := Real.sqrt (x₀ * y₀ / 12) * |g|
 /-- Unfolding equation for `d2TildeCorr`. -/
 theorem d2TildeCorr_def (x₀ y₀ g : ℝ) :

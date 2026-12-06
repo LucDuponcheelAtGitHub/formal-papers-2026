@@ -45,8 +45,7 @@ This module formalizes Subsection 5.3 of Sun, Li, Lin, and Lyu (`arXiv:2609.0696
 
 ## Source correspondence
 
-- `main_arxiv.tex` (`\label{sec:LWRQ_error_analysis}`,
-  `\eqref{eq:cropped_global_RQ_def}`–`\eqref{alg:physical_reconstruction_LWRQ}`).
+- `main_arxiv.tex` (Section 5, Eq. (5.10)–Algorithm 2).
 
 ## Formalization Notes
 
@@ -64,6 +63,7 @@ open scoped Papers.arxiv_2609_06965
 /-! ### Cropped Global Rayleigh Quotient and Partition-of-Unity Gaussian Weights -/
 
 /-- Interior Hermitian inner product `∑_{η ∈ Ω_n} u_η^* v_η` on 3-component fields over `Ω_n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def interiorInner {n : ℕ} (u v : InteriorBox n → Fin 3 → ℂ) : ℂ :=
   ∑ η : InteriorBox n, ∑ c : Fin 3, star (u η c) * v η c
 
@@ -73,6 +73,7 @@ theorem interiorInner_def {n : ℕ} (u v : InteriorBox n → Fin 3 → ℂ) :
   simp [interiorInner]
 
 /-- Pointwise inner-product density `Re(u_η^* v_η)` at interior cell `η ∈ Ω_n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cellEnergyDensity {n : ℕ}
     (Ahat : (EnlargedBox n → Fin 3 → ℂ) → InteriorBox n → Fin 3 → ℂ)
     (u : EnlargedBox n → Fin 3 → ℂ) (η : InteriorBox n) : ℝ :=
@@ -87,6 +88,7 @@ theorem cellEnergyDensity_def {n : ℕ}
   simp [cellEnergyDensity]
 
 /-- Pointwise mass density `Re(û_η^* (B̂ û_o)_η)` at interior cell `η ∈ Ω_n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cellMassDensity {n : ℕ}
     (Bhat : (InteriorBox n → Fin 3 → ℂ) → InteriorBox n → Fin 3 → ℂ)
     (u : EnlargedBox n → Fin 3 → ℂ) (η : InteriorBox n) : ℝ :=
@@ -101,7 +103,8 @@ theorem cellMassDensity_def {n : ℕ}
   simp [cellMassDensity]
 
 /-- Cropped global Rayleigh quotient
-`R_{Ω_n}(û) = Re(û_o^* Â û) / Re(û_o^* B̂ û_o)` (`\eqref{eq:cropped_global_RQ_def}`). -/
+`R_{Ω_n}(û) = Re(û_o^* Â û) / Re(û_o^* B̂ û_o)` (Eq. (5.10)). -/
+@[nolint defsWithUnderscore]
 noncomputable def croppedGlobalRQ {n : ℕ}
     (Ahat : (EnlargedBox n → Fin 3 → ℂ) → InteriorBox n → Fin 3 → ℂ)
     (Bhat : (InteriorBox n → Fin 3 → ℂ) → InteriorBox n → Fin 3 → ℂ)
@@ -129,11 +132,13 @@ theorem croppedGlobalRQ_eq_sum_densities {n : ℕ}
   simp [croppedGlobalRQ, interiorInner, cellEnergyDensity, cellMassDensity, Complex.re_sum]
 
 /-- Squared Euclidean norm `‖r_ζ - r_η‖_2^2` between representative cell coordinates in `ℝ^3`. -/
+@[nolint defsWithUnderscore]
 noncomputable def distSq3 (r₁ r₂ : Fin 3 → ℝ) : ℝ :=
   ∑ d : Fin 3, (r₁ d - r₂ d) ^ 2
 
 /-- Unnormalized neighborhood-supported Gaussian weight `w̃_{ζ η}`
-(`\eqref{eq:partition_unity_weight}`). -/
+(Eq. (5.13)). -/
+@[nolint defsWithUnderscore]
 noncomputable def unnormGaussianWeight {n : ℕ}
     (r : InteriorBox n → Fin 3 → ℝ) (σ : ℝ)
     (N : InteriorBox n → Finset (InteriorBox n))
@@ -171,7 +176,8 @@ theorem unnormGaussianWeight_self_pos {n : ℕ}
   exact Real.exp_pos _
 
 /-- Normalized partition-of-unity Gaussian weight `w_{ζ η}`
-(`\eqref{eq:partition_unity_weight}`). -/
+(Eq. (5.13)). -/
+@[nolint defsWithUnderscore]
 noncomputable def normalizedGaussianWeight {n : ℕ}
     (r : InteriorBox n → Fin 3 → ℝ) (σ : ℝ)
     (N : InteriorBox n → Finset (InteriorBox n))
@@ -208,7 +214,7 @@ theorem normalizedGaussianWeight_eq_zero_of_not_mem {n : ℕ}
   simp [normalizedGaussianWeight, unnormGaussianWeight, hη]
 
 /-- Partition-of-unity property: `∑_{ζ ∈ Ω_n} w_{ζ η} = 1` whenever `η ∈ N η`
-(`\eqref{eq:partition_unity_weight}`). -/
+(Eq. (5.13)). -/
 theorem normalizedGaussianWeight_sum_eq_one {n : ℕ}
     (r : InteriorBox n → Fin 3 → ℝ) (σ : ℝ)
     (N : InteriorBox n → Finset (InteriorBox n))
@@ -224,7 +230,8 @@ theorem normalizedGaussianWeight_sum_eq_one {n : ℕ}
 /-! ### Weighted Local Energies, Masses, LWRQs, and Theorems 5.1–5.3, Remark 5.4, Algorithm 2 -/
 
 /-- Weighted local energy `E_ζ = ∑_{η ∈ Ω_n} w_{ζ η} Re(û_η^* (Â û)_η)`
-(`\eqref{eq:weighted_energy_mass_density}`). -/
+(Eq. (5.11)). -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedLocalEnergy {n : ℕ}
     (Ahat : (EnlargedBox n → Fin 3 → ℂ) → InteriorBox n → Fin 3 → ℂ)
     (u : EnlargedBox n → Fin 3 → ℂ)
@@ -243,7 +250,8 @@ theorem weightedLocalEnergy_def {n : ℕ}
   simp [weightedLocalEnergy]
 
 /-- Weighted local mass `M_ζ = ∑_{η ∈ Ω_n} w_{ζ η} Re(û_η^* (B̂ û_o)_η)`
-(`\eqref{eq:weighted_energy_mass_density}`). -/
+(Eq. (5.11)). -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedLocalMass {n : ℕ}
     (Bhat : (InteriorBox n → Fin 3 → ℂ) → InteriorBox n → Fin 3 → ℂ)
     (u : EnlargedBox n → Fin 3 → ℂ)
@@ -261,7 +269,8 @@ theorem weightedLocalMass_def {n : ℕ}
       ∑ η : InteriorBox n, w ζ η * cellMassDensity Bhat u η := by
   simp [weightedLocalMass]
 
-/-- Local weighted Rayleigh quotient `ρ_ζ = E_ζ / M_ζ` (`\eqref{eq:weighted_local_RQ_def}`). -/
+/-- Local weighted Rayleigh quotient `ρ_ζ = E_ζ / M_ζ` (Eq. (5.12)). -/
+@[nolint defsWithUnderscore]
 noncomputable def localWeightedRQ {n : ℕ}
     (Ahat : (EnlargedBox n → Fin 3 → ℂ) → InteriorBox n → Fin 3 → ℂ)
     (Bhat : (InteriorBox n → Fin 3 → ℂ) → InteriorBox n → Fin 3 → ℂ)
@@ -282,7 +291,8 @@ theorem localWeightedRQ_def {n : ℕ}
   simp [localWeightedRQ]
 
 /-- Mass-weighted probability `p_ζ = M_ζ / ∑_{η ∈ Ω_n} M_η`
-(`\eqref{eq:weighted_expectation_local_RQ}`). -/
+(Eq. (5.14)). -/
+@[nolint defsWithUnderscore]
 noncomputable def massWeightProb {n : ℕ}
     (Bhat : (InteriorBox n → Fin 3 → ℂ) → InteriorBox n → Fin 3 → ℂ)
     (u : EnlargedBox n → Fin 3 → ℂ)
@@ -303,7 +313,8 @@ theorem massWeightProb_def {n : ℕ}
   simp [massWeightProb]
 
 /-- Mass-weighted LWRQ expectation `λ̂_{LWRQ} = ∑_{ζ ∈ Ω_n} p_ζ ρ_ζ`
-(`\eqref{eq:weighted_expectation_local_RQ}`). -/
+(Eq. (5.14)). -/
+@[nolint defsWithUnderscore]
 noncomputable def lwrqExpectation {n : ℕ}
     (Ahat : (EnlargedBox n → Fin 3 → ℂ) → InteriorBox n → Fin 3 → ℂ)
     (Bhat : (InteriorBox n → Fin 3 → ℂ) → InteriorBox n → Fin 3 → ℂ)
@@ -358,7 +369,8 @@ theorem thm_weighted_local_RQ_to_global_RQ {n : ℕ}
     hE_sum, hM_sum, croppedGlobalRQ_eq_sum_densities]
 
 /-- Weight total variation `ω_w(ζ, ζ') = ∑_{η ∈ Ω_n} |w_{ζ' η} - w_{ζ η}|`
-(`\eqref{eq:weight_variation_measure}`). -/
+(Eq. (5.16)). -/
+@[nolint defsWithUnderscore]
 noncomputable def weightVariation {n : ℕ}
     (w : InteriorBox n → InteriorBox n → ℝ) (ζ ζ' : InteriorBox n) : ℝ :=
   ∑ η : InteriorBox n, |w ζ' η - w ζ η|
@@ -377,7 +389,7 @@ theorem weightVariation_nonneg {n : ℕ}
 
 /-- **Theorem 5.2**:
 Spatial smoothness of the local weighted Rayleigh quotient `ρ_ζ` in terms of the weight total
-variation `ω_w(ζ, ζ')` (`\eqref{eq:weighted_local_RQ_smoothness_bound}`). -/
+variation `ω_w(ζ, ζ')` (Eq. (5.18)). -/
 theorem thm_weighted_local_RQ_smoothness {n : ℕ}
     (Ahat : (EnlargedBox n → Fin 3 → ℂ) → InteriorBox n → Fin 3 → ℂ)
     (Bhat : (InteriorBox n → Fin 3 → ℂ) → InteriorBox n → Fin 3 → ℂ)
@@ -803,5 +815,88 @@ theorem alg_physical_reconstruction_LWRQ
       uT uDir lamTilde eDisc hresDir heDisc hδ hA_bound hB_bound
   exact thm_error_bound_weighted_LRQ (croppedYeeA h n) (croppedYeeB h ε n) uT w hw_sum hM_pos
     lamTilde _ hres hbound hC_u hc_B_pos hc_B
+
+/-! ### Non-Vacuity and Non-Collapse Witnesses -/
+
+/-- Non-vacuity and non-collapse witness on `n = 1` (`InteriorBox 1` with 27 cells), establishing
+nonzero evaluations of `croppedGlobalRQ`, `normalizedGaussianWeight`, `localWeightedRQ`, and
+`massWeightProb`, alongside Theorems 5.1 and 5.3. -/
+theorem witness_lwrq_nondegenerate :
+    let Ahat : (EnlargedBox 1 → Fin 3 → ℂ) → InteriorBox 1 → Fin 3 → ℂ :=
+      fun u ζ c ↦ 3 * restrictToInterior u ζ c
+    let Bhat : (InteriorBox 1 → Fin 3 → ℂ) → InteriorBox 1 → Fin 3 → ℂ :=
+      fun u ζ c ↦ 2 * u ζ c
+    let u : EnlargedBox 1 → Fin 3 → ℂ := fun _ _ ↦ 1
+    let rCenter : InteriorBox 1 → Fin 3 → ℝ := fun ζ d ↦ (ζ d : ℝ)
+    let Nbh : InteriorBox 1 → Finset (InteriorBox 1) := fun η ↦ {η}
+    let w : InteriorBox 1 → InteriorBox 1 → ℝ := normalizedGaussianWeight rCenter 1 Nbh
+    let z0 : InteriorBox 1 := fun _ ↦ ⟨0, by simp⟩
+    w z0 z0 ≠ 0 ∧
+      croppedGlobalRQ Ahat Bhat u = 3 / 2 ∧
+      localWeightedRQ Ahat Bhat u w z0 ≠ 0 ∧
+      massWeightProb Bhat u w z0 ≠ 0 ∧
+      lwrqExpectation Ahat Bhat u w = croppedGlobalRQ Ahat Bhat u ∧
+      |lwrqExpectation Ahat Bhat u w - (3 / 2 : ℝ)| ≤ (81 / 162) * 0 := by
+  dsimp only
+  set Ahat : (EnlargedBox 1 → Fin 3 → ℂ) → InteriorBox 1 → Fin 3 → ℂ :=
+    fun u ζ c ↦ 3 * restrictToInterior u ζ c
+  set Bhat : (InteriorBox 1 → Fin 3 → ℂ) → InteriorBox 1 → Fin 3 → ℂ :=
+    fun u ζ c ↦ 2 * u ζ c
+  set u : EnlargedBox 1 → Fin 3 → ℂ := fun _ _ ↦ 1
+  set rCenter : InteriorBox 1 → Fin 3 → ℝ := fun ζ d ↦ (ζ d : ℝ)
+  set Nbh : InteriorBox 1 → Finset (InteriorBox 1) := fun η ↦ {η}
+  set w : InteriorBox 1 → InteriorBox 1 → ℝ := normalizedGaussianWeight rCenter 1 Nbh
+  set z0 : InteriorBox 1 := fun _ ↦ ⟨0, by simp⟩
+  have hw_diag : ∀ ζ η : InteriorBox 1, w ζ η = if ζ = η then 1 else 0 := by
+    intro ζ η
+    by_cases hζη : ζ = η
+    · subst hζη
+      simp [w, normalizedGaussianWeight, unnormGaussianWeight, distSq3, Nbh]
+    · simp [w, normalizedGaussianWeight, unnormGaussianWeight, Nbh, Ne.symm hζη, hζη]
+  have hw_sum : ∀ η : InteriorBox 1, ∑ ζ : InteriorBox 1, w ζ η = 1 := fun η ↦
+    normalizedGaussianWeight_sum_eq_one rCenter 1 Nbh (Finset.mem_singleton_self η)
+  have hcard : Fintype.card (InteriorBox 1) = 27 := by
+    simp
+  have hM_eq : ∀ ζ : InteriorBox 1, weightedLocalMass Bhat u w ζ = 6 := by
+    intro ζ
+    simp [weightedLocalMass, cellMassDensity, Bhat, u, restrictToInterior_apply, hw_diag]
+    norm_num
+  have hM_pos : ∀ ζ : InteriorBox 1, 0 < weightedLocalMass Bhat u w ζ := fun ζ ↦ by
+    rw [hM_eq ζ]; norm_num
+  have hE_eq : ∀ ζ : InteriorBox 1, weightedLocalEnergy Ahat u w ζ = 9 := by
+    intro ζ
+    simp [weightedLocalEnergy, cellEnergyDensity, Ahat, u, restrictToInterior_apply, hw_diag]
+    norm_num
+  have hcrq : croppedGlobalRQ Ahat Bhat u = 3 / 2 := by
+    simp only [croppedGlobalRQ, interiorInner, Ahat, Bhat, u, restrictToInterior_apply]
+    simp [hcard]; norm_num
+  have hlwrq : localWeightedRQ Ahat Bhat u w z0 = 3 / 2 := by
+    rw [localWeightedRQ_def, hE_eq z0, hM_eq z0]
+    norm_num
+  have hprob : massWeightProb Bhat u w z0 = 1 / 27 := by
+    rw [massWeightProb_def, hM_eq z0]
+    simp only [hM_eq, Finset.sum_const, Finset.card_univ, hcard, nsmul_eq_mul]
+    norm_num
+  have hthm51 : lwrqExpectation Ahat Bhat u w = croppedGlobalRQ Ahat Bhat u :=
+    thm_weighted_local_RQ_to_global_RQ Ahat Bhat u w hw_sum hM_pos
+  have hres : ∀ ζ : InteriorBox 1, ∀ c : Fin 3,
+      Ahat u ζ c = ((3 / 2 : ℝ) : ℂ) * Bhat (restrictToInterior u) ζ c + 0 := by
+    intro ζ c
+    simp [Ahat, Bhat, restrictToInterior_apply]
+    ring
+  have hCu : ∑ ζ : InteriorBox 1, ∑ c : Fin 3, ‖restrictToInterior u ζ c‖ ≤ 81 := by
+    simp [u, restrictToInterior_apply, hcard]
+    norm_num
+  have hcB : (162 : ℝ) ≤
+      (interiorInner (restrictToInterior u) (Bhat (restrictToInterior u))).re := by
+    simp [interiorInner, Bhat, u, restrictToInterior_apply, hcard]
+    norm_num
+  have hthm53 := thm_error_bound_weighted_LRQ Ahat Bhat u w hw_sum hM_pos (3 / 2 : ℝ)
+    (fun _ _ ↦ 0) hres (e_max := 0) (C_u := 81) (c_B := 162) (fun _ _ ↦ by norm_num) hCu
+    (by norm_num) hcB
+  refine ⟨?_, hcrq, ?_, ?_, hthm51, hthm53⟩
+  · rw [hw_diag z0 z0]; simp
+  · rw [hlwrq]; norm_num
+  · rw [hprob]; norm_num
 
 end Papers.arxiv_2609_06965

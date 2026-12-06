@@ -37,13 +37,13 @@ This module formalizes Sections 3.2, 3.3, and 4.2 of Srihari Nanniyur and Siddha
 
 ## Main results
 
-- `piece_digitCount_le_splitExponent`: **Lemma 1** (`\label{l1}` / `piece_i_bound`),
+- `piece_digitCount_le_splitExponent`: **Lemma 1** (`piece_i_bound`, `main.tex:529-536`),
   `∀ e ∈ splitCoeffs ..., δ_b(e) ≤ i_{x,y}`.
 - `evalVecPoly_digitCount_le_of_coeff_bound`: general polynomial-evaluation bound for any chunk
   splitting whose coefficients satisfy `δ_b(s_j) ≤ P / k_min + 1` (§2 remark).
-- `eval_bound_x`: **Lemma 2** (`\label{l2}` / `eval_bound_x`),
+- `eval_bound_x`: **Lemma 2** (`eval_bound_x`, `main.tex:540-553`),
   `∀ p ∈ points, δ_b(p(v_i)) ≤ P / k_min + C`.
-- `eval_bound_y`: **Lemma 3** (`\label{l3}` / `eval_bound_y`),
+- `eval_bound_y`: **Lemma 3** (`eval_bound_y`, `main.tex:555-568`),
   `∀ p ∈ points, δ_b(q(v_i)) ≤ P / k_min + C`.
 - `nextProblemSize_le_nextSizeBound` and `nextProblemSize_le_rat`: Equation (10),
   `P'_{x,y} ≤ P_{x,y} / k_min + C`.
@@ -51,10 +51,10 @@ This module formalizes Sections 3.2, 3.3, and 4.2 of Srihari Nanniyur and Siddha
   `depthMaxProblemSize_limsup_le_threshold`: depth-`n` closed-form upper bound
   `P_n ≤ P_0 / k_min^n + ∑_{j=0}^{n-1} C / k_min^j` and asymptotic bound
   `limsup_{n → ∞} P_n ≤ θ` (§3.2.3).
-- `decrease_property_aux` and `decrease_property_aux_rat`: **Lemma 4** (`\label{l4}` /
-  `decrease_property_aux`), `P > θ → P / k_min + C < P`.
-- `nextProblemSize_lt_of_gt_threshold`: **Theorem 1**, `P > θ → P' < P`.
-- `decrease_property`: **Lemma 5** (`\label{l5}` / `decrease_property`), strict pointwise
+- `decrease_property_aux` and `decrease_property_aux_rat`: **Lemma 4** (`decrease_property_aux`,
+  `main.tex:572-585`), `P > θ → P / k_min + C < P`.
+- `nextProblemSize_lt_of_gt_threshold`: **Theorem 1** (`main.tex:354-384`), `P > θ → P' < P`.
+- `decrease_property`: **Lemma 5** (`decrease_property`, `main.tex:587-604`), strict pointwise
   subproblem-size decrease above `θ`.
 -/
 
@@ -64,7 +64,7 @@ namespace Papers.arxiv_2603_14038
 
 /-! ### Lemma 1: Digit-count bound on split pieces -/
 
-/-- **Lemma 1** (`\label{l1}` / `piece_i_bound` in §4.2): every entry `e` of the base-`B`
+/-- **Lemma 1** (`piece_i_bound`, `main.tex:529-536` in §4.2): every entry `e` of the base-`B`
 digit vector `splitCoeffs kx ky kz base x y z` has base-`base` digit count at most
 `splitExponent kx ky base x y`. -/
 theorem piece_digitCount_le_splitExponent (kx ky kz base : ℕ) (hBase : 1 < base) (x y z : ℕ) :
@@ -119,8 +119,8 @@ private theorem get_mem_vector {α : Type*} {n : ℕ} (v : Vector α n) (i : Fin
     v.get i ∈ v :=
   Vector.mem_iff_getElem.mpr ⟨i.val, i.isLt, rfl⟩
 
-/-- **Lemma 2** (`\label{l2}` / `eval_bound_x` in §4.2): for every evaluation point `p ∈ points`,
-`δ_b(p(v_i)) ≤ P_{x,y} / k_min + C`. -/
+/-- **Lemma 2** (`eval_bound_x`, `main.tex:540-553` in §4.2): for every evaluation point
+`p ∈ points`, `δ_b(p(v_i)) ≤ P_{x,y} / k_min + C`. -/
 theorem eval_bound_x (kx ky base : ℕ) (hBase : 1 < base) (hk : 1 < kx ∧ 1 < ky) (x y : ℕ)
     (points : Vector ℤ (kx + ky - 1)) :
     ∀ p ∈ points,
@@ -142,8 +142,8 @@ theorem eval_bound_x (kx ky base : ℕ) (hBase : 1 < base) (hk : 1 < kx ∧ 1 < 
     splitExponent kx ky base x y + evalOverheadX base kx ky points at hBound
   omega
 
-/-- **Lemma 3** (`\label{l3}` / `eval_bound_y` in §4.2): for every evaluation point `p ∈ points`,
-`δ_b(q(v_i)) ≤ P_{x,y} / k_min + C`. -/
+/-- **Lemma 3** (`eval_bound_y`, `main.tex:555-568` in §4.2): for every evaluation point
+`p ∈ points`, `δ_b(q(v_i)) ≤ P_{x,y} / k_min + C`. -/
 theorem eval_bound_y (kx ky base : ℕ) (hBase : 1 < base) (hk : 1 < kx ∧ 1 < ky) (x y : ℕ)
     (points : Vector ℤ (kx + ky - 1)) :
     ∀ p ∈ points,
@@ -197,7 +197,8 @@ theorem nextProblemSize_le_rat (kx ky base : ℕ) (hBase : 1 < base)
 /-! ### Section 3.2.3: Depth-`n` recurrence and asymptotic upper bound `limsup P_n ≤ θ` -/
 
 /-- One recursive Toom-Cook splitting step produces `k_x + k_y - 1` subproblem operand pairs. -/
-@[expose] def childSubproblems (base kx ky : ℕ) (points : Vector ℤ (kx + ky - 1))
+@[expose, nolint defsWithUnderscore]
+def childSubproblems (base kx ky : ℕ) (points : Vector ℤ (kx + ky - 1))
     (pair : ℤ × ℤ) : List (ℤ × ℤ) :=
   let pCoeffs := splitCoeffs kx ky kx base pair.1.natAbs pair.2.natAbs pair.1.natAbs
   let qCoeffs := splitCoeffs kx ky ky base pair.1.natAbs pair.2.natAbs pair.2.natAbs
@@ -206,14 +207,16 @@ theorem nextProblemSize_le_rat (kx ky base : ℕ) (hBase : 1 < base)
 
 /-- All subproblem pairs `(x', y')` reached at recursion depth `n` starting from `(x, y)`
 when Toom-Cook splitting is iterated without a base-case cutoff (§3.2.3). -/
-@[expose] def depthSubproblems (base kx ky : ℕ) (points : Vector ℤ (kx + ky - 1))
+@[expose, nolint defsWithUnderscore]
+def depthSubproblems (base kx ky : ℕ) (points : Vector ℤ (kx + ky - 1))
     (x y : ℤ) : ℕ → List (ℤ × ℤ)
   | 0 => [(x, y)]
   | n + 1 => (depthSubproblems base kx ky points x y n).flatMap
       (childSubproblems base kx ky points)
 
 /-- Maximum problem size `P_n` among all subproblems at recursion depth `n` (§3.2.3). -/
-@[expose] def depthMaxProblemSize (base kx ky : ℕ) (points : Vector ℤ (kx + ky - 1))
+@[expose, nolint defsWithUnderscore]
+def depthMaxProblemSize (base kx ky : ℕ) (points : Vector ℤ (kx + ky - 1))
     (x y : ℤ) (n : ℕ) : ℕ :=
   (depthSubproblems base kx ky points x y n).foldr
     (fun pair acc ↦ max (problemSize base pair.1 pair.2) acc) 0
@@ -406,7 +409,7 @@ theorem decrease_property_aux_rat (kx ky base : ℕ) (hk : 1 < kx ∧ 1 < ky) (x
     div_lt_self hDiffPos hkMin
   linarith
 
-/-- **Lemma 4** (`\label{l4}` / `decrease_property_aux` in §4.2):
+/-- **Lemma 4** (`decrease_property_aux`, `main.tex:572-585` in §4.2):
 if `(P_{x,y} : ℚ) > θ(k_x, k_y, v)`, then `P_{x,y} / k_min + C < P_{x,y}` in `ℕ`.
 (This holds for arbitrary `base : ℕ`, strictly generalizing the `1 < base` hypothesis of §4.2.) -/
 theorem decrease_property_aux (kx ky base : ℕ) (hk : 1 < kx ∧ 1 < ky)
@@ -424,7 +427,7 @@ theorem decrease_property_aux (kx ky base : ℕ) (hk : 1 < kx ∧ 1 < ky)
     linarith
   exact_mod_cast hLtQ
 
-/-- **Theorem 1** (`\label{thm1}` in §3.3): if `P_{x,y} > θ(k_x, k_y, v)`, then the maximum
+/-- **Theorem 1** (`main.tex:354-384` in §3.3): if `P_{x,y} > θ(k_x, k_y, v)`, then the maximum
 subproblem size at the next recursion depth satisfies `P'_{x,y} < P_{x,y}`. -/
 theorem nextProblemSize_lt_of_gt_threshold (kx ky base : ℕ) (hBase : 1 < base)
     (hk : 1 < kx ∧ 1 < ky) (x y : ℤ) (points : Vector ℤ (kx + ky - 1))
@@ -438,7 +441,7 @@ theorem nextProblemSize_lt_of_gt_threshold (kx ky base : ℕ) (hBase : 1 < base)
     decrease_property_aux_rat kx ky base hk x y points hTheta
   exact_mod_cast lt_of_le_of_lt hUb hStrict
 
-/-- **Lemma 5** (`\label{l5}` / `decrease_property` in §4.2): if `P_{x,y} > θ(k_x, k_y, v)`,
+/-- **Lemma 5** (`decrease_property`, `main.tex:587-604` in §4.2): if `P_{x,y} > θ(k_x, k_y, v)`,
 then for every evaluation point index `i : Fin (k_x + k_y - 1)`, the recursive subproblem
 `(|p(v_i)|, |q(v_i)|)` has strictly smaller problem size than `(x, y)`. -/
 theorem decrease_property (kx ky base : ℕ) (hBase : 1 < base) (hk : 1 < kx ∧ 1 < ky)

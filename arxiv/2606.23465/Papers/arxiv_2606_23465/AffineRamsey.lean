@@ -20,8 +20,9 @@ import Mathlib.Algebra.BigOperators.Pi
 /-!
 # Affine Vector-Space Ramsey Theorem from Hales–Jewett
 
-This module formalizes Section 6 ("Affine Ramsey from Hales--Jewett") of Yuval Filmus,
-*Boolean degree one functions on the Grassmann scheme* (`arXiv:2606.23465`), deriving the affine
+This module formalizes Appendix B.1 ("Affine Ramsey from Hales--Jewett",
+`exposition.tex:639-660`) of Yuval Filmus,
+*Boolean degree one functions on the Grassmann scheme* (`arXiv:2606.23465v2`), deriving the affine
 vector-space Ramsey theorem over finite fields from the finitary Hales--Jewett theorem.
 
 ## Main declarations
@@ -47,12 +48,12 @@ vector-space Ramsey theorem over finite fields from the finitary Hales--Jewett t
 
 ## Source correspondence
 
-Corresponds to `exposition.tex` (`arXiv:2606.23465`),
-Section 6:
-- `\label{pro:HJ}`: `Papers.arxiv_2606_23465.hales_jewett_fin`,
+Corresponds to `exposition.tex` (`arXiv:2606.23465v2`), Appendix B.1 (`exposition.tex:639-660`):
+- Proposition B.2 (Hales–Jewett, `exposition.tex:650-652`):
+  `Papers.arxiv_2606_23465.hales_jewett_fin`,
   `Papers.arxiv_2606_23465.hales_jewett_fin_nat`,
   `Papers.arxiv_2606_23465.hales_jewett_fin_alphabet`.
-- `\label{pro:ramsey}`: `Papers.arxiv_2606_23465.lineOrigin`,
+- Proposition B.1 (`exposition.tex:644-646`): `Papers.arxiv_2606_23465.lineOrigin`,
   `Papers.arxiv_2606_23465.lineDir`,
   `Papers.arxiv_2606_23465.linearIndependent_lineDir`,
   `Papers.arxiv_2606_23465.lineOrigin_add_sum_lineDir`,
@@ -147,7 +148,8 @@ section LineToAffine
 
 /-- Canonical identification `(Fin m → Fin r → F) ≃ (Fin (m * r) → F)` induced by
 `finProdFinEquiv`. -/
-@[expose] def prodVecEquiv (F : Type*) (m r : ℕ) : (Fin m → Fin r → F) ≃ (Fin (m * r) → F) where
+@[expose, nolint defsWithUnderscore]
+def prodVecEquiv (F : Type*) (m r : ℕ) : (Fin m → Fin r → F) ≃ (Fin (m * r) → F) where
   toFun v k := v (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2
   invFun u q i := u (finProdFinEquiv (q, i))
   left_inv v := by ext q i; simp
@@ -176,7 +178,8 @@ lemma prodVecEquiv_symm_apply (F : Type*) (m r : ℕ) (u : Fin (m * r) → F) (q
 /-- The shift vector `w₀ : Fin (m * r) → F` associated with a combinatorial line
 `w : Combinatorics.Line (Fin r → F) (Fin m)`, obtained by replacing stars (`none`) with `0` and
 non-stars (`some a`) with `a`. -/
-@[expose] def lineOrigin {F : Type*} [Zero F] {m r : ℕ}
+@[expose, nolint defsWithUnderscore]
+def lineOrigin {F : Type*} [Zero F] {m r : ℕ}
     (w : Combinatorics.Line (Fin r → F) (Fin m)) : Fin (m * r) → F :=
   fun k ↦
     let p := finProdFinEquiv.symm k
@@ -204,7 +207,8 @@ lemma lineOrigin_prod {F : Type*} [Zero F] {m r : ℕ}
 /-- The `i`-th direction vector `w_vec i : Fin (m * r) → F` associated with a combinatorial line
 `w : Combinatorics.Line (Fin r → F) (Fin m)`, obtained by replacing non-stars (`some _`) with `0`
 and stars (`none`) with the `i`-th standard basis vector `Pi.single i 1` of `Fin r → F`. -/
-@[expose] def lineDir {F : Type*} [Zero F] [One F] {m r : ℕ}
+@[expose, nolint defsWithUnderscore]
+def lineDir {F : Type*} [Zero F] [One F] {m r : ℕ}
     (w : Combinatorics.Line (Fin r → F) (Fin m)) (i : Fin r) : Fin (m * r) → F :=
   fun k ↦
     let p := finProdFinEquiv.symm k

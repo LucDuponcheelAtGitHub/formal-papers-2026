@@ -22,9 +22,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Multi-Step Discrete Liquidation Trajectories and Upper Bound
 
-Formalization of arbitrary finite sequences of discrete liquidation steps (`\eqref{eq:V}`,
-Lemma 1 `prop:dp`, and Appendix A.1) from Sadeghi and Feinstein, *Liquidation Dynamics in DeFi
-and the Role of Transaction Fees* (`arXiv:2602.12104v1`), proved under standard Lean axioms.
+Formalization of arbitrary finite sequences of discrete liquidation steps (Eq. (2), Lemma 1,
+and Appendix A.1, `arxiv.tex:273,324,622`) from Sadeghi and Feinstein, *Liquidation Dynamics in
+DeFi and the Role of Transaction Fees* (`arXiv:2602.12104v1`), proved under standard Lean axioms.
 
 ## Main declarations
 - `discreteTrajectoryPosition`, `discreteTrajectoryPool`: state evolution along an arbitrary
@@ -36,19 +36,19 @@ and the Role of Transaction Fees* (`arXiv:2602.12104v1`), proved under standard 
 - `AdmissibleDiscreteTrajectory`: step-by-step feasibility predicate (`HF ≤ CF`, `0 ≤ x ≤ x_c`,
   and `B * x / A ≤ κ * b`).
 - `stageTwoCapDiscrete`, `algoProfitDiscrete`: discrete-debt-cap counterpart of the terminal
-  liquidation step in Algorithm 1 (`\ref{algo:pi_liq}` Step 5).
+  liquidation step in Algorithm 1 Step 5 (`arxiv.tex:362-364`).
 - `discreteTrajectoryProfit_le_algoProfitDiscrete`, `discreteTrajectoryProfit_le_algoProfit`:
   upper bounds showing every admissible discrete liquidation trajectory achieves profit at most
   `algoProfitDiscrete` (and hence at most `algoProfit`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_12104
 
 /-- Borrower lending position reached after executing a finite sequence `xs : List ℝ` of
 discrete liquidation steps. -/
-noncomputable def discreteTrajectoryPosition (pos : LendingPosition) (pool : CpmmPool)
+@[expose] noncomputable def discreteTrajectoryPosition (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : List ℝ → LendingPosition
   | [] => pos
   | x :: xs =>
@@ -71,7 +71,7 @@ theorem discreteTrajectoryPosition_cons (pos : LendingPosition) (pool : CpmmPool
 
 /-- CPMM pool state reached after executing a finite sequence `xs : List ℝ` of discrete
 liquidation steps. -/
-noncomputable def discreteTrajectoryPool (pool : CpmmPool) (params : LiquidationParams) :
+@[expose] noncomputable def discreteTrajectoryPool (pool : CpmmPool) (params : LiquidationParams) :
     List ℝ → CpmmPool
   | [] => pool
   | x :: xs => discreteTrajectoryPool (discretePostPool pool params x) params xs
@@ -110,23 +110,25 @@ theorem discreteTrajectoryPool_eq_contPostPool {pool : CpmmPool} (hpool : pool.V
 theorem discreteTrajectoryPosition_c (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) :
     ∀ xs : List ℝ,
-      (discreteTrajectoryPosition pos pool params xs).c = pos.c - xs.sum * (1 + params.ℓ)
-  | [] => by simp
-  | x :: xs => by
+      (discreteTrajectoryPosition pos pool params xs).c = pos.c - xs.sum * (1 + params.ℓ) := by
+  intro xs
+  induction xs generalizing pos pool with
+  | nil => simp
+  | cons x xs ih =>
     rw [discreteTrajectoryPosition_cons,
-      discreteTrajectoryPosition_c (discretePostPosition pos pool params x)
-        (discretePostPool pool params x) params xs]
+      ih (discretePostPosition pos pool params x) (discretePostPool pool params x)]
     simp only [discretePostPosition_def, discreteStepCollateral_def, List.sum_cons]
     ring
 
 /-- Borrower haircut `θ` is invariant along any discrete liquidation trajectory. -/
 theorem discreteTrajectoryPosition_θ (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) :
-    ∀ xs : List ℝ, (discreteTrajectoryPosition pos pool params xs).θ = pos.θ
-  | [] => rfl
-  | x :: xs =>
-    discreteTrajectoryPosition_θ (discretePostPosition pos pool params x)
-      (discretePostPool pool params x) params xs
+    ∀ xs : List ℝ, (discreteTrajectoryPosition pos pool params xs).θ = pos.θ := by
+  intro xs
+  induction xs generalizing pos pool with
+  | nil => rfl
+  | cons x xs ih =>
+    exact ih (discretePostPosition pos pool params x) (discretePostPool pool params x)
 
 /-- Exact additivity of continuous debt repayment `contDebtRepaid` across two stages. -/
 theorem contDebtRepaid_twoStep_eq (pool : CpmmPool) (ℓ x₁ x₂ : ℝ)
@@ -224,7 +226,7 @@ theorem contPostHealthFactor_le_discreteTrajectory {pos : LendingPosition} (hpos
     (mul_nonneg (mul_nonneg hpos.θ_pos.le hp_pos.le) (by linarith)) hb hb_le
 
 /-- Step-by-step admissibility of a finite discrete liquidation trajectory `xs : List ℝ`. -/
-def AdmissibleDiscreteTrajectory (pos : LendingPosition) (pool : CpmmPool)
+@[expose] def AdmissibleDiscreteTrajectory (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : List ℝ → Prop
   | [] => True
   | x :: xs =>
@@ -238,8 +240,7 @@ def AdmissibleDiscreteTrajectory (pos : LendingPosition) (pool : CpmmPool)
 @[simp]
 theorem admissibleDiscreteTrajectory_nil (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) :
-    AdmissibleDiscreteTrajectory pos pool params [] ↔ True :=
-  Iff.rfl
+    AdmissibleDiscreteTrajectory pos pool params [] ↔ True := by rfl
 
 @[simp]
 theorem admissibleDiscreteTrajectory_cons (pos : LendingPosition) (pool : CpmmPool)
@@ -250,8 +251,7 @@ theorem admissibleDiscreteTrajectory_cons (pos : LendingPosition) (pool : CpmmPo
         x ≤ collateralCap pos params ∧
         discreteStepDebt pool x ≤ params.κ * pos.b ∧
         AdmissibleDiscreteTrajectory (discretePostPosition pos pool params x)
-          (discretePostPool pool params x) params xs :=
-  Iff.rfl
+          (discretePostPool pool params x) params xs := by rfl
 
 /-- Every step in an admissible discrete trajectory is non-negative. -/
 theorem admissibleDiscreteTrajectory_nonneg {pos : LendingPosition} {pool : CpmmPool}
@@ -313,13 +313,13 @@ theorem admissibleDiscreteTrajectory_append_singleton (pos : LendingPosition) (p
           0 ≤ last ∧
           last ≤ collateralCap (discreteTrajectoryPosition pos pool params init) params ∧
           discreteStepDebt (discreteTrajectoryPool pool params init) last ≤
-            params.κ * (discreteTrajectoryPosition pos pool params init).b
-  | [] => by simp
-  | x :: init => by
+            params.κ * (discreteTrajectoryPosition pos pool params init).b := by
+  intro init
+  induction init generalizing pos pool with
+  | nil => simp
+  | cons x init ih =>
     rw [List.cons_append, admissibleDiscreteTrajectory_cons,
-      admissibleDiscreteTrajectory_append_singleton
-        (discretePostPosition pos pool params x)
-        (discretePostPool pool params x) params last init,
+      ih (discretePostPosition pos pool params x) (discretePostPool pool params x),
       admissibleDiscreteTrajectory_cons, discreteTrajectoryPosition_cons,
       discreteTrajectoryPool_cons]
     tauto
@@ -399,7 +399,7 @@ theorem contPostHealthFactor_le_CF_imp_le_closingFactorCap {pos : LendingPositio
 
 /-- Discrete-debt-cap counterpart of `stageTwoCap`, bounding the terminal step by
 `debtCapActual posBar poolBar params = κ * b̄ * Ā / B̄` rather than `debtCapLiteral`. -/
-noncomputable def stageTwoCapDiscrete (pos : LendingPosition) (pool : CpmmPool)
+@[expose] noncomputable def stageTwoCapDiscrete (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : ℝ :=
   let xc := collateralCap pos params
   let xb := fullDebtCapLiteral pos pool params
@@ -436,7 +436,7 @@ theorem stageTwoCapDiscrete_def (pos : LendingPosition) (pool : CpmmPool)
 theorem stageTwoCapDiscrete_nonneg (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) :
     0 ≤ stageTwoCapDiscrete pos pool params := by
-  dsimp only [stageTwoCapDiscrete_def]
+  rw [stageTwoCapDiscrete_def]
   cases closingFactorCap pos pool params with
   | top => exact le_refl 0
   | coe r => dsimp only; split_ifs <;> [exact le_max_left 0 _; exact le_refl 0]
@@ -459,7 +459,8 @@ theorem contPostPosition_valid_of_lt_fullDebt {pos : LendingPosition} (hpos : po
     have heq : contDebtRepaid pool params.ℓ r0 = pos.b := le_antisymm hrep hnb
     have hd : 0 < pool.A + r0 * (1 - pool.γ) * (1 + params.ℓ) := by
       have := hpool.A_pos; have := hpool.one_sub_γ_pos; positivity
-    dsimp only [fullDebtCapLiteral_def, debtCapLiteral_def] at hxb
+    rw [fullDebtCapLiteral_def, debtCapLiteral_def] at hxb
+    dsimp only at hxb
     split_ifs at hxb with hden
     · rw [contDebtRepaid_def, div_eq_iff hd.ne'] at heq
       have hr0_pos : 0 < r0 := by
@@ -493,7 +494,7 @@ theorem stageTwoCapDiscrete_le_stageTwoCap {pos : LendingPosition} (hpos : pos.V
         ((WithTop.coe_lt_coe.mpr hr).trans_le (coe_minRealWithTop_le_right _ _))
       have hact_le : (debtCapActual posBar poolBar params : WithTop ℝ) ≤
           debtCapLiteral posBar poolBar params := by
-        dsimp only [debtCapLiteral_def, debtCapActual_def]
+        rw [debtCapLiteral_def, debtCapActual_def]; dsimp only
         split_ifs with hd
         · exact le_top
         · push Not at hd
@@ -505,7 +506,7 @@ theorem stageTwoCapDiscrete_le_stageTwoCap {pos : LendingPosition} (hpos : pos.V
           have h1ℓ : 0 < 1 + params.ℓ := hparams.one_add_ℓ_pos
           have hterm : 0 < params.κ * posBar.b * (1 - poolBar.γ) * (1 + params.ℓ) := by positivity
           exact div_le_div_of_nonneg_left (by positivity) hd (by linarith)
-      dsimp only [minRealWithTop_def]
+      rw [minRealWithTop_def]
       cases hkb : debtCapLiteral posBar poolBar params with
       | top => exact min_le_left _ _
       | coe w =>
@@ -515,7 +516,7 @@ theorem stageTwoCapDiscrete_le_stageTwoCap {pos : LendingPosition} (hpos : pos.V
 
 /-- Discrete-debt-cap counterpart of `algoProfit`, replacing `stageTwoCap` with
 `stageTwoCapDiscrete`. -/
-noncomputable def algoProfitDiscrete (pos : LendingPosition) (pool : CpmmPool)
+@[expose] noncomputable def algoProfitDiscrete (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : ℝ :=
   if healthFactor pos pool > params.CF ∨ pool.γ ≥ feeThreshold params.ℓ then
     0
@@ -691,7 +692,7 @@ theorem discreteTrajectoryProfit_le_algoProfitDiscrete {pos : LendingPosition} (
             (le_div_iff₀ h1ℓ).mpr hxs_col
           have hxs_min : (init ++ [last]).sum ≤
               minRealWithTop (collateralCap pos params) (fullDebtCapLiteral pos pool params) := by
-            dsimp only [minRealWithTop_def]
+            rw [minRealWithTop_def]
             cases hfb : fullDebtCapLiteral pos pool params with
             | top => exact hxs_xc
             | coe w => rw [hfb] at hxs_xb; exact le_min hxs_xc (WithTop.coe_le_coe.mp hxs_xb)

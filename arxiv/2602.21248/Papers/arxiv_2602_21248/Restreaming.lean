@@ -13,6 +13,7 @@ module
 
 public import CslibFrontier.Computability.Streaming.MultiPass
 public import Papers.arxiv_2602_21248.BuffCut
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Section 3.5: Multi-Pass Restreaming for BuffCut (arXiv:2602.21248)
@@ -29,15 +30,18 @@ processed sequentially in batches of size `δ` for multilevel refinement.
 ## Main definitions
 
 * `Papers.arxiv_2602_21248.RestreamState`: multi-pass streaming state tracking pass index,
-  pass-1 buffered state, committed assignment, refinement batch, and restreaming PQ op count.
+  pass-1 buffered state, committed assignment, and refinement batch.
 * `Papers.arxiv_2602_21248.BuffCutConfig.restreamingAlg`: multi-pass BuffCut as a
   `Cslib.Streaming.MultiPass`.
 
 ## Main results
 
+* `Papers.arxiv_2602_21248.BuffCutConfig.restream_step_preserves_pass1`: during any pass `≥ 2`,
+  both `update` and `endPass` leave `pass1` (and all its PQ/update counters) strictly frozen.
 * `Papers.arxiv_2602_21248.BuffCutConfig.restreaming_complete_and_no_buffer`: for any `p ≥ 1`
   passes over a full permutation stream `s`, restreaming outputs a complete valid `k`-partition
-  of `V` while performing zero priority-queue operations during passes `2, …, p`.
+  of `V`, keeps `st.pass1` frozen at its flushed pass-1 state across passes `2, …, p` (so zero
+  priority-queue operations occur after pass 1), and leaves `pq` and `refineBatch` empty.
 -/
 
 public section
@@ -51,19 +55,17 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-- State for multi-pass restreaming BuffCut (§3.5, `main.tex:415`):
 - In pass 0 (`passIdx = 0`), BuffCut runs prioritized buffered streaming (`stepNode` + `flush`).
 - In subsequent passes (`passIdx ≥ 1`), all nodes are already assigned; buffering and
-  prioritization are omitted (`restreamPQOps = 0`), and vertices are accumulated sequentially into
-  batches of size `δ` and refined via `batchAssign`. -/
+  prioritization are omitted (`pass1` and its PQ/update counters remain frozen), and vertices are
+  accumulated sequentially into batches of size `δ` and refined via `batchAssign`. -/
 structure RestreamState (V : Type*) (k B : ℕ) where
   /-- Zero-indexed pass counter (`0` during pass 1; `≥ 1` during restreaming passes). -/
   passIdx : ℕ
-  /-- Pass-1 buffered streaming state (active during `passIdx = 0`). -/
+  /-- Pass-1 buffered streaming state (active during `passIdx = 0`, frozen afterwards). -/
   pass1 : BuffCutState V k B
   /-- Current global assignment (initialized from flushed pass 1 at end of pass 1). -/
   currentAssign : V → Option (Fin k)
   /-- Sequential refinement batch for restreaming passes (`passIdx ≥ 1`). -/
   refineBatch : Finset V
-  /-- Count of priority-queue operations performed during restreaming passes (`passIdx ≥ 1`). -/
-  restreamPQOps : ℕ
 
 namespace BuffCutConfig
 
@@ -77,16 +79,16 @@ noncomputable def restreamingAlg :
     { passIdx := 0
       pass1 := cfg.initState
       currentAssign := fun _ ↦ none
-      refineBatch := ∅
-      restreamPQOps := 0 }
+      refineBatch := ∅ }
   update := fun st v ↦
     if st.passIdx = 0 then
       { st with pass1 := cfg.stepNode st.pass1 v }
     else
       let b1 := insert v st.refineBatch
       if b1.card = cfg.delta then
+        let bg := unassignBatch st.currentAssign b1
         { st with
-          currentAssign := extendAssign st.currentAssign (cfg.batchAssign st.currentAssign b1)
+          currentAssign := extendAssign st.currentAssign (cfg.batchAssign bg b1)
           refineBatch := ∅ }
       else
         { st with refineBatch := b1 }
@@ -101,7 +103,8 @@ noncomputable def restreamingAlg :
     else
       let assign' :=
         if 0 < st.refineBatch.card then
-          extendAssign st.currentAssign (cfg.batchAssign st.currentAssign st.refineBatch)
+          let bg := unassignBatch st.currentAssign st.refineBatch
+          extendAssign st.currentAssign (cfg.batchAssign bg st.refineBatch)
         else
           st.currentAssign
       { st with
@@ -110,14 +113,31 @@ noncomputable def restreamingAlg :
         refineBatch := ∅ }
   output := fun st ↦ st.currentAssign
 
+/-- Step-level non-buffering property (§3.5, `main.tex:415, 649`): during any restreaming pass
+(`passIdx > 0`), both `update` and `endPass` leave `pass1` (and all of its PQ state, bucket
+arrays, and operation/update counters) strictly frozen. -/
+theorem restream_step_preserves_pass1 {st : RestreamState V cfg.k cfg.buckets}
+    (hp : 0 < st.passIdx) (v : V) :
+    (cfg.restreamingAlg.toAlgorithm.update st v).pass1 = st.pass1 ∧
+      (cfg.restreamingAlg.endPass st).pass1 = st.pass1 := by
+  have hne0 : st.passIdx ≠ 0 := Nat.ne_of_gt hp
+  constructor
+  · unfold restreamingAlg
+    dsimp only
+    rw [ite_eq_right hne0]
+    split_ifs <;> rfl
+  · unfold restreamingAlg
+    dsimp only
+    rw [ite_eq_right hne0]
+
 /-- Helper: during restreaming (`passIdx > 0`), `update` preserves complete assignment, keeps
-`passIdx` unchanged, and performs zero PQ operations. -/
+`passIdx` unchanged, and keeps `pass1` strictly frozen. -/
 private theorem restream_update_preserves {st : RestreamState V cfg.k cfg.buckets}
     (hp : 0 < st.passIdx) (hcomp : ∀ v : V, (st.currentAssign v).isSome) (s : List V) :
     let st' := cfg.restreamingAlg.toAlgorithm.stateFrom st s
     st'.passIdx = st.passIdx ∧
       (∀ v : V, (st'.currentAssign v).isSome) ∧
-      st'.restreamPQOps = st.restreamPQOps := by
+      st'.pass1 = st.pass1 := by
   induction s generalizing st with
   | nil => exact ⟨rfl, hcomp, rfl⟩
   | cons u rest ih =>
@@ -127,7 +147,8 @@ private theorem restream_update_preserves {st : RestreamState V cfg.k cfg.bucket
     by_cases hfull : (insert u st.refineBatch).card = cfg.delta
     · rw [ite_eq_left hfull]
       have hcomp1 : ∀ v : V, (extendAssign st.currentAssign
-          (cfg.batchAssign st.currentAssign (insert u st.refineBatch)) v).isSome := fun v ↦ by
+          (cfg.batchAssign (unassignBatch st.currentAssign (insert u st.refineBatch))
+            (insert u st.refineBatch)) v).isSome := fun v ↦ by
         by_cases hv : v ∈ insert u st.refineBatch
         · rw [extendAssign_of_mem _ _ hv]
           rfl
@@ -142,10 +163,9 @@ private theorem restream_pass1_stateFrom (st : RestreamState V cfg.k cfg.buckets
     (hp0 : st.passIdx = 0) (s : List V) :
     let st' := cfg.restreamingAlg.toAlgorithm.stateFrom st s
     st'.passIdx = 0 ∧
-      st'.pass1 = cfg.streamingAlg.stateFrom st.pass1 s ∧
-      st'.restreamPQOps = st.restreamPQOps := by
+      st'.pass1 = cfg.streamingAlg.stateFrom st.pass1 s := by
   induction s generalizing st with
-  | nil => exact ⟨hp0, rfl, rfl⟩
+  | nil => exact ⟨hp0, rfl⟩
   | cons u rest ih =>
     simp only [Cslib.Streaming.Algorithm.stateFrom_cons, restreamingAlg, streamingAlg_update]
     rw [ite_eq_left hp0]
@@ -153,27 +173,35 @@ private theorem restream_pass1_stateFrom (st : RestreamState V cfg.k cfg.buckets
 
 /-- **Restreaming Theorem (Section 3.5, `main.tex:415`; Section 4, `main.tex:649`)**:
 For any number of streaming passes `p ≥ 1` on a full permutation stream `s`, `restreamingAlg`
-produces a complete valid `k`-partition of `V`, and performs **zero** priority-queue operations
-during all restreaming passes (`2, …, p`). -/
+outputs a complete valid `k`-partition of `V`, keeps `st.pass1` (including its PQ and update
+counters) strictly frozen at its flushed pass-1 state `cfg.flush (cfg.streamingAlg.state s)` across
+all passes `2, …, p`, and leaves `st.pass1.pq` and `st.refineBatch` empty. -/
 theorem restreaming_complete_and_no_buffer {s : List V} (hnd : s.Nodup) (hfull : ∀ v : V, v ∈ s)
     {p : ℕ} (hp : 1 ≤ p) :
     let st := cfg.restreamingAlg.passes s p
-    (∀ v : V, (cfg.restreamingAlg.run p s v).isSome) ∧
+    (∃ block : V → Fin cfg.k,
+      (∀ v : V, cfg.restreamingAlg.run p s v = some (block v)) ∧
+      Set.PairwiseDisjoint (Set.univ : Set (Fin cfg.k)) (blockSet block) ∧
+      Finset.univ.biUnion (blockSet block) = Finset.univ) ∧
       st.passIdx = p ∧
-      st.restreamPQOps = 0 := by
+      st.pass1 = cfg.flush (cfg.streamingAlg.state s) ∧
+      st.pass1.pq.size = 0 ∧
+      st.refineBatch = ∅ := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hp
   clear hp
   induction m with
   | zero =>
     have h1 := cfg.restream_pass1_stateFrom cfg.restreamingAlg.init rfl s
     dsimp only at h1
-    rcases h1 with ⟨hp0, hpass1, hq0⟩
+    rcases h1 with ⟨hp0, hpass1⟩
     have hst1 :
         cfg.restreamingAlg.passes s (0 + 1) =
           cfg.restreamingAlg.endPass (cfg.restreamingAlg.toAlgorithm.stateFrom
             cfg.restreamingAlg.init s) :=
       Cslib.Streaming.MultiPass.passes_succ _ s 0
-    obtain ⟨block, hblock, _, _⟩ := cfg.complete_partition hnd hfull
+    obtain ⟨block, hblock, hpd, hbu⟩ := cfg.complete_partition hnd hfull
+    obtain ⟨hinv, _⟩ := cfg.inv_state hnd
+    have hflush := cfg.flush_spec hinv
     set mid := cfg.restreamingAlg.toAlgorithm.stateFrom cfg.restreamingAlg.init s
     have hend : cfg.restreamingAlg.endPass mid =
         { mid with
@@ -184,26 +212,34 @@ theorem restreaming_complete_and_no_buffer {s : List V} (hnd : s.Nodup) (hfull :
       unfold restreamingAlg
       dsimp only
       rw [ite_eq_left hp0]
-    dsimp only
-    rw [Cslib.Streaming.MultiPass.run, hst1, hend]
-    refine ⟨fun v ↦ ?_, rfl, hq0⟩
-    change ((cfg.flush mid.pass1).assigned v).isSome
     have hinit : cfg.restreamingAlg.init.pass1 = cfg.streamingAlg.init := by
       simp only [restreamingAlg, streamingAlg_init]
-    rw [hpass1, hinit]
-    change ((cfg.flush (cfg.streamingAlg.state s)).assigned v).isSome
-    have hv : (cfg.flush (cfg.streamingAlg.state s)).assigned v = some (block v) := by
+    have hmid_pass1 : mid.pass1 = cfg.streamingAlg.state s := by
+      rw [hpass1, hinit]
+      rfl
+    dsimp only
+    rw [Cslib.Streaming.MultiPass.run, hst1, hend]
+    refine ⟨⟨block, fun v ↦ ?_, hpd, hbu⟩, rfl, ?_, ?_, rfl⟩
+    · change (cfg.flush mid.pass1).assigned v = some (block v)
+      rw [hmid_pass1]
       have hrun := hblock v
       rw [Cslib.Streaming.Algorithm.run, streamingAlg_output] at hrun
       exact hrun
-    rw [hv]
-    rfl
+    · simp only [hmid_pass1]
+    · dsimp only
+      rw [hmid_pass1]
+      exact hflush.1
   | succ k ih =>
-    rcases ih with ⟨hcomp, hpidx, hq0⟩
+    rcases ih with ⟨⟨block_prev, hrun_prev, _, _⟩, hpidx, hpass1_prev, hpq0, _⟩
+    have hcomp : ∀ v : V, ((cfg.restreamingAlg.passes s (k + 1)).currentAssign v).isSome := by
+      intro v
+      change (cfg.restreamingAlg.run (k + 1) s v).isSome
+      rw [hrun_prev v]
+      rfl
     have hpos : 0 < (cfg.restreamingAlg.passes s (k + 1)).passIdx := by omega
     have hstep := cfg.restream_update_preserves hpos hcomp s
     dsimp only at hstep
-    rcases hstep with ⟨hp_mid, hcomp_mid, hq_mid⟩
+    rcases hstep with ⟨hp_mid, hcomp_mid, hpass1_mid⟩
     have hsucc :
         cfg.restreamingAlg.passes s (k + 1 + 1) =
           cfg.restreamingAlg.endPass (cfg.restreamingAlg.toAlgorithm.stateFrom
@@ -216,7 +252,8 @@ theorem restreaming_complete_and_no_buffer {s : List V} (hnd : s.Nodup) (hfull :
           passIdx := mid.passIdx + 1
           currentAssign :=
             if 0 < mid.refineBatch.card then
-              extendAssign mid.currentAssign (cfg.batchAssign mid.currentAssign mid.refineBatch)
+              let bg := unassignBatch mid.currentAssign mid.refineBatch
+              extendAssign mid.currentAssign (cfg.batchAssign bg mid.refineBatch)
             else
               mid.currentAssign
           refineBatch := ∅ } := by
@@ -226,22 +263,38 @@ theorem restreaming_complete_and_no_buffer {s : List V} (hnd : s.Nodup) (hfull :
     dsimp only
     rw [Cslib.Streaming.MultiPass.run, hsucc, hend]
     dsimp only
-    refine ⟨fun v ↦ ?_, by omega, hq_mid.trans hq0⟩
-    change ((if 0 < mid.refineBatch.card then
-        extendAssign mid.currentAssign (cfg.batchAssign mid.currentAssign mid.refineBatch)
-      else mid.currentAssign) v).isSome
-    by_cases hrb : 0 < mid.refineBatch.card
-    · rw [ite_eq_left hrb]
-      by_cases hv : v ∈ mid.refineBatch
-      · rw [extendAssign_of_mem _ _ hv]
-        rfl
-      · rw [extendAssign_of_notMem _ _ hv]
+    have hcomp_end : ∀ v : V,
+        ((if 0 < mid.refineBatch.card then
+            extendAssign mid.currentAssign
+              (cfg.batchAssign (unassignBatch mid.currentAssign mid.refineBatch) mid.refineBatch)
+          else mid.currentAssign) v).isSome := fun v ↦ by
+      by_cases hrb : 0 < mid.refineBatch.card
+      · rw [ite_eq_left hrb]
+        by_cases hv : v ∈ mid.refineBatch
+        · rw [extendAssign_of_mem _ _ hv]
+          rfl
+        · rw [extendAssign_of_notMem _ _ hv]
+          exact hcomp_mid v
+      · rw [ite_eq_right hrb]
         exact hcomp_mid v
-    · rw [ite_eq_right hrb]
-      exact hcomp_mid v
+    let assignEnd :=
+      if 0 < mid.refineBatch.card then
+        extendAssign mid.currentAssign
+          (cfg.batchAssign (unassignBatch mid.currentAssign mid.refineBatch) mid.refineBatch)
+      else mid.currentAssign
+    let block : V → Fin cfg.k := fun v ↦ (assignEnd v).get (hcomp_end v)
+    refine ⟨⟨block, fun v ↦ ?_, pairwiseDisjoint_blockSet block, biUnion_blockSet block⟩,
+      by omega, hpass1_mid.trans hpass1_prev, ?_, rfl⟩
+    · change assignEnd v = some (block v)
+      exact (Option.some_get (hcomp_end v)).symm
+    · rw [hpass1_mid]
+      exact hpq0
 
 end BuffCutConfig
 
 end Restreaming
+
+attribute [nolint defsWithUnderscore] RestreamState RestreamState.passIdx RestreamState.pass1
+  RestreamState.currentAssign RestreamState.refineBatch BuffCutConfig.restreamingAlg
 
 end Papers.arxiv_2602_21248

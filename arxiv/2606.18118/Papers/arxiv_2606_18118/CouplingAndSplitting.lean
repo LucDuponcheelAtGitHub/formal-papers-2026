@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Monotone
 # Transient Chebfun–FD Coupling, Observed Order of Accuracy, and Saturated–Unsaturated Splitting
 
 This module formalizes Section 4 of Nicolae Suciu, *"Programming with Chebfun. Case study:
-Richards equation"*, `arXiv:2606.18118`, under standard Lean axioms.
+Richards equation"*, `arXiv:2606.18118v3` (`ProgammingChebfun_v3.tex`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,6 +43,11 @@ Richards equation"*, `arXiv:2606.18118`, under standard Lean axioms.
   `Papers.arxiv_2606_18118.exactSource1D`: unsaturated constitutive laws
   $\theta(\psi) = (1 - \psi)^{-1}$, $K(\psi) = \psi^2$, 1D/2D manufactured solutions, and
   closed-form source term satisfying `transientRichards1DOp = exactSource1D`.
+* `Papers.arxiv_2606_18118.fdChebfunSpatialOp`, `Papers.arxiv_2606_18118.fdChebfunLeftBC`,
+  `Papers.arxiv_2606_18118.fdChebfunRightBC`, `Papers.arxiv_2606_18118.fdChebfunBackwardEuler`,
+  and `Papers.arxiv_2606_18118.fdChebfunCoupledOp`: Subsection 4.1 FD–Chebfun coupling BVP
+  operators, backward-Euler time-derivative discretization, equivalence with Eq. (34), fixed-point
+  consistency, and exact manufactured-solution verification.
 * `Papers.arxiv_2606_18118.residual_twoSided_error_bound`: two-sided residual-to-error bound.
 * `Papers.arxiv_2606_18118.discreteL2Norm`, `Papers.arxiv_2606_18118.discreteL2Error`, and
   `Papers.arxiv_2606_18118.observedOrder`: scaled discrete $L^2$ norm on
@@ -59,18 +64,25 @@ Richards equation"*, `arXiv:2606.18118`, under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 4 (`sec:cheb23`), Subsection 4.1 (`sec:ChebFD`), Equations `eq:Richards`,
-  `eq:explL-Richards`, `eq:exact_sol`, `eq:param`, and Algorithm `alg:ChebFD` (lines 456–534):
-  `transientRichards1DOp`, `transientRichards2DOp`, `explicitTransientLUpdate`,
-  `explicitTransientLResidual`, `suciuWaterContent`, `suciuConductivity`, `exactSol1D`,
-  `exactSol2D`, `exactSource1D`, and `residual_twoSided_error_bound`.
-* Subsection 4.2 (`sec:accuracy`), Equation `eq:accuracy` and Algorithm `alg:Accuracy`
-  (lines 535–605): `discreteL2Norm`, `discreteL2Error`, `observedOrder`, `observedOrder_powerLaw`,
+`ProgammingChebfun_v3.tex`, Section 4 (`sec:cheb23`, lines 485–718):
+* Section 4 intro (`eq:exact_sol`, `eq:param`, lines 485–512) and Subsection 4.2 (`sec:ChebFD`,
+  `eq:explL-Richards`, `alg:ChebFD`, lines 536–595): `transientRichards1DOp`,
+  `transientRichards2DOp`, `explicitTransientLUpdate`, `explicitTransientLResidual`,
+  `suciuWaterContent`, `suciuConductivity`, `exactSol1D`, `exactSol2D`, `exactSource1D`, and
+  `residual_twoSided_error_bound`.
+* Subsection 4.1 (`sec:ChebFDcheb`, Eqs. (30)–(34): `eq:bvpR1`, `eq:bvpR2`, `eq:bvpR3`,
+  `backwardEuler`, `eq:bvpR1t`, lines 514–535): `fdChebfunSpatialOp`, `fdChebfunLeftBC`,
+  `fdChebfunRightBC`, `fdChebfunBackwardEuler`, `fdChebfunCoupledOp`,
+  `fdChebfunSpatialOp_eq_deriv_flux`, `fdChebfunBVP_exactSol1D`,
+  `hasDerivAt_suciuWaterContent_comp`, `fdChebfunCoupledOp_eq_zero_iff`,
+  `fdChebfunCoupledOp_fixedPoint_iff`, and `fdChebfunCoupledOp_exactSol1D_unsteadySource`.
+* Subsection 4.3 (`sec:accuracy`, Eq. (36): `eq:accuracy` and Algorithm `alg:Accuracy`,
+  lines 596–665): `discreteL2Norm`, `discreteL2Error`, `observedOrder`, `observedOrder_powerLaw`,
   `tendsto_observedOrder_of_asymptotic`, `tendsto_observedOrder_residual_of_ratio_tendsto`, and
   `tendsto_average_observedOrder_residual_of_twoSided`.
-* Subsection 4.3 (`failure`), Equation `eq:splitting`, `[Accuracy/Failure.m]`, and Figures
-  `fig:u_pm`, `fig:Phi_pm`, `fig:du_p`, `fig:d2u_p` (lines 606–668): `posPartFun`, `negPartMagFun`,
-  `signedNegPartFun`, `paperSplittingOp`, `repairedSplittingOp`,
+* Subsection 4.4 (`failure`, Eq. (37): `eq:splitting`, `[Accuracy/Failure.m]`, and Figures
+  `fig:u_pm`, `fig:Phi_pm`, `fig:du_p`, `fig:d2u_p`, lines 667–718): `posPartFun`,
+  `negPartMagFun`, `signedNegPartFun`, `paperSplittingOp`, `repairedSplittingOp`,
   `repairedSplittingOp_eq_on_unsaturated`, `repairedSplittingOp_eq_on_saturated`,
   `paperSplittingOp_counterexample_unsaturated`,
   `not_differentiableAt_posPartFun_of_transverse`, and
@@ -78,20 +90,29 @@ Richards equation"*, `arXiv:2606.18118`, under standard Lean axioms.
 
 ## Formalization Notes
 
+* **FD–Chebfun coupling forcing term in Eqs. (30)–(34) (`arXiv:2606.18118v3`, lines 516–533)**:
+  Line 522 defines $f = \Phi(u^*)$ for the steady-state problem (30), while Eq. (34) defines
+  $\widetilde{\Phi}(u) = -u + u_0 + \tau (1 - u)^2 [\Phi(u) - f]$ to solve the unsteady problem
+  with exact solution `exactSol1D`. For the steady RHS $f = \Phi(u^*(\cdot, t))$, `exactSol1D`
+  satisfies the steady BVP (30)–(32) (`fdChebfunBVP_exactSol1D`) whereas
+  $\widetilde{\Phi}(u^*(\cdot, t))(z) = \tau z (z - 1)$
+  (`fdChebfunCoupledOp_exactSol1D_steadySource`); setting $f = -$`exactSource1D`
+  $= \Phi(u^*) - \partial_t \theta(u^*)$ makes $\widetilde{\Phi}(u^*(\cdot, t))(z) = 0$ identically
+  (`fdChebfunCoupledOp_exactSol1D_unsteadySource`).
 * **Splitting sign conventions in `eq:splitting` vs. `[Accuracy/Failure.m]` and `fig:u_pm`
-  (`arXiv:2606.18118`, lines 610–634)**: Line 610 defines non-negative magnitudes
+  (`arXiv:2606.18118v3`, lines 671–695)**: Line 671 defines non-negative magnitudes
   $\psi^- = \max(0, -\psi) \ge 0$ and $\psi^+ = \max(0, \psi) \ge 0$, so $\psi = \psi^+ - \psi^-$
-  (`eq_posPartFun_sub_negPartMagFun`), whereas the caption of Figure `fig:u_pm` (line 633) writes
+  (`eq_posPartFun_sub_negPartMagFun`), whereas the caption of Figure `fig:u_pm` (line 694) writes
   $u = u^- + u^+$ (which holds for $u_{\mathrm{signed}}^- = \min(0, u) = -\psi^-$). Equation
-  `eq:splitting` (line 612) writes $\frac{1 - \mathrm{sign}(u)}{2}\Phi^-(u^-) +
-  \frac{1 + \mathrm{sign}(u)}{2}\Phi^+(u)$, passing $u^- = -u > 0$ into $\Phi^-$ on $\{u < 0\}$,
-  whereas `[Accuracy/Failure.m]` (line 626) evaluates
+  `eq:splitting` (line 673) writes $\frac{1 - \mathrm{sign}(u)}{2}\Phi^-(u^-) +
+  \frac{1 + \mathrm{sign}(u)}{2}\Phi^+(u^+)$, passing $u^- = -u > 0$ into $\Phi^-$ on $\{u < 0\}$,
+  whereas `[Accuracy/Failure.m]` (line 687) evaluates
   `(1-sign(u))/2.*phi_m(-um)+(1+sign(u))/2.*phi_p(up)`. For $\Phi^-(w) = w'' + c w' (w' + 1)$
-  ($c \neq 0$, line 624) and $u(x) = -1 - x < 0$ on $[0, 1]$, $\Phi^-(u) = 0$ and
+  ($c \neq 0$, line 685) and $u(x) = -1 - x < 0$ on $[0, 1]$, $\Phi^-(u) = 0$ and
   `repairedSplittingOp` vanishes, whereas literal `paperSplittingOp` yields $2 c \neq 0$
   (`paperSplittingOp_counterexample_unsaturated`).
-  (Additionally, `eq:exact_sol` on line 521 writes $-t z (z - 1) - 0.5 = t z (1 - z) - 0.5$,
-  whereas `alg:ChebFD` line 494 and `alg:Accuracy` line 551 write `-x.*y.*(1-y)-0.5`; both remain
+  (Additionally, `eq:exact_sol` on line 495 writes $-t z (z - 1) - 0.5 = t z (1 - z) - 0.5$,
+  whereas `alg:ChebFD` line 552 and `alg:Accuracy` line 612 write `-x.*y.*(1-y)-0.5`; both remain
   strictly negative on $[0, 1] \times [0, 0.1]$.)
 -/
 
@@ -401,6 +422,201 @@ theorem residual_twoSided_error_bound {E F : Type*} [SeminormedAddCommGroup E]
   rw [← hf]
   exact ⟨⟨hLower, hUpper⟩, (le_div_iff₀ hc).mpr (mul_comm c _ ▸ hLower)⟩
 
+/-! ### 2b. FD–Chebfun Coupling Operators (Subsection 4.1, Eqs. (30)–(34)) -/
+
+/-- Spatial differential operator $\Phi(u)(z) = u(z)^2 u''(z) + 2 u(z) u'(z) (u'(z) - 1)$
+from Eq. (30) with conductivity parameterization `suciuConductivity` ($K(\psi) = \psi^2$). -/
+noncomputable def fdChebfunSpatialOp (u : ℝ → ℝ) (z : ℝ) : ℝ :=
+  u z ^ 2 * iteratedDeriv 2 u z + 2 * u z * deriv u z * (deriv u z - 1)
+
+theorem fdChebfunSpatialOp_def (u : ℝ → ℝ) :
+    fdChebfunSpatialOp u = fun z : ℝ ↦
+      u z ^ 2 * iteratedDeriv 2 u z + 2 * u z * deriv u z * (deriv u z - 1) := by rfl
+
+@[simp, grind =]
+theorem fdChebfunSpatialOp_apply (u : ℝ → ℝ) (z : ℝ) :
+    fdChebfunSpatialOp u z =
+      u z ^ 2 * iteratedDeriv 2 u z + 2 * u z * deriv u z * (deriv u z - 1) := by rfl
+
+/-- Left Dirichlet boundary operator $\alpha(u)(z) = u(z) - u^*(0)$ at $z = 0$ (Eq. (31)). -/
+def fdChebfunLeftBC (uStarLeft : ℝ) (u : ℝ → ℝ) (z : ℝ) : ℝ := u z - uStarLeft
+
+theorem fdChebfunLeftBC_def (uStarLeft : ℝ) (u : ℝ → ℝ) :
+    fdChebfunLeftBC uStarLeft u = fun z : ℝ ↦ u z - uStarLeft := by rfl
+
+@[simp, grind =]
+theorem fdChebfunLeftBC_apply (uStarLeft : ℝ) (u : ℝ → ℝ) (z : ℝ) :
+    fdChebfunLeftBC uStarLeft u z = u z - uStarLeft := by rfl
+
+/-- Right Dirichlet boundary operator $\beta(u)(z) = u(z) - u^*(1)$ at $z = 1$ (Eq. (32)). -/
+def fdChebfunRightBC (uStarRight : ℝ) (u : ℝ → ℝ) (z : ℝ) : ℝ := u z - uStarRight
+
+theorem fdChebfunRightBC_def (uStarRight : ℝ) (u : ℝ → ℝ) :
+    fdChebfunRightBC uStarRight u = fun z : ℝ ↦ u z - uStarRight := by rfl
+
+@[simp, grind =]
+theorem fdChebfunRightBC_apply (uStarRight : ℝ) (u : ℝ → ℝ) (z : ℝ) :
+    fdChebfunRightBC uStarRight u z = u z - uStarRight := by rfl
+
+/-- For any function $u$ differentiable at $z$ with `deriv u` differentiable at $z$,
+`fdChebfunSpatialOp u z` equals the spatial Darcy-flux divergence
+$\frac{\mathrm{d}}{\mathrm{d}z}[K_{\mathrm{suciu}}(u(z))(u'(z) - 1)]$. -/
+theorem fdChebfunSpatialOp_eq_deriv_flux {u : ℝ → ℝ} {z : ℝ}
+    (hu₁ : DifferentiableAt ℝ u z) (hu₂ : DifferentiableAt ℝ (deriv u) z) :
+    fdChebfunSpatialOp u z = deriv (fun ζ ↦ suciuConductivity (u ζ) * (deriv u ζ - 1)) z := by
+  have hk : HasDerivAt (fun ζ ↦ suciuConductivity (u ζ)) (2 * u z * deriv u z) z :=
+    (hu₁.hasDerivAt.pow 2).congr_deriv (by ring)
+  have hd : HasDerivAt (fun ζ ↦ deriv u ζ - 1) (iteratedDeriv 2 u z) z := by
+    rw [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one]
+    exact hu₂.hasDerivAt.sub_const 1
+  have hmul : deriv (fun ζ ↦ suciuConductivity (u ζ) * (deriv u ζ - 1)) z =
+      (2 * u z * deriv u z) * (deriv u z - 1) + suciuConductivity (u z) * iteratedDeriv 2 u z :=
+    (hk.mul hd).deriv
+  rw [hmul, suciuConductivity, fdChebfunSpatialOp]
+  ring
+
+/-- Closed-form evaluation of `fdChebfunSpatialOp` on the 1D manufactured solution
+$\psi^*(z, t) = -t z (z - 1) - \frac{1}{2}$. -/
+theorem fdChebfunSpatialOp_exactSol1D (z t : ℝ) :
+    fdChebfunSpatialOp (fun ζ ↦ exactSol1D ζ t) z =
+      exactSol1D z t ^ 2 * (-2 * t) +
+        2 * exactSol1D z t * (-t * (2 * z - 1)) * (-t * (2 * z - 1) - 1) := by
+  have hd1 : deriv (fun ζ ↦ exactSol1D ζ t) = fun ζ ↦ -t * (2 * ζ - 1) := by
+    ext ζ; exact (hasDerivAt_exactSol1D_z ζ t).deriv
+  have hd2 : iteratedDeriv 2 (fun ζ ↦ exactSol1D ζ t) z = -2 * t := by
+    rw [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one, hd1]
+    have hlin : HasDerivAt (fun ζ : ℝ ↦ (-2 * t) * ζ + t) ((-2 * t) * 1 + 0) z :=
+      ((hasDerivAt_id z).const_mul (-2 * t)).add (hasDerivAt_const z t)
+    have hlin' : HasDerivAt (fun ζ : ℝ ↦ -t * (2 * ζ - 1)) (-2 * t) z :=
+      (hlin.congr_of_eventuallyEq (Filter.Eventually.of_forall fun ζ ↦ by ring)).congr_deriv
+        (by ring)
+    exact hlin'.deriv
+  rw [fdChebfunSpatialOp, hd2, (hasDerivAt_exactSol1D_z z t).deriv]
+
+/-- At each fixed time $t$, `fun z ↦ exactSol1D z t` solves the steady-state FD–Chebfun BVP
+(Eqs. (30)–(32)) on $[0, 1]$ with $f = \Phi(u^*)$. -/
+theorem fdChebfunBVP_exactSol1D (t : ℝ) :
+    let uStar := fun z : ℝ ↦ exactSol1D z t
+    (∀ z ∈ Icc (0 : ℝ) 1, fdChebfunSpatialOp uStar z - fdChebfunSpatialOp uStar z = 0) ∧
+      fdChebfunLeftBC (uStar 0) uStar 0 = 0 ∧
+      fdChebfunRightBC (uStar 1) uStar 1 = 0 :=
+  ⟨fun _ _ ↦ sub_self _, sub_self _, sub_self _⟩
+
+/-- Derivative of `suciuWaterContent` at any $\psi \neq 1$: $\theta'(\psi) = (1 - \psi)^{-2}$. -/
+theorem hasDerivAt_suciuWaterContent_of_ne_one {ψ : ℝ} (hψ : ψ ≠ 1) :
+    HasDerivAt suciuWaterContent ((1 - ψ) ^ (-2 : ℤ)) ψ := by
+  have hsub : HasDerivAt (fun x : ℝ ↦ 1 - x) (0 - 1) ψ :=
+    (hasDerivAt_const ψ (1 : ℝ)).sub (hasDerivAt_id ψ)
+  refine (hsub.inv (sub_ne_zero.mpr hψ.symm)).congr_deriv ?_
+  rw [zpow_neg, zpow_two]; ring
+
+/-- Chain-rule identity on the left-hand side of Eq. (33):
+$\partial_t \theta(u(t)) = (1 - u(t))^{-2} \partial_t u(t)$ whenever $u(t) \neq 1$. -/
+theorem hasDerivAt_suciuWaterContent_comp {u : ℝ → ℝ} {t u' : ℝ}
+    (hu_ne : u t ≠ 1) (hu : HasDerivAt u u' t) :
+    HasDerivAt (fun s ↦ suciuWaterContent (u s)) ((1 - u t) ^ (-2 : ℤ) * u') t :=
+  (hasDerivAt_suciuWaterContent_of_ne_one hu_ne).comp t hu
+
+/-- Pointwise `deriv` form of Eq. (33):
+$\frac{\mathrm{d}}{\mathrm{d}t}\theta(u(t)) = \frac{1}{(1 - u(t))^2} u'(t)$ for $u(t) \neq 1$. -/
+theorem deriv_suciuWaterContent_comp {u : ℝ → ℝ} {t : ℝ}
+    (hu_ne : u t ≠ 1) (hu : DifferentiableAt ℝ u t) :
+    deriv (fun s ↦ suciuWaterContent (u s)) t = (1 - u t) ^ (-2 : ℤ) * deriv u t :=
+  (hasDerivAt_suciuWaterContent_comp hu_ne hu.hasDerivAt).deriv
+
+/-- Backward-Euler approximation to $\partial_t \theta(u)$ from Eq. (33):
+$\frac{1}{(1 - u(z))^2} \frac{u(z) - u_0(z)}{\tau}$. -/
+noncomputable def fdChebfunBackwardEuler (τ : ℝ) (u₀ u : ℝ → ℝ) (z : ℝ) : ℝ :=
+  (1 - u z) ^ (-2 : ℤ) * ((u z - u₀ z) / τ)
+
+theorem fdChebfunBackwardEuler_def (τ : ℝ) (u₀ u : ℝ → ℝ) :
+    fdChebfunBackwardEuler τ u₀ u = fun z : ℝ ↦
+      (1 - u z) ^ (-2 : ℤ) * ((u z - u₀ z) / τ) := by rfl
+
+@[simp, grind =]
+theorem fdChebfunBackwardEuler_apply (τ : ℝ) (u₀ u : ℝ → ℝ) (z : ℝ) :
+    fdChebfunBackwardEuler τ u₀ u z = (1 - u z) ^ (-2 : ℤ) * ((u z - u₀ z) / τ) := by rfl
+
+/-- Coupled FD–Chebfun nonlinear operator $\widetilde{\Phi}(u) = -u + u_0 +
+\tau (1 - u)^2 [\Phi(u) - f]$ from Eq. (34). -/
+noncomputable def fdChebfunCoupledOp (τ : ℝ) (u₀ f u : ℝ → ℝ) (z : ℝ) : ℝ :=
+  -u z + u₀ z + τ * (1 - u z) ^ 2 * (fdChebfunSpatialOp u z - f z)
+
+theorem fdChebfunCoupledOp_def (τ : ℝ) (u₀ f u : ℝ → ℝ) :
+    fdChebfunCoupledOp τ u₀ f u = fun z : ℝ ↦
+      -u z + u₀ z + τ * (1 - u z) ^ 2 * (fdChebfunSpatialOp u z - f z) := by rfl
+
+@[simp, grind =]
+theorem fdChebfunCoupledOp_apply (τ : ℝ) (u₀ f u : ℝ → ℝ) (z : ℝ) :
+    fdChebfunCoupledOp τ u₀ f u z =
+      -u z + u₀ z + τ * (1 - u z) ^ 2 * (fdChebfunSpatialOp u z - f z) := by rfl
+
+/-- Exact factorization relating $\widetilde{\Phi}(u)$ (Eq. (34)) to the backward-Euler time
+derivative (Eq. (33)) minus $\Phi(u) - f$. -/
+theorem fdChebfunCoupledOp_eq_mul_backwardEuler_sub {τ : ℝ} (hτ : τ ≠ 0)
+    (u₀ f u : ℝ → ℝ) {z : ℝ} (hu : u z ≠ 1) :
+    fdChebfunCoupledOp τ u₀ f u z =
+      -(τ * (1 - u z) ^ 2) *
+        (fdChebfunBackwardEuler τ u₀ u z - (fdChebfunSpatialOp u z - f z)) := by
+  have h1u : 1 - u z ≠ 0 := sub_ne_zero.mpr hu.symm
+  simp only [fdChebfunCoupledOp, fdChebfunBackwardEuler, zpow_neg, zpow_two]
+  field_simp
+  ring
+
+/-- Equivalence deriving Eq. (34) from equating Eq. (33) to $\Phi(u) - f$: when $\tau \neq 0$ and
+$u(z) \neq 1$, $\widetilde{\Phi}(u)(z) = 0$ holds if and only if
+$\frac{1}{(1 - u(z))^2} \frac{u(z) - u_0(z)}{\tau} = \Phi(u)(z) - f(z)$. -/
+theorem fdChebfunCoupledOp_eq_zero_iff {τ : ℝ} (hτ : τ ≠ 0) (u₀ f u : ℝ → ℝ) {z : ℝ}
+    (hu : u z ≠ 1) :
+    fdChebfunCoupledOp τ u₀ f u z = 0 ↔
+      fdChebfunBackwardEuler τ u₀ u z = fdChebfunSpatialOp u z - f z := by
+  have h1u : 1 - u z ≠ 0 := sub_ne_zero.mpr hu.symm
+  have hfac : -(τ * (1 - u z) ^ 2) ≠ 0 := neg_ne_zero.mpr (mul_ne_zero hτ (pow_ne_zero 2 h1u))
+  rw [fdChebfunCoupledOp_eq_mul_backwardEuler_sub hτ u₀ f u hu, mul_eq_zero, or_iff_right hfac,
+    sub_eq_zero]
+
+/-- Stationary fixed-point consistency of Eq. (34): for $\tau \neq 0$ and $u_0(z) \neq 1$,
+$\widetilde{\Phi}(u_0)(z) = 0$ if and only if $\Phi(u_0)(z) = f(z)$. -/
+theorem fdChebfunCoupledOp_fixedPoint_iff {τ : ℝ} (hτ : τ ≠ 0) (u₀ f : ℝ → ℝ) {z : ℝ}
+    (hu₀ : u₀ z ≠ 1) :
+    fdChebfunCoupledOp τ u₀ f u₀ z = 0 ↔ fdChebfunSpatialOp u₀ z = f z := by
+  have h := fdChebfunCoupledOp_eq_zero_iff hτ u₀ f u₀ hu₀
+  simp only [fdChebfunBackwardEuler, sub_self, zero_div, mul_zero] at h
+  rw [h, eq_comm, sub_eq_zero]
+
+/-- Evaluation of Eq. (34) on `exactSol1D` with the literal steady-state RHS $f = \Phi(u^*)$
+yields $\widetilde{\Phi}(u^*)(z) = -u^*(z, t) + u^*(z, t - \tau) = \tau z (z - 1)$. -/
+theorem fdChebfunCoupledOp_exactSol1D_steadySource (τ z t : ℝ) :
+    let uStar := fun ζ : ℝ ↦ exactSol1D ζ t
+    let u₀ := fun ζ : ℝ ↦ exactSol1D ζ (t - τ)
+    fdChebfunCoupledOp τ u₀ (fdChebfunSpatialOp uStar) uStar z = τ * z * (z - 1) := by
+  intro uStar u₀
+  simp only [fdChebfunCoupledOp, sub_self, mul_zero, add_zero, uStar, u₀, exactSol1D]
+  ring
+
+/-- When $f = -\mathrm{exactSource1D}(\cdot, t) = \Phi(u^*) - \partial_t \theta(u^*)$, the
+exact manufactured solution `exactSol1D` vanishes identically under the coupled operator Eq. (34)
+for every time step $\tau$ whenever `exactSol1D z t ≠ 1` (in particular on $[0, 1] \times [0, 2)$).
+-/
+theorem fdChebfunCoupledOp_exactSol1D_unsteadySource {τ z t : ℝ} (hψ : exactSol1D z t ≠ 1) :
+    let uStar := fun ζ : ℝ ↦ exactSol1D ζ t
+    let u₀ := fun ζ : ℝ ↦ exactSol1D ζ (t - τ)
+    fdChebfunCoupledOp τ u₀ (fun ζ ↦ -exactSource1D ζ t) uStar z = 0 := by
+  intro uStar u₀
+  have h1u : 1 - exactSol1D z t ≠ 0 := sub_ne_zero.mpr hψ.symm
+  simp only [fdChebfunCoupledOp, exactSource1D, uStar, u₀]
+  rw [fdChebfunSpatialOp_exactSol1D]
+  have hdiff : -exactSol1D z t + exactSol1D z (t - τ) = τ * z * (z - 1) := by
+    simp only [exactSol1D]; ring
+  rw [show exactSol1D z t ^ 2 * (-2 * t) +
+      2 * exactSol1D z t * (-t * (2 * z - 1)) * (-t * (2 * z - 1) - 1) -
+      -((-z * (z - 1)) / (1 - exactSol1D z t) ^ 2 -
+        (2 * exactSol1D z t * (-t * (2 * z - 1)) * (-t * (2 * z - 1) - 1) +
+          exactSol1D z t ^ 2 * (-2 * t))) =
+      (-z * (z - 1)) / (1 - exactSol1D z t) ^ 2 by ring, hdiff]
+  field_simp
+  ring
+
 /-! ### 3. Scaled Discrete $L^2$ Norm and Observed Order of Accuracy -/
 
 /-- Scaled discrete $L^2$ norm $\|v\|_{h} := \sqrt{h}\,\|v\|_{\ell^2}$ on
@@ -695,23 +911,23 @@ theorem eq_signedNegPartFun_add_posPartFun (u : ℝ → ℝ) (x : ℝ) :
     u x = signedNegPartFun u x + posPartFun u x := by
   rw [eq_posPartFun_sub_negPartMagFun u x, signedNegPartFun]; ring
 
-/-- Literal saturated–unsaturated splitting operator from the displayed equation in the paper:
+/-- Literal saturated–unsaturated splitting operator from Eq. (37) in the paper:
 $\frac{1 - \mathrm{sign}(u(x))}{2}\,\Phi^-(u^-)(x) +
-\frac{1 + \mathrm{sign}(u(x))}{2}\,\Phi^+(u)(x)$. -/
+\frac{1 + \mathrm{sign}(u(x))}{2}\,\Phi^+(u^+)(x)$. -/
 noncomputable def paperSplittingOp (ΦMinus ΦPlus : (ℝ → ℝ) → ℝ → ℝ) (u : ℝ → ℝ) (x : ℝ) : ℝ :=
   ((1 - Real.sign (u x)) / 2) * ΦMinus (negPartMagFun u) x +
-    ((1 + Real.sign (u x)) / 2) * ΦPlus u x
+    ((1 + Real.sign (u x)) / 2) * ΦPlus (posPartFun u) x
 
 theorem paperSplittingOp_def (ΦMinus ΦPlus : (ℝ → ℝ) → ℝ → ℝ) (u : ℝ → ℝ) (x : ℝ) :
     paperSplittingOp ΦMinus ΦPlus u x =
       ((1 - Real.sign (u x)) / 2) * ΦMinus (negPartMagFun u) x +
-        ((1 + Real.sign (u x)) / 2) * ΦPlus u x := by rfl
+        ((1 + Real.sign (u x)) / 2) * ΦPlus (posPartFun u) x := by rfl
 
 @[simp, grind =]
 theorem paperSplittingOp_apply (ΦMinus ΦPlus : (ℝ → ℝ) → ℝ → ℝ) (u : ℝ → ℝ) (x : ℝ) :
     paperSplittingOp ΦMinus ΦPlus u x =
       ((1 - Real.sign (u x)) / 2) * ΦMinus (negPartMagFun u) x +
-        ((1 + Real.sign (u x)) / 2) * ΦPlus u x := by rfl
+        ((1 + Real.sign (u x)) / 2) * ΦPlus (posPartFun u) x := by rfl
 
 /-- Repaired saturated–unsaturated splitting operator matching the MATLAB code:
 $\frac{1 - \mathrm{sign}(u(x))}{2}\,\Phi^-(-u^-)(x) +
@@ -768,6 +984,17 @@ theorem repairedSplittingOp_eq_on_saturated (ΦMinus ΦPlus : (ℝ → ℝ) → 
     filter_upwards [hu_cont.eventually (lt_mem_nhds hu_pos)] with y hy
     simp [posPartFun, max_eq_right hy.le]
   rw [repairedSplittingOp, Real.sign_of_pos hu_pos, hLocal _ _ x hev]; ring
+
+/-- On the open saturated region $\{u > 0\}$, `paperSplittingOp` (Eq. (37) with $\Phi^+(u^+)$)
+also agrees with `ΦPlus u` for every local operator `ΦPlus` and continuous $u$. -/
+theorem paperSplittingOp_eq_on_saturated (ΦMinus ΦPlus : (ℝ → ℝ) → ℝ → ℝ)
+    (hLocal : ∀ (v w : ℝ → ℝ) (y : ℝ), v =ᶠ[𝓝 y] w → ΦPlus v y = ΦPlus w y)
+    {u : ℝ → ℝ} {x : ℝ} (hu_cont : ContinuousAt u x) (hu_pos : 0 < u x) :
+    paperSplittingOp ΦMinus ΦPlus u x = ΦPlus u x := by
+  have hev : posPartFun u =ᶠ[𝓝 x] u := by
+    filter_upwards [hu_cont.eventually (lt_mem_nhds hu_pos)] with y hy
+    simp [posPartFun, max_eq_right hy.le]
+  rw [paperSplittingOp, Real.sign_of_pos hu_pos, hLocal _ _ x hev]; ring
 
 /-- Both `gardnerUnsaturatedOp c` and `saturatedLaplace1DOp` are local differential operators, so
 `repairedSplittingOp` reproduces `gardnerUnsaturatedOp c u x` on $\{u < 0\}$ and

@@ -1,0 +1,11 @@
+total 9
+drwxrwxr-x 1 leanuser 317070  200 Dec  6 13:48 .
+drwxrwxrwx 1 root     root    120 Dec  6 13:48 ..
+drwxrwxr-x 1 leanuser 317070  100 Dec  6 13:50 .lake
+drwxrwxr-x 1 leanuser 317070  160 Dec  6 13:48 PaperLib
+-rw-r--r-- 1 leanuser 317070  746 Jan  1  1970 PaperLib.lean
+drwxrwxr-x 1 leanuser 317070   60 Dec  6 13:48 google-release
+-rw-r--r-- 1 leanuser 317070 4167 Jan  1  1970 lake-manifest.json
+-rw-r--r-- 1 leanuser 317070 2050 Jan  1  1970 lakefile.toml
+-rw-r--r-- 1 leanuser 317070   25 Jan  1  1970 lean-toolchain
+drwxrwxr-x 1 leanuser 317070  220 Dec  6 14:23 scripts

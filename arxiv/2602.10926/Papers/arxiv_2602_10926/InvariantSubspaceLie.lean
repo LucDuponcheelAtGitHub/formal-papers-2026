@@ -33,21 +33,21 @@ and back* (`arXiv:2602.10926v1`, lines 5038–5159), proved under standard Lean 
 
 ## Main declarations
 
-* **Invariant-subspace Lie algebra $\mathfrak{d}_{\mathcal{V}}$ (`\label{cor:fdV}`)**:
+* **Invariant-subspace Lie algebra $\mathfrak{d}_{\mathcal{V}}$ (Corollary 127)**:
   `IsFiniteDimSubspaceCover`, `fdSubspaceSubalgebra`, `fdSubspaceLieAlg`,
   `fdSubspaceLieAlg_subset_fdSet`, `fdSubspaceLieAlg_coe_eq`, `fdSubspaceRestrict`,
   `fdSubspaceUniformSpace`, `isClosed_range_fdSubspaceRestrict`, `isFrechetSpace_fdSubspaceLieAlg`,
   `continuous_mul_fdSubspaceLieAlg`, `continuous_lie_fdSubspaceLieAlg`.
 * **Counterexample to $G_{\mathcal{V}} := \exp(\mathfrak{d}_{\mathcal{V}})$ & repaired group
-  statements (`\label{cor:fdV}`)**: `fdExpImage`, `not_mul_closed_fdExpImage_degSucc`,
+  statements (Corollary 127)**: `fdExpImage`, `not_mul_closed_fdExpImage_degSucc`,
   `exists_not_mul_closed_fdExpImage`, `fdSubspaceAutGroup`, `fdSubspaceExpGroup`,
   `fdSubspaceExpGroup_le_fdSubspaceAutGroup`, `fdExp_add_of_commute`,
   `fdExp_mul_mem_fdExpImage_of_commute`, `fdSubspaceAutRestrict`,
   `isEmbedding_fdSubspaceAutRestrict`, `isClosed_range_fdSubspaceAutRestrict`,
   `isTopologicalGroup_fdSubspaceAutGroup`.
-* **Finite-dimensional Lie subalgebras (`\label{cor:subspaceLieAlgebras}`)**:
+* **Finite-dimensional Lie subalgebras (Corollary 128)**:
   `exists_fdSubspaceLieAlg_of_finiteDimensional`.
-* **Rank-one evaluation Lie algebra $\mathfrak{d}_y$ (`\label{exm:nonSubspaceLieAlgebra}`)**:
+* **Rank-one evaluation Lie algebra $\mathfrak{d}_y$ (Example 129)**:
   `evalRankOneOp`, `evalLieAlg`, `evalLieAlg_subset_fdSet`, `evalLieAlg_linearCombo_mem`,
   `evalLieAlg_mul_mem`, `evalLieAlg_lie_mem`, `evalLieAlg_seqClosed_polyLF`,
   `evalLieAlg_seqClosed_coeff`, `evalLieAlg_not_le_fdSubspaceLieAlg`.
@@ -55,12 +55,12 @@ and back* (`arXiv:2602.10926v1`, lines 5038–5159), proved under standard Lean 
 ## Source correspondence
 
 * `2026-02-10_MomenteOperators.tex` (`arXiv:2602.10926v1`,
-  Ch. 9, §9.3, lines 5038–5159): `\label{cor:fdV}`, `\label{fdV}`,
-  `\label{cor:subspaceLieAlgebras}`, `\label{exm:nonSubspaceLieAlgebra}`, `\label{fdy}`.
+  Ch. 9, §9.3, lines 5038–5159): Corollary 127, Eq. (L5052),
+  Corollary 128, Example 129, Eq. (L5126).
 
 ## Formalization notes
 
-* Corollary `\label{cor:fdV}` (line 5060 of `arXiv:2602.10926v1`) asserts that
+* Corollary 127 (line 5060 of `arXiv:2602.10926v1`) asserts that
   $G_{\mathcal{V}} := \exp(\mathfrak{d}_{\mathcal{V}})$ is a Lie group. Because the real matrix
   exponential image on $\mathfrak{gl}(2, \mathbb{R})$ is not closed under multiplication,
   $\exp(\mathfrak{d}_{\mathcal{V}})$ is not closed under composition in general: for $n = 1$ and
@@ -88,7 +88,7 @@ private abbrev PolyEnd (n : ℕ) := Module.End ℝ (MvPolynomial (Fin n) ℝ)
 private abbrev PolySub (n : ℕ) := Submodule ℝ (MvPolynomial (Fin n) ℝ)
 private abbrev FinCLM (m : ℕ) := (Fin m → ℝ) →L[ℝ] (Fin m → ℝ)
 
-/-! ### 1. Invariant-Subspace Lie Algebra $\mathfrak{d}_{\mathcal{V}}$ (`\label{cor:fdV}`) -/
+/-! ### 1. Invariant-Subspace Lie Algebra $\mathfrak{d}_{\mathcal{V}}$ (Corollary 127) -/
 
 section InvariantSubspaceLieAlg
 
@@ -97,7 +97,8 @@ variable {n : ℕ}
 /-- A countable family `V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ)` is a **finite-dimensional
 subspace cover** if every `V i` is finite-dimensional and
 $\bigcup_i V_i = \mathbb{R}[x_1,\dots,x_n]$
-(hypotheses of `\label{cor:fdV}` and `\label{cor:subspaceLieAlgebras}`). -/
+(hypotheses of Corollary 127 and Corollary 128). -/
+@[nolint defsWithUnderscore]
 def IsFiniteDimSubspaceCover (V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ)) : Prop :=
   (∀ i : ℕ, FiniteDimensional ℝ (V i)) ∧ ∀ p : MvPolynomial (Fin n) ℝ, ∃ i : ℕ, p ∈ V i
 
@@ -114,6 +115,7 @@ theorem isFiniteDimSubspaceCover_iff_iUnion {V : ℕ → Submodule ℝ (MvPolyno
   rw [isFiniteDimSubspaceCover_def, Set.eq_univ_iff_forall]; simp [Set.mem_iUnion]
 
 /-- Associative subalgebra of linear operators preserving every subspace `V i`. -/
+@[nolint defsWithUnderscore]
 def fdSubspaceSubalgebra (V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ)) :
     Subalgebra ℝ (Module.End ℝ (MvPolynomial (Fin n) ℝ)) where
   carrier := {A | ∀ i : ℕ, ∀ p ∈ V i, A p ∈ V i}
@@ -126,8 +128,9 @@ theorem mem_fdSubspaceSubalgebra_iff {V : ℕ → Submodule ℝ (MvPolynomial (F
     {A : Module.End ℝ (MvPolynomial (Fin n) ℝ)} :
     A ∈ fdSubspaceSubalgebra V ↔ ∀ i : ℕ, ∀ p ∈ V i, A p ∈ V i := by rfl
 
-/-- The invariant-subspace Lie algebra $\mathfrak{d}_{\mathcal{V}}$ (`\label{fdV}`) of all linear
+/-- The invariant-subspace Lie algebra $\mathfrak{d}_{\mathcal{V}}$ (Eq. (L5052)) of all linear
 operators on $\mathbb{R}[x_1,\dots,x_n]$ preserving every subspace `V i`. -/
+@[nolint defsWithUnderscore]
 def fdSubspaceLieAlg (V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ)) :
     LieSubalgebra ℝ (Module.End ℝ (MvPolynomial (Fin n) ℝ)) where
   carrier := {A | ∀ i : ℕ, ∀ p ∈ V i, A p ∈ V i}
@@ -142,6 +145,7 @@ theorem mem_fdSubspaceLieAlg_iff {V : ℕ → Submodule ℝ (MvPolynomial (Fin n
     A ∈ fdSubspaceLieAlg V ↔ ∀ i : ℕ, ∀ p ∈ V i, A p ∈ V i := by rfl
 
 /-- Composition of two operators in `fdSubspaceLieAlg V` remains in `fdSubspaceLieAlg V`. -/
+@[nolint defsWithUnderscore]
 def fdSubspaceLieAlgMul {V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ)}
     (A B : fdSubspaceLieAlg V) : fdSubspaceLieAlg V :=
   ⟨A.1 * B.1, fun i p hp ↦ A.2 i _ (B.2 i p hp)⟩
@@ -150,7 +154,7 @@ def fdSubspaceLieAlgMul {V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ)}
 theorem fdSubspaceLieAlgMul_val {V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ)}
     (A B : fdSubspaceLieAlg V) : (fdSubspaceLieAlgMul A B).1 = A.1 * B.1 := by rfl
 
-/-- By Theorem `\label{thm:fdCharac}` (iii), $\mathfrak{d}_{\mathcal{V}} \subseteq \mathfrak{d}$
+/-- By Theorem 118 (iii), $\mathfrak{d}_{\mathcal{V}} \subseteq \mathfrak{d}$
 for every finite-dimensional subspace cover $\mathcal{V}$. -/
 theorem fdSubspaceLieAlg_subset_fdSet {V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ)}
     (hV : IsFiniteDimSubspaceCover V) :
@@ -158,7 +162,7 @@ theorem fdSubspaceLieAlg_subset_fdSet {V : ℕ → Submodule ℝ (MvPolynomial (
   mem_fdSet_iff_exists_invariant_subspaces.mpr
     ⟨V, hV.1, (isFiniteDimSubspaceCover_iff_iUnion.mp hV).2, hA⟩
 
-/-- Set-theoretic identification `\label{fdV}`:
+/-- Set-theoretic identification Eq. (L5052):
 $\mathfrak{d}_{\mathcal{V}} = \{A \in \mathfrak{d} \mid \forall i,\, A V_i \subseteq V_i\}$. -/
 theorem fdSubspaceLieAlg_coe_eq {V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ)}
     (hV : IsFiniteDimSubspaceCover V) :
@@ -200,14 +204,14 @@ private def finDimEndToCLM (W : Type*) [AddCommGroup W] [Module ℝ W] [FiniteDi
     (Module.End.toContinuousLinearMap (Fin (Module.finrank ℝ W) → ℝ))
 
 /-- Canonical complete normed uniform structure on `Module.End ℝ W` for finite-dimensional `W`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def finDimEndUniformSpace (W : Type*) [AddCommGroup W] [Module ℝ W] [FiniteDimensional ℝ W] :
     UniformSpace (Module.End ℝ W) :=
   UniformSpace.comap (finDimEndToCLM W) inferInstance
 
 /-- Product uniformity on `∀ i : ℕ, Module.End ℝ (V i)` induced by the finite-dimensional stage
 uniformities. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def fdSubspaceProdUniformSpace (V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ))
     (hV : IsFiniteDimSubspaceCover V) : UniformSpace (∀ i : ℕ, Module.End ℝ (V i)) :=
   @Pi.uniformSpace ℕ (fun i ↦ Module.End ℝ (V i))
@@ -215,6 +219,7 @@ def fdSubspaceProdUniformSpace (V : ℕ → Submodule ℝ (MvPolynomial (Fin n) 
 
 /-- Canonical restriction homomorphism $\mathfrak{d}_{\mathcal{V}} \to \prod_{i \in \mathbb{N}_0}
 \mathrm{End}_{\mathbb{R}}(V_i)$. -/
+@[nolint defsWithUnderscore]
 def fdSubspaceRestrict (V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ)) :
     fdSubspaceLieAlg V →ₗ[ℝ] (∀ i : ℕ, Module.End ℝ (V i)) where
   toFun A i := A.1.restrict (A.2 i)
@@ -236,7 +241,7 @@ theorem fdSubspaceRestrict_injective {V : ℕ → Submodule ℝ (MvPolynomial (F
 
 /-- Projective-limit uniformity on $\mathfrak{d}_{\mathcal{V}}$ induced from
 $\prod_{i \in \mathbb{N}_0} \mathrm{End}_{\mathbb{R}}(V_i)$. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def fdSubspaceUniformSpace (V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ))
     (hV : IsFiniteDimSubspaceCover V) : UniformSpace (fdSubspaceLieAlg V) :=
   UniformSpace.comap (fdSubspaceRestrict V) (fdSubspaceProdUniformSpace V hV)
@@ -336,7 +341,7 @@ theorem isClosed_range_fdSubspaceRestrict {V : ℕ → Submodule ℝ (MvPolynomi
       fun f ↦ by simp [φ, fdSubspaceProdToCLM]
   exact isClosed_eq (hcont_eval i ⟨p, hi⟩) (hcont_eval j ⟨p, hj⟩)
 
-/-- **Corollary `\label{cor:fdV}` (Fréchet space structure)**: $\mathfrak{d}_{\mathcal{V}}$ is a
+/-- **Corollary 127 (Fréchet space structure)**: $\mathfrak{d}_{\mathcal{V}}$ is a
 real Fréchet space under the projective-limit uniformity `fdSubspaceUniformSpace V hV`. -/
 theorem isFrechetSpace_fdSubspaceLieAlg {V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ)}
     (hV : IsFiniteDimSubspaceCover V) :
@@ -386,7 +391,7 @@ theorem isFrechetSpace_fdSubspaceLieAlg {V : ℕ → Submodule ℝ (MvPolynomial
     exact hclosed_range.isComplete
   exact ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance⟩
 
-/-- **Corollary `\label{cor:fdV}` (continuous composition)**: operator composition on
+/-- **Corollary 127 (continuous composition)**: operator composition on
 $\mathfrak{d}_{\mathcal{V}}$ is jointly continuous. -/
 theorem continuous_mul_fdSubspaceLieAlg {V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ)}
     (hV : IsFiniteDimSubspaceCover V) :
@@ -416,7 +421,7 @@ theorem continuous_mul_fdSubspaceLieAlg {V : ℕ → Submodule ℝ (MvPolynomial
     (continuous_apply i).comp hΦ_ind.continuous
   exact (hcont_i.comp continuous_fst).mul (hcont_i.comp continuous_snd)
 
-/-- **Corollary `\label{cor:fdV}` (continuous Lie bracket)**: the commutator bracket
+/-- **Corollary 127 (continuous Lie bracket)**: the commutator bracket
 $(A, B) \mapsto [A, B]$ on $\mathfrak{d}_{\mathcal{V}}$ is jointly continuous. -/
 theorem continuous_lie_fdSubspaceLieAlg {V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ)}
     (hV : IsFiniteDimSubspaceCover V) :
@@ -435,7 +440,8 @@ theorem continuous_lie_fdSubspaceLieAlg {V : ℕ → Submodule ℝ (MvPolynomial
 /-! #### 1.3 Erratum #6 Counterexample to $G_{\mathcal{V}} := \exp(\mathfrak{d}_{\mathcal{V}})$ -/
 
 /-- The exponential image $\exp(\mathfrak{d}_{\mathcal{V}}) = \{e^A \mid A \in
-\mathfrak{d}_{\mathcal{V}}\}$ considered in `\label{cor:fdV}` (line 5060). -/
+\mathfrak{d}_{\mathcal{V}}\}$ considered in Corollary 127 (line 5060). -/
+@[nolint defsWithUnderscore]
 def fdExpImage (V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ))
     (hV : IsFiniteDimSubspaceCover V) : Set (Module.End ℝ (MvPolynomial (Fin n) ℝ)) :=
   Set.range fun A : fdSubspaceLieAlg V ↦ fdExp A.1 (fdSubspaceLieAlg_subset_fdSet hV A.2) 1
@@ -588,7 +594,7 @@ private lemma matrixExp_nilpotent2 :
     Finset.sum_range_succ, Finset.sum_range_one]
   ext i j; fin_cases i <;> fin_cases j <;> simp
 
-/-- **Erratum #6 Counterexample to Corollary `\label{cor:fdV}` (line 5060)**: for $n = 1$ and the
+/-- **Erratum #6 Counterexample to Corollary 127 (line 5060)**: for $n = 1$ and the
 standard finite-dimensional cover $V_i = \mathbb{R}[x]_{\le i+1}$, the exponential image
 $\exp(\mathfrak{d}_{\mathcal{V}})$ is not closed under composition (hence not a group). -/
 theorem not_mul_closed_fdExpImage_degSucc :
@@ -646,10 +652,11 @@ theorem exists_not_mul_closed_fdExpImage :
   exact ⟨fun i ↦ mvPolyDegreeLE 1 (i + 1), isFiniteDimSubspaceCover_degSucc, _, _,
     ⟨A₁, rfl⟩, ⟨A₂, rfl⟩, hnot⟩
 
-/-! #### 1.4 Sharp Repaired Group Statements for `\label{cor:fdV}` -/
+/-! #### 1.4 Sharp Repaired Group Statements for Corollary 127 -/
 
 /-- The automorphism group $\mathrm{Aut}_{\mathcal{V}}(\mathbb{R}[x_1,\dots,x_n])$ of invertible
 linear operators whose forward and inverse actions preserve every $V_i$. -/
+@[nolint defsWithUnderscore]
 def fdSubspaceAutGroup (V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ)) :
     Subgroup (Module.End ℝ (MvPolynomial (Fin n) ℝ))ˣ where
   carrier := {g | ∀ i : ℕ, ∀ p ∈ V i,
@@ -672,6 +679,7 @@ theorem mem_fdSubspaceAutGroup_iff {V : ℕ → Submodule ℝ (MvPolynomial (Fin
 /-- The repaired exponential group $\langle \exp(\mathfrak{d}_{\mathcal{V}}) \rangle$: the subgroup
 of $\mathrm{GL}(\mathbb{R}[x_1,\dots,x_n])$ generated by $\{e^A \mid A \in
 \mathfrak{d}_{\mathcal{V}}\}$. -/
+@[nolint defsWithUnderscore]
 def fdSubspaceExpGroup (V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ))
     (hV : IsFiniteDimSubspaceCover V) :
     Subgroup (Module.End ℝ (MvPolynomial (Fin n) ℝ))ˣ :=
@@ -761,6 +769,7 @@ theorem fdExp_mul_mem_fdExpImage_of_commute {V : ℕ → Submodule ℝ (MvPolyno
 
 /-- Restriction group homomorphism $\mathrm{Aut}_{\mathcal{V}} \to \prod_{i \in \mathbb{N}_0}
 \mathrm{GL}(V_i)$. -/
+@[nolint defsWithUnderscore]
 def fdSubspaceAutRestrict (V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ)) :
     fdSubspaceAutGroup V →* (∀ i : ℕ, (Module.End ℝ (V i))ˣ) where
   toFun g i :=
@@ -784,7 +793,7 @@ theorem fdSubspaceAutRestrict_injective {V : ℕ → Submodule ℝ (MvPolynomial
 
 /-- Product topology on $\prod_{i \in \mathbb{N}_0} \mathrm{GL}(V_i)$ induced from the
 finite-dimensional normed operator algebras $\mathrm{End}_{\mathbb{R}}(V_i)$. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def fdSubspaceAutProdTopology (V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ))
     (hV : IsFiniteDimSubspaceCover V) : TopologicalSpace (∀ i : ℕ, (Module.End ℝ (V i))ˣ) :=
   @Pi.topologicalSpace ℕ (fun i ↦ (Module.End ℝ (V i))ˣ)
@@ -792,7 +801,7 @@ def fdSubspaceAutProdTopology (V : ℕ → Submodule ℝ (MvPolynomial (Fin n) �
       (@finDimEndUniformSpace (V i) _ _ (hV.1 i)).toTopologicalSpace _)
 
 /-- Projective-limit group topology on `fdSubspaceAutGroup V`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def fdSubspaceAutTopology (V : ℕ → Submodule ℝ (MvPolynomial (Fin n) ℝ))
     (hV : IsFiniteDimSubspaceCover V) : TopologicalSpace (fdSubspaceAutGroup V) :=
   TopologicalSpace.induced (fdSubspaceAutRestrict V) (fdSubspaceAutProdTopology V hV)
@@ -886,7 +895,7 @@ theorem isClosed_range_fdSubspaceAutRestrict {V : ℕ → Submodule ℝ (MvPolyn
 end InvariantSubspaceLieAlg
 
 /-! ### 2. Finite-Dimensional Lie Subalgebras in $\mathfrak{d}$
-(`\label{cor:subspaceLieAlgebras}`) -/
+(Corollary 128) -/
 
 section FiniteDimSubalgebras
 
@@ -1088,7 +1097,7 @@ private lemma wordOp_mem_pbwStage_of_lie {N : ℕ} {g : Fin N → PolyEnd n}
             (by simp only [List.length_append, List.length_cons, List.length_nil] at hlen ⊢; omega)
             (invCount (u ++ [t] ++ v)) (u ++ [t] ++ v) rfl rfl
 
-/-- **Corollary `\label{cor:subspaceLieAlgebras}`**: every finite-dimensional Lie subalgebra
+/-- **Corollary 128**: every finite-dimensional Lie subalgebra
 $\tilde{\mathfrak{d}} \subseteq \mathfrak{d}$ is contained in $\mathfrak{d}_{\mathcal{V}}$ for some
 monotone finite-dimensional subspace cover $\mathcal{V} = \{V_i\}_{i \in \mathbb{N}_0}$. -/
 theorem exists_fdSubspaceLieAlg_of_finiteDimensional
@@ -1148,7 +1157,7 @@ theorem exists_fdSubspaceLieAlg_of_finiteDimensional
 end FiniteDimSubalgebras
 
 /-! ### 3. The Rank-One Evaluation Lie Algebra $\mathfrak{d}_y$
-(`\label{exm:nonSubspaceLieAlgebra}`) -/
+(Example 129) -/
 
 section RankOneEvalLieAlg
 
@@ -1159,7 +1168,8 @@ private lemma eval_smul_real (y : Fin n → ℝ) (c : ℝ) (f : Poly n) :
   rw [MvPolynomial.smul_eq_C_mul, map_mul, MvPolynomial.eval_C]
 
 /-- The rank-one evaluation operator $l_y \cdot p : f \mapsto f(y) \cdot p$ on
-$\mathbb{R}[x_1,\dots,x_n]$ (`\label{exm:nonSubspaceLieAlgebra}`). -/
+$\mathbb{R}[x_1,\dots,x_n]$ (Example 129). -/
+@[nolint defsWithUnderscore]
 def evalRankOneOp (y : Fin n → ℝ) (p : MvPolynomial (Fin n) ℝ) :
     Module.End ℝ (MvPolynomial (Fin n) ℝ) where
   toFun f := MvPolynomial.eval y f • p
@@ -1187,13 +1197,13 @@ theorem evalRankOneOp_smul (y : Fin n → ℝ) (c : ℝ) (p : MvPolynomial (Fin 
     rw [evalRankOneOp_apply, LinearMap.smul_apply, evalRankOneOp_apply, smul_comm]
 
 /-- Linear combination formula $\alpha (l_y \cdot p) + \beta (l_y \cdot q) =
-l_y \cdot (\alpha p + \beta q)$ (`\label{exm:nonSubspaceLieAlgebra}`, line 5140). -/
+l_y \cdot (\alpha p + \beta q)$ (Example 129, line 5140). -/
 theorem evalRankOneOp_linearCombo (y : Fin n → ℝ) (α β : ℝ) (p q : MvPolynomial (Fin n) ℝ) :
     α • evalRankOneOp y p + β • evalRankOneOp y q = evalRankOneOp y (α • p + β • q) := by
   rw [evalRankOneOp_add, evalRankOneOp_smul, evalRankOneOp_smul]
 
 /-- Composition formula $(l_y \cdot p)(l_y \cdot q) = q(y) \cdot (l_y \cdot p)$
-(`\label{exm:nonSubspaceLieAlgebra}`, line 5140). -/
+(Example 129, line 5140). -/
 theorem evalRankOneOp_mul (y : Fin n → ℝ) (p q : MvPolynomial (Fin n) ℝ) :
     evalRankOneOp y p * evalRankOneOp y q = MvPolynomial.eval y q • evalRankOneOp y p :=
   LinearMap.ext fun f ↦ by
@@ -1219,7 +1229,8 @@ theorem evalRankOneOp_injective (y : Fin n → ℝ) : Function.Injective (evalRa
   fun _ _ hpq ↦ by simpa using congrArg (fun A : PolyEnd n ↦ A 1) hpq
 
 /-- The rank-one evaluation Lie algebra $\mathfrak{d}_y = \{l_y \cdot p \mid p \in
-\mathbb{R}[x_1,\dots,x_n]\}$ (`\label{fdy}`). -/
+\mathbb{R}[x_1,\dots,x_n]\}$ (Eq. (L5126)). -/
+@[nolint defsWithUnderscore]
 def evalLieAlg (y : Fin n → ℝ) :
     LieSubalgebra ℝ (Module.End ℝ (MvPolynomial (Fin n) ℝ)) where
   carrier := Set.range (evalRankOneOp y)
@@ -1234,7 +1245,7 @@ def evalLieAlg (y : Fin n → ℝ) :
 theorem mem_evalLieAlg_iff {y : Fin n → ℝ} {A : Module.End ℝ (MvPolynomial (Fin n) ℝ)} :
     A ∈ evalLieAlg y ↔ ∃ p : MvPolynomial (Fin n) ℝ, evalRankOneOp y p = A := by rfl
 
-/-- Part (i) of Example `\label{exm:nonSubspaceLieAlgebra}`:
+/-- Part (i) of Example 129:
 $\mathfrak{d}_y \subseteq \mathfrak{d}$. -/
 theorem evalLieAlg_subset_fdSet (y : Fin n → ℝ) :
     (evalLieAlg y : Set (Module.End ℝ (MvPolynomial (Fin n) ℝ))) ⊆ fdSet n := by
@@ -1253,13 +1264,13 @@ theorem evalLieAlg_subset_fdSet (y : Fin n → ℝ) :
   · simp
   · rw [hpow k]; exact (MvPolynomial.totalDegree_smul_le _ _).trans (le_max_right _ _)
 
-/-- Part (ii) of Example `\label{exm:nonSubspaceLieAlgebra}`: closure under linear combinations. -/
+/-- Part (ii) of Example 129: closure under linear combinations. -/
 theorem evalLieAlg_linearCombo_mem {y : Fin n → ℝ}
     {A B : Module.End ℝ (MvPolynomial (Fin n) ℝ)} (hA : A ∈ evalLieAlg y) (hB : B ∈ evalLieAlg y)
     (α β : ℝ) : α • A + β • B ∈ evalLieAlg y :=
   (evalLieAlg y).add_mem ((evalLieAlg y).smul_mem α hA) ((evalLieAlg y).smul_mem β hB)
 
-/-- Part (iii) of Example `\label{exm:nonSubspaceLieAlgebra}`:
+/-- Part (iii) of Example 129:
 closure under operator composition. -/
 theorem evalLieAlg_mul_mem {y : Fin n → ℝ}
     {A B : Module.End ℝ (MvPolynomial (Fin n) ℝ)} (hA : A ∈ evalLieAlg y) (hB : B ∈ evalLieAlg y) :
@@ -1267,12 +1278,12 @@ theorem evalLieAlg_mul_mem {y : Fin n → ℝ}
   obtain ⟨p, rfl⟩ := hA; obtain ⟨q, rfl⟩ := hB
   exact ⟨MvPolynomial.eval y q • p, by rw [evalRankOneOp_smul, evalRankOneOp_mul]⟩
 
-/-- Part (iv) of Example `\label{exm:nonSubspaceLieAlgebra}`: closure under the Lie bracket. -/
+/-- Part (iv) of Example 129: closure under the Lie bracket. -/
 theorem evalLieAlg_lie_mem {y : Fin n → ℝ}
     {A B : Module.End ℝ (MvPolynomial (Fin n) ℝ)} (hA : A ∈ evalLieAlg y) (hB : B ∈ evalLieAlg y) :
     ⁅A, B⁆ ∈ evalLieAlg y := (evalLieAlg y).lie_mem hA hB
 
-/-- Part (v) of Example `\label{exm:nonSubspaceLieAlgebra}` (LF-topology pointwise closedness): if
+/-- Part (v) of Example 129 (LF-topology pointwise closedness): if
 $A_k \in \mathfrak{d}_y$ converges pointwise in `polyLFTopology n ℝ` to a linear operator $A$, then
 $A_k(1) \to A(1)$ and $A = l_y \cdot A(1) \in \mathfrak{d}_y$. -/
 theorem evalLieAlg_seqClosed_polyLF {y : Fin n → ℝ}
@@ -1294,7 +1305,7 @@ theorem evalLieAlg_seqClosed_polyLF {y : Fin n → ℝ}
       ((htend 1).const_smul (MvPolynomial.eval y f))
   exact ⟨hAeq, A 1, hAeq.symm⟩
 
-/-- Part (v) of Example `\label{exm:nonSubspaceLieAlgebra}` (coefficientwise closedness): if
+/-- Part (v) of Example 129 (coefficientwise closedness): if
 $A_k \in \mathfrak{d}_y$ converges pointwise in every monomial coefficient to $A$, then
 $A = l_y \cdot A(1) \in \mathfrak{d}_y$. -/
 theorem evalLieAlg_seqClosed_coeff {y : Fin n → ℝ}
@@ -1314,7 +1325,7 @@ theorem evalLieAlg_seqClosed_coeff {y : Fin n → ℝ}
       tendsto_nhds_unique h2 ((htend 1 α).const_mul (MvPolynomial.eval y f))
   exact ⟨hAeq, A 1, hAeq.symm⟩
 
-/-- Conclusion of Example `\label{exm:nonSubspaceLieAlgebra}`: for $n \ge 1$, $\mathfrak{d}_y$ is
+/-- Conclusion of Example 129: for $n \ge 1$, $\mathfrak{d}_y$ is
 not contained in $\mathfrak{d}_{\mathcal{V}}$ for any finite-dimensional subspace cover
 $\mathcal{V}$. -/
 theorem evalLieAlg_not_le_fdSubspaceLieAlg [NeZero n] (y : Fin n → ℝ) :

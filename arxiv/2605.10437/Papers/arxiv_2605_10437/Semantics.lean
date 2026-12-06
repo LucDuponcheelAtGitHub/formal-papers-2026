@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yeonseok Lee, "Separation Logic for
-   Verifying Physical Collisions of CNC Programs", arXiv:2605.10437,
+   Verifying Physical Collisions of CNC Programs", arXiv:2605.10437v1,
    https://arxiv.org/abs/2605.10437. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Tauto
 
 This module formalizes Sections 6.2–6.10 of Yeonseok Lee,
 *"Separation Logic for Verifying Physical Collisions of CNC Programs"*
-(`arXiv:2605.10437`, `main.tex`).
+(`arXiv:2605.10437v1`, `main.tex`).
 
 ## Main definitions
 
@@ -40,16 +40,14 @@ This module formalizes Sections 6.2–6.10 of Yeonseok Lee,
 - `rule_of_consequence`: The Rule of Consequence (Section 6.7.2, Eq. (9), `main.tex:696`).
 - `seq_rule`, `mutate_rule`, `assertLocal_rule`, `assertPure_rule`, `foreach_rule`: structural
   and primitive inference rules.
-- `g00_reduction_equiv`, `g00_rule`, `g00_workspace_rule`, `g00_fault_of_obstacle`: G00 reduction
-  equivalence, operational inference rule (Section 6.9.1, Eq. (11), `main.tex:719-729`), and
-  fault theorem.
-- `g01_rule`, `g01_rule_of_disjoint_empty`, `g01_fault_of_environment`: G01 inference rule
-  (Section 6.9.2, Eq. (12), `main.tex:739-749`), recovering the verbatim postcondition when
-  `Disjoint vFinal cEmpty` and providing the sharp repaired postcondition in general.
+- `g00_reduction_equiv`, `g00_rule`, `g00_rule_swept`, `g00_workspace_rule`:
+  G00 reduction, inference rules (Section 6.9.1, Eq. (11), `main.tex:719-729`), and
+  `g00_fault_of_obstacle`.
+- `g01_rule`, `g01_rule_swept`, `g01_rule_of_disjoint_empty`, `g01_fault_of_environment`:
+  G01 inference rules (Section 6.9.2, Eq. (12), `main.tex:739-749`) and sharp postcondition.
 - `counterexample_g01_literal_postcondition`, `counterexample_g01_reduction_ghost_tool`,
-  `counterexample_total_mutate_breaks_frame_rule`,
-  `counterexample_exact_assert_breaks_frame_rule`: compiling counterexamples documented in
-  `Papers/arxiv_2605_10437/README.md` (`## Formalization Notes`).
+  `counterexample_total_mutate_breaks_frame_rule`, `counterexample_exact_assert_breaks_frame_rule`,
+  `counterexample_g00_g01_without_containment`: counterexamples (`README.md`).
 -/
 
 public section
@@ -151,7 +149,7 @@ theorem lookup_foreachIfEqUpdate (h : SpatialHeap Status) (V : Finset Voxel)
 
 /-- Footprint-local big-step operational semantics `Eval C h r` where `r = some h'` denotes
 normal termination in heap `h'` and `r = none` denotes deterministic `fault`
-(Sections 5.2–5.4, `main.tex:595-670`). -/
+(Sections 6.2–6.5, `main.tex:595-670`). -/
 inductive Eval : Cmd → SpatialHeap Status → Option (SpatialHeap Status) → Prop
   | skip (h : SpatialHeap Status) :
       Eval .skip h (some h)
@@ -792,6 +790,22 @@ theorem g00_rule {vStart vFinal vPath cEnv : Finset Voxel}
         (region cEnv .environment)) :=
   frame_rule (g00_local_rule hstart hfin)
 
+/-- Parser-instantiated `G00` rule (Eq. (11)) for Minkowski-swept footprints
+`V_start = {c_start} ⊕ V_tool`, `V_final = {c_final} ⊕ V_tool`,
+`V_path = path_box(c_start, c_final) ⊕ V_tool`. -/
+theorem g00_rule_swept (cStart cFinal : Voxel) (vTool cEnv : Finset Voxel) :
+    let vStart := minkowskiSum {cStart} vTool
+    let vFinal := minkowskiSum {cFinal} vTool
+    let vPath := sweptVolume (pathBox cStart cFinal) vTool
+    ValidTriple
+      (sepConj (sepConj (region vStart .tool) (region (vPath \ vStart) .empty))
+        (region cEnv .environment))
+      (.g00 vStart vFinal vPath)
+      (sepConj (sepConj (region vFinal .tool) (region (vPath \ vFinal) .empty))
+        (region cEnv .environment)) :=
+  g00_rule (start_footprint_subset_pathBox_swept cStart cFinal vTool)
+    (target_footprint_subset_pathBox_swept cStart cFinal vTool)
+
 /-- **Full-Workspace G00 Inference Rule** (Section 6.9.1, Eq. (11) lifted to a full workspace
 partition `W = V_start ⊎ C_stock ⊎ C_empty ⊎ C_env`): given `V_path ⊆ W` and the Eq. (11)
 obstacle-free premise `Disjoint vPath (cEnv ∪ cStock)`, `G00` transitions the full workspace
@@ -1054,6 +1068,24 @@ theorem g01_rule_of_disjoint_empty {vStart vFinal vPath cStock cEmpty cEnv : Fin
   have h := g01_rule (cEnv := cEnv) hstart hfin hprem
   rwa [hsd] at h
 
+/-- Parser-instantiated `G01` rule (Eq. (12)) for Minkowski-swept footprints
+`V_start = {c_start} ⊕ V_tool`, `V_final = {c_final} ⊕ V_tool`,
+`V_path = path_lin(c_start, c_final) ⊕ V_tool`. -/
+theorem g01_rule_swept (cStart cFinal : Voxel) (vTool cStock cEmpty cEnv : Finset Voxel)
+    (hprem : sweptVolume (pathLin cStart cFinal) vTool \ minkowskiSum {cStart} vTool ⊆
+      cStock ∪ cEmpty) :
+    let vStart := minkowskiSum {cStart} vTool
+    let vFinal := minkowskiSum {cFinal} vTool
+    let vPath := sweptVolume (pathLin cStart cFinal) vTool
+    ValidTriple
+      (sepConj (sepConj (sepConj (region vStart .tool) (region cStock .stock))
+        (region cEmpty .empty)) (region cEnv .environment))
+      (.g01 vStart vFinal vPath)
+      (sepConj (sepConj (sepConj (region vFinal .tool) (region (cStock \ vPath) .stock))
+        (region ((cEmpty \ vFinal) ∪ (vPath \ vFinal)) .empty)) (region cEnv .environment)) :=
+  g01_rule (start_footprint_subset_pathLin_swept cStart cFinal vTool)
+    (target_footprint_subset_pathLin_swept cStart cFinal vTool) hprem
+
 /-- Deterministic fault detection `F_G01` (`main.tex:669`): if any voxel in `vPath` holds
 `Environment`, `G01` deterministically transitions to `fault`. -/
 theorem g01_fault_of_environment {h : SpatialHeap Status} {vStart vFinal vPath : Finset Voxel}
@@ -1292,6 +1324,34 @@ theorem counterexample_exact_assert_breaks_frame_rule (c : Voxel) :
   rw [hkeys] at hemp
   exact Finset.singleton_ne_empty c hemp
 
+/-- **Necessity of `V_final ⊆ V_path`**:
+without `V_final ⊆ V_path`, both Eq. (11) (`G00`) and Eq. (12) (`G01`) fault on
+`h₀ = ℛ({0}, Tool)`. -/
+theorem counterexample_g00_g01_without_containment :
+    let vStart : Finset Voxel := {(0, 0, 0)}
+    let vFinal : Finset Voxel := {(1, 0, 0)}
+    (¬ ValidTriple
+        (sepConj (sepConj (region vStart .tool) (region (vStart \ vStart) .empty))
+          (region ∅ .environment))
+        (.g00 vStart vFinal vStart)
+        (sepConj (sepConj (region vFinal .tool) (region (vStart \ vFinal) .empty))
+          (region ∅ .environment))) ∧
+    (¬ ValidTriple
+        (sepConj (sepConj (sepConj (region vStart .tool) (region ∅ .stock))
+          (region ∅ .empty)) (region ∅ .environment))
+        (.g01 vStart vFinal vStart)
+        (sepConj (sepConj (sepConj (region vFinal .tool) (region (∅ \ vStart) .stock))
+          (region (∅ ∪ (vStart \ vFinal)) .empty)) (region ∅ .environment))) := by
+  intro vStart vFinal
+  let h0 : SpatialHeap Status := mkRegionHeap vStart Status.tool
+  have hh0 : region vStart Status.tool h0 := mkRegionHeap_satisfies_region vStart Status.tool
+  have h0_sub : ¬ vFinal ⊆ vStart := by decide
+  refine ⟨fun hvt ↦ (hvt h0 (by
+      simpa only [Finset.sdiff_self, region_empty, sepConj_emp] using hh0)).1
+      (.g00_fault fun hs ↦ h0_sub hs.2.1),
+    fun hvt ↦ (hvt h0 (by simpa only [region_empty, sepConj_emp] using hh0)).1
+      (.g01_fault fun hs ↦ h0_sub hs.2.1)⟩
+
 /-- Non-degenerate 3D joint-hypothesis witness for `g00_rule` and `g01_rule`. -/
 theorem nonvacuity_g00_g01_rules :
     let tool : Finset Voxel := {(0, 0, 0), (0, 1, 0)}
@@ -1431,5 +1491,8 @@ theorem nonvacuity_g00_g01_rules :
     · rw [heapDisjoint_iff_keys, heapUnion_keys, keys_mkRegionHeap, keys_mkRegionHeap,
         keys_mkRegionHeap]; exact hdisj_g01_2
     · rw [heapDisjoint_iff_keys, keys_mkRegionHeap, keys_mkRegionHeap]; exact hdisj_g01_1
+
+attribute [nolint defsWithUnderscore] motionUpdate G00Safe G01Safe foreachIfEqUpdate ValidTriple
+  seqMutateList g00Reduction g01RepairedReduction
 
 end Papers.arxiv_2605_10437

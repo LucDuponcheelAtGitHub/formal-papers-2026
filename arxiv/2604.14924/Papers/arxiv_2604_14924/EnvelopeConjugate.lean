@@ -40,19 +40,19 @@ dual point `Λ(x)`, and polynomial dual growth assumptions.
 
 ## Source correspondence
 
-* `\label{assumoption 1}` and following counterexample: `HasEnvelopeInada`,
+* Assumption 2 and following counterexample: `HasEnvelopeInada`,
   `piecewiseHarmonicSlopeUtility`, `isAdmissibleUtility_piecewiseHarmonicSlopeUtility`,
   `not_hasEnvelopeInada_piecewiseHarmonicSlopeUtility`.
-* `\label{lem:enve properties}` (c)–(d) under Inada:
+* Lemma 3.1(c)–(d) under Inada:
   `concavificationGap_component_eq_Ioo`, `exists_countable_disjoint_Ioo_concavificationGap`.
-* `\label{lem:form of I}` and `\eqref{eq:I}`–`\eqref{eq:I is maximizer}`: `conjPoint`,
+* Lemma 3.2 and Eqs. (3.3)–(3.4): `conjPoint`,
   `conjPoint_mem_effDom`, `utility_conjPoint_sub_mul_eq_conj`, `utilityConj_lt_top`,
   `antitoneOn_conjPoint`, `continuousWithinAt_Ici_conjPoint`, `tendsto_conjPoint_zero_atTop`,
   `tendsto_conjPoint_atTop`, `exists_conjPoint_lt_of_pos`.
-* `\label{assp}`: `HasPolynomialDualGrowth` and global polynomial bounds.
+* Assumption 3: `HasPolynomialDualGrowth` and global polynomial bounds.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,7 +69,7 @@ def concaveEnvRightDeriv (U : ℝ → EReal) (x : ℝ) : ℝ :=
   derivWithin (concaveEnvReal U) (Set.Ioi x) x
 
 theorem concaveEnvRightDeriv_def (U : ℝ → EReal) (x : ℝ) :
-    concaveEnvRightDeriv U x = derivWithin (concaveEnvReal U) (Set.Ioi x) x := rfl
+    concaveEnvRightDeriv U x = derivWithin (concaveEnvReal U) (Set.Ioi x) x := by rfl
 
 /-- Extended-real right-hand slope `sup_{z > x} (U^{**}(z) - U^{**}(x)) / (z - x)` of `U^{**}`. -/
 def concaveEnvRightSlope (U : ℝ → EReal) (x : ℝ) : EReal :=
@@ -77,7 +77,7 @@ def concaveEnvRightSlope (U : ℝ → EReal) (x : ℝ) : EReal :=
 
 theorem concaveEnvRightSlope_def (U : ℝ → EReal) (x : ℝ) :
     concaveEnvRightSlope U x =
-      ⨆ z ∈ Set.Ioi x, (((concaveEnvReal U z - concaveEnvReal U x) / (z - x) : ℝ) : EReal) := rfl
+      ⨆ z ∈ Set.Ioi x, (((concaveEnvReal U z - concaveEnvReal U x) / (z - x) : ℝ) : EReal) := by rfl
 
 section RightDerivProps
 
@@ -385,7 +385,7 @@ theorem piecewiseHarmonicSlopeUtility_def (x : ℝ) :
       if 1 ≤ x then
         let n : ℕ := Nat.floor x
         (((n : ℝ) + (x - (n : ℝ)) / (n : ℝ) : ℝ) : EReal)
-      else ⊥ := rfl
+      else ⊥ := by rfl
 
 private lemma phsu_realVal {x : ℝ} (hx : 1 ≤ x) :
     realVal piecewiseHarmonicSlopeUtility x =
@@ -515,6 +515,7 @@ theorem concaveEnvReal_piecewiseHarmonicSlopeUtility {x : ℝ} (hx : 1 ≤ x) :
     ⟨hU.convex_effDom, fun u _ v _ a b _ _ _ ↦ by simp [smul_eq_mul]⟩
     (fun z hz ↦ phsu_real_le_self (by rw [hdom] at hz; exact hz)) x hxdom) ?_
   have hle1 : (x : EReal) ≤ concaveEnv piecewiseHarmonicSlopeUtility x := by
+    rw [concaveEnv_def]
     refine le_iInf fun y ↦ le_iInf fun hy ↦ ?_
     rcases le_or_gt 1 y with hy1 | hy1
     · have hV1 : ((1 - y : ℝ) : EReal) ≤ utilityConj piecewiseHarmonicSlopeUtility y := by
@@ -584,7 +585,7 @@ def conjPoint (U : ℝ → EReal) (y : ℝ) : ℝ :=
   sInf {x ∈ effDom U | concaveEnvRightSlope U x ≤ (y : EReal)}
 
 theorem conjPoint_def (U : ℝ → EReal) (y : ℝ) :
-    conjPoint U y = sInf {x ∈ effDom U | concaveEnvRightSlope U x ≤ (y : EReal)} := rfl
+    conjPoint U y = sInf {x ∈ effDom U | concaveEnvRightSlope U x ≤ (y : EReal)} := by rfl
 
 /-- Conjugate dual point `Λ(x) := inf { y > 0 | V(y) + x * y ≤ U^{**}(x) }`. -/
 def conjDualPoint (U : ℝ → EReal) (x : ℝ) : ℝ :=
@@ -593,7 +594,7 @@ def conjDualPoint (U : ℝ → EReal) (x : ℝ) : ℝ :=
 theorem conjDualPoint_def (U : ℝ → EReal) (x : ℝ) :
     conjDualPoint U x =
       sInf {y ∈ Set.Ioi (0 : ℝ) | utilityConj U y + ((x * y : ℝ) : EReal) ≤ concaveEnv U x} :=
-  rfl
+  by rfl
 
 section ConjPointProps
 
@@ -746,7 +747,7 @@ theorem concaveEnv_conjPoint_eq (hU : IsAdmissibleUtility U L) (hInada : HasEnve
     {y : ℝ} (hy : 0 < y) : concaveEnv U (conjPoint U y) = U (conjPoint U y) := by
   refine le_antisymm ?_ (le_concaveEnv U (conjPoint U y))
   by_contra! hlt
-  exact conjPoint_notMem_concavificationGap hU hInada hy hlt
+  exact conjPoint_notMem_concavificationGap hU hInada hy (mem_concavificationGap_iff.mpr hlt)
 
 theorem concaveEnvReal_conjPoint_eq (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeInada U L)
     {y : ℝ} (hy : 0 < y) : concaveEnvReal U (conjPoint U y) = realVal U (conjPoint U y) := by
@@ -849,8 +850,9 @@ theorem utilityConj_ne_top (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeI
   (utilityConj_lt_top hU hInada hy).ne
 
 theorem coe_utilityConjReal_eq (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeInada U L)
-    {y : ℝ} (hy : 0 < y) : (utilityConjReal U y : EReal) = utilityConj U y :=
-  EReal.coe_toReal (utilityConj_ne_top hU hInada hy) (utilityConj_ne_bot hU y)
+    {y : ℝ} (hy : 0 < y) : (utilityConjReal U y : EReal) = utilityConj U y := by
+  rw [utilityConjReal_def]
+  exact EReal.coe_toReal (utilityConj_ne_top hU hInada hy) (utilityConj_ne_bot hU y)
 
 theorem utilityConjReal_eq_realVal_conjPoint_sub (hU : IsAdmissibleUtility U L)
     (hInada : HasEnvelopeInada U L) {y : ℝ} (hy : 0 < y) :
@@ -1323,5 +1325,9 @@ theorem global_utilityConj_poly_bound (hU : IsAdmissibleUtility U L)
 end GlobalBounds
 
 end PolynomialDualGrowth
+
+attribute [nolint defsWithUnderscore]
+  concaveEnvRightDeriv concaveEnvRightSlope piecewiseHarmonicSlopeUtility conjPoint
+  conjDualPoint HasPolynomialDualGrowth
 
 end Papers.arxiv_2604_14924

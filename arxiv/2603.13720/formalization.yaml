@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2603.13720"
+  description: "Lean 4 formalization of \"Dirichlet Series and Stirling-Type Asymptotics for Generalized Legendre Factorials\" (arXiv:2603.13720v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Dirichlet Series and Asymptotics for Generalized Legendre Factorials"
+    authors:
+      - "Brian Diaz"
+      - "Pascal Normanyo"
+    id: "https://arxiv.org/abs/2603.13720"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.13720"
+    source_category: "arxiv"
+    arxiv: "2603.13720"
+    arxiv_version: "v2"
+    submitted_date: "2026-07-21"
+    updated_date: "2026-07-22"
+    note: "source_tarball_sha256=bee784d0c354e5f8c4075e2d517f7847c5eee52098b014ae1c4bff0fcf12b041"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None"
+
+review:
+  status: "agent-reviewed"

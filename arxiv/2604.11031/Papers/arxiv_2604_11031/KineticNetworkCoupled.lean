@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,28 +22,27 @@ and $\omega_0(\mathcal{T}) < 0 \iff r(\Lambda) < 1$, constructs the coupled Grei
 control operator `networkBoundaryControlB` for $(\tilde{A}, G - P)$, proves its positivity into
 `ExtrapolationSpace.nonnegCone`, and derives Weiss $L^1$-, zero-class $L^p$-, and
 $L^p$-admissibility directly from the uniform $O(1/\lambda)$ Dirichlet bound without relying on
-Appendix Lemma A.1, under standard Lean axioms for `Papers/arxiv-2604.11031`.
+Appendix Lemma A.1, under standard Lean axioms for `Papers/arxiv_2604_11031`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.11031».spectralBound_kineticCoupledOp_lt_iff`
-* `Papers.«arxiv-2604.11031».networkCoupledSemigroup_growthBound_lt_zero_iff_transmissionOp`
-* `Papers.«arxiv-2604.11031».networkCoupledTrace_surjective`
-* `Papers.«arxiv-2604.11031».networkBoundaryControlB`
-* `Papers.«arxiv-2604.11031».resolventEquiv_comp_networkBoundaryControlB`
-* `Papers.«arxiv-2604.11031».networkBoundaryControlB_mem_nonnegCone`
-* `Papers.«arxiv-2604.11031».embed_networkMaxOp_eq_add_networkBoundaryControlB`
-* `Papers.«arxiv-2604.11031».embed_networkMaxOp_eq_of_boundaryEq`
-* `Papers.«arxiv-2604.11031».isLpAdmissible_one_networkBoundaryControlB`
-* `Papers.«arxiv-2604.11031».isLpAdmissible_networkBoundaryControlB`
-* `Papers.«arxiv-2604.11031».isZeroClassLpAdmissible_networkBoundaryControlB`
-* `Papers.«arxiv-2604.11031».isLpAdmissible_networkBoundaryControlB_comp`
-* `Papers.«arxiv-2604.11031».isZeroClassLpAdmissible_networkBoundaryControlB_comp`
+* `Papers.arxiv_2604_11031.spectralBound_kineticCoupledOp_lt_iff`
+* `Papers.arxiv_2604_11031.networkCoupledSemigroup_growthBound_lt_zero_iff_transmissionOp`
+* `Papers.arxiv_2604_11031.networkCoupledTrace_surjective`
+* `Papers.arxiv_2604_11031.networkBoundaryControlB`
+* `Papers.arxiv_2604_11031.resolventEquiv_comp_networkBoundaryControlB`
+* `Papers.arxiv_2604_11031.networkBoundaryControlB_mem_nonnegCone`
+* `Papers.arxiv_2604_11031.embed_networkMaxOp_eq_add_networkBoundaryControlB`
+* `Papers.arxiv_2604_11031.embed_networkMaxOp_eq_of_boundaryEq`
+* `Papers.arxiv_2604_11031.isLpAdmissible_one_networkBoundaryControlB`
+* `Papers.arxiv_2604_11031.isLpAdmissible_networkBoundaryControlB`
+* `Papers.arxiv_2604_11031.isZeroClassLpAdmissible_networkBoundaryControlB`
+* `Papers.arxiv_2604_11031.isLpAdmissible_networkBoundaryControlB_comp`
+* `Papers.arxiv_2604_11031.isZeroClassLpAdmissible_networkBoundaryControlB_comp`
 
 ## Source correspondence
 
-* `Yassine_ISS.tex`, Section 5 (`\label{Sec:4}`, Proof of Theorem
-  `\label{Result1}`, `(5.15)`–`(5.17)`).
+* `Yassine_ISS.tex`, Section 5 (Proof of Theorem 5.1, eq. `(5.14)`).
 
 ## Formalization notes
 
@@ -447,7 +446,7 @@ private lemma gelfandRadius_boundaryFeedbackCLM_lt_one_of_spectralBound_lt {J : 
       (fun v ↦ tildeA_dirichletLinearMapOfResolvent tildeA G hsurj ν hν_resA (invν v))
       M0_dom (fun _ ↦ rfl) (fun y _ ↦ hC_L y) m hy
 
-/-- **Coupled kinetic network spectral equivalence (`(5.15)`–`(5.17)`, `\cite[Thm. 1]{El1}`)**:
+/-- **Coupled kinetic network spectral equivalence (El Gantouh 2024, Theorem 1)**:
 for every $\mu \in \mathbb{R}$,
 $$s(\mathcal{A}) < \mu \iff r(P D_\mu) < 1.$$ -/
 theorem spectralBound_kineticCoupledOp_lt_iff {J : Type*} {l r : J → ℝ} {vmin vmax : ℝ}
@@ -882,8 +881,10 @@ theorem embed_networkMaxOp_eq_add_networkBoundaryControlB {J : Type*} {l r : J �
         hM hM_pos
         (networkTraceG hl hr hcoeff ζ -
           networkCouplingP hvmin hv hl hr hcoeff hβ_bdd hη hvar_bdd hM ζ) :=
-  embed_tildeA_eq_add_boundaryControlOp _ _ ncGenKerOp (ncTraceSurj hl_inf hl_bdd hr_bdd) _
-    ncContShift ζ
+  embed_tildeA_eq_add_boundaryControlOp
+    (networkMaxOp hl hr hcoeff)
+    (networkTraceG hl hr hcoeff - networkCouplingP hvmin hv hl hr hcoeff hβ_bdd hη hvar_bdd hM)
+    ncGenKerOp (ncTraceSurj hl_inf hl_bdd hr_bdd) _ ncContShift ζ
 
 /-- Boundary-control reformulation: if $z \in D(\tilde{A})$ satisfies $G z = P z + K u$, then
 $\mathrm{embed}(\tilde{A} z) = \mathcal{A}_{-1} z + (B_{\mathcal{A}} \circ K) u$. -/
@@ -913,8 +914,8 @@ theorem embed_networkMaxOp_eq_of_boundaryEq {J : Type*} {l r : J → ℝ} {vmin 
         (ζ : NetworkStateSpace J l r vmin vmax) +
       ((networkBoundaryControlB hvmin hv hl hl_inf hl_bdd hr hr_bdd hcoeff hβ_bdd hη hη_pos
         hvar_bdd hM hM_pos).comp (networkInputK vmin vmax M hM)) u := by
-  rw [embed_networkMaxOp_eq_add_networkBoundaryControlB, hbc, add_sub_cancel_left,
-    ContinuousLinearMap.comp_apply]
+  rw [embed_networkMaxOp_eq_add_networkBoundaryControlB (hcoeff := hcoeff), hbc,
+    add_sub_cancel_left, ContinuousLinearMap.comp_apply]
 
 /-! ### 3. Weiss $L^1$-, Zero-Class $L^p$-, and $L^p$-Admissibility for Coupled Network Controls -/
 

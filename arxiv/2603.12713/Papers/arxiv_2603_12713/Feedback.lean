@@ -56,7 +56,7 @@ stem cell homeostasis (`arXiv:2603.12713`), inside `namespace Papers.arxiv_2603_
   `cryptDelta`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_12713
 
@@ -80,6 +80,7 @@ structure LineageFeedback where
 namespace LineageFeedback
 
 /-- Asymmetric stem division probability `p₃(W̄) = 1 - p₁(W̄) - p₂(W̄)`. -/
+@[expose]
 noncomputable def p₃ (F : LineageFeedback) (w : ℝ) : ℝ :=
   1 - F.p₁ w - F.p₂ w
 
@@ -93,6 +94,7 @@ theorem p₃_apply (F : LineageFeedback) (w : ℝ) : F.p₃ w = 1 - F.p₁ w - F
   rfl
 
 /-- Differentiation gap `Δ(W̄) = p₂(W̄) - p₁(W̄)`. -/
+@[expose]
 noncomputable def diffGap (F : LineageFeedback) (w : ℝ) : ℝ :=
   F.p₂ w - F.p₁ w
 
@@ -106,6 +108,7 @@ theorem diffGap_apply (F : LineageFeedback) (w : ℝ) : F.diffGap w = F.p₂ w -
   rfl
 
 /-- Open-loop renewal bias `Δp = p₁(0) - p₂(0)`. -/
+@[expose]
 noncomputable def renewalBias (F : LineageFeedback) : ℝ :=
   F.p₁ 0 - F.p₂ 0
 
@@ -258,6 +261,7 @@ end IsStandingFeedback
 /-! ### Hill-Type Feedback Maps and Admissible Parameterizations -/
 
 /-- Decreasing Hill-type feedback map `x ↦ a / (1 + (k * x) ^ m)`. -/
+@[expose]
 noncomputable def hillMap (a k m x : ℝ) : ℝ :=
   a / (1 + (k * x) ^ m)
 
@@ -541,6 +545,7 @@ class IsAdmissibleHill (c : HillCoeffs) : Prop where
 namespace HillCoeffs
 
 /-- Converts Hill parameter coefficients `c` into a `LineageFeedback` family. -/
+@[expose]
 noncomputable def toFeedback (c : HillCoeffs) : LineageFeedback where
   p₁ := hillMap c.pHat₁ c.k₁ c.m₁
   p₂ := hillMap c.pHat₂ c.k₂ c.m₂
@@ -643,6 +648,7 @@ end HillCoeffs
 
 /-- Reference Hill coefficient set used in numerical verification experiments:
 `p̂₁ = 1/5`, `p̂₂ = 2/5`, `λ̂_P = 1`, `λ̂_R = 3/10`, `kᵢ = 1/2`, `mᵢ = 2`. -/
+@[expose]
 noncomputable def refHillCoeffs : HillCoeffs where
   pHat₁ := 1 / 5
   pHat₂ := 2 / 5
@@ -674,6 +680,7 @@ instance instIsAdmissibleHillRefHillCoeffs : IsAdmissibleHill refHillCoeffs wher
   one_le_m₄ := by unfold refHillCoeffs; norm_num
 
 /-- Reference uniform TD death rate `δ = 1/2`. -/
+@[expose]
 noncomputable def refDelta : ℝ := 1 / 2
 
 /-- Positivity of `refDelta`. -/
@@ -688,6 +695,7 @@ theorem refHillCoeffs_renewalBias : refHillCoeffs.toFeedback.renewalBias = -(1 /
   norm_num
 
 /-- Calibrated Hill coefficient set for the murine small-intestinal crypt case study. -/
+@[expose]
 noncomputable def cryptHillCoeffs : HillCoeffs where
   pHat₁ := 76603 / 1000000
   pHat₂ := 222652 / 1000000
@@ -719,6 +727,7 @@ instance instIsAdmissibleHillCryptHillCoeffs : IsAdmissibleHill cryptHillCoeffs 
   one_le_m₄ := by unfold cryptHillCoeffs; norm_num
 
 /-- Uniform TD death rate `δ = 1/4` (day⁻¹) for the murine intestinal crypt case study. -/
+@[expose]
 noncomputable def cryptDelta : ℝ := 1 / 4
 
 /-- Positivity of `cryptDelta`. -/
@@ -737,6 +746,7 @@ theorem cryptHillCoeffs_renewalBias :
 
 /-- Exact two-dimensional ODE vector field for total stem mass `z.1 = P̄` and total TD mass
 `z.2 = W̄` under uniform TD death rate `δ`. -/
+@[expose]
 noncomputable def reducedField (F : LineageFeedback) (δ : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
   ((F.p₁ z.2 - F.p₂ z.2) * F.«λP» z.2 * z.1 + F.«λR» z.1 * z.2,
     (1 - F.p₁ z.2 + F.p₂ z.2) * F.«λP» z.2 * z.1 - (δ + F.«λR» z.1) * z.2)
@@ -774,6 +784,7 @@ theorem reducedField_zero (F : LineageFeedback) (δ : ℝ) :
 
 /-- Predicate characterizing an interior equilibrium `z ∈ (0, ∞)²` of the reduced planar ODE
 system. -/
+@[expose]
 def IsInteriorEquilibrium (F : LineageFeedback) (δ : ℝ) (z : ℝ × ℝ) : Prop :=
   0 < z.1 ∧ 0 < z.2 ∧ reducedField F δ z = 0
 
@@ -790,6 +801,7 @@ theorem isInteriorEquilibrium_iff (F : LineageFeedback) (δ : ℝ) (z : ℝ × �
 
 /-- Ratio curve `P̄(W̄) = δ * W̄ / λ_P(W̄)` expressing stem mass in terms of TD mass along the
 Ratio law. -/
+@[expose]
 noncomputable def ratioCurve (F : LineageFeedback) (δ w : ℝ) : ℝ :=
   δ * w / F.«λP» w
 
@@ -810,6 +822,7 @@ theorem ratioCurve_zero (F : LineageFeedback) (δ : ℝ) :
   simp [ratioCurve_apply]
 
 /-- One-dimensional equilibrium reduction residual `r(W̄) = δ * Δ(W̄) - λ_R(P̄(W̄))`. -/
+@[expose]
 noncomputable def slopeReductionR (F : LineageFeedback) (δ w : ℝ) : ℝ :=
   δ * F.diffGap w - F.«λR» (ratioCurve F δ w)
 
@@ -834,5 +847,14 @@ theorem slopeReductionR_zero_eq_neg_renewalBias (F : LineageFeedback) (δ : ℝ)
     slopeReductionR F δ 0 = -δ * F.renewalBias - F.«λR» 0 := by
   rw [slopeReductionR_zero, LineageFeedback.diffGap_zero]
   ring
+
+attribute [nolint defsWithUnderscore]
+  LineageFeedback.p₁ LineageFeedback.p₂ LineageFeedback.p₃
+  LineageFeedback.diffGap LineageFeedback.renewalBias
+  hillMap HillCoeffs.pHat₁ HillCoeffs.pHat₂
+  HillCoeffs.k₁ HillCoeffs.k₂ HillCoeffs.k₃ HillCoeffs.k₄
+  HillCoeffs.m₁ HillCoeffs.m₂ HillCoeffs.m₃ HillCoeffs.m₄
+  HillCoeffs.toFeedback refHillCoeffs refDelta cryptHillCoeffs cryptDelta
+  reducedField IsInteriorEquilibrium ratioCurve slopeReductionR
 
 end Papers.arxiv_2603_12713

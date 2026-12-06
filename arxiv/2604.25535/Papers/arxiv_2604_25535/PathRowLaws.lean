@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 
 Conditional variance carrier `cxCondVar`, elementary analytic and $L^2$-to-$L^b$ moment-upgrade
 lemmas, conditional 1D and 2D Gaussian row-sum laws for `IsSKMatrix`, uniform $L^b$ moment
-bounds (`\eqref{mombnd}`), and uniform bounds on polynomial state-evolution variances `cqIter`
+bounds (Equation (19)), and uniform bounds on polynomial state-evolution variances `cqIter`
 under standard Lean axioms.
 
 ## Main declarations
@@ -40,13 +40,13 @@ under standard Lean axioms.
 - `Papers.arxiv_2604_25535.exists_integral_cxIter_even_pow_le`,
   `exists_integral_pl_cxIter_le`, `exists_integral_cxCondVar_pow_le`,
   `exists_integral_abs_cxIter_rpow_le`, `prop_AMP1_moment`, `exists_cqIter_le`: uniform $L^b$
-  moment bounds (`\eqref{mombnd}`) and uniform polynomial state-evolution bounds.
+  moment bounds (Equation (19)) and uniform polynomial state-evolution bounds.
 
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v2`, Section 2.2,
-  Proposition 13 (`\label{AMP1}`, `arxiv.tex`, lines 1323--1343).
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`, Section 2.3,
+  Proposition 13 (`arxiv.tex`, lines 1323--1343).
 
 ## Formalization Notes
 
@@ -1076,7 +1076,7 @@ theorem exists_integral_abs_cxIter_rpow_le
   rw [integral_add (integrable_const 1) hint_even, integral_const, probReal_univ, one_smul]
   linarith
 
-/-- Uniform $L^b$ moment boundedness (`\eqref{mombnd}`, `arxiv.tex`, lines 1326--1330) of
+/-- Uniform $L^b$ moment boundedness (Equation (19), `arxiv.tex`, lines 1326--1330) of
 $\check{x}^{(n), l}_{(A_l^{(n)}), i}$ across $n > 0$, sets $A_l^{(n)}$ of size $k - l$, and
 $i \in [n]$. -/
 theorem prop_AMP1_moment
@@ -1196,7 +1196,7 @@ theorem exists_gauss_pl_sub_le {φ : ℝ → ℝ} (hφ : IsPseudoLipschitz φ) :
   nlinarith
 
 /-- Uniform nonnegativity and upper bound on `cqIter t (S n) f l i` across all $n > 0$ and
-$i \in [n]$ under Assumption `\ref{ass-K}` and $t \ge 0$. -/
+$i \in [n]$ under Assumption 1 and $t \ge 0$. -/
 theorem exists_cqIter_le
     {S : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ} {K : ℕ → ℝ} {Cs t : ℝ}
     (hK : SatisfiesAssK S K Cs) (ht : 0 ≤ t) (f : Polynomial ℝ) (l : ℕ) :

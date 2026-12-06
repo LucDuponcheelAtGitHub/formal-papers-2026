@@ -54,7 +54,7 @@ polynomial parametrizations over characteristic-zero fields.
 
 ## Source correspondence
 
-* Section 4 (`\label{q ru}`, and the commutative zero-locus theorem) of
+* Section 4 (proof of Lemma 1.1 and Theorem 4.1) of
   Jiachen Lu, *Noncommutative algebraic sets are not generically nc manifolds*,
   `arXiv:2610.33425v1`: algebraic dimension counting for rational and polynomial orbit/rank
   parametrizations of matrix solution strata in `𝕄_d² ≅ ℂ^{2d²}`.
@@ -980,5 +980,7 @@ theorem topologicalKrullDim_image_poly_le_of_rank_jacobi_le
     (topologicalKrullDim_zariskiClosure_image_poly_le_of_rank_jacobi_le hU_open hU_ne P hrank)
 
 end RationalJacobianDim
+
+attribute [nolint defsWithUnderscore] matEquivFun matPairEquivFun fracPderiv ratJacobiMatrixAt
 
 end Papers.arxiv_2610_33425

@@ -63,13 +63,13 @@ modules* (`arXiv:2602.18804v1`), over an arbitrary commutative ring `R`, reusing
   `Papers.arxiv_2602_18804.IsIdealCoprime`,
   `Papers.arxiv_2602_18804.IsIdealPairCoprime`:
   global and local coprime (`I`-coprime and `(I, J)`-coprime) and weakly coprime modules
-  (Section 3.1 and `\label{dualdef}`), together with `R`-linear equivalence transfers for all
+  (Sections 3.1–3.2, Definition 3.1), together with `R`-linear equivalence transfers for all
   module classes.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2602.18804v1`):
-  - Section 1.1 (`\label{1.1}`, lines 172–178): `Papers.arxiv_2602_18804.IsPrimeModule`,
+  - Section 1.1 (lines 172–178): `Papers.arxiv_2602_18804.IsPrimeModule`,
     `Papers.arxiv_2602_18804.isPrimeModule_iff_forall_smul_eq_zero`,
     `Papers.arxiv_2602_18804.IsPrimeSubmodule`,
     `Papers.arxiv_2602_18804.IsWeaklyPrimeModule`,
@@ -81,7 +81,7 @@ modules* (`arXiv:2602.18804v1`), over an arbitrary commutative ring `R`, reusing
     `Papers.arxiv_2602_18804.isPrimeModule_self_iff_isDomain`,
     `Papers.arxiv_2602_18804.isWeaklyPrimeModule_self_iff_isDomain`
     (and `Module.isReducedModule_self_iff`).
-  - Section 1.2 (`\label{1.2}`, lines 190–206):
+  - Section 1.2 (Definitions 1.1–1.2, lines 190–206):
     `Module.IsIdealReduced`, `Papers.arxiv_2602_18804.IsIdealPrime`,
     `Papers.arxiv_2602_18804.IsIdealPairPrime`,
     `Papers.arxiv_2602_18804.IsIdealSemiprimeSubmodule`,
@@ -93,7 +93,7 @@ modules* (`arXiv:2602.18804v1`), over an arbitrary commutative ring `R`, reusing
     `Papers.arxiv_2602_18804.IsIdealPrimeIdeal`,
     `Papers.arxiv_2602_18804.IsIdealPairPrimeIdeal`,
     `Papers.arxiv_2602_18804.IsIdealSemiprimeIdeal`.
-  - Section 3.1–3.2 (`\label{dualdef}`, lines 455–488):
+  - Section 3.1–3.2 (Definition 3.1, lines 455–488):
     `Papers.arxiv_2602_18804.IsCoprimeModule`,
     `Papers.arxiv_2602_18804.IsWeaklyCoprimeModule`, `Module.IsIdealCoreduced`,
     `Papers.arxiv_2602_18804.IsIdealCoprime`,
@@ -325,7 +325,7 @@ theorem LinearEquiv.isWeaklyPrimeModule_iff {N : Type*} [AddCommGroup N] [Module
 
 /-- A submodule `P` of `M` is a *prime submodule* (in the quotient-module sense, without requiring
 `P ≠ ⊤`) if the quotient module `M ⧸ P` is a prime `R`-module. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsPrimeSubmodule (P : Submodule R M) : Prop :=
   IsPrimeModule R (M ⧸ P)
 
@@ -383,7 +383,7 @@ theorem isPrimeSubmodule_and_ne_top_iff {P : Submodule R M} :
 
 /-- A submodule `P` of `M` is a *weakly prime submodule* if the quotient module `M ⧸ P` is a weakly
 prime `R`-module. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsWeaklyPrimeSubmodule (P : Submodule R M) : Prop :=
   IsWeaklyPrimeModule R (M ⧸ P)
 
@@ -633,7 +633,7 @@ theorem isIdealPairPrime_self_iff_isIdealReduced {I : Ideal R} :
   exact (h hmul).elim id id
 
 /-- A submodule `P` of `M` is *`I`-semiprime* if the quotient module `M ⧸ P` is `I`-reduced. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsIdealSemiprimeSubmodule (I : Ideal R) (P : Submodule R M) : Prop :=
   Module.IsIdealReduced I (M ⧸ P)
 
@@ -661,7 +661,7 @@ theorem isIdealSemiprimeSubmodule_iff_mem {I : Ideal R} {P : Submodule R M} :
     exact mkQ_smul_eq_zero_iff.mpr (h hm a ha)
 
 /-- A submodule `P` of `M` is *`I`-prime* if the quotient module `M ⧸ P` is `I`-prime. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsIdealPrimeSubmodule (I : Ideal R) (P : Submodule R M) : Prop :=
   IsIdealPrime I (M ⧸ P)
 
@@ -700,7 +700,7 @@ theorem isIdealPrimeSubmodule_iff_mem {I : Ideal R} {P : Submodule R M} :
       exact mkQ_smul_eq_zero_iff.mpr (ideal_smul_top_le_iff.mp hIP a ha x)
 
 /-- A submodule `P` of `M` is *`(I, J)`-prime* if the quotient module `M ⧸ P` is `(I, J)`-prime. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsIdealPairPrimeSubmodule (I J : Ideal R) (P : Submodule R M) : Prop :=
   IsIdealPairPrime I J (M ⧸ P)
 
@@ -735,7 +735,7 @@ theorem isIdealPairPrimeSubmodule_iff_mem {I J : Ideal R} {P : Submodule R M} :
 /-! ### 4. Locally prime and `I`-semiprime ideals of `R` -/
 
 /-- An ideal `P` of `R` is *`I`-prime* if `P` is an `I`-prime submodule of `R` as an `R`-module. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsIdealPrimeIdeal (I P : Ideal R) : Prop :=
   IsIdealPrimeSubmodule I P
 
@@ -757,7 +757,7 @@ theorem isIdealPrimeIdeal_iff_mem {I P : Ideal R} :
 
 /-- An ideal `P` of `R` is *`(I, J)`-prime* if `P` is an `(I, J)`-prime submodule of `R` as an
 `R`-module. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsIdealPairPrimeIdeal (I J P : Ideal R) : Prop :=
   IsIdealPairPrimeSubmodule I J P
 
@@ -778,7 +778,7 @@ theorem isIdealPairPrimeIdeal_iff_mem {I J P : Ideal R} :
   simp only [smul_eq_mul]
 
 /-- An ideal `P` of `R` is *`I`-semiprime* if `I ^ 2 ≤ P` implies `I ≤ P`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsIdealSemiprimeIdeal (I P : Ideal R) : Prop :=
   I ^ 2 ≤ P → I ≤ P
 

@@ -47,13 +47,13 @@ axioms.
 
 * `2026-02-10_MomenteOperators.tex` (`arXiv:2602.10926v1`,
   Ch. 2, §2.3, lines 1200–1325):
-  `\label{eq:bernPoly}`, `\label{thm:bernstein}`, `\label{cor:bernstein}`, `\label{thm:luma}`.
+  Eq. (10), Bernstein's Theorem 26, Corollary 27, Lukács–Markov Theorem 28.
 
 See `README.md#formalization-notes` for notes on the degree upper bounds in the Lukács–Markov
 theorem.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_10926
 
@@ -65,6 +65,7 @@ open MvPolynomial
 
 /-- The multivariate Bernstein polynomial operator of uniform coordinate degree $d \in \mathbb{N}$
 associated to $f : (\mathrm{Fin}\,n \to \mathbb{R}) \to \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mvBernsteinOperator (n d : ℕ) (f : (Fin n → ℝ) → ℝ) :
     MvPolynomial (Fin n) ℝ :=
   ∑ k : Fin n → Fin (d + 1), C (f (fun j ↦ (k j : ℝ) / d)) *
@@ -75,7 +76,7 @@ theorem mvBernsteinOperator_def (n d : ℕ) (f : (Fin n → ℝ) → ℝ) :
     mvBernsteinOperator n d f =
       ∑ k : Fin n → Fin (d + 1), C (f (fun j ↦ (k j : ℝ) / d)) *
         ∏ j : Fin n, ((d.choose (k j) : MvPolynomial (Fin n) ℝ) * X j ^ (k j : ℕ) *
-          (1 - X j) ^ (d - (k j : ℕ))) := rfl
+          (1 - X j) ^ (d - (k j : ℕ))) := by rfl
 
 /-- Pointwise evaluation of `mvBernsteinOperator` expands via `Polynomial.mvBernsteinBasis`. -/
 theorem eval_mvBernsteinOperator (n d : ℕ) (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :

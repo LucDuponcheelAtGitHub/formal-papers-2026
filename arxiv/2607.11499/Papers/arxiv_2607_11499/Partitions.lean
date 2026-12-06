@@ -13,10 +13,10 @@ public import PaperLib.Combinatorics.Enumerative.ColoredPartition
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
 public import Mathlib.RingTheory.PowerSeries.Expand
-public import Mathlib.RingTheory.PowerSeries.Inverse
 
 import PaperLib.NumberTheory.QSeries.RamanujanTheta
 import Mathlib.Combinatorics.Enumerative.Partition.GenFun
+import Mathlib.RingTheory.PowerSeries.Inverse
 
 /-!
 # Simultaneously Regular and Distinct Colored Partitions
@@ -83,7 +83,7 @@ Source file: `Huffing-s_regular_t_distinct_in_3_colors.tex`
 - Lines 175–178 (example $RD_3^{3,3}(2) = 9$): `rdColored_three_three_three_two`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_11499
 
@@ -104,7 +104,7 @@ noncomputable def eulerProd (R : Type*) [CommRing R] (r : ℕ) (hr : 1 ≤ r := 
 /-- Definitional unfolding of `eulerProd` in terms of `PowerSeries.expand` and
 `PowerSeries.pentagonalSeries`. -/
 theorem eulerProd_def (R : Type*) [CommRing R] (r : ℕ) (hr : 1 ≤ r) :
-    eulerProd R r hr = expand r (Nat.one_le_iff_ne_zero.mp hr) (pentagonalSeries R) :=
+    eulerProd R r hr = expand r (Nat.one_le_iff_ne_zero.mp hr) (pentagonalSeries R) := by
   rfl
 
 @[simp, grind =]
@@ -191,13 +191,13 @@ def IsRegularDistinct (l t : ℕ) {n : ℕ} (p : Nat.Partition n) : Prop :=
 
 /-- Definitional unfolding of `IsRegularDistinct`. -/
 theorem isRegularDistinct_def (l t : ℕ) {n : ℕ} (p : Nat.Partition n) :
-    IsRegularDistinct l t p = ((∀ m ∈ p.parts, ¬ l ∣ m) ∧ ∀ m ∈ p.parts, p.parts.count m < t) :=
+    IsRegularDistinct l t p = ((∀ m ∈ p.parts, ¬ l ∣ m) ∧ ∀ m ∈ p.parts, p.parts.count m < t) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isRegularDistinct_iff {l t n : ℕ} {p : Nat.Partition n} :
-    IsRegularDistinct l t p ↔ (∀ m ∈ p.parts, ¬ l ∣ m) ∧ ∀ m ∈ p.parts, p.parts.count m < t :=
-  Iff.rfl
+    IsRegularDistinct l t p ↔ (∀ m ∈ p.parts, ¬ l ∣ m) ∧ ∀ m ∈ p.parts, p.parts.count m < t := by
+  exact Iff.rfl
 
 /-- Decidability of `IsRegularDistinct`. -/
 instance instDecidablePredIsRegularDistinct (l t n : ℕ) :
@@ -211,7 +211,7 @@ def regularDistinct (l t n : ℕ) : Finset (Nat.Partition n) :=
 
 /-- Definitional unfolding of `regularDistinct`. -/
 theorem regularDistinct_def (l t n : ℕ) :
-    regularDistinct l t n = Finset.univ.filter (IsRegularDistinct l t) :=
+    regularDistinct l t n = Finset.univ.filter (IsRegularDistinct l t) := by
   rfl
 
 @[simp, grind =]
@@ -224,7 +224,7 @@ theorem mem_regularDistinct_iff {l t n : ℕ} {p : Nat.Partition n} :
 theorem regularDistinct_eq_inter (l t n : ℕ) :
     regularDistinct l t n = restricted n (¬ l ∣ ·) ∩ countRestricted n t := by
   ext p
-  simp [restricted, countRestricted]
+  simp [isRegularDistinct_iff, restricted, countRestricted]
 
 /-- Counting function $RD^{l,t}(n)$ of simultaneously `l`-regular and `t`-distinct partitions of
 `n`. -/
@@ -232,14 +232,14 @@ def rdCount (l t n : ℕ) : ℕ :=
   #(regularDistinct l t n)
 
 /-- Definitional unfolding of `rdCount`. -/
-theorem rdCount_def (l t n : ℕ) : rdCount l t n = #(regularDistinct l t n) :=
+theorem rdCount_def (l t n : ℕ) : rdCount l t n = #(regularDistinct l t n) := by
   rfl
 
 @[simp]
 theorem rdCount_zero (l t : ℕ) : rdCount l t 0 = 1 := by
   have heq : regularDistinct l t 0 = {default} := by
     ext p
-    simp [Subsingleton.elim p default]
+    simp [Subsingleton.elim p default, isRegularDistinct_iff]
   rw [rdCount_def, heq, Finset.card_singleton]
 
 private def ofListParts (n : ℕ) (w : List ℕ) (hw : ∀ a ∈ w, 0 < a) (hs : w.sum = n) :
@@ -363,7 +363,7 @@ noncomputable def rdSeries (R : Type*) [Semiring R] (l t : ℕ) : R⟦X⟧ :=
 
 /-- Definitional unfolding of `rdSeries`. -/
 theorem rdSeries_def (R : Type*) [Semiring R] (l t : ℕ) :
-    rdSeries R l t = PowerSeries.mk fun n ↦ (rdCount l t n : R) :=
+    rdSeries R l t = PowerSeries.mk fun n ↦ (rdCount l t n : R) := by
   rfl
 
 @[simp, grind =]
@@ -539,15 +539,15 @@ def IsRegularDistinctColored (l t : ℕ) {α : ℕ → ℕ} {n : ℕ}
 theorem isRegularDistinctColored_def (l t : ℕ) {α : ℕ → ℕ} {n : ℕ}
     (Λ : ColoredPartition α n) :
     IsRegularDistinctColored l t Λ =
-      ((∀ p ∈ Λ.parts, ¬ l ∣ p.1) ∧ ∀ p ∈ Λ.parts, Λ.parts.count p < t) :=
+      ((∀ p ∈ Λ.parts, ¬ l ∣ p.1) ∧ ∀ p ∈ Λ.parts, Λ.parts.count p < t) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isRegularDistinctColored_iff {l t : ℕ} {α : ℕ → ℕ} {n : ℕ}
     {Λ : ColoredPartition α n} :
     IsRegularDistinctColored l t Λ ↔
-      (∀ p ∈ Λ.parts, ¬ l ∣ p.1) ∧ ∀ p ∈ Λ.parts, Λ.parts.count p < t :=
-  Iff.rfl
+      (∀ p ∈ Λ.parts, ¬ l ∣ p.1) ∧ ∀ p ∈ Λ.parts, Λ.parts.count p < t := by
+  exact Iff.rfl
 
 /-- Decidability of `IsRegularDistinctColored`. -/
 instance instDecidablePredIsRegularDistinctColored (l t : ℕ) (α : ℕ → ℕ) (n : ℕ) :
@@ -563,7 +563,7 @@ noncomputable def rdColored (k l t n : ℕ) : ℕ :=
 /-- Definitional unfolding of `rdColored`. -/
 theorem rdColored_def (k l t n : ℕ) :
     rdColored k l t n =
-      #(Finset.univ.filter (IsRegularDistinctColored l t (α := fun _ ↦ k) (n := n))) :=
+      #(Finset.univ.filter (IsRegularDistinctColored l t (α := fun _ ↦ k) (n := n))) := by
   rfl
 
 /-- Subtype-cardinality formulation of `rdColored`. -/
@@ -580,7 +580,7 @@ theorem rdColored_zero_right (k l t : ℕ) : rdColored k l t 0 = 1 := by
   have heq : Finset.univ.filter
       (IsRegularDistinctColored l t (α := fun _ ↦ k) (n := 0)) = {default} := by
     ext Λ
-    simp [Subsingleton.elim Λ default, h0]
+    simp [Subsingleton.elim Λ default, isRegularDistinctColored_iff, h0]
   rw [rdColored_def, heq, Finset.card_singleton]
 
 @[simp]
@@ -771,7 +771,7 @@ theorem rdColored_succ (k l t n : ℕ) :
     rw [Fintype.card_subtype]
     congr 1
     ext Λ
-    simp [S, Prod.ext_iff, and_assoc]
+    simp [S, Prod.ext_iff]
   rw [hfib, Fintype.card_congr (colorSplitFiberEquiv hab), Fintype.card_prod,
     card_subtype_isRegularDistinct, rdCount_def, regularDistinct_def,
     Fintype.card_subtype]
@@ -798,7 +798,7 @@ noncomputable def rdColoredSeries (R : Type*) [Semiring R] (k l t : ℕ) : R⟦X
 
 /-- Definitional unfolding of `rdColoredSeries`. -/
 theorem rdColoredSeries_def (R : Type*) [Semiring R] (k l t : ℕ) :
-    rdColoredSeries R k l t = PowerSeries.mk fun n ↦ (rdColored k l t n : R) :=
+    rdColoredSeries R k l t = PowerSeries.mk fun n ↦ (rdColored k l t n : R) := by
   rfl
 
 @[simp, grind =]

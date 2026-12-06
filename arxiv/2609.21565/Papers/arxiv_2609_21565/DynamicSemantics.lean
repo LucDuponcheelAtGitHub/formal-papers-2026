@@ -52,18 +52,16 @@ This module formalizes Sections 4.1–4.3 of Li and Yan's *Logics of Filter Bubb
 ## Source correspondence
 
 - `main.tex`:
-  - Section 4.1
-  - Section 4.2 (, , Lemma 4.1
-    )
-  - Section 4.3 (, , ,
-    Proposition 4.2 )
+  - Section 4.1 (Eq. (4.2))
+  - Section 4.2 (Eqs. (4.3)–(4.4), Lemma 4.1)
+  - Section 4.3 (Eqs. (4.5)–(4.7), Proposition 4.2)
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_21565
 
@@ -98,7 +96,7 @@ variable {P : Type uP} {Ω : Type uO} {m : ℕ} [Nonempty P] [NeZero m]
   {Feeds : Set (FeedModel P Ω m)}
 
 /-- Disjunction $\varphi \lor \psi := \neg(\neg \varphi \land \neg \psi)$ in $\mathcal{L}_D$. -/
-def or (φ ψ : DynamicFormula P Ω m Feeds) : DynamicFormula P Ω m Feeds :=
+@[expose] def or (φ ψ : DynamicFormula P Ω m Feeds) : DynamicFormula P Ω m Feeds :=
   .neg (.and (.neg φ) (.neg ψ))
 
 /-- Definitional expansion of `DynamicFormula.or`. -/
@@ -107,7 +105,7 @@ lemma or_def (φ ψ : DynamicFormula P Ω m Feeds) :
   rfl
 
 /-- Material implication $\varphi \to \psi := \neg(\varphi \land \neg \psi)$ in $\mathcal{L}_D$. -/
-def imp (φ ψ : DynamicFormula P Ω m Feeds) : DynamicFormula P Ω m Feeds :=
+@[expose] def imp (φ ψ : DynamicFormula P Ω m Feeds) : DynamicFormula P Ω m Feeds :=
   .neg (.and φ (.neg ψ))
 
 /-- Definitional expansion of `DynamicFormula.imp`. -/
@@ -118,7 +116,7 @@ lemma imp_def (φ ψ : DynamicFormula P Ω m Feeds) :
 /-- Material biconditional
 $\varphi \leftrightarrow \psi := (\varphi \to \psi) \land (\psi \to \varphi)$ in $\mathcal{L}_D$.
 -/
-def iff (φ ψ : DynamicFormula P Ω m Feeds) : DynamicFormula P Ω m Feeds :=
+@[expose] def iff (φ ψ : DynamicFormula P Ω m Feeds) : DynamicFormula P Ω m Feeds :=
   .and (φ.imp ψ) (ψ.imp φ)
 
 /-- Definitional expansion of `DynamicFormula.iff`. -/
@@ -128,7 +126,8 @@ lemma iff_def (φ ψ : DynamicFormula P Ω m Feeds) :
 
 /-- Threshold necessity modality $[r]\varphi := \neg \langle r \rangle \neg \varphi$ in
 $\mathcal{L}_D$. -/
-def box (r : ThresholdGrid m) (φ : DynamicFormula P Ω m Feeds) : DynamicFormula P Ω m Feeds :=
+@[expose] def box (r : ThresholdGrid m) (φ : DynamicFormula P Ω m Feeds) :
+    DynamicFormula P Ω m Feeds :=
   .neg (.dia r (.neg φ))
 
 /-- Definitional expansion of `DynamicFormula.box`. -/
@@ -137,7 +136,7 @@ lemma box_def (r : ThresholdGrid m) (φ : DynamicFormula P Ω m Feeds) :
   rfl
 
 /-- Verum constant $\top := \neg(p_0 \land \neg p_0)$ in $\mathcal{L}_D$. -/
-noncomputable def top : DynamicFormula P Ω m Feeds :=
+@[expose] noncomputable def top : DynamicFormula P Ω m Feeds :=
   let p₀ := Classical.arbitrary P
   .neg (.and (.atom p₀) (.neg (.atom p₀)))
 
@@ -149,7 +148,7 @@ lemma top_def :
   rfl
 
 /-- Falsum constant $\bot := \neg \top$ in $\mathcal{L}_D$. -/
-noncomputable def bot : DynamicFormula P Ω m Feeds :=
+@[expose] noncomputable def bot : DynamicFormula P Ω m Feeds :=
   .neg top
 
 /-- Definitional expansion of `DynamicFormula.bot`. -/
@@ -157,7 +156,8 @@ lemma bot_def : (bot : DynamicFormula P Ω m Feeds) = .neg top :=
   rfl
 
 /-- Finite conjunction of a list of dynamic formulas, defaulting to $\top$ on `[]`. -/
-noncomputable def conjList : List (DynamicFormula P Ω m Feeds) → DynamicFormula P Ω m Feeds
+@[expose] noncomputable def conjList :
+    List (DynamicFormula P Ω m Feeds) → DynamicFormula P Ω m Feeds
   | [] => top
   | φ :: tl => .and φ (conjList tl)
 
@@ -174,7 +174,8 @@ theorem conjList_cons (φ : DynamicFormula P Ω m Feeds) (tl : List (DynamicForm
     conjList (φ :: tl) = .and φ (conjList tl) := rfl
 
 /-- Finite disjunction of a list of dynamic formulas, defaulting to $\bot$ on `[]`. -/
-noncomputable def disjList : List (DynamicFormula P Ω m Feeds) → DynamicFormula P Ω m Feeds
+@[expose] noncomputable def disjList :
+    List (DynamicFormula P Ω m Feeds) → DynamicFormula P Ω m Feeds
   | [] => bot
   | φ :: tl => φ.or (disjList tl)
 
@@ -191,7 +192,7 @@ theorem disjList_cons (φ : DynamicFormula P Ω m Feeds) (tl : List (DynamicForm
     disjList (φ :: tl) = φ.or (disjList tl) := rfl
 
 /-- Finite conjunction over a `Finset α` indexed by `f : α → DynamicFormula P Ω m Feeds`. -/
-noncomputable def bigAnd {α : Type*} (s : Finset α)
+@[expose] noncomputable def bigAnd {α : Type*} (s : Finset α)
     (f : α → DynamicFormula P Ω m Feeds) : DynamicFormula P Ω m Feeds :=
   conjList (s.toList.map f)
 
@@ -200,7 +201,7 @@ lemma bigAnd_def {α : Type*} (s : Finset α) (f : α → DynamicFormula P Ω m 
     bigAnd s f = conjList (s.toList.map f) := rfl
 
 /-- Finite disjunction over a `Finset α` indexed by `f : α → DynamicFormula P Ω m Feeds`. -/
-noncomputable def bigOr {α : Type*} (s : Finset α)
+@[expose] noncomputable def bigOr {α : Type*} (s : Finset α)
     (f : α → DynamicFormula P Ω m Feeds) : DynamicFormula P Ω m Feeds :=
   disjList (s.toList.map f)
 
@@ -217,7 +218,7 @@ section Embedding
 variable {P : Type uP} {Ω : Type uO} {m : ℕ}
 
 /-- Canonical syntactic inclusion $\mathcal{L}_0 \hookrightarrow \mathcal{L}_D$. -/
-def StaticFormula.toDynamic [Nonempty P] [NeZero m] (Feeds : Set (FeedModel P Ω m)) :
+@[expose] def StaticFormula.toDynamic [Nonempty P] [NeZero m] (Feeds : Set (FeedModel P Ω m)) :
     StaticFormula P Ω m → DynamicFormula P Ω m Feeds
   | .atom p => .atom p
   | .nom i => .nom i
@@ -375,32 +376,25 @@ theorem isStaticNetworkModel_feedUpdate_of_isStatic (δ : Set P → Set P → �
   let _ := isNetworkModel_feedUpdate_of_isStatic δ M F
   isStaticNetworkModel_of_isNetworkModel δ (M.feedUpdate F δ)
 
-private noncomputable def dynSatisfiesAux {Feeds : Set (FeedModel P Ω m)}
-    (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ] :
-    DynamicFormula P Ω m Feeds →
-      ∀ (M : StaticModel.{uP, uO, uA} P Ω m) [IsStaticNetworkModel M], M.Agent → Prop
-  | .atom p, M, _, a => a ∈ M.valAtom p
-  | .nom i, M, _, a => a ∈ M.valNom i
-  | .neg φ, M, inst, a => ¬ @dynSatisfiesAux _ δ _ φ M inst a
-  | .and φ ψ, M, inst, a =>
-    @dynSatisfiesAux _ δ _ φ M inst a ∧ @dynSatisfiesAux _ δ _ ψ M inst a
-  | .dia r φ, M, inst, a =>
-    ∃ b : M.Agent, (a, b) ∈ M.rel r ∧ @dynSatisfiesAux _ δ _ φ M inst b
-  | .at i φ, M, inst, _ => @dynSatisfiesAux _ δ _ φ M inst (M.denote i)
-  | .upd F φ, M, inst, a =>
-    let inst' : IsStaticNetworkModel (@StaticModel.feedUpdate P Ω m _ _ M inst F.1 δ) :=
-      @isStaticNetworkModel_feedUpdate_of_isStatic P Ω m _ _ δ _ M inst F.1
-    @dynSatisfiesAux _ δ _ φ (@StaticModel.feedUpdate P Ω m _ _ M inst F.1 δ) inst' a
-
 /-- Dynamic satisfaction $M, a \models \varphi$ for formulas $\varphi \in \mathcal{L}_D$
 relative to normalized pseudometric $\delta$, with
 $M, a \models [\mathcal{F}]\varphi \iff M \otimes \mathcal{F}, a \models \varphi$. -/
-@[no_expose]
-noncomputable def StaticModel.DynSatisfies {Feeds : Set (FeedModel P Ω m)}
+@[expose] noncomputable def StaticModel.DynSatisfies {Feeds : Set (FeedModel P Ω m)}
     (M : StaticModel.{uP, uO, uA} P Ω m) [IsStaticNetworkModel M]
     (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (a : M.Agent) (φ : DynamicFormula P Ω m Feeds) : Prop :=
-  dynSatisfiesAux δ φ M a
+  @DynamicFormula.rec P Ω m _ _ Feeds
+    (fun _ ↦ ∀ (N : StaticModel.{uP, uO, uA} P Ω m) [IsStaticNetworkModel N], N.Agent → Prop)
+    (fun p N _ b ↦ b ∈ N.valAtom p)
+    (fun i N _ b ↦ b ∈ N.valNom i)
+    (fun _ ih N _ b ↦ ¬ @ih N _ b)
+    (fun _ _ ih₁ ih₂ N _ b ↦ @ih₁ N _ b ∧ @ih₂ N _ b)
+    (fun r _ ih N _ b ↦ ∃ c : N.Agent, (b, c) ∈ N.rel r ∧ @ih N _ c)
+    (fun i _ ih N _ _ ↦ @ih N _ (N.denote i))
+    (fun F _ ih N instN b ↦
+      @ih (@StaticModel.feedUpdate P Ω m _ _ N instN F.1 δ)
+        (@isStaticNetworkModel_feedUpdate_of_isStatic P Ω m _ _ δ _ N instN F.1) b)
+    φ M _ a
 
 section DynSatisfiesAPI
 
@@ -420,50 +414,52 @@ lemma StaticModel.dynSatisfies_def (M : StaticModel.{uP, uO, uA} P Ω m) [IsStat
       | .upd F ψ =>
         @StaticModel.DynSatisfies P Ω m _ _ Feeds (M.feedUpdate F.1 δ)
           (isStaticNetworkModel_feedUpdate_of_isStatic δ M F.1) δ _ a ψ := by
+  let _ := M
   cases φ <;> rfl
 
 @[simp, grind =]
 theorem StaticModel.dynSatisfies_atom (M : StaticModel.{uP, uO, uA} P Ω m)
     [IsStaticNetworkModel M] (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (a : M.Agent) (p : P) :
-    M.DynSatisfies δ a (.atom p : DynamicFormula P Ω m Feeds) ↔ a ∈ M.valAtom p :=
-  Iff.rfl
+    M.DynSatisfies δ a (.atom p : DynamicFormula P Ω m Feeds) ↔ a ∈ M.valAtom p := by
+  rw [M.dynSatisfies_def]
 
 @[simp, grind =]
 theorem StaticModel.dynSatisfies_nom (M : StaticModel.{uP, uO, uA} P Ω m)
     [IsStaticNetworkModel M] (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (a : M.Agent) (i : Ω) :
-    M.DynSatisfies δ a (.nom i : DynamicFormula P Ω m Feeds) ↔ a = M.denote i :=
-  Iff.rfl
+    M.DynSatisfies δ a (.nom i : DynamicFormula P Ω m Feeds) ↔ a = M.denote i := by
+  rw [M.dynSatisfies_def]
+  exact M.mem_valNom_iff i a
 
 @[simp, grind =]
 theorem StaticModel.dynSatisfies_neg (M : StaticModel.{uP, uO, uA} P Ω m)
     [IsStaticNetworkModel M] (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (a : M.Agent) (φ : DynamicFormula P Ω m Feeds) :
-    M.DynSatisfies δ a (.neg φ) ↔ ¬ M.DynSatisfies δ a φ :=
-  Iff.rfl
+    M.DynSatisfies δ a (.neg φ) ↔ ¬ M.DynSatisfies δ a φ := by
+  rw [M.dynSatisfies_def]
 
 @[simp, grind =]
 theorem StaticModel.dynSatisfies_and (M : StaticModel.{uP, uO, uA} P Ω m)
     [IsStaticNetworkModel M] (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (a : M.Agent) (φ ψ : DynamicFormula P Ω m Feeds) :
-    M.DynSatisfies δ a (.and φ ψ) ↔ M.DynSatisfies δ a φ ∧ M.DynSatisfies δ a ψ :=
-  Iff.rfl
+    M.DynSatisfies δ a (.and φ ψ) ↔ M.DynSatisfies δ a φ ∧ M.DynSatisfies δ a ψ := by
+  rw [M.dynSatisfies_def]
 
 @[simp, grind =]
 theorem StaticModel.dynSatisfies_dia (M : StaticModel.{uP, uO, uA} P Ω m)
     [IsStaticNetworkModel M] (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (a : M.Agent) (r : ThresholdGrid m) (φ : DynamicFormula P Ω m Feeds) :
     M.DynSatisfies δ a (.dia r φ) ↔
-      ∃ b : M.Agent, (a, b) ∈ M.rel r ∧ M.DynSatisfies δ b φ :=
-  Iff.rfl
+      ∃ b : M.Agent, (a, b) ∈ M.rel r ∧ M.DynSatisfies δ b φ := by
+  rw [M.dynSatisfies_def]
 
 @[simp, grind =]
 theorem StaticModel.dynSatisfies_at (M : StaticModel.{uP, uO, uA} P Ω m)
     [IsStaticNetworkModel M] (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (a : M.Agent) (i : Ω) (φ : DynamicFormula P Ω m Feeds) :
-    M.DynSatisfies δ a (.at i φ) ↔ M.DynSatisfies δ (M.denote i) φ :=
-  Iff.rfl
+    M.DynSatisfies δ a (.at i φ) ↔ M.DynSatisfies δ (M.denote i) φ := by
+  rw [M.dynSatisfies_def]
 
 @[simp, grind =]
 theorem StaticModel.dynSatisfies_upd (M : StaticModel.{uP, uO, uA} P Ω m)
@@ -471,16 +467,16 @@ theorem StaticModel.dynSatisfies_upd (M : StaticModel.{uP, uO, uA} P Ω m)
     (a : M.Agent) (F : Feeds) (φ : DynamicFormula P Ω m Feeds) :
     M.DynSatisfies δ a (.upd F φ) ↔
       @StaticModel.DynSatisfies P Ω m _ _ Feeds (M.feedUpdate F.1 δ)
-        (isStaticNetworkModel_feedUpdate_of_isStatic δ M F.1) δ _ a φ :=
-  Iff.rfl
+        (isStaticNetworkModel_feedUpdate_of_isStatic δ M F.1) δ _ a φ := by
+  rw [M.dynSatisfies_def]
 
 @[simp, grind =]
 theorem StaticModel.dynSatisfies_or (M : StaticModel.{uP, uO, uA} P Ω m)
     [IsStaticNetworkModel M] (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (a : M.Agent) (φ ψ : DynamicFormula P Ω m Feeds) :
     M.DynSatisfies δ a (φ.or ψ) ↔ M.DynSatisfies δ a φ ∨ M.DynSatisfies δ a ψ := by
-  rw [DynamicFormula.or_def, dynSatisfies_neg, dynSatisfies_and, dynSatisfies_neg,
-    dynSatisfies_neg]
+  rw [DynamicFormula.or_def, M.dynSatisfies_neg, M.dynSatisfies_and, M.dynSatisfies_neg,
+    M.dynSatisfies_neg]
   tauto
 
 @[simp, grind =]
@@ -488,7 +484,7 @@ theorem StaticModel.dynSatisfies_imp (M : StaticModel.{uP, uO, uA} P Ω m)
     [IsStaticNetworkModel M] (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (a : M.Agent) (φ ψ : DynamicFormula P Ω m Feeds) :
     M.DynSatisfies δ a (φ.imp ψ) ↔ (M.DynSatisfies δ a φ → M.DynSatisfies δ a ψ) := by
-  rw [DynamicFormula.imp_def, dynSatisfies_neg, dynSatisfies_and, dynSatisfies_neg]
+  rw [DynamicFormula.imp_def, M.dynSatisfies_neg, M.dynSatisfies_and, M.dynSatisfies_neg]
   tauto
 
 @[simp, grind =]
@@ -496,7 +492,7 @@ theorem StaticModel.dynSatisfies_iff (M : StaticModel.{uP, uO, uA} P Ω m)
     [IsStaticNetworkModel M] (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (a : M.Agent) (φ ψ : DynamicFormula P Ω m Feeds) :
     M.DynSatisfies δ a (φ.iff ψ) ↔ (M.DynSatisfies δ a φ ↔ M.DynSatisfies δ a ψ) := by
-  rw [DynamicFormula.iff_def, dynSatisfies_and, dynSatisfies_imp, dynSatisfies_imp]
+  rw [DynamicFormula.iff_def, M.dynSatisfies_and, M.dynSatisfies_imp, M.dynSatisfies_imp]
   tauto
 
 @[simp, grind =]
@@ -505,7 +501,7 @@ theorem StaticModel.dynSatisfies_box (M : StaticModel.{uP, uO, uA} P Ω m)
     (a : M.Agent) (r : ThresholdGrid m) (φ : DynamicFormula P Ω m Feeds) :
     M.DynSatisfies δ a (DynamicFormula.box r φ) ↔
       ∀ b : M.Agent, (a, b) ∈ M.rel r → M.DynSatisfies δ b φ := by
-  rw [DynamicFormula.box_def, dynSatisfies_neg, dynSatisfies_dia]
+  rw [DynamicFormula.box_def, M.dynSatisfies_neg, M.dynSatisfies_dia]
   simp only [dynSatisfies_neg, not_exists, not_and, not_not]
 
 @[simp]
@@ -513,16 +509,16 @@ theorem StaticModel.dynSatisfies_top (M : StaticModel.{uP, uO, uA} P Ω m)
     [IsStaticNetworkModel M] (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (a : M.Agent) :
     M.DynSatisfies δ a (DynamicFormula.top : DynamicFormula P Ω m Feeds) := by
-  rw [DynamicFormula.top_def]
-  simp
+  rw [DynamicFormula.top_def, M.dynSatisfies_neg, M.dynSatisfies_and, M.dynSatisfies_neg]
+  exact fun ⟨h, hn⟩ ↦ hn h
 
 @[simp]
 theorem StaticModel.not_dynSatisfies_bot (M : StaticModel.{uP, uO, uA} P Ω m)
     [IsStaticNetworkModel M] (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (a : M.Agent) :
     ¬ M.DynSatisfies δ a (DynamicFormula.bot : DynamicFormula P Ω m Feeds) := by
-  rw [DynamicFormula.bot_def]
-  simp
+  rw [DynamicFormula.bot_def, M.dynSatisfies_neg, not_not]
+  exact M.dynSatisfies_top δ a
 
 @[simp, grind =]
 theorem StaticModel.dynSatisfies_conjList (M : StaticModel.{uP, uO, uA} P Ω m)
@@ -531,8 +527,8 @@ theorem StaticModel.dynSatisfies_conjList (M : StaticModel.{uP, uO, uA} P Ω m)
     M.DynSatisfies δ a (DynamicFormula.conjList l) ↔
       ∀ φ ∈ l, M.DynSatisfies δ a φ := by
   induction l with
-  | nil => simp
-  | cons φ tl ih => simp [ih]
+  | nil => simp [M.dynSatisfies_top]
+  | cons φ tl ih => simp [M.dynSatisfies_and, ih]
 
 @[simp, grind =]
 theorem StaticModel.dynSatisfies_disjList (M : StaticModel.{uP, uO, uA} P Ω m)
@@ -541,8 +537,8 @@ theorem StaticModel.dynSatisfies_disjList (M : StaticModel.{uP, uO, uA} P Ω m)
     M.DynSatisfies δ a (DynamicFormula.disjList l) ↔
       ∃ φ ∈ l, M.DynSatisfies δ a φ := by
   induction l with
-  | nil => simp
-  | cons φ tl ih => simp [ih]
+  | nil => simp [M.not_dynSatisfies_bot]
+  | cons φ tl ih => simp [M.dynSatisfies_or, ih]
 
 @[simp, grind =]
 theorem StaticModel.dynSatisfies_bigAnd {α : Type*} (M : StaticModel.{uP, uO, uA} P Ω m)
@@ -550,7 +546,7 @@ theorem StaticModel.dynSatisfies_bigAnd {α : Type*} (M : StaticModel.{uP, uO, u
     (a : M.Agent) (s : Finset α) (f : α → DynamicFormula P Ω m Feeds) :
     M.DynSatisfies δ a (DynamicFormula.bigAnd s f) ↔
       ∀ x ∈ s, M.DynSatisfies δ a (f x) := by
-  rw [DynamicFormula.bigAnd_def, dynSatisfies_conjList]
+  rw [DynamicFormula.bigAnd_def, M.dynSatisfies_conjList]
   simp
 
 @[simp, grind =]
@@ -559,7 +555,7 @@ theorem StaticModel.dynSatisfies_bigOr {α : Type*} (M : StaticModel.{uP, uO, uA
     (a : M.Agent) (s : Finset α) (f : α → DynamicFormula P Ω m Feeds) :
     M.DynSatisfies δ a (DynamicFormula.bigOr s f) ↔
       ∃ x ∈ s, M.DynSatisfies δ a (f x) := by
-  rw [DynamicFormula.bigOr_def, dynSatisfies_disjList]
+  rw [DynamicFormula.bigOr_def, M.dynSatisfies_disjList]
   simp
 
 /-- Static and dynamic satisfaction agree on static formulas $\varphi \in \mathcal{L}_0$. -/
@@ -592,8 +588,8 @@ variable {Feeds : Set (FeedModel P Ω m)}
 
 /-- Global dynamic validity $M \models \varphi$ in a model $M$: $M, a \models \varphi$ for all
 agents $a \in A$. -/
-def StaticModel.DynModelValid (M : StaticModel.{uP, uO, uA} P Ω m) [IsStaticNetworkModel M]
-    (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
+@[expose] def StaticModel.DynModelValid (M : StaticModel.{uP, uO, uA} P Ω m)
+    [IsStaticNetworkModel M] (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (φ : DynamicFormula P Ω m Feeds) : Prop :=
   ∀ a : M.Agent, M.DynSatisfies δ a φ
 
@@ -604,16 +600,18 @@ lemma StaticModel.dynModelValid_def (M : StaticModel.{uP, uO, uA} P Ω m) [IsSta
     M.DynModelValid δ φ = ∀ a : M.Agent, M.DynSatisfies δ a φ := rfl
 
 /-- Characterization of `StaticModel.DynModelValid`. -/
-@[simp, grind =]
+@[grind =]
 theorem StaticModel.dynModelValid_iff (M : StaticModel.{uP, uO, uA} P Ω m)
     [IsStaticNetworkModel M] (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (φ : DynamicFormula P Ω m Feeds) :
-    M.DynModelValid δ φ ↔ ∀ a : M.Agent, M.DynSatisfies δ a φ := Iff.rfl
+    M.DynModelValid δ φ ↔ ∀ a : M.Agent, M.DynSatisfies δ a φ := by
+  rw [M.dynModelValid_def]
 
 /-- Local semantic consequence $\Gamma \models \varphi$ in $\mathcal{L}_D$ over network models
 relative to normalized pseudometric $\delta$. -/
-def DynamicFormula.DynamicConsequence (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
-    (Γ : Set (DynamicFormula P Ω m Feeds)) (φ : DynamicFormula P Ω m Feeds) : Prop :=
+@[expose] def DynamicFormula.DynamicConsequence (δ : Set P → Set P → ℝ)
+    [IsNormalizedPseudometric δ] (Γ : Set (DynamicFormula P Ω m Feeds))
+    (φ : DynamicFormula P Ω m Feeds) : Prop :=
   ∀ (M : StaticModel.{uP, uO, uO} P Ω m) [IsNetworkModel δ M] (a : M.Agent),
     let _ := isStaticNetworkModel_of_isNetworkModel δ M
     (∀ γ ∈ Γ, M.DynSatisfies δ a γ) → M.DynSatisfies δ a φ
@@ -627,7 +625,7 @@ lemma DynamicFormula.dynamicConsequence_def (δ : Set P → Set P → ℝ) [IsNo
         (∀ γ ∈ Γ, M.DynSatisfies δ a γ) → M.DynSatisfies δ a φ := rfl
 
 /-- Validity $\models \varphi$ in $\mathcal{L}_D$ over network models relative to $\delta$. -/
-def DynamicFormula.DynamicValid (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
+@[expose] def DynamicFormula.DynamicValid (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
     (φ : DynamicFormula P Ω m Feeds) : Prop :=
   DynamicFormula.DynamicConsequence δ ∅ φ
 
@@ -637,8 +635,8 @@ lemma DynamicFormula.dynamicValid_def (δ : Set P → Set P → ℝ) [IsNormaliz
     DynamicFormula.DynamicValid δ φ = DynamicFormula.DynamicConsequence δ ∅ φ := rfl
 
 /-- Satisfiability of $\varphi \in \mathcal{L}_D$ over network models relative to $\delta$. -/
-def DynamicFormula.DynamicSatisfiable (δ : Set P → Set P → ℝ) [IsNormalizedPseudometric δ]
-    (φ : DynamicFormula P Ω m Feeds) : Prop :=
+@[expose] def DynamicFormula.DynamicSatisfiable (δ : Set P → Set P → ℝ)
+    [IsNormalizedPseudometric δ] (φ : DynamicFormula P Ω m Feeds) : Prop :=
   ∃ (M : StaticModel.{uP, uO, uO} P Ω m) (_ : IsNetworkModel δ M) (a : M.Agent),
     let _ := isStaticNetworkModel_of_isNetworkModel δ M
     M.DynSatisfies δ a φ
@@ -811,10 +809,222 @@ section ProfileAndUpdatedRelation
 
 variable {P : Type uP} {Ω : Type uO} {m : ℕ}
 
+/-- Computable list of all `Finset P` subsets formed from elements of `LP`. -/
+@[expose] def finsetPowersetList [DecidableEq P] : List P → List (Finset P)
+  | [] => [∅]
+  | p :: ps =>
+    let rest := finsetPowersetList ps
+    rest ++ rest.map (insert p)
+
+/-- Every `S : Finset P` whose elements lie in `LP` appears in `finsetPowersetList LP`. -/
+theorem mem_finsetPowersetList_of_subset [DecidableEq P] {LP : List P} {S : Finset P}
+    (hS : ∀ p ∈ S, p ∈ LP) : S ∈ finsetPowersetList LP := by
+  induction LP generalizing S with
+  | nil =>
+    have hEmpty : S = ∅ := Finset.eq_empty_of_forall_notMem fun p hp ↦
+      List.not_mem_nil (hS p hp)
+    simp [finsetPowersetList, hEmpty]
+  | cons q ps ih =>
+    by_cases hq : q ∈ S
+    · refine List.mem_append_right _ (List.mem_map.mpr ⟨S.erase q, ih fun p hp ↦ ?_, ?_⟩)
+      · rcases List.mem_cons.mp (hS p (Finset.erase_subset q S hp)) with rfl | hps
+        · exact absurd hp (Finset.notMem_erase p S)
+        · exact hps
+      · exact Finset.insert_erase hq
+    · refine List.mem_append_left _ (ih fun p hp ↦ ?_)
+      rcases List.mem_cons.mp (hS p hp) with rfl | hps
+      · exact absurd hp hq
+      · exact hps
+
+/-- Computable list of profile pairs `(S, T)` from `finsetPowersetList LP` satisfying
+`cmp S T r = true`. -/
+@[expose] def similarityPairsListWith [DecidableEq P] (LP : List P)
+    (cmp : Finset P → Finset P → ThresholdGrid m → Bool)
+    (r : ThresholdGrid m) : List (Finset P × Finset P) :=
+  let Ppow := finsetPowersetList LP
+  Ppow.flatMap fun S ↦ (Ppow.filter fun T ↦ cmp S T r).map (S, ·)
+
+/-- Membership characterization for `similarityPairsListWith` when `LP` is exhaustive and `cmp`
+decides $\lceil \delta(S, T) \rceil_G \le r$. -/
+theorem mem_similarityPairsListWith [DecidableEq P] {LP : List P} (hLP : ∀ p : P, p ∈ LP)
+    {δ : Set P → Set P → ℝ} {cmp : Finset P → Finset P → ThresholdGrid m → Bool}
+    (hcmp : ∀ (S T : Finset P) (r : ThresholdGrid m),
+      cmp S T r = true ↔ gridCeil m (δ (S : Set P) (T : Set P)) ≤ r)
+    (r : ThresholdGrid m) (st : Finset P × Finset P) :
+    st ∈ similarityPairsListWith LP cmp r ↔ gridCeil m (δ (st.1 : Set P) (st.2 : Set P)) ≤ r := by
+  simp only [similarityPairsListWith, List.mem_flatMap, List.mem_map, List.mem_filter]
+  constructor
+  · rintro ⟨S, _, T, ⟨_, hST⟩, rfl⟩
+    exact (hcmp S T r).mp hST
+  · intro hle
+    exact ⟨st.1, mem_finsetPowersetList_of_subset fun p _ ↦ hLP p,
+      st.2, ⟨mem_finsetPowersetList_of_subset fun p _ ↦ hLP p, (hcmp st.1 st.2 r).mpr hle⟩,
+      Prod.mk.eta⟩
+
+/-- Computable exact profile formula $\pi_S$ over an explicit atom list `LP` and fallback `p₀`. -/
+@[expose] def StaticFormula.exactProfileListWith (p₀ : P) [DecidableEq P] (LP : List P)
+    (S : Finset P) : StaticFormula P Ω m :=
+  .and (StaticFormula.conjListWith p₀ ((LP.filter (· ∈ S)).map StaticFormula.atom))
+    (StaticFormula.conjListWith p₀ ((LP.filter (· ∉ S)).map fun p ↦ .neg (.atom p)))
+
+theorem StaticFormula.exactProfileListWith_def (p₀ : P) [DecidableEq P] (LP : List P)
+    (S : Finset P) :
+    (StaticFormula.exactProfileListWith (Ω := Ω) (m := m) p₀ LP S) =
+      .and (StaticFormula.conjListWith p₀ ((LP.filter (· ∈ S)).map StaticFormula.atom))
+        (StaticFormula.conjListWith p₀ ((LP.filter (· ∉ S)).map fun p ↦ .neg (.atom p))) :=
+  rfl
+
+/-- Every `StaticFormula.exactProfileListWith p₀ LP S` lies in $\mathcal{L}_@$. -/
+@[simp]
+theorem StaticFormula.isThresholdFree_exactProfileListWith (p₀ : P) [DecidableEq P]
+    (LP : List P) (S : Finset P) :
+    (StaticFormula.exactProfileListWith (Ω := Ω) (m := m) p₀ LP S).IsThresholdFree := by
+  simp only [exactProfileListWith, isThresholdFree_and, isThresholdFree_conjListWith,
+    List.mem_map, List.mem_filter]
+  exact ⟨by rintro _ ⟨_, _, rfl⟩; trivial, by rintro _ ⟨_, _, rfl⟩; trivial⟩
+
+/-- Satisfaction of `StaticFormula.exactProfileListWith` characterizes $S_M(a) = S$ when `LP` is
+exhaustive. -/
+theorem StaticModel.satisfies_exactProfileListWith_iff [DecidableEq P] {LP : List P}
+    (hLP : ∀ p : P, p ∈ LP) (p₀ : P) (M : StaticModel.{uP, uO, uA} P Ω m)
+    (a : M.Agent) (S : Finset P) :
+    M.Satisfies a (StaticFormula.exactProfileListWith p₀ LP S) ↔
+      M.attitudeSet a = (S : Set P) := by
+  simp only [StaticFormula.exactProfileListWith, satisfies_and,
+    StaticFormula.satisfies_conjListWith, List.mem_map, List.mem_filter, decide_eq_true_eq]
+  refine ⟨fun ⟨hpos, hneg⟩ ↦ ?_, fun hS ↦ ⟨?_, ?_⟩⟩
+  · ext p
+    rw [mem_attitudeSet_iff, Finset.mem_coe]
+    refine ⟨fun hp ↦ ?_, fun hp ↦ hpos _ ⟨p, ⟨hLP p, hp⟩, rfl⟩⟩
+    by_contra hpS
+    exact hneg _ ⟨p, ⟨hLP p, hpS⟩, rfl⟩ hp
+  · rintro _ ⟨p, ⟨_, hpS⟩, rfl⟩
+    have hp : p ∈ (S : Set P) := hpS
+    rwa [← hS] at hp
+  · rintro _ ⟨p, ⟨_, hpS⟩, rfl⟩ hp
+    have hp' : p ∈ M.attitudeSet a := hp
+    rw [hS] at hp'
+    exact hpS hp'
+
+/-- Computable post-update profile formula $\mathbb{P}_S^{\mathcal{F}}(i)$ using explicit atom,
+event, and fallback atom data. -/
+@[expose] def StaticFormula.profileFormulaListWith [Nonempty P] [NeZero m] (p₀ : P) [DecidableEq P]
+    (LP : List P) (F : FeedModel P Ω m) (LE : List F.1.Event) (S : Finset P) (i : Ω) :
+    StaticFormula P Ω m :=
+  .at i (StaticFormula.conjListWith p₀ (LE.map fun e ↦
+    (F.1.pre e).imp (.and
+      (StaticFormula.conjListWith p₀ ((LP.filter (· ∈ S)).map fun p ↦ F.1.post e p))
+      (StaticFormula.conjListWith p₀ ((LP.filter (· ∉ S)).map fun p ↦ .neg (F.1.post e p))))))
+
+theorem StaticFormula.profileFormulaListWith_def [Nonempty P] [NeZero m] (p₀ : P) [DecidableEq P]
+    (LP : List P) (F : FeedModel P Ω m) (LE : List F.1.Event) (S : Finset P) (i : Ω) :
+    StaticFormula.profileFormulaListWith p₀ LP F LE S i =
+      .at i (StaticFormula.conjListWith p₀ (LE.map fun e ↦
+        (F.1.pre e).imp (.and
+          (StaticFormula.conjListWith p₀ ((LP.filter (· ∈ S)).map fun p ↦ F.1.post e p))
+          (StaticFormula.conjListWith p₀
+            ((LP.filter (· ∉ S)).map fun p ↦ .neg (F.1.post e p)))))) :=
+  rfl
+
+/-- Satisfaction characterization of `StaticFormula.profileFormulaListWith` when `LP` and `LE`
+are exhaustive. -/
+theorem StaticModel.satisfies_profileFormulaListWith_iff [Nonempty P] [NeZero m] [DecidableEq P]
+    {LP : List P} (hLP : ∀ p : P, p ∈ LP) (p₀ : P) (M : StaticModel.{uP, uO, uA} P Ω m)
+    [IsStaticNetworkModel M] (a : M.Agent) (F : FeedModel P Ω m) {LE : List F.1.Event}
+    (hLE : ∀ e : F.1.Event, e ∈ LE) (S : Finset P) (i : Ω) :
+    M.Satisfies a (StaticFormula.profileFormulaListWith p₀ LP F LE S i) ↔
+      {p : P | M.Satisfies (M.denote i) (F.1.post (F.selectedEvent M (M.denote i)) p)} =
+        (S : Set P) := by
+  rw [StaticFormula.profileFormulaListWith]
+  simp only [satisfies_at, StaticFormula.satisfies_conjListWith, List.mem_map]
+  let e₀ := F.selectedEvent M (M.denote i)
+  have he₀ : M.Satisfies (M.denote i) (F.1.pre e₀) := F.satisfies_pre_selectedEvent M (M.denote i)
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · have h₀ := (satisfies_imp _ _ _ _).mp (h _ ⟨e₀, hLE e₀, rfl⟩) he₀
+    simp only [satisfies_and, StaticFormula.satisfies_conjListWith, List.mem_map,
+      List.mem_filter, decide_eq_true_eq] at h₀
+    rcases h₀ with ⟨hsub, hcompl⟩
+    ext p
+    rw [Set.mem_ofPred_eq, Finset.mem_coe]
+    refine ⟨fun hp ↦ ?_, fun hpS ↦ hsub _ ⟨p, ⟨hLP p, hpS⟩, rfl⟩⟩
+    by_contra hpS
+    exact hcompl _ ⟨p, ⟨hLP p, hpS⟩, rfl⟩ hp
+  · rintro hS _ ⟨e, _, rfl⟩
+    rw [satisfies_imp]
+    intro he
+    have hee₀ : e = e₀ := F.eq_selectedEvent_of_satisfies M (M.denote i) he
+    subst hee₀
+    simp only [satisfies_and, StaticFormula.satisfies_conjListWith, List.mem_map,
+      List.mem_filter, decide_eq_true_eq]
+    refine ⟨?_, ?_⟩
+    · rintro _ ⟨p, ⟨_, hpS⟩, rfl⟩
+      have hp : p ∈ (S : Set P) := hpS
+      rwa [← hS] at hp
+    · rintro _ ⟨p, ⟨_, hpS⟩, rfl⟩ hp
+      have hp' : p ∈ {p : P | M.Satisfies (M.denote i) (F.1.post e₀ p)} := hp
+      rw [hS] at hp'
+      exact hpS hp'
+
+/-- Computable updated threshold-relation formula $\mathbb{T}_r^{\mathcal{F}}(i, j)$ using
+explicit `LP`, `LE`, fallback `p₀`, and Boolean grid-comparison `cmp`. -/
+@[expose] def StaticFormula.updatedSimilarityListWith [Nonempty P] [NeZero m] (p₀ : P)
+    [DecidableEq P] (LP : List P) (cmp : Finset P → Finset P → ThresholdGrid m → Bool)
+    (F : FeedModel P Ω m) (LE : List F.1.Event) (r : ThresholdGrid m) (i j : Ω) :
+    StaticFormula P Ω m :=
+  StaticFormula.disjListWith p₀ ((similarityPairsListWith LP cmp r).map fun st ↦
+    .and (StaticFormula.profileFormulaListWith p₀ LP F LE st.1 i)
+      (StaticFormula.profileFormulaListWith p₀ LP F LE st.2 j))
+
+theorem StaticFormula.updatedSimilarityListWith_def [Nonempty P] [NeZero m] (p₀ : P)
+    [DecidableEq P] (LP : List P) (cmp : Finset P → Finset P → ThresholdGrid m → Bool)
+    (F : FeedModel P Ω m) (LE : List F.1.Event) (r : ThresholdGrid m) (i j : Ω) :
+    StaticFormula.updatedSimilarityListWith p₀ LP cmp F LE r i j =
+      StaticFormula.disjListWith p₀ ((similarityPairsListWith LP cmp r).map fun st ↦
+        .and (StaticFormula.profileFormulaListWith p₀ LP F LE st.1 i)
+          (StaticFormula.profileFormulaListWith p₀ LP F LE st.2 j)) :=
+  rfl
+
+/-- Satisfaction characterization of `StaticFormula.updatedSimilarityListWith`. -/
+theorem StaticModel.satisfies_updatedSimilarityListWith_iff [Nonempty P] [NeZero m]
+    [DecidableEq P] {LP : List P} (hLP : ∀ p : P, p ∈ LP) (p₀ : P)
+    (M : StaticModel.{uP, uO, uA} P Ω m) [IsStaticNetworkModel M]
+    {δ : Set P → Set P → ℝ} {cmp : Finset P → Finset P → ThresholdGrid m → Bool}
+    (hcmp : ∀ (S T : Finset P) (r : ThresholdGrid m),
+      cmp S T r = true ↔ gridCeil m (δ (S : Set P) (T : Set P)) ≤ r)
+    (a : M.Agent) (F : FeedModel P Ω m) {LE : List F.1.Event} (hLE : ∀ e : F.1.Event, e ∈ LE)
+    (r : ThresholdGrid m) (i j : Ω) :
+    M.Satisfies a (StaticFormula.updatedSimilarityListWith p₀ LP cmp F LE r i j) ↔
+      (M.denote i, M.denote j) ∈ (M.feedUpdate F δ).rel r := by
+  rw [StaticFormula.updatedSimilarityListWith]
+  simp only [StaticFormula.satisfies_disjListWith, List.mem_map, mem_feedUpdate_rel_iff]
+  refine ⟨?_, ?_⟩
+  · rintro ⟨_, ⟨⟨S, T⟩, hmem, rfl⟩, hST⟩
+    rw [satisfies_and, satisfies_profileFormulaListWith_iff hLP p₀ M _ F hLE,
+      satisfies_profileFormulaListWith_iff hLP p₀ M _ F hLE] at hST
+    have hSi : (M.feedUpdate F δ).attitudeSet (M.denote i) = (S : Set P) := hST.1
+    have hTj : (M.feedUpdate F δ).attitudeSet (M.denote j) = (T : Set P) := hST.2
+    rw [hSi, hTj]
+    exact (mem_similarityPairsListWith hLP hcmp r (S, T)).mp hmem
+  · intro hle
+    let M' := M.feedUpdate F δ
+    classical
+    let Si : Finset P := LP.toFinset.filter (· ∈ M'.attitudeSet (M'.denote i))
+    let Tj : Finset P := LP.toFinset.filter (· ∈ M'.attitudeSet (M'.denote j))
+    have hSi : M'.attitudeSet (M'.denote i) = (Si : Set P) := by
+      ext p; simp [Si, hLP p]
+    have hTj : M'.attitudeSet (M'.denote j) = (Tj : Set P) := by
+      ext p; simp [Tj, hLP p]
+    have hle' : gridCeil m (δ (Si : Set P) (Tj : Set P)) ≤ r := by
+      rw [← hSi, ← hTj]; exact hle
+    refine ⟨_, ⟨(Si, Tj), (mem_similarityPairsListWith hLP hcmp r (Si, Tj)).mpr hle', rfl⟩, ?_⟩
+    rw [satisfies_and, satisfies_profileFormulaListWith_iff hLP p₀ M _ F hLE,
+      satisfies_profileFormulaListWith_iff hLP p₀ M _ F hLE]
+    exact ⟨hSi, hTj⟩
+
 /-- Post-update profile formula $\mathbb{P}_S^{\mathcal{F}}(i)$ requiring that after update by
 $\mathcal{F}$, the agent named by $i$ has attitude profile precisely $S \subseteq P$
-(equation \eqref{eq:profileformula}). -/
-noncomputable def StaticFormula.profileFormula [Nonempty P] [Fintype P] [NeZero m]
+(Eq. (4.3)). -/
+@[expose] noncomputable def StaticFormula.profileFormula [Nonempty P] [Fintype P] [NeZero m]
     (F : FeedModel P Ω m) (S : Finset P) (i : Ω) : StaticFormula P Ω m := by
   classical
   exact .at i (StaticFormula.bigAnd (Finset.univ : Finset F.1.Event) fun e ↦
@@ -877,13 +1087,13 @@ theorem StaticModel.satisfies_profileFormula_feedUpdate_iff [Nonempty P] [Fintyp
     (δ : Set P → Set P → ℝ) (a : M.Agent) (F : FeedModel P Ω m) (S : Finset P) (i : Ω) :
     M.Satisfies a (StaticFormula.profileFormula F S i) ↔
       (M.feedUpdate F δ).attitudeSet (M.denote i) = (S : Set P) := by
-  rw [satisfies_profileFormula_iff]
+  rw [M.satisfies_profileFormula_iff]
   rfl
 
 /-- Updated threshold-relation formula $\mathbb{T}_r^{\mathcal{F}}(i, j)$ expressing that after
 update by $\mathcal{F}$, the agents named by $i$ and $j$ lie within threshold $r$
-(equation \eqref{eq:updatedsimilarity}). -/
-noncomputable def StaticFormula.updatedSimilarity [Nonempty P] [Fintype P] [NeZero m]
+(Eq. (4.4)). -/
+@[expose] noncomputable def StaticFormula.updatedSimilarity [Nonempty P] [Fintype P] [NeZero m]
     (δ : Set P → Set P → ℝ) (F : FeedModel P Ω m) (r : ThresholdGrid m) (i j : Ω) :
     StaticFormula P Ω m := by
   classical
@@ -968,8 +1178,8 @@ variable {P : Type uP} {Ω : Type uO} {m : ℕ} [Nonempty P] [NeZero m]
 
 /-- Filter-bubble formation formula
 $\mathbb{F}_{\mathcal{F}}(I; \varepsilon, \eta) := \neg B_I^{\varepsilon, \eta} \land
-[\mathcal{F}] B_I^{\varepsilon, \eta}$ (equation \eqref{eq:formation}). -/
-noncomputable def DynamicFormula.bubbleFormation (F : Feeds) (I : Finset Ω)
+[\mathcal{F}] B_I^{\varepsilon, \eta}$ (Eq. (4.5)). -/
+@[expose] noncomputable def DynamicFormula.bubbleFormation (F : Feeds) (I : Finset Ω)
     (ε η : ThresholdGrid m) : DynamicFormula P Ω m Feeds :=
   .and (.neg ((StaticFormula.bubbleFormula I ε η).toDynamic Feeds))
     (.upd F ((StaticFormula.bubbleFormula I ε η).toDynamic Feeds))
@@ -983,8 +1193,8 @@ lemma DynamicFormula.bubbleFormation_def (F : Feeds) (I : Finset Ω) (ε η : Th
 
 /-- Filter-bubble persistence formula
 $\mathbb{R}_{\mathcal{F}}(I; \varepsilon, \eta) := B_I^{\varepsilon, \eta} \land
-[\mathcal{F}] B_I^{\varepsilon, \eta}$ (equation \eqref{eq:persistence}). -/
-noncomputable def DynamicFormula.bubblePersistence (F : Feeds) (I : Finset Ω)
+[\mathcal{F}] B_I^{\varepsilon, \eta}$ (Eq. (4.6)). -/
+@[expose] noncomputable def DynamicFormula.bubblePersistence (F : Feeds) (I : Finset Ω)
     (ε η : ThresholdGrid m) : DynamicFormula P Ω m Feeds :=
   .and ((StaticFormula.bubbleFormula I ε η).toDynamic Feeds)
     (.upd F ((StaticFormula.bubbleFormula I ε η).toDynamic Feeds))
@@ -998,8 +1208,8 @@ lemma DynamicFormula.bubblePersistence_def (F : Feeds) (I : Finset Ω) (ε η : 
 
 /-- Filter-bubble dissolution formula
 $\mathbb{D}_{\mathcal{F}}(I; \varepsilon, \eta) := B_I^{\varepsilon, \eta} \land
-[\mathcal{F}] \neg B_I^{\varepsilon, \eta}$ (equation \eqref{eq:dissolution}). -/
-noncomputable def DynamicFormula.bubbleDissolution (F : Feeds) (I : Finset Ω)
+[\mathcal{F}] \neg B_I^{\varepsilon, \eta}$ (Eq. (4.7)). -/
+@[expose] noncomputable def DynamicFormula.bubbleDissolution (F : Feeds) (I : Finset Ω)
     (ε η : ThresholdGrid m) : DynamicFormula P Ω m Feeds :=
   .and ((StaticFormula.bubbleFormula I ε η).toDynamic Feeds)
     (.upd F (.neg ((StaticFormula.bubbleFormula I ε η).toDynamic Feeds)))
@@ -1013,7 +1223,7 @@ lemma DynamicFormula.bubbleDissolution_def (F : Feeds) (I : Finset Ω) (ε η : 
 
 /-- Static formula expressing post-update $(\varepsilon, \eta)$-bubble formation of $I$ under
 $\mathcal{F}$ via $\mathbb{T}_\varepsilon^{\mathcal{F}}$ and $\mathbb{T}_\eta^{\mathcal{F}}$. -/
-noncomputable def StaticFormula.outputBubble [Fintype P] [Fintype Ω] [DecidableEq Ω]
+@[expose] noncomputable def StaticFormula.outputBubble [Fintype P] [Fintype Ω] [DecidableEq Ω]
     (δ : Set P → Set P → ℝ) (F : FeedModel P Ω m) (I : Finset Ω)
     (ε η : ThresholdGrid m) : StaticFormula P Ω m :=
   .and

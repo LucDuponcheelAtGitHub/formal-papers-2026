@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandre Moreira, "An Alternative Settlement
-   Rule for State-of-Charge-Limited Resources in Electricity Markets", arXiv:2610.39313
+   Rule for State-of-Charge-Limited Resources in Electricity Markets", arXiv:2610.39313v1
    (2026-10-29), https://arxiv.org/abs/2610.39313. Original paper copyright (c) 2026 the author,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -47,7 +47,7 @@ settlement formulations.
 
 Foundational objects and settlement expressions from Section III, Section IV, and Section V of
 Alexandre Moreira, *An Alternative Settlement Rule for State-of-Charge-Limited Resources in
-Electricity Markets* (`arXiv:2610.39313`, `2026-10-29`):
+Electricity Markets* (`arXiv:2610.39313v1`, `2026-10-29`):
 - Section III-A (Eqs. (1)–(2), Eqs. (8)–(9)): generator models and two-settlement profit.
 - Section III-B (Eqs. (12)–(16), Eq. (19), Eq. (20), Eq. (21)): single-period storage model, dual
   variables, SOC gap, and two-settlement profit.
@@ -55,7 +55,7 @@ Electricity Markets* (`arXiv:2610.39313`, `2026-10-29`):
 - Section V: multi-period storage schedule and settlement accounting across finite time horizons.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_39313
 
@@ -82,14 +82,14 @@ structure GeneratorDual where
   piOver : ℝ
 
 /-- A dispatch `p` is primal feasible for generator `g` when `0 ≤ p ≤ g.capacity`. -/
-def IsGeneratorFeasible (g : Generator) (p : ℝ) : Prop :=
+@[expose] def IsGeneratorFeasible (g : Generator) (p : ℝ) : Prop :=
   0 ≤ p ∧ p ≤ g.capacity
 
 lemma isGeneratorFeasible_def (g : Generator) (p : ℝ) :
-    IsGeneratorFeasible g p = (0 ≤ p ∧ p ≤ g.capacity) := rfl
+    IsGeneratorFeasible g p = (0 ≤ p ∧ p ≤ g.capacity) := by rfl
 
-@[simp, grind =] lemma isGeneratorFeasible_iff {g : Generator} {p : ℝ} :
-    IsGeneratorFeasible g p ↔ 0 ≤ p ∧ p ≤ g.capacity := .rfl
+@[grind =] lemma isGeneratorFeasible_iff {g : Generator} {p : ℝ} :
+    IsGeneratorFeasible g p ↔ 0 ≤ p ∧ p ≤ g.capacity := by exact .rfl
 
 /-- Lower bound `0 ≤ p` for a feasible generator dispatch. -/
 theorem IsGeneratorFeasible.nonneg {g : Generator} {p : ℝ}
@@ -104,18 +104,18 @@ def generatorProfit (g : Generator) (price p : ℝ) : ℝ :=
   p * (price - g.cost)
 
 lemma generatorProfit_def (g : Generator) (price p : ℝ) :
-    generatorProfit g price p = p * (price - g.cost) := rfl
+    generatorProfit g price p = p * (price - g.cost) := by rfl
 
 /-- Negative profit objective $-p(\lambda - C_g)$ minimized in the single-period generator LP. -/
 def generatorNegProfit (g : Generator) (price p : ℝ) : ℝ :=
   -generatorProfit g price p
 
 lemma generatorNegProfit_def (g : Generator) (price p : ℝ) :
-    generatorNegProfit g price p = -generatorProfit g price p := rfl
+    generatorNegProfit g price p = -generatorProfit g price p := by rfl
 
 /-- Primal optimality for the single-period generator LP: `p` is feasible and minimizes
 `generatorNegProfit g price`. -/
-def IsGeneratorOptimal (g : Generator) (price p : ℝ) : Prop :=
+@[expose] def IsGeneratorOptimal (g : Generator) (price p : ℝ) : Prop :=
   IsGeneratorFeasible g p ∧
     ∀ p', IsGeneratorFeasible g p' → generatorNegProfit g price p ≤ generatorNegProfit g price p'
 
@@ -123,13 +123,13 @@ lemma isGeneratorOptimal_def (g : Generator) (price p : ℝ) :
     IsGeneratorOptimal g price p =
       (IsGeneratorFeasible g p ∧
         ∀ p', IsGeneratorFeasible g p' →
-          generatorNegProfit g price p ≤ generatorNegProfit g price p') := rfl
+          generatorNegProfit g price p ≤ generatorNegProfit g price p') := by rfl
 
-@[simp, grind =] lemma isGeneratorOptimal_iff {g : Generator} {price p : ℝ} :
+@[grind =] lemma isGeneratorOptimal_iff {g : Generator} {price p : ℝ} :
     IsGeneratorOptimal g price p ↔
       IsGeneratorFeasible g p ∧
         ∀ p', IsGeneratorFeasible g p' →
-          generatorNegProfit g price p ≤ generatorNegProfit g price p' := .rfl
+          generatorNegProfit g price p ≤ generatorNegProfit g price p' := by exact .rfl
 
 /-- A primal optimal generator dispatch is feasible. -/
 theorem IsGeneratorOptimal.isGeneratorFeasible {g : Generator} {price p : ℝ}
@@ -150,32 +150,32 @@ def generatorLagrangian (g : Generator) (price p : ℝ) (y : GeneratorDual) : �
 
 lemma generatorLagrangian_def (g : Generator) (price p : ℝ) (y : GeneratorDual) :
     generatorLagrangian g price p y =
-      -p * (price - g.cost) - y.piUnder * p + y.piOver * (p - g.capacity) := rfl
+      -p * (price - g.cost) - y.piUnder * p + y.piOver * (p - g.capacity) := by rfl
 
 /-- Dual feasibility for the single-period generator LP: nonnegative multipliers satisfying
 stationarity $\overline{\pi} - \underline{\pi} = \lambda - C_g$. -/
-def IsGeneratorDualFeasible (g : Generator) (price : ℝ) (y : GeneratorDual) : Prop :=
+@[expose] def IsGeneratorDualFeasible (g : Generator) (price : ℝ) (y : GeneratorDual) : Prop :=
   0 ≤ y.piUnder ∧ 0 ≤ y.piOver ∧ y.piOver - y.piUnder = price - g.cost
 
 lemma isGeneratorDualFeasible_def (g : Generator) (price : ℝ) (y : GeneratorDual) :
     IsGeneratorDualFeasible g price y =
-      (0 ≤ y.piUnder ∧ 0 ≤ y.piOver ∧ y.piOver - y.piUnder = price - g.cost) := rfl
+      (0 ≤ y.piUnder ∧ 0 ≤ y.piOver ∧ y.piOver - y.piUnder = price - g.cost) := by rfl
 
-@[simp, grind =] lemma isGeneratorDualFeasible_iff {g : Generator} {price : ℝ}
+@[grind =] lemma isGeneratorDualFeasible_iff {g : Generator} {price : ℝ}
     {y : GeneratorDual} :
     IsGeneratorDualFeasible g price y ↔
-      0 ≤ y.piUnder ∧ 0 ≤ y.piOver ∧ y.piOver - y.piUnder = price - g.cost := .rfl
+      0 ≤ y.piUnder ∧ 0 ≤ y.piOver ∧ y.piOver - y.piUnder = price - g.cost := by exact .rfl
 
 /-- Generator dual objective $-\overline{\pi}^G_g \overline{P}^G_g$ (for the minimization dual). -/
 def generatorDualObj (g : Generator) (y : GeneratorDual) : ℝ :=
   -y.piOver * g.capacity
 
 lemma generatorDualObj_def (g : Generator) (y : GeneratorDual) :
-    generatorDualObj g y = -y.piOver * g.capacity := rfl
+    generatorDualObj g y = -y.piOver * g.capacity := by rfl
 
 /-- Dual optimality for the single-period generator LP: `y` is dual feasible and maximizes
 `generatorDualObj g`. -/
-def IsGeneratorDualOptimal (g : Generator) (price : ℝ) (y : GeneratorDual) : Prop :=
+@[expose] def IsGeneratorDualOptimal (g : Generator) (price : ℝ) (y : GeneratorDual) : Prop :=
   IsGeneratorDualFeasible g price y ∧
     ∀ y', IsGeneratorDualFeasible g price y' → generatorDualObj g y' ≤ generatorDualObj g y
 
@@ -183,14 +183,14 @@ lemma isGeneratorDualOptimal_def (g : Generator) (price : ℝ) (y : GeneratorDua
     IsGeneratorDualOptimal g price y =
       (IsGeneratorDualFeasible g price y ∧
         ∀ y', IsGeneratorDualFeasible g price y' →
-          generatorDualObj g y' ≤ generatorDualObj g y) := rfl
+          generatorDualObj g y' ≤ generatorDualObj g y) := by rfl
 
-@[simp, grind =] lemma isGeneratorDualOptimal_iff {g : Generator} {price : ℝ}
+@[grind =] lemma isGeneratorDualOptimal_iff {g : Generator} {price : ℝ}
     {y : GeneratorDual} :
     IsGeneratorDualOptimal g price y ↔
       IsGeneratorDualFeasible g price y ∧
         ∀ y', IsGeneratorDualFeasible g price y' →
-          generatorDualObj g y' ≤ generatorDualObj g y := .rfl
+          generatorDualObj g y' ≤ generatorDualObj g y := by exact .rfl
 
 /-- Two-settlement total profit $TP^G_g = p^{G,DA}_g(\lambda^{DA} - C_g) +
 (p^{G,RT}_g - p^{G,DA}_g)(\lambda^{RT} - C_g)$ for generator `g`. -/
@@ -199,7 +199,7 @@ def generatorTwoSettlementProfit (g : Generator) (priceDA priceRT pDA pRT : ℝ)
 
 lemma generatorTwoSettlementProfit_def (g : Generator) (priceDA priceRT pDA pRT : ℝ) :
     generatorTwoSettlementProfit g priceDA priceRT pDA pRT =
-      pDA * (priceDA - g.cost) + (pRT - pDA) * (priceRT - g.cost) := rfl
+      pDA * (priceDA - g.cost) + (pRT - pDA) * (priceRT - g.cost) := by rfl
 
 /-! ### SOC-limited single-period energy storage -/
 
@@ -261,7 +261,7 @@ structure StorageDual where
   pi7 : ℝ
 
 /-- Single-period primal feasibility for storage unit `s` starting from initial SOC `initSoc`. -/
-def IsStorageFeasible (s : StorageUnit) (initSoc : ℝ) (d : StorageSchedule) : Prop :=
+@[expose] def IsStorageFeasible (s : StorageUnit) (initSoc : ℝ) (d : StorageSchedule) : Prop :=
   d.soc - initSoc = -(d.discharge / s.efficiency) + d.charge * s.efficiency ∧
     0 ≤ d.charge ∧ d.charge ≤ s.chargeCap ∧
     0 ≤ d.discharge ∧ d.discharge ≤ s.dischargeCap ∧
@@ -272,15 +272,15 @@ lemma isStorageFeasible_def (s : StorageUnit) (initSoc : ℝ) (d : StorageSchedu
       (d.soc - initSoc = -(d.discharge / s.efficiency) + d.charge * s.efficiency ∧
         0 ≤ d.charge ∧ d.charge ≤ s.chargeCap ∧
         0 ≤ d.discharge ∧ d.discharge ≤ s.dischargeCap ∧
-        0 ≤ d.soc ∧ d.soc ≤ s.socCap) := rfl
+        0 ≤ d.soc ∧ d.soc ≤ s.socCap) := by rfl
 
-@[simp, grind =] lemma isStorageFeasible_iff {s : StorageUnit} {initSoc : ℝ}
+@[grind =] lemma isStorageFeasible_iff {s : StorageUnit} {initSoc : ℝ}
     {d : StorageSchedule} :
     IsStorageFeasible s initSoc d ↔
       d.soc - initSoc = -(d.discharge / s.efficiency) + d.charge * s.efficiency ∧
         0 ≤ d.charge ∧ d.charge ≤ s.chargeCap ∧
         0 ≤ d.discharge ∧ d.discharge ≤ s.dischargeCap ∧
-        0 ≤ d.soc ∧ d.soc ≤ s.socCap := .rfl
+        0 ≤ d.soc ∧ d.soc ≤ s.socCap := by exact .rfl
 
 /-- SOC balance equality for a feasible storage schedule. -/
 theorem IsStorageFeasible.soc_eq {s : StorageUnit} {initSoc : ℝ} {d : StorageSchedule}
@@ -318,18 +318,18 @@ def storageProfit (s : StorageUnit) (price : ℝ) (d : StorageSchedule) : ℝ :=
 
 lemma storageProfit_def (s : StorageUnit) (price : ℝ) (d : StorageSchedule) :
     storageProfit s price d =
-      (d.discharge - d.charge) * price - (d.discharge + d.charge) * s.degCost := rfl
+      (d.discharge - d.charge) * price - (d.discharge + d.charge) * s.degCost := by rfl
 
 /-- Negative profit objective minimized in the single-period storage LP. -/
 def storageNegProfit (s : StorageUnit) (price : ℝ) (d : StorageSchedule) : ℝ :=
   -storageProfit s price d
 
 lemma storageNegProfit_def (s : StorageUnit) (price : ℝ) (d : StorageSchedule) :
-    storageNegProfit s price d = -storageProfit s price d := rfl
+    storageNegProfit s price d = -storageProfit s price d := by rfl
 
 /-- Primal optimality for the single-period storage LP: `d` is feasible from `initSoc` and
 minimizes `storageNegProfit s price`. -/
-def IsStorageOptimal (s : StorageUnit) (initSoc price : ℝ) (d : StorageSchedule) : Prop :=
+@[expose] def IsStorageOptimal (s : StorageUnit) (initSoc price : ℝ) (d : StorageSchedule) : Prop :=
   IsStorageFeasible s initSoc d ∧
     ∀ d', IsStorageFeasible s initSoc d' →
       storageNegProfit s price d ≤ storageNegProfit s price d'
@@ -338,14 +338,14 @@ lemma isStorageOptimal_def (s : StorageUnit) (initSoc price : ℝ) (d : StorageS
     IsStorageOptimal s initSoc price d =
       (IsStorageFeasible s initSoc d ∧
         ∀ d', IsStorageFeasible s initSoc d' →
-          storageNegProfit s price d ≤ storageNegProfit s price d') := rfl
+          storageNegProfit s price d ≤ storageNegProfit s price d') := by rfl
 
-@[simp, grind =] lemma isStorageOptimal_iff {s : StorageUnit} {initSoc price : ℝ}
+@[grind =] lemma isStorageOptimal_iff {s : StorageUnit} {initSoc price : ℝ}
     {d : StorageSchedule} :
     IsStorageOptimal s initSoc price d ↔
       IsStorageFeasible s initSoc d ∧
         ∀ d', IsStorageFeasible s initSoc d' →
-          storageNegProfit s price d ≤ storageNegProfit s price d' := .rfl
+          storageNegProfit s price d ≤ storageNegProfit s price d' := by exact .rfl
 
 /-- An optimal single-period storage schedule is primal feasible. -/
 theorem IsStorageOptimal.isStorageFeasible {s : StorageUnit} {initSoc price : ℝ}
@@ -377,7 +377,7 @@ lemma storageLagrangian_def (s : StorageUnit) (initSoc price : ℝ) (d : Storage
         μ.pi1 * (d.soc - initSoc + d.discharge / s.efficiency - d.charge * s.efficiency) -
         μ.pi2 * d.charge + μ.pi3 * (d.charge - s.chargeCap) -
         μ.pi4 * d.discharge + μ.pi5 * (d.discharge - s.dischargeCap) -
-        μ.pi6 * d.soc + μ.pi7 * (d.soc - s.socCap) := rfl
+        μ.pi6 * d.soc + μ.pi7 * (d.soc - s.socCap) := by rfl
 
 /-- Dual profit expression $\pi^{St,1}_k v_0 + \pi^{St,3}_k \overline{P}^{ch}_k +
 \pi^{St,5}_k \overline{P}^{dis}_k + \pi^{St,7}_k \overline{V}_k$ appearing in the storage
@@ -387,11 +387,11 @@ def storageDualProfit (s : StorageUnit) (initSoc : ℝ) (μ : StorageDual) : ℝ
 
 lemma storageDualProfit_def (s : StorageUnit) (initSoc : ℝ) (μ : StorageDual) :
     storageDualProfit s initSoc μ =
-      μ.pi1 * initSoc + μ.pi3 * s.chargeCap + μ.pi5 * s.dischargeCap + μ.pi7 * s.socCap := rfl
+      μ.pi1 * initSoc + μ.pi3 * s.chargeCap + μ.pi5 * s.dischargeCap + μ.pi7 * s.socCap := by rfl
 
 /-- Dual feasibility for the single-period storage LP: nonnegativity of the inequality multipliers
 `pi2`–`pi7` together with the three Lagrangian stationarity equations. -/
-def IsStorageDualFeasible (s : StorageUnit) (price : ℝ) (μ : StorageDual) : Prop :=
+@[expose] def IsStorageDualFeasible (s : StorageUnit) (price : ℝ) (μ : StorageDual) : Prop :=
   0 ≤ μ.pi2 ∧ 0 ≤ μ.pi3 ∧ 0 ≤ μ.pi4 ∧ 0 ≤ μ.pi5 ∧ 0 ≤ μ.pi6 ∧ 0 ≤ μ.pi7 ∧
     μ.pi4 = μ.pi1 / s.efficiency + μ.pi5 - (price - s.degCost) ∧
     μ.pi2 = -s.efficiency * μ.pi1 + μ.pi3 + price + s.degCost ∧
@@ -402,19 +402,19 @@ lemma isStorageDualFeasible_def (s : StorageUnit) (price : ℝ) (μ : StorageDua
       (0 ≤ μ.pi2 ∧ 0 ≤ μ.pi3 ∧ 0 ≤ μ.pi4 ∧ 0 ≤ μ.pi5 ∧ 0 ≤ μ.pi6 ∧ 0 ≤ μ.pi7 ∧
         μ.pi4 = μ.pi1 / s.efficiency + μ.pi5 - (price - s.degCost) ∧
         μ.pi2 = -s.efficiency * μ.pi1 + μ.pi3 + price + s.degCost ∧
-        μ.pi6 = μ.pi1 + μ.pi7) := rfl
+        μ.pi6 = μ.pi1 + μ.pi7) := by rfl
 
-@[simp, grind =] lemma isStorageDualFeasible_iff {s : StorageUnit} {price : ℝ}
+@[grind =] lemma isStorageDualFeasible_iff {s : StorageUnit} {price : ℝ}
     {μ : StorageDual} :
     IsStorageDualFeasible s price μ ↔
       0 ≤ μ.pi2 ∧ 0 ≤ μ.pi3 ∧ 0 ≤ μ.pi4 ∧ 0 ≤ μ.pi5 ∧ 0 ≤ μ.pi6 ∧ 0 ≤ μ.pi7 ∧
         μ.pi4 = μ.pi1 / s.efficiency + μ.pi5 - (price - s.degCost) ∧
         μ.pi2 = -s.efficiency * μ.pi1 + μ.pi3 + price + s.degCost ∧
-        μ.pi6 = μ.pi1 + μ.pi7 := .rfl
+        μ.pi6 = μ.pi1 + μ.pi7 := by exact .rfl
 
 /-- Dual optimality for the single-period storage LP: `μ` is dual feasible and minimizes
 `storageDualProfit s initSoc` (equivalently maximizes `-storageDualProfit s initSoc`). -/
-def IsStorageDualOptimal (s : StorageUnit) (initSoc price : ℝ) (μ : StorageDual) : Prop :=
+@[expose] def IsStorageDualOptimal (s : StorageUnit) (initSoc price : ℝ) (μ : StorageDual) : Prop :=
   IsStorageDualFeasible s price μ ∧
     ∀ μ', IsStorageDualFeasible s price μ' →
       storageDualProfit s initSoc μ ≤ storageDualProfit s initSoc μ'
@@ -423,19 +423,19 @@ lemma isStorageDualOptimal_def (s : StorageUnit) (initSoc price : ℝ) (μ : Sto
     IsStorageDualOptimal s initSoc price μ =
       (IsStorageDualFeasible s price μ ∧
         ∀ μ', IsStorageDualFeasible s price μ' →
-          storageDualProfit s initSoc μ ≤ storageDualProfit s initSoc μ') := rfl
+          storageDualProfit s initSoc μ ≤ storageDualProfit s initSoc μ') := by rfl
 
-@[simp, grind =] lemma isStorageDualOptimal_iff {s : StorageUnit} {initSoc price : ℝ}
+@[grind =] lemma isStorageDualOptimal_iff {s : StorageUnit} {initSoc price : ℝ}
     {μ : StorageDual} :
     IsStorageDualOptimal s initSoc price μ ↔
       IsStorageDualFeasible s price μ ∧
         ∀ μ', IsStorageDualFeasible s price μ' →
-          storageDualProfit s initSoc μ ≤ storageDualProfit s initSoc μ' := .rfl
+          storageDualProfit s initSoc μ ≤ storageDualProfit s initSoc μ' := by exact .rfl
 
 /-- SOC gap $\Delta v_{k,0} = v^{DA,\dagger}_{k,0} - v^{RT,\dagger}_{k,0}$. -/
 def socGap (vDA vRT : ℝ) : ℝ := vDA - vRT
 
-lemma socGap_def (vDA vRT : ℝ) : socGap vDA vRT = vDA - vRT := rfl
+lemma socGap_def (vDA vRT : ℝ) : socGap vDA vRT = vDA - vRT := by rfl
 
 /-- Incremental real-time storage profit from deviating between DA schedule `dDA` and RT
 schedule `dRT` at RT clearing price `priceRT`. -/
@@ -448,7 +448,7 @@ lemma storageIncrementalRTProfit_def (s : StorageUnit) (priceRT : ℝ)
     (dDA dRT : StorageSchedule) :
     storageIncrementalRTProfit s priceRT dDA dRT =
       ((dRT.discharge - dDA.discharge) - (dRT.charge - dDA.charge)) * priceRT -
-        ((dRT.discharge - dDA.discharge) + (dRT.charge - dDA.charge)) * s.degCost := rfl
+        ((dRT.discharge - dDA.discharge) + (dRT.charge - dDA.charge)) * s.degCost := by rfl
 
 /-- Standard two-settlement storage profit $TP^{St}_k = \Pi^{DA}_k + \Pi^{RT,incr}_k$. -/
 def storageTwoSettlementProfit (s : StorageUnit) (priceDA priceRT : ℝ)
@@ -458,7 +458,7 @@ def storageTwoSettlementProfit (s : StorageUnit) (priceDA priceRT : ℝ)
 lemma storageTwoSettlementProfit_def (s : StorageUnit) (priceDA priceRT : ℝ)
     (dDA dRT : StorageSchedule) :
     storageTwoSettlementProfit s priceDA priceRT dDA dRT =
-      storageProfit s priceDA dDA + storageIncrementalRTProfit s priceRT dDA dRT := rfl
+      storageProfit s priceDA dDA + storageIncrementalRTProfit s priceRT dDA dRT := by rfl
 
 /-- Proposed max-rule total settlement profit $\max(\Pi^{DA}_k + \Pi^{RT,incr}_k,
 \Pi^{RT\text{-only}}_k)$. -/
@@ -467,7 +467,7 @@ def maxRuleProfit (daProfit rtIncrProfit rtOnlyProfit : ℝ) : ℝ :=
 
 lemma maxRuleProfit_def (daProfit rtIncrProfit rtOnlyProfit : ℝ) :
     maxRuleProfit daProfit rtIncrProfit rtOnlyProfit =
-      max (daProfit + rtIncrProfit) rtOnlyProfit := rfl
+      max (daProfit + rtIncrProfit) rtOnlyProfit := by rfl
 
 /-! ### Multi-period storage dispatch and two-settlement accounting -/
 
@@ -483,7 +483,7 @@ structure MultiPeriodStorageSchedule (T : ℕ) where
   soc : Fin (T + 1) → ℝ
 
 /-- Feasibility of a multi-period storage schedule over `T` intervals starting from `initSoc`. -/
-def IsMultiPeriodStorageFeasible (s : StorageUnit) (T : ℕ) (initSoc : ℝ)
+@[expose] def IsMultiPeriodStorageFeasible (s : StorageUnit) (T : ℕ) (initSoc : ℝ)
     (sched : MultiPeriodStorageSchedule T) : Prop :=
   sched.soc 0 = initSoc ∧
     (∀ t : Fin T,
@@ -503,9 +503,9 @@ lemma isMultiPeriodStorageFeasible_def (s : StorageUnit) (T : ℕ) (initSoc : �
               sched.charge t * s.efficiency) ∧
         (∀ t : Fin T, 0 ≤ sched.charge t ∧ sched.charge t ≤ s.chargeCap) ∧
         (∀ t : Fin T, 0 ≤ sched.discharge t ∧ sched.discharge t ≤ s.dischargeCap) ∧
-        (∀ i : Fin (T + 1), 0 ≤ sched.soc i ∧ sched.soc i ≤ s.socCap)) := rfl
+        (∀ i : Fin (T + 1), 0 ≤ sched.soc i ∧ sched.soc i ≤ s.socCap)) := by rfl
 
-@[simp, grind =] lemma isMultiPeriodStorageFeasible_iff {s : StorageUnit} {T : ℕ}
+@[grind =] lemma isMultiPeriodStorageFeasible_iff {s : StorageUnit} {T : ℕ}
     {initSoc : ℝ} {sched : MultiPeriodStorageSchedule T} :
     IsMultiPeriodStorageFeasible s T initSoc sched ↔
       sched.soc 0 = initSoc ∧
@@ -515,7 +515,7 @@ lemma isMultiPeriodStorageFeasible_def (s : StorageUnit) (T : ℕ) (initSoc : �
               sched.charge t * s.efficiency) ∧
         (∀ t : Fin T, 0 ≤ sched.charge t ∧ sched.charge t ≤ s.chargeCap) ∧
         (∀ t : Fin T, 0 ≤ sched.discharge t ∧ sched.discharge t ≤ s.dischargeCap) ∧
-        (∀ i : Fin (T + 1), 0 ≤ sched.soc i ∧ sched.soc i ≤ s.socCap) := .rfl
+        (∀ i : Fin (T + 1), 0 ≤ sched.soc i ∧ sched.soc i ≤ s.socCap) := by exact .rfl
 
 /-- Total single-settlement profit across `T` intervals for a multi-period storage schedule. -/
 def multiPeriodProfit (s : StorageUnit) {T : ℕ} (prices : Fin T → ℝ)
@@ -529,12 +529,12 @@ lemma multiPeriodProfit_def (s : StorageUnit) {T : ℕ} (prices : Fin T → ℝ)
     multiPeriodProfit s prices sched =
       ∑ t : Fin T,
         ((sched.discharge t - sched.charge t) * prices t -
-          (sched.discharge t + sched.charge t) * s.degCost) := rfl
+          (sched.discharge t + sched.charge t) * s.degCost) := by rfl
 
 /-- Multi-period optimality: `sched` is feasible and maximizes `multiPeriodProfit` among feasible
 schedules. -/
-def IsMultiPeriodStorageOptimal (s : StorageUnit) (T : ℕ) (initSoc : ℝ) (prices : Fin T → ℝ)
-    (sched : MultiPeriodStorageSchedule T) : Prop :=
+@[expose] def IsMultiPeriodStorageOptimal (s : StorageUnit) (T : ℕ) (initSoc : ℝ)
+    (prices : Fin T → ℝ) (sched : MultiPeriodStorageSchedule T) : Prop :=
   IsMultiPeriodStorageFeasible s T initSoc sched ∧
     ∀ sched', IsMultiPeriodStorageFeasible s T initSoc sched' →
       multiPeriodProfit s prices sched' ≤ multiPeriodProfit s prices sched
@@ -544,14 +544,14 @@ lemma isMultiPeriodStorageOptimal_def (s : StorageUnit) (T : ℕ) (initSoc : ℝ
     IsMultiPeriodStorageOptimal s T initSoc prices sched =
       (IsMultiPeriodStorageFeasible s T initSoc sched ∧
         ∀ sched', IsMultiPeriodStorageFeasible s T initSoc sched' →
-          multiPeriodProfit s prices sched' ≤ multiPeriodProfit s prices sched) := rfl
+          multiPeriodProfit s prices sched' ≤ multiPeriodProfit s prices sched) := by rfl
 
-@[simp, grind =] lemma isMultiPeriodStorageOptimal_iff {s : StorageUnit} {T : ℕ} {initSoc : ℝ}
+@[grind =] lemma isMultiPeriodStorageOptimal_iff {s : StorageUnit} {T : ℕ} {initSoc : ℝ}
     {prices : Fin T → ℝ} {sched : MultiPeriodStorageSchedule T} :
     IsMultiPeriodStorageOptimal s T initSoc prices sched ↔
       IsMultiPeriodStorageFeasible s T initSoc sched ∧
         ∀ sched', IsMultiPeriodStorageFeasible s T initSoc sched' →
-          multiPeriodProfit s prices sched' ≤ multiPeriodProfit s prices sched := .rfl
+          multiPeriodProfit s prices sched' ≤ multiPeriodProfit s prices sched := by exact .rfl
 
 /-- Multi-period incremental real-time profit from schedule deviations `schedRT - schedDA`. -/
 def multiPeriodIncrementalRTProfit (s : StorageUnit) {T : ℕ} (pricesRT : Fin T → ℝ)
@@ -569,7 +569,7 @@ lemma multiPeriodIncrementalRTProfit_def (s : StorageUnit) {T : ℕ} (pricesRT :
         (((schedRT.discharge t - schedDA.discharge t) -
             (schedRT.charge t - schedDA.charge t)) * pricesRT t -
           ((schedRT.discharge t - schedDA.discharge t) +
-            (schedRT.charge t - schedDA.charge t)) * s.degCost) := rfl
+            (schedRT.charge t - schedDA.charge t)) * s.degCost) := by rfl
 
 /-- Multi-period standard two-settlement storage profit $\Pi^{DA}_k + \Pi^{RT,incr}_k$. -/
 def multiPeriodTwoSettlementProfit (s : StorageUnit) {T : ℕ}
@@ -580,7 +580,7 @@ lemma multiPeriodTwoSettlementProfit_def (s : StorageUnit) {T : ℕ}
     (pricesDA pricesRT : Fin T → ℝ) (schedDA schedRT : MultiPeriodStorageSchedule T) :
     multiPeriodTwoSettlementProfit s pricesDA pricesRT schedDA schedRT =
       multiPeriodProfit s pricesDA schedDA +
-        multiPeriodIncrementalRTProfit s pricesRT schedDA schedRT := rfl
+        multiPeriodIncrementalRTProfit s pricesRT schedDA schedRT := by rfl
 
 /-- Multi-period max-rule settlement profit $\max(\Pi^{DA}_k + \Pi^{RT,incr}_k,
 \Pi^{RT\text{-only}}_k)$. -/
@@ -595,7 +595,7 @@ lemma multiPeriodMaxRuleProfit_def (s : StorageUnit) {T : ℕ}
     multiPeriodMaxRuleProfit s pricesDA pricesRT schedDA schedRT =
       maxRuleProfit (multiPeriodProfit s pricesDA schedDA)
         (multiPeriodIncrementalRTProfit s pricesRT schedDA schedRT)
-        (multiPeriodProfit s pricesRT schedRT) := rfl
+        (multiPeriodProfit s pricesRT schedRT) := by rfl
 
 end Papers.arxiv_2610_39313
 

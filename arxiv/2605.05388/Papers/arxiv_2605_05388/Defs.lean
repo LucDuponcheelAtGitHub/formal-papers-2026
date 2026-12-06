@@ -67,7 +67,7 @@ the Krein--Milman and finite-support Efron--Stein proofs in
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05388
 
@@ -80,6 +80,7 @@ variable {S : Type*}
 
 /-- A nonnegative normalized edge-weight function `p : S × S → ℝ` whose row and column sums match
 at every vertex (discrete sourceless circulation / identically-distributed pair PMF). -/
+@[expose, nolint defsWithUnderscore]
 def IsNormalizedCirculation [Fintype S] (p : S × S → ℝ) : Prop :=
   (∀ e, 0 ≤ p e) ∧ (∑ e, p e = 1) ∧ (∀ x, ∑ y, p (x, y) = ∑ y, p (y, x))
 
@@ -113,6 +114,7 @@ theorem IsNormalizedCirculation.nonempty [Fintype S] {p : S × S → ℝ}
   linarith [hp.sum_eq_one]
 
 /-- The polytope of normalized circulations on `S × S`. -/
+@[expose, nolint defsWithUnderscore]
 def circPolytope (S : Type*) [Fintype S] : Set (S × S → ℝ) := {p | IsNormalizedCirculation p}
 
 /-- Definitional unfolding of `circPolytope`. -/
@@ -136,7 +138,10 @@ structure SimpleCycle (S : Type*) where
 
 namespace SimpleCycle
 
+attribute [nolint defsWithUnderscore] verts
+
 /-- The length (number of vertices/edges) of a simple cycle. -/
+@[expose, nolint defsWithUnderscore]
 def len (c : SimpleCycle S) : ℕ := c.verts.length
 
 /-- Definitional unfolding of `SimpleCycle.len`. -/
@@ -152,6 +157,7 @@ theorem len_le_card [Fintype S] (c : SimpleCycle S) : c.len ≤ Fintype.card S :
 instance instNeZeroLen (c : SimpleCycle S) : NeZero c.len := ⟨c.len_pos.ne'⟩
 
 /-- The `k`-th vertex along the cycle `c`. -/
+@[expose, nolint defsWithUnderscore]
 def vertex (c : SimpleCycle S) (k : Fin c.len) : S :=
   c.verts[k.val]'(c.len_def ▸ k.isLt)
 
@@ -163,13 +169,15 @@ theorem vertex_injective (c : SimpleCycle S) : Function.Injective c.vertex := fu
   Fin.ext ((List.Nodup.getElem_inj_iff c.nodup).1 hij)
 
 theorem vertex_mem_verts (c : SimpleCycle S) (k : Fin c.len) : c.vertex k ∈ c.verts :=
-  List.getElem_mem _
+  List.getElem_mem (l := c.verts) _
 
 /-- Index of the successor vertex along the cycle `c`. -/
+@[expose, nolint defsWithUnderscore]
 def nextIdx (c : SimpleCycle S) (k : Fin c.len) : Fin c.len :=
   ⟨(k.val + 1) % c.len, Nat.mod_lt _ c.len_pos⟩
 
 /-- Index of the predecessor vertex along the cycle `c`. -/
+@[expose, nolint defsWithUnderscore]
 def prevIdx (c : SimpleCycle S) (k : Fin c.len) : Fin c.len :=
   ⟨(k.val + (c.len - 1)) % c.len, Nat.mod_lt _ c.len_pos⟩
 
@@ -193,6 +201,7 @@ theorem nextIdx_bijective (c : SimpleCycle S) : Function.Bijective c.nextIdx :=
   Function.bijective_iff_has_inverse.2 ⟨c.prevIdx, c.prevIdx_nextIdx, c.nextIdx_prevIdx⟩
 
 /-- The successor vertex `(k + 1) mod c.len` along the cycle `c`. -/
+@[expose, nolint defsWithUnderscore]
 def nextVertex (c : SimpleCycle S) (k : Fin c.len) : S :=
   c.verts[(k.val + 1) % c.len]'(by rw [← c.len_def]; exact Nat.mod_lt _ c.len_pos)
 
@@ -205,13 +214,14 @@ theorem nextVertex_eq_vertex_nextIdx (c : SimpleCycle S) (k : Fin c.len) :
     c.nextVertex k = c.vertex (c.nextIdx k) := rfl
 
 theorem nextVertex_mem_verts (c : SimpleCycle S) (k : Fin c.len) : c.nextVertex k ∈ c.verts :=
-  List.getElem_mem _
+  List.getElem_mem (l := c.verts) _
 
 theorem edge_injective (c : SimpleCycle S) :
     Function.Injective (fun k : Fin c.len ↦ (c.vertex k, c.nextVertex k)) :=
   fun _ _ hij ↦ c.vertex_injective (congrArg Prod.fst hij)
 
 /-- The normalized probability flow supported uniformly on the directed edges of `c`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def edgeFlow (c : SimpleCycle S) : S × S → ℝ :=
   Set.indicator (Set.range fun k : Fin c.len ↦ (c.vertex k, c.nextVertex k))
     (fun _ ↦ (c.len : ℝ)⁻¹)
@@ -226,7 +236,7 @@ theorem edgeFlow_def (c : SimpleCycle S) :
 @[simp, grind =]
 theorem edgeFlow_apply_edge (c : SimpleCycle S) (k : Fin c.len) :
     c.edgeFlow (c.vertex k, c.nextVertex k) = (c.len : ℝ)⁻¹ :=
-  Set.indicator_of_mem (Set.mem_range_self k) _
+  Set.indicator_of_mem (Set.mem_range_self k) (fun _ ↦ (c.len : ℝ)⁻¹)
 
 /-- Evaluation of `SimpleCycle.edgeFlow` off the directed edges of `c`. -/
 theorem edgeFlow_apply_of_notMem (c : SimpleCycle S) {e : S × S}
@@ -296,6 +306,7 @@ theorem edgeFlow_mem_circPolytope [Fintype S] (c : SimpleCycle S) :
     rw [hout, hin]
 
 /-- The finite probability measure on `S × S` induced by a simple cycle `c`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def measure [Fintype S] [MeasurableSpace S] (c : SimpleCycle S) : Measure (S × S) :=
   ∑ e : S × S, ENNReal.ofReal (c.edgeFlow e) • Measure.dirac e
 
@@ -368,6 +379,7 @@ theorem integral_measure [Fintype S] [MeasurableSpace S]
 end SimpleCycle
 
 /-- The finite measure on `S × S` with weights `ENNReal.ofReal (p e)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def circMeasure [Fintype S] [MeasurableSpace S] (p : S × S → ℝ) : Measure (S × S) :=
   ∑ e : S × S, ENNReal.ofReal (p e) • Measure.dirac e
 

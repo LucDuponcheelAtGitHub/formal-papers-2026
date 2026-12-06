@@ -971,7 +971,7 @@ private lemma periodicRod_tail_log_asymp {L m : ℝ} (hL : 0 < L) (hm : 0 < m) (
     ← mul_sub, abs_mul, abs_of_pos (by positivity : 0 < 4 * m)]
   exact mul_le_mul_of_nonneg_left hsum_asymp (by positivity)
 
-/-- **Uniform large-$\rho$ asymptotic (`\label{KNMsol}`, `:514-516`)**: there is a constant
+/-- **Uniform large-$\rho$ asymptotic (Eq. (38), `:514-516`)**: there is a constant
 `C ≥ 0` (independent of `ρ` and `z`) such that for all `ρ ≥ 1` and `z ∈ ℝ`,
 `|periodicRod L m (ρ, z) - (-(4 * m / L) * Real.log ρ)| ≤ C`. -/
 theorem periodicRod_asymp_log {L m : ℝ} (hL : 0 < L) (hm : 0 < m) :

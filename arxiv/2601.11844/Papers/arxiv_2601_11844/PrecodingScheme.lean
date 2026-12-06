@@ -127,6 +127,7 @@ abbrev EffCoeffIdx (K : ℕ) (L : Finset (Fin K)) : Type :=
 \mathcal{T}$: when $|\mathcal{S}| + 1 = |\mathcal{T}|$, equals $s_{k, \mathcal{T}}$ times the
 signed maximal minor deleting column $u$ (matching $s_{k, \mathcal{T}} [-h_{i, p_2}, h_{i, p_1}]^T$
 for $\mathsf{r} = 2$). -/
+@[expose]
 noncomputable def zfVecPoly (R : Type*) [CommRing R] {K : ℕ} {L : Finset (Fin K)}
     (b : PrecodingPairIdx K L) (u : {x : Fin K // x ∈ b.1.2}) :
     MvPolynomial (SchemeVar K L) R :=
@@ -150,6 +151,7 @@ noncomputable def zfVecPoly (R : Type*) [CommRing R] {K : ℕ} {L : Finset (Fin 
 
 /-- Raw inner-product channel polynomial $\sum_{u \in \mathcal{T}} H_{p', u} v^u_{k, \mathcal{T}}$
 received at node $p' \notin \mathcal{T}$ from message $b = (k, \mathcal{T})$. -/
+@[expose]
 noncomputable def effectiveChannelRawPoly (R : Type*) [CommRing R] {K : ℕ} {L : Finset (Fin K)}
     (b : PrecodingPairIdx K L) (p' : Fin K) (hp' : p' ∉ b.1.2) :
     MvPolynomial (SchemeVar K L) R :=
@@ -161,6 +163,7 @@ noncomputable def effectiveChannelRawPoly (R : Type*) [CommRing R] {K : ℕ} {L 
 $|\mathcal{S}|$ zero-forcing rows $(H_{i, u})_{i \in \mathcal{S}, u \in \mathcal{T}}$ above the
 receiver row $(H_{p', u})_{u \in \mathcal{T}}$ (matching $\mu_{(i, p'), \mathcal{T}}$ in
 equation (17) for $\mathsf{r} = 2$). -/
+@[expose]
 noncomputable def effectiveChannelMinorMatrix (R : Type*) [CommRing R] {K : ℕ} {L : Finset (Fin K)}
     (b : PrecodingPairIdx K L) (p' : Fin K) :
     Matrix (Fin ((sortedNodes (zfNodeSet K L b.1.1 b.1.2)).length + 1))
@@ -190,6 +193,7 @@ noncomputable def effectiveChannelMinorMatrix (R : Type*) [CommRing R] {K : ℕ}
 /-- Post-zero-forcing effective channel polynomial
 $g^{(p')}_{k, \mathcal{T}} = s_{k, \mathcal{T}} \det M_{(k, \mathcal{T}), p'}$ for
 $(b, p') \in \mathrm{EffCoeffIdx}\;K\;L$. -/
+@[expose]
 noncomputable def effectiveChannelPoly (R : Type*) [CommRing R] (K : ℕ) (L : Finset (Fin K))
     (idx : EffCoeffIdx K L) : MvPolynomial (SchemeVar K L) R :=
   X (Sum.inl idx.1) * Matrix.det (effectiveChannelMinorMatrix R idx.1 idx.2.1)

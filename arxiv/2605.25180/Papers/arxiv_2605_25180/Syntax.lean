@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leyi Cui, Shrey Tiwari, Rohan Padhye,
-   "DateSAT: A Framework for Solving Date and Period Constraints", arXiv:2605.25180,
+   "DateSAT: A Framework for Solving Date and Period Constraints", arXiv:2605.25180v1,
    https://arxiv.org/abs/2605.25180. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -240,6 +240,104 @@ end
 /-- Satisfiability of a full `DateSAT` constraint (`main.tex:541-546`). -/
 @[expose] def DateSAT.Satisfiable {α : Type*} (C : Constraint α) : Prop :=
   ∃ E : Env α, evalConstraintOpt E C = some true
+
+mutual
+
+/-- All `INT_VAR` identifiers in a full `DateSAT` `DateExpr`. -/
+@[expose] def DateExpr.intVars {α : Type*} : DateExpr α → List α
+  | .var _ => []
+  | .mkDate y m d => y.intVars ++ m.intVars ++ d.intVars
+  | .addPeriod d _ => d.intVars
+  | .subPeriod d _ => d.intVars
+
+/-- All `INT_VAR` identifiers in a full `DateSAT` `IntExpr`. -/
+@[expose] def IntExpr.intVars {α : Type*} : IntExpr α → List α
+  | .lit _ => []
+  | .var x => [x]
+  | .add e₁ e₂ => e₁.intVars ++ e₂.intVars
+  | .sub e₁ e₂ => e₁.intVars ++ e₂.intVars
+  | .neg e => e.intVars
+  | .mulLeft _ e => e.intVars
+  | .mulRight e _ => e.intVars
+  | .field d _ => d.intVars
+
+end
+
+mutual
+
+/-- All `DATE_VAR` identifiers in a full `DateSAT` `DateExpr`. -/
+@[expose] def DateExpr.dateVars {α : Type*} : DateExpr α → List α
+  | .var x => [x]
+  | .mkDate y m d => y.dateVars ++ m.dateVars ++ d.dateVars
+  | .addPeriod d _ => d.dateVars
+  | .subPeriod d _ => d.dateVars
+
+/-- All `DATE_VAR` identifiers in a full `DateSAT` `IntExpr`. -/
+@[expose] def IntExpr.dateVars {α : Type*} : IntExpr α → List α
+  | .lit _ => []
+  | .var _ => []
+  | .add e₁ e₂ => e₁.dateVars ++ e₂.dateVars
+  | .sub e₁ e₂ => e₁.dateVars ++ e₂.dateVars
+  | .neg e => e.dateVars
+  | .mulLeft _ e => e.dateVars
+  | .mulRight e _ => e.dateVars
+  | .field d _ => d.dateVars
+
+end
+
+/-- All `INT_VAR` identifiers in a full `DateSAT` `Constraint`. -/
+@[expose] def Constraint.intVars {α : Type*} : Constraint α → List α
+  | .tt => []
+  | .ff => []
+  | .var _ => []
+  | .not c => c.intVars
+  | .and c₁ c₂ => c₁.intVars ++ c₂.intVars
+  | .or c₁ c₂ => c₁.intVars ++ c₂.intVars
+  | .imp c₁ c₂ => c₁.intVars ++ c₂.intVars
+  | .beq c₁ c₂ => c₁.intVars ++ c₂.intVars
+  | .bne c₁ c₂ => c₁.intVars ++ c₂.intVars
+  | .cmpInt _ e₁ e₂ => e₁.intVars ++ e₂.intVars
+  | .cmpDate _ d₁ d₂ => d₁.intVars ++ d₂.intVars
+
+/-- All `BOOL_VAR` identifiers in a full `DateSAT` `Constraint`. -/
+@[expose] def Constraint.boolVars {α : Type*} : Constraint α → List α
+  | .tt => []
+  | .ff => []
+  | .var x => [x]
+  | .not c => c.boolVars
+  | .and c₁ c₂ => c₁.boolVars ++ c₂.boolVars
+  | .or c₁ c₂ => c₁.boolVars ++ c₂.boolVars
+  | .imp c₁ c₂ => c₁.boolVars ++ c₂.boolVars
+  | .beq c₁ c₂ => c₁.boolVars ++ c₂.boolVars
+  | .bne c₁ c₂ => c₁.boolVars ++ c₂.boolVars
+  | .cmpInt _ _ _ => []
+  | .cmpDate _ _ _ => []
+
+/-- All `DATE_VAR` identifiers in a full `DateSAT` `Constraint`. -/
+@[expose] def Constraint.dateVars {α : Type*} : Constraint α → List α
+  | .tt => []
+  | .ff => []
+  | .var _ => []
+  | .not c => c.dateVars
+  | .and c₁ c₂ => c₁.dateVars ++ c₂.dateVars
+  | .or c₁ c₂ => c₁.dateVars ++ c₂.dateVars
+  | .imp c₁ c₂ => c₁.dateVars ++ c₂.dateVars
+  | .beq c₁ c₂ => c₁.dateVars ++ c₂.dateVars
+  | .bne c₁ c₂ => c₁.dateVars ++ c₂.dateVars
+  | .cmpInt _ e₁ e₂ => e₁.dateVars ++ e₂.dateVars
+  | .cmpDate _ d₁ d₂ => d₁.dateVars ++ d₂.dateVars
+
+/-- A full `DateSAT` constraint is sort-consistent if no identifier is used with two different
+sorts (`INT_VAR`, `BOOL_VAR`, `DATE_VAR`). -/
+@[expose] def Constraint.SortConsistent {α : Type*} (C : Constraint α) : Prop :=
+  (∀ x ∈ C.intVars, x ∉ C.boolVars ∧ x ∉ C.dateVars) ∧
+  (∀ y ∈ C.boolVars, y ∉ C.dateVars)
+
+instance instDecidableConstraintSortConsistent {α : Type*} [DecidableEq α] (C : Constraint α) :
+    Decidable C.SortConsistent :=
+  inferInstanceAs (Decidable
+    ((∀ x ∈ C.intVars, x ∉ C.boolVars ∧ x ∉ C.dateVars) ∧
+      (∀ y ∈ C.boolVars, y ∉ C.dateVars)))
 
 /-! ## Bounded Instances (`sec:bounding`, `main.tex:550-555`) -/
 
@@ -534,6 +632,15 @@ Definition 4 / Theorem 1. -/
   | .cmpInt op e₁ e₂ => op.eval (evalSharpInt E e₁) (evalSharpInt E e₂)
   | .cmpDate op d₁ d₂ => op.eval (evalSharpDate E d₁) (evalSharpDate E d₂)
 
+/-- Satisfiability of a `DateSAT#` constraint under the Figure 3 semantics:
+there exists a closing environment `E` (Definition 6) making `evalSharpConstraint E C = true`. -/
+@[expose] def SharpConstraint.Satisfiable {α : Type*} (C : SharpConstraint α) : Prop :=
+  ∃ E : Env α, C.Closed E ∧ evalSharpConstraint E C = true
+
+theorem SharpConstraint.satisfiable_iff {α : Type*} (C : SharpConstraint α) :
+    C.Satisfiable ↔ ∃ E : Env α, C.Closed E ∧ evalSharpConstraint E C = true :=
+  Iff.rfl
+
 /-! ## Semantic API Lemmas -/
 
 section SemanticAPI
@@ -681,6 +788,107 @@ theorem DateField.ofDate_eq_ofRaw (f : DateField) (d : Date) : f.ofDate d = f.of
 
 theorem DateSAT.satisfiable_iff (C : Constraint α) :
     DateSAT.Satisfiable C ↔ ∃ E : Env α, evalConstraintOpt E C = some true := Iff.rfl
+
+@[simp] theorem DateExpr.intVars_var (x : α) : (DateExpr.var x).intVars = [] := rfl
+@[simp] theorem DateExpr.intVars_mkDate (y m d : IntExpr α) :
+    (DateExpr.mkDate y m d).intVars = y.intVars ++ m.intVars ++ d.intVars := rfl
+@[simp] theorem DateExpr.intVars_addPeriod (d : DateExpr α) (p : PeriodExpr) :
+    (d.addPeriod p).intVars = d.intVars := rfl
+@[simp] theorem DateExpr.intVars_subPeriod (d : DateExpr α) (p : PeriodExpr) :
+    (d.subPeriod p).intVars = d.intVars := rfl
+
+@[simp] theorem DateExpr.dateVars_var (x : α) : (DateExpr.var x).dateVars = [x] := rfl
+@[simp] theorem DateExpr.dateVars_mkDate (y m d : IntExpr α) :
+    (DateExpr.mkDate y m d).dateVars = y.dateVars ++ m.dateVars ++ d.dateVars := rfl
+@[simp] theorem DateExpr.dateVars_addPeriod (d : DateExpr α) (p : PeriodExpr) :
+    (d.addPeriod p).dateVars = d.dateVars := rfl
+@[simp] theorem DateExpr.dateVars_subPeriod (d : DateExpr α) (p : PeriodExpr) :
+    (d.subPeriod p).dateVars = d.dateVars := rfl
+
+@[simp] theorem IntExpr.intVars_lit (n : ℤ) : (IntExpr.lit n : IntExpr α).intVars = [] := rfl
+@[simp] theorem IntExpr.intVars_var (x : α) : (IntExpr.var x).intVars = [x] := rfl
+@[simp] theorem IntExpr.intVars_add (e₁ e₂ : IntExpr α) :
+    (e₁.add e₂).intVars = e₁.intVars ++ e₂.intVars := rfl
+@[simp] theorem IntExpr.intVars_sub (e₁ e₂ : IntExpr α) :
+    (e₁.sub e₂).intVars = e₁.intVars ++ e₂.intVars := rfl
+@[simp] theorem IntExpr.intVars_neg (e : IntExpr α) : e.neg.intVars = e.intVars := rfl
+@[simp] theorem IntExpr.intVars_mulLeft (k : ℤ) (e : IntExpr α) :
+    (IntExpr.mulLeft k e).intVars = e.intVars := rfl
+@[simp] theorem IntExpr.intVars_mulRight (e : IntExpr α) (k : ℤ) :
+    (e.mulRight k).intVars = e.intVars := rfl
+@[simp] theorem IntExpr.intVars_field (d : DateExpr α) (f : DateField) :
+    (IntExpr.field d f).intVars = d.intVars := rfl
+
+@[simp] theorem IntExpr.dateVars_lit (n : ℤ) : (IntExpr.lit n : IntExpr α).dateVars = [] := rfl
+@[simp] theorem IntExpr.dateVars_var (x : α) : (IntExpr.var x).dateVars = [] := rfl
+@[simp] theorem IntExpr.dateVars_add (e₁ e₂ : IntExpr α) :
+    (e₁.add e₂).dateVars = e₁.dateVars ++ e₂.dateVars := rfl
+@[simp] theorem IntExpr.dateVars_sub (e₁ e₂ : IntExpr α) :
+    (e₁.sub e₂).dateVars = e₁.dateVars ++ e₂.dateVars := rfl
+@[simp] theorem IntExpr.dateVars_neg (e : IntExpr α) : e.neg.dateVars = e.dateVars := rfl
+@[simp] theorem IntExpr.dateVars_mulLeft (k : ℤ) (e : IntExpr α) :
+    (IntExpr.mulLeft k e).dateVars = e.dateVars := rfl
+@[simp] theorem IntExpr.dateVars_mulRight (e : IntExpr α) (k : ℤ) :
+    (e.mulRight k).dateVars = e.dateVars := rfl
+@[simp] theorem IntExpr.dateVars_field (d : DateExpr α) (f : DateField) :
+    (IntExpr.field d f).dateVars = d.dateVars := rfl
+
+@[simp] theorem Constraint.intVars_tt : (Constraint.tt : Constraint α).intVars = [] := rfl
+@[simp] theorem Constraint.intVars_ff : (Constraint.ff : Constraint α).intVars = [] := rfl
+@[simp] theorem Constraint.intVars_var (x : α) : (Constraint.var x).intVars = [] := rfl
+@[simp] theorem Constraint.intVars_not (c : Constraint α) : c.not.intVars = c.intVars := rfl
+@[simp] theorem Constraint.intVars_and (c₁ c₂ : Constraint α) :
+    (c₁.and c₂).intVars = c₁.intVars ++ c₂.intVars := rfl
+@[simp] theorem Constraint.intVars_or (c₁ c₂ : Constraint α) :
+    (c₁.or c₂).intVars = c₁.intVars ++ c₂.intVars := rfl
+@[simp] theorem Constraint.intVars_imp (c₁ c₂ : Constraint α) :
+    (c₁.imp c₂).intVars = c₁.intVars ++ c₂.intVars := rfl
+@[simp] theorem Constraint.intVars_beq (c₁ c₂ : Constraint α) :
+    (c₁.beq c₂).intVars = c₁.intVars ++ c₂.intVars := rfl
+@[simp] theorem Constraint.intVars_bne (c₁ c₂ : Constraint α) :
+    (c₁.bne c₂).intVars = c₁.intVars ++ c₂.intVars := rfl
+@[simp] theorem Constraint.intVars_cmpInt (op : CmpOp) (e₁ e₂ : IntExpr α) :
+    (Constraint.cmpInt op e₁ e₂).intVars = e₁.intVars ++ e₂.intVars := rfl
+@[simp] theorem Constraint.intVars_cmpDate (op : CmpOp) (d₁ d₂ : DateExpr α) :
+    (Constraint.cmpDate op d₁ d₂).intVars = d₁.intVars ++ d₂.intVars := rfl
+
+@[simp] theorem Constraint.boolVars_tt : (Constraint.tt : Constraint α).boolVars = [] := rfl
+@[simp] theorem Constraint.boolVars_ff : (Constraint.ff : Constraint α).boolVars = [] := rfl
+@[simp] theorem Constraint.boolVars_var (x : α) : (Constraint.var x).boolVars = [x] := rfl
+@[simp] theorem Constraint.boolVars_not (c : Constraint α) : c.not.boolVars = c.boolVars := rfl
+@[simp] theorem Constraint.boolVars_and (c₁ c₂ : Constraint α) :
+    (c₁.and c₂).boolVars = c₁.boolVars ++ c₂.boolVars := rfl
+@[simp] theorem Constraint.boolVars_or (c₁ c₂ : Constraint α) :
+    (c₁.or c₂).boolVars = c₁.boolVars ++ c₂.boolVars := rfl
+@[simp] theorem Constraint.boolVars_imp (c₁ c₂ : Constraint α) :
+    (c₁.imp c₂).boolVars = c₁.boolVars ++ c₂.boolVars := rfl
+@[simp] theorem Constraint.boolVars_beq (c₁ c₂ : Constraint α) :
+    (c₁.beq c₂).boolVars = c₁.boolVars ++ c₂.boolVars := rfl
+@[simp] theorem Constraint.boolVars_bne (c₁ c₂ : Constraint α) :
+    (c₁.bne c₂).boolVars = c₁.boolVars ++ c₂.boolVars := rfl
+@[simp] theorem Constraint.boolVars_cmpInt (op : CmpOp) (e₁ e₂ : IntExpr α) :
+    (Constraint.cmpInt op e₁ e₂).boolVars = [] := rfl
+@[simp] theorem Constraint.boolVars_cmpDate (op : CmpOp) (d₁ d₂ : DateExpr α) :
+    (Constraint.cmpDate op d₁ d₂).boolVars = [] := rfl
+
+@[simp] theorem Constraint.dateVars_tt : (Constraint.tt : Constraint α).dateVars = [] := rfl
+@[simp] theorem Constraint.dateVars_ff : (Constraint.ff : Constraint α).dateVars = [] := rfl
+@[simp] theorem Constraint.dateVars_var (x : α) : (Constraint.var x).dateVars = [] := rfl
+@[simp] theorem Constraint.dateVars_not (c : Constraint α) : c.not.dateVars = c.dateVars := rfl
+@[simp] theorem Constraint.dateVars_and (c₁ c₂ : Constraint α) :
+    (c₁.and c₂).dateVars = c₁.dateVars ++ c₂.dateVars := rfl
+@[simp] theorem Constraint.dateVars_or (c₁ c₂ : Constraint α) :
+    (c₁.or c₂).dateVars = c₁.dateVars ++ c₂.dateVars := rfl
+@[simp] theorem Constraint.dateVars_imp (c₁ c₂ : Constraint α) :
+    (c₁.imp c₂).dateVars = c₁.dateVars ++ c₂.dateVars := rfl
+@[simp] theorem Constraint.dateVars_beq (c₁ c₂ : Constraint α) :
+    (c₁.beq c₂).dateVars = c₁.dateVars ++ c₂.dateVars := rfl
+@[simp] theorem Constraint.dateVars_bne (c₁ c₂ : Constraint α) :
+    (c₁.bne c₂).dateVars = c₁.dateVars ++ c₂.dateVars := rfl
+@[simp] theorem Constraint.dateVars_cmpInt (op : CmpOp) (e₁ e₂ : IntExpr α) :
+    (Constraint.cmpInt op e₁ e₂).dateVars = e₁.dateVars ++ e₂.dateVars := rfl
+@[simp] theorem Constraint.dateVars_cmpDate (op : CmpOp) (d₁ d₂ : DateExpr α) :
+    (Constraint.cmpDate op d₁ d₂).dateVars = d₁.dateVars ++ d₂.dateVars := rfl
 
 @[simp] theorem SharpDateExpr.dateVars_var (x : α) :
     (SharpDateExpr.var x).dateVars = [x] := rfl

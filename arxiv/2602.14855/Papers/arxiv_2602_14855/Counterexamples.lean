@@ -35,17 +35,28 @@ the exact necessity of the side conditions added to the robustness bounds in `Ro
    without collision preserves `|C₁|` while leaving `gammaAdd C₁ C₂ c x = 0`, yet `|fStarWO C₁ C₂ -
    fStarWO (removeFromCluster C₁ c x hce) C₂|` remains bounded below by `1 / 140 - 7 / (2 * n)`
    as `n → ∞`, falsifying any `K * robustBound n ... (gammaAdd C₁ C₂ c x)` bound.
-2. **Cluster merge under addition** (`errata_lem_two_merge`, `errata_thm_robust_merge`): adding
-   `x ∉ c` to `c ∈ C₁` when `insert x c ∈ C₁` merges two existing clusters, falsifying both the
-   `O(1 / A)` bound on `asymWeightedFStar` and the `Gamma`-controlled `robustBound` when `|Ctilde| ≠
-   |C₁|`.
+2. **Cluster merge under addition or removal** (`errata_lem_two_merge`, `errata_thm_robust_merge`,
+   `errata_lem_two_remove_merge`, `errata_thm_robust_remove_merge`): adding `x ∉ c` to `c ∈ C₁`
+   when `insert x c ∈ C₁`, or removing `x ∈ c` from `c ∈ C₁` when `c.erase x ∈ C₁`, merges two
+   existing clusters, falsifying both the `O(1 / A)` bound on `asymWeightedFStar` and the
+   `Gamma`-controlled `robustBound` when `|Ctilde| ≠ |C₁|`.
+3. **Empty initial clustering in Lemma 4** (`lem_two_empty_counterexample`): when `C₁ = ∅`,
+   `A = C₁.totalSize = 0` gives `1 / A = 0` under real division while creating `{x}` can shift
+   `asymWeightedFStar` by `1`.
 
 ## Main declarations
 
 - `Papers.arxiv_2602_14855.errata_thm_robust_removal_asymmetry`: removal asymmetry counterexample.
-- `Papers.arxiv_2602_14855.errata_lem_two_merge`: cluster-merge counterexample for
+- `Papers.arxiv_2602_14855.errata_lem_two_merge`: cluster-merge counterexample under addition for
   $\hat{F}^*_w$.
-- `Papers.arxiv_2602_14855.errata_thm_robust_merge`: cluster-merge counterexample for $F^*_{wo}$.
+- `Papers.arxiv_2602_14855.errata_thm_robust_merge`: cluster-merge counterexample under addition for
+  $F^*_{wo}$.
+- `Papers.arxiv_2602_14855.errata_lem_two_remove_merge`: cluster-merge counterexample under
+  removal for $\hat{F}^*_w$.
+- `Papers.arxiv_2602_14855.errata_thm_robust_remove_merge`: cluster-merge counterexample under
+  removal for $F^*_{wo}$.
+- `Papers.arxiv_2602_14855.lem_two_empty_counterexample`: empty-clustering ($A = 0$) necessity
+  witness for Lemma 4.
 
 ## Source correspondence
 
@@ -55,11 +66,11 @@ the exact necessity of the side conditions added to the robustness bounds in `Ro
 
 ## Formalization notes
 
-All three declarations correspond directly to the boundary-condition clarifications documented in
+All declarations correspond directly to the boundary-condition clarifications documented in
 `Papers/arxiv_2602_14855/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_14855
 
@@ -533,6 +544,111 @@ private lemma exists_merge_param (K : ℝ) : ∃ m : ℕ, 0 < m ∧ 12 * max K 0
   obtain ⟨m₀, hm₀⟩ := exists_nat_gt (12 * max K 0)
   exact ⟨m₀ + 1, Nat.succ_pos m₀, lt_trans hm₀ (by exact_mod_cast Nat.lt_succ_self m₀)⟩
 
+private lemma mergeBig_erase_mergeX (m : ℕ) :
+    (mergeBig m).erase (mergeX m) = mergeSmall m :=
+  Finset.erase_insert (mergeX_notMem_mergeSmall m)
+
+private lemma mergeSmall_nonempty {m : ℕ} (hm : 0 < m) : (mergeSmall m).Nonempty :=
+  ⟨mergeSmallEmb m ⟨0, hm⟩, Finset.mem_map.mpr ⟨⟨0, hm⟩, Finset.mem_univ _, rfl⟩⟩
+
+private lemma merge_clusters_remove_tilde {m : ℕ} (hm : 0 < m)
+    (hce : ((mergeBig m).erase (mergeX m)).Nonempty) :
+    (removeFromCluster (mergeC₁ hm) (mergeBig m) (mergeX m) hce).clusters =
+      {mergeSmall m, mergeOther m} := by
+  ext d; simp only [← Clustering.mem_iff, mem_removeFromCluster_iff hce]
+  rw [mergeBig_erase_mergeX]
+  simp only [Clustering.mem_iff, mergeC₁, Finset.mem_insert, Finset.mem_singleton]
+  exact ⟨fun h ↦ h.elim Or.inl (fun ⟨hne, h1⟩ ↦
+      h1.elim Or.inl (fun h2 ↦ h2.elim (absurd · hne) Or.inr)),
+    fun h ↦ h.elim Or.inl (fun h2 ↦ Or.inr ⟨h2 ▸ (mergeBig_ne_mergeOther m).symm,
+      Or.inr (Or.inr h2)⟩)⟩
+
+private lemma merge_remove_outliers {m : ℕ} (hm : 0 < m)
+    (hce : ((mergeBig m).erase (mergeX m)).Nonempty) :
+    (removeFromCluster (mergeC₁ hm) (mergeBig m) (mergeX m) hce).outliers = {mergeX m} := by
+  ext i
+  have hcl := merge_clusters_remove_tilde hm hce
+  have hmem : ∀ c, c ∈ removeFromCluster (mergeC₁ hm) (mergeBig m) (mergeX m) hce ↔
+      c = mergeSmall m ∨ c = mergeOther m := by
+    intro c; rw [Clustering.mem_iff, hcl, Finset.mem_insert, Finset.mem_singleton]
+  rw [Clustering.mem_outliers_iff, Finset.mem_singleton]
+  constructor
+  · intro hi
+    by_contra hne
+    have hval : i.val ≠ m := fun hv ↦ hne (Fin.ext hv)
+    rcases lt_or_gt_of_ne hval with hlt | hgt
+    · exact hi (mergeSmall m) ((hmem _).mpr (Or.inl rfl))
+        (Finset.mem_map.mpr ⟨⟨i.val, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩)
+    · exact hi (mergeOther m) ((hmem _).mpr (Or.inr rfl))
+        (Finset.mem_map.mpr ⟨⟨i.val - (m + 1), by omega⟩, Finset.mem_univ _,
+          Fin.ext (by rw [mergeOtherEmb_val]; dsimp; omega)⟩)
+  · rintro rfl c hc
+    rcases (hmem c).mp hc with rfl | rfl
+    · exact mergeX_notMem_mergeSmall m
+    · exact mergeX_notMem_mergeOther m
+
+private lemma merge_asymWeighted_C₁ {m : ℕ} (hm : 0 < m) :
+    asymWeightedFStar (mergeC₁ hm) (mergeC₂ hm) = (m : ℝ) / (3 * (m : ℝ) + 1) := by
+  have hs0 : fStar (mergeSmall m) (mergeOther m) = 0 := by
+    rw [fStar_eq_zero_iff, Finset.disjoint_left]; intro i h1 h2
+    have := mergeSmall_lt h1; have := mergeOther_gt h2; omega
+  have hb0 : fStar (mergeBig m) (mergeOther m) = 0 := by
+    rw [fStar_eq_zero_iff, Finset.disjoint_left]; intro i h1 h2
+    have := mergeBig_le h1; have := mergeOther_gt h2; omega
+  have h1 : mergeSmall m ∉ ({mergeBig m, mergeOther m} : Finset _) := by
+    simp [mergeSmall_ne_mergeBig, mergeSmall_ne_mergeOther hm]
+  have h2 : mergeBig m ∉ ({mergeOther m} : Finset _) := by simp [mergeBig_ne_mergeOther]
+  have hts1 : (mergeC₁ hm).totalSize = 3 * m + 1 := by
+    rw [Clustering.totalSize_def]
+    change (({mergeSmall m, mergeBig m, mergeOther m} : Finset _).sum Finset.card) = _
+    rw [Finset.sum_insert h1, Finset.sum_insert h2, Finset.sum_singleton,
+      card_mergeSmall, card_mergeBig, card_mergeOther]; ring
+  have hcms_o : clusterMatchScore (mergeOther m) (mergeC₂ hm) = 1 :=
+    clusterMatchScore_eq_one_iff.mpr ⟨mergeOther_nonempty hm, by simp [Clustering.mem_iff, mergeC₂]⟩
+  rw [asymWeightedFStar_def, hts1]
+  change (({mergeSmall m, mergeBig m, mergeOther m} : Finset _).sum _) = _
+  rw [Finset.sum_insert h1, Finset.sum_insert h2, Finset.sum_singleton,
+    show clusterMatchScore (mergeSmall m) (mergeC₂ hm) = 0 by
+      rw [clusterMatchScore_def]; split_ifs <;> simp [mergeC₂, hs0],
+    show clusterMatchScore (mergeBig m) (mergeC₂ hm) = 0 by
+      rw [clusterMatchScore_def]; split_ifs <;> simp [mergeC₂, hb0],
+    hcms_o, card_mergeOther]; push_cast; ring
+
+private lemma merge_asymWeighted_remove_tilde {m : ℕ} (hm : 0 < m)
+    (hce : ((mergeBig m).erase (mergeX m)).Nonempty) :
+    asymWeightedFStar (removeFromCluster (mergeC₁ hm) (mergeBig m) (mergeX m) hce)
+      (mergeC₂ hm) = 1 / 2 := by
+  have hs0 : fStar (mergeSmall m) (mergeOther m) = 0 := by
+    rw [fStar_eq_zero_iff, Finset.disjoint_left]; intro i h1 h2
+    have := mergeSmall_lt h1; have := mergeOther_gt h2; omega
+  have h12 : mergeSmall m ∉ ({mergeOther m} : Finset _) := by
+    simp [mergeSmall_ne_mergeOther hm]
+  have hts : (removeFromCluster (mergeC₁ hm) (mergeBig m) (mergeX m) hce).totalSize = 2 * m := by
+    rw [Clustering.totalSize_def, merge_clusters_remove_tilde hm hce, Finset.sum_insert h12,
+      Finset.sum_singleton, card_mergeSmall, card_mergeOther]; ring
+  have hcms_o : clusterMatchScore (mergeOther m) (mergeC₂ hm) = 1 :=
+    clusterMatchScore_eq_one_iff.mpr ⟨mergeOther_nonempty hm, by simp [Clustering.mem_iff, mergeC₂]⟩
+  rw [asymWeightedFStar_def, hts, merge_clusters_remove_tilde hm hce, Finset.sum_insert h12,
+    Finset.sum_singleton,
+    show clusterMatchScore (mergeSmall m) (mergeC₂ hm) = 0 by
+      rw [clusterMatchScore_def]; split_ifs <;> simp [mergeC₂, hs0],
+    hcms_o, card_mergeOther]
+  have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr hm
+  push_cast; field_simp; ring
+
+private lemma merge_diff_asymWeighted_remove_low {m : ℕ} (hm : 0 < m)
+    (hce : ((mergeBig m).erase (mergeX m)).Nonempty) :
+    (1 / 12 : ℝ) ≤ |asymWeightedFStar (mergeC₁ hm) (mergeC₂ hm) -
+      asymWeightedFStar (removeFromCluster (mergeC₁ hm) (mergeBig m) (mergeX m) hce)
+        (mergeC₂ hm)| := by
+  rw [merge_asymWeighted_C₁ hm, merge_asymWeighted_remove_tilde hm hce, abs_sub_comm]
+  have hm1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
+  have hpos : 0 < 2 * (3 * (m : ℝ) + 1) := by positivity
+  rw [show (1 / 2 : ℝ) - (m : ℝ) / (3 * (m : ℝ) + 1) =
+    ((m : ℝ) + 1) / (2 * (3 * (m : ℝ) + 1)) by field_simp; ring,
+    abs_of_nonneg (by positivity), le_div_iff₀ hpos]
+  linarith
+
 end MergeConstruction
 
 /-- Counterexample showing that the $\mathcal{O}(1/A)$ bound for $\hat{F}^*_w$ fails when adding
@@ -618,5 +734,160 @@ theorem errata_thm_robust_merge :
     linarith
   exact ⟨n, inferInstance, C₁, C₂, c, hc, x, mergeX_notMem_mergeSmall m, hins, hcard_ne,
     hts2, hgamma, lt_of_lt_of_le hlt hlow⟩
+
+/-- Counterexample showing that the $\mathcal{O}(1/A)$ bound for $\hat{F}^*_w$ fails when removing
+`x` causes the modified cluster `c.erase x` to merge with an existing cluster in `C₁`. -/
+theorem errata_lem_two_remove_merge :
+    ∀ K : ℝ, ∃ n : ℕ, ∃ C₁ C₂ : Clustering (Fin n),
+      ∃ c ∈ C₁, ∃ x ∈ c, ∃ hce : (c.erase x).Nonempty,
+        c.erase x ∈ C₁ ∧ 0 < C₁.totalSize ∧
+        K * (1 / (C₁.totalSize : ℝ)) <
+          |asymWeightedFStar C₁ C₂ - asymWeightedFStar (removeFromCluster C₁ c x hce) C₂| := by
+  intro K; obtain ⟨m, hm_pos, hm_gt⟩ := exists_merge_param K
+  let C₁ := mergeC₁ hm_pos; let C₂ := mergeC₂ hm_pos; let c := mergeBig m; let x := mergeX m
+  have hc : c ∈ C₁ := by simp [Clustering.mem_iff, C₁, mergeC₁, c]
+  have hx : x ∈ c := Finset.mem_insert_self _ _
+  have hce : (c.erase x).Nonempty := by
+    dsimp [c, x]; rw [mergeBig_erase_mergeX]; exact mergeSmall_nonempty hm_pos
+  have hrem : c.erase x ∈ C₁ := by
+    dsimp [c, x]; rw [mergeBig_erase_mergeX]; simp [Clustering.mem_iff, C₁, mergeC₁]
+  have hts_pos : 0 < C₁.totalSize := C₁.totalSize_pos_iff.mpr ⟨c, hc⟩
+  have hts_ge : (m : ℝ) ≤ (C₁.totalSize : ℝ) := by
+    have hcard := C₁.card_le_totalSize (show mergeSmall m ∈ C₁ by
+      simp [Clustering.mem_iff, C₁, mergeC₁])
+    rw [card_mergeSmall] at hcard; exact_mod_cast hcard
+  have htsR_pos : (0 : ℝ) < (C₁.totalSize : ℝ) := Nat.cast_pos.mpr hts_pos
+  have hlt : K * (1 / (C₁.totalSize : ℝ)) < 1 / 12 := by
+    have hK : K ≤ max K 0 := le_max_left K 0; rw [mul_one_div, div_lt_iff₀ htsR_pos]; linarith
+  exact ⟨2 * m + 1, C₁, C₂, c, hc, x, hx, hce, hrem, hts_pos,
+    lt_of_lt_of_le hlt (merge_diff_asymWeighted_remove_low hm_pos hce)⟩
+
+/-- Counterexample showing that the unguarded theorem fails when removing `x` merges two existing
+clusters in `C₁`, changing `|C₁|` while `Gamma = 0`. -/
+theorem errata_thm_robust_remove_merge :
+    ∀ K : ℝ, ∃ n : ℕ, ∃ _ : NeZero n, ∃ C₁ C₂ : Clustering (Fin n),
+      ∃ c ∈ C₁, ∃ x ∈ c, ∃ hce : (c.erase x).Nonempty,
+        c.erase x ∈ C₁ ∧
+        (removeFromCluster C₁ c x hce).clusters.card ≠ C₁.clusters.card ∧
+        0 < C₂.totalSize ∧ gammaSingleton C₂ x = 0 ∧
+        K * robustBound n (Finset.univ \ C₂.outliers).card C₂.totalSize
+            (gammaSingleton C₂ x) <
+          |fStarWO C₁ C₂ - fStarWO (removeFromCluster C₁ c x hce) C₂| := by
+  intro K; obtain ⟨m, hm_pos, hm_gt⟩ := exists_merge_param K
+  set n : ℕ := 2 * m + 1; have : NeZero n := ⟨by omega⟩
+  let C₁ := mergeC₁ hm_pos; let C₂ := mergeC₂ hm_pos; let c := mergeBig m; let x := mergeX m
+  have hc : c ∈ C₁ := by simp [Clustering.mem_iff, C₁, mergeC₁, c]
+  have hx : x ∈ c := Finset.mem_insert_self _ _
+  have hce : (c.erase x).Nonempty := by
+    dsimp [c, x]; rw [mergeBig_erase_mergeX]; exact mergeSmall_nonempty hm_pos
+  have hrem : c.erase x ∈ C₁ := by
+    dsimp [c, x]; rw [mergeBig_erase_mergeX]; simp [Clustering.mem_iff, C₁, mergeC₁]
+  have hcard_ne : (removeFromCluster C₁ c x hce).clusters.card ≠ C₁.clusters.card := by
+    have h1 : (removeFromCluster C₁ c x hce).clusters.card = 2 := by
+      dsimp [C₁, c, x]
+      rw [merge_clusters_remove_tilde hm_pos hce,
+        Finset.card_pair (mergeSmall_ne_mergeOther hm_pos)]
+    have h2 : C₁.clusters.card = 3 := by
+      dsimp [C₁, mergeC₁]
+      rw [Finset.card_insert_of_notMem (by
+          simp [mergeSmall_ne_mergeBig, mergeSmall_ne_mergeOther hm_pos]),
+        Finset.card_insert_of_notMem (by simp [mergeBig_ne_mergeOther]), Finset.card_singleton]
+    omega
+  have hts2 : 0 < C₂.totalSize := C₂.totalSize_pos_iff.mpr ⟨mergeOther m, by simp [C₂, mergeC₂]⟩
+  have hgamma : gammaSingleton C₂ x = 0 := by
+    rw [gammaSingleton_def, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro d hd; simp only [C₂, mergeC₂, Finset.mem_singleton] at hd; subst hd
+    exact mergeX_notMem_mergeOther m
+  have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (NeZero.pos n)
+  have haw1 : asymFStarWO C₁ C₂ = (m : ℝ) / (3 * (m : ℝ) + 1) := by
+    rw [asymFStarWO_def, merge_outliers_C₁ hm_pos]
+    simp only [Finset.card_empty, Nat.cast_zero, zero_div, zero_mul, Finset.sdiff_empty,
+      Finset.card_univ, Fintype.card_fin, zero_add]
+    rw [div_self (by positivity), one_mul]
+    exact merge_asymWeighted_C₁ hm_pos
+  have haw_tilde : (m : ℝ) / (2 * (m : ℝ) + 1) ≤
+      asymFStarWO (removeFromCluster C₁ c x hce) C₂ := by
+    rw [asymFStarWO_def]
+    have hout : (removeFromCluster C₁ c x hce).outliers = {x} :=
+      merge_remove_outliers hm_pos hce
+    have hsdiff : (Finset.univ \ (removeFromCluster C₁ c x hce).outliers).card = 2 * m := by
+      rw [hout, Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ,
+        Fintype.card_fin, Finset.card_singleton]
+      omega
+    have ht1 : 0 ≤ (((removeFromCluster C₁ c x hce).outliers.card : ℝ) / (n : ℝ)) *
+        fStar (removeFromCluster C₁ c x hce).outliers C₂.outliers :=
+      mul_nonneg (by positivity) (fStar_nonneg _ _)
+    have hw : asymWeightedFStar (removeFromCluster C₁ c x hce) C₂ = 1 / 2 :=
+      merge_asymWeighted_remove_tilde hm_pos hce
+    rw [hsdiff, hw, Fintype.card_fin]
+    have hmul : (((2 * m : ℕ) : ℝ) / (n : ℝ)) * (1 / 2 : ℝ) =
+        (m : ℝ) / (2 * (m : ℝ) + 1) := by
+      have hn_eq : (n : ℝ) = 2 * (m : ℝ) + 1 := by exact_mod_cast rfl
+      push_cast; rw [hn_eq]; ring
+    linarith
+  have haw_right : asymFStarWO C₂ C₁ ≤ asymFStarWO C₂ (removeFromCluster C₁ c x hce) := by
+    have heq_w : asymWeightedFStar C₂ C₁ =
+        asymWeightedFStar C₂ (removeFromCluster C₁ c x hce) := by
+      rw [asymWeightedFStar_def, asymWeightedFStar_def]
+      change (({mergeOther m} : Finset _).sum _) = (({mergeOther m} : Finset _).sum _)
+      rw [Finset.sum_singleton, Finset.sum_singleton,
+        clusterMatchScore_eq_one_iff.mpr ⟨mergeOther_nonempty hm_pos,
+          by simp [Clustering.mem_iff, C₁, mergeC₁]⟩,
+        clusterMatchScore_eq_one_iff.mpr ⟨mergeOther_nonempty hm_pos, by
+          rw [Clustering.mem_iff]; dsimp [C₁, c, x]
+          rw [merge_clusters_remove_tilde hm_pos hce]; simp⟩]
+    rw [asymFStarWO_def, asymFStarWO_def, merge_outliers_C₁ hm_pos, fStar_empty_right, mul_zero,
+      zero_add, heq_w]
+    have ht1 : 0 ≤ ((C₂.outliers.card : ℝ) / (Fintype.card (Fin n) : ℝ)) *
+        fStar C₂.outliers (removeFromCluster C₁ c x hce).outliers :=
+      mul_nonneg (by positivity) (fStar_nonneg _ _)
+    linarith
+  have hdiff_left : (1 / 12 : ℝ) ≤
+      asymFStarWO (removeFromCluster C₁ c x hce) C₂ - asymFStarWO C₁ C₂ := by
+    have hgap : (1 / 12 : ℝ) ≤
+        (m : ℝ) / (2 * (m : ℝ) + 1) - (m : ℝ) / (3 * (m : ℝ) + 1) := by
+      have hm1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm_pos
+      have hpos : 0 < (2 * (m : ℝ) + 1) * (3 * (m : ℝ) + 1) := by positivity
+      rw [show (m : ℝ) / (2 * (m : ℝ) + 1) - (m : ℝ) / (3 * (m : ℝ) + 1) =
+        (m : ℝ) ^ 2 / ((2 * (m : ℝ) + 1) * (3 * (m : ℝ) + 1)) by field_simp; ring,
+        le_div_iff₀ hpos]
+      nlinarith
+    linarith
+  have hlow : (1 / 24 : ℝ) ≤
+      |fStarWO C₁ C₂ - fStarWO (removeFromCluster C₁ c x hce) C₂| := by
+    have hf : (1 / 24 : ℝ) ≤
+        fStarWO (removeFromCluster C₁ c x hce) C₂ - fStarWO C₁ C₂ := by
+      rw [fStarWO_def, fStarWO_def]; linarith
+    rw [abs_sub_comm]; exact le_trans hf (le_abs_self _)
+  have hlt : K * robustBound n (Finset.univ \ C₂.outliers).card C₂.totalSize
+      (gammaSingleton C₂ x) < 1 / 24 := by
+    simp only [robustBound_def, hgamma, Nat.cast_zero, mul_zero, zero_div, max_eq_left zero_le_one,
+      mul_one, mul_one_div]; rw [div_lt_iff₀ hn_pos]
+    have hK : K ≤ max K 0 := le_max_left K 0
+    have hn_eq : (n : ℝ) = 2 * (m : ℝ) + 1 := by exact_mod_cast rfl
+    linarith
+  exact ⟨n, inferInstance, C₁, C₂, c, hc, x, hx, hce, hrem, hcard_ne,
+    hts2, hgamma, lt_of_lt_of_le hlt hlow⟩
+
+/-- Necessity witness for the `C₁.clusters.Nonempty` (`A > 0`) guard in Lemma 4 (`lem:two`):
+when `C₁ = ∅`, `A = C₁.totalSize = 0` gives `1 / A = 0` under Lean's totalized real division while
+creating a singleton cluster `{x}` changes $\hat{F}^*_w$ by `1`. -/
+theorem lem_two_empty_counterexample :
+    ∀ K : ℝ, ∃ C₂ : Clustering (Fin 2), ∃ x : Fin 2,
+      {x} ∉ (∅ : Clustering (Fin 2)) ∧
+      K * (1 / ((∅ : Clustering (Fin 2)).totalSize : ℝ)) <
+        |asymWeightedFStar (∅ : Clustering (Fin 2)) C₂ -
+          asymWeightedFStar (addSingletonCluster (∅ : Clustering (Fin 2)) x) C₂| := by
+  intro K
+  let C₂ : Clustering (Fin 2) := Clustering.singleton {0} (Finset.singleton_nonempty 0)
+  have haw : asymWeightedFStar (addSingletonCluster (∅ : Clustering (Fin 2)) 0) C₂ = 1 := by
+    have heq : addSingletonCluster (∅ : Clustering (Fin 2)) 0 = C₂ := by
+      ext c; simp [← Clustering.mem_iff, C₂]
+    rw [heq]
+    exact asymWeightedFStar_self (by simp [C₂, Clustering.clusters_singleton])
+  refine ⟨C₂, 0, Clustering.notMem_empty _, ?_⟩
+  rw [Clustering.totalSize_empty, Nat.cast_zero, div_zero, mul_zero,
+    asymWeightedFStar_empty_left, haw]
+  norm_num
 
 end Papers.arxiv_2602_14855

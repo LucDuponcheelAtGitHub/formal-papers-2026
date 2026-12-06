@@ -11,11 +11,17 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Analysis.Fourier.MaternKernel
+public import PaperLib.Probability.BrownianMotion.Integrated
+public import PaperLib.Probability.StochasticProcess.ProjectiveLimit.Gaussian
 public import Papers.arxiv_2601_00284.SimulationModels
+public import Papers.arxiv_2601_00284.UniversalApproximation
+public import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.Basic
 
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
+import TauCeti.Analysis.InnerProductSpace.OrthogonalFamily
 import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.MinMax
 
 /-!
@@ -24,8 +30,8 @@ import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.MinMax
 Formalizes Brownian sheet, integrated Brownian sheet (`ProbabilityTheory.integratedBrownian`),
 and Matérn (`Real.maternCorrelation`, `Real.maternSpectralDensity`) covariance kernels on
 $[0, 1]^d$, plus the concrete infinite-dimensional Gaussian FAR(1) witness `witnessFAR1`
-(`spectral_NN.tex`: , L912–946, 972–973; , ,
-). Source discrepancies: None.
+(`spectral_NN.tex`, Section 5, lines 912–946, 972–973; Assumptions 2.1, 3.1, and 3.3).
+Source discrepancies: None.
 -/
 
 public section
@@ -223,7 +229,7 @@ private theorem norm_unitCubeKernelL2QQ_pos {d : ℕ} {K : Euc d → Euc d → �
       )).ne') (ae_iff.mp (hae.symm.trans (Lp.coeFn_zero ℂ 2 (μQQ d)))))
 
 /-! ### Section 2: Brownian Sheet Covariance Kernel -/
-/-- **Brownian sheet covariance kernel** (, L940):
+/-- **Brownian sheet covariance kernel** (`spectral_NN.tex`, line 940):
 $c_0^Z(u, v) = \prod_{i=1}^d \min(u_i, v_i)$. -/
 noncomputable def brownianSheetCov (d : ℕ) (u v : EuclideanDomain d) : ℝ :=
   ∏ i : Fin d, min (u.ofLp i) (v.ofLp i)
@@ -244,12 +250,18 @@ noncomputable def brownianSheetKernelL2QQ (d : ℕ) : L2QQ (unitCubeDomain d) :=
 theorem coeFn_brownianSheetKernelL2QQ (d : ℕ) : ⇑(brownianSheetKernelL2QQ d) =ᵐ[
     (qMeasure (unitCubeDomain d)).prod (qMeasure (unitCubeDomain d))]
     fun p ↦ (brownianSheetCov d p.1 p.2 : ℂ) := coeFn_unitCubeKernelL2QQ _ _
-/-- The Brownian sheet kernel on $[0, 1]^d$ is a positive-semidefinite covariance kernel. -/
-theorem isCovarianceKernel_brownianSheetCov (d : ℕ) : IsCovarianceKernel
+private theorem isCovarianceKernel_brownianSheetCov_aux (d : ℕ) : IsCovarianceKernel
     (fun u v : unitCubeDomain d ↦ brownianSheetCov d u.1 v.1) := fun I ↦ by
   simp only [brownianSheetCov_apply]; exact TauCeti.posSemidef_schur_finset_prod
     (𝕜 := ℝ) (s := Finset.univ) fun i _ ↦ (isCovarianceKernel_min.comp fun u :
       unitCubeDomain d ↦ ⟨u.1.ofLp i, (mem_unitCubeDomain_iff.mp u.2 i).1⟩) I
+
+/-- The Brownian sheet kernel on $[0, 1]^d$ is a positive-semidefinite covariance kernel. -/
+theorem isCovarianceKernel_brownianSheetCov (d : ℕ) : IsCovarianceKernel
+    (fun u v : unitCubeDomain d ↦ brownianSheetCov d u.1 v.1) := by
+  intro I
+  have hpsd := isCovarianceKernel_brownianSheetCov_aux d I
+  exact hpsd
 /-- The Brownian sheet $L^2([0, 1]^d \times [0, 1]^d)$ kernel is non-negative definite. -/
 theorem isNonnegDefiniteKernel_brownianSheetKernel (d : ℕ) :
     IsNonnegDefiniteKernel (brownianSheetKernelL2QQ d) := by
@@ -271,7 +283,7 @@ theorem norm_brownianSheetKernelL2QQ_pos (d : ℕ) : 0 < ‖brownianSheetKernelL
   norm_unitCubeKernelL2QQ_pos (continuous_brownianSheetCov d).continuousOn <| by simp
 
 /-! ### Section 3: Integrated Brownian Sheet Covariance Kernel -/
-/-- 1D integrated Brownian motion covariance kernel (, L941–942):
+/-- 1D integrated Brownian motion covariance kernel (`spectral_NN.tex`, lines 941–942):
 $c_{\mathrm{ibm}}(u, v) = \frac{1}{6} \min(u, v)^2 (3\max(u, v) - \min(u, v))$. -/
 noncomputable def integratedBrownianCov1D (u v : ℝ) : ℝ :=
   (min u v) ^ 2 * (3 * max u v - min u v) / 6
@@ -300,7 +312,7 @@ private lemma intervalIntegral_min_of_le {u v : ℝ} (hu : 0 ≤ u) (huv : u ≤
         (g := fun _ ↦ s) fun t ht ↦ min_eq_left (Set.uIcc_of_le (hs.2.trans huv) ▸ ht).1,
       integral_id, intervalIntegral.integral_const, smul_eq_mul]; ring
   rw [intervalIntegral.integral_congr hinner, integral_quad_zero_to]; ring
-/-- Double-integral characterization (, L941):
+/-- Double-integral characterization (`spectral_NN.tex`, line 941):
 $c_{\mathrm{ibm}}(u, v) = \int_0^u \int_0^v \min(s, t)\,dt\,ds$ for $u, v \ge 0$. -/
 theorem integratedBrownianCov1D_eq_double_integral {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) :
     integratedBrownianCov1D u v = ∫ s in (0 : ℝ)..u, ∫ t in (0 : ℝ)..v, min s t := by
@@ -325,12 +337,12 @@ theorem integratedBrownianCov1D_eq_covariance_integratedBrownian {Ω : Type*}
     (s t : ℝ≥0) : integratedBrownianCov1D s t =
       cov[integratedBrownian B s, integratedBrownian B t; P] :=
   (hB.covariance_integratedBrownian s t).symm
-/-- Piecewise closed form (, commented L942):
+/-- Piecewise closed form (`spectral_NN.tex`, commented line 942):
 $c_{\mathrm{ibm}}(u, v) = \frac{u^2}{2}\left(v - \frac{u}{3}\right)$ for $u \le v$. -/
 theorem integratedBrownianCov1D_eq_piecewise {u v : ℝ} (huv : u ≤ v) :
     integratedBrownianCov1D u v = (u ^ 2 / 2) * (v - u / 3) := by
   rw [integratedBrownianCov1D_apply, min_eq_left huv, max_eq_right huv]; ring
-/-- **Integrated Brownian sheet covariance kernel** (, L941):
+/-- **Integrated Brownian sheet covariance kernel** (`spectral_NN.tex`, line 941):
 $c_0^Z(u, v) = \prod_{i=1}^d c_{\mathrm{ibm}}(u_i, v_i)$. -/
 noncomputable def integratedBrownianSheetCov (d : ℕ) (u v : EuclideanDomain d) : ℝ :=
   ∏ i : Fin d, integratedBrownianCov1D (u.ofLp i) (v.ofLp i)
@@ -399,7 +411,7 @@ theorem norm_integratedBrownianSheetKernelL2QQ_pos (d : ℕ) :
   simp only [integratedBrownianSheetCov_apply, integratedBrownianCov1D_apply]; norm_num
 
 /-! ### Section 4: Matérn Covariance Kernel -/
-/-- **Matérn covariance kernel** (, L943):
+/-- **Matérn covariance kernel** (`spectral_NN.tex`, line 943):
 $c_0^Z(u, v) = \frac{2^{1-\nu}}{\Gamma(\nu)} (\sqrt{2\nu}\|u - v\|_d)^\nu
 K_\nu(\sqrt{2\nu}\|u - v\|_d)$. -/
 noncomputable def maternCov (d : ℕ) (ν : ℝ) (u v : EuclideanDomain d) : ℝ :=
@@ -872,11 +884,11 @@ theorem hasGaussianLaw_cosineMode_witnessWhiteNoise (t : ℤ) (m : ℕ) :
     rcases eq_or_ne k m with rfl | hkm; · simp [orthonormal_cosineMode.1 k]
     · simp [hkm, orthonormal_cosineMode.2 (Ne.symm hkm)]
   rw [hcoord, Complex.ofReal_re]
-/-- **Joint Intended-Domain Non-Vacuity Witness** (, L305–311, 550–555,
+/-- **Joint Intended-Domain Non-Vacuity Witness** (`spectral_NN.tex`, lines 305–311, 550–555,
 673–679, 912–946, 972–973):
-`witnessFAR1 (1 / 2)` on $[0, 1]$ satisfies weak stationarity, real-valuedness, Assumption 1
-(`SummableAutocovKernel`), Assumption 2 (`HasUniversalApprox` for `Real.sigmoid`), Assumption 4
-( for $\alpha \in (0, 1]$), positive $L^2$ variance, positive singular values at
+`witnessFAR1 (1 / 2)` on $[0, 1]$ satisfies weak stationarity, real-valuedness, Assumption 2.1
+(`SummableAutocovKernel`), Assumption 3.1 (`HasUniversalApprox` for `Real.sigmoid`), Assumption 3.3
+(for $\alpha \in (0, 1]$), positive $L^2$ variance, positive singular values at
 every frequency $\theta$ and mode $m$, and infinite dimensionality of $L^2([0, 1])$. -/
 theorem exists_joint_nonvacuity_far1_witness :
     let Q := unitCubeDomain 1; let P := witnessFAR1 (1 / 2) (by norm_num)

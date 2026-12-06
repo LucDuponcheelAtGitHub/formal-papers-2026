@@ -90,7 +90,7 @@ Decomposition (WEDMD) from Sections 2.3 and 3 of Christopher W. Curtis and David
 ## Source correspondence
 
 - `main.tex` (`arXiv:2607.25950v1`):
-  - Section 2.3 (`\label{sec:linear}`, lines 384–401): `itoKolmogorovGen`,
+  - Section 2.3 (Analysis of Linear Systems, lines 384–401): `itoKolmogorovGen`,
     `itoKolmogorovGen_eq_fderiv_add_trace`, `itoKolmogorovGen_eq_fderiv_add_div`,
     `hessianMatrix_coord`, `itoKolmogorovGen_coord`, `hessianMatrix_affine`,
     `itoKolmogorovGen_affine`, `itoKolmogorovGen_isotropic_bivarMonomial_sub_fderiv`.
@@ -107,7 +107,7 @@ Decomposition (WEDMD) from Sections 2.3 and 3 of Christopher W. Curtis and David
     `spectralDirectedDist`, `spectralDirectedDist_eq_directedHausdorffDist`,
     `spectralDirectedDist_eq_zero_iff`, `spectralDirectedDist_triangle`,
     `spectralDirectedDist_add_le`, `spectralDirectedDist_fin_two_asymmetric`.
-  - Section 3.2 (`\label{sec:vanderpol}`, lines 530–581): `vanDerPolVecField`,
+  - Section 3.2 (Van der Pol Oscillator, lines 530–581): `vanDerPolVecField`,
     `vanDerPolVecField_eq_zero_iff`, `vanDerPolJacobianZero`,
     `hasEigenvalue_vanDerPolJacobianZero_iff`, `not_mem_span_bivarMonomialDict_vanDerPol`,
     `itoKolmogorovGen_vanDerPol_bivarMonomial_two_zero_shift`.
@@ -125,7 +125,7 @@ directed triangle inequality (`spectralDirectedDist_triangle`), while failing sy
 when the noisy spectrum has repeated eigenvalues (`spectralDirectedDist_fin_two_asymmetric`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_25950
 
@@ -138,6 +138,7 @@ section BivarMonomial
 
 /-- Row-major linear index equivalence `(l₁, l₂) ↦ (nOrd + 1) * l₁ + l₂` between bivariate
 monomial exponent pairs in `Fin (nOrd + 1) × Fin (nOrd + 1)` and `Fin ((nOrd + 1) ^ 2)`. -/
+@[nolint defsWithUnderscore]
 def bivarMonomialIdxEquiv (nOrd : ℕ) :
     Fin (nOrd + 1) × Fin (nOrd + 1) ≃ Fin ((nOrd + 1) ^ 2) where
   toFun p := ⟨(nOrd + 1) * p.1.1 + p.2.1, by nlinarith [p.1.isLt, p.2.isLt]⟩
@@ -157,36 +158,37 @@ def bivarMonomialIdxEquiv (nOrd : ℕ) :
 /-- Definitional unfolding of `bivarMonomialIdxEquiv` on a pair `p`. -/
 theorem bivarMonomialIdxEquiv_def (nOrd : ℕ) (p : Fin (nOrd + 1) × Fin (nOrd + 1)) :
     bivarMonomialIdxEquiv nOrd p =
-      ⟨(nOrd + 1) * p.1.1 + p.2.1, by nlinarith [p.1.isLt, p.2.isLt]⟩ :=
+      ⟨(nOrd + 1) * p.1.1 + p.2.1, by nlinarith [p.1.isLt, p.2.isLt]⟩ := by
   rfl
 
 @[simp, grind =]
 theorem coe_bivarMonomialIdxEquiv_apply (nOrd : ℕ) (p : Fin (nOrd + 1) × Fin (nOrd + 1)) :
-    (bivarMonomialIdxEquiv nOrd p : ℕ) = (nOrd + 1) * p.1 + p.2 :=
+    (bivarMonomialIdxEquiv nOrd p : ℕ) = (nOrd + 1) * p.1 + p.2 := by
   rfl
 
 @[simp, grind =]
 theorem coe_bivarMonomialIdxEquiv_symm_fst (nOrd : ℕ) (l : Fin ((nOrd + 1) ^ 2)) :
-    (((bivarMonomialIdxEquiv nOrd).symm l).1 : ℕ) = (l : ℕ) / (nOrd + 1) :=
+    (((bivarMonomialIdxEquiv nOrd).symm l).1 : ℕ) = (l : ℕ) / (nOrd + 1) := by
   rfl
 
 @[simp, grind =]
 theorem coe_bivarMonomialIdxEquiv_symm_snd (nOrd : ℕ) (l : Fin ((nOrd + 1) ^ 2)) :
-    (((bivarMonomialIdxEquiv nOrd).symm l).2 : ℕ) = (l : ℕ) % (nOrd + 1) :=
+    (((bivarMonomialIdxEquiv nOrd).symm l).2 : ℕ) = (l : ℕ) % (nOrd + 1) := by
   rfl
 
 /-- Bivariate monomial observable `x ↦ (x 0) ^ l₁ * (x 1) ^ l₂` on `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 def bivarMonomial (l₁ l₂ : ℕ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (x 0) ^ l₁ * (x 1) ^ l₂
 
 /-- Definitional unfolding of `bivarMonomial`. -/
 theorem bivarMonomial_def (l₁ l₂ : ℕ) (x : EuclideanSpace ℝ (Fin 2)) :
-    bivarMonomial l₁ l₂ x = (x 0) ^ l₁ * (x 1) ^ l₂ :=
+    bivarMonomial l₁ l₂ x = (x 0) ^ l₁ * (x 1) ^ l₂ := by
   rfl
 
 @[simp, grind =]
 theorem bivarMonomial_apply (l₁ l₂ : ℕ) (x : EuclideanSpace ℝ (Fin 2)) :
-    bivarMonomial l₁ l₂ x = (x 0) ^ l₁ * (x 1) ^ l₂ :=
+    bivarMonomial l₁ l₂ x = (x 0) ^ l₁ * (x 1) ^ l₂ := by
   rfl
 
 /-- The degree-`(0, 0)` bivariate monomial evaluates to `1` everywhere. -/
@@ -196,6 +198,7 @@ theorem bivarMonomial_zero_zero (x : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Finite bivariate monomial observable dictionary of coordinate order at most `nOrd`, indexed by
 `Fin ((nOrd + 1) ^ 2)` via `bivarMonomialIdxEquiv`. -/
+@[nolint defsWithUnderscore]
 def bivarMonomialDict (nOrd : ℕ) (x : EuclideanSpace ℝ (Fin 2))
     (idx : Fin ((nOrd + 1) ^ 2)) : ℝ :=
   let p := (bivarMonomialIdxEquiv nOrd).symm idx
@@ -206,7 +209,7 @@ theorem bivarMonomialDict_def (nOrd : ℕ) (x : EuclideanSpace ℝ (Fin 2))
     (idx : Fin ((nOrd + 1) ^ 2)) :
     bivarMonomialDict nOrd x idx =
       bivarMonomial ((bivarMonomialIdxEquiv nOrd).symm idx).1
-        ((bivarMonomialIdxEquiv nOrd).symm idx).2 x :=
+        ((bivarMonomialIdxEquiv nOrd).symm idx).2 x := by
   rfl
 
 @[simp, grind =]
@@ -214,7 +217,7 @@ theorem bivarMonomialDict_apply (nOrd : ℕ) (x : EuclideanSpace ℝ (Fin 2))
     (idx : Fin ((nOrd + 1) ^ 2)) :
     bivarMonomialDict nOrd x idx =
       (x 0) ^ (((bivarMonomialIdxEquiv nOrd).symm idx).1 : ℕ) *
-        (x 1) ^ (((bivarMonomialIdxEquiv nOrd).symm idx).2 : ℕ) :=
+        (x 1) ^ (((bivarMonomialIdxEquiv nOrd).symm idx).2 : ℕ) := by
   rfl
 
 /-- Evaluating `bivarMonomialDict nOrd x` at `bivarMonomialIdxEquiv nOrd p` recovers
@@ -226,6 +229,7 @@ theorem bivarMonomialDict_bivarMonomialIdxEquiv (nOrd : ℕ) (x : EuclideanSpace
   simp
 
 /-- Complex-valued lift of `bivarMonomialDict` for complex Koopman modal expansions. -/
+@[nolint defsWithUnderscore]
 def bivarMonomialDictComplex (nOrd : ℕ) (x : EuclideanSpace ℝ (Fin 2))
     (idx : Fin ((nOrd + 1) ^ 2)) : ℂ :=
   (bivarMonomialDict nOrd x idx : ℂ)
@@ -233,7 +237,7 @@ def bivarMonomialDictComplex (nOrd : ℕ) (x : EuclideanSpace ℝ (Fin 2))
 /-- Definitional unfolding of `bivarMonomialDictComplex`. -/
 theorem bivarMonomialDictComplex_def (nOrd : ℕ) (x : EuclideanSpace ℝ (Fin 2))
     (idx : Fin ((nOrd + 1) ^ 2)) :
-    bivarMonomialDictComplex nOrd x idx = (bivarMonomialDict nOrd x idx : ℂ) :=
+    bivarMonomialDictComplex nOrd x idx = (bivarMonomialDict nOrd x idx : ℂ) := by
   rfl
 
 @[simp, grind =]
@@ -434,23 +438,24 @@ section DampedDuffing
 
 /-- Vector field of the damped Duffing oscillator `(y₁, -y₀ + y₀³ / 6 - μ y₁)` on
 `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dampedDuffingVecField (μ : ℝ)
     (y : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   toLp 2 ![y 1, -y 0 + (y 0) ^ 3 / 6 - μ * y 1]
 
 /-- Definitional unfolding of `dampedDuffingVecField`. -/
 theorem dampedDuffingVecField_def (μ : ℝ) (y : EuclideanSpace ℝ (Fin 2)) :
-    dampedDuffingVecField μ y = toLp 2 ![y 1, -y 0 + (y 0) ^ 3 / 6 - μ * y 1] :=
+    dampedDuffingVecField μ y = toLp 2 ![y 1, -y 0 + (y 0) ^ 3 / 6 - μ * y 1] := by
   rfl
 
 @[simp, grind =]
 theorem dampedDuffingVecField_apply_zero (μ : ℝ) (y : EuclideanSpace ℝ (Fin 2)) :
-    dampedDuffingVecField μ y 0 = y 1 :=
+    dampedDuffingVecField μ y 0 = y 1 := by
   rfl
 
 @[simp, grind =]
 theorem dampedDuffingVecField_apply_one (μ : ℝ) (y : EuclideanSpace ℝ (Fin 2)) :
-    dampedDuffingVecField μ y 1 = -y 0 + (y 0) ^ 3 / 6 - μ * y 1 :=
+    dampedDuffingVecField μ y 1 = -y 0 + (y 0) ^ 3 / 6 - μ * y 1 := by
   rfl
 
 /-- The damped Duffing vector field is real-analytic (`ContDiff ℝ ⊤`) for every damping `μ : ℝ`. -/
@@ -517,6 +522,7 @@ theorem fderiv_dampedDuffingVecField_zero (μ : ℝ) (v : EuclideanSpace ℝ (Fi
 
 /-- Jacobian matrix of `dampedDuffingVecField μ` at the equilibrium `0` in the standard orthonormal
 basis of `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dampedDuffingJacobianZero (μ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   LinearMap.toMatrix (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
     (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
@@ -527,7 +533,7 @@ theorem dampedDuffingJacobianZero_def (μ : ℝ) :
     dampedDuffingJacobianZero μ =
       LinearMap.toMatrix (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
         (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
-        (fderiv ℝ (dampedDuffingVecField μ) 0).toLinearMap :=
+        (fderiv ℝ (dampedDuffingVecField μ) 0).toLinearMap := by
   rfl
 
 /-- Explicit `2 × 2` matrix representation `![![0, 1], ![-1, -μ]]` of the damped Duffing Jacobian
@@ -589,17 +595,18 @@ theorem re_eigenvalue_dampedDuffingJacobianZero_one_tenth_neg {lam : ℂ}
   exact ⟨by linarith, hneg⟩
 
 /-- Mechanical energy `(y 1) ^ 2 / 2 + (y 0) ^ 2 / 2 - (y 0) ^ 4 / 24` of the Duffing oscillator. -/
+@[nolint defsWithUnderscore]
 noncomputable def dampedDuffingEnergy (y : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (y 1) ^ 2 / 2 + (y 0) ^ 2 / 2 - (y 0) ^ 4 / 24
 
 /-- Definitional unfolding of `dampedDuffingEnergy`. -/
 theorem dampedDuffingEnergy_def (y : EuclideanSpace ℝ (Fin 2)) :
-    dampedDuffingEnergy y = (y 1) ^ 2 / 2 + (y 0) ^ 2 / 2 - (y 0) ^ 4 / 24 :=
+    dampedDuffingEnergy y = (y 1) ^ 2 / 2 + (y 0) ^ 2 / 2 - (y 0) ^ 4 / 24 := by
   rfl
 
 @[simp, grind =]
 theorem dampedDuffingEnergy_apply (y : EuclideanSpace ℝ (Fin 2)) :
-    dampedDuffingEnergy y = (y 1) ^ 2 / 2 + (y 0) ^ 2 / 2 - (y 0) ^ 4 / 24 :=
+    dampedDuffingEnergy y = (y 1) ^ 2 / 2 + (y 0) ^ 2 / 2 - (y 0) ^ 4 / 24 := by
   rfl
 
 /-- `dampedDuffingEnergy` is real-analytic (`ContDiff ℝ ⊤`). -/
@@ -703,23 +710,24 @@ section VanDerPol
 
 /-- Vector field of the Van der Pol oscillator `(y₁, μ * (1 - y₀²) * y₁ - y₀)` on
 `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def vanDerPolVecField (μ : ℝ)
     (y : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   toLp 2 ![y 1, μ * (1 - (y 0) ^ 2) * y 1 - y 0]
 
 /-- Definitional unfolding of `vanDerPolVecField`. -/
 theorem vanDerPolVecField_def (μ : ℝ) (y : EuclideanSpace ℝ (Fin 2)) :
-    vanDerPolVecField μ y = toLp 2 ![y 1, μ * (1 - (y 0) ^ 2) * y 1 - y 0] :=
+    vanDerPolVecField μ y = toLp 2 ![y 1, μ * (1 - (y 0) ^ 2) * y 1 - y 0] := by
   rfl
 
 @[simp, grind =]
 theorem vanDerPolVecField_apply_zero (μ : ℝ) (y : EuclideanSpace ℝ (Fin 2)) :
-    vanDerPolVecField μ y 0 = y 1 :=
+    vanDerPolVecField μ y 0 = y 1 := by
   rfl
 
 @[simp, grind =]
 theorem vanDerPolVecField_apply_one (μ : ℝ) (y : EuclideanSpace ℝ (Fin 2)) :
-    vanDerPolVecField μ y 1 = μ * (1 - (y 0) ^ 2) * y 1 - y 0 :=
+    vanDerPolVecField μ y 1 = μ * (1 - (y 0) ^ 2) * y 1 - y 0 := by
   rfl
 
 /-- The Van der Pol vector field is real-analytic (`ContDiff ℝ ⊤`) for every `μ : ℝ`. -/
@@ -776,6 +784,7 @@ theorem fderiv_vanDerPolVecField_zero (μ : ℝ) (v : EuclideanSpace ℝ (Fin 2)
 
 /-- Jacobian matrix of `vanDerPolVecField μ` at the origin `0` in the standard orthonormal basis
 of `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def vanDerPolJacobianZero (μ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   LinearMap.toMatrix (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
     (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
@@ -786,7 +795,7 @@ theorem vanDerPolJacobianZero_def (μ : ℝ) :
     vanDerPolJacobianZero μ =
       LinearMap.toMatrix (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
         (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
-        (fderiv ℝ (vanDerPolVecField μ) 0).toLinearMap :=
+        (fderiv ℝ (vanDerPolVecField μ) 0).toLinearMap := by
   rfl
 
 /-- Explicit `2 × 2` matrix representation `![![0, 1], ![-1, μ]]` of the Van der Pol Jacobian
@@ -893,6 +902,7 @@ section ItoKolmogorovShift
 `dy = f(y) dt + C dW_t` acting on an observable `φ : EuclideanSpace ℝ (Fin d) → ℝ`, defined via
 `ProbabilityTheory.kolmogorovOperator` with diffusion tensor `(1 / 2) • (C * Cᵀ)` and canonical
 spatial Hessian `TauCeti.PDE.hessianMatrix`. -/
+@[nolint defsWithUnderscore]
 noncomputable def itoKolmogorovGen {d : ℕ}
     (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (C : Matrix (Fin d) (Fin d) ℝ)
@@ -909,7 +919,7 @@ theorem itoKolmogorovGen_def {d : ℕ}
     (x : EuclideanSpace ℝ (Fin d)) :
     itoKolmogorovGen f C φ x =
       ProbabilityTheory.kolmogorovOperator ((1 / 2 : ℝ) • (C * Cᵀ)) f 0 x (φ x)
-        (gradient φ x) (TauCeti.PDE.hessianMatrix φ x) :=
+        (gradient φ x) (TauCeti.PDE.hessianMatrix φ x) := by
   rfl
 
 /-- Exact Itô–Kolmogorov trace decomposition for `C²` observables: `itoKolmogorovGen f C φ x`
@@ -1134,12 +1144,13 @@ section ReducedOrderForecast
 
 /-- Subset of computed Koopman mode indices whose relative trajectory error `err l` lies strictly
 below the threshold `tol`. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdFilteredModes {μ : Type*} [Fintype μ] (err : μ → ℝ) (tol : ℝ) : Finset μ :=
   Finset.univ.filter fun l ↦ err l < tol
 
 /-- Definitional unfolding of `wedmdFilteredModes`. -/
 theorem wedmdFilteredModes_def {μ : Type*} [Fintype μ] (err : μ → ℝ) (tol : ℝ) :
-    wedmdFilteredModes err tol = Finset.univ.filter fun l ↦ err l < tol :=
+    wedmdFilteredModes err tol = Finset.univ.filter fun l ↦ err l < tol := by
   rfl
 
 @[simp, grind =]
@@ -1157,6 +1168,7 @@ theorem wedmdFilteredModes_mono {μ : Type*} [Fintype μ] (err : μ → ℝ) {to
 
 /-- Reduced-order WEDMD modal forecast `Θ(x) W_r exp(t Λ_r) K` mapping initial state `x : X` and
 time `t : ℝ` to predicted state row vector `s → 𝕜`. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdReducedOrderForecast {X 𝕜 n_d r s : Type*} [RCLike 𝕜]
     [Fintype n_d] [Fintype r] [DecidableEq r]
     (θ : X → n_d → 𝕜) (W_r : Matrix n_d r 𝕜) (lam_r : r → 𝕜) (K : Matrix r s 𝕜)
@@ -1171,7 +1183,8 @@ theorem wedmdReducedOrderForecast_def {X 𝕜 n_d r s : Type*} [RCLike 𝕜]
     (x : X) (t : ℝ) :
     wedmdReducedOrderForecast θ W_r lam_r K x t =
       Matrix.vecMul
-        (Matrix.vecMul (Matrix.vecMul (θ x) W_r) (NormedSpace.exp (t • Matrix.diagonal lam_r))) K :=
+        (Matrix.vecMul (Matrix.vecMul (θ x) W_r) (NormedSpace.exp (t • Matrix.diagonal lam_r)))
+        K := by
   rfl
 
 @[simp]
@@ -1275,6 +1288,7 @@ section SpectralDirectedDist
 
 /-- Directed Hausdorff spectral deviation `max_l min_n ‖σ_ns l - σ_cl n‖` from a nonempty finite
 noisy spectrum `σ_ns : ι → ℂ` to a nonempty finite clean spectrum `σ_cl : κ → ℂ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def spectralDirectedDist {ι κ : Type*} [Fintype ι] [Nonempty ι]
     [Fintype κ] [Nonempty κ] (σ_ns : ι → ℂ) (σ_cl : κ → ℂ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun l ↦
@@ -1285,7 +1299,7 @@ theorem spectralDirectedDist_def {ι κ : Type*} [Fintype ι] [Nonempty ι]
     [Fintype κ] [Nonempty κ] (σ_ns : ι → ℂ) (σ_cl : κ → ℂ) :
     spectralDirectedDist σ_ns σ_cl =
       Finset.univ.sup' Finset.univ_nonempty fun l ↦
-        Finset.univ.inf' Finset.univ_nonempty fun n ↦ ‖σ_ns l - σ_cl n‖ :=
+        Finset.univ.inf' Finset.univ_nonempty fun n ↦ ‖σ_ns l - σ_cl n‖ := by
   rfl
 
 /-- **Exact bridge to canonical `Metric.directedHausdorffDist`.** On nonempty finite index types,

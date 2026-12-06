@@ -164,6 +164,7 @@ theorem avg_toReal_couplingCondPMF_pairTokenPMF_eq_estDist {N r : ℕ} [NeZero N
 /-- Induced discrete memoryless channel of ArcMark for `φ = π / (2 * N)` under uniform random token
 pairs `pairTokenPMF p` (`p ~ uniformPairMeasure N`) and uniform secret `(v, π) ~
 arcMarkSecretMeasure N r`. (Falls back to `PMF.uniformFintype` when `N < 2`.) -/
+@[nolint defsWithUnderscore]
 noncomputable def arcMarkPairChannel (N r : ℕ) [NeZero N] [NeZero r] :
     DiscreteChannel (ZMod N) (Fin N × ZMod r × Equiv.Perm (Fin N)) := fun c ↦
   if hN : 2 ≤ N then

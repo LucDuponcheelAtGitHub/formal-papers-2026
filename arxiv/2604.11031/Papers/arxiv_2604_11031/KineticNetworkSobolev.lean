@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module formalizes the absolutely continuous / Sobolev domains and unbounded differential
 operators for infinite kinetic transport networks under standard Lean axioms for
-`Papers/arxiv-2604.11031`:
+`Papers/arxiv_2604_11031`:
 
 1. **Product-slice integration and uniqueness**:
    `restrict_eq_restrict_Ioo_of_subset_Icc`, `ae_slice_eq_of_ae_prod`,
@@ -37,15 +37,15 @@ operators for infinite kinetic transport networks under standard Lean axioms for
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.11031».IsEdgeACRep`, `Papers.«arxiv-2604.11031».isEdgeACRep_unique`,
-  `Papers.«arxiv-2604.11031».EdgeACDomain`, `Papers.«arxiv-2604.11031».edgeTraceZero`,
-  `Papers.«arxiv-2604.11031».edgeDeriv`, `Papers.«arxiv-2604.11031».edgeTraceEnd`,
-  `Papers.«arxiv-2604.11031».edgeTransportOp`
-* `Papers.«arxiv-2604.11031».IsHistoryACRep`, `Papers.«arxiv-2604.11031».isHistoryACRep_unique`,
-  `Papers.«arxiv-2604.11031».HistoryACDomain`, `Papers.«arxiv-2604.11031».historyTraceZero`,
-  `Papers.«arxiv-2604.11031».historyDeriv`, `Papers.«arxiv-2604.11031».historyShiftOp`,
-  `Papers.«arxiv-2604.11031».historyContinuousRep`,
-  `Papers.«arxiv-2604.11031».continuous_historyContinuousRep`
+* `Papers.arxiv_2604_11031.IsEdgeACRep`, `Papers.arxiv_2604_11031.isEdgeACRep_unique`,
+  `Papers.arxiv_2604_11031.EdgeACDomain`, `Papers.arxiv_2604_11031.edgeTraceZero`,
+  `Papers.arxiv_2604_11031.edgeDeriv`, `Papers.arxiv_2604_11031.edgeTraceEnd`,
+  `Papers.arxiv_2604_11031.edgeTransportOp`
+* `Papers.arxiv_2604_11031.IsHistoryACRep`, `Papers.arxiv_2604_11031.isHistoryACRep_unique`,
+  `Papers.arxiv_2604_11031.HistoryACDomain`, `Papers.arxiv_2604_11031.historyTraceZero`,
+  `Papers.arxiv_2604_11031.historyDeriv`, `Papers.arxiv_2604_11031.historyShiftOp`,
+  `Papers.arxiv_2604_11031.historyContinuousRep`,
+  `Papers.arxiv_2604_11031.continuous_historyContinuousRep`
 
 ## Source correspondence
 

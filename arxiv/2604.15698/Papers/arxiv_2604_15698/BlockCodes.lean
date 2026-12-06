@@ -47,7 +47,8 @@ Formalization of Theorems 7.2–7.3 and Remark 7.4 of Jianfeng Xu,
 
 ## Source correspondence
 
-- `\label{thm:converse}`, `\label{rem:min-blocklength}`.
+- Theorem 7.2 (Eqs. (7.9)–(7.10), `main.tex:1948-1988`), Theorem 7.3 (`main.tex:1990-2024`),
+  and Remark 7.4 (`main.tex:2026-2052`).
 -/
 
 public section
@@ -118,7 +119,7 @@ theorem hamming_converse_mul_le {M_set : Finset S} (hM : M_set.Nonempty)
     (1 - ε) * Real.logb 2 M_set.card ≤ (n : ℝ) * infoCapacity W + 1 :=
   hamming_converse_mul_le_of_avg hM W C ((avgHammingError_le_maxHammingError W C hM).trans herr)
 
-/-- **Theorem 7.2(i)** (`\label{thm:converse}`, Eq. (50)): for `ε < 1`,
+/-- **Theorem 7.2(i)** (Eq. (7.9), `main.tex:1955`): for `ε < 1`,
 `log₂ |M_set| ≤ (n * infoCapacity W + 1) / (1 - ε)`. -/
 theorem hamming_converse_le_div {M_set : Finset S} (hM : M_set.Nonempty)
     (W : DiscreteChannel X Y) (C : DeductiveBlockCode X Y S n) {ε : ℝ}
@@ -193,7 +194,7 @@ theorem closure_converse_mul_le {Cn : ClosureOperator (Finset S)}
     ((avgClosureError_le_maxClosureError Cn S_O W C hA).trans
       ((maxClosureError_mono Cn S_O W C hA (atomCore_subset Cn S_O order)).trans herr))
 
-/-- **Theorem 7.2(ii)** (`\label{thm:converse}`, Eq. (51)): for `ε < 1`,
+/-- **Theorem 7.2(ii)** (Eq. (7.10), `main.tex:1963`): for `ε < 1`,
 `log₂ |A| ≤ (n * infoCapacity W + 1) / (1 - ε)`. -/
 theorem closure_converse_le_div {Cn : ClosureOperator (Finset S)}
     {S_O S_hat : Finset S} {order : List S} (hA : (atomCore Cn S_O order).Nonempty)
@@ -285,12 +286,13 @@ theorem blockClosureError_def {k n : ℕ} (Cn : ClosureOperator (Finset S)) (S_O
         if ∃ i : Fin k, 0 < closureDistortion Cn S_O (x i) (C.decoder y i)
         then (dmcExtend n W (C.encoder x) y).toReal
         else 0 := by
-  unfold blockClosureError; rfl
+  cases C; unfold blockClosureError; rfl
 
 theorem blockClosureError_nonneg {k n : ℕ} (Cn : ClosureOperator (Finset S)) (S_O : Finset S)
     (W : DiscreteChannel X Y) (C : DeductiveBlockCode X Y (Fin k → S) n) (x : Fin k → S) :
-    0 ≤ blockClosureError Cn S_O W C x :=
-  Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> [exact ENNReal.toReal_nonneg; exact le_rfl]
+    0 ≤ blockClosureError Cn S_O W C x := by
+  rw [blockClosureError_def (C := C)]
+  exact Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> [exact ENNReal.toReal_nonneg; exact le_rfl]
 
 theorem blockClosureError_le_one {k n : ℕ} (Cn : ClosureOperator (Finset S)) (S_O : Finset S)
     (W : DiscreteChannel X Y) (C : DeductiveBlockCode X Y (Fin k → S) n) (x : Fin k → S) :
@@ -310,7 +312,7 @@ theorem maxBlockClosureError_def {k n : ℕ} (Cn : ClosureOperator (Finset S)) (
     (M_set : Finset (Fin k → S)) :
     maxBlockClosureError Cn S_O W C M_set =
       sSup ((blockClosureError Cn S_O W C) '' (M_set : Set (Fin k → S))) := by
-  unfold maxBlockClosureError; rfl
+  cases C; unfold maxBlockClosureError; rfl
 
 private lemma bddAbove_image_blockClosureError {k n : ℕ} (Cn : ClosureOperator (Finset S))
     (S_O : Finset S) (W : DiscreteChannel X Y) (C : DeductiveBlockCode X Y (Fin k → S) n)

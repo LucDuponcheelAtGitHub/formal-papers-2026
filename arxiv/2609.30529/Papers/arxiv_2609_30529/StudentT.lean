@@ -77,6 +77,7 @@ open scoped ENNReal Real Topology
 /-! ## Almost-Parabolic Transformation -/
 
 /-- The almost-parabolic transformation `T(u, v) = (u * √(v / n), v)`. -/
+@[nolint defsWithUnderscore]
 def almostParabolicMap (n u v : ℝ) : ℝ × ℝ := (u * Real.sqrt (v / n), v)
 
 theorem almostParabolicMap_def :
@@ -86,6 +87,7 @@ theorem almostParabolicMap_def :
     almostParabolicMap n u v = (u * Real.sqrt (v / n), v) := by rfl
 
 /-- The inverse almost-parabolic transformation `T⁻¹(x, y) = (x / √(y / n), y)`. -/
+@[nolint defsWithUnderscore]
 def almostParabolicInv (n x y : ℝ) : ℝ × ℝ := (x / Real.sqrt (y / n), y)
 
 theorem almostParabolicInv_def :
@@ -135,6 +137,7 @@ theorem almostParabolicMap_bijOn {n : ℝ} (hn : 0 < n) :
     (almostParabolicMap_mapsTo n) (almostParabolicInv_mapsTo n)
 
 /-- Explicit Fréchet derivative of `Function.uncurry (almostParabolicMap n)` at `(u, v)`. -/
+@[nolint defsWithUnderscore]
 def fderivAlmostParabolicMap (n u v : ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
   (Real.sqrt (v / n) • ContinuousLinearMap.fst ℝ ℝ ℝ +
     (u / (2 * n * Real.sqrt (v / n))) • ContinuousLinearMap.snd ℝ ℝ ℝ).prod
@@ -210,6 +213,7 @@ theorem almostParabolicMap_image_Icc {n u₁ u₂ v₁ v₂ : ℝ} (hn : 0 < n) 
 /-! ## Joint Density and Marginalization to Student's t PDF -/
 
 /-- Joint density of `(X / √(Y / n), Y)` for independent `X ~ N(0, 1)` and `Y ~ χ²(n)`. -/
+@[nolint defsWithUnderscore]
 def studentJointPDFReal (n u v : ℝ) : ℝ :=
   if 0 < v then
     (1 / (2 ^ ((n + 1) / 2) * Real.sqrt (n * Real.pi) * Real.Gamma (n / 2))) *

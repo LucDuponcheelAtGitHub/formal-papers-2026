@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Sajani Vithana, Carol Xuan
    Long, Oliver Kosut, Lalitha Sankar, Flavio P. Calmon, "ArcMark: Distortion-Free Multi-Byte
-   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v1),
+   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v2),
    https://arxiv.org/abs/2602.07235. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,20 +17,23 @@ public import Papers.arxiv_2602_07235.ArcMarkScheme
 public import Papers.arxiv_2602_07235.UniformPairs
 
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import PaperLib.InformationTheory.ChannelCapacity.Converse
+import Papers.arxiv_2602_07235.ArcMarkCapacity
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Counterexamples to Source Discrepancies in `arXiv:2602.07235v1`
+# Counterexamples to Source Discrepancies in `arXiv:2602.07235v2`
 
-Formalizes the three source-errata counterexamples in `README.md#formalization-notes` under
+Formalizes the three source-discrepancy counterexamples in `README.md#formalization-notes` under
 standard Lean axioms:
-1. Claim `\ref{cl1}` (`main.tex:1407`): `claimCl1LiteralRHS N = -pairTargetEntropy N < 0`
-   (`3 ≤ N`), while valid rules satisfy `pairTargetEntropy 3 ≤ H(X | W) / log 2`.
-2. Appendix A Fano step (`main.tex:1248`): distortion-free `erratumFanoScheme` has
+1. Claim D.1 (`mydraft.tex:815-820`): `claimCl1LiteralRHS N = -pairTargetEntropy N < 0`
+   (`3 ≤ N`), while valid single-letter rules satisfy `pairTargetEntropy 3 ≤ H(X | W) / log 2`.
+2. Appendix C Fano step (`mydraft.tex:701-703`): distortion-free `erratumFanoScheme` has
    `schemeErrProb = 1 / 2` and `condEntropyRVReal ... / Real.log 2 = 1 > 1 / 2`.
-3. Theorem 4.1 (`main.tex:666-673`) & Appendix C (`main.tex:1492-1568`) for odd `N ≥ 3`:
+3. Theorem 4.3 (`mydraft.tex:402-408`) & Appendix E (`mydraft.tex:883-951`) for odd `N ≥ 3`:
    no deterministic rule hits marginal `1 / 2` for `Odd N`, and at `N = 3, p = r = 3, φ = π / 6`,
-   optimal couplings have averaged conditional entropy `≥ 1` bit (`MI ≤ log₂ 3 - 1 < 2 / 3`).
+   optimal couplings have averaged conditional entropy `≥ 1` bit (`MI ≤ log₂ 3 - 1 < 2 / 3`),
+   so no linear code family achieves capacity `2 / 3`.
 -/
 
 public section
@@ -42,7 +45,8 @@ open scoped BigOperators ENNReal NNReal
 
 section ClaimCl1Erratum
 
-/-- Literal right-hand side written in Claim `\ref{cl1}` (`main.tex:1407`), omitting `-`. -/
+/-- Literal right-hand side written in Claim D.1 (`mydraft.tex:818`), omitting `-`. -/
+@[nolint defsWithUnderscore]
 noncomputable def claimCl1LiteralRHS (N : ℕ) : ℝ :=
   ∑ t ∈ Finset.Ico 1 N, ((t : ℝ) / (N.choose 2 : ℝ)) * Real.logb 2 ((t : ℝ) / (N.choose 2 : ℝ))
 
@@ -54,7 +58,7 @@ theorem claimCl1LiteralRHS_eq_neg_pairTargetEntropy (N : ℕ) :
     claimCl1LiteralRHS N = -pairTargetEntropy N := by
   rw [claimCl1LiteralRHS_def, pairTargetEntropy_def, neg_neg]
 
-/-- For every `N ≥ 3`, the literal RHS of Claim `\ref{cl1}` is strictly negative. -/
+/-- For every `N ≥ 3`, the literal RHS of Claim D.1 is strictly negative. -/
 theorem claimCl1LiteralRHS_neg_of_three_le {N : ℕ} (hN : 3 ≤ N) : claimCl1LiteralRHS N < 0 := by
   rw [claimCl1LiteralRHS_def]
   have hch_ge : 3 ≤ N.choose 2 := by
@@ -86,54 +90,295 @@ private lemma logb_two_three_sub_one_lt_two_thirds : Real.logb 2 3 - 1 < (2 : �
     Real.log_lt_log (by norm_num) (by norm_num)
   rw [Real.log_pow, Real.log_pow] at hlt; push_cast at hlt; linarith
 
-/-- Explicit `N = 3` counterexample to the literal statement of Claim `\ref{cl1}`
-(`main.tex:1407`). -/
-theorem erratum_claim_cl1_counterexample_three :
-    claimCl1LiteralRHS 3 = 2 / 3 - Real.logb 2 3 ∧ claimCl1LiteralRHS 3 < 0 ∧
-      pairTargetEntropy 3 = Real.logb 2 3 - 2 / 3 ∧ 0 < pairTargetEntropy 3 ∧
-      ∀ {W : Type*} [Fintype W] [MeasurableSpace W] [MeasurableSingletonClass W]
-        (P_W : Measure W) (x_rule : W → PMF (Fin 3) → Fin 3),
-        IsValidChannelRule P_W (pairTokenPMF (N := 3)) x_rule →
-        let P := P_W.prod (uniformPairMeasure 3)
-        let X_rv := fun p : W × OrderedPair 3 ↦ x_rule p.1 (pairTokenPMF p.2)
-        0 ≤ condEntropyRVReal X_rv Prod.fst P / Real.log 2 ∧
-          pairTargetEntropy 3 ≤ condEntropyRVReal X_rv Prod.fst P / Real.log 2 := by
-  refine ⟨by rw [claimCl1LiteralRHS_eq_neg_pairTargetEntropy, pairTargetEntropy_three]; ring,
-    claimCl1LiteralRHS_neg_of_three_le (by norm_num), pairTargetEntropy_three,
-    pairTargetEntropy_pos_of_three_le (by norm_num), ?_⟩
-  intro W _ _ _ P_W x_rule hvalid P X_rv
+private lemma condEntropyIntegral_pairThree_eq {W : Type*} [MeasurableSpace W]
+    (P_W : Measure W) (x_rule : W → PMF (Fin 3) → Fin 3)
+    (hvalid : IsValidChannelRule P_W (pairTokenPMF (N := 3)) x_rule) :
+    (∫ w, ∑ a : Fin 3,
+        Real.negMulLog ((uniformPairMeasure 3).real {p | x_rule w (pairTokenPMF p) = a}) ∂P_W) /
+      Real.log 2 =
+      Real.logb 2 3 - singleLetterMI P_W (uniformPairMeasure 3) pairTokenPMF x_rule := by
   obtain ⟨hPW, hjoint, hmarg⟩ := (isValidChannelRule_def _ _ _).mp hvalid
-  have := hPW
-  refine ⟨div_nonneg (condEntropyRVReal_nonneg X_rv Prod.fst P) (Real.log_pos (by norm_num)).le, ?_⟩
-  have hmi_eq : singleLetterMI P_W (uniformPairMeasure 3) pairTokenPMF x_rule =
-      (shannonEntropyRVReal X_rv P - condEntropyRVReal X_rv Prod.fst P) / Real.log 2 := by
-    rw [singleLetterMI_def]; change (mutualInfoRV Prod.fst X_rv P).toReal / Real.log 2 = _
-    rw [mutualInfoRV_comm measurable_fst.aemeasurable hjoint.aemeasurable,
-      toReal_mutualInfoRV_eq_sub_condEntropyRVReal hjoint.aemeasurable measurable_fst.aemeasurable]
-  have hmap_unif : P.map X_rv = (PMF.uniformFintype (Fin 3)).toMeasure := by
+  have : IsProbabilityMeasure P_W := hPW
+  have hmap_unif : (P_W.prod (uniformPairMeasure 3)).map
+      (fun p : W × OrderedPair 3 ↦ x_rule p.1 (pairTokenPMF p.2)) =
+      (PMF.uniformFintype (Fin 3)).toMeasure := by
     refine Measure.ext_of_singleton fun x ↦ ?_
     rw [Measure.map_apply hjoint (measurableSet_singleton x),
       Measure.prod_apply_symm ((measurableSet_singleton x).preimage hjoint), lintegral_fintype,
       ← bind_uniformFintype_pairTokenPMF (N := 3) (by norm_num),
       PMF.toMeasure_apply_singleton _ x (measurableSet_singleton x), PMF.bind_apply, tsum_fintype]
     exact Finset.sum_congr rfl fun p _ ↦ by
-      rw [show (fun w : W ↦ (w, p)) ⁻¹' (X_rv ⁻¹' {x}) = {w | x_rule w (pairTokenPMF p) = x}
-          from rfl, (hmarg (pairTokenPMF p) x).2, uniformPairMeasure_eq_toMeasure (by norm_num),
+      rw [show (fun w : W ↦ (w, p)) ⁻¹'
+          ((fun q : W × OrderedPair 3 ↦ x_rule q.1 (pairTokenPMF q.2)) ⁻¹' {x}) =
+          {w | x_rule w (pairTokenPMF p) = x} from rfl,
+        (hmarg (pairTokenPMF p) x).2, uniformPairMeasure_eq_toMeasure (by norm_num),
         PMF.toMeasure_apply_singleton _ p (measurableSet_singleton p),
         PMF.uniformFintype_apply, mul_comm]
-  have hX_ent : shannonEntropyRVReal X_rv P = Real.log 3 := by
-    rw [shannonEntropyRVReal_def, hmap_unif, shannonEntropyReal_toMeasure,
+  have hX_ent : shannonEntropyReal ((P_W.prod (uniformPairMeasure 3)).map
+      (fun p : W × OrderedPair 3 ↦ x_rule p.1 (pairTokenPMF p.2))) = Real.log 3 := by
+    rw [hmap_unif, shannonEntropyReal_toMeasure,
       (pmfShannonEntropyReal_eq_log_card_iff (PMF.uniformFintype (Fin 3))).mpr rfl,
-      Fintype.card_fin]; simp
-  have hle := singleLetterMI_le_pairCapacityFormula (N := 3) (by norm_num) hvalid
-  rw [hmi_eq, hX_ent, pairCapacityFormula_def, Real.logb, sub_div] at hle; linarith
+      Fintype.card_fin, Nat.cast_ofNat]
+  have hmi := singleLetterMI_eq_shannonEntropy_sub_integral (P_Q := uniformPairMeasure 3) hvalid
+  rw [hX_ent] at hmi
+  rw [hmi, Real.logb, sub_div]
+  ring
+
+/-- Explicit `N = 3` counterexample to the literal statement of Claim D.1 (`mydraft.tex:815-820`),
+showing the negativity of the literal RHS together with the non-vacuous positivity, lower bound,
+and exact attainment of the repaired conditional entropy `H(X | W)` over arbitrary measurable
+spaces `W`. -/
+theorem erratum_claim_cl1_counterexample_three :
+    claimCl1LiteralRHS 3 = 2 / 3 - Real.logb 2 3 ∧ claimCl1LiteralRHS 3 < 0 ∧
+      pairTargetEntropy 3 = Real.logb 2 3 - 2 / 3 ∧ 0 < pairTargetEntropy 3 ∧
+      (∀ {W : Type*} [MeasurableSpace W]
+        (P_W : Measure W) (x_rule : W → PMF (Fin 3) → Fin 3),
+        IsValidChannelRule P_W (pairTokenPMF (N := 3)) x_rule →
+        let H_cond := (∫ w, ∑ a : Fin 3,
+          Real.negMulLog ((uniformPairMeasure 3).real {p | x_rule w (pairTokenPMF p) = a}) ∂P_W) /
+          Real.log 2
+        0 ≤ H_cond ∧ pairTargetEntropy 3 ≤ H_cond ∧
+          H_cond = Real.logb 2 3 -
+            singleLetterMI P_W (uniformPairMeasure 3) pairTokenPMF x_rule) ∧
+      (∃ (W : Type) (mW : MeasurableSpace W) (P_W : @Measure W mW)
+        (x_rule : W → PMF (Fin 3) → Fin 3),
+        @IsValidChannelRule (Fin 3) W (OrderedPair 3) _ mW _ P_W pairTokenPMF x_rule ∧
+        let _ := mW
+        (∫ w, ∑ a : Fin 3,
+          Real.negMulLog ((uniformPairMeasure 3).real {p | x_rule w (pairTokenPMF p) = a}) ∂P_W) /
+          Real.log 2 = pairTargetEntropy 3) := by
+  refine ⟨by rw [claimCl1LiteralRHS_eq_neg_pairTargetEntropy, pairTargetEntropy_three]; ring,
+    claimCl1LiteralRHS_neg_of_three_le (by norm_num), pairTargetEntropy_three,
+    pairTargetEntropy_pos_of_three_le (by norm_num), ?_, ?_⟩
+  · intro W _ P_W x_rule hvalid H_cond
+    have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    have hnn : 0 ≤ H_cond := div_nonneg (integral_nonneg fun w ↦ Finset.sum_nonneg fun a _ ↦
+      Real.negMulLog_nonneg measureReal_nonneg measureReal_le_one) hlog2.le
+    have heq := condEntropyIntegral_pairThree_eq P_W x_rule hvalid
+    have hle := singleLetterMI_le_pairCapacityFormula (N := 3) (by norm_num) hvalid
+    rw [pairCapacityFormula_def] at hle
+    norm_num at hle
+    exact ⟨hnn, by linarith, heq⟩
+  · obtain ⟨W, mW, P_W, x_rule, hvalid, hmi⟩ :=
+      exists_validChannelRule_pairCapacityFormula.{0} (N := 3) (by norm_num)
+    let _ := mW
+    refine ⟨W, mW, P_W, x_rule, hvalid, ?_⟩
+    rw [condEntropyIntegral_pairThree_eq P_W x_rule hvalid, hmi, pairCapacityFormula_def]
+    norm_num
+
+/-- Non-vacuous finite-`W` Table 2 (`mydraft.tex:763-811`) companion to Claim D.1 at `N = 3`:
+when the marginal constraint is restricted to `q ∈ P_2(X)`, every finite `[Fintype W]` rule
+satisfies `pairTargetEntropy 3 ≤ H(X | W) / log 2`, and `W = Fin 2` attains equality. -/
+theorem erratum_claim_cl1_finite_table_three :
+    (∀ {W : Type*} [Fintype W] [MeasurableSpace W] [MeasurableSingletonClass W]
+      (P_W : Measure W) [IsProbabilityMeasure P_W] (x_rule : W → OrderedPair 3 → Fin 3),
+      (∀ (p : OrderedPair 3) (a : Fin 3),
+        P_W {w : W | x_rule w p = a} = pairTokenPMF p a) →
+      let P := P_W.prod (uniformPairMeasure 3)
+      let X_rv := fun q : W × OrderedPair 3 ↦ x_rule q.1 q.2
+      0 ≤ condEntropyRVReal X_rv Prod.fst P / Real.log 2 ∧
+        pairTargetEntropy 3 ≤ condEntropyRVReal X_rv Prod.fst P / Real.log 2) ∧
+    (∃ (x_rule : Fin 2 → OrderedPair 3 → Fin 3),
+      (∀ (p : OrderedPair 3) (a : Fin 3),
+        (PMF.uniformFintype (Fin 2)).toMeasure {w : Fin 2 | x_rule w p = a} = pairTokenPMF p a) ∧
+      let P := (PMF.uniformFintype (Fin 2)).toMeasure.prod (uniformPairMeasure 3)
+      let X_rv := fun q : Fin 2 × OrderedPair 3 ↦ x_rule q.1 q.2
+      condEntropyRVReal X_rv Prod.fst P / Real.log 2 = pairTargetEntropy 3) := by
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  refine ⟨?_, ?_⟩
+  · intro W _ _ _ P_W _ x_rule hmarg P X_rv
+    refine ⟨div_nonneg (condEntropyRVReal_nonneg X_rv Prod.fst P) hlog2.le, ?_⟩
+    have hm_X : Measurable X_rv := Measurable.of_discrete
+    have hm_pair : Measurable (fun q : W × OrderedPair 3 ↦ (X_rv q, q.1)) :=
+      hm_X.prodMk measurable_fst
+    have hsnd : (P.map (fun q ↦ (X_rv q, q.1))).snd = P_W := by
+      rw [Measure.snd, Measure.map_map measurable_snd hm_pair]
+      change P.map Prod.fst = P_W; simp [P]
+    have hjoint_sing : ∀ (a : Fin 3) (w : W),
+        (P.map (fun q ↦ (X_rv q, q.1))).real {(a, w)} =
+          P_W.real {w} * (uniformPairMeasure 3).real {p : OrderedPair 3 | x_rule w p = a} := by
+      intro a w
+      rw [Measure.real, Measure.map_apply hm_pair (measurableSet_singleton (a, w)),
+        Measure.prod_apply ((measurableSet_singleton (a, w)).preimage hm_pair),
+        lintegral_fintype]
+      rw [Finset.sum_eq_single w (fun w' _ hw' ↦ by
+          have hpre : Prod.mk w' ⁻¹'
+              ((fun q : W × OrderedPair 3 ↦ (X_rv q, q.1)) ⁻¹' {(a, w)}) = ∅ := by
+            ext p; simp [hw']
+          simp [hpre])
+        (fun h ↦ absurd (Finset.mem_univ w) h)]
+      rw [show Prod.mk w ⁻¹' ((fun q : W × OrderedPair 3 ↦ (X_rv q, q.1)) ⁻¹' {(a, w)}) =
+          {p : OrderedPair 3 | x_rule w p = a} by ext p; simp [X_rv],
+        ENNReal.toReal_mul, mul_comm]; rfl
+    have hcond_eq : condEntropyRVReal X_rv Prod.fst P =
+        ∑ w : W, P_W.real {w} * ∑ a : Fin 3,
+          Real.negMulLog ((uniformPairMeasure 3).real {p : OrderedPair 3 | x_rule w p = a}) := by
+      rw [condEntropyRVReal_def, condEntropyReal_def]
+      refine Finset.sum_congr rfl fun w _ ↦ ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun a _ ↦ ?_
+      rw [hjoint_sing a w, show (P.map (fun q ↦ (X_rv q, q.1))).snd.real {w} = P_W.real {w} by
+        rw [hsnd]]
+      by_cases hw : P_W.real {w} = 0
+      · simp [hw]
+      · set q := (uniformPairMeasure 3).real {p : OrderedPair 3 | x_rule w p = a}
+        by_cases hq : q = 0
+        · simp [hq, Real.negMulLog_zero]
+        · rw [div_mul_eq_div_div, div_self hw, one_div, Real.log_inv, Real.negMulLog]; ring
+    have hsum_w : ∑ w : W, P_W.real {w} = 1 := by
+      simp_rw [Measure.real, ← ENNReal.toReal_sum fun w _ ↦ measure_ne_top P_W {w}]
+      have hpart : ∑ w : W, P_W {w} = P_W Set.univ := by
+        have hb := measure_biUnion_finset (μ := P_W) (s := Finset.univ)
+          (fun w₁ _ w₂ _ hne ↦ Set.disjoint_singleton.mpr hne)
+          (fun w _ ↦ measurableSet_singleton w)
+        rw [show (⋃ x ∈ (Finset.univ : Finset W), ({x} : Set W)) = Set.univ by ext x; simp] at hb
+        exact hb.symm
+      rw [hpart, measure_univ, ENNReal.toReal_one]
+    have hrow_ge : ∀ w : W, P_W.real {w} ≠ 0 →
+        pairTargetEntropy 3 * Real.log 2 ≤
+          ∑ a : Fin 3,
+            Real.negMulLog ((uniformPairMeasure 3).real {p : OrderedPair 3 | x_rule w p = a}) := by
+      intro w hw
+      have hw_ne : P_W {w} ≠ 0 := fun h0 ↦ hw (by simp [Measure.real, h0])
+      have hmem : ∀ p : OrderedPair 3, x_rule w p = p.1.1 ∨ x_rule w p = p.1.2 := fun p ↦ by
+        by_contra hnot
+        push Not at hnot
+        have hle : P_W {w} ≤ P_W {w' : W | x_rule w' p = x_rule w p} :=
+          measure_mono (Set.singleton_subset_iff.mpr rfl)
+        rw [hmarg p (x_rule w p), pairTokenPMF_of_ne p hnot.1 hnot.2] at hle
+        exact hw_ne (le_antisymm hle bot_le)
+      have hrow := rowEntropy_ge_pairTargetEntropy (N := 3) (by norm_num) (x_rule w) hmem
+      simp_rw [show ∀ a : Fin 3,
+          (uniformPairMeasure 3).real {p : OrderedPair 3 | x_rule w p = a} =
+            ((Finset.univ.filter fun p : OrderedPair 3 ↦ x_rule w p = a).card : ℝ) /
+              (Nat.choose 3 2 : ℝ) from fun a ↦ by
+        rw [← uniformPairMeasure_real_finset (N := 3) (by norm_num)]; congr 1; ext p; simp]
+      exact (le_div_iff₀ hlog2).mp hrow
+    rw [hcond_eq]
+    refine (le_div_iff₀ hlog2).mpr ?_
+    calc pairTargetEntropy 3 * Real.log 2
+        = ∑ w : W, P_W.real {w} * (pairTargetEntropy 3 * Real.log 2) := by
+            rw [← Finset.sum_mul, hsum_w, one_mul]
+      _ ≤ ∑ w : W, P_W.real {w} * ∑ a : Fin 3,
+            Real.negMulLog ((uniformPairMeasure 3).real {p : OrderedPair 3 | x_rule w p = a}) := by
+          refine Finset.sum_le_sum fun w _ ↦ ?_
+          by_cases hw : P_W.real {w} = 0
+          · simp [hw]
+          · exact mul_le_mul_of_nonneg_left (hrow_ge w hw) measureReal_nonneg
+  · let x_rule : Fin 2 → OrderedPair 3 → Fin 3 := fun w p ↦ if w = 0 then p.1.1 else p.1.2
+    refine ⟨x_rule, ?_, ?_⟩
+    · intro p a
+      have hne : p.1.1 ≠ p.1.2 := p.2.ne
+      by_cases ha1 : a = p.1.1
+      · subst ha1
+        rw [show {w : Fin 2 | x_rule w p = p.1.1} = {0} by
+            ext w; fin_cases w <;> simp [x_rule, hne.symm],
+          PMF.toMeasure_apply_singleton _ 0 (measurableSet_singleton 0),
+          PMF.uniformFintype_apply, Fintype.card_fin, pairTokenPMF_fst]; norm_num
+      · by_cases ha2 : a = p.1.2
+        · subst ha2
+          rw [show {w : Fin 2 | x_rule w p = p.1.2} = {1} by
+              ext w; fin_cases w <;> simp [x_rule, hne],
+            PMF.toMeasure_apply_singleton _ 1 (measurableSet_singleton 1),
+            PMF.uniformFintype_apply, Fintype.card_fin, pairTokenPMF_snd]; norm_num
+        · rw [show {w : Fin 2 | x_rule w p = a} = ∅ by
+              ext w; fin_cases w <;> simp [x_rule, Ne.symm ha1, Ne.symm ha2],
+            measure_empty, pairTokenPMF_of_ne p ha1 ha2]
+    · intro P X_rv
+      have hm_pair : Measurable (fun q : Fin 2 × OrderedPair 3 ↦ (X_rv q, q.1)) :=
+        Measurable.of_discrete
+      have hsnd : (P.map (fun q ↦ (X_rv q, q.1))).snd = (PMF.uniformFintype (Fin 2)).toMeasure := by
+        rw [Measure.snd, Measure.map_map measurable_snd hm_pair]
+        change P.map Prod.fst = _; simp [P]
+      have hjoint_sing : ∀ (a : Fin 3) (w : Fin 2),
+          (P.map (fun q ↦ (X_rv q, q.1))).real {(a, w)} =
+            (2 : ℝ)⁻¹ * (uniformPairMeasure 3).real {p : OrderedPair 3 | x_rule w p = a} := by
+        intro a w
+        rw [Measure.real, Measure.map_apply hm_pair (measurableSet_singleton (a, w)),
+          Measure.prod_apply ((measurableSet_singleton (a, w)).preimage hm_pair),
+          lintegral_fintype]
+        rw [Finset.sum_eq_single w (fun w' _ hw' ↦ by
+            have hpre : Prod.mk w' ⁻¹'
+                ((fun q : Fin 2 × OrderedPair 3 ↦ (X_rv q, q.1)) ⁻¹' {(a, w)}) = ∅ := by
+              ext p; simp [hw']
+            simp [hpre])
+          (fun h ↦ absurd (Finset.mem_univ w) h)]
+        rw [show Prod.mk w ⁻¹' ((fun q : Fin 2 × OrderedPair 3 ↦ (X_rv q, q.1)) ⁻¹' {(a, w)}) =
+            {p : OrderedPair 3 | x_rule w p = a} by ext p; simp [X_rv],
+          ENNReal.toReal_mul, PMF.toMeasure_apply_singleton _ w (measurableSet_singleton w),
+          PMF.uniformFintype_apply, Fintype.card_fin]
+        norm_num [Measure.real_def]; ring
+      have hrow_w : ∀ w : Fin 2, (∑ a : Fin 3,
+          Real.negMulLog ((uniformPairMeasure 3).real {p : OrderedPair 3 | x_rule w p = a})) =
+          pairTargetEntropy 3 * Real.log 2 := fun w ↦ by
+        simp_rw [show ∀ a : Fin 3,
+            (uniformPairMeasure 3).real {p : OrderedPair 3 | x_rule w p = a} =
+              ((Finset.univ.filter fun p : OrderedPair 3 ↦ x_rule w p = a).card : ℝ) / 3 from
+          fun a ↦ by
+            rw [show ({p : OrderedPair 3 | x_rule w p = a} : Set (OrderedPair 3)) =
+                ((Finset.univ.filter fun p : OrderedPair 3 ↦ x_rule w p = a) :
+                  Finset (OrderedPair 3)) by ext p; simp,
+              uniformPairMeasure_real_finset (N := 3) (by norm_num),
+              show (Nat.choose 3 2 : ℝ) = 3 by norm_num]]
+        let p01 : OrderedPair 3 := ⟨(0, 1), by decide⟩
+        let p02 : OrderedPair 3 := ⟨(0, 2), by decide⟩
+        let p12 : OrderedPair 3 := ⟨(1, 2), by decide⟩
+        have hcases : ∀ p : OrderedPair 3, p = p01 ∨ p = p02 ∨ p = p12 := fun p ↦ by
+          rcases p with ⟨⟨i, j⟩, hij⟩; fin_cases i <;> fin_cases j <;>
+            first | exact absurd hij (by decide) | exact Or.inl (Subtype.ext rfl)
+                  | exact Or.inr (Or.inl (Subtype.ext rfl))
+                  | exact Or.inr (Or.inr (Subtype.ext rfl))
+        have hne01 : p01 ≠ p02 := fun h ↦ by
+          have := congrArg (fun p : OrderedPair 3 ↦ p.1.2.1) h; simp [p01, p02] at this
+        have hne02 : p02 ≠ p12 := fun h ↦ by
+          have := congrArg (fun p : OrderedPair 3 ↦ p.1.1.1) h; simp [p02, p12] at this
+        have hne12 : p01 ≠ p12 := fun h ↦ by
+          have := congrArg (fun p : OrderedPair 3 ↦ p.1.1.1) h; simp [p01, p12] at this
+        have huniv : (Finset.univ : Finset (OrderedPair 3)) = {p01, p02, p12} := by
+          ext p; simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
+          exact hcases p
+        have hcard : ∀ (a : Fin 3) (w : Fin 2),
+            (Finset.univ.filter fun p : OrderedPair 3 ↦ x_rule w p = a).card =
+              (if x_rule w p01 = a then 1 else 0) + (if x_rule w p02 = a then 1 else 0) +
+                (if x_rule w p12 = a then 1 else 0) := fun a w ↦ by
+          rw [huniv, Finset.filter_insert, Finset.filter_insert, Finset.filter_singleton]
+          split_ifs <;> simp_all [Finset.card_insert_of_notMem]
+        simp_rw [hcard]
+        rw [pairTargetEntropy_three, Fin.sum_univ_three]
+        fin_cases w <;>
+          · simp only [x_rule, p01, p02, p12, ↓reduceIte, Fin.zero_eta, Fin.mk_one, Fin.isValue]
+            norm_num [Real.negMulLog]
+            rw [Real.log_div (by norm_num) (by norm_num),
+              Real.log_div (by norm_num) (by norm_num), Real.log_one, Real.logb]
+            field_simp [hlog2.ne']; ring
+      have hsnd_val : ∀ w : Fin 2, (P.map (fun q ↦ (X_rv q, q.1))).snd.real {w} = (2 : ℝ)⁻¹ :=
+        fun w ↦ by
+          rw [hsnd, Measure.real, PMF.toMeasure_apply_singleton _ w (measurableSet_singleton w),
+            PMF.uniformFintype_apply, Fintype.card_fin]; norm_num
+      rw [condEntropyRVReal_def, condEntropyReal_def]
+      have hsum : ∑ w : Fin 2, ∑ a : Fin 3,
+          (P.map (fun q ↦ (X_rv q, q.1))).real {(a, w)} *
+            Real.log ((P.map (fun q ↦ (X_rv q, q.1))).snd.real {w} /
+              (P.map (fun q ↦ (X_rv q, q.1))).real {(a, w)}) =
+          ∑ w : Fin 2, (2 : ℝ)⁻¹ * ∑ a : Fin 3,
+            Real.negMulLog ((uniformPairMeasure 3).real {p : OrderedPair 3 | x_rule w p = a}) := by
+        refine Finset.sum_congr rfl fun w _ ↦ ?_
+        rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun a _ ↦ ?_
+        rw [hjoint_sing a w, hsnd_val w]
+        set q := (uniformPairMeasure 3).real {p : OrderedPair 3 | x_rule w p = a}
+        by_cases hq : q = 0
+        · simp [hq, Real.negMulLog_zero]
+        · rw [div_mul_eq_div_div, div_self (by norm_num), one_div, Real.log_inv,
+            Real.negMulLog]; ring
+      rw [hsum]; simp_rw [hrow_w]; rw [Fin.sum_univ_two]; ring_nf; field_simp [hlog2.ne']
 
 end ClaimCl1Erratum
 
 section AppendixAFanoErratum
 
 /-- Explicit 1-bit watermarking scheme over `Fin 2` ignoring message and secret, witnessing the
-missing additive `log 2` / binary entropy term in Appendix A (`main.tex:1248`). -/
+missing additive `log 2` / binary entropy term in Appendix C (`mydraft.tex:701-703`). -/
+@[nolint defsWithUnderscore]
 def erratumFanoScheme : WatermarkScheme (Fin 2) Unit 1 (2 ^ 1) where
   stepDist := fun _ _ _ _ _ q ↦ q
   decoder := fun _ _ ↦ 0
@@ -148,8 +393,8 @@ lemma erratumFanoScheme_def :
 @[simp] theorem erratumFanoScheme_decoder (x_vec : Fin 1 → Fin 2) (s : Fin 1 → Unit) :
     erratumFanoScheme.decoder x_vec s = 0 := by rfl
 
-/-- Explicit counterexample showing Appendix A (`main.tex:1248`) omits the additive binary entropy
-/ `1` bit (`Real.log 2` nat) term in Fano's inequality. -/
+/-- Explicit counterexample showing Appendix C (`mydraft.tex:701-703`) omits the additive binary
+entropy / `1` bit (`Real.log 2` nat) term in Fano's inequality. -/
 theorem erratum_fano_appendixA_counterexample :
     let P_S : Measure Unit := (PMF.pure ()).toMeasure
     let P_Q : Measure Unit := (PMF.pure ()).toMeasure
@@ -229,7 +474,8 @@ theorem not_exists_deterministic_coupling_odd {N : ℕ} [NeZero N] (hOdd : Odd N
     have := congrArg (· * (2 * (N : ℝ))) heq; field_simp [hNpos.ne'] at this; linarith)
   rcases hOdd with ⟨m, hm⟩; omega
 
-/-- Deterministic nearest-angle choice rule from Appendix C (`main.tex:1493-1499`). -/
+/-- Deterministic nearest-angle choice rule from Appendix E (`mydraft.tex:884-890`). -/
+@[nolint defsWithUnderscore]
 noncomputable def arcMarkDetRule (N p r : ℕ) (φ : ℝ) (π : Equiv.Perm (Fin N))
     (c : ZMod p) (q : OrderedPair N) (v : ZMod r) : Fin N :=
   if dist (tokenAngle N π q.1.1) (targetAngle p r φ c v) <
@@ -245,7 +491,7 @@ theorem arcMarkDetRule_apply (N p r : ℕ) (φ : ℝ) (π : Equiv.Perm (Fin N)) 
       if dist (tokenAngle N π q.1.1) (targetAngle p r φ c v) <
           dist (tokenAngle N π q.1.2) (targetAngle p r φ c v) then q.1.1 else q.1.2 := by rfl
 
-/-- For every odd `N ≥ 3`, the Appendix C deterministic rule (`p = r = N, φ = π / (2 * N)`) fails
+/-- For every odd `N ≥ 3`, the Appendix E deterministic rule (`p = r = N, φ = π / (2 * N)`) fails
 to preserve marginal `1 / 2` on `q.1.1`. -/
 theorem arcMarkDetRule_not_distortionFree_odd {N : ℕ} [NeZero N] (hOdd : Odd N) (hN : 2 ≤ N)
     (π : Equiv.Perm (Fin N)) (c : ZMod N) (q : OrderedPair N) :
@@ -273,6 +519,7 @@ end ArcMarkOddDeterministicErratum
 section ArcMarkOddThreeGap
 
 /-- Averaged conditional token weight `(N.choose 2)⁻¹ * ∑ p, r * optPlan p {(x, v)}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def avgCondToken {N r : ℕ}
     (optPlan : OrderedPair N → Measure (Fin N × ZMod r)) (v : ZMod r) (x : Fin N) : ℝ :=
   (N.choose 2 : ℝ)⁻¹ * ∑ p : OrderedPair N, (r : ℝ) * (optPlan p {(x, v)}).toReal
@@ -288,6 +535,7 @@ lemma avgCondToken_def {N r : ℕ}
       (N.choose 2 : ℝ)⁻¹ * ∑ p : OrderedPair N, (r : ℝ) * (optPlan p {(x, v)}).toReal := by rfl
 
 /-- Conditional token `PMF` at shift `v : ZMod r` averaged uniformly over `p : OrderedPair N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def avgCondTokenPMF {N r : ℕ} [NeZero r]
     (optPlan : OrderedPair N → Measure (Fin N × ZMod r))
     (hOpt : ∀ p : OrderedPair N, TauCeti.IsCoupling (optPlan p) (pairTokenPMF p).toMeasure
@@ -699,8 +947,9 @@ theorem erratum_arcMark_odd_three_entropy_gap_general
     rw [hsum_eq]; exact avgCondToken_entropy_ge_std optPlan' hOpt'
   exact ⟨hbits, by linarith, logb_two_three_sub_one_lt_two_thirds, pairCapacityFormula_three.symm⟩
 
-/-- **Erratum 3b (`main.tex:666-673, 1492-1568`)**: for `N = 3, p = r = 3, φ = π / 6, π = 1, c = 0`,
-EVERY family of optimal couplings `optPlan` has averaged conditional entropy `≥ 1` bit. -/
+/-- **Discrepancy 3b (`mydraft.tex:402-408, 883-951`)**: for `N = 3, p = r = 3, φ = π / 6`,
+at `π = 1, c = 0`, EVERY family of optimal couplings `optPlan` has averaged conditional entropy
+`≥ 1` bit. -/
 theorem erratum_arcMark_odd_three_entropy_gap
     (optPlan : OrderedPair 3 → Measure (Fin 3 × ZMod 3))
     (hOpt : ∀ p : OrderedPair 3, TauCeti.IsOptimalCoupling (arcMarkCost 3 3 3 (Real.pi / 6) 1 0)
@@ -714,6 +963,7 @@ theorem erratum_arcMark_odd_three_entropy_gap
 
 /-- Averaged optimal-transport conditional token distribution at `(π, c, v)` for
 `N = p = r = 3, φ = π / 6`. -/
+@[nolint defsWithUnderscore]
 noncomputable def arcMarkOddThreeCondPMF (π : Equiv.Perm (Fin 3)) (c v : ZMod 3) : PMF (Fin 3) :=
   avgCondTokenPMF (fun p ↦ arcMarkOptimalPlan 3 3 3 (Real.pi / 6) π c (pairTokenPMF p))
     (fun p ↦ arcMarkOptimalPlan_isCoupling 3 3 3 (Real.pi / 6) π c (pairTokenPMF p))
@@ -726,6 +976,7 @@ lemma arcMarkOddThreeCondPMF_def (π : Equiv.Perm (Fin 3)) (c v : ZMod 3) :
       (by norm_num) v := by rfl
 
 /-- Fixed-permutation ArcMark `N = 3, p = r = 3, φ = π / 6` channel `c ↦ (x, v)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def arcMarkOddThreeChannel (π : Equiv.Perm (Fin 3)) :
     DiscreteChannel (ZMod 3) (Fin 3 × ZMod 3) := fun c ↦
   (PMF.uniformFintype (ZMod 3)).bind fun v ↦ (arcMarkOddThreeCondPMF π c v).map fun x ↦ (x, v)
@@ -735,6 +986,7 @@ lemma arcMarkOddThreeChannel_def (π : Equiv.Perm (Fin 3)) : arcMarkOddThreeChan
       (arcMarkOddThreeCondPMF π c v).map fun x ↦ (x, v) := by rfl
 
 /-- Full side-information ArcMark `N = 3, p = r = 3, φ = π / 6` channel `c ↦ (x, (v, π))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def arcMarkOddThreeFullChannel :
     DiscreteChannel (ZMod 3) (Fin 3 × ZMod 3 × Equiv.Perm (Fin 3)) := fun c ↦
   (PMF.uniformFintype (ZMod 3 × Equiv.Perm (Fin 3))).bind fun s ↦
@@ -844,6 +1096,97 @@ theorem erratum_arcMark_odd_three_full_channelMutualInfo_lt :
   simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at havg
   have hcard : (0 : ℝ) < Fintype.card (Equiv.Perm (Fin 3)) := Nat.cast_pos.mpr Fintype.card_pos
   rw [Finset.mul_sum]; exact (le_inv_mul_iff₀ hcard).mpr (by simpa [mul_comm] using havg)
+
+private lemma arcMarkPairChannel_three_eq :
+    arcMarkPairChannel 3 3 = arcMarkOddThreeFullChannel := by
+  ext c ⟨x, v, π⟩
+  rw [arcMarkPairChannel_apply 3 3 (by norm_num) c x v π,
+    arcMarkOddThreeFullChannel_def, PMF.bind_apply, tsum_fintype,
+    Fintype.sum_prod_type]
+  have hinner : ∀ v' : ZMod 3,
+      (∑ π' : Equiv.Perm (Fin 3),
+        PMF.uniformFintype (ZMod 3 × Equiv.Perm (Fin 3)) (v', π') *
+          ((arcMarkOddThreeCondPMF π' c v').map fun x' ↦ (x', (v', π'))) (x, v, π)) =
+      if v' = v then
+        PMF.uniformFintype (ZMod 3 × Equiv.Perm (Fin 3)) (v, π) *
+          arcMarkOddThreeCondPMF π c v x
+      else 0 := fun v' ↦ by
+    by_cases hv : v' = v
+    · subst hv; simp only [ite_true]
+      rw [Finset.sum_eq_single π (fun π' _ hπ' ↦ by
+        rw [PMF.map_apply, tsum_eq_zero_iff.mpr fun x' ↦ by simp [hπ'.symm], mul_zero])
+        (fun h ↦ absurd (Finset.mem_univ π) h)]
+      rw [PMF.map_apply, tsum_eq_single x (fun x' hx' ↦ by simp [hx'.symm])]; simp
+    · simp only [hv, ite_false]
+      refine Finset.sum_eq_zero fun π' _ ↦ ?_
+      rw [PMF.map_apply, tsum_eq_zero_iff.mpr fun x' ↦ by simp [Ne.symm hv], mul_zero]
+  simp_rw [hinner]
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  rw [PMF.uniformFintype_apply,
+    Fintype.card_prod, ZMod.card, Fintype.card_perm, Fintype.card_fin, Nat.cast_mul,
+    Nat.cast_ofNat, arcMarkOddThreeCondPMF_def, avgCondTokenPMF_def, PMF.bind_apply,
+    tsum_fintype]
+  simp_rw [PMF.uniformFintype_apply, card_orderedPair, ← Finset.mul_sum,
+    show Real.pi / (2 * ((3 : ℕ) : ℝ)) = Real.pi / 6 by push_cast; ring]
+
+private lemma logb_two_three_sub_one_lt_three_fifths : Real.logb 2 3 - 1 < (3 : ℝ) / 5 := by
+  rw [sub_lt_iff_lt_add, Real.logb, div_lt_iff₀ (Real.log_pos (by norm_num))]
+  have hlt : Real.log (3 ^ 5 : ℝ) < Real.log (2 ^ 8 : ℝ) :=
+    Real.log_lt_log (by norm_num) (by norm_num)
+  rw [Real.log_pow, Real.log_pow] at hlt; push_cast at hlt; linarith
+
+/-- **General operational counterexample to Theorem 4.3 (`mydraft.tex:402-408`) at `N = p = r = 3`**
+for every rate `R > Real.logb 2 3 - 1`, every bit-count schedule `k : ℕ → ℕ` with
+`∀ n, 1 ≤ n → R ≤ (k n : ℝ) / n`, and every penalty `f : ℝ → WithTop ℝ`, NO sequence of
+generator matrices `G n` makes `schemeErrProb` of `arcMarkWatermarkScheme` converge to `0`. -/
+theorem erratum_arcMark_odd_three_not_achieves_capacity_general
+    {R : ℝ} (hR : Real.logb 2 3 - 1 < R) (k : ℕ → ℕ) (hk : ∀ n : ℕ, 1 ≤ n → R ≤ (k n : ℝ) / n)
+    (f : ℝ → WithTop ℝ) :
+    ¬ ∃ G : ∀ n : ℕ, Matrix (Fin (k n)) (Fin n) (ZMod 3),
+        Filter.Tendsto (fun n : ℕ ↦ schemeErrProb
+          (arcMarkWatermarkScheme 3 3 3 (Real.pi / (2 * 3)) (G n) f)
+          (arcMarkSecretMeasure 3 3) (uniformPairMeasure 3) pairTokenPMF)
+          Filter.atTop (nhds 0) := by
+  rintro ⟨G, hG⟩
+  let C : ∀ n : ℕ,
+      ChannelBlockCode (ZMod 3) (Fin 3 × ZMod 3 × Equiv.Perm (Fin 3)) n (2 ^ k n) := fun n ↦
+    ⟨fun m ↦ arcMarkCodeword (G n) (finPowTwoEquivBitVec _ m),
+      fun y ↦ arcMarkDecode (Real.pi / (2 * 3)) (G n) f
+        (fun t ↦ (y t).1) (fun t ↦ ((y t).2.1, (y t).2.2))⟩
+  have herr : Filter.Tendsto (fun n ↦ avgBlockError (arcMarkPairChannel 3 3) (C n))
+      Filter.atTop (nhds 0) := by
+    refine hG.congr fun n ↦ ?_
+    exact schemeErrProb_arcMarkWatermarkScheme_eq_avgBlockError (N := 3) (r := 3)
+      (by norm_num) (G n) f
+  have hR_le : R ≤ infoCapacity (arcMarkPairChannel 3 3) := by
+    refine le_infoCapacity_of_tendsto_avgBlockError (arcMarkPairChannel 3 3)
+      (M := fun n ↦ 2 ^ k n) (C := C) ?_ herr
+    filter_upwards [Filter.eventually_ge_atTop 1] with n hn
+    refine ⟨Nat.one_le_two_pow, ?_⟩
+    rw [Nat.cast_pow, Nat.cast_ofNat, Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one]
+    exact hk n hn
+  have hcap_le := erratum_arcMark_odd_three_full_channelMutualInfo_lt.2.2.1
+  rw [← arcMarkPairChannel_three_eq] at hcap_le
+  linarith
+
+/-- **Operational counterexample to Theorem 4.3 (`mydraft.tex:402-408`) at `N = p = r = 3`**:
+at rate `R = 3 / 5 < 2 / 3 = watermarkOperationalCapacity (uniformPairMeasure 3) pairTokenPMF`,
+NO sequence of generator matrices `G n` makes `schemeErrProb` of `arcMarkWatermarkScheme`
+converge to `0`. -/
+theorem erratum_arcMark_odd_three_not_achieves_capacity :
+    let R : ℝ := 3 / 5
+    0 ≤ R ∧ R < watermarkOperationalCapacity (uniformPairMeasure 3) pairTokenPMF ∧
+      ¬ ∃ G : ∀ n : ℕ, Matrix (Fin ⌈(n : ℝ) * R⌉₊) (Fin n) (ZMod 3),
+          Filter.Tendsto (fun n : ℕ ↦ schemeErrProb
+            (arcMarkWatermarkScheme 3 3 3 (Real.pi / (2 * 3)) (G n)
+              (arcMarkLogPenalty (Real.pi - Real.pi / (2 * 3))))
+            (arcMarkSecretMeasure 3 3) (uniformPairMeasure 3) pairTokenPMF)
+            Filter.atTop (nhds 0) := by
+  intro R
+  refine ⟨by norm_num, ?_, erratum_arcMark_odd_three_not_achieves_capacity_general
+    logb_two_three_sub_one_lt_three_fifths (fun n ↦ ⌈(n : ℝ) * R⌉₊) (fun n hn ↦ ?_) _⟩
+  · rw [watermarkOperationalCapacity_uniformPairMeasure_three]; norm_num
+  · rw [le_div_iff₀ (Nat.cast_pos.mpr hn), mul_comm]; exact Nat.le_ceil _
 
 end ArcMarkOddThreeGap
 

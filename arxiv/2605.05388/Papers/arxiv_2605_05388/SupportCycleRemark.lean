@@ -10,9 +10,15 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2605_05388.FiniteSupportEfronStein
+public import Mathlib.Probability.UniformOn
+public import Papers.arxiv_2605_05388.Defs
+public import Papers.arxiv_2605_05388.HybridSequence
+public import Papers.arxiv_2605_05388.RhoConstant
 
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2605_05388.CirculationDecomposition
+import Papers.arxiv_2605_05388.FiniteSupportEfronStein
+import Papers.arxiv_2605_05388.ProductMultilinearity
 
 /-! Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jnaneshwar Baslingker, Bálint Virág, "The
@@ -77,9 +83,12 @@ Virág, `arXiv:2605.05388`), including:
   (`Papers.arxiv_2605_05388.exists_two_cycle_measure_decomp_of_symmetric`), which suffices for
   `Papers.arxiv_2605_05388.efronStein_finiteSupport_exchangeable_const_one`. See
   `Papers.arxiv_2605_05388.exists_exchangeable_and_indep_fin3_support_cycle_length_three`.
+* Because each coordinate pair is supported almost surely on a finite set $S_i$, boundedness of
+  $f$ on $\prod_i S_i$ is automatic; accordingly, the theorems in this module omit global
+  boundedness on the ambient product space $\prod_i \alpha_i$ and require only `Measurable f`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05388
 
@@ -161,12 +170,13 @@ theorem efronStein_finiteSupport_complex_of_supportCycleLen_le {n : ℕ} {Ω : T
     (hcyc : ∀ i (c : SimpleCycle (α i)),
       (∀ k : Fin c.len, 0 < P.real {ω | X i ω = c.vertex k ∧ Y i ω = c.nextVertex k}) →
         c.len ≤ m i)
-    {f : (∀ i, α i) → ℂ} (hf_meas : Measurable f) (hf_bdd : ∃ C : ℝ, ∀ x, ‖f x‖ ≤ C) :
+    {f : (∀ i, α i) → ℂ} (hf_meas : Measurable f) :
     ∫ ω, ‖hybridInterp f X Y (Fin.last n) ω - hybridInterp f X Y 0 ω‖ ^ 2 ∂P ≤
       rhoConst m * ∑ i : Fin n,
         ∫ ω, ‖hybridInterp f X Y i.succ ω - hybridInterp f X Y i.castSucc ω‖ ^ 2 ∂P :=
   efronStein_finiteSupport_complex_of_cycleLen_le hX hY hind
-    (exists_cycle_decomp_of_supportCycleLen_le hX hY hident hsupp hcyc) hf_meas hf_bdd
+    (exists_cycle_decomp_of_supportCycleLen_le hX hY hident hsupp fun i c hc ↦ hcyc i c hc)
+    hf_meas
 
 /-- **Upper-bound form of `efronStein_finiteSupport_complex_of_supportCycleLen_le`**:
 replaces $\rho(m)$ by $\max_i m_i / 2$. -/
@@ -180,12 +190,13 @@ theorem efronStein_finiteSupport_complex_of_supportCycleLen_le_sup_div_two {n : 
     (hcyc : ∀ i (c : SimpleCycle (α i)),
       (∀ k : Fin c.len, 0 < P.real {ω | X i ω = c.vertex k ∧ Y i ω = c.nextVertex k}) →
         c.len ≤ m i)
-    {f : (∀ i, α i) → ℂ} (hf_meas : Measurable f) (hf_bdd : ∃ C : ℝ, ∀ x, ‖f x‖ ≤ C) :
+    {f : (∀ i, α i) → ℂ} (hf_meas : Measurable f) :
     ∫ ω, ‖hybridInterp f X Y (Fin.last n) ω - hybridInterp f X Y 0 ω‖ ^ 2 ∂P ≤
       ((↑(Finset.univ.sup m) : ℝ) / 2) * ∑ i : Fin n,
         ∫ ω, ‖hybridInterp f X Y i.succ ω - hybridInterp f X Y i.castSucc ω‖ ^ 2 ∂P :=
   efronStein_finiteSupport_complex_of_cycleLen_le_sup_div_two hX hY hind
-    (exists_cycle_decomp_of_supportCycleLen_le hX hY hident hsupp hcyc) hf_meas hf_bdd
+    (exists_cycle_decomp_of_supportCycleLen_le hX hY hident hsupp fun i c hc ↦ hcyc i c hc)
+    hf_meas
 
 /-- **Real Remark 1 bound via support cycle lengths**: if each `X i` has finite almost-sure
 support and every simple directed cycle in the support digraph
@@ -201,12 +212,13 @@ theorem efronStein_finiteSupport_of_supportCycleLen_le {n : ℕ} {Ω : Type*} [M
     (hcyc : ∀ i (c : SimpleCycle (α i)),
       (∀ k : Fin c.len, 0 < P.real {ω | X i ω = c.vertex k ∧ Y i ω = c.nextVertex k}) →
         c.len ≤ m i)
-    {f : (∀ i, α i) → ℝ} (hf_meas : Measurable f) (hf_bdd : ∃ C : ℝ, ∀ x, |f x| ≤ C) :
+    {f : (∀ i, α i) → ℝ} (hf_meas : Measurable f) :
     ∫ ω, (hybridInterp f X Y (Fin.last n) ω - hybridInterp f X Y 0 ω) ^ 2 ∂P ≤
       rhoConst m * ∑ i : Fin n,
         ∫ ω, (hybridInterp f X Y i.succ ω - hybridInterp f X Y i.castSucc ω) ^ 2 ∂P :=
   efronStein_finiteSupport_of_cycleLen_le hX hY hind
-    (exists_cycle_decomp_of_supportCycleLen_le hX hY hident hsupp hcyc) hf_meas hf_bdd
+    (exists_cycle_decomp_of_supportCycleLen_le hX hY hident hsupp fun i c hc ↦ hcyc i c hc)
+    hf_meas
 
 /-- **Upper-bound form of `efronStein_finiteSupport_of_supportCycleLen_le`**:
 replaces $\rho(m)$ by $\max_i m_i / 2$. -/
@@ -220,12 +232,13 @@ theorem efronStein_finiteSupport_of_supportCycleLen_le_sup_div_two {n : ℕ} {Ω
     (hcyc : ∀ i (c : SimpleCycle (α i)),
       (∀ k : Fin c.len, 0 < P.real {ω | X i ω = c.vertex k ∧ Y i ω = c.nextVertex k}) →
         c.len ≤ m i)
-    {f : (∀ i, α i) → ℝ} (hf_meas : Measurable f) (hf_bdd : ∃ C : ℝ, ∀ x, |f x| ≤ C) :
+    {f : (∀ i, α i) → ℝ} (hf_meas : Measurable f) :
     ∫ ω, (hybridInterp f X Y (Fin.last n) ω - hybridInterp f X Y 0 ω) ^ 2 ∂P ≤
       ((↑(Finset.univ.sup m) : ℝ) / 2) * ∑ i : Fin n,
         ∫ ω, (hybridInterp f X Y i.succ ω - hybridInterp f X Y i.castSucc ω) ^ 2 ∂P :=
   efronStein_finiteSupport_of_cycleLen_le_sup_div_two hX hY hind
-    (exists_cycle_decomp_of_supportCycleLen_le hX hY hident hsupp hcyc) hf_meas hf_bdd
+    (exists_cycle_decomp_of_supportCycleLen_le hX hY hident hsupp fun i c hc ↦ hcyc i c hc)
+    hf_meas
 
 private lemma exists_two_cycle_decomp_of_exchangeable {n : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {α : Fin n → Type*}
@@ -256,7 +269,7 @@ theorem efronStein_finiteSupport_complex_exchangeable_const_one {n : ℕ} {Ω : 
     {X Y : ∀ i, Ω → α i} (hexch : ∀ i, IsExchangeablePair (X i) (Y i) P)
     (hind : iIndepFun (fun i ω ↦ (X i ω, Y i ω)) P)
     (hsupp : ∀ i, ∃ S : Finset (α i), ∀ᵐ ω ∂P, X i ω ∈ S)
-    {f : (∀ i, α i) → ℂ} (hf_meas : Measurable f) (hf_bdd : ∃ C : ℝ, ∀ x, ‖f x‖ ≤ C) :
+    {f : (∀ i, α i) → ℂ} (hf_meas : Measurable f) :
     ∫ ω, ‖hybridInterp f X Y (Fin.last n) ω - hybridInterp f X Y 0 ω‖ ^ 2 ∂P ≤
       ∑ i : Fin n,
         ∫ ω, ‖hybridInterp f X Y i.succ ω - hybridInterp f X Y i.castSucc ω‖ ^ 2 ∂P := by
@@ -264,7 +277,7 @@ theorem efronStein_finiteSupport_complex_exchangeable_const_one {n : ℕ} {Ω : 
   · simp [Fin.last]
   · have hmain := efronStein_finiteSupport_complex_of_cycleLen_le
       (fun i ↦ (hexch i).aemeasurable_fst) (fun i ↦ (hexch i).aemeasurable_snd) hind
-      (exists_two_cycle_decomp_of_exchangeable hexch hsupp) hf_meas hf_bdd
+      (exists_two_cycle_decomp_of_exchangeable hexch hsupp) hf_meas
     rwa [rhoConst_const_two_eq_one, one_mul] at hmain
 
 private lemma complex_ofReal_hybridInterp_sq {n : ℕ} {Ω : Type*} {α : Fin n → Type*}
@@ -274,22 +287,21 @@ private lemma complex_ofReal_hybridInterp_sq {n : ℕ} {Ω : Type*} {α : Fin n 
   simp only [hybridInterp_apply, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, sq_abs]
 
 /-- **Efron--Stein constant `1` for finite-support independent exchangeable pairs**:
-recovers the classical Efron--Stein constant `1` for bounded measurable real-valued functions. -/
+recovers the classical Efron--Stein constant `1` for measurable real-valued functions. -/
 theorem efronStein_finiteSupport_exchangeable_const_one {n : ℕ} {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {α : Fin n → Type*}
     [∀ i, MeasurableSpace (α i)] [∀ i, MeasurableSingletonClass (α i)]
     {X Y : ∀ i, Ω → α i} (hexch : ∀ i, IsExchangeablePair (X i) (Y i) P)
     (hind : iIndepFun (fun i ω ↦ (X i ω, Y i ω)) P)
     (hsupp : ∀ i, ∃ S : Finset (α i), ∀ᵐ ω ∂P, X i ω ∈ S)
-    {f : (∀ i, α i) → ℝ} (hf_meas : Measurable f) (hf_bdd : ∃ C : ℝ, ∀ x, |f x| ≤ C) :
+    {f : (∀ i, α i) → ℝ} (hf_meas : Measurable f) :
     ∫ ω, (hybridInterp f X Y (Fin.last n) ω - hybridInterp f X Y 0 ω) ^ 2 ∂P ≤
       ∑ i : Fin n,
         ∫ ω, (hybridInterp f X Y i.succ ω - hybridInterp f X Y i.castSucc ω) ^ 2 ∂P := by
-  rcases hf_bdd with ⟨C, hC⟩
   let fC : (∀ i, α i) → ℂ := fun x ↦ (f x : ℂ)
   have hfC_meas : Measurable fC := Complex.continuous_ofReal.measurable.comp hf_meas
   have hC_complex := efronStein_finiteSupport_complex_exchangeable_const_one hexch hind hsupp
-    hfC_meas ⟨C, fun x ↦ by simpa only [fC, Complex.norm_real, Real.norm_eq_abs] using hC x⟩
+    hfC_meas
   simpa only [fC, complex_ofReal_hybridInterp_sq] using hC_complex
 
 /-- **Compiling counterexample to the literal support-cycle-length claim in Remark 1**:
@@ -447,7 +459,7 @@ theorem exists_finiteSupport_threeCycle_witness :
       ∀ᵐ ω ∂P, X i ω ∈ S := fun i ↦
     ⟨Finset.univ, by fin_cases i <;> decide, ae_of_all P fun _ ↦ Finset.mem_univ _⟩
   have hES := efronStein_finiteSupport (fun i ↦ (hX i).aemeasurable)
-    (fun i ↦ (hY i).aemeasurable) hident hind hsupp hf_meas hf_bdd
+    (fun i ↦ (hY i).aemeasurable) hident hind hsupp hf_meas
   have hP_eval : ∀ g : (Fin 2 → Fin 3) → ℝ,
       ∫ ω, g ω ∂P = (9 : ℝ)⁻¹ * ∑ ω : Fin 2 → Fin 3, g ω := by
     intro g

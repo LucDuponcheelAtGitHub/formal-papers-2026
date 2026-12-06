@@ -64,35 +64,40 @@ SGD Robust to Stragglers* (`arXiv:2606.13287v1`).
 
 ## Source correspondence
 
-* Problem setup (`\label{eq:opt-prob}`, lines 356–366) & Assumption 3.1 (`\label{asmp:smooth}`,
-  lines 368–372): `IsSmoothObjective`, `initialGap`.
-* Clipping operator (`\clip_c`, lines 373–380): `clipScale`, `clip`, `inner_sub_clip_le_zero`,
+* Problem setup (Eq. (1), `main.tex:356-366`) & Assumption 3.1 (`main.tex:368-372`):
+  `IsSmoothObjective`, `initialGap`.
+* Clipping operator (`main.tex:373-380`): `clipScale`, `clip`, `inner_sub_clip_le_zero`,
   `norm_sub_clip_le_of_norm_le`, `norm_clip_sub_clip_le`.
-* Algorithm 1 (`\label{algo:asgd_hom}`, lines 496–519), Algorithm 2 (`\label{algo:asgd_het}`,
-  lines 668–684), Virtual sequence (`\label{eq:virtual-seq}`, lines 554–561), Lemma 4.1
-  (`\label{lem:virtual-seq}`, lines 563–570), and Lemma B.1 (`\label{lem:virtual-ineq}`,
-  lines 1046–1068): `updateActiveWorkers`, `virtualSeqEq557`, `virtualSeq`, `AsyncBufferRun`,
+* Algorithm 1 (`main.tex:496-519`), Algorithm 2 (`main.tex:668-684`), Virtual sequence (Eq. (2),
+  `main.tex:554-561`), Lemma 4.1 (`main.tex:563-570`), and Lemma B.1 (`main.tex:1046-1068`):
+  `updateActiveWorkers`, `virtualSeqEq557`, `virtualSeq`, `AsyncBufferRun`,
   `AsyncBufferRun.ofSingleCompletion`, `AsyncSchedule`, `AsyncSchedule.ofSingleCompletion`,
   `norm_virtualSeqEq557_sub_le`, `norm_virtualSeq_sub_le`.
-* Fixed computation model wall-clock rate (Section 4, lines 536–541, and Remark 4.5,
-  lines 637–653): `harmonicStepTime`, `minibatchStepTime`, `harmonicStepTime_le_div_card`,
+* Fixed computation model wall-clock rate (Section 4, `main.tex:536-541`, and Remark 4.1,
+  `main.tex:637-653`): `harmonicStepTime`, `minibatchStepTime`, `harmonicStepTime_le_div_card`,
   `harmonicStepTime_le_minibatchStepTime`.
-* Assumption 5.1 (`\label{asmp:het}`, lines 697–700): `IsBoundedHeterogeneity`,
+* Assumption 5.1 (`main.tex:697-700`): `IsBoundedHeterogeneity`,
   `isBoundedHeterogeneity_homogeneous`.
-* Lemma A.3 (`\label{lem:smooth}`, lines 1003–1009): `smooth_quadratic_upper_bound`,
+* Lemma A.3 (`main.tex:1003-1009`): `smooth_quadratic_upper_bound`,
   `IsSmoothObjective.le_add_inner_add_half_mul_norm_sq`.
-* Lemma A.4 (`\label{lem:young}`, lines 1011–1017): `inner_le_half_norm_sq_add_half_norm_sq`,
+* Lemma A.4 (`main.tex:1011-1017`): `inner_le_half_norm_sq_add_half_norm_sq`,
   `neg_inner_le_half_norm_sq_add_half_norm_sq`, `neg_inner_eq_half_norm_sub_sq_sub`,
   `norm_add_sq_le_two_mul_norm_sq_add`, `norm_sub_sq_le_two_mul_norm_sq_add`.
-* Lemma B.3 (`\label{eq:main-ineq}`, lines 1179–1214) & Theorem B.6 Case II (lines 1467–1476):
+* Lemma B.3 (Eq. (8), `main.tex:1179-1214`) & Theorem B.6 Case II (`main.tex:1467-1476`):
   `neg_eta_inner_grad_tilde_le`, `condExp_descent_step_of_smooth_bound`,
   `pathwise_clipped_descent_step`, `pathwise_clipped_descent_step_of_clip`.
-* Lemma B.5 (`\label{lem:descent}`, lines 1352–1396):
+* Lemma B.5 (Eq. (11), `main.tex:1352-1396`):
   `high_prob_descent_step`.
 
 ## Formalization Notes
 
-None.
+* Eq. (1) (`main.tex:360`) writes $f(x) = \sum_{i=1}^n \mathbb{E}[F_i(x, \xi)]$ without the
+  $1/n$ averaging factor, which is inconsistent with the homogeneous special case
+  $F_1 = \dots = F_n, \mathcal{D}_1 = \dots = \mathcal{D}_n$ (Section 4, `main.tex:521-524`) and
+  unbiased uniform worker sampling $j_t \sim \mathrm{Uniform}\{1, \dots, n\}$ (Algorithm 2,
+  `main.tex:680`; Lemma B.2, `main.tex:1128`) whenever $n \ge 2$
+  (`not_literal_eq1_sum_homogeneous`). Accordingly, `IsBoundedHeterogeneity` encodes the
+  $1/n$-averaged objective $\sum_{i=1}^n \nabla f_i(x) = n \nabla f(x)$.
 -/
 
 public section
@@ -105,6 +110,7 @@ noncomputable section
 namespace Papers.arxiv_2606_13287
 
 /-- The Euclidean space $\mathbb{R}^d$ equipped with its standard inner product and $L^2$ norm. -/
+@[nolint defsWithUnderscore]
 abbrev EuclideanVec (d : ℕ) : Type := EuclideanSpace ℝ (Fin d)
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -114,6 +120,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- Smoothness and lower-boundedness of the objective function $f \colon E \to \mathbb{R}$:
 $f$ is everywhere Fréchet differentiable with gradient `grad_f`, `grad_f` is $L$-Lipschitz with
 $L > 0$, and $f$ is bounded from below by $f^\star$. -/
+@[nolint defsWithUnderscore]
 def IsSmoothObjective [CompleteSpace E] (f : E → ℝ) (grad_f : E → E) (L f_star : ℝ) : Prop :=
   (∀ x, HasGradientAt f (grad_f x) x) ∧ 0 < L ∧
     (∀ x y, ‖grad_f x - grad_f y‖ ≤ L * ‖x - y‖) ∧ (∀ x, f_star ≤ f x)
@@ -123,7 +130,6 @@ theorem isSmoothObjective_def [CompleteSpace E] (f : E → ℝ) (grad_f : E → 
       ((∀ x, HasGradientAt f (grad_f x) x) ∧ 0 < L ∧
         (∀ x y, ‖grad_f x - grad_f y‖ ≤ L * ‖x - y‖) ∧ (∀ x, f_star ≤ f x)) := by rfl
 
-@[simp, grind =]
 theorem isSmoothObjective_iff [CompleteSpace E] {f : E → ℝ} {grad_f : E → E} {L f_star : ℝ} :
     IsSmoothObjective f grad_f L f_star ↔
       (∀ x, HasGradientAt f (grad_f x) x) ∧ 0 < L ∧
@@ -182,6 +188,7 @@ theorem IsSmoothObjective.continuous_grad [CompleteSpace E]
   continuous_of_norm_sub_le h.norm_grad_sub_le
 
 /-- The initial suboptimality gap $\Delta = f(x_0) - f^\star$. -/
+@[nolint defsWithUnderscore]
 def initialGap (f : E → ℝ) (f_star : ℝ) (x₀ : E) : ℝ := f x₀ - f_star
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] in
@@ -189,7 +196,6 @@ theorem initialGap_def (f : E → ℝ) (f_star : ℝ) (x₀ : E) :
     initialGap f f_star x₀ = f x₀ - f_star := by rfl
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] in
-@[simp, grind =]
 theorem initialGap_apply (f : E → ℝ) (f_star : ℝ) (x₀ : E) :
     initialGap f f_star x₀ = f x₀ - f_star := by rfl
 
@@ -201,6 +207,7 @@ theorem IsSmoothObjective.initialGap_nonneg [CompleteSpace E]
 
 /-- Bounded first-order heterogeneity across $n$ workers: the local gradients $\nabla f_i$ average
 to $\nabla f$ and satisfy $\|\nabla f_i(x) - \nabla f(x)\|^2 \leq \zeta^2$ for all $i$ and $x$. -/
+@[nolint defsWithUnderscore]
 def IsBoundedHeterogeneity {n : ℕ} (grad_f : E → E) (grad_fi : Fin n → E → E) (ζ : ℝ) : Prop :=
   0 ≤ ζ ∧ (∀ x : E, (∑ i : Fin n, grad_fi i x) = (n : ℝ) • grad_f x) ∧
     ∀ (i : Fin n) (x : E), ‖grad_fi i x - grad_f x‖ ^ 2 ≤ ζ ^ 2
@@ -210,7 +217,6 @@ theorem isBoundedHeterogeneity_def {n : ℕ} (grad_f : E → E) (grad_fi : Fin n
       (0 ≤ ζ ∧ (∀ x : E, (∑ i : Fin n, grad_fi i x) = (n : ℝ) • grad_f x) ∧
         ∀ (i : Fin n) (x : E), ‖grad_fi i x - grad_f x‖ ^ 2 ≤ ζ ^ 2) := by rfl
 
-@[simp, grind =]
 theorem isBoundedHeterogeneity_iff {n : ℕ} {grad_f : E → E} {grad_fi : Fin n → E → E} {ζ : ℝ} :
     IsBoundedHeterogeneity grad_f grad_fi ζ ↔
       0 ≤ ζ ∧ (∀ x : E, (∑ i : Fin n, grad_fi i x) = (n : ℝ) • grad_f x) ∧
@@ -243,6 +249,61 @@ theorem isBoundedHeterogeneity_homogeneous {n : ℕ} (grad_f : E → E) :
     IsBoundedHeterogeneity grad_f (fun (_ : Fin n) => grad_f) 0 := by
   refine ⟨le_rfl, fun x => ?_, fun _ _ => by simp⟩
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℝ]
+
+/-- **Counterexample to the omitted $1/n$ factor in Eq. (1)** (`main.tex:360`):
+under the homogeneous assignment $\nabla f_i = \nabla f$ (Section 4), if $n \ge 2$ and
+$\nabla f(x) \ne 0$, then the un-averaged literal equation
+$\sum_{i=1}^n \nabla f_i(x) = \nabla f(x)$ fails. -/
+theorem not_literal_eq1_sum_homogeneous {n : ℕ} (hn : 2 ≤ n) {grad_f : E → E} {x : E}
+    (hx : grad_f x ≠ 0) :
+    (∑ _i : Fin n, grad_f x) ≠ grad_f x := by
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+  intro h
+  have h1 : ((n : ℝ) - 1) • grad_f x = 0 := by
+    rw [sub_smul, one_smul, Nat.cast_smul_eq_nsmul ℝ]
+    exact sub_eq_zero.mpr h
+  rcases smul_eq_zero.mp h1 with hn1 | hx0
+  · have : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+    linarith
+  · exact hx hx0
+
+/-- Under unbiased uniform worker sampling
+$\frac{1}{n}\sum_{i=1}^n \nabla f_i(x) = \nabla f(x)$ (Algorithm 2), if $n \ge 2$ and
+$\nabla f(x) \ne 0$, then the un-averaged literal sum $\sum_{i=1}^n \nabla f_i(x) = \nabla f(x)$
+likewise fails. -/
+theorem not_literal_eq1_sum_uniform_sampling {n : ℕ} (hn : 2 ≤ n)
+    {grad_f : E → E} {grad_fi : Fin n → E → E} {x : E}
+    (hunif : (1 / (n : ℝ)) • (∑ i : Fin n, grad_fi i x) = grad_f x)
+    (hx : grad_f x ≠ 0) :
+    (∑ i : Fin n, grad_fi i x) ≠ grad_f x := by
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
+  have hsum : (∑ i : Fin n, grad_fi i x) = (n : ℝ) • grad_f x := by
+    calc ∑ i : Fin n, grad_fi i x
+        = (n : ℝ) • ((1 / (n : ℝ)) • ∑ i : Fin n, grad_fi i x) := by
+            rw [smul_smul, mul_one_div_cancel hn_pos.ne', one_smul]
+      _ = (n : ℝ) • grad_f x := by rw [hunif]
+  intro h
+  have h1 : ((n : ℝ) - 1) • grad_f x = 0 := by
+    rw [sub_smul, one_smul, ← hsum, h, sub_self]
+  rcases smul_eq_zero.mp h1 with hn1 | hx0
+  · have : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+    linarith
+  · exact hx hx0
+
+/-- Concrete non-vacuous witness (`n = 2`, `f(x) = x² / 2` on `ℝ`, `1`-smooth with `f⋆ = 0`)
+showing that homogeneous local gradients $\nabla f_i = \nabla f$ violate the literal un-averaged
+Eq. (1) sum $\sum_{i=1}^2 \nabla f_i(x) = \nabla f(x)$ at $x = 1$. -/
+theorem not_literal_eq1_sum_witness :
+    let f : ℝ → ℝ := fun x => (1 / 2 : ℝ) * x ^ 2
+    let grad_f : ℝ → ℝ := id
+    IsSmoothObjective f grad_f 1 0 ∧
+      ∃ x : ℝ, (∑ _i : Fin 2, grad_f x) ≠ grad_f x := by
+  refine ⟨⟨fun x => ?_, zero_lt_one, fun x y => by simp [one_mul], fun x => by positivity⟩,
+    1, not_literal_eq1_sum_homogeneous (n := 2) (by decide) one_ne_zero⟩
+  rw [hasGradientAt_iff_hasFDerivAt]
+  have hd := ((hasDerivAt_pow 2 x).const_mul (1 / 2 : ℝ)).hasFDerivAt
+  convert hd using 1
+  ext; simp [id]
 
 theorem IsBoundedHeterogeneity.mono {n : ℕ}
     {grad_f : E → E} {grad_fi : Fin n → E → E} {ζ ζ' : ℝ}
@@ -373,11 +434,13 @@ theorem norm_sub_sq_le_two_mul_norm_sq_add (x y : E) :
 
 /-- The clipping scaling factor $\alpha(x) = \min\{1, c / \|x\|\}$ for $x \neq 0$ and $1$ for
 $x = 0$. -/
+@[nolint defsWithUnderscore]
 def clipScale (c : ℝ) (x : E) : ℝ :=
   if ‖x‖ = 0 then 1 else min 1 (c / ‖x‖)
 
 /-- The clipping operator $\mathrm{clip}_c(x) = \min\{1, c / \|x\|\} x$ for $x \neq 0$ and $0$
 for $x = 0$. -/
+@[nolint defsWithUnderscore]
 def clip (c : ℝ) (x : E) : E :=
   if ‖x‖ = 0 then 0 else min 1 (c / ‖x‖) • x
 
@@ -610,6 +673,7 @@ theorem continuous_clip {c : ℝ} (hc : 0 ≤ c) :
 /-- Active-worker set update in homogeneous Clipped ASGD: when worker `i_done` finishes and an
 inactive worker `j_next` is scheduled, the active set updates via
 $\mathcal{C}_{t+1} = (\mathcal{C}_t \setminus \{i_t\}) \cup \{j_t\}$. -/
+@[nolint defsWithUnderscore]
 def updateActiveWorkers {n : ℕ} (C : Finset (Fin n)) (i_done j_next : Fin n) :
     Finset (Fin n) :=
   insert j_next (C.erase i_done)
@@ -637,6 +701,7 @@ theorem card_updateActiveWorkers_of_notMem {n : ℕ} {C : Finset (Fin n)} {i_don
 /-- The virtual iterate sequence defined by
 $$\tilde{x}_0 = x_0, \quad \tilde{x}_1 = x_0 - \eta \sum_{i \in \mathcal{C}_0} g_0^i(x_0),
 \quad \tilde{x}_{t+1} = \tilde{x}_t - \eta g_t^{i_t}(x_t) \quad (t \geq 1).$$ -/
+@[nolint defsWithUnderscore]
 def virtualSeqEq557 {n : ℕ} (x₀ : E) (η : ℝ) (C₀ : Finset (Fin n))
     (g₀ : Fin n → E) (g : ℕ → E) : ℕ → E
   | 0 => x₀
@@ -708,6 +773,7 @@ theorem norm_virtualSeqEq557_sub_le {n : ℕ} {x₀ : E} {η c : ℝ} {τ_C : �
 
 /-- The one-step perturbed-iterate virtual sequence $\tilde{x}_0 = x_0$,
 $\tilde{x}_{t+1} = \tilde{x}_t - \eta g_t$ used in the step-by-step descent recurrences. -/
+@[nolint defsWithUnderscore]
 def virtualSeq (x₀ : E) (η : ℝ) (g : ℕ → E) : ℕ → E
   | 0 => x₀
   | t + 1 => virtualSeq x₀ η g t - η • g t
@@ -780,6 +846,10 @@ structure AsyncBufferRun (τ_C : ℕ) where
   /-- Concurrency bound: at most $\tau_C$ tasks are in flight at any step $t$. -/
   card_inFlight_le : ∀ t, #(inFlight t) ≤ τ_C
 
+attribute [nolint defsWithUnderscore]
+  AsyncBufferRun.x₀ AsyncBufferRun.η AsyncBufferRun.c AsyncBufferRun.x
+  AsyncBufferRun.g AsyncBufferRun.inFlight AsyncBufferRun.completed
+
 namespace AsyncBufferRun
 
 variable {τ_C : ℕ} (run : AsyncBufferRun E τ_C)
@@ -841,6 +911,7 @@ theorem norm_virtualSeq_sub_le (t : ℕ) :
 each step `t` task `t` is inserted into `inFlight t` and one completed task
 `done t ∈ insert t (inFlight t)` finishes (`x (t + 1) = x t - η • g (done t)` and
 `inFlight (t + 1) = (insert t (inFlight t)).erase (done t)`). -/
+@[nolint defsWithUnderscore]
 def ofSingleCompletion {τ_C : ℕ} (x₀ : E) (η c : ℝ) (hη : 0 ≤ η) (hc : 0 ≤ c)
     (x g : ℕ → E) (inFlight : ℕ → Finset ℕ) (done : ℕ → ℕ)
     (hx0 : x 0 = x₀) (hflt0 : inFlight 0 = ∅) (hnorm : ∀ t, ‖g t‖ ≤ c)
@@ -888,6 +959,8 @@ structure AsyncSchedule (n τ_C : ℕ) extends AsyncBufferRun E τ_C where
   /-- The step gradient is obtained by clipping $G_t$ at radius $c$. -/
   g_eq_clip : ∀ t, g t = clip c (rawGrad t)
 
+attribute [nolint defsWithUnderscore] AsyncSchedule.worker AsyncSchedule.rawGrad
+
 namespace AsyncSchedule
 
 variable {n τ_C : ℕ} (sched : AsyncSchedule E n τ_C)
@@ -900,6 +973,7 @@ theorem norm_virtualSeq_sub_le (t : ℕ) :
 
 /-- Canonical constructor for an `AsyncSchedule` from a single-completion schedule of workers
 `worker : ℕ → Fin n` and unclipped stochastic gradients `rawGrad : ℕ → E`. -/
+@[nolint defsWithUnderscore]
 def ofSingleCompletion {n τ_C : ℕ} (x₀ : E) (η c : ℝ) (hη : 0 ≤ η) (hc : 0 ≤ c)
     (worker : ℕ → Fin n) (rawGrad : ℕ → E) (x : ℕ → E)
     (inFlight : ℕ → Finset ℕ) (done : ℕ → ℕ)
@@ -1119,11 +1193,13 @@ theorem high_prob_descent_step [CompleteSpace E]
 
 /-- Average wall-clock time per oracle call $(\sum_{i \in \mathcal{C}} 1 / s_i)^{-1}$ under the
 fixed computation model where worker $i$ takes at most $s_i > 0$ seconds per gradient evaluation. -/
+@[nolint defsWithUnderscore]
 def harmonicStepTime {n : ℕ} (s : Fin n → ℝ) (C : Finset (Fin n)) : ℝ :=
   (∑ i ∈ C, 1 / s i)⁻¹
 
 /-- Average wall-clock time per oracle call $\frac{1}{|\mathcal{C}|} \max_{i \in \mathcal{C}} s_i$
 for synchronous Minibatch SGD over worker set $\mathcal{C}$. -/
+@[nolint defsWithUnderscore]
 def minibatchStepTime {n : ℕ} (s : Fin n → ℝ) (C : Finset (Fin n)) (hne : C.Nonempty) : ℝ :=
   C.sup' hne s / (#C : ℝ)
 

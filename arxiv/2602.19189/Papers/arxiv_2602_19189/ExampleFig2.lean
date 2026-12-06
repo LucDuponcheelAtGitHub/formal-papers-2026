@@ -11,9 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2602_19189.Complexity
-public import Papers.arxiv_2602_19189.ExampleHelpers
+public import Papers.arxiv_2602_19189.ComputableRDA
 
 import Mathlib.Tactic.FinCases
+import Papers.arxiv_2602_19189.ExampleHelpers
 
 /-!
 # Worked Example: Six-Vertex Parallel PRDA Branching & Non-Vacuity Witnesses
@@ -34,8 +35,10 @@ and complexity results:
   `fig2_rdaAtoms`, `isAtom_fig2Graph_iff`).
 - Non-degenerate standing-hypothesis witnesses instantiating Proposition 3.1 (`prop_1`),
   Proposition 3.2 (`prop_2_atom`), Corollary 3.6 (`cor_lem_1`), Proposition 3.4
-  (`prop_rda_complexity`), and the prime four-cycle worst-case bound
-  (`prop_rda_complexity_worst_case`).
+  (`prop_rda_complexity`, `prop_rda_complexity_trace_unguarded`), the prime four-cycle worst-case
+  bound (`prop_rda_complexity_worst_case`), and the concrete computable `TimeM ℕ` /
+  `Cslib.CostIsBigO` complexity theorems (`rdaExecHull_atoms_eq_rdaAtoms`, `rdaExecHull_time_le`,
+  `prop_rda_complexity_computable`, `prop_rda_complexity_worst_case_computable`).
 
 ## Main declarations
 
@@ -68,6 +71,12 @@ and complexity results:
   `Papers.arxiv_2602_19189.isPrimeSubgraph_c4Graph`,
   `Papers.arxiv_2602_19189.isMCSOrdering_c4Graph`,
   `Papers.arxiv_2602_19189.c4_worstCase_witness`
+- `Papers.arxiv_2602_19189.fig2ConnectedMCSInput`,
+  `Papers.arxiv_2602_19189.fig2_rdaExecHull_atoms`,
+  `Papers.arxiv_2602_19189.fig2_rdaExecHull_time_witness`,
+  `Papers.arxiv_2602_19189.fig2_prop_rda_complexity_computable_witness`,
+  `Papers.arxiv_2602_19189.c4PrimeConnectedMCSInput`,
+  `Papers.arxiv_2602_19189.c4_worstCase_computable_witness`
 
 ## Source correspondence
 
@@ -89,17 +98,18 @@ section SixVertexExample
 /-- The six-vertex undirected graph with vertex encoding
 `a = 0, b = 1, c = 2, d = 3, e = 4, f = 5` and six edges
 `(a, b), (b, c), (c, d), (b, e), (e, f), (f, c)`. -/
-@[expose] def fig2Graph : SimpleGraph (Fin 6) :=
+@[expose, nolint defsWithUnderscore] def fig2Graph : SimpleGraph (Fin 6) :=
   SimpleGraph.fromRel fun u v ↦
     (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 3) ∨
       (u = 1 ∧ v = 4) ∨ (u = 4 ∧ v = 5) ∨ (u = 5 ∧ v = 2)
 
+@[nolint defsWithUnderscore]
 instance : DecidableRel fig2Graph.Adj := fun u v ↦ by
   unfold fig2Graph SimpleGraph.fromRel; infer_instance
 
 /-- The MCS node ordering `α = {e, f, d, c, b, a}` on `fig2Graph`, assigning
 `α(e) = 1, α(f) = 2, α(d) = 3, α(c) = 4, α(b) = 5, α(a) = 6`. -/
-@[expose] def fig2Alpha : Fin 6 → ℕ := ![6, 5, 4, 3, 1, 2]
+@[expose, nolint defsWithUnderscore] def fig2Alpha : Fin 6 → ℕ := ![6, 5, 4, 3, 1, 2]
 
 /-- The six-vertex graph `fig2Graph` is connected. -/
 theorem connected_fig2Graph : fig2Graph.Connected := by
@@ -131,17 +141,17 @@ theorem isMCSOrdering_fig2 : IsMCSOrdering fig2Graph fig2Alpha := by
     fin_cases u <;> fin_cases v <;> decide
 
 /-- First atom $H = \{b, c, e, f\} = \{1, 2, 4, 5\}$ identified in `fig2Graph`. -/
-@[expose] def fig2Atom1 : Set (Fin 6) := {1, 2, 4, 5}
+@[expose, nolint defsWithUnderscore] def fig2Atom1 : Set (Fin 6) := {1, 2, 4, 5}
 
 lemma fig2Atom1_def : fig2Atom1 = ({1, 2, 4, 5} : Set (Fin 6)) := by rfl
 
 /-- First parallel branch atom $\{a, b\} = \{0, 1\}$ of `fig2Graph`. -/
-@[expose] def fig2Atom2 : Set (Fin 6) := {0, 1}
+@[expose, nolint defsWithUnderscore] def fig2Atom2 : Set (Fin 6) := {0, 1}
 
 lemma fig2Atom2_def : fig2Atom2 = ({0, 1} : Set (Fin 6)) := by rfl
 
 /-- Second parallel branch atom $\{c, d\} = \{2, 3\}$ of `fig2Graph`. -/
-@[expose] def fig2Atom3 : Set (Fin 6) := {2, 3}
+@[expose, nolint defsWithUnderscore] def fig2Atom3 : Set (Fin 6) := {2, 3}
 
 lemma fig2Atom3_def : fig2Atom3 = ({2, 3} : Set (Fin 6)) := by rfl
 
@@ -443,15 +453,16 @@ theorem fig2_prop_rda_complexity_witness :
   exact ⟨h1, h2, h3, h4, h5 connected_fig2Graph (by decide)⟩
 
 /-- The four-vertex cycle graph $C_4$ on `Fin 4` with edges `(0, 1), (1, 2), (2, 3), (3, 0)`. -/
-@[expose] def c4Graph : SimpleGraph (Fin 4) :=
+@[expose, nolint defsWithUnderscore] def c4Graph : SimpleGraph (Fin 4) :=
   SimpleGraph.fromRel fun u v ↦
     (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 0)
 
+@[nolint defsWithUnderscore]
 instance : DecidableRel c4Graph.Adj := fun u v ↦ by
   unfold c4Graph SimpleGraph.fromRel; infer_instance
 
 /-- A valid MCS node ordering `![4, 3, 2, 1]` on the four-cycle `c4Graph`. -/
-@[expose] def c4Alpha : Fin 4 → ℕ := ![4, 3, 2, 1]
+@[expose, nolint defsWithUnderscore] def c4Alpha : Fin 4 → ℕ := ![4, 3, 2, 1]
 
 /-- The four-cycle `c4Graph` is connected. -/
 theorem connected_c4Graph : c4Graph.Connected := by
@@ -505,6 +516,84 @@ theorem c4_worstCase_witness :
           Fintype.card (Fin 4) * c4Graph.edgeSet.ncard ∧
           rdaAtoms c4Graph c4Alpha = {Set.univ} :=
   prop_rda_complexity_worst_case isMCSOrdering_c4Graph isPrimeSubgraph_c4Graph
+
+/-- Concrete `ConnectedMCSGraphInput` witness constructed from `fig2Graph` and `fig2Alpha`. -/
+@[expose, nolint defsWithUnderscore]
+def fig2ConnectedMCSInput : ConnectedMCSGraphInput where
+  numVerts := 6
+  graph := toAdjGraph fig2Graph
+  alpha := fig2Alpha
+  connected := by simpa using connected_fig2Graph
+  isMCS := by simpa using isMCSOrdering_fig2
+
+/-- Exactness witness for the concrete executable `rdaExecHull` on `toAdjGraph fig2Graph`: every
+returned vertex list is duplicate-free and the returned atom family coincides with
+`{fig2Atom1, fig2Atom2, fig2Atom3}`. -/
+theorem fig2_rdaExecHull_atoms :
+    (∀ W ∈ (rdaExecHull (toAdjGraph fig2Graph) fig2Alpha).ret, W.Nodup) ∧
+      {A : Set (Fin 6) |
+          ∃ W ∈ (rdaExecHull (toAdjGraph fig2Graph) fig2Alpha).ret, A = {z : Fin 6 | z ∈ W}} =
+        {fig2Atom1, fig2Atom2, fig2Atom3} := by
+  obtain ⟨hnd, heq⟩ :=
+    rdaExecHull_atoms_eq_rdaAtoms (toAdjGraph fig2Graph) isMCSOrdering_fig2.isNodeOrdering.injective
+  refine ⟨hnd, heq.trans ?_⟩
+  simpa using fig2_rdaAtoms
+
+/-- Unconditional concrete RAM-operation bound and `CostIsBigO` polynomial witness for
+`rdaExecHull` instantiated on `toAdjGraph fig2Graph` and `fig2Alpha`. -/
+theorem fig2_rdaExecHull_time_witness :
+    (rdaExecHull fig2ConnectedMCSInput.graph fig2ConnectedMCSInput.alpha).time ≤
+        66 * 6 * 6 * 6 + 36 * 6 * 6 * fig2ConnectedMCSInput.graph.numEdges +
+          94 * 6 * 6 + 16 * 6 * fig2ConnectedMCSInput.graph.numEdges + 31 * 6 + 2 ∧
+      Cslib.CostIsBigO Filter.atTop
+        (fun p : ℕ × ℕ ↦ ((p.1 : ℝ) ^ 2) * ((p.1 : ℝ) + (p.2 : ℝ)))
+        (fun x : AdjGraphInput ↦ (x.numVerts, x.graph.numEdges))
+        (fun x : AdjGraphInput ↦ (rdaExecHull x.graph x.alpha).time) :=
+  ⟨rdaExecHull_time_le fig2ConnectedMCSInput.graph fig2ConnectedMCSInput.alpha,
+    rdaExecHull_costIsBigO_poly⟩
+
+/-- Non-vacuity witness for `prop_rda_complexity_computable` on `fig2ConnectedMCSInput`: for any
+correct CMSA subroutine satisfying `CMSACostHypothesis`, both the per-instance `O(nm)` time bound
+and the global `Cslib.CostIsBigO` bound hold. -/
+theorem fig2_prop_rda_complexity_computable_witness
+    {cmsa : {m : ℕ} → AdjGraph m → List (Fin m) → List (Fin m) →
+      Cslib.Algorithms.Lean.TimeM ℕ (List (Fin m))}
+    (hcmsa : IsCMSACorrect cmsa) (hcost : CMSACostHypothesis cmsa) :
+    (∃ C : ℕ,
+        (rdaExec cmsa fig2ConnectedMCSInput.graph fig2ConnectedMCSInput.alpha).time ≤
+          C * (max 1 fig2ConnectedMCSInput.numVerts *
+            max 1 fig2ConnectedMCSInput.graph.numEdges)) ∧
+      Cslib.CostIsBigO Filter.atTop (fun p : ℕ × ℕ ↦ (p.1 : ℝ) * (p.2 : ℝ))
+        (fun x : ConnectedMCSGraphInput ↦ (x.numVerts, x.graph.numEdges))
+        (fun x : ConnectedMCSGraphInput ↦ (rdaExec cmsa x.graph x.alpha).time) := by
+  have ⟨C, hC⟩ := hcost
+  refine ⟨⟨96 + 6 * C, ?_⟩, prop_rda_complexity_computable hcmsa hcost⟩
+  exact rdaExec_time_le_connected hcmsa (fun G U seed hU hs hsub ↦ hC G U seed hU hs hsub)
+    fig2ConnectedMCSInput.graph fig2ConnectedMCSInput.connected fig2ConnectedMCSInput.isMCS
+
+/-- Concrete `PrimeConnectedMCSGraphInput` witness constructed from the prime four-cycle
+`c4Graph` and MCS ordering `c4Alpha`. -/
+@[expose, nolint defsWithUnderscore]
+def c4PrimeConnectedMCSInput : PrimeConnectedMCSGraphInput where
+  numVerts := 4
+  graph := toAdjGraph c4Graph
+  alpha := c4Alpha
+  connected := by simpa using connected_c4Graph
+  isMCS := by simpa using isMCSOrdering_c4Graph
+  isPrime := by simpa using isPrimeSubgraph_c4Graph
+
+/-- Unconditional worst-case computable complexity witness on `c4PrimeConnectedMCSInput`:
+`rdaExecHull` satisfies the explicit `302 * (max 1 n * max 1 m)` RAM-operation bound and the global
+unconditional `Cslib.CostIsBigO` `O(nm)` worst-case theorem. -/
+theorem c4_worstCase_computable_witness :
+    (rdaExecHull c4PrimeConnectedMCSInput.graph c4PrimeConnectedMCSInput.alpha).time ≤
+        302 * (max 1 4 * max 1 c4PrimeConnectedMCSInput.graph.numEdges) ∧
+      Cslib.CostIsBigO Filter.atTop (fun p : ℕ × ℕ ↦ (p.1 : ℝ) * (p.2 : ℝ))
+        (fun x : PrimeConnectedMCSGraphInput ↦ (x.numVerts, x.graph.numEdges))
+        (fun x : PrimeConnectedMCSGraphInput ↦ (rdaExecHull x.graph x.alpha).time) :=
+  ⟨rdaExecHull_time_le_prime c4PrimeConnectedMCSInput.graph c4PrimeConnectedMCSInput.connected
+      c4PrimeConnectedMCSInput.isMCS c4PrimeConnectedMCSInput.isPrime,
+    prop_rda_complexity_worst_case_computable⟩
 
 end NonVacuityWitnesses
 

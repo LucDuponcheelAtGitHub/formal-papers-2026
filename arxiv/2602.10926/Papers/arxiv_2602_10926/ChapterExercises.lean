@@ -48,22 +48,22 @@ analysis to algebra and back* (`arXiv:2602.10926v1`), under standard Lean axioms
 - **Chapter 1 Problems (`L835–894`)**:
   - `Papers.«arxiv-2602.10926».affineLineSubmodule`,
     `Papers.«arxiv-2602.10926».prob_momFunctionals_part_a_disproof`,
-    `Papers.«arxiv-2602.10926».prob_momFunctionals_part_b` (`\label{prob:momFunctionals}`).
+    `Papers.«arxiv-2602.10926».prob_momFunctionals_part_b` (Ch. 1, Problem 2).
   - `Papers.«arxiv-2602.10926».prob_cLclosed_nonclosed`,
     `Papers.«arxiv-2602.10926».mem_momentFunctionalCone_of_tendsto_eval`,
     `Papers.«arxiv-2602.10926».isClosed_momentFunctionalCone_of_compact_pos`
-    (`\label{prob:cLclosed}`).
-  - `Papers.«arxiv-2602.10926».prob_cLrset` (`\label{prob:cLrset}`).
+    (Ch. 1, Problem 6).
+  - `Papers.«arxiv-2602.10926».prob_cLrset` (Ch. 1, Problem 7).
   - `Papers.«arxiv-2602.10926».rosenbloom_bounded_theorem`,
     `Papers.«arxiv-2602.10926».exists_bounded_reduction_of_isMomentFunctional`,
-    `Papers.«arxiv-2602.10926».richter_from_rosenbloom` (`\label{prob:richterFromRosen}`).
+    `Papers.«arxiv-2602.10926».richter_from_rosenbloom` (Ch. 1, Problem 8).
   - `Papers.«arxiv-2602.10926».interior_sdiff_eq_sdiff_closure_of_open`,
     `Papers.«arxiv-2602.10926».interior_sdiff_nonempty_of_open_convex_ssubset` (`L885–894`).
 - **Chapter 2 Problems (`L1372–1398`)**:
-  - `Papers.«arxiv-2602.10926».isAdaptedSpace_of_compact_pos` (`\label{prob:compactAdapted}`).
+  - `Papers.«arxiv-2602.10926».isAdaptedSpace_of_compact_pos` (Ch. 2, Problem 2).
   - `Papers.«arxiv-2602.10926».compactSpace_of_finiteDimensional_isAdaptedSpace`,
     `Papers.«arxiv-2602.10926».isCompact_of_finiteDimensional_isAdaptedSpace_closed`
-    (`\label{prob:adaptedPolynomials2}`).
+    (Ch. 2, Problem 4).
   - `Papers.«arxiv-2602.10926».not_finiteDimensional_of_isAdaptedSpace_euclidean`,
     `Papers.«arxiv-2602.10926».forall_isAdaptedSpace_not_finiteDimensional_iff`,
     `Papers.«arxiv-2602.10926».forall_isAdaptedSpace_not_finiteDimensional_subset_iff`
@@ -89,7 +89,7 @@ analysis to algebra and back* (`arXiv:2602.10926v1`), under standard Lean axioms
 
 ## Formalization notes
 
-None (in `\label{prob:momFunctionals}` (b), `∀ f ∈ V, f x = f y` is the intended quantifier
+None (in Ch. 1, Problem 2 (b), `∀ f ∈ V, f x = f y` is the intended quantifier
 pairing part (a), with `[MeasurableSingletonClass X]` ensuring `Measure.dirac x ≠ Measure.dirac y`).
 -/
 
@@ -107,6 +107,7 @@ open scoped ENNReal Manifold Matrix
 section Chapter1Exercises
 
 /-- The two-dimensional subspace `span {1, id}` of affine functions on `ℝ`. -/
+@[nolint defsWithUnderscore]
 def affineLineSubmodule : Submodule ℝ (ℝ → ℝ) :=
   Submodule.span ℝ {fun _ : ℝ ↦ (1 : ℝ), fun x : ℝ ↦ x}
 
@@ -154,7 +155,7 @@ private lemma affineLine_eval (f : affineLineSubmodule) (t : ℝ) :
         simp only [Fin.sum_univ_two, Submodule.coe_smul_of_tower, Pi.smul_apply, smul_eq_mul,
           affineLineBasis_zero, affineLineBasis_one]
 
-/-- **Ch. 1 Problem `\label{prob:momFunctionals}` (a) Disproof**: point-separating functions on
+/-- **Ch. 1, Problem 2 (a) Disproof**: point-separating functions on
 `ℝ` need not make `pointEvalFunctional` determinate. On `V = span {1, id}` over `ℝ`, the linear
 function `x ↦ x` separates every `x ≠ 0` from `0`, yet both `δ_0` and `(δ_{-1} + δ_1)/2`
 represent `f ↦ f(0)`. -/
@@ -196,7 +197,7 @@ theorem prob_momFunctionals_part_a_disproof :
   exact ⟨hmeas, hsep, hind,
     (isIndeterminate_iff_isMomentFunctional_and_not_isDeterminate.mp hind).2⟩
 
-/-- **Ch. 1 Problem `\label{prob:momFunctionals}` (b)**: if there exists `x ≠ y` such that
+/-- **Ch. 1, Problem 2 (b)**: if there exists `x ≠ y` such that
 `f x = f y` for all `f ∈ V` (with singletons measurable), then `δ_x ≠ δ_y` both represent
 `pointEvalFunctional V y`, so `pointEvalFunctional V y` is indeterminate. -/
 theorem prob_momFunctionals_part_b {X : Type*} [MeasurableSpace X] [MeasurableSingletonClass X]
@@ -221,7 +222,7 @@ theorem prob_momFunctionals_part_b {X : Type*} [MeasurableSpace X] [MeasurableSi
       isRepresentingMeasure_dirac_pointEvalFunctional V hmeas y⟩
   exact ⟨hind, (isIndeterminate_iff_isMomentFunctional_and_not_isDeterminate.mp hind).2⟩
 
-/-- **Ch. 1 Problem `\label{prob:cLclosed}` (a)**: `V = span {1, id}` on `ℝ` is a `2`-dimensional
+/-- **Ch. 1, Problem 6 (a)**: `V = span {1, id}` on `ℝ` is a `2`-dimensional
 subspace whose moment cone `L(V)` is not closed, witnessed by `L_0(1) = 0, L_0(x) = 1` lying in
 `frontier (L(V)) \ L(V)`. -/
 theorem prob_cLclosed_nonclosed
@@ -451,7 +452,7 @@ theorem mem_momentFunctionalCone_of_tendsto_eval {n : ℕ} {X : Set (Fin n → �
     refine ⟨integrable_sum_dirac Finset.univ clim xlim (hmeas f), ?_⟩
     rw [integral_sum_dirac Finset.univ clim (fun i _ ↦ hc_lim_nn i) xlim (hmeas f), hL_eq f]
 
-/-- **Ch. 1 Problem `\label{prob:cLclosed}` (b)**: for compact `X ⊆ ℝ^n` and finite-dimensional
+/-- **Ch. 1, Problem 6 (b)**: for compact `X ⊆ ℝ^n` and finite-dimensional
 `V ⊆ C(X, ℝ)` containing a strictly positive function `e > 0`, the moment cone
 `momentFunctionalCone V` is closed in any finite-dimensional Hausdorff TVS topology on
 `V →ₗ[ℝ] ℝ`. -/
@@ -476,7 +477,7 @@ theorem isClosed_momentFunctionalCone_of_compact_pos {n : ℕ} {X : Set (Fin n �
   have hev : Continuous ev := LinearMap.continuous_of_finiteDimensional ev
   exact hev.continuousAt.tendsto.comp htend
 
-/-- **Ch. 1 Problem `\label{prob:cLrset}`**: for every `d : ℕ`, the `d`-dimensional subspace of
+/-- **Ch. 1, Problem 7**: for every `d : ℕ`, the `d`-dimensional subspace of
 coordinate linear forms on `Fin d → ℝ` has `momentFunctionalCone V = Set.univ`, and
 `(V →ₗ[ℝ] ℝ) ≃ₗ[ℝ] (Fin d → ℝ)`. -/
 theorem prob_cLrset (d : ℕ) :
@@ -542,7 +543,7 @@ theorem rosenbloom_bounded_theorem {X : Type*} [MeasurableSpace X]
       IsRepresentingMeasure V L (∑ i : Fin k, ENNReal.ofReal (c i) • Measure.dirac (x i)) :=
   richter_theorem V hmeas hL
 
-/-- **Ch. 1 Problem `\label{prob:richterFromRosen}` (Reduction Lemma)**: given any finite-dim
+/-- **Ch. 1, Problem 8 (Reduction Lemma)**: given any finite-dim
 measurable subspace `V ⊆ ℝ^X` and moment functional `L` represented by `μ`, weighting `μ` by
 `g(x) = ∑ i, |b_i(x)|` yields a finite measure `μ̃` and a bounded-function space `Ṽ` (`≤ dim V`)
 whose finite atomic representations lift back directly to `L` on `V`. -/
@@ -699,7 +700,7 @@ theorem exists_bounded_reduction_of_isMomentFunctional {X : Type*} [MeasurableSp
     (fun z hz ↦ ⟨ePts.symm ⟨z, hz⟩, Finset.mem_univ _, by simp⟩)
     (fun _ _ ↦ rfl)).symm
 
-/-- **Ch. 1 Problem `\label{prob:richterFromRosen}`**: deriving Richter's theorem from
+/-- **Ch. 1, Problem 8**: deriving Richter's theorem from
 Rosenbloom's bounded case via `exists_bounded_reduction_of_isMomentFunctional`. -/
 theorem richter_from_rosenbloom {X : Type*} [MeasurableSpace X]
     (V : Submodule ℝ (X → ℝ)) [FiniteDimensional ℝ V]
@@ -770,7 +771,7 @@ end Chapter1Exercises
 
 section Chapter2Exercises
 
-/-- **Ch. 2 Problem `\label{prob:compactAdapted}`**: on any compact space `X`, any subspace
+/-- **Ch. 2, Problem 2**: on any compact space `X`, any subspace
 `E ⊆ C(X, ℝ)` containing a strictly positive function `e > 0` is an adapted space. -/
 theorem isAdaptedSpace_of_compact_pos {X : Type*} [TopologicalSpace X] [CompactSpace X]
     (E : Submodule ℝ C(X, ℝ)) (he : ∃ e ∈ E, ∀ x : X, 0 < e x) :
@@ -875,7 +876,7 @@ theorem compactSpace_of_finiteDimensional_isAdaptedSpace {X : Type*} [Topologica
   exact isCompact_univ_iff.mp
     (h.hasCompactSupport.of_isClosed_subset isClosed_univ huniv_sub)
 
-/-- **Ch. 2 Problem `\label{prob:adaptedPolynomials2}`**: if `X ⊆ ℝ^n` is closed and
+/-- **Ch. 2, Problem 4**: if `X ⊆ ℝ^n` is closed and
 `E ⊆ ℝ[x_1, ..., x_n]|_X` is a finite-dimensional adapted space, then `X` is compact. -/
 theorem isCompact_of_finiteDimensional_isAdaptedSpace_closed {n : ℕ} {X : Set (Fin n → ℝ)}
     (E : Submodule ℝ C(↥X, ℝ)) [IsAdaptedSpace E] [FiniteDimensional ℝ E]

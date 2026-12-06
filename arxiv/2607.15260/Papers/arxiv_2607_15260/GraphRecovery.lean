@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Prantar Ghosh, Sahil Kuchlous, Shravan
    Mehra, Sagnik Mukhopadhyay, "The Power of the Score Sequence of a Tournament",
-   arXiv:2607.15260, https://arxiv.org/abs/2607.15260. Original paper copyright (c) 2026 the
+   arXiv:2607.15260v1, https://arxiv.org/abs/2607.15260v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,6 +14,7 @@ public import Cslib.Algorithms.Lean.Query.FreeM
 public import CslibFrontier.Algorithms.Lean.Query.Submodular.ValueQuery
 public import Mathlib.Data.Nat.Log
 public import Papers.arxiv_2607_15260.Defs
+import Batteries.Tactic.Lint
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.List.FinRange
@@ -26,7 +27,7 @@ import Mathlib.Tactic.Ring
 This module proves **Fact 2.2** (`fact:graph-req-cq`) from Section 2.2 (`sec:tools`) and the
 directed cut-query skeleton recovery primitives used in Corollaries 1.5 and 1.6 of
 Prantar Ghosh, Sahil Kuchlous, Shravan Mehra, and Sagnik Mukhopadhyay,
-*The Power of the Score Sequence of a Tournament* (`arXiv:2607.15260`), completely
+*The Power of the Score Sequence of a Tournament* (`arXiv:2607.15260v1`), completely
 unconditionally under standard Lean axioms.
 
 ## Main definitions
@@ -1331,5 +1332,11 @@ theorem skeletonOfComplement_missingEdgesGraph {n : ℕ} (G : Digraph (Fin n)) [
     by_cases h1 : G.Adj u v <;> by_cases h2' : G.Adj v u <;> simp_all
 
 end DirectedSkeletonRecovery
+
+attribute [nolint defsWithUnderscore] askComplementCut askCross askSkeletonCut bitSlice crossEdges
+  findCrossEdge graphOfEdges instDecidableRelGraphOfEdges instDecidableRelMissingEdgesGraph
+  missingEdgesGraph orderedPairs peelEdgesLoop queryBitSlices queryPairs querySingletons
+  querySkeletonPairs queryVertexDegrees recoverSimpleGraph recoverSimpleGraphDense
+  recoverSkeletonAndInDeg simComplementCut simpleEdgeCount simpleUndirCut skeletonOfComplement
 
 end Papers.arxiv_2607_15260

@@ -19,7 +19,7 @@ import Papers.arxiv_2610_33425.SylvesterBlocks
 /-!
 # Discriminant-Zero Homogeneous Quadratic Free Polynomials (`Δ = 0`)
 
-Formalizes Theorem `\label{main}` (iii) of Jiachen Lu, *Noncommutative algebraic sets are not
+Formalizes Theorem 1.3 (iii) of Jiachen Lu, *Noncommutative algebraic sets are not
 generically nc manifolds* (`arXiv:2610.33425v1`, Section 1 lines 115–116 and Section 4 lines
 456–458) under standard Lean axioms:
 
@@ -37,13 +37,13 @@ generically nc manifolds* (`arXiv:2610.33425v1`, Section 1 lines 115–116 and S
 
 ## Source correspondence
 
-* Section 1, Theorem `\label{main}` (iii) (`lines 115–116`) and Section 4, proof of `\label{main}`
+* Section 1, Theorem 1.3 (iii) (`lines 115–116`) and Section 4, proof of Theorem 1.3
   (`lines 456–458`) of Jiachen Lu, *Noncommutative algebraic sets are not generically nc
   manifolds*, `arXiv:2610.33425v1`.
 
 ## Formalization Notes
 
-* Theorem `\label{main}` (iii) (`line 116`) of `arXiv:2610.33425v1`: under `a * d ≠ b * c` and
+* Theorem 1.3 (iii) (`line 116`) of `arXiv:2610.33425v1`: under `a * d ≠ b * c` and
   `Δ = 0`, all solutions commute for `n ≤ 2` (and `a = d = 0`), whereas for `n ≥ 3` non-commuting
   solutions exist (`(a, b, c, d) = (1, 1, -1, 0)`, `n = 3`), while the affine Zariski Krull
   dimension remains `n ^ 2` whenever `a ≠ 0 ∨ d ≠ 0`.
@@ -346,7 +346,7 @@ theorem commute_of_mem_ncZeroLocusAt_homQuadFreePoly_disc_zero_of_le_two
     have heq := (discZero_quad_eq_iff ha had hΔ U (x 1)).mp (hX ▸ h0)
     rw [hU2, smul_zero, sub_eq_zero] at heq; rw [hX]; exact (commute_shift_iff _ U (x 1)).mpr heq
 
-/-- **Sharp `n = 3` boundary witness for Theorem `\label{main}` (iii)**: at
+/-- **Sharp `n = 3` boundary witness for Theorem 1.3 (iii)**: at
 `(a, b, c, d) = (1, 1, -1, 0)` (`1 * 0 ≠ 1 * (-1)`, `Δ = 0`), the `3 × 3` Jordan pair
 `X = E_{0,1} + E_{1,2}` and `Y = -E_{1,2}` satisfies `X² + X Y - Y X = 0` while
 `¬ Commute X Y`. -/
@@ -717,7 +717,7 @@ private lemma topologicalKrullDim_zariskiClosure_nilpStratum_le {n : ℕ} {κ : 
       ⟨fun s ↦ s.2.1.nonempty.elim fun y ↦ by have hy := y.2; rw [hcl] at hy; exact hy⟩
     rw [topologicalKrullDim, Order.krullDim_eq_bot]; exact bot_le
 
-/-- **Exact Zariski Krull dimension `n ^ 2` in Theorem `\label{main}` (iii) (`a ≠ 0`)**:
+/-- **Exact Zariski Krull dimension `n ^ 2` in Theorem 1.3 (iii) (`a ≠ 0`)**:
 when `a ≠ 0`, `a * d ≠ b * c`, and `Δ = (b + c) ^ 2 - 4 * a * d = 0`,
 `ncZeroCoordsAt n {homQuadFreePoly a b c d}` has affine Zariski Krull dimension `n ^ 2`. -/
 theorem topologicalKrullDim_ncZeroCoordsAt_homQuadFreePoly_disc_zero
@@ -738,7 +738,7 @@ theorem topologicalKrullDim_ncZeroCoordsAt_homQuadFreePoly_disc_zero
   · exact (le_topologicalKrullDim_commZeroCoordsAt_homQuadFreePoly_disc_zero ha hΔ n).trans
       (topologicalKrullDim_subspace_mono fun _ hz ↦ (mem_commZeroCoordsAt_iff.mp hz).1)
 
-/-- **Exact Zariski Krull dimension `n ^ 2` in Theorem `\label{main}` (iii) (`a ≠ 0`,
+/-- **Exact Zariski Krull dimension `n ^ 2` in Theorem 1.3 (iii) (`a ≠ 0`,
 commutative locus)**: when `a ≠ 0`, `a * d ≠ b * c`, and `Δ = (b + c) ^ 2 - 4 * a * d = 0`,
 `commZeroCoordsAt n {homQuadFreePoly a b c d}` has affine Zariski Krull dimension `n ^ 2`. -/
 theorem topologicalKrullDim_commZeroCoordsAt_homQuadFreePoly_disc_zero
@@ -817,7 +817,7 @@ theorem image_swapPairEquiv_commZeroCoordsAt_homQuadFreePoly (a b c d : ℂ) (n 
   · fin_cases r <;> fin_cases s <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, h0, h1]
     all_goals first | exact Commute.refl _ | exact hcomm 0 1 | exact (hcomm 0 1).symm
 
-/-- **Exact Zariski Krull dimension `n ^ 2` in Theorem `\label{main}` (iii) (`a ≠ 0 ∨ d ≠ 0`)**:
+/-- **Exact Zariski Krull dimension `n ^ 2` in Theorem 1.3 (iii) (`a ≠ 0 ∨ d ≠ 0`)**:
 when `a ≠ 0 ∨ d ≠ 0`, `a * d ≠ b * c`, and `Δ = (b + c) ^ 2 - 4 * a * d = 0`,
 `ncZeroCoordsAt n {homQuadFreePoly a b c d}` has affine Zariski Krull dimension `n ^ 2`. -/
 theorem topologicalKrullDim_ncZeroCoordsAt_homQuadFreePoly_disc_zero_of_ne_zero
@@ -833,7 +833,7 @@ theorem topologicalKrullDim_ncZeroCoordsAt_homQuadFreePoly_disc_zero_of_ne_zero
     exact topologicalKrullDim_ncZeroCoordsAt_homQuadFreePoly_disc_zero
       hd (fun h ↦ had (by linear_combination h)) (by linear_combination hΔ) n
 
-/-- **Exact Zariski Krull dimension `n ^ 2` in Theorem `\label{main}` (iii) (`a ≠ 0 ∨ d ≠ 0`,
+/-- **Exact Zariski Krull dimension `n ^ 2` in Theorem 1.3 (iii) (`a ≠ 0 ∨ d ≠ 0`,
 commutative locus)**: when `a ≠ 0 ∨ d ≠ 0`, `a * d ≠ b * c`, and
 `Δ = (b + c) ^ 2 - 4 * a * d = 0`, `commZeroCoordsAt n {homQuadFreePoly a b c d}` has affine
 Zariski Krull dimension `n ^ 2`. -/
@@ -851,5 +851,7 @@ theorem topologicalKrullDim_commZeroCoordsAt_homQuadFreePoly_disc_zero_of_ne_zer
       hd (fun h ↦ had (by linear_combination h)) (by linear_combination hΔ) n
 
 end DiscZeroDimension
+
+attribute [nolint defsWithUnderscore] discZeroCoordEquiv swapPairEquiv
 
 end Papers.arxiv_2610_33425

@@ -14,7 +14,7 @@ public import Papers.arxiv_2610_33425.QuadraticDiscZero
 /-!
 # Homogeneous Quadratic Free Polynomials: Reduction and Main Dimension Theorem
 
-Formalizes Theorem `\label{main}` (Section 1 lines 111–118 and Section 4 lines 448–458) of
+Formalizes Theorem 1.3 (Section 1 lines 111–118 and Section 4 lines 448–458) of
 Jiachen Lu, *Noncommutative algebraic sets are not generically nc manifolds* (`arXiv:2610.33425v1`)
 by combining the nonzero-discriminant linear change-of-variables reduction with `QCommutation` and
 `QuadraticDiscZero`:
@@ -25,7 +25,7 @@ by combining the nonzero-discriminant linear change-of-variables reduction with 
    their affine Zariski topological Krull dimensions
    (`topologicalKrullDim_ncZeroCoordsAt_homQuadFreePoly_eq`,
    `topologicalKrullDim_commZeroCoordsAt_homQuadFreePoly_eq`).
-2. **Main theorem (`Theorem \label{main}` (i)–(iii))**:
+2. **Main theorem (Theorem 1.3 (i)–(iii))**:
    - `homQuadFreePoly_dim_eq_of_isPrimitiveRoot` (case (i)): when `Δ ≠ 0` and
      `q = -(s + b - c) / (s - b + c)` is a primitive `n`-th root of unity (`0 < n`), the
      noncommutative zero locus at matrix size `d₀ ≥ 1` has Zariski Krull dimension
@@ -55,13 +55,13 @@ by combining the nonzero-discriminant linear change-of-variables reduction with 
 
 * Source file `Noncommutative_algebraic_sets_are_not_generically_nc_manifolds_new.tex`
   in `arXiv:2610.33425v1`:
-  * Section 1, Theorem `\label{main}` (`lines 111–118`) and Section 4, proof of `\label{main}`
+  * Section 1, Theorem 1.3 (`lines 111–118`) and Section 4, proof of Theorem 1.3
     (`lines 448–458`): `homQuadCoordEquiv`, `homQuadFreePoly_dim_eq_of_isPrimitiveRoot`,
     `homQuadFreePoly_dim_eq_of_not_isRootOfUnity`, `homQuadFreePoly_main_disc_zero`.
 
 ## Formalization Notes
 
-* Theorem `\label{main}` (`lines 111–118`) requires irreducibility `a * d ≠ b * c` (used on
+* Theorem 1.3 (`lines 111–118`) requires irreducibility `a * d ≠ b * c` (used on
   `line 457`); in case (iii) (`Δ = 0`), solutions commute for `d₀ ≤ 2` or `a = d = 0`, whereas
   non-commuting solutions exist for `d₀ ≥ 3`
   (`exists_noncommuting_mem_ncZeroLocusAt_homQuadFreePoly_disc_zero_fin_three`),
@@ -353,11 +353,11 @@ theorem topologicalKrullDim_commZeroCoordsAt_homQuadFreePoly_eq {a b c d s : ℂ
 end NonzeroDiscriminant
 
 /-! ### 2. Main Dimension Theorem for Homogeneous Quadratic Free Polynomials
-(`Theorem \label{main}`) -/
+(Theorem 1.3) -/
 
 section MainTheorem
 
-/-- **Main Theorem (`Theorem \label{main}` (i), Section 1 lines 111–115)**:
+/-- **Main Theorem (Theorem 1.3 (i), Section 1 lines 111–115)**:
 for an irreducible homogeneous quadratic free polynomial `a X² + b X Y + c Y X + d Y²`
 (`a * d ≠ b * c`) with nonzero discriminant `s ^ 2 = (b + c) ^ 2 - 4 * a * d` (`s ≠ 0`), if
 `q := -(s + b - c) / (s - b + c)` is a primitive `n`-th root of unity (`0 < n`), then for every
@@ -378,7 +378,7 @@ theorem homQuadFreePoly_dim_eq_of_isPrimitiveRoot {a b c d s : ℂ} {d₀ n : �
     topologicalKrullDim_commZeroCoordsAt_homQuadFreePoly_eq had hs hs0 d₀]
   exact ⟨hnc, hcomm⟩
 
-/-- **Main Theorem (`Theorem \label{main}` (ii), Section 1 lines 111–116)**:
+/-- **Main Theorem (Theorem 1.3 (ii), Section 1 lines 111–116)**:
 for an irreducible homogeneous quadratic free polynomial `a X² + b X Y + c Y X + d Y²`
 (`a * d ≠ b * c`) with nonzero discriminant `s ^ 2 = (b + c) ^ 2 - 4 * a * d` (`s ≠ 0`), if
 `q := -(s + b - c) / (s - b + c)` is not a root of unity, then for every matrix size `d₀ ≥ 1`,
@@ -398,7 +398,7 @@ theorem homQuadFreePoly_dim_eq_of_not_isRootOfUnity {a b c d s : ℂ} {d₀ : �
     topologicalKrullDim_commZeroCoordsAt_homQuadFreePoly_eq had hs hs0 d₀]
   exact ⟨hnc, hcomm⟩
 
-/-- **Main Theorem (`Theorem \label{main}` (iii), Section 1 lines 111–118)**:
+/-- **Main Theorem (Theorem 1.3 (iii), Section 1 lines 111–118)**:
 for an irreducible homogeneous quadratic free polynomial `a X² + b X Y + c Y X + d Y²`
 (`a * d ≠ b * c`) with zero discriminant `(b + c) ^ 2 - 4 * a * d = 0`:
 1. Every matrix solution `(X, Y) ∈ M_{d₀}(ℂ)²` commutes whenever `d₀ ≤ 2` or `a = 0 ∧ d = 0`.
@@ -449,5 +449,7 @@ theorem homQuadFreePoly_dim_eq_fin_two_example :
     (s := 2) (d₀ := 2) (n := 2) (by norm_num) (by norm_num) (by norm_num) hprim (by decide)
 
 end MainTheorem
+
+attribute [nolint defsWithUnderscore] homQuadChangeCoeffs linCombPairEquiv homQuadCoordEquiv
 
 end Papers.arxiv_2610_33425

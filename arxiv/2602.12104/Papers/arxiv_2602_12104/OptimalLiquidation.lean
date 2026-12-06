@@ -35,7 +35,7 @@ proved under standard Lean axioms.
 ## Main declarations
 - `singleStepProfit`: immediate profit from a single discrete liquidation step of size `x`.
 - `contLiqProfit`, `contLiqProfit_eq_integral`: continuous infinitesimal liquidation profit and
-  its integral representation (`\eqref{eq:pi_liq}` / `\eqref{eq:dx_profit_fee}`).
+  its integral representation (Eq. (8) / Eq. (11), `arxiv.tex:335,659`).
 - `contLiqProfit_subadditive`, `healthFactor_twoStep_le`: Appendix A.1 two-step profit
   subadditivity and Health Factor monotonicity inequalities.
 - `singleStepProfit_le_contLiqProfit`: incremental liquidation dominates a single lump-sum step.
@@ -45,13 +45,14 @@ proved under standard Lean axioms.
 - `twoThresholdProfit`, `multiThresholdProfit`: multi-threshold liquidation profit maximization.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_12104
 
 /-- Immediate liquidator profit from a single discrete liquidation step of size `x`:
-selling `x * (1 + ℓ)` collateral into the CPMM and repaying `B * x / A` debt (`\eqref{eq:V}`). -/
-noncomputable def singleStepProfit (pool : CpmmPool) (ℓ x : ℝ) : ℝ :=
+selling `x * (1 + ℓ)` collateral into the CPMM and repaying `B * x / A` debt (Eq. (2),
+`arxiv.tex:273`). -/
+@[expose] noncomputable def singleStepProfit (pool : CpmmPool) (ℓ x : ℝ) : ℝ :=
   pool.swapOutA (x * (1 + ℓ)) - pool.B * x / pool.A
 
 /-- Unfolding lemma for `singleStepProfit`. -/
@@ -59,7 +60,7 @@ theorem singleStepProfit_def (pool : CpmmPool) (ℓ x : ℝ) :
     singleStepProfit pool ℓ x = pool.swapOutA (x * (1 + ℓ)) - pool.B * x / pool.A :=
   rfl
 
-/-- Expanded formula for `singleStepProfit` matching `\eqref{eq:V}`:
+/-- Expanded formula for `singleStepProfit` matching Eq. (2) (`arxiv.tex:273`):
 `B * x * (1 + ℓ) * (1 - γ) / (A + x * (1 + ℓ) * (1 - γ)) - B * x / A`. -/
 theorem singleStepProfit_eq (pool : CpmmPool) (ℓ x : ℝ) :
     singleStepProfit pool ℓ x =
@@ -71,12 +72,12 @@ theorem singleStepProfit_eq (pool : CpmmPool) (ℓ x : ℝ) :
 @[simp]
 theorem singleStepProfit_zero (pool : CpmmPool) (ℓ : ℝ) :
     singleStepProfit pool ℓ 0 = 0 := by
-  simp [singleStepProfit_def]
+  simp [singleStepProfit_def pool ℓ 0]
 
 /-- Cumulative profit from continuous infinitesimal liquidations of total size `x`
-(`\eqref{eq:pi_liq}` / `\eqref{eq:dx_profit_fee}`):
+(Eq. (8) / Eq. (11), `arxiv.tex:335,659`):
 `B * ((1 - γ) * (1 + ℓ) - 1) * x / (A + x * (1 - γ) * (1 + ℓ))`. -/
-noncomputable def contLiqProfit (pool : CpmmPool) (ℓ x : ℝ) : ℝ :=
+@[expose] noncomputable def contLiqProfit (pool : CpmmPool) (ℓ x : ℝ) : ℝ :=
   pool.B * ((1 - pool.γ) * (1 + ℓ) - 1) * x / (pool.A + x * (1 - pool.γ) * (1 + ℓ))
 
 /-- Unfolding lemma for `contLiqProfit`. -/
@@ -88,7 +89,7 @@ theorem contLiqProfit_def (pool : CpmmPool) (ℓ x : ℝ) :
 @[simp]
 theorem contLiqProfit_zero (pool : CpmmPool) (ℓ : ℝ) :
     contLiqProfit pool ℓ 0 = 0 := by
-  simp [contLiqProfit_def]
+  simp [contLiqProfit_def pool ℓ 0]
 
 /-- Continuous liquidation profit is non-negative when `(1 - γ) * (1 + ℓ) ≥ 1` and `x ≥ 0`. -/
 theorem contLiqProfit_nonneg {pool : CpmmPool} (hpool : pool.Valid) {ℓ x : ℝ}
@@ -117,9 +118,9 @@ theorem contLiqProfit_nonpos {pool : CpmmPool} (hpool : pool.Valid) {ℓ x : ℝ
   exact div_nonpos_of_nonpos_of_nonneg
     (mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos hB.le hfac) hx) hden.le
 
-/-- Marginal profit integrand `\eqref{eq:dx_diff_fee}` at cumulative liquidation depth `t`:
+/-- Marginal profit integrand (Appendix A.1 Eq. (10), `arxiv.tex:654`) at depth `t`:
 `(B - y(t)) * ((1 - γ) * (1 + ℓ) - 1) / (A + t * (1 - γ) * (1 + ℓ))`. -/
-noncomputable def contLiqMarginalDensity (pool : CpmmPool) (ℓ t : ℝ) : ℝ :=
+@[expose] noncomputable def contLiqMarginalDensity (pool : CpmmPool) (ℓ t : ℝ) : ℝ :=
   (pool.B - pool.swapOutA (t * (1 + ℓ))) * ((1 - pool.γ) * (1 + ℓ) - 1) /
     (pool.A + t * (1 - pool.γ) * (1 + ℓ))
 
@@ -146,7 +147,7 @@ theorem hasDerivAt_contLiqProfit (pool : CpmmPool) (ℓ t : ℝ)
   field_simp [hden, hden']
   ring
 
-/-- Fundamental Theorem of Calculus proof of `\eqref{eq:pi_liq}` and `\eqref{eq:dx_profit_fee}`:
+/-- Fundamental Theorem of Calculus proof of Eq. (8) and Eq. (11) (`arxiv.tex:335,659`):
 `∫ t in 0..x, contLiqMarginalDensity pool ℓ t = contLiqProfit pool ℓ x`. -/
 theorem contLiqProfit_eq_integral {pool : CpmmPool} (hpool : pool.Valid)
     {ℓ x : ℝ} (hℓ : 0 ≤ ℓ) (hx : 0 ≤ x) :
@@ -296,7 +297,7 @@ theorem healthFactor_twoStep_le {pos : LendingPosition} (hpos : pos.Valid)
   exact div_le_div_of_nonneg_left (mul_nonneg (mul_nonneg hpos.θ_pos.le hp2_pos.le) hc_nonneg)
     hb12_pos hb_le
 
-/-- Appendix A.1 incremental vs. lump-sum dominance (`line 665`):
+/-- Appendix A.1 incremental vs. lump-sum dominance (`arxiv.tex:665`):
 for any `x ≥ 0`, continuous marginal liquidation profit dominates single-step lump-sum profit
 `singleStepProfit pool ℓ x ≤ contLiqProfit pool ℓ x`. -/
 theorem singleStepProfit_le_contLiqProfit {pool : CpmmPool} (hpool : pool.Valid)
@@ -319,14 +320,14 @@ theorem singleStepProfit_le_contLiqProfit {pool : CpmmPool} (hpool : pool.Valid)
     (by linarith [show 0 ≤ x * (1 - pool.γ) * (1 + ℓ) by positivity])
 
 /-- Remark 2 critical fee threshold `γ_crit = ℓ / (1 + ℓ)` at which `(1 - γ) * (1 + ℓ) = 1`. -/
-noncomputable def feeThreshold (ℓ : ℝ) : ℝ :=
+@[expose] noncomputable def feeThreshold (ℓ : ℝ) : ℝ :=
   ℓ / (1 + ℓ)
 
 /-- Unfolding lemma for `feeThreshold`. -/
 theorem feeThreshold_def (ℓ : ℝ) : feeThreshold ℓ = ℓ / (1 + ℓ) :=
   rfl
 
-/-- Liquidation is marginally profitable iff `γ < ℓ / (1 + ℓ)` (Remark 2, `line 372`). -/
+/-- Liquidation is marginally profitable iff `γ < ℓ / (1 + ℓ)` (Remark 2, `arxiv.tex:372`). -/
 theorem profitable_factor_iff (γ : ℝ) {ℓ : ℝ} (hℓ : -1 < ℓ) :
     1 < (1 - γ) * (1 + ℓ) ↔ γ < feeThreshold ℓ := by
   have h1ℓ : 0 < 1 + ℓ := by linarith
@@ -340,9 +341,9 @@ theorem marginal_factor_eq_zero_iff (γ : ℝ) {ℓ : ℝ} (hℓ : -1 < ℓ) :
   rw [feeThreshold_def, eq_div_iff h1ℓ.ne']
   constructor <;> intro h <;> linarith
 
-/-- Unconstrained profit-maximizing final liquidation step size `x*` (`\ref{algo:pi_liq}` Step 5):
-`x* = A * (√((1 - γ) * (1 + ℓ)) - 1) / ((1 - γ) * (1 + ℓ))`. -/
-noncomputable def optimalTerminalStep (pool : CpmmPool) (ℓ : ℝ) : ℝ :=
+/-- Unconstrained profit-maximizing final liquidation step size `x*` (Algorithm 1 Step 5,
+`arxiv.tex:363`): `x* = A * (√((1 - γ) * (1 + ℓ)) - 1) / ((1 - γ) * (1 + ℓ))`. -/
+@[expose] noncomputable def optimalTerminalStep (pool : CpmmPool) (ℓ : ℝ) : ℝ :=
   pool.A * (Real.sqrt ((1 - pool.γ) * (1 + ℓ)) - 1) / ((1 - pool.γ) * (1 + ℓ))
 
 /-- Unfolding lemma for `optimalTerminalStep`. -/
@@ -429,7 +430,7 @@ theorem singleStepProfit_le_optimalTerminalStep {pool : CpmmPool} (hpool : pool.
   positivity
 
 /-- Minimum of a finite `ℝ` bound `a` and a `WithTop ℝ` bound `b`, returning `a` when `b = ⊤`. -/
-noncomputable def minRealWithTop (a : ℝ) (b : WithTop ℝ) : ℝ :=
+@[expose] noncomputable def minRealWithTop (a : ℝ) (b : WithTop ℝ) : ℝ :=
   match b with
   | ⊤ => a
   | (r : ℝ) => min a r
@@ -463,14 +464,14 @@ theorem coe_minRealWithTop_le_right (a : ℝ) (b : WithTop ℝ) :
   | top => exact le_top
   | coe r => exact WithTop.coe_le_coe.mpr (min_le_right a r)
 
-/-- Repaired Algorithm 1 (`L(CF, κ)`, `algo:pi_liq`):
+/-- Repaired Algorithm 1 (`L(CF, κ)`, `arxiv.tex:339-369`):
 1. Returns `0` when `HF(c, b, A, B) > CF` or `γ ≥ ℓ / (1 + ℓ)`.
 2. Integrates continuous infinitesimal liquidations up to `x_liq = min {x_c, x_b, x_{cf}}`
    using the corrected quadratic linear term `+CF * (2*A*b*(1-γ)*(1+ℓ) - B*A) + θ*B*A*(1+ℓ)`.
 3. If `x_{cf} < min {x_c, x_b}`, executes one final optimal bounded step
    `x_last = min {x_c - x_{cf}, x_{κb}(\bar{b}, \bar{A}, \bar{B}), x^*}` from the `HF = CF`
    state `(c - x_{cf}*(1+ℓ), \bar{b}, \bar{A}, \bar{B})`. -/
-noncomputable def algoProfit (pos : LendingPosition) (pool : CpmmPool)
+@[expose] noncomputable def algoProfit (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : ℝ :=
   if healthFactor pos pool > params.CF ∨ pool.γ ≥ feeThreshold params.ℓ then
     0
@@ -529,7 +530,7 @@ theorem algoProfit_def (pos : LendingPosition) (pool : CpmmPool)
 
 /-- Total cumulative collateral base size `x_liq + x_last` liquidated by Algorithm 1 (`L(CF, κ)`),
 returning `0` when `HF(c, b, A, B) > CF` or `γ ≥ ℓ / (1 + ℓ)`. -/
-noncomputable def algoTotalLiquidated (pos : LendingPosition) (pool : CpmmPool)
+@[expose] noncomputable def algoTotalLiquidated (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : ℝ :=
   if healthFactor pos pool > params.CF ∨ pool.γ ≥ feeThreshold params.ℓ then
     0
@@ -585,7 +586,8 @@ private theorem min_collateralCap_fullDebtCap_nonneg {pos : LendingPosition} (hp
     0 ≤ minRealWithTop (collateralCap pos params) (fullDebtCapLiteral pos pool params) := by
   have hxc : 0 ≤ collateralCap pos params :=
     div_nonneg hpos.c_nonneg hparams.one_add_ℓ_pos.le
-  dsimp only [minRealWithTop_def, fullDebtCapLiteral_def, debtCapLiteral_def]
+  rw [minRealWithTop_def, fullDebtCapLiteral_def, debtCapLiteral_def]
+  dsimp only
   split_ifs with hd
   · exact hxc
   · push Not at hd
@@ -672,10 +674,10 @@ theorem algoTotalLiquidated_le_collateralCap {pos : LendingPosition} (hpos : pos
           (min_le_left _ _).trans hxb_le
         linarith
 
-/-- Literal Algorithm 1 (`algo:pi_liq` lines 343–368) preserving the paper's reversed Step 0
+/-- Literal Algorithm 1 (`arxiv.tex:343-368`) preserving the paper's reversed Step 0
 inequality `γ ≤ ℓ / (1 + ℓ)` and negated Step 2 `Λ` coefficient `-CF * (...)` for Formalization
 Notes comparison. -/
-noncomputable def algoProfitLiteral (pos : LendingPosition) (pool : CpmmPool)
+@[expose] noncomputable def algoProfitLiteral (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : ℝ :=
   if healthFactor pos pool > params.CF ∨ pool.γ ≤ feeThreshold params.ℓ then
     0
@@ -744,8 +746,9 @@ theorem algoProfitLiteral_def (pos : LendingPosition) (pool : CpmmPool)
         piliq + pilast :=
   rfl
 
-/-- Two-threshold optimal liquidation profit `max {L(CF, 1), L(1, κ)}` (Section 3.2, `line 377`). -/
-noncomputable def twoThresholdProfit (pos : LendingPosition) (pool : CpmmPool)
+/-- Two-threshold optimal liquidation profit `max {L(CF, 1), L(1, κ)}`
+(Section 3.2, `arxiv.tex:377`). -/
+@[expose] noncomputable def twoThresholdProfit (pos : LendingPosition) (pool : CpmmPool)
     (params : LiquidationParams) : ℝ :=
   max (algoProfit pos pool { params with κ := 1 }) (algoProfit pos pool { params with CF := 1 })
 
@@ -758,8 +761,8 @@ theorem twoThresholdProfit_def (pos : LendingPosition) (pool : CpmmPool)
   rfl
 
 /-- General finite-set multi-threshold liquidation profit `max_{i ∈ N} {L(CF_i, κ_i)}`
-(Section 3.2, `line 376`). -/
-noncomputable def multiThresholdProfit (pos : LendingPosition) (pool : CpmmPool)
+(Section 3.2, `arxiv.tex:376`). -/
+@[expose] noncomputable def multiThresholdProfit (pos : LendingPosition) (pool : CpmmPool)
     (ℓ : ℝ) (pairs : Finset (ℝ × ℝ)) (hne : pairs.Nonempty) : ℝ :=
   pairs.sup' hne (fun p => algoProfit pos pool ⟨ℓ, p.1, p.2⟩)
 
@@ -776,7 +779,7 @@ theorem twoThresholdProfit_eq_multiThresholdProfit (pos : LendingPosition) (pool
     (params : LiquidationParams) :
     twoThresholdProfit pos pool params =
       multiThresholdProfit pos pool params.ℓ {(params.CF, 1), (1, params.κ)} (by simp) := by
-  rw [twoThresholdProfit_def, multiThresholdProfit_def,
+  rw [twoThresholdProfit_def pos pool params, multiThresholdProfit_def pos pool params.ℓ,
     Finset.sup'_insert (H := Finset.singleton_nonempty _), Finset.sup'_singleton]
 
 /-- First branch bound `L(CF, 1) ≤ max {L(CF, 1), L(1, κ)}`. -/

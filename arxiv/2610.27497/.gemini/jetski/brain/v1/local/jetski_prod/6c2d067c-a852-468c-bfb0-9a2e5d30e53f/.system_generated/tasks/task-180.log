@@ -1,0 +1,52 @@
+✔ [6998/7008] Built Papers.arxiv_2610_27497.Defs (4.8s)
+✔ [7000/7008] Built Papers.arxiv_2610_27497.LogarithmicBounds (3.9s)
+✔ [7002/7008] Built Papers.arxiv_2610_27497.RestrictedApproximation (4.1s)
+✖ [7004/7008] Building Papers.arxiv_2610_27497.PiatetskiShapiro (2.8s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_27497/PiatetskiShapiro.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_27497/PiatetskiShapiro.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_27497/PiatetskiShapiro.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_27497/PiatetskiShapiro.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_27497/PiatetskiShapiro.setup.json --json
+error: Papers/arxiv_2610_27497/PiatetskiShapiro.lean:146:38: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+error: Papers/arxiv_2610_27497/PiatetskiShapiro.lean:194:2: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  f ≥ 0
+  e ≥ 0
+  e - f ≥ 0
+  d ≥ 0
+  c ≥ 1
+  c - d ≤ 0
+where
+ c := ↑⌊↑↑a ^ τ + 1⌋₊
+ d := ↑⌊↑↑b ^ τ⌋₊
+ e := ↑((fun k ↦ ⌊↑↑k ^ τ⌋₊) a)
+ f := ↑((fun k ↦ ⌊↑↑k ^ τ⌋₊) b)
+error: Papers/arxiv_2610_27497/PiatetskiShapiro.lean:211:60: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+error: Papers/arxiv_2610_27497/PiatetskiShapiro.lean:230:60: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+error: Papers/arxiv_2610_27497/PiatetskiShapiro.lean:249:22: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  {v | v ∈ piatetskiShapiroSet τ ∧ ↑v < n}.ncard
+in the target expression
+  (piatetskiShapiroSet τ ∩ {v | ↑v < n}).ncard = ⌈↑n ^ τ⁻¹⌉₊ - 1
+
+τ : ℝ
+hτ : 1 ≤ τ
+n : ℕ
+hτ_pos : 0 < τ
+hfin_lhs : {v | v ∈ piatetskiShapiroSet τ ∧ ↑v < n}.Finite
+hfin_rhs : {k | ↑k < ⌈↑n ^ τ⁻¹⌉₊}.Finite
+hcard_rhs : hfin_rhs.toFinset.card = ⌈↑n ^ τ⁻¹⌉₊ - 1
+hcard_eq : hfin_lhs.toFinset.card = hfin_rhs.toFinset.card
+⊢ (piatetskiShapiroSet τ ∩ {v | ↑v < n}).ncard = ⌈↑n ^ τ⁻¹⌉₊ - 1
+error: Papers/arxiv_2610_27497/PiatetskiShapiro.lean:413:6: 'change' tactic failed, pattern
+  ↑⟨r, hr0⟩ ^ 2 = ↑q
+is not definitionally equal to target
+  ↑q = ↑(⟨r, hr0⟩ ^ 2)
+✔ [7006/7008] Built Papers.arxiv_2610_27497.Richness (3.4s)
+Some required targets logged failures:
+- Papers.arxiv_2610_27497.PiatetskiShapiro
+error: build failed

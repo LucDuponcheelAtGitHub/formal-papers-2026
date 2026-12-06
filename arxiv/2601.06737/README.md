@@ -23,27 +23,41 @@ theorems, and is not formalized.
 
 ## Module Structure
 
-All declarations live in `namespace Papers.arxiv_2601_06737` and are re-exported from
-`Papers/arxiv_2601_06737.lean`:
+All declarations live in `namespace Papers.arxiv_2601_06737` across the following standalone modules
+in `Papers/arxiv_2601_06737/`:
 
-- **`Papers/arxiv_2601_06737/HospitalScheduling.lean`** (Section 2, ):
+- **`HospitalScheduling.lean`** (Section 2, `main.tex:121-268`):
   Hospital Assignment Problem, unit-capacity flow network construction, bijective correspondence
   between valid assignments and integral flows, Theorem 1 (integral and real-valued max-flow
-  equality), Algorithm 1 (Edmonds–Karp solver), exact unit-capacity augmentation count and `O(VE)`
-  / `O(n³)` work bounds, uniform Word-RAM polynomial-time realization, and concrete 3-patient
-  witnesses (full admission and capacity bottleneck).
-- **`Papers/arxiv_2601_06737/CourseScheduling.lean`** (Sections 3.1–3.3, ):
+  equality), Algorithm 1 (`hospitalAssign`), exact unit-capacity augmentation count and `O(VE)` /
+  `O(n³)` work bounds, uniform `Basis.exact` Word-RAM `O(VE)` / `O(n³)` realizations
+  (`exists_hospitalAssign_wordRAM_program`, `exists_hospitalAssign_wordRAM_program_sharp`,
+  `exists_hospitalAssign_wordRAM_program_cubic`), and concrete 3-patient witnesses.
+- **`HospitalWordRAMProgram.lean`**, **`HospitalWordRAMBfs.lean`**, **`HospitalWordRAMRealize.lean`**,
+  **`HospitalWordRAMSpec.lean`**, and **`HospitalWordRAM.lean`**:
+  CSR adjacency-list construction, single-pass BFS augmenting-path phase program `hbProg`,
+  `Basis.exact` Word-RAM compilation/realization, König/Gallai optimality invariants, amortized
+  `O((min n m + 1) * (n + m + |E|) + n * m)` memory-operation analysis, and uniform `O(VE)` /
+  `O(n³)` Word-RAM bipartite matching theorems (`exists_hb_bipartiteMatching_wordRAM`,
+  `exists_hb_bipartiteMatching_wordRAM_VE`, `exists_hb_bipartiteMatching_wordRAM_cubic`).
+- **`CourseScheduling.lean`** (Sections 3.1–3.3, `main.tex:269-336`):
   Course Scheduling Problem (both abstract universe-polymorphic `CourseConflict` and binary-encoded
   decision language `CourseScheduling`), equivalence with `SimpleGraph.Colorable` and
   `SimpleGraph.chromaticNumber`, polynomial-time schedule verifier and `NP` membership, Claim 1,
   polynomial-time reduction from Graph Coloring (`ChromaticNumber` and `KColoring k`), Theorem 2
   (`NPComplete`), `P = NP` consequence, and positive/negative `K₃` witnesses.
-- **`Papers/arxiv_2601_06737/GreedyColoring.lean`** (Section 3.4):
-  Executable Welsh–Powell and DSatur greedy
-  coloring algorithms over `SimpleGraph (Fin n)` with positive integer colors, validity and valid
-  course-schedule theorems, `Δ + 1` color bounds (plus the sharper Welsh–Powell
-  `min(deg(v_i), i) + 1` bound), exact `O(n² + m)` step bounds, and an 8-vertex bipartite tree
-  witness where DSatur strictly uses fewer colors (`2`) than Welsh–Powell (`3`).
+- **`GreedyColoring.lean`** (Section 3.4, `main.tex:338-393`):
+  Executable Welsh–Powell (with exact pairwise-comparison insertion sort `welshPowellSort`) and
+  DSatur greedy coloring algorithms over `SimpleGraph (Fin n)` with positive integer colors,
+  validity and valid course-schedule theorems, `Δ + 1` color bounds (plus the sharper Welsh–Powell
+  `min(deg(v_i), i) + 1` bound), exact `O(n² + m)` operation bounds (`welshPowellSteps_le`,
+  `dsaturSteps_le`), and an 8-vertex bipartite tree witness where DSatur strictly uses fewer colors
+  (`2`) than Welsh–Powell (`3`).
+- **`GreedyColoringWordRAM.lean`**, **`WelshPowellWordRAM.lean`**, **`DSaturProgram.lean`**, and
+  **`DSaturWordRAM.lean`**:
+  Shared CSR `SimpleGraph (Fin n)` Word-RAM encoding and `O(n² + m)` `Basis.exact` Word-RAM
+  realizations of Welsh–Powell (`exists_welshPowell_wordRAM_program`) and DSatur
+  (`exists_dsatur_wordRAM_program`).
 
 ## Source Correspondence (`main.tex`)
 
@@ -51,14 +65,14 @@ All declarations live in `namespace Papers.arxiv_2601_06737` and are re-exported
 | :--- | :--- |
 | Definition 1 (`main.tex:121-136`): Hospital Assignment Problem | `HospitalInstance`, `HospitalInstance.IsValidAssignment`, `HospitalInstance.isValidAssignment_iff_card_le_one`, `admittedCount`, `HospitalInstance.IsMaxAssignment` |
 | Section 2.3.1 (`main.tex:144-170`, Eqs. (1)–(4)): Flow network construction & size (`main.tex:239`) | `HospitalInstance.flowNetwork`, `card_flowNetwork_vertices`, `HospitalInstance.flowNetwork_cap_source_patient`, `HospitalInstance.flowNetwork_cap_patient_bed`, `HospitalInstance.flowNetwork_cap_bed_sink`, `HospitalInstance.card_flowNetwork_posArcs`, `HospitalInstance.card_flowNetwork_posArcs_le` |
-| Theorem 1 (`main.tex:193-237`): Max flow equals max admitted patients | `HospitalInstance.assignmentToFlow`, `HospitalInstance.flowToAssignment`, `HospitalInstance.assignmentFlowEquiv`, `HospitalInstance.maxFlow_value_eq_maxAdmitted`, `HospitalInstance.exists_maxFlow_eq_maxAdmitted`, `HospitalInstance.isMaxRealFlow_of_isMaxAssignment` |
-| Algorithm 1 (`main.tex:245-268`, ): Hospital Patient Assignment & `O(VE)`/`O(n³)` complexity | `hospitalAssign`, `hospitalAssign_correct`, `hospitalAssign_work_le`, `hospitalAssign_work_le_cubic`, `exists_hospitalAssign_wordRAM_program` |
+| Theorem 1 (`main.tex:193-237`): Max flow equals max admitted patients | `HospitalInstance.assignmentFlowEquiv`, `HospitalInstance.maxFlow_value_eq_maxAdmitted`, `HospitalInstance.exists_maxFlow_eq_maxAdmitted`, `HospitalInstance.isMaxRealFlow_of_isMaxAssignment` |
+| Algorithm 1 (`main.tex:245-268`): Hospital Patient Assignment & `O(VE)`/`O(n³)` complexity | `hospitalAssign`, `hospitalAssign_correct`, `hospitalAssign_work_le`, `hospitalAssign_work_le_cubic`, `exists_hospitalAssign_wordRAM_program`, `exists_hospitalAssign_wordRAM_program_sharp`, `exists_hospitalAssign_wordRAM_program_cubic` |
 | Definition 2 (`main.tex:280-290`): Course Scheduling Problem (CSP) | `CourseConflict`, `CourseConflict.IsValidSchedule`, `CourseConflict.IsValidSlotAssignment`, `CourseConflict.CanSchedule`, `CourseConflict.minTimeSlots`, `minTimeSlots_ofSimpleGraph`, `CourseSchedulingInstance`, `CourseScheduling`, `mem_courseScheduling_iff_oneBased` |
 | Theorem 2, Part 1 (`main.tex:303-309`): `CSP ∈ NP` | `courseSchedulingCheck`, `computableInPolyTime_courseSchedulingCheck`, `courseScheduling_mem_NP` |
 | Claim 1 (`main.tex:324-330`): `G` is `k`-colorable iff `C` schedulable in `≤ k` slots | `claim_colorable_iff_canScheduleLe`, `graphColoringToCSP_mem_iff`, `kColoring_mem_iff_graphColoringToCSP` |
 | Theorem 2 (`main.tex:296-336`): CSP is NP-Complete & `P = NP` remark (`main.tex:340`) | `graphColoringToCSP`, `graphColoringToCSP_size`, `computableInPolyTime_graphColoringToCSP`, `polyTimeReducible_chromaticNumber_courseScheduling`, `courseScheduling_npHard`, `courseScheduling_npComplete`, `P_eq_NP_of_courseScheduling_mem_P` |
-| Algorithm 2 (`main.tex:346-364`, ): Welsh–Powell Greedy Coloring (`Δ + 1` & `O(n² + m)`) | `welshPowellOrder`, `welshPowellOrder_pairwise_degree`, `welshPowell`, `welshPowellColoring`, `welshPowellColoring_pos`, `welshPowellColoring_valid`, `welshPowellColoring_le_maxDegree_add_one`, `card_image_welshPowellColoring_le`, `welshPowellColoring_getElem_le`, `welshPowell_isValidSlotAssignment`, `welshPowellSteps_le`, `minTimeSlots_ofSimpleGraph_le_maxDegree_add_one` |
-| Algorithm 3 (`main.tex:369-393`, ): DSatur Coloring (`Δ + 1` & `O(n² + m)`) | `dsaturPick`, `dsaturPick_isMax`, `dsatur`, `dsaturColoring`, `dsaturColoring_pos`, `dsaturColoring_valid`, `dsaturColoring_le_maxDegree_add_one`, `card_image_dsaturColoring_le`, `dsatur_isValidSlotAssignment`, `dsaturSteps_le`, `dsatur_beats_welshPowell_witness` |
+| Algorithm 2 (`main.tex:346-364`): Welsh–Powell Greedy Coloring (`Δ + 1` & `O(n² + m)`) | `welshPowellOrder`, `welshPowellOrder_pairwise_degree`, `welshPowell`, `welshPowellColoring`, `welshPowellColoring_pos`, `welshPowellColoring_valid`, `welshPowellColoring_le_maxDegree_add_one`, `card_image_welshPowellColoring_le`, `welshPowellColoring_getElem_le`, `welshPowell_isValidSlotAssignment`, `welshPowellSteps_le`, `exists_welshPowell_wordRAM_program`, `minTimeSlots_ofSimpleGraph_le_maxDegree_add_one` |
+| Algorithm 3 (`main.tex:369-393`): DSatur Coloring (`Δ + 1` & `O(n² + m)`) | `dsaturPick`, `dsaturPick_isMax`, `dsatur`, `dsaturColoring`, `dsaturColoring_pos`, `dsaturColoring_valid`, `dsaturColoring_le_maxDegree_add_one`, `card_image_dsaturColoring_le`, `dsatur_isValidSlotAssignment`, `dsaturSteps_le`, `exists_dsatur_wordRAM_program`, `dsatur_beats_welshPowell_witness` |
 
 ## Upstream Reuse
 
@@ -67,7 +81,10 @@ The formalization directly builds on canonical carriers and theorems from `Mathl
 
 - `Cslib.Algorithms.Lean.MaxFlow` (`BipartiteVertex`, `bipartiteNetwork`, `Network.Flow`,
   `IsMatching`, `flowToMatching`, `matchingToFlow`, `edmondsKarpDense`, `edmondsKarpDense_correct`,
-  `IsMaxRealFlow`) and `Cslib.Algorithms.WordRAM.EdmondsKarp.exists_bipartiteMatching_program`.
+  `IsMaxRealFlow`) and `Cslib.Algorithms.WordRAM.EdmondsKarp` (`encodeBipartiteInput`, `ekBound`,
+  `IsMaxMatching`, `IsMinVertexCover`, `VertexCover`).
+- `Cslib.WordRAM` / `Cslib.WordRAM.Realization` (`Program .exact`, `Runs`, `State.init`, `Fits`,
+  `ProgFrame`, standard program realization).
 - `Cslib.Complexity` (`Graph`, `ChromaticNumberInstance`, `ChromaticNumber`, `KColoring`,
   `NP`, `PolyTimeReducible`, `NPHard`, `NPComplete`, `ChromaticNumber_npHard`,
   `mem_NP_of_colorOf`, `NPComplete.P_eq_NP_of_mem_P`).
@@ -75,8 +92,23 @@ The formalization directly builds on canonical carriers and theorems from `Mathl
   `maxDegree`, `sum_degrees_eq_twice_card_edges`) and
   `SimpleGraph.chromaticNumber_le_maxDegree_add_one` from `CslibFrontier`.
 
-## Implementation Notes
+## Formalization Notes
 
+- **True machine-model complexity for Algorithms 1–3**:
+  - **Algorithm 1 (`HospitalScheduling.lean`, `HospitalWordRAM*.lean`)**: Alongside the phase-by-edge
+    work product (`hospitalAssign_work_le`, `hospitalAssign_work_le_cubic`), we construct a uniform
+    flat `Basis.exact` Word-RAM program (`hbProg`) that converts the input matrix to CSR adjacency
+    lists and executes `≤ min n m + 1` single-pass BFS augmenting phases (using phase-stamped
+    visited arrays and a remaining-degree BFS potential) in `O((min n m + 1) * (|E| + 1) + n * m)`
+    Word-RAM steps (`exists_hospitalAssign_wordRAM_program_sharp`),
+    `O((min n m + 1) * (n + m + n * m + 1))` worst-case `O(VE)` steps
+    (`exists_hospitalAssign_wordRAM_program`), and `O((n + 1)³)` steps when `|P| = |B| = n`
+    (`exists_hospitalAssign_wordRAM_program_cubic`).
+  - **Algorithms 2 and 3 (`GreedyColoring.lean`, `*WordRAM.lean`)**: `welshPowellSort` counts exact
+    pairwise degree comparisons in insertion sort (`≤ n(n-1)/2`) without hardcoded sorting
+    charges, and `WelshPowellWordRAM.lean` / `DSaturWordRAM.lean` establish true `O(n² + m)`
+    instruction-step realizations (`exists_welshPowell_wordRAM_program`,
+    `exists_dsatur_wordRAM_program`) on a uniform `Basis.exact` Word-RAM with CSR adjacency lists.
 - **Disjoint vertex sets in the flow network (Section 2.3.1, Eq. (1))**: The paper writes
   `V = {s, t} ∪ P ∪ B`, implicitly treating the source, sink, patient set, and bed set as pairwise
   disjoint. The formalization represents `V` using the tagged sum
@@ -92,7 +124,7 @@ The formalization directly builds on canonical carriers and theorems from `Mathl
   equivalence `x ∈ ChromaticNumber ↔ graphColoringToCSP x ∈ CourseScheduling` holds for all
   `ChromaticNumberInstance` values while leaving loopless graphs' edge lists unchanged
   (`graphColoringToCSP_conflicts_eq_of_loopless`).
-- **Deterministic tie-breaking in Algorithms 2 and 3**: Welsh–Powell uses `List.mergeSort` on
-  `List.finRange n` ordered by non-increasing degree, and DSatur selects `argmax (sat[u], deg(u))`
-  breaking remaining ties by smallest vertex index in `Fin n`. Both algorithms work uniformly for
-  all `n : ℕ` including `n = 0`.
+- **Deterministic tie-breaking in Algorithms 2 and 3**: Welsh–Powell uses degree-descending
+  insertion sort on `List.finRange n`, and DSatur selects `argmax (sat[u], deg(u))` breaking
+  remaining ties by smallest vertex index in `Fin n`. Both algorithms work uniformly for all
+  `n : ℕ` including `n = 0`.

@@ -54,15 +54,15 @@ Prediction"* (`arXiv:2607.02206v1`):
 ## Source correspondence
 
 * `02_prelim.tex` & `06_appendix.tex`:
-  - Eq. `\eqref{eq:cert}` (`02_prelim.tex:25`): `IsUtilityCertificate`.
-  - Eq. `\eqref{eq:nu}` (`02_prelim.tex:33`): `riskObjective`.
-  - Eq. `\eqref{eq:pi_ra}` (`02_prelim.tex:56`): `infUtility`, `nuRA`, `piRA`,
+  - Eq. (2.1) (`02_prelim.tex:25`): `IsUtilityCertificate`.
+  - Eq. (2.2) (`02_prelim.tex:33`): `riskObjective`.
+  - Eq. (2.3) (`02_prelim.tex:56`): `infUtility`, `nuRA`, `piRA`,
     `infUtility_piRA_eq_nuRA`.
-  - Eq. `\eqref{eq:per_action}` (`02_prelim.tex:81`): `HasPerActionCoverage`.
-  - Eq. `\eqref{def:cov_pi}` (`02_prelim.tex:87`): `HasPolicyCoverage`,
+  - Eq. (2.4) (`02_prelim.tex:81`): `HasPerActionCoverage`.
+  - Eq. (2.5) (`02_prelim.tex:87`): `HasPolicyCoverage`,
     `HasUniversalPolicyCoverage`.
-  - Eq. `\eqref{eq:def_P_set}` (`02_prelim.tex:95`): `pccAmbiguitySet`.
-  - Eq. `\eqref{eq:pi-nu-ra-def}` (`06_appendix.tex:68`): `nuRARand`, `piRARand`.
+  - Eq. (2.6) (`02_prelim.tex:95`): `pccAmbiguitySet`.
+  - Eq. (A.1) (`06_appendix.tex:68`): `nuRARand`, `piRARand`.
 
 ## Formalization Notes
 
@@ -82,6 +82,7 @@ variable {𝒳 𝒜 𝒴 : Type*}
 
 /-- Worst-case utility $\inf_{y \in S} u(a, y)$ over a prediction set $S \subseteq \mathcal{Y}$,
 with the empty-set convention $\inf_{y \in \varnothing} u(a, y) := u_{\max}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def infUtility (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (S : Set 𝒴) (a : 𝒜) : ℝ := by
   classical
   exact if _ : S.Nonempty then sInf ((fun y ↦ u a y) '' S) else u_max
@@ -188,6 +189,7 @@ private lemma argmaxIndexSet_nonempty (v : 𝒜 → ℝ) : (argmaxIndexSet v).No
 
 /-- Canonical deterministic maximizer of `v : 𝒜 → ℝ` on a nonempty finite action space `𝒜`,
 breaking ties by the smallest index under `Fintype.equivFin 𝒜`. -/
+@[nolint defsWithUnderscore]
 noncomputable def finiteArgmax (v : 𝒜 → ℝ) : 𝒜 :=
   (Fintype.equivFin 𝒜).symm ((argmaxIndexSet v).min' (argmaxIndexSet_nonempty v))
 
@@ -290,6 +292,7 @@ theorem measurable_finiteArgmax {β : Type*} [MeasurableSpace β] [MeasurableSpa
 
 /-- Set-induced risk-averse utility $\nu_{\mathrm{RA}}(x; C) := \max_{a \in \mathcal{A}}
 \inf_{y \in C(x, a)} u(a, y)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def nuRA (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (C : 𝒳 → 𝒜 → Set 𝒴) (x : 𝒳) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun a ↦ infUtility u u_max (C x a) a
 
@@ -301,6 +304,7 @@ theorem nuRA_def (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (C : 𝒳 → 𝒜 �
 
 /-- Set-induced max--min policy $\pi_{\mathrm{RA}}(x; C) := \arg\max_{a \in \mathcal{A}}
 \inf_{y \in C(x, a)} u(a, y)$ using `finiteArgmax`. -/
+@[nolint defsWithUnderscore]
 noncomputable def piRA (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (C : 𝒳 → 𝒜 → Set 𝒴) (x : 𝒳) : 𝒜 :=
   finiteArgmax fun a ↦ infUtility u u_max (C x a) a
 
@@ -311,8 +315,9 @@ theorem piRA_def (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (C : 𝒳 → 𝒜 �
 
 /-- For every action `a`, `infUtility u u_max (C x a) a ≤ nuRA u u_max C x`. -/
 theorem infUtility_le_nuRA (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (C : 𝒳 → 𝒜 → Set 𝒴) (x : 𝒳) (a : 𝒜) :
-    infUtility u u_max (C x a) a ≤ nuRA u u_max C x :=
-  Finset.le_sup' (fun a' ↦ infUtility u u_max (C x a') a') (Finset.mem_univ a)
+    infUtility u u_max (C x a) a ≤ nuRA u u_max C x := by
+  rw [nuRA_def]
+  exact Finset.le_sup' (fun a' ↦ infUtility u u_max (C x a') a') (Finset.mem_univ a)
 
 /-- `piRA u u_max C x` attains `nuRA u u_max C x`. -/
 @[simp, grind =]
@@ -391,7 +396,8 @@ theorem measurable_piRA [MeasurableSpace 𝒳] [MeasurableSpace 𝒜]
   measurable_finiteArgmax hC_meas
 
 /-- Randomized set-induced risk-averse utility $\nu_{\mathrm{RA}}(x, \xi; C)$ (Eq.
-`\eqref{eq:pi-nu-ra-def}`, `06_appendix.tex:70`). -/
+(A.1), `06_appendix.tex:70`). -/
+@[nolint defsWithUnderscore]
 noncomputable def nuRARand (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
     (C : 𝒳 → 𝒜 → unitInterval → Set 𝒴) (x : 𝒳) (ξ : unitInterval) : ℝ :=
   nuRA u u_max (fun x' a ↦ C x' a ξ) x
@@ -403,7 +409,8 @@ theorem nuRARand_def (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
   rfl
 
 /-- Randomized set-induced max--min policy $\pi_{\mathrm{RA}}(x, \xi; C)$ (Eq.
-`\eqref{eq:pi-nu-ra-def}`, `06_appendix.tex:69`). -/
+(A.1), `06_appendix.tex:69`). -/
+@[nolint defsWithUnderscore]
 noncomputable def piRARand (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
     (C : 𝒳 → 𝒜 → unitInterval → Set 𝒴) (x : 𝒳) (ξ : unitInterval) : 𝒜 :=
   piRA u u_max (fun x' a ↦ C x' a ξ) x
@@ -448,6 +455,7 @@ theorem measurable_realizedUtility [Finite 𝒜] [MeasurableSpace 𝒜] [Measura
 /-- A measurable map `η : 𝒳 → ℝ` bounded above by `u_max` is a **utility certificate** for
 policy `π : 𝒳 → 𝒜` under distribution `P` at miscoverage level `α` if
 `P {ω | η (X ω) ≤ u (π (X ω)) (Y ω (π (X ω)))} ≥ 1 - α` and `Integrable (η ∘ X) P`. -/
+@[nolint defsWithUnderscore]
 def IsUtilityCertificate [MeasurableSpace 𝒳] (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳)
     (Y : Ω → 𝒜 → 𝒴) (π : 𝒳 → 𝒜) (P : Measure Ω) (α : ℝ) (η : 𝒳 → ℝ) : Prop :=
   Measurable η ∧ (∀ x, η x ≤ u_max) ∧ Integrable (fun ω ↦ η (X ω)) P ∧
@@ -464,6 +472,7 @@ theorem isUtilityCertificate_def [MeasurableSpace 𝒳] (u : 𝒜 → 𝒴 → �
 /-- Risk-averse expected-certificate objective
 $\nu(\pi, P) := \sup \{ \mathbb{E}_P[\eta(X)] \mid \eta \text{ is a utility certificate for }
 (\pi, P) \}$ in `EReal` (avoiding `sSup ∅ = 0` when no certificate exists). -/
+@[nolint defsWithUnderscore]
 noncomputable def riskObjective [MeasurableSpace 𝒳] (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳)
     (Y : Ω → 𝒜 → 𝒴) (π : 𝒳 → 𝒜) (P : Measure Ω) (α : ℝ) : EReal :=
   sSup ((fun η : 𝒳 → ℝ ↦ ((∫ ω, η (X ω) ∂P : ℝ) : EReal)) ''
@@ -485,6 +494,7 @@ theorem integral_le_riskObjective [MeasurableSpace 𝒳] {u : 𝒜 → 𝒴 → 
   le_sSup ⟨η, hη, rfl⟩
 
 /-- Per-action marginal coverage: `P {ω | Y ω a ∈ C (X ω) a} ≥ 1 - α` for every `a ∈ 𝒜`. -/
+@[nolint defsWithUnderscore]
 def HasPerActionCoverage (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴) (C : 𝒳 → 𝒜 → Set 𝒴)
     (P : Measure Ω) (α : ℝ) : Prop :=
   ∀ a : 𝒜, ENNReal.ofReal (1 - α) ≤ P {ω | Y ω a ∈ C (X ω) a}
@@ -497,6 +507,7 @@ theorem hasPerActionCoverage_def (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴) (C
   rfl
 
 /-- Policy-induced coverage: `P {ω | Y ω (π (X ω)) ∈ C (X ω) (π (X ω))} ≥ 1 - α`. -/
+@[nolint defsWithUnderscore]
 def HasPolicyCoverage (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴) (π : 𝒳 → 𝒜) (C : 𝒳 → 𝒜 → Set 𝒴)
     (P : Measure Ω) (α : ℝ) : Prop :=
   ENNReal.ofReal (1 - α) ≤ P {ω | Y ω (π (X ω)) ∈ C (X ω) (π (X ω))}
@@ -509,8 +520,9 @@ theorem hasPolicyCoverage_def (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴) (π :
       ENNReal.ofReal (1 - α) ≤ P {ω | Y ω (π (X ω)) ∈ C (X ω) (π (X ω))} := by
   rfl
 
-/-- Universal policy-induced coverage (`\label{eq:def_ra_cpo_2}`, `03_optimality.tex:51`):
+/-- Universal policy-induced coverage (Eq. (RA-CPO-2), `03_optimality.tex:51`):
 `HasPolicyCoverage X Y π C P α` holds for every measurable policy `π : 𝒳 → 𝒜`. -/
+@[nolint defsWithUnderscore]
 def HasUniversalPolicyCoverage [MeasurableSpace 𝒳] [MeasurableSpace 𝒜]
     (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴) (C : 𝒳 → 𝒜 → Set 𝒴) (P : Measure Ω) (α : ℝ) : Prop :=
   ∀ π : 𝒳 → 𝒜, Measurable π → HasPolicyCoverage X Y π C P α
@@ -525,6 +537,7 @@ theorem hasUniversalPolicyCoverage_def [MeasurableSpace 𝒳] [MeasurableSpace �
 /-- Policy-coupled coverage (PCC) distributional ambiguity set $\mathcal{F}(C)$: all probability
 measures `P` on `Ω` under which the set-induced policy `piRA u u_max C` achieves policy-induced
 coverage at level `1 - α`. -/
+@[nolint defsWithUnderscore]
 def pccAmbiguitySet [Fintype 𝒜] [Nonempty 𝒜] (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
     (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴) (C : 𝒳 → 𝒜 → Set 𝒴) (α : ℝ) : Set (Measure Ω) :=
   {P : Measure Ω | IsProbabilityMeasure P ∧ HasPolicyCoverage X Y (piRA u u_max C) C P α}

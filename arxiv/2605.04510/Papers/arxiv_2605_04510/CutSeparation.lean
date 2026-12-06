@@ -51,14 +51,11 @@ wildfire suppression formulation under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Section 5.2 (`\label{section:cutting planes}`, Proposition 3
-`\label{prop:CGLP superset}`, the `10`-crew `3`-fire strict tightness example, and CGLP
-`\label{general_gub_cglp}`) and Electronic Companion
-Appendices B.5–B.7 (EC.2.5–EC.2.7: `Details on GUB cuts and strengthening procedure`
-`\label{app:GUBdetails}`, Algorithm 6 `\label{alg:enumerate_gub_cuts}`, Problem
-`\label{strengthening}`, the strengthened `10`-crew `2`-fire cut check, Proposition EC.2
-`\label{matroid}`, and `Proof of Proposition \ref{prop:CGLP superset}`) of
-`main.tex` (`arXiv:2605.04510v1`).
+Corresponds to Section 5.2 (Proposition 3, the `10`-crew `3`-fire strict tightness example, and
+CGLP `Problem (10)`) and Electronic Companion Appendices B.5–B.7 (EC.2.5–EC.2.7: Details on
+GUB cuts and strengthening procedure, Algorithm 6, Problem `(EC.2)`, the strengthened
+`10`-crew `2`-fire cut check, Proposition EC.2, and Proof of Proposition 3) of `main.tex`
+(`arXiv:2605.04510v1`).
 
 ## Formalization notes
 

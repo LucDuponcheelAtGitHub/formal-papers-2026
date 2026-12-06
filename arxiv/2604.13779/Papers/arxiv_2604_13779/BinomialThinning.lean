@@ -79,8 +79,7 @@ random fields (`arXiv:2604.13779v3`).
 
 ## Source correspondence
 
-* Section 1 (`\label{eq: model inma}`, `\label{eq: INMA representation Y}`) and Section 2
-  (`\label{prop: inma marginal properties}`, Appendix `\label{eq: pgf thinning}`):
+* Section 1 (Eqs. (1.1)–(1.2)) and Section 2 (Proposition 2.1, Appendix A.1 Eq. (A.1)):
   `Papers.arxiv_2604_13779.thinSum`, `Papers.arxiv_2604_13779.IsBinomialThinning`,
   `Papers.arxiv_2604_13779.IsBinomialThinning.thinSum_ae_eq_zero`,
   `Papers.arxiv_2604_13779.IsBinomialThinning.thinSum_ae_eq_self`,
@@ -89,18 +88,18 @@ random fields (`arXiv:2604.13779v3`).
   `Papers.arxiv_2604_13779.IsBinomialThinning.integral_thinSum`,
   `Papers.arxiv_2604_13779.IsBinomialThinning.variance_thinSum`,
   `Papers.arxiv_2604_13779.IsBinomialThinning.pgf_thinSum`.
-* Section 3 (`\label{equation: pgf Y}`): `Papers.arxiv_2604_13779.jointPGF`,
+* Section 3 (Eq. (3.2)): `Papers.arxiv_2604_13779.jointPGF`,
   `Papers.arxiv_2604_13779.measure_eq_of_jointPGF_eqOn`,
   `Papers.arxiv_2604_13779.iIndepFun.hasLaw_thinSum`,
   `Papers.arxiv_2604_13779.iIndepFun.jointPGF_thinSum_of_abs_le_one`,
   `Papers.arxiv_2604_13779.iIndepFun.jointPGF_thinSum_of_hasLaw_poissonMeasure`.
-* Section 4 (`\label{example: inma poisson}`, `\label{eq: pgf poisson}`):
+* Section 4 (Example 4.1, Eq. (4.1)):
   `Papers.arxiv_2604_13779.IsBinomialThinning.hasLaw_thinSum_poissonMeasure`,
   `Papers.arxiv_2604_13779.IsBinomialThinning.pgf_thinSum_of_hasLaw_poissonMeasure`,
   `Papers.arxiv_2604_13779.IsBinomialThinning.hasLaw_thinSum_compoundPoissonMeasure`,
   `Papers.arxiv_2604_13779.IndepFun.hasLaw_add_compoundPoissonMeasure_of_pos`,
   `Papers.arxiv_2604_13779.IndepFun.exists_hasLaw_add_compoundPoissonMeasure`.
-* Appendix A.2 (`\label{app: Proof of Theorem theorem: inma dependence}`):
+* Appendix A.2 (Proof of Theorem 3.1):
   `Papers.arxiv_2604_13779.integral_pow_mul_pow_of_hasLaw_bernoulli`,
   `Papers.arxiv_2604_13779.integral_pow_thinSum_mul_pow_thinSum_of_abs_le_one`,
   `Papers.arxiv_2604_13779.integral_pow_thinSum_mul_pow_thinSum_of_hasLaw_poissonMeasure`,
@@ -126,6 +125,7 @@ variable {Ω M : Type*} [AddCommMonoid M]
 
 /-- The 1-based random counting sum $\sum_{r=1}^{N(\omega)} Z_r(\omega)$ of a sequence `Z` up to a
 natural-number-valued count `N`. -/
+@[nolint defsWithUnderscore]
 def thinSum (N : Ω → ℕ) (Z : ℕ → Ω → M) (ω : Ω) : M :=
   ∑ r ∈ Finset.Icc 1 (N ω), Z r ω
 
@@ -238,6 +238,7 @@ theorem IsBinomialThinning.aemeasurable_thinSum {Ω : Type*} [MeasurableSpace Ω
 
 /-- The canonical product probability measure `ρ × ∏_{r ∈ ℕ} Ber(α)` carrying a count variable
 with law `ρ` and an independent i.i.d. Bernoulli counting sequence. -/
+@[nolint defsWithUnderscore]
 def binomialThinningMeasure (ρ : Measure ℕ) (α : unitInterval) : Measure (ℕ × (ℕ → ℕ)) :=
   ρ.prod (Measure.infinitePi fun _ : ℕ ↦ Ber((1 : ℕ), 0, α))
 
@@ -770,6 +771,7 @@ variable {Ω ι : Type*} [Fintype ι] [MeasurableSpace Ω]
 /-- The multivariate probability-generating function
 $\mathrm{pgf}_{\mathbf{Y}}(u) = \int \prod_i u_i^{Y_i(\omega)} \, d\mu(\omega)$ of a
 finite-index count vector `Y : Ω → ι → ℕ`. -/
+@[nolint defsWithUnderscore]
 def jointPGF (Y : Ω → ι → ℕ) (μ : Measure Ω) (u : ι → ℝ) : ℝ :=
   ∫ ω, ∏ i, u i ^ Y ω i ∂μ
 

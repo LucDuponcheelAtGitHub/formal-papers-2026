@@ -1,0 +1,8 @@
+Build completed successfully (6930 jobs).
+duplicate-declarations: checked 14 local modules and 5866 dependency modules; no duplicate declarations.
+axioms: audited 1961 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.Computability.babai_graphIso_quasiPolyTime"]
+[«arxiv-2605-23120»/Papers_arxiv_2605_23120:default] Axiom audit: 2904 declarations checked; axioms used: [Quot.sound, Classical.choice, propext, _private.PaperLib.Computability.Complexity.GraphIsomorphismPillar.0.PaperLib.Computability.babai_graphIso_quasiPolyTime.megatheoremAx]
+-- Linting passed for «arxiv-2605-23120»/Papers_arxiv_2605_23120:default.
+OK   /work/paper/formalization.yaml
+eligible for public

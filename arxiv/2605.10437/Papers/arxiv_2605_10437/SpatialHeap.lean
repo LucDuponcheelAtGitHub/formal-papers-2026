@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yeonseok Lee, "Separation Logic for
-   Verifying Physical Collisions of CNC Programs", arXiv:2605.10437,
+   Verifying Physical Collisions of CNC Programs", arXiv:2605.10437v1,
    https://arxiv.org/abs/2605.10437. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Tauto
 
 This module formalizes Section 6.1, Section 6.8, Section 6.10, and Section 8.1 of Yeonseok Lee,
 *"Separation Logic for Verifying Physical Collisions of CNC Programs"*
-(`arXiv:2605.10437`, `main.tex`).
+(`arXiv:2605.10437v1`, `main.tex`).
 
 ## Main definitions
 
@@ -605,5 +605,11 @@ theorem lookup_heapBigUnion_of_pairwise {hs : List (SpatialHeap σ)}
         exact ih hpw.2 hrest
 
 end Assertions
+
+attribute [nolint defsWithUnderscore]
+  instReprStatus instReprStatus.repr instDecidableEqStatus instReprDualStatus
+  instReprDualStatus.repr instDecidableEqDualStatus SpatialHeap Assertion heapDisjoint heapUnion
+  mkRegionHeap filterKeys overrideRegion emp pointsTo region sepConj pure sTrue sFalse entails
+  iterSepConj heapBigUnion
 
 end Papers.arxiv_2605_10437

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamás Gábriel, Máté Jánosik, Dávid
-   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843,
-   https://arxiv.org/abs/2606.02843. Original paper copyright (c) 2026 the author(s), licensed
+   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843v1,
+   https://arxiv.org/abs/2606.02843v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Concrete Sublinear Limiters, Corollary 4.4, and Jump-Function Counterexamples
 
 This module establishes the concrete examples, closure properties, sharp corollary bounds, and
-negative jump-function checks accompanying Section 4 of `arXiv:2606.02843` under standard Lean
+negative jump-function checks accompanying Section 4 of `arXiv:2606.02843v1` under standard Lean
 axioms:
 
 1. Positive scalar closure `IsSublinearLimiter.const_mul` and verification of `IsSublinearLimiter`
@@ -65,12 +65,12 @@ axioms:
 
 ## Source correspondence
 
-- `toarxiv.tex` (`arXiv:2606.02843`):
+- `toarxiv.tex` (`arXiv:2606.02843v1`):
   - Section 4 introduction (line 1084): `isSublinearLimiter_const_mul_rpow`,
     `isSublinearLimiter_const_mul_log`.
-  - Remark (5) (lines 1115 and 1080): `not_isSublinearLimiter_of_frequently_div_le`,
+  - Remark 4.2(5) (lines 1115 and 1080): `not_isSublinearLimiter_of_frequently_div_le`,
     `jumpLimiter`, `not_isSublinearLimiter_jumpLimiter`.
-  - Corollary (lines 1273–1280): `exists_noKPlusOneInLine_rpow_density_ge`,
+  - Corollary 4.4 (lines 1273–1280): `exists_noKPlusOneInLine_rpow_density_ge`,
     `liminf_div_four_mul_log_floor_ge`, `exists_noKPlusOneInLine_log_density_ge_div_four`.
 
 ## Formalization Notes
@@ -560,6 +560,7 @@ theorem not_isSublinearLimiter_of_frequently_div_le {k : ℕ → ℝ} {c : ℝ} 
 
 /-- Piecewise-constant jump limiter $k(n) = \lfloor (1/c)^m \rfloor$ on
 $[(1/c)^m, (1/c)^{m+1})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def jumpLimiter (c : ℝ) (n : ℕ) : ℝ :=
   (⌊(1 / c) ^ ⌊Real.log (n : ℝ) / Real.log (1 / c)⌋₊⌋₊ : ℝ)
 

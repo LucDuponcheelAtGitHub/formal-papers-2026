@@ -96,19 +96,19 @@ Case study: Richards equation"*, `arXiv:2606.18118`, under standard Lean axioms:
 
 ## Source correspondence
 
-`ProgrammingChebfun.tex`, Section 3,
-Subsections 3.1--3.3 (lines 271--409):
-* Subsection 3.1 (`\label{sec:formulation}`, lines 275--294): `headFlux`, `potentialFlux`,
+`ProgammingChebfun_v3.tex`, Section 3,
+Subsections 3.1--3.3 (lines 272--411):
+* Subsection 3.1 (Problem formulation, lines 276--294): `headFlux`, `potentialFlux`,
   `steadyRichardsOp`,
   `headFlux_neg_eq_potentialFlux`, `neg_deriv_headFlux_eq_iff_steadyRichardsOp`,
   `gardnerConductivity`, `gardnerConductivity_pos`, `contDiff_gardnerConductivity`,
   `deriv_gardnerConductivity`.
-* Subsection 3.2 (`\label{sec:L-Richards}`,
-  lines 295--315): `picardRichardsResidual`, `thetaTaylorApprox`, `celiaModPicardResidual`,
+* Subsection 3.2 (Implicit $L$-scheme for Richards Equation, lines 296--316):
+  `picardRichardsResidual`, `thetaTaylorApprox`, `celiaModPicardResidual`,
   `paperModPicardResidual`, `steadyLRichardsResidual`, `steadyLRichardsResidual_fixedPoint_iff`,
   `listRadu_lScheme_variational_contraction`, `steadyLRichards_variational_contraction`.
-* Subsection 3.3 (`\label{sec:Gardner}`, `\label{eq:bvpG1}`--`\label{eq:bvpG3}`, lines
-  316--409): `gardnerHomogOp`, `gardnerUptakeOp`, `gardnerLeftBC`,
+* Subsection 3.3 (Chebfun solutions with Gardner model, Equations (21)--(23), lines 318--411):
+  `gardnerHomogOp`, `gardnerUptakeOp`, `gardnerLeftBC`,
   `gardnerRightBC`, `steadyRichardsOp_gardner_eq_neg_iff`, `potentialFlux_gardner_eq_iff`,
   `gardnerFrechetOp`, `gardnerFrechetUptakeOp`, `gardnerFrechetLeftBC`, `gardnerFrechetRightBC`,
   `hasDerivAt_gardnerHomogOp`, `hasDerivAt_gardnerUptakeOp`, `hasDerivAt_gardnerLeftBC`,
@@ -119,17 +119,17 @@ Subsections 3.1--3.3 (lines 271--409):
 
 ## Formalization Notes
 
-* In `arXiv:2606.18118`, Subsection 3.2, line 305, substituting the
+* In `arXiv:2606.18118v3`, Subsection 3.2, line 305, substituting the
   first-order Taylor expansion $\theta^{j,k+1} \approx \theta^{j,k} + \theta'(\psi^{j,k})
   (\psi^{j,k+1} - \psi^{j,k})$ into $(\theta^{j,k+1} - \theta^{j-1}) / \tau$ yields
   $(\theta'(\psi^{j,k}) / \tau)(\psi^{j,k+1} - \psi^{j,k}) + (\theta^{j,k} - \theta^{j-1}) / \tau$
-  (`celiaModPicardResidual`), whereas `\label{eq:modPicard}` omits the $1 / \tau$ factor on the
+  (`celiaModPicardResidual`), whereas Equation (19) omits the $1 / \tau$ factor on the
   first term (and prints superscript $j-1,k$ on $d\theta / d\psi$). Both agree at $\tau = 1$ and at
   any fixed point $\psi^{j,k+1} = \psi^{j,k}$, while
   `paperModPicardResidual_ne_picard_of_tau_ne_one` exhibits their difference for $\tau \notin
   \{0, 1\}$ and linear $\theta = \mathrm{id}$.
-  (Additionally, the verbatim snippet on line 329 writes `u*diff(u,2)-c*diff(u)*(diff(u)+1)` with an
-  extraneous `u*` factor compared to `\label{eq:bvpG1}`; see
+  (Additionally, the verbatim snippet on line 331 writes `u*diff(u,2)-c*diff(u)*(diff(u)+1)` with an
+  extraneous `u*` factor compared to Equation (21); see
   `verbatimChebopGardnerOp_ne_zero_on_exactSol`.)
 -/
 

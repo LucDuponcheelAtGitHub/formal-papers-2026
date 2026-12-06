@@ -1,0 +1,82 @@
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:255:8: error: don't know how to synthesize implicit argument `j`
+  @Matrix.diagonal_apply_ne (Fin (?m.209 + 2)) (ZMod p) (instDecidableEqFin (?m.209 + 2))
+    instMulZeroClassOfSemiring.toZero ?m.206 0 1 Fin.zero_ne_one
+context:
+p : ℕ
+inst✝ : Fact (Nat.Prime p)
+G : Type := ⋯
+f : ZMod p → ↥(PSL.iwasawaT (projInf p)) := ⋯
+t₁ t₂ : ZMod p
+ht : f t₁ = f t₂
+hmk : unipotentSL p t₁ / unipotentSL p t₂ ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod p))
+r : ZMod p
+left✝ : r ^ Fintype.card (Fin 2) = 1
+hmat : (Matrix.scalar (Fin 2)) r = ↑(unipotentSL p t₁ / unipotentSL p t₂)
+h01 : (Matrix.scalar (Fin 2)) r 0 1 = ↑(unipotentSL p t₁ * unipotentSL p (-t₂)) 0 1
+hdiv : unipotentSL p t₁ / unipotentSL p t₂ = unipotentSL p t₁ * unipotentSL p (-t₂)
+⊢ Fin (?m.209 + 2)
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:255:8: error: don't know how to synthesize implicit argument `i`
+  @Matrix.diagonal_apply_ne (Fin (?m.209 + 2)) (ZMod p) (instDecidableEqFin (?m.209 + 2))
+    instMulZeroClassOfSemiring.toZero ?m.206 0 1 Fin.zero_ne_one
+context:
+p : ℕ
+inst✝ : Fact (Nat.Prime p)
+G : Type := ⋯
+f : ZMod p → ↥(PSL.iwasawaT (projInf p)) := ⋯
+t₁ t₂ : ZMod p
+ht : f t₁ = f t₂
+hmk : unipotentSL p t₁ / unipotentSL p t₂ ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod p))
+r : ZMod p
+left✝ : r ^ Fintype.card (Fin 2) = 1
+hmat : (Matrix.scalar (Fin 2)) r = ↑(unipotentSL p t₁ / unipotentSL p t₂)
+h01 : (Matrix.scalar (Fin 2)) r 0 1 = ↑(unipotentSL p t₁ * unipotentSL p (-t₂)) 0 1
+hdiv : unipotentSL p t₁ / unipotentSL p t₂ = unipotentSL p t₁ * unipotentSL p (-t₂)
+⊢ Fin (?m.209 + 2)
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:255:8: error: don't know how to synthesize implicit argument `n`
+  @Matrix.diagonal_apply_ne (Fin (?m.209 + 2)) (ZMod p) (instDecidableEqFin (?m.209 + 2))
+    instMulZeroClassOfSemiring.toZero ?m.206 0 1 Fin.zero_ne_one
+context:
+p : ℕ
+inst✝ : Fact (Nat.Prime p)
+G : Type := ⋯
+f : ZMod p → ↥(PSL.iwasawaT (projInf p)) := ⋯
+t₁ t₂ : ZMod p
+ht : f t₁ = f t₂
+hmk : unipotentSL p t₁ / unipotentSL p t₂ ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod p))
+r : ZMod p
+left✝ : r ^ Fintype.card (Fin 2) = 1
+hmat : (Matrix.scalar (Fin 2)) r = ↑(unipotentSL p t₁ / unipotentSL p t₂)
+h01 : (Matrix.scalar (Fin 2)) r 0 1 = ↑(unipotentSL p t₁ * unipotentSL p (-t₂)) 0 1
+hdiv : unipotentSL p t₁ / unipotentSL p t₂ = unipotentSL p t₁ * unipotentSL p (-t₂)
+⊢ Type
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:255:35: error: don't know how to synthesize implicit argument `n`
+  @Fin.zero_ne_one ?m.209
+context:
+p : ℕ
+inst✝ : Fact (Nat.Prime p)
+G : Type := ⋯
+f : ZMod p → ↥(PSL.iwasawaT (projInf p)) := ⋯
+t₁ t₂ : ZMod p
+ht : f t₁ = f t₂
+hmk : unipotentSL p t₁ / unipotentSL p t₂ ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod p))
+r : ZMod p
+left✝ : r ^ Fintype.card (Fin 2) = 1
+hmat : (Matrix.scalar (Fin 2)) r = ↑(unipotentSL p t₁ / unipotentSL p t₂)
+h01 : (Matrix.scalar (Fin 2)) r 0 1 = ↑(unipotentSL p t₁ * unipotentSL p (-t₂)) 0 1
+hdiv : unipotentSL p t₁ / unipotentSL p t₂ = unipotentSL p t₁ * unipotentSL p (-t₂)
+⊢ ℕ
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:255:33: error: don't know how to synthesize placeholder for argument `d`
+context:
+p : ℕ
+inst✝ : Fact (Nat.Prime p)
+G : Type := ⋯
+f : ZMod p → ↥(PSL.iwasawaT (projInf p)) := ⋯
+t₁ t₂ : ZMod p
+ht : f t₁ = f t₂
+hmk : unipotentSL p t₁ / unipotentSL p t₂ ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod p))
+r : ZMod p
+left✝ : r ^ Fintype.card (Fin 2) = 1
+hmat : (Matrix.scalar (Fin 2)) r = ↑(unipotentSL p t₁ / unipotentSL p t₂)
+h01 : (Matrix.scalar (Fin 2)) r 0 1 = ↑(unipotentSL p t₁ * unipotentSL p (-t₂)) 0 1
+hdiv : unipotentSL p t₁ / unipotentSL p t₂ = unipotentSL p t₁ * unipotentSL p (-t₂)
+⊢ Fin (?m.209 + 2) → ZMod p

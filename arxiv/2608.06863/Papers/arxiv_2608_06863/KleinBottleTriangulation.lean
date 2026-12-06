@@ -10,8 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.AlgebraicTopology.SimplicialComplex.SurfaceTriangulation.Models
 public import Papers.arxiv_2608_06863.Defs
+
+import PaperLib.AlgebraicTopology.SimplicialComplex.SurfaceTriangulation.Models
 
 /-!
 # Cervone's 8-Vertex Klein Bottle Triangulation (`323-A`)
@@ -33,21 +34,22 @@ lines 401–450).
 - `Papers.arxiv_2608_06863.eulerChar_kleinBottle8`: $\chi(\text{kleinBottle8}) = 0$.
 - `Papers.arxiv_2608_06863.not_isCombinatoriallyOrientable_kleinBottle8`: `kleinBottle8` is not
   combinatorially orientable.
-- `Papers.arxiv_2608_06863.isKleinBottleTriangulation_kleinBottle8`: `kleinBottle8` satisfies
-  `IsKleinBottleTriangulation`.
+- `Papers.arxiv_2608_06863.isCombinatorialKleinBottleTriangulation_kleinBottle8`:
+  `kleinBottle8` satisfies `IsCombinatorialKleinBottleTriangulation`.
 
 ## Source correspondence
 
-- Section 4 (, `TriangulationsV274.tex` lines 401–450): `kleinBottle8Faces`,
+- Section 4 (`TriangulationsV274.tex` lines 401–450): `kleinBottle8Faces`,
   `kleinBottle8`, `isClosedSurfaceTriangulation_kleinBottle8`, `eulerChar_kleinBottle8`,
-  `not_isCombinatoriallyOrientable_kleinBottle8`, `isKleinBottleTriangulation_kleinBottle8`.
+  `not_isCombinatoriallyOrientable_kleinBottle8`,
+  `isCombinatorialKleinBottleTriangulation_kleinBottle8`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_06863
 
@@ -122,7 +124,7 @@ private lemma reachable_of_chain8 {G : SimpleGraph (Fin 8)} :
 /-- The 16 triangular faces of Campbell's 8-vertex Klein bottle triangulation $T$ on `Fin 8`
 (0-indexed translation of `{123, 124, 135, 146, 156, 236, 245, 257, 268, 278, 345, 348, 367,
 378, 468, 567}`). -/
-def kleinBottle8Faces : Finset (Finset (Fin 8)) :=
+@[expose, nolint defsWithUnderscore] def kleinBottle8Faces : Finset (Finset (Fin 8)) :=
   {{0, 1, 2}, {0, 1, 3}, {0, 2, 4}, {0, 3, 5}, {0, 4, 5}, {1, 2, 5}, {1, 3, 4}, {1, 4, 6},
    {1, 5, 7}, {1, 6, 7}, {2, 3, 4}, {2, 3, 7}, {2, 5, 6}, {2, 6, 7}, {3, 5, 7}, {4, 5, 6}}
 
@@ -140,6 +142,7 @@ private lemma kleinBottle8Faces_eq_kbList :
 
 /-- Campbell's 8-vertex, 16-face simplicial triangulation $T$ of the Klein bottle (Cervone class
 `323-A`). -/
+@[nolint defsWithUnderscore]
 def kleinBottle8 : AbstractSimplicialComplex (Fin 8) :=
   ofTriangles kleinBottle8Faces (fun v ↦ by fin_cases v <;> simp [kleinBottle8Faces])
 
@@ -380,9 +383,9 @@ theorem not_isCombinatoriallyOrientable_kleinBottle8 :
   cases o 1 3 4 <;> simp at s5
 
 /-- `kleinBottle8` is a combinatorial Klein bottle triangulation. -/
-theorem isKleinBottleTriangulation_kleinBottle8 :
-    IsKleinBottleTriangulation kleinBottle8 :=
-  isKleinBottleTriangulation_iff.mpr
+theorem isCombinatorialKleinBottleTriangulation_kleinBottle8 :
+    IsCombinatorialKleinBottleTriangulation kleinBottle8 :=
+  isCombinatorialKleinBottleTriangulation_iff.mpr
     ⟨isClosedSurfaceTriangulation_kleinBottle8,
      not_isCombinatoriallyOrientable_kleinBottle8,
      eulerChar_kleinBottle8⟩

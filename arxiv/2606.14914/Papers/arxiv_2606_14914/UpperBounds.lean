@@ -10,10 +10,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2606_14914.Preliminary
-public import Papers.arxiv_2606_14914.Bisymmetric
+public import Papers.arxiv_2606_14914.Basic
 public import Mathlib.Data.Rat.Init
 
+import Papers.arxiv_2606_14914.Preliminary
+import Papers.arxiv_2606_14914.Bisymmetric
 import Mathlib.Algebra.Group.Irreducible.Lemmas
 import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Data.Nat.GCD.Basic
@@ -24,9 +25,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Upper Bounds on Factorable Matrices and Resulting Atom Families
 
-This module formalizes Section 6 (`sec: upper bound`) from *Atoms in the Semigroup of
-Non-Negative Integer Matrices* by Lindsay Dever, Eva G. Goedhart, Gregory S. Heilbrunn, and
-Tony W. H. Wong (`arXiv:2606.14914`, under standard Lean axioms).
+This module formalizes Section 6 (`Atoms_in_Matrix_Semigroups.tex:400-467`) from *Atoms in the
+Semigroup of Non-Negative Integer Matrices* by Lindsay Dever, Eva G. Goedhart, Gregory S.
+Heilbrunn, and Tony W. H. Wong (`arXiv:2606.14914`, under standard Lean axioms).
 
 ## Main declarations
 
@@ -46,16 +47,16 @@ Tony W. H. Wong (`arXiv:2606.14914`, under standard Lean axioms).
 
 ## Source correspondence
 
-- Section 6 (`sec: upper bound`): `thm_wxyz_upper_bound` (`wxyzupperbound2`),
-  `cor_upper_bound_atoms` (`cor: upper bound atoms`), `thm_upper_bound_bisym` and
-  `thm_upper_bound_bisym_sharp` (`cor: upperboundBisym`), `cor_bound_bisym` (`thm:boundBisym`).
+- Section 6 (Theorem 6.1, Corollary 6.2, Theorem 6.3, Corollary 6.4,
+  `Atoms_in_Matrix_Semigroups.tex:406-466`): `thm_wxyz_upper_bound`, `cor_upper_bound_atoms`,
+  `thm_upper_bound_bisym`, `thm_upper_bound_bisym_sharp`, `cor_bound_bisym`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_14914
 

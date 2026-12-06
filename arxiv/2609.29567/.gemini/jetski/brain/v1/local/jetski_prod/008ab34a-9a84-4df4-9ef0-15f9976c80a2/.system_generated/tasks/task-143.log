@@ -1,0 +1,164 @@
+✖ [9554/9556] Building Papers.arxiv_2609_29567.EndemicStability (17s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2609_29567/EndemicStability.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2609_29567/EndemicStability.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2609_29567/EndemicStability.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2609_29567/EndemicStability.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2609_29567/EndemicStability.setup.json --json
+error: Papers/arxiv_2609_29567/EndemicStability.lean:480:8: Variable name `N` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _N
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+error: Papers/arxiv_2609_29567/EndemicStability.lean:547:21: linarith failed to find a contradiction
+p : SISParams
+hR0 : 1 < basicReproNumber p
+y : ℝ × ℝ
+hN : 0 ≤ y.2
+hIstar : 0 < (deeIN p).1
+hIstar_lt_Nstar : (deeIN p).1 < (deeIN p).2
+left✝ : (deeIN p).2 ∈ Ioo (p.Λ / (p.μ + p.δ)) (p.Λ / p.μ)
+right✝ : sisINField p (deeIN p) = 0
+hNstar : 0 ≤ (deeIN p).2
+hden : 0 < satDenom p.b y.2
+hterm1 : 0 ≤ p.δ * p.β / satDenom p.b y.2 * (y.1 - (deeIN p).1) ^ 2
+hprod : 0 ≤ (y.2 - (deeIN p).2) * (deePsi p y.2 - deePsi p (deeIN p).2)
+hterm2 : 0 ≤ p.β * p.μ * (y.2 - (deeIN p).2) * (deePsi p y.2 - deePsi p (deeIN p).2)
+a✝ :
+  p.δ * p.β / (1 + p.b * y.2 + √(1 + 2 * p.b * y.2)) * (y.1 - (deeIN p).1) ^ 2 +
+      p.β * p.μ * (y.2 - (deeIN p).2) * (deePsi p y.2 - deePsi p (deeIN p).2) <
+    0
+⊢ False
+failed
+error: Papers/arxiv_2609_29567/EndemicStability.lean:569:4: linarith failed to find a contradiction
+case pos
+p : SISParams
+hR0 : 1 < basicReproNumber p
+y : ℝ × ℝ
+hN : 0 ≤ y.2
+hne : y ≠ deeIN p
+hIstar : 0 < (deeIN p).1
+hIstar_lt_Nstar : (deeIN p).1 < (deeIN p).2
+left✝ : (deeIN p).2 ∈ Ioo (p.Λ / (p.μ + p.δ)) (p.Λ / p.μ)
+right✝ : sisINField p (deeIN p) = 0
+hNstar : 0 ≤ (deeIN p).2
+hden : 0 < satDenom p.b y.2
+hδ : 0 < p.δ
+hβ : 0 < p.β
+hμ : 0 < p.μ
+hterm1_nn : 0 ≤ p.δ * p.β / satDenom p.b y.2 * (y.1 - (deeIN p).1) ^ 2
+hterm2_nn : 0 ≤ p.β * p.μ * (y.2 - (deeIN p).2) * (deePsi p y.2 - deePsi p (deeIN p).2)
+h1 : y.1 ≠ (deeIN p).1
+hpos1 : 0 < p.δ * p.β / satDenom p.b y.2 * (y.1 - (deeIN p).1) ^ 2
+a✝ :
+  p.δ * p.β / (1 + p.b * y.2 + √(1 + 2 * p.b * y.2)) * (y.1 - (deeIN p).1) ^ 2 +
+      p.β * p.μ * (y.2 - (deeIN p).2) * (deePsi p y.2 - deePsi p (deeIN p).2) ≤
+    0
+⊢ False
+failed
+error: Papers/arxiv_2609_29567/EndemicStability.lean:582:4: linarith failed to find a contradiction
+case neg
+p : SISParams
+hR0 : 1 < basicReproNumber p
+y : ℝ × ℝ
+hN : 0 ≤ y.2
+hne : y ≠ deeIN p
+hIstar : 0 < (deeIN p).1
+hIstar_lt_Nstar : (deeIN p).1 < (deeIN p).2
+left✝ : (deeIN p).2 ∈ Ioo (p.Λ / (p.μ + p.δ)) (p.Λ / p.μ)
+right✝ : sisINField p (deeIN p) = 0
+hNstar : 0 ≤ (deeIN p).2
+hden : 0 < satDenom p.b y.2
+hδ : 0 < p.δ
+hβ : 0 < p.β
+hμ : 0 < p.μ
+hterm1_nn : 0 ≤ p.δ * p.β / satDenom p.b y.2 * (y.1 - (deeIN p).1) ^ 2
+hterm2_nn : 0 ≤ p.β * p.μ * (y.2 - (deeIN p).2) * (deePsi p y.2 - deePsi p (deeIN p).2)
+h1 : y.1 = (deeIN p).1
+h2 : y.2 ≠ (deeIN p).2
+hprod_pos : 0 < (y.2 - (deeIN p).2) * (deePsi p y.2 - deePsi p (deeIN p).2)
+hpos2 : 0 < p.β * p.μ * (y.2 - (deeIN p).2) * (deePsi p y.2 - deePsi p (deeIN p).2)
+a✝ :
+  p.δ * p.β / (1 + p.b * y.2 + √(1 + 2 * p.b * y.2)) * (y.1 - (deeIN p).1) ^ 2 +
+      p.β * p.μ * (y.2 - (deeIN p).2) * (deePsi p y.2 - deePsi p (deeIN p).2) ≤
+    0
+⊢ False
+failed
+error: Papers/arxiv_2609_29567/EndemicStability.lean:594:22: linarith failed to find a contradiction
+case h1
+p : SISParams
+hR0 : 1 < basicReproNumber p
+y : ℝ → ℝ × ℝ
+t : ℝ
+hy : HasDerivAt y (sisINField p (y t)) t
+hI : 0 < (y t).1
+hN : 0 < (y t).2
+hIstar : 0 < (deeIN p).1
+hIstar_lt_Nstar : (deeIN p).1 < (deeIN p).2
+left✝ : (deeIN p).2 ∈ Ioo (p.Λ / (p.μ + p.δ)) (p.Λ / p.μ)
+hdee_eq : sisINField p (deeIN p) = 0
+hNstar_pos : 0 < (deeIN p).2
+heq1 : p.β * ((deeIN p).2 - (deeIN p).1) * (deeIN p).1 / satDenom p.b (deeIN p).2 - (p.μ + p.δ + p.γ) * (deeIN p).1 = 0
+a✝ :
+  (p.β * (((deeIN p).2 - (deeIN p).1) / (1 + p.b * (deeIN p).2 + √(1 + 2 * p.b * (deeIN p).2))) - (p.μ + p.δ + p.γ)) *
+      (deeIN p).1 <
+    0
+⊢ False
+failed
+error: Papers/arxiv_2609_29567/EndemicStability.lean:628:81: Application type mismatch: The argument
+  volume
+has type
+  Measure ?m.764
+but is expected to have type
+  ℝ
+in the application
+  ContinuousOn.stronglyMeasurableAtFilter isOpen_Ioi (ContinuousOn.mono hcont_sub Ioi_subset_Ici_self) volume
+error: Papers/arxiv_2609_29567/EndemicStability.lean:729:6: `simp` made no progress
+error: Papers/arxiv_2609_29567/EndemicStability.lean:735:6: `simp` made no progress
+error: Papers/arxiv_2609_29567/EndemicStability.lean:750:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  dist ?a ?b
+in the target expression
+  ‖y s - y t‖ ≤ M * ‖s - t‖
+
+p : SISParams
+hR0 : 1 < basicReproNumber p
+x : ℝ → ℝ × ℝ
+hx : ODE.IsGlobalForwardODESol (sisField p) univ (x 0) x
+hS0 : 0 ≤ (x 0).1
+hI0 : 0 < (x 0).2
+hnonneg : ∀ t ≥ 0, 0 ≤ (x t).1 ∧ 0 ≤ (x t).2
+ε₀ : ℝ
+hε₀ : ε₀ > 0
+T₁ : ℝ
+hT₁_one : T₁ ≥ 1
+hlb : ∀ t ≥ T₁, ε₀ ≤ (x t).2
+hT₁_nonneg : 0 ≤ T₁
+y : ℝ → ℝ × ℝ := fun t ↦ siToIN (x t)
+R : ℝ := max 2 (max (y 0).2 (p.Λ / p.μ) + 1)
+hy_box : ∀ t ≥ 0, 0 ≤ (y t).1 ∧ (y t).1 ≤ (y t).2 ∧ (y t).2 ≤ R
+K : Set (ℝ × ℝ) := Icc ε₀ R ×ˢ Icc ε₀ R
+hK_compact : IsCompact K
+hy_mem_K : ∀ t ≥ T₁, y t ∈ K
+hy_deriv : ∀ t ≥ T₁, HasDerivAt y (sisINField p (y t)) t
+V : ℝ → ℝ := fun t ↦ deeLyap p (y t)
+V' : ℝ → ℝ := fun t ↦ -deeDissip p (y t)
+hV_deriv : ∀ t ≥ T₁, HasDerivAt V (V' t) t
+hV_cont : ContinuousOn V (Ici T₁)
+hV_anti : AntitoneOn V (Ici T₁)
+hV_bdd : BddBelow (V '' Ici T₁)
+L : ℝ
+hVL : Tendsto V atTop (𝓝 L)
+hK_N_nonneg : ∀ u ∈ K, 0 ≤ u.2
+hfield_cont : ContinuousOn (sisINField p) K
+M : ℝ
+hMK : ∀ x ∈ sisINField p '' K, ‖x‖ ≤ M
+ε : ℝ
+hε : ε > 0
+M' : ℝ := max M 1
+hM'_pos : 0 < M'
+s : ℝ
+hs : s ∈ Ici T₁
+t : ℝ
+ht : t ∈ Ici T₁
+hdist : dist s t < ε / M'
+hlip : ‖y s - y t‖ ≤ M * ‖s - t‖
+⊢ dist (y s) (y t) < ε
+Some required targets logged failures:
+- Papers.arxiv_2609_29567.EndemicStability
+error: build failed

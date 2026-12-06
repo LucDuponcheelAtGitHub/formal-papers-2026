@@ -54,18 +54,18 @@ recursions under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2603.25816v1`, `\label{eq:transition_kernel}`:
+* `arXiv:2603.25816v1`, Eq. (2) (`TAC/sections/2_problem.tex:15-18`):
   `closedLoopStep`, `transitionKernel`, `transitionKernel_apply`,
   `transitionKernel_real_eq_integral_indicator`.
-* `arXiv:2603.25816v1`, `\label{eq:prob measure}`:
+* `arXiv:2603.25816v1`, Eq. (3a)–(3b) (`TAC/sections/2_problem.tex:22-28`):
   `trajMeasure`, `isProbabilityMeasure_trajMeasure`, `trajMeasure_eval_zero_real`,
   `trajMeasure_map_pair_succ`, `trajMeasure_inter_eval_succ`, `trajMeasure_map_shift`,
   `timeVaryingTrajMeasure`, `timeVaryingTrajMeasure_map_shift`.
-* `arXiv:2603.25816v1`, `\label{Prob:ReachAvoidSynthesis}`:
+* `arXiv:2603.25816v1`, Definition 1, Problem 1, and Problem 2 (`TAC/sections/2_problem.tex:37-77`):
   `reachAvoidEvent`, `reachAvoidProb`, `VerifiesReachAvoid`, `SynthesizesReachAvoidController`,
   `timeVaryingReachAvoidProb`, `VerifiesTimeVaryingReachAvoid`,
   `SynthesizesTimeVaryingReachAvoidController`.
-* `arXiv:2603.25816v1`, `\label{eq: value function}`:
+* `arXiv:2603.25816v1`, Eq. (6) (`TAC/sections/4_reach.tex:49-58`):
   `reachAvoidValue`, `reachAvoidValue_of_mem_reach`, `reachAvoidValue_of_mem_unsafe`,
   `reachAvoidValue_zero_of_mem_safe_diff`, `reachAvoidValue_succ_of_mem_safe_diff`,
   `tendsto_reachAvoidValue_atTop`, `timeVaryingReachAvoidValue`.
@@ -89,6 +89,7 @@ variable {n m w : ℕ} (f : (Fin n → ℝ) → (Fin m → ℝ) → (Fin w → �
   (μw : Measure (Fin w → ℝ)) (π : (Fin n → ℝ) → (Fin m → ℝ))
 
 /-- Joint Borel measurability of the discrete-time system map `(x, u, v) ↦ f x u v`. -/
+@[nolint defsWithUnderscore]
 def IsMeasurableDynamics : Prop :=
   Measurable fun q : (Fin n → ℝ) × (Fin m → ℝ) × (Fin w → ℝ) ↦ f q.1 q.2.1 q.2.2
 
@@ -96,6 +97,7 @@ theorem isMeasurableDynamics_def : IsMeasurableDynamics f =
     Measurable fun q : (Fin n → ℝ) × (Fin m → ℝ) × (Fin w → ℝ) ↦ f q.1 q.2.1 q.2.2 := by rfl
 
 /-- One-step closed-loop state transition map `(x, w) ↦ f(x, π(x), w)`. -/
+@[nolint defsWithUnderscore]
 def closedLoopStep (p : (Fin n → ℝ) × (Fin w → ℝ)) : Fin n → ℝ := f p.1 (π p.1) p.2
 
 theorem closedLoopStep_def : closedLoopStep f π = fun p ↦ f p.1 (π p.1) p.2 := by rfl
@@ -104,6 +106,7 @@ theorem closedLoopStep_def : closedLoopStep f π = fun p ↦ f p.1 (π p.1) p.2 
     closedLoopStep f π p = f p.1 (π p.1) p.2 := by rfl
 
 /-- Stochastic one-step state transition kernel `T(· | x, π)` on `Fin n → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def transitionKernel : Kernel (Fin n → ℝ) (Fin n → ℝ) :=
   (Kernel.id ×ₖ Kernel.const (Fin n → ℝ) μw).map (closedLoopStep f π)
 
@@ -181,6 +184,7 @@ variable {n m w : ℕ} (f : (Fin n → ℝ) → (Fin m → ℝ) → (Fin w → �
   (μw : Measure (Fin w → ℝ)) (π : (Fin n → ℝ) → (Fin m → ℝ))
 
 /-- One-step conditional expectation `x ↦ ∫ w, g (f x (π x) w) ∂μw` of a state observable `g`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nextStateExpectation (g : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
   ∫ w, g (f x (π x) w) ∂μw
 
@@ -260,6 +264,7 @@ variable {n m w : ℕ} (f : (Fin n → ℝ) → (Fin m → ℝ) → (Fin w → �
 
 /-- Trajectory probability measure `Pr^{x₀}` on `ℕ → (Fin n → ℝ)` induced from initial state `x₀`
 by iterating `transitionKernel f μw π` via `TauCeti.Probability.markovChainLaw`. -/
+@[nolint defsWithUnderscore]
 noncomputable def trajMeasure (x₀ : Fin n → ℝ) : Measure (ℕ → (Fin n → ℝ)) := by
   classical
   exact if hfπ : Measurable (closedLoopStep f π) then
@@ -423,6 +428,7 @@ variable {n m w : ℕ}
 
 /-- Trajectory-space reach-avoid event over horizon `H ∈ ℕ∞`: reaching `Xr` at some step `k ≤ H`
 while avoiding `Xu` at all strictly earlier steps `k' < k`. -/
+@[nolint defsWithUnderscore]
 def reachAvoidEvent (Xr Xu : Set (Fin n → ℝ)) (H : ℕ∞) : Set (ℕ → (Fin n → ℝ)) :=
   {ω | ∃ k : ℕ, (k : ℕ∞) ≤ H ∧ ω k ∈ Xr ∧ ∀ k' < k, ω k' ∉ Xu}
 
@@ -469,6 +475,7 @@ variable (f : (Fin n → ℝ) → (Fin m → ℝ) → (Fin w → ℝ) → (Fin n
 
 /-- Worst-case probabilistic reach-avoid satisfaction probability `P_r(Xr, Xu, X₀, H, π)` across
 initial states `x₀ ∈ X₀` over horizon `H ∈ ℕ∞`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reachAvoidProb (Xr Xu X₀ : Set (Fin n → ℝ)) (H : ℕ∞) : ℝ :=
   sInf ((fun x₀ ↦ (trajMeasure f μw π x₀).real (reachAvoidEvent Xr Xu H)) '' X₀)
 
@@ -494,6 +501,7 @@ theorem reachAvoidProb_nonneg (Xr Xu X₀ : Set (Fin n → ℝ)) (H : ℕ∞) :
   · rw [Set.not_nonempty_iff_eq_empty.mp hX₀, reachAvoidProb, image_empty, Real.sInf_empty]
 
 /-- Probabilistic reach-avoid verification specification for controller `π` at threshold `δ`. -/
+@[nolint defsWithUnderscore]
 def VerifiesReachAvoid (Xs X₀ Xr : Set (Fin n → ℝ)) (H : ℕ∞) (δ : ℝ) : Prop :=
   δ ≤ reachAvoidProb f μw π Xr Xsᶜ X₀ H
 
@@ -506,6 +514,7 @@ variable {n m w : ℕ} (f : (Fin n → ℝ) → (Fin m → ℝ) → (Fin w → �
   (μw : Measure (Fin w → ℝ)) [IsProbabilityMeasure μw]
 
 /-- Probabilistic reach-avoid controller synthesis specification for policy `π` into `U`. -/
+@[nolint defsWithUnderscore]
 def SynthesizesReachAvoidController (U : Set (Fin m → ℝ)) (Xs X₀ Xr : Set (Fin n → ℝ))
     (H : ℕ∞) (δ : ℝ) (π : (Fin n → ℝ) → (Fin m → ℝ)) : Prop :=
   Measurable π ∧ (∀ x, π x ∈ U) ∧ δ ≤ reachAvoidProb f μw π Xr Xsᶜ X₀ H
@@ -579,6 +588,7 @@ variable (f : (Fin n → ℝ) → (Fin m → ℝ) → (Fin w → ℝ) → (Fin n
 
 /-- Finite-horizon reach-avoid value function `V_k(x)` giving the probability of reaching `Xr`
 within `k` steps from `x` without leaving `Xs` prior to reaching `Xr`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reachAvoidValue (Xs Xr : Set (Fin n → ℝ)) (k : ℕ) (x : Fin n → ℝ) : ℝ :=
   (trajMeasure f μw π x).real (reachAvoidEvent Xr Xsᶜ (k : ℕ∞))
 
@@ -615,6 +625,7 @@ theorem tendsto_reachAvoidValue_atTop (Xs Xr : Set (Fin n → ℝ)) (x : Fin n �
 
 /-- Probability `Pr^x(∀ j ≤ k, X_j ∈ Xs \ Xr)` that the trajectory started at `x` remains inside
 `Xs \ Xr` at all steps `0, …, k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def staySafeDiffProb (Xs Xr : Set (Fin n → ℝ)) (k : ℕ) (x : Fin n → ℝ) : ℝ :=
   (trajMeasure f μw π x).real {ω | ∀ j ≤ k, ω j ∈ Xs \ Xr}
 
@@ -848,6 +859,7 @@ private lemma isMarkovKernel_stepHistoryKernel [IsProbabilityMeasure μw]
 
 /-- Path-space trajectory probability measure induced by a time-varying state-feedback policy
 `π : ℕ → (Fin n → ℝ) → (Fin m → ℝ)` via `ProbabilityTheory.Kernel.trajMeasure`. -/
+@[nolint defsWithUnderscore]
 noncomputable def timeVaryingTrajMeasure [IsProbabilityMeasure μw]
     (π : ℕ → (Fin n → ℝ) → (Fin m → ℝ)) (x₀ : Fin n → ℝ) : Measure (ℕ → (Fin n → ℝ)) := by
   classical
@@ -879,6 +891,7 @@ theorem timeVaryingTrajMeasure_real_le_one [IsProbabilityMeasure μw]
 
 /-- Worst-case probabilistic reach-avoid satisfaction probability under a time-varying feedback
 controller `π : ℕ → (Fin n → ℝ) → (Fin m → ℝ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def timeVaryingReachAvoidProb [IsProbabilityMeasure μw]
     (π : ℕ → (Fin n → ℝ) → (Fin m → ℝ)) (Xr Xu X₀ : Set (Fin n → ℝ)) (H : ℕ∞) : ℝ :=
   sInf ((fun x₀ ↦ (timeVaryingTrajMeasure f μw π x₀).real (reachAvoidEvent Xr Xu H)) '' X₀)
@@ -913,6 +926,7 @@ theorem le_timeVaryingReachAvoidProb_iff [IsProbabilityMeasure μw]
 
 /-- Probabilistic reach-avoid verification specification for a time-varying feedback controller
 `π : ℕ → (Fin n → ℝ) → (Fin m → ℝ)` at threshold `δ`. -/
+@[nolint defsWithUnderscore]
 def VerifiesTimeVaryingReachAvoid [IsProbabilityMeasure μw]
     (π : ℕ → (Fin n → ℝ) → (Fin m → ℝ)) (Xs X₀ Xr : Set (Fin n → ℝ)) (H : ℕ∞) (δ : ℝ) : Prop :=
   δ ≤ timeVaryingReachAvoidProb f μw π Xr Xsᶜ X₀ H
@@ -922,8 +936,10 @@ theorem verifiesTimeVaryingReachAvoid_def [IsProbabilityMeasure μw]
     VerifiesTimeVaryingReachAvoid f μw π = fun Xs X₀ Xr H δ ↦
       δ ≤ timeVaryingReachAvoidProb f μw π Xr Xsᶜ X₀ H := by rfl
 
-/-- Time-varying reach-avoid controller synthesis specification (`\label{eq:system}`, Remark 5)
-for a sequence of feedback controllers `π : ℕ → (Fin n → ℝ) → (Fin m → ℝ)`. -/
+/-- Time-varying reach-avoid controller synthesis specification
+(Eq. (1), `TAC/sections/2_problem.tex:12`, Remark 5) for a sequence of feedback controllers
+`π : ℕ → (Fin n → ℝ) → (Fin m → ℝ)`. -/
+@[nolint defsWithUnderscore]
 def SynthesizesTimeVaryingReachAvoidController [IsProbabilityMeasure μw]
     (U : Set (Fin m → ℝ)) (Xs X₀ Xr : Set (Fin n → ℝ))
     (H : ℕ∞) (δ : ℝ) (π : ℕ → (Fin n → ℝ) → (Fin m → ℝ)) : Prop :=
@@ -936,6 +952,7 @@ theorem synthesizesTimeVaryingReachAvoidController_def [IsProbabilityMeasure μw
         δ ≤ timeVaryingReachAvoidProb f μw π Xr Xsᶜ X₀ H := by rfl
 
 /-- Finite-horizon dynamic programming value function `V_k(x; π)` under a time-varying policy. -/
+@[nolint defsWithUnderscore]
 noncomputable def timeVaryingReachAvoidValue [IsProbabilityMeasure μw]
     (π : ℕ → (Fin n → ℝ) → (Fin m → ℝ)) (Xs Xr : Set (Fin n → ℝ)) (k : ℕ)
     (x : Fin n → ℝ) : ℝ :=

@@ -49,18 +49,18 @@ under standard Lean axioms.
 
 Read against `Sections/Introduction.tex` and
 `Sections/Mathemetical_Formulation.tex`:
-* `Introduction.tex`, `\label{eq:LTS}` (Eq. 1) and `\label{eq:capped_ls}` (Eq. 2):
+* `Introduction.tex`, Eq. `(1)` (`eq:LTS`) and Eq. `(2)` (`eq:capped_ls`):
   `ltsObj`, `IsLTSOptimal`, `cappedLoss`, `cappedLTSObj`, `optOutlierInd`,
   `isLTSOptimal_iff_cappedLTSObj`, `exists_isLTSOptimal`.
-* `Mathemetical_Formulation.tex`, `\label{eq:LTS_BigM}` (Eq. 3, lines 12–25):
+* `Mathemetical_Formulation.tex`, Eq. `(3)` (`eq:LTS_BigM`, lines 12–25):
   `bigMObj`, `IsBigMFeasible`, `IsBigMRelaxFeasible`, `IsBigMOptimal`,
   `isBigMOptimal_of_isLTSOptimal`, `isLTSOptimal_of_isBigMOptimal`,
   `bigMRelax_zero_beta_const`.
-* `Mathemetical_Formulation.tex`, `\label{prop:optimal}` (Proposition 1, lines 65–91):
+* `Mathemetical_Formulation.tex`, Proposition 1 (`prop:optimal`, lines 65–91):
   `prop_optimal_inlier_le`, `prop_optimal_outlier_ge`, `prop_optimal`, `bandLe`, `bandEq`,
   `bandGe`, `ltsObj_update_zero_le_one_of_mem_bandEq`,
   `ltsObj_update_one_le_zero_of_mem_bandLe_union_bandGe`.
-* `Mathemetical_Formulation.tex`, `\label{ex:3points}` (Example 1, lines 92–102):
+* `Mathemetical_Formulation.tex`, Example 1 (`ex:3points`, lines 92–102):
   `ex3X`, `ex3y`, `ex3_bandEq_inter_empty`, `ex3_not_isLTSOptimal_zero`,
   `ex3_isLTSOptimal_hom_iff`, `ex3_intercept_optimal_iff`.
 
@@ -69,7 +69,7 @@ Read against `Sections/Introduction.tex` and
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Set Topology
@@ -84,15 +84,15 @@ def rowVec {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (i : Fin n) : EuclideanS
   WithLp.toLp 2 (X i)
 
 theorem rowVec_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (i : Fin n) :
-    rowVec X i = WithLp.toLp 2 (X i) := rfl
+    rowVec X i = WithLp.toLp 2 (X i) := by rfl
 
 @[simp, grind =]
 theorem rowVec_apply {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (i : Fin n) (j : Fin p) :
-    rowVec X i j = X i j := rfl
+    rowVec X i j = X i j := by rfl
 
 @[simp, grind =]
 theorem ofLp_rowVec {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (i : Fin n) :
-    (rowVec X i).ofLp = X i := rfl
+    (rowVec X i).ofLp = X i := by rfl
 
 @[simp, grind =]
 theorem inner_rowVec_left {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (i : Fin n)
@@ -121,7 +121,7 @@ def residual {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
 
 theorem residual_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (β : EuclideanSpace ℝ (Fin p)) (i : Fin n) :
-    residual X y β i = y i - ⟪rowVec X i, β⟫_ℝ := rfl
+    residual X y β i = y i - ⟪rowVec X i, β⟫_ℝ := by rfl
 
 @[simp, grind =]
 theorem residual_zero {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (i : Fin n) :
@@ -136,10 +136,10 @@ theorem residual_eq_sub_mulVec {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y :
     residual X y β i = y i - (X *ᵥ β.ofLp) i := by rw [residual_def, inner_rowVec_eq_mulVec]
 
 /-- Predicate stating that every coordinate of `z : Fin n → ℝ` lies in `{0, 1}`. -/
-def IsBinaryVec {n : ℕ} (z : Fin n → ℝ) : Prop := ∀ i, z i = 0 ∨ z i = 1
+@[expose] def IsBinaryVec {n : ℕ} (z : Fin n → ℝ) : Prop := ∀ i, z i = 0 ∨ z i = 1
 
 theorem isBinaryVec_def {n : ℕ} (z : Fin n → ℝ) :
-    IsBinaryVec z = ∀ i, z i = 0 ∨ z i = 1 := rfl
+    IsBinaryVec z = ∀ i, z i = 0 ∨ z i = 1 := by rfl
 
 @[simp, grind =]
 theorem isBinaryVec_iff {n : ℕ} {z : Fin n → ℝ} :
@@ -182,7 +182,7 @@ def boolIndicator {n : ℕ} (b : Fin n → Bool) : Fin n → ℝ := fun i ↦ if
 
 @[simp, grind =]
 theorem boolIndicator_apply {n : ℕ} (b : Fin n → Bool) (i : Fin n) :
-    boolIndicator b i = if b i then 1 else 0 := rfl
+    boolIndicator b i = if b i then 1 else 0 := by rfl
 
 theorem isBinaryVec_boolIndicator {n : ℕ} (b : Fin n → Bool) : IsBinaryVec (boolIndicator b) :=
   fun i ↦ by cases b i <;> simp
@@ -199,7 +199,7 @@ def setIndicator {n : ℕ} (S : Finset (Fin n)) : Fin n → ℝ := fun i ↦ if 
 
 @[simp, grind =]
 theorem setIndicator_apply {n : ℕ} (S : Finset (Fin n)) (i : Fin n) :
-    setIndicator S i = if i ∈ S then 1 else 0 := rfl
+    setIndicator S i = if i ∈ S then 1 else 0 := by rfl
 
 theorem isBinaryVec_setIndicator {n : ℕ} (S : Finset (Fin n)) : IsBinaryVec (setIndicator S) :=
   fun i ↦ by by_cases hi : i ∈ S <;> simp [hi]
@@ -229,7 +229,7 @@ theorem ltsObj_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → �
     (β : EuclideanSpace ℝ (Fin p)) (z : Fin n → ℝ) :
     ltsObj X y lam μ β z =
       (1 / 2 : ℝ) * (∑ i, (residual X y β i) ^ 2 * (1 - z i)) + (lam / 2) * ‖β‖ ^ 2 +
-        μ * ∑ i, z i := rfl
+        μ * ∑ i, z i := by rfl
 
 theorem ltsObj_eq_sum_term {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (lam μ : ℝ)
     (β : EuclideanSpace ℝ (Fin p)) (z : Fin n → ℝ) :
@@ -251,6 +251,7 @@ theorem ltsObj_update_one_sub_zero {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) 
   · simp
 
 /-- Global optimality predicate for `(β, z)` in penalized LTS over binary `z`. -/
+@[expose]
 def IsLTSOptimal {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (lam μ : ℝ)
     (β : EuclideanSpace ℝ (Fin p)) (z : Fin n → ℝ) : Prop :=
   IsBinaryVec z ∧
@@ -262,7 +263,7 @@ theorem isLTSOptimal_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n
     IsLTSOptimal X y lam μ β z =
       (IsBinaryVec z ∧
         ∀ (β' : EuclideanSpace ℝ (Fin p)) (z' : Fin n → ℝ),
-          IsBinaryVec z' → ltsObj X y lam μ β z ≤ ltsObj X y lam μ β' z') := rfl
+          IsBinaryVec z' → ltsObj X y lam μ β z ≤ ltsObj X y lam μ β' z') := by rfl
 
 @[simp, grind =]
 theorem isLTSOptimal_iff {n p : ℕ} {X : Matrix (Fin n) (Fin p) ℝ} {y : Fin n → ℝ} {lam μ : ℝ}
@@ -275,7 +276,7 @@ theorem isLTSOptimal_iff {n p : ℕ} {X : Matrix (Fin n) (Fin p) ℝ} {y : Fin n
 /-- Capped quadratic loss `ϕ_cap(r) = min((1 / 2) * r ^ 2, μ)`. -/
 def cappedLoss (μ r : ℝ) : ℝ := min ((1 / 2 : ℝ) * r ^ 2) μ
 
-theorem cappedLoss_def (μ r : ℝ) : cappedLoss μ r = min ((1 / 2 : ℝ) * r ^ 2) μ := rfl
+theorem cappedLoss_def (μ r : ℝ) : cappedLoss μ r = min ((1 / 2 : ℝ) * r ^ 2) μ := by rfl
 
 @[simp, grind =]
 theorem cappedLoss_neg (μ r : ℝ) : cappedLoss μ (-r) = cappedLoss μ r := by simp [cappedLoss]
@@ -293,7 +294,7 @@ def cappedLTSObj {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ
 theorem cappedLTSObj_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (lam μ : ℝ)
     (β : EuclideanSpace ℝ (Fin p)) :
     cappedLTSObj X y lam μ β =
-      (∑ i, cappedLoss μ (residual X y β i)) + (lam / 2) * ‖β‖ ^ 2 := rfl
+      (∑ i, cappedLoss μ (residual X y β i)) + (lam / 2) * ‖β‖ ^ 2 := by rfl
 
 theorem continuous_cappedLTSObj {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (lam μ : ℝ) : Continuous (cappedLTSObj X y lam μ) := by
@@ -311,7 +312,7 @@ def optOutlierInd {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → �
 theorem optOutlierInd_apply {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (μ : ℝ)
     (β : EuclideanSpace ℝ (Fin p)) (i : Fin n) :
     optOutlierInd X y μ β i =
-      if μ < (1 / 2 : ℝ) * (residual X y β i) ^ 2 then 1 else 0 := rfl
+      if μ < (1 / 2 : ℝ) * (residual X y β i) ^ 2 then 1 else 0 := by rfl
 
 theorem isBinaryVec_optOutlierInd {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (μ : ℝ) (β : EuclideanSpace ℝ (Fin p)) : IsBinaryVec (optOutlierInd X y μ β) := by
@@ -450,7 +451,7 @@ theorem bigMObj_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → 
     (β : EuclideanSpace ℝ (Fin p)) (w z : Fin n → ℝ) :
     bigMObj X y lam μ β w z =
       (1 / 2 : ℝ) * (∑ i, (residual X y β i - w i) ^ 2) + (lam / 2) * ‖β‖ ^ 2 +
-        μ * ∑ i, z i := rfl
+        μ * ∑ i, z i := by rfl
 
 /-- Mixed-integer Big-`M` feasibility: `z ∈ {0, 1}^n` and `-M z_i ≤ w_i ≤ M z_i`. -/
 def IsBigMFeasible {n : ℕ} (M : ℝ) (w z : Fin n → ℝ) : Prop :=
@@ -617,7 +618,7 @@ def bandLe {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (μ 
     Set (EuclideanSpace ℝ (Fin p)) := {β | ⟪rowVec X i, β⟫_ℝ ≤ y i - Real.sqrt (2 * μ)}
 
 theorem bandLe_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (μ : ℝ) (i : Fin n) :
-    bandLe X y μ i = {β | ⟪rowVec X i, β⟫_ℝ ≤ y i - Real.sqrt (2 * μ)} := rfl
+    bandLe X y μ i = {β | ⟪rowVec X i, β⟫_ℝ ≤ y i - Real.sqrt (2 * μ)} := by rfl
 
 @[simp, grind =]
 theorem mem_bandLe_iff {n p : ℕ} {X : Matrix (Fin n) (Fin p) ℝ} {y : Fin n → ℝ} {μ : ℝ}
@@ -638,7 +639,7 @@ def bandEq {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (μ 
 theorem bandEq_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (μ : ℝ) (i : Fin n) :
     bandEq X y μ i =
       {β | y i - Real.sqrt (2 * μ) ≤ ⟪rowVec X i, β⟫_ℝ ∧
-           ⟪rowVec X i, β⟫_ℝ ≤ y i + Real.sqrt (2 * μ)} := rfl
+           ⟪rowVec X i, β⟫_ℝ ≤ y i + Real.sqrt (2 * μ)} := by rfl
 
 @[simp, grind =]
 theorem mem_bandEq_iff {n p : ℕ} {X : Matrix (Fin n) (Fin p) ℝ} {y : Fin n → ℝ} {μ : ℝ}
@@ -659,7 +660,7 @@ def bandGe {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (μ 
     Set (EuclideanSpace ℝ (Fin p)) := {β | y i + Real.sqrt (2 * μ) ≤ ⟪rowVec X i, β⟫_ℝ}
 
 theorem bandGe_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (μ : ℝ) (i : Fin n) :
-    bandGe X y μ i = {β | y i + Real.sqrt (2 * μ) ≤ ⟪rowVec X i, β⟫_ℝ} := rfl
+    bandGe X y μ i = {β | y i + Real.sqrt (2 * μ) ≤ ⟪rowVec X i, β⟫_ℝ} := by rfl
 
 @[simp, grind =]
 theorem mem_bandGe_iff {n p : ℕ} {X : Matrix (Fin n) (Fin p) ℝ} {y : Fin n → ℝ} {μ : ℝ}
@@ -741,7 +742,7 @@ theorem ltsInterceptObj_def {n : ℕ} (X : Matrix (Fin n) (Fin 2) ℝ) (y : Fin 
     (β : EuclideanSpace ℝ (Fin 2)) (z : Fin n → ℝ) :
     ltsInterceptObj X y lam μ β z =
       (1 / 2 : ℝ) * (∑ i, (residual X y β i) ^ 2 * (1 - z i)) + (lam / 2) * (β 1) ^ 2 +
-        μ * ∑ i, z i := rfl
+        μ * ∑ i, z i := by rfl
 
 theorem ex3_bandEq_inter_empty :
     bandEq ex3X ex3y 1 0 ∩ bandEq ex3X ex3y 1 1 ∩ bandEq ex3X ex3y 1 2 = ∅ := by
@@ -874,5 +875,11 @@ theorem ex3_intercept_optimal_iff (β : EuclideanSpace ℝ (Fin 2)) {z : Fin 3 �
   · exact ⟨heq.symm.le, ⟨fun _ ↦ ⟨rfl, rfl⟩, fun _ ↦ heq.le⟩⟩
   · refine ⟨hlt.le, ⟨fun hle ↦ (not_lt_of_ge hle hlt).elim, ?_⟩⟩
     rintro ⟨rfl, rfl⟩; linarith
+
+attribute [nolint defsWithUnderscore] IsBigMFeasible IsBigMOptimal IsBigMRelaxFeasible
+  IsBinaryVec IsLTSOptimal bandEq bandGe bandLe bigMObj binaryVecEquivBool
+  binaryVecEquivFinset boolIndicator cappedLTSObj cappedLoss ex3BetaHom ex3BetaIntercept
+  ex3X ex3ZStar ex3y ltsInterceptObj ltsObj optOutlierInd outlierFinset residual rowVec
+  setIndicator
 
 end Papers.arxiv_2604_11584

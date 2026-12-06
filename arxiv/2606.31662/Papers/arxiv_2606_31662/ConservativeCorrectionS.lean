@@ -17,7 +17,7 @@ public import Papers.arxiv_2606_31662.LowRankVlasov
 /-!
 # Mass- and Momentum-Conservative Positivity-Preserving Low-Rank Correction (`MMC-PP-S`)
 
-Formalizes Section 4 (`\label{sec:MMCPPS}`) of Kormann, Nazarov, and Wen (`arXiv:2606.31662v1`):
+Formalizes Section 4 of Kormann, Nazarov, and Wen (`arXiv:2606.31662v1`):
 
 1. **Discrete mass and momentum functionals**: discrete total mass
    $\mathcal{M}_h(\mathbf{F}) = \mathbf{1}_{1\times N_x}\mathbf{F}\mathbf{1}_{N_v\times 1} =
@@ -25,58 +25,57 @@ Formalizes Section 4 (`\label{sec:MMCPPS}`) of Kormann, Nazarov, and Wen (`arXiv
    $\mathcal{J}_h(\mathbf{F}, \mathbf{v}) = \mathbf{1}_{1\times N_x}\mathbf{F}\mathbf{v} =
    \sum_{i,j} F_{ij} v_j$, together with their mesh-scaled counterparts $(\Delta x)^d (\Delta v)^d
    \mathcal{M}_h(\mathbf{F})$ and $(\Delta x)^d (\Delta v)^d \mathcal{J}_h(\mathbf{F}, \mathbf{v})$.
-2. **Matrix optimization problem (`\label{eq:S_op}`)**: minimizing $\|\delta\mathbf{S}\|_F$
+2. **Matrix optimization problem (Eq. (4.4))**: minimizing $\|\delta\mathbf{S}\|_F$
    subject to entrywise positivity $\mathbf{X}\delta\mathbf{S}\mathbf{V}^\top \succeq
-   -\mathbf{X}\widetilde{\mathbf{S}}\mathbf{V}^\top$ (`\label{eq:S_pp}`), discrete mass
-   conservation (`\label{eq:S_mass}`), and discrete momentum conservation (`\label{eq:S_momentum}`).
-3. **Proposition 3 (Kronecker-product vectorization identity)**:
+   -\mathbf{X}\widetilde{\mathbf{S}}\mathbf{V}^\top$ (Eq. (4.1)), discrete mass
+   conservation (Eq. (4.2)), and discrete momentum conservation (Eq. (4.3)).
+3. **Proposition 4.1 (Kronecker-product vectorization identity)**:
    $\mathrm{vec}(\mathbf{A}\mathbf{B}\mathbf{C}) = (\mathbf{C}^\top \otimes \mathbf{A})
    \mathrm{vec}(\mathbf{B})$, proved via `Mathlib.LinearAlgebra.Matrix.Vec.kronecker_mulVec_vec`.
-4. **Vectorized quadratic program equivalence (`\label{eq:QP_S}`)**: exact identity between the
-   matrix constraints/objective of \eqref{eq:S_op} and the vectorized Kronecker-product QP
+4. **Vectorized quadratic program equivalence (Eq. (4.5))**: exact identity between the
+   matrix constraints/objective of Eq. (4.4) and the vectorized Kronecker-product QP
    over $\mathrm{vec}(\delta\mathbf{S}) \in \mathbb{R}^{r \times r}$ with operators
    $\mathbf{M}_1 = \mathbf{V}\otimes\mathbf{X}$,
    $\mathbf{M}_2 = (\mathbf{1}_{1\times N_v}\mathbf{V})\otimes(\mathbf{1}_{1\times N_x}\mathbf{X})$,
    and $\mathbf{M}_3 = (\mathbf{v}^\top\mathbf{V})\otimes(\mathbf{1}_{1\times N_x}\mathbf{X})$,
    as well as reduction to `Optimization.IsQPPrimalOpt`.
-5. **Algorithm 3 (`\label{alg:MMCPPS_correction}`) structure-preserving invariant**: any feasible
+5. **Algorithm 3 structure-preserving invariant**: any feasible
    step at rank $r_1$ preserves column orthonormality, entrywise nonnegativity
    $\mathbf{F}^{m+1} \succeq \mathbf{0}$, discrete total mass $\mathcal{M}_h = \mathcal{M}_{h,0}$,
    and discrete total momentum $\mathcal{J}_h = \mathcal{J}_{h,0}$.
 
 ## Main declarations
 
-- `Papers.«arxiv-2606.31662».discreteMass`, `Papers.«arxiv-2606.31662».discreteMomentum`,
-  `Papers.«arxiv-2606.31662».scaledDiscreteMass`,
-  `Papers.«arxiv-2606.31662».scaledDiscreteMomentum`,
-  `Papers.«arxiv-2606.31662».discreteMass_add`, `Papers.«arxiv-2606.31662».discreteMomentum_add`.
-- `Papers.«arxiv-2606.31662».IsMMCPPSFeasible`,
-  `Papers.«arxiv-2606.31662».isMMCPPSFeasible_iff`,
-  `Papers.«arxiv-2606.31662».IsMMCPPSOpt`.
-- `Papers.«arxiv-2606.31662».vec_mul_mul_eq_kronecker_mulVec`.
-- `Papers.«arxiv-2606.31662».kroneckerPositivityMat`,
-  `Papers.«arxiv-2606.31662».kroneckerMassMat`,
-  `Papers.«arxiv-2606.31662».kroneckerMomentumMat`,
-  `Papers.«arxiv-2606.31662».kroneckerPositivityMat_mulVec_vec`,
-  `Papers.«arxiv-2606.31662».kroneckerMassMat_mulVec_vec`,
-  `Papers.«arxiv-2606.31662».kroneckerMomentumMat_mulVec_vec`,
-  `Papers.«arxiv-2606.31662».IsVectorizedMMCPPSFeasible`,
-  `Papers.«arxiv-2606.31662».IsVectorizedMMCPPSOpt`,
-  `Papers.«arxiv-2606.31662».mmcpps_equiv_vectorizedQP`,
-  `Papers.«arxiv-2606.31662».mmcppsIneqMat`,
-  `Papers.«arxiv-2606.31662».mmcppsIneqRhs`,
-  `Papers.«arxiv-2606.31662».isMMCPPSOpt_iff_isQPPrimalOpt`.
-- `Papers.«arxiv-2606.31662».IsMMCPPSStep`,
-  `Papers.«arxiv-2606.31662».mmcppsStep_preserves_positivity_mass_momentum`.
+- `Papers.arxiv_2606_31662.discreteMass`, `Papers.arxiv_2606_31662.discreteMomentum`,
+  `Papers.arxiv_2606_31662.scaledDiscreteMass`,
+  `Papers.arxiv_2606_31662.scaledDiscreteMomentum`,
+  `Papers.arxiv_2606_31662.discreteMass_add`, `Papers.arxiv_2606_31662.discreteMomentum_add`.
+- `Papers.arxiv_2606_31662.IsMMCPPSFeasible`,
+  `Papers.arxiv_2606_31662.isMMCPPSFeasible_iff`,
+  `Papers.arxiv_2606_31662.IsMMCPPSOpt`.
+- `Papers.arxiv_2606_31662.vec_mul_mul_eq_kronecker_mulVec`.
+- `Papers.arxiv_2606_31662.kroneckerPositivityMat`,
+  `Papers.arxiv_2606_31662.kroneckerMassMat`,
+  `Papers.arxiv_2606_31662.kroneckerMomentumMat`,
+  `Papers.arxiv_2606_31662.kroneckerPositivityMat_mulVec_vec`,
+  `Papers.arxiv_2606_31662.kroneckerMassMat_mulVec_vec`,
+  `Papers.arxiv_2606_31662.kroneckerMomentumMat_mulVec_vec`,
+  `Papers.arxiv_2606_31662.IsVectorizedMMCPPSFeasible`,
+  `Papers.arxiv_2606_31662.IsVectorizedMMCPPSOpt`,
+  `Papers.arxiv_2606_31662.mmcpps_equiv_vectorizedQP`,
+  `Papers.arxiv_2606_31662.mmcppsIneqMat`,
+  `Papers.arxiv_2606_31662.mmcppsIneqRhs`,
+  `Papers.arxiv_2606_31662.isMMCPPSOpt_iff_isQPPrimalOpt`.
+- `Papers.arxiv_2606_31662.IsMMCPPSStep`,
+  `Papers.arxiv_2606_31662.mmcppsStep_preserves_positivity_mass_momentum`.
 
 ## Source correspondence
 
 - `vlasov.tex` (`arXiv:2606.31662v1`):
-  - Section 4 (`\label{sec:MMCPPS}`, `\label{eq:S_pp}`–`\label{eq:QP_S}`, Proposition 3,
-    Algorithm 3 `\label{alg:MMCPPS_correction}`).
+  - Section 4 (Eqs. (4.1)–(4.5), Proposition 4.1, Algorithm 3).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_31662
 
@@ -89,26 +88,46 @@ section DiscreteMoments
 
 /-- Unscaled discrete total mass $\mathcal{M}_h(\mathbf{F}) = \mathbf{1}_{1 \times N_x}
 \mathbf{F} \mathbf{1}_{N_v \times 1} = \sum_{i,j} F_{ij}$ (Section 4). -/
+@[nolint defsWithUnderscore]
 def discreteMass {nx nv R : Type*} [Fintype nx] [Fintype nv] [AddCommMonoid R]
     (F : Matrix nx nv R) : R :=
   ∑ i : nx, ∑ j : nv, F i j
 
+lemma discreteMass_def {nx nv R : Type*} [Fintype nx] [Fintype nv] [AddCommMonoid R]
+    (F : Matrix nx nv R) :
+    discreteMass F = ∑ i : nx, ∑ j : nv, F i j := by rfl
+
 /-- Unscaled discrete total momentum $\mathcal{J}_h(\mathbf{F}, \mathbf{v}) =
 \mathbf{1}_{1 \times N_x} \mathbf{F} \mathbf{v} = \sum_{i,j} F_{ij} v_j$ (Section 4). -/
+@[nolint defsWithUnderscore]
 def discreteMomentum {nx nv R : Type*} [Fintype nx] [Fintype nv] [Semiring R]
     (v : nv → R) (F : Matrix nx nv R) : R :=
   ∑ i : nx, ∑ j : nv, F i j * v j
 
+lemma discreteMomentum_def {nx nv R : Type*} [Fintype nx] [Fintype nv] [Semiring R]
+    (v : nv → R) (F : Matrix nx nv R) :
+    discreteMomentum v F = ∑ i : nx, ∑ j : nv, F i j * v j := by rfl
+
 /-- Mesh-scaled discrete total mass $\sum_{i,j} F_{ij} (\Delta x)^d (\Delta v)^d$ (Section 4). -/
+@[nolint defsWithUnderscore]
 def scaledDiscreteMass {nx nv R : Type*} [Fintype nx] [Fintype nv] [Semiring R]
     (d : ℕ) (dx dv : R) (F : Matrix nx nv R) : R :=
   discreteMass F * (dx ^ d * dv ^ d)
 
+lemma scaledDiscreteMass_def {nx nv R : Type*} [Fintype nx] [Fintype nv] [Semiring R]
+    (d : ℕ) (dx dv : R) (F : Matrix nx nv R) :
+    scaledDiscreteMass d dx dv F = discreteMass F * (dx ^ d * dv ^ d) := by rfl
+
 /-- Mesh-scaled discrete total momentum $\sum_{i,j} F_{ij} v_j (\Delta x)^d (\Delta v)^d$
 (Section 4). -/
+@[nolint defsWithUnderscore]
 def scaledDiscreteMomentum {nx nv R : Type*} [Fintype nx] [Fintype nv] [Semiring R]
     (d : ℕ) (dx dv : R) (v : nv → R) (F : Matrix nx nv R) : R :=
   discreteMomentum v F * (dx ^ d * dv ^ d)
+
+lemma scaledDiscreteMomentum_def {nx nv R : Type*} [Fintype nx] [Fintype nv] [Semiring R]
+    (d : ℕ) (dx dv : R) (v : nv → R) (F : Matrix nx nv R) :
+    scaledDiscreteMomentum d dx dv v F = discreteMomentum v F * (dx ^ d * dv ^ d) := by rfl
 
 /-- Additivity of `discreteMass`. -/
 theorem discreteMass_add {nx nv R : Type*} [Fintype nx] [Fintype nv] [AddCommMonoid R]
@@ -147,13 +166,14 @@ theorem scaledDiscreteMomentum_eq_iff {nx nv : Type*} [Fintype nx] [Fintype nv]
 
 end DiscreteMoments
 
-/-! ### Matrix Optimization Problem `\label{eq:S_op}` -/
+/-! ### Matrix Optimization Problem (Eq. (4.4)) -/
 
 section MMCPPSMatrixProblem
 
-/-- Feasibility predicate for the `MMC-PP-S` matrix problem `\label{eq:S_op}`:
-positivity `\label{eq:S_pp}`, discrete mass conservation `\label{eq:S_mass}`, and discrete
-momentum conservation `\label{eq:S_momentum}`. -/
+/-- Feasibility predicate for the `MMC-PP-S` matrix problem (Eq. (4.4)):
+positivity (Eq. (4.1)), discrete mass conservation (Eq. (4.2)), and discrete momentum conservation
+(Eq. (4.3)). -/
+@[nolint defsWithUnderscore]
 def IsMMCPPSFeasible {nx nv rx rv : Type*} [Fintype nx] [Fintype nv] [Fintype rx] [Fintype rv]
     (X : Matrix nx rx ℝ) (S_tilde : Matrix rx rv ℝ) (V : Matrix nv rv ℝ)
     (v : nv → ℝ) (M₀ J₀ : ℝ) (δS : Matrix rx rv ℝ) : Prop :=
@@ -177,21 +197,31 @@ theorem isMMCPPSFeasible_iff {nx nv rx rv : Type*} [Fintype nx] [Fintype nv]
     discreteMomentum_add]
   refine and_congr_right fun _ ↦ and_congr ?_ ?_ <;> constructor <;> intro h <;> linarith
 
-/-- Global optimality predicate for the `MMC-PP-S` matrix problem `\label{eq:S_op}`:
+/-- Global optimality predicate for the `MMC-PP-S` matrix problem (Eq. (4.4)):
 $\delta\mathbf{S}$ is feasible and minimizes $\|\delta\mathbf{S}\|_F$. -/
+@[nolint defsWithUnderscore]
 def IsMMCPPSOpt {nx nv rx rv : Type*} [Fintype nx] [Fintype nv] [Fintype rx] [Fintype rv]
     (X : Matrix nx rx ℝ) (S_tilde : Matrix rx rv ℝ) (V : Matrix nv rv ℝ)
     (v : nv → ℝ) (M₀ J₀ : ℝ) (δS : Matrix rx rv ℝ) : Prop :=
   IsMMCPPSFeasible X S_tilde V v M₀ J₀ δS ∧
     ∀ δS' : Matrix rx rv ℝ, IsMMCPPSFeasible X S_tilde V v M₀ J₀ δS' → ‖δS‖ ≤ ‖δS'‖
 
+/-- Explicit unfolding of `IsMMCPPSOpt`. -/
+theorem isMMCPPSOpt_iff {nx nv rx rv : Type*} [Fintype nx] [Fintype nv] [Fintype rx] [Fintype rv]
+    {X : Matrix nx rx ℝ} {S_tilde : Matrix rx rv ℝ} {V : Matrix nv rv ℝ}
+    {v : nv → ℝ} {M₀ J₀ : ℝ} {δS : Matrix rx rv ℝ} :
+    IsMMCPPSOpt X S_tilde V v M₀ J₀ δS ↔
+      IsMMCPPSFeasible X S_tilde V v M₀ J₀ δS ∧
+        ∀ δS' : Matrix rx rv ℝ, IsMMCPPSFeasible X S_tilde V v M₀ J₀ δS' → ‖δS‖ ≤ ‖δS'‖ := by
+  exact Iff.rfl
+
 end MMCPPSMatrixProblem
 
-/-! ### Proposition 3 and Kronecker-Product QP Reformulation `\label{eq:QP_S}` -/
+/-! ### Proposition 4.1 and Kronecker-Product QP Reformulation (Eq. (4.5)) -/
 
 section KroneckerVectorization
 
-/-- **Proposition 3 (Section 4)**: for conformable matrices $\mathbf{A}, \mathbf{B}, \mathbf{C}$
+/-- **Proposition 4.1 (Section 4)**: for conformable matrices $\mathbf{A}, \mathbf{B}, \mathbf{C}$
 over a commutative semiring,
 $\mathrm{vec}(\mathbf{A}\mathbf{B}\mathbf{C}) = (\mathbf{C}^\top \otimes \mathbf{A})
 \mathrm{vec}(\mathbf{B})$. -/
@@ -201,18 +231,20 @@ theorem vec_mul_mul_eq_kronecker_mulVec {l m n p R : Type*} [Fintype m] [Fintype
   simpa [transpose_transpose] using (Matrix.kronecker_mulVec_vec A B Cᵀ).symm
 
 /-- Kronecker inequality constraint matrix $\mathbf{M}_1 = \mathbf{V} \otimes \mathbf{X}$
-(`\label{eq:QP_S}`). -/
+(Eq. (4.5)). -/
+@[nolint defsWithUnderscore]
 def kroneckerPositivityMat {nx nv rx rv R : Type*} [Mul R]
     (X : Matrix nx rx R) (V : Matrix nv rv R) : Matrix (nv × nx) (rv × rx) R :=
   V ⊗ₖ X
 
 lemma kroneckerPositivityMat_def {nx nv rx rv R : Type*} [Mul R]
     (X : Matrix nx rx R) (V : Matrix nv rv R) :
-    kroneckerPositivityMat X V = V ⊗ₖ X := rfl
+    kroneckerPositivityMat X V = V ⊗ₖ X := by rfl
 
 /-- Kronecker mass conservation row matrix
 $\mathbf{M}_2 = (\mathbf{1}_{1 \times N_v}\mathbf{V}) \otimes (\mathbf{1}_{1 \times N_x}\mathbf{X})$
-(`\label{eq:QP_S}`). -/
+(Eq. (4.5)). -/
+@[nolint defsWithUnderscore]
 def kroneckerMassMat {nx nv rx rv R : Type*} [Fintype nx] [Fintype nv] [Semiring R]
     (X : Matrix nx rx R) (V : Matrix nv rv R) : Matrix (Unit × Unit) (rv × rx) R :=
   Matrix.replicateRow Unit ((fun _ : nv ↦ (1 : R)) ᵥ* V) ⊗ₖ
@@ -222,11 +254,12 @@ lemma kroneckerMassMat_def {nx nv rx rv R : Type*} [Fintype nx] [Fintype nv] [Se
     (X : Matrix nx rx R) (V : Matrix nv rv R) :
     kroneckerMassMat X V =
       Matrix.replicateRow Unit ((fun _ : nv ↦ (1 : R)) ᵥ* V) ⊗ₖ
-        Matrix.replicateRow Unit ((fun _ : nx ↦ (1 : R)) ᵥ* X) := rfl
+        Matrix.replicateRow Unit ((fun _ : nx ↦ (1 : R)) ᵥ* X) := by rfl
 
 /-- Kronecker momentum conservation row matrix
 $\mathbf{M}_3 = (\mathbf{v}^\top \mathbf{V}) \otimes (\mathbf{1}_{1 \times N_x}\mathbf{X})$
-(`\label{eq:QP_S}`). -/
+(Eq. (4.5)). -/
+@[nolint defsWithUnderscore]
 def kroneckerMomentumMat {nx nv rx rv R : Type*} [Fintype nx] [Fintype nv] [Semiring R]
     (X : Matrix nx rx R) (V : Matrix nv rv R) (v : nv → R) : Matrix (Unit × Unit) (rv × rx) R :=
   Matrix.replicateRow Unit (v ᵥ* V) ⊗ₖ
@@ -236,7 +269,7 @@ lemma kroneckerMomentumMat_def {nx nv rx rv R : Type*} [Fintype nx] [Fintype nv]
     (X : Matrix nx rx R) (V : Matrix nv rv R) (v : nv → R) :
     kroneckerMomentumMat X V v =
       Matrix.replicateRow Unit (v ᵥ* V) ⊗ₖ
-        Matrix.replicateRow Unit ((fun _ : nx ↦ (1 : R)) ᵥ* X) := rfl
+        Matrix.replicateRow Unit ((fun _ : nx ↦ (1 : R)) ᵥ* X) := by rfl
 
 /-- Action of $\mathbf{M}_1 = \mathbf{V} \otimes \mathbf{X}$ on $\mathrm{vec}(\mathbf{B})$:
 $\mathbf{M}_1 \mathrm{vec}(\mathbf{B}) = \mathrm{vec}(\mathbf{X}\mathbf{B}\mathbf{V}^\top)$. -/
@@ -314,8 +347,9 @@ theorem sum_sq_vec_eq_frobeniusNorm_sq {rx rv : Type*} [Fintype rx] [Fintype rv]
   rw [frobeniusNorm_sq_eq_sum, Fintype.sum_prod_type, Finset.sum_comm]
   rfl
 
-/-- Vectorized feasibility predicate for the Kronecker-product QP `\label{eq:QP_S}` on
+/-- Vectorized feasibility predicate for the Kronecker-product QP (Eq. (4.5)) on
 $\mathbf{z} \in \mathbb{R}^{r \times r}$. -/
+@[nolint defsWithUnderscore]
 def IsVectorizedMMCPPSFeasible {nx nv rx rv : Type*} [Fintype nx] [Fintype nv]
     [Fintype rx] [Fintype rv] (X : Matrix nx rx ℝ) (S_tilde : Matrix rx rv ℝ)
     (V : Matrix nv rv ℝ) (v : nv → ℝ) (M₀ J₀ : ℝ) (z : rv × rx → ℝ) : Prop :=
@@ -326,7 +360,20 @@ def IsVectorizedMMCPPSFeasible {nx nv rx rv : Type*} [Fintype nx] [Fintype nv]
   (kroneckerMomentumMat X V v *ᵥ z) ((), ()) =
     J₀ - (kroneckerMomentumMat X V v *ᵥ Matrix.vec S_tilde) ((), ())
 
-/-- Vectorized global optimality predicate for `\label{eq:QP_S}`. -/
+theorem isVectorizedMMCPPSFeasible_iff {nx nv rx rv : Type*} [Fintype nx] [Fintype nv]
+    [Fintype rx] [Fintype rv] {X : Matrix nx rx ℝ} {S_tilde : Matrix rx rv ℝ}
+    {V : Matrix nv rv ℝ} {v : nv → ℝ} {M₀ J₀ : ℝ} {z : rv × rx → ℝ} :
+    IsVectorizedMMCPPSFeasible X S_tilde V v M₀ J₀ z ↔
+      (∀ ij : nv × nx, -(kroneckerPositivityMat X V *ᵥ Matrix.vec S_tilde) ij ≤
+        (kroneckerPositivityMat X V *ᵥ z) ij) ∧
+      (kroneckerMassMat X V *ᵥ z) ((), ()) =
+        M₀ - (kroneckerMassMat X V *ᵥ Matrix.vec S_tilde) ((), ()) ∧
+      (kroneckerMomentumMat X V v *ᵥ z) ((), ()) =
+        J₀ - (kroneckerMomentumMat X V v *ᵥ Matrix.vec S_tilde) ((), ()) := by
+  exact Iff.rfl
+
+/-- Vectorized global optimality predicate for Eq. (4.5). -/
+@[nolint defsWithUnderscore]
 def IsVectorizedMMCPPSOpt {nx nv rx rv : Type*} [Fintype nx] [Fintype nv]
     [Fintype rx] [Fintype rv] (X : Matrix nx rx ℝ) (S_tilde : Matrix rx rv ℝ)
     (V : Matrix nv rv ℝ) (v : nv → ℝ) (M₀ J₀ : ℝ) (z : rv × rx → ℝ) : Prop :=
@@ -334,10 +381,18 @@ def IsVectorizedMMCPPSOpt {nx nv rx rv : Type*} [Fintype nx] [Fintype nv]
     ∀ z' : rv × rx → ℝ, IsVectorizedMMCPPSFeasible X S_tilde V v M₀ J₀ z' →
       ∑ ij : rv × rx, z ij ^ 2 ≤ ∑ ij : rv × rx, z' ij ^ 2
 
-/-- **Vectorized QP Equivalence (`\label{eq:S_op}` $\leftrightarrow$ `\label{eq:QP_S}`)**:
-solving the matrix optimization problem \eqref{eq:S_op} for $\delta\mathbf{S}$ is equivalent to
-solving the Kronecker-product QP \eqref{eq:QP_S} for
-$\mathbf{z} = \mathrm{vec}(\delta\mathbf{S})$. -/
+theorem isVectorizedMMCPPSOpt_iff {nx nv rx rv : Type*} [Fintype nx] [Fintype nv]
+    [Fintype rx] [Fintype rv] {X : Matrix nx rx ℝ} {S_tilde : Matrix rx rv ℝ}
+    {V : Matrix nv rv ℝ} {v : nv → ℝ} {M₀ J₀ : ℝ} {z : rv × rx → ℝ} :
+    IsVectorizedMMCPPSOpt X S_tilde V v M₀ J₀ z ↔
+      IsVectorizedMMCPPSFeasible X S_tilde V v M₀ J₀ z ∧
+        ∀ z' : rv × rx → ℝ, IsVectorizedMMCPPSFeasible X S_tilde V v M₀ J₀ z' →
+          ∑ ij : rv × rx, z ij ^ 2 ≤ ∑ ij : rv × rx, z' ij ^ 2 := by
+  exact Iff.rfl
+
+/-- **Vectorized QP Equivalence (Eq. (4.4) $\leftrightarrow$ Eq. (4.5))**:
+solving the matrix optimization problem Eq. (4.4) for $\delta\mathbf{S}$ is equivalent to solving
+the Kronecker-product QP Eq. (4.5) for $\mathbf{z} = \mathrm{vec}(\delta\mathbf{S})$. -/
 theorem mmcpps_equiv_vectorizedQP {nx nv rx rv : Type*} [Fintype nx] [Fintype nv]
     [Fintype rx] [Fintype rv] (X : Matrix nx rx ℝ) (S_tilde : Matrix rx rv ℝ)
     (V : Matrix nv rv ℝ) (v : nv → ℝ) (M₀ J₀ : ℝ) (δS : Matrix rx rv ℝ) :
@@ -370,12 +425,13 @@ theorem mmcpps_equiv_vectorizedQP {nx nv rx rv : Type*} [Fintype nx] [Fintype nv
       exact hopt (Matrix.vec B') ((hfeas_iff B').mp hB')
     nlinarith [norm_nonneg δS, norm_nonneg B']
 
-/-- Stacked inequality constraint matrix encoding `\label{eq:QP_S}` (positivity
+/-- Stacked inequality constraint matrix encoding Eq. (4.5) (positivity
 $-\mathbf{M}_1 \mathbf{z} \le \mathbf{M}_1\mathrm{vec}(\widetilde{\mathbf{S}})$, mass
 $\pm \mathbf{M}_2 \mathbf{z} \le
   \pm (\mathcal{M}_{h,0} - \mathbf{M}_2\mathrm{vec}(\widetilde{\mathbf{S}}))$, and momentum
 $\pm \mathbf{M}_3 \mathbf{z} \le
   \pm (\mathcal{J}_{h,0} - \mathbf{M}_3\mathrm{vec}(\widetilde{\mathbf{S}}))$). -/
+@[nolint defsWithUnderscore]
 def mmcppsIneqMat {nx nv rx rv : Type*} [Fintype nx] [Fintype nv]
     (X : Matrix nx rx ℝ) (V : Matrix nv rv ℝ) (v : nv → ℝ) :
     Matrix ((nv × nx) ⊕ Unit ⊕ Unit ⊕ Unit ⊕ Unit) (rv × rx) ℝ
@@ -392,9 +448,10 @@ lemma mmcppsIneqMat_def {nx nv rx rv : Type*} [Fintype nx] [Fintype nv]
       | Sum.inr (Sum.inl ()) => kroneckerMassMat X V ((), ())
       | Sum.inr (Sum.inr (Sum.inl ())) => -kroneckerMassMat X V ((), ())
       | Sum.inr (Sum.inr (Sum.inr (Sum.inl ()))) => kroneckerMomentumMat X V v ((), ())
-      | Sum.inr (Sum.inr (Sum.inr (Sum.inr ()))) => -kroneckerMomentumMat X V v ((), ()) := rfl
+      | Sum.inr (Sum.inr (Sum.inr (Sum.inr ()))) => -kroneckerMomentumMat X V v ((), ()) := by rfl
 
 /-- Stacked inequality right-hand side vector for `mmcppsIneqMat`. -/
+@[nolint defsWithUnderscore]
 def mmcppsIneqRhs {nx nv rx rv : Type*} [Fintype nx] [Fintype nv] [Fintype rx] [Fintype rv]
     (X : Matrix nx rx ℝ) (S_tilde : Matrix rx rv ℝ) (V : Matrix nv rv ℝ)
     (v : nv → ℝ) (M₀ J₀ : ℝ) : ((nv × nx) ⊕ Unit ⊕ Unit ⊕ Unit ⊕ Unit) → ℝ
@@ -417,9 +474,9 @@ lemma mmcppsIneqRhs_def {nx nv rx rv : Type*} [Fintype nx] [Fintype nv] [Fintype
       | Sum.inr (Sum.inr (Sum.inr (Sum.inl ()))) =>
           J₀ - (kroneckerMomentumMat X V v *ᵥ Matrix.vec S_tilde) ((), ())
       | Sum.inr (Sum.inr (Sum.inr (Sum.inr ()))) =>
-          -(J₀ - (kroneckerMomentumMat X V v *ᵥ Matrix.vec S_tilde) ((), ())) := rfl
+          -(J₀ - (kroneckerMomentumMat X V v *ᵥ Matrix.vec S_tilde) ((), ())) := by rfl
 
-/-- Full reduction of the `MMC-PP-S` matrix optimization problem `\label{eq:S_op}` to the
+/-- Full reduction of the `MMC-PP-S` matrix optimization problem (Eq. (4.4)) to the
 canonical quadratic programming predicate `Optimization.IsQPPrimalOpt` with Hessian
 $2\mathbf{I}_{r \times r}$. -/
 theorem isMMCPPSOpt_iff_isQPPrimalOpt {nx nv rx rv : Type*} [Fintype nx] [Fintype nv]
@@ -490,11 +547,12 @@ end KroneckerVectorization
 
 section AlgorithmMMCPPS
 
-/-- Step relation of Algorithm 3 (`\label{alg:MMCPPS_correction}`): at accepted rank $r_1$,
-given orthonormal factors $\widetilde{\mathbf{X}}, \widetilde{\mathbf{V}}$ and feasible
-correction $\delta\mathbf{S}^{m+1}$ for `\label{eq:QP_S}`, the updated state satisfies
-$\mathbf{X}^{m+1} = \widetilde{\mathbf{X}}$, $\mathbf{V}^{m+1} = \widetilde{\mathbf{V}}$, and
+/-- Step relation of Algorithm 3 (Section 4): at accepted rank $r_1$, given orthonormal factors
+$\widetilde{\mathbf{X}}, \widetilde{\mathbf{V}}$ and feasible correction $\delta\mathbf{S}^{m+1}$
+for Eq. (4.5), the updated state satisfies $\mathbf{X}^{m+1} = \widetilde{\mathbf{X}}$,
+$\mathbf{V}^{m+1} = \widetilde{\mathbf{V}}$, and
 $\mathbf{S}^{m+1} = \widetilde{\mathbf{S}}^{m+1} + \delta\mathbf{S}^{m+1}$. -/
+@[nolint defsWithUnderscore]
 def IsMMCPPSStep {nx nv r : Type*} [Fintype nx] [Fintype nv] [Fintype r]
     (X_tilde : Matrix nx r ℝ) (S_tilde : Matrix r r ℝ) (V_tilde : Matrix nv r ℝ)
     (v : nv → ℝ) (M₀ J₀ : ℝ)
@@ -505,12 +563,24 @@ def IsMMCPPSStep {nx nv r : Type*} [Fintype nx] [Fintype nv] [Fintype r]
     V_next = V_tilde ∧
     S_next = S_tilde + δS
 
-/-- **Structure preservation of Algorithm 3 (`\label{alg:MMCPPS_correction}`)**: whenever
-Algorithm 3 succeeds at rank $r_1$ from orthonormal factors $\widetilde{\mathbf{X}},
-\widetilde{\mathbf{V}}$, the updated low-rank state $(\mathbf{X}^{m+1}, \mathbf{S}^{m+1},
-\mathbf{V}^{m+1})$ simultaneously preserves column orthonormality, entrywise nonnegativity
-$\mathbf{F}^{m+1} \succeq \mathbf{0}$, discrete total mass $\mathcal{M}_h = \mathcal{M}_{h,0}$,
-and discrete total momentum $\mathcal{J}_h = \mathcal{J}_{h,0}$. -/
+theorem isMMCPPSStep_iff {nx nv r : Type*} [Fintype nx] [Fintype nv] [Fintype r]
+    {X_tilde : Matrix nx r ℝ} {S_tilde : Matrix r r ℝ} {V_tilde : Matrix nv r ℝ}
+    {v : nv → ℝ} {M₀ J₀ : ℝ}
+    {X_next : Matrix nx r ℝ} {S_next : Matrix r r ℝ} {V_next : Matrix nv r ℝ} :
+    IsMMCPPSStep X_tilde S_tilde V_tilde v M₀ J₀ X_next S_next V_next ↔
+      ∃ δS : Matrix r r ℝ,
+        IsVectorizedMMCPPSFeasible X_tilde S_tilde V_tilde v M₀ J₀ (Matrix.vec δS) ∧
+        X_next = X_tilde ∧
+        V_next = V_tilde ∧
+        S_next = S_tilde + δS := by
+  exact Iff.rfl
+
+/-- **Structure preservation of Algorithm 3 (Section 4)**: whenever Algorithm 3 succeeds at rank
+$r_1$ from orthonormal factors $\widetilde{\mathbf{X}}, \widetilde{\mathbf{V}}$, the updated
+low-rank state $(\mathbf{X}^{m+1}, \mathbf{S}^{m+1}, \mathbf{V}^{m+1})$ simultaneously preserves
+column orthonormality, entrywise nonnegativity $\mathbf{F}^{m+1} \succeq \mathbf{0}$, discrete total
+mass $\mathcal{M}_h = \mathcal{M}_{h,0}$, and discrete total momentum
+$\mathcal{J}_h = \mathcal{J}_{h,0}$. -/
 theorem mmcppsStep_preserves_positivity_mass_momentum {nx nv r : Type*}
     [Fintype nx] [Fintype nv] [Fintype r] [DecidableEq r]
     {X_tilde : Matrix nx r ℝ} {S_tilde : Matrix r r ℝ} {V_tilde : Matrix nv r ℝ}

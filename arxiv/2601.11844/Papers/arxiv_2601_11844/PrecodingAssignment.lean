@@ -42,10 +42,9 @@ $\mathsf{K} = 5$, and general per-column and total message-pair counts for all $
 ## Source correspondence
 
 In `isit2026_ver7.tex` (`arXiv:2601.11844v1`):
-- Section IV-A, `\label{alg:precoding_assignment}` (lines 352–392): `precodingPairs`,
+- Section IV-A, Algorithm 1 (`isit2026_ver7.tex:352–392`): `precodingPairs`,
   `card_precodingPairs_col_of_even`, `card_precodingPairs_col_of_odd`, `card_precodingPairs_col`.
-- Section IV-A, Table I `\label{table:K6r2}` and Table II `\label{table:K5r2_first}`
-  (lines 394–453): `tableI_K6_eq`, `tableII_K5_eq`.
+- Section IV-A, Table I and Table II (`isit2026_ver7.tex:394–453`): `tableI_K6_eq`, `tableII_K5_eq`.
 
 ## Formalization Notes
 

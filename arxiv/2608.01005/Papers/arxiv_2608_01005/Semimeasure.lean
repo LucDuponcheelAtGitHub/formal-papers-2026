@@ -84,9 +84,8 @@ Corresponds to `arXiv_version_1.tex`:
   `not_mem_universalMixtureClassNonempty_dominantNonMixtureSemimeasure`.
 - Section 3.1 (lines 252–259): `IsUniversalMixtureEnum`, `umOfUmClass`, `canonicalUMEnum`,
   `umOfUmClass_eq_universalMixtureClass`.
-- Section 3.2 Theorem 3.1 (`\label{thm:enums-of-ums=ums}`, lines 267–293) and Corollary 3.1.1
-  (`\label{cor:sets-of-enums=ums}`, lines 299–303): `mixtureClassOf_eq_universalMixtureClass`,
-  `biUnion_mixtureClassOf_eq_universalMixtureClass`,
+- Section 3.2 Theorem 3.1 (lines 267–293) and Corollary 3.1.1 (lines 299–303):
+  `mixtureClassOf_eq_universalMixtureClass`, `biUnion_mixtureClassOf_eq_universalMixtureClass`,
   `mixtureClassOfNonempty_eq_universalMixtureClassNonempty`.
 
 ## Formalization Notes
@@ -94,20 +93,20 @@ Corresponds to `arXiv_version_1.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_01005
 
 section Semimeasure
 /-- A function `μ : List Bool → ℝ` on binary strings is a *semimeasure* if `0 ≤ μ x`, `μ [] ≤ 1`,
 and `μ (x ++ [false]) + μ (x ++ [true]) ≤ μ x` for every `x : List Bool`. -/
-def IsSemimeasure (μ : List Bool → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsSemimeasure (μ : List Bool → ℝ) : Prop :=
   (∀ x : List Bool, 0 ≤ μ x) ∧ μ [] ≤ 1 ∧
     ∀ x : List Bool, μ (x ++ [false]) + μ (x ++ [true]) ≤ μ x
 /-- Definitional unfolding of `IsSemimeasure`. -/
 lemma isSemimeasure_def (μ : List Bool → ℝ) :
     IsSemimeasure μ = ((∀ x : List Bool, 0 ≤ μ x) ∧ μ [] ≤ 1 ∧
-      ∀ x : List Bool, μ (x ++ [false]) + μ (x ++ [true]) ≤ μ x) := rfl
+      ∀ x : List Bool, μ (x ++ [false]) + μ (x ++ [true]) ≤ μ x) := by rfl
 /-- Logical characterization of `IsSemimeasure`. -/
 @[simp, grind =] lemma isSemimeasure_iff {μ : List Bool → ℝ} :
     IsSemimeasure μ ↔ (∀ x : List Bool, 0 ≤ μ x) ∧ μ [] ≤ 1 ∧
@@ -141,19 +140,21 @@ lemma IsSemimeasure.le_nil {μ : List Bool → ℝ} (hμ : IsSemimeasure μ) (x 
 lemma IsSemimeasure.le_one {μ : List Bool → ℝ} (hμ : IsSemimeasure μ) (x : List Bool) :
     μ x ≤ 1 := (hμ.le_nil x).trans hμ.nil_le_one
 /-- Rescaling `μ : List Bool → ℝ` by `2 ^ x.length` to obtain a tree process. -/
+@[nolint defsWithUnderscore]
 def toSupermartingale (μ : List Bool → ℝ) (x : List Bool) : ℝ := (2 : ℝ) ^ x.length * μ x
 /-- Definitional unfolding of `toSupermartingale`. -/
 lemma toSupermartingale_def (μ : List Bool → ℝ) (x : List Bool) :
-    toSupermartingale μ x = (2 : ℝ) ^ x.length * μ x := rfl
+    toSupermartingale μ x = (2 : ℝ) ^ x.length * μ x := by rfl
 /-- At the empty string `[]`, `toSupermartingale μ []` equals `μ []`. -/
 @[simp, grind =] lemma toSupermartingale_nil (μ : List Bool → ℝ) :
     toSupermartingale μ [] = μ [] := by simp [toSupermartingale]
 /-- Rescaling a tree process `d : List Bool → ℝ` by `2⁻¹ ^ x.length`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ofSupermartingale (d : List Bool → ℝ) (x : List Bool) : ℝ :=
   (2 : ℝ)⁻¹ ^ x.length * d x
 /-- Definitional unfolding of `ofSupermartingale`. -/
 lemma ofSupermartingale_def (d : List Bool → ℝ) (x : List Bool) :
-    ofSupermartingale d x = (2 : ℝ)⁻¹ ^ x.length * d x := rfl
+    ofSupermartingale d x = (2 : ℝ)⁻¹ ^ x.length * d x := by rfl
 /-- At the empty string `[]`, `ofSupermartingale d []` equals `d []`. -/
 @[simp, grind =] lemma ofSupermartingale_nil (d : List Bool → ℝ) :
     ofSupermartingale d [] = d [] := by simp [ofSupermartingale]
@@ -218,10 +219,11 @@ theorem IsSemimeasure.tsum_le_one_of_isPrefixFree {μ : List Bool → ℝ} (hμ 
     (∑' x : S, μ x.1) ≤ 1 :=
   (hμ.tsum_le_nil_of_isPrefixFree hS).trans hμ.nil_le_one
 /-- Pointwise agreement of `μ₁ μ₂ : List Bool → ℝ` on all nonempty binary strings `x ≠ []`. -/
+@[expose, nolint defsWithUnderscore]
 def EqOnNonempty (μ₁ μ₂ : List Bool → ℝ) : Prop := ∀ x : List Bool, x ≠ [] → μ₁ x = μ₂ x
 /-- Definitional unfolding of `EqOnNonempty`. -/
 lemma eqOnNonempty_def (μ₁ μ₂ : List Bool → ℝ) :
-    EqOnNonempty μ₁ μ₂ = (∀ x : List Bool, x ≠ [] → μ₁ x = μ₂ x) := rfl
+    EqOnNonempty μ₁ μ₂ = (∀ x : List Bool, x ≠ [] → μ₁ x = μ₂ x) := by rfl
 /-- Logical characterization of `EqOnNonempty`. -/
 @[simp, grind =] lemma eqOnNonempty_iff {μ₁ μ₂ : List Bool → ℝ} :
     EqOnNonempty μ₁ μ₂ ↔ ∀ x : List Bool, x ≠ [] → μ₁ x = μ₂ x := Iff.rfl
@@ -236,12 +238,13 @@ lemma EqOnNonempty.trans {μ₁ μ₂ μ₃ : List Bool → ℝ} (h₁₂ : EqOn
   fun x hx ↦ (h₁₂ x hx).trans (h₂₃ x hx)
 /-- Root normalization of `μ : List Bool → ℝ`, setting `[] ↦ 1` and preserving `μ x` for `x ≠ []`.
 -/
+@[nolint defsWithUnderscore]
 def normalizeRoot (μ : List Bool → ℝ) (x : List Bool) : ℝ := if x = [] then 1 else μ x
 /-- Definitional unfolding of `normalizeRoot`. -/
 lemma normalizeRoot_def (μ : List Bool → ℝ) (x : List Bool) :
-    normalizeRoot μ x = if x = [] then 1 else μ x := rfl
+    normalizeRoot μ x = if x = [] then 1 else μ x := by rfl
 /-- At `[]`, `normalizeRoot μ [] = 1`. -/
-@[simp, grind =] lemma normalizeRoot_nil (μ : List Bool → ℝ) : normalizeRoot μ [] = 1 := rfl
+@[simp, grind =] lemma normalizeRoot_nil (μ : List Bool → ℝ) : normalizeRoot μ [] = 1 := by rfl
 /-- On any nonempty binary string `x ≠ []`, `normalizeRoot μ x = μ x`. -/
 lemma normalizeRoot_of_ne_nil (μ : List Bool → ℝ) {x : List Bool} (hx : x ≠ []) :
     normalizeRoot μ x = μ x := ite_eq_right_iff.mpr fun h ↦ (hx h).elim
@@ -301,11 +304,11 @@ private lemma isLeftCE_rat_mul_of_pos {α : Type*} [Primcodable α] {c : α → 
 
 /-- A semimeasure `μ : List Bool → ℝ` is *enumerable* (or *lower-semicomputable*) if it is both a
 semimeasure and a left-c.e. function. -/
-def IsEnumerableSemimeasure (μ : List Bool → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsEnumerableSemimeasure (μ : List Bool → ℝ) : Prop :=
   IsSemimeasure μ ∧ Computability.IsLeftCE μ
 /-- Definitional unfolding of `IsEnumerableSemimeasure`. -/
 lemma isEnumerableSemimeasure_def (μ : List Bool → ℝ) :
-    IsEnumerableSemimeasure μ = (IsSemimeasure μ ∧ Computability.IsLeftCE μ) := rfl
+    IsEnumerableSemimeasure μ = (IsSemimeasure μ ∧ Computability.IsLeftCE μ) := by rfl
 /-- Logical characterization of `IsEnumerableSemimeasure`. -/
 @[simp, grind =] lemma isEnumerableSemimeasure_iff {μ : List Bool → ℝ} :
     IsEnumerableSemimeasure μ ↔ IsSemimeasure μ ∧ Computability.IsLeftCE μ := Iff.rfl
@@ -351,11 +354,12 @@ theorem isEnumerableSemimeasure_iff_isCESupermartingale {μ : List Bool → ℝ}
   tauto
 /-- Canonical universal enumeration of all enumerable semimeasures, obtained by rescaling
 `Computability.enumCESupermartingale`. -/
+@[nolint defsWithUnderscore]
 noncomputable def enumSemimeasure (e : ℕ) (x : List Bool) : ℝ :=
   ofSupermartingale (Computability.enumCESupermartingale e) x
 /-- Definitional unfolding of `enumSemimeasure`. -/
 lemma enumSemimeasure_def (e : ℕ) (x : List Bool) :
-    enumSemimeasure e x = ofSupermartingale (Computability.enumCESupermartingale e) x := rfl
+    enumSemimeasure e x = ofSupermartingale (Computability.enumCESupermartingale e) x := by rfl
 /-- For every index `e : ℕ`, `enumSemimeasure e` is an enumerable semimeasure. -/
 theorem isEnumerableSemimeasure_enumSemimeasure (e : ℕ) :
     IsEnumerableSemimeasure (enumSemimeasure e) := by
@@ -424,11 +428,12 @@ theorem isEnumerableSemimeasure_iff_exists_computable_rat_approx {μ : List Bool
   dsimp only [enumSemimeasureRatApprox]
   rw [Rat.cast_mul, Rat.cast_pow, Rat.cast_inv, Rat.cast_ofNat]
 /-- The silent semimeasure assigning `1` to `[]` and `0` to every nonempty string `x ≠ []`. -/
+@[nolint defsWithUnderscore]
 def zeroSemimeasure (x : List Bool) : ℝ := if x = [] then 1 else 0
 /-- Definitional unfolding of `zeroSemimeasure`. -/
-lemma zeroSemimeasure_def (x : List Bool) : zeroSemimeasure x = if x = [] then 1 else 0 := rfl
+lemma zeroSemimeasure_def (x : List Bool) : zeroSemimeasure x = if x = [] then 1 else 0 := by rfl
 /-- At `[]`, `zeroSemimeasure [] = 1`. -/
-@[simp, grind =] lemma zeroSemimeasure_nil : zeroSemimeasure [] = 1 := rfl
+@[simp, grind =] lemma zeroSemimeasure_nil : zeroSemimeasure [] = 1 := by rfl
 /-- On any nonempty string `x ≠ []`, `zeroSemimeasure x = 0`. -/
 lemma zeroSemimeasure_of_ne_nil {x : List Bool} (hx : x ≠ []) : zeroSemimeasure x = 0 :=
   ite_eq_right_iff.mpr fun h ↦ (hx h).elim
@@ -444,9 +449,10 @@ theorem isEnumerableSemimeasure_zeroSemimeasure : IsEnumerableSemimeasure zeroSe
       by simpa using (Computability.isLeftCEReal_ratCast 0).isLeftCE_const⟩
   exact h0.normalizeRoot
 /-- The uniform fair-coin semimeasure `x ↦ 2⁻¹ ^ x.length`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformSemimeasure (x : List Bool) : ℝ := (2 : ℝ)⁻¹ ^ x.length
 /-- Definitional unfolding of `uniformSemimeasure`. -/
-lemma uniformSemimeasure_def (x : List Bool) : uniformSemimeasure x = (2 : ℝ)⁻¹ ^ x.length := rfl
+lemma uniformSemimeasure_def (x : List Bool) : uniformSemimeasure x = (2 : ℝ)⁻¹ ^ x.length := by rfl
 /-- At `[]`, `uniformSemimeasure [] = 1`. -/
 @[simp, grind =] lemma uniformSemimeasure_nil : uniformSemimeasure [] = 1 := by
   simp [uniformSemimeasure]
@@ -609,11 +615,11 @@ theorem isLeftCE_tsum_of_nonneg {α : Type*} [Primcodable α] {h : ℕ × α →
 
 /-- A sequence of weights `w : ℕ → ℝ` is a *mixture weight* if it is left-c.e., strictly positive
 at every index `i : ℕ`, summable, and has total sum `∑' i : ℕ, w i ≤ 1`. -/
-def IsMixtureWeight (w : ℕ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsMixtureWeight (w : ℕ → ℝ) : Prop :=
   Computability.IsLeftCE w ∧ (∀ i : ℕ, 0 < w i) ∧ Summable w ∧ (∑' i : ℕ, w i) ≤ 1
 /-- Definitional unfolding of `IsMixtureWeight`. -/
 lemma isMixtureWeight_def (w : ℕ → ℝ) : IsMixtureWeight w =
-    (Computability.IsLeftCE w ∧ (∀ i : ℕ, 0 < w i) ∧ Summable w ∧ (∑' i : ℕ, w i) ≤ 1) := rfl
+    (Computability.IsLeftCE w ∧ (∀ i : ℕ, 0 < w i) ∧ Summable w ∧ (∑' i : ℕ, w i) ≤ 1) := by rfl
 /-- Logical characterization of `IsMixtureWeight`. -/
 @[simp, grind =] lemma isMixtureWeight_iff {w : ℕ → ℝ} : IsMixtureWeight w ↔
     Computability.IsLeftCE w ∧ (∀ i : ℕ, 0 < w i) ∧ Summable w ∧ (∑' i : ℕ, w i) ≤ 1 := Iff.rfl
@@ -635,9 +641,10 @@ lemma IsMixtureWeight.le_one {w : ℕ → ℝ} (hw : IsMixtureWeight w) (i : ℕ
   (by simpa using hw.summable.sum_le_tsum {i} fun j _ ↦ hw.nonneg j : w i ≤ ∑' j, w j).trans
     hw.tsum_le_one
 /-- Canonical geometric mixture weight `i ↦ 2⁻¹ ^ (i + 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def geomWeight (i : ℕ) : ℝ := (2 : ℝ)⁻¹ ^ (i + 1)
 /-- Definitional unfolding of `geomWeight`. -/
-lemma geomWeight_def (i : ℕ) : geomWeight i = (2 : ℝ)⁻¹ ^ (i + 1) := rfl
+lemma geomWeight_def (i : ℕ) : geomWeight i = (2 : ℝ)⁻¹ ^ (i + 1) := by rfl
 /-- `geomWeight` is summable over `ℕ`. -/
 theorem summable_geomWeight : Summable geomWeight :=
   (summable_geometric_two.mul_left (2 : ℝ)⁻¹).congr fun i ↦ by
@@ -658,13 +665,13 @@ theorem isMixtureWeight_geomWeight : IsMixtureWeight geomWeight := by
   dsimp only [geomWeight]; rw [Rat.cast_pow, Rat.cast_inv, Rat.cast_ofNat]
 /-- An indexed family `ν : ℕ → List Bool → ℝ` is an *enumeration of enumerable semimeasures* if
 each `ν i` is an enumerable semimeasure and `(i, x) ↦ ν i x` is uniformly left-c.e. -/
-def IsSemimeasureEnum (ν : ℕ → List Bool → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsSemimeasureEnum (ν : ℕ → List Bool → ℝ) : Prop :=
   (∀ i : ℕ, IsEnumerableSemimeasure (ν i)) ∧
     Computability.IsLeftCE (fun p : ℕ × List Bool ↦ ν p.1 p.2)
 /-- Definitional unfolding of `IsSemimeasureEnum`. -/
 lemma isSemimeasureEnum_def (ν : ℕ → List Bool → ℝ) : IsSemimeasureEnum ν =
     ((∀ i : ℕ, IsEnumerableSemimeasure (ν i)) ∧
-      Computability.IsLeftCE (fun p : ℕ × List Bool ↦ ν p.1 p.2)) := rfl
+      Computability.IsLeftCE (fun p : ℕ × List Bool ↦ ν p.1 p.2)) := by rfl
 /-- Logical characterization of `IsSemimeasureEnum`. -/
 @[simp, grind =] lemma isSemimeasureEnum_iff {ν : ℕ → List Bool → ℝ} : IsSemimeasureEnum ν ↔
     (∀ i : ℕ, IsEnumerableSemimeasure (ν i)) ∧
@@ -682,11 +689,12 @@ lemma IsSemimeasureEnum.isLeftCE {ν : ℕ → List Bool → ℝ} (hν : IsSemim
 theorem isSemimeasureEnum_enumSemimeasure : IsSemimeasureEnum enumSemimeasure :=
   ⟨isEnumerableSemimeasure_enumSemimeasure, isLeftCE_enumSemimeasure⟩
 /-- The weighted semimeasure mixture `x ↦ ∑' i : ℕ, w i * ν i x` of `ν` with weights `w`. -/
+@[nolint defsWithUnderscore]
 noncomputable def semimeasureMixture (ν : ℕ → List Bool → ℝ) (w : ℕ → ℝ) (x : List Bool) : ℝ :=
   ∑' i : ℕ, w i * ν i x
 /-- Definitional unfolding of `semimeasureMixture`. -/
 lemma semimeasureMixture_def (ν : ℕ → List Bool → ℝ) (w : ℕ → ℝ) (x : List Bool) :
-    semimeasureMixture ν w x = ∑' i : ℕ, w i * ν i x := rfl
+    semimeasureMixture ν w x = ∑' i : ℕ, w i * ν i x := by rfl
 /-- For any family of semimeasures `ν` and mixture weight `w`, `i ↦ w i * ν i x` is summable. -/
 theorem summable_semimeasureMixture {ν : ℕ → List Bool → ℝ} {w : ℕ → ℝ}
     (hν : ∀ i : ℕ, IsSemimeasure (ν i)) (hw : IsMixtureWeight w) (x : List Bool) :
@@ -724,11 +732,13 @@ end Mixtures
 section UniversalMixtures
 /-- An enumeration `ν : ℕ → List Bool → ℝ` is a *universal semimeasure enumeration* if it is a
 semimeasure enumeration in which every enumerable semimeasure appears. -/
+@[expose, nolint defsWithUnderscore]
 def IsUniversalSemimeasureEnum (ν : ℕ → List Bool → ℝ) : Prop :=
   IsSemimeasureEnum ν ∧ ∀ μ : List Bool → ℝ, IsEnumerableSemimeasure μ → ∃ i : ℕ, ν i = μ
 /-- Definitional unfolding of `IsUniversalSemimeasureEnum`. -/
 lemma isUniversalSemimeasureEnum_def (ν : ℕ → List Bool → ℝ) : IsUniversalSemimeasureEnum ν =
-    (IsSemimeasureEnum ν ∧ ∀ μ : List Bool → ℝ, IsEnumerableSemimeasure μ → ∃ i : ℕ, ν i = μ) := rfl
+    (IsSemimeasureEnum ν ∧ ∀ μ : List Bool → ℝ, IsEnumerableSemimeasure μ → ∃ i : ℕ, ν i = μ) := by
+  rfl
 /-- Logical characterization of `IsUniversalSemimeasureEnum`. -/
 @[simp, grind =] lemma isUniversalSemimeasureEnum_iff {ν : ℕ → List Bool → ℝ} :
     IsUniversalSemimeasureEnum ν ↔
@@ -740,28 +750,30 @@ theorem isUniversalSemimeasureEnum_enumSemimeasure : IsUniversalSemimeasureEnum 
     let ⟨e, he⟩ := exists_enumSemimeasure_eq hμ; ⟨e, funext he⟩⟩
 /-- The class $\mathcal{C}_\nu$ of all mixtures `semimeasureMixture ν w` with `IsMixtureWeight w`.
 -/
+@[expose, nolint defsWithUnderscore]
 def mixtureClassOf (ν : ℕ → List Bool → ℝ) : Set (List Bool → ℝ) :=
   {c | ∃ w : ℕ → ℝ, IsMixtureWeight w ∧ c = semimeasureMixture ν w}
 /-- Definitional unfolding of `mixtureClassOf`. -/
 lemma mixtureClassOf_def (ν : ℕ → List Bool → ℝ) :
-    mixtureClassOf ν = {c | ∃ w : ℕ → ℝ, IsMixtureWeight w ∧ c = semimeasureMixture ν w} := rfl
+    mixtureClassOf ν = {c | ∃ w : ℕ → ℝ, IsMixtureWeight w ∧ c = semimeasureMixture ν w} := by rfl
 /-- Membership characterization for `mixtureClassOf ν`. -/
 @[simp, grind =] lemma mem_mixtureClassOf_iff {ν : ℕ → List Bool → ℝ} {c : List Bool → ℝ} :
     c ∈ mixtureClassOf ν ↔ ∃ w : ℕ → ℝ, IsMixtureWeight w ∧ c = semimeasureMixture ν w := Iff.rfl
 /-- A semimeasure `ξ : List Bool → ℝ` is a *universal mixture* if it belongs to `mixtureClassOf ν`
 for some universal semimeasure enumeration `ν`. -/
-def IsUniversalMixture (ξ : List Bool → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsUniversalMixture (ξ : List Bool → ℝ) : Prop :=
   ∃ ν : ℕ → List Bool → ℝ, IsUniversalSemimeasureEnum ν ∧ ξ ∈ mixtureClassOf ν
 /-- Definitional unfolding of `IsUniversalMixture`. -/
 lemma isUniversalMixture_def (ξ : List Bool → ℝ) : IsUniversalMixture ξ =
-    (∃ ν : ℕ → List Bool → ℝ, IsUniversalSemimeasureEnum ν ∧ ξ ∈ mixtureClassOf ν) := rfl
+    (∃ ν : ℕ → List Bool → ℝ, IsUniversalSemimeasureEnum ν ∧ ξ ∈ mixtureClassOf ν) := by rfl
 /-- Logical characterization of `IsUniversalMixture`. -/
 @[simp, grind =] lemma isUniversalMixture_iff {ξ : List Bool → ℝ} : IsUniversalMixture ξ ↔
     ∃ ν : ℕ → List Bool → ℝ, IsUniversalSemimeasureEnum ν ∧ ξ ∈ mixtureClassOf ν := Iff.rfl
 /-- The class $\mathcal{U}_\xi$ of all universal mixtures of enumerable semimeasures. -/
+@[expose, nolint defsWithUnderscore]
 def universalMixtureClass : Set (List Bool → ℝ) := {ξ | IsUniversalMixture ξ}
 /-- Definitional unfolding of `universalMixtureClass`. -/
-lemma universalMixtureClass_def : universalMixtureClass = {ξ | IsUniversalMixture ξ} := rfl
+lemma universalMixtureClass_def : universalMixtureClass = {ξ | IsUniversalMixture ξ} := by rfl
 /-- Membership characterization for `universalMixtureClass`. -/
 @[simp, grind =] lemma mem_universalMixtureClass_iff {ξ : List Bool → ℝ} :
     ξ ∈ universalMixtureClass ↔ IsUniversalMixture ξ := Iff.rfl
@@ -770,11 +782,12 @@ theorem isEnumerableSemimeasure_of_mem_universalMixtureClass {ξ : List Bool →
     (hξ : ξ ∈ universalMixtureClass) : IsEnumerableSemimeasure ξ := by
   rcases hξ with ⟨ν, hν, w, hw, rfl⟩; exact isEnumerableSemimeasure_semimeasureMixture hν.1 hw
 /-- Canonical universal mixture `semimeasureMixture enumSemimeasure geomWeight`. -/
+@[nolint defsWithUnderscore]
 noncomputable def canonicalUniversalMixture : List Bool → ℝ :=
   semimeasureMixture enumSemimeasure geomWeight
 /-- Definitional unfolding of `canonicalUniversalMixture`. -/
 lemma canonicalUniversalMixture_def :
-    canonicalUniversalMixture = semimeasureMixture enumSemimeasure geomWeight := rfl
+    canonicalUniversalMixture = semimeasureMixture enumSemimeasure geomWeight := by rfl
 /-- `canonicalUniversalMixture` belongs to `universalMixtureClass`. -/
 theorem mem_universalMixtureClass_canonicalUniversalMixture :
     canonicalUniversalMixture ∈ universalMixtureClass :=
@@ -787,11 +800,12 @@ theorem isEnumerableSemimeasure_canonicalUniversalMixture :
     mem_universalMixtureClass_canonicalUniversalMixture
 /-- An enumeration `ν` of enumerable semimeasures *contains all universal mixtures* if every
 `ξ ∈ universalMixtureClass` appears in `ν`. -/
+@[expose, nolint defsWithUnderscore]
 def ContainsAllUniversalMixtures (ν : ℕ → List Bool → ℝ) : Prop :=
   IsSemimeasureEnum ν ∧ ∀ ξ ∈ universalMixtureClass, ∃ i : ℕ, ν i = ξ
 /-- Definitional unfolding of `ContainsAllUniversalMixtures`. -/
 lemma containsAllUniversalMixtures_def (ν : ℕ → List Bool → ℝ) : ContainsAllUniversalMixtures ν =
-    (IsSemimeasureEnum ν ∧ ∀ ξ ∈ universalMixtureClass, ∃ i : ℕ, ν i = ξ) := rfl
+    (IsSemimeasureEnum ν ∧ ∀ ξ ∈ universalMixtureClass, ∃ i : ℕ, ν i = ξ) := by rfl
 /-- Logical characterization of `ContainsAllUniversalMixtures`. -/
 @[simp, grind =] lemma containsAllUniversalMixtures_iff {ν : ℕ → List Bool → ℝ} :
     ContainsAllUniversalMixtures ν ↔
@@ -1069,13 +1083,13 @@ theorem biUnion_mixtureClassOf_eq_universalMixtureClass {N : Set (ℕ → List B
 /-- An enumeration `ξ : ℕ → List Bool → ℝ` is a *universal mixture enumeration* if it is a
 semimeasure enumeration whose members are universal mixtures and in which every universal mixture
 appears. -/
-def IsUniversalMixtureEnum (ξ : ℕ → List Bool → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsUniversalMixtureEnum (ξ : ℕ → List Bool → ℝ) : Prop :=
   IsSemimeasureEnum ξ ∧ (∀ i : ℕ, ξ i ∈ universalMixtureClass) ∧
     ∀ μ ∈ universalMixtureClass, ∃ i : ℕ, ξ i = μ
 /-- Definitional unfolding of `IsUniversalMixtureEnum`. -/
 lemma isUniversalMixtureEnum_def (ξ : ℕ → List Bool → ℝ) :
     IsUniversalMixtureEnum ξ = (IsSemimeasureEnum ξ ∧ (∀ i : ℕ, ξ i ∈ universalMixtureClass) ∧
-      ∀ μ ∈ universalMixtureClass, ∃ i : ℕ, ξ i = μ) := rfl
+      ∀ μ ∈ universalMixtureClass, ∃ i : ℕ, ξ i = μ) := by rfl
 /-- Logical characterization of `IsUniversalMixtureEnum`. -/
 @[simp, grind =] lemma isUniversalMixtureEnum_iff {ξ : ℕ → List Bool → ℝ} :
     IsUniversalMixtureEnum ξ ↔ IsSemimeasureEnum ξ ∧ (∀ i : ℕ, ξ i ∈ universalMixtureClass) ∧
@@ -1084,23 +1098,24 @@ lemma isUniversalMixtureEnum_def (ξ : ℕ → List Bool → ℝ) :
 lemma IsUniversalMixtureEnum.containsAllUniversalMixtures {ξ : ℕ → List Bool → ℝ}
     (hξ : IsUniversalMixtureEnum ξ) : ContainsAllUniversalMixtures ξ := ⟨hξ.1, hξ.2.2⟩
 /-- The class $\mathcal{U}_\Xi$ of all universal mixtures of universal mixtures. -/
-def umOfUmClass : Set (List Bool → ℝ) :=
+@[expose, nolint defsWithUnderscore] def umOfUmClass : Set (List Bool → ℝ) :=
   {Ξ | ∃ ξ : ℕ → List Bool → ℝ, IsUniversalMixtureEnum ξ ∧ Ξ ∈ mixtureClassOf ξ}
 /-- Definitional unfolding of `umOfUmClass`. -/
 lemma umOfUmClass_def :
     umOfUmClass = {Ξ | ∃ ξ : ℕ → List Bool → ℝ, IsUniversalMixtureEnum ξ ∧ Ξ ∈ mixtureClassOf ξ} :=
-  rfl
+  by rfl
 /-- Membership characterization for `umOfUmClass`. -/
 @[simp, grind =] lemma mem_umOfUmClass_iff {Ξ : List Bool → ℝ} : Ξ ∈ umOfUmClass ↔
     ∃ ξ : ℕ → List Bool → ℝ, IsUniversalMixtureEnum ξ ∧ Ξ ∈ mixtureClassOf ξ := Iff.rfl
 /-- Canonical enumeration of all universal mixtures `canonicalUMEnum`. -/
+@[nolint defsWithUnderscore]
 noncomputable def canonicalUMEnum (n : ℕ) (x : List Bool) : ℝ :=
   ((1 - (2 : ℚ)⁻¹ ^ (n.unpair.2 + 1) : ℚ) : ℝ) * enumSemimeasure n.unpair.1 x +
     (((2 : ℚ)⁻¹ ^ (n.unpair.2 + 1) : ℚ) : ℝ) * canonicalUniversalMixture x
 /-- Definitional unfolding of `canonicalUMEnum`. -/
 lemma canonicalUMEnum_def (n : ℕ) (x : List Bool) : canonicalUMEnum n x =
     ((1 - (2 : ℚ)⁻¹ ^ (n.unpair.2 + 1) : ℚ) : ℝ) * enumSemimeasure n.unpair.1 x +
-      (((2 : ℚ)⁻¹ ^ (n.unpair.2 + 1) : ℚ) : ℝ) * canonicalUniversalMixture x := rfl
+      (((2 : ℚ)⁻¹ ^ (n.unpair.2 + 1) : ℚ) : ℝ) * canonicalUniversalMixture x := by rfl
 private lemma half_pow_succ_pos_rat (k : ℕ) : (0 : ℚ) < (2 : ℚ)⁻¹ ^ (k + 1) :=
   pow_pos (by norm_num) (k + 1)
 private lemma half_pow_succ_lt_one_rat (k : ℕ) : (2 : ℚ)⁻¹ ^ (k + 1) < 1 := by
@@ -1168,12 +1183,13 @@ section NonemptyStringUniversalMixtures
 /-- An enumeration `ν : ℕ → List Bool → ℝ` is a *universal semimeasure enumeration up to
 nonempty-string equivalence* if it is a semimeasure enumeration and every enumerable semimeasure
 agrees with some `ν i` on all nonempty strings. -/
+@[expose, nolint defsWithUnderscore]
 def IsUniversalSemimeasureEnumNonempty (ν : ℕ → List Bool → ℝ) : Prop :=
   IsSemimeasureEnum ν ∧ ∀ μ, IsEnumerableSemimeasure μ → ∃ i : ℕ, EqOnNonempty (ν i) μ
 /-- Definitional unfolding of `IsUniversalSemimeasureEnumNonempty`. -/
 lemma isUniversalSemimeasureEnumNonempty_def (ν : ℕ → List Bool → ℝ) :
     IsUniversalSemimeasureEnumNonempty ν = (IsSemimeasureEnum ν ∧
-      ∀ μ : List Bool → ℝ, IsEnumerableSemimeasure μ → ∃ i : ℕ, EqOnNonempty (ν i) μ) := rfl
+      ∀ μ : List Bool → ℝ, IsEnumerableSemimeasure μ → ∃ i : ℕ, EqOnNonempty (ν i) μ) := by rfl
 /-- Logical characterization of `IsUniversalSemimeasureEnumNonempty`. -/
 @[simp, grind =] lemma isUniversalSemimeasureEnumNonempty_iff {ν : ℕ → List Bool → ℝ} :
     IsUniversalSemimeasureEnumNonempty ν ↔ IsSemimeasureEnum ν ∧
@@ -1184,33 +1200,35 @@ lemma IsUniversalSemimeasureEnum.toNonempty {ν : ℕ → List Bool → ℝ}
   ⟨hν.1, fun μ hμ ↦ let ⟨i, hi⟩ := hν.2 μ hμ; ⟨i, fun x _ ↦ congr_fun hi x⟩⟩
 /-- The class of enumerable semimeasures agreeing on all nonempty strings with a mixture
 `semimeasureMixture ν w` for some mixture weight `w`. -/
+@[expose, nolint defsWithUnderscore]
 def mixtureClassOfNonempty (ν : ℕ → List Bool → ℝ) : Set (List Bool → ℝ) :=
   {c | IsEnumerableSemimeasure c ∧
     ∃ w : ℕ → ℝ, IsMixtureWeight w ∧ EqOnNonempty c (semimeasureMixture ν w)}
 /-- Definitional unfolding of `mixtureClassOfNonempty`. -/
 lemma mixtureClassOfNonempty_def (ν : ℕ → List Bool → ℝ) :
     mixtureClassOfNonempty ν = {c | IsEnumerableSemimeasure c ∧
-      ∃ w : ℕ → ℝ, IsMixtureWeight w ∧ EqOnNonempty c (semimeasureMixture ν w)} := rfl
+      ∃ w : ℕ → ℝ, IsMixtureWeight w ∧ EqOnNonempty c (semimeasureMixture ν w)} := by rfl
 /-- Membership characterization for `mixtureClassOfNonempty ν`. -/
 @[simp, grind =] lemma mem_mixtureClassOfNonempty_iff {ν : ℕ → List Bool → ℝ}
     {c : List Bool → ℝ} : c ∈ mixtureClassOfNonempty ν ↔ IsEnumerableSemimeasure c ∧
       ∃ w : ℕ → ℝ, IsMixtureWeight w ∧ EqOnNonempty c (semimeasureMixture ν w) := Iff.rfl
 /-- A semimeasure `ξ : List Bool → ℝ` is a *universal mixture up to nonempty-string equivalence* if
 it belongs to `mixtureClassOfNonempty ν` for some `IsUniversalSemimeasureEnumNonempty ν`. -/
-def IsUniversalMixtureNonempty (ξ : List Bool → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsUniversalMixtureNonempty (ξ : List Bool → ℝ) : Prop :=
   ∃ ν : ℕ → List Bool → ℝ, IsUniversalSemimeasureEnumNonempty ν ∧ ξ ∈ mixtureClassOfNonempty ν
 /-- Definitional unfolding of `IsUniversalMixtureNonempty`. -/
 lemma isUniversalMixtureNonempty_def (ξ : List Bool → ℝ) : IsUniversalMixtureNonempty ξ =
-    (∃ ν, IsUniversalSemimeasureEnumNonempty ν ∧ ξ ∈ mixtureClassOfNonempty ν) := rfl
+    (∃ ν, IsUniversalSemimeasureEnumNonempty ν ∧ ξ ∈ mixtureClassOfNonempty ν) := by rfl
 /-- Logical characterization of `IsUniversalMixtureNonempty`. -/
 @[simp, grind =] lemma isUniversalMixtureNonempty_iff {ξ : List Bool → ℝ} :
     IsUniversalMixtureNonempty ξ ↔ ∃ ν : ℕ → List Bool → ℝ,
       IsUniversalSemimeasureEnumNonempty ν ∧ ξ ∈ mixtureClassOfNonempty ν := Iff.rfl
 /-- The class of all universal mixtures up to nonempty-string equivalence. -/
+@[expose, nolint defsWithUnderscore]
 def universalMixtureClassNonempty : Set (List Bool → ℝ) := {ξ | IsUniversalMixtureNonempty ξ}
 /-- Definitional unfolding of `universalMixtureClassNonempty`. -/
 lemma universalMixtureClassNonempty_def :
-    universalMixtureClassNonempty = {ξ | IsUniversalMixtureNonempty ξ} := rfl
+    universalMixtureClassNonempty = {ξ | IsUniversalMixtureNonempty ξ} := by rfl
 /-- Membership characterization for `universalMixtureClassNonempty`. -/
 @[simp, grind =] lemma mem_universalMixtureClassNonempty_iff {ξ : List Bool → ℝ} :
     ξ ∈ universalMixtureClassNonempty ↔ IsUniversalMixtureNonempty ξ := Iff.rfl
@@ -1227,13 +1245,14 @@ theorem isEnumerableSemimeasure_of_mem_universalMixtureClassNonempty {ξ : List 
 /-- An enumeration `ν` of enumerable semimeasures *contains all universal mixtures up to
 nonempty-string equivalence* if every `ξ ∈ universalMixtureClassNonempty` agrees on all nonempty
 strings with some `ν i`. -/
+@[expose, nolint defsWithUnderscore]
 def ContainsAllUniversalMixturesNonempty (ν : ℕ → List Bool → ℝ) : Prop :=
   IsSemimeasureEnum ν ∧ ∀ ξ ∈ universalMixtureClassNonempty, ∃ i : ℕ, EqOnNonempty (ν i) ξ
 /-- Definitional unfolding of `ContainsAllUniversalMixturesNonempty`. -/
 lemma containsAllUniversalMixturesNonempty_def (ν : ℕ → List Bool → ℝ) :
     ContainsAllUniversalMixturesNonempty ν =
       (IsSemimeasureEnum ν ∧ ∀ ξ ∈ universalMixtureClassNonempty, ∃ i : ℕ, EqOnNonempty (ν i) ξ) :=
-  rfl
+  by rfl
 /-- Logical characterization of `ContainsAllUniversalMixturesNonempty`. -/
 @[simp, grind =] lemma containsAllUniversalMixturesNonempty_iff {ν : ℕ → List Bool → ℝ} :
     ContainsAllUniversalMixturesNonempty ν ↔
@@ -1301,6 +1320,7 @@ end NonemptyStringUniversalMixtures
 section UniversallyDominant
 /-- An enumerable semimeasure `δ : List Bool → ℝ` is *universally dominant* if for every enumerable
 semimeasure `μ`, there exists `c > 0` such that `c * μ x ≤ δ x` for all `x ≠ []`. -/
+@[expose, nolint defsWithUnderscore]
 def IsUniversallyDominantSemimeasure (δ : List Bool → ℝ) : Prop :=
   IsEnumerableSemimeasure δ ∧ ∀ μ : List Bool → ℝ, IsEnumerableSemimeasure μ →
     ∃ c : ℝ, 0 < c ∧ ∀ x : List Bool, x ≠ [] → c * μ x ≤ δ x
@@ -1308,7 +1328,7 @@ def IsUniversallyDominantSemimeasure (δ : List Bool → ℝ) : Prop :=
 lemma isUniversallyDominantSemimeasure_def (δ : List Bool → ℝ) :
     IsUniversallyDominantSemimeasure δ = (IsEnumerableSemimeasure δ ∧
       ∀ μ : List Bool → ℝ, IsEnumerableSemimeasure μ →
-        ∃ c : ℝ, 0 < c ∧ ∀ x : List Bool, x ≠ [] → c * μ x ≤ δ x) := rfl
+        ∃ c : ℝ, 0 < c ∧ ∀ x : List Bool, x ≠ [] → c * μ x ≤ δ x) := by rfl
 /-- Logical characterization of `IsUniversallyDominantSemimeasure`. -/
 @[simp, grind =] lemma isUniversallyDominantSemimeasure_iff {δ : List Bool → ℝ} :
     IsUniversallyDominantSemimeasure δ ↔ IsEnumerableSemimeasure δ ∧
@@ -1366,22 +1386,23 @@ theorem add_false_true_lt_one_of_mem_universalMixtureClass
 /-- Wood et al.'s universally dominant enumerable semimeasure $\delta'$ outside $\mathcal{U}_\xi$,
 assigning `1` to `[]`, `1 / 2` to `[false]` and `[true]`, and `(1 / 2) * canonicalUniversalMixture`
 to all strings of length at least `2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dominantNonMixtureSemimeasure (x : List Bool) : ℝ :=
   if x.length = 0 then 1 else if x.length = 1 then 1 / 2
   else (1 / 2 : ℝ) * canonicalUniversalMixture x
 /-- Definitional unfolding of `dominantNonMixtureSemimeasure`. -/
 lemma dominantNonMixtureSemimeasure_def (x : List Bool) : dominantNonMixtureSemimeasure x =
     if x.length = 0 then 1 else if x.length = 1 then 1 / 2
-    else (1 / 2 : ℝ) * canonicalUniversalMixture x := rfl
+    else (1 / 2 : ℝ) * canonicalUniversalMixture x := by rfl
 /-- At `[]`, `dominantNonMixtureSemimeasure [] = 1`. -/
 @[simp, grind =] lemma dominantNonMixtureSemimeasure_nil :
-    dominantNonMixtureSemimeasure [] = 1 := rfl
+    dominantNonMixtureSemimeasure [] = 1 := by rfl
 /-- At `[false]`, `dominantNonMixtureSemimeasure [false] = 1 / 2`. -/
 @[simp, grind =] lemma dominantNonMixtureSemimeasure_false :
-    dominantNonMixtureSemimeasure [false] = 1 / 2 := rfl
+    dominantNonMixtureSemimeasure [false] = 1 / 2 := by rfl
 /-- At `[true]`, `dominantNonMixtureSemimeasure [true] = 1 / 2`. -/
 @[simp, grind =] lemma dominantNonMixtureSemimeasure_true :
-    dominantNonMixtureSemimeasure [true] = 1 / 2 := rfl
+    dominantNonMixtureSemimeasure [true] = 1 / 2 := by rfl
 /-- `dominantNonMixtureSemimeasure` dominates `(1 / 2) * canonicalUniversalMixture` everywhere. -/
 lemma half_mul_canonicalUniversalMixture_le_dominantNonMixtureSemimeasure (x : List Bool) :
     (1 / 2 : ℝ) * canonicalUniversalMixture x ≤ dominantNonMixtureSemimeasure x := by

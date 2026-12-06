@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeff Murugan, Hendrik J. R. van Zyl, "A
-   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v1),
+   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v2),
    https://arxiv.org/abs/2602.02106. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,9 +29,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 /-!
 # Semiclassical Limit and Hyperbolic Trajectories
 
-Formalization of the Section 5 introduction, Section 5.1 (*Hyperbolic trajectories*, lines
-727--830), and Figure 2 (`Phasediagram.png`; referenced as Figure 1 in prose at line 804) of
-Murugan and van Zyl (`arXiv:2602.02106v1`), *A Schwinger-Keldysh Formulation of Semiclassical
+Formalization of the Section 6 introduction, Section 6.1 (*Hyperbolic trajectories*, lines
+733--837), and Figure 2 (`Phasediagram.png`; referenced as Figure 1 in prose at line 810) of
+Murugan and van Zyl (`arXiv:2602.02106v2`), *A Schwinger-Keldysh Formulation of Semiclassical
 Operator Dynamics*, under standard Lean axioms.
 
 ## Main Results
@@ -95,6 +95,7 @@ private theorem antitoneOn_Ici_of_deriv {a : ℝ} {f f' : ℝ → ℝ}
 /-! ### Effective Hamiltonian, Keldysh Coordinates, and Conservation Laws -/
 
 /-- Effective semiclassical Hamiltonian `H_eff(n, p) = 2 * b(n) * cos p` on Krylov phase space. -/
+@[nolint defsWithUnderscore]
 def semiclassicalHam (b : ℝ → ℝ) (n p : ℝ) : ℝ := 2 * b n * Real.cos p
 
 @[simp]
@@ -105,6 +106,7 @@ theorem semiclassicalHam_def :
     semiclassicalHam = fun b n p ↦ 2 * b n * Real.cos p := by ext; rw [semiclassicalHam]
 
 /-- Semiclassical Hamilton equations `n' = -2 * b(n) * sin p`, `p' = -2 * b'(n) * cos p`. -/
+@[nolint defsWithUnderscore]
 def IsSemiclassicalTrajectory (b b' : ℝ → ℝ) (n p : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, HasDerivAt n (-2 * b (n t) * Real.sin (p t)) t ∧
     HasDerivAt p (-2 * b' (n t) * Real.cos (p t)) t
@@ -278,6 +280,7 @@ theorem linearized_angular_tendsto_zero {α : ℝ} (hα : 0 < α) {δp : ℝ →
   simpa using (tendsto_exp_neg_mul_atTop (by positivity : 0 < 2 * α)).const_mul (δp 0)
 
 /-- Exact nonlinear angular trajectory `p(t)` solving `p' = -2 * α * cos p` with `p(0) = p₀`. -/
+@[nolint defsWithUnderscore]
 def linearAngularSol (α p₀ t : ℝ) : ℝ :=
   -Real.pi / 2 + 2 * Real.arctan (Real.tan ((p₀ + Real.pi / 2) / 2) * Real.exp (-2 * α * t))
 
@@ -328,6 +331,7 @@ theorem linearAngularSol_tendsto {α : ℝ} (hα : 0 < α) (p₀ : ℝ) :
   exact hlim.congr fun t ↦ (linearAngularSol_apply α p₀ t).symm
 
 /-- Exact closed-form radial trajectory `n(t) = n₀ * (cosh(2αt) - sin(p₀) * sinh(2αt))`. -/
+@[nolint defsWithUnderscore]
 def linearRadialSol (α n₀ p₀ t : ℝ) : ℝ :=
   n₀ * (Real.cosh (2 * α * t) - Real.sin p₀ * Real.sinh (2 * α * t))
 

@@ -41,6 +41,7 @@ open scoped Finset
 section PartialPermsCard
 
 /-- All partial permutations on `Fin m` of cardinality `s`. -/
+@[nolint defsWithUnderscore]
 def partialPermsCard (m s : ℕ) : Finset (Finset (Fin m × Fin m)) :=
   ((Finset.univ : Finset (Fin m × Fin m)).powersetCard s).filter fun S ↦
     (∀ p ∈ S, ∀ q ∈ S, p.1 = q.1 → p.2 = q.2) ∧
@@ -59,6 +60,7 @@ theorem partialPermsCard_def (m s : ℕ) : partialPermsCard m s =
   simp only [Finset.subset_univ, true_and]
 
 /-- Coordinatewise top-left embedding from `Fin m × Fin m` into `Fin n × Fin n` for `m ≤ n`. -/
+@[nolint defsWithUnderscore]
 def embedTopLeft {m n : ℕ} (hmn : m ≤ n) : (Fin m × Fin m) ↪ (Fin n × Fin n) where
   toFun p := (Fin.castLE hmn p.1, Fin.castLE hmn p.2)
   inj' _ _ h := Prod.ext (Fin.castLE_injective hmn (congrArg Prod.fst h))

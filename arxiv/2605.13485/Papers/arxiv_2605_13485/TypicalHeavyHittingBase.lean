@@ -48,10 +48,9 @@ used to prove joint non-vacuity.
 
 ## Source correspondence
 
-In `main.tex` (`\label{app:typical-heavy-hitting-tokenizers}`,
-lines 2158–2216):
-- `\label{assump:hh-delta-positive}`: `HasKthOrderMarkovKernel`, `IsDeltaPositiveKernel`.
-- `\label{eq:pmax-lower-delta}`: `wordTransitionProb`, `pMax`, `pow_le_pMax_of_isDeltaPositive`.
+In `main.tex` (Appendix B, lines 2158–2216):
+- Assumption 1 (`main.tex:2170-2176`): `HasKthOrderMarkovKernel`, `IsDeltaPositiveKernel`.
+- Eq. (6) (`main.tex:2209-2212`): `wordTransitionProb`, `pMax`, `pow_le_pMax_of_isDeltaPositive`.
 
 ## Formalization Notes
 
@@ -118,7 +117,7 @@ lemma HasKthOrderMarkovKernel.isKthOrderMarkov {Ω 𝒴 : Type*} [MeasurableSpac
     {P : ContextPredictor k 𝒴} (h : HasKthOrderMarkovKernel Y μ k P) :
     IsKthOrderMarkov Y μ k := h.1
 
-/-- Assumption `\label{assump:hh-delta-positive}` ($\delta$-positive $k$-th order Markov kernel):
+/-- Assumption 1 ($\delta$-positive $k$-th order Markov kernel):
 `0 < δ` and every transition probability `(P c y).toReal` is at least `δ`. -/
 def IsDeltaPositiveKernel {𝒴 : Type*} {k : ℕ} (P : ContextPredictor k 𝒴) (δ : ℝ) : Prop :=
   0 < δ ∧ ∀ (c : Fin k → 𝒴) (y : 𝒴), δ ≤ (P c y).toReal
@@ -225,7 +224,7 @@ lemma pMax_le_one {𝒴 : Type*} [Fintype 𝒴] [Nonempty 𝒴] {k : ℕ} (P : C
     (t : List 𝒴) : pMax P t ≤ 1 :=
   Finset.sup'_le _ _ fun c _ ↦ wordTransitionProb_le_one P t c
 
-/-- Lower bound `\label{eq:pmax-lower-delta}`: under `IsDeltaPositiveKernel P δ`, every string
+/-- Lower bound (Eq. (6)): under `IsDeltaPositiveKernel P δ`, every string
 `t` satisfies `δ ^ t.length ≤ pMax P t`. -/
 theorem pow_le_pMax_of_isDeltaPositive {𝒴 : Type*} [Fintype 𝒴] [Nonempty 𝒴] {k : ℕ}
     {P : ContextPredictor k 𝒴} {δ : ℝ} (hP : IsDeltaPositiveKernel P δ) (t : List 𝒴) :

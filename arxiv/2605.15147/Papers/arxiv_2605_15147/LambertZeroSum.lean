@@ -37,10 +37,12 @@ All definitions and theorems are proved under standard Lean axioms.
   $A = \{M - 1, M\} \subseteq [M]$ attaining minimum balanced Schur parameter $m = M - 1$.
 * `Papers.arxiv_2605_15147.largeIntervalThresholdM0`: the large-interval real parameter
   $m_0(r, b) = \frac{\ln r}{\ln(b / (2 \ln r)) + \ln \ln(b / (2 \ln r))}$.
-* `Papers.arxiv_2605_15147.largeInterval_unrounded_counterexample` and
-  `Papers.arxiv_2605_15147.exists_lt_pow_of_largeInterval`: concrete counterexample at
-  $(r, b) = (3, 7)$ to the unrounded inequality $m \le m_0$, together with the ceiling-rounded
-  analytic bound $(2m + 1)^r (r!)^{1/m} < b^r$ for some $1 \le m \le \lceil m_0 \rceil$.
+* `Papers.arxiv_2605_15147.largeInterval_unrounded_counterexample`,
+  `Papers.arxiv_2605_15147.largeInterval_unrounded_bound_counterexample`, and
+  `Papers.arxiv_2605_15147.exists_lt_pow_of_largeInterval`: concrete counterexamples at
+  $(r, b) = (3, 7)$ (where $m_0 < 1$) and $(r, b) = (20, 22)$ (where $1 < m_0 < 2$ yet the
+  Theorem 1.1 bound fails for all $1 \le m \le m_0$), together with the ceiling-rounded analytic
+  bound $(2m + 1)^r (r!)^{1/m} < b^r$ for some $1 \le m \le \lceil m_0 \rceil$.
 
 ## Source correspondence
 
@@ -58,11 +60,13 @@ All definitions and theorems are proved under standard Lean axioms.
 In the concluding paragraph of Section 5 (`arXiv:2605.15147`), for $r \ge 3$ and
 $b \ge 2 e \ln r$, the real quantity $m_0$ need not be $\ge 1$ (or an integer): at $r = 3$ and
 $b = 7 \ge 2 e \ln 3 \approx 5.973$, one has $m_0 \approx 0.841 < 1$, so no positive integer $m$
-satisfies $m \le m_0$ (`largeInterval_unrounded_counterexample`). Moreover, the displayed chain
-writes $(2m_0)^r$ in place of $(2m + 1)^r$ when passing from an integer parameter $m$ to $m_0$.
-Replacing $m \le m_0$ by $1 \le m \le \lceil m_0 \rceil$ restores the strict inequality
-$(2m + 1)^r (r!)^{1/m} < b^r$ for all $r \ge 3$ and $b \ge 2 e \ln r$
-(`exists_lt_pow_of_largeInterval`).
+satisfies $m \le m_0$ (`largeInterval_unrounded_counterexample`). Even when $m_0 > 1$, the
+displayed chain writes $(2m_0)^r$ in place of $(2m + 1)^r$ and treats $m_0$ as if it were an
+integer; at $r = 20$ and $b = 22 \ge 2 e \ln 20$, one has $1 < m_0 < 2$, yet for every integer
+$1 \le m \le m_0$ (namely $m = 1$), $(2m + 1)^r (r!)^{1/m} > b^r$
+(`largeInterval_unrounded_bound_counterexample`). Replacing $m \le m_0$ by
+$1 \le m \le \lceil m_0 \rceil$ restores the strict inequality $(2m + 1)^r (r!)^{1/m} < b^r$
+for all $r \ge 3$ and $b \ge 2 e \ln r$ (`exists_lt_pow_of_largeInterval`).
 -/
 
 public section
@@ -432,6 +436,7 @@ theorem not_hasBalancedSchurSolution_pair_sub_one_of_lt {M m : ℕ}
 
 /-- The large-interval threshold parameter
 `m_0(r, b) = log r / (log (b / (2 * log r)) + log (log (b / (2 * log r))))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def largeIntervalThresholdM0 (r : ℕ) (b : ℝ) : ℝ :=
   Real.log r /
     (Real.log (b / (2 * Real.log r)) + Real.log (Real.log (b / (2 * Real.log r))))
@@ -515,6 +520,114 @@ theorem largeInterval_unrounded_counterexample :
   rw [Fin.sum_univ_one] at hsum
   simp only [Finset.univ_eq_empty, Finset.sum_empty] at hsum
   omega
+
+/-- Concrete counterexample at `r = 20` and `b = 22` showing that even when `1 ≤ m_0`, the
+Theorem 1.1 bound `(2 * m + 1) ^ r * (r!) ^ (1 / m) < b ^ r` fails for every integer `1 ≤ m ≤ m_0`:
+here `2 * exp 1 * log 20 ≤ 22` and `1 < m_0 < 2`, so the only candidate is `m = 1`, for which
+`22 ^ 20 < 3 ^ 20 * 20!`. Thus rounding up to `⌈m_0⌉` is strictly necessary even in the `m_0 ≥ 1`
+regime. -/
+theorem largeInterval_unrounded_bound_counterexample :
+    (3 : ℕ) ≤ 20 ∧
+      2 * Real.exp 1 * Real.log (20 : ℕ) ≤ (22 : ℝ) ∧
+      1 < largeIntervalThresholdM0 20 22 ∧
+      largeIntervalThresholdM0 20 22 < 2 ∧
+      ∀ m : ℕ, 1 ≤ m → (m : ℝ) ≤ largeIntervalThresholdM0 20 22 →
+        (22 : ℝ) ^ 20 <
+          (2 * m + 1 : ℝ) ^ 20 * ((20 : ℕ).factorial : ℝ) ^ (1 / (m : ℝ)) := by
+  have hexp_gt : (2.7182818 : ℝ) < Real.exp 1 := by
+    have := Real.exp_one_gt_d9
+    linarith
+  have hexp_lt : Real.exp 1 < (2.72 : ℝ) := by
+    have := Real.exp_one_lt_d9
+    linarith
+  have hcast20 : ((20 : ℕ) : ℝ) = 20 := by norm_num
+  have hlog20_gt : (14 : ℝ) / 5 < Real.log 20 := by
+    have hpow : (Real.exp 1) ^ 14 < (20 : ℝ) ^ 5 := by
+      calc (Real.exp 1) ^ 14 < (2.72 : ℝ) ^ 14 :=
+            pow_lt_pow_left₀ hexp_lt (Real.exp_pos 1).le (by decide)
+        _ < (20 : ℝ) ^ 5 := by norm_num
+    rw [← Real.exp_nat_mul] at hpow
+    have hlog := Real.log_lt_log (Real.exp_pos _) hpow
+    rw [Real.log_exp, Real.log_pow] at hlog
+    norm_num at hlog
+    linarith
+  have hlog20_lt : Real.log 20 < 3 := by
+    have hpow : (20 : ℝ) < (Real.exp 1) ^ 3 := by
+      calc (20 : ℝ) < (2.7182818 : ℝ) ^ 3 := by norm_num
+        _ < (Real.exp 1) ^ 3 := pow_lt_pow_left₀ hexp_gt (by positivity) (by decide)
+    rw [← Real.exp_nat_mul] at hpow
+    have hlog := Real.log_lt_log (by positivity) hpow
+    rw [Real.log_exp] at hlog
+    norm_num at hlog
+    linarith
+  have hb_cond : 2 * Real.exp 1 * Real.log (20 : ℕ) ≤ (22 : ℝ) := by
+    rw [hcast20]
+    have hpos_exp : 0 < Real.exp 1 := Real.exp_pos 1
+    nlinarith
+  set x : ℝ := (22 : ℝ) / (2 * Real.log 20)
+  have hlog20_pos : 0 < Real.log 20 := by linarith
+  have hx_gt : (11 : ℝ) / 3 < x := by
+    dsimp only [x]
+    rw [lt_div_iff₀ (by positivity)]
+    linarith
+  have hx_lt4 : x < 4 := by
+    dsimp only [x]
+    rw [div_lt_iff₀ (by positivity)]
+    linarith
+  have hx_pos : 0 < x := by linarith
+  have hlogx_gt : (9 : ℝ) / 7 < Real.log x := by
+    have hpow : (Real.exp 1) ^ 9 < ((11 : ℝ) / 3) ^ 7 := by
+      calc (Real.exp 1) ^ 9 < (2.72 : ℝ) ^ 9 :=
+            pow_lt_pow_left₀ hexp_lt (Real.exp_pos 1).le (by decide)
+        _ < ((11 : ℝ) / 3) ^ 7 := by norm_num
+    rw [← Real.exp_nat_mul] at hpow
+    have hlog := Real.log_lt_log (Real.exp_pos _) hpow
+    rw [Real.log_exp, Real.log_pow] at hlog
+    have hlt_x : Real.log ((11 : ℝ) / 3) < Real.log x := Real.log_lt_log (by positivity) hx_gt
+    norm_num at hlog
+    linarith
+  have hlogx_lt : Real.log x < 7 / 5 := by
+    have hpow : (4 : ℝ) ^ 5 < (Real.exp 1) ^ 7 := by
+      calc (4 : ℝ) ^ 5 < (2.7182818 : ℝ) ^ 7 := by norm_num
+        _ < (Real.exp 1) ^ 7 := pow_lt_pow_left₀ hexp_gt (by positivity) (by decide)
+    rw [← Real.exp_nat_mul] at hpow
+    have hlog := Real.log_lt_log (by positivity) hpow
+    rw [Real.log_exp, Real.log_pow] at hlog
+    have hx_lt : Real.log x < Real.log 4 := Real.log_lt_log hx_pos hx_lt4
+    norm_num at hlog
+    linarith
+  have hloglogx_gt : (1 : ℝ) / 4 < Real.log (Real.log x) := by
+    have hpow : Real.exp 1 < ((9 : ℝ) / 7) ^ 4 := by
+      calc Real.exp 1 < (2.72 : ℝ) := hexp_lt
+        _ < ((9 : ℝ) / 7) ^ 4 := by norm_num
+    have hlog := Real.log_lt_log (Real.exp_pos _) hpow
+    rw [Real.log_exp, Real.log_pow] at hlog
+    have hlt_lx : Real.log ((9 : ℝ) / 7) < Real.log (Real.log x) :=
+      Real.log_lt_log (by positivity) hlogx_gt
+    norm_num at hlog
+    linarith
+  have hloglogx_lt : Real.log (Real.log x) < 2 / 5 := by
+    have hlogx_pos : 0 < Real.log x := by linarith
+    have h1 := Real.log_le_sub_one_of_pos hlogx_pos
+    linarith
+  have hden_pos : 0 < Real.log x + Real.log (Real.log x) := by linarith
+  have hm0_gt1 : 1 < largeIntervalThresholdM0 20 22 := by
+    rw [largeIntervalThresholdM0_def, hcast20]
+    change 1 < Real.log 20 / (Real.log x + Real.log (Real.log x))
+    rw [one_lt_div hden_pos]
+    linarith
+  have hm0_lt2 : largeIntervalThresholdM0 20 22 < 2 := by
+    rw [largeIntervalThresholdM0_def, hcast20]
+    change Real.log 20 / (Real.log x + Real.log (Real.log x)) < 2
+    rw [div_lt_iff₀ hden_pos]
+    linarith
+  refine ⟨by decide, hb_cond, hm0_gt1, hm0_lt2, fun m hm1 hm_le ↦ ?_⟩
+  have hm_lt2 : (m : ℝ) < 2 := lt_of_le_of_lt hm_le hm0_lt2
+  have hm_lt2_nat : m < 2 := by exact_mod_cast hm_lt2
+  have hm_eq1 : m = 1 := by omega
+  subst hm_eq1
+  simp only [Nat.cast_one, div_one, Real.rpow_one]
+  norm_num [Nat.factorial]
 
 private lemma two_mul_pow_le_succ_pow {r : ℕ} (hr : 1 ≤ r) :
     2 * (r : ℝ) ^ r ≤ (r + 1 : ℝ) ^ r := by

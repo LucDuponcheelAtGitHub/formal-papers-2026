@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thieu Khang Nguyen, Thu Huong Dang,
    Truong-Son Hy, "A Hybrid Matheuristic Framework for the Chinese Postman Problem with
-   Load-Dependent Costs", arXiv:2607.22542, https://arxiv.org/abs/2607.22542. Original paper
+   Load-Dependent Costs", arXiv:2607.22542v1, https://arxiv.org/abs/2607.22542. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 Formalization of the Ant Colony Optimization (ACO) metaheuristic for CPP-LC, corresponding to
 Section 4 of Thieu Khang Nguyen, Thu Huong Dang, and Truong-Son Hy,
 *"A Hybrid Matheuristic Framework for the Chinese Postman Problem with Load-Dependent Costs"*
-(`arXiv:2607.22542`, `main.tex`).
+(`arXiv:2607.22542v1`, `main.tex`).
 
 ## Main declarations
 
@@ -46,21 +46,23 @@ Section 4 of Thieu Khang Nguyen, Thu Huong Dang, and Truong-Son Hy,
 
 ## Source correspondence
 
-Anchored to `main.tex`, Section 4 (`\label{sec:aco}`,
-lines 548–643): state space `\mathcal{S}` (`AcoState`, `card_acoState`), transition
-probabilities `\eqref{eq:transitionProb}` (`acoUnvisited`, `acoTransitionWeight`,
+Anchored to `main.tex`, Section 4 (`main.tex:548-643`):
+state space `\mathcal{S}` (`AcoState`, `card_acoState`), transition
+probabilities Eq. (20) (`main.tex:561-563`; `acoUnvisited`, `acoTransitionWeight`,
 `acoTransitionProb`, `sum_acoTransitionProb_eq_one`), attractiveness
-`\eqref{eq:init-eta-1}`–`\eqref{eq:init-eta-2}` (`acoAttractiveness`), sampling
-`Algorithm \ref{algo:sampling}` (`acoSampleRoute`), pheromone update `\eqref{eq:pheromone-update}`
-(`acoPheromoneDeposit`, `acoPheromoneUpdate`), and `Algorithm \ref{algo:ACO}` (`acoRun`).
+Eqs. (21)–(22) (`main.tex:568-577`; `acoAttractiveness`), sampling
+Algorithm 6 (`main.tex:624-642`; `acoSampleRoute`), pheromone update Eq. (23) (`main.tex:581-584`;
+`acoPheromoneDeposit`, `acoPheromoneUpdate`), and Algorithm 5 (`main.tex:600-622`; `acoRun`).
 
 ## Formalization Notes
 
-None in this module; see `README.md#formalization-notes` for compiled source discrepancies in
-Sections 2.2–2.3.
+`acoTransitionProb` and `acoPheromoneDeposit` guard division by zero when total weight or route
+cost is nonpositive, and `acoSampleRoute` / `acoRun` parameterize the randomized ant selector
+(`choose`) and initial incumbent sequence (`initSeq`) explicitly. See
+`README.md#formalization-notes` for full details.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_22542
 
@@ -70,10 +72,12 @@ section StateSpace
 abbrev AcoState {V : Type*} (G : SimpleGraph V) := Option G.Dart
 
 /-- Start vertex associated with an ACO state (`I.depot` for `none`, `d.fst` for `some d`). -/
+@[expose]
 def acoStartVertex {V : Type*} {G : SimpleGraph V} (I : CppLcInstance G) : AcoState G → V
   | none => I.depot | some d => d.fst
 
 /-- End vertex associated with an ACO state (`I.depot` for `none`, `d.snd` for `some d`). -/
+@[expose]
 def acoEndVertex {V : Type*} {G : SimpleGraph V} (I : CppLcInstance G) : AcoState G → V
   | none => I.depot | some d => d.snd
 
@@ -112,6 +116,7 @@ noncomputable def acoAttractivenessRadicand (I : CppLcInstance G) (D : V → V �
       (I.curbWeight + I.totalDemand - I.demand d'.edge / 2) * I.len d'.edge
 
 /-- A priori ACO move attractiveness from `s` to `t` under distances `D` (`0` at `none`). -/
+@[expose]
 noncomputable def acoAttractiveness (I : CppLcInstance G) (D : V → V → ℝ) :
     AcoState G → AcoState G → ℝ
   | _, none => 0
@@ -136,7 +141,9 @@ lemma acoAttractiveness_none_some (I : CppLcInstance G) (D : V → V → ℝ) (d
 lemma acoAttractiveness_eq_sqrt_radicand (I : CppLcInstance G) (D : V → V → ℝ)
     (s t : AcoState G) :
     acoAttractiveness I D s t = Real.sqrt (acoAttractivenessRadicand I D s t) := by
-  cases s <;> cases t <;> simp [acoAttractiveness, acoAttractivenessRadicand]
+  cases s <;> cases t <;>
+    simp [acoAttractiveness_none_right I, acoAttractiveness_some_some I,
+      acoAttractiveness_none_some I, acoAttractivenessRadicand]
 
 /-- ACO move attractiveness is everywhere nonnegative. -/
 theorem acoAttractiveness_nonneg (I : CppLcInstance G) (D : V → V → ℝ) (s t : AcoState G) :
@@ -184,6 +191,7 @@ section TransitionProbabilities
 variable {V : Type*}
 
 /-- Set of unvisited directed edge states whose underlying edge is outside `visited`. -/
+@[expose]
 def acoUnvisited (G : SimpleGraph V) [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     (visited : Finset (Sym2 V)) : Finset (AcoState G) :=
   (Finset.univ.filter (fun d : G.Dart ↦ d.edge ∉ visited)).image some
@@ -230,6 +238,7 @@ lemma acoUnvisited_nonempty_of_ssubset (G : SimpleGraph V) [Fintype V] [Decidabl
 variable {G : SimpleGraph V} [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
 
 /-- Total transition weight `∑_{t' ∈ U(s)} τ_{st'} η_{st'}` normalizing `acoTransitionProb`. -/
+@[expose]
 noncomputable def acoTransitionWeight (τ η : AcoState G → AcoState G → ℝ)
     (visited : Finset (Sym2 V)) (s : AcoState G) : ℝ :=
   ∑ t' ∈ acoUnvisited G visited, τ s t' * η s t'
@@ -240,6 +249,7 @@ lemma acoTransitionWeight_def (τ η : AcoState G → AcoState G → ℝ)
 
 /-- Transition probability `p(t ∣ s)` over unvisited states, returning `0` outside
 `acoUnvisited G visited` or when total weight is nonpositive. -/
+@[expose]
 noncomputable def acoTransitionProb (τ η : AcoState G → AcoState G → ℝ)
     (visited : Finset (Sym2 V)) (s t : AcoState G) : ℝ :=
   if t ∈ acoUnvisited G visited ∧ 0 < acoTransitionWeight τ η visited s then
@@ -498,6 +508,7 @@ section PheromoneAndAlgorithm
 variable {V : Type*}
 
 /-- Predicate holding when transition `(s, t)` appears in the state path of `L` from `none`. -/
+@[expose]
 def acoEdgeUsed {G : SimpleGraph V} (L : List G.Dart) (s t : AcoState G) : Prop :=
   (s, t) ∈ List.zip (none :: L.map some) (L.map some)
 
@@ -541,6 +552,7 @@ theorem acoPheromoneDeposit_nonneg {G : SimpleGraph V} (I : CppLcInstance G) (D 
   · rw [acoPheromoneDeposit_of_not I D C h]
 
 /-- Updated pheromone matrix `(1 - ρ) τ_{st} + ∑_a Δτ^a_{st}`. -/
+@[expose]
 noncomputable def acoPheromoneUpdate {G : SimpleGraph V} (I : CppLcInstance G) (D : V → V → ℝ)
     (ρ C : ℝ) (ants : List (List G.Dart)) (τ : AcoState G → AcoState G → ℝ)
     (s t : AcoState G) : ℝ :=
@@ -1149,5 +1161,12 @@ theorem acoRun_triangleInstance :
   exact ⟨hout, hout ▸ dpCost_triangleCounterSeq, hout ▸ hlt⟩
 
 end TriangleEvaluation
+
+attribute [nolint defsWithUnderscore]
+  AcoState acoStartVertex acoEndVertex acoAttractivenessRadicand acoAttractiveness
+  acoUnvisited acoTransitionWeight acoTransitionProb acoSelectByThreshold acoRouletteChoose
+  acoSampleStep acoSampleRouteAux acoSampleRoute acoEdgeUsed acoPheromoneDeposit
+  acoPheromoneUpdate acoUpdateBest acoRunAux acoRunState acoRun triD01 triD10 triD12 triD21
+  triD02 triD20 triangleDartOrder triangleAltSeq
 
 end Papers.arxiv_2607_22542

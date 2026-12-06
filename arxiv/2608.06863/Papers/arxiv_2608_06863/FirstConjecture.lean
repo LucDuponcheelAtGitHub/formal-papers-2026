@@ -10,47 +10,49 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2608_06863.KleinBottleRealization
-public import PaperLib.AlgebraicTopology.SimplicialComplex.SurfaceTriangulation.Models
+public import Papers.arxiv_2608_06863.KleinBottleBridge
+
+import PaperLib.AlgebraicTopology.SimplicialComplex.SurfaceTriangulation.Models
+import Papers.arxiv_2608_06863.KleinBottleRealization
 
 /-!
 # Disproof of the First Chen–Lawrencenko Conjecture on the Klein Bottle
 
-Formalization of Section 4 (, Theorem 2 ) of
+Formalization of Section 4 (Theorem 2) of
 John M. Campbell, *On two conjectures on triangulations of 2-manifolds* (`arXiv:2608.06863`,
 `TriangulationsV274.tex` lines 386–523).
 
 ## Main declarations
 
 - `Papers.arxiv_2608_06863.faceCount_one_eq_three_mul_natCard_of_eulerChar_zero`
-  (`\eqref{ES3VS}`): $|E(S)| = 3 |V(S)|$ for any closed surface triangulation $S$ with
-  $\chi(S) = 0$.
+  (Eq. (24)): $|E(S)| = 3 |V(S)|$ for any closed surface triangulation $S$ with $\chi(S) = 0$.
 - `Papers.arxiv_2608_06863.seven_le_natCard_of_isClosedSurfaceTriangulation_eulerChar_zero`
-  (`\eqref{VSgeq7}`): $|V(S)| \geq 7$ when $\chi(S) = 0$.
+  (Eq. (26)): $|V(S)| \geq 7$ when $\chi(S) = 0$.
 - `Papers.arxiv_2608_06863.isCombinatoriallyOrientable_of_isClosedSurfaceTriangulation_seven`:
   every 7-vertex closed surface triangulation with $\chi = 0$ is combinatorially orientable.
-- `Papers.arxiv_2608_06863.kleinBottleMinVertices_eq_eight`: $V_{\min}(K) = 8$.
+- `Papers.arxiv_2608_06863.combinatorialKleinBottleMinVertices_eq_eight`,
+  `Papers.arxiv_2608_06863.kleinBottleMinVertices_eq_eight`: $V_{\min}(K) = 8$ for both
+  combinatorial and topological Klein bottle triangulations.
 - `Papers.arxiv_2608_06863.kleinBottle8Coloring`,
   `Papers.arxiv_2608_06863.isCyclicColoration_kleinBottle8Coloring`,
-  `Papers.arxiv_2608_06863.cyclicChromaticNumber_kleinBottle8_le_nine` (`\eqref{xiTleq9}`).
+  `Papers.arxiv_2608_06863.cyclicChromaticNumber_kleinBottle8_le_nine` (Eq. (27)).
 - `Papers.arxiv_2608_06863.card_fiber_le_two_of_isCyclicColoration_kleinBottle8`
-  (`\eqref{cardfiber}`), `Papers.arxiv_2608_06863.nine_le_cyclicChromaticNumber_kleinBottle8`
-  (`\eqref{kappasum}`), `Papers.arxiv_2608_06863.cyclicChromaticNumber_kleinBottle8_eq_nine`.
+  (Eq. (29)), `Papers.arxiv_2608_06863.nine_le_cyclicChromaticNumber_kleinBottle8`
+  (Eq. (30)), `Papers.arxiv_2608_06863.cyclicChromaticNumber_kleinBottle8_eq_nine`.
 - `Papers.arxiv_2608_06863.exists_minimal_kleinBottleTriangulation_counterexample`
-  (, Theorem 2): there exists a vertex-minimal triangulation $T$ of the
+  (Theorem 2): there exists a vertex-minimal triangulation $T$ of the
   Klein bottle with $|T| \cong [0, 1]^2 / {\sim}$, $|V(T)| = V_{\min}(K) = 8$, and $\xi(T) = 9$.
 
 ## Source correspondence
 
-- Section 4 (, `TriangulationsV274.tex` lines 386–523): all declarations in
-  this module.
+- Section 4 (`TriangulationsV274.tex` lines 386–523): all declarations in this module.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_06863
 
@@ -63,7 +65,7 @@ section MinimalVertexBound
 variable {ι κ : Type*}
 
 /-- For any closed surface triangulation $S$ with Euler characteristic $\chi(S) = 0$, the edge
-and vertex counts satisfy $|E(S)| = 3 |V(S)|$ (`\eqref{countpairs}`, `\eqref{ES3VS}`). -/
+and vertex counts satisfy $|E(S)| = 3 |V(S)|$ (Eq. (23), Eq. (24)). -/
 theorem faceCount_one_eq_three_mul_natCard_of_eulerChar_zero
     {K : AbstractSimplicialComplex ι}
     (hclosed : K.IsClosedSurfaceTriangulation) (hchi : K.eulerChar = 0) :
@@ -73,7 +75,7 @@ theorem faceCount_one_eq_three_mul_natCard_of_eulerChar_zero
   omega
 
 /-- Every closed surface triangulation $S$ with $\chi(S) = 0$ has at least $7$ vertices
-(`\eqref{binomialupper}`, `\eqref{VSgeq7}`). -/
+(Eq. (25), Eq. (26)). -/
 theorem seven_le_natCard_of_isClosedSurfaceTriangulation_eulerChar_zero
     {K : AbstractSimplicialComplex ι}
     (hclosed : K.IsClosedSurfaceTriangulation) (hchi : K.eulerChar = 0) :
@@ -1218,29 +1220,55 @@ theorem isCombinatoriallyOrientable_of_isClosedSurfaceTriangulation_seven
   exact (isCombinatoriallyOrientable_iff_of_simplicialEquiv eq0).mp
     ((isCombinatoriallyOrientable_iff_of_simplicialEquiv eq1).mp horient₁)
 
-/-- No $7$-vertex simplicial complex can triangulate the Klein bottle. -/
-theorem not_isKleinBottleTriangulation_of_natCard_eq_seven
+/-- No $7$-vertex simplicial complex satisfies the combinatorial Klein bottle conditions. -/
+theorem not_isCombinatorialKleinBottleTriangulation_of_natCard_eq_seven
     {K : AbstractSimplicialComplex ι} (hcard : Nat.card ι = 7) :
-    ¬ IsKleinBottleTriangulation K := fun ⟨hclosed, hnonorient, hchi⟩ ↦
+    ¬ IsCombinatorialKleinBottleTriangulation K := fun hkb ↦
+  let ⟨hclosed, hnonorient, hchi⟩ := isCombinatorialKleinBottleTriangulation_iff.mp hkb
   hnonorient (isCombinatoriallyOrientable_of_isClosedSurfaceTriangulation_seven hclosed hchi hcard)
 
-/-- Every combinatorial triangulation of the Klein bottle has at least $8$ vertices
+/-- No $7$-vertex simplicial complex can triangulate the Klein bottle
+(`IsKleinBottleTriangulation K`, i.e., `|K| ≃ₜ KleinBottleQuotient`). -/
+theorem not_isKleinBottleTriangulation_of_natCard_eq_seven
+    {K : AbstractSimplicialComplex ι} (hcard : Nat.card ι = 7) :
+    ¬ IsKleinBottleTriangulation K := fun hkb ↦
+  not_isCombinatorialKleinBottleTriangulation_of_natCard_eq_seven hcard hkb.toCombinatorial
+
+/-- Every combinatorial Klein bottle triangulation has at least $8$ vertices. -/
+theorem eight_le_natCard_of_isCombinatorialKleinBottleTriangulation
+    {K : AbstractSimplicialComplex ι} (hkb : IsCombinatorialKleinBottleTriangulation K) :
+    8 ≤ Nat.card ι := by
+  let ⟨hclosed, _, hchi⟩ := isCombinatorialKleinBottleTriangulation_iff.mp hkb
+  have h7 := seven_le_natCard_of_isClosedSurfaceTriangulation_eulerChar_zero hclosed hchi
+  have hne7 : Nat.card ι ≠ 7 := fun hcard ↦
+    not_isCombinatorialKleinBottleTriangulation_of_natCard_eq_seven hcard hkb
+  omega
+
+/-- Every topological triangulation of the Klein bottle has at least $8$ vertices
 (`TriangulationsV274.tex` lines 480–483). -/
 theorem eight_le_natCard_of_isKleinBottleTriangulation
     {K : AbstractSimplicialComplex ι} (hkb : IsKleinBottleTriangulation K) :
-    8 ≤ Nat.card ι := by
-  have h7 := seven_le_natCard_of_isClosedSurfaceTriangulation_eulerChar_zero hkb.1 hkb.2.2
-  have hne7 : Nat.card ι ≠ 7 := fun hcard ↦
-    not_isKleinBottleTriangulation_of_natCard_eq_seven hcard hkb
-  omega
+    8 ≤ Nat.card ι :=
+  eight_le_natCard_of_isCombinatorialKleinBottleTriangulation hkb.toCombinatorial
+
+/-- The minimum number of vertices of a combinatorial Klein bottle triangulation is $8$. -/
+theorem combinatorialKleinBottleMinVertices_eq_eight :
+    combinatorialKleinBottleMinVertices = 8 := by
+  rw [combinatorialKleinBottleMinVertices_def]
+  refine le_antisymm ?_ ?_
+  · refine Nat.sInf_le ⟨Fin 8, kleinBottle8,
+      isCombinatorialKleinBottleTriangulation_kleinBottle8, by simp⟩
+  · refine le_csInf ⟨8, Fin 8, kleinBottle8,
+      isCombinatorialKleinBottleTriangulation_kleinBottle8, by simp⟩ ?_
+    rintro n ⟨ι, K, hkb, rfl⟩
+    exact eight_le_natCard_of_isCombinatorialKleinBottleTriangulation hkb
 
 /-- The minimum number of vertices of a simplicial triangulation of the Klein bottle is
 $V_{\min}(K) = 8$ (`TriangulationsV274.tex` lines 450, 483). -/
 theorem kleinBottleMinVertices_eq_eight : kleinBottleMinVertices = 8 := by
   rw [kleinBottleMinVertices_def]
   refine le_antisymm ?_ ?_
-  · refine Nat.sInf_le ⟨Fin 8, kleinBottle8, isKleinBottleTriangulation_kleinBottle8, ?_⟩
-    simp
+  · refine Nat.sInf_le ⟨Fin 8, kleinBottle8, isKleinBottleTriangulation_kleinBottle8, by simp⟩
   · refine le_csInf ⟨8, Fin 8, kleinBottle8, isKleinBottleTriangulation_kleinBottle8, by simp⟩ ?_
     rintro n ⟨ι, K, hkb, rfl⟩
     exact eight_le_natCard_of_isKleinBottleTriangulation hkb
@@ -1252,7 +1280,8 @@ end MinimalVertexBound
 section CyclicChromaticKleinBottle8
 
 /-- Color assignment in $\mathbb{Z}/9\mathbb{Z}$ for the $16$ faces of Cervone's $8$-vertex
-Klein bottle triangulation `kleinBottle8` (`\eqref{xiTleq9}`, Figure 2). -/
+Klein bottle triangulation `kleinBottle8` (Eq. (27), Figure 2). -/
+@[nolint defsWithUnderscore]
 def kbColorOfFace (σ : Finset (Fin 8)) : Fin 9 :=
   if σ = {0, 1, 2} ∨ σ = {3, 5, 7} then 0
   else if σ = {0, 1, 3} ∨ σ = {2, 5, 6} then 1
@@ -1264,7 +1293,8 @@ def kbColorOfFace (σ : Finset (Fin 8)) : Fin 9 :=
   else if σ = {4, 5, 6} then 7
   else 8
 
-/-- An explicit $9$-color cyclic coloration of `kleinBottle8` (`\eqref{xiTleq9}`, Figure 2). -/
+/-- An explicit $9$-color cyclic coloration of `kleinBottle8` (Eq. (27), Figure 2). -/
+@[nolint defsWithUnderscore]
 def kleinBottle8Coloring (σ : Face2 kleinBottle8) : Fin 9 :=
   kbColorOfFace σ.1
 
@@ -1314,14 +1344,14 @@ theorem isCyclicColoration_kleinBottle8Coloring :
     rw [h1', h2', h3'] at hall
     simp at hall
 
-/-- The cyclic chromatic number of `kleinBottle8` satisfies $\xi(T) \leq 9$ (`\eqref{xiTleq9}`). -/
+/-- The cyclic chromatic number of `kleinBottle8` satisfies $\xi(T) \leq 9$ (Eq. (27)). -/
 theorem cyclicChromaticNumber_kleinBottle8_le_nine :
     cyclicChromaticNumber kleinBottle8 ≤ 9 :=
   (cyclicChromaticNumber_le_iff kleinBottle8 9).mpr
     ⟨kleinBottle8Coloring, isCyclicColoration_kleinBottle8Coloring⟩
 
 /-- In any cyclic coloration of `kleinBottle8`, each color class contains at most $2$ faces
-(`\eqref{cardfiber}`). -/
+(Eq. (29)). -/
 theorem card_fiber_le_two_of_isCyclicColoration_kleinBottle8 {α : Type*}
     {c : Face2 kleinBottle8 → α} (hc : IsCyclicColoration kleinBottle8 c) (a : α) :
     {σ : Face2 kleinBottle8 | c σ = a}.ncard ≤ 2 := by
@@ -1368,7 +1398,7 @@ private lemma not_disjoint_face125 (σ : Face2 kleinBottle8) : ¬ Disjoint face1
   rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl <;> decide
 
-/-- Any cyclic coloration of `kleinBottle8` requires at least $9$ colors (`\eqref{kappasum}`). -/
+/-- Any cyclic coloration of `kleinBottle8` requires at least $9$ colors (Eq. (30)). -/
 theorem nine_le_cyclicChromaticNumber_kleinBottle8 :
     9 ≤ cyclicChromaticNumber kleinBottle8 := by
   rw [le_cyclicChromaticNumber_iff]

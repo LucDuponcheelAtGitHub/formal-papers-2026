@@ -28,8 +28,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 /-!
 # Semicontinuous Envelopes of Suprema and Infima of Viscosity Sub- and Supersolutions
 
-Formalization of Appendix Lemma A.2 (`\label{lem:strictmax}`) and Lemma 3.1
-(`\label{lem:supsubissub}`) of Fejne (`arXiv:2609.11311`), showing that the upper
+Formalization of Appendix Lemma A.2 and Lemma 3.1
+of Fejne (`arXiv:2609.11311`), showing that the upper
 semicontinuous envelope $u^*$ of a pointwise supremum of viscosity subsolutions is a viscosity
 subsolution, and dually that $v_*$ for an infimum of viscosity supersolutions is a viscosity
 supersolution.
@@ -37,12 +37,11 @@ supersolution.
 ## Main declarations
 
 * `pointwiseSupFun`, `pointwiseInfFun`: pointwise supremum and infimum of a family of functions.
-* `exists_strict_max_seq`: Appendix Lemma A.2 (`\label{lem:strictmax}`).
-* `isViscositySubsol_uscEnv_sSup`, `isViscositySupersol_lscEnv_sInf`: Lemma 3.1
-  (`\label{lem:supsubissub}`).
+* `exists_strict_max_seq`: Appendix Lemma A.2.
+* `isViscositySubsol_uscEnv_sSup`, `isViscositySupersol_lscEnv_sInf`: Lemma 3.1.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -55,12 +54,14 @@ section PointwiseSupInf
 
 variable {n : ℕ}
 
-/-- Pointwise supremum $u(x, t) = \sup_{w \in \mathcal{A}} w(x, t)$ (`\eqref{eq:sup_u}`). -/
+/-- Pointwise supremum $u(x, t) = \sup_{w \in \mathcal{A}} w(x, t)$ (Eq. (3.1)). -/
+@[expose, nolint defsWithUnderscore]
 def pointwiseSupFun (A : Set (EuclideanSpace ℝ (Fin n) × ℝ → ℝ))
     (p : EuclideanSpace ℝ (Fin n) × ℝ) : ℝ :=
   sSup {val : ℝ | ∃ w ∈ A, w p = val}
 
-/-- Pointwise infimum $v(x, t) = \inf_{w \in \mathcal{A}} w(x, t)$ (`\eqref{eq:sup_u}`). -/
+/-- Pointwise infimum $v(x, t) = \inf_{w \in \mathcal{A}} w(x, t)$ (Eq. (3.1)). -/
+@[expose, nolint defsWithUnderscore]
 def pointwiseInfFun (A : Set (EuclideanSpace ℝ (Fin n) × ℝ → ℝ))
     (p : EuclideanSpace ℝ (Fin n) × ℝ) : ℝ :=
   sInf {val : ℝ | ∃ w ∈ A, w p = val}
@@ -173,20 +174,31 @@ section StrictMaxAndStability
 
 variable {n : ℕ}
 
-/-- Appendix Lemma A.2 (`\label{lem:strictmax}`): If $\varphi \in C^1(N \times I)$ touches
+private lemma uscEnv_eq_uscEnvelopeOn_inter_open
+    {Ω B : Set (EuclideanSpace ℝ (Fin n) × ℝ)} (hB : IsOpen B)
+    (u : EuclideanSpace ℝ (Fin n) × ℝ → ℝ)
+    {p : EuclideanSpace ℝ (Fin n) × ℝ} (hp : p ∈ B) :
+    uscEnv Ω u p = PDE.uscEnvelopeOn (parabolicDomain Ω ∩ B) u p := by
+  rw [uscEnv_def, PDE.uscEnvelopeOn_def,
+    ← nhdsWithin_inter_of_mem (mem_nhdsWithin_of_mem_nhds (hB.mem_nhds hp)),
+    Set.inter_comm B (parabolicDomain Ω), ← PDE.uscEnvelopeOn_def]
+
+/-- Appendix Lemma A.2: If $\varphi \in C^1(N \times I)$ touches
 $u^* = \mathrm{uscEnv}_\Omega (\sup_{v \in \mathcal{A}} v)$ strictly from above at
-$(x_0, t_0) \in N \times I \subseteq \Omega$, then there exist a cylinder $Q_r(x_0, t_0)
-\subset\subset N \times I$, a sequence $(x_k, t_k) \in Q_r(x_0, t_0)$ converging to $(x_0, t_0)$,
-and functions $u_k \in \mathcal{A}$ attaining $\sup_{Q_r} (u_k - \varphi)$ at $(x_k, t_k)$ with
+$(x_0, t_0) \in N \times I \subseteq \Omega$ and $\mathcal{A}$ is uniformly bounded on compact
+subsets of $N \times I$, then there exist a cylinder $Q_r(x_0, t_0) \subset\subset N \times I$, a
+sequence $(x_k, t_k) \in Q_r(x_0, t_0)$ converging to $(x_0, t_0)$, and functions
+$u_k \in \mathcal{A}$ attaining $\sup_{Q_r} (u_k - \varphi)$ at $(x_k, t_k)$ with
 $u_k(x_k, t_k) \to u^*(x_0, t_0)$. -/
 theorem exists_strict_max_seq
     {Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)} (hopen : IsOpen Ω) (hbdd : Bornology.IsBounded Ω)
     {A : Set (EuclideanSpace ℝ (Fin n) × ℝ → ℝ)} (hA : A.Nonempty)
-    (hbddA : ∃ M : ℝ, ∀ v ∈ A, ∀ p ∈ parabolicDomain Ω, |v p| ≤ M)
-    (huscA : ∀ v ∈ A, UpperSemicontinuousOn v Ω)
-    {x₀ : EuclideanSpace ℝ (Fin n)} {t₀ : ℝ} (hΩ : (x₀, t₀) ∈ Ω)
+    {x₀ : EuclideanSpace ℝ (Fin n)} {t₀ : ℝ} (_hΩ : (x₀, t₀) ∈ Ω)
     {N : Set (EuclideanSpace ℝ (Fin n))} {I : Set ℝ}
     (hN : IsOpen N) (hI : IsOpen I) (hxI : (x₀, t₀) ∈ N ×ˢ I) (hsubΩ : N ×ˢ I ⊆ Ω)
+    (hbddA : ∀ K : Set (EuclideanSpace ℝ (Fin n) × ℝ),
+      IsCompact K → K ⊆ N ×ˢ I → ∃ M : ℝ, ∀ v ∈ A, ∀ p ∈ K, |v p| ≤ M)
+    (huscA : ∀ v ∈ A, UpperSemicontinuousOn v Ω)
     {φ : EuclideanSpace ℝ (Fin n) × ℝ → ℝ} (hφ : ContDiffOn ℝ 1 φ (N ×ˢ I))
     (heq : φ (x₀, t₀) = uscEnv Ω (pointwiseSupFun A) (x₀, t₀))
     (hstrict : ∀ p ∈ N ×ˢ I, p ≠ (x₀, t₀) →
@@ -202,19 +214,38 @@ theorem exists_strict_max_seq
           uk k p - φ p ≤ uk k (xk k, tk k) - φ (xk k, tk k)) ∧
         Tendsto (fun k ↦ uk k (xk k, tk k)) atTop
           (𝓝 (uscEnv Ω (pointwiseSupFun A) (x₀, t₀))) := by
-  obtain ⟨M, hM⟩ := hbddA
   let u := pointwiseSupFun A
   let uStar := uscEnv Ω u
-  have hu_bnd : ∀ p ∈ parabolicDomain Ω, |u p| ≤ M :=
-    fun p hp ↦ abs_pointwiseSupFun_le (hA := hA) hM hp
-  have huStar_usc : UpperSemicontinuousOn uStar (parabolicDomain Ω) :=
-    PDE.upperSemicontinuousOn_uscEnvelopeOn hu_bnd
-  have hp₀_slab : (x₀, t₀) ∈ parabolicDomain Ω := subset_parabolicDomain hopen hbdd hΩ
-  obtain ⟨r, hr, hcb⟩ := exists_closed_nbhdCyl_subset hN hI hxI
-  have hcl_sub_NI : closure (nbhdCyl x₀ t₀ r) ⊆ N ×ˢ I := by
-    rw [closure_nbhdCyl_eq x₀ t₀ hr]; exact hcb
-  have hcl_sub_slab : closure (nbhdCyl x₀ t₀ r) ⊆ parabolicDomain Ω :=
-    (hcl_sub_NI.trans hsubΩ).trans (subset_parabolicDomain hopen hbdd)
+  obtain ⟨r₁, hr₁, hcb₁⟩ := exists_closed_nbhdCyl_subset hN hI hxI
+  let r := r₁ / 2
+  have hr : 0 < r := half_pos hr₁
+  let U := nbhdCyl x₀ t₀ r₁
+  let K₁ := closure U
+  have hU_open : IsOpen U := isOpen_nbhdCyl x₀ t₀ r₁
+  have hK₁_comp : IsCompact K₁ := isCompact_closure_nbhdCyl x₀ t₀ hr₁
+  have hK₁_sub_NI : K₁ ⊆ N ×ˢ I := by
+    dsimp [K₁, U]; rw [closure_nbhdCyl_eq x₀ t₀ hr₁]; exact hcb₁
+  have hU_sub_NI : U ⊆ N ×ˢ I := subset_closure.trans hK₁_sub_NI
+  have hU_sub_slab : U ⊆ parabolicDomain Ω :=
+    (hU_sub_NI.trans hsubΩ).trans (subset_parabolicDomain hopen hbdd)
+  have hcl_sub_U : closure (nbhdCyl x₀ t₀ r) ⊆ U := by
+    rw [closure_nbhdCyl_eq x₀ t₀ hr]
+    rintro ⟨x, t⟩ ⟨hx, ht⟩
+    exact ⟨Metric.closedBall_subset_ball (half_lt_self hr₁) hx,
+      ⟨by dsimp [r] at ht; linarith [ht.1], by dsimp [r] at ht; linarith [ht.2]⟩⟩
+  have hcl_sub_NI : closure (nbhdCyl x₀ t₀ r) ⊆ N ×ˢ I := hcl_sub_U.trans hU_sub_NI
+  obtain ⟨M, hM⟩ := hbddA K₁ hK₁_comp hK₁_sub_NI
+  have hu_bnd_U : ∀ p ∈ U, |u p| ≤ M :=
+    fun p hp ↦ abs_pointwiseSupFun_le (hA := hA) hM (subset_closure hp)
+  have huStar_eq_U : ∀ p ∈ U, uStar p = PDE.uscEnvelopeOn U u p := fun p hp ↦ by
+    change uscEnv Ω u p = PDE.uscEnvelopeOn U u p
+    rw [uscEnv_eq_uscEnvelopeOn_inter_open hU_open u hp, Set.inter_eq_right.2 hU_sub_slab]
+  have huStar_usc_U : UpperSemicontinuousOn uStar U := by
+    intro p hp b hb
+    rw [huStar_eq_U p hp] at hb
+    exact ((PDE.upperSemicontinuousOn_uscEnvelopeOn hu_bnd_U p hp b hb).and
+      self_mem_nhdsWithin).mono fun q ⟨hq_lt, hqU⟩ ↦ by
+        change uStar q < b; rw [huStar_eq_U q hqU]; exact hq_lt
   -- Helper: strict negative upper bound for `uStar - φ` on `closure Q_r \ Q_ρ` for `0 < ρ < r`
   have hgap : ∀ {ρ : ℝ}, 0 < ρ → ρ < r →
       ∃ s > 0, ∀ p ∈ closure (nbhdCyl x₀ t₀ r) \ nbhdCyl x₀ t₀ ρ, uStar p - φ p ≤ -s := by
@@ -230,11 +261,11 @@ theorem exists_strict_max_seq
         rw [nbhdCyl_def] at hmem
         linarith [hmem.2.2]
     have hK_sub_NI : K_ann ⊆ N ×ˢ I := Set.sdiff_subset.trans hcl_sub_NI
-    have hK_sub_slab : K_ann ⊆ parabolicDomain Ω := Set.sdiff_subset.trans hcl_sub_slab
+    have hK_sub_U : K_ann ⊆ U := Set.sdiff_subset.trans hcl_sub_U
     have husc_ann : UpperSemicontinuousOn (fun p ↦ uStar p - φ p) K_ann := by
       have heq_fn : (fun p ↦ uStar p - φ p) = fun p ↦ uStar p + (-φ p) := by ext p; ring
       rw [heq_fn]
-      exact (huStar_usc.mono hK_sub_slab).add
+      exact (huStar_usc_U.mono hK_sub_U).add
         (hφ.continuousOn.mono hK_sub_NI).neg.upperSemicontinuousOn
     obtain ⟨p_max, hp_maxK, hmax⟩ := husc_ann.exists_isMaxOn hK_ne hK_comp
     have hp_ne : p_max ≠ (x₀, t₀) := fun h ↦
@@ -245,9 +276,10 @@ theorem exists_strict_max_seq
     have h1 : uStar p - φ p ≤ uStar p_max - φ p_max := hmax hp
     linarith
   obtain ⟨s₀, hs₀, hgap₀⟩ := hgap (half_pos hr) (half_lt_self hr)
-  -- Sequence `z_m ∈ parabolicDomain Ω` converging to `(x₀, t₀)` with `u (z_m) → uStar (x₀, t₀)`
-  obtain ⟨z_seq, hz_slab, hz_lim, hzu_lim⟩ :=
-    PDE.exists_seq_tendsto_uscEnvelopeOn hu_bnd hp₀_slab
+  -- Sequence `z_m ∈ U` converging to `(x₀, t₀)` with `u (z_m) → uStar (x₀, t₀)`
+  obtain ⟨z_seq, _, hz_lim, hzu_lim⟩ :=
+    PDE.exists_seq_tendsto_uscEnvelopeOn hu_bnd_U (mem_nbhdCyl_self x₀ t₀ hr₁)
+  rw [← huStar_eq_U (x₀, t₀) (mem_nbhdCyl_self x₀ t₀ hr₁)] at hzu_lim
   have hzφ_lim : Tendsto (fun m ↦ φ (z_seq m)) atTop (𝓝 (φ (x₀, t₀))) :=
     (hφ.continuousOn.continuousAt (hN.prod hI |>.mem_nhds hxI)).tendsto.comp hz_lim
   -- Choose `u_k ∈ A` and `p_k ∈ closure Q_r` maximizing `u_k - φ` on `closure Q_r`
@@ -295,9 +327,10 @@ theorem exists_strict_max_seq
     have hp_k_cyl : p_k ∈ nbhdCyl x₀ t₀ (r / 2) := by
       by_contra hnot_half
       have hle_ann := hgap₀ p_k ⟨hp_k_cl, hnot_half⟩
+      have hp_k_U : p_k ∈ U := hcl_sub_U hp_k_cl
       have hvk_le_uStar : v_k p_k ≤ uStar p_k :=
-        (le_pointwiseSupFun hM hv_kA (hcl_sub_slab hp_k_cl)).trans
-          (PDE.le_uscEnvelopeOn hu_bnd (hcl_sub_slab hp_k_cl))
+        ((le_pointwiseSupFun hM hv_kA (subset_closure hp_k_U)).trans
+          (PDE.le_uscEnvelopeOn hu_bnd_U hp_k_U)).trans_eq (huStar_eq_U p_k hp_k_U).symm
       have hη_le : η ≤ s₀ / 4 := min_le_left _ _
       linarith
     have hη_le2 : η ≤ 1 / ((k : ℝ) + 1) := min_le_right _ _
@@ -326,9 +359,10 @@ theorem exists_strict_max_seq
     have hpk_in_ρ : pk k ∈ nbhdCyl x₀ t₀ ρ := by
       by_contra hnot_ρ
       have hle_ann := hgap_ρ (pk k) ⟨subset_closure (hpk_cyl k), hnot_ρ⟩
+      have hpk_U : pk k ∈ U := hcl_sub_U (subset_closure (hpk_cyl k))
       have hvk_le_uStar : uk k (pk k) ≤ uStar (pk k) :=
-        (le_pointwiseSupFun hM (hukA k) (hcl_sub_slab (subset_closure (hpk_cyl k)))).trans
-          (PDE.le_uscEnvelopeOn hu_bnd (hcl_sub_slab (subset_closure (hpk_cyl k))))
+        ((le_pointwiseSupFun hM (hukA k) (subset_closure hpk_U)).trans
+          (PDE.le_uscEnvelopeOn hu_bnd_U hpk_U)).trans_eq (huStar_eq_U (pk k) hpk_U).symm
       have hlb := hpk_lb k
       linarith
     rw [nbhdCyl_def, Set.mem_prod, Metric.mem_ball, Set.mem_Ioo] at hpk_in_ρ
@@ -349,9 +383,10 @@ theorem exists_strict_max_seq
     · have hlb := hpk_lb k
       have h3_eq : (-3 : ℝ) * (1 / ((k : ℝ) + 1)) = -(3 / ((k : ℝ) + 1)) := by ring
       linarith
-    · have hvk_le_uStar : uk k (pk k) ≤ uStar (pk k) :=
-        (le_pointwiseSupFun hM (hukA k) (hcl_sub_slab (subset_closure (hpk_cyl k)))).trans
-          (PDE.le_uscEnvelopeOn hu_bnd (hcl_sub_slab (subset_closure (hpk_cyl k))))
+    · have hpk_U : pk k ∈ U := hcl_sub_U (subset_closure (hpk_cyl k))
+      have hvk_le_uStar : uk k (pk k) ≤ uStar (pk k) :=
+        ((le_pointwiseSupFun hM (hukA k) (subset_closure hpk_U)).trans
+          (PDE.le_uscEnvelopeOn hu_bnd_U hpk_U)).trans_eq (huStar_eq_U (pk k) hpk_U).symm
       have huStar_le_φ : uStar (pk k) ≤ φ (pk k) := by
         by_cases hpk0 : pk k = (x₀, t₀)
         · rw [hpk0, heq]
@@ -603,32 +638,96 @@ private lemma bdd_diffQuot_patchTestFun_in_cyl {α T₀ T : ℝ}
   exact ⟨⟨B, forall_mem_image.2 fun y hy ↦ (abs_le.1 (hB y hy)).2⟩,
     ⟨-B, forall_mem_image.2 fun y hy ↦ (abs_le.1 (hB y hy)).1⟩⟩
 
-/-- Lemma 3.1 (`\label{lem:supsubissub}`, subsolution part): Let $\mathcal{A}$ be a nonempty
-uniformly bounded family of viscosity subsolutions of
-$\partial_t u - (\mathcal{L}_\infty)^\alpha u = 0$ in $\Omega$ ($0 < \alpha \le 1$). Then the upper
-semicontinuous envelope $u^*$ of $u(x, t) = \sup_{w \in \mathcal{A}} w(x, t)$ is a viscosity
-subsolution in $\Omega$. -/
+/-- Lemma 3.1 (subsolution part): Let $\mathcal{A}$ be a nonempty
+family of viscosity subsolutions of $\partial_t u - (\mathcal{L}_\infty)^\alpha u = 0$ in
+$\Omega$ ($0 < \alpha \le 1$) satisfying a uniform sub-$\alpha$ growth bound on
+$\mathbb{R}^n \times [T_0, T]$. Then the upper semicontinuous envelope $u^*$ of
+$u(x, t) = \sup_{w \in \mathcal{A}} w(x, t)$ is a viscosity subsolution in $\Omega$. -/
 theorem isViscositySubsol_uscEnv_sSup {α : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1)
     {Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)} (hopen : IsOpen Ω) (hbdd : Bornology.IsBounded Ω)
     {A : Set (EuclideanSpace ℝ (Fin n) × ℝ → ℝ)} (hA : A.Nonempty)
-    (hbddA : ∃ M : ℝ, ∀ w ∈ A, ∀ p ∈ parabolicDomain Ω, |w p| ≤ M)
+    (hgrowthA : ∃ C > 0, ∃ β, 0 ≤ β ∧ β < α ∧
+      ∀ w ∈ A, ∀ x : EuclideanSpace ℝ (Fin n), ∀ t ∈ Set.Icc (timeInf Ω) (timeSup Ω),
+        |w (x, t)| ≤ C * (1 + ‖x‖ ^ β))
     (hsubA : ∀ w ∈ A, IsViscositySubsol α Ω 0 w) :
     IsViscositySubsol α Ω 0 (uscEnv Ω (pointwiseSupFun A)) := by
-  obtain ⟨M, hM⟩ := hbddA
+  obtain ⟨C, hC, β, hβ0, hβα, hgrA⟩ := hgrowthA
   let u := pointwiseSupFun A
   let uStar := uscEnv Ω u
-  have hu_bnd : ∀ p ∈ parabolicDomain Ω, |u p| ≤ M :=
-    fun p hp ↦ abs_pointwiseSupFun_le (hA := hA) hM hp
-  have huStar_bnd : ∀ p ∈ parabolicDomain Ω, |uStar p| ≤ M :=
-    fun p hp ↦ PDE.abs_uscEnvelopeOn_le hu_bnd hp
+  have hu_bnd_on_ball : ∀ R > 0, ∀ p ∈
+      parabolicDomain Ω ∩ (Metric.ball (0 : EuclideanSpace ℝ (Fin n)) R ×ˢ Set.univ),
+      |u p| ≤ C * (1 + R ^ β) := by
+    intro R hR p hp
+    refine abs_pointwiseSupFun_le (hA := hA) (fun w hw q hq ↦ ?_) hp
+    have hq_norm : ‖q.1‖ ≤ R := by
+      have h1 := Metric.mem_ball.1 hq.2.1
+      rw [dist_zero_right] at h1
+      exact h1.le
+    exact (hgrA w hw q.1 q.2 hq.1.2).trans (by gcongr)
+  have huStar_eq_ball : ∀ R : ℝ,
+      ∀ {p : EuclideanSpace ℝ (Fin n) × ℝ},
+        p ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin n)) R ×ˢ Set.univ →
+      uStar p = PDE.uscEnvelopeOn
+        (parabolicDomain Ω ∩ (Metric.ball (0 : EuclideanSpace ℝ (Fin n)) R ×ˢ Set.univ)) u p :=
+    fun R p hp ↦ uscEnv_eq_uscEnvelopeOn_inter_open (Metric.isOpen_ball.prod isOpen_univ) u hp
+  have huStar_usc_slab : UpperSemicontinuousOn uStar (parabolicDomain Ω) := by
+    intro p hp
+    let R := ‖p.1‖ + 1
+    have hR : 0 < R := by positivity
+    let B : Set (EuclideanSpace ℝ (Fin n) × ℝ) :=
+      Metric.ball (0 : EuclideanSpace ℝ (Fin n)) R ×ˢ Set.univ
+    have hpB : p ∈ B := ⟨by rw [Metric.mem_ball, dist_zero_right]; dsimp [R]; linarith, trivial⟩
+    have hnhds : 𝓝[parabolicDomain Ω ∩ B] p = 𝓝[parabolicDomain Ω] p := by
+      rw [Set.inter_comm]
+      exact nhdsWithin_inter_of_mem
+        (mem_nhdsWithin_of_mem_nhds ((Metric.isOpen_ball.prod isOpen_univ).mem_nhds hpB))
+    intro b hb
+    rw [huStar_eq_ball R hpB] at hb
+    have h1 : ∀ᶠ q in 𝓝[parabolicDomain Ω ∩ B] p, uStar q < b :=
+      ((PDE.upperSemicontinuousOn_uscEnvelopeOn (hu_bnd_on_ball R hR)
+        p ⟨hp, hpB⟩ b hb).and self_mem_nhdsWithin).mono fun q ⟨hq_lt, hqS⟩ ↦ by
+          rw [huStar_eq_ball R hqS.2]; exact hq_lt
+    rwa [hnhds] at h1
   have huStar_usc : UpperSemicontinuousOn uStar Ω :=
-    (PDE.upperSemicontinuousOn_uscEnvelopeOn hu_bnd).mono (subset_parabolicDomain hopen hbdd)
-  have huStar_gr : HasSubAlphaGrowth α (timeInf Ω) (timeSup Ω) uStar :=
-    hasSubAlphaGrowth_of_bdd hα0 fun x t ht ↦ huStar_bnd (x, t) ⟨trivial, ht⟩
+    huStar_usc_slab.mono (subset_parabolicDomain hopen hbdd)
+  have huStar_gr : HasSubAlphaGrowth α (timeInf Ω) (timeSup Ω) uStar := by
+    refine ⟨C * (1 + 2 ^ β), by positivity, β, hβ0, hβα, fun x t ht ↦ ?_⟩
+    let R := ‖x‖ + 1
+    have hR : 0 < R := by positivity
+    have hpB : (x, t) ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin n)) R ×ˢ Set.univ :=
+      ⟨by rw [Metric.mem_ball, dist_zero_right]; dsimp [R]; linarith, trivial⟩
+    have hle_env : |uStar (x, t)| ≤ C * (1 + (‖x‖ + 1) ^ β) := by
+      rw [huStar_eq_ball R hpB]
+      exact PDE.abs_uscEnvelopeOn_le (hu_bnd_on_ball R hR) ⟨⟨trivial, ht⟩, hpB⟩
+    have hpow_le : (‖x‖ + 1) ^ β ≤ 2 ^ β * (1 + ‖x‖ ^ β) := by
+      by_cases hx1 : ‖x‖ ≤ 1
+      · have h1 : (‖x‖ + 1) ^ β ≤ (2 : ℝ) ^ β :=
+          Real.rpow_le_rpow (by positivity) (by linarith) hβ0
+        have h2 : (2 : ℝ) ^ β ≤ 2 ^ β * (1 + ‖x‖ ^ β) :=
+          le_mul_of_one_le_right (by positivity) (by linarith [Real.rpow_nonneg (norm_nonneg x) β])
+        exact h1.trans h2
+      · push Not at hx1
+        have h1 : (‖x‖ + 1) ^ β ≤ (2 * ‖x‖) ^ β :=
+          Real.rpow_le_rpow (by positivity) (by linarith) hβ0
+        rw [Real.mul_rpow (by positivity) (norm_nonneg x)] at h1
+        exact h1.trans (mul_le_mul_of_nonneg_left (by linarith) (by positivity))
+    have hadd_le : 1 + (‖x‖ + 1) ^ β ≤ (1 + 2 ^ β) * (1 + ‖x‖ ^ β) := by
+      nlinarith [Real.rpow_nonneg (norm_nonneg x) β, show (0 : ℝ) ≤ 2 ^ β by positivity]
+    exact hle_env.trans ((mul_le_mul_of_nonneg_left hadd_le hC.le).trans_eq (by ring))
   refine isViscositySubsol_of_strict_touch hα0 hα1 hopen hbdd huStar_usc huStar_gr
     fun x₀ t₀ hΩ N I hN hI hxI hsubΩ φ hφ heq hstrict hSN ↦ ?_
+  have hbddA_loc : ∀ K : Set (EuclideanSpace ℝ (Fin n) × ℝ),
+      IsCompact K → K ⊆ N ×ˢ I → ∃ M : ℝ, ∀ w ∈ A, ∀ p ∈ K, |w p| ≤ M := by
+    intro K hK_comp hK_sub
+    obtain ⟨R, hR⟩ := hK_comp.isBounded.subset_closedBall (0 : EuclideanSpace ℝ (Fin n) × ℝ)
+    refine ⟨C * (1 + max R 0 ^ β), fun w hw p hp ↦ ?_⟩
+    have hp_norm : ‖p.1‖ ≤ max R 0 := by
+      have hd : ‖p.1‖ ≤ dist p 0 := by rw [dist_zero_right]; exact norm_fst_le p
+      exact hd.trans ((Metric.mem_closedBall.1 (hR hp)).trans (le_max_left R 0))
+    have hp_slab := (subset_parabolicDomain hopen hbdd (hsubΩ (hK_sub hp))).2
+    exact (hgrA w hw p.1 p.2 hp_slab).trans (by gcongr)
   obtain ⟨r, hr, hcl_sub_NI, xk, tk, uk, hpk_cyl, hxk_lim, htk_lim, hukA, hpk_max, huk_lim⟩ :=
-    exists_strict_max_seq hopen hbdd hA ⟨M, hM⟩ (fun w hw ↦ (hsubA w hw).1) hΩ hN hI hxI hsubΩ
+    exists_strict_max_seq hopen hbdd hA hΩ hN hI hxI hsubΩ hbddA_loc (fun w hw ↦ (hsubA w hw).1)
       hφ heq hstrict
   let R_r := Metric.ball x₀ r
   let I_r := Set.Ioo (t₀ - r) (t₀ + r)
@@ -649,13 +748,12 @@ theorem isViscositySubsol_uscEnv_sSup {α : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 
     ((continuousOn_deriv_snd_of_contDiffOn hN hI hφ).continuousAt
       ((hN.prod hI).mem_nhds hxI)).tendsto.comp hpk_lim
   have husc_lap := upperSemicontinuousOn_nonlocalInfLap_patchTestFun hα0 hα1 huStar_gr
-    ((PDE.upperSemicontinuousOn_uscEnvelopeOn hu_bnd).mono
-      (Set.prod_mono_right Set.Ioo_subset_Icc_self))
+    (huStar_usc_slab.mono (Set.prod_mono_right Set.Ioo_subset_Icc_self))
     Metric.isOpen_ball isOpen_Ioo
     (hRI_sub_Ω.trans ((subset_spatialProj_prod_Ioo hopen hbdd).trans
       (Set.prod_mono_left (Set.subset_univ _))))
     ((isCompact_closure_nbhdCyl x₀ t₀ hr).isBounded.subset subset_closure)
-    (hφ.mono hcl_sub_NI)
+    (hφ.mono hRI_sub_NI) (hφ.mono hcl_sub_NI).continuousOn
   refine le_of_forall_pos_le_add fun ε hε ↦ ?_
   have hr2_pos : 0 < (r / 2) ^ α := Real.rpow_pos_of_pos (half_pos hr) α
   have hev_pk : ∀ᶠ k in atTop, (xk k, tk k) ∈ nbhdCyl x₀ t₀ (r / 2) :=
@@ -716,8 +814,16 @@ theorem isViscositySubsol_uscEnv_sSup {α : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 
     · have hyRI : (y, tk k) ∉ R_r ×ˢ I_r := fun h ↦ hyR h.1
       rw [patchTestFun_of_notMem hyRI, patchTestFun_of_notMem hyRI, h0_ψk, h0_uStar]
       have hy_slab : (y, tk k) ∈ parabolicDomain Ω := ⟨trivial, htk_slab⟩
-      have huk_le_uStar : uk k (y, tk k) ≤ uStar (y, tk k) :=
-        (le_pointwiseSupFun hM (hukA k) hy_slab).trans (PDE.le_uscEnvelopeOn hu_bnd hy_slab)
+      have huk_le_u : uk k (y, tk k) ≤ u (y, tk k) :=
+        le_pointwiseSupFun (s := {(y, tk k)}) (fun w hw _ hq ↦ hq ▸ hgrA w hw y (tk k) htk_slab)
+          (hukA k) rfl
+      have hu_le_uStar : u (y, tk k) ≤ uStar (y, tk k) := by
+        let R := ‖y‖ + 1
+        have hpB : (y, tk k) ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin n)) R ×ˢ Set.univ :=
+          ⟨by rw [Metric.mem_ball, dist_zero_right]; dsimp [R]; linarith, trivial⟩
+        exact (PDE.le_uscEnvelopeOn (hu_bnd_on_ball R (by positivity))
+          ⟨hy_slab, hpB⟩).trans_eq (huStar_eq_ball R hpB).symm
+      have huk_le_uStar : uk k (y, tk k) ≤ uStar (y, tk k) := huk_le_u.trans hu_le_uStar
       have hdist_ge : r / 2 ≤ ‖xk k - y‖ := by
         have hx_half : dist (xk k) x₀ < r / 2 := hpk_half.1
         have hy_out : r ≤ dist y x₀ := by
@@ -750,30 +856,34 @@ theorem isViscositySubsol_uscEnv_sSup {α : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 
     hbnd_R_0.2 hSN
   linarith
 
-/-- Lemma 3.1 (`\label{lem:supsubissub}`, supersolution part): Let $\mathcal{A}$ be a nonempty
-uniformly bounded family of viscosity supersolutions of
-$\partial_t v - (\mathcal{L}_\infty)^\alpha v = 0$ in $\Omega$ ($0 < \alpha \le 1$). Then the lower
-semicontinuous envelope $v_*$ of $v(x, t) = \inf_{w \in \mathcal{A}} w(x, t)$ is a viscosity
-supersolution in $\Omega$. -/
+/-- Lemma 3.1 (supersolution part): Let $\mathcal{A}$ be a nonempty
+family of viscosity supersolutions of $\partial_t v - (\mathcal{L}_\infty)^\alpha v = 0$ in
+$\Omega$ ($0 < \alpha \le 1$) satisfying a uniform sub-$\alpha$ growth bound on
+$\mathbb{R}^n \times [T_0, T]$. Then the lower semicontinuous envelope $v_*$ of
+$v(x, t) = \inf_{w \in \mathcal{A}} w(x, t)$ is a viscosity supersolution in $\Omega$. -/
 theorem isViscositySupersol_lscEnv_sInf {α : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1)
     {Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)} (hopen : IsOpen Ω) (hbdd : Bornology.IsBounded Ω)
     {A : Set (EuclideanSpace ℝ (Fin n) × ℝ → ℝ)} (hA : A.Nonempty)
-    (hbddA : ∃ M : ℝ, ∀ w ∈ A, ∀ p ∈ parabolicDomain Ω, |w p| ≤ M)
+    (hgrowthA : ∃ C > 0, ∃ β, 0 ≤ β ∧ β < α ∧
+      ∀ w ∈ A, ∀ x : EuclideanSpace ℝ (Fin n), ∀ t ∈ Set.Icc (timeInf Ω) (timeSup Ω),
+        |w (x, t)| ≤ C * (1 + ‖x‖ ^ β))
     (hsupA : ∀ w ∈ A, IsViscositySupersol α Ω 0 w) :
     IsViscositySupersol α Ω 0 (lscEnv Ω (pointwiseInfFun A)) := by
-  obtain ⟨M, hM⟩ := hbddA
+  obtain ⟨C, hC, β, hβ0, hβα, hgrA⟩ := hgrowthA
   let negA : Set (EuclideanSpace ℝ (Fin n) × ℝ → ℝ) := (fun w ↦ -w) '' A
   have hnegA : negA.Nonempty := hA.image _
-  have hbdd_negA : ∃ M : ℝ, ∀ u ∈ negA, ∀ p ∈ parabolicDomain Ω, |u p| ≤ M := by
-    refine ⟨M, ?_⟩
-    rintro _ ⟨w, hw, rfl⟩ p hp
-    simpa [abs_neg] using hM w hw p hp
+  have hgrowth_negA : ∃ C > 0, ∃ β, 0 ≤ β ∧ β < α ∧
+      ∀ u ∈ negA, ∀ x : EuclideanSpace ℝ (Fin n), ∀ t ∈ Set.Icc (timeInf Ω) (timeSup Ω),
+        |u (x, t)| ≤ C * (1 + ‖x‖ ^ β) := by
+    refine ⟨C, hC, β, hβ0, hβα, ?_⟩
+    rintro _ ⟨w, hw, rfl⟩ x t ht
+    simpa [abs_neg] using hgrA w hw x t ht
   have hsub_negA : ∀ u ∈ negA, IsViscositySubsol α Ω 0 u := by
     rintro _ ⟨w, hw, rfl⟩
     have h1 := hsupA w hw
     rw [isViscositySupersol_def, neg_zero] at h1
     exact h1
-  have hsub := isViscositySubsol_uscEnv_sSup hα0 hα1 hopen hbdd hnegA hbdd_negA hsub_negA
+  have hsub := isViscositySubsol_uscEnv_sSup hα0 hα1 hopen hbdd hnegA hgrowth_negA hsub_negA
   have heq_fn : -lscEnv Ω (pointwiseInfFun A) = uscEnv Ω (pointwiseSupFun negA) := by
     ext p
     have h1 : -pointwiseInfFun A = pointwiseSupFun negA := by

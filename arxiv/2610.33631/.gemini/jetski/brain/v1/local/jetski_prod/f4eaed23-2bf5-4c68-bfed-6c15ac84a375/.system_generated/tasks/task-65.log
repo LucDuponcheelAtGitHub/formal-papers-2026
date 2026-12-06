@@ -1,0 +1,288 @@
+✔ [7335/7463] Built TauCeti.Topology.UniformSpace.Ascoli (4.0s)
+✔ [7343/7469] Built TauCeti.Algebra.Group.Hom.Lift (2.2s)
+✔ [7346/7469] Built TauCeti.Algebra.Polynomial.BigOperators (4.0s)
+✔ [7351/7469] Built TauCeti.Algebra.Polynomial.Taylor (5.5s)
+✔ [7354/7475] Built TauCeti.Algebra.Polynomial.CriticalValues (5.9s)
+✔ [7356/7475] Built TauCeti.Analysis.Normed.Group.LocallyBounded (5.4s)
+✔ [7358/7475] Built TauCeti.Algebra.Order.Floor.Ring (5.3s)
+✔ [7364/7475] Built TauCeti.Analysis.Calculus.DSlope.Basic (5.0s)
+✔ [7377/7479] Built TauCeti.Algebra.Polynomial.Degree.Operations (4.6s)
+✔ [7397/7517] Built PaperLib.Dynamics.Complex.Multiplier.Defs (7.1s)
+✔ [7399/7517] Built TauCeti.Analysis.Complex.UnitDisc.Basic (6.6s)
+✔ [7443/7553] Built TauCeti.RingTheory.MvPolynomial.Rescale (4.6s)
+✔ [7491/7629] Built TauCeti.Analysis.Complex.Basic (8.1s)
+✔ [7501/7639] Built TauCeti.RingTheory.Polynomial.GaussLemma (4.4s)
+✔ [7585/7723] Built TauCeti.Algebra.Group.Hom.Instances (3.9s)
+✔ [7679/7809] Built PaperLib.Dynamics.Polynomial.IterateTaylorCongruence (8.0s)
+✔ [7715/7831] Built TauCeti.RingTheory.PowerBasis (5.9s)
+✔ [7810/7923] Built TauCeti.Algebra.Polynomial.Decomposition (5.9s)
+✔ [7816/7931] Built TauCeti.RingTheory.Polynomial.RootEnumeration (6.8s)
+✔ [7823/7931] Built TauCeti.Algebra.Polynomial.Reverse (7.4s)
+✔ [7827/7939] Built TauCeti.Algebra.Polynomial.Normalize (4.3s)
+✔ [7829/7939] Built TauCeti.RingTheory.Polynomial.Primitive (4.3s)
+✔ [7835/7957] Built TauCeti.RingTheory.Algebraic.Denominator (4.5s)
+✔ [7851/7973] Built TauCeti.Topology.ContinuousMap.Ascoli (8.0s)
+✔ [7869/7993] Built TauCeti.Analysis.Complex.Conformal.PseudoHyperbolic (5.0s)
+✔ [7879/7993] Built TauCeti.Analysis.SpecificLimits.SqLeMulDoubling (5.1s)
+✔ [7880/7993] Built TauCeti.Analysis.Complex.Conformal.NormalFamilies (8.8s)
+✔ [7882/7993] Built TauCeti.LinearAlgebra.Matrix.Block (5.2s)
+✔ [7885/7993] Built TauCeti.RingTheory.Polynomial.Resultant.Basic (8.3s)
+✔ [7889/8001] Built TauCeti.RingTheory.RootsOfUnity.Basic (6.4s)
+✔ [7899/8021] Built TauCeti.Analysis.SpecialFunctions.Sqrt (14s)
+✔ [7923/8039] Built TauCeti.RingTheory.MvPolynomial.WeightedHomogeneous (8.4s)
+✔ [7931/8043] Built TauCeti.NumberTheory.NumberField.RingOfIntegers.Basic (6.1s)
+✔ [7934/8047] Built TauCeti.FieldTheory.IntermediateField.Adjoin.Inv (4.3s)
+✔ [7939/8055] Built TauCeti.Analysis.Complex.Conformal.Montel.Precompact (4.7s)
+✔ [7941/8055] Built TauCeti.RingTheory.Polynomial.GaussNorm (5.2s)
+✔ [7943/8055] Built TauCeti.RingTheory.Polynomial.CyclicInvariants.Basic (4.0s)
+✔ [7944/8059] Built PaperLib.Dynamics.Polynomial.CompositionRigidity (8.7s)
+✔ [7946/8059] Built TauCeti.NumberTheory.NumberField.InfinitePlace.Roots (5.9s)
+✔ [7950/8059] Built TauCeti.NumberTheory.NumberField.InfinitePlace.Basic (8.4s)
+✔ [7954/8059] Built TauCeti.FieldTheory.Minpoly.Primitive (6.9s)
+✔ [7955/8059] Built TauCeti.Analysis.Complex.Conformal.Moebius (6.6s)
+✔ [7959/8059] Built TauCeti.RingTheory.MvPolynomial.Initial.Weight (5.7s)
+✔ [7961/8061] Built PaperLib.NumberTheory.Analytic.FareyArcs.Defs (7.9s)
+✔ [7962/8061] Built TauCeti.Analysis.SpecialFunctions.Pow.Real (8.5s)
+✔ [7967/8065] Built TauCeti.LinearAlgebra.Matrix.PosSemidef (9.0s)
+✔ [7969/8065] Built TauCeti.Analysis.Calculus.FDeriv.ConstantDirection (8.6s)
+✔ [7973/8065] Built TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus (10s)
+✔ [7975/8069] Built TauCeti.NumberTheory.NumberField.AdjoinPair (8.0s)
+✔ [7981/8073] Built TauCeti.Analysis.Complex.Conformal.Montel.Basic (9.9s)
+✔ [7983/8079] Built TauCeti.Analysis.Complex.Conformal.UnitDisc.Automorphism.Basic (7.9s)
+✔ [7985/8079] Built TauCeti.FieldTheory.IntermediateField.Map (9.9s)
+✔ [7989/8085] Built TauCeti.Analysis.Complex.Conformal.SchwarzPick.Basic (8.7s)
+✔ [7993/8085] Built TauCeti.NumberTheory.NumberField.InfinitePlace.Mult (10s)
+✔ [7994/8085] Built TauCeti.NumberTheory.Height.MahlerMeasure (10s)
+✔ [7997/8085] Built TauCeti.NumberTheory.Height.Affine (12s)
+✔ [8001/8097] Built TauCeti.RingTheory.MvPolynomial.Homogeneous (8.8s)
+✔ [8005/8097] Built TauCeti.Analysis.Matrix.PosSemidef.Basic (7.8s)
+✔ [8006/8105] Built Papers.arxiv_2610_33631.Defs (21s)
+✔ [8008/8105] Built PaperLib.Dynamics.Polynomial.PostcriticallyFinite (15s)
+✔ [8011/8113] Built TauCeti.Analysis.Complex.Conformal.SchwarzPick.Isometry (7.5s)
+✔ [8013/8113] Built TauCeti.Data.ENNReal.Inv (8.3s)
+✔ [8015/8113] Built TauCeti.LinearAlgebra.Matrix.Module (5.9s)
+✔ [8018/8113] Built TauCeti.Analysis.Complex.Conformal.Vitali (9.6s)
+✔ [8020/8117] Built TauCeti.Analysis.Calculus.PeriodicDeriv (10s)
+✔ [8023/8117] Built TauCeti.Analysis.Complex.Conformal.SchwarzPick.Derivative (10s)
+✔ [8024/8117] Built PaperLib.NumberTheory.Analytic.FareyArcs.Basic (16s)
+✔ [8025/8117] Built TauCeti.Analysis.Calculus.FDeriv.Comp (7.7s)
+✔ [8030/8117] Built TauCeti.Analysis.Normed.Lp.PiLp (12s)
+✔ [8033/8131] Built TauCeti.RingTheory.Polynomial.Resultant.Discriminant (28s)
+✔ [8038/8139] Built PaperLib.Dynamics.Complex.Multiplier.Invariance (8.6s)
+✔ [8041/8139] Built TauCeti.NumberTheory.Height.NumberField (12s)
+✔ [8044/8145] Built TauCeti.MeasureTheory.Function.Lp.LinearIsometry (14s)
+✔ [8047/8145] Built TauCeti.Analysis.InnerProductSpace.Gram.Hadamard (9.3s)
+✔ [8049/8145] Built PaperLib.NumberTheory.Analytic.FareyArcs.ReciprocalSum (21s)
+✔ [8050/8145] Built TauCeti.Topology.Instances.AddCircle.UnitAddTorus (5.1s)
+✔ [8057/8147] Built TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure (8.3s)
+✔ [8058/8147] Built TauCeti.Analysis.Complex.Conformal.Hyperbolic.Distance (6.9s)
+✔ [8064/8155] Built TauCeti.MeasureTheory.Integral.Bochner.Star (5.4s)
+✔ [8074/8169] Built TauCeti.Analysis.SpecialFunctions.Exp.Bounds (7.8s)
+✔ [8113/8247] Built TauCeti.Algebra.Polynomial.Homogenize (14s)
+✔ [8121/8255] Built TauCeti.Analysis.Complex.Conformal.UnitDisc.Automorphism.Rotation (7.0s)
+✔ [8190/8303] Built TauCeti.Topology.Algebra.Module.Matrix (10s)
+✔ [8193/8311] Built TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear (6.6s)
+✔ [8197/8325] Built TauCeti.MeasureTheory.Function.LpSeminorm.ContinuousOn (5.4s)
+✔ [8199/8325] Built TauCeti.MeasureTheory.Integral.Circle.Haar (5.1s)
+✔ [8226/8339] Built PaperLib.Dynamics.Complex.Multiplier.Basin (6.6s)
+✔ [8229/8339] Built TauCeti.Analysis.SpecialFunctions.Pow.Bounds (14s)
+✔ [8233/8341] Built TauCeti.NumberTheory.Height.Absolute (8.5s)
+✔ [8234/8341] Built TauCeti.MeasureTheory.Measure.OpenPos (4.6s)
+✔ [8245/8359] Built TauCeti.Order.Preorder.Finite (3.2s)
+✔ [8253/8375] Built TauCeti.Analysis.Normed.Order.PositiveLinearMap (6.0s)
+✔ [8257/8389] Built TauCeti.LinearAlgebra.Matrix.Nonsingular.Inverse (5.1s)
+✔ [8272/8396] Built TauCeti.NumberTheory.Height.ProjectiveTuple (10s)
+✔ [8274/8396] Built TauCeti.Analysis.Complex.Conformal.UnitDisc.Automorphism.Classification (7.5s)
+✔ [8277/8396] Built TauCeti.NumberTheory.Height.FiniteOrder (9.6s)
+✔ [8280/8396] Built TauCeti.Analysis.Polynomial.L1Norm (8.2s)
+✔ [8282/8396] Built TauCeti.Analysis.Fourier.Continuous (6.9s)
+✔ [8284/8396] Built TauCeti.MeasureTheory.Function.AEEqOfIntegralContinuous (9.7s)
+✔ [8286/8396] Built TauCeti.Topology.Algebra.Module.Determinant (8.7s)
+✔ [8288/8396] Built TauCeti.Analysis.SpecialFunctions.JapaneseBracket.Peetre (8.7s)
+✔ [8290/8396] Built PaperLib.NumberTheory.Equidistribution.Basic (11s)
+✔ [8292/8396] Built TauCeti.MeasureTheory.Function.Lp.Basic (12s)
+✔ [8294/8396] Built TauCeti.Algebra.BigOperators.Finset.PartialSum (5.8s)
+✔ [8296/8396] Built TauCeti.MeasureTheory.Measure.MvPolynomialZeroLocus (6.4s)
+✔ [8298/8396] Built TauCeti.Analysis.Complex.Conformal.SchwarzPick.Rigidity (6.0s)
+✔ [8300/8396] Built TauCeti.LinearAlgebra.Matrix.Triangular (7.7s)
+✔ [8302/8396] Built TauCeti.Analysis.Complex.Conformal.UnitDisc.Automorphism.Group (7.3s)
+✔ [8304/8396] Built TauCeti.NumberTheory.Height.ScalarSum (7.4s)
+✔ [8306/8396] Built TauCeti.Data.Fin.Basic (10s)
+✔ [8308/8396] Built TauCeti.Analysis.Calculus.FDeriv.Equiv (6.0s)
+✔ [8310/8396] Built TauCeti.Analysis.Calculus.ContDiff.Bounds (12s)
+✔ [8312/8396] Built PaperLib.Analysis.MvPolynomial.TorusGelfond.Basic (10s)
+✔ [8314/8396] Built TauCeti.Logic.Equiv.Fin.Basic (4.1s)
+✔ [8316/8396] Built TauCeti.Analysis.Complex.Conformal.UnitDisc.Automorphism.Parametrization (6.2s)
+✔ [8318/8396] Built PaperLib.Analysis.Polynomial.Norm (14s)
+✔ [8320/8396] Built TauCeti.MeasureTheory.Function.Lp.Norm (12s)
+✔ [8322/8396] Built TauCeti.Analysis.SpecialFunctions.Exp.Deriv (5.7s)
+✔ [8324/8396] Built TauCeti.Analysis.Distribution.TemperateGrowth (7.0s)
+✔ [8326/8396] Built PaperLib.Analysis.MvPolynomial.TorusGelfond.MahlerMeasure (6.4s)
+✔ [8328/8396] Built TauCeti.Algebra.BigOperators.Fin (4.1s)
+✔ [8330/8396] Built TauCeti.Analysis.Complex.Conformal.SchwarzPick.FixedPoint (4.0s)
+✔ [8332/8396] Built TauCeti.MeasureTheory.Function.Lp.One (4.2s)
+✔ [8334/8396] Built TauCeti.Analysis.Fourier.Monomial (6.8s)
+✔ [8336/8396] Built PaperLib.Dynamics.Complex.BlaschkeProduct (6.2s)
+✔ [8338/8396] Built TauCeti.MeasureTheory.Function.Lp.PiLp (9.3s)
+✔ [8340/8396] Built TauCeti.LinearAlgebra.Matrix.ConfluentVandermonde (7.7s)
+✔ [8342/8396] Built PaperLib.NumberTheory.Height.Resultant (11s)
+✔ [8344/8396] Built TauCeti.MeasureTheory.Function.Lp.BoundedContinuous (7.0s)
+✔ [8346/8396] Built TauCeti.Analysis.Fourier.AddCircle (7.7s)
+✔ [8348/8396] Built TauCeti.Analysis.Fourier.Uniqueness (5.7s)
+✔ [8350/8396] Built TauCeti.Analysis.Distribution.TemperedDistribution.Lp (11s)
+✖ [8352/8396] Building Papers.arxiv_2610_33631.BlaschkeCyclotomic (16s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_33631/BlaschkeCyclotomic.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_33631/BlaschkeCyclotomic.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_33631/BlaschkeCyclotomic.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_33631/BlaschkeCyclotomic.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_33631/BlaschkeCyclotomic.setup.json --json
+error: Papers/arxiv_2610_33631/BlaschkeCyclotomic.lean:473:84: Unknown identifier `coeff_one_zero`
+error: Papers/arxiv_2610_33631/BlaschkeCyclotomic.lean:470:47: unsolved goals
+d : ℕ
+hd : 1 ≤ d
+A : ℤ
+hd0 : 0 ≠ d
+hsum : (∑ x ∈ Finset.Icc 1 (d - 1), if 0 = x then 1 else 0) = 0
+⊢ (AddMonoidAlgebra.coeff 1) 0 = 1
+✔ [8356/8396] Built PaperLib.NumberTheory.Height.CongruenceMahler (15s)
+✔ [8358/8396] Built TauCeti.Analysis.Fourier.LpSpace (3.5s)
+✔ [8360/8396] Built TauCeti.Analysis.Fourier.SineSeries (4.8s)
+✔ [8362/8396] Built TauCeti.Analysis.Fourier.FourierCoeffOn (5.3s)
+ℹ [8364/8396] Built PaperLib.Analysis.Fourier.RieszFourierEnergy (14s)
+info: PaperLib/Analysis/Fourier/RieszFourierEnergy.lean:956:27: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✖ [8366/8396] Building Papers.arxiv_2610_33631.ResidueTwoAndThree (19s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_33631/ResidueTwoAndThree.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_33631/ResidueTwoAndThree.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_33631/ResidueTwoAndThree.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_33631/ResidueTwoAndThree.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_33631/ResidueTwoAndThree.setup.json --json
+error: Papers/arxiv_2610_33631/ResidueTwoAndThree.lean:85:74: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ x ∈ ?s, if x = ?a then ?b x else 0
+in the target expression
+  P.coeff k = m * ∑ x ∈ P.support, (fun₀ | x => P.coeff x / m) k
+
+P : ℤ[X]
+m : ℤ
+h : ∀ (k : ℕ), m ∣ P.coeff k
+k : ℕ
+⊢ P.coeff k = m * ∑ x ∈ P.support, (fun₀ | x => P.coeff x / m) k
+error: Papers/arxiv_2610_33631/ResidueTwoAndThree.lean:779:25: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (?p - ?q).coeff ?n
+in the target expression
+  (fun₀ | 0 => 2) k - X.coeff k + (X ^ d).coeff k - (C (OfNat.ofNat 2) * X ^ (d + 1)).coeff k =
+    (((if k = 0 then 2 else 0) - if k = 1 then 1 else 0) + if k = d then 1 else 0) - 2 * if k = d + 1 then 1 else 0
+
+d : ℕ
+hd : 2 ≤ d
+P : ℤ[X]
+hmon : P.Monic
+hirr : Irreducible P
+hrec : IsReciprocal P
+hdeg : P.natDegree = d
+hres : P.resultant (2 - X + X ^ d - 2 * X ^ (d + 1)) = 0
+B_Z : ℤ[X] := 2 - X + X ^ d - 2 * X ^ (d + 1)
+L : ℤ[X]
+hBL : B_Z = P * L
+k : ℕ
+⊢ (fun₀ | 0 => 2) k - X.coeff k + (X ^ d).coeff k - (C (OfNat.ofNat 2) * X ^ (d + 1)).coeff k =
+    (((if k = 0 then 2 else 0) - if k = 1 then 1 else 0) + if k = d then 1 else 0) - 2 * if k = d + 1 then 1 else 0
+error: Papers/arxiv_2610_33631/ResidueTwoAndThree.lean:867:25: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (?p - ?q).coeff ?n
+in the target expression
+  (AddMonoidAlgebra.coeff 1) k + (C (OfNat.ofNat 2) * X).coeff k - (C (OfNat.ofNat 2) * X ^ d).coeff k -
+      (X ^ (d + 1)).coeff k =
+    (((if k = 0 then 1 else 0) + 2 * if k = 1 then 1 else 0) - 2 * if k = d then 1 else 0) - if k = d + 1 then 1 else 0
+
+d : ℕ
+hd : 2 ≤ d
+heven : Even d
+P : ℤ[X]
+hmon : P.Monic
+hirr : Irreducible P
+hrec : IsReciprocal P
+hdeg : P.natDegree = d
+hres : P.resultant (1 + 2 * X - 2 * X ^ d - X ^ (d + 1)) = 0
+A_Z : ℤ[X] := 1 + 2 * X - 2 * X ^ d - X ^ (d + 1)
+L : ℤ[X]
+hAL : A_Z = P * L
+k : ℕ
+⊢ (AddMonoidAlgebra.coeff 1) k + (C (OfNat.ofNat 2) * X).coeff k - (C (OfNat.ofNat 2) * X ^ d).coeff k -
+      (X ^ (d + 1)).coeff k =
+    (((if k = 0 then 1 else 0) + 2 * if k = 1 then 1 else 0) - 2 * if k = d then 1 else 0) - if k = d + 1 then 1 else 0
+✔ [8370/8396] Built PaperLib.NumberTheory.Equidistribution.TorusOrbit (14s)
+✔ [8372/8396] Built PaperLib.Analysis.Fourier.LogPotentialEnergy (8.7s)
+✔ [8374/8396] Built PaperLib.NumberTheory.MahlerMeasure.CantorStraus (42s)
+ℹ [8376/8396] Built PaperLib.Analysis.Fourier.LogPotentialPairing (13s)
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:176:82: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:183:86: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:239:48: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:243:73: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:283:48: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:287:73: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Analysis/Fourier/LogPotentialPairing.lean:440:90: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [8378/8396] Built PaperLib.Analysis.Fourier.TrigPolyLift (14s)
+info: PaperLib/Analysis/Fourier/TrigPolyLift.lean:1214:47: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✔ [8380/8396] Built PaperLib.NumberTheory.Prime.ChebyshevEffective (82s)
+ℹ [8382/8396] Built PaperLib.NumberTheory.Equidistribution.AlgebraicRootEnergy (10s)
+info: PaperLib/NumberTheory/Equidistribution/AlgebraicRootEnergy.lean:807:11: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [8384/8396] Built PaperLib.NumberTheory.Equidistribution.TorusQuantitative (6.2s)
+info: PaperLib/NumberTheory/Equidistribution/TorusQuantitative.lean:696:24: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/NumberTheory/Equidistribution/TorusQuantitative.lean:789:24: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✔ [8386/8396] Built PaperLib.NumberTheory.Equidistribution.TorusBilu (8.7s)
+✔ [8388/8396] Built PaperLib.NumberTheory.Height.Voutier (63s)
+Some required targets logged failures:
+- Papers.arxiv_2610_33631.BlaschkeCyclotomic
+- Papers.arxiv_2610_33631.ResidueTwoAndThree
+error: build failed

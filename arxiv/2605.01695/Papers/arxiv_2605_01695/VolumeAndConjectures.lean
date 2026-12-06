@@ -28,7 +28,8 @@ Source paper attribution (adapted work):
 -/
 
 public import Papers.arxiv_2605_01695.Defs
-public import Papers.arxiv_2605_01695.Duhamel
+
+import Papers.arxiv_2605_01695.Duhamel
 
 /-!
 # Volumetric Obstructions, Phase Cylinder Invariance, and Open Conjectures
@@ -40,16 +41,16 @@ This file formalizes Sections 6 and 7 of Moreno-Earle, Ryoo, and To,
   \kappa N R(\Theta)(1 - R(\Theta))$ (Section 6.1).
 - Compact invariant velocity box $\overline{B_\lambda}$ and constant Euclidean phase-space
   divergence $-N/m$ for the inertial Winfree vector field on $\mathbb{T}^N \times \mathbb{R}^N$.
-- `volume_form_R_only_obstruction` (`lem:vol-obstr`): exact formula for the $\mu$-divergence
+- `volume_form_R_only_obstruction` (Lemma 6.1): exact formula for the $\mu$-divergence
   $\mathrm{div}_\mu X = -\frac{N}{m} - \frac{h'(R)}{h(R)} S(\theta, p)$ of an $R$-only
   volume form $\mu = h(R(\theta))\,d\theta \wedge dp$, showing it depends on $R$ alone iff $h$ is
   constant.
-- Open conjectures from Sections 6.2 and 7 (`RefinedLyapunovConjecture` / `conj:lyapunov`,
-  `UniformPathwiseSyncConjecture` / `conj:weak`, `LargeInertiaGlobalSyncConjecture` /
-  `conj:sharpest`) and the formal implication `conj:sharpest → conj:weak`.
+- Open conjectures from Sections 6.2 and 7 (`RefinedLyapunovConjecture` / Question 6.2,
+  `UniformPathwiseSyncConjecture` / Conjecture 7.1, `LargeInertiaGlobalSyncConjecture` /
+  Conjecture 7.2) and the formal implication Conjecture 7.2 → Conjecture 7.1.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_01695
 
@@ -57,12 +58,12 @@ namespace Papers.arxiv_2605_01695
 
 /-- Velocity bound $\lambda := \|\Omega^0\|_\infty + \|\mathcal{V}\|_\infty + 2\kappa$ defining the
 compact invariant phase cylinder $\mathcal{M} = \mathbb{T}^N \times \overline{B_\lambda}$. -/
-noncomputable def velocityCylinderRadius {N : ℕ} (ν ω₀ : Fin N → ℝ) (κ : ℝ) : ℝ :=
+@[expose] noncomputable def velocityCylinderRadius {N : ℕ} (ν ω₀ : Fin N → ℝ) (κ : ℝ) : ℝ :=
   ‖ω₀‖ + ‖ν‖ + 2 * κ
 
 /-- Closed $\ell^\infty$-ball $\overline{B_\lambda} = \{p \in \mathbb{R}^N : \|p\|_\infty \le
 \lambda\}$. -/
-def closedVelBall (N : ℕ) (r : ℝ) : Set (Fin N → ℝ) :=
+@[expose] def closedVelBall (N : ℕ) (r : ℝ) : Set (Fin N → ℝ) :=
   {p : Fin N → ℝ | ‖p‖ ≤ r}
 
 /-- Positive invariance of $\overline{B_\lambda}$ for the velocities $\dot{\Theta}(t)$ of the
@@ -167,7 +168,7 @@ theorem firstOrderWinfree_divergence_ge {N : ℕ} (hN : 0 < N) (ν : Fin N → �
 /-! ### Lemma 6.1: Obstruction for $R$-Only Volume Forms -/
 
 /-- Auxiliary bilinear form $S(\theta, p) := \frac{1}{N}\sum_{i=1}^N p_i \sin\theta_i$. -/
-noncomputable def weightedSinMomentum {N : ℕ} (θ p : Fin N → ℝ) : ℝ :=
+@[expose] noncomputable def weightedSinMomentum {N : ℕ} (θ p : Fin N → ℝ) : ℝ :=
   (1 / (N : ℝ)) * ∑ i : Fin N, p i * Real.sin (θ i)
 
 /-- Divergence $\mathrm{div}_\mu X(\theta, p) = \frac{1}{h(R(\theta))} \nabla \cdot (h(R) X)$
@@ -175,7 +176,7 @@ of the second-order Winfree vector field
 $X = \sum_{i=1}^N p_i \partial_{\theta_i} + \sum_{i=1}^N \frac{1}{m}(-p_i + \nu_i -
 \kappa R(\theta)\sin\theta_i)\partial_{p_i}$ with respect to the weighted volume form
 $\mu = h(R(\theta))\,d\theta \wedge dp$. -/
-noncomputable def weightedInertialWinfreeDiv {N : ℕ} (ν : Fin N → ℝ) (κ m : ℝ)
+@[expose] noncomputable def weightedInertialWinfreeDiv {N : ℕ} (ν : Fin N → ℝ) (κ m : ℝ)
     (h : ℝ → ℝ) (θ p : Fin N → ℝ) : ℝ :=
   (1 / h (orderParam θ)) *
     ((∑ i : Fin N, deriv (fun s : ℝ ↦ h (orderParam (Function.update θ i s)) * p i) (θ i)) +
@@ -427,7 +428,7 @@ theorem volume_form_R_only_obstruction {N : ℕ} (hN : 0 < N) (ν : Fin N → �
 /-- Critical coupling strength $\kappa_c(\mathcal{V}) := \inf\{\kappa \ge 0 \mid \exists
 \Theta^\infty \in \mathbb{R}^N, F_{\mathcal{V},\kappa}(\Theta^\infty) = 0\}$ above which
 phase-locked equilibria exist for the first-order Winfree model. -/
-noncomputable def criticalCouplingStrength {N : ℕ} (ν : Fin N → ℝ) : ℝ :=
+@[expose] noncomputable def criticalCouplingStrength {N : ℕ} (ν : Fin N → ℝ) : ℝ :=
   sInf {κ : ℝ | 0 ≤ κ ∧ ∃ θInf : Fin N → ℝ, ∀ i : Fin N, winfreeField ν κ θInf i = 0}
 
 /-- Upper bound $\kappa_c(\mathcal{V}) \le \|\mathcal{V}\|_\infty$ for $N > 0$: for any
@@ -526,11 +527,12 @@ $$
 -C_1 \|\dot{\Theta}(t)\|_\infty^2 \le \frac{d}{dt} \mathcal{L}(\Theta(t), \dot{\Theta}(t))
 \le -C_2 \|\dot{\Theta}(t)\|_\infty^2 \qquad \text{for all } t \ge 0.
 $$ -/
-def RefinedLyapunovConjecture : Prop :=
+@[expose] def RefinedLyapunovConjecture : Prop :=
   ∀ (N : ℕ), 0 < N → ∀ (ν : Fin N → ℝ) (κ m lam : ℝ),
     criticalCouplingStrength ν < κ → 0 < m → 0 < lam →
     ∃ (C₁ C₂ : ℝ) (L : (Fin N → ℝ) → (Fin N → ℝ) → ℝ),
       0 < C₁ ∧ 0 < C₂ ∧
+      ContDiff ℝ 1 (Function.uncurry L) ∧
       (∀ (θ p : Fin N → ℝ) (i : Fin N),
         L (Function.update θ i (θ i + 2 * Real.pi)) p = L θ p) ∧
       ∀ (θ₀ ω₀ : Fin N → ℝ) (θ : ℝ → Fin N → ℝ),
@@ -550,7 +552,7 @@ m \kappa < b,\qquad
 $$
 every solution $\Theta(t)$ to the inertial Winfree system exhibits oscillator death
 (`HasOscillatorDeath θ`). -/
-def UniformPathwiseSyncConjecture : Prop :=
+@[expose] def UniformPathwiseSyncConjecture : Prop :=
   ∃ a b c : ℝ, 0 < a ∧ 0 < b ∧ 0 < c ∧
     ∀ (N : ℕ), 0 < N → ∀ (ν θ₀ ω₀ : Fin N → ℝ) (κ m : ℝ) (θ : ℝ → Fin N → ℝ),
       0 < κ → 0 < m →
@@ -566,7 +568,7 @@ $\kappa \ge \kappa_c(\mathcal{V})$ with $\kappa \ge 0$, any initial data
 $(\Theta^0, \Omega^0) \in \mathbb{R}^N \times \mathbb{R}^N$, and any positive inertia $m > 0$,
 the solution $\Theta(t)$ to the inertial Winfree system exhibits oscillator death
 (`HasOscillatorDeath θ`). -/
-def LargeInertiaGlobalSyncConjecture : Prop :=
+@[expose] def LargeInertiaGlobalSyncConjecture : Prop :=
   ∀ (N : ℕ), 0 < N → ∀ (ν θ₀ ω₀ : Fin N → ℝ) (κ m : ℝ) (θ : ℝ → Fin N → ℝ),
     0 ≤ κ → criticalCouplingStrength ν ≤ κ → 0 < m →
     IsInertialWinfreeSol ν κ m θ₀ ω₀ θ →

@@ -24,7 +24,7 @@ import Mathlib.Tactic.FinCases
 
 Formalizes the colour-class cardinality identity, the empty-defender-block dyadic divisibility
 obstruction, the explicit `Q_7` `(8, 8, 16, 16, 16)` non-converse witness, and the halved-cube
-component conflict-graph characterization of `σ_2(Q_{2q-3}) = q` from
+component conflict-graph characterization of `σ_2(Q_{2q-3}) = q` from Section 4
 (lines 1265–1426) of *Pair-Defensive Silver Colourings of Hypercubes* (`arXiv:2609.38993v1`)
 under standard Lean axioms.
 
@@ -58,7 +58,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- ,  (L1265–1347):
+- Proposition 4.3, Eq. (1) (L1265–1347):
   `attackedBlock_eq_openBlockCount_zero`, `ncard_attackedBlock_add_mul_defenderBlock`,
   `mul_ncard_defenderBlock_le`, `ncard_attackedBlock_eq`,
   `attackedBlock_eq_univ_of_defenderBlock_eq_empty`,
@@ -71,7 +71,7 @@ under standard Lean axioms.
 - Non-converse `(8, 8, 16, 16, 16)` witness on `Q_7` (L1349–1354):
   `cubeSevenNonemptyBlocksPartition`, `isOddExtremalPartition_cubeSevenNonemptyBlocksPartition`,
   `cubeSevenNonemptyBlocksColoring`, `isDefensiveSilver_cubeSevenNonemptyBlocksColoring`.
--  and packing/Hoffman bound equivalence (L1356–1426):
+- Corollary 4.4 and packing/Hoffman bound equivalence (L1356–1426):
   `ncard_openBlockCount_eq_zero_add_mul_ncard`,
   `mul_ncard_le_of_cliqueFree_of_isRegularOfDegree`,
   `ncard_le_div_of_cliqueFree_of_isRegularOfDegree`,
@@ -82,7 +82,7 @@ under standard Lean axioms.
 
 ## Formalization Notes
 
-- In  (`arXiv:2609.38993v1`, line 1286), the empty-block divisibility
+- In Proposition 4.3 (`arXiv:2609.38993v1`, line 1286), the empty-block divisibility
   conclusion is written `q = 2^u + 1` with `u ≥ 1`. At the boundary parameter `q = 2, d = 1`
   (`Q_1`), the proper `2`-colouring `cubeOneEmptyBlockColoring` is an extremal pair-defensive
   silver colouring (`σ_2(Q_1) = 2`) whose colour-`0` defender block on `oddParity 1` is empty,

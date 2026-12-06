@@ -28,43 +28,44 @@ documenting why the prefix bound at $k = K + 1$ cannot be omitted.
 
 ## Main declarations
 
-* `Papers.«arxiv-2609.25091».evalBasisSum_le_mersenneNorm_sub_one`,
-  `Papers.«arxiv-2609.25091».IsCanonicalForm.prefix_le_mersenneNorm_sub_one`,
-  `Papers.«arxiv-2609.25091».exists_isCanonicalSeq_evalBasisSum_eq_sub_one`,
-  `Papers.«arxiv-2609.25091».exists_isCanonicalForm_evalBasisSum_eq_sub_one`: sharp upper bound
+* `Papers.arxiv_2609_25091.evalBasisSum_le_mersenneNorm_sub_one`,
+  `Papers.arxiv_2609_25091.IsCanonicalForm.prefix_le_mersenneNorm_sub_one`,
+  `Papers.arxiv_2609_25091.exists_isCanonicalSeq_evalBasisSum_eq_sub_one`,
+  `Papers.arxiv_2609_25091.exists_isCanonicalForm_evalBasisSum_eq_sub_one`: sharp upper bound
   $\sum_{j=1}^{k-1} a_j M_j \le M_k - M_1 < M_k$ for canonical prefixes and exact attainment.
-* `Papers.«arxiv-2609.25091».digits_eq_of_evalBasisSum_eq`,
-  `Papers.«arxiv-2609.25091».eq_of_isCanonicalForm`,
-  `Papers.«arxiv-2609.25091».len_and_digits_eq_of_isCanonicalForm`,
-  `Papers.«arxiv-2609.25091».eq_of_isCanonicalSeq`,
-  `Papers.«arxiv-2609.25091».isCanonicalFinsupp_unique`,
-  `Papers.«arxiv-2609.25091».subsingleton_isCanonicalFinsupp`: uniqueness of canonical
+* `Papers.arxiv_2609_25091.digits_eq_of_evalBasisSum_eq`,
+  `Papers.arxiv_2609_25091.eq_of_isCanonicalForm`,
+  `Papers.arxiv_2609_25091.len_and_digits_eq_of_isCanonicalForm`,
+  `Papers.arxiv_2609_25091.eq_of_isCanonicalSeq`,
+  `Papers.arxiv_2609_25091.isCanonicalFinsupp_unique`,
+  `Papers.arxiv_2609_25091.subsingleton_isCanonicalFinsupp`: uniqueness of canonical
   representations in bounded-sum, zero-padded sequence, and `Finsupp` forms.
-* `Papers.«arxiv-2609.25091».IsCanonicalForm.eq_zero_of_lt_of_eq_two`,
-  `Papers.«arxiv-2609.25091».IsCanonicalForm.eq_of_eq_two`,
-  `Papers.«arxiv-2609.25091».IsLexCanonical`,
-  `Papers.«arxiv-2609.25091».evalBasisSum_le_mersenneNorm_sub_one_of_isLexCanonical`,
-  `Papers.«arxiv-2609.25091».isCanonicalForm_iff_isLexCanonical`,
-  `Papers.«arxiv-2609.25091».isCanonicalFinsupp_iff_lexicographic`: lexicographic prohibition of
+* `Papers.arxiv_2609_25091.IsCanonicalForm.eq_zero_of_lt_of_eq_two`,
+  `Papers.arxiv_2609_25091.IsCanonicalForm.eq_of_eq_two`,
+  `Papers.arxiv_2609_25091.IsLexCanonical`,
+  `Papers.arxiv_2609_25091.evalBasisSum_le_mersenneNorm_sub_one_of_isLexCanonical`,
+  `Papers.arxiv_2609_25091.isCanonicalForm_iff_isLexCanonical`,
+  `Papers.arxiv_2609_25091.isCanonicalFinsupp_iff_lexicographic`: lexicographic prohibition of
   nonzero digits below a digit equal to `2`, and full regular-language equivalence.
-* `Papers.«arxiv-2609.25091».truncatedWitnessA`, `Papers.«arxiv-2609.25091».truncatedWitnessB`,
-  `Papers.«arxiv-2609.25091».errata_isTruncatedCanonicalForm_five_nonunique`: explicit
+* `Papers.arxiv_2609_25091.truncatedWitnessA`, `Papers.arxiv_2609_25091.truncatedWitnessB`,
+  `Papers.arxiv_2609_25091.errata_isTruncatedCanonicalForm_five_nonunique`: explicit
   non-uniqueness counterexample at $x = 5$ for the truncated condition `IsTruncatedCanonicalForm`.
 
 ## Source correspondence
 
-* Section 4.1, Lemma 4.1 (`\label{lm:suprem}`), Equations (16)–(18):
+* Section 4.1, Lemma 4.1 (`dyachenko_norm_mersenn_eng.tex:186-191`), Equations (16)–(18):
   `evalBasisSum_le_mersenneNorm_sub_one`, `mersenneNorm_sub_one_lt_mersenneNorm`,
   `IsCanonicalForm.prefix_le_mersenneNorm_sub_one`, `IsCanonicalForm.prefix_le_sub_one_and_lt`,
   `IsCanonicalSeq.prefix_le_mersenneNorm_sub_one`,
   `IsCanonicalFinsupp.prefix_le_mersenneNorm_sub_one`,
   `exists_isCanonicalSeq_evalBasisSum_eq_sub_one`,
   `exists_isCanonicalForm_evalBasisSum_eq_sub_one`.
-* Section 4.2, Theorem 4.2 (`\label{tm:unikum}`), Equations (19)–(25):
+* Section 4.2, Theorem 4.2 (`dyachenko_norm_mersenn_eng.tex:208-210`), Equations (19)–(25):
   `digits_eq_of_evalBasisSum_eq`, `digits_eq_of_isCanonicalForm_same_len`, `eq_of_isCanonicalForm`,
   `len_and_digits_eq_of_isCanonicalForm`, `eq_of_isCanonicalSeq`, `isCanonicalFinsupp_unique`,
   `subsingleton_isCanonicalFinsupp`.
-* Section 4.3, Corollary 4.3 (Lexicographic Prohibition Theorem), Equation (26):
+* Section 4.3, Corollary 4.3 (Lexicographic Prohibition Theorem,
+  `dyachenko_norm_mersenn_eng.tex:257-259`), Equation (26):
   `IsCanonicalForm.eq_zero_of_lt_of_eq_two`, `IsCanonicalSeq.eq_zero_of_lt_of_eq_two`,
   `IsCanonicalFinsupp.eq_zero_of_lt_of_eq_two`, `IsCanonicalForm.eq_of_eq_two`, `IsLexCanonical`,
   `evalBasisSum_le_mersenneNorm_sub_one_of_isLexCanonical`, `isCanonicalForm_iff_isLexCanonical`,
@@ -613,5 +614,7 @@ theorem errata_isTruncatedCanonicalForm_five_nonunique :
   refine ⟨isCanonicalForm_truncatedWitnessA.to_isTruncatedCanonicalForm,
     isTruncatedCanonicalForm_truncatedWitnessB, by simp, by simp, by simp, by simp,
     isCanonicalForm_truncatedWitnessA, not_isCanonicalForm_truncatedWitnessB⟩
+
+attribute [nolint defsWithUnderscore] IsLexCanonical truncatedWitnessA truncatedWitnessB
 
 end Papers.arxiv_2609_25091

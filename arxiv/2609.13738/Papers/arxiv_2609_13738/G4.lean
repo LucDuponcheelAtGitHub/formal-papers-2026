@@ -29,20 +29,20 @@ import TauCeti.Analysis.Calculus.Gradient
 /-!
 # Gradient Estimates and Liouville Theorem in Region `G_4` (`arXiv:2609.13738` v1)
 
-This module formalizes Section 3.3 (`\subsubsection{Proof of Theorem \ref{them:p<=0,q>}}`,
-TeX lines 435–441 and 1169–1203) of Liang–Zhang (`arXiv:2609.13738` v1, `CC BY 4.0`), covering the
-parameter region `G_4 = {(p, q) | p ≤ 0, q ≥ (N + 1) / (N - 1)}`:
+This module formalizes Section 3.3 (Proof of Theorem `them:p<=0,q>`, TeX lines 435–441 and
+1169–1203) of Liang–Zhang (`arXiv:2609.13738` v1, `CC BY 4.0`), covering the parameter region
+`G_4 = {(p, q) | p ≤ 0, q ≥ (N + 1) / (N - 1)}`:
 
 ## Main declarations
 
-* `Papers.«arxiv-2609.13738».theorem_G4_estimate`: universal interior gradient estimate
+* `Papers.arxiv_2609_13738.theorem_G4_estimate`: universal interior gradient estimate
   `‖∇u(x)‖ ≤ C(N, M, q) dist(x, ∂Ω)^{-1/(q-1)}` (independent of `p ≤ 0`) on proper open
   domains `Ω ≠ ⊤`.
-* `Papers.«arxiv-2609.13738».theorem_G4_liouville`: nonexistence of positive weak solutions of
+* `Papers.arxiv_2609_13738.theorem_G4_liouville`: nonexistence of positive weak solutions of
   `-Δu = u^p + M |∇u|^q` on `ℝ^N` for `(p, q) ∈ G_4`.
-* `Papers.«arxiv-2609.13738».theorem_G4`: combined statement matching `them:p<=0,q>`.
+* `Papers.arxiv_2609_13738.theorem_G4`: combined statement matching `them:p<=0,q>`.
 
-## Source correspondence & errata
+## Source correspondence & formalization notes
 
 * Corresponds to `them:p<=0,q>` (TeX lines 435–441, proof at lines 1169–1203).
 * In TeX line 1190, `a = max 0 (2 - q)` produces a negative exponent `(q - 3) / 2 + a = (1 - q) / 2`

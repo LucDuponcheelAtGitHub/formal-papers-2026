@@ -250,9 +250,9 @@ theorem eWeightedAmalgamNorm_tsum_le {E ι : Type*} [PseudoMetricSpace E]
         eWeightedAmalgamNorm_finset_sum_le hw v hp hq t (F_set n) (fun j _ ↦ hu j)
     _ ≤ ∑' j : ι, eWeightedAmalgamNorm μ w v p q t (u j) := sum_le_tsum (F_set n)
 
-/-- Equation `(2.2)` (line 438): if `g` is represented `μ.withDensity w`-a.e. as a series
-`∑' j, c j • b j` with `supp (b j) ⊆ B_j`, then on the shell `A_k = B_k \ B_{k-1}` all terms
-with `j < k` vanish, so `‖g χ_{A_k}‖_{(L^p_w, L^q_v)_t} ≤
+/-- Equation `(3.1)` (line 438): if `g` is represented `μ.withDensity w`-a.e.
+as a series `∑' j, c j • b j` with `supp (b j) ⊆ B_j`, then on the shell `A_k = B_k \ B_{k-1}` all
+terms with `j < k` vanish, so `‖g χ_{A_k}‖_{(L^p_w, L^q_v)_t} ≤
   ∑'_{j ≥ k} |c j| ‖b j‖_{(L^p_w, L^q_v)_t}`. -/
 theorem eWeightedAmalgamNorm_indicator_shell_le_tsum {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -332,7 +332,7 @@ theorem eWeightedAmalgamNorm_indicator_shell_le_tsum {E F : Type*}
 
 end CountableSubadditivity
 
-/-! ### 2. Forward Atomic Decomposition: Theorem 2.2 `(i) → (ii)` -/
+/-! ### 2. Forward Atomic Decomposition: Theorem 3.2 `(i) → (ii)` -/
 
 section ForwardDecomposition
 

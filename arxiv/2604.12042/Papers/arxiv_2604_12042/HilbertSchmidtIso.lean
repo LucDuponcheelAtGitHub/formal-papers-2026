@@ -2,19 +2,20 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Trajan Murphy, "Karhunen Loève Expansions
-   of Hilbert Space-Valued Random Elements", arXiv:2604.12042, https://arxiv.org/abs/2604.12042.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
-   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   of Hilbert Space-Valued Random Elements", arXiv:2604.12042 (v1),
+   https://arxiv.org/abs/2604.12042. Original paper copyright (c) 2026 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2604_12042.BochnerExpectation
+public import Mathlib.MeasureTheory.Function.L2Space
 public import PaperLib.Analysis.OperatorIdeal.MultilinearHilbertSchmidt
 public import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.Schmidt
 public import Mathlib.Analysis.Normed.Operator.Compact.Basic
 
+import Papers.arxiv_2604_12042.BochnerExpectation
 import TauCeti.Analysis.InnerProductSpace.Parseval
 
 /-!
@@ -54,17 +55,17 @@ Random Elements* (`arXiv:2604.12042v1`) under standard Lean axioms.
 ## Source correspondence
 
 - `H-valued_functions/Hilbert_Schmidt__Operators.tex`:
-  - `\label{HS opearators are compact}`: `hsSubmodule`, `hs_approx_finset_sum_rankOne`,
-    `hs_isCompactOperator`, `hsSubmodule_le_compactOperator`
-  - `\label{HS norm is independent of ONB}`: `exists_svd_tsum_norm_sq_eq`,
+  - Theorem 2.2 (compactness of Hilbert–Schmidt operators, lines 15–17): `hsSubmodule`,
+    `hs_approx_finset_sum_rankOne`, `hs_isCompactOperator`, `hsSubmodule_le_compactOperator`
+  - Lemma 2.1 (basis-independence of HS norm, lines 39–41): `exists_svd_tsum_norm_sq_eq`,
     `hsEnergy_independent_of_hilbertBasis`
-  - Corollary (L82–84): `sq_hilbertSchmidtNorm_eq_tsum_singularValue_sq`
-  - `\label{properties of the hilbert-schmidt inner product}`: `hsInner_eq_tsum`,
+  - Corollary 2.1 (lines 82–84): `sq_hilbertSchmidtNorm_eq_tsum_singularValue_sq`
+  - Proposition 2.1 (properties of the HS inner product, lines 89–102): `hsInner_eq_tsum`,
     `hsInner_self_eq_sq_norm`, `completeSpace_hilbertSchmidtOp`
-  - `\label{v induces a HS operator}`: `inducedCLM`, `coeFn_inducedCLM`,
+  - Theorem 2.3 (induced HS operator $H_v$, lines 150–152): `inducedCLM`, `coeFn_inducedCLM`,
     `inducedCLM_isHilbertSchmidt`, `hilbertSchmidtNorm_inducedCLM`
-  - `\label{Bochner norm equals HS norm equals sum of svsq}`: `inducedOp`, `norm_inducedOp`,
-    `inner_inducedOp`, `sq_norm_eq_tsum_singularValue_sq`
+  - Corollary 2.2 (Bochner norm equals HS norm equals $\sum \sigma_n^2$, lines 174–176):
+    `inducedOp`, `norm_inducedOp`, `inner_inducedOp`, `sq_norm_eq_tsum_singularValue_sq`
 -/
 
 public section
@@ -114,7 +115,7 @@ theorem hsSubmodule_eq_finiteSubmodule [CompleteSpace G] :
 /-- Explicit finite-rank operator-norm approximation of a Hilbert–Schmidt operator: for any
 Hilbert basis $b$ of $\mathcal{H}$ and $\varepsilon > 0$, there exists a finite index set $s$
 such that $\|T - \sum_{i \in s} \langle b_i, \cdot \rangle T(b_i)\| \le \varepsilon$. -/
-theorem hs_approx_finset_sum_rankOne [CompleteSpace G] {ι : Type*}
+theorem hs_approx_finset_sum_rankOne {ι : Type*}
     {T : H →L[ℝ] G} (hT : T.IsHilbertSchmidt) (b : HilbertBasis ι ℝ H)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ s : Finset ι, ‖T - ∑ i ∈ s, (innerSL ℝ (b i)).smulRight (T (b i))‖ ≤ ε := by
@@ -261,7 +262,7 @@ private lemma svd_hilbertSchmidtEnergy_eq {T : H →L[ℝ] G}
   rw [ENNReal.tsum_mul_left, b.tsum_enorm_sq_inner (e r), ← ofReal_norm, he.1 r,
     ENNReal.ofReal_one, one_pow, mul_one]
 
-private lemma svd_tsum_norm_sq_eq [CompleteSpace H] [CompleteSpace G]
+private lemma svd_tsum_norm_sq_eq [CompleteSpace H]
     {T : H →L[ℝ] G} (hT : T.IsHilbertSchmidt)
     {ι ι' : Type*} {e : ι → H} {f : ι → G} {σ : ι → ℝ}
     (he : Orthonormal ℝ e) (hf : Orthonormal ℝ f)
@@ -322,7 +323,7 @@ theorem hsEnergy_independent_of_hilbertBasis [CompleteSpace H] [CompleteSpace G]
 
 /-- For $T \in \mathrm{HS}(\mathcal{H}, \mathcal{G})$, the squared singular values of $T$ are
 summable and $\|T\|_{\mathrm{HS}}^2$ equals their sum. -/
-theorem sq_hilbertSchmidtNorm_eq_tsum_singularValue_sq [CompleteSpace H] [CompleteSpace G]
+theorem sq_hilbertSchmidtNorm_eq_tsum_singularValue_sq [CompleteSpace H]
     {T : H →L[ℝ] G} (hT : T.IsHilbertSchmidt) :
     Summable (fun n ↦ (T.singularValue n : ℝ) ^ 2) ∧
       T.hilbertSchmidtNorm ^ 2 = ∑' n, (T.singularValue n : ℝ) ^ 2 := by

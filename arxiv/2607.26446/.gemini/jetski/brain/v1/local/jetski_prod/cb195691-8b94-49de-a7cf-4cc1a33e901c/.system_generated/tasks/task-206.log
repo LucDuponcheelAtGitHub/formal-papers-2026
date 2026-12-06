@@ -1,0 +1,16 @@
+Build completed successfully (8682 jobs).
+duplicate-declarations: checked 10 local modules and 6746 dependency modules; no duplicate declarations.
+axioms: audited 1308 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.MulAction.exists_isStrictlyAI_almostOneToOneFactor"]
+[«arxiv-2607-26446»/Papers_arxiv_2607_26446:default] Axiom audit: 8455 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.Dynamics.Topological.Minimal.VeechStructure.0.PaperLib.MulAction.exists_isStrictlyAI_almostOneToOneFactor.megatheoremAx, propext]
+-- Linting passed for «arxiv-2607-26446»/Papers_arxiv_2607_26446:default.
+OK   /work/paper/formalization.yaml
+eligible for public
+{
+  "paper_id": "formal-papers-2026/arxiv/2607.26446",
+  "status": "fixed_ready",
+  "resolved_issues": [
+    "merten-audit-minor"
+  ],
+  "summary": "Updated moved PaperLib imports and namespaces (VeechStructure, FinitarySign) in PointDistalRadical.lean and RelatedResults.lean, wrapped a long doc line in DistalDenseness.lean, aligned README.md with the 10-module layout and PaperLib@9207e598ef4a names, stamped canonical status.axioms in formalization.yaml from lake exe axioms --root Papers, and cleared google-status.yaml for public release with clean lake build and runLinter passes."
+}

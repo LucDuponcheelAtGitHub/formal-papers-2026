@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2602_22501.PeriodicRod
 
+import Papers.arxiv_2602_22501.WlpMetric
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.PSeries

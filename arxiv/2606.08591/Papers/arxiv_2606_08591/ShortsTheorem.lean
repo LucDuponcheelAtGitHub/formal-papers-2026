@@ -63,6 +63,7 @@ open scoped MonoidAlgebra Polynomial
 section ModOrderAPI
 
 /-- The multiplicative order `ord(p mod q)` of `p` modulo `q`, defined as `orderOf (p : ZMod q)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def modOrder (p q : ℕ) : ℕ :=
   orderOf (p : ZMod q)
 
@@ -116,22 +117,23 @@ theorem isElementaryAbelianPGroup_of_exp {q : ℕ} {Q : Type*} [CommGroup Q]
 
 /-- Canonical `(ZMod p)`-vector-space structure on `Additive N` induced by
 `Group.IsElementaryAbelianPGroup p N`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def moduleZModOfElemAbelian {p : ℕ} {N : Type*} [Group N]
     (hN : Group.IsElementaryAbelianPGroup p N) :
-    let _ : CommGroup N := { (inferInstance : Group N) with mul_comm := hN.1.is_comm.comm }
-    Module (ZMod p) (Additive N) :=
+    (let _ : CommGroup N := { (inferInstance : Group N) with mul_comm := hN.1.is_comm.comm }
+    Module (ZMod p) (Additive N)) :=
   let _ : CommGroup N := { (inferInstance : Group N) with mul_comm := hN.1.is_comm.comm }
   AddCommGroup.zmodModule fun x ↦ by
     rw [← ofMul_toMul x, ← ofMul_pow, hN.2, ofMul_one]
 
 /-- Linear representation `Representation (ZMod p) Q (Additive N)` induced by `φ : Q →* MulAut N`
 on an elementary abelian `p`-group `hN : Group.IsElementaryAbelianPGroup p N`. -/
+@[nolint defsWithUnderscore]
 def repOfElemAbelian {p : ℕ} {N Q : Type*} [Group N] [Group Q]
     (hN : Group.IsElementaryAbelianPGroup p N) (φ : Q →* MulAut N) :
-    let _ : CommGroup N := { (inferInstance : Group N) with mul_comm := hN.1.is_comm.comm }
+    (let _ : CommGroup N := { (inferInstance : Group N) with mul_comm := hN.1.is_comm.comm }
     let _ : Module (ZMod p) (Additive N) := moduleZModOfElemAbelian hN
-    Representation (ZMod p) Q (Additive N) :=
+    Representation (ZMod p) Q (Additive N)) :=
   let _ : CommGroup N := { (inferInstance : Group N) with mul_comm := hN.1.is_comm.comm }
   let _ : Module (ZMod p) (Additive N) := moduleZModOfElemAbelian hN
   { toFun := fun q ↦ (φ q).toMonoidHom.toZModLinearMap p
@@ -141,12 +143,13 @@ def repOfElemAbelian {p : ℕ} {N Q : Type*} [Group N] [Group Q]
 /-- Canonical group isomorphism identifying `N ⋊[φ] Q` with
 `Multiplicative (Additive N) ⋊[repMulAut (repOfElemAbelian hN φ)] Q` for any elementary abelian
 `p`-group `hN : Group.IsElementaryAbelianPGroup p N`. -/
+@[nolint defsWithUnderscore]
 def semidirectEquivRep {p : ℕ} {N Q : Type*} [Group N] [Group Q]
     (hN : Group.IsElementaryAbelianPGroup p N) (φ : Q →* MulAut N) :
-    let _ : CommGroup N := { (inferInstance : Group N) with mul_comm := hN.1.is_comm.comm }
+    (let _ : CommGroup N := { (inferInstance : Group N) with mul_comm := hN.1.is_comm.comm }
     let _ : Module (ZMod p) (Additive N) := moduleZModOfElemAbelian hN
     (N ⋊[φ] Q) ≃*
-      (Multiplicative (Additive N) ⋊[repMulAut (repOfElemAbelian hN φ)] Q) :=
+      (Multiplicative (Additive N) ⋊[repMulAut (repOfElemAbelian hN φ)] Q)) :=
   let _ : CommGroup N := { (inferInstance : Group N) with mul_comm := hN.1.is_comm.comm }
   let _ : Module (ZMod p) (Additive N) := moduleZModOfElemAbelian hN
   SemidirectProduct.congr

@@ -1,0 +1,6 @@
+✔ [2/5] Built Axioms (1.9s)
+✔ [4/5] Built Axioms:c.o (1.4s)
+✔ [5/5] Built axioms:exe (1.3s)
+duplicate-declarations: checked 2 local modules and 10175 dependency modules; no duplicate declarations.
+axioms: audited 324 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 6 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.Group.isSolvable_of_fixedPointFree_mulAut","PaperLib.GroupTheory.FiniteSimpleGroup.exists_outDiag_normal_series_cfsgIndex","PaperLib.GroupTheory.FiniteSimpleGroup.finite_isSimpleGroup_and_natCard_eq_iff","PaperLib.LowDimLinearMaximal.kleidmanLiebeck_brayHoltRoneyDougal_maximal_SL","PaperLib.MulAction.burnessGuralnick_primitive_primeOrder_fpr","PaperLib.MulAction.classification_doublyTransitive"]

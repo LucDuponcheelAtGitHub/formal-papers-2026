@@ -46,16 +46,16 @@ Weighted-Sum Formulations* (`arXiv:2606.04709`).
 
 From `journal_paper.tex` (`arXiv:2606.04709`):
 
-- `\label{prop:slope_ratio}`,
-  `\label{eq:slope_ratio}`: `slopeRatio`, `slopeRatioReal`,
+- Proposition 4, Eq. (33)–(35) (`journal_paper.tex:1625–1685`):
+  `slopeRatio`, `slopeRatioReal`,
   `RegulatoryNetwork.fderiv_prodReg_apply_single_at_criticalPoint`,
   `RegulatoryNetwork.fderiv_bcwReg_apply_single_at_criticalPoint`,
   `RegulatoryNetwork.abs_fderiv_bcwReg_div_prodReg_at_criticalPoint`.
-- `\label{rem:slope_three_way}`, `\label{eq:samuilik_bcw_ratio}`:
+- Remark 5, Eq. (36)–(37) (`journal_paper.tex:1698–1727`):
   `samuilikToBcwSlopeRatio`, `samuilikToBcwSlopeRatio_values`,
   `tendsto_samuilikToBcwSlopeRatio_atTop`, `fderiv_samuilikReg_apply_single_at_threshold`,
   `samuilik_vs_prod_bcw_three_way`.
-- `\label{prop:curvature_mismatch}`, `\label{eq:fwgt_curv}`:
+- Proposition 5, Eq. (38)–(39) (`journal_paper.tex:1735–1776`):
   `secondPartialAt`, `RegulatoryNetwork.secondPartialAt_prodReg_at_criticalPoint`,
   `RegulatoryNetwork.secondPartialAt_bcwReg_at_criticalPoint`,
   `RegulatoryNetwork.secondPartialAt_bcwReg_eq_zero_iff`.
@@ -65,7 +65,7 @@ From `journal_paper.tex` (`arXiv:2606.04709`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set
 open scoped BigOperators Topology
@@ -80,11 +80,13 @@ private lemma two_pow_sub_one_pos''' {m : ℕ} (hm : 1 ≤ m) : (0 : ℝ) < (2 :
   linarith [pow_le_pow_right₀ (a := (2 : ℝ)) (by norm_num) hm]
 
 /-- Critical-point slope amplification factor `2 - 2 ^ (1 - m)` for `m : ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def slopeRatio (m : ℕ) : ℝ := 2 - (2 : ℝ) ^ (1 - (m : ℤ))
 
 lemma slopeRatio_def (m : ℕ) : slopeRatio m = 2 - (2 : ℝ) ^ (1 - (m : ℤ)) := rfl
 
 /-- Real-variable extension `m ↦ 2 - 2 ^ (1 - m)` of the slope ratio. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def slopeRatioReal (m : ℝ) : ℝ := 2 - (2 : ℝ) ^ (1 - m)
 
 lemma slopeRatioReal_def (m : ℝ) : slopeRatioReal m = 2 - (2 : ℝ) ^ (1 - m) := rfl
@@ -476,6 +478,7 @@ theorem fderiv_samuilikReg_apply_single_at_threshold {n : ℕ} (μ : Fin n → �
   norm_num; ring
 
 /-- Three-way Samuilik-to-bcw slope ratio `2^(m - 1) / (2 - 2^(1 - m))` (`rem:slope_three_way`). -/
+@[nolint defsWithUnderscore]
 noncomputable def samuilikToBcwSlopeRatio (m : ℕ) : ℝ :=
   (2 : ℝ) ^ ((m : ℤ) - 1) / slopeRatio m
 
@@ -563,7 +566,9 @@ end SlopeRatio
 section CurvatureMismatch
 
 /-- Second partial derivative `∂²_{x_l} f(x)` along coordinate `l`. -/
-noncomputable def secondPartialAt {n : ℕ} (f : (Fin n → ℝ) → ℝ) (l : Fin n) (x : Fin n → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def secondPartialAt {n : ℕ} (f : (Fin n → ℝ) → ℝ) (l : Fin n)
+    (x : Fin n → ℝ) : ℝ :=
   iteratedDeriv 2 (fun t ↦ f (Function.update x l t)) (x l)
 
 lemma secondPartialAt_def {n : ℕ} (f : (Fin n → ℝ) → ℝ) (l : Fin n) (x : Fin n → ℝ) :

@@ -38,10 +38,11 @@ probabilistic preemption from *Age Dispersion and Higher-Order AoI in Status Upd
 
 ## Source correspondence
 
-* Section II-B (`\label{mg11 analysis}`), Eq. (9) -> `integral_mg11CycleBusy`,
+* Section II-B (`Age_Dispersion.tex:253-293`), Eq. (9) -> `integral_mg11CycleBusy`,
   `integral_mg11CycleInterdeparture`
-* Section III, Theorem 1 (`\label{coro_2}`), Eqs. (18)–(19) -> `integral_mg11CycleSystemTime`,
-  `integral_mg11CycleBusy_sq`, `integral_mg11CycleInterdeparture_sq`, `mg11Cycle_aoi_eq_mg11MeanAoi`
+* Section III, Theorem 1 (`Age_Dispersion.tex:462-473`), Eqs. (21)–(22) ->
+  `integral_mg11CycleSystemTime`, `integral_mg11CycleBusy_sq`,
+  `integral_mg11CycleInterdeparture_sq`, `mg11Cycle_aoi_eq_mg11MeanAoi`
 
 ## Formalization notes
 

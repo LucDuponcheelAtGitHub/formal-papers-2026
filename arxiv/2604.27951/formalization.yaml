@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2604_27951"
+  description: "Lean 4 formalization of \"Stationary Distribution of Brownian Motion in the Half-Plane with Two-sided Reflections\" (arXiv:2604.27951v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Stationary Distribution of Brownian Motion in the Half-Plane with Two-sided Reflections"
+    authors:
+      - "Jules Flin"
+    id: "https://arxiv.org/abs/2604.27951"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.27951"
+    source_category: "arxiv"
+    arxiv: "2604.27951"
+    arxiv_version: "v2"
+    submitted_date: "2026-05-03"
+    updated_date: "2026-05-05"
+    language: "en"
+    note: "source_tarball_sha256=da617d78273254f41f8c13fe1a89a69585467df7f6f37f867a5b64d38ca0252c"
+
+classification:
+  arxiv:
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -21,14 +21,14 @@ import Mathlib.Probability.Distributions.Binomial
 # Clipped Binomial Estimator and $N = 4$ Cramér–Rao Bound
 
 This module formalizes the Binomial statistical model and clipped sample-proportion example in
-Section 3 (Equation 19) of Sergio Scarlatti, *"Second order mixed moment inequalities based on
-Gram matrices"* (`arXiv:2606.21636`, June 2026):
+Section 3 (Equation 18) of Sergio Scarlatti, *"Second order mixed moment inequalities based on
+Gram matrices"* (`arXiv:2606.21636v1`, June 2026):
 
 * Canonical Binomial model $X \sim \mathrm{Bin}(m, p)$ (`ProbabilityTheory.binomial`), score
   $U_p(k) = \frac{k - m p}{p(1 - p)}$, and Fisher information $I(p) = \frac{m}{p(1 - p)}$.
 * Clipped estimator $T_\varepsilon(X) = \min\{1 - \varepsilon, \max\{\varepsilon, X / m\}\}$
   for $0 < \varepsilon < 1/2$, its bias $b_\varepsilon(p)$, and $B = 1 + b_\varepsilon'(p)$.
-* Equation (19) (`\label{N=4!}`): $N = 4$ auxiliary Cramér–Rao lower bound with $H = (1, T^2)^T$,
+* Equation (18): $N = 4$ auxiliary Cramér–Rao lower bound with $H = (1, T^2)^T$,
   $$E_p[A_{p,\varepsilon}^2] \ge \mathrm{LB}_{\mathrm{Walker}} +
   \frac{(I C_\varepsilon - B D)^2}{I^2 v - I D^2}.$$
 * Strict non-degeneracy $I v > D^2$ for $m \ge 2$ (as $T^2$ is not an affine function of $U_p$)
@@ -43,14 +43,14 @@ Gram matrices"* (`arXiv:2606.21636`, June 2026):
   `binomial_fisherInfo`: exact first/second moments and Fisher information $I = \frac{m}{p(1-p)}$.
 * `hasDerivAt_clippedBinomBias`, `binomial_clipped_err_mul_score`: $1 + b_\varepsilon'(p) =
   E_p[A_{p,\varepsilon} U_p]$.
-* `binomial_clipped_four_dim_bound`: Equation (19).
+* `binomial_clipped_four_dim_bound`: Equation (18).
 * `binomial_sq_nondegenerate_of_two_le`: strict inequality $I v > D^2$ for $m \ge 2$.
 * `binomial_linear_degenerate`: equality $I \mathrm{Var}_p(T) = (\mathrm{Cov}_p(U_p, T))^2$ for
   $H = (1, T)^T$.
 
 ## Source correspondence
 
-* Section 3, Binomial example, Equation (19) (`Sesca_Gram_CR.tex`, lines 403–419).
+* Section 3, Binomial example, Equation (18) (`Sesca_Gram_CR.tex`, lines 403–419).
 -/
 
 public section
@@ -62,36 +62,44 @@ namespace Papers.arxiv_2606_21636
 section BinomialDefinitions
 
 /-- Parameter `p ∈ (0, 1)` bundled into Mathlib's `unitInterval`. -/
+@[nolint defsWithUnderscore]
 def binomProb (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) : unitInterval :=
   ⟨p, hp0.le, hp1.le⟩
 
 /-- Canonical Binomial distribution $\mathrm{Bin}(m, p)$ on $\mathbb{N}$ via Mathlib's
 `ProbabilityTheory.binomial`. -/
+@[nolint defsWithUnderscore]
 noncomputable def binomMeasure (m : ℕ) (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) : Measure ℕ :=
   ProbabilityTheory.binomial m (binomProb p hp0 hp1)
 
 /-- Binomial probability mass function $f_p(k) = \binom{m}{k} p^k (1 - p)^{m - k}$. -/
+@[nolint defsWithUnderscore]
 def binomPMFReal (m : ℕ) (p : ℝ) (k : ℕ) : ℝ :=
   (m.choose k : ℝ) * p ^ k * (1 - p) ^ (m - k)
 
 /-- Unbiased sample-mean estimator $T(k) = k / m$. -/
+@[nolint defsWithUnderscore]
 noncomputable def binomMeanEst (m : ℕ) (k : ℕ) : ℝ :=
   (k : ℝ) / (m : ℝ)
 
 /-- Binomial score function $U_p(k) = \frac{k - m p}{p(1 - p)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def binomScore (m : ℕ) (p : ℝ) (k : ℕ) : ℝ :=
   ((k : ℝ) - (m : ℝ) * p) / (p * (1 - p))
 
 /-- Clipping function $t_\varepsilon(x) = \min\{1 - \varepsilon, \max\{\varepsilon, x\}\}$. -/
+@[nolint defsWithUnderscore]
 def clippedFn (eps x : ℝ) : ℝ :=
   min (1 - eps) (max eps x)
 
 /-- Clipped estimator $T_\varepsilon(k) = \min\{1 - \varepsilon, \max\{\varepsilon, k/m\}\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def clippedBinomEst (m : ℕ) (eps : ℝ) (k : ℕ) : ℝ :=
   clippedFn eps (binomMeanEst m k)
 
 /-- Bias $b_\varepsilon(p) = E_p[T_\varepsilon] - p$ written as a finite polynomial sum over
 $0 \le k \le m$. -/
+@[nolint defsWithUnderscore]
 noncomputable def clippedBinomBias (m : ℕ) (eps p : ℝ) : ℝ :=
   (∑ k ∈ Finset.Iic m, binomPMFReal m p k * clippedBinomEst m eps k) - p
 
@@ -412,7 +420,7 @@ private lemma fin2_symm_quad (v w : Fin 2 → ℝ) (s a b d : ℝ) :
     ↓reduceIte, zero_ne_one, one_ne_zero, smul_eq_mul]
   ring
 
-/-- **Equation (19)** (`\label{N=4!}`): for $X \sim \mathrm{Bin}(m, p)$ ($m \ge 1$, $0 < p < 1$),
+/-- **Equation (18)**: for $X \sim \mathrm{Bin}(m, p)$ ($m \ge 1$, $0 < p < 1$),
 clipped estimator $T_\varepsilon(X) = \min\{1 - \varepsilon, \max\{\varepsilon, X / m\}\}$,
 Fisher information $I = \frac{m}{p(1 - p)}$, $v = \mathrm{Var}_p(T^2)$,
 $C_\varepsilon = \mathrm{Cov}_p(A_{p,\varepsilon}, T^2)$, $D = \mathrm{Cov}_p(U_p, T^2)$, and
@@ -654,7 +662,7 @@ theorem binomial_clipped_four_dim_bound {m : ℕ} (hm : 1 ≤ m) {p eps : ℝ}
 /-- **Non-degeneracy for $m \ge 2$** (`Sesca_Gram_CR.tex`, line 418): when $m \ge 2$ and
 $0 < p < 1$, $T^2 = (X / m)^2$ is a non-degenerate quadratic polynomial in $X$ and therefore not
 an affine function of the linear score $U_p$; consequently $I v > D^2$ (and $v > 0$), so
-Equation (19) strictly improves over Walker's lower bound whenever $I C_\varepsilon \ne B D$. -/
+Equation (18) strictly improves over Walker's lower bound whenever $I C_\varepsilon \ne B D$. -/
 theorem binomial_sq_nondegenerate_of_two_le {m : ℕ} (hm : 2 ≤ m) {p : ℝ}
     (hp0 : 0 < p) (hp1 : p < 1) :
     let P_p := binomMeasure m p hp0 hp1

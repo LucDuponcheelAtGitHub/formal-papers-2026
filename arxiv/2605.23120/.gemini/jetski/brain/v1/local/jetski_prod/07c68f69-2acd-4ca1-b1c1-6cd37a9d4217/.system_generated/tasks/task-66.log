@@ -1,0 +1,134 @@
+✔ [4267/4673] Built TauCeti.Data.Matrix.DeleteRow (2.1s)
+✔ [4346/4785] Built TauCeti.InformationTheory.Coding.Basic (1.8s)
+✔ [5035/5281] Built TauCeti.LinearAlgebra.Basis.Basic (2.7s)
+✔ [5185/5435] Built TauCeti.LinearAlgebra.Matrix.Dual (3.0s)
+✔ [5466/5777] Built TauCeti.LinearAlgebra.Matrix.ToLin (4.3s)
+✔ [5475/5785] Built TauCeti.LinearAlgebra.Monomial (3.1s)
+✔ [5477/5785] Built TauCeti.InformationTheory.Coding.MinimumDistance.Basic (2.9s)
+✔ [5509/5799] Built TauCeti.Algebra.Ring.Invertible (1.6s)
+✔ [5541/5825] Built TauCeti.InformationTheory.Hamming (3.8s)
+✔ [5555/5825] Built TauCeti.LinearAlgebra.QuadraticForm.Basic (2.7s)
+✔ [5557/5825] Built TauCeti.Algebra.Module.Equiv.AutCongr (2.7s)
+✖ [5564/5825] Running PaperLib.Algebra.LagrangianPotentialLagrangian.CotangentLagrangian
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/Algebra/LagrangianPotentialLagrangian/CotangentLagrangian.lean
+✔ [5577/5825] Built TauCeti.LinearAlgebra.Matrix.IdealEntries (2.7s)
+✔ [5593/5843] Built TauCeti.InformationTheory.Coding.EuclideanDual (3.6s)
+✔ [5610/5847] Built TauCeti.Algebra.Group.Subgroup.Map (4.1s)
+✔ [5617/5849] Built TauCeti.LinearAlgebra.Determinant.Prod (4.2s)
+✔ [5620/5849] Built TauCeti.LinearAlgebra.BilinearForm.Isometry.Basic (3.0s)
+✔ [5622/5849] Built TauCeti.LinearAlgebra.BilinearForm.PosSemidef (3.6s)
+✖ [5628/5849] Running Papers.arxiv_2605_23120.SymplecticCounting
+error: Papers/arxiv_2605_23120/SymplecticCounting.lean: bad import 'PaperLib.Algebra.LagrangianPotentialLagrangian.CotangentLagrangian'
+✔ [5631/5849] Built TauCeti.LinearAlgebra.Matrix.ColumnRowPartitioned (3.2s)
+✔ [5647/5851] Built TauCeti.LinearAlgebra.BilinearForm.Prod (4.0s)
+✔ [5745/5877] Built TauCeti.LinearAlgebra.QuadraticForm.Diagonal.Basic (5.2s)
+✔ [5751/5877] Built TauCeti.LinearAlgebra.Matrix.Alternating (4.3s)
+✔ [5764/5883] Built TauCeti.LinearAlgebra.BilinearForm.Orthogonal (6.3s)
+✔ [5777/5895] Built TauCeti.RingTheory.LocalRing.Basic (4.4s)
+✔ [5833/5945] Built TauCeti.RingTheory.TensorProduct.IsBaseChange (5.1s)
+✔ [5840/5945] Built PaperLib.LinearAlgebra.FiniteDimensional.GaussianBinomial (4.4s)
+✔ [5845/5951] Built TauCeti.Analysis.InnerProductSpace.Isometry (4.1s)
+✔ [5849/5961] Built TauCeti.InformationTheory.Coding.Elementary.Basic (4.0s)
+✖ [5857/5961] Running Papers.arxiv_2605_23120.CharTwoMass
+error: Papers/arxiv_2605_23120/CharTwoMass.lean: bad import 'Papers.arxiv_2605_23120.SymplecticCounting'
+✔ [5862/5963] Built TauCeti.LinearAlgebra.LinearPMap.Basic (3.3s)
+✔ [5867/5963] Built TauCeti.Algebra.Group.Hom.Lift (1.9s)
+✔ [5871/5967] Built TauCeti.LinearAlgebra.BilinearForm.Basic (4.0s)
+✔ [5873/5971] Built TauCeti.InformationTheory.Coding.Matrix (5.0s)
+✔ [5874/5971] Built TauCeti.LinearAlgebra.QuadraticForm.PosDef (5.1s)
+✔ [5876/5971] Built TauCeti.LinearAlgebra.Complex.LinearPart (6.3s)
+✔ [5879/5977] Built TauCeti.RingTheory.Polynomial.Chebyshev.Growth (3.0s)
+✔ [5881/5977] Built TauCeti.LinearAlgebra.QuadraticForm.Isometry (4.9s)
+✔ [5882/5977] Built TauCeti.LinearAlgebra.QuadraticForm.TotallyIsotropic (4.5s)
+✔ [5885/5977] Built TauCeti.Algebra.BigOperators.Finset.OffDiagonal (2.0s)
+✔ [5886/5977] Built TauCeti.Algebra.Group.Hom.Instances (2.2s)
+✔ [5888/5977] Built TauCeti.LinearAlgebra.QuadraticForm.Diagonal.SquareClass (3.7s)
+✔ [5891/5977] Built TauCeti.Logic.Equiv.Pi (1.5s)
+✔ [5893/5985] Built TauCeti.LinearAlgebra.Matrix.Module (3.9s)
+✔ [5894/5991] Built TauCeti.LinearAlgebra.BilinearForm.LinearIndependent (4.1s)
+✔ [5898/5991] Built TauCeti.LinearAlgebra.Matrix.IsometryMatrices.Basic (6.1s)
+✔ [5901/5991] Built TauCeti.Algebra.Module.Equiv.Basic (3.3s)
+✔ [5903/6003] Built PaperLib.LinearAlgebra.FiniteDimensional.SubspaceCount (5.8s)
+✔ [5909/6003] Built TauCeti.Algebra.Group.Equiv.Pi (2.3s)
+✔ [5911/6007] Built TauCeti.LinearAlgebra.BilinearForm.Ideals (4.8s)
+✔ [5923/6035] Built TauCeti.InformationTheory.Coding.RowOperations (4.7s)
+✔ [5937/6039] Built TauCeti.LinearAlgebra.Prod (8.7s)
+✖ [5951/6069] Running Papers.arxiv_2605_23120.TypeEpsilonMass
+error: Papers/arxiv_2605_23120/TypeEpsilonMass.lean: bad import 'Papers.arxiv_2605_23120.CharTwoMass'
+✖ [5952/6069] Running Papers.arxiv_2605_23120.Enumeration
+error: Papers/arxiv_2605_23120/Enumeration.lean: bad import 'Papers.arxiv_2605_23120.TypeEpsilonMass'
+error: Papers/arxiv_2605_23120/Enumeration.lean: bad import 'Papers.arxiv_2605_23120.CharTwoMass'
+✔ [5959/6069] Built TauCeti.InformationTheory.Coding.Puncture.Basic (6.1s)
+✔ [5980/6105] Built TauCeti.LinearAlgebra.Matrix.Symmetric (5.3s)
+✔ [5999/6125] Built TauCeti.LinearAlgebra.Reflection (5.8s)
+✔ [6071/6207] Built TauCeti.RingTheory.RootsOfUnity.Basic (5.8s)
+✔ [6115/6225] Built TauCeti.LinearAlgebra.Matrix.Adjugate.Basic (5.5s)
+✔ [6351/6619] Built TauCeti.LinearAlgebra.QuadraticForm.Radical (7.6s)
+✔ [6420/6657] Built TauCeti.Geometry.Symplectic.AlmostComplex (8.9s)
+✔ [6422/6657] Built TauCeti.LinearAlgebra.Submodule.Prod (5.6s)
+✔ [6673/6919] Built TauCeti.LinearAlgebra.BilinearForm.BaseChange (9.5s)
+✖ [6736/6932] Running Papers.arxiv_2605_23120.Coverage
+error: Papers/arxiv_2605_23120/Coverage.lean: bad import 'Papers.arxiv_2605_23120.Enumeration'
+✔ [6738/6932] Built TauCeti.Data.Matrix.DotProduct (6.3s)
+✔ [6758/6932] Built TauCeti.InformationTheory.Coding.GeneratorParityCheck (4.4s)
+✔ [6760/6932] Built TauCeti.InformationTheory.Coding.Elementary.Operations (3.7s)
+✔ [6786/6932] Built TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis (7.3s)
+✔ [6788/6932] Built PaperLib.Computability.Complexity.PolynomialTime.Defs (3.9s)
+✔ [6838/6932] Built TauCeti.InformationTheory.Coding.Equivalence (17s)
+✔ [6846/6932] Built PaperLib.Meta.Megatheorem (6.7s)
+✔ [6848/6932] Built TauCeti.Algebra.Ring.Parity (1.8s)
+✔ [6850/6932] Built TauCeti.Topology.Algebra.InfiniteSum.Constructions (2.1s)
+✔ [6852/6932] Built TauCeti.Geometry.Symplectic.StandardCompatible (3.1s)
+✔ [6854/6932] Built TauCeti.InformationTheory.Coding.Elementary.MinimumDistance (2.5s)
+✔ [6856/6932] Built TauCeti.Analysis.Normed.Ring.Basic (3.1s)
+✔ [6858/6932] Built TauCeti.InformationTheory.Coding.Reindex (2.5s)
+✔ [6860/6932] Built PaperLib.Computability.Complexity.GraphIsomorphism (2.0s)
+✔ [6862/6932] Built PaperLib.InformationTheory.Coding.LCD (3.5s)
+✔ [6864/6932] Built TauCeti.InformationTheory.Coding.DirectSum (3.1s)
+✔ [6866/6932] Built TauCeti.Analysis.Normed.Ring.InfiniteProd (3.4s)
+✔ [6868/6932] Built TauCeti.LinearAlgebra.Matrix.BilinearForm (6.5s)
+✔ [6870/6932] Built PaperLib.Computability.Complexity.GraphIsomorphismPillar (2.4s)
+✔ [6872/6932] Built TauCeti.Geometry.Symplectic.Lagrangian.Basic (3.7s)
+✔ [6874/6932] Built TauCeti.LinearAlgebra.BilinearForm.Isometry (5.6s)
+✔ [6876/6932] Built TauCeti.InformationTheory.Coding.Duality (2.5s)
+✔ [6878/6932] Built TauCeti.InformationTheory.Coding.Puncture.Coherence (3.3s)
+✔ [6880/6932] Built TauCeti.Geometry.Symplectic.Cotangent.Basic (2.6s)
+✔ [6882/6932] Built Papers.arxiv_2605_23120.Basic (5.4s)
+✔ [6884/6932] Built TauCeti.InformationTheory.Coding.InformationSet (2.7s)
+✔ [6886/6932] Built TauCeti.LinearAlgebra.BilinearForm.Diagonalization (3.7s)
+✔ [6888/6932] Built TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic (5.7s)
+✔ [6890/6932] Built PaperLib.InformationTheory.Coding.SingletonBound (3.9s)
+✔ [6892/6932] Built TauCeti.Topology.Algebra.InfiniteSum.NatInt (10s)
+✔ [6894/6932] Built PaperLib.LinearAlgebra.BilinearForm.CotangentLagrangian (4.6s)
+✔ [6896/6932] Built Papers.arxiv_2605_23120.BilinearStructure (6.7s)
+✔ [6898/6932] Built PaperLib.InformationTheory.Coding.Hull (5.7s)
+✔ [6900/6932] Built TauCeti.LinearAlgebra.QuadraticForm.Prod (7.4s)
+✔ [6902/6932] Built TauCeti.Analysis.SpecialFunctions.QPochhammer (6.0s)
+✔ [6904/6932] Built PaperLib.LinearAlgebra.BilinearForm.IsotropicCount (6.3s)
+✔ [6906/6932] Built TauCeti.LinearAlgebra.QuadraticForm.Representation (2.8s)
+✔ [6908/6932] Built Papers.arxiv_2605_23120.Characterization (5.7s)
+✔ [6910/6932] Built TauCeti.LinearAlgebra.QuadraticForm.Binary (3.0s)
+✔ [6912/6932] Built TauCeti.LinearAlgebra.QuadraticForm.RegularFormClass.Basic (3.5s)
+✔ [6914/6932] Built TauCeti.LinearAlgebra.QuadraticForm.Witt.Cancellation (2.8s)
+✔ [6916/6932] Built TauCeti.LinearAlgebra.QuadraticForm.Witt.Extension (2.2s)
+✔ [6918/6932] Built PaperLib.LinearAlgebra.BilinearForm.WittExtension (6.1s)
+✖ [6920/6932] Building Papers.arxiv_2605_23120.Complexity (16s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2605_23120/Complexity.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2605_23120/Complexity.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2605_23120/Complexity.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2605_23120/Complexity.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2605_23120/Complexity.setup.json --json
+error: Papers/arxiv_2605_23120/Complexity.lean:1371:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+✔ [6922/6932] Built Papers.arxiv_2605_23120.QuadraticForms (6.4s)
+✔ [6924/6932] Built Papers.arxiv_2605_23120.TypeOrthogonalGroup (4.4s)
+✔ [6926/6932] Built Papers.arxiv_2605_23120.ValidReductions (9.1s)
+✔ [6928/6932] Built Papers.arxiv_2605_23120.TypeOrthGroupOrder (5.2s)
+✔ [6930/6932] Built Papers.arxiv_2605_23120.IsotropicHullCount (11s)
+Some required targets logged failures:
+- PaperLib.Algebra.LagrangianPotentialLagrangian.CotangentLagrangian
+- Papers.arxiv_2605_23120.SymplecticCounting
+- Papers.arxiv_2605_23120.CharTwoMass
+- Papers.arxiv_2605_23120.TypeEpsilonMass
+- Papers.arxiv_2605_23120.Enumeration
+- Papers.arxiv_2605_23120.Coverage
+- Papers.arxiv_2605_23120.Complexity
+error: build failed

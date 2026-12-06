@@ -23,19 +23,25 @@ the corresponding sharp theorem proved under standard Lean axioms.
   (`Papers.arxiv_2603_18890.exists_isSVNR_not_exists_add_isUnit_with_one`, and
   `exists_isSVNR_not_exists_add_isUnit` for $S = \langle 2 \rangle$).
 - **Formalization**: Replacing $U(R)$ by $\mathrm{S\text{-}u}(R)$ yields the five-way
-  equivalence `Papers.arxiv_2603_18890.isSVNR_tfae` (over any nontrivial commutative ring).
+  equivalence `Papers.arxiv_2603_18890.isSVNR_tfae` (assuming `[Nontrivial R]` so
+  $\mathrm{S\text{-}vnr}(R) \setminus \{a\}$ in part (4) is nonempty when $0 \in S$, since (1)
+  holds and (4) fails in the zero ring $R = \{0\}$ with $S = \{0\}$).
 
-### 2. Section 2 remark on reduced vs. $S$-reduced rings (line 482)
+### 2. Section 2 remark and Definition 2.10 on reducedness (lines 482--486)
 
-- **Source statement**: Section 2 states that every reduced ring is both uniformly $S$-reduced
-  and $S$-reduced.
+- **Source statement**: Section 2 (line 482) states that every reduced ring is both uniformly
+  $S$-reduced and $S$-reduced, and Definition 2.10 (line 485) writes that $R$ is weakly
+  $S$-reduced if "$\mathrm{nil}(R) = 0$ is $S$-torsion".
 - **Counterexample**: The reduced ring $R = \mathbb{Z}/6\mathbb{Z}$ with $S = \{1, 3\}$
   ($1 \in S$, $0 \notin S$) is not $S$-reduced, since $3 \cdot 2 = 0$ with $2 \neq 0$
   (`Papers.arxiv_2603_18890.exists_isReduced_not_isSReduced`).
 - **Formalization**: Every reduced ring with nonempty $S$ is uniformly and weakly $S$-reduced
   (`isUniformlySReduced_of_isReduced`, `isWeaklySReduced_of_isReduced`), and a reduced ring is
   $S$-reduced whenever $S \subseteq \mathrm{nonZeroDivisors}(R)$
-  (`isSReduced_of_isReduced_of_subset_nonZeroDivisors`).
+  (`isSReduced_of_isReduced_of_subset_nonZeroDivisors`). Definition 2.10's typographical slip
+  "$\mathrm{nil}(R) = 0$ is $S$-torsion" is formalized as "$\mathrm{nil}(R)$ is $S$-torsion"
+  (`IsWeaklySReduced R S := IsSTorsionSet S (nilpotentSet R)`), matching the subsequent remark,
+  Example 2.11, and Proposition 2.12.
 
 ### 3. Propositions 2.17 and 2.18 (lines 622, 637)
 
@@ -54,7 +60,7 @@ the corresponding sharp theorem proved under standard Lean axioms.
   `image_sVNRSet_eq_of_bijective`, `image_sPiRegularSet_eq_of_bijective`, and their
   `fixedS*` counterparts).
 
-### 4. Proposition 2.19, parts (1)--(3) (lines 645--647)
+### 4. Proposition 2.19, parts (1)--(5) (lines 645--649)
 
 - **Source statement**: Parts (1)--(3) state without restriction on $I$ or $S$ that
   $\mathrm{S\text{-}u}(\prod R_i) = \prod e_i \mathrm{S\text{-}u}(R_i)$,
@@ -69,11 +75,18 @@ the corresponding sharp theorem proved under standard Lean axioms.
   - Even for finite $I = \mathrm{Fin}\ 2$ with $R_0 = R_1 = \mathbb{Z}$ and $S = \{(2^k, 3^k)
     \mid k \in \mathbb{N}\}$ ($1 \in S$, $0 \notin S$), $(2, 9)$ is componentwise
     $S_i$-idempotent yet not $S$-idempotent (`not_sIdempotentSet_pi_eq_finTwo`).
+  - Over $I = \mathbb{N}$ with $R_i = \mathbb{Z}/12\mathbb{Z}$ and
+    $S = \{s \mid (\forall i, s_i \in \{1, 4\}) \land \{i \mid s_i \neq 1\}\ \text{finite}\}$,
+    every factor is uniformly $S_i$-reduced while the product is neither weakly nor uniformly
+    $S$-reduced (`not_weakly_or_uniformly_sReduced_nat_zmod_twelve`).
 - **Formalization**: Parts (1)--(3) hold for arbitrary $I$ when $S = \prod_{i \in I} S_i$
   (`sInvertibleSet_piSubsemigroup_eq`, `sIdempotentSet_piSubsemigroup_eq`,
-  `sVNRSet_piSubsemigroup_eq`), and parts (1), (3), (4), (5) hold for general nonempty $S$ when
-  $I$ is finite (`sInvertibleSet_pi_eq_of_finite`, `sVNRSet_pi_eq_of_finite`,
-  `sPiRegularSet_pi_eq_of_finite`, `sNilpotentSet_pi_eq_of_finite`).
+  `sVNRSet_piSubsemigroup_eq`, and for finite $I$ also `sPiRegularSet_piSubsemigroup_eq`,
+  `sNilpotentSet_piSubsemigroup_eq`), and parts (1), (3), (4), (5) hold for general nonempty $S$
+  when $I$ is finite (`sInvertibleSet_pi_eq_of_finite`, `sVNRSet_pi_eq_of_finite`,
+  `sPiRegularSet_pi_eq_of_finite`, `sNilpotentSet_pi_eq_of_finite`,
+  `isWeaklySReduced_pi_iff_of_finite`, `isUniformlySReduced_pi_iff_of_finite`; `isSReduced_pi_iff`
+  holds for arbitrary $I$ and $S$).
 
 ### 5. Proposition 2.20, part (4) (line 663)
 
@@ -117,7 +130,7 @@ the corresponding sharp theorem proved under standard Lean axioms.
   give an $S$-Boolean ring whose localization $R_S$ is not Boolean
   (`example33_isSBoolean`, `example33_not_isBooleanRing_localization`).
 
-### 8. Proposition 3.6, parts (1) and (2) (lines 776--777)
+### 8. Proposition 3.6, parts (1) and (2) (lines 776--778)
 
 - **Source statements & counterexamples**:
   - Part (1) fails for uniform $S$-Booleanity even for a two-factor product submonoid: each
@@ -138,7 +151,9 @@ the corresponding sharp theorem proved under standard Lean axioms.
     (`isUniformlySBoolean_pi_iff`, `isUniformlySBoolean_pi_iff_general`).
   - Uniform $S$-von Neumann regularity splits coordinatewise for $S = \prod S_i$
     (`isUniformlySVNR_pi_iff`) and for general nonempty $S$ over finite index types
-    (`isUniformlySVNR_pi_iff_of_finite`).
+    (`isUniformlySVNR_pi_iff_of_finite`), and uniform $S$-$\pi$-regularity splits
+    coordinatewise for general nonempty $S$ over finite index types
+    (`isUniformlySPiRegular_pi_iff_of_finite`).
 
 ### 9. Theorem 3.13 proof step (lines 939--947)
 
@@ -184,8 +199,6 @@ compiling counterexample and adjusted formulation in `## Formalization Notes`.
 
 ## Module Map
 
-- [Papers/arxiv_2603_18890.lean](Papers/arxiv_2603_18890/) — top-level umbrella module exporting
-  all five submodules.
 - [ExampleRings.lean](Papers/arxiv_2603_18890/ExampleRings.lean) — concrete rings, submonoids/subsemigroups, and
   trivial square-zero extensions (`ℤ ⋉ ⨁ ZMod (2^(n+1))`, `ZMod 6`, `ZMod 3 × ZMod 3`,
   `(ZMod 2 × ZMod 2)[X] / ⟨(1, 0)X, X^2⟩`, product subsemigroups).

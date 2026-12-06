@@ -344,7 +344,7 @@ variable {k F : Type u} {k₂ : Type u₂} [Field k] [Finite k] [Field k₂] [Al
   [Field F] [Algebra (RatFunc k) F] [Algebra k F] [IsScalarTower k (RatFunc k) F]
   [FiniteDimensional (RatFunc k) F]
 
-/-- **Theorem 4.8(a)** (`\label{thm:gonality}`(a)): the modified elliptic curve `C_e` of
+/-- **Theorem 4.8(a)**: the modified elliptic curve `C_e` of
 Theorem 3.4 (`g = 1`, for either position of `β`) has singular gonality `gon(C_e) = 2`. -/
 theorem singularGonality_ellipticCurve
     (hfin : Module.finrank k k₂ = 2) {α : k₂} (hα : α ∉ Set.range (algebraMap k k₂))
@@ -403,7 +403,7 @@ theorem singularGonality_ellipticCurve
 
 /-! ### Section 3: Theorem 4.8(b) — Trigonal Curves (`2 ≤ g ≤ 3`, `β ∉ k` and Cone `g ≥ 4`) -/
 
-/-- **Theorem 4.8(b)** (`\label{thm:gonality}`(b), main curve): for `2 ≤ g ≤ 3` and `β ∉ k`,
+/-- **Theorem 4.8(b)** (main curve): for `2 ≤ g ≤ 3` and `β ∉ k`,
 the curve `C = mainCurve ...` of Theorem 3.3 has singular gonality `gon(C) = 3`. -/
 theorem singularGonality_mainCurve_of_not_mem_range_two_three
     (hfin : Module.finrank k k₂ = 2) {α : k₂} (hα : α ∉ Set.range (algebraMap k k₂))
@@ -459,7 +459,7 @@ theorem singularGonality_mainCurve_of_not_mem_range_two_three
     hsing_all (by dsimp only [C, xC] at hdeg_xC; omega)
   dsimp only [C] at hle3; omega
 
-/-- **Theorem 4.8(b)** (`\label{thm:gonality}`(b), cone curve): for every `g ≥ 4` and either
+/-- **Theorem 4.8(b)** (cone curve): for every `g ≥ 4` and either
 position of `β`, the Rosa–Stöhr cone curve `C' = coneCurve ...` of Theorem 3.5 has singular
 gonality `gon(C') = 3`. -/
 theorem singularGonality_coneCurve
@@ -597,7 +597,7 @@ private theorem poles_linearlyEquivalent_two_ofPoint_of_cusp {X : Scheme.{u}}
     exact (Divisor.linearlyEquivalent_iff hX).mpr ⟨(Units.mk0 g hg0)⁻¹, by
       rw [Divisor.principal_inv, ← Divisor.zeros_sub_poles, hpoles_eq, hZeq]; abel⟩
 
-/-- **Theorem 4.8(c)** (`\label{thm:gonality}`(c)): for `g = 1` (either `β ∈ k` or `β ∉ k`),
+/-- **Theorem 4.8(c)**: for `g = 1` (either `β ∈ k` or `β ∉ k`),
 the curve `C = mainCurve ...` of Theorem 3.3 (which carries the ordinary cusp `Q_∞`) has
 singular gonality `gon(C) = 3`. -/
 theorem singularGonality_mainCurve_genus_one
@@ -924,7 +924,7 @@ private theorem singularGonality_mem_three_four_of_mem_range_two_three
     hsing_all (by dsimp only [C, eC] at hdeg_x ⊢; omega)
   dsimp only [C] at hle4; omega
 
-/-- **Theorem 4.8(d)** (`\label{thm:gonality}`(d), `g = 3`): for `g = 3` and `β ∈ k`, the curve
+/-- **Theorem 4.8(d)** (`g = 3`): for `g = 3` and `β ∈ k`, the curve
 `C = mainCurve ...` of Theorem 3.3 has singular gonality `gon(C) = 4`. -/
 theorem singularGonality_mainCurve_genus_three_of_mem_range
     (hfin : Module.finrank k k₂ = 2) {α : k₂} (hα : α ∉ Set.range (algebraMap k k₂))
@@ -984,7 +984,7 @@ theorem singularGonality_mainCurve_genus_three_of_mem_range
       rw [degree_poles_algEquiv eC (Scheme.IsCurveOver.isFunctionField (k := k)) hF hfn0]; exact h3p
     exact degree_poles_ne_three_of_genus_eq_three h2 hf hdeg hgen hy hefn_nc hpolF
 
-/-- **Theorem 4.8(d)** (`\label{thm:gonality}`(d), `g = 2`): for `g = 2` and `β ∈ k`, the curve
+/-- **Theorem 4.8(d)** (`g = 2`): for `g = 2` and `β ∈ k`, the curve
 `C = mainCurve ...` of Theorem 3.3 satisfies `gon(C) ∈ {3, 4}`. -/
 theorem singularGonality_mainCurve_genus_two_of_mem_range_mem
     (hfin : Module.finrank k k₂ = 2) {α : k₂} (hα : α ∉ Set.range (algebraMap k k₂))
@@ -1365,7 +1365,7 @@ theorem singularGonality_mainCurve_genus_two_eq_three_iff
       hdeg_fnC ▸ singularGonality_le_degree_adjoinOneDivisor (k := k) (X := C) hfnC_nc
     dsimp only [C] at hle3 ⊢; omega
 
-/-- **Theorem 4.11** (`\label{thm:char}`, complementary clause): when no effective degree-`3`
+/-- **Theorem 4.11** (complementary clause): when no effective degree-`3`
 divisor satisfies the conditions of Theorem 4.11, `gon(C) = 4`. -/
 theorem singularGonality_mainCurve_genus_two_eq_four_of_not
     (hfin : Module.finrank k k₂ = 2) {α : k₂} (hα : α ∉ Set.range (algebraMap k k₂))

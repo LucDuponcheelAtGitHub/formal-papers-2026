@@ -50,7 +50,7 @@ This module formalizes the proof-theoretic calculus $H_0$ from Section 2.4 of Li
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_21565
 
@@ -82,7 +82,7 @@ inductive StaticContext (P : Type uP) (Ω : Type uO) (m : ℕ) : Type (max uP uO
 namespace StaticContext
 
 /-- Plugging a formula $\varphi$ into a one-place context $C[\cdot]$. -/
-def plug : StaticContext P Ω m → StaticFormula P Ω m → StaticFormula P Ω m
+@[expose] def plug : StaticContext P Ω m → StaticFormula P Ω m → StaticFormula P Ω m
   | .hole, φ => φ
   | .neg C, φ => .neg (C.plug φ)
   | .andLeft C ψ, φ => .and (C.plug φ) ψ
@@ -146,7 +146,7 @@ namespace StaticFormula
 
 /-- Propositional truth-table evaluation of a static formula treating non-Boolean subformulas
 (atoms, nominals, diamond formulas, and $@$-formulas) as propositional atoms. -/
-def propEval (w : StaticFormula P Ω m → Bool) : StaticFormula P Ω m → Bool
+@[expose] def propEval (w : StaticFormula P Ω m → Bool) : StaticFormula P Ω m → Bool
   | .neg φ => !(propEval w φ)
   | .and φ ψ => propEval w φ && propEval w ψ
   | φ => w φ
@@ -200,7 +200,7 @@ lemma propEval_def (w : StaticFormula P Ω m → Bool) (φ : StaticFormula P Ω 
   rfl
 
 /-- Predicate identifying propositional tautologies in $\mathcal{L}_0$. -/
-def IsPropTautology (φ : StaticFormula P Ω m) : Prop :=
+@[expose] def IsPropTautology (φ : StaticFormula P Ω m) : Prop :=
   ∀ w : StaticFormula P Ω m → Bool, φ.propEval w = true
 
 /-- Definitional expansion of `StaticFormula.IsPropTautology`. -/
@@ -218,10 +218,10 @@ theorem satisfies_iff_propEval (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agen
   | atom p => simp
   | nom i => simp
   | neg ψ ih =>
-    rw [StaticModel.satisfies_neg, propEval_neg, ih]
+    rw [M.satisfies_neg, propEval_neg, ih]
     cases ψ.propEval _ <;> simp
   | and ψ χ ih₁ ih₂ =>
-    rw [StaticModel.satisfies_and, propEval_and, ih₁, ih₂]
+    rw [M.satisfies_and, propEval_and, ih₁, ih₂]
     cases ψ.propEval _ <;> cases χ.propEval _ <;> simp
   | dia r ψ => simp
   | «at» i ψ => simp
@@ -231,26 +231,18 @@ theorem IsPropTautology.satisfies {φ : StaticFormula P Ω m} (h : φ.IsPropTaut
     (M : StaticModel.{uP, uO, uA} P Ω m) (a : M.Agent) : M.Satisfies a φ :=
   (satisfies_iff_propEval M a φ).mpr (h _)
 
-/-- Computable verum $\top_{p_0} := \neg(p_0 \land \neg p_0)$ using a specified atom $p_0 \in P$. -/
-def topWith (p₀ : P) : StaticFormula P Ω m :=
-  .neg (.and (.atom p₀) (.neg (.atom p₀)))
-
-/-- Computable falsum $\bot_{p_0} := \neg \top_{p_0}$ using a specified atom $p_0 \in P$. -/
-def botWith (p₀ : P) : StaticFormula P Ω m :=
-  .neg (topWith p₀)
-
 @[simp] theorem propEval_topWith (p₀ : P) (w : StaticFormula P Ω m → Bool) :
     (topWith p₀ : StaticFormula P Ω m).propEval w = true := by
-  simp only [topWith, propEval_neg, propEval_and, propEval_atom]
+  simp only [topWith_def, propEval_neg, propEval_and, propEval_atom]
   cases w (.atom p₀) <;> rfl
 
 @[simp] theorem propEval_botWith (p₀ : P) (w : StaticFormula P Ω m → Bool) :
     (botWith p₀ : StaticFormula P Ω m).propEval w = false := by
-  rw [botWith, propEval_neg, propEval_topWith]
+  rw [botWith_def, propEval_neg, propEval_topWith]
   rfl
 
 /-- Computable embedding of `PropForm α` into `StaticFormula P Ω m` using `p₀ : P` for $\bot$. -/
-def ofPropFormWith {α : Type*} (p₀ : P) (σ : α → StaticFormula P Ω m) :
+@[expose] def ofPropFormWith {α : Type*} (p₀ : P) (σ : α → StaticFormula P Ω m) :
     PropForm α → StaticFormula P Ω m
   | .var x => σ x
   | .bot => botWith p₀
@@ -265,7 +257,8 @@ def ofPropFormWith {α : Type*} (p₀ : P) (σ : α → StaticFormula P Ω m) :
     ofPropFormWith p₀ σ (A.imp B) = (ofPropFormWith p₀ σ A).imp (ofPropFormWith p₀ σ B) := rfl
 
 /-- Embedding of `PropForm α` into `StaticFormula P Ω m`. -/
-noncomputable def ofPropForm [Nonempty P] {α : Type*} (σ : α → StaticFormula P Ω m) :
+@[expose] noncomputable def ofPropForm [Nonempty P] {α : Type*}
+    (σ : α → StaticFormula P Ω m) :
     PropForm α → StaticFormula P Ω m :=
   ofPropFormWith (Classical.arbitrary P) σ
 
@@ -299,6 +292,30 @@ theorem isPropTautology_ofPropFormWith {α : Type*} (p₀ : P) (σ : α → Stat
   intro w
   rw [propEval_ofPropFormWith]
   exact h (fun x ↦ (σ x).propEval w) (fun _ hmem ↦ False.elim (Set.notMem_empty _ hmem))
+
+/-- Propositional evaluation of `conjListWith`. -/
+theorem propEval_conjListWith (p₀ : P) (w : StaticFormula P Ω m → Bool)
+    (l : List (StaticFormula P Ω m)) :
+    (conjListWith p₀ l).propEval w = true ↔ ∀ φ ∈ l, φ.propEval w = true := by
+  induction l with
+  | nil => simp
+  | cons φ tl ih => simp [ih]
+
+/-- Propositional evaluation of `disjList`. -/
+theorem propEval_disjList [Nonempty P] (w : StaticFormula P Ω m → Bool)
+    (l : List (StaticFormula P Ω m)) :
+    (disjList l).propEval w = true ↔ ∃ φ ∈ l, φ.propEval w = true := by
+  induction l with
+  | nil => simp
+  | cons φ tl ih => simp [ih]
+
+/-- Propositional evaluation of `disjListWith`. -/
+theorem propEval_disjListWith (p₀ : P) (w : StaticFormula P Ω m → Bool)
+    (l : List (StaticFormula P Ω m)) :
+    (disjListWith p₀ l).propEval w = true ↔ ∃ φ ∈ l, φ.propEval w = true := by
+  induction l with
+  | nil => simp
+  | cons φ tl ih => simp [ih]
 
 end StaticFormula
 
@@ -339,14 +356,18 @@ inductive H0DerivTree [Nonempty P] [Fintype Ω] [NeZero m] :
   /-- Threshold boundedness scheme $(\mathrm{Bd}): @_i \langle 1 \rangle j$. -/
   | axBd (i j : Ω) :
       H0DerivTree (.at i (.dia 1 (.nom j)))
-  /-- Exhaustive naming scheme $(\mathrm{Name}): \bigvee_{i \in \Omega} i$. -/
-  | axName :
-      H0DerivTree (StaticFormula.bigOr Finset.univ StaticFormula.nom)
+  /-- Exhaustive naming scheme $(\mathrm{Name}): \bigvee_{i \in \Omega} i$ over an exhaustive
+  nominal list `L` and explicit `p₀ : P` for $\bot$. -/
+  | axNameWith (p₀ : P) (L : List Ω) (hL : ∀ i : Ω, i ∈ L) :
+      H0DerivTree (StaticFormula.disjListWith p₀ (L.map StaticFormula.nom))
   /-- Pasting scheme $(\mathrm{Paste}_r): @_i \langle r \rangle \varphi \leftrightarrow
-  \bigvee_{j \in \Omega} (@_i \langle r \rangle j \land @_j \varphi)$. -/
-  | axPaste (r : ThresholdGrid m) (i : Ω) (φ : StaticFormula P Ω m) :
+  \bigvee_{j \in \Omega} (@_i \langle r \rangle j \land @_j \varphi)$ over an exhaustive nominal
+  list `L` and explicit `p₀ : P` for $\bot$. -/
+  | axPasteWith (p₀ : P) (L : List Ω) (hL : ∀ j : Ω, j ∈ L)
+      (r : ThresholdGrid m) (i : Ω) (φ : StaticFormula P Ω m) :
       H0DerivTree ((StaticFormula.at i (.dia r φ)).iff
-        (StaticFormula.bigOr Finset.univ fun j ↦ .and (.at i (.dia r (.nom j))) (.at j φ)))
+        (StaticFormula.disjListWith p₀
+          (L.map fun j ↦ .and (.at i (.dia r (.nom j))) (.at j φ))))
   /-- Hybrid distribution scheme $(K_@): @_i(\varphi \to \psi) \to (@_i\varphi \to @_i\psi)$. -/
   | axKAt (i : Ω) (φ ψ : StaticFormula P Ω m) :
       H0DerivTree ((StaticFormula.at i (φ.imp ψ)).imp
@@ -372,8 +393,47 @@ inductive H0DerivTree [Nonempty P] [Fintype Ω] [NeZero m] :
   | axDist {i j : Ω} (hij : i ≠ j) :
       H0DerivTree (.at i (.neg (.nom j)))
 
+/-- Exhaustive naming scheme $(\mathrm{Name}): \bigvee_{i \in \Omega} i$. -/
+noncomputable def H0DerivTree.axName [Nonempty P] [Fintype Ω] [NeZero m] :
+    H0DerivTree (StaticFormula.bigOr (P := P) (m := m) (Finset.univ : Finset Ω)
+      StaticFormula.nom) :=
+  .mp (.taut fun w ↦ by
+    have hEq :
+        (StaticFormula.disjList ((Finset.univ : Finset Ω).toList.map
+          (StaticFormula.nom : Ω → StaticFormula P Ω m))).propEval w =
+        (StaticFormula.disjListWith (Classical.arbitrary P)
+          ((Finset.univ : Finset Ω).toList.map StaticFormula.nom)).propEval w := by
+      rw [Bool.eq_iff_iff, StaticFormula.propEval_disjList, StaticFormula.propEval_disjListWith]
+    simp only [StaticFormula.propEval_imp, StaticFormula.bigOr_def, hEq]
+    cases (StaticFormula.disjListWith (Classical.arbitrary P)
+      ((Finset.univ : Finset Ω).toList.map
+        (StaticFormula.nom : Ω → StaticFormula P Ω m))).propEval w <;> rfl)
+    (.axNameWith (Classical.arbitrary P) (Finset.univ : Finset Ω).toList fun i ↦
+      Finset.mem_toList.mpr (Finset.mem_univ i))
+
+/-- Pasting scheme $(\mathrm{Paste}_r): @_i \langle r \rangle \varphi \leftrightarrow
+\bigvee_{j \in \Omega} (@_i \langle r \rangle j \land @_j \varphi)$. -/
+noncomputable def H0DerivTree.axPaste [Nonempty P] [Fintype Ω] [NeZero m]
+    (r : ThresholdGrid m) (i : Ω) (φ : StaticFormula P Ω m) :
+    H0DerivTree ((StaticFormula.at i (.dia r φ)).iff
+      (StaticFormula.bigOr Finset.univ fun j ↦ .and (.at i (.dia r (.nom j))) (.at j φ))) :=
+  .mp (.taut fun w ↦ by
+    have hEq :
+        (StaticFormula.disjList ((Finset.univ : Finset Ω).toList.map fun j ↦
+          StaticFormula.and (.at i (.dia r (.nom j))) (.at j φ))).propEval w =
+        (StaticFormula.disjListWith (Classical.arbitrary P) ((Finset.univ : Finset Ω).toList.map
+          fun j ↦ StaticFormula.and (.at i (.dia r (.nom j))) (.at j φ))).propEval w := by
+      rw [Bool.eq_iff_iff, StaticFormula.propEval_disjList, StaticFormula.propEval_disjListWith]
+    simp only [StaticFormula.propEval_imp, StaticFormula.propEval_iff, StaticFormula.bigOr_def, hEq]
+    cases (StaticFormula.at i (.dia r φ)).propEval w <;>
+      cases (StaticFormula.disjListWith (Classical.arbitrary P)
+        ((Finset.univ : Finset Ω).toList.map fun j ↦
+          StaticFormula.and (.at i (.dia r (.nom j))) (.at j φ))).propEval w <;> rfl)
+    (.axPasteWith (Classical.arbitrary P) (Finset.univ : Finset Ω).toList
+      (fun j ↦ Finset.mem_toList.mpr (Finset.mem_univ j)) r i φ)
+
 /-- Provability $\vdash_{H_0} \varphi$ in the static hybrid-threshold calculus $H_0$. -/
-def H0Provable [Nonempty P] [Fintype Ω] [NeZero m] (φ : StaticFormula P Ω m) : Prop :=
+@[expose] def H0Provable [Nonempty P] [Fintype Ω] [NeZero m] (φ : StaticFormula P Ω m) : Prop :=
   Nonempty (H0DerivTree φ)
 
 /-- Definitional expansion of `H0Provable`. -/
@@ -427,16 +487,24 @@ theorem h0DerivTree_sound [Nonempty P] [Fintype Ω] [NeZero m] {φ : StaticFormu
   | axBd i j =>
     rw [StaticModel.satisfies_at, StaticModel.satisfies_dia]
     exact ⟨M.denote j, IsStaticNetworkModel.bounded (M.denote i) (M.denote j), rfl⟩
-  | axName =>
-    rw [StaticModel.satisfies_bigOr]
-    exact ⟨M.denote.symm a, Finset.mem_univ _, (M.denote.apply_symm_apply a).symm⟩
-  | axPaste r i ψ =>
+  | axNameWith p₀ L hL =>
+    rw [StaticFormula.satisfies_disjListWith]
+    exact ⟨.nom (M.denote.symm a), List.mem_map.mpr ⟨_, hL _, rfl⟩,
+      (M.denote.apply_symm_apply a).symm⟩
+  | axPasteWith p₀ L hL r i ψ =>
     simp only [StaticModel.satisfies_iff, StaticModel.satisfies_at, StaticModel.satisfies_dia,
-      StaticModel.satisfies_bigOr, Finset.mem_univ, true_and, StaticModel.satisfies_and]
-    refine ⟨fun ⟨b, hab, hb⟩ ↦ ⟨M.denote.symm b, ⟨M.denote (M.denote.symm b), ?_, rfl⟩, ?_⟩,
-      fun ⟨j, ⟨b, hab, hbj⟩, hj⟩ ↦ ⟨M.denote j, hbj ▸ hab, hj⟩⟩
-    · rwa [M.denote.apply_symm_apply]
-    · rwa [M.denote.apply_symm_apply]
+      StaticFormula.satisfies_disjListWith, List.mem_map]
+    constructor
+    · rintro ⟨b, hab, hb⟩
+      refine ⟨_, ⟨M.denote.symm b, hL _, rfl⟩, ?_⟩
+      simp only [StaticModel.satisfies_and, StaticModel.satisfies_at, StaticModel.satisfies_dia,
+        StaticModel.satisfies_nom, M.denote.apply_symm_apply]
+      exact ⟨⟨b, hab, rfl⟩, hb⟩
+    · rintro ⟨_, ⟨j, _, rfl⟩, h⟩
+      simp only [StaticModel.satisfies_and, StaticModel.satisfies_at, StaticModel.satisfies_dia,
+        StaticModel.satisfies_nom] at h
+      rcases h with ⟨⟨b, hab, hbj⟩, hj⟩
+      exact ⟨M.denote j, hbj ▸ hab, hj⟩
   | axKAt i ψ χ =>
     simp only [StaticModel.satisfies_imp, StaticModel.satisfies_at]
     exact id
@@ -529,6 +597,62 @@ def h0TreeOrCongr {φ₁ ψ₁ φ₂ ψ₂ : StaticFormula P Ω m}
     (d₁ : H0DerivTree (φ₁.iff ψ₁)) (d₂ : H0DerivTree (φ₂.iff ψ₂)) :
     H0DerivTree ((φ₁.or φ₂).iff (ψ₁.or ψ₂)) :=
   h0TreeNegCongr (h0TreeAndCongr (h0TreeNegCongr d₁) (h0TreeNegCongr d₂))
+
+/-- Computable list disjunction congruence in $H_0$-derivation trees. -/
+def h0TreeDisjListWithCongr (p₀ : P) {l₁ l₂ : List (StaticFormula P Ω m)}
+    (hlen : l₁.length = l₂.length)
+    (hd : ∀ k (hk₁ : k < l₁.length) (hk₂ : k < l₂.length),
+      H0DerivTree ((l₁[k]'hk₁).iff (l₂[k]'hk₂))) :
+    H0DerivTree ((StaticFormula.disjListWith p₀ l₁).iff (StaticFormula.disjListWith p₀ l₂)) := by
+  induction l₁ generalizing l₂ with
+  | nil =>
+    cases l₂ with
+    | nil => exact h0TreeIffRefl _
+    | cons _ _ => exact absurd hlen (by simp)
+  | cons a₁ tl₁ ih =>
+    cases l₂ with
+    | nil => exact absurd hlen (by simp)
+    | cons a₂ tl₂ =>
+      have hhd : H0DerivTree (a₁.iff a₂) := hd 0 (by simp) (by simp)
+      have htl : H0DerivTree ((StaticFormula.disjListWith p₀ tl₁).iff
+          (StaticFormula.disjListWith p₀ tl₂)) :=
+        ih (Nat.succ.inj hlen) fun k hk₁ hk₂ ↦
+          hd (k + 1) (Nat.succ_lt_succ hk₁) (Nat.succ_lt_succ hk₂)
+      exact h0TreeOrCongr hhd htl
+
+/-- Computable rule $(\mathrm{Gen}_@)$ using explicit `p₀ : P` for $\top$. -/
+def h0DerivTreeGenAtWith (p₀ : P) (i : Ω) {φ : StaticFormula P Ω m} (d : H0DerivTree φ) :
+    H0DerivTree (.at i φ) := by
+  let topF : StaticFormula P Ω m := StaticFormula.topWith p₀
+  have hiTop : StaticFormula.IsPropTautology
+      (((StaticFormula.nom i : StaticFormula P Ω m).and topF).iff (.nom i)) :=
+    fun w ↦ by
+      simp only [StaticFormula.propEval_iff, StaticFormula.propEval_and,
+        StaticFormula.propEval_nom, topF, StaticFormula.propEval_topWith]
+      cases w (.nom i) <;> rfl
+  have hAtAnd : H0DerivTree ((StaticFormula.at i (.and (.nom i) topF)).iff
+      (.at i (.nom i))) :=
+    .repl (.at i .hole) (.taut hiTop)
+  have hConj : H0DerivTree
+      ((StaticFormula.at i (.and (.nom i) topF)).iff
+        (.and (.at i (.nom i)) (.at i topF))) :=
+    .axConjAt i (.nom i) topF
+  have hAtTop : H0DerivTree (.at i topF) :=
+    .mp (.mp (.taut fun w ↦ by
+      simp only [StaticFormula.propEval_iff, StaticFormula.propEval_imp,
+        StaticFormula.propEval_and, StaticFormula.propEval_at]
+      cases w (.at i (.and (.nom i) topF)) <;>
+        cases w (.at i (.nom i)) <;>
+        cases w (.at i topF) <;> rfl)
+      (h0TreeIffTrans (h0TreeIffSymm hAtAnd) hConj)) (.axRefAt i)
+  have hPhiTop : H0DerivTree (φ.iff topF) :=
+    .mp (.taut fun w ↦ by
+      simp only [StaticFormula.propEval_iff, StaticFormula.propEval_imp,
+        topF, StaticFormula.propEval_topWith]
+      cases φ.propEval w <;> rfl) d
+  have hAtPhiTop : H0DerivTree ((StaticFormula.at i φ).iff (.at i topF)) :=
+    .repl (.at i .hole) hPhiTop
+  exact .mp (h0TreeIffMpr hAtPhiTop) hAtTop
 
 /-- List disjunction congruence in $H_0$-derivation trees. -/
 noncomputable def h0TreeDisjListCongr {l₁ l₂ : List (StaticFormula P Ω m)}

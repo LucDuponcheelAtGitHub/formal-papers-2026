@@ -74,7 +74,7 @@ $E(Z_n - Z_0)^2 = n^2 = n \cdot n$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05388
 
@@ -87,6 +87,7 @@ section DifferentLawCounterexample
 
 /-- The test function `f(x_1, ..., x_n) = x_1 (|x_1| + ... + |x_n|)` used when `X_i` and `Y_i`
 are allowed different laws. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def absWeightedFirstCoord {n : ℕ} [NeZero n] (x : Fin n → ℝ) : ℝ :=
   x 0 * ∑ j : Fin n, |x j|
 
@@ -159,13 +160,16 @@ theorem differentLaw_threePoint_support {n : ℕ} {Ω : Type*} [MeasurableSpace 
   · simp [h1]
   · simp [hm1]
 
+private lemma aemeasurable_of_rademacher_law {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {Y : Ω → ℝ} (hY : P.map Y = TauCeti.Probability.rademacherMeasure) : AEMeasurable Y P :=
+  TauCeti.Probability.aemeasurable_of_map_eq_rademacherMeasure hY
+
 /-- Mutually independent Rademacher variables `X i` form mutually independent pairs `(X i, 0)`. -/
 theorem iIndepFun_pair_zero_of_rademacher {ι Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X : ι → Ω → ℝ} (hX_ind : iIndepFun X P)
     (hX_law : ∀ i, P.map (X i) = TauCeti.Probability.rademacherMeasure) :
     iIndepFun (fun i ω ↦ (X i ω, (0 : ℝ))) P := by
-  have hX_ae : ∀ i, AEMeasurable (X i) P := fun i ↦
-    TauCeti.Probability.aemeasurable_of_map_eq_rademacherMeasure (hX_law i)
+  have hX_ae : ∀ i, AEMeasurable (X i) P := fun i ↦ aemeasurable_of_rademacher_law (hX_law i)
   have hpair_meas : Measurable (fun x : ℝ ↦ (x, (0 : ℝ))) :=
     measurable_id.prodMk measurable_const
   exact hX_ind.comp₀ (fun _ x ↦ (x, (0 : ℝ))) hX_ae (fun _ ↦ hpair_meas.aemeasurable)
@@ -244,7 +248,7 @@ theorem sum_integral_differentLaw_step_sq {n : ℕ} [NeZero n] {Ω : Type*} [Mea
   simp_rw [hstep]
   simp
 
-/-- Exact equality in the sequence Cauchy--Schwarz bound `\eqref{e:CS}` for the different-law
+/-- Exact equality in the sequence Cauchy--Schwarz bound (Equation (2)) for the different-law
 three-point counterexample. -/
 theorem integral_differentLaw_last_sub_zero_sq_eq_mul_sum {n : ℕ} [NeZero n] {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Fin n → Ω → ℝ}
@@ -257,6 +261,7 @@ theorem integral_differentLaw_last_sub_zero_sq_eq_mul_sum {n : ℕ} [NeZero n] {
   rw [integral_differentLaw_last_sub_zero_sq hX_law, sum_integral_differentLaw_step_sq hX_law, sq]
 
 /-- Sign embedding `Bool → ℝ` sending `true ↦ 1` and `false ↦ -1`. -/
+@[expose, nolint defsWithUnderscore]
 def boolSign (b : Bool) : ℝ :=
   if b then 1 else -1
 

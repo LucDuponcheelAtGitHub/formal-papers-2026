@@ -42,8 +42,8 @@ $$\lim_{k \to \infty} \limsup_{n \to \infty}
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v2`, Section 1 (`\label{th-amp}`,
-  `arxiv.tex`, lines 453--481) and Section 2.3 (`arxiv.tex`, lines 2012--2072).
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`, Section 1 (`arxiv.tex`,
+  lines 453--481) and Section 2.3 (`arxiv.tex`, lines 2012--2072).
 
 ## Formalization notes
 
@@ -910,8 +910,8 @@ private lemma three_mul_sum_three_sq_le {a b c : ℝ} :
     (a + b + c) ^ 2 ≤ 3 * (a ^ 2 + b ^ 2 + c ^ 2) := by
   nlinarith [sq_nonneg (a - b), sq_nonneg (a - c), sq_nonneg (b - c)]
 
-/-- **Theorem 5** (`\label{th-amp}`, `arxiv.tex`, lines 453--481 and 2026--2072):
-Under Assumptions `\ref{ass-card}` and `\ref{ass-HT}` with $K_n \ge \log n$, for every external
+/-- **Theorem 5** (`arxiv.tex`, lines 453--481 and 2026--2072):
+Under Assumptions 3 and 2 with $K_n \ge \log n$, for every external
 field $h \in \mathbb{R}$ and every sequence of SK interaction matrices $(W^{(n)})$, the TAP-based
 AMP iterates $(x^{(n), k})$ satisfy
 $$\lim_{k \to \infty} \limsup_{n \to \infty}

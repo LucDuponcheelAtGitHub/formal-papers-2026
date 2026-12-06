@@ -62,7 +62,7 @@ valuation `threeAdicVal` takes values in `WithTop ℤ` via `emultiplicity (3 : �
   evaluation `threeAdicVal_coeffVecY_two_one` at $k = 1$), and divisibility by $3^{k+1}$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_11499
 
@@ -75,7 +75,7 @@ noncomputable def threeAdicVal (n : ℤ) : WithTop ℤ :=
 
 /-- Unfolding identity for `threeAdicVal`. -/
 theorem threeAdicVal_def (n : ℤ) :
-    threeAdicVal n = (emultiplicity (3 : ℤ) n).map Nat.cast := rfl
+    threeAdicVal n = (emultiplicity (3 : ℤ) n).map Nat.cast := by rfl
 
 @[simp, grind =]
 theorem threeAdicVal_zero : threeAdicVal 0 = ⊤ := by
@@ -240,17 +240,17 @@ theorem huffingMatrixM_def (i j : ℕ) :
         | succ m => cases j <;> rfl
 
 @[simp, grind =]
-theorem huffingMatrixM_zero_left (j : ℕ) : huffingMatrixM 0 j = 0 := rfl
+theorem huffingMatrixM_zero_left (j : ℕ) : huffingMatrixM 0 j = 0 := by rfl
 
 @[simp, grind =]
 theorem huffingMatrixM_zero_right (i : ℕ) : huffingMatrixM i 0 = 0 := by
   rcases i with _ | _ | _ | _ | m <;> rfl
 
 @[simp, grind =]
-theorem huffingMatrixM_one_one : huffingMatrixM 1 1 = 9 := rfl
+theorem huffingMatrixM_one_one : huffingMatrixM 1 1 = 9 := by rfl
 
 @[simp, grind =]
-theorem huffingMatrixM_one_add_two (j : ℕ) : huffingMatrixM 1 (j + 2) = 0 := rfl
+theorem huffingMatrixM_one_add_two (j : ℕ) : huffingMatrixM 1 (j + 2) = 0 := by rfl
 
 /-- Off-diagonal vanishing $m_{1,j} = 0$ for $j \ne 1$. -/
 theorem huffingMatrixM_one_of_ne_one {j : ℕ} (hj : j ≠ 1) : huffingMatrixM 1 j = 0 := by
@@ -260,13 +260,13 @@ theorem huffingMatrixM_one_of_ne_one {j : ℕ} (hj : j ≠ 1) : huffingMatrixM 1
   · rfl
 
 @[simp, grind =]
-theorem huffingMatrixM_two_one : huffingMatrixM 2 1 = 6 := rfl
+theorem huffingMatrixM_two_one : huffingMatrixM 2 1 = 6 := by rfl
 
 @[simp, grind =]
-theorem huffingMatrixM_two_two : huffingMatrixM 2 2 = 243 := rfl
+theorem huffingMatrixM_two_two : huffingMatrixM 2 2 = 243 := by rfl
 
 @[simp, grind =]
-theorem huffingMatrixM_two_add_three (j : ℕ) : huffingMatrixM 2 (j + 3) = 0 := rfl
+theorem huffingMatrixM_two_add_three (j : ℕ) : huffingMatrixM 2 (j + 3) = 0 := by rfl
 
 /-- Row-2 vanishing $m_{2,j} = 0$ for $j \notin \{1, 2\}$. -/
 theorem huffingMatrixM_two_of_ne {j : ℕ} (hj1 : j ≠ 1) (hj2 : j ≠ 2) :
@@ -278,16 +278,16 @@ theorem huffingMatrixM_two_of_ne {j : ℕ} (hj1 : j ≠ 1) (hj2 : j ≠ 2) :
   · rfl
 
 @[simp, grind =]
-theorem huffingMatrixM_three_one : huffingMatrixM 3 1 = 1 := rfl
+theorem huffingMatrixM_three_one : huffingMatrixM 3 1 = 1 := by rfl
 
 @[simp, grind =]
-theorem huffingMatrixM_three_two : huffingMatrixM 3 2 = 243 := rfl
+theorem huffingMatrixM_three_two : huffingMatrixM 3 2 = 243 := by rfl
 
 @[simp, grind =]
-theorem huffingMatrixM_three_three : huffingMatrixM 3 3 = 6561 := rfl
+theorem huffingMatrixM_three_three : huffingMatrixM 3 3 = 6561 := by rfl
 
 @[simp, grind =]
-theorem huffingMatrixM_three_add_four (j : ℕ) : huffingMatrixM 3 (j + 4) = 0 := rfl
+theorem huffingMatrixM_three_add_four (j : ℕ) : huffingMatrixM 3 (j + 4) = 0 := by rfl
 
 /-- Row-3 vanishing $m_{3,j} = 0$ for $j \notin \{1, 2, 3\}$. -/
 theorem huffingMatrixM_three_of_ne {j : ℕ} (hj1 : j ≠ 1) (hj2 : j ≠ 2) (hj3 : j ≠ 3) :
@@ -361,7 +361,7 @@ def huffingMatrixA (i j : ℕ) : ℤ :=
 /-- Unfolding identity for `huffingMatrixA`. -/
 theorem huffingMatrixA_def (i j : ℕ) :
     huffingMatrixA i j =
-      if 1 ≤ i ∧ 1 ≤ j then huffingMatrixM (4 * i - 2) (i + j - 1) else 0 := rfl
+      if 1 ≤ i ∧ 1 ≤ j then huffingMatrixM (4 * i - 2) (i + j - 1) else 0 := by rfl
 
 @[simp, grind =]
 theorem huffingMatrixA_zero_left (j : ℕ) : huffingMatrixA 0 j = 0 := by
@@ -398,7 +398,7 @@ def huffingMatrixB (i j : ℕ) : ℤ :=
 /-- Unfolding identity for `huffingMatrixB`. -/
 theorem huffingMatrixB_def (i j : ℕ) :
     huffingMatrixB i j =
-      if 1 ≤ i ∧ 1 ≤ j then huffingMatrixM (4 * i - 3) (i + j - 1) else 0 := rfl
+      if 1 ≤ i ∧ 1 ≤ j then huffingMatrixM (4 * i - 3) (i + j - 1) else 0 := by rfl
 
 @[simp, grind =]
 theorem huffingMatrixB_zero_left (j : ℕ) : huffingMatrixB 0 j = 0 := by
@@ -433,7 +433,7 @@ noncomputable def seqMatMul (v : ℕ → ℤ) (P : ℕ → ℕ → ℤ) (j : ℕ
 
 /-- Unfolding identity for `seqMatMul`. -/
 theorem seqMatMul_def (v : ℕ → ℤ) (P : ℕ → ℕ → ℤ) (j : ℕ) :
-    seqMatMul v P j = ∑ᶠ i : ℕ, v i * P i j := rfl
+    seqMatMul v P j = ∑ᶠ i : ℕ, v i * P i j := by rfl
 
 /-- When $v$ vanishes at $0$ and strictly above $N$, `seqMatMul v P j` reduces to the
 finite sum $\sum_{i=1}^N v_i P_{i,j}$. -/
@@ -467,7 +467,7 @@ theorem coeffVecX_def (k i : ℕ) :
   rcases k with _ | _ | m <;> rfl
 
 @[simp, grind =]
-theorem coeffVecX_zero_left (i : ℕ) : coeffVecX 0 i = 0 := rfl
+theorem coeffVecX_zero_left (i : ℕ) : coeffVecX 0 i = 0 := by rfl
 
 @[simp, grind =]
 theorem coeffVecX_zero_right (k : ℕ) : coeffVecX k 0 = 0 := by
@@ -477,10 +477,10 @@ theorem coeffVecX_zero_right (k : ℕ) : coeffVecX k 0 = 0 := by
   · simp [coeffVecX, seqMatMul_def]
 
 @[simp, grind =]
-theorem coeffVecX_one_one : coeffVecX 1 1 = 9 := rfl
+theorem coeffVecX_one_one : coeffVecX 1 1 = 9 := by rfl
 
 @[simp, grind =]
-theorem coeffVecX_one_add_two (i : ℕ) : coeffVecX 1 (i + 2) = 0 := rfl
+theorem coeffVecX_one_add_two (i : ℕ) : coeffVecX 1 (i + 2) = 0 := by rfl
 
 /-- Initial vector vanishing $x_{1,i} = 0$ for $i \ne 1$. -/
 theorem coeffVecX_one_of_ne_one {i : ℕ} (hi : i ≠ 1) : coeffVecX 1 i = 0 := by
@@ -566,7 +566,7 @@ theorem coeffVecY_def (k i : ℕ) :
   rcases k with _ | _ | _ | _ | m <;> rfl
 
 @[simp, grind =]
-theorem coeffVecY_zero_left (i : ℕ) : coeffVecY 0 i = 0 := rfl
+theorem coeffVecY_zero_left (i : ℕ) : coeffVecY 0 i = 0 := by rfl
 
 @[simp, grind =]
 theorem coeffVecY_zero_right (k : ℕ) : coeffVecY k 0 = 0 := by
@@ -578,23 +578,23 @@ theorem coeffVecY_zero_right (k : ℕ) : coeffVecY k 0 = 0 := by
   · simp [coeffVecY, seqMatMul_def]
 
 @[simp, grind =]
-theorem coeffVecY_one_one : coeffVecY 1 1 = 9 := rfl
+theorem coeffVecY_one_one : coeffVecY 1 1 = 9 := by rfl
 
 /-- Initial vector vanishing $y_{1,i} = 0$ for $i \ne 1$. -/
 theorem coeffVecY_one_of_ne_one {i : ℕ} (hi : i ≠ 1) : coeffVecY 1 i = 0 := by
   simp [coeffVecY, hi]
 
 @[simp, grind =]
-theorem coeffVecY_two_one : coeffVecY 2 1 = 3 ^ 2 := rfl
+theorem coeffVecY_two_one : coeffVecY 2 1 = 3 ^ 2 := by rfl
 
 @[simp, grind =]
-theorem coeffVecY_two_two : coeffVecY 2 2 = 3 ^ 7 := rfl
+theorem coeffVecY_two_two : coeffVecY 2 2 = 3 ^ 7 := by rfl
 
 @[simp, grind =]
-theorem coeffVecY_two_three : coeffVecY 2 3 = 3 ^ 10 := rfl
+theorem coeffVecY_two_three : coeffVecY 2 3 = 3 ^ 10 := by rfl
 
 @[simp, grind =]
-theorem coeffVecY_two_add_four (i : ℕ) : coeffVecY 2 (i + 4) = 0 := rfl
+theorem coeffVecY_two_add_four (i : ℕ) : coeffVecY 2 (i + 4) = 0 := by rfl
 
 /-- Support bound $y_{2,i} = 0$ for $i > 3$. -/
 theorem coeffVecY_two_of_gt {i : ℕ} (hi : 3 < i) : coeffVecY 2 i = 0 := by

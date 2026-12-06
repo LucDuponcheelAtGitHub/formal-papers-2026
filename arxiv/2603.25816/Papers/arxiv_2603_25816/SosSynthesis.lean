@@ -21,15 +21,15 @@ import Mathlib.Topology.Algebra.MvPolynomial
 /-!
 # Joint SOS Controller Synthesis and Literal Initial-Constraint Counterexample
 
-Formalizes Theorem 3 and Remark 5 of Section 5.2 ("Joint synthesis of Controller and Certificate")
+Formalizes Theorem 10 and Remark 5 of Section 5.2 ("Joint synthesis of Controller and Certificate")
 of Mazouz, Laurenti, and Lahijanian (`arXiv:2603.25816v1`), including joint synthesis for
 time-varying polynomial feedback controllers (`TAC/sections/2_problem.tex:12`, Remark 5), together
 with a unified genuine-carrier counterexample refuting the literal `+ L₀ᵀ h₀` initial-set
-constraint sign across Theorem 2, Corollary 4, and Theorem 3 under standard Lean axioms.
+constraint sign across Theorem 6, Corollary 7, and Theorem 10 under standard Lean axioms.
 
 ## Main declarations
 
-* Joint controller and certificate synthesis (Theorem 3 and Remark 5):
+* Joint controller and certificate synthesis (Theorem 10 and Remark 5):
   `IsTimeInvariantSOSSynthesisCertOn`, `IsTimeInvariantSOSSynthesisCert`,
   `isTimeInvariantReachAvoidCertOn_of_isTimeInvariantSOSSynthesisCertOn`,
   `reachAvoidProb_top_ge_of_isTimeInvariantSOSSynthesisCertOn_of_isCompact`,
@@ -57,14 +57,13 @@ constraint sign across Theorem 2, Corollary 4, and Theorem 3 under standard Lean
 
 ## Source correspondence
 
-* `arXiv:2603.25816v1`, `TAC/sections/5_sos.tex` (`\label{th:one-shot-synthesis}`, Remark 5,
-  lines 355–400) and
+* `arXiv:2603.25816v1`, `TAC/sections/5_sos.tex` (Theorem 10, Remark 5, lines 355–400) and
   `TAC/sections/2_problem.tex:12`: `IsTimeInvariantSOSSynthesisCertOn`,
   `IsTimeInvariantSOSSynthesisCert`, `IsTimeVaryingSOSSynthesisCert`,
   `IsTimeVaryingUnboundedSOSSynthesisCert`, `IsTimeVaryingPolicySOSSynthesisCertOn`,
   `IsTimeVaryingPolicySOSSynthesisCert`, and their synthesis and Slater duality theorems.
-* `arXiv:2603.25816v1`, `TAC/sections/5_sos.tex` (`\label{constraint6}`, lines 44, 89, 368):
-  `IsLiteralTimeVaryingSOSCert`,
+* `arXiv:2603.25816v1`, `TAC/sections/5_sos.tex` (Eq. (18f), Eq. (19e), Eq. (23d),
+  lines 44, 89, 368): `IsLiteralTimeVaryingSOSCert`,
   `IsLiteralTimeInvariantSOSCert`, `IsLiteralTimeInvariantSOSSynthesisCert`,
   `counterexample_literal_sos_initial_sign`.
 
@@ -73,7 +72,7 @@ constraint sign across Theorem 2, Corollary 4, and Theorem 3 under standard Lean
 In `TAC/sections/5_sos.tex:44, 89, 368` (`arXiv:2603.25816v1`), the initial-set SOS constraint
 is written as `R(x, H) - γ + L₀(x)ᵀ h₀(x) ∈ Λ` (resp. `R(x) - γ + L₀(x)ᵀ h₀(x) ∈ Λ`) with a
 plus sign instead of `- L₀(x)ᵀ h₀(x)`. Theorem `counterexample_literal_sos_initial_sign` refutes
-the literal formulations of Theorem 2, Corollary 4, and Theorem 3 simultaneously on the 1D
+the literal formulations of Theorem 6, Corollary 7, and Theorem 10 simultaneously on the 1D
 stochastic linear system `x_{k+1} = (1/2) x_k + w_k` with two-atom noise
 `w_k ~ (1/2) δ_{1/4} + (1/2) δ_{1/2}` (`R = 0`, `α = β = 0`, `γ = 1`, `P_reach = 0`). Repairing
 the sign to `- sosDot L₀ h₀`, replacing the inner dual SOS program by `IsPutinarSOSLowerBound`,
@@ -90,7 +89,7 @@ private lemma sosDot_elim0_syn {n : ℕ} :
     sosDot (Fin.elim0 : Fin 0 → MvPolynomial (Fin n) ℝ) Fin.elim0 = 0 := by
   rw [sosDot_def]; simp
 
-/-! ### Section 5.2: Joint controller and certificate SOS synthesis (Theorem 3 & Remark 5) -/
+/-! ### Section 5.2: Joint controller and certificate SOS synthesis (Theorem 10 & Remark 5) -/
 
 section JointSOSSynthesis
 variable {n m w lx lr lu ls l₀ : ℕ}
@@ -98,7 +97,8 @@ variable {n m w lx lr lu ls l₀ : ℕ}
   (μw : Measure (Fin w → ℝ))
 
 /-- Domain-restricted repaired joint time-invariant SOS controller and certificate synthesis
-predicate at Putinar order `d` (repaired Theorem 3 on domain `basicClosedSet (Set.range hX)`). -/
+predicate at Putinar order `d` (repaired Theorem 10 on domain `basicClosedSet (Set.range hX)`). -/
+@[nolint defsWithUnderscore]
 def IsTimeInvariantSOSSynthesisCertOn (d : ℕ)
     (hX : Fin lx → MvPolynomial (Fin n) ℝ) (hr : Fin lr → MvPolynomial (Fin n) ℝ)
     (hu : Fin lu → MvPolynomial (Fin n) ℝ) (hsbar : Fin ls → MvPolynomial (Fin n) ℝ)
@@ -137,7 +137,8 @@ theorem isTimeInvariantSOSSynthesisCertOn_def : IsTimeInvariantSOSSynthesisCertO
     {hX : Fin lx → MvPolynomial (Fin n) ℝ} {hr : Fin lr → MvPolynomial (Fin n) ℝ}
     {hu : Fin lu → MvPolynomial (Fin n) ℝ} {hsbar : Fin ls → MvPolynomial (Fin n) ℝ}
     {h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ} {U : Set (Fin m → ℝ)}
-    {P : Fin m → MvPolynomial (Fin n) ℝ} {R : MvPolynomial (Fin n) ℝ} {α β γ σ : ℝ} :
+    {P : Fin m → MvPolynomial (Fin n) ℝ} {R : MvPolynomial (Fin n) ℝ}
+    {α β γ σ : ℝ} :
     IsTimeInvariantSOSSynthesisCertOn F μw d hX hr hu hsbar h₀ U P R α β γ σ ↔
       (0 ≤ α ∧ 0 ≤ β ∧ 0 ≤ γ ∧ -β ≤ σ) ∧
       (∀ x, evalPolyController P x ∈ U) ∧
@@ -152,7 +153,8 @@ theorem isTimeInvariantSOSSynthesisCertOn_def : IsTimeInvariantSOSSynthesisCertO
       IsPutinarSOSLowerBound d hsbar (substControllerPoly P (synthesisStepPoly F μw R)) σ := by rfl
 
 /-- Global repaired joint time-invariant SOS controller and certificate synthesis predicate at
-Putinar order `d` (repaired Theorem 3). -/
+Putinar order `d` (repaired Theorem 10). -/
+@[nolint defsWithUnderscore]
 def IsTimeInvariantSOSSynthesisCert (d : ℕ)
     (hr : Fin lr → MvPolynomial (Fin n) ℝ) (hu : Fin lu → MvPolynomial (Fin n) ℝ)
     (hsbar : Fin ls → MvPolynomial (Fin n) ℝ) (h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ)
@@ -224,7 +226,7 @@ theorem isTimeInvariantReachAvoidCertOn_of_isTimeInvariantSOSSynthesisCertOn {d 
     fun x hx ↦ le_eval_of_sub_C_sub_sosDot_isSumSq hL₀ hs0 x (hX₀_sub hx)⟩
   linarith [eval_add_le_nextStateExpectation_of_isPutinarSOSLowerBound hmom hput (hXsbar_sub hx)]
 
-/-- **Repaired Theorem 3 (domain-restricted, infinite horizon)**: a feasible domain-restricted
+/-- **Repaired Theorem 10 (domain-restricted, infinite horizon)**: a feasible domain-restricted
 joint SOS synthesis certificate with `β = 0` on compact `Xs` under almost-sure exit from
 `Xs \ Xr` guarantees `γ - α ≤ P_reach(⊤)`. -/
 theorem reachAvoidProb_top_ge_of_isTimeInvariantSOSSynthesisCertOn_of_isCompact
@@ -253,7 +255,7 @@ theorem reachAvoidProb_top_ge_of_isTimeInvariantSOSSynthesisCertOn_of_isCompact
     (isTimeInvariantReachAvoidCertOn_of_isTimeInvariantSOSSynthesisCertOn F μw hmom hXr_sub
       hXu_sub hXsbar_sub hX₀_sub hcert) hβ htend
 
-/-- Controller-synthesis form of domain-restricted repaired Theorem 3 on compact `Xs`. -/
+/-- Controller-synthesis form of domain-restricted repaired Theorem 10 on compact `Xs`. -/
 theorem synthesizesReachAvoidController_top_of_isTimeInvariantSOSSynthesisCertOn_of_isCompact
     [IsProbabilityMeasure μw] {d : ℕ}
     {hX : Fin lx → MvPolynomial (Fin n) ℝ} {hr : Fin lr → MvPolynomial (Fin n) ℝ}
@@ -281,7 +283,7 @@ theorem synthesizesReachAvoidController_top_of_isTimeInvariantSOSSynthesisCertOn
     reachAvoidProb_top_ge_of_isTimeInvariantSOSSynthesisCertOn_of_isCompact F μw hmom hXs hXr
       hXr_Xs hX₀_X hX₀_ne hXr_sub hXu_sub hXsbar_sub hX₀_sub hinv hcert hβ htend⟩
 
-/-- Slater duality bridge for domain-restricted Theorem 3: under strict moment feasibility on
+/-- Slater duality bridge for domain-restricted Theorem 10: under strict moment feasibility on
 `hsbar`, a non-negative primal moment relaxation value yields an attained Putinar SOS lower-bound
 synthesis certificate. -/
 theorem isTimeInvariantSOSSynthesisCertOn_of_momentMinVal_nonneg_of_slater {d : ℕ}
@@ -335,7 +337,7 @@ theorem isTimeInvariantReachAvoidCert_of_isTimeInvariantSOSSynthesisCert {d : �
   exact ⟨hpar, hU, ⟨Fin.elim0, fun j ↦ j.elim0, by simpa [sosDot_elim0_syn] using hRsos⟩,
     hRr, hRu, hinit, hput⟩
 
-/-- **Repaired Theorem 3 (`\label{th:one-shot-synthesis}`, infinite horizon)**: a feasible
+/-- **Repaired Theorem 10 (infinite horizon)**: a feasible
 solution of the repaired joint SOS synthesis program with `β = 0` on compact `Xs` under
 almost-sure exit from `Xs \ Xr` guarantees `γ - α ≤ P_reach(⊤)`. -/
 theorem reachAvoidProb_top_ge_of_isTimeInvariantSOSSynthesisCert_of_isCompact
@@ -359,7 +361,7 @@ theorem reachAvoidProb_top_ge_of_isTimeInvariantSOSSynthesisCert_of_isCompact
     (isTimeInvariantReachAvoidCert_of_isTimeInvariantSOSSynthesisCert F μw hmom hXr_sub hXu_sub
       hXsbar_sub hX₀_sub hcert) hβ htend
 
-/-- Controller-synthesis form of repaired Theorem 3, solving
+/-- Controller-synthesis form of repaired Theorem 10, solving
 Problem 2 at threshold `γ - α`. -/
 theorem synthesizesReachAvoidController_top_of_isTimeInvariantSOSSynthesisCert_of_isCompact
     [IsProbabilityMeasure μw] {d : ℕ}
@@ -383,7 +385,7 @@ theorem synthesizesReachAvoidController_top_of_isTimeInvariantSOSSynthesisCert_o
     reachAvoidProb_top_ge_of_isTimeInvariantSOSSynthesisCert_of_isCompact F μw hmom hXs hXr
       hXr_Xs hX₀_ne hXr_sub hXu_sub hXsbar_sub hX₀_sub hcert hβ htend⟩
 
-/-- Slater duality bridge for Theorem 3: under strict moment feasibility on `hsbar`, a
+/-- Slater duality bridge for Theorem 10: under strict moment feasibility on `hsbar`, a
 non-negative primal moment relaxation value yields an attained Putinar SOS lower-bound synthesis
 certificate. -/
 theorem isTimeInvariantSOSSynthesisCert_of_momentMinVal_nonneg_of_slater {d : ℕ}
@@ -413,6 +415,7 @@ theorem isTimeInvariantSOSSynthesisCert_of_momentMinVal_nonneg_of_slater {d : �
 
 /-- **Remark 5 (`TAC/sections/5_sos.tex:395-400`)**: time-varying bounded-horizon joint SOS
 controller and certificate synthesis predicate using Putinar SOS lower bounds on each step. -/
+@[nolint defsWithUnderscore]
 def IsTimeVaryingSOSSynthesisCert (d : ℕ)
     (hr : Fin lr → MvPolynomial (Fin n) ℝ) (hu : Fin lu → MvPolynomial (Fin n) ℝ)
     (hsbar : Fin ls → MvPolynomial (Fin n) ℝ) (h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ)
@@ -518,6 +521,7 @@ theorem synthesizesReachAvoidController_of_isTimeVaryingSOSSynthesisCert
 /-- **Remark 5 (`TAC/sections/5_sos.tex:395-400`, infinite-horizon time-varying case)**:
 time-varying unbounded-horizon joint SOS synthesis predicate stabilizing at step `k + 1` with a
 stationary polynomial controller `P`. -/
+@[nolint defsWithUnderscore]
 def IsTimeVaryingUnboundedSOSSynthesisCert (d : ℕ)
     (hr : Fin lr → MvPolynomial (Fin n) ℝ) (hu : Fin lu → MvPolynomial (Fin n) ℝ)
     (hsbar : Fin ls → MvPolynomial (Fin n) ℝ) (h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ)
@@ -679,15 +683,16 @@ theorem synthesizesReachAvoidController_top_of_isTimeVaryingUnboundedSOSSynthesi
         hXu_sub hXsbar_sub hX₀_sub hcert)⟩
 end JointSOSSynthesis
 
-/-! ### Counterexample to the literal `+ L₀ᵀ h₀` sign in Theorem 2, Corollary 4, and Theorem 3 -/
+/-! ### Counterexample to the literal `+ L₀ᵀ h₀` sign in Theorem 6, Corollary 7, and Theorem 10 -/
 
 section LiteralSignCounterexample
 variable {n m w lr lu ls l₀ : ℕ}
   (F : Fin n → MvPolynomial (Fin n ⊕ Fin m ⊕ Fin w) ℝ)
   (μw : Measure (Fin w → ℝ)) (P : Fin m → MvPolynomial (Fin n) ℝ)
 
-/-- Literal constraints `(7a)–(7f)` of Theorem 2 with verbatim
-`+ sosDot L₀ h₀` in `\eqref{constraint6}`. -/
+/-- Literal constraints `(18a)–(18f)` of Theorem 6 with verbatim
+`+ sosDot L₀ h₀` in Eq. `(18f)`. -/
+@[nolint defsWithUnderscore]
 def IsLiteralTimeVaryingSOSCert (hr : Fin lr → MvPolynomial (Fin n) ℝ)
     (hu : Fin lu → MvPolynomial (Fin n) ℝ) (hsbar : Fin ls → MvPolynomial (Fin n) ℝ)
     (h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ)
@@ -743,8 +748,9 @@ theorem isLiteralTimeVaryingSOSCert_def : IsLiteralTimeVaryingSOSCert F μw P =
       (∃ L₀ : Fin l₀ → MvPolynomial (Fin n) ℝ,
         (∀ j, IsSumSq (L₀ j)) ∧ IsSumSq (R H - C γ + sosDot L₀ h₀)) := by rfl
 
-/-- Literal constraints `(8a)–(8e)` of Corollary 4 with verbatim
-`+ sosDot L₀ h₀`. -/
+/-- Literal constraints `(19a)–(19e)` of Corollary 7 with verbatim
+`+ sosDot L₀ h₀` in Eq. `(19e)`. -/
+@[nolint defsWithUnderscore]
 def IsLiteralTimeInvariantSOSCert (hr : Fin lr → MvPolynomial (Fin n) ℝ)
     (hu : Fin lu → MvPolynomial (Fin n) ℝ) (hsbar : Fin ls → MvPolynomial (Fin n) ℝ)
     (h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ)
@@ -790,8 +796,9 @@ theorem isLiteralTimeInvariantSOSCert_def : IsLiteralTimeInvariantSOSCert F μw 
       (∃ L₀ : Fin l₀ → MvPolynomial (Fin n) ℝ,
         (∀ j, IsSumSq (L₀ j)) ∧ IsSumSq (R - C γ + sosDot L₀ h₀)) := by rfl
 
-/-- Literal constraints `(13a)–(13e)` and `(14)` of Theorem 3
+/-- Literal constraints `(23a)–(23e)` and `(24a)–(24b)` of Theorem 10
 with verbatim `+ sosDot L₀ h₀` and literal inner dual SOS program `IsLiteralDualSOSFeasible`. -/
+@[nolint defsWithUnderscore]
 def IsLiteralTimeInvariantSOSSynthesisCert (d : ℕ)
     (hr : Fin lr → MvPolynomial (Fin n) ℝ) (hu : Fin lu → MvPolynomial (Fin n) ℝ)
     (h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ)
@@ -852,12 +859,12 @@ private lemma integrable_eval_monomial_cexNoisePos :
     (by simp) (by simp)
     (integrable_eval_monomial_dirac _ β) (integrable_eval_monomial_dirac _ β)
 
-/-- **Counterexample to the literal `+ L₀ᵀ h₀` sign in Theorem 2, Corollary 4, and Theorem 3**:
+/-- **Counterexample to the literal `+ L₀ᵀ h₀` sign in Theorem 6, Corollary 7, and Theorem 10**:
 on the 1D stochastic linear system `x_{k+1} = (1/2) x_k + w_k` with two-atom noise
 `w_k ~ (1/2) δ_{1/4} + (1/2) δ_{1/2}`, `P = 0`, `Xs = (0, 3)`, `Xr = [2, 5/2]`,
 `X₀ = [1/2, 1]`, and `Xsᶜ = {x | x₀ (x₀ - 3) ≥ 0}`, the zero polynomial `R = 0` with
-`α = β = 0` and `γ = 1` satisfies all literal SOS constraints of Theorem 2 (`∀ H`), Corollary 4,
-and Theorem 3, yet `reachAvoidProb = 0 < 1 = γ - α`. -/
+`α = β = 0` and `γ = 1` satisfies all literal SOS constraints of Theorem 6 (`∀ H`), Corollary 7,
+and Theorem 10, yet `reachAvoidProb = 0 < 1 = γ - α`. -/
 theorem counterexample_literal_sos_initial_sign :
     ∃ (F : Fin 1 → MvPolynomial (Fin 1 ⊕ Fin 1 ⊕ Fin 1) ℝ) (μw : Measure (Fin 1 → ℝ))
       (_ : IsProbabilityMeasure μw) (P : Fin 1 → MvPolynomial (Fin 1) ℝ)
@@ -1030,6 +1037,7 @@ private lemma isPutinarSOSLowerBound_of_le {d : ℕ}
 /-- Domain-restricted finite-horizon joint SOS controller and certificate synthesis predicate at
 Putinar order `d` for a time-varying polynomial feedback controller `P` on
 `basicClosedSet (Set.range hX)`. -/
+@[nolint defsWithUnderscore]
 def IsTimeVaryingPolicySOSSynthesisCertOn (d : ℕ)
     (hX : Fin lx → MvPolynomial (Fin n) ℝ) (hr : Fin lr → MvPolynomial (Fin n) ℝ)
     (hu : Fin lu → MvPolynomial (Fin n) ℝ) (hsbar : Fin ls → MvPolynomial (Fin n) ℝ)
@@ -1101,6 +1109,7 @@ theorem isTimeVaryingPolicySOSSynthesisCertOn_def :
 
 /-- Global finite-horizon joint SOS controller and certificate synthesis predicate at Putinar
 order `d` for a time-varying polynomial feedback controller `P`. -/
+@[nolint defsWithUnderscore]
 def IsTimeVaryingPolicySOSSynthesisCert (d : ℕ)
     (hr : Fin lr → MvPolynomial (Fin n) ℝ) (hu : Fin lu → MvPolynomial (Fin n) ℝ)
     (hsbar : Fin ls → MvPolynomial (Fin n) ℝ) (h₀ : Fin l₀ → MvPolynomial (Fin n) ℝ)

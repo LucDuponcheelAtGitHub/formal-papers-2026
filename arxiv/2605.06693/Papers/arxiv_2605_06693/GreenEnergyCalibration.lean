@@ -15,11 +15,11 @@ public import Papers.arxiv_2605_06693.Defs
 public import Papers.arxiv_2605_06693.GaussianOverlap
 public import Papers.arxiv_2605_06693.ParallelPlates
 
-import PaperLib.Analysis.Fourier.WeightedMoment.Oscillatory
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+import Papers.arxiv_2605_06693.CubeBoxClosedForm
 import Papers.arxiv_2605_06693.RieszReduction
 
 /-!
@@ -33,8 +33,9 @@ Representation of the Scalar Casimir Trace from Codimension-Three Riesz Reductio
   $[0, \infty)$, strict positivity $\Delta(\alpha) > 0$, and unique cubical maximization
   $\Delta(\alpha) \le \Delta(1)$ with equality iff $\alpha = 1$.
 - Appendix B (`app:box-integral`): coordinate-difference reduction `cubeBoxIntegral_eq_reduced`
-  ($\Delta_3(-1)$) to $[-1, 1]^3$, strict positivity `cubeBoxIntegral_pos`, and closed form
-  `cubeBoxIntegralClosedForm` (`\eqref{eq:delta3-closed-form}`).
+  ($\Delta_3(-1)$) to $[-1, 1]^3$, strict positivity `cubeBoxIntegral_pos`, closed form
+  `cubeBoxIntegralClosedForm` (`eq:delta3-closed-form`), and equivalence
+  `cubeBoxIntegral_eq_closedForm`.
 - Section 8.5 (`prop:expected-theta`): reference-cell scalar comparison coefficients
   `aspectComparisonCoeff` ($\overline{\Theta}_\alpha^{(N)}$) and `cubeComparisonCoeff`
   ($\overline{\Theta}_\Delta^{(N)}$), cubical minimization `expected_theta_cube_min`, and the
@@ -46,7 +47,7 @@ Representation of the Scalar Casimir Trace from Codimension-Three Riesz Reductio
   `aspectGreenEnergy_eq_integral`, `aspectGreenEnergy_inv`,
   `aspectGreenEnergy_strictAntiOn_exp`, `aspectGreenEnergy_le_cube`, `aspectGreenEnergy_pos`
 - `Papers.arxiv_2605_06693.cubeBoxIntegral_eq_reduced`, `cubeBoxIntegral_pos`,
-  `cubeBoxIntegralClosedForm`
+  `cubeBoxIntegralClosedForm`, `cubeBoxIntegral_eq_closedForm`
 - `Papers.arxiv_2605_06693.aspectComparisonCoeff`, `cubeComparisonCoeff`,
   `expected_theta_alpha`, `expected_theta_cube_min`, `expected_theta_two_channel`
 
@@ -54,14 +55,15 @@ Representation of the Scalar Casimir Trace from Codimension-Three Riesz Reductio
 
 Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v1`):
 - Section 8.4:
-  `prop:aspect-ratio-green-monotonicity` (`\eqref{eq:delta-alpha-definition}`,
-  `\eqref{eq:delta-alpha-symmetry}`, `\eqref{eq:delta-alpha-cube-max}`,
-  `\eqref{eq:delta-alpha-overlap-representation}`).
+  `prop:aspect-ratio-green-monotonicity` (`eq:delta-alpha-definition`,
+  `eq:delta-alpha-symmetry`, `eq:delta-alpha-cube-max`,
+  `eq:delta-alpha-overlap-representation`).
 - Section 8.5: `aspectComparisonCoeff`, `cubeComparisonCoeff`,
   `prop:expected-theta`
-  (`\eqref{eq:expected-theta-alpha-N}`–`\eqref{eq:expected-theta-two-channel}`).
+  (`eq:expected-theta-alpha-N`–`eq:expected-theta-two-channel`).
 - Appendix B: `cubeBoxIntegral_eq_reduced`
-  (`\eqref{eq:delta-reduced}`), `cubeBoxIntegralClosedForm` (`\eqref{eq:delta3-closed-form}`).
+  (`eq:delta-reduced`), `cubeBoxIntegralClosedForm`, `cubeBoxIntegral_eq_closedForm`
+  (`eq:delta3-closed-form`).
 
 ## Formalization Notes
 
@@ -1005,6 +1007,13 @@ theorem cubeBoxIntegralClosedForm_def :
         2 * Real.log (1 + Real.sqrt 2) + 12 * Real.log (1 + Real.sqrt 3) -
         4 * Real.log (2 + Real.sqrt 3) :=
   rfl
+
+/-- Exact Bailey–Borwein–Crandall closed-form evaluation of `cubeBoxIntegral`
+(`eq:delta3-closed-form`). -/
+theorem cubeBoxIntegral_eq_closedForm :
+    cubeBoxIntegral = cubeBoxIntegralClosedForm := by
+  rw [cubeBoxIntegral_eq_reduced, cubeBoxIntegralClosedForm_def]
+  exact cubeReducedIntegral_eq_closedForm
 
 /-! ### 3. Section 8.5: Reference-Cell Scalar Comparison Coefficient -/
 

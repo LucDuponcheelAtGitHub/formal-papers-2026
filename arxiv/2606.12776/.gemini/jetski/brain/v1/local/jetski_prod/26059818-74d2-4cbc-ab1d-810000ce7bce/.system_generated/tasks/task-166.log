@@ -1,0 +1,14 @@
+Build completed successfully (6630 jobs).
+duplicate-declarations: checked 2 local modules and 5028 dependency modules; no duplicate declarations.
+axioms: audited 132 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]
+[«arxiv-2606-12776»/Papers_arxiv_2606_12776:default] Axiom audit: 4710 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]
+-- Linting passed for «arxiv-2606-12776»/Papers_arxiv_2606_12776:default.
+OK   /work/paper/formalization.yaml
+eligible for public
+{
+  "paper_id": "formal-papers-2026/arxiv/2606.12776",
+  "status": "fixed_ready",
+  "resolved_issues": ["polish-lean-code", "polish-only"],
+  "summary": "Updated PaperLib.MvPolynomial references for PaperLib@9207e598ef4a and encapsulated all declarations under Papers.arxiv_2606_12776, fixed stale module paths/umbrella link and added an Axioms section in README.md, stamped canonical status.axioms ([propext, Classical.choice, Quot.sound]) in formalization.yaml, and recorded the passing audit with use: [public] after verifying clean lake build, axioms, and runLinter gates."
+}

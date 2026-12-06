@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Prantar Ghosh, Sahil Kuchlous, Shravan
    Mehra, Sagnik Mukhopadhyay, "The Power of the Score Sequence of a Tournament",
-   arXiv:2607.15260, https://arxiv.org/abs/2607.15260. Original paper copyright (c) 2026 the
+   arXiv:2607.15260v1, https://arxiv.org/abs/2607.15260v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,6 +18,7 @@ public import Mathlib.Data.Nat.Log
 public import Papers.arxiv_2607_15260.Defs
 public import Papers.arxiv_2607_15260.Problems
 public import Papers.arxiv_2607_15260.SublinearModels
+import Batteries.Tactic.Lint
 import CslibFrontier.Foundations.Data.BitString.Sign
 import CslibFrontier.Probability.JohnsonLindenstrauss
 import CslibFrontier.Probability.PMF.Event
@@ -38,7 +39,7 @@ import Papers.arxiv_2607_15260.ProblemInvariance
 
 This module formalizes **Proposition 5.2** (`prop:qrystrsep`) of Prantar Ghosh, Sahil Kuchlous,
 Shravan Mehra, and Sagnik Mukhopadhyay, *The Power of the Score Sequence of a Tournament*
-(`arXiv:2607.15260`), showing that the minimum Feedback Arc Set on Tournaments (`FAST`) problem
+(`arXiv:2607.15260v1`), showing that the minimum Feedback Arc Set on Tournaments (`FAST`) problem
 strictly separates randomized single-pass semi-streaming from directed cut queries:
 
 1. **Randomized single-pass semi-streaming `(1 + ε)`-approximation (`prop_qrystrsep_streaming`)**:
@@ -993,5 +994,9 @@ theorem prop_qrystrsep_cutQuery_rand {n : ℕ} (hn : 3 ≤ n) {α : ℝ} (hα : 
   linarith
 
 end CutQueryImpossibility
+
+attribute [nolint defsWithUnderscore] IsFeedbackArcSet PairIdx backwardEdges baseTour deleteArcs
+  fastDetStreamAlg fastDistortion fastEdgeContrib fastSize fastSketchDim fastSketchSpaceBits
+  fastStreamAlg flippedTour instDecidableRelBaseTour instDecidableRelFlippedTour ordVec tourVec
 
 end Papers.arxiv_2607_15260

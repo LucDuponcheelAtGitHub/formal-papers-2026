@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,41 +15,39 @@ public import Papers.arxiv_2604_11031.ExtrapolatedCouplingSpaces
 /-!
 # Identification Operators $J^A, J^{\mathcal{A}}$ and Coupled Boundary Control Operator
 
-Formalization of the second half of Section 4 of `arXiv:2604.11031` (`\label{Sec:3}`,
-`(4.3)`–`(4.14)`, Lemmas 4.2–4.4): the Yosida identification operators $J^A$ and $J^{\mathcal{A}}$
+Formalization of the second half of Section 4 of `arXiv:2604.11031v1` (eqs. `(4.3a)`–`(4.16)`,
+Lemmas 4.2–4.5): the Yosida identification operators $J^A$ and $J^{\mathcal{A}}$
 between $X_{-1, A}$ and $X_{-1, \mathcal{A}}$, their boundedness on $Z_{-1}$ (Lemmas 4.2–4.3) and
-isomorphism on both $Z_{-1}$ (`jaZEquiv`) and $W_{-1}$ (`jaWEquiv`, Lemma 4.4a), the
-counterexample refuting the literal inclusion $\mathrm{ran}\, B \subseteq W_{-1, A}$ in `(4.14)`,
+isomorphism on both $Z_{-1}$ (`jaZEquiv`) and $W_{-1}$ (`jaWEquiv`, Lemma 4.4), the
+counterexample refuting the literal inclusion $\mathrm{ran}\, B \subseteq W_{-1, A}$ in `(4.16)`,
 and the repaired coupled boundary control operator $B_{\mathcal{A}} := J^A B \in \mathcal{L}(Y,
 X_{-1, \mathcal{A}})$ factoring through $Z_{-1, \mathcal{A}}$ and coinciding with the canonical
 Greiner boundary control operator for $(\tilde{A}, G - P)$ under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.11031».opJA`, `Papers.«arxiv-2604.11031».resolventEquiv_opJA`,
-  `Papers.«arxiv-2604.11031».jaZCLM`
-* `Papers.«arxiv-2604.11031».tendsto_P_mul_coupledResolvent`,
-  `Papers.«arxiv-2604.11031».opJCoupled`, `Papers.«arxiv-2604.11031».resolventEquiv_opJCoupled`,
-  `Papers.«arxiv-2604.11031».jCoupledZCLM`
-* `Papers.«arxiv-2604.11031».jaZEquiv`, `Papers.«arxiv-2604.11031».W1Closure`,
-  `Papers.«arxiv-2604.11031».WExtrapolatedUncoupled`,
-  `Papers.«arxiv-2604.11031».WExtrapolatedCoupled`, `Papers.«arxiv-2604.11031».jaWEquiv`
-* `Papers.«arxiv-2604.11031».not_range_boundaryControlOp_subset_WExtrapolatedUncoupled`
-* `Papers.«arxiv-2604.11031».boundaryControlToZCLM`,
-  `Papers.«arxiv-2604.11031».BoundaryCouplingAssumptions.coupledBoundaryControlOp`,
-  `Papers.«arxiv-2604.11031».coupledBoundaryControlOp_eq_greiner`,
-  `Papers.«arxiv-2604.11031».resolventEquiv_comp_coupledBoundaryControlOp`,
-  `Papers.«arxiv-2604.11031».embed_tildeA_eq_add_coupledBoundaryControlOp`
+* `Papers.arxiv_2604_11031.opJA`, `Papers.arxiv_2604_11031.resolventEquiv_opJA`,
+  `Papers.arxiv_2604_11031.jaZCLM`
+* `Papers.arxiv_2604_11031.tendsto_P_mul_coupledResolvent`,
+  `Papers.arxiv_2604_11031.opJCoupled`, `Papers.arxiv_2604_11031.resolventEquiv_opJCoupled`,
+  `Papers.arxiv_2604_11031.jCoupledZCLM`
+* `Papers.arxiv_2604_11031.jaZEquiv`, `Papers.arxiv_2604_11031.W1Closure`,
+  `Papers.arxiv_2604_11031.WExtrapolatedUncoupled`,
+  `Papers.arxiv_2604_11031.WExtrapolatedCoupled`, `Papers.arxiv_2604_11031.jaWEquiv`
+* `Papers.arxiv_2604_11031.not_range_boundaryControlOp_subset_WExtrapolatedUncoupled`
+* `Papers.arxiv_2604_11031.boundaryControlToZCLM`,
+  `Papers.arxiv_2604_11031.BoundaryCouplingAssumptions.coupledBoundaryControlOp`,
+  `Papers.arxiv_2604_11031.coupledBoundaryControlOp_eq_greiner`,
+  `Papers.arxiv_2604_11031.resolventEquiv_comp_coupledBoundaryControlOp`,
+  `Papers.arxiv_2604_11031.embed_tildeA_eq_add_coupledBoundaryControlOp`
 
 ## Source correspondence
 
-* `Yassine_ISS.tex`, Section 4 (`\label{Sec:3}`,
-  `\label{technical-lem1}`, `\label{technical-lem2}`, `\label{technical-lem3}`,
-  `\label{echnical-lem4}`).
+* `Yassine_ISS.tex`, Section 4 (eqs. `(4.3a)`–`(4.16)`, Lemmas 4.2–4.5).
 
 ## Formalization notes
 
-* In `arXiv:2604.11031v1` (`(4.12)`–`(4.14)`), $W_1$ is defined as the closure of $D(A) = \ker G$
+* In `arXiv:2604.11031v1` (`(4.15)`–`(4.16)`), $W_1$ is defined as the closure of $D(A) = \ker G$
   in $Z$. Because $G : Z \to Y$ is continuous, $\ker G$ is closed in $Z$, so $W_1 = D(A)$ and
   $W_{-1, A} = \mathrm{ran}(\mathrm{embed}_A)$. Thus $\mathrm{ran}\, B \not\subseteq W_{-1, A}$
   whenever $Y$ is nontrivial (`not_range_boundaryControlOp_subset_WExtrapolatedUncoupled`). The
@@ -58,7 +56,7 @@ Greiner boundary control operator for $(\tilde{A}, G - P)$ under standard Lean a
   $(\tilde{A}, G - P)$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -85,7 +83,7 @@ abbrev opJAApprox (hca : BoundaryCouplingAssumptions tildeA G P) :=
     (fun h ↦ hca.mem_resolventSet_uncoupled h)
 
 /-- **Identification operator $J^A : D(J^A) \subset X_{-1, A} \to X_{-1, \mathcal{A}}$
-(`(4.3)`–`(4.4)` `\label{extension-identity1}`, `\label{extension-identity2}`)**:
+(eqs. `(4.3a)`–`(4.3b)`)**:
 $J^A z := \lim_{\lambda \to +\infty} \mathrm{embed}_{\mathcal{A}}(\lambda R(\lambda, A_{-1}) z)$
 in $X_{-1, \mathcal{A}}$. -/
 def opJA (hca : BoundaryCouplingAssumptions tildeA G P) :
@@ -95,15 +93,15 @@ def opJA (hca : BoundaryCouplingAssumptions tildeA G P) :
 
 theorem opJA_tendsto (hca : BoundaryCouplingAssumptions tildeA G P) (z : (opJA hca).domain) :
     Tendsto (opJAApprox hca z.1) atTop (𝓝 (opJA hca z)) :=
-  extrapLimitOp_tendsto z
+  (extrapLimitOp_tendsto z : Tendsto (opJAApprox hca z.1) atTop (𝓝 (opJA hca z)))
 
 theorem opJA_eq_of_tendsto (hca : BoundaryCouplingAssumptions tildeA G P)
     {z : ExtrapolationSpace hca.uncoupledSemigroup} {w : ExtrapolationSpace hca.coupledSemigroup}
     (hw : Tendsto (opJAApprox hca z) atTop (𝓝 w)) :
     ∃ hz : z ∈ (opJA hca).domain, opJA hca ⟨z, hz⟩ = w :=
-  extrapLimitOp_eq_of_tendsto hw
+  (extrapLimitOp_eq_of_tendsto hw : ∃ hz : z ∈ (opJA hca).domain, opJA hca ⟨z, hz⟩ = w)
 
-/-- Identity `(4.5)` (`\label{Tool}`): $J^A(\mathrm{embed}_A x) = \mathrm{embed}_{\mathcal{A}} x$
+/-- Identity `(4.4)`: $J^A(\mathrm{embed}_A x) = \mathrm{embed}_{\mathcal{A}} x$
 for every $x \in X$. -/
 theorem opJA_embed (hca : BoundaryCouplingAssumptions tildeA G P) (x : X) :
     ∃ hx : ExtrapolationSpace.embed hca.uncoupledSemigroup x ∈ (opJA hca).domain,
@@ -113,8 +111,8 @@ theorem opJA_embed (hca : BoundaryCouplingAssumptions tildeA G P) (x : X) :
     filter_upwards [eventually_gt_atTop hca.lambda0] with lam hlam
     exact lt_trans hca.spectralBound_lt_lambda0 (EReal.coe_lt_coe_iff.mpr hlam)) x
 
-/-- **Lemma 4.2 (`\label{technical-lem1}`) — explicit resolvent formula `(4.7)`
-(`\label{J-expression}`)**: every $z \in Z_{-1, A}$ lies in $D(J^A)$, and for every
+/-- **Lemma 4.2 — explicit resolvent formula `(4.10)`**: every $z \in Z_{-1, A}$ lies in
+$D(J^A)$, and for every
 $s > s(\mathcal{A})$,
 $R(s, \mathcal{A}_{-1})(J^A z) = R(s, A_{-1}) z + D_s (I - P D_s)^{-1} P R(s, A_{-1}) z$. -/
 theorem resolventEquiv_opJA (hca : BoundaryCouplingAssumptions tildeA G P)
@@ -157,7 +155,7 @@ theorem resolventEquiv_opJA (hca : BoundaryCouplingAssumptions tildeA G P)
         (kerOp tildeA G).resolvent lam (x : X) := by
       have hc := resolvent_comm_resolventEquiv hca.uncoupledSemigroup hs_U hlam_U z.val
       rwa [hca.uncoupledSemigroup_generator] at hc
-    simp only [map_smul, SetLike.val_smul]
+    simp only [map_smul]
     rw [hcomm, hca.uncoupledSemigroup_generator]; congr 2
     change hca.dirichletCLM s hs_A (invOneSub (hca.pdCLM s hs_A) (hca.prCLM lam hlam_A (x : X))) =
       hca.dirichletCLM s hs_A (invOneSub (hca.pdCLM s hs_A) (hca.prCLM s hs_A _))
@@ -168,7 +166,7 @@ theorem resolventEquiv_opJA (hca : BoundaryCouplingAssumptions tildeA G P)
     ((e_s.symm.continuous.tendsto rhs).comp htend_X).congr fun _ ↦ e_s.symm_apply_apply _
   exact ⟨hz, by rw [hval]; exact e_s.apply_symm_apply rhs⟩
 
-/-- **Lemma 4.2 (`\label{technical-lem1}`, `(4.6)` `\label{boundness-J}`)**:
+/-- **Lemma 4.2 (eq. `(4.9)`)**:
 bounded linear operator $J^A \in \mathcal{L}(Z_{-1, A}, Z_{-1, \mathcal{A}})$ induced by `opJA`. -/
 def jaZCLM (hca : BoundaryCouplingAssumptions tildeA G P) :
     ZExtrapolatedUncoupled hca →L[ℝ] ZExtrapolatedCoupled hca :=
@@ -200,7 +198,7 @@ theorem jaZCLM_val (hca : BoundaryCouplingAssumptions tildeA G P)
   rw [greinerToBaseCLM_apply, ZExtrapolated.resolventToGreinerLi_toDomain_val]
   congr 4
 
-/-- **Regularity `(4.11)` (`\label{regularity-P-wrt-calA}`)**: for every $z \in D(\tilde{A})$,
+/-- **Regularity `(4.14)`**: for every $z \in D(\tilde{A})$,
 $\lim_{\lambda \to +\infty} \lambda P R(\lambda, \mathcal{A}) z = P z$ in norm in $Y$. -/
 theorem tendsto_P_mul_coupledResolvent (hca : BoundaryCouplingAssumptions tildeA G P)
     (z : tildeA.domain) :
@@ -290,7 +288,7 @@ abbrev opJCoupledApprox (hca : BoundaryCouplingAssumptions tildeA G P) :=
     (spectralBound (coupledOp tildeA G P)) (fun h ↦ hca.mem_resolventSet_coupled h)
 
 /-- **Inverse identification operator $J^{\mathcal{A}} : D(J^{\mathcal{A}}) \subset
-X_{-1, \mathcal{A}} \to X_{-1, A}$ (`(4.8)` `\label{definition-J'}`)**:
+X_{-1, \mathcal{A}} \to X_{-1, A}$ (eq. `(4.11)`)**:
 $J^{\mathcal{A}} z := \lim_{\lambda \to +\infty} \mathrm{embed}_A(\lambda
 R(\lambda, \mathcal{A}_{-1}) z)$ in $X_{-1, A}$. -/
 def opJCoupled (hca : BoundaryCouplingAssumptions tildeA G P) :
@@ -301,15 +299,15 @@ def opJCoupled (hca : BoundaryCouplingAssumptions tildeA G P) :
 theorem opJCoupled_tendsto (hca : BoundaryCouplingAssumptions tildeA G P)
     (z : (opJCoupled hca).domain) :
     Tendsto (opJCoupledApprox hca z.1) atTop (𝓝 (opJCoupled hca z)) :=
-  extrapLimitOp_tendsto z
+  (extrapLimitOp_tendsto z : Tendsto (opJCoupledApprox hca z.1) atTop (𝓝 (opJCoupled hca z)))
 
 theorem opJCoupled_eq_of_tendsto (hca : BoundaryCouplingAssumptions tildeA G P)
     {z : ExtrapolationSpace hca.coupledSemigroup} {w : ExtrapolationSpace hca.uncoupledSemigroup}
     (hw : Tendsto (opJCoupledApprox hca z) atTop (𝓝 w)) :
     ∃ hz : z ∈ (opJCoupled hca).domain, opJCoupled hca ⟨z, hz⟩ = w :=
-  extrapLimitOp_eq_of_tendsto hw
+  (extrapLimitOp_eq_of_tendsto hw : ∃ hz : z ∈ (opJCoupled hca).domain, opJCoupled hca ⟨z, hz⟩ = w)
 
-/-- Identity `(4.9)` (`\label{extension-identityJ'}`):
+/-- Identity `(4.12)`:
 $J^{\mathcal{A}}(\mathrm{embed}_{\mathcal{A}} x) = \mathrm{embed}_A x$ for every $x \in X$. -/
 theorem opJCoupled_embed (hca : BoundaryCouplingAssumptions tildeA G P) (x : X) :
     ∃ hx : ExtrapolationSpace.embed hca.coupledSemigroup x ∈ (opJCoupled hca).domain,
@@ -342,7 +340,7 @@ private lemma resolvent_kerOp_eq_coupled_sub (hca : BoundaryCouplingAssumptions 
   rw [hP_coupled, hca.resolvent_coupledOp hs_A hr_s, add_apply,
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, add_sub_cancel_right]
 
-/-- **Lemma 4.3 (`\label{technical-lem2}`) — explicit resolvent formula**:
+/-- **Lemma 4.3 — explicit resolvent formula**:
 every $z \in Z_{-1, \mathcal{A}}$ lies in $D(J^{\mathcal{A}})$, and for every
 $s > s(\mathcal{A})$,
 $R(s, A_{-1})(J^{\mathcal{A}} z) = R(s, \mathcal{A}_{-1}) z - D_s P R(s, \mathcal{A}_{-1}) z$. -/
@@ -400,12 +398,12 @@ theorem resolventEquiv_opJCoupled (hca : BoundaryCouplingAssumptions tildeA G P)
         change (coupledOp tildeA G P).resolvent s
           (lam • ExtrapolationSpace.resolventEquiv hca.coupledSemigroup lam hlam_C' z.val) = _
         rw [map_smul, hcomm]; rfl)
-    rw [hsub_dom]; simp only [map_smul, SetLike.val_smul]; rw [hcomm]; rfl
+    rw [hsub_dom]; simp only [map_smul]; rw [hcomm]
   obtain ⟨hz, hval⟩ := opJCoupled_eq_of_tendsto hca <|
     ((e_s.symm.continuous.tendsto rhs).comp htend_X).congr fun _ ↦ e_s.symm_apply_apply _
   exact ⟨hz, by rw [hval]; exact e_s.apply_symm_apply rhs⟩
 
-/-- **Lemma 4.3 (`\label{technical-lem2}`, `\label{boundness-J'}`)**:
+/-- **Lemma 4.3 (eq. `(4.13)`)**:
 bounded linear operator $J^{\mathcal{A}} \in \mathcal{L}(Z_{-1, \mathcal{A}}, Z_{-1, A})$
 induced by `opJCoupled`. -/
 def jCoupledZCLM (hca : BoundaryCouplingAssumptions tildeA G P) :
@@ -439,7 +437,7 @@ theorem jCoupledZCLM_val (hca : BoundaryCouplingAssumptions tildeA G P)
   rw [greinerToBaseCLM_apply, ZExtrapolated.resolventToGreinerLi_toDomain_val]
   congr 2
 
-/-! ### 2. Isomorphism on $Z_{-1}$ and $W_{-1}$, Counterexample, and Repaired Lemma 4.4 -/
+/-! ### 2. Isomorphism on $Z_{-1}$ and $W_{-1}$, Counterexample, and Repaired Lemma 4.5 -/
 
 /-- Left-inverse identity $J^{\mathcal{A}} J^A = I$ on $Z_{-1, A}$. -/
 theorem jCoupledZCLM_comp_jaZCLM (hca : BoundaryCouplingAssumptions tildeA G P)
@@ -484,7 +482,7 @@ theorem jaZCLM_comp_jCoupledZCLM (hca : BoundaryCouplingAssumptions tildeA G P)
     by
       dsimp [u]
       rw [map_sub, greinerCouplingPCLM_apply, greinerCouplingPCLM_apply,
-        dirichletToGreinerCLM_toDomain]
+        dirichletToGreinerCLM_toDomain, hca.pdCLM_apply]
   have hstep : ZExtrapolated.resolventToGreinerLi hca hca.coupledSemigroup (coupledShift hca) hs_C
         (jaZCLM hca (jCoupledZCLM hca z)) =
       u + dirichletToGreinerCLM hca (coupledShift hca) hs_A
@@ -512,11 +510,11 @@ def jaZEquiv (hca : BoundaryCouplingAssumptions tildeA G P) :
 
 @[simp]
 theorem jaZEquiv_apply (hca : BoundaryCouplingAssumptions tildeA G P)
-    (z : ZExtrapolatedUncoupled hca) : jaZEquiv hca z = jaZCLM hca z := rfl
+    (z : ZExtrapolatedUncoupled hca) : jaZEquiv hca z = jaZCLM hca z := by rfl
 
 @[simp]
 theorem jaZEquiv_symm_apply (hca : BoundaryCouplingAssumptions tildeA G P)
-    (z : ZExtrapolatedCoupled hca) : (jaZEquiv hca).symm z = jCoupledZCLM hca z := rfl
+    (z : ZExtrapolatedCoupled hca) : (jaZEquiv hca).symm z = jCoupledZCLM hca z := by rfl
 
 @[simp]
 theorem jaZCLM_embed (hca : BoundaryCouplingAssumptions tildeA G P) (x : X) :
@@ -572,7 +570,7 @@ theorem jaZEquiv_symm_mapsTo_W (hca : BoundaryCouplingAssumptions tildeA G P) :
       exact Submodule.le_topologicalClosure _ ⟨x, rfl⟩)
       ((Submodule.isClosed_topologicalClosure _).preimage (jaZEquiv hca).symm.continuous) hz
 
-/-- **Lemma 4.4a (`\label{technical-lem3}`)**: $J^A$ restricts to a continuous linear isomorphism
+/-- **Lemma 4.4**: $J^A$ restricts to a continuous linear isomorphism
 $W_{-1, A} \simeqL[\mathbb{R}] W_{-1, \mathcal{A}}$ with inverse $J^{\mathcal{A}}$. -/
 def jaWEquiv (hca : BoundaryCouplingAssumptions tildeA G P) :
     WExtrapolatedUncoupled hca ≃L[ℝ] WExtrapolatedCoupled hca where
@@ -605,20 +603,26 @@ theorem WExtrapolatedUncoupled_subset_range_embed (hca : BoundaryCouplingAssumpt
         Set (ZExtrapolatedUncoupled hca)) ⊆ G_ext ⁻¹' {0} := by
     rintro _ ⟨x, rfl⟩
     rw [Set.mem_preimage, Set.mem_singleton_iff]
-    change G (li (embedToZExtrapolatedUncoupledCLM hca x)).toDomain = 0
+    dsimp only [G_ext]
+    rw [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+      LinearIsometryEquiv.coe_toContinuousLinearEquiv, greinerTraceGCLM_apply,
+      ContinuousLinearMap.coe_coe]
     have hmem := (mem_kerOp_domain_iff tildeA G).mp
       (LinearPMap.resolvent_mem_domain (hca.mem_resolventSet_kerOp hs_A) x)
     have hdom_eq : (li (embedToZExtrapolatedUncoupledCLM hca x)).toDomain =
         ⟨(kerOp tildeA G).resolvent (coupledShift hca) x, hmem.1⟩ := by
-      apply Subtype.ext; rw [← greinerToBaseCLM_apply]
-      have hli : li (embedToZExtrapolatedUncoupledCLM hca x) =
-          resolventToGreinerCLM hca (coupledShift hca) x := li.apply_symm_apply _
-      rw [hli]; exact greinerToBaseCLM_resolventToGreinerCLM hca (coupledShift hca) hs_A x
+      apply Subtype.ext
+      rw [ZExtrapolated.resolventToGreinerLi_toDomain_val, embedToZExtrapolatedUncoupledCLM_val,
+        ExtrapolationSpace.resolventEquiv_embed, hca.uncoupledSemigroup_generator]
     rw [hdom_eq]; exact hmem.2
   intro z hz
-  have hGz : G (li z).toDomain = 0 :=
-    Set.mem_singleton_iff.mp (Set.mem_preimage.mp
-      (closure_minimal hker_sub (isClosed_singleton.preimage G_ext.continuous) hz))
+  have hGz : G (li z).toDomain = 0 := by
+    have hGext : G_ext z = 0 :=
+      Set.mem_singleton_iff.mp (Set.mem_preimage.mp
+        (closure_minimal hker_sub (isClosed_singleton.preimage G_ext.continuous) hz))
+    dsimp only [G_ext] at hGext
+    rwa [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+      LinearIsometryEquiv.coe_toContinuousLinearEquiv, greinerTraceGCLM_apply] at hGext
   have hdomA : ((li z).toDomain : X) ∈ (kerOp tildeA G).domain :=
     (mem_kerOp_domain_iff tildeA G).mpr ⟨_, hGz⟩
   let w : hca.uncoupledSemigroup.generator.domain :=
@@ -628,7 +632,7 @@ theorem WExtrapolatedUncoupled_subset_range_embed (hca : BoundaryCouplingAssumpt
   rw [ExtrapolationSpace.resolventEquiv_embed, LinearPMap.resolvent_smul_sub_apply hs_U w]
   exact ZExtrapolated.resolventToGreinerLi_toDomain_val z
 
-/-- **Counterexample to literal `(4.14)` (`\label{Boundness-of-B}`)**: whenever $Y$ is nontrivial,
+/-- **Counterexample to literal `(4.16)`**: whenever $Y$ is nontrivial,
 there exists $y \in Y$ such that $B y \notin W_{-1, A}$ (viewed inside $X_{-1, A}$). -/
 theorem not_range_boundaryControlOp_subset_WExtrapolatedUncoupled [Nontrivial Y]
     (hca : BoundaryCouplingAssumptions tildeA G P) :
@@ -641,7 +645,7 @@ theorem not_range_boundaryControlOp_subset_WExtrapolatedUncoupled [Nontrivial Y]
     hca.surjective_G (hca.mem_resolventSet_uncoupled hca.spectralBound_lt_lambda0)
     hca.cont_dirichlet_lambda0 hmem
 
-/-- **Repaired Lemma 4.4 (`\label{echnical-lem4}`, part 1)**: the boundary control operator
+/-- **Repaired Lemma 4.5 (part 1)**: the boundary control operator
 $B$ factors continuously through $Z_{-1, A}$, i.e., $B \in \mathcal{L}(Y, Z_{-1, A})$. -/
 def boundaryControlToZCLM (hca : BoundaryCouplingAssumptions tildeA G P) :
     Y →L[ℝ] ZExtrapolatedUncoupled hca :=
@@ -663,7 +667,7 @@ theorem boundaryControlToZCLM_val (hca : BoundaryCouplingAssumptions tildeA G P)
     ← greinerToBaseCLM_apply, greinerToBaseCLM_dirichletToGreinerCLM]
   exact hres.symm
 
-/-- **Repaired Lemma 4.4 (`\label{echnical-lem4}`, part 2)**: coupled boundary control operator
+/-- **Repaired Lemma 4.5 (part 2)**: coupled boundary control operator
 $B_{\mathcal{A}} := J^A B \in \mathcal{L}(Y, X_{-1, \mathcal{A}})$, factoring continuously
 through $Z_{-1, \mathcal{A}}$. -/
 def BoundaryCouplingAssumptions.coupledBoundaryControlOp

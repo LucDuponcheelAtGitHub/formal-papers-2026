@@ -44,17 +44,17 @@ spaces, and generation of the symmetric group by edge transpositions of a connec
 ## Source correspondence
 
 * `main.tex` (`arXiv:2608.29694`):
-  - `\label{thm:birkhoff}`: orthogonal-invariant polynomial classification via Householder
+  - Theorem 1: orthogonal-invariant polynomial classification via Householder
     reflections (`exists_linearIsometryEquiv_map_eq_norm_smul`,
     `exists_poly_kineticEnergy_of_orthogonal_invariant`).
-  - `\label{thm:global}`: generation of all particle permutations by edge swaps along a
+  - Lemma 6: generation of all particle permutations by edge swaps along a
     connected collision graph (`closure_swap_adj_eq_top`).
-  - `\label{thm:gas}` (citing Theorem 11 in `[Kozlov]`): reduction of permutation-,
+  - Theorem 2 (citing Theorem 11 in `[Kozlov]`): reduction of permutation-,
     sign-flip-, and pair-collision-invariant configuration polynomials to polynomials in the
     total kinetic energy (`exists_poly_totalKineticEnergy_of_symmetries`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped InnerProductSpace RealInnerProductSpace
@@ -201,6 +201,7 @@ abbrev ConfigSpace (d N : ℕ) :=
   PiLp 2 (fun _ : Fin N ↦ EuclideanSpace ℝ (Fin d))
 
 /-- Evaluate a multivariate polynomial on `ConfigSpace d N`. -/
+@[expose]
 def evalConfigPoly {d N : ℕ} (Q : MvPolynomial (Fin N × Fin d) ℝ) (p : ConfigSpace d N) : ℝ :=
   MvPolynomial.eval (fun idx : Fin N × Fin d ↦ p idx.1 idx.2) Q
 
@@ -211,6 +212,7 @@ theorem evalConfigPoly_def {d N : ℕ} (Q : MvPolynomial (Fin N × Fin d) ℝ)
   rfl
 
 /-- Permute the particle indices of a configuration in `ConfigSpace d N`. -/
+@[expose]
 def permConfig {d N : ℕ} (π : Equiv.Perm (Fin N)) (p : ConfigSpace d N) : ConfigSpace d N :=
   WithLp.toLp 2 (fun i ↦ p (π i))
 
@@ -226,6 +228,7 @@ theorem permConfig_apply {d N : ℕ} (π : Equiv.Perm (Fin N)) (p : ConfigSpace 
   rfl
 
 /-- Reflect the `k`-th coordinate of particle `i` across the coordinate hyperplane. -/
+@[expose]
 def flipCoordConfig {d N : ℕ} (i : Fin N) (k : Fin d) (p : ConfigSpace d N) :
     ConfigSpace d N :=
   WithLp.toLp 2 (fun a ↦
@@ -246,6 +249,7 @@ theorem flipCoordConfig_apply {d N : ℕ} (i : Fin N) (k : Fin d) (p : ConfigSpa
   rfl
 
 /-- Elastic pair collision between particles `i` and `j` along normal `n`. -/
+@[expose]
 def pairCollideConfig {d N : ℕ} (i j : Fin N) (n : EuclideanSpace ℝ (Fin d))
     (p : ConfigSpace d N) : ConfigSpace d N :=
   WithLp.toLp 2 (fun a ↦

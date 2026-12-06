@@ -2,10 +2,10 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Trajan Murphy, "Karhunen Loève Expansions
-   of Hilbert Space-Valued Random Elements", arXiv:2604.12042, https://arxiv.org/abs/2604.12042.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
-   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   of Hilbert Space-Valued Random Elements", arXiv:2604.12042 (v1),
+   https://arxiv.org/abs/2604.12042. Original paper copyright (c) 2026 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
@@ -16,6 +16,7 @@ public import Mathlib.Analysis.Normed.Lp.lpSpace
 public import Papers.arxiv_2604_12042.BochnerExpectation
 
 import Mathlib.Analysis.Real.Cardinality
+import Mathlib.MeasureTheory.MeasurableSpace.Card
 
 /-!
 # Borel Measurability, Nedoma's Pathology, and Separable Borel Domains
@@ -56,30 +57,29 @@ standard Lean axioms.
 ## Source correspondence
 
 - `H-valued_functions/Square_Integrable_Bochner_Functions.tex`:
-  - `\label{Essentially separably valued}`:
+  - Definition 2.4 (Essentially Separably Valued, lines 20–22):
     `isAESeparablyValued_iff_exists_null_image_compl_isSeparable`
 - `H-valued_functions/Borel-measurable_functions.tex`:
   - Prose opening (Borel measurable implies weakly measurable, and Bochner/$L^2$ if separable):
     `isWeaklyMeasurable_of_measurable`, `isBochnerMeasurable_of_measurable_separableSpace`,
     `memLp_two_of_measurable_separableSpace`
-  - Example (two Borel-measurable functions whose sum is not Borel):
+  - Example 2.1 (two Borel-measurable functions whose sum is not Borel, line 7):
     `nedoma_diagonal_not_measurable_prod`, `lpSingleFst`, `negLpSingleSnd`,
     `measurable_lpSingle_fst`, `measurable_neg_lpSingle_snd`, `not_measurable_add_lpSingle`,
     `continuum_lt_mk_real_to_bool`, `not_measurable_add_lpSingle_real_to_bool`
-  - `\label{measurable functions on separable metric spaces are ESV}`:
+  - Lemma 2.2 (measurable functions on separable metric spaces are ESV, lines 71–73):
     `mk_borel_le_continuum`, `isSeparable_range_of_separable_borel_of_ch`,
     `isAESeparablyValued_of_separable_borel_of_ch`, `not_isAESeparablyValued_of_top_sigmaAlgebra`
 
 ## Formalization notes
 
 Under standing probability-measure assumptions, the set-theoretic cardinal step
-$2^{\# I} \le 2^{\aleph_0} \implies \# I \le \aleph_0$ in the proof of Lemma
-`\label{measurable functions on separable metric spaces are ESV}` is made explicit via
-`Cardinal.ContinuumHypothesis` (`isAESeparablyValued_of_separable_borel_of_ch` for Borel domains,
-and Ulam's $\omega_1$-matrix theorem `isAESeparablyValued_of_separable_of_ch` in
-`Papers.arxiv_2604_12042.TightMeasures` for finite measures on arbitrary $\sigma$-algebras over
-separable metric spaces; for infinite measures with `mΩ = ⊤`, see
-`not_isAESeparablyValued_of_top_sigmaAlgebra`).
+$2^{\# I} \le 2^{\aleph_0} \implies \# I \le \aleph_0$ in the proof of Lemma 2.2
+(lines 75–77) is made explicit via `Cardinal.ContinuumHypothesis`
+(`isAESeparablyValued_of_separable_borel_of_ch` for Borel domains, and Ulam's $\omega_1$-matrix
+theorem `isAESeparablyValued_of_separable_of_ch` in `Papers.arxiv_2604_12042.TightMeasures` for
+finite measures on arbitrary $\sigma$-algebras over separable metric spaces; for infinite measures
+with `mΩ = ⊤`, see `not_isAESeparablyValued_of_top_sigmaAlgebra`).
 -/
 
 public section
@@ -397,110 +397,26 @@ end Nedoma
 
 section SeparableAndCH
 
-private inductive BorelCode : Type
-  | empty : BorelCode
-  | gen : ℕ → BorelCode
-  | compl : BorelCode → BorelCode
-  | iUnion : (ℕ → BorelCode) → BorelCode
-
-private def encodeBorel : BorelCode → List ℕ → ℕ
-  | .empty, _ => 0
-  | .gen n, [] => n + 3
-  | .gen _, _ :: _ => 0
-  | .compl _, [] => 1
-  | .compl c, 0 :: xs => encodeBorel c xs
-  | .compl _, (_ + 1) :: _ => 0
-  | .iUnion _, [] => 2
-  | .iUnion f, n :: xs => encodeBorel (f n) xs
-
-private lemma encodeBorel_injective : Function.Injective encodeBorel := by
-  intro c₁
-  induction c₁ with
-  | empty =>
-    intro c₂ h
-    have h0 := congr_fun h []
-    cases c₂ <;> simp [encodeBorel] at h0 ⊢
-  | gen n =>
-    intro c₂ h
-    have h0 := congr_fun h []
-    cases c₂ with
-    | gen m =>
-      simp only [encodeBorel, Nat.add_right_cancel_iff] at h0
-      rw [h0]
-    | _ => simp [encodeBorel] at h0
-  | compl c ih =>
-    intro c₂ h
-    have h0 := congr_fun h []
-    cases c₂ with
-    | compl c' =>
-      congr 1
-      apply ih
-      funext xs
-      simpa [encodeBorel] using congr_fun h (0 :: xs)
-    | _ => simp [encodeBorel] at h0
-  | iUnion f ih =>
-    intro c₂ h
-    have h0 := congr_fun h []
-    cases c₂ with
-    | iUnion g =>
-      congr 1
-      funext n
-      apply ih n
-      funext xs
-      simpa [encodeBorel] using congr_fun h (n :: xs)
-    | _ => simp [encodeBorel] at h0
-
-private def evalBorel {K : Type*} (G : ℕ → Set K) : BorelCode → Set K
-  | .empty => ∅
-  | .gen n => G n
-  | .compl c => (evalBorel G c)ᶜ
-  | .iUnion f => ⋃ n, evalBorel G (f n)
-
-private lemma exists_evalBorel_eq {K : Type*} (G : ℕ → Set K) {s : Set K}
-    (hs : MeasurableSet[MeasurableSpace.generateFrom (Set.range G)] s) :
-    ∃ c : BorelCode, evalBorel G c = s := by
-  induction s, hs using MeasurableSpace.generateFrom_induction with
-  | hC t ht _ =>
-    rcases ht with ⟨n, rfl⟩
-    exact ⟨.gen n, rfl⟩
-  | empty =>
-    exact ⟨.empty, rfl⟩
-  | compl t _ ht =>
-    rcases ht with ⟨c, rfl⟩
-    exact ⟨.compl c, rfl⟩
-  | iUnion f _ hf =>
-    choose c hc using hf
-    refine ⟨.iUnion c, ?_⟩
-    simp [evalBorel, hc]
-
 /-- Every countably generated measurable space has at most `Cardinal.continuum` measurable sets. -/
 theorem mk_measurableSet_le_continuum_of_countablyGenerated.{u} {K : Type u} [MeasurableSpace K]
     [MeasurableSpace.CountablyGenerated K] :
     Cardinal.mk {s : Set K | MeasurableSet s} ≤ Cardinal.continuum := by
-  let G := MeasurableSpace.natGeneratingSequence K
-  have hgen : MeasurableSpace.generateFrom (Set.range G) = ‹MeasurableSpace K› :=
-    MeasurableSpace.generateFrom_natGeneratingSequence K
-  have hsurj : ∀ s : {s : Set K | MeasurableSet s}, ∃ c : BorelCode, evalBorel G c = s.1 := by
-    intro s
-    have hs : MeasurableSet[MeasurableSpace.generateFrom (Set.range G)] s.1 := by
-      rw [hgen]
-      exact s.2
-    exact exists_evalBorel_eq G hs
-  choose code hcode using hsurj
-  have hinj : Function.Injective code := fun s₁ s₂ h ↦
-    Subtype.ext (by rw [← hcode s₁, ← hcode s₂, h])
-  have hcode_le : Cardinal.mk BorelCode ≤ Cardinal.continuum.{0} := by
-    have hlist : Cardinal.mk (List ℕ) ≤ Cardinal.aleph0 := Cardinal.mk_le_aleph0
-    calc Cardinal.mk BorelCode
-        ≤ Cardinal.mk (List ℕ → ℕ) := Cardinal.mk_le_of_injective encodeBorel_injective
-      _ = Cardinal.aleph0 ^ Cardinal.mk (List ℕ) := by simp
-      _ ≤ Cardinal.aleph0 ^ Cardinal.aleph0 := Cardinal.power_le_power_left (by norm_num) hlist
-      _ = Cardinal.continuum := Cardinal.aleph0_power_aleph0
-  have hlift := Cardinal.lift_mk_le'.mpr ⟨⟨code, hinj⟩⟩
-  have hle : Cardinal.lift.{0} (Cardinal.mk {s : Set K | MeasurableSet s}) ≤
-      Cardinal.lift.{u} Cardinal.continuum.{0} :=
-    hlift.trans (Cardinal.lift_le.mpr hcode_le)
-  simpa using hle
+  have hle : Cardinal.mk (MeasurableSpace.countableGeneratingSet K) ≤ Cardinal.continuum.{u} :=
+    (Cardinal.mk_le_aleph0_iff.mpr MeasurableSpace.countable_countableGeneratingSet).trans
+      Cardinal.aleph0_le_continuum
+  have hset :
+      {s : Set K | MeasurableSet s} =
+        {t : Set K |
+          @MeasurableSet K
+            (MeasurableSpace.generateFrom (MeasurableSpace.countableGeneratingSet K)) t} := by
+    ext t
+    have hgen :
+        MeasurableSpace.generateFrom (MeasurableSpace.countableGeneratingSet K) =
+          ‹MeasurableSpace K› :=
+      MeasurableSpace.generateFrom_countableGeneratingSet
+    exact iff_of_eq (congrArg (fun m ↦ @MeasurableSet K m t) hgen.symm)
+  rw [hset]
+  exact MeasurableSpace.cardinal_measurableSet_le_continuum hle
 
 /-- A second-countable topological space equipped with its Borel `σ`-algebra has at most
 `Cardinal.continuum` measurable sets. -/

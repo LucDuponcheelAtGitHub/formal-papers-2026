@@ -39,9 +39,13 @@ entirely under standard Lean axioms (`0` megatheorems, `0` external axioms).
 * `lemma17_literal_false`: disproof of the literal equality stated in Lemma 17 (`paper.md`
   lines 353–359) at `a = n`, where `ℙ_B[λ(B) ≤ 2n] = 1` whereas the claimed right-hand side is
   `O((n + 1)^{-1/2}) → 0`.
+* `lemma17_literal_interior_false`: interior disproof showing the claimed Lemma 17 right-hand
+  side also fails for sufficiently large `n ≥ N₀` and interior `n^{2/3} ≤ a ≤ n / 2`.
 * `lemma17_repaired_lower_bound`: self-contained proof of the sharp repaired lower bound
   `ℙ_B[λ(B) ≤ 2a] ≥ c · exp(-β n / a)` for all `n ≥ 1` and `a ≥ 1`, via an alternating-sign
   cutpoint construction and elementary near-central binomial lower bounds.
+* `lemma17_repaired_lower_bound_real`: real-parameter corollary matching the `a : ℝ` quantifier
+  of Lemma 17 (`a ≥ 1`, hence in particular `a ≥ n^{2/3}`).
 -/
 
 public section
@@ -207,7 +211,7 @@ section Lemma17
 `ℙ_B[λ(B) ≤ 2n] = 1` whereas the claimed right-hand side is at most `C₂ (n + 1)^{-1/2} < 1`. -/
 theorem lemma17_literal_false :
     ¬ ∃ (C₁ C₂ β : ℝ), 0 < C₁ ∧ C₁ ≤ C₂ ∧ 0 < β ∧
-      ∀ (n : ℕ) (a : ℝ), (n : ℝ) ^ ((2 : ℝ) / 3) ≤ a →
+      ∀ (n : ℕ) (a : ℝ), 1 ≤ n → (n : ℝ) ^ ((2 : ℝ) / 3) ≤ a →
         ∃ C : ℝ, C₁ ≤ C ∧ C ≤ C₂ ∧
           balancedProb (Fin (2 * n)) (fun f => (longestExcursion f : ℝ) ≤ 2 * a) =
             C * min (((n : ℝ) + 1) ^ (-(1 : ℝ) / 2)) (a ^ (-(1 : ℝ) / 2)) *
@@ -221,7 +225,7 @@ theorem lemma17_literal_false :
     calc (n : ℝ) ^ ((2 : ℝ) / 3) ≤ (n : ℝ) ^ (1 : ℝ) :=
           Real.rpow_le_rpow_of_exponent_le hnR (by norm_num)
       _ = n := Real.rpow_one _
-  obtain ⟨C, _, hCC₂, hEq⟩ := hmain n (n : ℝ) ha_ge
+  obtain ⟨C, _, hCC₂, hEq⟩ := hmain n (n : ℝ) hn1 ha_ge
   have hlhs : balancedProb (Fin (2 * n)) (fun f => (longestExcursion f : ℝ) ≤ 2 * (n : ℝ)) = 1 := by
     classical
     rw [balancedProb_eq_div]
@@ -1131,6 +1135,141 @@ theorem lemma17_repaired_lower_bound :
         omega
       exact lemma17_final_calc ha hb_ge hK_ge (Nat.div_mul_le_self n b) (by omega)
         (hL_lo lastK) hLlast_le hM_ratio htotal_ge hden_ub hden_pos
+
+/-- **Repaired Lemma 17 (real-parameter version)**: matches the `a : ℝ` quantifier of
+`lemma17_literal_false`, yielding `ℙ_B[λ(B) ≤ 2a] ≥ c · exp(-β n / a)` for all `n ≥ 1` and
+`a : ℝ` with `1 ≤ a` (and in particular all `a ≥ n^{2/3}`). -/
+theorem lemma17_repaired_lower_bound_real :
+    ∃ (c β : ℝ), 0 < c ∧ 0 < β ∧
+      ∀ (n : ℕ) (a : ℝ), 1 ≤ n → 1 ≤ a →
+        c * Real.exp (-β * (n : ℝ) / a) ≤
+          balancedProb (Fin (2 * n)) (fun f => (longestExcursion f : ℝ) ≤ 2 * a) := by
+  obtain ⟨c, β, hc, hβ, hmain⟩ := lemma17_repaired_lower_bound
+  refine ⟨c, 2 * β, hc, by positivity, fun n a hn ha => ?_⟩
+  let m : ℕ := Nat.floor a
+  have hm1 : 1 ≤ m := Nat.le_floor (by exact_mod_cast ha)
+  have hm_le : (m : ℝ) ≤ a := Nat.floor_le (by positivity)
+  have ha_lt : a < 2 * (m : ℝ) := by
+    have h1 : a < (m : ℝ) + 1 := Nat.lt_floor_add_one a
+    have h2 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm1
+    linarith
+  have hexp : Real.exp (-(2 * β) * (n : ℝ) / a) ≤ Real.exp (-β * (n : ℝ) / (m : ℝ)) := by
+    refine Real.exp_le_exp.mpr ?_
+    have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
+    have hdiv : (n : ℝ) / (m : ℝ) ≤ 2 * ((n : ℝ) / a) := by
+      rw [div_eq_mul_inv, div_eq_mul_inv, show 2 * ((n : ℝ) * a⁻¹) = (n : ℝ) * (2 * a⁻¹) by ring]
+      refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg n)
+      rw [inv_le_iff_one_le_mul₀ hm_pos]
+      rw [show 2 * a⁻¹ * (m : ℝ) = (2 * (m : ℝ)) / a by ring, le_div_iff₀ (by positivity)]
+      linarith
+    have h1 : -(2 * β) * (n : ℝ) / a = -β * (2 * ((n : ℝ) / a)) := by ring
+    have h2 : -β * (n : ℝ) / (m : ℝ) = -β * ((n : ℝ) / (m : ℝ)) := by ring
+    rw [h1, h2]
+    nlinarith
+  have hmono : balancedProb (Fin (2 * n)) (fun f => longestExcursion f ≤ 2 * m) ≤
+      balancedProb (Fin (2 * n)) (fun f => (longestExcursion f : ℝ) ≤ 2 * a) := by
+    refine balancedProb_mono fun f _ hf => ?_
+    have hfR : (longestExcursion f : ℝ) ≤ 2 * (m : ℝ) := by exact_mod_cast hf
+    linarith
+  exact (mul_le_mul_of_nonneg_left hexp hc.le).trans ((hmain n m hn hm1).trans hmono)
+
+/-- **Interior refutation of Lemma 17's literal equality**: even when restricted to sufficiently
+large `n ≥ N₀` and interior parameters `n^{2/3} ≤ a ≤ n / 2`, the right-hand side
+`O((n + 1)^{-1/2}) → 0` whereas `ℙ_B[λ(B) ≤ n] ≥ c · exp(-2β') > 0` by
+`lemma17_repaired_lower_bound`. -/
+theorem lemma17_literal_interior_false :
+    ¬ ∃ (C₁ C₂ β : ℝ) (N₀ : ℕ), 0 < C₁ ∧ C₁ ≤ C₂ ∧ 0 < β ∧
+      ∀ (n a : ℕ), N₀ ≤ n → 1 ≤ n → (n : ℝ) ^ ((2 : ℝ) / 3) ≤ (a : ℝ) → a ≤ n / 2 →
+        ∃ C : ℝ, C₁ ≤ C ∧ C ≤ C₂ ∧
+          balancedProb (Fin (2 * n)) (fun f => longestExcursion f ≤ 2 * a) =
+            C * min (((n : ℝ) + 1) ^ (-(1 : ℝ) / 2)) ((a : ℝ) ^ (-(1 : ℝ) / 2)) *
+              Real.exp (-β * (n : ℝ) / (a : ℝ)) := by
+  rintro ⟨C₁, C₂, β, N₀, hC₁, hC₁₂, hβ, h⟩
+  obtain ⟨c, β', hc, hβ', hrep⟩ := lemma17_repaired_lower_bound
+  let target : ℝ := (C₂ / (c * Real.exp (-2 * β'))) ^ 2 + 1
+  let m : ℕ := Nat.ceil (max (max (N₀ : ℝ) 8) target) + 1
+  have hm8 : 8 ≤ m := by
+    have h1 : (8 : ℝ) ≤ max (max (N₀ : ℝ) 8) target :=
+      le_trans (le_max_right _ _) (le_max_left _ _)
+    have h2 : (8 : ℝ) < (m : ℝ) := by
+      have hceil : max (max (N₀ : ℝ) 8) target ≤ (Nat.ceil (max (max (N₀ : ℝ) 8) target) : ℝ) :=
+        Nat.le_ceil _
+      have hm_eq : (m : ℝ) = (Nat.ceil (max (max (N₀ : ℝ) 8) target) : ℝ) + 1 := by
+        simp [m]
+      linarith
+    exact_mod_cast le_of_lt h2
+  have hmN₀ : N₀ ≤ 2 * m := by
+    have h1 : (N₀ : ℝ) ≤ max (max (N₀ : ℝ) 8) target :=
+      le_trans (le_max_left _ _) (le_max_left _ _)
+    have h2 : (N₀ : ℝ) < (m : ℝ) := by
+      have hceil : max (max (N₀ : ℝ) 8) target ≤ (Nat.ceil (max (max (N₀ : ℝ) 8) target) : ℝ) :=
+        Nat.le_ceil _
+      have hm_eq : (m : ℝ) = (Nat.ceil (max (max (N₀ : ℝ) 8) target) : ℝ) + 1 := by
+        simp [m]
+      linarith
+    have : N₀ ≤ m := by exact_mod_cast le_of_lt h2
+    omega
+  have ha_ge : ((2 * m : ℕ) : ℝ) ^ ((2 : ℝ) / 3) ≤ (m : ℝ) := by
+    have hm_pos : (0 : ℝ) ≤ m := by positivity
+    rw [← Real.rpow_le_rpow_iff (by positivity) hm_pos (show (0 : ℝ) < 3 by norm_num)]
+    rw [← Real.rpow_mul (by positivity)]
+    norm_num
+    have hm8r : (8 : ℝ) ≤ m := by exact_mod_cast hm8
+    nlinarith
+  obtain ⟨C, _, hCC₂, heq⟩ := h (2 * m) m hmN₀ (by omega) ha_ge (by omega)
+  have hlb := hrep (2 * m) m (by omega) (by omega)
+  have hlb' : c * Real.exp (-2 * β') ≤
+      balancedProb (Fin (2 * (2 * m))) (fun f => longestExcursion f ≤ 2 * m) := by
+    have harg : -β' * ((2 * m : ℕ) : ℝ) / (m : ℝ) = -2 * β' := by
+      have hm_ne : (m : ℝ) ≠ 0 := by positivity
+      push_cast; field_simp
+    rw [harg] at hlb
+    exact hlb
+  have hrub : C * min ((((2 * m : ℕ) : ℝ) + 1) ^ (-(1 : ℝ) / 2)) ((m : ℝ) ^ (-(1 : ℝ) / 2)) *
+      Real.exp (-β * ((2 * m : ℕ) : ℝ) / (m : ℝ)) ≤
+      C₂ * ((((2 * m : ℕ) : ℝ) + 1) ^ (-(1 : ℝ) / 2)) := by
+    have hexp_le : Real.exp (-β * ((2 * m : ℕ) : ℝ) / (m : ℝ)) ≤ 1 := by
+      rw [Real.exp_le_one_iff]
+      have : -β * ((2 * m : ℕ) : ℝ) / (m : ℝ) = -(β * ((2 * m : ℕ) : ℝ) / (m : ℝ)) := by ring
+      rw [this]
+      have hpos : 0 ≤ β * ((2 * m : ℕ) : ℝ) / (m : ℝ) := by positivity
+      linarith
+    have hmin_le : min ((((2 * m : ℕ) : ℝ) + 1) ^ (-(1 : ℝ) / 2)) ((m : ℝ) ^ (-(1 : ℝ) / 2)) ≤
+        (((2 * m : ℕ) : ℝ) + 1) ^ (-(1 : ℝ) / 2) := min_le_left _ _
+    have hmin_nonneg :
+        0 ≤ min ((((2 * m : ℕ) : ℝ) + 1) ^ (-(1 : ℝ) / 2)) ((m : ℝ) ^ (-(1 : ℝ) / 2)) :=
+      le_min (by positivity) (by positivity)
+    have hC_pos : 0 ≤ C := by linarith
+    calc C * min _ _ * Real.exp _
+        ≤ C * min _ _ * 1 := mul_le_mul_of_nonneg_left hexp_le (mul_nonneg hC_pos hmin_nonneg)
+      _ = C * min _ _ := mul_one _
+      _ ≤ C₂ * (((2 * m : ℕ) : ℝ) + 1) ^ (-(1 : ℝ) / 2) :=
+          mul_le_mul hCC₂ hmin_le hmin_nonneg (by linarith)
+  have hlt : C₂ * ((((2 * m : ℕ) : ℝ) + 1) ^ (-(1 : ℝ) / 2)) < c * Real.exp (-2 * β') := by
+    have hpos_rhs : 0 < c * Real.exp (-2 * β') := by positivity
+    have hpow : ((((2 * m : ℕ) : ℝ) + 1) ^ (-(1 : ℝ) / 2)) =
+        (Real.sqrt (((2 * m : ℕ) : ℝ) + 1))⁻¹ := by
+      rw [show (-(1 : ℝ) / 2) = -((1 : ℝ) / 2) by ring, Real.rpow_neg (by positivity),
+        ← Real.sqrt_eq_rpow]
+    rw [hpow, ← div_eq_mul_inv, div_lt_iff₀ (Real.sqrt_pos.mpr (by positivity))]
+    have htarget : target < (m : ℝ) := by
+      have h1 : target ≤ max (max (N₀ : ℝ) 8) target := le_max_right _ _
+      have hceil : max (max (N₀ : ℝ) 8) target ≤ (Nat.ceil (max (max (N₀ : ℝ) 8) target) : ℝ) :=
+        Nat.le_ceil _
+      have hm_eq : (m : ℝ) = (Nat.ceil (max (max (N₀ : ℝ) 8) target) : ℝ) + 1 := by
+        simp [m]
+      linarith
+    have hsq : (C₂ / (c * Real.exp (-2 * β'))) ^ 2 < ((2 * m : ℕ) : ℝ) + 1 := by
+      dsimp only [target] at htarget
+      push_cast
+      linarith
+    have hC₂_nn : 0 ≤ C₂ := by linarith
+    have hnn : 0 ≤ C₂ / (c * Real.exp (-2 * β')) := div_nonneg hC₂_nn hpos_rhs.le
+    have hsqrt : C₂ / (c * Real.exp (-2 * β')) < Real.sqrt (((2 * m : ℕ) : ℝ) + 1) := by
+      rw [← Real.sqrt_sq hnn]
+      exact Real.sqrt_lt_sqrt (sq_nonneg _) hsq
+    exact (div_lt_iff₀ hpos_rhs).mp hsqrt |>.trans_eq (mul_comm _ _)
+  linarith
 
 end Lemma17
 

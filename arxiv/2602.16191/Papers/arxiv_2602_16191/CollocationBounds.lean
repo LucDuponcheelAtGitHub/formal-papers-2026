@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Superconvergence Bounds for Collocation Projections of Green's Kernels
 
-Formalizes Section 4.2 (`Proposition \ref{pro2}`) and the uniform $O(h^2)$ operator-norm bound
+Formalizes Section 4.2 (Proposition 4.6) and the uniform $O(h^2)$ operator-norm bound
 $\|\mathcal{K}(I - Q_n)\mathcal{K}\| \le C h^2$
 of `SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v3`), together with
 $L^\infty$ interpolation error helpers shared across modules.
@@ -82,6 +82,7 @@ private lemma intervalIntegral_finset_sum {ι : Type*} (s : Finset ι) (f : ι �
 /-! ## 1. Proposition `pro2`: Superconvergence of `K (I - Q_n) x` -/
 
 /-- Abbreviated interpolation projection on `UnitLInf`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev interpProjUnitLInf (n r : ℕ) (hn : 1 ≤ n) :
     UnitLInf →L[ℝ] UnitLInf :=
   interpProjLInf n r hn

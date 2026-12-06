@@ -16,13 +16,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2609_13738.Cutoff
 public import Papers.arxiv_2609_13738.DifferentialInequalities
 
 import PaperLib.Geometry.Euclidean.DirectionalCone
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Papers.arxiv_2609_13738.Cutoff
 import TauCeti.Analysis.Calculus.Gradient
 
 /-!
@@ -35,13 +35,13 @@ scale-invariant critical parameter regime `G_6 = {(p, q) | p > 1, q = 2p / (p + 
 
 ## Main declarations
 
-* `Papers.«arxiv-2609.13738».prop_G6_criti_ball`: uniform local gradient estimate
+* `Papers.arxiv_2609_13738.prop_G6_criti_ball`: uniform local gradient estimate
   `‖∇ u x‖ ≤ C(N, p) m R⁻¹` on `closedBall x₀ (R / 2)` for positive weak solutions satisfying
   `u ≤ m` on `ball x₀ (3 * R / 4)`.
-* `Papers.«arxiv-2609.13738».theorem_uni_esti_ii`: interior gradient estimate
+* `Papers.arxiv_2609_13738.theorem_uni_esti_ii`: interior gradient estimate
   `‖∇ u x‖ ≤ C(N, p) m dist(x, ∂Ω)⁻¹` for bounded positive weak solutions (`u ≤ m`) on
   proper open domains `Ω ≠ ⊤`.
-* `Papers.«arxiv-2609.13738».cor_G6_liouville_bounded`: nonexistence of bounded positive weak
+* `Papers.arxiv_2609_13738.cor_G6_liouville_bounded`: nonexistence of bounded positive weak
   solutions on `ℝ^N` when `M ≥ critM0 N p`.
 
 ## Source correspondence
@@ -52,7 +52,7 @@ scale-invariant critical parameter regime `G_6 = {(p, q) | p > 1, q = 2p / (p + 
 
 ## Formalization notes
 
-* None. Because `prop_G6_criti_ball` assumes `ball x₀ (3 * R / 4) ⊆ Ω` (without continuity on
+* Because `prop_G6_criti_ball` assumes `ball x₀ (3 * R / 4) ⊆ Ω` (without continuity on
   `sphere x₀ (3 * R / 4)`), the proof applies the superlevel maximum principle on
   `closedBall x₀ (2 * R / 3) ⊂ ball x₀ (3 * R / 4)` with cut-off `etaCutoff x₀ (8 * R / 9) 4`,
   which satisfies `(7 / 16)^4 ≤ etaCutoff x₀ (8 * R / 9) 4 x` on `closedBall x₀ (R / 2)`.

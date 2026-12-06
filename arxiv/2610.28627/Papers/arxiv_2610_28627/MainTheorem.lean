@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rafael Pass, "Matrix Multiplication from
-   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627,
+   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v1),
    https://arxiv.org/abs/2610.28627. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -9,8 +9,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import CslibFrontier.Computability.Circuit.Arithmetic.MatrixMultiplication.NineQuarters
+public import CslibFrontier.Computability.Circuit.Arithmetic.MatrixMultiplication.Exponent
 public import Papers.arxiv_2610_28627.Conversion
+import Batteries.Tactic.Lint
 import Cslib.Computability.Circuit.Composition
 import Mathlib.Algebra.GCDMonoid.Finset
 import Mathlib.Data.Fin.VecNotation
@@ -25,15 +26,22 @@ import Mathlib.Tactic.Ring
 
 Formalizes Section 1 (Theorem 1.1, `thm:main`, `MM-rewritten-updated.tex:93`) and Section 4.3
 (`MM-rewritten-updated.tex:1524–1551`) of Rafael Pass, *"Matrix Multiplication from Polynomial
-Packings: A Constructive and Elementary Proof of $\omega \le 9/4$"* (`arXiv:2610.28627`), under
-standard Lean axioms, together with unconditional non-degenerate joint-hypothesis witnesses and
-direct recalls of the upstream `CslibFrontier` matrix multiplication exponent theorems.
+Packings: A Constructive Proof of $\omega \le 9/4$"* (`arXiv:2610.28627v1`), under standard Lean
+axioms, together with computable scheme/algorithm extraction for any rational `γ > 0`, unconditional
+non-degenerate joint-hypothesis witnesses, and inline derivation of `ω(K) ≤ 9/4` over every
+characteristic-zero field `K` from `fixedMatMulIdentity`.
 
 ## Main definitions
 
 * `Papers.arxiv_2610_28627.ScaledIntBilinearScheme`: Fixed `v × v` cleared-denominator integer
   bilinear matrix multiplication scheme using `r` products with fixed positive integer scale `Δ`
   (`MM-rewritten-updated.tex:1532–1534`).
+* `Papers.arxiv_2610_28627.ScaledIntBilinearScheme.ofMatMulBilinearScheme`,
+  `Papers.arxiv_2610_28627.IntMatMulAlgoWitness`,
+  `Papers.arxiv_2610_28627.intMatMulScheme`,
+  `Papers.arxiv_2610_28627.intMatMulAlgo`: Purely computable cleared-denominator scheme
+  extraction and explicit recursive integer matrix multiplication algorithm for any rational
+  `γ > 0` (`MM-rewritten-updated.tex:93–98, 1531–1550`).
 * `Papers.arxiv_2610_28627.ScaledIntBilinearScheme.mulPow`,
   `Papers.arxiv_2610_28627.ScaledIntBilinearScheme.mulMat`: Explicit computable recursive
   integer matrix multiplication algorithm dividing each decoded entry exactly by `Δ` at every
@@ -72,8 +80,8 @@ direct recalls of the upstream `CslibFrontier` matrix multiplication exponent th
 * `Papers.arxiv_2610_28627.admissibleExponent_rat_nine_quarters`,
   `Papers.arxiv_2610_28627.omega_rat_le_nine_quarters`,
   `Papers.arxiv_2610_28627.admissibleExponent_nine_quarters`,
-  `Papers.arxiv_2610_28627.omega_le_nine_quarters`: Theorem 1.1 (`ω ≤ 9/4`) derived directly over
-  `ℚ` from Corollary 4.4 and recalled over every characteristic-zero field from `CslibFrontier`.
+  `Papers.arxiv_2610_28627.omega_le_nine_quarters`: Theorem 1.1 (`ω ≤ 9/4`) derived inline over
+  `ℚ` and every characteristic-zero field `K` from `fixedMatMulIdentity`.
 -/
 
 public section
@@ -119,22 +127,17 @@ private theorem rat_mul_of_den_dvd {q : ℚ} {d : ℕ} (hd : q.den ∣ d) :
   have hq : (q.den : ℚ) * q = (q.num : ℚ) := mul_comm q (q.den : ℚ) ▸ Rat.mul_den_eq_num q
   rw [hd_eq, mul_assoc, hq, Int.cast_mul, Int.cast_natCast]
 
-/-- Clearing denominators in any exact rational bilinear algorithm for `v × v` matrix multiplication
-using `r` scalar multiplications produces a `ScaledIntBilinearScheme v r`
+/-- Clear denominators from explicit `ℚ`-bilinear coefficient matrices for `v × v` matrix
+multiplication to produce a computable `ScaledIntBilinearScheme v r`
 (`MM-rewritten-updated.tex:1532–1534`). -/
-theorem ScaledIntBilinearScheme.ofHasMatMulBilinearAlgo {v r : ℕ}
-    (h : HasMatMulBilinearAlgo v r) : Nonempty (ScaledIntBilinearScheme v r) := by
-  rcases hasMatMulBilinearAlgo_iff.mp h with ⟨ℓ, m, W, hspec⟩
-  let α : Matrix (Fin r) (Fin v × Fin v) ℚ :=
-    fun ν p ↦ ℓ ν (Matrix.single p.1 p.2 1)
-  let β : Matrix (Fin r) (Fin v × Fin v) ℚ :=
-    fun ν q ↦ m ν (Matrix.single q.1 q.2 1)
-  let γ : Matrix (Fin v × Fin v) (Fin r) ℚ :=
-    fun c ν ↦ W ν c.1 c.2
-  have hmat_expand : ∀ M : Matrix (Fin v) (Fin v) ℚ,
-      M = ∑ p : Fin v × Fin v, M p.1 p.2 • Matrix.single p.1 p.2 (1 : ℚ) := fun M ↦ by
-    ext a b
-    simp [Matrix.sum_apply, Matrix.single, Fintype.sum_prod_type, ite_and]
+private def scaledIntOfMatrices {v r : ℕ}
+    (α β : Matrix (Fin r) (Fin v × Fin v) ℚ)
+    (γ : Matrix (Fin v × Fin v) (Fin r) ℚ)
+    (hspec : ∀ (A B : Matrix (Fin v) (Fin v) ℚ) (i k : Fin v),
+      (A * B) i k = ∑ ν : Fin r, γ (i, k) ν *
+        ((∑ p : Fin v × Fin v, α ν p * A p.1 p.2) *
+          (∑ q : Fin v × Fin v, β ν q * B q.1 q.2))) :
+    ScaledIntBilinearScheme v r :=
   let dL : ℕ := (univ : Finset (Fin r × (Fin v × Fin v))).lcm fun x ↦ (α x.1 x.2).den
   let dR : ℕ := (univ : Finset (Fin r × (Fin v × Fin v))).lcm fun x ↦ (β x.1 x.2).den
   let dD : ℕ := (univ : Finset ((Fin v × Fin v) × Fin r)).lcm fun x ↦ (γ x.1 x.2).den
@@ -153,56 +156,90 @@ theorem ScaledIntBilinearScheme.ofHasMatMulBilinearAlgo {v r : ℕ}
     fun ν q ↦ ((dR / (β ν q).den : ℕ) : ℤ) * (β ν q).num
   let dec : Matrix (Fin v × Fin v) (Fin r) ℤ :=
     fun c ν ↦ ((dD / (γ c ν).den : ℕ) : ℤ) * (γ c ν).num
-  have hencL : ∀ ν p, (encL ν p : ℚ) = (dL : ℚ) * α ν p := fun ν p ↦
-    (rat_mul_of_den_dvd
-      (Finset.dvd_lcm (f := fun x : Fin r × (Fin v × Fin v) ↦ (α x.1 x.2).den)
-        (mem_univ (ν, p)))).symm
-  have hencR : ∀ ν q, (encR ν q : ℚ) = (dR : ℚ) * β ν q := fun ν q ↦
-    (rat_mul_of_den_dvd
-      (Finset.dvd_lcm (f := fun x : Fin r × (Fin v × Fin v) ↦ (β x.1 x.2).den)
-        (mem_univ (ν, q)))).symm
-  have hdec : ∀ c ν, (dec c ν : ℚ) = (dD : ℚ) * γ c ν := fun c ν ↦
-    (rat_mul_of_den_dvd
-      (Finset.dvd_lcm (f := fun x : (Fin v × Fin v) × Fin r ↦ (γ x.1 x.2).den)
-        (mem_univ (c, ν)))).symm
-  refine ⟨⟨dD * dL * dR, Nat.one_le_iff_ne_zero.mpr (by positivity), encL, encR, dec, ?_⟩⟩
-  intro A B i k
-  suffices hq : (((dD * dL * dR : ℕ) : ℤ) * (A * B) i k : ℚ) =
-      ((∑ ν : Fin r, dec (i, k) ν *
-        ((∑ p : Fin v × Fin v, encL ν p * A p.1 p.2) *
-          (∑ q : Fin v × Fin v, encR ν q * B q.1 q.2)) : ℤ) : ℚ) by
-    exact_mod_cast hq
-  let AQ : Matrix (Fin v) (Fin v) ℚ := A.map Int.cast
-  let BQ : Matrix (Fin v) (Fin v) ℚ := B.map Int.cast
-  have hℓ : ∀ ν, ℓ ν AQ = ∑ p : Fin v × Fin v, α ν p * (A p.1 p.2 : ℚ) := fun ν ↦ by
-    conv_lhs => rw [hmat_expand AQ, map_sum]
+  { denom := dD * dL * dR
+    denom_pos := Nat.one_le_iff_ne_zero.mpr (by positivity)
+    encL := encL
+    encR := encR
+    dec := dec
+    spec := fun A B i k ↦ by
+      have hencL : ∀ ν p, (encL ν p : ℚ) = (dL : ℚ) * α ν p := fun ν p ↦
+        (rat_mul_of_den_dvd
+          (Finset.dvd_lcm (f := fun x : Fin r × (Fin v × Fin v) ↦ (α x.1 x.2).den)
+            (mem_univ (ν, p)))).symm
+      have hencR : ∀ ν q, (encR ν q : ℚ) = (dR : ℚ) * β ν q := fun ν q ↦
+        (rat_mul_of_den_dvd
+          (Finset.dvd_lcm (f := fun x : Fin r × (Fin v × Fin v) ↦ (β x.1 x.2).den)
+            (mem_univ (ν, q)))).symm
+      have hdec : ∀ c ν, (dec c ν : ℚ) = (dD : ℚ) * γ c ν := fun c ν ↦
+        (rat_mul_of_den_dvd
+          (Finset.dvd_lcm (f := fun x : (Fin v × Fin v) × Fin r ↦ (γ x.1 x.2).den)
+            (mem_univ (c, ν)))).symm
+      suffices hq : (((dD * dL * dR : ℕ) : ℤ) * (A * B) i k : ℚ) =
+          ((∑ ν : Fin r, dec (i, k) ν *
+            ((∑ p : Fin v × Fin v, encL ν p * A p.1 p.2) *
+              (∑ q : Fin v × Fin v, encR ν q * B q.1 q.2)) : ℤ) : ℚ) by
+        exact_mod_cast hq
+      let AQ : Matrix (Fin v) (Fin v) ℚ := A.map Int.cast
+      let BQ : Matrix (Fin v) (Fin v) ℚ := B.map Int.cast
+      have hAB : ((A * B) i k : ℚ) = (AQ * BQ) i k := by
+        simp only [Matrix.mul_apply, AQ, BQ, Matrix.map_apply, Int.cast_sum, Int.cast_mul]
+      push_cast
+      rw [hAB, hspec AQ BQ i k, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun ν _ ↦ ?_
+      rw [hdec (i, k) ν]
+      have hLsum : (∑ p : Fin v × Fin v, (encL ν p : ℚ) * (A p.1 p.2 : ℚ)) =
+          (dL : ℚ) * ∑ p : Fin v × Fin v, α ν p * AQ p.1 p.2 := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun p _ ↦ by rw [hencL ν p, mul_assoc]; rfl
+      have hRsum : (∑ q : Fin v × Fin v, (encR ν q : ℚ) * (B q.1 q.2 : ℚ)) =
+          (dR : ℚ) * ∑ q : Fin v × Fin v, β ν q * BQ q.1 q.2 := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun q _ ↦ by rw [hencR ν q, mul_assoc]; rfl
+      rw [hLsum, hRsum]
+      ring }
+
+/-- Computably clear denominators in a `MatMulBilinearScheme v r` to obtain an exact
+`ScaledIntBilinearScheme v r` (`MM-rewritten-updated.tex:1532–1534`). -/
+def ScaledIntBilinearScheme.ofMatMulBilinearScheme {v r : ℕ}
+    (S : MatMulBilinearScheme v r) : ScaledIntBilinearScheme v r :=
+  scaledIntOfMatrices S.α S.β S.γ fun A B i k ↦ by
+    have hbil := congrFun (congrArg (fun M : Cslib.Tensor ℚ _ _ _ ↦
+      M.bil (fun x ↦ A x.1 x.2) (fun y ↦ B y.1 y.2)) S.spec) (i, k)
+    have hmm : (Cslib.Tensor.mm v v v : Cslib.Tensor ℚ _ _ _).bil
+        (fun x ↦ A x.1 x.2) (fun y ↦ B y.1 y.2) (i, k) = (A * B) i k := by
+      rw [bil_mm_apply, Matrix.mul_apply]
+    have hbu : ∀ u w : Fin r → ℚ, ∀ ν,
+        (Cslib.Tensor.unit r : Cslib.Tensor ℚ _ _ _).bil u w ν = u ν * w ν := fun u w ν ↦ by
+      simp [Cslib.Tensor.bil, Cslib.Tensor.unit_apply, ite_and, ite_mul]
+    rw [← hmm, ← hbil, Cslib.Tensor.bil_restrict]
+    simp only [Matrix.mulVec, dotProduct, hbu]
+
+/-- Clearing denominators in any exact rational bilinear algorithm for `v × v` matrix multiplication
+using `r` scalar multiplications produces a `ScaledIntBilinearScheme v r`
+(`MM-rewritten-updated.tex:1532–1534`). -/
+theorem ScaledIntBilinearScheme.ofHasMatMulBilinearAlgo {v r : ℕ}
+    (h : HasMatMulBilinearAlgo v r) : Nonempty (ScaledIntBilinearScheme v r) := by
+  rcases hasMatMulBilinearAlgo_iff.mp h with ⟨ℓ, m, W, hspec⟩
+  let α : Matrix (Fin r) (Fin v × Fin v) ℚ := fun ν p ↦ ℓ ν (Matrix.single p.1 p.2 1)
+  let β : Matrix (Fin r) (Fin v × Fin v) ℚ := fun ν q ↦ m ν (Matrix.single q.1 q.2 1)
+  let γ : Matrix (Fin v × Fin v) (Fin r) ℚ := fun c ν ↦ W ν c.1 c.2
+  have hmat_expand : ∀ M : Matrix (Fin v) (Fin v) ℚ,
+      M = ∑ p : Fin v × Fin v, M p.1 p.2 • Matrix.single p.1 p.2 (1 : ℚ) := fun M ↦ by
+    ext a b
+    simp [Matrix.sum_apply, Matrix.single, Fintype.sum_prod_type, ite_and]
+  refine ⟨scaledIntOfMatrices α β γ fun A B i k ↦ ?_⟩
+  have hQ := congrArg (fun M : Matrix (Fin v) (Fin v) ℚ ↦ M i k) (hspec A B)
+  have hℓ : ∀ ν, ℓ ν A = ∑ p : Fin v × Fin v, α ν p * A p.1 p.2 := fun ν ↦ by
+    conv_lhs => rw [hmat_expand A, map_sum]
     refine Finset.sum_congr rfl fun p _ ↦ ?_
     rw [map_smul, smul_eq_mul, mul_comm]
-    rfl
-  have hm : ∀ ν, m ν BQ = ∑ q : Fin v × Fin v, β ν q * (B q.1 q.2 : ℚ) := fun ν ↦ by
-    conv_lhs => rw [hmat_expand BQ, map_sum]
+  have hm : ∀ ν, m ν B = ∑ q : Fin v × Fin v, β ν q * B q.1 q.2 := fun ν ↦ by
+    conv_lhs => rw [hmat_expand B, map_sum]
     refine Finset.sum_congr rfl fun q _ ↦ ?_
     rw [map_smul, smul_eq_mul, mul_comm]
-    rfl
-  have hAB : ((A * B) i k : ℚ) = (AQ * BQ) i k := by
-    simp only [Matrix.mul_apply, AQ, BQ, Matrix.map_apply, Int.cast_sum, Int.cast_mul]
-  have hQ := congrArg (fun M : Matrix (Fin v) (Fin v) ℚ ↦ M i k) (hspec AQ BQ)
   simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, hℓ, hm] at hQ
-  push_cast
-  rw [hAB, hQ, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun ν _ ↦ ?_
-  rw [hdec (i, k) ν]
-  have hLsum : (∑ p : Fin v × Fin v, (encL ν p : ℚ) * (A p.1 p.2 : ℚ)) =
-      (dL : ℚ) * ∑ p : Fin v × Fin v, α ν p * (A p.1 p.2 : ℚ) := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun p _ ↦ by rw [hencL ν p, mul_assoc]
-  have hRsum : (∑ q : Fin v × Fin v, (encR ν q : ℚ) * (B q.1 q.2 : ℚ)) =
-      (dR : ℚ) * ∑ q : Fin v × Fin v, β ν q * (B q.1 q.2 : ℚ) := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun q _ ↦ by rw [hencR ν q, mul_assoc]
-  rw [hLsum, hRsum]
-  dsimp only [γ]
-  ring
+  rw [hQ]
+  exact Finset.sum_congr rfl fun ν _ ↦ by dsimp only [γ]; ring
 
 /-- The `ν`-th integer left-encoded `m × m` block of a `(v m) × (v m)` integer matrix
 (`MM-rewritten-updated.tex:1536–1542`). -/
@@ -343,10 +380,13 @@ def ScaledIntBilinearScheme.AllDivisionsExact {v r : ℕ} (S : ScaledIntBilinear
 (`MM-rewritten-updated.tex:1543–1544`). -/
 theorem ScaledIntBilinearScheme.allDivisionsExact_mulPow {v r : ℕ}
     (S : ScaledIntBilinearScheme v r) :
-    ∀ (j : ℕ) (A B : Matrix (Fin (v ^ j)) (Fin (v ^ j)) ℤ), S.AllDivisionsExact j A B
-  | 0, _, _ => trivial
-  | j + 1, A, B => by
-    refine ⟨fun ν ↦ S.allDivisionsExact_mulPow j _ _, fun i k a b ↦ ?_⟩
+    ∀ (j : ℕ) (A B : Matrix (Fin (v ^ j)) (Fin (v ^ j)) ℤ), S.AllDivisionsExact j A B := by
+  intro j
+  induction j with
+  | zero => intro _ _; trivial
+  | succ j ih =>
+    intro A B
+    refine ⟨fun ν ↦ ih _ _, fun i k a b ↦ ?_⟩
     simp_rw [S.mulPow_eq j]
     exact S.denom_dvd_block _ _ i k a b
 
@@ -396,7 +436,7 @@ theorem ScaledIntBilinearScheme.mulMat_eq {v r n : ℕ} (S : ScaledIntBilinearSc
     (hv : 2 ≤ v) (A B : Matrix (Fin n) (Fin n) ℤ) :
     S.mulMat hv A B = A * B := by
   ext i k
-  simp only [mulMat, Matrix.of_apply, mulPow_eq, padIntMatrix_mul]
+  simp only [mulMat, Matrix.of_apply, S.mulPow_eq, padIntMatrix_mul]
 
 /-- Every intermediate division in the execution of `S.mulMat hv A B` has zero remainder. -/
 theorem ScaledIntBilinearScheme.mulMat_allDivisionsExact {v r n : ℕ}
@@ -1028,14 +1068,73 @@ theorem ScaledIntBilinearScheme.exists_exact_int_circuits {v r : ℕ}
 
 /-! ### Section 1: Theorem 1.1 (`thm:main`) -/
 
+/-- Witness bundle for the computable integer matrix multiplication algorithm at rational
+`γ > 0` (`MM-rewritten-updated.tex:93–98, 1531–1550`). -/
+structure IntMatMulAlgoWitness (γ : ℚ) where
+  /-- Block dimension `v ≥ 2`. -/
+  v : ℕ
+  /-- Multiplication count `r ≥ 1`. -/
+  r : ℕ
+  /-- Non-trivial dimension guard `2 ≤ v`. -/
+  hv : 2 ≤ v
+  /-- Non-trivial rank guard `1 ≤ r`. -/
+  hr : 1 ≤ r
+  /-- Exponent bound `r < v^(9/4 + γ)`. -/
+  hrv : (r : ℝ) < (v : ℝ) ^ ((9 : ℝ) / 4 + (γ : ℝ))
+  /-- Cleared-denominator exact integer bilinear scheme for `v × v` multiplication. -/
+  scheme : ScaledIntBilinearScheme v r
+
+/-- Computable cleared-denominator integer bilinear scheme for any rational `γ > 0`
+(`MM-rewritten-updated.tex:93–98, 1531–1534`). -/
+def intMatMulScheme (γ : ℚ) (hγ : 0 < γ) : IntMatMulAlgoWitness γ :=
+  let w := fixedMatMulIdentity ((9 : ℚ) / 4 + γ) (by linarith)
+  { v := w.v
+    r := w.r
+    hv := w.hv
+    hr := w.hr
+    hrv := by simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_ofNat] using w.hrv
+    scheme := ScaledIntBilinearScheme.ofMatMulBilinearScheme w.scheme }
+
+/-- Explicit computable recursive integer matrix multiplication algorithm for any rational `γ > 0`
+and all `n × n` integer matrices (`MM-rewritten-updated.tex:93–98, 1536–1550`). -/
+def intMatMulAlgo (γ : ℚ) (hγ : 0 < γ) {n : ℕ}
+    (A B : Matrix (Fin n) (Fin n) ℤ) : Matrix (Fin n) (Fin n) ℤ :=
+  let W := intMatMulScheme γ hγ
+  W.scheme.mulMat W.hv A B
+
+/-- `intMatMulAlgo γ hγ A B` computes the exact integer product `A * B`. -/
+theorem intMatMulAlgo_eq (γ : ℚ) (hγ : 0 < γ) {n : ℕ}
+    (A B : Matrix (Fin n) (Fin n) ℤ) :
+    intMatMulAlgo γ hγ A B = A * B :=
+  (intMatMulScheme γ hγ).scheme.mulMat_eq (intMatMulScheme γ hγ).hv A B
+
+/-- Every intermediate division in `intMatMulAlgo γ hγ A B` has zero remainder. -/
+theorem intMatMulAlgo_allDivisionsExact (γ : ℚ) (hγ : 0 < γ) {n : ℕ}
+    (A B : Matrix (Fin n) (Fin n) ℤ) :
+    (intMatMulScheme γ hγ).scheme.AllDivisionsExact
+      (Nat.log (intMatMulScheme γ hγ).v n + 1)
+      (padIntMatrix ((intMatMulScheme γ hγ).v ^ (Nat.log (intMatMulScheme γ hγ).v n + 1)) A)
+      (padIntMatrix ((intMatMulScheme γ hγ).v ^ (Nat.log (intMatMulScheme γ hγ).v n + 1)) B) :=
+  (intMatMulScheme γ hγ).scheme.mulMat_allDivisionsExact A B
+
+/-- `intMatMulAlgo γ hγ` performs at most `C · n^(9/4 + γ)` integer arithmetic operations for all
+`n ≥ 1`. -/
+theorem intMatMulAlgo_ops_bound (γ : ℚ) (hγ : 0 < γ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n →
+      ((intMatMulScheme γ hγ).scheme.opsMat n : ℝ) ≤
+        C * (n : ℝ) ^ ((9 : ℝ) / 4 + (γ : ℝ)) := by
+  let W := intMatMulScheme γ hγ
+  have hγR : (0 : ℝ) < (γ : ℝ) := by exact_mod_cast hγ
+  exact W.scheme.opsMat_bound W.hv (by linarith) W.hrv
+
 /-- **Theorem 1.1: Explicit recursive integer matrix multiplication in `O(n^{9/4 + γ})` integer
 arithmetic operations** (`MM-rewritten-updated.tex:93`, `thm:main`):
 for every `γ > 0`, there exist a block size `v ≥ 2`, a multiplication count `r ≥ 1` with
 `r < v^{9/4 + γ}`, a cleared-denominator integer bilinear scheme `S : ScaledIntBilinearScheme v r`,
-and a constant `C > 0` such that for every `n ≥ 1`, the recursive integer algorithm `S.mulMat hv`
-computes `A * B` exactly for all `n × n` integer matrices `A, B`, performs only exact integer
-divisions (zero remainder at every recursion level), and uses at most `C · n^{9/4 + γ}` integer
-arithmetic operations. -/
+and a constant `C > 0` (constructed computably via `intMatMulScheme` for a rational `0 < γ₀ < γ`)
+such that for every `n ≥ 1`, `S.mulMat hv` computes `A * B` exactly for all `n × n` integer
+matrices `A, B`, performs only exact integer divisions (zero remainder at every recursion level),
+and uses at most `C · n^{9/4 + γ}` integer arithmetic operations. -/
 theorem int_matmul_nine_quarters {γ : ℝ} (hγ : 0 < γ) :
     ∃ (v r : ℕ) (hv : 2 ≤ v) (_hr : 1 ≤ r) (S : ScaledIntBilinearScheme v r) (C : ℝ),
       (r : ℝ) < (v : ℝ) ^ ((9 : ℝ) / 4 + γ) ∧ 0 < C ∧
@@ -1046,11 +1145,15 @@ theorem int_matmul_nine_quarters {γ : ℝ} (hγ : 0 < γ) :
             (padIntMatrix (v ^ (Nat.log v n + 1)) A)
             (padIntMatrix (v ^ (Nat.log v n + 1)) B)) ∧
         (S.opsMat n : ℝ) ≤ C * (n : ℝ) ^ ((9 : ℝ) / 4 + γ) := by
-  obtain ⟨v, r, hv, hr, hrv, halgo⟩ := fixed_matmul_identity (τ := (9 : ℝ) / 4 + γ) (by linarith)
-  obtain ⟨S⟩ := ScaledIntBilinearScheme.ofHasMatMulBilinearAlgo halgo
-  obtain ⟨C, hC, hops⟩ := S.opsMat_bound hv (by linarith) hrv
-  exact ⟨v, r, hv, hr, S, C, hrv, hC, fun n hn ↦
-    ⟨S.mulMat_eq hv, S.mulMat_allDivisionsExact, hops n hn⟩⟩
+  obtain ⟨γ₀, hγ₀_pos, hγ₀_lt⟩ := exists_rat_btwn hγ
+  have hγ₀ : (0 : ℚ) < γ₀ := by exact_mod_cast hγ₀_pos
+  let W := intMatMulScheme γ₀ hγ₀
+  have hv1 : (1 : ℝ) ≤ (W.v : ℝ) := by exact_mod_cast le_trans (by omega : 1 ≤ 2) W.hv
+  have hrv : (W.r : ℝ) < (W.v : ℝ) ^ ((9 : ℝ) / 4 + γ) :=
+    W.hrv.trans_le (Real.rpow_le_rpow_of_exponent_le hv1 (by linarith))
+  obtain ⟨C, hC, hops⟩ := W.scheme.opsMat_bound W.hv (by linarith) hrv
+  exact ⟨W.v, W.r, W.hv, W.hr, W.scheme, C, hrv, hC, fun n hn ↦
+    ⟨W.scheme.mulMat_eq W.hv, W.scheme.mulMat_allDivisionsExact, hops n hn⟩⟩
 
 /-- **Theorem 1.1 (verified exact-division integer arithmetic circuit complexity form)**
 (`MM-rewritten-updated.tex:93,1530–1551`, `thm:main`):
@@ -1062,40 +1165,68 @@ theorem int_matmul_exact_circuits_nine_quarters {γ : ℝ} (hγ : 0 < γ) :
     ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ n : ℕ, 1 ≤ n →
       ∃ C : Circuit intExactArithSignature (n * n + n * n) (n * n),
         ComputesIntMatMulExact C ∧ (C.size : ℝ) ≤ C₀ * (n : ℝ) ^ ((9 : ℝ) / 4 + γ) := by
-  obtain ⟨v, r, hv, _, hrv, halgo⟩ := fixed_matmul_identity (τ := (9 : ℝ) / 4 + γ) (by linarith)
-  obtain ⟨S⟩ := ScaledIntBilinearScheme.ofHasMatMulBilinearAlgo halgo
-  exact S.exists_exact_int_circuits hv (by linarith) hrv
+  obtain ⟨γ₀, hγ₀_pos, hγ₀_lt⟩ := exists_rat_btwn hγ
+  have hγ₀ : (0 : ℚ) < γ₀ := by exact_mod_cast hγ₀_pos
+  let W := intMatMulScheme γ₀ hγ₀
+  have hv1 : (1 : ℝ) ≤ (W.v : ℝ) := by exact_mod_cast le_trans (by omega : 1 ≤ 2) W.hv
+  have hrv : (W.r : ℝ) < (W.v : ℝ) ^ ((9 : ℝ) / 4 + γ) :=
+    W.hrv.trans_le (Real.rpow_le_rpow_of_exponent_le hv1 (by linarith))
+  exact W.scheme.exists_exact_int_circuits W.hv (by linarith) hrv
+
+/-- Push a rational `MatMulBilinearScheme v r` along `Rat.castHom K` to obtain a tensor rank bound
+for `mm v v v` over any characteristic-zero field `K`. -/
+private theorem rank_mm_of_scheme (K : Type*) [Field K] [CharZero K] {v r : ℕ}
+    (S : MatMulBilinearScheme v r) :
+    Cslib.Tensor.Rank r (Cslib.Tensor.mm v v v : Cslib.Tensor K _ _ _) := by
+  let φ : ℚ →+* K := Rat.castHom K
+  refine ⟨S.α.map φ, S.β.map φ, S.γ.map φ, ?_⟩
+  funext a b c
+  have hs := congrFun (congrFun (congrFun S.spec a) b) c
+  have hrestrict : Cslib.Tensor.restrict (S.α.map φ) (S.β.map φ) (S.γ.map φ)
+      (Cslib.Tensor.unit r : Cslib.Tensor K _ _ _) a b c =
+      φ (Cslib.Tensor.restrict S.α S.β S.γ (Cslib.Tensor.unit r) a b c) := by
+    simp only [Cslib.Tensor.restrict, Matrix.map_apply, Cslib.Tensor.unit_apply, map_sum, map_mul]
+    refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun y _ ↦
+      Finset.sum_congr rfl fun z _ ↦ ?_
+    split_ifs <;> simp
+  rw [hrestrict, hs]
+  simp only [Cslib.Tensor.mm_apply]
+  split_ifs <;> simp
+
+/-- **Theorem 1.1 (admissible exponents over any characteristic-zero field)**
+(`MM-rewritten-updated.tex:93`, `thm:main`): every `τ > 9 / 4` is an admissible matrix
+multiplication exponent over every characteristic-zero field `K`, derived inline from
+`fixedMatMulIdentity` via `Rat.castHom K` and `admissibleExponent_of_rank`. -/
+theorem admissibleExponent_nine_quarters (K : Type*) [Field K] [CharZero K] {τ : ℝ}
+    (hτ : (9 : ℝ) / 4 < τ) : AdmissibleExponent K τ := by
+  obtain ⟨τ₀, hτ₀_gt, hτ₀_lt⟩ := exists_rat_btwn hτ
+  have hτ₀ : (9 : ℚ) / 4 < τ₀ := by
+    rw [← Rat.cast_lt (K := ℝ), Rat.cast_div, Rat.cast_ofNat, Rat.cast_ofNat]; exact hτ₀_gt
+  let w := fixedMatMulIdentity τ₀ hτ₀
+  have hv1 : (1 : ℝ) ≤ (w.v : ℝ) := by exact_mod_cast le_trans (by omega : 1 ≤ 2) w.hv
+  have hrv : (w.r : ℝ) < (w.v : ℝ) ^ τ :=
+    w.hrv.trans_le (Real.rpow_le_rpow_of_exponent_le hv1 hτ₀_lt.le)
+  exact Cslib.Circuits.Arithmetic.MatrixMultiplication.admissibleExponent_of_rank
+    w.hv (rank_mm_of_scheme K w.scheme) hrv.le (by linarith)
+
+/-- **Theorem 1.1 (`ω ≤ 9 / 4` over any characteristic-zero field)**
+(`MM-rewritten-updated.tex:93,97`, `thm:main`): derived inline from `fixedMatMulIdentity`. -/
+theorem omega_le_nine_quarters (K : Type*) [Field K] [CharZero K] : omega K ≤ 9 / 4 := by
+  refine le_of_forall_pos_lt_add fun γ hγ ↦ ?_
+  exact (Cslib.Circuits.Arithmetic.MatrixMultiplication.omega_le_of_admissibleExponent
+    (admissibleExponent_nine_quarters K (τ := (9 : ℝ) / 4 + γ / 2) (by linarith))).trans_lt
+    (by linarith)
 
 /-- **Theorem 1.1 (rational arithmetic circuit admissibility from Corollary 4.4)**
-(`MM-rewritten-updated.tex:93`, `thm:main`): every `τ > 9 / 4` is an admissible matrix
-multiplication exponent over `ℚ`, derived directly by feeding `fixed_matmul_identity` into
-`Cslib.Circuits.Arithmetic.MatrixMultiplication.admissibleExponent_of_rank`. -/
+(`MM-rewritten-updated.tex:93`, `thm:main`). -/
 theorem admissibleExponent_rat_nine_quarters {τ : ℝ} (hτ : (9 : ℝ) / 4 < τ) :
-    AdmissibleExponent ℚ τ := by
-  obtain ⟨v, r, hv, _, hrv, halgo⟩ := fixed_matmul_identity hτ
-  exact Cslib.Circuits.Arithmetic.MatrixMultiplication.admissibleExponent_of_rank hv
-    ((hasMatMulBilinearAlgo_iff_rank v r).mp halgo) hrv.le (by linarith)
+    AdmissibleExponent ℚ τ :=
+  admissibleExponent_nine_quarters ℚ hτ
 
 /-- **Theorem 1.1 (`ω(ℚ) ≤ 9 / 4` directly from Corollary 4.4)**
 (`MM-rewritten-updated.tex:93,97`, `thm:main`). -/
-theorem omega_rat_le_nine_quarters : omega ℚ ≤ 9 / 4 := by
-  refine le_of_forall_pos_lt_add fun γ hγ ↦ ?_
-  exact (Cslib.Circuits.Arithmetic.MatrixMultiplication.omega_le_of_admissibleExponent
-    (admissibleExponent_rat_nine_quarters (τ := (9 : ℝ) / 4 + γ / 2) (by linarith))).trans_lt
-    (by linarith)
-
-/-- **Theorem 1.1 (admissible exponents over any characteristic-zero field)**
-(`MM-rewritten-updated.tex:93`, `thm:main`): direct recall of
-`Cslib.Circuits.Arithmetic.MatrixMultiplication.admissibleExponent_nine_quarters`. -/
-theorem admissibleExponent_nine_quarters (K : Type*) [Field K] [CharZero K] {τ : ℝ}
-    (hτ : (9 : ℝ) / 4 < τ) : AdmissibleExponent K τ :=
-  Cslib.Circuits.Arithmetic.MatrixMultiplication.admissibleExponent_nine_quarters K hτ
-
-/-- **Theorem 1.1 (`ω ≤ 9 / 4` over any characteristic-zero field)**
-(`MM-rewritten-updated.tex:93,97`, `thm:main`): direct recall of
-`Cslib.Circuits.Arithmetic.MatrixMultiplication.omega_le_nine_quarters`. -/
-theorem omega_le_nine_quarters (K : Type*) [Field K] [CharZero K] : omega K ≤ 9 / 4 :=
-  Cslib.Circuits.Arithmetic.MatrixMultiplication.omega_le_nine_quarters K
+theorem omega_rat_le_nine_quarters : omega ℚ ≤ 9 / 4 :=
+  omega_le_nine_quarters ℚ
 
 /-! ### Unconditional Non-Degenerate Joint-Hypothesis Witnesses -/
 
@@ -1142,5 +1273,17 @@ theorem int_matmul_nine_quarters_nondegenerate_witness :
     simp [A, B, Matrix.mul_apply, Fin.sum_univ_two] at h00
   rcases hS 2 (by omega) with ⟨hmul, hdvd, _⟩
   exact ⟨v, r, hv, S, A, B, C, C₀, hr, hrv, hC₀, hnc, hnz, hmul A B, hdvd A B, hCexact, hCsize⟩
+
+attribute [nolint defsWithUnderscore]
+  ComputesIntMatMulExact IntExactArithOp.arity IntMatMulAlgoWitness.r
+  IntMatMulAlgoWitness.scheme IntMatMulAlgoWitness.v
+  ScaledIntBilinearScheme.AllDivisionsExact ScaledIntBilinearScheme.dec
+  ScaledIntBilinearScheme.denom ScaledIntBilinearScheme.encL ScaledIntBilinearScheme.encR
+  ScaledIntBilinearScheme.encodeLeft ScaledIntBilinearScheme.encodeRight
+  ScaledIntBilinearScheme.mulMat ScaledIntBilinearScheme.mulPow
+  ScaledIntBilinearScheme.ofMatMulBilinearScheme ScaledIntBilinearScheme.opsMat
+  ScaledIntBilinearScheme.opsPow instDecidableEqIntExactArithOp
+  instDecidableEqIntExactArithOp.decEq intExactArithInterpretation intExactArithSignature
+  intMatMulAlgo intMatMulScheme padIntMatrix
 
 end Papers.arxiv_2610_28627

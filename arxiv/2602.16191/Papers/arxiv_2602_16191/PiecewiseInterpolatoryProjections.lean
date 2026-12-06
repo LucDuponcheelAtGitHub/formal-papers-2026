@@ -29,9 +29,9 @@ import TauCeti.MeasureTheory.Function.LpSeminorm.ContinuousOn
 
 Formalizes Section 3.2 (lines 329--359) of
 `SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v3`): equidistant collocation
-nodes, nodal polynomials, piecewise Lagrange interpolatory projections $Q_n$ (`\eqref{Eq: 0011}`),
+nodes, nodal polynomials, piecewise Lagrange interpolatory projections $Q_n$ ((11)),
 Hahn--Banach extension to $L^\infty[0, 1]$, divided-difference and Hermite--Genocchi remainder
-identities, and error bounds (`\eqref{Eq: 0012}`).
+identities, and error bounds ((12)).
 -/
 
 public section
@@ -56,15 +56,16 @@ section InterpolatoryProjection
 
 /-- Equidistant reference nodes on $[0, 1]$: midpoint $1/2$ for $r = 0$, and $i / (2r)$ for
 $r \ge 1$ (line 333). -/
-@[expose] def refNode (r : ℕ) (i : Fin (2 * r + 1)) : ℝ :=
+@[expose, nolint defsWithUnderscore] def refNode (r : ℕ) (i : Fin (2 * r + 1)) : ℝ :=
   if r = 0 then 1 / 2 else (i.1 : ℝ) / (2 * (r : ℝ))
 
 /-- Equidistant collocation nodes $\tau_j^i$ on $\Delta_j = [t_j, t_{j+1}]$ (line 333). -/
-@[expose] def collocNode (n r : ℕ) (j : Fin n) (i : Fin (2 * r + 1)) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def collocNode (n r : ℕ) (j : Fin n) (i : Fin (2 * r + 1)) : ℝ :=
   affineFromUnit n j (refNode r i)
 
 /-- Nodal polynomial $\Psi_j(t) = \prod_{i=0}^{2r} (t - \tau_j^i)$ on $\Delta_j$ (line 341). -/
-@[expose] def nodalPoly (n r : ℕ) (j : Fin n) : ℝ[X] :=
+@[expose, nolint defsWithUnderscore] def nodalPoly (n r : ℕ) (j : Fin n) : ℝ[X] :=
   ∏ i : Fin (2 * r + 1), (Polynomial.X - Polynomial.C (collocNode n r j i))
 
 /-- Unfolding lemma for `refNode`. -/
@@ -160,7 +161,8 @@ theorem integral_nodalPoly_eq_zero (n r : ℕ) (_hn : 1 ≤ n) (j : Fin n) :
   change ∫ t in a..b, (nodalPoly n r j).eval t = 0; linarith
 
 /-- Local subinterval Lagrange interpolating polynomial $Q_{n,j} x$ on $\Delta_j$. -/
-@[expose] def subInterpPoly (n r : ℕ) (j : Fin n) (x : ℝ → ℝ) : ℝ[X] :=
+@[expose, nolint defsWithUnderscore]
+def subInterpPoly (n r : ℕ) (j : Fin n) (x : ℝ → ℝ) : ℝ[X] :=
   Lagrange.interpolate Finset.univ (collocNode n r j) (fun i ↦ x (collocNode n r j i))
 
 /-- Unfolding lemma for `subInterpPoly`. -/
@@ -185,8 +187,9 @@ lemma natDegree_subInterpPoly_le {n r : ℕ} (hn : 1 ≤ n) (j : Fin n) (x : ℝ
   · rw [Polynomial.degree_eq_natDegree h0, Nat.cast_lt] at hlt; omega
 
 /-- Pointwise representative of the interpolatory projection $(Q_n x)(t)$ on $[0, 1]$
-(`\eqref{Eq: 0011}`). -/
-@[expose] def interpProjFun (n r : ℕ) (hn : 1 ≤ n) (x : ℝ → ℝ) (t : ℝ) : ℝ :=
+((11)). -/
+@[expose, nolint defsWithUnderscore]
+def interpProjFun (n r : ℕ) (hn : 1 ≤ n) (x : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∑ j : Fin n, (subIntervalPart n hn j).indicator (fun s ↦ (subInterpPoly n r j x).eval s) t
 
 lemma interpProjFun_eq_eval_subInterpPoly {n r : ℕ} {hn : 1 ≤ n} {j : Fin n} (x : ℝ → ℝ)
@@ -228,7 +231,7 @@ lemma interpProjFun_eq_eval_subInterpPoly_of_one_le {n r : ℕ} {hn : 1 ≤ n} (
       eval_subInterpPoly_at_collocNode hn j' x, hnode1, ← hnode0,
       eval_subInterpPoly_at_collocNode hn j x, hnode0]
 
-/-- Nodal interpolation property $(Q_n x)(\tau_j^i) = x(\tau_j^i)$ (`\eqref{Eq: 0011}`). -/
+/-- Nodal interpolation property $(Q_n x)(\tau_j^i) = x(\tau_j^i)$ ((11)). -/
 theorem interpProjFun_at_collocNode (n r : ℕ) (hn : 1 ≤ n) (x : ℝ → ℝ)
     (j : Fin n) (i : Fin (2 * r + 1)) :
     interpProjFun n r hn x (collocNode n r j i) = x (collocNode n r j i) := by
@@ -377,7 +380,8 @@ private lemma hahnBanachNodeEval_restrict_eq_of_ae_continuous (n r : ℕ) (hn : 
   rw [heq]; exact (Classical.choose_spec (exists_hahnBanach_node_eval n r hn j i)).2 f
 
 /-- Piecewise Lagrange cardinal basis function on $[0, 1]$ supported on the $j$-th cell. -/
-@[expose] def piecewiseLagrangeBasis (n r : ℕ) (hn : 1 ≤ n) (j : Fin n) (i : Fin (2 * r + 1))
+@[expose, nolint defsWithUnderscore]
+def piecewiseLagrangeBasis (n r : ℕ) (hn : 1 ≤ n) (j : Fin n) (i : Fin (2 * r + 1))
     (t : ℝ) : ℝ :=
   (subIntervalPart n hn j).indicator
     (fun s ↦ (Lagrange.basis Finset.univ (collocNode n r j) i).eval s) t
@@ -400,12 +404,14 @@ private lemma memLp_piecewiseLagrangeBasis (n r : ℕ) (hn : 1 ≤ n) (j : Fin n
     exact le_max_right _ _
 
 /-- The basis element `piecewiseLagrangeBasis n r hn j i` as an element of $L^\infty[0, 1]$. -/
+@[nolint defsWithUnderscore]
 def piecewiseLagrangeLp (n r : ℕ) (hn : 1 ≤ n) (j : Fin n) (i : Fin (2 * r + 1)) :
     MeasureTheory.Lp ℝ ⊤ (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1)) :=
   (memLp_piecewiseLagrangeBasis n r hn j i).toLp (piecewiseLagrangeBasis n r hn j i)
 
 /-- The $L^\infty[0, 1]$ interpolatory projection operator $Q_n : L^\infty[0, 1] \toL[\mathbb{R}]
-L^\infty[0, 1]$ constructed via subinterval Hahn--Banach extension (`\eqref{Eq: 0011}`). -/
+L^\infty[0, 1]$ constructed via subinterval Hahn--Banach extension ((11)). -/
+@[nolint defsWithUnderscore]
 def interpProjLInf (n r : ℕ) (hn : 1 ≤ n) :
     MeasureTheory.Lp ℝ ⊤ (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1)) →L[ℝ]
       MeasureTheory.Lp ℝ ⊤ (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1)) :=
@@ -652,7 +658,7 @@ theorem sub_interpProjFun_eq_nodalPoly_mul_hermiteGenocchi (n r : ℕ) (hn : 1 �
     rw [Lagrange.dividedDiff_eq_hermiteGenocchi_of_contDiff hx
       (snoc_collocNode_injective hn j hmem)]
 
-/-- Local subinterval interpolation error estimate `\eqref{Eq: 0012}` for $Q_{n,j} x$ on
+/-- Local subinterval interpolation error estimate (12) for $Q_{n,j} x$ on
 $\Delta_j$. -/
 theorem exists_subInterpPoly_error_const (r β : ℕ) (hβ1 : 1 ≤ β) (hβ2 : β ≤ 2 * r + 1) :
     ∃ C₄ > 0, ∀ (n : ℕ) (_hn : 1 ≤ n) (x : ℝ → ℝ),
@@ -698,7 +704,7 @@ theorem exists_subInterpPoly_error_const (r β : ℕ) (hβ1 : 1 ≤ β) (hβ2 : 
     (sSup_iteratedDerivWithin_affineFromUnit_le hn j hx) hCJ_pos.le) hK_pos.le).trans_eq
     (by dsimp only [K]; ring)))
 
-/-- Subinterval-cell and global $[0, 1]$ interpolation error estimates `\eqref{Eq: 0012}`
+/-- Subinterval-cell and global $[0, 1]$ interpolation error estimates (12)
 for $Q_n x$. -/
 theorem exists_interpProj_error_const (r β : ℕ) (hβ1 : 1 ≤ β) (hβ2 : β ≤ 2 * r + 1) :
     ∃ C₄ > 0, ∀ (n : ℕ) (hn : 1 ≤ n) (x : ℝ → ℝ),
@@ -725,7 +731,7 @@ theorem exists_interpProj_error_const (r β : ℕ) (hβ1 : 1 ≤ β) (hβ2 : β 
     (mul_le_mul_of_nonneg_left (sSup_iteratedDerivWithin_subInterval_le hn j hx) hC₄_pos.le)
     (pow_nonneg (meshStep_nonneg n) β))
 
-/-- Closed-subinterval interpolation error estimate `\eqref{Eq: 0012}` for $Q_n x$ when
+/-- Closed-subinterval interpolation error estimate (12) for $Q_n x$ when
 $r \ge 1$ (where endpoint nodes $t_j, t_{j+1}$ make $Q_n x$ continuous across interior nodes). -/
 theorem exists_interpProj_error_const_of_one_le (r β : ℕ) (hr : 1 ≤ r) (hβ1 : 1 ≤ β)
     (hβ2 : β ≤ 2 * r + 1) :
@@ -739,7 +745,7 @@ theorem exists_interpProj_error_const_of_one_le (r β : ℕ) (hr : 1 ≤ r) (hβ
   refine ⟨C₄, hC₄_pos, fun n hn x hx j t ht ↦ ?_⟩
   rw [interpProjFun_eq_eval_subInterpPoly_of_one_le hr x ht]; exact hC₄ n hn x hx j t ht
 
-/-- Global $L^\infty[0, 1]$ operator-space interpolation error bound `\eqref{Eq: 0012}`
+/-- Global $L^\infty[0, 1]$ operator-space interpolation error bound (12)
 for $Q_n$. -/
 theorem exists_interpProjLInf_error_const (r β : ℕ) (hβ1 : 1 ≤ β) (hβ2 : β ≤ 2 * r + 1) :
     ∃ C₄ > 0, ∀ (n : ℕ) (hn : 1 ≤ n) (x : ℝ → ℝ)

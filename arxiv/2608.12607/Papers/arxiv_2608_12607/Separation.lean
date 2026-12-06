@@ -47,11 +47,11 @@ order six with cardinality `29`.
 ## Source correspondence
 
 From `QLS6_cardinality_29.tex` (`arXiv:2608.12607`):
-- Section 1, Theorem  and Section 3 proof: `Phi29_card`,
+- Section 1, Theorem 1.1 (`QLS6_cardinality_29.tex:87-89`) and Section 3 proof: `Phi29_card`,
   `exists_real_qls6_card_29`.
-- Appendix :
-  - Equation : `C29`, `C29_table`, `Phi29_ray_eq_iff`.
-  - Table : `supportCode`, `vecSupport_rep28`, `ratio1234`, exact ratio
+- Appendix A:
+  - Eq. (27): `C29`, `C29_table`, `Phi29_ray_eq_iff`.
+  - Table 1: `supportCode`, `vecSupport_rep28`, `ratio1234`, exact ratio
     lemmas, `sepInvariant`, `rep28_prop_iff`, `V29_offDiagRayCard`.
 
 ## Formalization Notes
@@ -67,6 +67,7 @@ namespace Papers.arxiv_2608_12607
 
 /-- The `6 × 6` ray-class label matrix assigning `0` to the six diagonal cells and
 `(offDiagLabel i j hij).succ` (labels `1..28`) to the thirty off-diagonal cells. -/
+@[nolint defsWithUnderscore]
 def C29 (i j : Fin 6) : Fin 29 :=
   if hij : i = j then 0 else (offDiagLabel i j hij).succ
 
@@ -124,6 +125,7 @@ theorem V29_repeated_entries :
 
 /-- Exact coordinate support in `Finset (Fin 5)` of the `k`-th canonical off-diagonal
 representative `rep28 k`. -/
+@[nolint defsWithUnderscore]
 def supportCode (k : Fin 28) : Finset (Fin 5) :=
   match k.val with
   | 0  => {0}
@@ -174,6 +176,7 @@ theorem vecSupport_rep28 (k : Fin 28) :
 
 /-- Ordered pair of projective coordinate ratios `(x₄ / x₁, x₂ / (√481 * x₁))` used to separate
 the five off-diagonal ray classes with support `{1, 2, 3, 4}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ratio1234 (x : EuclideanSpace ℝ (Fin 5)) : ℝ × ℝ :=
   (x 4 / x 1, x 2 / (Real.sqrt 481 * x 1))
 
@@ -361,6 +364,7 @@ theorem rep28_18_ratio_2_0 : rep28 18 2 / rep28 18 0 = 27 / 65 := by
 
 /-- Exact separating rational signature `(support, r₁, r₂)` assigned to each of the 28 canonical
 off-diagonal ray classes. -/
+@[nolint defsWithUnderscore]
 def sepInvariant (k : Fin 28) : Finset (Fin 5) × ℚ × ℚ :=
   match k.val with
   | 0  => ({0}, 0, 0)

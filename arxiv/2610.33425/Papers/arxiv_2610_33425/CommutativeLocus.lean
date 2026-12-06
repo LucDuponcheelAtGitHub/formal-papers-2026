@@ -11,10 +11,10 @@ original author is implied. See README.md. -/
 public import Mathlib.Basic.Complex.Basic
 public import Papers.arxiv_2610_33425.Errata
 public import Papers.arxiv_2610_33425.NCManifolds
-public import Papers.arxiv_2610_33425.RationalMapDim
 
 import PaperLib.AlgebraicGeometry.Variety.ModuleZariski
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Papers.arxiv_2610_33425.RationalMapDim
 import Papers.arxiv_2610_33425.SylvesterBlocks
 
 /-!

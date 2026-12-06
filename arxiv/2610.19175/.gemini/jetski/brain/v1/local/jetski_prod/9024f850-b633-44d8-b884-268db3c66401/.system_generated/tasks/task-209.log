@@ -1,0 +1,25 @@
+✖ [9176/9186] Building Papers.arxiv_2610_19175.DigammaSeries (20s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_19175/DigammaSeries.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_19175/DigammaSeries.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_19175/DigammaSeries.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_19175/DigammaSeries.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_19175/DigammaSeries.setup.json --json
+error: Papers/arxiv_2610_19175/DigammaSeries.lean:490:4: unsolved goals
+case neg
+s : ℂ
+hs : 1 < s.re
+χ : DirichletCharacter ℂ 4 := ZMod.χ₄.ringHomComp (Int.castRingHom ℂ)
+hL : dirichletBeta s = LSeries (fun n ↦ χ ↑n) s
+hsum : Summable (LSeries.term (fun n ↦ χ ↑n) s)
+hsum_even : Summable fun k ↦ LSeries.term (fun n ↦ χ ↑n) s (2 * k)
+hsum_odd : Summable fun k ↦ LSeries.term (fun n ↦ χ ↑n) s (2 * k + 1)
+k : ℕ
+hk : ¬2 * k = 0
+hχ0 : χ ↑(2 * k) = 0
+⊢ (χ 2 = 0 ∨ χ ↑k = 0) ∨ k = 0 ∧ ¬s = 0
+error: Papers/arxiv_2610_19175/DigammaSeries.lean:495:12: This simp argument is unused:
+  hχ0
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Some required targets logged failures:
+- Papers.arxiv_2610_19175.DigammaSeries
+error: build failed

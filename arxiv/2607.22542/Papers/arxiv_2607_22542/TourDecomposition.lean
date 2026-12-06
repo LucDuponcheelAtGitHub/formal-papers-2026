@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thieu Khang Nguyen, Thu Huong Dang,
    Truong-Son Hy, "A Hybrid Matheuristic Framework for the Chinese Postman Problem with
-   Load-Dependent Costs", arXiv:2607.22542, https://arxiv.org/abs/2607.22542. Original paper
+   Load-Dependent Costs", arXiv:2607.22542v1, https://arxiv.org/abs/2607.22542. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Equivalence between covering closed walks and precedence-respecting `m`-segment 
 deadheading reduction, and attainment of the optimal CPP-LC tour cost on finite connected graphs,
 corresponding to Sections 2.1–2.2 of Thieu Khang Nguyen, Thu Huong Dang, and Truong-Son Hy,
 *"A Hybrid Matheuristic Framework for the Chinese Postman Problem with Load-Dependent Costs"*
-(`arXiv:2607.22542`, `main.tex`).
+(`arXiv:2607.22542v1`, `main.tex`).
 
 ## Main declarations
 
@@ -45,9 +45,9 @@ corresponding to Sections 2.1–2.2 of Thieu Khang Nguyen, Thu Huong Dang, and T
 ## Source correspondence
 
 Anchored to `main.tex`:
-- Section 2.1: `CppLcInstance.tourOptVal`,
+- Section 2.1 (`main.tex:176-186`): `CppLcInstance.tourOptVal`,
   `CppLcInstance.exists_optimal_coveringTour`.
-- Section 2.2 (`\label{sec:milp}`, `m`-segment partition and precedence):
+- Section 2.2 (`main.tex:188-232`, `m`-segment partition and precedence):
   `SegmentedTour.toCoveringTour`, `SegmentedTour.walkCost_toCoveringTour_eq_segmentedTourCost`,
   `exists_simple_segmentedTour_of_isCoveringTour`.
 
@@ -57,7 +57,7 @@ None in this module; see `README.md#formalization-notes` for compiled source dis
 Sections 2.2–2.3.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_22542
 
@@ -547,6 +547,7 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-- Optimal CPP-LC tour cost on `G`, defined as the infimum of `I.walkCost w` over all covering
 closed walks starting and ending at `I.depot`. -/
+@[expose]
 noncomputable def CppLcInstance.tourOptVal [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     (I : CppLcInstance G) : ℝ :=
   sInf {r : ℝ | ∃ w : G.Walk I.depot I.depot, IsCoveringTour G I.depot w ∧ I.walkCost w = r}
@@ -613,5 +614,9 @@ theorem CppLcInstance.exists_optimal_coveringTour [Fintype V] [DecidableEq V] [D
     rw [hcost_nil]; exact I.tourOptVal_nonneg
 
 end OptimalTour
+
+attribute [nolint defsWithUnderscore]
+  SegmentedTour.segStart SegmentedTour.suffixWalk SegmentedTour.toCoveringTour
+  CppLcInstance.tourOptVal
 
 end Papers.arxiv_2607_22542

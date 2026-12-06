@@ -112,15 +112,12 @@ theorem ellipticTuple_def (hfin : Module.finrank k k₂ = 2) {α : k₂}
 @[simp] theorem ellipticTuple_zero (hfin : Module.finrank k k₂ = 2) {α : k₂}
     (hα : α ∉ Set.range (algebraMap k k₂)) (β : k₂) (y : F) :
     ellipticTuple hfin hα β y 0 = polyToF k F (minpoly k α) := by rfl
-
 @[simp] theorem ellipticTuple_one (hfin : Module.finrank k k₂ = 2) {α : k₂}
     (hα : α ∉ Set.range (algebraMap k k₂)) (β : k₂) (y : F) :
     ellipticTuple hfin hα β y 1 = ellipticZ hfin hα β y := by rfl
-
 @[simp] theorem ellipticTuple_two (hfin : Module.finrank k k₂ = 2) {α : k₂}
     (hα : α ∉ Set.range (algebraMap k k₂)) (β : k₂) (y : F) :
     ellipticTuple hfin hα β y 2 = shiftedY hfin hα β y := by rfl
-
 @[simp] theorem ellipticTuple_three (hfin : Module.finrank k k₂ = 2) {α : k₂}
     (hα : α ∉ Set.range (algebraMap k k₂)) (β : k₂) (y : F) :
     ellipticTuple hfin hα β y 3 = 1 := by rfl
@@ -675,12 +672,9 @@ theorem coneTuple_def (hfin : Module.finrank k k₂ = 2) {α : k₂}
     (hα : α ∉ Set.range (algebraMap k k₂)) (g : ℕ) (β : k₂) (y : F) (j : Fin g) :
     coneTuple hfin hα g β y j.castSucc = coordX k F ^ (j : ℕ) :=
   Fin.snoc_castSucc _ _ j
-
 @[simp] theorem coneTuple_last (hfin : Module.finrank k k₂ = 2) {α : k₂}
     (hα : α ∉ Set.range (algebraMap k k₂)) (g : ℕ) (β : k₂) (y : F) :
-    coneTuple hfin hα g β y (Fin.last g) = coneY hfin hα β y :=
-  Fin.snoc_last _ _
-
+    coneTuple hfin hα g β y (Fin.last g) = coneY hfin hα β y := Fin.snoc_last _ _
 @[simp] theorem coneTuple_zero (hfin : Module.finrank k k₂ = 2) {α : k₂}
     (hα : α ∉ Set.range (algebraMap k k₂)) {g : ℕ} (hg : 1 ≤ g) (β : k₂) (y : F) :
     coneTuple hfin hα g β y 0 = 1 := by
@@ -789,8 +783,7 @@ theorem ord_coneY_nonneg_of_ne [FiniteDimensional (RatFunc k) F]
   rw [coneY_def, R.ord_div (shiftedY_ne_zero hfin hα hg hdeg β hgen hy)
     (polyToF_ne_zero (irreducible_minpoly_quad hfin α).ne_zero)]
   by_cases hRP : R = P
-  · subst hRP
-    rw [ord_polyToF_minpoly_eq_one hfin hodd hgen hy hP h2 hf hfα]; omega
+  · subst hRP; rw [ord_polyToF_minpoly_eq_one hfin hodd hgen hy hP h2 hf hfα]; omega
   · have hRt : 0 ≤ R.ord (shiftedY hfin hα β y) := R.mem_integers_iff_ord_nonneg.mp (by
       rw [shiftedY_def]; exact sub_mem (y_mem_integers_of_ne_placeInfty hodd hgen hy hRinf)
         (polyToF_mem_integers_of_ne_placeInfty hodd hgen hy hRinf _))
@@ -1067,17 +1060,16 @@ theorem coneTuple_canonical_embedding [FiniteDimensional (RatFunc k) F]
       LinearIndependent k (coneTuple hfin hα g β y) ∧
       Submodule.span k (Set.range (coneTuple hfin hα g β y)) = riemannRochSpace D ∧
       maroniInvariant k (riemannRochSpace D) (coordX k F) = 0 := by
-  classical
   intro hodd hF hex K D
+  classical
   let Pinf := placeInfty hodd hgen hy; let Pconj := conjugatePlace hodd hgen hy P
   have hg_eq : genus k F = g := genus_eq_of_oddModel hdeg hgen hy h2 hf
   have hdeg2 : Module.finrank k⟮coordX k F⟯ F = 2 := by
     rw [coordX_def, finrank_adjoin_algebraMap_X]
     exact finrank_ratFunc_eq_two_of_oddModel hodd hgen hy
   have hK_can : (Place.orderSystem hF).divisorClass K = canonicalClass hF hex := by
-    have hK' :=
+    simpa [K, hg_eq] using
       divisorClass_sub_one_zsmul_poles_eq_canonicalClass hF hex transcendental_coordX hdeg2
-    simpa [K, hg_eq] using hK'
   have hPconj_deg : Pconj.degree = 2 := by
     rw [degree_conjugatePlace]
     exact (degree_eq_two_and_fibre_over_minpoly h2 hfin hα (by omega) hf hdeg hβ hfα hgen hy hP).1
@@ -1128,8 +1120,7 @@ theorem coneTuple_canonical_embedding [FiniteDimensional (RatFunc k) F]
           omega
         · rw [WeilDivisor.coeff_ofPoint_of_ne hRinf, WeilDivisor.coeff_ofPoint_of_ne hRconj]
           have := ord_coneY_nonneg_of_ne h2 hfin hα (by omega) hf hdeg hβ hfα hgen hy hP ht
-            hRinf hRconj
-          omega
+            hRinf hRconj; omega
     · rw [coneTuple_castSucc]
       have hmemK : coordX k F ^ r.1 ∈ riemannRochSpace K := by
         have hsp := riemannRochSpace_sub_one_zsmul_poles_eq_span hF hex transcendental_coordX hdeg2
@@ -1154,6 +1145,20 @@ theorem coneTuple_canonical_embedding [FiniteDimensional (RatFunc k) F]
     hY_ord (fun r ↦ coneTuple_castSucc hfin hα g β y r) (coneTuple_last hfin hα g β y) hlin
     hspan_eq hordV).2.2.2
   exact ⟨hK_can, hD_dim, hlin, hspan_eq, hmar⟩
+
+include hg in
+/-- **Theorem 3.5(d)** (Maroni invariant zero, direct form). -/
+theorem coneTuple_maroniInvariant_eq_zero [FiniteDimensional (RatFunc k) F]
+    (h2 : (2 : k) ≠ 0) (hf : Squarefree f) (hβ : β ^ 2 = Polynomial.aeval α f)
+    (hfα : Polynomial.aeval α f ≠ 0) {P : Place k F}
+    (hP : P.restrict k (RatFunc k) = Place.adicOfIrreducible (irreducible_minpoly_quad hfin α))
+    (ht : 1 ≤ P.ord (shiftedY hfin hα β y)) :
+    maroniInvariant k (riemannRochSpace (((g : ℤ) - 1) • Divisor.poles
+        (isFunctionField_of_oddModel (odd_of_eq_two_mul_add_one hdeg) hgen hy)
+        (Units.mk0 (coordX k F) (coordX_ne_zero (k := k))) +
+      WeilDivisor.ofPoint (conjugatePlace (odd_of_eq_two_mul_add_one hdeg) hgen hy P)))
+      (coordX k F) = 0 :=
+  (coneTuple_canonical_embedding hfin hα hg hdeg β hgen hy h2 hf hβ hfα hP ht).2.2.2.2
 
 include hg in
 /-- **Theorem 3.5**: for `g ≥ 4` and a degree-two place `P` with
@@ -1402,11 +1407,8 @@ theorem theorem_cone [FiniteDimensional (RatFunc k) F]
   by_cases hQinf : Q = hb.pt hF hx0 hxt Pinf
   · exact hQinf ▸ hpen_inf.2
   · exact (hpen_other Q hQinf hQQ').2
-
 end ConeScheme
-
 /-! ### Section 3: Swapping `β ↦ -β` (`Remark 3.6`) -/
-
 section ConeSwap
 
 /-- Replacing `β` by `-β` negates the interpolating polynomial: `λ_{-β} = -λ_β`. -/
@@ -1435,9 +1437,7 @@ theorem ord_conjugatePlace_shiftedY_neg_pos (hfin : Module.finrank k k₂ = 2) {
     map_add, hyperellipticInvolution_y, polyToF_eq_algebraMap,
     hyperellipticInvolution_algebraMap_ratFunc, ← polyToF_eq_algebraMap,
     show -y + polyToF k F (interpPoly hfin hα β) = -(shiftedY hfin hα β y) by
-      rw [shiftedY_def]; ring, Place.ord_neg]
-  exact ht
-
+      rw [shiftedY_def]; ring, Place.ord_neg]; exact ht
 /-- **Remark 3.6** normal form: replacing `β` by `-β` yields `φ(x) Y² - 2 λ(x) Y - h(x) = 0`. -/
 theorem rosaStohr_equation_swap (hfin : Module.finrank k k₂ = 2) {α : k₂}
     (hα : α ∉ Set.range (algebraMap k k₂)) {f : k[X]} {β : k₂}
@@ -1447,9 +1447,7 @@ theorem rosaStohr_equation_swap (hfin : Module.finrank k k₂ = 2) {α : k₂}
       2 * polyToF k F (interpPoly hfin hα β) * coneY hfin hα (-β) y -
       polyToF k F (quotientPoly hfin hα f β) = 0 := by
   have h := rosaStohr_equation hfin hα (β := -β) (by rwa [neg_sq]) hy
-  rw [interpPoly_neg hfin hα β, quotientPoly_neg hfin hα f β, map_neg] at h
-  linear_combination h
-
+  rw [interpPoly_neg hfin hα β, quotientPoly_neg hfin hα f β, map_neg] at h; linear_combination h
 /-- **Remark 3.6**: replacing `β` by `-β` yields a cone model
 `C'_swap ⊂ ℙ^g` whose unique singular point is a non-split node lying under `P` (instead of `P⁻`),
 with arithmetic genus `g + 1`, `#C'_swap(k) = #C̃(k) + 1`, and maximality preservation. -/
@@ -1492,4 +1490,8 @@ theorem theorem_cone_swap [FiniteDimensional (RatFunc k) F]
     hres.2.2.2.2.2.2.2.1, hres.2.2.2.2.2.2.2.2.1⟩
 end ConeSwap
 end ConeModel
+attribute [nolint defsWithUnderscore] ellipticZ ellipticTuple ellipticMorphism ellipticCurve
+  toEllipticCurve ellipticCurveι ellipticSmoothIsoNormalization ellipticPointOfPlace coneY
+  coneTuple coneMorphism coneCurve toConeCurve coneCurveι coneSmoothIsoNormalization
+  conePointOfPlace coneVertex
 end Papers.arxiv_2609_22557

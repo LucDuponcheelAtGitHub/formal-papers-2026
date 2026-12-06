@@ -155,6 +155,7 @@ section BentMellinContour
 /-- Mellin–Barnes Gamma-ratio kernel
 $z \mapsto \prod_{i=1}^q \Gamma(a_i + z) / \prod_{i=1}^q \Gamma(b_i + z)$
 defining $G^{q,0}_{q,q}(s \mid \mathbf{b}; \mathbf{a})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def meijerGMellinKernel (q : ℕ) (a b : Fin q → ℝ) (z : ℂ) : ℂ :=
   (∏ i : Fin q, Complex.Gamma (a i + z)) / (∏ i : Fin q, Complex.Gamma (b i + z))
 
@@ -174,6 +175,7 @@ theorem meijerGMellinKernel_apply (q : ℕ) (a b : Fin q → ℝ) (z : ℂ) :
 /-- Left-bent Hankel-type Mellin–Barnes inverse transform $\mathcal{M}^{-1}_{\mathrm{bent}}[F](s)$
 for $s \in (0, 1)$, integrated along the contour $z(\tau) = 1 - |\tau| + i\tau$ ($\tau \in
 \mathbb{R}$). -/
+@[nolint defsWithUnderscore]
 noncomputable def bentMellinInv (F : ℂ → ℂ) (s : ℝ) : ℝ :=
   ((1 / (2 * (Real.pi : ℂ) * Complex.I)) *
     ((∫ τ in Set.Iic (0 : ℝ),
@@ -288,6 +290,7 @@ theorem bentMellinInv_sub {F G : ℂ → ℂ} {s : ℝ}
 /-- Meijer-$G$ density $\rho_{\mathbf{a},\mathbf{b}}(s) =
 G^{q,0}_{q,q}(s \mid \mathbf{b}; \mathbf{a})$ on $(0, 1)$, defined via the left-bent
 Mellin–Barnes contour `bentMellinInv`, and extended by $0$ outside $(0, 1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def meijerGDensity (q : ℕ) (a b : Fin q → ℝ) (s : ℝ) : ℝ :=
   if 0 < s ∧ s < 1 then bentMellinInv (meijerGMellinKernel q a b) s else 0
 

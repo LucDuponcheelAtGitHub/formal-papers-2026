@@ -17,19 +17,18 @@ analytical structural obstructions from Section IV / Figure 2. Numerical simulat
 benchmark plots in Figures 3–5 (together with the numerical plots in Appendix F and Appendices
 G–K) are outside the scope of theorem proving and are not reproduced.
 
-Relative to `arXiv:2601.00266v1` (`main_v7.tex`), the updated `v3` manuscript (`main_v8.tex`):
-- Strengthened Theorem 1 / Appendix C.1 to `O(k ‖σ_diag‖₂)` (formalized via
+In the current `v3` manuscript (`main_v8.tex`):
+- Theorem 1 / Appendix C.1 uses the sharpened `O(k ‖σ_diag‖₂)` bound (formalized via
   `traceNorm_randomPhaseMoment_sub_unnormalizedScroogeMoment_le_hsNorm` in
-  `UniformPhaseDesign.lean` and the updated `O(k ‖σ_diag‖₂)` bounds in `GlobalScrooge.lean`).
-- Resolved three earlier `v1` quantitative discrepancies:
-  1. Appendix D, Lemma 8 (`v3` restored `Real.sqrt` on `(D ‖σ‖₂² - 1) / (D + 1)`).
-  2. Appendix D (Lemma 7, Theorem 6, Theorem 7) and Sec. III.B (Theorem 2) (`v3` restored the
-     `D_B` factor inside `(4^k / k²) D_A² D_B ‖σ‖₂²` and `D_A ‖σ‖₂²`, restricted the proxy sum
-     to outcomes with `⟨z|σ_B|z⟩ > 0`, and matched the `O(k! D_A^k ε)` / `D_A^k` scaling).
-  3. Appendix E (Theorem 10, including the Cauchy–Schwarz replacement at `main_v8.tex:2245`) and
-     Sec. III.C (Theorem 3) (`v3` replaced the underestimated second-moment asymptotic by
-     Cauchy–Schwarz yielding the sharp `D_B^{2 - 2k}` leading scaling and retained the
-     `O(D_{A,k} ε)` variance transfer term).
+  `UniformPhaseDesign.lean` and the `O(k ‖σ_diag‖₂)` bounds in `GlobalScrooge.lean`).
+- Earlier quantitative discrepancies have been resolved in `v3`:
+  1. Appendix D, Lemma 8 (`v3` includes `Real.sqrt` on `(D ‖σ‖₂² - 1) / (D + 1)`).
+  2. Appendix D (Lemma 7, Theorem 6, Theorem 7) and Sec. III.B (Theorem 2) (`v3` includes the
+     `D_B` factor inside `(4^k / k²) D_A² D_B ‖σ‖₂²` and `D_A ‖σ‖₂²`, restricts the proxy sum
+     to outcomes with `⟨z|σ_B|z⟩ > 0`, and matches the `O(k! D_A^k ε)` / `D_A^k` scaling).
+  3. Appendix E (Theorem 10, including the Cauchy–Schwarz bound at `main_v8.tex:2245`) and
+     Sec. III.C (Theorem 3) (`v3` uses Cauchy–Schwarz yielding the sharp `D_B^{2 - 2k}` leading
+     scaling and retains the `O(D_{A,k} ε)` variance transfer term).
 
 All sound claims from `main_v8.tex` are proved in full, and the two remaining `arXiv:2601.00266v3`
 statement discrepancies are formally disproved on genuine canonical carriers under standard Lean
@@ -43,9 +42,6 @@ axioms and replaced by sharp repaired theorems propagated throughout all downstr
    around `generalizedScroogeMoment`).
 
 ## Module Map
-
-### Root Module
-- `Papers/arxiv_2601_00266.lean`: exports all 28 modules in `Papers.arxiv_2601_00266`.
 
 ### Reusable Domain Infrastructure (`PaperLib/`)
 - `PaperLib/Analysis/Matrix/SchattenNorm.lean`: Schatten `p`-norms via singular values,
@@ -66,9 +62,13 @@ axioms and replaced by sharp repaired theorems propagated throughout all downstr
 
 ### Paper Modules (`Papers/arxiv_2601_00266/`)
 - `Defs.lean`: pure-state projectors, tensor powers, ensemble moments, POVMs, accessible
-  information, subentropy, Scrooge distortion density and moments, Schatten
-  trace/Hilbert–Schmidt/operator norms, additive/relative Scrooge designs, Markov inequality,
-  bipartite projected moments, and effective dimensions `effDim2` and `effDim4`.
+  information, subentropy (`IsHermitian.subentropy_eq`), Scrooge distortion density and moments,
+  Schatten trace/Hilbert–Schmidt/operator norms, additive/relative Scrooge designs, Markov
+  inequality, bipartite projected moments, and effective dimensions `effDim2` and `effDim4`.
+- `Subentropy.lean`: complex-sphere-to-Dirichlet coordinate reduction
+  (`map_norm_sq_uniformSphereMeasure`) and the analytic proof of the Jozsa–Robb–Wootters
+  eigenvalue formula (`subentropy_dirichlet_eq_eigenvalue_formula`), feeding
+  `IsHermitian.subentropy_eq` in `Defs.lean`.
 - `MomentApprox.lean`: deterministic and expected trace-norm comparison against unnormalized
   proxies (Lemma 2), relative-error generator variance transfer (Lemma 3), Haar overlap moments
   (Lemma 4), variance of the Scrooge weight, and rising-factorial bounds.
@@ -99,7 +99,7 @@ axioms and replaced by sharp repaired theorems propagated throughout all downstr
   `UnnormScroogeVariance.lean`, & `UnnormScroogeApprox.lean`: off-diagonal conditional blocks,
   unnormalized Scrooge generator `unnormScroogeGen`, proxy mean/cross-replica variance,
   Lemma 7 (`projens_approxScrooge_unnormalized_bound` matching the `v3`
-  `(k^{k+2} D_A^{k-1} / D_B)(1 + (4^k / k²) D_A² D_B ‖σ‖₂²)` bound for `q_z > 0`), and
+  `(k^{k+2} D_A^{k-1} / D_B)(1 + (4^k / k²) D_A² D_B ‖σ‖₂²)` bound unconditionally), and
   Lemma 8 (`projens_approxScrooge2_repaired` matching the `v3`
   `Real.sqrt ((D ‖σ‖₂² - 1) / (D + 1))` bound).
 - `ProjectedGenerator.lean`: `scroogeSphereMeasure`, App. D Theorem 6
@@ -192,11 +192,10 @@ downstream theorems in `Papers.arxiv_2601_00266`.
 ### 2. Omitted Proxy Variance Term in Proposition 1 (Sec. III.B.2 & Appendix D.2)
 
 - **Source statement**: `arXiv:2601.00266v3`, Sec. III.B.2, Proposition 1
-  (`main_v8.tex:519-521`), and Appendix D.2
-  (`main_v8.tex:2045-2119`, statement at lines 2070–2085). While
-  `v3` corrected $\langle z | \sigma_B | z \rangle^{-k}$ in the proof (`main_v8.tex:2098`),
-  `main_v8.tex:2070-2074` states that under the `(2k)`-th no-resonance condition the late-time
-  expected trace norm is bounded solely by
+  (`main_v8.tex:519-521`, assuming the $k$-th no-resonance condition), and Appendix D.2, Theorem 9
+  (`main_v8.tex:2045-2119`, statement at lines 2070–2085). While `v3` corrected
+  $\langle z | \sigma_B | z \rangle^{-k}$ in the proof (`main_v8.tex:2098`),
+  `main_v8.tex:2070-2074` states that the random-phase expected trace norm is bounded solely by
   $$\sum_{z=1}^{D_B} \langle z | \sigma_B | z \rangle\,\mathcal{O}\!\left(k\|\hat{\sigma}_{A|z}\|_2\right) + \mathcal{O}(\Delta_\beta^{1/2}),$$
   where $\Delta_\beta$ (`deltaBeta`) is defined at `main_v8.tex:2077`.
 - **Exact discrepancy**: The term $\Delta_\beta$ (`deltaBeta`) measures probability fluctuations
@@ -224,8 +223,35 @@ downstream theorems in `Papers.arxiv_2601_00266`.
   term explicitly, feeding the late-time `T → ∞` convergence theorems
   `temporal_projected_limsup_le`, `temporal_projected_traceDist_limsup_le`,
   `eventually_temporal_projected_traceDist_le`, and `eventually_temporal_projected_prob_bound`
-  (`Papers/arxiv_2601_00266/TemporalProjectedConvergence.lean`) and the non-vacuous joint witness
+  (`Papers/arxiv_2601_00266/TemporalProjectedConvergence.lean`, under the `(2k)`-th no-resonance
+  condition `HasNoResonanceCondition E (2 * k)` required for $2k$-th moment convergence in the
+  proxy variance and normalization error) and the non-vacuous joint witness
   `temporalProjected_witness` (`Papers/arxiv_2601_00266/TemporalProjectedWitness.lean`).
+
+---
+
+### 3. Additional Precision Adjustments (Subentropy, Zero-Weight Outcomes & Fixed-`k` Bounds)
+
+- **Subentropy (`Defs.lean`, `Subentropy.lean`, `main_v8.tex:290-292`)**: The general
+  Jozsa–Robb–Wootters (1994) Haar-sphere integral definition
+  `Q(σ) = D ∫_φ -(⟨φ|σ|φ⟩ log⟨φ|σ|φ⟩) dφ - ∑_{k=2}^D k⁻¹` is used directly so `subentropy`
+  is well-defined for all density matrices without spectral non-degeneracy (avoiding the
+  `main_v8.tex:292` `λ_k / (λ_k - λ_j)` typo and degenerate-eigenvalue `0/0`
+  singularities). For density matrices with distinct eigenvalues,
+  `Papers.arxiv_2601_00266.IsHermitian.subentropy_eq` formally proves equality with the
+  corrected Jozsa–Robb–Wootters eigenvalue formula using `λ_j / (λ_j - λ_k)`.
+- **Zero-weight conditional outcomes (`UnnormScrooge*`, `ProjectedGenerator.lean`,
+  `TemporalProjected*`)**: Every projected-ensemble bound in `UnnormScroogeApprox.lean`,
+  `ProjectedGenerator.lean`, `TemporalProjected.lean`, and `TemporalProjectedConvergence.lean`
+  holds unconditionally without assuming `∀ z, 0 < ⟨z | σ_B | z⟩`, by proving that outcomes with
+  `⟨z | σ_B | z⟩ = 0` occur with probability zero (`projOutcomeProb = 0`) and restricting the
+  proxy normalization sum to `{z | 0 < ⟨z | σ_B | z⟩}`.
+- **Explicit order-`2k` relative-error constant (`ProjectedGenerator.lean`, `main_v8.tex:1851`)**:
+  For `k ≥ 1`, `projens_2ktok_scrooge_repaired`, `projectedGenerator_2kdesign_bound`,
+  `ctpq_projectedGenerator_bound`, and `ctpqGibbs_projectedGenerator_bound` instantiate Lemma 6
+  at moment order `2 * k` with the explicit non-asymptotic constant
+  `3 * 4 ^ (2 * k) * (2 * k - 1) * ‖σ‖₂` (matching `O(4^{2k} k ‖σ‖₂)` rather than the informal
+  `O(4^k k ‖σ‖₂)` written in `main_v8.tex:1851`, both `O(‖σ‖₂)` at fixed `k`).
 
 ## Source & Attribution
 
@@ -241,8 +267,8 @@ downstream theorems in `Papers.arxiv_2601_00266`.
 - **Disclaimer of Warranties**: The source material and this adapted work are provided as-is
   without warranties of any kind (see Section 5 of CC BY 4.0 at
   <https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Adaptation / Modification Notice**: This directory and its root module file are an
-  AI-generated Lean 4 formalization and companion documentation (`README.md`) adapted from
+- **Adaptation / Modification Notice**: This package (`Papers/arxiv_2601_00266/`, 29 modules)
+  is an AI-generated Lean 4 formalization and companion documentation (`README.md`) adapted from
   `arXiv:2601.00266v3`. Mathematical definitions, theorem statements, and proofs have been
   translated into Lean 4, with the two remaining quantitative statement discrepancies formally
   disproved and repaired as documented in [Formalization Notes](#formalization-notes). No

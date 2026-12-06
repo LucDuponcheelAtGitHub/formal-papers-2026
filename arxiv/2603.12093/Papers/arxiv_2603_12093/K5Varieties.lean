@@ -49,7 +49,7 @@ The 2D $K_5$ varieties, crossing planarization, Airy dual, and 4D 5-cell lifts c
   `Papers.arxiv_2603_12093.k5ExteriorLegendreSelfStress`,
   `Papers.arxiv_2603_12093.k5ExteriorLegendreSelfStress_eq_eighth_axial`
 * `Papers.arxiv_2603_12093.K4Node`, `Papers.arxiv_2603_12093.K4Bar`,
-  `Papers.arxiv_2603_12093.k4Graph`, `Papers.arxiv_2603_12093.k4Graph_iso_completeGraph`,
+  `Papers.arxiv_2603_12093.k4Graph`, `Papers.arxiv_2603_12093.k4GraphIsoCompleteGraph`,
   `Papers.arxiv_2603_12093.k4ConedTrianglePos`,
   `Papers.arxiv_2603_12093.k4ConedTriangleAxialWitness`,
   `Papers.arxiv_2603_12093.k4ConedTriangleLift3D`,
@@ -69,7 +69,7 @@ Source file: `main.tex` (§3.1, lines 199–216, Fig. 5):
   `k5ExteriorStressF`, `k5ExteriorDualGrad`, `k5ExteriorDualPhi`,
   `k5Exterior_legendre_facet_incidence`, `k5ExteriorLegendreSelfStress`,
   `k5ExteriorLegendreSelfStress_eq_eighth_axial`.
-* 2D $K_4$ warmup (line 199): `k4Graph`, `k4Graph_iso_completeGraph`,
+* 2D $K_4$ warmup (line 199): `k4Graph`, `k4GraphIsoCompleteGraph`,
   `k4ConedTrianglePos`, `k4ConedTriangleAxialWitness`, `k4ConedTriangleLift3D_proj_and_det`,
   `k4CrossQuadPos`, `k4CrossQuadAxialWitness`, `k4CrossQuadLift3D_proj_and_det`.
 
@@ -823,7 +823,7 @@ private theorem k4_sym2_ends {u v : K4Node} (hne : u ≠ v) :
   cases u <;> cases v <;> first | contradiction | decide
 
 /-- Multigraph isomorphism between `k4Graph` and `Graph.ofSimpleGraph (⊤ : SimpleGraph K4Node)`. -/
-def k4Graph_iso_completeGraph : k4Graph.Iso (Graph.ofSimpleGraph (⊤ : SimpleGraph K4Node)) where
+def k4GraphIsoCompleteGraph : k4Graph.Iso (Graph.ofSimpleGraph (⊤ : SimpleGraph K4Node)) where
   vertexEquiv :=
     { toFun := fun v ↦ ⟨v.1, by simp⟩, invFun := fun v ↦ ⟨v.1, Set.mem_univ _⟩,
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }

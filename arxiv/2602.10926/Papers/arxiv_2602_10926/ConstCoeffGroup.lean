@@ -32,20 +32,20 @@ import Mathlib.RingTheory.PowerSeries.Substitution
 /-!
 # The Group $\mathfrak{D}_c$ and Bounded-Degree Lie Groups $\mathfrak{D}_{c,d}$
 
-Formalization of Chapter 7 (Sections 7.1–7.3, `\label{thm:liealgebra}` (i)–(v), and coordinate
-polynomiality and continuity in `\label{cor:lieprops}`) of Philipp J. di Dio, *Linear Operators on
+Formalization of Chapter 7 (Sections 7.1–7.3, Theorem 102 (i)–(v), and coordinate
+polynomiality and continuity in Corollary 103) of Philipp J. di Dio, *Linear Operators on
 Polynomials and $K$-Positivity Preserver -- A journey from analysis to algebra and back*
 (`arXiv:2602.10926v1`), under standard Lean axioms.
 
 ## Source correspondence
-* `\label{dfn:fDcfdc}`: `ConstCoeffSeries`, `constCoeffToPolyOp`, `constCoeffGroupSet`,
+* Definition 93: `ConstCoeffSeries`, `constCoeffToPolyOp`, `constCoeffGroupSet`,
   `ConstCoeffGroup`, `constCoeffLieAlg`, `constCoeffNonUnitalSubalgebra`, `constCoeffLieSubalgebra`.
-* `\label{thm:liealgebra}` (i)–(v) & `\label{cor:lieprops}`: `constCoeffLieAlg_mul_mem`,
+* Theorem 102 (i)–(v) & Corollary 103: `constCoeffLieAlg_mul_mem`,
   `instCommGroupConstCoeffGroup`, `constCoeffGroup_coeff_inv`, `constCoeffExp`, `constCoeffLog`,
   `constCoeffExpMulEquiv`, `hasDerivAt_coeff_constCoeffExp_zero`,
   `constCoeffGroup_{mul,inv,div}_exists_poly`, `constCoeff{Exp,Log}_exists_poly`,
   `instIsTopologicalGroupConstCoeffGroup`, `constCoeffExpHomeomorph`.
-* `\label{dfn:fDcd}`, `\label{eq:iota}`, `\label{lem:ddgroup}`, `\label{thm:liealgebrad}`:
+* Definition 94, Eq. (28), Lemma 98, Theorem 101:
   `mvPolyDegreeLE`, `restrictDegOp`, `ConstCoeffGroupDeg`, `constCoeffLieAlgDeg`, `iotaDeg`,
   `instCommGroupConstCoeffGroupDeg`, `instIsManifoldConstCoeffGroupDeg`,
   `instLieGroupConstCoeffGroupDeg`, `constCoeffLieAlgDeg_pow_succ_eq_zero`,
@@ -53,7 +53,7 @@ Polynomials and $K$-Positivity Preserver -- A journey from analysis to algebra a
   `hasDerivAt_expDeg_zero`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_10926
 
@@ -70,6 +70,7 @@ variable {n : ℕ}
 
 /-- Formal constant-coefficient differential operators $\mathbb{R}[[\partial_1,\dots,\partial_n]]$,
 realized canonically on `MvPowerSeries (Fin n) ℝ`. -/
+@[nolint defsWithUnderscore]
 abbrev ConstCoeffSeries (n : ℕ) := MvPowerSeries (Fin n) ℝ
 
 /-- Multi-index degree coincides with `Finsupp.degree`. -/
@@ -78,7 +79,7 @@ theorem multiDeg_eq_finsupp_degree (α : Fin n →₀ ℕ) : multiDeg α = α.de
 
 /-- The $0$-th coefficient of a formal power series equals `MvPowerSeries.constantCoeff`. -/
 theorem coeff_zero_eq_constantCoeff (q : ConstCoeffSeries n) :
-    MvPowerSeries.coeff 0 q = MvPowerSeries.constantCoeff q := rfl
+    MvPowerSeries.coeff 0 q = MvPowerSeries.constantCoeff q := by rfl
 
 /-- Cauchy product formula:
 $(q_1 q_2)_\gamma = \sum_{\alpha \le \gamma} (q_1)_\alpha (q_2)_{\gamma - \alpha}$. -/
@@ -113,6 +114,7 @@ theorem coeff_pow_eq_zero_of_multiDeg_lt {a : ConstCoeffSeries n}
 
 /-- Faithful algebra homomorphism $\mathbb{R}[[\partial_1,\dots,\partial_n]] \hookrightarrow
 \mathrm{End}_{\mathbb{R}}(\mathbb{R}[x_1,\dots,x_n])$. -/
+@[nolint defsWithUnderscore]
 noncomputable def constCoeffToPolyOp (n : ℕ) :
     ConstCoeffSeries n →ₐ[ℝ] Module.End ℝ (MvPolynomial (Fin n) ℝ) where
   toFun q := diffOpOfCoeffs (fun α ↦ C (MvPowerSeries.coeff α q))
@@ -139,7 +141,7 @@ noncomputable def constCoeffToPolyOp (n : ℕ) :
 
 @[simp, grind =]
 theorem constCoeffToPolyOp_apply (q : ConstCoeffSeries n) (p : MvPolynomial (Fin n) ℝ) :
-    constCoeffToPolyOp n q p = diffOpOfCoeffs (fun α ↦ C (MvPowerSeries.coeff α q)) p := rfl
+    constCoeffToPolyOp n q p = diffOpOfCoeffs (fun α ↦ C (MvPowerSeries.coeff α q)) p := by rfl
 
 /-- Constant-term extraction: $[x^0](q(\partial) x^\alpha) = \alpha!\, q_\alpha$. -/
 theorem coeff_zero_constCoeffToPolyOp_monomial_one (q : ConstCoeffSeries n) (α : Fin n →₀ ℕ) :
@@ -174,12 +176,13 @@ theorem constCoeffToPolyOp_preserves_totalDegree (q : ConstCoeffSeries n) (d : �
 
 /-- The subset $\mathfrak{D}_c = \{q \in \mathbb{R}[[\partial_1,\dots,\partial_n]] \mid
 q_0 = 1\}$. -/
+@[nolint defsWithUnderscore]
 def constCoeffGroupSet (n : ℕ) : Set (ConstCoeffSeries n) :=
   {q | MvPowerSeries.constantCoeff q = 1}
 
 @[simp, grind =]
 theorem mem_constCoeffGroupSet_iff {q : ConstCoeffSeries n} :
-    q ∈ constCoeffGroupSet n ↔ MvPowerSeries.constantCoeff q = 1 := Iff.rfl
+    q ∈ constCoeffGroupSet n ↔ MvPowerSeries.constantCoeff q = 1 := by exact Iff.rfl
 
 /-- `constCoeffGroupSet n` is closed in the Fréchet topology. -/
 theorem isClosed_constCoeffGroupSet (n : ℕ) : IsClosed (constCoeffGroupSet n) :=
@@ -193,8 +196,11 @@ structure ConstCoeffGroup (n : ℕ) where
   /-- Normalization $q_0 = 1$. -/
   constantCoeff_eq_one : MvPowerSeries.constantCoeff val = 1
 
+attribute [nolint defsWithUnderscore] ConstCoeffGroup.val
+
 /-- The Lie algebra $\mathfrak{d}_c = \{a \mid a_0 = 0\}$ as a real submodule of
 `ConstCoeffSeries n`. -/
+@[expose, nolint defsWithUnderscore]
 def constCoeffLieAlg (n : ℕ) : Submodule ℝ (ConstCoeffSeries n) where
   carrier := {a | MvPowerSeries.constantCoeff a = 0}
   add_mem' ha hb := by
@@ -206,7 +212,7 @@ def constCoeffLieAlg (n : ℕ) : Submodule ℝ (ConstCoeffSeries n) where
 
 @[simp, grind =]
 theorem mem_constCoeffLieAlg_iff {a : ConstCoeffSeries n} :
-    a ∈ constCoeffLieAlg n ↔ MvPowerSeries.constantCoeff a = 0 := Iff.rfl
+    a ∈ constCoeffLieAlg n ↔ MvPowerSeries.constantCoeff a = 0 := by exact Iff.rfl
 
 /-- `constCoeffLieAlg n` is closed in the Fréchet topology. -/
 theorem isClosed_constCoeffLieAlg (n : ℕ) :
@@ -221,11 +227,13 @@ theorem constCoeffLieAlg_mul_mem {a b : ConstCoeffSeries n}
     mem_constCoeffLieAlg_iff.mp hb, mul_zero]
 
 /-- `constCoeffLieAlg n` as a commutative non-unital subalgebra of `ConstCoeffSeries n`. -/
+@[nolint defsWithUnderscore]
 def constCoeffNonUnitalSubalgebra (n : ℕ) : NonUnitalSubalgebra ℝ (ConstCoeffSeries n) where
   toSubmodule := constCoeffLieAlg n
   mul_mem' ha hb := constCoeffLieAlg_mul_mem ha hb
 
 /-- `constCoeffLieAlg n` as an abelian Lie subalgebra of `ConstCoeffSeries n`. -/
+@[nolint defsWithUnderscore]
 def constCoeffLieSubalgebra (n : ℕ) : LieSubalgebra ℝ (ConstCoeffSeries n) where
   toSubmodule := constCoeffLieAlg n
   lie_mem' {x y} hx hy := by
@@ -239,7 +247,9 @@ instance instIsLieAbelianConstCoeffLieSubalgebra (n : ℕ) :
     change ⁅x.1, y.1⁆ = 0; rw [LieRing.of_associative_ring_bracket, mul_comm, sub_self])⟩
 
 /-- Commutative group structure on $\mathfrak{D}_c$. -/
-noncomputable instance instCommGroupConstCoeffGroup (n : ℕ) : CommGroup (ConstCoeffGroup n) where
+@[nolint defsWithUnderscore]
+noncomputable instance instCommGroupConstCoeffGroup (n : ℕ) :
+    CommGroup (ConstCoeffGroup n) where
   one := ⟨1, MvPowerSeries.constantCoeff_one⟩
   mul S T := ⟨S.val * T.val, by
     rw [map_mul, S.constantCoeff_eq_one, T.constantCoeff_eq_one, mul_one]⟩
@@ -252,11 +262,11 @@ noncomputable instance instCommGroupConstCoeffGroup (n : ℕ) : CommGroup (Const
   mul_comm S T := ConstCoeffGroup.ext (mul_comm S.val T.val)
 
 @[simp, grind =]
-theorem constCoeffGroup_one_val : (1 : ConstCoeffGroup n).val = 1 := rfl
+theorem constCoeffGroup_one_val : (1 : ConstCoeffGroup n).val = 1 := by rfl
 @[simp, grind =]
-theorem constCoeffGroup_mul_val (S T : ConstCoeffGroup n) : (S * T).val = S.val * T.val := rfl
+theorem constCoeffGroup_mul_val (S T : ConstCoeffGroup n) : (S * T).val = S.val * T.val := by rfl
 @[simp, grind =]
-theorem constCoeffGroup_inv_val (T : ConstCoeffGroup n) : (T⁻¹).val = T.val⁻¹ := rfl
+theorem constCoeffGroup_inv_val (T : ConstCoeffGroup n) : (T⁻¹).val = T.val⁻¹ := by rfl
 
 /-- Triangular recursion for inversion in $\mathfrak{D}_c$: for $\gamma \ne 0$,
 $(T^{-1})_\gamma = -\sum_{0 < \alpha \le \gamma} T_\alpha (T^{-1})_{\gamma - \alpha}$. -/
@@ -273,6 +283,7 @@ theorem constCoeffGroup_coeff_inv (T : ConstCoeffGroup n) {γ : Fin n →₀ ℕ
   linarith
 
 /-- Product (Fréchet) topology on `ConstCoeffGroup n`. -/
+@[nolint defsWithUnderscore]
 instance instTopologicalSpaceConstCoeffGroup (n : ℕ) : TopologicalSpace (ConstCoeffGroup n) :=
   TopologicalSpace.induced ConstCoeffGroup.val inferInstance
 
@@ -339,20 +350,22 @@ theorem coeff_formalLog_eq_sum {u : ConstCoeffSeries n}
          exact hk (by simp [coeff_pow_eq_zero_of_multiDeg_lt hsub0 k γ hgt])⟩
 
 /-- The exponential map $\exp : \mathfrak{d}_c \to \mathfrak{D}_c$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def constCoeffExp (A : constCoeffLieAlg n) : ConstCoeffGroup n :=
   ⟨MvPowerSeries.formalExp A.1,
     MvPowerSeries.constantCoeff_formalExp (mem_constCoeffLieAlg_iff.mp A.2)⟩
 
 theorem constCoeffExp_val (A : constCoeffLieAlg n) :
-    (constCoeffExp A).val = MvPowerSeries.formalExp A.1 := rfl
+    (constCoeffExp A).val = MvPowerSeries.formalExp A.1 := by rfl
 
 /-- The logarithm map $\log : \mathfrak{D}_c \to \mathfrak{d}_c$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def constCoeffLog (T : ConstCoeffGroup n) : constCoeffLieAlg n :=
   ⟨MvPowerSeries.formalLog T.val,
     mem_constCoeffLieAlg_iff.mpr (MvPowerSeries.constantCoeff_formalLog T.constantCoeff_eq_one)⟩
 
 theorem constCoeffLog_val (T : ConstCoeffGroup n) :
-    (constCoeffLog T).1 = MvPowerSeries.formalLog T.val := rfl
+    (constCoeffLog T).1 = MvPowerSeries.formalLog T.val := by rfl
 
 /-- Coefficient formula for `constCoeffExp`. -/
 theorem coeff_constCoeffExp (A : constCoeffLieAlg n) (γ : Fin n →₀ ℕ) :
@@ -433,6 +446,7 @@ theorem constCoeffLog_mul (S T : ConstCoeffGroup n) :
 
 /-- Multiplicative group isomorphism `Multiplicative (constCoeffLieAlg n) ≃* ConstCoeffGroup n`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def constCoeffExpMulEquiv (n : ℕ) :
     Multiplicative (constCoeffLieAlg n) ≃* ConstCoeffGroup n where
   toFun A := constCoeffExp (Multiplicative.toAdd A)
@@ -679,7 +693,7 @@ theorem continuous_constCoeffLog (n : ℕ) : Continuous (constCoeffLog (n := n))
   exact hcont.continuousAt
 
 /-- Homeomorphism `constCoeffLieAlg n ≃ₜ ConstCoeffGroup n` via `constCoeffExp`/`constCoeffLog`. -/
-noncomputable def constCoeffExpHomeomorph (n : ℕ) :
+@[expose, nolint defsWithUnderscore] noncomputable def constCoeffExpHomeomorph (n : ℕ) :
     constCoeffLieAlg n ≃ₜ ConstCoeffGroup n where
   toFun := constCoeffExp; invFun := constCoeffLog
   left_inv := constCoeffLog_constCoeffExp; right_inv := constCoeffExp_constCoeffLog
@@ -694,6 +708,7 @@ section BoundedDegreeGroup
 variable {n d : ℕ}
 
 /-- The finite-dimensional subspace $\mathbb{R}[x_1,\dots,x_n]_{\le d}$. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev mvPolyDegreeLE (n d : ℕ) : Submodule ℝ (MvPolynomial (Fin n) ℝ) :=
   MvPolynomial.restrictTotalDegree (Fin n) ℝ d
 
@@ -703,15 +718,20 @@ theorem mem_mvPolyDegreeLE_iff {p : MvPolynomial (Fin n) ℝ} :
   MvPolynomial.mem_restrictTotalDegree (Fin n) d p
 
 /-- Nonzero multi-indices of total degree at most $d$. -/
+@[nolint defsWithUnderscore]
 abbrev TruncIndex (n d : ℕ) := {α : Fin n →₀ ℕ // α ≠ 0 ∧ multiDeg α ≤ d}
 
-noncomputable instance instFintypeMultiIndexLeSub (n d : ℕ) :
+/-- Local `Fintype` instance on multi-indices of total degree at most $d$. -/
+@[nolint defsWithUnderscore]
+noncomputable local instance instFintypeMultiIndexLeSub (n d : ℕ) :
     Fintype {α : Fin n →₀ ℕ // multiDeg α ≤ d} :=
   Fintype.ofEquiv (multiIndexLe n d)
     ⟨fun ⟨α, hα⟩ ↦ ⟨α, mem_multiIndexLe.mp hα⟩, fun ⟨α, hα⟩ ↦ ⟨α, mem_multiIndexLe.mpr hα⟩,
       fun _ ↦ rfl, fun _ ↦ rfl⟩
 
-noncomputable instance instFintypeTruncIndex (n d : ℕ) : Fintype (TruncIndex n d) :=
+/-- Local `Fintype` instance on `TruncIndex n d`. -/
+@[nolint defsWithUnderscore]
+noncomputable local instance instFintypeTruncIndex (n d : ℕ) : Fintype (TruncIndex n d) :=
   Fintype.ofEquiv ((multiIndexLe n d).erase 0)
     ⟨fun ⟨α, hα⟩ ↦ ⟨α, (Finset.mem_erase.mp hα).1, mem_multiIndexLe.mp (Finset.mem_erase.mp hα).2⟩,
       fun ⟨α, h0, hle⟩ ↦ ⟨α, Finset.mem_erase.mpr ⟨h0, mem_multiIndexLe.mpr hle⟩⟩,
@@ -722,6 +742,7 @@ theorem finiteDimensional_mvPolyDegreeLE (n d : ℕ) : FiniteDimensional ℝ (mv
   Module.Finite.of_basis (MvPolynomial.basisRestrictTotalDegree (Fin n) ℝ d)
 
 /-- Algebra homomorphism restricting constant-coefficient operators to `mvPolyDegreeLE n d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def restrictDegOp (n d : ℕ) :
     ConstCoeffSeries n →ₐ[ℝ] Module.End ℝ (mvPolyDegreeLE n d) where
   toFun q := (constCoeffToPolyOp n q).restrict fun p hp ↦
@@ -736,7 +757,7 @@ noncomputable def restrictDegOp (n d : ℕ) :
 @[simp, grind =]
 theorem restrictDegOp_coe_apply (q : ConstCoeffSeries n) (p : mvPolyDegreeLE n d) :
     ((restrictDegOp n d q p : mvPolyDegreeLE n d) : MvPolynomial (Fin n) ℝ) =
-      constCoeffToPolyOp n q p.1 := rfl
+      constCoeffToPolyOp n q p.1 := by rfl
 
 /-- Constant-term extraction from a restricted constant-coefficient operator. -/
 theorem coeff_zero_restrictDegOp_monomial_one (q : ConstCoeffSeries n) {α : Fin n →₀ ℕ}
@@ -766,12 +787,14 @@ theorem restrictDegOp_eq_iff (q₁ q₂ : ConstCoeffSeries n) :
     exact Finset.sum_congr rfl fun α hα ↦ by rw [h α (mem_multiIndexLe.mp hα)]
 
 /-- The operator set $\mathfrak{D}_{c,d} = \mathfrak{D}_c|_{\mathbb{R}[x_1,\dots,x_n]_{\le d}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def constCoeffGroupDegSet (n d : ℕ) : Set (Module.End ℝ (mvPolyDegreeLE n d)) :=
   Set.range fun q : ConstCoeffGroup n ↦ restrictDegOp n d q.val
 
 @[simp, grind =]
 theorem mem_constCoeffGroupDegSet_iff {T : Module.End ℝ (mvPolyDegreeLE n d)} :
-    T ∈ constCoeffGroupDegSet n d ↔ ∃ q : ConstCoeffGroup n, restrictDegOp n d q.val = T := Iff.rfl
+    T ∈ constCoeffGroupDegSet n d ↔ ∃ q : ConstCoeffGroup n, restrictDegOp n d q.val = T :=
+      by exact Iff.rfl
 
 /-- The bounded-degree group $\mathfrak{D}_{c,d}$. -/
 @[ext]
@@ -781,14 +804,17 @@ structure ConstCoeffGroupDeg (n d : ℕ) where
   /-- Witness that `toEnd` is the restriction of an element of $\mathfrak{D}_c$. -/
   mem : toEnd ∈ constCoeffGroupDegSet n d
 
+attribute [nolint defsWithUnderscore] ConstCoeffGroupDeg.toEnd
+
 /-- The bounded-degree Lie algebra $\mathfrak{d}_{c,d}$. -/
-noncomputable def constCoeffLieAlgDeg (n d : ℕ) :
+@[expose, nolint defsWithUnderscore] noncomputable def constCoeffLieAlgDeg (n d : ℕ) :
     Submodule ℝ (Module.End ℝ (mvPolyDegreeLE n d)) :=
   (constCoeffLieAlg n).map (restrictDegOp n d).toLinearMap
 
 @[simp, grind =]
 theorem mem_constCoeffLieAlgDeg_iff {A : Module.End ℝ (mvPolyDegreeLE n d)} :
-    A ∈ constCoeffLieAlgDeg n d ↔ ∃ a ∈ constCoeffLieAlg n, restrictDegOp n d a = A := Iff.rfl
+    A ∈ constCoeffLieAlgDeg n d ↔ ∃ a ∈ constCoeffLieAlg n, restrictDegOp n d a = A :=
+      by exact Iff.rfl
 
 /-- `constCoeffLieAlgDeg n d` is closed under operator multiplication. -/
 theorem constCoeffLieAlgDeg_mul_mem {A B : Module.End ℝ (mvPolyDegreeLE n d)}
@@ -806,6 +832,7 @@ theorem constCoeffLieAlgDeg_mul_comm {A B : Module.End ℝ (mvPolyDegreeLE n d)}
   rw [← map_mul, ← map_mul, mul_comm]
 
 /-- `constCoeffLieAlgDeg n d` as an abelian Lie subalgebra. -/
+@[nolint defsWithUnderscore]
 noncomputable def constCoeffLieSubalgebraDeg (n d : ℕ) :
     LieSubalgebra ℝ (Module.End ℝ (mvPolyDegreeLE n d)) where
   toSubmodule := constCoeffLieAlgDeg n d
@@ -820,10 +847,13 @@ instance instIsLieAbelianConstCoeffLieSubalgebraDeg (n d : ℕ) :
     rw [LieRing.of_associative_ring_bracket, constCoeffLieAlgDeg_mul_comm x.2 y.2, sub_self])⟩
 
 /-- Restriction map from $\mathfrak{D}_c$ to $\mathfrak{D}_{c,d}$. -/
-noncomputable def toConstCoeffGroupDeg (n d : ℕ) (q : ConstCoeffGroup n) : ConstCoeffGroupDeg n d :=
-  ⟨restrictDegOp n d q.val, ⟨q, rfl⟩⟩
+@[expose, nolint defsWithUnderscore]
+noncomputable def toConstCoeffGroupDeg (n d : ℕ) (q : ConstCoeffGroup n) :
+    ConstCoeffGroupDeg n d :=
+  ⟨restrictDegOp n d q.val, by exact ⟨q, rfl⟩⟩
 
 /-- Lift `a : TruncIndex n d → ℝ` to a truncated series in `ConstCoeffGroup n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncGroupSeries (n d : ℕ) (a : TruncIndex n d → ℝ) : ConstCoeffGroup n where
   val := fun α ↦ if h0 : α = 0 then 1 else if hle : multiDeg α ≤ d then a ⟨α, h0, hle⟩ else 0
   constantCoeff_eq_one := show (if h0 : (0 : Fin n →₀ ℕ) = 0 then (1 : ℝ) else
@@ -831,9 +861,10 @@ noncomputable def truncGroupSeries (n d : ℕ) (a : TruncIndex n d → ℝ) : Co
 
 theorem coeff_truncGroupSeries (n d : ℕ) (a : TruncIndex n d → ℝ) (α : Fin n →₀ ℕ) :
     MvPowerSeries.coeff α (truncGroupSeries n d a).val =
-      if h0 : α = 0 then 1 else if hle : multiDeg α ≤ d then a ⟨α, h0, hle⟩ else 0 := rfl
+      if h0 : α = 0 then 1 else if hle : multiDeg α ≤ d then a ⟨α, h0, hle⟩ else 0 := by rfl
 
 /-- Coordinate extraction for an endomorphism of `mvPolyDegreeLE n d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def degOpCoord (n d : ℕ) (T : Module.End ℝ (mvPolyDegreeLE n d))
     (α : Fin n →₀ ℕ) (hα : multiDeg α ≤ d) : ℝ :=
   (multiFactorial α : ℝ)⁻¹ *
@@ -849,6 +880,7 @@ theorem degOpCoord_restrictDegOp (q : ConstCoeffSeries n) {α : Fin n →₀ ℕ
 
 /-- Global coordinate chart $\iota_d : \mathbb{R}^{\{\alpha \ne 0 : |\alpha| \le d\}} \simeq
 \mathfrak{D}_{c,d}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def iotaDeg (n d : ℕ) : (TruncIndex n d → ℝ) ≃ ConstCoeffGroupDeg n d where
   toFun a := toConstCoeffGroupDeg n d (truncGroupSeries n d a)
   invFun T α := degOpCoord n d T.toEnd α.1 α.2.2
@@ -866,10 +898,10 @@ noncomputable def iotaDeg (n d : ℕ) : (TruncIndex n d → ℝ) ≃ ConstCoeffG
       rw [← hq, degOpCoord_restrictDegOp]
 
 theorem iotaDeg_apply (a : TruncIndex n d → ℝ) :
-    iotaDeg n d a = toConstCoeffGroupDeg n d (truncGroupSeries n d a) := rfl
+    iotaDeg n d a = toConstCoeffGroupDeg n d (truncGroupSeries n d a) := by rfl
 
 theorem iotaDeg_symm_apply (T : ConstCoeffGroupDeg n d) (α : TruncIndex n d) :
-    (iotaDeg n d).symm T α = degOpCoord n d T.toEnd α.1 α.2.2 := rfl
+    (iotaDeg n d).symm T α = degOpCoord n d T.toEnd α.1 α.2.2 := by rfl
 
 @[simp, grind =]
 theorem iotaDeg_symm_toConstCoeffGroupDeg (q : ConstCoeffGroup n) (α : TruncIndex n d) :
@@ -877,6 +909,7 @@ theorem iotaDeg_symm_toConstCoeffGroupDeg (q : ConstCoeffGroup n) (α : TruncInd
   degOpCoord_restrictDegOp q.val α.2.2
 
 /-- Commutative group structure on $\mathfrak{D}_{c,d}$. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instCommGroupConstCoeffGroupDeg (n d : ℕ) :
     CommGroup (ConstCoeffGroupDeg n d) where
   one := toConstCoeffGroupDeg n d 1
@@ -886,7 +919,7 @@ noncomputable instance instCommGroupConstCoeffGroupDeg (n d : ℕ) :
     exact ⟨s * t, by dsimp only; rw [constCoeffGroup_mul_val, map_mul, hs, ht]⟩⟩
   inv T :=
     let q := (mem_constCoeffGroupDegSet_iff.mp T.mem).choose
-    ⟨restrictDegOp n d (q⁻¹).val, ⟨q⁻¹, rfl⟩⟩
+    ⟨restrictDegOp n d (q⁻¹).val, by exact ⟨q⁻¹, rfl⟩⟩
   mul_assoc S T U := ConstCoeffGroupDeg.ext (mul_assoc S.toEnd T.toEnd U.toEnd)
   one_mul T := ConstCoeffGroupDeg.ext (by
     change restrictDegOp n d 1 * T.toEnd = T.toEnd; rw [map_one, one_mul])
@@ -904,13 +937,15 @@ noncomputable instance instCommGroupConstCoeffGroupDeg (n d : ℕ) :
     change S.toEnd * T.toEnd = T.toEnd * S.toEnd; rw [← hs, ← ht, ← map_mul, ← map_mul, mul_comm])
 
 @[simp, grind =]
-theorem constCoeffGroupDeg_one_toEnd : (1 : ConstCoeffGroupDeg n d).toEnd = 1 :=
+theorem constCoeffGroupDeg_one_toEnd :
+    (1 : _root_.Papers.arxiv_2602_10926.ConstCoeffGroupDeg n d).toEnd = 1 :=
   map_one (restrictDegOp n d)
 @[simp, grind =]
 theorem constCoeffGroupDeg_mul_toEnd (S T : ConstCoeffGroupDeg n d) :
-    (S * T).toEnd = S.toEnd * T.toEnd := rfl
+    (S * T).toEnd = S.toEnd * T.toEnd := by rfl
 
 /-- Restriction `toConstCoeffGroupDeg n d` as a group homomorphism. -/
+@[nolint defsWithUnderscore]
 noncomputable def toConstCoeffGroupDegHom (n d : ℕ) :
     ConstCoeffGroup n →* ConstCoeffGroupDeg n d where
   toFun := toConstCoeffGroupDeg n d
@@ -923,11 +958,13 @@ theorem toConstCoeffGroupDeg_inv (q : ConstCoeffGroup n) :
   (map_inv (toConstCoeffGroupDegHom n d) q).symm
 
 /-- Topology on `ConstCoeffGroupDeg n d` induced by `iotaDeg`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instTopologicalSpaceConstCoeffGroupDeg (n d : ℕ) :
     TopologicalSpace (ConstCoeffGroupDeg n d) :=
   TopologicalSpace.induced (iotaDeg n d).symm inferInstance
 
 /-- Global coordinate homeomorphism `iotaDegHomeomorph n d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def iotaDegHomeomorph (n d : ℕ) : (TruncIndex n d → ℝ) ≃ₜ ConstCoeffGroupDeg n d where
   toEquiv := iotaDeg n d
   continuous_toFun := by
@@ -936,6 +973,7 @@ noncomputable def iotaDegHomeomorph (n d : ℕ) : (TruncIndex n d → ℝ) ≃�
   continuous_invFun := continuous_induced_dom
 
 /-- Single-chart smooth atlas on `ConstCoeffGroupDeg n d`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instChartedSpaceConstCoeffGroupDeg (n d : ℕ) :
     ChartedSpace (TruncIndex n d → ℝ) (ConstCoeffGroupDeg n d) where
   atlas := {(iotaDegHomeomorph n d).symm.toOpenPartialHomeomorph}
@@ -1079,6 +1117,7 @@ theorem restrictDegOp_formalLog {u : ConstCoeffSeries n} (hu : MvPowerSeries.con
     rw [map_smul, smul_eq_mul, coeff_pow_eq_zero_of_multiDeg_lt h1u k γ (by omega), mul_zero]
 
 /-- Truncated exponential $\exp_d : \mathfrak{d}_{c,d} \to \mathfrak{D}_{c,d}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def expDeg (n d : ℕ) (A : constCoeffLieAlgDeg n d) : ConstCoeffGroupDeg n d where
   toEnd := ∑ k ∈ Finset.range (d + 1), (k.factorial : ℝ)⁻¹ • A.1 ^ k
   mem := by
@@ -1088,9 +1127,10 @@ noncomputable def expDeg (n d : ℕ) (A : constCoeffLieAlgDeg n d) : ConstCoeffG
       by dsimp only; rw [restrictDegOp_formalExp ha0, hAa]⟩
 
 theorem expDeg_toEnd (A : constCoeffLieAlgDeg n d) :
-    (expDeg n d A).toEnd = ∑ k ∈ Finset.range (d + 1), (k.factorial : ℝ)⁻¹ • A.1 ^ k := rfl
+    (expDeg n d A).toEnd = ∑ k ∈ Finset.range (d + 1), (k.factorial : ℝ)⁻¹ • A.1 ^ k := by rfl
 
 /-- Truncated logarithm $\log_d : \mathfrak{D}_{c,d} \to \mathfrak{d}_{c,d}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def logDeg (n d : ℕ) (T : ConstCoeffGroupDeg n d) : constCoeffLieAlgDeg n d where
   val := - ∑ k ∈ Finset.Icc 1 d, (k : ℝ)⁻¹ • (1 - T.toEnd) ^ k
   property := by
@@ -1100,7 +1140,7 @@ noncomputable def logDeg (n d : ℕ) (T : ConstCoeffGroupDeg n d) : constCoeffLi
       by rw [restrictDegOp_formalLog q.constantCoeff_eq_one, hq]⟩
 
 theorem logDeg_val (T : ConstCoeffGroupDeg n d) :
-    (logDeg n d T).1 = - ∑ k ∈ Finset.Icc 1 d, (k : ℝ)⁻¹ • (1 - T.toEnd) ^ k := rfl
+    (logDeg n d T).1 = - ∑ k ∈ Finset.Icc 1 d, (k : ℝ)⁻¹ • (1 - T.toEnd) ^ k := by rfl
 
 @[simp, grind =]
 theorem expDeg_logDeg (T : ConstCoeffGroupDeg n d) : expDeg n d (logDeg n d T) = T := by
@@ -1143,12 +1183,14 @@ theorem expDeg_add (A B : constCoeffLieAlgDeg n d) :
     restrictDegOp_formalExp ha0, restrictDegOp_formalExp hb0]
 
 /-- Truncated Lie algebra series associated to coordinates `a : TruncIndex n d → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncLieSeries (n d : ℕ) (a : TruncIndex n d → ℝ) : constCoeffLieAlg n :=
   ⟨fun α ↦ if h0 : α = 0 then 0 else if hle : multiDeg α ≤ d then a ⟨α, h0, hle⟩ else 0,
     show (if h0 : (0 : Fin n →₀ ℕ) = 0 then (0 : ℝ) else
       if hle : multiDeg 0 ≤ d then a ⟨0, h0, hle⟩ else 0) = 0 from dite_eq_left rfl⟩
 
 /-- Coordinate linear equivalence `(TruncIndex n d → ℝ) ≃ₗ[ℝ] constCoeffLieAlgDeg n d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lieAlgCoordEquiv (n d : ℕ) :
     (TruncIndex n d → ℝ) ≃ₗ[ℝ] constCoeffLieAlgDeg n d where
   toFun a := ⟨restrictDegOp n d (truncLieSeries n d a).1,

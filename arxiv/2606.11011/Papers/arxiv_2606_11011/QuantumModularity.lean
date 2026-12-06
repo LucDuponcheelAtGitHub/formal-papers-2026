@@ -16,12 +16,12 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
-# Strong Quantum Modularity of $\Theta(\tau)$ and Section 6 Errata
+# Strong Quantum Modularity of $\Theta(\tau)$ and Section 6 Adjustments
 
 This module formalizes the boundary weight-$1/2$ slash action on $\mathbb{Q}$, the strong quantum
 modularity of $\vartheta_\psi$ under $\Gamma_\theta$ and of $\Theta(\tau) = \vartheta_\psi(2\tau)$
-under $\Gamma_\Theta = D^{-1}\Gamma_1(16)D \cap \mathrm{SL}_2(\mathbb{Z})$ (Theorem 3,
-`\label{thm:quantum-modularity}`), and the verified Section 6 errata counterexamples.
+under $\Gamma_\Theta = D^{-1}\Gamma_1(16)D \cap \mathrm{SL}_2(\mathbb{Z})$ (Theorem 3), and the
+verified Section 6 discrepancy counterexamples.
 
 ## Main declarations
 
@@ -29,53 +29,50 @@ under $\Gamma_\Theta = D^{-1}\Gamma_1(16)D \cap \mathrm{SL}_2(\mathbb{Z})$ (Theo
   `Papers.«arxiv-2606.11011».thetaUpper_eq_cexp_mul_seriesF`,
   `Papers.«arxiv-2606.11011».thetaUpper_eq_cexp_sub_calAEval`:
   bridge between $F(-1, q)$, $\psi$, $A(q)$, and $\Theta(\tau) = \vartheta_\psi(2\tau)$ for
-  $q = e^{2\pi i \tau}$ (`\label{eq psi false theta}`, `\label{eq theta false theta}`).
+  $q = e^{2\pi i \tau}$ (Eqs. (6.1) and (6.2)).
 - `Papers.«arxiv-2606.11011».jHalfLower`, `Papers.«arxiv-2606.11011».halfSlashRat`,
   `Papers.«arxiv-2606.11011».nuTheta`:
   boundary weight-$1/2$ automorphy factor, slash operator on $\mathbb{Q}$, and dilated multiplier.
 - `Papers.«arxiv-2606.11011».varthetaPsiRat_sub_slash_eq_rGammaPsi`:
   boundary weight-$1/2$ quantum modularity of $\vartheta_\psi$ on $\mathbb{Q}$ under
-  $\Gamma_\theta$ (`\label{qm}`).
+  $\Gamma_\theta$ (Eq. (6.4)).
 - `Papers.«arxiv-2606.11011».halfSlashRat_varthetaPsiRat_two_mul`:
-  slash compatibility under $\tau \mapsto 2\tau$ (`\label{compatible}`).
+  slash compatibility under $\tau \mapsto 2\tau$ (Eq. (6.6)).
 - `Papers.«arxiv-2606.11011».thetaRat_sub_slash_eq_RDeltaPsi`:
-  strong quantum modularity of $\Theta$ on $\mathbb{Q}$ under $\Gamma_\Theta$
-  (`\label{thm:quantum-modularity}`).
+  strong quantum modularity of $\Theta$ on $\mathbb{Q}$ under $\Gamma_\Theta$ (Theorem 3).
 - `Papers.«arxiv-2606.11011».RDeltaPsiEightI`,
   `Papers.«arxiv-2606.11011».thetaRat_sub_slash_ne_RDeltaPsiEightI`,
   `Papers.«arxiv-2606.11011».varthetaPsiRat_one`,
   `Papers.«arxiv-2606.11011».not_exists_multiplier_varthetaPsiRat_T`:
-  verified counterexamples for the $(8i)^{-1/2}$ normalization and the $T$-multiplier errata in
-  Section 6.
+  verified counterexamples for the $(8i)^{-1/2}$ normalization and the $T$-multiplier
+  discrepancies in Section 6.
 
 ## Source correspondence
 
-Corresponds to Section 6 (`\label{sec quantum}`, lines 981--1109) of
-`ABDGL_joint_final.tex`:
+Corresponds to Section 6 (lines 981--1109) of `ABDGL_joint_final.tex`:
 - False theta bridge between $A(q)$, $F(-1, q)$, $\psi$, and $\Theta(\tau)$
-  (`\label{eq theta false theta}`, `\label{eq psi false theta}`, lines 981--1028):
+  (Eqs. (6.1) and (6.2), lines 981--1028):
   `Papers.«arxiv-2606.11011».seriesF_neg_one_eq_tsum_psi`,
   `Papers.«arxiv-2606.11011».thetaUpper_eq_cexp_mul_seriesF`,
   `Papers.«arxiv-2606.11011».thetaUpper_eq_cexp_sub_calAEval`.
-- Boundary quantum modularity of $\vartheta_\psi$ (`\label{qm}`, lines 1061--1067):
+- Boundary quantum modularity of $\vartheta_\psi$ (Eq. (6.4), lines 1061--1067):
   `Papers.«arxiv-2606.11011».varthetaPsiRat_sub_slash_eq_rGammaPsi`.
-- Slash compatibility (`\label{compatible}`, lines 1092--1097) and Theorem 3
-  (`\label{thm:quantum-modularity}`, lines 1080--1109):
+- Slash compatibility (Eq. (6.6), lines 1092--1097) and Theorem 3 (lines 1080--1109):
   `Papers.«arxiv-2606.11011».halfSlashRat_varthetaPsiRat_two_mul`,
   `Papers.«arxiv-2606.11011».thetaRat_sub_slash_eq_RDeltaPsi` (combined with the regularity
   theorems in `Papers.«arxiv-2606.11011».QuantumCocycleRegularity`).
 
 ## Formalization notes
 
-In `arXiv:2606.11011`, equation `\label{eq:shadow}` defines $\Theta_\psi(z)$ as the bilateral
+In `arXiv:2606.11011`, Eq. (6.3) defines $\Theta_\psi(z)$ as the bilateral
 sum over $r \in \mathbb{Z}$ (which equals twice the unilateral sum over $r \ge 1$), while the
-Eichler integrals in lines 1054--1059 and `\label{eq:quantum-cocycle}` retain the unilateral
+Eichler integrals in lines 1054--1059 and Eq. (6.5) retain the unilateral
 normalization $(8i)^{-1/2}$ instead of $(32i)^{-1/2} = (2\sqrt{8i})^{-1}$; see
 `Papers.«arxiv-2606.11011».thetaRat_sub_slash_ne_RDeltaPsiEightI`. Moreover, $T \in \Gamma_1(16)$
 does not preserve $\vartheta_\psi$ up to a scalar multiplier (see
 `Papers.«arxiv-2606.11011».not_exists_multiplier_varthetaPsiRat_T`), whereas conjugation by
 $D = \mathrm{diag}(2, 1)$ maps $\Gamma_\Theta$ into $\Gamma_1(16) \cap \Gamma^0(2) \le
-\Gamma_\theta$, so `\label{thm:quantum-modularity}` holds on all of $\Gamma_\Theta$ with the
+\Gamma_\theta$, so Theorem 3 holds on all of $\Gamma_\Theta$ with the
 $(32i)^{-1/2}$ normalization and standard cusp exclusion $c\alpha + d \neq 0$.
 -/
 
@@ -158,7 +155,7 @@ private lemma tsum_nat_block_four_complex {f : ℕ → ℂ} (hf : Summable f) :
         change f (4 * n + 0) + f (4 * n + 1) + f (4 * n + 2) + f (4 * n + 3) = _
         rw [add_zero]
 
-/-- Identity `\label{eq psi false theta}` relating $F(-1, q)$ to the $\psi$-weighted series:
+/-- Eq. (6.2) relating $F(-1, q)$ to the $\psi$-weighted series:
 for any $\lVert q \rVert < 1$,
 $F(-1, q) = \sum_{r \ge 0} \psi(r)\, q^{(r^2 - 1)/8}$ (where $(r^2 - 1)/8$ denotes Euclidean
 integer division, and $\psi(r) = 0$ whenever $r$ is even). -/
@@ -222,7 +219,7 @@ private lemma thetaUpper_term_eq_cexp_mul_psi {τ : ℂ} (r : ℕ) :
     rw [← hr_cast]
     ring
 
-/-- Identity `\label{eq theta false theta}` relating $\Theta(\tau) = \vartheta_\psi(2\tau)$ to
+/-- Eq. (6.1) relating $\Theta(\tau) = \vartheta_\psi(2\tau)$ to
 $F(-1, q)$: for $\mathrm{im}\,\tau > 0$ and $q = e^{2\pi i \tau}$,
 $\Theta(\tau) = e^{\pi i \tau / 4} F(-1, q)$. -/
 theorem thetaUpper_eq_cexp_mul_seriesF {τ : ℂ} (hτ : 0 < τ.im) :
@@ -270,6 +267,7 @@ theorem thetaUpper_eq_cexp_sub_calAEval {τ : ℂ} (hτ : 0 < τ.im) :
 $j_{\mathrm{lower}}(\gamma, \alpha) = \lim_{z \to \alpha,\, \mathrm{im}\,z < 0} (cz + d)^{-1/2}$
 for $\gamma = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \mathrm{SL}_2(\mathbb{Z})$ and
 $\alpha \in \mathbb{Q}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def jHalfLower (γ : SL(2, ℤ)) (α : ℚ) : ℂ :=
   let v : ℝ := (γ 1 0 : ℝ) * (α : ℝ) + (γ 1 1 : ℝ)
   if v < 0 then
@@ -287,6 +285,7 @@ lemma jHalfLower_def (γ : SL(2, ℤ)) (α : ℚ) :
 /-- Boundary weight-$1/2$ slash operator on functions $f : \mathbb{Q} \to \mathbb{C}$:
 $(f|_{1/2,\mu}\gamma)(\alpha) = \mu^{-1}\, j_{\mathrm{lower}}(\gamma,\alpha)\,
 f(\gamma \cdot \alpha)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def halfSlashRat (f : ℚ → ℂ) (μ : ℂ) (γ : SL(2, ℤ)) (α : ℚ) : ℂ :=
   μ⁻¹ * jHalfLower γ α *
     f (((γ 0 0 : ℚ) * α + (γ 0 1 : ℚ)) / ((γ 1 0 : ℚ) * α + (γ 1 1 : ℚ)))
@@ -299,6 +298,7 @@ lemma halfSlashRat_def (f : ℚ → ℂ) (μ : ℂ) (γ : SL(2, ℤ)) (α : ℚ)
 
 /-- The dilated weight-$3/2$ multiplier $\nu_\Theta(\delta) = \mu_\psi(D \delta D^{-1})$ for
 $\delta \in \Gamma_\Theta$. -/
+@[nolint defsWithUnderscore]
 noncomputable def nuTheta (δ : gammaThetaConj) : ℂ := muPsi (conjByD δ)
 
 /-- Definitional equation for `nuTheta`. -/
@@ -599,7 +599,7 @@ theorem varthetaPsiRat_sub_slash_eq_rGammaPsi {γ : SL(2, ℤ)} (hγ : γ ∈ Mo
   exact tendsto_nhds_unique (hlhs_lim.congr' heq_ray) hR_lim
 
 /-- Compatibility of the boundary weight-$1/2$ slash actions under $\tau \mapsto 2\tau$
-(equation `\label{compatible}`):
+(Eq. (6.6)):
 $(\vartheta_\psi|_{1/2,\mu_\psi}(D\delta D^{-1}))(2\alpha) =
 (\Theta|_{1/2,\nu_\Theta}\delta)(\alpha)$. -/
 theorem halfSlashRat_varthetaPsiRat_two_mul (δ : gammaThetaConj) (α : ℚ) :
@@ -631,8 +631,7 @@ theorem halfSlashRat_varthetaPsiRat_two_mul (δ : gammaThetaConj) (α : ℚ) :
   rw [halfSlashRat_def, halfSlashRat_def, nuTheta_def, hj, thetaRat_def, harg]
 
 /-- Strong quantum modularity of $\Theta(\tau) = \vartheta_\psi(2\tau)$ on $\mathbb{Q}$ under
-$\Gamma_\Theta = D^{-1}\Gamma_1(16)D \cap \mathrm{SL}_2(\mathbb{Z})$
-(`\label{thm:quantum-modularity}`):
+$\Gamma_\Theta = D^{-1}\Gamma_1(16)D \cap \mathrm{SL}_2(\mathbb{Z})$ (Theorem 3):
 $\Theta(\alpha) - (\Theta|_{1/2,\nu_\Theta}\delta)(\alpha) = R_{\delta,\psi}(\alpha)$ for every
 $\delta \in \Gamma_\Theta$ and $\alpha \in \mathbb{Q}$ with
 $\delta_{1,0}\alpha + \delta_{1,1} \neq 0$. -/
@@ -660,11 +659,12 @@ theorem thetaRat_sub_slash_eq_RDeltaPsi (δ : gammaThetaConj) {α : ℚ}
   rw [thetaRat_def, RDeltaPsi_def]
   simpa [Rat.cast_mul, Rat.cast_ofNat] using hqm
 
-/-! ### 4. Verified Section 6 errata counterexamples -/
+/-! ### 4. Verified Section 6 discrepancy counterexamples -/
 
 /-- The unadjusted obstruction cocycle $R_{\delta,\psi}^{(8i)}(\tau)$ using the $(8i)^{-1/2}$
-prefactor from `\label{eq:quantum-cocycle}` in `arXiv:2606.11011`, equal to
+prefactor from Eq. (6.5) in `arXiv:2606.11011`, equal to
 $2\, R_{\delta,\psi}(\tau)$ when paired with the bilateral shadow $\Theta_\psi$. -/
+@[nolint defsWithUnderscore]
 noncomputable def RDeltaPsiEightI (δ : gammaThetaConj) (τ : ℂ) : ℂ := 2 * RDeltaPsi δ τ
 
 /-- Definitional equation for `RDeltaPsiEightI`. -/
@@ -889,8 +889,8 @@ private lemma varthetaPsiRat_one_eighth_re_add_im_pos :
     (Real.sin_le (by positivity)).trans (by linarith [Real.pi_lt_d2])
   push_cast; linarith
 
-/-- Verified Section 6 erratum witness for the $(8i)^{-1/2}$ normalization in
-`\label{eq:quantum-cocycle}` of `arXiv:2606.11011`: at
+/-- Verified Section 6 discrepancy witness for the $(8i)^{-1/2}$ normalization in
+Eq. (6.5) of `arXiv:2606.11011`: at
 $\delta = \begin{pmatrix} 1 & 0 \\ 32 & 1 \end{pmatrix} \in \Gamma_\Theta$ and
 $\alpha = -1/16$, the bilateral shadow requires `RDeltaPsi` rather than
 `RDeltaPsiEightI = 2 * RDeltaPsi`. -/

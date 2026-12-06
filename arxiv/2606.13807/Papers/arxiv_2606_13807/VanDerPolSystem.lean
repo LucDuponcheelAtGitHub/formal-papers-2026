@@ -11,14 +11,15 @@ module
 -/
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Papers.arxiv_2606_13807.WeaklyNonlinear
+
+import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Analysis.SpecialFunctions.Exp
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -72,7 +73,7 @@ None. Standard regularity and nondegeneracy hypotheses (`eps ≠ 0`, `Differenti
 in the inverse amplitude–phase transformation) are stated explicitly.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -84,6 +85,7 @@ namespace Papers.arxiv_2606_13807
 
 /-- Predicate expressing that `y : ℝ → ℝ` solves the unrescaled second-order van der Pol
 ordinary differential equation `y'' + y = eps * (1 - y^2) * y'` for all real times `t`. -/
+@[expose]
 def IsVdpSecondOrderSol (eps : ℝ) (y : ℝ → ℝ) : Prop :=
   ∃ y' : ℝ → ℝ, (∀ t : ℝ, HasDerivAt y (y' t) t) ∧
     (∀ t : ℝ, HasDerivAt y' (-y t + eps * (1 - y t ^ 2) * y' t) t)
@@ -101,6 +103,7 @@ theorem isVdpSecondOrderSol_iff (eps : ℝ) (y : ℝ → ℝ) :
 
 /-- First-order unrescaled van der Pol vector field
 `(y₁, y₂) ↦ (y₂, -y₁ + eps * (1 - y₁^2) * y₂)` on `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose]
 def vdpFirstOrderField (eps : ℝ) (y : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   toEuclid ![y 1, -y 0 + eps * (1 - y 0 ^ 2) * y 1]
 
@@ -120,6 +123,7 @@ theorem vdpFirstOrderField_one_coord (eps : ℝ) (y : EuclideanSpace ℝ (Fin 2)
 
 /-- Predicate expressing that `y : ℝ → EuclideanSpace ℝ (Fin 2)` solves the unrescaled
 first-order van der Pol system `y₁' = y₂`, `y₂' = -y₁ + eps * (1 - y₁^2) * y₂`. -/
+@[expose]
 def IsVdpFirstOrderSol (eps : ℝ) (y : ℝ → EuclideanSpace ℝ (Fin 2)) : Prop :=
   ∀ t : ℝ, HasDerivAt y (vdpFirstOrderField eps (y t)) t
 
@@ -207,6 +211,7 @@ theorem isVdpFirstOrderSol_zero (eps : ℝ) : IsVdpFirstOrderSol eps 0 := fun t 
 /-! ### Time-Rescaled Weakly Nonlinear System -/
 
 /-- Skew-symmetric linear matrix `[[0, 1], [-1, 0]]` of the rescaled van der Pol system. -/
+@[expose]
 def vdpLinearMatrix : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 0]
 
 /-- Definitional equation for `vdpLinearMatrix`. -/
@@ -218,6 +223,7 @@ theorem vdpLinearMatrix_skew : vdpLinearMatrixᵀ = -vdpLinearMatrix := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [vdpLinearMatrix_def]
 
 /-- Scalar cubic van der Pol damping nonlinearity `g(y) = (1 - y₀^2) * y₁`. -/
+@[expose]
 def vdpNonlinearity (y : EuclideanSpace ℝ (Fin 2)) : ℝ := (1 - y 0 ^ 2) * y 1
 
 /-- Definitional equation for `vdpNonlinearity`. -/
@@ -230,6 +236,7 @@ theorem vdpNonlinearity_apply (y : EuclideanSpace ℝ (Fin 2)) :
     vdpNonlinearity y = (1 - y 0 ^ 2) * y 1 := rfl
 
 /-- Nonlinear vector field `y ↦ (0, (1 - y₀^2) * y₁)` of the rescaled van der Pol system. -/
+@[expose]
 def vdpNonlinearField (y : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   toEuclid ![0, vdpNonlinearity y]
 
@@ -252,6 +259,7 @@ theorem vdpNonlinearField_one_coord (y : EuclideanSpace ℝ (Fin 2)) :
 theorem vdpNonlinearField_zero : vdpNonlinearField 0 = 0 := by ext i; fin_cases i <;> simp
 
 /-- Rescaled van der Pol oscillator instantiated as a `WeaklyNonlinearSystem 2`. -/
+@[expose]
 def vdpSystem : WeaklyNonlinearSystem 2 where
   L := vdpLinearMatrix
   skew_L := vdpLinearMatrix_skew
@@ -313,6 +321,7 @@ theorem isVdpFirstOrderSol_iff_rescaled {eps : ℝ} (heps : eps ≠ 0)
 /-! ### Complex Eigenvectors and WKB Amplitude–Phase Ansatz -/
 
 /-- Normalized complex eigenvector `(1 / √2) (1, i)` of `vdpLinearMatrix` with eigenvalue `i`. -/
+@[expose]
 def vdpVec : EuclideanSpace ℂ (Fin 2) := toEuclid ![(1 / √2 : ℂ), Complex.I / √2]
 
 /-- Definitional equation for `vdpVec`. -/
@@ -394,6 +403,7 @@ theorem conj_vdpVec_dot_self : conjEuclid vdpVec ⬝ᵥ conjEuclid vdpVec = 0 :=
 /-- Real WKB amplitude–phase ansatz
 `t ↦ (√2 * a t * cos (phi t / eps), -√2 * a t * sin (phi t / eps))` for the van der Pol
 oscillator. -/
+@[expose]
 def vdpAnsatz (eps : ℝ) (a phi : ℝ → ℝ) (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   toEuclid ![√2 * a t * Real.cos (phi t / eps), -√2 * a t * Real.sin (phi t / eps)]
 
@@ -717,6 +727,7 @@ theorem vdpNonlinearField_weighted_sub (eps : ℝ) (a phi : ℝ → ℝ) (t : �
 /-! ### Exact Amplitude–Phase and `(a, ψ)` Differential Equations -/
 
 /-- Right-hand side of the van der Pol amplitude ODE in `(a, φ)` coordinates. -/
+@[expose]
 def vdpAmpRhs (eps : ℝ) (a phi : ℝ → ℝ) (t : ℝ) : ℝ :=
   (1 / 2) * a t - (1 / 4) * a t ^ 3 -
     (1 / 2) * a t * Real.cos (2 * phi t / eps) + (1 / 4) * a t ^ 3 * Real.cos (4 * phi t / eps)
@@ -735,6 +746,7 @@ theorem vdpAmpRhs_apply (eps : ℝ) (a phi : ℝ → ℝ) (t : ℝ) :
   rfl
 
 /-- Right-hand side of the van der Pol phase ODE in `(a, φ)` coordinates. -/
+@[expose]
 def vdpPhiRhs (eps : ℝ) (a phi : ℝ → ℝ) (t : ℝ) : ℝ :=
   1 + eps * ((1 / 2) * Real.sin (2 * phi t / eps) -
     (1 / 2) * a t ^ 2 * Real.sin (2 * phi t / eps) - (1 / 4) * a t ^ 2 * Real.sin (4 * phi t / eps))
@@ -765,6 +777,7 @@ theorem vdpPhiRhs_eq_complexProj (eps : ℝ) {a phi : ℝ → ℝ} {t : ℝ} (ha
   push_cast; field_simp [haC]; rw [Complex.I_sq]; ring
 
 /-- Right-hand side of the van der Pol phase-shift ODE in `(a, ψ)` coordinates. -/
+@[expose]
 def vdpPsiRhs (eps : ℝ) (a psi : ℝ → ℝ) (t : ℝ) : ℝ :=
   (1 / 2) * Real.sin ((2 / eps) * (t + eps * psi t)) -
     (1 / 2) * a t ^ 2 * Real.sin ((2 / eps) * (t + eps * psi t)) -
@@ -784,6 +797,7 @@ theorem vdpPsiRhs_apply (eps : ℝ) (a psi : ℝ → ℝ) (t : ℝ) :
       (1 / 4) * a t ^ 2 * Real.sin ((4 / eps) * (t + eps * psi t)) := rfl
 
 /-- Predicate expressing that `(a, φ)` solves the exact van der Pol amplitude–phase ODEs. -/
+@[expose]
 def IsVdpAmpPhaseSol (eps : ℝ) (a phi : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, HasDerivAt a ((1 / 2) * a t - (1 / 4) * a t ^ 3 -
       (1 / 2) * a t * Real.cos (2 * phi t / eps) +
@@ -807,6 +821,7 @@ theorem isVdpAmpPhaseSol_iff (eps : ℝ) (a phi : ℝ → ℝ) :
 
 /-- Predicate expressing that `(a, ψ)` solves the exact van der Pol amplitude and phase-shift ODEs
 under `φ(t) = t + ε ψ(t)`. -/
+@[expose]
 def IsVdpAmpPsiSol (eps : ℝ) (a psi : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, HasDerivAt a ((1 / 2) * a t - (1 / 4) * a t ^ 3 -
       (1 / 2) * a t * Real.cos ((2 / eps) * (t + eps * psi t)) +
@@ -1152,5 +1167,10 @@ theorem isWeaklyNonlinearSol_vdpAnsatz_of_ampPsi {eps : ℝ} (heps : eps ≠ 0)
   exact hasDerivAt_of_ofRealEuclid
     ((ofRealEuclid_weaklyNonlinear_ansatz_modal heps a (unitWkbPhase psi eps) t).symm ▸
       hasDerivAt_vdpAnsatz_complex heps ha_t hphi_t)
+
+attribute [nolint defsWithUnderscore]
+  IsVdpAmpPhaseSol IsVdpAmpPsiSol IsVdpFirstOrderSol IsVdpSecondOrderSol vdpAmpRhs vdpAnsatz
+  vdpFirstOrderField vdpLinearMatrix vdpNonlinearField vdpNonlinearity vdpPhiRhs vdpPsiRhs
+  vdpSystem vdpVec
 
 end Papers.arxiv_2606_13807

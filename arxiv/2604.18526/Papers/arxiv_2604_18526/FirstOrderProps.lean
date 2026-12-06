@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,10 +35,10 @@ This module formalizes generalized literals (`QFormula.IsGenLiteral`), top and b
 ## Source correspondence
 
 `QLETF+.tex`:
-- **Section 3** (`\label{def.literals}`, `\label{prop.bottom}`, lines 1059–1062, 1271–1281):
+- **Section 3** (Definition 3.5 & Proposition 3.8, lines 1059–1062, 1271–1281):
   first-order extensions `QFormula.IsGenLiteral`, `QFormula.IsTopParticle`,
   `QFormula.IsBottomParticle`, `ndqf_isTopParticle`, `ndqf_isBottomParticle_elim`.
-- **Section 5.2** (`\label{th.prenex}`, lines 3375–3555): **Theorem 5.6**
+- **Section 5.2** (lines 3375–3555): **Theorem 5.6**
   (`QFormula.IsPrenex`, `exists_strictPrenex`, `exists_prenex`).
 
 -/
@@ -49,7 +49,7 @@ namespace Papers.arxiv_2604_18526
 
 open FirstOrder
 
-@[expose] public section
+public section
 
 /-! ### 1. Generalized Literals, Top/Bottom Particles, and Prenex Forms -/
 
@@ -58,7 +58,7 @@ variable {L : Language.{u, v}}
 
 /-- A first-order generalized literal is an atomic formula `P(t₁, ..., tₙ)`, its negation
 `¬P(t₁, ..., tₙ)`, or its classicality formula `∘P(t₁, ..., tₙ)`. -/
-def QFormula.IsGenLiteral (A : QFormula L) : Prop :=
+@[expose] def QFormula.IsGenLiteral (A : QFormula L) : Prop :=
   ∃ (n : ℕ) (P : L.Relations n) (ts : Fin n → QTerm L),
     A = .pred P ts ∨ A = (QFormula.pred P ts).neg ∨ A = (QFormula.pred P ts).con
 
@@ -71,7 +71,7 @@ theorem QFormula.isGenLiteral_iff (A : QFormula L) : A.IsGenLiteral ↔
       A = .pred P ts ∨ A = (QFormula.pred P ts).neg ∨ A = (QFormula.pred P ts).con := Iff.rfl
 
 /-- A top particle in $QLET_F^+$ is a formula of the form `∘∘D`. -/
-def QFormula.IsTopParticle (A : QFormula L) : Prop :=
+@[expose] def QFormula.IsTopParticle (A : QFormula L) : Prop :=
   ∃ D : QFormula L, A = D.con.con
 
 theorem QFormula.isTopParticle_def (A : QFormula L) :
@@ -82,7 +82,7 @@ theorem QFormula.isTopParticle_iff (A : QFormula L) :
 
 /-- A bottom particle in $QLET_F^+$ is a formula of the form `(∘D ∧ D) ∧ ¬D`, `∘D ∧ •D`, or
 `••D`. -/
-def QFormula.IsBottomParticle (A : QFormula L) : Prop :=
+@[expose] def QFormula.IsBottomParticle (A : QFormula L) : Prop :=
   ∃ D : QFormula L,
     A = (D.con.and D).and D.neg ∨ A = D.con.and D.incon ∨ A = D.incon.incon
 
@@ -121,7 +121,7 @@ inductive QFormula.IsStrictPrenex {L : Language.{u, v}} : QFormula L → Prop
 
 /-- Prenex normal form for $QLET_F^+$: either a strict prenex formula, a generalized literal, a
 top particle, or a bottom particle. -/
-def QFormula.IsPrenex (A : QFormula L) : Prop :=
+@[expose] def QFormula.IsPrenex (A : QFormula L) : Prop :=
   A.IsStrictPrenex ∨ A.IsGenLiteral ∨ A.IsTopParticle ∨ A.IsBottomParticle
 
 theorem QFormula.isPrenex_def (A : QFormula L) :

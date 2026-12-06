@@ -1,0 +1,9 @@
+expected_namespace_prefix: Papers.arxiv_2604_12553
+namespace_violations count: 235
+sample ns_violations: [{'module': 'Papers.arxiv_2604_12553.Preliminaries', 'kernel_name': 'Equiv.Perm.HorizontalCT.ctPrefixPk_mem_pkBlock_iff', 'expected_prefix': 'Papers.arxiv_2604_12553', 'decl': 'Equiv.Perm.HorizontalCT.ctPrefixPk_mem_pkBlock_iff'}, {'module': 'Papers.arxiv_2604_12553.Preliminaries', 'kernel_name': 'Equiv.Perm.HorizontalCT.omegaN_apply_right', 'expected_prefix': 'Papers.arxiv_2604_12553', 'decl': 'Equiv.Perm.HorizontalCT.omegaN_apply_right'}, {'module': 'Papers.arxiv_2604_12553.Preliminaries', 'kernel_name': 'Equiv.Perm.HorizontalCT.lcmUpTo', 'expected_prefix': 'Papers.arxiv_2604_12553', 'decl': 'Equiv.Perm.HorizontalCT.lcmUpTo'}]
+banned_primitives: []
+nolint_tags: []
+zero_projected_struct_fields: []
+decl flags count: 2
+  ('Equiv.Perm.HorizontalCT.isRightSingleBridgePier_iff_exists', {'shallow_proof_flags': ['rfl_proof']})
+  ('Equiv.Perm.HorizontalCT.isLeftSingleBridgePier_iff_exists', {'shallow_proof_flags': ['rfl_proof']})

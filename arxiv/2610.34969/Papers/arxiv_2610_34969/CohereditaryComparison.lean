@@ -103,7 +103,7 @@ Read against `Idempotent_radicals3.tex`, Section 4 (lines 422 and
 None.
 -/
 
-@[expose] public section
+public section
 
 universe v u
 
@@ -381,6 +381,7 @@ theorem sub_le_range_sup_of_factorizations {E M_prop : MorphismProperty (ModuleC
 module `M`, submodules `N₁, N₂ ≤ M`, and `(E, M_prop)`-factorizations `d₁` and `d₂` of their
 inclusion monomorphisms, the canonical inclusion `N₁ ⊔ N₂ ↪ X₁ ⊔ X₂` lies in `E` and the
 submodule inclusion `X₁ ⊔ X₂ ↪ M` lies in `M_prop`, where `X_k = LinearMap.range d_k.p.hom`. -/
+@[expose]
 def CondXI (E M_prop : MorphismProperty (ModuleCat.{v} Λ)) : Prop :=
   ∀ {M : ModuleCat.{v} Λ} (N₁ N₂ : Submodule Λ M)
     (d₁ : MapFactorizationData E M_prop (ModuleCat.ofHom N₁.subtype))
@@ -707,6 +708,7 @@ theorem lowerOrthFactorization_eq_upperOrthFactorization_of_isCohereditary
 
 /-- Order-reversing bijection between cohereditary idempotent radicals on `ModuleCat.{v} Λ` and
 orthogonal factorization systems satisfying conditions `(i)`, `(vii)`, and `(xi)`. -/
+@[expose]
 def cohereditaryIdempotentRadicalOrderIsoUpperOrthFactorization :
     { R : ModulePreradical.{v, u} Λ // R.IsIdempotent ∧ R.IsCohereditary ∧ R.IsRadical } ≃o
       ({ fs : OrthFactorization (ModuleCat.{v} Λ) //

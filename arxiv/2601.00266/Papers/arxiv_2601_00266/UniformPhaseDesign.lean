@@ -58,7 +58,7 @@ Loewner-order dominance of random-phase `k`-th moments by the symmetric-group pe
 
 ## Source correspondence
 `main_v8.tex` (`arXiv:2601.00266v3`): Sec. II.B.2 (lines 330–350),
-Sec. III.A (`\label{thm:global_scrooge}`, lines 441–454), App. C.1 (lines 1417–1505), and App. D.2
+Sec. III.A (Theorem 1, lines 441–454), App. C.1 (lines 1417–1505), and App. D.2
 (lines 2045–2100). Source discrepancies: None.
 -/
 

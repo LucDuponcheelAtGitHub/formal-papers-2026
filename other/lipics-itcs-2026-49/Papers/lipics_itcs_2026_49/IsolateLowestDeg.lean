@@ -958,4 +958,7 @@ theorem lemma_40_lowest_v_degree (R : Type*) [CommRing R] [IsDomain R] {n m r : 
     exact hsupp_ne hcoeff_fac
   exact ⟨cA_sum + cR_sum, σ, hn, hm, hc_ne, hrσ, hcσ, hμY, hμZ, hcoeff_fac⟩
 
+attribute [nolint defsWithUnderscore]
+  VarQuad varQuadEquivFin weightedDiagLeft weightedDiagRight
+
 end Papers.lipics_itcs_2026_49

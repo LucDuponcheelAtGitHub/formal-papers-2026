@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -42,7 +42,7 @@ standing assumptions (`SatisfiesAssCard`, `SatisfiesAssK`, `SatisfiesAssHT`, $K_
 
 ## Source correspondence
 
-- Joint domain non-vacuity witnesses for `arXiv:2604.25535v1`, Section 1.
+- Joint domain non-vacuity witnesses for `arXiv:2604.25535v2`, Section 1.
 
 ## Formalization Notes
 

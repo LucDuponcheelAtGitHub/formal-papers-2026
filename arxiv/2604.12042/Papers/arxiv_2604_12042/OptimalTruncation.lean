@@ -2,10 +2,10 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Trajan Murphy, "Karhunen Loève Expansions
-   of Hilbert Space-Valued Random Elements", arXiv:2604.12042, https://arxiv.org/abs/2604.12042.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
-   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   of Hilbert Space-Valued Random Elements", arXiv:2604.12042 (v1),
+   https://arxiv.org/abs/2604.12042. Original paper copyright (c) 2026 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
@@ -52,26 +52,26 @@ probability-space counterexample to uniqueness when eigenvalues repeat, under st
 ## Source correspondence
 
 - `H-valued_functions/Properties_of_the_KL-Expansion.tex`:
-  - `\label{Optimal M term truncation Property}`: `KLE.principalSubspace`,
+  - Theorem 2.6 (Optimal $M$-Term Truncation Property, lines 151–153): `KLE.principalSubspace`,
     `optimal_truncation_ineq`, `optimal_truncation_attained`,
     `optimal_truncation_eq_iff_of_spectralGap`,
     `optimal_truncation_nonunique_counterexample`
 - `H-valued_functions/Naturality_and_Finite_Dimensional_Computation.tex`:
-  - Proof of `\ref{Optimal M term truncation Property}` (lines 61–90): `KLE.hasSum_compLp`,
+  - Proof of Theorem 2.6 (lines 61–90): `KLE.hasSum_compLp`,
     `KLE.hasSum_norm_compLp_sq`, `optimal_truncation_ineq`, `optimal_truncation_attained`
 
 ## Formalization notes
 
-In `H-valued_functions/Properties_of_the_KL-Expansion.tex` (`\label{Optimal M term truncation
-Property}`), the uniqueness direction ("with equality iff $\mathcal{S} =
-\mathrm{Span}\{\phi_r\}_{r=1}^M$") requires a strict spectral gap between the $M$-th and
-$(M+1)$-st eigenvalues when $0 < M < R$: if $\lambda_{M-1} = \lambda_M$ (0-indexed), any
-$M$-dimensional subspace exchanging $\phi_{M-1}$ for $\phi_M$ achieves the same minimum residual
-$\sum_{r \ge M} \lambda_r$. Both the unconditional lower bound (`optimal_truncation_ineq`),
-attainment (`optimal_truncation_attained`), sharp uniqueness under spectral gap
-(`optimal_truncation_eq_iff_of_spectralGap`), and a complete-probability-space repeated-eigenvalue
-counterexample (`optimal_truncation_nonunique_counterexample`) are proved here under standard Lean
-axioms; see `README.md#formalization-notes`.
+In `H-valued_functions/Properties_of_the_KL-Expansion.tex` (Theorem 2.6, lines 151–153), the
+uniqueness direction ("with equality iff $\mathcal{S} = \mathrm{Span}\{\phi_r\}_{r=1}^M$")
+requires a strict spectral gap between the $M$-th and $(M+1)$-st eigenvalues when $0 < M < R$:
+if $\lambda_{M-1} = \lambda_M$ (0-indexed), any $M$-dimensional subspace exchanging $\phi_{M-1}$
+for $\phi_M$ achieves the same minimum residual $\sum_{r \ge M} \lambda_r$. Both the unconditional
+lower bound (`optimal_truncation_ineq`), attainment (`optimal_truncation_attained`), sharp
+uniqueness under spectral gap (`optimal_truncation_eq_iff_of_spectralGap`), and a
+complete-probability-space repeated-eigenvalue counterexample
+(`optimal_truncation_nonunique_counterexample`) are proved here under standard Lean axioms; see
+`README.md#formalization-notes`.
 -/
 
 public section
@@ -80,6 +80,8 @@ open Filter MeasureTheory TopologicalSpace
 open scoped ENNReal InnerProductSpace MeasureTheory Topology
 
 namespace Papers.arxiv_2604_12042
+
+open scoped KLE
 
 section OptimalTruncation
 
@@ -152,8 +154,8 @@ noncomputable def KLE.centered (_K : KLE P v) : Ω →₂[P] H :=
 
 /-- Definitional formula for `KLE.centered`. -/
 theorem KLE.centered_def (K : KLE P v) :
-    K.centered = v - constLp P (expectationLp v) := by
-  rfl
+    K.centered = v - constLp P (expectationLp v) :=
+  by rfl
 
 /-- The $M$-term principal subspace $\mathrm{Span}\{\phi_r : r < M\} \subseteq \mathcal{H}$
 associated with a Karhunen–Loève expansion `K`. -/
@@ -163,8 +165,8 @@ noncomputable def KLE.principalSubspace (K : KLE P v) (M : ℕ) : Submodule ℝ 
 /-- Definitional formula for `KLE.principalSubspace`. -/
 theorem KLE.principalSubspace_def (K : KLE P v) (M : ℕ) :
     K.principalSubspace M =
-      Submodule.span ℝ (K.basis '' {r : {r : ℕ // (r : ℕ∞) < K.rank} | r.1 < M}) := by
-  rfl
+      Submodule.span ℝ (K.basis '' {r : {r : ℕ // (r : ℕ∞) < K.rank} | r.1 < M}) :=
+  by rfl
 
 /-- The finite index set $\{r < R : r < M\}$ of the first $\min(M, R)$ KLE modes. -/
 private def KLE.headFinset (K : KLE P v) (M : ℕ) : Finset {r : ℕ // (r : ℕ∞) < K.rank} :=
@@ -191,7 +193,7 @@ private theorem KLE.principalSubspace_eq_span_headFinset (K : KLE P v) (M : ℕ)
     exact ⟨a, ha, haM, rfl⟩
 
 /-- Every $M$-term principal subspace is finite-dimensional. -/
-instance KLE.instFiniteDimensionalPrincipalSubspace (K : KLE P v) (M : ℕ) :
+scoped instance KLE.instFiniteDimensionalPrincipalSubspace (K : KLE P v) (M : ℕ) :
     FiniteDimensional ℝ (K.principalSubspace M) := by
   rw [K.principalSubspace_eq_span_headFinset M]
   exact FiniteDimensional.span_of_finite ℝ (Set.finite_range _)
@@ -199,6 +201,8 @@ instance KLE.instFiniteDimensionalPrincipalSubspace (K : KLE P v) (M : ℕ) :
 /-- Every $M$-term principal subspace admits an orthogonal projection. -/
 theorem KLE.hasOrthogonalProjection_principalSubspace (K : KLE P v) (M : ℕ) :
     (K.principalSubspace M).HasOrthogonalProjection :=
+  let _ : FiniteDimensional ℝ (K.principalSubspace M) :=
+    K.instFiniteDimensionalPrincipalSubspace M
   inferInstance
 
 /-- Every basis vector $\phi_r$ with $r < M$ belongs to `K.principalSubspace M`. -/

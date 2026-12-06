@@ -16,6 +16,7 @@ public import PaperLib.Analysis.Approximation.LegendreProjection
 public import PaperLib.Analysis.Calculus.HermiteGenocchi.Regularity
 public import PaperLib.NumericalAnalysis.Approximation.Lagrange
 public import Mathlib.Analysis.Normed.Operator.Extend
+public import Mathlib.MeasureTheory.Function.L2Space
 
 import PaperLib.Analysis.Calculus.HermiteGenocchi.DividedDifference
 import Mathlib.Analysis.Normed.Module.HahnBanach
@@ -25,21 +26,21 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 import TauCeti.MeasureTheory.Function.LpSeminorm.ContinuousOn
 
 /-!
-# Piecewise Polynomial Orthogonal and Interpolatory Projections on `[0, 1]`
+# Piecewise Polynomial Orthogonal Projections on `[0, 1]`
 
-Formalizes Section 3.1--3.2 (lines 258--359) of
-`SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v3`):
+Formalizes Section 3.1 (lines 258--328) of
+`SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v3`) (interpolatory projections $Q_n$ from Section 3.2
+are formalized in `PiecewiseInterpolatoryProjections.lean`):
 * Uniform partition $\Delta^{(n)}$ and space $\mathcal{X}_n \le L^\infty[0, 1]$ (`meshStep`,
   `gridPt`, `subInterval`, `piecewisePolySubspace`, `finrank_piecewisePolySubspace`).
-* Orthogonal projection $P_n$ (`\eqref{Eq: 007}`--`\eqref{Eq: 0010}`): `piecewiseLegendreBasis`,
+* Orthogonal projection $P_n$ ((7)--(10)): `piecewiseLegendreBasis`,
   `orthoProjFun`, `orthoProjLInf`, `orthoProjLInf_idem`, `range_orthoProjLInf`,
   `norm_orthoProjLInf_le`, `integral_sub_orthoProjFun_mul_eval`, `exists_orthoProj_error_const`,
   `exists_orthoProjLInf_error_const`.
-* Interpolatory projection $Q_n$ (`\eqref{Eq: 0011}`--`\eqref{Eq: 0012}`): `refNode`, `collocNode`,
-  `nodalPoly`, `interpProjFun`, `interpProjLInf`, `interpProjLInf_eq_of_continuousOn`,
-  `interpProjFun_at_collocNode`, `interpProjLInf_idem`, `range_interpProjLInf`,
-  `norm_interpProjLInf_le`, `sub_interpProjFun_eq_nodalPoly_mul_dividedDiff`,
-  `exists_interpProj_error_const`, `exists_interpProjLInf_error_const`.
+* $L^2([0, 1])$ orthogonal projection setting: `piecewisePolySubspaceL2`,
+  `piecewiseLegendreL2`, `inner_piecewiseLegendreL2`, `orthoProjL2`, `orthoProjL2_idem`,
+  `range_orthoProjL2`, `inner_sub_orthoProjL2_eq_zero`, `norm_orthoProjL2_le_one`,
+  `orthoProjL2_ae_eq_orthoProjLInf`.
 
 ## Formalization notes
 
@@ -53,34 +54,38 @@ noncomputable section
 namespace Papers.arxiv_2602_16191
 
 open MeasureTheory Set Filter TopologicalSpace
-open scoped Real Topology ENNReal Polynomial
+open scoped Real Topology ENNReal Polynomial InnerProductSpace
 
 private abbrev LInf01 :=
   MeasureTheory.Lp ℝ ⊤ (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1))
 
+private abbrev L2_01 :=
+  MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1))
+
 section Partition
 
 /-- Uniform mesh step $h = 1 / n$ on $[0, 1]$. -/
-@[expose] def meshStep (n : ℕ) : ℝ := 1 / (n : ℝ)
+@[expose, nolint defsWithUnderscore] def meshStep (n : ℕ) : ℝ := 1 / (n : ℝ)
 
 /-- Uniform partition grid point $t_j = j / n$. -/
-@[expose] def gridPt (n : ℕ) (j : ℕ) : ℝ := (j : ℝ) / (n : ℝ)
+@[expose, nolint defsWithUnderscore] def gridPt (n : ℕ) (j : ℕ) : ℝ := (j : ℝ) / (n : ℝ)
 
 /-- Closed subinterval $\Delta_j = [t_j, t_{j+1}]$ (0-indexed for $j \in \mathrm{Fin}\, n$). -/
-@[expose] def subInterval (n : ℕ) (j : Fin n) : Set ℝ :=
+@[expose, nolint defsWithUnderscore] def subInterval (n : ℕ) (j : Fin n) : Set ℝ :=
   Set.Icc (gridPt n j.1) (gridPt n (j.1 + 1))
 
 /-- Affine map sending $\Delta_j = [t_j, t_{j+1}]$ onto $[0, 1]$. -/
-@[expose] def affineToUnit (n : ℕ) (j : Fin n) (t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def affineToUnit (n : ℕ) (j : Fin n) (t : ℝ) : ℝ :=
   (t - gridPt n j.1) / meshStep n
 
 /-- Affine map sending $[0, 1]$ onto $\Delta_j = [t_j, t_{j+1}]$. -/
-@[expose] def affineFromUnit (n : ℕ) (j : Fin n) (u : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def affineFromUnit (n : ℕ) (j : Fin n) (u : ℝ) : ℝ :=
   gridPt n j.1 + u * meshStep n
 
 /-- Disjoint partition of $[0, 1]$ into $[t_0, t_1]$ for $j = 0$ and $(t_j, t_{j+1}]$ for
 $j > 0$. -/
-@[expose] def subIntervalPart (n : ℕ) (hn : 1 ≤ n) (j : Fin n) : Set ℝ :=
+@[expose, nolint defsWithUnderscore]
+def subIntervalPart (n : ℕ) (hn : 1 ≤ n) (j : Fin n) : Set ℝ :=
   if j = ⟨0, hn⟩ then Set.Icc (gridPt n j.1) (gridPt n (j.1 + 1))
   else Set.Ioc (gridPt n j.1) (gridPt n (j.1 + 1))
 
@@ -396,6 +401,7 @@ section PiecewisePolySubspace
 
 /-- The space $\mathcal{X}_n \le L^\infty[0, 1]$ of piecewise polynomials of degree at most $2r$
 on the uniform partition $\Delta^{(n)}$. -/
+@[nolint defsWithUnderscore]
 def piecewisePolySubspace (n r : ℕ) (hn : 1 ≤ n) :
     Submodule ℝ (MeasureTheory.Lp ℝ ⊤ (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1))) where
   carrier := { u | ∀ j : Fin n, ∃ p : ℝ[X], p.natDegree ≤ 2 * r ∧
@@ -431,7 +437,8 @@ section OrthogonalProjection
 
 /-- The $L^2([0, 1])$-orthonormal piecewise shifted Legendre basis function $\psi_{j,\eta}$
 supported on the $j$-th subinterval cell. -/
-@[expose] def piecewiseLegendreBasis (n r : ℕ) (hn : 1 ≤ n) (j : Fin n) (η : Fin (2 * r + 1))
+@[expose, nolint defsWithUnderscore]
+def piecewiseLegendreBasis (n r : ℕ) (hn : 1 ≤ n) (j : Fin n) (η : Fin (2 * r + 1))
     (t : ℝ) : ℝ :=
   (subIntervalPart n hn j).indicator
     (fun s ↦ (1 / Real.sqrt (meshStep n)) *
@@ -483,6 +490,7 @@ theorem memLp_piecewiseLegendreBasis (n r : ℕ) (hn : 1 ≤ n) (j : Fin n)
     (.of_forall fun t ↦ (Real.norm_eq_abs _).trans_le (abs_piecewiseLegendreBasis_le n r hn j η t))
 
 /-- The basis element `piecewiseLegendreBasis n r hn j η` as an element of $L^\infty[0, 1]$. -/
+@[nolint defsWithUnderscore]
 def piecewiseLegendreLp (n r : ℕ) (hn : 1 ≤ n) (j : Fin n) (η : Fin (2 * r + 1)) :
     MeasureTheory.Lp ℝ ⊤ (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1)) :=
   (memLp_piecewiseLegendreBasis n r hn j η).toLp (piecewiseLegendreBasis n r hn j η)
@@ -663,8 +671,9 @@ theorem finrank_piecewisePolySubspace (n r : ℕ) (hn : 1 ≤ n) :
   rw [Module.finrank_eq_card_basis (Module.Basis.mk hli hsp),
     Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
 
-/-- Local subinterval orthogonal projection $(P_{n,j} x)(t)$ on $\Delta_j$ (`\eqref{Eq: 007}`). -/
-@[expose] def subOrthoProjFun (n r : ℕ) (hn : 1 ≤ n) (j : Fin n) (x : ℝ → ℝ) (t : ℝ) : ℝ :=
+/-- Local subinterval orthogonal projection $(P_{n,j} x)(t)$ on $\Delta_j$ ((7)). -/
+@[expose, nolint defsWithUnderscore]
+def subOrthoProjFun (n r : ℕ) (hn : 1 ≤ n) (j : Fin n) (x : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∑ η : Fin (2 * r + 1),
     (∫ s in gridPt n j.1..gridPt n (j.1 + 1), x s * piecewiseLegendreBasis n r hn j η s) *
       ((1 / Real.sqrt (meshStep n)) *
@@ -679,8 +688,9 @@ theorem subOrthoProjFun_def (n r : ℕ) (hn : 1 ≤ n) (j : Fin n) (x : ℝ → 
             Polynomial.shiftedLegendreOrthonormal η.1 (affineToUnit n j t)) := rfl
 
 /-- Pointwise representative of the orthogonal projection $(P_n x)(t)$ on $[0, 1]$
-(`\eqref{Eq: 007}`). -/
-@[expose] def orthoProjFun (n r : ℕ) (hn : 1 ≤ n) (x : ℝ → ℝ) (t : ℝ) : ℝ :=
+((7)). -/
+@[expose, nolint defsWithUnderscore]
+def orthoProjFun (n r : ℕ) (hn : 1 ≤ n) (x : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∑ j : Fin n, ∑ η : Fin (2 * r + 1),
     (∫ s in gridPt n j.1..gridPt n (j.1 + 1), x s * piecewiseLegendreBasis n r hn j η s) *
       piecewiseLegendreBasis n r hn j η t
@@ -782,7 +792,8 @@ private lemma norm_orthoProjFun_le (n r : ℕ) (hn : 1 ≤ n) (u : LInf01) {t : 
     Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]; ring
 
 /-- The $L^\infty[0, 1]$ orthogonal projection operator $P_n : L^\infty[0, 1] \toL[\mathbb{R}]
-L^\infty[0, 1]$ onto $\mathcal{X}_n$ (`\eqref{Eq: 007}`). -/
+L^\infty[0, 1]$ onto $\mathcal{X}_n$ ((7)). -/
+@[nolint defsWithUnderscore]
 def orthoProjLInf (n r : ℕ) (hn : 1 ≤ n) :
     MeasureTheory.Lp ℝ ⊤ (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1)) →L[ℝ]
       MeasureTheory.Lp ℝ ⊤ (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1)) :=
@@ -926,7 +937,7 @@ theorem range_orthoProjLInf (n r : ℕ) (hn : 1 ≤ n) :
   le_antisymm (by rintro _ ⟨u, rfl⟩; exact orthoProjLInf_mem_piecewisePolySubspace n r hn u)
     (fun u hu ↦ ⟨u, orthoProjLInf_of_mem_piecewisePolySubspace n r hn hu⟩)
 
-/-- Uniform operator norm bound $\|P_n\| \le 2(2r + 1)^2$ (`\eqref{Eq: 008}`). -/
+/-- Uniform operator norm bound $\|P_n\| \le 2(2r + 1)^2$ ((8)). -/
 theorem norm_orthoProjLInf_le (n r : ℕ) (hn : 1 ≤ n) :
     ‖orthoProjLInf n r hn‖ ≤ 2 * (2 * (r : ℝ) + 1) ^ 2 :=
   LinearMap.mkContinuous_norm_le _ (by positivity) _
@@ -988,7 +999,7 @@ private lemma abs_legendreProj_le_on_Icc (m : ℕ) {g : ℝ → ℝ} {M : ℝ}
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   have hm_nn : (0 : ℝ) ≤ m := Nat.cast_nonneg m; nlinarith [sq_nonneg (m : ℝ)]
 
-/-- Local subinterval Jackson error estimate `\eqref{Eq: 009}` for $P_{n,j} x$ on $\Delta_j$. -/
+/-- Local subinterval Jackson error estimate (9) for $P_{n,j} x$ on $\Delta_j$. -/
 theorem exists_subOrthoProj_error_const (r β : ℕ) (hβ1 : 1 ≤ β) (hβ2 : β ≤ 2 * r + 1) :
     ∃ C₃ > 0, ∀ (n : ℕ) (hn : 1 ≤ n) (x : ℝ → ℝ),
       ContDiffOn ℝ β x (Set.Icc (0 : ℝ) 1) →
@@ -1038,8 +1049,8 @@ theorem exists_subOrthoProj_error_const (r β : ℕ) (hβ1 : 1 ≤ β) (hβ2 : �
     (sSup_iteratedDerivWithin_affineFromUnit_le hn j hx)
     (mul_nonneg (by positivity) hCJ_pos.le)).trans_eq (by ring))
 
-/-- Subinterval-cell and global $[0, 1]$ Jackson error estimates `\eqref{Eq: 009}`
-and `\eqref{Eq: 0010}` for $P_n x$. -/
+/-- Subinterval-cell and global $[0, 1]$ Jackson error estimates (9)
+and (10) for $P_n x$. -/
 theorem exists_orthoProj_error_const (r β : ℕ) (hβ1 : 1 ≤ β) (hβ2 : β ≤ 2 * r + 1) :
     ∃ C₃ > 0, ∀ (n : ℕ) (hn : 1 ≤ n) (x : ℝ → ℝ),
       ContDiffOn ℝ β x (Set.Icc (0 : ℝ) 1) →
@@ -1065,7 +1076,7 @@ theorem exists_orthoProj_error_const (r β : ℕ) (hβ1 : 1 ≤ β) (hβ2 : β �
     (mul_le_mul_of_nonneg_left (sSup_iteratedDerivWithin_subInterval_le hn j hx) hC₃_pos.le)
     (pow_nonneg (meshStep_nonneg n) β))
 
-/-- Global $L^\infty[0, 1]$ operator-space Jackson error bound `\eqref{Eq: 0010}` for $P_n$. -/
+/-- Global $L^\infty[0, 1]$ operator-space Jackson error bound (10) for $P_n$. -/
 theorem exists_orthoProjLInf_error_const (r β : ℕ) (hβ1 : 1 ≤ β) (hβ2 : β ≤ 2 * r + 1) :
     ∃ C₃ > 0, ∀ (n : ℕ) (hn : 1 ≤ n) (x : ℝ → ℝ)
       (_hx : ContDiffOn ℝ β x (Set.Icc (0 : ℝ) 1))
@@ -1083,6 +1094,318 @@ theorem exists_orthoProjLInf_error_const (r β : ℕ) (hβ1 : 1 ≤ β) (hβ2 : 
   rw [Real.norm_eq_abs, hsub, Pi.sub_apply, hx_coe, hp_coe]; exact (hC₃ n hn x hx).2 t ht_mem
 
 end OrthogonalProjection
+
+section L2OrthogonalProjection
+
+private lemma memLp_two_of_memLp_top_Icc {f : ℝ → ℝ}
+    (hf : MeasureTheory.MemLp f ⊤ (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1))) :
+    MeasureTheory.MemLp f 2 (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1)) := by
+  have : IsFiniteMeasure (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1)) :=
+    ⟨by rw [Measure.restrict_apply MeasurableSet.univ, univ_inter, Real.volume_Icc]
+        exact ENNReal.ofReal_lt_top⟩
+  exact hf.mono_exponent le_top
+
+/-- The piecewise polynomial subspace $\mathcal{X}_n \le L^2([0, 1])$ (`SKS-GR-ASR_v3.tex`,
+lines 264, 271). -/
+@[nolint defsWithUnderscore]
+def piecewisePolySubspaceL2 (n r : ℕ) (hn : 1 ≤ n) :
+    Submodule ℝ (MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1))) where
+  carrier := { u | ∀ j : Fin n, ∃ p : ℝ[X], p.natDegree ≤ 2 * r ∧
+    (u : ℝ → ℝ) =ᵐ[MeasureTheory.volume.restrict (Set.Ioo (gridPt n j.1) (gridPt n (j.1 + 1)))]
+      fun t ↦ p.eval t }
+  zero_mem' j := ⟨0, by simp, Filter.Eventually.mono (ae_mono (Measure.restrict_mono
+    ((Ioo_subset_subIntervalPart hn j).trans (subIntervalPart_subset_Icc hn j)) le_rfl)
+    (Lp.coeFn_zero ℝ 2 (volume.restrict (Set.Icc (0 : ℝ) 1)))) fun _ ht ↦ by
+      simpa using ht⟩
+  add_mem' {u v} hu hv j := by
+    obtain ⟨p, hp_deg, hp_ae⟩ := hu j; obtain ⟨q, hq_deg, hq_ae⟩ := hv j
+    refine ⟨p + q, (Polynomial.natDegree_add_le p q).trans (max_le hp_deg hq_deg), ?_⟩
+    filter_upwards [ae_mono (Measure.restrict_mono ((Ioo_subset_subIntervalPart hn j).trans
+      (subIntervalPart_subset_Icc hn j)) le_rfl) (Lp.coeFn_add u v), hp_ae, hq_ae] with t h1 h2 h3
+    rw [h1, Pi.add_apply, h2, h3, Polynomial.eval_add]
+  smul_mem' c {u} hu j := by
+    obtain ⟨p, hp_deg, hp_ae⟩ := hu j
+    refine ⟨Polynomial.C c * p, (Polynomial.natDegree_C_mul_le c p).trans hp_deg, ?_⟩
+    filter_upwards [ae_mono (Measure.restrict_mono ((Ioo_subset_subIntervalPart hn j).trans
+      (subIntervalPart_subset_Icc hn j)) le_rfl) (Lp.coeFn_smul c u), hp_ae] with t h1 h2
+    rw [h1, Pi.smul_apply, smul_eq_mul, h2, Polynomial.eval_mul, Polynomial.eval_C]
+
+/-- The basis element `piecewiseLegendreBasis n r hn j η` as an element of $L^2([0, 1])$. -/
+@[nolint defsWithUnderscore]
+def piecewiseLegendreL2 (n r : ℕ) (hn : 1 ≤ n) (j : Fin n) (η : Fin (2 * r + 1)) :
+    MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1)) :=
+  (memLp_two_of_memLp_top_Icc (memLp_piecewiseLegendreBasis n r hn j η)).toLp
+    (piecewiseLegendreBasis n r hn j η)
+
+private lemma coeFn_sum_smul_toLp_two {α : Type*} [Fintype α] (c : α → ℝ)
+    (g : α → ℝ → ℝ) (hg : ∀ a, MemLp (g a) 2 (volume.restrict (Set.Icc (0 : ℝ) 1))) :
+    (⇑(∑ a : α, c a • (hg a).toLp (g a)) : ℝ → ℝ) =ᵐ[volume.restrict (Set.Icc (0 : ℝ) 1)]
+      fun t ↦ ∑ a : α, c a * g a t := by
+  classical
+  suffices ∀ s : Finset α, (⇑(∑ a ∈ s, c a • (hg a).toLp (g a)) : ℝ → ℝ) =ᵐ[
+      volume.restrict (Set.Icc (0 : ℝ) 1)] fun t ↦ ∑ a ∈ s, c a * g a t from this Finset.univ
+  intro s; induction s using Finset.induction_on with
+  | empty =>
+    simp only [Finset.sum_empty]
+    exact (Lp.coeFn_zero ℝ 2 (volume.restrict (Set.Icc (0 : ℝ) 1))).mono fun _ ht ↦ by
+      simpa using ht
+  | @insert a s ha ih =>
+    simp only [Finset.sum_insert ha]
+    filter_upwards [Lp.coeFn_add (c a • (hg a).toLp (g a)) (∑ i ∈ s, c i • (hg i).toLp (g i)),
+      Lp.coeFn_smul (c a) ((hg a).toLp (g a)), (hg a).coeFn_toLp, ih] with t h1 h2 h3 h4
+    rw [h1, Pi.add_apply, h2, Pi.smul_apply, smul_eq_mul, h3, h4]
+
+private lemma inner_piecewiseLegendreL2_eq_integral (n r : ℕ) (hn : 1 ≤ n)
+    (u : L2_01) (j : Fin n) (η : Fin (2 * r + 1)) :
+    ⟪piecewiseLegendreL2 n r hn j η, u⟫_ℝ =
+      ∫ t in gridPt n j.1..gridPt n (j.1 + 1), u t * piecewiseLegendreBasis n r hn j η t := by
+  rw [L2.inner_def]
+  have h1 : (fun t ↦ ⟪(piecewiseLegendreL2 n r hn j η) t, u t⟫_ℝ) =ᵐ[
+      volume.restrict (Set.Icc (0 : ℝ) 1)]
+      fun t ↦ u t * piecewiseLegendreBasis n r hn j η t := by
+    filter_upwards [(memLp_two_of_memLp_top_Icc
+        (memLp_piecewiseLegendreBasis n r hn j η)).coeFn_toLp] with t ht
+    rw [piecewiseLegendreL2, ht]; rfl
+  rw [integral_congr_ae h1]
+  have hIcc :
+      IntegrableOn (fun t ↦ u t * piecewiseLegendreBasis n r hn j η t) (Set.Icc (0 : ℝ) 1) :=
+    (L2.integrable_inner u (piecewiseLegendreL2 n r hn j η)).congr <| by
+      filter_upwards [(memLp_two_of_memLp_top_Icc
+          (memLp_piecewiseLegendreBasis n r hn j η)).coeFn_toLp] with t ht
+      change ⟪u t, (piecewiseLegendreL2 n r hn j η) t⟫_ℝ = _
+      rw [piecewiseLegendreL2, ht]; change piecewiseLegendreBasis n r hn j η t * u t = _
+      rw [mul_comm]
+  change (∫ t in Set.Icc (0 : ℝ) 1, u t * piecewiseLegendreBasis n r hn j η t) = _
+  rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le zero_le_one]
+  have hsupp : ∀ t, t ∉ subIntervalPart n hn j →
+      u t * piecewiseLegendreBasis n r hn j η t = 0 := fun t ht ↦ by
+    rw [piecewiseLegendreBasis_eq_zero_of_notMem η ht, mul_zero]
+  exact integral_Icc_eq_subInterval_of_support hn j hIcc hsupp
+
+/-- Orthonormality of `{piecewiseLegendreL2}` in $L^2([0, 1])$ (`SKS-GR-ASR_v3.tex`, line 299). -/
+theorem inner_piecewiseLegendreL2 (n r : ℕ) (hn : 1 ≤ n)
+    (j k : Fin n) (η θ : Fin (2 * r + 1)) :
+    ⟪piecewiseLegendreL2 n r hn j η, piecewiseLegendreL2 n r hn k θ⟫_ℝ =
+      if j = k ∧ η = θ then 1 else 0 := by
+  rw [L2.inner_def]
+  have h1 : (fun t ↦ ⟪(piecewiseLegendreL2 n r hn j η) t,
+      (piecewiseLegendreL2 n r hn k θ) t⟫_ℝ) =ᵐ[volume.restrict (Set.Icc (0 : ℝ) 1)]
+      fun t ↦ piecewiseLegendreBasis n r hn j η t * piecewiseLegendreBasis n r hn k θ t := by
+    filter_upwards [(memLp_two_of_memLp_top_Icc
+        (memLp_piecewiseLegendreBasis n r hn j η)).coeFn_toLp,
+      (memLp_two_of_memLp_top_Icc
+        (memLp_piecewiseLegendreBasis n r hn k θ)).coeFn_toLp] with t hj hk
+    change (piecewiseLegendreL2 n r hn k θ) t * (piecewiseLegendreL2 n r hn j η) t = _
+    rw [piecewiseLegendreL2, piecewiseLegendreL2, hj, hk, mul_comm]
+  rw [integral_congr_ae h1]
+  change (∫ t in Set.Icc (0 : ℝ) 1,
+    piecewiseLegendreBasis n r hn j η t * piecewiseLegendreBasis n r hn k θ t) = _
+  rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le zero_le_one]
+  exact integral_piecewiseLegendreBasis_mul n r hn j k η θ
+
+private lemma piecewiseLegendreL2_mem_piecewisePolySubspaceL2 (n r : ℕ) (hn : 1 ≤ n)
+    (j : Fin n) (η : Fin (2 * r + 1)) :
+    piecewiseLegendreL2 n r hn j η ∈ piecewisePolySubspaceL2 n r hn := fun k ↦ by
+  have hsub := (Ioo_subset_subIntervalPart hn k).trans (subIntervalPart_subset_Icc hn k)
+  by_cases hjk : k = j
+  · subst hjk
+    let q : ℝ[X] := Polynomial.C ((1 / Real.sqrt (meshStep n)) * Real.sqrt (2 * (η.1 : ℝ) + 1)) *
+      (Polynomial.legendre η.1).comp
+        (Polynomial.C (2 / meshStep n) * (Polynomial.X - Polynomial.C (gridPt n k.1)) - 1)
+    have hlin : (Polynomial.C (2 / meshStep n) *
+        (Polynomial.X - Polynomial.C (gridPt n k.1)) - 1).natDegree ≤ 1 :=
+      (Polynomial.natDegree_sub_le _ _).trans (max_le ((Polynomial.natDegree_C_mul_le _ _).trans
+        (by rw [Polynomial.natDegree_X_sub_C])) (by simp))
+    refine ⟨q, (Polynomial.natDegree_C_mul_le _ _).trans (Polynomial.natDegree_comp_le.trans
+      (by rw [Polynomial.natDegree_legendre]; exact (Nat.mul_le_mul_left η.1 hlin).trans
+            (by omega))), ?_⟩
+    filter_upwards [ae_mono (Measure.restrict_mono hsub le_rfl)
+      (memLp_two_of_memLp_top_Icc (memLp_piecewiseLegendreBasis n r hn k η)).coeFn_toLp,
+      ae_restrict_mem measurableSet_Ioo] with t ht_coe ht_mem
+    rw [piecewiseLegendreL2, ht_coe, piecewiseLegendreBasis_eq_of_mem_subIntervalPart η
+      (Ioo_subset_subIntervalPart hn k ht_mem), Polynomial.shiftedLegendreOrthonormal_apply]
+    simp only [q, affineToUnit, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_comp,
+      Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_one]
+    rw [show 2 * ((t - gridPt n k.1) / meshStep n) - 1 =
+      2 / meshStep n * (t - gridPt n k.1) - 1 by ring, mul_assoc]
+  · refine ⟨0, by simp, ?_⟩
+    filter_upwards [ae_mono (Measure.restrict_mono hsub le_rfl)
+      (memLp_two_of_memLp_top_Icc (memLp_piecewiseLegendreBasis n r hn j η)).coeFn_toLp,
+      ae_restrict_mem measurableSet_Ioo] with t ht_coe ht_mem
+    rw [piecewiseLegendreL2, ht_coe, piecewiseLegendreBasis_eq_zero_of_notMem η
+      (Set.disjoint_left.mp (pairwiseDisjoint_subIntervalPart hn (Set.mem_univ k)
+        (Set.mem_univ j) hjk) (Ioo_subset_subIntervalPart hn k ht_mem)), Polynomial.eval_zero]
+
+private lemma exists_coeffs_of_mem_piecewisePolySubspaceL2 (n r : ℕ) (hn : 1 ≤ n)
+    {u : L2_01} (hu : u ∈ piecewisePolySubspaceL2 n r hn) :
+    ∃ c : Fin n × Fin (2 * r + 1) → ℝ,
+      u = ∑ p : Fin n × Fin (2 * r + 1), c p • piecewiseLegendreL2 n r hn p.1 p.2 := by
+  classical
+  have h_ex : ∀ j : Fin n, ∃ d : ℕ → ℝ,
+      (u : ℝ → ℝ) =ᵐ[volume.restrict (Set.Ioo (gridPt n j.1) (gridPt n (j.1 + 1)))]
+        fun t ↦ ∑ η : Fin (2 * r + 1),
+          (Real.sqrt (meshStep n) * d η.1) * piecewiseLegendreBasis n r hn j η t := fun j ↦ by
+    obtain ⟨p, hp_deg, hp_ae⟩ := hu j
+    let L : ℝ[X] := Polynomial.C (gridPt n j.1) + Polynomial.C (meshStep n) * Polynomial.X
+    have hL_deg : L.natDegree ≤ 1 := (Polynomial.natDegree_add_le _ _).trans
+      (max_le (by simp) ((Polynomial.natDegree_C_mul_le _ _).trans (by simp)))
+    have hcomp_deg : (p.comp L).natDegree ≤ 2 * r := Polynomial.natDegree_comp_le.trans
+      ((Nat.mul_le_mul_left p.natDegree hL_deg).trans (by omega))
+    obtain ⟨d, hd⟩ := Polynomial.exists_eq_sum_shiftedLegendreOrthonormal
+      (degree_lt_of_natDegree_le hcomp_deg)
+    refine ⟨d, ?_⟩
+    filter_upwards [hp_ae, ae_restrict_mem measurableSet_Ioo] with t ht_ae ht_mem
+    have hev : p.eval t = (p.comp L).eval (affineToUnit n j t) := by
+      simp only [L, Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_C,
+        Polynomial.eval_mul, Polynomial.eval_X, mul_comm (meshStep n)]
+      exact congrArg p.eval (affineFromUnit_affineToUnit hn j t).symm
+    rw [ht_ae, hev, hd, ← Fin.sum_univ_eq_sum_range]
+    refine Finset.sum_congr rfl fun η _ ↦ ?_
+    rw [piecewiseLegendreBasis_eq_of_mem_subIntervalPart η (Ioo_subset_subIntervalPart hn j ht_mem)]
+    have hsq : Real.sqrt (meshStep n) ≠ 0 := (Real.sqrt_pos.mpr (meshStep_pos hn)).ne'
+    field_simp [hsq]
+  choose d hd using h_ex
+  let c : Fin n × Fin (2 * r + 1) → ℝ := fun p ↦ Real.sqrt (meshStep n) * d p.1 p.2.1
+  refine ⟨c, Lp.ext_iff.mpr (ae_eq_Icc_of_forall_Ioo hn fun j ↦ ?_)⟩
+  filter_upwards [hd j, ae_mono (Measure.restrict_mono
+      ((Ioo_subset_subIntervalPart hn j).trans (subIntervalPart_subset_Icc hn j)) le_rfl)
+      (coeFn_sum_smul_toLp_two c (fun p ↦ piecewiseLegendreBasis n r hn p.1 p.2)
+        (fun p ↦ memLp_two_of_memLp_top_Icc (memLp_piecewiseLegendreBasis n r hn p.1 p.2))),
+    ae_restrict_mem measurableSet_Ioo] with t ht_u ht_sum ht_mem
+  simp only [piecewiseLegendreL2]; rw [ht_sum, ht_u, Fintype.sum_prod_type]
+  exact (sum_subIntervalPart_eq_single hn j (Ioo_subset_subIntervalPart hn j ht_mem)
+    (fun k ↦ ∑ η : Fin (2 * r + 1), c (k, η) * piecewiseLegendreBasis n r hn k η t)
+    (fun k hnot ↦ Finset.sum_eq_zero fun η _ ↦ by
+      rw [piecewiseLegendreBasis_eq_zero_of_notMem η hnot, mul_zero])).symm
+
+/-- The $L^2([0, 1])$-orthogonal projection $P_n : L^2([0, 1]) \toL[\mathbb{R}] L^2([0, 1])$
+onto $\mathcal{X}_n$ (`SKS-GR-ASR_v3.tex`, lines 266, 271--315). -/
+@[nolint defsWithUnderscore]
+def orthoProjL2 (n r : ℕ) (hn : 1 ≤ n) :
+    MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1)) →L[ℝ]
+      MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1)) :=
+  ∑ j : Fin n, ∑ η : Fin (2 * r + 1),
+    (innerSL ℝ (piecewiseLegendreL2 n r hn j η)).smulRight (piecewiseLegendreL2 n r hn j η)
+
+theorem orthoProjL2_apply (n r : ℕ) (hn : 1 ≤ n)
+    (u : MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1))) :
+    orthoProjL2 n r hn u =
+      ∑ j : Fin n, ∑ η : Fin (2 * r + 1),
+        ⟪piecewiseLegendreL2 n r hn j η, u⟫_ℝ • piecewiseLegendreL2 n r hn j η := by
+  simp only [orthoProjL2, sum_apply, ContinuousLinearMap.smulRight_apply]
+  rfl
+
+private lemma orthoProjL2_mem_piecewisePolySubspaceL2 (n r : ℕ) (hn : 1 ≤ n) (u : L2_01) :
+    orthoProjL2 n r hn u ∈ piecewisePolySubspaceL2 n r hn := by
+  rw [orthoProjL2_apply]
+  exact Submodule.sum_mem _ fun j _ ↦ Submodule.sum_mem _ fun η _ ↦
+    Submodule.smul_mem _ _ (piecewiseLegendreL2_mem_piecewisePolySubspaceL2 n r hn j η)
+
+private lemma orthoProjL2_of_mem_piecewisePolySubspaceL2 (n r : ℕ) (hn : 1 ≤ n)
+    {u : L2_01} (hu : u ∈ piecewisePolySubspaceL2 n r hn) : orthoProjL2 n r hn u = u := by
+  classical
+  have hbasis (k : Fin n) (θ : Fin (2 * r + 1)) :
+      orthoProjL2 n r hn (piecewiseLegendreL2 n r hn k θ) = piecewiseLegendreL2 n r hn k θ := by
+    rw [orthoProjL2_apply]
+    simp_rw [inner_piecewiseLegendreL2]
+    rw [Finset.sum_eq_single k
+        (fun j _ hjk ↦ Finset.sum_eq_zero fun η _ ↦ by
+          simp only [hjk, false_and, ↓reduceIte, zero_smul])
+        (fun hk ↦ absurd (Finset.mem_univ k) hk),
+      Finset.sum_eq_single θ
+        (fun η _ hηθ ↦ by
+          simp only [hηθ, and_false, ↓reduceIte, zero_smul])
+        (fun hθ ↦ absurd (Finset.mem_univ θ) hθ)]
+    simp
+  obtain ⟨c, hc⟩ := exists_coeffs_of_mem_piecewisePolySubspaceL2 n r hn hu
+  rw [hc, map_sum]; exact Finset.sum_congr rfl fun p _ ↦ by rw [map_smul, hbasis]
+
+/-- Idempotence $P_n^2 = P_n$ of the $L^2([0, 1])$ orthogonal projection. -/
+theorem orthoProjL2_idem (n r : ℕ) (hn : 1 ≤ n) :
+    orthoProjL2 n r hn * orthoProjL2 n r hn = orthoProjL2 n r hn :=
+  ContinuousLinearMap.ext fun u ↦ orthoProjL2_of_mem_piecewisePolySubspaceL2 n r hn
+    (orthoProjL2_mem_piecewisePolySubspaceL2 n r hn u)
+
+/-- Range identification $\mathcal{R}(P_n) = \mathcal{X}_n$ in $L^2([0, 1])$. -/
+theorem range_orthoProjL2 (n r : ℕ) (hn : 1 ≤ n) :
+    LinearMap.range (orthoProjL2 n r hn).toLinearMap = piecewisePolySubspaceL2 n r hn :=
+  le_antisymm (by rintro _ ⟨u, rfl⟩; exact orthoProjL2_mem_piecewisePolySubspaceL2 n r hn u)
+    (fun u hu ↦ ⟨u, orthoProjL2_of_mem_piecewisePolySubspaceL2 n r hn hu⟩)
+
+/-- $L^2([0, 1])$ orthogonality $\langle u - P_n u, v \rangle = 0$ for all $v \in \mathcal{X}_n$. -/
+theorem inner_sub_orthoProjL2_eq_zero (n r : ℕ) (hn : 1 ≤ n)
+    (u : MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1)))
+    {v : MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1))}
+    (hv : v ∈ piecewisePolySubspaceL2 n r hn) :
+    ⟪u - orthoProjL2 n r hn u, v⟫_ℝ = 0 := by
+  classical
+  have hbasis (k : Fin n) (θ : Fin (2 * r + 1)) :
+      ⟪u - orthoProjL2 n r hn u, piecewiseLegendreL2 n r hn k θ⟫_ℝ = 0 := by
+    rw [inner_sub_left, orthoProjL2_apply, sum_inner]
+    simp_rw [sum_inner, real_inner_smul_left, inner_piecewiseLegendreL2]
+    have hsum :
+        (∑ j : Fin n, ∑ η : Fin (2 * r + 1),
+          ⟪piecewiseLegendreL2 n r hn j η, u⟫_ℝ * (if j = k ∧ η = θ then 1 else 0)) =
+        ⟪piecewiseLegendreL2 n r hn k θ, u⟫_ℝ := by
+      rw [Finset.sum_eq_single k (fun j _ hjk ↦ Finset.sum_eq_zero fun η _ ↦ by simp [hjk])
+        (fun hk ↦ absurd (Finset.mem_univ k) hk),
+        Finset.sum_eq_single θ (fun η _ hηθ ↦ by simp [hηθ])
+          (fun hθ ↦ absurd (Finset.mem_univ θ) hθ)]
+      simp
+    rw [hsum, real_inner_comm u, sub_self]
+  obtain ⟨c, hc⟩ := exists_coeffs_of_mem_piecewisePolySubspaceL2 n r hn hv
+  rw [hc, inner_sum]
+  exact Finset.sum_eq_zero fun p _ ↦ by rw [real_inner_smul_right, hbasis, mul_zero]
+
+/-- Contraction bound $\|P_n\|_{L^2 \to L^2} \le 1$. -/
+theorem norm_orthoProjL2_le_one (n r : ℕ) (hn : 1 ≤ n) :
+    ‖orthoProjL2 n r hn‖ ≤ 1 := by
+  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u ↦ ?_
+  rw [one_mul]
+  have horth : ⟪u - orthoProjL2 n r hn u, orthoProjL2 n r hn u⟫_ℝ = 0 :=
+    inner_sub_orthoProjL2_eq_zero n r hn u (orthoProjL2_mem_piecewisePolySubspaceL2 n r hn u)
+  have hpyth : ‖u - orthoProjL2 n r hn u‖ ^ 2 + ‖orthoProjL2 n r hn u‖ ^ 2 = ‖u‖ ^ 2 := by
+    have h := norm_add_sq_real (u - orthoProjL2 n r hn u) (orthoProjL2 n r hn u)
+    rw [sub_add_cancel, horth, mul_zero, add_zero] at h
+    exact h.symm
+  have hsq : ‖orthoProjL2 n r hn u‖ ^ 2 ≤ ‖u‖ ^ 2 := by
+    linarith [sq_nonneg ‖u - orthoProjL2 n r hn u‖]
+  exact le_of_sq_le_sq hsq (norm_nonneg u)
+
+/-- Compatibility between $L^2([0, 1])$ and $L^\infty([0, 1])$ orthogonal projections:
+`(orthoProjL2 n r hn u₂)` agrees a.e. with `(orthoProjLInf n r hn u_∞)` whenever `u₂ = u_∞` a.e.
+(`SKS-GR-ASR_v3.tex`, line 266). -/
+theorem orthoProjL2_ae_eq_orthoProjLInf (n r : ℕ) (hn : 1 ≤ n)
+    {u_inf : MeasureTheory.Lp ℝ ⊤ (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1))}
+    {u_l2 : MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1))}
+    (hae : (u_l2 : ℝ → ℝ) =ᵐ[MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1)]
+      (u_inf : ℝ → ℝ)) :
+    (orthoProjL2 n r hn u_l2 : ℝ → ℝ) =ᵐ[MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1)]
+      (orthoProjLInf n r hn u_inf : ℝ → ℝ) := by
+  let c : Fin n × Fin (2 * r + 1) → ℝ := fun p ↦
+    ∫ t in gridPt n p.1.1..gridPt n (p.1.1 + 1),
+      (u_inf : ℝ → ℝ) t * piecewiseLegendreBasis n r hn p.1 p.2 t
+  have hc_eq (j : Fin n) (η : Fin (2 * r + 1)) :
+      ⟪piecewiseLegendreL2 n r hn j η, u_l2⟫_ℝ = c (j, η) := by
+    rw [inner_piecewiseLegendreL2_eq_integral]
+    refine intervalIntegral.integral_congr_ae ?_
+    exact (ae_uIoc_eq_of_Icc hn j hae).mono fun t ht hmem ↦ by rw [ht hmem]
+  have h2_ae : (orthoProjL2 n r hn u_l2 : ℝ → ℝ) =ᵐ[volume.restrict (Set.Icc (0 : ℝ) 1)]
+      fun t ↦ ∑ p : Fin n × Fin (2 * r + 1), c p * piecewiseLegendreBasis n r hn p.1 p.2 t := by
+    have hsum : orthoProjL2 n r hn u_l2 =
+        ∑ p : Fin n × Fin (2 * r + 1), c p • piecewiseLegendreL2 n r hn p.1 p.2 := by
+      rw [orthoProjL2_apply, Fintype.sum_prod_type]
+      exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun η _ ↦ by rw [hc_eq j η]
+    rw [hsum]
+    exact coeFn_sum_smul_toLp_two c (fun p ↦ piecewiseLegendreBasis n r hn p.1 p.2)
+      (fun p ↦ memLp_two_of_memLp_top_Icc (memLp_piecewiseLegendreBasis n r hn p.1 p.2))
+  have hinf_ae : (orthoProjLInf n r hn u_inf : ℝ → ℝ) =ᵐ[volume.restrict (Set.Icc (0 : ℝ) 1)]
+      fun t ↦ ∑ p : Fin n × Fin (2 * r + 1), c p * piecewiseLegendreBasis n r hn p.1 p.2 t := by
+    filter_upwards [orthoProjLInf_ae_eq_orthoProjFun n r hn u_inf] with t ht
+    rw [ht, orthoProjFun, Fintype.sum_prod_type]
+  exact h2_ae.trans hinf_ae.symm
+
+end L2OrthogonalProjection
 
 
 end Papers.arxiv_2602_16191

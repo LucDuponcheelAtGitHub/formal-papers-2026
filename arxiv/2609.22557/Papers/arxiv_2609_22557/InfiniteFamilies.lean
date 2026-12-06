@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Infinite Families of Maximal Canonical Trigonal Curves (Proposition 3.8)
 
-Formalization of Proposition 3.8 (`\label{cor:infinitefamilies}`, Section 3.5 of Hilario, Salomão,
+Formalization of Proposition 3.8 (Section 3.5 of Hilario, Salomão,
 and Martins, `arXiv:2609.22557v3`): for every integer `g ≥ 4` and every prime
 `p ≡ -1 [ZMOD 2g + 1]`, over `k = GaloisField p 2` (`𝔽_{p²}`), the Rosa–Stöhr cone construction
 applied to Tafazolian's maximal hyperelliptic curve `C̃_p : y² = x^{2g+1} + 1` produces a maximal

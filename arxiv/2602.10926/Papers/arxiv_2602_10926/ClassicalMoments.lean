@@ -46,15 +46,15 @@ proved under standard Lean axioms.
 
 * `2026-02-10_MomenteOperators.tex` (`arXiv:2602.10926v1`,
   Ch. 2, §2.3, lines 1053–1202 and 1326–1360):
-  `\label{thm:stieltjesMP}`, `\label{thm:hamburgerMP}`, `\label{thm:hausdorffMP}`,
-  `\label{eq:posKdfn}`, `\label{thm:haviland}`, `\label{thm:svenco}`.
+  Stieltjes' Theorem 22, Hamburger's Theorem 23, Hausdorff's Theorem 24,
+  Eq. (4), Haviland's Theorem 25, Švenco's Theorem (L1329).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_10926
 
@@ -65,16 +65,18 @@ section RieszFunctionals
 
 /-- The positivity cone $\mathrm{Pos}(K) := \{p \in \mathbb{R}[X] \mid \forall x \in K,\,
 p(x) \ge 0\}$ of univariate real polynomials nonnegative on $K \subseteq \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def uniPosCone (K : Set ℝ) : Set ℝ[X] := {p | ∀ x ∈ K, 0 ≤ p.eval x}
 
-theorem uniPosCone_def (K : Set ℝ) : uniPosCone K = {p | ∀ x ∈ K, 0 ≤ p.eval x} := rfl
+theorem uniPosCone_def (K : Set ℝ) : uniPosCone K = {p | ∀ x ∈ K, 0 ≤ p.eval x} := by rfl
 
 @[simp, grind =]
 theorem mem_uniPosCone_iff {K : Set ℝ} {p : ℝ[X]} :
-    p ∈ uniPosCone K ↔ ∀ x ∈ K, 0 ≤ p.eval x := Iff.rfl
+    p ∈ uniPosCone K ↔ ∀ x ∈ K, 0 ≤ p.eval x := by exact Iff.rfl
 
 /-- Scalar-polymorphic multivariate Riesz linear functional
 $L_s : \mathbb{K}[X_1, \dots, X_n] \to \mathbb{K}$ sending $X^\alpha$ to $s_\alpha$. -/
+@[nolint defsWithUnderscore]
 noncomputable def polyRieszFunctional {n : ℕ} (𝕜 : Type*) [CommSemiring 𝕜]
     (s : (Fin n →₀ ℕ) → 𝕜) : MvPolynomial (Fin n) 𝕜 →ₗ[𝕜] 𝕜 where
   toFun p := ∑ α ∈ p.support, p.coeff α * s α
@@ -100,7 +102,7 @@ noncomputable def polyRieszFunctional {n : ℕ} (𝕜 : Type*) [CommSemiring �
 
 theorem polyRieszFunctional_def {n : ℕ} (𝕜 : Type*) [CommSemiring 𝕜]
     (s : (Fin n →₀ ℕ) → 𝕜) (p : MvPolynomial (Fin n) 𝕜) :
-    polyRieszFunctional 𝕜 s p = ∑ α ∈ p.support, p.coeff α * s α := rfl
+    polyRieszFunctional 𝕜 s p = ∑ α ∈ p.support, p.coeff α * s α := by rfl
 
 @[simp, grind =]
 theorem polyRieszFunctional_monomial {n : ℕ} {𝕜 : Type*} [CommSemiring 𝕜]
@@ -134,15 +136,16 @@ theorem continuous_polyRieszFunctional_eval {n : ℕ} {𝕜 : Type*} [CommSemiri
 
 /-- Canonical real multivariate Riesz linear functional
 $L_s : \mathbb{R}[X_1, \dots, X_n] \to \mathbb{R}$ sending $X^\alpha$ to $s_\alpha$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mvRieszFunctional {n : ℕ} (s : (Fin n →₀ ℕ) → ℝ) :
     MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ :=
   polyRieszFunctional ℝ s
 
 theorem mvRieszFunctional_def {n : ℕ} (s : (Fin n →₀ ℕ) → ℝ) (p : MvPolynomial (Fin n) ℝ) :
-    mvRieszFunctional s p = ∑ α ∈ p.support, p.coeff α * s α := rfl
+    mvRieszFunctional s p = ∑ α ∈ p.support, p.coeff α * s α := by rfl
 
 theorem mvRieszFunctional_eq_polyRieszFunctional {n : ℕ} (s : (Fin n →₀ ℕ) → ℝ) :
-    mvRieszFunctional s = polyRieszFunctional ℝ s := rfl
+    mvRieszFunctional s = polyRieszFunctional ℝ s := by rfl
 
 @[simp, grind =]
 theorem mvRieszFunctional_monomial {n : ℕ} (s : (Fin n →₀ ℕ) → ℝ) (α : Fin n →₀ ℕ) (c : ℝ) :
@@ -163,16 +166,17 @@ theorem continuous_mvRieszFunctional_eval {n : ℕ} (p : MvPolynomial (Fin n) �
 
 /-- Complex multivariate Riesz linear functional
 $L_s : \mathbb{C}[X_1, \dots, X_n] \to \mathbb{C}$ sending $X^\alpha$ to $s_\alpha$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mvRieszFunctionalComplex {n : ℕ} (s : (Fin n →₀ ℕ) → ℂ) :
     MvPolynomial (Fin n) ℂ →ₗ[ℂ] ℂ :=
   polyRieszFunctional ℂ s
 
 theorem mvRieszFunctionalComplex_def {n : ℕ} (s : (Fin n →₀ ℕ) → ℂ)
     (p : MvPolynomial (Fin n) ℂ) :
-    mvRieszFunctionalComplex s p = ∑ α ∈ p.support, p.coeff α * s α := rfl
+    mvRieszFunctionalComplex s p = ∑ α ∈ p.support, p.coeff α * s α := by rfl
 
 theorem mvRieszFunctionalComplex_eq_polyRieszFunctional {n : ℕ} (s : (Fin n →₀ ℕ) → ℂ) :
-    mvRieszFunctionalComplex s = polyRieszFunctional ℂ s := rfl
+    mvRieszFunctionalComplex s = polyRieszFunctional ℂ s := by rfl
 
 @[simp, grind =]
 theorem mvRieszFunctionalComplex_monomial {n : ℕ} (s : (Fin n →₀ ℕ) → ℂ) (α : Fin n →₀ ℕ)
@@ -199,19 +203,20 @@ section MultivariateHaviland
 /-- A real sequence $s : (\mathrm{Fin}\,n \to_0 \mathbb{N}) \to \mathbb{R}$ is a *$K$-moment
 sequence* on $K \subseteq \mathbb{R}^n$ if its Riesz functional `mvRieszFunctional s` admits a
 $K$-representing moment measure. -/
+@[expose, nolint defsWithUnderscore]
 def IsMvMomentSeq {n : ℕ} (K : Set (Fin n → ℝ)) (s : (Fin n →₀ ℕ) → ℝ) : Prop :=
   ∃ μ : Measure (Fin n → ℝ), ProbabilityTheory.IsMvMomentMeasure (mvRieszFunctional s) K μ
 
 theorem isMvMomentSeq_def {n : ℕ} (K : Set (Fin n → ℝ)) (s : (Fin n →₀ ℕ) → ℝ) :
     IsMvMomentSeq K s =
       (∃ μ : Measure (Fin n → ℝ),
-        ProbabilityTheory.IsMvMomentMeasure (mvRieszFunctional s) K μ) := rfl
+        ProbabilityTheory.IsMvMomentMeasure (mvRieszFunctional s) K μ) := by rfl
 
 @[simp, grind =]
 theorem isMvMomentSeq_iff {n : ℕ} {K : Set (Fin n → ℝ)} {s : (Fin n →₀ ℕ) → ℝ} :
     IsMvMomentSeq K s ↔
       ∃ μ : Measure (Fin n → ℝ),
-        ProbabilityTheory.IsMvMomentMeasure (mvRieszFunctional s) K μ := Iff.rfl
+        ProbabilityTheory.IsMvMomentMeasure (mvRieszFunctional s) K μ := by exact Iff.rfl
 
 private lemma integral_mvPoly_eq_mvRieszFunctional {n : ℕ} {μ : Measure (Fin n → ℝ)}
     {s : (Fin n →₀ ℕ) → ℝ}
@@ -321,20 +326,20 @@ section UnivariateMomentProblems
 /-- A real sequence $s : \mathbb{N} \to \mathbb{R}$ is a univariate *$K$-moment sequence* for
 $K \subseteq \mathbb{R}$ if there exists a regular finite Borel measure $\mu$ on $\mathbb{R}$
 supported on $K$ ($\mu(K^c) = 0$) whose $n$-th moment equals $s_n$ for every $n \in \mathbb{N}$. -/
-def IsUniMomentSeq (K : Set ℝ) (s : ℕ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsUniMomentSeq (K : Set ℝ) (s : ℕ → ℝ) : Prop :=
   ∃ μ : Measure ℝ, μ.Regular ∧ IsFiniteMeasure μ ∧ μ Kᶜ = 0 ∧
     ∀ n : ℕ, Integrable (fun x : ℝ ↦ x ^ n) μ ∧ ∫ x : ℝ, x ^ n ∂μ = s n
 
 theorem isUniMomentSeq_def (K : Set ℝ) (s : ℕ → ℝ) :
     IsUniMomentSeq K s =
       (∃ μ : Measure ℝ, μ.Regular ∧ IsFiniteMeasure μ ∧ μ Kᶜ = 0 ∧
-        ∀ n : ℕ, Integrable (fun x : ℝ ↦ x ^ n) μ ∧ ∫ x : ℝ, x ^ n ∂μ = s n) := rfl
+        ∀ n : ℕ, Integrable (fun x : ℝ ↦ x ^ n) μ ∧ ∫ x : ℝ, x ^ n ∂μ = s n) := by rfl
 
 @[simp, grind =]
 theorem isUniMomentSeq_iff (K : Set ℝ) (s : ℕ → ℝ) :
     IsUniMomentSeq K s ↔
       ∃ μ : Measure ℝ, μ.Regular ∧ IsFiniteMeasure μ ∧ μ Kᶜ = 0 ∧
-        ∀ n : ℕ, Integrable (fun x : ℝ ↦ x ^ n) μ ∧ ∫ x : ℝ, x ^ n ∂μ = s n := Iff.rfl
+        ∀ n : ℕ, Integrable (fun x : ℝ ↦ x ^ n) μ ∧ ∫ x : ℝ, x ^ n ∂μ = s n := by exact Iff.rfl
 
 /-- Regularity and finiteness of a univariate representing measure follow automatically from
 integrability of $x^0 = 1$. -/

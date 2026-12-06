@@ -1,10 +1,10 @@
 module
 
 public import Mathlib.MeasureTheory.MeasurableSpace.Basic
-public import Mathlib.Order.Sublocale
 public import Mathlib.Order.UpperLower.Basic
+public import Mathlib.Topology.Clopen
 public import Mathlib.Topology.InductiveDimension.Classes
-public import Mathlib.Topology.Sets.Closeds
+public import PaperLib.Order.Frame.Nucleus
 public import PaperLib.Order.Heyting.Semilattice
 public import Papers.arxiv_2608_06285.Basic
 
@@ -26,10 +26,14 @@ This module formalizes the canonical examples and categorical embeddings in Sect
 - `B0Space.ofZeroDimTop`, `BasicContinuousMap.ofContinuous`, `B0Space.ofClosureSystem`,
   `isBasicContinuous_ofClosureSystem_iff`, `BasicContinuousMap.ofClosureContinuous`,
   `B0Space.ofMeasurableSpace`, `isBasicContinuous_ofMeasurableSpace_iff`,
-  `BasicContinuousMap.ofMeasurable`, `B0Space.ofPreorder`,
-  `isBasicContinuous_ofPreorder_iff`, `BasicContinuousMap.ofMonotone`,
+  `B0Space.ofPreorder`, `isBasicContinuous_ofPreorder_iff`, `BasicContinuousMap.ofMonotone`,
   `BasicContinuousMap.ofRightAdjoint`: embeddings of zero-dimensional topological spaces,
   grounded closure spaces, measurable spaces, and preorders into `B0ds`.
+- `exists_closureSystem_not_b0Space_of_not_empty_mem`,
+  `exists_basicContinuous_ofPreorder_not_rightAdjoint`,
+  `exists_basicContinuous_ofGenerated_not_rightAdjoint`: counterexamples witnessing the necessity
+  of `∅ ∈ 𝒞` in Example 3.7(2) and the non-fullness of poset/right-adjoint embeddings in
+  Example 3.7(3).
 
 ## Source correspondence
 
@@ -46,14 +50,30 @@ This module formalizes the canonical examples and categorical embeddings in Sect
       `B0Space.ofMeasurableSpace`, `isBasicContinuous_ofMeasurableSpace_iff`,
       `BasicContinuousMap.ofMeasurable`, `B0Space.ofPreorder`,
       `isBasicContinuous_ofPreorder_iff`, `BasicContinuousMap.ofMonotone`,
-      `BasicContinuousMap.ofRightAdjoint`.
+      `BasicContinuousMap.ofRightAdjoint`, `exists_closureSystem_not_b0Space_of_not_empty_mem`,
+      `exists_basicContinuous_ofPreorder_not_rightAdjoint`,
+      `exists_basicContinuous_ofGenerated_not_rightAdjoint`.
 
 ## Formalization Notes
 
-None.
+- **Example 3.7(2) (`Basic_Zero_Spaces.tex:548-550`)**: `B0Space.ofClosureSystem` invokes
+  Proposition 3.6 (`B0Space.ofGenerated`, `Basic_Zero_Spaces.tex:536-540`), which requires
+  `∅ ∈ 𝒞`. Accordingly `B0Space.ofClosureSystem`, `isBasicContinuous_ofClosureSystem_iff`, and
+  `BasicContinuousMap.ofClosureContinuous` carry the explicit groundedness hypothesis `∅ ∈ 𝒞`.
+  The counterexample `exists_closureSystem_not_b0Space_of_not_empty_mem` shows this hypothesis is
+  mathematically necessary: without `∅ ∈ 𝒞`, the generated closure system
+  `Ω ℧^𝔣 {C ∪ Dᶜ | C, D ∈ 𝒞}` need not supply complements for elements of `𝒞`.
+- **Example 3.7(3) (`Basic_Zero_Spaces.tex:552-555`)**: `B0Space.ofPreorder` equips a preorder
+  with all upper sets `{s | IsUpperSet s}` as closed domains, yielding a full embedding of
+  preorders/posets and **monotone** maps (`isBasicContinuous_ofPreorder_iff`,
+  `BasicContinuousMap.ofMonotone`), while `BasicContinuousMap.ofRightAdjoint` embeds right adjoint
+  maps faithfully but not fully (`exists_basicContinuous_ofPreorder_not_rightAdjoint`). Moreover,
+  `exists_basicContinuous_ofGenerated_not_rightAdjoint` shows that no Proposition 3.6 construction
+  can embed posets and right adjoint maps fully into `B0ds`, since every constant map is basic
+  continuous by Proposition 3.5.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_06285
 
@@ -79,7 +99,7 @@ abbrev sublocaleClosureSystem (L : Type u) [Order.Frame L] : Order.ClosureSystem
           exact U.himp_mem (hb _ hTS)), rfl⟩)
 
 /-- Canonical order isomorphism between `Sublocale L` and `sublocaleClosureSystem L`. -/
-noncomputable def sublocaleOrderIso (L : Type u) [Order.Frame L] :
+@[expose] noncomputable def sublocaleOrderIso (L : Type u) [Order.Frame L] :
     Sublocale L ≃o sublocaleClosureSystem L where
   toFun T := ⟨(T : Set L), Set.mem_range.mpr ⟨T, rfl⟩⟩
   invFun A := (Set.mem_range.mp A.2).choose
@@ -88,51 +108,10 @@ noncomputable def sublocaleOrderIso (L : Type u) [Order.Frame L] :
   right_inv A := Subtype.ext (Set.mem_range.mp A.2).choose_spec
   map_rel_iff' := Iff.rfl
 
-/-- The closed sublocale `𝔠 a` associated to an element `a` of a frame `L`. -/
-def closedSublocale {L : Type u} [Order.Frame L] (a : L) : Sublocale L where
-  carrier := HeytingSemilattice.closedSet a
-  sInf_mem' _ hs := le_sInf fun _ hx ↦ hs hx
-  himp_mem' _ _ hb := hb.trans HeytingSemilattice.le_himp
-
-/-- The open sublocale `𝔬 a` associated to an element `a` of a frame `L`. -/
-def openSublocale {L : Type u} [Order.Frame L] (a : L) : Sublocale L where
-  carrier := HeytingSemilattice.openSet a
-  sInf_mem' _ hs := by
-    rw [HeytingSemilattice.mem_openSet_iff]
-    refine le_antisymm ?_ HeytingSemilattice.le_himp
-    refine le_sInf fun x hx ↦ ?_
-    rw [← HeytingSemilattice.mem_openSet_iff.mp (hs hx)]
-    exact HeytingSemilattice.himp_le_himp_left (sInf_le hx)
-  himp_mem' _ _ hx := by
-    rw [HeytingSemilattice.mem_openSet_iff] at hx ⊢
-    rw [HeytingSemilattice.himp_himp_comm, hx]
-
-lemma isCompl_closedSublocale_openSublocale {L : Type u} [Order.Frame L] (a : L) :
-    IsCompl (closedSublocale a) (openSublocale a) := by
-  rw [isCompl_iff, disjoint_iff, codisjoint_iff]
-  refine ⟨le_antisymm ?_ bot_le, le_antisymm le_top ?_⟩
-  · have hcompl := HeytingSemilattice.isCompl_closedIdeal_openIdeal a
-    intro x hx
-    have h1 : x ∈ HeytingSemilattice.closedSet a :=
-      (inf_le_left : closedSublocale a ⊓ openSublocale a ≤ closedSublocale a) hx
-    have h2 : x ∈ HeytingSemilattice.openSet a :=
-      (inf_le_right : closedSublocale a ⊓ openSublocale a ≤ openSublocale a) hx
-    have hmem : x ∈ HeytingSemilattice.closedIdeal a ⊓ HeytingSemilattice.openIdeal a :=
-      HeytingSemilattice.Ideal.mem_inf.mpr ⟨h1, h2⟩
-    rw [hcompl.inf_eq_bot, HeytingSemilattice.Ideal.mem_bot_iff] at hmem
-    subst hmem; exact Sublocale.top_mem
-  · intro x _
-    have h1 : (a ⇨ x) ⇨ x ∈ closedSublocale a := HeytingSemilattice.le_himp_himp_self a x
-    have h2 : a ⇨ x ∈ openSublocale a := ⟨x, rfl⟩
-    have hinf := (closedSublocale a ⊔ openSublocale a).inf_mem
-      ((le_sup_left : closedSublocale a ≤ closedSublocale a ⊔ openSublocale a) h1)
-      ((le_sup_right : openSublocale a ≤ closedSublocale a ⊔ openSublocale a) h2)
-    rwa [HeytingSemilattice.himp_himp_inf_himp] at hinf
-
 lemma sublocale_basis_generates {L : Type u} [Order.Frame L] (S : Sublocale L) :
     (S : Set L) = ⋂₀ {W : Set L | ∃ a b : L,
-      W = ((closedSublocale a ⊔ openSublocale b : Sublocale L) : Set L) ∧
-        S ≤ closedSublocale a ⊔ openSublocale b} := by
+      W = ((Sublocale.closedSublocale a ⊔ Sublocale.openSublocale b : Sublocale L) : Set L) ∧
+        S ≤ Sublocale.closedSublocale a ⊔ Sublocale.openSublocale b} := by
   apply Set.Subset.antisymm
   · refine Set.subset_sInter ?_; rintro _ ⟨a, b, rfl, hle⟩; exact hle
   · intro x hx
@@ -142,16 +121,20 @@ lemma sublocale_basis_generates {L : Type u} [Order.Frame L] (S : Sublocale L) :
     have haS : a ∈ S := by
       have : a ∈ Set.range S.toNucleus := ⟨x, rfl⟩
       rwa [Sublocale.range_toNucleus] at this
-    have hle : S ≤ closedSublocale a ⊔ openSublocale x := by
+    have hle : S ≤ Sublocale.closedSublocale a ⊔ Sublocale.openSublocale x := by
       intro s hs
-      have h1 : (x ⇨ s) ⇨ s ∈ closedSublocale a :=
-        sInf_le ⟨⟨(x ⇨ s) ⇨ s, S.himp_mem hs⟩, HeytingSemilattice.le_himp_himp_self x s, rfl⟩
-      have h2 : x ⇨ s ∈ openSublocale x := ⟨s, rfl⟩
-      have hinf := (closedSublocale a ⊔ openSublocale x).inf_mem
-        ((le_sup_left : closedSublocale a ≤ closedSublocale a ⊔ openSublocale x) h1)
-        ((le_sup_right : openSublocale x ≤ closedSublocale a ⊔ openSublocale x) h2)
+      have h1 : (x ⇨ s) ⇨ s ∈ Sublocale.closedSublocale a :=
+        Sublocale.mem_closedSublocale_iff.mpr
+          (sInf_le ⟨⟨(x ⇨ s) ⇨ s, S.himp_mem hs⟩, HeytingSemilattice.le_himp_himp_self x s, rfl⟩)
+      have h2 : x ⇨ s ∈ Sublocale.openSublocale x := ⟨s, rfl⟩
+      have hinf := (Sublocale.closedSublocale a ⊔ Sublocale.openSublocale x).inf_mem
+        ((le_sup_left :
+          Sublocale.closedSublocale a ≤ Sublocale.closedSublocale a ⊔ Sublocale.openSublocale x) h1)
+        ((le_sup_right :
+          Sublocale.openSublocale x ≤ Sublocale.closedSublocale a ⊔ Sublocale.openSublocale x) h2)
       rwa [HeytingSemilattice.himp_himp_inf_himp] at hinf
-    have hxW : x ∈ ((closedSublocale a ⊔ openSublocale x : Sublocale L) : Set L) :=
+    have hxW :
+        x ∈ ((Sublocale.closedSublocale a ⊔ Sublocale.openSublocale x : Sublocale L) : Set L) :=
       hx _ ⟨a, x, rfl, hle⟩
     let K : Sublocale L :=
       { carrier := {y : L | a ≤ (x ⇨ y) ⇨ y}
@@ -172,10 +155,12 @@ lemma sublocale_basis_generates {L : Type u} [Order.Frame L] (S : Sublocale L) :
               rw [HeytingSemilattice.himp_himp_comm, inf_assoc, inf_comm ((z ⇨ (x ⇨ y))) z]
             _ ≤ a ⊓ (x ⇨ y) := inf_le_inf_left a inf_himp_le
             _ ≤ y := hy' }
-    have hK : closedSublocale a ⊔ openSublocale x ≤ K := by
-      refine sup_le (fun _ hy ↦ hy.trans HeytingSemilattice.le_himp) (fun y hy ↦ ?_)
+    have hK : Sublocale.closedSublocale a ⊔ Sublocale.openSublocale x ≤ K := by
+      refine sup_le
+        (fun _ hy ↦ (Sublocale.mem_closedSublocale_iff.mp hy).trans HeytingSemilattice.le_himp)
+        (fun y hy ↦ ?_)
       change a ≤ (x ⇨ y) ⇨ y
-      rw [HeytingSemilattice.mem_openSet_iff.mp hy, HeytingSemilattice.himp_self]; exact le_top
+      rw [Sublocale.mem_openSublocale_iff.mp hy, HeytingSemilattice.himp_self]; exact le_top
     have hxK : a ≤ (x ⇨ x) ⇨ x := hK hxW
     rw [HeytingSemilattice.himp_self, HeytingSemilattice.top_himp] at hxK
     exact hxS ((le_antisymm hxa hxK) ▸ haS)
@@ -188,23 +173,25 @@ noncomputable abbrev B0Space.ofLocale (L : Type u) [Order.Frame L] : B0Space.{u}
   basicDomains := sublocaleClosureSystem L
   closeds_subset := by
     rintro _ ⟨a, rfl⟩
-    exact ⟨closedSublocale a, rfl⟩
+    exact ⟨Sublocale.closedSublocale a, Sublocale.coe_closedSublocale a⟩
   inf_sup_left a b c := (sublocaleOrderIso L).symm.injective (by
     simp only [map_inf, map_sup]
     exact _root_.inf_sup_left _ _ _)
   exists_isCompl_closed := by
     rintro ⟨_, hC⟩
     rcases Set.mem_range.mp hC with ⟨a, rfl⟩
-    refine ⟨sublocaleOrderIso L (openSublocale a), ?_⟩
-    have h1 : (⟨HeytingSemilattice.closedSet a, Set.mem_range.mpr ⟨closedSublocale a, rfl⟩⟩ :
-        sublocaleClosureSystem L) = sublocaleOrderIso L (closedSublocale a) := rfl
+    refine ⟨sublocaleOrderIso L (Sublocale.openSublocale a), ?_⟩
+    have h1 : (⟨HeytingSemilattice.closedSet a,
+        Set.mem_range.mpr ⟨Sublocale.closedSublocale a, Sublocale.coe_closedSublocale a⟩⟩ :
+        sublocaleClosureSystem L) = sublocaleOrderIso L (Sublocale.closedSublocale a) :=
+      Subtype.ext (Sublocale.coe_closedSublocale a).symm
     rw [h1]
-    exact (sublocaleOrderIso L).isCompl_iff.mp (isCompl_closedSublocale_openSublocale a)
+    exact (sublocaleOrderIso L).isCompl_iff.mp (Sublocale.isCompl_closedSublocale_openSublocale a)
   basis_generates := fun M ↦ by
     rcases Set.mem_range.mp M.2 with ⟨S, hS⟩
     refine ⟨{W : Set L | ∃ a b : L,
-      W = ((closedSublocale a ⊔ openSublocale b : Sublocale L) : Set L) ∧
-        S ≤ closedSublocale a ⊔ openSublocale b}, ?_, ?_⟩
+      W = ((Sublocale.closedSublocale a ⊔ Sublocale.openSublocale b : Sublocale L) : Set L) ∧
+        S ≤ Sublocale.closedSublocale a ⊔ Sublocale.openSublocale b}, ?_, ?_⟩
     · rintro _ ⟨a, b, rfl, _⟩
       let ca : Set.range (HeytingSemilattice.closedSet : L → Set L) :=
         ⟨HeytingSemilattice.closedSet a, Set.mem_range.mpr ⟨a, rfl⟩⟩
@@ -212,57 +199,78 @@ noncomputable abbrev B0Space.ofLocale (L : Type u) [Order.Frame L] : B0Space.{u}
         ⟨HeytingSemilattice.closedSet b, Set.mem_range.mpr ⟨b, rfl⟩⟩
       refine ⟨1, fun _ ↦ ca, fun _ ↦ cb, ?_⟩
       simp only [iSup_unique]
-      have hsup : (sublocaleOrderIso L (closedSublocale a) ⊔
-          sublocaleOrderIso L (openSublocale b)) =
-            sublocaleOrderIso L (closedSublocale a ⊔ openSublocale b) :=
-        ((sublocaleOrderIso L).map_sup (closedSublocale a) (openSublocale b)).symm
-      change ((sublocaleOrderIso L (closedSublocale a ⊔ openSublocale b) :
+      have hsup : (sublocaleOrderIso L (Sublocale.closedSublocale a) ⊔
+          sublocaleOrderIso L (Sublocale.openSublocale b)) =
+            sublocaleOrderIso L (Sublocale.closedSublocale a ⊔ Sublocale.openSublocale b) :=
+        ((sublocaleOrderIso L).map_sup (Sublocale.closedSublocale a)
+          (Sublocale.openSublocale b)).symm
+      have ha_eq : (⟨ca.1, Set.mem_range.mpr ⟨Sublocale.closedSublocale a,
+          Sublocale.coe_closedSublocale a⟩⟩ : sublocaleClosureSystem L) =
+          sublocaleOrderIso L (Sublocale.closedSublocale a) :=
+        Subtype.ext (Sublocale.coe_closedSublocale a).symm
+      have hO_eq : (⟨cb.1, Set.mem_range.mpr ⟨Sublocale.closedSublocale b,
+          Sublocale.coe_closedSublocale b⟩⟩ : sublocaleClosureSystem L) =
+          sublocaleOrderIso L (Sublocale.closedSublocale b) :=
+        Subtype.ext (Sublocale.coe_closedSublocale b).symm
+      change ((sublocaleOrderIso L (Sublocale.closedSublocale a ⊔ Sublocale.openSublocale b) :
         sublocaleClosureSystem L) : Set L) = _
       rw [← hsup]
-      have hex : ∃ O : sublocaleClosureSystem L,
-          IsCompl (sublocaleOrderIso L (closedSublocale b)) O :=
-        ⟨sublocaleOrderIso L (openSublocale b),
-          (sublocaleOrderIso L).isCompl_iff.mp (isCompl_closedSublocale_openSublocale b)⟩
-      have hcompl_sub : IsCompl (closedSublocale b) ((sublocaleOrderIso L).symm hex.choose) := by
+      congr 1
+      refine congrArg₂ (· ⊔ ·) ha_eq.symm ?_
+      have hspec : ∃ O : sublocaleClosureSystem L,
+          IsCompl (⟨cb.1, Set.mem_range.mpr ⟨Sublocale.closedSublocale b,
+            Sublocale.coe_closedSublocale b⟩⟩ : sublocaleClosureSystem L) O :=
+        ⟨sublocaleOrderIso L (Sublocale.openSublocale b),
+          hO_eq ▸ (sublocaleOrderIso L).isCompl_iff.mp
+            (Sublocale.isCompl_closedSublocale_openSublocale b)⟩
+      have hcompl_b : IsCompl (Sublocale.closedSublocale b)
+          ((sublocaleOrderIso L).symm hspec.choose) := by
         have h1 := ((sublocaleOrderIso L).symm.isCompl_iff
-          (x := sublocaleOrderIso L (closedSublocale b)) (y := hex.choose)).mp hex.choose_spec
+          (x := sublocaleOrderIso L (Sublocale.closedSublocale b)) (y := hspec.choose)).mp
+          (hO_eq ▸ hspec.choose_spec)
         rwa [OrderIso.symm_apply_apply] at h1
-      congr 2
       exact (sublocaleOrderIso L).symm.injective (by
         rw [OrderIso.symm_apply_apply]
-        exact (isCompl_closedSublocale_openSublocale b).right_unique hcompl_sub)
+        exact (Sublocale.isCompl_closedSublocale_openSublocale b).right_unique hcompl_b)
     · rw [← hS]; exact (sublocale_basis_generates S).symm
+
+private lemma coe_openSublocale_eq_openSet {L : Type u} [Order.Frame L] (a : L) :
+    ((Sublocale.openSublocale a : Sublocale L) : Set L) = HeytingSemilattice.openSet a :=
+  Set.ext fun _ ↦ Sublocale.mem_openSublocale_iff.trans HeytingSemilattice.mem_openSet_iff.symm
 
 private lemma coe_openOfClosed_ofLocale {L : Type u} [Order.Frame L]
     (C : (B0Space.ofLocale L).closeds) (a : L) (hC : C.1 = HeytingSemilattice.closedSet a) :
     ((B0Space.ofLocale L).openOfClosed C).1 = HeytingSemilattice.openSet a := by
-  have h1 : (B0Space.ofLocale L).closedElem C = sublocaleOrderIso L (closedSublocale a) :=
-    Subtype.ext hC
+  have h1 : (B0Space.ofLocale L).closedElem C = sublocaleOrderIso L (Sublocale.closedSublocale a) :=
+    Subtype.ext (hC.trans (Sublocale.coe_closedSublocale a).symm)
   have hcompl : IsCompl ((B0Space.ofLocale L).closedElem C)
-      (sublocaleOrderIso L (openSublocale a) : (B0Space.ofLocale L).Bd) :=
-    h1 ▸ (sublocaleOrderIso L).isCompl_iff.mp (isCompl_closedSublocale_openSublocale a)
-  exact congrArg Subtype.val ((B0Space.ofLocale L).openOfClosed_eq_of_isCompl hcompl)
+      (sublocaleOrderIso L (Sublocale.openSublocale a) : (B0Space.ofLocale L).Bd) :=
+    h1 ▸ (sublocaleOrderIso L).isCompl_iff.mp (Sublocale.isCompl_closedSublocale_openSublocale a)
+  exact (congrArg Subtype.val ((B0Space.ofLocale L).openOfClosed_eq_of_isCompl hcompl)).trans
+    (coe_openSublocale_eq_openSet a)
 
 private lemma coe_zeroDom_ofLocale (L : Type u) [Order.Frame L] :
     ((B0Space.ofLocale L).zeroDom).1 = ({⊤} : Set L) := by
   have hbot : (B0Space.ofLocale L).zeroDom =
-      (sublocaleOrderIso L (openSublocale (⊥ : L)) : (B0Space.ofLocale L).Bd) := by
+      (sublocaleOrderIso L (Sublocale.openSublocale (⊥ : L)) : (B0Space.ofLocale L).Bd) := by
     refine le_antisymm bot_le ?_
     have hcompl : IsCompl
-        (sublocaleOrderIso L (closedSublocale (⊥ : L)) : (B0Space.ofLocale L).Bd)
-        (sublocaleOrderIso L (openSublocale (⊥ : L)) : (B0Space.ofLocale L).Bd) :=
-      (sublocaleOrderIso L).isCompl_iff.mp (isCompl_closedSublocale_openSublocale (⊥ : L))
-    have htop_eq : (sublocaleOrderIso L (closedSublocale (⊥ : L)) : (B0Space.ofLocale L).Bd) = ⊤ :=
-      Subtype.ext HeytingSemilattice.closedSet_bot
+        (sublocaleOrderIso L (Sublocale.closedSublocale (⊥ : L)) : (B0Space.ofLocale L).Bd)
+        (sublocaleOrderIso L (Sublocale.openSublocale (⊥ : L)) : (B0Space.ofLocale L).Bd) :=
+      (sublocaleOrderIso L).isCompl_iff.mp (Sublocale.isCompl_closedSublocale_openSublocale (⊥ : L))
+    have htop_eq : (sublocaleOrderIso L (Sublocale.closedSublocale (⊥ : L)) :
+        (B0Space.ofLocale L).Bd) = ⊤ :=
+      Subtype.ext ((Sublocale.coe_closedSublocale (⊥ : L)).trans HeytingSemilattice.closedSet_bot)
     rw [htop_eq] at hcompl
     have hinf := hcompl.inf_eq_bot
     rw [top_inf_eq] at hinf
     exact hinf.le
-  exact (congrArg Subtype.val hbot).trans HeytingSemilattice.openSet_bot
+  exact (congrArg Subtype.val hbot).trans
+    ((coe_openSublocale_eq_openSet (⊥ : L)).trans HeytingSemilattice.openSet_bot)
 
 /-- Every localic map `f : L → M` (right adjoint to a frame homomorphism `fStar : M → L`) induces
 a basic continuous map `B0Space.ofLocale L → B0Space.ofLocale M`. -/
-noncomputable def BasicContinuousMap.ofLocalicMap {L : Type u} {M : Type v}
+@[expose] noncomputable def BasicContinuousMap.ofLocalicMap {L : Type u} {M : Type v}
     [Order.Frame L] [Order.Frame M] {F : Type*} [FunLike F M L] [FrameHomClass F M L]
     (fStar : F) {f : L → M} (gc : GaloisConnection fStar f) :
     BasicContinuousMap (B0Space.ofLocale L) (B0Space.ofLocale M) where
@@ -363,18 +371,21 @@ noncomputable def BasicContinuousMap.ofLocalicMap {L : Type u} {M : Type v}
     intro x hx
     rcases hle_Sgen hx with ⟨K, hKU, rfl⟩
     rw [Set.mem_preimage, gc.u_sInf]
-    let SM : Sublocale M := ⨆ i : Fin n, (closedSublocale (a i) ⊔ openSublocale (b i))
+    let SM : Sublocale M :=
+      ⨆ i : Fin n, (Sublocale.closedSublocale (a i) ⊔ Sublocale.openSublocale (b i))
     have hSM_eq : (⨆ i : Fin n, (B0Space.ofLocale M).basisElem (C i) (D i)).1 = (SM : Set M) := by
       have hterm : ∀ i : Fin n,
           (B0Space.ofLocale M).basisElem (C i) (D i) =
-            (sublocaleOrderIso M (closedSublocale (a i) ⊔ openSublocale (b i)) :
+            (sublocaleOrderIso M (Sublocale.closedSublocale (a i) ⊔ Sublocale.openSublocale (b i)) :
               (B0Space.ofLocale M).Bd) := fun i ↦ by
         have h1 : (B0Space.ofLocale M).closedElem (C i) =
-            (sublocaleOrderIso M (closedSublocale (a i)) : (B0Space.ofLocale M).Bd) :=
-          Subtype.ext (hC i).choose_spec.symm
+            (sublocaleOrderIso M (Sublocale.closedSublocale (a i)) : (B0Space.ofLocale M).Bd) :=
+          Subtype.ext ((hC i).choose_spec.symm.trans (Sublocale.coe_closedSublocale (a i)).symm)
         have h2 : (B0Space.ofLocale M).openOfClosed (D i) =
-            (sublocaleOrderIso M (openSublocale (b i)) : (B0Space.ofLocale M).Bd) :=
-          Subtype.ext (coe_openOfClosed_ofLocale (D i) (b i) (hD i).choose_spec.symm)
+            (sublocaleOrderIso M (Sublocale.openSublocale (b i)) : (B0Space.ofLocale M).Bd) :=
+          Subtype.ext
+            ((coe_openOfClosed_ofLocale (D i) (b i) (hD i).choose_spec.symm).trans
+              (coe_openSublocale_eq_openSet (b i)).symm)
         rw [B0Space.basisElem_def, h1, h2]
         exact ((sublocaleOrderIso M).map_sup _ _).symm
       have hsup : (⨆ i : Fin n, (B0Space.ofLocale M).basisElem (C i) (D i)) =
@@ -387,18 +398,18 @@ noncomputable def BasicContinuousMap.ofLocalicMap {L : Type u} {M : Type v}
     rintro _ ⟨k, rfl⟩
     refine SM.iInf_mem fun hkK ↦ ?_
     rcases Set.mem_iUnion.mp (hKU hkK) with ⟨i, hki | hki⟩
-    · have hle_i : closedSublocale (a i) ≤ SM :=
-        (le_sup_left : closedSublocale (a i) ≤ closedSublocale (a i) ⊔ openSublocale (b i)).trans
-          (le_iSup (fun j ↦ closedSublocale (a j) ⊔ openSublocale (b j)) i)
-      refine hle_i ?_
-      change a i ≤ f k
+    · have hle_i : Sublocale.closedSublocale (a i) ≤ SM :=
+        (le_sup_left : Sublocale.closedSublocale (a i) ≤
+            Sublocale.closedSublocale (a i) ⊔ Sublocale.openSublocale (b i)).trans
+          (le_iSup (fun j ↦ Sublocale.closedSublocale (a j) ⊔ Sublocale.openSublocale (b j)) i)
+      refine hle_i (Sublocale.mem_closedSublocale_iff.mpr ?_)
       exact gc.le_iff_le.mp hki
-    · have hle_i : openSublocale (b i) ≤ SM :=
-        (le_sup_right : openSublocale (b i) ≤ closedSublocale (a i) ⊔ openSublocale (b i)).trans
-          (le_iSup (fun j ↦ closedSublocale (a j) ⊔ openSublocale (b j)) i)
-      refine hle_i ?_
-      change f k ∈ HeytingSemilattice.openSet (b i)
-      rw [HeytingSemilattice.mem_openSet_iff] at hki ⊢
+    · have hle_i : Sublocale.openSublocale (b i) ≤ SM :=
+        (le_sup_right : Sublocale.openSublocale (b i) ≤
+            Sublocale.closedSublocale (a i) ⊔ Sublocale.openSublocale (b i)).trans
+          (le_iSup (fun j ↦ Sublocale.closedSublocale (a j) ⊔ Sublocale.openSublocale (b j)) i)
+      refine hle_i (Sublocale.mem_openSublocale_iff.mpr ?_)
+      rw [HeytingSemilattice.mem_openSet_iff] at hki
       refine le_antisymm ?_ HeytingSemilattice.le_himp
       calc
         b i ⇨ f k ≤ f (fStar (b i) ⇨ k) := by
@@ -733,11 +744,131 @@ noncomputable def BasicContinuousMap.ofMonotone {P : Type u} {Q : Type v}
   ((isBasicContinuous_ofPreorder_iff f).mpr hf).toBasicContinuousMap
 
 /-- Every right adjoint map between preorders/posets induces a `BasicContinuousMap` between
-`B0Space.ofPreorder`. -/
+`B0Space.ofPreorder`. This embedding of posets and right adjoints is faithful but not full
+(see `exists_basicContinuous_ofPreorder_not_rightAdjoint`), whereas `BasicContinuousMap.ofMonotone`
+is a full embedding of preorders/posets and monotone maps (`isBasicContinuous_ofPreorder_iff`). -/
 noncomputable def BasicContinuousMap.ofRightAdjoint {P : Type u} {Q : Type v}
     [Preorder P] [Preorder Q] {fStar : Q → P} {f : P → Q} (gc : GaloisConnection fStar f) :
     BasicContinuousMap (B0Space.ofPreorder P) (B0Space.ofPreorder Q) :=
   BasicContinuousMap.ofMonotone gc.monotone_u
+
+/-- **Examples 3.7 (2) (necessity of `∅ ∈ 𝒞`)**: Without the groundedness hypothesis `∅ ∈ 𝒞`, a
+closure system `(X, 𝒞)` need not yield a b0-space `(X, 𝒞, Ω ℧^𝔣 {C ∪ Dᶜ | C, D ∈ 𝒞})`. For
+`X = Bool` and `𝒞 = {{true}, Set.univ}`, `{true} ∈ 𝒞` has no complement in the generated
+closure system `Ω ℧^𝔣 {C ∪ Dᶜ | C, D ∈ 𝒞}`. -/
+theorem exists_closureSystem_not_b0Space_of_not_empty_mem :
+    ∃ (𝒞 : Order.ClosureSystem Bool) (C : 𝒞),
+      ∅ ∉ 𝒞 ∧
+        ¬ ∃ O : Order.ClosureSystem.sInfFinSupClosure
+            {W : Set Bool | ∃ C ∈ 𝒞, ∃ D ∈ 𝒞, C ∪ Dᶜ = W},
+          IsCompl
+            (⟨C.1, Order.ClosureSystem.subset_sInfFinSupClosure _
+              ⟨C.1, C.2, Set.univ, 𝒞.univ_mem, by rw [Set.compl_univ, Set.union_empty]⟩⟩ :
+              Order.ClosureSystem.sInfFinSupClosure
+                {W : Set Bool | ∃ C ∈ 𝒞, ∃ D ∈ 𝒞, C ∪ Dᶜ = W})
+            O := by
+  let 𝒞 : Order.ClosureSystem Bool :=
+    Order.ClosureSystem.mk ({({true} : Set Bool), Set.univ}) (Or.inr rfl) fun S hS ↦ by
+      by_cases hmem : ({true} : Set Bool) ∈ S
+      · left
+        refine Set.Subset.antisymm (Set.sInter_subset_of_mem hmem) ?_
+        refine Set.subset_sInter fun A hA ↦ ?_
+        rcases hS hA with rfl | rfl
+        · exact Subset.rfl
+        · exact Set.subset_univ _
+      · right
+        refine Set.Subset.antisymm (Set.subset_univ _) ?_
+        refine Set.subset_sInter fun A hA ↦ ?_
+        rcases hS hA with hEq | rfl
+        · exact absurd (hEq ▸ hA) hmem
+        · exact Subset.rfl
+  refine ⟨𝒞, ⟨{true}, Or.inl rfl⟩, ?_, ?_⟩
+  · rintro (h | h)
+    · have : true ∈ (∅ : Set Bool) := h ▸ rfl
+      exact this
+    · have : true ∈ (∅ : Set Bool) := h ▸ trivial
+      exact this
+  · let 𝒳 : Set (Set Bool) := {W : Set Bool | ∃ C ∈ 𝒞, ∃ D ∈ 𝒞, C ∪ Dᶜ = W}
+    let Bd := Order.ClosureSystem.sInfFinSupClosure 𝒳
+    have htop : Bd.IsTopological := Order.ClosureSystem.sInfFinSupClosure_isTopological 𝒳
+    have h𝒳_true : ∀ W ∈ 𝒳, true ∈ W := by
+      rintro _ ⟨C, rfl | rfl, D, rfl | rfl, rfl⟩
+      · exact Or.inl rfl
+      · exact Or.inl rfl
+      · exact Or.inl trivial
+      · exact Or.inl trivial
+    have hBd_dich : ∀ A ∈ Bd, A = ∅ ∨ true ∈ A := by
+      rintro A ⟨𝒴, h𝒴, rfl⟩
+      by_cases hempty : ∅ ∈ 𝒴
+      · left
+        exact Set.eq_empty_of_forall_notMem fun x hx ↦ hx ∅ hempty
+      · right
+        intro U hU
+        rcases h𝒴 hU with ⟨ℱ, hℱ, _, hℱeq⟩
+        by_cases hℱe : ℱ = ∅
+        · exfalso
+          apply hempty
+          rw [← hℱeq, hℱe, Set.sUnion_empty] at hU
+          exact hU
+        · rcases Set.nonempty_iff_ne_empty.mpr hℱe with ⟨W, hW⟩
+          rw [← hℱeq]
+          exact Set.mem_sUnion.mpr ⟨W, hW, h𝒳_true W (hℱ hW)⟩
+    rintro ⟨O, hcompl⟩
+    have hinf : ({true} : Set Bool) ∩ O.1 = ∅ := by
+      have h1 := congrArg Subtype.val hcompl.inf_eq_bot
+      rwa [Order.ClosureSystem.coe_inf, congrArg Subtype.val htop.bot_subtype] at h1
+    have hsup : ({true} : Set Bool) ∪ O.1 = Set.univ := by
+      have h2 := congrArg Subtype.val hcompl.sup_eq_top
+      rwa [congrArg Subtype.val (htop.sup_subtype _ _), Order.ClosureSystem.coe_top] at h2
+    have hfalse : false ∈ O.1 := by
+      have hmem : false ∈ ({true} : Set Bool) ∪ O.1 := by rw [hsup]; trivial
+      exact hmem.resolve_left Bool.noConfusion
+    rcases hBd_dich O.1 O.2 with hOe | hOt
+    · rw [hOe] at hfalse
+      exact hfalse
+    · have hmem : true ∈ ({true} : Set Bool) ∩ O.1 := ⟨rfl, hOt⟩
+      rw [hinf] at hmem
+      exact hmem
+
+/-- **Examples 3.7 (3b) (non-fullness for right adjoints)**: `BasicContinuousMap.ofRightAdjoint`
+is not full: the constant map `fun _ : Bool ↦ false` is monotone (hence basic continuous between
+`B0Space.ofPreorder Bool` and itself), yet admits no left adjoint. -/
+theorem exists_basicContinuous_ofPreorder_not_rightAdjoint :
+    ∃ f : BasicContinuousMap (B0Space.ofPreorder Bool) (B0Space.ofPreorder Bool),
+      ¬ ∃ fStar : Bool → Bool, GaloisConnection fStar f := by
+  refine ⟨BasicContinuousMap.ofMonotone (f := fun _ : Bool ↦ false) (fun _ _ _ ↦ le_rfl), ?_⟩
+  rintro ⟨fStar, hgc⟩
+  have hle : (true : Bool) ≤ false := (hgc true true).mp le_top
+  exact absurd hle (by decide)
+
+/-- **Examples 3.7 (3b) (no Proposition 3.6 full embedding of right adjoints)**: For any families
+`F₁, F₂ : Set (Set Bool)` containing `∅` and `Set.univ`, the constant map `fun _ : Bool ↦ false`
+is basic continuous between `B0Space.ofGenerated Bool F₁ h₁e h₁u` and
+`B0Space.ofGenerated Bool F₂ h₂e h₂u`, yet admits no left adjoint. Hence no Proposition 3.6
+topological b0-space construction can embed posets and right adjoint maps fully into `B0ds`. -/
+theorem exists_basicContinuous_ofGenerated_not_rightAdjoint
+    (F₁ F₂ : Set (Set Bool)) (h₁e : ∅ ∈ F₁) (h₁u : Set.univ ∈ F₁)
+    (h₂e : ∅ ∈ F₂) (h₂u : Set.univ ∈ F₂) :
+    ∃ f : BasicContinuousMap (B0Space.ofGenerated Bool F₁ h₁e h₁u)
+        (B0Space.ofGenerated Bool F₂ h₂e h₂u),
+      ¬ ∃ fStar : Bool → Bool, GaloisConnection fStar f := by
+  have hbc : IsBasicContinuous (S := B0Space.ofGenerated Bool F₁ h₁e h₁u)
+      (T := B0Space.ofGenerated Bool F₂ h₂e h₂u) (fun _ : Bool ↦ false) := by
+    rw [isBasicContinuous_iff_preimage_closeds_of_isTopological
+      (isTopological_bd_ofGenerated Bool F₁ h₁e h₁u)
+      (isTopological_bd_ofGenerated Bool F₂ h₂e h₂u)]
+    intro C _
+    by_cases hmem : false ∈ C
+    · convert h₁u
+      ext x
+      simp [hmem]
+    · convert h₁e
+      ext x
+      simp [hmem]
+  refine ⟨hbc.toBasicContinuousMap, ?_⟩
+  rintro ⟨fStar, hgc⟩
+  have hle : (true : Bool) ≤ false := (hgc true true).mp le_top
+  exact absurd hle (by decide)
 
 end Examples37
 

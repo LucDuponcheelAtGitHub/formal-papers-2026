@@ -109,7 +109,7 @@ at $\alpha = 1$ is recovered only when the averaged gradient is also dropped
 (`alphaFluxUnreconNoGradDiff1D`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set PaperLib
 open scoped Asymptotics Topology
@@ -121,10 +121,10 @@ namespace Papers.arxiv_2608_17664
 /-- Uniform grid spacing `h = 1 / N` on `[0, 1]` with `N` cells. -/
 noncomputable def gridStep1D (N : ℕ) : ℝ := 1 / (N : ℝ)
 
-theorem gridStep1D_def (N : ℕ) : gridStep1D N = 1 / (N : ℝ) := rfl
+theorem gridStep1D_def (N : ℕ) : gridStep1D N = 1 / (N : ℝ) := by rfl
 
 @[simp, grind =]
-theorem gridStep1D_apply (N : ℕ) : gridStep1D N = 1 / (N : ℝ) := rfl
+theorem gridStep1D_apply (N : ℕ) : gridStep1D N = 1 / (N : ℝ) := by rfl
 
 /-- Positivity of `gridStep1D N` when `N ≠ 0`. -/
 theorem gridStep1D_pos {N : ℕ} (hN : N ≠ 0) : 0 < gridStep1D N := by
@@ -145,11 +145,11 @@ theorem natCast_mul_gridStep1D {N : ℕ} (hN : N ≠ 0) : (N : ℝ) * gridStep1D
 noncomputable def cellCenter1D (N j : ℕ) : ℝ := ((j : ℝ) - 1 / 2) * gridStep1D N
 
 theorem cellCenter1D_def (N j : ℕ) :
-    cellCenter1D N j = ((j : ℝ) - 1 / 2) * gridStep1D N := rfl
+    cellCenter1D N j = ((j : ℝ) - 1 / 2) * gridStep1D N := by rfl
 
 @[simp, grind =]
 theorem cellCenter1D_apply (N j : ℕ) :
-    cellCenter1D N j = ((j : ℝ) - 1 / 2) * gridStep1D N := rfl
+    cellCenter1D N j = ((j : ℝ) - 1 / 2) * gridStep1D N := by rfl
 
 /-- Adjacent cell centers on a uniform grid are separated by `gridStep1D N`. -/
 theorem cellCenter1D_succ_sub (N j : ℕ) :
@@ -183,11 +183,11 @@ noncomputable def centralDiffGrad1D (h : ℝ) (u : ℤ → ℝ) (j : ℤ) : ℝ 
   (u (j + 1) - u (j - 1)) / (2 * h)
 
 theorem centralDiffGrad1D_def (h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
-    centralDiffGrad1D h u j = (u (j + 1) - u (j - 1)) / (2 * h) := rfl
+    centralDiffGrad1D h u j = (u (j + 1) - u (j - 1)) / (2 * h) := by rfl
 
 @[simp, grind =]
 theorem centralDiffGrad1D_apply (h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
-    centralDiffGrad1D h u j = (u (j + 1) - u (j - 1)) / (2 * h) := rfl
+    centralDiffGrad1D h u j = (u (j + 1) - u (j - 1)) / (2 * h) := by rfl
 
 /-- Shifted central gradient `(u (j + 2) - u j) / (2 * h)` at cell `j + 1`. -/
 theorem centralDiffGrad1D_add_one (h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
@@ -211,11 +211,11 @@ noncomputable def centralDiffSecond1D (h : ℝ) (u : ℤ → ℝ) (j : ℤ) : �
   (u (j + 1) - 2 * u j + u (j - 1)) / h ^ 2
 
 theorem centralDiffSecond1D_def (h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
-    centralDiffSecond1D h u j = (u (j + 1) - 2 * u j + u (j - 1)) / h ^ 2 := rfl
+    centralDiffSecond1D h u j = (u (j + 1) - 2 * u j + u (j - 1)) / h ^ 2 := by rfl
 
 @[simp, grind =]
 theorem centralDiffSecond1D_apply (h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
-    centralDiffSecond1D h u j = (u (j + 1) - 2 * u j + u (j - 1)) / h ^ 2 := rfl
+    centralDiffSecond1D h u j = (u (j + 1) - 2 * u j + u (j - 1)) / h ^ 2 := by rfl
 
 /-- Three-point central second derivative annihilates affine grid functions. -/
 theorem centralDiffSecond1D_affine (h a b : ℝ) (j : ℤ) :
@@ -255,33 +255,33 @@ noncomputable def linReconLeft1D (h : ℝ) (u : ℤ → ℝ) (j : ℤ) : ℝ :=
   u j + (h / 2) * centralDiffGrad1D h u j
 
 theorem linReconLeft1D_def (h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
-    linReconLeft1D h u j = u j + (h / 2) * centralDiffGrad1D h u j := rfl
+    linReconLeft1D h u j = u j + (h / 2) * centralDiffGrad1D h u j := by rfl
 
 @[simp, grind =]
 theorem linReconLeft1D_apply (h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
-    linReconLeft1D h u j = u j + (h / 2) * centralDiffGrad1D h u j := rfl
+    linReconLeft1D h u j = u j + (h / 2) * centralDiffGrad1D h u j := by rfl
 
 /-- Right-state linear reconstruction at face `j + 1/2`: `u_{j+1} - (h / 2) * (∂_x u)_{j+1}`. -/
 noncomputable def linReconRight1D (h : ℝ) (u : ℤ → ℝ) (j : ℤ) : ℝ :=
   u (j + 1) - (h / 2) * centralDiffGrad1D h u (j + 1)
 
 theorem linReconRight1D_def (h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
-    linReconRight1D h u j = u (j + 1) - (h / 2) * centralDiffGrad1D h u (j + 1) := rfl
+    linReconRight1D h u j = u (j + 1) - (h / 2) * centralDiffGrad1D h u (j + 1) := by rfl
 
 @[simp, grind =]
 theorem linReconRight1D_apply (h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
-    linReconRight1D h u j = u (j + 1) - (h / 2) * centralDiffGrad1D h u (j + 1) := rfl
+    linReconRight1D h u j = u (j + 1) - (h / 2) * centralDiffGrad1D h u (j + 1) := by rfl
 
 /-- Linearly reconstructed solution jump `u_R - u_L` at face `j + 1/2`. -/
 noncomputable def linReconJump1D (h : ℝ) (u : ℤ → ℝ) (j : ℤ) : ℝ :=
   linReconRight1D h u j - linReconLeft1D h u j
 
 theorem linReconJump1D_def (h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
-    linReconJump1D h u j = linReconRight1D h u j - linReconLeft1D h u j := rfl
+    linReconJump1D h u j = linReconRight1D h u j - linReconLeft1D h u j := by rfl
 
 @[simp, grind =]
 theorem linReconJump1D_apply (h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
-    linReconJump1D h u j = linReconRight1D h u j - linReconLeft1D h u j := rfl
+    linReconJump1D h u j = linReconRight1D h u j - linReconLeft1D h u j := by rfl
 
 /-- Explicit four-point formula for `linReconJump1D` when `h ≠ 0`. -/
 theorem linReconJump1D_eq {h : ℝ} (hh : h ≠ 0) (u : ℤ → ℝ) (j : ℤ) :
@@ -309,24 +309,24 @@ noncomputable def alphaFlux1D (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) : ℝ :=
 theorem alphaFlux1D_def (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
     alphaFlux1D α h u j =
       (centralDiffGrad1D h u j + centralDiffGrad1D h u (j + 1)) / 2 +
-        (α / h) * linReconJump1D h u j := rfl
+        (α / h) * linReconJump1D h u j := by rfl
 
 @[simp, grind =]
 theorem alphaFlux1D_apply (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
     alphaFlux1D α h u j =
       (centralDiffGrad1D h u j + centralDiffGrad1D h u (j + 1)) / 2 +
-        (α / h) * linReconJump1D h u j := rfl
+        (α / h) * linReconJump1D h u j := by rfl
 
 /-- Divided flux difference `(f_{j+1/2} - f_{j-1/2}) / h` for the linear alpha-damping flux. -/
 noncomputable def alphaFluxDiff1D (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) : ℝ :=
   (alphaFlux1D α h u j - alphaFlux1D α h u (j - 1)) / h
 
 theorem alphaFluxDiff1D_def (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
-    alphaFluxDiff1D α h u j = (alphaFlux1D α h u j - alphaFlux1D α h u (j - 1)) / h := rfl
+    alphaFluxDiff1D α h u j = (alphaFlux1D α h u j - alphaFlux1D α h u (j - 1)) / h := by rfl
 
 @[simp, grind =]
 theorem alphaFluxDiff1D_apply (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
-    alphaFluxDiff1D α h u j = (alphaFlux1D α h u j - alphaFlux1D α h u (j - 1)) / h := rfl
+    alphaFluxDiff1D α h u j = (alphaFlux1D α h u j - alphaFlux1D α h u (j - 1)) / h := by rfl
 
 /-- Finite-volume cell residual `Res_j = flux u j - flux u (j - 1) - f (x j) * h`. -/
 def residual1D (f : ℝ → ℝ) (flux : (ℤ → ℝ) → ℤ → ℝ) (x : ℤ → ℝ) (h : ℝ)
@@ -335,12 +335,12 @@ def residual1D (f : ℝ → ℝ) (flux : (ℤ → ℝ) → ℤ → ℝ) (x : ℤ
 
 theorem residual1D_def (f : ℝ → ℝ) (flux : (ℤ → ℝ) → ℤ → ℝ) (x : ℤ → ℝ) (h : ℝ)
     (u : ℤ → ℝ) (j : ℤ) :
-    residual1D f flux x h u j = flux u j - flux u (j - 1) - f (x j) * h := rfl
+    residual1D f flux x h u j = flux u j - flux u (j - 1) - f (x j) * h := by rfl
 
 @[simp, grind =]
 theorem residual1D_apply (f : ℝ → ℝ) (flux : (ℤ → ℝ) → ℤ → ℝ) (x : ℤ → ℝ) (h : ℝ)
     (u : ℤ → ℝ) (j : ℤ) :
-    residual1D f flux x h u j = flux u j - flux u (j - 1) - f (x j) * h := rfl
+    residual1D f flux x h u j = flux u j - flux u (j - 1) - f (x j) * h := by rfl
 
 /-- Relationship between the finite-volume residual and the divided flux difference
 `alphaFluxDiff1D` when `h ≠ 0`. -/
@@ -365,12 +365,12 @@ noncomputable def quadReconLeft1D (h : ℝ) (u : ℤ → ℝ) (j : ℤ) : ℝ :=
 
 theorem quadReconLeft1D_def (h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
     quadReconLeft1D h u j = u j + (h / 2) * centralDiffGrad1D h u j +
-      (1 / 2 : ℝ) * centralDiffSecond1D h u j * (h / 2) ^ 2 := rfl
+      (1 / 2 : ℝ) * centralDiffSecond1D h u j * (h / 2) ^ 2 := by rfl
 
 @[simp, grind =]
 theorem quadReconLeft1D_apply (h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
     quadReconLeft1D h u j = u j + (h / 2) * centralDiffGrad1D h u j +
-      (1 / 2 : ℝ) * centralDiffSecond1D h u j * (h / 2) ^ 2 := rfl
+      (1 / 2 : ℝ) * centralDiffSecond1D h u j * (h / 2) ^ 2 := by rfl
 
 /-- Right-state quadratic reconstruction at face `j + 1/2`:
 `u_{j+1} - (h / 2) * (∂_x u)_{j+1} + (1 / 2) * (∂_{xx} u)_{j+1} * (h / 2) ^ 2`. -/
@@ -380,23 +380,23 @@ noncomputable def quadReconRight1D (h : ℝ) (u : ℤ → ℝ) (j : ℤ) : ℝ :
 
 theorem quadReconRight1D_def (h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
     quadReconRight1D h u j = u (j + 1) - (h / 2) * centralDiffGrad1D h u (j + 1) +
-      (1 / 2 : ℝ) * centralDiffSecond1D h u (j + 1) * (h / 2) ^ 2 := rfl
+      (1 / 2 : ℝ) * centralDiffSecond1D h u (j + 1) * (h / 2) ^ 2 := by rfl
 
 @[simp, grind =]
 theorem quadReconRight1D_apply (h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
     quadReconRight1D h u j = u (j + 1) - (h / 2) * centralDiffGrad1D h u (j + 1) +
-      (1 / 2 : ℝ) * centralDiffSecond1D h u (j + 1) * (h / 2) ^ 2 := rfl
+      (1 / 2 : ℝ) * centralDiffSecond1D h u (j + 1) * (h / 2) ^ 2 := by rfl
 
 /-- Quadratically reconstructed solution jump `u_R - u_L` at face `j + 1/2`. -/
 noncomputable def quadReconJump1D (h : ℝ) (u : ℤ → ℝ) (j : ℤ) : ℝ :=
   quadReconRight1D h u j - quadReconLeft1D h u j
 
 theorem quadReconJump1D_def (h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
-    quadReconJump1D h u j = quadReconRight1D h u j - quadReconLeft1D h u j := rfl
+    quadReconJump1D h u j = quadReconRight1D h u j - quadReconLeft1D h u j := by rfl
 
 @[simp, grind =]
 theorem quadReconJump1D_apply (h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
-    quadReconJump1D h u j = quadReconRight1D h u j - quadReconLeft1D h u j := rfl
+    quadReconJump1D h u j = quadReconRight1D h u j - quadReconLeft1D h u j := by rfl
 
 /-- Exact halving identity: for `h ≠ 0`, `quadReconJump1D h u j = (1 / 2) * linReconJump1D h u j`.
 -/
@@ -417,13 +417,13 @@ noncomputable def alphaFluxQuad1D (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) : ℝ
 theorem alphaFluxQuad1D_def (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
     alphaFluxQuad1D α h u j =
       (centralDiffGrad1D h u j + centralDiffGrad1D h u (j + 1)) / 2 +
-        (α / h) * quadReconJump1D h u j := rfl
+        (α / h) * quadReconJump1D h u j := by rfl
 
 @[simp, grind =]
 theorem alphaFluxQuad1D_apply (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
     alphaFluxQuad1D α h u j =
       (centralDiffGrad1D h u j + centralDiffGrad1D h u (j + 1)) / 2 +
-        (α / h) * quadReconJump1D h u j := rfl
+        (α / h) * quadReconJump1D h u j := by rfl
 
 /-- Divided flux difference `(f_{j+1/2} - f_{j-1/2}) / h` for the quadratic alpha-damping flux. -/
 noncomputable def alphaFluxQuadDiff1D (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) : ℝ :=
@@ -431,12 +431,12 @@ noncomputable def alphaFluxQuadDiff1D (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
 
 theorem alphaFluxQuadDiff1D_def (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
     alphaFluxQuadDiff1D α h u j =
-      (alphaFluxQuad1D α h u j - alphaFluxQuad1D α h u (j - 1)) / h := rfl
+      (alphaFluxQuad1D α h u j - alphaFluxQuad1D α h u (j - 1)) / h := by rfl
 
 @[simp, grind =]
 theorem alphaFluxQuadDiff1D_apply (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
     alphaFluxQuadDiff1D α h u j =
-      (alphaFluxQuad1D α h u j - alphaFluxQuad1D α h u (j - 1)) / h := rfl
+      (alphaFluxQuad1D α h u j - alphaFluxQuad1D α h u (j - 1)) / h := by rfl
 
 /-- Quadratic reconstruction flux equals linear reconstruction flux with half damping `α / 2`
 when `h ≠ 0`. -/
@@ -460,13 +460,13 @@ noncomputable def alphaFluxUnreconWithGrad1D (α h : ℝ) (u : ℤ → ℝ) (j :
 theorem alphaFluxUnreconWithGrad1D_def (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
     alphaFluxUnreconWithGrad1D α h u j =
       (centralDiffGrad1D h u j + centralDiffGrad1D h u (j + 1)) / 2 +
-        (α / h) * (u (j + 1) - u j) := rfl
+        (α / h) * (u (j + 1) - u j) := by rfl
 
 @[simp, grind =]
 theorem alphaFluxUnreconWithGrad1D_apply (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
     alphaFluxUnreconWithGrad1D α h u j =
       (centralDiffGrad1D h u j + centralDiffGrad1D h u (j + 1)) / 2 +
-        (α / h) * (u (j + 1) - u j) := rfl
+        (α / h) * (u (j + 1) - u j) := by rfl
 
 /-- Divided flux difference for `alphaFluxUnreconWithGrad1D`. -/
 noncomputable def alphaFluxUnreconWithGradDiff1D (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) : ℝ :=
@@ -474,12 +474,12 @@ noncomputable def alphaFluxUnreconWithGradDiff1D (α h : ℝ) (u : ℤ → ℝ) 
 
 theorem alphaFluxUnreconWithGradDiff1D_def (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
     alphaFluxUnreconWithGradDiff1D α h u j =
-      (alphaFluxUnreconWithGrad1D α h u j - alphaFluxUnreconWithGrad1D α h u (j - 1)) / h := rfl
+      (alphaFluxUnreconWithGrad1D α h u j - alphaFluxUnreconWithGrad1D α h u (j - 1)) / h := by rfl
 
 @[simp, grind =]
 theorem alphaFluxUnreconWithGradDiff1D_apply (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
     alphaFluxUnreconWithGradDiff1D α h u j =
-      (alphaFluxUnreconWithGrad1D α h u j - alphaFluxUnreconWithGrad1D α h u (j - 1)) / h := rfl
+      (alphaFluxUnreconWithGrad1D α h u j - alphaFluxUnreconWithGrad1D α h u (j - 1)) / h := by rfl
 
 /-- Unreconstructed alpha-damping flux dropping both reconstruction and the averaged gradient:
 `(α / h) * (u_{j+1} - u_j)`. -/
@@ -487,11 +487,11 @@ noncomputable def alphaFluxUnreconNoGrad1D (α h : ℝ) (u : ℤ → ℝ) (j : �
   (α / h) * (u (j + 1) - u j)
 
 theorem alphaFluxUnreconNoGrad1D_def (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
-    alphaFluxUnreconNoGrad1D α h u j = (α / h) * (u (j + 1) - u j) := rfl
+    alphaFluxUnreconNoGrad1D α h u j = (α / h) * (u (j + 1) - u j) := by rfl
 
 @[simp, grind =]
 theorem alphaFluxUnreconNoGrad1D_apply (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
-    alphaFluxUnreconNoGrad1D α h u j = (α / h) * (u (j + 1) - u j) := rfl
+    alphaFluxUnreconNoGrad1D α h u j = (α / h) * (u (j + 1) - u j) := by rfl
 
 /-- Divided flux difference for `alphaFluxUnreconNoGrad1D`. -/
 noncomputable def alphaFluxUnreconNoGradDiff1D (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) : ℝ :=
@@ -499,12 +499,12 @@ noncomputable def alphaFluxUnreconNoGradDiff1D (α h : ℝ) (u : ℤ → ℝ) (j
 
 theorem alphaFluxUnreconNoGradDiff1D_def (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
     alphaFluxUnreconNoGradDiff1D α h u j =
-      (alphaFluxUnreconNoGrad1D α h u j - alphaFluxUnreconNoGrad1D α h u (j - 1)) / h := rfl
+      (alphaFluxUnreconNoGrad1D α h u j - alphaFluxUnreconNoGrad1D α h u (j - 1)) / h := by rfl
 
 @[simp, grind =]
 theorem alphaFluxUnreconNoGradDiff1D_apply (α h : ℝ) (u : ℤ → ℝ) (j : ℤ) :
     alphaFluxUnreconNoGradDiff1D α h u j =
-      (alphaFluxUnreconNoGrad1D α h u j - alphaFluxUnreconNoGrad1D α h u (j - 1)) / h := rfl
+      (alphaFluxUnreconNoGrad1D α h u j - alphaFluxUnreconNoGrad1D α h u (j - 1)) / h := by rfl
 
 /-! ### 3. Stencil Equivalences and Bridges to `NumericalAnalysis` -/
 
@@ -514,11 +514,11 @@ def alphaLinearWeights (α : ℝ) (m : ℕ) : ℝ :=
   if m = 1 then α else if m = 2 then 1 - α else 0
 
 theorem alphaLinearWeights_def (α : ℝ) (m : ℕ) :
-    alphaLinearWeights α m = if m = 1 then α else if m = 2 then 1 - α else 0 := rfl
+    alphaLinearWeights α m = if m = 1 then α else if m = 2 then 1 - α else 0 := by rfl
 
 @[simp, grind =]
 theorem alphaLinearWeights_apply (α : ℝ) (m : ℕ) :
-    alphaLinearWeights α m = if m = 1 then α else if m = 2 then 1 - α else 0 := rfl
+    alphaLinearWeights α m = if m = 1 then α else if m = 2 then 1 - α else 0 := by rfl
 
 /-- Stencil weights for the 1D quadratic-reconstruction alpha-damping scheme:
 `α / 2` at offset `1`, `1 - α / 2` at offset `2`, and `0` elsewhere. -/
@@ -526,11 +526,11 @@ noncomputable def alphaQuadWeights (α : ℝ) (m : ℕ) : ℝ :=
   if m = 1 then α / 2 else if m = 2 then 1 - α / 2 else 0
 
 theorem alphaQuadWeights_def (α : ℝ) (m : ℕ) :
-    alphaQuadWeights α m = if m = 1 then α / 2 else if m = 2 then 1 - α / 2 else 0 := rfl
+    alphaQuadWeights α m = if m = 1 then α / 2 else if m = 2 then 1 - α / 2 else 0 := by rfl
 
 @[simp, grind =]
 theorem alphaQuadWeights_apply (α : ℝ) (m : ℕ) :
-    alphaQuadWeights α m = if m = 1 then α / 2 else if m = 2 then 1 - α / 2 else 0 := rfl
+    alphaQuadWeights α m = if m = 1 then α / 2 else if m = 2 then 1 - α / 2 else 0 := by rfl
 
 /-- Quadratic reconstruction weights coincide with linear reconstruction weights at `α / 2`. -/
 theorem alphaQuadWeights_eq_alphaLinearWeights (α : ℝ) :
@@ -685,11 +685,11 @@ theorem alphaFluxUnreconWithGradDiff1D_one_sq_ne {h : ℝ} (hh : h ≠ 0) (j : �
 def uGrid (u : ℝ → ℝ) (x₀ h : ℝ) (k : ℤ) : ℝ := u (x₀ + (k : ℝ) * h)
 
 theorem uGrid_def (u : ℝ → ℝ) (x₀ h : ℝ) (k : ℤ) :
-    uGrid u x₀ h k = u (x₀ + (k : ℝ) * h) := rfl
+    uGrid u x₀ h k = u (x₀ + (k : ℝ) * h) := by rfl
 
 @[simp, grind =]
 theorem uGrid_apply (u : ℝ → ℝ) (x₀ h : ℝ) (k : ℤ) :
-    uGrid u x₀ h k = u (x₀ + (k : ℝ) * h) := rfl
+    uGrid u x₀ h k = u (x₀ + (k : ℝ) * h) := by rfl
 
 /-- Face-centered grid sampling `uFaceGrid u x_m h k = u (x_m + (k - 1 / 2) * h)`, so cell `0`
 is at `x_m - h / 2` and cell `1` is at `x_m + h / 2`. -/
@@ -697,11 +697,11 @@ noncomputable def uFaceGrid (u : ℝ → ℝ) (x_m h : ℝ) (k : ℤ) : ℝ :=
   u (x_m + ((k : ℝ) - 1 / 2) * h)
 
 theorem uFaceGrid_def (u : ℝ → ℝ) (x_m h : ℝ) (k : ℤ) :
-    uFaceGrid u x_m h k = u (x_m + ((k : ℝ) - 1 / 2) * h) := rfl
+    uFaceGrid u x_m h k = u (x_m + ((k : ℝ) - 1 / 2) * h) := by rfl
 
 @[simp, grind =]
 theorem uFaceGrid_apply (u : ℝ → ℝ) (x_m h : ℝ) (k : ℤ) :
-    uFaceGrid u x_m h k = u (x_m + ((k : ℝ) - 1 / 2) * h) := rfl
+    uFaceGrid u x_m h k = u (x_m + ((k : ℝ) - 1 / 2) * h) := by rfl
 
 /-- Face-centered sampling at `0` with spacing `gridStep1D N` recovers `u (cellCenter1D N j)`. -/
 theorem uFaceGrid_zero_gridStep1D (u : ℝ → ℝ) (N j : ℕ) :
@@ -916,10 +916,10 @@ theorem alphaFluxUnreconNoGradDiff1D_not_consistent_of_ne_one {α : ℝ} (hα : 
 verification problem. -/
 noncomputable def uExact1D (x : ℝ) : ℝ := Real.sin (2 * Real.pi * x) + x ^ 2 / 2
 
-theorem uExact1D_def (x : ℝ) : uExact1D x = Real.sin (2 * Real.pi * x) + x ^ 2 / 2 := rfl
+theorem uExact1D_def (x : ℝ) : uExact1D x = Real.sin (2 * Real.pi * x) + x ^ 2 / 2 := by rfl
 
 @[simp, grind =]
-theorem uExact1D_apply (x : ℝ) : uExact1D x = Real.sin (2 * Real.pi * x) + x ^ 2 / 2 := rfl
+theorem uExact1D_apply (x : ℝ) : uExact1D x = Real.sin (2 * Real.pi * x) + x ^ 2 / 2 := by rfl
 
 /-- `uExact1D` is `C^m` smooth for every smoothness order `m`. -/
 theorem uExact1D_contDiff (m : WithTop ℕ∞) : ContDiff ℝ m uExact1D := by
@@ -980,5 +980,11 @@ theorem residual1D_uExact1D_N16 (j : ℕ) :
   have hh : gridStep1D 16 ≠ 0 := gridStep1D_ne_zero (by decide)
   rw [residual1D_alphaFlux1D_eq (iteratedDeriv 2 uExact1D) x (4 / 3) hh]
   simp only [cellCenter1D_apply, iteratedDeriv_two_uExact1D, h, x, Int.cast_natCast]
+
+attribute [nolint defsWithUnderscore] gridStep1D cellCenter1D centralDiffGrad1D
+  centralDiffSecond1D linReconLeft1D linReconRight1D linReconJump1D alphaFlux1D alphaFluxDiff1D
+  residual1D quadReconLeft1D quadReconRight1D quadReconJump1D alphaFluxQuad1D alphaFluxQuadDiff1D
+  alphaFluxUnreconWithGrad1D alphaFluxUnreconWithGradDiff1D alphaFluxUnreconNoGrad1D
+  alphaFluxUnreconNoGradDiff1D alphaLinearWeights alphaQuadWeights uGrid uFaceGrid uExact1D
 
 end Papers.arxiv_2608_17664

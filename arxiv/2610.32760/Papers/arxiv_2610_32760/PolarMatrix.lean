@@ -21,7 +21,7 @@ public import Mathlib.LinearAlgebra.Matrix.Kronecker
 This module formalizes Arıkan's `2 × 2` kernel matrix `arikanG2 = [[1, 0], [1, 1]]`, its `n`-fold
 Kronecker power `arikanMatrix n = [[1, 0], [1, 1]]^{\otimes n}`, and proves that the recursive
 butterfly polar transform `polarTransform` coincides coordinatewise with the bit-reversed matrix
-product `Y^N B_N [[1, 0], [1, 1]]^{\otimes n}` (`\eqref{eq:HadamardPT}`).
+product `Y^N B_N [[1, 0], [1, 1]]^{\otimes n}` (Equation (7)).
 
 ## Main declarations
 
@@ -29,12 +29,12 @@ product `Y^N B_N [[1, 0], [1, 1]]^{\otimes n}` (`\eqref{eq:HadamardPT}`).
 - `Papers.arxiv_2610_32760.arikanMatrix`: `n`-fold Kronecker power
   `[[1, 0], [1, 1]]^{\otimes n}` of size `2^n × 2^n`.
 - `Papers.arxiv_2610_32760.polarTransform_eq_matrix_mul`: equivalence of `polarTransform` with
-  `Y^N B_N [[1, 0], [1, 1]]^{\otimes n}` (`\eqref{eq:HadamardPT}`).
+  `Y^N B_N [[1, 0], [1, 1]]^{\otimes n}` (Equation (7)).
 
 ## Source correspondence
 
 Corresponds to `template_ITW_2027.tex`, Section III–IV:
-- Equation `\eqref{eq:HadamardPT}`: `Papers.arxiv_2610_32760.arikanG2`,
+- Equation (7): `Papers.arxiv_2610_32760.arikanG2`,
   `Papers.arxiv_2610_32760.arikanMatrix`,
   `Papers.arxiv_2610_32760.polarTransform_eq_matrix_mul`.
 -/
@@ -48,7 +48,7 @@ namespace Papers.arxiv_2610_32760
 section MatrixRepresentation
 
 /-- Arıkan's `2 × 2` kernel matrix `[[1, 0], [1, 1]]`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def arikanG2 : Matrix (Fin 2) (Fin 2) ℤ := Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then 0 else 1
 
 private lemma arikanG2_apply :
@@ -56,7 +56,7 @@ private lemma arikanG2_apply :
   decide
 
 /-- The `n`-fold Kronecker power `[[1, 0], [1, 1]]^{\otimes n}` of size `2^n × 2^n`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def arikanMatrix : (n : ℕ) → Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℤ
   | 0 => 1
   | n + 1 => Matrix.reindex (splitEquiv n) (splitEquiv n) (arikanG2 ⊗ₖ arikanMatrix n)
@@ -117,7 +117,7 @@ private theorem polarTransform_eq_entry_mul {Y : Type*} [AddCommGroup Y] :
         Equiv.symm_apply_apply, Matrix.kroneckerMap_apply, arikanG2_apply, one_mul, zero_mul,
         zero_smul, Finset.sum_const_zero, zero_add, bitRevPerm_splitEquiv]
 
-/-- **Equation (`\ref{eq:HadamardPT}`)**: Arıkan's recursive butterfly transform coincides
+/-- **Equation (7)**: Arıkan's recursive butterfly transform coincides
 coordinatewise with the row-vector product `Y^N B_N [[1, 0], [1, 1]]^{\otimes n}`. -/
 theorem polarTransform_eq_matrix_mul {Y : Type*} [AddCommGroup Y]
     (n : ℕ) (y : Fin (2 ^ n) → Y) (i : Fin (2 ^ n)) :

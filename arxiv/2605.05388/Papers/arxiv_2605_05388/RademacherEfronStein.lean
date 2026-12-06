@@ -55,7 +55,7 @@ product Rademacher measure bridge to `Measure.pi (fun _ : ι ↦ rademacherMeasu
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05388
 

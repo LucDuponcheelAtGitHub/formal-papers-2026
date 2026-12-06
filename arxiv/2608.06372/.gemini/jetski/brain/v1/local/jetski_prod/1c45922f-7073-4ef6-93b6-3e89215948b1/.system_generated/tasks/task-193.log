@@ -1,0 +1,107 @@
+✔ [9322/9338] Built Papers.arxiv_2608_06372.SquarefreeDefs (5.0s)
+✔ [9324/9338] Built Papers.arxiv_2608_06372.Defs (4.4s)
+✔ [9326/9338] Built Papers.arxiv_2608_06372.OddCycles (4.9s)
+✔ [9328/9338] Built Papers.arxiv_2608_06372.CycleExtraction (6.3s)
+✔ [9330/9338] Built Papers.arxiv_2608_06372.InclusionExclusion (4.9s)
+✖ [9332/9338] Building Papers.arxiv_2608_06372.LogDet (6.7s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2608_06372/LogDet.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2608_06372/LogDet.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2608_06372/LogDet.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2608_06372/LogDet.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2608_06372/LogDet.setup.json --json
+error: Papers/arxiv_2608_06372/LogDet.lean:602:2: `simp` made no progress
+error: Papers/arxiv_2608_06372/LogDet.lean:614:2: `simp` made no progress
+error: Papers/arxiv_2608_06372/LogDet.lean:626:2: `simp` made no progress
+error: Papers/arxiv_2608_06372/LogDet.lean:645:4: `simp` made no progress
+error: Papers/arxiv_2608_06372/LogDet.lean:647:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  if k ∈ Finset.Icc 3 (Fintype.card V) then ?m.123 else ?m.124
+in the target expression
+  (Finsupp.single 2 (∑ e ∈ G.edgeFinset, wg e ^ 2)) k +
+      ∑ x ∈ Finset.Icc 3 (Fintype.card V), (Finsupp.single x (2 * cycleWeightSum G wg x)) k =
+    2 * cycleWeightSum G wg k
+
+case neg
+V : Type u_1
+R : Type u_2
+inst✝² : Fintype V
+inst✝¹ : CommSemiring R
+G : SimpleGraph V
+inst✝ : DecidableRel G.Adj
+wg : Sym2 V → R
+k : ℕ
+hk : 3 ≤ k
+h2k : 2 ≠ k
+hle : ¬k ≤ Fintype.card V
+hnot : k ∉ Finset.Icc 3 (Fintype.card V)
+⊢ (Finsupp.single 2 (∑ e ∈ G.edgeFinset, wg e ^ 2)) k +
+      ∑ x ∈ Finset.Icc 3 (Fintype.card V), (Finsupp.single x (2 * cycleWeightSum G wg x)) k =
+    2 * cycleWeightSum G wg k
+error: Papers/arxiv_2608_06372/LogDet.lean:642:13: This simp argument is unused:
+  h2k
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [↓reduceIte, zero_add, Polynomial.coeff_monomial, Finset.sum_ite_eq']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2608_06372/LogDet.lean:642:18: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h2k, zero_add, Polynomial.coeff_monomial, Finset.sum_ite_eq']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2608_06372/LogDet.lean:642:30: This simp argument is unused:
+  zero_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h2k, ↓reduceIte, Polynomial.coeff_monomial, Finset.sum_ite_eq']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2608_06372/LogDet.lean:642:67: This simp argument is unused:
+  Finset.sum_ite_eq'
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h2k, ↓reduceIte, zero_add, Polynomial.coeff_monomial]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2608_06372/LogDet.lean:662:9: `Polynomial.ext` has been deprecated: Use `AddMonoidAlgebra.ext` instead
+
+Note: The updated constant has a different type:
+  ∀ {R : Type u_1} {M : Type u_4} [inst : Semiring R] {x y : AddMonoidAlgebra R M}, x.coeff = y.coeff → x = y
+instead of
+  ∀ {R : Type u} [inst : Semiring R] {p q : Polynomial R}, (∀ (n : ℕ), p.coeff n = q.coeff n) → p = q
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.ext` to `AddMonoidAlgebra.ext x`).
+error: Papers/arxiv_2608_06372/LogDet.lean:1127:11: `Polynomial.ext` has been deprecated: Use `AddMonoidAlgebra.ext` instead
+
+Note: The updated constant has a different type:
+  ∀ {R : Type u_1} {M : Type u_4} [inst : Semiring R] {x y : AddMonoidAlgebra R M}, x.coeff = y.coeff → x = y
+instead of
+  ∀ {R : Type u} [inst : Semiring R] {p q : Polynomial R}, (∀ (n : ℕ), p.coeff n = q.coeff n) → p = q
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.ext` to `AddMonoidAlgebra.ext x`).
+error: Papers/arxiv_2608_06372/LogDet.lean:1141:11: `Polynomial.ext` has been deprecated: Use `AddMonoidAlgebra.ext` instead
+
+Note: The updated constant has a different type:
+  ∀ {R : Type u_1} {M : Type u_4} [inst : Semiring R] {x y : AddMonoidAlgebra R M}, x.coeff = y.coeff → x = y
+instead of
+  ∀ {R : Type u} [inst : Semiring R] {p q : Polynomial R}, (∀ (n : ℕ), p.coeff n = q.coeff n) → p = q
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.ext` to `AddMonoidAlgebra.ext x`).
+error: Papers/arxiv_2608_06372/LogDet.lean:1323:9: `Polynomial.ext` has been deprecated: Use `AddMonoidAlgebra.ext` instead
+
+Note: The updated constant has a different type:
+  ∀ {R : Type u_1} {M : Type u_4} [inst : Semiring R] {x y : AddMonoidAlgebra R M}, x.coeff = y.coeff → x = y
+instead of
+  ∀ {R : Type u} [inst : Semiring R] {p q : Polynomial R}, (∀ (n : ℕ), p.coeff n = q.coeff n) → p = q
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.ext` to `AddMonoidAlgebra.ext x`).
+error: Papers/arxiv_2608_06372/LogDet.lean:1346:9: `Polynomial.ext` has been deprecated: Use `AddMonoidAlgebra.ext` instead
+
+Note: The updated constant has a different type:
+  ∀ {R : Type u_1} {M : Type u_4} [inst : Semiring R] {x y : AddMonoidAlgebra R M}, x.coeff = y.coeff → x = y
+instead of
+  ∀ {R : Type u} [inst : Semiring R] {p q : Polynomial R}, (∀ (n : ℕ), p.coeff n = q.coeff n) → p = q
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.ext` to `AddMonoidAlgebra.ext x`).
+✔ [9334/9338] Built Papers.arxiv_2608_06372.LowOrder (6.0s)
+✔ [9336/9338] Built Papers.arxiv_2608_06372.Examples (10s)
+Some required targets logged failures:
+- Papers.arxiv_2608_06372.LogDet
+error: build failed

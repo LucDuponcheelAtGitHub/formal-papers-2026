@@ -40,13 +40,14 @@ physics-informed neural networks (PINNs) for recirculation in a deep lid-driven 
    constant-shift invariance of `E_{p,f}^{shape}`.
 3. **Horizontal RMS depth amplitudes, trapezoidal quadrature, and local Reynolds number**:
    continuous and composite-trapezoidal horizontal RMS amplitudes `A_u(h)`, `A_p(h)`, `A_ω(h)`,
-   constant-mode gauge invariance of `A_p(h)`, `O(h²)` convergence as `n → ∞`, upper-region
-   kinetic energy fraction bounds `0 ≤ E_upper / E_total ≤ 1`, and local vortex Reynolds number
-   `Re_c = Re (U_c / U) (L_c / W) = U_c L_c / ν`.
+   constant-mode gauge invariance of `A_p(h)`, `O(h²)` squared-amplitude convergence and
+   (when positive) `O(h²)` amplitude convergence plus `Tendsto` as `n → ∞` for `C²` profiles,
+   upper-region kinetic energy fraction bounds `0 ≤ E_upper / E_total ≤ 1`, and local vortex
+   Reynolds number `Re_c = Re (U_c / U) (L_c / W) = U_c L_c / ν`.
 4. **Detailed `161 × 801` grid counts and table consistency identities**:
    exact sample counts (`121329` interior, `1296` upper-left, `9180` floor) on the `161 × 801`
-   detailed comparison grid, floor pressure decomposition consistency across Tables 5 and 8, and
-   matched-reference NRMSE ratio consistency across Tables 6, 7, 9, and 10.
+   detailed comparison grid, floor pressure decomposition consistency across Tables 9 and 13, and
+   matched-reference NRMSE ratio consistency across Tables 12 and 15.
 
 ## Main declarations
 
@@ -68,7 +69,13 @@ physics-informed neural networks (PINNs) for recirculation in a deep lid-driven 
   `depthAmplitudeP_add_const`, `discreteHorizontalMeanP`,
   `discreteDepthAmplitudeU`, `discreteDepthAmplitudeP`,
   `discreteDepthAmplitudeOmega`, `discreteDepthAmplitudeP_add_const`,
-  `tendsto_discreteDepthAmplitudeU`, `upperEnergyFraction`,
+  `abs_meanIntegral_sub_compositeTrapezoidal_le`, `tendsto_discreteDepthAmplitudeU`,
+  `discreteHorizontalMeanP_error_O_h_sq`, `tendsto_discreteHorizontalMeanP`,
+  `discreteDepthAmplitudeU_sq_error_O_h_sq`, `discreteDepthAmplitudeU_error_O_h_sq`,
+  `tendsto_discreteDepthAmplitudeU_fields`, `discreteDepthAmplitudeOmega_sq_error_O_h_sq`,
+  `discreteDepthAmplitudeOmega_error_O_h_sq`, `tendsto_discreteDepthAmplitudeOmega`,
+  `discreteDepthAmplitudeP_sq_error_O_h_sq`, `discreteDepthAmplitudeP_error_O_h_sq`,
+  `tendsto_discreteDepthAmplitudeP`, `upperEnergyFraction`,
   `upperEnergyFraction_mem_Icc`, `localReynoldsNumber`,
   `Papers.arxiv_2610_38814.localReynoldsNumber_eq_phys`.
 * **Detailed grid counts & table identities**:
@@ -80,10 +87,10 @@ physics-informed neural networks (PINNs) for recirculation in a deep lid-driven 
 
 ## Source correspondence
 
-* `main.tex`, Section 5 and Appendices A--B, Tables 2--10.
+* `main.tex`, Section 5 and Appendices A--B, Tables 8--16.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_38814
 
@@ -95,7 +102,7 @@ open scoped Topology
 /-- Second-order finite-difference derivative (`edge_order = 2`) along a 1D coordinate array
 `x : Fin n → ℝ` for `n ≥ 3`: three-point one-sided second-order stencils at `i = 0` and
 `i = n - 1`, and three-point central second-order stencil at interior indices `0 < i < n - 1`. -/
-noncomputable def fdGrad {n : ℕ} (hn : 3 ≤ n) (x f : Fin n → ℝ) (i : Fin n) : ℝ :=
+@[expose] noncomputable def fdGrad {n : ℕ} (hn : 3 ≤ n) (x f : Fin n → ℝ) (i : Fin n) : ℝ :=
   if hi0 : (i : ℕ) = 0 then
     let dx1 := x ⟨1, by omega⟩ - x ⟨0, by omega⟩;
     let dx2 := x ⟨2, by omega⟩ - x ⟨1, by omega⟩;
@@ -227,7 +234,7 @@ theorem fdGrad_quadratic_exact {n : ℕ} (hn : 3 ≤ n) {x : Fin n → ℝ} (hx 
 /-- Sampled grid vorticity `ω_{i, j} = (∂_x v)_{i, j} - (∂_h u)_{i, j}` computed from sampled
 grid velocity arrays `u, v : Fin ny → Fin nx → ℝ` using the common second-order operator
 `fdGrad`. -/
-noncomputable def sampledGridVorticity {nx ny : ℕ} (hnx : 3 ≤ nx) (hny : 3 ≤ ny)
+@[expose] noncomputable def sampledGridVorticity {nx ny : ℕ} (hnx : 3 ≤ nx) (hny : 3 ≤ ny)
     (x : Fin nx → ℝ) (h : Fin ny → ℝ) (u v : Fin ny → Fin nx → ℝ)
     (i : Fin ny) (j : Fin nx) : ℝ :=
   fdGrad hnx x (fun j' ↦ v i j') j - fdGrad hny h (fun i' ↦ u i' j) i
@@ -379,14 +386,14 @@ section FloorDecomposition
 variable {ι : Type*}
 
 /-- Regional mean offset `b_f = ⟨Δp⟩_R = N_R⁻¹ ∑_{i ∈ R} Δp_i`. -/
-noncomputable def regionalMeanOffset (R : Finset ι) (dp : ι → ℝ) : ℝ :=
+@[expose] noncomputable def regionalMeanOffset (R : Finset ι) (dp : ι → ℝ) : ℝ :=
   (∑ i ∈ R, dp i) / (R.card : ℝ)
 
 lemma regionalMeanOffset_def (R : Finset ι) (dp : ι → ℝ) :
     regionalMeanOffset R dp = (∑ i ∈ R, dp i) / (R.card : ℝ) := rfl
 
 /-- Locally recentered regional shape RMS `e_{p,R}^{shape} = ⟨(Δp - b_f)²⟩_R^{1/2}`. -/
-noncomputable def regionalShapeRMS (R : Finset ι) (dp : ι → ℝ) : ℝ :=
+@[expose] noncomputable def regionalShapeRMS (R : Finset ι) (dp : ι → ℝ) : ℝ :=
   Real.sqrt ((∑ i ∈ R, (dp i - regionalMeanOffset R dp) ^ 2) / (R.card : ℝ))
 
 lemma regionalShapeRMS_def (R : Finset ι) (dp : ι → ℝ) :
@@ -394,7 +401,7 @@ lemma regionalShapeRMS_def (R : Finset ι) (dp : ι → ℝ) :
       Real.sqrt ((∑ i ∈ R, (dp i - regionalMeanOffset R dp) ^ 2) / (R.card : ℝ)) := rfl
 
 /-- Globally aligned regional RMS `e_{p,R}^{global} = ⟨Δp²⟩_R^{1/2}`. -/
-noncomputable def regionalGlobalRMS (R : Finset ι) (dp : ι → ℝ) : ℝ :=
+@[expose] noncomputable def regionalGlobalRMS (R : Finset ι) (dp : ι → ℝ) : ℝ :=
   Real.sqrt ((∑ i ∈ R, dp i ^ 2) / (R.card : ℝ))
 
 lemma regionalGlobalRMS_def (R : Finset ι) (dp : ι → ℝ) :
@@ -461,24 +468,79 @@ end FloorDecomposition
 /-! ### Horizontal RMS Depth Amplitudes, Trapezoidal Quadrature, and Energy Fraction -/
 
 /-- Horizontal mean pressure `⟨p⟩_x(h) = W⁻¹ ∫₀^W p(x, h) dx` at height `h`. -/
-noncomputable def horizontalMeanPressure (W : ℝ) (p : ℝ → ℝ → ℝ) (h : ℝ) : ℝ :=
+@[expose] noncomputable def horizontalMeanPressure (W : ℝ) (p : ℝ → ℝ → ℝ) (h : ℝ) : ℝ :=
   (1 / W) * ∫ x in (0 : ℝ)..W, p x h
 
 lemma horizontalMeanPressure_def (W : ℝ) (p : ℝ → ℝ → ℝ) (h : ℝ) :
     horizontalMeanPressure W p h = (1 / W) * ∫ x in (0 : ℝ)..W, p x h := rfl
 
 /-- Horizontal RMS velocity amplitude `A_u(h) = [ W⁻¹ ∫₀^W (u(x, h)² + v(x, h)²) dx ]^{1/2}`. -/
-noncomputable def depthAmplitudeU (W : ℝ) (u v : ℝ → ℝ → ℝ) (h : ℝ) : ℝ :=
+@[expose] noncomputable def depthAmplitudeU (W : ℝ) (u v : ℝ → ℝ → ℝ) (h : ℝ) : ℝ :=
   Real.sqrt ((1 / W) * ∫ x in (0 : ℝ)..W, (u x h ^ 2 + v x h ^ 2))
+
+lemma depthAmplitudeU_def (W : ℝ) (u v : ℝ → ℝ → ℝ) (h : ℝ) :
+    depthAmplitudeU W u v h =
+      Real.sqrt ((1 / W) * ∫ x in (0 : ℝ)..W, (u x h ^ 2 + v x h ^ 2)) := rfl
 
 /-- Horizontal RMS pressure-variation amplitude
 `A_p(h) = [ W⁻¹ ∫₀^W (p(x, h) - ⟨p⟩_x(h))² dx ]^{1/2}`. -/
-noncomputable def depthAmplitudeP (W : ℝ) (p : ℝ → ℝ → ℝ) (h : ℝ) : ℝ :=
+@[expose] noncomputable def depthAmplitudeP (W : ℝ) (p : ℝ → ℝ → ℝ) (h : ℝ) : ℝ :=
   Real.sqrt ((1 / W) * ∫ x in (0 : ℝ)..W, (p x h - horizontalMeanPressure W p h) ^ 2)
 
+lemma depthAmplitudeP_def (W : ℝ) (p : ℝ → ℝ → ℝ) (h : ℝ) :
+    depthAmplitudeP W p h =
+      Real.sqrt ((1 / W) * ∫ x in (0 : ℝ)..W, (p x h - horizontalMeanPressure W p h) ^ 2) := rfl
+
 /-- Horizontal RMS vorticity amplitude `A_ω(h) = [ W⁻¹ ∫₀^W ω(x, h)² dx ]^{1/2}`. -/
-noncomputable def depthAmplitudeOmega (W : ℝ) (omega : ℝ → ℝ → ℝ) (h : ℝ) : ℝ :=
+@[expose] noncomputable def depthAmplitudeOmega (W : ℝ) (omega : ℝ → ℝ → ℝ) (h : ℝ) : ℝ :=
   Real.sqrt ((1 / W) * ∫ x in (0 : ℝ)..W, omega x h ^ 2)
+
+lemma depthAmplitudeOmega_def (W : ℝ) (omega : ℝ → ℝ → ℝ) (h : ℝ) :
+    depthAmplitudeOmega W omega h = Real.sqrt ((1 / W) * ∫ x in (0 : ℝ)..W, omega x h ^ 2) := rfl
+
+/-- Positivity of `depthAmplitudeU` for continuous profiles on `[0, W]` (`W > 0`) that are not
+identically zero. -/
+theorem depthAmplitudeU_pos {W : ℝ} (hW : 0 < W) {u v : ℝ → ℝ → ℝ} {h : ℝ}
+    (hu : ContinuousOn (fun x ↦ u x h) (Set.Icc 0 W))
+    (hv : ContinuousOn (fun x ↦ v x h) (Set.Icc 0 W))
+    (hne : ∃ x ∈ Set.Icc 0 W, u x h ≠ 0 ∨ v x h ≠ 0) :
+    0 < depthAmplitudeU W u v h := by
+  rw [depthAmplitudeU_def, Real.sqrt_pos]
+  refine mul_pos (one_div_pos.mpr hW) ?_
+  obtain ⟨x₀, hx₀, hx₀_ne⟩ := hne
+  refine intervalIntegral.integral_pos hW ((hu.pow 2).add (hv.pow 2))
+    (fun x _ ↦ add_nonneg (sq_nonneg _) (sq_nonneg _)) ⟨x₀, hx₀, ?_⟩
+  rcases hx₀_ne with hu0 | hv0
+  · exact add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero hu0) (sq_nonneg _)
+  · exact add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero hv0)
+
+/-- Positivity of `depthAmplitudeOmega` for continuous vorticity profiles on `[0, W]` (`W > 0`)
+that do not vanish identically. -/
+theorem depthAmplitudeOmega_pos {W : ℝ} (hW : 0 < W) {omega : ℝ → ℝ → ℝ} {h : ℝ}
+    (hω : ContinuousOn (fun x ↦ omega x h) (Set.Icc 0 W))
+    (hne : ∃ x ∈ Set.Icc 0 W, omega x h ≠ 0) :
+    0 < depthAmplitudeOmega W omega h := by
+  rw [depthAmplitudeOmega_def, Real.sqrt_pos]
+  refine mul_pos (one_div_pos.mpr hW) ?_
+  obtain ⟨x₀, hx₀, hx₀_ne⟩ := hne
+  exact intervalIntegral.integral_pos hW (hω.pow 2) (fun x _ ↦ sq_nonneg _)
+    ⟨x₀, hx₀, sq_pos_of_ne_zero hx₀_ne⟩
+
+/-- Positivity of `depthAmplitudeP` for non-constant continuous pressure profiles on `[0, W]`
+(`W > 0`). -/
+theorem depthAmplitudeP_pos {W : ℝ} (hW : 0 < W) {p : ℝ → ℝ → ℝ} {h : ℝ}
+    (hp : ContinuousOn (fun x ↦ p x h) (Set.Icc 0 W))
+    (hnc : ∃ x₁ ∈ Set.Icc 0 W, ∃ x₂ ∈ Set.Icc 0 W, p x₁ h ≠ p x₂ h) :
+    0 < depthAmplitudeP W p h := by
+  rw [depthAmplitudeP_def, Real.sqrt_pos]
+  refine mul_pos (one_div_pos.mpr hW) ?_
+  obtain ⟨x₁, hx₁, x₂, hx₂, hne⟩ := hnc
+  have hx0 : ∃ x ∈ Set.Icc 0 W, p x h ≠ horizontalMeanPressure W p h := by
+    by_contra! hall
+    exact hne ((hall x₁ hx₁).trans (hall x₂ hx₂).symm)
+  obtain ⟨x₀, hx₀, hx₀_ne⟩ := hx0
+  exact intervalIntegral.integral_pos hW ((hp.sub continuousOn_const).pow 2)
+    (fun x _ ↦ sq_nonneg _) ⟨x₀, hx₀, sq_pos_of_ne_zero (sub_ne_zero.mpr hx₀_ne)⟩
 
 /-- Gauge invariance of `horizontalMeanPressure`: adding any constant `c` to `p` shifts
 `⟨p⟩_x(h)` by `+c` whenever `W ≠ 0`. -/
@@ -503,25 +565,48 @@ theorem depthAmplitudeP_add_const {W : ℝ} (hW : W ≠ 0) (p : ℝ → ℝ → 
   ring
 
 /-- Composite-trapezoidal horizontal mean pressure on `n` uniform subintervals of `[0, W]`. -/
-noncomputable def discreteHorizontalMeanP (W : ℝ) (n : ℕ) (p : ℝ → ℝ → ℝ) (h : ℝ) : ℝ :=
+@[expose] noncomputable def discreteHorizontalMeanP (W : ℝ) (n : ℕ) (p : ℝ → ℝ → ℝ)
+    (h : ℝ) : ℝ :=
   (1 / W) * intervalIntegral.compositeTrapezoidal (fun x ↦ p x h) 0 W n
+
+lemma discreteHorizontalMeanP_def (W : ℝ) (n : ℕ) (p : ℝ → ℝ → ℝ) (h : ℝ) :
+    discreteHorizontalMeanP W n p h =
+      (1 / W) * intervalIntegral.compositeTrapezoidal (fun x ↦ p x h) 0 W n := rfl
 
 /-- Composite-trapezoidal horizontal RMS velocity amplitude `A_u(h)` on `n` uniform subintervals
 of `[0, W]`. -/
-noncomputable def discreteDepthAmplitudeU (W : ℝ) (n : ℕ) (u v : ℝ → ℝ → ℝ) (h : ℝ) : ℝ :=
+@[expose] noncomputable def discreteDepthAmplitudeU (W : ℝ) (n : ℕ) (u v : ℝ → ℝ → ℝ)
+    (h : ℝ) : ℝ :=
   Real.sqrt ((1 / W) * intervalIntegral.compositeTrapezoidal
     (fun x ↦ u x h ^ 2 + v x h ^ 2) 0 W n)
 
+lemma discreteDepthAmplitudeU_def (W : ℝ) (n : ℕ) (u v : ℝ → ℝ → ℝ) (h : ℝ) :
+    discreteDepthAmplitudeU W n u v h =
+      Real.sqrt ((1 / W) * intervalIntegral.compositeTrapezoidal
+        (fun x ↦ u x h ^ 2 + v x h ^ 2) 0 W n) := rfl
+
 /-- Composite-trapezoidal horizontal RMS pressure amplitude `A_p(h)` on `n` uniform subintervals
 of `[0, W]`. -/
-noncomputable def discreteDepthAmplitudeP (W : ℝ) (n : ℕ) (p : ℝ → ℝ → ℝ) (h : ℝ) : ℝ :=
+@[expose] noncomputable def discreteDepthAmplitudeP (W : ℝ) (n : ℕ) (p : ℝ → ℝ → ℝ)
+    (h : ℝ) : ℝ :=
   Real.sqrt ((1 / W) * intervalIntegral.compositeTrapezoidal
     (fun x ↦ (p x h - discreteHorizontalMeanP W n p h) ^ 2) 0 W n)
 
+lemma discreteDepthAmplitudeP_def (W : ℝ) (n : ℕ) (p : ℝ → ℝ → ℝ) (h : ℝ) :
+    discreteDepthAmplitudeP W n p h =
+      Real.sqrt ((1 / W) * intervalIntegral.compositeTrapezoidal
+        (fun x ↦ (p x h - discreteHorizontalMeanP W n p h) ^ 2) 0 W n) := rfl
+
 /-- Composite-trapezoidal horizontal RMS vorticity amplitude `A_ω(h)` on `n` uniform
 subintervals of `[0, W]`. -/
-noncomputable def discreteDepthAmplitudeOmega (W : ℝ) (n : ℕ) (omega : ℝ → ℝ → ℝ) (h : ℝ) : ℝ :=
+@[expose] noncomputable def discreteDepthAmplitudeOmega (W : ℝ) (n : ℕ) (omega : ℝ → ℝ → ℝ)
+    (h : ℝ) : ℝ :=
   Real.sqrt ((1 / W) * intervalIntegral.compositeTrapezoidal (fun x ↦ omega x h ^ 2) 0 W n)
+
+lemma discreteDepthAmplitudeOmega_def (W : ℝ) (n : ℕ) (omega : ℝ → ℝ → ℝ) (h : ℝ) :
+    discreteDepthAmplitudeOmega W n omega h =
+      Real.sqrt ((1 / W) * intervalIntegral.compositeTrapezoidal
+        (fun x ↦ omega x h ^ 2) 0 W n) := rfl
 
 /-- Exact constant-mode gauge invariance of the discrete trapezoidal pressure amplitude
 `discreteDepthAmplitudeP W n p h` for any `W ≠ 0` and `n ≠ 0`. -/
@@ -542,9 +627,128 @@ theorem discreteDepthAmplitudeP_add_const {W : ℝ} (hW : W ≠ 0) {n : ℕ} (hn
   simp only [intervalIntegral.trapezoidalRule_def]
   ring
 
-/-- Convergence of the discrete composite-trapezoidal horizontal RMS velocity amplitude
-`discreteDepthAmplitudeU W n u v h` to `depthAmplitudeU W u v h` as `n → ∞` for `C²` velocity
-profiles on `[0, W]` (`0 < W`). -/
+/-- Quantitative `O(h²)` composite-trapezoidal error bound for the horizontal mean integral
+`(1 / W) * ∫ x in 0..W, f x` in terms of `h = intervalIntegral.trapezoidalStep 0 W n = W / n`. -/
+theorem abs_meanIntegral_sub_compositeTrapezoidal_le {W M : ℝ} {n : ℕ}
+    (hW : 0 < W) (hn : 0 < n) {f f' f'' : ℝ → ℝ}
+    (hf : ∀ x ∈ Set.Icc 0 W, HasDerivAt f (f' x) x)
+    (hf' : ∀ x ∈ Set.Icc 0 W, HasDerivAt f' (f'' x) x)
+    (hf'' : IntervalIntegrable f'' volume 0 W)
+    (hM : ∀ x ∈ Set.Icc 0 W, |f'' x| ≤ M) :
+    |(1 / W) * (∫ x in (0 : ℝ)..W, f x) -
+        (1 / W) * intervalIntegral.compositeTrapezoidal f 0 W n| ≤
+      (M / 12) * (intervalIntegral.trapezoidalStep 0 W n) ^ 2 := by
+  have htrap := intervalIntegral.abs_integral_sub_compositeTrapezoidal_le
+    hW.le hn hf hf' hf'' hM
+  have hmul :
+      |(1 / W) * (∫ x in (0 : ℝ)..W, f x) -
+          (1 / W) * intervalIntegral.compositeTrapezoidal f 0 W n| =
+        (1 / W) * |(∫ x in (0 : ℝ)..W, f x) -
+          intervalIntegral.compositeTrapezoidal f 0 W n| := by
+    rw [← mul_sub, abs_mul, abs_of_pos (one_div_pos.mpr hW)]
+  rw [hmul]
+  calc
+    (1 / W) * |(∫ x in (0 : ℝ)..W, f x) - intervalIntegral.compositeTrapezoidal f 0 W n|
+      ≤ (1 / W) * (M * (W - 0) ^ 3 / (12 * (n : ℝ) ^ 2)) :=
+          mul_le_mul_of_nonneg_left htrap (one_div_nonneg.mpr hW.le)
+    _ = (M / 12) * (intervalIntegral.trapezoidalStep 0 W n) ^ 2 := by
+          rw [intervalIntegral.trapezoidalStep_def]
+          have hWne : W ≠ 0 := hW.ne'
+          field_simp [hWne]
+          ring
+
+private lemma exists_O_h_sq_of_c2 {W : ℝ} (hW : 0 < W) {g g' g'' : ℝ → ℝ}
+    (hg : ∀ x ∈ Set.Icc 0 W, HasDerivAt g (g' x) x)
+    (hg' : ∀ x ∈ Set.Icc 0 W, HasDerivAt g' (g'' x) x)
+    (hg'' : ContinuousOn g'' (Set.Icc 0 W)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {n : ℕ}, 0 < n →
+      |(1 / W) * intervalIntegral.compositeTrapezoidal g 0 W n -
+        (1 / W) * ∫ x in (0 : ℝ)..W, g x| ≤ C * (intervalIntegral.trapezoidalStep 0 W n) ^ 2 := by
+  have hne : (Set.Icc (0 : ℝ) W).Nonempty := ⟨0, le_rfl, hW.le⟩
+  obtain ⟨x0, _, hx0⟩ := isCompact_Icc.exists_isMaxOn hne (continuous_abs.comp_continuousOn hg'')
+  refine ⟨|g'' x0| / 12, div_nonneg (abs_nonneg _) (by norm_num), fun {n} hn ↦ ?_⟩
+  rw [abs_sub_comm]
+  exact abs_meanIntegral_sub_compositeTrapezoidal_le hW hn hg hg'
+    (hg''.intervalIntegrable_of_Icc hW.le) fun x hx ↦ hx0 hx
+
+private lemma abs_sqrt_sub_sqrt_le_div {a : ℝ} (ha : 0 < a) (b : ℝ) :
+    |Real.sqrt a - Real.sqrt b| ≤ |a - b| / Real.sqrt a := by
+  have hsqa : 0 < Real.sqrt a := Real.sqrt_pos.mpr ha
+  by_cases hb : 0 ≤ b
+  · have hsum : Real.sqrt a ≤ Real.sqrt a + Real.sqrt b :=
+      le_add_of_nonneg_right (Real.sqrt_nonneg b)
+    have hmul :
+        |Real.sqrt a - Real.sqrt b| * (Real.sqrt a + Real.sqrt b) = |a - b| := by
+      have hpos : 0 ≤ Real.sqrt a + Real.sqrt b := le_trans hsqa.le hsum
+      rw [← abs_of_nonneg hpos, ← abs_mul]
+      congr 1
+      calc
+        (Real.sqrt a - Real.sqrt b) * (Real.sqrt a + Real.sqrt b)
+          = Real.sqrt a ^ 2 - Real.sqrt b ^ 2 := by ring
+        _ = a - b := by rw [Real.sq_sqrt ha.le, Real.sq_sqrt hb]
+    have hle : |Real.sqrt a - Real.sqrt b| * Real.sqrt a ≤ |a - b| := by
+      calc
+        |Real.sqrt a - Real.sqrt b| * Real.sqrt a
+          ≤ |Real.sqrt a - Real.sqrt b| * (Real.sqrt a + Real.sqrt b) :=
+              mul_le_mul_of_nonneg_left hsum (abs_nonneg _)
+        _ = |a - b| := hmul
+    exact (le_div_iff₀ hsqa).mpr hle
+  · have hb' : b < 0 := not_le.mp hb
+    rw [Real.sqrt_eq_zero_of_nonpos hb'.le, sub_zero, abs_of_pos hsqa]
+    rw [le_div_iff₀ hsqa, Real.mul_self_sqrt ha.le]
+    have hlt : a ≤ a - b := by linarith
+    exact le_trans hlt (le_abs_self (a - b))
+
+private lemma continuousOn_of_hasDerivAt_Icc {a b : ℝ} {f f' : ℝ → ℝ}
+    (hf : ∀ x ∈ Set.Icc a b, HasDerivAt f (f' x) x) :
+    ContinuousOn f (Set.Icc a b) :=
+  fun x hx ↦ (hf x hx).continuousAt.continuousWithinAt
+
+private lemma c2_sq {W : ℝ} {g g' g'' : ℝ → ℝ}
+    (hg : ∀ x ∈ Set.Icc 0 W, HasDerivAt g (g' x) x)
+    (hg' : ∀ x ∈ Set.Icc 0 W, HasDerivAt g' (g'' x) x)
+    (hg'' : ContinuousOn g'' (Set.Icc 0 W)) :
+    (∀ x ∈ Set.Icc 0 W, HasDerivAt (fun t ↦ g t ^ 2) (2 * g x * g' x) x) ∧
+    (∀ x ∈ Set.Icc 0 W,
+      HasDerivAt (fun t ↦ 2 * g t * g' t) (2 * (g' x ^ 2 + g x * g'' x)) x) ∧
+    ContinuousOn (fun t ↦ 2 * (g' t ^ 2 + g t * g'' t)) (Set.Icc 0 W) := by
+  have hcg : ContinuousOn g (Set.Icc 0 W) := continuousOn_of_hasDerivAt_Icc hg
+  have hcg' : ContinuousOn g' (Set.Icc 0 W) := continuousOn_of_hasDerivAt_Icc hg'
+  refine ⟨fun x hx ↦ ?_, fun x hx ↦ ?_, ?_⟩
+  · convert (hg x hx).pow 2 using 1
+    ring
+  · have hmul := ((hg x hx).mul (hg' x hx)).const_mul 2
+    have heq : (fun y ↦ 2 * (g * g') y) = (fun t ↦ 2 * g t * g' t) := by
+      ext t
+      simp [mul_assoc]
+    rw [heq] at hmul
+    convert hmul using 1
+    ring
+  · exact continuousOn_const.mul ((hcg'.pow 2).add (hcg.mul hg''))
+
+private lemma c2_sum_sq {W : ℝ} {u u' u'' v v' v'' : ℝ → ℝ}
+    (hu : ∀ x ∈ Set.Icc 0 W, HasDerivAt u (u' x) x)
+    (hu' : ∀ x ∈ Set.Icc 0 W, HasDerivAt u' (u'' x) x)
+    (hu'' : ContinuousOn u'' (Set.Icc 0 W))
+    (hv : ∀ x ∈ Set.Icc 0 W, HasDerivAt v (v' x) x)
+    (hv' : ∀ x ∈ Set.Icc 0 W, HasDerivAt v' (v'' x) x)
+    (hv'' : ContinuousOn v'' (Set.Icc 0 W)) :
+    (∀ x ∈ Set.Icc 0 W,
+      HasDerivAt (fun t ↦ u t ^ 2 + v t ^ 2) (2 * u x * u' x + 2 * v x * v' x) x) ∧
+    (∀ x ∈ Set.Icc 0 W,
+      HasDerivAt (fun t ↦ 2 * u t * u' t + 2 * v t * v' t)
+        (2 * (u' x ^ 2 + u x * u'' x) + 2 * (v' x ^ 2 + v x * v'' x)) x) ∧
+    ContinuousOn (fun t ↦ 2 * (u' t ^ 2 + u t * u'' t) + 2 * (v' t ^ 2 + v t * v'' t))
+      (Set.Icc 0 W) := by
+  obtain ⟨hu1, hu2, huc⟩ := c2_sq hu hu' hu''
+  obtain ⟨hv1, hv2, hvc⟩ := c2_sq hv hv' hv''
+  exact ⟨fun x hx ↦ (hu1 x hx).add (hv1 x hx),
+    fun x hx ↦ (hu2 x hx).add (hv2 x hx), huc.add hvc⟩
+
+/-- Generic square-root composite-trapezoidal convergence as `n → ∞` for `C²` integrands `f`
+on `[0, W]` (`0 < W`), specialized to `discreteDepthAmplitudeU` in
+`tendsto_discreteDepthAmplitudeU_fields` and `discreteDepthAmplitudeOmega` in
+`tendsto_discreteDepthAmplitudeOmega`. -/
 theorem tendsto_discreteDepthAmplitudeU {W : ℝ} (hW : 0 < W)
     {f f' f'' : ℝ → ℝ} (hf : ∀ x ∈ Set.Icc 0 W, HasDerivAt f (f' x) x)
     (hf' : ∀ x ∈ Set.Icc 0 W, HasDerivAt f' (f'' x) x)
@@ -556,9 +760,433 @@ theorem tendsto_discreteDepthAmplitudeU {W : ℝ} (hW : 0 < W)
   have htrap := intervalIntegral.tendsto_compositeTrapezoidal hW.le hf hf' hf''
   exact Real.continuous_sqrt.continuousAt.tendsto.comp (htrap.const_mul (1 / W))
 
+/-- `O(h²)` convergence rate of the composite-trapezoidal horizontal mean pressure
+`discreteHorizontalMeanP W n p h` to `horizontalMeanPressure W p h` for `C²` pressure profiles
+on `[0, W]` (`0 < W`). -/
+theorem discreteHorizontalMeanP_error_O_h_sq {W : ℝ} (hW : 0 < W)
+    {p : ℝ → ℝ → ℝ} {h : ℝ} {p' p'' : ℝ → ℝ}
+    (hp : ∀ x ∈ Set.Icc 0 W, HasDerivAt (fun x' ↦ p x' h) (p' x) x)
+    (hp' : ∀ x ∈ Set.Icc 0 W, HasDerivAt p' (p'' x) x)
+    (hp'' : ContinuousOn p'' (Set.Icc 0 W)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {n : ℕ}, 0 < n →
+      |discreteHorizontalMeanP W n p h - horizontalMeanPressure W p h| ≤
+        C * (intervalIntegral.trapezoidalStep 0 W n) ^ 2 :=
+  exists_O_h_sq_of_c2 hW hp hp' hp''
+
+/-- Convergence of `discreteHorizontalMeanP W n p h` to `horizontalMeanPressure W p h` as
+`n → ∞` for `C²` pressure profiles on `[0, W]` (`0 < W`). -/
+theorem tendsto_discreteHorizontalMeanP {W : ℝ} (hW : 0 < W)
+    {p : ℝ → ℝ → ℝ} {h : ℝ} {p' p'' : ℝ → ℝ}
+    (hp : ∀ x ∈ Set.Icc 0 W, HasDerivAt (fun x' ↦ p x' h) (p' x) x)
+    (hp' : ∀ x ∈ Set.Icc 0 W, HasDerivAt p' (p'' x) x)
+    (hp'' : ContinuousOn p'' (Set.Icc 0 W)) :
+    Tendsto (fun n ↦ discreteHorizontalMeanP W n p h) atTop
+      (nhds (horizontalMeanPressure W p h)) :=
+  (intervalIntegral.tendsto_compositeTrapezoidal hW.le hp hp' hp'').const_mul (1 / W)
+
+/-- `O(h²)` convergence rate of the squared composite-trapezoidal velocity depth amplitude
+`discreteDepthAmplitudeU W n u v h ^ 2` to `depthAmplitudeU W u v h ^ 2` for `C²` velocity
+profiles on `[0, W]` (`0 < W`). -/
+theorem discreteDepthAmplitudeU_sq_error_O_h_sq {W : ℝ} (hW : 0 < W)
+    {u v : ℝ → ℝ → ℝ} {h : ℝ} {u' u'' v' v'' : ℝ → ℝ}
+    (hu : ∀ x ∈ Set.Icc 0 W, HasDerivAt (fun x' ↦ u x' h) (u' x) x)
+    (hu' : ∀ x ∈ Set.Icc 0 W, HasDerivAt u' (u'' x) x)
+    (hu'' : ContinuousOn u'' (Set.Icc 0 W))
+    (hv : ∀ x ∈ Set.Icc 0 W, HasDerivAt (fun x' ↦ v x' h) (v' x) x)
+    (hv' : ∀ x ∈ Set.Icc 0 W, HasDerivAt v' (v'' x) x)
+    (hv'' : ContinuousOn v'' (Set.Icc 0 W)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {n : ℕ}, 0 < n →
+      |discreteDepthAmplitudeU W n u v h ^ 2 - depthAmplitudeU W u v h ^ 2| ≤
+        C * (intervalIntegral.trapezoidalStep 0 W n) ^ 2 := by
+  obtain ⟨hf, hf', hf''⟩ := c2_sum_sq hu hu' hu'' hv hv' hv''
+  obtain ⟨C, hC, hbound⟩ := exists_O_h_sq_of_c2 hW hf hf' hf''
+  refine ⟨C, hC, fun {n} hn ↦ ?_⟩
+  have hint_nonneg : 0 ≤ (1 / W) * ∫ x in (0 : ℝ)..W, (u x h ^ 2 + v x h ^ 2) :=
+    mul_nonneg (one_div_nonneg.mpr hW.le)
+      (intervalIntegral.integral_nonneg hW.le fun x _ ↦ by positivity)
+  have htrap_nonneg :
+      0 ≤ (1 / W) * intervalIntegral.compositeTrapezoidal
+        (fun x ↦ u x h ^ 2 + v x h ^ 2) 0 W n :=
+    mul_nonneg (one_div_nonneg.mpr hW.le)
+      (intervalIntegral.compositeTrapezoidal_nonneg hW.le hn.ne' fun x _ ↦ by positivity)
+  rw [discreteDepthAmplitudeU, depthAmplitudeU, Real.sq_sqrt htrap_nonneg,
+    Real.sq_sqrt hint_nonneg]
+  exact hbound hn
+
+/-- `O(h²)` convergence rate of `discreteDepthAmplitudeU W n u v h` to `depthAmplitudeU W u v h`
+for `C²` velocity profiles on `[0, W]` (`0 < W`) whenever `0 < depthAmplitudeU W u v h`. -/
+theorem discreteDepthAmplitudeU_error_O_h_sq {W : ℝ} (hW : 0 < W)
+    {u v : ℝ → ℝ → ℝ} {h : ℝ} {u' u'' v' v'' : ℝ → ℝ}
+    (hu : ∀ x ∈ Set.Icc 0 W, HasDerivAt (fun x' ↦ u x' h) (u' x) x)
+    (hu' : ∀ x ∈ Set.Icc 0 W, HasDerivAt u' (u'' x) x)
+    (hu'' : ContinuousOn u'' (Set.Icc 0 W))
+    (hv : ∀ x ∈ Set.Icc 0 W, HasDerivAt (fun x' ↦ v x' h) (v' x) x)
+    (hv' : ∀ x ∈ Set.Icc 0 W, HasDerivAt v' (v'' x) x)
+    (hv'' : ContinuousOn v'' (Set.Icc 0 W))
+    (hpos : 0 < depthAmplitudeU W u v h) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {n : ℕ}, 0 < n →
+      |discreteDepthAmplitudeU W n u v h - depthAmplitudeU W u v h| ≤
+        C * (intervalIntegral.trapezoidalStep 0 W n) ^ 2 := by
+  obtain ⟨C, hC, hsq⟩ :=
+    discreteDepthAmplitudeU_sq_error_O_h_sq hW hu hu' hu'' hv hv' hv''
+  refine ⟨C / depthAmplitudeU W u v h, div_nonneg hC hpos.le, fun {n} hn ↦ ?_⟩
+  have hAsq : 0 < depthAmplitudeU W u v h ^ 2 := sq_pos_of_pos hpos
+  have hint_nonneg : 0 ≤ (1 / W) * ∫ x in (0 : ℝ)..W, (u x h ^ 2 + v x h ^ 2) :=
+    mul_nonneg (one_div_nonneg.mpr hW.le)
+      (intervalIntegral.integral_nonneg hW.le fun x _ ↦ by positivity)
+  have htrap_nonneg :
+      0 ≤ (1 / W) * intervalIntegral.compositeTrapezoidal
+        (fun x ↦ u x h ^ 2 + v x h ^ 2) 0 W n :=
+    mul_nonneg (one_div_nonneg.mpr hW.le)
+      (intervalIntegral.compositeTrapezoidal_nonneg hW.le hn.ne' fun x _ ↦ by positivity)
+  have hsqrt_a : Real.sqrt (depthAmplitudeU W u v h ^ 2) = depthAmplitudeU W u v h :=
+    Real.sqrt_sq hpos.le
+  have hsqrt_b :
+      Real.sqrt ((1 / W) * intervalIntegral.compositeTrapezoidal
+        (fun x ↦ u x h ^ 2 + v x h ^ 2) 0 W n) =
+        discreteDepthAmplitudeU W n u v h := rfl
+  rw [abs_sub_comm]
+  calc
+    |depthAmplitudeU W u v h - discreteDepthAmplitudeU W n u v h|
+      = |Real.sqrt (depthAmplitudeU W u v h ^ 2) -
+          Real.sqrt ((1 / W) * intervalIntegral.compositeTrapezoidal
+            (fun x ↦ u x h ^ 2 + v x h ^ 2) 0 W n)| := by
+          rw [hsqrt_a, hsqrt_b]
+    _ ≤ |depthAmplitudeU W u v h ^ 2 -
+          (1 / W) * intervalIntegral.compositeTrapezoidal
+            (fun x ↦ u x h ^ 2 + v x h ^ 2) 0 W n| /
+          Real.sqrt (depthAmplitudeU W u v h ^ 2) :=
+          abs_sqrt_sub_sqrt_le_div hAsq _
+    _ = |discreteDepthAmplitudeU W n u v h ^ 2 - depthAmplitudeU W u v h ^ 2| /
+          depthAmplitudeU W u v h := by
+          rw [hsqrt_a, abs_sub_comm, discreteDepthAmplitudeU, Real.sq_sqrt htrap_nonneg]
+    _ ≤ (C * (intervalIntegral.trapezoidalStep 0 W n) ^ 2) / depthAmplitudeU W u v h :=
+          div_le_div_of_nonneg_right (hsq hn) hpos.le
+    _ = (C / depthAmplitudeU W u v h) * (intervalIntegral.trapezoidalStep 0 W n) ^ 2 := by
+          ring
+
+/-- Convergence of `discreteDepthAmplitudeU W n u v h` to `depthAmplitudeU W u v h` as `n → ∞`
+for `C²` velocity profiles on `[0, W]` (`0 < W`). -/
+theorem tendsto_discreteDepthAmplitudeU_fields {W : ℝ} (hW : 0 < W)
+    {u v : ℝ → ℝ → ℝ} {h : ℝ} {u' u'' v' v'' : ℝ → ℝ}
+    (hu : ∀ x ∈ Set.Icc 0 W, HasDerivAt (fun x' ↦ u x' h) (u' x) x)
+    (hu' : ∀ x ∈ Set.Icc 0 W, HasDerivAt u' (u'' x) x)
+    (hu'' : ContinuousOn u'' (Set.Icc 0 W))
+    (hv : ∀ x ∈ Set.Icc 0 W, HasDerivAt (fun x' ↦ v x' h) (v' x) x)
+    (hv' : ∀ x ∈ Set.Icc 0 W, HasDerivAt v' (v'' x) x)
+    (hv'' : ContinuousOn v'' (Set.Icc 0 W)) :
+    Tendsto (fun n ↦ discreteDepthAmplitudeU W n u v h) atTop
+      (nhds (depthAmplitudeU W u v h)) := by
+  obtain ⟨hf, hf', hf''⟩ := c2_sum_sq hu hu' hu'' hv hv' hv''
+  exact tendsto_discreteDepthAmplitudeU hW hf hf' hf''
+
+/-- `O(h²)` convergence rate of the squared composite-trapezoidal vorticity depth amplitude
+`discreteDepthAmplitudeOmega W n omega h ^ 2` to `depthAmplitudeOmega W omega h ^ 2` for `C²`
+vorticity profiles on `[0, W]` (`0 < W`). -/
+theorem discreteDepthAmplitudeOmega_sq_error_O_h_sq {W : ℝ} (hW : 0 < W)
+    {omega : ℝ → ℝ → ℝ} {h : ℝ} {omega' omega'' : ℝ → ℝ}
+    (hω : ∀ x ∈ Set.Icc 0 W, HasDerivAt (fun x' ↦ omega x' h) (omega' x) x)
+    (hω' : ∀ x ∈ Set.Icc 0 W, HasDerivAt omega' (omega'' x) x)
+    (hω'' : ContinuousOn omega'' (Set.Icc 0 W)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {n : ℕ}, 0 < n →
+      |discreteDepthAmplitudeOmega W n omega h ^ 2 - depthAmplitudeOmega W omega h ^ 2| ≤
+        C * (intervalIntegral.trapezoidalStep 0 W n) ^ 2 := by
+  obtain ⟨hf, hf', hf''⟩ := c2_sq hω hω' hω''
+  obtain ⟨C, hC, hbound⟩ := exists_O_h_sq_of_c2 hW hf hf' hf''
+  refine ⟨C, hC, fun {n} hn ↦ ?_⟩
+  have hint_nonneg : 0 ≤ (1 / W) * ∫ x in (0 : ℝ)..W, omega x h ^ 2 :=
+    mul_nonneg (one_div_nonneg.mpr hW.le)
+      (intervalIntegral.integral_nonneg hW.le fun x _ ↦ sq_nonneg _)
+  have htrap_nonneg :
+      0 ≤ (1 / W) * intervalIntegral.compositeTrapezoidal (fun x ↦ omega x h ^ 2) 0 W n :=
+    mul_nonneg (one_div_nonneg.mpr hW.le)
+      (intervalIntegral.compositeTrapezoidal_nonneg hW.le hn.ne' fun x _ ↦ sq_nonneg _)
+  rw [discreteDepthAmplitudeOmega, depthAmplitudeOmega, Real.sq_sqrt htrap_nonneg,
+    Real.sq_sqrt hint_nonneg]
+  exact hbound hn
+
+/-- `O(h²)` convergence rate of `discreteDepthAmplitudeOmega W n omega h` to
+`depthAmplitudeOmega W omega h` for `C²` vorticity profiles on `[0, W]` (`0 < W`) whenever
+`0 < depthAmplitudeOmega W omega h`. -/
+theorem discreteDepthAmplitudeOmega_error_O_h_sq {W : ℝ} (hW : 0 < W)
+    {omega : ℝ → ℝ → ℝ} {h : ℝ} {omega' omega'' : ℝ → ℝ}
+    (hω : ∀ x ∈ Set.Icc 0 W, HasDerivAt (fun x' ↦ omega x' h) (omega' x) x)
+    (hω' : ∀ x ∈ Set.Icc 0 W, HasDerivAt omega' (omega'' x) x)
+    (hω'' : ContinuousOn omega'' (Set.Icc 0 W))
+    (hpos : 0 < depthAmplitudeOmega W omega h) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {n : ℕ}, 0 < n →
+      |discreteDepthAmplitudeOmega W n omega h - depthAmplitudeOmega W omega h| ≤
+        C * (intervalIntegral.trapezoidalStep 0 W n) ^ 2 := by
+  obtain ⟨C, hC, hsq⟩ := discreteDepthAmplitudeOmega_sq_error_O_h_sq hW hω hω' hω''
+  refine ⟨C / depthAmplitudeOmega W omega h, div_nonneg hC hpos.le, fun {n} hn ↦ ?_⟩
+  have hAsq : 0 < depthAmplitudeOmega W omega h ^ 2 := sq_pos_of_pos hpos
+  have htrap_nonneg :
+      0 ≤ (1 / W) * intervalIntegral.compositeTrapezoidal (fun x ↦ omega x h ^ 2) 0 W n :=
+    mul_nonneg (one_div_nonneg.mpr hW.le)
+      (intervalIntegral.compositeTrapezoidal_nonneg hW.le hn.ne' fun x _ ↦ sq_nonneg _)
+  have hsqrt_a : Real.sqrt (depthAmplitudeOmega W omega h ^ 2) = depthAmplitudeOmega W omega h :=
+    Real.sqrt_sq hpos.le
+  rw [abs_sub_comm]
+  calc
+    |depthAmplitudeOmega W omega h - discreteDepthAmplitudeOmega W n omega h|
+      = |Real.sqrt (depthAmplitudeOmega W omega h ^ 2) -
+          Real.sqrt ((1 / W) * intervalIntegral.compositeTrapezoidal
+            (fun x ↦ omega x h ^ 2) 0 W n)| := by
+          rw [hsqrt_a, discreteDepthAmplitudeOmega]
+    _ ≤ |depthAmplitudeOmega W omega h ^ 2 -
+          (1 / W) * intervalIntegral.compositeTrapezoidal (fun x ↦ omega x h ^ 2) 0 W n| /
+          Real.sqrt (depthAmplitudeOmega W omega h ^ 2) :=
+          abs_sqrt_sub_sqrt_le_div hAsq _
+    _ = |discreteDepthAmplitudeOmega W n omega h ^ 2 - depthAmplitudeOmega W omega h ^ 2| /
+          depthAmplitudeOmega W omega h := by
+          rw [hsqrt_a, abs_sub_comm, discreteDepthAmplitudeOmega, Real.sq_sqrt htrap_nonneg]
+    _ ≤ (C * (intervalIntegral.trapezoidalStep 0 W n) ^ 2) / depthAmplitudeOmega W omega h :=
+          div_le_div_of_nonneg_right (hsq hn) hpos.le
+    _ = (C / depthAmplitudeOmega W omega h) * (intervalIntegral.trapezoidalStep 0 W n) ^ 2 := by
+          ring
+
+/-- Convergence of `discreteDepthAmplitudeOmega W n omega h` to `depthAmplitudeOmega W omega h`
+as `n → ∞` for `C²` vorticity profiles on `[0, W]` (`0 < W`). -/
+theorem tendsto_discreteDepthAmplitudeOmega {W : ℝ} (hW : 0 < W)
+    {omega : ℝ → ℝ → ℝ} {h : ℝ} {omega' omega'' : ℝ → ℝ}
+    (hω : ∀ x ∈ Set.Icc 0 W, HasDerivAt (fun x' ↦ omega x' h) (omega' x) x)
+    (hω' : ∀ x ∈ Set.Icc 0 W, HasDerivAt omega' (omega'' x) x)
+    (hω'' : ContinuousOn omega'' (Set.Icc 0 W)) :
+    Tendsto (fun n ↦ discreteDepthAmplitudeOmega W n omega h) atTop
+      (nhds (depthAmplitudeOmega W omega h)) := by
+  obtain ⟨hf, hf', hf''⟩ := c2_sq hω hω' hω''
+  exact tendsto_discreteDepthAmplitudeU hW hf hf' hf''
+
+private lemma depthAmplitudeP_sq_eq_mean_sq_sub {W : ℝ} (hW : 0 < W) (p : ℝ → ℝ → ℝ) (h : ℝ)
+    (hp : IntervalIntegrable (fun x ↦ p x h) volume 0 W)
+    (hp2 : IntervalIntegrable (fun x ↦ p x h ^ 2) volume 0 W) :
+    depthAmplitudeP W p h ^ 2 =
+      (1 / W) * (∫ x in (0 : ℝ)..W, p x h ^ 2) - horizontalMeanPressure W p h ^ 2 := by
+  set μ := horizontalMeanPressure W p h
+  have hint_nonneg : 0 ≤ (1 / W) * ∫ x in (0 : ℝ)..W, (p x h - μ) ^ 2 :=
+    mul_nonneg (one_div_nonneg.mpr hW.le)
+      (intervalIntegral.integral_nonneg hW.le fun x _ ↦ sq_nonneg _)
+  rw [depthAmplitudeP, Real.sq_sqrt hint_nonneg]
+  have hlin :
+      ∫ x in (0 : ℝ)..W, (p x h - μ) ^ 2 =
+        (∫ x in (0 : ℝ)..W, p x h ^ 2) - 2 * μ * (∫ x in (0 : ℝ)..W, p x h) + μ ^ 2 * W := by
+    have hcongr :
+        ∫ x in (0 : ℝ)..W, (p x h - μ) ^ 2 =
+          ∫ x in (0 : ℝ)..W, (p x h ^ 2 - 2 * μ * p x h + μ ^ 2) := by
+      refine intervalIntegral.integral_congr fun x _ ↦ ?_
+      ring
+    rw [hcongr,
+      intervalIntegral.integral_add (hp2.sub (hp.const_mul (2 * μ))) intervalIntegrable_const,
+      intervalIntegral.integral_sub hp2 (hp.const_mul (2 * μ)),
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const, sub_zero, smul_eq_mul]
+    ring
+  rw [hlin]
+  have hWne : W ≠ 0 := hW.ne'
+  have hμ : ∫ x in (0 : ℝ)..W, p x h = W * μ := by
+    simp only [μ, horizontalMeanPressure]
+    field_simp [hWne]
+  rw [hμ]
+  field_simp [hWne]
+  ring
+
+private lemma discreteDepthAmplitudeP_sq_eq_mean_sq_sub {W : ℝ} (hW : 0 < W) {n : ℕ} (hn : n ≠ 0)
+    (p : ℝ → ℝ → ℝ) (h : ℝ) :
+    discreteDepthAmplitudeP W n p h ^ 2 =
+      (1 / W) * intervalIntegral.compositeTrapezoidal (fun x ↦ p x h ^ 2) 0 W n -
+        discreteHorizontalMeanP W n p h ^ 2 := by
+  set μ := discreteHorizontalMeanP W n p h
+  have htrap_nonneg :
+      0 ≤ (1 / W) * intervalIntegral.compositeTrapezoidal (fun x ↦ (p x h - μ) ^ 2) 0 W n :=
+    mul_nonneg (one_div_nonneg.mpr hW.le)
+      (intervalIntegral.compositeTrapezoidal_nonneg hW.le hn fun x _ ↦ sq_nonneg _)
+  rw [discreteDepthAmplitudeP, Real.sq_sqrt htrap_nonneg]
+  have hexp :
+      (fun x ↦ (p x h - μ) ^ 2) = fun x ↦ (p x h ^ 2 - 2 * μ * p x h) + μ ^ 2 := by
+    ext x
+    ring
+  rw [hexp, intervalIntegral.compositeTrapezoidal_add,
+    intervalIntegral.compositeTrapezoidal_sub,
+    intervalIntegral.compositeTrapezoidal_smul,
+    intervalIntegral.compositeTrapezoidal_const _ 0 W hn, sub_zero]
+  have hWne : W ≠ 0 := hW.ne'
+  have hμ : intervalIntegral.compositeTrapezoidal (fun x ↦ p x h) 0 W n = W * μ := by
+    simp only [μ, discreteHorizontalMeanP]
+    field_simp [hWne]
+  rw [hμ]
+  field_simp [hWne]
+  ring
+
+/-- `O(h²)` convergence rate of the squared composite-trapezoidal pressure-variation depth
+amplitude `discreteDepthAmplitudeP W n p h ^ 2` to `depthAmplitudeP W p h ^ 2` for `C²` pressure
+profiles on `[0, W]` (`0 < W`). -/
+theorem discreteDepthAmplitudeP_sq_error_O_h_sq {W : ℝ} (hW : 0 < W)
+    {p : ℝ → ℝ → ℝ} {h : ℝ} {p' p'' : ℝ → ℝ}
+    (hp : ∀ x ∈ Set.Icc 0 W, HasDerivAt (fun x' ↦ p x' h) (p' x) x)
+    (hp' : ∀ x ∈ Set.Icc 0 W, HasDerivAt p' (p'' x) x)
+    (hp'' : ContinuousOn p'' (Set.Icc 0 W)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {n : ℕ}, 0 < n →
+      |discreteDepthAmplitudeP W n p h ^ 2 - depthAmplitudeP W p h ^ 2| ≤
+        C * (intervalIntegral.trapezoidalStep 0 W n) ^ 2 := by
+  have hcp : ContinuousOn (fun x ↦ p x h) (Set.Icc 0 W) := continuousOn_of_hasDerivAt_Icc hp
+  have hp_int : IntervalIntegrable (fun x ↦ p x h) volume 0 W := hcp.intervalIntegrable_of_Icc hW.le
+  have hp2_int : IntervalIntegrable (fun x ↦ p x h ^ 2) volume 0 W :=
+    (hcp.pow 2).intervalIntegrable_of_Icc hW.le
+  obtain ⟨C1, hC1, hmean⟩ := discreteHorizontalMeanP_error_O_h_sq hW hp hp' hp''
+  obtain ⟨hf2, hf2', hf2''⟩ := c2_sq hp hp' hp''
+  obtain ⟨C2, hC2, hsq_int⟩ := exists_O_h_sq_of_c2 hW hf2 hf2' hf2''
+  set μ := horizontalMeanPressure W p h
+  refine ⟨C2 + (2 * |μ| + C1 * W ^ 2) * C1,
+    add_nonneg hC2 (mul_nonneg (add_nonneg (mul_nonneg (by norm_num) (abs_nonneg _))
+      (mul_nonneg hC1 (sq_nonneg _))) hC1),
+    fun {n} hn ↦ ?_⟩
+  rw [discreteDepthAmplitudeP_sq_eq_mean_sq_sub hW hn.ne' p h,
+    depthAmplitudeP_sq_eq_mean_sq_sub hW p h hp_int hp2_int]
+  set μn := discreteHorizontalMeanP W n p h
+  have hstep_le : intervalIntegral.trapezoidalStep 0 W n ≤ W := by
+    rw [intervalIntegral.trapezoidalStep_def, sub_zero]
+    exact div_le_self hW.le (by exact_mod_cast hn)
+  have hstep_sq_le : (intervalIntegral.trapezoidalStep 0 W n) ^ 2 ≤ W ^ 2 :=
+    sq_le_sq' (by linarith [intervalIntegral.trapezoidalStep_nonneg hW.le n]) hstep_le
+  have hmean_sum : |μn + μ| ≤ 2 * |μ| + C1 * W ^ 2 := by
+    have hdiff : |μn - μ| ≤ C1 * W ^ 2 :=
+      le_trans (hmean hn) (mul_le_mul_of_nonneg_left hstep_sq_le hC1)
+    calc
+      |μn + μ| = |(μn - μ) + 2 * μ| := by ring_nf
+      _ ≤ |μn - μ| + |2 * μ| := abs_add_le _ _
+      _ = |μn - μ| + 2 * |μ| := by rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+      _ ≤ C1 * W ^ 2 + 2 * |μ| := add_le_add hdiff le_rfl
+      _ = 2 * |μ| + C1 * W ^ 2 := by ring
+  have hdiff_sq : |μn ^ 2 - μ ^ 2| ≤ ((2 * |μ| + C1 * W ^ 2) * C1) *
+      (intervalIntegral.trapezoidalStep 0 W n) ^ 2 := by
+    have hfac : |μn ^ 2 - μ ^ 2| = |μn + μ| * |μn - μ| := by
+      rw [← abs_mul]
+      congr 1
+      ring
+    rw [hfac]
+    calc
+      |μn + μ| * |μn - μ|
+        ≤ (2 * |μ| + C1 * W ^ 2) * (C1 * (intervalIntegral.trapezoidalStep 0 W n) ^ 2) :=
+            mul_le_mul hmean_sum (hmean hn) (abs_nonneg _)
+              (add_nonneg (mul_nonneg (by norm_num) (abs_nonneg _)) (mul_nonneg hC1 (sq_nonneg _)))
+      _ = ((2 * |μ| + C1 * W ^ 2) * C1) * (intervalIntegral.trapezoidalStep 0 W n) ^ 2 := by ring
+  calc
+    |((1 / W) * intervalIntegral.compositeTrapezoidal (fun x ↦ p x h ^ 2) 0 W n - μn ^ 2) -
+        ((1 / W) * (∫ x in (0 : ℝ)..W, p x h ^ 2) - μ ^ 2)|
+      = |((1 / W) * intervalIntegral.compositeTrapezoidal (fun x ↦ p x h ^ 2) 0 W n -
+          (1 / W) * ∫ x in (0 : ℝ)..W, p x h ^ 2) - (μn ^ 2 - μ ^ 2)| := by ring_nf
+    _ ≤ |(1 / W) * intervalIntegral.compositeTrapezoidal (fun x ↦ p x h ^ 2) 0 W n -
+          (1 / W) * ∫ x in (0 : ℝ)..W, p x h ^ 2| + |μn ^ 2 - μ ^ 2| := abs_sub _ _
+    _ ≤ C2 * (intervalIntegral.trapezoidalStep 0 W n) ^ 2 +
+          ((2 * |μ| + C1 * W ^ 2) * C1) * (intervalIntegral.trapezoidalStep 0 W n) ^ 2 :=
+          add_le_add (hsq_int hn) hdiff_sq
+    _ = (C2 + (2 * |μ| + C1 * W ^ 2) * C1) * (intervalIntegral.trapezoidalStep 0 W n) ^ 2 := by
+          ring
+
+/-- `O(h²)` convergence rate of `discreteDepthAmplitudeP W n p h` to `depthAmplitudeP W p h`
+for `C²` pressure profiles on `[0, W]` (`0 < W`) whenever `0 < depthAmplitudeP W p h`. -/
+theorem discreteDepthAmplitudeP_error_O_h_sq {W : ℝ} (hW : 0 < W)
+    {p : ℝ → ℝ → ℝ} {h : ℝ} {p' p'' : ℝ → ℝ}
+    (hp : ∀ x ∈ Set.Icc 0 W, HasDerivAt (fun x' ↦ p x' h) (p' x) x)
+    (hp' : ∀ x ∈ Set.Icc 0 W, HasDerivAt p' (p'' x) x)
+    (hp'' : ContinuousOn p'' (Set.Icc 0 W))
+    (hpos : 0 < depthAmplitudeP W p h) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {n : ℕ}, 0 < n →
+      |discreteDepthAmplitudeP W n p h - depthAmplitudeP W p h| ≤
+        C * (intervalIntegral.trapezoidalStep 0 W n) ^ 2 := by
+  obtain ⟨C, hC, hsq⟩ := discreteDepthAmplitudeP_sq_error_O_h_sq hW hp hp' hp''
+  refine ⟨C / depthAmplitudeP W p h, div_nonneg hC hpos.le, fun {n} hn ↦ ?_⟩
+  have hAsq : 0 < depthAmplitudeP W p h ^ 2 := sq_pos_of_pos hpos
+  have htrap_nonneg :
+      0 ≤ (1 / W) * intervalIntegral.compositeTrapezoidal
+        (fun x ↦ (p x h - discreteHorizontalMeanP W n p h) ^ 2) 0 W n :=
+    mul_nonneg (one_div_nonneg.mpr hW.le)
+      (intervalIntegral.compositeTrapezoidal_nonneg hW.le hn.ne' fun x _ ↦ sq_nonneg _)
+  have hsqrt_a : Real.sqrt (depthAmplitudeP W p h ^ 2) = depthAmplitudeP W p h :=
+    Real.sqrt_sq hpos.le
+  rw [abs_sub_comm]
+  calc
+    |depthAmplitudeP W p h - discreteDepthAmplitudeP W n p h|
+      = |Real.sqrt (depthAmplitudeP W p h ^ 2) -
+          Real.sqrt ((1 / W) * intervalIntegral.compositeTrapezoidal
+            (fun x ↦ (p x h - discreteHorizontalMeanP W n p h) ^ 2) 0 W n)| := by
+          rw [hsqrt_a, discreteDepthAmplitudeP]
+    _ ≤ |depthAmplitudeP W p h ^ 2 -
+          (1 / W) * intervalIntegral.compositeTrapezoidal
+            (fun x ↦ (p x h - discreteHorizontalMeanP W n p h) ^ 2) 0 W n| /
+          Real.sqrt (depthAmplitudeP W p h ^ 2) :=
+          abs_sqrt_sub_sqrt_le_div hAsq _
+    _ = |discreteDepthAmplitudeP W n p h ^ 2 - depthAmplitudeP W p h ^ 2| /
+          depthAmplitudeP W p h := by
+          rw [hsqrt_a, abs_sub_comm, discreteDepthAmplitudeP, Real.sq_sqrt htrap_nonneg]
+    _ ≤ (C * (intervalIntegral.trapezoidalStep 0 W n) ^ 2) / depthAmplitudeP W p h :=
+          div_le_div_of_nonneg_right (hsq hn) hpos.le
+    _ = (C / depthAmplitudeP W p h) * (intervalIntegral.trapezoidalStep 0 W n) ^ 2 := by
+          ring
+
+/-- Convergence of `discreteDepthAmplitudeP W n p h` to `depthAmplitudeP W p h` as `n → ∞`
+for `C²` pressure profiles on `[0, W]` (`0 < W`). -/
+theorem tendsto_discreteDepthAmplitudeP {W : ℝ} (hW : 0 < W)
+    {p : ℝ → ℝ → ℝ} {h : ℝ} {p' p'' : ℝ → ℝ}
+    (hp : ∀ x ∈ Set.Icc 0 W, HasDerivAt (fun x' ↦ p x' h) (p' x) x)
+    (hp' : ∀ x ∈ Set.Icc 0 W, HasDerivAt p' (p'' x) x)
+    (hp'' : ContinuousOn p'' (Set.Icc 0 W)) :
+    Tendsto (fun n ↦ discreteDepthAmplitudeP W n p h) atTop
+      (nhds (depthAmplitudeP W p h)) := by
+  have hcp : ContinuousOn (fun x ↦ p x h) (Set.Icc 0 W) := continuousOn_of_hasDerivAt_Icc hp
+  have hp_int : IntervalIntegrable (fun x ↦ p x h) volume 0 W := hcp.intervalIntegrable_of_Icc hW.le
+  have hp2_int : IntervalIntegrable (fun x ↦ p x h ^ 2) volume 0 W :=
+    (hcp.pow 2).intervalIntegrable_of_Icc hW.le
+  obtain ⟨hf2, hf2', hf2''⟩ := c2_sq hp hp' hp''
+  have hmean := tendsto_discreteHorizontalMeanP hW hp hp' hp''
+  have hp2 := (intervalIntegral.tendsto_compositeTrapezoidal hW.le hf2 hf2' hf2'').const_mul (1 / W)
+  have hsq :
+      Tendsto
+        (fun n ↦ (1 / W) * intervalIntegral.compositeTrapezoidal (fun x ↦ p x h ^ 2) 0 W n -
+          discreteHorizontalMeanP W n p h ^ 2)
+        atTop
+        (nhds ((1 / W) * (∫ x in (0 : ℝ)..W, p x h ^ 2) - horizontalMeanPressure W p h ^ 2)) :=
+    hp2.sub (hmean.pow 2)
+  have hsqrt :
+      Tendsto
+        (fun n ↦ Real.sqrt
+          ((1 / W) * intervalIntegral.compositeTrapezoidal (fun x ↦ p x h ^ 2) 0 W n -
+            discreteHorizontalMeanP W n p h ^ 2))
+        atTop
+        (nhds (Real.sqrt
+          ((1 / W) * (∫ x in (0 : ℝ)..W, p x h ^ 2) - horizontalMeanPressure W p h ^ 2))) :=
+    Real.continuous_sqrt.continuousAt.tendsto.comp hsq
+  have hlim_nonneg :
+      0 ≤ (1 / W) * ∫ x in (0 : ℝ)..W, (p x h - horizontalMeanPressure W p h) ^ 2 :=
+    mul_nonneg (one_div_nonneg.mpr hW.le)
+      (intervalIntegral.integral_nonneg hW.le fun x _ ↦ sq_nonneg _)
+  have htarget :
+      Real.sqrt
+        ((1 / W) * (∫ x in (0 : ℝ)..W, p x h ^ 2) - horizontalMeanPressure W p h ^ 2) =
+        depthAmplitudeP W p h := by
+    rw [← depthAmplitudeP_sq_eq_mean_sq_sub hW p h hp_int hp2_int,
+      Real.sqrt_sq (by rw [depthAmplitudeP]; exact Real.sqrt_nonneg _)]
+  rw [htarget] at hsqrt
+  refine hsqrt.congr' ?_
+  filter_upwards [Filter.eventually_ne_atTop 0] with n hn
+  have htrap_nonneg :
+      0 ≤ (1 / W) * intervalIntegral.compositeTrapezoidal
+        (fun x ↦ (p x h - discreteHorizontalMeanP W n p h) ^ 2) 0 W n :=
+    mul_nonneg (one_div_nonneg.mpr hW.le)
+      (intervalIntegral.compositeTrapezoidal_nonneg hW.le hn fun x _ ↦ sq_nonneg _)
+  have hvar :
+      (1 / W) * intervalIntegral.compositeTrapezoidal (fun x ↦ p x h ^ 2) 0 W n -
+        discreteHorizontalMeanP W n p h ^ 2 =
+        discreteDepthAmplitudeP W n p h ^ 2 :=
+    (discreteDepthAmplitudeP_sq_eq_mean_sq_sub hW hn p h).symm
+  rw [hvar, Real.sqrt_sq (by rw [discreteDepthAmplitudeP]; exact Real.sqrt_nonneg _)]
+
 /-- Upper-cavity kinetic energy fraction `(∫_{hSplit}^D E(h) dh) / (∫_0^D E(h) dh)`. -/
-noncomputable def upperEnergyFraction (E : ℝ → ℝ) (hSplit D : ℝ) : ℝ :=
+@[expose] noncomputable def upperEnergyFraction (E : ℝ → ℝ) (hSplit D : ℝ) : ℝ :=
   (∫ h in hSplit..D, E h) / (∫ h in (0 : ℝ)..D, E h)
+
+lemma upperEnergyFraction_def (E : ℝ → ℝ) (hSplit D : ℝ) :
+    upperEnergyFraction E hSplit D =
+      (∫ h in hSplit..D, E h) / (∫ h in (0 : ℝ)..D, E h) := rfl
 
 /-- For any nonnegative integrable energy profile `E(h) ≥ 0` on `[0, D]` and split height
 `0 ≤ hSplit ≤ D`, the upper energy fraction lies in `[0, 1]`. -/
@@ -582,8 +1210,11 @@ theorem upperEnergyFraction_mem_Icc {E : ℝ → ℝ} {hSplit D : ℝ}
   exact ⟨div_nonneg hI2_nn (by linarith), div_le_one_of_le₀ (by linarith) (by linarith)⟩
 
 /-- Local vortex Reynolds number `Re_c = Re (U_c / U) (L_c / W)` at depth. -/
-noncomputable def localReynoldsNumber (Re Uc U Lc W : ℝ) : ℝ :=
+@[expose] noncomputable def localReynoldsNumber (Re Uc U Lc W : ℝ) : ℝ :=
   Re * (Uc / U) * (Lc / W)
+
+lemma localReynoldsNumber_def (Re Uc U Lc W : ℝ) :
+    localReynoldsNumber Re Uc U Lc W = Re * (Uc / U) * (Lc / W) := rfl
 
 /-- Equivalence between `localReynoldsNumber` and the physical vortex ratio `U_c L_c / ν`
 whenever `Re = U W / ν` with `U ≠ 0` and `W ≠ 0`. -/
@@ -596,14 +1227,14 @@ theorem localReynoldsNumber_eq_phys {U W nu : ℝ} (hU : U ≠ 0) (hW : W ≠ 0)
 
 /-- Exact `j`-th horizontal coordinate `(j : ℝ) / 160` on the `161 × 801` detailed grid over
 `[0, 1]`. -/
-noncomputable def detailedWorkflowX (j : Fin 161) : ℝ :=
+@[expose] noncomputable def detailedWorkflowX (j : Fin 161) : ℝ :=
   (j : ℝ) / 160
 
 lemma detailedWorkflowX_def (j : Fin 161) : detailedWorkflowX j = (j : ℝ) / 160 := rfl
 
 /-- Exact `i`-th vertical coordinate `(i : ℝ) / 160` on the `161 × 801` detailed grid over
 `[0, 5]`. -/
-noncomputable def detailedWorkflowH (i : Fin 801) : ℝ :=
+@[expose] noncomputable def detailedWorkflowH (i : Fin 801) : ℝ :=
   (i : ℝ) / 160
 
 lemma detailedWorkflowH_def (i : Fin 801) : detailedWorkflowH i = (i : ℝ) / 160 := rfl
@@ -735,8 +1366,8 @@ theorem detailedFloorCount_eq :
   rw [Finset.card_product, hx, hy]
 
 /-- Quantitative consistency of the reported floor pressure decompositions
-`E_p² = b_f² + E_{p,shape}²` across the common Reynolds series (Table 5) and detailed
-`Re = 1000` workflows (Table 8) within four-significant-digit rounding precision. -/
+`E_p² = b_f² + E_{p,shape}²` across the common Reynolds series (Table 9) and detailed
+`Re = 1000` workflows (Table 13) within four-significant-digit rounding precision. -/
 theorem floorPressureDecomp_table_bounds :
     |((1.033e-4 : ℝ) ^ 2) - ((1.033e-4 : ℝ) ^ 2 + (1.152e-10 : ℝ) ^ 2)| < 1e-18 ∧
     |((2.444e-4 : ℝ) ^ 2) - ((2.444e-4 : ℝ) ^ 2 + (8.709e-12 : ℝ) ^ 2)| < 1e-18 ∧
@@ -748,8 +1379,8 @@ theorem floorPressureDecomp_table_bounds :
     |((3.131e-4 : ℝ) ^ 2) - ((3.131e-4 : ℝ) ^ 2 + (3.293e-11 : ℝ) ^ 2)| < 1e-18 := by
   norm_num
 
-/-- Quantitative consistency of the detailed `Re = 1000` vorticity NRMSE ratios (Table 9) with
-the RMS numerators (Table 7) and reported CFD vorticity denominators (`1.274`, `3.408`,
+/-- Quantitative consistency of the detailed `Re = 1000` vorticity NRMSE ratios (Table 15) with
+the RMS numerators (Table 12) and reported CFD vorticity denominators (`1.274`, `3.408`,
 `1.064e-7` in Appendix B). -/
 theorem detailedNRMSE_denominator_consistency :
     |(0.8009 : ℝ) / 1.274 - 0.62884| < 3e-4 ∧
@@ -765,5 +1396,12 @@ theorem detailedNRMSE_denominator_consistency :
     |(3.025e-9 : ℝ) / 1.064e-7 - 0.02843| < 1e-4 ∧
     |(1.297e-8 : ℝ) / 1.064e-7 - 0.12187| < 1e-4 := by
   norm_num
+
+attribute [nolint defsWithUnderscore]
+  fdGrad sampledGridVorticity regionalMeanOffset regionalShapeRMS regionalGlobalRMS
+  horizontalMeanPressure depthAmplitudeU depthAmplitudeP depthAmplitudeOmega
+  discreteHorizontalMeanP discreteDepthAmplitudeU
+  discreteDepthAmplitudeP discreteDepthAmplitudeOmega
+  upperEnergyFraction localReynoldsNumber detailedWorkflowX detailedWorkflowH
 
 end Papers.arxiv_2610_38814

@@ -34,9 +34,11 @@ $O(n^2)$ / $O(n^3)$ step-count bounds.
 * `Papers.arxiv_2606_24789.xCaseGenOption`: constructs the single $P_1 \in \{X, Y\}$ generator
   $\begin{pmatrix}0 & \alpha^* \\ \alpha & 0\end{pmatrix} \otimes A$ from Eq. (8) (`eq:xcase`)
   when $\alpha \in \{\pm 1, \pm i\}$.
-* `Papers.arxiv_2606_24789.findStabGensTwoChild`,
+* `Papers.arxiv_2606_24789.findStabGensTwoChild`, `Papers.arxiv_2606_24789.findStabGensTwoChildRef`,
+  `Papers.arxiv_2606_24789.findStabGensSingleChildRef`,
   `Papers.arxiv_2606_24789.findStabGensSingleChild`: recursive stabilizer-generating-set
-  algorithms for two-child and single-child reduced nodes.
+  algorithms for two-child and single-child reduced nodes, plus single-row REF insertion
+  `Papers.arxiv_2606_24789.insertRefRow`.
 * `Papers.arxiv_2606_24789.shiftRevbinCol`: strictly monotone column shift showing REF
   preservation (`main.tex` lines 740–742).
 
@@ -44,15 +46,16 @@ $O(n^2)$ / $O(n^3)$ step-count bounds.
 
 * `Papers.arxiv_2606_24789.stateStabilizer_zero_qubits`: leaf node ($n = 0$) stabilizer group
   is trivial (`{1}`).
-* `Papers.arxiv_2606_24789.mem_stateStabilizer_zero_high_closure` (`main.tex:663–664`): exact
+* `Papers.arxiv_2606_24789.stateStabilizer_zero_high` (`main.tex:663–664`): exact
   generating set $\{Z \otimes I_n\} \cup \{I \otimes s \mid s \in S_0\}$ when $\alpha = 0$, plus
   `zero_high_ref_preserved` (`main.tex:742`).
-* `Papers.arxiv_2606_24789.findStabGensTwoChild_correct` and
-  `Papers.arxiv_2606_24789.findStabGensSingleChild_correct`: soundness and completeness of
-  Section 3.3's stabilizer-finding algorithm, reusing the Zassenhaus matrix for distinct children.
-* `Papers.arxiv_2606_24789.singleChild_zCase_ref_preserved` (`main.tex:740`): the `eq:zcase`
-  set is already in REF whenever $S_0$ is in REF, so Gaussian elimination updates only the single
-  appended `eq:xcase` row in $O(n \lvert S_0\rvert) \le O(n^2)$ operations.
+* `Papers.arxiv_2606_24789.findStabGensTwoChild_correct`,
+  `Papers.arxiv_2606_24789.findStabGensTwoChildRef_correct`,
+  `Papers.arxiv_2606_24789.findStabGensSingleChildRef_correct`, and
+  `Papers.arxiv_2606_24789.findStabGensSingleChild_correct`: soundness, completeness, and REF
+  preservation of Section 3.3's stabilizer-finding algorithm, reusing the Zassenhaus matrix for
+  distinct children and updating only the single appended `eq:xcase` row in $O(n\lvert S_0\rvert)
+  \le O(n^2)$ operations in the single-child case (`main.tex:737–743`).
 -/
 
 public section
@@ -1008,5 +1011,486 @@ theorem findStabGensSingleChildRef_correct {n : ℕ} {φ₀ : QubitHilbert (Fin 
       have hP_eq : P = (P * Q) * Q := by rw [mul_assoc, hQ2, mul_one]
       rw [hP_eq]
       exact Subgroup.mul_mem _ hPQ_cl (Subgroup.subset_closure (Or.inr hQ_opt))
+
+/-! ### 7. Single-row REF insertion and wrapped REF-returning algorithms (`main.tex:737–743`) -/
+
+/-- Leftmost nonzero column index of a binary vector `v : Fin d → ZMod 2`, or `none` if `v = 0`.
+-/
+def firstLeadingCol {d : ℕ} (v : Fin d → ZMod 2) : Option (Fin d) :=
+  (List.finRange d).find? fun j ↦ decide (v j = 1)
+
+theorem firstLeadingCol_none_iff {d : ℕ} (v : Fin d → ZMod 2) :
+    firstLeadingCol v = none ↔ v = 0 := by
+  unfold firstLeadingCol
+  rw [List.find?_eq_none]
+  constructor
+  · intro h; ext j
+    have hj := h j (List.mem_finRange j)
+    rcases zmod2_cases_sf (v j) with h0 | h1
+    · exact h0
+    · exfalso; exact hj (by simp [h1])
+  · intro hv j _; simp [hv]
+
+private lemma isLeadingCol_of_find?_some {d : ℕ} {v : Fin d → ZMod 2} {c : Fin d}
+    (h : (List.finRange d).find? (fun j ↦ decide (v j = 1)) = some c) :
+    IsLeadingCol v c := by
+  obtain ⟨hc, bef, aft, hsplit, hbef⟩ := List.find?_eq_some_iff_append.mp h
+  rw [isLeadingCol_iff]
+  refine ⟨of_decide_eq_true hc, fun j hj ↦ ?_⟩
+  rcases List.mem_append.mp (hsplit ▸ List.mem_finRange j) with hjb | hjc
+  · have hne : v j ≠ 1 := by simpa using hbef j hjb
+    rcases zmod2_cases_sf (v j) with h0 | h1 <;> [exact h0; exact (hne h1).elim]
+  · rcases List.mem_cons.mp hjc with rfl | hja
+    · exact (lt_irrefl _ hj).elim
+    · have hpw : (List.finRange d).Pairwise (· < ·) :=
+        List.pairwise_iff_getElem.mpr fun i j _ _ hlt ↦ by simpa using hlt
+      rw [hsplit] at hpw
+      exact (lt_asymm hj ((List.pairwise_cons.mp (List.pairwise_append.mp hpw).2.1).1 j hja)).elim
+
+theorem firstLeadingCol_some_iff {d : ℕ} (v : Fin d → ZMod 2) (c : Fin d) :
+    firstLeadingCol v = some c ↔ IsLeadingCol v c := by
+  unfold firstLeadingCol
+  constructor
+  · exact isLeadingCol_of_find?_some
+  · intro hlead
+    rw [isLeadingCol_iff] at hlead
+    cases h : (List.finRange d).find? (fun j ↦ decide (v j = 1)) with
+    | none => have hvc := hlead.1; simp [(firstLeadingCol_none_iff v).mp h] at hvc
+    | some c' =>
+      have hc' := isLeadingCol_of_find?_some h
+      rw [isLeadingCol_iff] at hc'
+      rcases lt_trichotomy c c' with hlt | rfl | hlt
+      · exact (one_ne_zero (hlead.1.symm.trans (hc'.2 c hlt))).elim
+      · rfl
+      · exact (one_ne_zero (hc'.1.symm.trans (hlead.2 c' hlt))).elim
+
+/-- Single-row REF insertion pass (`main.tex` lines 737 & 741): inserts a single stabilizer `q`
+into an already-REF list `L`, reducing `q` by row multiplication against each pivot row whose
+leading column matches `q`'s current leading column. -/
+def insertRefRow {k : ℕ} :
+    List (Fin (2 * k) × PauliOp (Fin k)) → PauliOp (Fin k) →
+    List (Fin (2 * k) × PauliOp (Fin k))
+  | [], q =>
+    match firstLeadingCol (PauliWord.ofPauliOp q).revbinZMod with
+    | none => []
+    | some c => [(c, q)]
+  | (c, r) :: rest, q =>
+    match firstLeadingCol (PauliWord.ofPauliOp q).revbinZMod with
+    | none => (c, r) :: rest
+    | some cq =>
+      if cq < c then (cq, q) :: (c, r) :: rest
+      else if cq = c then (c, r) :: insertRefRow rest (r * q)
+      else (c, r) :: insertRefRow rest q
+
+/-- Exact count of row multiplications performed by `insertRefRow L q`. -/
+def insertRefRowOps {k : ℕ} :
+    List (Fin (2 * k) × PauliOp (Fin k)) → PauliOp (Fin k) → ℕ
+  | [], _ => 0
+  | (c, r) :: rest, q =>
+    match firstLeadingCol (PauliWord.ofPauliOp q).revbinZMod with
+    | none => 0
+    | some cq =>
+      if cq < c then 0
+      else if cq = c then 1 + insertRefRowOps rest (r * q)
+      else insertRefRowOps rest q
+
+theorem insertRefRow_cons_of_lt {k : ℕ} (c : Fin (2 * k)) (r : PauliOp (Fin k))
+    (rest : List (Fin (2 * k) × PauliOp (Fin k))) (q : PauliOp (Fin k))
+    {cq : Fin (2 * k)} (hfc : firstLeadingCol (PauliWord.ofPauliOp q).revbinZMod = some cq)
+    (hlt : cq < c) :
+    insertRefRow ((c, r) :: rest) q = (cq, q) :: (c, r) :: rest := by
+  simp [insertRefRow, hfc, hlt]
+
+theorem insertRefRowOps_cons_of_lt {k : ℕ} (c : Fin (2 * k)) (r : PauliOp (Fin k))
+    (rest : List (Fin (2 * k) × PauliOp (Fin k))) (q : PauliOp (Fin k))
+    {cq : Fin (2 * k)} (hfc : firstLeadingCol (PauliWord.ofPauliOp q).revbinZMod = some cq)
+    (hlt : cq < c) :
+    insertRefRowOps ((c, r) :: rest) q = 0 := by
+  simp [insertRefRowOps, hfc, hlt]
+
+/-- Complexity bound (`main.tex` line 741): `insertRefRow L q` performs at most `L.length` row
+multiplications (hence `≤ n` when `L.length ≤ n`, i.e., `O(n · |S₀|) ≤ O(n²)` bit operations). -/
+theorem insertRefRowOps_le {k : ℕ} (L : List (Fin (2 * k) × PauliOp (Fin k)))
+    (q : PauliOp (Fin k)) : insertRefRowOps L q ≤ L.length := by
+  induction L generalizing q with
+  | nil => simp [insertRefRowOps]
+  | cons hd rest ih =>
+    rcases hd with ⟨c, r⟩
+    simp only [insertRefRowOps, List.length_cons]
+    cases firstLeadingCol (PauliWord.ofPauliOp q).revbinZMod with
+    | none => simp
+    | some cq =>
+      dsimp only; split_ifs
+      · simp
+      · have h := ih (r * q); omega
+      · have h := ih q; omega
+
+theorem insertRefRow_length_le {k : ℕ} (L : List (Fin (2 * k) × PauliOp (Fin k)))
+    (q : PauliOp (Fin k)) : (insertRefRow L q).length ≤ L.length + 1 := by
+  induction L generalizing q with
+  | nil =>
+    simp only [insertRefRow, List.length_nil]
+    cases firstLeadingCol (PauliWord.ofPauliOp q).revbinZMod <;> simp
+  | cons hd rest ih =>
+    rcases hd with ⟨c, r⟩
+    simp only [insertRefRow, List.length_cons]
+    cases firstLeadingCol (PauliWord.ofPauliOp q).revbinZMod with
+    | none => simp
+    | some cq =>
+      dsimp only; split_ifs
+      · simp
+      · have h := ih (r * q); simp; omega
+      · have h := ih q; simp; omega
+
+private lemma leadingCol_mul_gt {k : ℕ} {r q : PauliOp (Fin k)} {c cq' : Fin (2 * k)}
+    (hr : IsLeadingCol (PauliWord.ofPauliOp r).revbinZMod c)
+    (hq : IsLeadingCol (PauliWord.ofPauliOp q).revbinZMod c)
+    (hrq : firstLeadingCol (PauliWord.ofPauliOp (r * q)).revbinZMod = some cq') :
+    c < cq' := by
+  have hlead' := (firstLeadingCol_some_iff _ _).mp hrq
+  rw [isLeadingCol_iff] at hr hq hlead'
+  by_contra hle
+  rcases lt_or_eq_of_le (not_lt.mp hle) with hlt | rfl
+  · have h0 : (PauliWord.ofPauliOp (r * q)).revbinZMod cq' = 0 := by
+      simp [PauliWord.ofPauliOp_mul, PauliWord.revbinZMod_add, hr.2 cq' hlt, hq.2 cq' hlt]
+    exact one_ne_zero (hlead'.1.symm.trans h0)
+  · have h0 : (PauliWord.ofPauliOp (r * q)).revbinZMod cq' = 0 := by
+      simp [PauliWord.ofPauliOp_mul, PauliWord.revbinZMod_add, hr.1, hq.1, zmod2_add_self_sf]
+    exact one_ne_zero (hlead'.1.symm.trans h0)
+
+private lemma insertRefRow_fst_gt {k : ℕ} (L : List (Fin (2 * k) × PauliOp (Fin k)))
+    (q : PauliOp (Fin k)) (c₀ : Fin (2 * k)) (hL : ∀ p ∈ L, c₀ < p.1)
+    (hlead : ∀ p ∈ L, IsLeadingCol (PauliWord.ofPauliOp p.2).revbinZMod p.1)
+    (hq : ∀ cq, firstLeadingCol (PauliWord.ofPauliOp q).revbinZMod = some cq → c₀ < cq) :
+    ∀ p ∈ insertRefRow L q, c₀ < p.1 := by
+  induction L generalizing q with
+  | nil =>
+    intro p hp; simp only [insertRefRow] at hp
+    cases hfc : firstLeadingCol (PauliWord.ofPauliOp q).revbinZMod with
+    | none => simp [hfc] at hp
+    | some cq => rw [hfc, List.mem_singleton] at hp; subst hp; exact hq cq hfc
+  | cons hd rest ih =>
+    rcases hd with ⟨c, r⟩
+    have hc_gt : c₀ < c := hL (c, r) List.mem_cons_self
+    have hrest_gt : ∀ p ∈ rest, c₀ < p.1 := fun p hp ↦ hL p (List.mem_cons_of_mem _ hp)
+    have hr_lead := hlead (c, r) List.mem_cons_self
+    have hrest_lead : ∀ p ∈ rest, IsLeadingCol (PauliWord.ofPauliOp p.2).revbinZMod p.1 :=
+      fun p hp ↦ hlead p (List.mem_cons_of_mem _ hp)
+    intro p hp; simp only [insertRefRow] at hp
+    cases hfc : firstLeadingCol (PauliWord.ofPauliOp q).revbinZMod with
+    | none => rw [hfc] at hp; exact hL p hp
+    | some cq =>
+      rw [hfc] at hp; dsimp only at hp
+      split_ifs at hp with hlt heq
+      · rcases List.mem_cons.mp hp with rfl | hp' <;> [exact hq cq hfc; exact hL p hp']
+      · subst heq
+        rcases List.mem_cons.mp hp with rfl | hp'
+        · exact hc_gt
+        · exact ih (r * q) hrest_gt hrest_lead (fun cq' hrq ↦
+            lt_trans hc_gt (leadingCol_mul_gt hr_lead ((firstLeadingCol_some_iff _ _).mp hfc) hrq))
+            p hp'
+      · rcases List.mem_cons.mp hp with rfl | hp' <;>
+          [exact hc_gt; exact ih q hrest_gt hrest_lead hq p hp']
+
+/-- `insertRefRow` preserves strict REF ordering and the leading-column invariant. -/
+theorem insertRefRow_ref {k : ℕ} (L : List (Fin (2 * k) × PauliOp (Fin k)))
+    (q : PauliOp (Fin k)) (hstrict : (L.map Prod.fst).Pairwise (· < ·))
+    (hlead : ∀ p ∈ L, IsLeadingCol (PauliWord.ofPauliOp p.2).revbinZMod p.1) :
+    ((insertRefRow L q).map Prod.fst).Pairwise (· < ·) ∧
+      ∀ p ∈ insertRefRow L q, IsLeadingCol (PauliWord.ofPauliOp p.2).revbinZMod p.1 := by
+  induction L generalizing q with
+  | nil =>
+    simp only [insertRefRow]
+    cases hfc : firstLeadingCol (PauliWord.ofPauliOp q).revbinZMod with
+    | none => simp
+    | some cq =>
+      exact ⟨List.pairwise_singleton _ _, fun p hp ↦ by
+        rw [List.mem_singleton] at hp; subst hp; exact (firstLeadingCol_some_iff _ _).mp hfc⟩
+  | cons hd rest ih =>
+    rcases hd with ⟨c, r⟩
+    have hr_lead := hlead (c, r) List.mem_cons_self
+    have hrest_lead : ∀ p ∈ rest, IsLeadingCol (PauliWord.ofPauliOp p.2).revbinZMod p.1 :=
+      fun p hp ↦ hlead p (List.mem_cons_of_mem _ hp)
+    have hpw := List.pairwise_cons.mp hstrict
+    have hrest_gt : ∀ p ∈ rest, c < p.1 := fun p hp ↦ hpw.1 p.1 (List.mem_map.mpr ⟨p, hp, rfl⟩)
+    simp only [insertRefRow]
+    cases hfc : firstLeadingCol (PauliWord.ofPauliOp q).revbinZMod with
+    | none => exact ⟨hstrict, hlead⟩
+    | some cq =>
+      dsimp only
+      have hq_lead := (firstLeadingCol_some_iff _ _).mp hfc
+      split_ifs with hlt heq
+      · refine ⟨List.pairwise_cons.mpr ⟨fun x hx ↦ ?_, hstrict⟩, fun p hp ↦ ?_⟩
+        · rcases List.mem_cons.mp hx with rfl | hx'
+          · exact hlt
+          · rcases List.mem_map.mp hx' with ⟨p, hp, rfl⟩; exact lt_trans hlt (hrest_gt p hp)
+        · rcases List.mem_cons.mp hp with rfl | hp' <;> [exact hq_lead; exact hlead p hp']
+      · subst heq
+        obtain ⟨ih_pw, ih_ld⟩ := ih (r * q) hpw.2 hrest_lead
+        refine ⟨List.pairwise_cons.mpr ⟨fun x hx ↦ ?_, ih_pw⟩, fun p hp ↦ ?_⟩
+        · rcases List.mem_map.mp hx with ⟨p, hp, rfl⟩
+          exact insertRefRow_fst_gt rest (r * q) cq hrest_gt hrest_lead
+            (fun cq' hrq ↦ leadingCol_mul_gt hr_lead hq_lead hrq) p hp
+        · rcases List.mem_cons.mp hp with rfl | hp' <;> [exact hr_lead; exact ih_ld p hp']
+      · obtain ⟨ih_pw, ih_ld⟩ := ih q hpw.2 hrest_lead
+        have hlt_cq : c < cq := lt_of_le_of_ne (not_lt.mp hlt) (Ne.symm heq)
+        refine ⟨List.pairwise_cons.mpr ⟨fun x hx ↦ ?_, ih_pw⟩, fun p hp ↦ ?_⟩
+        · rcases List.mem_map.mp hx with ⟨p, hp, rfl⟩
+          exact insertRefRow_fst_gt rest q c hrest_gt hrest_lead
+            (fun cq' hfc' ↦ by rw [hfc] at hfc'; cases hfc'; exact hlt_cq) p hp
+        · rcases List.mem_cons.mp hp with rfl | hp' <;> [exact hr_lead; exact ih_ld p hp']
+
+private lemma eq_one_of_firstLeadingCol_none {k : ℕ} {G : StabilizerCode (Fin k)}
+    {q : PauliOp (Fin k)} (hq : q ∈ G.stabilizer)
+    (hnone : firstLeadingCol (PauliWord.ofPauliOp q).revbinZMod = none) : q = 1 := by
+  have hword0 : PauliWord.ofPauliOp q = 0 :=
+    PauliWord.revbinZMod_injective k
+      (((firstLeadingCol_none_iff _).mp hnone).trans (PauliWord.revbinZMod_zero k).symm)
+  have hsigned : PauliWord.IsSignedWord q :=
+    (PauliWord.isSignedWord_iff_mul_self_eq_one q).mpr (G.mul_self_eq_one hq)
+  rw [PauliWord.isSignedWord_iff] at hsigned
+  have hqeq := PauliWord.eq_phase_mul_word q
+  rw [hword0, PauliWord.toPauliOp_zero, mul_one] at hqeq
+  rcases hsigned with h0 | h2
+  · rw [hqeq, h0]; ext <;> simp
+  · exfalso; exact G.negOne_notMem (by rwa [hqeq, h2, ← PauliOp.negOne_def] at hq)
+
+/-- `insertRefRow` preserves membership in a stabilizer code `G` and the generated subgroup. -/
+theorem insertRefRow_closure {k : ℕ} {G : StabilizerCode (Fin k)}
+    (L : List (Fin (2 * k) × PauliOp (Fin k))) (q : PauliOp (Fin k))
+    (hL : ∀ p ∈ L, p.2 ∈ G.stabilizer) (hq : q ∈ G.stabilizer) :
+    (∀ p ∈ insertRefRow L q, p.2 ∈ G.stabilizer) ∧
+      Subgroup.closure {P | ∃ p ∈ insertRefRow L q, p.2 = P} =
+        Subgroup.closure ({P | ∃ p ∈ L, p.2 = P} ∪ {q}) := by
+  induction L generalizing q with
+  | nil =>
+    simp only [insertRefRow]
+    cases hfc : firstLeadingCol (PauliWord.ofPauliOp q).revbinZMod with
+    | none =>
+      have hq1 := eq_one_of_firstLeadingCol_none hq hfc; subst hq1
+      refine ⟨(fun _ h ↦ by cases h), le_antisymm
+        ((Subgroup.closure_le _).mpr fun _ ⟨_, h, _⟩ ↦ by cases h)
+        ((Subgroup.closure_le _).mpr fun P hP ↦ ?_)⟩
+      rcases hP with ⟨_, hp, _⟩ | h1
+      · cases hp
+      · rw [Set.mem_singleton_iff.mp h1]; exact Subgroup.one_mem _
+    | some cq =>
+      refine ⟨fun p hp ↦ by rw [List.mem_singleton] at hp; subst hp; exact hq, ?_⟩
+      congr 1; ext P; simp [eq_comm]
+  | cons hd rest ih =>
+    rcases hd with ⟨c, r⟩
+    have hr_mem : r ∈ G.stabilizer := hL (c, r) List.mem_cons_self
+    have hrest_mem : ∀ p ∈ rest, p.2 ∈ G.stabilizer :=
+      fun p hp ↦ hL p (List.mem_cons_of_mem _ hp)
+    simp only [insertRefRow]
+    cases hfc : firstLeadingCol (PauliWord.ofPauliOp q).revbinZMod with
+    | none =>
+      have hq1 := eq_one_of_firstLeadingCol_none hq hfc; subst hq1
+      refine ⟨hL, le_antisymm (Subgroup.closure_mono Set.subset_union_left) ?_⟩
+      rw [Subgroup.closure_le]; rintro P (hP | h1)
+      · exact Subgroup.subset_closure hP
+      · rw [Set.mem_singleton_iff.mp h1]; exact Subgroup.one_mem _
+    | some cq =>
+      dsimp only
+      split_ifs with hlt heq
+      · refine ⟨fun p hp ↦ ?_, ?_⟩
+        · rcases List.mem_cons.mp hp with rfl | hp' <;> [exact hq; exact hL p hp']
+        · congr 1; ext P
+          simp only [Set.mem_ofPred_eq, List.mem_cons, Set.mem_union, Set.mem_singleton_iff]
+          exact ⟨by rintro ⟨p, rfl | hp', rfl⟩ <;> [exact Or.inr rfl; exact Or.inl ⟨p, hp', rfl⟩],
+            by rintro (⟨p, hp', rfl⟩ | rfl) <;>
+              [exact ⟨p, Or.inr hp', rfl⟩; exact ⟨_, Or.inl rfl, rfl⟩]⟩
+      · obtain ⟨ih_mem, ih_cl⟩ := ih (r * q) hrest_mem (G.stabilizer.mul_mem hr_mem hq)
+        refine ⟨fun p hp ↦ ?_, ?_⟩
+        · rcases List.mem_cons.mp hp with rfl | hp' <;> [exact hr_mem; exact ih_mem p hp']
+        · have hset_ins : {P | ∃ p ∈ (c, r) :: insertRefRow rest (r * q), p.2 = P} =
+              {r} ∪ {P | ∃ p ∈ insertRefRow rest (r * q), p.2 = P} := by ext P; simp [eq_comm]
+          have hset_L : ({P | ∃ p ∈ (c, r) :: rest, p.2 = P} ∪ {q}) =
+              {r} ∪ ({P | ∃ p ∈ rest, p.2 = P} ∪ {q}) := by ext P; simp [eq_comm]
+          rw [hset_ins, hset_L]
+          refine le_antisymm ((Subgroup.closure_le _).mpr ?_) ((Subgroup.closure_le _).mpr ?_)
+          · rintro P (rfl | hP); · exact Subgroup.subset_closure (Or.inl rfl)
+            have hsub : Subgroup.closure ({P | ∃ p ∈ rest, p.2 = P} ∪ {r * q}) ≤
+                Subgroup.closure ({r} ∪ ({P | ∃ p ∈ rest, p.2 = P} ∪ {q})) := by
+              rw [Subgroup.closure_le]; rintro X (hX | hX)
+              · exact Subgroup.subset_closure (Or.inr (Or.inl hX))
+              · rw [Set.mem_singleton_iff.mp hX]
+                exact Subgroup.mul_mem _ (Subgroup.subset_closure (Or.inl rfl))
+                  (Subgroup.subset_closure (Or.inr (Or.inr rfl)))
+            exact hsub (ih_cl ▸ Subgroup.subset_closure hP)
+          · rintro P (rfl | hP | hq_eq)
+            · exact Subgroup.subset_closure (Or.inl rfl)
+            · exact Subgroup.closure_mono Set.subset_union_right
+                (ih_cl.symm ▸ Subgroup.subset_closure (Or.inl hP))
+            · rw [Set.mem_singleton_iff.mp hq_eq]
+              have hrq' := Subgroup.closure_mono (Set.subset_union_right (s := {r}))
+                (ih_cl.symm ▸ Subgroup.subset_closure (Or.inr rfl))
+              have hprod := Subgroup.mul_mem _ (Subgroup.subset_closure (Or.inl rfl)) hrq'
+              rwa [← mul_assoc, G.mul_self_eq_one hr_mem, one_mul] at hprod
+      · obtain ⟨ih_mem, ih_cl⟩ := ih q hrest_mem hq
+        refine ⟨fun p hp ↦ ?_, ?_⟩
+        · rcases List.mem_cons.mp hp with rfl | hp' <;> [exact hr_mem; exact ih_mem p hp']
+        · have hset_ins : {P | ∃ p ∈ (c, r) :: insertRefRow rest q, p.2 = P} =
+              {r} ∪ {P | ∃ p ∈ insertRefRow rest q, p.2 = P} := by ext P; simp [eq_comm]
+          have hset_L : ({P | ∃ p ∈ (c, r) :: rest, p.2 = P} ∪ {q}) =
+              {r} ∪ ({P | ∃ p ∈ rest, p.2 = P} ∪ {q}) := by ext P; simp [eq_comm]
+          rw [hset_ins, hset_L]
+          refine le_antisymm ((Subgroup.closure_le _).mpr ?_) ((Subgroup.closure_le _).mpr ?_)
+          · rintro P (rfl | hP); · exact Subgroup.subset_closure (Or.inl rfl)
+            exact Subgroup.closure_mono Set.subset_union_right (ih_cl ▸ Subgroup.subset_closure hP)
+          · rintro P (rfl | hP); · exact Subgroup.subset_closure (Or.inl rfl)
+            exact Subgroup.closure_mono Set.subset_union_right
+              (ih_cl.symm ▸ Subgroup.subset_closure hP)
+
+/-- **Full single-child REF stabilizer-finding algorithm (`main.tex` lines 674, 717–722, 737–743)**:
+wraps `findStabGensSingleChildRef` with a final single-row REF insertion pass (`insertRefRow`)
+for the at most one `eq:xcase` generator, returning a single REF generating list. -/
+def findStabGensSingleChild {n : ℕ} (S₀ : List (Fin (2 * n) × PauliOp (Fin n)))
+    (α : ℂ) (A : PauliWord n) : List (Fin (2 * (n + 1)) × PauliOp (Fin (n + 1))) :=
+  let res := findStabGensSingleChildRef S₀ α A
+  match res.2 with | none => res.1 | some q => insertRefRow res.1 q
+
+/-- Exact number of row multiplications in the REF insertion pass of `findStabGensSingleChild`. -/
+def findStabGensSingleChildInsertOps {n : ℕ} (S₀ : List (Fin (2 * n) × PauliOp (Fin n)))
+    (α : ℂ) (A : PauliWord n) : ℕ :=
+  let res := findStabGensSingleChildRef S₀ α A
+  match res.2 with | none => 0 | some q => insertRefRowOps res.1 q
+
+/-- Equation lemma for `findStabGensSingleChild` when a second generator is returned. -/
+theorem findStabGensSingleChild_of_some {n : ℕ} (S₀ : List (Fin (2 * n) × PauliOp (Fin n)))
+    (α : ℂ) (A : PauliWord n) {q : PauliOp (Fin (n + 1))}
+    (hq : (findStabGensSingleChildRef S₀ α A).2 = some q) :
+    findStabGensSingleChild S₀ α A = insertRefRow (findStabGensSingleChildRef S₀ α A).1 q := by
+  cases A; simp [findStabGensSingleChild, hq]
+
+/-- Equation lemma for `findStabGensSingleChildInsertOps` when a second generator is returned. -/
+theorem findStabGensSingleChildInsertOps_of_some {n : ℕ}
+    (S₀ : List (Fin (2 * n) × PauliOp (Fin n))) (α : ℂ) (A : PauliWord n)
+    {q : PauliOp (Fin (n + 1))} (hq : (findStabGensSingleChildRef S₀ α A).2 = some q) :
+    findStabGensSingleChildInsertOps S₀ α A =
+      insertRefRowOps (findStabGensSingleChildRef S₀ α A).1 q := by
+  cases A; simp [findStabGensSingleChildInsertOps, hq]
+
+/-- **Full correctness & complexity of `findStabGensSingleChild` (`main.tex` lines 739–743)**:
+returns an REF generating list `out` of length `≤ n + 1` for `Stab(|0⟩⊗|φ₀⟩ + |1⟩⊗α A|φ₀⟩)`,
+performing `≤ S₀.length ≤ n` row multiplications ($O(n \lvert S_0\rvert) \le O(n^2)$ bit ops). -/
+theorem findStabGensSingleChild_correct {n : ℕ} {φ₀ : QubitHilbert (Fin n)} (hφ₀ : φ₀ ≠ 0)
+    (α : ℂ) (A : PauliWord n) (S₀ : List (Fin (2 * n) × PauliOp (Fin n)))
+    (hstrict : (S₀.map Prod.fst).Pairwise (· < ·))
+    (hlead : ∀ p ∈ S₀, IsLeadingCol (PauliWord.ofPauliOp p.2).revbinZMod p.1)
+    (hgen₀ : Subgroup.closure {g | ∃ p ∈ S₀, p.2 = g} = stateStabilizer φ₀) :
+    let out := findStabGensSingleChild S₀ α A
+    (out.map Prod.fst).Pairwise (· < ·) ∧
+    (∀ p ∈ out, IsLeadingCol (PauliWord.ofPauliOp p.2).revbinZMod p.1) ∧
+    out.length ≤ n + 1 ∧ findStabGensSingleChildInsertOps S₀ α A ≤ n ∧
+    Subgroup.closure {P | ∃ p ∈ out, p.2 = P} =
+      stateStabilizer (shannonVec φ₀ ((⟨α, A⟩ : PauliLim n).toLin φ₀)) := by
+  dsimp only
+  set φ := shannonVec φ₀ ((⟨α, A⟩ : PauliLim n).toLin φ₀)
+  have hφ_ne : φ ≠ 0 := (shannonVec_ne_zero_iff _ _).mpr (Or.inl hφ₀)
+  obtain ⟨href_pw, href_ld, hlen_nz, hgen_ref⟩ :=
+    findStabGensSingleChildRef_correct hφ₀ α A S₀ hstrict hlead hgen₀
+  have hS₀_le : S₀.length ≤ n :=
+    (singleChildMinimize_correct (G₀ := stateStabilizerCode φ₀ hφ₀) S₀ 0 hstrict hlead
+      (hgen₀.trans (stateStabilizerCode_stabilizer φ₀ hφ₀).symm)).2.2.1
+  by_cases hα : α = 0
+  · subst hα
+    have hres_fst : (findStabGensSingleChildRef S₀ 0 A).1.length = S₀.length + 1 := by
+      simp [findStabGensSingleChildRef]
+    have hres_snd : (findStabGensSingleChildRef S₀ 0 A).2 = none := by
+      simp [findStabGensSingleChildRef]
+    simp only [findStabGensSingleChild, findStabGensSingleChildInsertOps, hres_snd]
+    exact ⟨href_pw, href_ld, by omega, Nat.zero_le n, by simpa [hres_snd] using hgen_ref⟩
+  · have hres1_le : (findStabGensSingleChildRef S₀ α A).1.length ≤ n := hlen_nz hα
+    cases hopt : (findStabGensSingleChildRef S₀ α A).2 with
+    | none =>
+      simp only [findStabGensSingleChild, findStabGensSingleChildInsertOps, hopt]
+      exact ⟨href_pw, href_ld, by omega, Nat.zero_le n, by simpa [hopt] using hgen_ref⟩
+    | some q =>
+      simp only [findStabGensSingleChild, findStabGensSingleChildInsertOps, hopt]
+      have hG_code : stateStabilizer φ = (stateStabilizerCode φ hφ_ne).stabilizer :=
+        (stateStabilizerCode_stabilizer φ hφ_ne).symm
+      have hres1_mem : ∀ p ∈ (findStabGensSingleChildRef S₀ α A).1,
+          p.2 ∈ (stateStabilizerCode φ hφ_ne).stabilizer := fun p hp ↦
+        hG_code ▸ hgen_ref ▸ Subgroup.subset_closure (Or.inl ⟨p, hp, rfl⟩)
+      have hq_mem : q ∈ (stateStabilizerCode φ hφ_ne).stabilizer :=
+        hG_code ▸ hgen_ref ▸ Subgroup.subset_closure (Or.inr hopt)
+      obtain ⟨hins_pw, hins_ld⟩ := insertRefRow_ref _ q href_pw href_ld
+      obtain ⟨_, hins_cl⟩ := insertRefRow_closure _ q hres1_mem hq_mem
+      have hins_len := insertRefRow_length_le (findStabGensSingleChildRef S₀ α A).1 q
+      have hops_le := insertRefRowOps_le (findStabGensSingleChildRef S₀ α A).1 q
+      refine ⟨hins_pw, hins_ld, le_trans hins_len (by omega), le_trans hops_le hres1_le, ?_⟩
+      rw [hins_cl, ← hgen_ref]; congr 1; ext P; simp [hopt]
+
+/-- Convert any list `L` of stabilizers of a stabilizer code `G` into REF using `insertRefRow`
+(`main.tex` line 737). -/
+def listToRef {k : ℕ} (L : List (PauliOp (Fin k))) : List (Fin (2 * k) × PauliOp (Fin k)) :=
+  L.foldl insertRefRow []
+
+theorem listToRef_correct {k : ℕ} {G : StabilizerCode (Fin k)} (L : List (PauliOp (Fin k)))
+    (hL : ∀ P ∈ L, P ∈ G.stabilizer) :
+    ((listToRef L).map Prod.fst).Pairwise (· < ·) ∧
+    (∀ p ∈ listToRef L, IsLeadingCol (PauliWord.ofPauliOp p.2).revbinZMod p.1) ∧
+    Subgroup.closure {P | ∃ p ∈ listToRef L, p.2 = P} = Subgroup.closure {P | P ∈ L} := by
+  have hfold : ∀ (acc : List (Fin (2 * k) × PauliOp (Fin k))) (l : List (PauliOp (Fin k))),
+      (acc.map Prod.fst).Pairwise (· < ·) →
+      (∀ p ∈ acc, IsLeadingCol (PauliWord.ofPauliOp p.2).revbinZMod p.1) →
+      (∀ p ∈ acc, p.2 ∈ G.stabilizer) → (∀ P ∈ l, P ∈ G.stabilizer) →
+      ((l.foldl insertRefRow acc).map Prod.fst).Pairwise (· < ·) ∧
+      (∀ p ∈ l.foldl insertRefRow acc, IsLeadingCol (PauliWord.ofPauliOp p.2).revbinZMod p.1) ∧
+      Subgroup.closure {P | ∃ p ∈ l.foldl insertRefRow acc, p.2 = P} =
+        Subgroup.closure ({P | ∃ p ∈ acc, p.2 = P} ∪ {P | P ∈ l}) := by
+    intro acc l
+    induction l generalizing acc with
+    | nil => intro hpw hld _ _; exact ⟨hpw, hld, by simp⟩
+    | cons a t ih =>
+      intro hpw hld hacc hl
+      obtain ⟨hpw', hld'⟩ := insertRefRow_ref acc a hpw hld
+      obtain ⟨hmem', hcl'⟩ := insertRefRow_closure acc a hacc (hl a List.mem_cons_self)
+      obtain ⟨ih_pw, ih_ld, ih_cl⟩ := ih (insertRefRow acc a) hpw' hld' hmem'
+        fun P hP ↦ hl P (List.mem_cons_of_mem _ hP)
+      refine ⟨ih_pw, ih_ld, ?_⟩
+      rw [List.foldl_cons, ih_cl]
+      refine le_antisymm ((Subgroup.closure_le _).mpr ?_) ((Subgroup.closure_le _).mpr ?_)
+      · rintro P (hP | hP)
+        · exact Subgroup.closure_mono (Set.union_subset_union_right _ fun X hX ↦
+              Set.mem_singleton_iff.mp hX ▸ List.mem_cons_self) (hcl' ▸ Subgroup.subset_closure hP)
+        · exact Subgroup.subset_closure (Or.inr (List.mem_cons_of_mem _ hP))
+      · rintro P (hP | hP)
+        · exact Subgroup.closure_mono Set.subset_union_left
+            (hcl'.symm ▸ Subgroup.subset_closure (Or.inl hP))
+        · rcases List.mem_cons.mp hP with rfl | hPt
+          · exact Subgroup.closure_mono Set.subset_union_left
+              (hcl'.symm ▸ Subgroup.subset_closure (Or.inr rfl))
+          · exact Subgroup.subset_closure (Or.inr hPt)
+  simpa [listToRef] using hfold [] L List.Pairwise.nil (fun _ h ↦ by cases h)
+    (fun _ h ↦ by cases h) hL
+
+/-- **Two-child REF stabilizer-finding algorithm (`main.tex` line 737)**:
+reduces the output of `findStabGensTwoChild` to row-echelon form (`listToRef`). -/
+def findStabGensTwoChildRef {n : ℕ} (S₀ S₁ : List (PauliOp (Fin n))) (α : ℂ)
+    (A : PauliWord n) (sameChild : Bool) :
+    List (Fin (2 * (n + 1)) × PauliOp (Fin (n + 1))) :=
+  listToRef (findStabGensTwoChild S₀ S₁ α A sameChild)
+
+theorem findStabGensTwoChildRef_correct {n : ℕ} {φ₀ φ₁ : QubitHilbert (Fin n)}
+    (hφ₀ : φ₀ ≠ 0) (hφ₁ : φ₁ ≠ 0) (hcan : PauliLim.PauliEquiv φ₀ φ₁ → φ₀ = φ₁)
+    (α : ℂ) (A : PauliWord n) {S₀ S₁ : List (PauliOp (Fin n))}
+    (hgen₀ : Subgroup.closure {s | s ∈ S₀} = stateStabilizer φ₀)
+    (hgen₁ : Subgroup.closure {s | s ∈ S₁} = stateStabilizer φ₁) :
+    let out := findStabGensTwoChildRef S₀ S₁ α A (decide (φ₀ = φ₁))
+    (out.map Prod.fst).Pairwise (· < ·) ∧
+    (∀ p ∈ out, IsLeadingCol (PauliWord.ofPauliOp p.2).revbinZMod p.1) ∧
+    Subgroup.closure {P | ∃ p ∈ out, p.2 = P} =
+      stateStabilizer (shannonVec φ₀ ((⟨α, A⟩ : PauliLim n).toLin φ₁)) := by
+  dsimp only
+  set φ := shannonVec φ₀ ((⟨α, A⟩ : PauliLim n).toLin φ₁)
+  have hφ_ne : φ ≠ 0 := (shannonVec_ne_zero_iff _ _).mpr (Or.inl hφ₀)
+  have h2 := findStabGensTwoChild_correct hφ₀ hφ₁ hcan α A hgen₀ hgen₁
+  have hmem : ∀ P ∈ findStabGensTwoChild S₀ S₁ α A (decide (φ₀ = φ₁)),
+      P ∈ (stateStabilizerCode φ hφ_ne).stabilizer := fun P hP ↦
+    (stateStabilizerCode_stabilizer φ hφ_ne).symm ▸ h2 ▸ Subgroup.subset_closure hP
+  obtain ⟨hpw, hld, hcl⟩ := listToRef_correct _ hmem
+  exact ⟨hpw, hld, hcl.trans h2⟩
 
 end Papers.arxiv_2606_24789

@@ -11,8 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2606_18736.Defs
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Topology.MetricSpace.Isometry
 
+import Mathlib.Analysis.Complex.Schwarz
+import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
@@ -20,6 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 This module establishes the exact operator norm formulas for the block operators
 $M_{\phi_{a, U}}$ and their normalized $J$-unitary versions $\widetilde{M}_{\phi_{a, U}}$,
+proves the Schwarz--Pick monotonicity and equality rigidity remark for normalized block norms,
 defines the automorphism composition product $\odot$ on the normalized block operators and on
 each unitary fibre $F_U$, proves submultiplicativity of the operator norm under $\odot$, and
 constructs the surjective isometry $(F_U, d_U) \simeq_i (B, d_{\mathrm{hyp}})$ onto the open
@@ -31,6 +35,9 @@ unit ball equipped with the hyperbolic metric.
   $\|\widetilde{M}_{\phi_{a, U}}\| = \frac{1 + \|a\|}{\alpha(a)} =
   \sqrt{\frac{1 + \|a\|}{1 - \|a\|}} =
   \sqrt{\frac{1 + \|\phi_{a, U}(0)\|}{1 - \|\phi_{a, U}(0)\|}}$.
+* `norm_normBlockOp_map_le_of_holomorphic`, `norm_normBlockOp_smul_eq_of_eq`: Schwarz--Pick
+  monotonicity and equality rigidity for $\|\widetilde{M}_{\phi_{a, I}}\|$ under holomorphic
+  self-maps fixing $0$ (Remark 5.1).
 * `autCompParam`, `autCompUnitary`, `mobiusMap_comp`: composition law
   $\phi_{a, U} \circ \phi_{b, V} = \phi_{c, W}$ for Möbius automorphisms of the unit ball.
 * `autNormBlockSet`, `normBlockMul`, `normBlockInv`, `unitaryFibre`, `fibreMul`: normalized
@@ -45,8 +52,8 @@ unit ball equipped with the hyperbolic metric.
 
 * `Manuscript.tex` (`arXiv:2606.18736`):
   - Section 1: fibre $F_U$, multiplication $\odot$, and Theorem 1.5.
-  - Section 5: operator norm formula,
-    proof of Theorem 1.5(a) and (b), and triangle inequality remark.
+  - Section 5: operator norm formula (Eq. (1)), Remark 5.1,
+    proof of Theorem 1.5(a) and (b), and triangle inequality remark (Remark 5.3).
 
 ## Formalization Notes
 
@@ -192,14 +199,14 @@ theorem norm_blockOp {a : H} (ha : a ∈ ball (0 : H) 1) (U : unitary (H →L[�
       rw [hbw_norm, hw_norm] at hle
       exact le_of_mul_le_mul_right hle (Real.sqrt_pos.mpr zero_lt_two)
 
-/-- First equality of `\ref{Eqn:norm}`:
+/-- First equality of Eq. (1) (`Manuscript.tex:1060`):
 $\|\widetilde{M}_{\phi_{a, U}}\| = \frac{1 + \|a\|}{\alpha(a)}$. -/
 theorem norm_normBlockOp_eq_div {a : H} (ha : a ∈ ball (0 : H) 1) (U : unitary (H →L[ℂ] H)) :
     ‖normBlockOp a U‖ = (1 + ‖a‖) / alpha a := by
   rw [normBlockOp_def, norm_smul, norm_inv, Complex.norm_real,
     Real.norm_of_nonneg (alpha_nonneg a), norm_blockOp ha U, div_eq_inv_mul]
 
-/-- Second equality of `\ref{Eqn:norm}`:
+/-- Second equality of Eq. (1) (`Manuscript.tex:1060`):
 $\|\widetilde{M}_{\phi_{a, U}}\| = \sqrt{\frac{1 + \|a\|}{1 - \|a\|}}$. -/
 theorem norm_normBlockOp_eq_sqrt {a : H} (ha : a ∈ ball (0 : H) 1) (U : unitary (H →L[ℂ] H)) :
     ‖normBlockOp a U‖ = Real.sqrt ((1 + ‖a‖) / (1 - ‖a‖)) := by
@@ -216,7 +223,7 @@ theorem norm_normBlockOp_eq_sqrt {a : H} (ha : a ∈ ball (0 : H) 1) (U : unitar
   rw [hfact]
   field_simp
 
-/-- Third equality of `\ref{Eqn:norm}`:
+/-- Third equality of Eq. (1) (`Manuscript.tex:1060`):
 $\|\widetilde{M}_{\phi_{a, U}}\| =
 \sqrt{\frac{1 + \|\phi_{a, U}(0)\|}{1 - \|\phi_{a, U}(0)\|}}$. -/
 theorem norm_normBlockOp_eq_sqrt_mobiusMap_zero {a : H} (ha : a ∈ ball (0 : H) 1)
@@ -224,7 +231,7 @@ theorem norm_normBlockOp_eq_sqrt_mobiusMap_zero {a : H} (ha : a ∈ ball (0 : H)
     ‖normBlockOp a U‖ = Real.sqrt ((1 + ‖mobiusMap a U 0‖) / (1 - ‖mobiusMap a U 0‖)) := by
   rw [norm_normBlockOp_eq_sqrt ha U, mobiusMap_zero_right, norm_neg, unitary_norm_apply]
 
-/-- Equation (`\ref{Eqn:norm}`): all three operator norm expressions for
+/-- Eq. (1) (`Manuscript.tex:1060`): all three operator norm expressions for
 $\widetilde{M}_{\phi_{a, U}}$. -/
 theorem norm_normBlockOp {a : H} (ha : a ∈ ball (0 : H) 1) (U : unitary (H →L[ℂ] H)) :
     ‖normBlockOp a U‖ = (1 + ‖a‖) / alpha a ∧
@@ -245,6 +252,145 @@ theorem norm_normBlockOp_pos {a : H} (ha : a ∈ ball (0 : H) 1) (U : unitary (H
   lt_of_lt_of_le zero_lt_one (one_le_norm_normBlockOp ha U)
 
 end OperatorNorms
+
+section Remark51
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+omit [CompleteSpace H] in
+private lemma norm_le_norm_of_holomorphic_ball {f : H → H}
+    (hf_diff : DifferentiableOn ℂ f (ball (0 : H) 1))
+    (hf_maps : Set.MapsTo f (ball (0 : H) 1) (ball (0 : H) 1)) (hf0 : f 0 = 0)
+    {a : H} (ha : a ∈ ball (0 : H) 1) :
+    ‖f a‖ ≤ ‖a‖ :=
+  Complex.norm_le_norm_of_mapsTo_ball hf_diff
+    (fun _ hx ↦ Metric.ball_subset_closedBall (hf_maps hx)) hf0 (mem_ball_zero_iff.mp ha)
+
+private lemma sqrt_one_add_div_one_sub_le_iff {x y : ℝ}
+    (hx0 : 0 ≤ x) (hx1 : x < 1) (hy0 : 0 ≤ y) (hy1 : y < 1) :
+    Real.sqrt ((1 + x) / (1 - x)) ≤ Real.sqrt ((1 + y) / (1 - y)) ↔ x ≤ y := by
+  have hx_nonneg : 0 ≤ (1 + x) / (1 - x) := div_nonneg (by linarith) (by linarith)
+  have hy_nonneg : 0 ≤ (1 + y) / (1 - y) := div_nonneg (by linarith) (by linarith)
+  rw [Real.sqrt_le_sqrt_iff hy_nonneg, div_le_div_iff₀ (by linarith) (by linarith)]
+  constructor <;> intro h <;> nlinarith
+
+/-- **Remark 5.1 (Part 1, Schwarz--Pick monotonicity)**: If $f : B \to B$ is holomorphic on the
+open unit ball $B \subset \mathcal{H}$ with $f(0) = 0$, then $\|f(a)\| \le \|a\|$ and
+$\|\widetilde{M}_{\phi_{f(a), I}}\| \le \|\widetilde{M}_{\phi_{a, I}}\|$ for every $a \in B$
+(`Manuscript.tex:1065-1077`). -/
+theorem norm_normBlockOp_map_le_of_holomorphic
+    {f : H → H} (hf_diff : DifferentiableOn ℂ f (ball (0 : H) 1))
+    (hf_maps : Set.MapsTo f (ball (0 : H) 1) (ball (0 : H) 1)) (hf0 : f 0 = 0)
+    {a : H} (ha : a ∈ ball (0 : H) 1) :
+    ‖normBlockOp (f a) 1‖ ≤ ‖normBlockOp a 1‖ := by
+  rw [norm_normBlockOp_eq_sqrt (hf_maps ha) 1, norm_normBlockOp_eq_sqrt ha 1]
+  exact (sqrt_one_add_div_one_sub_le_iff (norm_nonneg _) (mem_ball_zero_iff.mp (hf_maps ha))
+    (norm_nonneg _) (mem_ball_zero_iff.mp ha)).mpr
+    (norm_le_norm_of_holomorphic_ball hf_diff hf_maps hf0 ha)
+
+/-- **Remark 5.1 (Part 2, Schwarz--Pick equality rigidity)**: Under the hypotheses of Part 1, if
+$\|\widetilde{M}_{\phi_{f(a_0), I}}\| = \|\widetilde{M}_{\phi_{a_0, I}}\|$ holds for some
+nonzero $a_0 \in B$, then $\|f(a_0)\| = \|a_0\|$, and for all $\zeta \in \mathbb{C}$ with
+$\|\zeta\| < 1 / \|a_0\|$ we have $\|f(\zeta a_0)\| = \|\zeta\| \|a_0\|$ and
+$\|\widetilde{M}_{\phi_{f(\zeta a_0), I}}\| =
+\sqrt{\frac{1 + \|\zeta\| \|a_0\|}{1 - \|\zeta\| \|a_0\|}} =
+\|\widetilde{M}_{\phi_{\zeta a_0, I}}\|$ (`Manuscript.tex:1077-1088`). -/
+theorem norm_normBlockOp_smul_eq_of_eq
+    {f : H → H} (hf_diff : DifferentiableOn ℂ f (ball (0 : H) 1))
+    (hf_maps : Set.MapsTo f (ball (0 : H) 1) (ball (0 : H) 1)) (hf0 : f 0 = 0)
+    {a₀ : H} (ha₀ : a₀ ∈ ball (0 : H) 1) (ha₀_ne : a₀ ≠ 0)
+    (heq : ‖normBlockOp (f a₀) 1‖ = ‖normBlockOp a₀ 1‖) :
+    ‖f a₀‖ = ‖a₀‖ ∧
+      ∀ ζ : ℂ, ‖ζ‖ < 1 / ‖a₀‖ →
+        ‖f (ζ • a₀)‖ = ‖ζ‖ * ‖a₀‖ ∧
+        ‖normBlockOp (f (ζ • a₀)) 1‖ =
+          Real.sqrt ((1 + ‖ζ‖ * ‖a₀‖) / (1 - ‖ζ‖ * ‖a₀‖)) ∧
+        ‖normBlockOp (f (ζ • a₀)) 1‖ = ‖normBlockOp (ζ • a₀) 1‖ := by
+  have ha₀_pos : 0 < ‖a₀‖ := norm_pos_iff.mpr ha₀_ne
+  have ha₀_lt : ‖a₀‖ < 1 := mem_ball_zero_iff.mp ha₀
+  have hfa₀ : f a₀ ∈ ball (0 : H) 1 := hf_maps ha₀
+  have hfa₀_lt : ‖f a₀‖ < 1 := mem_ball_zero_iff.mp hfa₀
+  have hnorm_eq : ‖f a₀‖ = ‖a₀‖ := by
+    rw [norm_normBlockOp_eq_sqrt hfa₀ 1, norm_normBlockOp_eq_sqrt ha₀ 1] at heq
+    exact le_antisymm
+      ((sqrt_one_add_div_one_sub_le_iff (norm_nonneg _) hfa₀_lt (norm_nonneg _) ha₀_lt).mp
+        heq.le)
+      ((sqrt_one_add_div_one_sub_le_iff (norm_nonneg _) ha₀_lt (norm_nonneg _) hfa₀_lt).mp
+        heq.ge)
+  refine ⟨hnorm_eq, fun ζ hζ ↦ ?_⟩
+  let R : ℝ := 1 / ‖a₀‖
+  let u : H := ((‖a₀‖ : ℂ)⁻¹) • f a₀
+  have hu_norm : ‖u‖ = 1 := by
+    simp only [u, norm_smul, norm_inv, Complex.norm_real,
+      Real.norm_of_nonneg ha₀_pos.le, hnorm_eq]
+    exact inv_mul_cancel₀ ha₀_pos.ne'
+  have hu_inner : ⟪u, f a₀⟫_ℂ = (‖a₀‖ : ℂ) := by
+    simp only [u, inner_smul_left, map_inv₀, Complex.conj_ofReal, inner_self_eq_norm_sq_to_K,
+      hnorm_eq, Complex.coe_algebraMap]
+    rw [inv_mul_eq_div, div_eq_iff (Complex.ofReal_ne_zero.mpr ha₀_pos.ne')]
+    ring
+  let φ : H →L[ℂ] ℂ := InnerProductSpace.toDual ℂ H u
+  let g : ℂ → ℂ := fun w ↦ φ (f (w • a₀))
+  have hR_gt_one : 1 < R := (one_lt_div ha₀_pos).mpr ha₀_lt
+  have hsmul_mem : ∀ w ∈ ball (0 : ℂ) R, w • a₀ ∈ ball (0 : H) 1 := by
+    intro w hw
+    rw [mem_ball_zero_iff] at hw ⊢
+    rw [norm_smul]
+    calc
+      ‖w‖ * ‖a₀‖ < R * ‖a₀‖ := mul_lt_mul_of_pos_right hw ha₀_pos
+      _ = 1 := div_mul_cancel₀ 1 ha₀_pos.ne'
+  have hg_diff : DifferentiableOn ℂ g (ball (0 : ℂ) R) := by
+    have hcomp : DifferentiableOn ℂ (fun w : ℂ ↦ f (w • a₀)) (ball (0 : ℂ) R) :=
+      hf_diff.comp (differentiable_id.smul_const a₀).differentiableOn hsmul_mem
+    exact φ.differentiable.comp_differentiableOn hcomp
+  have hg0 : g 0 = 0 := by simp [g, hf0]
+  have hg_maps : Set.MapsTo g (ball (0 : ℂ) R) (closedBall (g 0) 1) := by
+    intro w hw
+    rw [hg0, mem_closedBall_zero_iff]
+    calc
+      ‖g w‖ = ‖⟪u, f (w • a₀)⟫_ℂ‖ := rfl
+      _ ≤ ‖u‖ * ‖f (w • a₀)‖ := norm_inner_le_norm u _
+      _ ≤ 1 * 1 := by
+          rw [hu_norm]
+          exact mul_le_mul_of_nonneg_left
+            (le_of_lt (mem_ball_zero_iff.mp (hf_maps (hsmul_mem w hw)))) zero_le_one
+      _ = 1 := one_mul 1
+  have h1_mem : (1 : ℂ) ∈ ball (0 : ℂ) R := by
+    simpa [mem_ball_zero_iff] using hR_gt_one
+  have hg1 : g 1 = (‖a₀‖ : ℂ) := by
+    simp only [g, one_smul, φ, InnerProductSpace.toDual_apply_apply]
+    exact hu_inner
+  have hdslope : ‖dslope g 0 1‖ = 1 / R := by
+    rw [dslope_of_ne g one_ne_zero]
+    simp [slope, hg0, hg1, R]
+  have haff := Complex.affine_of_mapsTo_ball_of_norm_dslope_eq_div hg_diff hg_maps h1_mem hdslope
+  have hζ_mem : ζ ∈ ball (0 : ℂ) R := mem_ball_zero_iff.mpr hζ
+  have hζa₀_mem : ζ • a₀ ∈ ball (0 : H) 1 := hsmul_mem ζ hζ_mem
+  have hfζa₀_mem : f (ζ • a₀) ∈ ball (0 : H) 1 := hf_maps hζa₀_mem
+  have hgζ : g ζ = ζ * (‖a₀‖ : ℂ) := by
+    have heq_aff := haff hζ_mem
+    have hd1 : dslope g 0 1 = (‖a₀‖ : ℂ) := by
+      rw [dslope_of_ne g one_ne_zero]
+      simp [slope, hg0, hg1]
+    simpa [hg0, hd1, smul_eq_mul] using heq_aff
+  have hnorm_ge : ‖ζ‖ * ‖a₀‖ ≤ ‖f (ζ • a₀)‖ := by
+    calc
+      ‖ζ‖ * ‖a₀‖ = ‖ζ * (‖a₀‖ : ℂ)‖ := by
+          rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg ha₀_pos.le]
+      _ = ‖⟪u, f (ζ • a₀)⟫_ℂ‖ := by rw [← hgζ]; rfl
+      _ ≤ ‖u‖ * ‖f (ζ • a₀)‖ := norm_inner_le_norm u _
+      _ = ‖f (ζ • a₀)‖ := by rw [hu_norm, one_mul]
+  have hnorm_le : ‖f (ζ • a₀)‖ ≤ ‖ζ‖ * ‖a₀‖ := by
+    calc
+      ‖f (ζ • a₀)‖ ≤ ‖ζ • a₀‖ := norm_le_norm_of_holomorphic_ball hf_diff hf_maps hf0 hζa₀_mem
+      _ = ‖ζ‖ * ‖a₀‖ := norm_smul ζ a₀
+  have hnorm_fζ : ‖f (ζ • a₀)‖ = ‖ζ‖ * ‖a₀‖ := le_antisymm hnorm_le hnorm_ge
+  refine ⟨hnorm_fζ, ?_, ?_⟩
+  · rw [norm_normBlockOp_eq_sqrt hfζa₀_mem 1, hnorm_fζ]
+  · rw [norm_normBlockOp_eq_sqrt hfζa₀_mem 1, norm_normBlockOp_eq_sqrt hζa₀_mem 1, hnorm_fζ,
+      norm_smul]
+
+end Remark51
 
 section AutomorphismComposition
 

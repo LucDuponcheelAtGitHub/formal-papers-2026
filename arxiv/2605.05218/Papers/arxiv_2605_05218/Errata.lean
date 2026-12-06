@@ -12,7 +12,6 @@ module
 -/
 
 public import Mathlib.Analysis.Convex.Function
-public import Papers.arxiv_2605_05218.Contraction
 public import Papers.arxiv_2605_05218.DecisionAlignment
 public import Papers.arxiv_2605_05218.Defs
 public import Papers.arxiv_2605_05218.LyapunovMetrics
@@ -45,6 +44,9 @@ compiled statements and proof steps of `main.tex` (`arXiv:2605.05218v1`). See
   `Papers.arxiv_2605_05218.erratum_thm2_uniform_constant_lt_linear`: comparison between uniform
   and Lyapunov-weighted ratios under uniform horizon weights `p k = 1 / K`, plus asymptotic
   comparison of `K * w_1` against `K * lam * dt`.
+- `Papers.arxiv_2605_05218.erratum_thm2_geometric_slow_decay_blowup`: exponential blowup of the
+  weight ratio `geometricWeight K q K / lyapunovNormWeight K lam dt K` whenever
+  `exp (-lam * dt) < q < 1`, showing that `q < 1` alone does not yield a `K`-independent constant.
 - `Papers.arxiv_2605_05218.erratum_thm3_first_arg_lipschitz_discontinuity`: bilinear utility
   counterexample showing `|U_k(h₁) - U_k(h₂)|` can jump discontinuously across decision
   boundaries despite `u` being affine and `1`-Lipschitz in its first argument.
@@ -76,12 +78,15 @@ see `README.md ## Formalization Notes`:
    decays as `O(exp(-min(μ, 1) λ_max K))`. For `p_k = w_k`, the `k = 1` weight satisfies
    `w_1 ≥ 1 - exp(-λ_max Δt)`, giving a positive `K`-independent lower bound
    (`erratum_thm2_remainder_no_decay`, `erratum_thm2_remainder_not_bigO`).
-6. **Theorem 2, eq. `(8)` and Section 7.2**: When the horizon distribution is uniform
+6. **Theorem 2, eq. `(8)` and Section 7.2**: (a) When the horizon distribution is uniform
    (`p_k = 1 / K`), the uniform Rashomon ratio achieves constant `C = 1`, whereas any constant
    bounding `∑ p_k r_k` by `C * ρ_L` grows exponentially with `K`
-   (`erratum_thm2_uniform_weights_when_p_uniform`). Conversely, when `p = w`, the exact sharp
+   (`erratum_thm2_uniform_weights_when_p_uniform`); (b) when `p = w`, the exact sharp
    uniform-ratio constant `K * w_1` is strictly below `K * λ_max * Δt` for large `K`
-   (`erratum_thm2_uniform_constant_lt_linear`).
+   (`erratum_thm2_uniform_constant_lt_linear`); (c) geometric weights `p_k ∝ q^k` with
+   `exp(-λ_max Δt) < q < 1` grow exponentially relative to `w_K`, so `q < 1` alone is
+   insufficient for a `K`-independent bound `∑ p_k r_k ≤ C * ρ_L`
+   (`erratum_thm2_geometric_slow_decay_blowup`).
 7. **Theorem 3 proof, eq. `(36)`**: Claims `|U_k(h^*) - U_k(h_opt)| ≤ L_u ‖E[Xhat^{h^*}] -
    E[Xhat^{h_opt}]‖` assuming only convexity and `L_u`-Lipschitz continuity of `u(·, a)` in its
    first argument. Because `a^*(h)` depends discontinuously on the forecast distribution,
@@ -93,7 +98,7 @@ see `README.md ## Formalization Notes`:
    (`erratum_thm3_intersection_misses_global_opt`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05218
 
@@ -199,11 +204,14 @@ theorem erratum_thm1_finite_cardinality_decay {H : Type*} (L : ℕ → H → ℝ
       linarith
 
 /-- On a bounded state attractor `[0, 1] ⊆ ℝ` embedded in `EuclideanSpace ℝ (Fin 1)`, the expected
-pairwise forecast separation is uniformly bounded above by `1`, so an exponential divergence lower
-bound `c * δ₀ * exp (lam_max * k)` cannot persist for arbitrarily large horizons `k`. -/
+pairwise forecast separation of measurable forecasts is uniformly bounded above by `1`, so an
+exponential divergence lower bound `c * δ₀ * exp (lam_max * k)` cannot persist for arbitrarily
+large horizons `k`. -/
 theorem erratum_thm1_bounded_attractor_divergence {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ]
     (Xhat₁ Xhat₂ : ℕ → Ω → EuclideanSpace ℝ (Fin 1))
+    (hm₁ : ∀ k, AEStronglyMeasurable (Xhat₁ k) μ)
+    (hm₂ : ∀ k, AEStronglyMeasurable (Xhat₂ k) μ)
     (hb₁ : ∀ k ω, Xhat₁ k ω 0 ∈ Set.Icc (0 : ℝ) 1)
     (hb₂ : ∀ k ω, Xhat₂ k ω 0 ∈ Set.Icc (0 : ℝ) 1)
     {c δ₀ lam_max : ℝ} (hc : 0 < c) (hδ₀ : 0 < δ₀) (hlam : 0 < lam_max) :
@@ -220,14 +228,15 @@ theorem erratum_thm1_bounded_attractor_divergence {Ω : Type*} [MeasurableSpace 
     have h1 := hb₁ k ω
     have h2 := hb₂ k ω
     constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
+  have hInt : Integrable (fun ω ↦ ‖Xhat₁ k ω - Xhat₂ k ω‖) μ :=
+    Integrable.of_bound ((hm₁ k).sub (hm₂ k)).norm 1 (ae_of_all μ fun ω ↦ by
+      rw [Real.norm_of_nonneg (norm_nonneg _)]
+      exact hpoint ω)
   have hint_le : ∫ ω, ‖Xhat₁ k ω - Xhat₂ k ω‖ ∂μ ≤ 1 := by
-    by_cases hInt : Integrable (fun ω ↦ ‖Xhat₁ k ω - Xhat₂ k ω‖) μ
-    · calc
-        ∫ ω, ‖Xhat₁ k ω - Xhat₂ k ω‖ ∂μ ≤ ∫ _, (1 : ℝ) ∂μ :=
-          integral_mono hInt (integrable_const (1 : ℝ)) hpoint
-        _ = 1 := by simp [integral_const, probReal_univ]
-    · rw [integral_undef hInt]
-      exact zero_le_one
+    calc
+      ∫ ω, ‖Xhat₁ k ω - Xhat₂ k ω‖ ∂μ ≤ ∫ _, (1 : ℝ) ∂μ :=
+        integral_mono hInt (integrable_const (1 : ℝ)) hpoint
+      _ = 1 := by simp [integral_const, probReal_univ]
   have hk_real : Real.log ((c * δ₀)⁻¹) / lam_max < k :=
     lt_of_lt_of_le hK₀ (Nat.cast_le.mpr hk)
   have hmul : Real.log ((c * δ₀)⁻¹) < lam_max * k := (div_lt_iff₀' hlam).mp hk_real
@@ -239,11 +248,12 @@ theorem erratum_thm1_bounded_attractor_divergence {Ω : Type*} [MeasurableSpace 
       _ < c * δ₀ * Real.exp (lam_max * k) := mul_lt_mul_of_pos_left hexp hcδ
   linarith
 
-/-- Concrete tent-map witness on the bounded invariant interval `[0, 1]` illustrating that two
-chaotic orbits with initial separation `2 ^ (-10)` double at Lyapunov rate `Real.log 2` before
-saturating inside `[0, 1]`, violating asymptotic exponential divergence for all `k ≥ K₀`. -/
+/-- Concrete tent-map witness on the bounded invariant interval `[0, 1]` over a fair Bernoulli
+probability space (`Bool`), illustrating that two chaotic orbits with initial separation `2 ^ (-10)`
+double at Lyapunov rate `Real.log 2` before saturating inside `[0, 1]`, violating asymptotic
+exponential divergence for all `k ≥ K₀`. -/
 theorem erratum_thm1_bounded_attractor_witness :
-    ∃ (μ : Measure Unit) (Xhat₁ Xhat₂ : ℕ → Unit → EuclideanSpace ℝ (Fin 1)) (δ₀ : ℝ),
+    ∃ (μ : Measure Bool) (Xhat₁ Xhat₂ : ℕ → Bool → EuclideanSpace ℝ (Fin 1)) (δ₀ : ℝ),
       IsProbabilityMeasure μ ∧
       0 < δ₀ ∧
       (∀ k ω, Xhat₁ k ω 0 ∈ Set.Icc (0 : ℝ) 1) ∧
@@ -253,9 +263,14 @@ theorem erratum_thm1_bounded_attractor_witness :
       (∀ c : ℝ, 0 < c → ∃ K₀ : ℕ, ∀ k ≥ K₀,
         ¬ (c * δ₀ * Real.exp (Real.log 2 * k) ≤ ∫ ω, ‖Xhat₁ k ω - Xhat₂ k ω‖ ∂μ)) := by
   let T : ℝ → ℝ := fun x ↦ min (2 * x) (2 * (1 - x))
-  let μ : Measure Unit := Measure.dirac ()
-  let Xhat₁ : ℕ → Unit → EuclideanSpace ℝ (Fin 1) := fun _ _ ↦ 0
-  let Xhat₂ : ℕ → Unit → EuclideanSpace ℝ (Fin 1) := fun k _ ↦ !₂[T^[k] ((1 / 2 : ℝ) ^ 10)]
+  let μ : Measure Bool := (2 : ENNReal)⁻¹ • (Measure.dirac true + Measure.dirac false)
+  have hμ : IsProbabilityMeasure μ := ⟨by
+    simp only [μ, smul_apply, add_apply,
+      Measure.dirac_apply_of_mem (Set.mem_univ _), smul_eq_mul]
+    rw [one_add_one_eq_two, ENNReal.inv_mul_cancel (by norm_num) (by norm_num)]⟩
+  let Xhat₁ : ℕ → Bool → EuclideanSpace ℝ (Fin 1) := fun _ ω ↦ if ω then 0 else !₂[1]
+  let Xhat₂ : ℕ → Bool → EuclideanSpace ℝ (Fin 1) := fun k ω ↦
+    if ω then !₂[T^[k] ((1 / 2 : ℝ) ^ 10)] else !₂[1 - T^[k] ((1 / 2 : ℝ) ^ 10)]
   have hT_mem : ∀ x ∈ Set.Icc (0 : ℝ) 1, T x ∈ Set.Icc (0 : ℝ) 1 := fun x hx ↦ by
     refine ⟨le_min (by linarith [hx.1]) (by linarith [hx.2]), ?_⟩
     rcases le_total x (1 / 2) with h | h
@@ -283,16 +298,36 @@ theorem erratum_thm1_bounded_attractor_witness :
       simp only [T]
       rw [min_eq_left (by linarith), pow_succ']
       ring
+  have hb₁ : ∀ k ω, Xhat₁ k ω 0 ∈ Set.Icc (0 : ℝ) 1 := fun k ω ↦ by
+    cases ω <;> simp [Xhat₁]
+  have hb₂ : ∀ k ω, Xhat₂ k ω 0 ∈ Set.Icc (0 : ℝ) 1 := fun k ω ↦ by
+    have hk := hx_mem k
+    cases ω <;> simp only [Xhat₂, ↓reduceIte, Bool.false_eq_true, Set.mem_Icc]
+    · have hx : (![1 - T^[k] ((1 / 2 : ℝ) ^ 10)] : Fin 1 → ℝ) 0 =
+          1 - T^[k] ((1 / 2 : ℝ) ^ 10) := rfl
+      change (![1 - T^[k] ((1 / 2 : ℝ) ^ 10)] : Fin 1 → ℝ) 0 ∈ Set.Icc (0 : ℝ) 1
+      rw [hx]
+      exact ⟨by linarith [hk.1, hk.2], by linarith [hk.1, hk.2]⟩
+    · exact hk
+  have hpoint_eq : ∀ k ω, ‖Xhat₁ k ω - Xhat₂ k ω‖ = T^[k] ((1 / 2 : ℝ) ^ 10) := fun k ω ↦ by
+    cases ω
+    · simp only [Xhat₁, Xhat₂, Bool.false_eq_true, ↓reduceIte, EuclideanSpace.norm_eq,
+        Fin.sum_univ_one, PiLp.sub_apply]
+      have h01 : (![(1 : ℝ)] : Fin 1 → ℝ) 0 = 1 := rfl
+      have h02 : (![1 - T^[k] ((1 / 2 : ℝ) ^ 10)] : Fin 1 → ℝ) 0 =
+          1 - T^[k] ((1 / 2 : ℝ) ^ 10) := rfl
+      rw [h01, h02, Real.norm_eq_abs, sq_abs, Real.sqrt_sq_eq_abs,
+        show (1 : ℝ) - (1 - T^[k] ((1 / 2 : ℝ) ^ 10)) = T^[k] ((1 / 2 : ℝ) ^ 10) by ring,
+        abs_of_nonneg (hx_mem k).1]
+    · simp only [Xhat₁, Xhat₂, ↓reduceIte, zero_sub, norm_neg, EuclideanSpace.norm_eq,
+        Fin.sum_univ_one]
+      have hx : (![T^[k] ((1 / 2 : ℝ) ^ 10)] : Fin 1 → ℝ) 0 = T^[k] ((1 / 2 : ℝ) ^ 10) := rfl
+      rw [hx, Real.norm_eq_abs, sq_abs, Real.sqrt_sq (hx_mem k).1]
   have hnorm_eq : ∀ k : ℕ, ∫ ω, ‖Xhat₁ k ω - Xhat₂ k ω‖ ∂μ = T^[k] ((1 / 2 : ℝ) ^ 10) := fun k ↦ by
-    simp only [μ, integral_dirac, Xhat₁, Xhat₂, zero_sub, norm_neg, EuclideanSpace.norm_eq,
-      Fin.sum_univ_one]
-    have hx : (![T^[k] ((1 / 2 : ℝ) ^ 10)] : Fin 1 → ℝ) 0 = T^[k] ((1 / 2 : ℝ) ^ 10) := rfl
-    rw [hx, Real.norm_eq_abs, sq_abs, Real.sqrt_sq (hx_mem k).1]
-  refine ⟨μ, Xhat₁, Xhat₂, (1 / 2 : ℝ) ^ 10, inferInstance, by norm_num, ?_, ?_, ?_, ?_, ?_⟩
-  · intro k ω
-    simp [Xhat₁]
-  · intro k ω
-    exact hx_mem k
+    have hfun : (fun ω ↦ ‖Xhat₁ k ω - Xhat₂ k ω‖) = fun _ ↦ T^[k] ((1 / 2 : ℝ) ^ 10) :=
+      funext (hpoint_eq k)
+    rw [hfun, integral_const, probReal_univ, smul_eq_mul, one_mul]
+  refine ⟨μ, Xhat₁, Xhat₂, (1 / 2 : ℝ) ^ 10, hμ, by norm_num, hb₁, hb₂, ?_, ?_, ?_⟩
   · rw [hnorm_eq 0]
     simp
   · intro k hk
@@ -305,7 +340,9 @@ theorem erratum_thm1_bounded_attractor_witness :
     rw [hexp, mul_comm]
   · intro c hc
     exact erratum_thm1_bounded_attractor_divergence μ Xhat₁ Xhat₂
-      (fun k ω ↦ by simp [Xhat₁]) (fun k ω ↦ hx_mem k) hc (by norm_num) (Real.log_pos (by norm_num))
+      (fun k ↦ (Measurable.of_discrete).aestronglyMeasurable)
+      (fun k ↦ (Measurable.of_discrete).aestronglyMeasurable)
+      hb₁ hb₂ hc (by norm_num) (Real.log_pos (by norm_num))
 
 /-! ### Definition 2 and Theorem 2 Counterexamples -/
 
@@ -502,7 +539,144 @@ theorem erratum_thm2_uniform_constant_lt_linear {lam dt : ℝ} (hlam_dt : 0 < la
     linarith
   exact mul_lt_mul_of_pos_left hw1_lt hK_pos
 
-/-! ### Theorem 3 and Algorithm 1 Counterexamples -/
+/-- For geometric horizon weights `geometricWeight K q` with `exp (-lam * dt) < q < 1`, the
+endpoint weight ratio `geometricWeight K q K / lyapunovNormWeight K lam dt K` is bounded below
+by `(1 - q) * (q * Real.exp (lam * dt)) ^ (K - 1)` with `1 < q * Real.exp (lam * dt)`, so no
+`K`-independent constant `C` can bound `∑ k, geometricWeight K q k * r k ≤ C * ρ_L(r)` uniformly
+over `K ≥ 1` and nonnegative `r`. -/
+theorem erratum_thm2_geometric_slow_decay_blowup {q lam dt : ℝ}
+    (hq_gt : Real.exp (-lam * dt) < q) (hq_lt : q < 1) :
+    1 < q * Real.exp (lam * dt) ∧
+    (∀ K : ℕ, 1 ≤ K →
+      (1 - q) * (q * Real.exp (lam * dt)) ^ (K - 1) ≤
+        geometricWeight K q K / lyapunovNormWeight K lam dt K) ∧
+    (∀ C : ℝ, ∃ K₀ : ℕ, 1 ≤ K₀ ∧ ∀ K ≥ K₀,
+      ∃ r : ℕ → ℝ, (∀ k ∈ Finset.Icc 1 K, 0 ≤ r k) ∧
+        C * lyapunovRashomonRatio K lam dt r <
+          ∑ k ∈ Finset.Icc 1 K, geometricWeight K q k * r k) := by
+  have hq_pos : 0 < q := (Real.exp_pos _).trans hq_gt
+  have h1mq_pos : 0 < 1 - q := sub_pos.mpr hq_lt
+  have hexp_mul : Real.exp (-lam * dt) * Real.exp (lam * dt) = 1 := by
+    rw [← Real.exp_add, show -lam * dt + lam * dt = 0 by ring, Real.exp_zero]
+  have hqexp_gt : 1 < q * Real.exp (lam * dt) := by
+    calc
+      1 = Real.exp (-lam * dt) * Real.exp (lam * dt) := hexp_mul.symm
+      _ < q * Real.exp (lam * dt) := mul_lt_mul_of_pos_right hq_gt (Real.exp_pos _)
+  have hqexp_pos : 0 < q * Real.exp (lam * dt) := zero_lt_one.trans hqexp_gt
+  have hgeom_sum_le : ∀ K : ℕ, ∑ j ∈ Finset.Icc 1 K, q ^ j ≤ q / (1 - q) := by
+    intro K
+    have hIcc_eq : Finset.Icc 1 K = (Finset.range K).image Nat.succ := by
+      ext x
+      simp only [Finset.mem_Icc, Finset.mem_image, Finset.mem_range]
+      constructor
+      · intro hx; exact ⟨x - 1, by omega, by omega⟩
+      · rintro ⟨m, hm, rfl⟩; omega
+    have hrange_eq : ∀ n : ℕ, (1 - q) * ∑ j ∈ Finset.range n, q ^ (j + 1) = q - q ^ (n + 1) := by
+      intro n
+      induction n with
+      | zero => simp
+      | succ m ih => rw [Finset.sum_range_succ, mul_add, ih]; ring
+    rw [hIcc_eq, Finset.sum_image (fun a _ b _ h ↦ Nat.succ.inj h), le_div_iff₀ h1mq_pos,
+      mul_comm _ (1 - q), hrange_eq K]
+    linarith [pow_pos hq_pos (K + 1)]
+  have hratio_lb : ∀ K : ℕ, 1 ≤ K →
+      (1 - q) * (q * Real.exp (lam * dt)) ^ (K - 1) ≤
+        geometricWeight K q K / lyapunovNormWeight K lam dt K := by
+    intro K hK
+    have hZq_pos : 0 < ∑ j ∈ Finset.Icc 1 K, q ^ j :=
+      Finset.sum_pos (fun j _ ↦ pow_pos hq_pos j) (Finset.nonempty_Icc.mpr hK)
+    have hZ_pos : 0 < lyapunovPartition K lam dt := lyapunovPartition_pos hK lam dt
+    have hZ_ge : Real.exp (-lam * dt) ≤ lyapunovPartition K lam dt := by
+      simpa [lyapunovRawWeight_apply, Nat.cast_one, mul_one] using
+        lyapunovRawWeight_le_lyapunovPartition lam dt (K := K) (k := 1)
+          (Finset.mem_Icc.mpr ⟨le_rfl, hK⟩)
+    have hinv_Zq : (1 - q) / q ≤ (∑ j ∈ Finset.Icc 1 K, q ^ j)⁻¹ := by
+      rw [← one_div, div_le_div_iff₀ hq_pos hZq_pos, one_mul, mul_comm]
+      exact (le_div_iff₀ h1mq_pos).mp (hgeom_sum_le K)
+    have hdiv_eq : geometricWeight K q K / lyapunovNormWeight K lam dt K =
+        (q ^ K / lyapunovRawWeight lam dt K) *
+          (lyapunovPartition K lam dt / ∑ j ∈ Finset.Icc 1 K, q ^ j) := by
+      rw [geometricWeight_apply, lyapunovNormWeight_apply]
+      field_simp
+    have hpow_fac : q ^ K / lyapunovRawWeight lam dt K =
+        (q * Real.exp (lam * dt)) * (q * Real.exp (lam * dt)) ^ (K - 1) := by
+      rw [lyapunovRawWeight_eq_pow, ← div_pow, div_eq_mul_inv, ← Real.exp_neg,
+        show -(-lam * dt) = lam * dt by ring, ← pow_succ', Nat.sub_add_cancel hK]
+    have hpart_fac : ((1 - q) / q) * Real.exp (-lam * dt) ≤
+        lyapunovPartition K lam dt / ∑ j ∈ Finset.Icc 1 K, q ^ j := by
+      rw [div_eq_mul_inv]
+      exact (mul_le_mul hZ_ge hinv_Zq (div_nonneg h1mq_pos.le hq_pos.le)
+        (lyapunovPartition_nonneg K lam dt)).trans_eq' (by ring)
+    calc
+      (1 - q) * (q * Real.exp (lam * dt)) ^ (K - 1)
+          = ((q * Real.exp (lam * dt)) * (q * Real.exp (lam * dt)) ^ (K - 1)) *
+              (((1 - q) / q) * Real.exp (-lam * dt)) := by
+            have hqne : q ≠ 0 := hq_pos.ne'
+            calc
+              (1 - q) * (q * Real.exp (lam * dt)) ^ (K - 1)
+                  = (q * q⁻¹) * (Real.exp (lam * dt) * Real.exp (-lam * dt)) *
+                      (1 - q) * (q * Real.exp (lam * dt)) ^ (K - 1) := by
+                    rw [mul_inv_cancel₀ hqne, mul_comm (Real.exp (lam * dt)), hexp_mul,
+                      one_mul, one_mul]
+              _ = ((q * Real.exp (lam * dt)) * (q * Real.exp (lam * dt)) ^ (K - 1)) *
+                    (((1 - q) / q) * Real.exp (-lam * dt)) := by
+                  rw [div_eq_mul_inv]; ring
+      _ ≤ (q ^ K / lyapunovRawWeight lam dt K) *
+            (lyapunovPartition K lam dt / ∑ j ∈ Finset.Icc 1 K, q ^ j) := by
+          rw [hpow_fac]
+          exact mul_le_mul_of_nonneg_left hpart_fac
+            (mul_nonneg (mul_nonneg hq_pos.le (Real.exp_pos _).le) (pow_nonneg hqexp_pos.le _))
+      _ = geometricWeight K q K / lyapunovNormWeight K lam dt K := hdiv_eq.symm
+  refine ⟨hqexp_gt, hratio_lb, fun C ↦ ?_⟩
+  have hlog_pos : 0 < Real.log (q * Real.exp (lam * dt)) := Real.log_pos hqexp_gt
+  have hM_pos : 0 < max C 1 / (1 - q) :=
+    div_pos (lt_of_lt_of_le zero_lt_one (le_max_right C 1)) h1mq_pos
+  obtain ⟨N₀, hN₀⟩ :=
+    exists_nat_gt (Real.log (max C 1 / (1 - q)) / Real.log (q * Real.exp (lam * dt)))
+  refine ⟨N₀ + 1, Nat.le_add_left 1 N₀, fun K hK ↦ ?_⟩
+  have hK1 : 1 ≤ K := le_trans (Nat.le_add_left 1 N₀) hK
+  have hN₀_le : (N₀ : ℝ) ≤ ((K - 1 : ℕ) : ℝ) := by
+    exact_mod_cast (show N₀ ≤ K - 1 by omega)
+  have hlog_lt : Real.log (max C 1 / (1 - q)) <
+      ((K - 1 : ℕ) : ℝ) * Real.log (q * Real.exp (lam * dt)) := by
+    have hdiv_lt : Real.log (max C 1 / (1 - q)) / Real.log (q * Real.exp (lam * dt)) <
+        ((K - 1 : ℕ) : ℝ) := hN₀.trans_le hN₀_le
+    exact (div_lt_iff₀ hlog_pos).mp hdiv_lt
+  have hpow_gt : max C 1 / (1 - q) < (q * Real.exp (lam * dt)) ^ (K - 1) := by
+    rw [← Real.log_pow] at hlog_lt
+    exact (Real.log_lt_log_iff hM_pos (pow_pos hqexp_pos _)).mp hlog_lt
+  have hC_lt : C < geometricWeight K q K / lyapunovNormWeight K lam dt K := by
+    have hmax : max C 1 < (1 - q) * (q * Real.exp (lam * dt)) ^ (K - 1) := by
+      have h1 := mul_lt_mul_of_pos_left hpow_gt h1mq_pos
+      rwa [mul_div_cancel₀ _ h1mq_pos.ne'] at h1
+    exact (le_max_left C 1).trans_lt (hmax.trans_le (hratio_lb K hK1))
+  have hwK_pos : 0 < lyapunovNormWeight K lam dt K := lyapunovNormWeight_pos hK1 lam dt K
+  have hpoint_lt : C * lyapunovNormWeight K lam dt K < geometricWeight K q K :=
+    (lt_div_iff₀ hwK_pos).mp hC_lt
+  let r : ℕ → ℝ := fun k ↦ if k = K then 1 else 0
+  refine ⟨r, fun k _ ↦ by dsimp only [r]; split_ifs <;> norm_num, ?_⟩
+  have hL : lyapunovRashomonRatio K lam dt r = lyapunovNormWeight K lam dt K := by
+    rw [lyapunovRashomonRatio_apply]
+    have hterm : ∀ k ∈ Finset.Icc 1 K,
+        lyapunovNormWeight K lam dt k * r k =
+          if k = K then lyapunovNormWeight K lam dt K else 0 := fun k _ ↦ by
+      dsimp only [r]
+      split_ifs with hk
+      · subst hk; ring
+      · ring
+    rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq']
+    simp [Finset.mem_Icc.mpr ⟨hK1, le_rfl⟩]
+  have hR : ∑ k ∈ Finset.Icc 1 K, geometricWeight K q k * r k = geometricWeight K q K := by
+    have hterm : ∀ k ∈ Finset.Icc 1 K,
+        geometricWeight K q k * r k = if k = K then geometricWeight K q K else 0 := fun k _ ↦ by
+      dsimp only [r]
+      split_ifs with hk
+      · subst hk; ring
+      · ring
+    rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq']
+    simp [Finset.mem_Icc.mpr ⟨hK1, le_rfl⟩]
+  rw [hL, hR]
+  exact hpoint_lt
 
 /-- Counterexample showing that convexity and `1`-Lipschitz continuity of `u(·, a)` in its first
 argument do not imply Lipschitz continuity of `h ↦ realizedUtility μ u (X k) (a*(h))` with respect
@@ -599,15 +773,18 @@ theorem erratum_thm3_intersection_misses_global_opt :
       (∀ k, a_star k 0 ≠ a_star k 1) ∧
       jointRashomonFinset (horizonMseLoss μ X Xhat) Finset.univ eps 2 = {0} ∧
       (1 : Fin 2) ∉ jointRashomonFinset (horizonMseLoss μ X Xhat) Finset.univ eps 2 ∧
-      let U : ℕ → Fin 2 → ℝ := fun k h ↦ realizedUtility μ u (X k) (a_star k h)
-      horizonAlignedUtility 2 p lam dt U 0 < horizonAlignedUtility 2 p lam dt U 1 ∧
+      horizonAlignedUtility 2 p lam dt (fun k h ↦ realizedUtility μ u (X k) (a_star k h)) 0 <
+        horizonAlignedUtility 2 p lam dt (fun k h ↦ realizedUtility μ u (X k) (a_star k h)) 1 ∧
       ∀ (S : Finset (Fin 2)) (hS : S.Nonempty),
         S ⊆ jointRashomonFinset (horizonMseLoss μ X Xhat) Finset.univ eps 2 →
-        horizonAlignedUtility 2 p lam dt U
-          (horizonAlignedSelect S hS (horizonAlignedUtility 2 p lam dt U)) <
-        horizonAlignedUtility 2 p lam dt U
+        horizonAlignedUtility 2 p lam dt (fun k h ↦ realizedUtility μ u (X k) (a_star k h))
+          (horizonAlignedSelect S hS
+            (horizonAlignedUtility 2 p lam dt
+              (fun k h ↦ realizedUtility μ u (X k) (a_star k h)))) <
+        horizonAlignedUtility 2 p lam dt (fun k h ↦ realizedUtility μ u (X k) (a_star k h))
           (horizonAlignedSelect Finset.univ Finset.univ_nonempty
-            (horizonAlignedUtility 2 p lam dt U)) := by
+            (horizonAlignedUtility 2 p lam dt
+              (fun k h ↦ realizedUtility μ u (X k) (a_star k h)))) := by
   let μ : Measure Unit := Measure.dirac ()
   let X : ℕ → Unit → EuclideanSpace ℝ (Fin 1) := fun _ _ ↦ !₂[1]
   let Xhat : Fin 2 → ℕ → Unit → EuclideanSpace ℝ (Fin 1) :=

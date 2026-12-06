@@ -103,20 +103,21 @@ Principles: The Role of Syntactic Locality* (`arXiv:2602.12334v1`):
 - Jacopo Surace, *"Reconstruction of finite Quasi-Probability and Probability from Principles:
   The Role of Syntactic Locality"*, `arXiv:2602.12334v1`
   (`main.tex`):
-  - Section X (`\label{sec:higher-semantic-dimension}`, lines 1643–1739) and Appendices B.7–B.8
-    (lines 2799–2840):
+  - Section X (`Higher semantic dimension: normalised and top-zero semantic frames`,
+    lines 1643–1739) and Appendices B.7–B.8 (lines 2799–2840):
     - Lemma 7: `existsUnique_frame_coords`, `frameCoord`,
       `frameCoord_spec`, `frameCoord_unique`, `frameCoord_self`.
     - Definition 12: `semanticComponent`,
       `sum_semanticComponent`, `isPreProbability_semanticComponent`,
       `semanticDim_semanticComponent`.
     - Proposition 4: `exists_normalised_semanticFrame`.
-  - Section X.A (`\label{sec:holomorphic}`, lines 1756–1780) and Section XI (line 1825):
+  - Section X.A (`What happens with regularity conditions on a-functions?`, lines 1756–1780) and
+    Section XI (line 1825):
     `cauchyAdditive_differentiableAt_zero_eq_mul`, `isAFunction_differentiable_iff`,
     `eq_of_differentiable_aFunction_top_one`, `cauchyAdditive_real_continuousAt_eq_mul`,
     `cauchyAdditive_complex_continuousAt_realLinear`.
-  - Appendix G (`\label{sec:rational}`, lines 3201–3285):
-    - Example `\label{ex:irrational-prob}` (lines 3220–3253): `irrationalExProb`,
+  - Appendix G (`The case for rational probabilities`, lines 3201–3285):
+    - Example 5 (lines 3220–3253): `irrationalExProb`,
       `irrationalExRat`, `irrationalExIrr`, `irrationalExProb_properties`,
       `irrationalExProb_decomp`, `exists_irrationalEx_aFunction`,
       `eq_of_differentiable_aFunction_irrationalExProb`.
@@ -129,7 +130,7 @@ Principles: The Role of Syntactic Locality* (`arXiv:2602.12334v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_12334
 
@@ -168,6 +169,7 @@ theorem existsUnique_frame_coords {L : Type u} {R : L → ℂ} {F : Finset L}
     exact funext (congrFun (hinj hlc))
 
 /-- The unique rational coordinate vector of `R s` with respect to a semantic frame `F`. -/
+@[expose]
 noncomputable def frameCoord {L : Type u} {R : L → ℂ} {F : Finset L}
     (hF : IsSemanticFrame L R F) (s : L) : F → ℚ :=
   (existsUnique_frame_coords hF s).choose
@@ -202,6 +204,7 @@ theorem frameCoord_self {L : Type u} {R : L → ℂ} {F : Finset L}
 
 /-- The `k`-th semantic component of `R` relative to a semantic frame `F`:
 `R^{(k)}(s) := q_k(s) * R(s_k)`. -/
+@[expose]
 noncomputable def semanticComponent {L : Type u} {R : L → ℂ} {F : Finset L}
     (hF : IsSemanticFrame L R F) (k : F) (s : L) : ℂ :=
   (frameCoord hF s k : ℂ) * R k.1
@@ -555,6 +558,7 @@ private lemma one_sqrt_two_real_linIndep (β : ℝ) (hβ : Irrational β) :
 
 /-- The two-atom irrational probability assigning `1 / 2 - √2 / 10` to `0` and
 `1 / 2 + √2 / 10` to `1` on `StdUniverse.{0} 2`. -/
+@[expose]
 noncomputable def irrationalExProb (s : StdUniverse.{0} 2) : ℂ :=
   ∑ i : Fin 2,
     if ULift.up i ∈ s then
@@ -562,11 +566,13 @@ noncomputable def irrationalExProb (s : StdUniverse.{0} 2) : ℂ :=
     else 0
 
 /-- The rational part of `irrationalExProb`, assigning `1 / 2` to both atoms. -/
+@[expose]
 noncomputable def irrationalExRat (s : StdUniverse.{0} 2) : ℂ :=
   ∑ i : Fin 2, if ULift.up i ∈ s then (1 / 2 : ℂ) else 0
 
 /-- The irrational top-zero part of `irrationalExProb`, assigning `-√2 / 10` to `0` and
 `+√2 / 10` to `1`. -/
+@[expose]
 noncomputable def irrationalExIrr (s : StdUniverse.{0} 2) : ℂ :=
   ∑ i : Fin 2,
     if ULift.up i ∈ s then
@@ -924,15 +930,18 @@ theorem eq_of_differentiable_aFunction_irrationalExProb {a : ℂ → ℂ} (ha : 
 
 /-- The fractional part `1 / (2 + 1 / (2 + ...))` at depth `n` in the continued-fraction
 expansion of `√2`. -/
+@[expose]
 def sqrtTwoCFStep : ℕ → ℚ
   | 0 => 0
   | n + 1 => 1 / (2 + sqrtTwoCFStep n)
 
 /-- The `n`-th continued-fraction convergent `1 + sqrtTwoCFStep n` to `√2`. -/
+@[expose]
 def sqrtTwoCF (n : ℕ) : ℚ :=
   1 + sqrtTwoCFStep n
 
 /-- The `n`-th continued-fraction error `β_n = √2 - sqrtTwoCF n`. -/
+@[expose]
 noncomputable def sqrtTwoCFError (n : ℕ) : ℝ :=
   Real.sqrt 2 - (sqrtTwoCF n : ℝ)
 

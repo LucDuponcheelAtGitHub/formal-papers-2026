@@ -11,10 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2601_00284.UniversalApproximation
-public import PaperLib.Analysis.Fourier.MaternKernel
-public import PaperLib.Probability.BrownianMotion.Integrated
-public import PaperLib.Probability.StochasticProcess.ProjectiveLimit.Gaussian
+public import Papers.arxiv_2601_00284.SpectralProcess
+
+import Papers.arxiv_2601_00284.UniversalApproximation
+import PaperLib.Probability.StochasticProcess.ProjectiveLimit.Gaussian
 
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import Mathlib.Analysis.Normed.Group.InfiniteSum
@@ -56,8 +56,8 @@ learning estimation of the spectral density of functional time series on large d
 
 ## Source correspondence
 
-* `spectral_NN.tex` (, lines 912–946;
-  , lines 673–679).
+* `spectral_NN.tex` (Section 5, lines 912–946;
+  Assumption 3.3, lines 673–679).
 
 ## Formalization Notes
 
@@ -85,7 +85,7 @@ def IsWhiteNoiseProcess (Z : L2QProcess Q Ω μ) : Prop :=
 
 theorem isWhiteNoiseProcess_iff (Z : L2QProcess Q Ω μ) :
     IsWhiteNoiseProcess Z ↔
-      IsMeanZeroWeaklyStationary Z ∧ ∀ h : ℤ, h ≠ 0 → autocovKernel Z h = 0 := Iff.rfl
+      IsMeanZeroWeaklyStationary Z ∧ ∀ h : ℤ, h ≠ 0 → autocovKernel Z h = 0 := by rfl
 
 theorem summableAutocovKernel_of_isWhiteNoiseProcess {Z : L2QProcess Q Ω μ}
     (hZ : IsWhiteNoiseProcess Z) : SummableAutocovKernel Z :=
@@ -533,7 +533,7 @@ private theorem far1_autocov_calc (Z : L2QProcess Q Ω μ) (hZ : IsWhiteNoisePro
       rfl
     exact (houterL.congr_fun fun j ↦ by rw [hinner j]).unique hdirect
 
-/-- **Causal Functional AR(1) Process** (, lines 912–935): given a white-noise
+/-- **Causal Functional AR(1) Process** (Section 5, lines 912–935): given a white-noise
 innovation process $\{Z_t\}_{t \in \mathbb{Z}}$ on a finite measure space $(\Omega, \mu)$ and
 autoregression parameter $\gamma \in (-1, 1)$, constructs the stationary mean-zero causal solution
 $X_t = \sum_{k \ge 0} \gamma^k Z_{t-k}$ to $X_t = \gamma X_{t-1} + Z_t$. -/
@@ -579,8 +579,7 @@ noncomputable def far1Process (Z : L2QProcess Q Ω μ) (hZ : IsWhiteNoiseProcess
 
 theorem far1Process_mean (Z : L2QProcess Q Ω μ) (hZ : IsWhiteNoiseProcess Z)
     [IsFiniteMeasure μ] {γ : ℝ} (hγ : |γ| < 1) :
-    (far1Process Z hZ hγ).mean = 0 := by
-  dsimp only [far1Process]
+    (far1Process Z hZ hγ).mean = 0 := by rfl
 
 theorem isMeanZeroWeaklyStationary_far1Process (Z : L2QProcess Q Ω μ) (hZ : IsWhiteNoiseProcess Z)
     [IsFiniteMeasure μ] {γ : ℝ} (hγ : |γ| < 1) :
@@ -597,7 +596,7 @@ theorem isRealValuedProcess_far1Process (Z : L2QProcess Q Ω μ) (hZ : IsWhiteNo
   rw [ite_eq_left_iff.mpr fun hnot ↦ (hnot hreal).elim]
   exact star_realPartL2Q _
 
-/-- Causal AR(1) recurrence $X_t = \gamma X_{t-1} + Z_t$ almost everywhere (,
+/-- Causal AR(1) recurrence $X_t = \gamma X_{t-1} + Z_t$ almost everywhere (`spectral_NN.tex`,
 line 913). -/
 theorem far1Process_causal_recurrence_ae (Z : L2QProcess Q Ω μ) (hZ : IsWhiteNoiseProcess Z)
     [IsFiniteMeasure μ] {γ : ℝ} (hγ : |γ| < 1) (t : ℤ) :
@@ -787,7 +786,7 @@ private theorem summable_int_rpow_natAbs_mul_abs_pow {γ α : ℝ} (hγ : |γ| <
     rw [Int.natAbs_neg, Int.natAbs_natCast]
   exact (hasSum_int_split (f := fun h : ℤ ↦ (h.natAbs : ℝ) ^ α * |γ| ^ h.natAbs) ha hb).summable
 
-/-- **Assumption 1 for FAR(1)**: `SummableAutocovKernel (far1Process ...)`.
+/-- **Assumption 1 (Assumption 2.1) for FAR(1)**: `SummableAutocovKernel (far1Process ...)`.
 -/
 theorem summableAutocovKernel_far1Process (Z : L2QProcess Q Ω μ) (hZ : IsWhiteNoiseProcess Z)
     [IsFiniteMeasure μ] {γ : ℝ} (hγ : |γ| < 1) :
@@ -800,7 +799,7 @@ theorem summableAutocovKernel_far1Process (Z : L2QProcess Q Ω μ) (hZ : IsWhite
     abs_pow, abs_of_pos hconst, Real.rpow_zero, one_mul]
   ring
 
-/-- **Assumption 4 (, line 676) for FAR(1)**: for every $\alpha \ge 0$ (and in
+/-- **Assumption 3.3 (`spectral_NN.tex`, line 676) for FAR(1)**: for every $\alpha \ge 0$ (and in
 particular for $0 < \alpha \le 1$), $\sum_{h \in \mathbb{Z}} |h|^\alpha
 \|C_h^X\|_{\mathcal{S}} < \infty$. -/
 theorem summable_rpow_natAbs_mul_hilbertSchmidtNorm_far1Process (Z : L2QProcess Q Ω μ)
@@ -858,7 +857,7 @@ private theorem far1_transfer_scalar_eq (γ θ : ℝ) :
   rw [← mul_inv, hden, Complex.ofReal_inv]
 
 /-- Closed-form FAR(1) spectral density kernel via causal geometric transfer factorization
-(, lines 930–933):
+(`spectral_NN.tex`, lines 930–933):
 $f^X(\theta) = (1 - \gamma e^{-\mathrm{i}\theta})^{-1} (1 - \gamma e^{\mathrm{i}\theta})^{-1}
 f^Z(\theta)$. -/
 theorem spectralDensityKernel_far1Process_eq_transfer (Z : L2QProcess Q Ω μ)
@@ -945,18 +944,18 @@ theorem spectralDensityKernel_far1Process_eq_transfer (Z : L2QProcess Q Ω μ)
   exact (hasSum_spectralDensityKernel (summableAutocovKernel_far1Process Z hZ hγ) θ).unique
     hspec_match
 
-/-- Closed-form FAR(1) spectral density kernel (, line 934):
+/-- Closed-form FAR(1) spectral density kernel (`spectral_NN.tex`, line 934):
 $f^X(\theta) = \frac{1}{2\pi (1 + \gamma^2 - 2\gamma \cos\theta)} c_0^Z$. -/
 theorem spectralDensityKernel_far1Process (Z : L2QProcess Q Ω μ) (hZ : IsWhiteNoiseProcess Z)
     [IsFiniteMeasure μ] {γ : ℝ} (hγ : |γ| < 1) (θ : ℝ) :
     spectralDensityKernel (far1Process Z hZ hγ) θ =
       (((2 * Real.pi * (1 + γ ^ 2 - 2 * γ * Real.cos θ))⁻¹ : ℝ) : ℂ) •
         autocovKernel Z 0 := by
-  rw [spectralDensityKernel_far1Process_eq_transfer,
+  rw [spectralDensityKernel_far1Process_eq_transfer Z hZ hγ θ,
     spectralDensityKernel_of_isWhiteNoiseProcess hZ θ, smul_smul, far1_transfer_scalar_eq γ θ,
     ← Complex.ofReal_inv (2 * Real.pi), ← Complex.ofReal_mul, ← mul_inv, mul_comm (2 * Real.pi)]
 
-/-- Closed-form FAR(1) spectral density operator (, line 934):
+/-- Closed-form FAR(1) spectral density operator (`spectral_NN.tex`, line 934):
 $F^X(\theta) = \frac{1}{2\pi (1 + \gamma^2 - 2\gamma \cos\theta)} C_0^Z$. -/
 theorem spectralDensityOp_far1Process (Z : L2QProcess Q Ω μ) (hZ : IsWhiteNoiseProcess Z)
     [IsFiniteMeasure μ] {γ : ℝ} (hγ : |γ| < 1) (θ : ℝ) :
@@ -971,7 +970,7 @@ end FunctionalAR1
 
 section SpatialModels
 
-/-- The $d$-dimensional unit cube $[0, 1]^d \subseteq \mathbb{R}^d$ (, lines 915,
+/-- The $d$-dimensional unit cube $[0, 1]^d \subseteq \mathbb{R}^d$ (`spectral_NN.tex`, lines 915,
 939–944). -/
 def unitCubeDomain (d : ℕ) : Set (EuclideanDomain d) :=
   WithLp.ofLp ⁻¹' Set.pi Set.univ fun _ ↦ Set.Icc (0 : ℝ) 1
@@ -980,7 +979,6 @@ theorem unitCubeDomain_def (d : ℕ) :
     unitCubeDomain d = WithLp.ofLp ⁻¹' Set.pi Set.univ fun _ ↦ Set.Icc (0 : ℝ) 1 := by
   dsimp only [unitCubeDomain]
 
-@[simp]
 theorem mem_unitCubeDomain_iff {d : ℕ} {u : EuclideanDomain d} :
     u ∈ unitCubeDomain d ↔ ∀ i : Fin d, u.ofLp i ∈ Set.Icc (0 : ℝ) 1 := by
   rw [unitCubeDomain_def, Set.mem_preimage, Set.mem_pi]

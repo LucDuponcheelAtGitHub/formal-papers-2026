@@ -28,10 +28,10 @@ import TauCeti.Analysis.Calculus.ParametricIntegral.Basic
 # Asymptotic Models, Mass Formula, Smarr Identity, and IBP Boundary Identities
 
 Formalizes the Kasner and Lewis asymptotic models (`double_periodic_Kerr.tex:329-372`), the
-radial constancy of the Komar mass function (`\eqref{eq:mass_formula}`–`\eqref{mass_function}`,
-`:376-384`), the multi-horizon and single-horizon Smarr formulas (`\eqref{Smarr}`, `:386-395`),
-the integration-by-parts mass candidate (`\eqref{M_of_rho_at_tau}`, `:447-453`), the asymptotic
-$\sigma$ boundary condition (`\eqref{asymptotic_condition_sigma}`, `:467`), and explicit
+radial constancy of the Komar mass function (`Eq. (27)`,
+`:376-384`), the multi-horizon and single-horizon Smarr formulas (`Eq. (28)`, `:386-395`),
+the integration-by-parts mass candidate (`Eq. (29)`, `:447-453`), the asymptotic
+$\sigma$ boundary condition (`Eq. (32)`, `:467`), and explicit
 counterexamples for the four literal sign/exponent discrepancies in these passages.
 
 ## Main declarations
@@ -56,14 +56,14 @@ counterexamples for the four literal sign/exponent discrepancies in these passag
 
 ## Source correspondence
 
-* `double_periodic_Kerr.tex:335-352` (`\label{eq:Kasner_param}`–`\label{kasnersol}`): Kasner
+* `double_periodic_Kerr.tex:335-352` (`Eq. (20)`–`Eq. (26)`): Kasner
   exponents and harmonic-coordinate reduction.
-* `double_periodic_Kerr.tex:356-372` (`\label{I}`–`\label{III}`): Lewis families and `(III+)`
+* `double_periodic_Kerr.tex:356-372` (`Eqs. (23)–(25)`): Lewis families and `(III+)`
   asymptotics.
-* `double_periodic_Kerr.tex:376-395` (`\label{eq:mass_formula}`–`\label{Smarr}`): Mass formula
+* `double_periodic_Kerr.tex:376-395` (`Eqs. (27)–(28)`): Mass formula
   and Smarr identity.
-* `double_periodic_Kerr.tex:447-468` (`\label{M_of_rho_at_tau}`–
-  `\label{asymptotic_condition_sigma}`): IBP mass expression and asymptotic $\sigma$ condition.
+* `double_periodic_Kerr.tex:447-468` (`Eqs. (29)–(32)`): IBP mass expression and
+  asymptotic $\sigma$ condition.
 
 ## Formalization Notes
 
@@ -74,7 +74,7 @@ counterexamples for the four literal sign/exponent discrepancies in these passag
 * Line 393: $\kappa = -\frac{1}{2}|\nabla_\mu \xi_\nu|^2|_{\mathcal{H}}$ omits the square root
   and gives $\kappa^2$ instead of $\kappa$ (`literal_kappa_missing_sqrt_erratum`).
 * Line 457: $\Omega = \int_{\rho_{\mathrm{MAX}}}^\rho (\rho'/\eta^2)
-  \partial_z\omega\,d\rho'$ omits the minus sign from `\eqref{quadOmega}` (`:146`), violating
+  \partial_z\omega\,d\rho'$ omits the minus sign from `Eq. (7)` (`:146`), violating
   `IsOmegaQuadratureOn` (`literal_omega_at_tau_sign_erratum`).
 -/
 
@@ -91,7 +91,7 @@ open scoped Interval Topology
 
 section Kasner
 
-/-- Kasner exponent algebraic constraints `\eqref{eq:Kasner_param}` (`:339-341`):
+/-- Kasner exponent algebraic constraints (Eq. (20), `:339-341`):
 `p₁ + p₂ + p₃ = 1 + p₀` and `p₁² + p₂² + p₃² = (1 + p₀)²`. -/
 def IsKasnerExponents (p₀ p₁ p₂ p₃ : ℝ) : Prop :=
   p₁ + p₂ + p₃ = 1 + p₀ ∧ p₁ ^ 2 + p₂ ^ 2 + p₃ ^ 2 = (1 + p₀) ^ 2
@@ -188,7 +188,7 @@ theorem isReducedEinstein_kasner (α : ℝ) :
     field_simp [hp0]; ring
   · rw [isREE2At_def, axisymmetricLaplacian_def, h0r, h0z]; simp [partialRho_def, partialZ_def]
 
-/-- `(kasnerSigma α, 0, kasnerQ α)` satisfies the $q$-quadrature `\eqref{quad_q}` on
+/-- `(kasnerSigma α, 0, kasnerQ α)` satisfies the $q$-quadrature (`Eq. (14)`, `:180-182`) on
 `meridionalHalfPlane`. -/
 theorem isQQuadrature_kasner (α : ℝ) :
     IsQQuadratureOn (kasnerSigma α) 0 (kasnerQ α) meridionalHalfPlane := by
@@ -251,7 +251,7 @@ theorem kasner_wlp_expTwoU_erratum :
 
 /-- **Erratum witness for the Kasner angular exponent (`:336`, `:345`)**: the literal `dφ²`
 coefficient writes `t ^ p₃` and `ρ ^ p₃` instead of `t ^ (2 * p₃)` and `ρ ^ (2 * p₃)`; for
-`α = 1`, `p = (-1/4, 1/2, -1/4, 1/2)` solves `\eqref{eq:Kasner_param}` with `p₂ = p₀`, yet
+`α = 1`, `p = (-1/4, 1/2, -1/4, 1/2)` solves `Eq. (20)` with `p₂ = p₀`, yet
 `2 ^ p₃ ≠ 2 ^ (2 - α)` whereas `2 ^ (2 * p₃) = 2 ^ (2 - α)`. -/
 theorem literal_kasner_phi_exponent_erratum :
     IsKasnerExponents (-(1 / 4 : ℝ)) (1 / 2) (-(1 / 4)) (1 / 2) ∧
@@ -268,7 +268,7 @@ end Kasner
 
 section Lewis
 
-/-- Lewis family `(I±)` metric function `\eqref{I}` (`:357`):
+/-- Lewis family `(I±)` metric function `Eq. (23)` (`:357`):
 `η(ρ, z) = ρ * (|w| / a) * sin(s * a * log ρ + b)`. -/
 def lewisEtaI (s a b w : ℝ) (p : ℝ × ℝ) : ℝ :=
   p.1 * (|w| / a) * Real.sin (s * a * Real.log p.1 + b)
@@ -276,7 +276,7 @@ def lewisEtaI (s a b w : ℝ) (p : ℝ × ℝ) : ℝ :=
 theorem lewisEtaI_def (s a b w : ℝ) (p : ℝ × ℝ) :
     lewisEtaI s a b w p = p.1 * (|w| / a) * Real.sin (s * a * Real.log p.1 + b) := by rfl
 
-/-- Lewis family `(II±)` metric function `\eqref{II}` (`:358`):
+/-- Lewis family `(II±)` metric function `Eq. (24)` (`:358`):
 `η(ρ, z) = ρ * |w| * (s * log ρ + b)`. -/
 def lewisEtaII (s b w : ℝ) (p : ℝ × ℝ) : ℝ :=
   p.1 * |w| * (s * Real.log p.1 + b)
@@ -284,7 +284,7 @@ def lewisEtaII (s b w : ℝ) (p : ℝ × ℝ) : ℝ :=
 theorem lewisEtaII_def (s b w : ℝ) (p : ℝ × ℝ) :
     lewisEtaII s b w p = p.1 * |w| * (s * Real.log p.1 + b) := by rfl
 
-/-- Lewis family `(III±)` metric function `\eqref{III}` (`:359`):
+/-- Lewis family `(III±)` metric function `Eq. (25)` (`:359`):
 `η(ρ, z) = ρ * (|w| / a) * sinh(s * a * log ρ + b)`. -/
 def lewisEtaIII (s a b w : ℝ) (p : ℝ × ℝ) : ℝ :=
   p.1 * (|w| / a) * Real.sinh (s * a * Real.log p.1 + b)
@@ -299,7 +299,7 @@ def lewisOmega (w : ℝ) (p : ℝ × ℝ) : ℝ :=
 theorem lewisOmega_def (w : ℝ) (p : ℝ × ℝ) :
     lewisOmega w p = w * p.2 := by rfl
 
-/-- Recover WLP potential `σ = log (η / ρ²)` from `η` (`\eqref{eta}`, `:142`). -/
+/-- Recover WLP potential `σ = log (η / ρ²)` from `η` (`Eq. (6)`, `:142`). -/
 def lewisSigmaFromEta (η : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   Real.log (η p / p.1 ^ 2)
 
@@ -580,7 +580,7 @@ end Lewis
 
 section MassFormula
 
-/-- Komar mass integral evaluated at radius `ρ` (`\eqref{mass_function}`, `:382`):
+/-- Komar mass integral evaluated at radius `ρ` (Eq. (27), `:382`):
 `M(ρ) = (1 / 4) * ∫ z in (-L/2)..(L/2), (-ρ ∂_ρ σ(ρ, z) + Ω(ρ, z) ∂_z ω(ρ, z))`. -/
 def komarMassFn (L : ℝ) (σ ω Ω : ℝ × ℝ → ℝ) (ρ : ℝ) : ℝ :=
   (1 / 4) * ∫ z in (-L / 2)..(L / 2), (-ρ * partialRho σ (ρ, z) + Ω (ρ, z) * partialZ ω (ρ, z))
@@ -590,8 +590,8 @@ theorem komarMassFn_def (L : ℝ) (σ ω Ω : ℝ × ℝ → ℝ) (ρ : ℝ) :
       (1 / 4) * ∫ z in (-L / 2)..(L / 2),
         (-ρ * partialRho σ (ρ, z) + Ω (ρ, z) * partialZ ω (ρ, z)) := by rfl
 
-/-- **Mass formula** (`\eqref{eq:mass_formula}`, `:378`): on a $C^2$ solution to `\eqref{REE1}`
-and `\eqref{quadOmega}` satisfying periodic boundary conditions `σ(ρ, z + L) = σ(ρ, z)`,
+/-- **Mass formula** (Section 2.2, `:378`): on a $C^2$ solution to Eq. (9)
+and Eq. (7) satisfying periodic boundary conditions `σ(ρ, z + L) = σ(ρ, z)`,
 `∂_ρ ω(ρ, z + L) = ∂_ρ ω(ρ, z)`, and `Ω(ρ, L/2) = Ω(ρ, -L/2)`, `M(ρ)` has zero radial
 derivative for all `ρ > 0`. -/
 theorem deriv_komarMassFn_eq_zero {L : ℝ} {σ ω Ω : ℝ × ℝ → ℝ}
@@ -1024,7 +1024,7 @@ private lemma intervalIntegral_split_periodic {N : ℕ} (ph : PeriodicHorizons N
   rw [hN, ← Fin.sum_univ_eq_sum_range term N]
   congr 1; refine Finset.sum_congr rfl fun i _ ↦ ?_; simp [term, pt, i.isLt]
 
-/-- **Smarr formula (`\eqref{Smarr}`, `:388`)**: as `ρ → 0⁺`, `komarMassFn ph.L σ ω Ω ρ`
+/-- **Smarr formula (Eq. (28), `:388`)**: as `ρ → 0⁺`, `komarMassFn ph.L σ ω Ω ρ`
 converges to `∑ i : Fin N, (κ i * A i / (4 * π) + 2 * ΩH i * J i)`. -/
 theorem smarr_formula_of_periodic_data {N : ℕ} (ph : PeriodicHorizons N)
     {A J : Fin N → ℝ} {c : ℤ → ℝ} {γH : Fin N → ℝ → ℝ} {σ ω q Ω : ℝ × ℝ → ℝ}
@@ -1033,7 +1033,7 @@ theorem smarr_formula_of_periodic_data {N : ℕ} (ph : PeriodicHorizons N)
     (h0 : -ph.L / 2 < southPole ph ⟨0, ph.hn⟩)
     (hL : northPole ph ⟨N - 1, Nat.sub_lt ph.hn zero_lt_one⟩ < ph.L / 2)
     (hΩ_cd : ContDiffOn ℝ 1 Ω meridionalHalfPlane)
-    (hκ : ∀ i : Fin N, ∀ z ∈ horizonInterval ph i, κ i * Real.exp (γH i z) = 1)
+    (hκ : ∀ i : Fin N, ∀ z ∈ Ioo (southPole ph i) (northPole ph i), κ i * Real.exp (γH i z) = 1)
     (hΩ_lim : ∀ i : Fin N, ∀ z ∈ Ioo (southPole ph i) (northPole ph i),
       Tendsto (fun ρ ↦ Ω (ρ, z)) (𝓝[>] 0) (𝓝 (ΩH i)))
     (hΩ_bd : ∃ CΩ : ℝ, ∀ᶠ ρ in 𝓝[>] 0, ∀ z ∈ Icc (-ph.L / 2) (ph.L / 2), |Ω (ρ, z)| ≤ CΩ)
@@ -1263,8 +1263,13 @@ theorem smarr_formula_of_periodic_data {N : ℕ} (ph : PeriodicHorizons N)
       rw [← (harea_eq i).2, horizonArea_def]
       have hκ_int : ∫ z in southPole ph i..northPole ph i, κ i * Real.exp (γH i z) =
           northPole ph i - southPole ph i := by
-        rw [intervalIntegral.integral_congr fun z hz ↦
-            hκ i z (by rw [mem_horizonInterval_iff]; rw [uIcc_of_le hSN.le] at hz; exact hz),
+        have hne_north : ∀ᵐ z : ℝ ∂volume, z ≠ northPole ph i := ae_iff.mpr (by simp)
+        have hae : ∀ᵐ z : ℝ ∂volume,
+            z ∈ uIoc (southPole ph i) (northPole ph i) → κ i * Real.exp (γH i z) = 1 := by
+          filter_upwards [hne_north] with z hz_ne hz_uIoc
+          rw [uIoc_of_le hSN.le] at hz_uIoc
+          exact hκ i z ⟨hz_uIoc.1, lt_of_le_of_ne hz_uIoc.2 hz_ne⟩
+        rw [intervalIntegral.integral_congr_ae hae,
           intervalIntegral.integral_const, smul_eq_mul, mul_one]
       rw [mul_left_comm (κ i), ← intervalIntegral.integral_const_mul, hκ_int]
       field_simp [Real.pi_ne_zero]; ring
@@ -1297,7 +1302,7 @@ theorem smarr_formula_of_const {N : ℕ} (ph : PeriodicHorizons N)
     (h0 : -ph.L / 2 < southPole ph ⟨0, ph.hn⟩)
     (hL : northPole ph ⟨N - 1, Nat.sub_lt ph.hn zero_lt_one⟩ < ph.L / 2)
     (hΩ_cd : ContDiffOn ℝ 1 Ω meridionalHalfPlane)
-    (hκ : ∀ i : Fin N, ∀ z ∈ horizonInterval ph i, κ i * Real.exp (γH i z) = 1)
+    (hκ : ∀ i : Fin N, ∀ z ∈ Ioo (southPole ph i) (northPole ph i), κ i * Real.exp (γH i z) = 1)
     (hΩ_lim : ∀ i : Fin N, ∀ z ∈ Ioo (southPole ph i) (northPole ph i),
       Tendsto (fun ρ ↦ Ω (ρ, z)) (𝓝[>] 0) (𝓝 (ΩH i)))
     (hΩ_bd : ∃ CΩ : ℝ, ∀ᶠ ρ in 𝓝[>] 0, ∀ z ∈ Icc (-ph.L / 2) (ph.L / 2), |Ω (ρ, z)| ≤ CΩ)
@@ -1317,7 +1322,7 @@ theorem smarr_formula_of_const {N : ℕ} (ph : PeriodicHorizons N)
     rw [mem_Ioi] at hρ; exact (hconst ρ hρ).symm
   exact tendsto_nhds_unique hM hlim
 
-/-- Single-horizon Smarr formula (`N = 1`, `\eqref{Smarr}`, `:388`):
+/-- Single-horizon Smarr formula (`N = 1`, Eq. (28), `:388`):
 `M = κ 0 * A 0 / (4 * π) + 2 * ΩH 0 * J 0`. -/
 theorem smarr_formula_single_horizon (ph : PeriodicHorizons 1)
     {A J : Fin 1 → ℝ} {c : ℤ → ℝ} {γH : Fin 1 → ℝ → ℝ} {σ ω q Ω : ℝ × ℝ → ℝ}
@@ -1326,7 +1331,7 @@ theorem smarr_formula_single_horizon (ph : PeriodicHorizons 1)
     (h0 : -ph.L / 2 < southPole ph ⟨0, ph.hn⟩)
     (hL : northPole ph ⟨0, Nat.sub_lt ph.hn zero_lt_one⟩ < ph.L / 2)
     (hΩ_cd : ContDiffOn ℝ 1 Ω meridionalHalfPlane)
-    (hκ : ∀ z ∈ horizonInterval ph 0, κ 0 * Real.exp (γH 0 z) = 1)
+    (hκ : ∀ z ∈ Ioo (southPole ph 0) (northPole ph 0), κ 0 * Real.exp (γH 0 z) = 1)
     (hΩ_lim : ∀ z ∈ Ioo (southPole ph 0) (northPole ph 0),
       Tendsto (fun ρ ↦ Ω (ρ, z)) (𝓝[>] 0) (𝓝 (ΩH 0)))
     (hΩ_bd : ∃ CΩ : ℝ, ∀ᶠ ρ in 𝓝[>] 0, ∀ z ∈ Icc (-ph.L / 2) (ph.L / 2), |Ω (ρ, z)| ≤ CΩ)
@@ -1358,8 +1363,8 @@ theorem literal_kappa_missing_sqrt_erratum :
   have h0 : c * (c - 1) = 0 := by linarith
   simpa [sub_eq_zero] using mul_eq_zero.mp h0
 
-/-- Exact integration-by-parts mass identity `\eqref{M_of_rho_at_tau}` (`:450`):
-under `\eqref{quadOmega}` (`IsOmegaQuadratureOn`), $C^1$ regularity on `meridionalHalfPlane`,
+/-- Exact integration-by-parts mass identity (Eq. (29), `:450`):
+under Eq. (7) (`IsOmegaQuadratureOn`), $C^1$ regularity on `meridionalHalfPlane`,
 and periodic endpoints `ω(ρ, L/2) - ω(ρ, -L/2) = 8 J_T`, `Ω(ρ, L/2) = Ω(ρ, -L/2)`,
 `komarMassFn L σ ω Ω ρ = 2 Ω(ρ, -L/2) J_T - (1/4) ∫ (ρ ∂_ρ σ + (ρ/η²) ∂_ρ ω · ω) dz`. -/
 theorem komarMassFn_eq_ibp {L ρ J_T : ℝ} (hρ : 0 < ρ) {σ ω Ω : ℝ × ℝ → ℝ}
@@ -1419,7 +1424,7 @@ theorem komarMassFn_eq_ibp {L ρ J_T : ℝ} (hρ : 0 < ρ) {σ ω Ω : ℝ × �
       8 * Ω (ρ, -L / 2) * J_T by rw [← mul_sub, hω_jump]; ring]
   linarith [hint_comb]
 
-/-- Consistency of the outer boundary condition `\eqref{asymptotic_condition_sigma}` (`:467`)
+/-- Consistency of the outer boundary condition (Eq. (32), `:467`)
 with the Kasner asymptotic model: `∂_ρ (kasnerSigma (4 * Mbar / L)) (rhomax, z) =
 -4 * Mbar / (L * rhomax)`, and `komarMassFn L (kasnerSigma (4 * Mbar / L)) 0 Ω rhomax = Mbar`. -/
 theorem meanMassAsymptoticSigmaBC {L Mbar rhomax : ℝ} (hL : L ≠ 0) (hr : rhomax ≠ 0) (z : ℝ) :
@@ -1430,7 +1435,7 @@ theorem meanMassAsymptoticSigmaBC {L Mbar rhomax : ℝ} (hL : L ≠ 0) (hr : rho
   · rw [partialRho_kasnerSigma hr]; field_simp [hL, hr]
   · rw [komarMassFn_kasner L (4 * Mbar / L) hρ Ω]; field_simp [hL]
 
-/-- **Erratum witness for `\eqref{Omega_at_tau}` (`:457` vs `\eqref{quadOmega}`, `:146`)**:
+/-- **Erratum witness for Eq. (30) (`:457` vs Eq. (7), `:146`)**:
 with `σ = 0`, `ω(ρ, z) = z`, and `rhomax = 2`, the literal integral
 `Ω_lit(ρ, z) = ∫ r in 2..ρ, (r / η(r, z)²) ∂_z ω(r, z)` has `∂_ρ Ω_lit(1, 0) = +1 ≠ -1`,
 violating `IsOmegaQuadratureOn` (`∂_ρ Ω = -ρ ∂_z ω / η²`). -/

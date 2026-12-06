@@ -20,7 +20,7 @@ import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 Formalizes the `C_6` and general `C_n` (`n ≥ 6`) counterexamples from Section 2 of
 *Pair-Defensive Silver Colourings of Hypercubes*
 (`arXiv:2609.38993v1`), showing that the maximum-independent-set hypothesis in
- is essential.
+Theorem 2.5 is essential.
 
 ## Main declarations
 
@@ -29,7 +29,7 @@ Formalizes the `C_6` and general `C_n` (`n ≥ 6`) counterexamples from Section 
 
 ## Source correspondence
 
--  counterexample remark (`main.tex` L439–450):
+- Theorem 2.5 counterexample remark (`main.tex` L439–450):
   `cycleSix_counterexample`, `cycleGraph_counterexample`.
 
 ## Formalization Notes
@@ -92,7 +92,7 @@ private lemma cycleCounterColor_eq_of_val {n : ℕ} {a : Fin n} (h0 : a.1 ≠ 0)
       else if a.1 % 2 = 1 then 0 else 2 := by
   simp only [cycleCounterColor, h0, h1, h2, h3, h4, ↓reduceIte]
 
-/-- General counterexample to  without maximality of `I` on `C_n` for
+/-- General counterexample to Theorem 2.5 without maximality of `I` on `C_n` for
 every `n ≥ 6`: `{0, 3}` gives a `(I, 2, 3)`-defensive silver colouring of `C_n`, while `C_n` is
 `2`-regular and connected of order `n > 3`. -/
 theorem cycleGraph_counterexample {n : ℕ} (hn : 6 ≤ n) :
@@ -332,7 +332,7 @@ theorem cycleGraph_counterexample {n : ℕ} (hn : 6 ≤ n) :
     rw [hcard, Fintype.card_fin] at hcard'
     omega
 
-/-- Counterexample to  without the maximum-independent-set hypothesis on
+/-- Counterexample to Theorem 2.5 without the maximum-independent-set hypothesis on
 `C_6`: two antipodal vertices `{0, 3}` with colouring `(0, 1, 0, 2, 1, 2)` form a
 `({0, 3}, 2, 3)`-defensive silver colouring of `C_6`, while `C_6` is `2`-regular and connected of
 order `6 ≠ 3`. -/

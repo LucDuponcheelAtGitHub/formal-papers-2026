@@ -37,13 +37,13 @@ public import Papers.arxiv_2605_01695.Lojasiewicz
 This file formalizes Section 4 and Theorem 1.1 of Moreno-Earle, Ryoo, and To,
 *Relaxation dynamics of the Inertial Winfree model* (`arXiv:2605.01695v2`):
 
-- `partial_trapping` (`lem:single`): a priori trapping of a cluster $\mathcal{B} \subseteq [N]$
+- `partial_trapping` (Lemma 4.1): a priori trapping of a cluster $\mathcal{B} \subseteq [N]$
   under a lower bound $R_{\mathcal{B}}(t) \ge \rho$ on $[\eta m, T)$, yielding
   $\cos \theta_i(t) \ge y$ and $\mathrm{osc}_{[\eta m, T)} \theta_i < 2\pi$ (or $< 4\pi$ without
   initial alignment).
-- `partial_oscillator_death` (`prop:pod`): order-parameter bootstrapping criterion for
+- `partial_oscillator_death` (Proposition 4.3): order-parameter bootstrapping criterion for
   $\mathcal{A} \subseteq \mathcal{B} \subseteq [N]$.
-- `pathwise_synchronization` (`thm:pathwise`): pathwise oscillator death and uniform lower bound
+- `pathwise_synchronization` (Theorem 1.1): pathwise oscillator death and uniform lower bound
   $\inf_{t \ge 0} R(t) \ge R_0 / 4$ under the explicit smallness thresholds $a = 1/50$,
   $b = 1/80$, $c = 1/20$ scaling as $R_0^{3/2}$.
 -/
@@ -52,7 +52,7 @@ open Filter Topology
 
 namespace Papers.arxiv_2605_01695
 
-@[expose] public section
+public section
 
 /-! ### Elementary Trigonometric Oscillation and Unimodality Helpers -/
 
@@ -338,7 +338,7 @@ private theorem exists_Icc_of_forward_cos_trap {f : ℝ → ℝ} {I : Set ℝ} {
 
 /-- A priori partial trapping threshold bound for a cluster $\mathcal{B} \subseteq [N]$ with
 parameters $\eta > 0$, $\rho > 0$, and $x \in (-1, 1)$. -/
-def PartialTrappingBound {N : ℕ} (ν : Fin N → ℝ) (κ m : ℝ) (ω₀ : Fin N → ℝ)
+@[expose] def PartialTrappingBound {N : ℕ} (ν : Fin N → ℝ) (κ m : ℝ) (ω₀ : Fin N → ℝ)
     (B : Finset (Fin N)) (η ρ x : ℝ) : Prop :=
   1 - x ^ 2 ≥
     ((subsetSupNorm B ω₀ * Real.exp (-η) + subsetSupNorm B ν +
@@ -438,7 +438,7 @@ theorem PartialTrappingBound.mono_eta {N : ℕ} (hN : 0 < N) {ν : Fin N → ℝ
   exact hsq_le.trans hx_bound
 
 /-- Interval $[\eta m, T)$ for $T \in (\eta m, \infty]$, encoded via `T : WithTop ℝ`. -/
-def trappingInterval (η m : ℝ) (T : WithTop ℝ) : Set ℝ :=
+@[expose] def trappingInterval (η m : ℝ) (T : WithTop ℝ) : Set ℝ :=
   {t : ℝ | η * m ≤ t ∧ (t : WithTop ℝ) < T}
 
 theorem trappingInterval_def (η m : ℝ) (T : WithTop ℝ) :

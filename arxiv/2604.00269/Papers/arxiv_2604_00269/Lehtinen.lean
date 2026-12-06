@@ -16,8 +16,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2604_00269.DomainNormalization
-public import Papers.arxiv_2604_00269.ExampleFamily
+public import Papers.arxiv_2604_00269.Defs
+
+import Papers.arxiv_2604_00269.DomainNormalization
+import Papers.arxiv_2604_00269.ExampleFamily
+import Papers.arxiv_2604_00269.SphericalInnerRadius
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -48,7 +51,7 @@ strictly under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 2 (`\label{thm-main}`, L137--L189):
+* Section 2 (Theorem 1, L137--L189):
   `sphericalHarmonicInnerRadius_le_harmonicInnerRadius_ball`,
   `sphericalHarmonicInnerRadius_le_ball`, `not_injOn_exampleF`,
   `harmonicSchwarzianNorm_exampleF_le`, `harmonicInnerRadius_ball_zero_one_le_three_halves`,

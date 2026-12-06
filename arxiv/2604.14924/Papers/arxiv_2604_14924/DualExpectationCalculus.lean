@@ -27,8 +27,7 @@ This module develops the tempered-growth, integrability, smoothness in `y`, and 
 differentiation calculus for `dualExpectation` (`g(t, y)`), `expectedConcaveEnv`,
 `expectedRealVal`, and `expectedUtilityConj`, together with the definitions of `discountedDom`,
 `dualDom`, `jointDiscountedDom`, `dualMultiplier` (`Y(t, x)`), and `dualMultiplierRange`, from
-`main.tex` (Sections 3, 5.1, and Lemma
-`\label{lem:distributional derivative}`).
+`main.tex` (Sections 3, 5.1, and Lemma 5.1).
 
 ## Main declarations
 
@@ -56,12 +55,12 @@ differentiation calculus for `dualExpectation` (`g(t, y)`), `expectedConcaveEnv`
 
 ## Source correspondence
 
-* `\label{sec:DMCT}` (`\eqref{eq:def of Y}`, `\eqref{eq:domain_new}`): `dualMultiplier`,
+* Section 3 (Eq. (3.5), Eq. (3.6)): `dualMultiplier`,
   `discountedDom`, `dualDom`, `jointDiscountedDom`, `dualMultiplierRange`.
-* `\label{sec:technical discussion}`: tempered growth, integrability,
+* Section 5.1: tempered growth, integrability,
   `L²` membership, and `C^∞` regularity in `y` of `g(t, y)`, `E[U^{**}(I(y Z_{t,T}))]`, and
   `E[V(y Z_{t,T})]`.
-* `\label{lem:distributional derivative}`: Legendre-conjugate derivative
+* Lemma 5.1: Legendre-conjugate derivative
   `hasDerivAt_expectedUtilityConj` and distributional derivative identity
   `hasDerivAt_expectedConcaveEnv_eq_mul_deriv_dualExpectation`.
 
@@ -70,7 +69,7 @@ differentiation calculus for `dualExpectation` (`g(t, y)`), `expectedConcaveEnv`
 See `Papers/arxiv_2604_14924/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -91,7 +90,7 @@ def dualExpectation (M : BlackScholesMarket d) (U : ℝ → EReal) (t y : ℝ) :
 
 theorem dualExpectation_def (M : BlackScholesMarket d) (U : ℝ → EReal) (t y : ℝ) :
     dualExpectation M U t y =
-      ∫ z in Set.Ioi 0, conjPoint U (y * z) * weightedPricingRatioPDF M t z := rfl
+      ∫ z in Set.Ioi 0, conjPoint U (y * z) * weightedPricingRatioPDF M t z := by rfl
 
 /-- The expected concave-envelope payoff `∫_0^∞ U^{**}(I(y z)) f_{Z_{t,T}}(z) dz`. -/
 def expectedConcaveEnv (M : BlackScholesMarket d) (U : ℝ → EReal) (t y : ℝ) : ℝ :=
@@ -99,7 +98,7 @@ def expectedConcaveEnv (M : BlackScholesMarket d) (U : ℝ → EReal) (t y : ℝ
 
 theorem expectedConcaveEnv_def (M : BlackScholesMarket d) (U : ℝ → EReal) (t y : ℝ) :
     expectedConcaveEnv M U t y =
-      ∫ z in Set.Ioi 0, concaveEnvReal U (conjPoint U (y * z)) * pricingRatioPDF M t z := rfl
+      ∫ z in Set.Ioi 0, concaveEnvReal U (conjPoint U (y * z)) * pricingRatioPDF M t z := by rfl
 
 /-- The expected primal utility payoff `∫_0^∞ U(I(y z)) f_{Z_{t,T}}(z) dz`. -/
 def expectedRealVal (M : BlackScholesMarket d) (U : ℝ → EReal) (t y : ℝ) : ℝ :=
@@ -107,7 +106,7 @@ def expectedRealVal (M : BlackScholesMarket d) (U : ℝ → EReal) (t y : ℝ) :
 
 theorem expectedRealVal_def (M : BlackScholesMarket d) (U : ℝ → EReal) (t y : ℝ) :
     expectedRealVal M U t y =
-      ∫ z in Set.Ioi 0, realVal U (conjPoint U (y * z)) * pricingRatioPDF M t z := rfl
+      ∫ z in Set.Ioi 0, realVal U (conjPoint U (y * z)) * pricingRatioPDF M t z := by rfl
 
 /-- The expected dual conjugate value `∫_0^∞ V(y z) f_{Z_{t,T}}(z) dz`. -/
 def expectedUtilityConj (M : BlackScholesMarket d) (U : ℝ → EReal) (t y : ℝ) : ℝ :=
@@ -115,64 +114,66 @@ def expectedUtilityConj (M : BlackScholesMarket d) (U : ℝ → EReal) (t y : �
 
 theorem expectedUtilityConj_def (M : BlackScholesMarket d) (U : ℝ → EReal) (t y : ℝ) :
     expectedUtilityConj M U t y =
-      ∫ z in Set.Ioi 0, utilityConjReal U (y * z) * pricingRatioPDF M t z := rfl
+      ∫ z in Set.Ioi 0, utilityConjReal U (y * z) * pricingRatioPDF M t z := by rfl
 
 /-- The time-dependent range `(L e^{-r(T - t)}, ∞)` of `y ↦ g(t, y)` on `(0, ∞)`. -/
 def discountedDom (L : ℝ) (M : BlackScholesMarket d) (t : ℝ) : Set ℝ :=
   Set.Ioi (L * Real.exp (-M.rate * (M.horizon - t)))
 
 theorem discountedDom_def (L : ℝ) (M : BlackScholesMarket d) (t : ℝ) :
-    discountedDom L M t = Set.Ioi (L * Real.exp (-M.rate * (M.horizon - t))) := rfl
+    discountedDom L M t = Set.Ioi (L * Real.exp (-M.rate * (M.horizon - t))) := by rfl
 
 @[simp, grind =]
 theorem mem_discountedDom_iff (L : ℝ) (M : BlackScholesMarket d) (t x : ℝ) :
-    x ∈ discountedDom L M t ↔ L * Real.exp (-M.rate * (M.horizon - t)) < x := Iff.rfl
+    x ∈ discountedDom L M t ↔ L * Real.exp (-M.rate * (M.horizon - t)) < x := by rfl
 
 /-- The global wealth domain `D_U = (max(L e^{-r T}, L), ∞)`. -/
 def dualDom (L : ℝ) (M : BlackScholesMarket d) : Set ℝ :=
   Set.Ioi (max (L * Real.exp (-M.rate * M.horizon)) L)
 
 theorem dualDom_def (L : ℝ) (M : BlackScholesMarket d) :
-    dualDom L M = Set.Ioi (max (L * Real.exp (-M.rate * M.horizon)) L) := rfl
+    dualDom L M = Set.Ioi (max (L * Real.exp (-M.rate * M.horizon)) L) := by rfl
 
 @[simp, grind =]
 theorem mem_dualDom_iff (L : ℝ) (M : BlackScholesMarket d) (x : ℝ) :
-    x ∈ dualDom L M ↔ max (L * Real.exp (-M.rate * M.horizon)) L < x := Iff.rfl
+    x ∈ dualDom L M ↔ max (L * Real.exp (-M.rate * M.horizon)) L < x := by rfl
 
 /-- The open joint time-wealth domain `{(t, x) | t < M.horizon ∧ x ∈ discountedDom L M t}`. -/
 def jointDiscountedDom (L : ℝ) (M : BlackScholesMarket d) : Set (ℝ × ℝ) :=
   {p : ℝ × ℝ | p.1 < M.horizon ∧ p.2 ∈ discountedDom L M p.1}
 
 theorem jointDiscountedDom_def (L : ℝ) (M : BlackScholesMarket d) :
-    jointDiscountedDom L M = {p : ℝ × ℝ | p.1 < M.horizon ∧ p.2 ∈ discountedDom L M p.1} := rfl
+    jointDiscountedDom L M = {p : ℝ × ℝ | p.1 < M.horizon ∧ p.2 ∈ discountedDom L M p.1} := by rfl
 
 @[simp, grind =]
 theorem mem_jointDiscountedDom_iff (L : ℝ) (M : BlackScholesMarket d) (p : ℝ × ℝ) :
     p ∈ jointDiscountedDom L M ↔
-      p.1 < M.horizon ∧ L * Real.exp (-M.rate * (M.horizon - p.1)) < p.2 := Iff.rfl
+      p.1 < M.horizon ∧ L * Real.exp (-M.rate * (M.horizon - p.1)) < p.2 := by rfl
 
 /-- The dynamic Lagrange multiplier `Y(t, x) = inf {y > 0 | g(t, y) ≤ x}`. -/
 def dualMultiplier (M : BlackScholesMarket d) (U : ℝ → EReal) (t x : ℝ) : ℝ :=
   sInf {y : ℝ | 0 < y ∧ dualExpectation M U t y ≤ x}
 
 theorem dualMultiplier_def (M : BlackScholesMarket d) (U : ℝ → EReal) (t x : ℝ) :
-    dualMultiplier M U t x = sInf {y : ℝ | 0 < y ∧ dualExpectation M U t y ≤ x} := rfl
+    dualMultiplier M U t x = sInf {y : ℝ | 0 < y ∧ dualExpectation M U t y ≤ x} := by rfl
 
 /-- The image domain `D_I = Y(0, ·) '' D_U` of initial dual multipliers. -/
 def dualMultiplierRange (M : BlackScholesMarket d) (U : ℝ → EReal) (L : ℝ) : Set ℝ :=
   dualMultiplier M U 0 '' dualDom L M
 
 theorem dualMultiplierRange_def (M : BlackScholesMarket d) (U : ℝ → EReal) (L : ℝ) :
-    dualMultiplierRange M U L = dualMultiplier M U 0 '' dualDom L M := rfl
+    dualMultiplierRange M U L = dualMultiplier M U 0 '' dualDom L M := by rfl
 
 @[simp, grind =]
 theorem mem_dualMultiplierRange_iff (M : BlackScholesMarket d) (U : ℝ → EReal) (L y : ℝ) :
-    y ∈ dualMultiplierRange M U L ↔ ∃ x ∈ dualDom L M, dualMultiplier M U 0 x = y := Iff.rfl
+    y ∈ dualMultiplierRange M U L ↔ ∃ x ∈ dualDom L M, dualMultiplier M U 0 x = y := by rfl
 
 theorem isOpen_discountedDom (L : ℝ) (M : BlackScholesMarket d) (t : ℝ) :
-    IsOpen (discountedDom L M t) := isOpen_Ioi
+    IsOpen (discountedDom L M t) := by
+  rw [discountedDom_def _ M]; exact isOpen_Ioi
 
-theorem isOpen_dualDom (L : ℝ) (M : BlackScholesMarket d) : IsOpen (dualDom L M) := isOpen_Ioi
+theorem isOpen_dualDom (L : ℝ) (M : BlackScholesMarket d) : IsOpen (dualDom L M) := by
+  rw [dualDom_def _ M]; exact isOpen_Ioi
 
 theorem isOpen_jointDiscountedDom (L : ℝ) (M : BlackScholesMarket d) :
     IsOpen (jointDiscountedDom L M) := by
@@ -251,6 +252,7 @@ private lemma locallyIntegrableOn_of_antitoneOn_Ioi {f : ℝ → ℝ}
 private lemma hasHalfLineTemperedGrowth_congr_Ioi {f g : ℝ → ℝ}
     (hfg : Set.EqOn f g (Set.Ioi 0)) (hf : HasHalfLineTemperedGrowth f) :
     HasHalfLineTemperedGrowth g := by
+  rw [hasHalfLineTemperedGrowth_def] at hf ⊢
   rcases hf with ⟨hloc, α₀, hα₀, ht0, htinf⟩
   have hae : f =ᵐ[volume.restrict (Set.Ioi 0)] g :=
     (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall hfg)
@@ -263,6 +265,7 @@ private lemma hasHalfLineTemperedGrowth_of_poly_bound {H : ℝ → ℝ}
     (hbd : ∃ K : ℝ, 0 ≤ K ∧ ∃ M : ℕ, ∀ y : ℝ, 0 < y →
       |H y| ≤ K * (1 + y ^ (M : ℤ) + y ^ (-(M : ℤ)))) :
     HasHalfLineTemperedGrowth H := by
+  rw [hasHalfLineTemperedGrowth_def]
   obtain ⟨K, hK, M, hH⟩ := hbd
   refine ⟨hloc, M + 1, Nat.succ_pos M, ?_, ?_⟩
   · have hlim : Tendsto (fun z : ℝ ↦ K * (z ^ (M + 1) + z ^ (2 * M + 1) + z))
@@ -312,6 +315,7 @@ private lemma abs_conjPoint_poly_bound {U : ℝ → EReal} {L : ℝ}
     (hPoly : HasPolynomialDualGrowth U L) :
     ∃ C : ℝ, 0 < C ∧ ∃ M : ℕ, 0 < M ∧ ∀ y : ℝ, 0 < y →
       |conjPoint U y| ≤ (|L| + C) + C * y ^ (-(M : ℤ)) := by
+  rw [hasPolynomialDualGrowth_def] at hPoly
   obtain ⟨δ, C₀, M, hδ, hC₀, hM, hbI, _⟩ := hPoly
   obtain ⟨C, hC, hbdd⟩ := global_conjPoint_poly_bound hU hInada hδ hC₀ hM hbI
   refine ⟨C, hC, M, hM, fun y hy ↦ ?_⟩
@@ -369,7 +373,8 @@ theorem hasHalfLineTemperedGrowth_utilityConjReal {U : ℝ → EReal} {L : ℝ}
     HasHalfLineTemperedGrowth (utilityConjReal U) := by
   obtain ⟨K, hK, N, _, hbdd⟩ := global_utilityConj_poly_bound hU hInada hPoly
   have hloc1 : LocallyIntegrableOn (fun y : ℝ ↦ concaveEnvReal U (conjPoint U y)) (Set.Ioi 0) :=
-    (hasHalfLineTemperedGrowth_concaveEnv_conjPoint hU hInada hPoly).1
+    ((hasHalfLineTemperedGrowth_def _).1
+      (hasHalfLineTemperedGrowth_concaveEnv_conjPoint hU hInada hPoly)).1
   have hloc2 : LocallyIntegrableOn (fun y : ℝ ↦ y * conjPoint U y) (Set.Ioi 0) :=
     (locallyIntegrableOn_of_antitoneOn_Ioi (antitoneOn_conjPoint hU hInada)).continuousOn_mul
       continuous_id.continuousOn isOpen_Ioi.isLocallyClosed
@@ -628,7 +633,7 @@ variable {d : ℕ}
 theorem expectedRealVal_eq_expectedConcaveEnv (M : BlackScholesMarket d) {U : ℝ → EReal} {L : ℝ}
     (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeInada U L) (t : ℝ) {y : ℝ} (hy : 0 < y) :
     expectedRealVal M U t y = expectedConcaveEnv M U t y := by
-  rw [expectedRealVal_def, expectedConcaveEnv_def]
+  rw [expectedRealVal_def M, expectedConcaveEnv_def M]
   exact setIntegral_congr_fun measurableSet_Ioi fun z (hz : 0 < z) ↦ by
     rw [concaveEnvReal_conjPoint_eq hU hInada (mul_pos hy hz)]
 
@@ -978,5 +983,9 @@ theorem hasDerivAt_expectedConcaveEnv_eq_mul_deriv_dualExpectation (M : BlackSch
 
 
 end DistributionalDerivative
+
+attribute [nolint defsWithUnderscore]
+  dualExpectation expectedConcaveEnv expectedRealVal expectedUtilityConj discountedDom dualDom
+  jointDiscountedDom dualMultiplier dualMultiplierRange
 
 end Papers.arxiv_2604_14924

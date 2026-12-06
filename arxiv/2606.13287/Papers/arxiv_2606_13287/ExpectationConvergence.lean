@@ -63,20 +63,19 @@ All results in this module are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* Theorem B.4 (`\label{thm:expectation}`, `main.tex:1216-1348`):
-  `ClippedASGDRun.ae_one_step_combined_descent_le`,
+* Theorem B.4 (`main.tex:1216-1348`): `ClippedASGDRun.ae_one_step_combined_descent_le`,
   `ClippedASGDRun.one_step_combined_expectation_bound`, `expectationRateRHS`,
   `ClippedASGDRun.average_small_and_large_grad_expectation_bound`,
   `ClippedASGDRun.average_expected_grad_norm_le`,
   `ClippedASGDRun.expectation_convergence_of_rate_le`, `expectationLogFactor`,
   `expectationClipRadius`, `expectationStepSize`, `expectationHorizon`,
   `expectationComplexityConst`, `expectationHorizon_le_tildeO`,
-  `expectation_convergence_clipped_asgd`.
-* Theorem 5.2 (`\label{thm:sub-Weibull-het}`, `main.tex:702-711`):
-  `expectation_convergence_heterogeneous`.
-* Theorem 4.2 (`\label{thm:sub-weibull-hom}`, `main.tex:576-585`):
-  `expectation_convergence_homogeneous`.
-* Remark 4.5 (`main.tex:637-653`): `harmonicWallClockBound`,
+  `expectation_convergence_clipped_asgd`, `expectation_convergence_clipped_asgd_of_x_tilde`.
+* Theorem 5.1 (`main.tex:702-711`): `expectation_convergence_heterogeneous`,
+  `expectation_convergence_heterogeneous_of_x_tilde`.
+* Theorem 4.2 (`main.tex:576-585`): `expectation_convergence_homogeneous`,
+  `expectation_convergence_homogeneous_of_x_tilde`.
+* Remark 4.1 (`main.tex:637-653`): `harmonicWallClockBound`,
   `harmonicStepTime_mul_expectationHorizon_le`,
   `expectation_wall_clock_convergence_homogeneous`,
   `exists_optimal_worker_subset_wallClockBound`.
@@ -96,11 +95,11 @@ namespace Papers.arxiv_2606_13287
 
 /-! ### Section 1: One-Step Small/Large Gradient Descent Bounds in Expectation -/
 
-namespace ClippedASGDRun
+namespace ClippedASGDBase
 
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-  {n τ_C : ℕ} (run : ClippedASGDRun Ω E n τ_C)
+  {n τ_C : ℕ} (run : ClippedASGDBase Ω E n τ_C)
 
 omit [InnerProductSpace ℝ E] [CompleteSpace E] in
 /-- Elementary large-gradient scaling estimates for $\alpha = \mathrm{clipScale}_c(v)$ when
@@ -127,11 +126,11 @@ theorem ae_one_step_combined_descent_le
       2 * Real.sqrt (8 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) ≤ run.c)
     (t : ℕ) :
     (fun ω ↦ (1 / 8) *
-        ((run.smallGradSet t).indicator (fun ω' ↦ ‖run.grad_f (run.x t ω')‖ ^ 2) ω +
-          (run.largeGradSet t).indicator (fun ω' ↦ run.c * ‖run.grad_f (run.x t ω')‖) ω)) ≤ᵐ[run.μ]
+        ((run.smallGradSet t).indicator (fun ω' ↦ ‖run.gradF (run.x t ω')‖ ^ 2) ω +
+          (run.largeGradSet t).indicator (fun ω' ↦ run.c * ‖run.gradF (run.x t ω')‖) ω)) ≤ᵐ[run.μ]
       fun ω ↦
-        (run.f (run.x_tilde t ω) -
-            run.μ[(fun ω' ↦ run.f (run.x_tilde (t + 1) ω')) | run.ℱ t] ω) / run.η +
+        (run.f (run.xTilde t ω) -
+            run.μ[(fun ω' ↦ run.f (run.xTilde (t + 1) ω')) | run.ℱ t] ω) / run.η +
           (4 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 2 * run.ζ ^ 2) *
             Real.exp (-((run.c - 2 * run.ζ) / (4 * run.σ)) ^ (1 / run.θ)) +
           run.η * (12 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) * run.L +
@@ -155,9 +154,9 @@ theorem ae_one_step_combined_descent_le
     run.smallGrad_mul_norm_condExp_g_sub_clip_grad_sq_le hcζ t, run.condExp_norm_g_sq_le t,
     run.norm_condExp_g_sub_clip_grad_sq_le_unconditional t,
     run.condExp_norm_g_sq_le_c_sq t] with ω hdesc hbias_small hg2_small hbias_large hg2_large
-  let G : ℝ := ‖run.grad_f (run.x t ω)‖
-  let α : ℝ := clipScale run.c (run.grad_f (run.x t ω))
-  let B : ℝ := ‖run.μ[run.g t | run.ℱ t] ω - clip run.c (run.grad_f (run.x t ω))‖ ^ 2
+  let G : ℝ := ‖run.gradF (run.x t ω)‖
+  let α : ℝ := clipScale run.c (run.gradF (run.x t ω))
+  let B : ℝ := ‖run.μ[run.g t | run.ℱ t] ω - clip run.c (run.gradF (run.x t ω))‖ ^ 2
   let V₁ : ℝ := 4 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 2 * run.ζ ^ 2
   let E_exp : ℝ := Real.exp (-((run.c - 2 * run.ζ) / (4 * run.σ)) ^ (1 / run.θ))
   have hterm_exp_nn : 0 ≤ V₁ * E_exp := by dsimp [V₁, E_exp]; positivity
@@ -171,7 +170,7 @@ theorem ae_one_step_combined_descent_le
     simp only [indicator_of_mem hsmall, indicator_of_notMem hnot_large, add_zero, one_mul]
       at hbias_small ⊢
     have hα1 : α = 1 := run.clipScale_grad_eq_one_of_mem_smallGradSet hsmall
-    change run.μ[(fun ω' ↦ run.f (run.x_tilde (t + 1) ω')) | run.ℱ t] ω - run.f (run.x_tilde t ω) ≤
+    change run.μ[(fun ω' ↦ run.f (run.xTilde (t + 1) ω')) | run.ℱ t] ω - run.f (run.xTilde t ω) ≤
       -(run.η * α / 2) * G ^ 2 + (run.η / (2 * α)) * B +
         (run.η ^ 2 * run.L / 2) * (run.η * run.c ^ 2 * (τ_C : ℝ) ^ 2 * run.L +
           run.μ[(fun ω' ↦ ‖run.g t ω'‖ ^ 2) | run.ℱ t] ω) at hdesc
@@ -190,21 +189,21 @@ theorem ae_one_step_combined_descent_le
     have hG_coeff : (1 / 8) * run.η * G ^ 2 ≤ (run.η / 2 - run.η ^ 2 * run.L) * G ^ 2 :=
       mul_le_mul_of_nonneg_right (by nlinarith [hηL]) (sq_nonneg G)
     have hcomb : (1 / 8) * run.η * G ^ 2 ≤
-        (run.f (run.x_tilde t ω) -
-            run.μ[(fun ω' ↦ run.f (run.x_tilde (t + 1) ω')) | run.ℱ t] ω) +
+        (run.f (run.xTilde t ω) -
+            run.μ[(fun ω' ↦ run.f (run.xTilde (t + 1) ω')) | run.ℱ t] ω) +
           run.η * V₁ * E_exp +
           run.η ^ 2 * (12 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) * run.L +
           (run.η ^ 3 * run.c ^ 2 * (τ_C : ℝ) ^ 2 * run.L ^ 2) / 2 := by linarith
     have hdiv := div_le_div_of_nonneg_right hcomb hη_pos.le
     have hη_ne : run.η ≠ 0 := hη_pos.ne'
     rw [show ((1 / 8) * run.η * G ^ 2) / run.η = (1 / 8) * G ^ 2 by field_simp,
-      show ((run.f (run.x_tilde t ω) -
-            run.μ[(fun ω' ↦ run.f (run.x_tilde (t + 1) ω')) | run.ℱ t] ω) +
+      show ((run.f (run.xTilde t ω) -
+            run.μ[(fun ω' ↦ run.f (run.xTilde (t + 1) ω')) | run.ℱ t] ω) +
           run.η * V₁ * E_exp +
           run.η ^ 2 * (12 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) * run.L +
           (run.η ^ 3 * run.c ^ 2 * (τ_C : ℝ) ^ 2 * run.L ^ 2) / 2) / run.η =
-        (run.f (run.x_tilde t ω) -
-            run.μ[(fun ω' ↦ run.f (run.x_tilde (t + 1) ω')) | run.ℱ t] ω) / run.η +
+        (run.f (run.xTilde t ω) -
+            run.μ[(fun ω' ↦ run.f (run.xTilde (t + 1) ω')) | run.ℱ t] ω) / run.η +
           V₁ * E_exp +
           run.η * (12 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) * run.L +
           (run.η ^ 2 * run.c ^ 2 * (τ_C : ℝ) ^ 2 * run.L ^ 2) / 2 by field_simp] at hdiv
@@ -212,7 +211,7 @@ theorem ae_one_step_combined_descent_le
   · have hlarge : ω ∈ run.largeGradSet t := by rw [← run.compl_smallGradSet t]; exact hsmall
     simp only [indicator_of_notMem hsmall, indicator_of_mem hlarge, zero_add]
     obtain ⟨hαG2, hinv_α⟩ := largeGrad_clipScale_bounds hc_pos (run.mem_largeGradSet_iff.mp hlarge)
-    change run.μ[(fun ω' ↦ run.f (run.x_tilde (t + 1) ω')) | run.ℱ t] ω - run.f (run.x_tilde t ω) ≤
+    change run.μ[(fun ω' ↦ run.f (run.xTilde (t + 1) ω')) | run.ℱ t] ω - run.f (run.xTilde t ω) ≤
       -(run.η * α / 2) * G ^ 2 + (run.η / (2 * α)) * B +
         (run.η ^ 2 * run.L / 2) * (run.η * run.c ^ 2 * (τ_C : ℝ) ^ 2 * run.L +
           run.μ[(fun ω' ↦ ‖run.g t ω'‖ ^ 2) | run.ℱ t] ω) at hdesc
@@ -230,41 +229,41 @@ theorem ae_one_step_combined_descent_le
           (run.η ^ 2 * run.c ^ 2 * run.L) / 2 := by
       linarith [mul_le_mul_of_nonneg_left hg2_large (by positivity : 0 ≤ run.η ^ 2 * run.L / 2)]
     have hcomb : (1 / 8) * run.η * (run.c * G) ≤
-        (run.f (run.x_tilde t ω) -
-            run.μ[(fun ω' ↦ run.f (run.x_tilde (t + 1) ω')) | run.ℱ t] ω) +
+        (run.f (run.xTilde t ω) -
+            run.μ[(fun ω' ↦ run.f (run.xTilde (t + 1) ω')) | run.ℱ t] ω) +
           (run.η ^ 3 * run.c ^ 2 * (τ_C : ℝ) ^ 2 * run.L ^ 2) / 2 +
           (run.η ^ 2 * run.c ^ 2 * run.L) / 2 := by linarith
     have hdiv := div_le_div_of_nonneg_right hcomb hη_pos.le
     have hη_ne : run.η ≠ 0 := hη_pos.ne'
     rw [show ((1 / 8) * run.η * (run.c * G)) / run.η = (1 / 8) * (run.c * G) by field_simp,
-      show ((run.f (run.x_tilde t ω) -
-            run.μ[(fun ω' ↦ run.f (run.x_tilde (t + 1) ω')) | run.ℱ t] ω) +
+      show ((run.f (run.xTilde t ω) -
+            run.μ[(fun ω' ↦ run.f (run.xTilde (t + 1) ω')) | run.ℱ t] ω) +
           (run.η ^ 3 * run.c ^ 2 * (τ_C : ℝ) ^ 2 * run.L ^ 2) / 2 +
           (run.η ^ 2 * run.c ^ 2 * run.L) / 2) / run.η =
-        (run.f (run.x_tilde t ω) -
-            run.μ[(fun ω' ↦ run.f (run.x_tilde (t + 1) ω')) | run.ℱ t] ω) / run.η +
+        (run.f (run.xTilde t ω) -
+            run.μ[(fun ω' ↦ run.f (run.xTilde (t + 1) ω')) | run.ℱ t] ω) / run.η +
           (run.η ^ 2 * run.c ^ 2 * (τ_C : ℝ) ^ 2 * run.L ^ 2) / 2 +
           (run.η * run.c ^ 2 * run.L) / 2 by field_simp] at hdiv
     dsimp [G] at hdiv; linarith [hterm_exp_nn, hterm_L_nn]
 
 /-- Integrability of $\mathbf{1}\{\|\nabla f(x_t)\| \le c/2\} \|\nabla f(x_t)\|^2$. -/
 theorem integrable_smallGrad_norm_grad_sq (t : ℕ) :
-    Integrable ((run.smallGradSet t).indicator (fun ω ↦ ‖run.grad_f (run.x t ω)‖ ^ 2)) run.μ :=
+    Integrable ((run.smallGradSet t).indicator (fun ω ↦ ‖run.gradF (run.x t ω)‖ ^ 2)) run.μ :=
   (run.integrable_norm_grad_x_sq t).indicator (run.ℱ.le t _ (run.measurableSet_smallGradSet t))
 
 /-- Integrability of $\mathbf{1}\{\|\nabla f(x_t)\| \le c/2\} \|\nabla f(x_t)\|$. -/
 theorem integrable_smallGrad_norm_grad (t : ℕ) :
-    Integrable ((run.smallGradSet t).indicator (fun ω ↦ ‖run.grad_f (run.x t ω)‖)) run.μ :=
+    Integrable ((run.smallGradSet t).indicator (fun ω ↦ ‖run.gradF (run.x t ω)‖)) run.μ :=
   (run.integrable_grad_x t).norm.indicator (run.ℱ.le t _ (run.measurableSet_smallGradSet t))
 
 /-- Integrability of $\mathbf{1}\{\|\nabla f(x_t)\| > c/2\} \|\nabla f(x_t)\|$. -/
 theorem integrable_largeGrad_norm_grad (t : ℕ) :
-    Integrable ((run.largeGradSet t).indicator (fun ω ↦ ‖run.grad_f (run.x t ω)‖)) run.μ :=
+    Integrable ((run.largeGradSet t).indicator (fun ω ↦ ‖run.gradF (run.x t ω)‖)) run.μ :=
   (run.integrable_grad_x t).norm.indicator (run.ℱ.le t _ (run.measurableSet_largeGradSet t))
 
 /-- Integrability of $\mathbf{1}\{\|\nabla f(x_t)\| > c/2\} c \|\nabla f(x_t)\|$. -/
 theorem integrable_largeGrad_c_mul_norm_grad (t : ℕ) :
-    Integrable ((run.largeGradSet t).indicator (fun ω ↦ run.c * ‖run.grad_f (run.x t ω)‖)) run.μ :=
+    Integrable ((run.largeGradSet t).indicator (fun ω ↦ run.c * ‖run.gradF (run.x t ω)‖)) run.μ :=
   ((run.integrable_grad_x t).norm.const_mul run.c).indicator
     (run.ℱ.le t _ (run.measurableSet_largeGradSet t))
 
@@ -281,11 +280,11 @@ theorem one_step_combined_expectation_bound
       2 * Real.sqrt (8 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) ≤ run.c)
     (t : ℕ) :
     (1 / 8) *
-        (∫ ω, ((run.smallGradSet t).indicator (fun ω' ↦ ‖run.grad_f (run.x t ω')‖ ^ 2) ω +
+        (∫ ω, ((run.smallGradSet t).indicator (fun ω' ↦ ‖run.gradF (run.x t ω')‖ ^ 2) ω +
             (run.largeGradSet t).indicator
-              (fun ω' ↦ run.c * ‖run.grad_f (run.x t ω')‖) ω) ∂run.μ) ≤
-      ((∫ ω, run.f (run.x_tilde t ω) ∂run.μ) -
-          (∫ ω, run.f (run.x_tilde (t + 1) ω) ∂run.μ)) / run.η +
+              (fun ω' ↦ run.c * ‖run.gradF (run.x t ω')‖) ω) ∂run.μ) ≤
+      ((∫ ω, run.f (run.xTilde t ω) ∂run.μ) -
+          (∫ ω, run.f (run.xTilde (t + 1) ω) ∂run.μ)) / run.η +
         (4 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 2 * run.ζ ^ 2) *
           Real.exp (-((run.c - 2 * run.ζ) / (4 * run.σ)) ^ (1 / run.θ)) +
         run.η * (12 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) * run.L +
@@ -297,23 +296,23 @@ theorem one_step_combined_expectation_bound
       run.η * (12 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) * run.L +
       (run.η ^ 2 * run.c ^ 2 * (τ_C : ℝ) ^ 2 * run.L ^ 2) / 2 + (run.η * run.c ^ 2 * run.L) / 2
   have hlhs_int : Integrable (fun ω ↦ (1 / 8) *
-      ((run.smallGradSet t).indicator (fun ω' ↦ ‖run.grad_f (run.x t ω')‖ ^ 2) ω +
+      ((run.smallGradSet t).indicator (fun ω' ↦ ‖run.gradF (run.x t ω')‖ ^ 2) ω +
         (run.largeGradSet t).indicator
-          (fun ω' ↦ run.c * ‖run.grad_f (run.x t ω')‖) ω)) run.μ :=
+          (fun ω' ↦ run.c * ‖run.gradF (run.x t ω')‖) ω)) run.μ :=
     ((run.integrable_smallGrad_norm_grad_sq t).add
       (run.integrable_largeGrad_c_mul_norm_grad t)).const_mul (1 / 8)
-  have hdiff_int : Integrable (fun ω ↦ (run.f (run.x_tilde t ω) -
-      run.μ[(fun ω' ↦ run.f (run.x_tilde (t + 1) ω')) | run.ℱ t] ω) / run.η) run.μ :=
+  have hdiff_int : Integrable (fun ω ↦ (run.f (run.xTilde t ω) -
+      run.μ[(fun ω' ↦ run.f (run.xTilde (t + 1) ω')) | run.ℱ t] ω) / run.η) run.μ :=
     ((run.integrable_f_x_tilde t).sub integrable_condExp).div_const run.η
-  have hrhs_int : Integrable (fun ω ↦ (run.f (run.x_tilde t ω) -
-      run.μ[(fun ω' ↦ run.f (run.x_tilde (t + 1) ω')) | run.ℱ t] ω) / run.η + C_err) run.μ :=
+  have hrhs_int : Integrable (fun ω ↦ (run.f (run.xTilde t ω) -
+      run.μ[(fun ω' ↦ run.f (run.xTilde (t + 1) ω')) | run.ℱ t] ω) / run.η + C_err) run.μ :=
     hdiff_int.add (integrable_const C_err)
   have hae : (fun ω ↦ (1 / 8) *
-      ((run.smallGradSet t).indicator (fun ω' ↦ ‖run.grad_f (run.x t ω')‖ ^ 2) ω +
+      ((run.smallGradSet t).indicator (fun ω' ↦ ‖run.gradF (run.x t ω')‖ ^ 2) ω +
         (run.largeGradSet t).indicator
-          (fun ω' ↦ run.c * ‖run.grad_f (run.x t ω')‖) ω)) ≤ᵐ[run.μ]
-      fun ω ↦ (run.f (run.x_tilde t ω) -
-        run.μ[(fun ω' ↦ run.f (run.x_tilde (t + 1) ω')) | run.ℱ t] ω) / run.η + C_err := by
+          (fun ω' ↦ run.c * ‖run.gradF (run.x t ω')‖) ω)) ≤ᵐ[run.μ]
+      fun ω ↦ (run.f (run.xTilde t ω) -
+        run.μ[(fun ω' ↦ run.f (run.xTilde (t + 1) ω')) | run.ℱ t] ω) / run.η + C_err := by
     filter_upwards [run.ae_one_step_combined_descent_le hη hcζ hc_noise t] with ω hω
     dsimp [C_err]; linarith
   have hint_le := integral_mono_ae hlhs_int hrhs_int hae
@@ -321,6 +320,53 @@ theorem one_step_combined_expectation_bound
     integral_sub (run.integrable_f_x_tilde t) integrable_condExp,
     integral_condExp (run.ℱ.le t), integral_const, probReal_univ, one_smul] at hint_le
   dsimp [C_err] at hint_le; linarith
+
+end ClippedASGDBase
+
+namespace ClippedASGDRun
+
+variable {Ω E : Type*} [mΩ : MeasurableSpace Ω]
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+  {n τ_C : ℕ} (run : ClippedASGDRun Ω E n τ_C)
+
+theorem ae_one_step_combined_descent_le
+    (hη : run.η ≤ 1 / (4 * (τ_C : ℝ) * run.L)) (hcζ : 2 * run.ζ < run.c)
+    (hc_noise :
+      2 * Real.sqrt (8 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) ≤ run.c)
+    (t : ℕ) :
+    ∀ᵐ ω ∂run.μ,
+      (1 / 8 : ℝ) *
+        ((run.toClippedASGDBase.smallGradSet t).indicator
+            (fun ω' ↦ ‖run.gradF (run.x t ω')‖ ^ 2) ω +
+          (run.toClippedASGDBase.largeGradSet t).indicator
+            (fun ω' ↦ run.c * ‖run.gradF (run.x t ω')‖) ω) ≤
+      (run.f (run.xTilde t ω) -
+        run.μ[(fun ω' ↦ run.f (run.xTilde (t + 1) ω')) | run.ℱ t] ω) / run.η +
+        (4 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 2 * run.ζ ^ 2) *
+          Real.exp (-((run.c - 2 * run.ζ) / (4 * run.σ)) ^ (1 / run.θ)) +
+        run.η * (12 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) * run.L +
+        (run.η ^ 2 * run.c ^ 2 * (τ_C : ℝ) ^ 2 * run.L ^ 2) / 2 +
+        (run.η * run.c ^ 2 * run.L) / 2 :=
+  run.toClippedASGDBase.ae_one_step_combined_descent_le hη hcζ hc_noise t
+
+theorem one_step_combined_expectation_bound
+    (hη : run.η ≤ 1 / (4 * (τ_C : ℝ) * run.L)) (hcζ : 2 * run.ζ < run.c)
+    (hc_noise :
+      2 * Real.sqrt (8 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) ≤ run.c)
+    (t : ℕ) :
+    (1 / 8 : ℝ) *
+        (∫ ω, ((run.toClippedASGDBase.smallGradSet t).indicator
+              (fun ω' ↦ ‖run.gradF (run.x t ω')‖ ^ 2) ω +
+            (run.toClippedASGDBase.largeGradSet t).indicator
+              (fun ω' ↦ run.c * ‖run.gradF (run.x t ω')‖) ω) ∂run.μ) ≤
+      ((∫ ω, run.f (run.xTilde t ω) ∂run.μ) -
+        (∫ ω, run.f (run.xTilde (t + 1) ω) ∂run.μ)) / run.η +
+        (4 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 2 * run.ζ ^ 2) *
+          Real.exp (-((run.c - 2 * run.ζ) / (4 * run.σ)) ^ (1 / run.θ)) +
+        run.η * (12 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) * run.L +
+        (run.η ^ 2 * run.c ^ 2 * (τ_C : ℝ) ^ 2 * run.L ^ 2) / 2 +
+        (run.η * run.c ^ 2 * run.L) / 2 :=
+  run.toClippedASGDBase.one_step_combined_expectation_bound hη hcζ hc_noise t
 
 end ClippedASGDRun
 
@@ -332,6 +378,7 @@ $$R = \frac{\Delta}{\eta T}
   \exp\bigl(-((c - 2\zeta)/(4\sigma))^{1/\theta}\bigr)
 + \eta\bigl(12\sigma^2 \Gamma(2\theta + 1) + 4\zeta^2\bigr) L
 + \frac{\eta^2 c^2 \tau_C^2 L^2}{2} + \frac{\eta c^2 L}{2}.$$ -/
+@[nolint defsWithUnderscore]
 def expectationRateRHS (σ ζ θ c η L Δ : ℝ) (τ_C T : ℕ) : ℝ :=
   Δ / (η * (T : ℝ)) +
     (4 * σ ^ 2 * Real.Gamma (2 * θ + 1) + 2 * ζ ^ 2) *
@@ -349,7 +396,6 @@ theorem expectationRateRHS_def :
         (η ^ 2 * c ^ 2 * (τ_C : ℝ) ^ 2 * L ^ 2) / 2 + (η * c ^ 2 * L) / 2 := by rfl
 
 /-- Pointwise evaluation formula for `expectationRateRHS`. -/
-@[simp, grind =]
 theorem expectationRateRHS_apply (σ ζ θ c η L Δ : ℝ) (τ_C T : ℕ) :
     expectationRateRHS σ ζ θ c η L Δ τ_C T =
       Δ / (η * (T : ℝ)) +
@@ -370,27 +416,27 @@ theorem expectationRateRHS_anti_horizon {σ ζ θ c η L Δ : ℝ} {τ_C T₁ T�
     div_le_div_of_nonneg_left hΔ (by positivity) (mul_le_mul_of_nonneg_left hT_le hη.le)
   linarith
 
-namespace ClippedASGDRun
+namespace ClippedASGDBase
 
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-  {n τ_C : ℕ} (run : ClippedASGDRun Ω E n τ_C)
+  {n τ_C : ℕ} (run : ClippedASGDBase Ω E n τ_C)
 
-/-- **Telescoped finite-horizon combined expectation bound**:
+/-- **Telescoped finite-horizon combined expectation bound (general $\tilde{x}_0$)**:
 averaging `one_step_combined_expectation_bound` over $t \in \{0, \dots, T - 1\}$ with $T > 0$ and
-$\mathbb{E}[f(x_0)] - f^\star \leq \Delta$ bounds the average expected small/large gradient moment
-by $8 R$. -/
-theorem average_small_and_large_grad_expectation_bound
+$\mathbb{E}[f(\tilde{x}_0)] - f^\star \leq \Delta$ bounds the average expected small/large
+gradient moment by $8 R$. -/
+theorem average_small_and_large_grad_expectation_bound_of_x_tilde
     {T : ℕ} (hT : 0 < T) {Δ : ℝ}
-    (hΔ : (∫ ω, run.f (run.x 0 ω) ∂run.μ) - run.f_star ≤ Δ)
+    (hΔ : (∫ ω, run.f (run.xTilde 0 ω) ∂run.μ) - run.fStar ≤ Δ)
     (hη : run.η ≤ 1 / (4 * (τ_C : ℝ) * run.L)) (hcζ : 2 * run.ζ < run.c)
     (hc_noise :
       2 * Real.sqrt (8 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) ≤ run.c) :
     (1 / (T : ℝ)) *
         ∑ t ∈ Finset.range T,
-          (∫ ω, ((run.smallGradSet t).indicator (fun ω' ↦ ‖run.grad_f (run.x t ω')‖ ^ 2) ω +
+          (∫ ω, ((run.smallGradSet t).indicator (fun ω' ↦ ‖run.gradF (run.x t ω')‖ ^ 2) ω +
               (run.largeGradSet t).indicator
-                (fun ω' ↦ run.c * ‖run.grad_f (run.x t ω')‖) ω) ∂run.μ) ≤
+                (fun ω' ↦ run.c * ‖run.gradF (run.x t ω')‖) ω) ∂run.μ) ≤
       8 * expectationRateRHS run.σ run.ζ run.θ run.c run.η run.L Δ τ_C T := by
   have hT_pos : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.mpr hT
   have hη_pos : 0 < run.η := run.η_pos
@@ -400,9 +446,9 @@ theorem average_small_and_large_grad_expectation_bound
       run.η * (12 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) * run.L +
       (run.η ^ 2 * run.c ^ 2 * (τ_C : ℝ) ^ 2 * run.L ^ 2) / 2 + (run.η * run.c ^ 2 * run.L) / 2
   let M_t : ℕ → ℝ := fun t ↦
-    ∫ ω, ((run.smallGradSet t).indicator (fun ω' ↦ ‖run.grad_f (run.x t ω')‖ ^ 2) ω +
-      (run.largeGradSet t).indicator (fun ω' ↦ run.c * ‖run.grad_f (run.x t ω')‖) ω) ∂run.μ
-  let Ef : ℕ → ℝ := fun t ↦ ∫ ω, run.f (run.x_tilde t ω) ∂run.μ
+    ∫ ω, ((run.smallGradSet t).indicator (fun ω' ↦ ‖run.gradF (run.x t ω')‖ ^ 2) ω +
+      (run.largeGradSet t).indicator (fun ω' ↦ run.c * ‖run.gradF (run.x t ω')‖) ω) ∂run.μ
+  let Ef : ℕ → ℝ := fun t ↦ ∫ ω, run.f (run.xTilde t ω) ∂run.μ
   have hstep (t : ℕ) : M_t t ≤ 8 * ((Ef t - Ef (t + 1)) / run.η + C_err) := by
     have h1 := run.one_step_combined_expectation_bound hη hcζ hc_noise t
     dsimp [M_t, Ef, C_err] at h1 ⊢; linarith
@@ -413,15 +459,13 @@ theorem average_small_and_large_grad_expectation_bound
       (Ef 0 - Ef T) / run.η + (T : ℝ) * C_err := by
     rw [Finset.sum_add_distrib, ← Finset.sum_div, Finset.sum_range_sub' Ef T,
       Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-  have hEf0 : Ef 0 = ∫ ω, run.f (run.x 0 ω) ∂run.μ := by
-    dsimp [Ef]; congr 1; ext ω; rw [run.x_tilde_zero ω]
-  have hEfT : run.f_star ≤ Ef T := by
-    rw [show run.f_star = ∫ _ : Ω, run.f_star ∂run.μ by
+  have hEfT : run.fStar ≤ Ef T := by
+    rw [show run.fStar = ∫ _ : Ω, run.fStar ∂run.μ by
       rw [integral_const, probReal_univ, one_smul]]
     exact integral_mono (integrable_const _) (run.integrable_f_x_tilde T)
-      fun ω ↦ run.smooth.f_star_le (run.x_tilde T ω)
+      fun ω ↦ run.smooth.f_star_le (run.xTilde T ω)
   have hdiff_le : (Ef 0 - Ef T) / run.η ≤ Δ / run.η :=
-    div_le_div_of_nonneg_right (by linarith [hEf0, hEfT, hΔ]) hη_pos.le
+    div_le_div_of_nonneg_right (by dsimp [Ef] at *; linarith [hEfT, hΔ]) hη_pos.le
   rw [← Finset.mul_sum, htele] at hsum_le
   have havg := mul_le_mul_of_nonneg_left
     (hsum_le.trans (mul_le_mul_of_nonneg_left (add_le_add_left hdiff_le _) (by positivity)))
@@ -431,39 +475,39 @@ theorem average_small_and_large_grad_expectation_bound
   have : (T : ℝ) ≠ 0 := hT_pos.ne'; have : run.η ≠ 0 := hη_pos.ne'
   field_simp; ring
 
-/-- **Finite-horizon average expected gradient norm bound**:
-when $\eta \leq 1 / (4 \tau_C L)$, $2\zeta < c$, and
-$c \geq 2\sqrt{8\sigma^2 \Gamma(2\theta + 1) + 4\zeta^2}$,
+/-- **Finite-horizon average expected gradient norm bound (general $\tilde{x}_0$)**:
+when $\mathbb{E}[f(\tilde{x}_0)] - f^\star \leq \Delta$, $\eta \leq 1 / (4 \tau_C L)$,
+$2\zeta < c$, and $c \geq 2\sqrt{8\sigma^2 \Gamma(2\theta + 1) + 4\zeta^2}$,
 $$\frac{1}{T}\sum_{t=0}^{T-1}\mathbb{E}[\|\nabla f(x_t)\|] \leq
 \sqrt{8R} + \frac{8R}{c}.$$ -/
-theorem average_expected_grad_norm_le
+theorem average_expected_grad_norm_le_of_x_tilde
     {T : ℕ} (hT : 0 < T) {Δ : ℝ}
-    (hΔ : (∫ ω, run.f (run.x 0 ω) ∂run.μ) - run.f_star ≤ Δ)
+    (hΔ : (∫ ω, run.f (run.xTilde 0 ω) ∂run.μ) - run.fStar ≤ Δ)
     (hη : run.η ≤ 1 / (4 * (τ_C : ℝ) * run.L)) (hcζ : 2 * run.ζ < run.c)
     (hc_noise :
       2 * Real.sqrt (8 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) ≤ run.c) :
-    (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖run.grad_f (run.x t ω)‖ ∂run.μ ≤
+    (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖run.gradF (run.x t ω)‖ ∂run.μ ≤
       Real.sqrt (8 * expectationRateRHS run.σ run.ζ run.θ run.c run.η run.L Δ τ_C T) +
         (8 * expectationRateRHS run.σ run.ζ run.θ run.c run.η run.L Δ τ_C T) / run.c := by
   have hT_pos : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.mpr hT
   have hc_pos : 0 < run.c := run.c_pos
   let B : ℝ := 8 * expectationRateRHS run.σ run.ζ run.θ run.c run.η run.L Δ τ_C T
-  let S : ℕ → Ω → ℝ := fun t ↦ (run.smallGradSet t).indicator (fun ω ↦ ‖run.grad_f (run.x t ω)‖)
+  let S : ℕ → Ω → ℝ := fun t ↦ (run.smallGradSet t).indicator (fun ω ↦ ‖run.gradF (run.x t ω)‖)
   let L_ind : ℕ → Ω → ℝ :=
-    fun t ↦ (run.largeGradSet t).indicator (fun ω ↦ ‖run.grad_f (run.x t ω)‖)
+    fun t ↦ (run.largeGradSet t).indicator (fun ω ↦ ‖run.gradF (run.x t ω)‖)
   have hS_sq_eq (t : ℕ) : (fun ω ↦ (S t ω) ^ 2) =
-      (run.smallGradSet t).indicator (fun ω ↦ ‖run.grad_f (run.x t ω)‖ ^ 2) := by
+      (run.smallGradSet t).indicator (fun ω ↦ ‖run.gradF (run.x t ω)‖ ^ 2) := by
     funext ω; dsimp [S]; by_cases hω : ω ∈ run.smallGradSet t <;> simp [hω]
   have hL_c_eq (t : ℕ) : (fun ω ↦ run.c * L_ind t ω) =
-      (run.largeGradSet t).indicator (fun ω ↦ run.c * ‖run.grad_f (run.x t ω)‖) := by
+      (run.largeGradSet t).indicator (fun ω ↦ run.c * ‖run.gradF (run.x t ω)‖) := by
     funext ω; dsimp [L_ind]; by_cases hω : ω ∈ run.largeGradSet t <;> simp [hω]
   have hcomb : (1 / (T : ℝ)) * ∑ t ∈ Finset.range T,
       ((∫ ω, (S t ω) ^ 2 ∂run.μ) + run.c * (∫ ω, L_ind t ω ∂run.μ)) ≤ B := by
-    have h1 := run.average_small_and_large_grad_expectation_bound hT hΔ hη hcζ hc_noise
+    have h1 := run.average_small_and_large_grad_expectation_bound_of_x_tilde hT hΔ hη hcζ hc_noise
     have h2 (t : ℕ) : (∫ ω, (S t ω) ^ 2 ∂run.μ) + run.c * (∫ ω, L_ind t ω ∂run.μ) =
-        ∫ ω, ((run.smallGradSet t).indicator (fun ω' ↦ ‖run.grad_f (run.x t ω')‖ ^ 2) ω +
+        ∫ ω, ((run.smallGradSet t).indicator (fun ω' ↦ ‖run.gradF (run.x t ω')‖ ^ 2) ω +
           (run.largeGradSet t).indicator
-            (fun ω' ↦ run.c * ‖run.grad_f (run.x t ω')‖) ω) ∂run.μ := by
+            (fun ω' ↦ run.c * ‖run.gradF (run.x t ω')‖) ω) ∂run.μ := by
       rw [integral_add (run.integrable_smallGrad_norm_grad_sq t)
         (run.integrable_largeGrad_c_mul_norm_grad t), ← hS_sq_eq t, ← hL_c_eq t,
         integral_const_mul]
@@ -506,9 +550,9 @@ theorem average_expected_grad_norm_le
     rw [hlhs] at hsum; exact hsum.trans hS_avg_le
   have hM_le : M ≤ Real.sqrt B := Real.le_sqrt_of_sq_le hM_sq_le
   have hdecomp :
-      (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖run.grad_f (run.x t ω)‖ ∂run.μ =
+      (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖run.gradF (run.x t ω)‖ ∂run.μ =
         M + (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, L_ind t ω ∂run.μ := by
-    have hpt (t : ℕ) : (fun ω ↦ ‖run.grad_f (run.x t ω)‖) = fun ω ↦ S t ω + L_ind t ω := by
+    have hpt (t : ℕ) : (fun ω ↦ ‖run.gradF (run.x t ω)‖) = fun ω ↦ S t ω + L_ind t ω := by
       funext ω; dsimp [S, L_ind]
       by_cases hω : ω ∈ run.smallGradSet t
       · have hnot : ω ∉ run.largeGradSet t := by
@@ -516,27 +560,27 @@ theorem average_expected_grad_norm_le
         simp [indicator_of_mem hω, indicator_of_notMem hnot]
       · have hmem : ω ∈ run.largeGradSet t := by rw [← run.compl_smallGradSet t]; exact hω
         simp [indicator_of_notMem hω, indicator_of_mem hmem]
-    have hint (t : ℕ) : (∫ ω, ‖run.grad_f (run.x t ω)‖ ∂run.μ) =
+    have hint (t : ℕ) : (∫ ω, ‖run.gradF (run.x t ω)‖ ∂run.μ) =
         (∫ ω, S t ω ∂run.μ) + (∫ ω, L_ind t ω ∂run.μ) := by
       rw [hpt t, integral_add (run.integrable_smallGrad_norm_grad t)
         (run.integrable_largeGrad_norm_grad t)]
     simp_rw [hint, Finset.sum_add_distrib, mul_add]; rfl
   rw [hdecomp]; linarith
 
-/-- **$\epsilon$-stationarity in expectation from a rate bound $R \leq \epsilon^2 / 32$**:
-when $0 < \epsilon \leq c$ and $R \leq \epsilon^2 / 32$, both $\sqrt{8R} \leq \epsilon / 2$ and
-$(8R) / c \leq \epsilon / 4 \leq \epsilon / 2$, so the average expected gradient norm satisfies
+/-- **$\epsilon$-stationarity in expectation from a rate bound $R \leq \epsilon^2 / 32$
+(general $\tilde{x}_0$)**: when $\mathbb{E}[f(\tilde{x}_0)] - f^\star \leq \Delta$,
+$0 < \epsilon \leq c$, and $R \leq \epsilon^2 / 32$,
 $\frac{1}{T}\sum_{t=0}^{T-1}\mathbb{E}[\|\nabla f(x_t)\|] \leq \epsilon$. -/
-theorem expectation_convergence_of_rate_le
+theorem expectation_convergence_of_rate_le_of_x_tilde
     {T : ℕ} (hT : 0 < T) {Δ ε : ℝ} (hε_pos : 0 < ε)
-    (hΔ : (∫ ω, run.f (run.x 0 ω) ∂run.μ) - run.f_star ≤ Δ)
+    (hΔ : (∫ ω, run.f (run.xTilde 0 ω) ∂run.μ) - run.fStar ≤ Δ)
     (hη : run.η ≤ 1 / (4 * (τ_C : ℝ) * run.L))
     (hcε : ε ≤ run.c) (hcζ : 2 * run.ζ < run.c)
     (hc_noise :
       2 * Real.sqrt (8 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) ≤ run.c)
     (hR : expectationRateRHS run.σ run.ζ run.θ run.c run.η run.L Δ τ_C T ≤ ε ^ 2 / 32) :
-    (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖run.grad_f (run.x t ω)‖ ∂run.μ ≤ ε := by
-  have havg := run.average_expected_grad_norm_le hT hΔ hη hcζ hc_noise
+    (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖run.gradF (run.x t ω)‖ ∂run.μ ≤ ε := by
+  have havg := run.average_expected_grad_norm_le_of_x_tilde hT hΔ hη hcζ hc_noise
   let R := expectationRateRHS run.σ run.ζ run.θ run.c run.η run.L Δ τ_C T
   have h8R : 8 * R ≤ (ε / 2) ^ 2 := by dsimp [R]; linarith
   have hsqrt : Real.sqrt (8 * R) ≤ ε / 2 := (Real.sqrt_le_left (by positivity)).mpr h8R
@@ -553,6 +597,72 @@ theorem expectation_convergence_of_rate_le
       linarith [div_nonpos_of_nonpos_of_nonneg hR_nn.le run.c_nonneg]
   linarith
 
+end ClippedASGDBase
+
+namespace ClippedASGDRun
+
+variable {Ω E : Type*} [mΩ : MeasurableSpace Ω]
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+  {n τ_C : ℕ} (run : ClippedASGDRun Ω E n τ_C)
+
+private theorem init_x_tilde_gap_le {Δ : ℝ}
+    (hΔ : (∫ ω, run.f (run.x 0 ω) ∂run.μ) - run.fStar ≤ Δ) :
+    (∫ ω, run.f (run.xTilde 0 ω) ∂run.μ) - run.fStar ≤ Δ := by
+  simpa only [run.x_tilde_zero] using hΔ
+
+/-- **Telescoped finite-horizon combined expectation bound**:
+averaging `one_step_combined_expectation_bound` over $t \in \{0, \dots, T - 1\}$ with $T > 0$ and
+$\mathbb{E}[f(x_0)] - f^\star \leq \Delta$ bounds the average expected small/large gradient moment
+by $8 R$. -/
+theorem average_small_and_large_grad_expectation_bound
+    {T : ℕ} (hT : 0 < T) {Δ : ℝ}
+    (hΔ : (∫ ω, run.f (run.x 0 ω) ∂run.μ) - run.fStar ≤ Δ)
+    (hη : run.η ≤ 1 / (4 * (τ_C : ℝ) * run.L)) (hcζ : 2 * run.ζ < run.c)
+    (hc_noise :
+      2 * Real.sqrt (8 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) ≤ run.c) :
+    (1 / (T : ℝ)) *
+        ∑ t ∈ Finset.range T,
+          (∫ ω, ((run.toClippedASGDBase.smallGradSet t).indicator
+              (fun ω' ↦ ‖run.gradF (run.x t ω')‖ ^ 2) ω +
+            (run.toClippedASGDBase.largeGradSet t).indicator
+              (fun ω' ↦ run.c * ‖run.gradF (run.x t ω')‖) ω) ∂run.μ) ≤
+      8 * expectationRateRHS run.σ run.ζ run.θ run.c run.η run.L Δ τ_C T :=
+  run.toClippedASGDBase.average_small_and_large_grad_expectation_bound_of_x_tilde
+    hT (run.init_x_tilde_gap_le hΔ) hη hcζ hc_noise
+
+/-- **Finite-horizon average expected gradient norm bound**:
+when $\eta \leq 1 / (4 \tau_C L)$, $2\zeta < c$, and
+$c \geq 2\sqrt{8\sigma^2 \Gamma(2\theta + 1) + 4\zeta^2}$,
+$$\frac{1}{T}\sum_{t=0}^{T-1}\mathbb{E}[\|\nabla f(x_t)\|] \leq
+\sqrt{8R} + \frac{8R}{c}.$$ -/
+theorem average_expected_grad_norm_le
+    {T : ℕ} (hT : 0 < T) {Δ : ℝ}
+    (hΔ : (∫ ω, run.f (run.x 0 ω) ∂run.μ) - run.fStar ≤ Δ)
+    (hη : run.η ≤ 1 / (4 * (τ_C : ℝ) * run.L)) (hcζ : 2 * run.ζ < run.c)
+    (hc_noise :
+      2 * Real.sqrt (8 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) ≤ run.c) :
+    (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖run.gradF (run.x t ω)‖ ∂run.μ ≤
+      Real.sqrt (8 * expectationRateRHS run.σ run.ζ run.θ run.c run.η run.L Δ τ_C T) +
+        (8 * expectationRateRHS run.σ run.ζ run.θ run.c run.η run.L Δ τ_C T) / run.c :=
+  run.toClippedASGDBase.average_expected_grad_norm_le_of_x_tilde
+    hT (run.init_x_tilde_gap_le hΔ) hη hcζ hc_noise
+
+/-- **$\epsilon$-stationarity in expectation from a rate bound $R \leq \epsilon^2 / 32$**:
+when $0 < \epsilon \leq c$ and $R \leq \epsilon^2 / 32$, both $\sqrt{8R} \leq \epsilon / 2$ and
+$(8R) / c \leq \epsilon / 4 \leq \epsilon / 2$, so the average expected gradient norm satisfies
+$\frac{1}{T}\sum_{t=0}^{T-1}\mathbb{E}[\|\nabla f(x_t)\|] \leq \epsilon$. -/
+theorem expectation_convergence_of_rate_le
+    {T : ℕ} (hT : 0 < T) {Δ ε : ℝ} (hε_pos : 0 < ε)
+    (hΔ : (∫ ω, run.f (run.x 0 ω) ∂run.μ) - run.fStar ≤ Δ)
+    (hη : run.η ≤ 1 / (4 * (τ_C : ℝ) * run.L))
+    (hcε : ε ≤ run.c) (hcζ : 2 * run.ζ < run.c)
+    (hc_noise :
+      2 * Real.sqrt (8 * run.σ ^ 2 * Real.Gamma (2 * run.θ + 1) + 4 * run.ζ ^ 2) ≤ run.c)
+    (hR : expectationRateRHS run.σ run.ζ run.θ run.c run.η run.L Δ τ_C T ≤ ε ^ 2 / 32) :
+    (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖run.gradF (run.x t ω)‖ ∂run.μ ≤ ε :=
+  run.toClippedASGDBase.expectation_convergence_of_rate_le_of_x_tilde
+    hT hε_pos (run.init_x_tilde_gap_le hΔ) hη hcε hcζ hc_noise hR
+
 end ClippedASGDRun
 
 /-! ### Section 3: Explicit Parameter Schedules and $\widetilde{O}$ Iteration Complexity -/
@@ -561,6 +671,7 @@ end ClippedASGDRun
 $L_{\mathrm{log}}(\theta, \sigma, \zeta, \epsilon) =
 \max\bigl\{1,\, \log\bigl(160(4\sigma^2 \Gamma(2\theta + 1) + 2\zeta^2) / \epsilon^2\bigr)\bigr\}$
 governing the clipping radius for convergence in expectation. -/
+@[nolint defsWithUnderscore]
 def expectationLogFactor (θ σ ζ ε : ℝ) : ℝ :=
   max 1 (Real.log (160 * (4 * σ ^ 2 * Real.Gamma (2 * θ + 1) + 2 * ζ ^ 2) / ε ^ 2))
 
@@ -570,7 +681,6 @@ theorem expectationLogFactor_def :
       max 1 (Real.log (160 * (4 * σ ^ 2 * Real.Gamma (2 * θ + 1) + 2 * ζ ^ 2) / ε ^ 2)) := by rfl
 
 /-- Pointwise evaluation formula for `expectationLogFactor`. -/
-@[simp, grind =]
 theorem expectationLogFactor_apply (θ σ ζ ε : ℝ) :
     expectationLogFactor θ σ ζ ε =
       max 1 (Real.log (160 * (4 * σ ^ 2 * Real.Gamma (2 * θ + 1) + 2 * ζ ^ 2) / ε ^ 2)) := by rfl
@@ -587,6 +697,7 @@ theorem expectationLogFactor_pos (θ σ ζ ε : ℝ) :
 /-- Explicit delay-independent clipping radius schedule $c(\theta, \sigma, \zeta, \epsilon)$ for
 convergence in expectation, using $\max\{\epsilon, \dots\}$ so that $c = \widetilde{O}(\epsilon +
 \sigma + \zeta)$ preserves sharp scaling as $\sigma, \zeta \to 0$. -/
+@[nolint defsWithUnderscore]
 def expectationClipRadius (θ σ ζ ε : ℝ) : ℝ :=
   let V₁ := 4 * σ ^ 2 * Real.Gamma (2 * θ + 1) + 2 * ζ ^ 2
   let L_log := expectationLogFactor θ σ ζ ε
@@ -600,7 +711,6 @@ theorem expectationClipRadius_def :
       max ε (max (2 * Real.sqrt (2 * V₁)) (2 * ζ + 4 * σ * L_log ^ θ)) := by rfl
 
 /-- Pointwise evaluation formula for `expectationClipRadius`. -/
-@[simp, grind =]
 theorem expectationClipRadius_apply (θ σ ζ ε : ℝ) :
     expectationClipRadius θ σ ζ ε =
       max ε (max (2 * Real.sqrt (2 * (4 * σ ^ 2 * Real.Gamma (2 * θ + 1) + 2 * ζ ^ 2)))
@@ -608,6 +718,7 @@ theorem expectationClipRadius_apply (θ σ ζ ε : ℝ) :
 
 /-- Explicit step-size schedule $\eta(\theta, \sigma, \zeta, L, c, \epsilon, \tau_C)$ for
 convergence in expectation. -/
+@[nolint defsWithUnderscore]
 def expectationStepSize (θ σ ζ L c ε : ℝ) (τ_C : ℕ) : ℝ :=
   let V₁ := 4 * σ ^ 2 * Real.Gamma (2 * θ + 1) + 2 * ζ ^ 2
   min (1 / (4 * (τ_C : ℝ) * L))
@@ -623,7 +734,6 @@ theorem expectationStepSize_def :
           (min (ε / (10 * c * (τ_C : ℝ) * L)) (ε ^ 2 / (80 * c ^ 2 * L)))) := by rfl
 
 /-- Pointwise evaluation formula for `expectationStepSize`. -/
-@[simp, grind =]
 theorem expectationStepSize_apply (θ σ ζ L c ε : ℝ) (τ_C : ℕ) :
     expectationStepSize θ σ ζ L c ε τ_C =
       min (1 / (4 * (τ_C : ℝ) * L))
@@ -632,6 +742,7 @@ theorem expectationStepSize_apply (θ σ ζ L c ε : ℝ) (τ_C : ℕ) :
 
 /-- Explicit iteration horizon $T(\Delta, \eta, \epsilon) = \lceil 160 \Delta / (\eta \epsilon^2)
 \rceil + 1$ for convergence in expectation. -/
+@[nolint defsWithUnderscore]
 def expectationHorizon (Δ η ε : ℝ) : ℕ :=
   Nat.ceil (160 * Δ / (η * ε ^ 2)) + 1
 
@@ -640,7 +751,6 @@ theorem expectationHorizon_def :
     expectationHorizon = fun Δ η ε ↦ Nat.ceil (160 * Δ / (η * ε ^ 2)) + 1 := by rfl
 
 /-- Pointwise evaluation formula for `expectationHorizon`. -/
-@[simp, grind =]
 theorem expectationHorizon_apply (Δ η ε : ℝ) :
     expectationHorizon Δ η ε = Nat.ceil (160 * Δ / (η * ε ^ 2)) + 1 := by rfl
 
@@ -675,6 +785,7 @@ theorem expectationHorizon_cast_le {Δ η ε : ℝ}
 
 /-- Explicit positive complexity prefactor depending solely on the sub-Weibull tail parameter
 $\theta$. -/
+@[nolint defsWithUnderscore]
 def expectationComplexityConst (θ : ℝ) : ℝ :=
   60800 * max (32 * Real.Gamma (2 * θ + 1)) 16
 
@@ -683,7 +794,6 @@ theorem expectationComplexityConst_def :
     expectationComplexityConst = fun θ ↦ 60800 * max (32 * Real.Gamma (2 * θ + 1)) 16 := by rfl
 
 /-- Pointwise evaluation formula for `expectationComplexityConst`. -/
-@[simp, grind =]
 theorem expectationComplexityConst_apply (θ : ℝ) :
     expectationComplexityConst θ = 60800 * max (32 * Real.Gamma (2 * θ + 1)) 16 := by rfl
 
@@ -921,18 +1031,11 @@ theorem expectationHorizon_le_tildeO
 
 /-! ### Section 4: Delay-Independent Convergence in Expectation (Heterogeneous & Homogeneous) -/
 
-/-- **Delay-independent convergence in expectation for Clipped ASGD under sub-Weibull noise**:
-for any smoothness constant $L > 0$, suboptimality gap bound $\Delta \geq 0$, sub-Weibull
-parameters $\theta, \sigma > 0$, heterogeneity bound $\zeta \geq 0$, concurrency bound
-$\tau_C \geq 1$, and target accuracy $\epsilon \in (0, 1)$, the explicit delay-independent parameter
-choices $c = \mathrm{expectationClipRadius}(\theta, \sigma, \zeta, \epsilon)$,
-$\eta = \mathrm{expectationStepSize}(\theta, \sigma, \zeta, L, c, \epsilon, \tau_C)$, and
-$T = \mathrm{expectationHorizon}(\Delta, \eta, \epsilon)$ achieve the $\widetilde{O}$ iteration
-complexity bound and guarantee
-$$\frac{1}{T}\sum_{t=0}^{T-1}\mathbb{E}\bigl[\|\nabla f(x_t)\|\bigr] \leq \epsilon$$
-for every run of Clipped ASGD with parameters $(L, \theta, \sigma, \zeta, c, \eta)$ and initial
-suboptimality $\mathbb{E}[f(x_0)] - f^\star \leq \Delta$. -/
-theorem expectation_convergence_clipped_asgd
+/-- **Unified delay-independent convergence in expectation for Clipped ASGD (general
+$\tilde{x}_0$)**: for every `ClippedASGDBase` with $\mathbb{E}[f(\tilde{x}_0)] - f^\star \leq
+\Delta$, the closed-form parameters $(c, \eta, T)$ achieve $\epsilon$-stationarity in expectation
+within the explicit $\widetilde{O}$ bound. -/
+theorem expectation_convergence_clipped_asgd_of_x_tilde
     {Ω E : Type*} [mΩ : MeasurableSpace Ω]
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     {n τ_C : ℕ} {θ σ ζ L Δ ε : ℝ}
@@ -950,10 +1053,10 @@ theorem expectation_convergence_clipped_asgd
           ((σ * L_log ^ θ + ζ) * (τ_C : ℝ) * L * Δ) / ε ^ 3 +
           ((τ_C : ℝ) * L * Δ) / ε ^ 2) ∧
       expectationRateRHS σ ζ θ c η L Δ τ_C T ≤ ε ^ 2 / 32 ∧
-      ∀ (run : ClippedASGDRun Ω E n τ_C),
-        run.θ = θ → run.σ = σ → run.ζ = ζ → run.L = L → run.c = c → run.η = η →
-        (∫ ω, run.f (run.x 0 ω) ∂run.μ) - run.f_star ≤ Δ →
-        (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖run.grad_f (run.x t ω)‖ ∂run.μ ≤ ε := by
+      ∀ (base : ClippedASGDBase Ω E n τ_C),
+        base.θ = θ → base.σ = σ → base.ζ = ζ → base.L = L → base.c = c → base.η = η →
+        (∫ ω, base.f (base.xTilde 0 ω) ∂base.μ) - base.fStar ≤ Δ →
+        (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖base.gradF (base.x t ω)‖ ∂base.μ ≤ ε := by
   dsimp only
   have hε_pos : 0 < ε := hε.1
   let L_log := expectationLogFactor θ σ ζ ε
@@ -1047,13 +1150,53 @@ theorem expectation_convergence_clipped_asgd
   have hR_le : expectationRateRHS σ ζ θ c η L Δ τ_C T ≤ ε ^ 2 / 32 := by
     rw [expectationRateRHS_apply]; dsimp [V₁] at hterm2; linarith
   refine ⟨hcε, hcζ, hc_noise, hη_pos, hη_le1, hT_pos, hT_tildeO, hR_le, ?_⟩
-  intro run hθ_eq hσ_eq hζ_eq hL_eq hc_eq hη_eq hΔ_run
-  refine run.expectation_convergence_of_rate_le hT_pos hε_pos hΔ_run ?_ ?_ ?_ ?_ ?_
+  intro base hθ_eq hσ_eq hζ_eq hL_eq hc_eq hη_eq hΔ_run
+  refine base.expectation_convergence_of_rate_le_of_x_tilde hT_pos hε_pos hΔ_run ?_ ?_ ?_ ?_ ?_
   · rw [hη_eq, hL_eq]; exact hη_le1
   · rw [hc_eq]; exact hcε
   · rw [hζ_eq, hc_eq]; exact hcζ
   · rw [hσ_eq, hθ_eq, hζ_eq, hc_eq]; exact hc_noise
   · rw [hσ_eq, hζ_eq, hθ_eq, hc_eq, hη_eq, hL_eq]; exact hR_le
+
+/-- **Unified delay-independent convergence in expectation for Clipped ASGD**:
+for any smoothness constant $L > 0$, suboptimality gap bound $\Delta \geq 0$, sub-Weibull
+parameters $\theta, \sigma > 0$, heterogeneity bound $\zeta \geq 0$, concurrency bound
+$\tau_C \geq 1$, and target accuracy $\epsilon \in (0, 1)$, the explicit delay-independent parameter
+choices $c = \mathrm{expectationClipRadius}(\theta, \sigma, \zeta, \epsilon)$,
+$\eta = \mathrm{expectationStepSize}(\theta, \sigma, \zeta, L, c, \epsilon, \tau_C)$, and
+$T = \mathrm{expectationHorizon}(\Delta, \eta, \epsilon)$ achieve the $\widetilde{O}$ iteration
+complexity bound and guarantee
+$$\frac{1}{T}\sum_{t=0}^{T-1}\mathbb{E}\bigl[\|\nabla f(x_t)\|\bigr] \leq \epsilon$$
+for every run of Clipped ASGD with parameters $(L, \theta, \sigma, \zeta, c, \eta)$ and initial
+suboptimality $\mathbb{E}[f(x_0)] - f^\star \leq \Delta$. -/
+theorem expectation_convergence_clipped_asgd
+    {Ω E : Type*} [mΩ : MeasurableSpace Ω]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {n τ_C : ℕ} {θ σ ζ L Δ ε : ℝ}
+    (hθ : 0 < θ) (hσ : 0 < σ) (hζ : 0 ≤ ζ) (hL : 0 < L) (hΔ_nn : 0 ≤ Δ)
+    (hτ_C : 1 ≤ τ_C) (hε : ε ∈ Set.Ioo (0 : ℝ) 1) :
+    let L_log := expectationLogFactor θ σ ζ ε
+    let c := expectationClipRadius θ σ ζ ε
+    let η := expectationStepSize θ σ ζ L c ε τ_C
+    let T := expectationHorizon Δ η ε
+    ε ≤ c ∧ 2 * ζ < c ∧
+      2 * Real.sqrt (8 * σ ^ 2 * Real.Gamma (2 * θ + 1) + 4 * ζ ^ 2) ≤ c ∧
+      0 < η ∧ η ≤ 1 / (4 * (τ_C : ℝ) * L) ∧ 0 < T ∧
+      (T : ℝ) ≤ 2 + expectationComplexityConst θ *
+        (((σ ^ 2 * L_log ^ (2 * θ) + ζ ^ 2) * L * Δ) / ε ^ 4 +
+          ((σ * L_log ^ θ + ζ) * (τ_C : ℝ) * L * Δ) / ε ^ 3 +
+          ((τ_C : ℝ) * L * Δ) / ε ^ 2) ∧
+      expectationRateRHS σ ζ θ c η L Δ τ_C T ≤ ε ^ 2 / 32 ∧
+      ∀ (run : ClippedASGDRun Ω E n τ_C),
+        run.θ = θ → run.σ = σ → run.ζ = ζ → run.L = L → run.c = c → run.η = η →
+        (∫ ω, run.f (run.x 0 ω) ∂run.μ) - run.fStar ≤ Δ →
+        (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖run.gradF (run.x t ω)‖ ∂run.μ ≤ ε := by
+  have h := expectation_convergence_clipped_asgd_of_x_tilde (Ω := Ω) (E := E) (n := n) (τ_C := τ_C)
+    hθ hσ hζ hL hΔ_nn hτ_C hε
+  dsimp only at h ⊢
+  rcases h with ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, fun run hθe hσe hζe hLe hce hηe hΔ ↦
+    h9 run.toClippedASGDBase hθe hσe hζe hLe hce hηe (by simpa only [run.x_tilde_zero] using hΔ)⟩
 
 /-- **Delay-independent convergence in expectation for heterogeneous Clipped ASGD at any horizon
 $T' \ge \mathrm{expectationHorizon}(\Delta, \eta, \epsilon)$**. -/
@@ -1062,14 +1205,14 @@ theorem expectation_convergence_heterogeneous_of_horizon_ge
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     {n τ_C : ℕ} (run : ClippedASGDRun Ω E n τ_C)
     {Δ ε : ℝ} (hΔ_nn : 0 ≤ Δ) (hε : ε ∈ Set.Ioo (0 : ℝ) 1)
-    (hΔ : (∫ ω, run.f (run.x 0 ω) ∂run.μ) - run.f_star ≤ Δ)
+    (hΔ : (∫ ω, run.f (run.x 0 ω) ∂run.μ) - run.fStar ≤ Δ)
     (hc : run.c = expectationClipRadius run.θ run.σ run.ζ ε)
     (hη : run.η = expectationStepSize run.θ run.σ run.ζ run.L run.c ε τ_C)
     {T' : ℕ} (hTT' : expectationHorizon Δ run.η ε ≤ T') :
-    (1 / (T' : ℝ)) * ∑ t ∈ Finset.range T', ∫ ω, ‖run.grad_f (run.x t ω)‖ ∂run.μ ≤ ε := by
+    (1 / (T' : ℝ)) * ∑ t ∈ Finset.range T', ∫ ω, ‖run.gradF (run.x t ω)‖ ∂run.μ ≤ ε := by
   have hmain :=
     expectation_convergence_clipped_asgd (Ω := Ω) (E := E) (n := n) (τ_C := τ_C)
-      run.θ_pos run.σ_pos run.ζ_nonneg run.L_pos hΔ_nn (ClippedASGDRun.τ_C_pos run) hε
+      run.θ_pos run.σ_pos run.ζ_nonneg run.L_pos hΔ_nn run.τ_C_pos hε
   dsimp only at hmain
   rcases hmain with ⟨hcε, hcζ, hc_noise, hη_pos, hη_le1, hT_pos, _, hR_le, _⟩
   have hη' : run.η =
@@ -1084,6 +1227,36 @@ theorem expectation_convergence_heterogeneous_of_horizon_ge
     (by rw [hη']; exact hη_le1) (by rw [hc]; exact hcε) (by rw [hc]; exact hcζ)
     (by rw [hc]; exact hc_noise) hR_T'
 
+/-- **Delay-independent convergence in expectation for heterogeneous Clipped ASGD
+(general $\tilde{x}_0$)** on a `ClippedASGDBase` with
+$\mathbb{E}[f(\tilde{x}_0)] - f^\star \leq \Delta$. -/
+theorem expectation_convergence_heterogeneous_of_x_tilde
+    {Ω E : Type*} [mΩ : MeasurableSpace Ω]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {n τ_C : ℕ} (base : ClippedASGDBase Ω E n τ_C)
+    {Δ ε : ℝ} (hΔ_nn : 0 ≤ Δ) (hε : ε ∈ Set.Ioo (0 : ℝ) 1)
+    (hΔ : (∫ ω, base.f (base.xTilde 0 ω) ∂base.μ) - base.fStar ≤ Δ)
+    (hc : base.c = expectationClipRadius base.θ base.σ base.ζ ε)
+    (hη : base.η = expectationStepSize base.θ base.σ base.ζ base.L base.c ε τ_C) :
+    let L_log := expectationLogFactor base.θ base.σ base.ζ ε
+    let T := expectationHorizon Δ base.η ε
+    0 < T ∧
+      (T : ℝ) ≤ 2 + expectationComplexityConst base.θ *
+        (((base.σ ^ 2 * L_log ^ (2 * base.θ) + base.ζ ^ 2) * base.L * Δ) / ε ^ 4 +
+          ((base.σ * L_log ^ base.θ + base.ζ) * (τ_C : ℝ) * base.L * Δ) / ε ^ 3 +
+          ((τ_C : ℝ) * base.L * Δ) / ε ^ 2) ∧
+      (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖base.gradF (base.x t ω)‖ ∂base.μ ≤ ε := by
+  have hmain :=
+    expectation_convergence_clipped_asgd_of_x_tilde (Ω := Ω) (E := E) (n := n) (τ_C := τ_C)
+      base.θ_pos base.σ_pos base.ζ_nonneg base.L_pos hΔ_nn base.τ_C_pos hε
+  dsimp only at hmain ⊢
+  rcases hmain with ⟨_, _, _, _, _, hT_pos, hT_tildeO, _, hconv⟩
+  have hη' : base.η =
+      expectationStepSize base.θ base.σ base.ζ base.L
+        (expectationClipRadius base.θ base.σ base.ζ ε) ε τ_C := by rw [← hc]; exact hη
+  rw [hη']
+  exact ⟨hT_pos, hT_tildeO, hconv base rfl rfl rfl rfl hc hη' hΔ⟩
+
 /-- **Delay-independent convergence in expectation for heterogeneous Clipped ASGD**:
 with clipping radius $c$, step size $\eta$, and horizon $T$ chosen via `expectationClipRadius`,
 `expectationStepSize`, and `expectationHorizon`, heterogeneous Clipped ASGD achieves
@@ -1097,7 +1270,7 @@ theorem expectation_convergence_heterogeneous
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     {n τ_C : ℕ} (run : ClippedASGDRun Ω E n τ_C)
     {Δ ε : ℝ} (hΔ_nn : 0 ≤ Δ) (hε : ε ∈ Set.Ioo (0 : ℝ) 1)
-    (hΔ : (∫ ω, run.f (run.x 0 ω) ∂run.μ) - run.f_star ≤ Δ)
+    (hΔ : (∫ ω, run.f (run.x 0 ω) ∂run.μ) - run.fStar ≤ Δ)
     (hc : run.c = expectationClipRadius run.θ run.σ run.ζ ε)
     (hη : run.η = expectationStepSize run.θ run.σ run.ζ run.L run.c ε τ_C) :
     let L_log := expectationLogFactor run.θ run.σ run.ζ ε
@@ -1107,17 +1280,36 @@ theorem expectation_convergence_heterogeneous
         (((run.σ ^ 2 * L_log ^ (2 * run.θ) + run.ζ ^ 2) * run.L * Δ) / ε ^ 4 +
           ((run.σ * L_log ^ run.θ + run.ζ) * (τ_C : ℝ) * run.L * Δ) / ε ^ 3 +
           ((τ_C : ℝ) * run.L * Δ) / ε ^ 2) ∧
-      (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖run.grad_f (run.x t ω)‖ ∂run.μ ≤ ε := by
-  have hmain :=
-    expectation_convergence_clipped_asgd (Ω := Ω) (E := E) (n := n) (τ_C := τ_C)
-      run.θ_pos run.σ_pos run.ζ_nonneg run.L_pos hΔ_nn (ClippedASGDRun.τ_C_pos run) hε
-  dsimp only at hmain ⊢
-  rcases hmain with ⟨_, _, _, _, _, hT_pos, hT_tildeO, _, hconv⟩
-  have hη' : run.η =
-      expectationStepSize run.θ run.σ run.ζ run.L
-        (expectationClipRadius run.θ run.σ run.ζ ε) ε τ_C := by rw [← hc]; exact hη
-  rw [hη']
-  exact ⟨hT_pos, hT_tildeO, hconv run rfl rfl rfl rfl hc hη' hΔ⟩
+      (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖run.gradF (run.x t ω)‖ ∂run.μ ≤ ε :=
+  expectation_convergence_heterogeneous_of_x_tilde run.toClippedASGDBase hΔ_nn hε
+    (by simpa only [run.x_tilde_zero] using hΔ) hc hη
+
+/-- **Delay-independent convergence in expectation for homogeneous Clipped ASGD (general
+$\tilde{x}_0$)** when `base.IsHomogeneous` holds and
+$\mathbb{E}[f(\tilde{x}_0)] - f^\star \leq \Delta$. -/
+theorem expectation_convergence_homogeneous_of_x_tilde
+    {Ω E : Type*} [mΩ : MeasurableSpace Ω]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {n τ_C : ℕ} (base : ClippedASGDBase Ω E n τ_C) (hhom : base.IsHomogeneous)
+    {Δ ε : ℝ} (hΔ_nn : 0 ≤ Δ) (hε : ε ∈ Set.Ioo (0 : ℝ) 1)
+    (hΔ : (∫ ω, base.f (base.xTilde 0 ω) ∂base.μ) - base.fStar ≤ Δ)
+    (hc : base.c = expectationClipRadius base.θ base.σ 0 ε)
+    (hη : base.η = expectationStepSize base.θ base.σ 0 base.L base.c ε τ_C) :
+    let L_log := expectationLogFactor base.θ base.σ 0 ε
+    let T := expectationHorizon Δ base.η ε
+    0 < T ∧
+      (T : ℝ) ≤ 2 + expectationComplexityConst base.θ *
+        ((base.σ ^ 2 * L_log ^ (2 * base.θ) * base.L * Δ) / ε ^ 4 +
+          (base.σ * L_log ^ base.θ * (τ_C : ℝ) * base.L * Δ) / ε ^ 3 +
+          ((τ_C : ℝ) * base.L * Δ) / ε ^ 2) ∧
+      (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖base.gradF (base.x t ω)‖ ∂base.μ ≤ ε := by
+  have hζ0 : base.ζ = 0 := (base.isHomogeneous_iff.mp hhom).1
+  have hhet := expectation_convergence_heterogeneous_of_x_tilde base hΔ_nn hε hΔ
+    (by rw [hζ0]; exact hc) (by rw [hζ0]; exact hη)
+  dsimp only at hhet ⊢
+  rcases hhet with ⟨hT_pos, hT_le, hconv⟩
+  rw [hζ0] at hT_le
+  refine ⟨hT_pos, hT_le.trans_eq (by ring), hconv⟩
 
 /-- **Delay-independent convergence in expectation for homogeneous Clipped ASGD**:
 when `run.IsHomogeneous` holds ($\zeta = 0$ and $\nabla f_i = \nabla f$ for all workers), choosing
@@ -1134,7 +1326,7 @@ theorem expectation_convergence_homogeneous
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     {n τ_C : ℕ} (run : ClippedASGDRun Ω E n τ_C) (hhom : run.IsHomogeneous)
     {Δ ε : ℝ} (hΔ_nn : 0 ≤ Δ) (hε : ε ∈ Set.Ioo (0 : ℝ) 1)
-    (hΔ : (∫ ω, run.f (run.x 0 ω) ∂run.μ) - run.f_star ≤ Δ)
+    (hΔ : (∫ ω, run.f (run.x 0 ω) ∂run.μ) - run.fStar ≤ Δ)
     (hc : run.c = expectationClipRadius run.θ run.σ 0 ε)
     (hη : run.η = expectationStepSize run.θ run.σ 0 run.L run.c ε τ_C) :
     let L_log := expectationLogFactor run.θ run.σ 0 ε
@@ -1144,14 +1336,10 @@ theorem expectation_convergence_homogeneous
         ((run.σ ^ 2 * L_log ^ (2 * run.θ) * run.L * Δ) / ε ^ 4 +
           (run.σ * L_log ^ run.θ * (τ_C : ℝ) * run.L * Δ) / ε ^ 3 +
           ((τ_C : ℝ) * run.L * Δ) / ε ^ 2) ∧
-      (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖run.grad_f (run.x t ω)‖ ∂run.μ ≤ ε := by
-  have hζ0 : run.ζ = 0 := (run.isHomogeneous_iff.mp hhom).1
-  have hhet := expectation_convergence_heterogeneous run hΔ_nn hε hΔ
-    (by rw [hζ0]; exact hc) (by rw [hζ0]; exact hη)
-  dsimp only at hhet ⊢
-  rcases hhet with ⟨hT_pos, hT_le, hconv⟩
-  rw [hζ0] at hT_le
-  refine ⟨hT_pos, hT_le.trans_eq (by ring), hconv⟩
+      (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖run.gradF (run.x t ω)‖ ∂run.μ ≤ ε :=
+  expectation_convergence_homogeneous_of_x_tilde run.toClippedASGDBase
+    (run.toClippedASGDBase.isHomogeneous_iff.mpr (run.isHomogeneous_iff.mp hhom)) hΔ_nn hε
+    (by simpa only [run.x_tilde_zero] using hΔ) hc hη
 
 /-! ### Section 5: Wall-Clock Time Complexity under Fixed Worker Computation Times -/
 
@@ -1163,6 +1351,7 @@ $$\left(\sum_{i \in \mathcal{C}} \frac{1}{s_i}\right)^{-1}
   + \frac{|\mathcal{C}| L \Delta}{\epsilon^2}\right)\right)$$
 for homogeneous Clipped ASGD over an active worker set $\mathcal{C}$ with per-gradient computation
 time bounds $s_i > 0$. -/
+@[nolint defsWithUnderscore]
 def harmonicWallClockBound {n : ℕ} (s : Fin n → ℝ) (C : Finset (Fin n))
     (θ σ L Δ ε : ℝ) : ℝ :=
   let L_log := expectationLogFactor θ σ 0 ε
@@ -1183,7 +1372,6 @@ theorem harmonicWallClockBound_def {n : ℕ} :
             ((#C : ℝ) * L * Δ) / ε ^ 2)) := by rfl
 
 /-- Pointwise evaluation formula for `harmonicWallClockBound`. -/
-@[simp, grind =]
 theorem harmonicWallClockBound_apply {n : ℕ} (s : Fin n → ℝ) (C : Finset (Fin n))
     (θ σ L Δ ε : ℝ) :
     harmonicWallClockBound s C θ σ L Δ ε =
@@ -1241,12 +1429,12 @@ theorem expectation_wall_clock_convergence_homogeneous
     {s : Fin n → ℝ} {C : Finset (Fin n)}
     (hne : C.Nonempty) (hs_pos : ∀ i ∈ C, 0 < s i) (hcard : #C = τ_C)
     {Δ ε : ℝ} (hΔ_nn : 0 ≤ Δ) (hε : ε ∈ Set.Ioo (0 : ℝ) 1)
-    (hΔ : (∫ ω, run.f (run.x 0 ω) ∂run.μ) - run.f_star ≤ Δ)
+    (hΔ : (∫ ω, run.f (run.x 0 ω) ∂run.μ) - run.fStar ≤ Δ)
     (hc : run.c = expectationClipRadius run.θ run.σ 0 ε)
     (hη : run.η = expectationStepSize run.θ run.σ 0 run.L run.c ε τ_C) :
     let T := expectationHorizon Δ run.η ε
     0 < T ∧
-      (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖run.grad_f (run.x t ω)‖ ∂run.μ ≤ ε ∧
+      (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∫ ω, ‖run.gradF (run.x t ω)‖ ∂run.μ ≤ ε ∧
       harmonicStepTime s C * (T : ℝ) ≤
         harmonicWallClockBound s C run.θ run.σ run.L Δ ε ∧
       harmonicStepTime s C * (T : ℝ) ≤ minibatchStepTime s C hne * (T : ℝ) := by
@@ -1269,12 +1457,17 @@ nonempty worker subsets, strictly dominating or matching full concurrency $\math
 \mathrm{Finset.univ}$ as well as every partial-concurrency pool. -/
 theorem exists_optimal_worker_subset_wallClockBound
     {n : ℕ} (hn : 0 < n) {s : Fin n → ℝ} (hs_pos : ∀ i : Fin n, 0 < s i)
-    (θ σ L Δ ε : ℝ) :
+    {θ σ L Δ ε : ℝ} (hθ : 0 < θ) (hσ : 0 < σ) (hL : 0 < L)
+    (hΔ : 0 ≤ Δ) (hε : ε ∈ Set.Ioo (0 : ℝ) 1) :
     ∃ C_opt : Finset (Fin n),
       C_opt.Nonempty ∧
       0 < harmonicStepTime s C_opt ∧
-      ∀ (C : Finset (Fin n)), C.Nonempty →
-        harmonicWallClockBound s C_opt θ σ L Δ ε ≤ harmonicWallClockBound s C θ σ L Δ ε := by
+      (∀ (C : Finset (Fin n)), C.Nonempty →
+        harmonicWallClockBound s C_opt θ σ L Δ ε ≤ harmonicWallClockBound s C θ σ L Δ ε) ∧
+      harmonicStepTime s C_opt *
+          (expectationHorizon Δ
+            (expectationStepSize θ σ 0 L (expectationClipRadius θ σ 0 ε) ε #C_opt) ε : ℝ) ≤
+        harmonicWallClockBound s C_opt θ σ L Δ ε := by
   let pool : Finset (Finset (Fin n)) := Finset.univ.filter fun C ↦ C.Nonempty
   have huniv_ne : (Finset.univ : Finset (Fin n)).Nonempty :=
     Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩
@@ -1283,8 +1476,10 @@ theorem exists_optimal_worker_subset_wallClockBound
   obtain ⟨C_opt, hC_mem, hC_min⟩ :=
     Finset.exists_min_image pool (fun C ↦ harmonicWallClockBound s C θ σ L Δ ε) hpool_ne
   have hC_ne : C_opt.Nonempty := (Finset.mem_filter.mp hC_mem).2
-  refine ⟨C_opt, hC_ne, harmonicStepTime_pos hC_ne (fun i _ ↦ hs_pos i), fun C hne ↦ ?_⟩
-  exact hC_min C (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hne⟩)
+  refine ⟨C_opt, hC_ne, harmonicStepTime_pos hC_ne (fun i _ ↦ hs_pos i),
+    fun C hne ↦ hC_min C (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hne⟩), ?_⟩
+  exact (harmonicStepTime_mul_expectationHorizon_le hC_ne (fun i _ ↦ hs_pos i) rfl
+    hθ hσ hL hΔ hε).1
 
 end Papers.arxiv_2606_13287
 

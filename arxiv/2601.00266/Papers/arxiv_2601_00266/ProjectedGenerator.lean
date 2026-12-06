@@ -39,13 +39,13 @@ Formalization of `arXiv:2601.00266v3` (`main_v8.tex`, Sec. III.B, Sec. III.B.3, 
 
 ## Source correspondence
 `main_v8.tex` (`arXiv:2601.00266v3`):
-* Sec. III.B `\label{thm:2kgenerator}` (`\label{eq:avg_td_2kgenerator_scrooge}`, lines 469–478,
+* Sec. III.B Theorem 2 (Eq. (17), lines 469–478,
   where v3 restored `D_A ‖σ‖₂²` in `O(√(D_A^k (ε + ‖σ‖₂ + D_A ‖σ‖₂²)))`).
 * Sec. III.B.3 (canonical thermal pure quantum ensemble, lines 526–541).
-* App. D `\label{thm:projens_approxScrooge}` (lines 1802–1839, where v3 fixed the variance
+* App. D Theorem 6 (lines 1802–1839, where v3 fixed the variance
   factor to `(k^{k+2} D_A^{k-1} / D_B)(1 + (4^k / k^2) D_A^2 D_B ‖σ‖₂²)` and restored `Real.sqrt`
   on `(D ‖σ‖₂² - 1) / (D + 1)`).
-* App. D `\label{thm:2ktok_scrooge_app}` (`\label{eq:gen_scrooge_proj_errorbound}`, lines
+* App. D Theorem 7 (Eq. (157), lines
   1841–1944, where v3 fixed the variance factor to `(k^{k+2} D_A^{k-1} / D_B)(1 + (4^k / k^2)
   D_A^2 D_B ‖σ‖₂² + D ε / k^2 + (4^k / k) D ‖σ‖₂)`, giving `O(4^k k^k D_A^{k+1} ‖σ‖₂² + ...)`).
 -/
@@ -171,7 +171,7 @@ fixed the variance factor to `(k^{k+2} D_A^{k-1} / D_B)(1 + (4^k / k^2) D_A^2 D_
 restored `Real.sqrt` on `(D ‖σ‖₂² - 1) / (D + 1)`). -/
 theorem projens_approxScrooge_repaired {dA dB : Type*} [Fintype dA] [DecidableEq dA] [Nonempty dA]
     [Fintype dB] [DecidableEq dB] [Nonempty dB] {σ : Matrix (dA × dB) (dA × dB) ℂ}
-    (hσ : σ.IsDensityMatrix) (hq : ∀ z : dB, 0 < (σ.partialTraceLeft z z).re) {k : ℕ}
+    (hσ : σ.IsDensityMatrix) {k : ℕ}
     (hk : 1 ≤ k) (hsmall : ∀ z : dB, 4 * (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ≤ 1) :
     ∫ φ : sphere (0 : EuclideanSpace ℂ (dA × dB)) 1,
         traceNorm (projectedMoment (scroogeStateUnit σ φ) k - generalizedScroogeMoment σ k)
@@ -196,7 +196,7 @@ theorem projens_approxScrooge_repaired {dA dB : Type*} [Fintype dA] [DecidableEq
   have hM := traceNorm_generalizedScroogeMoment_le_one hσ k
   have hs_nn : 0 ≤ Real.sqrt (((Fintype.card (dA × dB) : ℝ) * hsNorm σ ^ 2 - 1) /
       ((Fintype.card (dA × dB) : ℝ) + 1)) := Real.sqrt_nonneg _
-  rw [hint_eq]; nlinarith [projens_approxScrooge_unnormalized_bound hσ hq hk hsmall]
+  rw [hint_eq]; nlinarith [projens_approxScrooge_unnormalized_bound hσ hk hsmall]
 
 /-! ### 3. Approximate Scrooge `2k`-design projected ensembles -/
 
@@ -426,18 +426,22 @@ private lemma isRelativeOperatorApprox_unnormScroogeGen_of_le {Ω dA dB : Type*}
   exact hl_sc.trans hl_un (posSemidef_unnormalizedScroogeMoment σ l) hε_nn hε'_nn
 
 private lemma symSubspaceDim_dA_bounds {dA dB : Type*} [Fintype dA] [DecidableEq dA] [Nonempty dA]
-    [Fintype dB] [Nonempty dB] {σ : Matrix (dA × dB) (dA × dB) ℂ} (hσ : σ.IsDensityMatrix)
-    (hq : ∀ z : dB, 0 < (σ.partialTraceLeft z z).re) {k : ℕ} (hk : 1 ≤ k)
+    [Fintype dB] {σ : Matrix (dA × dB) (dA × dB) ℂ} (hσ : σ.IsDensityMatrix)
+    {k : ℕ} (hk : 1 ≤ k)
     (hsmall : ∀ z : dB, 4 * (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ≤ 1) :
     (k.factorial * Matrix.symSubspaceDim (Fintype.card dA) k : ℝ) / (Fintype.card dA : ℝ) ^ k ≤
         1 + (k : ℝ) ^ 2 / (Fintype.card dA : ℝ) ∧
       (Matrix.symSubspaceDim (Fintype.card dA) k : ℝ) ≤
         2 * (Fintype.card dA : ℝ) ^ k / (k.factorial : ℝ) := by
-  obtain ⟨b₀⟩ := ‹Nonempty dB›
+  have hb0 : ∃ z : dB, 0 < (σ.partialTraceLeft z z).re := by
+    by_contra! hle
+    have h0 : ∑ z : dB, (σ.partialTraceLeft z z).re ≤ 0 := Finset.sum_nonpos fun z _ ↦ hle z
+    linarith [sum_partialTraceLeft_re hσ]
+  obtain ⟨b₀, hb₀⟩ := hb0
   have hD : (0 : ℝ) < (Fintype.card dA : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
   have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
   have h1d := one_le_card_mul_hsNorm_sq
-    (isDensityMatrix_normalizedCondMixedBlock hσ.posSemidef (hq b₀))
+    (isDensityMatrix_normalizedCondMixedBlock hσ.posSemidef hb₀)
   have hkh : (k : ℝ) * hsNorm (normalizedCondMixedBlock σ b₀) ≤ 1 / 4 := by
     nlinarith [hsmall b₀, hsNorm_nonneg (normalizedCondMixedBlock σ b₀)]
   have hkh_sq := (pow_le_pow_left₀ (mul_nonneg (Nat.cast_nonneg _)
@@ -472,7 +476,7 @@ private lemma symSubspaceDim_dA_bounds {dA dB : Type*} [Fintype dA] [DecidableEq
 private lemma traceNorm_proxyMean_sub_generalized_le {dA dB : Type*} [Fintype dA] [DecidableEq dA]
     [Nonempty dA] [Fintype dB] [DecidableEq dB] [Nonempty dB]
     {σ : Matrix (dA × dB) (dA × dB) ℂ} (hσ : σ.IsDensityMatrix)
-    (hq : ∀ z : dB, 0 < (σ.partialTraceLeft z z).re) {k : ℕ} (hk : 1 ≤ k)
+    {k : ℕ} (hk : 1 ≤ k)
     (hsmall : ∀ z : dB, 4 * (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ≤ 1) :
     traceNorm (unnormScroogeProxyMean σ k - generalizedScroogeMoment σ k) ≤
       (5 / 2 : ℝ) * (k : ℝ) * ∑ z : dB,
@@ -482,6 +486,7 @@ private lemma traceNorm_proxyMean_sub_generalized_le {dA dB : Type*} [Fintype dA
   let Stilde : Matrix (Fin k → dA) (Fin k → dA) ℂ :=
     ∑ z : dB, σ.partialTraceLeft z z • unnormalizedScroogeMoment (normalizedCondMixedBlock σ z) k
   have hsum_q : ∑ z : dB, q z = 1 := sum_partialTraceLeft_re hσ
+  have hq_nn (z : dB) : 0 ≤ q z := (partialTraceLeft_diag_nonneg hσ.posSemidef z).1
   have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
   have hStS : traceNorm (Stilde - S) ≤
       2 * (k : ℝ) * ∑ z : dB, q z * hsNorm (normalizedCondMixedBlock σ z) := by
@@ -493,21 +498,23 @@ private lemma traceNorm_proxyMean_sub_generalized_le {dA dB : Type*} [Fintype dA
         Complex.ext rfl (partialTraceLeft_diag_nonneg hσ.posSemidef z).2, smul_sub],
       Finset.mul_sum]
     refine (traceNorm_sum_le _ _).trans (Finset.sum_le_sum fun z _ ↦ ?_)
-    rw [traceNorm_smul, Complex.norm_real, Real.norm_of_nonneg (hq z).le, traceNorm_sub_comm]
-    nlinarith [hq z, traceNorm_scroogeMoment_sub_unnormalized_le
-      (isDensityMatrix_normalizedCondMixedBlock hσ.posSemidef (hq z)) (hsmall z)]
+    rcases eq_or_lt_of_le (hq_nn z) with hz0 | hzpos
+    · rw [← hz0, Complex.ofReal_zero, zero_smul, traceNorm_zero, zero_mul, mul_zero]
+    · rw [traceNorm_smul, Complex.norm_real, Real.norm_of_nonneg hzpos.le, traceNorm_sub_comm]
+      nlinarith [hzpos, traceNorm_scroogeMoment_sub_unnormalized_le
+        (isDensityMatrix_normalizedCondMixedBlock hσ.posSemidef hzpos) (hsmall z)]
   have hSt_tn : traceNorm Stilde ≤ 2 := by
     have hsum_sm : 2 * (k : ℝ) * ∑ z : dB, q z * hsNorm (normalizedCondMixedBlock σ z) ≤ 1 := by
       rw [Finset.mul_sum]
       refine (Finset.sum_le_sum (g := fun z ↦ q z) fun z _ ↦ ?_).trans_eq hsum_q
-      nlinarith [hk1, hq z, hsmall z, hsNorm_nonneg (normalizedCondMixedBlock σ z)]
+      nlinarith [hk1, hq_nn z, hsmall z, hsNorm_nonneg (normalizedCondMixedBlock σ z)]
     have := traceNorm_add_le (Stilde - S) S
     rw [sub_add_cancel, traceNorm_generalizedScroogeMoment hσ k] at this; linarith
   let c : ℝ := (Fintype.card dB : ℝ) ^ k * (Matrix.symSubspaceDim (Fintype.card dA) k : ℝ) /
     (Matrix.symSubspaceDim (Fintype.card (dA × dB)) k : ℝ)
   have hM_c : M - Stilde = ((c - 1 : ℝ) : ℂ) • Stilde := by
     change unnormScroogeProxyMean σ k - Stilde = _
-    rw [unnormScroogeProxyMean_eq hσ.posSemidef hq k, Complex.ofReal_sub, Complex.ofReal_one,
+    rw [unnormScroogeProxyMean_eq hσ.posSemidef k, Complex.ofReal_sub, Complex.ofReal_one,
       sub_smul, one_smul]; congr 2; simp [c]
   have hden : (0 : ℝ) < (k.factorial * Matrix.symSubspaceDim (Fintype.card (dA × dB)) k : ℝ) :=
     mul_pos (Nat.cast_pos.mpr (Nat.factorial_pos k))
@@ -536,14 +543,14 @@ private lemma traceNorm_proxyMean_sub_generalized_le {dA dB : Type*} [Fintype dA
       dsimp only [c]; rw [Fintype.card_prod, Nat.cast_mul, mul_pow]
       field_simp [Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k), pow_ne_zero k hD.ne']
     have := hc_prod ▸ mul_le_of_le_one_left (by positivity) hfac
-    linarith [(symSubspaceDim_dA_bounds hσ hq hk hsmall).1]
+    linarith [(symSubspaceDim_dA_bounds hσ hk hsmall).1]
   have hk2_le : (k : ℝ) ^ 2 / (Fintype.card dA : ℝ) ≤
       (1 / 4 : ℝ) * (k : ℝ) * ∑ z : dB, q z * hsNorm (normalizedCondMixedBlock σ z) := by
-    have hz_pt (z : dB) : (k : ℝ) ^ 2 / (Fintype.card dA : ℝ) ≤
+    have hz_pt (z : dB) (hzpos : 0 < q z) : (k : ℝ) ^ 2 / (Fintype.card dA : ℝ) ≤
         (1 / 4 : ℝ) * (k : ℝ) * hsNorm (normalizedCondMixedBlock σ z) := by
       rw [div_le_iff₀ hD]
       have h1d := one_le_card_mul_hsNorm_sq
-        (isDensityMatrix_normalizedCondMixedBlock hσ.posSemidef (hq z))
+        (isDensityMatrix_normalizedCondMixedBlock hσ.posSemidef hzpos)
       have hk_hs : (k : ℝ) * hsNorm (normalizedCondMixedBlock σ z) ≤ 1 / 4 := by
         nlinarith [hsmall z, hsNorm_nonneg (normalizedCondMixedBlock σ z)]
       have hsq_z : (k : ℝ) ^ 2 ≤ (Fintype.card dA : ℝ) *
@@ -561,13 +568,16 @@ private lemma traceNorm_proxyMean_sub_generalized_le {dA dB : Type*} [Fintype dA
         = ∑ z : dB, q z * ((k : ℝ) ^ 2 / (Fintype.card dA : ℝ)) := by
           rw [← Finset.sum_mul, hsum_q, one_mul]
       _ ≤ ∑ z : dB, q z * ((1 / 4 : ℝ) * (k : ℝ) * hsNorm (normalizedCondMixedBlock σ z)) :=
-          Finset.sum_le_sum fun z _ ↦ mul_le_mul_of_nonneg_left (hz_pt z) (hq z).le
+          Finset.sum_le_sum fun z _ ↦ by
+            rcases eq_or_lt_of_le (hq_nn z) with hz0 | hzpos
+            · simp [← hz0]
+            · exact mul_le_mul_of_nonneg_left (hz_pt z hzpos) hzpos.le
       _ = _ := by rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
   have hMSt : traceNorm (M - Stilde) ≤
       (1 / 2 : ℝ) * (k : ℝ) * ∑ z : dB, q z * hsNorm (normalizedCondMixedBlock σ z) := by
     rw [hM_c, traceNorm_smul, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
     nlinarith [traceNorm_nonneg Stilde, Finset.sum_nonneg fun z (_ : z ∈ Finset.univ) ↦
-      mul_nonneg (hq z).le (hsNorm_nonneg (normalizedCondMixedBlock σ z))]
+      mul_nonneg (hq_nn z) (hsNorm_nonneg (normalizedCondMixedBlock σ z))]
   linarith [traceNorm_sub_le M Stilde S]
 
 section Bipartite2k
@@ -576,7 +586,7 @@ variable {Ω dA dB : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {Ψ : Ω → dA × dB → ℂ} {σ : Matrix (dA × dB) (dA × dB) ℂ}
 
 private lemma projens_2ktok_ym_sq_le {k : ℕ} {ε'' : ℝ} (hk : 1 ≤ k) (hε'' : 0 ≤ ε'')
-    (hσ : σ.IsDensityMatrix) (hq : ∀ z : dB, 0 < (σ.partialTraceLeft z z).re)
+    (hσ : σ.IsDensityMatrix)
     (hsmall_cond : ∀ z : dB, 4 * (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ≤ 1)
     (hΨ_norm : ∀ ω, ∑ p, ‖Ψ ω p‖ ^ 2 = 1) (hΨ_meas : ∀ p, Measurable (fun ω ↦ Ψ ω p))
     (hrel : ∀ l ≤ 2 * k, IsRelativeOperatorApprox (ensembleMoment μ Ψ l)
@@ -596,38 +606,43 @@ private lemma projens_2ktok_ym_sq_le {k : ℕ} {ε'' : ℝ} (hk : 1 ≤ k) (hε'
   let Ψ₁ : sphere (0 : EuclideanSpace ℂ (dA × dB)) 1 → dA × dB → ℂ :=
     fun φ ↦ unnormScroogeGen σ φ.val.ofLp
   let q z := (σ.partialTraceLeft z z).re; let M := unnormScroogeProxyMean σ k
+  have hq_nn (z : dB) : 0 ≤ q z := (partialTraceLeft_diag_nonneg hσ.posSemidef z).1
   set DA : ℝ := (Fintype.card dA : ℝ); set DB : ℝ := (Fintype.card dB : ℝ)
   set D : ℝ := (Fintype.card (dA × dB) : ℝ)
   set DAk : ℝ := (Matrix.symSubspaceDim (Fintype.card dA) k : ℝ)
   have hDA_pos : 0 < DA := Nat.cast_pos.mpr Fintype.card_pos
   have hDB_pos : 0 < DB := Nat.cast_pos.mpr Fintype.card_pos
   have hdiff := (abs_sub_le_iff.mp (projens_relerrorgens_bound (q := q) (M := M)
-    (fun z ↦ (hq z).le) (posSemidef_unnormScroogeProxyMean hσ.posSemidef k)
+    hq_nn (posSemidef_unnormScroogeProxyMean hσ.posSemidef k)
     (hrel k (by omega)) (hrel (2 * k) le_rfl)
     (integrable_unnormScroogeGen_tensorPower σ k) (integrable_tensorPower_of_unit hΨ_norm hΨ_meas k)
     (integrable_unnormScroogeGen_tensorPower σ (2 * k))
     (integrable_tensorPower_of_unit hΨ_norm hΨ_meas (2 * k)))).2
   have hvar :=
-    integral_hsNorm_unnormalizedProjectedMoment_sub_proxyMean_sq_le_hsNorm hσ.posSemidef hq k
-  have htr_le := integral_unnormScrooge_trace_proxy_mul_mean_le_factorial_sq hσ hq k
-  have hsum_le := integral_unnormScrooge_sq_sum_weighted_prob_pow_le hσ hq k hsmall_cond
+    integral_hsNorm_unnormalizedProjectedMoment_sub_proxyMean_sq_le_hsNorm hσ.posSemidef k
+  have htr_le := integral_unnormScrooge_trace_proxy_mul_mean_le_factorial_sq hσ k
+  have hsum_le := integral_unnormScrooge_sq_sum_weighted_prob_pow_le hσ k hsmall_cond
   have hsum_le2 : 1 + 4 * (k : ℝ) ^ 2 * ∑ z : dB, q z * hsNorm (normalizedCondMixedBlock σ z) ^ 2 ≤
       2 * (k.factorial : ℝ) ^ 2 := by
     have hsum_b : ∑ z : dB, q z * hsNorm (normalizedCondMixedBlock σ z) ^ 2 ≤
         1 / (4 * (k : ℝ) ^ 2) := by
-      refine (Finset.sum_le_sum fun z _ ↦ mul_le_mul_of_nonneg_left ?_ (hq z).le).trans_eq
+      refine (Finset.sum_le_sum fun z _ ↦ ?_).trans_eq
         (by rw [← Finset.sum_mul, sum_partialTraceLeft_re hσ, one_mul])
-      have hhz : hsNorm (normalizedCondMixedBlock σ z) ≤ 1 / (4 * (k : ℝ) ^ 2) := by
-        rw [le_div_iff₀ (by positivity)]; linarith [hsmall_cond z]
-      nlinarith [hsNorm_le_one_of_isDensityMatrix
-        (isDensityMatrix_normalizedCondMixedBlock hσ.posSemidef (hq z)),
-        hsNorm_nonneg (normalizedCondMixedBlock σ z)]
+      rcases eq_or_lt_of_le (hq_nn z) with hz0 | hzpos
+      · have hz0' : (σ.partialTraceLeft z z).re = 0 := hz0.symm
+        rw [show q z = 0 from hz0', hz0', zero_mul, zero_mul]
+      · refine mul_le_mul_of_nonneg_left ?_ hzpos.le
+        have hhz : hsNorm (normalizedCondMixedBlock σ z) ≤ 1 / (4 * (k : ℝ) ^ 2) := by
+          rw [le_div_iff₀ (by positivity)]; linarith [hsmall_cond z]
+        nlinarith [hsNorm_le_one_of_isDensityMatrix
+          (isDensityMatrix_normalizedCondMixedBlock hσ.posSemidef hzpos),
+          hsNorm_nonneg (normalizedCondMixedBlock σ z)]
     have : 4 * (k : ℝ) ^ 2 * (1 / (4 * (k : ℝ) ^ 2)) = 1 := by field_simp
     have hkfac1 : (1 : ℝ) ≤ (k.factorial : ℝ) := by
       exact_mod_cast Nat.succ_le_of_lt (Nat.factorial_pos k)
     nlinarith [mul_le_mul_of_nonneg_left hsum_b (by positivity : 0 ≤ 4 * (k : ℝ) ^ 2)]
   have hDAk_le : DAk ≤ 2 * DA ^ k / (k.factorial : ℝ) :=
-    (symSubspaceDim_dA_bounds hσ hq hk hsmall_cond).2
+    (symSubspaceDim_dA_bounds hσ hk hsmall_cond).2
   have hvar2 : ∫ φ, hsNorm (unnormalizedProjectedMoment q (Ψ₁ φ) k - M) ^ 2 ∂μS ≤
       (4 : ℝ) ^ k * (k.factorial : ℝ) * (k : ℝ) ^ k * DA * hsNorm σ ^ 2 :=
     hvar.trans <| mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by
@@ -699,12 +714,13 @@ private lemma projens_2ktok_ym_sq_le {k : ℕ} {ε'' : ℝ} (hk : 1 ≤ k) (hε'
   rw [mul_add] at hcomb; linarith
 
 private lemma projens_2ktok_py_z_le {k : ℕ} {ε'' : ℝ} (hk : 1 ≤ k) (hε'' : 0 ≤ ε'')
-    (hσ : σ.IsDensityMatrix) (hq : ∀ z : dB, 0 < (σ.partialTraceLeft z z).re)
+    (hσ : σ.IsDensityMatrix)
     (hsmall_cond : ∀ z : dB, 4 * (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ≤ 1)
     (hΨ_norm : ∀ ω, ∑ p, ‖Ψ ω p‖ ^ 2 = 1) (hΨ_meas : ∀ p, Measurable (fun ω ↦ Ψ ω p))
     (hrel : ∀ l ≤ 2 * k, IsRelativeOperatorApprox (ensembleMoment μ Ψ l)
       (ensembleMoment (uniformSphereMeasure (EuclideanSpace ℂ (dA × dB)))
-        (fun φ ↦ unnormScroogeGen σ φ.val.ofLp) l) ε'') (z : dB) :
+        (fun φ ↦ unnormScroogeGen σ φ.val.ofLp) l) ε'')
+    (z : dB) (hqz : 0 < (σ.partialTraceLeft z z).re) :
     Real.sqrt (∫ ω, projOutcomeProb (Ψ ω) z ^ 2 ∂μ) *
       Real.sqrt (1 - 2 / (σ.partialTraceLeft z z).re ^ (k - 1) *
           (∫ ω, projOutcomeProb (Ψ ω) z ^ (k - 1) ∂μ) +
@@ -719,7 +735,7 @@ private lemma projens_2ktok_py_z_le {k : ℕ} {ε'' : ℝ} (hk : 1 ≤ k) (hε''
   let f (m : ℕ) := ∫ ω, projOutcomeProb (Ψ ω) z ^ m ∂μ
   let g (m : ℕ) := ∫ φ, projOutcomeProb (Ψ₁ φ) z ^ m ∂μS
   set qz : ℝ := (σ.partialTraceLeft z z).re; set h : ℝ := hsNorm (normalizedCondMixedBlock σ z)
-  have hqz : 0 < qz := hq z; have hh_nn : 0 ≤ h := hsNorm_nonneg _
+  have hh_nn : 0 ≤ h := hsNorm_nonneg _
   have hh_le : h ≤ 1 / 4 := by
     have hk1_sq : (1 : ℝ) ≤ (k : ℝ) ^ 2 := by exact_mod_cast Nat.one_le_pow 2 k hk
     nlinarith [hsmall_cond z]
@@ -850,10 +866,9 @@ private lemma projens_2ktok_py_z_le {k : ℕ} {ε'' : ℝ} (hk : 1 ≤ k) (hε''
 
 /-- Projected-ensemble approximation theorem for an approximate Scrooge `2k`-design generator
 (`arXiv:2601.00266v3`, App. D `thm:2ktok_scrooge_app`, `eq:gen_scrooge_proj_errorbound`,
-`main_v8.tex:1841-1944`, where v3 fixed the v1 `D_B` omission and `√(D/k)` typo to
+`main_v8.tex:1841-1944`, where v3 fixed the earlier `D_B` omission and `√(D/k)` typo to
 `(k^{k+2} D_A^{k-1} / D_B)(1 + (4^k / k^2) D_A^2 D_B ‖σ‖₂² + ...)`). -/
 theorem projens_2ktok_scrooge_repaired {k : ℕ} {ε : ℝ} (hk : 1 ≤ k) (hσ : σ.IsDensityMatrix)
-    (hq : ∀ z : dB, 0 < (σ.partialTraceLeft z z).re)
     (hsmall_cond : ∀ z : dB, 4 * (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ≤ 1)
     (hsmall_2k : 20 * ((2 * k - 1 : ℕ) : ℝ) ^ 2 * hsNorm σ ≤ 1)
     (hΨ_norm : ∀ ω, ∑ p : dA × dB, ‖Ψ ω p‖ ^ 2 = 1)
@@ -876,6 +891,7 @@ theorem projens_2ktok_scrooge_repaired {k : ℕ} {ε : ℝ} (hk : 1 ≤ k) (hσ 
   have hε''_nn : 0 ≤ ε'' := mul_nonneg (by positivity) (hsNorm_nonneg σ) |> fun h ↦
     add_nonneg (add_nonneg hε_nn h) (mul_nonneg hε_nn h)
   let q z := (σ.partialTraceLeft z z).re
+  have hq_nn (z : dB) : 0 ≤ q z := (partialTraceLeft_diag_nonneg hσ.posSemidef z).1
   let M := unnormScroogeProxyMean σ k; let S := generalizedScroogeMoment σ k
   let P ω := projectedMoment (Ψ ω) k; let Y ω := unnormalizedProjectedMoment q (Ψ ω) k
   set DAk : ℝ := (Matrix.symSubspaceDim (Fintype.card dA) k : ℝ)
@@ -928,15 +944,46 @@ theorem projens_2ktok_scrooge_repaired {k : ℕ} {ε : ℝ} (hk : 1 ≤ k) (hσ 
       (integral_le_sqrt_integral_sq hint_hs.2.aestronglyMeasurable hint_hs.1) (Real.sqrt_nonneg _)
   have hPY_tot : ∫ ω, traceNorm (P ω - Y ω) ∂μ ≤ (5 / 2 : ℝ) * ∑ z : dB, q z *
       Real.sqrt ((1 + ε'') * (ε'' + (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ^ 2)) := by
-    refine (integral_traceNorm_projectedMoment_sub_unnormalized_le hq hk
+    have hzero (z : dB) (hz0 : q z = 0) : ∀ᵐ ω ∂μ, projOutcomeProb (Ψ ω) z = 0 := by
+      have h2_rel := (isRelativeOperatorApprox_projOutcomeProb_pow (hrel 2 (by omega))
+        (fun I ↦ integrable_unnormScroogeGen_tensorPower σ 2 I I)
+        (fun I ↦ integrable_tensorPower_of_unit hΨ_norm hΨ_meas 2 I I) z).2
+      have hunn_zero : ∀ φ : sphere (0 : EuclideanSpace ℂ (dA × dB)) 1,
+          projOutcomeProb (unnormScroogeGen σ φ.val.ofLp) z ^ 2 = 0 := fun φ ↦ by
+        rw [projOutcomeProb_unnormScroogeGen_eq_zero hσ.posSemidef hz0, sq, mul_zero]
+      have hint_le : ∫ ω, projOutcomeProb (Ψ ω) z ^ 2 ∂μ ≤ 0 := by
+        calc ∫ ω, projOutcomeProb (Ψ ω) z ^ 2 ∂μ
+            ≤ (1 + ε'') * ∫ φ : sphere (0 : EuclideanSpace ℂ (dA × dB)) 1,
+                projOutcomeProb (unnormScroogeGen σ φ.val.ofLp) z ^ 2
+                ∂uniformSphereMeasure (EuclideanSpace ℂ (dA × dB)) := h2_rel
+          _ = 0 := by simp_rw [hunn_zero]; simp
+      have hint_eq0 : ∫ ω, projOutcomeProb (Ψ ω) z ^ 2 ∂μ = 0 :=
+        le_antisymm hint_le (integral_nonneg fun ω ↦ sq_nonneg _)
+      have hae_sq : ∀ᵐ ω ∂μ, projOutcomeProb (Ψ ω) z ^ 2 = 0 :=
+        (integral_eq_zero_iff_of_nonneg_ae (Filter.Eventually.of_forall fun ω ↦ sq_nonneg _)
+          (integrable_projOutcomeProb_pow_of_unit hΨ_norm hΨ_meas 2 z)).mp hint_eq0
+      filter_upwards [hae_sq] with ω hω
+      exact sq_eq_zero_iff.mp hω
+    refine (integral_traceNorm_projectedMoment_sub_unnormalized_le_of_nonneg hq_nn hk hzero
       hint_PY.aestronglyMeasurable (integrable_projOutcomeProb_pow_of_unit hΨ_norm hΨ_meas 2)
-      (integrable_projOutcomeProb_pow_of_unit hΨ_norm hΨ_meas (2 * k - 2))).trans
-      ((Finset.sum_le_sum fun z _ ↦ projens_2ktok_py_z_le hk hε''_nn hσ hq hsmall_cond hΨ_norm
-        hΨ_meas hrel z).trans ?_)
-    rw [Finset.mul_sum]; exact le_of_eq (Finset.sum_congr rfl fun _ _ ↦ by ring)
+      (integrable_projOutcomeProb_pow_of_unit hΨ_norm hΨ_meas (2 * k - 2))).trans ?_
+    calc ∑ z ∈ Finset.univ.filter (fun z ↦ 0 < q z),
+          Real.sqrt (∫ ω, projOutcomeProb (Ψ ω) z ^ 2 ∂μ) *
+            Real.sqrt (1 - 2 / q z ^ (k - 1) * (∫ ω, projOutcomeProb (Ψ ω) z ^ (k - 1) ∂μ) +
+              1 / q z ^ (2 * k - 2) * (∫ ω, projOutcomeProb (Ψ ω) z ^ (2 * k - 2) ∂μ))
+        ≤ ∑ z ∈ Finset.univ.filter (fun z ↦ 0 < q z), (5 / 2 : ℝ) * q z * Real.sqrt
+            ((1 + ε'') * (ε'' + (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ^ 2)) :=
+          Finset.sum_le_sum fun z hz ↦
+            projens_2ktok_py_z_le hk hε''_nn hσ hsmall_cond hΨ_norm hΨ_meas hrel z
+              (Finset.mem_filter.mp hz).2
+      _ ≤ ∑ z : dB, (5 / 2 : ℝ) * q z * Real.sqrt
+            ((1 + ε'') * (ε'' + (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ^ 2)) :=
+          Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun z _ _ ↦
+            mul_nonneg (mul_nonneg (by norm_num) (hq_nn z)) (Real.sqrt_nonneg _)
+      _ = _ := by rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
   have hMS_tot : traceNorm (M - S) ≤ (5 / 2 : ℝ) * ∑ z : dB, q z *
       Real.sqrt ((1 + ε'') * (ε'' + (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ^ 2)) := by
-    refine (traceNorm_proxyMean_sub_generalized_le hσ hq hk hsmall_cond).trans ?_
+    refine (traceNorm_proxyMean_sub_generalized_le hσ hk hsmall_cond).trans ?_
     rw [Finset.mul_sum, Finset.mul_sum]; refine Finset.sum_le_sum fun z _ ↦ ?_
     have h1 : (k : ℝ) * hsNorm (normalizedCondMixedBlock σ z) ≤ Real.sqrt
         ((1 + ε'') * (ε'' + (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ^ 2)) := by
@@ -945,16 +992,15 @@ theorem projens_2ktok_scrooge_repaired {k : ℕ} {ε : ℝ} (hk : 1 ≤ k) (hσ 
       have hsq : ((k : ℝ) * hsNorm (normalizedCondMixedBlock σ z)) ^ 2 =
           (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ^ 2 := by ring
       nlinarith [sq_nonneg (hsNorm (normalizedCondMixedBlock σ z))]
-    nlinarith [hq z]
+    nlinarith [hq_nn z]
   linarith [hYM_tr.trans (Real.sqrt_le_sqrt
-    (projens_2ktok_ym_sq_le hk hε''_nn hσ hq hsmall_cond hΨ_norm hΨ_meas hrel))]
+    (projens_2ktok_ym_sq_le hk hε''_nn hσ hsmall_cond hΨ_norm hΨ_meas hrel))]
 
 /-- Clean Sec. III.B `thm:2kgenerator` projected-ensemble bound under
 `6 · 4^{2k} · (2k) · ‖σ‖₂ ≤ 1` (`arXiv:2601.00266v3`, Sec. III.B
 `eq:avg_td_2kgenerator_scrooge`, `main_v8.tex:469-478` and lines 1936–1944, where v3 fixed
-the v1 `D_A ‖σ‖₂²` omission). -/
+the earlier `D_A ‖σ‖₂²` omission). -/
 theorem projectedGenerator_2kdesign_bound {k : ℕ} {ε : ℝ} (hk : 1 ≤ k) (hσ : σ.IsDensityMatrix)
-    (hq : ∀ z : dB, 0 < (σ.partialTraceLeft z z).re)
     (hsmall_cond : ∀ z : dB, 4 * (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ≤ 1)
     (hsmall : 6 * (4 : ℝ) ^ (2 * k) * ((2 * k : ℕ) : ℝ) * hsNorm σ ≤ 1)
     (hΨ_norm : ∀ ω, ∑ p : dA × dB, ‖Ψ ω p‖ ^ 2 = 1)
@@ -998,7 +1044,7 @@ theorem projectedGenerator_2kdesign_bound {k : ℕ} {ε : ℝ} (hk : 1 ≤ k) (h
     rw [Fintype.card_prod, Nat.cast_mul]
     field_simp [(Nat.cast_pos (α := ℝ)).mpr (Fintype.card_pos (α := dB)) |>.ne']
     rw [← hDA_k]; ring
-  have hmain := projens_2ktok_scrooge_repaired hk hσ hq hsmall_cond h20 hΨ_norm hΨ_meas h2k
+  have hmain := projens_2ktok_scrooge_repaired hk hσ hsmall_cond h20 hΨ_norm hΨ_meas h2k
   dsimp only at hmain; rw [mul_assoc (8 * (k.factorial : ℝ)), hD_rew] at hmain
   refine hmain.trans (add_le_add (Real.sqrt_le_sqrt (add_le_add le_rfl ?_)) ?_)
   · have h8 : 8 * ε'' ≤ 12 * (ε + ε') := by linarith
@@ -1023,11 +1069,13 @@ theorem projectedGenerator_2kdesign_bound {k : ℕ} {ε : ℝ} (hk : 1 ≤ k) (h
       have := mul_le_mul_of_nonneg_left hsq (by norm_num : (0 : ℝ) ≤ 5)
       nlinarith [Real.sqrt_nonneg ((1 + ε) * ((3 / 2 : ℝ) * ε + ε' + (k : ℝ) ^ 2 * hz ^ 2))]
     dsimp only [ε'', ε'] at h5sq
-    nlinarith [hq z]
+    have hqz_nn : 0 ≤ (σ.partialTraceLeft z z).re :=
+      (partialTraceLeft_diag_nonneg hσ.posSemidef z).1
+    nlinarith [hqz_nn]
 
 /-- Trace-distance corollary of `projectedGenerator_2kdesign_bound`. -/
 theorem projectedGenerator_2kdesign_traceDist_bound {k : ℕ} {ε : ℝ} (hk : 1 ≤ k)
-    (hσ : σ.IsDensityMatrix) (hq : ∀ z : dB, 0 < (σ.partialTraceLeft z z).re)
+    (hσ : σ.IsDensityMatrix)
     (hsmall_cond : ∀ z : dB, 4 * (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ≤ 1)
     (hsmall : 6 * (4 : ℝ) ^ (2 * k) * ((2 * k : ℕ) : ℝ) * hsNorm σ ≤ 1)
     (hΨ_norm : ∀ ω, ∑ p : dA × dB, ‖Ψ ω p‖ ^ 2 = 1)
@@ -1042,12 +1090,12 @@ theorem projectedGenerator_2kdesign_traceDist_bound {k : ℕ} {ε : ℝ} (hk : 1
       7 * ∑ z : dB, (σ.partialTraceLeft z z).re * Real.sqrt ((1 + ε) *
         ((3 / 2 : ℝ) * ε + ε' + (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ^ 2))) := by
   simp_rw [traceDist_def, integral_const_mul]
-  exact mul_le_mul_of_nonneg_left (projectedGenerator_2kdesign_bound hk hσ hq hsmall_cond hsmall
+  exact mul_le_mul_of_nonneg_left (projectedGenerator_2kdesign_bound hk hσ hsmall_cond hsmall
     hΨ_norm hΨ_meas h2k) (by positivity)
 
 /-- High-probability Markov concentration bound for emergent generalized Scrooge `k`-designs. -/
 theorem projectedGenerator_2kdesign_prob_bound {k : ℕ} {ε δ : ℝ} (hk : 1 ≤ k)
-    (hσ : σ.IsDensityMatrix) (hq : ∀ z : dB, 0 < (σ.partialTraceLeft z z).re)
+    (hσ : σ.IsDensityMatrix)
     (hsmall_cond : ∀ z : dB, 4 * (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ≤ 1)
     (hsmall : 6 * (4 : ℝ) ^ (2 * k) * ((2 * k : ℕ) : ℝ) * hsNorm σ ≤ 1)
     (hΨ_norm : ∀ ω, ∑ p : dA × dB, ‖Ψ ω p‖ ^ 2 = 1)
@@ -1068,7 +1116,7 @@ theorem projectedGenerator_2kdesign_prob_bound {k : ℕ} {ε δ : ℝ} (hk : 1 �
     simp_rw [traceDist_def]
     exact (integrable_traceNorm_projected_sub_const (μ := μ) hk hΨ_norm hΨ_meas _).const_mul _
   exact (markov_traceDist_bound hint hδ).trans (div_le_div_of_nonneg_right
-    (projectedGenerator_2kdesign_traceDist_bound hk hσ hq hsmall_cond hsmall hΨ_norm hΨ_meas h2k)
+    (projectedGenerator_2kdesign_traceDist_bound hk hσ hsmall_cond hsmall hΨ_norm hΨ_meas h2k)
     hδ.le)
 
 end Bipartite2k
@@ -1172,7 +1220,7 @@ private lemma ctpq_sphere_bridge {dA dB : Type*} [Fintype dA] [DecidableEq dA] [
 (`arXiv:2601.00266v3`, Sec. III.B.3, `main_v8.tex:526-541`). -/
 theorem ctpq_projectedGenerator_bound {dA dB : Type*} [Fintype dA] [DecidableEq dA] [Nonempty dA]
     [Fintype dB] [DecidableEq dB] [Nonempty dB] {σ : Matrix (dA × dB) (dA × dB) ℂ}
-    (hσ : σ.IsDensityMatrix) (hq : ∀ z : dB, 0 < (σ.partialTraceLeft z z).re) {k : ℕ}
+    (hσ : σ.IsDensityMatrix) {k : ℕ}
     (hk : 1 ≤ k)
     (hsmall_cond : ∀ z : dB, 4 * (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ≤ 1)
     (hsmall : 6 * (4 : ℝ) ^ (2 * k) * ((2 * k : ℕ) : ℝ) * hsNorm σ ≤ 1) :
@@ -1197,14 +1245,14 @@ theorem ctpq_projectedGenerator_bound {dA dB : Type*} [Fintype dA] [DecidableEq 
     rw [heq]
     exact (isRelativeScroogeDesign_def ..).mp (ctpq_isRelativeScroogeDesign_linear hσ hsmall)
   rw [(ctpq_sphere_bridge hσ hk).1]
-  exact projectedGenerator_2kdesign_bound hk hσ hq hsmall_cond hsmall
+  exact projectedGenerator_2kdesign_bound hk hσ hsmall_cond hsmall
     (fun φ ↦ norm_sq_scroogeStateUnit hσ.posSemidef φ) (measurable_scroogeStateUnit σ) h2k_sph
 
 /-- Trace-distance and Markov tail corollary of `ctpq_projectedGenerator_bound`. -/
 theorem ctpq_projectedGenerator_prob_bound {dA dB : Type*} [Fintype dA] [DecidableEq dA]
     [Nonempty dA] [Fintype dB] [DecidableEq dB] [Nonempty dB]
     {σ : Matrix (dA × dB) (dA × dB) ℂ} (hσ : σ.IsDensityMatrix)
-    (hq : ∀ z : dB, 0 < (σ.partialTraceLeft z z).re) {k : ℕ} (hk : 1 ≤ k)
+    {k : ℕ} (hk : 1 ≤ k)
     (hsmall_cond : ∀ z : dB, 4 * (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ≤ 1)
     (hsmall : 6 * (4 : ℝ) ^ (2 * k) * ((2 * k : ℕ) : ℝ) * hsNorm σ ≤ 1) {δ : ℝ} (hδ : 0 < δ) :
     let γ := properComplexGaussianMeasure (0 : dA × dB → ℂ) (1 : Matrix (dA × dB) (dA × dB) ℂ)
@@ -1225,7 +1273,7 @@ theorem ctpq_projectedGenerator_prob_bound {dA dB : Type*} [Fintype dA] [Decidab
       (generalizedScroogeMoment σ k) ∂γ ≤ B := by
     simp_rw [traceDist_def, integral_const_mul]
     exact mul_le_mul_of_nonneg_left
-      (ctpq_projectedGenerator_bound hσ hq hk hsmall_cond hsmall) (by positivity)
+      (ctpq_projectedGenerator_bound hσ hk hsmall_cond hsmall) (by positivity)
   exact ⟨htd, (markov_traceDist_bound (ctpq_sphere_bridge hσ hk).2 hδ).trans
     (div_le_div_of_nonneg_right htd hδ.le)⟩
 
@@ -1252,12 +1300,8 @@ theorem ctpqGibbs_projectedGenerator_bound {dA dB : Type*} [Fintype dA] [Decidab
       7 * ∑ z : dB, (σ.partialTraceLeft z z).re * Real.sqrt ((1 + ε_c) *
         ((3 / 2 : ℝ) * ε_c + ε' + (k : ℝ) ^ 2 * hsNorm (normalizedCondMixedBlock σ z) ^ 2)) := by
   have hσ := hH.isDensityMatrix_gibbsDensity β⁻¹
-  have hq (z : dB) : 0 < ((Matrix.gibbsDensity H β⁻¹).partialTraceLeft z z).re := by
-    rw [Matrix.partialTraceLeft_apply, Complex.re_sum]
-    exact Finset.sum_pos
-      (fun iA _ ↦ (Complex.pos_iff.mp (hH.posDef_gibbsDensity β⁻¹).diag_pos).1) Finset.univ_nonempty
   simp_rw [ctpqGibbsState_eq_ctpqState_gibbsDensity hH β]
-  exact ctpq_projectedGenerator_bound hσ hq hk hsmall_cond hsmall
+  exact ctpq_projectedGenerator_bound hσ hk hsmall_cond hsmall
 
 end CTPQProjected
 
@@ -1402,10 +1446,10 @@ theorem projectedGenerator_witness :
     rw [ensembleMoment_scroogeSphereMeasure hσ_dens (2 * 2)]
     exact isRelativeOperatorApprox_self (posSemidef_scroogeMoment hσ_dens.posSemidef _)
       (by norm_num)
-  have hsph_b := projens_2ktok_scrooge_repaired (by omega : 1 ≤ 2) hσ_dens hq hcond_sm h20
+  have hsph_b := projens_2ktok_scrooge_repaired (by omega : 1 ≤ 2) hσ_dens hcond_sm h20
     (fun φ ↦ norm_sq_scroogeStateUnit hσ_dens.posSemidef φ) (measurable_scroogeStateUnit σ) hsph_rel
-  have hctpq_b := ctpq_projectedGenerator_bound hσ_dens hq (by omega : 1 ≤ 2) hcond_sm h6144
-  have hctpq_pr := ctpq_projectedGenerator_prob_bound hσ_dens hq (by omega : 1 ≤ 2) hcond_sm h6144
+  have hctpq_b := ctpq_projectedGenerator_bound hσ_dens (by omega : 1 ≤ 2) hcond_sm h6144
+  have hctpq_pr := ctpq_projectedGenerator_prob_bound hσ_dens (by omega : 1 ≤ 2) hcond_sm h6144
     (by norm_num : (0 : ℝ) < 99 / 100)
   dsimp only at hsph_b hctpq_b hctpq_pr hsph_num hctpq_num
   have hDA_real : (Fintype.card dA : ℝ) = 300 := by simp [hDA_card]

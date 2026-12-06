@@ -48,19 +48,20 @@ This module formalizes Section 4 of `arXiv:2603.20641v1` under standard Lean axi
   infinite-horizon closure operator $L_\infty : \mathcal{H}_\infty \to \mathbb{R}^m$ and the
   approximate finite-memory closure maps $L_h : \mathcal{H}_h \to \mathbb{R}^m$ with
   exponential error bound $C e^{-\alpha h}$.
-- Non-degenerate nonlinear benchmark (`dampedCubicSpiralVec` on the compact unit disk
-  `Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1` with non-injective first-coordinate
+- Nonlinear benchmarks (`dampedCubicSpiralVec` on the compact unit disk
+  `Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1`, and the nonlinear limit-cycle system
+  `stuartLandauVec` on `Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 2` with non-injective
   projection observable `harmonicFirstCoordObservable`), proving compactness, forward invariance,
-  diminishing ambiguity (`HasDiminishingAmbiguityWith ... 10 1`), and non-trivial trajectories.
+  diminishing ambiguity, and nontrivial non-constant global admissible trajectories.
 
 ## Source correspondence
 
-- Section 4 (Eqs. `\eqref{nonlinear}`–`\eqref{lee_d}`) of `arXiv:2603.20641v1`: right derivative
+- Section 4 (Eqs. (22)–(23)) of `arXiv:2603.20641v1`: right derivative
   $\dot y(0^+)$ and Lie derivative $\ell(u) = Db(u)A(u)$.
-- Subsection 4.1 (Definition `\label{def:history}` and Proposition 4.2) of `arXiv:2603.20641v1`:
+- Subsection 4.1 (Definition 4.1 and Proposition 4.2) of `arXiv:2603.20641v1`:
   $T$-history determinism and sufficiency of $C^1$ regularity.
-- Subsection 4.2 (Definition `\label{def:DA}` and Theorem 4.4,
-  Eqs. `\eqref{y0plus}`–`\eqref{dde_h}`) of `arXiv:2603.20641v1`: diminishing ambiguity and
+- Subsection 4.2 (Definition 4.3 and Theorem 4.4,
+  Eqs. (25)–(28)) of `arXiv:2603.20641v1`: diminishing ambiguity and
   existence of infinite- and finite-memory observable dynamics.
 
 ## Formalization Notes
@@ -76,6 +77,7 @@ section RightAndLieDerivatives
 
 /-- The right-hand derivative $\dot y(t^+)$ of a curve $y : \mathbb{R} \to E$ at time $t$,
 formalized as `derivWithin y (Set.Ici t) t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rightDeriv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (y : ℝ → E) (t : ℝ) : E :=
   derivWithin y (Set.Ici t) t
@@ -159,7 +161,8 @@ theorem rightDeriv_shift {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
       derivWithin_zero_of_not_differentiableWithinAt hy]
 
 /-- The Lie derivative $\ell(u) := Db(u)A(u)$ of an observable $b : \mathbb{R}^n \to \mathbb{R}^m$
-along an autonomous vector field $f : \mathbb{R}^n \to \mathbb{R}^n$ (`\eqref{lee_d}`). -/
+along an autonomous vector field $f : \mathbb{R}^n \to \mathbb{R}^n$ (Eq. (23)). -/
+@[nolint defsWithUnderscore]
 noncomputable def lieDeriv {n m : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
@@ -227,9 +230,10 @@ end RightAndLieDerivatives
 
 section HistoryDeterminism
 
-/-- Definition 4.1 (`\label{def:history}` in Subsection 4.1 of `arXiv:2603.20641v1`):
+/-- Definition 4.1 (Subsection 4.1 of `arXiv:2603.20641v1`):
 $T$-history determinism of the observable dynamics on `K`. Any two trajectories remaining in `K`
 for `t ≤ 0` whose observables agree on `[-T, 0]` have identical right-hand derivatives at `0`. -/
+@[nolint defsWithUnderscore]
 def IsHistoryDeterministic {n m : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
@@ -267,6 +271,7 @@ theorem isHistoryDeterministic_iff {n m : ℕ}
 
 /-- Global-in-time variant of $T$-history determinism requiring trajectories to remain in `K`
 for all `t : ℝ`. -/
+@[nolint defsWithUnderscore]
 def IsGlobalHistoryDeterministic {n m : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
@@ -387,6 +392,7 @@ theorem isHistoryDeterministic_of_contDiff {n m : ℕ}
 
 /-- Piecewise-linear ReLU first-coordinate observable $(u_0, u_1) \mapsto (\max(u_0, 0))$ on
 $\mathbb{R}^2$, used to test sharpness of Proposition 4.2 when $b \notin C^1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def reluFirstCoordObservable (u : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 ![max (u 0) 0]
@@ -504,9 +510,10 @@ end HistoryDeterminism
 
 section DiminishingAmbiguity
 
-/-- Definition 4.3 (`\label{def:DA}` in Subsection 4.2 of `arXiv:2603.20641v1`) with explicit
+/-- Definition 4.3 (Subsection 4.2 of `arXiv:2603.20641v1`) with explicit
 parameters `(C, α)`: `0 < C`, `0 < α`, and any two trajectories remaining in `K` on `(-∞, 0]` whose
 observables agree on `[-T, 0]` (`T > 0`) satisfy `‖ẏ₁(0⁺) - ẏ₂(0⁺)‖ ≤ C * exp (-α * T)`. -/
+@[nolint defsWithUnderscore]
 def HasDiminishingAmbiguityWith {n m : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
@@ -575,8 +582,9 @@ theorem HasDiminishingAmbiguityWith.norm_sub_le {n m : ℕ}
       C * Real.exp (-α * T) :=
   hDA.2.2 T hT hu₁ hu₂ h1 h2 heq
 
-/-- Definition 4.3 (`\label{def:DA}` of `arXiv:2603.20641v1`): existence of constants `C > 0`
+/-- Definition 4.3 of `arXiv:2603.20641v1`: existence of constants `C > 0`
 and `α > 0` witnessing diminishing ambiguity on `K`. -/
+@[nolint defsWithUnderscore]
 def HasDiminishingAmbiguity {n m : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
@@ -659,13 +667,13 @@ theorem rightDeriv_eq_of_historyInfty_eq {n m : ℕ}
 /-- Theorem 4.4 of `arXiv:2603.20641v1` (Existence of observable dynamics): under diminishing
 ambiguity with constants `(C, α)`:
 1. There exists a unique (on `admissibleHistoriesInfty f b K`) closure operator
-   `L_infty : (Set.Iic 0 → ℝᵐ) → ℝᵐ` realizing `\eqref{y0plus}` and `\eqref{ddq_inf}`, namely
+   `L_infty : (Set.Iic 0 → ℝᵐ) → ℝᵐ` realizing Eqs. (25) and (26), namely
    `rightDeriv (fun s ↦ b (u s)) t = L_infty (historyInfty (fun s ↦ b (u s)) t)` whenever
    `u s ∈ K` for all `s ≤ t`.
 2. For every `h > 0`, there exists a finite-memory closure operator
    `L_h : (Set.Icc (-h) 0 → ℝᵐ) → ℝᵐ` determined up to `C * exp (-α * h)` ambiguity on
    `admissibleHistories f b K h` and yielding the approximate delay differential equation
-   `\eqref{dde_h}`:
+   (Eq. (28)):
    `rightDeriv (fun s ↦ b (u s)) t = L_h (historySegment (fun s ↦ b (u s)) t h) + r_h t`
    with `‖r_h t‖ ≤ C * exp (-α * h)` whenever `u s ∈ K` for all `s ≤ t`. -/
 theorem exists_observable_dynamics_of_diminishingAmbiguity {n m : ℕ}
@@ -780,8 +788,8 @@ theorem exists_observable_dynamics_of_diminishingAmbiguity {n m : ℕ}
     exact hbound0 (hu.shift t) fun s hs ↦ ht (t + s) (add_le_of_nonpos_right hs)
 
 /-- Forward-invariant specialization of Theorem 4.4: when `K` is forward-invariant under `f`
-and `u` remains in `K` for `s ≤ 0`, both the exact infinite-memory DDE `\eqref{ddq_inf}` and the
-approximate finite-memory DDE `\eqref{dde_h}` hold for every time `t : ℝ`. -/
+and `u` remains in `K` for `s ≤ 0`, both the exact infinite-memory DDE (Eq. (26)) and the
+approximate finite-memory DDE (Eq. (28)) hold for every time `t : ℝ`. -/
 theorem exists_observable_dynamics_of_isForwardInvariant {n m : ℕ}
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     {b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
@@ -810,6 +818,7 @@ section NonlinearBenchmark
 /-- Nonlinear damped cubic spiral vector field on $\mathbb{R}^2$:
 $f(u_0, u_1) = (-u_0 - u_1 - u_0 \|u\|^2,\, u_0 - u_1 - u_1 \|u\|^2)$, combining planar harmonic
 rotation with linear-plus-cubic radial damping. -/
+@[nolint defsWithUnderscore]
 noncomputable def dampedCubicSpiralVec (u : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-u 0 - u 1 - u 0 * ‖u‖ ^ 2, u 0 - u 1 - u 1 * ‖u‖ ^ 2]
@@ -1082,7 +1091,7 @@ theorem not_injective_harmonicFirstCoordObservable :
       harmonicFirstCoordObservable (WithLp.toLp 2 ![0, 1]) := by
     ext i
     fin_cases i
-    rfl
+    simp
   have hvec := hinj heq
   have h1 : (0 : ℝ) = 1 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 1) hvec
   norm_num at h1
@@ -1105,6 +1114,7 @@ theorem admissibleHistoriesInfty_dampedCubicSpiralVec_nonempty :
 
 /-- Explicit non-constant inward-spiraling trajectory of `dampedCubicSpiralVec` parameterized by
 `c > 0`, defined by $u(t) = \frac{e^{-t}}{\sqrt{c + 1 - e^{-2t}}}(\cos t, \sin t)$ for $t \ge 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dampedCubicSpiralSol (c t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2
     ![Real.exp (-t) / Real.sqrt (c + 1 - Real.exp (-2 * t)) * Real.cos t,
@@ -1258,6 +1268,159 @@ theorem hasDerivAt_dampedCubicSpiralSol {c : ℝ} (hc : 0 < c) {t : ℝ} (ht : 0
   rw [hfun] at htoLp
   convert htoLp using 1
   exact heq.symm
+
+/-- Nonlinear Stuart--Landau limit-cycle vector field on $\mathbb{R}^2$:
+$f(u_0, u_1) = (u_0 (1 - \|u\|^2) - u_1,\, u_1 (1 - \|u\|^2) + u_0)$. Unlike
+`dampedCubicSpiralVec` (whose global trajectories blow up in finite negative time unless
+identically zero), `stuartLandauVec` admits the global non-constant periodic orbit
+`harmonicCosSin` on all of $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
+noncomputable def stuartLandauVec (u : EuclideanSpace ℝ (Fin 2)) :
+    EuclideanSpace ℝ (Fin 2) :=
+  WithLp.toLp 2 ![u 0 * (1 - ‖u‖ ^ 2) - u 1, u 1 * (1 - ‖u‖ ^ 2) + u 0]
+
+/-- Unfolding identity for `stuartLandauVec`. -/
+theorem stuartLandauVec_def (u : EuclideanSpace ℝ (Fin 2)) :
+    stuartLandauVec u =
+      WithLp.toLp 2 ![u 0 * (1 - ‖u‖ ^ 2) - u 1, u 1 * (1 - ‖u‖ ^ 2) + u 0] := by
+  rfl
+
+/-- First coordinate of `stuartLandauVec u`. -/
+@[simp, grind =]
+theorem stuartLandauVec_zero (u : EuclideanSpace ℝ (Fin 2)) :
+    stuartLandauVec u 0 = u 0 * (1 - ‖u‖ ^ 2) - u 1 := by
+  rfl
+
+/-- Second coordinate of `stuartLandauVec u`. -/
+@[simp, grind =]
+theorem stuartLandauVec_one (u : EuclideanSpace ℝ (Fin 2)) :
+    stuartLandauVec u 1 = u 1 * (1 - ‖u‖ ^ 2) + u 0 := by
+  rfl
+
+/-- `stuartLandauVec` is genuinely nonlinear on $\mathbb{R}^2$. -/
+theorem stuartLandauVec_not_homogeneous :
+    stuartLandauVec ((2 : ℝ) • WithLp.toLp 2 ![1, 0]) ≠
+      (2 : ℝ) • stuartLandauVec (WithLp.toLp 2 ![1, 0]) := by
+  intro heq
+  have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) heq
+  have hnorm1 : ‖(WithLp.toLp 2 ![1, 0] : EuclideanSpace ℝ (Fin 2))‖ ^ 2 = 1 := by
+    rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+    norm_num
+  have hnorm2 : ‖(2 : ℝ) • (WithLp.toLp 2 ![1, 0] : EuclideanSpace ℝ (Fin 2))‖ ^ 2 = 4 := by
+    rw [norm_smul, Real.norm_ofNat, mul_pow, hnorm1]
+    norm_num
+  simp only [stuartLandauVec_zero, PiLp.smul_apply, smul_eq_mul, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one, hnorm2, hnorm1] at h0
+  norm_num at h0
+
+/-- Exact radial inner-product identity `inner ℝ u (stuartLandauVec u) = ‖u‖ ^ 2 * (1 - ‖u‖ ^ 2)`.
+-/
+theorem inner_stuartLandauVec_eq (u : EuclideanSpace ℝ (Fin 2)) :
+    inner ℝ u (stuartLandauVec u) = ‖u‖ ^ 2 * (1 - ‖u‖ ^ 2) := by
+  have hnorm : ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 := by
+    rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+  simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fin.sum_univ_two,
+    stuartLandauVec_zero, stuartLandauVec_one]
+  rw [hnorm]
+  ring
+
+/-- The compact ball $\overline{B}(0, 2) \subset \mathbb{R}^2$ is forward-invariant under
+`stuartLandauVec`. -/
+theorem isForwardInvariant_stuartLandauVec_closedBall_two :
+    IsForwardInvariant stuartLandauVec
+      (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 2) := by
+  intro u hu t₀ t ht₀ ht
+  rw [Metric.mem_closedBall, dist_zero_right] at ht₀ ⊢
+  let g : ℝ → ℝ := fun s ↦ ‖u s‖ ^ 2
+  have hg_deriv : ∀ s : ℝ, HasDerivAt g (2 * inner ℝ (u s) (stuartLandauVec (u s))) s :=
+    fun s ↦ (hu s).norm_sq
+  have hg_diff : Differentiable ℝ g := fun s ↦ (hg_deriv s).differentiableAt
+  have hg_t0 : g t₀ ≤ 4 := by dsimp [g]; nlinarith [norm_nonneg (u t₀)]
+  by_contra hnot
+  have hgt : 4 < g t := by dsimp [g]; nlinarith [norm_nonneg (u t)]
+  let S : Set ℝ := {s ∈ Set.Icc t₀ t | g s ≤ 4}
+  have hS_ne : S.Nonempty := ⟨t₀, ⟨le_rfl, ht⟩, hg_t0⟩
+  have hS_bdd : BddAbove S := ⟨t, fun _ hs ↦ hs.1.2⟩
+  have hS_closed : IsClosed S :=
+    isClosed_Icc.inter (isClosed_le hg_diff.continuous continuous_const)
+  let s₀ : ℝ := sSup S
+  have hs₀_mem : s₀ ∈ S := hS_closed.csSup_mem hS_ne hS_bdd
+  have hs₀_lt : s₀ < t :=
+    lt_of_le_of_ne hs₀_mem.1.2 (fun heq ↦ by rw [heq] at hs₀_mem; linarith [hs₀_mem.2])
+  have hderiv_nonpos : ∀ s ∈ Set.Ioo s₀ t, deriv g s ≤ 0 := by
+    intro s hs
+    have hs_not : s ∉ S := fun hsS ↦ absurd (le_csSup hS_bdd hsS) (not_le.mpr hs.1)
+    have hs_Icc : s ∈ Set.Icc t₀ t := ⟨hs₀_mem.1.1.trans hs.1.le, hs.2.le⟩
+    have h4lt : 4 < g s := not_le.mp fun hle ↦ hs_not ⟨hs_Icc, hle⟩
+    rw [(hg_deriv s).deriv, inner_stuartLandauVec_eq]
+    dsimp [g] at h4lt
+    nlinarith
+  have hanti : AntitoneOn g (Set.Icc s₀ t) :=
+    antitoneOn_of_deriv_nonpos (convex_Icc s₀ t) hg_diff.continuous.continuousOn
+      (fun s _ ↦ (hg_diff s).differentiableWithinAt)
+      (by simpa only [interior_Icc] using hderiv_nonpos)
+  have hle : g t ≤ g s₀ := hanti ⟨le_rfl, hs₀_lt.le⟩ ⟨hs₀_lt.le, le_rfl⟩ hs₀_lt.le
+  linarith [hs₀_mem.2]
+
+/-- The periodic orbit `harmonicCosSin` is a global classical trajectory of `stuartLandauVec` on
+all of $\mathbb{R}$. -/
+theorem isTrajectory_stuartLandauVec_harmonicCosSin :
+    IsTrajectory stuartLandauVec harmonicCosSin := by
+  intro t
+  have hnorm1 : ‖harmonicCosSin t‖ ^ 2 = 1 := by
+    rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two, harmonicCosSin_zero, harmonicCosSin_one]
+    exact Real.cos_sq_add_sin_sq t
+  have heq : stuartLandauVec (harmonicCosSin t) = harmonicRotationVec (harmonicCosSin t) := by
+    ext i
+    fin_cases i
+    · simp [stuartLandauVec_zero, harmonicRotationVec_zero, hnorm1]
+    · simp [stuartLandauVec_one, harmonicRotationVec_one, hnorm1]
+  rw [heq]
+  exact isTrajectory_harmonicCosSin t
+
+/-- `stuartLandauVec` with non-injective projection observable `harmonicFirstCoordObservable`
+satisfies Diminishing Ambiguity on the compact ball $\overline{B}(0, 2)$. -/
+theorem hasDiminishingAmbiguityWith_stuartLandauVec :
+    HasDiminishingAmbiguityWith stuartLandauVec harmonicFirstCoordObservable
+      (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 2) 1 1 :=
+  HasDiminishingAmbiguityWith.of_isHistoryDeterministic
+    (fun _ hT ↦ isHistoryDeterministic_of_contDiff _
+      (contDiff_harmonicFirstCoordObservable.of_le (by simp)) _ hT)
+    zero_lt_one zero_lt_one
+
+/-- Existential Diminishing Ambiguity witness for `stuartLandauVec` on $\overline{B}(0, 2)$. -/
+theorem hasDiminishingAmbiguity_stuartLandauVec :
+    HasDiminishingAmbiguity stuartLandauVec harmonicFirstCoordObservable
+      (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 2) :=
+  ⟨1, 1, hasDiminishingAmbiguityWith_stuartLandauVec⟩
+
+/-- Non-triviality of `admissibleHistoriesInfty` for `stuartLandauVec` on $\overline{B}(0, 2)$:
+`harmonicCosSin` generates distinct, non-constant admissible histories at `t = 0` and `t = π`. -/
+theorem stuartLandau_historyInfty_nontrivial :
+    let y : ℝ → EuclideanSpace ℝ (Fin 1) :=
+      fun t ↦ harmonicFirstCoordObservable (harmonicCosSin t)
+    let K : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 2
+    historyInfty y 0 ∈
+      admissibleHistoriesInfty stuartLandauVec harmonicFirstCoordObservable K ∧
+    historyInfty y Real.pi ∈
+      admissibleHistoriesInfty stuartLandauVec harmonicFirstCoordObservable K ∧
+    historyInfty y 0 ≠ historyInfty y Real.pi ∧
+    historyInfty y 0 ⟨0, le_rfl⟩ ≠ historyInfty y 0 ⟨-Real.pi, neg_nonpos.mpr Real.pi_nonneg⟩ := by
+  intro y K
+  have hmem : ∀ t : ℝ, harmonicCosSin t ∈ K := fun t ↦
+    Metric.closedBall_subset_closedBall (by norm_num) (harmonicCosSin_mem_unitDisk t)
+  refine ⟨historyInfty_mem_admissibleHistoriesInfty_of_forall_mem _
+      isTrajectory_stuartLandauVec_harmonicCosSin (fun s _ ↦ hmem s),
+    historyInfty_mem_admissibleHistoriesInfty_of_forall_mem _
+      isTrajectory_stuartLandauVec_harmonicCosSin (fun s _ ↦ hmem s), ?_, ?_⟩
+  · intro heq
+    have h0 := congrArg (fun φ ↦ (φ ⟨0, le_rfl⟩) 0) heq
+    simp [y] at h0
+    linarith
+  · intro heq
+    have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 1) ↦ v 0) heq
+    simp [y] at h0
+    linarith
 
 end NonlinearBenchmark
 

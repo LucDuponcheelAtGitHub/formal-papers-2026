@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,13 +30,13 @@ both six-valued semantics (`SixValEntailsOn`, `SixValEntails`) and bivalued sema
 ## Source correspondence
 
 `QLETF+.tex`:
-- **Section 4.3**, **Theorem 4.13** (`\label{th.soundness.qf}`, lines 2459–2636):
+- **Section 4.3**, **Theorem 4.13** (lines 2459–2636):
   `NDQF.sixValEntailsOn`, `NDQF.sixValEntails`, `NDQF.bivalEntailsOn`, `NDQF.bivalEntails`.
 
 ## Formalization notes
 
 None (uses `NDQF`, which places the freshness side condition on binary $E\forall F$; the paper's
-printed restriction on unary $I\forall F$ is refuted in `Papers.«arxiv-2604.18526».Errata`).
+printed restriction on unary $I\forall F$ is refuted in `Papers.arxiv_2604_18526.Errata`).
 -/
 
 universe u v w
@@ -45,7 +45,7 @@ namespace Papers.arxiv_2604_18526
 
 open FirstOrder
 
-@[expose] public section
+public section
 
 section Soundness
 variable {L : Language.{u, v}}

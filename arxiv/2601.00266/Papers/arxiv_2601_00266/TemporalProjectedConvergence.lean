@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wai-Keong Mok, Tobias Haug, Wen Wei Ho,
    John Preskill, "Nature is stingy: Universality of Scrooge ensembles in quantum many-body
-   systems", arXiv:2601.00266 (v1), https://arxiv.org/abs/2601.00266, DOI:
+   systems", arXiv:2601.00266 (v3), https://arxiv.org/abs/2601.00266, DOI:
    https://doi.org/10.1103/tb52-jxmx. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,8 +18,8 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Late-Time `T → ∞` Temporal Projected-Ensemble Convergence
 
-Continuation of `TemporalProjected.lean` for `arXiv:2601.00266v1` (`main_v7.tex`, Sec. III.B.2
-`\label{prop:scrooge_from_temporal}` l.525–530 and App. D.2 l.2002–2076; see
+Continuation of `TemporalProjected.lean` for `arXiv:2601.00266v3` (`main_v8.tex`, Sec. III.B.2
+Proposition 1 l.519–521 and App. D.2 l.2045–2119; see
 `TemporalProjectedWitness.lean` for the joint non-vacuity witness):
 1. Normalized Lebesgue time-window probability measure `temporalWindowMeasure T` on `(0, T]`, plus
    asymptotic `T → ∞` convergence of finite-time moments of outcome probabilities and
@@ -30,12 +30,12 @@ Continuation of `TemporalProjected.lean` for `arXiv:2601.00266v1` (`main_v7.tex`
    `generalizedScroogeMoment`.
 
 ## Source correspondence
-`main_v7.tex` (`arXiv:2601.00266v1`): Sec. III.B.2
-(`\label{prop:scrooge_from_temporal}`, lines 525–530) and App. D.2 (lines 2002–2076).
+`main_v8.tex` (`arXiv:2601.00266v3`): Sec. III.B.2
+(Proposition 1, lines 519–521) and App. D.2 (lines 2045–2119).
 
 ## Formalization Notes
-Repairs App. D.2 (`main_v7.tex` l.2030, l.2055) by avoiding the `⟨z|σ_B|z⟩^k` exponent typo and
-retaining the Hilbert–Schmidt proxy variance term (see `Errata.lean` and `TemporalProjected.lean`).
+Repairs App. D.2 (`main_v8.tex` l.2070–2085) by retaining the Hilbert–Schmidt proxy variance
+term (see `Errata.lean` and `TemporalProjected.lean`).
 -/
 
 public section
@@ -565,14 +565,13 @@ private lemma temporal_traceNorm_isBoundedUnder
     smul_eq_mul] at hle
   exact hle
 
-/-- **Repaired late-time temporal projected-ensemble trace-norm bound (`arXiv:2601.00266v1`,
+/-- **Repaired late-time temporal projected-ensemble trace-norm bound (`arXiv:2601.00266v3`,
 Sec. III.B.2 `prop:scrooge_from_temporal` and App. D.2).** Under the `(2k)`-th no-resonance
 condition, the `limsup_{T → ∞}` of the time-averaged trace norm between `projectedMoment` and
 `generalizedScroogeMoment` is bounded by the random-phase App. D.2 bound. -/
 theorem temporal_projected_limsup_le (U : Matrix.unitaryGroup (dA × dB) ℂ) {E : dA × dB → ℝ}
     {ψ₀ : dA × dB → ℂ} (hψ₀ : ∑ p : dA × dB, ‖ψ₀ p‖ ^ 2 = 1) {k : ℕ} (hk : 1 ≤ k)
     (hNR : HasNoResonanceCondition E (2 * k))
-    (hq : ∀ z : dB, 0 < ((U.1 * diagonalEnsemble ψ₀ * U.1ᴴ).partialTraceLeft z z).re)
     (hsmall : ∀ z : dB, 4 * (k : ℝ) ^ 2 *
       hsNorm (normalizedCondMixedBlock (U.1 * diagonalEnsemble ψ₀ * U.1ᴴ) z) ≤ 1) :
     let σDiag := U.1 * diagonalEnsemble ψ₀ * U.1ᴴ
@@ -594,30 +593,36 @@ theorem temporal_projected_limsup_le (U : Matrix.unitaryGroup (dA × dB) ℂ) {E
   let Ψθ := fun θ ↦ U.1.mulVec (randomPhaseVec ψ₀ θ)
   let Ψt := fun t ↦ U.1.mulVec (timeEvolvedVec E ψ₀ t)
   let S := generalizedScroogeMoment σDiag k
-  have hS : S.IsHermitian :=
-    isHermitian_generalizedScroogeMoment
-      ((posSemidef_diagonalEnsemble ψ₀).mul_mul_conjTranspose_same U.1) k
+  have hσ_psd : σDiag.PosSemidef := (posSemidef_diagonalEnsemble ψ₀).mul_mul_conjTranspose_same U.1
+  have hq_nn (z : dB) : 0 ≤ q z := (partialTraceLeft_diag_nonneg hσ_psd z).1
+  have hS : S.IsHermitian := isHermitian_generalizedScroogeMoment hσ_psd k
   let F : ℝ → ℝ := fun T ↦ T⁻¹ * ∫ t in (0 : ℝ)..T, traceNorm (projectedMoment (Ψt t) k - S)
   let G : ℝ → ℝ := fun T ↦
-    (∑ zB : dB, Real.sqrt (T⁻¹ * ∫ t in (0 : ℝ)..T, projOutcomeProb (Ψt t) zB ^ 2) *
-      Real.sqrt (1 - 2 / q zB ^ (k - 1) *
-          (T⁻¹ * ∫ t in (0 : ℝ)..T, projOutcomeProb (Ψt t) zB ^ (k - 1)) +
-        1 / q zB ^ (2 * k - 2) *
-          (T⁻¹ * ∫ t in (0 : ℝ)..T, projOutcomeProb (Ψt t) zB ^ (2 * k - 2)))) +
+    (∑ zB ∈ Finset.univ.filter (fun z ↦ 0 < q z),
+      Real.sqrt (T⁻¹ * ∫ t in (0 : ℝ)..T, projOutcomeProb (Ψt t) zB ^ 2) *
+        Real.sqrt (1 - 2 / q zB ^ (k - 1) *
+            (T⁻¹ * ∫ t in (0 : ℝ)..T, projOutcomeProb (Ψt t) zB ^ (k - 1)) +
+          1 / q zB ^ (2 * k - 2) *
+            (T⁻¹ * ∫ t in (0 : ℝ)..T, projOutcomeProb (Ψt t) zB ^ (2 * k - 2)))) +
     Real.sqrt ((Matrix.symSubspaceDim (Fintype.card dA) k : ℝ) *
       (T⁻¹ * ∫ t in (0 : ℝ)..T, hsNorm (unnormalizedProjectedMoment q (Ψt t) k - S) ^ 2))
   let G_RP : ℝ :=
-    (∑ zB : dB, Real.sqrt (∫ θ, projOutcomeProb (Ψθ θ) zB ^ 2 ∂μRP) *
-      Real.sqrt (1 - 2 / q zB ^ (k - 1) * (∫ θ, projOutcomeProb (Ψθ θ) zB ^ (k - 1) ∂μRP) +
-        1 / q zB ^ (2 * k - 2) * (∫ θ, projOutcomeProb (Ψθ θ) zB ^ (2 * k - 2) ∂μRP))) +
+    (∑ zB ∈ Finset.univ.filter (fun z ↦ 0 < q z),
+      Real.sqrt (∫ θ, projOutcomeProb (Ψθ θ) zB ^ 2 ∂μRP) *
+        Real.sqrt (1 - 2 / q zB ^ (k - 1) * (∫ θ, projOutcomeProb (Ψθ θ) zB ^ (k - 1) ∂μRP) +
+          1 / q zB ^ (2 * k - 2) * (∫ θ, projOutcomeProb (Ψθ θ) zB ^ (2 * k - 2) ∂μRP))) +
     Real.sqrt ((Matrix.symSubspaceDim (Fintype.card dA) k : ℝ) *
       ∫ θ, hsNorm (unnormalizedProjectedMoment q (Ψθ θ) k - S) ^ 2 ∂μRP)
   have hFG : ∀ᶠ T : ℝ in atTop, F T ≤ G T := by
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with T hT
     have : IsProbabilityMeasure (temporalWindowMeasure T) :=
       isProbabilityMeasure_temporalWindowMeasure hT
+    have hzero (z : dB) (hz0 : q z = 0) :
+        ∀ᵐ t ∂temporalWindowMeasure T, projOutcomeProb (Ψt t) z = 0 :=
+      Filter.Eventually.of_forall fun t ↦
+        projOutcomeProb_timeEvolved_eq_zero_of_partialTraceLeft_re_eq_zero U.1 E hz0 t
     have hbd := integral_traceNorm_sub_generalizedScrooge_le (μ := temporalWindowMeasure T)
-      σDiag hq hk (norm_sq_unitary_timeEvolved U E hψ₀)
+      σDiag hq_nn hk hzero (norm_sq_unitary_timeEvolved U E hψ₀)
       fun p ↦ (timeEvolved_coord_continuous U E ψ₀ p).measurable
     simpa only [F, G, S, temporalWindowMeasure_integral_eq hT, smul_eq_mul] using hbd
   have hG_tend : Tendsto G atTop (𝓝 G_RP) := by
@@ -630,7 +635,7 @@ theorem temporal_projected_limsup_le (U : Matrix.unitaryGroup (dA × dB) ℂ) {E
       tendsto_temporal_projOutcomeProb_pow (l := 2 * k - 2) U
         (hNR.of_le (by omega : 2 * k - 2 ≤ 2 * k)) ψ₀ zB
     have hths := tendsto_temporal_hsNorm_sq_proxy_sub U hNR ψ₀ q hS
-    refine Tendsto.add (tendsto_finsetSum Finset.univ fun zB _ ↦ ?_) ?_
+    refine Tendsto.add (tendsto_finsetSum (Finset.univ.filter (fun z ↦ 0 < q z)) fun zB _ ↦ ?_) ?_
     · refine ((ht2 zB).sqrt).mul ?_
       refine Tendsto.sqrt ?_
       exact (((tendsto_const_nhds.sub ((htk1 zB).const_mul _)).add
@@ -645,13 +650,12 @@ theorem temporal_projected_limsup_le (U : Matrix.unitaryGroup (dA × dB) ℂ) {E
     calc Filter.limsup F atTop ≤ Filter.limsup G atTop :=
           Filter.limsup_le_limsup hFG hF_cob hG_tend.isBoundedUnder_le
       _ = G_RP := hG_tend.limsup_eq
-  exact hlim_le.trans (add_le_add (randomPhase_proxy_moment_sum_le U hψ₀ hk hq hsmall) le_rfl)
+  exact hlim_le.trans (add_le_add (randomPhase_proxy_moment_sum_le U hψ₀ hk hsmall) le_rfl)
 
 /-- Trace-distance `limsup` corollary of `temporal_projected_limsup_le`. -/
 theorem temporal_projected_traceDist_limsup_le (U : Matrix.unitaryGroup (dA × dB) ℂ)
     {E : dA × dB → ℝ} {ψ₀ : dA × dB → ℂ} (hψ₀ : ∑ p : dA × dB, ‖ψ₀ p‖ ^ 2 = 1) {k : ℕ}
     (hk : 1 ≤ k) (hNR : HasNoResonanceCondition E (2 * k))
-    (hq : ∀ z : dB, 0 < ((U.1 * diagonalEnsemble ψ₀ * U.1ᴴ).partialTraceLeft z z).re)
     (hsmall : ∀ z : dB, 4 * (k : ℝ) ^ 2 *
       hsNorm (normalizedCondMixedBlock (U.1 * diagonalEnsemble ψ₀ * U.1ᴴ) z) ≤ 1) :
     Filter.limsup (fun T : ℝ ↦
@@ -682,14 +686,13 @@ theorem temporal_projected_traceDist_limsup_le (U : Matrix.unitaryGroup (dA × d
     (fun _ _ h ↦ by linarith) _ (continuous_const_mul (1 / 2 : ℝ)).continuousAt h_bd h_cob).symm
   rw [randomPhaseProjectedBound_def]
   exact hmap.trans_le (mul_le_mul_of_nonneg_left
-    (temporal_projected_limsup_le U hψ₀ hk hNR hq hsmall) (by positivity))
+    (temporal_projected_limsup_le U hψ₀ hk hNR hsmall) (by positivity))
 
 /-- Eventual average trace-distance concentration for all sufficiently large times `T` under any
 positive slack `η > 0`. -/
 theorem eventually_temporal_projected_traceDist_le (U : Matrix.unitaryGroup (dA × dB) ℂ)
     {E : dA × dB → ℝ} {ψ₀ : dA × dB → ℂ} (hψ₀ : ∑ p : dA × dB, ‖ψ₀ p‖ ^ 2 = 1) {k : ℕ}
     (hk : 1 ≤ k) (hNR : HasNoResonanceCondition E (2 * k))
-    (hq : ∀ z : dB, 0 < ((U.1 * diagonalEnsemble ψ₀ * U.1ᴴ).partialTraceLeft z z).re)
     (hsmall : ∀ z : dB, 4 * (k : ℝ) ^ 2 *
       hsNorm (normalizedCondMixedBlock (U.1 * diagonalEnsemble ψ₀ * U.1ᴴ) z) ≤ 1)
     {η : ℝ} (hη : 0 < η) :
@@ -698,7 +701,7 @@ theorem eventually_temporal_projected_traceDist_le (U : Matrix.unitaryGroup (dA 
         traceDist (projectedMoment (U.1.mulVec (timeEvolvedVec E ψ₀ t)) k)
           (generalizedScroogeMoment (U.1 * diagonalEnsemble ψ₀ * U.1ᴴ) k) ≤
         (1 / 2 : ℝ) * randomPhaseProjectedBound U ψ₀ k + η := by
-  have hlim := temporal_projected_traceDist_limsup_le U hψ₀ hk hNR hq hsmall
+  have hlim := temporal_projected_traceDist_limsup_le U hψ₀ hk hNR hsmall
   have hlt : Filter.limsup (fun T : ℝ ↦ T⁻¹ * ∫ t in (0 : ℝ)..T,
       traceDist (projectedMoment (U.1.mulVec (timeEvolvedVec E ψ₀ t)) k)
         (generalizedScroogeMoment (U.1 * diagonalEnsemble ψ₀ * U.1ᴴ) k)) atTop <
@@ -735,7 +738,6 @@ theorem eventually_temporal_projected_traceDist_le (U : Matrix.unitaryGroup (dA 
 theorem eventually_temporal_projected_prob_bound (U : Matrix.unitaryGroup (dA × dB) ℂ)
     {E : dA × dB → ℝ} {ψ₀ : dA × dB → ℂ} (hψ₀ : ∑ p : dA × dB, ‖ψ₀ p‖ ^ 2 = 1) {k : ℕ}
     (hk : 1 ≤ k) (hNR : HasNoResonanceCondition E (2 * k))
-    (hq : ∀ z : dB, 0 < ((U.1 * diagonalEnsemble ψ₀ * U.1ᴴ).partialTraceLeft z z).re)
     (hsmall : ∀ z : dB, 4 * (k : ℝ) ^ 2 *
       hsNorm (normalizedCondMixedBlock (U.1 * diagonalEnsemble ψ₀ * U.1ᴴ) z) ≤ 1)
     {δ η : ℝ} (hδ : 0 < δ) (hη : 0 < η) :
@@ -745,7 +747,7 @@ theorem eventually_temporal_projected_prob_bound (U : Matrix.unitaryGroup (dA ×
             Set.Ioc 0 T)).toReal ≤
         ((1 / 2 : ℝ) * randomPhaseProjectedBound U ψ₀ k + η) / δ := by
   filter_upwards [eventually_gt_atTop (0 : ℝ),
-    eventually_temporal_projected_traceDist_le U hψ₀ hk hNR hq hsmall hη] with T hT havg
+    eventually_temporal_projected_traceDist_le U hψ₀ hk hNR hsmall hη] with T hT havg
   have : IsProbabilityMeasure (temporalWindowMeasure T) :=
     isProbabilityMeasure_temporalWindowMeasure hT
   have hint : Integrable (fun t ↦ traceDist

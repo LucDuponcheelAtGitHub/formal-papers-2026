@@ -1,7 +1,7 @@
-# Boolean degree one functions on the Grassmann scheme (`arXiv:2606.23465`)
+# Boolean degree one functions on the Grassmann scheme (`arXiv:2606.23465v2`)
 
 Lean 4 formalization of Yuval Filmus, *"Boolean degree one functions on the Grassmann scheme"*
-(`arXiv:2606.23465`), carried out completely under standard Lean axioms (`propext`,
+(`arXiv:2606.23465v2`), carried out completely under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -17,7 +17,7 @@ Lean 4 formalization of Yuval Filmus, *"Boolean degree one functions on the Gras
 ## Scope & Overview
 
 This formalization covers all definitions, propositions, lemmas, theorems, corollaries, and
-counterexamples of `arXiv:2606.23465` (Sections 1–5 and Appendices A–B) under standard Lean axioms:
+counterexamples of `arXiv:2606.23465v2` (Sections 1–5 and Appendices A–B) under standard Lean axioms:
 
 - **Main Classification Theorem**: For every finite field $F$ of order $q$,
   there exists $N_{\mathrm{main}}(F) \in \mathbb{N}$ (`nMain F`) such that whenever
@@ -31,11 +31,14 @@ counterexamples of `arXiv:2606.23465` (Sections 1–5 and Appendices A–B) unde
   $J_2(4, 2)$ is degree-one trivial (`isDegreeOneTrivial_zmod2_four_two`), and deduces that
   $J_2(n, k)$ is degree-one trivial for all $n \ge 4$ and $\min(k, n - k) \ge 2$
   (`isDegreeOneTrivial_zmod2`).
-- **Johnson Scheme Analog & Affine Ramsey**:
+- **Johnson Scheme Analog & Vector-Space Ramsey Theorems**:
   Formalizes both the direct proof (`johnson_dot_of_two_le_min`) and the restriction-table proof
-  (`johnson_dot_step`) of the Johnson scheme DOT theorem, as well as the Hales–Jewett deduction
-  of the affine Ramsey theorem over $\mathbb{F}_q^n$ (`hales_jewett_fin_alphabet`,
-  `exists_mono_affine_subspace_submodule`).
+  (`johnson_dot_step`) of the Johnson scheme DOT theorem, the Hales–Jewett deduction of the
+  affine Ramsey theorem over $\mathbb{F}_q^n$ (`hales_jewett_fin_alphabet`,
+  `exists_mono_affine_subspace_submodule`), and the self-contained deduction of the projective
+  Ramsey theorem from affine Ramsey via the inductive echelon-coloring lemma
+  (`ramsey_projective_helper_fin`, `exists_mono_projective_subspace_fin`,
+  `exists_mono_projective_subspace_grassmann`).
 
 ## Section-to-Module Map
 
@@ -46,6 +49,7 @@ counterexamples of `arXiv:2606.23465` (Sections 1–5 and Appendices A–B) unde
 | Section 2 | `Papers/arxiv_2606_23465/Coeffs.lean` | `exists_coeff_mem_quantizationSet`, `exists_homogeneous_subspace`, `exists_mono_subspace_cosets_units`, `exists_mono_subspace_cosets_all`, `exists_coeff_four_values` |
 | Section 3 | `Papers/arxiv_2606_23465/Lines.lean` | `IsStep1Coeff`, `linePoints`, `line_coeff_counts`, `zeroOneSubspace`, `isTrivial_of_coeff_mem_four_values`, `isTrivial_of_coeff_mem_four_values'` |
 | Section 4 | `Papers/arxiv_2606_23465/Restriction.lean` | `dot_step`, `dot_step_both`, `nMain`, `grassmann_is_dot`, `exists_nat_dot` |
-| Section 5 | `Papers/arxiv_2606_23465/FieldTwo.lean`, `Papers/arxiv_2606_23465.lean` | `j232_classification`, `j232_plane_dichotomy`, `isDegreeOneTrivial_zmod2_four_two`, `isDegreeOneTrivial_zmod2` |
+| Section 5 | `Papers/arxiv_2606_23465/FieldTwo.lean`, `Papers/arxiv_2606_23465/Umbrella.lean` | `j232_classification`, `j232_plane_dichotomy`, `isDegreeOneTrivial_zmod2_four_two`, `isDegreeOneTrivial_zmod2` |
 | Appendix A | `Papers/arxiv_2606_23465/Johnson.lean` | `JohnsonScheme`, `IsJohnsonDOT`, `johnson_dot_duality`, `johnson_dot_of_two_le_min`, `johnson_dot_step` |
-| Appendix B | `Papers/arxiv_2606_23465/AffineRamsey.lean` | `hales_jewett_fin`, `hales_jewett_fin_alphabet`, `exists_mono_affine_subspace_fin`, `exists_mono_affine_subspace_submodule` |
+| Appendix B.1 | `Papers/arxiv_2606_23465/AffineRamsey.lean` | `hales_jewett_fin`, `hales_jewett_fin_alphabet`, `exists_mono_affine_subspace_fin`, `exists_mono_affine_subspace_submodule` |
+| Appendix B.2 | `Papers/arxiv_2606_23465/ProjectiveRamsey.lean` | `ramsey_projective_helper_submodule`, `ramsey_projective_helper_fin`, `exists_mono_projective_subspace_submodule`, `exists_mono_projective_subspace_fin`, `exists_mono_projective_subspace_grassmann` |

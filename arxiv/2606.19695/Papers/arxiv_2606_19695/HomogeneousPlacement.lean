@@ -26,12 +26,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Homogeneous Sensor Placement (Corollary 1), Section 5 Baselines, and Joint Non-Vacuity
 
-This module formalizes Corollary 1 (`\label{coro:same_sensors}`, `sensorPlacement.tex:117-124`,
+This module formalizes Corollary 1 (`sensorPlacement.tex:117-124`,
 Appendix E `appendix.tex:550-554`), Section 5.3–5.4 performance metrics and uniform-scheduling
 baselines (`experiments.tex:70-110`), and a joint intended-domain non-vacuity witness for
 `arXiv:2606.19695v1`:
 
-1. **Corollary 1 (`\label{coro:same_sensors}`, `sensorPlacement.tex:117-124`, Appendix E
+1. **Corollary 1 (`sensorPlacement.tex:117-124`, Appendix E
    `appendix.tex:550-554`)**:
    - Homogeneous sensor model `IsHomogeneousSensingModel` on the Cartesian product ground set
      $\mathcal{Q} = \mathcal{V} \times \mathcal{L}$ (all sensors in $\mathcal{V}$ share identical
@@ -69,7 +69,7 @@ baselines (`experiments.tex:70-110`), and a joint intended-domain non-vacuity wi
      \mathcal{L}$, and uniform-baseline dominance (`joint_framework_nonvacuity`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_19695
 
@@ -82,7 +82,8 @@ section HomogeneousCorollary
 are identical, so at every candidate location $\ell \in \mathcal{L}$ any two sensors
 $s_1, s_2 \in \mathcal{V}$ have the same detection probability $p_{\mathrm{detect}}$ and the same
 coverage matrix $V^{(s, \ell)}_{k, j}$. -/
-def IsHomogeneousSensingModel {V L Θ J : Type*} (M : SensingModel (V × L) Θ J) : Prop :=
+@[expose] def IsHomogeneousSensingModel {V L Θ J : Type*} (M : SensingModel (V × L) Θ J) :
+    Prop :=
   ∀ (s₁ s₂ : V) (ℓ : L),
     M.pDetect (s₁, ℓ) = M.pDetect (s₂, ℓ) ∧
       M.coverageCount (s₁, ℓ) = M.coverageCount (s₂, ℓ)
@@ -94,7 +95,7 @@ theorem subGameMatrix_eq_of_pDetect_and_coverageCount_eq {Q Θ J : Type*}
     (hp : M.pDetect q₁ = M.pDetect q₂) (hV : M.coverageCount q₁ = M.coverageCount q₂) :
     subGameMatrix M q₁ = subGameMatrix M q₂ := by
   ext k j
-  simp [subGameMatrix_def, hp, hV]
+  rw [subGameMatrix_def M, subGameMatrix_def M, hp, hV]
 
 /-- When two candidate assignments $q_1, q_2 \in \mathcal{Q}$ have identical detection probability
 and coverage matrix, their maximum contributions $\xi(s_{q_1})$ and $\xi(s_{q_2})$ are equal. -/
@@ -191,8 +192,8 @@ theorem greedy_cardinality_approx_of_step_dom {Q V : Type*}
     hf hf0 hB hgreedy hopt hstep_dom hε0 hweak
 
 /-- **Corollary 1 on the full product ground set $\mathcal{Q} = \mathcal{V} \times \mathcal{L}$
-with set-difference weak-submodularity constant (`\label{coro:same_sensors}`,
-`sensorPlacement.tex:117-124`, Appendix E `appendix.tex:550-554`)**:
+with set-difference weak-submodularity constant (`sensorPlacement.tex:117-124`,
+Appendix E `appendix.tex:550-554`)**:
 when all sensors in $\mathcal{V}$ are identical (`IsHomogeneousSensingModel M`), any $B$-step
 partition-matroid greedy trajectory of Algorithm 2 on $\mathcal{V} \times \mathcal{L}$ (with
 `sensorId = Prod.fst`) and any feasible placement $\mathcal{S}^{\mathrm{OPT}}$
@@ -232,8 +233,8 @@ theorem greedy_homogeneous_schedulingGameValue_sdiffConst_bound
   exact (hgreedy.2 t ht).2.2 ((s_seq t).1, ℓ) hswap_pool
 
 /-- **Corollary 1 on the full product ground set $\mathcal{Q} = \mathcal{V} \times \mathcal{L}$
-with budget-$B$ set-difference weak-submodularity constant (`\label{coro:same_sensors}`,
-`sensorPlacement.tex:117-124`, Appendix E `appendix.tex:550-554`)**:
+with budget-$B$ set-difference weak-submodularity constant (`sensorPlacement.tex:117-124`,
+Appendix E `appendix.tex:550-554`)**:
 when all sensors in $\mathcal{V}$ are identical (`IsHomogeneousSensingModel M`), any $B$-step
 partition-matroid greedy trajectory of Algorithm 2 on $\mathcal{V} \times \mathcal{L}$ (with
 `sensorId = Prod.fst`) and any feasible placement $\mathcal{S}^{\mathrm{OPT}}$
@@ -287,12 +288,11 @@ theorem greedy_homogeneous_schedulingGameValue_sdiffConst_B_bound
     (mul_le_mul_of_nonneg_left hsub_le hfac2_nonneg).trans hbase.2⟩
 
 /-- **Corollary 1 on the full product ground set $\mathcal{Q} = \mathcal{V} \times \mathcal{L}$
-with the Lemma 1 top-$B$ sensor contribution bound (`\label{coro:same_sensors}`,
-`\label{eq:submod_const_bound}`, `sensorPlacement.tex:88-124`, Appendix E
-`appendix.tex:550-554`)**: when all sensors in $\mathcal{V}$ are identical
-(`IsHomogeneousSensingModel M`), any $B$-step partition-matroid greedy trajectory of Algorithm 2 on
-$\mathcal{V} \times \mathcal{L}$ satisfies both the $(1 - (1 - 1/B)^B)$ and $(1 - 1/e)$ bounds
-with $2 \sum_{s \in \mathcal{S}^B} \xi(s)$. -/
+with the Lemma 1 top-$B$ sensor contribution bound (Equation `(13)`,
+`sensorPlacement.tex:88-124`, Appendix E `appendix.tex:550-554`)**:
+when all sensors in $\mathcal{V}$ are identical (`IsHomogeneousSensingModel M`), any $B$-step
+partition-matroid greedy trajectory of Algorithm 2 on $\mathcal{V} \times \mathcal{L}$ satisfies
+both the $(1 - (1 - 1/B)^B)$ and $(1 - 1/e)$ bounds with $2 \sum_{s \in \mathcal{S}^B} \xi(s)$. -/
 theorem greedy_homogeneous_schedulingGameValue_topB_bound
     {V L Θ J : Type*} [Fintype V] [Fintype L] [DecidableEq V] [DecidableEq L]
     [Fintype Θ] [Nonempty Θ] [Fintype J] [Nonempty J]
@@ -347,7 +347,7 @@ theorem greedy_homogeneous_schedulingGameValue_topB_bound
     (mul_le_mul_of_nonneg_left hsub_le hfac2_nonneg).trans hbase.2⟩
 
 /-- **Corollary 1 on $\mathcal{Q} = \mathcal{V} \times \mathcal{L}$ with global additive
-weak-submodularity bound (`\label{coro:same_sensors}`, `sensorPlacement.tex:117-124`)**. -/
+weak-submodularity bound (`sensorPlacement.tex:117-124`)**. -/
 theorem greedy_homogeneous_schedulingGameValue_bound
     {V L Θ J : Type*} [Fintype V] [Fintype L] [DecidableEq V] [DecidableEq L]
     [Fintype Θ] [Nonempty Θ] [Fintype J] [Nonempty J]
@@ -468,7 +468,7 @@ theorem greedy_uniformMatroid_schedulingGameValue_topB_bound
 
 /-- **Corollary 1 on the full product ground set $\mathcal{Q} = \mathcal{V} \times \mathcal{L}$
 with the literal cardinality-bounded weak-submodularity constants $\epsilon_{v, B - 1}$ and
-$\epsilon_{v, B}$ (`\label{coro:same_sensors}`, `sensorPlacement.tex:117-124`, Appendix E
+$\epsilon_{v, B}$ (`sensorPlacement.tex:117-124`, Appendix E
 `appendix.tex:550-554`)**: using superadditivity of `schedulingGameValue M` on disjoint sensor
 placements (`schedulingGameValue_superadditive`), when all sensors in $\mathcal{V}$ are identical
 (`IsHomogeneousSensingModel M`), any $B$-step partition-matroid greedy trajectory of Algorithm 2
@@ -554,7 +554,7 @@ variable {Q V Θ J : Type*} [DecidableEq Q] [Fintype Θ] [Fintype J]
 
 /-- **Section 5.3 placement performance ratio
 $\rho = v(\mathcal{S}^g) / v(\mathcal{S}^{\mathrm{OPT}})$ (`experiments.tex:73-77`)**. -/
-noncomputable def placementPerformanceRatio
+@[expose] noncomputable def placementPerformanceRatio
     (M : SensingModel Q Θ J) (S_g S_opt : Finset Q) : ℝ :=
   schedulingGameValue M S_g / schedulingGameValue M S_opt
 
@@ -566,19 +566,16 @@ theorem placementPerformanceRatio_def
   rfl
 
 /-- For any feasible placement $\mathcal{S}^g$ and optimal placement $\mathcal{S}^{\mathrm{OPT}}$
-(`IsOptimalSensorPlacement M sensorId B S_opt`), the performance ratio satisfies $\rho \le 1$. -/
-theorem placementPerformanceRatio_le_one [DecidableEq V] [Nonempty Θ] [Nonempty J]
+(`IsOptimalSensorPlacement M sensorId B S_opt`) with positive optimal value
+$v(\mathcal{S}^{\mathrm{OPT}}) > 0$, the performance ratio satisfies $\rho \le 1$. -/
+theorem placementPerformanceRatio_le_one [DecidableEq V]
     (M : SensingModel Q Θ J) {sensorId : Q → V} {B : ℕ} {S_g S_opt : Finset Q}
     (hFeas : IsFeasiblePlacement sensorId B S_g)
-    (hOpt : IsOptimalSensorPlacement M sensorId B S_opt) :
+    (hOpt : IsOptimalSensorPlacement M sensorId B S_opt)
+    (hv_pos : 0 < schedulingGameValue M S_opt) :
     placementPerformanceRatio M S_g S_opt ≤ 1 := by
-  rw [placementPerformanceRatio_def]
-  have hle : schedulingGameValue M S_g ≤ schedulingGameValue M S_opt := hOpt.2 S_g hFeas
-  have hnonneg : 0 ≤ schedulingGameValue M S_opt := schedulingGameValue_nonneg M S_opt
-  rcases eq_or_lt_of_le hnonneg with hzero | hpos
-  · rw [← hzero, div_zero]
-    exact zero_le_one
-  · exact (div_le_one hpos).mpr hle
+  rw [placementPerformanceRatio_def M]
+  exact (div_le_one hv_pos).mpr (hOpt.2 S_g hFeas)
 
 /-- Under the hypotheses of Theorem 3 with $v(\mathcal{S}^{\mathrm{OPT}}) > 0$, the placement
 performance ratio satisfies
@@ -609,7 +606,7 @@ theorem placementPerformanceRatio_ge_of_partitionMatroid
 
 /-- **Per-sensor uniform orientation strategy (`experiments.tex:88-95`)**: assigns equal probability
 $1 / |\Theta|$ to each orientation $\theta \in \Theta$. -/
-noncomputable def uniformOrientationStrategy (Θ' : Type*) [Fintype Θ'] [Nonempty Θ'] :
+@[expose] noncomputable def uniformOrientationStrategy (Θ' : Type*) [Fintype Θ'] [Nonempty Θ'] :
     Convexity.StdSimplex ℝ Θ' :=
   mkStdSimplex (fun _ ↦ (Fintype.card Θ' : ℝ)⁻¹)
     (fun _ ↦ inv_nonneg.mpr (Nat.cast_nonneg _))
@@ -624,7 +621,7 @@ theorem weights_uniformOrientationStrategy_apply [Nonempty Θ] (k : Θ) :
 
 /-- **Joint uniform product orientation strategy (`experiments.tex:88-107`)**: each deployed sensor
 $q \in \mathcal{S}$ independently plays `uniformOrientationStrategy Θ`. -/
-noncomputable def jointUniformStrategy [Nonempty Θ] (S : Finset Q) :
+@[expose] noncomputable def jointUniformStrategy [Nonempty Θ] (S : Finset Q) :
     Convexity.StdSimplex ℝ (S → Θ) :=
   productMixedStrategy (fun _ : S ↦ uniformOrientationStrategy Θ)
 
@@ -632,7 +629,7 @@ noncomputable def jointUniformStrategy [Nonempty Θ] (S : Finset Q) :
 (`experiments.tex:90-107`)**:
 $$v_{\mathrm{uniform}}(\mathcal{S}) = \min_{j \in J} \big(\bar{x}_{\mathcal{S}}^\top
   A^{\mathcal{S}}\big)_j.$$ -/
-noncomputable def uniformSchedulingValue [Nonempty Θ] [Nonempty J]
+@[expose] noncomputable def uniformSchedulingValue [Nonempty Θ] [Nonempty J]
     (M : SensingModel Q Θ J) (S : Finset Q) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty
     (fun j : J ↦ intruderLoss (defenderPayoffMatrix M S) (jointUniformStrategy S) j)
@@ -676,7 +673,8 @@ $J = \mathrm{Fin}\ 2$:
   and pure-strategy security levels $1/20, 0 < 4/35$.
 - At location $\ell = 1$, the coverage matrix is $\begin{pmatrix} 2 & 2 \\ 0 & 0 \end{pmatrix}$,
   giving sub-game matrix $A^{(s, 1)} = \begin{pmatrix} 1/10 & 1/10 \\ 0 & 0 \end{pmatrix}$. -/
-noncomputable def benchmarkSensingModel : SensingModel (Fin 2 × Fin 2) (Fin 2) (Fin 2) where
+@[expose] noncomputable def benchmarkSensingModel :
+    SensingModel (Fin 2 × Fin 2) (Fin 2) (Fin 2) where
   pMin _ := 1 / 32
   pMax _ := 1 - Real.exp (-1 / 2)
   pDetect _ := 1 - Real.exp (-1 / 20)
@@ -937,6 +935,14 @@ theorem joint_framework_nonvacuity :
       hthm3_bnd, hcor1_bnd⟩
 
 end JointNonVacuity
+
+attribute [nolint defsWithUnderscore]
+  IsHomogeneousSensingModel
+  placementPerformanceRatio
+  uniformOrientationStrategy
+  jointUniformStrategy
+  uniformSchedulingValue
+  benchmarkSensingModel
 
 end Papers.arxiv_2606_19695
 

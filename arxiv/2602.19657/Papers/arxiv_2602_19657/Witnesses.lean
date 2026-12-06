@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Duncan Adamson, Paul G Spirakis,
-   "Exploration of Always $S$-Connected Temporal Graphs", arXiv:2602.19657,
+   "Exploration of Always $S$-Connected Temporal Graphs", arXiv:2602.19657v1,
    https://arxiv.org/abs/2602.19657. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -531,7 +531,7 @@ theorem witness_interval_temporal (T : ℕ) (hT : 2 ≤ T) :
       (k : ℕ) (_hk1 : 1 ≤ k) (_hkp : k < (maximalCliques G.underlying).card),
       Antitone (fun i ↦ (e i).val.card) ∧
       G.IsAlwaysConnected ∧
-      IsIntervalGraph G.underlying ∧
+      PaperLib.Combinatorics.IntervalGraph.IsIntervalGraph G.underlying ∧
       G ⟨0, by omega⟩ ≠ G ⟨1, by omega⟩ ∧
       G.underlying ≠ ⊥ ∧ G.underlying ≠ ⊤ ∧
       ((e ⟨0, by omega⟩).val.card : ℝ) < (Fintype.card (Fin 27) : ℝ) ^ ((2 : ℝ) / 3) ∧

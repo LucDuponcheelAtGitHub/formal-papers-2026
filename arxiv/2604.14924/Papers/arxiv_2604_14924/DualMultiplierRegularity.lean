@@ -52,12 +52,12 @@ Building on the Gaussian heat-kernel calculus and regularity of `dualExpectation
 
 ## Source correspondence
 
-* `\eqref{eq:def of Y}`, `\eqref{eq:inverse functions}`, `\eqref{eq:deriv of Y}`: exact
+* Eq. (3.5), Eq. (5.12), Eq. (5.11): exact
   inversion, range characterization, and derivative of `dualMultiplier`.
-* `\label{lem:concavity of value function}`,
-  `\eqref{eq:HJB of u}`, `\eqref{eq:classic HJB equation}`: strict concavity, `C²` regularity,
+* Lemma 5.2,
+  Eq. (5.7), Eq. (5.8): strict concavity, `C²` regularity,
   and classical HJB equation for `dualValueFun`.
-* `\eqref{eq:distributional derivative}`: piecewise absolutely continuous integration-by-parts
+* Eq. (5.6): piecewise absolutely continuous integration-by-parts
   formula for `\partial_y g(t, y)`.
 
 ## Formalization notes
@@ -65,7 +65,7 @@ Building on the Gaussian heat-kernel calculus and regularity of `dualExpectation
 See `Papers/arxiv_2604_14924/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -93,7 +93,7 @@ private lemma dualMultiplier_eq_of_eq (M : BlackScholesMarket d) {U : ℝ → ER
     by_contra! hlt; linarith [hanti hw hy hlt]
   rw [dualMultiplier_def, hset, csInf_Ici]
 
-/-- Left inverse identity `Y(t, g(t, y)) = y` (`\eqref{eq:inverse functions}`). -/
+/-- Left inverse identity `Y(t, g(t, y)) = y` (Eq. (5.12)). -/
 theorem dualMultiplier_dualExpectation (M : BlackScholesMarket d) {U : ℝ → EReal} {L : ℝ}
     (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeInada U L)
     (hPoly : HasPolynomialDualGrowth U L) (hθ : M.marketPriceOfRisk ≠ 0) {t y : ℝ}
@@ -358,6 +358,7 @@ theorem contDiffOn_joint_dualMultiplier (M : BlackScholesMarket d) {U : ℝ → 
   have hΦ_cd : ContDiffOn ℝ (2 : ℕ) Φ (Set.Iio M.horizon ×ˢ Set.Ioi 0) :=
     contDiffOn_fst.prodMk (contDiffOn_joint_dualExpectation M hU hInada hPoly hθ)
   intro ⟨t, x⟩ hq
+  rw [jointDiscountedDom_def] at hq
   have ht : t < M.horizon := hq.1
   have hx : x ∈ discountedDom L M t := hq.2
   set y : ℝ := dualMultiplier M U t x
@@ -413,10 +414,10 @@ theorem contDiffOn_dualMultiplier (M : BlackScholesMarket d) {U : ℝ → EReal}
   have hline : ContDiffOn ℝ (2 : ℕ) (fun x : ℝ ↦ (t, x)) (discountedDom L M t) :=
     contDiffOn_const.prodMk contDiffOn_id
   exact ((contDiffOn_joint_dualMultiplier M hU hInada hPoly hθ).comp hline
-    fun _ hx ↦ ⟨ht, hx⟩).congr fun _ _ ↦ rfl
+    fun _ hx ↦ by rw [jointDiscountedDom_def]; exact ⟨ht, hx⟩).congr fun _ _ ↦ rfl
 
 /-- Derivative formula `\partial_x Y(t, x) = (\partial_y g(t, Y(t, x)))⁻¹`
-(`\eqref{eq:deriv of Y}`). -/
+(Eq. (5.11)). -/
 theorem hasDerivAt_dualMultiplier (M : BlackScholesMarket d) {U : ℝ → EReal} {L : ℝ}
     (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeInada U L)
     (hPoly : HasPolynomialDualGrowth U L) (hθ : M.marketPriceOfRisk ≠ 0) {t x : ℝ}
@@ -467,7 +468,7 @@ def dualValueFun (M : BlackScholesMarket d) (U : ℝ → EReal) (t x : ℝ) : �
   expectedConcaveEnv M U t (dualMultiplier M U t x)
 
 theorem dualValueFun_def (M : BlackScholesMarket d) (U : ℝ → EReal) (t x : ℝ) :
-    dualValueFun M U t x = expectedConcaveEnv M U t (dualMultiplier M U t x) := rfl
+    dualValueFun M U t x = expectedConcaveEnv M U t (dualMultiplier M U t x) := by rfl
 
 /-- Duality relation `dualValueFun M U t x = v(t, Y(t, x)) + x * Y(t, x)`. -/
 theorem dualValueFun_eq_expectedUtilityConj_add (M : BlackScholesMarket d) {U : ℝ → EReal} {L : ℝ}
@@ -489,10 +490,12 @@ theorem contDiffOn_joint_dualValueFun (M : BlackScholesMarket d) {U : ℝ → ER
       (jointDiscountedDom L M) := by
   have hY := contDiffOn_joint_dualMultiplier M hU hInada hPoly hθ
   refine (((contDiffOn_joint_expectedUtilityConj M hU hInada hPoly hθ).comp
-    (contDiffOn_fst.prodMk hY) fun p hp ↦
-      ⟨hp.1, dualMultiplier_pos M hU hInada hPoly hθ hp.1 hp.2⟩).add
-    (contDiffOn_snd.mul hY)).congr fun p hp ↦
-      dualValueFun_eq_expectedUtilityConj_add M hU hInada hPoly hθ hp.1 hp.2
+    (contDiffOn_fst.prodMk hY) fun p hp ↦ by
+      rw [jointDiscountedDom_def] at hp
+      exact ⟨hp.1, dualMultiplier_pos M hU hInada hPoly hθ hp.1 hp.2⟩).add
+    (contDiffOn_snd.mul hY)).congr fun p hp ↦ by
+      rw [jointDiscountedDom_def] at hp
+      exact dualValueFun_eq_expectedUtilityConj_add M hU hInada hPoly hθ hp.1 hp.2
 
 /-- Marginal value identity `\partial_x u(t, x) = Y(t, x)`. -/
 theorem hasDerivAt_dualValueFun_x (M : BlackScholesMarket d) {U : ℝ → EReal} {L : ℝ}
@@ -535,11 +538,13 @@ theorem strictMonoOn_dualValueFun (M : BlackScholesMarket d) {U : ℝ → EReal}
     (hPoly : HasPolynomialDualGrowth U L) (hθ : M.marketPriceOfRisk ≠ 0) {t : ℝ}
     (ht : t < M.horizon) :
     StrictMonoOn (dualValueFun M U t) (discountedDom L M t) := by
-  refine strictMonoOn_of_deriv_pos (convex_Ioi _)
+  have hconv : Convex ℝ (discountedDom L M t) := by
+    rw [discountedDom_def]; exact convex_Ioi _
+  refine strictMonoOn_of_deriv_pos hconv
     (fun x hx ↦
       (hasDerivAt_dualValueFun_x M hU hInada hPoly hθ ht hx).continuousAt.continuousWithinAt)
     fun x hx ↦ ?_
-  have hx' : x ∈ discountedDom L M t := by rwa [interior_Ioi] at hx
+  have hx' : x ∈ discountedDom L M t := interior_subset hx
   rw [(hasDerivAt_dualValueFun_x M hU hInada hPoly hθ ht hx').deriv]
   exact dualMultiplier_pos M hU hInada hPoly hθ ht hx'
 
@@ -549,7 +554,9 @@ theorem strictConcaveOn_dualValueFun (M : BlackScholesMarket d) {U : ℝ → ERe
     (hPoly : HasPolynomialDualGrowth U L) (hθ : M.marketPriceOfRisk ≠ 0) {t : ℝ}
     (ht : t < M.horizon) :
     StrictConcaveOn ℝ (discountedDom L M t) (dualValueFun M U t) := by
-  refine strictConcaveOn_of_deriv2_neg' (convex_Ioi _)
+  have hconv : Convex ℝ (discountedDom L M t) := by
+    rw [discountedDom_def]; exact convex_Ioi _
+  refine strictConcaveOn_of_deriv2_neg' hconv
     (fun x hx ↦
       (hasDerivAt_dualValueFun_x M hU hInada hPoly hθ ht hx).continuousAt.continuousWithinAt)
     fun x hx ↦ deriv_deriv_dualValueFun_x_neg M hU hInada hPoly hθ ht hx
@@ -563,7 +570,8 @@ theorem hasDerivAt_dualValueFun_t (M : BlackScholesMarket d) {U : ℝ → EReal}
       (deriv (fun s ↦ expectedUtilityConj M U s (dualMultiplier M U t x)) t) t := by
   set y : ℝ := dualMultiplier M U t x
   have hy : 0 < y := dualMultiplier_pos M hU hInada hPoly hθ ht hx
-  have htx : (t, x) ∈ jointDiscountedDom L M := ⟨ht, hx⟩
+  have htx : (t, x) ∈ jointDiscountedDom L M := by
+    rw [jointDiscountedDom_def]; exact ⟨ht, hx⟩
   have hY_t : DifferentiableAt ℝ ((fun p : ℝ × ℝ ↦ dualMultiplier M U p.1 p.2) ∘
       fun s ↦ (s, x)) t :=
     ((contDiffOn_joint_dualMultiplier M hU hInada hPoly hθ).contDiffAt
@@ -589,6 +597,7 @@ theorem hasDerivAt_dualValueFun_t (M : BlackScholesMarket d) {U : ℝ → EReal}
     hY_t.hasDerivAt)).add (hY_t.hasDerivAt.const_mul x)
   refine (hsum.congr_of_eventuallyEq ?_).congr_deriv ?_
   · filter_upwards [hnhds] with s hs
+    rw [jointDiscountedDom_def] at hs
     exact dualValueFun_eq_expectedUtilityConj_add M hU hInada hPoly hθ hs.1 hs.2
   · set Y' : ℝ := deriv (fun s ↦ dualMultiplier M U s x) t
     have hvec : ((1 : ℝ), Y') = (1 : ℝ) • ((1 : ℝ), (0 : ℝ)) + Y' • ((0 : ℝ), (1 : ℝ)) := by
@@ -607,7 +616,7 @@ theorem hjbOperator_def (M : BlackScholesMarket d) (t x : ℝ) (φ : ℝ → ℝ
     hjbOperator M t x φ π =
       (M.rate * (x - ∑ i, π i) + ∑ i, M.drift i * π i) * deriv (φ t) x +
         (1 / 2) * (∑ j : Fin d, (M.vol.transpose.mulVec π.ofLp j) ^ 2) * deriv (deriv (φ t)) x :=
-  rfl
+  by rfl
 
 /-- Explicit maximizing portfolio
 `\pi^*(t, x) = -(\sigma^\top)^{-1} \theta Y(t, x) \partial_y g(t, Y(t, x))` for the HJB
@@ -623,7 +632,7 @@ theorem dualOptimalPortfolio_def (M : BlackScholesMarket d) (U : ℝ → EReal) 
       WithLp.toLp 2 (M.vol.transpose⁻¹.mulVec
         (-(dualMultiplier M U t x * deriv (dualExpectation M U t) (dualMultiplier M U t x)) •
           M.marketPriceOfRisk.ofLp)) :=
-  rfl
+  by rfl
 
 private lemma hjbOperator_dualValueFun_eq_quad (M : BlackScholesMarket d) {U : ℝ → EReal} {L : ℝ}
     (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeInada U L)
@@ -676,7 +685,7 @@ private lemma hjbOperator_dualValueFun_eq_quad (M : BlackScholesMarket d) {U : �
   congr 1; refine Finset.sum_congr rfl fun j _ ↦ ?_; field_simp [hg'_ne]; ring
 
 /-- Classical HJB equation for `dualValueFun` on `jointDiscountedDom L M`
-(`\eqref{eq:HJB of u}` / `\eqref{eq:classic HJB equation}`), achieved at `dualOptimalPortfolio`. -/
+(Eq. (5.7) / Eq. (5.8)), achieved at `dualOptimalPortfolio`. -/
 theorem classical_hjb_dualValueFun (M : BlackScholesMarket d) {U : ℝ → EReal} {L : ℝ}
     (hU : IsAdmissibleUtility U L) (hInada : HasEnvelopeInada U L)
     (hPoly : HasPolynomialDualGrowth U L) (hθ : M.marketPriceOfRisk ≠ 0) {t x : ℝ}
@@ -938,7 +947,7 @@ private lemma ibp_Ioi_piecewise {U : ℝ → EReal} {L : ℝ} (hU : IsAdmissible
     linarith
 
 /-- Piecewise absolutely continuous distributional derivative formula
-(`\eqref{eq:distributional derivative}`): if `conjPoint U` is locally absolutely continuous off
+(Eq. (5.6)): if `conjPoint U` is locally absolutely continuous off
 a finite strictly increasing positive jump set `a : Fin m → ℝ`, then
 `\partial_y g(t, y)` decomposes into the Lebesgue integral of `z² I'(y z) f_{Z_{t,T}}(z)` plus
 the discrete jump sum at `a j`. -/
@@ -985,7 +994,8 @@ theorem deriv_dualExpectation_eq_piecewise_ac (M : BlackScholesMarket d) {U : �
             weightedPricingRatioPDF M t from funext hψS_eq]
         field_simp [hy.ne']; ring) measurableSet_Ioi
   have hL0 : Tendsto (fun u ↦ conjPoint U u * φ u) (𝓝[>] 0) (𝓝 0) := by
-    obtain ⟨_, α₀, _, ht0, _⟩ := hasHalfLineTemperedGrowth_conjPoint hU hInada hPoly
+    obtain ⟨_, α₀, _, ht0, _⟩ :=
+      (hasHalfLineTemperedGrowth_def _).1 (hasHalfLineTemperedGrowth_conjPoint hU hInada hPoly)
     set C : ℝ := SchwartzMap.seminorm ℝ 0 α₀ ψS
     have hcu : Tendsto (fun u : ℝ ↦ C / y ^ α₀ * u) (𝓝[>] 0) (𝓝 0) := by
       have hc : Continuous (fun u : ℝ ↦ C / y ^ α₀ * u) := continuous_const.mul continuous_id
@@ -1039,6 +1049,8 @@ theorem deriv_dualExpectation_eq_piecewise_ac (M : BlackScholesMarket d) {U : �
       simp only [φ, hψS_eq, weightedPricingRatioPDF_def]; field_simp [hy.ne']
 
 end PiecewiseACDistributionalDerivative
+
+attribute [nolint defsWithUnderscore] dualValueFun hjbOperator dualOptimalPortfolio
 
 end Papers.arxiv_2604_14924
 

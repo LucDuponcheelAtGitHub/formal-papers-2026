@@ -37,22 +37,26 @@ Formalizes Sections 4.A and 4.B of Molina and Guillén i Fàbregas,
   `Papers.arxiv_2604_17964.mismatchCapacity_rpowMetric_eq`,
   `Papers.arxiv_2604_17964.iSup_tiltedSpectralInf_rpowMetric_eq`,
   `Papers.arxiv_2604_17964.mismatchCapacity_rpow_le_of_le`,
-  `Papers.arxiv_2604_17964.mismatchCapacity_le_mismatchCapacity_rpow`.
+  `Papers.arxiv_2604_17964.mismatchCapacity_le_mismatchCapacity_rpow`,
+  `Papers.arxiv_2604_17964.iSup_mismatchCapacity_rpowMetric_le_maxMetricCapacity`,
+  `Papers.arxiv_2604_17964.tendsto_mismatchCapacity_rpowMetric_atTop`.
 
 ## Source correspondence
 
 In `TIT_vsub.tex`:
-- Section 4.A (`\eqref{Rel:M_Cmm}`–`\eqref{Rel:MM_Cmm2}`):
+- Section 4.A (Eqs. (69)–(75)):
   `pairwiseTieProb`, `normMaxMetricDensity`, `maxMetricRate`, `maxMetricCapacity`,
   `pairwiseTieProb_le_div_of_monotone`,
   `mismatchedInfoDensity_comp_le_log_inv_pairwiseTieProb`,
   `spectralInfMismatchRate_comp_le_maxMetricRate`,
   `mismatchCapacity_le_maxMetricCapacity`, `mismatchCapacity_comp_le_maxMetricCapacity`.
-- Section 4.B (`\eqref{Rel:CM_LDa}`, `\eqref{eq:tilted3}`):
+- Section 4.B (Eqs. (79), (82)):
   `rpowMetric`, `coe_rpowMetric_of_pos`, `normTiltedMismatchDensity_rpow`,
   `mismatchCapacity_rpowMetric_eq`, `iSup_tiltedSpectralInf_rpowMetric_eq`,
   `mismatchCapacity_rpow_le_of_le`, `mismatchCapacity_le_mismatchCapacity_rpow`,
-  `mismatchCapacity_rpowMetric_zero`.
+  `mismatchCapacity_rpowMetric_zero`,
+  `iSup_mismatchCapacity_rpowMetric_le_maxMetricCapacity`,
+  `tendsto_mismatchCapacity_rpowMetric_atTop`.
 -/
 
 public section
@@ -71,6 +75,7 @@ section MaxMetricDecoding
 variable {α β X Y : Type*}
 
 /-- Pairwise tie probability `Pr[q(Xbar, y) ≥ q(x, y)]` under `Xbar ~ P` in `ℝ≥0∞`. -/
+@[nolint defsWithUnderscore]
 def pairwiseTieProb (P : PMF α) (q : StochasticMetric α β) (x : α) (y : β) : ℝ≥0∞ :=
   ∑' x' : α, if q x y ≤ q x' y then P x' else 0
 
@@ -125,6 +130,7 @@ theorem pairwiseTieProb_eq_one_of_zero (P : PMF α) (q : StochasticMetric α β)
 
 /-- Normalized `n`-letter maximum-metric information density `(1/n) log (1 / Φ_{q^n}(x^n, y^n))`.
 -/
+@[nolint defsWithUnderscore]
 def normMaxMetricDensity (q : MetricSeq X Y) (P : InputDistSeq X) (n : ℕ)
     (z : (Fin n → X) × (Fin n → Y)) : EReal :=
   ((n : ℝ)⁻¹ : EReal) * ENNReal.log (1 / pairwiseTieProb (P n) (q n) z.1 z.2)
@@ -147,6 +153,7 @@ theorem normMaxMetricDensity_nonneg (q : MetricSeq X Y) (P : InputDistSeq X) (n 
   exact mul_nonneg (EReal.coe_nonneg.mpr (inv_nonneg.mpr (Nat.cast_nonneg n))) hlog
 
 /-- Maximum-metric spectral inf-information rate `\pliminf (1/n) log (1 / Φ_{q^n}(X^n, Y^n))`. -/
+@[nolint defsWithUnderscore]
 def maxMetricRate (W : ChannelSeq X Y) (q : MetricSeq X Y) (P : InputDistSeq X) : EReal :=
   pliminf (fun n ↦ channelJointPMF (P n) (W n)) (normMaxMetricDensity q P)
 
@@ -156,6 +163,7 @@ theorem maxMetricRate_def (W : ChannelSeq X Y) (q : MetricSeq X Y) (P : InputDis
       pliminf (fun n ↦ channelJointPMF (P n) (W n)) (normMaxMetricDensity q P) := by rfl
 
 /-- Maximum-metric capacity `C_q^{mm}(W) = \sup_{P_X} \pliminf (1/n) log (1 / Φ_{q^n})`. -/
+@[nolint defsWithUnderscore]
 def maxMetricCapacity (W : ChannelSeq X Y) (q : MetricSeq X Y) : EReal :=
   ⨆ P : InputDistSeq X, maxMetricRate W q P
 
@@ -277,6 +285,7 @@ variable {X Y : Type*}
 
 /-- Power-tilted decoding metric `q^α` defined pointwise by
 `Real.toNNReal ((q n x y : ℝ) ^ α)`. -/
+@[nolint defsWithUnderscore]
 def rpowMetric (α : ℝ) (q : MetricSeq X Y) : MetricSeq X Y :=
   fun n x y ↦ Real.toNNReal ((q n x y : ℝ) ^ α)
 
@@ -489,6 +498,28 @@ theorem mismatchCapacity_rpowMetric_zero [Nonempty X] (W : ChannelSeq X Y) (q : 
       exact not_lt_of_ge hle hlt'
   have _ : Nonempty (InputDistSeq X) := ⟨fun _ ↦ PMF.pure (fun _ ↦ Classical.arbitrary X)⟩
   simp_rw [hrate, iSup_const]
+
+/-- As `α → ∞`, the supremum of power-tilted mismatch capacities
+`mismatchCapacity W (rpowMetric α q)` over `0 < α` is bounded above by the maximum-metric
+capacity `maxMetricCapacity W q`. -/
+theorem iSup_mismatchCapacity_rpowMetric_le_maxMetricCapacity (W : ChannelSeq X Y)
+    (q : MetricSeq X Y) :
+    (⨆ α : {α : ℝ // 0 < α}, mismatchCapacity W (rpowMetric α.1 q)) ≤ maxMetricCapacity W q :=
+  iSup_le fun α ↦ mismatchCapacity_rpowMetric_le_maxMetricCapacity W α.2.le q
+
+/-- Monotone `(n, ∞)` limit: as `α → ∞`, `mismatchCapacity W (rpowMetric α q)` converges in
+`EReal` to `⨆ α : {α : ℝ // 0 < α}, mismatchCapacity W (rpowMetric α.1 q)` (bounded above by
+`maxMetricCapacity W q`). -/
+theorem tendsto_mismatchCapacity_rpowMetric_atTop (W : ChannelSeq X Y) (q : MetricSeq X Y) :
+    Tendsto (fun α : ℝ ↦ mismatchCapacity W (rpowMetric α q)) atTop
+      (𝓝 (⨆ α : {α : ℝ // 0 < α}, mismatchCapacity W (rpowMetric α.1 q))) := by
+  refine tendsto_order.2 ⟨fun a ha ↦ ?_, fun b hb ↦ ?_⟩
+  · obtain ⟨α₀, hα₀⟩ := lt_iSup_iff.mp ha
+    exact (eventually_ge_atTop α₀.1).mono fun α hα ↦
+      hα₀.trans_le (mismatchCapacity_rpow_le_of_le W q α₀.2 hα)
+  · exact (eventually_gt_atTop (0 : ℝ)).mono fun α hα ↦
+      (le_iSup (fun β : {β : ℝ // 0 < β} ↦ mismatchCapacity W (rpowMetric β.1 q))
+        ⟨α, hα⟩).trans_lt hb
 
 end TiltedMetric
 

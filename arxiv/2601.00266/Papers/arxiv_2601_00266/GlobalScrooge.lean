@@ -62,9 +62,8 @@ Formalization of global Scrooge `k`-design emergence in `arXiv:2601.00266v3`:
 
 ## Source correspondence
 Corresponds to `main_v8.tex` (`arXiv:2601.00266v3`):
-Sec. III.A `\label{thm:global_scrooge}` (`\label{eqn:global_scrooge_error}`, lines 441–454),
-Sec. III.B.3 (lines 526–540), App. C.1 (`\label{app:global_scrooge}`,
-lines 1417–1505), and App. C.2 (`\label{eq:app_ctpq}`, lines 1507–1575).
+Sec. III.A (Theorem 1 / Eq. (16), lines 441–454),
+Sec. III.B.3 (lines 526–540), App. C.1 (lines 1417–1505), and App. C.2 (Eq. (80), lines 1507–1575).
 
 ## Formalization Notes
 None.

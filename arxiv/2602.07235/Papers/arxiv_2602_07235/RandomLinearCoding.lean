@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Sajani Vithana, Carol Xuan
    Long, Oliver Kosut, Lalitha Sankar, Flavio P. Calmon, "ArcMark: Distortion-Free Multi-Byte
-   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v1),
+   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v2),
    https://arxiv.org/abs/2602.07235. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Random Linear Coding Capacity Achievability over `ZMod p`
 
-Formalizes random linear coding (`\eqref{linear_code}`, `main.tex:594-602, 1562-1568`) over
+Formalizes random linear coding (Eq. (2), `mydraft.tex:291-293, 945`) over
 `ZMod p` for `k`-bit messages `Fin k → ZMod 2` (identified with `Fin (2 ^ k)` via
 `finPowTwoEquivBitVec k`) and uniform generator matrices `G : Matrix (Fin k) (Fin n) (ZMod p)`,
 establishing Polyanskiy–Wu Theorem 18.13: every rate `0 ≤ R < I(U_p; W)` is achievable by random
@@ -50,6 +50,7 @@ section UniformGeneratorMatrix
 
 /-- Uniform probability distribution over `k × n` generator matrices
 `G : Matrix (Fin k) (Fin n) (ZMod p)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformGeneratorPMF (p k n : ℕ) [NeZero p] :
     PMF (Matrix (Fin k) (Fin n) (ZMod p)) :=
   PMF.uniformFintype (Matrix (Fin k) (Fin n) (ZMod p))
@@ -304,6 +305,7 @@ section MLDecoding
 
 /-- Random linear `(n, 2 ^ k)` block code over `ZMod p` equipped with its maximum-likelihood (ML)
 decoder maximizing `(dmcExtend n W (enc m) y).toReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def linearMLBlockCode {p k n : ℕ} {Y : Type*}
     (W : DiscreteChannel (ZMod p) Y) (G : Matrix (Fin k) (Fin n) (ZMod p)) :
     ChannelBlockCode (ZMod p) Y n (2 ^ k) where

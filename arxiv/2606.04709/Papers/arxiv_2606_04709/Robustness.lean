@@ -38,7 +38,7 @@ Equivalence with the Product-of-Logistics and Comparison with Weighted-Sum Formu
 
 From `journal_paper.tex` (`arXiv:2606.04709`):
 
-- `\label{prop:robustness_eq}`, `\label{eq:eq_dev_bound}`:
+- Proposition 10, Eq. (55)–(59) (`journal_paper.tex:2204–2285`):
   `RegulatoryNetwork.psiProd`, `RegulatoryNetwork.psiBcw`,
   `RegulatoryNetwork.psi_apply_single`,
   `RegulatoryNetwork.psiBcw_eq_slopeRatioDiag_comp_psiProd`,
@@ -49,7 +49,7 @@ From `journal_paper.tex` (`arXiv:2606.04709`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set
 open scoped BigOperators ContDiff NNReal Topology
@@ -64,6 +64,7 @@ variable {n : ℕ} (G₀ : RegulatoryNetwork n)
 
 /-- Product-of-logistics threshold parameter-Jacobian `Ψ^{prod}` (`eq:psi_def`):
 `(Ψ^{prod} η)_i = ∑_k (w_{ik} κ_i λ / 2^{m_i + 1}) η_{ik}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def psiProd : (Fin n → Fin n → ℝ) →L[ℝ] (Fin n → ℝ) :=
   ContinuousLinearMap.pi fun i ↦
     ∑ k : Fin n,
@@ -73,6 +74,7 @@ noncomputable def psiProd : (Fin n → Fin n → ℝ) →L[ℝ] (Fin n → ℝ) 
 
 /-- Bias-corrected weighted threshold parameter-Jacobian `Ψ^{bcw}` (`eq:psi_def`):
 `(Ψ^{bcw} η)_i = ∑_k (w_{ik} κ_i λ (2^{m_i} - 1) / 4^{m_i}) η_{ik}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def psiBcw : (Fin n → Fin n → ℝ) →L[ℝ] (Fin n → ℝ) :=
   ContinuousLinearMap.pi fun i ↦
     ∑ k : Fin n,

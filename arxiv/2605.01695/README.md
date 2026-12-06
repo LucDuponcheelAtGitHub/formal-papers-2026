@@ -33,7 +33,6 @@ This formalization covers all compiled mathematical definitions, lemmas, proposi
 | Section 5 & Theorem 1.3 | `Papers/arxiv_2605_01695/Qualitative.lean` | `qualitative_zero_inertia_sync`, `qualitative_zero_inertia_sync_of_mem_Ioo` |
 | Section 6–7 (Lemma 6.1, Question 6.2, Conjectures 7.1–7.2) | `Papers/arxiv_2605_01695/VolumeAndConjectures.lean` | `velocityCylinderRadius`, `closedVelBall`, `volume_form_R_only_obstruction`, `RefinedLyapunovConjecture`, `UniformPathwiseSyncConjecture`, `LargeInertiaGlobalSyncConjecture` |
 | Formalization note counterexample (Proposition 3.5) | `Papers/arxiv_2605_01695/Errata.lean` | `errataTikhonovSol`, `tikhonov_half_factor_counterexample` |
-| Root entry point | `Papers/arxiv_2605_01695.lean` | Publicly re-exports all modules above |
 
 ## Formalization Notes
 
@@ -47,9 +46,9 @@ The following minor typographical constant discrepancy occurs in the compiled so
   $$\|\dot{\Theta}(m, t) - \dot{\Theta}(0, t)\|_\infty < \frac{1}{2}\bigl(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa\bigr) e^{-t/m} + 2m\kappa(\|\mathcal{V}\|_\infty + 2\kappa) + 2m\kappa\bigl(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa\bigr) e^{4\kappa t}.$$
   Because Lemma 3.3 embeds the $N$-oscillator Winfree model into the $4N$-oscillator Kuramoto model with coupling strength $\tilde{\kappa} = 2\kappa$ (by adjoining a phase-reflected copy $-\Theta$ and $2N$ stationary oscillators at $0$), the phase diameter satisfies $\mathcal{D}(\widetilde{\Omega}^0 - \widetilde{\mathcal{V}}) = 2\|\Omega^0 - \mathcal{V}\|_\infty$ while the sup-norms satisfy $\|\Theta\|_\infty = \|\Phi\|_\infty$ and $\|\Omega^0 - \mathcal{V}\|_\infty = \|\widetilde{\Omega}^0 - \widetilde{\mathcal{V}}\|_\infty$ (whereas Eq. (24) inaccurately applied the diameter identity $\|\Theta\|_\infty = \frac{1}{2}\mathcal{D}(\Phi)$ to $\|\Phi\|_\infty$, introducing a spurious $\frac{1}{2}$ factor on $\|\Omega^0 - \mathcal{V}\|_\infty$). At $t = 0$, $\|\dot{\Theta}(m, 0) - \dot{\Theta}(0, 0)\|_\infty = \|\Omega^0 - \mathcal{V} + \kappa R(\Theta^0)\sin\Theta^0\|_\infty$, which can equal $\|\Omega^0 - \mathcal{V}\|_\infty$ when $\sin\Theta^0 = 0$.
 - **Counterexample (`Errata.lean`)**: `Papers.arxiv_2605_01695.tikhonov_half_factor_counterexample` constructs the exact $N = 1$ inertial solution `errataTikhonovSol` with $\theta^0 = 0$, $\nu = 0$, $\omega^0 = 1$, $\kappa = 10^{-3}$, and $m = 1$, where $\Theta(0, t) \equiv 0$, $\|\dot{\Theta}(m, 0) - \dot{\Theta}(0, 0)\|_\infty = 1$ (exceeding the stated RHS $< 0.51$ at $t = 0$), and $\|\Theta(m, 2) - \Theta(0, 2)\|_\infty > 0.86$ (exceeding the stated RHS $< 0.51$ at $t = 2$).
-- **Amended statement (`Tikhonov.lean`)**: `Papers.arxiv_2605_01695.tikhonov_phase_bound` and `Papers.arxiv_2605_01695.tikhonov_vel_bound` prove the sharp bounds without the spurious $\frac{1}{2}$ factor on $\|\Omega^0 - \mathcal{V}\|_\infty$:
-  $$\|\Theta(m, t) - \Theta(0, t)\|_\infty < m\bigl(\|\Omega^0 - \mathcal{V}\|_\infty + 6\kappa\bigr) e^{4\kappa t},$$
-  $$\|\dot{\Theta}(m, t) - \dot{\Theta}(0, t)\|_\infty < \bigl(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa\bigr) e^{-t/m} + 3m\kappa\bigl(\|\mathcal{V}\|_\infty + 2\kappa\bigr) + 3m\kappa\bigl(\|\Omega^0 - \mathcal{V}\|_\infty + 6\kappa\bigr) e^{4\kappa t}.$$
+- **Amended statement (`Tikhonov.lean`)**: `Papers.arxiv_2605_01695.tikhonov_phase_bound` and `Papers.arxiv_2605_01695.tikhonov_vel_bound` prove the sharp bounds without the spurious $\frac{1}{2}$ factor on the initial-mismatch terms:
+  $$\|\Theta(m, t) - \Theta(0, t)\|_\infty < m\bigl(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa\bigr) e^{4\kappa t},$$
+  $$\|\dot{\Theta}(m, t) - \dot{\Theta}(0, t)\|_\infty < \bigl(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa\bigr) e^{-t/m} + 2m\kappa\bigl(\|\mathcal{V}\|_\infty + 2\kappa\bigr) + 2m\kappa\bigl(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa\bigr) e^{4\kappa t}.$$
 
 ## Source & Attribution
 

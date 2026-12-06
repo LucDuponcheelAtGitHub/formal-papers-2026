@@ -115,9 +115,9 @@ bounded Fock space, and length-eigenstate isometric concatenation) of Dick Maryo
 ## Source correspondence
 
 - `mainDoc.tex`:
-  - Section IV (`\label{coding scheme section}`), Equation (10):
+  - Section IV, Equation (10):
     `inner_quantumCodeEncoder`, `VisibleQuantumSource.inner_encode_quantumCodeEncoder`
-  - Section IV-A (`\label{comp-basis}`, Equations (11)–(15)):
+  - Section IV-A, Equations (10)–(15):
     `qubitKetBasis`, `qubitKetBasis_def`, `qubitKetBasis_apply`, `coe_qubitKetBasis`,
     `qubitKetBasis_repr_apply`, `span_range_ket`, `BoundedBitstring`,
     `boundedBitstringEquivSigma`, `card_boundedBitstring`, `emptyBitstring`,
@@ -132,8 +132,7 @@ bounded Fock space, and length-eigenstate isometric concatenation) of Dick Maryo
     `inner_blockEmbedLinear_same`, `inner_blockEmbedLinear_eq_zero_of_ne`, `blockEmbed`,
     `blockEmbed_apply`, `blockEmbed_toLinearMap`, `blockEmbed_ket`,
     `inner_blockEmbed_eq_zero_of_ne`, `iSup_range_blockEmbed_eq_top`
-  - Section IV-B (`\label{general_code}`, `\label{injectivity}`, `\label{general_encoder}`,
-    Equations (16)–(19)):
+  - Section IV-B, Equations (15)–(19):
     `orthonormal_inner_eq_ite`, `quantumCodeEncoder`, `quantumCodeEncoder_def`,
     `quantumCodeEncoder_apply`, `quantumCodeEncoder_apply_basis`, `inner_quantumCodeEncoder`,
     `norm_quantumCodeEncoder`, `isNormalizedState_quantumCodeEncoder_iff`,
@@ -144,19 +143,19 @@ bounded Fock space, and length-eigenstate isometric concatenation) of Dick Maryo
     `quantumCodeEncoder_comp_adjoint_apply_encode`,
     `isStarProjection_quantumCodeEncoder_comp_adjoint`,
     `range_quantumCodeEncoder_comp_adjoint`
-  - Section V Observation 1 (`\label{observation visible coding}`):
+  - Section V Observation 1:
     `VisibleQuantumSource`, `uniformVisibleQuantumSource`, `VisibleQuantumSource.encode`,
     `VisibleQuantumSource.encode_def`, `VisibleQuantumSource.encode_apply`,
     `VisibleQuantumSource.inner_encode_quantumCodeEncoder`,
     `VisibleQuantumSource.norm_encode_quantumCodeEncoder`,
     `VisibleQuantumSource.isNormalizedState_encode_quantumCodeEncoder`
-  - Section V Observation 2 (`\label{observation prefix free}`):
+  - Section V Observation 2:
     `boundedBitstringAppend`, `boundedBitstringAppend_def`, `boundedBitstringAppend_val`,
     `boundedBitstringAppend_length`, `injective_of_isPrefixFreeCode_val`,
     `orthonormal_fockKet_of_isPrefixFreeCode`, `append_ne_append_of_isPrefixFreeCode`,
     `boundedBitstringAppend_ne_of_isPrefixFreeCode`,
     `inner_fockKet_append_eq_zero_of_isPrefixFreeCode`
-  - Section V Observation 3 (`\label{observation concatenation}`):
+  - Section V Observation 3:
     `fockLengthOp`, `fockLengthOp_def`, `fockLengthOp_apply`, `fockLengthOp_fockKet`,
     `IsLengthEigenstate`, `isLengthEigenstate_def`, `isLengthEigenstate_iff`,
     `isLengthEigenstate_fockKet`, `isLengthEigenstate_iff_support_length`,
@@ -168,7 +167,7 @@ bounded Fock space, and length-eigenstate isometric concatenation) of Dick Maryo
     `exists_not_isometry_fockConcatOp`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -185,7 +184,7 @@ section QuantumMessageSpace
 /-- The canonical computational orthonormal basis $\mathcal{B}^\ell = \{|\omega\rangle :
 \omega \in \{0, 1\}^\ell\}$ on the $\ell$-qubit message Hilbert space
 `QubitSpace ℓ = EuclideanSpace ℂ (Fin ℓ → Bool)`. -/
-def qubitKetBasis (ℓ : ℕ) : OrthonormalBasis (Fin ℓ → Bool) ℂ (QubitSpace ℓ) :=
+@[expose] def qubitKetBasis (ℓ : ℕ) : OrthonormalBasis (Fin ℓ → Bool) ℂ (QubitSpace ℓ) :=
   EuclideanSpace.basisFun (Fin ℓ → Bool) ℂ
 
 /-- Definitional identification of `qubitKetBasis ℓ` with `EuclideanSpace.basisFun`. -/
@@ -256,7 +255,7 @@ theorem card_boundedBitstring (ℓ_max : ℕ) :
   exact Fin.sum_univ_eq_sum_range (fun ℓ ↦ 2 ^ ℓ) (ℓ_max + 1)
 
 /-- The empty bitstring (vacuum sector $\ell = 0$) in `BoundedBitstring ℓ_max`. -/
-def emptyBitstring (ℓ_max : ℕ) : BoundedBitstring ℓ_max :=
+@[expose] def emptyBitstring (ℓ_max : ℕ) : BoundedBitstring ℓ_max :=
   ⟨[], Nat.zero_le _⟩
 
 /-- Definitional expansion of `emptyBitstring`. -/
@@ -284,7 +283,7 @@ abbrev BoundedFockSpace (ℓ_max : ℕ) : Type :=
 
 /-- Computational basis ket $|w\rangle \in \mathcal{H}^{\oplus \ell_{\max}}$ associated with a
 bounded bitstring $w \in \mathrm{BoundedBitstring}\,\ell_{\max}$. -/
-def fockKet {ℓ_max : ℕ} (w : BoundedBitstring ℓ_max) : BoundedFockSpace ℓ_max :=
+@[expose] def fockKet {ℓ_max : ℕ} (w : BoundedBitstring ℓ_max) : BoundedFockSpace ℓ_max :=
   EuclideanSpace.single w 1
 
 /-- Definitional unfolding of `fockKet w` as `EuclideanSpace.single w 1`. -/
@@ -367,7 +366,7 @@ lemma fockKet_inj {ℓ_max : ℕ} {w u : BoundedBitstring ℓ_max} :
   fockKet_injective.eq_iff
 
 /-- Canonical orthonormal basis of `BoundedFockSpace ℓ_max` indexed by `BoundedBitstring ℓ_max`. -/
-def fockKetBasis (ℓ_max : ℕ) :
+@[expose] def fockKetBasis (ℓ_max : ℕ) :
     OrthonormalBasis (BoundedBitstring ℓ_max) ℂ (BoundedFockSpace ℓ_max) :=
   EuclideanSpace.basisFun (BoundedBitstring ℓ_max) ℂ
 
@@ -384,7 +383,7 @@ lemma fockKetBasis_apply (ℓ_max : ℕ) (w : BoundedBitstring ℓ_max) :
 
 /-- Embedding of an $\ell$-bit tuple $x : \mathrm{Fin}\,\ell \to \mathrm{Bool}$ into
 `BoundedBitstring ℓ_max` when $\ell \le \ell_{\max}$. -/
-def bitstringToBounded {ℓ ℓ_max : ℕ} (hℓ : ℓ ≤ ℓ_max) (x : Fin ℓ → Bool) :
+@[expose] def bitstringToBounded {ℓ ℓ_max : ℕ} (hℓ : ℓ ≤ ℓ_max) (x : Fin ℓ → Bool) :
     BoundedBitstring ℓ_max :=
   ⟨List.ofFn x, by simp [hℓ]⟩
 
@@ -413,7 +412,7 @@ lemma bitstringToBounded_injective {ℓ ℓ_max : ℕ} (hℓ : ℓ ≤ ℓ_max) 
 /-- Underlying $\mathbb{C}$-linear map embedding the $\ell$-qubit space
 $\mathcal{H}^{\otimes \ell} = \mathrm{QubitSpace}(\ell)$ into the length-$\ell$ sector of
 $\mathcal{H}^{\oplus \ell_{\max}} = \mathrm{BoundedFockSpace}(\ell_{\max})$. -/
-def blockEmbedLinear {ℓ ℓ_max : ℕ} (hℓ : ℓ ≤ ℓ_max) :
+@[expose] def blockEmbedLinear {ℓ ℓ_max : ℕ} (hℓ : ℓ ≤ ℓ_max) :
     QubitSpace ℓ →ₗ[ℂ] BoundedFockSpace ℓ_max where
   toFun ψ := ∑ x : Fin ℓ → Bool, ψ.ofLp x • fockKet (bitstringToBounded hℓ x)
   map_add' ψ φ := by
@@ -472,7 +471,7 @@ theorem inner_blockEmbedLinear_eq_zero_of_ne {ℓ ℓ' ℓ_max : ℕ}
 /-- Isometric sector embedding $\mathcal{H}^{\otimes \ell} \hookrightarrow
 \mathcal{H}^{\oplus \ell_{\max}}$ embedding `QubitSpace ℓ` into the length-$\ell$ subspace of
 `BoundedFockSpace ℓ_max`. -/
-def blockEmbed {ℓ ℓ_max : ℕ} (hℓ : ℓ ≤ ℓ_max) :
+@[expose] def blockEmbed {ℓ ℓ_max : ℕ} (hℓ : ℓ ≤ ℓ_max) :
     QubitSpace ℓ →ₗᵢ[ℂ] BoundedFockSpace ℓ_max where
   toLinearMap := blockEmbedLinear hℓ
   norm_map' ψ := by
@@ -553,7 +552,7 @@ variable [Fintype ι]
 $C := \sum_{\omega \in \mathcal{B}_V^r} |c(\omega)\rangle\langle\omega| : \mathcal{V} \to
 \mathcal{A}$ associated with an orthonormal source basis `b : OrthonormalBasis ι ℂ V_H` and a
 codeword assignment `c : ι → A_H`. -/
-def quantumCodeEncoder (b : OrthonormalBasis ι ℂ V_H) (c : ι → A_H) :
+@[expose] def quantumCodeEncoder (b : OrthonormalBasis ι ℂ V_H) (c : ι → A_H) :
     V_H →ₗ[ℂ] A_H where
   toFun v := ∑ ω : ι, ⟪b ω, v⟫_ℂ • c ω
   map_add' v₁ v₂ := by
@@ -621,7 +620,7 @@ theorem isNormalizedState_quantumCodeEncoder (b : OrthonormalBasis ι ℂ V_H) {
 
 /-- The quantum code encoder bundled as a $\mathbb{C}$-linear isometry
 `V_H →ₗᵢ[ℂ] A_H` when the codewords `c : ι → A_H` are orthonormal. -/
-def quantumCodeLinearIsometry (b : OrthonormalBasis ι ℂ V_H) {c : ι → A_H}
+@[expose] def quantumCodeLinearIsometry (b : OrthonormalBasis ι ℂ V_H) {c : ι → A_H}
     (hc : Orthonormal ℂ c) : V_H →ₗᵢ[ℂ] A_H where
   toLinearMap := quantumCodeEncoder b c
   norm_map' := norm_quantumCodeEncoder b hc
@@ -755,6 +754,7 @@ variable {V V_H A_H : Type*} [Fintype V]
 
 /-- Visible encoding of a node $v \in V$ under a linear encoding operator $C : \mathcal{V} \to
 \mathcal{A}$, mapping $v$ to $|c(v)\rangle = C|v\rangle$. -/
+@[expose]
 def VisibleQuantumSource.encode (S : VisibleQuantumSource V V_H) (C : V_H →ₗ[ℂ] A_H) (v : V) :
     A_H :=
   C (S.message v)
@@ -805,7 +805,7 @@ section PrefixFreeFockCode
 /-- Concatenation of two bounded bitstrings $u \in \mathrm{BoundedBitstring}\,\ell_1$ and
 $v \in \mathrm{BoundedBitstring}\,\ell_2$ as a bounded bitstring in
 $\mathrm{BoundedBitstring}(\ell_1 + \ell_2)$. -/
-def boundedBitstringAppend {ℓ₁ ℓ₂ : ℕ}
+@[expose] def boundedBitstringAppend {ℓ₁ ℓ₂ : ℕ}
     (u : BoundedBitstring ℓ₁) (v : BoundedBitstring ℓ₂) :
     BoundedBitstring (ℓ₁ + ℓ₂) :=
   ⟨u.1 ++ v.1, by
@@ -891,7 +891,7 @@ section LengthEigenstateConcatenation
 /-- The bitstring length observable on $\mathcal{H}^{\oplus \ell_{\max}}$, acting diagonally in the
 computational bitstring basis by $|w\rangle \mapsto |w|\,|w\rangle$ where
 $|w| = w.\mathrm{length}$. -/
-def fockLengthOp (ℓ_max : ℕ) : BoundedFockSpace ℓ_max →ₗ[ℂ] BoundedFockSpace ℓ_max where
+@[expose] def fockLengthOp (ℓ_max : ℕ) : BoundedFockSpace ℓ_max →ₗ[ℂ] BoundedFockSpace ℓ_max where
   toFun ψ := WithLp.toLp 2 (fun w ↦ (w.1.length : ℂ) * ψ.ofLp w)
   map_add' ψ φ := by
     ext w
@@ -924,7 +924,7 @@ lemma fockLengthOp_fockKet {ℓ_max : ℕ} (w : BoundedBitstring ℓ_max) :
 
 /-- Predicate asserting that $\psi \in \mathcal{H}^{\oplus \ell_{\max}}$ is a length eigenstate of
 definite bitstring length $\ell$, i.e., $\mathrm{fockLengthOp}(\ell_{\max})\,\psi = \ell\,\psi$. -/
-def IsLengthEigenstate {ℓ_max : ℕ} (ℓ : ℕ) (ψ : BoundedFockSpace ℓ_max) : Prop :=
+@[expose] def IsLengthEigenstate {ℓ_max : ℕ} (ℓ : ℕ) (ψ : BoundedFockSpace ℓ_max) : Prop :=
   fockLengthOp ℓ_max ψ = (ℓ : ℂ) • ψ
 
 /-- Definitional expansion of `IsLengthEigenstate`. -/
@@ -998,7 +998,7 @@ theorem isLengthEigenstate_blockEmbed {ℓ ℓ_max : ℕ} (hℓ : ℓ ≤ ℓ_ma
 $|u\rangle \otimes |v\rangle \mapsto |u \mathbin{++} v\rangle$ from
 $\mathcal{H}^{\oplus \ell_1} \times \mathcal{H}^{\oplus \ell_2}$ to
 $\mathcal{H}^{\oplus (\ell_1 + \ell_2)}$. -/
-def fockConcatOp {ℓ₁ ℓ₂ : ℕ} (ψ : BoundedFockSpace ℓ₁) :
+@[expose] def fockConcatOp {ℓ₁ ℓ₂ : ℕ} (ψ : BoundedFockSpace ℓ₁) :
     BoundedFockSpace ℓ₂ →ₗ[ℂ] BoundedFockSpace (ℓ₁ + ℓ₂) where
   toFun φ :=
     ∑ u : BoundedBitstring ℓ₁, ∑ v : BoundedBitstring ℓ₂,
@@ -1201,5 +1201,12 @@ theorem exists_not_isometry_fockConcatOp :
     norm_num
 
 end LengthEigenstateConcatenation
+
+attribute [nolint defsWithUnderscore]
+  qubitKetBasis BoundedBitstring boundedBitstringEquivSigma instFintypeBoundedBitstring
+  emptyBitstring BoundedFockSpace fockKet fockKetBasis bitstringToBounded blockEmbedLinear
+  blockEmbed quantumCodeEncoder quantumCodeLinearIsometry VisibleQuantumSource.prob
+  VisibleQuantumSource.message uniformVisibleQuantumSource VisibleQuantumSource.encode
+  boundedBitstringAppend fockLengthOp IsLengthEigenstate fockConcatOp
 
 end Papers.arxiv_2607_23510

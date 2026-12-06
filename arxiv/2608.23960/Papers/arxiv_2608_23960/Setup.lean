@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: You-Gan Wang, Jinran Wu, Geoffrey J.
    McLachlan, "Learning from Uncertainty-dependent Missing Labels for Semi-supervised
-   Classification", arXiv:2608.23960, https://arxiv.org/abs/2608.23960. Original paper copyright
+   Classification", arXiv:2608.23960v1, https://arxiv.org/abs/2608.23960. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,12 +14,12 @@ module
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Semi-supervised Likelihood Setup with Uncertainty-dependent Missingness
@@ -73,7 +73,7 @@ In `AoS_2026-07_.tex`:
   benchmark.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,15 +88,15 @@ section MissingnessIndicator
 def mInd (m : Bool) : ℝ := if m then 1 else 0
 
 /-- Definitional unfolding of `mInd`. -/
-lemma mInd_def (m : Bool) : mInd m = if m then 1 else 0 := rfl
+lemma mInd_def (m : Bool) : mInd m = if m then 1 else 0 := by rfl
 
 /-- When the label is missing (`true`), `mInd` evaluates to `1`. -/
 @[simp, grind =]
-lemma mInd_true : mInd true = 1 := rfl
+lemma mInd_true : mInd true = 1 := by rfl
 
 /-- When the label is observed (`false`), `mInd` evaluates to `0`. -/
 @[simp, grind =]
-lemma mInd_false : mInd false = 0 := rfl
+lemma mInd_false : mInd false = 0 := by rfl
 
 /-- The missingness indicator is idempotent: `(mInd m) ^ 2 = mInd m`. -/
 @[simp]
@@ -134,7 +134,7 @@ def marginalDensity (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ) (y : 𝒴) : �
 
 /-- Definitional unfolding of `marginalDensity`. -/
 lemma marginalDensity_def (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ) (y : 𝒴) :
-    marginalDensity p θ y = ∑ z : Fin g, p θ y z := rfl
+    marginalDensity p θ y = ∑ z : Fin g, p θ y z := by rfl
 
 /-- Posterior class probability `τ_z(y; θ) = p_θ(y, z) / p_θ(y)`. -/
 def posteriorProb (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ) (y : 𝒴) (z : Fin g) : ℝ :=
@@ -142,7 +142,7 @@ def posteriorProb (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ) (y : 𝒴) (z : 
 
 /-- Definitional unfolding of `posteriorProb`. -/
 lemma posteriorProb_def (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ) (y : 𝒴) (z : Fin g) :
-    posteriorProb p θ y z = p θ y z / marginalDensity p θ y := rfl
+    posteriorProb p θ y z = p θ y z / marginalDensity p θ y := by rfl
 
 /-- Nonnegativity of the marginal feature density when all class joint densities are
 nonnegative. -/
@@ -210,7 +210,7 @@ def posteriorEntropy (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ) (y : 𝒴) : 
 /-- Definitional unfolding of `posteriorEntropy`. -/
 lemma posteriorEntropy_def (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ) (y : 𝒴) :
     posteriorEntropy p θ y =
-      -∑ z : Fin g, posteriorProb p θ y z * Real.log (posteriorProb p θ y z) := rfl
+      -∑ z : Fin g, posteriorProb p θ y z * Real.log (posteriorProb p θ y z) := by rfl
 
 /-- Rewrites `posteriorEntropy` as the sum of `Real.negMulLog` terms. -/
 lemma posteriorEntropy_eq_sum_negMulLog (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ) (y : 𝒴) :
@@ -294,7 +294,7 @@ def regNegLogEntropy (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ) (y : 𝒴) (�
 
 /-- Definitional unfolding of `regNegLogEntropy`. -/
 lemma regNegLogEntropy_def (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ) (y : 𝒴) (ε : ℝ) :
-    regNegLogEntropy p θ y ε = -Real.log (posteriorEntropy p θ y + ε) := rfl
+    regNegLogEntropy p θ y ε = -Real.log (posteriorEntropy p θ y + ε) := by rfl
 
 /-- For `g = 2`, `regNegLogEntropy` reduces to `-Real.log (Real.binEntropy τ₀ + ε)` whenever
 the marginal density is nonzero. -/
@@ -349,7 +349,7 @@ theorem hasFDerivAt_regNegLogEntropy_finTwo {E : Type*} [NormedAddCommGroup E]
 def binaryPosteriorVar (τ : ℝ) : ℝ := τ * (1 - τ)
 
 /-- Definitional unfolding of `binaryPosteriorVar`. -/
-lemma binaryPosteriorVar_def (τ : ℝ) : binaryPosteriorVar τ = τ * (1 - τ) := rfl
+lemma binaryPosteriorVar_def (τ : ℝ) : binaryPosteriorVar τ = τ * (1 - τ) := by rfl
 
 /-- Symmetry of `binaryPosteriorVar` under `τ ↦ 1 - τ`. -/
 lemma binaryPosteriorVar_symm (τ : ℝ) :
@@ -383,7 +383,7 @@ def giniUncertainty (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ) (y : 𝒴) : �
 
 /-- Definitional unfolding of `giniUncertainty`. -/
 lemma giniUncertainty_def (p : Θ → 𝒴 → Fin g → ℝ) (θ : Θ) (y : 𝒴) :
-    giniUncertainty p θ y = 1 - ∑ z : Fin g, (posteriorProb p θ y z) ^ 2 := rfl
+    giniUncertainty p θ y = 1 - ∑ z : Fin g, (posteriorProb p θ y z) ^ 2 := by rfl
 
 /-- Gini uncertainty is nonnegative whenever all joint densities are nonnegative. -/
 theorem giniUncertainty_nonneg {p : Θ → 𝒴 → Fin g → ℝ} {θ : Θ} {y : 𝒴}
@@ -439,7 +439,7 @@ def missingProb (h : ℝ → ℝ) (η : Θ → Ξ → 𝒴 → ℝ) (θ : Θ) (�
 
 /-- Definitional unfolding of `missingProb`. -/
 lemma missingProb_def (h : ℝ → ℝ) (η : Θ → Ξ → 𝒴 → ℝ) (θ : Θ) (ξ : Ξ) (y : 𝒴) :
-    missingProb h η θ ξ y = h (η θ ξ y) := rfl
+    missingProb h η θ ξ y = h (η θ ξ y) := by rfl
 
 /-- Logistic-type mechanism predictor `η_{θ}(y) = α₀ + α₁ * u(y; θ)` driven by a
 posterior classification-difficulty summary `u`. -/
@@ -448,7 +448,7 @@ def logisticPredictor (α₀ α₁ : ℝ) (u : Θ → 𝒴 → ℝ) (θ : Θ) (y
 
 /-- Definitional unfolding of `logisticPredictor`. -/
 lemma logisticPredictor_def (α₀ α₁ : ℝ) (u : Θ → 𝒴 → ℝ) (θ : Θ) (y : 𝒴) :
-    logisticPredictor α₀ α₁ u θ y = α₀ + α₁ * u θ y := rfl
+    logisticPredictor α₀ α₁ u θ y = α₀ + α₁ * u θ y := by rfl
 
 /-- Mechanism Fisher-information weight `w_h(η) = (h'(η)) ^ 2 / (h(η) * (1 - h(η)))`. -/
 def mechWeight (h h' : ℝ → ℝ) (η : ℝ) : ℝ :=
@@ -456,7 +456,7 @@ def mechWeight (h h' : ℝ → ℝ) (η : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `mechWeight`. -/
 lemma mechWeight_def (h h' : ℝ → ℝ) (η : ℝ) :
-    mechWeight h h' η = (h' η) ^ 2 / (h η * (1 - h η)) := rfl
+    mechWeight h h' η = (h' η) ^ 2 / (h η * (1 - h η)) := by rfl
 
 /-- Nonnegativity of `mechWeight` whenever `0 < h η < 1`. -/
 lemma mechWeight_nonneg {h h' : ℝ → ℝ} {η : ℝ} (hh0 : 0 < h η) (hh1 : h η < 1) :
@@ -470,7 +470,7 @@ def mechResidual (h h' : ℝ → ℝ) (η : ℝ) (m : Bool) : ℝ :=
 
 /-- Definitional unfolding of `mechResidual`. -/
 lemma mechResidual_def (h h' : ℝ → ℝ) (η : ℝ) (m : Bool) :
-    mechResidual h h' η m = (mInd m - h η) / (h η * (1 - h η)) * h' η := rfl
+    mechResidual h h' η m = (mInd m - h η) / (h η * (1 - h η)) * h' η := by rfl
 
 /-- Evaluation of `mechResidual` when the label is missing (`m = true`) and `h η ≠ 1`. -/
 lemma mechResidual_true {h h' : ℝ → ℝ} {η : ℝ} (hh1 : h η ≠ 1) :
@@ -547,19 +547,19 @@ def obsUnitLik (p : Θ → 𝒴 → Fin g → ℝ) (r : Θ → Ξ → 𝒴 → �
 lemma obsUnitLik_def (p : Θ → 𝒴 → Fin g → ℝ) (r : Θ → Ξ → 𝒴 → ℝ)
     (θ : Θ) (ξ : Ξ) (y : 𝒴) (z : Fin g) (m : Bool) :
     obsUnitLik p r θ ξ y z m =
-      if m then marginalDensity p θ y * r θ ξ y else p θ y z * (1 - r θ ξ y) := rfl
+      if m then marginalDensity p θ y * r θ ξ y else p θ y z * (1 - r θ ξ y) := by rfl
 
 /-- Evaluation of `obsUnitLik` for a missing label (`m = true`). -/
 @[simp, grind =]
 lemma obsUnitLik_true (p : Θ → 𝒴 → Fin g → ℝ) (r : Θ → Ξ → 𝒴 → ℝ)
     (θ : Θ) (ξ : Ξ) (y : 𝒴) (z : Fin g) :
-    obsUnitLik p r θ ξ y z true = marginalDensity p θ y * r θ ξ y := rfl
+    obsUnitLik p r θ ξ y z true = marginalDensity p θ y * r θ ξ y := by rfl
 
 /-- Evaluation of `obsUnitLik` for an observed label (`m = false`). -/
 @[simp, grind =]
 lemma obsUnitLik_false (p : Θ → 𝒴 → Fin g → ℝ) (r : Θ → Ξ → 𝒴 → ℝ)
     (θ : Θ) (ξ : Ξ) (y : 𝒴) (z : Fin g) :
-    obsUnitLik p r θ ξ y z false = p θ y z * (1 - r θ ξ y) := rfl
+    obsUnitLik p r θ ξ y z false = p θ y z * (1 - r θ ξ y) := by rfl
 
 /-- Equivalence of `obsUnitLik` with the power-factor form in the observed-data
 likelihood. -/
@@ -593,7 +593,7 @@ def obsSampleLik {n : ℕ} (p : Θ → 𝒴 → Fin g → ℝ) (r : Θ → Ξ �
 lemma obsSampleLik_def {n : ℕ} (p : Θ → 𝒴 → Fin g → ℝ) (r : Θ → Ξ → 𝒴 → ℝ)
     (θ : Θ) (ξ : Ξ) (sample : Fin n → 𝒴 × Fin g × Bool) :
     obsSampleLik p r θ ξ sample =
-      ∏ j : Fin n, obsUnitLik p r θ ξ (sample j).1 (sample j).2.1 (sample j).2.2 := rfl
+      ∏ j : Fin n, obsUnitLik p r θ ξ (sample j).1 (sample j).2.1 (sample j).2.2 := by rfl
 
 /-- Product-power form of the sample observed-data likelihood. -/
 theorem obsSampleLik_eq_prod_pow {n : ℕ} (p : Θ → 𝒴 → Fin g → ℝ) (r : Θ → Ξ → 𝒴 → ℝ)
@@ -619,7 +619,7 @@ lemma obsUnitLogLik_def (p : Θ → 𝒴 → Fin g → ℝ) (r : Θ → Ξ → �
     (θ : Θ) (ξ : Ξ) (y : 𝒴) (z : Fin g) (m : Bool) :
     obsUnitLogLik p r θ ξ y z m =
       (1 - mInd m) * Real.log (p θ y z * (1 - r θ ξ y)) +
-        mInd m * Real.log (marginalDensity p θ y * r θ ξ y) := rfl
+        mInd m * Real.log (marginalDensity p θ y * r θ ξ y) := by rfl
 
 /-- Evaluation of `obsUnitLogLik` for a missing label (`m = true`). -/
 @[simp, grind =]
@@ -879,7 +879,7 @@ def gaussianTwoClassDensity (θ : EuclideanSpace ℝ (Fin 2)) (y : ℝ) (z : Fin
 /-- Definitional unfolding of `gaussianTwoClassDensity`. -/
 lemma gaussianTwoClassDensity_def (θ : EuclideanSpace ℝ (Fin 2)) (y : ℝ) (z : Fin 2) :
     gaussianTwoClassDensity θ y z =
-      (2 : ℝ)⁻¹ * (Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-(y - θ z) ^ 2 / 2) := rfl
+      (2 : ℝ)⁻¹ * (Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-(y - θ z) ^ 2 / 2) := by rfl
 
 /-- Posterior Shannon entropy summary for `gaussianTwoClassDensity`. -/
 def gaussianTwoClassEntropy (θ : EuclideanSpace ℝ (Fin 2)) (y : ℝ) : ℝ :=
@@ -887,7 +887,7 @@ def gaussianTwoClassEntropy (θ : EuclideanSpace ℝ (Fin 2)) (y : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `gaussianTwoClassEntropy`. -/
 lemma gaussianTwoClassEntropy_def (θ : EuclideanSpace ℝ (Fin 2)) (y : ℝ) :
-    gaussianTwoClassEntropy θ y = posteriorEntropy gaussianTwoClassDensity θ y := rfl
+    gaussianTwoClassEntropy θ y = posteriorEntropy gaussianTwoClassDensity θ y := by rfl
 
 /-- Logistic entropy-dependent missingness probability `r_{θ,ξ}(y) = sigmoid(α₀ + α₁ * e(y; θ))`
 for `gaussianTwoClassDensity`. -/
@@ -901,7 +901,7 @@ lemma gaussianTwoClassMissingProb_def
     (θ : EuclideanSpace ℝ (Fin 2)) (ξ : ℝ × ℝ) (y : ℝ) :
     gaussianTwoClassMissingProb θ ξ y =
       missingProb Real.sigmoid (fun t s x ↦ logisticPredictor s.1 s.2 gaussianTwoClassEntropy t x)
-        θ ξ y := rfl
+        θ ξ y := by rfl
 
 /-- Every component density in `gaussianTwoClassDensity` is strictly positive everywhere. -/
 lemma gaussianTwoClassDensity_pos (θ : EuclideanSpace ℝ (Fin 2)) (y : ℝ) (z : Fin 2) :
@@ -1055,7 +1055,7 @@ theorem gaussianTwoClass_hasFDerivAt_obsUnitLogLik
     exact hasFDerivAt_binEntropy hτ_diff hτ_mem
   have hη_diff := (hent_diff.const_mul ξ.2).const_add ξ.1
   have hη_fn : (fun t ↦ ξ.1 + ξ.2 * gaussianTwoClassEntropy t y) =
-      (fun t ↦ logisticPredictor ξ.1 ξ.2 gaussianTwoClassEntropy t y) := rfl
+      (fun t ↦ logisticPredictor ξ.1 ξ.2 gaussianTwoClassEntropy t y) := by rfl
   rw [hη_fn] at hη_diff
   exact ⟨p_dot, _, hp_diff, hη_diff, by
     simpa only [mechResidual_sigmoid] using

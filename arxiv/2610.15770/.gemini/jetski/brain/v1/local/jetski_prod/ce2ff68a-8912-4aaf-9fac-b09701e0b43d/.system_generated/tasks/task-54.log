@@ -1,0 +1,164 @@
+✔ [7127/7338] Built TauCeti.Data.Int.Cast.Basic (2.2s)
+✔ [7131/7338] Built TauCeti.RingTheory.UniqueFactorizationDomain.NormalizedFactors (3.2s)
+✔ [7136/7338] Built TauCeti.GroupTheory.GroupAction.FixingSubgroup (3.2s)
+✔ [7137/7338] Built TauCeti.Algebra.Polynomial.Degree.Operations (3.0s)
+✔ [7146/7338] Built TauCeti.Algebra.Polynomial.AlgebraMap (4.4s)
+✔ [7149/7346] Built TauCeti.RingTheory.Polynomial.GaussLemma (4.7s)
+✔ [7151/7346] Built TauCeti.GroupTheory.GroupAction.ConjAct (3.0s)
+✔ [7166/7354] Built TauCeti.GroupTheory.GroupAction.Transitive (4.2s)
+✔ [7169/7354] Built TauCeti.RingTheory.PowerBasis (4.9s)
+✔ [7176/7356] Built TauCeti.FieldTheory.Minpoly (5.0s)
+✔ [7180/7366] Built TauCeti.Algebra.Polynomial.XPow.SubC (5.4s)
+✔ [7183/7370] Built TauCeti.FieldTheory.GaloisGroups.Degree (4.3s)
+✔ [7211/7376] Built TauCeti.RingTheory.Polynomial.RootEnumeration (6.0s)
+✔ [7233/7390] Built TauCeti.Algebra.Group.Subgroup.Map (6.2s)
+✔ [7240/7390] Built TauCeti.GroupTheory.Sylow.Basic (3.9s)
+✔ [7246/7390] Built TauCeti.GroupTheory.Commutator (5.5s)
+✔ [7262/7394] Built TauCeti.RingTheory.Valuation.Discrete.Order (7.3s)
+✔ [7302/7418] Built TauCeti.GroupTheory.Perm.Basic (6.1s)
+✔ [7309/7430] Built TauCeti.GroupTheory.GroupAction.Closure (4.1s)
+✔ [7324/7436] Built TauCeti.Algebra.Group.Action.End (3.3s)
+✔ [7478/7560] Built TauCeti.GroupTheory.SpecificGroups.KleinFour (5.0s)
+✔ [7484/7580] Built TauCeti.RingTheory.Algebraic.Denominator (4.4s)
+✔ [7486/7580] Built TauCeti.Algebra.Polynomial.Normalize (3.0s)
+✔ [7524/7648] Built TauCeti.RingTheory.Polynomial.Primitive (4.2s)
+✔ [7557/7672] Built TauCeti.GroupTheory.GroupAction.Primitive (5.7s)
+✔ [7620/7756] Built TauCeti.GroupTheory.Solvable (4.3s)
+✔ [7664/7796] Built TauCeti.GroupTheory.Perm.Recognition (6.2s)
+✔ [7666/7796] Built TauCeti.Algebra.Polynomial.Taylor (5.5s)
+✔ [7845/7962] Built TauCeti.RingTheory.Polynomial.Factors (8.4s)
+✔ [7885/7984] Built TauCeti.RingTheory.Polynomial.Resultant.Basic (8.4s)
+✔ [7887/7984] Built TauCeti.GroupTheory.Perm.MultipleTransitivity (4.8s)
+✔ [7912/8016] Built TauCeti.GroupTheory.Perm.Partition (5.1s)
+✔ [7923/8018] Built TauCeti.GroupTheory.Perm.FinFour.Matching (9.6s)
+✔ [7940/8044] Built TauCeti.FieldTheory.Kummer.Extension (6.2s)
+✔ [8171/8286] Built TauCeti.Data.Int.Round (3.5s)
+✔ [8286/8407] Built TauCeti.GroupTheory.Perm.SylowFive (4.0s)
+✖ [8303/8407] Running PaperLib.NumberTheory.PalindromicDigits.Basic
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/NumberTheory/PalindromicDigits/Basic.lean
+✖ [8305/8407] Running Papers.arxiv_2610_15770.RepdigitPalindrome
+error: Papers/arxiv_2610_15770/RepdigitPalindrome.lean: bad import 'PaperLib.NumberTheory.PalindromicDigits.Basic'
+✔ [8309/8413] Built TauCeti.GroupTheory.Perm.WreathProduct.Basic (7.7s)
+✔ [8316/8415] Built TauCeti.NumberTheory.NumberField.RingOfIntegers.Basic (4.5s)
+✔ [8327/8417] Built TauCeti.FieldTheory.IntermediateField.Adjoin.Inv (4.5s)
+✔ [8329/8417] Built TauCeti.Data.Int.Progression (4.6s)
+✔ [8331/8417] Built TauCeti.Algebra.Polynomial.Reverse (5.7s)
+✔ [8333/8441] Built TauCeti.RingTheory.Polynomial.GaussNorm (5.6s)
+✔ [8347/8447] Built TauCeti.NumberTheory.NumberField.InfinitePlace.Roots (6.2s)
+✔ [8353/8455] Built TauCeti.GroupTheory.Perm.OrbitCount.Basic (5.5s)
+✔ [8358/8457] Built TauCeti.GroupTheory.Perm.PermCongr (5.7s)
+✔ [8363/8459] Built TauCeti.Algebra.Ring.Parity (2.8s)
+✔ [8364/8459] Built TauCeti.Data.Multiset.Rel (3.2s)
+✔ [8366/8459] Built TauCeti.NumberTheory.NumberField.InfinitePlace.Basic (7.8s)
+✔ [8367/8459] Built PaperLib.Meta.Megatheorem (4.4s)
+✔ [8369/8461] Built TauCeti.GroupTheory.Perm.WreathProduct.Primitive (4.8s)
+✔ [8375/8461] Built TauCeti.Algebra.Squarefree (5.7s)
+✔ [8378/8465] Built TauCeti.Algebra.BigOperators.Finprod (6.0s)
+✔ [8387/8475] Built TauCeti.Algebra.QuadraticDiscriminant (7.6s)
+✔ [8389/8475] Built TauCeti.FieldTheory.Minpoly.Primitive (8.0s)
+✔ [8395/8499] Built PaperLib.NumberTheory.Analytic.FareyArcs.Defs (8.8s)
+✔ [8420/8521] Built TauCeti.GroupTheory.Perm.OrbitCount.FinRotate (7.7s)
+✔ [8427/8521] Built TauCeti.GroupTheory.GroupAction.FinRotate (7.9s)
+✔ [8429/8521] Built PaperLib.LinearAlgebra.Submodule.FiniteUnion (8.6s)
+✔ [8431/8525] Built TauCeti.Algebra.Group.Hom.Lift (2.1s)
+✔ [8433/8527] Built TauCeti.Algebra.Order.Field.Basic (11s)
+✔ [8435/8539] Built TauCeti.NumberTheory.Padics.HeightOneSpectrum (9.8s)
+✔ [8436/8539] Built TauCeti.RingTheory.DedekindDomain.PrimesAbove (10s)
+✔ [8445/8541] Built TauCeti.RingTheory.Polynomial.Vieta (7.9s)
+✔ [8446/8543] Built TauCeti.NumberTheory.NumberField.InfinitePlace.Mult (8.3s)
+✔ [8449/8543] Built TauCeti.NumberTheory.Height.MahlerMeasure (7.8s)
+✔ [8451/8547] Built TauCeti.Algebra.Polynomial.QuadraticDiscriminant (8.7s)
+✔ [8464/8567] Built TauCeti.Algebra.Group.Hom.Instances (6.3s)
+✔ [8467/8567] Built TauCeti.FieldTheory.GaloisGroups.Orbits (14s)
+✔ [8469/8577] Built TauCeti.Algebra.Ring.Subgroup (6.4s)
+✔ [8471/8585] Built TauCeti.Algebra.Polynomial.Lifts (7.8s)
+✔ [8481/8597] Built TauCeti.RingTheory.MvPolynomial.Rescale (9.3s)
+✔ [8486/8612] Built TauCeti.LinearAlgebra.Finsupp.LinearCombination (7.4s)
+✖ [8491/8612] Running Papers.arxiv_2610_15770.AbsoluteBound
+error: Papers/arxiv_2610_15770/AbsoluteBound.lean: bad import 'Papers.arxiv_2610_15770.RepdigitPalindrome'
+✖ [8493/8612] Running Papers.arxiv_2610_15770.ThetaConvergents
+error: Papers/arxiv_2610_15770/ThetaConvergents.lean: bad import 'Papers.arxiv_2610_15770.RepdigitPalindrome'
+✖ [8495/8612] Running Papers.arxiv_2610_15770.MainTheorem
+error: Papers/arxiv_2610_15770/MainTheorem.lean: bad import 'Papers.arxiv_2610_15770.AbsoluteBound'
+error: Papers/arxiv_2610_15770/MainTheorem.lean: bad import 'Papers.arxiv_2610_15770.RepdigitPalindrome'
+error: Papers/arxiv_2610_15770/MainTheorem.lean: bad import 'Papers.arxiv_2610_15770.ThetaConvergents'
+✔ [8510/8612] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentBivar (15s)
+✔ [8512/8612] Built TauCeti.RingTheory.Polynomial.Pochhammer (7.9s)
+✔ [8514/8612] Built TauCeti.GroupTheory.Perm.TransitiveGroupLabel.Basic (10s)
+✔ [8516/8612] Built TauCeti.RingTheory.Polynomial.Roots (7.6s)
+✔ [8518/8612] Built TauCeti.NumberTheory.NumberField.FinitePlace.Basic (9.7s)
+✔ [8520/8612] Built TauCeti.Analysis.SpecialFunctions.Sqrt (15s)
+✔ [8522/8612] Built TauCeti.RingTheory.Polynomial.Resultant.Discriminant (27s)
+✔ [8524/8612] Built TauCeti.FieldTheory.GaloisGroups.Parity (6.5s)
+✔ [8526/8612] Built TauCeti.GroupTheory.Perm.TransitiveGroupLabel.KleinFour (3.6s)
+✔ [8528/8612] Built TauCeti.Analysis.Analytic.Order (8.3s)
+✔ [8530/8612] Built TauCeti.Analysis.Calculus.IteratedDeriv.Leibniz (7.8s)
+✔ [8532/8612] Built TauCeti.GroupTheory.Perm.TransitiveGroupLabel.Cyclic (4.1s)
+✔ [8534/8612] Built TauCeti.NumberTheory.Height.NumberField (9.5s)
+✔ [8536/8612] Built TauCeti.RingTheory.Binomial (5.3s)
+✔ [8538/8612] Built TauCeti.RingTheory.RootsOfUnity.Basic (7.0s)
+✔ [8540/8612] Built TauCeti.RingTheory.MvPolynomial.WeightedHomogeneous (7.0s)
+✔ [8542/8612] Built TauCeti.NumberTheory.Height.FundamentalInequality (5.5s)
+✔ [8544/8612] Built TauCeti.NumberTheory.NumberField.Global.Places.Basic (6.1s)
+✔ [8546/8612] Built TauCeti.FieldTheory.GaloisGroups.Discriminant.Basic (4.7s)
+✔ [8548/8612] Built TauCeti.Analysis.Analytic.ExtractZeros (4.3s)
+✔ [8550/8612] Built TauCeti.Analysis.SpecialFunctions.Pow.Real (6.9s)
+✔ [8552/8612] Built TauCeti.RingTheory.MvPolynomial.Initial.Weight (3.8s)
+✔ [8554/8612] Built TauCeti.Algebra.Polynomial.SpecificDegree (7.7s)
+✔ [8556/8612] Built TauCeti.NumberTheory.Height.Absolute (5.4s)
+✔ [8558/8612] Built TauCeti.GroupTheory.Perm.TransitiveGroupLabel.Classification (6.1s)
+✔ [8560/8612] Built TauCeti.NumberTheory.NumberField.Global.Places.Height (4.9s)
+✔ [8562/8612] Built TauCeti.RingTheory.Polynomial.Monic.Irreducible (2.5s)
+✔ [8564/8612] Built TauCeti.Analysis.Complex.Schwarz (4.5s)
+✔ [8566/8612] Built TauCeti.FieldTheory.GaloisGroups.Discriminant.Field (4.7s)
+✔ [8568/8612] Built TauCeti.GroupTheory.Perm.SylowFour (2.5s)
+✔ [8570/8612] Built TauCeti.GroupTheory.Perm.TransitiveGroupLabel.Parity (2.6s)
+✔ [8572/8612] Built TauCeti.GroupTheory.Perm.TransitiveGroupLabel.Solvable (2.6s)
+✔ [8574/8612] Built TauCeti.RingTheory.MvPolynomial.Homogeneous (4.5s)
+✔ [8576/8612] Built TauCeti.GroupTheory.Perm.TransitiveGroupLabel.Primitive (2.3s)
+✔ [8578/8612] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentLattice (36s)
+✔ [8580/8612] Built TauCeti.FieldTheory.GaloisGroups.Label (3.7s)
+✔ [8582/8612] Built TauCeti.FieldTheory.GaloisGroups.Cubic (3.9s)
+✔ [8584/8612] Built TauCeti.Algebra.Polynomial.Homogenize (8.9s)
+✔ [8586/8612] Built TauCeti.Analysis.Polynomial.L1Norm (4.9s)
+✔ [8588/8612] Built PaperLib.NumberTheory.DiophantineApproximation.Matveev (22s)
+✔ [8590/8612] Built TauCeti.NumberTheory.Transcendental.Baker.Delta (6.5s)
+✔ [8592/8612] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentMomentBounds (19s)
+✔ [8594/8612] Built Papers.arxiv_2610_15770.Preliminaries (14s)
+✔ [8596/8612] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentAnalyticBound (9.0s)
+✔ [8598/8612] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentZeroEstimate (23s)
+✔ [8600/8612] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentParamPoly (47s)
+✔ [8602/8612] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentDetBounds (16s)
+✔ [8604/8612] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentParamClosure (60s)
+✔ [8606/8612] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentProof (13s)
+✔ [8608/8612] Built PaperLib.NumberTheory.DiophantineApproximation.MatveevLaurent (9.9s)
+✖ [8610/8612] Building Papers.arxiv_2610_15770.ReductionTools (18s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_15770/ReductionTools.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_15770/ReductionTools.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_15770/ReductionTools.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_15770/ReductionTools.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_15770/ReductionTools.setup.json --json
+error: Papers/arxiv_2610_15770/ReductionTools.lean:264:12: Unknown constant `Real.matveev_linearForm_log`
+error: Papers/arxiv_2610_15770/ReductionTools.lean:263:55: unsolved goals
+t : ℕ
+ht : 1 ≤ t
+E : IntermediateField ℚ ℝ
+inst✝ : FiniteDimensional ℚ ↥E
+γ : Fin t → ↥E
+b : Fin t → ℤ
+B : ℝ
+A : Fin t → ℝ
+hγ_pos : ∀ (i : Fin t), 0 < ↑(γ i)
+hb_ne : ∀ (i : Fin t), b i ≠ 0
+hΛ : ∏ i, ↑(γ i) ^ b i - 1 ≠ 0
+hB : ∀ (i : Fin t), |↑(b i)| ≤ B
+hA : ∀ (i : Fin t), max (↑(Module.finrank ℚ ↥E) * NumberField.absLogHeight₁ ↑(γ i)) (max |Real.log ↑(γ i)| 0.16) ≤ A i
+⊢ -1.4 * 30 ^ (t + 3) * ↑t ^ 4.5 * ↑(Module.finrank ℚ ↥E) ^ 2 * (1 + Real.log ↑(Module.finrank ℚ ↥E)) *
+        (1 + Real.log B) *
+      ∏ i, A i <
+    Real.log |∏ i, ↑(γ i) ^ b i - 1|
+Some required targets logged failures:
+- PaperLib.NumberTheory.PalindromicDigits.Basic
+- Papers.arxiv_2610_15770.RepdigitPalindrome
+- Papers.arxiv_2610_15770.AbsoluteBound
+- Papers.arxiv_2610_15770.ThetaConvergents
+- Papers.arxiv_2610_15770.MainTheorem
+- Papers.arxiv_2610_15770.ReductionTools
+error: build failed

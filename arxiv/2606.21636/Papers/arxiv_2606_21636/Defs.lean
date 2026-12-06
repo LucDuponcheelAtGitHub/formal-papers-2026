@@ -43,7 +43,7 @@ inequalities based on Gram matrices"* (`arXiv:2606.21636`, June 2026).
   `fisherInfoFromScore`, `walkerLowerBound`, `generalCRLowerBound`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Matrix
 open scoped InnerProductSpace
@@ -56,6 +56,7 @@ variable {n E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- The index set $S_{ij}^- = \mathrm{univ} \setminus \{i, j\}$ obtained by removing two indices
 $i$ and $j$ from a finite index type `n`. -/
+@[expose, nolint defsWithUnderscore]
 def offPairSet [Fintype n] [DecidableEq n] (i j : n) : Finset n :=
   (Finset.univ.erase i).erase j
 
@@ -80,6 +81,7 @@ lemma card_offPairSet [Fintype n] [DecidableEq n] {i j : n} (hij : i ≠ j) :
 
 /-- Principal Gram block $G_S = (\langle X_h, X_k \rangle)_{h,k \in S}$ indexed by `S : Finset n`.
 -/
+@[expose, nolint defsWithUnderscore]
 def gramBlock (X : n → E) (S : Finset n) : Matrix S S ℝ :=
   Matrix.gram ℝ (fun s : S ↦ X s.1)
 
@@ -97,6 +99,7 @@ lemma gramBlock_posSemidef (X : n → E) (S : Finset n) : (gramBlock X S).PosSem
   Matrix.posSemidef_gram ℝ (fun s : S ↦ X s.1)
 
 /-- Cross inner-product vector $g_i = (\langle X_i, X_h \rangle)_{h \in S}$. -/
+@[expose, nolint defsWithUnderscore]
 def gramCrossVec (X : n → E) (S : Finset n) (i : n) : S → ℝ :=
   fun s ↦ ⟪X i, X s.1⟫_ℝ
 
@@ -109,6 +112,7 @@ lemma gramCrossVec_apply (X : n → E) (S : Finset n) (i : n) (s : S) :
 
 /-- Projection inner product $\pi_{ij \mid S} = g_i^T G_S^{-1} g_j$ of $X_i$ and $X_j$ onto
 $\mathrm{span}\{X_h : h \in S\}$. Evaluates to `0` when `S = ∅`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gramProjInner [DecidableEq n] (X : n → E) (S : Finset n) (i j : n) : ℝ :=
   gramCrossVec X S i ⬝ᵥ (gramBlock X S)⁻¹ *ᵥ gramCrossVec X S j
 
@@ -123,6 +127,7 @@ lemma gramProjInner_empty [DecidableEq n] (X : n → E) (i j : n) :
 
 /-- Residual squared norm $\Delta_{i \mid S} = g_{ii} - g_i^T G_S^{-1} g_i$ of $X_i$ orthogonal
 to $\mathrm{span}\{X_h : h \in S\}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gramResidualSq [DecidableEq n] (X : n → E) (S : Finset n) (i : n) : ℝ :=
   ⟪X i, X i⟫_ℝ - gramProjInner X S i i
 
@@ -151,6 +156,7 @@ section ErrorDefinitions
 variable {Ω : Type*}
 
 /-- Estimation error $A_\theta(\omega) = T(\omega) - \theta$. -/
+@[expose, nolint defsWithUnderscore]
 def estError (T : Ω → ℝ) (θ : ℝ) (ω : Ω) : ℝ :=
   T ω - θ
 
@@ -163,6 +169,7 @@ lemma estError_apply (T : Ω → ℝ) (θ : ℝ) (ω : Ω) :
 
 /-- Parametric score $U_\theta(\omega) = \partial_\theta \log f(\theta, \omega) =
 (\partial_\theta f(\theta, \omega)) / f(\theta, \omega)$ at $\theta \in \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def scoreAt (f : ℝ → Ω → ℝ) (θ : ℝ) (ω : Ω) : ℝ :=
   deriv (fun ϑ ↦ f ϑ ω) θ / f θ ω
 
@@ -170,6 +177,7 @@ lemma scoreAt_def (f : ℝ → Ω → ℝ) (θ : ℝ) (ω : Ω) :
     scoreAt f θ ω = deriv (fun ϑ ↦ f ϑ ω) θ / f θ ω := rfl
 
 /-- Walker's biased Cramér–Rao lower bound $b(\theta)^2 + (1 + b'(\theta))^2 / I(\theta)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def walkerLowerBound (b db I : ℝ) : ℝ :=
   b ^ 2 + (1 + db) ^ 2 / I
 
@@ -180,6 +188,7 @@ lemma walkerLowerBound_def (b db I : ℝ) :
 $$a_\theta^T M_\theta^{-1} a_\theta +
 \frac{(1 + b'(\theta) - a_\theta^T M_\theta^{-1} u_\theta)^2}
 {I(\theta) - u_\theta^T M_\theta^{-1} u_\theta}.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def generalCRLowerBound {m : Type*} [Fintype m] [DecidableEq m]
     (M : Matrix m m ℝ) (a u : m → ℝ) (db I : ℝ) : ℝ :=
   a ⬝ᵥ M⁻¹ *ᵥ a + (1 + db - a ⬝ᵥ M⁻¹ *ᵥ u) ^ 2 / (I - u ⬝ᵥ M⁻¹ *ᵥ u)
@@ -196,6 +205,7 @@ section CramerRaoDefinitions
 variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Bias $b(\theta) = E_\theta[T - \theta]$ of an estimator $T$ under $P_\theta$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def estBias (P : ℝ → Measure Ω) (T : Ω → ℝ) (θ : ℝ) : ℝ :=
   ∫ ω, estError T θ ω ∂(P θ)
 
@@ -203,6 +213,7 @@ lemma estBias_def (P : ℝ → Measure Ω) (T : Ω → ℝ) (θ : ℝ) :
     estBias P T θ = ∫ ω, estError T θ ω ∂(P θ) := rfl
 
 /-- Mean squared error $\mathrm{MSE}(T) = E_\theta[(T - \theta)^2]$ under $P_\theta$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def estMSE (P : ℝ → Measure Ω) (T : Ω → ℝ) (θ : ℝ) : ℝ :=
   ∫ ω, (estError T θ ω) ^ 2 ∂(P θ)
 
@@ -210,6 +221,7 @@ lemma estMSE_def (P : ℝ → Measure Ω) (T : Ω → ℝ) (θ : ℝ) :
     estMSE P T θ = ∫ ω, (estError T θ ω) ^ 2 ∂(P θ) := rfl
 
 /-- Fisher information $I(\theta) = E_\theta[U_\theta^2]$ computed from a score family `U`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fisherInfoFromScore (P : ℝ → Measure Ω) (U : ℝ → Ω → ℝ) (θ : ℝ) : ℝ :=
   ∫ ω, (U θ ω) ^ 2 ∂(P θ)
 
@@ -218,8 +230,9 @@ lemma fisherInfoFromScore_def (P : ℝ → Measure Ω) (U : ℝ → Ω → ℝ) 
 
 /-- Auxiliary Gram matrix $M_\theta = E_\theta[H H^T]$ for auxiliary random variables
 $H_1, \dots, H_m$ under $P_\theta$. -/
-noncomputable def auxGramMatrix {m : Type*} (P : ℝ → Measure Ω) (H : m → Ω → ℝ) (θ : ℝ) :
-    Matrix m m ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def auxGramMatrix {m : Type*}
+    (P : ℝ → Measure Ω) (H : m → Ω → ℝ) (θ : ℝ) : Matrix m m ℝ :=
   Matrix.of fun r s ↦ ∫ ω, H r ω * H s ω ∂(P θ)
 
 lemma auxGramMatrix_def {m : Type*} (P : ℝ → Measure Ω) (H : m → Ω → ℝ) (θ : ℝ) :
@@ -230,6 +243,7 @@ lemma auxGramMatrix_apply {m : Type*} (P : ℝ → Measure Ω) (H : m → Ω →
     auxGramMatrix P H θ r s = ∫ ω, H r ω * H s ω ∂(P θ) := rfl
 
 /-- Auxiliary error cross-expectation vector $a_\theta = E_\theta[A_\theta H]$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def auxCrossErr {m : Type*} (P : ℝ → Measure Ω) (T : Ω → ℝ) (H : m → Ω → ℝ)
     (θ : ℝ) : m → ℝ :=
   fun r ↦ ∫ ω, estError T θ ω * H r ω ∂(P θ)
@@ -243,8 +257,9 @@ lemma auxCrossErr_apply {m : Type*} (P : ℝ → Measure Ω) (T : Ω → ℝ) (H
     auxCrossErr P T H θ r = ∫ ω, estError T θ ω * H r ω ∂(P θ) := rfl
 
 /-- Auxiliary score cross-expectation vector $u_\theta = E_\theta[U_\theta H]$. -/
-noncomputable def auxCrossScore {m : Type*} (P : ℝ → Measure Ω) (U : ℝ → Ω → ℝ) (H : m → Ω → ℝ)
-    (θ : ℝ) : m → ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def auxCrossScore {m : Type*}
+    (P : ℝ → Measure Ω) (U : ℝ → Ω → ℝ) (H : m → Ω → ℝ) (θ : ℝ) : m → ℝ :=
   fun r ↦ ∫ ω, U θ ω * H r ω ∂(P θ)
 
 lemma auxCrossScore_def {m : Type*} (P : ℝ → Measure Ω) (U : ℝ → Ω → ℝ) (H : m → Ω → ℝ) (θ : ℝ) :

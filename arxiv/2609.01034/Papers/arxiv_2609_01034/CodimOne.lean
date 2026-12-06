@@ -51,14 +51,14 @@ standard Lean axioms.
   $\nabla_y S(0, y_0)$.
 * `Papers.arxiv_2609_01034.result_codimOne`: unconditional Result 5.1
   giving timescale decoupling, interior central flow, edge-of-stability self-stabilization ODEs
-  `\eqref{eq:self-stab-codim-one}`, and existence of a complementary multiplier
+  Eq. (5.1), and existence of a complementary multiplier
   $\sigma^2(t_3) \ge 0$.
 * `Papers.arxiv_2609_01034.result_codimOne_periodic_of_pushing`: repaired Result 5.1(ii) under
   $\langle \nabla_y h(0, y_0), \nabla_y S(0, y_0) \rangle < 0$, proving $a_1(0, t_3) \ne 0$,
   $T$-periodicity of $(a_1, u_1)$, $\sigma^2 = \langle a_1^2 \rangle_{t_2} > 0$, and the closed-form
   period average formula.
-* `Papers.arxiv_2609_01034.homoclinicCounterexample_not_periodic`: genuine source-erratum
-  counterexample to unconditional periodicity in Result 5.1(ii) using
+* `Papers.arxiv_2609_01034.homoclinicCounterexample_not_periodic`: counterexample to
+  unconditional periodicity in Result 5.1(ii) using
   $a_1(t_2) = \sqrt{2}\, \mathrm{sech}(t_2)$, $u_1(t_2) = -\tanh(t_2)$ for
   $g(x, y) = \tfrac{1}{2}(1 + e^y) x^2$, $h = 0$, $\eta = 1$.
 * `Papers.arxiv_2609_01034.fig1G`, `fig1H`, `mem_stableValley_fig1G_iff`,
@@ -67,11 +67,9 @@ standard Lean axioms.
 
 ## Source correspondence (`arXiv:2609.01034v1`)
 
-* `notes.tex`, Section 3 (`fig:codim-one-proposal`, lines 120--125).
-* `notes.tex`, Section 5 (`sec:codim-one`, `result:codim-one`,
-  `eq:self-stab-codim-one`, lines 453--484).
-* `notes.tex`, Appendix B (`sec:derivation-codim-one`,
-  lines 750--832).
+* `notes.tex`, Section 3 (Figure 1, lines 120--125).
+* `notes.tex`, Section 5 (Result 5.1, Eq. (5.1), lines 453--484).
+* `notes.tex`, Appendix B (lines 750--832).
 
 ## Formalization Notes
 
@@ -395,8 +393,8 @@ theorem codimOne_inner_deriv_y₀_gradY_sharpScalar_eq_zero {g h : ValleySpace X
 
 /-- Edge-of-stability dynamics in Result 5.1 (`notes.tex:469-476, 789-822`): alternating profile
 $x_1 = (-1)^{t_1} a_1 e$, $\langle \partial_{t_3} y_0, \nabla_y S \rangle = 0$, the exact
-valley balance equation `\eqref{eq:aux-1}`, and the self-stabilization ODEs
-`\eqref{eq:self-stab-codim-one}` for $(a_1, u_1)$. -/
+valley balance equation Eq. (B.7), and the self-stabilization ODEs
+Eq. (5.1) for $(a_1, u_1)$. -/
 theorem codimOne_eos (hdim : Module.finrank ℝ X = 1) {e : X} (he_norm : ‖e‖ = 1)
     {g h : ValleySpace X Y → ℝ} {η : ℝ} {z₀ z₁ z₂ : ℕ → ℝ → ℝ → ValleySpace X Y}
     (hg : ContDiff ℝ 3 g) (hh : ContDiff ℝ 1 h)
@@ -650,7 +648,7 @@ theorem codimOne_centralFlow_exists (hdim : Module.finrank ℝ X = 1)
       _ = -((m * (η / 2)) • gradS + η • gradY h 0 (y₀ t₃)) := by rw [heq]
       _ = -η • (gradY h 0 (y₀ t₃) + (m / 2) • gradS) := by module
 
-/-- Complete unconditional **Result 5.1** (`\label{result:codim-one}`, `notes.tex:460-479`):
+/-- Complete unconditional **Result 5.1** (`notes.tex:460-479`):
 timescale decoupling, interior central flow, edge-of-stability self-stabilization ODEs, and
 unconditional Lagrange multiplier existence. -/
 theorem result_codimOne (hdim : Module.finrank ℝ X = 1) {e : X} (he_norm : ‖e‖ = 1)
@@ -840,7 +838,7 @@ private theorem gradY_linear_coord0 {g : ValleySpace ℝ (EuclideanSpace ℝ (Fi
     (g (valleyPoint x 0))).congr_fderiv ?_
   ext; simp [toDual_apply_apply, EuclideanSpace.inner_single_left]
 
-/-! ### 3. Source Erratum Counterexample: Homoclinic Orbit at the Edge of Stability -/
+/-! ### 3. Homoclinic Orbit Counterexample at the Edge of Stability -/
 
 section HomoclinicCounterexample
 
@@ -951,12 +949,12 @@ theorem homoclinic_gradY_H_inner_gradS :
       gradient_fun_const]
   exact ⟨hgradS, by simp [hgradH]⟩
 
-/-- **Genuine source-erratum counterexample (`notes.tex:477, 824`)**: `(homoclinicG, homoclinicH)`
-satisfies Section 2 and `Result 5.1` at $\eta = 1$, $y_0 = 0$ ($\langle \nabla_y h, \nabla_y S
-\rangle = 0$), with non-secular expansion `(homoclinicZ₀, homoclinicZ₁, homoclinicZ₂)` in
-`stableValley homoclinicG 1` whose envelope $a_1(t_2) = \sqrt{2}\,\mathrm{sech}(t_2)$ solves
-`\eqref{eq:self-stab-codim-one}`, satisfies $a_1(0) = \sqrt{2} \ne 0$, decays to $0$, and is not
-periodic. -/
+/-- **Counterexample to unconditional periodicity (`notes.tex:477, 824`)**:
+`(homoclinicG, homoclinicH)` satisfies Section 2 and `Result 5.1` at $\eta = 1$, $y_0 = 0$
+($\langle \nabla_y h, \nabla_y S \rangle = 0$), with non-secular expansion
+`(homoclinicZ₀, homoclinicZ₁, homoclinicZ₂)` in `stableValley homoclinicG 1` whose envelope
+$a_1(t_2) = \sqrt{2}\,\mathrm{sech}(t_2)$ solves Eq. (5.1), satisfies $a_1(0) = \sqrt{2} \ne 0$,
+decays to $0$, and is not periodic. -/
 theorem homoclinicCounterexample_not_periodic :
     let a₁ : ℝ → ℝ := fun t₂ ↦ Real.sqrt 2 / Real.cosh t₂
     let u₁ : ℝ → ℝ := fun t₂ ↦ -Real.tanh t₂
@@ -1250,6 +1248,7 @@ theorem codim1WitnessH_def : codim1WitnessH = fun z ↦ -(6 / 5 : ℝ) * (valley
     codim1WitnessH z = -(6 / 5 : ℝ) * (valleyY z) 0 := by rfl
 
 /-- Base point $z_0 = (0, (\tfrac{3}{4}, 0))$ at the edge of stability ($\eta = \tfrac{8}{13}$). -/
+@[nolint defsWithUnderscore]
 noncomputable def codim1WitnessZ₀ (_t₁ : ℕ) (_t₂ _t₃ : ℝ) :
     ValleySpace ℝ (EuclideanSpace ℝ (Fin 2)) :=
   valleyPoint 0 (EuclideanSpace.single (0 : Fin 2) (3 / 4 : ℝ))
@@ -1259,6 +1258,7 @@ noncomputable def codim1WitnessZ₀ (_t₁ : ℕ) (_t₂ _t₃ : ℝ) :
       valleyPoint 0 (EuclideanSpace.single (0 : Fin 2) (3 / 4 : ℝ)) := by rfl
 
 /-- Exact order-$\varepsilon^{1/2}$ oscillation $z_1 = ((-1)^{t_1} 2, 0)$ for the global witness. -/
+@[nolint defsWithUnderscore]
 noncomputable def codim1WitnessZ₁ (t₁ : ℕ) (_t₂ _t₃ : ℝ) :
     ValleySpace ℝ (EuclideanSpace ℝ (Fin 2)) :=
   valleyPoint ((-1 : ℝ) ^ t₁ * 2) 0
@@ -1267,6 +1267,7 @@ noncomputable def codim1WitnessZ₁ (t₁ : ℕ) (_t₂ _t₃ : ℝ) :
     codim1WitnessZ₁ t₁ t₂ t₃ = valleyPoint ((-1 : ℝ) ^ t₁ * 2) 0 := by rfl
 
 /-- Zero order-$\varepsilon$ correction $z_2 = 0$ for the global witness. -/
+@[nolint defsWithUnderscore]
 def codim1WitnessZ₂ (_t₁ : ℕ) (_t₂ _t₃ : ℝ) : ValleySpace ℝ (EuclideanSpace ℝ (Fin 2)) := 0
 
 @[simp] theorem codim1WitnessZ₂_apply (t₁ : ℕ) (t₂ t₃ : ℝ) : codim1WitnessZ₂ t₁ t₂ t₃ = 0 := by rfl

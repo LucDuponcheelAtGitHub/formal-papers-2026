@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeff Murugan, Hendrik J. R. van Zyl, "A
-   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v1),
+   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v2),
    https://arxiv.org/abs/2602.02106. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ import Mathlib.Topology.Algebra.Monoid.Defs
 /-!
 # Krylov Tight-Binding Chain and Lanczos Tridiagonalization
 
-Formalization of Section 2 (*Krylov dynamics as a tight-binding problem*, `arXiv:2602.02106v1`,
+Formalization of Section 2 (*Krylov dynamics as a tight-binding problem*, `arXiv:2602.02106v2`,
 lines 68--142) of Murugan and van Zyl:
 * **Operator Hilbert--Schmidt Space & Liouvillian**: `hsInner`, `liouvillian`,
   `hsInner_liouvillian_left`, `heisenbergOp`, `hasDerivAt_heisenbergOp`.
@@ -71,7 +71,8 @@ open scoped ComplexConjugate ENNReal InnerProductSpace Matrix
 /-! ## 1. Operator Hilbert--Schmidt Space and Liouvillian -/
 
 /-- Normalized Hilbert--Schmidt inner product `⟨A | B⟩ = d⁻¹ Tr(A† B)` for `d ≠ 0`. -/
-@[expose] noncomputable def hsInner {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def hsInner {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ) : ℂ :=
   ((d : ℂ)⁻¹) * Matrix.trace (Aᴴ * B)
 theorem hsInner_def {d : ℕ} :
     (hsInner (d := d)) = fun A B ↦ ((d : ℂ)⁻¹) * Matrix.trace (Aᴴ * B) := rfl
@@ -122,7 +123,8 @@ theorem hsInner_one_one {d : ℕ} [NeZero d] :
   simp [hsInner_apply, Nat.cast_ne_zero.mpr (NeZero.ne d)]
 
 /-- The Liouvillian superoperator `ℒ(A) = [H, A] = H A - A H`. -/
-@[expose] def liouvillian {d : ℕ} (H A : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ :=
+@[expose, nolint defsWithUnderscore]
+def liouvillian {d : ℕ} (H A : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ :=
   H * A - A * H
 theorem liouvillian_def {d : ℕ} : (liouvillian (d := d)) = fun H A ↦ H * A - A * H := rfl
 @[simp] theorem liouvillian_apply {d : ℕ} (H A : Matrix (Fin d) (Fin d) ℂ) :
@@ -143,7 +145,8 @@ theorem hsInner_liouvillian_left {d : ℕ} {H : Matrix (Fin d) (Fin d) ℂ}
   rw [Matrix.trace_mul_comm H (Aᴴ * B)]; simp only [Matrix.mul_assoc]
 
 /-- Heisenberg-evolved operator `O(t) = exp(i H t) O₀ exp(-i H t)`. -/
-@[expose] noncomputable def heisenbergOp {d : ℕ} (H O₀ : Matrix (Fin d) (Fin d) ℂ) (t : ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def heisenbergOp {d : ℕ} (H O₀ : Matrix (Fin d) (Fin d) ℂ) (t : ℝ) :
     Matrix (Fin d) (Fin d) ℂ :=
   NormedSpace.exp ((Complex.I * t) • H) * O₀ * NormedSpace.exp ((-Complex.I * t) • H)
 theorem heisenbergOp_def {d : ℕ} :
@@ -207,10 +210,12 @@ end MatrixCalculus
 /-! ## 2. Krylov Chain, Tight-Binding Equation and Complexity -/
 
 /-- Canonical Hilbert space of the semi-infinite Krylov chain `ℓ²(ℕ, ℂ)`. -/
+@[nolint defsWithUnderscore]
 abbrev KrylovChain : Type := lp (fun _ : ℕ ↦ ℂ) 2
 
 /-- The `n`-th orthonormal Krylov basis state `|O_n⟩` on the semi-infinite chain. -/
-@[expose] noncomputable def krylovState (n : ℕ) : KrylovChain := lp.single 2 n 1
+@[expose, nolint defsWithUnderscore]
+noncomputable def krylovState (n : ℕ) : KrylovChain := lp.single 2 n 1
 theorem krylovState_def : krylovState = fun n ↦ lp.single 2 n 1 := rfl
 @[simp] theorem krylovState_apply (n m : ℕ) : krylovState n m = if m = n then 1 else 0 := by
   rw [krylovState, lp.single_apply]; simp [Pi.single_apply, eq_comm]
@@ -231,7 +236,8 @@ theorem orthonormal_krylovState : Orthonormal ℂ krylovState :=
     · exact inner_krylovState_of_ne h
 
 /-- Tight-binding hopping action `(ℒ φ)_n = b_{n+1} φ_{n+1} + b_n φ_{n-1}` on the Krylov chain. -/
-@[expose] def tightBindingAction (b : ℕ → ℝ) (φ : ℕ → ℂ) (n : ℕ) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+def tightBindingAction (b : ℕ → ℝ) (φ : ℕ → ℂ) (n : ℕ) : ℂ :=
   (b (n + 1) : ℂ) * φ (n + 1) + (b n : ℂ) * φ (n - 1)
 theorem tightBindingAction_def :
     tightBindingAction = fun b φ n ↦ (b (n + 1) : ℂ) * φ (n + 1) + (b n : ℂ) * φ (n - 1) := rfl
@@ -241,7 +247,8 @@ theorem tightBindingAction_zero (b : ℕ → ℝ) (hb : b 0 = 0) (φ : ℕ → �
     tightBindingAction b φ 0 = (b 1 : ℂ) * φ 1 := by simp [tightBindingAction_apply, hb]
 
 /-- Tight-binding Schrödinger equation `i ∂_t φ_n(t) = b_{n+1} φ_{n+1}(t) + b_n φ_{n-1}(t)`. -/
-@[expose] def IsTightBindingWavefunction (b : ℕ → ℝ) (φ : ℝ → ℕ → ℂ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsTightBindingWavefunction (b : ℕ → ℝ) (φ : ℝ → ℕ → ℂ) : Prop :=
   ∀ t n, HasDerivAt (fun s ↦ φ s n) (-Complex.I * tightBindingAction b (φ t) n) t
 theorem isTightBindingWavefunction_def :
     IsTightBindingWavefunction = fun b φ ↦
@@ -338,7 +345,8 @@ theorem tightBinding_normSq_const {b : ℕ → ℝ} (hb : b 0 = 0) {φ : ℝ →
   rw [zero_mul, norm_le_zero_iff, sub_eq_zero] at hdist; exact hdist
 
 /-- Spread probability distribution `P(n) = |φ_n|²` along the Krylov chain. -/
-@[expose] noncomputable def spreadProb (φ : ℕ → ℂ) (n : ℕ) : ℝ := ‖φ n‖ ^ 2
+@[expose, nolint defsWithUnderscore]
+noncomputable def spreadProb (φ : ℕ → ℂ) (n : ℕ) : ℝ := ‖φ n‖ ^ 2
 theorem spreadProb_def : spreadProb = fun φ n ↦ ‖φ n‖ ^ 2 := rfl
 @[simp] theorem spreadProb_apply (φ : ℕ → ℂ) (n : ℕ) : spreadProb φ n = ‖φ n‖ ^ 2 := rfl
 theorem spreadProb_nonneg (φ : ℕ → ℂ) (n : ℕ) : 0 ≤ spreadProb φ n := sq_nonneg _
@@ -349,7 +357,8 @@ theorem tsum_spreadProb_eq_one {ψ : KrylovChain} (hψ : ‖ψ‖ = 1) :
   simpa [spreadProb_apply, hψ] using hnorm_sq.symm
 
 /-- Krylov complexity `K = ∑_{n ≥ 0} n |φ_n|²`. -/
-@[expose] noncomputable def krylovComplexity (φ : ℕ → ℂ) : ℝ := ∑' n : ℕ, (n : ℝ) * ‖φ n‖ ^ 2
+@[expose, nolint defsWithUnderscore]
+noncomputable def krylovComplexity (φ : ℕ → ℂ) : ℝ := ∑' n : ℕ, (n : ℝ) * ‖φ n‖ ^ 2
 theorem krylovComplexity_def : krylovComplexity = fun φ ↦ ∑' n : ℕ, (n : ℝ) * ‖φ n‖ ^ 2 := rfl
 @[simp] theorem krylovComplexity_apply (φ : ℕ → ℂ) :
     krylovComplexity φ = ∑' n : ℕ, (n : ℝ) * ‖φ n‖ ^ 2 := rfl
@@ -357,7 +366,8 @@ theorem krylovComplexity_nonneg (φ : ℕ → ℂ) : 0 ≤ krylovComplexity φ :
   tsum_nonneg fun n ↦ mul_nonneg (Nat.cast_nonneg n) (sq_nonneg _)
 
 /-- Krylov complexity variance `Δn² = ⟨n̂²⟩ - ⟨n̂⟩²`. -/
-@[expose] noncomputable def krylovVariance (φ : ℕ → ℂ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def krylovVariance (φ : ℕ → ℂ) : ℝ :=
   (∑' n : ℕ, (n : ℝ) ^ 2 * ‖φ n‖ ^ 2) - (krylovComplexity φ) ^ 2
 theorem krylovVariance_def :
     krylovVariance = fun φ ↦ (∑' n : ℕ, (n : ℝ) ^ 2 * ‖φ n‖ ^ 2) - (krylovComplexity φ) ^ 2 := rfl
@@ -386,7 +396,8 @@ theorem krylovVariance_nonneg {φ : ℕ → ℂ} (hnorm : ∑' n, ‖φ n‖ ^ 2
 /-! ## 3. Finite-Dimensional Tight-Binding Matrix and Lanczos Tridiagonalization -/
 
 /-- Finite-dimensional tight-binding Hamiltonian `H_TB` on `Fin d`. -/
-@[expose] def tightBindingMatrix {d : ℕ} (b : ℕ → ℝ) : Matrix (Fin d) (Fin d) ℂ :=
+@[expose, nolint defsWithUnderscore]
+def tightBindingMatrix {d : ℕ} (b : ℕ → ℝ) : Matrix (Fin d) (Fin d) ℂ :=
   Matrix.of fun i j : Fin d ↦
     if (i : ℕ) + 1 = (j : ℕ) then (b (j : ℕ) : ℂ)
     else if (j : ℕ) + 1 = (i : ℕ) then (b (i : ℕ) : ℂ) else 0
@@ -428,7 +439,8 @@ theorem tightBindingMatrix_mulVec {d : ℕ} (b : ℕ → ℝ) (v : Fin d → ℂ
   rw [hrest, add_zero]; simp [tightBindingMatrix_apply, jPlus, jMinus, h1, h2]
 
 /-- Finite-dimensional tight-binding wavefunction `φ_i(t) = (exp(-i t H_TB) e_0)_i`. -/
-@[expose] noncomputable def tbMatrixWavefunction (b : ℕ → ℝ) (d : ℕ) (t : ℝ) (i : Fin d) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def tbMatrixWavefunction (b : ℕ → ℝ) (d : ℕ) (t : ℝ) (i : Fin d) : ℂ :=
   (NormedSpace.exp ((-Complex.I * t) • tightBindingMatrix b) *ᵥ
     (fun j : Fin d ↦ if (j : ℕ) = 0 then 1 else 0)) i
 theorem tbMatrixWavefunction_def :
@@ -443,7 +455,8 @@ theorem tbMatrixWavefunction_zero (b : ℕ → ℝ) (d : ℕ) (i : Fin d) :
   simp [tbMatrixWavefunction_apply]
 
 /-- Hilbert--Schmidt norm `‖A‖_HS = √⟨A | A⟩`. -/
-@[expose] noncomputable def hsNorm {d : ℕ} (A : Matrix (Fin d) (Fin d) ℂ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def hsNorm {d : ℕ} (A : Matrix (Fin d) (Fin d) ℂ) : ℝ :=
   Real.sqrt (hsInner A A).re
 theorem hsNorm_def {d : ℕ} : (hsNorm (d := d)) = fun A ↦ Real.sqrt (hsInner A A).re := rfl
 @[simp] theorem hsNorm_apply {d : ℕ} (A : Matrix (Fin d) (Fin d) ℂ) :
@@ -458,7 +471,8 @@ theorem hsNorm_eq_zero_iff {d : ℕ} [NeZero d] (A : Matrix (Fin d) (Fin d) ℂ)
   exact ⟨fun h ↦ Complex.ext h (hsInner_self_im A), fun h ↦ by rw [h, Complex.zero_re]⟩
 
 /-- Recursive Lanczos sequence `n ↦ (O_n, b_n, O_{n-1})` from Hamiltonian `H` and seed `O₀`. -/
-@[expose] noncomputable def lanczosSeq {d : ℕ} (H O₀ : Matrix (Fin d) (Fin d) ℂ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def lanczosSeq {d : ℕ} (H O₀ : Matrix (Fin d) (Fin d) ℂ) :
     ℕ → Matrix (Fin d) (Fin d) ℂ × ℝ × Matrix (Fin d) (Fin d) ℂ
   | 0 => ((hsNorm O₀ : ℂ)⁻¹ • O₀, 0, 0)
   | n + 1 =>
@@ -467,7 +481,8 @@ theorem hsNorm_eq_zero_iff {d : ℕ} [NeZero d] (A : Matrix (Fin d) (Fin d) ℂ)
     ((hsNorm A : ℂ)⁻¹ • A, hsNorm A, prev.1)
 
 /-- The `n`-th Lanczos Krylov basis operator `O_n`. -/
-@[expose] noncomputable def lanczosOp {d : ℕ} (H O₀ : Matrix (Fin d) (Fin d) ℂ) (n : ℕ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def lanczosOp {d : ℕ} (H O₀ : Matrix (Fin d) (Fin d) ℂ) (n : ℕ) :
     Matrix (Fin d) (Fin d) ℂ := (lanczosSeq H O₀ n).1
 theorem lanczosOp_def {d : ℕ} (H O₀ : Matrix (Fin d) (Fin d) ℂ) :
     lanczosOp H O₀ = fun n ↦ (lanczosSeq H O₀ n).1 := rfl
@@ -475,7 +490,8 @@ theorem lanczosOp_def {d : ℕ} (H O₀ : Matrix (Fin d) (Fin d) ℂ) :
     lanczosOp H O₀ n = (lanczosSeq H O₀ n).1 := rfl
 
 /-- The `n`-th Lanczos hopping coefficient `b_n` (`b_0 = 0`, `0 ≤ b_n`). -/
-@[expose] noncomputable def lanczosCoeff {d : ℕ} (H O₀ : Matrix (Fin d) (Fin d) ℂ) (n : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def lanczosCoeff {d : ℕ} (H O₀ : Matrix (Fin d) (Fin d) ℂ) (n : ℕ) : ℝ :=
   (lanczosSeq H O₀ n).2.1
 theorem lanczosCoeff_def {d : ℕ} (H O₀ : Matrix (Fin d) (Fin d) ℂ) :
     lanczosCoeff H O₀ = fun n ↦ (lanczosSeq H O₀ n).2.1 := rfl
@@ -662,7 +678,8 @@ private lemma exists_lanczosOp_eq_zero {d : ℕ} [NeZero d] {H O₀ : Matrix (Fi
       mul_one, ← sq] at hcard; omega
 
 /-- First index `r` where `lanczosOp H O₀ (r + 1) = 0` (returns `0` if none exists). -/
-@[expose] noncomputable def lanczosRank {d : ℕ} (H O₀ : Matrix (Fin d) (Fin d) ℂ) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def lanczosRank {d : ℕ} (H O₀ : Matrix (Fin d) (Fin d) ℂ) : ℕ :=
   @dite ℕ (∃ r : ℕ, lanczosOp H O₀ (r + 1) = 0) (Classical.propDecidable _)
     (fun h ↦ @Nat.find (fun r ↦ lanczosOp H O₀ (r + 1) = 0) (Classical.decPred _) h) (fun _ ↦ 0)
 theorem lanczosOp_lanczosRank_succ {d : ℕ} [NeZero d] {H O₀ : Matrix (Fin d) (Fin d) ℂ}

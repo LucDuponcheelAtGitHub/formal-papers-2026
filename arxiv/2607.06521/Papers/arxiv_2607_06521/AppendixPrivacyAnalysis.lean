@@ -13,6 +13,7 @@ module
 
 public import PaperLib.InformationTheory.QuantumEntropy.QuantumChannels
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Papers.arxiv_2607_06521.CentralizedAndDecentralized
 public import Papers.arxiv_2607_06521.PrivacyFoundations
 public import Papers.arxiv_2607_06521.SensorNetwork
 public import TauCeti.Probability.Distributions.Laplace.Basic
@@ -23,58 +24,55 @@ import Mathlib.MeasureTheory.Integral.Pi
 /-!
 # Appendix Privacy and Noise Analysis for Quantum Sensor Networks
 
-This module formalizes Appendix A (`\label{app-sec:ghz-state-leakiness}`) and Appendix B
-(`\label{app-sec:noisy-hamiltonian-analysis}`) of Daniel J. Spencer, Kaiyan Shi, Emil T.
-Khabiboulline, Gorjan Alagic, and Alexey V. Gorshkov, *Differentially private quantum sensor
-networks*, `arXiv:2607.06521v1`:
+This module formalizes Appendix A (`main.tex:1218-1402`) and Appendix B (`main.tex:1403-1688`) of
+Daniel J. Spencer, Kaiyan Shi, Emil T. Khabiboulline, Gorjan Alagic, and Alexey V. Gorshkov,
+*Differentially private quantum sensor networks*, `arXiv:2607.06521v1`:
 
-1. **Appendix A (`\label{app-sec:ghz-state-leakiness}`)**:
+1. **Appendix A (`main.tex:1218-1402`)**:
    - Pure-state squared overlap `pureStateOverlapSq` and exact $2 \times 2$ rank-1 quantum
      hockey-stick divergence `pureStateHockeyStickFormula` via `Matrix.posPartTrace_fin_two`
-     (Eqs. (1250), (1254)).
+     (`main.tex:1250,1254`).
    - Characterization of least private single-qubit pure states $|+_\phi\rangle =
      \frac{1}{\sqrt{2}}(|0\rangle + e^{i\phi}|1\rangle)$ (`least_private_single_qubit_pure_le`,
-     `least_private_single_qubit_pure_strict`, Lemma `\label{lemma:least-private-single-qubit}`)
-     and extension to mixed single-qubit input states (`mixed_single_qubit_hockeyStickDiv_le`,
-     Corollary `\label{cor:mixed-states}`) via `Matrix.hockeyStickDiv_convex_sum`.
+     `least_private_single_qubit_pure_strict`, Lemma 1, `main.tex:1227-1233`) and extension to
+     mixed single-qubit input states (`mixed_single_qubit_hockeyStickDiv_le`, Corollary 1,
+     `main.tex:1269-1271`) via `Matrix.hockeyStickDiv_convex_sum`.
    - Bipartite honest–adversary decomposition (`honestZeroBranch`, `honestOneBranch`,
      `bipartiteHonestAdversaryState`) and characterization of least private bipartite pure states
      $\frac{1}{\sqrt{2}}(|0\rangle_H|u\rangle_A + |1\rangle_H|v\rangle_A)$
-     (`least_private_adversary_state_le`, `least_private_adversary_state_iff`,
-     Lemma `\label{lemma:least-private-adversary-state}`), attained by both GHZ states and
-     product states $|+_\phi\rangle \otimes |\chi\rangle$.
+     (`least_private_adversary_state_le`, `least_private_adversary_state_iff`, Lemma 2,
+     `main.tex:1291-1301`), attained by both GHZ states and product states
+     $|+_\phi\rangle \otimes |\chi\rangle$.
    - Quantum Fisher information maximization for $G = \frac{1}{2}\sum_{i=1}^n \sigma_i^z$
-     (`variance_avgSensingGenerator_le`, `optimal_sensing_states_iff`,
-     Lemma `\label{lemma:optimal-sensing-states}`), proving $\mathrm{Var}_\psi(G) \le n^2 / 4$
-     with equality iff $\psi$ is an equal-weight superposition of $|0\rangle^{\otimes n}$ and
-     $|1\rangle^{\otimes n}$, yielding $F_Q = n^2 t^2$.
-2. **Appendix B (`\label{app-sec:noisy-hamiltonian-analysis}`)**:
-   - **B.1 (`\label{app-subsec:hockey-stick-divergence}`)**: Laplace-averaged $2 \times 2$
-     conditional adversary state difference `averagedTwoDimDifference` (Eq. (1481)) derived via
+     (`variance_avgSensingGenerator_le`, `optimal_sensing_states_iff`, Lemma 3,
+     `main.tex:1353-1358`), proving $\mathrm{Var}_\psi(G) \le n^2 / 4$ with equality iff $\psi$ is
+     an equal-weight superposition of $|0\rangle^{\otimes n}$ and $|1\rangle^{\otimes n}$, yielding
+     $F_Q = n^2 t^2$.
+2. **Appendix B (`main.tex:1403-1688`)**:
+   - **Appendix B.1 (`main.tex:1406-1545`)**: Laplace-averaged $2 \times 2$ conditional adversary
+     state difference `averagedTwoDimDifference` (`main.tex:1481`) derived via
      `TauCeti.Probability.charFun_laplaceMeasure`, exact positive-part trace
-     `posPartTrace_averagedTwoDimDifference` (Eqs. (1490)–(1494)), pure-DP ($\delta = 0$)
+     `posPartTrace_averagedTwoDimDifference` (`main.tex:1490-1494`), pure-DP ($\delta = 0$)
      threshold equivalences `k1_pure_dp_threshold_iff` and `k1_pure_dp_scale_threshold_iff`
-     (Eqs. (1501), (1505)), and logarithmic privacy scaling `k1_logarithmic_privacy_scaling_iff`
-     (Eq. (1521)).
-   - **B.2 (`\label{app-subsec:resampled-noise}`)**: Exponential and gamma densities
-     `exponentialPDF` and `gammaPDF` (Definitions `\label{def:exponential-distribution}` and
-     `\label{def:gamma-distribution}`), exact Laplace-averaged parity expectation
-     `integral_expectationValue_parityOp_resampledLaplace` (Eq. (1642)), resampled-noise phase
-     variance `resampledPhaseVariance_eq` (Theorem `\label{thm:resampled-noise-scaling}`,
-     Eq. (1583)), and exponential blowup lower bound `resampledPhaseVariance_ge_pow_sub_one`
-     (Eq. (1660)).
-   - **B.3 (`\label{app-subsec:no-privacy-advantage-entanglement}`)**: Standard quantum limit
-     ($\alpha = 1$) MSE scaling equivalence between unentangled and entangled protocols
-     `unentangled_and_entangled_sql_equivalence` (Theorem `\label{thm:unentangled-strategy}`,
-     Eqs. (1665)–(1687)).
+     (`main.tex:1501,1505`), and logarithmic privacy scaling `k1_logarithmic_privacy_scaling_iff`
+     (`main.tex:1521`).
+   - **Appendix B.2 (`main.tex:1546-1661`)**: Exponential and gamma densities `exponentialPDF` and
+     `gammaPDF` (Definitions 18 and 19, `main.tex:1549-1576`), exact Laplace-averaged parity
+     expectation `integral_expectationValue_parityOp_resampledLaplace` (`main.tex:1642`),
+     resampled-noise phase variance `resampledPhaseVariance_eq` (Theorem 10, `main.tex:1580-1585`),
+     and exponential blowup lower bound `resampledPhaseVariance_ge_pow_sub_one` (`main.tex:1660`).
+   - **Appendix B.3 (`main.tex:1662-1688`)**: Standard quantum limit ($\alpha = 1$) MSE and
+     privacy scaling equivalence between unentangled (`unentangledLocalMse`) and entangled
+     (`noisyHamiltonianMse`) protocols (`unentangled_and_entangled_sql_equivalence`, Theorem 11,
+     `main.tex:1665-1687`).
 
 ## Formalization notes
 
 See `README.md#formalization-notes` for formalization notes on Sections 2.2, 3, and 4.3;
-Appendices A and B formalized in this module require no adjustments.
+Appendices A and B formalized in this module require no source adjustments.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_06521
 
@@ -87,7 +85,7 @@ section SingleQubitLeakiness
 
 /-- Pure-state squared overlap $|f|^2 = 1 - 4 p (1 - p) \sin^2(\delta_\theta / 2)$ between
 single-qubit states evolved under $U_\theta$ and $U_{\theta'}$ with $\delta_\theta = t(\theta -
-\theta')$ (`\label{app-sec:ghz-state-leakiness}`, Eq. (1250)). -/
+\theta')$ (Appendix A, `main.tex:1250`). -/
 noncomputable def pureStateOverlapSq (p δθ : ℝ) : ℝ :=
   1 - 4 * p * (1 - p) * Real.sin (δθ / 2) ^ 2
 
@@ -153,7 +151,7 @@ lemma pureStateHockeyStickFormula_strictAnti {γ ovSq₁ ovSq₂ : ℝ} (hγ : 0
   exact max_lt hpos1 (by linarith)
 
 /-- Single-qubit pure state ansatz
-$|\psi_0\rangle = \sqrt{p}|0\rangle + e^{i\phi}\sqrt{1-p}|1\rangle$ (Eq. (1238)). -/
+$|\psi_0\rangle = \sqrt{p}|0\rangle + e^{i\phi}\sqrt{1-p}|1\rangle$ (`main.tex:1238`). -/
 noncomputable def singleQubitPureAnsatz (p φ : ℝ) : Fin 2 → ℂ :=
   ![(√p : ℂ), Complex.exp (Complex.I * (φ : ℂ)) * (√(1 - p) : ℂ)]
 
@@ -188,7 +186,7 @@ private lemma normSq_balanced_phase_sum (p δθ : ℝ) :
   linear_combination (1 : ℝ) * Real.sin_sq_add_cos_sq (δθ / 2)
 
 /-- Exact hockey-stick divergence of any normalized single-qubit pure state $\psi$ evolved under
-$U_\theta$ versus $U_{\theta'}$ (Eqs. (1250)–(1255)). -/
+$U_\theta$ versus $U_{\theta'}$ (`main.tex:1250-1255`). -/
 theorem hockeyStickDiv_singleQubitZEvolution_pure {γ : ℝ} (hγ : 0 ≤ γ) (t θ θ' : ℝ)
     {ψ : Fin 2 → ℂ} (hψ : ‖ψ 0‖ ^ 2 + ‖ψ 1‖ ^ 2 = 1) :
     Matrix.hockeyStickDiv γ
@@ -247,7 +245,7 @@ theorem hockeyStickDiv_singleQubitZEvolution_pure {γ : ℝ} (hγ : 0 ≤ γ) (t
           rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, hp1, hphase1]
   rw [h0, h1, ← Complex.normSq_eq_norm_sq, normSq_balanced_phase_sum]
 
-/-- **Lemma (`\label{lemma:least-private-single-qubit}`, non-strict bound)**: among all pure
+/-- **Lemma 1 (`main.tex:1227-1233`, non-strict bound)**: among all pure
 single-qubit input states $|\psi_0\rangle = \sqrt{p}|0\rangle + e^{i\phi}\sqrt{1-p}|1\rangle$
 ($p \in [0, 1]$), $|+_\phi\rangle$ ($p = 1/2$) maximizes $E_\gamma(\rho_\theta \,\|\,
 \rho_{\theta'})$. -/
@@ -270,7 +268,7 @@ theorem least_private_single_qubit_pure_le {γ : ℝ} (hγ : 0 ≤ γ) (t θ θ'
     show ‖singleQubitPureAnsatz (1 / 2) φ 0‖ ^ 2 = 1 / 2 by simp [singleQubitPureAnsatz]]
   exact pureStateHockeyStickFormula_anti hγ (pureStateOverlapSq_half_le p (t * (θ - θ')))
 
-/-- **Lemma (`\label{lemma:least-private-single-qubit}`, strict optimality)**: when $\gamma > 0$
+/-- **Lemma 1 (`main.tex:1227-1233`, strict optimality)**: when $\gamma > 0$
 and $\sin(t(\theta - \theta')/2) \ne 0$, every pure state with $p \ne 1/2$ yields strictly smaller
 quantum hockey-stick divergence than $|+_\phi\rangle$ ($p = 1/2$). -/
 theorem least_private_single_qubit_pure_strict {γ : ℝ} (hγ : 0 < γ) {t θ θ' : ℝ}
@@ -295,7 +293,7 @@ theorem least_private_single_qubit_pure_strict {γ : ℝ} (hγ : 0 < γ) {t θ �
   exact pureStateHockeyStickFormula_strictAnti hγ
     (pureStateOverlapSq_half_lt hp_ne hsin) (pureStateOverlapSq_le_one hp (t * (θ - θ')))
 
-/-- **Corollary (`\label{cor:mixed-states}`)**: no mixed single-qubit input state
+/-- **Corollary 1 (`main.tex:1269-1271`)**: no mixed single-qubit input state
 $\rho_0 = \sum_{i \in s} w_i |\psi_i\rangle\langle\psi_i|$ yields a larger quantum hockey-stick
 divergence under $U_\theta$ versus $U_{\theta'}$ than the uniform pure states $|+_\phi\rangle$. -/
 theorem mixed_single_qubit_hockeyStickDiv_le {ι : Type*} (s : Finset ι) {w : ι → ℝ}
@@ -380,7 +378,7 @@ private def finConsBoolEquiv (n : ℕ) : (Bool × (Fin n → Bool)) ≃ (Fin (n 
   right_inv x := Fin.cons_self_tail x
 
 /-- Branch norm-squared conservation $\langle a | a \rangle + \langle b | b \rangle = \|\Psi_0\|^2$
-(Eq. (1310)). -/
+(`main.tex:1310`). -/
 lemma norm_sq_honestBranches_add {n : ℕ} (Ψ₀ : QuantumInformation.QubitSpace (n + 1)) :
     ‖honestZeroBranch Ψ₀‖ ^ 2 + ‖honestOneBranch Ψ₀‖ ^ 2 = ‖Ψ₀‖ ^ 2 := by
   simp only [EuclideanSpace.norm_sq_eq, honestZeroBranch, honestOneBranch]
@@ -396,7 +394,7 @@ private lemma sensingUnitary_honestOnly_apply {n : ℕ} (t θ : ℝ)
 
 /-- Post-evolution overlap
 $\langle \Psi_\theta | \Psi_{\theta'} \rangle = p_0 e^{i\delta_\theta / 2} +
-p_1 e^{-i\delta_\theta / 2}$ under $(U_\theta \otimes I_A)|\Psi_0\rangle$ (Eq. (1318)). -/
+p_1 e^{-i\delta_\theta / 2}$ under $(U_\theta \otimes I_A)|\Psi_0\rangle$ (`main.tex:1318`). -/
 theorem inner_evolvedBipartite_eq {n : ℕ} (t θ θ' : ℝ)
     (Ψ₀ : QuantumInformation.QubitSpace (n + 1)) :
     ⟪sensingUnitary t (Function.update (0 : Fin (n + 1) → ℝ) 0 θ) Ψ₀,
@@ -441,7 +439,7 @@ theorem inner_evolvedBipartite_eq {n : ℕ} (t θ θ' : ℝ)
 
 /-- Squared post-evolution overlap
 $|\langle \Psi_\theta | \Psi_{\theta'} \rangle|^2 = 1 - 4 p_0 p_1 \sin^2(\delta_\theta / 2)$
-for any normalized bipartite state $\Psi_0 \in \mathrm{QubitSpace}(n + 1)$ (Eq. (1322)). -/
+for any normalized bipartite state $\Psi_0 \in \mathrm{QubitSpace}(n + 1)$ (`main.tex:1322`). -/
 theorem norm_sq_inner_evolvedBipartite_eq {n : ℕ} (t θ θ' : ℝ)
     {Ψ₀ : QuantumInformation.QubitSpace (n + 1)} (hΨ₀ : QuantumInformation.IsNormalizedState Ψ₀) :
     ‖⟪sensingUnitary t (Function.update (0 : Fin (n + 1) → ℝ) 0 θ) Ψ₀,
@@ -454,7 +452,7 @@ theorem norm_sq_inner_evolvedBipartite_eq {n : ℕ} (t θ θ' : ℝ)
   rw [hp₁, normSq_balanced_phase_sum]
 
 /-- Pure-state rank-1 density matrix $|\Psi\rangle\langle\Psi| = \mathrm{vecMulVec}\,\Psi\,
-\overline{\Psi}$ associated with $\Psi \in \mathrm{QubitSpace}\,m$ (Eq. (1296)). -/
+\overline{\Psi}$ associated with $\Psi \in \mathrm{QubitSpace}\,m$ (`main.tex:1296`). -/
 def pureStateDensityMatrix {m : ℕ} (Ψ : QuantumInformation.QubitSpace m) :
     Matrix (Fin m → Bool) (Fin m → Bool) ℂ :=
   Matrix.vecMulVec Ψ.ofLp (star Ψ.ofLp)
@@ -473,7 +471,7 @@ theorem isDensityMatrix_pureStateDensityMatrix {m : ℕ}
 
 /-- Exact quantum hockey-stick divergence between two normalized $m$-qubit pure states
 `pureStateDensityMatrix Ψ` and `pureStateDensityMatrix Φ` via `hockeyStickDiv_vecMulVec_star`
-(Eqs. (1254), (1296)). -/
+(`main.tex:1254,1296`). -/
 theorem hockeyStickDiv_pureStateDensityMatrix {m : ℕ} {γ : ℝ} (hγ : 0 ≤ γ)
     {Ψ Φ : QuantumInformation.QubitSpace m}
     (hΨ : QuantumInformation.IsNormalizedState Ψ)
@@ -488,7 +486,7 @@ theorem hockeyStickDiv_pureStateDensityMatrix {m : ℕ} {γ : ℝ} (hγ : 0 ≤ 
   congr 2
   simp [PiLp.inner_apply, RCLike.inner_apply, mul_comm]
 
-/-- **Lemma (`\label{lemma:least-private-adversary-state}`, non-strict bound, Eq. (1296))**: for
+/-- **Lemma 2 (`main.tex:1291-1301`, non-strict bound)**: for
 any normalized bipartite pure state $\Psi_0 \in \mathrm{QubitSpace}(n + 1)$, the post-evolution
 rank-1 density-matrix hockey-stick divergence between $|\Psi_\theta\rangle\langle\Psi_\theta|$ and
 $|\Psi_{\theta'}\rangle\langle\Psi_{\theta'}|$ under $(U_\theta \otimes I_A)$ versus
@@ -505,7 +503,7 @@ theorem least_private_adversary_state_le {n : ℕ} {γ : ℝ} (hγ : 0 ≤ γ) (
   exact pureStateHockeyStickFormula_anti hγ
     (pureStateOverlapSq_half_le (‖honestZeroBranch Ψ₀‖ ^ 2) (t * (θ - θ')))
 
-/-- **Lemma (`\label{lemma:least-private-adversary-state}`, strict optimality, Eq. (1296))**: when
+/-- **Lemma 2 (`main.tex:1291-1301`, strict optimality)**: when
 $\gamma > 0$ and $\sin(t(\theta - \theta')/2) \ne 0$, a normalized bipartite pure state achieves
 the maximal rank-1 density-matrix hockey-stick divergence if and only if $\|a\|^2 = \|b\|^2 = 1/2$.
 -/
@@ -535,7 +533,7 @@ theorem least_private_adversary_state_iff {n : ℕ} {γ : ℝ} (hγ : 0 < γ) {t
   · rintro ⟨hp_half, _⟩; rw [hp_half]
 
 /-- The $(n + 1)$-qubit GHZ state `ghzState (n + 1)` achieves the maximal rank-1 density-matrix
-privacy leakage in Lemma `\label{lemma:least-private-adversary-state}` (Eq. (1337)). -/
+privacy leakage in Lemma 2 (`main.tex:1337`). -/
 theorem ghzState_succ_achieves_max_leakage (n : ℕ) {γ : ℝ} (hγ : 0 ≤ γ) (t θ θ' : ℝ) :
     Matrix.hockeyStickDiv γ
         (pureStateDensityMatrix
@@ -567,7 +565,7 @@ theorem ghzState_succ_achieves_max_leakage (n : ℕ) {γ : ℝ} (hγ : 0 ≤ γ)
     hnorm0]
 
 /-- Every product state $|+_\phi\rangle_H \otimes |\chi\rangle_A$ with normalized $|\chi\rangle_A$
-also achieves the exact same maximal rank-1 density-matrix privacy leakage (Eq. (1341)). -/
+also achieves the exact same maximal rank-1 density-matrix privacy leakage (`main.tex:1341`). -/
 theorem productState_achieves_max_leakage {n : ℕ} (φ : ℝ) {γ : ℝ} (hγ : 0 ≤ γ) (t θ θ' : ℝ)
     {χ : QuantumInformation.QubitSpace n} (hχ : QuantumInformation.IsNormalizedState χ) :
     let Ψ₀ := bipartiteHonestAdversaryState
@@ -598,13 +596,13 @@ theorem productState_achieves_max_leakage {n : ℕ} (φ : ℝ) {γ : ℝ} (hγ :
     hnorm0]
 
 /-- Generator $G = \frac{1}{2} \sum_{i=1}^n \sigma_i^z$ associated with the network average
-function $q(\boldsymbol{\theta}) = \frac{1}{n}\sum_{i=1}^n \theta_i$ (Eq. (1363)). -/
+function $q(\boldsymbol{\theta}) = \frac{1}{n}\sum_{i=1}^n \theta_i$ (`main.tex:1363`). -/
 noncomputable def avgSensingGenerator (n : ℕ) :
     QuantumInformation.QubitSpace n →ₗ[ℂ] QuantumInformation.QubitSpace n :=
   ((1 / 2 : ℝ) : ℂ) • ∑ i : Fin n, QuantumInformation.pauliZOp i
 
 /-- Quantum Fisher information $F_Q = 4 t^2 \mathrm{Var}_{\psi_0}[G]$ for estimating $q$ under
-evolution $e^{-i t q G}$ (Eq. (1378)). -/
+evolution $e^{-i t q G}$ (`main.tex:1378`). -/
 noncomputable def quantumFisherInfo (n : ℕ) (t : ℝ)
     (ψ : QuantumInformation.QubitSpace n) : ℝ :=
   4 * t ^ 2 * QuantumInformation.variance (avgSensingGenerator n) ψ
@@ -683,7 +681,7 @@ private lemma variance_avgSensingGenerator_eq_sum {n : ℕ}
     rw [mul_assoc, Complex.mul_conj, ← Complex.ofReal_mul, Complex.ofReal_re]
   rw [hexp, hexp]; simp only [Pi.mul_apply, sq]
 
-/-- **Generator variance bound (Eq. (1382))**: for every normalized $n$-qubit state $\psi$,
+/-- **Generator variance bound (`main.tex:1382`)**: for every normalized $n$-qubit state $\psi$,
 $\mathrm{Var}_\psi(G) \le n^2 / 4$. -/
 theorem variance_avgSensingGenerator_le {n : ℕ}
     {ψ : QuantumInformation.QubitSpace n} (hψ : QuantumInformation.IsNormalizedState ψ) :
@@ -700,7 +698,7 @@ theorem variance_avgSensingGenerator_le {n : ℕ}
       _ = (n : ℝ) ^ 2 / 4 := by rw [← Finset.mul_sum, hnorm, mul_one]
   linarith [sq_nonneg (∑ x : Fin n → Bool, avgGeneratorEigenvalue x * ‖ψ.ofLp x‖ ^ 2)]
 
-/-- **Lemma (`\label{lemma:optimal-sensing-states}`, Eqs. (1382)–(1394))**: for $n > 0$, a
+/-- **Lemma 3 (`main.tex:1353-1394`)**: for $n > 0$, a
 normalized $n$-qubit state $\psi$ saturates $\mathrm{Var}_\psi(G) = n^2 / 4$ (and hence maximizes
 the quantum Fisher information at $F_Q = n^2 t^2$) if and only if $\psi$ is an equal-weight
 superposition of $|0\rangle^{\otimes n}$ and $|1\rangle^{\otimes n}$. -/
@@ -779,7 +777,7 @@ theorem optimal_sensing_states_iff {n : ℕ} (hn : 0 < n)
     ring
 
 /-- The $n$-qubit GHZ state `ghzState n` ($n > 0$) attains the Heisenberg-optimal quantum
-Fisher information $F_Q = n^2 t^2$ (Eq. (1394)). -/
+Fisher information $F_Q = n^2 t^2$ (`main.tex:1394`). -/
 theorem quantumFisherInfo_ghzState {n : ℕ} (hn : 0 < n) (t : ℝ) :
     quantumFisherInfo n t (ghzState n) = (n : ℝ) ^ 2 * t ^ 2 := by
   have hne : (fun _ : Fin n ↦ false) ≠ (fun _ : Fin n ↦ true) := fun h ↦ by
@@ -799,8 +797,8 @@ end AdversaryAndOptimalStates
 section HockeyStickPrivacyK1
 
 /-- Conditional state on $\mathrm{span}\{|0\rangle^{\otimes(n-1)}, |1\rangle^{\otimes(n-1)}\}$ for
-honest parameter $\theta$ and sampled noise $\eta$ (`\label{app-subsec:hockey-stick-divergence}`,
-Eq. (1433)). -/
+honest parameter $\theta$ and sampled noise $\eta$ (Appendix B.1,
+`main.tex:1433`). -/
 noncomputable def conditionalAdversaryState2D (t θ η : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j : Fin 2 ↦
     if i = j then (1 / 2 : ℂ)
@@ -809,7 +807,7 @@ noncomputable def conditionalAdversaryState2D (t θ η : ℝ) : Matrix (Fin 2) (
 
 /-- Laplace-averaged effective $2 \times 2$ state difference
 $\int_{-\infty}^\infty (\sigma(\theta_1, \eta_1) - \gamma \sigma(\theta_1', \eta_1))\,
-d\mathrm{Lap}(0, b)(\eta_1)$ for $K = 1, \nu = 1$ (Eq. (1481)). -/
+d\mathrm{Lap}(0, b)(\eta_1)$ for $K = 1, \nu = 1$ (`main.tex:1481`). -/
 noncomputable def averagedTwoDimDifference (γ b t θ₁ θ₁' : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j : Fin 2 ↦
     if i = j then (((1 - γ) / 2 : ℝ) : ℂ)
@@ -823,7 +821,7 @@ noncomputable def averagedTwoDimDifference (γ b t θ₁ θ₁' : ℝ) : Matrix 
         (2 * ((1 + b ^ 2 * t ^ 2 : ℝ) : ℂ))
 
 /-- Exact Laplace integral derivation of `averagedTwoDimDifference` via
-`TauCeti.Probability.charFun_laplaceMeasure` (Eqs. (1474)–(1481)). -/
+`TauCeti.Probability.charFun_laplaceMeasure` (`main.tex:1474-1481`). -/
 theorem integral_conditionalAdversaryState2D_sub_eq {b : ℝ} (hb : 0 < b)
     (γ t θ₁ θ₁' : ℝ) (i j : Fin 2) :
     (∫ η : ℝ,
@@ -895,7 +893,7 @@ theorem integral_conditionalAdversaryState2D_sub_eq {b : ℝ} (hb : 0 < b)
     push_cast; ring
 
 /-- Exact spectral positive-part trace of `averagedTwoDimDifference γ b t θ₁ θ₁'` for $\gamma \ge 1$
-(Eqs. (1490)–(1494)):
+(`main.tex:1490-1494`):
 $\mathrm{Tr}[(\rho_{\theta_1}(t) - \gamma \rho_{\theta_1'}(t))_+] =
 \max\bigl(0,\, \frac{1-\gamma}{2} +
 \frac{\sqrt{1 + \gamma^2 - 2\gamma\cos(t(\theta_1 - \theta_1'))}}{2(1 + b^2 t^2)}\bigr)$. -/
@@ -967,12 +965,12 @@ theorem posPartTrace_averagedTwoDimDifference {γ : ℝ} (hγ : 1 ≤ γ) (b t �
         congr 1; dsimp [a]; field_simp [hden_pos.ne']; ring
 
 /-- Worst-case upper bound $\frac{2 + (1 - e^\varepsilon) b^2 t^2}{2(1 + b^2 t^2)}$ on the top
-eigenvalue $\lambda_+$ in the $K = 1, \nu = 1$ analysis (Eq. (1497)). -/
+eigenvalue $\lambda_+$ in the $K = 1, \nu = 1$ analysis (`main.tex:1497`). -/
 noncomputable def k1MaxPositiveEigenvalue (ε b t : ℝ) : ℝ :=
   (2 + (1 - Real.exp ε) * b ^ 2 * t ^ 2) / (2 * (1 + b ^ 2 * t ^ 2))
 
 /-- For $\varepsilon \ge 0$, `posPartTrace (averagedTwoDimDifference (Real.exp ε) b t θ₁ θ₁')` is
-bounded above by `max 0 (k1MaxPositiveEigenvalue ε b t)` (Eqs. (1494)–(1497)). -/
+bounded above by `max 0 (k1MaxPositiveEigenvalue ε b t)` (`main.tex:1494-1497`). -/
 theorem posPartTrace_averagedTwoDimDifference_le {ε : ℝ} (hε : 0 ≤ ε) (b t θ₁ θ₁' : ℝ) :
     Matrix.posPartTrace (averagedTwoDimDifference (Real.exp ε) b t θ₁ θ₁') ≤
       max 0 (k1MaxPositiveEigenvalue ε b t) := by
@@ -992,7 +990,7 @@ theorem posPartTrace_averagedTwoDimDifference_le {ε : ℝ} (hε : 0 ≤ ε) (b 
   linarith
 
 /-- **Pure $\varepsilon$-DP ($\delta = 0$) threshold equivalence for $K = 1, \nu = 1$**
-(Eqs. (1497)–(1501)): for $b > 0$, $t > 0$, and $\varepsilon > 0$,
+(`main.tex:1497-1501`): for $b > 0$, $t > 0$, and $\varepsilon > 0$,
 $\lambda_+^{\max} \le 0 \iff \varepsilon \ge \ln(1 + \frac{2}{b^2 t^2})$. -/
 theorem k1_pure_dp_threshold_iff {b t ε : ℝ} (hb : 0 < b) (ht : 0 < t) (_hε : 0 < ε) :
     k1MaxPositiveEigenvalue ε b t ≤ 0 ↔
@@ -1009,7 +1007,7 @@ theorem k1_pure_dp_threshold_iff {b t ε : ℝ} (hb : 0 < b) (ht : 0 < t) (_hε 
     nlinarith
 
 /-- Equivalent lower bound $b \ge \frac{1}{t}\sqrt{\frac{2}{e^\varepsilon - 1}}$ on the Laplace
-scale parameter $b$ for achieving $\delta = 0$ at $K = 1, \nu = 1$ (Eq. (1505)). -/
+scale parameter $b$ for achieving $\delta = 0$ at $K = 1, \nu = 1$ (`main.tex:1505`). -/
 theorem k1_pure_dp_scale_threshold_iff {b t ε : ℝ} (hb : 0 < b) (ht : 0 < t) (hε : 0 < ε) :
     k1MaxPositiveEigenvalue ε b t ≤ 0 ↔
       (1 / t) * √(2 / (Real.exp ε - 1)) ≤ b := by
@@ -1029,7 +1027,7 @@ theorem k1_pure_dp_scale_threshold_iff {b t ε : ℝ} (hb : 0 < b) (ht : 0 < t) 
     have hsq := pow_le_pow_left₀ (by positivity : 0 ≤ (1 / t) * √(2 / (Real.exp ε - 1))) h 2
     rw [hsq_eq, div_le_iff₀ hte_pos] at hsq; nlinarith
 
-/-- **Logarithmic privacy scaling under quantum hockey-stick analysis (Eq. (1521))**:
+/-- **Logarithmic privacy scaling under quantum hockey-stick analysis (`main.tex:1521`)**:
 when $b = c n^{-(\alpha - 1)/2}$ ($c > 0$, $n \ge 1$), achieving $\delta = 0$ at $K = 1, \nu = 1$
 requires $\varepsilon \ge \ln\bigl(1 + \frac{2}{c^2 t^2} n^{\alpha - 1}\bigr) =
 \Theta((\alpha - 1)\ln n)$. -/
@@ -1061,13 +1059,13 @@ section ResampledNoiseAndUnentangledSQL
 
 /-- Probability density function $f(x; b) = \frac{1}{b} e^{-x/b} \mathbf{1}_{x \ge 0}$ of the
 exponential distribution with scale parameter $b > 0$
-(Definition `\label{def:exponential-distribution}`, Eq. (1552)). -/
+(Definition 18, `main.tex:1549-1559`). -/
 noncomputable def exponentialPDF (b x : ℝ) : ℝ :=
   if 0 ≤ x then (1 / b) * Real.exp (-x / b) else 0
 
 /-- Probability density function $f(x; \alpha, b) = \frac{x^{\alpha - 1} e^{-x/b}}{b^\alpha
 \Gamma(\alpha)} \mathbf{1}_{x > 0}$ of the gamma distribution with shape parameter $\alpha > 0$
-and scale parameter $b > 0$ (Definition `\label{def:gamma-distribution}`, Eq. (1566)). -/
+and scale parameter $b > 0$ (Definition 19, `main.tex:1563-1576`). -/
 noncomputable def gammaPDF (α b x : ℝ) : ℝ :=
   if 0 < x then x ^ (α - 1) * Real.exp (-x / b) / (b ^ α * Real.Gamma α) else 0
 
@@ -1093,7 +1091,7 @@ lemma gammaPDF_one_eq (b : ℝ) {x : ℝ} (hx : 0 < x) :
 
 /-- For $b > 0$ and $x \ne 0$, the zero-mean Laplace density
 `TauCeti.Probability.laplacePDFReal 0 b x` equals the symmetric two-sided exponential density
-$\frac{1}{2} f_{\mathrm{Exp}(b)}(x) + \frac{1}{2} f_{\mathrm{Exp}(b)}(-x)$ (Eq. (1612)). -/
+$\frac{1}{2} f_{\mathrm{Exp}(b)}(x) + \frac{1}{2} f_{\mathrm{Exp}(b)}(-x)$ (`main.tex:1612`). -/
 lemma laplacePDFReal_zero_eq_exponentialPDF {b x : ℝ} (hb : 0 < b) (hx : x ≠ 0) :
     TauCeti.Probability.laplacePDFReal 0 b x =
       (1 / 2 : ℝ) * exponentialPDF b x + (1 / 2 : ℝ) * exponentialPDF b (-x) := by
@@ -1108,11 +1106,11 @@ lemma laplacePDFReal_zero_eq_exponentialPDF {b x : ℝ} (hb : 0 < b) (hx : x ≠
 
 /-- Noise-averaged parity expectation $\langle P \rangle = \frac{\cos(n q t)}{(1 + b^2 t^2)^n}$
 when each of the $n$ sensors resamples independent $\mathrm{Lap}(0, b)$ noise on every shot
-(Eq. (1642)). -/
+(`main.tex:1642`). -/
 noncomputable def resampledParityExpectation (n : ℕ) (b t q : ℝ) : ℝ :=
   Real.cos ((n : ℝ) * q * t) / (1 + b ^ 2 * t ^ 2) ^ n
 
-/-- **Laplace-averaged parity expectation identity (Eqs. (1638)–(1642))**: integrating the
+/-- **Laplace-averaged parity expectation identity (`main.tex:1638-1642`)**: integrating the
 single-shot GHZ parity expectation $\langle P \rangle(\boldsymbol{\theta} + \boldsymbol{\eta})$
 against the $n$-fold i.i.d. product Laplace measure $\mathrm{Lap}(0, b)^{\otimes n}$ yields
 $\frac{\cos(n q t)}{(1 + b^2 t^2)^n}$. -/
@@ -1184,18 +1182,18 @@ theorem integral_expectationValue_parityOp_resampledLaplace {n : ℕ} (hn : 0 < 
   ring
 
 /-- Parity variance $\mathrm{Var}[P] = 1 - \frac{\cos^2(n q t)}{(1 + b^2 t^2)^{2n}}$ under
-shot-by-shot noise resampling (Eq. (1646)). -/
+shot-by-shot noise resampling (`main.tex:1646`). -/
 noncomputable def resampledParityVariance (n : ℕ) (b t q : ℝ) : ℝ :=
   1 - resampledParityExpectation n b t q ^ 2
 
-/-- Closed-form expansion of `resampledParityVariance` (Eq. (1646)). -/
+/-- Closed-form expansion of `resampledParityVariance` (`main.tex:1646`). -/
 lemma resampledParityVariance_eq (n : ℕ) (b t q : ℝ) :
     resampledParityVariance n b t q =
       1 - Real.cos ((n : ℝ) * q * t) ^ 2 / (1 + b ^ 2 * t ^ 2) ^ (2 * n) := by
   rw [resampledParityVariance, resampledParityExpectation, div_pow, ← pow_mul, mul_comm n 2]
 
 /-- Sensitivity derivative $\frac{\partial \langle P \rangle}{\partial q} =
--\frac{n t \sin(n q t)}{(1 + b^2 t^2)^n}$ under resampled noise (Eq. (1650)). -/
+-\frac{n t \sin(n q t)}{(1 + b^2 t^2)^n}$ under resampled noise (`main.tex:1650`). -/
 lemma deriv_resampledParityExpectation (n : ℕ) (b t q : ℝ) :
     deriv (resampledParityExpectation n b t) q =
       -((n : ℝ) * t * Real.sin ((n : ℝ) * q * t)) / (1 + b ^ 2 * t ^ 2) ^ n := by
@@ -1212,11 +1210,11 @@ lemma deriv_resampledParityExpectation (n : ℕ) (b t q : ℝ) :
 
 /-- Single-shot error-propagation phase variance
 $\mathrm{Var}[Q] = \mathrm{Var}[P] / (\partial \langle P \rangle / \partial q)^2$ under
-shot-by-shot noise resampling (Eq. (1654)). -/
+shot-by-shot noise resampling (`main.tex:1654`). -/
 noncomputable def resampledPhaseVariance (n : ℕ) (b t q : ℝ) : ℝ :=
   resampledParityVariance n b t q / deriv (resampledParityExpectation n b t) q ^ 2
 
-/-- **Theorem (`\label{thm:resampled-noise-scaling}`, Eqs. (1583), (1655))**: when noise is
+/-- **Theorem 10 (`main.tex:1580-1585,1655`)**: when noise is
 resampled anew on each shot, the single-shot phase estimator variance equals
 $\mathrm{Var}[Q] = \frac{(1 + b^2 t^2)^{2n} - \cos^2(n q t)}{n^2 t^2 \sin^2(n q t)}$
 whenever $\sin(n q t) \ne 0$. -/
@@ -1244,7 +1242,7 @@ theorem resampledPhaseVariance_eq {n : ℕ} {b t q : ℝ}
   field_simp [hden_pos.ne', hnt_ne, hsin]
 
 /-- Lower bound $\mathrm{Var}[Q] \ge \frac{(1 + b^2 t^2)^{2n} - 1}{n^2 t^2}$ showing exponential
-blowup in $n$ for any fixed $b > 0$ and $t \ne 0$ (Eq. (1660)). -/
+blowup in $n$ for any fixed $b > 0$ and $t \ne 0$ (`main.tex:1660`). -/
 theorem resampledPhaseVariance_ge_pow_sub_one {n : ℕ} {b t q : ℝ}
     (hsin : Real.sin ((n : ℝ) * q * t) ≠ 0) :
     ((1 + b ^ 2 * t ^ 2) ^ (2 * n) - 1) / ((n : ℝ) ^ 2 * t ^ 2) ≤
@@ -1271,28 +1269,67 @@ theorem resampledPhaseVariance_ge_pow_sub_one {n : ℕ} {b t q : ℝ}
         div_le_div_of_nonneg_right (by linarith [Real.cos_sq_le_one ((n : ℝ) * q * t)])
           (mul_pos hnt_pos hsin_sq_pos).le
 
-/-- **Theorem (`\label{thm:unentangled-strategy}`, Eqs. (1665)–(1687))**: when $\alpha = 1$,
-so that the Laplace scale parameter $b > 0$ is constant ($\varepsilon = \Theta(1)$), both the
-unentangled protocol MSE $\varepsilon_{\mathrm{MSE}}^{\mathrm{unent}}(n) =
-\frac{C_{\mathrm{unent}}}{n} + \frac{2 b^2}{n}$ and the entangled noisy Hamiltonian protocol MSE
-$\varepsilon_{\mathrm{MSE}}^{\mathrm{ent}}(n) = \frac{C_{\mathrm{ent}}}{n^2} + \frac{2 b^2}{n}$
-achieve standard quantum limit scaling `HasMseScaling ... 1`, while the entangled MSE is
-lower-bounded by $\frac{2 b^2}{n}$ and thus cannot surpass $O(1/n)$ scaling. -/
-theorem unentangled_and_entangled_sql_equivalence {cUnent cEnt b : ℝ}
-    (hcUnent : 0 < cUnent) (hcEnt : 0 < cEnt) (hb : 0 < b) :
-    HasMseScaling (fun n : ℕ ↦ cUnent / (n : ℝ) + 2 * b ^ 2 / (n : ℝ)) 1 ∧
-      HasMseScaling (fun n : ℕ ↦ cEnt / (n : ℝ) ^ 2 + 2 * b ^ 2 / (n : ℝ)) 1 ∧
-      (∀ n : ℕ, 0 < n → 2 * b ^ 2 / (n : ℝ) ≤ cEnt / (n : ℝ) ^ 2 + 2 * b ^ 2 / (n : ℝ)) := by
-  refine ⟨?_, ?_, fun n _ ↦ by linarith [show 0 ≤ cEnt / (n : ℝ) ^ 2 by positivity]⟩
-  · have hsum : (fun n : ℕ ↦ cUnent / (n : ℝ) + 2 * b ^ 2 / (n : ℝ)) =
-        (fun n : ℕ ↦ (cUnent + 2 * b ^ 2) / (n : ℝ) ^ (1 : ℝ)) := by
-      funext n; rw [Real.rpow_one, add_div]
-    rw [hsum]; exact hasMseScaling_const_div (by positivity) 1
-  · have h1 : HasMseScaling (fun n : ℕ ↦ cEnt / (n : ℝ) ^ 2) 2 := by
-      simpa only [Real.rpow_two] using hasMseScaling_const_div hcEnt 2
-    have h2 : HasMseScaling (fun n : ℕ ↦ 2 * b ^ 2 / (n : ℝ)) 1 := by
+/-- Honest-setting MSE $\varepsilon_{\mathrm{MSE}}^{\mathrm{unent}}(n) = \sigma_{\mathrm{unent}}^2
++ \mathbb{E}[\overline{\eta}^2]$ of an unentangled sensing protocol where each of the $n$ sensors
+independently estimates its parameter (aggregate sensing variance $\sigma_{\mathrm{unent}}^2 =
+O(1/n)$) and adds local Laplace noise $\eta_i \sim \mathrm{Lap}(b)$ (`main.tex:1674-1677`). -/
+noncomputable def unentangledLocalMse (σ_unent b : ℝ) (n : ℕ) : ℝ :=
+  σ_unent ^ 2 +
+    ∫ η : Fin n → ℝ, (avgQuery η) ^ 2 ∂InformationTheory.laplacePiMeasure (fun _ : Fin n ↦ 0) b
+
+/-- Exact unentangled protocol MSE identity
+$\varepsilon_{\mathrm{MSE}}^{\mathrm{unent}} = \sigma_{\mathrm{unent}}^2 + 2 b^2 / n$
+(`main.tex:1676`). -/
+theorem unentangledLocalMse_eq (σ_unent : ℝ) {b : ℝ} (hb : 0 < b) {n : ℕ} (hn : 0 < n) :
+    unentangledLocalMse σ_unent b n = σ_unent ^ 2 + 2 * b ^ 2 / (n : ℝ) := by
+  rw [unentangledLocalMse, avgQuery_laplaceNoise_second_moment hn hb]
+
+/-- **Theorem 11 (`main.tex:1665-1687`)**: at the standard quantum limit ($\alpha = 1$), taking a
+constant local Laplace scale $b > 0$ yields constant privacy budget $\varepsilon =
+(\theta_{\max} - \theta_{\min}) / b = \Theta(1)$ for both classical and quantum local differential
+privacy, while both the unentangled protocol MSE `unentangledLocalMse` and the entangled noisy
+Hamiltonian protocol MSE `noisyHamiltonianMse` achieve `HasMseScaling ... 1` ($O(1/n)$) and the
+entangled MSE is lower-bounded by $2 b^2 / n$ (cannot surpass $O(1/n)$ scaling). -/
+theorem unentangled_and_entangled_sql_equivalence {σ_unent σ_q : ℕ → ℝ}
+    (hUnent : HasMseScaling (fun n ↦ σ_unent n ^ 2) 1)
+    (hEnt : HasMseScaling (fun n ↦ σ_q n ^ 2) 2)
+    {θmin θmax b : ℝ} (hθ : θmin < θmax) (hb : 0 < b) :
+    let ε := (θmax - θmin) / b
+    HasMseScaling (fun n ↦ unentangledLocalMse (σ_unent n) b n) 1 ∧
+      HasMseScaling (fun n ↦ noisyHamiltonianMse (σ_q n) b n) 1 ∧
+      (∀ n : ℕ, 0 < n → 2 * b ^ 2 / (n : ℝ) ≤ noisyHamiltonianMse (σ_q n) b n) ∧
+      0 < ε ∧
+      IsClassicalLocalDP (fun _ _ : Set.Icc θmin θmax ↦ True)
+        (fun x : Set.Icc θmin θmax ↦ TauCeti.Probability.laplaceMeasure x.1 b) ε ∧
+      (∀ {d m : Type} [Fintype d] [Fintype m] [DecidableEq m]
+          {ρ : ℝ → Matrix d d ℂ}, (∀ i j, Measurable fun u ↦ ρ u i j) →
+          (∀ u, (ρ u).IsDensityMatrix) → ∀ {Φ : Matrix d d ℂ →ₗ[ℂ] Matrix m m ℂ},
+          Matrix.IsQuantumChannel Φ →
+        IsQuantumLocalDP (fun _ _ : Set.Icc θmin θmax ↦ True)
+          (fun x : Set.Icc θmin θmax ↦ Φ (laplaceAveragedEncoding ρ b x.1)) ε 0) := by
+  intro ε
+  have hε_pos : 0 < ε := div_pos (sub_pos.mpr hθ) hb
+  have hsql := noisyHamiltonian_sql_regime hEnt hθ hb
+  have hunent_sum :
+      HasMseScaling (fun n : ℕ ↦ σ_unent n ^ 2 + 2 * b ^ 2 / (n : ℝ)) 1 := by
+    have hnoise : HasMseScaling (fun n : ℕ ↦ 2 * b ^ 2 / (n : ℝ)) 1 := by
       simpa only [Real.rpow_one] using hasMseScaling_const_div (by positivity : 0 < 2 * b ^ 2) 1
-    simpa only [min_eq_right (by norm_num : (1 : ℝ) ≤ 2)] using hasMseScaling_add h1 h2
+    simpa only [min_self] using hasMseScaling_add hUnent hnoise
+  have hunent_mse : HasMseScaling (fun n ↦ unentangledLocalMse (σ_unent n) b n) 1 := by
+    rcases hunent_sum with ⟨C, hC_pos, N₀, hbound⟩
+    refine ⟨C, hC_pos, max N₀ 1, fun n hn ↦ ?_⟩
+    have hn_pos : 0 < n := Nat.succ_le_iff.mp (le_trans (le_max_right _ _) hn)
+    dsimp only
+    rw [unentangledLocalMse_eq (σ_unent n) hb hn_pos]
+    exact hbound n (le_trans (le_max_left _ _) hn)
+  refine ⟨hunent_mse, hsql.1, fun n hn ↦ ?_, hε_pos, hsql.2, ?_⟩
+  · rw [noisyHamiltonian_mse (σ_q n) hb hn]
+    linarith [sq_nonneg (σ_q n)]
+  · intro d m _ _ _ ρ hρ_meas hρ Φ hΦ
+    have hb_eq : (θmax - θmin) / ε ≤ b := by
+      dsimp [ε]
+      rw [div_div_cancel₀ (sub_pos.mpr hθ).ne']
+    exact noisyHamiltonian_laplaceAveraged_isQuantumLocalDP hρ_meas hρ hθ hε_pos hb_eq hΦ
 
 end ResampledNoiseAndUnentangledSQL
 

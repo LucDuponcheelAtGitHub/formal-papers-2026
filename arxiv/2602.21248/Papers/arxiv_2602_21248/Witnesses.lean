@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2602_21248.Restreaming
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -208,6 +209,9 @@ theorem nonvacuity_batchModel_cut :
     let π : {v : Fin 6 // v ∈ B} → Fin 2 := fun v ↦ if v.1 = 1 then 0 else 1
     partialEdgeCutWeight WG (extendAssign assign π) - partialEdgeCutWeight WG assign =
       modelEdgeCutWeight WG assign B (pinAnchors π) ∧
+      partialEdgeCutWeight WG (extendAssign assign (batchModelCutMin (by omega) B
+        (batchModelWeight WG assign B) (batchModelNodeWeight WG assign B))) ≤
+        partialEdgeCutWeight WG (extendAssign assign π) ∧
       Fintype.card (BatchVertex B 2) = 4 := by
   set WG := WeightedGraph.unitWeighted witnessGraph
   set assign : Fin 6 → Option (Fin 2) := fun v ↦ if v = 0 then some 0 else none
@@ -222,22 +226,24 @@ theorem nonvacuity_batchModel_cut :
       simp only [assign, hne, ↓reduceIte, Option.isSome_none, Bool.false_eq_true] at hvA
     subst h0
     exact absurd hvB (by decide)
-  refine ⟨batch_cut_increment_eq_model_cut WG assign hdisj π, ?_⟩
+  refine ⟨batch_cut_increment_eq_model_cut WG assign hdisj π,
+    batchModelCutMin_optimal WG (by omega) assign hdisj π, ?_⟩
   rw [card_batchVertex]
   decide
 
 /-- Concrete `BuffCutConfig` using the paper's default **HAA** score (`β = 2`, `θ = 3 / 4`,
-`D_max = 3`, `Q_max = 2`, `δ = 2`, `B = 10`, `discFactor = 5`, `k = 2`) on `witnessGraph`. -/
+`D_max = 3`, `Q_max = 2`, `δ = 2`, `B = 10`, `discFactor = 5`, `k = 2`), Fennel hub parameters
+(`α = 1`, `γ = 3 / 2`), and `batchModelCutMin` on `witnessGraph`. -/
 noncomputable def witnessConfigHAA : BuffCutConfig (Fin 6) :=
   BuffCutConfig.ofHAA witnessGraph 2 (by omega) 2 (by omega) 2 (by omega) 3 10 (by omega)
-    5 2 (3 / 4) (by norm_num) (by norm_num)
-    (fun _ v ↦ witnessBlock v) (fun _ _ v ↦ witnessBlock v.1)
+    5 2 (3 / 4) (by norm_num) (by norm_num) 1 (3 / 2) (batchModelCutMin (by omega))
 
 attribute [local instance] BuffCutConfig.decAdj
 
 /-- End-to-end unconditional witness jointly inhabiting Algorithm 1 (`complete_partition`,
-`updateEvents_le_edgeFinset_card`, `pq_operation_bounds`) and Section 3.5 multi-pass restreaming
-(`restreaming_complete_and_no_buffer`) on `witnessConfigHAA` over `[0, 1, 2, 3, 4, 5]`. -/
+`updateEvents_le_edgeFinset_card`, `pq_operation_bounds`, `hubAssign_maximizes_fennelScore`) and
+Section 3.5 multi-pass restreaming (`restreaming_complete_and_no_buffer`) on `witnessConfigHAA`
+over `[0, 1, 2, 3, 4, 5]`. -/
 theorem nonvacuity_buffCut_end_to_end :
     let s : List (Fin 6) := List.finRange 6
     (∃ block : Fin 6 → Fin witnessConfigHAA.k,
@@ -248,8 +254,17 @@ theorem nonvacuity_buffCut_end_to_end :
       witnessConfigHAA.graph.edgeFinset.card ∧
     (witnessConfigHAA.flush (witnessConfigHAA.streamingAlg.state s)).insertCount ≤ 6 ∧
     (witnessConfigHAA.flush (witnessConfigHAA.streamingAlg.state s)).extractScanSteps ≤ 54 ∧
-    (∀ v : Fin 6, (witnessConfigHAA.restreamingAlg.run 3 s v).isSome) ∧
-    (witnessConfigHAA.restreamingAlg.passes s 3).restreamPQOps = 0 := by
+    (∀ j : Fin witnessConfigHAA.k,
+      fennelScore witnessConfigHAA.graph (fun _ ↦ none) 1 (3 / 2) 0 j ≤
+        fennelScore witnessConfigHAA.graph (fun _ ↦ none) 1 (3 / 2) 0
+          (witnessConfigHAA.hubAssign (fun _ ↦ none) 0)) ∧
+    (∃ block : Fin 6 → Fin witnessConfigHAA.k,
+      (∀ v : Fin 6, witnessConfigHAA.restreamingAlg.run 3 s v = some (block v)) ∧
+      Set.PairwiseDisjoint (Set.univ : Set (Fin witnessConfigHAA.k)) (blockSet block) ∧
+      Finset.univ.biUnion (blockSet block) = Finset.univ) ∧
+    (witnessConfigHAA.restreamingAlg.passes s 3).pass1 =
+      witnessConfigHAA.flush (witnessConfigHAA.streamingAlg.state s) ∧
+    (witnessConfigHAA.restreamingAlg.passes s 3).pass1.pq.size = 0 := by
   set s : List (Fin 6) := List.finRange 6
   have hnd : s.Nodup := List.nodup_finRange 6
   have hfull : ∀ v : Fin 6, v ∈ s := List.mem_finRange
@@ -260,10 +275,19 @@ theorem nonvacuity_buffCut_end_to_end :
   have hB : witnessConfigHAA.buckets = 10 := by
     simp only [witnessConfigHAA, BuffCutConfig.ofHAA_buckets]
   dsimp only at hupd hpq hrest ⊢
-  refine ⟨hcomp, hupd.2.2, ?_, ?_, hrest.1, hrest.2.2⟩
+  refine ⟨hcomp, hupd.2.2, ?_, ?_, fun j ↦ ?_, hrest.1, hrest.2.2.1, hrest.2.2.2.1⟩
   · simpa only [Fintype.card_fin] using hpq.2.1
   · have hscan := hpq.2.2.2.1
     rw [Fintype.card_fin] at hscan
     omega
+  · have hfa : witnessConfigHAA.fennelAlpha = 1 := by
+      simp only [witnessConfigHAA, BuffCutConfig.ofHAA_fennelAlpha]
+    have hfg : witnessConfigHAA.fennelGamma = 3 / 2 := by
+      simp only [witnessConfigHAA, BuffCutConfig.ofHAA_fennelGamma]
+    rw [← hfa, ← hfg]
+    exact witnessConfigHAA.hubAssign_maximizes_fennelScore (fun _ ↦ none) 0 j
+
+attribute [nolint defsWithUnderscore] witnessAdj witnessGraph
+  instDecidableRelWitnessGraphAdj witnessBlock witnessConfigHAA
 
 end Papers.arxiv_2602_21248

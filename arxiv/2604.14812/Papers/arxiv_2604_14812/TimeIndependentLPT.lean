@@ -742,21 +742,12 @@ private noncomputable def coord1DEquivFun : EuclideanSpace ℝ (Fin 1) ≃L[ℝ]
 
 private lemma partialDir_zero_pullback (u : ℝ → ℂ) (x : EuclideanSpace ℝ (Fin 1)) :
     partialDir 0 (fun y : EuclideanSpace ℝ (Fin 1) ↦ u (y 0)) x = deriv u (x 0) := by
-  rw [partialDir_def, show (fun y : EuclideanSpace ℝ (Fin 1) ↦ u (y 0)) =
-    u ∘ coord1DEquivFun from rfl]
-  by_cases hu : DifferentiableAt ℝ u (coord1DEquivFun x)
-  · have hfd := (hu.hasFDerivAt.comp x
-      (coord1DEquivFun : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ).hasFDerivAt).fderiv
-    have hsb : coord1DEquivFun (stdBasis 0) = 1 := by simp [coord1DEquivFun, stdBasis_def]
-    rw [hfd, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe, hsb,
-      fderiv_apply_one_eq_deriv]; rfl
-  · have hnd : ¬ DifferentiableAt ℝ (u ∘ coord1DEquivFun) x := fun h ↦ hu <| by
-      rw [show u = (u ∘ coord1DEquivFun) ∘ coord1DEquivFun.symm from funext fun y ↦ by simp]
-      exact (DifferentiableAt.comp _
-        (by simpa only [ContinuousLinearEquiv.symm_apply_apply] using h)
-        coord1DEquivFun.symm.differentiableAt)
-    have hu' : ¬ DifferentiableAt ℝ u (x 0) := hu
-    rw [fderiv_zero_of_not_differentiableAt hnd, deriv_zero_of_not_differentiableAt hu', zero_apply]
+  have hsb : coord1DEquivFun (stdBasis 0) = 1 := by simp [coord1DEquivFun, stdBasis_def]
+  rw [partialDir_def,
+    show (fun y : EuclideanSpace ℝ (Fin 1) ↦ u (y 0)) = u ∘ coord1DEquivFun from rfl,
+    coord1DEquivFun.comp_right_fderiv, ContinuousLinearMap.comp_apply,
+    ContinuousLinearEquiv.coe_coe, hsb, fderiv_apply_one_eq_deriv]
+  rfl
 
 private lemma oneD_measurableEquiv_toReal :
     ∃ e : EuclideanSpace ℝ (Fin 1) ≃ᵐ ℝ,

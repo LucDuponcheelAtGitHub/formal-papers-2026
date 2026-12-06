@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiangdong Ai, Yizhe Ji, Xiaopan Lian, Kun
    Yang, "Effect of edge-stretching on Steklov eigenvalues and sharp Steklov eigenvalue bounds
-   on leaf--boundary trees", arXiv:2603.26251, https://arxiv.org/abs/2603.26251. Original paper
+   on leaf--boundary trees", arXiv:2603.26251v2, https://arxiv.org/abs/2603.26251. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,45 +19,51 @@ import TauCeti.Analysis.InnerProductSpace.CourantFischer
 # Explicit Steklov Spectra and Multiplicities for Level-Regular Trees
 
 This module completes the orthonormal eigenbasis diagonalization and multiplicity formulas for
-level-regular trees (`thm:levelspec`), transfers them along graph isomorphisms to arbitrary finite
-balanced trees, and derives the complete `m`-ary tree spectrum (`cor:mary`) and non-constant
-branching comparison (`ex:nonconstant`) in Section 2.3 (`subsec:levelspec`,
-`final2.tex:323-341, 510-552`) of `arXiv:2603.26251`.
+level-regular trees (Theorem 1.6), transfers them along graph isomorphisms to arbitrary finite
+balanced trees, and derives the complete `m`-ary tree spectrum (Corollary 1.7) and non-constant
+branching comparison (Example 2.8) in Section 2.3 (`final2.tex:323-341, 510-552`) of
+`arXiv:2603.26251v2`.
 
 ## Main declarations
 
 - `Papers.arxiv_2603_26251.balancedTree_steklovSpectrum_multiset`,
   `balancedTree_count_steklovEigenvalue_zero`,
   `balancedTree_count_steklovEigenvalue_eq_levelEigenvalue`,
-  `balancedTree_steklovEigenvalue_two_of_two_le` (`thm:levelspec` on `balancedTree`).
+  `balancedTree_steklovEigenvalue_two_of_two_le` (Theorem 1.6 on `balancedTree`).
 - `Papers.arxiv_2603_26251.Iso.steklovEigenvalue_map`,
+  `isBalancedTree_depthBoundary_steklovSpectrum_multiset`,
+  `isBalancedTree_depthBoundary_count_steklovEigenvalue_zero`,
+  `isBalancedTree_depthBoundary_count_steklovEigenvalue_eq_levelEigenvalue`,
   `isBalancedTree_steklovSpectrum_multiset`, `isBalancedTree_count_steklovEigenvalue_zero`,
   `isBalancedTree_count_steklovEigenvalue_eq_levelEigenvalue`,
-  `isBalancedTree_steklovEigenvalue_two` (`thm:levelspec` on arbitrary balanced trees).
+  `isBalancedTree_steklovEigenvalue_two` (Theorem 1.6 on arbitrary balanced trees).
 - `Papers.arxiv_2603_26251.levelEigenvalue_const`,
   `completeMaryTree_steklovSpectrum_multiset`, `completeMaryTree_count_steklovEigenvalue`,
-  `completeMaryTree_steklovEigenvalue_two` (`cor:mary`),
-  `example_nonconstant_branching` (`ex:nonconstant`).
+  `completeMaryTree_steklovEigenvalue_two` (Corollary 1.7),
+  `example_nonconstant_branching` (Example 2.8).
 
 ## Source correspondence
 
-- `\label{thm:levelspec}` (`final2.tex:323-330, 510-540`): `balancedTree_steklovSpectrum_multiset`,
+- Theorem 1.6 (`final2.tex:323-330, 510-540`): `balancedTree_steklovSpectrum_multiset`,
   `balancedTree_count_steklovEigenvalue_zero`,
   `balancedTree_count_steklovEigenvalue_eq_levelEigenvalue`,
-  `balancedTree_steklovEigenvalue_two_of_two_le`, `isBalancedTree_steklovSpectrum_multiset`,
-  `isBalancedTree_count_steklovEigenvalue_zero`,
+  `balancedTree_steklovEigenvalue_two_of_two_le`,
+  `isBalancedTree_depthBoundary_steklovSpectrum_multiset`,
+  `isBalancedTree_depthBoundary_count_steklovEigenvalue_zero`,
+  `isBalancedTree_depthBoundary_count_steklovEigenvalue_eq_levelEigenvalue`,
+  `isBalancedTree_steklovSpectrum_multiset`, `isBalancedTree_count_steklovEigenvalue_zero`,
   `isBalancedTree_count_steklovEigenvalue_eq_levelEigenvalue`,
   `isBalancedTree_steklovEigenvalue_two`.
-- `\label{cor:mary}`, `\label{eq:mary}` (`final2.tex:332-338, 542-544`): `levelEigenvalue_const`,
+- Corollary 1.7, Eq. (8) (`final2.tex:332-338, 542-544`): `levelEigenvalue_const`,
   `completeMaryTree_steklovSpectrum_multiset`, `completeMaryTree_count_steklovEigenvalue`,
   `completeMaryTree_steklovEigenvalue_two`.
-- `\label{ex:nonconstant}` (`final2.tex:546-552`): `example_nonconstant_branching`.
+- Example 2.8 (`final2.tex:546-552`): `example_nonconstant_branching`.
 
 ## Formalization Notes
 
-- Stating `thm:levelspec` on `levelRegularBoundary h c` covers all `c : Fin h → ℕ+`, while
-  `isBalancedTree_*` specializes to `T.leafFinset` under `2 ≤ c 0` (see
-  `README.md#formalization-notes`).
+- Stating Theorem 1.6 on `levelRegularBoundary h c` and `depthBoundary T o h` covers all
+  `c : Fin h → ℕ+` (including `c 0 = 1`), while `isBalancedTree_*` specializes to `T.leafFinset`
+  under `2 ≤ c 0` (see `README.md#formalization-notes`).
 -/
 
 public section
@@ -594,6 +600,196 @@ private lemma iso_leafFinset_map {V W : Type*} [Fintype V] [Fintype W]
     (by simpa [e.degree_eq (e.symm w)] using hw)), e.apply_symm_apply w⟩, ?_⟩
   rintro ⟨v, hv, rfl⟩
   exact (e.degree_eq v).trans (G.isLeaf_iff_degree_eq_one.mp (G.mem_leafFinset.mp hv))
+
+private noncomputable def sigmaChildrenLevelEquivLocal {V : Type*} {G : SimpleGraph V}
+    (hG : G.IsTree) (o : V) (k : ℕ) :
+    (Σ p : {v : V // G.vertexLength o v = k}, hG.children o p.1) ≃
+      {w : V // G.vertexLength o w = k + 1} where
+  toFun q := ⟨q.2.1, by rw [q.2.2.vertexLength_eq, q.1.2]⟩
+  invFun w :=
+    have hwne : w.1 ≠ o := fun h ↦ by have := w.2; rw [h, vertexLength_self] at this; omega
+    ⟨⟨hG.treeParent o w.1, by have := hG.vertexLength_treeParent_add_one hwne; have := w.2; omega⟩,
+      ⟨w.1, hG.isChild_treeParent hwne⟩⟩
+  left_inv q := by
+    rcases q with ⟨⟨v, hv⟩, ⟨w, hw⟩⟩
+    have hpar : hG.treeParent o w = v := hG.isAncestor_treeParent_of_isChild hw
+    refine Sigma.ext (Subtype.ext hpar)
+      ((Subtype.heq_iff_coe_eq fun x ↦ by simp only [hG.mem_children_iff, hpar]).mpr rfl)
+  right_inv _ := Subtype.ext rfl
+
+private noncomputable def levelEquivBalancedTreeLocal {V : Type*} {G : SimpleGraph V}
+    (hG : G.IsTree) {o : V} {l : ℕ} {c : Fin l → ℕ+} (hbal : hG.IsBalancedTree o l c) :
+    ∀ (k : ℕ), k ≤ l → Fin (levelCard l c k) ≃ {v : V // G.vertexLength o v = k}
+  | 0, _ =>
+    { toFun := fun _ ↦ ⟨o, vertexLength_self G o⟩
+      invFun := fun _ ↦ Fin.cast (levelCard_zero l c).symm 0
+      left_inv := fun i ↦ Fin.ext (by have hlt : i.val < 1 := i.isLt; simp; omega)
+      right_inv := fun v ↦ Subtype.ext (hG.vertexLength_eq_zero_iff.mp v.2).symm }
+  | k + 1, hk =>
+    let hkl : k < l := Nat.lt_of_succ_le hk
+    let f : Fin (levelCard l c k) ≃ {v : V // G.vertexLength o v = k} :=
+      levelEquivBalancedTreeLocal hG hbal k (Nat.le_of_succ_le hk)
+    let g (i : Fin (levelCard l c k)) : Fin (c ⟨k, hkl⟩ : ℕ) ≃ hG.children o (f i).1 := by
+      classical
+      have := (hbal.2 ⟨k, hkl⟩ (f i).1 (f i).2).1.fintype
+      exact (Fintype.equivFinOfCardEq
+        (Nat.card_eq_fintype_card.symm.trans (hbal.2 ⟨k, hkl⟩ (f i).1 (f i).2).2)).symm
+    (finCongr (levelCard_succ_of_lt hkl)).trans
+      (finProdFinEquiv.symm.trans
+        (((Equiv.sigmaEquivProd (Fin (levelCard l c k)) (Fin (c ⟨k, hkl⟩ : ℕ))).symm.trans
+          (Equiv.sigmaCongr f g)).trans
+            (sigmaChildrenLevelEquivLocal hG o k)))
+
+private lemma div_lt_levelCardLocal {l : ℕ} {c : Fin l → ℕ+} {k : ℕ} (hk : k < l) {m : ℕ}
+    (hm : m < levelCard l c (k + 1)) : m / (c ⟨k, hk⟩ : ℕ) < levelCard l c k :=
+  Nat.div_lt_of_lt_mul (by rwa [mul_comm, ← levelCard_succ_of_lt hk])
+
+private lemma levelEquivBalancedTreeLocal_isChild {V : Type*} {G : SimpleGraph V}
+    (hG : G.IsTree) {o : V} {l : ℕ} {c : Fin l → ℕ+} (hbal : hG.IsBalancedTree o l c)
+    {k : ℕ} (hk : k + 1 ≤ l) (j : Fin (levelCard l c (k + 1))) :
+    hG.IsChild o
+      (levelEquivBalancedTreeLocal hG hbal k (Nat.le_of_succ_le hk)
+        ⟨j.val / (c ⟨k, Nat.lt_of_succ_le hk⟩ : ℕ),
+          div_lt_levelCardLocal (Nat.lt_of_succ_le hk) j.isLt⟩).1
+      (levelEquivBalancedTreeLocal hG hbal (k + 1) hk j).1 := by
+  dsimp only [levelEquivBalancedTreeLocal, sigmaChildrenLevelEquivLocal, Equiv.sigmaCongr,
+    Equiv.sigmaCongrRight, Equiv.sigmaCongrLeft, Equiv.sigmaEquivProd, Equiv.trans_apply,
+    Equiv.coe_fn_mk, Equiv.coe_fn_symm_mk, finProdFinEquiv_symm_apply, finCongr_apply, Fin.divNat]
+  exact Subtype.prop _
+
+private lemma levelEquivBalancedTreeLocal_cast {V : Type*} {G : SimpleGraph V}
+    (hG : G.IsTree) {o : V} {l : ℕ} {c : Fin l → ℕ+} (hbal : hG.IsBalancedTree o l c)
+    {k₁ k₂ : ℕ} (hk₁ : k₁ ≤ l) (hk₂ : k₂ ≤ l) (heq : k₁ = k₂) (i : Fin (levelCard l c k₁)) :
+    (levelEquivBalancedTreeLocal hG hbal k₁ hk₁ i).1 =
+      (levelEquivBalancedTreeLocal hG hbal k₂ hk₂
+        (Fin.cast (congrArg (levelCard l c) heq) i)).1 := by
+  subst heq; rfl
+
+private lemma exists_iso_balancedTree_depthBoundary {V : Type*} [Fintype V]
+    {T : SimpleGraph V} (hT : T.IsTree) (o : V) {h : ℕ} {c : Fin h → ℕ+}
+    (hbal : hT.IsBalancedTree o h c) :
+    ∃ e : T ≃g balancedTree h c,
+      (depthBoundary T o h).map e.toEquiv.toEmbedding = levelRegularBoundary h c := by
+  classical
+  let f : ∀ (k : ℕ), k ≤ h → Fin (levelCard h c k) ≃ {v : V // T.vertexLength o v = k} :=
+    levelEquivBalancedTreeLocal hT hbal
+  let e₀ : balancedTree h c ≃g T :=
+    { toFun := fun u ↦ (f u.level.val (Nat.lt_succ_iff.mp u.level.isLt) u.idx).1
+      invFun := fun v ↦
+        ⟨⟨T.vertexLength o v, Nat.lt_succ_of_le (hbal.1 v)⟩,
+          (f (T.vertexLength o v) (hbal.1 v)).symm ⟨v, rfl⟩⟩
+      left_inv := fun u ↦ by
+        have hlen := (f u.level.val (Nat.lt_succ_iff.mp u.level.isLt) u.idx).2
+        refine BalancedTreeVertex.ext_iff_val.mpr ⟨Fin.ext hlen, ?_⟩
+        set w := f u.level.val (Nat.lt_succ_iff.mp u.level.isLt) u.idx
+        have hsub :
+            f (T.vertexLength o w.1) (hbal.1 w.1)
+                (Fin.cast (congrArg (levelCard h c) hlen.symm) u.idx) = ⟨w.1, rfl⟩ :=
+          Subtype.ext (levelEquivBalancedTreeLocal_cast hT hbal _ _ hlen.symm u.idx).symm
+        have hinj := (f (T.vertexLength o w.1) (hbal.1 w.1)).symm_apply_eq.mpr hsub.symm
+        simpa using congrArg Fin.val hinj
+      right_inv := fun v ↦
+        congrArg Subtype.val ((f (T.vertexLength o v) (hbal.1 v)).apply_symm_apply ⟨v, rfl⟩)
+      map_rel_iff' := by
+        intro u v
+        have hchild_iff : ∀ (a b : BalancedTreeVertex h c),
+            hT.IsChild o (f a.level.val (Nat.lt_succ_iff.mp a.level.isLt) a.idx).1
+              (f b.level.val (Nat.lt_succ_iff.mp b.level.isLt) b.idx).1 ↔
+            ∃ _ : b.level.val = a.level.val + 1,
+              b.idx.val / (c ⟨a.level.val, by have := b.level.isLt; omega⟩ : ℕ) = a.idx.val := by
+          intro a b
+          set va := f a.level.val (Nat.lt_succ_iff.mp a.level.isLt) a.idx
+          set vb := f b.level.val (Nat.lt_succ_iff.mp b.level.isLt) b.idx
+          constructor
+          · intro hc
+            have hlen : b.level.val = a.level.val + 1 := by
+              have h1 := hc.vertexLength_eq; rw [va.2, vb.2] at h1; exact h1
+            refine ⟨hlen, ?_⟩
+            have hlt_a : a.level.val < h := by have := b.level.isLt; omega
+            let j' : Fin (levelCard h c (a.level.val + 1)) :=
+              Fin.cast (congrArg (levelCard h c) hlen) b.idx
+            have hc' := levelEquivBalancedTreeLocal_isChild hT hbal
+              (by omega : a.level.val + 1 ≤ h) j'
+            rw [← levelEquivBalancedTreeLocal_cast hT hbal (Nat.lt_succ_iff.mp b.level.isLt)
+              (by omega : a.level.val + 1 ≤ h) hlen b.idx] at hc'
+            have hinj := (f a.level.val (Nat.lt_succ_iff.mp a.level.isLt)).injective
+              (Subtype.ext (hc.unique_parent hc'))
+            simpa [j'] using (congrArg Fin.val hinj).symm
+          · rintro ⟨hlen, hdiv⟩
+            have hlt_a : a.level.val < h := by have := b.level.isLt; omega
+            let j' : Fin (levelCard h c (a.level.val + 1)) :=
+              Fin.cast (congrArg (levelCard h c) hlen) b.idx
+            have hc' := levelEquivBalancedTreeLocal_isChild hT hbal
+              (by omega : a.level.val + 1 ≤ h) j'
+            have ha_eq : (⟨j'.val / (c ⟨a.level.val, hlt_a⟩ : ℕ),
+                div_lt_levelCardLocal hlt_a j'.isLt⟩ : Fin (levelCard h c a.level.val)) = a.idx :=
+              Fin.ext (by simpa [j'] using hdiv)
+            rw [ha_eq, ← levelEquivBalancedTreeLocal_cast hT hbal (Nat.lt_succ_iff.mp b.level.isLt)
+              (by omega : a.level.val + 1 ≤ h) hlen b.idx] at hc'; exact hc'
+        rw [hT.adj_iff_isChild_or_isChild (o := o), balancedTree_adj_iff]
+        simp only [Equiv.coe_fn_mk]; rw [hchild_iff u v, hchild_iff v u] }
+  refine ⟨e₀.symm, ?_⟩
+  ext u
+  rw [Finset.mem_map, mem_levelRegularBoundary]
+  constructor
+  · rintro ⟨v, hv, rfl⟩
+    have hv' : T.vertexLength o v = h := (mem_depthBoundary T o h v).mp hv
+    change (e₀.symm v).level.val = h
+    simp [e₀, hv']
+  · intro hu
+    refine ⟨e₀ u, (mem_depthBoundary T o h (e₀ u)).mpr ?_, e₀.symm_apply_apply u⟩
+    simpa [e₀, hu] using (f u.level.val (Nat.lt_succ_iff.mp u.level.isLt) u.idx).2
+
+private lemma isBalancedTree_depthBoundary_steklovEigenvalue_equiv {V : Type*} [Fintype V]
+    {T : SimpleGraph V} [DecidableRel T.Adj] (hT : T.IsTree) (o : V) {h : ℕ}
+    {c : Fin h → ℕ+} (hbal : hT.IsBalancedTree o h c) :
+    ∃ ψ : Fin (depthBoundary T o h).card ≃ SpecIdx c,
+      ∀ k : Fin (depthBoundary T o h).card,
+        T.steklovEigenvalue (depthBoundary T o h) (k.1 + 1) = specEigval c (ψ k) := by
+  classical
+  obtain ⟨e, hmap⟩ := exists_iso_balancedTree_depthBoundary hT o hbal
+  obtain ⟨ψ₀, hψ₀⟩ := balancedTree_steklovEigenvalue_equiv h c
+  let fc : Fin (depthBoundary T o h).card ≃ Fin (levelRegularBoundary h c).card :=
+    finCongr (by rw [← hmap, Finset.card_map])
+  exact ⟨fc.trans ψ₀, fun k ↦ by
+    rw [Iso.steklovEigenvalue_map e (depthBoundary T o h) (k.1 + 1), hmap]; exact hψ₀ (fc k)⟩
+
+/-- **Theorem 1.6 on the rooted depth-`h` boundary** (`final2.tex:255-261, 323-330`):
+for any finite balanced tree `(T, hT, o)` of height `h` with arbitrary branching sequence
+`c : Fin h → ℕ+` (including `c 0 = 1`), the Steklov spectrum of `(T, depthBoundary T o h)`
+consists of `0` (multiplicity `1`) and `levelEigenvalue c (h - d)` (multiplicity
+`levelCard h c d * (c d - 1)`) over `d : Fin h`. -/
+theorem isBalancedTree_depthBoundary_steklovSpectrum_multiset {V : Type*} [Fintype V]
+    {T : SimpleGraph V} [DecidableRel T.Adj] (hT : T.IsTree) (o : V) {h : ℕ}
+    {c : Fin h → ℕ+} (hbal : hT.IsBalancedTree o h c) :
+    (Finset.univ.val.map fun k : Fin (depthBoundary T o h).card ↦
+        T.steklovEigenvalue (depthBoundary T o h) (k.1 + 1)) =
+      0 ::ₘ ∑ d : Fin h,
+        Multiset.replicate (levelCard h c d.1 * ((c d : ℕ) - 1)) (levelEigenvalue c (h - d.1)) := by
+  obtain ⟨ψ, hψ⟩ := isBalancedTree_depthBoundary_steklovEigenvalue_equiv hT o hbal
+  exact map_univ_eq_of_equiv_specIdx ψ hψ
+
+/-- Multiplicity of `0` in `(T, depthBoundary T o h)` is `1` for any finite balanced tree
+`(T, hT, o)` and any `c : Fin h → ℕ+`. -/
+theorem isBalancedTree_depthBoundary_count_steklovEigenvalue_zero {V : Type*} [Fintype V]
+    {T : SimpleGraph V} [DecidableRel T.Adj] (hT : T.IsTree) (o : V) {h : ℕ}
+    {c : Fin h → ℕ+} (hbal : hT.IsBalancedTree o h c) :
+    (Finset.univ.filter fun k : Fin (depthBoundary T o h).card ↦
+        T.steklovEigenvalue (depthBoundary T o h) (k.1 + 1) = 0).card = 1 := by
+  obtain ⟨ψ, hψ⟩ := isBalancedTree_depthBoundary_steklovEigenvalue_equiv hT o hbal
+  exact card_filter_eq_zero_of_equiv_specIdx ψ hψ
+
+/-- Multiplicity of `levelEigenvalue c j` (`1 ≤ j ≤ h`) in `(T, depthBoundary T o h)` for any
+finite balanced tree `(T, hT, o)` and any `c : Fin h → ℕ+` (Theorem 1.6). -/
+theorem isBalancedTree_depthBoundary_count_steklovEigenvalue_eq_levelEigenvalue
+    {V : Type*} [Fintype V] {T : SimpleGraph V} [DecidableRel T.Adj] (hT : T.IsTree) (o : V)
+    {h : ℕ} {c : Fin h → ℕ+} (hbal : hT.IsBalancedTree o h c) {j : ℕ} (hj1 : 1 ≤ j)
+    (hjh : j ≤ h) :
+    (Finset.univ.filter fun k : Fin (depthBoundary T o h).card ↦
+        T.steklovEigenvalue (depthBoundary T o h) (k.1 + 1) = levelEigenvalue c j).card =
+      ((c ⟨h - j, by omega⟩ : ℕ) - 1) * levelCard h c (h - j) := by
+  obtain ⟨ψ, hψ⟩ := isBalancedTree_depthBoundary_steklovEigenvalue_equiv hT o hbal
+  exact card_filter_eq_levelEigenvalue_of_equiv_specIdx ψ hψ hj1 hjh
 
 private lemma isBalancedTree_steklovEigenvalue_equiv {V : Type*} [Fintype V]
     {T : SimpleGraph V} [DecidableRel T.Adj] (hT : T.IsTree) (o : V) {h : ℕ} (hh : 1 ≤ h)

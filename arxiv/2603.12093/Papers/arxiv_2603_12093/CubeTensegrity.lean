@@ -33,9 +33,9 @@ McRobie, *A Complete Graphic Statics for Rigid-Jointed 3D Frames. Part 2: Homolo
    vertical cables, `-√3` on diagonal compression struts).
 2. **Shared 9-node dual graph and non-planar bent-quad homological sum**: `prismDualGraph` and
    `prismDualOrientation` on the 9 Legendre-lifted 4D dual nodes from `OctahedralTensegrity`, the
-   12 octahedral triangular dual cycles `prismDualCycle` (`dualCycle_ab`, `dualCycle_bc`,
-   `dualCycle_ca`, `dualCycle_de`, `dualCycle_ef`, `dualCycle_fd`), and the homological difference
-   `dualCycle_ca - dualCycle_ab` (and all 6 spoke cycles `cubeDualCycle`) proving:
+   12 octahedral triangular dual cycles `prismDualCycle` (`dualCycleAb`, `dualCycleBc`,
+   `dualCycleCa`, `dualCycleDe`, `dualCycleEf`, `dualCycleFd`), and the homological difference
+   `dualCycleCa - dualCycleAb` (and all 6 spoke cycles `cubeDualCycle`) proving:
    * cancellation of the shared `z`-axis edge `(ext — top)` leaving a closed 4-edge support walk
      `(top → cad → ext → abe → top)`,
    * genuine 3D non-planarity (`Matrix.det ≠ 0` for the three 3D edge displacements from `ext`),
@@ -77,7 +77,7 @@ Source file: `main.tex` (§3.2.1, lines 345–346, Fig. 11):
   `cubeStarAxialWitness`.
 * Shared 9-node, 20-line Rankine-like dual diagram and homological sum of two triangular loops into
   a non-planar bent quad for each Mercedes spoke (lines 345–346, Fig. 11b–d): `prismDualGraph`,
-  `prismDualCycle`, `dualCycle_ab`, `dualCycle_bc`, `dualCycle_ca`, `cubeDualCycle`,
+  `prismDualCycle`, `dualCycleAb`, `dualCycleBc`, `dualCycleCa`, `cubeDualCycle`,
   `bentQuad_ua_cancels_zAxis_and_has_card_four`, `bentQuad_ua_nonplanar_det_ne_zero`,
   `cubeDualCycle_reciprocity`.
 * Vector-based Graphic Statics reciprocity between the octahedral three-prism tensegrity and a cube
@@ -747,17 +747,17 @@ theorem prismDualCycle_coe (bar : PrismBar) :
   abel
 
 /-- Upper triangle dual 3-cycle for bar `ab` (`ext → top → abe → ext`). -/
-noncomputable abbrev dualCycle_ab : integralLoopCycles prismDualOrientation := prismDualCycle .ab
+noncomputable abbrev dualCycleAb : integralLoopCycles prismDualOrientation := prismDualCycle .ab
 /-- Upper triangle dual 3-cycle for bar `bc` (`ext → top → bcf → ext`). -/
-noncomputable abbrev dualCycle_bc : integralLoopCycles prismDualOrientation := prismDualCycle .bc
+noncomputable abbrev dualCycleBc : integralLoopCycles prismDualOrientation := prismDualCycle .bc
 /-- Upper triangle dual 3-cycle for bar `ca` (`ext → top → cad → ext`). -/
-noncomputable abbrev dualCycle_ca : integralLoopCycles prismDualOrientation := prismDualCycle .ca
+noncomputable abbrev dualCycleCa : integralLoopCycles prismDualOrientation := prismDualCycle .ca
 /-- Lower triangle dual 3-cycle for bar `de` (`ext → ade → bot → ext`). -/
-noncomputable abbrev dualCycle_de : integralLoopCycles prismDualOrientation := prismDualCycle .de
+noncomputable abbrev dualCycleDe : integralLoopCycles prismDualOrientation := prismDualCycle .de
 /-- Lower triangle dual 3-cycle for bar `ef` (`ext → bef → bot → ext`). -/
-noncomputable abbrev dualCycle_ef : integralLoopCycles prismDualOrientation := prismDualCycle .ef
+noncomputable abbrev dualCycleEf : integralLoopCycles prismDualOrientation := prismDualCycle .ef
 /-- Lower triangle dual 3-cycle for bar `fd` (`ext → cfd → bot → ext`). -/
-noncomputable abbrev dualCycle_fd : integralLoopCycles prismDualOrientation := prismDualCycle .fd
+noncomputable abbrev dualCycleFd : integralLoopCycles prismDualOrientation := prismDualCycle .fd
 
 /-- Every octahedral triangular cycle `prismDualCycle bar` has `integralCycleBivectorArea` equal to
 `polygonBivectorArea (prismBarDualTriangle (-1 / 4) bar)`. -/
@@ -774,12 +774,12 @@ theorem integralCycleBivectorArea_prismDualCycle (bar : PrismBar) :
 each Mercedes spoke (`ua, ub, uc, ld, le, lf`) is represented by the homological difference of the
 two adjacent octahedral triangle cycles, while the 6 lateral bars reuse their triangular cycles. -/
 noncomputable def cubeDualCycle : CubeStarBar → integralLoopCycles prismDualOrientation
-  | .ua => dualCycle_ca - dualCycle_ab
-  | .ub => dualCycle_ab - dualCycle_bc
-  | .uc => dualCycle_bc - dualCycle_ca
-  | .ld => dualCycle_fd - dualCycle_de
-  | .le => dualCycle_de - dualCycle_ef
-  | .lf => dualCycle_ef - dualCycle_fd
+  | .ua => dualCycleCa - dualCycleAb
+  | .ub => dualCycleAb - dualCycleBc
+  | .uc => dualCycleBc - dualCycleCa
+  | .ld => dualCycleFd - dualCycleDe
+  | .le => dualCycleDe - dualCycleEf
+  | .lf => dualCycleEf - dualCycleFd
   | .ad => prismDualCycle .ad
   | .be => prismDualCycle .be
   | .cf => prismDualCycle .cf
@@ -789,50 +789,50 @@ noncomputable def cubeDualCycle : CubeStarBar → integralLoopCycles prismDualOr
 
 /-- Defining homological differences for `cubeDualCycle` on all six radial Mercedes spokes. -/
 theorem cubeDualCycle_spoke_eq :
-    cubeDualCycle .ua = dualCycle_ca - dualCycle_ab ∧
-    cubeDualCycle .ub = dualCycle_ab - dualCycle_bc ∧
-    cubeDualCycle .uc = dualCycle_bc - dualCycle_ca ∧
-    cubeDualCycle .ld = dualCycle_fd - dualCycle_de ∧
-    cubeDualCycle .le = dualCycle_de - dualCycle_ef ∧
-    cubeDualCycle .lf = dualCycle_ef - dualCycle_fd :=
+    cubeDualCycle .ua = dualCycleCa - dualCycleAb ∧
+    cubeDualCycle .ub = dualCycleAb - dualCycleBc ∧
+    cubeDualCycle .uc = dualCycleBc - dualCycleCa ∧
+    cubeDualCycle .ld = dualCycleFd - dualCycleDe ∧
+    cubeDualCycle .le = dualCycleDe - dualCycleEf ∧
+    cubeDualCycle .lf = dualCycleEf - dualCycleFd :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-private theorem bentQuadWalk_ua_link0 : prismDualGraph.IsLink .top_cad .top .cad :=
+private theorem bentQuadWalkUa_link0 : prismDualGraph.IsLink .top_cad .top .cad :=
   Or.inl ⟨rfl, rfl⟩
-private theorem bentQuadWalk_ua_link1 : prismDualGraph.IsLink .ext_cad .cad .ext :=
+private theorem bentQuadWalkUa_link1 : prismDualGraph.IsLink .ext_cad .cad .ext :=
   Or.inr ⟨rfl, rfl⟩
-private theorem bentQuadWalk_ua_link2 : prismDualGraph.IsLink .ext_abe .ext .abe :=
+private theorem bentQuadWalkUa_link2 : prismDualGraph.IsLink .ext_abe .ext .abe :=
   Or.inl ⟨rfl, rfl⟩
-private theorem bentQuadWalk_ua_link3 : prismDualGraph.IsLink .top_abe .abe .top :=
+private theorem bentQuadWalkUa_link3 : prismDualGraph.IsLink .top_abe .abe .top :=
   Or.inr ⟨rfl, rfl⟩
 
 /-- Closed 4-step bent-quad walk `top → cad → ext → abe → top` in `prismDualGraph` representing the
-homological difference `dualCycle_ca - dualCycle_ab` dual to Mercedes spoke `ua`. -/
-def bentQuadWalk_ua : prismDualGraph.Walk .top .top :=
-  .cons .top_cad bentQuadWalk_ua_link0 <|
-    .cons .ext_cad bentQuadWalk_ua_link1 <|
-      .cons .ext_abe bentQuadWalk_ua_link2 <|
-        .cons .top_abe bentQuadWalk_ua_link3 .nil
+homological difference `dualCycleCa - dualCycleAb` dual to Mercedes spoke `ua`. -/
+def bentQuadWalkUa : prismDualGraph.Walk .top .top :=
+  .cons .top_cad bentQuadWalkUa_link0 <|
+    .cons .ext_cad bentQuadWalkUa_link1 <|
+      .cons .ext_abe bentQuadWalkUa_link2 <|
+        .cons .top_abe bentQuadWalkUa_link3 .nil
 
-private theorem bentQuadWalk_ua_def :
-    bentQuadWalk_ua =
-      .cons .top_cad bentQuadWalk_ua_link0
-        (.cons .ext_cad bentQuadWalk_ua_link1
-          (.cons .ext_abe bentQuadWalk_ua_link2
-            (.cons .top_abe bentQuadWalk_ua_link3 .nil))) := rfl
+private theorem bentQuadWalkUa_def :
+    bentQuadWalkUa =
+      .cons .top_cad bentQuadWalkUa_link0
+        (.cons .ext_cad bentQuadWalkUa_link1
+          (.cons .ext_abe bentQuadWalkUa_link2
+            (.cons .top_abe bentQuadWalkUa_link3 .nil))) := rfl
 
 /-- **Edge cancellation and 4-edge bent-quad support for spoke `ua`**: in
-`integralLoopCycles prismDualOrientation`, the homological difference `dualCycle_ca - dualCycle_ab`
+`integralLoopCycles prismDualOrientation`, the homological difference `dualCycleCa - dualCycleAb`
 cancels the shared `z`-axis edge `(ext — top)`, equals the 4-step closed walk chain of
-`bentQuadWalk_ua` (`top → cad → ext → abe → top`), and has support of cardinality `4`. -/
+`bentQuadWalkUa` (`top → cad → ext → abe → top`), and has support of cardinality `4`. -/
 theorem bentQuad_ua_cancels_zAxis_and_has_card_four :
-    (dualCycle_ca - dualCycle_ab).1 ⟨.ext_top, Set.mem_univ _⟩ = 0 ∧
-      (dualCycle_ca - dualCycle_ab).1 = walkChain prismDualOrientation ℤ bentQuadWalk_ua ∧
-      (dualCycle_ca - dualCycle_ab).1.support =
+    (dualCycleCa - dualCycleAb).1 ⟨.ext_top, Set.mem_univ _⟩ = 0 ∧
+      (dualCycleCa - dualCycleAb).1 = walkChain prismDualOrientation ℤ bentQuadWalkUa ∧
+      (dualCycleCa - dualCycleAb).1.support =
         {⟨.top_cad, Set.mem_univ _⟩, ⟨.ext_cad, Set.mem_univ _⟩,
           ⟨.ext_abe, Set.mem_univ _⟩, ⟨.top_abe, Set.mem_univ _⟩} ∧
-      (dualCycle_ca - dualCycle_ab).1.support.card = 4 := by
-  have hca : dualCycle_ca.1 =
+      (dualCycleCa - dualCycleAb).1.support.card = 4 := by
+  have hca : dualCycleCa.1 =
       Finsupp.single ⟨.ext_top, Set.mem_univ _⟩ 1 +
         Finsupp.single ⟨.top_cad, Set.mem_univ _⟩ 1 -
         Finsupp.single ⟨.ext_cad, Set.mem_univ _⟩ 1 := by
@@ -842,7 +842,7 @@ theorem bentQuad_ua_cancels_zAxis_and_has_card_four :
       stepChain_of_tail_eq_and_head_eq _ _ (prismBarDual_isLink1 .ca) rfl rfl,
       stepChain_of_not_tail_eq_and_head_eq _ _ (prismBarDual_isLink2 .ca) (by decide)]
     abel
-  have hab : dualCycle_ab.1 =
+  have hab : dualCycleAb.1 =
       Finsupp.single ⟨.ext_top, Set.mem_univ _⟩ 1 +
         Finsupp.single ⟨.top_abe, Set.mem_univ _⟩ 1 -
         Finsupp.single ⟨.ext_abe, Set.mem_univ _⟩ 1 := by
@@ -852,25 +852,25 @@ theorem bentQuad_ua_cancels_zAxis_and_has_card_four :
       stepChain_of_tail_eq_and_head_eq _ _ (prismBarDual_isLink1 .ab) rfl rfl,
       stepChain_of_not_tail_eq_and_head_eq _ _ (prismBarDual_isLink2 .ab) (by decide)]
     abel
-  have hwalk : walkChain prismDualOrientation ℤ bentQuadWalk_ua =
+  have hwalk : walkChain prismDualOrientation ℤ bentQuadWalkUa =
       Finsupp.single ⟨.top_cad, Set.mem_univ _⟩ 1 -
         Finsupp.single ⟨.ext_cad, Set.mem_univ _⟩ 1 +
         Finsupp.single ⟨.ext_abe, Set.mem_univ _⟩ 1 -
         Finsupp.single ⟨.top_abe, Set.mem_univ _⟩ 1 := by
-    rw [bentQuadWalk_ua_def, walkChain_cons, walkChain_cons, walkChain_cons, walkChain_cons,
+    rw [bentQuadWalkUa_def, walkChain_cons, walkChain_cons, walkChain_cons, walkChain_cons,
       walkChain_nil, add_zero,
-      stepChain_of_tail_eq_and_head_eq _ _ bentQuadWalk_ua_link0 rfl rfl,
-      stepChain_of_not_tail_eq_and_head_eq _ _ bentQuadWalk_ua_link1 (by decide),
-      stepChain_of_tail_eq_and_head_eq _ _ bentQuadWalk_ua_link2 rfl rfl,
-      stepChain_of_not_tail_eq_and_head_eq _ _ bentQuadWalk_ua_link3 (by decide)]
+      stepChain_of_tail_eq_and_head_eq _ _ bentQuadWalkUa_link0 rfl rfl,
+      stepChain_of_not_tail_eq_and_head_eq _ _ bentQuadWalkUa_link1 (by decide),
+      stepChain_of_tail_eq_and_head_eq _ _ bentQuadWalkUa_link2 rfl rfl,
+      stepChain_of_not_tail_eq_and_head_eq _ _ bentQuadWalkUa_link3 (by decide)]
     abel
-  have hdiff : (dualCycle_ca - dualCycle_ab).1 =
+  have hdiff : (dualCycleCa - dualCycleAb).1 =
       Finsupp.single ⟨.top_cad, Set.mem_univ _⟩ 1 -
         Finsupp.single ⟨.ext_cad, Set.mem_univ _⟩ 1 +
         Finsupp.single ⟨.ext_abe, Set.mem_univ _⟩ 1 -
         Finsupp.single ⟨.top_abe, Set.mem_univ _⟩ 1 := by
     rw [Submodule.coe_sub, hca, hab]; abel
-  have hsupp : (dualCycle_ca - dualCycle_ab).1.support =
+  have hsupp : (dualCycleCa - dualCycleAb).1.support =
       {⟨.top_cad, Set.mem_univ _⟩, ⟨.ext_cad, Set.mem_univ _⟩,
         ⟨.ext_abe, Set.mem_univ _⟩, ⟨.top_abe, Set.mem_univ _⟩} := by
     ext ⟨e, _⟩

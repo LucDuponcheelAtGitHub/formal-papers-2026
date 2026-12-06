@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Sajani Vithana, Carol Xuan
    Long, Oliver Kosut, Lalitha Sankar, Flavio P. Calmon, "ArcMark: Distortion-Free Multi-Byte
-   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v1),
+   LLM Watermark via Optimal Transport", arXiv:2602.07235 (v2),
    https://arxiv.org/abs/2602.07235. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,8 +24,8 @@ import TauCeti.InformationTheory.KullbackLeibler.Variational
 /-!
 # Converse of the Multi-Bit Watermarking Capacity Theorem
 
-Formalizes the converse half of Theorem 3.1 (`\label{capacity}`, `main.tex:530-537`) and
-Appendix A (`\label{proof_capacity}`, Converse, `main.tex:1246-1274`) from `arXiv:2602.07235v1`:
+Formalizes the converse half of Theorem 4.1 (`mydraft.tex:368-376`) and
+Appendix C (Converse, `mydraft.tex:700-729`) from `arXiv:2602.07235v2`:
 every achievable distortion-free watermarking rate `R` satisfies `R ≤ singleLetterCapacity P_Q Q`,
 and hence `watermarkOperationalCapacity P_Q Q ≤ singleLetterCapacity P_Q Q`.
 
@@ -762,7 +762,7 @@ theorem le_singleLetterCapacity_of_scheme_family {X : Type u} {Ω_Q : Type v}
       hbound
 
 /-- Every achievable watermarking rate `R` is at most the single-letter capacity formula
-`singleLetterCapacity P_Q Q` (Converse of Theorem 3.1). -/
+`singleLetterCapacity P_Q Q` (Converse of Theorem 4.1). -/
 theorem le_singleLetterCapacity_of_isAchievable {X : Type u} {Ω_Q : Type v}
     [Fintype X] [Nonempty X] [MeasurableSpace X] [DiscreteMeasurableSpace X]
     [MeasurableSpace Ω_Q] (P_Q : Measure Ω_Q) [IsProbabilityMeasure P_Q] (Q : Ω_Q → PMF X)

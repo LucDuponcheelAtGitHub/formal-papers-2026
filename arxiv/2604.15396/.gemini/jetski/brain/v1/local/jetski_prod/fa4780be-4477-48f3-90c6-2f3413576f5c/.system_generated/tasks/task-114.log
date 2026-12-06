@@ -1,0 +1,218 @@
+✔ [7888/7942] Built TauCeti.Algebra.BigOperators.Intervals (4.2s)
+✔ [7890/7942] Built TauCeti.Topology.Algebra.Support (3.8s)
+✔ [7892/7942] Built TauCeti.Analysis.SpecialFunctions.Log.Base (4.1s)
+✔ [7894/7942] Built TauCeti.Analysis.Asymptotics.Lemmas (5.3s)
+✔ [7896/7942] Built TauCeti.Analysis.Calculus.RealCharts (4.8s)
+✔ [7898/7942] Built TauCeti.Analysis.SpecialFunctions.Log.Deriv (4.9s)
+✔ [7900/7942] Built TauCeti.Analysis.MellinTransform.Basic (5.2s)
+✔ [7902/7942] Built TauCeti.Analysis.Real.Sqrt (5.5s)
+✔ [7904/7942] Built TauCeti.Analysis.SpecialFunctions.Gamma.Basic (6.3s)
+✔ [7906/7942] Built TauCeti.Analysis.SpecialFunctions.Integrals.MellinWeight (6.5s)
+✔ [7908/7942] Built TauCeti.MeasureTheory.Integral.RpowLaplace (6.8s)
+✔ [7910/7942] Built TauCeti.NumberTheory.LSeries.Convergence (3.8s)
+✔ [7912/7942] Built TauCeti.Analysis.SpecialFunctions.LogIntegral (4.3s)
+✔ [7914/7942] Built TauCeti.MeasureTheory.Function.LocallyIntegrable (5.9s)
+✔ [7916/7942] Built TauCeti.Analysis.SpecialFunctions.Sqrt (10s)
+✔ [7918/7942] Built TauCeti.Analysis.MellinTransform.UpperTail (2.7s)
+✔ [7920/7942] Built TauCeti.Analysis.SpecialFunctions.Pow.Real (2.5s)
+✔ [7922/7942] Built TauCeti.Analysis.PSeries (2.5s)
+✔ [7924/7942] Built TauCeti.Analysis.SpecialFunctions.Beta.Basic (5.3s)
+✔ [7926/7942] Built TauCeti.Analysis.SpecialFunctions.ImproperIntegrals (3.8s)
+✔ [7928/7942] Built TauCeti.NumberTheory.AbelSummation (4.0s)
+✔ [7930/7942] Built TauCeti.NumberTheory.LSeries.SumCoeff (2.7s)
+✔ [7932/7942] Built TauCeti.NumberTheory.LSeries.RiemannZeta (3.2s)
+✖ [7934/7942] Building Papers.arxiv_2604_15396.DirichletEta (2.0s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2604_15396/DirichletEta.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2604_15396/DirichletEta.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2604_15396/DirichletEta.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2604_15396/DirichletEta.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2604_15396/DirichletEta.setup.json --json
+error: Papers/arxiv_2604_15396/DirichletEta.lean:147:24: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+error: Papers/arxiv_2604_15396/DirichletEta.lean:155:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+error: Papers/arxiv_2604_15396/DirichletEta.lean:163:15: Unknown constant `Complex.hasDerivAt_ofReal_cpow_const`
+error: Papers/arxiv_2604_15396/DirichletEta.lean:174:9: Unknown identifier `TauCeti.norm_ofReal_cpow_eventually_eq_atTop`
+error: Papers/arxiv_2604_15396/DirichletEta.lean:179:6: Unknown identifier `TauCeti.isBigO_deriv_ofReal_cpow_const_atTop`
+error: Papers/arxiv_2604_15396/DirichletEta.lean:181:47: linarith failed to find a contradiction
+s : ℂ
+hs : 0 < s.re
+f : ℕ → ℂ := fun k ↦ if k = 0 then 0 else (-1) ^ (k + 1)
+hf0 : f 0 = 0
+hsum_eq : ∀ (n : ℕ), ∑ k ∈ Finset.Icc 0 n, f k = ∑ k ∈ Finset.Icc 1 n, (-1) ^ (k + 1)
+hO : (fun n ↦ ∑ k ∈ Finset.Icc 0 n, f k) =O[atTop] fun n ↦ ↑n ^ 0
+g : ℝ → ℂ := fun t ↦ ↑t ^ (-s)
+hg : g = fun t ↦ ↑t ^ (-s)
+hs0 : s ≠ 0
+hderiv : ∀ (t : ℝ), t ≠ 0 → HasDerivAt g (-s * ↑t ^ (-s - 1)) t
+hg_int : LocallyIntegrableOn (deriv g) (Set.Ici 1) volume
+h_lim : Tendsto (fun n ↦ g ↑n * ∑ k ∈ Finset.Icc 0 n, f k) atTop (𝓝 0)
+a✝ : -1 ≤ ?m.549
+⊢ False
+failed
+error: Papers/arxiv_2604_15396/DirichletEta.lean:145:36: unsolved goals
+s : ℂ
+hs : 0 < s.re
+f : ℕ → ℂ := fun k ↦ if k = 0 then 0 else (-1) ^ (k + 1)
+hf0 : f 0 = 0
+hsum_eq : ∀ (n : ℕ), ∑ k ∈ Finset.Icc 0 n, f k = ∑ k ∈ Finset.Icc 1 n, (-1) ^ (k + 1)
+hO : (fun n ↦ ∑ k ∈ Finset.Icc 0 n, f k) =O[atTop] fun n ↦ ↑n ^ 0
+g : ℝ → ℂ := fun t ↦ ↑t ^ (-s)
+hg : g = fun t ↦ ↑t ^ (-s)
+hs0 : s ≠ 0
+hderiv : ∀ (t : ℝ), t ≠ 0 → HasDerivAt g (-s * ↑t ^ (-s - 1)) t
+hg_int : LocallyIntegrableOn (deriv g) (Set.Ici 1) volume
+h_lim : Tendsto (fun n ↦ g ↑n * ∑ k ∈ Finset.Icc 0 n, f k) atTop (𝓝 0)
+⊢ Tendsto (fun N ↦ ∑ n ∈ Finset.range N, (-1) ^ n / (↑n + 1) ^ s) atTop (𝓝 (dirichletEta s))
+error: Papers/arxiv_2604_15396/DirichletEta.lean:244:6: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?m.556 • ?m.557
+in the target expression
+  ↑u ^ (s - 1) * Complex.exp (-↑u) = ↑(Real.exp (-u)) * ↑u ^ (s - 1)
+
+case e_a
+s : ℂ
+hs : 0 < s.re
+a : ℝ
+ha : 0 < a
+hsub :
+  ∫ (x : ℝ) in Set.Ioi 0, ↑(a * x) ^ (s - 1) * Complex.exp (-↑(a * x)) =
+    a⁻¹ • ∫ (x : ℝ) in Set.Ioi 0, ↑x ^ (s - 1) * Complex.exp (-↑x)
+hlhs :
+  ∫ (t : ℝ) in Set.Ioi 0, ↑t ^ (s - 1) * Complex.exp (-(↑a * ↑t)) =
+    ↑a ^ (1 - s) * ∫ (t : ℝ) in Set.Ioi 0, ↑(a * t) ^ (s - 1) * Complex.exp (-↑(a * t))
+ha_ne : ↑a ≠ 0
+hcoef : ↑a ^ (1 - s) * (↑a)⁻¹ = ↑a ^ (-s)
+u : ℝ
+x✝ : u ∈ Set.Ioi 0
+⊢ ↑u ^ (s - 1) * Complex.exp (-↑u) = ↑(Real.exp (-u)) * ↑u ^ (s - 1)
+error: Papers/arxiv_2604_15396/DirichletEta.lean:251:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?m.94 • ?m.95
+in the target expression
+  (fun x ↦ ↑(Real.exp (-x)) * ↑x ^ (s - 1)) u = ↑u ^ (s - 1) * Complex.exp (-↑u)
+
+s : ℂ
+hs : 0 < s.re
+a : ℝ
+ha : 0 < a
+u : ℝ
+x✝ : u ∈ Set.Ioi 0
+⊢ (fun x ↦ ↑(Real.exp (-x)) * ↑x ^ (s - 1)) u = ↑u ^ (s - 1) * Complex.exp (-↑u)
+error: Papers/arxiv_2604_15396/DirichletEta.lean:254:27: Application type mismatch: The argument
+  hconv
+has type
+  IntegrableOn (fun u ↦ ↑u ^ (s - 1) * Complex.exp (-↑u)) (Set.Ioi 0) volume
+but is expected to have type
+  Integrable ?m.138 volume
+in the application
+  @Integrable.comp_mul_left' ?m.136 ?m.137 ?m.138 hconv
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Module.Basis.addHaar ↦ 23
+error: Papers/arxiv_2604_15396/DirichletEta.lean:255:47: Invalid field `congr_fun`: The environment does not contain `And.congr_fun`, so it is not possible to project the field `congr_fun` from an expression
+  Integrable.const_mul hcomp (↑a ^ (1 - s))
+of type
+  AEStronglyMeasurable (fun x ↦ ↑a ^ (1 - s) * (↑(a * x) ^ (s - 1) * Complex.exp (-↑(a * x))))
+      (volume.restrict (Set.Ioi 0)) ∧
+    HasFiniteIntegral (fun x ↦ ↑a ^ (1 - s) * (↑(a * x) ^ (s - 1) * Complex.exp (-↑(a * x))))
+      (volume.restrict (Set.Ioi 0))
+error: Papers/arxiv_2604_15396/DirichletEta.lean:256:2: No goals to be solved
+error: Papers/arxiv_2604_15396/DirichletEta.lean:332:6: No goals to be solved
+error: Papers/arxiv_2604_15396/DirichletEta.lean:333:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?a / ?b
+in the target expression
+  (fun t ↦ ↑t ^ (s - 1) / (Complex.exp ↑t + 1)) t = (fun t ↦ ∑' (n : ℕ), F n t) t
+
+s : ℂ
+hs : 1 < s.re
+hs0 : 0 < s.re
+F : ℕ → ℝ → ℂ := fun n t ↦ (-1) ^ n * (↑t ^ (s - 1) * Complex.exp (-(↑(↑n + 1) * ↑t)))
+hF_int : ∀ (n : ℕ), Integrable (F n) (volume.restrict (Set.Ioi 0))
+hnorm_eq : ∀ (n : ℕ), ∫ (t : ℝ) in Set.Ioi 0, ‖F n t‖ = (↑n + 1) ^ (-s.re) * Real.Gamma s.re
+hF_sum : Summable fun n ↦ ∫ (t : ℝ) in Set.Ioi 0, ‖F n t‖
+t : ℝ
+ht : t ∈ Set.Ioi 0
+hnorm : ‖-Complex.exp (-↑t)‖ < 1
+hgeom : (1 - -Complex.exp (-↑t))⁻¹ = ∑' (n : ℕ), (-Complex.exp (-↑t)) ^ n
+hinv : (Complex.exp ↑t + 1)⁻¹ = Complex.exp (-↑t) * (1 - -Complex.exp (-↑t))⁻¹
+⊢ (fun t ↦ ↑t ^ (s - 1) / (Complex.exp ↑t + 1)) t = (fun t ↦ ∑' (n : ℕ), F n t) t
+error: Papers/arxiv_2604_15396/DirichletEta.lean:423:6: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (fun z ↦ Complex.Gamma z * dirichletEta z) s
+in the target expression
+  ∫ (t : ℝ) in Set.Ioi 0, ↑t ^ (s - 1) / (Complex.exp ↑t + 1) = Complex.Gamma s * dirichletEta s
+
+s : ℂ
+hs : 0 < s.re
+g : ℝ → ℂ := fun t ↦ (Complex.exp ↑t + 1)⁻¹
+hg_cont : ContinuousOn g (Set.Ioi 0)
+hg_loc : LocallyIntegrableOn g (Set.Ioi 0) volume
+hg_top : g =O[atTop] fun t ↦ Real.exp (-1 * t)
+hg_bot : g =O[𝓝[>] 0] fun t ↦ t ^ (-0)
+hopen : IsOpen {z | 0 < z.re}
+hM_diff : DifferentiableOn ℂ (mellin g) {z | 0 < z.re}
+hR_diff : DifferentiableOn ℂ (fun z ↦ Complex.Gamma z * dirichletEta z) {z | 0 < z.re}
+heq : mellin g =ᶠ[𝓝 2] fun z ↦ Complex.Gamma z * dirichletEta z
+hres : mellin g s = (fun z ↦ Complex.Gamma z * dirichletEta z) s
+⊢ ∫ (t : ℝ) in Set.Ioi 0, ↑t ^ (s - 1) / (Complex.exp ↑t + 1) = Complex.Gamma s * dirichletEta s
+error: Papers/arxiv_2604_15396/DirichletEta.lean:464:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2604_15396/DirichletEta.lean:483:59: failed to prove positivity/nonnegativity/nonzeroness
+error: Papers/arxiv_2604_15396/DirichletEta.lean:485:85: failed to prove positivity/nonnegativity/nonzeroness
+error: Papers/arxiv_2604_15396/DirichletEta.lean:491:10: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  IntegrableOn (fun x ↦ |Real.exp x| • ?g (Real.exp x)) Set.univ volume
+in the target expression
+  IntegrableOn (fun u ↦ |Real.exp u| • (Real.exp u ^ (δ - 1) / (Real.exp (Real.exp u) + 1))) Set.univ volume
+
+δ : ℝ
+hδ : 0 < δ
+hIoi : IntegrableOn (fun t ↦ t ^ (δ - 1) / (Real.exp t + 1)) (Set.Ioi 0) volume
+⊢ IntegrableOn (fun u ↦ |Real.exp u| • (Real.exp u ^ (δ - 1) / (Real.exp (Real.exp u) + 1))) Set.univ volume
+error: Papers/arxiv_2604_15396/DirichletEta.lean:496:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  |Real.exp u|
+in the target expression
+  (fun u ↦ |Real.exp u| • (Real.exp u ^ (δ - 1) / (Real.exp (Real.exp u) + 1))) u =
+    Real.exp (δ * u) / (Real.exp (Real.exp u) + 1)
+
+δ : ℝ
+hδ : 0 < δ
+hIoi : IntegrableOn (fun t ↦ t ^ (δ - 1) / (Real.exp t + 1)) (Set.Ioi 0) volume
+himg : IntegrableOn (fun u ↦ |Real.exp u| • (Real.exp u ^ (δ - 1) / (Real.exp (Real.exp u) + 1))) Set.univ volume
+u : ℝ
+x✝ : u ∈ Set.univ
+⊢ (fun u ↦ |Real.exp u| • (Real.exp u ^ (δ - 1) / (Real.exp (Real.exp u) + 1))) u =
+    Real.exp (δ * u) / (Real.exp (Real.exp u) + 1)
+error: Papers/arxiv_2604_15396/DirichletEta.lean:500:2: Type mismatch: After simplification, term
+  ContinuousLinearMap.integrable_comp Complex.ofRealCLM hreal
+ has type
+  Integrable (fun a ↦ Complex.exp (↑δ * ↑a) / (Complex.exp (Complex.exp ↑a) + 1)) volume
+but is expected to have type
+  Integrable (fermiMellinKernel δ) volume
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Module.Basis.addHaar ↦ 2
+  Complex.mulAux ↦ 57
+error: Papers/arxiv_2604_15396/DirichletEta.lean:518:6: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  |Real.exp u|
+in the target expression
+  (fun v ↦ Complex.exp (↑(-2 * Real.pi * inner ℝ v ξ) * Complex.I) • fermiMellinKernel δ v) u =
+    (fun x ↦ |Real.exp x| • (↑(Real.exp x) ^ (s - 1) / (Complex.exp ↑(Real.exp x) + 1))) u
+
+δ : ℝ
+hδ : 0 < δ
+ξ : ℝ
+s : ℂ := ↑δ - 2 * ↑Real.pi * ↑ξ * Complex.I
+hs : 0 < s.re
+hchg :
+  ∫ (x : ℝ) in Set.Ioi 0, ↑x ^ (s - 1) / (Complex.exp ↑x + 1) =
+    ∫ (x : ℝ), |Real.exp x| • (↑(Real.exp x) ^ (s - 1) / (Complex.exp ↑(Real.exp x) + 1))
+u : ℝ
+hexp_ne : ↑(Real.exp u) ≠ 0
+⊢ (fun v ↦ Complex.exp (↑(-2 * Real.pi * inner ℝ v ξ) * Complex.I) • fermiMellinKernel δ v) u =
+    (fun x ↦ |Real.exp x| • (↑(Real.exp x) ^ (s - 1) / (Complex.exp ↑(Real.exp x) + 1))) u
+error: Papers/arxiv_2604_15396/DirichletEta.lean:553:60: Invalid field `restrict_scalars`: The environment does not contain `Function.restrict_scalars`, so it is not possible to project the field `restrict_scalars` from an expression
+  AnalyticOnNhd.contDiffOn (DifferentiableOn.analyticOnNhd hdiff hopen)
+of type
+  UniqueDiffOn ℂ {z | 0 < z.re} → ContDiffOn ℂ ∞ Complex.Gamma {z | 0 < z.re}
+Some required targets logged failures:
+- Papers.arxiv_2604_15396.DirichletEta
+error: build failed

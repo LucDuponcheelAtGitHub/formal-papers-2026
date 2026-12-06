@@ -1,0 +1,38 @@
+✔ [38/72] Built Batteries.Tactic.Lint:c.o (285ms)
+✔ [42/72] Built Batteries.Util.LibraryNote:c.o (528ms)
+✔ [43/72] Built Batteries.Tactic.Unreachable:c.o (295ms)
+✔ [46/72] Built Batteries.Lean.TagAttribute:c.o (334ms)
+✔ [49/72] Built Batteries.Linter:c.o (310ms)
+✔ [52/72] Built Batteries.Tactic.Basic:c.o (314ms)
+✔ [53/72] Built Batteries.Classes.Order:c.o (361ms)
+✔ [54/72] Built Batteries.Tactic.Lint.TypeClass:c.o (925ms)
+✔ [55/72] Built Batteries.Lean.AttributeExtra:c.o (750ms)
+✔ [56/72] Built Batteries.Data.UInt:c.o (210ms)
+✔ [57/72] Built Batteries.CodeAction.Deprecated:c.o (1.1s)
+✔ [58/72] Built Batteries.Tactic.Init:c.o (1.0s)
+✔ [59/72] Built Batteries.Tactic.Lint.Misc:c.o (1.3s)
+✔ [60/72] Built Batteries.Tactic.SeqFocus:c.o (920ms)
+✔ [61/72] Built Batteries.Tactic.Lint.Basic:c.o (1.7s)
+✔ [62/72] Built Batteries.Linter.UnreachableTactic:c.o (1.5s)
+✔ [63/72] Built Batteries.Linter.UnnecessarySeqFocus:c.o (1.5s)
+✔ [64/72] Built Batteries.Data.Array.Basic:c.o (1.2s)
+✔ [65/72] Built Batteries.Tactic.Lint.Simp:c.o (2.3s)
+✔ [66/72] Built Batteries.Tactic.Alias:c.o (4.2s)
+✔ [67/72] Built Batteries.Tactic.Lint.Frontend:c.o (4.3s)
+✔ [68/72] Built runLinter (4.4s)
+✔ [70/72] Built Batteries.Util.ProofWanted:c.o (5.4s)
+✔ [71/72] Built runLinter:c.o (3.2s)
+✔ [72/72] Built runLinter:exe (2.4s)
+[«arxiv-2608-13509»/Papers_arxiv_2608_13509:default] Axiom audit: 5222 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]
+-- Found 2 errors in 2972 declarations (plus 2250 automatically generated ones) in «arxiv-2608-13509»/Papers_arxiv_2608_13509:default with 15 linters
+
+/- The `unusedArguments` linter reports:
+UNUSED ARGUMENTS.
+This linter can be disabled with `@[nolint unusedArguments]`. -/
+-- PaperLib.NumberTheory.ClassFieldHecke.ArtinLFunction
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/ArtinLFunction.lean:725:1: error: @TauCeti.ClassFieldTheory.cyclotomicCharacterSeriesC_eq_continuedLFunctionOfWeight 1 unused argument:
+  argument 10: [NeZero m]
+
+-- PaperLib.NumberTheory.ClassFieldHecke.HeckeKernel
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/HeckeKernel.lean:139:1: error: @NumberField.Hecke.integrableOn_latticeTheta_surfaceScale✝ 1 unused argument:
+  argument 5: [DiscreteTopology ↥L]

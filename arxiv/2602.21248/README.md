@@ -55,13 +55,12 @@ are outside the scope of formal proof.
 | Module | Contents |
 | :--- | :--- |
 | `Papers.arxiv_2602_21248.Defs` | `WeightedGraph`, `k`-partition, `IsBalanced`, `edgeCutWeight`, `edgeCutRatio`, `Cslib.WeightedCut` bridge, `internalEdgeRatio` (`IER`), `aidVertex`/`aidGraph` (`AID`), partial blocks |
-| `Papers.arxiv_2602_21248.BufferScores` | `fennelScore`, `normDeg`, `anr`, `cbs`, `haa`, `nss`, `cms`, `discretizeScore`, boundedness, monotonicity, hub-bypass sharpness, `HAA`-vs-`CBS` decoupling |
+| `Papers.arxiv_2602_21248.BufferScores` | `fennelScore`, `fennelAssign`, `normDeg`, `anr`, `cbs`, `haa`, `nss`, `cms`, `discretizeScore`, boundedness, monotonicity, hub-bypass sharpness, `HAA`-vs-`CBS` decoupling |
 | `Papers.arxiv_2602_21248.BucketPQ` | Algorithm 2 `BucketPQ`, `Valid`, `empty`, `insert`, `increaseKey`, `scanTop`, `extractMax`, `O(B)` scan bound, monotonicity sharpness, `IndexedMinPQ` bridge |
-| `Papers.arxiv_2602_21248.BatchModel` | Section 3.4 `BatchVertex`, `batchModelWeight`, `extendAssign`, `modelEdgeCutWeight`, exact cut-increment equivalence, optimality, balance update |
-| `Papers.arxiv_2602_21248.BuffCut` | Algorithm 1 `BuffCutConfig`, `BuffCutState`, `stepNode`, `flush`, `streamingAlg`, `Inv`, `updateEvents_le_edgeFinset_card`, `complete_partition`, `pq_operation_bounds` |
-| `Papers.arxiv_2602_21248.Restreaming` | Section 3.5 `RestreamState`, `restreamingAlg` (`Cslib.Streaming.MultiPass`), `restreaming_complete_and_no_buffer` |
+| `Papers.arxiv_2602_21248.BatchModel` | Section 3.4 `BatchVertex`, `batchModelWeight`, `batchModelNodeWeight`, `batchModelCutMin`, `extendAssign`, `modelEdgeCutWeight`, exact cut-increment equivalence, optimality, balance update |
+| `Papers.arxiv_2602_21248.BuffCut` | Algorithm 1 `BuffCutConfig`, `BuffCutState`, `hubAssign` (`fennelAssign`), `batchAssign` (`BuildBatchModel` + `mlPartition`), `stepNode`, `flush`, `streamingAlg`, `Inv`, `updateEvents_le_edgeFinset_card`, `complete_partition`, `pq_operation_bounds` |
+| `Papers.arxiv_2602_21248.Restreaming` | Section 3.5 `RestreamState`, `restreamingAlg` (`Cslib.Streaming.MultiPass`), `restream_step_preserves_pass1`, `restreaming_complete_and_no_buffer` |
 | `Papers.arxiv_2602_21248.Witnesses` | Concrete 6-vertex non-degenerate intended-domain witnesses jointly inhabiting all main theorems |
-| `Papers.arxiv_2602_21248` | Public re-export umbrella |
 
 ## Source-to-Lean Correspondence
 
@@ -73,9 +72,9 @@ All declarations live in `namespace Papers.arxiv_2602_21248`. Line numbers refer
 | §2.1 Weighted graph `G = (V, E)`, `c`, `ω` (`L153`) | `WeightedGraph`, `WeightedGraph.unitWeighted`, `weightedDegree`, `two_mul_totalEdgeWeight` |
 | §2.1 Balanced `k`-partition, `E_cut`, `L_max` (`L154`) | `blockSet`, `pairwiseDisjoint_blockSet`, `biUnion_blockSet`, `blockWeight`, `maxBlockWeight`, `IsBalanced`, `edgeCutWeight`, `two_mul_edgeCutWeight_eq_sum_cutWeight` |
 | §2.1 Eq. `aid` (`L168-172`): `AID_v`, graph `AID` | `adjAbsDiffSum`, `sortedNeighborPos`, `aidVertex`, `aidGraph`, `aidVertex_eq_span_div_degree`, `aidVertex_ge_of_degree_pos`, `aidVertex_le_span_bound` |
-| §2.2 Fennel objective `g(v, V_i)` (`L178`) | `fennelScore` |
+| §2.2 Fennel objective `g(v, V_i)` (`L178`) | `fennelScore`, `fennelAssign`, `fennelScore_le_fennelAssign` |
 | §2.2 Eq. `score:cbs` (`L182-185`): `CBS(v)` | `cbs`, `cbs_eq_sum_partialBlock`, `cbs_le_one_add`, `cbs_mono`, `cbs_sub_cbs` |
-| §3 Algorithm 1 `alg:buffcut` (`L190-243`) | `BuffCutConfig`, `BuffCutState`, `BuffCutConfig.stepNode`, `BuffCutConfig.flush`, `BuffCutConfig.streamingAlg`, `BuffCutConfig.inv_state`, `BuffCutConfig.complete_partition` |
+| §3 Algorithm 1 `alg:buffcut` (`L190-243`) | `BuffCutConfig`, `BuffCutState`, `BuffCutConfig.hubAssign`, `BuffCutConfig.batchAssign`, `BuffCutConfig.stepNode`, `BuffCutConfig.flush`, `BuffCutConfig.streamingAlg`, `BuffCutConfig.inv_state`, `BuffCutConfig.complete_partition` |
 | §3.2 Algorithm 2 `alg:bucket_pq_universal` (`L275-312`) | `BucketPQ`, `BucketPQ.Valid`, `BucketPQ.empty`, `BucketPQ.insert`, `BucketPQ.increaseKey`, `BucketPQ.scanTop`, `BucketPQ.extractMax`, `BucketPQ.valid_insert`, `BucketPQ.valid_increaseKey`, `BucketPQ.extractMax_spec`, `BucketPQ.extractMax_achieves_indexedMinPQ_minKey` |
 | §3.2 `O(m)` updates, ≤ 1 update per edge (`L314-316`) | `BuffCutConfig.updateEvents_le_edgeFinset_card`, `BuffCutConfig.pq_operation_bounds` |
 | §3.2 Discretization `idx(v)` (`L285, L320`) | `discretizeScore`, `discretizeScore_val`, `discretizeScore_mono` |
@@ -84,8 +83,8 @@ All declarations live in `namespace Papers.arxiv_2602_21248`. Line numbers refer
 | §3.3 Eq. `score:haa` (`L369-374, L396-399`): `HAA(v)` | `haa`, `haa_nonneg`, `haa_le_max_one_theta`, `haa_mono`, `haa_sub_haa`, `haa_anr_weight_strictAnti`, `haa_at_hub_threshold`, `haa_le_cbs` |
 | §3.3 Eq. `score:nss` (`L380-384`): `NSS_η(v)` | `nss`, `nss_eq_sum_partialBlock`, `nss_nonneg`, `nss_le_one`, `anr_le_nss`, `nss_mono_add_assigned`, `nss_mono_add_buffered`, `nss_mono_evict_to_batch` |
 | §3.3 Eq. `score:cms` (`L388-393`): `CMS(v)` | `cms`, `cms_nonneg`, `cms_le_anr`, `cms_le_one`, `anr_div_k_le_cms`, `cms_mono` |
-| §3.4 Batch model graph `G_B` (`L401-405`) | `BatchVertex`, `card_batchVertex`, `batchModelWeight`, `batchModelWeight_aux_pos_iff`, `batchModelWeight_unit_aux_eq_card`, `batch_cut_increment_eq_model_cut`, `batch_optimal_partition_iff`, `setNodeWeight_partialBlock_extendAssign` |
-| §3.5 Restreaming (`L415, L649`) | `RestreamState`, `BuffCutConfig.restreamingAlg`, `BuffCutConfig.restreaming_complete_and_no_buffer` |
+| §3.4 Batch model graph `G_B` (`L401-405`) | `BatchVertex`, `card_batchVertex`, `batchModelWeight`, `batchModelNodeWeight`, `batchModelCutMin`, `batchModelCutMin_optimal`, `batchModelWeight_aux_pos_iff`, `batchModelWeight_unit_aux_eq_card`, `batch_cut_increment_eq_model_cut`, `batch_optimal_partition_iff`, `setNodeWeight_partialBlock_extendAssign` |
+| §3.5 Restreaming (`L415, L649`) | `RestreamState`, `BuffCutConfig.restreamingAlg`, `BuffCutConfig.restream_step_preserves_pass1`, `BuffCutConfig.restreaming_complete_and_no_buffer` |
 | §4 Edge cut ratio (`L534`) | `edgeCutRatio`, `edgeCutRatio_nonneg`, `edgeCutRatio_le_one` |
 | §4 Eq. `eq:internal_edge_ratio` (`L535-540`): `IER(B)` | `internalEdgeWeight`, `internalEdgeRatio`, `sum_weightedDegree_eq_two_mul_internal_add_cutWeight`, `internalEdgeRatio_nonneg`, `internalEdgeRatio_le_one`, `internalEdgeRatio_add_boundary_eq_one`, `internalEdgeRatio_eq_one_iff`, `internalEdgeRatio_eq_zero_of_indep` |
 

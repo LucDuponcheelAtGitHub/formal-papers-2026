@@ -1,14 +1,14 @@
-# The Efron–Stein Inequality for Identically Distributed Pairs (`arXiv:2605.05388`)
+# The Efron–Stein Inequality for Identically Distributed Pairs (`arXiv:2605.05388v2`)
 
-Lean 4 formalization of Jnaneshwar Baslingker and Bálint Virág, *The Efron-Stein inequality for identically distributed pairs* (`arXiv:2605.05388`, `Efron-Stein.tex`).
+Lean 4 formalization of Jnaneshwar Baslingker and Bálint Virág, *The Efron-Stein inequality for identically distributed pairs* (`arXiv:2605.05388v2`, `Efron-Stein.tex`).
 
 ## Formalization Notes
 
-The notes below record two minor discrepancies in `Efron-Stein.tex` (*The Efron-Stein inequality for identically distributed pairs*, Jnaneshwar Baslingker and Bálint Virág, `arXiv:2605.05388`) together with their formal resolutions.
+The notes below record minor discrepancies and generalizations relative to `Efron-Stein.tex` (*The Efron-Stein inequality for identically distributed pairs*, Jnaneshwar Baslingker and Bálint Virág, `arXiv:2605.05388v2`) together with their formal resolutions.
 
 ### 1. Missing Imaginary Unit in Root-of-Unity Definition (Line 174)
 
-- **Source location**: `Efron-Stein.tex`, proof of Theorem 5, line 174 (`arXiv:2605.05388`).
+- **Source location**: `Efron-Stein.tex`, proof of Theorem 5, line 174 (`arXiv:2605.05388v2`).
 - **Note**: Line 170 introduces the orthonormal Fourier characters $e^{2\pi i v X_j / k_j}$ on $\mathbb{Z}_{k_j}$, whereas line 174 writes $\eta_j = \exp(2\pi / k_j)$ without the imaginary unit $i$. For any integer $k_j \ge 1$, $\exp(2\pi / k_j)^{k_j} = e^{2\pi} \ne 1$, so $\eta_j$ is not a $k_j$-th root of unity and the characters fail to be unitary or orthogonal.
 - **Lean witness & resolution**:
   - Witness: `Papers.arxiv_2605_05388.exp_two_pi_div_pow_ne_one` (`CyclicFourier.lean`) proves `Real.exp (2 * Real.pi / (k : ℝ)) ^ k ≠ 1` for every `k ≥ 1`.
@@ -16,18 +16,23 @@ The notes below record two minor discrepancies in `Efron-Stein.tex` (*The Efron-
 
 ### 2. Maximal Cycle Length in the Support vs. Cycle Decomposition (Remark 1, Lines 204–205)
 
-- **Source location**: `Efron-Stein.tex`, Remark 1, lines 204–205 (`arXiv:2605.05388`).
+- **Source location**: `Efron-Stein.tex`, Remark 1, lines 204–205 (`arXiv:2605.05388v2`).
 - **Note**: Remark 1 first observes that $\rho(k)$ can be replaced by $\max_i (\text{maximal cycle length in the support of }(X_i, Y_i))/2$, and then states that when each pair $(X_i, Y_i)$ is exchangeable (or independent with $X_i \stackrel{d}{=} Y_i$), "the maximal cycle length in the support of $(X_i, Y_i)$ is at most 2". While every symmetric circulation decomposes as a convex combination of $1$- and $2$-cycles (yielding the constant $\rho(2,\dots,2) = 1$), the directed support graph $\{(x, y) : \mathbb{P}(X_i = x, Y_i = y) > 0\}$ itself can contain directed cycles of length $3$ or greater whenever the support has size at least $3$ (for instance, when $(X_1, Y_1)$ is uniform on $\{0, 1, 2\}^2$, which is both independent and exchangeable, every edge $(x, y)$ has positive probability $1/9$ and $0 \to 1 \to 2 \to 0$ is a directed $3$-cycle).
 - **Lean witness & resolution**:
   - Witness: `Papers.arxiv_2605_05388.exists_exchangeable_and_indep_fin3_support_cycle_length_three` (`SupportCycleRemark.lean`) constructs a single pair $(X_0, Y_0)$ with uniform law on `Fin 3 × Fin 3`, proves that it is both exchangeable (`IsExchangeablePair (X 0) (Y 0) P`) and independent (`IndepFun (X 0) (Y 0) P`), and exhibits the simple directed cycle `[0, 1, 2]` of length `3` whose edges all have strictly positive probability.
   - Resolution: `Papers.arxiv_2605_05388.exists_two_cycle_measure_decomp_of_symmetric` (`CirculationDecomposition.lean`) proves that every symmetric joint law on $S \times S$ decomposes as a convex combination of normalized simple cycles of length at most $2$, and `Papers.arxiv_2605_05388.efronStein_finiteSupport_exchangeable_const_one` (`SupportCycleRemark.lean`) deduces the sharp constant $1$ from that decomposition.
+
+### 3. Finite-Support Theorems Without Ambient Global Boundedness (Theorem 5, Line 160)
+
+- **Source location**: `Efron-Stein.tex`, Theorem 5, line 160 (`arXiv:2605.05388v2`).
+- **Note**: Theorem 5 states the finite-support inequality for a bounded measurable function $f$. Because each pair $(X_i, Y_i)$ takes values almost surely in a finite set $S_i$, any function $f$ on $\prod_i \alpha_i$ is automatically bounded on $\prod_i S_i$. Accordingly, `efronStein_finiteSupport*` in `FiniteSupportEfronStein.lean` and `SupportCycleRemark.lean` omit global boundedness on the ambient product space $\prod_i \alpha_i$ and assume only `Measurable f`.
 
 ## Source & Attribution
 
 - **Title**: *The Efron-Stein inequality for identically distributed pairs*
 - **Author(s)**: Jnaneshwar Baslingker, Bálint Virág
 - **Copyright**: Copyright © 2026 Jnaneshwar Baslingker, Bálint Virág (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.05388 (`arXiv:2605.05388`); arXiv math.PR (2026)
+- **Source**: https://arxiv.org/abs/2605.05388 (`arXiv:2605.05388v2`); arXiv math.PR (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` constitute an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -56,4 +61,4 @@ All definitions, intermediate lemmas, propositions, theorems, and sharpness/coun
 | Lines 159–197 (Theorem 5) | Finite-support Efron--Stein inequality with constants $\rho(k)$ and $\max_i k_i / 2$ | [`FiniteSupportEfronStein.lean`](Papers/arxiv_2605_05388/FiniteSupportEfronStein.lean) |
 | Lines 199–205 (Remark 1) | Cycle-length refinements, constant-1 recovery for finite-support exchangeable pairs, and support-cycle counterexample | [`SupportCycleRemark.lean`](Papers/arxiv_2605_05388/SupportCycleRemark.lean) |
 
-See `## Formalization Notes` for two minor notation/statement discrepancies noted in `Efron-Stein.tex` (`arXiv:2605.05388`).
+See `## Formalization Notes` for minor discrepancies and generalizations noted relative to `Efron-Stein.tex` (`arXiv:2605.05388v2`).

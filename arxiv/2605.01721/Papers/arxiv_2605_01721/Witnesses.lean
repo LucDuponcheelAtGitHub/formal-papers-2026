@@ -31,8 +31,9 @@ major structures, decision problems, and theorem hypotheses of the formalization
 * Concrete non-trivial reorder permutation witness (`[0, 1] ↦ [1, 0]` in `O_2(0)`).
 * A concrete 2-channel composability witness (`cids = ![0, 1]`, `D_1(0)` and `O_2(1)`) jointly
   inhabiting every hypothesis of `tofu_composability_sound_and_complete` (`prop:composability`).
-* Concrete well-formed positive and negative instances of `RExistsASP` (`thm:easp-pspace`)
-  and `TofuModelCheckValid` (Remark `main.tex:496-502`).
+* Concrete well-formed positive and negative instances of `RExistsASP` (`thm:easp-pspace`),
+  `TofuBinaryModelCheckValid` (`main.tex:473`), and variable-arity multi-gadget
+  `TofuModelCheckValid` (Remark `main.tex:496-502`).
 
 ## Main definitions
 
@@ -41,7 +42,9 @@ major structures, decision problems, and theorem hypotheses of the formalization
 * `Papers.arxiv_2605_01721.DropProtoState`, `Papers.arxiv_2605_01721.dropProto`,
   `Papers.arxiv_2605_01721.twoMsgWithDrop`
 * `Papers.arxiv_2605_01721.exRExistsASPYes`, `Papers.arxiv_2605_01721.exRExistsASPNo`
-* `Papers.arxiv_2605_01721.exTofuMCYes`, `Papers.arxiv_2605_01721.exTofuMCNo`
+* `Papers.arxiv_2605_01721.exTofuBinaryMCYes`, `Papers.arxiv_2605_01721.exTofuBinaryMCNo`
+* `Papers.arxiv_2605_01721.exTofuMCYes`, `Papers.arxiv_2605_01721.exTofuMCNo`,
+  `Papers.arxiv_2605_01721.exTofuMultiMCYes`, `Papers.arxiv_2605_01721.exTofuMultiMCNo`
 
 ## Main results
 
@@ -50,8 +53,11 @@ major structures, decision problems, and theorem hypotheses of the formalization
   `Papers.arxiv_2605_01721.twoMsg_drop_preserves_safety`
 * `Papers.arxiv_2605_01721.witness_reorder_swap_reachable`
 * `Papers.arxiv_2605_01721.witness_composability_two_channels`
-* `Papers.arxiv_2605_01721.exRExistsASPYes_mem`, `Papers.arxiv_2605_01721.exRExistsASPNo_notMem`
-* `Papers.arxiv_2605_01721.exTofuMCYes_mem`, `Papers.arxiv_2605_01721.exTofuMCNo_notMem`
+* `Papers.arxiv_2605_01721.exRExistsASPYes_mem`, `Papers.arxiv_2605_01721.exRExistsASPNo_notMem`,
+  `Papers.arxiv_2605_01721.exRExistsASPNo_isThreatModel`
+* `Papers.arxiv_2605_01721.exTofuBinaryMCYes_mem`, `Papers.arxiv_2605_01721.exTofuBinaryMCNo_notMem`
+* `Papers.arxiv_2605_01721.exTofuMCYes_mem`, `Papers.arxiv_2605_01721.exTofuMCNo_notMem`,
+  `Papers.arxiv_2605_01721.exTofuMultiMCYes_mem`, `Papers.arxiv_2605_01721.exTofuMultiMCNo_notMem`
 -/
 
 public section
@@ -735,25 +741,246 @@ empty `AP`). -/
   labels := [[], []]
   transitions := [(0, some 0, 1), (1, some 1, 0)]
 
-/-- Concrete YES instance of `RExistsASP`: clean `exFinProto ∥ exFinChan ⊨ F (atom 1)`, whereas
-`exFinProto ∥ Daisy(exFinChan) ⊭ F (atom 1)`. -/
+/-- Second independent 1-state channel `FinProcess` (receives action `2`, outputs action `3`,
+empty `AP`) for multi-gadget Tofu model-checking witnesses. -/
+@[expose] def exFinChan2 : FinProcess where
+  init := 0
+  inputs := [2]
+  outputs := [3]
+  labels := [[]]
+  transitions := [(0, some 2, 0), (0, some 3, 0)]
+
+private theorem composeFin_singleton_eq' {PropVar Act : Type*} {S_P : Type}
+    {S_Q : Fin 1 → Type} (P : Process PropVar Act S_P)
+    (Q : ∀ i : Fin 1, Process PropVar Act (S_Q i))
+    (hPO : ∀ i : Fin 1, Disjoint P.outputs (Q i).outputs)
+    (hQQO : Pairwise fun i j : Fin 1 => Disjoint (Q i).outputs (Q j).outputs)
+    (hPAP : ∀ i : Fin 1, Disjoint P.ap (Q i).ap)
+    (hQQAP : Pairwise fun i j : Fin 1 => Disjoint (Q i).ap (Q j).ap) :
+    composeFin P Q hPO hQQO hPAP hQQAP = P.compose (Q 0) (hPO 0) (hPAP 0) := by
+  have hzero := composeFin_zero P (fun i : Fin 0 => Q i.castSucc)
+    (fun i => hPO i.castSucc)
+    (fun _ _ hij => hQQO ((Fin.castSucc_injective 0).ne hij))
+    (fun i => hPAP i.castSucc)
+    (fun _ _ hij => hQQAP ((Fin.castSucc_injective 0).ne hij))
+  have hO0 : Disjoint
+      (composeFin P (fun i : Fin 0 => Q i.castSucc)
+        (fun i => hPO i.castSucc)
+        (fun _ _ hij => hQQO ((Fin.castSucc_injective 0).ne hij))
+        (fun i => hPAP i.castSucc)
+        (fun _ _ hij => hQQAP ((Fin.castSucc_injective 0).ne hij))).outputs
+      (Q 0).outputs := by
+    rw [hzero]; exact hPO 0
+  have hAP0 : Disjoint
+      (composeFin P (fun i : Fin 0 => Q i.castSucc)
+        (fun i => hPO i.castSucc)
+        (fun _ _ hij => hQQO ((Fin.castSucc_injective 0).ne hij))
+        (fun i => hPAP i.castSucc)
+        (fun _ _ hij => hQQAP ((Fin.castSucc_injective 0).ne hij))).ap
+      (Q 0).ap := by
+    rw [hzero]; exact hPAP 0
+  rw [composeFin_succ P Q hPO hQQO hPAP hQQAP hO0 hAP0]
+  congr 1
+
+private theorem composeFin_singleton_models_iff' {PropVar Act S_P : Type}
+    (P : Process PropVar Act S_P) (n : ℕ) (hn : n = 1)
+    (S_Q : Fin n → Type) (Q : ∀ i : Fin n, Process PropVar Act (S_Q i))
+    (hPO : ∀ i, Disjoint P.outputs (Q i).outputs)
+    (hQQO : Pairwise fun i j ↦ Disjoint (Q i).outputs (Q j).outputs)
+    (hPAP : ∀ i, Disjoint P.ap (Q i).ap)
+    (hQQAP : Pairwise fun i j ↦ Disjoint (Q i).ap (Q j).ap)
+    (φ : LTLFormula PropVar) :
+    (composeFin P Q hPO hQQO hPAP hQQAP).Models φ ↔
+      (P.compose (Q (Fin.cast hn.symm 0)) (hPO _) (hPAP _)).Models φ := by
+  subst hn
+  rw [composeFin_singleton_eq']
+  rfl
+
+private theorem composeFin_singleton_hasInfiniteRun_iff' {PropVar Act S_P : Type}
+    (P : Process PropVar Act S_P) (n : ℕ) (hn : n = 1)
+    (S_Q : Fin n → Type) (Q : ∀ i : Fin n, Process PropVar Act (S_Q i))
+    (hPO : ∀ i, Disjoint P.outputs (Q i).outputs)
+    (hQQO : Pairwise fun i j ↦ Disjoint (Q i).outputs (Q j).outputs)
+    (hPAP : ∀ i, Disjoint P.ap (Q i).ap)
+    (hQQAP : Pairwise fun i j ↦ Disjoint (Q i).ap (Q j).ap) :
+    (composeFin P Q hPO hQQO hPAP hQQAP).HasInfiniteRun ↔
+      (P.compose (Q (Fin.cast hn.symm 0)) (hPO _) (hPAP _)).HasInfiniteRun := by
+  subst hn
+  rw [composeFin_singleton_eq']
+  rfl
+
+private theorem exFinBin_run (hP : exFinProto.WellFormed) (hQ : exFinChan.WellFormed)
+    (hPO : Disjoint (exFinProto.toProcess hP).outputs (exFinChan.toProcess hQ).outputs)
+    (hPAP : Disjoint (exFinProto.toProcess hP).ap (exFinChan.toProcess hQ).ap) :
+    ((exFinProto.toProcess hP).compose (exFinChan.toProcess hQ) hPO hPAP).Run
+      ⟨fun k => match k with
+        | 0 => (⟨0, by decide⟩, ⟨0, by decide⟩)
+        | 1 => (⟨1, by decide⟩, ⟨1, by decide⟩)
+        | _ + 2 => (⟨2, by decide⟩, ⟨0, by decide⟩)⟩
+      ⟨fun k => match k with | 0 => some 0 | 1 => some 1 | _ + 2 => none⟩ := by
+  refine Process.Run.mk ?_ fun k => ?_
+  · rw [Process.compose_init]
+    refine Prod.ext ?_ ?_
+    · change (⟨0, by decide⟩ : Fin exFinProto.labels.length) = (exFinProto.toProcess hP).init
+      apply Fin.ext; rw [FinProcess.toProcess_init]; rfl
+    · change (⟨0, by decide⟩ : Fin exFinChan.labels.length) = (exFinChan.toProcess hQ).init
+      apply Fin.ext; rw [FinProcess.toProcess_init]; rfl
+  · rw [Process.compose_tr_iff, Process.composeTr_iff]
+    match k with
+    | 0 =>
+      right; right
+      refine ⟨0, rfl, Or.inl ⟨by rw [FinProcess.toProcess_outputs]; decide,
+        by rw [FinProcess.toProcess_inputs]; decide⟩,
+        (FinProcess.toProcess_tr_iff _ _ _ _ _).mpr (by decide),
+        (FinProcess.toProcess_tr_iff _ _ _ _ _).mpr (by decide)⟩
+    | 1 =>
+      right; right
+      refine ⟨1, rfl, Or.inr ⟨by rw [FinProcess.toProcess_outputs]; decide,
+        by rw [FinProcess.toProcess_inputs]; decide⟩,
+        (FinProcess.toProcess_tr_iff _ _ _ _ _).mpr (by decide),
+        (FinProcess.toProcess_tr_iff _ _ _ _ _).mpr (by decide)⟩
+    | _ + 2 =>
+      left
+      refine ⟨(FinProcess.toProcess_tr_iff _ _ _ _ _).mpr ?_, rfl, fun _ h => by cases h⟩
+      change (2, none, 2) ∈ exFinProto.transitions
+      decide
+
+private theorem exFinBin_models_eventually1 (hP : exFinProto.WellFormed)
+    (hQ : exFinChan.WellFormed)
+    (hPO : Disjoint (exFinProto.toProcess hP).outputs (exFinChan.toProcess hQ).outputs)
+    (hPAP : Disjoint (exFinProto.toProcess hP).ap (exFinChan.toProcess hQ).ap) :
+    ((exFinProto.toProcess hP).compose (exFinChan.toProcess hQ) hPO hPAP).Models
+      (LTLFormula.eventually (.atom 1)) := by
+  rw [Process.models_iff]
+  intro ss αs hrun
+  have hs0 : ss 0 = (⟨0, by decide⟩, ⟨0, by decide⟩) := by
+    rw [hrun.init_eq, Process.compose_init]
+    apply Prod.ext <;> apply Fin.ext <;> dsimp only <;> rw [FinProcess.toProcess_init] <;> rfl
+  have hs1 : (ss 1).1.val = 1 ∧ (ss 1).2.val = 1 := by
+    have htr0 := hrun.tr 0
+    rw [hs0, Process.compose_tr_iff, Process.composeTr_iff] at htr0
+    rcases htr0 with ⟨hp, _, hnot⟩ | ⟨hq, _, hnot⟩ | ⟨a, _, _, hp, hq⟩
+    · rw [FinProcess.toProcess_tr_iff] at hp
+      simp only [exFinProto, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hp
+      rcases hp with ⟨_, hα, _⟩ | ⟨h1, _, _⟩ | ⟨h2, _, _⟩
+      · have hm : (0 : ℕ) ∈ (exFinChan.toProcess hQ).inputs := by
+          rw [FinProcess.toProcess_inputs]; decide
+        exact absurd hm (hnot 0 hα ∘ Or.inl)
+      · exact absurd h1 (by decide)
+      · exact absurd h2 (by decide)
+    · rw [FinProcess.toProcess_tr_iff] at hq
+      simp only [exFinChan, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hq
+      rcases hq with ⟨_, hα, _⟩ | ⟨h1, _, _⟩
+      · have hm : (0 : ℕ) ∈ (exFinProto.toProcess hP).outputs := by
+          rw [FinProcess.toProcess_outputs]; decide
+        exact absurd hm (hnot 0 hα ∘ Or.inr)
+      · exact absurd h1 (by decide)
+    · rw [FinProcess.toProcess_tr_iff] at hp hq
+      simp only [exFinProto, List.mem_cons, Prod.mk.injEq, Option.some.injEq,
+        List.not_mem_nil, or_false] at hp
+      simp only [exFinChan, List.mem_cons, Prod.mk.injEq, Option.some.injEq,
+        List.not_mem_nil, or_false] at hq
+      rcases hp with ⟨_, rfl, hp1⟩ | ⟨h1, _⟩ | ⟨h2, _⟩
+      · rcases hq with ⟨_, _, hq1⟩ | ⟨h1, _⟩
+        · exact ⟨hp1, hq1⟩
+        · exact absurd h1 (by decide)
+      · exact absurd h1 (by decide)
+      · exact absurd h2 (by decide)
+  have hs2 : (ss 2).1.val = 2 := by
+    have htr1 := hrun.tr 1
+    have hs1' : ss 1 = (⟨1, by decide⟩, ⟨1, by decide⟩) :=
+      Prod.ext (Fin.ext hs1.1) (Fin.ext hs1.2)
+    rw [hs1', Process.compose_tr_iff, Process.composeTr_iff] at htr1
+    rcases htr1 with ⟨hp, _, hnot⟩ | ⟨hq, _, hnot⟩ | ⟨a, _, _, hp, _⟩
+    · rw [FinProcess.toProcess_tr_iff] at hp
+      simp only [exFinProto, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hp
+      rcases hp with ⟨h0, _, _⟩ | ⟨_, hα, _⟩ | ⟨h2, _, _⟩
+      · exact absurd h0 (by decide)
+      · have hm : (1 : ℕ) ∈ (exFinChan.toProcess hQ).outputs := by
+          rw [FinProcess.toProcess_outputs]; decide
+        exact absurd hm (hnot 1 hα ∘ Or.inr)
+      · exact absurd h2 (by decide)
+    · rw [FinProcess.toProcess_tr_iff] at hq
+      simp only [exFinChan, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hq
+      rcases hq with ⟨h0, _, _⟩ | ⟨_, hα, _⟩
+      · exact absurd h0 (by decide)
+      · have hm : (1 : ℕ) ∈ (exFinProto.toProcess hP).inputs := by
+          rw [FinProcess.toProcess_inputs]; decide
+        exact absurd hm (hnot 1 hα ∘ Or.inl)
+    · rw [FinProcess.toProcess_tr_iff] at hp
+      simp only [exFinProto, List.mem_cons, Prod.mk.injEq, Option.some.injEq,
+        List.not_mem_nil, or_false] at hp
+      rcases hp with ⟨h0, _⟩ | ⟨_, _, hp2⟩ | ⟨h2, _⟩
+      · exact absurd h0 (by decide)
+      · exact hp2
+      · exact absurd h2 (by decide)
+  rw [LTLFormula.modelsWord_iff]
+  rw [LTLFormula.sat_eventually_iff]
+  refine ⟨2, Nat.zero_le 2, ?_⟩
+  rw [LTLFormula.sat_atom_iff, Process.labelTrace_apply, Process.compose_label]
+  left
+  rw [FinProcess.toProcess_label, Set.mem_ofPred_eq]
+  have hs2f : (ss 2).1 = ⟨2, by decide⟩ := Fin.ext hs2
+  rw [hs2f]
+  decide
+
+private theorem exFinBin_models_always0 (hP : exFinProto.WellFormed) (hQ : exFinChan.WellFormed)
+    (hPO : Disjoint (exFinProto.toProcess hP).outputs (exFinChan.toProcess hQ).outputs)
+    (hPAP : Disjoint (exFinProto.toProcess hP).ap (exFinChan.toProcess hQ).ap) :
+    ((exFinProto.toProcess hP).compose (exFinChan.toProcess hQ) hPO hPAP).Models
+      (LTLFormula.always (.atom 0)) := by
+  rw [Process.models_iff]
+  intro ss αs _
+  rw [LTLFormula.modelsWord_iff]
+  rw [LTLFormula.sat_always_iff]
+  intro k _
+  rw [LTLFormula.sat_atom_iff, Process.labelTrace_apply, Process.compose_label]
+  left
+  rw [FinProcess.toProcess_label, Set.mem_ofPred_eq]
+  rcases (ss k).1 with ⟨v, hv⟩
+  match v, hv with
+  | 0, _ => simp [exFinProto]
+  | 1, _ => simp [exFinProto]
+  | 2, _ => simp [exFinProto]
+  | _ + 3, hv => simp [exFinProto] at hv
+
+/-- Concrete YES instance of `RExistsASP`: clean `exFinProto ∥ exFinChan ⊨ F (atom 1)` with an
+infinite run, whereas `exFinProto ∥ Daisy(exFinChan) ⊭ F (atom 1)`. -/
 @[expose] def exRExistsASPYes : RExistsASPInstance where
   proto := exFinProto
   envs := [exFinChan]
   formula := LTLFormula.eventually (.atom 1)
 
-/-- Concrete NO instance of `RExistsASP`: every state of `exFinProto` satisfies `atom 0`, so even
+/-- Concrete NO instance of `RExistsASP`: clean `exFinProto ∥ exFinChan ⊨ G (atom 0)` with an
+infinite run, and every state of `exFinProto` satisfies `atom 0`, so even
 `exFinProto ∥ Daisy(exFinChan) ⊨ G (atom 0)`. -/
 @[expose] def exRExistsASPNo : RExistsASPInstance where
   proto := exFinProto
   envs := [exFinChan]
   formula := LTLFormula.always (.atom 0)
 
-/-- `exRExistsASPYes` is well-formed and belongs to `RExistsASP`. -/
+/-- `exRExistsASPYes` satisfies all semantic obligations of `def:threat` (`IsThreatModel`) and
+belongs to `RExistsASP`. -/
 theorem exRExistsASPYes_mem : exRExistsASPYes ∈ RExistsASP := by
   have hWF : exRExistsASPYes.WellFormed :=
     (RExistsASPInstance.checkWellFormed_eq_true_iff exRExistsASPYes).mp (by decide)
-  refine ⟨hWF, ?_⟩
+  have hP : exFinProto.WellFormed := hWF.proto_wf
+  have hQ : exFinChan.WellFormed := hWF.env_wf ⟨0, by decide⟩
+  have hclean : (exRExistsASPYes.cleanSystem hWF).Models exRExistsASPYes.formula := by
+    rw [RExistsASPInstance.cleanSystem_eq]
+    rw [composeFin_singleton_models_iff' (exRExistsASPYes.proto.toProcess hWF.proto_wf)
+      (exRExistsASPYes.envs.length - 1 + 1) rfl]
+    change ((exFinProto.toProcess hP).compose (exFinChan.toProcess hQ) _ _).Models
+      (LTLFormula.eventually (.atom 1))
+    exact exFinBin_models_eventually1 hP hQ _ _
+  have hnontriv : (exRExistsASPYes.cleanSystem hWF).HasInfiniteRun := by
+    rw [RExistsASPInstance.cleanSystem_eq]
+    rw [composeFin_singleton_hasInfiniteRun_iff' (exRExistsASPYes.proto.toProcess hWF.proto_wf)
+      (exRExistsASPYes.envs.length - 1 + 1) rfl]
+    change ((exFinProto.toProcess hP).compose (exFinChan.toProcess hQ) _ _).HasInfiniteRun
+    rw [Process.hasInfiniteRun_iff]
+    exact ⟨_, _, exFinBin_run hP hQ _ _⟩
+  refine ⟨hWF, hclean, hnontriv, ?_⟩
   rw [← models_composeDaisies_iff_daisySystem exRExistsASPYes hWF, Process.models_iff]
   push Not
   let ss : ωSequence
@@ -785,9 +1012,32 @@ theorem exRExistsASPYes_mem : exRExistsASPYes ∈ RExistsASP := by
       change (1 : ℕ) ∉ ([0] : List ℕ)
       decide
 
-/-- `exRExistsASPNo` is well-formed and does NOT belong to `RExistsASP`. -/
+/-- `exRExistsASPNo` satisfies the threat-model promise (`IsThreatModel`), showing its exclusion
+from `RExistsASP` is due genuinely to absence of an attack rather than premise failure. -/
+theorem exRExistsASPNo_isThreatModel : exRExistsASPNo.IsThreatModel := by
+  have hWF : exRExistsASPNo.WellFormed :=
+    (RExistsASPInstance.checkWellFormed_eq_true_iff exRExistsASPNo).mp (by decide)
+  have hP : exFinProto.WellFormed := hWF.proto_wf
+  have hQ : exFinChan.WellFormed := hWF.env_wf ⟨0, by decide⟩
+  have hclean : (exRExistsASPNo.cleanSystem hWF).Models exRExistsASPNo.formula := by
+    rw [RExistsASPInstance.cleanSystem_eq]
+    rw [composeFin_singleton_models_iff' (exRExistsASPNo.proto.toProcess hWF.proto_wf)
+      (exRExistsASPNo.envs.length - 1 + 1) rfl]
+    change ((exFinProto.toProcess hP).compose (exFinChan.toProcess hQ) _ _).Models
+      (LTLFormula.always (.atom 0))
+    exact exFinBin_models_always0 hP hQ _ _
+  have hnontriv : (exRExistsASPNo.cleanSystem hWF).HasInfiniteRun := by
+    rw [RExistsASPInstance.cleanSystem_eq]
+    rw [composeFin_singleton_hasInfiniteRun_iff' (exRExistsASPNo.proto.toProcess hWF.proto_wf)
+      (exRExistsASPNo.envs.length - 1 + 1) rfl]
+    change ((exFinProto.toProcess hP).compose (exFinChan.toProcess hQ) _ _).HasInfiniteRun
+    rw [Process.hasInfiniteRun_iff]
+    exact ⟨_, _, exFinBin_run hP hQ _ _⟩
+  exact ⟨hWF, hclean, hnontriv⟩
+
+/-- `exRExistsASPNo` satisfies `IsThreatModel` yet does NOT belong to `RExistsASP`. -/
 theorem exRExistsASPNo_notMem : exRExistsASPNo ∉ RExistsASP := by
-  rintro ⟨hWF, hnot⟩
+  rintro ⟨hWF, _, _, hnot⟩
   apply hnot
   rw [← models_composeDaisies_iff_daisySystem exRExistsASPNo hWF, Process.models_iff]
   intro ss αs _
@@ -804,86 +1054,66 @@ theorem exRExistsASPNo_notMem : exRExistsASPNo ∉ RExistsASP := by
   | 2, _ => simp [composeDaisies_labels, exRExistsASPNo, exFinProto]
   | _ + 3, hv => simp [composeDaisies_labels, exRExistsASPNo, exFinProto] at hv
 
-/-- Concrete YES instance of `TofuModelCheckValid`: `(exFinProto, exFinChan, G (atom 0))`. -/
-@[expose] def exTofuMCYes : TofuMCInstance where
+/-- Concrete YES instance of `TofuBinaryModelCheckValid`: `(exFinProto, exFinChan, G (atom 0))`. -/
+@[expose] def exTofuBinaryMCYes : TofuBinaryMCInstance where
   proto := exFinProto
   gadget := exFinChan
   formula := LTLFormula.always (.atom 0)
 
-/-- Concrete NO instance of `TofuModelCheckValid`: `(exFinProto, exFinChan, G (atom 1))`
-(fails at the initial state `0`, where `atom 1` is false). -/
-@[expose] def exTofuMCNo : TofuMCInstance where
+/-- Concrete NO instance of `TofuBinaryModelCheckValid`:
+`(exFinProto, exFinChan, G (atom 1))` (fails at the initial state `0`). -/
+@[expose] def exTofuBinaryMCNo : TofuBinaryMCInstance where
   proto := exFinProto
   gadget := exFinChan
   formula := LTLFormula.always (.atom 1)
 
-/-- `exTofuMCYes` belongs to `TofuModelCheckValid`. -/
-theorem exTofuMCYes_mem : exTofuMCYes ∈ TofuModelCheckValid := by
-  have hWF : exTofuMCYes.WellFormed :=
-    (TofuMCInstance.checkWellFormed_eq_true_iff exTofuMCYes).mp (by decide)
-  rw [mem_tofuModelCheckValid_iff]
-  refine ⟨hWF, ?_⟩
-  rw [Process.models_iff]
-  intro ss αs _
-  rw [LTLFormula.modelsWord_iff]
-  change LTLFormula.Sat _ 0 (LTLFormula.always (.atom 0))
-  rw [LTLFormula.sat_always_iff]
-  intro k _
-  rw [LTLFormula.sat_atom_iff, Process.labelTrace_apply, Process.compose_label]
-  left
-  rw [FinProcess.toProcess_label, Set.mem_ofPred_eq]
-  rcases (ss k).1 with ⟨v, hv⟩
-  match v, hv with
-  | 0, _ => simp [exTofuMCYes, exFinProto]
-  | 1, _ => simp [exTofuMCYes, exFinProto]
-  | 2, _ => simp [exTofuMCYes, exFinProto]
-  | _ + 3, hv => simp [exTofuMCYes, exFinProto] at hv
+/-- Concrete singleton YES instance of `TofuModelCheckValid`. -/
+@[expose] def exTofuMCYes : TofuMCInstance where
+  proto := exFinProto
+  gadgets := [exFinChan]
+  formula := LTLFormula.always (.atom 0)
 
-/-- `exTofuMCNo` does NOT belong to `TofuModelCheckValid`. -/
-theorem exTofuMCNo_notMem : exTofuMCNo ∉ TofuModelCheckValid := by
-  rw [mem_tofuModelCheckValid_iff]
+/-- Concrete singleton NO instance of `TofuModelCheckValid`. -/
+@[expose] def exTofuMCNo : TofuMCInstance where
+  proto := exFinProto
+  gadgets := [exFinChan]
+  formula := LTLFormula.always (.atom 1)
+
+/-- Concrete 2-gadget YES instance of `TofuModelCheckValid`:
+`(exFinProto, [exFinChan, exFinChan2], G (atom 0))`. -/
+@[expose] def exTofuMultiMCYes : TofuMCInstance where
+  proto := exFinProto
+  gadgets := [exFinChan, exFinChan2]
+  formula := LTLFormula.always (.atom 0)
+
+/-- Concrete 2-gadget NO instance of `TofuModelCheckValid`:
+`(exFinProto, [exFinChan, exFinChan2], G (atom 1))`. -/
+@[expose] def exTofuMultiMCNo : TofuMCInstance where
+  proto := exFinProto
+  gadgets := [exFinChan, exFinChan2]
+  formula := LTLFormula.always (.atom 1)
+
+/-- `exTofuBinaryMCYes` belongs to `TofuBinaryModelCheckValid`. -/
+theorem exTofuBinaryMCYes_mem : exTofuBinaryMCYes ∈ TofuBinaryModelCheckValid := by
+  have hWF : exTofuBinaryMCYes.WellFormed :=
+    (TofuBinaryMCInstance.checkWellFormed_eq_true_iff exTofuBinaryMCYes).mp (by decide)
+  rw [mem_tofuBinaryModelCheckValid_iff]
+  exact ⟨hWF, exFinBin_models_always0 hWF.proto_wf hWF.gadget_wf _ _⟩
+
+/-- `exTofuBinaryMCNo` does NOT belong to `TofuBinaryModelCheckValid`. -/
+theorem exTofuBinaryMCNo_notMem : exTofuBinaryMCNo ∉ TofuBinaryModelCheckValid := by
+  rw [mem_tofuBinaryModelCheckValid_iff]
   rintro ⟨hWF, hmod⟩
+  have hP : exFinProto.WellFormed := hWF.proto_wf
+  have hQ : exFinChan.WellFormed := hWF.gadget_wf
+  have hPO : Disjoint (exFinProto.toProcess hP).outputs (exFinChan.toProcess hQ).outputs :=
+    TofuBinaryMCInstance.disjoint_outputs hWF
+  have hPAP : Disjoint (exFinProto.toProcess hP).ap (exFinChan.toProcess hQ).ap :=
+    TofuBinaryMCInstance.disjoint_ap hWF
+  change ((exFinProto.toProcess hP).compose (exFinChan.toProcess hQ) hPO hPAP).Models
+    (LTLFormula.always (.atom 1)) at hmod
   rw [Process.models_iff] at hmod
-  let ss : ωSequence (Fin exTofuMCNo.proto.labels.length × Fin exTofuMCNo.gadget.labels.length) :=
-    ⟨fun k => match k with
-      | 0 => (⟨0, by decide⟩, ⟨0, by decide⟩)
-      | 1 => (⟨1, by decide⟩, ⟨1, by decide⟩)
-      | _ + 2 => (⟨2, by decide⟩, ⟨0, by decide⟩)⟩
-  let αs : ωSequence (Option ℕ) :=
-    ⟨fun k => match k with | 0 => some 0 | 1 => some 1 | _ + 2 => none⟩
-  have hrun :
-      ((exTofuMCNo.proto.toProcess hWF.proto_wf).compose
-        (exTofuMCNo.gadget.toProcess hWF.gadget_wf)
-        (TofuMCInstance.disjoint_outputs hWF) (TofuMCInstance.disjoint_ap hWF)).Run ss αs := by
-    refine Process.Run.mk ?_ fun k => ?_
-    · rw [Process.compose_init]
-      refine Prod.ext ?_ ?_
-      · change (⟨0, by decide⟩ : Fin exTofuMCNo.proto.labels.length) =
-          (exTofuMCNo.proto.toProcess hWF.proto_wf).init
-        apply Fin.ext; rw [FinProcess.toProcess_init]; rfl
-      · change (⟨0, by decide⟩ : Fin exTofuMCNo.gadget.labels.length) =
-          (exTofuMCNo.gadget.toProcess hWF.gadget_wf).init
-        apply Fin.ext; rw [FinProcess.toProcess_init]; rfl
-    · rw [Process.compose_tr_iff, Process.composeTr_iff]
-      match k with
-      | 0 =>
-        right; right
-        refine ⟨0, rfl, Or.inl ⟨by rw [FinProcess.toProcess_outputs]; decide,
-          by rw [FinProcess.toProcess_inputs]; decide⟩,
-          (FinProcess.toProcess_tr_iff _ _ _ _ _).mpr (by decide),
-          (FinProcess.toProcess_tr_iff _ _ _ _ _).mpr (by decide)⟩
-      | 1 =>
-        right; right
-        refine ⟨1, rfl, Or.inr ⟨by rw [FinProcess.toProcess_outputs]; decide,
-          by rw [FinProcess.toProcess_inputs]; decide⟩,
-          (FinProcess.toProcess_tr_iff _ _ _ _ _).mpr (by decide),
-          (FinProcess.toProcess_tr_iff _ _ _ _ _).mpr (by decide)⟩
-      | _ + 2 =>
-        left
-        refine ⟨(FinProcess.toProcess_tr_iff _ _ _ _ _).mpr ?_, rfl, fun _ h => by cases h⟩
-        change (2, none, 2) ∈ exFinProto.transitions
-        decide
-  have hsat := hmod ss αs hrun
+  have hsat := hmod _ _ (exFinBin_run hP hQ hPO hPAP)
   rw [LTLFormula.modelsWord_iff] at hsat
   change LTLFormula.Sat _ 0 (LTLFormula.always (.atom 1)) at hsat
   rw [LTLFormula.sat_always_iff] at hsat
@@ -896,5 +1126,194 @@ theorem exTofuMCNo_notMem : exTofuMCNo ∉ TofuModelCheckValid := by
   · rw [FinProcess.toProcess_label] at hg
     change (1 : ℕ) ∈ ([] : List ℕ) at hg
     exact absurd hg (by decide)
+
+/-- `exTofuMCYes` belongs to `TofuModelCheckValid`. -/
+theorem exTofuMCYes_mem : exTofuMCYes ∈ TofuModelCheckValid :=
+  (tofuModelCheck_singleton_iff_binary exTofuBinaryMCYes).mpr exTofuBinaryMCYes_mem
+
+/-- `exTofuMCNo` does NOT belong to `TofuModelCheckValid`. -/
+theorem exTofuMCNo_notMem : exTofuMCNo ∉ TofuModelCheckValid := by
+  rw [show exTofuMCNo = ⟨exTofuBinaryMCNo.proto, [exTofuBinaryMCNo.gadget],
+    exTofuBinaryMCNo.formula⟩ from rfl]
+  rw [tofuModelCheck_singleton_iff_binary]
+  exact exTofuBinaryMCNo_notMem
+
+private theorem composeFin_two_eq {PropVar Act : Type*} {S_P : Type}
+    {S_Q : Fin 2 → Type} (P : Process PropVar Act S_P)
+    (Q : ∀ i : Fin 2, Process PropVar Act (S_Q i))
+    (hPO : ∀ i : Fin 2, Disjoint P.outputs (Q i).outputs)
+    (hQQO : Pairwise fun i j : Fin 2 => Disjoint (Q i).outputs (Q j).outputs)
+    (hPAP : ∀ i : Fin 2, Disjoint P.ap (Q i).ap)
+    (hQQAP : Pairwise fun i j : Fin 2 => Disjoint (Q i).ap (Q j).ap) :
+    composeFin P Q hPO hQQO hPAP hQQAP =
+      (P.compose (Q 0) (hPO 0) (hPAP 0)).compose (Q 1)
+        (by rw [Process.compose_outputs, Set.disjoint_union_left]
+            exact ⟨hPO 1, hQQO (by decide)⟩)
+        (by rw [Process.compose_ap, Set.disjoint_union_left]
+            exact ⟨hPAP 1, hQQAP (by decide)⟩) := by
+  have h1 := composeFin_singleton_eq' P (fun i : Fin 1 => Q i.castSucc)
+    (fun i => hPO i.castSucc)
+    (fun _ _ hij => hQQO ((Fin.castSucc_injective 1).ne hij))
+    (fun i => hPAP i.castSucc)
+    (fun _ _ hij => hQQAP ((Fin.castSucc_injective 1).ne hij))
+  have hO1 : Disjoint
+      (composeFin P (fun i : Fin 1 => Q i.castSucc)
+        (fun i => hPO i.castSucc)
+        (fun _ _ hij => hQQO ((Fin.castSucc_injective 1).ne hij))
+        (fun i => hPAP i.castSucc)
+        (fun _ _ hij => hQQAP ((Fin.castSucc_injective 1).ne hij))).outputs
+      (Q (Fin.last 1)).outputs := by
+    rw [h1, Process.compose_outputs, Set.disjoint_union_left]
+    exact ⟨hPO 1, hQQO (by decide)⟩
+  have hAP1 : Disjoint
+      (composeFin P (fun i : Fin 1 => Q i.castSucc)
+        (fun i => hPO i.castSucc)
+        (fun _ _ hij => hQQO ((Fin.castSucc_injective 1).ne hij))
+        (fun i => hPAP i.castSucc)
+        (fun _ _ hij => hQQAP ((Fin.castSucc_injective 1).ne hij))).ap
+      (Q (Fin.last 1)).ap := by
+    rw [h1, Process.compose_ap, Set.disjoint_union_left]
+    exact ⟨hPAP 1, hQQAP (by decide)⟩
+  rw [composeFin_succ P Q hPO hQQO hPAP hQQAP hO1 hAP1]
+  congr 1
+
+private theorem composeFin_two_models_iff {PropVar Act S_P : Type}
+    (P : Process PropVar Act S_P) (n : ℕ) (hn : n = 2)
+    (S_Q : Fin n → Type) (Q : ∀ i : Fin n, Process PropVar Act (S_Q i))
+    (hPO : ∀ i, Disjoint P.outputs (Q i).outputs)
+    (hQQO : Pairwise fun i j ↦ Disjoint (Q i).outputs (Q j).outputs)
+    (hPAP : ∀ i, Disjoint P.ap (Q i).ap)
+    (hQQAP : Pairwise fun i j ↦ Disjoint (Q i).ap (Q j).ap)
+    (φ : LTLFormula PropVar) :
+    (composeFin P Q hPO hQQO hPAP hQQAP).Models φ ↔
+      ((P.compose (Q (Fin.cast hn.symm 0)) (hPO _) (hPAP _)).compose
+        (Q (Fin.cast hn.symm 1))
+        (by rw [Process.compose_outputs, Set.disjoint_union_left]
+            exact ⟨hPO _, hQQO (by
+              intro h; exact absurd (congrArg Fin.val h) (by simp))⟩)
+        (by rw [Process.compose_ap, Set.disjoint_union_left]
+            exact ⟨hPAP _, hQQAP (by
+              intro h; exact absurd (congrArg Fin.val h) (by simp))⟩)).Models
+        φ := by
+  subst hn
+  rw [composeFin_two_eq]
+  rfl
+
+/-- `exTofuMultiMCYes` belongs to `TofuModelCheckValid`. -/
+theorem exTofuMultiMCYes_mem : exTofuMultiMCYes ∈ TofuModelCheckValid := by
+  have hWF : exTofuMultiMCYes.WellFormed :=
+    (TofuMCInstance.checkWellFormed_eq_true_iff exTofuMultiMCYes).mp (by decide)
+  have hWFc : exTofuMultiMCYes.toCompMC.WellFormed := hWF
+  rw [mem_tofuModelCheckValid_iff]
+  refine ⟨hWF, ?_⟩
+  rw [TofuMCInstance.system_eq]
+  change (exTofuMultiMCYes.toCompMC.system hWFc).Models exTofuMultiMCYes.formula
+  rw [CompMCInstance.system_eq]
+  rw [composeFin_two_models_iff (exTofuMultiMCYes.toCompMC.proto.toProcess hWFc.proto_wf)
+    exTofuMultiMCYes.toCompMC.comps.length rfl]
+  rw [Process.models_iff]
+  intro ss αs _
+  rw [LTLFormula.modelsWord_iff]
+  change LTLFormula.Sat _ 0 (LTLFormula.always (.atom 0))
+  rw [LTLFormula.sat_always_iff]
+  intro k _
+  rw [LTLFormula.sat_atom_iff, Process.labelTrace_apply, Process.compose_label]
+  left
+  rw [Process.compose_label]
+  left
+  rw [FinProcess.toProcess_label, Set.mem_ofPred_eq]
+  rcases (ss k).1.1 with ⟨v, hv⟩
+  match v, hv with
+  | 0, _ => change (0 : ℕ) ∈ ([0] : List ℕ); decide
+  | 1, _ => change (0 : ℕ) ∈ ([0] : List ℕ); decide
+  | 2, _ => change (0 : ℕ) ∈ ([0, 1] : List ℕ); decide
+  | _ + 3, hv =>
+    change _ + 3 < 3 at hv
+    omega
+
+/-- `exTofuMultiMCNo` does NOT belong to `TofuModelCheckValid`. -/
+theorem exTofuMultiMCNo_notMem : exTofuMultiMCNo ∉ TofuModelCheckValid := by
+  rw [mem_tofuModelCheckValid_iff]
+  rintro ⟨hWF, hmod⟩
+  have hWFc : exTofuMultiMCNo.toCompMC.WellFormed := hWF
+  rw [TofuMCInstance.system_eq] at hmod
+  change (exTofuMultiMCNo.toCompMC.system hWFc).Models exTofuMultiMCNo.formula at hmod
+  rw [CompMCInstance.system_eq] at hmod
+  rw [composeFin_two_models_iff (exTofuMultiMCNo.toCompMC.proto.toProcess hWFc.proto_wf)
+    exTofuMultiMCNo.toCompMC.comps.length rfl] at hmod
+  have hP : exFinProto.WellFormed := hWFc.proto_wf
+  have hQ0 : exFinChan.WellFormed := hWFc.comp_wf ⟨0, by decide⟩
+  have hQ1 : exFinChan2.WellFormed := hWFc.comp_wf ⟨1, by decide⟩
+  have hPO0 : Disjoint (exFinProto.toProcess hP).outputs (exFinChan.toProcess hQ0).outputs :=
+    CompMCInstance.disjoint_proto_comp hWFc ⟨0, by decide⟩
+  have hPAP0 : Disjoint (exFinProto.toProcess hP).ap (exFinChan.toProcess hQ0).ap :=
+    CompMCInstance.disjoint_proto_comp_ap hWFc ⟨0, by decide⟩
+  have hPO1 : Disjoint ((exFinProto.toProcess hP).compose
+      (exFinChan.toProcess hQ0) hPO0 hPAP0).outputs (exFinChan2.toProcess hQ1).outputs := by
+    rw [Process.compose_outputs, Set.disjoint_union_left]
+    exact ⟨CompMCInstance.disjoint_proto_comp hWFc ⟨1, by decide⟩,
+      @CompMCInstance.pairwise_disjoint_comp _ hWFc ⟨0, by decide⟩ ⟨1, by decide⟩ (by decide)⟩
+  have hPAP1 : Disjoint ((exFinProto.toProcess hP).compose
+      (exFinChan.toProcess hQ0) hPO0 hPAP0).ap (exFinChan2.toProcess hQ1).ap := by
+    rw [Process.compose_ap, Set.disjoint_union_left]
+    exact ⟨CompMCInstance.disjoint_proto_comp_ap hWFc ⟨1, by decide⟩,
+      @CompMCInstance.pairwise_disjoint_comp_ap _ hWFc ⟨0, by decide⟩ ⟨1, by decide⟩ (by decide)⟩
+  change (((exFinProto.toProcess hP).compose (exFinChan.toProcess hQ0) hPO0 hPAP0).compose
+    (exFinChan2.toProcess hQ1) hPO1 hPAP1).Models (LTLFormula.always (.atom 1)) at hmod
+  have hbin := exFinBin_run hP hQ0 hPO0 hPAP0
+  let ssBin : ωSequence (Fin exFinProto.labels.length × Fin exFinChan.labels.length) :=
+    ⟨fun k => match k with
+      | 0 => (⟨0, by decide⟩, ⟨0, by decide⟩)
+      | 1 => (⟨1, by decide⟩, ⟨1, by decide⟩)
+      | _ + 2 => (⟨2, by decide⟩, ⟨0, by decide⟩)⟩
+  let αsBin : ωSequence (Option ℕ) :=
+    ⟨fun k => match k with | 0 => some 0 | 1 => some 1 | _ + 2 => none⟩
+  let s1 : Fin exFinChan2.labels.length := ⟨0, by decide⟩
+  let ss : ωSequence ((Fin exFinProto.labels.length × Fin exFinChan.labels.length) ×
+      Fin exFinChan2.labels.length) := ⟨fun k => (ssBin k, s1)⟩
+  have hrun : (((exFinProto.toProcess hP).compose
+      (exFinChan.toProcess hQ0) hPO0 hPAP0).compose
+      (exFinChan2.toProcess hQ1) hPO1 hPAP1).Run ss αsBin := by
+    refine Process.Run.mk ?_ fun k => ?_
+    · rw [Process.compose_init]
+      refine Prod.ext hbin.init_eq ?_
+      apply Fin.ext; rw [FinProcess.toProcess_init]; rfl
+    · rw [Process.compose_tr_iff, Process.composeTr_iff]
+      left
+      refine ⟨hbin.tr k, rfl, fun a ha => ?_⟩
+      rintro (haIn | haOut)
+      · rw [FinProcess.toProcess_inputs] at haIn
+        match k with
+        | 0 => change (some 0 : Option ℕ) = some a at ha; cases ha
+               change (0 : ℕ) ∈ ([2] : List ℕ) at haIn; exact absurd haIn (by decide)
+        | 1 => change (some 1 : Option ℕ) = some a at ha; cases ha
+               change (1 : ℕ) ∈ ([2] : List ℕ) at haIn; exact absurd haIn (by decide)
+        | k + 2 => change (none : Option ℕ) = some a at ha; cases ha
+      · rw [FinProcess.toProcess_outputs] at haOut
+        match k with
+        | 0 => change (some 0 : Option ℕ) = some a at ha; cases ha
+               change (0 : ℕ) ∈ ([3] : List ℕ) at haOut; exact absurd haOut (by decide)
+        | 1 => change (some 1 : Option ℕ) = some a at ha; cases ha
+               change (1 : ℕ) ∈ ([3] : List ℕ) at haOut; exact absurd haOut (by decide)
+        | k + 2 => change (none : Option ℕ) = some a at ha; cases ha
+  rw [Process.models_iff] at hmod
+  have hsat := hmod ss αsBin hrun
+  rw [LTLFormula.modelsWord_iff] at hsat
+  change LTLFormula.Sat _ 0 (LTLFormula.always (.atom 1)) at hsat
+  rw [LTLFormula.sat_always_iff] at hsat
+  have h0 := hsat 0 (Nat.le_refl 0)
+  rw [LTLFormula.sat_atom_iff, Process.labelTrace_apply, Process.compose_label] at h0
+  rcases h0 with hleft | hg1
+  · rw [Process.compose_label] at hleft
+    rcases hleft with hp | hg0
+    · rw [FinProcess.toProcess_label] at hp
+      change (1 : ℕ) ∈ ([0] : List ℕ) at hp
+      exact absurd hp (by decide)
+    · rw [FinProcess.toProcess_label] at hg0
+      change (1 : ℕ) ∈ ([] : List ℕ) at hg0
+      exact absurd hg0 (by decide)
+  · rw [FinProcess.toProcess_label] at hg1
+    change (1 : ℕ) ∈ ([] : List ℕ) at hg1
+    exact absurd hg1 (by decide)
 
 end Papers.arxiv_2605_01721

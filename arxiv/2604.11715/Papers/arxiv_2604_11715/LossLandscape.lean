@@ -13,7 +13,9 @@ module
 public import Papers.arxiv_2604_11715.EigenvalueGradient
 public import Papers.arxiv_2604_11715.KoopmanFormulation
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Loss Landscape Analysis: Symmetry, Periodicity, Aliasing, and Phase Alignment
@@ -25,11 +27,11 @@ landscape analysis*, lines 259–436) of Cho and Sowers (`arXiv:2604.11715v1`):
 1. **`β`-reflection symmetry for real-valued dictionaries (Section III, line 180; Section V.B,
    line 476)**: conjugation symmetry of `dictResidual` and `matC`, loss reflection symmetry
    `paramLoss G x t α (-β) (star a) = paramLoss G x t α β a`, evenness
-   `lambdaM G x t α (-β) = lambdaM G x t α β` for real-valued `G`, and Erratum 1
+   `lambdaM G x t α (-β) = lambdaM G x t α β` for real-valued `G`, and Formalization Note 1
    counterexamples showing that symmetry fails for complex-valued `G`.
 2. **Sampled observable values `φ_n`, cross-terms `ψ_n`, and trigonometric expansion (Section IV,
    lines 264–332)**: `samplePhi`, `samplePsi`, `samplePsiInterval`, general and regular-sampling
-   expansions, exact matrix expansion `koopmanLossMatrix_eq_expanded`, and Erratum 2
+   expansions, exact matrix expansion `koopmanLossMatrix_eq_expanded`, and Formalization Note 2
    counterexamples refuting `paperExpandedMatrixC` (`G^T` and `-2 Re(e^{λ Δt_n})`).
 3. **Proposition 2 and Nyquist–Shannon aliasing (Section IV,
    lines 262–335)**: `IsRegularSampling t δ`, `2π / δ`-periodicity of `dictResidual`, `matC`,
@@ -144,6 +146,7 @@ theorem lambdaM_neg_beta_of_real [NeZero M] (G : X → Fin M → ℂ) (x : Fin (
 
 /-- Complex dictionary on `EuclideanSpace ℝ (Fin 1)` with `G(0) = ![1]` and `G(1) = ![i]`,
 witnessing that `β`-reflection symmetry (`main.tex`, line 180) fails without real-valuedness. -/
+@[nolint defsWithUnderscore]
 noncomputable def complexSymmCounterexampleDict (p : EuclideanSpace ℝ (Fin 1)) : Fin 1 → ℂ :=
   ![((1 - p 0 : ℝ) : ℂ) + (p 0 : ℂ) * Complex.I]
 
@@ -154,6 +157,7 @@ lemma complexSymmCounterexampleDict_def (p : EuclideanSpace ℝ (Fin 1)) :
 
 /-- Sample trajectory `x₀ = (0)`, `x₁ = (1)` in `EuclideanSpace ℝ (Fin 1)` for
 `paramLoss_neg_beta_not_symmetric_complex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def complexSymmCounterexampleTraj : Fin 2 → EuclideanSpace ℝ (Fin 1) :=
   ![WithLp.toLp 2 ![0], WithLp.toLp 2 ![1]]
 
@@ -162,7 +166,7 @@ lemma complexSymmCounterexampleTraj_def :
     complexSymmCounterexampleTraj = ![WithLp.toLp 2 ![0], WithLp.toLp 2 ![1]] := by
   rfl
 
-/-- Standing-hypothesis admissibility check for the Erratum 1 and 2 counterexamples:
+/-- Standing-hypothesis admissibility check for the Formalization Note 1 and 2 counterexamples:
 `t = ![0, 1]` is strictly increasing, `complexSymmCounterexampleDict` and the real dictionary
 `![1 - p₀, p₀]` are both `ℂ`-linearly independent, and `complexSymmCounterexampleTraj` is sampled
 along a genuine globally Lipschitz autonomous flow on `EuclideanSpace ℝ (Fin 1)`. -/
@@ -225,7 +229,7 @@ theorem complexSymmCounterexample_admissible :
     · ext j; simp [complexSymmCounterexampleTraj_def, Φ]
     · ext j; simp [complexSymmCounterexampleTraj_def, Φ]
 
-/-- **Erratum 1 (`main.tex:180`, complex-dictionary counterexample for `paramLoss`)**:
+/-- **Formalization Note 1 (`main.tex:180`, complex-dictionary counterexample for `paramLoss`)**:
 when `G : ℝ^1 → ℂ^1` is complex-valued (`G(x₀) = ![1]`, `G(x₁) = ![i]`, `t = ![0, 1]`, `α = 0`,
 `β = π / 2`), reflecting `β ↦ -β` violates symmetry of `paramLoss` both at `a = ![1]` and
 after arbitrary unit-vector reparameterization `b` (including `star a`):
@@ -307,7 +311,7 @@ theorem paramLoss_neg_beta_not_symmetric_complex :
   rw [hpos_val, hneg_one]
   norm_num
 
-/-- **Erratum 1 (`main.tex:180`, complex-dictionary counterexample for `lambdaM`)**:
+/-- **Formalization Note 1 (`main.tex:180`, complex-dictionary counterexample for `lambdaM`)**:
 the reduced objective `λ_M(α, β)` also fails `β`-reflection symmetry for complex dictionaries:
 `λ_M(0, π / 2) = 0` while `λ_M(0, -(π / 2)) = 4`. -/
 theorem lambdaM_neg_beta_not_symmetric_complex :
@@ -341,6 +345,7 @@ theorem lambdaM_neg_beta_not_symmetric_complex :
 
 /-- Sampled dictionary observable `φ_k = a† G(x(t_k))` at sample index `k ∈ {0, …, N}`
 (Section IV, line 267). -/
+@[nolint defsWithUnderscore]
 def samplePhi (G : X → Fin M → ℂ) (x : Fin (N + 1) → X) (a : Fin M → ℂ)
     (k : Fin (N + 1)) : ℂ := dictObservable G a (x k)
 
@@ -357,6 +362,7 @@ lemma samplePhi_apply (G : X → Fin M → ℂ) (x : Fin (N + 1) → X) (a : Fin
 
 /-- Regular-sampling cross-term `ψ_n = e^{α δ} φ_n conj(φ_{n+1})` from Proposition 2
 (Section IV, line 268). -/
+@[nolint defsWithUnderscore]
 noncomputable def samplePsi (G : X → Fin M → ℂ) (x : Fin (N + 1) → X) (a : Fin M → ℂ)
     (α δ : ℝ) (n : Fin N) : ℂ :=
   (Real.exp (α * δ) : ℂ) * samplePhi G x a n.castSucc * star (samplePhi G x a n.succ)
@@ -376,6 +382,7 @@ lemma samplePsi_apply (G : X → Fin M → ℂ) (x : Fin (N + 1) → X) (a : Fin
 
 /-- General time-interval cross-term `ψ_n(Δt_n) = e^{α Δt_n} φ_n conj(φ_{n+1})` for arbitrary
 sampling intervals `Δt_n = t_{n+1} - t_n` (Section IV, lines 268 and 405). -/
+@[nolint defsWithUnderscore]
 noncomputable def samplePsiInterval (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
     (t : Fin (N + 1) → ℝ) (a : Fin M → ℂ) (α : ℝ) (n : Fin N) : ℂ :=
   (Real.exp (α * timeInterval t n) : ℂ) *
@@ -472,7 +479,7 @@ theorem paramLoss_eq_regular_expansion (G : X → Fin M → ℂ)
   rw [hcongr]; ring
 
 /-- Exact Hermitian expansion of `koopmanLossMatrix`, repairing the
-transpose and unsymmetrized real-part cross-term in `main.tex` lines 289–294 (Erratum 2):
+transpose and unsymmetrized real-part cross-term in `main.tex` lines 289–294 (Formalization Note 2):
 `C(λ) = (1 / N) ∑_n (G(x_{n+1}) G(x_{n+1})† + e^{2 Re(λ) Δt_n} G(x_n) G(x_n)† -
 (conj(e^{λ Δt_n}) G(x_{n+1}) G(x_n)† + e^{λ Δt_n} G(x_n) G(x_{n+1})†))`. -/
 theorem koopmanLossMatrix_eq_expanded (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
@@ -502,6 +509,7 @@ theorem koopmanLossMatrix_eq_expanded (G : X → Fin M → ℂ) (x : Fin (N + 1)
 /-- The literal expanded matrix formula written in the Section IV proof of Proposition 2
 (`main.tex`, lines 289–294), using transpose `G^T` instead of `G†` and a single unsymmetrized
 `-2 Re(e^{λ Δt_n}) G(x_{n+1}) G(x_n)^T` cross term. -/
+@[nolint defsWithUnderscore]
 noncomputable def paperExpandedMatrixC (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
     (t : Fin (N + 1) → ℝ) (lam : ℂ) : Matrix (Fin M) (Fin M) ℂ :=
   ((1 / (N : ℝ) : ℝ) : ℂ) •
@@ -536,7 +544,7 @@ lemma paperExpandedMatrixC_apply (G : X → Fin M → ℂ) (x : Fin (N + 1) → 
             (G (x n.succ) i * G (x n.castSucc) j)) := by
   simp [paperExpandedMatrixC_def, Matrix.sum_apply, Matrix.vecMulVec_apply, smul_eq_mul]
 
-/-- **Erratum 2 (`main.tex:289-294`, real-`G`, `M = 2, N = 1` counterexample)**:
+/-- **Formalization Note 2 (`main.tex:289-294`, real-`G`, `M = 2, N = 1` counterexample)**:
 even for real-valued `G` (`G(x₀) = ![1, 0]`, `G(x₁) = ![0, 1]`, `t = ![0, 1]`, `lam = 0`), the
 literal expansion `paperExpandedMatrixC` is non-Hermitian (`![![1, 0], ![-2, 1]]`) whereas
 `koopmanLossMatrix` is Hermitian (`![![1, -1], ![-1, 1]]`). -/
@@ -572,7 +580,7 @@ theorem koopmanLossMatrix_ne_paperExpandedMatrixC_real :
   rw [hC, hP] at hent
   norm_num at hent
 
-/-- **Erratum 2 (`main.tex:289-294`, complex-`G`, `M = 1, N = 1` counterexample)**:
+/-- **Formalization Note 2 (`main.tex:289-294`, complex-`G`, `M = 1, N = 1` counterexample)**:
 for complex `G` (`G(x₀) = ![1]`, `G(x₁) = ![i]`, `t = ![0, 1]`, `lam = 0`), the diagonal entry
 of `koopmanLossMatrix` is `2`, whereas `paperExpandedMatrixC` gives `-2 i ≠ 2`. -/
 theorem koopmanLossMatrix_ne_paperExpandedMatrixC_complex :
@@ -615,6 +623,7 @@ theorem koopmanLossMatrix_ne_paperExpandedMatrixC_complex :
 /-- A timestamp sequence `t : Fin (N + 1) → ℝ` exhibits **regular sampling** with step `δ` if
 `δ > 0` and `Δt_n = t_{n+1} - t_n = δ` for all `n ∈ {1, …, N}`
 (Proposition 2, Section IV, line 263). -/
+@[nolint defsWithUnderscore]
 def IsRegularSampling (t : Fin (N + 1) → ℝ) (δ : ℝ) : Prop :=
   0 < δ ∧ ∀ n : Fin N, timeInterval t n = δ
 
@@ -670,7 +679,7 @@ theorem matC_add_two_pi_div (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
     matC G x t α (β + 2 * Real.pi / δ) = matC G x t α β := by
   simp only [matC_def, koopmanLossMatrix_def, dictResidual_add_two_pi_div G x ht α β]
 
-/-- **Proposition 2** (`\label{prop:periodicity}`, Section IV, lines 262–277): under regular
+/-- **Proposition 2** (Section IV, `main.tex:262-277`): under regular
 sampling `Δt_n = δ > 0`, for every fixed `α` and `a`, the map `β ↦ L(α, β, a)` is periodic with
 period `2π / δ`. -/
 theorem paramLoss_periodic_beta (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
@@ -768,9 +777,10 @@ theorem exists_aliased_frequencies_in_band [NeZero M] (G : X → Fin M → ℂ)
 
 /-! ### 4. Partial Derivative Formulas and Phase Alignment (Section IV) -/
 
-/-- Closed-form partial derivative of `L(α, β, a)` with respect to `α` (`\label{eq:gradient}`,
-Section IV, lines 403–404):
+/-- Closed-form partial derivative of `L(α, β, a)` with respect to `α` (Eq. (8),
+`main.tex:401-404`):
 `(2 / N) ∑_{n=1}^N Δt_n e^{α Δt_n} (e^{α Δt_n} ‖φ_n‖^2 - Re(e^{i β Δt_n} φ_n conj(φ_{n+1})))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradAlphaFormula (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
     (t : Fin (N + 1) → ℝ) (a : Fin M → ℂ) (α β : ℝ) : ℝ :=
   (2 / (N : ℝ)) * ∑ n : Fin N,
@@ -789,9 +799,10 @@ lemma gradAlphaFormula_def (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
             samplePhi G x a n.castSucc * star (samplePhi G x a n.succ)).re) := by
   rfl
 
-/-- Closed-form partial derivative of `L(α, β, a)` with respect to `β` (`\label{eq:gradient}`,
-Section IV, line 405):
+/-- Closed-form partial derivative of `L(α, β, a)` with respect to `β` (Eq. (8),
+`main.tex:405`):
 `(2 / N) ∑_{n=1}^N Im(Δt_n ψ_n(Δt_n) e^{i β Δt_n})`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradBetaFormula (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
     (t : Fin (N + 1) → ℝ) (a : Fin M → ℂ) (α β : ℝ) : ℝ :=
   (2 / (N : ℝ)) * ∑ n : Fin N,
@@ -828,7 +839,7 @@ private lemma im_ofReal_mul_mul_exp_I (Δt β : ℝ) (z : ℂ) :
   simp only [Complex.mul_im, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
     hre, him, zero_mul, add_zero, sub_zero]; ring
 
-/-- Partial derivative of `paramLoss` with respect to `α` (`\label{eq:gradient}`, Section IV,
+/-- Partial derivative of `paramLoss` with respect to `α` (Eq. (8) (`main.tex:401-406`), Section IV,
 lines 403–404). -/
 theorem hasDerivAt_paramLoss_alpha (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
     (t : Fin (N + 1) → ℝ) (a : Fin M → ℂ) (α β : ℝ) :
@@ -889,7 +900,7 @@ theorem hasDerivAt_paramLoss_alpha (G : X → Fin M → ℂ) (x : Fin (N + 1) �
   convert hsum.const_mul (1 / (N : ℝ)) using 1
   rw [gradAlphaFormula_def, ← Finset.mul_sum]; ring
 
-/-- Partial derivative of `paramLoss` with respect to `β` (`\label{eq:gradient}`, Section IV,
+/-- Partial derivative of `paramLoss` with respect to `β` (Eq. (8) (`main.tex:401-406`), Section IV,
 line 405). -/
 theorem hasDerivAt_paramLoss_beta (G : X → Fin M → ℂ) (x : Fin (N + 1) → X)
     (t : Fin (N + 1) → ℝ) (a : Fin M → ℂ) (α β : ℝ) :
@@ -1235,7 +1246,7 @@ theorem phase_alignment_slope_nonneg (G : X → Fin M → ℂ)
   mul_nonneg (div_nonneg zero_le_two (Nat.cast_nonneg N))
     (Finset.sum_nonneg fun _ _ ↦ by positivity)
 
-/-- **Equation `\label{eq:gradient}` for `∂λ_M/∂α` via Proposition 1** (Section IV, lines 399–404):
+/-- **Eq. (8) (`main.tex:401-406`) for `∂λ_M/∂α` via Proposition 1** (Section IV, lines 399–404):
 when `λ_M(α₀, β₀)` is simple and `u₀` is an associated unit eigenvector of `C(α₀, β₀)` (for example
 `u₀ = uM G x t α₀ β₀`), `α ↦ λ_M(α, β₀)` has derivative `gradAlphaFormula G x t u₀ α₀ β₀` at
 `α₀`. -/
@@ -1265,7 +1276,7 @@ theorem hasDerivAt_lambdaM_eq_gradAlphaFormula [NeZero M] (G : X → Fin M → �
       (fun p ↦ isHermitian_matC G x t p.1 p.2) (fun i j ↦ differentiable_matC_apply G x t i j _)
       hsimple hu₀
 
-/-- **Equation `\label{eq:gradient}` for `∂λ_M/∂β` via Proposition 1** (Section IV, lines 399–406):
+/-- **Eq. (8) (`main.tex:401-406`) for `∂λ_M/∂β` via Proposition 1** (Section IV, lines 399–406):
 when `λ_M(α₀, β₀)` is simple and `u₀` is an associated unit eigenvector of `C(α₀, β₀)` (for example
 `u₀ = uM G x t α₀ β₀`), `β ↦ λ_M(α₀, β)` has derivative `gradBetaFormula G x t u₀ α₀ β₀` at
 `β₀`. -/
@@ -1296,7 +1307,7 @@ theorem hasDerivAt_lambdaM_eq_gradBetaFormula [NeZero M] (G : X → Fin M → �
       hsimple hu₀
 
 /-- **Phase alignment of `∂λ_M/∂β` under Koopman invariance** (Section IV, lines 412–425):
-combining Proposition 1 with `\label{eq:gradient}` and
+combining Proposition 1 with Eq. (8) (`main.tex:401-406`) and
 Koopman invariance `φ_{n+1} = e^{(α^* + i β^*) Δt_n} φ_n`. -/
 theorem hasDerivAt_lambdaM_beta_of_koopman_invariance [NeZero M] (G : X → Fin M → ℂ)
     (x : Fin (N + 1) → X) (t : Fin (N + 1) → ℝ) {α₀ β₀ α_star β_star : ℝ}
@@ -1314,6 +1325,7 @@ theorem hasDerivAt_lambdaM_beta_of_koopman_invariance [NeZero M] (G : X → Fin 
 
 /-- Smooth real-valued `2`-observable dictionary on `ℝ^1` (`G(p) = (1, 2 cos(π p))`) used for
 joint non-vacuity of `hasDerivAt_lambdaM_beta_of_koopman_invariance`. -/
+@[nolint defsWithUnderscore]
 noncomputable def landscapeWitnessDict (p : EuclideanSpace ℝ (Fin 1)) : Fin 2 → ℂ :=
   ![1, ((2 * Real.cos (Real.pi * p 0) : ℝ) : ℂ)]
 
@@ -1324,6 +1336,7 @@ lemma landscapeWitnessDict_def (p : EuclideanSpace ℝ (Fin 1)) :
 
 /-- Sample states `x_k = (k)` in `EuclideanSpace ℝ (Fin 1)` for `k ∈ {0, 1, 2}` where
 `landscapeWitnessDict (x_k) = (1, (-1)^k * 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def landscapeWitnessTraj : Fin 3 → EuclideanSpace ℝ (Fin 1) :=
   fun k ↦ WithLp.toLp 2 ![(k : ℝ)]
 

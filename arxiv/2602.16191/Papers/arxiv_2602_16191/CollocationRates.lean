@@ -11,28 +11,32 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2602_16191.BanachOsborn
+import Papers.arxiv_2602_16191.BanachOsborn
 public import Papers.arxiv_2602_16191.ModifiedCollocationR0
 
 import PaperLib.Analysis.Normed.ComplexificationSpectrum
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Collocation and Modified Collocation Convergence Rates for Green's Kernels
 
-Formalizes Section 4.2 (`Lemma \ref{lem3}`, `Lemma \ref{lem4}`, `Theorem \ref{tc1}`, and the
-second `Theorem \ref{tc2}`, lines 817--953) of `SKS-GR-ASR_v3.tex`
-(`arXiv:2602.16191v3`), building on `CollocationBounds.lean` (`Proposition \ref{pro2}`),
-`CollocationR0Deriv.lean`, and `ModifiedCollocationR0.lean`:
+Formalizes Section 4.2 (Lemma 4.7, Lemma 4.8, Theorem 4.9, and Theorem 4.10, lines 817--953)
+of `SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v3`), building on `CollocationBounds.lean`
+(Proposition 4.6), `CollocationR0Deriv.lean`, and `ModifiedCollocationR0.lean`:
 
 * Operator-norm bounds on `R(E_0)` for collocation `Q_n K` (`collocation_opNorm_bounds`,
-  Lemma `lem3`) and Kulkarni's modified collocation `K_n^M`
+  Lemma 4.7) and Kulkarni's modified collocation `K_n^M`
   (`modifiedCollocation_opNorm_bounds_unconditional`, `modifiedCollocation_opNorm_bounds`,
-  Lemma `lem4`).
+  Lemma 4.8).
 * Simple-eigenvalue and eigenvector convergence orders for collocation / iterated collocation
-  (`collocation_simple_eigenvalue_rates`, Theorem `tc1`) and modified / iterated modified
-  collocation (`modifiedCollocation_simple_eigenvalue_rates`, Theorem `tc2`).
+  (`collocation_simple_eigenvalue_rates`, Theorem 4.9) and modified / iterated modified
+  collocation (`modifiedCollocation_simple_eigenvalue_rates_unconditional`,
+  `modifiedCollocation_simple_eigenvalue_rates`, Theorem 4.10).
+* Sharpness lower bound `r0Counterexample_lower_bound` showing that `IsGreensKernel 0` alone
+  cannot yield `O(h⁴)` for `K (I - Q_n) K (I - Q_n) x`.
 -/
 
 public section
@@ -44,7 +48,7 @@ open scoped BigOperators ContDiff BoundedContinuousFunction Interval ENNReal Rea
 
 namespace Papers.arxiv_2602_16191
 
-/-! ## 1. Operator-Norm Bounds on `R(E_0)` (`Lemma \ref{lem3}` and `Lemma \ref{lem4}`) -/
+/-! ## 1. Operator-Norm Bounds on `R(E_0)` (Lemma 4.7 and Lemma 4.8) -/
 
 private lemma apply_mem_range_rieszProjection_of_mem_rates
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
@@ -182,7 +186,7 @@ private lemma collocation_complexify_one_sub (n r : ℕ) (hn : 1 ≤ n) :
   simp only [hn, ↓reduceDIte]
   rw [complexify_one_eq, ← ContinuousLinearMap.complexify_sub]
 
-/-- **`Lemma \ref{lem3}` (Collocation product-norm bounds):** On the Riesz spectral subspace
+/-- **Lemma 4.7 (Collocation product-norm bounds):** On the Riesz spectral subspace
 $\mathcal{R}(E_0)$ associated with a nonzero isolated eigenvalue $\mu_0$ of
 $\mathcal{K}_{\mathbb{C}}$,
 $\|(\mathcal{K} - Q_n \mathcal{K})\mathcal{K}|_{\mathcal{R}(E_0)}\| = O(h^{2r+1})$ and
@@ -235,7 +239,7 @@ private lemma modifiedCollocation_r0_eq_K_sq {r : ℕ} {κ₁ κ₂ : ℝ × ℝ
     let K := (fredholmLInfOp hκ).complexify
     let Q_n : TauCeti.Complexification UnitLInf →L[ℂ] TauCeti.Complexification UnitLInf :=
       if hn' : 1 ≤ n then (interpProjUnitLInf n r hn').complexify else 0
-    let K_nM := modifiedOp Q_n K
+    let K_nM := Q_n * K + K * Q_n - Q_n * K * Q_n
     (K - K_nM) * K =
       (((1 : UnitLInf →L[ℝ] UnitLInf) - interpProjUnitLInf n r hn) * fredholmLInfOp hκ *
         ((1 : UnitLInf →L[ℝ] UnitLInf) - interpProjUnitLInf n r hn)).complexify * K ^ 1 ∧
@@ -247,9 +251,9 @@ private lemma modifiedCollocation_r0_eq_K_sq {r : ℕ} {κ₁ κ₂ : ℝ × ℝ
   have hsub : 1 - Q_n = ((1 : UnitLInf →L[ℝ] UnitLInf) - interpProjUnitLInf n r hn).complexify :=
     collocation_complexify_one_sub n r hn
   constructor
-  · dsimp only [K_nM]; rw [sub_modifiedOp_eq, hsub]
+  · dsimp only [K_nM]; rw [← modifiedOp_def, sub_modifiedOp_eq, hsub]
     simp only [K, complexify_mul_eq, pow_one]
-  · dsimp only [K_nM]; rw [sub_modifiedOp_eq, hsub]
+  · dsimp only [K_nM]; rw [← modifiedOp_def, sub_modifiedOp_eq, hsub]
     simp only [K, complexify_mul_eq, pow_one, mul_assoc]
 
 /-- Unconditional `O(h^3)` product-norm bounds for Kulkarni's modified collocation operator
@@ -265,7 +269,7 @@ theorem modifiedCollocation_opNorm_bounds_unconditional {r : ℕ} {κ₁ κ₂ :
       if hn : 1 ≤ n then (interpProjUnitLInf n r hn).complexify else 0
     let K_nM (n : ℕ) :
         TauCeti.Complexification UnitLInf →L[ℂ] TauCeti.Complexification UnitLInf :=
-      modifiedOp (Q_n n) K
+      Q_n n * K + K * Q_n n - Q_n n * K * Q_n n
     (∃ C₁ > 0, ∀ (n : ℕ) (_ : 1 ≤ n),
       ‖((K - K_nM n) * K).comp (LinearMap.range E₀.toLinearMap).subtypeL‖ ≤
         C₁ * (meshStep n) ^ (if r = 0 then 3 else 2 * r + 2)) ∧
@@ -336,7 +340,7 @@ theorem modifiedCollocation_opNorm_bounds_unconditional {r : ℕ} {κ₁ κ₂ :
             (LinearMap.range E₀.toLinearMap).subtypeL) y =
           (1 - Q_n n) (((K * (1 - Q_n n) * K).comp
             (LinearMap.range E₀.toLinearMap).subtypeL) y) := by
-        dsimp only [K_nM]; rw [sub_modifiedOp_eq]
+        dsimp only [K_nM]; rw [← modifiedOp_def, sub_modifiedOp_eq]
         simp only [ContinuousLinearMap.comp_apply, Submodule.coe_subtypeL, Submodule.coe_subtype,
           mul_apply_eq_comp, sub_apply, one_apply_eq_self]
       rw [happ]
@@ -379,7 +383,7 @@ theorem modifiedCollocation_opNorm_bounds_unconditional {r : ℕ} {κ₁ κ₂ :
       have happ : ((K * (K - K_nM n) * K).comp (LinearMap.range E₀.toLinearMap).subtypeL) y =
           (K * (1 - Q_n n) * K)
             ((((1 - Q_n n) * K).comp (LinearMap.range E₀.toLinearMap).subtypeL) y) := by
-        dsimp only [K_nM]; rw [sub_modifiedOp_eq]
+        dsimp only [K_nM]; rw [← modifiedOp_def, sub_modifiedOp_eq]
         simp only [ContinuousLinearMap.comp_apply, Submodule.coe_subtypeL, Submodule.coe_subtype,
           mul_apply_eq_comp, sub_apply, one_apply_eq_self]
       rw [happ]
@@ -404,7 +408,7 @@ theorem modifiedCollocation_opNorm_bounds_unconditional {r : ℕ} {κ₁ κ₂ :
             mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) hnn
         _ = (C_prod * C_step1 + 1) * (meshStep n) ^ (2 * r + 3) * ‖y‖ := by ring
 
-/-- **`Lemma \ref{lem4}` (Modified collocation product-norm bounds):** For Kulkarni's modified
+/-- **Lemma 4.8 (Modified collocation product-norm bounds):** For Kulkarni's modified
 collocation operator $\mathcal{K}_n^M = Q_n \mathcal{K} + \mathcal{K} Q_n - Q_n \mathcal{K} Q_n$,
 $\|(\mathcal{K} - \mathcal{K}_n^M)\mathcal{K}|_{\mathcal{R}(E_0)}\| = O(h^{2r+2})$ (or $O(h^3)$
 for $r = 0$) and $\|\mathcal{K}(\mathcal{K} - \mathcal{K}_n^M)\mathcal{K}|_{\mathcal{R}(E_0)}\|
@@ -420,7 +424,7 @@ theorem modifiedCollocation_opNorm_bounds {r : ℕ} {κ₁ κ₂ : ℝ × ℝ �
     let E₀ := (K.toLinearMap.toPMap ⊤).rieszProjection C
     let Q_n : ℕ → TauCeti.Complexification UnitLInf →L[ℂ] TauCeti.Complexification UnitLInf :=
       fun n ↦ if hn : 1 ≤ n then (interpProjUnitLInf n r hn).complexify else 0
-    let K_nM := fun n ↦ modifiedOp (Q_n n) K
+    let K_nM := fun n ↦ Q_n n * K + K * Q_n n - Q_n n * K * Q_n n
     (∃ C₁ > 0, ∀ (n : ℕ) (_ : 1 ≤ n),
       ‖((K - K_nM n) * K).comp (LinearMap.range E₀.toLinearMap).subtypeL‖ ≤
         C₁ * (meshStep n) ^ (if r = 0 then 3 else 2 * r + 2)) ∧
@@ -445,7 +449,7 @@ theorem modifiedCollocation_opNorm_bounds {r : ℕ} {κ₁ κ₂ : ℝ × ℝ �
     exact ⟨C₂_u, hC₂_u_pos, fun n hn ↦ by simpa only [hr0, ↓reduceIte] using hlem2_u n hn⟩
 
 /-! ## 2. Simple Eigenvalue and Eigenvector Convergence Rates
-(`Theorem \ref{tc1}`, `Theorem \ref{tc2}`) -/
+(Theorem 4.9, Theorem 4.10) -/
 
 private lemma tendsto_sub_interpProj_complexify_mul {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
     (hκ : IsGreensKernel r κ₁ κ₂) :
@@ -683,7 +687,7 @@ private lemma collocationProj_common_hypotheses {r : ℕ} {κ₁ κ₂ : ℝ × 
     dsimp only [K_nM]; rw [sub_modifiedOp_eq, mul_assoc]
     exact norm_mul_le _ _
 
-/-- **`Theorem \ref{tc1}` (Collocation and iterated collocation simple eigenvalue rates):**
+/-- **Theorem 4.9 (Collocation and iterated collocation simple eigenvalue rates):**
 For a simple nonzero eigenvalue $\mu_0$ of $\mathcal{K}_{\mathbb{C}}$ isolated by a spectral
 cycle $C$ excluding $0$, for all sufficiently large $n$:
 1. $Q_n \mathcal{K}$ has a unique simple eigenvalue $\lambda_n^C$ inside $C$ with
@@ -742,9 +746,104 @@ theorem collocation_simple_eigenvalue_rates {r : ℕ} {κ₁ κ₂ : ℝ × ℝ 
     (iterated_proj_eigenvector_sub_rieszProjection_le hK_comp hP_bdd h_approx hμ₀ hC h0tr h0w)
     (proj_eigenMean_sub_le hK_comp hP_bdd h_approx hμ₀ hC h0tr h0w)
 
-/-- **`Theorem \ref{tc2}` (Modified and iterated modified collocation simple eigenvalue rates):**
+private lemma modifiedCollocation_simple_eigenvalue_rates_of_opNorm_bounds
+    {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ} (hκ : IsGreensKernel r κ₁ κ₂)
+    {μ₀ : ℂ} (hμ₀ : μ₀ ≠ 0) {C : TauCeti.Contour.Cycle}
+    (hC : ((fredholmLInfOp hκ).complexify.toLinearMap.toPMap ⊤).IsSpectralCycle {μ₀} C)
+    (h0tr : (0 : ℂ) ∉ TauCeti.Contour.Cycle.trace C)
+    (h0w : TauCeti.Contour.Cycle.windingNumber 0 C = 0)
+    (hsimple : Module.finrank ℂ (LinearMap.range
+      (((fredholmLInfOp hκ).complexify.toLinearMap.toPMap ⊤).rieszProjection C).toLinearMap) = 1)
+    {k₁ k₂ : ℕ}
+    (hb :
+      let K := (fredholmLInfOp hκ).complexify
+      let E₀ := (K.toLinearMap.toPMap ⊤).rieszProjection C
+      let Q_n := fun n ↦ if hn : 1 ≤ n then (interpProjUnitLInf n r hn).complexify
+        else (0 : TauCeti.Complexification UnitLInf →L[ℂ] TauCeti.Complexification UnitLInf)
+      let K_nM := fun n ↦ Q_n n * K + K * Q_n n - Q_n n * K * Q_n n
+      (∃ C₁ > 0, ∀ (n : ℕ) (_ : 1 ≤ n),
+        ‖((K - K_nM n) * K).comp (LinearMap.range E₀.toLinearMap).subtypeL‖ ≤
+          C₁ * (meshStep n) ^ k₁) ∧
+      (∃ C₂ > 0, ∀ (n : ℕ) (_ : 1 ≤ n),
+        ‖(K * (K - K_nM n) * K).comp (LinearMap.range E₀.toLinearMap).subtypeL‖ ≤
+          C₂ * (meshStep n) ^ k₂)) :
+    let K := (fredholmLInfOp hκ).complexify
+    let E₀ := (K.toLinearMap.toPMap ⊤).rieszProjection C
+    let Q_n := fun n ↦ if hn : 1 ≤ n then (interpProjUnitLInf n r hn).complexify
+      else (0 : TauCeti.Complexification UnitLInf →L[ℂ] TauCeti.Complexification UnitLInf)
+    let K_nM := fun n ↦ Q_n n * K + K * Q_n n - Q_n n * K * Q_n n
+    let E_nM (n : ℕ) := ((K_nM n).toLinearMap.toPMap ⊤).rieszProjection C
+    ∃ (C_ev : ℝ) (C_it : ℝ) (C_eig : ℝ), 0 < C_ev ∧ 0 < C_it ∧ 0 < C_eig ∧
+      ∀ᶠ n in atTop,
+        (∃! lam_n : ℂ, lam_n ∈ spectrum ℂ (K_nM n) ∧
+          lam_n ∉ TauCeti.Contour.Cycle.trace C ∧
+          TauCeti.Contour.Cycle.windingNumber lam_n C = 1 ∧
+          ‖μ₀ - lam_n‖ ≤ C_eig * (meshStep n) ^ k₂) ∧
+        (∀ φ_n ∈ LinearMap.range (E_nM n).toLinearMap,
+          ‖φ_n - E₀ φ_n‖ ≤ C_ev * ‖φ_n‖ * (meshStep n) ^ k₁) ∧
+        (∀ φ_n ∈ LinearMap.range (E_nM n).toLinearMap,
+          ‖K φ_n - E₀ (K φ_n)‖ ≤ C_it * ‖K φ_n‖ * (meshStep n) ^ k₂) := by
+  have hK_comp : IsCompactOperator (fredholmLInfOp hκ).complexify :=
+    (isCompactOperator_fredholmLInfOp hκ).complexify
+  obtain ⟨hQn_le, hP_idem, h_approx, hC0, hKnM_comp, hmov, hfix⟩ :=
+    collocationProj_common_hypotheses hκ
+  have hP_bdd : ∃ C_P', ∀ n,
+      ‖if hn : 1 ≤ n then (interpProjUnitLInf n r hn).complexify else 0‖ ≤ C_P' :=
+    ⟨Lagrange.lebesgueConstant 0 1 (refNode r), hQn_le⟩
+  obtain ⟨⟨C₁, hC₁_pos, hlem1⟩, ⟨C₂, hC₂_pos, hlem2⟩⟩ := hb
+  exact simple_eigenvalue_rates_of_gap_bounds_colloc hC h0tr h0w hsimple hK_comp hC0
+    hKnM_comp hmov hfix hC₁_pos hC₂_pos hlem1 hlem2
+    (modifiedProj_eigenvector_sub_rieszProjection_le hK_comp hP_bdd h_approx hμ₀ hC h0tr h0w)
+    (iterated_modifiedProj_eigenvector_sub_rieszProjection_le
+      hK_comp hP_idem hP_bdd h_approx hμ₀ hC h0tr h0w)
+    (modifiedProj_eigenMean_sub_le hK_comp hP_idem hP_bdd h_approx hμ₀ hC h0tr h0w)
+
+/-- Unconditional modified and iterated modified collocation simple eigenvalue rates: under
+`IsGreensKernel r κ₁ κ₂` alone (without extra piecewise-$C^1$ regularity of
+$\partial_{ss}\kappa_i$ at $r = 0$), for all sufficiently large $n$:
+1. $\mathcal{K}_n^M$ has a unique simple eigenvalue $\lambda_n^M$ inside $C$ with
+   $|\mu_0 - \lambda_n^M| = O(h^{2r+3})$ for $r \ge 1$ and $O(h^3)$ for $r = 0$;
+2. Modified collocation eigenvectors $\varphi_n^M \in \mathcal{R}(E_n^M)$ satisfy
+   $\|\varphi_n^M - E_0 \varphi_n^M\| \le C_{\mathrm{ev}} \|\varphi_n^M\| h^{2r+2}$ (or $O(h^3)$
+   for $r = 0$);
+3. Iterated modified collocation vectors $\mathcal{K}\varphi_n^M$ satisfy
+   $\|\mathcal{K}\varphi_n^M - E_0(\mathcal{K}\varphi_n^M)\| \le C_{\mathrm{it}}
+   \|\mathcal{K}\varphi_n^M\| h^{2r+3}$ for $r \ge 1$ and $O(h^3)$ for $r = 0$. -/
+theorem modifiedCollocation_simple_eigenvalue_rates_unconditional {r : ℕ} {κ₁ κ₂ : ℝ × ℝ → ℝ}
+    (hκ : IsGreensKernel r κ₁ κ₂)
+    {μ₀ : ℂ} (hμ₀ : μ₀ ≠ 0) {C : TauCeti.Contour.Cycle}
+    (hC : ((fredholmLInfOp hκ).complexify.toLinearMap.toPMap ⊤).IsSpectralCycle {μ₀} C)
+    (h0tr : (0 : ℂ) ∉ TauCeti.Contour.Cycle.trace C)
+    (h0w : TauCeti.Contour.Cycle.windingNumber 0 C = 0)
+    (hsimple : Module.finrank ℂ (LinearMap.range
+      (((fredholmLInfOp hκ).complexify.toLinearMap.toPMap ⊤).rieszProjection C).toLinearMap) = 1) :
+    let K := (fredholmLInfOp hκ).complexify
+    let E₀ := (K.toLinearMap.toPMap ⊤).rieszProjection C
+    let Q_n (n : ℕ) :
+        TauCeti.Complexification UnitLInf →L[ℂ] TauCeti.Complexification UnitLInf :=
+      if hn : 1 ≤ n then (interpProjUnitLInf n r hn).complexify else 0
+    let K_nM (n : ℕ) := Q_n n * K + K * Q_n n - Q_n n * K * Q_n n
+    let E_nM := fun n ↦ ((K_nM n).toLinearMap.toPMap ⊤).rieszProjection C
+    ∃ (C_ev C_it C_eig : ℝ), 0 < C_ev ∧ 0 < C_it ∧ 0 < C_eig ∧
+      ∀ᶠ n in atTop,
+        (∃! lam_n : ℂ, lam_n ∈ spectrum ℂ (K_nM n) ∧
+          lam_n ∉ TauCeti.Contour.Cycle.trace C ∧
+          TauCeti.Contour.Cycle.windingNumber lam_n C = 1 ∧
+          ‖μ₀ - lam_n‖ ≤ C_eig * (meshStep n) ^ (if r = 0 then 3 else 2 * r + 3)) ∧
+        (∀ φ_n ∈ LinearMap.range (E_nM n).toLinearMap,
+          ‖φ_n - E₀ φ_n‖ ≤
+            C_ev * ‖φ_n‖ * (meshStep n) ^ (if r = 0 then 3 else 2 * r + 2)) ∧
+        (∀ φ_n ∈ LinearMap.range (E_nM n).toLinearMap,
+          ‖K φ_n - E₀ (K φ_n)‖ ≤
+            C_it * ‖K φ_n‖ * (meshStep n) ^ (if r = 0 then 3 else 2 * r + 3)) :=
+  modifiedCollocation_simple_eigenvalue_rates_of_opNorm_bounds hκ hμ₀ hC h0tr h0w hsimple
+    (modifiedCollocation_opNorm_bounds_unconditional hκ hμ₀ hC)
+
+/-- **Theorem 4.10 (Modified and iterated modified collocation simple eigenvalue rates):**
 For a simple nonzero eigenvalue $\mu_0$ of $\mathcal{K}_{\mathbb{C}}$ isolated by a spectral
-cycle $C$ excluding $0$, for all sufficiently large $n$:
+cycle $C$ excluding $0$, for all sufficiently large $n$ (assuming piecewise-$C^1$ regularity of
+$\partial_{ss}\kappa_i$ at $r = 0$ as in Kulkarni--Nidhin Proposition 3.7, which is genuinely
+required for $O(h^4)$ as shown by `erratum_r0_c2_insufficient_for_oh4`):
 1. $\mathcal{K}_n^M$ has a unique simple eigenvalue $\lambda_n^M$ inside $C$ with
    $|\mu_0 - \lambda_n^M| = O(h^{2r+3})$ (or $O(h^4)$ for $r = 0$);
 2. Modified collocation eigenvectors $\varphi_n^M \in \mathcal{R}(E_n^M)$ satisfy
@@ -767,7 +866,7 @@ theorem modifiedCollocation_simple_eigenvalue_rates {r : ℕ} {κ₁ κ₂ : ℝ
     let E₀ := (K.toLinearMap.toPMap ⊤).rieszProjection C
     let Q_n : ℕ → TauCeti.Complexification UnitLInf →L[ℂ] TauCeti.Complexification UnitLInf :=
       fun n ↦ if hn : 1 ≤ n then (interpProjUnitLInf n r hn).complexify else 0
-    let K_nM := fun n ↦ modifiedOp (Q_n n) K
+    let K_nM := fun n ↦ Q_n n * K + K * Q_n n - Q_n n * K * Q_n n
     let E_nM := fun n ↦ ((K_nM n).toLinearMap.toPMap ⊤).rieszProjection C
     ∃ (C_ev C_it C_eig : ℝ), 0 < C_ev ∧ 0 < C_it ∧ 0 < C_eig ∧
       ∀ᶠ n in atTop,
@@ -780,22 +879,255 @@ theorem modifiedCollocation_simple_eigenvalue_rates {r : ℕ} {κ₁ κ₂ : ℝ
             C_ev * ‖φ_n‖ * (meshStep n) ^ (if r = 0 then 3 else 2 * r + 2)) ∧
         (∀ φ_n ∈ LinearMap.range (E_nM n).toLinearMap,
           ‖K φ_n - E₀ (K φ_n)‖ ≤
-            C_it * ‖K φ_n‖ * (meshStep n) ^ (if r = 0 then 4 else 2 * r + 3)) := by
-  have hK_comp : IsCompactOperator (fredholmLInfOp hκ).complexify :=
-    (isCompactOperator_fredholmLInfOp hκ).complexify
-  obtain ⟨hQn_le, hP_idem, h_approx, hC0, hKnM_comp, hmov, hfix⟩ :=
-    collocationProj_common_hypotheses hκ
-  have hP_bdd : ∃ C_P', ∀ n,
-      ‖if hn : 1 ≤ n then (interpProjUnitLInf n r hn).complexify else 0‖ ≤ C_P' :=
-    ⟨Lagrange.lebesgueConstant 0 1 (refNode r), hQn_le⟩
-  obtain ⟨⟨C₁, hC₁_pos, hlem1⟩, ⟨C₂, hC₂_pos, hlem2⟩⟩ :=
-    modifiedCollocation_opNorm_bounds hκ hκ3_lo hκ3_hi hμ₀ hC
-  exact simple_eigenvalue_rates_of_gap_bounds_colloc hC h0tr h0w hsimple hK_comp hC0
-    hKnM_comp hmov hfix hC₁_pos hC₂_pos hlem1 hlem2
-    (modifiedProj_eigenvector_sub_rieszProjection_le hK_comp hP_bdd h_approx hμ₀ hC h0tr h0w)
-    (iterated_modifiedProj_eigenvector_sub_rieszProjection_le
-      hK_comp hP_idem hP_bdd h_approx hμ₀ hC h0tr h0w)
-    (modifiedProj_eigenMean_sub_le hK_comp hP_idem hP_bdd h_approx hμ₀ hC h0tr h0w)
+            C_it * ‖K φ_n‖ * (meshStep n) ^ (if r = 0 then 4 else 2 * r + 3)) :=
+  modifiedCollocation_simple_eigenvalue_rates_of_opNorm_bounds hκ hμ₀ hC h0tr h0w hsimple
+    (modifiedCollocation_opNorm_bounds hκ hκ3_lo hκ3_hi hμ₀ hC)
+
+/-! ## 3. Sharpness Lower Bound for `r = 0` Modified Collocation -/
+
+/-- Counterexample lower bound for `r = 0`: there exist `κ₁, κ₂` satisfying `IsGreensKernel 0`
+and a smooth function `x ∈ C^∞([0, 1])` such that on every dyadic mesh `n = 2^{q + 1}`,
+`‖K (I - Q_n) K (I - Q_n) x‖ ≥ 800 * h³ / ((q + 1)² (2π)³)`.
+Combined with `erratum_r0_c2_insufficient_for_oh4` in `ModelWitness.lean`, this shows that
+`IsGreensKernel 0` (`C^2` on `Ω_i`) alone cannot yield `O(h⁴)` for `K (I - Q_n) K (I - Q_n) x`. -/
+theorem r0Counterexample_lower_bound :
+    ∃ (κ₁ κ₂ : ℝ × ℝ → ℝ) (hκ : IsGreensKernel 0 κ₁ κ₂) (x : C(unitIcc, ℝ)),
+      ContDiffOn ℝ ⊤ (fun t ↦ x (Set.projIcc 0 1 zero_le_one t)) unitIcc ∧
+      ∀ q : ℕ,
+        let n : ℕ := 2 ^ (q + 1)
+        let hn : 1 ≤ n := Nat.one_le_pow _ _ (by norm_num)
+        800 * (meshStep n) ^ 3 / ((q + 1 : ℝ) ^ 2 * (2 * Real.pi) ^ 3) ≤
+          ‖(fredholmLInfOp hκ)
+            ((1 - interpProjUnitLInf n 0 hn)
+              (unitContToLInf (fredholmLInfToCont hκ
+                ((1 - interpProjUnitLInf n 0 hn) (unitContToLInf x)))))‖ := by
+  let κ₁ : ℝ × ℝ → ℝ := fun p ↦ r0Kern (p.1 + p.2)
+  let x : C(unitIcc, ℝ) := ⟨fun s ↦ s.1, continuous_subtype_val⟩
+  have hκ : IsGreensKernel 0 κ₁ κ₁ := isGreensKernel_r0Kern
+  have hx_cd : ContDiffOn ℝ ⊤ (fun t ↦ x (Set.projIcc 0 1 zero_le_one t)) unitIcc :=
+    contDiffOn_id.congr fun t ht ↦ by simp [x, Set.projIcc_of_mem zero_le_one ht]
+  refine ⟨κ₁, κ₁, hκ, x, hx_cd, fun q ↦ ?_⟩
+  intro n hn
+  let y : C(unitIcc, ℝ) :=
+    fredholmLInfToCont hκ ((1 - interpProjUnitLInf n 0 hn) (unitContToLInf x))
+  let g : C(unitIcc, ℝ) :=
+    fredholmLInfToCont hκ ((1 - interpProjUnitLInf n 0 hn) (unitContToLInf y))
+  have hy_eq : ∀ s : unitIcc,
+      y s = ∑' p : ℕ, (r0Coeff (p + q) / r0Freq (p + q)) * Real.cos (r0Freq (p + q) * s.1) :=
+    r0Kern_first_op_eq q
+  let s₀ : unitIcc := ⟨0, le_rfl, zero_le_one⟩
+  have hnorm_ge : g s₀ ≤
+      ‖(fredholmLInfOp hκ) ((1 - interpProjUnitLInf n 0 hn) (unitContToLInf y))‖ := by
+    rw [fredholmLInfOp_apply, norm_unitContToLInf]
+    exact (le_abs_self (g s₀)).trans
+      (Real.norm_eq_abs (g s₀) ▸ ContinuousMap.norm_coe_le_norm g s₀)
+  refine le_trans ?_ hnorm_ge
+  let yf : ℝ → ℝ := fun t ↦ y (Set.projIcc 0 1 zero_le_one t)
+  have hyf_int := intervalIntegrable_sub_interpProjFun_r0 hn y
+  have hkern_0 : ∀ t : ℝ, greensPiecewiseKernel κ₁ κ₁ (0 : ℝ) t = r0Kern t := fun t ↦ by
+    rcases le_total t 0 with ht0 | h0t
+    · rw [greensPiecewiseKernel_of_le _ _ ht0]; dsimp [κ₁]; rw [zero_add]
+    · rcases eq_or_lt_of_le h0t with rfl | hlt
+      · rw [greensPiecewiseKernel_diag]; dsimp [κ₁]; rw [zero_add]
+      · rw [greensPiecewiseKernel_of_gt _ _ hlt]; dsimp [κ₁]; rw [zero_add]
+  have hg0_eq : g s₀ = ∫ t in (0 : ℝ)..1, r0Kern t * (yf t - interpProjFun n 0 hn yf t) := by
+    rw [fredholmLInfToCont_apply]
+    refine intervalIntegral.integral_congr_ae ?_
+    exact (ae_uIoc_sub_interpProj_r0 hn y).mono fun t ht hmem ↦ by
+      change greensPiecewiseKernel κ₁ κ₁ 0 t * _ = _
+      rw [hkern_0, ht hmem]
+  have hr0_bd : ∀ t : ℝ, |1000 - r0Kern t| ≤ 1 / 100 := fun t ↦ by
+    have hr_eq : 1000 - r0Kern t = ∑' p : ℕ, r0Term p t := by rw [r0Kern_def]; ring
+    have hsum_abs : Summable (fun p : ℕ ↦ ‖r0Term p t‖) :=
+      Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _)
+        (fun p ↦ by
+          rw [Real.norm_eq_abs, r0Term_def, abs_mul, abs_of_pos (r0Coeff_pos p)]
+          exact (mul_le_of_le_one_right (r0Coeff_pos p).le
+            (Real.abs_sin_le_one _)).trans (r0Coeff_le_inv_sq p))
+        summable_inv_succ_sq
+    have hsum_c : Summable (fun p : ℕ ↦ r0Coeff p) :=
+      Summable.of_nonneg_of_le (fun p ↦ (r0Coeff_pos p).le) r0Coeff_le_inv_sq summable_inv_succ_sq
+    rw [hr_eq, ← Real.norm_eq_abs]
+    refine (norm_tsum_le_tsum_norm hsum_abs).trans ?_
+    refine (hsum_abs.tsum_le_tsum (fun p ↦ ?_) hsum_c).trans r0Coeff_tsum_le
+    rw [Real.norm_eq_abs, r0Term_def, abs_mul, abs_of_pos (r0Coeff_pos p)]
+    exact mul_le_of_le_one_right (r0Coeff_pos p).le (Real.abs_sin_le_one _)
+  let c_q : ℝ := r0Coeff q / r0Freq q
+  let tailSum : ℝ := ∑' d : ℕ, r0Coeff (d + (q + 1)) / r0Freq (d + (q + 1))
+  have hc_q_pos : 0 < c_q := div_pos (r0Coeff_pos q) (r0Freq_pos q)
+  have htail_bd : tailSum ≤ (1 / 7 : ℝ) * c_q := tsum_r0_tail_gt_le q
+  have htail_nn : 0 ≤ tailSum :=
+    tsum_nonneg fun d ↦ by positivity [r0Coeff_pos (d + (q + 1)), r0Freq_pos (d + (q + 1))]
+  have hgrid : ∀ m : ℕ, gridPt n m = (m : ℝ) / (n : ℝ) := fun m ↦ by
+    induction m with
+    | zero => simp
+    | succ k ih => rw [gridPt_succ, ih, meshStep_def]; push_cast; ring
+  have hmid_val : ∀ k : Fin n,
+      yf ((gridPt n k.1 + gridPt n (k.1 + 1)) / 2) = -c_q + tailSum := fun k ↦ by
+    let m := (gridPt n k.1 + gridPt n (k.1 + 1)) / 2
+    have hm_icc : m ∈ unitIcc := by
+      have ha := gridPt_mem_Icc (show k.1 ≤ n by omega)
+      have hb := gridPt_mem_Icc (show k.1 + 1 ≤ n by omega)
+      exact ⟨by dsimp [m]; linarith [ha.1, hb.1], by dsimp [m]; linarith [ha.2, hb.2]⟩
+    have hm_eq : m = (2 * (k.1 : ℝ) + 1) / (2 * (2 : ℝ) ^ (q + 1)) := by
+      dsimp [m]; rw [hgrid k.1, hgrid (k.1 + 1)]; dsimp [n]; push_cast; ring
+    have hyf_m : yf m = y ⟨m, hm_icc⟩ := by
+      dsimp [yf]; rw [Set.projIcc_of_mem zero_le_one hm_icc]
+    rw [hyf_m, hy_eq]
+    have hsum_m : Summable (fun p : ℕ ↦
+        (r0Coeff (p + q) / r0Freq (p + q)) * Real.cos (r0Freq (p + q) * m)) :=
+      Summable.of_norm_bounded (summable_r0_tail q) fun p ↦ by
+        rw [Real.norm_eq_abs, abs_mul,
+          abs_of_pos (div_pos (r0Coeff_pos (p + q)) (r0Freq_pos (p + q)))]
+        exact mul_le_of_le_one_right (div_pos (r0Coeff_pos _) (r0Freq_pos _)).le
+          (Real.abs_cos_le_one _)
+    rw [hsum_m.tsum_eq_zero_add]
+    congr 1
+    · have harg0 : r0Freq q * m = Real.pi + (k.1 : ℝ) * (2 * Real.pi) := by
+        rw [hm_eq, r0Freq_def]
+        have hpow_ne : (2 : ℝ) ^ (q + 1) ≠ 0 := by positivity
+        field_simp [hpow_ne]; ring
+      rw [zero_add, harg0, Real.cos_add_nat_mul_two_pi, Real.cos_pi]; ring
+    · refine tsum_congr fun d ↦ ?_
+      have hargd : r0Freq (d + 1 + q) * m =
+          0 + ((2 ^ d * (2 * k.1 + 1) : ℕ) : ℝ) * (2 * Real.pi) := by
+        rw [hm_eq, r0Freq_def, show d + 1 + q + 1 = d + 1 + (q + 1) by omega, pow_add]
+        have hpow_ne : (2 : ℝ) ^ (q + 1) ≠ 0 := by positivity
+        push_cast; field_simp [hpow_ne]; ring
+      rw [show d + 1 + q = d + (q + 1) by omega] at hargd ⊢
+      rw [hargd, Real.cos_add_nat_mul_two_pi, Real.cos_zero, mul_one]
+  have hinterp_const : ∀ t ∈ unitIcc, interpProjFun n 0 hn yf t = -c_q + tailSum := fun t ht ↦ by
+    obtain ⟨j, hj, -⟩ := exists_unique_mem_subIntervalPart hn ht
+    rw [interpProjFun_r0_eq_midpoint_part hn yf j hj, hmid_val j]
+  have hdiff_bd : ∀ t ∈ unitIcc, |yf t - interpProjFun n 0 hn yf t| ≤ 2 * c_q :=
+    fun t ht ↦ by
+      rw [hinterp_const t ht]
+      have hyf_t : yf t = y ⟨t, ht⟩ := by
+        dsimp [yf]; rw [Set.projIcc_of_mem zero_le_one ht]
+      have hy_abs : |yf t| ≤ c_q + tailSum := by
+        rw [hyf_t, hy_eq]
+        have hsum_t : Summable (fun p : ℕ ↦
+            (r0Coeff (p + q) / r0Freq (p + q)) * Real.cos (r0Freq (p + q) * t)) :=
+          Summable.of_norm_bounded (summable_r0_tail q) fun p ↦ by
+            rw [Real.norm_eq_abs, abs_mul,
+              abs_of_pos (div_pos (r0Coeff_pos (p + q)) (r0Freq_pos (p + q)))]
+            exact mul_le_of_le_one_right (div_pos (r0Coeff_pos _) (r0Freq_pos _)).le
+              (Real.abs_cos_le_one _)
+        have hsum_norm : Summable (fun p : ℕ ↦
+            ‖(r0Coeff (p + q) / r0Freq (p + q)) * Real.cos (r0Freq (p + q) * t)‖) :=
+          hsum_t.norm
+        rw [← Real.norm_eq_abs]
+        refine (norm_tsum_le_tsum_norm hsum_norm).trans ?_
+        refine (hsum_norm.tsum_le_tsum (fun p ↦ ?_) (summable_r0_tail q)).trans ?_
+        · rw [Real.norm_eq_abs, abs_mul,
+            abs_of_pos (div_pos (r0Coeff_pos (p + q)) (r0Freq_pos (p + q)))]
+          exact mul_le_of_le_one_right (div_pos (r0Coeff_pos _) (r0Freq_pos _)).le
+            (Real.abs_cos_le_one _)
+        · rw [(summable_r0_tail q).tsum_eq_zero_add, zero_add]
+          exact le_of_eq (congrArg (c_q + ·) (tsum_congr fun d ↦ by
+            rw [show d + 1 + q = d + (q + 1) by omega]))
+      have hneg : -c_q + tailSum ≤ 0 := by linarith [htail_bd, hc_q_pos]
+      calc |yf t - (-c_q + tailSum)|
+          ≤ |yf t| + |-c_q + tailSum| := abs_sub _ _
+        _ = |yf t| + (c_q - tailSum) := by rw [abs_of_nonpos hneg]; ring
+        _ ≤ (c_q + tailSum) + (c_q - tailSum) := by linarith [hy_abs]
+        _ = 2 * c_q := by ring
+  have hyf_cont_int : IntervalIntegrable yf volume 0 1 :=
+    (y.continuous.comp continuous_projIcc).intervalIntegrable 0 1
+  have hint_const : IntervalIntegrable (interpProjFun n 0 hn yf) volume 0 1 := by
+    refine (intervalIntegrable_const (c := -c_q + tailSum)).congr fun t ht ↦ ?_
+    rw [uIoc_of_le zero_le_one] at ht
+    exact (hinterp_const t (Ioc_subset_Icc_self ht)).symm
+  have hinterp_int : (∫ t in (0 : ℝ)..1, interpProjFun n 0 hn yf t) = -c_q + tailSum := by
+    have hc : ∫ t in (0 : ℝ)..1, interpProjFun n 0 hn yf t =
+        ∫ _ in (0 : ℝ)..1, (-c_q + tailSum) :=
+      intervalIntegral.integral_congr fun t ht ↦
+        hinterp_const t (by simpa [uIcc_of_le zero_le_one] using ht)
+    rw [hc, intervalIntegral.integral_const, sub_zero, smul_eq_mul, one_mul]
+  have hyf_zero : (∫ t in (0 : ℝ)..1, yf t) = 0 := by
+    let term : ℕ → ℝ → ℝ := fun p t ↦
+      (r0Coeff (p + q) / r0Freq (p + q)) * Real.cos (r0Freq (p + q) * t)
+    have hcongr_ioc : (∫ t in (0 : ℝ)..1, yf t) = ∫ t in (0 : ℝ)..1, ∑' p : ℕ, term p t := by
+      refine intervalIntegral.integral_congr fun t ht ↦ ?_
+      have ht_icc : t ∈ unitIcc := by simpa [uIcc_of_le zero_le_one] using ht
+      have hyf_t : yf t = y ⟨t, ht_icc⟩ := by
+        dsimp [yf]; rw [Set.projIcc_of_mem zero_le_one ht_icc]
+      exact hyf_t.trans (hy_eq ⟨t, ht_icc⟩)
+    have hterm_int : ∀ p : ℕ, IntegrableOn (term p) (Set.Ioc (0 : ℝ) 1) := fun p ↦
+      ((continuous_const.mul (Real.continuous_cos.comp
+        (continuous_const.mul continuous_id))).continuousOn).integrableOn_Icc.mono_set
+        Ioc_subset_Icc_self
+    have hnorm_sum : Summable (fun p : ℕ ↦ ∫ t in Set.Ioc (0 : ℝ) 1, ‖term p t‖) := by
+      refine Summable.of_nonneg_of_le
+        (fun _ ↦ setIntegral_nonneg measurableSet_Ioc fun _ _ ↦ norm_nonneg _)
+        (fun p ↦ ?_) (summable_r0_tail q)
+      have hle : ∀ t ∈ Set.Ioc (0 : ℝ) 1, ‖term p t‖ ≤ r0Coeff (p + q) / r0Freq (p + q) :=
+        fun t _ ↦ by
+          simp only [term, Real.norm_eq_abs, abs_mul,
+            abs_of_pos (div_pos (r0Coeff_pos _) (r0Freq_pos _))]
+          exact mul_le_of_le_one_right (div_pos (r0Coeff_pos _) (r0Freq_pos _)).le
+            (Real.abs_cos_le_one _)
+      exact (setIntegral_mono_on (hterm_int p).norm
+        (integrableOn_const (by rw [Real.volume_Ioc]; exact ENNReal.ofReal_ne_top))
+        measurableSet_Ioc hle).trans_eq (by simp [Real.volume_real_Ioc_of_le zero_le_one])
+    have htsum_eq : (∫ t in (0 : ℝ)..1, ∑' p : ℕ, term p t) =
+        ∑' p : ℕ, ∫ t in (0 : ℝ)..1, term p t := by
+      simp_rw [intervalIntegral.integral_of_le zero_le_one]
+      exact (integral_tsum_of_summable_integral_norm hterm_int hnorm_sum).symm
+    have hterm_zero : ∀ p : ℕ, (∫ t in (0 : ℝ)..1, term p t) = 0 := fun p ↦ by
+      let w := r0Freq (p + q); let c := r0Coeff (p + q) / w
+      have hw : w ≠ 0 := (r0Freq_pos _).ne'
+      have hG : ∀ t ∈ uIcc (0 : ℝ) 1,
+          HasDerivAt (fun v : ℝ ↦ (c / w) * Real.sin (w * v)) (term p t) t := fun t _ ↦ by
+        have hlin : HasDerivAt (fun v : ℝ ↦ w * v) w t := by
+          simpa using (hasDerivAt_id t).const_mul w
+        refine (((Real.hasDerivAt_sin (w * t)).comp t hlin).const_mul (c / w)).congr_deriv ?_
+        dsimp [term, c, w]; field_simp [hw]
+      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hG
+        ((continuous_const.mul (Real.continuous_cos.comp
+          (continuous_const.mul continuous_id))).intervalIntegrable 0 1)]
+      have hsin1 : Real.sin (w * 1) = 0 := by
+        have heq : w * 1 = 0 + ((2 ^ (p + q + 1) : ℕ) : ℝ) * (2 * Real.pi) := by
+          dsimp [w]; rw [r0Freq_def]; push_cast; ring
+        rw [heq, Real.sin_add_nat_mul_two_pi, Real.sin_zero]
+      rw [hsin1, mul_zero, mul_zero, Real.sin_zero, mul_zero, sub_self]
+    rw [hcongr_ioc, htsum_eq]
+    simp [hterm_zero]
+  have hmain_ge : (6 / 7 : ℝ) * c_q ≤ ∫ t in (0 : ℝ)..1, (yf t - interpProjFun n 0 hn yf t) := by
+    rw [intervalIntegral.integral_sub hyf_cont_int hint_const, hyf_zero, hinterp_int]
+    linarith [htail_bd]
+  have hrem_le :
+      |∫ t in (0 : ℝ)..1, (1000 - r0Kern t) * (yf t - interpProjFun n 0 hn yf t)| ≤
+        (1 / 50 : ℝ) * c_q := by
+    rw [← Real.norm_eq_abs]
+    refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := (1 / 50 : ℝ) * c_q)
+      fun t ht ↦ ?_).trans_eq (by simp)
+    rw [uIoc_of_le zero_le_one] at ht
+    rw [Real.norm_eq_abs, abs_mul]
+    exact (mul_le_mul (hr0_bd t) (hdiff_bd t (Ioc_subset_Icc_self ht)) (abs_nonneg _)
+      (by norm_num)).trans_eq (by ring)
+  have hint_rem : IntervalIntegrable
+      (fun t ↦ (1000 - r0Kern t) * (yf t - interpProjFun n 0 hn yf t)) volume 0 1 :=
+    hyf_int.continuousOn_mul (continuous_const.sub contDiff_r0Kern.continuous).continuousOn
+  have hg0_ge : 800 * c_q ≤ g s₀ := by
+    have hsplit : (fun t ↦ r0Kern t * (yf t - interpProjFun n 0 hn yf t)) =
+        fun t ↦ 1000 * (yf t - interpProjFun n 0 hn yf t) -
+          (1000 - r0Kern t) * (yf t - interpProjFun n 0 hn yf t) := by
+      ext t; ring
+    rw [hg0_eq, hsplit, intervalIntegral.integral_sub (hyf_int.const_mul 1000) hint_rem,
+      intervalIntegral.integral_const_mul]
+    linarith [hmain_ge, (abs_le.mp hrem_le).2]
+  have hcq_eq : c_q = (meshStep n) ^ 3 / ((q + 1 : ℝ) ^ 2 * (2 * Real.pi) ^ 3) := by
+    have hm_eq : meshStep n = ((2 : ℝ) ^ (q + 1))⁻¹ := by
+      rw [meshStep_def]; dsimp [n]; push_cast; rw [one_div]
+    have hf_eq : r0Freq q = 2 * Real.pi / meshStep n := by
+      rw [r0Freq_def, hm_eq, div_inv_eq_mul]
+    have hm_ne : meshStep n ≠ 0 := (meshStep_pos hn).ne'
+    have hq_ne : (q + 1 : ℝ) ≠ 0 := by positivity
+    have hpi_ne : (2 * Real.pi) ≠ 0 := by positivity
+    dsimp only [c_q]; rw [r0Coeff_def, hf_eq]
+    field_simp [hm_ne, hq_ne, hpi_ne]
+  rw [mul_div_assoc, ← hcq_eq]; exact hg0_ge
 
 end Papers.arxiv_2602_16191
 

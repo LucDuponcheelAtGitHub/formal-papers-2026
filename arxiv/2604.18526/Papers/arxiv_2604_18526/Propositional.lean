@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -41,35 +41,30 @@ completeness of $ND_F$, and material implication counterexamples and classical r
 ## Source correspondence
 
 `QLETF+.tex`:
-- **Section 2** (`\label{sec.letfp}`, lines 251–768):
-  - Language $\mathcal{L}_0$ & **Def. 2.1–2.2** (`\label{def.letfm}`, `\label{def.ND.letfp}`,
-    line 407): `PropFormula`, `PropFormula.IsAtomic`, `PropFormula.posRel`, `PropFormula.negRel`,
-    `NDFMinus`, `NDF`, `NDF.of_ndfMinus`, `ndf_posRel_negRel_explosion`,
-    `not_ndf_empty_posRel_or_negRel`.
-  - **Def. 2.4 & 2.6** (`\label{def.bival.letfp}`, `\label{def.valuation.letfp}`):
-    `IsBivaluationBase`, `IsBivaluationPropClauses`, `IsBivaluation`,
+- **Section 2** (lines 251–768):
+  - Language $\mathcal{L}_0$ & **Def. 2.1–2.2** (line 407): `PropFormula`, `PropFormula.IsAtomic`,
+    `PropFormula.posRel`, `PropFormula.negRel`, `NDFMinus`, `NDF`, `NDF.of_ndfMinus`,
+    `ndf_posRel_negRel_explosion`, `not_ndf_empty_posRel_or_negRel`.
+  - **Def. 2.4 & 2.6**: `IsBivaluationBase`, `IsBivaluationPropClauses`, `IsBivaluation`,
     `PropFormula.BivalEntails`, `PropFormula.evalTwist`, `IsSixValuation`,
     `isSixValuation_evalTwist`, `eq_evalTwist_of_isSixValuation`, `sixValuationEquiv`,
     `PropFormula.SixValEntails`.
-  - **Theorem 2.7** (`\label{th.letfp.sentential.sound.comp}`):
-    `PropFormula.sixValEntails_iff_bivalEntails`, `NDF.sixValEntails`, `NDF.bivalEntails`,
-    `ndf_of_bivalEntails`, `ndf_iff_sixValEntails`, `ndf_iff_bivalEntails`,
+  - **Theorem 2.7**: `PropFormula.sixValEntails_iff_bivalEntails`, `NDF.sixValEntails`,
+    `NDF.bivalEntails`, `ndf_of_bivalEntails`, `ndf_iff_sixValEntails`, `ndf_iff_bivalEntails`,
     `ndf_sixValEntails_bivalEntails_tfae`.
-- **Section 3** (`\label{sec.properties.letfp}`, lines 774–789 and 944–1083):
-  - Material implication (lines 774–789) & **Prop. 3.3** (`\label{prop.incon.def.rules}`):
-    `PropFormula.matImp`, `not_ndf_matImp_mp_of_ne`, `not_forall_ndf_matImp_mp`,
-    `not_ndf_empty_matImp_self`, `not_forall_ndf_matImp_deduction`, `ndf_con_matImp_mp`,
-    `ndf_con_matImp_deduction_insert`, `ndf_con_matImp_deduction`, `PropFormula.incon`.
-  - **Lemma 3.4 & Def. 3.5–3.6** (`\label{lem.val.letfp}`, `\label{def.literals}`,
-    `\label{def.compl.prop}`): `IsBivaluation.con_of_con_and`, `IsBivaluation.con_of_con_or`,
+- **Section 3** (lines 774–789 and 944–1083):
+  - Material implication (lines 774–789) & **Prop. 3.3**: `PropFormula.matImp`,
+    `not_ndf_matImp_mp_of_ne`, `not_forall_ndf_matImp_mp`, `not_ndf_empty_matImp_self`,
+    `not_forall_ndf_matImp_deduction`, `ndf_con_matImp_mp`, `ndf_con_matImp_deduction_insert`,
+    `ndf_con_matImp_deduction`, `PropFormula.incon`.
+  - **Lemma 3.4 & Def. 3.5–3.6**: `IsBivaluation.con_of_con_and`, `IsBivaluation.con_of_con_or`,
     `IsBivaluation.con_eq_true_iff_incon_eq_false`, `PropFormula.IsGenLiteral`,
     `PropFormula.complexity`.
-- **Section 4.2** (`\label{def.bival.qf}`, **Prop. 4.8** `\label{prop.novasclausulas}`):
-  `IsBivaluationAltClauses`, `isBivaluationPropClauses_iff_altClauses`,
-  `isBivaluation_iff_base_and_altClauses`.
+- **Section 4.2** (Def. 4.7, **Prop. 4.8**): `IsBivaluationAltClauses`,
+  `isBivaluationPropClauses_iff_altClauses`, `isBivaluation_iff_base_and_altClauses`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_18526
 
@@ -89,20 +84,20 @@ section Syntax
 variable {V : Type*}
 
 /-- Reliable positive information formula $A^T := \circ A \land A$. -/
-def posRel (A : PropFormula V) : PropFormula V := .and (.con A) A
+@[expose] def posRel (A : PropFormula V) : PropFormula V := .and (.con A) A
 /-- Reliable negative information formula $A^F := \circ A \land \neg A$. -/
-def negRel (A : PropFormula V) : PropFormula V := .and (.con A) (.neg A)
+@[expose] def negRel (A : PropFormula V) : PropFormula V := .and (.con A) (.neg A)
 /-- Non-classicality (unreliability) operator $\bullet A := \neg \circ A$. -/
-def incon (A : PropFormula V) : PropFormula V := .neg (.con A)
+@[expose] def incon (A : PropFormula V) : PropFormula V := .neg (.con A)
 /-- Material implication $A \to B := \neg A \lor B$. -/
-def matImp (A B : PropFormula V) : PropFormula V := .or (.neg A) B
+@[expose] def matImp (A B : PropFormula V) : PropFormula V := .or (.neg A) B
 
 theorem posRel_def (A : PropFormula V) : A.posRel = A.con.and A := rfl
 theorem negRel_def (A : PropFormula V) : A.negRel = A.con.and A.neg := rfl
 theorem incon_def (A : PropFormula V) : A.incon = A.con.neg := rfl
 theorem matImp_def (A B : PropFormula V) : A.matImp B = A.neg.or B := rfl
 /-- A propositional formula is atomic when it is of the form `PropFormula.atom p` for some `p`. -/
-def IsAtomic (A : PropFormula V) : Prop := ∃ p : V, A = .atom p
+@[expose] def IsAtomic (A : PropFormula V) : Prop := ∃ p : V, A = .atom p
 theorem isAtomic_def (A : PropFormula V) : A.IsAtomic = ∃ p : V, A = .atom p := rfl
 theorem isAtomic_iff (A : PropFormula V) : A.IsAtomic ↔ ∃ p : V, A = .atom p := Iff.rfl
 @[simp] theorem isAtomic_atom (p : V) : (PropFormula.atom p).IsAtomic := ⟨p, rfl⟩
@@ -111,7 +106,7 @@ theorem isAtomic_iff (A : PropFormula V) : A.IsAtomic ↔ ∃ p : V, A = .atom p
 @[simp] theorem not_isAtomic_or (A B : PropFormula V) : ¬(A.or B).IsAtomic := by rintro ⟨_, ⟨⟩⟩
 @[simp] theorem not_isAtomic_con (A : PropFormula V) : ¬A.con.IsAtomic := by rintro ⟨_, ⟨⟩⟩
 /-- A generalized literal is an atom `p`, negated atom `¬p`, or reliability atom `∘p` (`p : V`). -/
-def IsGenLiteral (A : PropFormula V) : Prop :=
+@[expose] def IsGenLiteral (A : PropFormula V) : Prop :=
   ∃ p : V, A = .atom p ∨ A = .neg (.atom p) ∨ A = .con (.atom p)
 theorem isGenLiteral_def (A : PropFormula V) :
     A.IsGenLiteral = ∃ p : V, A = .atom p ∨ A = .neg (.atom p) ∨ A = .con (.atom p) := rfl
@@ -136,7 +131,7 @@ theorem IsAtomic.isGenLiteral {A : PropFormula V} (h : A.IsAtomic) : A.IsGenLite
   rcases h with ⟨p, rfl⟩; exact isGenLiteral_atom p
 
 /-- Formula complexity `c(A)` assigning `1` to atoms, `+1` for `¬, ∧, ∨`, and `+2` for `∘`. -/
-def complexity : PropFormula V → ℕ
+@[expose] def complexity : PropFormula V → ℕ
   | .atom _ => 1
   | .neg A => A.complexity + 1
   | .and A B => A.complexity + B.complexity + 1
@@ -368,10 +363,10 @@ theorem NDF.iff_exists_finite_subset {Γ : Set (PropFormula V)} {A : PropFormula
     (fun _ i ↦ fs_u i .orNegElimLeft) (fun _ i ↦ fs_u i .orNegElimRight) h,
     fun ⟨_, hsub, _, hΔ⟩ ↦ hΔ.mono hsub⟩
 /-- Mutual derivability `A ⊣⊢_F B` in $ND_F$, meaning `{A} ⊢_F B` and `{B} ⊢_F A`. -/
-def PropFormula.MutuallyDerivable (A B : PropFormula V) : Prop := NDF {A} B ∧ NDF {B} A
+@[expose] def PropFormula.MutuallyDerivable (A B : PropFormula V) : Prop := NDF {A} B ∧ NDF {B} A
 theorem PropFormula.mutuallyDerivable_def (A B : PropFormula V) :
     A.MutuallyDerivable B = (NDF {A} B ∧ NDF {B} A) := rfl
-@[simp, grind =] theorem PropFormula.mutuallyDerivable_iff (A B : PropFormula V) :
+@[grind =] theorem PropFormula.mutuallyDerivable_iff (A B : PropFormula V) :
     A.MutuallyDerivable B ↔ NDF {A} B ∧ NDF {B} A := Iff.rfl
 /-- Reflexivity of mutual derivability in $ND_F$. -/
 @[refl] theorem PropFormula.MutuallyDerivable.refl (A : PropFormula V) : A.MutuallyDerivable A :=
@@ -403,7 +398,7 @@ section Bivalued
 variable {V : Type*}
 
 /-- Base clauses (1)–(8) of a bivaluation `ρ : PropFormula V → Bool` for $LET_F^+$. -/
-def IsBivaluationBase (ρ : PropFormula V → Bool) : Prop :=
+@[expose] def IsBivaluationBase (ρ : PropFormula V → Bool) : Prop :=
   (∀ A B : PropFormula V, ρ (A.and B) = true ↔ ρ A = true ∧ ρ B = true) ∧
   (∀ A B : PropFormula V, ρ (A.or B) = true ↔ ρ A = true ∨ ρ B = true) ∧
   (∀ A : PropFormula V, ρ A.neg.neg = true ↔ ρ A = true) ∧
@@ -423,7 +418,7 @@ theorem isBivaluationBase_def (ρ : PropFormula V → Bool) :
       (∀ A : PropFormula V, ρ A.neg.con = ρ A.con)) := rfl
 
 /-- Classicality propagation clauses (9)–(18) of a bivaluation `ρ : PropFormula V → Bool`. -/
-def IsBivaluationPropClauses (ρ : PropFormula V → Bool) : Prop :=
+@[expose] def IsBivaluationPropClauses (ρ : PropFormula V → Bool) : Prop :=
   (∀ A B : PropFormula V,
     ρ A.con = true ∧ ρ A = true ∧ ρ B.con = true ∧ ρ B = true → ρ (A.and B).con = true) ∧
   (∀ A B : PropFormula V, ρ A.con = true ∧ ρ A.neg = true → ρ (A.and B).con = true) ∧
@@ -461,15 +456,15 @@ theorem isBivaluationPropClauses_def (ρ : PropFormula V → Bool) :
           ρ A.con = true ∧ ρ B.con = true)) := rfl
 
 /-- A bivaluation for $LET_F^+$ satisfies base clauses (1)–(8) and propagation clauses (9)–(18). -/
-def IsBivaluation (ρ : PropFormula V → Bool) : Prop :=
+@[expose] def IsBivaluation (ρ : PropFormula V → Bool) : Prop :=
   IsBivaluationBase ρ ∧ IsBivaluationPropClauses ρ
 theorem isBivaluation_def (ρ : PropFormula V → Bool) :
     IsBivaluation ρ = (IsBivaluationBase ρ ∧ IsBivaluationPropClauses ρ) := rfl
-@[simp, grind =] theorem isBivaluation_iff (ρ : PropFormula V → Bool) :
+@[grind =] theorem isBivaluation_iff (ρ : PropFormula V → Bool) :
     IsBivaluation ρ ↔ IsBivaluationBase ρ ∧ IsBivaluationPropClauses ρ := Iff.rfl
 
 /-- Bivalued semantic consequence `Γ ⊨_F^2 A`: every bivaluation making `Γ` true makes `A` true. -/
-def PropFormula.BivalEntails (Γ : Set (PropFormula V)) (A : PropFormula V) : Prop :=
+@[expose] def PropFormula.BivalEntails (Γ : Set (PropFormula V)) (A : PropFormula V) : Prop :=
   ∀ ρ : PropFormula V → Bool, IsBivaluation ρ → (∀ B ∈ Γ, ρ B = true) → ρ A = true
 theorem PropFormula.bivalEntails_def (Γ : Set (PropFormula V)) (A : PropFormula V) :
     PropFormula.BivalEntails Γ A =
@@ -479,7 +474,7 @@ theorem PropFormula.bivalEntails_iff (Γ : Set (PropFormula V)) (A : PropFormula
       ∀ ρ : PropFormula V → Bool, IsBivaluation ρ → (∀ B ∈ Γ, ρ B = true) → ρ A = true := Iff.rfl
 
 /-- Compact propagation clauses `(4')`–`(7')` formulated directly in terms of $A^T$ and $A^F$. -/
-def IsBivaluationAltClauses (ρ : PropFormula V → Bool) : Prop :=
+@[expose] def IsBivaluationAltClauses (ρ : PropFormula V → Bool) : Prop :=
   (∀ A B : PropFormula V, ρ (A.and B).posRel = true ↔ ρ A.posRel = true ∧ ρ B.posRel = true) ∧
   (∀ A B : PropFormula V, ρ (A.or B).posRel = true ↔ ρ A.posRel = true ∨ ρ B.posRel = true) ∧
   (∀ A B : PropFormula V, ρ (A.and B).negRel = true ↔ ρ A.negRel = true ∨ ρ B.negRel = true) ∧
@@ -583,7 +578,7 @@ variable {V : Type*}
 
 namespace PropFormula
 /-- Recursive evaluation of a propositional formula in `TwistVal` from `v₀ : V → TwistVal`. -/
-def evalTwist (v₀ : V → TwistVal) : PropFormula V → TwistVal
+@[expose] def evalTwist (v₀ : V → TwistVal) : PropFormula V → TwistVal
   | .atom p => v₀ p
   | .neg A => (evalTwist v₀ A).negOp
   | .and A B => (evalTwist v₀ A).and (evalTwist v₀ B)
@@ -610,7 +605,7 @@ def evalTwist (v₀ : V → TwistVal) : PropFormula V → TwistVal
 end PropFormula
 
 /-- A six-valued valuation `v : PropFormula V → TwistVal` satisfying clauses `(v1)`–`(v4)`. -/
-def IsSixValuation (v : PropFormula V → TwistVal) : Prop :=
+@[expose] def IsSixValuation (v : PropFormula V → TwistVal) : Prop :=
   (∀ A B : PropFormula V, v (A.and B) = (v A).and (v B)) ∧
   (∀ A B : PropFormula V, v (A.or B) = (v A).or (v B)) ∧
   (∀ A : PropFormula V, v A.neg = (v A).negOp) ∧ (∀ A : PropFormula V, v A.con = (v A).conOp)
@@ -649,7 +644,8 @@ theorem eq_evalTwist_of_isSixValuation {v : PropFormula V → TwistVal} (hv : Is
   | or _ _ ihA ihB => rw [hv.map_or, PropFormula.evalTwist_or, ihA, ihB]
   | con _ ih => rw [hv.map_con, PropFormula.evalTwist_con, ih]
 /-- Bijection between six-valued valuations on `PropFormula V` and atomic maps `V → TwistVal`. -/
-def sixValuationEquiv : {v : PropFormula V → TwistVal // IsSixValuation v} ≃ (V → TwistVal) where
+@[expose] def sixValuationEquiv :
+    {v : PropFormula V → TwistVal // IsSixValuation v} ≃ (V → TwistVal) where
   toFun v p := v.1 (.atom p)
   invFun v₀ := ⟨PropFormula.evalTwist v₀, isSixValuation_evalTwist v₀⟩
   left_inv v := Subtype.ext (eq_evalTwist_of_isSixValuation v.2).symm
@@ -661,7 +657,7 @@ def sixValuationEquiv : {v : PropFormula V → TwistVal // IsSixValuation v} ≃
     (sixValuationEquiv.symm v₀).1 A = PropFormula.evalTwist v₀ A := rfl
 /-- Six-valued semantic consequence `Γ ⊨_F^6 A`: every six-valued valuation designating `Γ`
 designates `A`. -/
-def PropFormula.SixValEntails (Γ : Set (PropFormula V)) (A : PropFormula V) : Prop :=
+@[expose] def PropFormula.SixValEntails (Γ : Set (PropFormula V)) (A : PropFormula V) : Prop :=
   ∀ v : PropFormula V → TwistVal, IsSixValuation v →
     (∀ B ∈ Γ, (v B).IsDesignated) → (v A).IsDesignated
 theorem PropFormula.sixValEntails_def (Γ : Set (PropFormula V)) (A : PropFormula V) :
@@ -720,7 +716,7 @@ theorem IsSixValuation.isBivaluation {v : PropFormula V → TwistVal} (hv : IsSi
 theorem IsBivaluationBase.isSnapshot {ρ : PropFormula V → Bool} (hbase : IsBivaluationBase ρ)
     (A : PropFormula V) : IsSnapshot (ρ A, ρ A.neg, ρ A.con) := by
   rw [isSnapshot_iff]; dsimp only; have hcl := hbase.2.2.2.2.2.1 A
-  refine ⟨fun hcon ↦ ?_, fun ⟨hA, hnA, hcon⟩ ↦ by have hf := (hcl hcon).mp hnA; simp_all⟩
+  refine ⟨fun hcon ↦ ?_, fun ⟨hA, hnA, hcon⟩ ↦ by rw [(hcl hcon).mp hnA] at hA; cases hA⟩
   cases hA : ρ A
   · exact Or.inr ((hcl hcon).mpr hA)
   · exact Or.inl rfl
@@ -728,7 +724,7 @@ theorem IsBivaluationBase.isSnapshot {ρ : PropFormula V → Bool} (hbase : IsBi
 namespace IsBivaluation
 
 /-- Six-valued valuation induced by a bivaluation `ρ`, mapping `A` to `(ρ A, ρ (¬A), ρ (∘A))`. -/
-def toSixValuation {ρ : PropFormula V → Bool} (hρ : IsBivaluation ρ) (A : PropFormula V) :
+@[expose] def toSixValuation {ρ : PropFormula V → Bool} (hρ : IsBivaluation ρ) (A : PropFormula V) :
     TwistVal := TwistVal.mk (ρ A) (ρ A.neg) (ρ A.con) (hρ.1.isSnapshot A)
 theorem toSixValuation_def {ρ : PropFormula V → Bool} (hρ : IsBivaluation ρ) (A : PropFormula V) :
     hρ.toSixValuation A = TwistVal.mk (ρ A) (ρ A.neg) (ρ A.con) (hρ.1.isSnapshot A) := rfl

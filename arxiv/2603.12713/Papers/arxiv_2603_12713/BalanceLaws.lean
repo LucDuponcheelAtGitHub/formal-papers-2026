@@ -1076,4 +1076,7 @@ theorem mildSol_mass_bound_of_antitone {F : LineageFeedback} [IsStandingFeedback
     ‖P t‖ + ‖W t‖ ≤ (‖P₀‖ + ‖W₀‖) * Real.exp (F.«λP» 0 * t) :=
   mildSol_mass_bound hvW hvP (fun _ hw ↦ hanti le_rfl hw hw) hsol ht
 
+attribute [nolint defsWithUnderscore]
+  mortalityFlux mortalityFluxCLM effectiveMortality
+
 end Papers.arxiv_2603_12713

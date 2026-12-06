@@ -53,7 +53,8 @@ All results in this module are proved strictly under standard Lean axioms (`prop
 
 * Definition 4.2 (Section 4, lines 353–355) → `isIsotypicOfType_iff_exists_linearEquiv_pi`,
   `IsComponentOf.isSimpleModule`
-* Theorem 4.3 (`\label{normal_subgroups_in_the_variety}`) → `thm_normal_subgroups_in_variety`,
+* Theorem 4.3 (`On_the_normal_subgroups_of_a_split_extension.tex:384-394`) →
+  `thm_normal_subgroups_in_variety`,
   `thm_normal_subgroups_in_variety_of_isElementaryAbelianPGroup`
 * Corollary 4.4 (Section 4, lines 414–423) → `cor_normal_subgroups_multiplicity_one`
 * Corollary 4.5 (Section 4, lines 427–437) → `exists_scalar_action_of_dvd_pred`,
@@ -804,6 +805,7 @@ section NonVacuity
 
 /-- Sign representation of `C_2 × C_2` over `ZMod 3` acting by `± 1` according to the first
 factor, used to build the order-`36` non-vacuity witness in `\mathfrak{A}_3\mathfrak{A}_2`. -/
+@[nolint defsWithUnderscore]
 def signMap32 {E : Type*} [AddCommGroup E] [Module (ZMod 3) E] :
     Representation (ZMod 3) (Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) E where
   toFun g :=

@@ -12,7 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2601_00266.Defs
-public import Papers.arxiv_2601_00266.ScroogeMomentProperties
+
+import Papers.arxiv_2601_00266.ScroogeMomentProperties
 
 /-!
 # Off-Diagonal Conditional Blocks and Cross-Replica Permutation Trace Bounds

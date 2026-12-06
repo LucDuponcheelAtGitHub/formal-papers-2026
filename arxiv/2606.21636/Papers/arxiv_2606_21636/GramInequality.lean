@@ -63,7 +63,8 @@ variable {n E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Decidab
 
 omit [DecidableEq n] in
 /-- Conditioning subspace $V = \mathrm{span}\{X_h : h \in S\}$. -/
-@[expose] noncomputable def conditioningSubspace (X : n → E) (S : Finset n) : Submodule ℝ E :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def conditioningSubspace (X : n → E) (S : Finset n) : Submodule ℝ E :=
   Submodule.span ℝ (Set.range (fun s : S ↦ X s.1))
 
 omit [DecidableEq n] in
@@ -77,6 +78,7 @@ lemma finiteDimensional_conditioningSubspace (X : n → E) (S : Finset n) :
 
 omit [DecidableEq n] in
 /-- Orthogonal projection of $X_i$ onto $V = \mathrm{span}\{X_h : h \in S\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gramProjVec (X : n → E) (S : Finset n) (i : n) : E :=
   have : (conditioningSubspace X S).HasOrthogonalProjection :=
     have := finiteDimensional_conditioningSubspace X S; inferInstance
@@ -84,6 +86,7 @@ noncomputable def gramProjVec (X : n → E) (S : Finset n) (i : n) : E :=
 
 omit [DecidableEq n] in
 /-- Residual vector $R_i = X_i - P_V X_i$ orthogonal to $V = \mathrm{span}\{X_h : h \in S\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gramResVec (X : n → E) (S : Finset n) (i : n) : E :=
   X i - gramProjVec X S i
 
@@ -195,7 +198,7 @@ lemma gramResidualSq_nonneg {X : n → E} {S : Finset n} (hGS : (gramBlock X S).
   rw [← gram_residual_norm_sq_eq hGS i]
   exact sq_nonneg _
 
-/-- **Theorem 1, Equation (5)** (`\label{residual}`): for any positive definite conditioning block
+/-- **Theorem 1, Equation (5)**: for any positive definite conditioning block
 $G_S$, $(g_{ij} - \pi_{ij \mid S})^2 \le \Delta_{i \mid S} \Delta_{j \mid S}$. -/
 theorem gram_residual_sq_le {X : n → E} {S : Finset n} (hGS : (gramBlock X S).PosDef) (i j : n) :
     (⟪X i, X j⟫_ℝ - gramProjInner X S i j) ^ 2 ≤ gramResidualSq X S i * gramResidualSq X S j := by
@@ -225,7 +228,7 @@ theorem gram_abs_entry_le {X : n → E} {S : Finset n} (hGS : (gramBlock X S).Po
       abs_add_le (gramProjInner X S i j) (⟪X i, X j⟫_ℝ - gramProjInner X S i j)
   linarith
 
-/-- **Theorem 1, Equation (6)** (`\label{N_general}`):
+/-- **Theorem 1, Equation (6)**:
 $g_{ij}^2 \le \left(|\pi_{ij \mid S}| + \sqrt{\Delta_{i \mid S} \Delta_{j \mid S}}\right)^2$. -/
 theorem gram_entry_sq_le {X : n → E} {S : Finset n} (hGS : (gramBlock X S).PosDef) (i j : n) :
     ⟪X i, X j⟫_ℝ ^ 2 ≤ (|gramProjInner X S i j| +
@@ -268,6 +271,7 @@ private lemma centered_memLp (X : n → Ω → ℝ) (hX : ∀ h, MemLp (X h) 2 �
   (hX h).sub (memLp_const (∫ ω', X h ω' ∂μ))
 
 /-- Centered random variable $\widetilde{X}_h = X_h - E[X_h]$ in $L^2(\mu)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def centeredLp (X : n → Ω → ℝ) (hX : ∀ h, MemLp (X h) 2 μ) (h : n) : Lp ℝ 2 μ :=
   (centered_memLp X hX h).toLp (fun ω ↦ X h ω - ∫ ω', X h ω' ∂μ)
 
@@ -291,6 +295,7 @@ theorem covariance_entry_sq_le (X : n → Ω → ℝ) (hX : ∀ h, MemLp (X h) 2
 
 /-- Component-wise standardized random variable $Z_h = (X_h - E[X_h]) / \sqrt{\mathrm{Var}(X_h)}$
 in $L^2(\mu)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def standardizedLp (X : n → Ω → ℝ) (hX : ∀ h, MemLp (X h) 2 μ) (h : n) : Lp ℝ 2 μ :=
   (Real.sqrt (Var[X h; μ]))⁻¹ • centeredLp X hX h
 
@@ -374,7 +379,7 @@ lemma gramResidualSq_singleton {X : n → E} {k : n} (hk : 0 < ⟪X k, X k⟫_�
   rw [gramResidualSq_def, gramProjInner_singleton hk i i, sq]
 
 omit [DecidableEq n] in
-/-- **Remark 2(a), Equation (9)** (`\label{N=3}`): for $N=3$ with conditioning index $k$ and
+/-- **Remark 2(a), Equation (9)**: for $N=3$ with conditioning index $k$ and
 $g_{kk} > 0$,
 $$g_{ij}^2 g_{kk}^2 \le \left(|g_{ik} g_{jk}| +
 \sqrt{(g_{ii} g_{kk} - g_{ik}^2)(g_{jj} g_{kk} - g_{jk}^2)}\right)^2.$$ -/
@@ -535,11 +540,13 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Explicit $2 \times 2$ Schur-complement projection inner product for $N = 4$, $(i,j) = (0,1)$,
 and $S_{12}^- = \{2, 3\}$ (corresponding to 1-based indices $\{3, 4\}$ in Equation 10). -/
+@[nolint defsWithUnderscore]
 noncomputable def fourDimProjFormula (g13 g14 g23 g24 g33 g34 g44 : ℝ) : ℝ :=
   (g44 * g13 * g23 - g34 * g13 * g24 - g34 * g14 * g23 + g33 * g14 * g24) /
     (g33 * g44 - g34 ^ 2)
 
 /-- Explicit $2 \times 2$ Schur-complement residual for $N = 4$ (Equation 10). -/
+@[nolint defsWithUnderscore]
 noncomputable def fourDimResidualFormula (g11 g13 g14 g33 g34 g44 : ℝ) : ℝ :=
   g11 - (g44 * g13 ^ 2 - 2 * g34 * g13 * g14 + g33 * g14 ^ 2) / (g33 * g44 - g34 ^ 2)
 
@@ -624,7 +631,7 @@ lemma gramResidualSq_four_dim (X : Fin 4 → E)
   field_simp [hd.ne']
   ring
 
-/-- **Remark 2(b), Equation (10)** (`\label{N=4}`): for $N=4$ and positive definite conditioning
+/-- **Remark 2(b), Equation (10)**: for $N=4$ and positive definite conditioning
 block $G_{\{3,4\}}$, $|g_{12}|$ is bounded explicitly in terms of the $2 \times 2$ Schur-complement
 determinant formulas (`fourDimProjFormula` and `fourDimResidualFormula`). -/
 theorem gram_four_dim_ineq (X : Fin 4 → E)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Gaussian.IntegrationByParts
 Guerra's interpolated Hamiltonian $H_u$, reduced cavity Hamiltonians $H_{u, (A)}$ and Gibbs
 measures $G_{u, (A)}$, conditional Gibbs measures $G_u(\cdot \mid \sigma_A)$ with Hamiltonian
 $H^{[A]}_u$, discrete spin-difference operators $\delta_i$ and $\varepsilon_i$, the conditional
-covariance identity `\eqref{mij-mi}`, 1D tilted Boltzmann derivatives, quadratic-time Gronwall
+covariance identity Equation (7), 1D tilted Boltzmann derivatives, quadratic-time Gronwall
 bound, and coordinatewise product-Gaussian integration by parts (used in `PreTapBounds.lean` for
 Lemmas 6 and 7 and in `FreeEnergy.lean` for Theorem 2).
 
@@ -33,14 +33,14 @@ Lemmas 6 and 7 and in `FreeEnergy.lean` for Theorem 2).
   realization of $(W, \eta)$ with $W \sim \mathrm{SK}(t S)$ independent of
   $\eta \sim \mathcal{N}(0, \mathrm{diag}(q))$.
 - `Papers.arxiv_2604_25535.interpHamiltonian`, `interpPartition`, `interpGibbsMeasure`,
-  `interpCavityMag`, `interpCavitySpinCov`, `interpMag`, `interpSpinCov`: Guerra's interpolated
-  Hamiltonians, Gibbs measures, reduced magnetizations $m_{(A)}$, and spin covariances
-  $m_{(A), ij}$ (together with decoupling of spins in $A$ and specialization to `cavityMag` at
-  $u = 1$).
+  `isingExpect_eq_fintype_sum`, `interpCavityMag`, `interpCavitySpinCov`, `interpMag`,
+  `interpSpinCov`: Guerra's interpolated Hamiltonians, Gibbs measures, finite-sum Ising
+  expectation identity, reduced magnetizations $m_{(A)}$, and spin covariances $m_{(A), ij}$
+  (together with decoupling of spins in $A$ and specialization to `cavityMag` at $u = 1$).
 - `Papers.arxiv_2604_25535.condMag`, `condSpinCov`, `deltaOp`, `epsOp`,
   `condSpinCov_eq_one_sub_sq_mul_deltaOp`: conditional Gibbs means $m_i^{[A]}$, conditional spin
   covariances $m_{ij}^{[A]}$, discrete operators $\delta_i, \varepsilon_i$, and Identity
-  `\eqref{mij-mi}`.
+  Equation (7).
 - `Papers.arxiv_2604_25535.gibbsTiltExpect`, `quad_linear_gronwall_bound`,
   `integral_pi_gaussianReal_mul_coord`, `scaleRowOutside`: tilted Boltzmann 1st/2nd derivatives,
   Gronwall inequality, coordinatewise Gaussian integration by parts, and cavity row-scaling.
@@ -48,9 +48,9 @@ Lemmas 6 and 7 and in `FreeEnergy.lean` for Theorem 2).
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`:
-  - Section 2 (`article.tex`, lines 442--487, 548--587): interpolated, reduced, and conditional
-    Gibbs measures, discrete operators $\delta_i, \varepsilon_i$, and Identity `\eqref{mij-mi}`.
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`:
+  - Section 2 (`arxiv.tex`, lines 505--565, 623--660): interpolated, reduced, and conditional
+    Gibbs measures, discrete operators $\delta_i, \varepsilon_i$, and Identity Equation (7).
 
 ## Formalization Notes
 
@@ -91,8 +91,8 @@ theorem measurable_canonicalSKField {n : ℕ} (q : Fin n → ℝ) :
     Measurable (canonicalSKField q) :=
   Measurable.of_eval fun i ↦ measurable_const.mul (measurable_pi_apply i)
 
-/-- Joint distributional specification of $(W, \eta)$ in Guerra's interpolation (`article.tex`,
-lines 445--450): $W$ satisfies `IsSKMatrix t S P W`, $\eta$ is independent of $W$, and the
+/-- Joint distributional specification of $(W, \eta)$ in Guerra's interpolation (`arxiv.tex`,
+lines 508--513): $W$ satisfies `IsSKMatrix t S P W`, $\eta$ is independent of $W$, and the
 coordinates of $\eta$ are independent with $\eta_i \sim \mathcal{N}(0, q_i)$. -/
 def IsInterpolatedSKField {n : ℕ} (t : ℝ) (S : Matrix (Fin n) (Fin n) ℝ) (q : Fin n → ℝ)
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
@@ -305,7 +305,7 @@ theorem isInterpolatedSKField_canonical {n : ℕ} {t : ℝ} {S : Matrix (Fin n) 
 /-! ### Interpolated, reduced, and conditional Hamiltonians and Gibbs measures -/
 
 /-- Effective external field $b_r = h + \sqrt{1 - u}\,\eta_r$ of Guerra's interpolated Hamiltonian
-$H_u$ (`article.tex`, lines 453--455). -/
+$H_u$ (`arxiv.tex`, lines 516--518). -/
 noncomputable def interpField {n : ℕ} (u h : ℝ) (η : Fin n → ℝ) : Fin n → ℝ :=
   fun r ↦ h + Real.sqrt (1 - u) * η r
 
@@ -318,7 +318,7 @@ theorem interpField_apply {n : ℕ} (u h : ℝ) (η : Fin n → ℝ) (r : Fin n)
 
 /-- Guerra's interpolated Hamiltonian
 $H_u(\sigma) = \frac{\sqrt{u}}{2} \sigma^\top W \sigma + h \langle \sigma, 1_n \rangle +
-\sqrt{1 - u} \langle \sigma, \eta \rangle$ (`article.tex`, lines 453--455). -/
+\sqrt{1 - u} \langle \sigma, \eta \rangle$ (`arxiv.tex`, lines 516--518). -/
 noncomputable def interpHamiltonian {n : ℕ} (u : ℝ) (W : Matrix (Fin n) (Fin n) ℝ)
     (h : ℝ) (η : Fin n → ℝ) (σ : Fin n → Bool) : ℝ :=
   -ProbabilityTheory.isingHamiltonian (Real.sqrt u • W) (interpField u h η) σ
@@ -377,7 +377,7 @@ theorem interpPartition_one {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (h : ℝ)
   rw [interpPartition_def, skPartition_def, interpField_def]
   simp
 
-/-- Interpolated Gibbs probability measure $G_u$ on $\Sigma_n$ (`article.tex`, lines 456--458). -/
+/-- Interpolated Gibbs probability measure $G_u$ on $\Sigma_n$ (`arxiv.tex`, lines 519--521). -/
 noncomputable def interpGibbsMeasure {n : ℕ} (u : ℝ) (W : Matrix (Fin n) (Fin n) ℝ)
     (h : ℝ) (η : Fin n → ℝ) : Measure (Fin n → Bool) :=
   ProbabilityTheory.isingGibbsMeasure 1 (Real.sqrt u • W) (interpField u h η)
@@ -423,15 +423,15 @@ theorem reducedField_apply {n : ℕ} (u : ℝ) (A : Finset (Fin n))
     (h : ℝ) (η : Fin n → ℝ) (r : ComplIdx A) :
     reducedField u A h η r = h + Real.sqrt (1 - u) * η r.1 := by rfl
 
-/-- Reduced Hamiltonian $H_{u, (A)}(\sigma_{A^c})$ on $\{-1, +1\}^{|A^c|}$ (`article.tex`,
-lines 470--477). -/
+/-- Reduced Hamiltonian $H_{u, (A)}(\sigma_{A^c})$ on $\{-1, +1\}^{|A^c|}$ (`arxiv.tex`,
+lines 532--540). -/
 noncomputable def reducedHamiltonian {n : ℕ} (u : ℝ) (A : Finset (Fin n))
     (W : Matrix (Fin n) (Fin n) ℝ) (h : ℝ) (η : Fin n → ℝ)
     (σ : ComplIdx A → Bool) : ℝ :=
   -ProbabilityTheory.isingHamiltonian (reducedCoupling u A W) (reducedField u A h η) σ
 
-/-- Reduced Gibbs probability measure $G_{u, (A)}$ on $\{-1, +1\}^{|A^c|}$ (`article.tex`,
-lines 478--480). -/
+/-- Reduced Gibbs probability measure $G_{u, (A)}$ on $\{-1, +1\}^{|A^c|}$ (`arxiv.tex`,
+lines 540--545). -/
 noncomputable def reducedGibbsMeasure {n : ℕ} (u : ℝ) (A : Finset (Fin n))
     (W : Matrix (Fin n) (Fin n) ℝ) (h : ℝ) (η : Fin n → ℝ) :
     Measure (ComplIdx A → Bool) :=
@@ -539,8 +539,8 @@ theorem isingExpect_zeroRowsCols_eq_submatrix {n : ℕ} (A : Finset (Fin n))
     Finset.sum_pos (fun σ₂ _ ↦ Real.exp_pos _) Finset.univ_nonempty
   rw [hnum, hden, mul_div_mul_right _ _ hw_pos.ne']
 
-/-- Reduced magnetization vector $m_{(A)} \in [-1, 1]^n$ of $G_{u, (A)}$ (`article.tex`,
-lines 480--486): `0` on $A$, and $\langle \sigma_i \rangle_{u, (A)}$ for $i \notin A$. -/
+/-- Reduced magnetization vector $m_{(A)} \in [-1, 1]^n$ of $G_{u, (A)}$ (`arxiv.tex`,
+lines 545--550): `0` on $A$, and $\langle \sigma_i \rangle_{u, (A)}$ for $i \notin A$. -/
 noncomputable def interpCavityMag {n : ℕ} (u : ℝ) (A : Finset (Fin n))
     (W : Matrix (Fin n) (Fin n) ℝ) (h : ℝ) (η : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦
@@ -668,7 +668,7 @@ theorem interpMag_apply {n : ℕ} (u : ℝ) (W : Matrix (Fin n) (Fin n) ℝ)
   simp
 
 /-- Full interpolated spin covariance $m_{ij} = m_{(\emptyset), ij}$ under $G_u$
-(`article.tex`, line 497). -/
+(`arxiv.tex`, line 561). -/
 noncomputable def interpSpinCov {n : ℕ} (u : ℝ) (W : Matrix (Fin n) (Fin n) ℝ)
     (h : ℝ) (η : Fin n → ℝ) (i j : Fin n) : ℝ :=
   interpCavitySpinCov u ∅ W h η i j
@@ -686,10 +686,10 @@ theorem interpSpinCov_apply {n : ℕ} (u : ℝ) (W : Matrix (Fin n) (Fin n) ℝ)
   simp
 
 /-! ### Conditional Gibbs measures $G_u(\cdot \mid \sigma_A)$, operators $\delta_i, \varepsilon_i$,
-and Identity `\eqref{mij-mi}` -/
+and Identity Equation (7) -/
 
 /-- Effective field on $A^c$ of the conditional Hamiltonian $H^{[A]}_u(\sigma_{A^c})(\sigma_A)$
-(`article.tex`, lines 552--557):
+(`arxiv.tex`, lines 626--632):
 $r \mapsto b_r + \sum_{a \in A} J_{ra} \sigma_a$ (evaluated with $J = \sqrt{u} W$ and
 $b_r = h + \sqrt{1 - u}\,\eta_r$). -/
 noncomputable def condField {n : ℕ} (A : Finset (Fin n)) (J : Matrix (Fin n) (Fin n) ℝ)
@@ -712,7 +712,7 @@ theorem submatrixCompl_apply {n : ℕ} (A : Finset (Fin n)) (J : Matrix (Fin n) 
     submatrixCompl A J r s = J r.1 s.1 := by rfl
 
 /-- Conditional Hamiltonian $H^{[A]}_u(\sigma_{A^c})(\sigma_A)$ on $\{-1, +1\}^{|A^c|}$
-(`article.tex`, lines 552--557). -/
+(`arxiv.tex`, lines 626--632). -/
 noncomputable def condHamiltonian {n : ℕ} (u : ℝ) (A : Finset (Fin n))
     (W : Matrix (Fin n) (Fin n) ℝ) (h : ℝ) (η : Fin n → ℝ)
     (τ : Fin n → Bool) (σ : ComplIdx A → Bool) : ℝ :=
@@ -720,7 +720,7 @@ noncomputable def condHamiltonian {n : ℕ} (u : ℝ) (A : Finset (Fin n))
     (condField A (Real.sqrt u • W) (interpField u h η) τ) σ
 
 /-- Conditional Gibbs probability measure $G_u(\cdot \mid \sigma_A)$ on $\{-1, +1\}^{|A^c|}$
-(`article.tex`, lines 548--557). -/
+(`arxiv.tex`, lines 623--632). -/
 noncomputable def condGibbsMeasure {n : ℕ} (u : ℝ) (A : Finset (Fin n))
     (W : Matrix (Fin n) (Fin n) ℝ) (h : ℝ) (η : Fin n → ℝ)
     (τ : Fin n → Bool) : Measure (ComplIdx A → Bool) :=
@@ -759,14 +759,14 @@ theorem condSpinCovGen_of_notMem {n : ℕ} {A : Finset (Fin n)} (J : Matrix (Fin
   simp [condSpinCovGen, hi, hj]
 
 /-- Conditional spin mean $m_i^{[A]}(\sigma_A)$ under $G_u(\cdot \mid \sigma_A)$
-(`article.tex`, lines 558--564). -/
+(`arxiv.tex`, lines 634--639). -/
 noncomputable def condMag {n : ℕ} (u : ℝ) (A : Finset (Fin n))
     (W : Matrix (Fin n) (Fin n) ℝ) (h : ℝ) (η : Fin n → ℝ)
     (i : Fin n) (τ : Fin n → Bool) : ℝ :=
   condMagGen A (Real.sqrt u • W) (interpField u h η) i τ
 
 /-- Conditional spin covariance $m_{ij}^{[A]}(\sigma_A)$ under $G_u(\cdot \mid \sigma_A)$
-(`article.tex`, lines 558--564). -/
+(`arxiv.tex`, lines 634--639). -/
 noncomputable def condSpinCov {n : ℕ} (u : ℝ) (A : Finset (Fin n))
     (W : Matrix (Fin n) (Fin n) ℝ) (h : ℝ) (η : Fin n → ℝ)
     (i j : Fin n) (τ : Fin n → Bool) : ℝ :=
@@ -795,14 +795,14 @@ theorem condSpinCovGen_eq_reduced {n : ℕ} (u : ℝ) {A : Finset (Fin n)}
 
 /-- Discrete half-difference operator
 $\delta_i f(\sigma_{A \setminus \{i\}}) = \frac{1}{2}(f(\sigma_A|_{\sigma_i = +1}) -
-f(\sigma_A|_{\sigma_i = -1}))$ (`article.tex`, lines 569--573). -/
+f(\sigma_A|_{\sigma_i = -1}))$ (`arxiv.tex`, lines 644--647). -/
 noncomputable def deltaOp {n : ℕ} (i : Fin n) (f : (Fin n → Bool) → ℝ)
     (τ : Fin n → Bool) : ℝ :=
   (1 / 2 : ℝ) * (f (Function.update τ i true) - f (Function.update τ i false))
 
 /-- Discrete half-sum operator
 $\varepsilon_i f(\sigma_{A \setminus \{i\}}) = \frac{1}{2}(f(\sigma_A|_{\sigma_i = +1}) +
-f(\sigma_A|_{\sigma_i = -1}))$ (`article.tex`, lines 575--579). -/
+f(\sigma_A|_{\sigma_i = -1}))$ (`arxiv.tex`, lines 650--653). -/
 noncomputable def epsOp {n : ℕ} (i : Fin n) (f : (Fin n → Bool) → ℝ)
     (τ : Fin n → Bool) : ℝ :=
   (1 / 2 : ℝ) * (f (Function.update τ i true) + f (Function.update τ i false))
@@ -978,7 +978,7 @@ theorem boltzmannWeight_split_spin {n : ℕ} {A : Finset (Fin n)} {J : Matrix (F
     congr 1; refine Finset.sum_congr rfl fun r _ ↦ by ring
   rw [hquad, hlin, hlin_B]; ring
 
-/-- **Identity `\eqref{mij-mi}`** (general coupling/field form): for any symmetric matrix $J$,
+/-- **Identity Equation (7)** (general coupling/field form): for any symmetric matrix $J$,
 baseline field $b$, subset $A \subseteq [n]$, and distinct $i, j \notin A$,
 $m_{ij}^{[A]}(\tau) = (1 - m_i^{[A]}(\tau)^2) \, \delta_i m_j^{[A \cup \{i\}]}(\tau)$. -/
 theorem condSpinCovGen_eq_one_sub_sq_mul_deltaOp {n : ℕ} {A : Finset (Fin n)}
@@ -1087,7 +1087,7 @@ theorem condSpinCovGen_eq_one_sub_sq_mul_deltaOp {n : ℕ} {A : Finset (Fin n)}
   field_simp [hZne]
   ring
 
-/-- **Identity `\eqref{mij-mi}`** (`article.tex`, lines 583--586): for $i, j \notin A$ with
+/-- **Identity Equation (7)** (`arxiv.tex`, lines 656--660): for $i, j \notin A$ with
 $i \neq j$ and symmetric $W$,
 $m_{ij}^{[A]} = (1 - (m_i^{[A]})^2) \, \delta_i m_j^{[A \cup \{i\}]}$. -/
 theorem condSpinCov_eq_one_sub_sq_mul_deltaOp {n : ℕ} (u : ℝ) {A : Finset (Fin n)}

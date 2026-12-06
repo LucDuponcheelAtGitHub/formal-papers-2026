@@ -45,15 +45,15 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `msn_pinn_arxiv.tex`, Exponent Identifiability definition and `\label{thm:identifiability}`
+* `msn_pinn_arxiv.tex`, Definition 4.3 (Exponent Identifiability) and Theorem 4.4
   (lines 557–570): `supNormIoc`, `IsExponentIdentifiable`,
   `isExponentIdentifiable_iff_exists_embedding`, `isExponentIdentifiable_msnAnsatz`,
   `msnAnsatz_identifiability_recovery`, `msnAnsatz_existsUnique_perm_of_supNormIoc_eq_zero`,
   `msnAnsatz_supNormIoc_sub_eq_zero_iff_exists_perm`, `exponent_identifiability`.
-* `msn_pinn_arxiv.tex`, `\label{app:identifiability_proof}` (lines 865–878):
+* `msn_pinn_arxiv.tex`, Appendix C (lines 865–878):
   `tendsto_sum_rpow_div_min_nhdsGT_zero`, `eq_zero_of_sum_rpow_eq_zero_on_Ioc`,
   `eq_zero_of_msnAnsatz_eq_zero_on_Ioc`, `msnAnsatz_coeff_sum_eq_of_eq_on_Ioc`.
-* `msn_pinn_arxiv.tex`, `\label{app:exp_log}` (lines 1226–1232):
+* `msn_pinn_arxiv.tex`, Appendix I.7 (lines 1226–1232):
   `not_exists_msnAnsatz_eq_rpow_mul_log`, `not_exists_msnAnsatz_eq_mul_rpow_mul_log`,
   `supNormIoc_rpow_mul_log_sub_msnAnsatz_ne_zero`.
 
@@ -76,6 +76,7 @@ section SupNormIoc
 /-- Extended supremum norm $\|g\|_{\infty, (0, 1]} = \sup_{x \in (0, 1]} \|g(x)\| \in [0, \infty]$
 on $(0, 1]$. Valuing the supremum in $\mathbb{R}_{\ge 0}^\infty$ avoids real `sSup` junk-value
 totalization when negative scaling exponents make $g$ unbounded near $0^+$. -/
+@[nolint defsWithUnderscore]
 noncomputable def supNormIoc (g : ℝ → ℝ) : ℝ≥0∞ :=
   ⨆ x ∈ Set.Ioc (0 : ℝ) 1, (‖g x‖₊ : ℝ≥0∞)
 
@@ -243,6 +244,7 @@ $\alpha : \mathrm{Fin}\, K^* \to \mathbb{R}$ on $(0, 1]$ if every $K$-term MSN r
 $\sum_{j=1}^K \tilde{c}_j x^{\tilde{\mu}_j}$ achieving zero extended supremum error on $(0, 1]$
 has $K^* \le K$ terms and, after a permutation $\pi$ of $\mathrm{Fin}\, K$, satisfies
 $\tilde{\mu}_{\pi(k)} = \alpha_k$ for all $k \in \mathrm{Fin}\, K^*$. -/
+@[nolint defsWithUnderscore]
 def IsExponentIdentifiable {KStar : ℕ} (f : ℝ → ℝ) (α : Fin KStar → ℝ) : Prop :=
   ∀ (K : ℕ) (μTilde cTilde : Fin K → ℝ),
     supNormIoc (fun x ↦ f x - msnAnsatz μTilde cTilde x) = 0 →

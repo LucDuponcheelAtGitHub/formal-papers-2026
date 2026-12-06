@@ -55,8 +55,8 @@ import TauCeti.LinearAlgebra.QuadraticForm.Signature
 /-!
 # Homothetic Hyperboloidal Coordinates and Energy Balance
 
-Formalization of Section IV (`\label{sec:homothetic}`) of `arXiv:2608.08863v1` under standard
-Lean axioms:
+Formalization of Section IV ("Homothetic hyperboloidal coordinates") of `arXiv:2608.08863v1` under
+standard Lean axioms:
 - Dilatation flow invariants, homothetic time reparametrization, Milne comparison, inverse map,
   conformal pullback, static de Sitter Lorentzian signature, Killing vector field `∂_τ`, null
   coordinates, Bondi cut, and radial characteristic speeds.

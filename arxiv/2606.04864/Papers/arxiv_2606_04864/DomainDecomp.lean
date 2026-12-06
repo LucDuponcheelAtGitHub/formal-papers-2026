@@ -11,8 +11,9 @@ module
 
 public import PaperLib.Analysis.Matrix.WeightedNorm
 public import PaperLib.NumericalAnalysis.LinearAlgebra.RitzProjection
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Matrix.PosDef
+
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Non-overlapping Subdomain Partitions, Local Neumann Operators, and Weight Matrices
@@ -73,7 +74,7 @@ preconditioner for large sparse SPD matrices* (`arXiv:2606.04864v1`).
   `Papers/arxiv_2606_04864/Errata.lean`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix RealInnerProductSpace
 
@@ -90,21 +91,21 @@ def IsSubdomainPartition {ι I : Type*} (Ω : ι → Finset I) : Prop :=
 /-- Definitional unfolding of `IsSubdomainPartition`. -/
 theorem isSubdomainPartition_def {ι I : Type*} (Ω : ι → Finset I) :
     IsSubdomainPartition Ω =
-      ((∀ i j, i ≠ j → Disjoint (Ω i) (Ω j)) ∧ ∀ u : I, ∃ i : ι, u ∈ Ω i) := rfl
+      ((∀ i j, i ≠ j → Disjoint (Ω i) (Ω j)) ∧ ∀ u : I, ∃ i : ι, u ∈ Ω i) := by rfl
 
 /-- Equivalence characterization of `IsSubdomainPartition`. -/
-@[simp, grind =] theorem isSubdomainPartition_iff {ι I : Type*} {Ω : ι → Finset I} :
+@[grind =] theorem isSubdomainPartition_iff {ι I : Type*} {Ω : ι → Finset I} :
     IsSubdomainPartition Ω ↔
-      (∀ i j, i ≠ j → Disjoint (Ω i) (Ω j)) ∧ ∀ u : I, ∃ i : ι, u ∈ Ω i := Iff.rfl
+      (∀ i j, i ≠ j → Disjoint (Ω i) (Ω j)) ∧ ∀ u : I, ∃ i : ι, u ∈ Ω i := by exact Iff.rfl
 
 /-- Pairwise disjointness of distinct subdomains in an `IsSubdomainPartition`. -/
 theorem IsSubdomainPartition.disjoint {ι I : Type*} {Ω : ι → Finset I}
-    (hpart : IsSubdomainPartition Ω) {i j : ι} (hij : i ≠ j) : Disjoint (Ω i) (Ω j) :=
-  hpart.1 i j hij
+    (hpart : IsSubdomainPartition Ω) {i j : ι} (hij : i ≠ j) : Disjoint (Ω i) (Ω j) := by
+  exact hpart.1 i j hij
 
 /-- Covering property of an `IsSubdomainPartition`. -/
 theorem IsSubdomainPartition.exists_mem {ι I : Type*} {Ω : ι → Finset I}
-    (hpart : IsSubdomainPartition Ω) (u : I) : ∃ i : ι, u ∈ Ω i := hpart.2 u
+    (hpart : IsSubdomainPartition Ω) (u : I) : ∃ i : ι, u ∈ Ω i := by exact hpart.2 u
 
 /-- Under `IsSubdomainPartition Ω`, every `u : I` belongs to a unique subdomain `Ω i`. -/
 theorem IsSubdomainPartition.existsUnique_mem {ι I : Type*} {Ω : ι → Finset I}
@@ -124,12 +125,12 @@ def subdomainRestriction {I : Type*} [DecidableEq I] (s : Finset I) : Matrix s I
 
 /-- Definitional unfolding of `subdomainRestriction`. -/
 theorem subdomainRestriction_def {I : Type*} [DecidableEq I] (s : Finset I) :
-    subdomainRestriction s = Matrix.of fun (u : s) (j : I) ↦ if (u : I) = j then 1 else 0 := rfl
+    subdomainRestriction s = Matrix.of fun (u : s) (j : I) ↦ if (u : I) = j then 1 else 0 := by rfl
 
 /-- Entry formula for `subdomainRestriction`. -/
 @[simp, grind =] theorem subdomainRestriction_apply {I : Type*} [DecidableEq I]
     (s : Finset I) (u : s) (j : I) :
-    subdomainRestriction s u j = if (u : I) = j then 1 else 0 := rfl
+    subdomainRestriction s u j = if (u : I) = j then 1 else 0 := by rfl
 
 /-- Applying `subdomainRestriction s` restricts a global vector `x : I → ℝ` to `s`. -/
 @[simp] theorem subdomainRestriction_mulVec {I : Type*} [Fintype I] [DecidableEq I]
@@ -263,7 +264,7 @@ def neumannModifiedMatrix (M : Matrix m m ℝ) : Matrix m m ℝ :=
 
 /-- Definitional unfolding of `neumannModifiedMatrix`. -/
 theorem neumannModifiedMatrix_def (M : Matrix m m ℝ) :
-    neumannModifiedMatrix M = M - Matrix.diagonal fun u ↦ ∑ v, M u v := rfl
+    neumannModifiedMatrix M = M - Matrix.diagonal fun u ↦ ∑ v, M u v := by rfl
 
 /-- Off-diagonal entries of `neumannModifiedMatrix M` coincide with those of `M`. -/
 @[simp] theorem neumannModifiedMatrix_apply_of_ne (M : Matrix m m ℝ) {u v : m} (huv : u ≠ v) :
@@ -344,7 +345,7 @@ def localStiffness (A : Matrix I I ℝ) (s : Finset I) : Matrix s s ℝ :=
 
 /-- Definitional unfolding of `localStiffness`. -/
 theorem localStiffness_def (A : Matrix I I ℝ) (s : Finset I) :
-    localStiffness A s = subdomainRestriction s * A * (subdomainRestriction s)ᵀ := rfl
+    localStiffness A s = subdomainRestriction s * A * (subdomainRestriction s)ᵀ := by rfl
 
 /-- Entry formula $(\mathsf{A}_s)_{u, v} = \mathsf{A}_{u, v}$ for `localStiffness`. -/
 @[simp, grind =] theorem localStiffness_apply (A : Matrix I I ℝ) (s : Finset I) (u v : s) :
@@ -384,7 +385,7 @@ def localWeightDiag (A : Matrix I I ℝ) (s : Finset I) (u : s) : ℝ := localNe
 
 /-- Definitional unfolding of `localWeightDiag`. -/
 theorem localWeightDiag_def (A : Matrix I I ℝ) (s : Finset I) (u : s) :
-    localWeightDiag A s u = localNeumannMatrix A s u u := rfl
+    localWeightDiag A s u = localNeumannMatrix A s u u := by rfl
 
 /-- Subtype-erase off-diagonal row-sum formula for `localWeightDiag`. -/
 theorem localWeightDiag_eq_neg_sum_erase (A : Matrix I I ℝ) (s : Finset I) (u : s) :
@@ -414,11 +415,11 @@ def localWeightMatrix (A : Matrix I I ℝ) (s : Finset I) : Matrix s s ℝ :=
 
 /-- Definitional unfolding of `localWeightMatrix`. -/
 theorem localWeightMatrix_def (A : Matrix I I ℝ) (s : Finset I) :
-    localWeightMatrix A s = Matrix.diagonal (localWeightDiag A s) := rfl
+    localWeightMatrix A s = Matrix.diagonal (localWeightDiag A s) := by rfl
 
 /-- Symmetry of `localWeightMatrix A s`. -/
 @[simp] theorem isSymm_localWeightMatrix (A : Matrix I I ℝ) (s : Finset I) :
-    (localWeightMatrix A s).IsSymm := Matrix.isSymm_diagonal _
+    (localWeightMatrix A s).IsSymm := by exact Matrix.isSymm_diagonal _
 
 /-- Quadratic form formula for `localWeightMatrix A s`. -/
 theorem energyQuad_localWeightMatrix (A : Matrix I I ℝ) (s : Finset I) (y : s → ℝ) :
@@ -488,7 +489,7 @@ def globalWeightMatrix {ι : Type*} [Fintype ι] (A : Matrix I I ℝ) (Ω : ι �
 theorem globalWeightMatrix_def {ι : Type*} [Fintype ι] (A : Matrix I I ℝ) (Ω : ι → Finset I) :
     globalWeightMatrix A Ω =
       ∑ i, (subdomainRestriction (Ω i))ᵀ * localWeightMatrix A (Ω i) *
-        subdomainRestriction (Ω i) := rfl
+        subdomainRestriction (Ω i) := by rfl
 
 /-- Symmetry of `globalWeightMatrix A Ω`. -/
 theorem isSymm_globalWeightMatrix {ι : Type*} [Fintype ι] (A : Matrix I I ℝ) (Ω : ι → Finset I) :
@@ -573,7 +574,7 @@ theorem energyQuad_globalWeightMatrix_sum_prolongation (A : Matrix I I ℝ) {Ω 
     (hpart : IsSubdomainPartition Ω) (x : ∀ i, Ω i → ℝ) :
     Matrix.energyQuad (globalWeightMatrix A Ω) (∑ i, (subdomainRestriction (Ω i))ᵀ *ᵥ x i) =
       ∑ i, Matrix.energyQuad (localWeightMatrix A (Ω i)) (x i) :=
-  energyQuad_globalWeightMatrix_sum_prolongation_of_pairwiseDisjoint A hpart.1 x
+  by exact energyQuad_globalWeightMatrix_sum_prolongation_of_pairwiseDisjoint A hpart.1 x
 
 /-- `Matrix.weightedNorm` formulation of block-diagonal norm additivity when local weights are PSD.
 -/

@@ -40,7 +40,7 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
 
 - `Revised_Laplace_ghosts.tex`:
   - Equation `eq:cauchyint` (L1008–1010): `ghostCauchyCCW`, `ghostCauchyCW`.
-  - Lemma `\label{lem:ghostconstruction}` and `eq:entireghost` (L1006–1040):
+  - Lemma 6.2 and Eq. (27) (L1006–1040):
     `ghostEntire`, `differentiable_ghostEntire`,
     `ghostEntire_eq_ghostCauchyCCW_of_notMem_closure`,
     `ghostEntire_eq_add_ghostCauchyCCW_of_mem`,
@@ -69,7 +69,7 @@ theorem ghostCauchyCCW_def (M : ℝ) (s : ℂ) :
     ghostCauchyCCW M s = ghostContourIntegralCCW M (fun ζ : ℂ ↦ ghostExp ζ / (s - ζ)) := by
   unfold ghostCauchyCCW; rfl
 
-/-- Clockwise Cauchy integral along $\gamma_M$ (Fig. 3 orientation). -/
+/-- Clockwise Cauchy integral along $\gamma_M$ (Fig. 4 orientation). -/
 noncomputable def ghostCauchyCW (M : ℝ) (s : ℂ) : ℂ :=
   -ghostCauchyCCW M s
 

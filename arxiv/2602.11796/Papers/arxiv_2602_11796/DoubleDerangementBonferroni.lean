@@ -274,8 +274,8 @@ private lemma card_conflicts_filter_mem_le_two {m : ℕ} {G : Finset (Fin m × F
       have h2 : x.2 ≠ e.2 := fun h ↦ hnone (Finset.mem_union_right _
         (Finset.mem_filter.mpr ⟨hcG hxc, hxe, h⟩))
       simp only [Finset.mem_insert, Finset.mem_singleton]
-      exact ⟨by rintro a (rfl | rfl) b (rfl | rfl) h <;> simp_all [h1.symm],
-        by rintro a (rfl | rfl) b (rfl | rfl) h <;> simp_all [h2.symm]⟩
+      exact ⟨by rintro a (rfl | rfl) b (rfl | rfl) h <;> simp_all,
+        by rintro a (rfl | rfl) b (rfl | rfl) h <;> simp_all⟩
     rw [hceq]; exact Finset.mem_image_of_mem (fun x ↦ ({e, x} : Finset _)) hxS
   exact hle.trans (Finset.card_image_le.trans
     ((Finset.card_union_le S₁ S₂).trans (add_le_add hS₁ hS₂)))

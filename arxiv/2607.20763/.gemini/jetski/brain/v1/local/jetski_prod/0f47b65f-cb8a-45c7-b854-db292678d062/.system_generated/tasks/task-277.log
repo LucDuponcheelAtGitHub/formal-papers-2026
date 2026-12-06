@@ -1,0 +1,7 @@
+/opt/elan/toolchains/leanprover--lean4---v4.36.0/src/lean/lake/schemas
+/opt/elan/toolchains/leanprover--lean4---v4.36.0-rc2/src/lean/lake/schemas
+/opt/elan/toolchains/leanprover--lean4---v4.33.0/src/lean/lake/schemas
+/opt/TauCetiTools/services/github-state/scripts/postgres-schema.mjs
+/opt/TauCetiTools/tauceti_tools/assets/data/schema
+/opt/TauCetiReview/.venv/lib/python3.14/site-packages/tauceti_tools/assets/data/schema
+/opt/tauceti-venv/lib/python3.14/site-packages/tauceti_tools/assets/data/schema

@@ -25,7 +25,7 @@ import TauCeti.Geometry.Symplectic.Hamiltonian.Bracket
 /-!
 # Fouling Maps, Semi-Basic Forms, and Trace First Integrals
 
-This module formalizes Section 3 (`\label{sec2}`, lines 293–481) of `arXiv:2607.17407v2`:
+This module formalizes Section 3 (lines 293–481) of `arXiv:2607.17407v2`:
 
 1. **Bundle maps over the identity and semi-basic `1`-forms**: the `ℝ`-linear isomorphism
    `bundleMapSemiBasicLinearEquiv` (`Ψ ↦ Ψ* Θ_Q`, inverse `bundleMapOfSemiBasic`) and linearity
@@ -314,8 +314,12 @@ theorem pulledBackSymplecticForm_eq_neg_mextDeriv_pulledBackLiouvilleForm
 
 @[simp] theorem pulledBackSymplecticForm_zero :
     pulledBackSymplecticForm (0 : BundleMapOverId I Q) = 0 := by
-  rw [pulledBackSymplecticForm_eq_neg_mextDeriv_pulledBackLiouvilleForm,
-    pulledBackLiouvilleForm_zero, map_zero, neg_zero]
+  rw [pulledBackSymplecticForm_eq_neg_mextDeriv_pulledBackLiouvilleForm]
+  have h0 : pulledBackLiouvilleForm (0 : BundleMapOverId I Q) = 0 := by
+    ext α v
+    rw [show v = ![v 0] from funext fun i ↦ by rw [Fin.fin_one_eq_zero i]; rfl,
+      pulledBackLiouvilleForm_apply, BundleMapOverId.zero_fiberMap, zero_apply]; rfl
+  rw [h0, map_zero, neg_zero]
 
 @[simp] theorem pulledBackSymplecticForm_add (Ψ₁ Ψ₂ : BundleMapOverId I Q) :
     pulledBackSymplecticForm (Ψ₁ + Ψ₂) =

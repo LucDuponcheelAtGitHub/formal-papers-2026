@@ -60,16 +60,14 @@ hydrodynamics with an accurate 2D nodal solver"* (`main.tex`).
   `Papers.arxiv_2605_04660.IsoparametricMCV.oneSidedDerivXLeft_const` (..`YRight_const`).
 
 ## Source correspondence
-`main.tex`: Section 3.2 (`\label{chap:Lag:LMCV:space}`,
-eqs. 452–488); Section 6.1 (`\label{chap:Lag:LMCV:limiter}`, eq. 1833); Appendix C
-(`\label{Apd.PV}`, lines 2814–2868).
+`main.tex`: Section 3.2 (eqs. 452–488); Section 6.1 (eq. 1833); Appendix C (lines 2814–2868).
 
 ## Formalization Notes
 Line 440 writes $1/|\Omega|$ instead of $1/|\omega^i| = 1/(4 J^i_c)$ in the pullback VIA formula;
 line 477 and `mcvCenterFromVIA_integral_recovery` use the exact $1/(4 J^i_c)$ normalization.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -86,7 +84,7 @@ private def coordCLM (i : Fin 2) : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ :=
   { toFun := fun ξ ↦ ξ i, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl
     cont := (continuous_apply i).comp (PiLp.continuous_ofLp 2 (fun _ : Fin 2 ↦ ℝ)) }
 @[simp] private lemma coordCLM_apply (i : Fin 2) (v : EuclideanSpace ℝ (Fin 2)) :
-    coordCLM i v = v i := rfl
+    coordCLM i v = v i := by rfl
 private lemma hasFDerivAt_coord (i : Fin 2) (ξ : EuclideanSpace ℝ (Fin 2)) :
     HasFDerivAt (fun η : EuclideanSpace ℝ (Fin 2) ↦ η i) (coordCLM i) ξ :=
   (coordCLM i).hasFDerivAt
@@ -129,7 +127,7 @@ theorem mcvReconstruct_def (U_c : E) (U_r : Fin 4 → E) (U_xi U_eta U_xi2 U_eta
     (ξ : EuclideanSpace ℝ (Fin 2)) : mcvReconstruct U_c U_r U_xi U_eta U_xi2 U_eta2 ξ =
       mcvBasisCenter ξ • U_c + (∑ r : Fin 4, mcvBasisVertex r ξ • U_r r) +
         (mcvBasisXi ξ • U_xi + mcvBasisEta ξ • U_eta) +
-        (mcvBasisXiSq ξ • U_xi2 + mcvBasisEtaSq ξ • U_eta2) := rfl
+        (mcvBasisXiSq ξ • U_xi2 + mcvBasisEtaSq ξ • U_eta2) := by rfl
 theorem mcvBasisVertex_refVertex (r s : Fin 4) :
     mcvBasisVertex r (refVertex s) = if r = s then 1 else 0 := by
   fin_cases r <;> fin_cases s <;> simp [mcvBasisVertex] <;> norm_num
@@ -156,6 +154,7 @@ theorem mcvReconstruct_axis_y (U_c : E) (U_r : Fin 4 → E) (U_xi U_eta U_xi2 U_
   simp [mcvReconstruct_def, mcvBasisCenter, mcvBasisVertex, mcvBasisXi, mcvBasisEta,
     mcvBasisXiSq, mcvBasisEtaSq]
 /-- Evaluation of a bivariate $Q_2$ polynomial $\sum_{i,j=0}^2 \xi^i \eta^j c_{i,j}$. -/
+@[expose]
 def q2Eval (c : Fin 3 → Fin 3 → E) (ξ : EuclideanSpace ℝ (Fin 2)) : E :=
   ∑ i : Fin 3, ∑ j : Fin 3, ((ξ 0) ^ (i : ℕ) * (ξ 1) ^ (j : ℕ)) • c i j
 private lemma mcvBasis_monomial_reproduce (i j : Fin 3) (ξ : EuclideanSpace ℝ (Fin 2)) :
@@ -295,10 +294,10 @@ def mcvCenterFromVIA (J_c : ℝ) (J_r : Fin 4 → ℝ) (U_avg : ℝ) (U_r : Fin 
   (1 / (8 * J_c)) * (12 * J_c * U_avg - ∑ r : Fin 4, J_r r * U_r r)
 
 theorem fivePointRefAvg_def (f : EuclideanSpace ℝ (Fin 2) → ℝ) :
-    fivePointRefAvg f = (1 / 12 : ℝ) * ((∑ r : Fin 4, f (refVertex r)) + 8 * f 0) := rfl
+    fivePointRefAvg f = (1 / 12 : ℝ) * ((∑ r : Fin 4, f (refVertex r)) + 8 * f 0) := by rfl
 theorem mcvCenterFromVIA_def (J_c : ℝ) (J_r : Fin 4 → ℝ) (U_avg : ℝ) (U_r : Fin 4 → ℝ) :
     mcvCenterFromVIA J_c J_r U_avg U_r =
-      (1 / (8 * J_c)) * (12 * J_c * U_avg - ∑ r : Fin 4, J_r r * U_r r) := rfl
+      (1 / (8 * J_c)) * (12 * J_c * U_avg - ∑ r : Fin 4, J_r r * U_r r) := by rfl
 
 private lemma fivePointRefAvg_monomial {a b : ℕ} (hab : a + b ≤ 3) :
     fivePointRefAvg (fun ξ ↦ (ξ 0) ^ a * (ξ 1) ^ b) =

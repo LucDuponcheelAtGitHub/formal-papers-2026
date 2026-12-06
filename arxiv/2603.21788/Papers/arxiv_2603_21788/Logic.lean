@@ -336,8 +336,8 @@ public def flattenAnd : Formula Sig Var → List (Formula Sig Var)
   | .and φ ψ => flattenAnd φ ++ flattenAnd ψ
   | φ => [φ]
 
-@[simp] public theorem flattenAnd_pred (p : Sig.Pred) (args : Fin (Sig.arity p) → Term Sig.U Var) :
-    flattenAnd (.pred p args) = [.pred p args] := rfl
+@[simp] public theorem flattenAnd_pred (p : Sig.Pred)
+    (args : Fin (Sig.arity p) → Term Sig.U Var) : flattenAnd (.pred p args) = [.pred p args] := rfl
 @[simp] public theorem flattenAnd_eq (t₁ t₂ : Term Sig.U Var) :
     flattenAnd (.eq t₁ t₂) = [.eq t₁ t₂] := rfl
 @[simp] public theorem flattenAnd_not (φ : Formula Sig Var) : flattenAnd (.not φ) = [.not φ] := rfl
@@ -358,9 +358,39 @@ public def flattenAnd : Formula Sig Var → List (Formula Sig Var)
 public theorem flattenAnd_ne_nil (φ : Formula Sig Var) : flattenAnd φ ≠ [] := by
   induction φ with
   | and φ ψ ih₁ _ =>
-    simp only [flattenAnd, ne_eq, List.append_eq_nil_iff, not_and]
-    intro h; exact absurd h ih₁
+    simp only [flattenAnd, ne_eq, List.append_eq_nil_iff, not_and]; exact fun h ↦ absurd h ih₁
   | _ => simp [flattenAnd]
+
+/-- Flatten top-level binary disjunctions into a nonempty list of disjuncts. -/
+@[expose]
+public def flattenOr : Formula Sig Var → List (Formula Sig Var)
+  | .or φ ψ => flattenOr φ ++ flattenOr ψ
+  | φ => [φ]
+
+@[simp] public theorem flattenOr_pred (p : Sig.Pred)
+    (args : Fin (Sig.arity p) → Term Sig.U Var) : flattenOr (.pred p args) = [.pred p args] := rfl
+@[simp] public theorem flattenOr_eq (t₁ t₂ : Term Sig.U Var) :
+    flattenOr (.eq t₁ t₂) = [.eq t₁ t₂] := rfl
+@[simp] public theorem flattenOr_not (φ : Formula Sig Var) : flattenOr (.not φ) = [.not φ] := rfl
+@[simp] public theorem flattenOr_and (φ ψ : Formula Sig Var) :
+    flattenOr (.and φ ψ) = [.and φ ψ] := rfl
+@[simp] public theorem flattenOr_or (φ ψ : Formula Sig Var) :
+    flattenOr (.or φ ψ) = flattenOr φ ++ flattenOr ψ := rfl
+@[simp] public theorem flattenOr_imp (φ ψ : Formula Sig Var) :
+    flattenOr (.imp φ ψ) = [.imp φ ψ] := rfl
+@[simp] public theorem flattenOr_iff (φ ψ : Formula Sig Var) :
+    flattenOr (.iff φ ψ) = [.iff φ ψ] := rfl
+@[simp] public theorem flattenOr_all (x : Var) (σ : Sig.SortId) (φ : Formula Sig Var) :
+    flattenOr (.all x σ φ) = [.all x σ φ] := rfl
+@[simp] public theorem flattenOr_ex (x : Var) (σ : Sig.SortId) (φ : Formula Sig Var) :
+    flattenOr (.ex x σ φ) = [.ex x σ φ] := rfl
+
+/-- `flattenOr` always returns a nonempty list. -/
+public theorem flattenOr_ne_nil (φ : Formula Sig Var) : flattenOr φ ≠ [] := by
+  induction φ with
+  | or φ ψ ih₁ _ =>
+    simp only [flattenOr, ne_eq, List.append_eq_nil_iff, not_and]; exact fun h ↦ absurd h ih₁
+  | _ => simp [flattenOr]
 
 /-- Free variables occurring in a term. -/
 @[expose]
@@ -691,7 +721,9 @@ public def rewriteStep [DecidableEq Var] : Formula Sig Var → Formula Sig Var
   | .eq t₁ t₂ => .eq t₁ t₂
   | .not φ => .not φ
   | .and φ ψ => .and φ ψ
-  | .or φ ψ => .not (.and (.not φ) (.not ψ))
+  | .or φ ψ =>
+    let negs := (flattenOr (.or φ ψ)).map Formula.not
+    .not (conjListNe negs (by simp [negs, flattenOr_ne_nil]))
   | .imp φ ψ => .not (.and φ (.not ψ))
   | .iff φ ψ => .and (.imp φ ψ) (.imp ψ φ)
   | .all x σ φ =>
@@ -700,7 +732,13 @@ public def rewriteStep [DecidableEq Var] : Formula Sig Var → Formula Sig Var
   | .ex x σ φ => .not (.all x σ (.not φ))
 
 public theorem rewriteStep_or [DecidableEq Var] (φ ψ : Formula Sig Var) :
-    rewriteStep (.or φ ψ) = .not (.and (.not φ) (.not ψ)) := rfl
+    rewriteStep (.or φ ψ) =
+      .not (conjListNe ((flattenOr (.or φ ψ)).map Formula.not)
+        (by simp [flattenOr_ne_nil])) := rfl
+public theorem rewriteStep_or_binary [DecidableEq Var] (φ ψ : Formula Sig Var)
+    (hφ : flattenOr φ = [φ]) (hψ : flattenOr ψ = [ψ]) :
+    rewriteStep (.or φ ψ) = .not (.and (.not φ) (.not ψ)) := by
+  simp [rewriteStep_or, flattenOr, hφ, hψ]
 public theorem rewriteStep_imp [DecidableEq Var] (φ ψ : Formula Sig Var) :
     rewriteStep (.imp φ ψ) = .not (.and φ (.not ψ)) := rfl
 public theorem rewriteStep_iff [DecidableEq Var] (φ ψ : Formula Sig Var) :
@@ -712,6 +750,26 @@ public theorem rewriteStep_all [DecidableEq Var] (x : Var) (σ : Sig.SortId) (φ
 public theorem rewriteStep_ex [DecidableEq Var] (x : Var) (σ : Sig.SortId) (φ : Formula Sig Var) :
     rewriteStep (.ex x σ φ) = .not (.all x σ (.not φ)) := rfl
 
+private theorem weight_conjListNe_map_not (l : List (Formula Sig Var)) (hl : l ≠ []) :
+    (conjListNe (l.map Formula.not) (by simp [hl])).weight + 1 =
+      (l.map (fun ψ ↦ ψ.weight + 2)).sum := by
+  induction l with
+  | nil => exact absurd rfl hl
+  | cons φ tl ih =>
+    cases tl with
+    | nil => simp
+    | cons ψ rest =>
+      have hrec := ih (List.cons_ne_nil ψ rest)
+      simp only [List.map_cons, conjListNe_cons_cons, Formula.weight, List.sum_cons] at hrec ⊢
+      omega
+
+private theorem sum_weight_flattenOr_le (φ : Formula Sig Var) :
+    ((flattenOr φ).map (fun ψ ↦ ψ.weight + 2)).sum ≤ φ.weight + 2 := by
+  induction φ with
+  | or φ₁ φ₂ ih₁ ih₂ =>
+    simp only [flattenOr, List.map_append, List.sum_append, Formula.weight]; omega
+  | _ => simp [flattenOr]
+
 /-- `rewriteStep` strictly decreases `weight` on all non-core operators (`∨`, `→`, `↔`, `∀`, `∃`).
 -/
 public theorem weight_rewriteStep_lt [DecidableEq Var] (φ : Formula Sig Var)
@@ -722,22 +780,36 @@ public theorem weight_rewriteStep_lt [DecidableEq Var] (φ : Formula Sig Var)
   cases φ with
   | pred _ _ | eq _ _ | not _ | and _ _ => exact h.elim
   | or φ ψ =>
-    simp only [rewriteStep, Formula.weight]; omega
-  | imp φ ψ =>
-    simp only [rewriteStep, Formula.weight]; omega
-  | iff φ ψ =>
-    simp only [rewriteStep, Formula.weight]; omega
+    simp only [rewriteStep, Formula.weight]
+    rw [weight_conjListNe_map_not _ (flattenOr_ne_nil (.or φ ψ))]
+    simp only [flattenOr, List.map_append, List.sum_append]
+    have h₁ := sum_weight_flattenOr_le φ
+    have h₂ := sum_weight_flattenOr_le ψ
+    omega
+  | imp φ ψ => simp only [rewriteStep, Formula.weight]; omega
+  | iff φ ψ => simp only [rewriteStep, Formula.weight]; omega
   | all x σ φ =>
     simp only [rewriteStep, Formula.weight]
     have hle := weight_conjListNe_le
       ((Sig.sortDom σ).map (fun c ↦ φ.substConst x c))
       (by simp [Sig.sortDom_nonempty σ]) φ.weight
       (by intro ψ hψ; rcases List.mem_map.mp hψ with ⟨c, _, rfl⟩; simp)
-    simp only [List.length_map] at hle
-    omega
-  | ex x σ φ =>
-    simp only [rewriteStep, Formula.weight]
-    linarith
+    simp only [List.length_map] at hle; omega
+  | ex x σ φ => simp only [rewriteStep, Formula.weight]; linarith
+
+private theorem freeVars_foldr_flattenOr [DecidableEq Var] (φ : Formula Sig Var) :
+    (flattenOr φ).foldr (fun ψ acc ↦ ψ.freeVars ∪ acc) ∅ = φ.freeVars := by
+  induction φ with
+  | or φ₁ φ₂ ih₁ ih₂ =>
+    simp only [flattenOr, List.foldr_append, Formula.freeVars]
+    have hfold : ∀ (l : List (Formula Sig Var)) (s : Finset Var),
+        l.foldr (fun ψ acc ↦ ψ.freeVars ∪ acc) s =
+          l.foldr (fun ψ acc ↦ ψ.freeVars ∪ acc) ∅ ∪ s := by
+      intro l s; induction l with
+      | nil => simp
+      | cons hd tl ih => simp [ih, Finset.union_assoc]
+    rw [hfold, ih₁, ih₂]
+  | _ => simp [flattenOr]
 
 /-- `rewriteStep` preserves the exact set of free variables. -/
 @[simp]
@@ -745,8 +817,17 @@ public theorem freeVars_rewriteStep [DecidableEq Var] (φ : Formula Sig Var) :
     (rewriteStep φ).freeVars = φ.freeVars := by
   cases φ with
   | pred _ _ | eq _ _ | not _ | and _ _ => rfl
-  | or φ ψ | imp φ ψ =>
-    simp [rewriteStep, Formula.freeVars]
+  | or φ ψ =>
+    simp only [rewriteStep, Formula.freeVars]
+    rw [freeVars_conjListNe]
+    have hmap : ∀ l : List (Formula Sig Var),
+        (l.map Formula.not).foldr (fun ψ acc ↦ ψ.freeVars ∪ acc) ∅ =
+          l.foldr (fun ψ acc ↦ ψ.freeVars ∪ acc) ∅ := by
+      intro l; induction l with
+      | nil => rfl
+      | cons hd tl ih => simp [Formula.freeVars, ih]
+    rw [hmap, freeVars_foldr_flattenOr]; rfl
+  | imp φ ψ => simp [rewriteStep, Formula.freeVars]
   | iff φ ψ =>
     ext y; simp only [rewriteStep, Formula.freeVars, Finset.mem_union]; tauto
   | all x σ φ =>
@@ -1103,31 +1184,21 @@ public theorem evalB_congr_freeVars [DecidableEq Var]
     simp only [evalB]
     rw [evalTerm_congr_freeVars t₁ (fun x hx ↦ h x (by simp [Formula.freeVars, hx])),
       evalTerm_congr_freeVars t₂ (fun x hx ↦ h x (by simp [Formula.freeVars, hx]))]
-  | not φ ih =>
-    simp only [evalB]
-    rw [ih (fun x hx ↦ h x hx)]
+  | not φ ih => simp only [evalB]; rw [ih h]
   | and φ ψ ih₁ ih₂ | or φ ψ ih₁ ih₂ | imp φ ψ ih₁ ih₂ | iff φ ψ ih₁ ih₂ =>
     simp only [evalB]
     rw [ih₁ (fun x hx ↦ h x (by simp [Formula.freeVars, hx])),
       ih₂ (fun x hx ↦ h x (by simp [Formula.freeVars, hx]))]
   | all x σ φ ih =>
     simp only [evalB]
-    apply List.all_congr rfl
-    intro c
-    apply ih
-    intro y hy
-    simp only [updateEnv]
-    split_ifs with hyx
+    refine List.all_congr rfl fun c ↦ ih fun y hy ↦ ?_
+    simp only [updateEnv]; split_ifs with hyx
     · rfl
     · exact h y (by simp [Formula.freeVars, hy, hyx])
   | ex x σ φ ih =>
     simp only [evalB]
-    apply List.any_congr rfl
-    intro c
-    apply ih
-    intro y hy
-    simp only [updateEnv]
-    split_ifs with hyx
+    refine List.any_congr rfl fun c ↦ ih fun y hy ↦ ?_
+    simp only [updateEnv]; split_ifs with hyx
     · rfl
     · exact h y (by simp [Formula.freeVars, hy, hyx])
 
@@ -1164,48 +1235,30 @@ public theorem evalB_substConst [DecidableEq Var]
     simp [Formula.substConst, evalB, ih₁, ih₂]
   | all y σ φ ih =>
     by_cases hy : y = x
-    · subst hy
-      simp only [Formula.substConst, ↓reduceIte, evalB]
-      apply List.all_congr rfl
-      intro d
-      apply evalB_congr_freeVars
-      intro z _
-      simp only [updateEnv]
-      split_ifs <;> rfl
+    · subst hy; simp only [Formula.substConst, ↓reduceIte, evalB]
+      exact List.all_congr rfl fun d ↦ evalB_congr_freeVars I _ fun z _ ↦ by
+        simp only [updateEnv]; split_ifs <;> rfl
     · simp only [Formula.substConst, hy, ↓reduceIte, evalB]
-      apply List.all_congr rfl
-      intro d
-      rw [ih]
-      apply evalB_congr_freeVars
-      intro z _
-      simp only [updateEnv]
-      split_ifs with h₁ h₂
-      · exact absurd (h₂.symm.trans h₁) hy
-      · rfl
-      · rfl
-      · rfl
+      refine List.all_congr rfl fun d ↦ ?_
+      rw [ih]; exact evalB_congr_freeVars I _ fun z _ ↦ by
+        simp only [updateEnv]; split_ifs with h₁ h₂
+        · exact absurd (h₂.symm.trans h₁) hy
+        · rfl
+        · rfl
+        · rfl
   | ex y σ φ ih =>
     by_cases hy : y = x
-    · subst hy
-      simp only [Formula.substConst, ↓reduceIte, evalB]
-      apply List.any_congr rfl
-      intro d
-      apply evalB_congr_freeVars
-      intro z _
-      simp only [updateEnv]
-      split_ifs <;> rfl
+    · subst hy; simp only [Formula.substConst, ↓reduceIte, evalB]
+      exact List.any_congr rfl fun d ↦ evalB_congr_freeVars I _ fun z _ ↦ by
+        simp only [updateEnv]; split_ifs <;> rfl
     · simp only [Formula.substConst, hy, ↓reduceIte, evalB]
-      apply List.any_congr rfl
-      intro d
-      rw [ih]
-      apply evalB_congr_freeVars
-      intro z _
-      simp only [updateEnv]
-      split_ifs with h₁ h₂
-      · exact absurd (h₂.symm.trans h₁) hy
-      · rfl
-      · rfl
-      · rfl
+      refine List.any_congr rfl fun d ↦ ?_
+      rw [ih]; exact evalB_congr_freeVars I _ fun z _ ↦ by
+        simp only [updateEnv]; split_ifs with h₁ h₂
+        · exact absurd (h₂.symm.trans h₁) hy
+        · rfl
+        · rfl
+        · rfl
 
 /-- Evaluating a nonempty conjunction list equals `List.all` of the evaluations. -/
 public theorem evalB_conjListNe [DecidableEq Var]
@@ -1217,8 +1270,7 @@ public theorem evalB_conjListNe [DecidableEq Var]
   | cons φ tl ih =>
     cases tl with
     | nil => simp [conjListNe]
-    | cons ψ rest =>
-      simp [conjListNe, ih (List.cons_ne_nil _ _)]
+    | cons ψ rest => simp [conjListNe, ih (List.cons_ne_nil _ _)]
 
 /-- Evaluating a nonempty disjunction list equals `List.any` of the evaluations. -/
 public theorem evalB_disjListNe [DecidableEq Var]
@@ -1230,17 +1282,23 @@ public theorem evalB_disjListNe [DecidableEq Var]
   | cons φ tl ih =>
     cases tl with
     | nil => simp [disjListNe]
-    | cons ψ rest =>
-      simp [disjListNe, ih (List.cons_ne_nil _ _)]
+    | cons ψ rest => simp [disjListNe, ih (List.cons_ne_nil _ _)]
 
 /-- `evalB` agrees with `List.all` over `flattenAnd`. -/
 public theorem evalB_eq_all_flattenAnd [DecidableEq Var]
     (I : Interpretation Sig) (env : Var → Sig.U) (φ : Formula Sig Var) :
     evalB I env φ = (flattenAnd φ).all (evalB I env) := by
   induction φ with
-  | and φ₁ φ₂ ih₁ ih₂ =>
-    simp [flattenAnd, evalB, ih₁, ih₂, List.all_append]
+  | and φ₁ φ₂ ih₁ ih₂ => simp [flattenAnd, evalB, ih₁, ih₂, List.all_append]
   | _ => simp [flattenAnd]
+
+/-- `evalB` agrees with `List.any` over `flattenOr`. -/
+public theorem evalB_eq_any_flattenOr [DecidableEq Var]
+    (I : Interpretation Sig) (env : Var → Sig.U) (φ : Formula Sig Var) :
+    evalB I env φ = (flattenOr φ).any (evalB I env) := by
+  induction φ with
+  | or φ₁ φ₂ ih₁ ih₂ => simp [flattenOr, evalB, ih₁, ih₂, List.any_append]
+  | _ => simp [flattenOr]
 
 /-- `rewriteStep` preserves truth values under every interpretation and assignment
 (`Definition rewrite`, `main.tex:208-219`). -/
@@ -1251,25 +1309,26 @@ public theorem evalB_rewriteStep [DecidableEq Var]
   cases φ with
   | pred _ _ | eq _ _ | not _ | and _ _ => rfl
   | or φ ψ =>
-    simp only [rewriteStep, evalB]
-    cases evalB I env φ <;> cases evalB I env ψ <;> rfl
-  | imp φ ψ =>
-    simp only [rewriteStep, evalB]
-    cases evalB I env φ <;> cases evalB I env ψ <;> rfl
-  | iff φ ψ =>
-    simp only [rewriteStep, evalB]
-    cases evalB I env φ <;> cases evalB I env ψ <;> rfl
+    simp only [rewriteStep, evalB_not, evalB_conjListNe, List.all_map]
+    have hnot : ∀ l : List (Formula Sig Var),
+        (!(l.all (fun χ ↦ evalB I env (Formula.not χ)))) = l.any (evalB I env) := by
+      intro l; induction l with
+      | nil => rfl
+      | cons hd tl ih =>
+        simp only [List.all_cons, List.any_cons, evalB_not, Bool.not_and, Bool.not_not]
+        exact congrArg (evalB I env hd || ·) ih
+    change (!(flattenOr (.or φ ψ)).all (fun χ ↦ evalB I env (Formula.not χ))) = _
+    rw [hnot, ← evalB_eq_any_flattenOr]
+  | imp φ ψ => simp only [rewriteStep, evalB]; cases evalB I env φ <;> cases evalB I env ψ <;> rfl
+  | iff φ ψ => simp only [rewriteStep, evalB]; cases evalB I env φ <;> cases evalB I env ψ <;> rfl
   | all x σ φ =>
     simp only [rewriteStep, evalB_conjListNe, List.all_map, evalB]
-    apply List.all_congr rfl
-    intro c
-    exact evalB_substConst I env x c φ
+    exact List.all_congr rfl fun c ↦ evalB_substConst I env x c φ
   | ex x σ φ =>
     simp only [rewriteStep, evalB]
     induction Sig.sortDom σ with
     | nil => rfl
-    | cons c tl ih =>
-      simp only [List.all_cons, List.any_cons, Bool.not_and, Bool.not_not, ih]
+    | cons c tl ih => simp only [List.all_cons, List.any_cons, Bool.not_and, Bool.not_not, ih]
 
 /-- Full grounding preserves truth values under every interpretation (`main.tex:126-128`). -/
 public theorem evalB_ground [DecidableEq Var]
@@ -1279,12 +1338,9 @@ public theorem evalB_ground [DecidableEq Var]
   | _ n ih =>
     cases φ with
     | pred _ _ | eq _ _ => rw [ground]
-    | not ψ =>
-      rw [ground]; simp [evalB, ih ψ.weight (by subst h; simp [Formula.weight]) ψ rfl]
+    | not ψ => rw [ground]; simp [evalB, ih ψ.weight (by subst h; simp [Formula.weight]) ψ rfl]
     | and ψ₁ ψ₂ =>
-      rw [ground]
-      simp [evalB,
-        ih ψ₁.weight (by subst h; simp [Formula.weight]; omega) ψ₁ rfl,
+      rw [ground]; simp [evalB, ih ψ₁.weight (by subst h; simp [Formula.weight]; omega) ψ₁ rfl,
         ih ψ₂.weight (by subst h; simp [Formula.weight]; omega) ψ₂ rfl]
     | or ψ₁ ψ₂ =>
       rw [ground, ih _ (h ▸ weight_rewriteStep_lt (.or ψ₁ ψ₂) trivial) _ rfl, evalB_rewriteStep]
@@ -1298,23 +1354,19 @@ public theorem evalB_ground [DecidableEq Var]
       rw [ground, ih _ (h ▸ weight_rewriteStep_lt (.ex x σ ψ) trivial) _ rfl, evalB_rewriteStep]
 
 /-- Evaluating a ground atom formula agrees with `evalGroundAtom`. -/
-@[simp]
-public theorem evalB_groundAtom_toFormula [DecidableEq Var]
+@[simp] public theorem evalB_groundAtom_toFormula [DecidableEq Var]
     (I : Interpretation Sig) (env : Var → Sig.U) (a : GroundAtom Sig) :
-    evalB I env (a.toFormula : Formula Sig Var) = evalGroundAtom I a := by
-  cases a <;> rfl
+    evalB I env (a.toFormula : Formula Sig Var) = evalGroundAtom I a := by cases a <;> rfl
 
 /-- Evaluating a ground literal formula agrees with `evalGroundLit`. -/
-@[simp]
-public theorem evalB_groundLit_toFormula [DecidableEq Var]
+@[simp] public theorem evalB_groundLit_toFormula [DecidableEq Var]
     (I : Interpretation Sig) (env : Var → Sig.U) (l : GroundLit Sig) :
     evalB I env (l.toFormula : Formula Sig Var) = evalGroundLit I l := by
   obtain ⟨a, b⟩ := l
   cases b <;> simp [GroundLit.toFormula, evalGroundLit, Cslib.Logic.PL.Literal.eval]
 
 /-- Evaluating a predicate literal formula agrees with `evalPredLit`. -/
-@[simp]
-public theorem evalB_predLit_toFormula [DecidableEq Var]
+@[simp] public theorem evalB_predLit_toFormula [DecidableEq Var]
     (I : Interpretation Sig) (env : Var → Sig.U) (l : PredLit Sig) :
     evalB I env (l.toFormula : Formula Sig Var) = evalPredLit I l := by
   obtain ⟨a, b⟩ := l
@@ -1333,8 +1385,7 @@ private theorem evalB_substList [DecidableEq Var]
   induction pairs generalizing env with
   | nil => rfl
   | cons xc rest ih =>
-    obtain ⟨x, c⟩ := xc
-    simp only [Formula.substList, updateEnvList, evalB_substConst, ih]
+    obtain ⟨x, c⟩ := xc; simp only [Formula.substList, updateEnvList, evalB_substConst, ih]
 
 private theorem evalB_forallBind_eq_true [DecidableEq Var]
     (I : Interpretation Sig) (env : Var → Sig.U) (binders : List (Var × Sig.SortId))
@@ -1346,19 +1397,11 @@ private theorem evalB_forallBind_eq_true [DecidableEq Var]
   induction binders generalizing env with
   | nil =>
     simp only [forallBind, List.map_nil, List.zip_nil_left, updateEnvList]
-    constructor
-    · intro h vals hvals; cases hvals; exact h
-    · intro h; exact h [] .nil
+    exact ⟨fun h _ hvals ↦ by cases hvals; exact h, fun h ↦ h [] .nil⟩
   | cons p rest ih =>
-    obtain ⟨x, σ⟩ := p
-    simp only [forallBind, evalB, List.all_eq_true, ih]
-    constructor
-    · intro h vals hvals
-      cases hvals with
-      | cons hc hrest =>
-        exact h _ hc _ hrest
-    · intro h c hc vals hrest
-      exact h (c :: vals) (.cons hc hrest)
+    obtain ⟨x, σ⟩ := p; simp only [forallBind, evalB, List.all_eq_true, ih]
+    exact ⟨fun h vals hvals ↦ by cases hvals with | cons hc hrest => exact h _ hc _ hrest,
+      fun h c hc vals hrest ↦ h (c :: vals) (.cons hc hrest)⟩
 
 /-- Helper: for distinct parameter variables, updating along `zip (map params) (map args)`
 evaluates each `params i` to `args i`. -/
@@ -1376,14 +1419,12 @@ private theorem updateEnvList_distinct [DecidableEq Var]
     rcases List.mem_cons.mp hi with rfl | hi_rest
     · suffices ∀ (l' : List (Fin n)), i ∉ l' → ∀ e : Var → Sig.U,
           updateEnvList e (l'.map (fun k ↦ (params k, args k))) (params i) = e (params i) by
-        rw [this rest hj_not_mem (updateEnv env (params i) (args i))]
-        simp [updateEnv]
-      intro l' hl' e
-      induction l' generalizing e with
+        rw [this rest hj_not_mem (updateEnv env (params i) (args i))]; simp [updateEnv]
+      intro l' hl' e; induction l' generalizing e with
       | nil => rfl
       | cons k ks ih' =>
         simp only [List.map_cons, updateEnvList]
-        rw [ih' (fun h ↦ hl' (List.mem_cons_of_mem _ h))]
+        rw [ih' fun h ↦ hl' (List.mem_cons_of_mem _ h)]
         have hki : params i ≠ params k := fun h ↦ hl' (by rw [hinj h]; exact List.mem_cons_self ..)
         simp [updateEnv, hki]
     · exact ih (updateEnv env (params j) (args j)) hrest hi_rest
@@ -1397,101 +1438,59 @@ public theorem predicateDef_toFormula_sat_iff [DecidableEq Var]
       ∀ args : Fin (Sig.arity d.pred) → Sig.U,
         (∀ i, args i ∈ Sig.sortDom (d.paramSorts i)) →
         (I ⟨d.pred, args⟩ = evalB I env (d.unfold args)) := by
-  unfold Sat PredicateDef.toFormula PredicateDef.unfold
-  rw [evalB_forallBind_eq_true]
+  unfold Sat PredicateDef.toFormula PredicateDef.unfold; rw [evalB_forallBind_eq_true]
+  have hzip_fn : ∀ (args : Fin (Sig.arity d.pred) → Sig.U),
+      List.zip (((List.finRange (Sig.arity d.pred)).map (fun i ↦ (d.params i, d.paramSorts i))).map
+        Prod.fst) ((List.finRange (Sig.arity d.pred)).map args) =
+      (List.finRange (Sig.arity d.pred)).map (fun i ↦ (d.params i, args i)) := fun args ↦ by
+    simp only [List.map_map]; induction List.finRange (Sig.arity d.pred) with
+    | nil => rfl
+    | cons i rest ih => simp [Function.comp, ih]
+  have hlhs_fn : ∀ (args : Fin (Sig.arity d.pred) → Sig.U),
+      (fun i ↦ evalTerm (updateEnvList env
+        ((List.finRange (Sig.arity d.pred)).map (fun j ↦ (d.params j, args j))))
+        (.var (d.params i))) = args := fun args ↦ funext fun i ↦
+    updateEnvList_distinct env d.params d.params_injective args
+      (List.finRange (Sig.arity d.pred)) (List.nodup_finRange _) i (List.mem_finRange i)
   constructor
   · intro h args hargs
-    let vals : List Sig.U := (List.finRange (Sig.arity d.pred)).map args
-    have hvals : List.Forall₂ (fun c p ↦ c ∈ Sig.sortDom p.2) vals
+    have hvals : List.Forall₂ (fun c p ↦ c ∈ Sig.sortDom p.2)
+        ((List.finRange (Sig.arity d.pred)).map args)
         ((List.finRange (Sig.arity d.pred)).map (fun i ↦ (d.params i, d.paramSorts i))) := by
       rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff, List.forall₂_same]
-      intro i _
-      exact hargs i
-    have hspec := h vals hvals
-    have hzip : List.zip
-        (((List.finRange (Sig.arity d.pred)).map (fun i ↦ (d.params i, d.paramSorts i))).map
-          Prod.fst) vals =
-        (List.finRange (Sig.arity d.pred)).map (fun i ↦ (d.params i, args i)) := by
-      simp only [vals, List.map_map]
-      induction List.finRange (Sig.arity d.pred) with
-      | nil => rfl
-      | cons i rest ih => simp [Function.comp, ih]
-    rw [hzip] at hspec
-    simp only [evalB, beq_iff_eq] at hspec
-    rw [evalB_substList]
-    have hlhs : (fun i ↦ evalTerm
-        (updateEnvList env ((List.finRange (Sig.arity d.pred)).map (fun j ↦ (d.params j, args j))))
-        (.var (d.params i))) = args := by
-      funext i
-      exact updateEnvList_distinct env d.params d.params_injective args
-        (List.finRange (Sig.arity d.pred)) (List.nodup_finRange _) i (List.mem_finRange i)
-    rw [hlhs] at hspec
-    exact hspec
+      exact fun i _ ↦ hargs i
+    have hspec := h _ hvals; rw [hzip_fn] at hspec; simp only [evalB, beq_iff_eq] at hspec
+    rw [evalB_substList, hlhs_fn args] at *; exact hspec
   · intro h vals hvals
     have hlen : vals.length = Sig.arity d.pred := by
-      have := hvals.length_eq
-      simp only [List.length_map, List.length_finRange] at this
-      exact this
+      have := hvals.length_eq; simp only [List.length_map, List.length_finRange] at this; exact this
     let args : Fin (Sig.arity d.pred) → Sig.U := fun i ↦ vals.get (i.cast hlen.symm)
-    have hvals_eq : vals = (List.finRange (Sig.arity d.pred)).map args := by
-      apply List.ext_getElem
-      · simp [hlen]
-      · intro k hk₁ hk₂
-        simp [args]
-    have hargs : ∀ i, args i ∈ Sig.sortDom (d.paramSorts i) := by
-      intro i
-      rw [hvals_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff, List.forall₂_same]
-        at hvals
+    have hvals_eq : vals = (List.finRange (Sig.arity d.pred)).map args :=
+      List.ext_getElem (by simp [hlen]) fun k _ _ ↦ by simp [args]
+    have hargs : ∀ i, args i ∈ Sig.sortDom (d.paramSorts i) := fun i ↦ by
+      rw [hvals_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff,
+        List.forall₂_same] at hvals
       exact hvals i (List.mem_finRange i)
-    have hzip : List.zip
-        (((List.finRange (Sig.arity d.pred)).map (fun i ↦ (d.params i, d.paramSorts i))).map
-          Prod.fst) vals =
-        (List.finRange (Sig.arity d.pred)).map (fun i ↦ (d.params i, args i)) := by
-      rw [hvals_eq]
-      simp only [List.map_map]
-      induction List.finRange (Sig.arity d.pred) with
-      | nil => rfl
-      | cons i rest ih => simp [Function.comp, ih]
-    rw [hzip]
-    simp only [evalB, beq_iff_eq]
-    have hlhs : (fun i ↦ evalTerm
-        (updateEnvList env ((List.finRange (Sig.arity d.pred)).map (fun j ↦ (d.params j, args j))))
-        (.var (d.params i))) = args := by
-      funext i
-      exact updateEnvList_distinct env d.params d.params_injective args
-        (List.finRange (Sig.arity d.pred)) (List.nodup_finRange _) i (List.mem_finRange i)
-    rw [hlhs]
-    have heq := h args hargs
-    rw [evalB_substList] at heq
-    exact heq
+    rw [hvals_eq, hzip_fn]; simp only [evalB, beq_iff_eq]; rw [hlhs_fn]
+    have heq := h args hargs; rw [evalB_substList] at heq; exact heq
 
 /-- Counterexample (`main.tex:130`): under the paper's definition of `⊨ φ` as validity
 (`main.tex:124`), `¬Valid (P ∧ D ∧ ¬R)` is strictly weaker than `P, D ⊨ R` (which requires
 unsatisfiability of `P ∧ D ∧ ¬R`, as established in `verification_iff_unsat`). -/
 public theorem not_valid_and_not_does_not_imply_entails :
-    ∃ (Sig : Signature.{0, 0, 0}) (_ : DecidableEq Sig.U)
-      (env : Unit → Sig.U) (P D R : Formula Sig Unit),
+    ∃ (Sig : Signature.{0, 0, 0}) (env : Unit → Sig.U) (P D R : Formula Sig Unit),
+      P.IsClosed ∧ D.IsClosed ∧ R.IsClosed ∧
       ¬ Valid env (.and P (.and D (.not R))) ∧ ¬ Entails env (.and P D) R := by
   let Sig : Signature.{0, 0, 0} :=
-    { U := Unit
-      SortId := Unit
-      Pred := Bool
-      arity := fun _ ↦ 0
-      sortDom := fun _ ↦ [()]
-      sortDom_nonempty := fun _ ↦ by simp }
+    { U := Unit, SortId := Unit, Pred := Bool, arity := fun _ ↦ 0,
+      sortDom := fun _ ↦ [()], sortDom_nonempty := fun _ ↦ by simp }
   let P : Formula Sig Unit := .pred true Fin.elim0
   let D : Formula Sig Unit := .pred true Fin.elim0
   let R : Formula Sig Unit := .pred false Fin.elim0
-  refine ⟨Sig, inferInstance, fun _ ↦ (), P, D, R, ?_, ?_⟩
-  · intro hvalid
-    have h0 := hvalid (fun _ ↦ false)
-    simp [Sat, evalB, P, D, R] at h0
-  · intro hent
-    let I : Interpretation Sig := fun a ↦ a.pred
-    have hsat : Sat I (fun _ ↦ ()) (.and P D) := by
-      simp [Sat, evalB, I, P, D]
-    have hR := hent I hsat
-    simp [Sat, evalB, I, R] at hR
+  refine ⟨Sig, fun _ ↦ (), P, D, R, rfl, rfl, rfl, ?_, ?_⟩
+  · intro hv; have h0 := hv (fun _ ↦ false); simp [Sat, evalB, P, D, R] at h0
+  · intro he; have hR := he (fun a ↦ a.pred) (by simp [Sat, evalB, P, D])
+    simp [Sat, evalB, R] at hR
 
 end Semantics
 

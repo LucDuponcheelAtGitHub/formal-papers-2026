@@ -27,16 +27,16 @@ import TauCeti.MeasureTheory.Integral.Pi
 # Probability Curvature and Information-Theoretic Quantification
 
 Formalizes Sections 9, 10, and Section 11 non-vacuity and curvature witnesses of Xuexing Lu,
-*DisCo Algebra: Why Disintegration and Combination Are Not Inverses* (`arXiv:2610.15006`,
+*DisCo Algebra: Why Disintegration and Combination Are Not Inverses* (`arXiv:2610.15006v1`,
 `Disco___1.tex`), under standard Lean axioms:
 
 * Probability curvature $\mathcal{K}_{\mathcal{I}}(\mu)$ (`CoordPartition.probCurvature`,
-  `def:curvature`), defined as the $\Phi_k$-expected conditional KL divergence between
+  Definition 9.1), defined as the $\Phi_k$-expected conditional KL divergence between
   $\mu(\cdot \mid t)$ and $\bigotimes_{j=1}^k \mu_j(\cdot \mid t_j)$.
-* Renormalization loss identity (`thm:kl` Part 2):
+* Renormalization loss identity (Theorem 10.1 Part 2):
   $\mathcal{K}_{\mathcal{I}}(\mu) = D_{\mathrm{KL}}(\mu \,\|\, R_{\mathcal{I}}(\mu)) \ge 0$,
   vanishing iff $R_{\mathcal{I}}(\mu) = \mu$ iff $\mu \in \mathrm{im}(\gamma)$.
-* Block-independence KL decomposition (`thm:kl` Part 1):
+* Block-independence KL decomposition (Theorem 10.1 Part 1):
   $D_{\mathrm{KL}}(\mu \,\|\, \mu_1 \otimes \cdots \otimes \mu_k) =
   D_{\mathrm{KL}}(\Phi_k \,\|\, \Phi_k^{\mathrm{ind}}) + \mathcal{K}_{\mathcal{I}}(\mu)$,
   extended to all partition cardinalities `k : ℕ`, together with an `ENNReal.toReal` form.
@@ -48,10 +48,10 @@ Formalizes Sections 9, 10, and Section 11 non-vacuity and curvature witnesses of
 
 ## Source correspondence
 
-* Section 9 (`Disco___1.tex:499-522`), `\label{def:curvature}`:
+* Section 9 (`Disco___1.tex:499-522`), Definition 9.1:
   `CoordPartition.probCurvature`, `CoordPartition.probCurvature_def`,
   `CoordPartition.probCurvature_nonneg`.
-* Section 10 (`Disco___1.tex:529-549`), `\label{thm:kl}`:
+* Section 10 (`Disco___1.tex:529-549`), Theorem 10.1:
   `CoordPartition.klDiv_combine_eq_add_probCurvature`,
   `CoordPartition.probCurvature_eq_klDiv_renorm`,
   `CoordPartition.probCurvature_eq_zero_iff_renorm_eq`,
@@ -63,8 +63,10 @@ Formalizes Sections 9, 10, and Section 11 non-vacuity and curvature witnesses of
   `CoordPartition.klDiv_indepMeasure_eq_add_probCurvature`,
   `CoordPartition.toReal_klDiv_indepMeasure_eq_add`.
 * Section 11 non-vacuity (`Disco___1.tex:587-590`) & §11 curvature witnesses:
-  `CoordPartition.exists_probCurvature_pos`, `exists_probCurvature_pos_finite`,
-  `exists_dependent_probCurvature_zero`.
+  `CoordPartition.exists_probCurvature_pos`, `CoordPartition.renorm_eq_self_of_one_block`,
+  `CoordPartition.inCombineRange_of_one_block`, `CoordPartition.probCurvature_eq_zero_of_one_block`,
+  `exists_probCurvature_pos_finite`, `exists_dependent_probCurvature_zero`,
+  `exists_indep_klDiv_sum_marginal_cond_ne`.
 -/
 
 public section
@@ -80,12 +82,13 @@ namespace CoordPartition
 
 variable {n k : ℕ} (P : CoordPartition n k)
 
-/-! ### Section 9: Probability curvature (`def:curvature`) -/
+/-! ### Section 9: Probability curvature (Definition 9.1) -/
 
-/-- The **probability curvature** (`def:curvature`, `Disco___1.tex:501-522`):
+/-- The **probability curvature** (Definition 9.1, `Disco___1.tex:501-522`):
 the $\Phi_k$-average of the conditional Kullback–Leibler divergence between the true
 disintegration kernel $\mu(\cdot \mid t)$ and the conditionally independent product kernel
 $\bigotimes_{j=1}^k \mu_j(\cdot \mid t_j)$. -/
+@[nolint defsWithUnderscore]
 def probCurvature (μ : ProbCube n) : ℝ≥0∞ :=
   ∫⁻ t, klDiv (P.condKernelSummary μ t) (P.indepCondKernel (P.blockMeasure μ) t)
     ∂(P.skeleton μ : Measure (Fin k → I))
@@ -101,7 +104,7 @@ theorem probCurvature_def (μ : ProbCube n) :
 theorem probCurvature_nonneg (μ : ProbCube n) : 0 ≤ P.probCurvature μ :=
   zero_le
 
-/-! ### Section 10: Information-theoretic quantification (`thm:kl`) -/
+/-! ### Section 10: Information-theoretic quantification (Theorem 10.1) -/
 
 private theorem map_combine_eq_compProd {Φ : ProbCube k}
     {ν : ∀ j : Fin k, ProbCube (P.blockSize j)} (hAdm : P.IsAdmissible Φ ν) :
@@ -177,7 +180,7 @@ theorem klDiv_combine_eq_add_probCurvature (μ : ProbCube n) {Φ : ProbCube k}
   rw [P.klDiv_combine_eq_compProd μ hAdm, TauCeti.klDiv_compProd_eq_add_lintegral,
     probCurvature_def]
 
-/-- **Theorem `thm:kl` Part 2** (`Disco___1.tex:541-549`):
+/-- **Theorem 10.1 Part 2** (`Disco___1.tex:541-549`):
 probability curvature equals the KL divergence from `μ` to its renormalization `P.renorm μ`. -/
 theorem probCurvature_eq_klDiv_renorm (μ : ProbCube n) :
     P.probCurvature μ =
@@ -186,15 +189,15 @@ theorem probCurvature_eq_klDiv_renorm (μ : ProbCube n) :
   rw [← renorm_def, klDiv_self, zero_add] at h
   exact h.symm
 
-/-- Curvature vanishes if and only if `μ` is fixed by renormalization (`thm:kl`, `def:curvature`).
--/
+/-- Curvature vanishes if and only if `μ` is fixed by renormalization
+(Theorem 10.1, Definition 9.1). -/
 theorem probCurvature_eq_zero_iff_renorm_eq (μ : ProbCube n) :
     P.probCurvature μ = 0 ↔ P.renorm μ = μ := by
   rw [P.probCurvature_eq_klDiv_renorm μ, klDiv_eq_zero_iff, eq_comm]
   exact ProbabilityMeasure.toMeasure_injective.eq_iff
 
 /-- Curvature vanishes if and only if `μ` lies in the combination range `im(γ)`
-(`def:curvature`, `thm:kl`). -/
+(Definition 9.1, Theorem 10.1). -/
 theorem probCurvature_eq_zero_iff_inCombineRange (μ : ProbCube n) :
     P.probCurvature μ = 0 ↔ P.InCombineRange μ :=
   (P.probCurvature_eq_zero_iff_renorm_eq μ).trans (P.inCombineRange_iff_renorm_eq μ).symm
@@ -258,7 +261,7 @@ theorem probCurvature_indepMeasure (μ : ProbCube n) : P.probCurvature (P.indepM
   rw [← P.combine_skeletonInd_eq_indepMeasure μ]
   exact P.probCurvature_combine_of_isAdmissible (P.isAdmissible_skeletonInd_blockMeasure μ)
 
-/-- **Theorem `thm:kl` Part 1** (`Disco___1.tex:529-540`, generalized to all `k : ℕ`):
+/-- **Theorem 10.1 Part 1** (`Disco___1.tex:529-540`, generalized to all `k : ℕ`):
 the KL divergence from `μ` to the block-independent product `P.indepMeasure μ` decomposes as
 the skeleton KL divergence plus the probability curvature. -/
 theorem klDiv_indepMeasure_eq_add_probCurvature (μ : ProbCube n) :
@@ -289,6 +292,64 @@ theorem exists_probCurvature_pos (hk : 2 ≤ k) (hblock : ∃ j₀ : Fin k, 2 �
   obtain ⟨μ, -, hnot⟩ := P.exists_not_inCombineRange hk hblock
   refine ⟨μ, pos_iff_ne_zero.2 ?_⟩
   rwa [ne_eq, P.probCurvature_eq_zero_iff_inCombineRange μ]
+
+/-- For a 1-block partition (`k = 1`), renormalization is the identity on every `μ : ProbCube n`,
+so $\mathrm{im}(\gamma) = \mathcal{P}_n$ (witnessing the necessity of `2 ≤ k` in
+`exists_not_inCombineRange` and `exists_probCurvature_pos`). -/
+theorem renorm_eq_self_of_one_block (P : CoordPartition n 1) (μ : ProbCube n) :
+    P.renorm μ = μ := by
+  let e : (Fin n → I) ≃ᵐ (Fin (P.blockSize 0) → I) :=
+    { toFun := P.blockProj 0
+      invFun := fun v ↦
+        P.piEquiv.symm (fun j r ↦ v (Fin.cast (congrArg P.blockSize (Subsingleton.elim j 0)) r))
+      left_inv := fun u ↦ by
+        have h : (fun j r ↦ P.blockProj 0 u
+            (Fin.cast (congrArg P.blockSize (Subsingleton.elim j 0)) r)) = P.piEquiv u := by
+          funext j; obtain rfl : j = 0 := Subsingleton.elim j 0
+          ext r; simp [P.piEquiv_apply]
+        change P.piEquiv.symm (fun j r ↦ P.blockProj 0 u
+          (Fin.cast (congrArg P.blockSize (Subsingleton.elim j 0)) r)) = u
+        rw [h, P.piEquiv.symm_apply_apply]
+      right_inv := fun v ↦ by
+        rw [P.blockProj_piEquiv_symm]; ext r; rfl
+      measurable_toFun := P.measurable_blockProj 0
+      measurable_invFun := P.piEquiv.symm.measurable.comp
+        (measurable_pi_iff.2 fun _ ↦ measurable_pi_iff.2 fun _ ↦ measurable_pi_apply _) }
+  let κ0 := condDistrib id (cdfSummary (P.blockMeasure μ 0)) (P.blockMeasure μ 0 : Measure _)
+  have hcomap : (κ0.comap (Function.eval 0) (measurable_pi_apply 0)) ∘ₘ
+      (P.skeleton μ : Measure (Fin 1 → I)) =
+      κ0 ∘ₘ ((P.skeleton μ : Measure (Fin 1 → I)).map (Function.eval 0)) := by
+    ext s hs
+    rw [Measure.bind_apply hs (Kernel.aemeasurable _),
+      Measure.bind_apply hs (Kernel.aemeasurable _),
+      lintegral_map (Kernel.measurable_coe κ0 hs) (measurable_pi_apply 0)]
+    rfl
+  have hmap : (P.renorm μ : Measure (Fin n → I)).map e = (μ : Measure (Fin n → I)).map e := by
+    change (P.renorm μ : Measure (Fin n → I)).map (P.blockProj 0) =
+      (μ : Measure (Fin n → I)).map (P.blockProj 0)
+    rw [toMeasure_renorm, Measure.map_comp _ _ (P.measurable_blockProj 0),
+      P.indepCondKernel_map_blockProj (P.blockMeasure μ) 0]
+    change (κ0.comap (Function.eval 0) (measurable_pi_apply 0)) ∘ₘ
+        (P.skeleton μ : Measure (Fin 1 → I)) =
+      (μ : Measure (Fin n → I)).map (P.blockProj 0)
+    rw [hcomap, P.toMeasure_map_eval_skeleton μ 0,
+      condDistrib_comp_map (measurable_cdfSummary _).aemeasurable aemeasurable_id,
+      Measure.map_id, toMeasure_blockMeasure]
+  apply ProbabilityMeasure.toMeasure_injective
+  have hback := congrArg (fun m : Measure (Fin (P.blockSize 0) → I) ↦ m.map e.symm) hmap
+  simpa [Measure.map_map e.symm.measurable e.measurable] using hback
+
+/-- For a 1-block partition (`k = 1`), every `μ : ProbCube n` lies in `P.InCombineRange`. -/
+theorem inCombineRange_of_one_block (P : CoordPartition n 1) (μ : ProbCube n) :
+    P.InCombineRange μ :=
+  (P.inCombineRange_iff_renorm_eq μ).2 (P.renorm_eq_self_of_one_block μ)
+
+/-- For a 1-block partition (`k = 1`), probability curvature vanishes identically
+(witnessing the necessity of `2 ≤ k` in `exists_probCurvature_pos`). -/
+@[simp]
+theorem probCurvature_eq_zero_of_one_block (P : CoordPartition n 1) (μ : ProbCube n) :
+    P.probCurvature μ = 0 :=
+  (P.probCurvature_eq_zero_iff_renorm_eq μ).2 (P.renorm_eq_self_of_one_block μ)
 
 end CoordPartition
 
@@ -788,6 +849,138 @@ theorem exists_dependent_probCurvature_zero :
   have hne_ind : μ ≠ P.indepMeasure μ := fun heq ↦ by
     rw [← heq, klDiv_self] at hkl_pos; exact lt_irrefl _ hkl_pos
   exact ⟨hne_ind, hin, hcurv, hkl_sk, hkl_pos⟩
+
+private theorem klDiv_fin2_dirac_vs_half {α : Type*} [MeasurableSpace α]
+    [MeasurableSingletonClass α] {x₀ x₁ x : α} (hne : x₀ ≠ x₁) (hx : x = x₀ ∨ x = x₁) :
+    klDiv (Measure.dirac x)
+        ((2 : ℝ≥0∞)⁻¹ • Measure.dirac x₀ + (2 : ℝ≥0∞)⁻¹ • Measure.dirac x₁) =
+      ENNReal.ofReal (Real.log 2) := by
+  let ι : Fin 2 → α := ![x₀, x₁]
+  have hι : Function.Injective ι := by
+    intro a b hab
+    fin_cases a <;> fin_cases b <;> simp [ι, hne, hne.symm] at hab ⊢
+  let ν₀ : Measure (Fin 2) := (2 : ℝ≥0∞)⁻¹ • Measure.dirac 0 + (2 : ℝ≥0∞)⁻¹ • Measure.dirac 1
+  have : IsProbabilityMeasure ν₀ := ⟨by simp [ν₀, ENNReal.inv_two_add_inv_two]⟩
+  have hν_map :
+      ν₀.map ι = (2 : ℝ≥0∞)⁻¹ • Measure.dirac x₀ + (2 : ℝ≥0∞)⁻¹ • Measure.dirac x₁ := by
+    simp [ν₀, map_two_dirac' (measurable_of_countable ι), ι]
+  have hx_cases : ∃ i : Fin 2, ι i = x := by
+    rcases hx with rfl | rfl
+    · exact ⟨0, rfl⟩
+    · exact ⟨1, rfl⟩
+  rcases hx_cases with ⟨i₀, rfl⟩
+  rw [← Measure.map_dirac' (measurable_of_countable ι) i₀, ← hν_map, klDiv_map_injective hι,
+    TauCeti.klDiv_eq_ofReal_sum_log_singleton (fun a ↦ by fin_cases a <;> simp [ν₀]),
+    Fin.sum_univ_two]
+  have hν_real : ∀ a : Fin 2, ν₀.real {a} = (1 / 2 : ℝ) := fun a ↦ by
+    fin_cases a <;> simp [ν₀, measureReal_def, ENNReal.toReal_inv]
+  rw [hν_real 0, hν_real 1,
+    show (Measure.dirac i₀).real Set.univ = 1 by simp [measureReal_def],
+    show ν₀.real Set.univ = 1 by simp [measureReal_def]]
+  fin_cases i₀ <;> simp [measureReal_def]
+
+/-- **Witness refuting the naive marginal-conditional KL sum** (contrast with Theorem 10.1 Part 1):
+for `P = finest 2` and the independent product
+$\mu = (\tfrac{1}{2}\delta_0 + \tfrac{1}{2}\delta_1)^{\otimes 2}$,
+$D_{\mathrm{KL}}(\mu \,\|\, \mu_0 \otimes \mu_1) = 0$,
+$D_{\mathrm{KL}}(\Phi_2 \,\|\, \Phi_2^{\mathrm{ind}}) = 0$, and
+$\mathcal{K}_{\mathcal{I}}(\mu) = 0$, whereas
+$\sum_j \mathbb{E}_{t_j}[D_{\mathrm{KL}}(\mu_j(\cdot \mid t_j) \,\|\, \mu_j)] = 2 \log 2 > 0$.
+Thus $\mathcal{K}_{\mathcal{I}}(\mu)$ in Theorem 10.1 (`klDiv_indepMeasure_eq_add_probCurvature`)
+cannot be replaced by $\sum_j \mathbb{E}[D_{\mathrm{KL}}(\mu_j(\cdot \mid t_j) \,\|\, \mu_j)]$. -/
+theorem exists_indep_klDiv_sum_marginal_cond_ne :
+    ∃ (P : CoordPartition 2 2) (μ : ProbCube 2),
+      klDiv (μ : Measure (Fin 2 → I)) (P.indepMeasure μ : Measure (Fin 2 → I)) = 0 ∧
+      klDiv (P.skeleton μ : Measure (Fin 2 → I)) (P.skeletonInd μ : Measure (Fin 2 → I)) = 0 ∧
+      P.probCurvature μ = 0 ∧
+      (∑ j : Fin 2, ∫⁻ t,
+        klDiv
+          (condDistrib id (cdfSummary (P.blockMeasure μ j)) (P.blockMeasure μ j : Measure _) t)
+          (P.blockMeasure μ j : Measure _)
+        ∂((P.blockMeasure μ j : Measure _).map (cdfSummary (P.blockMeasure μ j)))) =
+          2 * ENNReal.ofReal (Real.log 2) ∧
+      0 < (∑ j : Fin 2, ∫⁻ t,
+        klDiv
+          (condDistrib id (cdfSummary (P.blockMeasure μ j)) (P.blockMeasure μ j : Measure _) t)
+          (P.blockMeasure μ j : Measure _)
+        ∂((P.blockMeasure μ j : Measure _).map (cdfSummary (P.blockMeasure μ j)))) := by
+  let P := CoordPartition.finest 2
+  let p₀ : Fin 2 → I := ![0, 0]
+  let p₁ : Fin 2 → I := ![1, 1]
+  let μ₀ := twoDiracCube p₀ p₁
+  let μ := P.indepMeasure μ₀
+  have hbm_eq : ∀ j : Fin 2, P.blockMeasure μ j = P.blockMeasure μ₀ j :=
+    fun j ↦ P.blockMeasure_indepMeasure μ₀ j
+  have hindep_eq : P.indepMeasure μ = μ := by
+    rw [CoordPartition.indepMeasure_def,
+      show P.blockMeasure μ = P.blockMeasure μ₀ from funext hbm_eq,
+      ← CoordPartition.indepMeasure_def]
+  have hkl_tot : klDiv (μ : Measure (Fin 2 → I)) (P.indepMeasure μ : Measure (Fin 2 → I)) = 0 := by
+    rw [hindep_eq, klDiv_self]
+  have hsk_eq : P.skeleton μ = P.skeletonInd μ := by
+    simp only [μ, CoordPartition.skeleton_indepMeasure, CoordPartition.skeletonInd_indepMeasure]
+  have hkl_sk :
+      klDiv (P.skeleton μ : Measure (Fin 2 → I)) (P.skeletonInd μ : Measure (Fin 2 → I)) = 0 := by
+    rw [hsk_eq, klDiv_self]
+  have hcurv : P.probCurvature μ = 0 := P.probCurvature_indepMeasure μ₀
+  have hterm : ∀ j : Fin 2,
+      (∫⁻ t,
+        klDiv
+          (condDistrib id (cdfSummary (P.blockMeasure μ j)) (P.blockMeasure μ j : Measure _) t)
+          (P.blockMeasure μ j : Measure _)
+        ∂((P.blockMeasure μ j : Measure _).map (cdfSummary (P.blockMeasure μ j)))) =
+        ENNReal.ofReal (Real.log 2) := fun j ↦ by
+    rw [hbm_eq j]
+    let νj := P.blockMeasure μ₀ j
+    let v₀ := P.blockProj j p₀
+    let v₁ := P.blockProj j p₁
+    have hνj : (νj : Measure (Fin (P.blockSize j) → I)) =
+        (2 : ℝ≥0∞)⁻¹ • Measure.dirac v₀ + (2 : ℝ≥0∞)⁻¹ • Measure.dirac v₁ :=
+      blockMeasure_twoDirac P p₀ p₁ j
+    have hv₀_eq : v₀ = fun _ ↦ 0 := by
+      ext r; fin_cases j <;> simp [v₀, P, p₀]
+    have hv₁_eq : v₁ = fun _ ↦ 1 := by
+      ext r; fin_cases j <;> simp [v₁, P, p₁]
+    have hv_ne : v₀ ≠ v₁ := fun h ↦ by
+      have hr := congrFun h ⟨0, P.blockSize_pos j⟩
+      rw [hv₀_eq, hv₁_eq] at hr
+      exact zero_ne_one hr
+    have hv_le : v₀ ≤ v₁ := fun _ ↦ by rw [hv₀_eq, hv₁_eq]; exact unitInterval.nonneg _
+    have hv_nle : ¬ v₁ ≤ v₀ := fun h ↦ by
+      have hr := h ⟨0, P.blockSize_pos j⟩
+      rw [hv₀_eq, hv₁_eq] at hr
+      exact absurd (Subtype.coe_le_coe.2 hr) (by norm_num)
+    have hcdf0 := cdfSummary_two_dirac_half' νj hνj le_rfl hv_nle
+    have hcdf1 := cdfSummary_two_dirac_one' νj hνj hv_le le_rfl
+    have hk_half := condDistrib_two_dirac_cdf_ne νj hνj hcdf0 hcdf1 halfI_ne_one
+    have hk_one :=
+      condDistrib_two_dirac_cdf_ne νj (hνj.trans (add_comm _ _)) hcdf1 hcdf0 halfI_ne_one.symm
+    have hmap :
+        ((νj : Measure (Fin (P.blockSize j) → I)).map (cdfSummary νj)) =
+          (2 : ℝ≥0∞)⁻¹ • Measure.dirac halfI + (2 : ℝ≥0∞)⁻¹ • Measure.dirac 1 := by
+      rw [hνj, map_two_dirac' (measurable_cdfSummary νj), hcdf0, hcdf1]
+    rw [hmap, lintegral_add_measure, lintegral_smul_measure, lintegral_smul_measure,
+      lintegral_dirac, lintegral_dirac, hk_half, hk_one,
+      hνj, klDiv_fin2_dirac_vs_half hv_ne (Or.inl rfl),
+      klDiv_fin2_dirac_vs_half hv_ne (Or.inr rfl), ← add_smul,
+      ENNReal.inv_two_add_inv_two, one_smul]
+  have hsum :
+      (∑ j : Fin 2, ∫⁻ t,
+        klDiv
+          (condDistrib id (cdfSummary (P.blockMeasure μ j)) (P.blockMeasure μ j : Measure _) t)
+          (P.blockMeasure μ j : Measure _)
+        ∂((P.blockMeasure μ j : Measure _).map (cdfSummary (P.blockMeasure μ j)))) =
+        2 * ENNReal.ofReal (Real.log 2) := by
+    rw [Fin.sum_univ_two, hterm 0, hterm 1, two_mul]
+  have hpos :
+      0 < (∑ j : Fin 2, ∫⁻ t,
+        klDiv
+          (condDistrib id (cdfSummary (P.blockMeasure μ j)) (P.blockMeasure μ j : Measure _) t)
+          (P.blockMeasure μ j : Measure _)
+        ∂((P.blockMeasure μ j : Measure _).map (cdfSummary (P.blockMeasure μ j)))) := by
+    rw [hsum]
+    exact ENNReal.mul_pos (by norm_num) (ENNReal.ofReal_pos.2 (Real.log_pos one_lt_two)).ne'
+  exact ⟨P, μ, hkl_tot, hkl_sk, hcurv, hsum, hpos⟩
 
 end CurvatureWitnesses
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vanshika Datta, C. Nahak, "Robust sensor
-   coverage in the presence of spatial obstacles and exclusion zones", arXiv:2607.11449,
+   coverage in the presence of spatial obstacles and exclusion zones", arXiv:2607.11449v3,
    https://arxiv.org/abs/2607.11449. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,43 +18,45 @@ public import PaperLib.Optimization.LinearProgramming.RobustFeasibility
 
 Formalization of Sections 4.3, 4.4, and 4.5 (Algorithms 1–3) of Vanshika Datta and C. Nahak,
 *Robust sensor coverage in the presence of spatial obstacles and exclusion zones*
-(`arXiv:2607.11449`, `main.tex`), in namespace `Papers.arxiv_2607_11449`.
+(`arXiv:2607.11449v3`, `main.tex`), in namespace `Papers.arxiv_2607_11449`.
 
 ## Main declarations
 
 - **RAGC (4.3, Alg. 1)**: `gridCovSet`, `gridCovIndicator`, `gridCovObjective`,
   `gridCovObjective_eq_card`, `ragcBestAngle`, `ragcSensorStep`, `ragcSweep`,
   `gridCovObjective_le_ragcSensorStep`, `gridCovObjective_ragcBestAngle_ge_mem`,
-  `gridCovObjective_le_ragcSweep`.
+  `gridCovObjective_le_ragcSweep`, `ragcSweep_inactive_eq`.
 - **RATC & $k$-Coverage (4.4, Alg. 2)**: `targetCovMatrix`, `targetCovLevel`, `IsKTargetCovered`,
   `isKTargetCovered_iff`, `IsKTargetCovered.mono`, `isKTargetCovered_one_iff`,
+  `activeFlag`, `activeSensorCount`, `activeTargetCovLevel`, `IsActiveKTargetCovered`,
   `coveredTargetsCount`, `newlyCoveredTargetsCount`, `ratcBestAngle`, `ratcSensorStep`, `ratcSweep`,
-  `coveredTargetsCount_le_ratcSensorStep`, `coveredTargetsCount_le_ratcSweep`.
-- **RATS (4.5, Alg. 3)**: `activeFlag`, `activeSensorCount`, `activeTargetCovLevel`,
-  `IsActiveKTargetCovered`, `ratsStep`, `ratsSchedule`, `activeSensorCount_ratsSchedule_le`,
+  `isActiveKTargetCovered_one_iff_coveredTargetsCount_eq`, `coveredTargetsCount_le_ratcSensorStep`,
+  `coveredTargetsCount_le_ratcSweep`, `ratcSweep_inactive_eq`, `ratcSweep_preserves_oneCoverage`.
+- **RATS (4.5, Alg. 3)**: `ratsStep`, `ratsSchedule`, `activeSensorCount_ratsSchedule_le`,
   `ratsSchedule_preserves_oneCoverage`, `ratsSchedule_active_has_private_target`, `ratsStepK`,
   `ratsScheduleK`, `ratsScheduleK_preserves_kCoverage`, `erratum_rats_kCoverage_counterexample`.
 - **Witness & RRF**: `witnessSensors`, `witnessCov`, `witnessGrid`, `witnessTargets`,
   `witnessCands`, `witnessInitOrient`, `witness_ragcSweep_eval`,
-  `witness_pipeline_preserves_oneCoverage_and_reduces_active`, `witness_rrf_feasible_margin`.
+  `witness_pipeline_preserves_oneCoverage_and_reduces_active`, `inactive_sensor_filtered_witness`,
+  `witness_rrf_feasible_margin`.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2607.11449`):
+`main.tex` (`arXiv:2607.11449v3`):
 - Section 4.3 (Eq. (4.5), Algorithm 1 (RAGC)): `gridCovSet`, `gridCovIndicator`,
   `gridCovObjective`, `ragcBestAngle`, `ragcSensorStep`, `ragcSweep`,
-  `gridCovObjective_le_ragcSweep`.
+  `gridCovObjective_le_ragcSweep`, `ragcSweep_inactive_eq`.
 - Section 4.4 (Eqs. (4.6)–(4.8), Algorithm 2 (RATC)): `targetCovMatrix`, `targetCovLevel`,
   `IsKTargetCovered`, `coveredTargetsCount`, `newlyCoveredTargetsCount`, `ratcBestAngle`,
   `ratcSensorStep`, `ratcSweep`, `coveredTargetsCount_le_ratcSweep`,
-  `ratcSweep_preserves_oneCoverage`.
+  `ratcSweep_preserves_oneCoverage`, `ratcSweep_inactive_eq`.
 - Section 4.5 (Eqs. (4.9)–(4.10), Algorithm 3 (RATS)): `activeFlag`, `activeSensorCount`,
   `activeTargetCovLevel`, `IsActiveKTargetCovered`, `ratsStep`, `ratsSchedule`,
   `activeSensorCount_ratsSchedule_le`, `ratsSchedule_preserves_oneCoverage`,
   `ratsSchedule_active_has_private_target`, `ratsStepK`, `ratsScheduleK`,
   `ratsScheduleK_preserves_kCoverage`, `erratum_rats_kCoverage_counterexample`.
 -/
-@[expose] public section
+public section
 namespace Papers.arxiv_2607_11449
 open scoped BigOperators InnerProductSpace
 
@@ -109,14 +111,26 @@ private lemma foldl_bestAngle_eq_unique_max (score : ℝ → ℕ) {init c : ℝ}
         · exact ih hmem (huniq β List.mem_cons_self hbc) hrest
       · exact ih hmem hinit hrest
 private lemma foldl_orient_sweep_mono {m : ℕ} (score : (Fin m → ℝ) → ℕ)
-    (step : (Fin m → ℝ) → Fin m → Fin m → ℝ) (hstep : ∀ cur i, score cur ≤ score (step cur i))
-    (active : Fin m → Bool) (l : List (Fin m)) (o : Fin m → ℝ) :
+    (step : (Fin m → ℝ) → Fin m → Fin m → ℝ) (active : Fin m → Bool)
+    (hstep : ∀ cur i, active i = true → score cur ≤ score (step cur i))
+    (l : List (Fin m)) (o : Fin m → ℝ) :
     score o ≤ score (l.foldl (fun cur i ↦ if active i then step cur i else cur) o) := by
   induction l generalizing o with
   | nil => exact le_rfl
   | cons i rest ih =>
-    simp only [List.foldl_cons]; split_ifs
-    · exact le_trans (hstep o i) (ih _)
+    simp only [List.foldl_cons]; split_ifs with hi
+    · exact le_trans (hstep o i hi) (ih _)
+    · exact ih o
+private lemma foldl_orient_sweep_inactive {m : ℕ} (step : (Fin m → ℝ) → Fin m → Fin m → ℝ)
+    (hstep : ∀ cur i j, j ≠ i → step cur i j = cur j) (active : Fin m → Bool)
+    (l : List (Fin m)) (o : Fin m → ℝ) {j : Fin m} (hj : active j = false) :
+    (l.foldl (fun cur i ↦ if active i then step cur i else cur) o) j = o j := by
+  induction l generalizing o with
+  | nil => rfl
+  | cons i rest ih =>
+    simp only [List.foldl_cons]; split_ifs with hi
+    · have hne : j ≠ i := fun h ↦ by subst h; simp [hj] at hi
+      rw [ih _, hstep o i j hne]
     · exact ih o
 private lemma foldl_bool_imp {m : ℕ} (step : (Fin m → Bool) → Fin m → Fin m → Bool)
     (himp : ∀ z k s, step z k s = true → z s = true) (l : List (Fin m)) (z : Fin m → Bool)
@@ -130,110 +144,135 @@ private lemma foldl_bool_imp {m : ℕ} (step : (Fin m → Bool) → Fin m → Fi
 section RAGC
 variable {m : ℕ}
 section
-variable (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2)))
-/-- Subset of `grid` covered by at least one sensor under orientations `o`. -/
-noncomputable def gridCovSet (o : Fin m → ℝ) (grid : Finset (EuclideanSpace ℝ (Fin 2))) :
+variable (active : Fin m → Bool) (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2)))
+/-- Subset of `grid` covered by at least one active sensor (`active i = true`) under `o`. -/
+@[expose] noncomputable def gridCovSet (o : Fin m → ℝ) (grid : Finset (EuclideanSpace ℝ (Fin 2))) :
     Finset (EuclideanSpace ℝ (Fin 2)) :=
-  @Finset.filter _ (fun p ↦ ∃ i : Fin m, p ∈ cov i (o i)) (Classical.decPred _) grid
+  @Finset.filter _ (fun p ↦ ∃ i : Fin m, active i = true ∧ p ∈ cov i (o i))
+    (Classical.decPred _) grid
 /-- Definitional unfolding of `Papers.arxiv_2607_11449.gridCovSet`. -/
 theorem gridCovSet_def (o : Fin m → ℝ) (grid : Finset (EuclideanSpace ℝ (Fin 2))) :
-    gridCovSet cov o grid =
-      @Finset.filter _ (fun p ↦ ∃ i : Fin m, p ∈ cov i (o i)) (Classical.decPred _) grid := rfl
-/-- Binary $0/1$ grid coverage indicator $I(p)$ for whether `p` lies in `⋃ i, cov i (o i)`. -/
-noncomputable def gridCovIndicator (o : Fin m → ℝ) (p : EuclideanSpace ℝ (Fin 2)) : ℕ :=
-  @ite ℕ (∃ i : Fin m, p ∈ cov i (o i)) (Classical.propDecidable _) 1 0
+    gridCovSet active cov o grid =
+      @Finset.filter _ (fun p ↦ ∃ i : Fin m, active i = true ∧ p ∈ cov i (o i))
+        (Classical.decPred _) grid := rfl
+/-- Binary $0/1$ grid coverage indicator $I(p)$ for whether `p` is covered by an active
+sensor (`active i = true`). -/
+@[expose] noncomputable def gridCovIndicator (o : Fin m → ℝ) (p : EuclideanSpace ℝ (Fin 2)) : ℕ :=
+  @ite ℕ (∃ i : Fin m, active i = true ∧ p ∈ cov i (o i)) (Classical.propDecidable _) 1 0
 /-- Definitional unfolding of `Papers.arxiv_2607_11449.gridCovIndicator`. -/
 theorem gridCovIndicator_def (o : Fin m → ℝ) (p : EuclideanSpace ℝ (Fin 2)) :
-    gridCovIndicator cov o p =
-      @ite ℕ (∃ i : Fin m, p ∈ cov i (o i)) (Classical.propDecidable _) 1 0 := rfl
-/-- Total grid coverage objective $\sum_{p \in \mathcal{G}} I(p)$. -/
-noncomputable def gridCovObjective (o : Fin m → ℝ)
-    (grid : Finset (EuclideanSpace ℝ (Fin 2))) : ℕ := ∑ p ∈ grid, gridCovIndicator cov o p
+    gridCovIndicator active cov o p =
+      @ite ℕ (∃ i : Fin m, active i = true ∧ p ∈ cov i (o i)) (Classical.propDecidable _) 1 0 :=
+  rfl
+/-- Total grid coverage objective $\sum_{p \in \mathcal{G}} I(p)$ over active sensors. -/
+@[expose] noncomputable def gridCovObjective (o : Fin m → ℝ)
+    (grid : Finset (EuclideanSpace ℝ (Fin 2))) : ℕ :=
+  ∑ p ∈ grid, gridCovIndicator active cov o p
 theorem gridCovObjective_def (o : Fin m → ℝ) (grid : Finset (EuclideanSpace ℝ (Fin 2))) :
-    gridCovObjective cov o grid = ∑ p ∈ grid, gridCovIndicator cov o p := rfl
+    gridCovObjective active cov o grid = ∑ p ∈ grid, gridCovIndicator active cov o p := rfl
 end
-@[simp, grind =]
-theorem mem_gridCovSet_iff {cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2))} {o : Fin m → ℝ}
+@[grind =]
+theorem mem_gridCovSet_iff {active : Fin m → Bool}
+    {cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2))} {o : Fin m → ℝ}
     {grid : Finset (EuclideanSpace ℝ (Fin 2))} {p : EuclideanSpace ℝ (Fin 2)} :
-    p ∈ gridCovSet cov o grid ↔ p ∈ grid ∧ ∃ i : Fin m, p ∈ cov i (o i) := by
+    p ∈ gridCovSet active cov o grid ↔
+      p ∈ grid ∧ ∃ i : Fin m, active i = true ∧ p ∈ cov i (o i) := by
   classical
   simp [gridCovSet]
-/-- Every point in `gridCovSet cov o grid` belongs to `grid`. -/
-theorem gridCovSet_subset (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2))) (o : Fin m → ℝ)
-    (grid : Finset (EuclideanSpace ℝ (Fin 2))) : gridCovSet cov o grid ⊆ grid :=
+/-- Every point in `gridCovSet active cov o grid` belongs to `grid`. -/
+theorem gridCovSet_subset (active : Fin m → Bool)
+    (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2))) (o : Fin m → ℝ)
+    (grid : Finset (EuclideanSpace ℝ (Fin 2))) : gridCovSet active cov o grid ⊆ grid :=
   fun _ hp ↦ (mem_gridCovSet_iff.mp hp).1
-theorem gridCovIndicator_eq_one_iff {cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2))}
+theorem gridCovIndicator_eq_one_iff {active : Fin m → Bool}
+    {cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2))}
     {o : Fin m → ℝ} {p : EuclideanSpace ℝ (Fin 2)} :
-    gridCovIndicator cov o p = 1 ↔ ∃ i : Fin m, p ∈ cov i (o i) := by
+    gridCovIndicator active cov o p = 1 ↔ ∃ i : Fin m, active i = true ∧ p ∈ cov i (o i) := by
   classical
   simp [gridCovIndicator]
-theorem gridCovIndicator_eq_zero_iff {cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2))}
+theorem gridCovIndicator_eq_zero_iff {active : Fin m → Bool}
+    {cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2))}
     {o : Fin m → ℝ} {p : EuclideanSpace ℝ (Fin 2)} :
-    gridCovIndicator cov o p = 0 ↔ ¬ ∃ i : Fin m, p ∈ cov i (o i) := by
+    gridCovIndicator active cov o p = 0 ↔ ¬ ∃ i : Fin m, active i = true ∧ p ∈ cov i (o i) := by
   classical
   simp [gridCovIndicator]
 section
-variable (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2)))
-/-- Exact equality between `gridCovObjective` and `(gridCovSet cov o grid).card`. -/
+variable (active : Fin m → Bool) (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2)))
+/-- Exact equality between `gridCovObjective` and `(gridCovSet active cov o grid).card`. -/
 theorem gridCovObjective_eq_card (o : Fin m → ℝ) (grid : Finset (EuclideanSpace ℝ (Fin 2))) :
-    gridCovObjective cov o grid = (gridCovSet cov o grid).card := by
+    gridCovObjective active cov o grid = (gridCovSet active cov o grid).card := by
   classical
   rw [gridCovObjective_def]; dsimp [gridCovSet]; rw [Finset.card_filter]
-  refine Finset.sum_congr rfl fun p _ ↦ ?_; by_cases h : ∃ i : Fin m, p ∈ cov i (o i)
+  refine Finset.sum_congr rfl fun p _ ↦ ?_
+  by_cases h : ∃ i : Fin m, active i = true ∧ p ∈ cov i (o i)
   · simp [h, gridCovIndicator_eq_one_iff.mpr h]
   · simp [h, gridCovIndicator_eq_zero_iff.mpr h]
-/-- Greedy orientation selection for sensor `i` maximizing `gridCovObjective` over `cands`. -/
-noncomputable def ragcBestAngle (o : Fin m → ℝ) (grid : Finset (EuclideanSpace ℝ (Fin 2)))
-    (cands : List ℝ) (i : Fin m) : ℝ :=
+/-- Greedy orientation selection for sensor `i` maximizing active `gridCovObjective` over `cands`.
+-/
+@[expose] noncomputable def ragcBestAngle (o : Fin m → ℝ)
+    (grid : Finset (EuclideanSpace ℝ (Fin 2))) (cands : List ℝ) (i : Fin m) : ℝ :=
   cands.foldl (fun best β ↦
-    if gridCovObjective cov (Function.update o i best) grid <
-        gridCovObjective cov (Function.update o i β) grid then β else best) (o i)
+    if gridCovObjective active cov (Function.update o i best) grid <
+        gridCovObjective active cov (Function.update o i β) grid then β else best) (o i)
 theorem ragcBestAngle_def (o : Fin m → ℝ) (grid : Finset (EuclideanSpace ℝ (Fin 2)))
-    (cands : List ℝ) (i : Fin m) : ragcBestAngle cov o grid cands i = cands.foldl (fun best β ↦
-    if gridCovObjective cov (Function.update o i best) grid <
-        gridCovObjective cov (Function.update o i β) grid then β else best) (o i) := rfl
+    (cands : List ℝ) (i : Fin m) :
+    ragcBestAngle active cov o grid cands i = cands.foldl (fun best β ↦
+      if gridCovObjective active cov (Function.update o i best) grid <
+          gridCovObjective active cov (Function.update o i β) grid then β else best) (o i) := rfl
 /-- Single-sensor orientation update step in RAGC. -/
-noncomputable def ragcSensorStep (o : Fin m → ℝ) (grid : Finset (EuclideanSpace ℝ (Fin 2)))
-    (cands : List ℝ) (i : Fin m) : Fin m → ℝ :=
-  Function.update o i (ragcBestAngle cov o grid cands i)
+@[expose] noncomputable def ragcSensorStep (o : Fin m → ℝ)
+    (grid : Finset (EuclideanSpace ℝ (Fin 2))) (cands : List ℝ) (i : Fin m) : Fin m → ℝ :=
+  Function.update o i (ragcBestAngle active cov o grid cands i)
 theorem ragcSensorStep_def (o : Fin m → ℝ) (grid : Finset (EuclideanSpace ℝ (Fin 2)))
     (cands : List ℝ) (i : Fin m) :
-    ragcSensorStep cov o grid cands i = Function.update o i (ragcBestAngle cov o grid cands i) :=
-  rfl
+    ragcSensorStep active cov o grid cands i =
+      Function.update o i (ragcBestAngle active cov o grid cands i) := rfl
 /-- Each candidate `β ∈ cands` yields at most the objective achieved by `ragcBestAngle`. -/
 theorem gridCovObjective_ragcBestAngle_ge_mem (o : Fin m → ℝ)
     (grid : Finset (EuclideanSpace ℝ (Fin 2))) {cands : List ℝ} {β : ℝ} (hβ : β ∈ cands)
     (i : Fin m) :
-    gridCovObjective cov (Function.update o i β) grid ≤
-      gridCovObjective cov (Function.update o i (ragcBestAngle cov o grid cands i)) grid :=
-  foldl_bestAngle_ge_mem (fun θ ↦ gridCovObjective cov (Function.update o i θ) grid) (o i) hβ
+    gridCovObjective active cov (Function.update o i β) grid ≤
+      gridCovObjective active cov
+        (Function.update o i (ragcBestAngle active cov o grid cands i)) grid :=
+  foldl_bestAngle_ge_mem (fun θ ↦ gridCovObjective active cov (Function.update o i θ) grid)
+    (o i) hβ
 /-- A single `ragcSensorStep` never decreases `gridCovObjective`. -/
 theorem gridCovObjective_le_ragcSensorStep (o : Fin m → ℝ)
     (grid : Finset (EuclideanSpace ℝ (Fin 2))) (cands : List ℝ) (i : Fin m) :
-    gridCovObjective cov o grid ≤
-      gridCovObjective cov (ragcSensorStep cov o grid cands i) grid := by
+    gridCovObjective active cov o grid ≤
+      gridCovObjective active cov (ragcSensorStep active cov o grid cands i) grid := by
   have hle := foldl_bestAngle_ge_init
-    (fun θ ↦ gridCovObjective cov (Function.update o i θ) grid) (o i) cands
+    (fun θ ↦ gridCovObjective active cov (Function.update o i θ) grid) (o i) cands
   simpa [ragcSensorStep_def, ragcBestAngle_def, Function.update_self] using hle
 end
 /-- Full orientation sweep over active sensors (`active i = true`) in order `0, ..., m - 1`. -/
-noncomputable def ragcSweep (active : Fin m → Bool)
+@[expose] noncomputable def ragcSweep (active : Fin m → Bool)
     (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2))) (o : Fin m → ℝ)
     (grid : Finset (EuclideanSpace ℝ (Fin 2))) (cands : List ℝ) : Fin m → ℝ :=
   (List.finRange m).foldl
-    (fun cur i ↦ if active i then ragcSensorStep cov cur grid cands i else cur) o
+    (fun cur i ↦ if active i then ragcSensorStep active cov cur grid cands i else cur) o
 theorem ragcSweep_def (active : Fin m → Bool) (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2)))
     (o : Fin m → ℝ) (grid : Finset (EuclideanSpace ℝ (Fin 2))) (cands : List ℝ) :
     ragcSweep active cov o grid cands = (List.finRange m).foldl
-      (fun cur i ↦ if active i then ragcSensorStep cov cur grid cands i else cur) o := rfl
-/-- A full `ragcSweep` over active sensors never decreases `gridCovObjective`. -/
+      (fun cur i ↦ if active i then ragcSensorStep active cov cur grid cands i else cur) o := rfl
+/-- `ragcSweep` leaves the orientations of inactive sensors (`active i = false`) unchanged. -/
+theorem ragcSweep_inactive_eq (active : Fin m → Bool)
+    (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2))) (o : Fin m → ℝ)
+    (grid : Finset (EuclideanSpace ℝ (Fin 2))) (cands : List ℝ) {j : Fin m}
+    (hj : active j = false) :
+    ragcSweep active cov o grid cands j = o j :=
+  foldl_orient_sweep_inactive (fun cur i ↦ ragcSensorStep active cov cur grid cands i)
+    (fun _ _ _ hne ↦ Function.update_of_ne hne _ _) active (List.finRange m) o hj
+/-- A full `ragcSweep` over active sensors never decreases active `gridCovObjective`. -/
 theorem gridCovObjective_le_ragcSweep (active : Fin m → Bool)
     (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2))) (o : Fin m → ℝ)
     (grid : Finset (EuclideanSpace ℝ (Fin 2))) (cands : List ℝ) :
-    gridCovObjective cov o grid ≤ gridCovObjective cov (ragcSweep active cov o grid cands) grid :=
-  foldl_orient_sweep_mono (fun cur ↦ gridCovObjective cov cur grid)
-    (fun cur i ↦ ragcSensorStep cov cur grid cands i)
-    (fun cur i ↦ gridCovObjective_le_ragcSensorStep cov cur grid cands i) active (List.finRange m) o
+    gridCovObjective active cov o grid ≤
+      gridCovObjective active cov (ragcSweep active cov o grid cands) grid :=
+  foldl_orient_sweep_mono (fun cur ↦ gridCovObjective active cov cur grid)
+    (fun cur i ↦ ragcSensorStep active cov cur grid cands i) active
+    (fun cur i _ ↦ gridCovObjective_le_ragcSensorStep active cov cur grid cands i)
+    (List.finRange m) o
 end RAGC
 
 /-! ### 2. Robust Aerial Target Coverage and $k$-Coverage Analysis (RATC) -/
@@ -241,7 +280,7 @@ end RAGC
 section RATC
 variable {m t : ℕ}
 /-- Binary $0/1$ target incidence matrix indicating whether sensor `i` covers `targets j`. -/
-noncomputable def targetCovMatrix (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2)))
+@[expose] noncomputable def targetCovMatrix (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2)))
     (targets : Fin t → EuclideanSpace ℝ (Fin 2)) (o : Fin m → ℝ) (i : Fin m) (j : Fin t) : ℕ :=
   @ite ℕ (targets j ∈ cov i (o i)) (Classical.propDecidable _) 1 0
 /-- Definitional unfolding of `Papers.arxiv_2607_11449.targetCovMatrix`. -/
@@ -282,14 +321,15 @@ theorem targetCovMatrix_zero_or_one (cov : Fin m → ℝ → Set (EuclideanSpace
   classical
   dsimp [targetCovMatrix]; split_ifs <;> simp
 /-- Coverage multiplicity $K_j = \sum_{i=0}^{m-1} G_{ij}$ of target `j` under matrix `G`. -/
-def targetCovLevel (G : Fin m → Fin t → ℕ) (j : Fin t) : ℕ := ∑ i : Fin m, G i j
+@[expose] def targetCovLevel (G : Fin m → Fin t → ℕ) (j : Fin t) : ℕ := ∑ i : Fin m, G i j
 theorem targetCovLevel_def (G : Fin m → Fin t → ℕ) (j : Fin t) :
     targetCovLevel G j = ∑ i : Fin m, G i j := rfl
 /-- Target $k$-coverage predicate: every target `j` has coverage multiplicity at least `k`. -/
-def IsKTargetCovered (G : Fin m → Fin t → ℕ) (k : ℕ) : Prop := ∀ j : Fin t, k ≤ targetCovLevel G j
+@[expose] def IsKTargetCovered (G : Fin m → Fin t → ℕ) (k : ℕ) : Prop :=
+  ∀ j : Fin t, k ≤ targetCovLevel G j
 theorem isKTargetCovered_def (G : Fin m → Fin t → ℕ) (k : ℕ) :
     IsKTargetCovered G k ↔ ∀ j : Fin t, k ≤ targetCovLevel G j := Iff.rfl
-@[simp, grind =]
+@[grind =]
 theorem isKTargetCovered_iff {G : Fin m → Fin t → ℕ} {k : ℕ} :
     IsKTargetCovered G k ↔ ∀ j : Fin t, k ≤ targetCovLevel G j := Iff.rfl
 /-- Downward monotonicity of `IsKTargetCovered` in the multiplicity threshold `k`. -/
@@ -322,158 +362,8 @@ theorem isKTargetCovered_targetCovMatrix_one_iff
   rw [isKTargetCovered_one_iff_of_zero_one (targetCovMatrix_zero_or_one cov targets o)]
   simp [targetCovMatrix_eq_one_iff]
 
-section
-variable (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2)))
-  (targets : Fin t → EuclideanSpace ℝ (Fin 2))
-/-- Number of targets covered by at least one sensor under orientations `o`. -/
-noncomputable def coveredTargetsCount (o : Fin m → ℝ) : ℕ :=
-  (@Finset.filter _ (fun j : Fin t ↦ ∃ i : Fin m, targets j ∈ cov i (o i))
-    (Classical.decPred _) Finset.univ).card
-/-- Definitional unfolding of `Papers.arxiv_2607_11449.coveredTargetsCount`. -/
-theorem coveredTargetsCount_def (o : Fin m → ℝ) :
-    coveredTargetsCount cov targets o =
-      (@Finset.filter _ (fun j : Fin t ↦ ∃ i : Fin m, targets j ∈ cov i (o i))
-        (Classical.decPred _) Finset.univ).card := rfl
-theorem isKTargetCovered_one_iff_coveredTargetsCount_eq (o : Fin m → ℝ) :
-    IsKTargetCovered (targetCovMatrix cov targets o) 1 ↔ coveredTargetsCount cov targets o = t := by
-  classical
-  have hconv : coveredTargetsCount cov targets o =
-      (Finset.univ.filter fun j : Fin t ↦ ∃ i : Fin m, targets j ∈ cov i (o i)).card := by
-    rw [coveredTargetsCount_def]; congr 2
-  rw [isKTargetCovered_targetCovMatrix_one_iff, hconv]; constructor
-  · intro h; have hsub : Finset.univ.filter (fun j : Fin t ↦ ∃ i : Fin m, targets j ∈ cov i (o i)) =
-        Finset.univ := by ext j; simp [h j]
-    rw [hsub, Finset.card_univ, Fintype.card_fin]
-  · intro hcard j
-    have hsub := Finset.eq_of_subset_of_card_le (Finset.filter_subset _ _) (by
-      rw [Finset.card_univ (α := Fin t), Fintype.card_fin, hcard])
-    have hj : j ∈ Finset.univ.filter (fun j : Fin t ↦ ∃ i : Fin m, targets j ∈ cov i (o i)) := by
-      rw [hsub]; exact Finset.mem_univ j
-    exact (Finset.mem_filter.mp hj).2
-/-- Number of targets newly covered by sensor `i` at angle `θ` not covered by any `i' ≠ i`. -/
-noncomputable def newlyCoveredTargetsCount (o : Fin m → ℝ) (i : Fin m) (θ : ℝ) : ℕ :=
-  (@Finset.filter _
-    (fun j : Fin t ↦ targets j ∈ cov i θ ∧ ∀ i' : Fin m, i' ≠ i → targets j ∉ cov i' (o i'))
-    (Classical.decPred _) Finset.univ).card
-/-- Definitional unfolding of `Papers.arxiv_2607_11449.newlyCoveredTargetsCount`. -/
-theorem newlyCoveredTargetsCount_def (o : Fin m → ℝ) (i : Fin m) (θ : ℝ) :
-    newlyCoveredTargetsCount cov targets o i θ =
-      (@Finset.filter _
-        (fun j : Fin t ↦ targets j ∈ cov i θ ∧ ∀ i' : Fin m, i' ≠ i → targets j ∉ cov i' (o i'))
-        (Classical.decPred _) Finset.univ).card := rfl
-private lemma coveredTargetsCount_update_eq (o : Fin m → ℝ) (i : Fin m) (θ : ℝ) :
-    coveredTargetsCount cov targets (Function.update o i θ) =
-      (@Finset.filter _ (fun j : Fin t ↦ ∃ i' : Fin m, i' ≠ i ∧ targets j ∈ cov i' (o i'))
-        (Classical.decPred _) Finset.univ).card +
-        newlyCoveredTargetsCount cov targets o i θ := by
-  classical
-  have hc : coveredTargetsCount cov targets (Function.update o i θ) =
-      (Finset.univ.filter fun j : Fin t ↦
-        ∃ k : Fin m, targets j ∈ cov k (Function.update o i θ k)).card := by
-    rw [coveredTargetsCount_def]; congr 2
-  have ho : (@Finset.filter _ (fun j : Fin t ↦ ∃ i' : Fin m, i' ≠ i ∧ targets j ∈ cov i' (o i'))
-      (Classical.decPred _) Finset.univ).card =
-      (Finset.univ.filter fun j : Fin t ↦
-        ∃ i' : Fin m, i' ≠ i ∧ targets j ∈ cov i' (o i')).card := by congr 2
-  have hn : newlyCoveredTargetsCount cov targets o i θ =
-      (Finset.univ.filter fun j : Fin t ↦
-        targets j ∈ cov i θ ∧ ∀ i' : Fin m, i' ≠ i → targets j ∉ cov i' (o i')).card := by
-    rw [newlyCoveredTargetsCount_def]; congr 2
-  rw [hc, ho, hn]
-  set other := Finset.univ.filter fun j : Fin t ↦ ∃ i' : Fin m, i' ≠ i ∧ targets j ∈ cov i' (o i')
-  set newly := Finset.univ.filter fun j : Fin t ↦
-    targets j ∈ cov i θ ∧ ∀ i' : Fin m, i' ≠ i → targets j ∉ cov i' (o i')
-  have hdisj : Disjoint other newly := by
-    rw [Finset.disjoint_filter]; rintro j _ ⟨i', hne, hi'⟩ ⟨_, hno⟩; exact hno i' hne hi'
-  have hunion : Finset.univ.filter
-      (fun j : Fin t ↦ ∃ k : Fin m, targets j ∈ cov k (Function.update o i θ k)) =
-        other ∪ newly := by
-    ext j; simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, other, newly]
-    refine ⟨?_, ?_⟩
-    · rintro ⟨k, hk⟩; by_cases hki : k = i
-      · subst hki; rw [Function.update_self] at hk
-        by_cases ho : ∃ i' : Fin m, i' ≠ k ∧ targets j ∈ cov i' (o i')
-        · exact Or.inl ho
-        · push Not at ho; exact Or.inr ⟨hk, ho⟩
-      · exact Or.inl ⟨k, hki, by rwa [Function.update_of_ne hki] at hk⟩
-    · rintro (⟨i', hne, hi'⟩ | ⟨hi, _⟩) <;> [exact ⟨i', by rwa [Function.update_of_ne hne]⟩;
-        exact ⟨i, by rwa [Function.update_self]⟩]
-  rw [hunion, Finset.card_union_of_disjoint hdisj]
-/-- Greedy orientation selection for sensor `i` maximizing `newlyCoveredTargetsCount`. -/
-noncomputable def ratcBestAngle (o : Fin m → ℝ) (cands : List ℝ) (i : Fin m) : ℝ :=
-  cands.foldl (fun best β ↦
-    if newlyCoveredTargetsCount cov targets o i best <
-        newlyCoveredTargetsCount cov targets o i β then β else best) (o i)
-theorem ratcBestAngle_def (o : Fin m → ℝ) (cands : List ℝ) (i : Fin m) :
-    ratcBestAngle cov targets o cands i = cands.foldl (fun best β ↦
-      if newlyCoveredTargetsCount cov targets o i best <
-          newlyCoveredTargetsCount cov targets o i β then β else best) (o i) := rfl
-/-- Single-sensor orientation update step in RATC. -/
-noncomputable def ratcSensorStep (o : Fin m → ℝ) (cands : List ℝ) (i : Fin m) : Fin m → ℝ :=
-  Function.update o i (ratcBestAngle cov targets o cands i)
-theorem ratcSensorStep_def (o : Fin m → ℝ) (cands : List ℝ) (i : Fin m) :
-    ratcSensorStep cov targets o cands i =
-      Function.update o i (ratcBestAngle cov targets o cands i) := rfl
-/-- Each candidate `β ∈ cands` yields at most as many newly covered targets as `ratcBestAngle`. -/
-theorem newlyCoveredTargetsCount_ratcBestAngle_ge_mem (o : Fin m → ℝ) {cands : List ℝ} {β : ℝ}
-    (hβ : β ∈ cands) (i : Fin m) :
-    newlyCoveredTargetsCount cov targets o i β ≤
-      newlyCoveredTargetsCount cov targets o i (ratcBestAngle cov targets o cands i) :=
-  foldl_bestAngle_ge_mem (newlyCoveredTargetsCount cov targets o i) (o i) hβ
-/-- A single `ratcSensorStep` never decreases `coveredTargetsCount`. -/
-theorem coveredTargetsCount_le_ratcSensorStep (o : Fin m → ℝ) (cands : List ℝ) (i : Fin m) :
-    coveredTargetsCount cov targets o ≤
-      coveredTargetsCount cov targets (ratcSensorStep cov targets o cands i) := by
-  have hnew := foldl_bestAngle_ge_init (newlyCoveredTargetsCount cov targets o i) (o i) cands
-  have hupd : coveredTargetsCount cov targets (Function.update o i (o i)) ≤
-      coveredTargetsCount cov targets
-        (Function.update o i (ratcBestAngle cov targets o cands i)) := by
-    rw [coveredTargetsCount_update_eq, coveredTargetsCount_update_eq]
-    exact Nat.add_le_add_left hnew _
-  simpa [ratcSensorStep_def, Function.update_self] using hupd
-end
-/-- Full target-oriented orientation sweep over active sensors (`active i = true`). -/
-noncomputable def ratcSweep (active : Fin m → Bool)
-    (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2)))
-    (targets : Fin t → EuclideanSpace ℝ (Fin 2)) (o : Fin m → ℝ) (cands : List ℝ) : Fin m → ℝ :=
-  (List.finRange m).foldl
-    (fun cur i ↦ if active i then ratcSensorStep cov targets cur cands i else cur) o
-theorem ratcSweep_def (active : Fin m → Bool) (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2)))
-    (targets : Fin t → EuclideanSpace ℝ (Fin 2)) (o : Fin m → ℝ) (cands : List ℝ) :
-    ratcSweep active cov targets o cands = (List.finRange m).foldl
-      (fun cur i ↦ if active i then ratcSensorStep cov targets cur cands i else cur) o := rfl
-/-- A full `ratcSweep` over active sensors never decreases `coveredTargetsCount`. -/
-theorem coveredTargetsCount_le_ratcSweep (active : Fin m → Bool)
-    (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2)))
-    (targets : Fin t → EuclideanSpace ℝ (Fin 2)) (o : Fin m → ℝ) (cands : List ℝ) :
-    coveredTargetsCount cov targets o ≤
-      coveredTargetsCount cov targets (ratcSweep active cov targets o cands) :=
-  foldl_orient_sweep_mono (coveredTargetsCount cov targets)
-    (fun cur i ↦ ratcSensorStep cov targets cur cands i)
-    (fun cur i ↦ coveredTargetsCount_le_ratcSensorStep cov targets cur cands i) active
-    (List.finRange m) o
-/-- If orientations `o` already satisfy $1$-target coverage, `ratcSweep` preserves it. -/
-theorem ratcSweep_preserves_oneCoverage (active : Fin m → Bool)
-    (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2)))
-    (targets : Fin t → EuclideanSpace ℝ (Fin 2)) (o : Fin m → ℝ) (cands : List ℝ)
-    (h1 : IsKTargetCovered (targetCovMatrix cov targets o) 1) :
-    IsKTargetCovered (targetCovMatrix cov targets (ratcSweep active cov targets o cands)) 1 := by
-  classical
-  rw [isKTargetCovered_one_iff_coveredTargetsCount_eq] at h1 ⊢
-  have hle := h1 ▸ coveredTargetsCount_le_ratcSweep active cov targets o cands
-  have hge : coveredTargetsCount cov targets (ratcSweep active cov targets o cands) ≤ t := by
-    dsimp [coveredTargetsCount]; exact (Finset.card_le_univ _).trans_eq (Fintype.card_fin t)
-  exact le_antisymm hge hle
-end RATC
-
-/-! ### 3. Energy-Efficient Sleep Scheduling (RATS) -/
-
-section RATS
-
-variable {m t : ℕ}
-
 /-- Binary activation variable $z_i \in \{0, 1\}$ (`1` if `z i = true`, `0` if `z i = false`). -/
-def activeFlag (z : Fin m → Bool) (i : Fin m) : ℕ := if z i then 1 else 0
+@[expose] def activeFlag (z : Fin m → Bool) (i : Fin m) : ℕ := if z i then 1 else 0
 /-- Definitional unfolding of `Papers.arxiv_2607_11449.activeFlag`. -/
 theorem activeFlag_def (z : Fin m → Bool) (i : Fin m) :
     activeFlag z i = if z i then 1 else 0 := rfl
@@ -489,7 +379,7 @@ theorem activeFlag_le_one (z : Fin m → Bool) (i : Fin m) : activeFlag z i ≤ 
   cases hz : z i <;> simp [hz]
 
 /-- Total number of active sensors $\sum_{i=0}^{m-1} z_i$. -/
-def activeSensorCount (z : Fin m → Bool) : ℕ := ∑ i : Fin m, activeFlag z i
+@[expose] def activeSensorCount (z : Fin m → Bool) : ℕ := ∑ i : Fin m, activeFlag z i
 theorem activeSensorCount_def (z : Fin m → Bool) :
     activeSensorCount z = ∑ i : Fin m, activeFlag z i := rfl
 /-- The number of active sensors `activeSensorCount z` never exceeds `m`. -/
@@ -505,7 +395,8 @@ section
 variable (G : Fin m → Fin t → ℕ)
 
 /-- Active target coverage multiplicity $\sum_{i=0}^{m-1} z_i G_{ij}$ of target `j`. -/
-def activeTargetCovLevel (z : Fin m → Bool) (j : Fin t) : ℕ := ∑ i : Fin m, activeFlag z i * G i j
+@[expose] def activeTargetCovLevel (z : Fin m → Bool) (j : Fin t) : ℕ :=
+  ∑ i : Fin m, activeFlag z i * G i j
 theorem activeTargetCovLevel_def (z : Fin m → Bool) (j : Fin t) :
     activeTargetCovLevel G z j = ∑ i : Fin m, activeFlag z i * G i j := rfl
 @[simp] theorem activeTargetCovLevel_const_true (j : Fin t) :
@@ -513,17 +404,221 @@ theorem activeTargetCovLevel_def (z : Fin m → Bool) (j : Fin t) :
   simp [activeTargetCovLevel, targetCovLevel]
 
 /-- Target $k$-coverage predicate under active assignment `z`. -/
-def IsActiveKTargetCovered (z : Fin m → Bool) (k : ℕ) : Prop :=
+@[expose] def IsActiveKTargetCovered (z : Fin m → Bool) (k : ℕ) : Prop :=
   ∀ j : Fin t, k ≤ activeTargetCovLevel G z j
 theorem isActiveKTargetCovered_def (z : Fin m → Bool) (k : ℕ) :
     IsActiveKTargetCovered G z k ↔ ∀ j : Fin t, k ≤ activeTargetCovLevel G z j := Iff.rfl
 theorem isActiveKTargetCovered_const_true_iff (k : ℕ) :
     IsActiveKTargetCovered G (fun _ ↦ true) k ↔ IsKTargetCovered G k := by
   simp [IsActiveKTargetCovered, IsKTargetCovered]
+end
+
+section
+variable (active : Fin m → Bool) (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2)))
+  (targets : Fin t → EuclideanSpace ℝ (Fin 2))
+/-- Number of targets covered by at least one active sensor (`active i = true`) under `o`. -/
+@[expose] noncomputable def coveredTargetsCount (o : Fin m → ℝ) : ℕ :=
+  (@Finset.filter _ (fun j : Fin t ↦ ∃ i : Fin m, active i = true ∧ targets j ∈ cov i (o i))
+    (Classical.decPred _) Finset.univ).card
+/-- Definitional unfolding of `Papers.arxiv_2607_11449.coveredTargetsCount`. -/
+theorem coveredTargetsCount_def (o : Fin m → ℝ) :
+    coveredTargetsCount active cov targets o =
+      (@Finset.filter _ (fun j : Fin t ↦ ∃ i : Fin m, active i = true ∧ targets j ∈ cov i (o i))
+        (Classical.decPred _) Finset.univ).card := rfl
+theorem isActiveKTargetCovered_one_iff_coveredTargetsCount_eq (o : Fin m → ℝ) :
+    IsActiveKTargetCovered (targetCovMatrix cov targets o) active 1 ↔
+      coveredTargetsCount active cov targets o = t := by
+  classical
+  have hconv : coveredTargetsCount active cov targets o =
+      (Finset.univ.filter fun j : Fin t ↦
+        ∃ i : Fin m, active i = true ∧ targets j ∈ cov i (o i)).card := by
+    rw [coveredTargetsCount_def]; congr 2
+  have hcov_iff : IsActiveKTargetCovered (targetCovMatrix cov targets o) active 1 ↔
+      ∀ j : Fin t, ∃ i : Fin m, active i = true ∧ targets j ∈ cov i (o i) := by
+    refine forall_congr' fun j ↦ ?_
+    rw [activeTargetCovLevel_def]; constructor
+    · intro hj
+      obtain ⟨i, _, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero
+        (by omega : ∑ i : Fin m, activeFlag active i * targetCovMatrix cov targets o i j ≠ 0)
+      have ha : active i = true := by cases h : active i <;> simp_all
+      have hc : targets j ∈ cov i (o i) := by
+        rcases targetCovMatrix_zero_or_one cov targets o i j with h0 | h1
+        · simp [h0] at hi
+        · exact targetCovMatrix_eq_one_iff.mp h1
+      exact ⟨i, ha, hc⟩
+    · rintro ⟨i, ha, hc⟩
+      have hterm : activeFlag active i * targetCovMatrix cov targets o i j = 1 := by
+        simp [ha, targetCovMatrix_of_mem hc]
+      exact hterm ▸ Finset.single_le_sum
+        (f := fun s ↦ activeFlag active s * targetCovMatrix cov targets o s j)
+        (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i)
+  rw [hcov_iff, hconv]; constructor
+  · intro h
+    have hsub : Finset.univ.filter (fun j : Fin t ↦
+        ∃ i : Fin m, active i = true ∧ targets j ∈ cov i (o i)) = Finset.univ := by
+      ext j; simp [h j]
+    rw [hsub, Finset.card_univ, Fintype.card_fin]
+  · intro hcard j
+    have hsub := Finset.eq_of_subset_of_card_le (Finset.filter_subset _ _) (by
+      rw [Finset.card_univ (α := Fin t), Fintype.card_fin, hcard])
+    have hj : j ∈ Finset.univ.filter (fun j : Fin t ↦
+        ∃ i : Fin m, active i = true ∧ targets j ∈ cov i (o i)) := by
+      rw [hsub]; exact Finset.mem_univ j
+    exact (Finset.mem_filter.mp hj).2
+theorem isKTargetCovered_one_iff_coveredTargetsCount_eq (o : Fin m → ℝ) :
+    IsKTargetCovered (targetCovMatrix cov targets o) 1 ↔
+      coveredTargetsCount (fun _ ↦ true) cov targets o = t := by
+  rw [← isActiveKTargetCovered_const_true_iff]
+  exact isActiveKTargetCovered_one_iff_coveredTargetsCount_eq (fun _ ↦ true) cov targets o
+/-- Number of targets newly covered by sensor `i` at angle `θ` not covered by any active
+sensor `i' ≠ i`. -/
+@[expose] noncomputable def newlyCoveredTargetsCount (o : Fin m → ℝ) (i : Fin m) (θ : ℝ) : ℕ :=
+  (@Finset.filter _
+    (fun j : Fin t ↦ targets j ∈ cov i θ ∧
+      ∀ i' : Fin m, i' ≠ i → active i' = true → targets j ∉ cov i' (o i'))
+    (Classical.decPred _) Finset.univ).card
+/-- Definitional unfolding of `Papers.arxiv_2607_11449.newlyCoveredTargetsCount`. -/
+theorem newlyCoveredTargetsCount_def (o : Fin m → ℝ) (i : Fin m) (θ : ℝ) :
+    newlyCoveredTargetsCount active cov targets o i θ =
+      (@Finset.filter _
+        (fun j : Fin t ↦ targets j ∈ cov i θ ∧
+          ∀ i' : Fin m, i' ≠ i → active i' = true → targets j ∉ cov i' (o i'))
+        (Classical.decPred _) Finset.univ).card := rfl
+private lemma coveredTargetsCount_update_eq (o : Fin m → ℝ) {i : Fin m} (hi : active i = true)
+    (θ : ℝ) :
+    coveredTargetsCount active cov targets (Function.update o i θ) =
+      (@Finset.filter _
+        (fun j : Fin t ↦ ∃ i' : Fin m, i' ≠ i ∧ active i' = true ∧ targets j ∈ cov i' (o i'))
+        (Classical.decPred _) Finset.univ).card +
+        newlyCoveredTargetsCount active cov targets o i θ := by
+  classical
+  have hc : coveredTargetsCount active cov targets (Function.update o i θ) =
+      (Finset.univ.filter fun j : Fin t ↦
+        ∃ k : Fin m, active k = true ∧ targets j ∈ cov k (Function.update o i θ k)).card := by
+    rw [coveredTargetsCount_def]; congr 2
+  have ho : (@Finset.filter _
+      (fun j : Fin t ↦ ∃ i' : Fin m, i' ≠ i ∧ active i' = true ∧ targets j ∈ cov i' (o i'))
+      (Classical.decPred _) Finset.univ).card =
+      (Finset.univ.filter fun j : Fin t ↦
+        ∃ i' : Fin m, i' ≠ i ∧ active i' = true ∧ targets j ∈ cov i' (o i')).card := by congr 2
+  have hn : newlyCoveredTargetsCount active cov targets o i θ =
+      (Finset.univ.filter fun j : Fin t ↦ targets j ∈ cov i θ ∧
+        ∀ i' : Fin m, i' ≠ i → active i' = true → targets j ∉ cov i' (o i')).card := by
+    rw [newlyCoveredTargetsCount_def]; congr 2
+  rw [hc, ho, hn]
+  set other := Finset.univ.filter fun j : Fin t ↦
+    ∃ i' : Fin m, i' ≠ i ∧ active i' = true ∧ targets j ∈ cov i' (o i')
+  set newly := Finset.univ.filter fun j : Fin t ↦
+    targets j ∈ cov i θ ∧ ∀ i' : Fin m, i' ≠ i → active i' = true → targets j ∉ cov i' (o i')
+  have hdisj : Disjoint other newly := by
+    rw [Finset.disjoint_filter]; rintro j _ ⟨i', hne, ha', hi'⟩ ⟨_, hno⟩; exact hno i' hne ha' hi'
+  have hunion : Finset.univ.filter
+      (fun j : Fin t ↦ ∃ k : Fin m, active k = true ∧ targets j ∈ cov k (Function.update o i θ k)) =
+        other ∪ newly := by
+    ext j; simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, other, newly]
+    refine ⟨?_, ?_⟩
+    · rintro ⟨k, hak, hk⟩; by_cases hki : k = i
+      · subst hki; rw [Function.update_self] at hk
+        by_cases ho : ∃ i' : Fin m, i' ≠ k ∧ active i' = true ∧ targets j ∈ cov i' (o i')
+        · exact Or.inl ho
+        · push Not at ho; exact Or.inr ⟨hk, ho⟩
+      · exact Or.inl ⟨k, hki, hak, by rwa [Function.update_of_ne hki] at hk⟩
+    · rintro (⟨i', hne, ha', hi'⟩ | ⟨hcov, _⟩)
+      · exact ⟨i', ha', by rwa [Function.update_of_ne hne]⟩
+      · exact ⟨i, hi, by rwa [Function.update_self]⟩
+  rw [hunion, Finset.card_union_of_disjoint hdisj]
+/-- Greedy orientation selection for sensor `i` maximizing active `newlyCoveredTargetsCount`. -/
+@[expose] noncomputable def ratcBestAngle (o : Fin m → ℝ) (cands : List ℝ) (i : Fin m) : ℝ :=
+  cands.foldl (fun best β ↦
+    if newlyCoveredTargetsCount active cov targets o i best <
+        newlyCoveredTargetsCount active cov targets o i β then β else best) (o i)
+theorem ratcBestAngle_def (o : Fin m → ℝ) (cands : List ℝ) (i : Fin m) :
+    ratcBestAngle active cov targets o cands i = cands.foldl (fun best β ↦
+      if newlyCoveredTargetsCount active cov targets o i best <
+          newlyCoveredTargetsCount active cov targets o i β then β else best) (o i) := rfl
+/-- Single-sensor orientation update step in RATC. -/
+@[expose] noncomputable def ratcSensorStep (o : Fin m → ℝ) (cands : List ℝ) (i : Fin m) :
+    Fin m → ℝ :=
+  Function.update o i (ratcBestAngle active cov targets o cands i)
+theorem ratcSensorStep_def (o : Fin m → ℝ) (cands : List ℝ) (i : Fin m) :
+    ratcSensorStep active cov targets o cands i =
+      Function.update o i (ratcBestAngle active cov targets o cands i) := rfl
+/-- Each candidate `β ∈ cands` yields at most as many newly covered targets as `ratcBestAngle`. -/
+theorem newlyCoveredTargetsCount_ratcBestAngle_ge_mem (o : Fin m → ℝ) {cands : List ℝ} {β : ℝ}
+    (hβ : β ∈ cands) (i : Fin m) :
+    newlyCoveredTargetsCount active cov targets o i β ≤
+      newlyCoveredTargetsCount active cov targets o i
+        (ratcBestAngle active cov targets o cands i) :=
+  foldl_bestAngle_ge_mem (newlyCoveredTargetsCount active cov targets o i) (o i) hβ
+/-- A single `ratcSensorStep` on an active sensor never decreases active `coveredTargetsCount`. -/
+theorem coveredTargetsCount_le_ratcSensorStep (o : Fin m → ℝ) (cands : List ℝ) {i : Fin m}
+    (hi : active i = true) :
+    coveredTargetsCount active cov targets o ≤
+      coveredTargetsCount active cov targets (ratcSensorStep active cov targets o cands i) := by
+  have hnew := foldl_bestAngle_ge_init (newlyCoveredTargetsCount active cov targets o i) (o i) cands
+  have hupd : coveredTargetsCount active cov targets (Function.update o i (o i)) ≤
+      coveredTargetsCount active cov targets
+        (Function.update o i (ratcBestAngle active cov targets o cands i)) := by
+    rw [coveredTargetsCount_update_eq active cov targets o hi,
+      coveredTargetsCount_update_eq active cov targets o hi]
+    exact Nat.add_le_add_left hnew _
+  simpa [ratcSensorStep_def, Function.update_self] using hupd
+end
+/-- Full target-oriented orientation sweep over active sensors (`active i = true`). -/
+@[expose] noncomputable def ratcSweep (active : Fin m → Bool)
+    (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2)))
+    (targets : Fin t → EuclideanSpace ℝ (Fin 2)) (o : Fin m → ℝ) (cands : List ℝ) : Fin m → ℝ :=
+  (List.finRange m).foldl
+    (fun cur i ↦ if active i then ratcSensorStep active cov targets cur cands i else cur) o
+theorem ratcSweep_def (active : Fin m → Bool) (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2)))
+    (targets : Fin t → EuclideanSpace ℝ (Fin 2)) (o : Fin m → ℝ) (cands : List ℝ) :
+    ratcSweep active cov targets o cands = (List.finRange m).foldl
+      (fun cur i ↦ if active i then ratcSensorStep active cov targets cur cands i else cur) o := rfl
+/-- `ratcSweep` leaves the orientations of inactive sensors (`active i = false`) unchanged. -/
+theorem ratcSweep_inactive_eq (active : Fin m → Bool)
+    (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2)))
+    (targets : Fin t → EuclideanSpace ℝ (Fin 2)) (o : Fin m → ℝ) (cands : List ℝ)
+    {j : Fin m} (hj : active j = false) :
+    ratcSweep active cov targets o cands j = o j :=
+  foldl_orient_sweep_inactive (fun cur i ↦ ratcSensorStep active cov targets cur cands i)
+    (fun _ _ _ hne ↦ Function.update_of_ne hne _ _) active (List.finRange m) o hj
+/-- A full `ratcSweep` over active sensors never decreases active `coveredTargetsCount`. -/
+theorem coveredTargetsCount_le_ratcSweep (active : Fin m → Bool)
+    (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2)))
+    (targets : Fin t → EuclideanSpace ℝ (Fin 2)) (o : Fin m → ℝ) (cands : List ℝ) :
+    coveredTargetsCount active cov targets o ≤
+      coveredTargetsCount active cov targets (ratcSweep active cov targets o cands) :=
+  foldl_orient_sweep_mono (coveredTargetsCount active cov targets)
+    (fun cur i ↦ ratcSensorStep active cov targets cur cands i) active
+    (fun cur _ hi ↦ coveredTargetsCount_le_ratcSensorStep active cov targets cur cands hi)
+    (List.finRange m) o
+/-- If active sensors already satisfy $1$-target coverage, `ratcSweep` preserves it. -/
+theorem ratcSweep_preserves_oneCoverage (active : Fin m → Bool)
+    (cov : Fin m → ℝ → Set (EuclideanSpace ℝ (Fin 2)))
+    (targets : Fin t → EuclideanSpace ℝ (Fin 2)) (o : Fin m → ℝ) (cands : List ℝ)
+    (h1 : IsActiveKTargetCovered (targetCovMatrix cov targets o) active 1) :
+    IsActiveKTargetCovered (targetCovMatrix cov targets (ratcSweep active cov targets o cands))
+      active 1 := by
+  classical
+  rw [isActiveKTargetCovered_one_iff_coveredTargetsCount_eq] at h1 ⊢
+  have hle := h1 ▸ coveredTargetsCount_le_ratcSweep active cov targets o cands
+  have hge : coveredTargetsCount active cov targets (ratcSweep active cov targets o cands) ≤ t := by
+    dsimp [coveredTargetsCount]; exact (Finset.card_le_univ _).trans_eq (Fintype.card_fin t)
+  exact le_antisymm hge hle
+end RATC
+
+/-! ### 3. Energy-Efficient Sleep Scheduling (RATS) -/
+
+section RATS
+
+variable {m t : ℕ}
+
+section
+variable (G : Fin m → Fin t → ℕ)
 
 /-- Single-sensor sleep-scheduling step: deactivates sensor `i` when `z i = true` and every target
 `j` with `G i j = 1` is also covered by some other active sensor `i' ≠ i`. -/
-noncomputable def ratsStep (z : Fin m → Bool) (i : Fin m) : Fin m → Bool :=
+@[expose] noncomputable def ratsStep (z : Fin m → Bool) (i : Fin m) : Fin m → Bool :=
   @ite (Fin m → Bool) (z i = true ∧
       (∀ j : Fin t, G i j = 1 → ∃ i' : Fin m, i' ≠ i ∧ z i' = true ∧ G i' j = 1))
     (Classical.propDecidable _) (Function.update z i false) z
@@ -535,7 +630,7 @@ theorem ratsStep_def (z : Fin m → Bool) (i : Fin m) :
         (Classical.propDecidable _) (Function.update z i false) z := rfl
 
 /-- Full sleep-scheduling pass sweeping sequentially over sensors `0, ..., m - 1`. -/
-noncomputable def ratsSchedule (z : Fin m → Bool) : Fin m → Bool :=
+@[expose] noncomputable def ratsSchedule (z : Fin m → Bool) : Fin m → Bool :=
   (List.finRange m).foldl (ratsStep G) z
 theorem ratsSchedule_def (z : Fin m → Bool) :
     ratsSchedule G z = (List.finRange m).foldl (ratsStep G) z := rfl
@@ -560,7 +655,7 @@ theorem activeSensorCount_ratsSchedule_le (z : Fin m → Bool) :
     (fun i hi ↦ foldl_bool_imp (ratsStep G) (ratsStep_imp G) (List.finRange m) z i hi)
 end
 
-@[simp, grind =]
+@[grind =]
 theorem isActiveKTargetCovered_iff {G : Fin m → Fin t → ℕ} {z : Fin m → Bool} {k : ℕ} :
     IsActiveKTargetCovered G z k ↔ ∀ j : Fin t, k ≤ activeTargetCovLevel G z j := Iff.rfl
 /-- Downward monotonicity of `IsActiveKTargetCovered` in the multiplicity threshold `k`. -/
@@ -610,7 +705,7 @@ section
 variable (G : Fin m → Fin t → ℕ)
 /-- Generalized $k$-coverage sleep-scheduling step: deactivates sensor `i` when `z i = true` and
 removing `i` leaves active coverage at least `k` on every target `j` covered by `i`. -/
-noncomputable def ratsStepK (k : ℕ) (z : Fin m → Bool) (i : Fin m) : Fin m → Bool :=
+@[expose] noncomputable def ratsStepK (k : ℕ) (z : Fin m → Bool) (i : Fin m) : Fin m → Bool :=
   @ite (Fin m → Bool) (z i = true ∧
       (∀ j : Fin t, 0 < G i j → k ≤ activeTargetCovLevel G (Function.update z i false) j))
     (Classical.propDecidable _) (Function.update z i false) z
@@ -621,7 +716,7 @@ theorem ratsStepK_def (k : ℕ) (z : Fin m → Bool) (i : Fin m) :
           (∀ j : Fin t, 0 < G i j → k ≤ activeTargetCovLevel G (Function.update z i false) j))
         (Classical.propDecidable _) (Function.update z i false) z := rfl
 /-- Generalized $k$-coverage sleep-scheduling pass sweeping over `0, ..., m - 1`. -/
-noncomputable def ratsScheduleK (k : ℕ) (z : Fin m → Bool) : Fin m → Bool :=
+@[expose] noncomputable def ratsScheduleK (k : ℕ) (z : Fin m → Bool) : Fin m → Bool :=
   (List.finRange m).foldl (ratsStepK G k) z
 theorem ratsScheduleK_def (k : ℕ) (z : Fin m → Bool) :
     ratsScheduleK G k z = (List.finRange m).foldl (ratsStepK G k) z := rfl
@@ -837,7 +932,7 @@ private lemma witnessGrid_ne :
   ⟨by simp, by simp, by simp, by simp, by simp, fun h ↦ by
     have h1 := congrArg (· 1) h; simp at h1; norm_num at h1⟩
 private lemma witness_gridCovObjective_eval {o : Fin 3 → ℝ} (ho : ∀ i : Fin 3, o i ∈ witnessCands) :
-    gridCovObjective witnessCov o witnessGrid = (if o 0 = 0 then 2 else 0) +
+    gridCovObjective (fun _ ↦ true) witnessCov o witnessGrid = (if o 0 = 0 then 2 else 0) +
       (if o 1 = Real.pi / 2 ∨ o 2 = 3 * Real.pi / 2 then 1 else 0) +
       (if o 2 = 3 * Real.pi / 2 then 1 else 0) := by
   classical
@@ -845,11 +940,12 @@ private lemma witness_gridCovObjective_eval {o : Fin 3 → ℝ} (ho : ∀ i : Fi
   rw [gridCovObjective_def, witnessGrid, Finset.sum_insert (by simp [h01, h02, h03]),
     Finset.sum_insert (by simp [h12, h13]), Finset.sum_insert (by simp [h23]), Finset.sum_singleton]
   have hind : ∀ p P, ((∃ i : Fin 3, p ∈ witnessCov i (o i)) ↔ P) →
-      gridCovIndicator witnessCov o p = if P then 1 else 0 := fun p P h ↦ by
+      gridCovIndicator (fun _ ↦ true) witnessCov o p = if P then 1 else 0 := fun p P h ↦ by
     by_cases hP : P
-    · rw [ite_eq_left_iff.mpr (fun hn ↦ absurd hP hn), gridCovIndicator_eq_one_iff]; exact h.mpr hP
+    · rw [ite_eq_left_iff.mpr (fun hn ↦ absurd hP hn), gridCovIndicator_eq_one_iff]
+      simpa using h.mpr hP
     · rw [ite_eq_right_iff.mpr (fun hp ↦ absurd hp hP), gridCovIndicator_eq_zero_iff]
-      exact fun hc ↦ hP (h.mp hc)
+      simpa using fun hc ↦ hP (h.mp hc)
   rw [hind (planarPoint 1 0) (o 0 = 0) (by simp [witness_grid01_cov (Or.inl rfl) (ho _)]),
     hind (planarPoint 2 0) (o 0 = 0) (by simp [witness_grid01_cov (Or.inr rfl) (ho _)]),
     hind (planarPoint 5 1) (o 1 = Real.pi / 2 ∨ o 2 = 3 * Real.pi / 2)
@@ -858,7 +954,7 @@ private lemma witness_gridCovObjective_eval {o : Fin 3 → ℝ} (ho : ∀ i : Fi
   split_ifs <;> omega
 private lemma witness_newlyCovered_eval {o : Fin 3 → ℝ} (ho : ∀ s : Fin 3, o s ∈ witnessCands)
     (i : Fin 3) {θ : ℝ} (hθ : θ ∈ witnessCands) :
-    newlyCoveredTargetsCount witnessCov witnessTargets o i θ = match i with
+    newlyCoveredTargetsCount (fun _ ↦ true) witnessCov witnessTargets o i θ = match i with
       | 0 => if θ = Real.pi / 2 then 1 else 0
       | 1 => if θ = Real.pi / 2 ∧ o 2 ≠ 3 * Real.pi / 2 then 1 else 0
       | 2 => if θ = 3 * Real.pi / 2 ∧ o 1 ≠ Real.pi / 2 then 1 else 0 := by
@@ -882,8 +978,8 @@ all `4` grid points are covered (`gridCovObjective = 4` and `witnessGrid.card = 
 theorem witness_ragcSweep_eval :
     let o₁ := ragcSweep (fun _ ↦ true) witnessCov witnessInitOrient witnessGrid witnessCands
     o₁ 0 = 0 ∧ o₁ 1 = Real.pi / 2 ∧ o₁ 2 = 3 * Real.pi / 2 ∧ witnessGrid.card = 4 ∧
-      gridCovObjective witnessCov witnessInitOrient witnessGrid = 0 ∧
-      gridCovObjective witnessCov o₁ witnessGrid = 4 := by
+      gridCovObjective (fun _ ↦ true) witnessCov witnessInitOrient witnessGrid = 0 ∧
+      gridCovObjective (fun _ ↦ true) witnessCov o₁ witnessGrid = 4 := by
   classical
   obtain ⟨_, hne02, _, hne12, _, hne23⟩ := pi_cands_ne
   obtain ⟨h01, h02, h03, h12, h13, h23⟩ := witnessGrid_ne
@@ -893,7 +989,8 @@ theorem witness_ragcSweep_eval :
     simp [witnessInitOrient, witnessCands]
   have hobj (o : Fin 3 → ℝ) (ho : ∀ s, o s ∈ witnessCands) (i : Fin 3) {θ}
       (hθ : θ ∈ witnessCands) := witness_gridCovObjective_eval (witness_update_mem ho i hθ)
-  have hs0 : ragcBestAngle witnessCov witnessInitOrient witnessGrid witnessCands 0 = 0 := by
+  have hs0 : ragcBestAngle (fun _ ↦ true) witnessCov witnessInitOrient witnessGrid witnessCands 0 =
+      0 := by
     rw [ragcBestAngle_def]; refine foldl_bestAngle_eq_unique_max _ hc0 ?_ fun β hβ hne ↦ ?_
     · rw [hobj _ hm0 0 (hm0 0), hobj _ hm0 0 hc0]
       simp [witnessInitOrient, hne02.symm, hne12.symm, hne23]
@@ -901,7 +998,8 @@ theorem witness_ragcSweep_eval :
   let c1 := Function.update witnessInitOrient 0 0
   have hm1 : ∀ s : Fin 3, c1 s ∈ witnessCands := witness_update_mem hm0 0 hc0
   have hc1v : c1 0 = 0 ∧ c1 1 = Real.pi ∧ c1 2 = Real.pi := by simp [c1, witnessInitOrient]
-  have hs1 : ragcBestAngle witnessCov c1 witnessGrid witnessCands 1 = Real.pi / 2 := by
+  have hs1 : ragcBestAngle (fun _ ↦ true) witnessCov c1 witnessGrid witnessCands 1 =
+      Real.pi / 2 := by
     rw [ragcBestAngle_def]; refine foldl_bestAngle_eq_unique_max _ hc1 ?_ fun β hβ hne ↦ ?_
     · rw [hobj c1 hm1 1 (hm1 1), hobj c1 hm1 1 hc1]
       simp [hc1v.1, hc1v.2.1, hc1v.2.2, hne12.symm, hne23]
@@ -909,7 +1007,8 @@ theorem witness_ragcSweep_eval :
   let c2 := Function.update c1 1 (Real.pi / 2)
   have hm2 : ∀ s : Fin 3, c2 s ∈ witnessCands := witness_update_mem hm1 1 hc1
   have hc2v : c2 0 = 0 ∧ c2 1 = Real.pi / 2 ∧ c2 2 = Real.pi := by simp [c2, hc1v]
-  have hs2 : ragcBestAngle witnessCov c2 witnessGrid witnessCands 2 = 3 * Real.pi / 2 := by
+  have hs2 : ragcBestAngle (fun _ ↦ true) witnessCov c2 witnessGrid witnessCands 2 =
+      3 * Real.pi / 2 := by
     rw [ragcBestAngle_def]; refine foldl_bestAngle_eq_unique_max _ hc3 ?_ fun β hβ hne ↦ ?_
     · rw [hobj c2 hm2 2 (hm2 2), hobj c2 hm2 2 hc3]; simp [hc2v.1, hc2v.2.1, hc2v.2.2, hne23]
     · rw [hobj c2 hm2 2 hβ, hobj c2 hm2 2 hc3]; simp [hc2v.1, hc2v.2.1, hne]
@@ -917,16 +1016,16 @@ theorem witness_ragcSweep_eval :
   have ho1_eq : o₁ = Function.update c2 2 (3 * Real.pi / 2) := by
     dsimp [o₁]; rw [ragcSweep_def, finRange_three, List.foldl_cons, List.foldl_cons,
       List.foldl_cons, List.foldl_nil]; simp only [↓reduceIte]
-    rw [show ragcSensorStep witnessCov witnessInitOrient witnessGrid witnessCands 0 = c1 by
-        simp [ragcSensorStep_def, hs0, c1],
-      show ragcSensorStep witnessCov c1 witnessGrid witnessCands 1 = c2 by
+    rw [show ragcSensorStep (fun _ ↦ true) witnessCov witnessInitOrient witnessGrid witnessCands 0 =
+        c1 by simp [ragcSensorStep_def, hs0, c1],
+      show ragcSensorStep (fun _ ↦ true) witnessCov c1 witnessGrid witnessCands 1 = c2 by
         simp [ragcSensorStep_def, hs1, c2],
-      show ragcSensorStep witnessCov c2 witnessGrid witnessCands 2 =
+      show ragcSensorStep (fun _ ↦ true) witnessCov c2 witnessGrid witnessCands 2 =
         Function.update c2 2 (3 * Real.pi / 2) by simp [ragcSensorStep_def, hs2]]
   have ho1_v : o₁ 0 = 0 ∧ o₁ 1 = Real.pi / 2 ∧ o₁ 2 = 3 * Real.pi / 2 := by rw [ho1_eq]; simp [hc2v]
-  have hinit0 : gridCovObjective witnessCov witnessInitOrient witnessGrid = 0 := by
+  have hinit0 : gridCovObjective (fun _ ↦ true) witnessCov witnessInitOrient witnessGrid = 0 := by
     rw [witness_gridCovObjective_eval hm0]; simp [witnessInitOrient, hne02.symm, hne12.symm, hne23]
-  have hobj4 : gridCovObjective witnessCov o₁ witnessGrid = 4 := by
+  have hobj4 : gridCovObjective (fun _ ↦ true) witnessCov o₁ witnessGrid = 4 := by
     rw [witness_gridCovObjective_eval (ho1_eq ▸ witness_update_mem hm2 2 hc3)]; simp [ho1_v]
   exact ⟨ho1_v.1, ho1_v.2.1, ho1_v.2.2,
     by simp [witnessGrid, Finset.card_insert_of_notMem, h01, h02, h03, h12, h13, h23],
@@ -941,10 +1040,10 @@ theorem witness_pipeline_preserves_oneCoverage_and_reduces_active :
     let o₁ := ragcSweep (fun _ ↦ true) witnessCov witnessInitOrient witnessGrid witnessCands
     let o₂ := ratcSweep (fun _ ↦ true) witnessCov witnessTargets o₁ witnessCands
     let z := ratsSchedule (targetCovMatrix witnessCov witnessTargets o₂) (fun _ ↦ true)
-    gridCovObjective witnessCov witnessInitOrient witnessGrid <
-        gridCovObjective witnessCov o₁ witnessGrid ∧
-      coveredTargetsCount witnessCov witnessTargets o₁ <
-        coveredTargetsCount witnessCov witnessTargets o₂ ∧
+    gridCovObjective (fun _ ↦ true) witnessCov witnessInitOrient witnessGrid <
+        gridCovObjective (fun _ ↦ true) witnessCov o₁ witnessGrid ∧
+      coveredTargetsCount (fun _ ↦ true) witnessCov witnessTargets o₁ <
+        coveredTargetsCount (fun _ ↦ true) witnessCov witnessTargets o₂ ∧
       IsKTargetCovered (targetCovMatrix witnessCov witnessTargets o₂) 1 ∧
       IsActiveKTargetCovered (targetCovMatrix witnessCov witnessTargets o₂) z 1 ∧
       activeSensorCount z = 2 ∧ activeSensorCount z < 3 := by
@@ -956,14 +1055,16 @@ theorem witness_pipeline_preserves_oneCoverage_and_reduces_active :
   have hm1 : ∀ s : Fin 3, o₁ s ∈ witnessCands := fun s ↦ by
     fin_cases s <;> simp [ho1_0, ho1_1, ho1_2, witnessCands]
   have htgt : ∀ {o : Fin 3 → ℝ}, (∀ s : Fin 3, o s ∈ witnessCands) →
-      coveredTargetsCount witnessCov witnessTargets o = (if o 0 = Real.pi / 2 then 1 else 0) +
+      coveredTargetsCount (fun _ ↦ true) witnessCov witnessTargets o =
+        (if o 0 = Real.pi / 2 then 1 else 0) +
         (if o 1 = Real.pi / 2 ∨ o 2 = 3 * Real.pi / 2 then 1 else 0) := by
     intro o ho; have ht1 : witnessTargets 1 = planarPoint 5 1 := rfl
     rw [coveredTargetsCount, Finset.card_filter, Fin.sum_univ_two]
     simp [ht1, witness_tgt0_cov (ho _), witness_grid2_cov (ho _), exists_or]
-  have hcov1 : coveredTargetsCount witnessCov witnessTargets o₁ = 1 := by
+  have hcov1 : coveredTargetsCount (fun _ ↦ true) witnessCov witnessTargets o₁ = 1 := by
     rw [htgt hm1]; simp [ho1_0, ho1_1, ho1_2, hne01]
-  have hs0 : ratcBestAngle witnessCov witnessTargets o₁ witnessCands 0 = Real.pi / 2 := by
+  have hs0 : ratcBestAngle (fun _ ↦ true) witnessCov witnessTargets o₁ witnessCands 0 =
+      Real.pi / 2 := by
     rw [ratcBestAngle_def]; refine foldl_bestAngle_eq_unique_max _ hc1 ?_ fun β hβ hne ↦ ?_
     · rw [ho1_0, witness_newlyCovered_eval hm1 0 (by simp [witnessCands]),
         witness_newlyCovered_eval hm1 0 hc1]; simp [hne01]
@@ -972,25 +1073,27 @@ theorem witness_pipeline_preserves_oneCoverage_and_reduces_active :
   have hmc1 : ∀ s : Fin 3, c1 s ∈ witnessCands := witness_update_mem hm1 0 hc1
   have hc1v : c1 0 = Real.pi / 2 ∧ c1 1 = Real.pi / 2 ∧ c1 2 = 3 * Real.pi / 2 := by
     simp [c1, ho1_1, ho1_2]
-  have hs1 : ratcBestAngle witnessCov witnessTargets c1 witnessCands 1 = Real.pi / 2 := by
+  have hs1 : ratcBestAngle (fun _ ↦ true) witnessCov witnessTargets c1 witnessCands 1 =
+      Real.pi / 2 := by
     rw [ratcBestAngle_def, ← hc1v.2.1]; refine foldl_bestAngle_eq_init _ fun β hβ ↦ ?_
     rw [witness_newlyCovered_eval hmc1 1 hβ]; simp [hc1v.2.2]
-  have hs2 : ratcBestAngle witnessCov witnessTargets c1 witnessCands 2 = 3 * Real.pi / 2 := by
+  have hs2 : ratcBestAngle (fun _ ↦ true) witnessCov witnessTargets c1 witnessCands 2 =
+      3 * Real.pi / 2 := by
     rw [ratcBestAngle_def, ← hc1v.2.2]; refine foldl_bestAngle_eq_init _ fun β hβ ↦ ?_
     rw [witness_newlyCovered_eval hmc1 2 hβ]; simp [hc1v.2.1]
   set o₂ := ratcSweep (fun _ ↦ true) witnessCov witnessTargets o₁ witnessCands
   have ho2_eq : o₂ = c1 := by
     dsimp [o₂]; rw [ratcSweep_def, finRange_three, List.foldl_cons, List.foldl_cons,
       List.foldl_cons, List.foldl_nil]; simp only [↓reduceIte]
-    rw [show ratcSensorStep witnessCov witnessTargets o₁ witnessCands 0 = c1 by
+    rw [show ratcSensorStep (fun _ ↦ true) witnessCov witnessTargets o₁ witnessCands 0 = c1 by
         simp [ratcSensorStep_def, hs0, c1],
-      show ratcSensorStep witnessCov witnessTargets c1 witnessCands 1 = c1 by
+      show ratcSensorStep (fun _ ↦ true) witnessCov witnessTargets c1 witnessCands 1 = c1 by
         rw [ratcSensorStep_def, hs1, Function.update_eq_self_iff.mpr hc1v.2.1.symm],
-      show ratcSensorStep witnessCov witnessTargets c1 witnessCands 2 = c1 by
+      show ratcSensorStep (fun _ ↦ true) witnessCov witnessTargets c1 witnessCands 2 = c1 by
         rw [ratcSensorStep_def, hs2, Function.update_eq_self_iff.mpr hc1v.2.2.symm]]
   have ho2_v : o₂ 0 = Real.pi / 2 ∧ o₂ 1 = Real.pi / 2 ∧ o₂ 2 = 3 * Real.pi / 2 := ho2_eq ▸ hc1v
   have hm2 : ∀ s : Fin 3, o₂ s ∈ witnessCands := ho2_eq ▸ hmc1
-  have hcov2 : coveredTargetsCount witnessCov witnessTargets o₂ = 2 := by
+  have hcov2 : coveredTargetsCount (fun _ ↦ true) witnessCov witnessTargets o₂ = 2 := by
     rw [htgt hm2]; simp [ho2_v]
   have hone : IsKTargetCovered (targetCovMatrix witnessCov witnessTargets o₂) 1 :=
     (isKTargetCovered_one_iff_coveredTargetsCount_eq witnessCov witnessTargets o₂).mpr hcov2
@@ -1031,8 +1134,61 @@ theorem witness_pipeline_preserves_oneCoverage_and_reduces_active :
   refine ⟨lt_of_eq_of_lt hobj0 (by rw [hobj4]; decide), lt_of_eq_of_lt hcov1 ?_, hone,
     ratsSchedule_preserves_oneCoverage (targetCovMatrix_zero_or_one witnessCov witnessTargets o₂)
       ((isActiveKTargetCovered_const_true_iff G 1).mpr hone), hz_act, ?_⟩
-  · change 1 < coveredTargetsCount witnessCov witnessTargets o₂; rw [hcov2]; decide
+  · change 1 < coveredTargetsCount (fun _ ↦ true) witnessCov witnessTargets o₂; rw [hcov2]; decide
   · change activeSensorCount z < 3; rw [hz_act]; decide
+/-- **Inactive-sensor filtering witness**: when `active = ![false, true]` (sensor `0` inactive,
+sensor `1` active), sensor `0` is ignored by `gridCovIndicator`, `coveredTargetsCount`, and
+`newlyCoveredTargetsCount`, and its orientation is preserved by `ragcSweep` and `ratcSweep`. -/
+theorem inactive_sensor_filtered_witness :
+    let active : Fin 2 → Bool := ![false, true]
+    let p : EuclideanSpace ℝ (Fin 2) := planarPoint 0 0
+    let cov : Fin 2 → ℝ → Set (EuclideanSpace ℝ (Fin 2)) :=
+      fun i θ ↦ if i = 0 then Set.univ else if θ = 1 then {p} else ∅
+    let targets : Fin 1 → EuclideanSpace ℝ (Fin 2) := fun _ ↦ p
+    let o : Fin 2 → ℝ := ![0, 0]
+    gridCovIndicator active cov o p = 0 ∧
+      coveredTargetsCount active cov targets o = 0 ∧
+      newlyCoveredTargetsCount active cov targets o 1 1 = 1 ∧
+      ragcSweep active cov o {p} [0, 1] 0 = 0 ∧
+      ratcSweep active cov targets o [0, 1] 0 = 0 ∧
+      ratcSweep active cov targets o [0, 1] 1 = 1 := by
+  classical
+  dsimp only
+  have hg : gridCovIndicator ![false, true]
+      (fun i θ ↦ if i = 0 then Set.univ else if θ = 1 then {planarPoint 0 0} else ∅)
+      ![0, 0] (planarPoint 0 0) = 0 := by
+    rw [gridCovIndicator_eq_zero_iff]; rintro ⟨i, ha, hc⟩; fin_cases i <;> simp at ha hc
+  have hc : coveredTargetsCount ![false, true]
+      (fun i θ ↦ if i = 0 then Set.univ else if θ = 1 then {planarPoint 0 0} else ∅)
+      (fun _ : Fin 1 ↦ planarPoint 0 0) ![0, 0] = 0 := by
+    rw [coveredTargetsCount_def, Finset.card_filter, Fin.sum_univ_one]
+    simp only [ite_eq_right_iff, one_ne_zero]
+    rintro ⟨i, ha, hc⟩; fin_cases i <;> simp at ha hc
+  have hn : newlyCoveredTargetsCount ![false, true]
+      (fun i θ ↦ if i = 0 then Set.univ else if θ = 1 then {planarPoint 0 0} else ∅)
+      (fun _ : Fin 1 ↦ planarPoint 0 0) ![0, 0] 1 1 = 1 := by
+    rw [newlyCoveredTargetsCount_def, Finset.card_filter, Fin.sum_univ_one]; simp
+  have hr1 : ragcSweep ![false, true]
+      (fun i θ ↦ if i = 0 then Set.univ else if θ = 1 then {planarPoint 0 0} else ∅)
+      ![0, 0] {planarPoint 0 0} [0, 1] 0 = 0 :=
+    ragcSweep_inactive_eq _ _ _ _ _ (by decide)
+  have hr2 : ratcSweep ![false, true]
+      (fun i θ ↦ if i = 0 then Set.univ else if θ = 1 then {planarPoint 0 0} else ∅)
+      (fun _ : Fin 1 ↦ planarPoint 0 0) ![0, 0] [0, 1] 0 = 0 :=
+    ratcSweep_inactive_eq _ _ _ _ _ (by decide)
+  have hr3 : ratcSweep ![false, true]
+      (fun i θ ↦ if i = 0 then Set.univ else if θ = 1 then {planarPoint 0 0} else ∅)
+      (fun _ : Fin 1 ↦ planarPoint 0 0) ![0, 0] [0, 1] 1 = 1 := by
+    rw [ratcSweep_def, show (List.finRange 2 : List (Fin 2)) = [0, 1] from rfl,
+      List.foldl_cons, List.foldl_cons, List.foldl_nil]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Bool.false_eq_true, ↓reduceIte,
+      ratcSensorStep_def, Function.update_self, ratcBestAngle_def, List.foldl_cons, List.foldl_nil]
+    have h0 : newlyCoveredTargetsCount ![false, true]
+        (fun i θ ↦ if i = 0 then Set.univ else if θ = 1 then {planarPoint 0 0} else ∅)
+        (fun _ : Fin 1 ↦ planarPoint 0 0) ![0, 0] 1 0 = 0 := by
+      rw [newlyCoveredTargetsCount_def, Finset.card_filter, Fin.sum_univ_one]; simp
+    simp [h0, hn]
+  exact ⟨hg, hc, hn, hr1, hr2, hr3⟩
 /-- ROI linear constraint matrix for RRF certification of the three witness sensors. -/
 def witnessRoiA : Fin 4 → EuclideanSpace ℝ (Fin 2)
   | 0 => planarPoint (-1) 0 | 1 => planarPoint 1 0 | 2 => planarPoint 0 (-1) | 3 => planarPoint 0 1

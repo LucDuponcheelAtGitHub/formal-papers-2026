@@ -1106,20 +1106,52 @@ private lemma card_nonempty_colorBalanced {i k : ℕ} (hi : 0 < i) (hik : i ≤ 
   have h3 : (k - 1) - (i - 1) = k - i := by omega
   rw [h1, ← h3, Nat.choose_symm h2]
 
-/-- Corollary 4 (`cor:partial-T-formula`): for `i > k / 2` (with `i ≤ k`),
+/-- Corollary 4 (`cor:partial-T-formula`): for `k > 0` and `i > k / 2`,
 `T_{k, i} = binom(k - 1, i - 1) * binom(k, ⌈k / 2⌉)`. -/
-theorem T_eq_choose_mul_choose {k i : ℕ} (hik : i ≤ k) (hi : k < 2 * i) :
+theorem T_eq_choose_mul_choose {k i : ℕ} (hk : 0 < k) (hi : k < 2 * i) :
     T k i = Nat.choose (k - 1) (i - 1) * Nat.choose k ((k + 1) / 2) := by
-  let e : {P : Position i // size P = k ∧ Reachable P ∧ ∀ j : Fin i, P j ≠ 1} ≃
-      {P : Position i // size P = k ∧ IsColorBalanced P ∧ ∀ j : Fin i, P j ≠ 1} :=
-    Equiv.subtypeEquivRight fun P ↦ by
-      refine ⟨fun ⟨h1, h2, h3⟩ ↦ ⟨h1, h2.isColorBalanced, h3⟩, fun ⟨h1, h2, h3⟩ ↦ ⟨h1, ?_, h3⟩⟩
-      have hsupp : (supportCols P).card = i := by
-        have huniv : supportCols P = Finset.univ := by ext j; simp [mem_supportCols, h3 j]
+  by_cases hik : i ≤ k
+  · let e : {P : Position i // size P = k ∧ Reachable P ∧ ∀ j : Fin i, P j ≠ 1} ≃
+        {P : Position i // size P = k ∧ IsColorBalanced P ∧ ∀ j : Fin i, P j ≠ 1} :=
+      Equiv.subtypeEquivRight fun P ↦ by
+        refine ⟨fun ⟨h1, h2, h3⟩ ↦ ⟨h1, h2.isColorBalanced, h3⟩, fun ⟨h1, h2, h3⟩ ↦ ⟨h1, ?_, h3⟩⟩
+        have hsupp : (supportCols P).card = i := by
+          have huniv : supportCols P = Finset.univ := by ext j; simp [mem_supportCols, h3 j]
+          rw [huniv, Finset.card_univ, Fintype.card_fin]
+        exact reachable_of_two_mul_support_gt h2 (by omega)
+    rw [T_def]; dsimp only
+    rw [Nat.card_congr e, card_nonempty_colorBalanced (by omega) hik]
+  · have hki : k < i := lt_of_not_ge hik
+    have hempty : IsEmpty {P : Position i // size P = k ∧ Reachable P ∧ ∀ j : Fin i, P j ≠ 1} := by
+      refine ⟨fun P ↦ ?_⟩
+      have hsupp : (supportCols P.1).card = i := by
+        have huniv : supportCols P.1 = Finset.univ := by
+          ext j; simp [mem_supportCols, P.2.2.2 j]
         rw [huniv, Finset.card_univ, Fintype.card_fin]
-      exact reachable_of_two_mul_support_gt h2 (by omega)
+      have hle := card_supportCols_le_size P.1
+      rw [hsupp, P.2.1] at hle
+      omega
+    rw [T_def]; dsimp only
+    rw [Nat.card_of_isEmpty, Nat.choose_eq_zero_of_lt (by omega), zero_mul]
+
+/-- Counterexample at `k = 0, i = 1` showing why `0 < k` is required in Corollary 4
+(`cor:partial-T-formula`): `T_{0, 1} = 0` whereas `binom(0 - 1, 1 - 1) * binom(0, 0) = 1`. -/
+theorem T_zero_one_ne_choose :
+    T 0 1 ≠ Nat.choose (0 - 1) (1 - 1) * Nat.choose 0 ((0 + 1) / 2) := by
+  have hempty : IsEmpty {P : Position 1 // size P = 0 ∧ Reachable P ∧ ∀ j : Fin 1, P j ≠ 1} := by
+    refine ⟨fun P ↦ ?_⟩
+    have h0 : P.1 0 ≠ 1 := P.2.2.2 0
+    have hpos : 0 < (P.1 0).toList.length := by
+      cases h : (P.1 0).toList with
+      | nil => exact absurd (FreeMonoid.toListEquiv.injective h) h0
+      | cons _ _ => simp
+    have hsz : size P.1 = (P.1 0).toList.length := by
+      simp [size_apply]
+    have h0' := P.2.1
+    omega
   rw [T_def]; dsimp only
-  rw [Nat.card_congr e, card_nonempty_colorBalanced (by omega) hik]
+  rw [Nat.card_of_isEmpty]
+  norm_num
 
 /-- Diagonal coefficient: `T_{k, k} = binom(k, ⌈k / 2⌉)` for all `k`. -/
 theorem T_diag_eq (k : ℕ) : T k k = Nat.choose k ((k + 1) / 2) := by
@@ -1128,7 +1160,7 @@ theorem T_diag_eq (k : ℕ) : T k k = Nat.choose k ((k + 1) / 2) := by
     have : Unique {P : Position 0 // size P = 0 ∧ Reachable P ∧ ∀ j : Fin 0, P j ≠ 1} :=
       ⟨⟨1, size_one 0, reachable_one 0, fun j ↦ j.elim0⟩, fun P ↦ by ext j; exact j.elim0⟩
     rw [T_def]; dsimp only; rw [Nat.card_unique]; simp
-  | succ k => rw [T_eq_choose_mul_choose le_rfl (by omega)]; simp
+  | succ k => rw [T_eq_choose_mul_choose (Nat.succ_pos k) (by omega)]; simp
 
 private noncomputable def polyF (k : ℕ) : Polynomial ℚ :=
   ∑ i ∈ Finset.range (k + 1),
@@ -1314,12 +1346,49 @@ private lemma T_lt_choose_mul_choose_half {k : ℕ} (hk : 2 ≤ k) :
     _ < (Set.univ : Set BalPred).ncard := Set.ncard_lt_ncard hssub
     _ = Nat.card BalPred := Set.ncard_univ BalPred
 
+/-- Number of unreachable color-balanced positions of size `k` on an `n`-column board:
+`binom(n + k - 1, k) * binom(k, ⌈k / 2⌉) - F(n, k)`. -/
+theorem card_unreachable_colorBalanced_of_size (n k : ℕ) :
+    Nat.card {P : Position n // size P = k ∧ IsColorBalanced P ∧ ¬ Reachable P} =
+      Nat.choose (n + k - 1) k * Nat.choose k ((k + 1) / 2) - F n k := by
+  classical
+  have : Finite {P : Position n // size P = k ∧ Reachable P} :=
+    Finite.of_injective
+      (fun P : {P : Position n // size P = k ∧ Reachable P} ↦
+        (⟨P.1, P.2.1⟩ : {P : Position n // size P = k}))
+      fun _ _ h ↦ Subtype.ext (congrArg (fun z : {P : Position n // size P = k} ↦ z.1) h)
+  have : Finite {P : Position n // size P = k ∧ IsColorBalanced P ∧ ¬ Reachable P} :=
+    Finite.of_injective
+      (fun P : {P : Position n // size P = k ∧ IsColorBalanced P ∧ ¬ Reachable P} ↦
+        (⟨P.1, P.2.1⟩ : {P : Position n // size P = k}))
+      fun _ _ h ↦ Subtype.ext (congrArg (fun z : {P : Position n // size P = k} ↦ z.1) h)
+  let e : {P : Position n // size P = k ∧ IsColorBalanced P} ≃
+      {P : Position n // size P = k ∧ Reachable P} ⊕
+        {P : Position n // size P = k ∧ IsColorBalanced P ∧ ¬ Reachable P} :=
+    { toFun := fun P ↦
+        if hr : Reachable P.1 then .inl ⟨P.1, P.2.1, hr⟩
+        else .inr ⟨P.1, P.2.1, P.2.2, hr⟩
+      invFun := fun
+        | .inl Q => ⟨Q.1, Q.2.1, Q.2.2.isColorBalanced⟩
+        | .inr Q => ⟨Q.1, Q.2.1, Q.2.2.1⟩
+      left_inv := fun P ↦ by
+        by_cases hr : Reachable P.1 <;> simp [hr]
+      right_inv := fun
+        | .inl Q => by simp [Q.2.2]
+        | .inr Q => by simp [Q.2.2.2] }
+  have hcard := Nat.card_congr e
+  rw [card_colorBalanced_of_size, Nat.card_sum] at hcard
+  rw [F_def]
+  dsimp only
+  omega
+
 /-- Corollary 5: for `k ≥ 2`, the number of unreachable color-balanced positions of size `k` on
 an `n`-column board is given by a polynomial in `n` of degree `⌊k / 2⌋`. -/
 theorem exists_polynomial_unreachable_colorBalanced {k : ℕ} (hk : 2 ≤ k) :
     ∃ P : Polynomial ℚ, P.natDegree = k / 2 ∧
-      ∀ n : ℕ, ((Nat.choose (n + k - 1) k * Nat.choose k ((k + 1) / 2) - F n k : ℕ) : ℚ) =
-        P.eval (n : ℚ) := by
+      ∀ n : ℕ,
+        (Nat.card {Q : Position n // size Q = k ∧ IsColorBalanced Q ∧ ¬ Reachable Q} : ℚ) =
+          P.eval (n : ℚ) := by
   let coeff (i : ℕ) : ℕ :=
     Nat.choose (k - 1) (i - 1) * Nat.choose k ((k + 1) / 2) - T k i
   let P : Polynomial ℚ :=
@@ -1362,7 +1431,8 @@ theorem exists_polynomial_unreachable_colorBalanced {k : ℕ} (hk : 2 ≤ k) :
         · simp only [Finset.mem_Icc] at hi ⊢; omega
         · simp only [Finset.mem_Icc, not_and_or, not_le] at hi hnot
           have hgt : k / 2 < i := by omega
-          have hTeq := T_eq_choose_mul_choose hi.2 (by omega)
+          have hlt : k < 2 * i := by omega
+          have hTeq := T_eq_choose_mul_choose (by omega) hlt
           have hc0 : coeff i = 0 := Nat.sub_eq_zero_of_le (by omega)
           simp [hc0]
       rw [hpad, ← Finset.sum_add_distrib]
@@ -1373,7 +1443,7 @@ theorem exists_polynomial_unreachable_colorBalanced {k : ℕ} (hk : 2 ≤ k) :
       have hcomm : Nat.choose (k - 1) (i - 1) * Nat.choose n i * Nat.choose k ((k + 1) / 2) =
           Nat.choose (k - 1) (i - 1) * Nat.choose k ((k + 1) / 2) * Nat.choose n i := by ring
       rw [hcomm, ← Nat.add_mul, Nat.sub_add_cancel hle]
-    rw [hdiff, Nat.cast_sum]
+    rw [card_unreachable_colorBalanced_of_size, hdiff, Nat.cast_sum]
     dsimp [P]
     rw [← Polynomial.coe_evalRingHom, map_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_

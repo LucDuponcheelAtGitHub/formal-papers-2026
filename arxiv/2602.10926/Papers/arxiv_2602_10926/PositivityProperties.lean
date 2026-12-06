@@ -65,27 +65,27 @@ analysis to algebra and back* (`arXiv:2602.10926v1`), proved under standard Lean
 
 ## Source correspondence
 
-Corresponds to Chapter 5 (`\label{ch:kPosPres}`), Sections 5.3–5.4 (lines 2532–2891) and related
-Problems (`\label{prob:translation}`, `\label{prob:10t}`, `\label{prob:convolutionST}`,
-`\label{prob:convolutionST2}`, and lines 4487–4501) of `arXiv:2602.10926v1`:
+Corresponds to Chapter 5, Sections 5.3–5.4 (lines 2532–2891) and related
+Problems (Ch. 5, Problem 3, Ch. 5, Problem 4, Ch. 5, Problem 5,
+Ch. 5, Problem 6, and lines 4487–4501) of `arXiv:2602.10926v1`:
 - Non-constant coefficient example (lines 2540–2558): `isPositivityPreserver_polyPow_momentSeq`.
 - Unbounded coefficient-degree proposition (lines 2570–2622):
   `exists_positivityPreserver_unbounded_coeff_degree`.
-- `\label{dfn:polySharpPartial}`, `\label{lem:polySharpPartialFrechetSpace}`, Remark (lines
+- Definition 60, Lemma 61, Remark (lines
   2625–2672): `DegPreservingDiffSeries`, `isFrechetSpace_degPreservingDiffSeries`,
   `isFrechetSpace_formalDiffSeries`.
-- `\label{lem:closedPosPres}` (lines 2676–2707): `isClosed_kPositivityPreserver_degPreserving`,
+- Lemma 63 (lines 2676–2707): `isClosed_kPositivityPreserver_degPreserving`,
   `isClosed_kPositivityPreserver_degPreserving_complex`.
-- `\label{exm:translation}` and `\label{prob:translation}` (lines 2719–2731, 2860–2866):
+- Example 64 and Ch. 5, Problem 3 (lines 2719–2731, 2860–2866):
   `translationOp`, `eval_translationOp`, `isPositivityPreserver_translationOp`.
-- `\label{exm:heat}`, `\label{prob:10t}`, and negative-$t$ problem (lines 2734–2746, 2869–2875,
+- Example 65, Ch. 5, Problem 4, and negative-$t$ problem (lines 2734–2746, 2869–2875,
   4487–4493): `heatOp`, `isMvMomentMeasure_heatMomentSeq_gaussianReal`,
   `isPositivityPreserver_heatOp`, `not_isPositivityPreserver_heatOp_of_neg`.
-- `\label{exm:notpos}` (lines 2752–2764): `expPowDerivOp`,
+- Example 66 (lines 2752–2764): `expPowDerivOp`,
   `not_isPositivityPreserver_expPowDerivOp`.
-- `\label{dfn:Ds}`, `\label{eq:dfnConvolutionSequences}`, `\label{lem:convolutionSt}` (lines
+- Definition 67, Eq. (24), Lemma 69 (lines
   2779–2813): `constDiffOp`, `seqBinomialConv`, `constDiffOp_comp`, `constDiffOp_comm`.
-- `\label{dfn:addConv}`, `\label{thm:convolutionSt}`, and Dirac problem (lines 2816–2840,
+- Definition 70, Theorem 71, and Dirac problem (lines 2816–2840,
   4496–4501): `conv_dirac_dirac`, `isMvMomentMeasure_conv`, `isMvMomentSeq_seqBinomialConv`,
   `isMvMomentMeasure_convolutionPower`.
 
@@ -94,7 +94,7 @@ Problems (`\label{prob:translation}`, `\label{prob:10t}`, `\label{prob:convoluti
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -176,6 +176,7 @@ theorem isPositivityPreserver_polyPow_momentSeq {n : ℕ}
 
 /-- Univariate polynomial differential operator
 $f \mapsto \sum_{j=0}^{\deg f} q_j \cdot f^{(j)}$ on $\mathbb{R}[X]$. -/
+@[nolint defsWithUnderscore]
 def uniDiffOp (q : ℕ → ℝ[X]) : ℝ[X] →ₗ[ℝ] ℝ[X] where
   toFun f := ∑ j ∈ Finset.range (f.natDegree + 1), q j * (Polynomial.derivative^[j] f)
   map_add' f g := by
@@ -213,12 +214,12 @@ def uniDiffOp (q : ℕ → ℝ[X]) : ℝ[X] →ₗ[ℝ] ℝ[X] where
 /-- Definitional formula for `uniDiffOp`. -/
 theorem uniDiffOp_def (q : ℕ → ℝ[X]) (f : ℝ[X]) :
     uniDiffOp q f = ∑ j ∈ Finset.range (f.natDegree + 1), q j * (Polynomial.derivative^[j] f) :=
-  rfl
+  by rfl
 
 /-- Application formula for `uniDiffOp`. -/
 theorem uniDiffOp_apply (q : ℕ → ℝ[X]) (f : ℝ[X]) :
     uniDiffOp q f = ∑ j ∈ Finset.range (f.natDegree + 1), q j * (Polynomial.derivative^[j] f) :=
-  rfl
+  by rfl
 
 private lemma posDef_of_schur_extend {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ} {b : Fin m → ℝ}
     {d : ℝ} {M : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ}
@@ -677,6 +678,7 @@ section DegreePreservingFrechet
 
 /-- Index set $\{(\alpha, \beta) \in \mathbb{N}_0^n \times \mathbb{N}_0^n : |\beta| \le |\alpha|\}$
 parameterizing coefficients of degree-preserving differential series. -/
+@[nolint defsWithUnderscore]
 abbrev DegPreservingIndex (n : ℕ) : Type :=
   {ab : (Fin n →₀ ℕ) × (Fin n →₀ ℕ) // multiDeg ab.2 ≤ multiDeg ab.1}
 
@@ -690,18 +692,23 @@ structure DegPreservingDiffSeries (n : ℕ) (𝕜 : Type*) [CommSemiring 𝕜] w
   /-- Degree bound $\deg(p_\alpha) \le |\alpha|$ for every multi-index $\alpha$. -/
   totalDegree_le : ∀ α : Fin n →₀ ℕ, (coeffs α).totalDegree ≤ multiDeg α
 
+attribute [nolint defsWithUnderscore] DegPreservingDiffSeries.coeffs
+
 section DegPreservingAlgebra
 
 variable {n : ℕ} {𝕜 : Type*}
 
+@[nolint defsWithUnderscore]
 instance instZeroDegPreservingDiffSeries [CommSemiring 𝕜] :
     Zero (DegPreservingDiffSeries n 𝕜) := ⟨⟨0, fun _ ↦ by simp⟩⟩
 
+@[nolint defsWithUnderscore]
 instance instAddDegPreservingDiffSeries [CommSemiring 𝕜] :
     Add (DegPreservingDiffSeries n 𝕜) :=
   ⟨fun p q ↦ ⟨p.coeffs + q.coeffs, fun α ↦
     (MvPolynomial.totalDegree_add _ _).trans (max_le (p.totalDegree_le α) (q.totalDegree_le α))⟩⟩
 
+@[nolint defsWithUnderscore]
 instance instNegDegPreservingDiffSeries [CommRing 𝕜] :
     Neg (DegPreservingDiffSeries n 𝕜) :=
   ⟨fun p ↦ ⟨-p.coeffs, fun α ↦ by
@@ -710,6 +717,7 @@ instance instNegDegPreservingDiffSeries [CommRing 𝕜] :
       exact MvPolynomial.totalDegree_smul_le (-1 : 𝕜) (p.coeffs α)
     exact h.trans (p.totalDegree_le α)⟩⟩
 
+@[nolint defsWithUnderscore]
 instance instSubDegPreservingDiffSeries [CommRing 𝕜] :
     Sub (DegPreservingDiffSeries n 𝕜) :=
   ⟨fun p q ↦ ⟨p.coeffs - q.coeffs, fun α ↦ by
@@ -720,11 +728,13 @@ instance instSubDegPreservingDiffSeries [CommRing 𝕜] :
     exact (MvPolynomial.totalDegree_add _ _).trans
       (max_le (p.totalDegree_le α) (hneg.trans (q.totalDegree_le α)))⟩⟩
 
+@[nolint defsWithUnderscore]
 instance instSMulDegPreservingDiffSeries [CommSemiring 𝕜] :
     SMul 𝕜 (DegPreservingDiffSeries n 𝕜) :=
   ⟨fun c p ↦ ⟨c • p.coeffs, fun α ↦
     (MvPolynomial.totalDegree_smul_le c (p.coeffs α)).trans (p.totalDegree_le α)⟩⟩
 
+@[nolint defsWithUnderscore]
 instance instAddCommGroupDegPreservingDiffSeries [CommRing 𝕜] :
     AddCommGroup (DegPreservingDiffSeries n 𝕜) where
   add_assoc _ _ _ := DegPreservingDiffSeries.ext (add_assoc _ _ _)
@@ -736,6 +746,7 @@ instance instAddCommGroupDegPreservingDiffSeries [CommRing 𝕜] :
   nsmul := nsmulRec
   zsmul := zsmulRec
 
+@[nolint defsWithUnderscore]
 instance instModuleDegPreservingDiffSeries [CommRing 𝕜] :
     Module 𝕜 (DegPreservingDiffSeries n 𝕜) where
   one_smul _ := DegPreservingDiffSeries.ext (one_smul _ _)
@@ -747,24 +758,26 @@ instance instModuleDegPreservingDiffSeries [CommRing 𝕜] :
 
 @[simp]
 theorem DegPreservingDiffSeries.coeffs_zero [CommSemiring 𝕜] :
-    (0 : DegPreservingDiffSeries n 𝕜).coeffs = 0 := rfl
+    (0 : DegPreservingDiffSeries n 𝕜).coeffs = 0 := by rfl
 
 @[simp]
 theorem DegPreservingDiffSeries.coeffs_add [CommSemiring 𝕜]
-    (p q : DegPreservingDiffSeries n 𝕜) : (p + q).coeffs = p.coeffs + q.coeffs := rfl
+    (p q : DegPreservingDiffSeries n 𝕜) : (p + q).coeffs = p.coeffs + q.coeffs := by rfl
 
 @[simp]
 theorem DegPreservingDiffSeries.coeffs_smul [CommSemiring 𝕜] (c : 𝕜)
-    (p : DegPreservingDiffSeries n 𝕜) : (c • p).coeffs = c • p.coeffs := rfl
+    (p : DegPreservingDiffSeries n 𝕜) : (c • p).coeffs = c • p.coeffs := by rfl
 
 /-- Coordinate projection sending a degree-preserving differential series $p$ to its scalar
 coefficient family $(c_{\alpha,\beta})_{|\beta| \le |\alpha|}$. -/
+@[nolint defsWithUnderscore]
 def degPreservingCoord {n : ℕ} {𝕜 : Type*} [CommSemiring 𝕜]
     (p : DegPreservingDiffSeries n 𝕜) (idx : DegPreservingIndex n) : 𝕜 :=
   (p.coeffs idx.1.1).coeff idx.1.2
 
 /-- Reconstruction of a degree-preserving differential series from its scalar coordinate family
 $(c_{\alpha,\beta})_{|\beta| \le |\alpha|}$. -/
+@[nolint defsWithUnderscore]
 def degPreservingOfCoord {n : ℕ} {𝕜 : Type*} [CommSemiring 𝕜]
     (c : DegPreservingIndex n → 𝕜) : DegPreservingDiffSeries n 𝕜 where
   coeffs α := ∑ β ∈ (multiIndexLe n (multiDeg α)).attach,
@@ -817,6 +830,7 @@ theorem degPreservingCoord_ofCoord [CommSemiring 𝕜] (c : DegPreservingIndex n
 
 /-- Uniform structure on `DegPreservingDiffSeries n 𝕜` induced by coordinate-wise convergence of
 the polynomial coefficients $(c_{\alpha,\beta})_{|\beta| \le |\alpha|}$. -/
+@[nolint defsWithUnderscore]
 instance instUniformSpaceDegPreservingDiffSeries [CommSemiring 𝕜] [UniformSpace 𝕜] :
     UniformSpace (DegPreservingDiffSeries n 𝕜) :=
   UniformSpace.comap degPreservingCoord inferInstance
@@ -824,6 +838,7 @@ instance instUniformSpaceDegPreservingDiffSeries [CommSemiring 𝕜] [UniformSpa
 /-- Topological $\mathbb{K}$-linear equivalence identifying
 $\mathbb{K}[x_1,\dots,x_n]^\sharp[[\partial_1,\dots,\partial_n]]$ with the coordinate sequence
 space $\mathbb{K}^{\{(\alpha,\beta) : |\beta| \le |\alpha|\}}$. -/
+@[nolint defsWithUnderscore]
 def degPreservingDiffSeriesEquiv (n : ℕ) (𝕜 : Type*) [CommRing 𝕜] [UniformSpace 𝕜] :
     DegPreservingDiffSeries n 𝕜 ≃L[𝕜] (DegPreservingIndex n → 𝕜) where
   toFun := degPreservingCoord
@@ -842,7 +857,7 @@ def degPreservingDiffSeriesEquiv (n : ℕ) (𝕜 : Type*) [CommRing 𝕜] [Unifo
 @[simp, grind =]
 theorem degPreservingDiffSeriesEquiv_apply [CommRing 𝕜] [UniformSpace 𝕜]
     (p : DegPreservingDiffSeries n 𝕜) (idx : DegPreservingIndex n) :
-    degPreservingDiffSeriesEquiv n 𝕜 p idx = (p.coeffs idx.1.1).coeff idx.1.2 := rfl
+    degPreservingDiffSeriesEquiv n 𝕜 p idx = (p.coeffs idx.1.1).coeff idx.1.2 := by rfl
 
 @[simp, grind =]
 theorem degPreservingDiffSeriesEquiv_symm_apply [CommRing 𝕜] [UniformSpace 𝕜]
@@ -963,6 +978,7 @@ theorem isClosed_kPositivityPreserver_degPreserving {K : Set (Fin n → ℝ)} (h
 
 /-- Continuous $\mathbb{R}$-linear embedding of real degree-preserving differential series into
 complex degree-preserving differential series. -/
+@[nolint defsWithUnderscore]
 def degPreservingRealToComplex (n : ℕ) :
     DegPreservingDiffSeries n ℝ →L[ℝ] DegPreservingDiffSeries n ℂ :=
   (degPreservingDiffSeriesEquiv n ℂ).symm.toContinuousLinearMap.restrictScalars ℝ |>.comp <|
@@ -1054,6 +1070,7 @@ variable {n : ℕ}
 /-- Constant-coefficient differential operator
 $D(s) := \sum_{\alpha \in \mathbb{N}_0^n} \frac{s_\alpha}{\alpha!} \partial^\alpha$
 associated to a real sequence $s : (\mathrm{Fin}\,n \to_0 \mathbb{N}) \to \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def constDiffOp (s : (Fin n →₀ ℕ) → ℝ) :
     MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ :=
   diffOpOfCoeffs (fun α ↦ MvPolynomial.C (s α / (multiFactorial α : ℝ)))
@@ -1061,13 +1078,13 @@ def constDiffOp (s : (Fin n →₀ ℕ) → ℝ) :
 /-- Definitional formula for `constDiffOp`. -/
 theorem constDiffOp_def (s : (Fin n →₀ ℕ) → ℝ) :
     constDiffOp s = diffOpOfCoeffs (fun α ↦ MvPolynomial.C (s α / (multiFactorial α : ℝ))) :=
-  rfl
+  by rfl
 
 /-- Application formula for `constDiffOp`. -/
 theorem constDiffOp_apply (s : (Fin n →₀ ℕ) → ℝ) (f : MvPolynomial (Fin n) ℝ) :
     constDiffOp s f =
       ∑ α ∈ multiIndexLe n f.totalDegree,
-        MvPolynomial.C (s α / (multiFactorial α : ℝ)) * iterPDeriv α f := rfl
+        MvPolynomial.C (s α / (multiFactorial α : ℝ)) * iterPDeriv α f := by rfl
 
 /-- The constant-coefficient differential operator $D(s)$ is a positivity preserver if and only if
 $s$ is an $\mathbb{R}^n$-moment sequence. -/
@@ -1086,12 +1103,13 @@ theorem isPositivityPreserver_constDiffOp_iff (s : (Fin n →₀ ℕ) → ℝ) :
 
 /-- The binomial convolution $(s * t)_\alpha := \sum_{\beta \le \alpha} \binom{\alpha}{\beta}
 s_\beta t_{\alpha - \beta}$ of two multi-indexed real sequences. -/
+@[nolint defsWithUnderscore]
 def seqBinomialConv (s t : (Fin n →₀ ℕ) → ℝ) (α : Fin n →₀ ℕ) : ℝ :=
   ∑ β ∈ Finset.Iic α, (multiChoose α β : ℝ) * s β * t (α - β)
 
 /-- Definitional formula for `seqBinomialConv`. -/
 theorem seqBinomialConv_def (s t : (Fin n →₀ ℕ) → ℝ) (α : Fin n →₀ ℕ) :
-    seqBinomialConv s t α = ∑ β ∈ Finset.Iic α, (multiChoose α β : ℝ) * s β * t (α - β) := rfl
+    seqBinomialConv s t α = ∑ β ∈ Finset.Iic α, (multiChoose α β : ℝ) * s β * t (α - β) := by rfl
 
 /-- Commutativity of binomial sequence convolution: $s * t = t * s$. -/
 theorem seqBinomialConv_comm (s t : (Fin n →₀ ℕ) → ℝ) :
@@ -1114,17 +1132,18 @@ theorem seqBinomialConv_comm (s t : (Fin n →₀ ℕ) → ℝ) :
 
 /-- Iterated binomial convolution power $s^{*k}$ of a multi-indexed real sequence, with
 $s^{*0} = \delta_0$ and $s^{*(k+1)} = s^{*k} * s$. -/
+@[nolint defsWithUnderscore]
 def seqBinomialConvPow (s : (Fin n →₀ ℕ) → ℝ) : ℕ → (Fin n →₀ ℕ) → ℝ
   | 0 => fun α ↦ if α = 0 then 1 else 0
   | k + 1 => seqBinomialConv (seqBinomialConvPow s k) s
 
 @[simp]
 theorem seqBinomialConvPow_zero (s : (Fin n →₀ ℕ) → ℝ) (α : Fin n →₀ ℕ) :
-    seqBinomialConvPow s 0 α = if α = 0 then 1 else 0 := rfl
+    seqBinomialConvPow s 0 α = if α = 0 then 1 else 0 := by rfl
 
 @[simp]
 theorem seqBinomialConvPow_succ (s : (Fin n →₀ ℕ) → ℝ) (k : ℕ) :
-    seqBinomialConvPow s (k + 1) = seqBinomialConv (seqBinomialConvPow s k) s := rfl
+    seqBinomialConvPow s (k + 1) = seqBinomialConv (seqBinomialConvPow s k) s := by rfl
 
 /-- Composition of constant-coefficient differential operators corresponds to binomial sequence
 convolution: $D(s) \circ D(t) = D(s * t)$. -/
@@ -1151,6 +1170,7 @@ theorem constDiffOp_comm (s t : (Fin n →₀ ℕ) → ℝ) :
 
 /-- The multivariate translation operator $e^{t \cdot \nabla} = \sum_\alpha \frac{t^\alpha}{\alpha!}
 \partial^\alpha$. -/
+@[nolint defsWithUnderscore]
 def translationOp (t : Fin n → ℝ) :
     MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ :=
   constDiffOp (fun α ↦ ∏ i : Fin n, t i ^ α i)
@@ -1171,12 +1191,14 @@ theorem isPositivityPreserver_translationOp (t : Fin n → ℝ) :
 
 /-- The univariate heat operator $\exp(t \partial_x^2) = \sum_{j \in \mathbb{N}_0}
 \frac{t^j}{j!} \partial_x^{2j}$ acting on `MvPolynomial (Fin 1) ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def heatOp (t : ℝ) : MvPolynomial (Fin 1) ℝ →ₗ[ℝ] MvPolynomial (Fin 1) ℝ :=
   diffOpOfCoeffs fun α ↦
     if Even (α 0) then MvPolynomial.C (t ^ (α 0 / 2) / ((α 0 / 2).factorial : ℝ)) else 0
 
 /-- The moment sequence associated to the heat operator $\exp(t \partial_x^2)$, with even terms
 $\frac{(2j)!}{j!} t^j$ and vanishing odd terms. -/
+@[nolint defsWithUnderscore]
 def heatMomentSeq (t : ℝ) (α : Fin 1 →₀ ℕ) : ℝ :=
   if Even (α 0) then ((α 0).factorial : ℝ) * (t ^ (α 0 / 2) / ((α 0 / 2).factorial : ℝ)) else 0
 
@@ -1269,7 +1291,8 @@ theorem not_isPositivityPreserver_heatOp_of_neg {t : ℝ} (ht : t < 0) :
 /-- Higher-order constant-coefficient exponential differential operator
 $\exp(a \partial_x^k) := \sum_{j \in \mathbb{N}_0} \frac{a^j}{j!} \partial_x^{j k}$
 on `MvPolynomial (Fin 1) ℝ`. -/
-def expPowDerivOp (k : ℕ) (a : ℝ) : MvPolynomial (Fin 1) ℝ →ₗ[ℝ] MvPolynomial (Fin 1) ℝ :=
+@[expose, nolint defsWithUnderscore] def expPowDerivOp (k : ℕ) (a : ℝ) :
+    MvPolynomial (Fin 1) ℝ →ₗ[ℝ] MvPolynomial (Fin 1) ℝ :=
   diffOpOfCoeffs fun α ↦
     if k ∣ α 0 then MvPolynomial.C (a ^ (α 0 / k) / ((α 0 / k).factorial : ℝ)) else 0
 

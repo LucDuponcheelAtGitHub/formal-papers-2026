@@ -25,6 +25,8 @@ whenever `k_n = o(log n)`.
 
 ## Main declarations
 
+- `Papers.arxiv_2604_17964.HasBlockComposition`,
+  `Papers.arxiv_2604_17964.IsBlockCCAchievableRate`.
 - `Papers.arxiv_2604_17964.isStochAchievableRate_of_cc_o_log_n_lm`.
 - `Papers.arxiv_2604_17964.isStochAchievableRate_of_cc_o_log_n_tilted`.
 - `Papers.arxiv_2604_17964.isStochAchievableRate_of_cc_o_log_n`.
@@ -33,8 +35,8 @@ whenever `k_n = o(log n)`.
 
 In `TIT_vsub.tex`:
 - Section 4.C Observation 1 (`k_n = o(\log n)` constant-composition scaling, line 673):
-  `isStochAchievableRate_of_cc_o_log_n_lm`, `isStochAchievableRate_of_cc_o_log_n_tilted`,
-  `isStochAchievableRate_of_cc_o_log_n`.
+  `HasBlockComposition`, `IsBlockCCAchievableRate`, `isStochAchievableRate_of_cc_o_log_n_lm`,
+  `isStochAchievableRate_of_cc_o_log_n_tilted`, `isStochAchievableRate_of_cc_o_log_n`.
 
 ## Formalization Notes
 
@@ -95,12 +97,183 @@ private lemma tendsto_exp_neg_const_mul_rpow {c p : ℝ} (hc : 0 < c) (hp : 0 < 
   Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp
     (((tendsto_rpow_atTop hp).comp tendsto_natCast_atTop_atTop).const_mul_atTop hc))
 
+/-- A block-length-`n` codeword `x : Fin n → X` has constant `k`-block composition `ν` (with
+padding symbol `x₀` on the `n % k` remainder coordinates) if its remainder coordinates equal `x₀`
+and each `k`-block `a : Fin k → X` occurs with frequency `ν a` across the `n / k` blocks. -/
+@[nolint defsWithUnderscore]
+def HasBlockComposition {X : Type*} (k n : ℕ) (x₀ : X) (ν : PMF (Fin k → X))
+    (x : Fin n → X) : Prop :=
+  let _ := Classical.decEq X
+  let uv := (blockPadEquiv k n X).symm x
+  uv.2 = (fun _ : Fin (n % k) ↦ x₀) ∧
+    ∀ a : Fin k → X,
+      ((Finset.univ.filter fun i : Fin (n / k) ↦ uv.1 i = a).card : ℝ≥0∞) =
+        ((n / k : ℕ) : ℝ≥0∞) * ν a
+
+/-- Definitional unfolding of `HasBlockComposition`. -/
+theorem hasBlockComposition_def {X : Type*} (k n : ℕ) (x₀ : X) (ν : PMF (Fin k → X))
+    (x : Fin n → X) :
+    HasBlockComposition k n x₀ ν x =
+      (let _ := Classical.decEq X
+       let uv := (blockPadEquiv k n X).symm x
+       uv.2 = (fun _ : Fin (n % k) ↦ x₀) ∧
+         ∀ a : Fin k → X,
+           ((Finset.univ.filter fun i : Fin (n / k) ↦ uv.1 i = a).card : ℝ≥0∞) =
+             ((n / k : ℕ) : ℝ≥0∞) * ν a) := by rfl
+
+/-- Rate `R ≥ 0` is achievable via `k_n`-block constant-composition random coding over `Q n`:
+there exist a padding symbol `x₀`, quantized `k_n`-block compositions `ν n` converging to `Q n` in
+total variation (`L¹`), constant-composition type-class codebooks `T n` matching
+`HasBlockComposition (k n) n x₀ (ν n)`, codebook sizes `M n > 0` with `R ≤ liminf (1/n) log M n`,
+and codes `C n` whose codewords all lie in `T n`, such that both the ensemble-average error
+probability under `uniformOnFinset (T n)` and `stochErrorProb (C n)` tend to `0`. -/
+@[nolint defsWithUnderscore]
+def IsBlockCCAchievableRate {X Y : Type*} [Fintype X] (W : DiscreteChannel X Y)
+    (q : StochasticMetric X Y) (k : ℕ → ℕ) (Q : ∀ n : ℕ, PMF (Fin (k n) → X))
+    (R : ℝ) : Prop :=
+  0 ≤ R ∧ ∃ (x₀ : X) (ν : ∀ n : ℕ, PMF (Fin (k n) → X))
+    (T : ∀ n : ℕ, Finset (Fin n → X)) (hT : ∀ n : ℕ, (T n).Nonempty)
+    (M : ℕ → ℕ) (hM : ∀ n, 0 < M n) (C : ∀ n, StochasticCode X n (M n)),
+    (∀ᶠ n in atTop, (T n : Set (Fin n → X)) =
+      {x : Fin n → X | HasBlockComposition (k n) n x₀ (ν n) x}) ∧
+    Tendsto (fun n ↦ ∑ a : Fin (k n) → X, |(ν n a).toReal - (Q n a).toReal|) atTop (𝓝 0) ∧
+    (R : EReal) ≤ Filter.liminf (fun n ↦ (codeRate n (M n) : EReal)) atTop ∧
+    Tendsto (fun n ↦ ensembleStochErrorProb (hM n) (uniformOnFinset (T n) (hT n))
+      (dmcExtend n W) (prodMetric n q)) atTop (𝓝 0) ∧
+    (∀ᶠ n in atTop, ∀ m : Fin (M n), (C n).encoder m ∈ T n) ∧
+    Tendsto (fun n ↦ stochErrorProb (dmcExtend n W) (prodMetric n q)
+      (hM n) (C n).encoder) atTop (𝓝 0)
+
+/-- Definitional unfolding of `IsBlockCCAchievableRate`. -/
+theorem isBlockCCAchievableRate_def {X Y : Type*} [Fintype X] (W : DiscreteChannel X Y)
+    (q : StochasticMetric X Y) (k : ℕ → ℕ) (Q : ∀ n : ℕ, PMF (Fin (k n) → X))
+    (R : ℝ) :
+    IsBlockCCAchievableRate W q k Q R =
+      (0 ≤ R ∧ ∃ (x₀ : X) (ν : ∀ n : ℕ, PMF (Fin (k n) → X))
+        (T : ∀ n : ℕ, Finset (Fin n → X)) (hT : ∀ n : ℕ, (T n).Nonempty)
+        (M : ℕ → ℕ) (hM : ∀ n, 0 < M n) (C : ∀ n, StochasticCode X n (M n)),
+        (∀ᶠ n in atTop, (T n : Set (Fin n → X)) =
+          {x : Fin n → X | HasBlockComposition (k n) n x₀ (ν n) x}) ∧
+        Tendsto (fun n ↦ ∑ a : Fin (k n) → X, |(ν n a).toReal - (Q n a).toReal|)
+          atTop (𝓝 0) ∧
+        (R : EReal) ≤ Filter.liminf (fun n ↦ (codeRate n (M n) : EReal)) atTop ∧
+        Tendsto (fun n ↦ ensembleStochErrorProb (hM n) (uniformOnFinset (T n) (hT n))
+          (dmcExtend n W) (prodMetric n q)) atTop (𝓝 0) ∧
+        (∀ᶠ n in atTop, ∀ m : Fin (M n), (C n).encoder m ∈ T n) ∧
+        Tendsto (fun n ↦ stochErrorProb (dmcExtend n W) (prodMetric n q)
+          (hM n) (C n).encoder) atTop (𝓝 0)) := by rfl
+
+/-- Any rate achievable via `k_n`-block constant-composition random coding is stochastically
+achievable. -/
+theorem IsBlockCCAchievableRate.isStochAchievableRate {X Y : Type*} [Fintype X]
+    {W : DiscreteChannel X Y} {q : StochasticMetric X Y} {k : ℕ → ℕ}
+    {Q : ∀ n : ℕ, PMF (Fin (k n) → X)} {R : ℝ} (h : IsBlockCCAchievableRate W q k Q R) :
+    IsStochAchievableRate (fun n ↦ dmcExtend n W) (fun n ↦ prodMetric n q) R := by
+  rw [isStochAchievableRate_def]
+  rcases h with ⟨hR, _, _, _, _, M, hM, C, _, _, hR_lim, _, _, herr⟩
+  exact ⟨hR, M, hM, C, hR_lim, herr⟩
+
+private lemma eqRec_fn_injective {m₁ m₂ : ℕ} (h : m₁ = m₂) {A : Type*} :
+    Function.Injective (fun b : Fin m₁ → A ↦ h ▸ b) := by
+  subst h; exact fun _ _ h ↦ h
+
+private lemma card_filter_eqRec_eq {m₁ m₂ : ℕ} (h : m₁ = m₂) {A : Type*} [DecidableEq A]
+    (b : Fin m₁ → A) (a : A) :
+    (Finset.univ.filter fun i : Fin m₂ ↦ (h ▸ b) i = a).card =
+      (Finset.univ.filter fun i : Fin m₁ ↦ b i = a).card := by
+  subst h; rfl
+
+private lemma card_filter_eqRec_classical {m₁ m₂ : ℕ} (h : m₁ = m₂) {A : Type*}
+    (b : Fin m₁ → A) (a : A) :
+    ((@Finset.filter (Fin m₂) (fun i ↦ (h ▸ b) i = a)
+        (Classical.decPred _) Finset.univ).card) =
+      ((@Finset.filter (Fin m₁) (fun i ↦ b i = a)
+        (Classical.decPred _) Finset.univ).card) := by
+  subst h; rfl
+
+private lemma eqRec_symm_eqRec {m₁ m₂ : ℕ} (h : m₁ = m₂) {A : Type*} (u : Fin m₂ → A) :
+    (h ▸ (h.symm ▸ u)) = u := by
+  subst h; rfl
+
+private lemma reindexBlockPMF_eq_map {m₁ m₂ : ℕ} (h : m₁ = m₂) {A : Type*}
+    (P : PMF (Fin m₁ → A)) :
+    reindexBlockPMF h P = P.map (fun b ↦ h ▸ b) := by
+  subst h
+  rw [reindexBlockPMF_def]
+  exact (PMF.map_id P).symm
+
+private lemma uniformOnFinset_congr {α : Type*} {A B : Finset α} (hA : A.Nonempty) (hB : B.Nonempty)
+    (hAB : A = B) : uniformOnFinset A hA = uniformOnFinset B hB := by
+  subst hAB; rfl
+
+private lemma uniformOnFinset_map_injective {α β : Type*} [DecidableEq β]
+    (A : Finset α) (hA : A.Nonempty) {f : α → β} (hf : Function.Injective f) :
+    (uniformOnFinset A hA).map f = uniformOnFinset (A.image f) (hA.image f) := by
+  ext y
+  rw [PMF.map_apply, uniformOnFinset_apply]
+  by_cases hy : y ∈ A.image f
+  · obtain ⟨a₀, ha₀, rfl⟩ := Finset.mem_image.mp hy
+    simp only [hy, ↓reduceIte, Finset.card_image_of_injective A hf]
+    rw [tsum_eq_single a₀]
+    · let _ := Classical.decEq α
+      simp [uniformOnFinset_apply, ha₀]
+    · intro a ha
+      simp [(hf.ne ha).symm]
+  · simp only [hy, ↓reduceIte]
+    refine (tsum_congr fun a ↦ ?_).trans tsum_zero
+    by_cases ha : a ∈ A
+    · have hne : y ≠ f a := fun h ↦ hy (Finset.mem_image.mpr ⟨a, ha, h.symm⟩)
+      simp [hne]
+    · have hu : uniformOnFinset A hA a = 0 := by
+        let _ := Classical.decEq α
+        rw [uniformOnFinset_apply]
+        simp [ha]
+      simp [hu]
+
+private lemma padBlockPMF_reindex_uniformOnFinset {X : Type*} [DecidableEq X] {k n m' : ℕ}
+    (hm : m' + 1 = n / k) (x₀ : X)
+    (T_of : Finset (Fin (m' + 1) → (Fin k → X))) (hT : T_of.Nonempty) :
+    let φ : (Fin (m' + 1) → (Fin k → X)) → (Fin n → X) :=
+      fun b ↦ blockPadEquiv k n X (hm ▸ b, fun _ ↦ x₀)
+    padBlockPMF k n x₀ (reindexBlockPMF hm (uniformOnFinset T_of hT)) =
+      uniformOnFinset (T_of.image φ) (hT.image φ) := by
+  classical
+  intro φ
+  have hφ : Function.Injective φ := fun b₁ b₂ hb ↦ by
+    have h1 := (blockPadEquiv k n X).injective hb
+    exact eqRec_fn_injective hm (Prod.ext_iff.mp h1).1
+  rw [← uniformOnFinset_map_injective T_of hT hφ, reindexBlockPMF_eq_map, padBlockPMF_def]
+  ext x
+  rw [PMF.map_apply, PMF.map_apply]
+  simp only [tsum_prod', PMF.prod_apply]
+  calc
+    (∑' u : Fin (n / k) → (Fin k → X), ∑' r : Fin (n % k) → X, _)
+        = ∑' u : Fin (n / k) → (Fin k → X), ∑' b : Fin (m' + 1) → (Fin k → X),
+            (if x = blockPadEquiv k n X (u, fun _ ↦ x₀) then
+              (if u = hm ▸ b then uniformOnFinset T_of hT b else 0)
+            else 0) := tsum_congr fun u ↦ by
+              rw [tsum_eq_single (fun _ : Fin (n % k) ↦ x₀)]
+              · simp only [PMF.pure_apply, ↓reduceIte, mul_one, PMF.map_apply]
+                by_cases hx : x = blockPadEquiv k n X (u, fun _ ↦ x₀)
+                · simp only [hx, ↓reduceIte]
+                  exact tsum_congr fun b ↦ ite_congr rfl (fun _ ↦ rfl) (fun _ ↦ rfl)
+                · simp [hx]
+              · intro r hr; simp [PMF.pure_apply, hr]
+    _ = ∑' b : Fin (m' + 1) → (Fin k → X), _ := by
+          rw [tsum_comm]
+          refine tsum_congr fun b ↦ ?_
+          rw [tsum_eq_single (hm ▸ b)]
+          · by_cases hx : x = φ b
+            · simp [hx, φ]
+            · simp [hx, φ]
+          · intro u hu; simp [hu]
+
 /-- **Section 4.C Observation 1 (`k_n = o(log n)` LM constant-composition scaling)**:
 for any blocklength sequence `k : ℕ → ℕ` with `∀ n, 1 ≤ k n` and `k n / Real.log n → 0`,
 any input distributions `Q n : PMF (Fin (k n) → X)`, fixed `s ∈ (0, 1]`, and uniformly normalized
 cost functions `a n : (Fin (k n) → X) → ℝ` with `∀ n x, |a n x| ≤ C_a * k n`, every rate
-`0 ≤ R < liminf_{n → ∞} lmRate W q (k n) (Q n) s (a n)` is stochastically achievable using
-block-padded uniform distributions over single type classes. -/
+`0 ≤ R < liminf_{n → ∞} lmRate W q (k n) (Q n) s (a n)` is achievable via `o(log n)`
+block-padded constant-composition random coding. -/
 theorem isStochAchievableRate_of_cc_o_log_n_lm [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
     (W : DiscreteChannel X Y) (q : StochasticMetric X Y)
     (hq_pos : ∀ x y, W x y ≠ 0 → 0 < q x y) (k : ℕ → ℕ) (hk : ∀ n, 1 ≤ k n)
@@ -110,7 +283,7 @@ theorem isStochAchievableRate_of_cc_o_log_n_lm [Fintype X] [Fintype Y] [Nonempty
     (ha_bdd : ∃ C_a : ℝ, ∀ n x, |a n x| ≤ C_a * (k n : ℝ))
     {R : ℝ} (hR : 0 ≤ R)
     (hR_lt : R < Filter.liminf (fun n ↦ lmRate W q (k n) (Q n) s (a n)) atTop) :
-    IsStochAchievableRate (fun n ↦ dmcExtend n W) (fun n ↦ prodMetric n q) R := by
+    IsBlockCCAchievableRate W q k Q R := by
   classical
   let _ : MeasurableSpace X := ⊤
   have _ : MeasurableSingletonClass X := ⟨fun _ ↦ trivial⟩
@@ -159,31 +332,52 @@ theorem isStochAchievableRate_of_cc_o_log_n_lm [Fintype X] [Fintype Y] [Nonempty
     (Set.Finite.toFinset_nonempty _).mpr (typeClass_nonempty_iff.mpr (hν_mem n))
   let μ_of : ∀ n : ℕ, PMF (Fin (m'_of n + 1) → (Fin (k n) → X)) :=
     fun n ↦ uniformOnFinset (T_of n) (hT_ne n)
-  let P_seq : InputDistSeq X := fun n ↦
-    if hm : 1 ≤ n / k n then
-      padBlockPMF (k n) n x₀ (reindexBlockPMF (Nat.sub_add_cancel hm) (μ_of n))
-    else PMF.pure (fun _ ↦ x₀)
+  let φ_of : ∀ n : ℕ, 1 ≤ n / k n → (Fin (m'_of n + 1) → (Fin (k n) → X)) → (Fin n → X) :=
+    fun n hm b ↦ blockPadEquiv (k n) n X ((Nat.sub_add_cancel hm) ▸ b, fun _ ↦ x₀)
+  let T_cc : ∀ n : ℕ, Finset (Fin n → X) := fun n ↦
+    if hm : 1 ≤ n / k n then (T_of n).image (φ_of n hm) else {fun _ ↦ x₀}
+  have hT_cc_ne : ∀ n : ℕ, (T_cc n).Nonempty := fun n ↦ by
+    dsimp only [T_cc]
+    split_ifs with hm
+    · exact (hT_ne n).image (φ_of n hm)
+    · exact Finset.singleton_nonempty _
+  let P_seq : InputDistSeq X := fun n ↦ uniformOnFinset (T_cc n) (hT_cc_ne n)
+  have hP_seq_eq : ∀ (n : ℕ) (hm : 1 ≤ n / k n),
+      P_seq n = padBlockPMF (k n) n x₀ (reindexBlockPMF (Nat.sub_add_cancel hm) (μ_of n)) := by
+    intro n hm
+    have hT : T_cc n = (T_of n).image (φ_of n hm) := by
+      dsimp only [T_cc]; simp only [hm, ↓reduceDIte]
+    dsimp only [P_seq]
+    rw [uniformOnFinset_congr (hT_cc_ne n) ((hT_ne n).image _) hT]
+    exact (padBlockPMF_reindex_uniformOnFinset (Nat.sub_add_cancel hm) x₀ (T_of n)
+      (hT_ne n)).symm
   let M : ℕ → ℕ := fun n ↦ Nat.ceil (Real.exp ((n : ℝ) * R))
   have hM : ∀ n, 0 < M n := fun n ↦ Nat.ceil_pos.mpr (Real.exp_pos _)
   set γ : ℝ := (r₁ - R) / 2
   have hγ : 0 < γ := half_pos (sub_pos.mpr hRr1)
-  have hC_ex : ∀ n ≥ 1, ∃ C_n : StochasticCode X n (M n),
-      stochErrorProb (Wseq n) (qseq n) (hM n) C_n.encoder ≤
+  have hC_ex : ∀ n ≥ 1,
+      ensembleStochErrorProb (hM n) (P_seq n) (Wseq n) (qseq n) ≤
         probLe (channelJointPMF (P_seq n) (Wseq n)) (normTiltedMismatchDensity qseq P_seq s n)
-          (codeRate n (M n) - (n : ℝ)⁻¹ * Real.log s + γ) + Real.exp (-(n : ℝ) * γ) :=
-    fun n hn ↦ exists_code_feinstein_s_seq hn (hM n) P_seq Wseq qseq hs.1 hs.2 hγ
+          (codeRate n (M n) - (n : ℝ)⁻¹ * Real.log s + γ) + Real.exp (-(n : ℝ) * γ) ∧
+      ∃ C_n : StochasticCode X n (M n),
+        (∀ m : Fin (M n), C_n.encoder m ∈ (P_seq n).support) ∧
+        stochErrorProb (Wseq n) (qseq n) (hM n) C_n.encoder ≤
+          probLe (channelJointPMF (P_seq n) (Wseq n)) (normTiltedMismatchDensity qseq P_seq s n)
+            (codeRate n (M n) - (n : ℝ)⁻¹ * Real.log s + γ) + Real.exp (-(n : ℝ) * γ) :=
+    fun n hn ↦ exists_code_feinstein_s_ensemble_seq hn (hM n) P_seq Wseq qseq hs.1 hs.2 hγ
   let C_seq : ∀ n, StochasticCode X n (M n)
     | 0 => ⟨fun _ i ↦ False.elim (Nat.not_lt_zero _ (by omega : i.1 < 0))⟩
-    | n + 1 => (hC_ex (n + 1) (Nat.succ_pos n)).choose
-  rw [isStochAchievableRate_def]
-  refine ⟨hR, M, hM, C_seq, ?_, ?_⟩
-  · refine Filter.le_liminf_of_le ⟨⊤, fun _ _ ↦ le_top⟩ ((eventually_ge_atTop 1).mono fun n hn ↦ ?_)
-    rw [EReal.coe_le_coe_iff, codeRate_def]
-    have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-    have hlog := Real.log_le_log (Real.exp_pos _) (Nat.le_ceil (Real.exp ((n : ℝ) * R)))
-    rw [Real.log_exp] at hlog
-    rw [le_inv_mul_iff₀ hn_pos]; linarith
-  · have hev_k_le_log : ∀ᶠ n : ℕ in atTop, (k n : ℝ) ≤ Real.log (n : ℝ) := by
+    | n + 1 => (hC_ex (n + 1) (Nat.succ_pos n)).2.choose
+  have h_main :
+      (∀ᶠ n in atTop, (T_cc n : Set (Fin n → X)) =
+        {x : Fin n → X | HasBlockComposition (k n) n x₀ (pmfOfProbMeasure (ν_seq n)) x}) ∧
+      Tendsto (fun n ↦ ∑ a : Fin (k n) → X,
+        |(pmfOfProbMeasure (ν_seq n) a).toReal - (Q n a).toReal|) atTop (𝓝 0) ∧
+      Tendsto (fun n ↦ ensembleStochErrorProb (hM n) (P_seq n)
+        (dmcExtend n W) (prodMetric n q)) atTop (𝓝 0) ∧
+      Tendsto (fun n ↦ stochErrorProb (dmcExtend n W) (prodMetric n q)
+        (hM n) (C_seq n).encoder) atTop (𝓝 0) := by
+    have hev_k_le_log : ∀ᶠ n : ℕ in atTop, (k n : ℝ) ≤ Real.log (n : ℝ) := by
       have hev := hk_o.eventually (Iic_mem_nhds zero_lt_one)
       refine ((eventually_ge_atTop 2).and hev).mono fun n ⟨hn2, hrat⟩ ↦ ?_
       have hlogn : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast hn2)
@@ -480,8 +674,9 @@ theorem isStochAchievableRate_of_cc_o_log_n_lm [Fintype X] [Fintype Y] [Nonempty
     let B_fn : ℕ → ℝ := fun n ↦ C₀ + Real.log (n : ℝ)
     let c₀ : ℝ := ε_H ^ 2 / (8 * (2 * (C₀ + 9)) ^ 2)
     have hc₀ : 0 < c₀ := by positivity
-    have hpe_bound : ∀ᶠ n : ℕ in atTop,
-        stochErrorProb (Wseq n) (qseq n) (hM n) (C_seq n).encoder ≤
+    have hfein_bound : ∀ᶠ n : ℕ in atTop,
+        probLe (channelJointPMF (P_seq n) (Wseq n)) (normTiltedMismatchDensity qseq P_seq s n)
+            (codeRate n (M n) - (n : ℝ)⁻¹ * Real.log s + γ) + Real.exp (-(n : ℝ) * γ) ≤
           Real.exp (-(c₀ * (n : ℝ) ^ (5 / 8 : ℝ))) + Real.exp (-(n : ℝ) * γ) := by
       refine ((eventually_ge_atTop 2).and (hev_k_le_log.and (hev_m_ge.and (hev_rate.and
         (hev_rat.and (hev_over.and (hev_quant.and hev_rate_close))))))).mono ?_
@@ -495,10 +690,8 @@ theorem isStochAchievableRate_of_cc_o_log_n_lm [Fintype X] [Fintype Y] [Nonempty
         have hk_pos : (0 : ℝ) < (k nn : ℝ) := Nat.cast_pos.mpr (hk nn)
         let m' := m'_of nn
         have hm_eq : m' + 1 = nn / k nn := Nat.sub_add_cancel hm
-        have hP_eq : P_seq nn = padBlockPMF (k nn) nn x₀ (reindexBlockPMF hm_eq (μ_of nn)) := by
-          simp [P_seq, hm, m']
-        have hpe := (hC_ex nn hn1).choose_spec
-        change stochErrorProb (Wseq nn) (qseq nn) (hM nn) (C_seq nn).encoder ≤ _ at hpe
+        have hP_eq : P_seq nn = padBlockPMF (k nn) nn x₀ (reindexBlockPMF hm_eq (μ_of nn)) :=
+          hP_seq_eq nn hm
         have hprob_mono := probLe_mono (μ := channelJointPMF (P_seq nn) (Wseq nn))
           (f := normTiltedMismatchDensity qseq P_seq s nn) hrate
         have hrhs : probLe (channelJointPMF (P_seq nn) (Wseq nn))
@@ -623,19 +816,153 @@ theorem isStochAchievableRate_of_cc_o_log_n_lm [Fintype X] [Fintype Y] [Nonempty
           linarith only [hexp_arg]
         rw [hrhs, probLe_padBlockPMF (k nn) nn x₀ (reindexBlockPMF hm_eq (μ_of nn)) W q hq_pos s r₁,
           probLe_reindexBlockPMF hm_eq (μ_of nn) W q s r₁] at hprob_mono
-        exact hpe.trans (add_le_add (hprob_mono.trans (hhoeff.trans hexp_mono)) le_rfl)
-    refine squeeze_zero' (Eventually.of_forall fun n ↦ stochErrorProb_nonneg _ _ _ _) hpe_bound ?_
-    have ht1 : Tendsto (fun n : ℕ ↦ Real.exp (-(c₀ * (n : ℝ) ^ (5 / 8 : ℝ)))) atTop (𝓝 0) :=
-      tendsto_exp_neg_const_mul_rpow hc₀ (by norm_num)
-    have ht2 : Tendsto (fun n : ℕ ↦ Real.exp (-(n : ℝ) * γ)) atTop (𝓝 0) :=
-      Real.tendsto_exp_atBot.comp (Filter.Tendsto.atBot_mul_const hγ
-        (tendsto_neg_atTop_atBot.comp tendsto_natCast_atTop_atTop))
-    simpa using ht1.add ht2
+        exact add_le_add (hprob_mono.trans (hhoeff.trans hexp_mono)) le_rfl
+    have ht_rhs : Tendsto (fun n : ℕ ↦
+        Real.exp (-(c₀ * (n : ℝ) ^ (5 / 8 : ℝ))) + Real.exp (-(n : ℝ) * γ)) atTop (𝓝 0) := by
+      have ht1 : Tendsto (fun n : ℕ ↦ Real.exp (-(c₀ * (n : ℝ) ^ (5 / 8 : ℝ)))) atTop (𝓝 0) :=
+        tendsto_exp_neg_const_mul_rpow hc₀ (by norm_num)
+      have ht2 : Tendsto (fun n : ℕ ↦ Real.exp (-(n : ℝ) * γ)) atTop (𝓝 0) :=
+        Real.tendsto_exp_atBot.comp (Filter.Tendsto.atBot_mul_const hγ
+          (tendsto_neg_atTop_atBot.comp tendsto_natCast_atTop_atTop))
+      simpa using ht1.add ht2
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · refine hev_m_ge.mono fun n ⟨_, hm⟩ ↦ ?_
+      have hT_cc_eq : T_cc n = (T_of n).image (φ_of n hm) := by
+        dsimp only [T_cc]; simp only [hm, ↓reduceDIte]
+      rw [hT_cc_eq, Finset.coe_image, hT_eq n]
+      have hm_eq : m'_of n + 1 = n / k n := Nat.sub_add_cancel hm
+      ext x
+      simp only [Set.mem_image, mem_typeClass_iff, Set.mem_ofPred_eq, hasBlockComposition_def]
+      constructor
+      · rintro ⟨b, hb, rfl⟩
+        have huv : (blockPadEquiv (k n) n X).symm (φ_of n hm b) =
+            (hm_eq ▸ b, fun _ ↦ x₀) :=
+          (blockPadEquiv (k n) n X).symm_apply_apply _
+        rw [huv]
+        refine ⟨rfl, fun a ↦ ?_⟩
+        have hsing : ((m'_of n + 1 : ℕ) : ℝ≥0∞)⁻¹ *
+            ((Finset.univ.filter fun i : Fin (m'_of n + 1) ↦ b i = a).card : ℝ≥0∞) =
+            pmfOfProbMeasure (ν_seq n) a := by
+          rw [← show (empiricalMeasureOfFintype b : Measure (Fin (k n) → X)) {a} =
+              ((m'_of n + 1 : ℕ) : ℝ≥0∞)⁻¹ *
+                ((Finset.univ.filter fun i : Fin (m'_of n + 1) ↦ b i = a).card : ℝ≥0∞) from by
+            rw [empiricalMeasureOfFintype_apply (measurableSet_singleton a), Fintype.card_fin]
+            congr 1
+            rw [Finset.card_filter]; push_cast
+            exact Finset.sum_congr rfl fun i _ ↦ by by_cases h : b i = a <;> simp [h]]
+          rw [hb, pmfOfProbMeasure_apply]
+        have hcnt : ((Finset.univ.filter fun i : Fin (m'_of n + 1) ↦ b i = a).card : ℝ≥0∞) =
+            ((m'_of n + 1 : ℕ) : ℝ≥0∞) * pmfOfProbMeasure (ν_seq n) a := by
+          have hc0 : ((m'_of n + 1 : ℕ) : ℝ≥0∞) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero _)
+          have hctop : ((m'_of n + 1 : ℕ) : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
+          rw [← hsing, ← mul_assoc, ENNReal.mul_inv_cancel hc0 hctop, one_mul]
+        rw [card_filter_eqRec_eq hm_eq, hcnt, hm_eq]
+      · rintro ⟨hrem, hfreq⟩
+        set uv := (blockPadEquiv (k n) n X).symm x
+        let b : Fin (m'_of n + 1) → (Fin (k n) → X) := hm_eq.symm ▸ uv.1
+        refine ⟨b, ?_, ?_⟩
+        · apply Subtype.ext
+          apply Measure.ext_of_singleton
+          intro a
+          change (empiricalMeasureOfFintype b : Measure (Fin (k n) → X)) {a} =
+            (ν_seq n : Measure (Fin (k n) → X)) {a}
+          rw [empiricalMeasureOfFintype_apply (measurableSet_singleton a), Fintype.card_fin,
+            ← pmfOfProbMeasure_apply]
+          have hc0 : ((m'_of n + 1 : ℕ) : ℝ≥0∞) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero _)
+          have hctop : ((m'_of n + 1 : ℕ) : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
+          have hcard :
+              (∑ i : Fin (m'_of n + 1), ({a} : Set (Fin (k n) → X)).indicator 1 (b i)) =
+                ((@Finset.filter (Fin (m'_of n + 1)) (fun i ↦ b i = a)
+                  (Classical.decPred _) Finset.univ).card : ℝ≥0∞) := by
+            rw [Finset.card_filter]; push_cast
+            exact Finset.sum_congr rfl fun i _ ↦ by by_cases h : b i = a <;> simp [h]
+          have hcard_eq :
+              ((@Finset.filter (Fin (m'_of n + 1)) (fun i ↦ b i = a)
+                  (Classical.decPred _) Finset.univ).card : ℝ≥0∞) =
+                ((m'_of n + 1 : ℕ) : ℝ≥0∞) * pmfOfProbMeasure (ν_seq n) a := by
+            dsimp only [b]
+            rw [card_filter_eqRec_classical hm_eq.symm]
+            let _ := Classical.decEq X
+            convert hfreq a
+          rw [hcard, hcard_eq, ← mul_assoc, ENNReal.inv_mul_cancel hc0 hctop, one_mul]
+        · dsimp only [φ_of, b]
+          have hpair : ((hm_eq ▸ (hm_eq.symm ▸ uv.1) : Fin (n / k n) → Fin (k n) → X),
+              fun _ : Fin (n % k n) ↦ x₀) = uv := by
+            ext1
+            · exact eqRec_symm_eqRec hm_eq uv.1
+            · exact hrem.symm
+          rw [hpair]
+          exact (blockPadEquiv (k n) n X).apply_symm_apply x
+    · have hl1_bd : ∀ᶠ n : ℕ in atTop,
+          (∑ a : Fin (k n) → X,
+            |(pmfOfProbMeasure (ν_seq n) a).toReal - (Q n a).toReal|) ≤
+              32 * (n : ℝ) ^ (-(5 / 8 : ℝ)) := by
+        refine ((eventually_ge_atTop 1).and (hev_k_le_log.and (hev_m_ge.and hpow_X))).mono ?_
+        rintro n ⟨hn, hkl, ⟨hm_ge, _⟩, hpx⟩
+        have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+        have hk_pos : (0 : ℝ) < (k n : ℝ) := Nat.cast_pos.mpr (hk n)
+        have hk_rpow : (k n : ℝ) ≤ 8 * (n : ℝ) ^ (1 / 8 : ℝ) :=
+          hkl.trans (log_nat_le_eight_rpow_one_eighth hn)
+        have hcard : (Fintype.card (Fin (k n) → X) : ℝ) = (Fintype.card X : ℝ) ^ (k n) := by
+          rw [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow]
+        have h1 : 2 * (Fintype.card (Fin (k n) → X) : ℝ) / ((m'_of n + 1 : ℕ) : ℝ) ≤
+            2 * (n : ℝ) ^ (1 / 4 : ℝ) / ((n : ℝ) / (2 * (k n : ℝ))) := by
+          rw [hcard]
+          exact div_le_div₀ (by positivity) (mul_le_mul_of_nonneg_left hpx (by norm_num))
+            (by positivity) hm_ge
+        have h2 : 2 * (n : ℝ) ^ (1 / 4 : ℝ) / ((n : ℝ) / (2 * (k n : ℝ))) =
+            4 * (n : ℝ) ^ (1 / 4 : ℝ) * (k n : ℝ) / (n : ℝ) := by
+          field_simp [hn_pos.ne', hk_pos.ne']; ring
+        have h3 : 4 * (n : ℝ) ^ (1 / 4 : ℝ) * (k n : ℝ) / (n : ℝ) ≤
+            4 * (n : ℝ) ^ (1 / 4 : ℝ) * (8 * (n : ℝ) ^ (1 / 8 : ℝ)) / (n : ℝ) := by
+          gcongr
+        have h4 : 4 * (n : ℝ) ^ (1 / 4 : ℝ) * (8 * (n : ℝ) ^ (1 / 8 : ℝ)) / (n : ℝ) =
+            32 * (n : ℝ) ^ (-(5 / 8 : ℝ)) := by
+          calc 4 * (n : ℝ) ^ (1 / 4 : ℝ) * (8 * (n : ℝ) ^ (1 / 8 : ℝ)) / (n : ℝ)
+              = 32 * ((n : ℝ) ^ (1 / 4 : ℝ) * (n : ℝ) ^ (1 / 8 : ℝ) / (n : ℝ)) := by ring
+            _ = 32 * (n : ℝ) ^ (-(5 / 8 : ℝ)) := by
+                rw [← Real.rpow_add hn_pos, ← Real.rpow_sub_one hn_pos.ne']; norm_num
+        exact (hν_l1 n).trans (by linarith only [h1, h2, h3, h4])
+      refine squeeze_zero' (Eventually.of_forall fun _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
+        hl1_bd ?_
+      simpa using (tendsto_const_nhds (x := (32 : ℝ))).mul
+        (tendsto_rpow_neg_atTop_zero (by norm_num : (0 : ℝ) < 5 / 8))
+    · refine squeeze_zero'
+        (Eventually.of_forall fun _ ↦ by
+          rw [ensembleStochErrorProb_def]; exact ENNReal.toReal_nonneg)
+        ?_ ht_rhs
+      exact ((eventually_ge_atTop 1).and hfein_bound).mono fun n ⟨hn, hfb⟩ ↦ by
+        rcases n with _ | n'
+        · omega
+        · exact (hC_ex (n' + 1) (Nat.succ_pos n')).1.trans hfb
+    · refine squeeze_zero' (Eventually.of_forall fun n ↦ stochErrorProb_nonneg _ _ _ _) ?_ ht_rhs
+      exact ((eventually_ge_atTop 1).and hfein_bound).mono fun n ⟨hn, hfb⟩ ↦ by
+        rcases n with _ | n'
+        · omega
+        · exact (hC_ex (n' + 1) (Nat.succ_pos n')).2.choose_spec.2.trans hfb
+  rw [isBlockCCAchievableRate_def]
+  refine ⟨hR, x₀, fun n ↦ pmfOfProbMeasure (ν_seq n), T_cc, hT_cc_ne, M, hM, C_seq,
+    h_main.1, h_main.2.1, ?_, h_main.2.2.1, ?_, h_main.2.2.2⟩
+  · refine Filter.le_liminf_of_le ⟨⊤, fun _ _ ↦ le_top⟩ ((eventually_ge_atTop 1).mono fun n hn ↦ ?_)
+    rw [EReal.coe_le_coe_iff, codeRate_def]
+    have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+    have hlog := Real.log_le_log (Real.exp_pos _) (Nat.le_ceil (Real.exp ((n : ℝ) * R)))
+    rw [Real.log_exp] at hlog
+    rw [le_inv_mul_iff₀ hn_pos]; linarith
+  · refine (eventually_ge_atTop 1).mono fun n hn m ↦ ?_
+    rcases n with _ | n'
+    · omega
+    · have hsupp := (hC_ex (n' + 1) (Nat.succ_pos n')).2.choose_spec.1 m
+      change (C_seq (n' + 1)).encoder m ∈ (uniformOnFinset (T_cc (n' + 1))
+        (hT_cc_ne (n' + 1))).support at hsupp
+      rw [PMF.mem_support_iff, uniformOnFinset_apply] at hsupp
+      by_contra hnot
+      simp [hnot] at hsupp
 
 /-- **Section 4.C Observation 1 (`k_n = o(log n)` tilted GMI constant-composition scaling)**:
 for any blocklength sequence `k : ℕ → ℕ` with `∀ n, 1 ≤ k n` and `k n / Real.log n → 0`,
 any input distributions `Q n : PMF (Fin (k n) → X)`, and fixed `s ∈ (0, 1]`, every rate
-`0 ≤ R < liminf_{n → ∞} gmiRate W q (k n) (Q n) s` is stochastically achievable using
+`0 ≤ R < liminf_{n → ∞} gmiRate W q (k n) (Q n) s` is achievable via `o(log n)` block-padded
 constant-composition random coding. -/
 theorem isStochAchievableRate_of_cc_o_log_n_tilted [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
     (W : DiscreteChannel X Y) (q : StochasticMetric X Y)
@@ -644,22 +971,22 @@ theorem isStochAchievableRate_of_cc_o_log_n_tilted [Fintype X] [Fintype Y] [None
     (Q : ∀ n : ℕ, PMF (Fin (k n) → X)) {s : ℝ} (hs : s ∈ Set.Ioc (0 : ℝ) 1)
     {R : ℝ} (hR : 0 ≤ R)
     (hR_lt : R < Filter.liminf (fun n ↦ gmiRate W q (k n) (Q n) s) atTop) :
-    IsStochAchievableRate (fun n ↦ dmcExtend n W) (fun n ↦ prodMetric n q) R :=
+    IsBlockCCAchievableRate W q k Q R :=
   isStochAchievableRate_of_cc_o_log_n_lm W q hq_pos k hk hk_o Q hs (fun _ ↦ 0)
     ⟨0, fun _ _ ↦ by simp⟩ hR (by simpa only [gmiRate_def] using hR_lt)
 
 /-- **Section 4.C Observation 1 (`k_n = o(log n)` constant-composition scaling)**:
 for any blocklength sequence `k : ℕ → ℕ` with `∀ n, 1 ≤ k n` and `k n / Real.log n → 0`,
 and any input distributions `Q n : PMF (Fin (k n) → X)`, every rate
-`0 ≤ R < liminf_{n → ∞} expectedMismatchRate W q (k n) (Q n)` is stochastically achievable using
-constant-composition random coding. -/
+`0 ≤ R < liminf_{n → ∞} expectedMismatchRate W q (k n) (Q n)` is achievable via `o(log n)`
+block-padded constant-composition random coding. -/
 theorem isStochAchievableRate_of_cc_o_log_n [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
     (W : DiscreteChannel X Y) (q : StochasticMetric X Y)
     (hq_pos : ∀ x y, W x y ≠ 0 → 0 < q x y) (k : ℕ → ℕ) (hk : ∀ n, 1 ≤ k n)
     (hk_o : Tendsto (fun n : ℕ ↦ (k n : ℝ) / Real.log (n : ℝ)) atTop (𝓝 0))
     (Q : ∀ n : ℕ, PMF (Fin (k n) → X)) {R : ℝ} (hR : 0 ≤ R)
     (hR_lt : R < Filter.liminf (fun n ↦ expectedMismatchRate W q (k n) (Q n)) atTop) :
-    IsStochAchievableRate (fun n ↦ dmcExtend n W) (fun n ↦ prodMetric n q) R :=
+    IsBlockCCAchievableRate W q k Q R :=
   isStochAchievableRate_of_cc_o_log_n_tilted W q hq_pos k hk hk_o Q ⟨zero_lt_one, le_rfl⟩ hR
     (by simpa only [expectedMismatchRate_def] using hR_lt)
 

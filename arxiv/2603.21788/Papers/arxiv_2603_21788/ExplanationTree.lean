@@ -28,15 +28,17 @@ Lars-Henrik Eriksson, *"Why does it fail? Explanation of verification failures"*
 - `DefSystem`, `PredDependsOne`, `PredDepends`, `IsFreePred`: predicate definition systems and
   direct/transitive dependency relations.
 - `syntacticInterest`: 5-tier syntactic interest assignment (`4` down to `0`).
-- `ExplSubtree`, `ExplTree`, `DefSystem.unfoldLit`, `ExplSubtree.Valid`, `ExplTree.Valid`:
-  Phase-2 explanation trees and their validity predicates.
+- `ExplSubtree`, `ExplTree`, `DefSystem.unfoldLit`, `ExplSubtree.ValidFrom`,
+  `ExplSubtree.ValidListFrom`, `ExplSubtree.Valid`, `ExplTree.Valid`: Phase-2 explanation trees and
+  their validity predicates.
 
 ## Main results
 
 - `syntacticInterest_eq`, `syntacticInterest_free`, `syntacticInterest_dep_free`,
   `syntacticInterest_dep_defined_only`, `syntacticInterest_no_dep`: characterization of all 5
   syntactic interest tiers.
-- `ExplSubtree.valid_all_literals_sat`, `ExplTree.valid_all_literals_sat`: every ground literal
+- `ExplSubtree.validFrom_all_literals_sat`, `ExplSubtree.validListFrom_all_literals_sat`,
+  `ExplSubtree.valid_all_literals_sat`, `ExplTree.valid_all_literals_sat`: every ground literal
   occurring in a valid explanation tree is true under the interpretation.
 -/
 
@@ -86,19 +88,33 @@ structure DefSystem (Sig : Signature.{u, s, p}) (Var : Type v) [DecidableEq Var]
   lookup_pred : ∀ p d, lookup p = some d → d.pred = p
 
 /-- Direct dependency `p → q`: `p` is defined by `d` and `q` occurs in `d.body`. -/
+@[expose]
 def PredDependsOne [DecidableEq Var]
     (ds : DefSystem Sig Var) (p q : Sig.Pred) : Prop :=
   ∃ d, ds.lookup p = some d ∧ q ∈ d.body.mentionedPreds
 
+/-- Characterization of direct predicate dependency. -/
+theorem predDependsOne_iff [DecidableEq Var]
+    (ds : DefSystem Sig Var) (p q : Sig.Pred) :
+    PredDependsOne ds p q ↔ ∃ d, ds.lookup p = some d ∧ q ∈ d.body.mentionedPreds :=
+  by rfl
+
 /-- Direct or indirect dependency `p →⁺ q` via Mathlib's `Relation.TransGen` (`main.tex:376-378`).
 -/
+@[expose]
 def PredDepends [DecidableEq Var]
     (ds : DefSystem Sig Var) : Sig.Pred → Sig.Pred → Prop :=
   Relation.TransGen (PredDependsOne ds)
 
 /-- A predicate is free (undefined) in `ds` (`main.tex:372, 375`). -/
+@[expose]
 def IsFreePred [DecidableEq Var] (ds : DefSystem Sig Var) (p : Sig.Pred) : Prop :=
   ds.lookup p = none
+
+/-- Characterization of a free (undefined) predicate in `ds`. -/
+theorem isFreePred_iff [DecidableEq Var] (ds : DefSystem Sig Var) (p : Sig.Pred) :
+    IsFreePred ds p ↔ ds.lookup p = none :=
+  by rfl
 
 /-- If `ds.lookup p = none`, then `p` is a free predicate in `ds`. -/
 theorem isFreePred_of_lookup_none [DecidableEq Var] {ds : DefSystem Sig Var} {p : Sig.Pred}
@@ -161,6 +177,7 @@ noncomputable def syntacticInterest [DecidableEq Var]
 theorem syntacticInterest_eq [DecidableEq Var]
     (ds : DefSystem Sig Var) (c₁ c₂ : Sig.U) :
     syntacticInterest ds (.eq c₁ c₂) = 0 := by
+  show syntacticInterest ds (.eq c₁ c₂) = 0
   simp [syntacticInterest]
 
 /-- Free predicates always receive the highest syntactic interest tier (`4`, `main.tex:375`). -/
@@ -168,7 +185,8 @@ theorem syntacticInterest_free [DecidableEq Var]
     (ds : DefSystem Sig Var) (a : PredAtom Sig) (h : IsFreePred ds a.pred) :
     syntacticInterest ds (.pred a) = 4 := by
   classical
-  simp [syntacticInterest, h]
+  have h1 : IsFreePred ds a.pred := h
+  simp [syntacticInterest, h1]
 
 /-- Defined predicates depending on a free predicate receive tier `3` (`main.tex:376`). -/
 theorem syntacticInterest_dep_free [DecidableEq Var]
@@ -176,7 +194,8 @@ theorem syntacticInterest_dep_free [DecidableEq Var]
     (hdef : ¬ IsFreePred ds a.pred) (hdep : ∃ q, PredDepends ds a.pred q ∧ IsFreePred ds q) :
     syntacticInterest ds (.pred a) = 3 := by
   classical
-  simp [syntacticInterest, hdef, hdep]
+  have h1 : ¬ IsFreePred ds a.pred := hdef
+  simp [syntacticInterest, h1, hdep]
 
 /-- Defined predicates depending only on defined predicates receive tier `2` (`main.tex:377`). -/
 theorem syntacticInterest_dep_defined_only [DecidableEq Var]
@@ -186,7 +205,8 @@ theorem syntacticInterest_dep_defined_only [DecidableEq Var]
     (hdep : ∃ q, PredDepends ds a.pred q) :
     syntacticInterest ds (.pred a) = 2 := by
   classical
-  simp [syntacticInterest, hdef, hnofree, hdep]
+  have h1 : ¬ IsFreePred ds a.pred := hdef
+  simp [syntacticInterest, h1, hnofree, hdep]
 
 /-- Defined predicates with no predicate dependencies receive tier `1` (`main.tex:378`). -/
 theorem syntacticInterest_no_dep [DecidableEq Var]
@@ -236,26 +256,77 @@ def DefSystem.unfoldLit [DecidableEq Var] (ds : DefSystem Sig Var) (l : GroundLi
       let body := d.unfold args'
       some (if l.2 then body else .not body)
 
-/-- Validity of an explanation subtree relative to an interpretation `I`, definition system `ds`,
-and interest function `atomIntr` (with repeat cutoff modeled by allowing `leaf` nodes at already
-explained literals, `main.tex:438`). -/
-inductive ExplSubtree.Valid [DecidableEq Var]
+mutual
+  /-- Pre-order validity of an explanation subtree relative to an interpretation `I`, definition
+  system `ds`, interest function `atomIntr`, and prior expanded literals `seen`. A leaf
+  `(.node l [])` is permitted iff either `ds.unfoldLit l = none` (no definition, `main.tex:396`)
+  or `l ∈ seen` (cut off at a repeated literal already explained earlier in the tree,
+  `main.tex:438`). -/
+  inductive ExplSubtree.ValidFrom [DecidableEq Var]
+      {α : Type w} [LinearOrder α]
+      (I : Interpretation Sig) (env : Var → Sig.U) (ds : DefSystem Sig Var)
+      (atomIntr : GroundAtom Sig → α) :
+      List (GroundLit Sig) → ExplSubtree Sig → List (GroundLit Sig) → Prop
+    | leaf (seen : List (GroundLit Sig)) (l : GroundLit Sig)
+        (hsat : evalGroundLit I l = true)
+        (hcut : ds.unfoldLit l = none ∨ l ∈ seen) :
+        ExplSubtree.ValidFrom I env ds atomIntr seen (.node l []) seen
+    | expand (seen seen' : List (GroundLit Sig)) (l : GroundLit Sig)
+        (φ : Formula Sig Var) (E : Finset (GroundLit Sig))
+        (cs : List (ExplSubtree Sig))
+        (hsat : evalGroundLit I l = true)
+        (hunfold : ds.unfoldLit l = some φ)
+        (hE : E ∈ explChoices I env atomIntr φ)
+        (hroots : cs.map (fun t ↦ match t with | .node l' _ => l') ⊆ E.toList)
+        (hcover : ∀ l' ∈ E, l' ∈ cs.map (fun t ↦ match t with | .node l' _ => l'))
+        (hchildren : ExplSubtree.ValidListFrom I env ds atomIntr (l :: seen) cs seen') :
+        ExplSubtree.ValidFrom I env ds atomIntr seen (.node l cs) seen'
+
+  /-- Pre-order validity of a list of explanation subtrees threading prior expanded literals
+  `seen`. -/
+  inductive ExplSubtree.ValidListFrom [DecidableEq Var]
+      {α : Type w} [LinearOrder α]
+      (I : Interpretation Sig) (env : Var → Sig.U) (ds : DefSystem Sig Var)
+      (atomIntr : GroundAtom Sig → α) :
+      List (GroundLit Sig) → List (ExplSubtree Sig) → List (GroundLit Sig) → Prop
+    | nil (seen : List (GroundLit Sig)) :
+        ExplSubtree.ValidListFrom I env ds atomIntr seen [] seen
+    | cons (seen seen₁ seen₂ : List (GroundLit Sig))
+        (hd : ExplSubtree Sig) (tl : List (ExplSubtree Sig))
+        (hhd : ExplSubtree.ValidFrom I env ds atomIntr seen hd seen₁)
+        (htl : ExplSubtree.ValidListFrom I env ds atomIntr seen₁ tl seen₂) :
+        ExplSubtree.ValidListFrom I env ds atomIntr seen (hd :: tl) seen₂
+end
+
+/-- Validity of a standalone Phase-2 explanation subtree (`main.tex:252, 396-438`). -/
+@[expose]
+def ExplSubtree.Valid [DecidableEq Var]
     {α : Type w} [LinearOrder α]
     (I : Interpretation Sig) (env : Var → Sig.U) (ds : DefSystem Sig Var)
-    (atomIntr : GroundAtom Sig → α) : ExplSubtree Sig → Prop
-  | leaf (l : GroundLit Sig) (hsat : evalGroundLit I l = true) :
-      ExplSubtree.Valid I env ds atomIntr (.node l [])
-  | expand (l : GroundLit Sig) (φ : Formula Sig Var) (E : Finset (GroundLit Sig))
-      (cs : List (ExplSubtree Sig))
-      (hsat : evalGroundLit I l = true)
-      (hunfold : ds.unfoldLit l = some φ)
-      (hE : E ∈ explChoices I env atomIntr φ)
-      (hroots : cs.map (fun t ↦ match t with | .node l' _ => l') ⊆ E.toList)
-      (hcover : ∀ l' ∈ E, l' ∈ cs.map (fun t ↦ match t with | .node l' _ => l'))
-      (hchildren : ∀ c ∈ cs, ExplSubtree.Valid I env ds atomIntr c) :
-      ExplSubtree.Valid I env ds atomIntr (.node l cs)
+    (atomIntr : GroundAtom Sig → α) (t : ExplSubtree Sig) : Prop :=
+  ∃ seen', ExplSubtree.ValidFrom I env ds atomIntr [] t seen'
+
+/-- Constructor for validity of a standalone Phase-2 explanation subtree. -/
+theorem ExplSubtree.Valid.mk [DecidableEq Var]
+    {α : Type w} [LinearOrder α]
+    {I : Interpretation Sig} {env : Var → Sig.U} {ds : DefSystem Sig Var}
+    {atomIntr : GroundAtom Sig → α} {t : ExplSubtree Sig}
+    (seen' : List (GroundLit Sig))
+    (h : ExplSubtree.ValidFrom I env ds atomIntr [] t seen') :
+    ExplSubtree.Valid I env ds atomIntr t :=
+  ⟨seen', h⟩
+
+/-- Characterization of `ExplSubtree.Valid` in terms of `ExplSubtree.ValidFrom`. -/
+theorem ExplSubtree.valid_iff [DecidableEq Var]
+    {α : Type w} [LinearOrder α]
+    (I : Interpretation Sig) (env : Var → Sig.U) (ds : DefSystem Sig Var)
+    (atomIntr : GroundAtom Sig → α) (t : ExplSubtree Sig) :
+    ExplSubtree.Valid I env ds atomIntr t ↔
+      ∃ seen', ExplSubtree.ValidFrom I env ds atomIntr [] t seen' :=
+  by rfl
 
 /-- Validity of a Phase-2 explanation tree (`main.tex:252, 396-438`). -/
+@[expose]
 def ExplTree.Valid [DecidableEq Var]
     {α : Type w} [LinearOrder α]
     (I : Interpretation Sig) (env : Var → Sig.U) (ds : DefSystem Sig Var)
@@ -263,7 +334,7 @@ def ExplTree.Valid [DecidableEq Var]
   ∃ topExpl ∈ explChoices I env atomIntr t.root,
     t.branches.map (fun s ↦ match s with | .node l _ => l) ⊆ topExpl.toList ∧
     (∀ l ∈ topExpl, l ∈ t.branches.map (fun s ↦ match s with | .node l' _ => l')) ∧
-    (∀ b ∈ t.branches, ExplSubtree.Valid I env ds atomIntr b)
+    ∃ seen', ExplSubtree.ValidListFrom I env ds atomIntr [] t.branches seen'
 
 /-- Constructor for validity of a Phase-2 explanation tree. -/
 theorem ExplTree.Valid.mk [DecidableEq Var]
@@ -274,9 +345,66 @@ theorem ExplTree.Valid.mk [DecidableEq Var]
     (htop : topExpl ∈ explChoices I env atomIntr t.root)
     (hroots : t.branches.map (fun s ↦ match s with | .node l _ => l) ⊆ topExpl.toList)
     (hcover : ∀ l ∈ topExpl, l ∈ t.branches.map (fun s ↦ match s with | .node l' _ => l'))
-    (hbranches : ∀ b ∈ t.branches, ExplSubtree.Valid I env ds atomIntr b) :
+    (seen' : List (GroundLit Sig))
+    (hbranches : ExplSubtree.ValidListFrom I env ds atomIntr [] t.branches seen') :
     ExplTree.Valid I env ds atomIntr t :=
-  ⟨topExpl, htop, hroots, hcover, hbranches⟩
+  ⟨topExpl, htop, hroots, hcover, seen', hbranches⟩
+
+/-- Characterization of `ExplTree.Valid` unpacking its top-level explanation and branch
+validity. -/
+theorem ExplTree.valid_iff [DecidableEq Var]
+    {α : Type w} [LinearOrder α]
+    (I : Interpretation Sig) (env : Var → Sig.U) (ds : DefSystem Sig Var)
+    (atomIntr : GroundAtom Sig → α) (t : ExplTree Sig Var) :
+    ExplTree.Valid I env ds atomIntr t ↔
+      ∃ topExpl ∈ explChoices I env atomIntr t.root,
+        t.branches.map (fun s ↦ match s with | .node l _ => l) ⊆ topExpl.toList ∧
+        (∀ l ∈ topExpl, l ∈ t.branches.map (fun s ↦ match s with | .node l' _ => l')) ∧
+        ∃ seen', ExplSubtree.ValidListFrom I env ds atomIntr [] t.branches seen' :=
+  by rfl
+
+mutual
+  /-- Every literal anywhere in a `ValidFrom` explanation subtree is true in `I`. -/
+  theorem ExplSubtree.validFrom_all_literals_sat
+      [DecidableEq Var] {α : Type w} [LinearOrder α]
+      {I : Interpretation Sig} {env : Var → Sig.U} {ds : DefSystem Sig Var}
+      {atomIntr : GroundAtom Sig → α}
+      (t : ExplSubtree Sig) :
+      ∀ {seen seen' : List (GroundLit Sig)},
+        ExplSubtree.ValidFrom I env ds atomIntr seen t seen' →
+        ∀ l ∈ t.literals, evalGroundLit I l = true := by
+    intro seen seen' hv
+    cases hv with
+    | leaf _ l hsat _ =>
+      intro l' hl'
+      simp only [ExplSubtree.literals, List.flatMap_nil, List.mem_singleton] at hl'
+      subst hl'; exact hsat
+    | expand _ _ l φ E cs hsat _ _ _ _ hchildren =>
+      intro l' hl'
+      simp only [ExplSubtree.literals, List.mem_cons, List.mem_flatMap] at hl'
+      rcases hl' with rfl | ⟨c, hc, hlc⟩
+      · exact hsat
+      · exact ExplSubtree.validListFrom_all_literals_sat cs hchildren c hc l' hlc
+
+  /-- Every literal anywhere in a `ValidListFrom` list of subtrees is true in `I`. -/
+  theorem ExplSubtree.validListFrom_all_literals_sat
+      [DecidableEq Var] {α : Type w} [LinearOrder α]
+      {I : Interpretation Sig} {env : Var → Sig.U} {ds : DefSystem Sig Var}
+      {atomIntr : GroundAtom Sig → α}
+      (cs : List (ExplSubtree Sig)) :
+      ∀ {seen seen' : List (GroundLit Sig)},
+        ExplSubtree.ValidListFrom I env ds atomIntr seen cs seen' →
+        ∀ c ∈ cs, ∀ l ∈ c.literals, evalGroundLit I l = true := by
+    intro seen seen' hv
+    cases hv with
+    | nil _ => intro c hc; cases hc
+    | cons _ _ _ hd tl hhd htl =>
+      intro c hc l hl
+      simp only [List.mem_cons] at hc
+      rcases hc with rfl | hct
+      · exact ExplSubtree.validFrom_all_literals_sat c hhd l hl
+      · exact ExplSubtree.validListFrom_all_literals_sat tl htl c hct l hl
+end
 
 /-- Soundness of explanation subtrees: every literal anywhere in a valid subtree is true in `I`. -/
 theorem ExplSubtree.valid_all_literals_sat
@@ -285,17 +413,8 @@ theorem ExplSubtree.valid_all_literals_sat
     {atomIntr : GroundAtom Sig → α} {t : ExplSubtree Sig}
     (hv : ExplSubtree.Valid I env ds atomIntr t) :
     ∀ l ∈ t.literals, evalGroundLit I l = true := by
-  induction hv with
-  | leaf l hsat =>
-    intro l' hl'
-    simp only [ExplSubtree.literals, List.flatMap_nil, List.mem_singleton] at hl'
-    subst hl'; exact hsat
-  | expand l φ E cs hsat _ _ _ _ _ ih =>
-    intro l' hl'
-    simp only [ExplSubtree.literals, List.mem_cons, List.mem_flatMap] at hl'
-    rcases hl' with rfl | ⟨c, hc, hlc⟩
-    · exact hsat
-    · exact ih c hc l' hlc
+  rcases hv with ⟨_, h⟩
+  exact ExplSubtree.validFrom_all_literals_sat t h
 
 /-- Soundness of Phase-2 explanation trees: every literal occurring in a valid explanation tree is
 true under `I`. -/
@@ -305,10 +424,10 @@ theorem ExplTree.valid_all_literals_sat
     {atomIntr : GroundAtom Sig → α} {t : ExplTree Sig Var}
     (hv : ExplTree.Valid I env ds atomIntr t) :
     ∀ l ∈ t.literals, evalGroundLit I l = true := by
-  rcases hv with ⟨_, _, _, _, hbranches⟩
+  rcases hv with ⟨_, _, _, _, _, hbranches⟩
   intro l hl
   simp only [ExplTree.literals, List.mem_flatMap] at hl
   rcases hl with ⟨b, hb, hlb⟩
-  exact ExplSubtree.valid_all_literals_sat (hbranches b hb) l hlb
+  exact ExplSubtree.validListFrom_all_literals_sat t.branches hbranches b hb l hlb
 
 end Papers.arxiv_2603_21788

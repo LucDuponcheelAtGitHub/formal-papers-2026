@@ -10,13 +10,13 @@ module
 -/
 
 public import Papers.arxiv_2603_25816.Defs
-public import Papers.arxiv_2603_25816.NonnegPolynomials
 public import Papers.arxiv_2603_25816.ReachAvoidCertificates
 public import Papers.arxiv_2603_25816.PolynomialDynamics
 public import Papers.arxiv_2603_25816.MinMaxDuality
 public import Papers.arxiv_2603_25816.SosCertificates
 public import Papers.arxiv_2603_25816.SosSynthesis
 
+import Papers.arxiv_2603_25816.NonnegPolynomials
 import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.Topology.Algebra.MvPolynomial
@@ -40,12 +40,12 @@ axioms.
   `Papers.arxiv_2603_25816.benchReachSet`, `Papers.arxiv_2603_25816.benchInitSet`,
   `Papers.arxiv_2603_25816.benchControlSet`, `Papers.arxiv_2603_25816.benchQuadCert`.
 * `Papers.arxiv_2603_25816.witness_timeVarying_continuous_certificates`: joint non-vacuity
-  witness for Theorem 1 (`H = 1`) and repaired Corollary 2 (`H = ⊤`) certifying `3 / 8 ≤ P_reach`.
+  witness for Theorem 3 (`H = 1`) and repaired Corollary 4 (`H = ⊤`) certifying `3 / 8 ≤ P_reach`.
 * `Papers.arxiv_2603_25816.witness_timeInvariant_continuous_certificate`: joint non-vacuity
-  witness for repaired Corollary 3 (`H = ⊤`) on compact `Xs = [0, 3]` certifying `1 / 24 ≤ P_reach`.
+  witness for repaired Corollary 5 (`H = ⊤`) on compact `Xs = [0, 3]` certifying `1 / 24 ≤ P_reach`.
 * `Papers.arxiv_2603_25816.witness_sos_verification_and_synthesis`: joint non-vacuity witness
-  for repaired Theorem 2 / Remark 3 (`H ≥ 1`), repaired Corollary 4 (`H = ⊤`), repaired Lemmas 1–2
-  (Slater strong duality on `[1, 3]` at order `d = 1`), and repaired Theorem 3 (`H = ⊤`) with
+  for repaired Theorem 6 / Remark 4 (`H ≥ 1`), repaired Corollary 7 (`H = ⊤`), repaired Lemmas 8–9
+  (Slater strong duality on `[1, 3]` at order `d = 1`), and repaired Theorem 10 (`H = ⊤`) with
   non-constant quadratic SOS polynomial `R(x) = (1 / 9) (3 - x)^2` certifying `1 / 16 ≤ P_reach`.
 * `Papers.arxiv_2603_25816.witness_timeVarying_policy_certificates_and_synthesis`: joint
   non-vacuity and non-degeneracy witness for time-varying polynomial feedback controller
@@ -74,6 +74,7 @@ open scoped ENNReal Topology
 /-! ### Shared 1D stochastic linear benchmark system -/
 
 /-- 1D polynomial stochastic linear dynamics `f(x, u, w) = (1 / 2) x + u + w`. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchDynamics : Fin 1 → MvPolynomial (Fin 1 ⊕ Fin 1 ⊕ Fin 1) ℝ :=
   fun _ ↦ C (1 / 2 : ℝ) * X (Sum.inl 0) + X (Sum.inr (Sum.inl 0)) + X (Sum.inr (Sum.inr 0))
 
@@ -82,6 +83,7 @@ theorem benchDynamics_def : benchDynamics =
   rfl
 
 /-- Symmetric two-atom disturbance measure `μw = (1 / 2) δ_{-1/4} + (1 / 2) δ_{1/4}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchNoise : Measure (Fin 1 → ℝ) :=
   (1 / 2 : ℝ≥0∞) • Measure.dirac (fun _ ↦ (-1 / 4 : ℝ)) +
     (1 / 2 : ℝ≥0∞) • Measure.dirac (fun _ ↦ (1 / 4 : ℝ))
@@ -97,24 +99,28 @@ instance instIsProbabilityMeasureBenchNoise : IsProbabilityMeasure benchNoise :=
   exact ENNReal.add_halves 1⟩
 
 /-- Admissible polynomial state-feedback controller `P(x) = -1 / 4`. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchController : Fin 1 → MvPolynomial (Fin 1) ℝ :=
   fun _ ↦ C (-1 / 4 : ℝ)
 
 theorem benchController_def : benchController = fun _ ↦ C (-1 / 4 : ℝ) := by rfl
 
 /-- Compact safe set `Xs = [0, 3]` in `Fin 1 → ℝ`. -/
+@[nolint defsWithUnderscore]
 def benchSafeSet : Set (Fin 1 → ℝ) := Set.pi Set.univ fun _ ↦ Set.Icc (0 : ℝ) 3
 
 theorem benchSafeSet_def :
     benchSafeSet = Set.pi Set.univ fun _ ↦ Set.Icc (0 : ℝ) 3 := by rfl
 
 /-- Target reach set `Xr = [0, 1]` in `Fin 1 → ℝ`. -/
+@[nolint defsWithUnderscore]
 def benchReachSet : Set (Fin 1 → ℝ) := Set.pi Set.univ fun _ ↦ Set.Icc (0 : ℝ) 1
 
 theorem benchReachSet_def :
     benchReachSet = Set.pi Set.univ fun _ ↦ Set.Icc (0 : ℝ) 1 := by rfl
 
 /-- Initial state set `X₀ = [5 / 4, 11 / 8] ⊆ Xs \ Xr`. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchInitSet : Set (Fin 1 → ℝ) :=
   Set.pi Set.univ fun _ ↦ Set.Icc (5 / 4 : ℝ) (11 / 8)
 
@@ -122,6 +128,7 @@ theorem benchInitSet_def :
     benchInitSet = Set.pi Set.univ fun _ ↦ Set.Icc (5 / 4 : ℝ) (11 / 8) := by rfl
 
 /-- Bounded control input set `U = [-1 / 4, 1 / 4]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchControlSet : Set (Fin 1 → ℝ) :=
   Set.pi Set.univ fun _ ↦ Set.Icc (-1 / 4 : ℝ) (1 / 4)
 
@@ -129,6 +136,7 @@ theorem benchControlSet_def :
     benchControlSet = Set.pi Set.univ fun _ ↦ Set.Icc (-1 / 4 : ℝ) (1 / 4) := by rfl
 
 /-- Non-constant quadratic SOS polynomial certificate `R(x) = (1 / 9) (3 - x₀)^2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchQuadCert : MvPolynomial (Fin 1) ℝ :=
   C (1 / 9 : ℝ) * (C (3 : ℝ) - X 0) ^ 2
 
@@ -236,7 +244,7 @@ private lemma tendsto_staySafeDiffProb_bench :
 
 /-! ### Section 4 non-vacuity witnesses: continuous certificates -/
 
-/-- **Non-vacuity witness for Theorem 1 (`H = 1`) and repaired Corollary 2 (`H = ⊤`)**: on the
+/-- **Non-vacuity witness for Theorem 3 (`H = 1`) and repaired Corollary 4 (`H = ⊤`)**: on the
 1D stochastic linear system `x_{k+1} = (1 / 2) x_k - 1 / 4 + w_k` with symmetric two-atom noise,
 continuous time-varying certificates certify `3 / 8 ≤ reachAvoidProb` for both `H = 1` and
 `H = ⊤`. -/
@@ -349,7 +357,7 @@ theorem witness_timeVarying_continuous_certificates :
     rwa [heq] at htop
   exact ⟨R, α, β, γ, hcert1, hcertInf, hbound, hver, htop'⟩
 
-/-- **Non-vacuity witness for repaired Corollary 3 (`H = ⊤` on compact `Xs`)**: a continuous
+/-- **Non-vacuity witness for repaired Corollary 5 (`H = ⊤` on compact `Xs`)**: a continuous
 time-invariant certificate `R(x) = max 0 (min (1/2 + 2 x₀) (min (3/2) ((3 - x₀)/3)))` with
 `α = 1 / 2`, `β = 0`, `γ = 13 / 24` certifies `1 / 24 ≤ reachAvoidProb` on `Xs = [0, 3]`. -/
 theorem witness_timeInvariant_continuous_certificate :
@@ -517,8 +525,8 @@ private lemma isStrictlyMomentRelaxFeasible_benchSbar :
       simp [x₁, x₂]; norm_num
     nlinarith
 
-/-- **Unified non-vacuity witness for Section 5 (Theorem 2 / Remark 3, Corollary 4, Lemmas 1–2,
-and Theorem 3)**: on the compact invariant domain `X = [0, 4]` with compact `Xs = [0, 3]`,
+/-- **Unified non-vacuity witness for Section 5 (Theorem 6 / Remark 4, Corollary 7, Lemmas 8–9,
+and Theorem 10)**: on the compact invariant domain `X = [0, 4]` with compact `Xs = [0, 3]`,
 `Xr = [0, 1]`, `X₀ = [5 / 4, 11 / 8]`, `U = [-1 / 4, 1 / 4]`, non-constant quadratic SOS
 certificate `R(x) = (1 / 9) (3 - x₀)^2`, and admissible controller `P(x) = -1 / 4`:
 1. `R` satisfies `IsTimeVaryingSOSCertOn` for every `H ≥ 1` and certifies `1 / 16 ≤ P_reach(H)`.

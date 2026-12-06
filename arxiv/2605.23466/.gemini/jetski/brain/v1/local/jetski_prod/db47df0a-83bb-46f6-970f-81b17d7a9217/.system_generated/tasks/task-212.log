@@ -1,0 +1,105 @@
+✔ [37/72] Built Batteries.Tactic.Lint:c.o (199ms)
+✔ [42/72] Built Batteries.Tactic.Unreachable:c.o (233ms)
+✔ [43/72] Built Batteries.Lean.TagAttribute:c.o (210ms)
+✔ [48/72] Built Batteries.Util.LibraryNote:c.o (458ms)
+✔ [49/72] Built Batteries.Linter:c.o (132ms)
+✔ [50/72] Built Batteries.Tactic.Basic:c.o (132ms)
+✔ [53/72] Built Batteries.Classes.Order:c.o (121ms)
+✔ [54/72] Built Batteries.Lean.AttributeExtra:c.o (507ms)
+✔ [55/72] Built Batteries.Data.UInt:c.o (119ms)
+✔ [56/72] Built Batteries.Tactic.Lint.TypeClass:c.o (740ms)
+✔ [57/72] Built Batteries.CodeAction.Deprecated:c.o (861ms)
+✔ [58/72] Built Batteries.Tactic.Init:c.o (674ms)
+✔ [59/72] Built Batteries.Tactic.SeqFocus:c.o (640ms)
+✔ [60/72] Built Batteries.Tactic.Lint.Misc:c.o (969ms)
+✔ [61/72] Built Batteries.Linter.UnnecessarySeqFocus:c.o (918ms)
+✔ [62/72] Built Batteries.Linter.UnreachableTactic:c.o (1.1s)
+✔ [63/72] Built Batteries.Tactic.Lint.Basic:c.o (1.4s)
+✔ [64/72] Built Batteries.Data.Array.Basic:c.o (1.1s)
+✔ [65/72] Built Batteries.Tactic.Lint.Simp:c.o (2.0s)
+✔ [66/72] Built Batteries.Tactic.Alias:c.o (3.0s)
+✔ [67/72] Built Batteries.Tactic.Lint.Frontend:c.o (3.4s)
+✔ [68/72] Built runLinter (2.9s)
+✔ [70/72] Built Batteries.Util.ProofWanted:c.o (3.0s)
+✔ [71/72] Built runLinter:c.o (2.6s)
+✔ [72/72] Built runLinter:exe (1.9s)
+[«arxiv-2605-23466»/Papers_arxiv_2605_23466:default] Axiom audit: 17659 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.ModelTheory.Algebra.TameValuedField.0.PaperLib.FirstOrder.ValuedField.exists_valEmbedding_of_isTame_saturated.megatheoremAx, propext, _private.PaperLib.ModelTheory.Algebra.EquicharHenselianExistential.0.PaperLib.FirstOrder.ValuedField.realize_existential_of_henselian_equalChar.megatheoremAx]
+-- Found 6 errors in 9093 declarations (plus 8566 automatically generated ones) in «arxiv-2605-23466»/Papers_arxiv_2605_23466:default with 15 linters
+
+/- The `defsWithUnderscore` linter reports:
+FOUND definitions with an underscore in their name.
+This linter can be disabled with `@[nolint defsWithUnderscore]`. -/
+-- Papers.arxiv_2605_23466.Defs
+/work/paper/Papers/arxiv_2605_23466/Defs.lean:125:1: error: Papers.arxiv_2605_23466.tilt_valueGroupOrderIso The definition `Papers.arxiv_2605_23466.tilt_valueGroupOrderIso` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2605_23466/Defs.lean:146:1: error: Papers.arxiv_2605_23466.tilt_residueFieldEquiv The definition `Papers.arxiv_2605_23466.tilt_residueFieldEquiv` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2605_23466/Defs.lean:175:1: error: @Papers.arxiv_2605_23466.los_diagonal_elementaryEmbedding The definition `Papers.arxiv_2605_23466.los_diagonal_elementaryEmbedding` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+
+/- The `simpNF` linter reports:
+SOME SIMP LEMMAS ARE NOT IN SIMP-NORMAL FORM.
+Please change the lemma to make sure their left-hand sides are in simp normal form.
+To learn about simp normal forms, see
+https://leanprover-community.github.io/extras/simp.html#simp-normal-form
+and https://lean-lang.org/doc/reference/latest/The-Simplifier/Simp-Normal-Forms/.
+This linter can be disabled with `@[nolint simpNF]`. -/
+-- PaperLib.ModelTheory.Saturation.Frayne
+/paperlib/PaperLib/ModelTheory/Saturation/Frayne.lean:618:1: error: @TauCeti.Group.ultrapowerProdMulEquiv_apply Left-hand side simplifies from
+  (TauCeti.Group.ultrapowerProdMulEquiv U G H) (Quotient.mk' f)
+to
+  (TauCeti.Group.ultrapowerProdMulEquiv U G H) ↑f
+using
+  dsimp only [*, @Filter.Product.mk'_eq_coe]
+Try to change the left-hand side to the simplified term!
+/paperlib/PaperLib/ModelTheory/Saturation/Frayne.lean:623:1: error: @TauCeti.Group.ultrapowerProdMulEquiv_symm_apply Left-hand side simplifies from
+  (TauCeti.Group.ultrapowerProdMulEquiv U G H).symm (Quotient.mk' f, Quotient.mk' g)
+to
+  (TauCeti.Group.ultrapowerProdMulEquiv U G H).symm (↑f, ↑g)
+using
+  dsimp only [*, @Filter.Product.mk'_eq_coe]
+Try to change the left-hand side to the simplified term!
+
+/- The `unusedArguments` linter reports:
+UNUSED ARGUMENTS.
+This linter can be disabled with `@[nolint unusedArguments]`. -/
+-- Papers.arxiv_2605_23466.Defect
+/work/paper/Papers/arxiv_2605_23466/Defect.lean:44:1: error: @Papers.arxiv_2605_23466.exists_coarsening_of_isIndependentDefect 1 unused argument:
+  argument 12: [CharP (IsLocalRing.ResidueField ↥A) p]
+[«arxiv-2605-23466»/Papers_arxiv_2605_23466:default] Axiom audit: 17659 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.ModelTheory.Algebra.TameValuedField.0.PaperLib.FirstOrder.ValuedField.exists_valEmbedding_of_isTame_saturated.megatheoremAx, propext, _private.PaperLib.ModelTheory.Algebra.EquicharHenselianExistential.0.PaperLib.FirstOrder.ValuedField.realize_existential_of_henselian_equalChar.megatheoremAx]
+-- Found 6 errors in 9093 declarations (plus 8566 automatically generated ones) in «arxiv-2605-23466»/Papers_arxiv_2605_23466:default with 15 linters
+
+/- The `defsWithUnderscore` linter reports:
+FOUND definitions with an underscore in their name.
+This linter can be disabled with `@[nolint defsWithUnderscore]`. -/
+-- Papers.arxiv_2605_23466.Defs
+/work/paper/Papers/arxiv_2605_23466/Defs.lean:125:1: error: Papers.arxiv_2605_23466.tilt_valueGroupOrderIso The definition `Papers.arxiv_2605_23466.tilt_valueGroupOrderIso` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2605_23466/Defs.lean:146:1: error: Papers.arxiv_2605_23466.tilt_residueFieldEquiv The definition `Papers.arxiv_2605_23466.tilt_residueFieldEquiv` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2605_23466/Defs.lean:175:1: error: @Papers.arxiv_2605_23466.los_diagonal_elementaryEmbedding The definition `Papers.arxiv_2605_23466.los_diagonal_elementaryEmbedding` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+
+/- The `simpNF` linter reports:
+SOME SIMP LEMMAS ARE NOT IN SIMP-NORMAL FORM.
+Please change the lemma to make sure their left-hand sides are in simp normal form.
+To learn about simp normal forms, see
+https://leanprover-community.github.io/extras/simp.html#simp-normal-form
+and https://lean-lang.org/doc/reference/latest/The-Simplifier/Simp-Normal-Forms/.
+This linter can be disabled with `@[nolint simpNF]`. -/
+-- PaperLib.ModelTheory.Saturation.Frayne
+/paperlib/PaperLib/ModelTheory/Saturation/Frayne.lean:618:1: error: @TauCeti.Group.ultrapowerProdMulEquiv_apply Left-hand side simplifies from
+  (TauCeti.Group.ultrapowerProdMulEquiv U G H) (Quotient.mk' f)
+to
+  (TauCeti.Group.ultrapowerProdMulEquiv U G H) ↑f
+using
+  dsimp only [*, @Filter.Product.mk'_eq_coe]
+Try to change the left-hand side to the simplified term!
+/paperlib/PaperLib/ModelTheory/Saturation/Frayne.lean:623:1: error: @TauCeti.Group.ultrapowerProdMulEquiv_symm_apply Left-hand side simplifies from
+  (TauCeti.Group.ultrapowerProdMulEquiv U G H).symm (Quotient.mk' f, Quotient.mk' g)
+to
+  (TauCeti.Group.ultrapowerProdMulEquiv U G H).symm (↑f, ↑g)
+using
+  dsimp only [*, @Filter.Product.mk'_eq_coe]
+Try to change the left-hand side to the simplified term!
+
+/- The `unusedArguments` linter reports:
+UNUSED ARGUMENTS.
+This linter can be disabled with `@[nolint unusedArguments]`. -/
+-- Papers.arxiv_2605_23466.Defect
+/work/paper/Papers/arxiv_2605_23466/Defect.lean:44:1: error: @Papers.arxiv_2605_23466.exists_coarsening_of_isIndependentDefect 1 unused argument:
+  argument 12: [CharP (IsLocalRing.ResidueField ↥A) p]

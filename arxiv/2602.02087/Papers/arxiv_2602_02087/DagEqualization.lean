@@ -23,7 +23,7 @@ import Mathlib.Data.Fintype.Card
 # DAG Path-Length Equalization for `Swap-ComBCP`
 
 This module formalizes the György–Linder–Lugosi–Ottucsák DAG path-length equalization construction
-used in Section 6 and Appendix G.1 of Kontogiannis, Pollatos, Mertikopoulos, and Panageas,
+used in Section 6 and Appendix H.1 of Kontogiannis, Pollatos, Mertikopoulos, and Panageas,
 *Efficient Swap Regret Minimization in Combinatorial Bandits* (`arXiv:2602.02087v1`), under
 standard Lean axioms.
 
@@ -112,6 +112,7 @@ private theorem mem_allWalksUpTo {α : Type*} [DecidableEq α] {S : Finset α} :
 
 /-- Finite set of all `0`-to-`(V - 1)` directed paths in a topologically ordered DAG on `Fin V`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def dagPaths {V : ℕ} (hV : 2 ≤ V) (E : Finset (Fin V × Fin V)) :
     Finset (List (Fin V × Fin V)) := by
   classical
@@ -129,15 +130,33 @@ inductive EqualizedVertex (V K : ℕ) : Type
   | layered (v ℓ : ℕ) (hv1 : 1 ≤ v) (hv2 : v + 2 ≤ V) (hℓ1 : 1 ≤ ℓ) (hℓK : ℓ + 1 ≤ K)
       (hℓv : ℓ ≤ v)
   | wait (ℓ : ℕ) (hℓ1 : 1 ≤ ℓ) (hℓK : ℓ + 1 ≤ K)
-  deriving DecidableEq
+
+@[nolint defsWithUnderscore]
+instance instDecidableEqEqualizedVertex (V K : ℕ) : DecidableEq (EqualizedVertex V K)
+  | .src, .src => isTrue rfl
+  | .snk, .snk => isTrue rfl
+  | .layered v₁ ℓ₁ _ _ _ _ _, .layered v₂ ℓ₂ _ _ _ _ _ =>
+      if h : v₁ = v₂ ∧ ℓ₁ = ℓ₂ then isTrue (by cases h.1; cases h.2; rfl)
+      else isFalse fun heq ↦ by cases heq; exact h ⟨rfl, rfl⟩
+  | .wait ℓ₁ _ _, .wait ℓ₂ _ _ =>
+      if h : ℓ₁ = ℓ₂ then isTrue (by cases h; rfl)
+      else isFalse fun heq ↦ by cases heq; exact h rfl
+  | .src, .snk | .src, .layered _ _ _ _ _ _ _ | .src, .wait _ _ _
+  | .snk, .src | .snk, .layered _ _ _ _ _ _ _ | .snk, .wait _ _ _
+  | .layered _ _ _ _ _ _ _, .src | .layered _ _ _ _ _ _ _, .snk
+  | .layered _ _ _ _ _ _ _, .wait _ _ _
+  | .wait _ _ _, .src | .wait _ _ _, .snk
+  | .wait _ _ _, .layered _ _ _ _ _ _ _ => isFalse fun h ↦ by cases h
 
 /-- Layer index (`0` for `src`, `ℓ` for internal/wait nodes, `K` for `snk`) of an equalized
 vertex. -/
+@[nolint defsWithUnderscore]
 def equalizedVertexLayer {V : ℕ} (K : ℕ) : EqualizedVertex V K → ℕ
   | .src => 0
   | .snk => K
   | .layered _ ℓ _ _ _ _ _ | .wait ℓ _ _ => ℓ
 
+@[nolint defsWithUnderscore]
 instance instFintypeEqualizedVertex (V K : ℕ) : Fintype (EqualizedVertex V K) :=
   let srcs : Finset (EqualizedVertex V K) := {.src, .snk}
   let lays : Finset (EqualizedVertex V K) :=
@@ -232,6 +251,7 @@ private theorem equalizedVertex_ext_layer_orig {V K : ℕ} (hV : 2 ≤ V) (hK : 
 
 /-- Recovers the underlying original DAG edge `(u, v)` from an equalized-DAG edge, returning
 `none` on added zero-weight wait edges. -/
+@[nolint defsWithUnderscore]
 def origEdgeOfEqualized {V K : ℕ} (hV : 2 ≤ V)
     (e : EqualizedVertex V K × EqualizedVertex V K) : Option (Fin V × Fin V) :=
   if origVertex hV e.1 < origVertex hV e.2 then some (origVertex hV e.1, origVertex hV e.2)
@@ -239,12 +259,14 @@ def origEdgeOfEqualized {V K : ℕ} (hV : 2 ≤ V)
 
 /-- Boolean predicate recognizing the added zero-weight wait-chain edges
 (`wait ℓ → wait (ℓ + 1)` and `wait (K - 1) → snk`). -/
+@[nolint defsWithUnderscore]
 def isEqualizedWaitEdgeB (V K : ℕ) : EqualizedVertex V K × EqualizedVertex V K → Bool
   | (.wait ℓ _ _, .wait ℓ' _ _) => decide (ℓ' = ℓ + 1)
   | (.wait ℓ _ _, .snk) => decide (ℓ + 1 = K)
   | _ => false
 
 /-- Finset of added zero-weight wait edges in the equalized DAG. -/
+@[nolint defsWithUnderscore]
 def equalizedWaitEdges (V K : ℕ) : Finset (EqualizedVertex V K × EqualizedVertex V K) :=
   Finset.univ.filter fun e ↦ isEqualizedWaitEdgeB V K e = true
 
@@ -291,6 +313,7 @@ theorem card_equalizedWaitEdges_le {V K : ℕ} (hV : 3 ≤ V) (hK : 2 ≤ K) :
   rw [Nat.mul_comm]; omega
 
 /-- Edge set of the length-equalized DAG of target path length `K`. -/
+@[nolint defsWithUnderscore]
 def equalizedEdges {V : ℕ} (hV : 2 ≤ V) (K : ℕ) (E : Finset (Fin V × Fin V)) :
     Finset (EqualizedVertex V K × EqualizedVertex V K) :=
   Finset.univ.filter fun e ↦
@@ -299,6 +322,7 @@ def equalizedEdges {V : ℕ} (hV : 2 ≤ V) (K : ℕ) (E : Finset (Fin V × Fin 
         (origVertex hV e.1 ≠ ⟨V - 1, by omega⟩ ∧ (origVertex hV e.1, origVertex hV e.2) ∈ E))
 
 /-- Edge weight induced on the equalized DAG: original edges retain `w`, wait edges get `0`. -/
+@[nolint defsWithUnderscore]
 def equalizedEdgeWeight {V K : ℕ} (hV : 2 ≤ V) (w : Fin V × Fin V → ℝ)
     (e : EqualizedVertex V K × EqualizedVertex V K) : ℝ :=
   match origEdgeOfEqualized hV e with | some orig => w orig | none => 0
@@ -315,6 +339,7 @@ theorem equalizedEdgeWeight_wait {V K : ℕ} (hV : 2 ≤ V) (w : Fin V × Fin V 
   have h := origVertex_wait_edge hV he; simp [equalizedEdgeWeight, origEdgeOfEqualized, h.1, h.2]
 
 /-- Finset of all `src`-to-`snk` paths in the equalized DAG. -/
+@[nolint defsWithUnderscore]
 noncomputable def equalizedPaths {V : ℕ} (hV : 2 ≤ V) (K : ℕ) (E : Finset (Fin V × Fin V)) :
     Finset (List (EqualizedVertex V K × EqualizedVertex V K)) := by
   classical exact (allWalksUpTo (equalizedEdges hV K E) K).filter fun q ↦
@@ -573,6 +598,7 @@ private theorem fromEqualizedWalk_inj {V K : ℕ} (hV : 2 ≤ V) (hK : 1 ≤ K)
 
 /-- Explicit weight-preserving bijection between `0`-to-`(V - 1)` paths in the original DAG `E`
 and `src`-to-`snk` paths (all of length `K`) in the equalized DAG. -/
+@[nolint defsWithUnderscore]
 noncomputable def dagToEqualizedPathEquiv {V K : ℕ} (hV : 2 ≤ V) (hK : 2 ≤ K)
     {E : Finset (Fin V × Fin V)} (hDAG : ∀ e ∈ E, e.1 < e.2)
     (hmax : ∀ p ∈ dagPaths hV E, p.length ≤ K) : dagPaths hV E ≃ equalizedPaths hV K E where
@@ -595,6 +621,7 @@ noncomputable def dagToEqualizedPathEquiv {V K : ℕ} (hV : 2 ≤ V) (hK : 2 ≤
 
 /-- Binary edge-incidence vector in `ℝ^d` of a path `q` in the equalized DAG under
 `eEquiv : Fin d ≃ equalizedEdges hV K E`. -/
+@[nolint defsWithUnderscore]
 def equalizedPathVector {V K d : ℕ} {hV : 2 ≤ V} {E : Finset (Fin V × Fin V)}
     (eEquiv : Fin d ≃ equalizedEdges hV K E)
     (q : List (EqualizedVertex V K × EqualizedVertex V K)) (i : Fin d) : ℝ :=
@@ -611,6 +638,7 @@ theorem equalizedPathVector_def {V K d : ℕ} {hV : 2 ≤ V} {E : Finset (Fin V 
   unfold equalizedPathVector; rfl
 
 /-- Combinatorial action set of `src`-to-`snk` path incidence vectors in the equalized DAG. -/
+@[nolint defsWithUnderscore]
 noncomputable def equalizedPathActions {V K d : ℕ} (hV : 2 ≤ V) (E : Finset (Fin V × Fin V))
     (eEquiv : Fin d ≃ equalizedEdges hV K E) : Finset (Fin d → ℝ) := by
   classical exact (equalizedPaths hV K E).image (equalizedPathVector eEquiv)
@@ -845,6 +873,7 @@ end
 
 /-- Linear maximization oracle on `equalizedPathActions hV E eEquiv` via backward dynamic
 programming over layers `0..K` in the equalized DAG (`appendix.tex:1014`). -/
+@[nolint defsWithUnderscore]
 noncomputable def equalizedPathLinearMaxOracle {V K d : ℕ} (hV : 2 ≤ V)
     (E : Finset (Fin V × Fin V)) (eEquiv : Fin d ≃ equalizedEdges hV K E)
     (hne : (equalizedPaths hV K E).Nonempty) :

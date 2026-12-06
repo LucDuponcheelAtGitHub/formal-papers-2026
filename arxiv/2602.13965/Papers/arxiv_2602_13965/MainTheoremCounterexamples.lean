@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 This module provides compiling counterexamples and sharpness witnesses on `EuclideanSpace ℝ (Fin n)`
 for Tien-Son Pham, *"The local minimality of differentiable functions"*, `arXiv:2602.13965v1`,
-Section 3 (`\label{BD31}`, and Remark 3.3(i)).
+Section 3 (Lemma 3.1, Theorem 3.2, and Remark 3.3(i)).
 
 ## Main declarations
 
@@ -40,9 +40,9 @@ Section 3 (`\label{BD31}`, and Remark 3.3(i)).
 
 ## Source correspondence
 
-- Section 3 (lines 190–192, Lemma 3.1 `\label{BD31}`):
+- Section 3 (lines 190–192, Lemma 3.1):
   `exists_counterexample_taylorPolyReduced_bounds`.
-- Section 3, Theorem 3.2 (`\label{DL1}`, lines 219–299):
+- Section 3, Theorem 3.2 (lines 219–299):
   `exists_counterexample_mainTheorem_item3`, `exists_counterexample_mainTheorem_r_eq_one`.
 - Section 3, Remark 3.3(i) (lines 430–432):
   `exists_not_localMin_hasMixed_not_hasGradient`.
@@ -52,14 +52,14 @@ Section 3 (`\label{BD31}`, and Remark 3.3(i)).
 - **Lines 190–192 (`arXiv:2602.13965v1`)**: Omitting the `j = 0` term `g(z)` from `T^r g(z)` admits
   nonzero constants into `F_r^Σ(x̄)`, violating Lemma 3.1
   (`exists_counterexample_taylorPolyReduced_bounds`).
-- **Theorem 3.2 (`\label{DL1}`, lines 219–299, `arXiv:2602.13965v1`)**:
+- **Theorem 3.2 (lines 219–299, `arXiv:2602.13965v1`)**:
   1. For general locally closed `Σ` and `r ≥ 2`, item (iii) is strictly stronger than (i), (ii),
      (iv), and (v) (`exists_counterexample_mainTheorem_item3`).
   2. At `r = 1`, `dist(x, Σ)^{r-1} = 1` on `Σ` while `∇f(x̄) = 0`, so (iii) and (v) fail whenever
      `x̄ ∈ Σ` (`exists_counterexample_mainTheorem_r_eq_one`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Asymptotics Metric
 open scoped Topology NNReal ContDiff InnerProductSpace Pointwise Gradient
@@ -368,13 +368,30 @@ satisfying `HasMixedLojasiewicz` and `HasHornLojasiewicz` around `0` without `Is
 without `HasGradientLojasiewicz`. -/
 theorem exists_not_localMin_hasMixed_not_hasGradient (r : ℕ) (hr : 2 ≤ r) :
     ∃ (f : EuclideanSpace ℝ (Fin 1) → ℝ) («Σ» : Set (EuclideanSpace ℝ (Fin 1))),
-      ContDiff ℝ ∞ f ∧ IsClosed «Σ» ∧ ¬ IsLocalMin f 0 ∧ HasMixedLojasiewicz «Σ» r f 0 ∧
+      ContDiff ℝ ∞ f ∧ IsClosed «Σ» ∧ IsLocallyClosedAt «Σ» 0 ∧
+      {x ∈ (Set.univ : Set (EuclideanSpace ℝ (Fin 1))) | gradient f x = 0} ⊆ «Σ» ∧
+      ¬ IsLocalMin f 0 ∧ HasMixedLojasiewicz «Σ» r f 0 ∧
       HasHornLojasiewicz «Σ» r f 0 ∧ ¬ HasGradientLojasiewicz «Σ» r f 0 := by
   let f₀ : EuclideanSpace ℝ (Fin 1) → ℝ := fun x ↦ (x 0) ^ (2 * r)
   let f : EuclideanSpace ℝ (Fin 1) → ℝ := -f₀
   let S := harmonicSetFin1
   have hf_cd : ContDiff ℝ ∞ f :=
     ((contDiff_id.pow (2 * r)).comp (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).contDiff).neg
+  have hcrit : {x ∈ (Set.univ : Set (EuclideanSpace ℝ (Fin 1))) | gradient f x = 0} ⊆ S := by
+    rintro x ⟨_, hx_grad⟩
+    have hx_norm0 : ‖gradient f₀ x‖ = 0 := by
+      have h := congrArg norm hx_grad
+      rw [norm_gradient_eq_norm_fderiv, fderiv_neg, norm_neg,
+        ← norm_gradient_eq_norm_fderiv] at h
+      simpa using h
+    have hx_grad0 := norm_eq_zero.1 hx_norm0
+    rw [(hasGradientAt_pow_coord0 (2 * r) x).gradient] at hx_grad0
+    have hx0 := congrArg (fun v : EuclideanSpace ℝ (Fin 1) ↦ v 0) hx_grad0
+    simp only [vec1_apply, PiLp.zero_apply, mul_eq_zero] at hx0
+    have h2r_ne : ((2 * r : ℕ) : ℝ) ≠ 0 := by positivity
+    have hx_coord0 : x 0 = 0 := eq_zero_of_pow_eq_zero (hx0.resolve_left h2r_ne)
+    rw [show x = 0 by ext i; fin_cases i; exact hx_coord0]
+    exact zero_mem_harmonicSetFin1
   have hmix : HasMixedLojasiewicz S r f 0 := by
     refine ⟨(1 / 2 : ℝ) ^ r, by positivity, 1, one_pos, fun x hx ↦ ?_⟩
     have hx_norm : ‖x‖ ≤ 1 := by simpa [Metric.mem_closedBall, dist_zero_right] using hx
@@ -392,7 +409,9 @@ theorem exists_not_localMin_hasMixed_not_hasGradient (r : ℕ) (hr : 2 ≤ r) :
             mul_le_mul_of_nonneg_left hpow (by positivity)
         _ = (x 0) ^ (2 * r) := by rw [← mul_assoc, ← mul_pow]; norm_num
     linarith [mul_nonneg (Metric.infDist_nonneg (x := x) (s := S)) (norm_nonneg (gradient f x))]
-  refine ⟨f, S, hf_cd, isClosed_harmonicSetFin1, ?_, hmix, hmix.hasHornLojasiewicz hr, ?_⟩
+  refine ⟨f, S, hf_cd, isClosed_harmonicSetFin1,
+    IsLocallyClosedAt.of_isClosed isClosed_harmonicSetFin1 0, hcrit, ?_, hmix,
+    hmix.hasHornLojasiewicz hr, ?_⟩
   · intro hmin_neg
     obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1 hmin_neg
     have hle : f 0 ≤ f (vec1 (δ / 2)) :=

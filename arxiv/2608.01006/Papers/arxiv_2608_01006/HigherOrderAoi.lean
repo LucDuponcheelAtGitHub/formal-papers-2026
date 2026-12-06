@@ -13,7 +13,9 @@ module
 
 public import Papers.arxiv_2608_01006.AgeDispersion
 
+import PaperLib.Dynamics.Birkhoff.BochnerErgodic
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Probability.Independence.Integration
 
@@ -21,7 +23,7 @@ import Mathlib.Probability.Independence.Integration
 # Higher-Order Age Dispersion and Higher-Order AoI
 
 This module formalizes Section III of arXiv:2608.01006 (v1), building on
-`Papers.«arxiv-2608.01006».AgeDispersion`:
+`Papers.arxiv_2608_01006.AgeDispersion`:
 
 - **Higher-order age dispersion**: $k$-th order age dispersion
   $D^{(k)}(\tau) = t_{N(\tau)} - t_{N(\tau)-k}$, prior age dispersion
@@ -54,10 +56,10 @@ This module formalizes Section III of arXiv:2608.01006 (v1), building on
 
 ## Source correspondence
 
-Corresponds to `Age_Dispersion.tex` (Section III, Figure 3):
-`\label{K-oointr}`, `\label{Dk-telescoping}`, `\label{K-oointr-v2}`, `\label{K-oointr-sum}`,
-`\label{eqn:Qij-XY}`, `\label{K-oointr2}`, `\label{k-oointr02}`, `\label{lemma3}`,
-Remark 2 (line 439), `\label{hiorderdispersion}`.
+Corresponds to `Age_Dispersion.tex` (Section III, lines 322–484, Figure 3):
+Eqs. (11)–(20) (`Age_Dispersion.tex:329-389`), Definition 1 (`Age_Dispersion.tex:424`),
+Lemma 1 (`Age_Dispersion.tex:429`), Remark 2 (`Age_Dispersion.tex:439`), and
+Eq. (23) (`Age_Dispersion.tex:476`).
 
 ## Formalization notes
 
@@ -74,6 +76,7 @@ namespace Papers.arxiv_2608_01006
 /-! ### Section III: $k$-th Order Age Dispersion and Prior Age Dispersions -/
 
 /-- The $k$-th order age dispersion $D^{(k)}(\tau) = t_{N(\tau)} - t_{N(\tau)-k}$ at time $\tau$. -/
+@[nolint defsWithUnderscore]
 noncomputable def kthAgeDispersion (t t' : ℕ → ℝ) (k : ℕ) (τ : ℝ) : ℝ :=
   t (mostRecentIndex t' τ) - t (mostRecentIndex t' τ - k)
 
@@ -100,6 +103,7 @@ theorem kthAgeDispersion_nonneg {t t' : ℕ → ℝ} (ht : Monotone t) (k : ℕ)
 /-- The finite-horizon time-average $k$-th order age dispersion
 $\overline{D}_n^{(k)} = \frac{1}{t'_n - t'_{k+1}}
 \int_{t'_{k+1}}^{t'_n} D^{(k)}(\tau)\,\mathrm{d}\tau$. -/
+@[nolint defsWithUnderscore]
 noncomputable def timeAvgKthAgeDispersion (t t' : ℕ → ℝ) (k n : ℕ) : ℝ :=
   (1 / (t' n - t' (k + 1))) * ∫ τ in t' (k + 1)..t' n, kthAgeDispersion t t' k τ
 
@@ -116,6 +120,7 @@ theorem timeAvgKthAgeDispersion_one (t t' : ℕ → ℝ) (n : ℕ) :
   simp only [Nat.reduceAdd, kthAgeDispersion_one]
 
 /-- The $j$-th prior age dispersion $D_j(\tau) = t_{N(\tau)-j+1} - t_{N(\tau)-j}$ at time $\tau$. -/
+@[nolint defsWithUnderscore]
 noncomputable def priorAgeDispersion (t t' : ℕ → ℝ) (j : ℕ) (τ : ℝ) : ℝ :=
   t (mostRecentIndex t' τ - j + 1) - t (mostRecentIndex t' τ - j)
 
@@ -131,6 +136,7 @@ theorem priorAgeDispersion_one {t t' : ℕ → ℝ} {τ : ℝ} (h : 1 ≤ mostRe
 
 /-- The parallelogram area $Q_i^j = \int_{t'_i}^{t'_{i+1}} D_j(\tau)\,\mathrm{d}\tau$ over
 $(t'_i, t'_{i+1})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def priorParallelogramArea (t t' : ℕ → ℝ) (i j : ℕ) : ℝ :=
   ∫ τ in t' i..t' (i + 1), priorAgeDispersion t t' j τ
 
@@ -293,6 +299,7 @@ theorem timeAvgKthAgeDispersion_eq_sum_mul_div_sum (t : ℕ → ℝ) {t' : ℕ �
 
 /-- The stationary ensemble average $k$-th order age dispersion
 $\overline{D}^{(k)} = \mathbb{E}[Y_{i+1} \sum_{j=1}^k X_{i-j+1}] / \mathbb{E}[Y_{i+1}]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def avgKthAgeDispersion {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (X Y : ℕ → Ω → ℝ) (k i : ℕ) : ℝ :=
   (∫ ω, Y (i + 1) ω * (∑ j ∈ Finset.Icc 1 k, X (i - j + 1) ω) ∂P) / (∫ ω, Y (i + 1) ω ∂P)
@@ -385,6 +392,7 @@ theorem ae_tendsto_timeAvgKthAgeDispersion_of_ergodic {Ω : Type*} [MeasurableSp
 
 /-- The $k$-th order Age of Information (AoI) process
 $\Delta^{(k)}(\tau) = \tau - t_{N(\tau)-(k-1)}$ at time $\tau$. -/
+@[nolint defsWithUnderscore]
 noncomputable def kthAoiProcess (t t' : ℕ → ℝ) (k : ℕ) (τ : ℝ) : ℝ :=
   τ - t (mostRecentIndex t' τ - (k - 1))
 
@@ -465,6 +473,7 @@ theorem integral_aoiProcess_eq (t : ℕ → ℝ) {t' : ℕ → ℝ} (ht' : Stric
   ring
 
 /-- The finite-horizon time-average AoI over $(t'_k, t'_n)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def timeAvgAoiFrom (t t' : ℕ → ℝ) (k n : ℕ) : ℝ :=
   (1 / (t' n - t' k)) * ∫ τ in t' k..t' n, aoiProcess t t' τ
 
@@ -492,6 +501,7 @@ theorem timeAvgAoiFrom_eq_sum_div (t : ℕ → ℝ) {t' : ℕ → ℝ} (ht' : St
   exact Finset.sum_congr rfl fun i _ ↦ integral_aoiProcess_eq t ht' i
 
 /-- The finite-horizon time-average $k$-th order AoI over $(t'_k, t'_n)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def timeAvgKthAoi (t t' : ℕ → ℝ) (k n : ℕ) : ℝ :=
   (1 / (t' n - t' k)) * ∫ τ in t' k..t' n, kthAoiProcess t t' k τ
 
@@ -516,6 +526,7 @@ theorem timeAvgKthAoi_eq_timeAvgAoiFrom_add_timeAvgKthAgeDispersion (t : ℕ →
 
 /-- The stationary ensemble average AoI
 $\Delta = \mathbb{E}[T_i Y_{i+1} + Y_{i+1}^2 / 2] / \mathbb{E}[Y_{i+1}]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def avgAoi {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (T Y : ℕ → Ω → ℝ) (i : ℕ) : ℝ :=
   (∫ ω, (T i ω * Y (i + 1) ω + Y (i + 1) ω ^ 2 / 2) ∂P) / (∫ ω, Y (i + 1) ω ∂P)
@@ -529,6 +540,7 @@ theorem avgAoi_def {Ω : Type*} [MeasurableSpace Ω]
 /-- The stationary ensemble average $k$-th order AoI
 $\Delta^{(k)} = \mathbb{E}[T_i Y_{i+1} + Y_{i+1}^2 / 2 + Y_{i+1} \sum_{j=1}^{k-1} X_{i-j+1}] /
 \mathbb{E}[Y_{i+1}]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def avgKthAoi {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (T X Y : ℕ → Ω → ℝ) (k i : ℕ) : ℝ :=
   (∫ ω, (T i ω * Y (i + 1) ω + Y (i + 1) ω ^ 2 / 2 +
@@ -705,26 +717,27 @@ theorem integral_mul_sum_eq_mul_integral_sum {Ω : Type*} [MeasurableSpace Ω]
 $\overline{D}^{(k-1)} = (\mathbb{E}[Y_{i+1}] \mathbb{E}[\sum_{j=1}^{k-1} X_{i-j+1}]) /
 \mathbb{E}[Y_{i+1}]$. -/
 theorem avgKthAgeDispersion_eq_mul_integral_sum_div {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {X Y : ℕ → Ω → ℝ} {k i : ℕ}
+    {P : Measure Ω} {X Y : ℕ → Ω → ℝ} {k i : ℕ} (hk : 1 ≤ k) (hik : k - 1 ≤ i)
     (hY : Integrable (Y (i + 1)) P)
     (hX : ∀ j ∈ Finset.Icc 1 (k - 1), Integrable (X (i - j + 1)) P)
     (hind : ∀ j ∈ Finset.Icc 1 (k - 1), IndepFun (Y (i + 1)) (X (i - j + 1)) P) :
     avgKthAgeDispersion P X Y (k - 1) i =
       ((∫ ω, Y (i + 1) ω ∂P) * ∫ ω, (∑ j ∈ Finset.Icc 1 (k - 1), X (i - j + 1) ω) ∂P) /
         (∫ ω, Y (i + 1) ω ∂P) := by
+  have _ := hk; have _ := hik
   rw [avgKthAgeDispersion_def, integral_mul_sum_eq_mul_integral_sum hY hX hind]
 
 /-- When $Y_{i+1}$ is independent of $X_{i-j+1}$ ($1 \le j \le k - 1$) and
 $\mathbb{E}[Y_{i+1}] \ne 0$, $\overline{D}^{(k-1)} = \sum_{j=1}^{k-1} \mathbb{E}[X_{i-j+1}]$. -/
 theorem avgKthAgeDispersion_eq_sum_integral_of_indepFun {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {X Y : ℕ → Ω → ℝ} {k i : ℕ}
+    {P : Measure Ω} {X Y : ℕ → Ω → ℝ} {k i : ℕ} (hk : 1 ≤ k) (hik : k - 1 ≤ i)
     (hY : Integrable (Y (i + 1)) P)
     (hX : ∀ j ∈ Finset.Icc 1 (k - 1), Integrable (X (i - j + 1)) P)
     (hind : ∀ j ∈ Finset.Icc 1 (k - 1), IndepFun (Y (i + 1)) (X (i - j + 1)) P)
     (hY_ne : ∫ ω, Y (i + 1) ω ∂P ≠ 0) :
     avgKthAgeDispersion P X Y (k - 1) i =
       ∑ j ∈ Finset.Icc 1 (k - 1), ∫ ω, X (i - j + 1) ω ∂P := by
-  rw [avgKthAgeDispersion_eq_mul_integral_sum_div hY hX hind,
+  rw [avgKthAgeDispersion_eq_mul_integral_sum_div hk hik hY hX hind,
     mul_div_cancel_left₀ _ hY_ne, integral_finset_sum' (Finset.Icc 1 (k - 1)) hX]
 
 /-- Under $X_m = Y_m + T_{m-1} - T_m$ and $\mathbb{E}[T_{m-1}] = \mathbb{E}[T_m]$,
@@ -740,9 +753,10 @@ theorem integral_interarrival_eq_integral_interdeparture {Ω : Type*} [Measurabl
   rw [integral_congr_ae (Eventually.of_forall hX_decomp),
     integral_sub hsum hTcurr, integral_add hYm hTprev, hT_mean, add_sub_cancel_right]
 
-/-- In a stationary bufferless system, $\overline{D}^{(k-1)} = (k - 1)\mathbb{E}[Y]$. -/
+/-- In a stationary bufferless system ($k \ge 1$, $k - 1 \le i$),
+$\overline{D}^{(k-1)} = (k - 1)\mathbb{E}[Y]$. -/
 theorem avgKthAgeDispersion_eq_sub_one_mul_integral {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {X Y T : ℕ → Ω → ℝ} {k i : ℕ}
+    {P : Measure Ω} {X Y T : ℕ → Ω → ℝ} {k i : ℕ} (hk : 1 ≤ k) (hik : k - 1 ≤ i)
     (hY : Integrable (Y (i + 1)) P)
     (hind : ∀ j ∈ Finset.Icc 1 (k - 1), IndepFun (Y (i + 1)) (X (i - j + 1)) P)
     (hX_decomp : ∀ j ∈ Finset.Icc 1 (k - 1), ∀ ω,
@@ -755,21 +769,22 @@ theorem avgKthAgeDispersion_eq_sub_one_mul_integral {Ω : Type*} [MeasurableSpac
     (hY_mean : ∀ j ∈ Finset.Icc 1 (k - 1),
       ∫ ω, Y (i - j + 1) ω ∂P = ∫ ω, Y (i + 1) ω ∂P)
     (hY_ne : ∫ ω, Y (i + 1) ω ∂P ≠ 0) :
-    avgKthAgeDispersion P X Y (k - 1) i = ((k - 1 : ℕ) : ℝ) * ∫ ω, Y (i + 1) ω ∂P := by
+    avgKthAgeDispersion P X Y (k - 1) i = ((k : ℝ) - 1) * ∫ ω, Y (i + 1) ω ∂P := by
   have hX_int : ∀ j ∈ Finset.Icc 1 (k - 1), Integrable (X (i - j + 1)) P := fun j hj ↦ by
     rw [show X (i - j + 1) = fun ω ↦ (Y (i - j + 1) ω + T (i - j + 1 - 1) ω) - T (i - j + 1) ω
       from funext (hX_decomp j hj)]
     exact ((hYm j hj).add (hTprev j hj)).sub (hTcurr j hj)
-  rw [avgKthAgeDispersion_eq_sum_integral_of_indepFun hY hX_int hind hY_ne,
+  rw [avgKthAgeDispersion_eq_sum_integral_of_indepFun hk hik hY hX_int hind hY_ne,
     Finset.sum_congr rfl fun j hj ↦ by
       rw [integral_interarrival_eq_integral_interdeparture (hX_decomp j hj)
         (hYm j hj) (hTprev j hj) (hTcurr j hj) (hT_mean j hj), hY_mean j hj],
-    Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
+    Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul,
+    Nat.cast_sub hk, Nat.cast_one]
 
-/-- In a stationary bufferless status update system,
+/-- In a stationary bufferless status update system ($k \ge 1$, $k - 1 \le i$),
 $\Delta^{(k)} = \Delta + (k - 1)\mathbb{E}[Y_{i+1}]$. -/
 theorem avgKthAoi_eq_avgAoi_add_sub_one_mul_integral {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {T X Y : ℕ → Ω → ℝ} {k i : ℕ}
+    {P : Measure Ω} {T X Y : ℕ → Ω → ℝ} {k i : ℕ} (hk : 1 ≤ k) (hik : k - 1 ≤ i)
     (hAoi : Integrable (fun ω ↦ T i ω * Y (i + 1) ω + Y (i + 1) ω ^ 2 / 2) P)
     (hY : Integrable (Y (i + 1)) P)
     (hind : ∀ j ∈ Finset.Icc 1 (k - 1), IndepFun (Y (i + 1)) (X (i - j + 1)) P)
@@ -784,10 +799,10 @@ theorem avgKthAoi_eq_avgAoi_add_sub_one_mul_integral {Ω : Type*} [MeasurableSpa
       ∫ ω, Y (i - j + 1) ω ∂P = ∫ ω, Y (i + 1) ω ∂P)
     (hY_ne : ∫ ω, Y (i + 1) ω ∂P ≠ 0) :
     avgKthAoi P T X Y k i =
-      avgAoi P T Y i + ((k - 1 : ℕ) : ℝ) * ∫ ω, Y (i + 1) ω ∂P := by
+      avgAoi P T Y i + ((k : ℝ) - 1) * ∫ ω, Y (i + 1) ω ∂P := by
   rw [avgKthAoi_eq_avgAoi_add_avgKthAgeDispersion hAoi
       (integrable_mul_sum_of_decomp hY hind hX_decomp hYm hTprev hTcurr),
-    avgKthAgeDispersion_eq_sub_one_mul_integral hY hind hX_decomp hYm hTprev hTcurr hT_mean
-      hY_mean hY_ne]
+    avgKthAgeDispersion_eq_sub_one_mul_integral hk hik hY hind hX_decomp hYm hTprev hTcurr
+      hT_mean hY_mean hY_ne]
 
 end Papers.arxiv_2608_01006

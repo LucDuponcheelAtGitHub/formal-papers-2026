@@ -18,25 +18,24 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 /-!
 # Positivity-Preserving Low-Rank Correction on $K$ and $L$ (`PP-KL`)
 
-Formalizes Section 3 (`\label{sec:PPKL}`) of Kormann, Nazarov, and Wen (`arXiv:2606.31662v1`):
+Formalizes Section 3 of Kormann, Nazarov, and Wen (`arXiv:2606.31662v1`):
 
-1. **Positivity-preserving correction problems (`\label{eq:K_pp}`, `\label{eq:OP}`,
-   `\label{eq:OP_L}`)**: additive perturbations $\mathbf{K} = \widetilde{\mathbf{K}} +
-   \delta\mathbf{K}$ (and symmetrically $\mathbf{L} = \widetilde{\mathbf{L}} + \delta\mathbf{L}$)
-   minimizing $\|\delta\mathbf{K}\|_F$ subject to $-\delta\mathbf{K}\mathbf{V}^\top \preceq
-   \widetilde{\mathbf{K}}\mathbf{V}^\top$, with transpose duality between the $\mathbf{K}$- and
-   $\mathbf{L}$-problems.
-2. **Error control bound (`\label{eq:err_control}`)**: triangle and submultiplicative Frobenius
-   norm estimates $\|\mathbf{F} - \mathbf{F}_a\|_F \le \|\widetilde{\mathbf{F}} - \mathbf{F}_a\|_F
-   + \|\delta\mathbf{K}\|_F \|\mathbf{V}\|_F$, sharpened to
+1. **Positivity-preserving correction problems (Eqs. (3.1), (3.3), (3.5))**: additive
+   perturbations $\mathbf{K} = \widetilde{\mathbf{K}} + \delta\mathbf{K}$ (and symmetrically
+   $\mathbf{L} = \widetilde{\mathbf{L}} + \delta\mathbf{L}$) minimizing $\|\delta\mathbf{K}\|_F$
+   subject to $-\delta\mathbf{K}\mathbf{V}^\top \preceq \widetilde{\mathbf{K}}\mathbf{V}^\top$,
+   with transpose duality between the $\mathbf{K}$- and $\mathbf{L}$-problems.
+2. **Error control bound (Eq. (3.2))**: triangle and submultiplicative Frobenius norm estimates
+   $\|\mathbf{F} - \mathbf{F}_a\|_F \le \|\widetilde{\mathbf{F}} - \mathbf{F}_a\|_F +
+   \|\delta\mathbf{K}\|_F \|\mathbf{V}\|_F$, sharpened to
    $\|\widetilde{\mathbf{F}} - \mathbf{F}_a\|_F + \|\delta\mathbf{K}\|_F$ when
    $\mathbf{V}^\top\mathbf{V} = \mathbf{I}_r$.
-3. **Proposition 1 (Row Separability, `\label{eq:SOPi}`)**: exact equivalence between the matrix
-   Frobenius optimization problem \eqref{eq:OP} and the $N_x$ independent vector quadratic programs
+3. **Proposition 3.1 (Row Separability, Eq. (3.4))**: exact equivalence between the matrix
+   Frobenius optimization problem (Eq. (3.3)) and the $N_x$ independent vector quadratic programs
    `Optimization.IsQPPrimalOpt (2 • 1) 0 (-V) ((K_tilde * Vᵀ) i) (δK i)`, plus optimality of
    $\delta\mathbf{K}_i = \mathbf{0}$ on already-nonnegative rows.
-4. **KKT conditions, Proposition 2 (Active-Set Sparsity), and closed-form primal-dual solution
-   (`\label{eq:CFPD}`)**: KKT stationarity
+4. **KKT conditions, Proposition 3.2 (Active-Set Sparsity), and closed-form primal-dual solution
+   (Eq. (3.7))**: KKT stationarity
    $\mathbf{x}^\star = -\frac{1}{2}\mathbf{A}^\top \boldsymbol{\lambda}$, span inclusion in the
    strictly active constraint rows, the non-degenerate active-set bound $|\mathcal{S}_+| \le r$,
    and exact primal-dual optimality of
@@ -45,52 +44,51 @@ Formalizes Section 3 (`\label{sec:PPKL}`) of Kormann, Nazarov, and Wen (`arXiv:2
    $\delta\mathbf{K}^\star = -\frac{1}{2}\mathbf{A}_{\mathcal{S}}^\top\boldsymbol{\mu}^\star =
      \mathbf{A}_{\mathcal{S}}^\top(\mathbf{A}_{\mathcal{S}}\mathbf{A}_{\mathcal{S}}^\top)^{-1}
      \mathbf{y}_{\mathcal{S}}$ (see `README.md#formalization-notes` regarding the sign in
-     `\label{eq:CFPD}`).
-5. **Algorithm 2 (`\label{alg:PPKL_correction}`) structure preservation**: positivity and
-   column-orthonormality invariance under `PP-KL` with QR re-orthogonalization.
+     Eq. (3.7)).
+5. **Algorithm 2 structure preservation**: positivity and column-orthonormality invariance under
+   `PP-KL` with QR re-orthogonalization.
 
 ## Main declarations
 
-- `Papers.«arxiv-2606.31662».IsPositivityKLFeasible`,
-  `Papers.«arxiv-2606.31662».isPositivityKLFeasible_iff_entrywiseNonneg`,
-  `Papers.«arxiv-2606.31662».IsPositivityKLOpt`,
-  `Papers.«arxiv-2606.31662».IsPositivityLFeasible`,
-  `Papers.«arxiv-2606.31662».IsPositivityLOpt`,
-  `Papers.«arxiv-2606.31662».isPositivityKLOpt_iff_isPositivityLOpt`.
-- `Papers.«arxiv-2606.31662».positivityKL_error_bound`,
-  `Papers.«arxiv-2606.31662».positivityKL_error_bound_orthonormal`.
-- `Papers.«arxiv-2606.31662».klRowSubproblemFeasible_iff`,
-  `Papers.«arxiv-2606.31662».qpObj_two_eye_eq_norm_sq`,
-  `Papers.«arxiv-2606.31662».frobeniusNorm_sq_eq_sum_qpObj`,
-  `Papers.«arxiv-2606.31662».rowSeparability_opt_iff`,
-  `Papers.«arxiv-2606.31662».rowSeparability_zero_row_opt`.
-- `Papers.«arxiv-2606.31662».qpLagrangian`, `Papers.«arxiv-2606.31662».strictlyActiveSet`,
-  `Papers.«arxiv-2606.31662».strictlyActiveSet_subset_eq`,
-  `Papers.«arxiv-2606.31662».kkt_opt_eq_neg_half_transpose_mulVec`,
-  `Papers.«arxiv-2606.31662».kkt_opt_mem_span_strictlyActive`,
-  `Papers.«arxiv-2606.31662».activeSet_sparsity_of_linearIndependent`.
-- `Papers.«arxiv-2606.31662».gramMatrix_posDef_of_linearIndependent_rows`,
-  `Papers.«arxiv-2606.31662».closedFormDual`, `Papers.«arxiv-2606.31662».closedFormPrimal`,
-  `Papers.«arxiv-2606.31662».closedFormPrimalDual_stationarity_and_feasible`,
-  `Papers.«arxiv-2606.31662».closedFormPrimalDual_isQPKKT`.
-- `Papers.«arxiv-2606.31662».IsPPKLStep`,
-  `Papers.«arxiv-2606.31662».ppklStep_preserves_positivity_and_orthonormal`.
+- `Papers.arxiv_2606_31662.IsPositivityKLFeasible`,
+  `Papers.arxiv_2606_31662.isPositivityKLFeasible_iff_entrywiseNonneg`,
+  `Papers.arxiv_2606_31662.IsPositivityKLOpt`,
+  `Papers.arxiv_2606_31662.IsPositivityLFeasible`,
+  `Papers.arxiv_2606_31662.IsPositivityLOpt`,
+  `Papers.arxiv_2606_31662.isPositivityKLOpt_iff_isPositivityLOpt`.
+- `Papers.arxiv_2606_31662.positivityKL_error_bound`,
+  `Papers.arxiv_2606_31662.positivityKL_error_bound_orthonormal`.
+- `Papers.arxiv_2606_31662.klRowSubproblemFeasible_iff`,
+  `Papers.arxiv_2606_31662.qpObj_two_eye_eq_norm_sq`,
+  `Papers.arxiv_2606_31662.frobeniusNorm_sq_eq_sum_qpObj`,
+  `Papers.arxiv_2606_31662.rowSeparability_opt_iff`,
+  `Papers.arxiv_2606_31662.rowSeparability_zero_row_opt`.
+- `Papers.arxiv_2606_31662.qpLagrangian`, `Papers.arxiv_2606_31662.strictlyActiveSet`,
+  `Papers.arxiv_2606_31662.strictlyActiveSet_subset_eq`,
+  `Papers.arxiv_2606_31662.kkt_opt_eq_neg_half_transpose_mulVec`,
+  `Papers.arxiv_2606_31662.kkt_opt_mem_span_strictlyActive`,
+  `Papers.arxiv_2606_31662.activeSet_sparsity_of_linearIndependent`.
+- `Papers.arxiv_2606_31662.gramMatrix_posDef_of_linearIndependent_rows`,
+  `Papers.arxiv_2606_31662.closedFormDual`, `Papers.arxiv_2606_31662.closedFormPrimal`,
+  `Papers.arxiv_2606_31662.closedFormPrimalDual_stationarity_and_feasible`,
+  `Papers.arxiv_2606_31662.closedFormPrimalDual_isQPKKT`.
+- `Papers.arxiv_2606_31662.IsPPKLStep`,
+  `Papers.arxiv_2606_31662.ppklStep_preserves_positivity_and_orthonormal`.
 
 ## Source correspondence
 
 - `vlasov.tex` (`arXiv:2606.31662v1`):
-  - Section 3.1 (`\label{eq:K_pp}`–`\label{eq:OP_L}`, Proposition 1 Row Separability).
-  - Section 3.2 (`\label{eq:QP}`–`\label{eq:CFPD}`, Proposition 2 Active-Set Sparsity). Note:
-    repairs the sign in
+  - Section 3.1 (Eqs. (3.1)–(3.5), Proposition 3.1 Row Separability).
+  - Section 3.2 (Eqs. (3.6)–(3.7), Proposition 3.2 Active-Set Sparsity). Note: repairs the sign in
     $\delta\mathbf{K}^\star = -\frac{1}{2}\mathbf{A}_{\mathcal{S}}^\top\boldsymbol{\mu}^\star =
     \mathbf{A}_{\mathcal{S}}^\top(\mathbf{A}_{\mathcal{S}}\mathbf{A}_{\mathcal{S}}^\top)^{-1}
     \mathbf{y}_{\mathcal{S}}$ required by KKT stationarity (`vlasov.tex:351, 362`); see
     `README.md#formalization-notes` and `cfpd_unrepaired_sign_counterexample` in
     `NonVacuityWitnesses.lean`.
-  - Section 3.3 (Algorithm 2 `\label{alg:PPKL_correction}`).
+  - Section 3.3 (Algorithm 2).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_31662
 
@@ -101,61 +99,85 @@ open scoped BigOperators Matrix.Norms.Frobenius
 
 section PositivityKLDefs
 
-/-- Feasibility for the $\mathbf{K}$-correction problem `\label{eq:OP}`:
+/-- Feasibility for the $\mathbf{K}$-correction problem (Eq. (3.3)):
 $-\delta\mathbf{K}\mathbf{V}^\top \preceq \widetilde{\mathbf{K}}\mathbf{V}^\top$. -/
+@[nolint defsWithUnderscore]
 def IsPositivityKLFeasible {nx nv r : Type*} [Fintype r]
     (K_tilde : Matrix nx r ℝ) (V : Matrix nv r ℝ) (δK : Matrix nx r ℝ) : Prop :=
   EntrywiseLe (-(δK * Vᵀ)) (K_tilde * Vᵀ)
 
 lemma isPositivityKLFeasible_def {nx nv r : Type*} [Fintype r]
     (K_tilde : Matrix nx r ℝ) (V : Matrix nv r ℝ) (δK : Matrix nx r ℝ) :
-    IsPositivityKLFeasible K_tilde V δK = EntrywiseLe (-(δK * Vᵀ)) (K_tilde * Vᵀ) := rfl
+    IsPositivityKLFeasible K_tilde V δK = EntrywiseLe (-(δK * Vᵀ)) (K_tilde * Vᵀ) := by rfl
 
 /-- Equivalence between `IsPositivityKLFeasible` and entrywise nonnegativity of the corrected
 distribution matrix $(\widetilde{\mathbf{K}} + \delta\mathbf{K})\mathbf{V}^\top \succeq \mathbf{0}$
-(`\label{eq:K_pp}`). -/
+(Eq. (3.1)). -/
 theorem isPositivityKLFeasible_iff_entrywiseNonneg {nx nv r : Type*} [Fintype r]
     (K_tilde : Matrix nx r ℝ) (V : Matrix nv r ℝ) (δK : Matrix nx r ℝ) :
     IsPositivityKLFeasible K_tilde V δK ↔ EntrywiseNonneg ((K_tilde + δK) * Vᵀ) := by
   rw [isPositivityKLFeasible_def, Matrix.add_mul, entrywiseNonneg_add_iff_neg_le]
 
-/-- Global optimality for the $\mathbf{K}$-correction problem `\label{eq:OP}`:
+/-- Global optimality for the $\mathbf{K}$-correction problem (Eq. (3.3)):
 $\delta\mathbf{K}$ is feasible and minimizes $\|\delta\mathbf{K}\|_F$. -/
+@[nolint defsWithUnderscore]
 def IsPositivityKLOpt {nx nv r : Type*} [Fintype nx] [Fintype r]
     (K_tilde : Matrix nx r ℝ) (V : Matrix nv r ℝ) (δK : Matrix nx r ℝ) : Prop :=
   IsPositivityKLFeasible K_tilde V δK ∧
     ∀ δK' : Matrix nx r ℝ, IsPositivityKLFeasible K_tilde V δK' → ‖δK‖ ≤ ‖δK'‖
 
-/-- Feasibility for the symmetric $\mathbf{L}$-correction problem `\label{eq:OP_L}`:
+/-- Explicit unfolding of `IsPositivityKLOpt`. -/
+theorem isPositivityKLOpt_iff {nx nv r : Type*} [Fintype nx] [Fintype r]
+    {K_tilde : Matrix nx r ℝ} {V : Matrix nv r ℝ} {δK : Matrix nx r ℝ} :
+    IsPositivityKLOpt K_tilde V δK ↔
+      IsPositivityKLFeasible K_tilde V δK ∧
+        ∀ δK' : Matrix nx r ℝ, IsPositivityKLFeasible K_tilde V δK' → ‖δK‖ ≤ ‖δK'‖ := by
+  exact Iff.rfl
+
+/-- Feasibility for the symmetric $\mathbf{L}$-correction problem (Eq. (3.5)):
 $-\delta\mathbf{L}\mathbf{X}^\top \preceq \widetilde{\mathbf{L}}\mathbf{X}^\top$. -/
+@[nolint defsWithUnderscore]
 def IsPositivityLFeasible {nx nv r : Type*} [Fintype r]
     (L_tilde : Matrix nv r ℝ) (X : Matrix nx r ℝ) (δL : Matrix nv r ℝ) : Prop :=
   EntrywiseLe (-(δL * Xᵀ)) (L_tilde * Xᵀ)
 
-/-- Global optimality for the symmetric $\mathbf{L}$-correction problem `\label{eq:OP_L}`. -/
+lemma isPositivityLFeasible_def {nx nv r : Type*} [Fintype r]
+    (L_tilde : Matrix nv r ℝ) (X : Matrix nx r ℝ) (δL : Matrix nv r ℝ) :
+    IsPositivityLFeasible L_tilde X δL = EntrywiseLe (-(δL * Xᵀ)) (L_tilde * Xᵀ) := by rfl
+
+/-- Global optimality for the symmetric $\mathbf{L}$-correction problem (Eq. (3.5)). -/
+@[nolint defsWithUnderscore]
 def IsPositivityLOpt {nx nv r : Type*} [Fintype nv] [Fintype r]
     (L_tilde : Matrix nv r ℝ) (X : Matrix nx r ℝ) (δL : Matrix nv r ℝ) : Prop :=
   IsPositivityLFeasible L_tilde X δL ∧
     ∀ δL' : Matrix nv r ℝ, IsPositivityLFeasible L_tilde X δL' → ‖δL‖ ≤ ‖δL'‖
+
+theorem isPositivityLOpt_iff {nx nv r : Type*} [Fintype nv] [Fintype r]
+    {L_tilde : Matrix nv r ℝ} {X : Matrix nx r ℝ} {δL : Matrix nv r ℝ} :
+    IsPositivityLOpt L_tilde X δL ↔
+      IsPositivityLFeasible L_tilde X δL ∧
+        ∀ δL' : Matrix nv r ℝ, IsPositivityLFeasible L_tilde X δL' → ‖δL‖ ≤ ‖δL'‖ := by
+  exact Iff.rfl
 
 /-- Equivalence between `IsPositivityLFeasible` and entrywise nonnegativity of
 $\mathbf{X}(\widetilde{\mathbf{L}} + \delta\mathbf{L})^\top \succeq \mathbf{0}$. -/
 theorem isPositivityLFeasible_iff_entrywiseNonneg {nx nv r : Type*} [Fintype r]
     (L_tilde : Matrix nv r ℝ) (X : Matrix nx r ℝ) (δL : Matrix nv r ℝ) :
     IsPositivityLFeasible L_tilde X δL ↔ EntrywiseNonneg (X * (L_tilde + δL)ᵀ) := by
-  have htrans : ∀ M : Matrix nv nx ℝ, EntrywiseNonneg M ↔ EntrywiseNonneg Mᵀ := fun M ↦
-    ⟨fun h i j ↦ h j i, fun h i j ↦ h j i⟩
+  have htrans : ∀ M : Matrix nv nx ℝ, EntrywiseNonneg M ↔ EntrywiseNonneg Mᵀ := fun M ↦ by
+    simp only [entrywiseNonneg_iff]
+    exact ⟨fun h i j ↦ h j i, fun h i j ↦ h j i⟩
   rw [IsPositivityLFeasible, ← entrywiseNonneg_add_iff_neg_le, ← Matrix.add_mul,
     htrans, Matrix.transpose_mul, Matrix.transpose_transpose]
 
-/-- Structural equivalence between the $\mathbf{K}$-correction problem `\label{eq:OP}` and the
-$\mathbf{L}$-correction problem `\label{eq:OP_L}` (Section 3.1). -/
+/-- Structural equivalence between the $\mathbf{K}$-correction problem (Eq. (3.3)) and the
+$\mathbf{L}$-correction problem (Eq. (3.5)) (Section 3.1). -/
 theorem isPositivityKLOpt_iff_isPositivityLOpt {nx nv r : Type*}
     [Fintype nx] [Fintype r]
     (K_tilde : Matrix nx r ℝ) (V : Matrix nv r ℝ) (δK : Matrix nx r ℝ) :
-    IsPositivityKLOpt K_tilde V δK ↔ IsPositivityLOpt K_tilde V δK := Iff.rfl
+    IsPositivityKLOpt K_tilde V δK ↔ IsPositivityLOpt K_tilde V δK := by exact Iff.rfl
 
-/-- Error control bound (`\label{eq:err_control}`): for $\mathbf{F} = \widetilde{\mathbf{F}} +
+/-- Error control bound (Eq. (3.2)): for $\mathbf{F} = \widetilde{\mathbf{F}} +
 \delta\mathbf{F}$ with $\widetilde{\mathbf{F}} = \widetilde{\mathbf{K}}\mathbf{V}^\top$ and
 $\delta\mathbf{F} = \delta\mathbf{K}\mathbf{V}^\top$,
 $\|\mathbf{F} - \mathbf{F}_a\|_F \le \|\widetilde{\mathbf{F}} - \mathbf{F}_a\|_F +
@@ -191,13 +213,13 @@ theorem positivityKL_error_bound_orthonormal {nx nv r : Type*} [Fintype nx] [Fin
 
 end PositivityKLDefs
 
-/-! ### Proposition 1: Row Separability of the $\mathbf{K}$-Correction QP -/
+/-! ### Proposition 3.1: Row Separability of the $\mathbf{K}$-Correction QP -/
 
 section RowSeparability
 
 /-- Row-wise equivalence of the linear inequality constraint $-\delta\mathbf{K}\mathbf{V}^\top
 \preceq \widetilde{\mathbf{K}}\mathbf{V}^\top \iff \forall i,\, -\mathbf{V}(\delta\mathbf{K}_i)^\top
-\le \mathbf{b}_i^\top$ (Proposition 1, `\label{eq:SOPi}`). -/
+\le \mathbf{b}_i^\top$ (Proposition 3.1, Eq. (3.4)). -/
 theorem klRowSubproblemFeasible_iff {nx nv r : Type*} [Fintype r]
     (K_tilde : Matrix nx r ℝ) (V : Matrix nv r ℝ) (δK : Matrix nx r ℝ) :
     IsPositivityKLFeasible K_tilde V δK ↔
@@ -226,8 +248,8 @@ theorem frobeniusNorm_sq_eq_sum_qpObj {nx r : Type*} [Fintype nx] [Fintype r] [D
   rw [frobeniusNorm_sq_eq_sum]
   exact Finset.sum_congr rfl fun i _ ↦ (qpObj_two_eye_eq_norm_sq (δK i)).symm
 
-/-- **Proposition 1 (Row Separability, `\label{eq:SOPi}`)**: solving the matrix Frobenius-norm
-optimization problem `\label{eq:OP}` is equivalent to solving the $N_x$ independent row-wise
+/-- **Proposition 3.1 (Row Separability, Eq. (3.4))**: solving the matrix Frobenius-norm
+optimization problem (Eq. (3.3)) is equivalent to solving the $N_x$ independent row-wise
 quadratic programs `Optimization.IsQPPrimalOpt (2 • 1) 0 (-V) ((K_tilde * Vᵀ) i) (δK i)`. -/
 theorem rowSeparability_opt_iff {nx nv r : Type*} [Fintype nx] [Fintype r] [DecidableEq r]
     (K_tilde : Matrix nx r ℝ) (V : Matrix nv r ℝ) (δK : Matrix nx r ℝ) :
@@ -280,7 +302,7 @@ theorem rowSeparability_opt_iff {nx nv r : Type*} [Fintype nx] [Fintype r] [Deci
 
 /-- Inactive-row shortcut (Section 3.2): when the $i$-th row $\mathbf{b}_i = (\widetilde{\mathbf{K}}
 \mathbf{V}^\top)_i$ is already entrywise nonnegative ($\mathbf{b}_i \ge \mathbf{0}$), the zero
-vector $\delta\mathbf{K}_i = \mathbf{0}$ is globally optimal for subproblem `\label{eq:SOPi}`. -/
+vector $\delta\mathbf{K}_i = \mathbf{0}$ is globally optimal for subproblem Eq. (3.4). -/
 theorem rowSeparability_zero_row_opt {nv r : Type*} [Fintype r] [DecidableEq r]
     (V : Matrix nv r ℝ) {b : nv → ℝ} (hb : ∀ j : nv, 0 ≤ b j) :
     IsQPPrimalOpt (2 • (1 : Matrix r r ℝ)) 0 (-V) b 0 := by
@@ -290,20 +312,30 @@ theorem rowSeparability_zero_row_opt {nv r : Type*} [Fintype r] [DecidableEq r]
 
 end RowSeparability
 
-/-! ### KKT Conditions, Proposition 2 (Active-Set Sparsity), and Closed-Form Primal-Dual Solution -/
+/-! ### KKT Conditions, Proposition 3.2 (Active-Set Sparsity), and Closed-Form Solution -/
 
 section ActiveSetAndClosedForm
 
 /-- Lagrangian function $\mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}) =
 \frac{1}{2}\mathbf{x}^\top\mathbf{Q}\mathbf{x} +
 \boldsymbol{\lambda}^\top(\mathbf{A}\mathbf{x} - \mathbf{y})$ (Section 3.2). -/
+@[nolint defsWithUnderscore]
 noncomputable def qpLagrangian {m r : Type*} [Fintype m] [Fintype r]
     (Q : Matrix r r ℝ) (A : Matrix m r ℝ) (y : m → ℝ) (x : r → ℝ) (lam : m → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (x ⬝ᵥ (Q *ᵥ x)) + lam ⬝ᵥ (A *ᵥ x - y)
 
+lemma qpLagrangian_def {m r : Type*} [Fintype m] [Fintype r]
+    (Q : Matrix r r ℝ) (A : Matrix m r ℝ) (y : m → ℝ) (x : r → ℝ) (lam : m → ℝ) :
+    qpLagrangian Q A y x lam =
+      (1 / 2 : ℝ) * (x ⬝ᵥ (Q *ᵥ x)) + lam ⬝ᵥ (A *ᵥ x - y) := by rfl
+
 /-- Set of strictly active constraint indices $\{j \mid \lambda_j > 0\}$ (Section 3.2). -/
+@[nolint defsWithUnderscore]
 def strictlyActiveSet {m : Type*} (lam : m → ℝ) : Set m :=
   {j : m | 0 < lam j}
+
+lemma strictlyActiveSet_def {m : Type*} (lam : m → ℝ) :
+    strictlyActiveSet lam = {j : m | 0 < lam j} := by rfl
 
 /-- Complementary slackness implies every strictly active constraint ($\lambda_j > 0$) holds
 with equality $(\mathbf{A}\mathbf{x}^\star)_j = y_j$ at a KKT point. -/
@@ -317,7 +349,7 @@ theorem strictlyActiveSet_subset_eq {m r : Type*} [Fintype m] [Fintype r]
   · exact sub_eq_zero.mp hact
 
 /-- KKT stationarity formula for $\mathbf{Q} = 2\mathbf{I}_r$ and $\mathbf{c} = \mathbf{0}$:
-$\mathbf{x}^\star = -\frac{1}{2}\mathbf{A}^\top \boldsymbol{\lambda}$ (Proposition 2 proof). -/
+$\mathbf{x}^\star = -\frac{1}{2}\mathbf{A}^\top \boldsymbol{\lambda}$ (Proposition 3.2 proof). -/
 theorem kkt_opt_eq_neg_half_transpose_mulVec {m r : Type*} [Fintype m] [Fintype r]
     [DecidableEq r] {A : Matrix m r ℝ} {y : m → ℝ} {xStar : r → ℝ} {lam : m → ℝ}
     (hkkt : IsQPKKT (2 • (1 : Matrix r r ℝ)) 0 A y xStar lam) :
@@ -331,7 +363,7 @@ theorem kkt_opt_eq_neg_half_transpose_mulVec {m r : Type*} [Fintype m] [Fintype 
   rw [h2] at hk
   linarith
 
-/-- Span inclusion (Proposition 2 proof): $\mathbf{x}^\star$ lies in the linear span of the
+/-- Span inclusion (Proposition 3.2 proof): $\mathbf{x}^\star$ lies in the linear span of the
 strictly active rows $\{\mathbf{A}_{j,\cdot} \mid \lambda_j > 0\}$ in $\mathbb{R}^r$. -/
 theorem kkt_opt_mem_span_strictlyActive {m r : Type*} [Fintype m] [Fintype r]
     [DecidableEq r] {A : Matrix m r ℝ} {y : m → ℝ} {xStar : r → ℝ} {lam : m → ℝ}
@@ -357,9 +389,9 @@ theorem kkt_opt_mem_span_strictlyActive {m r : Type*} [Fintype m] [Fintype r]
   refine ⟨j, ?_, rfl⟩
   simpa [strictlyActiveSet, Finset.mem_filter] using hj
 
-/-- **Proposition 2 (Active-Set Sparsity, non-degenerate form)**: under linear independence of the
-strictly active constraint rows $\{\mathbf{A}_{j,\cdot} \mid \lambda_j > 0\}$ in $\mathbb{R}^r$,
-at most $r$ constraints are strictly active at the KKT optimum. -/
+/-- **Proposition 3.2 (Active-Set Sparsity, non-degenerate form)**: under linear independence of
+the strictly active constraint rows $\{\mathbf{A}_{j,\cdot} \mid \lambda_j > 0\}$ in
+$\mathbb{R}^r$, at most $r$ constraints are strictly active at the KKT optimum. -/
 theorem activeSet_sparsity_of_linearIndependent {m r : Type*} [Fintype r]
     {A : Matrix m r ℝ} {lam : m → ℝ} [Fintype (strictlyActiveSet lam)]
     (hli : LinearIndependent ℝ (fun j : strictlyActiveSet lam ↦ A j)) :
@@ -405,40 +437,41 @@ theorem gramMatrix_posDef_of_linearIndependent_rows {S r : Type*} [Finite S] [Fi
 /-- Closed-form equality-constrained dual multiplier
 $\boldsymbol{\mu}^\star =
   -2(\mathbf{A}_{\mathcal{S}}\mathbf{A}_{\mathcal{S}}^\top)^{-1}\mathbf{y}_{\mathcal{S}}$
-(`\label{eq:CFPD}`). -/
+(Eq. (3.7)). -/
+@[nolint defsWithUnderscore]
 noncomputable def closedFormDual {S r : Type*} [Fintype S] [Fintype r] [DecidableEq S]
     (A_S : Matrix S r ℝ) (y_S : S → ℝ) : S → ℝ :=
   (-2 : ℝ) • ((A_S * A_Sᵀ)⁻¹ *ᵥ y_S)
 
 lemma closedFormDual_def {S r : Type*} [Fintype S] [Fintype r] [DecidableEq S]
     (A_S : Matrix S r ℝ) (y_S : S → ℝ) :
-    closedFormDual A_S y_S = (-2 : ℝ) • ((A_S * A_Sᵀ)⁻¹ *ᵥ y_S) := rfl
+    closedFormDual A_S y_S = (-2 : ℝ) • ((A_S * A_Sᵀ)⁻¹ *ᵥ y_S) := by rfl
 
 /-- Closed-form equality-constrained primal step
 $\delta\mathbf{K}^\star = -\frac{1}{2}\mathbf{A}_{\mathcal{S}}^\top \boldsymbol{\mu}^\star =
   \mathbf{A}_{\mathcal{S}}^\top(\mathbf{A}_{\mathcal{S}}\mathbf{A}_{\mathcal{S}}^\top)^{-1}
-  \mathbf{y}_{\mathcal{S}}$ (`\label{eq:CFPD}`, where $\mathbf{A} = -\mathbf{V}$; sign repaired
-from `\label{eq:CFPD}` in `vlasov.tex:371` to satisfy KKT stationarity — see
-`README.md#formalization-notes`). -/
+  \mathbf{y}_{\mathcal{S}}$ (Eq. (3.7), where $\mathbf{A} = -\mathbf{V}$; sign repaired from
+Eq. (3.7) in `vlasov.tex:371` to satisfy KKT stationarity — see `README.md#formalization-notes`). -/
+@[nolint defsWithUnderscore]
 noncomputable def closedFormPrimal {S r : Type*} [Fintype S] [Fintype r] [DecidableEq S]
     (A_S : Matrix S r ℝ) (y_S : S → ℝ) : r → ℝ :=
   -(1 / 2 : ℝ) • (A_Sᵀ *ᵥ closedFormDual A_S y_S)
 
 lemma closedFormPrimal_def {S r : Type*} [Fintype S] [Fintype r] [DecidableEq S]
     (A_S : Matrix S r ℝ) (y_S : S → ℝ) :
-    closedFormPrimal A_S y_S = -(1 / 2 : ℝ) • (A_Sᵀ *ᵥ closedFormDual A_S y_S) := rfl
+    closedFormPrimal A_S y_S = -(1 / 2 : ℝ) • (A_Sᵀ *ᵥ closedFormDual A_S y_S) := by rfl
 
 /-- Formula identity $\delta\mathbf{K}^\star = \mathbf{A}_{\mathcal{S}}^\top
 (\mathbf{A}_{\mathcal{S}}\mathbf{A}_{\mathcal{S}}^\top)^{-1}\mathbf{y}_{\mathcal{S}}$
-(`\label{eq:CFPD}`). -/
+(Eq. (3.7)). -/
 theorem closedFormPrimal_eq {S r : Type*} [Fintype S] [Fintype r] [DecidableEq S]
     (A_S : Matrix S r ℝ) (y_S : S → ℝ) :
     closedFormPrimal A_S y_S = A_Sᵀ *ᵥ ((A_S * A_Sᵀ)⁻¹ *ᵥ y_S) := by
   rw [closedFormPrimal, closedFormDual, mulVec_smul, smul_smul]
   norm_num
 
-/-- Equality-constrained primal-dual verification (`\label{eq:CFPD}`): when
-$\mathbf{A}_{\mathcal{S}}$ has linearly independent rows,
+/-- Equality-constrained primal-dual verification (Eq. (3.7)): when $\mathbf{A}_{\mathcal{S}}$
+has linearly independent rows,
 $\mathbf{x}^\star = \mathrm{closedFormPrimal}(\mathbf{A}_{\mathcal{S}}, \mathbf{y}_{\mathcal{S}})$
 and $\boldsymbol{\mu}^\star = \mathrm{closedFormDual}(\mathbf{A}_{\mathcal{S}},
 \mathbf{y}_{\mathcal{S}})$ satisfy stationarity $2\mathbf{x}^\star + \mathbf{A}_{\mathcal{S}}^\top
@@ -459,10 +492,9 @@ theorem closedFormPrimalDual_stationarity_and_feasible {S r : Type*} [Fintype S]
   · rw [closedFormPrimal_eq, mulVec_mulVec, mulVec_mulVec, hinv, one_mulVec]
 
 /-- Full KKT and global optimality certificate from the closed-form active-set solution
-(`\label{eq:CFPD}`): if $\boldsymbol{\mu}^\star \ge \mathbf{0}$ and
-$\mathbf{A}\mathbf{x}^\star \le \mathbf{y}$, then extending $\boldsymbol{\mu}^\star$ by zero
-outside $\mathcal{S}$ satisfies `Optimization.IsQPKKT` and yields global primal optimality
-`Optimization.IsQPPrimalOpt`. -/
+(Eq. (3.7)): if $\boldsymbol{\mu}^\star \ge \mathbf{0}$ and $\mathbf{A}\mathbf{x}^\star \le
+\mathbf{y}$, then extending $\boldsymbol{\mu}^\star$ by zero outside $\mathcal{S}$ satisfies
+`Optimization.IsQPKKT` and yields global primal optimality `Optimization.IsQPPrimalOpt`. -/
 theorem closedFormPrimalDual_isQPKKT {m r : Type*} [Fintype m] [Fintype r]
     [DecidableEq m] [DecidableEq r] {A : Matrix m r ℝ} {y : m → ℝ}
     {S : Set m} [Fintype S] [DecidablePred (· ∈ S)]
@@ -524,7 +556,7 @@ end ActiveSetAndClosedForm
 
 section AlgorithmPPKL
 
-/-- Step relation of Algorithm 2 (`\label{alg:PPKL_correction}`): given post-BUG factors
+/-- Step relation of Algorithm 2 (Section 3.3): given post-BUG factors
 $(\widetilde{\mathbf{X}}, \widetilde{\mathbf{S}}, \widetilde{\mathbf{V}})$ with orthonormal columns,
 either a feasible $\mathbf{K}$-correction $\mathbf{K} = \widetilde{\mathbf{X}}
 \widetilde{\mathbf{S}} + \delta\mathbf{K}$ is QR-factored as $\mathbf{K} = \mathbf{X}^{m+1}
@@ -532,6 +564,7 @@ either a feasible $\mathbf{K}$-correction $\mathbf{K} = \widetilde{\mathbf{X}}
 $\mathbf{L}$-correction $\mathbf{L} = \widetilde{\mathbf{V}}\widetilde{\mathbf{S}}^\top +
 \delta\mathbf{L}$ is QR-factored as $\mathbf{L} = \mathbf{V}^{m+1}(\mathbf{S}^{m+1})^\top$
 with $\mathbf{X}^{m+1} = \widetilde{\mathbf{X}}$. -/
+@[nolint defsWithUnderscore]
 def IsPPKLStep {nx nv r : Type*} [Fintype nx] [Fintype nv] [Fintype r] [DecidableEq r]
     (X_tilde : Matrix nx r ℝ) (S_tilde : Matrix r r ℝ) (V_tilde : Matrix nv r ℝ)
     (X_next : Matrix nx r ℝ) (S_next : Matrix r r ℝ) (V_next : Matrix nv r ℝ) : Prop :=
@@ -546,7 +579,23 @@ def IsPPKLStep {nx nv r : Type*} [Fintype nx] [Fintype nv] [Fintype r] [Decidabl
     HasOrthonormalCols V_next ∧
     X_next = X_tilde)
 
-/-- **Structure preservation of Algorithm 2 (`\label{alg:PPKL_correction}`)**: if the input factors
+theorem isPPKLStep_iff {nx nv r : Type*} [Fintype nx] [Fintype nv] [Fintype r] [DecidableEq r]
+    {X_tilde : Matrix nx r ℝ} {S_tilde : Matrix r r ℝ} {V_tilde : Matrix nv r ℝ}
+    {X_next : Matrix nx r ℝ} {S_next : Matrix r r ℝ} {V_next : Matrix nv r ℝ} :
+    IsPPKLStep X_tilde S_tilde V_tilde X_next S_next V_next ↔
+      (∃ δK : Matrix nx r ℝ,
+        IsPositivityKLFeasible (factorK X_tilde S_tilde) V_tilde δK ∧
+        factorK X_tilde S_tilde + δK = X_next * S_next ∧
+        HasOrthonormalCols X_next ∧
+        V_next = V_tilde) ∨
+      (∃ δL : Matrix nv r ℝ,
+        IsPositivityLFeasible (factorL V_tilde S_tilde) X_tilde δL ∧
+        factorL V_tilde S_tilde + δL = V_next * S_nextᵀ ∧
+        HasOrthonormalCols V_next ∧
+        X_next = X_tilde) := by
+  exact Iff.rfl
+
+/-- **Structure preservation of Algorithm 2 (Section 3.3)**: if the input factors
 $\widetilde{\mathbf{X}}, \widetilde{\mathbf{V}}$ have orthonormal columns and either the
 $\mathbf{K}$- or $\mathbf{L}$-correction is feasible, then the updated state
 $(\mathbf{X}^{m+1}, \mathbf{S}^{m+1}, \mathbf{V}^{m+1})$ preserves column orthonormality and

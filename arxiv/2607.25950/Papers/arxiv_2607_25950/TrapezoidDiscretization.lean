@@ -69,7 +69,7 @@ Source file: `main.tex` (`arXiv:2607.25950v1`):
   `wedmdDiscreteGram_and_deriv_eq_interior_sum_of_tsupport_subset`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_25950
 
@@ -81,14 +81,15 @@ section TrapezoidDiscretization
 /-- Composite Trapezoid Rule weight on `Fin (N + 1)`: equal to $0$ on the degenerate zero-panel
 grid $N = 0$, equal to $1/2$ at the endpoints $j = 0$ and $j = N$ when $0 < N$, and equal to $1$ at
 all interior grid indices $0 < j < N$. -/
+@[nolint defsWithUnderscore]
 noncomputable def trapezoidWeight (N : ℕ) (j : Fin (N + 1)) : ℝ :=
   if N = 0 then 0 else if (j : ℕ) = 0 ∨ (j : ℕ) = N then 1 / 2 else 1
 
 lemma trapezoidWeight_def (N : ℕ) (j : Fin (N + 1)) :
     trapezoidWeight N j =
-      if N = 0 then 0 else if (j : ℕ) = 0 ∨ (j : ℕ) = N then 1 / 2 else 1 := rfl
+      if N = 0 then 0 else if (j : ℕ) = 0 ∨ (j : ℕ) = N then 1 / 2 else 1 := by rfl
 
-@[simp, grind =] lemma trapezoidWeight_zero_panels (j : Fin 1) : trapezoidWeight 0 j = 0 := rfl
+@[simp, grind =] lemma trapezoidWeight_zero_panels (j : Fin 1) : trapezoidWeight 0 j = 0 := by rfl
 
 /-- At $j = 0$ for $0 < N$, the Trapezoid Rule weight equals $1/2$. -/
 lemma trapezoidWeight_zero_of_pos {N : ℕ} (hN : 0 < N) : trapezoidWeight N 0 = 1 / 2 := by
@@ -118,48 +119,52 @@ lemma trapezoidWeight_pos {N : ℕ} (hN : 0 < N) (j : Fin (N + 1)) : 0 < trapezo
 
 /-- Trapezoid-weighted discrete test-function matrix $\Psi_d$ on the grid $t_j = j\,\delta t$
 for $j \in \mathrm{Fin}(N + 1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdDiscretePsi {κ : Type*} (N : ℕ) (dt : ℝ) (ψ : κ → ℝ → ℝ) :
     Matrix κ (Fin (N + 1)) ℝ :=
   Matrix.of fun k j ↦ dt * trapezoidWeight N j * ψ k ((j : ℝ) * dt)
 
 lemma wedmdDiscretePsi_def {κ : Type*} (N : ℕ) (dt : ℝ) (ψ : κ → ℝ → ℝ) :
     wedmdDiscretePsi N dt ψ =
-      Matrix.of fun k j ↦ dt * trapezoidWeight N j * ψ k ((j : ℝ) * dt) := rfl
+      Matrix.of fun k j ↦ dt * trapezoidWeight N j * ψ k ((j : ℝ) * dt) := by rfl
 
 @[simp, grind =] lemma wedmdDiscretePsi_apply {κ : Type*} (N : ℕ) (dt : ℝ) (ψ : κ → ℝ → ℝ)
     (k : κ) (j : Fin (N + 1)) :
-    wedmdDiscretePsi N dt ψ k j = dt * trapezoidWeight N j * ψ k ((j : ℝ) * dt) := rfl
+    wedmdDiscretePsi N dt ψ k j = dt * trapezoidWeight N j * ψ k ((j : ℝ) * dt) := by rfl
 
 /-- Trapezoid-weighted discrete test-derivative matrix $\dot{\Psi}_d$ on the uniform grid
 $t_j = j\,\delta t$ for $j \in \mathrm{Fin}(N + 1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdDiscretePsiDeriv {κ : Type*} (N : ℕ) (dt : ℝ) (ψ : κ → ℝ → ℝ) :
     Matrix κ (Fin (N + 1)) ℝ :=
   Matrix.of fun k j ↦ dt * trapezoidWeight N j * deriv (ψ k) ((j : ℝ) * dt)
 
 lemma wedmdDiscretePsiDeriv_def {κ : Type*} (N : ℕ) (dt : ℝ) (ψ : κ → ℝ → ℝ) :
     wedmdDiscretePsiDeriv N dt ψ =
-      Matrix.of fun k j ↦ dt * trapezoidWeight N j * deriv (ψ k) ((j : ℝ) * dt) := rfl
+      Matrix.of fun k j ↦ dt * trapezoidWeight N j * deriv (ψ k) ((j : ℝ) * dt) := by rfl
 
 @[simp, grind =] lemma wedmdDiscretePsiDeriv_apply {κ : Type*} (N : ℕ) (dt : ℝ) (ψ : κ → ℝ → ℝ)
     (k : κ) (j : Fin (N + 1)) :
     wedmdDiscretePsiDeriv N dt ψ k j =
-      dt * trapezoidWeight N j * deriv (ψ k) ((j : ℝ) * dt) := rfl
+      dt * trapezoidWeight N j * deriv (ψ k) ((j : ℝ) * dt) := by rfl
 
 /-- Sampled dictionary matrix $\Theta_d$ with entries $(\Theta_d)_{j l} = \theta_l(y_j)$ for sampled
 trajectory states `yData : Fin (N + 1) → E`. -/
+@[nolint defsWithUnderscore]
 def wedmdDataTheta {E η 𝕜 : Type*} (N : ℕ) (θ : E → η → 𝕜) (yData : Fin (N + 1) → E) :
     Matrix (Fin (N + 1)) η 𝕜 :=
   Matrix.of fun j l ↦ θ (yData j) l
 
 lemma wedmdDataTheta_def {E η 𝕜 : Type*} (N : ℕ) (θ : E → η → 𝕜) (yData : Fin (N + 1) → E) :
-    wedmdDataTheta N θ yData = Matrix.of fun j l ↦ θ (yData j) l := rfl
+    wedmdDataTheta N θ yData = Matrix.of fun j l ↦ θ (yData j) l := by rfl
 
 @[simp, grind =] lemma wedmdDataTheta_apply {E η 𝕜 : Type*} (N : ℕ) (θ : E → η → 𝕜)
     (yData : Fin (N + 1) → E) (j : Fin (N + 1)) (l : η) :
-    wedmdDataTheta N θ yData j l = θ (yData j) l := rfl
+    wedmdDataTheta N θ yData j l = θ (yData j) l := by rfl
 
 /-- Discretized WEDMD Gram matrix obtained by applying the composite Trapezoid Rule on
 $t_j = j\,\delta t$ ($0 \le j \le N$) to $\int_0^{N\,\delta t} \psi_k(t)\,\theta_l(y(t))\,dt$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdDiscreteGram {E κ η 𝕜 : Type*} [RCLike 𝕜] (N : ℕ) (dt : ℝ)
     (ψ : κ → ℝ → ℝ) (θ : E → η → 𝕜) (yData : Fin (N + 1) → E) : Matrix κ η 𝕜 :=
   Matrix.of fun k l ↦
@@ -168,16 +173,17 @@ noncomputable def wedmdDiscreteGram {E κ η 𝕜 : Type*} [RCLike 𝕜] (N : �
 lemma wedmdDiscreteGram_def {E κ η 𝕜 : Type*} [RCLike 𝕜] (N : ℕ) (dt : ℝ)
     (ψ : κ → ℝ → ℝ) (θ : E → η → 𝕜) (yData : Fin (N + 1) → E) :
     wedmdDiscreteGram N dt ψ θ yData = Matrix.of fun k l ↦
-      ∑ j : Fin (N + 1), (dt * trapezoidWeight N j * ψ k ((j : ℝ) * dt)) • θ (yData j) l := rfl
+      ∑ j : Fin (N + 1), (dt * trapezoidWeight N j * ψ k ((j : ℝ) * dt)) • θ (yData j) l := by rfl
 
 @[simp, grind =] lemma wedmdDiscreteGram_apply {E κ η 𝕜 : Type*} [RCLike 𝕜] (N : ℕ) (dt : ℝ)
     (ψ : κ → ℝ → ℝ) (θ : E → η → 𝕜) (yData : Fin (N + 1) → E) (k : κ) (l : η) :
     wedmdDiscreteGram N dt ψ θ yData k l =
-      ∑ j : Fin (N + 1), (dt * trapezoidWeight N j * ψ k ((j : ℝ) * dt)) • θ (yData j) l := rfl
+      ∑ j : Fin (N + 1), (dt * trapezoidWeight N j * ψ k ((j : ℝ) * dt)) • θ (yData j) l := by rfl
 
 /-- Discretized WEDMD derivative matrix obtained by applying the composite Trapezoid Rule on
 $t_j = j\,\delta t$ ($0 \le j \le N$) to
 $\int_0^{N\,\delta t} \dot{\psi}_k(t)\,\theta_l(y(t))\,dt$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdDiscreteDeriv {E κ η 𝕜 : Type*} [RCLike 𝕜] (N : ℕ) (dt : ℝ)
     (ψ : κ → ℝ → ℝ) (θ : E → η → 𝕜) (yData : Fin (N + 1) → E) : Matrix κ η 𝕜 :=
   Matrix.of fun k l ↦
@@ -186,12 +192,13 @@ noncomputable def wedmdDiscreteDeriv {E κ η 𝕜 : Type*} [RCLike 𝕜] (N : �
 lemma wedmdDiscreteDeriv_def {E κ η 𝕜 : Type*} [RCLike 𝕜] (N : ℕ) (dt : ℝ)
     (ψ : κ → ℝ → ℝ) (θ : E → η → 𝕜) (yData : Fin (N + 1) → E) :
     wedmdDiscreteDeriv N dt ψ θ yData = Matrix.of fun k l ↦ ∑ j : Fin (N + 1),
-      (dt * trapezoidWeight N j * deriv (ψ k) ((j : ℝ) * dt)) • θ (yData j) l := rfl
+      (dt * trapezoidWeight N j * deriv (ψ k) ((j : ℝ) * dt)) • θ (yData j) l := by rfl
 
 @[simp, grind =] lemma wedmdDiscreteDeriv_apply {E κ η 𝕜 : Type*} [RCLike 𝕜] (N : ℕ) (dt : ℝ)
     (ψ : κ → ℝ → ℝ) (θ : E → η → 𝕜) (yData : Fin (N + 1) → E) (k : κ) (l : η) :
     wedmdDiscreteDeriv N dt ψ θ yData k l =
-      ∑ j : Fin (N + 1), (dt * trapezoidWeight N j * deriv (ψ k) ((j : ℝ) * dt)) • θ (yData j) l :=
+      ∑ j : Fin (N + 1),
+        (dt * trapezoidWeight N j * deriv (ψ k) ((j : ℝ) * dt)) • θ (yData j) l := by
   rfl
 
 /-- **Matrix-product factorization of the discrete Gram matrix** ($G_d = \Psi_d \Theta_d$). -/
@@ -251,7 +258,7 @@ private lemma sum_trapezoidWeight_eq_compositeTrapezoidal (N : ℕ) (dt : ℝ) (
       rw [intervalIntegral.trapezoidalStep_def, sub_zero, mul_div_cancel_left₀ _ hN0]
     rw [intervalIntegral.compositeTrapezoidal_eq_step_mul_sum_Ico g 0 _ (Nat.succ_ne_zero m), hstep,
       Fin.sum_univ_castSucc, Fin.sum_univ_succ]
-    have hc0 : ((0 : Fin (m + 1)).castSucc : Fin (m + 2)) = 0 := rfl
+    have hc0 : ((0 : Fin (m + 1)).castSucc : Fin (m + 2)) = 0 := by rfl
     rw [hc0, trapezoidWeight_zero_of_pos (Nat.succ_pos m),
       trapezoidWeight_last_of_pos (Nat.succ_pos m)]
     have hmid : (∑ i : Fin m,

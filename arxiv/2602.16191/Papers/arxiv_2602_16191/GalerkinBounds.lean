@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2602_16191.BanachOsborn
+import Papers.arxiv_2602_16191.BanachOsborn
 public import Papers.arxiv_2602_16191.GreensRegularity
 public import Papers.arxiv_2602_16191.PiecewisePolyProjections
 
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Superconvergence Bounds for Galerkin Projections of Green's Kernels
 
-Formalizes Section 4.1 (`Proposition \ref{pro1}`) of
+Formalizes Section 4.1 (Proposition 4.1) of
 `SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v3`):
 
 * Subinterval Jackson approximation error `exists_subOrthoProj_error_const_on_subInterval`.

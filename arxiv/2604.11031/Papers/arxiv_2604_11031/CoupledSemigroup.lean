@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yassine El Gantouh, Jun Zheng, Guchuan Zhu,
    Dingshi Li, "A Spectral-based ISS small-gain theorem for boundary control systems with
-   infinite couplings", arXiv:2604.11031, https://arxiv.org/abs/2604.11031. Original paper
+   infinite couplings", arXiv:2604.11031v1, https://arxiv.org/abs/2604.11031. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Semigroups.Generator.IteratedDomain
 /-!
 # Coupled Resolvent Formula, Coupled Semigroup, and Spectral Equivalence
 
-This module proves Section 4 of `arXiv:2604.11031` under standard Lean axioms: the explicit
+This module proves Section 4 of `arXiv:2604.11031v1` under standard Lean axioms: the explicit
 coupled resolvent formula
 $R(\lambda, \mathcal{A}) = R(\lambda, A) + D_\lambda (I - P D_\lambda)^{-1} P R(\lambda, A)$,
 Dini regularity $\lambda P R(\lambda, A) x \to P x$ on $D(\tilde{A})$, density of
@@ -40,15 +40,14 @@ $\omega_0(\mathcal{T}) < 0 \iff s(A) < 0 \wedge r(P D_0) < 1$).
 
 ## Source correspondence
 
-Reference: `Yassine_ISS.tex`, Section 4 (`\label{Sec:3}`),
-`(4.2)` (`\label{resolvent-operator}`) and Lemma 4.1 (`\label{P-regularity}`).
+Reference: `Yassine_ISS.tex`, Section 4, eq. `(4.2)` and Lemma 4.1.
 
 ## Formalization notes
 
 None beyond the standing Assumption `(A1)` refinement recorded in `BoundaryPerturbation.lean`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -201,19 +200,19 @@ theorem tendsto_pdCLMOfBase_zero {tildeA : X →ₗ.[ℝ] X} {G P : tildeA.domai
     refine tendsto_zero_of_antitone_tendsto_weak_zero (lam₀ := lam₂)
       (fun μ hμ ↦ by
         have hμ_sb := lt_of_lt_of_le hlam₂_sb (EReal.coe_le_coe_iff.mpr hμ)
-        dsimp [f]; rw [dite_eq_left hμ_sb]
+        rw [dite_eq_left hμ_sb]
         exact hP _ (dirichlet_nonneg_of_base hres hsurj hD_ev hμ_sb v hv))
       (fun μ₁ h₁ μ₂ h₂ h₁₂ ↦ by
         have h₁_sb := lt_of_lt_of_le hlam₂_sb (EReal.coe_le_coe_iff.mpr h₁)
         have h₂_sb := lt_of_lt_of_le hlam₂_sb (EReal.coe_le_coe_iff.mpr h₂)
-        dsimp [f]; rw [dite_eq_left h₁_sb, dite_eq_left h₂_sb]
+        rw [dite_eq_left h₁_sb, dite_eq_left h₂_sb]
         exact (pdCLMOfBase_antitone hres hsurj hD_ev hP h₁_sb h₁₂ hv).2)
       (fun y' ↦ (hweak v y').congr' (by
         filter_upwards [eventually_ge_atTop lam₂] with μ hμ
         have hμ_sb := lt_of_lt_of_le hlam₂_sb (EReal.coe_le_coe_iff.mpr hμ)
         rw [dirichletMapFun_of_mem_resolventSet _ _ _
           (hres.mem_resolventSet_and_resolvent_nonneg hμ_sb).1]
-        dsimp [f]; rw [dite_eq_left hμ_sb]))
+        rw [dite_eq_left hμ_sb, pdCLMOfBase_apply]))
   have hpos := hnonneg_case y⁺ (posPart_nonneg y)
   have hneg := hnonneg_case y⁻ (negPart_nonneg y)
   simpa only [sub_zero] using (hpos.sub hneg).congr fun μ ↦ by
@@ -221,7 +220,7 @@ theorem tendsto_pdCLMOfBase_zero {tildeA : X →ₗ.[ℝ] X} {G P : tildeA.domai
     · rw [dite_eq_left hμ, dite_eq_left hμ, dite_eq_left hμ, ← map_sub, posPart_sub_negPart]
     · simp [hμ]
 
-/-- **Lemma 4.1 (`\label{P-regularity}`)**: Let $A := \tilde{A}|_{\ker G}$ generate a positive
+/-- **Lemma 4.1**: Let $A := \tilde{A}|_{\ker G}$ generate a positive
 $C_0$-semigroup $T$ on $X$ with $P \ge 0$, `(A2)` (`G` surjective and `D_λ ≥ 0` eventually), and
 `(A4)` (`P D_λ y → 0` weakly). Then for every $z \in D(\tilde{A})$,
 $\lim_{\lambda \to +\infty} \lambda P R(\lambda, A) z = P z$ in norm in $Y$ (stated without
@@ -436,7 +435,7 @@ theorem mem_resolventSet_coupledOp {μ : ℝ}
     μ ∈ (coupledOp tildeA G P).resolventSet :=
   (hca.isResolventAt_coupledOp hμ hr).mem_resolventSet
 
-/-- **Explicit coupled resolvent formula `(4.2)` (`\label{resolvent-operator}`)**:
+/-- **Explicit coupled resolvent formula `(4.2)`**:
 $R(\mu, \mathcal{A}) = R(\mu, A) + D_\mu (I - P D_\mu)^{-1} P R(\mu, A)$. -/
 theorem resolvent_coupledOp {μ : ℝ}
     (hμ : spectralBound (kerOp tildeA G) < (μ : EReal))
@@ -513,7 +512,7 @@ theorem tendsto_pdCLM_zero (y : Y) :
   tendsto_pdCLMOfBase_zero hca.resolventPositive_ker hca.surjective_G
     hca.dirichlet_nonneg_eventually hca.P_nonneg hca.weak_tendsto_PD_zero y
 
-/-- **Lemma 4.1 (`\label{P-regularity}`)**: `BoundaryCouplingAssumptions` wrapper around
+/-- **Lemma 4.1**: `BoundaryCouplingAssumptions` wrapper around
 `tendsto_P_mul_resolvent_of_isPositive`: for every $z \in D(\tilde{A})$,
 $\lim_{\lambda \to +\infty} \lambda P R(\lambda, A) z = P z$ in norm in $Y$. -/
 theorem tendsto_P_mul_resolvent (z : tildeA.domain) :
@@ -954,7 +953,7 @@ private lemma gelfandRadius_pdCLM_lt_one_of_spectralBound_coupledOp_lt {μ : ℝ
       _ ≤ ‖y‖ + C_L * ‖y‖ := add_le_add_right (hC_L y) _
       _ = (1 + C_L) * ‖y‖ := by ring
 
-/-- **Spectral equivalence (`\cite[Thm. 1]{El1}` / `(4.2)` characterization)**:
+/-- **Spectral equivalence (El Gantouh 2024, Theorem 1 / eq. `(4.2)` characterization)**:
 $s(\mathcal{A}) < \mu \iff s(A) < \mu \wedge r(P D_\mu) < 1$. -/
 theorem spectralBound_coupledOp_lt_iff (hca : BoundaryCouplingAssumptions tildeA G P) (μ : ℝ) :
     spectralBound (coupledOp tildeA G P) < (μ : EReal) ↔
@@ -984,7 +983,7 @@ theorem spectralBound_coupledOp_lt_iff_of_lt {μ : ℝ}
       gelfandRadius (hca.pdCLM μ hμ) < 1 :=
   (hca.spectralBound_coupledOp_lt_iff μ).trans ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨hμ, h⟩⟩
 
-/-- **Stability characterization (`\cite[Thm. 2]{El1}`)**:
+/-- **Stability characterization (El Gantouh 2024, Theorem 2)**:
 $\omega_0(\mathcal{T}) < 0 \iff s(A) < 0 \wedge r(P D_0) < 1$. -/
 theorem coupledSemigroup_growthBound_lt_zero_iff :
     hca.coupledSemigroup.growthBound < 0 ↔

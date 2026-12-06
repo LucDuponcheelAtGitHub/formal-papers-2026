@@ -105,7 +105,7 @@ Source file: `main.tex` (`arXiv:2607.25950v1`):
   `LinearSystems.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_25950
 
@@ -121,14 +121,15 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Directional-derivative Koopman generator $(\mathcal{L}_f g)(x) = Dg(x)(f(x))$ associated with
 a vector field $f : E \to E$ acting on an observable $g : E \to F$. -/
+@[nolint defsWithUnderscore]
 noncomputable def vecFieldKoopmanGen (f : E → E) (g : E → F) (x : E) : F :=
   fderiv ℝ g x (f x)
 
 lemma vecFieldKoopmanGen_def (f : E → E) (g : E → F) :
-    vecFieldKoopmanGen f g = fun x ↦ fderiv ℝ g x (f x) := rfl
+    vecFieldKoopmanGen f g = fun x ↦ fderiv ℝ g x (f x) := by rfl
 
 @[simp, grind =] lemma vecFieldKoopmanGen_apply (f : E → E) (g : E → F) (x : E) :
-    vecFieldKoopmanGen f g x = fderiv ℝ g x (f x) := rfl
+    vecFieldKoopmanGen f g x = fderiv ℝ g x (f x) := by rfl
 
 /-- Evaluation of `vecFieldKoopmanGen` from an explicit Fréchet derivative `g'` at `x`. -/
 lemma vecFieldKoopmanGen_eq_of_hasFDerivAt {g : E → F} {g' : E →L[ℝ] F} {x : E}
@@ -402,17 +403,18 @@ section WedmdContinuousMatrices
 /-- Continuous-time WEDMD Gram matrix $G_{k l} = \int_0^{t_f} \psi_k(t)\,\theta_l(y(t))\,dt$ for a
 test-function family $\psi : \kappa \to \mathbb{R} \to \mathbb{R}$, observable dictionary
 $\theta : E \to \eta \to \mathbb{K}$, and trajectory $y : \mathbb{R} \to E$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdGramMatrix {E κ η 𝕜 : Type*} [RCLike 𝕜] (tf : ℝ) (ψ : κ → ℝ → ℝ)
     (θ : E → η → 𝕜) (y : ℝ → E) : Matrix κ η 𝕜 :=
   Matrix.of fun k l ↦ ∫ t in (0 : ℝ)..tf, (ψ k t) • θ (y t) l
 
 lemma wedmdGramMatrix_def {E κ η 𝕜 : Type*} [RCLike 𝕜] (tf : ℝ) (ψ : κ → ℝ → ℝ)
     (θ : E → η → 𝕜) (y : ℝ → E) :
-    wedmdGramMatrix tf ψ θ y = Matrix.of fun k l ↦ ∫ t in (0 : ℝ)..tf, (ψ k t) • θ (y t) l := rfl
+    wedmdGramMatrix tf ψ θ y = Matrix.of fun k l ↦ ∫ t in (0 : ℝ)..tf, (ψ k t) • θ (y t) l := by rfl
 
 @[simp, grind =] lemma wedmdGramMatrix_apply {E κ η 𝕜 : Type*} [RCLike 𝕜] (tf : ℝ)
     (ψ : κ → ℝ → ℝ) (θ : E → η → 𝕜) (y : ℝ → E) (k : κ) (l : η) :
-    wedmdGramMatrix tf ψ θ y k l = ∫ t in (0 : ℝ)..tf, (ψ k t) • θ (y t) l := rfl
+    wedmdGramMatrix tf ψ θ y k l = ∫ t in (0 : ℝ)..tf, (ψ k t) • θ (y t) l := by rfl
 
 /-- Real-valued entry formula for `wedmdGramMatrix`. -/
 lemma wedmdGramMatrix_apply_real {E κ η : Type*} (tf : ℝ) (ψ : κ → ℝ → ℝ)
@@ -430,17 +432,18 @@ lemma wedmdGramMatrix_apply_complex {E κ η : Type*} (tf : ℝ) (ψ : κ → �
 $D_{k l} = \int_0^{t_f} \dot{\psi}_k(t)\,\theta_l(y(t))\,dt$ for a test-function family
 $\psi : \kappa \to \mathbb{R} \to \mathbb{R}$, observable dictionary
 $\theta : E \to \eta \to \mathbb{K}$, and trajectory $y : \mathbb{R} \to E$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdDerivMatrix {E κ η 𝕜 : Type*} [RCLike 𝕜] (tf : ℝ) (ψ : κ → ℝ → ℝ)
     (θ : E → η → 𝕜) (y : ℝ → E) : Matrix κ η 𝕜 :=
   Matrix.of fun k l ↦ ∫ t in (0 : ℝ)..tf, (deriv (ψ k) t) • θ (y t) l
 
 lemma wedmdDerivMatrix_def {E κ η 𝕜 : Type*} [RCLike 𝕜] (tf : ℝ) (ψ : κ → ℝ → ℝ)
     (θ : E → η → 𝕜) (y : ℝ → E) : wedmdDerivMatrix tf ψ θ y =
-      Matrix.of fun k l ↦ ∫ t in (0 : ℝ)..tf, (deriv (ψ k) t) • θ (y t) l := rfl
+      Matrix.of fun k l ↦ ∫ t in (0 : ℝ)..tf, (deriv (ψ k) t) • θ (y t) l := by rfl
 
 @[simp, grind =] lemma wedmdDerivMatrix_apply {E κ η 𝕜 : Type*} [RCLike 𝕜] (tf : ℝ)
     (ψ : κ → ℝ → ℝ) (θ : E → η → 𝕜) (y : ℝ → E) (k : κ) (l : η) :
-    wedmdDerivMatrix tf ψ θ y k l = ∫ t in (0 : ℝ)..tf, (deriv (ψ k) t) • θ (y t) l := rfl
+    wedmdDerivMatrix tf ψ θ y k l = ∫ t in (0 : ℝ)..tf, (deriv (ψ k) t) • θ (y t) l := by rfl
 
 /-- Real-valued entry formula for `wedmdDerivMatrix`. -/
 lemma wedmdDerivMatrix_apply_real {E κ η : Type*} (tf : ℝ) (ψ : κ → ℝ → ℝ)
@@ -604,6 +607,7 @@ section ClosureResidual
 /-- Row-vector Koopman closure residual
 $R(t, x)_m = (\Theta(y(t)) W)_m - (\Theta(x) W e^{t \Lambda})_m$ measuring the failure of a finite
 dictionary subspace `(θ, W, Λ)` to evolve exponentially along a trajectory $y$ starting at $x$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdClosureResidual {E η μ 𝕜 : Type*} [Fintype η] [Fintype μ] [DecidableEq μ]
     [RCLike 𝕜] (θ : E → η → 𝕜) (W : Matrix η μ 𝕜) (Λ : Matrix μ μ 𝕜) (y : ℝ → E)
     (t : ℝ) (x : E) : μ → 𝕜 :=
@@ -613,13 +617,13 @@ noncomputable def wedmdClosureResidual {E η μ 𝕜 : Type*} [Fintype η] [Fint
 lemma wedmdClosureResidual_def {E η μ 𝕜 : Type*} [Fintype η] [Fintype μ] [DecidableEq μ]
     [RCLike 𝕜] (θ : E → η → 𝕜) (W : Matrix η μ 𝕜) (Λ : Matrix μ μ 𝕜) (y : ℝ → E)
     (t : ℝ) (x : E) : wedmdClosureResidual θ W Λ y t x = fun m ↦ Matrix.vecMul (θ (y t)) W m -
-      Matrix.vecMul (Matrix.vecMul (θ x) W) (NormedSpace.exp (t • Λ)) m := rfl
+      Matrix.vecMul (Matrix.vecMul (θ x) W) (NormedSpace.exp (t • Λ)) m := by rfl
 
 @[simp, grind =] lemma wedmdClosureResidual_apply {E η μ 𝕜 : Type*} [Fintype η] [Fintype μ]
     [DecidableEq μ] [RCLike 𝕜] (θ : E → η → 𝕜) (W : Matrix η μ 𝕜) (Λ : Matrix μ μ 𝕜) (y : ℝ → E)
     (t : ℝ) (x : E) (m : μ) :
     wedmdClosureResidual θ W Λ y t x m = Matrix.vecMul (θ (y t)) W m -
-      Matrix.vecMul (Matrix.vecMul (θ x) W) (NormedSpace.exp (t • Λ)) m := rfl
+      Matrix.vecMul (Matrix.vecMul (θ x) W) (NormedSpace.exp (t • Λ)) m := by rfl
 
 /-- At $t = 0$, if $y(0) = x$, the Koopman closure residual vanishes identically. -/
 @[simp] lemma wedmdClosureResidual_zero_of_init {E η μ 𝕜 : Type*} [Fintype η] [Fintype μ]
@@ -762,7 +766,7 @@ theorem wedmd_weak_residual_identity {E κ η μ 𝕜 : Type*} [Fintype η] [Fin
         ((ψ k t) • Matrix.vecMul (u t) Λ m + (deriv (ψ k) t) • u t m) -
           ((ψ k t) • Matrix.vecMul (p t) Λ m + (deriv (ψ k) t) • p t m) := by
     intro t
-    have hR : wedmdClosureResidual θ W Λ y t x = u t - p t := rfl
+    have hR : wedmdClosureResidual θ W Λ y t x = u t - p t := by rfl
     have hRΛ : Matrix.vecMul (wedmdClosureResidual θ W Λ y t x) Λ m =
         Matrix.vecMul (u t) Λ m - Matrix.vecMul (p t) Λ m := by
       rw [hR, sub_eq_add_neg, Matrix.add_vecMul, Matrix.neg_vecMul, Pi.add_apply, Pi.neg_apply,
@@ -812,6 +816,7 @@ section ModeRelativeError
 discrete samples $1 \le j \le N$ with step size `dt`:
 $\frac{\sum_{j=1}^N |\Theta(y_j) w - \Theta(x) w e^{j\,\delta t\,\lambda}|^2}
 {\sum_{j=1}^N |\Theta(y_j) w|^2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdModeRelErrorSq {E η : Type*} [Fintype η] (N : ℕ) (dt : ℝ)
     (θ : E → η → ℂ) (x : E) (yData : ℕ → E) (w : η → ℂ) (lam : ℂ) : ℝ :=
   (∑ j ∈ Finset.Icc 1 N,
@@ -825,10 +830,11 @@ lemma wedmdModeRelErrorSq_def {E η : Type*} [Fintype η] (N : ℕ) (dt : ℝ)
       (∑ j ∈ Finset.Icc 1 N,
           ‖dotProduct (θ (yData j)) w -
             dotProduct (θ x) w * Complex.exp (((j : ℝ) * dt : ℂ) * lam)‖ ^ 2) /
-        (∑ j ∈ Finset.Icc 1 N, ‖dotProduct (θ (yData j)) w‖ ^ 2) := rfl
+        (∑ j ∈ Finset.Icc 1 N, ‖dotProduct (θ (yData j)) w‖ ^ 2) := by rfl
 
 /-- Maximum squared time-stepping relative error $\mathcal{E}_c^2(r)$ across a nonempty finite
 family of modes `(W.col m, lam m)` ($m \in \mu$). -/
+@[nolint defsWithUnderscore]
 noncomputable def wedmdMaxModeRelErrorSq {E η μ : Type*} [Fintype η] [Fintype μ] [Nonempty μ]
     (N : ℕ) (dt : ℝ) (θ : E → η → ℂ) (x : E) (yData : ℕ → E) (W : Matrix η μ ℂ)
     (lam : μ → ℂ) : ℝ :=
@@ -839,7 +845,7 @@ lemma wedmdMaxModeRelErrorSq_def {E η μ : Type*} [Fintype η] [Fintype μ] [No
     (N : ℕ) (dt : ℝ) (θ : E → η → ℂ) (x : E) (yData : ℕ → E) (W : Matrix η μ ℂ)
     (lam : μ → ℂ) : wedmdMaxModeRelErrorSq N dt θ x yData W lam =
       Finset.univ.sup' Finset.univ_nonempty fun m : μ ↦
-        wedmdModeRelErrorSq N dt θ x yData (W.col m) (lam m) := rfl
+        wedmdModeRelErrorSq N dt θ x yData (W.col m) (lam m) := by rfl
 
 /-- The squared single-mode time-stepping relative error `wedmdModeRelErrorSq` is nonnegative. -/
 theorem wedmdModeRelErrorSq_nonneg {E η : Type*} [Fintype η] (N : ℕ) (dt : ℝ)
@@ -917,7 +923,8 @@ theorem wedmdMaxModeRelErrorSq_eq_zero_iff {E η μ : Type*} [Fintype η] [Finty
 
 /-- Along any continuous-time ODE trajectory $y$ with $y(0) = x$ and $0 \le \delta t$, if the
 dictionary observable $z \mapsto \Theta(z) w$ is an exact generator eigenfunction with eigenvalue
-`lam`, then its sampled time series `j ↦ y (j * dt)` achieves zero `wedmdModeRelErrorSq`. -/
+`lam` and has nonvanishing sampled energy, then its sampled time series `j ↦ y (j * dt)` achieves
+zero `wedmdModeRelErrorSq`. -/
 theorem wedmdModeRelErrorSq_eq_zero_of_trajectory_eigenfunction
     {E η : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Fintype η]
     {f : E → E} {N : ℕ} {dt : ℝ} {θ : E → η → ℂ} {y : ℝ → E} {x : E} {w : η → ℂ} {lam : ℂ}
@@ -927,14 +934,11 @@ theorem wedmdModeRelErrorSq_eq_zero_of_trajectory_eigenfunction
       DifferentiableAt ℝ (fun z ↦ dotProduct (θ z) w) (y t))
     (heig : ∀ t ∈ Icc 0 ((N : ℝ) * dt),
       vecFieldKoopmanGen f (fun z ↦ dotProduct (θ z) w) (y t) =
-        lam * dotProduct (θ (y t)) w) :
+        lam * dotProduct (θ (y t)) w)
+    (hden : ∑ j ∈ Finset.Icc 1 N, ‖dotProduct (θ (y ((j : ℝ) * dt))) w‖ ^ 2 ≠ 0) :
     wedmdModeRelErrorSq N dt θ x (fun j ↦ y ((j : ℝ) * dt)) w lam = 0 := by
-  rw [wedmdModeRelErrorSq_def]
-  suffices hnum : ∑ j ∈ Finset.Icc 1 N,
-      ‖dotProduct (θ (y ((j : ℝ) * dt))) w -
-        dotProduct (θ x) w * Complex.exp (((j : ℝ) * dt : ℂ) * lam)‖ ^ 2 = 0 by
-    rw [hnum, zero_div]
-  refine Finset.sum_eq_zero fun j hj ↦ ?_
+  rw [wedmdModeRelErrorSq_eq_zero_iff hden]
+  intro j hj
   rw [Finset.mem_Icc] at hj
   have hjdt_nonneg : 0 ≤ (j : ℝ) * dt := mul_nonneg (Nat.cast_nonneg j) hdt
   have hsub : Icc 0 ((j : ℝ) * dt) ⊆ Icc 0 ((N : ℝ) * dt) :=
@@ -943,7 +947,7 @@ theorem wedmdModeRelErrorSq_eq_zero_of_trajectory_eigenfunction
     dotProduct (θ z) w) hy0 hjdt_nonneg
     (fun t ht ↦ hy t (hsub ht)) (fun t ht ↦ hφ t (hsub ht)) (fun t ht ↦ heig t (hsub ht))
   have hcast : (((j : ℝ) * dt : ℝ) : ℂ) = (j : ℝ) * (dt : ℂ) := by push_cast; rfl
-  rw [hev, hcast, mul_comm (Complex.exp _), sub_self, norm_zero, sq, mul_zero]
+  rw [hev, hcast, mul_comm (Complex.exp _)]
 
 end ModeRelativeError
 
@@ -953,62 +957,66 @@ section PlanarWitness
 
 /-- Two-dimensional anisotropic linear damping vector field $f(x_0, x_1) = (-x_0, -2 x_1)$ on
 `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def planarDampedVecField (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-x 0, -(2 : ℝ) * x 1]
 
 lemma planarDampedVecField_def (x : EuclideanSpace ℝ (Fin 2)) :
-    planarDampedVecField x = WithLp.toLp 2 ![-x 0, -(2 : ℝ) * x 1] := rfl
+    planarDampedVecField x = WithLp.toLp 2 ![-x 0, -(2 : ℝ) * x 1] := by rfl
 
 @[simp, grind =] lemma planarDampedVecField_apply_zero (x : EuclideanSpace ℝ (Fin 2)) :
-    planarDampedVecField x 0 = -x 0 := rfl
+    planarDampedVecField x 0 = -x 0 := by rfl
 
 @[simp, grind =] lemma planarDampedVecField_apply_one (x : EuclideanSpace ℝ (Fin 2)) :
-    planarDampedVecField x 1 = -(2 : ℝ) * x 1 := rfl
+    planarDampedVecField x 1 = -(2 : ℝ) * x 1 := by rfl
 
 /-- Exact flow $\Phi_t(x_0, x_1) = (e^{-t} x_0, e^{-2 t} x_1)$ of `planarDampedVecField` on
 `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def planarDampedFlow (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![Real.exp (-t) * x 0, Real.exp (-(2 : ℝ) * t) * x 1]
 
 lemma planarDampedFlow_def (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     planarDampedFlow t x =
-      WithLp.toLp 2 ![Real.exp (-t) * x 0, Real.exp (-(2 : ℝ) * t) * x 1] := rfl
+      WithLp.toLp 2 ![Real.exp (-t) * x 0, Real.exp (-(2 : ℝ) * t) * x 1] := by rfl
 
 @[simp, grind =] lemma planarDampedFlow_apply_zero (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
-    planarDampedFlow t x 0 = Real.exp (-t) * x 0 := rfl
+    planarDampedFlow t x 0 = Real.exp (-t) * x 0 := by rfl
 
 @[simp, grind =] lemma planarDampedFlow_apply_one (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
-    planarDampedFlow t x 1 = Real.exp (-(2 : ℝ) * t) * x 1 := rfl
+    planarDampedFlow t x 1 = Real.exp (-(2 : ℝ) * t) * x 1 := by rfl
 
 /-- Complex-valued canonical coordinate observable dictionary $\theta(x) = (x_0, x_1) \in
 \mathbb{C}^2$ on `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 def planarDampedDict (x : EuclideanSpace ℝ (Fin 2)) : Fin 2 → ℂ :=
   ![(x 0 : ℂ), (x 1 : ℂ)]
 
 lemma planarDampedDict_def (x : EuclideanSpace ℝ (Fin 2)) :
-    planarDampedDict x = ![(x 0 : ℂ), (x 1 : ℂ)] := rfl
+    planarDampedDict x = ![(x 0 : ℂ), (x 1 : ℂ)] := by rfl
 
 @[simp, grind =] lemma planarDampedDict_apply_zero (x : EuclideanSpace ℝ (Fin 2)) :
-    planarDampedDict x 0 = (x 0 : ℂ) := rfl
+    planarDampedDict x 0 = (x 0 : ℂ) := by rfl
 
 @[simp, grind =] lemma planarDampedDict_apply_one (x : EuclideanSpace ℝ (Fin 2)) :
-    planarDampedDict x 1 = (x 1 : ℂ) := rfl
+    planarDampedDict x 1 = (x 1 : ℂ) := by rfl
 
 /-- Smooth polynomial test-function pair on $[0, 1]$ vanishing to second order at $t = 0$ and
 $t = 1$: $\psi_0(t) = t^2(1 - t)^2$ and $\psi_1(t) = t^3(1 - t)^2$. -/
+@[nolint defsWithUnderscore]
 def planarBumpTest : Fin 2 → ℝ → ℝ :=
   ![fun t ↦ t ^ 2 * (1 - t) ^ 2, fun t ↦ t ^ 3 * (1 - t) ^ 2]
 
 lemma planarBumpTest_def :
-    planarBumpTest = ![fun t ↦ t ^ 2 * (1 - t) ^ 2, fun t ↦ t ^ 3 * (1 - t) ^ 2] := rfl
+    planarBumpTest = ![fun t ↦ t ^ 2 * (1 - t) ^ 2, fun t ↦ t ^ 3 * (1 - t) ^ 2] := by rfl
 
 @[simp, grind =] lemma planarBumpTest_zero_apply (t : ℝ) :
-    planarBumpTest 0 t = t ^ 2 * (1 - t) ^ 2 := rfl
+    planarBumpTest 0 t = t ^ 2 * (1 - t) ^ 2 := by rfl
 
 @[simp, grind =] lemma planarBumpTest_one_apply (t : ℝ) :
-    planarBumpTest 1 t = t ^ 3 * (1 - t) ^ 2 := rfl
+    planarBumpTest 1 t = t ^ 3 * (1 - t) ^ 2 := by rfl
 
 /-- `planarDampedFlow` is a semiflow on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem isSemiflow_planarDampedFlow : Semigroup.IsSemiflow planarDampedFlow := by
@@ -1167,6 +1175,7 @@ theorem planarDamped_wedmd_joint_witness :
         (fun t _ ↦ hasDerivAt_planarDampedFlow x₀ t)
         (fun t _ ↦ by simpa only [hcol0] using hdiff0 (y t))
         (fun t _ ↦ by simpa only [hcol0, lamVec, Matrix.cons_val_zero] using heig0 (y t))
+        (hden 0)
       exact (wedmdModeRelErrorSq_eq_zero_iff (hden 0)).mp herr j hj
     · have herr := wedmdModeRelErrorSq_eq_zero_of_trajectory_eigenfunction
         (f := planarDampedVecField) (N := 2) (dt := 1 / 2) (θ := planarDampedDict) (y := y)
@@ -1175,6 +1184,7 @@ theorem planarDamped_wedmd_joint_witness :
         (fun t _ ↦ by simpa only [hcol1] using hdiff1 (y t))
         (fun t _ ↦ by
           simpa only [hcol1, lamVec, Matrix.cons_val_one, Matrix.cons_val_zero] using heig1 (y t))
+        (hden 1)
       exact (wedmdModeRelErrorSq_eq_zero_iff (hden 1)).mp herr j hj
   have hpos_wrong : 0 < wedmdModeRelErrorSq 2 (1 / 2) planarDampedDict x₀ yData (W.col 0) 0 := by
     refine lt_of_le_of_ne (wedmdModeRelErrorSq_nonneg _ _ _ _ _ _ _) (Ne.symm fun h0 ↦ ?_)

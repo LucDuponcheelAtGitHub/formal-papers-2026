@@ -1,0 +1,69 @@
+✖ [14730/14732] Building Papers.arxiv_2606_29295.Supersoluble (2.4s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2606_29295/Supersoluble.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2606_29295/Supersoluble.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2606_29295/Supersoluble.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2606_29295/Supersoluble.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2606_29295/Supersoluble.setup.json --json
+error: Papers/arxiv_2606_29295/Supersoluble.lean:257:41: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (Fin.last m).succ
+in the target expression
+  t (Fin.last m).castSucc ≤ s' (Fin.last n).succ
+
+case succ.inr.refine_1.refine_1
+Q : Type u_1
+inst✝ : SkewLeftBrace Q
+m : ℕ
+ih :
+  ∀ (M : SkewLeftBrace.Ideal Q) (t : Fin (m + 1) → SkewLeftBrace.Ideal Q),
+    t 0 = ⊥ →
+      t (Fin.last m) = M →
+        (∀ (i : Fin m), t i.castSucc ≤ t i.succ) →
+          (∀ (i : Fin m),
+              t i.castSucc = t i.succ ∨
+                Nat.Prime
+                  (Nat.card
+                    (↥(t i.succ) ⧸ (SkewLeftBrace.Ideal.comap (t i.succ).subtype (t i.castSucc)).toAddSubgroup))) →
+            ∃ n s,
+              s 0 = ⊥ ∧
+                s (Fin.last n) = M ∧
+                  (∀ (i : Fin n), s i.castSucc ≤ s i.succ) ∧
+                    ∀ (i : Fin n),
+                      Nat.Prime
+                        (Nat.card
+                          (↥(s i.succ) ⧸ (SkewLeftBrace.Ideal.comap (s i.succ).subtype (s i.castSucc)).toAddSubgroup))
+M : SkewLeftBrace.Ideal Q
+t : Fin (m + 1 + 1) → SkewLeftBrace.Ideal Q
+ht0 : t 0 = ⊥
+htm : t (Fin.last (m + 1)) = M
+hmono : ∀ (i : Fin (m + 1)), t i.castSucc ≤ t i.succ
+hstep :
+  ∀ (i : Fin (m + 1)),
+    t i.castSucc = t i.succ ∨
+      Nat.Prime (Nat.card (↥(t i.succ) ⧸ (SkewLeftBrace.Ideal.comap (t i.succ).subtype (t i.castSucc)).toAddSubgroup))
+t' : Fin (m + 1) → SkewLeftBrace.Ideal Q := fun k ↦ t k.castSucc
+ht'0 : t' 0 = ⊥
+ht'mono : ∀ (i : Fin m), t' i.castSucc ≤ t' i.succ
+ht'step :
+  ∀ (i : Fin m),
+    t' i.castSucc = t' i.succ ∨
+      Nat.Prime
+        (Nat.card (↥(t' i.succ) ⧸ (SkewLeftBrace.Ideal.comap (t' i.succ).subtype (t' i.castSucc)).toAddSubgroup))
+n : ℕ
+s : Fin (n + 1) → SkewLeftBrace.Ideal Q
+hs0 : s 0 = ⊥
+hsn : s (Fin.last n) = t (Fin.last m).castSucc
+hsmono : ∀ (i : Fin n), s i.castSucc ≤ s i.succ
+hsprime :
+  ∀ (i : Fin n),
+    Nat.Prime (Nat.card (↥(s i.succ) ⧸ (SkewLeftBrace.Ideal.comap (s i.succ).subtype (s i.castSucc)).toAddSubgroup))
+hlast_eq : (Fin.last m).succ = Fin.last (m + 1)
+hpr :
+  Nat.Prime
+    (Nat.card
+      (↥(t (Fin.last m).succ) ⧸
+        (SkewLeftBrace.Ideal.comap (t (Fin.last m).succ).subtype (t (Fin.last m).castSucc)).toAddSubgroup))
+s' : Fin (n + 2) → SkewLeftBrace.Ideal Q := Fin.snoc s M
+hs'0 : s' 0 = ⊥
+hs'last : s' (Fin.last (n + 1)) = M
+hs'cast : ∀ (k : Fin (n + 1)), s' k.castSucc = s k
+i : Fin (n + 1)
+⊢ t (Fin.last m).castSucc ≤ s' (Fin.last n).succ
+Some required targets logged failures:
+- Papers.arxiv_2606_29295.Supersoluble
+error: build failed

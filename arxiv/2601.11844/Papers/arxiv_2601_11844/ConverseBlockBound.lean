@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2601_11844.ConverseSliceSetup
 
+import Papers.arxiv_2601_11844.ConverseNoiseTrunc
 import Mathlib.Analysis.Normed.Field.Basic
 import TauCeti.InformationTheory.KullbackLeibler.ChainRule
 
@@ -24,23 +25,25 @@ Completes the finite-blocklength subsystem converse for Section V of Bi and Wigg
 1. **Transmitter-side Fano + noise-alignment shear bound (`subsys_P2_fano_shear_bound`,
    `subsys_P2_avg_bound`)**: bounds the entropy sum on $\mathcal{V}^{\mathrm{Tx}}(\sigma)$ given
    $\mathcal{V}^{\mathrm{Rx}}(\sigma(1))$ via sequential Fano decoding across steps $m \ge 2$ and
-   noisy-shear comparison (`channelMutualInfo_prod_noise_shear_le`).
+   truncated noisy-shear comparison (`channelMutualInfo_prod_noise_shear_trunc_le`).
 2. **Almost-sure slice bound & mutual-information power bound (`subsys_slice_bound_ae`,
    `subsys_I_full_int_le`)**: combines the receiver-side and transmitter-side bounds via the
    mutual-information chain rule (`mutualInfoRV_prod_chain_rule`) and Gaussian KL channel
    capacity (`mutualInfoRV_awgn_kl_bound`).
 3. **Single-block subsystem bound (`sum_subsysSubIvaSet_log_le`)**: integrates over fading and
-   non-subsystem messages to establish the finite-blocklength Lemma 2 inequality.
+   non-subsystem messages to establish a finite-blocklength Lemma 2 inequality parameterized by
+   any truncation threshold $\delta > 0$, without requiring bounded Lebesgue fading density.
 
 ## Source correspondence
 
 In `isit2026_ver7.tex` (`arXiv:2601.11844v1`):
-- Section V, Lemma 2 `\label{lma:upper_bound_lemma}`, `\eqref{eq:p1_new_full}`–line 947:
-  `sum_subsysSubIvaSet_log_le`.
+- Section V, Lemma 2 (`isit2026_ver7.tex:833–947`): `sum_subsysSubIvaSet_log_le`.
 
 ## Formalization Notes
 
-None in this module.
+- Uses the $\delta$-truncated shear bound (`channelMutualInfo_prod_noise_shear_trunc_le`) and
+  bad-slot counting (`integral_card_bad_fading_eq`), avoiding any bounded-density assumption on
+  the atomless fading distribution $\mu$.
 -/
 
 public section
@@ -78,28 +81,82 @@ private lemma measurable_subsysRxF_slice {K r n : ℕ} (hK : 2 ≤ K) {L : SubIv
     ((measurable_pi_apply p.1.1).comp
       ((measurable_pi_apply s).comp (subsysNoiseEquiv hK σ).symm.measurable))
 
-private lemma subsys_P2_shear_bound {K r n : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx K r → ℕ}
+private lemma card_subsysFSet {K : ℕ} (hK : 2 ≤ K) (σ : Equiv.Perm (Fin K)) :
+    (SubsysFSet hK σ).card = K - 2 := by
+  let t0 : Fin K := σ ⟨0, by omega⟩
+  let j0 : Fin K := σ ⟨1, by omega⟩
+  have hjt : j0 ≠ t0 := fun h ↦ by
+    have hv := congrArg Fin.val (σ.injective h); dsimp only at hv; omega
+  have heq_f : SubsysFSet hK σ = Finset.univ.erase ⟨j0, hjt⟩ := by
+    ext p
+    have hl : p ∈ SubsysFSet hK σ ↔ p.1 ≠ j0 := by
+      change p ∈ Finset.univ.filter (fun p : {p : Fin K // p ≠ t0} ↦ p.1 ≠ j0) ↔ p.1 ≠ j0
+      simp
+    have hr : p ∈ Finset.univ.erase ⟨j0, hjt⟩ ↔ p.1 ≠ j0 := by
+      simp [Subtype.ext_iff]
+    exact hl.trans hr.symm
+  have hcard_ne_t0 : Fintype.card {p : Fin K // p ≠ t0} = K - 1 := by
+    simp [Fintype.card_subtype_compl]
+  rw [heq_f, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, hcard_ne_t0]
+  omega
+
+private def subsysJ0MI {K r n : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx K r → ℕ}
+    (hL : ∀ a, 1 ≤ L a) (code : NonCoopSubIvaCode K r n L) (σ : Equiv.Perm (Fin K))
+    (a3H : SubsysA3 K r hK L σ × ChannelRealization K n) (a1 : SubsysA1 K r hK L σ) : ℝ :=
+  (mutualInfoRV Prod.fst
+    (fun ω : SubsysA2 K r L σ × SubsysZTuple K n hK σ ↦
+      subsysRxJ0 hK code σ a3H (a1, ω.1) ω.2)
+    ((subsysMu2 L hL σ).prod (subsysPZtot n hK σ))).toReal
+
+private def subsysSliceNoiseBound {K r n : ℕ} (H_max : ℕ) (hK : 2 ≤ K) {L : SubIvaIdx K r → ℕ}
+    (hL : ∀ a, 1 ≤ L a) (code : NonCoopSubIvaCode K r n L) (σ : Equiv.Perm (Fin K))
+    (δ V_B : ℝ) (a3H : SubsysA3 K r hK L σ × ChannelRealization K n)
+    (a1 : SubsysA1 K r hK L σ) : ℝ :=
+  let t0 : Fin K := σ ⟨0, by omega⟩
+  let j0 : Fin K := σ ⟨1, by omega⟩
+  have hjt : j0 ≠ t0 := fun h ↦ by
+    have hv := congrArg Fin.val (σ.injective h); dsimp only at hv; omega
+  (n : ℝ) * Real.log (1 + 2 * (K : ℝ) * (H_max : ℝ) ^ 2 / δ ^ 2) +
+    ((K : ℝ) - 2) * Real.log (1 + V_B) *
+      (∑ s : Fin n, if ‖a3H.2 s ⟨(j0, t0), hjt⟩‖ ≤ δ then (1 : ℝ) else 0) +
+    ((K : ℝ) - 2) * ((n : ℝ) + 2 * (H_max : ℝ) ^ 2 *
+      ∑ s : Fin n, ∫ a2 : SubsysA2 K r L σ,
+        ‖subsysTxSig hK code σ a3H (a1, a2) t0 s‖ ^ 2 ∂(subsysMu2 L hL σ)) / (1 + V_B)
+
+private def subsysTruncNoiseBound {K r n : ℕ} (H_max : ℕ) (hK : 2 ≤ K) {L : SubIvaIdx K r → ℕ}
+    (hL : ∀ a, 1 ≤ L a) (code : NonCoopSubIvaCode K r n L) (σ : Equiv.Perm (Fin K))
+    (δ V_B : ℝ) (a3H : SubsysA3 K r hK L σ × ChannelRealization K n) : ℝ :=
+  let t0 : Fin K := σ ⟨0, by omega⟩
+  let j0 : Fin K := σ ⟨1, by omega⟩
+  have hjt : j0 ≠ t0 := fun h ↦ by
+    have hv := congrArg Fin.val (σ.injective h); dsimp only at hv; omega
+  (n : ℝ) * Real.log (1 + 2 * (K : ℝ) * (H_max : ℝ) ^ 2 / δ ^ 2) +
+    ((K : ℝ) - 2) * Real.log (1 + V_B) *
+      (∑ s : Fin n, if ‖a3H.2 s ⟨(j0, t0), hjt⟩‖ ≤ δ then (1 : ℝ) else 0) +
+    ((K : ℝ) - 2) * ((n : ℝ) + 2 * (H_max : ℝ) ^ 2 *
+      ∑ s : Fin n, ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
+        ‖subsysTxSig hK code σ a3H a12 t0 s‖ ^ 2 ∂(subsysPX12 hK L hL σ)) / (1 + V_B)
+
+private lemma subsys_P2_shear_bound {K r n H_max : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx K r → ℕ}
     (hL : ∀ a, 1 ≤ L a) (code : NonCoopSubIvaCode K r n L) (σ : Equiv.Perm (Fin K))
     (a3H : SubsysA3 K r hK L σ × ChannelRealization K n)
-    (hHne : ∀ (s : Fin n) (p : OffDiagPair K), a3H.2 s p ≠ 0)
-    (a1 : SubsysA1 K r hK L σ) :
+    (hHgood : ∀ (s : Fin n) (p : OffDiagPair K), ‖a3H.2 s p‖ ^ 2 ≤ 2 * (H_max : ℝ) ^ 2)
+    {δ V_B : ℝ} (hδ : 0 < δ) (hVB : 0 ≤ V_B) (a1 : SubsysA1 K r hK L σ) :
     (mutualInfoRV Prod.fst
         (fun ω : SubsysA2 K r L σ × SubsysZTuple K n hK σ ↦
           (subsysRxJ0 hK code σ a3H (a1, ω.1) ω.2, subsysRxF hK code σ a3H (a1, ω.1) ω.2))
         ((subsysMu2 L hL σ).prod (subsysPZtot n hK σ))).toReal ≤
-      (mutualInfoRV Prod.fst
-        (fun ω : SubsysA2 K r L σ × SubsysZTuple K n hK σ ↦
-          subsysRxJ0 hK code σ a3H (a1, ω.1) ω.2)
-        ((subsysMu2 L hL σ).prod (subsysPZtot n hK σ))).toReal + subsysNoiseTerm hK L σ a3H := by
+      subsysJ0MI hK hL code σ a3H a1 +
+        subsysSliceNoiseBound H_max hK hL code σ δ V_B a3H a1 := by
+  let t0 : Fin K := σ ⟨0, by omega⟩
+  let j0 : Fin K := σ ⟨1, by omega⟩
+  have hjt : j0 ≠ t0 := fun h ↦ by
+    have hv := congrArg Fin.val (σ.injective h); dsimp only at hv; omega
   let _ : IsProbabilityMeasure (subsysMu2 L hL σ) := inferInstance
   let _ : IsProbabilityMeasure (subsysPZ1 n) := inferInstance
   let _ : IsProbabilityMeasure (subsysPZ2 n hK σ) := inferInstance
   let _ : IsProbabilityMeasure (subsysPZ3 n hK σ) := inferInstance
   let _ : IsProbabilityMeasure (subsysPZtot n hK σ) := inferInstance
-  let t0 : Fin K := σ ⟨0, by omega⟩
-  let j0 : Fin K := σ ⟨1, by omega⟩
-  have hjt : j0 ≠ t0 := fun h ↦ by
-    have hv := congrArg Fin.val (σ.injective h); dsimp only at hv; omega
   let trans2 : ((Fin n → ℂ) × (Fin n → ↥(SubsysFSet hK σ) → ℂ)) ≃ᵐ
       ((Fin n → ℂ) × (Fin n → ↥(SubsysFSet hK σ) → ℂ)) :=
     { toFun := fun y ↦ (fun s ↦ y.1 s - subsysKnownJ0 hK hL code σ a3H a1 s,
@@ -137,7 +194,6 @@ private lemma subsys_P2_shear_bound {K r n : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx 
         Measurable.of_eval fun s ↦ (measurable_pi_apply s).add measurable_const }
   let f2 : SubsysA2 K r L σ → Fin n → ℂ := fun a2 s ↦ subsysTxSig hK code σ a3H (a1, a2) t0 s
   let h2 : Fin n → ℂ := fun s ↦ a3H.2 s ⟨(j0, t0), hjt⟩
-  have hh2 : ∀ s, h2 s ≠ 0 := fun s ↦ hHne s ⟨(j0, t0), hjt⟩
   let g2 : Fin n → ↥(SubsysFSet hK σ) → ℂ := fun s p ↦ a3H.2 s ⟨(p.1.1, t0), p.1.2⟩
   let Y1_s : SubsysA2 K r L σ → ((Fin n → ℂ) × (Fin n → ↥(SubsysFSet hK σ) → ℂ)) →
       Fin n → ℂ :=
@@ -208,8 +264,8 @@ private lemma subsys_P2_shear_bound {K r n : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx 
       (measurable_subsysRxJ0_a1 hK code σ a3H a1).aemeasurable transJ0, hcomp_j0]
     exact mutualInfoRV_drop_snd_noise (subsysMu2 L hL σ)
       ((subsysPZ1 n).prod (subsysPZ2 n hK σ)) (subsysPZ3 n hK σ) hY1_s_meas
-  have hshear_enn := channelMutualInfo_prod_noise_shear_le (subsysMu2 L hL σ) f2
-    (measurable_of_finite f2) h2 hh2 g2
+  have hshear_enn := channelMutualInfo_prod_noise_shear_trunc_le (subsysMu2 L hL σ) f2
+    h2 g2 hδ hVB
   change mutualInfoRV Prod.fst
       (fun ω : SubsysA2 K r L σ × ((Fin n → ℂ) × (Fin n → ↥(SubsysFSet hK σ) → ℂ)) ↦
         (Y1_s ω.1 ω.2, Y2_s ω.1 ω.2))
@@ -218,16 +274,113 @@ private lemma subsys_P2_shear_bound {K r n : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx 
       (fun ω : SubsysA2 K r L σ × ((Fin n → ℂ) × (Fin n → ↥(SubsysFSet hK σ) → ℂ)) ↦
         Y1_s ω.1 ω.2)
       ((subsysMu2 L hL σ).prod ((subsysPZ1 n).prod (subsysPZ2 n hK σ))) +
-    ENNReal.ofReal
-      (∑ s : Fin n, Real.log (1 + ∑ p : ↥(SubsysFSet hK σ), ‖g2 s p / h2 s‖ ^ 2))
+    ENNReal.ofReal _
     at hshear_enn
-  have hnoise_eq : (∑ s : Fin n, Real.log (1 + ∑ p : ↥(SubsysFSet hK σ), ‖g2 s p / h2 s‖ ^ 2)) =
-      subsysNoiseTerm hK L σ a3H := by
-    refine Finset.sum_congr rfl fun s _ ↦ congrArg Real.log (congrArg (1 + ·) ?_)
-    rw [← Finset.sum_coe_sort (SubsysFSet hK σ)]
-    refine Finset.sum_congr rfl fun p _ ↦ ?_
-    rw [norm_div, div_pow]
-  rw [hnoise_eq, ← hmi_lhs, ← hmi_rhs] at hshear_enn
+  rw [← hmi_lhs, ← hmi_rhs] at hshear_enn
+  have hcardF : (Fintype.card ↥(SubsysFSet hK σ) : ℝ) = (K : ℝ) - 2 := by
+    rw [Fintype.card_coe, card_subsysFSet hK σ, Nat.cast_sub hK]
+    norm_num
+  have hKR : (2 : ℝ) ≤ (K : ℝ) := by exact_mod_cast hK
+  have hKm2_nn : (0 : ℝ) ≤ (K : ℝ) - 2 := by linarith
+  have h1VB_pos : 0 < 1 + V_B := by linarith
+  let B_up : ℝ := (n : ℝ) * Real.log (1 + 2 * (K : ℝ) * (H_max : ℝ) ^ 2 / δ ^ 2) +
+    ((K : ℝ) - 2) * Real.log (1 + V_B) *
+      (∑ s : Fin n, if ‖h2 s‖ ≤ δ then (1 : ℝ) else 0) +
+    ((K : ℝ) - 2) * ((n : ℝ) + 2 * (H_max : ℝ) ^ 2 *
+      ∑ s : Fin n, ∫ a2 : SubsysA2 K r L σ, ‖f2 a2 s‖ ^ 2 ∂(subsysMu2 L hL σ)) / (1 + V_B)
+  have hslot_le : ∀ s : Fin n,
+      (if δ < ‖h2 s‖ then Real.log (1 + ∑ p : ↥(SubsysFSet hK σ), ‖g2 s p / h2 s‖ ^ 2)
+      else (Fintype.card ↥(SubsysFSet hK σ) : ℝ) * Real.log (1 + V_B) -
+          (Fintype.card ↥(SubsysFSet hK σ) : ℝ) +
+        ((Fintype.card ↥(SubsysFSet hK σ) : ℝ) +
+          (∑ p : ↥(SubsysFSet hK σ), ‖g2 s p‖ ^ 2) *
+            ∫ a2 : SubsysA2 K r L σ, ‖f2 a2 s‖ ^ 2 ∂(subsysMu2 L hL σ)) / (1 + V_B)) ≤
+        Real.log (1 + 2 * (K : ℝ) * (H_max : ℝ) ^ 2 / δ ^ 2) +
+          ((K : ℝ) - 2) * Real.log (1 + V_B) * (if ‖h2 s‖ ≤ δ then (1 : ℝ) else 0) +
+          ((K : ℝ) - 2) * (1 + 2 * (H_max : ℝ) ^ 2 *
+            ∫ a2 : SubsysA2 K r L σ, ‖f2 a2 s‖ ^ 2 ∂(subsysMu2 L hL σ)) / (1 + V_B) := fun s ↦ by
+    have ht1_nn : 0 ≤ Real.log (1 + 2 * (K : ℝ) * (H_max : ℝ) ^ 2 / δ ^ 2) :=
+      Real.log_nonneg (le_add_of_nonneg_right (by positivity))
+    have hlogV : 0 ≤ Real.log (1 + V_B) := Real.log_nonneg (by linarith)
+    have ht2_nn : 0 ≤ ((K : ℝ) - 2) * Real.log (1 + V_B) *
+        (if ‖h2 s‖ ≤ δ then (1 : ℝ) else 0) :=
+      mul_nonneg (mul_nonneg hKm2_nn hlogV) (by split_ifs <;> norm_num)
+    have he_nn : 0 ≤ ∫ a2 : SubsysA2 K r L σ, ‖f2 a2 s‖ ^ 2 ∂(subsysMu2 L hL σ) :=
+      integral_nonneg fun _ ↦ sq_nonneg _
+    have ht3_nn : 0 ≤ ((K : ℝ) - 2) * (1 + 2 * (H_max : ℝ) ^ 2 *
+        ∫ a2 : SubsysA2 K r L σ, ‖f2 a2 s‖ ^ 2 ∂(subsysMu2 L hL σ)) / (1 + V_B) :=
+      div_nonneg (mul_nonneg hKm2_nn (by positivity)) h1VB_pos.le
+    have hg_sum_le : ∑ p : ↥(SubsysFSet hK σ), ‖g2 s p‖ ^ 2 ≤
+        ((K : ℝ) - 2) * (2 * (H_max : ℝ) ^ 2) := by
+      calc ∑ p : ↥(SubsysFSet hK σ), ‖g2 s p‖ ^ 2
+          ≤ ∑ _p : ↥(SubsysFSet hK σ), 2 * (H_max : ℝ) ^ 2 :=
+            Finset.sum_le_sum fun p _ ↦ hHgood s ⟨(p.1.1, t0), p.1.2⟩
+        _ = (Fintype.card ↥(SubsysFSet hK σ) : ℝ) * (2 * (H_max : ℝ) ^ 2) := by
+            simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+        _ = ((K : ℝ) - 2) * (2 * (H_max : ℝ) ^ 2) := by rw [hcardF]
+    by_cases hs : δ < ‖h2 s‖
+    · simp only [hs, ↓reduceIte]
+      have hratio_le : ∑ p : ↥(SubsysFSet hK σ), ‖g2 s p / h2 s‖ ^ 2 ≤
+          2 * (K : ℝ) * (H_max : ℝ) ^ 2 / δ ^ 2 := by
+        calc ∑ p : ↥(SubsysFSet hK σ), ‖g2 s p / h2 s‖ ^ 2
+            = (∑ p : ↥(SubsysFSet hK σ), ‖g2 s p‖ ^ 2) / ‖h2 s‖ ^ 2 := by
+              simp_rw [norm_div, div_pow, ← Finset.sum_div]
+          _ ≤ (((K : ℝ) - 2) * (2 * (H_max : ℝ) ^ 2)) / δ ^ 2 :=
+              div_le_div₀ (by positivity) hg_sum_le (sq_pos_of_pos hδ)
+                (pow_le_pow_left₀ hδ.le hs.le 2)
+          _ ≤ (K : ℝ) * (2 * (H_max : ℝ) ^ 2) / δ ^ 2 := by
+              refine div_le_div_of_nonneg_right ?_ (sq_nonneg δ)
+              nlinarith
+          _ = 2 * (K : ℝ) * (H_max : ℝ) ^ 2 / δ ^ 2 := by ring
+      have hlog_le : Real.log (1 + ∑ p : ↥(SubsysFSet hK σ), ‖g2 s p / h2 s‖ ^ 2) ≤
+          Real.log (1 + 2 * (K : ℝ) * (H_max : ℝ) ^ 2 / δ ^ 2) :=
+        Real.log_le_log (by positivity) (add_le_add le_rfl hratio_le)
+      linarith
+    · have hle_δ : ‖h2 s‖ ≤ δ := not_lt.mp hs
+      simp only [hs, ↓reduceIte, hle_δ]
+      rw [hcardF]
+      have hnum_le : ((K : ℝ) - 2) + (∑ p : ↥(SubsysFSet hK σ), ‖g2 s p‖ ^ 2) *
+            ∫ a2 : SubsysA2 K r L σ, ‖f2 a2 s‖ ^ 2 ∂(subsysMu2 L hL σ) ≤
+          ((K : ℝ) - 2) * (1 + 2 * (H_max : ℝ) ^ 2 *
+            ∫ a2 : SubsysA2 K r L σ, ‖f2 a2 s‖ ^ 2 ∂(subsysMu2 L hL σ)) := by
+        have hmul := mul_le_mul_of_nonneg_right hg_sum_le he_nn
+        linarith
+      have hdiv_le := div_le_div_of_nonneg_right hnum_le h1VB_pos.le
+      linarith
+  have hsum_le :
+      (∑ s : Fin n,
+          if δ < ‖h2 s‖ then Real.log (1 + ∑ p : ↥(SubsysFSet hK σ), ‖g2 s p / h2 s‖ ^ 2)
+          else (Fintype.card ↥(SubsysFSet hK σ) : ℝ) * Real.log (1 + V_B) -
+              (Fintype.card ↥(SubsysFSet hK σ) : ℝ) +
+            ((Fintype.card ↥(SubsysFSet hK σ) : ℝ) +
+              (∑ p : ↥(SubsysFSet hK σ), ‖g2 s p‖ ^ 2) *
+                ∫ a2 : SubsysA2 K r L σ, ‖f2 a2 s‖ ^ 2 ∂(subsysMu2 L hL σ)) / (1 + V_B)) ≤
+        B_up := by
+    calc _ ≤ ∑ s : Fin n,
+          (Real.log (1 + 2 * (K : ℝ) * (H_max : ℝ) ^ 2 / δ ^ 2) +
+            ((K : ℝ) - 2) * Real.log (1 + V_B) * (if ‖h2 s‖ ≤ δ then (1 : ℝ) else 0) +
+            ((K : ℝ) - 2) * (1 + 2 * (H_max : ℝ) ^ 2 *
+              ∫ a2 : SubsysA2 K r L σ, ‖f2 a2 s‖ ^ 2 ∂(subsysMu2 L hL σ)) / (1 + V_B)) :=
+          Finset.sum_le_sum fun s _ ↦ hslot_le s
+      _ = B_up := by
+          simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+            nsmul_eq_mul, ← Finset.mul_sum, ← Finset.sum_div]
+          dsimp only [B_up]
+          ring
+  have hB_up_nn : 0 ≤ B_up := by
+    have hlogV : 0 ≤ Real.log (1 + V_B) := Real.log_nonneg (by linarith)
+    have hbad_nn : 0 ≤ ∑ s : Fin n, if ‖h2 s‖ ≤ δ then (1 : ℝ) else 0 :=
+      Finset.sum_nonneg fun s _ ↦ by split_ifs <;> norm_num
+    have he_sum_nn : 0 ≤ ∑ s : Fin n,
+        ∫ a2 : SubsysA2 K r L σ, ‖f2 a2 s‖ ^ 2 ∂(subsysMu2 L hL σ) :=
+      Finset.sum_nonneg fun s _ ↦ integral_nonneg fun _ ↦ sq_nonneg _
+    dsimp only [B_up]
+    have h1 : 0 ≤ (n : ℝ) * Real.log (1 + 2 * (K : ℝ) * (H_max : ℝ) ^ 2 / δ ^ 2) :=
+      mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg (le_add_of_nonneg_right (by positivity)))
+    exact add_nonneg (add_nonneg h1 (mul_nonneg (mul_nonneg hKm2_nn hlogV) hbad_nn))
+      (div_nonneg (mul_nonneg hKm2_nn
+        (add_nonneg (Nat.cast_nonneg _) (mul_nonneg (by positivity) he_sum_nn))) h1VB_pos.le)
+  have hshear_up := hshear_enn.trans (add_le_add le_rfl (ENNReal.ofReal_le_ofReal hsum_le))
   have hfin_rhs :
       mutualInfoRV Prod.fst
         (fun ω : SubsysA2 K r L σ × SubsysZTuple K n hK σ ↦
@@ -244,33 +397,31 @@ private lemma subsys_P2_shear_bound {K r n : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx 
           (fun ω : SubsysA2 K r L σ × SubsysZTuple K n hK σ ↦
             subsysRxJ0 hK code σ a3H (a1, ω.1) ω.2)
           ((subsysMu2 L hL σ).prod (subsysPZtot n hK σ)) +
-        ENNReal.ofReal (subsysNoiseTerm hK L σ a3H) ≠ ∞ :=
+        ENNReal.ofReal B_up ≠ ∞ :=
     ENNReal.add_ne_top.mpr ⟨hfin_rhs, ENNReal.ofReal_ne_top⟩
-  have htoReal := ENNReal.toReal_mono hsum_ne hshear_enn
-  rw [ENNReal.toReal_add hfin_rhs ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal (by
-    refine Finset.sum_nonneg fun s _ ↦ Real.log_nonneg (le_add_of_nonneg_right ?_)
-    exact Finset.sum_nonneg fun _ _ ↦ div_nonneg (sq_nonneg _) (sq_nonneg _))] at htoReal
+  have htoReal := ENNReal.toReal_mono hsum_ne hshear_up
+  rw [ENNReal.toReal_add hfin_rhs ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal hB_up_nn] at htoReal
   exact htoReal
 
-private lemma subsys_P2_fano_shear_bound {K r n : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx K r → ℕ}
+private lemma subsys_P2_fano_shear_bound {K r n H_max : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx K r → ℕ}
     (hL : ∀ a, 1 ≤ L a) (code : NonCoopSubIvaCode K r n L) (σ : Equiv.Perm (Fin K))
     (a3H : SubsysA3 K r hK L σ × ChannelRealization K n)
-    (hHne : ∀ (s : Fin n) (p : OffDiagPair K), a3H.2 s p ≠ 0)
-    (a1 : SubsysA1 K r hK L σ) :
+    (hHgood : ∀ (s : Fin n) (p : OffDiagPair K), ‖a3H.2 s p‖ ^ 2 ≤ 2 * (H_max : ℝ) ^ 2)
+    {δ V_B : ℝ} (hδ : 0 < δ) (hVB : 0 ≤ V_B) (a1 : SubsysA1 K r hK L σ) :
     ∑ a ∈ SubsysP2 r σ, Real.log (L a : ℝ) ≤
-      (mutualInfoRV Prod.fst
-        (fun ω : SubsysA2 K r L σ × SubsysZTuple K n hK σ ↦
-          subsysRxJ0 hK code σ a3H (a1, ω.1) ω.2)
-        ((subsysMu2 L hL σ).prod (subsysPZtot n hK σ))).toReal +
-        subsysNoiseTerm hK L σ a3H + ((SubsysP2 r σ).card : ℝ) * Real.log 2 +
+      subsysJ0MI hK hL code σ a3H a1 +
+        subsysSliceNoiseBound H_max hK hL code σ δ V_B a3H a1 +
+        ((SubsysP2 r σ).card : ℝ) * Real.log 2 +
         (∑ a ∈ SubsysP2 r σ, Real.log (L a : ℝ)) *
           ((subsysMu2 L hL σ).prod (subsysPZtot n hK σ)).real
             {az | ((a1, az.1), az.2) ∈ Prod.mk a3H ⁻¹' subsysErrSplit hK code σ} := by
+  let t0 : Fin K := σ ⟨0, by omega⟩
+  let j0 : Fin K := σ ⟨1, by omega⟩
+  have hjt : j0 ≠ t0 := fun h ↦ by
+    have hv := congrArg Fin.val (σ.injective h); dsimp only at hv; omega
   classical
   let _ : IsProbabilityMeasure (subsysMu2 L hL σ) := inferInstance
   let _ : IsProbabilityMeasure (subsysPZtot n hK σ) := inferInstance
-  let t0 : Fin K := σ ⟨0, by omega⟩
-  let j0 : Fin K := σ ⟨1, by omega⟩
   let P1 := SubsysP1 r hK σ
   let P2 := SubsysP2 r σ
   have hdisj : Disjoint P1 P2 := disjoint_rxSubIvaSet_txSubIvaSet hK σ
@@ -369,7 +520,7 @@ private lemma subsys_P2_fano_shear_bound {K r n : ℕ} (hK : 2 ≤ K) {L : SubIv
         Measure.map_map (ePi2.prodCongr (MeasurableEquiv.refl _)).measurable hmB]
       rfl
     rw [mutualInfoRV_def, mutualInfoRV_def, hmap, mutualInfo_map_prodCongr]
-  have hshear2 := subsys_P2_shear_bound hK hL code σ a3H hHne a1
+  have hshear2 := subsys_P2_shear_bound hK hL code σ a3H hHgood hδ hVB a1
   have herr2_sum :
       (∑ k : Fin P2.card, ((Measure.pi μ2_fin).prod (subsysPZtot n hK σ)).real
           {ω | gHat2 k (fun j _ ↦ ω.1 j) (Y2_slice ω.1 ω.2) ≠ ω.1 k} *
@@ -498,38 +649,36 @@ private lemma subsys_P2_fano_shear_bound {K r n : ℕ} (hK : 2 ≤ K) {L : SubIv
   rw [hlhs2, hmi2_eq] at hfano2
   linarith [hshear2, herr2_sum]
 
-private lemma subsys_P2_avg_bound {K r n : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx K r → ℕ}
+private lemma subsys_P2_avg_bound {K r n H_max : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx K r → ℕ}
     (hL : ∀ a, 1 ≤ L a) (code : NonCoopSubIvaCode K r n L) (σ : Equiv.Perm (Fin K))
     (a3H : SubsysA3 K r hK L σ × ChannelRealization K n)
-    (hHne : ∀ (s : Fin n) (p : OffDiagPair K), a3H.2 s p ≠ 0) :
+    (hHgood : ∀ (s : Fin n) (p : OffDiagPair K), ‖a3H.2 s p‖ ^ 2 ≤ 2 * (H_max : ℝ) ^ 2)
+    {δ V_B : ℝ} (hδ : 0 < δ) (hVB : 0 ≤ V_B) :
     ∑ a ∈ SubsysP2 r σ, Real.log (L a : ℝ) ≤
       (∑ a1 : SubsysA1 K r hK L σ, (subsysMu1 hK L hL σ).real {a1} *
-        (mutualInfoRV Prod.fst
-          (fun ω : SubsysA2 K r L σ × SubsysZTuple K n hK σ ↦
-            subsysRxJ0 hK code σ a3H (a1, ω.1) ω.2)
-          ((subsysMu2 L hL σ).prod (subsysPZtot n hK σ))).toReal) +
-        subsysNoiseTerm hK L σ a3H + ((SubsysP2 r σ).card : ℝ) * Real.log 2 +
+        subsysJ0MI hK hL code σ a3H a1) +
+        subsysTruncNoiseBound H_max hK hL code σ δ V_B a3H +
+        ((SubsysP2 r σ).card : ℝ) * Real.log 2 +
         (∑ a ∈ SubsysP2 r σ, Real.log (L a : ℝ)) *
           (subsysPRest n hK L hL σ).real (Prod.mk a3H ⁻¹' subsysErrSplit hK code σ) := by
   let _ : IsProbabilityMeasure (subsysMu1 hK L hL σ) := inferInstance
   let _ : IsProbabilityMeasure (subsysMu2 L hL σ) := inferInstance
   let _ : IsProbabilityMeasure (subsysPZtot n hK σ) := inferInstance
+  let t0 : Fin K := σ ⟨0, by omega⟩
   have hprob1 : ∑ a1 : SubsysA1 K r hK L σ, (subsysMu1 hK L hL σ).real {a1} = 1 := by
     rw [sum_measureReal_singleton, Finset.coe_univ, probReal_univ]
   have havg_le :
       ∑ a1 : SubsysA1 K r hK L σ,
           (subsysMu1 hK L hL σ).real {a1} * ∑ a ∈ SubsysP2 r σ, Real.log (L a : ℝ) ≤
         ∑ a1 : SubsysA1 K r hK L σ, (subsysMu1 hK L hL σ).real {a1} *
-          ((mutualInfoRV Prod.fst
-            (fun ω : SubsysA2 K r L σ × SubsysZTuple K n hK σ ↦
-              subsysRxJ0 hK code σ a3H (a1, ω.1) ω.2)
-            ((subsysMu2 L hL σ).prod (subsysPZtot n hK σ))).toReal +
-            subsysNoiseTerm hK L σ a3H + ((SubsysP2 r σ).card : ℝ) * Real.log 2 +
+          (subsysJ0MI hK hL code σ a3H a1 +
+            subsysSliceNoiseBound H_max hK hL code σ δ V_B a3H a1 +
+            ((SubsysP2 r σ).card : ℝ) * Real.log 2 +
             (∑ a ∈ SubsysP2 r σ, Real.log (L a : ℝ)) *
               ((subsysMu2 L hL σ).prod (subsysPZtot n hK σ)).real
                 {az | ((a1, az.1), az.2) ∈ Prod.mk a3H ⁻¹' subsysErrSplit hK code σ}) :=
     Finset.sum_le_sum fun a1 _ ↦ mul_le_mul_of_nonneg_left
-      (subsys_P2_fano_shear_bound hK hL code σ a3H hHne a1) measureReal_nonneg
+      (subsys_P2_fano_shear_bound hK hL code σ a3H hHgood hδ hVB a1) measureReal_nonneg
   have hlhs_avg :
       ∑ a1 : SubsysA1 K r hK L σ,
           (subsysMu1 hK L hL σ).real {a1} * ∑ a ∈ SubsysP2 r σ, Real.log (L a : ℝ) =
@@ -560,24 +709,42 @@ private lemma subsys_P2_avg_bound {K r n : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx K 
     refine Finset.sum_congr rfl fun a1 _ ↦ ?_
     rw [smul_eq_mul]
     rfl
+  have hpow_avg :
+      (∑ a1 : SubsysA1 K r hK L σ, (subsysMu1 hK L hL σ).real {a1} *
+        ∑ s : Fin n, ∫ a2 : SubsysA2 K r L σ,
+          ‖subsysTxSig hK code σ a3H (a1, a2) t0 s‖ ^ 2 ∂(subsysMu2 L hL σ)) =
+        ∑ s : Fin n, ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
+          ‖subsysTxSig hK code σ a3H a12 t0 s‖ ^ 2 ∂(subsysPX12 hK L hL σ) := by
+    simp_rw [Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun s _ ↦ ?_
+    have hpx12 : subsysPX12 hK L hL σ = (subsysMu1 hK L hL σ).prod (subsysMu2 L hL σ) := rfl
+    rw [hpx12, integral_prod _ Integrable.of_finite, integral_fintype Integrable.of_finite]
+    refine Finset.sum_congr rfl fun a1 _ ↦ ?_
+    rw [smul_eq_mul]
   have hrhs_avg :
       ∑ a1 : SubsysA1 K r hK L σ, (subsysMu1 hK L hL σ).real {a1} *
-          ((mutualInfoRV Prod.fst
-            (fun ω : SubsysA2 K r L σ × SubsysZTuple K n hK σ ↦
-              subsysRxJ0 hK code σ a3H (a1, ω.1) ω.2)
-            ((subsysMu2 L hL σ).prod (subsysPZtot n hK σ))).toReal +
-            subsysNoiseTerm hK L σ a3H + ((SubsysP2 r σ).card : ℝ) * Real.log 2 +
+          (subsysJ0MI hK hL code σ a3H a1 +
+            subsysSliceNoiseBound H_max hK hL code σ δ V_B a3H a1 +
+            ((SubsysP2 r σ).card : ℝ) * Real.log 2 +
             (∑ a ∈ SubsysP2 r σ, Real.log (L a : ℝ)) *
               ((subsysMu2 L hL σ).prod (subsysPZtot n hK σ)).real
                 {az | ((a1, az.1), az.2) ∈ Prod.mk a3H ⁻¹' subsysErrSplit hK code σ}) =
         (∑ a1 : SubsysA1 K r hK L σ, (subsysMu1 hK L hL σ).real {a1} *
-          (mutualInfoRV Prod.fst
-            (fun ω : SubsysA2 K r L σ × SubsysZTuple K n hK σ ↦
-              subsysRxJ0 hK code σ a3H (a1, ω.1) ω.2)
-            ((subsysMu2 L hL σ).prod (subsysPZtot n hK σ))).toReal) +
-          subsysNoiseTerm hK L σ a3H + ((SubsysP2 r σ).card : ℝ) * Real.log 2 +
+          subsysJ0MI hK hL code σ a3H a1) +
+          subsysTruncNoiseBound H_max hK hL code σ δ V_B a3H +
+          ((SubsysP2 r σ).card : ℝ) * Real.log 2 +
           (∑ a ∈ SubsysP2 r σ, Real.log (L a : ℝ)) *
             (subsysPRest n hK L hL σ).real (Prod.mk a3H ⁻¹' subsysErrSplit hK code σ) := by
+    have hsplit : ∀ a1 : SubsysA1 K r hK L σ,
+        ((K : ℝ) - 2) * ((n : ℝ) + 2 * (H_max : ℝ) ^ 2 *
+          ∑ s : Fin n, ∫ a2 : SubsysA2 K r L σ,
+            ‖subsysTxSig hK code σ a3H (a1, a2) t0 s‖ ^ 2 ∂(subsysMu2 L hL σ)) / (1 + V_B) =
+          ((K : ℝ) - 2) * (n : ℝ) / (1 + V_B) +
+            (((K : ℝ) - 2) * (2 * (H_max : ℝ) ^ 2) / (1 + V_B)) *
+              ∑ s : Fin n, ∫ a2 : SubsysA2 K r L σ,
+                ‖subsysTxSig hK code σ a3H (a1, a2) t0 s‖ ^ 2 ∂(subsysMu2 L hL σ) := fun a1 ↦ by
+      ring
     have hterm_eq :
         (∑ a1 : SubsysA1 K r hK L σ, (subsysMu1 hK L hL σ).real {a1} *
           ((∑ a ∈ SubsysP2 r σ, Real.log (L a : ℝ)) *
@@ -587,16 +754,32 @@ private lemma subsys_P2_avg_bound {K r n : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx K 
             (subsysPRest n hK L hL σ).real (Prod.mk a3H ⁻¹' subsysErrSplit hK code σ) := by
       rw [← herr_avg, Finset.mul_sum]
       exact Finset.sum_congr rfl fun a1 _ ↦ by ring
-    simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hprob1, one_mul, hterm_eq]
+    have hpow_term_eq :
+        (∑ a1 : SubsysA1 K r hK L σ, (subsysMu1 hK L hL σ).real {a1} *
+          ((((K : ℝ) - 2) * (2 * (H_max : ℝ) ^ 2) / (1 + V_B)) *
+            ∑ s : Fin n, ∫ a2 : SubsysA2 K r L σ,
+              ‖subsysTxSig hK code σ a3H (a1, a2) t0 s‖ ^ 2 ∂(subsysMu2 L hL σ))) =
+          (((K : ℝ) - 2) * (2 * (H_max : ℝ) ^ 2) / (1 + V_B)) *
+            ∑ s : Fin n, ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
+              ‖subsysTxSig hK code σ a3H a12 t0 s‖ ^ 2 ∂(subsysPX12 hK L hL σ) := by
+      rw [← hpow_avg, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun a1 _ ↦ by ring
+    dsimp only [subsysSliceNoiseBound, subsysTruncNoiseBound]
+    dsimp only [t0] at hsplit hpow_term_eq
+    simp_rw [hsplit]
+    simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hprob1, one_mul, hterm_eq,
+      hpow_term_eq]
+    ring
   rw [hlhs_avg, hrhs_avg] at havg_le
   exact havg_le
 
 private lemma subsys_slice_bound_ae {K r n H_max : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx K r → ℕ}
     (hL : ∀ a, 1 ≤ L a) (code : NonCoopSubIvaCode K r n L) (σ : Equiv.Perm (Fin K))
-    {μ : Measure ℝ} (hμ : IsBoundedFadingLaw H_max μ) :
+    {μ : Measure ℝ} (hμ : IsBoundedFadingLaw H_max μ) {δ V_B : ℝ} (hδ : 0 < δ) (hVB : 0 ≤ V_B) :
     ∀ᵐ a3H : SubsysA3 K r hK L σ × ChannelRealization K n ∂(subsysPAH n hK L hL σ μ),
       ∑ a ∈ subsysSubIvaSet σ, Real.log (L a : ℝ) ≤
-        subsysIFull hK hL code σ a3H + subsysNoiseTerm hK L σ a3H +
+        subsysIFull hK hL code σ a3H +
+          subsysTruncNoiseBound H_max hK hL code σ δ V_B a3H +
           ((subsysSubIvaSet (r := r) σ).card : ℝ) * Real.log 2 +
           (∑ a ∈ subsysSubIvaSet σ, Real.log (L a : ℝ)) *
             (subsysPRest n hK L hL σ).real (Prod.mk a3H ⁻¹' subsysErrSplit hK code σ) := by
@@ -633,7 +816,8 @@ private lemma subsys_slice_bound_ae {K r n H_max : ℕ} (hK : 2 ≤ K) {L : SubI
     inferInstance
   filter_upwards [hae_H] with a3H hHgood
   have hP1_bound := subsys_P1_fano_bound hK hL code σ a3H
-  have hP2_avg := subsys_P2_avg_bound hK hL code σ a3H fun s p ↦ (hHgood s p).2
+  have hP2_avg := subsys_P2_avg_bound hK hL code σ a3H (fun s p ↦ (hHgood s p).1) hδ hVB
+  dsimp only [subsysJ0MI] at hP2_avg
   let g3 : SubsysA1 K r hK L σ → SubsysA2 K r L σ → SubsysZTuple K n hK σ → Fin n → ℂ :=
     fun a1 a2 z ↦ subsysRxJ0 hK code σ a3H (a1, a2) z
   have hmg3 : Measurable fun p : (SubsysA1 K r hK L σ × SubsysA2 K r L σ) × SubsysZTuple K n hK σ ↦
@@ -769,50 +953,31 @@ private lemma subsys_awgn_drop_noise_bound {α γ₂ : Type*} [Finite α] [Measu
   rw [mutualInfoRV_drop_snd_noise (g := g) P_X P_Z1 P₂ hg]
   exact mutualInfoRV_awgn_kl_bound P_X sig hV
 
-private lemma subsys_I_full_int_le {K r n H_max : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx K r → ℕ}
+private lemma subsys_tx_power_props {K r n H_max : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx K r → ℕ}
     (hL : ∀ a, 1 ≤ L a) (code : NonCoopSubIvaCode K r n L) (σ : Equiv.Perm (Fin K))
     {μ : Measure ℝ} (hμ : IsBoundedFadingLaw H_max μ)
     {P : ℝ} (hP : code.SatisfiesPower hL μ P) :
-    Integrable (subsysIFull hK hL code σ) (subsysPAH n hK L hL σ μ) ∧
-      ∫ a3H, subsysIFull hK hL code σ a3H ∂(subsysPAH n hK L hL σ μ) ≤
-        (n : ℝ) * Real.log (1 + 2 * ((K : ℝ) - 1) ^ 2 * (H_max : ℝ) ^ 2 * P) := by
+    (∀ (t : Fin K) (s : Fin n),
+      Integrable (fun p : (SubsysA3 K r hK L σ × ChannelRealization K n) ×
+          (SubsysA1 K r hK L σ × SubsysA2 K r L σ) ↦
+        ‖subsysTxSig hK code σ p.1 p.2 t s‖ ^ 2)
+        ((subsysPAH n hK L hL σ μ).prod (subsysPX12 hK L hL σ))) ∧
+    (∀ (t : Fin K) (s : Fin n),
+      ∫ a3H : SubsysA3 K r hK L σ × ChannelRealization K n,
+          (∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
+            ‖subsysTxSig hK code σ a3H a12 t s‖ ^ 2 ∂(subsysPX12 hK L hL σ))
+          ∂(subsysPAH n hK L hL σ μ) =
+        ∫ ω, ‖code.txSignal ω t s‖ ^ 2 ∂nonCoopSampleMeasure n L hL μ) := by
   classical
   let _ : IsProbabilityMeasure μ := hμ.isProb
   let _ : IsProbabilityMeasure (subsysMu1 hK L hL σ) := inferInstance
   let _ : IsProbabilityMeasure (subsysMu2 L hL σ) := inferInstance
   let _ : IsProbabilityMeasure (subsysMu3 hK L hL σ) := inferInstance
   let _ : IsProbabilityMeasure (subsysPX12 hK L hL σ) := inferInstance
-  let _ : IsProbabilityMeasure (subsysPZ1 n) := inferInstance
-  let _ : IsProbabilityMeasure (subsysPZ2 n hK σ) := inferInstance
-  let _ : IsProbabilityMeasure (subsysPZ3 n hK σ) := inferInstance
-  let _ : IsProbabilityMeasure (subsysPZtot n hK σ) := inferInstance
   let _ : IsProbabilityMeasure (channelFadingMeasure K n μ) :=
     isProbabilityMeasure_channelFadingMeasure K n
   let _ : IsProbabilityMeasure (subIvaMsgMeasure L hL) :=
     isProbabilityMeasure_subIvaMsgMeasure L hL
-  let _ : Countable (SubsysA1 K r hK L σ × SubsysA2 K r L σ) := Finite.to_countable
-  let _ : SecondCountableTopology (Fin n → ℂ) := inferInstance
-  let _ : MeasurableSpace.CountableOrCountablyGenerated
-      (SubsysA1 K r hK L σ × SubsysA2 K r L σ) (Fin n → ℂ) := inferInstance
-  let _ : MeasurableSpace.CountableOrCountablyGenerated
-      ((SubsysA3 K r hK L σ × ChannelRealization K n) ×
-        (SubsysA1 K r hK L σ × SubsysA2 K r L σ)) (Fin n → ℂ) := inferInstance
-  have hI_meas : Measurable (subsysIFull hK hL code σ) := by
-    refine Measurable.ennreal_toReal ?_
-    exact measurable_mutualInfoRV_comp (subsysPX12 hK L hL σ) (subsysPZtot n hK σ)
-      (measurable_subsysRxJ0 hK code σ)
-  have hI_int : Integrable (subsysIFull hK hL code σ) (subsysPAH n hK L hL σ μ) := by
-    refine Integrable.of_mem_Icc (0 : ℝ) (shannonEntropyReal (subsysPX12 hK L hL σ))
-      hI_meas.aemeasurable (Filter.Eventually.of_forall fun a3H ↦ ⟨ENNReal.toReal_nonneg, ?_⟩)
-    have hmg : Measurable (Function.uncurry (fun x z ↦ subsysRxJ0 hK code σ a3H x z)) :=
-      measurable_subsysRxJ0_a3 hK code σ a3H
-    have hle := mutualInfoRV_prod_fst_le_ofReal_shannonEntropyReal (subsysPX12 hK L hL σ)
-      (subsysPZtot n hK σ) hmg
-    exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hle).trans_eq
-      (ENNReal.toReal_ofReal (shannonEntropyReal_nonneg (subsysPX12 hK L hL σ)))
-  refine ⟨hI_int, ?_⟩
-  let t0 : Fin K := σ ⟨0, by omega⟩
-  let j0 : Fin K := σ ⟨1, by omega⟩
   let e_AHX : ((SubsysA3 K r hK L σ × ChannelRealization K n) ×
         (SubsysA1 K r hK L σ × SubsysA2 K r L σ)) ≃ᵐ
       ((∀ a : SubIvaIdx K r, Fin (L a)) × ChannelRealization K n) :=
@@ -859,28 +1024,67 @@ private lemma subsys_I_full_int_le {K r n H_max : ℕ} (hK : 2 ≤ K) {L : SubIv
         ((subsysPAH n hK L hL σ μ).prod (subsysPX12 hK L hL σ)) := fun t s ↦ by
     have ht := integrable_channelFading_norm_sq_txSignal hL code hP t s
     exact hmp_AHX.integrable_comp_of_integrable ht.1
-  have hint_tx_int : ∀ (t : Fin K) (s : Fin n),
-      ∫ a3H : SubsysA3 K r hK L σ × ChannelRealization K n,
-          (∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
-            ‖subsysTxSig hK code σ a3H a12 t s‖ ^ 2 ∂(subsysPX12 hK L hL σ))
-          ∂(subsysPAH n hK L hL σ μ) =
-        ∫ ω, ‖code.txSignal ω t s‖ ^ 2 ∂nonCoopSampleMeasure n L hL μ := fun t s ↦ by
-    have ht := integrable_channelFading_norm_sq_txSignal hL code hP t s
-    rw [← integral_prod _ (hint_tx_prod t s)]
-    have hm_q : Measurable (fun q : (∀ a : SubIvaIdx K r, Fin (L a)) × ChannelRealization K n ↦
-        ‖code.enc t (fun a ↦ q.1 a.1) q.2 s‖ ^ 2) := by
-      have h1 : Measurable (fun p : (∀ a : {a : SubIvaIdx K r // a.1.2.1 = t}, Fin (L a.1)) ×
-            ChannelRealization K n ↦ code.enc t p.1 p.2 s) :=
-        measurable_from_prod_countable_right fun own ↦
-          (measurable_pi_apply s).comp (code.measurable_enc t own)
-      have h2 : Measurable (fun q : (∀ a : SubIvaIdx K r, Fin (L a)) × ChannelRealization K n ↦
-          ((fun (a : {a : SubIvaIdx K r // a.1.2.1 = t}) ↦ q.1 a.1), q.2)) :=
-        (measurable_pi_iff.mpr fun (a : {a : SubIvaIdx K r // a.1.2.1 = t}) ↦
-          (measurable_pi_apply a.1).comp measurable_fst).prodMk measurable_snd
-      exact (h1.comp h2).norm.pow_const 2
-    rw [← ht.2, ← hmp_AHX.map_eq, integral_map hmp_AHX.measurable.aemeasurable
-      hm_q.aestronglyMeasurable]
-    rfl
+  refine ⟨hint_tx_prod, fun t s ↦ ?_⟩
+  have ht := integrable_channelFading_norm_sq_txSignal hL code hP t s
+  rw [← integral_prod _ (hint_tx_prod t s)]
+  have hm_q : Measurable (fun q : (∀ a : SubIvaIdx K r, Fin (L a)) × ChannelRealization K n ↦
+      ‖code.enc t (fun a ↦ q.1 a.1) q.2 s‖ ^ 2) := by
+    have h1 : Measurable (fun p : (∀ a : {a : SubIvaIdx K r // a.1.2.1 = t}, Fin (L a.1)) ×
+          ChannelRealization K n ↦ code.enc t p.1 p.2 s) :=
+      measurable_from_prod_countable_right fun own ↦
+        (measurable_pi_apply s).comp (code.measurable_enc t own)
+    have h2 : Measurable (fun q : (∀ a : SubIvaIdx K r, Fin (L a)) × ChannelRealization K n ↦
+        ((fun (a : {a : SubIvaIdx K r // a.1.2.1 = t}) ↦ q.1 a.1), q.2)) :=
+      (measurable_pi_iff.mpr fun (a : {a : SubIvaIdx K r // a.1.2.1 = t}) ↦
+        (measurable_pi_apply a.1).comp measurable_fst).prodMk measurable_snd
+    exact (h1.comp h2).norm.pow_const 2
+  rw [← ht.2, ← hmp_AHX.map_eq, integral_map hmp_AHX.measurable.aemeasurable
+    hm_q.aestronglyMeasurable]
+  rfl
+
+private lemma subsys_I_full_int_le {K r n H_max : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx K r → ℕ}
+    (hL : ∀ a, 1 ≤ L a) (code : NonCoopSubIvaCode K r n L) (σ : Equiv.Perm (Fin K))
+    {μ : Measure ℝ} (hμ : IsBoundedFadingLaw H_max μ)
+    {P : ℝ} (hP : code.SatisfiesPower hL μ P) :
+    Integrable (subsysIFull hK hL code σ) (subsysPAH n hK L hL σ μ) ∧
+      ∫ a3H, subsysIFull hK hL code σ a3H ∂(subsysPAH n hK L hL σ μ) ≤
+        (n : ℝ) * Real.log (1 + 2 * ((K : ℝ) - 1) ^ 2 * (H_max : ℝ) ^ 2 * P) := by
+  classical
+  let _ : IsProbabilityMeasure μ := hμ.isProb
+  let _ : IsProbabilityMeasure (subsysMu1 hK L hL σ) := inferInstance
+  let _ : IsProbabilityMeasure (subsysMu2 L hL σ) := inferInstance
+  let _ : IsProbabilityMeasure (subsysMu3 hK L hL σ) := inferInstance
+  let _ : IsProbabilityMeasure (subsysPX12 hK L hL σ) := inferInstance
+  let _ : IsProbabilityMeasure (subsysPZ1 n) := inferInstance
+  let _ : IsProbabilityMeasure (subsysPZ2 n hK σ) := inferInstance
+  let _ : IsProbabilityMeasure (subsysPZ3 n hK σ) := inferInstance
+  let _ : IsProbabilityMeasure (subsysPZtot n hK σ) := inferInstance
+  let _ : IsProbabilityMeasure (channelFadingMeasure K n μ) :=
+    isProbabilityMeasure_channelFadingMeasure K n
+  let _ : Countable (SubsysA1 K r hK L σ × SubsysA2 K r L σ) := Finite.to_countable
+  let _ : SecondCountableTopology (Fin n → ℂ) := inferInstance
+  let _ : MeasurableSpace.CountableOrCountablyGenerated
+      (SubsysA1 K r hK L σ × SubsysA2 K r L σ) (Fin n → ℂ) := inferInstance
+  let _ : MeasurableSpace.CountableOrCountablyGenerated
+      ((SubsysA3 K r hK L σ × ChannelRealization K n) ×
+        (SubsysA1 K r hK L σ × SubsysA2 K r L σ)) (Fin n → ℂ) := inferInstance
+  have hI_meas : Measurable (subsysIFull hK hL code σ) := by
+    refine Measurable.ennreal_toReal ?_
+    exact measurable_mutualInfoRV_comp (subsysPX12 hK L hL σ) (subsysPZtot n hK σ)
+      (measurable_subsysRxJ0 hK code σ)
+  have hI_int : Integrable (subsysIFull hK hL code σ) (subsysPAH n hK L hL σ μ) := by
+    refine Integrable.of_mem_Icc (0 : ℝ) (shannonEntropyReal (subsysPX12 hK L hL σ))
+      hI_meas.aemeasurable (Filter.Eventually.of_forall fun a3H ↦ ⟨ENNReal.toReal_nonneg, ?_⟩)
+    have hmg : Measurable (Function.uncurry (fun x z ↦ subsysRxJ0 hK code σ a3H x z)) :=
+      measurable_subsysRxJ0_a3 hK code σ a3H
+    have hle := mutualInfoRV_prod_fst_le_ofReal_shannonEntropyReal (subsysPX12 hK L hL σ)
+      (subsysPZtot n hK σ) hmg
+    exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hle).trans_eq
+      (ENNReal.toReal_ofReal (shannonEntropyReal_nonneg (subsysPX12 hK L hL σ)))
+  refine ⟨hI_int, ?_⟩
+  let t0 : Fin K := σ ⟨0, by omega⟩
+  let j0 : Fin K := σ ⟨1, by omega⟩
+  obtain ⟨hint_tx_prod, hint_tx_int⟩ := subsys_tx_power_props hK hL code σ hμ hP
   let V : ℝ := 2 * ((K : ℝ) - 1) ^ 2 * (H_max : ℝ) ^ 2 * P
   have hV_nn : 0 ≤ V := mul_nonneg (by positivity) ((code.satisfiesPower_iff hL μ P).mp hP).1
   have hI_pt_le : ∀ a3H : SubsysA3 K r hK L σ × ChannelRealization K n,
@@ -936,21 +1140,29 @@ private lemma subsys_I_full_int_le {K r n H_max : ℕ} (hK : 2 ≤ K) {L : SubIv
     exact subsys_awgn_drop_noise_bound (subsysPX12 hK L hL σ)
       ((subsysPZ2 n hK σ).prod (subsysPZ3 n hK σ)) (subsysSigJ0 hK code σ a3H) hV_nn
   have hcard_ne_j0 : Fintype.card {k' : Fin K // k' ≠ j0} = K - 1 := by
-    have heq : Fintype.card {k' : Fin K // k' ≠ j0} = (Finset.univ.erase j0).card := by
-      rw [← Fintype.card_coe]
-      exact Fintype.card_congr
-        ⟨fun x ↦ ⟨x.1, Finset.mem_erase.mpr ⟨x.2, Finset.mem_univ _⟩⟩,
-         fun x ↦ ⟨x.1, (Finset.mem_erase.mp x.2).1⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
-    rw [heq, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
+    simp [Fintype.card_subtype_compl]
   have hae_H : ∀ᵐ a3H : SubsysA3 K r hK L σ × ChannelRealization K n ∂(subsysPAH n hK L hL σ μ),
       ∀ (s : Fin n) (p : OffDiagPair K), ‖a3H.2 s p‖ ^ 2 ≤ 2 * (H_max : ℝ) ^ 2 ∧ a3H.2 s p ≠ 0 :=
     (measurePreserving_snd (μ := subsysMu3 hK L hL σ)
       (ν := channelFadingMeasure K n μ)).quasiMeasurePreserving.ae (ae_channelFading_good hμ)
-  have hf_j0_sq_int : ∀ s : Fin n,
-      Integrable (fun a3H : SubsysA3 K r hK L σ × ChannelRealization K n ↦
+  have hf_j0_dom : ∀ s : Fin n,
+      (Integrable (fun a3H : SubsysA3 K r hK L σ × ChannelRealization K n ↦
+        ((K - 1 : ℕ) : ℝ) * (2 * (H_max : ℝ) ^ 2) *
+          ∑ k' : {k' : Fin K // k' ≠ j0},
+            ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
+              ‖subsysTxSig hK code σ a3H a12 k'.1 s‖ ^ 2 ∂(subsysPX12 hK L hL σ))
+        (subsysPAH n hK L hL σ μ)) ∧
+      (Integrable (fun a3H : SubsysA3 K r hK L σ × ChannelRealization K n ↦
         ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
           ‖subsysSigJ0 hK code σ a3H a12 s‖ ^ 2 ∂(subsysPX12 hK L hL σ))
-        (subsysPAH n hK L hL σ μ) := fun s ↦ by
+        (subsysPAH n hK L hL σ μ)) ∧
+      (∀ᵐ a3H : SubsysA3 K r hK L σ × ChannelRealization K n ∂(subsysPAH n hK L hL σ μ),
+        ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
+          ‖subsysSigJ0 hK code σ a3H a12 s‖ ^ 2 ∂(subsysPX12 hK L hL σ) ≤
+        ((K - 1 : ℕ) : ℝ) * (2 * (H_max : ℝ) ^ 2) *
+          ∑ k' : {k' : Fin K // k' ≠ j0},
+            ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
+              ‖subsysTxSig hK code σ a3H a12 k'.1 s‖ ^ 2 ∂(subsysPX12 hK L hL σ)) := fun s ↦ by
     have hdom_int : Integrable (fun a3H : SubsysA3 K r hK L σ × ChannelRealization K n ↦
         ((K - 1 : ℕ) : ℝ) * (2 * (H_max : ℝ) ^ 2) *
           ∑ k' : {k' : Fin K // k' ≠ j0},
@@ -967,32 +1179,43 @@ private lemma subsys_I_full_int_le {K r n H_max : ℕ} (hK : 2 ≤ K) {L : SubIv
               ‖subsysSigJ0 hK code σ a3H a12 s‖ ^ 2 ∂(subsysPX12 hK L hL σ)) =
           fun a3H ↦ ∑ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
             (subsysPX12 hK L hL σ).real {a12} * ‖subsysSigJ0 hK code σ a3H a12 s‖ ^ 2 := by
-        ext a3H
-        rw [integral_fintype Integrable.of_finite]
-        simp_rw [smul_eq_mul]
+        ext a3H; rw [integral_fintype Integrable.of_finite]; simp_rw [smul_eq_mul]
       rw [heq]
       refine Finset.measurable_sum _ fun a12 _ ↦ measurable_const.mul ?_
       exact ((measurable_pi_apply s).comp ((measurable_subsysSigJ0 hK code σ).comp
         (measurable_id.prodMk measurable_const))).norm.pow_const 2
-    refine Integrable.mono' hdom_int hmeas_lhs.aestronglyMeasurable ?_
-    filter_upwards [hae_H] with a3H hHgood
+    have hle_ae : ∀ᵐ a3H : SubsysA3 K r hK L σ × ChannelRealization K n ∂(subsysPAH n hK L hL σ μ),
+        ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
+          ‖subsysSigJ0 hK code σ a3H a12 s‖ ^ 2 ∂(subsysPX12 hK L hL σ) ≤
+        ((K - 1 : ℕ) : ℝ) * (2 * (H_max : ℝ) ^ 2) *
+          ∑ k' : {k' : Fin K // k' ≠ j0},
+            ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
+              ‖subsysTxSig hK code σ a3H a12 k'.1 s‖ ^ 2 ∂(subsysPX12 hK L hL σ) := by
+      filter_upwards [hae_H] with a3H hHgood
+      calc ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
+              ‖subsysSigJ0 hK code σ a3H a12 s‖ ^ 2 ∂(subsysPX12 hK L hL σ)
+          ≤ ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
+              ((K - 1 : ℕ) : ℝ) * (2 * (H_max : ℝ) ^ 2) *
+                ∑ k' : {k' : Fin K // k' ≠ j0},
+                  ‖subsysTxSig hK code σ a3H a12 k'.1 s‖ ^ 2 ∂(subsysPX12 hK L hL σ) :=
+            integral_mono Integrable.of_finite Integrable.of_finite fun a12 ↦
+              subsys_f_j0_norm_sq_le hK code σ hHgood a12 s
+        _ = ((K - 1 : ℕ) : ℝ) * (2 * (H_max : ℝ) ^ 2) *
+              ∑ k' : {k' : Fin K // k' ≠ j0},
+                ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
+                  ‖subsysTxSig hK code σ a3H a12 k'.1 s‖ ^ 2 ∂(subsysPX12 hK L hL σ) := by
+            rw [integral_const_mul, integral_finsetSum Finset.univ fun _ _ ↦ Integrable.of_finite]
+    refine ⟨hdom_int, Integrable.mono' hdom_int hmeas_lhs.aestronglyMeasurable ?_, hle_ae⟩
+    filter_upwards [hle_ae] with a3H hle
     have hnn : 0 ≤ ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
         ‖subsysSigJ0 hK code σ a3H a12 s‖ ^ 2 ∂(subsysPX12 hK L hL σ) :=
       integral_nonneg fun _ ↦ sq_nonneg _
-    rw [Real.norm_of_nonneg hnn]
-    calc ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
-            ‖subsysSigJ0 hK code σ a3H a12 s‖ ^ 2 ∂(subsysPX12 hK L hL σ)
-        ≤ ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
-            ((K - 1 : ℕ) : ℝ) * (2 * (H_max : ℝ) ^ 2) *
-              ∑ k' : {k' : Fin K // k' ≠ j0},
-                ‖subsysTxSig hK code σ a3H a12 k'.1 s‖ ^ 2 ∂(subsysPX12 hK L hL σ) :=
-          integral_mono Integrable.of_finite Integrable.of_finite fun a12 ↦
-            subsys_f_j0_norm_sq_le hK code σ hHgood a12 s
-      _ = ((K - 1 : ℕ) : ℝ) * (2 * (H_max : ℝ) ^ 2) *
-            ∑ k' : {k' : Fin K // k' ≠ j0},
-              ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
-                ‖subsysTxSig hK code σ a3H a12 k'.1 s‖ ^ 2 ∂(subsysPX12 hK L hL σ) := by
-          rw [integral_const_mul, integral_finsetSum Finset.univ fun _ _ ↦ Integrable.of_finite]
+    rwa [Real.norm_of_nonneg hnn]
+  have hf_j0_sq_int : ∀ s : Fin n,
+      Integrable (fun a3H : SubsysA3 K r hK L σ × ChannelRealization K n ↦
+        ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
+          ‖subsysSigJ0 hK code σ a3H a12 s‖ ^ 2 ∂(subsysPX12 hK L hL σ))
+        (subsysPAH n hK L hL σ μ) := fun s ↦ (hf_j0_dom s).2.1
   have hf_j0_pow_int_le :
       (∑ s : Fin n, ∫ a3H : SubsysA3 K r hK L σ × ChannelRealization K n,
           (∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
@@ -1008,36 +1231,6 @@ private lemma subsys_I_full_int_le {K r n H_max : ℕ} (hK : 2 ≤ K) {L : SubIv
           ((K : ℝ) - 1) * (2 * (H_max : ℝ) ^ 2) *
             ∑ k' : {k' : Fin K // k' ≠ j0},
               ∫ ω, ‖code.txSignal ω k'.1 s‖ ^ 2 ∂nonCoopSampleMeasure n L hL μ := fun s ↦ by
-      have hdom_int : Integrable (fun a3H : SubsysA3 K r hK L σ × ChannelRealization K n ↦
-          ((K - 1 : ℕ) : ℝ) * (2 * (H_max : ℝ) ^ 2) *
-            ∑ k' : {k' : Fin K // k' ≠ j0},
-              ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
-                ‖subsysTxSig hK code σ a3H a12 k'.1 s‖ ^ 2 ∂(subsysPX12 hK L hL σ))
-          (subsysPAH n hK L hL σ μ) :=
-        Integrable.const_mul (integrable_finsetSum Finset.univ fun k' _ ↦
-          (hint_tx_prod k'.1 s).integral_prod_left) _
-      have hle_ae : ∀ᵐ a3H : SubsysA3 K r hK L σ × ChannelRealization K n
-          ∂(subsysPAH n hK L hL σ μ),
-          ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
-            ‖subsysSigJ0 hK code σ a3H a12 s‖ ^ 2 ∂(subsysPX12 hK L hL σ) ≤
-          ((K - 1 : ℕ) : ℝ) * (2 * (H_max : ℝ) ^ 2) *
-            ∑ k' : {k' : Fin K // k' ≠ j0},
-              ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
-                ‖subsysTxSig hK code σ a3H a12 k'.1 s‖ ^ 2 ∂(subsysPX12 hK L hL σ) := by
-        filter_upwards [hae_H] with a3H hHgood
-        calc ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
-                ‖subsysSigJ0 hK code σ a3H a12 s‖ ^ 2 ∂(subsysPX12 hK L hL σ)
-            ≤ ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
-                ((K - 1 : ℕ) : ℝ) * (2 * (H_max : ℝ) ^ 2) *
-                  ∑ k' : {k' : Fin K // k' ≠ j0},
-                    ‖subsysTxSig hK code σ a3H a12 k'.1 s‖ ^ 2 ∂(subsysPX12 hK L hL σ) :=
-              integral_mono Integrable.of_finite Integrable.of_finite fun a12 ↦
-                subsys_f_j0_norm_sq_le hK code σ hHgood a12 s
-          _ = ((K - 1 : ℕ) : ℝ) * (2 * (H_max : ℝ) ^ 2) *
-                ∑ k' : {k' : Fin K // k' ≠ j0},
-                  ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
-                    ‖subsysTxSig hK code σ a3H a12 k'.1 s‖ ^ 2 ∂(subsysPX12 hK L hL σ) := by
-              rw [integral_const_mul, integral_finsetSum Finset.univ fun _ _ ↦ Integrable.of_finite]
       calc ∫ a3H : SubsysA3 K r hK L σ × ChannelRealization K n,
               (∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
                 ‖subsysSigJ0 hK code σ a3H a12 s‖ ^ 2 ∂(subsysPX12 hK L hL σ))
@@ -1048,18 +1241,14 @@ private lemma subsys_I_full_int_le {K r n H_max : ℕ} (hK : 2 ≤ K) {L : SubIv
                   ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
                     ‖subsysTxSig hK code σ a3H a12 k'.1 s‖ ^ 2 ∂(subsysPX12 hK L hL σ)
               ∂(subsysPAH n hK L hL σ μ) :=
-            integral_mono_ae (hf_j0_sq_int s) hdom_int hle_ae
+            integral_mono_ae (hf_j0_dom s).2.1 (hf_j0_dom s).1 (hf_j0_dom s).2.2
         _ = ((K : ℝ) - 1) * (2 * (H_max : ℝ) ^ 2) *
               ∑ k' : {k' : Fin K // k' ≠ j0},
                 ∫ ω, ‖code.txSignal ω k'.1 s‖ ^ 2 ∂nonCoopSampleMeasure n L hL μ := by
             rw [integral_const_mul, integral_finsetSum Finset.univ fun k' _ ↦
               (hint_tx_prod k'.1 s).integral_prod_left, hkm1]
             simp_rw [hint_tx_int]
-    calc ∑ s : Fin n, ∫ a3H : SubsysA3 K r hK L σ × ChannelRealization K n,
-            (∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
-              ‖subsysSigJ0 hK code σ a3H a12 s‖ ^ 2 ∂(subsysPX12 hK L hL σ))
-            ∂(subsysPAH n hK L hL σ μ)
-        ≤ ∑ s : Fin n, ((K : ℝ) - 1) * (2 * (H_max : ℝ) ^ 2) *
+    calc _ ≤ ∑ s : Fin n, ((K : ℝ) - 1) * (2 * (H_max : ℝ) ^ 2) *
             ∑ k' : {k' : Fin K // k' ≠ j0},
               ∫ ω, ‖code.txSignal ω k'.1 s‖ ^ 2 ∂nonCoopSampleMeasure n L hL μ :=
           Finset.sum_le_sum fun s _ ↦ hpt_s s
@@ -1076,28 +1265,22 @@ private lemma subsys_I_full_int_le {K r n H_max : ℕ} (hK : 2 ≤ K) {L : SubIv
           positivity
       _ = (n : ℝ) * V := by
           rw [Finset.sum_const, Finset.card_univ, hcard_ne_j0, nsmul_eq_mul, hkm1]
-          dsimp only [V]
-          ring
+          dsimp only [V]; ring
+  let fsum : (SubsysA3 K r hK L σ × ChannelRealization K n) → ℝ := fun a3H ↦
+    ∑ s : Fin n, ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
+      ‖subsysSigJ0 hK code σ a3H a12 s‖ ^ 2 ∂(subsysPX12 hK L hL σ)
+  have hfsum_int : Integrable fsum (subsysPAH n hK L hL σ μ) :=
+    integrable_finsetSum Finset.univ fun s _ ↦ hf_j0_sq_int s
   let G : (SubsysA3 K r hK L σ × ChannelRealization K n) → ℝ := fun a3H ↦
-    (n : ℝ) * Real.log (1 + V) - (n : ℝ) +
-      ((n : ℝ) + ∑ s : Fin n, ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
-        ‖subsysSigJ0 hK code σ a3H a12 s‖ ^ 2 ∂(subsysPX12 hK L hL σ)) / (1 + V)
+    (n : ℝ) * Real.log (1 + V) - (n : ℝ) + ((n : ℝ) + fsum a3H) / (1 + V)
   have hG_int : Integrable G (subsysPAH n hK L hL σ μ) :=
-    (integrable_const _).add
-      (((integrable_const _).add
-        (integrable_finsetSum Finset.univ fun s _ ↦ hf_j0_sq_int s)).div_const (1 + V))
+    (integrable_const _).add (((integrable_const _).add hfsum_int).div_const (1 + V))
   have hc_pos : 0 < 1 + V := by linarith
   have hlin_G : ∫ a3H, G a3H ∂(subsysPAH n hK L hL σ μ) =
       (n : ℝ) * Real.log (1 + V) - (n : ℝ) +
-        ((n : ℝ) + ∑ s : Fin n,
-          ∫ a3H, (∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
+        ((n : ℝ) + ∑ s : Fin n, ∫ a3H, (∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
             ‖subsysSigJ0 hK code σ a3H a12 s‖ ^ 2 ∂(subsysPX12 hK L hL σ))
             ∂(subsysPAH n hK L hL σ μ)) / (1 + V) := by
-    let fsum : (SubsysA3 K r hK L σ × ChannelRealization K n) → ℝ := fun a3H ↦
-      ∑ s : Fin n, ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
-        ‖subsysSigJ0 hK code σ a3H a12 s‖ ^ 2 ∂(subsysPX12 hK L hL σ)
-    have hfsum_int : Integrable fsum (subsysPAH n hK L hL σ μ) :=
-      integrable_finsetSum Finset.univ fun s _ ↦ hf_j0_sq_int s
     have hfsum_eq : ∫ a3H, fsum a3H ∂(subsysPAH n hK L hL σ μ) =
         ∑ s : Fin n, ∫ a3H, (∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
           ‖subsysSigJ0 hK code σ a3H a12 s‖ ^ 2 ∂(subsysPX12 hK L hL σ))
@@ -1105,21 +1288,10 @@ private lemma subsys_I_full_int_le {K r n H_max : ℕ} (hK : 2 ≤ K) {L : SubIv
       integral_finsetSum Finset.univ fun s _ ↦ hf_j0_sq_int s
     have hnum_int : Integrable (fun a3H ↦ (n : ℝ) + fsum a3H) (subsysPAH n hK L hL σ μ) :=
       (integrable_const _).add hfsum_int
-    have hnum_eq : ∫ a3H, ((n : ℝ) + fsum a3H) ∂(subsysPAH n hK L hL σ μ) =
-        (n : ℝ) + ∫ a3H, fsum a3H ∂(subsysPAH n hK L hL σ μ) := by
-      have h1 := integral_add (integrable_const (n : ℝ) (μ := subsysPAH n hK L hL σ μ)) hfsum_int
-      simpa only [Pi.add_apply, integral_const, probReal_univ, one_smul] using h1
-    have hdiv_eq : ∫ a3H, ((n : ℝ) + fsum a3H) / (1 + V) ∂(subsysPAH n hK L hL σ μ) =
-        ((n : ℝ) + ∫ a3H, fsum a3H ∂(subsysPAH n hK L hL σ μ)) / (1 + V) := by
-      rw [integral_div, hnum_eq]
-    have hG_eq : ∫ a3H, G a3H ∂(subsysPAH n hK L hL σ μ) =
-        ((n : ℝ) * Real.log (1 + V) - (n : ℝ)) +
-          ∫ a3H, ((n : ℝ) + fsum a3H) / (1 + V) ∂(subsysPAH n hK L hL σ μ) := by
-      have h2 := integral_add
-        (integrable_const ((n : ℝ) * Real.log (1 + V) - (n : ℝ)) (μ := subsysPAH n hK L hL σ μ))
-        (hnum_int.div_const (1 + V))
-      simpa only [G, fsum, Pi.add_apply, integral_const, probReal_univ, one_smul] using h2
-    rw [hG_eq, hdiv_eq, hfsum_eq]
+    dsimp only [G]
+    rw [integral_add (integrable_const _) (hnum_int.div_const _), integral_div,
+      integral_add (integrable_const (n : ℝ)) hfsum_int, hfsum_eq]
+    simp only [integral_const, probReal_univ, one_smul]
   calc ∫ a3H, subsysIFull hK hL code σ a3H ∂(subsysPAH n hK L hL σ μ)
       ≤ ∫ a3H, G a3H ∂(subsysPAH n hK L hL σ μ) := integral_mono hI_int hG_int hI_pt_le
     _ = (n : ℝ) * Real.log (1 + V) - (n : ℝ) +
@@ -1131,84 +1303,178 @@ private lemma subsys_I_full_int_le {K r n H_max : ℕ} (hK : 2 ≤ K) {L : SubIv
           add_le_add le_rfl
             (div_le_div_of_nonneg_right (add_le_add le_rfl hf_j0_pow_int_le) hc_pos.le)
     _ = (n : ℝ) * Real.log (1 + V) := by
-          have heq : ((n : ℝ) + (n : ℝ) * V) / (1 + V) = (n : ℝ) := by
-            field_simp [hc_pos.ne']
+          have heq : ((n : ℝ) + (n : ℝ) * V) / (1 + V) = (n : ℝ) := by field_simp [hc_pos.ne']
           linarith
 
 /-- **Single-block subsystem Fano/noise-alignment bound** (Section V, Lemma 2 proof):
-for any `NonCoopSubIvaCode`, permutation $\sigma \in \mathfrak{S}_{\mathsf{K}}$, and bounded fading
-law `IsBoundedFadingLaw H_max μ`,
-$$\sum_{a \in \mathcal{V}(\sigma)} \log(L_a) \le n \log(1 + 2(\mathsf{K}-1)^2 \mathsf{H}_{\max}^2
-\mathsf{P}) + n C_{\mu, \mathsf{K}} + |\mathcal{V}(\sigma)| \log 2 +
-p_{\mathrm{err}} \sum_{a \in \mathcal{V}(\sigma)} \log(L_a).$$ -/
+for any `NonCoopSubIvaCode`, permutation $\sigma \in \mathfrak{S}_{\mathsf{K}}$, bounded fading
+law `IsBoundedFadingLaw H_max μ`, and truncation parameter $\delta > 0$,
+$$\sum_{a \in \mathcal{V}(\sigma)} \log(L_a) \le
+\bigl(1 + (\mathsf{K}-2)\mathbb{P}(\|H_{j,t}\| \le \delta)\bigr)
+n \log(1 + 2(\mathsf{K}-1)^2 \mathsf{H}_{\max}^2 \mathsf{P}) +
+n \bigl(\log(1 + 2\mathsf{K}\mathsf{H}_{\max}^2 / \delta^2) + \mathsf{K}\bigr) +
+|\mathcal{V}(\sigma)| \log 2 + p_{\mathrm{err}} \sum_{a \in \mathcal{V}(\sigma)} \log(L_a).$$ -/
 theorem sum_subsysSubIvaSet_log_le {K r n : ℕ} (hK : 2 ≤ K) {L : SubIvaIdx K r → ℕ}
     (hL : ∀ a, 1 ≤ L a) (code : NonCoopSubIvaCode K r n L) (σ : Equiv.Perm (Fin K))
     {H_max : ℕ} {μ : Measure ℝ} (hμ : IsBoundedFadingLaw H_max μ)
-    {P : ℝ} (hP : code.SatisfiesPower hL μ P) :
+    {P : ℝ} (hP : code.SatisfiesPower hL μ P) {δ : ℝ} (hδ : 0 < δ) :
     ∑ a ∈ subsysSubIvaSet σ, Real.log (L a : ℝ) ≤
-      (n : ℝ) * Real.log (1 + 2 * ((K : ℝ) - 1) ^ 2 * (H_max : ℝ) ^ 2 * P) +
-        (n : ℝ) * fadingNoiseConst H_max K μ +
+      (1 + ((K : ℝ) - 2) * (complexFadingMeasure μ).real {z : ℂ | ‖z‖ ≤ δ}) *
+        ((n : ℝ) * Real.log (1 + 2 * ((K : ℝ) - 1) ^ 2 * (H_max : ℝ) ^ 2 * P)) +
+        (n : ℝ) * (Real.log (1 + 2 * (K : ℝ) * (H_max : ℝ) ^ 2 / δ ^ 2) + (K : ℝ)) +
         ((subsysSubIvaSet (r := r) σ).card : ℝ) * Real.log 2 +
         (∑ a ∈ subsysSubIvaSet σ, Real.log (L a : ℝ)) * code.errorProb hL μ := by
   classical
   let _ : IsProbabilityMeasure μ := hμ.isProb
-  let _ : IsProbabilityMeasure (subsysMu3 hK L hL σ) := inferInstance
   let _ : IsProbabilityMeasure (channelFadingMeasure K n μ) :=
     isProbabilityMeasure_channelFadingMeasure K n
   let t0 : Fin K := σ ⟨0, by omega⟩
   let j0 : Fin K := σ ⟨1, by omega⟩
   have hjt : j0 ≠ t0 := fun h ↦ by
     have hv := congrArg Fin.val (σ.injective h); dsimp only at hv; omega
+  have hP0 : 0 ≤ P := ((code.satisfiesPower_iff hL μ P).mp hP).1
+  let V_B : ℝ := 2 * (H_max : ℝ) ^ 2 * P
+  have hVB : 0 ≤ V_B := by positivity
   obtain ⟨herr_int, herr_slice_int⟩ := subsysErrSplit_integral hK hL code σ μ
   obtain ⟨hI_int, hI_int_le⟩ := subsys_I_full_int_le hK hL code σ hμ hP
-  have hnoise_pair := integrable_and_integral_log_sum_norm_sq_div_le (n := n) hμ j0 t0 hjt
-    (SubsysFSet hK σ)
-  have hnoise_int : Integrable (subsysNoiseTerm hK L σ) (subsysPAH n hK L hL σ μ) :=
-    (measurePreserving_snd (μ := subsysMu3 hK L hL σ)
-      (ν := channelFadingMeasure K n μ)).integrable_comp_of_integrable hnoise_pair.1
+  obtain ⟨hint_tx_prod, hint_tx_int⟩ := subsys_tx_power_props hK hL code σ hμ hP
+  let badH : ChannelRealization K n → ℝ := fun H ↦
+    ∑ s : Fin n, if ‖H s ⟨(j0, t0), hjt⟩‖ ≤ δ then (1 : ℝ) else 0
+  let badCount : (SubsysA3 K r hK L σ × ChannelRealization K n) → ℝ := fun a3H ↦ badH a3H.2
+  have hbad_meas : Measurable badCount :=
+    Finset.measurable_sum _ fun s _ ↦ Measurable.ite (measurableSet_le
+      (((measurable_pi_apply (⟨(j0, t0), hjt⟩ : OffDiagPair K)).comp
+        ((measurable_pi_apply s).comp measurable_snd)).norm) measurable_const)
+      measurable_const measurable_const
+  have hbad_int : Integrable badCount (subsysPAH n hK L hL σ μ) :=
+    Integrable.of_mem_Icc (0 : ℝ) (n : ℝ) hbad_meas.aemeasurable (Filter.Eventually.of_forall fun
+      a3H ↦ ⟨Finset.sum_nonneg fun s _ ↦ by split_ifs <;> norm_num,
+        (Finset.sum_le_sum (g := fun _ : Fin n ↦ (1 : ℝ)) fun s _ ↦
+          by split_ifs <;> norm_num).trans (by simp)⟩)
+  have hbad_int_eq : ∫ a3H, badCount a3H ∂(subsysPAH n hK L hL σ μ) =
+      (n : ℝ) * (complexFadingMeasure μ).real {z : ℂ | ‖z‖ ≤ δ} := by
+    change ∫ a3H : SubsysA3 K r hK L σ × ChannelRealization K n, badH a3H.2
+      ∂((subsysMu3 hK L hL σ).prod (channelFadingMeasure K n μ)) = _
+    rw [integral_prod (fun a3H ↦ badH a3H.2) hbad_int]
+    simp only [integral_const, probReal_univ, one_smul]
+    exact integral_card_bad_fading_eq hμ j0 t0 hjt δ
+  let txPow0 : (SubsysA3 K r hK L σ × ChannelRealization K n) → ℝ := fun a3H ↦
+    ∑ s : Fin n, ∫ a12 : SubsysA1 K r hK L σ × SubsysA2 K r L σ,
+      ‖subsysTxSig hK code σ a3H a12 t0 s‖ ^ 2 ∂(subsysPX12 hK L hL σ)
+  have htx0_int : Integrable txPow0 (subsysPAH n hK L hL σ μ) :=
+    integrable_finsetSum Finset.univ fun s _ ↦ (hint_tx_prod t0 s).integral_prod_left
+  have htx0_int_le : ∫ a3H, txPow0 a3H ∂(subsysPAH n hK L hL σ μ) ≤ (n : ℝ) * P := by
+    dsimp only [txPow0]
+    rw [integral_finsetSum Finset.univ fun s _ ↦ (hint_tx_prod t0 s).integral_prod_left]
+    simp_rw [hint_tx_int t0]
+    exact ((code.satisfiesPower_iff hL μ P).mp hP).2.2 t0
+  let c0 : ℝ := (n : ℝ) * Real.log (1 + 2 * (K : ℝ) * (H_max : ℝ) ^ 2 / δ ^ 2)
+  let c1 : ℝ := ((K : ℝ) - 2) * Real.log (1 + V_B)
+  let c2 : ℝ := ((K : ℝ) - 2) / (1 + V_B)
+  have hnoise_fn_eq : ∀ a3H, subsysTruncNoiseBound H_max hK hL code σ δ V_B a3H =
+      c0 + c1 * badCount a3H + c2 * ((n : ℝ) + 2 * (H_max : ℝ) ^ 2 * txPow0 a3H) := fun a3H ↦ by
+    dsimp only [subsysTruncNoiseBound, c0, c1, c2, badCount, badH, txPow0]; ring
+  have hnoise_int : Integrable (subsysTruncNoiseBound H_max hK hL code σ δ V_B)
+      (subsysPAH n hK L hL σ μ) := by
+    rw [show subsysTruncNoiseBound H_max hK hL code σ δ V_B = _ from funext hnoise_fn_eq]
+    exact ((integrable_const c0).add (hbad_int.const_mul c1)).add
+      (((integrable_const (n : ℝ)).add (htx0_int.const_mul _)).const_mul c2)
+  have hnoise_int_eq :
+      ∫ a3H, subsysTruncNoiseBound H_max hK hL code σ δ V_B a3H ∂(subsysPAH n hK L hL σ μ) =
+        c0 + c1 * ∫ a3H, badCount a3H ∂(subsysPAH n hK L hL σ μ) +
+          c2 * ((n : ℝ) + 2 * (H_max : ℝ) ^ 2 *
+            ∫ a3H, txPow0 a3H ∂(subsysPAH n hK L hL σ μ)) := by
+    have h1 : Integrable (fun a3H ↦ c0 + c1 * badCount a3H) (subsysPAH n hK L hL σ μ) :=
+      (integrable_const c0).add (hbad_int.const_mul c1)
+    have h2 : Integrable (fun a3H ↦ c2 * ((n : ℝ) + 2 * (H_max : ℝ) ^ 2 * txPow0 a3H))
+        (subsysPAH n hK L hL σ μ) :=
+      ((integrable_const (n : ℝ)).add (htx0_int.const_mul _)).const_mul c2
+    have ha12 : ∫ a3H, (c0 + c1 * badCount a3H) +
+          c2 * ((n : ℝ) + 2 * (H_max : ℝ) ^ 2 * txPow0 a3H) ∂(subsysPAH n hK L hL σ μ) =
+        (∫ a3H, c0 + c1 * badCount a3H ∂(subsysPAH n hK L hL σ μ)) +
+          ∫ a3H, c2 * ((n : ℝ) + 2 * (H_max : ℝ) ^ 2 * txPow0 a3H) ∂(subsysPAH n hK L hL σ μ) :=
+      integral_add h1 h2
+    have ha01 : ∫ a3H, c0 + c1 * badCount a3H ∂(subsysPAH n hK L hL σ μ) =
+        (∫ _a3H, c0 ∂(subsysPAH n hK L hL σ μ)) +
+          ∫ a3H, c1 * badCount a3H ∂(subsysPAH n hK L hL σ μ) :=
+      integral_add (integrable_const c0) (hbad_int.const_mul c1)
+    have ha2 : ∫ a3H, (n : ℝ) + 2 * (H_max : ℝ) ^ 2 * txPow0 a3H ∂(subsysPAH n hK L hL σ μ) =
+        (∫ _a3H, (n : ℝ) ∂(subsysPAH n hK L hL σ μ)) +
+          ∫ a3H, 2 * (H_max : ℝ) ^ 2 * txPow0 a3H ∂(subsysPAH n hK L hL σ μ) :=
+      integral_add (integrable_const (n : ℝ)) (htx0_int.const_mul _)
+    simp_rw [hnoise_fn_eq]
+    rw [ha12, ha01, integral_const_mul c1 badCount,
+      integral_const_mul c2 (fun a3H ↦ (n : ℝ) + 2 * (H_max : ℝ) ^ 2 * txPow0 a3H),
+      ha2, integral_const_mul (2 * (H_max : ℝ) ^ 2) txPow0]
+    simp only [integral_const, probReal_univ, one_smul]
+  have hKR : (2 : ℝ) ≤ (K : ℝ) := by exact_mod_cast hK
+  have hc1_nn : 0 ≤ c1 := mul_nonneg (by linarith) (Real.log_nonneg (by linarith))
+  have hc2_nn : 0 ≤ c2 := div_nonneg (by linarith) (by linarith)
+  have h1VB_pos : 0 < 1 + V_B := by linarith
+  have hlogVB_le : Real.log (1 + V_B) ≤
+      Real.log (1 + 2 * ((K : ℝ) - 1) ^ 2 * (H_max : ℝ) ^ 2 * P) := by
+    refine Real.log_le_log h1VB_pos ?_
+    have hkm1 : (1 : ℝ) ≤ ((K : ℝ) - 1) ^ 2 := by nlinarith
+    have hmp : 0 ≤ 2 * (H_max : ℝ) ^ 2 * P := by positivity
+    dsimp only [V_B]
+    nlinarith
   have hnoise_int_le :
-      ∫ a3H, subsysNoiseTerm hK L σ a3H ∂(subsysPAH n hK L hL σ μ) ≤
-        (n : ℝ) * fadingNoiseConst H_max K μ := by
-    let fH : ChannelRealization K n → ℝ := fun H ↦
-      ∑ s : Fin n, Real.log (1 + ∑ p ∈ SubsysFSet hK σ,
-        ‖H s ⟨(p.1, t0), p.2⟩‖ ^ 2 / ‖H s ⟨(j0, t0), hjt⟩‖ ^ 2)
-    have hint_prod : Integrable (fun a3H : SubsysA3 K r hK L σ × ChannelRealization K n ↦ fH a3H.2)
-        ((subsysMu3 hK L hL σ).prod (channelFadingMeasure K n μ)) :=
-      hnoise_int
-    have hprod_eq :
-        ∫ a3H : SubsysA3 K r hK L σ × ChannelRealization K n, fH a3H.2
-          ∂((subsysMu3 hK L hL σ).prod (channelFadingMeasure K n μ)) =
-          ∫ H : ChannelRealization K n, fH H ∂(channelFadingMeasure K n μ) := by
-      rw [integral_prod (fun a3H ↦ fH a3H.2) hint_prod]
-      dsimp only
-      rw [integral_const, probReal_univ, one_smul]
-    change ∫ a3H : SubsysA3 K r hK L σ × ChannelRealization K n, fH a3H.2
-      ∂((subsysMu3 hK L hL σ).prod (channelFadingMeasure K n μ)) ≤ _
-    rw [hprod_eq]
-    exact hnoise_pair.2
+      ∫ a3H, subsysTruncNoiseBound H_max hK hL code σ δ V_B a3H ∂(subsysPAH n hK L hL σ μ) ≤
+        ((K : ℝ) - 2) * (complexFadingMeasure μ).real {z : ℂ | ‖z‖ ≤ δ} *
+          ((n : ℝ) * Real.log (1 + 2 * ((K : ℝ) - 1) ^ 2 * (H_max : ℝ) ^ 2 * P)) +
+          (n : ℝ) * (Real.log (1 + 2 * (K : ℝ) * (H_max : ℝ) ^ 2 / δ ^ 2) + (K : ℝ)) := by
+    have hc2_le : c2 * ((n : ℝ) + 2 * (H_max : ℝ) ^ 2 *
+          ∫ a3H, txPow0 a3H ∂(subsysPAH n hK L hL σ μ)) ≤ (n : ℝ) * (K : ℝ) := by
+      calc c2 * ((n : ℝ) + 2 * (H_max : ℝ) ^ 2 * ∫ a3H, txPow0 a3H ∂(subsysPAH n hK L hL σ μ))
+          ≤ c2 * ((n : ℝ) + 2 * (H_max : ℝ) ^ 2 * ((n : ℝ) * P)) := by
+            refine mul_le_mul_of_nonneg_left (add_le_add le_rfl ?_) hc2_nn
+            exact mul_le_mul_of_nonneg_left htx0_int_le (by positivity)
+        _ = ((K : ℝ) - 2) * ((n : ℝ) * (1 + V_B) / (1 + V_B)) := by
+            dsimp only [c2, V_B]; ring
+        _ = ((K : ℝ) - 2) * (n : ℝ) := by
+            rw [mul_div_cancel_right₀ _ h1VB_pos.ne']
+        _ ≤ (n : ℝ) * (K : ℝ) := by nlinarith
+    have hc1_le : c1 * ((n : ℝ) * (complexFadingMeasure μ).real {z : ℂ | ‖z‖ ≤ δ}) ≤
+        ((K : ℝ) - 2) * (complexFadingMeasure μ).real {z : ℂ | ‖z‖ ≤ δ} *
+          ((n : ℝ) * Real.log (1 + 2 * ((K : ℝ) - 1) ^ 2 * (H_max : ℝ) ^ 2 * P)) := by
+      have hp_nn : 0 ≤ (complexFadingMeasure μ).real {z : ℂ | ‖z‖ ≤ δ} := measureReal_nonneg
+      have hkm2_nn : 0 ≤ (K : ℝ) - 2 := by linarith
+      calc c1 * ((n : ℝ) * (complexFadingMeasure μ).real {z : ℂ | ‖z‖ ≤ δ})
+          = ((K : ℝ) - 2) * (complexFadingMeasure μ).real {z : ℂ | ‖z‖ ≤ δ} *
+              ((n : ℝ) * Real.log (1 + V_B)) := by dsimp only [c1]; ring
+        _ ≤ ((K : ℝ) - 2) * (complexFadingMeasure μ).real {z : ℂ | ‖z‖ ≤ δ} *
+              ((n : ℝ) * Real.log (1 + 2 * ((K : ℝ) - 1) ^ 2 * (H_max : ℝ) ^ 2 * P)) := by
+            refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg hkm2_nn hp_nn)
+            exact mul_le_mul_of_nonneg_left hlogVB_le (Nat.cast_nonneg _)
+    rw [hnoise_int_eq, hbad_int_eq]
+    dsimp only [c0]
+    linarith
   let RHS : (SubsysA3 K r hK L σ × ChannelRealization K n) → ℝ := fun a3H ↦
-    subsysIFull hK hL code σ a3H + subsysNoiseTerm hK L σ a3H +
+    subsysIFull hK hL code σ a3H + subsysTruncNoiseBound H_max hK hL code σ δ V_B a3H +
       ((subsysSubIvaSet (r := r) σ).card : ℝ) * Real.log 2 +
       (∑ a ∈ subsysSubIvaSet σ, Real.log (L a : ℝ)) *
         (subsysPRest n hK L hL σ).real (Prod.mk a3H ⁻¹' subsysErrSplit hK code σ)
   have hRHS_int : Integrable RHS (subsysPAH n hK L hL σ μ) :=
     ((hI_int.add hnoise_int).add (integrable_const _)).add (herr_slice_int.const_mul _)
   have hint_mono := integral_mono_ae (integrable_const _) hRHS_int
-    (subsys_slice_bound_ae hK hL code σ hμ)
+    (subsys_slice_bound_ae hK hL code σ hμ hδ hVB)
   have hLHS_eq : ∫ _a3H : SubsysA3 K r hK L σ × ChannelRealization K n,
       ∑ a ∈ subsysSubIvaSet σ, Real.log (L a : ℝ) ∂(subsysPAH n hK L hL σ μ) =
       ∑ a ∈ subsysSubIvaSet σ, Real.log (L a : ℝ) := by
     rw [integral_const, probReal_univ, one_smul]
   have hRHS_eq : ∫ a3H, RHS a3H ∂(subsysPAH n hK L hL σ μ) =
       (∫ a3H, subsysIFull hK hL code σ a3H ∂(subsysPAH n hK L hL σ μ)) +
-        (∫ a3H, subsysNoiseTerm hK L σ a3H ∂(subsysPAH n hK L hL σ μ)) +
+        (∫ a3H, subsysTruncNoiseBound H_max hK hL code σ δ V_B a3H
+          ∂(subsysPAH n hK L hL σ μ)) +
         ((subsysSubIvaSet (r := r) σ).card : ℝ) * Real.log 2 +
         (∑ a ∈ subsysSubIvaSet σ, Real.log (L a : ℝ)) * code.errorProb hL μ := by
     dsimp only [RHS]
     have hint1 : Integrable (fun a3H ↦ subsysIFull hK hL code σ a3H +
-        subsysNoiseTerm hK L σ a3H) (subsysPAH n hK L hL σ μ) := hI_int.add hnoise_int
+        subsysTruncNoiseBound H_max hK hL code σ δ V_B a3H) (subsysPAH n hK L hL σ μ) :=
+      hI_int.add hnoise_int
     have hint2 : Integrable (fun a3H ↦ subsysIFull hK hL code σ a3H +
-        subsysNoiseTerm hK L σ a3H + ((subsysSubIvaSet (r := r) σ).card : ℝ) * Real.log 2)
+        subsysTruncNoiseBound H_max hK hL code σ δ V_B a3H +
+        ((subsysSubIvaSet (r := r) σ).card : ℝ) * Real.log 2)
         (subsysPAH n hK L hL σ μ) := hint1.add (integrable_const _)
     have heq1 := integral_add hI_int hnoise_int
     have heq2 := integral_add hint1

@@ -62,10 +62,10 @@ and sharpness counterexamples are proved in `StabilityBounds.lean` and `Stabilit
 
 ## Source correspondence
 
-* `msn_pinn_arxiv.tex`, `\label{thm:stability}` (lines 575–586), `\label{rmk:sampling}`
-  (lines 589–592), and `\label{app:stability_proof}` (lines 880–924): stability quantities,
+* `msn_pinn_arxiv.tex`, Theorem 4.5 (lines 575–586), Remark 4.6
+  (lines 589–592), and Appendix D (lines 880–924): stability quantities,
   exact empirical-loss score and Gauss-Newton Hessian, and two-interval curvature lower bound.
-* `msn_pinn_arxiv.tex`, `\label{app:exp_close}` Rayleigh Limit discussion (lines 1214–1224):
+* `msn_pinn_arxiv.tex`, Appendix I.6, Rayleigh Limit discussion (lines 1214–1224):
   `powerGramMatrix`, `posDef_powerGramMatrix_two`, `det_powerGramMatrix_two_tendsto_zero`.
 
 ## Formalization Notes
@@ -87,6 +87,7 @@ section CoreQuantities
 
 /-- Minimum pairwise separation $\Delta = \min_{j \neq k} |\alpha_j - \alpha_k|$ among $K \ge 2$
 real exponents. -/
+@[nolint defsWithUnderscore]
 noncomputable def minExponentSeparation {K : ℕ} (hK : 2 ≤ K) (α : Fin K → ℝ) : ℝ :=
   (Finset.univ : Finset (Fin K)).offDiag.inf'
     (⟨(⟨0, by omega⟩, ⟨1, by omega⟩),
@@ -142,6 +143,7 @@ theorem minExponentSeparation_fin_two (α : Fin 2 → ℝ) :
   fin_cases j <;> fin_cases k <;> simp_all [abs_sub_comm]
 
 /-- Minimum coefficient magnitude $c_{\min} = \min_k |c_k^*|$ for a nonempty coefficient vector. -/
+@[nolint defsWithUnderscore]
 noncomputable def minAbsCoeff {K : ℕ} [NeZero K] (cStar : Fin K → ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty fun k ↦ |cStar k|
 
@@ -170,6 +172,7 @@ theorem minAbsCoeff_pos_iff {K : ℕ} [NeZero K] (cStar : Fin K → ℝ) :
 
 /-- Permutation-invariant maximum exponent estimation error
 $\min_{\pi \in S_K} \max_{k} |\hat{\mu}_k - \alpha_{\pi(k)}|$. -/
+@[nolint defsWithUnderscore]
 noncomputable def permMaxExponentError {K : ℕ} [NeZero K] (μHat α : Fin K → ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty fun π : Equiv.Perm (Fin K) ↦
     Finset.univ.sup' Finset.univ_nonempty fun k ↦ |μHat k - α (π k)|
@@ -204,6 +207,7 @@ theorem permMaxExponentError_le_of_forall {K : ℕ} [NeZero K] {μHat α : Fin K
 
 /-- Empirical power-law Gram matrix $G_{jk} = \frac{1}{N} \sum_{i=1}^N x_i^{\alpha_j + \alpha_k}$.
 When $N = 0$, real division totalizes entries to $0$; meaningful averages use `0 < N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def powerGramMatrix {N K : ℕ} (x : Fin N → ℝ) (α : Fin K → ℝ) :
     Matrix (Fin K) (Fin K) ℝ :=
   Matrix.of fun j k ↦ (∑ i : Fin N, x i ^ (α j + α k)) / (N : ℝ)
@@ -352,6 +356,7 @@ theorem det_powerGramMatrix_two_tendsto_zero {N : ℕ} (x : Fin N → ℝ) (hx :
 
 /-- Log-power exponent sensitivity vector $\phi(x) \in \mathbb{R}^K$ with coordinates
 $\phi_k(x) = x^{\alpha_k} \log x$. -/
+@[nolint defsWithUnderscore]
 noncomputable def logPowerBasisVec {K : ℕ} (α : Fin K → ℝ) (xi : ℝ) :
     EuclideanSpace ℝ (Fin K) :=
   WithLp.toLp 2 fun k ↦ xi ^ α k * Real.log xi
@@ -368,6 +373,7 @@ theorem logPowerBasisVec_apply {K : ℕ} (α : Fin K → ℝ) (xi : ℝ) (k : Fi
 
 /-- Empirical log-power Gram matrix
 $\widetilde{G}_{jk} = \frac{1}{N} \sum_{i=1}^N \phi_j(x_i) \phi_k(x_i)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def logPowerGramMatrix {N K : ℕ} (x : Fin N → ℝ) (α : Fin K → ℝ) :
     Matrix (Fin K) (Fin K) ℝ :=
   Matrix.of fun j k ↦
@@ -387,6 +393,7 @@ theorem logPowerGramMatrix_apply {N K : ℕ} (x : Fin N → ℝ) (α : Fin K →
 
 /-- Gauss-Newton exponent Hessian block $H_{\mu\mu} = 2 D \widetilde{G} D$ where
 $D = \mathrm{diag}(c^*)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussNewtonExponentHessian {N K : ℕ} (x : Fin N → ℝ) (α cStar : Fin K → ℝ) :
     Matrix (Fin K) (Fin K) ℝ :=
   Matrix.of fun j k ↦ 2 * cStar j * logPowerGramMatrix x α j k * cStar k
@@ -406,6 +413,7 @@ theorem gaussNewtonExponentHessian_apply {N K : ℕ} (x : Fin N → ℝ) (α cSt
 
 /-- Empirical exponent score vector $g \in \mathbb{R}^K$ with coordinates
 $g_k = -\frac{2}{N} \sum_{i=1}^N \epsilon_i x_i^{\alpha_k} \log x_i$. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalExponentScore {N K : ℕ} (x ε : Fin N → ℝ) (α : Fin K → ℝ) :
     EuclideanSpace ℝ (Fin K) :=
   WithLp.toLp 2 fun k ↦ -(2 / (N : ℝ)) * ∑ i : Fin N, ε i * logPowerBasisVec α (x i) k
@@ -618,6 +626,7 @@ section TwoIntervalCurvature
 /-- Two-interval well-spread sampling condition on $(0, 1)$: all nodes lie in $[a_1, b_2] \subset
 (0, 1)$ with $a_1 \le b_1 < a_2 \le b_2$, and each of the separated subintervals $[a_1, b_1]$ and
 $[a_2, b_2]$ contains at least a fraction $\rho > 0$ of the $N$ sample points. -/
+@[nolint defsWithUnderscore]
 def IsTwoIntervalWellSpread (a₁ b₁ a₂ b₂ ρ : ℝ) {N : ℕ} (x : Fin N → ℝ) : Prop :=
   0 < a₁ ∧ a₁ ≤ b₁ ∧ b₁ < a₂ ∧ a₂ ≤ b₂ ∧ b₂ < 1 ∧ 0 < ρ ∧
     (∀ i : Fin N, x i ∈ Set.Icc a₁ b₂) ∧

@@ -53,7 +53,7 @@ and the cofactor ZF effective channel polynomials (`PrecodingScheme`).
 ## Source correspondence
 
 In `isit2026_ver7.tex` (`arXiv:2601.11844v1`):
-- Section IV-B, `\label{sec:scheme}` (lines 465–487): `sigBlockCount`, `intfBlockCount`,
+- Section IV-B (`isit2026_ver7.tex:465–487`): `sigBlockCount`, `intfBlockCount`,
   `iaBlockLen`, `cadambeJafarMonomial`, `rxColPoly`, `linearIndependent_rxColPoly`,
   `prod_det_rxSquareMatrixPoly_ne_zero`.
 

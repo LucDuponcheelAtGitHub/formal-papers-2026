@@ -19,6 +19,7 @@ public import Papers.arxiv_2609_11311.PerronEnvelopes
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
@@ -28,11 +29,9 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 Unconditional Crandall–Ishii–Lions Perron bump stability for semicontinuous envelopes in
 Fejne (`arXiv:2609.11311`, §3–§4) without assuming a priori interior continuity of the Perron
 envelopes:
-* `supersol_touch_of_self_bump`: any bounded upper semicontinuous viscosity subsolution $v$ on
-  $D_\Omega$ maximal under compactly supported interior Perron bumps satisfies the strict-touch
-  supersolution inequality at every $(x_0, t_0) \in \Omega$.
-* `isViscositySupersol_lscEnv_of_self_bump`: the lower semicontinuous envelope $v_*$ of such a $v$
-  is a viscosity supersolution in $\Omega$.
+* `isViscositySupersol_lscEnv_of_self_bump`: the lower semicontinuous envelope $v_*$ of any bounded
+  upper semicontinuous viscosity subsolution $v$ on $D_\Omega$ maximal under compactly supported
+  interior Perron bumps is a viscosity supersolution in $\Omega$.
 * `isViscositySubsol_uscEnv_of_self_bump`: dually, the upper semicontinuous envelope $u^*$ of a
   bounded lower semicontinuous viscosity supersolution $u$ maximal under downward interior bumps is
   a viscosity subsolution in $\Omega$.
@@ -124,7 +123,7 @@ private lemma exists_bump_subsol_of_strict_ineq {α : ℝ} (hα0 : 0 < α) (hα1
       (Set.Ioo_subset_Icc_self.trans (hIcc₀_sub_Ioo.trans Set.Ioo_subset_Icc_self))))
     Metric.isOpen_ball isOpen_Ioo (Set.prod_mono_left (Set.subset_univ _))
     ((isCompact_closure_nbhdCyl x₀ t₀ hr₀).isBounded.subset subset_closure)
-    (hψ_cd.mono hcb₀_sub_NI)
+    (hψ_cd.mono hR₀I₀_sub_NI) (hψ_cd.mono hcb₀_sub_NI).continuousOn
   have husc_diff : UpperSemicontinuousOn
       (fun p ↦ deriv (fun t ↦ ψ (p.1, t)) p.2 -
         nonlocalInfLap α (patchTestFun vLsc R₀ I₀ ψ) p.1 p.2) (R₀ ×ˢ I₀) := by
@@ -1105,6 +1104,277 @@ theorem isViscositySupersol_bdyModifyUpper {α : ℝ} (hα0 : 0 < α) (hα1 : α
     · simp only [Pi.neg_apply]; rw [bdyModifyUpper_of_mem hpΩ, bdyModifyLower_of_mem hpΩ]; rfl
     · simp only [Pi.neg_apply]; rw [bdyModifyUpper_of_notMem hpΩ, bdyModifyLower_of_notMem hpΩ]; rfl
   rwa [heq]
+
+/-- Continuity on `Set.univ ×ˢ Set.Ico (timeInf Ω) (timeSup Ω)` from continuity on
+`Ω ∪ reducedBoundary Ω`, continuity of boundary data `g` on `parabolicDomain Ω \ Ω`, and
+agreement `u = g` on `parabolicDomain Ω \ Ω`. -/
+theorem continuousOn_Ico_of_union_reducedBoundary
+    {Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)} (hopen : IsOpen Ω)
+    {u g : EuclideanSpace ℝ (Fin n) × ℝ → ℝ}
+    (hg_cont : ContinuousOn g (parabolicDomain Ω \ Ω))
+    (hu_un : ContinuousOn u (Ω ∪ reducedBoundary Ω))
+    (hu_compl : ∀ p ∈ parabolicDomain Ω \ Ω, u p = g p) :
+    ContinuousOn u (Set.univ ×ˢ Set.Ico (timeInf Ω) (timeSup Ω)) := by
+  intro p₀ hp₀
+  by_cases hp₀Ω : p₀ ∈ Ω
+  · exact (hu_un.continuousAt
+      (Filter.mem_of_superset (hopen.mem_nhds hp₀Ω) Set.subset_union_left)).continuousWithinAt
+  · have hp₀_parab : p₀ ∈ parabolicDomain Ω := ⟨trivial, Set.Ico_subset_Icc_self hp₀.2⟩
+    have hval0 : u p₀ = g p₀ := hu_compl p₀ ⟨hp₀_parab, hp₀Ω⟩
+    by_cases hp₀_cl : p₀ ∈ closure Ω
+    · have hp₀_red : p₀ ∈ reducedBoundary Ω :=
+        ⟨⟨hp₀_cl, by rwa [hopen.interior_eq]⟩, trivial, hp₀.2⟩
+      rw [ContinuousWithinAt, Metric.tendsto_nhds]
+      intro ε hε
+      have h1 := Metric.tendsto_nhds.1 (hu_un p₀ (Or.inr hp₀_red)) ε hε
+      have h2 := Metric.tendsto_nhds.1 (hg_cont p₀ ⟨hp₀_parab, hp₀Ω⟩) ε hε
+      rw [eventually_nhdsWithin_iff] at h1 h2 ⊢
+      refine (h1.and h2).mono fun p ⟨h1p, h2p⟩ hp_ico ↦ ?_
+      by_cases hpΩ : p ∈ Ω
+      · exact h1p (Or.inl hpΩ)
+      · have hp_parab : p ∈ parabolicDomain Ω := ⟨trivial, Set.Ico_subset_Icc_self hp_ico.2⟩
+        rw [hu_compl p ⟨hp_parab, hpΩ⟩, hval0]
+        exact h2p ⟨hp_parab, hpΩ⟩
+    · rw [ContinuousWithinAt, Metric.tendsto_nhds]
+      intro ε hε
+      have h2 := Metric.tendsto_nhds.1 (hg_cont p₀ ⟨hp₀_parab, hp₀Ω⟩) ε hε
+      rw [eventually_nhdsWithin_iff] at h2 ⊢
+      refine Filter.Eventually.mono
+        (Filter.inter_mem (isClosed_closure.isOpen_compl.mem_nhds hp₀_cl) h2)
+        fun p ⟨hp_ncl, h2p⟩ hp_ico ↦ ?_
+      have hpΩ : p ∉ Ω := fun h ↦ hp_ncl (subset_closure h)
+      have hp_parab : p ∈ parabolicDomain Ω := ⟨trivial, Set.Ico_subset_Icc_self hp_ico.2⟩
+      rw [hu_compl p ⟨hp_parab, hpΩ⟩, hval0]
+      exact h2p ⟨hp_parab, hpΩ⟩
+
+/-- Top-slice barrier penalization: adding `ε / (t - T)` (truncated below by `-B - 1`) preserves
+the viscosity subsolution property in `Ω` while pushing values below `-B - 1` at `t = T`. -/
+theorem isViscositySubsol_trunc_add_inv_sub_top {α B ε : ℝ}
+    (hα0 : 0 < α) (hα1 : α ≤ 1)
+    {Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)} (hopen : IsOpen Ω) (hbdd : Bornology.IsBounded Ω)
+    {u : EuclideanSpace ℝ (Fin n) × ℝ → ℝ}
+    (hsub : IsViscositySubsol α Ω 0 u)
+    (hBu : ∀ p ∈ parabolicDomain Ω, |u p| ≤ B) (hε : 0 < ε) :
+    IsViscositySubsol α Ω 0
+      (fun p ↦ if p.2 = timeSup Ω then -B - 1
+        else max (-B - 1) (u p + ε / (p.2 - timeSup Ω))) := by
+  set T := timeSup Ω
+  let u_ε : EuclideanSpace ℝ (Fin n) × ℝ → ℝ :=
+    fun p ↦ if p.2 = T then -B - 1 else max (-B - 1) (u p + ε / (p.2 - T))
+  have hu_ε_bnd : ∀ p ∈ parabolicDomain Ω, |u_ε p| ≤ B + 1 := by
+    intro p hp
+    have hB0 : 0 ≤ B := (abs_nonneg _).trans (hBu p hp)
+    dsimp [u_ε]
+    split_ifs with hpT
+    · rw [abs_le]; constructor <;> linarith
+    · have ht_lt : p.2 < T := lt_of_le_of_ne hp.2.2 hpT
+      have hdiv : ε / (p.2 - T) ≤ 0 := div_nonpos_of_nonneg_of_nonpos hε.le (sub_nonpos.2 ht_lt.le)
+      have h1 := abs_le.1 (hBu p hp)
+      rw [abs_le]
+      constructor
+      · exact le_trans (by linarith) (le_max_left (-B - 1) _)
+      · exact max_le (by linarith) (by linarith)
+  refine ⟨?_, hasSubAlphaGrowth_of_bdd hα0 (fun x t ht ↦ hu_ε_bnd (x, t) ⟨trivial, ht⟩), ?_⟩
+  · intro p₀ hp₀ b hb
+    have ht₀_lt : p₀.2 < T := (subset_spatialProj_prod_Ioo hopen hbdd hp₀).2.2
+    have hopen_lt : IsOpen {p : EuclideanSpace ℝ (Fin n) × ℝ | p.2 < T} :=
+      isOpen_lt continuous_snd continuous_const
+    have h1 := hsub.1 p₀ hp₀ (b - ε / (p₀.2 - T)) (by
+      dsimp [u_ε] at hb
+      rw [ite_eq_right ht₀_lt.ne] at hb
+      linarith [le_max_right (-B - 1) (u p₀ + ε / (p₀.2 - T))])
+    have hcont_div : ContinuousAt (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦ ε / (p.2 - T)) p₀ :=
+      continuousAt_const.div (continuous_snd.continuousAt.sub continuousAt_const)
+        (sub_ne_zero.2 ht₀_lt.ne)
+    have h2 : ∀ᶠ p in 𝓝 p₀, ε / (p.2 - T) < ε / (p₀.2 - T) + (b -
+        max (-B - 1) (u p₀ + ε / (p₀.2 - T))) / 2 :=
+      hcont_div.eventually (Iio_mem_nhds (by
+        dsimp [u_ε] at hb; rw [ite_eq_right ht₀_lt.ne] at hb; linarith))
+    have h1' := hsub.1 p₀ hp₀ (max (-B - 1) (u p₀ + ε / (p₀.2 - T)) - ε / (p₀.2 - T) +
+      (b - max (-B - 1) (u p₀ + ε / (p₀.2 - T))) / 2) (by
+        dsimp [u_ε] at hb
+        rw [ite_eq_right ht₀_lt.ne] at hb
+        have hle : u p₀ ≤ max (-B - 1) (u p₀ + ε / (p₀.2 - T)) - ε / (p₀.2 - T) := by
+          linarith [le_max_right (-B - 1) (u p₀ + ε / (p₀.2 - T))]
+        linarith)
+    rw [eventually_nhdsWithin_iff] at h1' ⊢
+    refine Filter.Eventually.mono
+      (Filter.inter_mem (hopen_lt.mem_nhds ht₀_lt) (Filter.inter_mem h1' h2))
+      fun p ⟨hp_lt, hup, hdivp⟩ hpΩ ↦ ?_
+    dsimp [u_ε] at hb ⊢
+    rw [ite_eq_right ht₀_lt.ne] at hb
+    rw [ite_eq_right (ne_of_lt hp_lt)]
+    have hup' := hup hpΩ
+    have hdivp' : ε / (p.2 - T) < ε / (p₀.2 - T) + (b -
+        max (-B - 1) (u p₀ + ε / (p₀.2 - T))) / 2 := hdivp
+    dsimp only at hup'
+    exact max_lt (by linarith [le_max_left (-B - 1) (u p₀ + ε / (p₀.2 - T))]) (by linarith)
+  · intro x₀ t₀ hΩ N I hN hI hxI hsubΩ φ hφ heq hle hSN
+    have ht₀_lt : t₀ < T := (subset_spatialProj_prod_Ioo hopen hbdd hΩ).2.2
+    have heq0 : u_ε (x₀, t₀) = max (-B - 1) (u (x₀, t₀) + ε / (t₀ - T)) := by
+      dsimp [u_ε]; exact ite_eq_right ht₀_lt.ne
+    rcases max_cases (-B - 1) (u (x₀, t₀) + ε / (t₀ - T)) with ⟨hmax, _⟩ | ⟨hmax, _⟩
+    · have hmin_t : IsLocalMin (fun t ↦ φ (x₀, t)) t₀ := by
+        refine Filter.eventually_of_mem (hI.mem_nhds hxI.2) fun t ht ↦ ?_
+        have hxIt : (x₀, t) ∈ N ×ˢ I := ⟨hxI.1, ht⟩
+        have hp_lt : t < T := (subset_spatialProj_prod_Ioo hopen hbdd (hsubΩ hxIt)).2.2
+        have h1 : -B - 1 ≤ u_ε (x₀, t) := by
+          dsimp [u_ε]; rw [ite_eq_right hp_lt.ne]; exact le_max_left _ _
+        have h2 := hle (x₀, t) hxIt
+        linarith [heq, heq0, hmax]
+      have hderiv0 : deriv (fun t ↦ φ (x₀, t)) t₀ = 0 :=
+        IsLocalMin.deriv_eq_zero (f := fun t ↦ φ (x₀, t)) hmin_t
+      have hlap_nonneg : 0 ≤ nonlocalInfLap α (patchTestFun u_ε N I φ) x₀ t₀ := by
+        rw [nonlocalInfLap_def]
+        have hquot_nonneg : ∀ y,
+            0 ≤ (patchTestFun u_ε N I φ (y, t₀) - patchTestFun u_ε N I φ (x₀, t₀)) /
+              ‖x₀ - y‖ ^ α := by
+          intro y
+          rw [patchTestFun_of_mem hxI, heq]
+          dsimp only
+          rw [ite_eq_right ht₀_lt.ne, hmax]
+          refine div_nonneg ?_ (Real.rpow_nonneg (norm_nonneg _) α)
+          by_cases hyN : y ∈ N
+          · rw [patchTestFun_of_mem ⟨hyN, hxI.2⟩]
+            have h1 := hle (y, t₀) ⟨hyN, hxI.2⟩
+            have h2 : -B - 1 ≤ u_ε (y, t₀) := by
+              dsimp [u_ε]; rw [ite_eq_right ht₀_lt.ne]; exact le_max_left _ _
+            linarith
+          · rw [patchTestFun_of_notMem (fun h ↦ hyN h.1)]
+            have h2 : -B - 1 ≤ u_ε (y, t₀) := by
+              dsimp [u_ε]; rw [ite_eq_right ht₀_lt.ne]; exact le_max_left _ _
+            linarith
+        have hpos_nonneg : 0 ≤ nonlocalInfLapPos α (patchTestFun u_ε N I φ) x₀ t₀ := by
+          by_cases hn : n = 0
+          · subst hn
+            rw [nonlocalInfLapPos_def]
+            have hemp : {y : EuclideanSpace ℝ (Fin 0) | y ≠ x₀} = ∅ := by
+              ext y; simp [Subsingleton.elim y x₀]
+            rw [hemp, Set.image_empty, Real.sSup_empty]
+          · obtain ⟨y₀, hy₀⟩ := nonempty_ne_point (Nat.pos_of_ne_zero hn) x₀
+            rw [nonlocalInfLapPos_def]
+            exact (hquot_nonneg y₀).trans (le_csSup hSN ⟨y₀, hy₀, rfl⟩)
+        have hneg_nonneg : 0 ≤ nonlocalInfLapNeg α (patchTestFun u_ε N I φ) x₀ t₀ := by
+          by_cases hn : n = 0
+          · subst hn
+            rw [nonlocalInfLapNeg_def]
+            have hemp : {y : EuclideanSpace ℝ (Fin 0) | y ≠ x₀} = ∅ := by
+              ext y; simp [Subsingleton.elim y x₀]
+            rw [hemp, Set.image_empty, Real.sInf_empty]
+          · obtain ⟨y₀, hy₀⟩ := nonempty_ne_point (Nat.pos_of_ne_zero hn) x₀
+            rw [nonlocalInfLapNeg_def]
+            refine Real.sInf_nonneg ?_
+            rintro _ ⟨y, _, rfl⟩
+            exact hquot_nonneg y
+        linarith [hpos_nonneg, hneg_nonneg]
+      rw [hderiv0, zero_sub]
+      exact neg_nonpos.2 hlap_nonneg
+    · let I' := I ∩ Set.Iio T
+      have hI' : IsOpen I' := hI.inter isOpen_Iio
+      have hxI' : (x₀, t₀) ∈ N ×ˢ I' := ⟨hxI.1, hxI.2, ht₀_lt⟩
+      let ψ : EuclideanSpace ℝ (Fin n) × ℝ → ℝ := fun p ↦ φ p - ε / (p.2 - T)
+      have hψ_cd : ContDiffOn ℝ 1 ψ (N ×ˢ I') := by
+        intro p hp
+        have hsub_ne : p.2 - T ≠ 0 := sub_ne_zero.2 hp.2.2.ne
+        exact ContDiffWithinAt.sub
+          ((hφ p ⟨hp.1, hp.2.1⟩).mono (Set.prod_mono Subset.rfl Set.inter_subset_left))
+          ((contDiffWithinAt_const (c := ε)).div
+            (contDiff_snd.contDiffWithinAt.sub (contDiffWithinAt_const (c := T))) hsub_ne)
+      have hψ_eq : ψ (x₀, t₀) = u (x₀, t₀) := by
+        dsimp [ψ]
+        rw [heq]
+        dsimp [u_ε]
+        rw [ite_eq_right ht₀_lt.ne, hmax]
+        ring
+      have hψ_le : ∀ p ∈ N ×ˢ I', u p ≤ ψ p := by
+        intro p hp
+        have h1 := hle p ⟨hp.1, hp.2.1⟩
+        have h2 : u p + ε / (p.2 - T) ≤ u_ε p := by
+          dsimp [u_ε]; rw [ite_eq_right hp.2.2.ne]; exact le_max_right _ _
+        dsimp [ψ]; linarith
+      have hSN_ψ : BddAbove ((fun y ↦ (patchTestFun u N I' ψ (y, t₀) -
+          patchTestFun u N I' ψ (x₀, t₀)) / ‖x₀ - y‖ ^ α) '' {y | y ≠ x₀}) := by
+        obtain ⟨Mb, hMb⟩ := hSN
+        refine ⟨Mb, ?_⟩
+        rintro _ ⟨y, hy, rfl⟩
+        have h1 := hMb ⟨y, hy, rfl⟩
+        dsimp only at h1
+        rw [patchTestFun_of_mem hxI', hψ_eq]
+        rw [patchTestFun_of_mem hxI, heq] at h1
+        dsimp [u_ε] at h1
+        rw [ite_eq_right ht₀_lt.ne, hmax] at h1
+        refine (div_le_div_of_nonneg_right ?_ (Real.rpow_nonneg (norm_nonneg _) α)).trans h1
+        by_cases hyN : y ∈ N
+        · rw [patchTestFun_of_mem ⟨hyN, hxI'.2⟩, patchTestFun_of_mem ⟨hyN, hxI.2⟩]
+          dsimp [ψ]; ring_nf; exact le_rfl
+        · rw [patchTestFun_of_notMem (fun h ↦ hyN h.1), patchTestFun_of_notMem (fun h ↦ hyN h.1)]
+          have h2 : u (y, t₀) + ε / (t₀ - T) ≤ u_ε (y, t₀) := by
+            dsimp [u_ε]; rw [ite_eq_right ht₀_lt.ne]; exact le_max_right _ _
+          linarith
+      have hsub_u := hsub.2.2 x₀ t₀ hΩ N I' hN hI' hxI'
+        (Set.prod_mono Subset.rfl Set.inter_subset_left |>.trans hsubΩ) ψ hψ_cd hψ_eq hψ_le hSN_ψ
+      have hderiv_ψ : deriv (fun t ↦ ψ (x₀, t)) t₀ =
+          deriv (fun t ↦ φ (x₀, t)) t₀ + ε / (t₀ - T) ^ 2 := by
+        have hd_φ : DifferentiableAt ℝ (fun t ↦ φ (x₀, t)) t₀ :=
+          differentiableAt_snd_of_contDiffOn hI hφ hxI
+        have hd_sub : HasDerivAt (fun t : ℝ ↦ t - T) 1 t₀ :=
+          (hasDerivAt_id t₀).sub_const T
+        have hd_inv : HasDerivAt (fun t : ℝ ↦ ε / (t - T)) (-ε / (t₀ - T) ^ 2) t₀ := by
+          have h := (hd_sub.inv (sub_ne_zero.2 ht₀_lt.ne)).const_mul ε
+          convert h using 1
+          · ext t; simp [div_eq_mul_inv]
+          · ring
+        have htot : HasDerivAt (fun t ↦ ψ (x₀, t))
+            (deriv (fun t ↦ φ (x₀, t)) t₀ - -ε / (t₀ - T) ^ 2) t₀ :=
+          hd_φ.hasDerivAt.sub hd_inv
+        rw [htot.deriv]; ring
+      have hbnd_pt_u_below : BddBelow ((fun y ↦ (patchTestFun u N I' ψ (y, t₀) -
+          patchTestFun u N I' ψ (x₀, t₀)) / ‖x₀ - y‖ ^ α) '' {y | y ≠ x₀}) := by
+        obtain ⟨r_b, hr_b, hcb_b⟩ := exists_closed_nbhdCyl_subset hN hI' hxI'
+        have hbnd_loc := bdd_diffQuot_patchTestFun_any hα0 hα1
+          (hasSubAlphaGrowth_of_bdd hα0 (fun x t ht ↦ hBu (x, t) ⟨trivial, ht⟩))
+          hr_b (Set.Ioo_subset_Icc_self (subset_spatialProj_prod_Ioo hopen hbdd hΩ).2)
+          (hψ_cd.mono (by rw [closure_nbhdCyl_eq x₀ t₀ hr_b]; exact hcb_b))
+        obtain ⟨Lb, hLb⟩ := hbnd_loc.2
+        refine ⟨Lb, ?_⟩
+        rintro _ ⟨y, hy, rfl⟩
+        refine (hLb ⟨y, hy, rfl⟩).trans (div_le_div_of_nonneg_right ?_
+          (Real.rpow_nonneg (norm_nonneg _) α))
+        rw [patchTestFun_of_mem (mem_nbhdCyl_self x₀ t₀ hr_b), patchTestFun_of_mem hxI']
+        by_cases hy_b : y ∈ Metric.ball x₀ r_b
+        · have hy_NI' : (y, t₀) ∈ N ×ˢ I' := by
+            apply hcb_b
+            rw [← closure_nbhdCyl_eq x₀ t₀ hr_b]
+            exact subset_closure ⟨hy_b, (mem_nbhdCyl_self x₀ t₀ hr_b).2⟩
+          rw [patchTestFun_of_mem ⟨hy_b, (mem_nbhdCyl_self x₀ t₀ hr_b).2⟩,
+            patchTestFun_of_mem hy_NI']
+        · rw [patchTestFun_of_notMem (fun h ↦ hy_b h.1)]
+          by_cases hyN : y ∈ N
+          · rw [patchTestFun_of_mem ⟨hyN, hxI'.2⟩]
+            exact sub_le_sub_right (hψ_le (y, t₀) ⟨hyN, hxI'.2⟩) _
+          · rw [patchTestFun_of_notMem (fun h ↦ hyN h.1)]
+      have hlap_mono : nonlocalInfLap α (patchTestFun u N I' ψ) x₀ t₀ ≤
+          nonlocalInfLap α (patchTestFun u_ε N I φ) x₀ t₀ := by
+        have hq_le : ∀ y ≠ x₀,
+            (patchTestFun u N I' ψ (y, t₀) - patchTestFun u N I' ψ (x₀, t₀)) / ‖x₀ - y‖ ^ α ≤
+              (patchTestFun u_ε N I φ (y, t₀) - patchTestFun u_ε N I φ (x₀, t₀)) /
+                ‖x₀ - y‖ ^ α + 0 := by
+          intro y _
+          rw [patchTestFun_of_mem hxI', hψ_eq, patchTestFun_of_mem hxI, heq]
+          dsimp [u_ε]
+          rw [ite_eq_right ht₀_lt.ne, hmax, add_zero]
+          refine div_le_div_of_nonneg_right ?_ (Real.rpow_nonneg (norm_nonneg _) α)
+          by_cases hyN : y ∈ N
+          · rw [patchTestFun_of_mem ⟨hyN, hxI'.2⟩, patchTestFun_of_mem ⟨hyN, hxI.2⟩]
+            dsimp [ψ]; ring_nf; exact le_rfl
+          · rw [patchTestFun_of_notMem (fun h ↦ hyN h.1), patchTestFun_of_notMem (fun h ↦ hyN h.1)]
+            have h2 : u (y, t₀) + ε / (t₀ - T) ≤ u_ε (y, t₀) := by
+              dsimp [u_ε]; rw [ite_eq_right ht₀_lt.ne]; exact le_max_right _ _
+            linarith
+        simpa using nonlocalInfLap_le_of_quot_add_le (c := 0) le_rfl hq_le hbnd_pt_u_below hSN
+      have hinv_pos : 0 < ε / (t₀ - T) ^ 2 :=
+        div_pos hε (sq_pos_of_ne_zero (sub_ne_zero.2 ht₀_lt.ne))
+      linarith
 
 end UnconditionalPerronBump
 

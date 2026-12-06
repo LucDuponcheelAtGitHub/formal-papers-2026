@@ -11,9 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.NumericalAnalysis.FiniteVolume.PolytopalOscillation
 public import Papers.arxiv_2605_04660.CellEvolutionAndHLLC
 public import Papers.arxiv_2605_04660.NodalSolver
+
+import PaperLib.NumericalAnalysis.FiniteVolume.PolytopalOscillation
 
 /-!
 # Closed Quadrilateral Mesh Global Momentum and Energy Conservation (Theorem 1)
@@ -56,7 +57,7 @@ scheme for hydrodynamics with an accurate 2D nodal solver*
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -102,7 +103,7 @@ theorem isClosedQuadMesh_def {ι V : Type*} (m : ClosedQuadMesh ι V) : IsClosed
       m.cellVert p.1 (p.2 + 1) = m.cellVert z.1 z.2 ∧
         m.cellVert p.1 p.2 = m.cellVert z.1 (z.2 + 1)) ∧
     (∀ z, m.edgeLength (m.edgePartner z) = m.edgeLength z) ∧
-    (∀ z, m.outwardNormal (m.edgePartner z) = -m.outwardNormal z) := Iff.rfl
+    (∀ z, m.outwardNormal (m.edgePartner z) = -m.outwardNormal z) := by rfl
 
 section ClosedMeshConservation
 
@@ -139,7 +140,7 @@ theorem vertexForceResidual_def {ι V : Type*} [Fintype ι] [DecidableEq V] (m :
     (P_L P_R : ι → Fin 4 → ℝ) (x : V) : vertexForceResidual m P_L P_R x =
       ∑ e ∈ Finset.univ.filter (fun e : ι × Fin 4 ↦ m.cellVert e.1 e.2 = x),
         (m.edgeLength e * (P_L e.1 e.2 - P_R (m.edgePartner e).1 (m.edgePartner e).2)) •
-          m.outwardNormal e := rfl
+          m.outwardNormal e := by rfl
 
 /-- Total semi-discrete momentum right-hand side summed over all cells of `m`. -/
 def globalMomRHS {ι V : Type*} [Fintype ι] (m : ClosedQuadMesh ι V) (P_L P_R : ι → Fin 4 → ℝ) :
@@ -149,7 +150,7 @@ def globalMomRHS {ι V : Type*} [Fintype ι] (m : ClosedQuadMesh ι V) (P_L P_R 
 theorem globalMomRHS_def {ι V : Type*} [Fintype ι] (m : ClosedQuadMesh ι V)
     (P_L P_R : ι → Fin 4 → ℝ) : globalMomRHS m P_L P_R = ∑ i : ι,
       viaMomRHS (fun r ↦ m.edgeLength (i, r)) (fun r ↦ m.outwardNormal (i, r)) (P_L i) (P_R i) :=
-  rfl
+  by rfl
 
 /-- Total semi-discrete energy right-hand side summed over all cells of `m`. -/
 def globalEnergyRHS {ι V : Type*} [Fintype ι] (m : ClosedQuadMesh ι V)
@@ -160,7 +161,7 @@ def globalEnergyRHS {ι V : Type*} [Fintype ι] (m : ClosedQuadMesh ι V)
 theorem globalEnergyRHS_def {ι V : Type*} [Fintype ι] (m : ClosedQuadMesh ι V)
     (v_tilde : V → EuclideanSpace ℝ (Fin 2)) (P_L P_R : ι → Fin 4 → ℝ) :
     globalEnergyRHS m v_tilde P_L P_R = ∑ i : ι, viaEnergyRHS (fun r ↦ m.edgeLength (i, r))
-      (fun r ↦ m.outwardNormal (i, r)) (fun r ↦ v_tilde (m.cellVert i r)) (P_L i) (P_R i) := rfl
+      (fun r ↦ m.outwardNormal (i, r)) (fun r ↦ v_tilde (m.cellVert i r)) (P_L i) (P_R i) := by rfl
 
 /-- Exact regrouping of `globalMomRHS` into a sum of `vertexForceResidual` over all mesh
 vertices `x : V` without assuming balance (Theorem 1, eq. 1453). -/
@@ -269,28 +270,53 @@ theorem isClosedQuadMesh_periodicTwoByTwoMesh : IsClosedQuadMesh periodicTwoByTw
 /-- Global momentum and energy conservation on `periodicTwoByTwoMesh` with non-constant cell
 pressures `![1, 2, 3, 4]` and vertex velocities solved by `ansVel`. -/
 theorem periodicTwoByTwoMesh_ans_conservation :
-    let m := periodicTwoByTwoMesh
-    let P_cell : Fin 4 → ℝ := ![1, 2, 3, 4]; let α_cell : Fin 4 → ℝ := ![1, 1.5, 2, 2.5]
-    let v_cell : Fin 4 → EuclideanSpace ℝ (Fin 2) := ![WithLp.toLp 2 ![0.1, 0.2],
-      WithLp.toLp 2 ![-0.2, 0.3], WithLp.toLp 2 ![0.3, -0.1], WithLp.toLp 2 ![-0.1, -0.2]]
-    let edgeSet (x : Fin 4) : Finset (Fin 4 × Fin 4) :=
-      Finset.univ.filter (fun e : Fin 4 × Fin 4 ↦ m.cellVert e.1 e.2 = x)
-    let v_tilde (x : Fin 4) : EuclideanSpace ℝ (Fin 2) := ansVel (edgeSet x)
-      (fun e ↦ m.edgeLength e) (fun e ↦ m.outwardNormal e) (fun e ↦ P_cell e.1)
-      (fun e ↦ P_cell e.1) (fun e ↦ P_cell (m.edgePartner e).1)
-      (fun e ↦ P_cell (m.edgePartner e).1) (fun e ↦ α_cell e.1) (fun e ↦ α_cell e.1)
-      (fun e ↦ α_cell (m.edgePartner e).1) (fun e ↦ α_cell (m.edgePartner e).1)
-      (fun e ↦ v_cell e.1) (fun e ↦ v_cell e.1) (fun e ↦ v_cell e.1)
-      (fun e ↦ v_cell (m.edgePartner e).1) (fun e ↦ v_cell (m.edgePartner e).1)
-      (fun e ↦ v_cell (m.edgePartner e).1)
-    let P_L (i r : Fin 4) : ℝ := ansHalfPressureLeft (P_cell i) (P_cell i) (α_cell i)
-      (α_cell i) (v_cell i) (v_cell i) (v_cell i) (v_tilde (m.cellVert i r))
-      (m.outwardNormal (i, r))
-    let P_R (i r : Fin 4) : ℝ := ansHalfPressureRight (P_cell i) (P_cell i) (α_cell i)
-      (α_cell i) (v_cell i) (v_cell i) (v_cell i) (v_tilde (m.cellVert i (r + 1)))
-      (m.outwardNormal (i, r))
-    P_cell 0 ≠ P_cell 1 ∧ globalMomRHS m P_L P_R = 0 ∧ globalEnergyRHS m v_tilde P_L P_R = 0 := by
-  intro m P_cell α_cell v_cell edgeSet v_tilde P_L P_R
+    (fun (m : ClosedQuadMesh (Fin 4) (Fin 4)) (P_cell α_cell : Fin 4 → ℝ)
+        (v_cell : Fin 4 → EuclideanSpace ℝ (Fin 2))
+        (edgeSet : Fin 4 → Finset (Fin 4 × Fin 4)) ↦
+      (fun (v_tilde : Fin 4 → EuclideanSpace ℝ (Fin 2)) ↦
+        (fun (P_L P_R : Fin 4 → Fin 4 → ℝ) ↦
+          P_cell 0 ≠ P_cell 1 ∧ globalMomRHS m P_L P_R = 0 ∧
+          globalEnergyRHS m v_tilde P_L P_R = 0)
+        (fun i r ↦ ansHalfPressureLeft (P_cell i) (P_cell i) (α_cell i) (α_cell i)
+          (v_cell i) (v_cell i) (v_cell i) (v_tilde (m.cellVert i r))
+          (m.outwardNormal (i, r)))
+        (fun i r ↦ ansHalfPressureRight (P_cell i) (P_cell i) (α_cell i) (α_cell i)
+          (v_cell i) (v_cell i) (v_cell i) (v_tilde (m.cellVert i (r + 1)))
+          (m.outwardNormal (i, r))))
+      (fun x ↦ ansVel (edgeSet x) (fun e ↦ m.edgeLength e) (fun e ↦ m.outwardNormal e)
+        (fun e ↦ P_cell e.1) (fun e ↦ P_cell e.1)
+        (fun e ↦ P_cell (m.edgePartner e).1) (fun e ↦ P_cell (m.edgePartner e).1)
+        (fun e ↦ α_cell e.1) (fun e ↦ α_cell e.1)
+        (fun e ↦ α_cell (m.edgePartner e).1) (fun e ↦ α_cell (m.edgePartner e).1)
+        (fun e ↦ v_cell e.1) (fun e ↦ v_cell e.1) (fun e ↦ v_cell e.1)
+        (fun e ↦ v_cell (m.edgePartner e).1) (fun e ↦ v_cell (m.edgePartner e).1)
+        (fun e ↦ v_cell (m.edgePartner e).1)))
+    periodicTwoByTwoMesh ![1, 2, 3, 4] ![1, 1.5, 2, 2.5]
+    ![WithLp.toLp 2 ![0.1, 0.2], WithLp.toLp 2 ![-0.2, 0.3],
+      WithLp.toLp 2 ![0.3, -0.1], WithLp.toLp 2 ![-0.1, -0.2]]
+    (fun x ↦ Finset.univ.filter (fun e : Fin 4 × Fin 4 ↦
+      periodicTwoByTwoMesh.cellVert e.1 e.2 = x)) := by
+  dsimp only
+  let m := periodicTwoByTwoMesh
+  let P_cell : Fin 4 → ℝ := ![1, 2, 3, 4]; let α_cell : Fin 4 → ℝ := ![1, 1.5, 2, 2.5]
+  let v_cell : Fin 4 → EuclideanSpace ℝ (Fin 2) := ![WithLp.toLp 2 ![0.1, 0.2],
+    WithLp.toLp 2 ![-0.2, 0.3], WithLp.toLp 2 ![0.3, -0.1], WithLp.toLp 2 ![-0.1, -0.2]]
+  let edgeSet (x : Fin 4) : Finset (Fin 4 × Fin 4) :=
+    Finset.univ.filter (fun e : Fin 4 × Fin 4 ↦ m.cellVert e.1 e.2 = x)
+  let v_tilde (x : Fin 4) : EuclideanSpace ℝ (Fin 2) := ansVel (edgeSet x)
+    (fun e ↦ m.edgeLength e) (fun e ↦ m.outwardNormal e) (fun e ↦ P_cell e.1)
+    (fun e ↦ P_cell e.1) (fun e ↦ P_cell (m.edgePartner e).1)
+    (fun e ↦ P_cell (m.edgePartner e).1) (fun e ↦ α_cell e.1) (fun e ↦ α_cell e.1)
+    (fun e ↦ α_cell (m.edgePartner e).1) (fun e ↦ α_cell (m.edgePartner e).1)
+    (fun e ↦ v_cell e.1) (fun e ↦ v_cell e.1) (fun e ↦ v_cell e.1)
+    (fun e ↦ v_cell (m.edgePartner e).1) (fun e ↦ v_cell (m.edgePartner e).1)
+    (fun e ↦ v_cell (m.edgePartner e).1)
+  let P_L (i r : Fin 4) : ℝ := ansHalfPressureLeft (P_cell i) (P_cell i) (α_cell i)
+    (α_cell i) (v_cell i) (v_cell i) (v_cell i) (v_tilde (m.cellVert i r))
+    (m.outwardNormal (i, r))
+  let P_R (i r : Fin 4) : ℝ := ansHalfPressureRight (P_cell i) (P_cell i) (α_cell i)
+    (α_cell i) (v_cell i) (v_cell i) (v_cell i) (v_tilde (m.cellVert i (r + 1)))
+    (m.outwardNormal (i, r))
   have hm := isClosedQuadMesh_periodicTwoByTwoMesh
   have hbal : ∀ x : Fin 4, vertexForceResidual m P_L P_R x = 0 := by
     intro x
@@ -328,7 +354,7 @@ theorem periodicTwoByTwoMesh_ans_conservation :
         (m.outwardNormal (m.edgePartner e)))) • m.outwardNormal e = _
     rw [hvx, hpx, hpn]
     simp only [ansHalfPressureLeft_def, ansHalfPressureRight_def, ansVelCorrection_def]
-  exact ⟨by simp [P_cell],
+  exact ⟨by simp,
     globalMomRHS_eq_zero hm P_L P_R hbal, globalEnergyRHS_eq_zero hm v_tilde P_L P_R hbal⟩
 
 end ClosedMeshConservation

@@ -1,0 +1,88 @@
+✔ [6481/6662] Built TauCeti.Data.Fin.StrictAnti (2.6s)
+✔ [6490/6662] Built TauCeti.Probability.Process.Tail.Basic (3.0s)
+✔ [6502/6662] Built TauCeti.Probability.Independence.DisjointBlocks (3.4s)
+✔ [6512/6662] Built TauCeti.Data.ENNReal.Inv (3.4s)
+✔ [6514/6662] Built TauCeti.Probability.Kernel.Composition.MeasureCompProd (3.4s)
+✔ [6522/6662] Built TauCeti.MeasureTheory.MeasurableSpace.Sup (2.0s)
+✔ [6526/6662] Built TauCeti.Probability.Process.PathLaw.Basic (4.0s)
+✔ [6528/6662] Built TauCeti.Probability.Kernel.ProbabilityMeasure (3.8s)
+✔ [6530/6662] Built TauCeti.Probability.Ergodic.BirkhoffLp (4.3s)
+✔ [6531/6662] Built PaperLib.Meta.Megatheorem (3.6s)
+✔ [6533/6662] Built TauCeti.Probability.Process.PathLaw.Filtration (3.5s)
+✔ [6536/6662] Built TauCeti.MeasureTheory.Integral.Lebesgue.DominatedConvergence (4.2s)
+✔ [6538/6662] Built TauCeti.Probability.Independence.CondExp (3.6s)
+✔ [6540/6662] Built TauCeti.Data.Fin.StrictMono (2.6s)
+✔ [6542/6662] Built PaperLib.Dynamics.Birkhoff.FlowErgodic.Basic (6.1s)
+✔ [6544/6662] Built TauCeti.MeasureTheory.Integral.ContinuousMap (6.3s)
+✔ [6546/6662] Built TauCeti.Probability.Independence.Sup (3.1s)
+✔ [6548/6662] Built TauCeti.Probability.Process.PathLaw.Shift (2.7s)
+✔ [6550/6662] Built TauCeti.Probability.ProductMeasure (3.7s)
+✔ [6552/6662] Built TauCeti.Probability.Process.PathLaw.FiniteMarginals (2.7s)
+✔ [6554/6662] Built TauCeti.Probability.Independence.InfinitePi (3.7s)
+✔ [6556/6662] Built TauCeti.MeasureTheory.Function.Lp.CompMeasurePreservingEquiv (6.1s)
+✔ [6558/6662] Built TauCeti.Probability.Exchangeability.Basic (2.6s)
+✔ [6560/6662] Built TauCeti.Probability.Kernel.IonescuTulcea.Traj (4.1s)
+✔ [6562/6662] Built TauCeti.MeasureTheory.Function.LpSeminorm.CompareExp (3.9s)
+✔ [6564/6662] Built TauCeti.MeasureTheory.Function.Lp.DominatedConvergence (3.0s)
+✔ [6566/6662] Built TauCeti.Probability.Process.PathLaw.ProcessShift (2.1s)
+✔ [6568/6662] Built TauCeti.Probability.Process.Tail.ShiftInvariant (2.3s)
+✔ [6570/6662] Built TauCeti.Probability.Exchangeability.ExchangeableAtMonotone (2.2s)
+✔ [6572/6662] Built PaperLib.Probability.Independence.DependencyGraph (5.4s)
+✔ [6574/6662] Built TauCeti.MeasureTheory.Measure.Measurability (3.2s)
+✔ [6576/6662] Built PaperLib.Probability.Percolation.BernoulliProduct (3.6s)
+✔ [6578/6662] Built TauCeti.Probability.Ergodic.FixedSpace (3.6s)
+✔ [6580/6662] Built TauCeti.Probability.Process.MarkovChain (3.5s)
+✔ [6582/6662] Built TauCeti.Probability.Ergodic.BernoulliShift (2.3s)
+✔ [6584/6662] Built TauCeti.Probability.Kernel.Randomization (2.9s)
+✔ [6586/6662] Built TauCeti.Probability.Ergodic.InvariantSigma (2.4s)
+✔ [6588/6662] Built TauCeti.Probability.MarkovChain.MarkovProperty (3.3s)
+✔ [6590/6662] Built PaperLib.Probability.OrientedPercolation.Defs (4.1s)
+✔ [6592/6662] Built TauCeti.Probability.Ergodic.MeanErgodic (4.1s)
+✔ [6594/6662] Built PaperLib.Probability.Percolation.CorrelationInequality (4.5s)
+✔ [6596/6662] Built TauCeti.Probability.Exchangeability.PathSpace.Law.Basic (3.0s)
+✔ [6598/6662] Built TauCeti.Probability.MarkovChain.Stationary (2.4s)
+✔ [6600/6662] Built TauCeti.Probability.Exchangeability.PathSpace.ContractableLaw (2.2s)
+✔ [6602/6662] Built TauCeti.Probability.Ergodic.CondExpProjection (3.3s)
+✔ [6604/6662] Built PaperLib.Analysis.LectureErgodicTransformations.PointwiseErgodic (6.7s)
+✔ [6606/6662] Built TauCeti.Probability.Exchangeability.Contractability (2.0s)
+✔ [6608/6662] Built PaperLib.Analysis.LectureErgodicTransformations.MeanDecorrelation (3.5s)
+✔ [6610/6662] Built TauCeti.Probability.Exchangeability.Stationary (1.9s)
+✔ [6612/6662] Built PaperLib.Probability.ContactProcessPhaseTransition.OrientedContour (7.8s)
+✔ [6614/6662] Built PaperLib.Dynamics.Birkhoff.BochnerErgodic (4.1s)
+✔ [6616/6662] Built PaperLib.Probability.Ergodic.SubadditiveCocycle (2.8s)
+✔ [6618/6662] Built PaperLib.Probability.Ergodic.StationaryProcess (2.9s)
+✔ [6620/6662] Built PaperLib.Probability.Percolation.DependentDominationBase (14s)
+✔ [6622/6662] Built PaperLib.Dynamics.Birkhoff.FlowErgodic.ErgodicTheorem (3.8s)
+✔ [6624/6662] Built PaperLib.Probability.OrientedPercolation.Basic (5.8s)
+✔ [6626/6662] Built PaperLib.Probability.Ergodic.KingmanSubadditive (4.4s)
+✔ [6628/6662] Built PaperLib.Probability.Percolation.DependentDomination (5.8s)
+✔ [6630/6662] Built PaperLib.Probability.OrientedPercolation.Pillars (2.5s)
+✔ [6632/6662] Built PaperLib.Probability.Ergodic.SublinearTracking (3.6s)
+✔ [6634/6662] Built Papers.arxiv_2610_18312.Model (3.8s)
+✔ [6636/6662] Built Papers.arxiv_2610_18312.Filtration (3.7s)
+✔ [6638/6662] Built PaperLib.Probability.Ergodic.LiggettSubadditiveBase (6.1s)
+✖ [6640/6662] Building Papers.arxiv_2610_18312.BasicLemmas (3.9s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2610_18312/BasicLemmas.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_18312/BasicLemmas.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2610_18312/BasicLemmas.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2610_18312/BasicLemmas.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2610_18312/BasicLemmas.setup.json --json
+error: Papers/arxiv_2610_18312/BasicLemmas.lean:386:26: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  maxReachInt η m n b
+in the target expression
+  ?m.113 ↔ ?m.114
+
+pG pB : ↑I
+hpB : 0 < ↑pB
+hle : pB ≤ pG
+ξ : EnvConfig
+m n : ℕ
+hmn : m ≤ n
+b : ℤ
+hb : b ∈ lineCoords m
+k : ℕ
+η : EvenLatticeSite → Bool
+hη : maxReachInt η m n b = sSup (reachSet η m n (halfLineLe m b))
+⊢ ?m.113 ↔ ?m.114
+✔ [6642/6662] Built PaperLib.Probability.Ergodic.LiggettSubadditive (3.6s)
+✔ [6648/6662] Built Papers.arxiv_2610_18312.RenormLattice (11s)
+✔ [6658/6662] Built Papers.arxiv_2610_18312.Reconstruction (10s)
+Some required targets logged failures:
+- Papers.arxiv_2610_18312.BasicLemmas
+error: build failed

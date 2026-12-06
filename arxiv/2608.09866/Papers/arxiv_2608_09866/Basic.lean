@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Mohamed Amine Aouichaoui, Ryan O'Loughlin,
+   "Sharp spectral constants for scaled $q$-numerical ranges", arXiv:2608.09866 (v1),
+   https://arxiv.org/abs/2608.09866. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import PaperLib.Analysis.CrouzeixPalencia.SpectralConstant
 public import PaperLib.Analysis.Matrix.QNumericalRange
 public import PaperLib.Analysis.Matrix.WeightedGeometricMean
@@ -11,7 +20,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 # Basic Definitions, Condition Numbers, and Similarity-Envelope Functions
 
 This module introduces the foundational definitions and algebraic/analytic lemmas for
-`arXiv:2608.09866` (*Sharp spectral constants for scaled $q$-numerical ranges*, by Mohamed Amine
+`arXiv:2608.09866v1` (*Sharp spectral constants for scaled $q$-numerical ranges*, by Mohamed Amine
 Aouichaoui and Ryan O'Loughlin):
 
 1. **Condition number**: `condNumber S = ‖S‖ * ‖S⁻¹‖` for square complex matrices in the Euclidean
@@ -44,14 +53,18 @@ Aouichaoui and Ryan O'Loughlin):
 
 ## Source correspondence
 
-- `sharp_similarity_transfer_scaled_q_numerical_ranges.tex`
-  (`arXiv:2608.09866`):
-  - Section 2: condition number `\kappa(S)` (`condNumber`), distortion function
-    `\eta(\gamma)` (`\eqref{eq:eta}`, `eta`), inverse `\chi(r)` (`\eqref{eq:chi}`,
-    `\eqref{eq:chi-identities}`, `chi`), and compact containment `K \Subset U`
-    (`CompactSubsetOpen`).
-  - Section 4: universal scaled $q$-spectral constant `\mathfrak{C}_q`
-    (`IsUniversalScaledQSpectralConst`, `universalScaledQSpectralConst`).
+- `sharp_similarity_transfer_scaled_q_numerical_ranges.tex` (`arXiv:2608.09866v1`):
+  - Section 2 (`sharp_similarity_transfer_scaled_q_numerical_ranges.tex:186-189`): condition
+    number $\kappa(S)$ (`condNumber`).
+  - Section 2, Eq. (2.1) (`sharp_similarity_transfer_scaled_q_numerical_ranges.tex:274-277`):
+    distortion function $\eta(\gamma)$ (`eta`).
+  - Section 2, Eq. (2.6)–(2.7)
+    (`sharp_similarity_transfer_scaled_q_numerical_ranges.tex:388-396`): inverse $\chi(r)$ (`chi`).
+  - Section 2 (`sharp_similarity_transfer_scaled_q_numerical_ranges.tex:415-416`): compact
+    containment $K \Subset U$ (`CompactSubsetOpen`).
+  - Section 4 (`sharp_similarity_transfer_scaled_q_numerical_ranges.tex:711-713`): universal
+    scaled $q$-spectral constant $\mathfrak{C}_q$ (`IsUniversalScaledQSpectralConst`,
+    `universalScaledQSpectralConst`).
 
 ## Formalization Notes
 
@@ -75,6 +88,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- Condition number $\kappa(S) = \|S\| \, \|S^{-1}\|$ of a complex square matrix in the Euclidean
 operator norm. -/
+@[nolint defsWithUnderscore]
 def condNumber (S : Matrix n n ℂ) : ℝ :=
   ‖S‖ * ‖S⁻¹‖
 
@@ -251,6 +265,7 @@ end ConditionNumber
 /-! ### 2. Compact-in-Open Containment -/
 
 /-- Compact-in-open containment $K \Subset U$: `K` is compact, `U` is open, and `K ⊆ U`. -/
+@[nolint defsWithUnderscore]
 def CompactSubsetOpen (K U : Set ℂ) : Prop :=
   IsCompact K ∧ IsOpen U ∧ K ⊆ U
 
@@ -268,6 +283,7 @@ theorem compactSubsetOpen_iff {K U : Set ℂ} :
 /-! ### 3. Similarity-Envelope Distortion Functions $\eta$ and $\chi$ -/
 
 /-- The similarity-envelope parameter $\eta(\gamma) = \frac{2}{\gamma + \gamma^{-1}}$. -/
+@[nolint defsWithUnderscore]
 def eta (γ : ℝ) : ℝ :=
   2 / (γ + γ⁻¹)
 
@@ -319,6 +335,7 @@ theorem eta_antiOn : AntitoneOn eta (Set.Ici 1) :=
   eta_strictAntiOn.antitoneOn
 
 /-- The inverse distortion function $\chi(r) = \frac{1 + \sqrt{1 - r^2}}{r}$ for $0 < r \le 1$. -/
+@[nolint defsWithUnderscore]
 def chi (r : ℝ) : ℝ :=
   (1 + Real.sqrt (1 - r ^ 2)) / r
 
@@ -393,6 +410,7 @@ theorem le_chi_iff_le_eta {r γ : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) (hγ : 1 �
 /-- `C` is a universal scaled $q$-spectral constant (in universe `u`) if `1 ≤ C` and
 `A.scaledQNumericalRange q` is a `C`-spectral set for every `n : Type u` with `2 ≤ Fintype.card n`
 and every `A : Matrix n n ℂ`. -/
+@[nolint defsWithUnderscore]
 def IsUniversalScaledQSpectralConst.{u} (q : ℂ) (C : ℝ) : Prop :=
   1 ≤ C ∧ ∀ (n : Type u) [Fintype n] [DecidableEq n],
     2 ≤ Fintype.card n → ∀ (A : Matrix n n ℂ),
@@ -416,6 +434,7 @@ theorem isUniversalScaledQSpectralConst_iff.{u} {q : ℂ} {C : ℝ} :
   rw [IsUniversalScaledQSpectralConst]
 
 /-- The least universal scaled $q$-spectral constant $\mathfrak{C}_q$ (in universe `u`). -/
+@[nolint defsWithUnderscore]
 def universalScaledQSpectralConst.{u} (q : ℂ) : ℝ :=
   sInf {C : ℝ | IsUniversalScaledQSpectralConst.{u} q C}
 

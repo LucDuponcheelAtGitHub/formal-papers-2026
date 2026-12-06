@@ -37,16 +37,14 @@ This module formalizes Section 3 of Sun, Li, Lin, and Lyu (`arXiv:2609.06965`):
 
 ## Source correspondence
 
-- `main_arxiv.tex` (`\label{sec:null_space_free}`,
-  `\eqref{eq:Qs_Qp_def}`–`\eqref{eq:null_space_free_EVP}`,
-  `\eqref{thm:null_space_free_basis}`).
+- `main_arxiv.tex` (Section 3, Eqs. (3.1)–(3.6), Theorem 3.2).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Finset BigOperators
 open scoped ComplexOrder
@@ -61,6 +59,7 @@ variable {ι : Type*}
 
 /-- Standing non-parallelism hypothesis (`Remark 3.1`): no effective wave vector `q_ξ` is parallel
 to the reference direction `t = (1, 1, 1)^T` (which also ensures `q_ξ ≠ 0`). -/
+@[nolint defsWithUnderscore]
 def NonParallelAllOnes (q : ι → Fin 3 → ℝ) : Prop :=
   ∀ ξ : ι, ¬(q ξ 0 = q ξ 1 ∧ q ξ 1 = q ξ 2)
 
@@ -76,15 +75,18 @@ theorem nonParallelAllOnes_iff_not_smul (q : ι → Fin 3 → ℝ) :
     fin_cases i <;> simp [h01, h12]
 
 /-- Squared Euclidean norm `‖q_ξ‖_2^2 = q_{ξ,1}^2 + q_{ξ,2}^2 + q_{ξ,3}^2` (`Q_q`). -/
+@[nolint defsWithUnderscore]
 def normSq (q : ι → Fin 3 → ℝ) (ξ : ι) : ℝ :=
   q ξ 0 ^ 2 + q ξ 1 ^ 2 + q ξ 2 ^ 2
 
 /-- Transverse denominator `3 ‖q_ξ‖_2^2 - (q_{ξ,1} + q_{ξ,2} + q_{ξ,3})^2` (`3 Q_q - Q_p`). -/
+@[nolint defsWithUnderscore]
 def transverseDenom (q : ι → Fin 3 → ℝ) (ξ : ι) : ℝ :=
   3 * normSq q ξ - (q ξ 0 + q ξ 1 + q ξ 2) ^ 2
 
 /-- First transverse normalization denominator `3 ‖q_ξ‖_2^4 - ‖q_ξ‖_2^2 (∑ q_{ξ,c})^2`
 (`3 Q_q^2 - Q_q Q_p`). -/
+@[nolint defsWithUnderscore]
 def u1Denom (q : ι → Fin 3 → ℝ) (ξ : ι) : ℝ :=
   3 * normSq q ξ ^ 2 - normSq q ξ * (q ξ 0 + q ξ 1 + q ξ 2) ^ 2
 
@@ -131,6 +133,7 @@ theorem nonParallelAllOnes_ne_zero {q : ι → Fin 3 → ℝ} (hq : NonParallelA
 end Normalization
 
 /-- Reference block `T_1 = [I, I, I]^T ∈ ℂ^{3N_F × N_F}`. -/
+@[nolint defsWithUnderscore]
 def refOnesBlock (ι : Type*) [DecidableEq ι] : Matrix (Fin 3 × ι) ι ℂ :=
   Matrix.of fun ⟨_, ξ₁⟩ ξ₂ ↦ if ξ₁ = ξ₂ then 1 else 0
 
@@ -139,25 +142,30 @@ section BasisDefs
 variable {ι : Type*} [DecidableEq ι]
 
 /-- Diagonal wave-number norm-squared operator `Q_q = Q_1^* Q_1 + Q_2^* Q_2 + Q_3^* Q_3`
-(`\eqref{eq:Qs_Qp_def}`). -/
+(Eq. (3.1)). -/
+@[nolint defsWithUnderscore]
 def diagNormSq (q : ι → Fin 3 → ℝ) : Matrix ι ι ℂ :=
   Matrix.diagonal fun ξ ↦ (normSq q ξ : ℂ)
 
-/-- Diagonal wave-number sum operator `Q_s = Q_1 + Q_2 + Q_3` (`\eqref{eq:Qs_Qp_def}`). -/
+/-- Diagonal wave-number sum operator `Q_s = Q_1 + Q_2 + Q_3` (Eq. (3.1)). -/
+@[nolint defsWithUnderscore]
 def diagSum (q : ι → Fin 3 → ℝ) : Matrix ι ι ℂ :=
   Matrix.diagonal fun ξ ↦ ((q ξ 0 + q ξ 1 + q ξ 2 : ℝ) : ℂ)
 
-/-- Diagonal squared wave-number sum operator `Q_p = Q_s Q_s^*` (`\eqref{eq:Qs_Qp_def}`). -/
+/-- Diagonal squared wave-number sum operator `Q_p = Q_s Q_s^*` (Eq. (3.1)). -/
+@[nolint defsWithUnderscore]
 def diagSumSq (q : ι → Fin 3 → ℝ) : Matrix ι ι ℂ :=
   Matrix.diagonal fun ξ ↦ (((q ξ 0 + q ξ 1 + q ξ 2) ^ 2 : ℝ) : ℂ)
 
 /-- Orthonormal longitudinal basis `U_0 = G Q_q^{-1/2} ∈ ℂ^{3N_F × N_F}`
-(`\eqref{eq:null_space_orthonormal_basis}`). -/
+(Eq. (3.2)). -/
+@[nolint defsWithUnderscore]
 noncomputable def longitudinalBasis (q : ι → Fin 3 → ℝ) : Matrix (Fin 3 × ι) ι ℂ :=
   Matrix.of fun ⟨c, ξ₁⟩ ξ₂ ↦
     if ξ₁ = ξ₂ then ((q ξ₁ c / Real.sqrt (normSq q ξ₁) : ℝ) : ℂ) else 0
 
-/-- Unnormalized first transverse block `Û_1` (`\eqref{eq:U1_projection}`). -/
+/-- Unnormalized first transverse block `Û_1` (Eq. (3.3c)). -/
+@[nolint defsWithUnderscore]
 def transverseBasis1Raw (q : ι → Fin 3 → ℝ) : Matrix (Fin 3 × ι) ι ℂ :=
   Matrix.of fun ⟨c, ξ₁⟩ ξ₂ ↦
     if ξ₁ = ξ₂ then
@@ -165,14 +173,22 @@ def transverseBasis1Raw (q : ι → Fin 3 → ℝ) : Matrix (Fin 3 × ι) ι ℂ
     else 0
 
 /-- Orthonormal first transverse basis `U_1 = Û_1 (3 Q_q^2 - Q_q Q_p)^{-1/2}`
-(`\eqref{eq:U1_basis}`). -/
+(Eq. (3.3d)). -/
+@[nolint defsWithUnderscore]
 noncomputable def transverseBasis1 (q : ι → Fin 3 → ℝ) : Matrix (Fin 3 × ι) ι ℂ :=
   Matrix.of fun ⟨c, ξ₁⟩ ξ₂ ↦
     if ξ₁ = ξ₂ then
       (((normSq q ξ₁ - q ξ₁ c * (q ξ₁ 0 + q ξ₁ 1 + q ξ₁ 2)) / Real.sqrt (u1Denom q ξ₁) : ℝ) : ℂ)
     else 0
 
-/-- Unnormalized second transverse block `Û_2 = Q^* T_1` (`\eqref{eq:U2_hat_def}`). -/
+theorem transverseBasis1_def (q : ι → Fin 3 → ℝ) :
+    transverseBasis1 q = Matrix.of fun ⟨c, ξ₁⟩ ξ₂ ↦ if ξ₁ = ξ₂ then
+      (((normSq q ξ₁ - q ξ₁ c * (q ξ₁ 0 + q ξ₁ 1 + q ξ₁ 2)) / Real.sqrt (u1Denom q ξ₁) : ℝ) : ℂ)
+    else 0 := by
+  rfl
+
+/-- Unnormalized second transverse block `Û_2 = Q^* T_1` (Eq. (3.3g)). -/
+@[nolint defsWithUnderscore]
 def transverseBasis2Raw (q : ι → Fin 3 → ℝ) : Matrix (Fin 3 × ι) ι ℂ :=
   Matrix.of fun ⟨c, ξ₁⟩ ξ₂ ↦
     if ξ₁ = ξ₂ then
@@ -183,7 +199,8 @@ def transverseBasis2Raw (q : ι → Fin 3 → ℝ) : Matrix (Fin 3 × ι) ι ℂ
     else 0
 
 /-- Orthonormal second transverse basis `U_2 = Û_2 (3 Q_q - Q_p)^{-1/2}`
-(`\eqref{eq:U2_basis}`). -/
+(Eq. (3.3h)). -/
+@[nolint defsWithUnderscore]
 noncomputable def transverseBasis2 (q : ι → Fin 3 → ℝ) : Matrix (Fin 3 × ι) ι ℂ :=
   Matrix.of fun ⟨c, ξ₁⟩ ξ₂ ↦
     if ξ₁ = ξ₂ then
@@ -193,14 +210,27 @@ noncomputable def transverseBasis2 (q : ι → Fin 3 → ℝ) : Matrix (Fin 3 ×
         | 2 => q ξ₁ 1 - q ξ₁ 0) / Real.sqrt (transverseDenom q ξ₁) : ℝ) : ℂ)
     else 0
 
+theorem transverseBasis2_def (q : ι → Fin 3 → ℝ) :
+    transverseBasis2 q = Matrix.of fun ⟨c, ξ₁⟩ ξ₂ ↦ if ξ₁ = ξ₂ then (((match c with
+      | 0 => q ξ₁ 2 - q ξ₁ 1 | 1 => q ξ₁ 0 - q ξ₁ 2 | 2 => q ξ₁ 1 - q ξ₁ 0) /
+      Real.sqrt (transverseDenom q ξ₁) : ℝ) : ℂ) else 0 := by
+  rfl
+
 /-- Combined orthonormal transverse basis `U_r = [U_1, U_2] ∈ ℂ^{3N_F × 2N_F}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def transverseBasis (q : ι → Fin 3 → ℝ) : Matrix (Fin 3 × ι) (Fin 2 × ι) ℂ :=
   Matrix.of fun ⟨c, ξ₁⟩ ⟨k, ξ₂⟩ ↦
     match k with
     | 0 => transverseBasis1 q (c, ξ₁) ξ₂
     | 1 => transverseBasis2 q (c, ξ₁) ξ₂
 
+theorem transverseBasis_def (q : ι → Fin 3 → ℝ) :
+    transverseBasis q = Matrix.of fun ⟨c, ξ₁⟩ ⟨k, ξ₂⟩ ↦
+      match k with | 0 => transverseBasis1 q (c, ξ₁) ξ₂ | 1 => transverseBasis2 q (c, ξ₁) ξ₂ := by
+  rfl
+
 /-- Full unitary modewise basis `[U_0, U_1, U_2] ∈ ℂ^{3N_F × 3N_F}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fullOrthonormalBasis (q : ι → Fin 3 → ℝ) : Matrix (Fin 3 × ι) (Fin 3 × ι) ℂ :=
   Matrix.of fun ⟨c, ξ₁⟩ ⟨k, ξ₂⟩ ↦
     match k with
@@ -209,15 +239,22 @@ noncomputable def fullOrthonormalBasis (q : ι → Fin 3 → ℝ) : Matrix (Fin 
     | 2 => transverseBasis2 q (c, ξ₁) ξ₂
 
 /-- Reduced positive diagonal block `Q_r = diag(Q_q, Q_q) ∈ ℂ^{2N_F × 2N_F}`
-(`\eqref{eq:K_range_decomp}`). -/
+(Eq. (3.4)). -/
+@[nolint defsWithUnderscore]
 def reducedCurlDiag (q : ι → Fin 3 → ℝ) : Matrix (Fin 2 × ι) (Fin 2 × ι) ℂ :=
   Matrix.diagonal fun ⟨_, ξ⟩ ↦ (normSq q ξ : ℂ)
 
 /-- Square root `Q_r^{1/2} = diag(Q_q^{1/2}, Q_q^{1/2}) ∈ ℂ^{2N_F × 2N_F}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reducedCurlDiagSqrt (q : ι → Fin 3 → ℝ) : Matrix (Fin 2 × ι) (Fin 2 × ι) ℂ :=
   Matrix.diagonal fun ⟨_, ξ⟩ ↦ ((Real.sqrt (normSq q ξ) : ℝ) : ℂ)
 
+theorem reducedCurlDiagSqrt_def (q : ι → Fin 3 → ℝ) :
+    reducedCurlDiagSqrt q = Matrix.diagonal fun ⟨_, ξ⟩ ↦ ((Real.sqrt (normSq q ξ) : ℝ) : ℂ) := by
+  rfl
+
 /-- Inverse square root `Q_r^{-1/2} = diag(Q_q^{-1/2}, Q_q^{-1/2}) ∈ ℂ^{2N_F × 2N_F}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reducedCurlDiagInvSqrt (q : ι → Fin 3 → ℝ) : Matrix (Fin 2 × ι) (Fin 2 × ι) ℂ :=
   Matrix.diagonal fun ⟨_, ξ⟩ ↦ ((1 / Real.sqrt (normSq q ξ) : ℝ) : ℂ)
 
@@ -302,7 +339,7 @@ theorem diagSumSq_eq_mul_conjTranspose (q : ι → Fin 3 → ℝ) :
     ring
   · simp [h]
 
-/-- Projection identity `\eqref{eq:U1_projection}`: `Û_1 = (I - U_0 U_0^*) T_1 Q_q`. -/
+/-- Projection identity Eq. (3.3c): `Û_1 = (I - U_0 U_0^*) T_1 Q_q`. -/
 theorem transverseBasis1Raw_eq_proj {q : ι → Fin 3 → ℝ} (hq : NonParallelAllOnes q) :
     transverseBasis1Raw q =
       (1 - longitudinalBasis q * (longitudinalBasis q)ᴴ) * refOnesBlock ι * diagNormSq q := by
@@ -330,7 +367,7 @@ theorem transverseBasis1Raw_eq_proj {q : ι → Fin 3 → ℝ} (hq : NonParallel
        ring)
   · simp [hξ]
 
-/-- Curl identity `\eqref{eq:U2_hat_def}`: `Û_2 = Q^* T_1`. -/
+/-- Curl identity Eq. (3.3g): `Û_2 = Q^* T_1`. -/
 theorem transverseBasis2Raw_eq_conjTranspose_curl_mul (q : ι → Fin 3 → ℝ) :
     transverseBasis2Raw q = (discreteCurl q)ᴴ * refOnesBlock ι := by
   ext ⟨c, ξ₁⟩ ξ₂
@@ -490,6 +527,17 @@ theorem longitudinal_plus_transverse_projector
     fullOrthonormalBasis, transverseBasis, Matrix.of_apply] at hentry ⊢
   linear_combination hentry
 
+/-- Column orthonormality `U_r^* U_r = I`. -/
+theorem transverseBasis_conjTranspose_mul_self
+    {q : ι → Fin 3 → ℝ} (hq : NonParallelAllOnes q) :
+    (transverseBasis q)ᴴ * transverseBasis q = 1 := by
+  ext ⟨k₁, ξ₁⟩ ⟨k₂, ξ₂⟩
+  have h := congrFun (congrFun (fullOrthonormalBasis_conjTranspose_mul_self hq)
+    (k₁.succ, ξ₁)) (k₂.succ, ξ₂)
+  fin_cases k₁ <;> fin_cases k₂ <;>
+    simpa [Matrix.mul_apply, Fintype.sum_prod_type, fullOrthonormalBasis,
+      transverseBasis, Matrix.one_apply] using h
+
 /-- Longitudinal null-space property `K U_0 = 0`. -/
 theorem stiffnessMatrix_mul_longitudinalBasis (q : ι → Fin 3 → ℝ) :
     stiffnessMatrix q * longitudinalBasis q = 0 := by
@@ -541,6 +589,9 @@ theorem thm_null_space_free_basis
     fullOrthonormalBasis q * (fullOrthonormalBasis q)ᴴ = 1 ∧
     (reducedCurlDiag q).PosDef ∧
     stiffnessMatrix q = transverseBasis q * reducedCurlDiag q * (transverseBasis q)ᴴ ∧
+    (∀ U : Fin 3 × ι → ℂ,
+      (∃ w : Fin 2 × ι → ℂ, transverseBasis q *ᵥ w = U) ↔
+        ∃ x : Fin 3 × ι → ℂ, stiffnessMatrix q *ᵥ x = U) ∧
     ∀ U : Fin 3 × ι → ℂ,
       (∃ w : Fin 2 × ι → ℂ, transverseBasis q *ᵥ w = U) ↔ (discreteGrad q)ᴴ *ᵥ U = 0 := by
   have hQr_pos : (reducedCurlDiag q).PosDef := by
@@ -583,6 +634,36 @@ theorem thm_null_space_free_basis
       fullOrthonormalBasis, transverseBasis, reducedCurlDiag, Matrix.of_apply,
       Matrix.diagonal_apply, Matrix.conjTranspose_apply]
     simp
+  have hrange_K : ∀ U : Fin 3 × ι → ℂ,
+      (∃ w : Fin 2 × ι → ℂ, transverseBasis q *ᵥ w = U) ↔
+        ∃ x : Fin 3 × ι → ℂ, stiffnessMatrix q *ᵥ x = U := by
+    intro U
+    constructor
+    · rintro ⟨w, rfl⟩
+      refine ⟨transverseBasis q *ᵥ
+          ((reducedCurlDiagInvSqrt q * reducedCurlDiagInvSqrt q) *ᵥ w), ?_⟩
+      calc
+        stiffnessMatrix q *ᵥ
+            (transverseBasis q *ᵥ
+              ((reducedCurlDiagInvSqrt q * reducedCurlDiagInvSqrt q) *ᵥ w))
+            = (transverseBasis q * reducedCurlDiag q *
+                ((transverseBasis q)ᴴ * transverseBasis q) *
+                (reducedCurlDiagInvSqrt q * reducedCurlDiagInvSqrt q)) *ᵥ w := by
+                rw [hK_decomp]
+                simp only [mulVec_mulVec, Matrix.mul_assoc]
+        _ = (transverseBasis q *
+              ((reducedCurlDiagSqrt q * reducedCurlDiagSqrt q) *
+                (reducedCurlDiagInvSqrt q * reducedCurlDiagInvSqrt q))) *ᵥ w := by
+                rw [transverseBasis_conjTranspose_mul_self hq, Matrix.mul_one,
+                  reducedCurlDiagSqrt_mul_self hq, Matrix.mul_assoc]
+        _ = transverseBasis q *ᵥ w := by
+                simp only [Matrix.mul_assoc]
+                rw [← Matrix.mul_assoc (reducedCurlDiagSqrt q) (reducedCurlDiagInvSqrt q),
+                  reducedCurlDiagSqrt_mul_invSqrt hq, Matrix.one_mul,
+                  reducedCurlDiagSqrt_mul_invSqrt hq, Matrix.mul_one]
+    · rintro ⟨x, rfl⟩
+      refine ⟨(reducedCurlDiag q * (transverseBasis q)ᴴ) *ᵥ x, ?_⟩
+      rw [hK_decomp, mulVec_mulVec, Matrix.mul_assoc]
   have hG_trans : (discreteGrad q)ᴴ * transverseBasis q = 0 := by
     ext ξ₁ ⟨k, ξ₂⟩
     simp only [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.conjTranspose_apply,
@@ -605,7 +686,7 @@ theorem thm_null_space_free_basis
         ring
     · fin_cases k <;> simp [hξ]
   refine ⟨fullOrthonormalBasis_conjTranspose_mul_self hq,
-    fullOrthonormalBasis_mul_conjTranspose_self hq, hQr_pos, hK_decomp, fun U ↦ ?_⟩
+    fullOrthonormalBasis_mul_conjTranspose_self hq, hQr_pos, hK_decomp, hrange_K, fun U ↦ ?_⟩
   constructor
   · rintro ⟨w, rfl⟩
     rw [mulVec_mulVec, hG_trans, zero_mulVec]
@@ -641,21 +722,19 @@ theorem thm_null_space_free_basis
 
 /-- Null-space-free reduced Hermitian positive definite operator
 `K_r = Q_r^{1/2} U_r^* M^{-1} U_r Q_r^{1/2} ∈ ℂ^{2N_F × 2N_F}`
-(`\eqref{eq:null_space_free_EVP}`). -/
+(Eq. (3.6)). -/
+@[nolint defsWithUnderscore]
 noncomputable def reducedStiffnessMatrix
     (q : ι → Fin 3 → ℝ) (M : Matrix (Fin 3 × ι) (Fin 3 × ι) ℂ) :
     Matrix (Fin 2 × ι) (Fin 2 × ι) ℂ :=
   reducedCurlDiagSqrt q * (transverseBasis q)ᴴ * M⁻¹ * transverseBasis q * reducedCurlDiagSqrt q
 
-theorem transverseBasis_conjTranspose_mul_self
-    {q : ι → Fin 3 → ℝ} (hq : NonParallelAllOnes q) :
-    (transverseBasis q)ᴴ * transverseBasis q = 1 := by
-  ext ⟨k₁, ξ₁⟩ ⟨k₂, ξ₂⟩
-  have h := congrFun (congrFun (fullOrthonormalBasis_conjTranspose_mul_self hq)
-    (k₁.succ, ξ₁)) (k₂.succ, ξ₂)
-  fin_cases k₁ <;> fin_cases k₂ <;>
-    simpa [Matrix.mul_apply, Fintype.sum_prod_type, fullOrthonormalBasis,
-      transverseBasis, Matrix.one_apply] using h
+theorem reducedStiffnessMatrix_def
+    (q : ι → Fin 3 → ℝ) (M : Matrix (Fin 3 × ι) (Fin 3 × ι) ℂ) :
+    reducedStiffnessMatrix q M =
+      reducedCurlDiagSqrt q * (transverseBasis q)ᴴ * M⁻¹ *
+        transverseBasis q * reducedCurlDiagSqrt q := by
+  rfl
 
 private lemma matrix_inv_posDef
     {M : Matrix (Fin 3 × ι) (Fin 3 × ι) ℂ} (hM : M.PosDef) :
@@ -706,13 +785,13 @@ theorem reducedStiffnessMatrix_posDef
   exact (matrix_inv_posDef hM).conjTranspose_mul_mul_same hB_inj
 
 /-- Equivalence between nonzero eigenpairs `(λ̃, U)` of `K U = λ̃ M U` and eigenpairs
-`(λ̃, v)` of the reduced problem `K_r v = λ̃ v` (`\eqref{eq:null_space_free_EVP}`). -/
+`(λ̃, v)` of the reduced problem `K_r v = λ̃ v` (Eq. (3.6)). -/
 theorem gevp_pos_eigenpair_iff_reduced_eigenpair
     {q : ι → Fin 3 → ℝ} (hq : NonParallelAllOnes q)
     {M : Matrix (Fin 3 × ι) (Fin 3 × ι) ℂ} (hM : M.PosDef) (lam : ℂ) :
     (lam ≠ 0 ∧ ∃ U : Fin 3 × ι → ℂ, U ≠ 0 ∧ stiffnessMatrix q *ᵥ U = lam • (M *ᵥ U)) ↔
       (∃ v : Fin 2 × ι → ℂ, v ≠ 0 ∧ reducedStiffnessMatrix q M *ᵥ v = lam • v) := by
-  obtain ⟨_, _, _, hK_decomp, hrange_Ur⟩ := thm_null_space_free_basis hq
+  obtain ⟨_, _, _, hK_decomp, _, hrange_Ur⟩ := thm_null_space_free_basis hq
   have hUr_orth := transverseBasis_conjTranspose_mul_self hq
   have hQr_sqrt_inv := reducedCurlDiagSqrt_mul_invSqrt hq
   have hQr_inv_sqrt := reducedCurlDiagInvSqrt_mul_sqrt hq
@@ -721,8 +800,9 @@ theorem gevp_pos_eigenpair_iff_reduced_eigenpair
   have hM_det : IsUnit M.det := (Matrix.isUnit_iff_isUnit_det M).mp hM_unit
   constructor
   · rintro ⟨hlam, U, hU, heig⟩
-    have hdiv : (discreteGrad q)ᴴ *ᵥ (M *ᵥ U) = 0 :=
-      thm_discrete_divergence_free q M U lam hlam heig
+    have hdiv : (discreteGrad q)ᴴ *ᵥ (M *ᵥ U) = 0 := by
+      rw [← discreteDiv_eq_conjTranspose_discreteGrad q]
+      exact thm_discrete_divergence_free q M U lam hlam heig
     obtain ⟨w, hw⟩ := (hrange_Ur (M *ᵥ U)).mpr hdiv
     let v : Fin 2 × ι → ℂ := reducedCurlDiagInvSqrt q *ᵥ w
     have hMU_eq : M *ᵥ U = transverseBasis q *ᵥ (reducedCurlDiagSqrt q *ᵥ v) := by
@@ -852,5 +932,35 @@ theorem gevp_pos_eigenpair_iff_reduced_eigenpair
             rw [hMU]
 
 end NullSpaceFreeSpectrum
+
+/-! ### Non-Vacuity and Non-Collapse Witnesses -/
+
+/-- Non-vacuity and non-collapse witness on two distinct 3D wave vectors (`ι = Fin 2`),
+establishing `NonParallelAllOnes`, Theorem 3.2, and nonzero evaluations of `longitudinalBasis`,
+`transverseBasis1`, and `transverseBasis2`. -/
+theorem witness_nullSpaceFree_nondegenerate :
+    let q : Fin 2 → Fin 3 → ℝ := ![ ![1, 0, 0], ![0, 1, 0] ]
+    NonParallelAllOnes q ∧
+      ((fullOrthonormalBasis q)ᴴ * fullOrthonormalBasis q = 1 ∧
+        fullOrthonormalBasis q * (fullOrthonormalBasis q)ᴴ = 1 ∧
+        (reducedCurlDiag q).PosDef ∧
+        stiffnessMatrix q = transverseBasis q * reducedCurlDiag q * (transverseBasis q)ᴴ ∧
+        (∀ U : Fin 3 × Fin 2 → ℂ,
+          (∃ w : Fin 2 × Fin 2 → ℂ, transverseBasis q *ᵥ w = U) ↔
+            ∃ x : Fin 3 × Fin 2 → ℂ, stiffnessMatrix q *ᵥ x = U) ∧
+        ∀ U : Fin 3 × Fin 2 → ℂ,
+          (∃ w : Fin 2 × Fin 2 → ℂ, transverseBasis q *ᵥ w = U) ↔
+            (discreteGrad q)ᴴ *ᵥ U = 0) ∧
+      longitudinalBasis q (0, 0) 0 ≠ 0 ∧
+      transverseBasis1 q (1, 0) 0 ≠ 0 ∧
+      transverseBasis2 q (1, 0) 0 ≠ 0 := by
+  intro q
+  have hq : NonParallelAllOnes q := by
+    intro ξ h
+    fin_cases ξ <;> norm_num [q] at h
+  refine ⟨hq, thm_null_space_free_basis hq, ?_, ?_, ?_⟩
+  · simp [longitudinalBasis, normSq, q]
+  · simp [transverseBasis1, u1Denom, normSq, q]; norm_num
+  · simp [transverseBasis2, transverseDenom, normSq, q]; norm_num
 
 end Papers.arxiv_2609_06965

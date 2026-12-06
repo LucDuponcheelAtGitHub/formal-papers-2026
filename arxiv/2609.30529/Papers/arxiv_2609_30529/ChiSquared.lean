@@ -294,6 +294,7 @@ theorem hasPDF_sum_sq_two_gaussian {Ω : Type*} [MeasurableSpace Ω] {P : Measur
 /-! ## Case `n = 3` via Spherical Transformation -/
 
 /-- Spherical coordinate transformation `T(ρ, φ, θ) = (ρ cos θ sin φ, ρ sin θ sin φ, ρ cos φ)`. -/
+@[nolint defsWithUnderscore]
 def sphericalMap (ρ φ θ : ℝ) : ℝ × ℝ × ℝ :=
   (ρ * Real.cos θ * Real.sin φ, ρ * Real.sin θ * Real.sin φ, ρ * Real.cos φ)
 
@@ -313,6 +314,7 @@ theorem sphericalMap_norm_sq (ρ φ θ : ℝ) :
       Real.cos φ ^ 2) by ring, Real.cos_sq_add_sin_sq, one_mul, Real.sin_sq_add_cos_sq, mul_one]
 
 /-- Explicit Fréchet derivative of `fun q : ℝ × ℝ × ℝ ↦ sphericalMap q.1 q.2.1 q.2.2`. -/
+@[nolint defsWithUnderscore]
 def sphericalFDeriv (ρ φ θ : ℝ) : ℝ × ℝ × ℝ →L[ℝ] ℝ × ℝ × ℝ :=
   { toFun := fun v ↦ (Real.cos θ * Real.sin φ * v.1 + ρ * Real.cos θ * Real.cos φ * v.2.1 -
         ρ * Real.sin θ * Real.sin φ * v.2.2, Real.sin θ * Real.sin φ * v.1 +

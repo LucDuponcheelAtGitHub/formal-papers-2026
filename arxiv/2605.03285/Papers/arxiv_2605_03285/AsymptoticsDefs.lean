@@ -404,14 +404,16 @@ theorem l2SurveyNorm_def [MeasurableSpace Ω] (P : Measure Ω)
     l2SurveyNorm P X Z S f f₀ =
       Real.sqrt (∫ ω, (f (X ω) (Z ω) - f₀ (X ω) (Z ω)) ^ 2 ∂(sampledMeasure P S)) := rfl
 
-/-- Assumption `(SA1)` (`main.tex:1698`): finite second moments $\mathbb{E}[Y(t)^2] < \infty$
-for $t \in \{0, 1\}$. -/
-@[expose] def HasSecondMoments [MeasurableSpace Ω] (P : Measure Ω) (Y : Bool → Ω → ℝ) : Prop :=
-  MemLp (Y false) 2 P ∧ MemLp (Y true) 2 P
+/-- Assumption `(SA1)` (`main.tex:1698`): finite second moment $\mathbb{E}[Y^2] < \infty$
+of the realized outcome $Y = T Y(1) + (1 - T) Y(0)$. -/
+@[expose] def HasSecondMoments [MeasurableSpace Ω] (P : Measure Ω) (T : Ω → Bool)
+    (Y : Bool → Ω → ℝ) : Prop :=
+  MemLp (realizedOutcome T Y) 2 P
 
 /-- Definitional equality for `HasSecondMoments`. -/
-theorem hasSecondMoments_def [MeasurableSpace Ω] (P : Measure Ω) (Y : Bool → Ω → ℝ) :
-    HasSecondMoments P Y ↔ MemLp (Y false) 2 P ∧ MemLp (Y true) 2 P := Iff.rfl
+theorem hasSecondMoments_def [MeasurableSpace Ω] (P : Measure Ω) (T : Ω → Bool)
+    (Y : Bool → Ω → ℝ) :
+    HasSecondMoments P T Y ↔ MemLp (realizedOutcome T Y) 2 P := Iff.rfl
 
 /-- Assumption `(SA2)` (`main.tex:1701-1706`): $n^{1/4}$-rate convergence in probability in
 $L^2(P_{S=1})$ for $\widehat{m}_t - m_{t,0}$, $\widehat{e} - e_0$, and
@@ -423,13 +425,11 @@ and boundedness $|\widehat{\pi}_A(j \mid \cdot)| \le C_\pi$. -/
     {K : ℕ} (mHat : ℕ → Fin K → Ω → Bool → 𝒳 → 𝒵 → ℝ)
     (eHat : ℕ → Fin K → Ω → 𝒳 → 𝒵 → ℝ)
     (πAHat : ℕ → Fin K → Ω → 𝒜 → 𝒳 → 𝒵 → ℝ) (j : 𝒜) : Prop :=
-  (∃ δ C_π C_m : ℝ, 0 < δ ∧ 0 ≤ C_π ∧ 0 ≤ C_m ∧
+  (∃ δ C_π : ℝ, 0 < δ ∧ 0 ≤ C_π ∧
     (∀ n k t, Measurable (fun p : Ω × 𝒳 × 𝒵 ↦ mHat n k p.1 t p.2.1 p.2.2)) ∧
     (∀ n k, Measurable (fun p : Ω × 𝒳 × 𝒵 ↦ eHat n k p.1 p.2.1 p.2.2)) ∧
     (∀ n k, Measurable (fun p : Ω × 𝒳 × 𝒵 ↦ πAHat n k p.1 j p.2.1 p.2.2)) ∧
     (∀ n k ω t, MemLp (fun ω' ↦ mHat n k ω t (X ω') (Z ω')) 2 (sampledMeasure P S)) ∧
-    (∀ n k ω t, ∀ᵐ ω' ∂(sampledMeasure P S),
-      |mHat n k ω t (X ω') (Z ω') - m₀ t (X ω') (Z ω')| ≤ C_m) ∧
     (∀ n k ω, ∀ᵐ ω' ∂(sampledMeasure P S),
       δ ≤ eHat n k ω (X ω') (Z ω') ∧ eHat n k ω (X ω') (Z ω') ≤ 1 - δ) ∧
     (∀ n k ω, ∀ᵐ ω' ∂(sampledMeasure P S), |πAHat n k ω j (X ω') (Z ω')| ≤ C_π)) ∧

@@ -64,9 +64,11 @@ All definitions and theorems are proved under standard Lean axioms.
 In the concluding paragraph of Section 5 (`arXiv:2605.15147`, lines 641–651), the real parameter
 $m_0(r, b)$ can be strictly less than $1$ under the stated assumptions $r \ge 3$ and
 $b \ge 2 e \ln r$ (for instance at $r = 3, b = 7$; see `largeInterval_unrounded_counterexample` in
-`LambertZeroSum.lean`), and need not be an integer. Replacing the unrounded condition $m \le m_0$
-by $1 \le m \le \lceil m_0(r, b) \rceil$ yields the sharp valid statement proved in
-`lt_pow_of_forall_not_hasMonoBalancedSchur_le_ceil`,
+`LambertZeroSum.lean`), and even when $m_0 > 1$ is non-integral, the Theorem 1.1 bound
+$(2m + 1)^r (r!)^{1/m} < b^r$ can fail for all $1 \le m \le m_0$ (for instance at $r = 20, b = 22$;
+see `largeInterval_unrounded_bound_counterexample` in `LambertZeroSum.lean`). Replacing the
+unrounded condition $m \le m_0$ by $1 \le m \le \lceil m_0(r, b) \rceil$ yields the sharp valid
+statement proved in `lt_pow_of_forall_not_hasMonoBalancedSchur_le_ceil`,
 `exists_monoBalancedSchur_le_ceil_of_pow_le`, and `exists_monoBalancedSchur_pow_le_ceil`.
 -/
 

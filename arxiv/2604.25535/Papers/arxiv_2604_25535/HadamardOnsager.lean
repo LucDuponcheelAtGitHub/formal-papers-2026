@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walid Hachem, "The SK model with a sparse
    variance profile: free energy and AMP-based magnetization estimation at high temperature",
-   arXiv:2604.25535 (v1), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
+   arXiv:2604.25535 (v2), https://arxiv.org/abs/2604.25535. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 Direct proof under standard Lean axioms of the fourth-moment Hadamard-square fluctuation bound
 $\sup_{i \in [n]} \mathbb{E}[((W \odot W - t S) q(z^l))_i^4] \to 0$ (cited as Lemma 21 of
 Hachem, *Stochastic Process. Appl.* **170** (2024), Paper No. 104276 in the proof of
-`\eqref{ons}` in `arXiv:2604.25535v1`), together with the resulting $L^2$ Onsager second-order
+Equation (26) in `arXiv:2604.25535v2`), together with the resulting $L^2$ Onsager second-order
 error estimate for polynomial AMP iterates.
 
 ## Main declarations
@@ -35,8 +35,8 @@ error estimate for polynomial AMP iterates.
 ## Source correspondence
 
 - Walid Hachem, *The SK model with a sparse variance profile: free energy and AMP-based
-  magnetization estimation at high temperature*, `arXiv:2604.25535v1`, Section 2.2, Proof of
-  Lemma 17 (`\label{z-x}`, `\eqref{ons}`, `article.tex`, lines 1837--1845).
+  magnetization estimation at high temperature*, `arXiv:2604.25535v2`, Section 2.3, Proof of
+  Lemma 17 (Equation (26), `arxiv.tex`, lines 1941--1955).
 - Walid Hachem, *Approximate message passing for sparse matrices with application to the
   equilibria of large ecological Lotka--Volterra systems*, *Stochastic Process. Appl.* **170**
   (2024), Paper No. 104276, Lemma 21 (proved here directly under standard Lean axioms).

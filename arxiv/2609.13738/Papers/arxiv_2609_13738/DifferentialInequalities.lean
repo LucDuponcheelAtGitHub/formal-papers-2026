@@ -27,20 +27,20 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 /-!
 # Transformed Equations, Bochner Identity, and `lem:L(wueta)` (`arXiv:2609.13738` v1)
 
-This module formalizes Section 2 (`\ref{sec:2}`) of Liang–Zhang (`arXiv:2609.13738` v1, `CC BY 4.0`)
+This module formalizes Section 2 (`sec:2`) of Liang–Zhang (`arXiv:2609.13738` v1, `CC BY 4.0`)
 up to Lemma `lem:L(wueta)`:
 
-1. `Papers.«arxiv-2609.13738».hessNorm`: the Hilbert–Schmidt norm `‖D²v(x)‖_HS`.
-2. `Papers.«arxiv-2609.13738».driftVec` and `ellipticOp`: the drift field `H_α` (`defin-H`) and
+1. `Papers.arxiv_2609_13738.hessNorm`: the Hilbert–Schmidt norm `‖D²v(x)‖_HS`.
+2. `Papers.arxiv_2609_13738.driftVec` and `ellipticOp`: the drift field `H_α` (`defin-H`) and
    linear elliptic operator `L_α(z) = -Δz + ⟪H_α, ∇z⟫` (`Lalpha-2`).
-3. `Papers.«arxiv-2609.13738».laplacian_norm_sq_gradient_eq`: Bochner identity
+3. `Papers.arxiv_2609_13738.laplacian_norm_sq_gradient_eq`: Bochner identity
    `Δ (‖∇v‖²) = 2 ⟪∇(Δv), ∇v⟫ + 2 ‖D²v‖_HS²`.
-4. `Papers.«arxiv-2609.13738».neg_laplacian_transformed_eq` (`v-w`) and
+4. `Papers.arxiv_2609_13738.neg_laplacian_transformed_eq` (`v-w`) and
    `neg_laplacian_w_eq` (`eq_w`).
-5. `Papers.«arxiv-2609.13738».lem_L_wueta`: general differential inequality (`lem:L(wueta)`).
+5. `Papers.arxiv_2609_13738.lem_L_wueta`: general differential inequality (`lem:L(wueta)`).
 
 The orthogonal-frame differential inequality `lem:e1` lives in
-`Papers/arxiv-2609.13738/OrthogonalFrameIneq.lean`.
+`Papers/arxiv_2609_13738/OrthogonalFrameIneq.lean`.
 -/
 
 public section
@@ -55,19 +55,22 @@ namespace Papers.arxiv_2609_13738
 section Definitions
 
 /-- Hilbert–Schmidt norm `‖D²v(x)‖_HS = (∑_{i,j} (v_{ij}(x))²)^{1/2}`. -/
-@[expose] def hessNorm {N : ℕ} (v : EuclideanSpace ℝ (Fin N) → ℝ)
+@[expose]
+def hessNorm {N : ℕ} (v : EuclideanSpace ℝ (Fin N) → ℝ)
     (x : EuclideanSpace ℝ (Fin N)) : ℝ :=
   (fderiv ℝ (∇ v) x).hilbertSchmidtNorm
 
 /-- Drift vector field `H_α` from `(defin-H)` (TeX line 559):
 `H_α = (q M |f'| ^ q / f' * w ^ ((q - 2) / 2) - 2 f'' / f' + 2 α f' / f) ∇v`. -/
-@[expose] def driftVec {N : ℕ} (M q α : ℝ) (f : ℝ → ℝ) (v : EuclideanSpace ℝ (Fin N) → ℝ)
+@[expose]
+def driftVec {N : ℕ} (M q α : ℝ) (f : ℝ → ℝ) (v : EuclideanSpace ℝ (Fin N) → ℝ)
     (x : EuclideanSpace ℝ (Fin N)) : EuclideanSpace ℝ (Fin N) :=
   (q * M * |deriv f (v x)| ^ q / deriv f (v x) * (‖∇ v x‖ ^ 2) ^ ((q - 2) / 2) -
     2 * deriv (deriv f) (v x) / deriv f (v x) + 2 * α * deriv f (v x) / f (v x)) • ∇ v x
 
 /-- Linear differential operator `L_H(z) = -Δz + ⟪H, ∇z⟫` (`Lalpha-2`). -/
-@[expose] def ellipticOp {N : ℕ} (H : EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N))
+@[expose]
+def ellipticOp {N : ℕ} (H : EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N))
     (z : EuclideanSpace ℝ (Fin N) → ℝ) (x : EuclideanSpace ℝ (Fin N)) : ℝ :=
   -Δ z x + ⟪H x, ∇ z x⟫_ℝ
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leyi Cui, Shrey Tiwari, Rohan Padhye,
-   "DateSAT: A Framework for Solving Date and Period Constraints", arXiv:2605.25180,
+   "DateSAT: A Framework for Solving Date and Period Constraints", arXiv:2605.25180v1,
    https://arxiv.org/abs/2605.25180. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -1270,5 +1270,229 @@ theorem desugarConstraint_equisat {α : Type*} (C : Constraint α) :
     simp only [evalSharpConstraint_and, Bool.and_eq_true] at hval
     obtain ⟨_, _, hev⟩ := hfwd E' hcl.1 hval.1 hcl.2
     exact ⟨E' ∘ Sum.inl, by rw [hev, hval.2]⟩
+
+private def VarsIn {α : Type*} (I B D : List α) (sc : SharpConstraint (α ⊕ ℕ)) : Prop :=
+  (∀ x, Sum.inl x ∈ sc.intVars → x ∈ I) ∧
+  (∀ k, Sum.inr k ∉ sc.intVars) ∧
+  (∀ y, Sum.inl y ∈ sc.boolVars → y ∈ B) ∧
+  (∀ k, Sum.inr k ∉ sc.boolVars) ∧
+  (∀ z, Sum.inl z ∈ sc.dateVars → z ∈ D)
+
+private lemma varsIn_and {α : Type*} {I B D : List α} {s₁ s₂ : SharpConstraint (α ⊕ ℕ)}
+    (h₁ : VarsIn I B D s₁) (h₂ : VarsIn I B D s₂) : VarsIn I B D (.and s₁ s₂) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro x hx
+    simp only [SharpConstraint.intVars_and, List.mem_append] at hx
+    exact hx.elim (h₁.1 x) (h₂.1 x)
+  · intro k hk
+    simp only [SharpConstraint.intVars_and, List.mem_append] at hk
+    exact hk.elim (h₁.2.1 k) (h₂.2.1 k)
+  · intro y hy
+    simp only [SharpConstraint.boolVars_and, List.mem_append] at hy
+    exact hy.elim (h₁.2.2.1 y) (h₂.2.2.1 y)
+  · intro k hk
+    simp only [SharpConstraint.boolVars_and, List.mem_append] at hk
+    exact hk.elim (h₁.2.2.2.1 k) (h₂.2.2.2.1 k)
+  · intro z hz
+    simp only [SharpConstraint.dateVars_and, List.mem_append] at hz
+    exact hz.elim (h₁.2.2.2.2 z) (h₂.2.2.2.2 z)
+
+private lemma varsIn_desugarCmpInt {α : Type*} {I B D : List α} (op : CmpOp)
+    {e₁ e₂ : SharpIntExpr (α ⊕ ℕ)}
+    (h₁ : (∀ x, Sum.inl x ∈ e₁.intVars → x ∈ I) ∧ (∀ k, Sum.inr k ∉ e₁.intVars) ∧
+      (∀ z, Sum.inl z ∈ e₁.dateVars → z ∈ D))
+    (h₂ : (∀ x, Sum.inl x ∈ e₂.intVars → x ∈ I) ∧ (∀ k, Sum.inr k ∉ e₂.intVars) ∧
+      (∀ z, Sum.inl z ∈ e₂.dateVars → z ∈ D)) :
+    VarsIn I B D (desugarCmpInt op e₁ e₂) := by
+  cases op with
+  | lt | gt | eq | ne =>
+    simp only [desugarCmpInt, VarsIn, SharpConstraint.intVars_cmpInt,
+      SharpConstraint.boolVars_cmpInt, SharpConstraint.dateVars_cmpInt,
+      SharpConstraint.intVars_not, SharpConstraint.boolVars_not, SharpConstraint.dateVars_not,
+      List.mem_append, List.not_mem_nil, not_false_eq_true, false_implies, implies_true, true_and]
+    refine ⟨fun x hx ↦ by first | exact hx.elim (h₁.1 x) (h₂.1 x) | exact hx.elim (h₂.1 x) (h₁.1 x),
+      fun k hk ↦ by
+        first | exact hk.elim (h₁.2.1 k) (h₂.2.1 k) | exact hk.elim (h₂.2.1 k) (h₁.2.1 k),
+      fun z hz ↦ by
+        first | exact hz.elim (h₁.2.2 z) (h₂.2.2 z) | exact hz.elim (h₂.2.2 z) (h₁.2.2 z)⟩
+  | le =>
+    simp only [desugarCmpInt, VarsIn, SharpConstraint.intVars_cmpInt,
+      SharpConstraint.boolVars_cmpInt, SharpConstraint.dateVars_cmpInt, SharpConstraint.intVars_or,
+      SharpConstraint.boolVars_or, SharpConstraint.dateVars_or, List.mem_append, List.not_mem_nil,
+      or_self, not_false_eq_true, false_implies, implies_true, true_and]
+    exact ⟨fun x hx ↦ hx.elim (h₁.1 x) (h₂.1 x), fun k hk ↦ hk.elim (h₁.2.1 k) (h₂.2.1 k),
+      fun z hz ↦ hz.elim (h₁.2.2 z) (h₂.2.2 z)⟩
+  | ge =>
+    simp only [desugarCmpInt, VarsIn, SharpConstraint.intVars_cmpInt,
+      SharpConstraint.boolVars_cmpInt, SharpConstraint.dateVars_cmpInt, SharpConstraint.intVars_or,
+      SharpConstraint.boolVars_or, SharpConstraint.dateVars_or, List.mem_append, List.not_mem_nil,
+      or_self, not_false_eq_true, false_implies, implies_true, true_and]
+    exact ⟨fun x hx ↦ hx.elim (fun h ↦ h.elim (h₂.1 x) (h₁.1 x)) (fun h ↦ h.elim (h₁.1 x) (h₂.1 x)),
+      fun k hk ↦ hk.elim (fun h ↦ h.elim (h₂.2.1 k) (h₁.2.1 k))
+        (fun h ↦ h.elim (h₁.2.1 k) (h₂.2.1 k)),
+      fun z hz ↦ hz.elim (fun h ↦ h.elim (h₂.2.2 z) (h₁.2.2 z))
+        (fun h ↦ h.elim (h₁.2.2 z) (h₂.2.2 z))⟩
+
+private lemma varsIn_desugarCmpDate {α : Type*} {I B D : List α} (op : CmpOp)
+    {d₁ d₂ : SharpDateExpr (α ⊕ ℕ)}
+    (h₁ : ∀ z, Sum.inl z ∈ d₁.dateVars → z ∈ D) (h₂ : ∀ z, Sum.inl z ∈ d₂.dateVars → z ∈ D) :
+    VarsIn I B D (desugarCmpDate op d₁ d₂) := by
+  cases op with
+  | lt | gt | eq | ne =>
+    simp only [desugarCmpDate, VarsIn, SharpConstraint.intVars_cmpDate,
+      SharpConstraint.boolVars_cmpDate, SharpConstraint.dateVars_cmpDate,
+      SharpConstraint.intVars_not, SharpConstraint.boolVars_not, SharpConstraint.dateVars_not,
+      List.mem_append, List.not_mem_nil, not_false_eq_true, false_implies, implies_true, true_and]
+    exact fun z hz ↦ by first | exact hz.elim (h₁ z) (h₂ z) | exact hz.elim (h₂ z) (h₁ z)
+  | le | ge =>
+    simp only [desugarCmpDate, VarsIn, SharpConstraint.intVars_cmpDate,
+      SharpConstraint.boolVars_cmpDate, SharpConstraint.dateVars_cmpDate,
+      SharpConstraint.intVars_or, SharpConstraint.boolVars_or, SharpConstraint.dateVars_or,
+      List.mem_append, List.not_mem_nil, or_self, not_false_eq_true, false_implies, implies_true,
+      true_and]
+    exact fun z hz ↦ by
+      first | exact hz.elim (h₁ z) (h₂ z)
+            | exact hz.elim (fun h ↦ h.elim (h₂ z) (h₁ z)) (fun h ↦ h.elim (h₁ z) (h₂ z))
+
+mutual
+
+private lemma varsIn_desugarDate {α : Type*} {I B D : List α} (st : DesugarState α)
+    (d : DateExpr α) (hst : VarsIn I B D st.side)
+    (hi : ∀ x ∈ d.intVars, x ∈ I) (hd : ∀ z ∈ d.dateVars, z ∈ D) :
+    VarsIn I B D (desugarDate st d).2.side ∧
+      (∀ z, Sum.inl z ∈ (desugarDate st d).1.dateVars → z ∈ D) := by
+  cases d with
+  | var x =>
+    refine ⟨hst, fun z hz ↦ ?_⟩
+    simp only [desugarDate, SharpDateExpr.dateVars_var, List.mem_singleton, Sum.inl.injEq] at hz
+    rw [hz]; exact hd x (List.mem_singleton_self x)
+  | mkDate y m d =>
+    simp only [DateExpr.intVars_mkDate, List.mem_append] at hi
+    simp only [DateExpr.dateVars_mkDate, List.mem_append] at hd
+    have hy := varsIn_desugarInt st y hst
+      (fun x hx ↦ hi x (Or.inl (Or.inl hx))) (fun z hz ↦ hd z (Or.inl (Or.inl hz)))
+    have hm := varsIn_desugarInt (desugarInt st y).2 m hy.1
+      (fun x hx ↦ hi x (Or.inl (Or.inr hx))) (fun z hz ↦ hd z (Or.inl (Or.inr hz)))
+    have hdd := varsIn_desugarInt (desugarInt (desugarInt st y).2 m).2 d hm.1
+      (fun x hx ↦ hi x (Or.inr hx)) (fun z hz ↦ hd z (Or.inr hz))
+    dsimp only [desugarDate]
+    refine ⟨varsIn_and hdd.1 (varsIn_and ?_ (varsIn_and ?_ ?_)), fun _ h ↦ by simp at h⟩
+    · exact varsIn_desugarCmpInt .eq ⟨by simp, by simp, by simp⟩ hy.2
+    · exact varsIn_desugarCmpInt .eq ⟨by simp, by simp, by simp⟩ hm.2
+    · exact varsIn_desugarCmpInt .eq ⟨by simp, by simp, by simp⟩ hdd.2
+  | addPeriod d p | subPeriod d p =>
+    exact varsIn_desugarDate st d hst hi hd
+
+private lemma varsIn_desugarInt {α : Type*} {I B D : List α} (st : DesugarState α)
+    (e : IntExpr α) (hst : VarsIn I B D st.side)
+    (hi : ∀ x ∈ e.intVars, x ∈ I) (hd : ∀ z ∈ e.dateVars, z ∈ D) :
+    VarsIn I B D (desugarInt st e).2.side ∧
+      (∀ x, Sum.inl x ∈ (desugarInt st e).1.intVars → x ∈ I) ∧
+      (∀ k, Sum.inr k ∉ (desugarInt st e).1.intVars) ∧
+      (∀ z, Sum.inl z ∈ (desugarInt st e).1.dateVars → z ∈ D) := by
+  cases e with
+  | lit _ =>
+    exact ⟨hst, fun _ h ↦ by simp [desugarInt] at h, fun _ h ↦ by simp [desugarInt] at h,
+      fun _ h ↦ by simp [desugarInt] at h⟩
+  | var x =>
+    refine ⟨hst, fun y hy ↦ ?_, by simp [desugarInt], by simp [desugarInt]⟩
+    simp only [desugarInt, SharpIntExpr.intVars_var, List.mem_singleton, Sum.inl.injEq] at hy
+    rw [hy]; exact hi x (List.mem_singleton_self x)
+  | add e₁ e₂ | sub e₁ e₂ =>
+    simp only [IntExpr.intVars_add, IntExpr.intVars_sub, List.mem_append] at hi
+    simp only [IntExpr.dateVars_add, IntExpr.dateVars_sub, List.mem_append] at hd
+    have h₁ := varsIn_desugarInt st e₁ hst (fun x hx ↦ hi x (Or.inl hx))
+      (fun z hz ↦ hd z (Or.inl hz))
+    have h₂ := varsIn_desugarInt (desugarInt st e₁).2 e₂ h₁.1 (fun x hx ↦ hi x (Or.inr hx))
+      (fun z hz ↦ hd z (Or.inr hz))
+    refine ⟨h₂.1, fun x hx ↦ ?_, fun k hk ↦ ?_, fun z hz ↦ ?_⟩
+    · simp only [desugarInt, SharpIntExpr.intVars_add, SharpIntExpr.intVars_sub,
+        List.mem_append] at hx
+      exact hx.elim (h₁.2.1 x) (h₂.2.1 x)
+    · simp only [desugarInt, SharpIntExpr.intVars_add, SharpIntExpr.intVars_sub,
+        List.mem_append] at hk
+      exact hk.elim (h₁.2.2.1 k) (h₂.2.2.1 k)
+    · simp only [desugarInt, SharpIntExpr.dateVars_add, SharpIntExpr.dateVars_sub,
+        List.mem_append] at hz
+      exact hz.elim (h₁.2.2.2 z) (h₂.2.2.2 z)
+  | neg e | mulLeft _ e | mulRight e _ =>
+    exact varsIn_desugarInt st e hst hi hd
+  | field d f =>
+    have h₁ := varsIn_desugarDate st d hst hi hd
+    exact ⟨h₁.1, by simp [desugarInt], by simp [desugarInt],
+      fun z hz ↦ h₁.2 z (by simpa [desugarInt] using hz)⟩
+
+end
+
+private lemma varsIn_desugarConstrAux {α : Type*} {I B D : List α} (st : DesugarState α)
+    (c : Constraint α) (hst : VarsIn I B D st.side)
+    (hi : ∀ x ∈ c.intVars, x ∈ I) (hb : ∀ y ∈ c.boolVars, y ∈ B)
+    (hd : ∀ z ∈ c.dateVars, z ∈ D) :
+    VarsIn I B D (desugarConstrAux st c).2.side ∧
+      VarsIn I B D (desugarConstrAux st c).1 := by
+  induction c generalizing st with
+  | tt | ff => exact ⟨hst, by simp [desugarConstrAux, VarsIn]⟩
+  | var x =>
+    refine ⟨hst, by simp [desugarConstrAux], by simp [desugarConstrAux], fun y hy ↦ ?_,
+      by simp [desugarConstrAux], by simp [desugarConstrAux]⟩
+    simp only [desugarConstrAux, SharpConstraint.boolVars_var, List.mem_singleton,
+      Sum.inl.injEq] at hy
+    rw [hy]; exact hb x (List.mem_singleton_self x)
+  | not c ih =>
+    have hc := ih st hst hi hb hd
+    exact ⟨hc.1, hc.2⟩
+  | and c₁ c₂ ih₁ ih₂ | or c₁ c₂ ih₁ ih₂ | imp c₁ c₂ ih₁ ih₂
+  | beq c₁ c₂ ih₁ ih₂ | bne c₁ c₂ ih₁ ih₂ =>
+    simp only [Constraint.intVars_and, Constraint.intVars_or, Constraint.intVars_imp,
+      Constraint.intVars_beq, Constraint.intVars_bne, List.mem_append] at hi
+    simp only [Constraint.boolVars_and, Constraint.boolVars_or, Constraint.boolVars_imp,
+      Constraint.boolVars_beq, Constraint.boolVars_bne, List.mem_append] at hb
+    simp only [Constraint.dateVars_and, Constraint.dateVars_or, Constraint.dateVars_imp,
+      Constraint.dateVars_beq, Constraint.dateVars_bne, List.mem_append] at hd
+    have h₁ := ih₁ st hst (fun x h ↦ hi x (Or.inl h)) (fun y h ↦ hb y (Or.inl h))
+      (fun z h ↦ hd z (Or.inl h))
+    have h₂ := ih₂ (desugarConstrAux st c₁).2 h₁.1 (fun x h ↦ hi x (Or.inr h))
+      (fun y h ↦ hb y (Or.inr h)) (fun z h ↦ hd z (Or.inr h))
+    refine ⟨h₂.1, ?_⟩
+    exact ⟨fun x hx ↦ (List.mem_append.mp hx).elim (h₁.2.1 x) (h₂.2.1 x),
+      fun k hk ↦ (List.mem_append.mp hk).elim (h₁.2.2.1 k) (h₂.2.2.1 k),
+      fun y hy ↦ (List.mem_append.mp hy).elim (h₁.2.2.2.1 y) (h₂.2.2.2.1 y),
+      fun k hk ↦ (List.mem_append.mp hk).elim (h₁.2.2.2.2.1 k) (h₂.2.2.2.2.1 k),
+      fun z hz ↦ (List.mem_append.mp hz).elim (h₁.2.2.2.2.2 z) (h₂.2.2.2.2.2 z)⟩
+  | cmpInt op e₁ e₂ =>
+    simp only [Constraint.intVars_cmpInt, List.mem_append] at hi
+    simp only [Constraint.dateVars_cmpInt, List.mem_append] at hd
+    have h₁ := varsIn_desugarInt st e₁ hst (fun x h ↦ hi x (Or.inl h))
+      (fun z h ↦ hd z (Or.inl h))
+    have h₂ := varsIn_desugarInt (desugarInt st e₁).2 e₂ h₁.1 (fun x h ↦ hi x (Or.inr h))
+      (fun z h ↦ hd z (Or.inr h))
+    exact ⟨h₂.1, varsIn_desugarCmpInt op h₁.2 h₂.2⟩
+  | cmpDate op d₁ d₂ =>
+    simp only [Constraint.intVars_cmpDate, List.mem_append] at hi
+    simp only [Constraint.dateVars_cmpDate, List.mem_append] at hd
+    have h₁ := varsIn_desugarDate st d₁ hst (fun x h ↦ hi x (Or.inl h))
+      (fun z h ↦ hd z (Or.inl h))
+    have h₂ := varsIn_desugarDate (desugarDate st d₁).2 d₂ h₁.1 (fun x h ↦ hi x (Or.inr h))
+      (fun z h ↦ hd z (Or.inr h))
+    exact ⟨h₂.1, varsIn_desugarCmpDate op h₁.2 h₂.2⟩
+
+/-- Desugaring preserves sort-consistency of variable identifiers. -/
+theorem desugarConstraint_sortConsistent {α : Type*} (C : Constraint α)
+    (hsort : C.SortConsistent) : (desugarConstraint C).SortConsistent := by
+  have h0 : VarsIn C.intVars C.boolVars C.dateVars (SharpConstraint.tt : SharpConstraint (α ⊕ ℕ)) :=
+    by simp [VarsIn]
+  have h := varsIn_desugarConstrAux ⟨0, .tt⟩ C h0 (fun _ hx ↦ hx) (fun _ hy ↦ hy) (fun _ hz ↦ hz)
+  have hall := varsIn_and h.1 h.2
+  change VarsIn C.intVars C.boolVars C.dateVars (desugarConstraint C) at hall
+  refine ⟨fun x hx ↦ ⟨?_, ?_⟩, fun y hy hz ↦ ?_⟩
+  · cases x with
+    | inl a => intro hb; exact (hsort.1 a (hall.1 a hx)).1 (hall.2.2.1 a hb)
+    | inr k => exact (hall.2.1 k hx).elim
+  · cases x with
+    | inl a => intro hd; exact (hsort.1 a (hall.1 a hx)).2 (hall.2.2.2.2 a hd)
+    | inr k => exact (hall.2.1 k hx).elim
+  · cases y with
+    | inl a => exact hsort.2 a (hall.2.2.1 a hy) (hall.2.2.2.2 a hz)
+    | inr k => exact (hall.2.2.2.1 k hy).elim
 
 end Papers.arxiv_2605_25180

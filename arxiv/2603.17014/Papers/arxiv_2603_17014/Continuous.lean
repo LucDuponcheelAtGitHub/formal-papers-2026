@@ -36,7 +36,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Continuous Forward Wave IBVP and Energy Estimates
 
 Continuous energy identities and stability bounds for the damped 1D second-order wave IBVP
-(`arXiv:2603.17014`, Section 2.1).
+(`arXiv:2603.17014v1`, Section 2.1).
 
 ## Main declarations
 
@@ -50,17 +50,17 @@ Continuous energy identities and stability bounds for the damped 1D second-order
 
 ## Source correspondence
 
-* Section 2.1 (`\label{sec:main}`, `\label{contwaveeq}`, `\label{initcond}`, `\label{contenergy}`,
-  `\label{wavebcs}`, `\label{constantscond}`, `\label{eq:BT}`): `IsAdmissibleBC`, `IsContWaveEq`,
+* Section 2.1 (Eqs. (2)–(7), `template.tex:259-308`): `IsAdmissibleBC`, `IsContWaveEq`,
   `HasContBCs`, `HasContICs`, `contEnergy`, `contBTL`, `contBTR`, `contBT`.
-* Theorem 1 (`\label{theo:continuous_stability}`, `\label{contestimate_no_source}`,
-  `\label{eq:energy_equation_stability}`): `cont_energy_deriv_eq`, `cont_energy_conservation`.
-* Corollary 1 (`\label{contcorollary}`, `\label{contestimate_source}`):
+* Theorem 1 (Eqs. (8)–(9), `template.tex:310-328`): `cont_energy_deriv_eq`,
+  `cont_energy_conservation`.
+* Corollary 1 (Eq. (11), `template.tex:331-338`):
   `cont_energy_damped_bound_sharp`, `cont_energy_damped_bound`.
-* Theorem 2 (`\label{contestimate}`): `cont_sqrt_energy_bound_of_rate`, `cont_sqrt_energy_bound`.
+* Theorem 2 (Eq. (12), `template.tex:341-348`): `cont_sqrt_energy_bound_of_rate`,
+  `cont_sqrt_energy_bound`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -72,10 +72,13 @@ open scoped InnerProductSpace Interval ContDiff
 /-! ### Section 1: $L^2([x_L, x_R])$ inner product, norm, and Mathlib $L^2$ bridge -/
 
 /-- Continuous $L^2([x_L, x_R])$ inner product `∫ x in x_L..x_R, f x * g x`. -/
+@[expose, nolint defsWithUnderscore]
 def contInner (xL xR : ℝ) (f g : ℝ → ℝ) : ℝ := ∫ x in xL..xR, f x * g x
 /-- Squared $L^2([x_L, x_R])$ norm `‖f‖^2 = (f, f)_{[x_L, x_R]}`. -/
+@[expose, nolint defsWithUnderscore]
 def contNormSq (xL xR : ℝ) (f : ℝ → ℝ) : ℝ := contInner xL xR f f
 /-- Continuous $L^2([x_L, x_R])$ norm `‖f‖ = √(‖f‖^2)`. -/
+@[expose, nolint defsWithUnderscore]
 def contNorm (xL xR : ℝ) (f : ℝ → ℝ) : ℝ := Real.sqrt (contNormSq xL xR f)
 theorem contInner_def (xL xR : ℝ) (f g : ℝ → ℝ) :
     contInner xL xR f g = ∫ x in xL..xR, f x * g x := rfl
@@ -121,56 +124,58 @@ theorem contNorm_eq_l2Norm {xL xR : ℝ} (hx : xL ≤ xR) {f : ℝ → ℝ}
 /-- Cauchy–Schwarz inequality for `contInner` and `contNorm`. -/
 theorem abs_contInner_le_contNorm_mul {xL xR : ℝ} (hx : xL ≤ xR) {f g : ℝ → ℝ}
     (hf : IntervalIntegrable (fun x ↦ f x * f x) volume xL xR)
-    (hg : IntervalIntegrable (fun x ↦ g x * g x) volume xL xR) :
+    (hg : IntervalIntegrable (fun x ↦ g x * g x) volume xL xR)
+    (hfg : IntervalIntegrable (fun x ↦ f x * g x) volume xL xR) :
     |contInner xL xR f g| ≤ contNorm xL xR f * contNorm xL xR g := by
-  by_cases hfg : IntervalIntegrable (fun x ↦ f x * g x) volume xL xR
-  · have hquad : ∀ t : ℝ, 0 ≤ contNormSq xL xR f + 2 * t * contInner xL xR f g +
-        t ^ 2 * contNormSq xL xR g := fun t ↦ by
-      have hnn := intervalIntegral.integral_nonneg (μ := volume) hx
-        fun x _ ↦ mul_self_nonneg (f x + t * g x)
-      rw [intervalIntegral.integral_congr (fun x _ ↦ show (f x + t * g x) * (f x + t * g x) =
-          f x * f x + 2 * t * (f x * g x) + t ^ 2 * (g x * g x) by ring),
-        intervalIntegral.integral_add (hf.add (hfg.const_mul (2 * t))) (hg.const_mul (t ^ 2)),
-        intervalIntegral.integral_add hf (hfg.const_mul (2 * t)),
-        intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hnn
-      simpa [contNormSq_def, contInner_def] using hnn
-    have hsq : contInner xL xR f g ^ 2 ≤ contNormSq xL xR f * contNormSq xL xR g := by
-      rcases eq_or_lt_of_le (contNormSq_nonneg hx g) with hg0 | hg_pos
-      · have hc0 : contInner xL xR f g = 0 := by
-          by_contra hc_ne; have ht := hquad (-(contNormSq xL xR f + 1) / (2 * contInner xL xR f g))
-          rw [← hg0, mul_zero, add_zero] at ht
-          linarith [show contNormSq xL xR f + 2 * (-(contNormSq xL xR f + 1) /
-              (2 * contInner xL xR f g)) * contInner xL xR f g = -1 by
-            field_simp [mul_ne_zero two_ne_zero hc_ne]; ring]
-        rw [hc0, zero_pow two_ne_zero, ← hg0, mul_zero]
-      · have hm := mul_le_mul_of_nonneg_left
-          (hquad (-contInner xL xR f g / contNormSq xL xR g)) hg_pos.le
-        linarith [show contNormSq xL xR g * (contNormSq xL xR f + 2 * (-contInner xL xR f g /
-            contNormSq xL xR g) * contInner xL xR f g + (-contInner xL xR f g /
-            contNormSq xL xR g) ^ 2 * contNormSq xL xR g) =
-            contNormSq xL xR f * contNormSq xL xR g - contInner xL xR f g ^ 2 by
-          field_simp [hg_pos.ne']; ring]
-    have hsqrt := Real.sqrt_le_sqrt hsq
-    rw [Real.sqrt_sq_eq_abs, Real.sqrt_mul (contNormSq_nonneg hx f)] at hsqrt
-    simpa [contNorm_def] using hsqrt
-  · rw [contInner_def, intervalIntegral.integral_undef hfg, abs_zero]
-    exact mul_nonneg (contNorm_nonneg xL xR f) (contNorm_nonneg xL xR g)
+  have hquad : ∀ t : ℝ, 0 ≤ contNormSq xL xR f + 2 * t * contInner xL xR f g +
+      t ^ 2 * contNormSq xL xR g := fun t ↦ by
+    have hnn := intervalIntegral.integral_nonneg (μ := volume) hx
+      fun x _ ↦ mul_self_nonneg (f x + t * g x)
+    rw [intervalIntegral.integral_congr (fun x _ ↦ show (f x + t * g x) * (f x + t * g x) =
+        f x * f x + 2 * t * (f x * g x) + t ^ 2 * (g x * g x) by ring),
+      intervalIntegral.integral_add (hf.add (hfg.const_mul (2 * t))) (hg.const_mul (t ^ 2)),
+      intervalIntegral.integral_add hf (hfg.const_mul (2 * t)),
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hnn
+    simpa [contNormSq_def, contInner_def] using hnn
+  have hsq : contInner xL xR f g ^ 2 ≤ contNormSq xL xR f * contNormSq xL xR g := by
+    rcases eq_or_lt_of_le (contNormSq_nonneg hx g) with hg0 | hg_pos
+    · have hc0 : contInner xL xR f g = 0 := by
+        by_contra hc_ne; have ht := hquad (-(contNormSq xL xR f + 1) / (2 * contInner xL xR f g))
+        rw [← hg0, mul_zero, add_zero] at ht
+        linarith [show contNormSq xL xR f + 2 * (-(contNormSq xL xR f + 1) /
+            (2 * contInner xL xR f g)) * contInner xL xR f g = -1 by
+          field_simp [mul_ne_zero two_ne_zero hc_ne]; ring]
+      rw [hc0, zero_pow two_ne_zero, ← hg0, mul_zero]
+    · have hm := mul_le_mul_of_nonneg_left
+        (hquad (-contInner xL xR f g / contNormSq xL xR g)) hg_pos.le
+      linarith [show contNormSq xL xR g * (contNormSq xL xR f + 2 * (-contInner xL xR f g /
+          contNormSq xL xR g) * contInner xL xR f g + (-contInner xL xR f g /
+          contNormSq xL xR g) ^ 2 * contNormSq xL xR g) =
+          contNormSq xL xR f * contNormSq xL xR g - contInner xL xR f g ^ 2 by
+        field_simp [hg_pos.ne']; ring]
+  have hsqrt := Real.sqrt_le_sqrt hsq
+  rw [Real.sqrt_sq_eq_abs, Real.sqrt_mul (contNormSq_nonneg hx f)] at hsqrt
+  simpa [contNorm_def] using hsqrt
 /-- Cauchy–Schwarz inequality for continuous functions on `[x_L, x_R]`. -/
 theorem abs_contInner_le_contNorm_mul_of_continuousOn {xL xR : ℝ} (hx : xL ≤ xR) {f g : ℝ → ℝ}
     (hf : ContinuousOn f (Set.Icc xL xR)) (hg : ContinuousOn g (Set.Icc xL xR)) :
     |contInner xL xR f g| ≤ contNorm xL xR f * contNorm xL xR g :=
   abs_contInner_le_contNorm_mul hx ((hf.mul hf).intervalIntegrable_of_Icc hx)
-    ((hg.mul hg).intervalIntegrable_of_Icc hx)
+    ((hg.mul hg).intervalIntegrable_of_Icc hx) ((hf.mul hg).intervalIntegrable_of_Icc hx)
 
 /-! ### Section 2: Partial derivatives, Clairaut symmetry, and IBVP predicates -/
 
 /-- First partial time derivative `∂_t u(x, t)`. -/
+@[expose, nolint defsWithUnderscore]
 def dt (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ := deriv (fun s ↦ u x s) t
 /-- First partial spatial derivative `∂_x u(x, t)`. -/
+@[expose, nolint defsWithUnderscore]
 def dx (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ := deriv (fun y ↦ u y t) x
 /-- Second partial time derivative `∂_{tt} u(x, t)`. -/
+@[expose, nolint defsWithUnderscore]
 def dtt (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ := deriv (fun s ↦ dt u x s) t
 /-- Second partial spatial derivative `∂_{xx} u(x, t)`. -/
+@[expose, nolint defsWithUnderscore]
 def dxx (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ := deriv (fun y ↦ dx u y t) x
 theorem dt_def (u : ℝ → ℝ → ℝ) (x t : ℝ) : dt u x t = deriv (fun s ↦ u x s) t := rfl
 theorem dx_def (u : ℝ → ℝ → ℝ) (x t : ℝ) : dx u x t = deriv (fun y ↦ u y t) x := rfl
@@ -274,29 +279,37 @@ theorem dt_dx_eq_dx_dt {u : ℝ → ℝ → ℝ} {x t : ℝ} (h : ContDiffAt ℝ
   let d := cd2 h; rw [dt_def, d.dxt.deriv, dx_def, d.dtx.deriv]
   exact h.isSymmSndFDerivAt (by simp) (0, 1) (1, 0)
 /-- Admissibility conditions on the linear boundary parameters `(α_L, β_L, α_R, β_R)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsAdmissibleBC (αL βL αR βR : ℝ) : Prop :=
   αL ^ 2 + βL ^ 2 ≠ 0 ∧ αR ^ 2 + βR ^ 2 ≠ 0 ∧ αL * βL ≤ 0 ∧ 0 ≤ αR * βR
 /-- Predicate stating that `u` satisfies the continuous damped wave PDE on `[x_L, x_R] × [0, T]`. -/
+@[expose, nolint defsWithUnderscore]
 def IsContWaveEq (xL xR T : ℝ) (c σ : ℝ → ℝ) (S u : ℝ → ℝ → ℝ) : Prop :=
   ∀ x ∈ Set.Icc xL xR, ∀ t ∈ Set.Icc 0 T,
     dtt u x t + (σ x) ^ 2 * dt u x t = (c x) ^ 2 * dxx u x t + S x t
 /-- Predicate stating that `u` satisfies the linear boundary conditions on `[0, T]`. -/
+@[expose, nolint defsWithUnderscore]
 def HasContBCs (xL xR T αL βL αR βR : ℝ) (bL bR : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
   ∀ t ∈ Set.Icc 0 T,
     αL * dx u xL t + βL * dt u xL t = bL t ∧ αR * dx u xR t + βR * dt u xR t = bR t
 /-- Predicate stating that `u` satisfies the initial displacement and velocity conditions. -/
+@[expose, nolint defsWithUnderscore]
 def HasContICs (xL xR : ℝ) (f g : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
   ∀ x ∈ Set.Icc xL xR, u x 0 = f x ∧ dt u x 0 = g x
 /-- Continuous mechanical energy `E(t)` of the wave field on `[x_L, x_R]`. -/
+@[expose, nolint defsWithUnderscore]
 def contEnergy (xL xR : ℝ) (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   1 / 2 * (contNormSq xL xR (fun x ↦ (c x)⁻¹ * dt u x t) + contNormSq xL xR (fun x ↦ dx u x t))
 /-- Left boundary dissipation term `BT_L(t)`. -/
+@[expose, nolint defsWithUnderscore]
 def contBTL (αL βL xL : ℝ) (u : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   if αL = 0 then 0 else -(βL / αL) * dt u xL t ^ 2
 /-- Right boundary dissipation term `BT_R(t)`. -/
+@[expose, nolint defsWithUnderscore]
 def contBTR (αR βR xR : ℝ) (u : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   if αR = 0 then 0 else (βR / αR) * dt u xR t ^ 2
 /-- Total boundary dissipation term `BT(t) = BT_L(t) + BT_R(t)`. -/
+@[expose, nolint defsWithUnderscore]
 def contBT (αL βL αR βR xL xR : ℝ) (u : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   contBTL αL βL xL u t + contBTR αR βR xR u t
 theorem IsAdmissibleBC_def (αL βL αR βR : ℝ) : IsAdmissibleBC αL βL αR βR =

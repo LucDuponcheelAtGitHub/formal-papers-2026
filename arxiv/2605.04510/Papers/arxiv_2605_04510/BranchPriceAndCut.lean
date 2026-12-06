@@ -20,14 +20,13 @@ import Mathlib.Tactic.NormNum
 /-!
 # Full Two-Sided Branch-and-Price-and-Cut Algorithm and Exact Convergence
 
-Formalizes the combined column-and-cut non-cycling progress measure (Algorithm
-`\label{alg:branch-and-price-and-cut}`, Step 1), dual-aware maximum-variance branching rule
-selection (`branchRuleDualScore`, `IsMaxDualVarRule`), warm-started branch-and-price-and-cut nodes
-(`BpcNode`, `posDualCuts`, `filterCrewCols`, `filterFireCols`), the full Algorithm 2 loop
-(`branchPriceAndCutWithCuts`, `branchPriceAndCut`, `branchPriceAndCutSteps`) built directly over
-`step1CGAndCuts` and `fireDemandHeuristicWithCuts`, exact optimality and finite node-count
-convergence (`branchPriceAndCutWithCuts_optimal_and_finite`, `branchPriceAndCut_optimal_and_finite`,
-Theorem `\label{thm:validity of branch-and-price-and-cut}`), and a fractional-root benchmark
+Formalizes the combined column-and-cut non-cycling progress measure (Algorithm 2, Step 1),
+dual-aware maximum-variance branching rule selection (`branchRuleDualScore`, `IsMaxDualVarRule`),
+warm-started branch-and-price-and-cut nodes (`BpcNode`, `posDualCuts`, `filterCrewCols`,
+`filterFireCols`), the full Algorithm 2 loop (`branchPriceAndCutWithCuts`, `branchPriceAndCut`,
+`branchPriceAndCutSteps`) built directly over `step1CGAndCuts` and `fireDemandHeuristicWithCuts`,
+exact optimality and finite node-count convergence (`branchPriceAndCutWithCuts_optimal_and_finite`,
+`branchPriceAndCut_optimal_and_finite`, Theorem 3), and a fractional-root benchmark
 (`exists_nonlinear_fractional_root_benchmark`, `arXiv:2605.04510v1`, Sections 5.2–5.5,
 Appendix B.10 (EC.2.10)) under standard Lean axioms.
 
@@ -52,11 +51,9 @@ Appendix B.10 (EC.2.10)) under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Section 5.5 (Algorithm 2 `\label{alg:branch-and-price-and-cut}`, Theorem
-`\label{thm:validity of branch-and-price-and-cut}`) and Appendix B.10 (EC.2.10, `Proof of Theorem
-\ref{thm:validity of branch-and-price-and-cut}`) together with the nonlinear-cost branching
-discussion (`main.tex:651, 730`) of `main.tex`
-(`arXiv:2605.04510v1`).
+Corresponds to Section 5.5 (Algorithm 2, Theorem 3) and Appendix B.10 (EC.2.10, Proof of
+Theorem 3) together with the nonlinear-cost branching discussion (`main.tex:651, 730`) of
+`main.tex` (`arXiv:2605.04510v1`).
 
 ## Formalization notes
 
@@ -196,23 +193,23 @@ noncomputable def filterFireCols {T J : ℕ} {G : Type*}
   simp only [filterFireCols, mem_filter]
 
 /-- Branch-and-price-and-cut search-tree node carrying branching constraints `B`, warm-started
-admissible route/plan pools `(P_init, Q_init)`, and warm-started active cuts `U_init ⊆ U_pool`. -/
+admissible route/plan pools `(pInit, qInit)`, and warm-started active cuts `uInit ⊆ U_pool`. -/
 structure BpcNode {T J : ℕ} {G : Type*} (crews : Fin J → CrewSpec T G)
     (fires : G → FireSpec T J) (U_pool : Finset (RobustCut G J)) where
   /-- Ancestor branching constraints active at this node. -/
   B : List (BranchConstraint G T J)
   /-- Warm-start admissible crew route pools. -/
-  P_init : ∀ j : Fin J, Finset (CrewRoute (crews j))
+  pInit : ∀ j : Fin J, Finset (CrewRoute (crews j))
   /-- Warm-start admissible fire suppression plan pools. -/
-  Q_init : ∀ g : G, Finset (FirePlan (fires g))
+  qInit : ∀ g : G, Finset (FirePlan (fires g))
   /-- Warm-start active cut subset. -/
-  U_init : Finset (RobustCut G J)
-  /-- Admissibility of `P_init` under `B`. -/
-  P_adm : ∀ j, ∀ p ∈ P_init j, crewBranchAdmissible crews B j p
-  /-- Admissibility of `Q_init` under `B` and global cap `J`. -/
-  Q_adm : ∀ g, ∀ q ∈ Q_init g, fireBranchCapAdmissible fires B (fun _ _ ↦ J) g q
+  uInit : Finset (RobustCut G J)
+  /-- Admissibility of `pInit` under `B`. -/
+  P_adm : ∀ j, ∀ p ∈ pInit j, crewBranchAdmissible crews B j p
+  /-- Admissibility of `qInit` under `B` and global cap `J`. -/
+  Q_adm : ∀ g, ∀ q ∈ qInit g, fireBranchCapAdmissible fires B (fun _ _ ↦ J) g q
   /-- Containment of warm-start cuts in `U_pool`. -/
-  U_sub : U_init ⊆ U_pool
+  U_sub : uInit ⊆ U_pool
 
 section BpcPriv
 variable {T J : ℕ} {G : Type*} (crews : Fin J → CrewSpec T G) (fires : G → FireSpec T J)
@@ -319,12 +316,12 @@ private theorem bpcOptHeur_spec [Fintype G] [DecidableEq G]
 private noncomputable def mkChildNode [Fintype G]
     {U_pool : Finset (RobustCut G J)} (node : BpcNode crews fires U_pool)
     (sol : Step1CutSol crews fires node.B (fun _ _ ↦ J) U_pool
-      node.U_init node.P_init node.Q_init)
+      node.uInit node.pInit node.qInit)
     (c : BranchConstraint G T J) : BpcNode crews fires U_pool where
   B := c :: node.B
-  P_init := filterCrewCols crews (c :: node.B) sol.P'
-  Q_init := filterFireCols fires (c :: node.B) sol.Q'
-  U_init := posDualCuts sol.U sol.α
+  pInit := filterCrewCols crews (c :: node.B) sol.P'
+  qInit := filterFireCols fires (c :: node.B) sol.Q'
+  uInit := posDualCuts sol.U sol.α
   P_adm _ _ hp := (mem_filterCrewCols.mp hp).2
   Q_adm _ _ hq := (mem_filterFireCols.mp hq).2
   U_sub _ hu := sol.U_sub (mem_posDualCuts.mp hu).1
@@ -337,8 +334,8 @@ private noncomputable def bpcLoop [Fintype G] [DecidableEq G]
   | _ + 1, [], inc, n => (inc, n)
   | fuel + 1, node :: rest, inc, n => by
     classical
-    exact match step1CGAndCuts crews fires node.B (fun _ _ ↦ J) U_pool node.U_init
-        node.P_init node.Q_init node.U_sub node.P_adm node.Q_adm with
+    exact match step1CGAndCuts crews fires node.B (fun _ _ ↦ J) U_pool node.uInit
+        node.pInit node.qInit node.U_sub node.P_adm node.Q_adm with
     | none => bpcLoop U_pool ε hε useH heurSteps fuel rest inc (n + 1)
     | some sol =>
       have hLP := ((isCappedNodeCutLPFeasible_def _ _ _ _ _ _ _).mp sol.primal_feas).1
@@ -371,9 +368,9 @@ noncomputable def branchPriceAndCutWithCuts {T J : ℕ} {G : Type*} [Fintype G] 
     Option (PrimalSolution crews fires) × ℕ :=
   let root : BpcNode crews fires U_pool :=
     { B := []
-      P_init := fun _ ↦ ∅
-      Q_init := fun _ ↦ ∅
-      U_init := ∅
+      pInit := fun _ ↦ ∅
+      qInit := fun _ ↦ ∅
+      uInit := ∅
       P_adm := fun _ _ h ↦ by cases h
       Q_adm := fun _ _ h ↦ by cases h
       U_sub := empty_subset _ }
@@ -445,10 +442,10 @@ theorem branchPriceAndCutWithCuts_optimal_and_finite
         have hqR : qp rest + 1 ≤ qp (node :: rest) := by
           have := h1p node.B; simp only [qp, queuePot, List.map_cons, List.sum_cons]; omega
         have hS1 := step1CGAndCuts_none_iff crews fires node.B (fun _ _ ↦ J) U_pool
-          node.U_init node.P_init node.Q_init node.U_sub node.P_adm node.Q_adm
+          node.uInit node.pInit node.qInit node.U_sub node.P_adm node.Q_adm
         dsimp only [bpcLoop]
         rcases hStep1 : step1CGAndCuts crews fires node.B (fun _ _ ↦ J) U_pool
-            node.U_init node.P_init node.Q_init node.U_sub node.P_adm node.Q_adm with _ | sol
+            node.uInit node.pInit node.qInit node.U_sub node.P_adm node.Q_adm with _ | sol
         · dsimp only
           exact hStep rest inc hqR (fun _ h ↦ h) hi (fun a ha ↦ ⟨a, ha, le_rfl⟩)
             fun z y hIP hs ↦ absurd ⟨z, y, isCappedNodeCutLPFeasible_uncapped_of_IP crews fires
@@ -500,9 +497,9 @@ theorem branchPriceAndCutWithCuts_optimal_and_finite
                 List.forall_mem_cons.mpr ⟨hRc, hsB⟩⟩
   let root : BpcNode crews fires U_pool :=
     { B := []
-      P_init := fun _ ↦ ∅
-      Q_init := fun _ ↦ ∅
-      U_init := ∅
+      pInit := fun _ ↦ ∅
+      qInit := fun _ ↦ ∅
+      uInit := ∅
       P_adm := fun _ _ h ↦ by cases h
       Q_adm := fun _ _ h ↦ by cases h
       U_sub := empty_subset _ }

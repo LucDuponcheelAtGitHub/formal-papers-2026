@@ -11,10 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2602_08435.DescribingFunction
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Dead-Zone Nonlinearity and Describing Function
@@ -41,7 +42,7 @@ axioms.
 
 ## Source correspondence
 
-* Section II.1 (`\label{FX_of_dead_zone}`, Fig. 2 `\label{fig:y2xd}`):
+* Section II.1 (Eqs. (5)–(6), Fig. 2):
   `deadZoneNonlinearity`, `phiKernel`, `deadZoneDF`, `describingFunction_deadZoneNonlinearity`,
   `hasDerivAt_deadZoneDF`, `hasDerivAt_deadZoneDF_self`, `strictMonoOn_deadZoneDF`,
   `continuous_deadZoneDF`, `tendsto_deadZoneDF_atTop`.

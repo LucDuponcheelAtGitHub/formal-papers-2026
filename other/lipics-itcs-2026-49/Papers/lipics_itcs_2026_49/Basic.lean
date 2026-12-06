@@ -732,4 +732,10 @@ theorem antiCanonicalTableau_content_injective {σ τ : YoungDiagram} {n : ℕ}
       omega
     rw [hσ0, hτ0]
 
+attribute [nolint defsWithUnderscore]
+  Bitableau.IsStandard Bitableau.instDecidableEq Bitableau.instFintype Bitableau.left
+  Bitableau.right IsMultihomogeneous Tableau.IsConjSemistandard Tableau.content Tableau.entrySum
+  Tableau.equivFinFun Tableau.instDecidableEq Tableau.instFintype Tableau.row antiCanonicalTableau
+  bideterminant canonicalTableau monomialMultidegree partitionLexLe partitionLexLt rowLenCode
+
 end Papers.lipics_itcs_2026_49

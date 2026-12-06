@@ -17,7 +17,7 @@ public import Papers.arxiv_2609_22528.NagyStability
 
 Formalizes all concrete $\ell^2(\mathbb{N})$ examples and separation remarks in Section 3
 of Jyoti, Ruchi, and Lalit Kumar Vashisht, *Nagy and Pollard-Hilding-Type Stability of
-Hilbert-Schmidt Frames* (`arXiv:2609.22528`), under standard Lean axioms (`propext`,
+Hilbert-Schmidt Frames* (`arXiv:2609.22528v2`), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -41,9 +41,9 @@ Hilbert-Schmidt Frames* (`arXiv:2609.22528`), under standard Lean axioms (`prope
 
 ## Source correspondence
 
-From `LalitKV.tex` (`arXiv:2609.22528`), Section 3 (`\label{seci}`):
+From `LalitKV.tex` (`arXiv:2609.22528v2`), Section 3:
 
-- Example 3.3 (`\label{exnew}`, lines 293–346): `exBasisHSFrame`,
+- Example 3.3 (lines 293–346): `exBasisHSFrame`,
   `isParsevalHSFrame_exBasisHSFrame`, `exPerturbedHSFamily`, `adjoint_exBasisHSFrame_apply`,
   `adjoint_exPerturbedHSFamily_apply`, `adjoint_exBasisHSFrame_self`,
   `adjoint_exPerturbedHSFamily_self`, `exPerturbedHSFamily_satisfies_nagy`,
@@ -118,7 +118,8 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 
 /-- The canonical rank-one Hilbert–Schmidt operator family on $\ell^2(\mathbb{N})$ given by
 `G_i(x) = ⟪e_i, x⟫_𝕜 • (e_i ⊗ e_i)`. -/
-@[expose] noncomputable def exBasisHSFrame (i : ℕ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def exBasisHSFrame (i : ℕ) :
     lp (fun _ : ℕ ↦ 𝕜) 2 →L[𝕜]
       TauCeti.HilbertSchmidtOp 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2) (lp (fun _ : ℕ ↦ 𝕜) 2) :=
   (innerSL 𝕜 (lp.single 2 i (1 : 𝕜))).smulRight
@@ -166,7 +167,8 @@ theorem isHSFrameWithBounds_exBasisHSFrame :
 
 /-- The perturbed operator family
 `H_i(x) = √2 ⟪e_i, x⟫_𝕜 (e_i ⊗ e_i) + ⟪e_i, x⟫_𝕜 (e_{i+1} ⊗ e_i)` on $\ell^2(\mathbb{N})$. -/
-@[expose] noncomputable def exPerturbedHSFamily (i : ℕ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def exPerturbedHSFamily (i : ℕ) :
     lp (fun _ : ℕ ↦ 𝕜) 2 →L[𝕜]
       TauCeti.HilbertSchmidtOp 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2) (lp (fun _ : ℕ ↦ 𝕜) 2) :=
   (innerSL 𝕜 (lp.single 2 i (1 : 𝕜))).smulRight

@@ -205,6 +205,20 @@ theorem embedOutputFunctor_obj_oneZone_tensor (z : Z) (A : C) :
       (oneZoneEmbedding (OutputZone Z) C (some z)).obj A ⊗
         (oneZoneEmbedding (OutputZone Z) C (some z)).obj A := rfl
 
+@[simp]
+theorem embedOutputFunctor_map_ofCarrierHom {Γ Δ : Arch Z C} (f : carrier Γ ⟶ carrier Δ) :
+    (embedOutputFunctor Z C).map (ofCarrierHom f) =
+      ofCarrierHom (eqToHom (carrier_embedOutputObj Z C Γ) ≫ f ≫
+        eqToHom (carrier_embedOutputObj Z C Δ).symm) := by
+  apply ArchHom.sound
+  refine ⟨Iso.refl (⊤_ C), ?_⟩
+  change Limits.prod.map (𝟙 (⊤_ C)) (𝟙 (carrier (embedOutputObj Γ))) ≫
+      (Limits.prod.snd ≫ eqToHom (carrier_embedOutputObj Z C Γ) ≫ f ≫
+        eqToHom (carrier_embedOutputObj Z C Δ).symm) =
+    Limits.prod.map (𝟙 (⊤_ C)) (eqToHom (carrier_embedOutputObj Z C Γ)) ≫
+      (Limits.prod.snd ≫ f) ≫ eqToHom (carrier_embedOutputObj Z C Δ).symm
+  rw [Limits.prod.map_snd_assoc, Category.id_comp, Category.assoc, Limits.prod.map_snd_assoc]
+
 end OutputFunctor
 
 /-! ### Formula and context interpretation (`def:formula-semantics`, `def:semantic-interface`) -/
@@ -252,36 +266,36 @@ theorem evalCtx_cons (ρ : At → C) (z : Z) (A : TensorFormula At)
       (oneZoneEmbedding (OutputZone Z) C (some z)).obj (evalFormula ρ A) ⊗ evalCtx ρ Γ := rfl
 
 /-- (1) Readout block `r_{z,A} : J_z(⟦A⟧) ⟶ Out(A)` (`def:semantic-interface`). -/
-noncomputable def readoutBlock (ρ : At → C) (z : Z) (A : TensorFormula At) :
+@[expose] noncomputable def readoutBlock (ρ : At → C) (z : Z) (A : TensorFormula At) :
     (oneZoneEmbedding (OutputZone Z) C (some z)).obj (evalFormula ρ A) ⟶ outObj ρ A :=
   ofCarrierHom (𝟙 (evalFormula ρ A))
 
 /-- (2) Input block `ι_{z,A} : Out(A) ⟶ J_z(⟦A⟧)` (`def:semantic-interface`). -/
-noncomputable def inputBlock (ρ : At → C) (z : Z) (A : TensorFormula At) :
+@[expose] noncomputable def inputBlock (ρ : At → C) (z : Z) (A : TensorFormula At) :
     outObj ρ A ⟶ (oneZoneEmbedding (OutputZone Z) C (some z)).obj (evalFormula ρ A) :=
   ofCarrierHom (𝟙 (evalFormula ρ A))
 
 /-- (3) Tensor output block `τ_{A,B} : Out(A) ⊗ Out(B) ⟶ Out(A ⊗ B)`
 (`def:semantic-interface`). -/
-noncomputable def tensorOutBlock (ρ : At → C) (A B : TensorFormula At) :
+@[expose] noncomputable def tensorOutBlock (ρ : At → C) (A B : TensorFormula At) :
     outObj (Z := Z) ρ A ⊗ outObj (Z := Z) ρ B ⟶ outObj (Z := Z) ρ (.tensor A B) :=
   ofCarrierHom (𝟙 (evalFormula ρ A ⨯ evalFormula ρ B))
 
 /-- (4) Tensor decomposition block `μ_{z,A,B} : J_z(⟦A ⊗ B⟧) ⟶ J_z(⟦A⟧) ⊗ J_z(⟦B⟧)`
 (`def:semantic-interface`). -/
-noncomputable def tensorDecompBlock (ρ : At → C) (z : Z) (A B : TensorFormula At) :
+@[expose] noncomputable def tensorDecompBlock (ρ : At → C) (z : Z) (A B : TensorFormula At) :
     (oneZoneEmbedding (OutputZone Z) C (some z)).obj (evalFormula ρ (.tensor A B)) ⟶
       (oneZoneEmbedding (OutputZone Z) C (some z)).obj (evalFormula ρ A) ⊗
         (oneZoneEmbedding (OutputZone Z) C (some z)).obj (evalFormula ρ B) :=
   ofCarrierHom (𝟙 (evalFormula ρ A ⨯ evalFormula ρ B))
 
 /-- (5) Unit output block `η : ∅ ⟶ Out(I)` (`def:semantic-interface`). -/
-noncomputable def unitOutBlock (ρ : At → C) :
+@[expose] noncomputable def unitOutBlock (ρ : At → C) :
     𝟙_ (Arch (OutputZone Z) C) ⟶ outObj (Z := Z) ρ .unit :=
   ofCarrierHom (𝟙 (⊤_ C))
 
 /-- (6) Unit discard block `ν_z : J_z(⟦I⟧) ⟶ ∅` (`def:semantic-interface`). -/
-noncomputable def unitDiscardBlock (ρ : At → C) (z : Z) :
+@[expose] noncomputable def unitDiscardBlock (ρ : At → C) (z : Z) :
     (oneZoneEmbedding (OutputZone Z) C (some z)).obj (evalFormula ρ .unit) ⟶
       𝟙_ (Arch (OutputZone Z) C) :=
   ofCarrierHom (𝟙 (⊤_ C))

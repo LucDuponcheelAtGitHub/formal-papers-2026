@@ -57,14 +57,14 @@ chromatic number at most `χ`, together with the resulting multicolor odd-cycle 
 
 ## Source correspondence
 
-- Section 2 (`\label{sect: proof-main-lem}`, lines 284–410 of
+- Section 2 (lines 284–410 of
   `IMPROVED_RAMSEY_BOUNDS_FOR_GENERALIZED_SCHUR_EQUATIONS.tex`):
   - Vertex weight definition (lines 311–316): `factorialLocalWeight`.
   - Total weight bound `w(V(G)) ≤ 1` (lines 319–398): `sum_factorialLocalWeight_le_one`.
-  - Lemma 2.1 (`\label{lem: main}`, lines 297–307): `card_le_of_isLocalEdgeColoring_factorial`,
+  - Lemma 2.1 (lines 297–307): `card_le_of_isLocalEdgeColoring_factorial`,
     `card_le_of_isLocalEdgeColoring_factorial_of_colorable`, and
     `natCard_le_of_isLocalEdgeColoring_factorial`.
-  - Remark 2.2 (`\label{rem: Ramsey-odd-cycle-improv}`, lines 282, 292–295, and 400–409):
+  - Remark 2.2 (lines 282, 292–295, and 400–409):
     `factorial_rpow_lt_pow_div`, `pow_mul_factorial_rpow_lt_pow_mul_pow_div`,
     `card_le_of_cycleGraph_free_edgeLabeling`, `edgeRamseyNumber_oddCycle_le`, and
     `edgeRamseyNumber_oddCycle_lt_pow_bound`.
@@ -85,6 +85,7 @@ section FactorialWeight
 /-- Sharpened factorial local vertex weight
 `(((χ : ℝ) ^ (C.colorDegree x)) * ((C.colorDegree x).factorial : ℝ) ^ (1 / (ℓ : ℝ)))⁻¹`
 assigned to a vertex `x` under an edge labeling `C`. -/
+@[nolint defsWithUnderscore]
 noncomputable def factorialLocalWeight {V K : Type*} {G : SimpleGraph V}
     (C : G.EdgeLabeling K) (ℓ χ : ℕ) (x : V) : ℝ :=
   (((χ : ℝ) ^ (C.colorDegree x)) * ((C.colorDegree x).factorial : ℝ) ^ (1 / (ℓ : ℝ)))⁻¹

@@ -11,13 +11,18 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2607_01260.BallEstimates
-public import Papers.arxiv_2607_01260.AtomicDecomposition
+public import Papers.arxiv_2607_01260.Defs
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+
+import Papers.arxiv_2607_01260.BallEstimates
+import Papers.arxiv_2607_01260.AtomicDecomposition
 
 import Mathlib.Analysis.MeanInequalitiesPow
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Basic.ENNReal.Holder
 import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
@@ -155,7 +160,7 @@ theorem eWeightedAmalgamNorm_indicator_shell_op_le_offDiag {E F F' : Type*}
       eWeightedAmalgamNorm μ (fun y ↦ w y ^ (1 - p'.toReal))
         (fun y ↦ v y ^ (1 - q'.toReal)) p' q' t ((A.ball l).indicator (fun _ ↦ (1 : ℝ≥0∞))) ≤
         C₂ * ENNReal.ofReal (A.base ^ ((l : ℝ) / q'.toReal)))
-    {T : (E → F) → (E → F')} {C₀ : ℝ≥0} (hdecay : HasAnisoKernelDecay A μ T C₀)
+    {T : (E → F) → (E → F')} {C₀ : ℝ≥0} (hdecay : HasAnisoKernelDecay A μ w v p q t T C₀)
     {α : ℝ} {j k : ℤ} (hjk : j ≤ k - (A.doublingStep : ℤ) - 1)
     {b : E → F} (hb : IsCentralBlock A μ w v α p q t j b)
     (hb_meas_op : AEStronglyMeasurable (T b) μ) :
@@ -167,6 +172,8 @@ theorem eWeightedAmalgamNorm_indicator_shell_op_le_offDiag {E F F' : Type*}
   dsimp only
   have hb_meas : AEStronglyMeasurable b μ :=
     aestronglyMeasurable_of_withDensity_pos hw hw_pos hb.1
+  have hb_amalg : MemWeightedAmalgam μ w v p q t b :=
+    ⟨hb.1, hb.2.2.trans_lt ENNReal.ofReal_lt_top⟩
   have hb_comp : HasCompactSupport b := hasCompactSupport_of_support_subset_ball hb.2.1
   let c_ker : ℝ := A.base ^ (-(A.doublingStep : ℤ)) * (1 - 1 / A.base) * A.base ^ (-1 : ℤ)
   have hc_ker_pos : 0 < c_ker :=
@@ -229,7 +236,7 @@ theorem eWeightedAmalgamNorm_indicator_shell_op_le_offDiag {E F F' : Type*}
       hw hv hw_pos hw_top hv_pos hv_top hp hp_top hq hq_top hball hball_pos hball_top
       ENNReal.coe_ne_top hAp (A.measurableSet_ball j) hb_meas
     calc ‖T b x‖ₑ ≤ (C₀ : ℝ≥0∞) * ∫⁻ y, ‖b y‖ₑ / ENNReal.ofReal (A.quasiNorm (x - y)) ∂μ :=
-          hdecay b hb_comp x (notMem_closure_support_of_mem_shell hb.2.1 hjk hx)
+          hdecay b hb_amalg hb_comp x (notMem_closure_support_of_mem_shell hb.2.1 hjk hx)
       _ ≤ (C₀ : ℝ≥0∞) * (ENNReal.ofReal c_ker⁻¹ * ENNReal.ofReal (A.base ^ (-k)) *
             ((C_w : ℝ≥0∞) * eWeightedAmalgamNorm μ w v p q t b * N'_j)) := by
           rw [hint_eq]; exact mul_le_mul_right (hint_bound.trans (mul_le_mul_right hholder _)) _
@@ -759,7 +766,7 @@ variable [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
       (fun y ↦ v y ^ (1 - q'.toReal)) p' q' t ((A.ball l).indicator (fun _ ↦ (1 : ℝ≥0∞))) ≤
       C₂ * ENNReal.ofReal (A.base ^ ((l : ℝ) / q'.toReal)))
   {T : (E → F) → (E → F')} {C₀ C_T : ℝ≥0}
-  (hdecay : HasAnisoKernelDecay A μ T C₀)
+  (hdecay : HasAnisoKernelDecay A μ w v p q t T C₀)
   (hbdd : IsAmalgamBounded μ w v p q t T C_T)
   (hsub : IsSublinearSeriesOp μ w v p q t T)
 
@@ -767,9 +774,9 @@ include hw hv hw_pos hw_top hv_pos hv_top hpq hqq hp hp_top hq hq_top hr0 hr hα
   ht hball hball_pos hball_top hw_ball_top hAp hnorm_ball hnorm_dual_ball hdecay hbdd hsub in
 /-- **Theorem 4.1 (`eAnisoHerzAmalgamNorm_op_le`)**: If `T` is a sublinear operator bounded on
 the weighted Wiener amalgam space `(L^p_w, L^q_v)_t(E)` and satisfying the off-support
-anisotropic kernel decay condition `HasAnisoKernelDecay A μ T C₀`, then for `1 < p, q < ∞`,
-`0 < r < ∞`, and `0 < α < 1 / q'`, `T` is bounded on `\dot{K}(L^p_w, L^q_v)_t(E)` in both
-exponent regimes `0 < r ≤ 1` and `1 < r < ∞`. -/
+anisotropic kernel decay condition `HasAnisoKernelDecay A μ w v p q t T C₀`, then for
+`1 < p, q < ∞`, `0 < r < ∞`, and `0 < α < 1 / q'`, `T` is bounded on
+`\dot{K}(L^p_w, L^q_v)_t(E)` in both exponent regimes `0 < r ≤ 1` and `1 < r < ∞`. -/
 theorem eAnisoHerzAmalgamNorm_op_le :
     ∃ C_op : ℝ≥0, ∀ g : E → F,
       MemAnisoHerzAmalgam A μ w v α p q r t g →
@@ -1068,7 +1075,7 @@ theorem exists_joint_witness_sublinear_boundedness :
         eWeightedAmalgamNorm volume (fun y ↦ w y ^ (1 - p'.toReal))
           (fun y ↦ v y ^ (1 - q'.toReal)) p' q' t ((A.ball l).indicator (fun _ ↦ (1 : ℝ≥0∞))) ≤
           C₂ * ENNReal.ofReal (A.base ^ ((l : ℝ) / q'.toReal))) ∧
-      HasAnisoKernelDecay A volume T C₀ ∧
+      HasAnisoKernelDecay A volume w v p q t T C₀ ∧
       IsAmalgamBounded volume w v p q t T C_T ∧
       IsSublinearSeriesOp volume w v p q t T ∧
       MemAnisoHerzAmalgam A volume w v α p q r t g ∧
@@ -1104,7 +1111,7 @@ theorem exists_joint_witness_sublinear_boundedness :
     by_cases hl : 0 ≤ l
     · have hsub0 : Metric.ball (0 : E₁) 1 ⊆ A.ball 0 := by rw [A.ball_zero, hell]
       have hhi := eWeightedAmalgamNorm_ofDiagonal_indicator_anisoBall_le_of_subset hlam
-        (p := 2) (q := 2) (by norm_num) ENNReal.coe_ne_top (by norm_num) ENNReal.coe_ne_top
+        (p := 2) (q := 2) (by norm_num) ENNReal.coe_ne_top (by norm_num)
         zero_lt_one hsub0 hl
       dsimp only at hhi
       refine hhi.trans (mul_le_mul_left ?_ _)
@@ -1266,7 +1273,7 @@ theorem exists_joint_witness_sublinear_boundedness :
               mul_le_mul_right (hshell_le.trans (hball_growth k.1)) _
           _ = (C_ball : ℝ≥0∞) * ENNReal.ofReal (A.base ^ (((k.1 - 0 : ℤ) : ℝ) * (3 / 4))) := by
               rw [htwo_real, mul_left_comm, ← ENNReal.ofReal_mul (Real.rpow_nonneg A.base_pos.le _),
-                ← Real.rpow_add A.base_pos]; congr 2; push_cast; ring
+                ← Real.rpow_add A.base_pos, sub_zero]; congr 3; ring
       calc (∑' k : ↑{k : ℤ | k ≤ 0}, ENNReal.ofReal (A.base ^ ((k.1 : ℝ) * (1 / 4))) *
             eWeightedAmalgamNorm volume w v 2 2 1 ((A.shell k.1).indicator g))
           ≤ (C_ball : ℝ≥0∞) *
@@ -1337,7 +1344,7 @@ theorem exists_joint_witness_sublinear_boundedness :
     rw [← ENNReal.rpow_add _ _ hb_pos measure_ball_lt_top.ne,
       show (1 / (2 : ℝ) + 1 / (2 : ℝ)) = 1 by ring, ENNReal.rpow_one, ENNReal.coe_one, one_mul]
     exact (volume.addHaar_ball_of_pos x zero_lt_one).le.trans (by simp)
-  · intro f _ x hx_not
+  · intro f _ _ x hx_not
     have hfx : f x = 0 := Function.notMem_support.mp fun hx ↦ hx_not (subset_closure hx)
     simp [T, hfx]
   · intro f hf

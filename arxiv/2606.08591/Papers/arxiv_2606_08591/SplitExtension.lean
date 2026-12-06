@@ -14,44 +14,47 @@ public import Mathlib.GroupTheory.Solvable
 public import Papers.arxiv_2606_08591.NormalCriteria
 
 import Mathlib.GroupTheory.PGroup
+import PaperLib.GroupTheory.FiniteSimpleGroup.OddOrder
 
 /-!
 # Classification of Normal Subgroups of a Coprime Split Extension
 
 This module formalizes the main theorem of Section 2 of Prashun Kumar, *On the normal subgroups of
-a split extension* (`arXiv:2606.08591`), classifying all normal subgroups of `G = N ⋊[φ] Q` when
+a split extension* (`arXiv:2606.08591v1`), classifying all normal subgroups of `G = N ⋊[φ] Q` when
 `N` and `Q` are finite groups of coprime order (`Nat.Coprime (Nat.card N) (Nat.card Q)`).
 
-All results in this module are proved strictly under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`), assuming `Group.IsSolvable N ∨ Group.IsSolvable Q` (which
-holds for all finite coprime pairs by the Feit-Thompson odd-order theorem and is satisfied
-directly in all downstream applications in Sections 3 and 4).
+`thm_normal_subgroup_of_split_extension` and `thm_normal_subgroup_of_split_extension_forward` hold
+for arbitrary finite coprime groups `N` and `Q`, discharging
+`Group.IsSolvable N ∨ Group.IsSolvable Q` via `PaperLib.GroupTheory.FiniteSimpleGroup.OddOrder`
+(Feit-Thompson odd-order theorem), while `thm_normal_subgroup_of_split_extension_of_solvable`
+provides the standard-Lean-axioms specialization used in Sections 3 and 4.
 
 ## Main declarations
 
-* `Papers.«arxiv-2606.08591».thm_normal_subgroup_of_split_extension_of_solvable`: classification of
-  normal subgroups of `N ⋊[φ] Q` under `Nat.Coprime (Nat.card N) (Nat.card Q)` and
-  `Group.IsSolvable N ∨ Group.IsSolvable Q`, under standard Lean axioms.
+* `Papers.«arxiv-2606.08591».thm_normal_subgroup_of_split_extension_of_solvable`: standard-Lean-
+  axioms classification of normal subgroups of `N ⋊[φ] Q` under
+  `Nat.Coprime (Nat.card N) (Nat.card Q)` and `Group.IsSolvable N ∨ Group.IsSolvable Q`.
 * `Papers.«arxiv-2606.08591».thm_normal_subgroup_of_split_extension`: classification of normal
   subgroups of `N ⋊[φ] Q` for arbitrary finite groups `N` and `Q` of coprime order.
 * `Papers.«arxiv-2606.08591».thm_normal_subgroup_of_split_extension_forward`: verbatim forward
-  trichotomy from `S.Normal` in which the second branch states `S ≤ (centralizerInQ φ).map inr`.
+  trichotomy from `S.Normal` for arbitrary finite coprime `N` and `Q`, in which the second branch
+  states `S ≤ (centralizerInQ φ).map inr`.
 * `Papers.«arxiv-2606.08591».nonvacuity_split_extension_all_three_branches`: concrete non-abelian
   coprime split extension `C_3 ⋊ C_4` simultaneously exhibiting nontrivial proper normal subgroups
   in all three branches of the classification.
 
 ## Source correspondence
 
-* Theorem 2.3 (`\label{normal_subgroup_of_a_split_extension}`, Main Result) →
-  `thm_normal_subgroup_of_split_extension_of_solvable`, `thm_normal_subgroup_of_split_extension`,
-  `thm_normal_subgroup_of_split_extension_forward`
+* Theorem 2.3 (`On_the_normal_subgroups_of_a_split_extension.tex:210-219`, Main Result) →
+  `thm_normal_subgroup_of_split_extension`, `thm_normal_subgroup_of_split_extension_forward`
+  (with standard-Lean-axioms specialization `thm_normal_subgroup_of_split_extension_of_solvable`)
 
 ## Formalization notes
 
-* In Theorem 2.3 (`\label{normal_subgroup_of_a_split_extension}`), the converse of branch `(ii)`
-  requires the subgroup `Q' ≤ C_Q(N)` to also be normal in `Q` when `C_Q(N)` is non-abelian (see
-  `counterexample_split_extension_centralizer_not_normal` in `NormalCriteria.lean` and
-  `README.md#formalization-notes`). Both equivalence theorems formalize branch `(ii)` as
+* In Theorem 2.3 (`On_the_normal_subgroups_of_a_split_extension.tex:215-218`), the converse of
+  branch `(ii)` requires the subgroup `Q' ≤ C_Q(N)` to also be normal in `Q` when `C_Q(N)` is
+  non-abelian (see `counterexample_split_extension_centralizer_not_normal` in `NormalCriteria.lean`
+  and `README.md#formalization-notes`). Both equivalence theorems formalize branch `(ii)` as
   `∃ Q' : Subgroup Q, S = Q'.map inr ∧ Q' ≤ centralizerInQ φ ∧ Q'.Normal`, avoiding any circular
   reference to `S.Normal`, while `thm_normal_subgroup_of_split_extension_forward` records the
   verbatim forward implication.
@@ -628,11 +631,19 @@ theorem thm_normal_subgroup_of_split_extension_of_solvable
     · exact (normal_map_inr_iff Q').mpr ⟨hQ'_cent, hQ'_norm⟩
     · exact cor_complete_conjugates hQ'_norm hN'_G htrans
 
-/-- Classification of normal subgroups of `N ⋊[φ] Q` for finite groups `N` and `Q` of coprime
-order (`Nat.Coprime (Nat.card N) (Nat.card Q)`) when at least one of `N` or `Q` is solvable. -/
+private lemma isSolvable_or_of_coprime
+    (hcop : Nat.Coprime (Nat.card N) (Nat.card Q)) :
+    Group.IsSolvable N ∨ Group.IsSolvable Q := by
+  by_cases h2N : 2 ∣ Nat.card N
+  · exact Or.inr (Group.isSolvable_of_not_two_dvd_natCard fun h2Q ↦
+      Nat.not_coprime_of_dvd_of_dvd (by decide) h2N h2Q hcop)
+  · exact Or.inl (Group.isSolvable_of_not_two_dvd_natCard h2N)
+
+/-- Classification of normal subgroups of `N ⋊[φ] Q` for arbitrary finite groups `N` and `Q` of
+coprime order (`Nat.Coprime (Nat.card N) (Nat.card Q)`), discharging solvability of at least one
+factor via the Feit-Thompson odd-order theorem (`Group.isSolvable_of_not_two_dvd_natCard`). -/
 theorem thm_normal_subgroup_of_split_extension
     (hcop : Nat.Coprime (Nat.card N) (Nat.card Q))
-    (hsolv : Group.IsSolvable N ∨ Group.IsSolvable Q)
     (S : Subgroup (N ⋊[φ] Q)) :
     S.Normal ↔
       (∃ N' : Subgroup N,
@@ -644,13 +655,13 @@ theorem thm_normal_subgroup_of_split_extension
         (N'.map (inl : N →* N ⋊[φ] Q)).Normal ∧
         ContainsTransversal N' (centralizerInN φ Q') ∧
         Q'.Normal) :=
-  thm_normal_subgroup_of_split_extension_of_solvable hcop hsolv S
+  thm_normal_subgroup_of_split_extension_of_solvable hcop (isSolvable_or_of_coprime hcop) S
 
-/-- Verbatim forward direction for normal subgroups of a coprime split extension `N ⋊[φ] Q`,
-in which the second branch states containment in `C_Q(N)`. -/
+/-- Verbatim forward direction for normal subgroups of a coprime split extension `N ⋊[φ] Q`
+(`Nat.Coprime (Nat.card N) (Nat.card Q)`), in which the second branch states containment in
+`C_Q(N)`. -/
 theorem thm_normal_subgroup_of_split_extension_forward
     (hcop : Nat.Coprime (Nat.card N) (Nat.card Q))
-    (hsolv : Group.IsSolvable N ∨ Group.IsSolvable Q)
     {S : Subgroup (N ⋊[φ] Q)} (hS : S.Normal) :
     (∃ N' : Subgroup N,
       S = N'.map (inl : N →* N ⋊[φ] Q) ∧ N'.Normal ∧ ∀ q : Q, ∀ n ∈ N', φ q n ∈ N') ∨
@@ -660,7 +671,7 @@ theorem thm_normal_subgroup_of_split_extension_forward
       (N'.map (inl : N →* N ⋊[φ] Q)).Normal ∧
       ContainsTransversal N' (centralizerInN φ Q') ∧
       Q'.Normal) := by
-  rcases (thm_normal_subgroup_of_split_extension hcop hsolv S).mp hS with
+  rcases (thm_normal_subgroup_of_split_extension hcop S).mp hS with
     h1 | ⟨Q', rfl, hc, -⟩ | h3
   · exact Or.inl h1
   · exact Or.inr (Or.inl (Subgroup.map_mono hc))
@@ -672,6 +683,7 @@ section NonVacuity
 
 /-- Concrete non-abelian coprime split extension `G = C_3 ⋊ C_4` of order `12` (`gcd(3, 4) = 1`)
 that simultaneously possesses nontrivial proper normal subgroups realizing all three branches of
+`thm_normal_subgroup_of_split_extension` and
 `thm_normal_subgroup_of_split_extension_of_solvable`. -/
 theorem nonvacuity_split_extension_all_three_branches :
     ∃ (hr : 2 ^ 4 ≡ 1 [MOD 3]),

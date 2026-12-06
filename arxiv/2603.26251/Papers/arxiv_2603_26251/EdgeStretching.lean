@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiangdong Ai, Yizhe Ji, Xiaopan Lian, Kun
    Yang, "Effect of edge-stretching on Steklov eigenvalues and sharp Steklov eigenvalue bounds
-   on leaf--boundary trees", arXiv:2603.26251, https://arxiv.org/abs/2603.26251. Original paper
+   on leaf--boundary trees", arXiv:2603.26251v2, https://arxiv.org/abs/2603.26251. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,9 +16,10 @@ import Mathlib.Combinatorics.SimpleGraph.Acyclic
 /-!
 # Edge Stretching, Steklov Monotonicity, Strict Decrease, and Degree-2 Contraction
 
-Formalizes Section 2.2 (`subsec:stretch`) of `arXiv:2603.26251`: path quadratic minimization
-(`lem:path`), `L`-stretching (`def:stretch`), Steklov monotonicity (`thm:stretch`), strict decrease
-for simple eigenvalues (`prop:strict`), and interior degree-two contraction on trees (`cor:deg2`).
+Formalizes Section 2.2 (`final2.tex:423-480`) of `arXiv:2603.26251v2`: path quadratic minimization
+(Lemma 2.4), `L`-stretching (Definition 1.1), Steklov monotonicity (Theorem 1.2), strict decrease
+for simple eigenvalues (Proposition 2.6), and interior degree-two contraction on trees
+(Corollary 1.3).
 ## Main declarations
 - `Papers.arxiv_2603_26251.pathLinearInterp`, `pathDirichletEnergy`,
   `pathDirichletEnergy_linearInterp`, `div_sq_le_pathDirichletEnergy`, `pathDirichletEnergy_eq_iff`
@@ -30,13 +31,13 @@ for simple eigenvalues (`prop:strict`), and interior degree-two contraction on t
   `steklovEigenvalue_stretchEdge_lt`
 - `Papers.arxiv_2603_26251.contractDegTwo`, `exists_neighborFinset_eq_pair_of_degree_eq_two`,
   `not_adj_of_isTree_neighborFinset_eq_pair`, `degree_contractDegTwo`,
-  `iso_stretchEdge_contractDegTwo`, `isTree_contractDegTwo`, `leafFinset_contractDegTwo`,
+  `isoStretchEdgeContractDegTwo`, `isTree_contractDegTwo`, `leafFinset_contractDegTwo`,
   `contractDegTwo_card_leafFinset`, `contractDegTwo_card_lt`, `contractDegTwo_maxDegree_le`,
   `steklovEigenvalue_le_contractDegTwo`, `exists_no_deg_two_le_steklovEigenvalue`
 ## Source correspondence
-- `\label{lem:path}` (`final2.tex:425-437`), `\label{def:stretch}` (`final2.tex:163-168, 208-210`),
-  `\label{thm:stretch}` (`final2.tex:216-222, 439-450`), `\label{prop:strict}`
-  (`final2.tex:460-476`), `\label{cor:deg2}` (`final2.tex:224-229, 478-480`).
+- Lemma 2.4 (`final2.tex:425-437`), Definition 1.1 (`final2.tex:163-168, 208-210`),
+  Theorem 1.2 and Eq. (5) (`final2.tex:216-222, 439-450`), Proposition 2.6 (`final2.tex:460-476`),
+  and Corollary 1.3 (`final2.tex:224-229, 478-480`).
 ## Formalization Notes
 None.
 -/
@@ -47,7 +48,8 @@ open scoped RealInnerProductSpace
 
 section PathMinimization
 /-- Linear interpolation `i ↦ a + (i / L) * (b - a)` on `Fin (L + 1)` from `a` to `b`. -/
-@[expose] noncomputable def pathLinearInterp (a b : ℝ) (L : ℕ) (i : Fin (L + 1)) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def pathLinearInterp (a b : ℝ) (L : ℕ) (i : Fin (L + 1)) : ℝ :=
   a + ((i.1 : ℝ) / (L : ℝ)) * (b - a)
 @[simp] theorem pathLinearInterp_zero (a b : ℝ) (L : ℕ) : pathLinearInterp a b L 0 = a := by
   simp [pathLinearInterp]
@@ -58,7 +60,8 @@ theorem pathLinearInterp_succ_sub (a b : ℝ) (L : ℕ) (i : Fin L) :
     pathLinearInterp a b L i.succ - pathLinearInterp a b L i.castSucc = (b - a) / (L : ℝ) := by
   simp only [pathLinearInterp, Fin.val_succ, Fin.val_castSucc, Nat.cast_add, Nat.cast_one]; ring
 /-- Discrete Dirichlet energy `∑ i : Fin L, (t (i + 1) - t i) ^ 2` along a path of length `L`. -/
-@[expose] noncomputable def pathDirichletEnergy (L : ℕ) (t : Fin (L + 1) → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def pathDirichletEnergy (L : ℕ) (t : Fin (L + 1) → ℝ) : ℝ :=
   ∑ i : Fin L, (t i.succ - t i.castSucc) ^ 2
 /-- Path Dirichlet energy of `pathLinearInterp a b L` equals `(a - b) ^ 2 / L` (`lem:path`). -/
 theorem pathDirichletEnergy_linearInterp (a b : ℝ) {L : ℕ} (hL : 1 ≤ L) :
@@ -116,7 +119,8 @@ end PathMinimization
 section EdgeStretch
 variable {V : Type*}
 /-- **`L`-stretch (`def:stretch`)**: replaces `{u, v}` by a length-`L` path (`≃g G` if `L ≤ 1`). -/
-@[expose] def stretchEdge (G : SimpleGraph V) (u v : V) (L : ℕ) :
+@[expose, nolint defsWithUnderscore]
+def stretchEdge (G : SimpleGraph V) (u v : V) (L : ℕ) :
     SimpleGraph (V ⊕ Fin (L - 1)) where
   Adj
     | .inl x, .inl y => if L ≤ 1 then G.Adj x y else G.Adj x y ∧ s(x, y) ≠ s(u, v)
@@ -153,6 +157,7 @@ theorem stretchEdge_adj_inl_inl (G : SimpleGraph V) (u v : V) (L : ℕ) (x y : V
       (y = u ∧ i.1 = 0) ∨ (y = v ∧ i.1 + 1 = L - 1) := Iff.rfl
 @[simp] theorem stretchEdge_adj_inr_inr (G : SimpleGraph V) (u v : V) (L : ℕ) (i j : Fin (L - 1)) :
     (stretchEdge G u v L).Adj (.inr i) (.inr j) ↔ i.1 + 1 = j.1 ∨ j.1 + 1 = i.1 := Iff.rfl
+@[nolint defsWithUnderscore]
 instance instDecidableRelStretchEdgeAdj [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (u v : V) (L : ℕ) : DecidableRel (stretchEdge G u v L).Adj
   | .inl x, .inl y => if hL : L ≤ 1 then
@@ -162,7 +167,8 @@ instance instDecidableRelStretchEdgeAdj [DecidableEq V] (G : SimpleGraph V)
   | .inr i, .inl y => decidable_of_iff _ (stretchEdge_adj_inr_inl G u v L i y).symm
   | .inr i, .inr j => decidable_of_iff _ (stretchEdge_adj_inr_inr G u v L i j).symm
 /-- For `L = 2`, `stretchEdge G u v 2` is canonically isomorphic to `G.subdivideEdge s(u, v)`. -/
-@[expose] def stretchEdgeTwoIsoSubdivideEdge (G : SimpleGraph V) (u v : V) :
+@[expose, nolint defsWithUnderscore]
+def stretchEdgeTwoIsoSubdivideEdge (G : SimpleGraph V) (u v : V) :
     stretchEdge G u v 2 ≃g G.subdivideEdge s(u, v) where
   toFun := Sum.elim .inl (fun _ ↦ .inr ())
   invFun := Sum.elim .inl (fun _ ↦ .inr 0)
@@ -213,7 +219,8 @@ theorem stretchEdge_connected {G : SimpleGraph V} (hconn : G.Connected) (u v : V
       [exact hr_inl _ _; exact (hr_inl _ u).trans (hr_inr _ _);
        exact (hr_inr _ _).symm.trans (hr_inl u _); exact (hr_inr _ _).symm.trans (hr_inr _ _)]
 /-- Boundary subset of `stretchEdge G u v L` corresponding to `δΩ` (`def:stretch`). -/
-@[expose] def stretchBoundary (δΩ : Finset V) (L : ℕ) : Finset (V ⊕ Fin (L - 1)) :=
+@[expose, nolint defsWithUnderscore]
+def stretchBoundary (δΩ : Finset V) (L : ℕ) : Finset (V ⊕ Fin (L - 1)) :=
   δΩ.map Function.Embedding.inl
 @[simp] theorem mem_stretchBoundary_inl (δΩ : Finset V) (L : ℕ) (x : V) :
     (.inl x : V ⊕ Fin (L - 1)) ∈ stretchBoundary δΩ L ↔ x ∈ δΩ := by simp [stretchBoundary]
@@ -224,7 +231,8 @@ theorem stretchEdge_connected {G : SimpleGraph V} (hconn : G.Connected) (u v : V
 theorem stretchBoundary_nonempty_iff (δΩ : Finset V) (L : ℕ) :
     (stretchBoundary δΩ L).Nonempty ↔ δΩ.Nonempty := by simp [stretchBoundary]
 /-- Equivalence between boundary vertices of `stretchEdge G u v L` and `δΩ`. -/
-@[expose] def stretchBoundaryEquiv (δΩ : Finset V) (L : ℕ) :
+@[expose, nolint defsWithUnderscore]
+def stretchBoundaryEquiv (δΩ : Finset V) (L : ℕ) :
     {z : V ⊕ Fin (L - 1) // z ∈ stretchBoundary δΩ L} ≃ {x : V // x ∈ δΩ} where
   toFun z := match hz : z.1 with
     | .inl x => ⟨x, (mem_stretchBoundary_inl δΩ L x).mp (hz ▸ z.2)⟩
@@ -344,7 +352,8 @@ end EdgeStretch
 section EnergyAndMonotonicity
 variable {V : Type*}
 /-- Linearly interpolated extension of `f : V → ℝ` to `V ⊕ Fin (L - 1)` along `(u, v)`. -/
-@[expose] noncomputable def stretchLinearExt (f : V → ℝ) (u v : V) (L : ℕ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def stretchLinearExt (f : V → ℝ) (u v : V) (L : ℕ) :
     V ⊕ Fin (L - 1) → ℝ
   | .inl x => f x | .inr i => pathLinearInterp (f u) (f v) L ⟨i.1 + 1, by omega⟩
 @[simp] theorem stretchLinearExt_inl (f : V → ℝ) (u v : V) (L : ℕ) (x : V) :
@@ -702,7 +711,8 @@ section ContractDegTwo
 variable {V : Type*}
 /-- Contraction of degree-two vertex `x` with neighbors `u, v`: restricts `T` to `{w // w ≠ x}`
 and adds edge `{u, v}`. -/
-@[expose] def contractDegTwo (T : SimpleGraph V) (x u v : V) : SimpleGraph {w : V // w ≠ x} where
+@[expose, nolint defsWithUnderscore]
+def contractDegTwo (T : SimpleGraph V) (x u v : V) : SimpleGraph {w : V // w ≠ x} where
   Adj a b := T.Adj a.1 b.1 ∨ (a ≠ b ∧ ((a.1 = u ∧ b.1 = v) ∨ (a.1 = v ∧ b.1 = u)))
   symm.symm _ _ h := by
     rcases h with h | ⟨hne, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩ <;>
@@ -712,6 +722,7 @@ and adds edge `{u, v}`. -/
 @[simp] theorem contractDegTwo_adj (T : SimpleGraph V) (x u v : V) (a b : {w : V // w ≠ x}) :
     (contractDegTwo T x u v).Adj a b ↔
       T.Adj a.1 b.1 ∨ (a ≠ b ∧ ((a.1 = u ∧ b.1 = v) ∨ (a.1 = v ∧ b.1 = u))) := Iff.rfl
+@[nolint defsWithUnderscore]
 instance instDecidableRelContractDegTwoAdj [DecidableEq V] (T : SimpleGraph V)
     [DecidableRel T.Adj] (x u v : V) : DecidableRel (contractDegTwo T x u v).Adj := fun a b ↦
   decidable_of_iff _ (contractDegTwo_adj T x u v a b).symm
@@ -734,7 +745,8 @@ theorem not_adj_of_isTree_neighborFinset_eq_pair [Fintype V] [DecidableEq V]
   have hlen := congrArg Walk.length ((hT.existsUnique_path x u).unique (Walk.IsPath.of_adj hxu) hp₂)
   simp [p₂, Adj.toWalk] at hlen
 /-- `T` is canonically isomorphic to the `2`-stretch of `contractDegTwo T x u v` (`cor:deg2`). -/
-@[expose] def iso_stretchEdge_contractDegTwo [Fintype V] [DecidableEq V]
+@[expose, nolint defsWithUnderscore]
+def isoStretchEdgeContractDegTwo [Fintype V] [DecidableEq V]
     {T : SimpleGraph V} [DecidableRel T.Adj] (hT : T.IsTree) {x u v : V}
     (hN : T.neighborFinset x = {u, v}) (hux : u ≠ x) (hvx : v ≠ x) :
     T ≃g stretchEdge (contractDegTwo T x u v) ⟨u, hux⟩ ⟨v, hvx⟩ 2 where
@@ -781,8 +793,8 @@ theorem degree_contractDegTwo [Fintype V] [DecidableEq V] {T : SimpleGraph V}
     (hN : T.neighborFinset x = {u, v}) (huv : u ≠ v) (a : {w : V // w ≠ x}) :
     (contractDegTwo T x u v).degree a = T.degree a.1 := by
   have hux : u ≠ x := (adj_of_pair hN).1.ne.symm; have hvx : v ≠ x := (adj_of_pair hN).2.ne.symm
-  let e := iso_stretchEdge_contractDegTwo hT hN hux hvx
-  have he : e a.1 = .inl a := by simp [e, iso_stretchEdge_contractDegTwo, a.2]
+  let e := isoStretchEdgeContractDegTwo hT hN hux hvx
+  have he : e a.1 = .inl a := by simp [e, isoStretchEdgeContractDegTwo, a.2]
   rw [← e.degree_eq a.1, he, degree_stretchEdge_inl (adj_contractDegTwo_uv huv hux hvx) 2 a]
 /-- Contracting an interior degree-two vertex of a tree yields a tree (`cor:deg2`). -/
 theorem isTree_contractDegTwo [Fintype V] [DecidableEq V] {T : SimpleGraph V}
@@ -791,7 +803,7 @@ theorem isTree_contractDegTwo [Fintype V] [DecidableEq V] {T : SimpleGraph V}
   have hux : u ≠ x := (adj_of_pair hN).1.ne.symm; have hvx : v ≠ x := (adj_of_pair hN).2.ne.symm
   let T' := contractDegTwo T x u v
   let u' : {w : V // w ≠ x} := ⟨u, hux⟩; let v' : {w : V // w ≠ x} := ⟨v, hvx⟩
-  have hconnS := (iso_stretchEdge_contractDegTwo hT hN hux hvx).connected_iff.mp hT.connected
+  have hconnS := (isoStretchEdgeContractDegTwo hT hN hux hvx).connected_iff.mp hT.connected
   let π : {w : V // w ≠ x} ⊕ Fin 1 → {w : V // w ≠ x} := Sum.elim id (fun _ ↦ u')
   have hconn' : T'.Connected := @Connected.mk _ _ (fun a b ↦ by
     obtain ⟨w⟩ := hconnS.preconnected (.inl a) (.inl b)
@@ -900,7 +912,7 @@ theorem steklovEigenvalue_le_contractDegTwo [Fintype V] [DecidableEq V] {T : Sim
       (contractDegTwo T x u v).steklovEigenvalue (contractDegTwo T x u v).leafFinset k := by
   have hux : u ≠ x := (adj_of_pair hN).1.ne.symm; have hvx : v ≠ x := (adj_of_pair hN).2.ne.symm
   let T' := contractDegTwo T x u v
-  let e := iso_stretchEdge_contractDegTwo hT hN hux hvx
+  let e := isoStretchEdgeContractDegTwo hT hN hux hvx
   have hadj' := adj_contractDegTwo_uv (T := T) huv hux hvx
   have hB_map : T.leafFinset.map e.toEquiv.toEmbedding =
       (stretchEdge T' ⟨u, hux⟩ ⟨v, hvx⟩ 2).leafFinset := by

@@ -84,7 +84,7 @@ Source file: `Contrexample-engl.tex` (`arXiv:2604.09092v1`).
 
 - Line 194 (`W_n = \mathrm{conv}\{X_1, \dots, X_n\}`): `ProbabilityTheory.sampleConvexHull`,
   `ProbabilityTheory.sampleConvexHullIcc`, `ProbabilityTheory.sampleConvexHullBody`.
-- Lines 253–260 (`\label{comp1}`, `\label{comp2}`):
+- Lines 253–260 (Eqs. (4)–(5)):
   `ConvexBody.totallyBounded_of_eventually_subset_cthickening`,
   `ConvexBody.isCompact_closure_range_of_eventually_subset_cthickening`,
   `ProbabilityTheory.eventually_smul_sampleConvexHull_subset_cthickening`,
@@ -99,7 +99,7 @@ Source file: `Contrexample-engl.tex` (`arXiv:2604.09092v1`).
 - Line 301 (`M_n(x^*) = \frac{1}{b(n)} \max_{k \le n} \langle X_k, x^* \rangle`):
   `ProbabilityTheory.supportFun_sampleConvexHullBody`,
   `ProbabilityTheory.supportFun_smul_sampleConvexHullBody`.
-- Lines 347–363 (`\label{L5}`, Lemma 2 / Davydov–Paulauskas Lemma 2.7):
+- Lines 347–363 (Lemma 2 / Davydov–Paulauskas Lemma 2.7):
   `ConvexBody.exists_countable_sphere_separating`,
   `ProbabilityTheory.exists_convexBody_tendsto_ae_of_supportFun_tendsto_ae`,
   `ProbabilityTheory.exists_isCompact_convex_tendsto_hausdorffDist_ae_of_supportFun_tendsto_ae`.

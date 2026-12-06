@@ -21,12 +21,12 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 
 Supporting Hilbert–Schmidt norm, second-moment comparison, product-state random-phase proxy
 variance, and integrability lemmas for the late-time temporal projected-ensemble witness of
-`arXiv:2601.00266v3` (`main_v8.tex`, Sec. III.B.2 `\label{prop:scrooge_from_temporal}` l.519–521
+`arXiv:2601.00266v3` (`main_v8.tex`, Sec. III.B.2 Proposition 1 l.519–521
 and App. D.2 l.2045–2119).
 
 ## Source correspondence
 `main_v8.tex` (`arXiv:2601.00266v3`): Sec. III.B.2
-(`\label{prop:scrooge_from_temporal}`, lines 519–521) and App. D.2 (lines 2045–2119).
+(Proposition 1, lines 519–521) and App. D.2 (lines 2045–2119).
 -/
 
 public section

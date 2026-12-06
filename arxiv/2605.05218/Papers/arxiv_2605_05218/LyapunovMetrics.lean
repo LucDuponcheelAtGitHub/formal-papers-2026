@@ -11,11 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.Field.GeomSum
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Papers.arxiv_2605_05218.Defs
+
+import Mathlib.Algebra.Field.GeomSum
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Lyapunov-Weighted Rashomon Metrics and Tighter Multiplicity Bounds
@@ -75,7 +76,7 @@ From Sections 4 and 7.2 of `main.tex` (`arXiv:2605.05218v1`):
   eq. `(34)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05218
 
@@ -84,14 +85,15 @@ open MeasureTheory
 /-! ### Lyapunov Exponential Weights and Partition Function -/
 
 /-- Unnormalized Lyapunov horizon weight $\exp(-\lambda k \Delta t)$ at lead time `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lyapunovRawWeight (lam dt : ℝ) (k : ℕ) : ℝ := Real.exp (-lam * k * dt)
 
 theorem lyapunovRawWeight_def (lam dt : ℝ) :
-    lyapunovRawWeight lam dt = fun k : ℕ ↦ Real.exp (-lam * (k : ℝ) * dt) := rfl
+    lyapunovRawWeight lam dt = fun k : ℕ ↦ Real.exp (-lam * (k : ℝ) * dt) := by rfl
 
 @[simp, grind =]
 theorem lyapunovRawWeight_apply (lam dt : ℝ) (k : ℕ) :
-    lyapunovRawWeight lam dt k = Real.exp (-lam * k * dt) := rfl
+    lyapunovRawWeight lam dt k = Real.exp (-lam * k * dt) := by rfl
 
 theorem lyapunovRawWeight_pos (lam dt : ℝ) (k : ℕ) : 0 < lyapunovRawWeight lam dt k :=
   Real.exp_pos _
@@ -128,11 +130,12 @@ theorem lyapunovRawWeight_le_one {lam dt : ℝ} (h : 0 ≤ lam * dt) (k : ℕ) :
 
 /-- Normalization partition function $Z = \sum_{k=1}^K \exp(-\lambda k \Delta t)$ over horizons
 `1, ..., K`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lyapunovPartition (K : ℕ) (lam dt : ℝ) : ℝ :=
   ∑ k ∈ Finset.Icc 1 K, lyapunovRawWeight lam dt k
 
 theorem lyapunovPartition_def (K : ℕ) (lam dt : ℝ) :
-    lyapunovPartition K lam dt = ∑ k ∈ Finset.Icc 1 K, lyapunovRawWeight lam dt k := rfl
+    lyapunovPartition K lam dt = ∑ k ∈ Finset.Icc 1 K, lyapunovRawWeight lam dt k := by rfl
 
 theorem lyapunovPartition_zero (lam dt : ℝ) : lyapunovPartition 0 lam dt = 0 := by
   simp [lyapunovPartition_def]
@@ -192,16 +195,18 @@ theorem lyapunovRawWeight_le_lyapunovPartition {K k : ℕ} (lam dt : ℝ)
   Finset.single_le_sum (fun j _ ↦ lyapunovRawWeight_nonneg lam dt j) hk
 
 /-- Normalized Lyapunov horizon weight $w_k = \exp(-\lambda k \Delta t) / Z$ for horizon `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lyapunovNormWeight (K : ℕ) (lam dt : ℝ) (k : ℕ) : ℝ :=
   lyapunovRawWeight lam dt k / lyapunovPartition K lam dt
 
 theorem lyapunovNormWeight_def (K : ℕ) (lam dt : ℝ) :
     lyapunovNormWeight K lam dt =
-      fun k ↦ lyapunovRawWeight lam dt k / lyapunovPartition K lam dt := rfl
+      fun k ↦ lyapunovRawWeight lam dt k / lyapunovPartition K lam dt := by rfl
 
 @[simp, grind =]
 theorem lyapunovNormWeight_apply (K : ℕ) (lam dt : ℝ) (k : ℕ) :
-    lyapunovNormWeight K lam dt k = lyapunovRawWeight lam dt k / lyapunovPartition K lam dt := rfl
+    lyapunovNormWeight K lam dt k =
+      lyapunovRawWeight lam dt k / lyapunovPartition K lam dt := by rfl
 
 theorem lyapunovNormWeight_nonneg (K : ℕ) (lam dt : ℝ) (k : ℕ) :
     0 ≤ lyapunovNormWeight K lam dt k :=
@@ -271,18 +276,19 @@ theorem lyapunovNormWeight_eq_unif_of_mul_zero {K k : ℕ} {lam dt : ℝ} (h : l
 
 /-- Horizon-`k` Rashomon ratio $|\mathcal{R}_{\varepsilon_k}^{(k)}| / |S|$ over a finite
 hypothesis pool `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rashomonRatio {H : Type*} (L : ℕ → H → ℝ) (S : Finset H) (eps : ℕ → ℝ)
     (k : ℕ) : ℝ :=
   ((rashomonFinset (L k) S (eps k)).card : ℝ) / (S.card : ℝ)
 
 theorem rashomonRatio_def {H : Type*} (L : ℕ → H → ℝ) (S : Finset H) (eps : ℕ → ℝ) :
     rashomonRatio L S eps =
-      fun k ↦ ((rashomonFinset (L k) S (eps k)).card : ℝ) / (S.card : ℝ) := rfl
+      fun k ↦ ((rashomonFinset (L k) S (eps k)).card : ℝ) / (S.card : ℝ) := by rfl
 
 @[simp, grind =]
 theorem rashomonRatio_apply {H : Type*} (L : ℕ → H → ℝ) (S : Finset H) (eps : ℕ → ℝ)
     (k : ℕ) :
-    rashomonRatio L S eps k = ((rashomonFinset (L k) S (eps k)).card : ℝ) / (S.card : ℝ) := rfl
+    rashomonRatio L S eps k = ((rashomonFinset (L k) S (eps k)).card : ℝ) / (S.card : ℝ) := by rfl
 
 theorem rashomonRatio_nonneg {H : Type*} (L : ℕ → H → ℝ) (S : Finset H) (eps : ℕ → ℝ) (k : ℕ) :
     0 ≤ rashomonRatio L S eps k :=
@@ -315,17 +321,18 @@ theorem rashomonRatio_mono {H : Type*} (L : ℕ → H → ℝ) (S : Finset H) {e
 
 /-- Normalized Lyapunov-weighted Rashomon ratio $\sum_{k=1}^K w_k r_k$, where
 `w_k = lyapunovNormWeight K lam dt k` sums to `1` for `1 ≤ K`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lyapunovRashomonRatio (K : ℕ) (lam dt : ℝ) (r : ℕ → ℝ) : ℝ :=
   ∑ k ∈ Finset.Icc 1 K, lyapunovNormWeight K lam dt k * r k
 
 theorem lyapunovRashomonRatio_def (K : ℕ) (lam dt : ℝ) :
     lyapunovRashomonRatio K lam dt =
-      fun r ↦ ∑ k ∈ Finset.Icc 1 K, lyapunovNormWeight K lam dt k * r k := rfl
+      fun r ↦ ∑ k ∈ Finset.Icc 1 K, lyapunovNormWeight K lam dt k * r k := by rfl
 
 @[simp, grind =]
 theorem lyapunovRashomonRatio_apply (K : ℕ) (lam dt : ℝ) (r : ℕ → ℝ) :
     lyapunovRashomonRatio K lam dt r =
-      ∑ k ∈ Finset.Icc 1 K, lyapunovNormWeight K lam dt k * r k := rfl
+      ∑ k ∈ Finset.Icc 1 K, lyapunovNormWeight K lam dt k * r k := by rfl
 
 theorem lyapunovRashomonRatio_nonneg (K : ℕ) (lam dt : ℝ) {r : ℕ → ℝ}
     (hr : ∀ k ∈ Finset.Icc 1 K, 0 ≤ r k) : 0 ≤ lyapunovRashomonRatio K lam dt r :=
@@ -352,17 +359,18 @@ theorem lyapunovRashomonRatio_const {K : ℕ} (hK : 1 ≤ K) (lam dt c : ℝ) :
     one_mul]
 
 /-- Horizon-averaged Lyapunov-weighted Rashomon ratio with the extra `1 / K` prefactor. -/
+@[nolint defsWithUnderscore]
 noncomputable def lyapunovRashomonRatioAvg (K : ℕ) (lam dt : ℝ) (r : ℕ → ℝ) : ℝ :=
   (1 / (K : ℝ)) * lyapunovRashomonRatio K lam dt r
 
 theorem lyapunovRashomonRatioAvg_def (K : ℕ) (lam dt : ℝ) :
     lyapunovRashomonRatioAvg K lam dt =
-      fun r ↦ (1 / (K : ℝ)) * lyapunovRashomonRatio K lam dt r := rfl
+      fun r ↦ (1 / (K : ℝ)) * lyapunovRashomonRatio K lam dt r := by rfl
 
 @[simp, grind =]
 theorem lyapunovRashomonRatioAvg_apply (K : ℕ) (lam dt : ℝ) (r : ℕ → ℝ) :
     lyapunovRashomonRatioAvg K lam dt r =
-      (1 / (K : ℝ)) * lyapunovRashomonRatio K lam dt r := rfl
+      (1 / (K : ℝ)) * lyapunovRashomonRatio K lam dt r := by rfl
 
 theorem lyapunovRashomonRatioAvg_nonneg (K : ℕ) (lam dt : ℝ) {r : ℕ → ℝ}
     (hr : ∀ k ∈ Finset.Icc 1 K, 0 ≤ r k) : 0 ≤ lyapunovRashomonRatioAvg K lam dt r :=
@@ -376,15 +384,16 @@ theorem lyapunovRashomonRatioAvg_le_inv {K : ℕ} (hK : 1 ≤ K) (lam dt : ℝ) 
     (lyapunovRashomonRatio_le_one hK lam dt hr)
 
 /-- Classical uniform horizon-averaged Rashomon ratio $\frac{1}{K} \sum_{k=1}^K r_k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformRashomonRatio (K : ℕ) (r : ℕ → ℝ) : ℝ :=
   (1 / (K : ℝ)) * ∑ k ∈ Finset.Icc 1 K, r k
 
 theorem uniformRashomonRatio_def (K : ℕ) :
-    uniformRashomonRatio K = fun r ↦ (1 / (K : ℝ)) * ∑ k ∈ Finset.Icc 1 K, r k := rfl
+    uniformRashomonRatio K = fun r ↦ (1 / (K : ℝ)) * ∑ k ∈ Finset.Icc 1 K, r k := by rfl
 
 @[simp, grind =]
 theorem uniformRashomonRatio_apply (K : ℕ) (r : ℕ → ℝ) :
-    uniformRashomonRatio K r = (1 / (K : ℝ)) * ∑ k ∈ Finset.Icc 1 K, r k := rfl
+    uniformRashomonRatio K r = (1 / (K : ℝ)) * ∑ k ∈ Finset.Icc 1 K, r k := by rfl
 
 theorem uniformRashomonRatio_nonneg (K : ℕ) {r : ℕ → ℝ} (hr : ∀ k ∈ Finset.Icc 1 K, 0 ≤ r k) :
     0 ≤ uniformRashomonRatio K r :=
@@ -424,15 +433,16 @@ theorem lyapunovRashomonRatio_eq_uniformRashomonRatio_of_mul_zero (K : ℕ) {lam
 
 /-- Horizon-weighted effective predictive ambiguity $\sum_{k=1}^K p_k \cdot \mathrm{amb}_k$ under
 a horizon distribution `p`. -/
+@[nolint defsWithUnderscore]
 def effectiveAmbiguity (K : ℕ) (p amb : ℕ → ℝ) : ℝ :=
   ∑ k ∈ Finset.Icc 1 K, p k * amb k
 
 theorem effectiveAmbiguity_def (K : ℕ) (p : ℕ → ℝ) :
-    effectiveAmbiguity K p = fun amb ↦ ∑ k ∈ Finset.Icc 1 K, p k * amb k := rfl
+    effectiveAmbiguity K p = fun amb ↦ ∑ k ∈ Finset.Icc 1 K, p k * amb k := by rfl
 
 @[simp, grind =]
 theorem effectiveAmbiguity_apply (K : ℕ) (p amb : ℕ → ℝ) :
-    effectiveAmbiguity K p amb = ∑ k ∈ Finset.Icc 1 K, p k * amb k := rfl
+    effectiveAmbiguity K p amb = ∑ k ∈ Finset.Icc 1 K, p k * amb k := by rfl
 
 theorem effectiveAmbiguity_nonneg (K : ℕ) {p amb : ℕ → ℝ}
     (hp : ∀ k ∈ Finset.Icc 1 K, 0 ≤ p k) (hamb : ∀ k ∈ Finset.Icc 1 K, 0 ≤ amb k) :
@@ -447,6 +457,7 @@ theorem effectiveAmbiguity_mono (K : ℕ) {p amb₁ amb₂ : ℕ → ℝ}
 
 /-- Expected pairwise $L^1$ forecast disagreement $\mathbb{E}[\|\hat{X}_k^{h_1} -
 \hat{X}_k^{h_2}\|]$ between models `h₁` and `h₂` at horizon `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def forecastDisagreement {H Ω E : Type*} [MeasurableSpace Ω]
     [NormedAddCommGroup E] (μ : Measure Ω) (Xhat : H → ℕ → Ω → E)
     (k : ℕ) (h₁ h₂ : H) : ℝ :=
@@ -454,12 +465,12 @@ noncomputable def forecastDisagreement {H Ω E : Type*} [MeasurableSpace Ω]
 
 theorem forecastDisagreement_def {H Ω E : Type*} [MeasurableSpace Ω]
     [NormedAddCommGroup E] (μ : Measure Ω) (Xhat : H → ℕ → Ω → E) (k : ℕ) :
-    forecastDisagreement μ Xhat k = fun h₁ h₂ ↦ ∫ ω, ‖Xhat h₁ k ω - Xhat h₂ k ω‖ ∂μ := rfl
+    forecastDisagreement μ Xhat k = fun h₁ h₂ ↦ ∫ ω, ‖Xhat h₁ k ω - Xhat h₂ k ω‖ ∂μ := by rfl
 
 @[simp, grind =]
 theorem forecastDisagreement_apply {H Ω E : Type*} [MeasurableSpace Ω]
     [NormedAddCommGroup E] (μ : Measure Ω) (Xhat : H → ℕ → Ω → E) (k : ℕ) (h₁ h₂ : H) :
-    forecastDisagreement μ Xhat k h₁ h₂ = ∫ ω, ‖Xhat h₁ k ω - Xhat h₂ k ω‖ ∂μ := rfl
+    forecastDisagreement μ Xhat k h₁ h₂ = ∫ ω, ‖Xhat h₁ k ω - Xhat h₂ k ω‖ ∂μ := by rfl
 
 theorem forecastDisagreement_nonneg {H Ω E : Type*} [MeasurableSpace Ω]
     [NormedAddCommGroup E] (μ : Measure Ω) (Xhat : H → ℕ → Ω → E) (k : ℕ) (h₁ h₂ : H) :
@@ -477,6 +488,7 @@ theorem forecastDisagreement_symm {H Ω E : Type*} [MeasurableSpace Ω]
 
 /-- Maximum expected pairwise forecast disagreement across all pairs in the horizon-`k` Rashomon
 finset, returning `0` when the Rashomon finset is empty. -/
+@[nolint defsWithUnderscore]
 noncomputable def horizonMaxDisagreement {H Ω E : Type*} [MeasurableSpace Ω]
     [NormedAddCommGroup E] (μ : Measure Ω) (Xhat : H → ℕ → Ω → E)
     (L : ℕ → H → ℝ) (S : Finset H) (eps : ℕ → ℝ) (k : ℕ) : ℝ := by
@@ -537,16 +549,17 @@ theorem horizonMaxDisagreement_le {H Ω E : Type*} [MeasurableSpace Ω]
   · simp [horizonMaxDisagreement, hR, hB]
 
 /-- Chaotic disagreement saturation envelope $M (1 - \exp(-\mu \lambda k))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def chaoticSaturationEnvelope (M mu lam : ℝ) (k : ℕ) : ℝ :=
   M * (1 - Real.exp (-mu * lam * k))
 
 theorem chaoticSaturationEnvelope_def (M mu lam : ℝ) :
     chaoticSaturationEnvelope M mu lam =
-      fun k : ℕ ↦ M * (1 - Real.exp (-mu * lam * (k : ℝ))) := rfl
+      fun k : ℕ ↦ M * (1 - Real.exp (-mu * lam * (k : ℝ))) := by rfl
 
 @[simp, grind =]
 theorem chaoticSaturationEnvelope_apply (M mu lam : ℝ) (k : ℕ) :
-    chaoticSaturationEnvelope M mu lam k = M * (1 - Real.exp (-mu * lam * k)) := rfl
+    chaoticSaturationEnvelope M mu lam k = M * (1 - Real.exp (-mu * lam * k)) := by rfl
 
 theorem chaoticSaturationEnvelope_nonneg {M mu lam : ℝ} (hM : 0 ≤ M) (hmu : 0 ≤ mu)
     (hlam : 0 ≤ lam) (k : ℕ) :
@@ -563,15 +576,16 @@ theorem chaoticSaturationEnvelope_le {M mu lam : ℝ} (hM : 0 ≤ M) (k : ℕ) :
 /-! ### Geometric Horizon Weights and Alignment Bounds -/
 
 /-- Normalized geometric horizon distribution $q^k / \sum_{j=1}^K q^j$ on `1, ..., K`. -/
+@[nolint defsWithUnderscore]
 noncomputable def geometricWeight (K : ℕ) (q : ℝ) (k : ℕ) : ℝ :=
   q ^ k / ∑ j ∈ Finset.Icc 1 K, q ^ j
 
 theorem geometricWeight_def (K : ℕ) (q : ℝ) :
-    geometricWeight K q = fun k ↦ q ^ k / ∑ j ∈ Finset.Icc 1 K, q ^ j := rfl
+    geometricWeight K q = fun k ↦ q ^ k / ∑ j ∈ Finset.Icc 1 K, q ^ j := by rfl
 
 @[simp, grind =]
 theorem geometricWeight_apply (K : ℕ) (q : ℝ) (k : ℕ) :
-    geometricWeight K q k = q ^ k / ∑ j ∈ Finset.Icc 1 K, q ^ j := rfl
+    geometricWeight K q k = q ^ k / ∑ j ∈ Finset.Icc 1 K, q ^ j := by rfl
 
 theorem geometricWeight_nonneg (K : ℕ) {q : ℝ} (hq : 0 ≤ q) (k : ℕ) :
     0 ≤ geometricWeight K q k :=

@@ -246,7 +246,7 @@ theorem numberOfRationalPoints_eq_normalization_add_finset_sum [Finite k] [X.IsC
       simp only [Finset.mem_filter, hmemS, hrat, false_and, ↓reduceIte, ha0, Nat.cast_zero,
         add_zero]
 
-/-- **Equation (2)** (`\label{lem:pointcount}`, `finsum` form): rational point-count identity. -/
+/-- **Equation (2)** (`finsum` form): rational point-count identity. -/
 theorem numberOfRationalPoints_eq_normalization_add_sum [Finite k] [X.IsCurveOver k] :
     ((X ↘ Spec (.of k)).numberOfRationalPoints k : ℤ) =
       (Nat.card {P : Place k X.functionField | P.degree = 1} : ℤ) +
@@ -346,11 +346,11 @@ private theorem exists_const_residue_of_isRationalPoint [X.IsCurveOver k]
   have h1 : Module.finrank k (X.residueField (Q : X)) = 1 := by
     simpa [isRationalPoint_iff, pointDegree_def, Scheme.residueDegree_over_eq_finrank] using hratQ
   let c : k :=
-    (algEquiv_of_finrank_eq_one h1).symm (IsLocalRing.residue (X.presheaf.stalk (Q : X)) a)
+    (algEquivOfFinrankEqOne h1).symm (IsLocalRing.residue (X.presheaf.stalk (Q : X)) a)
   have hc : algebraMap k (X.residueField (Q : X)) c =
       IsLocalRing.residue (X.presheaf.stalk (Q : X)) a := by
-    rw [← (algEquiv_of_finrank_eq_one h1).commutes c]
-    exact (algEquiv_of_finrank_eq_one h1).apply_symm_apply _
+    rw [← (algEquivOfFinrankEqOne h1).commutes c]
+    exact (algEquivOfFinrankEqOne h1).apply_symm_apply _
   have hdiff_stalk : a - algebraMap k (X.presheaf.stalk (Q : X)) c ∈
       IsLocalRing.maximalIdeal (X.presheaf.stalk (Q : X)) := by
     rw [← IsLocalRing.residue_eq_zero_iff, map_sub,
@@ -530,7 +530,7 @@ theorem numberOfRationalPoints_of_forall_isNonSplit [Finite k] [X.IsCurveOver k]
     simp [← Set.ncard_coe_finset]
   rw [hsum] at heq; exact Int.ofNat.inj heq
 
-/-- **Lemma 2.6** (`\label{lem:localchar}`, residue form): at a non-split singularity `Q` with
+/-- **Lemma 2.6** (residue form): at a non-split singularity `Q` with
 branch `P`, `𝒪_{X,Q}` consists of elements of `𝒪_P` whose residue mod `𝔪_P` lies in `k`. -/
 theorem mem_localSubring_iff_residue_mem_range_of_isNonSplit [X.IsCurveOver k]
     (Q : CodimensionOnePoint X) (P : Place k X.functionField)
@@ -904,7 +904,7 @@ theorem singularityDegree_eq_ncard_gaps [X.IsCurveOver k] (Q : CodimensionOnePoi
         hnot ((Nat.cast_injective (hEq.trans hn.symm)) ▸ hm')⟩⟩,
     Set.ncard_image_of_injective _ Nat.cast_injective]
 
-/-- **Lemma 2.8 (3)** (`\label{lem:gaps}`, sharp natural-number form): for `f ∈ k(X) \ {0}` and
+/-- **Lemma 2.8 (3)** (sharp natural-number form): for `f ∈ k(X) \ {0}` and
 `n = max 0 (-v_P(f))`, `n ≤ dim_k ((𝒪_{X,Q} + f 𝒪_{X,Q}) / 𝒪_{X,Q}) ≤ n + δ_Q`. -/
 theorem finrank_adjoin_principal_bounds [X.IsCurveOver k] (Q : CodimensionOnePoint X)
     (P : Place k X.functionField) (huni : IsUnibranch k X Q) (hP : P ∈ branches k X Q)
@@ -1041,7 +1041,7 @@ theorem finrank_adjoin_principal_bounds [X.IsCurveOver k] (Q : CodimensionOnePoi
       exact Set.ncard_le_ncard (fun _ ⟨s, hs, hsq⟩ ↦ hsq ▸ hmap_sub s hs) (hfin_u.subset hG_upper)),
         hub⟩
 
-/-- **Lemma 2.8 (3)** (`\label{lem:gaps}`, paper `ℤ`-inequality form):
+/-- **Lemma 2.8 (3)** (paper `ℤ`-inequality form):
 `n - δ_Q ≤ dim_k ((𝒪_{X,Q} + f 𝒪_{X,Q}) / 𝒪_{X,Q}) ≤ n + δ_Q`. -/
 theorem finrank_adjoin_principal_bounds_int [X.IsCurveOver k] (Q : CodimensionOnePoint X)
     (P : Place k X.functionField) (huni : IsUnibranch k X Q) (hP : P ∈ branches k X Q)
@@ -1065,4 +1065,6 @@ theorem finrank_adjoin_principal_bounds_int [X.IsCurveOver k] (Q : CodimensionOn
 
 end ValueSemigroups
 
+attribute [nolint defsWithUnderscore] IsMaximalCurve IsNonSplitSingularity valueSemigroup
+  IsOrdinaryCusp valueSet
 end Papers.arxiv_2609_22557

@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2605_01695.TikhonovHigherDerivBase
 
+import Papers.arxiv_2605_01695.Duhamel
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
@@ -19,13 +20,12 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Global-in-time polynomial bounds for higher derivatives $\Theta^{(n)}(m, t)$ of the inertial
 Winfree system (`TwoTermPoly`, `exists_inertial_global_higher_deriv_poly`) supporting
-Proposition 3.5(3) (`\label{prop:mto0quant}`, `\eqref{eq:tik-higher}`).
+Proposition 3.5(3) (Eq. (23)).
 
 ## Source correspondence
 
 * `main_v2.tex` (`arXiv:2605.01695`, Section 3):
-  - Supporting infrastructure for Proposition 3.5(3) (`\label{prop:mto0quant}`,
-    `\eqref{eq:tik-higher}`).
+  - Supporting infrastructure for Proposition 3.5(3) (Eq. (23)).
 
 ## Formalization Notes
 

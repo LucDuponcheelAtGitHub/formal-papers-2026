@@ -80,10 +80,12 @@ private theorem shiftEmb_val (n i t : ℕ) (hit : i + t ≤ n) (u : Fin t) :
 
 /-- Translate a subset `R ⊆ Fin t` onto `[i, i + t)` and prepend `[0, i)` (`[1, i] ⊙ R` in
 Section 3). -/
+@[nolint defsWithUnderscore]
 def shiftPrefix (n i t : ℕ) (hit : i + t ≤ n) (R : Finset (Fin t)) : Finset (Fin n) :=
   icoFinsetU n 0 i ∪ R.map (shiftEmb n i t hit)
 
 /-- The glued set system `B_m := ⋃_{t ≤ m even, i ≤ n - t} ([0, i) ⊙ A_t)` of Section 3. -/
+@[nolint defsWithUnderscore]
 noncomputable def gluedSetSystem (n m : ℕ) (A : (t : ℕ) → Finset (Finset (Fin t))) :
     Finset (Finset (Fin n)) := by
   classical

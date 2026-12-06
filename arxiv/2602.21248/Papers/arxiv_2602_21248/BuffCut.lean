@@ -17,6 +17,7 @@ public import Papers.arxiv_2602_21248.BucketPQ
 public import Papers.arxiv_2602_21248.BufferScores
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Tauto
 
@@ -32,8 +33,10 @@ Sections 3.1 and 3.2.
 ## Main definitions
 
 * `Papers.arxiv_2602_21248.BuffCutConfig`: algorithm parameters (`G`, `k`, `qMax`, `delta`,
-  `dMax`, `B`, monotone local discretized score `scoreIdx`, hub assigner `hubAssign`, batch
-  partitioner `batchAssign`), with canonical constructors `BuffCutConfig.ofHAA`, `ofANR`, `ofCBS`.
+  `dMax`, `B`, monotone local discretized score `scoreIdx`, Fennel parameters
+  `fennelAlpha`/`fennelGamma` driving `hubAssign`, and model-graph multilevel partitioner
+  `mlPartition` driving `batchAssign`), with canonical constructors `BuffCutConfig.ofHAA`,
+  `ofANR`, `ofCBS`.
 * `Papers.arxiv_2602_21248.BuffCutState`: streaming state tracking the Bucket PQ `Q`, active
   batch `B`, committed partial assignment `assigned`, seen vertices `seen`, logged `IncreaseKey`
   events `updateEvents`, and PQ operation counters (`insertCount`, `extractCount`,
@@ -64,8 +67,9 @@ namespace Papers.arxiv_2602_21248
 /-- Configuration and subroutines of sequential one-pass BuffCut (Algorithm 1, `main.tex:199`):
 graph `G = (V, E)`, number of blocks `k > 0`, buffer capacity `qMax > 0`, batch size `delta > 0`,
 hub degree threshold `dMax`, bucket count `B > 0`, a monotone neighborhood-local discretized
-buffer score `scoreIdx`, a hub assignment rule `hubAssign` (`Fennel`), and a batch partitioner
-`batchAssign` (`MLPartition`). -/
+buffer score `scoreIdx`, Fennel parameters `(fennelAlpha, fennelGamma)` for immediate hub
+assignment (`Fennel`, `main.tex:178, 206`), and a multilevel model-graph partitioner `mlPartition`
+(`MLPartition(G_B, k)`, `main.tex:238-239, 404`). -/
 structure BuffCutConfig (V : Type*) [Fintype V] [DecidableEq V] where
   /-- Input undirected graph `G = (V, E)`. -/
   graph : SimpleGraph V
@@ -98,10 +102,16 @@ structure BuffCutConfig (V : Type*) [Fintype V] [DecidableEq V] where
   /-- Locality: `scoreIdx S v` depends only on `N(v) ∩ S`. -/
   scoreIdx_local : ∀ {S₁ S₂ : Finset V} {v : V},
     graph.neighborFinset v ∩ S₁ = graph.neighborFinset v ∩ S₂ → scoreIdx S₁ v = scoreIdx S₂ v
-  /-- Immediate hub assignment rule (`Fennel(v, k)`, `main.tex:206`). -/
-  hubAssign : (V → Option (Fin k)) → V → Fin k
-  /-- Batch multilevel partitioner (`MLPartition(G_B, k)`, `main.tex:239`). -/
-  batchAssign : (V → Option (Fin k)) → (B : Finset V) → ({v : V // v ∈ B} → Fin k)
+  /-- Fennel balance scaling parameter `α` for immediate hub assignment (`main.tex:178, 206`). -/
+  fennelAlpha : ℝ
+  /-- Fennel balance exponent parameter `γ` for immediate hub assignment (`main.tex:178, 206`). -/
+  fennelGamma : ℝ
+  /-- Batch multilevel partitioner `MLPartition(G_B, k)` (`main.tex:239, 404`) acting on the
+  constructed batch model graph `G_B` (`batchModelWeight` and `batchModelNodeWeight`). -/
+  mlPartition : (B : Finset V) →
+    (BatchVertex B k → BatchVertex B k → ℝ) →
+    (BatchVertex B k → ℝ) →
+    ({v : V // v ∈ B} → Fin k)
 
 attribute [local instance] BuffCutConfig.decAdj
 
@@ -111,14 +121,38 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 namespace BuffCutConfig
 
+/-- Immediate hub assignment rule `Fennel(v, k)` (`main.tex:178, 206`): assigns `v` to a block
+maximizing `fennelScore cfg.graph assign cfg.fennelAlpha cfg.fennelGamma v i`. -/
+noncomputable def hubAssign (cfg : BuffCutConfig V) (assign : V → Option (Fin cfg.k))
+    (v : V) : Fin cfg.k :=
+  fennelAssign cfg.graph cfg.k_pos cfg.fennelAlpha cfg.fennelGamma assign v
+
+/-- `cfg.hubAssign` maximizes `fennelScore` over all `k` blocks (`main.tex:178, 206`). -/
+theorem hubAssign_maximizes_fennelScore (cfg : BuffCutConfig V)
+    (assign : V → Option (Fin cfg.k)) (v : V) (j : Fin cfg.k) :
+    fennelScore cfg.graph assign cfg.fennelAlpha cfg.fennelGamma v j ≤
+      fennelScore cfg.graph assign cfg.fennelAlpha cfg.fennelGamma v
+        (cfg.hubAssign assign v) :=
+  fennelScore_le_fennelAssign cfg.graph cfg.k_pos cfg.fennelAlpha cfg.fennelGamma assign v j
+
+/-- `BuildBatchModel(B, assign, k)` followed by `MLPartition(G_B, k)` (Algorithm 1,
+`main.tex:238-239`, Section 3.4 `main.tex:403-405`). -/
+def batchAssign (cfg : BuffCutConfig V) (assign : V → Option (Fin cfg.k))
+    (B : Finset V) : {v : V // v ∈ B} → Fin cfg.k :=
+  let WG := WeightedGraph.unitWeighted cfg.graph
+  cfg.mlPartition B (batchModelWeight WG assign B) (batchModelNodeWeight WG assign B)
+
 /-- Canonical `BuffCutConfig` instantiated with the default **HAA** buffer score
 (Eq. `score:haa`, `main.tex:369-374`, `628`). -/
 noncomputable def ofHAA (G : SimpleGraph V) [DecidableRel G.Adj]
     (k : ℕ) (hk : 0 < k) (qMax : ℕ) (hqMax : 0 < qMax) (delta : ℕ) (hdelta : 0 < delta)
     (dMax : ℕ) (B : ℕ) (hB : 0 < B) (discFactor β θ : ℝ)
     (hdisc : 0 ≤ discFactor) (hθ : 0 ≤ θ)
-    (hubAssign : (V → Option (Fin k)) → V → Fin k)
-    (batchAssign : (V → Option (Fin k)) → (S : Finset V) → ({v : V // v ∈ S} → Fin k)) :
+    (fennelAlpha fennelGamma : ℝ)
+    (mlPartition : (S : Finset V) →
+      (BatchVertex S k → BatchVertex S k → ℝ) →
+      (BatchVertex S k → ℝ) →
+      ({v : V // v ∈ S} → Fin k)) :
     BuffCutConfig V where
   graph := G
   k := k
@@ -135,18 +169,22 @@ noncomputable def ofHAA (G : SimpleGraph V) [DecidableRel G.Adj]
     discretizeScore_mono hB hdisc (haa_mono G hθ hsub hd)
   scoreIdx_local := fun hloc ↦ by
     rw [haa_eq_of_inter_eq G dMax β θ hloc]
-  hubAssign := hubAssign
-  batchAssign := batchAssign
+  fennelAlpha := fennelAlpha
+  fennelGamma := fennelGamma
+  mlPartition := mlPartition
 
 @[simp]
 theorem ofHAA_graph (G : SimpleGraph V) [DecidableRel G.Adj]
     (k : ℕ) (hk : 0 < k) (qMax : ℕ) (hqMax : 0 < qMax) (delta : ℕ) (hdelta : 0 < delta)
     (dMax : ℕ) (B : ℕ) (hB : 0 < B) (discFactor β θ : ℝ)
     (hdisc : 0 ≤ discFactor) (hθ : 0 ≤ θ)
-    (hubAssign : (V → Option (Fin k)) → V → Fin k)
-    (batchAssign : (V → Option (Fin k)) → (S : Finset V) → ({v : V // v ∈ S} → Fin k)) :
+    (fennelAlpha fennelGamma : ℝ)
+    (mlPartition : (S : Finset V) →
+      (BatchVertex S k → BatchVertex S k → ℝ) →
+      (BatchVertex S k → ℝ) →
+      ({v : V // v ∈ S} → Fin k)) :
     (ofHAA G k hk qMax hqMax delta hdelta dMax B hB discFactor β θ hdisc hθ
-      hubAssign batchAssign).graph = G := by
+      fennelAlpha fennelGamma mlPartition).graph = G := by
   simp only [ofHAA]
 
 @[simp]
@@ -154,10 +192,13 @@ theorem ofHAA_k (G : SimpleGraph V) [DecidableRel G.Adj]
     (k : ℕ) (hk : 0 < k) (qMax : ℕ) (hqMax : 0 < qMax) (delta : ℕ) (hdelta : 0 < delta)
     (dMax : ℕ) (B : ℕ) (hB : 0 < B) (discFactor β θ : ℝ)
     (hdisc : 0 ≤ discFactor) (hθ : 0 ≤ θ)
-    (hubAssign : (V → Option (Fin k)) → V → Fin k)
-    (batchAssign : (V → Option (Fin k)) → (S : Finset V) → ({v : V // v ∈ S} → Fin k)) :
+    (fennelAlpha fennelGamma : ℝ)
+    (mlPartition : (S : Finset V) →
+      (BatchVertex S k → BatchVertex S k → ℝ) →
+      (BatchVertex S k → ℝ) →
+      ({v : V // v ∈ S} → Fin k)) :
     (ofHAA G k hk qMax hqMax delta hdelta dMax B hB discFactor β θ hdisc hθ
-      hubAssign batchAssign).k = k := by
+      fennelAlpha fennelGamma mlPartition).k = k := by
   simp only [ofHAA]
 
 @[simp]
@@ -165,18 +206,52 @@ theorem ofHAA_buckets (G : SimpleGraph V) [DecidableRel G.Adj]
     (k : ℕ) (hk : 0 < k) (qMax : ℕ) (hqMax : 0 < qMax) (delta : ℕ) (hdelta : 0 < delta)
     (dMax : ℕ) (B : ℕ) (hB : 0 < B) (discFactor β θ : ℝ)
     (hdisc : 0 ≤ discFactor) (hθ : 0 ≤ θ)
-    (hubAssign : (V → Option (Fin k)) → V → Fin k)
-    (batchAssign : (V → Option (Fin k)) → (S : Finset V) → ({v : V // v ∈ S} → Fin k)) :
+    (fennelAlpha fennelGamma : ℝ)
+    (mlPartition : (S : Finset V) →
+      (BatchVertex S k → BatchVertex S k → ℝ) →
+      (BatchVertex S k → ℝ) →
+      ({v : V // v ∈ S} → Fin k)) :
     (ofHAA G k hk qMax hqMax delta hdelta dMax B hB discFactor β θ hdisc hθ
-      hubAssign batchAssign).buckets = B := by
+      fennelAlpha fennelGamma mlPartition).buckets = B := by
+  simp only [ofHAA]
+
+@[simp]
+theorem ofHAA_fennelAlpha (G : SimpleGraph V) [DecidableRel G.Adj]
+    (k : ℕ) (hk : 0 < k) (qMax : ℕ) (hqMax : 0 < qMax) (delta : ℕ) (hdelta : 0 < delta)
+    (dMax : ℕ) (B : ℕ) (hB : 0 < B) (discFactor β θ : ℝ)
+    (hdisc : 0 ≤ discFactor) (hθ : 0 ≤ θ)
+    (fennelAlpha fennelGamma : ℝ)
+    (mlPartition : (S : Finset V) →
+      (BatchVertex S k → BatchVertex S k → ℝ) →
+      (BatchVertex S k → ℝ) →
+      ({v : V // v ∈ S} → Fin k)) :
+    (ofHAA G k hk qMax hqMax delta hdelta dMax B hB discFactor β θ hdisc hθ
+      fennelAlpha fennelGamma mlPartition).fennelAlpha = fennelAlpha := by
+  simp only [ofHAA]
+
+@[simp]
+theorem ofHAA_fennelGamma (G : SimpleGraph V) [DecidableRel G.Adj]
+    (k : ℕ) (hk : 0 < k) (qMax : ℕ) (hqMax : 0 < qMax) (delta : ℕ) (hdelta : 0 < delta)
+    (dMax : ℕ) (B : ℕ) (hB : 0 < B) (discFactor β θ : ℝ)
+    (hdisc : 0 ≤ discFactor) (hθ : 0 ≤ θ)
+    (fennelAlpha fennelGamma : ℝ)
+    (mlPartition : (S : Finset V) →
+      (BatchVertex S k → BatchVertex S k → ℝ) →
+      (BatchVertex S k → ℝ) →
+      ({v : V // v ∈ S} → Fin k)) :
+    (ofHAA G k hk qMax hqMax delta hdelta dMax B hB discFactor β θ hdisc hθ
+      fennelAlpha fennelGamma mlPartition).fennelGamma = fennelGamma := by
   simp only [ofHAA]
 
 /-- Canonical `BuffCutConfig` instantiated with **ANR** (Eq. `score:anr`, `main.tex:361-365`). -/
 noncomputable def ofANR (G : SimpleGraph V) [DecidableRel G.Adj]
     (k : ℕ) (hk : 0 < k) (qMax : ℕ) (hqMax : 0 < qMax) (delta : ℕ) (hdelta : 0 < delta)
     (dMax : ℕ) (B : ℕ) (hB : 0 < B) (discFactor : ℝ) (hdisc : 0 ≤ discFactor)
-    (hubAssign : (V → Option (Fin k)) → V → Fin k)
-    (batchAssign : (V → Option (Fin k)) → (S : Finset V) → ({v : V // v ∈ S} → Fin k)) :
+    (fennelAlpha fennelGamma : ℝ)
+    (mlPartition : (S : Finset V) →
+      (BatchVertex S k → BatchVertex S k → ℝ) →
+      (BatchVertex S k → ℝ) →
+      ({v : V // v ∈ S} → Fin k)) :
     BuffCutConfig V where
   graph := G
   k := k
@@ -193,15 +268,19 @@ noncomputable def ofANR (G : SimpleGraph V) [DecidableRel G.Adj]
     discretizeScore_mono hB hdisc (anr_mono G hsub _)
   scoreIdx_local := fun hloc ↦ by
     rw [anr_eq_of_inter_eq G hloc]
-  hubAssign := hubAssign
-  batchAssign := batchAssign
+  fennelAlpha := fennelAlpha
+  fennelGamma := fennelGamma
+  mlPartition := mlPartition
 
 /-- Canonical `BuffCutConfig` instantiated with **CBS** (Eq. `score:cbs`, `main.tex:182-185`). -/
 noncomputable def ofCBS (G : SimpleGraph V) [DecidableRel G.Adj]
     (k : ℕ) (hk : 0 < k) (qMax : ℕ) (hqMax : 0 < qMax) (delta : ℕ) (hdelta : 0 < delta)
     (dMax : ℕ) (B : ℕ) (hB : 0 < B) (discFactor θ : ℝ) (hdisc : 0 ≤ discFactor) (hθ : 0 ≤ θ)
-    (hubAssign : (V → Option (Fin k)) → V → Fin k)
-    (batchAssign : (V → Option (Fin k)) → (S : Finset V) → ({v : V // v ∈ S} → Fin k)) :
+    (fennelAlpha fennelGamma : ℝ)
+    (mlPartition : (S : Finset V) →
+      (BatchVertex S k → BatchVertex S k → ℝ) →
+      (BatchVertex S k → ℝ) →
+      ({v : V // v ∈ S} → Fin k)) :
     BuffCutConfig V where
   graph := G
   k := k
@@ -218,8 +297,9 @@ noncomputable def ofCBS (G : SimpleGraph V) [DecidableRel G.Adj]
     discretizeScore_mono hB hdisc (cbs_mono G dMax hθ hsub _)
   scoreIdx_local := fun hloc ↦ by
     rw [cbs_eq_of_inter_eq G dMax θ hloc]
-  hubAssign := hubAssign
-  batchAssign := batchAssign
+  fennelAlpha := fennelAlpha
+  fennelGamma := fennelGamma
+  mlPartition := mlPartition
 
 end BuffCutConfig
 
@@ -1374,17 +1454,30 @@ theorem streamingAlg_init : cfg.streamingAlg.init = cfg.initState := by
 @[simp]
 theorem streamingAlg_update (st : BuffCutState V cfg.k cfg.buckets) (v : V) :
     cfg.streamingAlg.update st v = cfg.stepNode st v := by
-  simp only [streamingAlg]
+  unfold streamingAlg
+  exact Eq.refl (cfg.stepNode st v)
 
 /-- Semantic equation for `streamingAlg.output`. -/
 @[simp]
 theorem streamingAlg_output (st : BuffCutState V cfg.k cfg.buckets) :
     cfg.streamingAlg.output st = (cfg.flush st).assigned := by
-  simp only [streamingAlg]
+  unfold streamingAlg
+  exact Eq.refl (cfg.flush st).assigned
 
 end BuffCutConfig
 
 end BuffCut
+
+attribute [nolint defsWithUnderscore] BuffCutConfig BuffCutConfig.graph BuffCutConfig.k
+  BuffCutConfig.qMax BuffCutConfig.delta BuffCutConfig.dMax BuffCutConfig.buckets
+  BuffCutConfig.scoreIdx BuffCutConfig.fennelAlpha BuffCutConfig.fennelGamma
+  BuffCutConfig.mlPartition BuffCutConfig.decAdj BuffCutConfig.hubAssign
+  BuffCutConfig.batchAssign BuffCutConfig.ofHAA BuffCutConfig.ofANR BuffCutConfig.ofCBS
+  BuffCutState BuffCutState.pq BuffCutState.batch BuffCutState.assigned BuffCutState.seen
+  BuffCutState.updateEvents BuffCutState.insertCount BuffCutState.extractCount
+  BuffCutState.extractScanSteps BuffCutConfig.initState BuffCutConfig.scoredSet
+  BuffCutConfig.updateNeighborsLoop BuffCutConfig.partitionBatch BuffCutConfig.stepNode
+  BuffCutConfig.flushPQ BuffCutConfig.flush BuffCutConfig.streamingAlg
 
 end Papers.arxiv_2602_21248
 

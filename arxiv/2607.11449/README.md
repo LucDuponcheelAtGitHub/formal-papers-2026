@@ -3,7 +3,6 @@
 - **Title**: *Robust sensor coverage in the presence of spatial obstacles and exclusion zones*
 - **Authors**: Vanshika Datta and C. Nahak (Department of Mathematics, IIT Kharagpur)
 - **Source**: `arXiv:2607.11449v3` (`math.OC`, August 2026; source `main.tex`)
-- **Root umbrella**: `Papers/arxiv_2607_11449.lean` (`Papers.arxiv_2607_11449`)
 - **Namespace**: `Papers.arxiv_2607_11449`
 - **Axioms**: standard Lean axioms (`[propext, Classical.choice, Quot.sound]`), with `0` `sorry`s and `0` custom axioms.
 
@@ -84,9 +83,16 @@ vector-space carriers under standard Lean axioms (`[propext, Classical.choice, Q
 4. **Amended statement** (`Papers/arxiv_2607_11449/CameraAndObstacleGeometry.lean`):
    `Papers.arxiv_2607_11449.coneAngleIndicator` and `Papers.arxiv_2607_11449.surveillanceIndicator_eq_one_iff` replace the
    shifted interval with the intrinsic 3D cone inequality $\delta \le \theta / 2$ (equivalently
-   $\|\mathbf{r}_{ij}\| \cos(\theta / 2) \le \langle \mathbf{o}_i, \mathbf{r}_{ij} \rangle$), and
-   `Papers.arxiv_2607_11449.ptzSurveillanceIndicator` enforces both PTZ field-of-view bounds
-   `cam.horizFOV` and `cam.vertFOV` alongside `cam.minRange` and `cam.maxRange`.
+   $\|\mathbf{r}_{ij}\| \cos(\theta / 2) \le \langle \mathbf{o}_i, \mathbf{r}_{ij} \rangle$).
+   For the separate horizontal and vertical PTZ apertures, `Papers.arxiv_2607_11449.projPlaneVec`
+   projects $\mathbf{r}_{ij}$ orthogonally onto the horizontal plane $\mathrm{span}\{\mathbf{o}, \mathbf{u}_H\}$
+   and vertical plane $\mathrm{span}\{\mathbf{o}, \mathbf{u}_V\}$ (with orthonormal pan/tilt camera frame
+   `PTZCamera.opticalAxis`, `PTZCamera.horizAxis`, `PTZCamera.vertAxis`),
+   `Papers.arxiv_2607_11449.projConeAngleIndicator` evaluates the projected 2D cone inequality in each plane, and
+   `Papers.arxiv_2607_11449.ptzSurveillanceIndicator` couples `cam.minRange`/`cam.maxRange`, both
+   `cam.horizFOV` and `cam.vertFOV` projected cones (`ptzSurveillanceIndicator_eq_one_iff_frustum`), and `βReq`
+   (strictly containing the inscribed circular cone via `ptzSurveillanceIndicator_eq_one_of_minCone`
+   and `ptzSurveillanceIndicator_strict_frustum_witness`).
 
 ---
 
@@ -101,15 +107,18 @@ vector-space carriers under standard Lean axioms (`[propext, Classical.choice, Q
    (so $\tan(\beta_s + \theta_s / 2) < 0$), subtracting places $(P_2, h)$ and $(P_3, h)$ on the
    opposite side of $x_s$—coinciding with the right-sideline coordinate $P_5$ at $\beta_s = \pi / 2$
    and lying outside the sector entirely.
-3. **Lean counterexamples** (`Papers/arxiv_2607_11449/CameraAndObstacleGeometry.lean`):
+3. **Lean counterexamples** (`Papers/arxiv_2607_11449/SectorIntersectionsAndArcs.lean`):
    `Papers.arxiv_2607_11449.erratum_P2_P3_sign_counterexample` (Case 2 hypotheses at $\beta_s = \pi / 2$,
    $\theta_s = \pi / 3$) and `Papers.arxiv_2607_11449.erratum_P2_P3_notMem_annularSector` (Case 3 hypotheses at
    $\beta_s = 3\pi / 4$, $\theta_s = \pi / 6$).
-4. **Amended statements** (`Papers/arxiv_2607_11449/CameraAndObstacleGeometry.lean`):
+4. **Amended statements** (`Papers/arxiv_2607_11449/SectorIntersectionsAndArcs.lean`):
    `Papers.arxiv_2607_11449.repairedInterP2`, `Papers.arxiv_2607_11449.repairedInterP3`,
    `Papers.arxiv_2607_11449.repairedInterP2_mem_sidelines_iff`, `Papers.arxiv_2607_11449.repairedInterP3_mem_sidelines_iff`,
    `Papers.arxiv_2607_11449.repairedInterP2_mem_sidelines_of_case2`, and
-   `Papers.arxiv_2607_11449.repairedInterP3_mem_sidelines_of_case3`.
+   `Papers.arxiv_2607_11449.repairedInterP3_mem_sidelines_of_case3` (where Case 2 and Case 5 make
+   explicit the implicit inner-arc clearance condition
+   $r_s \sin(\beta_s \pm \theta_s / 2) \le h$ required for the horizontal line $y = h$ to meet
+   the corresponding sideline at distance at least $r_s$).
 
 ---
 
@@ -125,9 +134,9 @@ vector-space carriers under standard Lean axioms (`[propext, Classical.choice, Q
    where $\cos$ is antitone and $\sin$ is monotone; outside the first quadrant (e.g.
    $\beta_s = \pi / 2$, $\theta_H = \pi / 2$), the arc point $(x_s, y_s + \rho)$ lies outside the
    stated $b_0$ interval.
-3. **Lean counterexample** (`Papers/arxiv_2607_11449/CameraAndObstacleGeometry.lean`):
+3. **Lean counterexample** (`Papers/arxiv_2607_11449/SectorIntersectionsAndArcs.lean`):
    `Papers.arxiv_2607_11449.erratum_arc_coord_interval_counterexample`.
-4. **Amended statements** (`Papers/arxiv_2607_11449/CameraAndObstacleGeometry.lean`):
+4. **Amended statements** (`Papers/arxiv_2607_11449/SectorIntersectionsAndArcs.lean`):
    `Papers.arxiv_2607_11449.mem_innerArc_iff_coords_of_first_quadrant` and
    `Papers.arxiv_2607_11449.mem_outerArc_iff_coords_of_first_quadrant` establish the exact characterization under
    $0 \le \beta_s - \theta_H / 2$ and $\beta_s + \theta_H / 2 \le \pi / 2$.
@@ -151,7 +160,10 @@ vector-space carriers under standard Lean axioms (`[propext, Classical.choice, Q
    Algorithm 3 as written (plus private-target irredundancy
    `Papers.arxiv_2607_11449.ratsSchedule_active_has_private_target`), and `Papers.arxiv_2607_11449.ratsScheduleK` together with
    `Papers.arxiv_2607_11449.ratsScheduleK_preserves_kCoverage` repairs the deactivation criterion to preserve
-   $\sum_{i=1}^m z_i G_{ij} \ge k$ for arbitrary $k$.
+   $\sum_{i=1}^m z_i G_{ij} \ge k$ for arbitrary $k$. Across Algorithms 1–2 (`gridCovSet`, `gridCovIndicator`,
+   `gridCovObjective`, `coveredTargetsCount`, `newlyCoveredTargetsCount`), objectives filter strictly over active
+   sensors (`active i = true`), and `ragcSweep_inactive_eq` / `ratcSweep_inactive_eq` confirm inactive sensors are
+   never modified (`inactive_sensor_filtered_witness`).
 
 ---
 
@@ -190,8 +202,12 @@ characterizations, algorithm invariants, and discrepancy repairs in **Sections 2
 - **Section 3.2 two-axis angular notation (Eq. (3.3))**: Eq. (3.3) writes
   horizontal/vertical superscripts $\cos^{-1}(\mathbf{o}_i \cdot \mathbf{r}_{ij} / \|\mathbf{r}_{ij}\|)^H$
   and $(\cdot)^V$ without specifying projection operators in $\mathbb{R}^3$; the formalization
-  models the intrinsic 3D cone indicator `coneAngleIndicator` alongside the PTZ-coupled
-  `ptzSurveillanceIndicator`, which enforces both `cam.horizFOV` and `cam.vertFOV` bounds.
+  provides both the isotropic 3D cone indicator `coneAngleIndicator` and the rectangular-frustum
+  PTZ indicator `ptzSurveillanceIndicator`, which projects $\mathbf{r}_{ij}$ via `projPlaneVec`
+  and `projConeAngleIndicator` onto the camera's horizontal and vertical planes (`PTZCamera.opticalAxis`,
+  `PTZCamera.horizAxis`, `PTZCamera.vertAxis`) for `cam.horizFOV` and `cam.vertFOV`
+  (`ptzSurveillanceIndicator_eq_one_iff_frustum`, `ptzSurveillanceIndicator_eq_one_of_minCone`,
+  `ptzSurveillanceIndicator_strict_frustum_witness`).
 - **Polygonal clipping (Sections 4.1–4.2)**: General obstacle clipping and exclusion zones are
   modeled directly via Borel-measurable clipped subsets `clippedSensingRegion` with upper and lower
   Lebesgue area bounds, paired with the exact 3D cuboid shadow area (`measureReal_cuboidGroundShadow`),
@@ -204,10 +220,10 @@ characterizations, algorithm invariants, and discrepancy repairs in **Sections 2
 
 | Module | Scope |
 |:--- |:--- |
-| `Papers/arxiv_2607_11449.lean` | Root umbrella re-exporting all four formalization modules |
 | `Papers/arxiv_2607_11449/RobustFeasibilityModel.lean` | Section 2.1 (RRF, Minkowski gauge, Chuong–Jeyakumar formula, uncoupled-set counterexample), Section 2.2 (2D annular sensing region, `atan2` equivalence & branch-cut witness, polar area), and Section 3.4 (uncertainty balls, worst-case/robust positions, grid coverage count) |
-| `Papers/arxiv_2607_11449/CameraAndObstacleGeometry.lean` | Section 3.1 (3D PTZ camera optics, hyperfocal range, FOV/resolution monotonicity), Section 3.2 (surveillance indicators, PTZ two-aperture indicator, & angular-interval counterexample), Section 3.3 (3D cuboid line-of-sight ground shadow decomposition & exact Lebesgue area, clipped sensing regions), and Sections 4.1–4.2 (`P₁`–`P₆` horizontal intersections, `P₂`/`P₃` sign repair, Cases 1–6 sideline/arc membership, Heron's formula, sideline & circular-arc bridges) |
-| `Papers/arxiv_2607_11449/AlgorithmsAndScheduling.lean` | Section 4.3 (RAGC, Algorithm 1), Section 4.4 (RATC & target $k$-coverage, Algorithm 2), Section 4.5 (RATS sleep scheduling, Algorithm 3, exact $1$-coverage & private-target irredundancy, generalized `ratsScheduleK`, $k = 2$ counterexample), and concrete Euclidean multi-sensor pipeline witness |
+| `Papers/arxiv_2607_11449/CameraAndObstacleGeometry.lean` | Section 3.1 (3D PTZ camera optics, hyperfocal range, FOV/resolution monotonicity, orthonormal camera axes), Section 3.2 (surveillance indicators, projected rectangular-frustum PTZ indicator, & angular-interval counterexample), and Section 3.3 (3D cuboid line-of-sight ground shadow decomposition & exact Lebesgue area, clipped sensing regions) |
+| `Papers/arxiv_2607_11449/SectorIntersectionsAndArcs.lean` | Sections 4.1–4.2 (`P₁`–`P₆` horizontal intersections, `P₂`/`P₃` sign repair, Cases 1–6 sideline/arc membership, Heron's formula, sideline & circular-arc bridges) |
+| `Papers/arxiv_2607_11449/AlgorithmsAndScheduling.lean` | Section 4.3 (`active`-filtered RAGC, Algorithm 1), Section 4.4 (`active`-filtered RATC & target $k$-coverage, Algorithm 2), Section 4.5 (RATS sleep scheduling, Algorithm 3, exact $1$-coverage & private-target irredundancy, generalized `ratsScheduleK`, $k = 2$ counterexample), and concrete Euclidean multi-sensor & inactive-sensor filtering witnesses |
 | `Papers/arxiv_2607_11449/NetworkPipeline.lean` | End-to-end integration of `PTZCamera`, `CuboidObstacle`, `rrfOfLinearSystem`, `robustLocation`, `ragcSweep`, `ratcSweep`, `ratsSchedule`, and `ratsScheduleK`, plus a joint coupled deployment witness running RAGC/RATC/RATS directly on `ptzClippedFootprint` |
 
 ---
@@ -244,13 +260,13 @@ and reusable modules in `PaperLib/`:
 | Sec. 2.1, Definition 2.2 (Eq. (2.4)) & Lemma 2.1 (L185–197) | Minkowski gauge function $\phi_\omega$, sublinearity/continuity, closure unit ball, and Minkowski norm characterization | `minkowskiGauge_char_of_convex_zero_mem_interior` | `RobustFeasibilityModel` |
 | Sec. 2.1, Eq. (2.5) & Theorem 2.2 (Eq. (2.6), L198–209) | Hypographical set $H(\bar{a},\bar{b})$, Chuong–Jeyakumar exact RRF formula, and uncoupled-set counterexample | `rrf_exact_formula`, `rrf_exact_formula_eucBall`, `erratum_rrf_uncoupled_Z_ne` | `RobustFeasibilityModel` |
 | Sec. 2.2, Eq. (2.7) (L211–236) | 2D annular sector sensing region, `atan2` bridge, polar area, branch-cut & zero-radius sharpness witnesses | `sensingRegion2D`, `sensingRegion2D_eq_atan2`, `sensingRegion2D_area`, `erratum_sensingArea_atan2_branchCut`, `self_mem_sensingRegion2D_zero_notMem_atan2` | `RobustFeasibilityModel` |
-| Sec. 3.1, Eq. (3.1) (L256–300) | 3D PTZ camera FOV, hyperfocal distance, resolution trade-off, orientation adjustments | `PTZCamera`, `PTZCamera.IsPhysical`, `PTZCamera.horizFOV`, `PTZCamera.vertFOV`, `PTZCamera.minRange`, `PTZCamera.maxRange`, `PTZCamera.imagingResolution`, `PTZCamera.adjustOrientation` | `CameraAndObstacleGeometry` |
-| Sec. 3.2, Eqs. (3.2)–(3.6) (L302–347) | Distance, angular cone, PTZ two-aperture, and inclination surveillance indicators; relative-angle witness | `relTargetVec`, `rangeIndicator`, `coneAngleIndicator`, `inclinationIndicator`, `surveillanceIndicator`, `surveillanceIndicator_eq_one_iff`, `ptzSurveillanceIndicator`, `ptzSurveillanceIndicator_eq_one_iff`, `erratum_eqn1_onAxis_false` | `CameraAndObstacleGeometry` |
+| Sec. 3.1, Eq. (3.1) (L256–300) | 3D PTZ camera FOV, hyperfocal distance, resolution trade-off, orientation adjustments, orthonormal axes | `PTZCamera`, `PTZCamera.IsPhysical`, `PTZCamera.horizFOV`, `PTZCamera.vertFOV`, `PTZCamera.minRange`, `PTZCamera.maxRange`, `PTZCamera.imagingResolution`, `PTZCamera.adjustOrientation`, `PTZCamera.opticalAxis`, `PTZCamera.horizAxis`, `PTZCamera.vertAxis` | `CameraAndObstacleGeometry` |
+| Sec. 3.2, Eqs. (3.2)–(3.6) (L302–347) | Distance, angular cone, rectangular-frustum PTZ two-aperture, and inclination surveillance indicators; relative-angle & frustum separation witnesses | `relTargetVec`, `rangeIndicator`, `coneAngleIndicator`, `projPlaneVec`, `projConeAngleIndicator`, `inclinationIndicator`, `surveillanceIndicator`, `surveillanceIndicator_eq_one_iff`, `ptzSurveillanceIndicator`, `ptzSurveillanceIndicator_eq_one_iff_frustum`, `ptzSurveillanceIndicator_eq_one_of_minCone`, `ptzSurveillanceIndicator_strict_frustum_witness`, `erratum_eqn1_onAxis_false` | `CameraAndObstacleGeometry` |
 | Sec. 3.3, Eqs. (3.7)–(3.12) (L348–412) | 3D cuboid occlusion shadow decomposition into trapezoids $O_1, O_2$, exact shadow area, clipped footprints | `CuboidObstacle`, `cuboidBox3D`, `cuboidGroundShadow`, `trapezoidO1`, `trapezoidO2`, `cuboidGroundShadow_ae_eq_union`, `measureReal_trapezoidO1`, `measureReal_trapezoidO2`, `measureReal_cuboidGroundShadow`, `clippedSensingRegion` | `CameraAndObstacleGeometry` |
 | Sec. 3.4, Eqs. (3.13)–(3.17) (L438–470) | Uncertainty balls, worst-case/robust positions, grid coverage count, joint 2D deployment witness | `uncertaintySet2D`, `closedUncertaintySet2D`, `worstCaseLocation`, `robustLocation`, `sensorGridCovIndicator`, `gridCovCount`, `intendedDomain_robustSensing_witness` | `RobustFeasibilityModel` |
-| Sec. 4.1, Cases 1–6 (Secs. 4.1.1–4.1.6, L497–604) | Horizontal-line sector intersections `P₁`–`P₆`, repaired `P₂`/`P₃`, and Case 1–6 membership theorems | `paperInterP1`–`paperInterP6`, `repairedInterP2`, `repairedInterP3`, `paperInterP1_P4_mem_annularSector`, `repairedInterP2_mem_sidelines_of_case2`, `repairedInterP3_mem_sidelines_of_case3`, `paperInterP5_mem_sidelines_of_case5`, `paperInterP6_mem_sidelines_of_case6`, `erratum_P2_P3_sign_counterexample`, `erratum_P2_P3_notMem_annularSector` | `CameraAndObstacleGeometry` |
-| Sec. 4.2, Eqs. (4.1)–(4.4) (L605–694) | Heron triangle area, sideline equation, circular arc coordinate bounds & outside-quadrant witness | `triangleArea_eq_heron`, `triangleArea_eq_heron_sides`, `mem_sideline_coord_iff_rays`, `mem_innerArc_iff_coords_of_first_quadrant`, `mem_outerArc_iff_coords_of_first_quadrant`, `erratum_arc_coord_interval_counterexample` | `CameraAndObstacleGeometry` |
-| Sec. 4.3, Eq. (4.5) & Algorithm 1 (RAGC, L695–740) | RAGC grid coverage maximization and monotone sweep guarantee | `gridCovSet`, `gridCovIndicator`, `gridCovObjective`, `ragcBestAngle`, `ragcSensorStep`, `ragcSweep`, `gridCovObjective_le_ragcSweep` | `AlgorithmsAndScheduling` |
-| Sec. 4.4, Eqs. (4.6)–(4.8) & Algorithm 2 (RATC, L742–787) | RATC target $k$-coverage multiplicity and monotone sweep guarantee | `targetCovMatrix`, `targetCovLevel`, `IsKTargetCovered`, `coveredTargetsCount`, `newlyCoveredTargetsCount`, `ratcBestAngle`, `ratcSweep`, `coveredTargetsCount_le_ratcSweep` | `AlgorithmsAndScheduling` |
+| Sec. 4.1, Cases 1–6 (Secs. 4.1.1–4.1.6, L497–604) | Horizontal-line sector intersections `P₁`–`P₆`, repaired `P₂`/`P₃`, and Case 1–6 membership theorems | `paperInterP1`–`paperInterP6`, `repairedInterP2`, `repairedInterP3`, `paperInterP1_P4_mem_annularSector`, `repairedInterP2_mem_sidelines_of_case2`, `repairedInterP3_mem_sidelines_of_case3`, `paperInterP5_mem_sidelines_of_case5`, `paperInterP6_mem_sidelines_of_case6`, `erratum_P2_P3_sign_counterexample`, `erratum_P2_P3_notMem_annularSector` | `SectorIntersectionsAndArcs` |
+| Sec. 4.2, Eqs. (4.1)–(4.4) (L605–694) | Heron triangle area, sideline equation, circular arc coordinate bounds & outside-quadrant witness | `triangleArea_eq_heron`, `triangleArea_eq_heron_sides`, `mem_sideline_coord_iff_rays`, `mem_innerArc_iff_coords_of_first_quadrant`, `mem_outerArc_iff_coords_of_first_quadrant`, `erratum_arc_coord_interval_counterexample` | `SectorIntersectionsAndArcs` |
+| Sec. 4.3, Eq. (4.5) & Algorithm 1 (RAGC, L695–740) | Active-filtered RAGC grid coverage maximization, inactive preservation, and monotone sweep guarantee | `gridCovSet`, `gridCovIndicator`, `gridCovObjective`, `ragcBestAngle`, `ragcSensorStep`, `ragcSweep`, `gridCovObjective_le_ragcSweep`, `ragcSweep_inactive_eq`, `inactive_sensor_filtered_witness` | `AlgorithmsAndScheduling` |
+| Sec. 4.4, Eqs. (4.6)–(4.8) & Algorithm 2 (RATC, L742–787) | Active-filtered RATC target $k$-coverage multiplicity, inactive preservation, and monotone sweep guarantee | `targetCovMatrix`, `targetCovLevel`, `IsKTargetCovered`, `coveredTargetsCount`, `newlyCoveredTargetsCount`, `ratcBestAngle`, `ratcSweep`, `isActiveKTargetCovered_one_iff_coveredTargetsCount_eq`, `coveredTargetsCount_le_ratcSweep`, `ratcSweep_inactive_eq`, `ratcSweep_preserves_oneCoverage` | `AlgorithmsAndScheduling` |
 | Sec. 4.5, Eqs. (4.9)–(4.10) & Algorithm 3 (RATS, L789–830) | RATS sleep scheduling, $1$-coverage & irredundancy invariants, generalized `ratsScheduleK`, $k = 2$ counterexample | `activeFlag`, `activeSensorCount`, `IsActiveKTargetCovered`, `ratsSchedule`, `ratsSchedule_preserves_oneCoverage`, `ratsSchedule_active_has_private_target`, `ratsScheduleK`, `ratsScheduleK_preserves_kCoverage`, `erratum_rats_kCoverage_counterexample` | `AlgorithmsAndScheduling` |
 | Integrated pipeline (Secs. 2–4) | Unified PTZ + cuboid + RRF + RAGC/RATC/RATS pipeline theorems & concrete coupled witness | `ptzClippedFootprint`, `ptzClippedFootprint_cuboid_area`, `robustPTZPipeline_invariants`, `robustPTZPipelineK_invariants`, `samplePTZCuboidPipeline_witness` | `NetworkPipeline` |

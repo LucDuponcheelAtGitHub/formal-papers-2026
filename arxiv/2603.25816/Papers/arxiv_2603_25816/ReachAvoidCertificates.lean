@@ -42,26 +42,24 @@ vanishing on unsafe sets with nonempty interior under standard Lean axioms.
   `mvPolynomial_eq_zero_of_nonneg_of_le_zero_of_interior_nonempty`.
 
 ## Source correspondence
-* `arXiv:2603.25816v1`,
-  `\label{corollary:reach-avoid infinite horizon}` (`TAC/sections/4_reach.tex:20-134`,
+* `arXiv:2603.25816v1`, Theorem 3 and Corollary 4 (`TAC/sections/4_reach.tex:20-134`,
   `TAC/sections/2_problem.tex:12`):
   `IsTimeVaryingReachAvoidCert`, `reachAvoidProb_ge_of_isTimeVaryingReachAvoidCert`,
   `IsTimeVaryingPolicyReachAvoidCert`, `reachAvoidProb_ge_of_isTimeVaryingPolicyReachAvoidCert`,
   `IsTimeVaryingUnboundedCert`, `counterexample_corollary_unbounded_tv`,
   `reachAvoidProb_top_ge_of_isTimeVaryingUnboundedCert_sdiff`.
-* `arXiv:2603.25816v1`, Remark 2, `\label{rem:alpha}`
-  (`TAC/sections/4_reach.tex:162-296`): `IsTimeInvariantReachAvoidCert`,
-  `counterexample_corollary_time_invariant`, `isTimeInvariantReachAvoidCert_of_supermartingale`,
+* `arXiv:2603.25816v1`, Corollary 5, Remark 2, and Remark 3 (`TAC/sections/4_reach.tex:162-296`):
+  `IsTimeInvariantReachAvoidCert`, `counterexample_corollary_time_invariant`,
+  `isTimeInvariantReachAvoidCert_of_supermartingale`,
   `mvPolynomial_eq_zero_of_nonneg_of_le_zero_of_interior_nonempty`.
 
 ## Formalization notes
-1. `TAC/sections/4_reach.tex:112-134` (`\label{corollary:reach-avoid infinite horizon}`,
-   `arXiv:2603.25816v1`): `\eqref{tv-bounded-6}` constrains `R(x, k + 1)` only on `Xs \ Xr`; when
-   `X₀ ⊆ Xs` meets `Xr`, `γ - (α_k + ∑_{i=1}^k β_i)` can fail
-   (`counterexample_corollary_unbounded_tv`); repaired on `Xs \ Xr` or via `max α_k α_{k+1}`.
-2. `TAC/sections/4_reach.tex:162-255` (`\label{col:reach-avoid time-invarying}`,
-   `arXiv:2603.25816v1`): omitting `R ≤ α` on `Xs \ Xr` at step `0` allows `R = 1` on a safe trap
-   in `Xs \ Xr`, refuting `γ - α - H β` and `γ - α` (`counterexample_corollary_time_invariant`).
+1. `TAC/sections/4_reach.tex:112-134` (Corollary 4, `arXiv:2603.25816v1`): Eq. (11f) constrains
+   `R(x, k + 1)` only on `Xs \ Xr`; when `X₀ ⊆ Xs` meets `Xr`, `γ - (α_k + ∑_{i=1}^k β_i)` can
+   fail (`counterexample_corollary_unbounded_tv`); repaired on `Xs \ Xr` or via `max α_k α_{k+1}`.
+2. `TAC/sections/4_reach.tex:162-255` (Corollary 5, `arXiv:2603.25816v1`): omitting `R ≤ α` on
+   `Xs \ Xr` at step `0` allows `R = 1` on a safe trap in `Xs \ Xr`, refuting `γ - α - H β` and
+   `γ - α` (`counterexample_corollary_time_invariant`).
 -/
 public section
 namespace Papers.arxiv_2603_25816
@@ -74,6 +72,7 @@ variable {n m w : ℕ} (f : (Fin n → ℝ) → (Fin m → ℝ) → (Fin w → �
   (μw : Measure (Fin w → ℝ)) (π : (Fin n → ℝ) → (Fin m → ℝ))
 
 /-- Domain-restricted time-varying bounded-horizon reach-avoid certificate on `X`. -/
+@[nolint defsWithUnderscore]
 def IsTimeVaryingReachAvoidCertOn (X Xs X₀ Xr : Set (Fin n → ℝ)) (H : ℕ)
     (R : (Fin n → ℝ) → ℕ → ℝ) (α β : ℕ → ℝ) (γ : ℝ) : Prop :=
   (∀ i ≤ H, Continuous fun x ↦ R x i) ∧ (0 ≤ γ ∧ (∀ i ≤ H, 0 ≤ α i) ∧
@@ -90,6 +89,7 @@ theorem isTimeVaryingReachAvoidCertOn_def : IsTimeVaryingReachAvoidCertOn f μw 
         R x i ≤ nextStateExpectation f μw π (fun x' ↦ R x' (i - 1)) x - α (i - 1) + α i + β i) ∧
       ∀ x ∈ X₀, γ ≤ R x H := by rfl
 /-- Global time-varying bounded-horizon reach-avoid certificate on `Fin n → ℝ`. -/
+@[nolint defsWithUnderscore]
 def IsTimeVaryingReachAvoidCert (Xs X₀ Xr : Set (Fin n → ℝ)) (H : ℕ)
     (R : (Fin n → ℝ) → ℕ → ℝ) (α β : ℕ → ℝ) (γ : ℝ) : Prop :=
   (∀ i ≤ H, Continuous fun x ↦ R x i) ∧ (0 ≤ γ ∧ (∀ i ≤ H, 0 ≤ α i) ∧
@@ -106,6 +106,7 @@ theorem isTimeVaryingReachAvoidCert_def : IsTimeVaryingReachAvoidCert f μw π =
         R x i ≤ nextStateExpectation f μw π (fun x' ↦ R x' (i - 1)) x - α (i - 1) + α i + β i) ∧
       ∀ x ∈ X₀, γ ≤ R x H := by rfl
 /-- Global time-varying unbounded-horizon reach-avoid certificate stabilizing at step `k + 1`. -/
+@[nolint defsWithUnderscore]
 def IsTimeVaryingUnboundedCert (Xs X₀ Xr : Set (Fin n → ℝ)) (k : ℕ)
     (R : (Fin n → ℝ) → ℕ → ℝ) (α β : ℕ → ℝ) (γ : ℝ) : Prop :=
   (∀ i ≤ k + 1, Continuous fun x ↦ R x i) ∧ (0 ≤ γ ∧ (∀ i ≤ k + 1, 0 ≤ α i) ∧
@@ -124,6 +125,7 @@ theorem isTimeVaryingUnboundedCert_def : IsTimeVaryingUnboundedCert f μw π =
       (∀ x ∈ Xs \ Xr, R x (k + 1) ≤ nextStateExpectation f μw π (fun x' ↦ R x' k) x) ∧
       ∀ x ∈ X₀, γ ≤ R x (k + 1) := by rfl
 /-- Domain-restricted time-invariant reach-avoid certificate on `X`, with unsafe set `X \ Xs`. -/
+@[nolint defsWithUnderscore]
 def IsTimeInvariantReachAvoidCertOn (X Xs X₀ Xr : Set (Fin n → ℝ))
     (R : (Fin n → ℝ) → ℝ) (α β γ : ℝ) : Prop :=
   Continuous R ∧ (0 ≤ α ∧ 0 ≤ β ∧ 0 ≤ γ) ∧ (∀ x ∈ X, 0 ≤ R x) ∧ (∀ x ∈ Xr, R x ≤ 1 + α) ∧
@@ -134,6 +136,7 @@ theorem isTimeInvariantReachAvoidCertOn_def : IsTimeInvariantReachAvoidCertOn f 
       (∀ x ∈ Xr, R x ≤ 1 + α) ∧ (∀ x ∈ X \ Xs, R x ≤ α) ∧
       (∀ x ∈ Xs \ Xr, R x ≤ nextStateExpectation f μw π R x + β) ∧ ∀ x ∈ X₀, γ ≤ R x := by rfl
 /-- Global time-invariant reach-avoid certificate on `Fin n → ℝ`, with unsafe set `Xsᶜ`. -/
+@[nolint defsWithUnderscore]
 def IsTimeInvariantReachAvoidCert (Xs X₀ Xr : Set (Fin n → ℝ))
     (R : (Fin n → ℝ) → ℝ) (α β γ : ℝ) : Prop :=
   Continuous R ∧ (0 ≤ α ∧ 0 ≤ β ∧ 0 ≤ γ) ∧ (∀ x, 0 ≤ R x) ∧ (∀ x ∈ Xr, R x ≤ 1 + α) ∧
@@ -802,7 +805,7 @@ theorem mvPolynomial_eq_zero_of_nonneg_of_le_zero_of_interior_nonempty
   rw [map_zero]; exact eq_zero_on_unsafe_of_nonneg_of_le_zero h_nonneg h_le x (hball hx_ball)
 end TimeInvariantAPI
 
-/-! ### Time-varying feedback policy certificates (`TAC/sections/2_problem.tex`, Theorem 1) -/
+/-! ### Time-varying feedback policy certificates (`TAC/sections/2_problem.tex:12`, Theorem 3) -/
 
 section TimeVaryingPolicyCertificates
 
@@ -813,6 +816,7 @@ variable {n m w : ℕ} (f : (Fin n → ℝ) → (Fin m → ℝ) → (Fin w → �
 /-- Domain-restricted time-varying bounded-horizon reach-avoid certificate on `X` for a
 time-varying feedback policy `π : ℕ → (Fin n → ℝ) → (Fin m → ℝ)`. At backward DP step
 `i ∈ [1, H]`, the one-step expectation uses the forward-time controller `π (H - i)`. -/
+@[nolint defsWithUnderscore]
 def IsTimeVaryingPolicyReachAvoidCertOn (X Xs X₀ Xr : Set (Fin n → ℝ)) (H : ℕ)
     (R : (Fin n → ℝ) → ℕ → ℝ) (α β : ℕ → ℝ) (γ : ℝ) : Prop :=
   (∀ i ≤ H, Continuous fun x ↦ R x i) ∧
@@ -839,6 +843,7 @@ theorem isTimeVaryingPolicyReachAvoidCertOn_def :
 
 /-- Global time-varying bounded-horizon reach-avoid certificate on `Fin n → ℝ` for a
 time-varying feedback policy `π : ℕ → (Fin n → ℝ) → (Fin m → ℝ)`. -/
+@[nolint defsWithUnderscore]
 def IsTimeVaryingPolicyReachAvoidCert (Xs X₀ Xr : Set (Fin n → ℝ)) (H : ℕ)
     (R : (Fin n → ℝ) → ℕ → ℝ) (α β : ℕ → ℝ) (γ : ℝ) : Prop :=
   (∀ i ≤ H, Continuous fun x ↦ R x i) ∧

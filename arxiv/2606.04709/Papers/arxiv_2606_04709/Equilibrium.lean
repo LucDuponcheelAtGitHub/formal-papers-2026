@@ -50,11 +50,11 @@ Formulations* (`arXiv:2606.04709`).
 
 From `journal_paper.tex` (`arXiv:2606.04709`):
 
-- `\label{subsec:shared_eq}`,
-  `\label{eq:shared_eq}`: `RegulatoryNetwork.thm_shared_equilibrium`,
+- Section 6.1, Theorem 4, Eq. (47)–(50) (`journal_paper.tex:2069–2110`):
+  `RegulatoryNetwork.thm_shared_equilibrium`,
   `RegulatoryNetwork.prodVecField_canonicalEquilibrium`,
   `RegulatoryNetwork.bcwVecField_canonicalEquilibrium`.
-- `\label{cor:global_unique}`, `\label{eq:exp_convergence_eq}`:
+- Corollary 6, Eq. (51)–(54) (`journal_paper.tex:2123–2188`):
   `RegulatoryNetwork.contractionRate`, `RegulatoryNetwork.prod_contraction_on_Ici`,
   `RegulatoryNetwork.bcw_contraction_on_Ici`, `RegulatoryNetwork.cor_global_unique`.
 
@@ -63,7 +63,7 @@ From `journal_paper.tex` (`arXiv:2606.04709`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set
 open scoped BigOperators ContDiff NNReal Topology
@@ -80,19 +80,23 @@ variable {n : ℕ} (G : RegulatoryNetwork n)
 
 /-- Product-of-logistics Jacobian matrix `J^{prod}(x)` with `(i, l)` entry
 `∂_{x_l} F_i^{prod}(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def prodJacobian (x : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i l ↦ (fderiv ℝ (fun y ↦ G.prodVecField y i) x) (Pi.single l 1)
 
 /-- Bias-corrected weighted Jacobian matrix `J^{bcw}(x)` with `(i, l)` entry
 `∂_{x_l} F_i^{bcw}(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bcwJacobian (x : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i l ↦ (fderiv ℝ (fun y ↦ G.bcwVecField y i) x) (Pi.single l 1)
 
 /-- Diagonal slope-ratio matrix `D = diag(2 - 2^{1 - m_i})`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def slopeRatioDiag : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.diagonal fun i ↦ slopeRatio (G.inDegree i)
 
 /-- Diagonal degradation matrix `Γ = diag(γ_1, ..., γ_n)`. -/
+@[expose, nolint defsWithUnderscore]
 def degradationDiag : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.diagonal G.γ
 
@@ -299,6 +303,7 @@ variable {n : ℕ} (G : RegulatoryNetwork n)
 
 /-- Contraction margin `α = min_i (γ_i - κ_i λ m_i / 4)` (`cor:global_unique`,
 `eq:contraction_rate`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def contractionRate [NeZero n] : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty
     fun i ↦ G.γ i - G.κ i * (G.lam * (G.inDegree i : ℝ) / 4)

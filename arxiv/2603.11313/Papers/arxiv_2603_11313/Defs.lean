@@ -28,27 +28,24 @@ optimization problems $(P_i)$, $(P_{i\alpha})$, $(P_i^h)$, and $(P_{i\alpha}^h)$
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.11313».rectDomain`, `gamma1`, `gamma2`, `gamma3`: rectangular domain and
+* `Papers.arxiv_2603_11313.rectDomain`, `gamma1`, `gamma2`, `gamma3`: rectangular domain and
   mixed boundary portions.
-* `Papers.«arxiv-2603.11313».hNorm`, `qNorm`, `bNorm`: $L^2(\Omega)$, $L^2(\Gamma_2)$, and
+* `Papers.arxiv_2603_11313.hNorm`, `qNorm`, `bNorm`: $L^2(\Omega)$, $L^2(\Gamma_2)$, and
   $H^{1/2}(\Gamma_1)$ norms.
-* `Papers.«arxiv-2603.11313».exactState`, `exactRobinState`: continuous solutions $u$ and
+* `Papers.arxiv_2603_11313.exactState`, `exactRobinState`: continuous solutions $u$ and
   $u_\alpha$.
-* `Papers.«arxiv-2603.11313».discreteState`, `discreteRobinState`, `improvedState`,
+* `Papers.arxiv_2603_11313.discreteState`, `discreteRobinState`, `improvedState`,
   `improvedRobinState`: piecewise-linear finite-difference approximations $u^h$, $u_\alpha^h$,
   $\widetilde{u}^h$, and $\widetilde{u}_\alpha^h$.
-* `Papers.«arxiv-2603.11313».costJ1`, `costJ1Robin`, `discreteCostJ1`, `discreteCostJ1Robin`,
+* `Papers.arxiv_2603_11313.costJ1`, `costJ1Robin`, `discreteCostJ1`, `discreteCostJ1Robin`,
   `costJ2`, `costJ2Robin`, `discreteCostJ2`, `discreteCostJ2Robin`, `costJ3`, `costJ3Robin`,
   `discreteCostJ3`, `discreteCostJ3Robin`: continuous and discrete cost functionals.
 
 ## Source correspondence
 
-* `arXiv:2603.11313v1`, Section 1 (`\label{intro}`):
-  Equations `\label{ec 1.1}`–`\label{J3-J3alpha}`.
-* `arXiv:2603.11313v1`, Section 2 (`\label{sec2}`):
-  Equations `\label{Def: u y ualpha}`–`\label{ec 2.3}`.
-* `arXiv:2603.11313v1`, Section 7 (`\label{sec7}`):
-  Equations `\label{matrizA}`–`\label{uhalpha-nueva}`.
+* `arXiv:2603.11313v1`, Section 1: Equations (1)–(12).
+* `arXiv:2603.11313v1`, Section 2: Equations (13)–(27).
+* `arXiv:2603.11313v1`, Section 7: Equations (91)–(118).
 
 ## Formalization notes
 
@@ -66,7 +63,7 @@ open MeasureTheory Set
 /-! ### Rectangular domain, boundary portions, and differential operators -/
 
 /-- The open rectangular domain $\Omega = (0, x_0) \times (0, y_0) \subset \mathbb{R}^2$. -/
-def rectDomain (x₀ y₀ : ℝ) : Set (ℝ × ℝ) :=
+@[nolint defsWithUnderscore] def rectDomain (x₀ y₀ : ℝ) : Set (ℝ × ℝ) :=
   Ioo 0 x₀ ×ˢ Ioo 0 y₀
 
 theorem rectDomain_def (x₀ y₀ : ℝ) : rectDomain x₀ y₀ = Ioo 0 x₀ ×ˢ Ioo 0 y₀ := by rfl
@@ -76,7 +73,7 @@ theorem rectDomain_def (x₀ y₀ : ℝ) : rectDomain x₀ y₀ = Ioo 0 x₀ ×�
   simp [rectDomain]
 
 /-- The closed rectangle $\overline{\Omega} = [0, x_0] \times [0, y_0] \subset \mathbb{R}^2$. -/
-def closedRectDomain (x₀ y₀ : ℝ) : Set (ℝ × ℝ) :=
+@[nolint defsWithUnderscore] def closedRectDomain (x₀ y₀ : ℝ) : Set (ℝ × ℝ) :=
   Icc 0 x₀ ×ˢ Icc 0 y₀
 
 theorem closedRectDomain_def (x₀ y₀ : ℝ) :
@@ -87,7 +84,7 @@ theorem closedRectDomain_def (x₀ y₀ : ℝ) :
   simp only [closedRectDomain, mem_prod, mem_Icc]
 
 /-- Left vertical boundary portion $\Gamma_1 = \{(0, y) : y \in (0, y_0]\}$. -/
-def gamma1 (y₀ : ℝ) : Set (ℝ × ℝ) :=
+@[nolint defsWithUnderscore] def gamma1 (y₀ : ℝ) : Set (ℝ × ℝ) :=
   {(0 : ℝ)} ×ˢ Ioc 0 y₀
 
 theorem gamma1_def (y₀ : ℝ) : gamma1 y₀ = {(0 : ℝ)} ×ˢ Ioc 0 y₀ := by rfl
@@ -97,7 +94,7 @@ theorem gamma1_def (y₀ : ℝ) : gamma1 y₀ = {(0 : ℝ)} ×ˢ Ioc 0 y₀ := b
   simp [gamma1, mem_prod]
 
 /-- Right vertical boundary portion $\Gamma_2 = \{(x_0, y) : y \in (0, y_0]\}$. -/
-def gamma2 (x₀ y₀ : ℝ) : Set (ℝ × ℝ) :=
+@[nolint defsWithUnderscore] def gamma2 (x₀ y₀ : ℝ) : Set (ℝ × ℝ) :=
   {x₀} ×ˢ Ioc 0 y₀
 
 theorem gamma2_def (x₀ y₀ : ℝ) : gamma2 x₀ y₀ = {x₀} ×ˢ Ioc 0 y₀ := by rfl
@@ -108,7 +105,7 @@ theorem gamma2_def (x₀ y₀ : ℝ) : gamma2 x₀ y₀ = {x₀} ×ˢ Ioc 0 y₀
 
 /-- Horizontal adiabatic boundary portion
 $\Gamma_3 = ([0, x_0] \times \{0\}) \cup ([0, x_0] \times \{y_0\})$. -/
-def gamma3 (x₀ y₀ : ℝ) : Set (ℝ × ℝ) :=
+@[nolint defsWithUnderscore] def gamma3 (x₀ y₀ : ℝ) : Set (ℝ × ℝ) :=
   (Icc 0 x₀ ×ˢ {(0 : ℝ)}) ∪ (Icc 0 x₀ ×ˢ {y₀})
 
 theorem gamma3_def (x₀ y₀ : ℝ) :
@@ -120,7 +117,7 @@ theorem gamma3_def (x₀ y₀ : ℝ) :
   simp [gamma3, mem_prod]
 
 /-- Partial derivative $\partial u / \partial x$ at $p = (x, y) \in \mathbb{R}^2$. -/
-noncomputable def partialX (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def partialX (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   deriv (fun x ↦ u (x, p.2)) p.1
 
 theorem partialX_def (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
@@ -130,7 +127,7 @@ theorem partialX_def (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     partialX u (x, y) = deriv (fun t ↦ u (t, y)) x := by rfl
 
 /-- Partial derivative $\partial u / \partial y$ at $p = (x, y) \in \mathbb{R}^2$. -/
-noncomputable def partialY (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def partialY (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   deriv (fun y ↦ u (p.1, y)) p.2
 
 theorem partialY_def (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
@@ -141,7 +138,7 @@ theorem partialY_def (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
 
 /-- Planar Laplacian $\Delta u = \partial_{xx} u + \partial_{yy} u$ at
 $p = (x, y) \in \mathbb{R}^2$. -/
-noncomputable def laplacian2D (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def laplacian2D (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   deriv (fun x ↦ partialX u (x, p.2)) p.1 + deriv (fun y ↦ partialY u (p.1, y)) p.2
 
 theorem laplacian2D_def (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
@@ -152,7 +149,7 @@ theorem laplacian2D_def (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
 
 /-- The $L^2(\Omega)$ norm $\|\cdot\|_H$ on the rectangular domain
 $\Omega = (0, x_0) \times (0, y_0)$. -/
-noncomputable def hNorm (x₀ y₀ : ℝ) (u : ℝ × ℝ → ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def hNorm (x₀ y₀ : ℝ) (u : ℝ × ℝ → ℝ) : ℝ :=
   lpNorm u 2 (volume.restrict (rectDomain x₀ y₀))
 
 theorem hNorm_def (x₀ y₀ : ℝ) (u : ℝ × ℝ → ℝ) :
@@ -173,7 +170,7 @@ theorem hNorm_fun_sub_comm (x₀ y₀ : ℝ) (u v : ℝ × ℝ → ℝ) :
   lpNorm_sub_comm u v 2 _
 
 /-- The $L^2(\Gamma_2)$ norm $\|\cdot\|_Q$ on $\Gamma_2 \cong (0, y_0)$. -/
-noncomputable def qNorm (y₀ : ℝ) (φ : ℝ → ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def qNorm (y₀ : ℝ) (φ : ℝ → ℝ) : ℝ :=
   lpNorm φ 2 (volume.restrict (Ioo 0 y₀))
 
 theorem qNorm_def (y₀ : ℝ) (φ : ℝ → ℝ) :
@@ -181,7 +178,7 @@ theorem qNorm_def (y₀ : ℝ) (φ : ℝ → ℝ) :
 
 /-- The $H^{1/2}(\Gamma_1)$ norm $\|\cdot\|_B$ combining the $L^2(0, y_0)$ norm and the
 Gagliardo–Slobodeckij $H^{1/2}(0, y_0)$ seminorm. -/
-noncomputable def bNorm (y₀ : ℝ) (ψ : ℝ → ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def bNorm (y₀ : ℝ) (ψ : ℝ → ℝ) : ℝ :=
   Real.sqrt (lpNorm ψ 2 (volume.restrict (Ioo 0 y₀)) ^ 2 + slobodeckijHalfSeminormSq 0 y₀ ψ)
 
 theorem bNorm_def (y₀ : ℝ) (ψ : ℝ → ℝ) :
@@ -193,7 +190,7 @@ theorem bNorm_def (y₀ : ℝ) (ψ : ℝ → ℝ) :
 /-! ### Uniform mesh, finite-difference matrices, and piecewise-linear states -/
 
 /-- Uniform spatial step $h = x_0 / n$. -/
-noncomputable def meshStep (x₀ : ℝ) (n : ℕ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def meshStep (x₀ : ℝ) (n : ℕ) : ℝ :=
   x₀ / (n : ℝ)
 
 theorem meshStep_def (x₀ : ℝ) (n : ℕ) : meshStep x₀ n = x₀ / (n : ℝ) := by rfl
@@ -204,7 +201,7 @@ theorem meshStep_pos {x₀ : ℝ} {n : ℕ} (hx₀ : 0 < x₀) (hn : 0 < n) : 0 
 
 /-- Grid node $x_{k+1} = k h$ (0-indexed by $k = 0, \dots, n$, so
 $x_i = \mathrm{gridNode}\,(i - 1)$). -/
-noncomputable def gridNode (x₀ : ℝ) (n k : ℕ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def gridNode (x₀ : ℝ) (n k : ℕ) : ℝ :=
   (k : ℝ) * meshStep x₀ n
 
 theorem gridNode_def (x₀ : ℝ) (n k : ℕ) : gridNode x₀ n k = (k : ℝ) * meshStep x₀ n := by rfl
@@ -219,7 +216,7 @@ theorem gridNode_last {x₀ : ℝ} {n : ℕ} (hn : n ≠ 0) : gridNode x₀ n n 
 
 /-- Exact continuous temperature state $u(x, y) = -\frac{1}{2} g x^2 + (g x_0 - q) x + b$ for
 system $(S)$. -/
-noncomputable def exactState (x₀ g q b : ℝ) (p : ℝ × ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def exactState (x₀ g q b : ℝ) (p : ℝ × ℝ) : ℝ :=
   -(1 / 2) * g * p.1 ^ 2 + (g * x₀ - q) * p.1 + b
 
 theorem exactState_def (x₀ g q b : ℝ) (p : ℝ × ℝ) :
@@ -231,7 +228,7 @@ theorem exactState_def (x₀ g q b : ℝ) (p : ℝ × ℝ) :
 /-- Exact continuous temperature state
 $u_\alpha(x, y) = -\frac{1}{2} g x^2 + (g x_0 - q) x + \frac{1}{\alpha}(g x_0 - q) + b$ for
 system $(S_\alpha)$. -/
-noncomputable def exactRobinState (x₀ α g q b : ℝ) (p : ℝ × ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def exactRobinState (x₀ α g q b : ℝ) (p : ℝ × ℝ) : ℝ :=
   -(1 / 2) * g * p.1 ^ 2 + (g * x₀ - q) * p.1 + (g * x₀ - q) / α + b
 
 theorem exactRobinState_def (x₀ α g q b : ℝ) (p : ℝ × ℝ) :
@@ -244,7 +241,7 @@ theorem exactRobinState_def (x₀ α g q b : ℝ) (p : ℝ × ℝ) :
 
 /-- Tridiagonal $n \times n$ finite-difference matrix $A$ for systems $(S^h)$ and
 $(\widetilde{S}^h)$. -/
-def dirichletMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+@[nolint defsWithUnderscore] def dirichletMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun r c ↦
     if r.1 + 1 = n then
       if c.1 + 1 = n then 1 else if c.1 + 2 = n then -1 else 0
@@ -259,7 +256,7 @@ theorem dirichletMatrix_apply (n : ℕ) (r c : Fin n) :
         if r.1 = c.1 then -2 else if r.1 + 1 = c.1 ∨ c.1 + 1 = r.1 then 1 else 0 := by rfl
 
 /-- Explicit inverse matrix $A^{-1}$ of `dirichletMatrix n`. -/
-def dirichletMatrixInv (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+@[nolint defsWithUnderscore] def dirichletMatrixInv (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun r c ↦
     if c.1 + 1 = n then (r.1 + 1 : ℝ) else -((min r.1 c.1 + 1 : ℕ) : ℝ)
 
@@ -268,6 +265,7 @@ theorem dirichletMatrixInv_apply (n : ℕ) (r c : Fin n) :
       if c.1 + 1 = n then (r.1 + 1 : ℝ) else -((min r.1 c.1 + 1 : ℕ) : ℝ) := by rfl
 
 /-- Right-hand side vector $T^h \in \mathbb{R}^n$ for the classical discrete system $(S^h)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dirichletRHS (x₀ : ℝ) (n : ℕ) (g q b : ℝ) : Fin n → ℝ :=
   let h := meshStep x₀ n
   fun r ↦
@@ -284,6 +282,7 @@ theorem dirichletRHS_apply (x₀ : ℝ) (n : ℕ) (g q b : ℝ) (r : Fin n) :
 
 /-- Right-hand side vector $\widetilde{T}^h \in \mathbb{R}^n$ for the improved discrete system
 $(\widetilde{S}^h)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def improvedDirichletRHS (x₀ : ℝ) (n : ℕ) (g q b : ℝ) : Fin n → ℝ :=
   let h := meshStep x₀ n
   fun r ↦
@@ -300,6 +299,7 @@ theorem improvedDirichletRHS_apply (x₀ : ℝ) (n : ℕ) (g q b : ℝ) (r : Fin
 
 /-- Tridiagonal $(n + 1) \times (n + 1)$ finite-difference matrix $A_\alpha$ for $(S_\alpha^h)$ and
 $(\widetilde{S}_\alpha^h)$. -/
+@[nolint defsWithUnderscore]
 def robinMatrix (n : ℕ) (α h : ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   Matrix.of fun r c ↦
     if r.1 = 0 then
@@ -319,6 +319,7 @@ theorem robinMatrix_apply (n : ℕ) (α h : ℝ) (r c : Fin (n + 1)) :
         if r.1 = c.1 then -2 else if r.1 + 1 = c.1 ∨ c.1 + 1 = r.1 then 1 else 0 := by rfl
 
 /-- Explicit inverse matrix $A_\alpha^{-1}$ of `robinMatrix n α h`. -/
+@[nolint defsWithUnderscore]
 noncomputable def robinMatrixInv (n : ℕ) (α h : ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   Matrix.of fun r c ↦
     (1 / (α * h)) *
@@ -332,6 +333,7 @@ theorem robinMatrixInv_apply (n : ℕ) (α h : ℝ) (r c : Fin (n + 1)) :
         else -(1 + ((min r.1 c.1 : ℕ) : ℝ) * α * h) := by rfl
 
 /-- Right-hand side vector $T_\alpha^h \in \mathbb{R}^{n+1}$ for $(S_\alpha^h)$ ($n \ge 1$). -/
+@[nolint defsWithUnderscore]
 noncomputable def robinRHS (x₀ : ℝ) (n : ℕ) (α g q b : ℝ) : Fin (n + 1) → ℝ :=
   let h := meshStep x₀ n
   fun r ↦
@@ -348,6 +350,7 @@ theorem robinRHS_apply (x₀ : ℝ) (n : ℕ) (α g q b : ℝ) (r : Fin (n + 1))
 
 /-- Right-hand side vector $\widetilde{T}_\alpha^h \in \mathbb{R}^{n+1}$ for the improved discrete
 system $(\widetilde{S}_\alpha^h)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def improvedRobinRHS (x₀ : ℝ) (n : ℕ) (α g q b : ℝ) : Fin (n + 1) → ℝ :=
   let h := meshStep x₀ n
   fun r ↦
@@ -363,6 +366,7 @@ theorem improvedRobinRHS_apply (x₀ : ℝ) (n : ℕ) (α g q b : ℝ) (r : Fin 
       else -g * h ^ 2 := by rfl
 
 /-- Nodal values $u^h_{k+1}$ ($k = 0, \dots, n$, corresponding to $i = k + 1$) for $(S^h)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteNodeVal (x₀ : ℝ) (n : ℕ) (g q b : ℝ) (k : ℕ) : ℝ :=
   let h := meshStep x₀ n
   b + (k : ℝ) * h * (g * x₀ - q) - h ^ 2 * g * (((k + 1 : ℕ) : ℝ) * (k : ℝ) / 2)
@@ -373,6 +377,7 @@ theorem discreteNodeVal_def (x₀ : ℝ) (n : ℕ) (g q b : ℝ) (k : ℕ) :
         meshStep x₀ n ^ 2 * g * (((k + 1 : ℕ) : ℝ) * (k : ℝ) / 2) := by rfl
 
 /-- Nodal values $u^h_{\alpha, k+1}$ ($k = 0, \dots, n$, $i = k + 1$) for $(S_\alpha^h)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteRobinNodeVal (x₀ : ℝ) (n : ℕ) (α g q b : ℝ) (k : ℕ) : ℝ :=
   let h := meshStep x₀ n
   (b + (g * x₀ - q) / α) + (k : ℝ) * (g * x₀ - q) * h - (g / α) * h -
@@ -386,6 +391,7 @@ theorem discreteRobinNodeVal_def (x₀ : ℝ) (n : ℕ) (α g q b : ℝ) (k : �
 
 /-- Nodal values $\widetilde{u}^h_{k+1}$ ($k = 0, \dots, n$, $i = k + 1$) for
 $(\widetilde{S}^h)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def improvedNodeVal (x₀ : ℝ) (n : ℕ) (g q b : ℝ) (k : ℕ) : ℝ :=
   let h := meshStep x₀ n
   b + (k : ℝ) * h * (g * x₀ - q) - (g * h ^ 2 / 2) * (k : ℝ) ^ 2
@@ -397,6 +403,7 @@ theorem improvedNodeVal_def (x₀ : ℝ) (n : ℕ) (g q b : ℝ) (k : ℕ) :
 
 /-- Nodal values $\widetilde{u}^h_{\alpha, k+1}$ ($k = 0, \dots, n$, $i = k + 1$) for
 $(\widetilde{S}_\alpha^h)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def improvedRobinNodeVal (x₀ : ℝ) (n : ℕ) (α g q b : ℝ) (k : ℕ) : ℝ :=
   let h := meshStep x₀ n
   b + (g * x₀ - q) / α + (k : ℝ) * h * (g * x₀ - q) - (g / 2) * ((k : ℝ) * h) ^ 2
@@ -408,14 +415,15 @@ theorem improvedRobinNodeVal_def (x₀ : ℝ) (n : ℕ) (α g q b : ℝ) (k : �
 
 /-- 0-based cell index $k \in \{0, \dots, n - 1\}$ (corresponding to $i = k + 1$) for
 $x \in \mathbb{R}$ on the uniform mesh of $[0, x_0]$. -/
-noncomputable def meshCellIndex (x₀ : ℝ) (n : ℕ) (x : ℝ) : ℕ :=
+@[nolint defsWithUnderscore] noncomputable def meshCellIndex (x₀ : ℝ) (n : ℕ) (x : ℝ) : ℕ :=
   if x ≤ 0 then 0 else min (n - 1) ⌊x / meshStep x₀ n⌋₊
 
 theorem meshCellIndex_def (x₀ : ℝ) (n : ℕ) (x : ℝ) :
     meshCellIndex x₀ n x = if x ≤ 0 then 0 else min (n - 1) ⌊x / meshStep x₀ n⌋₊ := by rfl
 
 /-- Piecewise-linear finite-difference state $u^h(x, y)$ associated with $(S^h)$
-(Equation `\label{Def uh}`). -/
+(Equation (22)). -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteState (x₀ : ℝ) (n : ℕ) (g q b : ℝ) (p : ℝ × ℝ) : ℝ :=
   let h := meshStep x₀ n
   let i : ℝ := ((meshCellIndex x₀ n p.1 + 1 : ℕ) : ℝ)
@@ -428,7 +436,8 @@ theorem discreteState_def (x₀ : ℝ) (n : ℕ) (g q b : ℝ) (p : ℝ × ℝ) 
       (g * x₀ - q - h * g * i) * p.1 + h ^ 2 * g * (i * (i - 1) / 2) + b := by rfl
 
 /-- Piecewise-linear finite-difference state $u_\alpha^h(x, y)$ associated with $(S_\alpha^h)$
-(Equation `\label{ec 2.3}`). -/
+(Equation (27)). -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteRobinState (x₀ : ℝ) (n : ℕ) (α g q b : ℝ) (p : ℝ × ℝ) : ℝ :=
   let h := meshStep x₀ n
   let i : ℝ := ((meshCellIndex x₀ n p.1 + 1 : ℕ) : ℝ)
@@ -443,7 +452,8 @@ theorem discreteRobinState_def (x₀ : ℝ) (n : ℕ) (α g q b : ℝ) (p : ℝ 
         ((i ^ 2 - i) / 2) * g * h ^ 2 := by rfl
 
 /-- Improved piecewise-linear finite-difference state $\widetilde{u}^h(x, y)$ associated with
-$(\widetilde{S}^h)$ (Equation `\label{uhtilde}`). -/
+$(\widetilde{S}^h)$ (Equation (100)). -/
+@[nolint defsWithUnderscore]
 noncomputable def improvedState (x₀ : ℝ) (n : ℕ) (g q b : ℝ) (p : ℝ × ℝ) : ℝ :=
   let h := meshStep x₀ n
   let i : ℝ := ((meshCellIndex x₀ n p.1 + 1 : ℕ) : ℝ)
@@ -457,7 +467,8 @@ theorem improvedState_def (x₀ : ℝ) (n : ℕ) (g q b : ℝ) (p : ℝ × ℝ) 
   rfl
 
 /-- Improved piecewise-linear finite-difference state $\widetilde{u}_\alpha^h(x, y)$ associated with
-$(\widetilde{S}_\alpha^h)$ (Equation `\label{uhalpha-nueva}`). -/
+$(\widetilde{S}_\alpha^h)$ (Equation (113)). -/
+@[nolint defsWithUnderscore]
 noncomputable def improvedRobinState (x₀ : ℝ) (n : ℕ) (α g q b : ℝ) (p : ℝ × ℝ) : ℝ :=
   let h := meshStep x₀ n
   let i : ℝ := ((meshCellIndex x₀ n p.1 + 1 : ℕ) : ℝ)
@@ -474,8 +485,8 @@ theorem improvedRobinState_def (x₀ : ℝ) (n : ℕ) (α g q b : ℝ) (p : ℝ 
 /-! ### Continuous and discrete quadratic cost functionals -/
 
 /-- Continuous distributed cost functional $J_1(g)$ for problem $(P_1)$
-(Equation `\label{J1-J1alpha}`). -/
-noncomputable def costJ1 (x₀ y₀ q b zd M₁ g : ℝ) : ℝ :=
+(Equation (6)). -/
+@[nolint defsWithUnderscore] noncomputable def costJ1 (x₀ y₀ q b zd M₁ g : ℝ) : ℝ :=
   (1 / 2) * hNorm x₀ y₀ (fun p ↦ exactState x₀ g q b p - zd) ^ 2 +
     (M₁ / 2) * hNorm x₀ y₀ (fun _ ↦ g) ^ 2
 
@@ -485,8 +496,8 @@ theorem costJ1_def (x₀ y₀ q b zd M₁ g : ℝ) :
         (M₁ / 2) * hNorm x₀ y₀ (fun _ ↦ g) ^ 2 := by rfl
 
 /-- Continuous distributed Robin cost functional $J_{1\alpha}(g)$ for problem $(P_{1\alpha})$
-(Equation `\label{J1-J1alpha}`). -/
-noncomputable def costJ1Robin (x₀ y₀ α q b zd M₁ g : ℝ) : ℝ :=
+(Equation (6)). -/
+@[nolint defsWithUnderscore] noncomputable def costJ1Robin (x₀ y₀ α q b zd M₁ g : ℝ) : ℝ :=
   (1 / 2) * hNorm x₀ y₀ (fun p ↦ exactRobinState x₀ α g q b p - zd) ^ 2 +
     (M₁ / 2) * hNorm x₀ y₀ (fun _ ↦ g) ^ 2
 
@@ -496,6 +507,7 @@ theorem costJ1Robin_def (x₀ y₀ α q b zd M₁ g : ℝ) :
         (M₁ / 2) * hNorm x₀ y₀ (fun _ ↦ g) ^ 2 := by rfl
 
 /-- Discrete distributed cost functional $J_1^h(g)$ for problem $(P_1^h)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteCostJ1 (x₀ y₀ : ℝ) (n : ℕ) (q b zd M₁ g : ℝ) : ℝ :=
   (1 / 2) * hNorm x₀ y₀ (fun p ↦ discreteState x₀ n g q b p - zd) ^ 2 +
     (M₁ / 2) * hNorm x₀ y₀ (fun _ ↦ g) ^ 2
@@ -506,6 +518,7 @@ theorem discreteCostJ1_def (x₀ y₀ : ℝ) (n : ℕ) (q b zd M₁ g : ℝ) :
         (M₁ / 2) * hNorm x₀ y₀ (fun _ ↦ g) ^ 2 := by rfl
 
 /-- Discrete distributed Robin cost functional $J_{1\alpha}^h(g)$ for problem $(P_{1\alpha}^h)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteCostJ1Robin (x₀ y₀ : ℝ) (n : ℕ) (α q b zd M₁ g : ℝ) : ℝ :=
   (1 / 2) * hNorm x₀ y₀ (fun p ↦ discreteRobinState x₀ n α g q b p - zd) ^ 2 +
     (M₁ / 2) * hNorm x₀ y₀ (fun _ ↦ g) ^ 2
@@ -516,8 +529,8 @@ theorem discreteCostJ1Robin_def (x₀ y₀ : ℝ) (n : ℕ) (α q b zd M₁ g : 
         (M₁ / 2) * hNorm x₀ y₀ (fun _ ↦ g) ^ 2 := by rfl
 
 /-- Continuous boundary flux cost functional $J_2(q)$ for problem $(P_2)$
-(Equation `\label{J2-J2alpha}`). -/
-noncomputable def costJ2 (x₀ y₀ g b zd M₂ q : ℝ) : ℝ :=
+(Equation (9)). -/
+@[nolint defsWithUnderscore] noncomputable def costJ2 (x₀ y₀ g b zd M₂ q : ℝ) : ℝ :=
   (1 / 2) * hNorm x₀ y₀ (fun p ↦ exactState x₀ g q b p - zd) ^ 2 +
     (M₂ / 2) * qNorm y₀ (fun _ ↦ q) ^ 2
 
@@ -527,8 +540,8 @@ theorem costJ2_def (x₀ y₀ g b zd M₂ q : ℝ) :
         (M₂ / 2) * qNorm y₀ (fun _ ↦ q) ^ 2 := by rfl
 
 /-- Continuous boundary flux Robin cost functional $J_{2\alpha}(q)$ for problem $(P_{2\alpha})$
-(Equation `\label{J2-J2alpha}`). -/
-noncomputable def costJ2Robin (x₀ y₀ α g b zd M₂ q : ℝ) : ℝ :=
+(Equation (9)). -/
+@[nolint defsWithUnderscore] noncomputable def costJ2Robin (x₀ y₀ α g b zd M₂ q : ℝ) : ℝ :=
   (1 / 2) * hNorm x₀ y₀ (fun p ↦ exactRobinState x₀ α g q b p - zd) ^ 2 +
     (M₂ / 2) * qNorm y₀ (fun _ ↦ q) ^ 2
 
@@ -538,6 +551,7 @@ theorem costJ2Robin_def (x₀ y₀ α g b zd M₂ q : ℝ) :
         (M₂ / 2) * qNorm y₀ (fun _ ↦ q) ^ 2 := by rfl
 
 /-- Discrete boundary flux cost functional $J_2^h(q)$ for problem $(P_2^h)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteCostJ2 (x₀ y₀ : ℝ) (n : ℕ) (g b zd M₂ q : ℝ) : ℝ :=
   (1 / 2) * hNorm x₀ y₀ (fun p ↦ discreteState x₀ n g q b p - zd) ^ 2 +
     (M₂ / 2) * qNorm y₀ (fun _ ↦ q) ^ 2
@@ -549,6 +563,7 @@ theorem discreteCostJ2_def (x₀ y₀ : ℝ) (n : ℕ) (g b zd M₂ q : ℝ) :
 
 /-- Discrete boundary flux Robin cost functional $J_{2\alpha}^h(q)$ for problem
 $(P_{2\alpha}^h)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteCostJ2Robin (x₀ y₀ : ℝ) (n : ℕ) (α g b zd M₂ q : ℝ) : ℝ :=
   (1 / 2) * hNorm x₀ y₀ (fun p ↦ discreteRobinState x₀ n α g q b p - zd) ^ 2 +
     (M₂ / 2) * qNorm y₀ (fun _ ↦ q) ^ 2
@@ -559,8 +574,8 @@ theorem discreteCostJ2Robin_def (x₀ y₀ : ℝ) (n : ℕ) (α g b zd M₂ q : 
         (M₂ / 2) * qNorm y₀ (fun _ ↦ q) ^ 2 := by rfl
 
 /-- Continuous boundary temperature cost functional $J_3(b)$ for problem $(P_3)$
-(Equation `\label{J3-J3alpha}`). -/
-noncomputable def costJ3 (x₀ y₀ g q zd M₃ b : ℝ) : ℝ :=
+(Equation (12)). -/
+@[nolint defsWithUnderscore] noncomputable def costJ3 (x₀ y₀ g q zd M₃ b : ℝ) : ℝ :=
   (1 / 2) * hNorm x₀ y₀ (fun p ↦ exactState x₀ g q b p - zd) ^ 2 +
     (M₃ / 2) * bNorm y₀ (fun _ ↦ b) ^ 2
 
@@ -570,8 +585,8 @@ theorem costJ3_def (x₀ y₀ g q zd M₃ b : ℝ) :
         (M₃ / 2) * bNorm y₀ (fun _ ↦ b) ^ 2 := by rfl
 
 /-- Continuous boundary temperature Robin cost functional $J_{3\alpha}(b)$ for problem
-$(P_{3\alpha})$ (Equation `\label{J3-J3alpha}`). -/
-noncomputable def costJ3Robin (x₀ y₀ α g q zd M₃ b : ℝ) : ℝ :=
+$(P_{3\alpha})$ (Equation (12)). -/
+@[nolint defsWithUnderscore] noncomputable def costJ3Robin (x₀ y₀ α g q zd M₃ b : ℝ) : ℝ :=
   (1 / 2) * hNorm x₀ y₀ (fun p ↦ exactRobinState x₀ α g q b p - zd) ^ 2 +
     (M₃ / 2) * bNorm y₀ (fun _ ↦ b) ^ 2
 
@@ -581,6 +596,7 @@ theorem costJ3Robin_def (x₀ y₀ α g q zd M₃ b : ℝ) :
         (M₃ / 2) * bNorm y₀ (fun _ ↦ b) ^ 2 := by rfl
 
 /-- Discrete boundary temperature cost functional $J_3^h(b)$ for problem $(P_3^h)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteCostJ3 (x₀ y₀ : ℝ) (n : ℕ) (g q zd M₃ b : ℝ) : ℝ :=
   (1 / 2) * hNorm x₀ y₀ (fun p ↦ discreteState x₀ n g q b p - zd) ^ 2 +
     (M₃ / 2) * bNorm y₀ (fun _ ↦ b) ^ 2
@@ -592,6 +608,7 @@ theorem discreteCostJ3_def (x₀ y₀ : ℝ) (n : ℕ) (g q zd M₃ b : ℝ) :
 
 /-- Discrete boundary temperature Robin cost functional $J_{3\alpha}^h(b)$ for problem
 $(P_{3\alpha}^h)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteCostJ3Robin (x₀ y₀ : ℝ) (n : ℕ) (α g q zd M₃ b : ℝ) : ℝ :=
   (1 / 2) * hNorm x₀ y₀ (fun p ↦ discreteRobinState x₀ n α g q b p - zd) ^ 2 +
     (M₃ / 2) * bNorm y₀ (fun _ ↦ b) ^ 2

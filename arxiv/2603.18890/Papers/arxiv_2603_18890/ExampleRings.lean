@@ -15,11 +15,12 @@ public import PaperLib.Topology.Separation.PSpace
 public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Algebra.DualNumber
 public import Mathlib.Algebra.Polynomial.AlgebraMap
-public import Mathlib.Algebra.Polynomial.Div
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
-public import Mathlib.RingTheory.Localization.FractionRing
+public import Mathlib.RingTheory.Localization.Defs
 
+import Mathlib.Algebra.Polynomial.Div
+import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -70,24 +71,26 @@ T. Singh, *On the $S$-version of some special elements in commutative rings*
 ## Source correspondence
 
 - `S-version_of_some_special_element.tex`:
-  - Example 2.11 (`exmp-weakly-s-reduced-not-u-s-reduced`):
+  - Example 2.11 (`S-version_of_some_special_element.tex:491-498`):
     `trivSqZeroExtSubmonoid`, `trivSqZeroExt_nilpotent_sAnnihilated`,
     `trivSqZeroExt_not_uniform_nilpotent_sAnnihilated`, `intNonZeroSubmonoid`,
     `isVonNeumannRegular_localization_intNonZero`, `IntPowTwoTorsion`,
     `intPowTwoTorsion_sTorsion`, `intPowTwoTorsion_not_usTorsion`.
-  - Example 3.3 (`uni-bool`): `example33S`, `example33_idempotent_elems`,
-    `example33_five_mul_nonidem`, `example33_not_boolean`.
-  - Example 3.4 (`exmp-S-vN-reg-not-u-S-vN-reg`): `example34S`, `example34_sIdempotent`,
-    `example34_not_uniform`.
-  - Example 3.5 (`exmp-u-s-von-neum-not-u-s-bool`): `ZModTwoProd`, `zModTwoProdS`,
-    `example35Ideal`, `Example35Ring`, `example35S`, `example35Ring_sbar_mul_eq`,
-    `example35Ring_not_isVonNeumannRegular`, `example35Ring_not_uniform_sIdempotent`.
-  - Example 3.7 (`exmp-u-s-pi-not-pi`): `prodZeroSubsemigroup`, `int_not_piRegular`.
-  - Example 3.8 (`exmp-u-s-pi-not-u-s-von-reg`): `prodUnitsSubmonoid`,
-    `zmod_four_piRegular`, `zmod_four_not_isVonNeumannRegular`.
+  - Example 3.3 (`S-version_of_some_special_element.tex:712-721`): `example33S`,
+    `example33_idempotent_elems`, `example33_five_mul_nonidem`, `example33_not_boolean`.
+  - Example 3.4 (`S-version_of_some_special_element.tex:725-753`): `example34S`,
+    `example34_sIdempotent`, `example34_not_uniform`.
+  - Example 3.5 (`S-version_of_some_special_element.tex:757-768`): `ZModTwoProd`,
+    `zModTwoProdS`, `example35Ideal`, `Example35Ring`, `example35S`,
+    `example35Ring_sbar_mul_eq`, `example35Ring_not_isVonNeumannRegular`,
+    `example35Ring_not_uniform_sIdempotent`.
+  - Example 3.7 (`S-version_of_some_special_element.tex:788-792`):
+    `prodZeroSubsemigroup`, `int_not_piRegular`.
+  - Example 3.8 (`S-version_of_some_special_element.tex:796-800`):
+    `prodUnitsSubmonoid`, `zmod_four_piRegular`, `zmod_four_not_isVonNeumannRegular`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_18890
 
@@ -142,6 +145,7 @@ theorem exists_mul_eq_zero_of_isNilpotent_of_isVonNeumannRegular_localization
 
 /-- The multiplicative submonoid `S × {0}` inside the trivial square-zero extension
 `TrivSqZeroExt R M`. -/
+@[nolint defsWithUnderscore]
 def trivSqZeroExtSubmonoid (R M : Type*) [CommRing R] [AddCommGroup M]
     [Module R M] [Module Rᵐᵒᵖ M] (S : Submonoid R) :
     Submonoid (TrivSqZeroExt R M) where
@@ -219,6 +223,7 @@ end TrivSqZeroExtHelpers
 section ConcreteExample26
 
 /-- The multiplicative submonoid `ℤ \ {0}` of nonzero integers. -/
+@[nolint defsWithUnderscore]
 abbrev intNonZeroSubmonoid : Submonoid ℤ :=
   nonZeroDivisors ℤ
 
@@ -237,11 +242,13 @@ theorem isVonNeumannRegular_localization_intNonZero :
 
 /-- The `ℤ`-module `⨁ n : ℕ, ZMod (2 ^ (n + 1))`, which is `S`-torsion for `S = ℤ \ {0}` but not
 uniformly `S`-torsion. -/
+@[nolint defsWithUnderscore]
 abbrev IntPowTwoTorsion : Type :=
   DirectSum ℕ (fun n : ℕ ↦ ZMod (2 ^ (n + 1)))
 
 /-- Scoped right `ℤ`-module instance on `IntPowTwoTorsion`, agreeing with the canonical left
 `ℤ`-action so `TrivSqZeroExt ℤ IntPowTwoTorsion` forms a commutative ring. -/
+@[nolint defsWithUnderscore]
 scoped instance instModuleIntOpIntPowTwoTorsion : Module ℤᵐᵒᵖ IntPowTwoTorsion where
   smul r x := r.unop • x
   one_smul x := one_smul ℤ x
@@ -329,7 +336,7 @@ end ConcreteExample26
 section ConcreteExamples33And34
 
 /-- The multiplicative submonoid `{1, 5}` of `ZMod 6`. -/
-def example33S : Submonoid (ZMod 6) where
+@[expose, nolint defsWithUnderscore] def example33S : Submonoid (ZMod 6) where
   carrier := {1, 5}
   one_mem' := Or.inl rfl
   mul_mem' {a b} ha hb := by
@@ -360,6 +367,7 @@ theorem example33_not_boolean : ¬ ∀ a : ZMod 6, a ^ 2 = a := by
   decide
 
 /-- The multiplicative submonoid `{(1, 1), (1, 2), (2, 1), (2, 2)}` of `ZMod 3 × ZMod 3`. -/
+@[nolint defsWithUnderscore]
 def example34S : Submonoid (ZMod 3 × ZMod 3) where
   carrier := {x : ZMod 3 × ZMod 3 | x.1 ≠ 0 ∧ x.2 ≠ 0}
   one_mem' := by decide
@@ -410,27 +418,33 @@ end ConcreteExamples33And34
 section ConcreteExample35
 
 /-- The base ring `ℤ/2ℤ × ℤ/2ℤ`. -/
+@[nolint defsWithUnderscore]
 abbrev ZModTwoProd : Type := ZMod 2 × ZMod 2
 
 /-- The distinguished idempotent `s = (1, 0) ∈ ℤ/2ℤ × ℤ/2ℤ`. -/
-def zModTwoProdS : ZModTwoProd := (1, 0)
+@[expose, nolint defsWithUnderscore] def zModTwoProdS : ZModTwoProd := (1, 0)
 
 /-- The ideal `⟨(1, 0)X, X^2⟩` in `(ℤ/2ℤ × ℤ/2ℤ)[X]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def example35Ideal : Ideal (Polynomial ZModTwoProd) :=
   Ideal.span {Polynomial.C zModTwoProdS * Polynomial.X, Polynomial.X ^ 2}
 
 /-- The quotient ring `(ℤ/2ℤ × ℤ/2ℤ)[X] / ⟨(1, 0)X, X^2⟩`. -/
+@[nolint defsWithUnderscore]
 abbrev Example35Ring : Type := Polynomial ZModTwoProd ⧸ example35Ideal
 
 /-- Canonical quotient homomorphism `(ℤ/2ℤ × ℤ/2ℤ)[X] →+* Example35Ring`. -/
+@[nolint defsWithUnderscore]
 noncomputable def example35Mk : Polynomial ZModTwoProd →+* Example35Ring :=
   Ideal.Quotient.mk example35Ideal
 
 /-- Image of `s = (1, 0)` in `Example35Ring`. -/
+@[nolint defsWithUnderscore]
 noncomputable def example35SBar : Example35Ring :=
   algebraMap ZModTwoProd Example35Ring zModTwoProdS
 
 /-- Image of the indeterminate `X` in `Example35Ring`. -/
+@[nolint defsWithUnderscore]
 noncomputable def example35X : Example35Ring :=
   example35Mk Polynomial.X
 
@@ -471,6 +485,7 @@ theorem example35X_sq : example35X ^ 2 = 0 := by
   exact Ideal.subset_span (Set.mem_insert_of_mem _ (Set.mem_singleton _))
 
 /-- The multiplicative submonoid `{1, example35SBar}` of `Example35Ring`. -/
+@[nolint defsWithUnderscore]
 noncomputable def example35S : Submonoid Example35Ring where
   carrier := {1, example35SBar}
   one_mem' := Or.inl rfl
@@ -488,6 +503,7 @@ theorem mem_example35S_iff (u : Example35Ring) :
   Iff.rfl
 
 /-- Constant-term ring homomorphism `Example35Ring →+* ZModTwoProd` induced by evaluation at `0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def example35EvalZero : Example35Ring →+* ZModTwoProd :=
   Ideal.Quotient.lift example35Ideal (Polynomial.evalRingHom 0) <| by
     intro p hp
@@ -499,7 +515,8 @@ noncomputable def example35EvalZero : Example35Ring →+* ZModTwoProd :=
 /-- Evaluating `example35EvalZero` on a polynomial quotient class gives `p.eval 0`. -/
 @[simp]
 theorem example35EvalZero_mk (p : Polynomial ZModTwoProd) :
-    example35EvalZero (example35Mk p) = p.eval 0 :=
+    example35EvalZero (example35Mk p) = p.eval 0 := by
+  unfold example35EvalZero example35Mk
   rfl
 
 /-- `example35EvalZero` is left inverse to `algebraMap`. -/
@@ -527,11 +544,13 @@ theorem example35SBar_ne_one : example35SBar ≠ 1 := by
   simp [zModTwoProdS] at hev
 
 /-- Second-coordinate projection `ZMod 2 × ZMod 2 →+* DualNumber (ZMod 2)`. -/
+@[nolint defsWithUnderscore]
 def zModTwoProdSndDual : ZModTwoProd →+* DualNumber (ZMod 2) :=
   (TrivSqZeroExt.inlHom (ZMod 2) (ZMod 2)).comp (RingHom.snd (ZMod 2) (ZMod 2))
 
 /-- Ring homomorphism `Example35Ring →+* DualNumber (ZMod 2)` sending `(a₁, a₂) + (0, b)X` to
 `a₂ + bε`, witnessing that `example35X ≠ 0` and `(1 + example35X)^2 ≠ 1 + example35X`. -/
+@[nolint defsWithUnderscore]
 noncomputable def example35ToDual : Example35Ring →+* DualNumber (ZMod 2) :=
   Ideal.Quotient.lift example35Ideal
     (Polynomial.eval₂RingHom zModTwoProdSndDual (DualNumber.eps : DualNumber (ZMod 2))) <| by
@@ -668,6 +687,7 @@ end ConcreteExample35
 section ConcreteExamples37And38
 
 /-- The multiplicative subsemigroup `S' × {0}` inside `R' × R''`. -/
+@[nolint defsWithUnderscore]
 def prodZeroSubsemigroup {R' R'' : Type*} [Monoid R'] [MonoidWithZero R'']
     (S' : Subsemigroup R') : Subsemigroup (R' × R'') where
   carrier := {x : R' × R'' | x.1 ∈ S' ∧ x.2 = 0}
@@ -681,6 +701,7 @@ theorem mem_prodZeroSubsemigroup_iff {R' R'' : Type*} [Monoid R'] [MonoidWithZer
   Iff.rfl
 
 /-- The multiplicative submonoid `S' × U(R'')` inside `R' × R''` for a submonoid `S' ≤ R'`. -/
+@[nolint defsWithUnderscore]
 def prodUnitsSubmonoid {R' R'' : Type*} [Monoid R'] [Monoid R'']
     (S' : Submonoid R') : Submonoid (R' × R'') where
   carrier := {x : R' × R'' | x.1 ∈ S' ∧ IsUnit x.2}

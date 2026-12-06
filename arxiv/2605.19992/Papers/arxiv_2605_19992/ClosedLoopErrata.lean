@@ -22,9 +22,9 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Theorem 4.2 Continuous-Forcing Counterexample (`arXiv:2605.19992v1`)
+# Theorem 4.3 Continuous-Forcing Counterexample (`arXiv:2605.19992v1`)
 
-Formalizes the counterexamples refuting the literal classical well-posedness claim of Theorem 4.2
+Formalizes the counterexamples refuting the literal classical well-posedness claim of Theorem 4.3
 (`MAS_arxive_0515.tex:808`) under the paper's standing forcing regularity
 $f \in C(\overline{Q}_\infty)$ (`:470`), both for pointwise $C^{2,1}$ closed-loop solutions and
 for $C(\mathbb{R}_{\ge 0}; (H^2(0, 1))^4) \cap C^1(\mathbb{R}_{\ge 0}; (L^2(0, 1))^4)$ solutions
@@ -437,7 +437,7 @@ private lemma erratum3_opRef_bessel_contradiction {W : ℝ → ScalarL2}
       (2 * ‖z‖ ^ 2 + 4) |>.exists
   exact absurd (hgoal_bound K) (not_le_of_gt hK)
 
-/-- Counterexample refuting the literal classical well-posedness claim of Theorem 4.2
+/-- Counterexample refuting the literal classical well-posedness claim of Theorem 4.3
 (`MAS_arxive_0515.tex:808`) under $f \in C(\overline{Q}_\infty)$ (`:470`), both for pointwise
 $C^{2,1}$ solutions and for $C(\mathbb{R}_{\ge 0}; (H^2)^4) \cap C^1(\mathbb{R}_{\ge 0}; (L^2)^4)$
 solutions. -/
@@ -445,8 +445,8 @@ theorem theorem_4_2_continuous_forcing_counterexample :
     (¬ ∃ (u v qHat : Fin 2 → ℝ → ℝ → ℝ) (uRef : ℝ → ℝ → ℝ),
       IsClosedLoopSolution erratum3Params u v qHat uRef (fun _ ↦ erratum3Forcing)
         0 0 0 0 0 0 0 0) ∧
-    (¬ ∃ (u : Fin 2 → ℝ → SobolevH2_01) (uRef : ℝ → SobolevH2_01)
-      (v qHat : Fin 2 → ℝ → SobolevH2_01),
+    (¬ ∃ (u : Fin 2 → ℝ → SobolevH201) (uRef : ℝ → SobolevH201)
+      (v qHat : Fin 2 → ℝ → SobolevH201),
       IsH2ClosedLoopSolution erratum3Params u uRef v qHat
         (fun _ t ↦ toScalarL2 (fun x ↦ erratum3Forcing x t)) 0 0 0 0 0 0 0 0) := by
   refine ⟨?_, ?_⟩
@@ -464,8 +464,10 @@ theorem theorem_4_2_continuous_forcing_counterexample :
     have hH_reg : ∀ i, IsClassicalParabolicField (H i) :=
       trackingLiftH_regularity erratum3Params (fun _ ↦ continuousOn_const)
         (fun _ ↦ continuousOn_const) (fun _ ↦ continuousOn_const)
-        (fun _ ↦ differentiable_const 0) (fun _ ↦ differentiable_const 0)
-        (fun _ ↦ differentiable_const 0) continuousOn_deriv_zero_wpe continuousOn_deriv_zero_wpe
+        (fun _ ↦ (differentiable_const 0).differentiableOn)
+        (fun _ ↦ (differentiable_const 0).differentiableOn)
+        (fun _ ↦ (differentiable_const 0).differentiableOn)
+        continuousOn_deriv_zero_wpe continuousOn_deriv_zero_wpe
         continuousOn_deriv_zero_wpe fun i ↦ (hcl.obs_sol i).regularity
     let S : ℝ → ℝ := fun t ↦ qHat 0 0 t + qHat 1 0 t
     let S' : ℝ → ℝ := fun t ↦ partialT (qHat 0) 0 t + partialT (qHat 1) 0 t
@@ -480,23 +482,24 @@ theorem theorem_4_2_continuous_forcing_counterexample :
     have hH_sum (x t : ℝ) : H 0 x t + H 1 x t = -S t + (x ^ 2 - x) * S t := by
       dsimp only [H, S]
       simp only [trackingLiftH_def, boundaryCouplingMatrix_mulVec_apply, trackingBoundaryQ_def,
-        Pi.zero_apply, show prevAgent (0 : Fin 2) = 1 from rfl,
-        show prevAgent (1 : Fin 2) = 0 from rfl, erratum3Params_l, erratum3Params_k]; ring
-    have hXX_sum (x t : ℝ) : partialXX (H 0) x t + partialXX (H 1) x t = 2 * S t := by
-      rw [← partialXX_add (hH_reg 0) (hH_reg 1), show (fun y s ↦ H 0 y s + H 1 y s) =
+        Pi.zero_apply, show prevAgent (0 : Fin 2) = 1 by rw [prevAgent_def]; decide,
+        show prevAgent (1 : Fin 2) = 0 by rw [prevAgent_def]; decide,
+        erratum3Params_l, erratum3Params_k]; ring
+    have hXX_sum (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) (t : ℝ) (ht : 0 ≤ t) :
+        partialXX (H 0) x t + partialXX (H 1) x t = 2 * S t := by
+      rw [← partialXX_add (hH_reg 0) (hH_reg 1) hx ht, show (fun y s ↦ H 0 y s + H 1 y s) =
         quadLift (fun s ↦ -S s) S from funext fun y ↦ funext fun s ↦ by
           rw [hH_sum y s, quadLift_def],
-        partialXX_quadLift]
-    have hT_sum (x t : ℝ) :
+        partialXX_quadLift _ _ hx]
+    have hT_sum (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) (t : ℝ) (ht : 0 ≤ t) :
         partialT (H 0) x t + partialT (H 1) x t = -S' t + (x ^ 2 - x) * S' t := by
-      have hdS : HasDerivAt S (S' t) t :=
-        (((hcl.obs_sol 0).regularity.differentiable_t 0 t).hasDerivAt.add
-          ((hcl.obs_sol 1).regularity.differentiable_t 0 t).hasDerivAt).congr_deriv
-          (by rw [← partialT_def, ← partialT_def])
-      rw [← partialT_add (hH_reg 0) (hH_reg 1), show (fun y s ↦ H 0 y s + H 1 y s) =
+      have hdS : HasDerivWithinAt S (S' t) (Ici 0) t :=
+        ((hcl.obs_sol 0).regularity.hasDerivWithinAt_t ⟨le_rfl, zero_le_one⟩ ht).add
+          ((hcl.obs_sol 1).regularity.hasDerivWithinAt_t ⟨le_rfl, zero_le_one⟩ ht)
+      rw [← partialT_add (hH_reg 0) (hH_reg 1) hx ht, show (fun y s ↦ H 0 y s + H 1 y s) =
         fun y s ↦ -S s + (y ^ 2 - y) * S s from funext fun y ↦ funext fun s ↦ hH_sum y s,
         partialT_def]
-      exact (hdS.neg.add (hdS.const_mul (x ^ 2 - x))).deriv
+      exact (hdS.neg.add (hdS.const_mul (x ^ 2 - x))).derivWithin (uniqueDiffOn_Ici 0 t ht)
     exact contradiction_of_isLiftedTrackingSolution hlift
       (quadTerm := fun i x t ↦ partialXX (H i) x t - H i x t - partialT (H i) x t)
       (fun i t ht ↦ ((continuousOn_partialXX_slice_wpe (hH_reg i) ht.1).fun_sub
@@ -506,7 +509,7 @@ theorem theorem_4_2_continuous_forcing_counterexample :
         rw [trackingLiftedF_def, erratum3Params_α, erratum3Params_lam]; dsimp only [H]; ring)
       (b₀ := fun t ↦ 3 * S t + S' t) (b₁ := fun t ↦ S t + S' t) (b₂ := fun t ↦ -(S t + S' t))
       ((hS_c.const_mul 3).fun_add hS'_c) (hS_c.fun_add hS'_c) (hS_c.fun_add hS'_c).neg
-      fun x _ t _ ↦ by linarith [hXX_sum x t, hH_sum x t, hT_sum x t]
+      fun x hx t ht ↦ by linarith [hXX_sum x hx t ht.1, hH_sum x t, hT_sum x hx t ht.1]
   · rintro ⟨u, uRef, v, qHat, hcl⟩
     have hw := hcl.w_toIsInhomogeneousClassicalSolution (fun _ ↦ isC1OnIci_const 0) 0
     simp only [Pi.zero_apply] at hw
@@ -524,7 +527,7 @@ theorem theorem_4_2_continuous_forcing_counterexample :
         sub_zero, add_zero]
     have hW_eq : (fun t ↦ valH2L (u 0 t - v 0 t - refLiftH2 erratum3Params 0 t)) =
         fun t ↦ valH2L (u 0 t - v 0 t) := funext fun t ↦ by rw [hH t, sub_zero]
-    have hinit : valH2L ((0 : SobolevH2_01) - 0 - refLiftH2 erratum3Params 0 0) = 0 := by
+    have hinit : valH2L ((0 : SobolevH201) - 0 - refLiftH2 erratum3Params 0 0) = 0 := by
       rw [hH 0]; simp
     rw [hF_eq, hW_eq, hinit] at hw
     exact erratum3_opRef_bessel_contradiction hw

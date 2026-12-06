@@ -22,7 +22,9 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Probability.Distributions.Gaussian.Fernique
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
+import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
 
 /-!
 # Generalized Fractional Neuronal Model, Stationary-Increment OU Input, and Estimators
@@ -36,6 +38,8 @@ realization from `arXiv:2606.09328v1` in Lean under standard Lean axioms.
 ## Main declarations
 
 * `Papers.arxiv_2606_09328.HasStationaryIncrements`,
+  `Papers.arxiv_2606_09328.HasStationaryIncrements.map_inc_eq_zero`,
+  `Papers.arxiv_2606_09328.HasStationaryIncrements.map_sub`,
   `Papers.arxiv_2606_09328.HasStationaryIncrements.map_sub_eq_zero`,
   `Papers.arxiv_2606_09328.hasStationaryIncrements_const`,
   `Papers.arxiv_2606_09328.IsFractionalBrownianMotion.hasStationaryIncrements`
@@ -72,25 +76,26 @@ realization from `arXiv:2606.09328v1` in Lean under standard Lean axioms.
 ## Source correspondence
 
 * `manuscript-final.tex` (`arXiv:2606.09328v1`):
-  * Section 1–2 stationary-increment noise and generalized OU equation in `\eqref{Gmod}` (lines
-    183–186, 203–209): `HasStationaryIncrements`,
-    `IsFractionalBrownianMotion.hasStationaryIncrements`, `fractionalNeuronalNoise`,
-    `fractionalNeuronalNoiseReal`, `memHolderOn_fractionalNeuronalNoiseReal`,
+  * Section 1–2 stationary-increment noise and generalized OU equation in Eq. (2.1) with
+    initial condition $\eta(0) = 0$ (`manuscript-final.tex:183-186,203-209`):
+    `HasStationaryIncrements`, `IsFractionalBrownianMotion.hasStationaryIncrements`,
+    `fractionalNeuronalNoise`, `fractionalNeuronalNoiseReal`,
+    `memHolderOn_fractionalNeuronalNoiseReal`,
     `integral_fractionalNeuronalNoise_of_isFractionalBrownianMotion`.
-  * Section 2 fractional state dynamics `\eqref{Gmod}`, `\eqref{eq:Caputo}`, `\eqref{eq:sol}`, and
-    `\eqref{eq:ML}` (lines 203–223): `fractionalNeuronalPotential`, `fractionalNeuronalState`,
-    `fractionalNeuronalState_eq_sol`, `marchaudCaputoDeriv_fractionalNeuronalState`,
+  * Section 2 fractional state dynamics Eqs. (2.1)–(2.4) (`manuscript-final.tex:203-223`):
+    `fractionalNeuronalPotential`, `fractionalNeuronalState`, `fractionalNeuronalState_eq_sol`,
+    `marchaudCaputoDeriv_fractionalNeuronalState`,
     `integral_fractionalNeuronalState_of_isFractionalBrownianMotion`.
-  * Section 2 Definition 2.1 `\eqref{eq:hatalpha}`–`\eqref{eq:hatA}` and noise reconstruction
-    `\eqref{eq:eta-proxy}` (lines 229–270): `hatAlpha`, `hatA`, `stabilizedPotential`,
-    `hatEtaProxy`, `hatEtaCorrected`.
-  * Section 3.1 L1 Caputo discretization `\eqref{approxCaputo}` and fBm neuronal realization
-    (lines 500–508): `caputoDeriv_piecewiseLinearMesh_state`,
+  * Section 2 Definition 2.1 Eqs. (2.5)–(2.6), stabilized process Eq. (2.7), and noise
+    reconstruction Eq. (2.8) (`manuscript-final.tex:229-270`): `hatAlpha`, `hatA`,
+    `stabilizedPotential`, `hatEtaProxy`, `hatEtaCorrected`.
+  * Section 3.1 L1 Caputo discretization Eq. (3.1) and fBm neuronal realization
+    (`manuscript-final.tex:500-508`): `caputoDeriv_piecewiseLinearMesh_state`,
     `marchaudCaputoDeriv_piecewiseLinearMesh_state`, `exists_fbm_fractionalNeuronalSystem`.
 
 ## Formalization Notes
 
-* In Section 2 (lines 255–265 of `manuscript-final.tex`), for
+* In Section 2 (`manuscript-final.tex:255-265`), for
   $\tilde V_t = V_t - E_\alpha(A t^\alpha)$ where $D^\alpha V_t = A V_t + \eta(t)$ and
   $D^\alpha E_\alpha(A t^\alpha) = A E_\alpha(A t^\alpha)$, subtracting the two equations yields
   $D^\alpha \tilde V_t = A \tilde V_t + \eta(t)$
@@ -99,14 +104,14 @@ realization from `arXiv:2606.09328v1` in Lean under standard Lean axioms.
   $\tilde V_t = \Gamma(\alpha)^{-1} \int_0^t s^{\alpha - 1} \eta(t - s)\,\mathrm{d}s$ at $A = 0$,
   `stabilizedPotential_zero_drift`). Both the literal proxy estimator
   $\hat\eta(t) = D^{\hat\alpha}[V_t - E_{\hat\alpha}(\hat A t^{\hat\alpha})]$ from
-  `\eqref{eq:eta-proxy}` (`hatEtaProxy`) and the drift-compensated estimator
+  Eq. (2.8) (`hatEtaProxy`) and the drift-compensated estimator
   $\hat\eta(t) - \hat A \tilde V_t$ (`hatEtaCorrected`) are formalized here.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
-open scoped BigOperators ENNReal NNReal Real Topology
+open scoped BigOperators ENNReal NNReal Real RealInnerProductSpace Topology
 
 namespace Papers.arxiv_2606_09328
 
@@ -115,35 +120,140 @@ namespace Papers.arxiv_2606_09328
 section StationaryIncrements
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- A real-valued process `G : ℝ≥0 → Ω → ℝ` has **stationary increments** under `P` if the law of
-`ω ↦ G (s + h) ω - G s ω` under `P` is invariant in `s : ℝ≥0` for every lag `h : ℝ≥0`. -/
+/-- A real-valued process `G : ℝ≥0 → Ω → ℝ` has **stationary increments** under `P` if for every
+`n : ℕ` and lag tuple `h : Fin n → ℝ≥0`, the joint finite-dimensional law of
+`ω ↦ (fun i ↦ G (s + h i) ω - G s ω)` under `P` is invariant in `s : ℝ≥0`. -/
+@[expose, nolint defsWithUnderscore]
 def HasStationaryIncrements (G : ℝ≥0 → Ω → ℝ) (P : Measure Ω) : Prop :=
-  ∀ s t h : ℝ≥0,
-    Measure.map (fun ω ↦ G (s + h) ω - G s ω) P = Measure.map (fun ω ↦ G (t + h) ω - G t ω) P
+  ∀ (n : ℕ) (h : Fin n → ℝ≥0) (s t : ℝ≥0),
+    Measure.map (fun ω i ↦ G (s + h i) ω - G s ω) P =
+      Measure.map (fun ω i ↦ G (t + h i) ω - G t ω) P
 theorem hasStationaryIncrements_def (G : ℝ≥0 → Ω → ℝ) (P : Measure Ω) :
-    HasStationaryIncrements G P = ∀ s t h : ℝ≥0,
-      Measure.map (fun ω ↦ G (s + h) ω - G s ω) P =
-        Measure.map (fun ω ↦ G (t + h) ω - G t ω) P := rfl
+    HasStationaryIncrements G P = ∀ (n : ℕ) (h : Fin n → ℝ≥0) (s t : ℝ≥0),
+      Measure.map (fun ω i ↦ G (s + h i) ω - G s ω) P =
+        Measure.map (fun ω i ↦ G (t + h i) ω - G t ω) P := rfl
 @[simp, grind =] theorem hasStationaryIncrements_iff {G : ℝ≥0 → Ω → ℝ} {P : Measure Ω} :
-    HasStationaryIncrements G P ↔ ∀ s t h : ℝ≥0,
-      Measure.map (fun ω ↦ G (s + h) ω - G s ω) P =
-        Measure.map (fun ω ↦ G (t + h) ω - G t ω) P := Iff.rfl
-/-- Every increment `G (s + h) - G s` shares the law of `G h - G 0` under `P`. -/
+    HasStationaryIncrements G P ↔ ∀ (n : ℕ) (h : Fin n → ℝ≥0) (s t : ℝ≥0),
+      Measure.map (fun ω i ↦ G (s + h i) ω - G s ω) P =
+        Measure.map (fun ω i ↦ G (t + h i) ω - G t ω) P := Iff.rfl
+/-- Every finite tuple of increments `(G (s + h i) - G s)_{i}` shares the joint law of
+`(G (h i) - G 0)_{i}` under `P`. -/
+theorem HasStationaryIncrements.map_inc_eq_zero {G : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hG : HasStationaryIncrements G P) {n : ℕ} (h : Fin n → ℝ≥0) (s : ℝ≥0) :
+    Measure.map (fun ω i ↦ G (s + h i) ω - G s ω) P =
+      Measure.map (fun ω i ↦ G (h i) ω - G 0 ω) P := by
+  simpa [zero_add] using hG n h s 0
+/-- Joint increment stationarity implies 1-dimensional marginal increment stationarity for any
+`a.e.`-measurable process. -/
+theorem HasStationaryIncrements.map_sub {G : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hG : HasStationaryIncrements G P) (hG_meas : ∀ u, AEMeasurable (G u) P)
+    (s t h : ℝ≥0) :
+    Measure.map (fun ω ↦ G (s + h) ω - G s ω) P =
+      Measure.map (fun ω ↦ G (t + h) ω - G t ω) P := by
+  let e : (Fin 1 → ℝ) ≃ᵐ ℝ := MeasurableEquiv.funUnique (Fin 1) ℝ
+  have hs : AEMeasurable (fun ω (_ : Fin 1) ↦ G (s + h) ω - G s ω) P :=
+    aemeasurable_pi_iff.mpr fun _ ↦ (hG_meas (s + h)).sub (hG_meas s)
+  have ht : AEMeasurable (fun ω (_ : Fin 1) ↦ G (t + h) ω - G t ω) P :=
+    aemeasurable_pi_iff.mpr fun _ ↦ (hG_meas (t + h)).sub (hG_meas t)
+  have hmap := congrArg (Measure.map e) (hG 1 (fun _ ↦ h) s t)
+  rwa [AEMeasurable.map_map_of_aemeasurable e.measurable.aemeasurable hs,
+    AEMeasurable.map_map_of_aemeasurable e.measurable.aemeasurable ht] at hmap
+/-- Every increment `G (s + h) - G s` shares the 1-dimensional law of `G h - G 0` under `P`. -/
 theorem HasStationaryIncrements.map_sub_eq_zero {G : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
-    (hG : HasStationaryIncrements G P) (s h : ℝ≥0) :
+    (hG : HasStationaryIncrements G P) (hG_meas : ∀ u, AEMeasurable (G u) P) (s h : ℝ≥0) :
     Measure.map (fun ω ↦ G (s + h) ω - G s ω) P = Measure.map (fun ω ↦ G h ω - G 0 ω) P := by
-  simpa [zero_add] using hG s 0 h
+  simpa [zero_add] using hG.map_sub hG_meas s 0 h
 /-- Time-constant processes have stationary increments under any measure. -/
 theorem hasStationaryIncrements_const (c : Ω → ℝ) (P : Measure Ω) :
-    HasStationaryIncrements (fun _ ↦ c) P := fun _ _ _ ↦ rfl
-/-- Every fractional Brownian motion with Hurst exponent `H ≠ 0` has stationary increments. -/
+    HasStationaryIncrements (fun _ ↦ c) P := fun _ _ _ _ ↦ rfl
+private lemma fbmCov_inc_eq {H : ℝ} (hH : H ≠ 0) (u a b : ℝ≥0) :
+    fbmCov H (u + a) (u + b) - fbmCov H u (u + b) - fbmCov H (u + a) u + fbmCov H u u =
+      fbmCov H a b := by
+  have h2H : 2 * H ≠ 0 := mul_ne_zero two_ne_zero hH
+  simp only [fbmCov_apply, NNReal.coe_add, sub_self, abs_zero, Real.zero_rpow h2H]
+  have h1 : |((u : ℝ) + (b : ℝ)) - ((u : ℝ) + (a : ℝ))| = |(b : ℝ) - (a : ℝ)| := by ring_nf
+  have h2 : |((u : ℝ) + (b : ℝ)) - (u : ℝ)| = (b : ℝ) := by
+    rw [show ((u : ℝ) + (b : ℝ)) - (u : ℝ) = (b : ℝ) by ring, abs_of_nonneg b.coe_nonneg]
+  have h3 : |(u : ℝ) - ((u : ℝ) + (a : ℝ))| = (a : ℝ) := by
+    rw [show (u : ℝ) - ((u : ℝ) + (a : ℝ)) = -(a : ℝ) by ring, abs_neg, abs_of_nonneg a.coe_nonneg]
+  rw [h1, h2, h3]; ring
+/-- Every fractional Brownian motion with Hurst exponent `H ≠ 0` has joint finite-dimensional
+stationary increments. -/
 theorem IsFractionalBrownianMotion.hasStationaryIncrements {H : ℝ} {X : ℝ≥0 → Ω → ℝ}
     {P : Measure Ω} (hX : IsFractionalBrownianMotion H X P) (hH : H ≠ 0) :
-    HasStationaryIncrements X P := fun s t h ↦ by
-  have hs := (hX.hasLaw_sub hH s (s + h)).map_eq; have ht := (hX.hasLaw_sub hH t (t + h)).map_eq
-  rw [show ((s + h : ℝ≥0) : ℝ) - (s : ℝ) = (h : ℝ) by push_cast; ring] at hs
-  rw [show ((t + h : ℝ≥0) : ℝ) - (t : ℝ) = (h : ℝ) by push_cast; ring] at ht
-  exact hs.trans ht.symm
+    HasStationaryIncrements X P := fun n h s t ↦ by
+  have hP : IsProbabilityMeasure P := hX.isProbabilityMeasure
+  let eLp : (Fin n → ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin n) :=
+    (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin n ↦ ℝ)).symm
+  let inc : ℝ≥0 → Ω → (Fin n → ℝ) := fun u ω i ↦ X (u + h i) ω - X u ω
+  have hinc_ae : ∀ u, AEMeasurable (inc u) P := fun u ↦
+    aemeasurable_pi_iff.mpr fun i ↦ (hX.aemeasurable (u + h i)).sub (hX.aemeasurable u)
+  have hinc_gauss : ∀ u, IsGaussian (P.map (eLp ∘ inc u)) := fun u ↦ by
+    let I : Finset ℝ≥0 := insert u (Finset.univ.image (fun i : Fin n ↦ u + h i))
+    let Llin : (I → ℝ) →ₗ[ℝ] (Fin n → ℝ) :=
+      { toFun := fun v i ↦
+          v ⟨u + h i, Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Finset.mem_univ i))⟩ -
+            v ⟨u, Finset.mem_insert_self _ _⟩
+        map_add' := fun v w ↦ by ext i; simp only [Pi.add_apply]; ring
+        map_smul' := fun c v ↦ by
+          ext i; simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; ring }
+    let L : (I → ℝ) →L[ℝ] EuclideanSpace ℝ (Fin n) :=
+      eLp.toContinuousLinearMap.comp Llin.toContinuousLinearMap
+    have hcomp : eLp ∘ inc u = L ∘ (fun ω ↦ I.restrict (X · ω)) := by
+      ext ω i; simp [L, Llin, eLp, inc, Finset.restrict_def]
+    rw [hcomp]
+    exact ((hX.isGaussianProcess.hasGaussianLaw I).map L).isGaussian_map
+  have heq_lp : P.map (eLp ∘ inc s) = P.map (eLp ∘ inc t) := by
+    have hs_g := hinc_gauss s
+    have ht_g := hinc_gauss t
+    apply IsGaussian.ext
+    · have hint : ∀ u, ∫ x, id x ∂(P.map (eLp ∘ inc u)) = 0 := fun u ↦ by
+        rw [integral_map (eLp.continuous.measurable.comp_aemeasurable (hinc_ae u)) (by fun_prop)]
+        simp only [id_eq, Function.comp_apply]
+        rw [ContinuousLinearEquiv.integral_comp_comm]
+        have heval : ∫ ω, inc u ω ∂P = 0 := by
+          ext i
+          dsimp only [inc]
+          rw [eval_integral (f := fun ω j ↦ X (u + h j) ω - X u ω)
+              (fun j ↦ (hX.integrable_eval (u + h j)).sub (hX.integrable_eval u)),
+            Pi.zero_apply, integral_sub (hX.integrable_eval (u + h i)) (hX.integrable_eval u),
+            hX.integral_eval, hX.integral_eval, sub_self]
+        rw [heval, map_zero]
+      rw [hint s, hint t]
+    · rw [← ContinuousLinearMap.toBilinForm_inj]
+      refine LinearMap.BilinForm.ext_basis (EuclideanSpace.basisFun (Fin n) ℝ).toBasis fun i j ↦ ?_
+      have hcov_u : ∀ u, (covarianceBilin (P.map (eLp ∘ inc u))).toBilinForm
+          ((EuclideanSpace.basisFun (Fin n) ℝ).toBasis i)
+          ((EuclideanSpace.basisFun (Fin n) ℝ).toBasis j) = fbmCov H (h i) (h j) := fun u ↦ by
+        have := hinc_gauss u
+        rw [ContinuousLinearMap.toBilinForm_apply,
+          covarianceBilin_apply_eq_cov IsGaussian.memLp_two_id,
+          covariance_map (Measurable.aestronglyMeasurable (by fun_prop))
+            (Measurable.aestronglyMeasurable (by fun_prop))
+            (eLp.continuous.measurable.comp_aemeasurable (hinc_ae u))]
+        have hproj (k : Fin n) :
+            (fun y : EuclideanSpace ℝ (Fin n) ↦
+              ⟪(EuclideanSpace.basisFun (Fin n) ℝ).toBasis k, y⟫) ∘ (eLp ∘ inc u) =
+              fun ω ↦ X (u + h k) ω - X u ω := by
+          ext ω; simp [eLp, PiLp.inner_apply, inc]
+        rw [hproj i, hproj j]
+        have hmi : MemLp (X (u + h i)) 2 P := (hX.isGaussianProcess.hasGaussianLaw_eval _).memLp_two
+        have hmj : MemLp (X (u + h j)) 2 P := (hX.isGaussianProcess.hasGaussianLaw_eval _).memLp_two
+        have hmu : MemLp (X u) 2 P := (hX.isGaussianProcess.hasGaussianLaw_eval _).memLp_two
+        rw [show (fun ω ↦ X (u + h i) ω - X u ω) = X (u + h i) - X u from rfl,
+          show (fun ω ↦ X (u + h j) ω - X u ω) = X (u + h j) - X u from rfl,
+          covariance_sub_left hmi hmu (hmj.sub hmu), covariance_sub_right hmi hmj hmu,
+          covariance_sub_right hmu hmj hmu,
+          hX.covariance_eval, hX.covariance_eval, hX.covariance_eval, hX.covariance_eval]
+        linarith [fbmCov_inc_eq hH u (h i) (h j)]
+      rw [hcov_u s, hcov_u t]
+  have hinv := congrArg (Measure.map eLp.symm) heq_lp
+  rwa [AEMeasurable.map_map_of_aemeasurable eLp.symm.continuous.measurable.aemeasurable
+      (eLp.continuous.measurable.comp_aemeasurable (hinc_ae s)),
+    AEMeasurable.map_map_of_aemeasurable eLp.symm.continuous.measurable.aemeasurable
+      (eLp.continuous.measurable.comp_aemeasurable (hinc_ae t)),
+    show (⇑eLp.symm ∘ (⇑eLp ∘ inc s)) = inc s by ext ω i; simp,
+    show (⇑eLp.symm ∘ (⇑eLp ∘ inc t)) = inc t by ext ω i; simp] at hinv
 end StationaryIncrements
 
 section NeuronalNoise
@@ -151,7 +261,9 @@ variable {Ω : Type*}
 
 /-- Generalized Ornstein–Uhlenbeck latent neuronal noise solving
 $\mathrm{d}\eta(t) = \Theta(b - \eta(t))\,\mathrm{d}t + \sigma\,\mathrm{d}G_t$, $\eta(0) = 0$. -/
-noncomputable def fractionalNeuronalNoise (Θ b σ : ℝ) (G : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def fractionalNeuronalNoise (Θ b σ : ℝ) (G : ℝ≥0 → Ω → ℝ) (t : ℝ≥0)
+    (ω : Ω) : ℝ :=
   ornsteinUhlenbeckPathwise Θ b σ 0 G t ω
 theorem fractionalNeuronalNoise_def (Θ b σ : ℝ) (G : ℝ≥0 → Ω → ℝ) :
     fractionalNeuronalNoise Θ b σ G = ornsteinUhlenbeckPathwise Θ b σ 0 G := rfl
@@ -197,7 +309,9 @@ theorem existsUnique_continuous_fractionalNeuronalNoise (Θ b σ : ℝ) {G : ℝ
     exact intervalIntegral.integral_congr fun _ _ ↦ by ring
   linarith [hη_eq t, hint]
 /-- Real-line extension of `fractionalNeuronalNoise` via `t.toNNReal`, vanishing on `(-∞, 0]`. -/
-noncomputable def fractionalNeuronalNoiseReal (Θ b σ : ℝ) (G : ℝ≥0 → Ω → ℝ) (ω : Ω) (t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def fractionalNeuronalNoiseReal (Θ b σ : ℝ) (G : ℝ≥0 → Ω → ℝ) (ω : Ω)
+    (t : ℝ) : ℝ :=
   fractionalNeuronalNoise Θ b σ G t.toNNReal ω
 theorem fractionalNeuronalNoiseReal_def (Θ b σ : ℝ) (G : ℝ≥0 → Ω → ℝ) (ω : Ω) (t : ℝ) :
     fractionalNeuronalNoiseReal Θ b σ G ω t = fractionalNeuronalNoise Θ b σ G t.toNNReal ω := rfl
@@ -476,6 +590,7 @@ section NeuronalPotential
 
 /-- Generalized fractional neuronal potential: equal to `v₀` on `(-∞, 0]` and to
 $v_0 E_\alpha(A t^\alpha) + (\mathcal{K}_{\alpha, A} \eta)(t)$ for `t > 0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fractionalNeuronalPotential (α A v₀ : ℝ) (η : ℝ → ℝ) (t : ℝ) : ℝ :=
   if t ≤ 0 then v₀ else v₀ * Real.mittagLefflerOne α (A * t ^ α) + mittagLefflerConv α A η t
 theorem fractionalNeuronalPotential_def (α A v₀ : ℝ) (η : ℝ → ℝ) (t : ℝ) :
@@ -499,6 +614,7 @@ theorem fractionalNeuronalPotential_of_nonneg {α t : ℝ} (hα : 0 < α) (ht : 
   · simp [Real.zero_rpow hα.ne']
   · exact fractionalNeuronalPotential_of_pos hpos α A v₀ η
 /-- Normalized fractional neuronal state $V_t$ with unit initial value $V_0 = 1$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fractionalNeuronalState (α A : ℝ) (η : ℝ → ℝ) (t : ℝ) : ℝ :=
   fractionalNeuronalPotential α A 1 η t
 theorem fractionalNeuronalState_def (α A : ℝ) (η : ℝ → ℝ) (t : ℝ) :
@@ -631,6 +747,7 @@ section StabilizedAndEstimators
 
 /-- Stabilized auxiliary potential $\tilde V_t = V_t - E_\alpha(A t^\alpha)$ for `t > 0`, extended
 constantly by `V 0 - 1` on `(-∞, 0]`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stabilizedPotential (α A : ℝ) (V : ℝ → ℝ) (t : ℝ) : ℝ :=
   if t ≤ 0 then V 0 - 1 else V t - Real.mittagLefflerOne α (A * t ^ α)
 theorem stabilizedPotential_def (α A : ℝ) (V : ℝ → ℝ) (t : ℝ) :
@@ -690,6 +807,7 @@ theorem stabilizedPotential_zero_drift (α : ℝ) (η : ℝ → ℝ) (t : ℝ) :
 /-! ### 4. Small-Time Estimators and Fractional Noise-Reconstruction Estimators -/
 
 /-- Small-time two-point log-ratio estimator of the fractional order `α`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hatAlpha (V : ℝ → ℝ) (t : ℝ) : ℝ :=
   if V (2 * t) < 1 ∧ V t < 1 then (Real.log (1 - V (2 * t)) - Real.log (1 - V t)) / Real.log 2
   else 0
@@ -708,6 +826,7 @@ theorem hatAlpha_of_not {V : ℝ → ℝ} {t : ℝ} (h : ¬ (V (2 * t) < 1 ∧ V
   apply hatAlpha_of_not; rw [mul_zero, hV0]; simp
 /-- Small-time plug-in drift estimator
 $\hat A_t = \Gamma(1 + \hat\alpha_t)\,t^{-\hat\alpha_t}(V_t - 1)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hatA (V : ℝ → ℝ) (t : ℝ) : ℝ :=
   Real.Gamma (1 + hatAlpha V t) * t ^ (-hatAlpha V t) * (V t - 1)
 theorem hatA_def (V : ℝ → ℝ) (t : ℝ) :
@@ -717,6 +836,7 @@ theorem hatA_def (V : ℝ → ℝ) (t : ℝ) :
   simp [hatA_def, hV0]
 /-- Proxy fractional noise estimator
 $\hat\eta(t) = D_{0^+, \mathrm{MC}}^{\hat\alpha}[\tilde V_{\hat\alpha, \hat A}(t)]$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hatEtaProxy (αHat AHat : ℝ) (V : ℝ → ℝ) (t : ℝ) : ℝ :=
   marchaudCaputoDeriv αHat 0 (stabilizedPotential αHat AHat V) t
 theorem hatEtaProxy_def (αHat AHat : ℝ) (V : ℝ → ℝ) (t : ℝ) :
@@ -742,6 +862,7 @@ theorem hatEtaProxy_true_params {α A T : ℝ} {C H : ℝ≥0} {η : ℝ → ℝ
     hη ht, stabilizedPotential_fractionalNeuronalState]
 /-- Drift-compensated fractional noise estimator subtracting $\hat A \tilde V_t$ from
 `hatEtaProxy`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hatEtaCorrected (αHat AHat : ℝ) (V : ℝ → ℝ) (t : ℝ) : ℝ :=
   hatEtaProxy αHat AHat V t - AHat * stabilizedPotential αHat AHat V t
 theorem hatEtaCorrected_def (αHat AHat : ℝ) (V : ℝ → ℝ) (t : ℝ) :

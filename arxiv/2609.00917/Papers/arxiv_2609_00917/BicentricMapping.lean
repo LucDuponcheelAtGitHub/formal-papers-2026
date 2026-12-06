@@ -69,6 +69,7 @@ private lemma complexToPlane_apply_im (z : ℂ) : complexToPlane z 1 = z.im := b
 
 /-- Cross-ratio normalization `λ ↦ if λ < 2 then λ / (λ - 1) else λ` satisfying `≥ 2`
 whenever `1 < λ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def normalizeLambda (lam : ℝ) : ℝ :=
   if lam < 2 then lam / (lam - 1) else lam
 
@@ -79,9 +80,11 @@ theorem normalizeLambda_ge_two {lam : ℝ} (hlam : 1 < lam) : 2 ≤ normalizeLam
   · exact not_lt.mp h
 
 /-- Parameter `a = 1 / √(λ - 1) ∈ (0, 1]` for `λ ≥ 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def appParamA (lam : ℝ) : ℝ := 1 / Real.sqrt (lam - 1)
 
 /-- Parameter `b = √(1 - a^2) ∈ [0, 1)` for `λ ≥ 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def appParamB (lam : ℝ) : ℝ := Real.sqrt (1 - appParamA lam ^ 2)
 
 theorem appParamA_pos {lam : ℝ} (hlam : 1 < lam) : 0 < appParamA lam :=
@@ -105,6 +108,7 @@ theorem one_add_inv_appParamA_sq {lam : ℝ} (hlam : 1 < lam) :
   ring
 
 /-- Unit-circle contact points `p_0 = -a + i b`, `p_1 = i`, `p_2 = a + i b`, `p_3 = -i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def appContactPoint (lam : ℝ) (k : Fin 4) : ℂ :=
   match k with
   | 0 => ((-appParamA lam : ℝ) : ℂ) + (appParamB lam : ℂ) * Complex.I
@@ -149,6 +153,7 @@ theorem appContactPoint_add_prev_ne_zero {lam : ℝ} (hlam : 2 ≤ lam) (k : Fin
 
 /-- Bicentric corner `b_k = 2 p_{k-1} p_k / (p_{k-1} + p_k)` constructed from the four
 unit-circle contact points `p_k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def appBicentricCorner (lam : ℝ) : Polygon ℂ 4 :=
   ⟨fun k ↦ 2 * appContactPoint lam (k - 1) * appContactPoint lam k /
     (appContactPoint lam (k - 1) + appContactPoint lam k)⟩
@@ -296,6 +301,7 @@ theorem appBicentricCorner_cospherical {lam : ℝ} (hlam : 2 ≤ lam) :
 
 /-- Counterclockwise reversal of `appBicentricCorner lam` (`(b_3, b_2, b_1, b_0)`), which is
 strictly positively convex and tangential to the unit circle (`c = 0, r = 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def appBicentricCCW (lam : ℝ) : Polygon ℂ 4 :=
   ⟨![appBicentricCorner lam 3, appBicentricCorner lam 2,
      appBicentricCorner lam 1, appBicentricCorner lam 0]⟩

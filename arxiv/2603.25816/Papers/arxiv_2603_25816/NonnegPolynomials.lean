@@ -33,10 +33,12 @@ loci `MvPolynomial.basicClosedSet`, and `TauCeti.IsSemialgebraic`.
   global pointwise non-negativity on `Fin n → ℝ`.
 - `Papers.arxiv_2603_25816.sosDot`,
   `Papers.arxiv_2603_25816.basicClosedSet_range_eq`,
+  `Papers.arxiv_2603_25816.mem_basicClosedSet_range_iff`,
   `Papers.arxiv_2603_25816.isSemialgebraic_basicClosedSet_range`,
   `Papers.arxiv_2603_25816.measurableSet_basicClosedSet_range`: multiplier inner product
-  `∑ i : Fin l, L i * h i` and semialgebraic and Borel-measurability bridges for basic closed
-  semialgebraic sets `{x : Fin n → ℝ | ∀ i : Fin l, 0 ≤ MvPolynomial.eval x (h i)}`.
+  `∑ i : Fin l, L i * h i`, pointwise membership characterization, and semialgebraic and
+  Borel-measurability bridges for basic closed semialgebraic sets
+  `{x : Fin n → ℝ | ∀ i : Fin l, 0 ≤ MvPolynomial.eval x (h i)}`.
 - `Papers.arxiv_2603_25816.eval_nonneg_of_sos_multiplier_decomp`,
   `Papers.arxiv_2603_25816.eval_nonneg_of_exists_sos_multiplier_decomp`,
   `Papers.arxiv_2603_25816.isCompact_image_and_eval_nonneg_of_sos_multiplier_decomp`:
@@ -56,20 +58,22 @@ loci `MvPolynomial.basicClosedSet`, and `TauCeti.IsSemialgebraic`.
 
 Corresponds to `TAC/sections/3_prelims.tex`
 (`arXiv:2603.25816v1`):
-- `\label{def:sosp1}` (Definition 2, lines 12–17):
+- Definition 2 (`TAC/sections/3_prelims.tex:12-17`):
   `Papers.arxiv_2603_25816.isSumSq_iff_exists_fin_sum_sq`,
   `Papers.arxiv_2603_25816.isSumSq_iff_exists_pos_fin_sum_sq`,
   `Papers.arxiv_2603_25816.sos_eval_nonneg`.
-- `\label{sec:SOS}` basic closed semialgebraic sets and multiplier notation (lines 19–32):
+- Section 3 basic closed semialgebraic sets and multiplier notation
+  (`TAC/sections/3_prelims.tex:19-32`):
   `Papers.arxiv_2603_25816.sosDot`,
   `Papers.arxiv_2603_25816.basicClosedSet_range_eq`,
+  `Papers.arxiv_2603_25816.mem_basicClosedSet_range_iff`,
   `Papers.arxiv_2603_25816.isSemialgebraic_basicClosedSet_range`,
   `Papers.arxiv_2603_25816.measurableSet_basicClosedSet_range`.
-- `\label{prop:sosp1}` (Proposition 1, lines 20–26):
+- Proposition 1 (`TAC/sections/3_prelims.tex:20-26`):
   `Papers.arxiv_2603_25816.eval_nonneg_of_sos_multiplier_decomp`,
   `Papers.arxiv_2603_25816.eval_nonneg_of_exists_sos_multiplier_decomp`,
   `Papers.arxiv_2603_25816.isCompact_image_and_eval_nonneg_of_sos_multiplier_decomp`.
-- `\label{cor:sosp1}` (Corollary 2, lines 28–33):
+- Corollary 2 (`TAC/sections/3_prelims.tex:28-33`):
   `Papers.arxiv_2603_25816.eval_nonneg_of_sub_sosDot_isSumSq`,
   `Papers.arxiv_2603_25816.eval_le_eval_of_neg_add_sub_sosDot_isSumSq`,
   `Papers.arxiv_2603_25816.eval_le_of_neg_add_C_sub_sosDot_isSumSq`,
@@ -79,7 +83,7 @@ Corresponds to `TAC/sections/3_prelims.tex`
 
 ## Formalization Notes
 
-In `TAC/sections/3_prelims.tex:28-33` (`\label{cor:sosp1}`, `arXiv:2603.25816v1`), Corollary 2
+In `TAC/sections/3_prelims.tex:28-33` (`arXiv:2603.25816v1`), Corollary 2
 states that if $\gamma(x)$ is non-negative on $X = \{x \in \mathbb{R}^n \mid h_i(x) \ge 0\}$
 and $\mathcal{L}$ is a vector of SOS polynomials, then
 $\gamma(x) - \mathcal{L}^\top h(x) \in \Lambda$. Downstream in Section 5
@@ -136,6 +140,7 @@ theorem sos_eval_nonneg {n : ℕ} {p : MvPolynomial (Fin n) ℝ} (hp : IsSumSq p
 
 /-- Formal polynomial inner product `∑ i : Fin l, L i * h i` pairing a multiplier vector `L`
 with a constraint polynomial vector `h`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sosDot {n l : ℕ} (L h : Fin l → MvPolynomial (Fin n) ℝ) :
     MvPolynomial (Fin n) ℝ :=
   ∑ i : Fin l, L i * h i

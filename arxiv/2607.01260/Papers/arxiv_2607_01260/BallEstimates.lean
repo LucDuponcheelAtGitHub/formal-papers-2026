@@ -11,12 +11,14 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2607_01260.Defs
+public import PaperLib.Analysis.HerzSpace.Anisotropic
+public import PaperLib.Analysis.HerzSpace.WienerAmalgam
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
-public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
+import Papers.arxiv_2607_01260.Defs
 import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.OpenPos
 
 /-!
@@ -46,6 +48,7 @@ spaces $\dot{K}(L^p_w, L^q_v)_t(E)$.
   anisotropic ball and shell indicator bounds and their unit-weight specialization for diagonal
   dilations on $\mathbb{R}^d$.
 * `Papers.arxiv_2607_01260.anisoBall_dual_norm_product_le`,
+  `Papers.arxiv_2607_01260.anisoBall_dual_norm_product_le_of_averaging`,
   `Papers.arxiv_2607_01260.anisoBall_dual_norm_product_le_rpow`,
   `Papers.arxiv_2607_01260.anisoBall_dual_norm_quotient_le`,
   `Papers.arxiv_2607_01260.anisoBall_dual_norm_ratio_bound`: dual ball norm pairing and
@@ -54,7 +57,7 @@ spaces $\dot{K}(L^p_w, L^q_v)_t(E)$.
 ## Source correspondence
 
 * `article__23_.tex`: Section 2 H\"older inequality (lines
-  308--318), Lemma 2.2 (`\label{lem1}`, lines 320--353), Remark 2.3 (lines 355--361),
+  308--318), Lemma 2.2 (lines 320--353), Remark 2.3 (lines 355--361),
   Lemma 2.4 (lines 366--386), and Section 4 Theorem 4.1 dyadic ball estimates (lines 536--550).
 
 ## Formalization notes
@@ -163,17 +166,18 @@ theorem setLIntegral_enorm_le_eWeightedAmalgamNorm {E F : Type*} [PseudoMetricSp
 
 end HolderInequality
 
-/-! ### 2. Euclidean Ball Indicator Estimates (Lemma 2.1) -/
+/-! ### 2. Euclidean Ball Indicator Estimates (Lemma 2.2) -/
 
 section EuclideanBallIndicators
 
 /-- Extended weighted amalgam bound for the characteristic function of a Euclidean ball
-`Metric.ball y₀ s₀` under local `w`-ball positivity/finiteness and local `v`-measure growth. -/
+`Metric.ball y₀ s₀` under local `w`-ball positivity/finiteness and local `v`-measure growth,
+covering the full range `1 ≤ q ≤ ∞`. -/
 theorem eWeightedAmalgamNorm_indicator_ball_bound {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [MeasurableSpace E] [OpensMeasurableSpace E]
     [SecondCountableTopology E]
     {μ : Measure E} [SigmaFinite μ] {w : E → ℝ≥0∞} (hw : Measurable w) (v : E → ℝ≥0∞)
-    {p q : ℝ≥0∞} (hp : 1 ≤ p) (hp_top : p ≠ ∞) (hq : 1 ≤ q) (hq_top : q ≠ ∞)
+    {p q : ℝ≥0∞} (hp : 1 ≤ p) (hp_top : p ≠ ∞) (hq : 1 ≤ q)
     {y₀ : E} {s₀ t : ℝ} (hs₀ : 0 < s₀)
     (hw_pos : ∀ x ∈ Metric.ball y₀ (s₀ + t), 0 < μ.withDensity w (Metric.ball x t))
     (hw_top : ∀ x ∈ Metric.ball y₀ (s₀ + t), μ.withDensity w (Metric.ball x t) ≠ ∞)
@@ -184,34 +188,48 @@ theorem eWeightedAmalgamNorm_indicator_ball_bound {E : Type*} [NormedAddCommGrou
       ((Metric.ball y₀ s₀).indicator (fun _ ↦ (1 : ℝ≥0∞))) ≤
       ENNReal.ofReal (C_v ^ (1 / q.toReal)) *
         ENNReal.ofReal (s₀ ^ ((Module.finrank ℝ E : ℝ) / q.toReal)) := by
-  have hq0 : q ≠ 0 := (zero_lt_one.trans_le hq).ne'
-  have hqr_pos : 0 < q.toReal := ENNReal.toReal_pos hq0 hq_top
-  have hexp_nonneg : 0 ≤ 1 / q.toReal := one_div_nonneg.mpr hqr_pos.le
-  calc
-    eWeightedAmalgamNorm μ w v p q t
-        ((Metric.ball y₀ s₀).indicator (fun _ ↦ (1 : ℝ≥0∞)))
-      ≤ (μ.withDensity v (Metric.ball y₀ (s₀ + t))) ^ (1 / q.toReal) :=
-        eWeightedAmalgamNorm_indicator_ball_le_rpow μ hw v hp hp_top hq0 hq_top hw_pos hw_top
-    _ ≤ (ENNReal.ofReal C_v * ENNReal.ofReal (s₀ ^ Module.finrank ℝ E)) ^ (1 / q.toReal) :=
-        ENNReal.rpow_le_rpow hv_ball hexp_nonneg
-    _ = (ENNReal.ofReal C_v) ^ (1 / q.toReal) *
-          (ENNReal.ofReal (s₀ ^ Module.finrank ℝ E)) ^ (1 / q.toReal) :=
-        ENNReal.mul_rpow_of_nonneg _ _ hexp_nonneg
-    _ = ENNReal.ofReal (C_v ^ (1 / q.toReal)) *
-          ENNReal.ofReal ((s₀ ^ Module.finrank ℝ E) ^ (1 / q.toReal)) := by
-        rw [← ENNReal.ofReal_rpow_of_nonneg hCv hexp_nonneg,
-          ← ENNReal.ofReal_rpow_of_nonneg (pow_nonneg hs₀.le _) hexp_nonneg]
-    _ = ENNReal.ofReal (C_v ^ (1 / q.toReal)) *
-          ENNReal.ofReal (s₀ ^ ((Module.finrank ℝ E : ℝ) / q.toReal)) := by
-        congr 2
-        rw [← Real.rpow_natCast, ← Real.rpow_mul hs₀.le, mul_one_div]
+  by_cases hq_top : q = ∞
+  · subst hq_top
+    have h1 :
+        eWeightedAmalgamNorm μ w v p ∞ t
+          ((Metric.ball y₀ s₀).indicator (fun _ ↦ (1 : ℝ≥0∞))) ≤ 1 := by
+      refine (eWeightedAmalgamNorm_indicator_ball_le μ hw v hp hp_top ∞ hw_pos hw_top).trans ?_
+      rw [eLpNorm_exponent_top (aestronglyMeasurable_const.indicator measurableSet_ball),
+        eLpNormEssSup_eq_essSup_eNorm]
+      exact essSup_le_of_ae_le (1 : ℝ≥0∞) (Filter.Eventually.of_forall fun x ↦ by
+        simp only [eNorm_eq_self]
+        exact Set.indicator_le_self' (fun _ _ ↦ zero_le_one) x)
+    refine h1.trans_eq ?_
+    simp only [ENNReal.toReal_top, div_zero, Real.rpow_zero, ENNReal.ofReal_one, mul_one]
+  · have hq0 : q ≠ 0 := (zero_lt_one.trans_le hq).ne'
+    have hqr_pos : 0 < q.toReal := ENNReal.toReal_pos hq0 hq_top
+    have hexp_nonneg : 0 ≤ 1 / q.toReal := one_div_nonneg.mpr hqr_pos.le
+    calc
+      eWeightedAmalgamNorm μ w v p q t
+          ((Metric.ball y₀ s₀).indicator (fun _ ↦ (1 : ℝ≥0∞)))
+        ≤ (μ.withDensity v (Metric.ball y₀ (s₀ + t))) ^ (1 / q.toReal) :=
+          eWeightedAmalgamNorm_indicator_ball_le_rpow μ hw v hp hp_top hq0 hq_top hw_pos hw_top
+      _ ≤ (ENNReal.ofReal C_v * ENNReal.ofReal (s₀ ^ Module.finrank ℝ E)) ^ (1 / q.toReal) :=
+          ENNReal.rpow_le_rpow hv_ball hexp_nonneg
+      _ = (ENNReal.ofReal C_v) ^ (1 / q.toReal) *
+            (ENNReal.ofReal (s₀ ^ Module.finrank ℝ E)) ^ (1 / q.toReal) :=
+          ENNReal.mul_rpow_of_nonneg _ _ hexp_nonneg
+      _ = ENNReal.ofReal (C_v ^ (1 / q.toReal)) *
+            ENNReal.ofReal ((s₀ ^ Module.finrank ℝ E) ^ (1 / q.toReal)) := by
+          rw [← ENNReal.ofReal_rpow_of_nonneg hCv hexp_nonneg,
+            ← ENNReal.ofReal_rpow_of_nonneg (pow_nonneg hs₀.le _) hexp_nonneg]
+      _ = ENNReal.ofReal (C_v ^ (1 / q.toReal)) *
+            ENNReal.ofReal (s₀ ^ ((Module.finrank ℝ E : ℝ) / q.toReal)) := by
+          congr 2
+          rw [← Real.rpow_natCast, ← Real.rpow_mul hs₀.le, mul_one_div]
 
-/-- Real-valued weighted amalgam bound for the characteristic function of `Metric.ball y₀ s₀`. -/
+/-- Real-valued weighted amalgam bound for the characteristic function of `Metric.ball y₀ s₀`
+(`1 ≤ q ≤ ∞`). -/
 theorem weightedAmalgamNorm_indicator_ball_bound {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [MeasurableSpace E] [OpensMeasurableSpace E]
     [SecondCountableTopology E]
     {μ : Measure E} [SigmaFinite μ] {w : E → ℝ≥0∞} (hw : Measurable w) (v : E → ℝ≥0∞)
-    {p q : ℝ≥0∞} (hp : 1 ≤ p) (hp_top : p ≠ ∞) (hq : 1 ≤ q) (hq_top : q ≠ ∞)
+    {p q : ℝ≥0∞} (hp : 1 ≤ p) (hp_top : p ≠ ∞) (hq : 1 ≤ q)
     {y₀ : E} {s₀ t : ℝ} (hs₀ : 0 < s₀)
     (hw_pos : ∀ x ∈ Metric.ball y₀ (s₀ + t), 0 < μ.withDensity w (Metric.ball x t))
     (hw_top : ∀ x ∈ Metric.ball y₀ (s₀ + t), μ.withDensity w (Metric.ball x t) ≠ ∞)
@@ -222,7 +240,7 @@ theorem weightedAmalgamNorm_indicator_ball_bound {E : Type*} [NormedAddCommGroup
       ((Metric.ball y₀ s₀).indicator (fun _ ↦ (1 : ℝ≥0∞))) ≤
       C_v ^ (1 / q.toReal) * s₀ ^ ((Module.finrank ℝ E : ℝ) / q.toReal) := by
   rw [weightedAmalgamNorm_def]
-  have hbound := eWeightedAmalgamNorm_indicator_ball_bound hw v hp hp_top hq hq_top hs₀
+  have hbound := eWeightedAmalgamNorm_indicator_ball_bound hw v hp hp_top hq hs₀
     hw_pos hw_top hCv hv_ball
   have hfin :
       ENNReal.ofReal (C_v ^ (1 / q.toReal)) *
@@ -238,10 +256,11 @@ theorem weightedAmalgamNorm_indicator_ball_bound {E : Type*} [NormedAddCommGroup
         rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.rpow_nonneg hCv _),
           ENNReal.toReal_ofReal (Real.rpow_nonneg hs₀.le _)]
 
-/-- Concrete specialization of Lemma 2.1 to Lebesgue measure `volume` on
-`EuclideanSpace ℝ (Fin d)` with unit weights `w = v = 1` and radii `s₀ ≥ s_min > 0`. -/
+/-- Concrete specialization of Lemma 2.2 to Lebesgue measure `volume` on
+`EuclideanSpace ℝ (Fin d)` with unit weights `w = v = 1`, `1 ≤ q ≤ ∞`, and radii
+`s₀ ≥ s_min > 0`. -/
 theorem eWeightedAmalgamNorm_indicator_ball_volume_bound {d : ℕ}
-    {p q : ℝ≥0∞} (hp : 1 ≤ p) (hp_top : p ≠ ∞) (hq : 1 ≤ q) (hq_top : q ≠ ∞)
+    {p q : ℝ≥0∞} (hp : 1 ≤ p) (hp_top : p ≠ ∞) (hq : 1 ≤ q)
     (y₀ : EuclideanSpace ℝ (Fin d)) {s_min s₀ t : ℝ}
     (hs_min : 0 < s_min) (hs : s_min ≤ s₀) (ht : 0 < t) :
     eWeightedAmalgamNorm volume (fun _ ↦ (1 : ℝ≥0∞)) (fun _ ↦ (1 : ℝ≥0∞)) p q t
@@ -287,7 +306,7 @@ theorem eWeightedAmalgamNorm_indicator_ball_volume_bound {d : ℕ}
         rw [mul_pow]
         ring
   have hbound := eWeightedAmalgamNorm_indicator_ball_bound (μ := volume) measurable_const
-    (fun _ ↦ (1 : ℝ≥0∞)) hp hp_top hq hq_top hs₀
+    (fun _ ↦ (1 : ℝ≥0∞)) hp hp_top hq hs₀
     (fun x _ ↦ by
       rw [show (fun _ : EuclideanSpace ℝ (Fin d) ↦ (1 : ℝ≥0∞)) = 1 from rfl, withDensity_one]
       exact Metric.measure_ball_pos volume x ht)
@@ -366,13 +385,13 @@ private lemma weightedLocalLpAvg_indicator_anisoBall_le {E : Type*} [NormedAddCo
 
 /-- Extended weighted amalgam bound for the characteristic function of an anisotropic dilation
 ball `A.ball l` under local `w`-ball positivity/finiteness and local `v`-measure growth on
-`A.ball l + Metric.ball 0 t`. -/
+`A.ball l + Metric.ball 0 t`, covering `1 ≤ q ≤ ∞`. -/
 theorem eWeightedAmalgamNorm_indicator_anisoBall_le {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     [SecondCountableTopology E]
     (A : ExpansiveDilation E) {μ : Measure E} [SigmaFinite μ]
     {w : E → ℝ≥0∞} (hw : Measurable w) (v : E → ℝ≥0∞)
-    {p q : ℝ≥0∞} (hp : 1 ≤ p) (hp_top : p ≠ ∞) (hq : 1 ≤ q) (hq_top : q ≠ ∞)
+    {p q : ℝ≥0∞} (hp : 1 ≤ p) (hp_top : p ≠ ∞) (hq : 1 ≤ q)
     (l : ℤ) (t : ℝ)
     (hw_pos : ∀ x ∈ A.ball l + Metric.ball 0 t, 0 < μ.withDensity w (Metric.ball x t))
     (hw_top : ∀ x ∈ A.ball l + Metric.ball 0 t, μ.withDensity w (Metric.ball x t) ≠ ∞)
@@ -382,36 +401,54 @@ theorem eWeightedAmalgamNorm_indicator_anisoBall_le {E : Type*} [NormedAddCommGr
     eWeightedAmalgamNorm μ w v p q t ((A.ball l).indicator (fun _ ↦ (1 : ℝ≥0∞))) ≤
       ENNReal.ofReal (C_v ^ (1 / q.toReal)) *
         ENNReal.ofReal (A.base ^ ((l : ℝ) / q.toReal)) := by
-  have hq0 : q ≠ 0 := (zero_lt_one.trans_le hq).ne'
-  have hqr_pos : 0 < q.toReal := ENNReal.toReal_pos hq0 hq_top
-  have hexp_nonneg : 0 ≤ 1 / q.toReal := one_div_nonneg.mpr hqr_pos.le
   have hf : AEStronglyMeasurable ((A.ball l).indicator (fun _ ↦ (1 : ℝ≥0∞))) μ :=
     (measurable_const.indicator (A.measurableSet_ball l)).aestronglyMeasurable
   have hsum_meas : MeasurableSet (A.ball l + Metric.ball 0 t) :=
     (A.isOpen_ball l).add_right.measurableSet
-  calc
-    eWeightedAmalgamNorm μ w v p q t ((A.ball l).indicator (fun _ ↦ (1 : ℝ≥0∞)))
-      ≤ eLpNorm ((A.ball l + Metric.ball 0 t).indicator (fun _ ↦ (1 : ℝ≥0∞))) q
-          (μ.withDensity v) := by
-        rw [eWeightedAmalgamNorm_def]
-        exact eLpNorm_mono_eNorm (aestronglyMeasurable_weightedLocalLpAvg hw v p t hf)
-          (weightedLocalLpAvg_indicator_anisoBall_le A μ w hp hp_top l t hw_pos hw_top)
-    _ = (μ.withDensity v (A.ball l + Metric.ball 0 t)) ^ (1 / q.toReal) := by
-        rw [eLpNorm_indicator_const hsum_meas.nullMeasurableSet hq0 hq_top]
-        simp
-    _ ≤ (ENNReal.ofReal C_v * ENNReal.ofReal (A.base ^ l)) ^ (1 / q.toReal) :=
-        ENNReal.rpow_le_rpow hv_ball hexp_nonneg
-    _ = (ENNReal.ofReal C_v) ^ (1 / q.toReal) *
-          (ENNReal.ofReal (A.base ^ l)) ^ (1 / q.toReal) :=
-        ENNReal.mul_rpow_of_nonneg _ _ hexp_nonneg
-    _ = ENNReal.ofReal (C_v ^ (1 / q.toReal)) *
-          ENNReal.ofReal ((A.base ^ l) ^ (1 / q.toReal)) := by
-        rw [← ENNReal.ofReal_rpow_of_nonneg hCv hexp_nonneg,
-          ← ENNReal.ofReal_rpow_of_nonneg (zpow_nonneg A.base_pos.le l) hexp_nonneg]
-    _ = ENNReal.ofReal (C_v ^ (1 / q.toReal)) *
-          ENNReal.ofReal (A.base ^ ((l : ℝ) / q.toReal)) := by
-        congr 2
-        rw [← Real.rpow_intCast, ← Real.rpow_mul A.base_pos.le, mul_one_div]
+  by_cases hq_top : q = ∞
+  · subst hq_top
+    have h1 :
+        eWeightedAmalgamNorm μ w v p ∞ t ((A.ball l).indicator (fun _ ↦ (1 : ℝ≥0∞))) ≤ 1 := by
+      rw [eWeightedAmalgamNorm_def]
+      refine (eLpNorm_mono_eNorm
+        (g := (A.ball l + Metric.ball 0 t).indicator (fun _ ↦ (1 : ℝ≥0∞)))
+        (aestronglyMeasurable_weightedLocalLpAvg hw v p t hf)
+        (fun x ↦ by
+          simpa only [eNorm_eq_self] using
+            weightedLocalLpAvg_indicator_anisoBall_le A μ w hp hp_top l t hw_pos hw_top x)).trans ?_
+      rw [eLpNorm_exponent_top (aestronglyMeasurable_const.indicator hsum_meas),
+        eLpNormEssSup_eq_essSup_eNorm]
+      exact essSup_le_of_ae_le (1 : ℝ≥0∞) (Filter.Eventually.of_forall fun x ↦ by
+        simp only [eNorm_eq_self]
+        exact Set.indicator_le_self' (fun _ _ ↦ zero_le_one) x)
+    refine h1.trans_eq ?_
+    simp only [ENNReal.toReal_top, div_zero, Real.rpow_zero, ENNReal.ofReal_one, mul_one]
+  · have hq0 : q ≠ 0 := (zero_lt_one.trans_le hq).ne'
+    have hqr_pos : 0 < q.toReal := ENNReal.toReal_pos hq0 hq_top
+    have hexp_nonneg : 0 ≤ 1 / q.toReal := one_div_nonneg.mpr hqr_pos.le
+    calc
+      eWeightedAmalgamNorm μ w v p q t ((A.ball l).indicator (fun _ ↦ (1 : ℝ≥0∞)))
+        ≤ eLpNorm ((A.ball l + Metric.ball 0 t).indicator (fun _ ↦ (1 : ℝ≥0∞))) q
+            (μ.withDensity v) := by
+          rw [eWeightedAmalgamNorm_def]
+          exact eLpNorm_mono_eNorm (aestronglyMeasurable_weightedLocalLpAvg hw v p t hf)
+            (weightedLocalLpAvg_indicator_anisoBall_le A μ w hp hp_top l t hw_pos hw_top)
+      _ = (μ.withDensity v (A.ball l + Metric.ball 0 t)) ^ (1 / q.toReal) := by
+          rw [eLpNorm_indicator_const hsum_meas.nullMeasurableSet hq0 hq_top]
+          simp
+      _ ≤ (ENNReal.ofReal C_v * ENNReal.ofReal (A.base ^ l)) ^ (1 / q.toReal) :=
+          ENNReal.rpow_le_rpow hv_ball hexp_nonneg
+      _ = (ENNReal.ofReal C_v) ^ (1 / q.toReal) *
+            (ENNReal.ofReal (A.base ^ l)) ^ (1 / q.toReal) :=
+          ENNReal.mul_rpow_of_nonneg _ _ hexp_nonneg
+      _ = ENNReal.ofReal (C_v ^ (1 / q.toReal)) *
+            ENNReal.ofReal ((A.base ^ l) ^ (1 / q.toReal)) := by
+          rw [← ENNReal.ofReal_rpow_of_nonneg hCv hexp_nonneg,
+            ← ENNReal.ofReal_rpow_of_nonneg (zpow_nonneg A.base_pos.le l) hexp_nonneg]
+      _ = ENNReal.ofReal (C_v ^ (1 / q.toReal)) *
+            ENNReal.ofReal (A.base ^ ((l : ℝ) / q.toReal)) := by
+          congr 2
+          rw [← Real.rpow_intCast, ← Real.rpow_mul A.base_pos.le, mul_one_div]
 
 /-- Monotonicity bound for the characteristic function of an anisotropic annular shell
 `A.shell l = A.ball l \ A.ball (l - 1)` (Remark 2.3). -/
@@ -430,13 +467,13 @@ theorem eWeightedAmalgamNorm_indicator_shell_le {E : Type*} [NormedAddCommGroup 
   exact Set.indicator_le_indicator_of_subset (A.shell_subset_ball l) (fun _ ↦ zero_le_one) x
 
 /-- Combined upper bound for the characteristic function of an anisotropic annular shell
-`A.shell l` (Remark 2.3). -/
+`A.shell l` (Remark 2.3, covering `1 ≤ q ≤ ∞`). -/
 theorem eWeightedAmalgamNorm_indicator_shell_bound {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     [SecondCountableTopology E]
     (A : ExpansiveDilation E) {μ : Measure E} [SigmaFinite μ]
     {w : E → ℝ≥0∞} (hw : Measurable w) (v : E → ℝ≥0∞)
-    {p q : ℝ≥0∞} (hp : 1 ≤ p) (hp_top : p ≠ ∞) (hq : 1 ≤ q) (hq_top : q ≠ ∞)
+    {p q : ℝ≥0∞} (hp : 1 ≤ p) (hp_top : p ≠ ∞) (hq : 1 ≤ q)
     (l : ℤ) (t : ℝ)
     (hw_pos : ∀ x ∈ A.ball l + Metric.ball 0 t, 0 < μ.withDensity w (Metric.ball x t))
     (hw_top : ∀ x ∈ A.ball l + Metric.ball 0 t, μ.withDensity w (Metric.ball x t) ≠ ∞)
@@ -447,14 +484,14 @@ theorem eWeightedAmalgamNorm_indicator_shell_bound {E : Type*} [NormedAddCommGro
       ENNReal.ofReal (C_v ^ (1 / q.toReal)) *
         ENNReal.ofReal (A.base ^ ((l : ℝ) / q.toReal)) :=
   (eWeightedAmalgamNorm_indicator_shell_le A hw v p q l t).trans
-    (eWeightedAmalgamNorm_indicator_anisoBall_le A hw v hp hp_top hq hq_top l t
+    (eWeightedAmalgamNorm_indicator_anisoBall_le A hw v hp hp_top hq l t
       hw_pos hw_top hCv hv_ball)
 
 /-- Unit-weight specialization of the anisotropic ball indicator bound on
 `(EuclideanSpace ℝ (Fin d), volume)` for diagonal dilations once `Metric.ball 0 t ⊆ A.ball l₀`. -/
 theorem eWeightedAmalgamNorm_ofDiagonal_indicator_anisoBall_le_of_subset {d : ℕ} [NeZero d]
     {lam : Fin d → ℝ} (hlam : ∀ i, 1 < |lam i|)
-    {p q : ℝ≥0∞} (hp : 1 ≤ p) (hp_top : p ≠ ∞) (hq : 1 ≤ q) (hq_top : q ≠ ∞)
+    {p q : ℝ≥0∞} (hp : 1 ≤ p) (hp_top : p ≠ ∞) (hq : 1 ≤ q)
     {t : ℝ} (ht : 0 < t) {l₀ : ℤ}
     (hball_sub : Metric.ball (0 : EuclideanSpace ℝ (Fin d)) t ⊆
       (ExpansiveDilation.ofDiagonal lam hlam).ball l₀)
@@ -497,7 +534,7 @@ theorem eWeightedAmalgamNorm_ofDiagonal_indicator_anisoBall_le_of_subset {d : �
           rw [zpow_add₀ A.base_pos.ne', zpow_natCast]
           ring
   have hbound := eWeightedAmalgamNorm_indicator_anisoBall_le A (μ := volume) measurable_const
-    (fun _ ↦ (1 : ℝ≥0∞)) hp hp_top hq hq_top l t
+    (fun _ ↦ (1 : ℝ≥0∞)) hp hp_top hq l t
     (fun x _ ↦ by
       rw [show (fun _ : EuclideanSpace ℝ (Fin d) ↦ (1 : ℝ≥0∞)) = 1 from rfl, withDensity_one]
       exact Metric.measure_ball_pos volume x ht)
@@ -511,10 +548,10 @@ theorem eWeightedAmalgamNorm_ofDiagonal_indicator_anisoBall_le_of_subset {d : �
 
 /-- For every diagonal expansive dilation `A` on `EuclideanSpace ℝ (Fin d)` and every `t > 0`,
 there exists a threshold scale `l₀ : ℤ` such that the unit-weight amalgam norm of `1_{B_l}`
-satisfies the `O(b^{l / q})` growth bound for all `l ≥ l₀`. -/
+satisfies the `O(b^{l / q})` growth bound for all `l ≥ l₀` (`1 ≤ q ≤ ∞`). -/
 theorem exists_eWeightedAmalgamNorm_ofDiagonal_indicator_anisoBall_le {d : ℕ} [NeZero d]
     {lam : Fin d → ℝ} (hlam : ∀ i, 1 < |lam i|)
-    {p q : ℝ≥0∞} (hp : 1 ≤ p) (hp_top : p ≠ ∞) (hq : 1 ≤ q) (hq_top : q ≠ ∞)
+    {p q : ℝ≥0∞} (hp : 1 ≤ p) (hp_top : p ≠ ∞) (hq : 1 ≤ q)
     {t : ℝ} (ht : 0 < t) :
     let A := ExpansiveDilation.ofDiagonal lam hlam
     ∃ l₀ : ℤ, ∀ l : ℤ, l₀ ≤ l →
@@ -576,7 +613,7 @@ theorem exists_eWeightedAmalgamNorm_ofDiagonal_indicator_anisoBall_le {d : ℕ} 
         rw [zpow_add_one]
         exact (Commute.self_zpow A.toLinearEquiv (n : ℤ)).symm
     exact hpow n₀ hsmul
-  exact eWeightedAmalgamNorm_ofDiagonal_indicator_anisoBall_le_of_subset hlam hp hp_top hq hq_top
+  exact eWeightedAmalgamNorm_ofDiagonal_indicator_anisoBall_le_of_subset hlam hp hp_top hq
     ht hsub hl
 
 end AnisotropicBallIndicators
@@ -648,6 +685,110 @@ theorem anisoBall_dual_norm_product_le {E : Type*} [NormedAddCommGroup E]
         ring
     _ = C₁ * C₂ * (μ A.ellipsoid)⁻¹ := by
         rw [ENNReal.inv_mul_cancel hbk_pos.ne' hbk_top, one_mul]
+
+/-- Paper-proof derivation of Lemma 2.4 (`article__23_.tex:366--386`): on an anisotropic ball
+`B_k = A.ball k`, if the ball-averaging operator satisfies
+`‖|f|_{B_k} χ_{B_k}‖_{(L^p_w, L^q_v)_t} ≤ C_avg ‖f χ_{B_k}‖_{(L^p_w, L^q_v)_t}` and the dual
+ball indicator satisfies the associate-space duality bound against
+`{f : ‖f‖_{(L^p_w, L^q_v)_t} ≤ 1}`, then
+`(μ (A.ball k))⁻¹ ‖χ_{B_k}‖_{(L^p_w, L^q_v)_t} ‖χ_{B_k}‖_{(L^{p'}_{w'}, L^{q'}_{v'})_t} ≤
+C_d * C_avg`. -/
+theorem anisoBall_dual_norm_product_le_of_averaging {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    [SecondCountableTopology E]
+    (A : ExpansiveDilation E) {μ : Measure E} [SigmaFinite μ]
+    {w : E → ℝ≥0∞} (hw : Measurable w) (v w' v' : E → ℝ≥0∞)
+    (p p' q q' : ℝ≥0∞) (t : ℝ) (k : ℤ)
+    {C_avg C_d : ℝ≥0∞}
+    (havg : ∀ f : E → ℝ≥0∞, AEStronglyMeasurable f μ →
+      eWeightedAmalgamNorm μ w v p q t
+        ((A.ball k).indicator (fun _ ↦ (μ (A.ball k))⁻¹ * ∫⁻ y in A.ball k, f y ∂μ)) ≤
+        C_avg * eWeightedAmalgamNorm μ w v p q t ((A.ball k).indicator f))
+    (hdual :
+      eWeightedAmalgamNorm μ w' v' p' q' t ((A.ball k).indicator (fun _ ↦ (1 : ℝ≥0∞))) ≤
+        C_d * ⨆ (f : E → ℝ≥0∞) (_ : AEStronglyMeasurable f μ)
+          (_ : eWeightedAmalgamNorm μ w v p q t f ≤ 1), ∫⁻ y in A.ball k, f y ∂μ) :
+    (μ (A.ball k))⁻¹ *
+      eWeightedAmalgamNorm μ w v p q t ((A.ball k).indicator (fun _ ↦ (1 : ℝ≥0∞))) *
+      eWeightedAmalgamNorm μ w' v' p' q' t ((A.ball k).indicator (fun _ ↦ (1 : ℝ≥0∞))) ≤
+      C_d * C_avg := by
+  set N_k := eWeightedAmalgamNorm μ w v p q t ((A.ball k).indicator (fun _ ↦ (1 : ℝ≥0∞)))
+  set N'_k := eWeightedAmalgamNorm μ w' v' p' q' t ((A.ball k).indicator (fun _ ↦ (1 : ℝ≥0∞)))
+  have hsup_le :
+      (⨆ (f : E → ℝ≥0∞) (_ : AEStronglyMeasurable f μ)
+        (_ : eWeightedAmalgamNorm μ w v p q t f ≤ 1),
+          (μ (A.ball k))⁻¹ * N_k * ∫⁻ y in A.ball k, f y ∂μ) ≤ C_avg := by
+    refine iSup₂_le fun f hf ↦ iSup_le fun hf_le ↦ ?_
+    set c : ℝ≥0∞ := (μ (A.ball k))⁻¹ * ∫⁻ y in A.ball k, f y ∂μ
+    have hrearr : (μ (A.ball k))⁻¹ * N_k * ∫⁻ y in A.ball k, f y ∂μ = c * N_k := by
+      dsimp only [c]; ring
+    rw [hrearr]
+    have hind_le : eWeightedAmalgamNorm μ w v p q t ((A.ball k).indicator (fun _ ↦ c)) ≤
+        C_avg := by
+      refine (havg f hf).trans ?_
+      have hmono :
+          eWeightedAmalgamNorm μ w v p q t ((A.ball k).indicator f) ≤
+            eWeightedAmalgamNorm μ w v p q t f := by
+        refine eWeightedAmalgamNorm_mono_ae hw v (hf.indicator (A.measurableSet_ball k)) ?_
+        refine Filter.Eventually.of_forall fun x ↦ ?_
+        simp only [eNorm_eq_self]
+        exact Set.indicator_le_self' (fun _ _ ↦ zero_le) x
+      exact (mul_le_mul_right (hmono.trans hf_le) C_avg).trans_eq (mul_one _)
+    by_cases hN0 : N_k = 0
+    · simp [hN0]
+    · by_cases hc : c = ∞
+      · have hnat : ∀ n : ℕ, (n : ℝ≥0∞) * N_k ≤ C_avg := by
+          intro n
+          have hsmul :
+              (n : ℝ≥0) • ((A.ball k).indicator (fun _ ↦ (1 : ℝ≥0∞))) =
+                ((A.ball k).indicator (fun _ ↦ (n : ℝ≥0∞))) := by
+            ext x; by_cases hx : x ∈ A.ball k <;> simp [hx]
+          have hle_n :
+              (n : ℝ≥0∞) * N_k ≤
+                eWeightedAmalgamNorm μ w v p q t ((A.ball k).indicator (fun _ ↦ c)) := by
+            calc (n : ℝ≥0∞) * N_k
+                = eWeightedAmalgamNorm μ w v p q t
+                    ((n : ℝ≥0) • ((A.ball k).indicator (fun _ ↦ (1 : ℝ≥0∞)))) := by
+                  rw [eWeightedAmalgamNorm_const_smul_nnreal, NNReal.eNorm_eq_coe,
+                    ENNReal.coe_natCast]
+              _ = eWeightedAmalgamNorm μ w v p q t
+                    ((A.ball k).indicator (fun _ ↦ (n : ℝ≥0∞))) := by rw [hsmul]
+              _ ≤ eWeightedAmalgamNorm μ w v p q t ((A.ball k).indicator (fun _ ↦ c)) := by
+                  refine eWeightedAmalgamNorm_mono_ae hw v
+                    (measurable_const.indicator (A.measurableSet_ball k)).aestronglyMeasurable ?_
+                  refine Filter.Eventually.of_forall fun x ↦ ?_
+                  simp only [eNorm_eq_self]
+                  by_cases hx : x ∈ A.ball k
+                  · simp [hx, hc]
+                  · simp [hx]
+          exact hle_n.trans hind_le
+        have hsup_nat : (⨆ n : ℕ, (n : ℝ≥0∞) * N_k) = ∞ := by
+          rw [← ENNReal.iSup_mul, ENNReal.iSup_natCast, ENNReal.top_mul hN0]
+        have htop_le : ∞ ≤ C_avg := hsup_nat ▸ iSup_le hnat
+        simpa [hc, hN0] using htop_le
+      · have hsmul :
+            ((A.ball k).indicator (fun _ ↦ c)) =
+              c.toNNReal • ((A.ball k).indicator (fun _ ↦ (1 : ℝ≥0∞))) := by
+          ext x; by_cases hx : x ∈ A.ball k <;> simp [hx, ENNReal.coe_toNNReal hc]
+        have heq :
+            c * N_k = eWeightedAmalgamNorm μ w v p q t ((A.ball k).indicator (fun _ ↦ c)) := by
+          rw [hsmul, eWeightedAmalgamNorm_const_smul_nnreal, NNReal.eNorm_eq_coe,
+            ENNReal.coe_toNNReal hc]
+        exact heq ▸ hind_le
+  calc
+    (μ (A.ball k))⁻¹ * N_k * N'_k
+      ≤ (μ (A.ball k))⁻¹ * N_k *
+          (C_d * ⨆ (f : E → ℝ≥0∞) (_ : AEStronglyMeasurable f μ)
+            (_ : eWeightedAmalgamNorm μ w v p q t f ≤ 1), ∫⁻ y in A.ball k, f y ∂μ) :=
+        mul_le_mul_right hdual _
+    _ = C_d * ((μ (A.ball k))⁻¹ * N_k *
+          ⨆ (f : E → ℝ≥0∞) (_ : AEStronglyMeasurable f μ)
+            (_ : eWeightedAmalgamNorm μ w v p q t f ≤ 1), ∫⁻ y in A.ball k, f y ∂μ) := by ring
+    _ = C_d * ⨆ (f : E → ℝ≥0∞) (_ : AEStronglyMeasurable f μ)
+          (_ : eWeightedAmalgamNorm μ w v p q t f ≤ 1),
+            (μ (A.ball k))⁻¹ * N_k * ∫⁻ y in A.ball k, f y ∂μ := by
+        simp only [ENNReal.mul_iSup]
+    _ ≤ C_d * C_avg := mul_le_mul_right hsup_le C_d
 
 /-- Direct division-free dyadic anisotropic ball product bound used in Theorem 4.1:
 `b^{-k} ‖χ_{B_j}‖_{(L^{p'}_{w'}, L^{q'}_{v'})_t} ‖χ_{B_k}‖_{(L^p_w, L^q_v)_t}`

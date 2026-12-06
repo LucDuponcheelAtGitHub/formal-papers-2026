@@ -14,8 +14,10 @@ module
 public import Papers.arxiv_2609_00917.HigherDimPolytopes
 
 import Mathlib.Analysis.Convex.Basic
+import Mathlib.Analysis.Convex.Combination
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Papers.arxiv_2609_00917.HigherDimPolytopeUniqueness
 
 /-!
 # 3D Triangular Bipyramid Center and Non-Existence of Universal `5`-Data
@@ -74,6 +76,7 @@ private noncomputable def vec3 (a b c : ℝ) : EuclideanSpace ℝ (Fin 3) :=
 
 /-- Symmetric 3D triangular bipyramid in `ℝ^3` with equilateral equatorial vertices
 `(2, 0, 0)`, `(-1, √3, 0)`, `(-1, -√3, 0)` and polar vertices `(0, 0, 1)`, `(0, 0, -1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bipyramid3D : Fin 5 → EuclideanSpace ℝ (Fin 3) :=
   ![vec3 2 0 0, vec3 (-1) (Real.sqrt 3) 0, vec3 (-1) (-Real.sqrt 3) 0, vec3 0 0 1, vec3 0 0 (-1)]
 
@@ -119,7 +122,7 @@ theorem affineSpan_bipyramid3D : affineSpan ℝ (Set.range bipyramid3D) = ⊤ :=
     (Submodule.smul_mem _ _ h34)
 
 /-- Closed oriented boundary `2`-cycle of `6` triangular facets on `bipyramid3D`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def bipyramidCycle : BoundaryCycle 3 bipyramid3D where
   numFacets := 6
   numFacets_pos := by decide
@@ -790,6 +793,192 @@ theorem not_exists_universal_nonaffine_five :
   rintro ⟨f, hf⟩
   obtain ⟨V, L, hinj, hspan, hL⟩ := no_universal_nonaffine_five_vertices f
   exact hf V hinj hspan (mem_affineSubspaceHD_iff.mpr ⟨L, hL⟩)
+
+private lemma coneDet_bipyramid_0 (x : EuclideanSpace ℝ (Fin 3)) :
+    coneDet bipyramidCycle x 0 =
+      2 * Real.sqrt 3 - Real.sqrt 3 * x 0 - 3 * x 1 - 2 * Real.sqrt 3 * x 2 := by
+  rw [coneDet_def, Matrix.det_fin_three]
+  simp only [coneEdgeMatrix_apply]
+  simp [bipyramidCycle, bipyramid3D]; ring
+
+private lemma coneDet_bipyramid_1 (x : EuclideanSpace ℝ (Fin 3)) :
+    coneDet bipyramidCycle x 1 =
+      2 * Real.sqrt 3 + 2 * Real.sqrt 3 * x 0 - 2 * Real.sqrt 3 * x 2 := by
+  rw [coneDet_def, Matrix.det_fin_three]
+  simp only [coneEdgeMatrix_apply]
+  simp [bipyramidCycle, bipyramid3D]; ring
+
+private lemma coneDet_bipyramid_2 (x : EuclideanSpace ℝ (Fin 3)) :
+    coneDet bipyramidCycle x 2 =
+      2 * Real.sqrt 3 - Real.sqrt 3 * x 0 + 3 * x 1 - 2 * Real.sqrt 3 * x 2 := by
+  rw [coneDet_def, Matrix.det_fin_three]
+  simp only [coneEdgeMatrix_apply]
+  simp [bipyramidCycle, bipyramid3D]; ring
+
+private lemma coneDet_bipyramid_3 (x : EuclideanSpace ℝ (Fin 3)) :
+    coneDet bipyramidCycle x 3 =
+      2 * Real.sqrt 3 - Real.sqrt 3 * x 0 - 3 * x 1 + 2 * Real.sqrt 3 * x 2 := by
+  rw [coneDet_def, Matrix.det_fin_three]
+  simp only [coneEdgeMatrix_apply]
+  simp [bipyramidCycle, bipyramid3D]; ring
+
+private lemma coneDet_bipyramid_4 (x : EuclideanSpace ℝ (Fin 3)) :
+    coneDet bipyramidCycle x 4 =
+      2 * Real.sqrt 3 + 2 * Real.sqrt 3 * x 0 + 2 * Real.sqrt 3 * x 2 := by
+  rw [coneDet_def, Matrix.det_fin_three]
+  simp only [coneEdgeMatrix_apply]
+  simp [bipyramidCycle, bipyramid3D]; ring
+
+private lemma coneDet_bipyramid_5 (x : EuclideanSpace ℝ (Fin 3)) :
+    coneDet bipyramidCycle x 5 =
+      2 * Real.sqrt 3 - Real.sqrt 3 * x 0 + 3 * x 1 + 2 * Real.sqrt 3 * x 2 := by
+  rw [coneDet_def, Matrix.det_fin_three]
+  simp only [coneEdgeMatrix_apply]
+  simp [bipyramidCycle, bipyramid3D]; ring
+
+private lemma bipyramid_hconv (i : Fin 5) (k : Fin bipyramidCycle.numFacets) :
+    0 ≤ coneDet bipyramidCycle (bipyramid3D i) k := by
+  have hs3 : 0 ≤ Real.sqrt 3 := Real.sqrt_nonneg 3
+  have h0 : ∀ j : Fin 5, 0 ≤ coneDet bipyramidCycle (bipyramid3D j) 0 := fun j ↦ by
+    rw [coneDet_bipyramid_0]; (fin_cases j <;> simp [bipyramid3D]); all_goals linarith
+  have h1 : ∀ j : Fin 5, 0 ≤ coneDet bipyramidCycle (bipyramid3D j) 1 := fun j ↦ by
+    rw [coneDet_bipyramid_1]; (fin_cases j <;> simp [bipyramid3D]); linarith
+  have h2 : ∀ j : Fin 5, 0 ≤ coneDet bipyramidCycle (bipyramid3D j) 2 := fun j ↦ by
+    rw [coneDet_bipyramid_2]; (fin_cases j <;> simp [bipyramid3D]); all_goals linarith
+  have h3 : ∀ j : Fin 5, 0 ≤ coneDet bipyramidCycle (bipyramid3D j) 3 := fun j ↦ by
+    rw [coneDet_bipyramid_3]; (fin_cases j <;> simp [bipyramid3D]); all_goals linarith
+  have h4 : ∀ j : Fin 5, 0 ≤ coneDet bipyramidCycle (bipyramid3D j) 4 := fun j ↦ by
+    rw [coneDet_bipyramid_4]; (fin_cases j <;> simp [bipyramid3D]); linarith
+  have h5 : ∀ j : Fin 5, 0 ≤ coneDet bipyramidCycle (bipyramid3D j) 5 := fun j ↦ by
+    rw [coneDet_bipyramid_5]; (fin_cases j <;> simp [bipyramid3D]); all_goals linarith
+  fin_cases k
+  · exact h0 i
+  · exact h1 i
+  · exact h2 i
+  · exact h3 i
+  · exact h4 i
+  · exact h5 i
+
+private lemma bipyramid_hconn : IsConnectedCycle bipyramidCycle := by
+  have hadj : ∀ a b : Fin bipyramidCycle.numFacets,
+      (∃ r : Fin 3, (bipyramidCycle.partner (a, r)).1 = b) →
+      Relation.ReflTransGen (fun u v ↦ ∃ r : Fin 3, (bipyramidCycle.partner (u, r)).1 = v) a b :=
+    fun _ _ h ↦ Relation.ReflTransGen.single h
+  have h01 := hadj 0 1 ⟨0, by decide⟩
+  have h12 := hadj 1 2 ⟨0, by decide⟩
+  have h03 := hadj 0 3 ⟨2, by decide⟩
+  have h14 := hadj 1 4 ⟨2, by decide⟩
+  have h25 := hadj 2 5 ⟨2, by decide⟩
+  have h10 := hadj 1 0 ⟨1, by decide⟩
+  have h21 := hadj 2 1 ⟨1, by decide⟩
+  have h30 := hadj 3 0 ⟨2, by decide⟩
+  have h41 := hadj 4 1 ⟨2, by decide⟩
+  have h52 := hadj 5 2 ⟨2, by decide⟩
+  have hfrom0 : ∀ k : Fin bipyramidCycle.numFacets, Relation.ReflTransGen
+      (fun u v ↦ ∃ r : Fin 3, (bipyramidCycle.partner (u, r)).1 = v) 0 k := fun k ↦ by
+    fin_cases k
+    · exact Relation.ReflTransGen.refl
+    · exact h01
+    · exact h01.trans h12
+    · exact h03
+    · exact h01.trans h14
+    · exact (h01.trans h12).trans h25
+  have hto0 : ∀ k : Fin bipyramidCycle.numFacets, Relation.ReflTransGen
+      (fun u v ↦ ∃ r : Fin 3, (bipyramidCycle.partner (u, r)).1 = v) k 0 := fun k ↦ by
+    fin_cases k
+    · exact Relation.ReflTransGen.refl
+    · exact h10
+    · exact h21.trans h10
+    · exact h30
+    · exact h41.trans h10
+    · exact h52.trans (h21.trans h10)
+  rw [isConnectedCycle_iff]
+  intro k₁ k₂
+  exact (hto0 k₁).trans (hfrom0 k₂)
+
+private lemma bipyramid_hker :
+    polytopeKernel bipyramidCycle ⊆ convexHull ℝ (Set.range bipyramid3D) := by
+  intro x hx
+  have hs3_pos : (0 : ℝ) < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+  have hs3_ne : Real.sqrt 3 ≠ 0 := hs3_pos.ne'
+  have hdet_pos : ∀ k : Fin bipyramidCycle.numFacets, 0 < coneDet bipyramidCycle x k :=
+    mem_polytopeKernel_iff.mp hx
+  have hmem_of : ∀ (w : Fin 5 → ℝ), (∀ i, 0 ≤ w i) → ∑ i, w i = 1 →
+      ∑ i, w i • bipyramid3D i = x → x ∈ convexHull ℝ (Set.range bipyramid3D) :=
+    fun w hw_nn hw_sum hw_pt ↦ by
+      rw [← hw_pt]
+      exact (convex_convexHull ℝ (Set.range bipyramid3D)).sum_mem
+        (fun i _ ↦ hw_nn i) hw_sum
+        (fun i _ ↦ subset_convexHull ℝ (Set.range bipyramid3D) (Set.mem_range_self i))
+  rcases le_total 0 (x 2) with hx2 | hx2
+  · let w : Fin 5 → ℝ :=
+      ![coneDet bipyramidCycle x 1 / (6 * Real.sqrt 3),
+        coneDet bipyramidCycle x 2 / (6 * Real.sqrt 3),
+        coneDet bipyramidCycle x 0 / (6 * Real.sqrt 3), x 2, 0]
+    refine hmem_of w (fun i ↦ ?_) ?_ ?_
+    · fin_cases i
+      · exact div_nonneg (hdet_pos 1).le (by positivity)
+      · exact div_nonneg (hdet_pos 2).le (by positivity)
+      · exact div_nonneg (hdet_pos 0).le (by positivity)
+      · exact hx2
+      · exact le_rfl
+    · rw [Fin.sum_univ_five]
+      dsimp [w]
+      rw [coneDet_bipyramid_1, coneDet_bipyramid_2, coneDet_bipyramid_0]
+      field_simp [hs3_ne]
+      ring
+    · ext c
+      change (∑ i : Fin 5, w i • bipyramid3D i) c = x c
+      rw [Fin.sum_univ_five]
+      dsimp [w]
+      rw [coneDet_bipyramid_1, coneDet_bipyramid_2, coneDet_bipyramid_0]
+      fin_cases c
+      · simp [bipyramid3D]; field_simp [hs3_ne]; ring
+      · simp [bipyramid3D]; field_simp [hs3_ne]; ring
+      · simp [bipyramid3D]
+  · let w : Fin 5 → ℝ :=
+      ![coneDet bipyramidCycle x 4 / (6 * Real.sqrt 3),
+        coneDet bipyramidCycle x 5 / (6 * Real.sqrt 3),
+        coneDet bipyramidCycle x 3 / (6 * Real.sqrt 3), 0, -x 2]
+    refine hmem_of w (fun i ↦ ?_) ?_ ?_
+    · fin_cases i
+      · exact div_nonneg (hdet_pos 4).le (by positivity)
+      · exact div_nonneg (hdet_pos 5).le (by positivity)
+      · exact div_nonneg (hdet_pos 3).le (by positivity)
+      · exact le_rfl
+      · dsimp [w]; linarith
+    · rw [Fin.sum_univ_five]
+      dsimp [w]
+      rw [coneDet_bipyramid_4, coneDet_bipyramid_5, coneDet_bipyramid_3]
+      field_simp [hs3_ne]
+      ring
+    · ext c
+      change (∑ i : Fin 5, w i • bipyramid3D i) c = x c
+      rw [Fin.sum_univ_five]
+      dsimp [w]
+      rw [coneDet_bipyramid_4, coneDet_bipyramid_5, coneDet_bipyramid_3]
+      fin_cases c
+      · simp [bipyramid3D]; field_simp [hs3_ne]; ring
+      · simp [bipyramid3D]; field_simp [hs3_ne]; ring
+      · simp [bipyramid3D]
+
+private lemma bipyramid_hused (i : Fin 5) :
+    ∃ k : Fin bipyramidCycle.numFacets, i ∈ Set.range (bipyramidCycle.facets k) := by
+  fin_cases i
+  · exact ⟨0, 0, rfl⟩
+  · exact ⟨0, 1, rfl⟩
+  · exact ⟨1, 1, rfl⟩
+  · exact ⟨0, 2, rfl⟩
+  · exact ⟨3, 2, rfl⟩
+
+/-- Non-vacuity witness showing that `bipyramidCycle` satisfies all hypotheses of the
+general-dimension strict convexity theorem `strictConvexOn_optStarPolytopeEnergy`. -/
+theorem strictConvexOn_bipyramid {f : Fin 5 → ℝ}
+    (hf : WithLp.toLp 2 f ∉ affineSubspaceHD 3 bipyramid3D) :
+    StrictConvexOn ℝ (polytopeKernel bipyramidCycle)
+      (fun x ↦ optStarPolytopeEnergy bipyramidCycle x f) :=
+  strictConvexOn_optStarPolytopeEnergy bipyramidCycle affineSpan_bipyramid3D
+    bipyramid_hconv bipyramid_hconn bipyramid_hker bipyramid_hused hf
 
 end Papers.arxiv_2609_00917
 

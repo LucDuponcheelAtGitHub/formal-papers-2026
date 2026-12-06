@@ -1,0 +1,58 @@
+✖ [14730/14732] Building Papers.arxiv_2606_29295.Supersoluble (2.2s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2606_29295/Supersoluble.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2606_29295/Supersoluble.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2606_29295/Supersoluble.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2606_29295/Supersoluble.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2606_29295/Supersoluble.setup.json --json
+error: Papers/arxiv_2606_29295/Supersoluble.lean:250:30: Type mismatch
+  Eq.trans (Fin.snoc_castSucc ?m.269 ?m.271 0) ?m.278
+has type
+  Fin.snoc ?m.271 ?m.269 (Fin.castSucc 0) = ?m.277
+but is expected to have type
+  s' 0 = ⊥
+error: Papers/arxiv_2606_29295/Supersoluble.lean:363:15: Tactic `subst` failed: invalid equality proof, it is not of the form (x = t) or (t = x)
+  k = Nat.find hex
+
+B : Type u_1
+inst✝¹ : SkewLeftBrace B
+inst✝ : Finite B
+I : SkewLeftBrace.Ideal B
+hI : IsAtom I
+n : ℕ
+s : Fin (n + 1) → SkewLeftBrace.Ideal B
+hs0 : s 0 = ⊥
+hsn : s (Fin.last n) = ⊤
+hmono : ∀ (i : Fin n), s i.castSucc ≤ s i.succ
+hprime :
+  ∀ (i : Fin n),
+    Nat.Prime (Nat.card (↥(s i.succ) ⧸ (SkewLeftBrace.Ideal.comap (s i.succ).subtype (s i.castSucc)).toAddSubgroup))
+hex : ∃ k, ∃ (hk : k ≤ n), I ⊓ s ⟨k, ⋯⟩ ≠ ⊥
+k : ℕ := Nat.find hex
+hk_def : k = Nat.find hex
+hk_le : Nat.find hex ≤ n
+hk_ne : I ⊓ s ⟨Nat.find hex, ⋯⟩ ≠ ⊥
+h0 : k = 0
+⊢ ↑⟨Nat.find hex, ⋯⟩ = ↑0
+error: Papers/arxiv_2606_29295/Supersoluble.lean:531:70: Application type mismatch: The argument
+  h
+has type
+  (fun x ↦ ⟨↑↑x, ⋯⟩) x✝¹ = (fun x ↦ ⟨↑↑x, ⋯⟩) x✝
+but is expected to have type
+  ↑x✝¹ = ↑x✝
+in the application
+  congrArg Subtype.val h
+error: Papers/arxiv_2606_29295/Supersoluble.lean:573:6: Type mismatch
+  hx'
+has type
+  x.i = 0
+but is expected to have type
+  thetaAut x ∈ {x | x.i = 0}
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  thetaAut ↦ 2
+error: Papers/arxiv_2606_29295/Supersoluble.lean:577:6: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+error: Papers/arxiv_2606_29295/Supersoluble.lean:596:39: Invalid projection: Projection operates on types of the form `C ...` where C is a constant. The expression
+  hx
+has type `(↑(s 1)).1 x` which does not have the necessary form.
+Some required targets logged failures:
+- Papers.arxiv_2606_29295.Supersoluble
+error: build failed

@@ -25,7 +25,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Opens
 
 This module formalizes the symmetric tensor basis, coordinate PDE calculus, covariant derivative
 symmetrization identities, and slice ODE integrators on `M' = halfPlaneOpen = {(u, v) ∈ ℝ² | u > 0}`
-supporting Section 7 (`\label{sec6}`, lines 1552–1575) of `ReebCosy.tex` (`arXiv:2607.17407v2`):
+supporting Section 7 (lines 1552–1575) of `ReebCosy.tex` (`arXiv:2607.17407v2`):
 
 1. **Coordinate frame & symmetric tensor basis**: `halfPlanePt`, `tangentSpace_eq_coordVec`,
    `oneForm_eq_halfPlaneCoord`, `halfPlaneSymmTensor`, `halfPlaneSymmTensor1/2/3`, and unique
@@ -40,7 +40,7 @@ supporting Section 7 (`\label{sec6}`, lines 1552–1575) of `ReebCosy.tex` (`arX
 ## Source correspondence
 
 - `ReebCosy.tex` (`arXiv:2607.17407v2`): Section 7 infrastructure
-  supporting `\label{sec6}` (lines 1552–1575); obstruction characterizations and tensor solutions
+  supporting Section 7 (lines 1552–1575); obstruction characterizations and tensor solutions
   live in `LiouvilleFouling.lean`.
 -/
 

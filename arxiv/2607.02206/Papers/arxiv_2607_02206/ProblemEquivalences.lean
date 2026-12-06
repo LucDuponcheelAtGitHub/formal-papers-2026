@@ -27,17 +27,17 @@ and Appendices B.2--B.3 of Zheng and Jin
 (2026), *"Prediction Sets for Counterfactual Decisions: Coverage, Optimality, and Conformal
 Prediction"* (`arXiv:2607.02206v1`):
 
-* Deterministic optimization programs `RA-DPO` (`\eqref{eq:def_ra_dpo}`), `RA-CPO-1`
+* Deterministic optimization programs `RA-DPO` (`02_prelim.tex:42`), `RA-CPO-1`
   (`03_optimality.tex:19`), and `RA-CPO-2` (`03_optimality.tex:48`), together with their
   exogenous-seed randomized counterparts `RA-DPO-Rand` (`06_appendix.tex:36`),
   `RA-CPO-1-Rand` (`06_appendix.tex:96`), and `RA-CPO-2-Rand` (`06_appendix.tex:79`).
 * Feasibility, optimal value equality (`optRACPO1 = optRACPO2`), and optimal-solution transfer
-  between `RA-CPO-1` and `RA-CPO-2` in both the randomized (`\ref{thm:random-cpo}`,
-  `06_appendix.tex:113-115`) and deterministic (`\ref{thm:equi-cpo}`, `03_optimality.tex:57-61`)
+  between `RA-CPO-1` and `RA-CPO-2` in both the randomized (Theorem A.3,
+  `06_appendix.tex:113-115`) and deterministic (Theorem 3.2, `03_optimality.tex:57-61`)
   settings via conditional distribution disintegration (`ProbabilityTheory.condDistrib`).
 * Feasibility, optimal value equality (`optRADPO = optRACPO1`), and optimal-solution transfer
-  between `RA-DPO` and `RA-CPO-1` in both the randomized (`\ref{thm:random-dpo-cpo}`,
-  `06_appendix.tex:118-120`) and deterministic (`\ref{thm:equi-dpo}`, `03_optimality.tex:31-34`)
+  between `RA-DPO` and `RA-CPO-1` in both the randomized (Theorem A.4,
+  `06_appendix.tex:118-120`) and deterministic (Theorem 3.1, `03_optimality.tex:31-34`)
   settings, plus the induced `RA-DPO` optimality of any `RA-CPO-2` optimizer
   (`03_optimality.tex:37-41, 65-68`).
 
@@ -52,17 +52,17 @@ Prediction"* (`arXiv:2607.02206v1`):
     `RA-CPO-1-Rand` (`06_appendix.tex:96`): `IsFeasibleRADPORand`, `IsFeasibleRACPO1Rand`,
     `IsFeasibleRACPO2Rand`, `optRADPORand`, `optRACPO1Rand`, `optRACPO2Rand`,
     `IsOptimalRADPORand`, `IsOptimalRACPO1Rand`, `IsOptimalRACPO2Rand`.
-  - Theorem `\ref{thm:random-cpo}` (`06_appendix.tex:113-115`, proof `06_appendix.tex:258-329`):
+  - Theorem A.3 (`06_appendix.tex:113-115`, proof `06_appendix.tex:258-329`):
     `exists_feasibleRACPO2Rand_of_RACPO1Rand`, `optRACPO1Rand_eq_optRACPO2Rand`,
     `exists_optimalRACPO2Rand_of_optimalRACPO1Rand`, `optimalRACPO1Rand_of_optimalRACPO2Rand`.
-  - Theorem `\ref{thm:equi-cpo}` (`03_optimality.tex:57-61`, proof `06_appendix.tex:258-329`):
+  - Theorem 3.2 (`03_optimality.tex:57-61`, proof `06_appendix.tex:258-329`):
     `exists_feasibleRACPO2_of_RACPO1`, `optRACPO1_eq_optRACPO2`,
     `exists_optimalRACPO2_of_optimalRACPO1`, `optimalRACPO1_of_optimalRACPO2`.
-  - Theorem `\ref{thm:random-dpo-cpo}` (`06_appendix.tex:118-120`, proof `06_appendix.tex:331-401`):
+  - Theorem A.4 (`06_appendix.tex:118-120`, proof `06_appendix.tex:331-401`):
     `exists_feasibleRACPO1Rand_of_RADPORand`, `feasibleRADPORand_of_RACPO1Rand`,
     `optRADPORand_eq_optRACPO1Rand`, `exists_optimalRACPO1Rand_of_optimalRADPORand`,
     `optimalRADPORand_of_optimalRACPO1Rand`.
-  - Theorem `\ref{thm:equi-dpo}` (`03_optimality.tex:31-41, 65-68`,
+  - Theorem 3.1 (`03_optimality.tex:31-41, 65-68`,
     proof `06_appendix.tex:331-401`):
     `exists_feasibleRACPO1_of_RADPO`, `feasibleRADPO_of_RACPO1`, `optRADPO_eq_optRACPO1`,
     `exists_optimalRACPO1_of_optimalRADPO`, `optimalRADPO_of_optimalRACPO1`,
@@ -183,6 +183,7 @@ section DeterministicPrograms
 variable {Ω 𝒳 𝒜 𝒴 : Type*}
 
 /-- Measurability condition for deterministic prediction sets `C : 𝒳 → 𝒜 → Set 𝒴`. -/
+@[nolint defsWithUnderscore]
 def IsMeasurablePredSet [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
     (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (C : 𝒳 → 𝒜 → Set 𝒴) : Prop :=
   (∀ a, MeasurableSet {p : 𝒳 × 𝒴 | p.2 ∈ C p.1 a}) ∧
@@ -196,7 +197,8 @@ theorem isMeasurablePredSet_def [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
         (∀ a, Measurable fun x ↦ infUtility u u_max (C x a) a) := by
   rfl
 
-/-- Feasibility predicate for `RA-DPO` (`\eqref{eq:def_ra_dpo}`). -/
+/-- Feasibility predicate for `RA-DPO` (Eq. (RA-DPO)). -/
+@[nolint defsWithUnderscore]
 def IsFeasibleRADPO [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒜]
     (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴)
     (P : Measure Ω) (α : ℝ) (π : 𝒳 → 𝒜) (η : 𝒳 → ℝ) : Prop :=
@@ -210,7 +212,8 @@ theorem isFeasibleRADPO_def [MeasurableSpace Ω] [MeasurableSpace 𝒳] [Measura
       Measurable π ∧ IsUtilityCertificate u u_max X Y π P α η := by
   rfl
 
-/-- Feasibility predicate for `RA-CPO-1` (`\eqref{eq:def_ra_cpo_1}`). -/
+/-- Feasibility predicate for `RA-CPO-1` (Eq. (RA-CPO-1)). -/
+@[nolint defsWithUnderscore]
 def IsFeasibleRACPO1 [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
     [Fintype 𝒜] [Nonempty 𝒜] (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴)
     (P : Measure Ω) (α : ℝ) (C : 𝒳 → 𝒜 → Set 𝒴) : Prop :=
@@ -224,7 +227,8 @@ theorem isFeasibleRACPO1_def [MeasurableSpace Ω] [MeasurableSpace 𝒳] [Measur
       IsMeasurablePredSet u u_max C ∧ HasPolicyCoverage X Y (piRA u u_max C) C P α := by
   rfl
 
-/-- Feasibility predicate for `RA-CPO-2` (`\eqref{eq:def_ra_cpo_2}`). -/
+/-- Feasibility predicate for `RA-CPO-2` (Eq. (RA-CPO-2)). -/
+@[nolint defsWithUnderscore]
 def IsFeasibleRACPO2 [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒜]
     [MeasurableSpace 𝒴] (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴)
     (P : Measure Ω) (α : ℝ) (C : 𝒳 → 𝒜 → Set 𝒴) : Prop :=
@@ -250,7 +254,8 @@ theorem feasibleRACPO1_of_RACPO2 [MeasurableSpace Ω] [MeasurableSpace 𝒳] [Me
   rw [isFeasibleRACPO1_def]
   exact ⟨hC_meas, hC_univ (piRA u u_max C) (measurable_piRA hC_meas.2)⟩
 
-/-- Optimal value of `RA-DPO` (`\eqref{eq:def_ra_dpo}`) in `EReal`. -/
+/-- Optimal value of `RA-DPO` (Eq. (RA-DPO)) in `EReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optRADPO [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒜]
     (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴)
     (P : Measure Ω) (α : ℝ) : EReal :=
@@ -296,7 +301,8 @@ theorem optRADPO_eq_iSup_riskObjective [MeasurableSpace Ω] [MeasurableSpace �
   exact (integral_le_riskObjective hη).trans (le_iSup (fun π' : {π : 𝒳 → 𝒜 // Measurable π} ↦
     riskObjective u u_max X Y π'.1 P α) ⟨π, hπ⟩)
 
-/-- Optimal value of `RA-CPO-1` (`\eqref{eq:def_ra_cpo_1}`) in `EReal`. -/
+/-- Optimal value of `RA-CPO-1` (Eq. (RA-CPO-1)) in `EReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optRACPO1 [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
     [Fintype 𝒜] [Nonempty 𝒜] (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴)
     (P : Measure Ω) (α : ℝ) : EReal :=
@@ -319,7 +325,8 @@ theorem le_optRACPO1_of_feasible [MeasurableSpace Ω] [MeasurableSpace 𝒳] [Me
     ((∫ ω, nuRA u u_max C (X ω) ∂P : ℝ) : EReal) ≤ optRACPO1 u u_max X Y P α :=
   le_sSup ⟨C, hC, rfl⟩
 
-/-- Optimal value of `RA-CPO-2` (`\eqref{eq:def_ra_cpo_2}`) in `EReal`. -/
+/-- Optimal value of `RA-CPO-2` (Eq. (RA-CPO-2)) in `EReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optRACPO2 [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒜]
     [MeasurableSpace 𝒴] [Fintype 𝒜] [Nonempty 𝒜] (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
     (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴) (P : Measure Ω) (α : ℝ) : EReal :=
@@ -343,7 +350,8 @@ theorem le_optRACPO2_of_feasible [MeasurableSpace Ω] [MeasurableSpace 𝒳] [Me
     ((∫ ω, nuRA u u_max C (X ω) ∂P : ℝ) : EReal) ≤ optRACPO2 u u_max X Y P α :=
   le_sSup ⟨C, hC, rfl⟩
 
-/-- Optimality predicate for `RA-DPO` (`\eqref{eq:def_ra_dpo}`). -/
+/-- Optimality predicate for `RA-DPO` (Eq. (RA-DPO)). -/
+@[nolint defsWithUnderscore]
 def IsOptimalRADPO [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒜]
     (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴)
     (P : Measure Ω) (α : ℝ) (π : 𝒳 → 𝒜) (η : 𝒳 → ℝ) : Prop :=
@@ -359,7 +367,8 @@ theorem isOptimalRADPO_def [MeasurableSpace Ω] [MeasurableSpace 𝒳] [Measurab
         ((∫ ω, η (X ω) ∂P : ℝ) : EReal) = optRADPO u u_max X Y P α := by
   rfl
 
-/-- Optimality predicate for `RA-CPO-1` (`\eqref{eq:def_ra_cpo_1}`). -/
+/-- Optimality predicate for `RA-CPO-1` (Eq. (RA-CPO-1)). -/
+@[nolint defsWithUnderscore]
 def IsOptimalRACPO1 [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
     [Fintype 𝒜] [Nonempty 𝒜] (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴)
     (P : Measure Ω) (α : ℝ) (C : 𝒳 → 𝒜 → Set 𝒴) : Prop :=
@@ -375,7 +384,8 @@ theorem isOptimalRACPO1_def [MeasurableSpace Ω] [MeasurableSpace 𝒳] [Measura
         ((∫ ω, nuRA u u_max C (X ω) ∂P : ℝ) : EReal) = optRACPO1 u u_max X Y P α := by
   rfl
 
-/-- Optimality predicate for `RA-CPO-2` (`\eqref{eq:def_ra_cpo_2}`). -/
+/-- Optimality predicate for `RA-CPO-2` (Eq. (RA-CPO-2)). -/
+@[nolint defsWithUnderscore]
 def IsOptimalRACPO2 [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒜]
     [MeasurableSpace 𝒴] [Fintype 𝒜] [Nonempty 𝒜] (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
     (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴) (P : Measure Ω) (α : ℝ) (C : 𝒳 → 𝒜 → Set 𝒴) : Prop :=
@@ -398,6 +408,7 @@ section RandomizedPrograms
 variable {Ω 𝒳 𝒜 𝒴 : Type*}
 
 /-- Measurability condition for randomized prediction sets `C : 𝒳 → 𝒜 → unitInterval → Set 𝒴`. -/
+@[nolint defsWithUnderscore]
 def IsMeasurableRandPredSet [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
     (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (C : 𝒳 → 𝒜 → unitInterval → Set 𝒴) : Prop :=
   (∀ a, MeasurableSet {p : (𝒳 × unitInterval) × 𝒴 | p.2 ∈ C p.1.1 a p.1.2}) ∧
@@ -411,7 +422,8 @@ theorem isMeasurableRandPredSet_def [MeasurableSpace 𝒳] [MeasurableSpace 𝒴
         (∀ a, Measurable fun p : 𝒳 × unitInterval ↦ infUtility u u_max (C p.1 a p.2) a) := by
   rfl
 
-/-- Feasibility predicate for randomized `RA-DPO` (`\eqref{eq:RA-DPO-one-seed}`). -/
+/-- Feasibility predicate for randomized `RA-DPO` (Eq. (RA-DPO-Rand)). -/
+@[nolint defsWithUnderscore]
 def IsFeasibleRADPORand [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒜]
     (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴)
     (Ξ : Ω → unitInterval) (P : Measure Ω) (α : ℝ)
@@ -434,6 +446,7 @@ theorem isFeasibleRADPORand_def [MeasurableSpace Ω] [MeasurableSpace 𝒳] [Mea
   rfl
 
 /-- Policy-induced coverage for a randomized policy `π : 𝒳 → unitInterval → 𝒜`. -/
+@[nolint defsWithUnderscore]
 def HasRandPolicyCoverage [MeasurableSpace Ω] (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴)
     (Ξ : Ω → unitInterval) (π : 𝒳 → unitInterval → 𝒜)
     (C : 𝒳 → 𝒜 → unitInterval → Set 𝒴) (P : Measure Ω) (α : ℝ) : Prop :=
@@ -449,7 +462,8 @@ theorem hasRandPolicyCoverage_def [MeasurableSpace Ω] (X : Ω → 𝒳) (Y : Ω
         P {ω | Y ω (π (X ω) (Ξ ω)) ∈ C (X ω) (π (X ω) (Ξ ω)) (Ξ ω)} := by
   rfl
 
-/-- Universal randomized policy coverage (`\eqref{eq:RA-CPO2-Xi}`). -/
+/-- Universal randomized policy coverage (Eq. (RA-CPO-2-Rand)). -/
+@[nolint defsWithUnderscore]
 def HasUniversalRandPolicyCoverage [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒜]
     (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴) (Ξ : Ω → unitInterval)
     (C : 𝒳 → 𝒜 → unitInterval → Set 𝒴) (P : Measure Ω) (α : ℝ) : Prop :=
@@ -466,7 +480,8 @@ theorem hasUniversalRandPolicyCoverage_def [MeasurableSpace Ω] [MeasurableSpace
         HasRandPolicyCoverage X Y Ξ π C P α := by
   rfl
 
-/-- Feasibility predicate for `RA-CPO-1-Rand` (`\eqref{eq:RA-CPO1-Xi}`). -/
+/-- Feasibility predicate for `RA-CPO-1-Rand` (Eq. (RA-CPO-1-Rand)). -/
+@[nolint defsWithUnderscore]
 def IsFeasibleRACPO1Rand [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
     [Fintype 𝒜] [Nonempty 𝒜] (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴)
     (Ξ : Ω → unitInterval) (P : Measure Ω) (α : ℝ)
@@ -484,7 +499,8 @@ theorem isFeasibleRACPO1Rand_def [MeasurableSpace Ω] [MeasurableSpace 𝒳] [Me
         HasRandPolicyCoverage X Y Ξ (piRARand u u_max C) C P α := by
   rfl
 
-/-- Feasibility predicate for `RA-CPO-2-Rand` (`\eqref{eq:RA-CPO2-Xi}`). -/
+/-- Feasibility predicate for `RA-CPO-2-Rand` (Eq. (RA-CPO-2-Rand)). -/
+@[nolint defsWithUnderscore]
 def IsFeasibleRACPO2Rand [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒜]
     [MeasurableSpace 𝒴] (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴)
     (Ξ : Ω → unitInterval) (P : Measure Ω) (α : ℝ)
@@ -513,7 +529,8 @@ theorem feasibleRACPO1Rand_of_RACPO2Rand [MeasurableSpace Ω] [MeasurableSpace �
   rw [isFeasibleRACPO1Rand_def]
   exact ⟨hC_meas, hC_univ (piRARand u u_max C) (measurable_piRARand hC_meas.2)⟩
 
-/-- Optimal value of `RA-DPO-Rand` (`\eqref{eq:RA-DPO-one-seed}`) in `EReal`. -/
+/-- Optimal value of `RA-DPO-Rand` (Eq. (RA-DPO-Rand)) in `EReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optRADPORand [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒜]
     (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴)
     (Ξ : Ω → unitInterval) (P : Measure Ω) (α : ℝ) : EReal :=
@@ -538,7 +555,8 @@ theorem le_optRADPORand_of_feasible [MeasurableSpace Ω] [MeasurableSpace 𝒳] 
     ((∫ ω, ν (X ω) (Ξ ω) ∂P : ℝ) : EReal) ≤ optRADPORand u u_max X Y Ξ P α :=
   le_sSup ⟨π, ν, h, rfl⟩
 
-/-- Optimal value of `RA-CPO-1-Rand` (`\eqref{eq:RA-CPO1-Xi}`) in `EReal`. -/
+/-- Optimal value of `RA-CPO-1-Rand` (Eq. (RA-CPO-1-Rand)) in `EReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optRACPO1Rand [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
     [Fintype 𝒜] [Nonempty 𝒜] (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴)
     (Ξ : Ω → unitInterval) (P : Measure Ω) (α : ℝ) : EReal :=
@@ -563,7 +581,8 @@ theorem le_optRACPO1Rand_of_feasible [MeasurableSpace Ω] [MeasurableSpace 𝒳]
       optRACPO1Rand u u_max X Y Ξ P α :=
   le_sSup ⟨C, hC, rfl⟩
 
-/-- Optimal value of `RA-CPO-2-Rand` (`\eqref{eq:RA-CPO2-Xi}`) in `EReal`. -/
+/-- Optimal value of `RA-CPO-2-Rand` (Eq. (RA-CPO-2-Rand)) in `EReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optRACPO2Rand [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒜]
     [MeasurableSpace 𝒴] [Fintype 𝒜] [Nonempty 𝒜] (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
     (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴) (Ξ : Ω → unitInterval) (P : Measure Ω) (α : ℝ) : EReal :=
@@ -588,7 +607,8 @@ theorem le_optRACPO2Rand_of_feasible [MeasurableSpace Ω] [MeasurableSpace 𝒳]
       optRACPO2Rand u u_max X Y Ξ P α :=
   le_sSup ⟨C, hC, rfl⟩
 
-/-- Optimality predicate for `RA-DPO-Rand` (`\eqref{eq:RA-DPO-one-seed}`). -/
+/-- Optimality predicate for `RA-DPO-Rand` (Eq. (RA-DPO-Rand)). -/
+@[nolint defsWithUnderscore]
 def IsOptimalRADPORand [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒜]
     (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴)
     (Ξ : Ω → unitInterval) (P : Measure Ω) (α : ℝ)
@@ -606,7 +626,8 @@ theorem isOptimalRADPORand_def [MeasurableSpace Ω] [MeasurableSpace 𝒳] [Meas
         ((∫ ω, ν (X ω) (Ξ ω) ∂P : ℝ) : EReal) = optRADPORand u u_max X Y Ξ P α := by
   rfl
 
-/-- Optimality predicate for `RA-CPO-1-Rand` (`\eqref{eq:RA-CPO1-Xi}`). -/
+/-- Optimality predicate for `RA-CPO-1-Rand` (Eq. (RA-CPO-1-Rand)). -/
+@[nolint defsWithUnderscore]
 def IsOptimalRACPO1Rand [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
     [Fintype 𝒜] [Nonempty 𝒜] (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ) (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴)
     (Ξ : Ω → unitInterval) (P : Measure Ω) (α : ℝ)
@@ -625,7 +646,8 @@ theorem isOptimalRACPO1Rand_def [MeasurableSpace Ω] [MeasurableSpace 𝒳] [Mea
           optRACPO1Rand u u_max X Y Ξ P α := by
   rfl
 
-/-- Optimality predicate for `RA-CPO-2-Rand` (`\eqref{eq:RA-CPO2-Xi}`). -/
+/-- Optimality predicate for `RA-CPO-2-Rand` (Eq. (RA-CPO-2-Rand)). -/
+@[nolint defsWithUnderscore]
 def IsOptimalRACPO2Rand [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒜]
     [MeasurableSpace 𝒴] [Fintype 𝒜] [Nonempty 𝒜] (u : 𝒜 → 𝒴 → ℝ) (u_max : ℝ)
     (X : Ω → 𝒳) (Y : Ω → 𝒜 → 𝒴) (Ξ : Ω → unitInterval) (P : Measure Ω) (α : ℝ)
@@ -846,7 +868,7 @@ variable {Ω 𝒳 𝒜 𝒴 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒳]
   [MeasurableSpace 𝒜] [MeasurableSingletonClass 𝒜] [Fintype 𝒜] [Nonempty 𝒜]
   [MeasurableSpace 𝒴]
 
-/-- Step 1 of Theorem `\ref{thm:random-cpo}`: from any feasible solution `C₁` of
+/-- Step 1 of Theorem A.3: from any feasible solution `C₁` of
 `RA-CPO-1-Rand`, construct `C₂` feasible for `RA-CPO-2-Rand` with identical pointwise
 risk-averse utility `nuRARand u u_max C₂ x ξ = nuRARand u u_max C₁ x ξ`. -/
 theorem exists_feasibleRACPO2Rand_of_RACPO1Rand [StandardBorelSpace 𝒴] [Nonempty 𝒴]
@@ -887,7 +909,7 @@ theorem exists_feasibleRACPO2Rand_of_RACPO1Rand [StandardBorelSpace 𝒴] [Nonem
   · rw [nuRARand_def, nuRARand_def]
     simpa [C₂, C₁', nuRA_def] using h_nu_eq (x, ξ)
 
-/-- **Theorem `\ref{thm:random-cpo}`** (objective equality): `optRACPO1Rand = optRACPO2Rand`. -/
+/-- **Theorem A.3** (objective equality): `optRACPO1Rand = optRACPO2Rand`. -/
 theorem optRACPO1Rand_eq_optRACPO2Rand [StandardBorelSpace 𝒴] [Nonempty 𝒴]
     {u : 𝒜 → 𝒴 → ℝ} {u_min u_max : ℝ}
     (hmin : ∀ a y, u_min ≤ u a y) (hmax : ∀ a y, u a y ≤ u_max)
@@ -913,7 +935,7 @@ theorem optRACPO1Rand_eq_optRACPO2Rand [StandardBorelSpace 𝒴] [Nonempty 𝒴]
     rintro _ ⟨C₂, hC₂, rfl⟩
     exact le_optRACPO1Rand_of_feasible (feasibleRACPO1Rand_of_RACPO2Rand hC₂)
 
-/-- **Theorem `\ref{thm:random-cpo}`** (forward optimal-solution transfer): from any optimal
+/-- **Theorem A.3** (forward optimal-solution transfer): from any optimal
 solution `C₁` to `RA-CPO-1-Rand`, there exists an optimal solution `C₂` to `RA-CPO-2-Rand` with
 identical expected risk-averse utility. -/
 theorem exists_optimalRACPO2Rand_of_optimalRACPO1Rand [StandardBorelSpace 𝒴] [Nonempty 𝒴]
@@ -937,7 +959,7 @@ theorem exists_optimalRACPO2Rand_of_optimalRACPO1Rand [StandardBorelSpace 𝒴] 
   refine ⟨C₂, (isOptimalRACPO2Rand_def u u_max X Y Ξ P α C₂).mpr ⟨hC₂_feas, ?_⟩, hint_eq⟩
   rw [hint_eq, hC₁.2, optRACPO1Rand_eq_optRACPO2Rand hmin hmax hX hY hΞ_law hΞ_indep α]
 
-/-- **Theorem `\ref{thm:random-cpo}`** (converse optimal-solution transfer): any optimal solution
+/-- **Theorem A.3** (converse optimal-solution transfer): any optimal solution
 `C₂` to `RA-CPO-2-Rand` is also an optimal solution to `RA-CPO-1-Rand`. -/
 theorem optimalRACPO1Rand_of_optimalRACPO2Rand [StandardBorelSpace 𝒴] [Nonempty 𝒴]
     {u : 𝒜 → 𝒴 → ℝ} {u_min u_max : ℝ}
@@ -953,7 +975,7 @@ theorem optimalRACPO1Rand_of_optimalRACPO2Rand [StandardBorelSpace 𝒴] [Nonemp
   exact ⟨feasibleRACPO1Rand_of_RACPO2Rand hC₂.1,
     hC₂.2.trans (optRACPO1Rand_eq_optRACPO2Rand hmin hmax hX hY hΞ_law hΞ_indep α).symm⟩
 
-/-- Step 1 of Theorem `\ref{thm:equi-cpo}`: from any feasible solution `C₁` to `RA-CPO-1`,
+/-- Step 1 of Theorem 3.2: from any feasible solution `C₁` to `RA-CPO-1`,
 construct `C₂` feasible for `RA-CPO-2` with identical pointwise risk-averse utility
 `nuRA u u_max C₂ x = nuRA u u_max C₁ x`. -/
 theorem exists_feasibleRACPO2_of_RACPO1 [StandardBorelSpace 𝒴] [Nonempty 𝒴]
@@ -978,7 +1000,7 @@ theorem exists_feasibleRACPO2_of_RACPO1 [StandardBorelSpace 𝒴] [Nonempty 𝒴
   rw [hasPolicyCoverage_def]
   exact hC₂_cov π hπ
 
-/-- **Theorem `\ref{thm:equi-cpo}`** (objective equality): `optRACPO1 = optRACPO2`. -/
+/-- **Theorem 3.2** (objective equality): `optRACPO1 = optRACPO2`. -/
 theorem optRACPO1_eq_optRACPO2 [StandardBorelSpace 𝒴] [Nonempty 𝒴]
     {u : 𝒜 → 𝒴 → ℝ} {u_min u_max : ℝ}
     (hmin : ∀ a y, u_min ≤ u a y) (hmax : ∀ a y, u a y ≤ u_max)
@@ -1000,7 +1022,7 @@ theorem optRACPO1_eq_optRACPO2 [StandardBorelSpace 𝒴] [Nonempty 𝒴]
     rintro _ ⟨C₂, hC₂, rfl⟩
     exact le_optRACPO1_of_feasible (feasibleRACPO1_of_RACPO2 hC₂)
 
-/-- **Theorem `\ref{thm:equi-cpo}`** (forward optimal-solution transfer): from any optimal
+/-- **Theorem 3.2** (forward optimal-solution transfer): from any optimal
 solution `C₁` to `RA-CPO-1`, there exists an optimal solution `C₂` to `RA-CPO-2` with identical
 expected risk-averse utility. -/
 theorem exists_optimalRACPO2_of_optimalRACPO1 [StandardBorelSpace 𝒴] [Nonempty 𝒴]
@@ -1019,7 +1041,7 @@ theorem exists_optimalRACPO2_of_optimalRACPO1 [StandardBorelSpace 𝒴] [Nonempt
   refine ⟨C₂, (isOptimalRACPO2_def u u_max X Y P α C₂).mpr ⟨hC₂_feas, ?_⟩, hint_eq⟩
   rw [hint_eq, hC₁.2, optRACPO1_eq_optRACPO2 hmin hmax hX hY α]
 
-/-- **Theorem `\ref{thm:equi-cpo}`** (converse optimal-solution transfer): any optimal solution
+/-- **Theorem 3.2** (converse optimal-solution transfer): any optimal solution
 `C₂` to `RA-CPO-2` is also an optimal solution to `RA-CPO-1`. -/
 theorem optimalRACPO1_of_optimalRACPO2 [StandardBorelSpace 𝒴] [Nonempty 𝒴]
     {u : 𝒜 → 𝒴 → ℝ} {u_min u_max : ℝ}
@@ -1097,7 +1119,7 @@ private lemma exists_threshold_pred_set {Ω 𝒳' 𝒜 𝒴 : Type*} [Measurable
 variable {Ω 𝒳 𝒜 𝒴 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒳]
   [MeasurableSpace 𝒜] [Fintype 𝒜] [Nonempty 𝒜] [MeasurableSpace 𝒴]
 
-/-- Step 1 of Theorem `\ref{thm:random-dpo-cpo}`: from any feasible solution `(π, ν)` to
+/-- Step 1 of Theorem A.4: from any feasible solution `(π, ν)` to
 `RA-DPO-Rand`, construct `C₁` feasible for `RA-CPO-1-Rand` such that
 `ν x ξ ≤ nuRARand u u_max C₁ x ξ` everywhere. -/
 theorem exists_feasibleRACPO1Rand_of_RADPORand [MeasurableSingletonClass 𝒜]
@@ -1123,7 +1145,7 @@ theorem exists_feasibleRACPO1Rand_of_RADPORand [MeasurableSingletonClass 𝒜]
   · rw [hnu_eq]
     exact h_le (x, ξ)
 
-/-- Step 2 of Theorem `\ref{thm:random-dpo-cpo}`: from any feasible `C₁` to `RA-CPO-1-Rand`,
+/-- Step 2 of Theorem A.4: from any feasible `C₁` to `RA-CPO-1-Rand`,
 `(piRARand u u_max C₁, nuRARand u u_max C₁)` is feasible for `RA-DPO-Rand`. -/
 theorem feasibleRADPORand_of_RACPO1Rand {u : 𝒜 → 𝒴 → ℝ} {u_min u_max : ℝ}
     (hmin : ∀ a y, u_min ≤ u a y) (hmax : ∀ a y, u a y ≤ u_max)
@@ -1148,7 +1170,7 @@ theorem feasibleRADPORand_of_RACPO1Rand {u : 𝒜 → 𝒴 → ℝ} {u_min u_max
     rw [← infUtility_piRARand_eq_nuRARand u u_max C₁ (X ω) (Ξ ω)]
     exact infUtility_le_of_mem hmin u_max hω (piRARand u u_max C₁ (X ω) (Ξ ω))
 
-/-- **Theorem `\ref{thm:random-dpo-cpo}`** (objective equality):
+/-- **Theorem A.4** (objective equality):
 `optRADPORand = optRACPO1Rand`. -/
 theorem optRADPORand_eq_optRACPO1Rand [MeasurableSingletonClass 𝒜]
     {u : 𝒜 → 𝒴 → ℝ} (hu : ∀ a, Measurable (u a)) {u_min u_max : ℝ}
@@ -1177,7 +1199,7 @@ theorem optRADPORand_eq_optRACPO1Rand [MeasurableSingletonClass 𝒜]
     exact le_optRADPORand_of_feasible
       (feasibleRADPORand_of_RACPO1Rand hmin hmax hX Y hΞ hC₁_feas)
 
-/-- **Theorem `\ref{thm:random-dpo-cpo}`** (forward optimal-solution transfer): from any optimal
+/-- **Theorem A.4** (forward optimal-solution transfer): from any optimal
 `(π, ν)` to `RA-DPO-Rand`, construct an optimal `C₁` to `RA-CPO-1-Rand` with equal expected
 objective. -/
 theorem exists_optimalRACPO1Rand_of_optimalRADPORand [MeasurableSingletonClass 𝒜]
@@ -1209,7 +1231,7 @@ theorem exists_optimalRACPO1Rand_of_optimalRADPORand [MeasurableSingletonClass �
       ← optRADPORand_eq_optRACPO1Rand hu hmin hmax hX Y hΞ α, ← hopt.2]
   exact ⟨C₁, (isOptimalRACPO1Rand_def u u_max X Y Ξ P α C₁).mpr ⟨hC₁_feas, h_eq_ereal⟩, h_eq_real⟩
 
-/-- **Theorem `\ref{thm:random-dpo-cpo}`** (converse optimal-solution transfer): for any optimal
+/-- **Theorem A.4** (converse optimal-solution transfer): for any optimal
 `C₁` to `RA-CPO-1-Rand`, `(piRARand u u_max C₁, nuRARand u u_max C₁)` is optimal for
 `RA-DPO-Rand`. -/
 theorem optimalRADPORand_of_optimalRACPO1Rand [MeasurableSingletonClass 𝒜]
@@ -1251,7 +1273,7 @@ theorem optimalRADPORand_of_optimalRACPO2Rand [MeasurableSingletonClass 𝒜] [S
   optimalRADPORand_of_optimalRACPO1Rand hu hmin hmax hX Y hΞ_law.aemeasurable
     (optimalRACPO1Rand_of_optimalRACPO2Rand hmin hmax hX hY hΞ_law hΞ_indep hopt)
 
-/-- Step 1 of Theorem `\ref{thm:equi-dpo}`: from any feasible `(π, η)` to `RA-DPO`, construct `C₁`
+/-- Step 1 of Theorem 3.1: from any feasible `(π, η)` to `RA-DPO`, construct `C₁`
 feasible for `RA-CPO-1` such that `η x ≤ nuRA u u_max C₁ x` everywhere. -/
 theorem exists_feasibleRACPO1_of_RADPO [MeasurableSingletonClass 𝒜]
     {u : 𝒜 → 𝒴 → ℝ} (hu : ∀ a, Measurable (u a)) {u_min u_max : ℝ}
@@ -1267,7 +1289,7 @@ theorem exists_feasibleRACPO1_of_RADPO [MeasurableSingletonClass 𝒜]
   exact ⟨C₁, (isFeasibleRACPO1_def u u_max X Y P α C₁).mpr
     ⟨hC₁_meas, (hasPolicyCoverage_def X Y (piRA u u_max C₁) C₁ P α).mpr hC₁_cov⟩, h_le⟩
 
-/-- Step 2 of Theorem `\ref{thm:equi-dpo}`: from any feasible `C₁` to `RA-CPO-1`,
+/-- Step 2 of Theorem 3.1: from any feasible `C₁` to `RA-CPO-1`,
 `(piRA u u_max C₁, nuRA u u_max C₁)` is feasible for `RA-DPO`. -/
 theorem feasibleRADPO_of_RACPO1 {u : 𝒜 → 𝒴 → ℝ} {u_min u_max : ℝ}
     (hmin : ∀ a y, u_min ≤ u a y) (hmax : ∀ a y, u a y ≤ u_max)
@@ -1289,7 +1311,7 @@ theorem feasibleRADPO_of_RACPO1 {u : 𝒜 → 𝒴 → ℝ} {u_min u_max : ℝ}
   rw [← infUtility_piRA_eq_nuRA u u_max C₁ (X ω)]
   exact infUtility_le_of_mem hmin u_max hω (piRA u u_max C₁ (X ω))
 
-/-- **Theorem `\ref{thm:equi-dpo}`** (objective equality): `optRADPO = optRACPO1`. -/
+/-- **Theorem 3.1** (objective equality): `optRADPO = optRACPO1`. -/
 theorem optRADPO_eq_optRACPO1 [MeasurableSingletonClass 𝒜]
     {u : 𝒜 → 𝒴 → ℝ} (hu : ∀ a, Measurable (u a)) {u_min u_max : ℝ}
     (hmin : ∀ a y, u_min ≤ u a y) (hmax : ∀ a y, u a y ≤ u_max)
@@ -1316,7 +1338,7 @@ theorem optRADPO_eq_optRACPO1 [MeasurableSingletonClass 𝒜]
     rintro _ ⟨C₁, hC₁_feas, rfl⟩
     exact le_optRADPO_of_feasible (feasibleRADPO_of_RACPO1 hmin hmax hX Y hC₁_feas)
 
-/-- **Theorem `\ref{thm:equi-dpo}`** (forward optimal-solution transfer): from any optimal
+/-- **Theorem 3.1** (forward optimal-solution transfer): from any optimal
 `(π, η)` to `RA-DPO`, construct an optimal `C₁` to `RA-CPO-1` with equal expected objective. -/
 theorem exists_optimalRACPO1_of_optimalRADPO [MeasurableSingletonClass 𝒜]
     {u : 𝒜 → 𝒴 → ℝ} (hu : ∀ a, Measurable (u a)) {u_min u_max : ℝ}
@@ -1345,7 +1367,7 @@ theorem exists_optimalRACPO1_of_optimalRADPO [MeasurableSingletonClass 𝒜]
     rw [← EReal.coe_eq_coe_iff, h_eq_ereal, ← optRADPO_eq_optRACPO1 hu hmin hmax hX Y α, ← hopt.2]
   exact ⟨C₁, (isOptimalRACPO1_def u u_max X Y P α C₁).mpr ⟨hC₁_feas, h_eq_ereal⟩, h_eq_real⟩
 
-/-- **Theorem `\ref{thm:equi-dpo}`** (converse optimal-solution transfer): for any optimal `C₁` to
+/-- **Theorem 3.1** (converse optimal-solution transfer): for any optimal `C₁` to
 `RA-CPO-1`, `(piRA u u_max C₁, nuRA u u_max C₁)` is optimal for `RA-DPO`. -/
 theorem optimalRADPO_of_optimalRACPO1 [MeasurableSingletonClass 𝒜]
     {u : 𝒜 → 𝒴 → ℝ} (hu : ∀ a, Measurable (u a)) {u_min u_max : ℝ}

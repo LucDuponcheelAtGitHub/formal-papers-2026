@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2603_21788.RailwayModel
+public import Papers.arxiv_2603_21788.Provenance
 
 /-! # Railway Explanation Trees and Provenance Comparison
 
@@ -166,21 +167,22 @@ def railExplTree : ExplTree railSig RailVar where
                 [ .node (rNeg (rAtom0 .left21)) [] ] ] ] ]
 
 /-- Alternative Phase-2 explanation tree (`Figure 3`, `main.tex:471-508`), expanding `¬red21`
-before `green21` and taking the `¬routelocked(rt2133)` branch of `¬safe(rt2133)`. -/
+before `green21` (so the direct `green21` child is cut off after `green21` is already explained)
+and taking the `¬routelocked(rt2133)` branch of `¬safe(rt2133)`. -/
 @[expose]
 def railExplTreeAlt : ExplTree railSig RailVar where
   root := railVC
   branches :=
     [ .node (rPos (rAtom1 .proceed .si21))
-        [ .node (rPos (rAtom0 .green21)) []
-        , .node (rNeg (rAtom0 .red21))
+        [ .node (rNeg (rAtom0 .red21))
             [ .node (rPos (rAtom0 .green21))
                 [ .node (rPos (rAtom0 .lock21)) []
                 , .node (rNeg (rAtom0 .lock32)) []
                 , .node (rNeg (rAtom0 .lock34)) []
                 , .node (rPos (rAtom0 .tc21)) []
                 , .node (rPos (rAtom0 .right21)) []
-                , .node (rNeg (rAtom0 .lock22)) [] ] ] ]
+                , .node (rNeg (rAtom0 .lock22)) [] ] ]
+        , .node (rPos (rAtom0 .green21)) [] ]
     , .node (rNeg (rAtom1 .safe .rt2131))
         [ .node (rNeg (rAtom1 .unoccupied .rt2131))
             [ .node (rPos (rAtom1 .occupied .track1))
@@ -189,18 +191,19 @@ def railExplTreeAlt : ExplTree railSig RailVar where
         [ .node (rNeg (rAtom1 .routelocked .rt2133))
             [ .node (rNeg (rAtom0 .left21)) [] ] ] ]
 
-private theorem railGreen21Subtree_valid :
-    ExplSubtree.Valid railFaultyInterp railEnv railFaultyDefs
-      (syntacticInterest railFaultyDefs)
+private theorem railGreen21Subtree_validFrom (seen : List (GroundLit railSig)) :
+    ExplSubtree.ValidFrom railFaultyInterp railEnv railFaultyDefs
+      (syntacticInterest railFaultyDefs) seen
       (.node (rPos (rAtom0 .green21))
         [ .node (rPos (rAtom0 .lock21)) []
         , .node (rNeg (rAtom0 .lock32)) []
         , .node (rNeg (rAtom0 .lock34)) []
         , .node (rPos (rAtom0 .tc21)) []
         , .node (rPos (rAtom0 .right21)) []
-        , .node (rNeg (rAtom0 .lock22)) [] ]) := by
+        , .node (rNeg (rAtom0 .lock22)) [] ])
+      (rPos (rAtom0 .green21) :: seen) := by
   obtain ⟨φ, hunf, hexpl⟩ := railExpl_green21_faulty
-  refine .expand _ φ
+  refine .expand seen (rPos (rAtom0 .green21) :: seen) _ φ
     {rPos (rAtom0 .lock21), rNeg (rAtom0 .lock32), rNeg (rAtom0 .lock34),
      rPos (rAtom0 .tc21), rPos (rAtom0 .right21), rNeg (rAtom0 .lock22)}
     _ rfl hunf (by rw [hexpl]; simp) ?_ ?_ ?_
@@ -212,130 +215,172 @@ private theorem railGreen21Subtree_valid :
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false,
       Finset.mem_insert, Finset.mem_singleton] at hl ⊢
     tauto
-  · intro c hc
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
-    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl <;> exact .leaf _ rfl
+  · refine .cons _ _ _ _ _ (.leaf _ _ rfl (Or.inl rfl)) ?_
+    refine .cons _ _ _ _ _ (.leaf _ _ rfl (Or.inl rfl)) ?_
+    refine .cons _ _ _ _ _ (.leaf _ _ rfl (Or.inl rfl)) ?_
+    refine .cons _ _ _ _ _ (.leaf _ _ rfl (Or.inl rfl)) ?_
+    refine .cons _ _ _ _ _ (.leaf _ _ rfl (Or.inl rfl)) ?_
+    refine .cons _ _ _ _ _ (.leaf _ _ rfl (Or.inl rfl)) (.nil _)
 
-private theorem railBranch2_valid :
-    ExplSubtree.Valid railFaultyInterp railEnv railFaultyDefs
-      (syntacticInterest railFaultyDefs)
+private theorem railBranch2_validFrom (seen : List (GroundLit railSig)) :
+    ∃ seen', ExplSubtree.ValidFrom railFaultyInterp railEnv railFaultyDefs
+      (syntacticInterest railFaultyDefs) seen
       (.node (rNeg (rAtom1 .safe .rt2131))
         [ .node (rNeg (rAtom1 .unoccupied .rt2131))
             [ .node (rPos (rAtom1 .occupied .track1))
-                [ .node (rNeg (rAtom0 .tc1)) [] ] ] ]) := by
+                [ .node (rNeg (rAtom0 .tc1)) [] ] ] ])
+      seen' := by
   obtain ⟨φ₁, h₁, he₁⟩ := railExpl_not_safe_rt2131
   obtain ⟨φ₂, h₂, he₂⟩ := railExpl_not_unoccupied_rt2131
   obtain ⟨φ₃, h₃, he₃⟩ := railExpl_occupied_track1
-  refine .expand _ φ₁ {rNeg (rAtom1 .unoccupied .rt2131)} _ rfl h₁
-    (by rw [he₁]; simp) (by simp) (by simp) ?_
-  intro c hc; simp only [List.mem_singleton] at hc; subst hc
-  refine .expand _ φ₂ {rPos (rAtom1 .occupied .track1)} _ rfl h₂
-    (by rw [he₂]; simp) (by simp) (by simp) ?_
-  intro c hc; simp only [List.mem_singleton] at hc; subst hc
-  refine .expand _ φ₃ {rNeg (rAtom0 .tc1)} _ rfl h₃
-    (by rw [he₃]; simp) (by simp) (by simp) ?_
-  intro c hc; simp only [List.mem_singleton] at hc; subst hc
-  exact .leaf _ rfl
+  refine ⟨_, .expand seen _ _ φ₁ {rNeg (rAtom1 .unoccupied .rt2131)} _ rfl h₁
+    (by rw [he₁]; simp) (by simp) (by simp)
+    (.cons _ _ _ _ _
+      (.expand _ _ _ φ₂ {rPos (rAtom1 .occupied .track1)} _ rfl h₂
+        (by rw [he₂]; simp) (by simp) (by simp)
+        (.cons _ _ _ _ _
+          (.expand _ _ _ φ₃ {rNeg (rAtom0 .tc1)} _ rfl h₃
+            (by rw [he₃]; simp) (by simp) (by simp)
+            (.cons _ _ _ _ _ (.leaf _ _ rfl (Or.inl rfl)) (.nil _)))
+          (.nil _)))
+      (.nil _))⟩
 
 /-- Validity of `railExplTree` (`Figure 2`, `main.tex:398-436`) under `syntacticInterest`. -/
 theorem railExplTree_valid :
     ExplTree.Valid railFaultyInterp railEnv railFaultyDefs
       (syntacticInterest railFaultyDefs) railExplTree := by
+  obtain ⟨φp, hp, hep⟩ := railExpl_proceed_si21
+  obtain ⟨φr, hr, her⟩ := railExpl_not_red21
+  obtain ⟨φs, hs, hes⟩ := railExpl_not_safe_rt2133
+  obtain ⟨φk, hk, hek⟩ := railExpl_not_pointsok_rt2133
+  obtain ⟨φl, hl, hel⟩ := railExpl_not_left_pt21
+  have hb1 : ExplSubtree.ValidFrom railFaultyInterp railEnv railFaultyDefs
+      (syntacticInterest railFaultyDefs) []
+      (.node (rPos (rAtom1 .proceed .si21))
+        [ .node (rPos (rAtom0 .green21))
+            [ .node (rPos (rAtom0 .lock21)) []
+            , .node (rNeg (rAtom0 .lock32)) []
+            , .node (rNeg (rAtom0 .lock34)) []
+            , .node (rPos (rAtom0 .tc21)) []
+            , .node (rPos (rAtom0 .right21)) []
+            , .node (rNeg (rAtom0 .lock22)) [] ]
+        , .node (rNeg (rAtom0 .red21))
+            [ .node (rPos (rAtom0 .green21)) [] ] ])
+      (rNeg (rAtom0 .red21) :: rPos (rAtom0 .green21) :: [rPos (rAtom1 .proceed .si21)]) := by
+    refine .expand [] _ _ φp {rPos (rAtom0 .green21), rNeg (rAtom0 .red21)} _ rfl hp
+      (by rw [hep]; simp) ?_ ?_ ?_
+    · intro l hl'
+      simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false,
+        Finset.mem_toList, Finset.mem_insert, Finset.mem_singleton] at hl' ⊢
+      tauto
+    · intro l hl'
+      simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false,
+        Finset.mem_insert, Finset.mem_singleton] at hl' ⊢
+      tauto
+    · refine .cons _ _ _ _ _ (railGreen21Subtree_validFrom _) ?_
+      refine .cons _ _ _ _ _
+        (.expand _ _ _ φr {rPos (rAtom0 .green21)} _ rfl hr (by rw [her]; simp)
+          (by simp) (by simp)
+          (.cons _ _ _ _ _ (.leaf _ _ rfl (Or.inr (by simp))) (.nil _)))
+        (.nil _)
+  obtain ⟨seen2, hb2⟩ := railBranch2_validFrom
+    (rNeg (rAtom0 .red21) :: rPos (rAtom0 .green21) :: [rPos (rAtom1 .proceed .si21)])
+  have hb3 : ExplSubtree.ValidFrom railFaultyInterp railEnv railFaultyDefs
+      (syntacticInterest railFaultyDefs) seen2
+      (.node (rNeg (rAtom1 .safe .rt2133))
+        [ .node (rNeg (rAtom1 .pointsok .rt2133))
+            [ .node (rNeg (rAtom1 .left .pt21))
+                [ .node (rNeg (rAtom0 .left21)) [] ] ] ])
+      (rNeg (rAtom1 .left .pt21) :: rNeg (rAtom1 .pointsok .rt2133) ::
+        rNeg (rAtom1 .safe .rt2133) :: seen2) :=
+    .expand seen2 _ _ φs {rNeg (rAtom1 .pointsok .rt2133)} _ rfl hs
+      (by rw [hes]; simp) (by simp) (by simp)
+      (.cons _ _ _ _ _
+        (.expand _ _ _ φk {rNeg (rAtom1 .left .pt21)} _ rfl hk
+          (by rw [hek]; simp) (by simp) (by simp)
+          (.cons _ _ _ _ _
+            (.expand _ _ _ φl {rNeg (rAtom0 .left21)} _ rfl hl
+              (by rw [hel]; simp) (by simp) (by simp)
+              (.cons _ _ _ _ _ (.leaf _ _ rfl (Or.inl rfl)) (.nil _)))
+            (.nil _)))
+        (.nil _))
   refine ExplTree.Valid.mk
     {rPos (rAtom1 .proceed .si21), rNeg (rAtom1 .safe .rt2131), rNeg (rAtom1 .safe .rt2133)}
-    (by dsimp only [railExplTree]; rw [railExpl_vc]; simp) ?_ ?_ ?_
-  · intro l hl
+    (by dsimp only [railExplTree]; rw [railExpl_vc]; simp) ?_ ?_ _
+    (.cons _ _ _ _ _ hb1 (.cons _ _ _ _ _ hb2 (.cons _ _ _ _ _ hb3 (.nil _))))
+  · intro l hl'
     simp only [railExplTree, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil,
-      or_false, Finset.mem_toList, Finset.mem_insert, Finset.mem_singleton] at hl ⊢
+      or_false, Finset.mem_toList, Finset.mem_insert, Finset.mem_singleton] at hl' ⊢
     tauto
-  · intro l hl
+  · intro l hl'
     simp only [railExplTree, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil,
-      or_false, Finset.mem_insert, Finset.mem_singleton] at hl ⊢
+      or_false, Finset.mem_insert, Finset.mem_singleton] at hl' ⊢
     tauto
-  · intro b hb
-    simp only [railExplTree, List.mem_cons, List.not_mem_nil, or_false] at hb
-    rcases hb with rfl | rfl | rfl
-    · obtain ⟨φp, hp, hep⟩ := railExpl_proceed_si21
-      obtain ⟨φr, hr, her⟩ := railExpl_not_red21
-      refine .expand _ φp {rPos (rAtom0 .green21), rNeg (rAtom0 .red21)} _ rfl hp
-        (by rw [hep]; simp) ?_ ?_ ?_
-      · intro l hl
-        simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false,
-          Finset.mem_toList, Finset.mem_insert, Finset.mem_singleton] at hl ⊢
-        tauto
-      · intro l hl
-        simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false,
-          Finset.mem_insert, Finset.mem_singleton] at hl ⊢
-        tauto
-      · intro c hc; simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
-        rcases hc with rfl | rfl
-        · exact railGreen21Subtree_valid
-        · refine .expand _ φr {rPos (rAtom0 .green21)} _ rfl hr
-            (by rw [her]; simp) (by simp) (by simp) ?_
-          intro d hd; simp only [List.mem_singleton] at hd; subst hd
-          exact .leaf _ rfl
-    · exact railBranch2_valid
-    · obtain ⟨φs, hs, hes⟩ := railExpl_not_safe_rt2133
-      obtain ⟨φp, hp, hep⟩ := railExpl_not_pointsok_rt2133
-      obtain ⟨φl, hl, hel⟩ := railExpl_not_left_pt21
-      refine .expand _ φs {rNeg (rAtom1 .pointsok .rt2133)} _ rfl hs
-        (by rw [hes]; simp) (by simp) (by simp) ?_
-      intro c hc; simp only [List.mem_singleton] at hc; subst hc
-      refine .expand _ φp {rNeg (rAtom1 .left .pt21)} _ rfl hp
-        (by rw [hep]; simp) (by simp) (by simp) ?_
-      intro c hc; simp only [List.mem_singleton] at hc; subst hc
-      refine .expand _ φl {rNeg (rAtom0 .left21)} _ rfl hl
-        (by rw [hel]; simp) (by simp) (by simp) ?_
-      intro c hc; simp only [List.mem_singleton] at hc; subst hc
-      exact .leaf _ rfl
 
 /-- Validity of `railExplTreeAlt` (`Figure 3`, `main.tex:471-508`) under `syntacticInterest`. -/
 theorem railExplTreeAlt_valid :
     ExplTree.Valid railFaultyInterp railEnv railFaultyDefs
       (syntacticInterest railFaultyDefs) railExplTreeAlt := by
+  obtain ⟨φp, hp, hep⟩ := railExpl_proceed_si21
+  obtain ⟨φr, hr, her⟩ := railExpl_not_red21
+  obtain ⟨φs, hs, hes⟩ := railExpl_not_safe_rt2133
+  obtain ⟨φrl, hrl, herl⟩ := railExpl_not_routelocked_rt2133
+  have hb1 : ExplSubtree.ValidFrom railFaultyInterp railEnv railFaultyDefs
+      (syntacticInterest railFaultyDefs) []
+      (.node (rPos (rAtom1 .proceed .si21))
+        [ .node (rNeg (rAtom0 .red21))
+            [ .node (rPos (rAtom0 .green21))
+                [ .node (rPos (rAtom0 .lock21)) []
+                , .node (rNeg (rAtom0 .lock32)) []
+                , .node (rNeg (rAtom0 .lock34)) []
+                , .node (rPos (rAtom0 .tc21)) []
+                , .node (rPos (rAtom0 .right21)) []
+                , .node (rNeg (rAtom0 .lock22)) [] ] ]
+        , .node (rPos (rAtom0 .green21)) [] ])
+      (rPos (rAtom0 .green21) :: rNeg (rAtom0 .red21) :: [rPos (rAtom1 .proceed .si21)]) := by
+    refine .expand [] _ _ φp {rPos (rAtom0 .green21), rNeg (rAtom0 .red21)} _ rfl hp
+      (by rw [hep]; simp) ?_ ?_ ?_
+    · intro l hl'
+      simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false,
+        Finset.mem_toList, Finset.mem_insert, Finset.mem_singleton] at hl' ⊢
+      tauto
+    · intro l hl'
+      simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false,
+        Finset.mem_insert, Finset.mem_singleton] at hl' ⊢
+      tauto
+    · refine .cons _ _ _ _ _
+        (.expand _ _ _ φr {rPos (rAtom0 .green21)} _ rfl hr (by rw [her]; simp)
+          (by simp) (by simp)
+          (.cons _ _ _ _ _ (railGreen21Subtree_validFrom _) (.nil _)))
+        ?_
+      refine .cons _ _ _ _ _ (.leaf _ _ rfl (Or.inr (by simp))) (.nil _)
+  obtain ⟨seen2, hb2⟩ := railBranch2_validFrom
+    (rPos (rAtom0 .green21) :: rNeg (rAtom0 .red21) :: [rPos (rAtom1 .proceed .si21)])
+  have hb3 : ExplSubtree.ValidFrom railFaultyInterp railEnv railFaultyDefs
+      (syntacticInterest railFaultyDefs) seen2
+      (.node (rNeg (rAtom1 .safe .rt2133))
+        [ .node (rNeg (rAtom1 .routelocked .rt2133))
+            [ .node (rNeg (rAtom0 .left21)) [] ] ])
+      (rNeg (rAtom1 .routelocked .rt2133) :: rNeg (rAtom1 .safe .rt2133) :: seen2) :=
+    .expand seen2 _ _ φs {rNeg (rAtom1 .routelocked .rt2133)} _ rfl hs
+      (by rw [hes]; simp) (by simp) (by simp)
+      (.cons _ _ _ _ _
+        (.expand _ _ _ φrl {rNeg (rAtom0 .left21)} _ rfl hrl
+          (by rw [herl]; simp) (by simp) (by simp)
+          (.cons _ _ _ _ _ (.leaf _ _ rfl (Or.inl rfl)) (.nil _)))
+        (.nil _))
   refine ExplTree.Valid.mk
     {rPos (rAtom1 .proceed .si21), rNeg (rAtom1 .safe .rt2131), rNeg (rAtom1 .safe .rt2133)}
-    (by dsimp only [railExplTreeAlt]; rw [railExpl_vc]; simp) ?_ ?_ ?_
-  · intro l hl
+    (by dsimp only [railExplTreeAlt]; rw [railExpl_vc]; simp) ?_ ?_ _
+    (.cons _ _ _ _ _ hb1 (.cons _ _ _ _ _ hb2 (.cons _ _ _ _ _ hb3 (.nil _))))
+  · intro l hl'
     simp only [railExplTreeAlt, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil,
-      or_false, Finset.mem_toList, Finset.mem_insert, Finset.mem_singleton] at hl ⊢
+      or_false, Finset.mem_toList, Finset.mem_insert, Finset.mem_singleton] at hl' ⊢
     tauto
-  · intro l hl
+  · intro l hl'
     simp only [railExplTreeAlt, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil,
-      or_false, Finset.mem_insert, Finset.mem_singleton] at hl ⊢
+      or_false, Finset.mem_insert, Finset.mem_singleton] at hl' ⊢
     tauto
-  · intro b hb
-    simp only [railExplTreeAlt, List.mem_cons, List.not_mem_nil, or_false] at hb
-    rcases hb with rfl | rfl | rfl
-    · obtain ⟨φp, hp, hep⟩ := railExpl_proceed_si21
-      obtain ⟨φr, hr, her⟩ := railExpl_not_red21
-      refine .expand _ φp {rPos (rAtom0 .green21), rNeg (rAtom0 .red21)} _ rfl hp
-        (by rw [hep]; simp) ?_ ?_ ?_
-      · intro l hl
-        simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false,
-          Finset.mem_toList, Finset.mem_insert, Finset.mem_singleton] at hl ⊢
-        tauto
-      · intro l hl
-        simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false,
-          Finset.mem_insert, Finset.mem_singleton] at hl ⊢
-        tauto
-      · intro c hc; simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
-        rcases hc with rfl | rfl
-        · exact .leaf _ rfl
-        · refine .expand _ φr {rPos (rAtom0 .green21)} _ rfl hr
-            (by rw [her]; simp) (by simp) (by simp) ?_
-          intro d hd; simp only [List.mem_singleton] at hd; subst hd
-          exact railGreen21Subtree_valid
-    · exact railBranch2_valid
-    · obtain ⟨φs, hs, hes⟩ := railExpl_not_safe_rt2133
-      obtain ⟨φr, hr, her⟩ := railExpl_not_routelocked_rt2133
-      refine .expand _ φs {rNeg (rAtom1 .routelocked .rt2133)} _ rfl hs
-        (by rw [hes]; simp) (by simp) (by simp) ?_
-      intro c hc; simp only [List.mem_singleton] at hc; subst hc
-      refine .expand _ φr {rNeg (rAtom0 .left21)} _ rfl hr
-        (by rw [her]; simp) (by simp) (by simp) ?_
-      intro c hc; simp only [List.mem_singleton] at hc; subst hc
-      exact .leaf _ rfl
 
 /-- Section 6 provenance comparison on `¬unoccupied(rt2131)` (`main.tex:532`): given the
 definitional equivalences for `unoccupied(rt2131)` and `safe(rt2131)`, the provenance algorithm
@@ -466,7 +511,7 @@ theorem railProvenance_not_left21_or :
     provenancePos railFaultyInterp railEnv (PredLit.neg (rAtom0 .left21))
       (.or (.not (rProp .left21)) (.not (rProp .right21))) =
       {{.not (.not (rProp .right21))}} := by
-  rw [provenancePos_or railFaultyInterp]
+  rw [provenancePos_or_binary railFaultyInterp _ _ _ _ rfl rfl]
   change provenanceAux false railFaultyInterp _ _ _ = _
   rw [provenanceNeg_and_false_true railFaultyInterp railEnv (PredLit.neg (rAtom0 .left21))
     (.not (.not (rProp .left21))) (.not (.not (rProp .right21))) rfl rfl rfl rfl]

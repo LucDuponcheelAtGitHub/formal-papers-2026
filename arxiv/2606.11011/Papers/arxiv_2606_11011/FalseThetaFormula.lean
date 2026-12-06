@@ -31,8 +31,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 4.1 (`\label{eq A-from-F}`, `\label{eq a-false-theta}`, Theorem `\label{thm main-1}`,
-  Conjecture `\label{conj1}`, Corollary `\label{cor a2-0,1}` of arXiv:2606.11011):
+* Section 4.1 (Eqs. (4.1) and (4.3), Theorem 1, Conjecture 1, Corollary 1 of arXiv:2606.11011):
   `calAEval_neg_one_eq_sub_seriesF`, `seriesF_neg_one_eq_alternating`,
   `seriesF_neg_one_eq_falseTheta`, `thm_main1_analytic`, `thm_main1_formal`,
   `thm_main1_formal_inv`, `thm_main1_formal_reduced`, `a2Signed_add_pred_eq`,

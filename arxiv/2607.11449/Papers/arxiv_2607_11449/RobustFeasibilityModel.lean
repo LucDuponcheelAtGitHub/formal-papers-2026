@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vanshika Datta, C. Nahak, "Robust sensor
-   coverage in the presence of spatial obstacles and exclusion zones", arXiv:2607.11449,
+   coverage in the presence of spatial obstacles and exclusion zones", arXiv:2607.11449v3,
    https://arxiv.org/abs/2607.11449. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import PaperLib.Optimization.LinearProgramming.RobustFeasibility
 
 Formalization of Sections 2.1, 2.2, and 3.4 of Vanshika Datta and C. Nahak,
 *Robust sensor coverage in the presence of spatial obstacles and exclusion zones*
-(`arXiv:2607.11449`, `main.tex`), under standard Lean axioms.
+(`arXiv:2607.11449v3`, `main.tex`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -73,7 +73,7 @@ Formalization of Sections 2.1, 2.2, and 3.4 of Vanshika Datta and C. Nahak,
   `gridCovCount`, `intendedDomain_robustSensing_witness`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Metric Set
 open scoped InnerProductSpace Pointwise Topology
@@ -88,7 +88,7 @@ variable {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Feasible set $F_R^\alpha$ of the robust counterpart of a parametric linear inequality system
 with uncertainty regions `U : ℝ → ι → Set (E × ℝ)`. -/
-def robustFeasibleSet (U : ℝ → ι → Set (E × ℝ)) (α : ℝ) : Set E :=
+@[expose] def robustFeasibleSet (U : ℝ → ι → Set (E × ℝ)) (α : ℝ) : Set E :=
   {x : E | ∀ i : ι, ∀ p ∈ U α i, ⟪p.1, x⟫_ℝ ≤ p.2}
 
 /-- Definitional unfolding of `Papers.arxiv_2607_11449.robustFeasibleSet`. -/
@@ -97,7 +97,7 @@ lemma robustFeasibleSet_def (U : ℝ → ι → Set (E × ℝ)) (α : ℝ) :
   rfl
 
 /-- Membership characterization for `Papers.arxiv_2607_11449.robustFeasibleSet`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_robustFeasibleSet_iff {U : ℝ → ι → Set (E × ℝ)} {α : ℝ} {x : E} :
     x ∈ robustFeasibleSet U α ↔ ∀ i : ι, ∀ p ∈ U α i, ⟪p.1, x⟫_ℝ ≤ p.2 :=
   Iff.rfl
@@ -133,7 +133,7 @@ theorem robustFeasibleSet_coupled_eq (a : ι → E) (b : ι → ℝ) (Z : Set (E
 
 /-- Radius of robust feasibility $\rho = \sup \{\alpha \ge 0 : F_R^\alpha \neq \emptyset\}$ of a
 parametric linear inequality system with uncertainty regions `U : ℝ → ι → Set (E × ℝ)`. -/
-noncomputable def rrfOfLinearSystem (U : ℝ → ι → Set (E × ℝ)) : ℝ :=
+@[expose] noncomputable def rrfOfLinearSystem (U : ℝ → ι → Set (E × ℝ)) : ℝ :=
   sSup {α : ℝ | 0 ≤ α ∧ (robustFeasibleSet U α).Nonempty}
 
 /-- Definitional unfolding of `Papers.arxiv_2607_11449.rrfOfLinearSystem`. -/
@@ -332,7 +332,7 @@ section SensingRegion2D
 /-- Two-dimensional directional sensing region $C_s(o)$ centered at `s : EuclideanSpace ℝ (Fin 2)`
 with minimum radius `r`, maximum radius `R`, orientation angle `o`, and horizontal field-of-view
 aperture `θ`, represented rotation-invariantly via `EuclideanGeometry.annularSector`. -/
-def sensingRegion2D (s : EuclideanSpace ℝ (Fin 2)) (r R o θ : ℝ) :
+@[expose] def sensingRegion2D (s : EuclideanSpace ℝ (Fin 2)) (r R o θ : ℝ) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   EuclideanGeometry.annularSector s r R o θ
 
@@ -342,7 +342,7 @@ lemma sensingRegion2D_def (s : EuclideanSpace ℝ (Fin 2)) (r R o θ : ℝ) :
   rfl
 
 /-- Membership characterization for `Papers.arxiv_2607_11449.sensingRegion2D`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_sensingRegion2D_iff {s p : EuclideanSpace ℝ (Fin 2)} {r R o θ : ℝ} :
     p ∈ sensingRegion2D s r R o θ ↔
       r ≤ dist p s ∧ dist p s ≤ R ∧
@@ -393,7 +393,7 @@ theorem self_mem_sensingRegion2D_zero_notMem_atan2 (s : EuclideanSpace ℝ (Fin 
     s ∈ sensingRegion2D s 0 1 (Real.pi / 2) (Real.pi / 2) ∧
       s ∉ EuclideanGeometry.atan2AnnularSector s 0 1 (Real.pi / 2) (Real.pi / 2) := by
   refine ⟨?_, ?_⟩
-  · simp
+  · simp [mem_sensingRegion2D_iff]
   · intro hs
     rw [EuclideanGeometry.mem_atan2AnnularSector_iff] at hs
     simp only [sub_self, Real.arctan2_zero_zero, Set.mem_Icc] at hs
@@ -407,7 +407,7 @@ section UncertaintyAndCoverage
 
 /-- Open positional uncertainty set $\mathcal{U}_i^\alpha = s_0 + \alpha \mathbb{B}_2$ around
 nominal 2D sensor position `s₀` with uncertainty radius `α`. -/
-noncomputable def uncertaintySet2D (s₀ : EuclideanSpace ℝ (Fin 2)) (α : ℝ) :
+@[expose] noncomputable def uncertaintySet2D (s₀ : EuclideanSpace ℝ (Fin 2)) (α : ℝ) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   Metric.ball s₀ α
 
@@ -424,7 +424,7 @@ lemma mem_uncertaintySet2D_iff {s₀ p : EuclideanSpace ℝ (Fin 2)} {α : ℝ} 
 
 /-- Closed positional uncertainty ball `Metric.closedBall s₀ α` around nominal 2D sensor position
 `s₀` with uncertainty radius `α`. -/
-noncomputable def closedUncertaintySet2D (s₀ : EuclideanSpace ℝ (Fin 2)) (α : ℝ) :
+@[expose] noncomputable def closedUncertaintySet2D (s₀ : EuclideanSpace ℝ (Fin 2)) (α : ℝ) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   Metric.closedBall s₀ α
 
@@ -487,7 +487,7 @@ theorem closedUncertaintySet2D_eq_singleton_add_smul_closedBall
 
 /-- Worst-case displaced sensor location $s_i^w = s_0 + \alpha \frac{u}{\|u\|}$ along sensing
 direction `u`. -/
-noncomputable def worstCaseLocation (s₀ u : EuclideanSpace ℝ (Fin 2)) (α : ℝ) :
+@[expose] noncomputable def worstCaseLocation (s₀ u : EuclideanSpace ℝ (Fin 2)) (α : ℝ) :
     EuclideanSpace ℝ (Fin 2) :=
   s₀ + (α / ‖u‖) • u
 
@@ -498,7 +498,7 @@ lemma worstCaseLocation_def (s₀ u : EuclideanSpace ℝ (Fin 2)) (α : ℝ) :
 
 /-- Robust sensor location $s_i^\rho = s_0 + \rho \frac{u}{\|u\|}$ at RRF radius `ρ` along sensing
 direction `u`. -/
-noncomputable def robustLocation (s₀ u : EuclideanSpace ℝ (Fin 2)) (ρ : ℝ) :
+@[expose] noncomputable def robustLocation (s₀ u : EuclideanSpace ℝ (Fin 2)) (ρ : ℝ) :
     EuclideanSpace ℝ (Fin 2) :=
   s₀ + (ρ / ‖u‖) • u
 
@@ -582,7 +582,7 @@ theorem robustLocation_mem_uncertaintySet2D {s₀ u : EuclideanSpace ℝ (Fin 2)
 
 /-- Binary coverage indicator $G_j \in \{0, 1\}$ for a grid point `p` with respect to a
 directional sensor at `s` with radial bounds `[r, R]`, orientation `o`, and aperture `θ`. -/
-noncomputable def sensorGridCovIndicator (s : EuclideanSpace ℝ (Fin 2)) (r R o θ : ℝ)
+@[expose] noncomputable def sensorGridCovIndicator (s : EuclideanSpace ℝ (Fin 2)) (r R o θ : ℝ)
     (p : EuclideanSpace ℝ (Fin 2)) : ℕ :=
   (sensingRegion2D s r R o θ).indicator (fun _ ↦ 1) p
 
@@ -624,7 +624,7 @@ theorem sensorGridCovIndicator_le_one (s : EuclideanSpace ℝ (Fin 2)) (r R o θ
 
 /-- Total number of grid points in `grid` covered by a directional sensor at `s` with radial
 bounds `[r, R]`, orientation `o`, and aperture `θ`. -/
-noncomputable def gridCovCount (grid : Finset (EuclideanSpace ℝ (Fin 2)))
+@[expose] noncomputable def gridCovCount (grid : Finset (EuclideanSpace ℝ (Fin 2)))
     (s : EuclideanSpace ℝ (Fin 2)) (r R o θ : ℝ) : ℕ :=
   ∑ p ∈ grid, sensorGridCovIndicator s r R o θ p
 

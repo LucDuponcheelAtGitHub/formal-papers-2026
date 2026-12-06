@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeff Murugan, Hendrik J. R. van Zyl, "A
-   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v1),
+   Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics", arXiv:2602.02106 (v2),
    https://arxiv.org/abs/2602.02106. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,15 +31,18 @@ import TauCeti.Analysis.SpecialFunctions.Pow.Complex
 /-!
 # The $\mathfrak{su}(1,1)$ Model and Perelomov Coherent-State Dynamics
 
-Section 4.2 (*The $\mathfrak{su}(1,1)$ model*, `arXiv:2602.02106v1`, lines 578--725), building on
-the algebra and $2 \times 2$ disentangling infrastructure in `SU11Algebra`:
-* **Discrete Series $D^+(k)$** (`\ref{eq:liouvillian}`, `\ref{su11-lanczos}`, 618--685):
+Section 5.2 (*The $\mathfrak{su}(1,1)$ model*, `arXiv:2602.02106v2`, `main.tex:579-730`), building
+on the algebra and $2 \times 2$ disentangling infrastructure in `SU11Algebra` (with the unitary
+$D^+(k)$ evolution group, Hilbert-space Schrödinger ODE, and Perelomov coherent-state series
+developed in `SU11Evolution`):
+* **Discrete Series $D^+(k)$** (Eqs. (5.23), (5.27), `main.tex:592-685`):
   `su11Lanczos`, `su11DeformedAction`, `su11Amplitude`, `su11SpreadProb_eq`,
   `hasSum_su11SpreadProb`, `su11CoherentState`, `isTightBindingWavefunction_su11`.
-* **SK Generating Functional & Cumulants** (`\ref{su11-full-gen-fun}`, 646--724): `su11PhaseOp`,
+* **SK Generating Functional & Cumulants** (Eq. (5.36), `main.tex:646-730`): `su11PhaseOp`,
   `su11SKGenFun_eq_closedForm`, `su11LogGenFun`, `neg_I_mul_deriv_su11LogGenFun_zero`,
   `krylovComplexity_su11Amplitude`, `krylovVariance_su11Amplitude`,
   `tendsto_su11KrylovComplexity_lateTime`.
+
 Source discrepancies: None. All results are proved under standard Lean axioms.
 -/
 
@@ -50,6 +53,7 @@ open scoped ComplexConjugate ENNReal InnerProductSpace Matrix
 /-! ## 3. Unitary Discrete Series $D^+(k)$ on the Krylov Chain -/
 
 /-- Exact Lanczos hopping sequence `b₀ = 0`, `b_{n+1} = α √((n + 1)(n + 2k))` of $D^+(k)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def su11Lanczos (k α : ℝ) (n : ℕ) : ℝ :=
   if n = 0 then 0 else α * Real.sqrt ((n : ℝ) * ((n : ℝ) - 1 + 2 * k))
 /-- Unfolding equation for `su11Lanczos`. -/
@@ -74,11 +78,13 @@ theorem tendsto_su11Lanczos_div_atTop (k α : ℝ) :
     (1 + (2 * k - 1) / ((m + 1 : ℕ) : ℝ)) by push_cast; field_simp [hm.ne']; ring,
     Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hm.le]; field_simp [hm.ne']
 /-- Diagonal Cartan action `(L₀ φ)_n = (n + k) φ_n` of $D^+(k)$ on Krylov sequences. -/
+@[nolint defsWithUnderscore]
 noncomputable def su11CartanAction (k : ℝ) (φ : ℕ → ℂ) (n : ℕ) : ℂ := (((n : ℝ) + k : ℝ) : ℂ) * φ n
 /-- Coordinate evaluation of `su11CartanAction`. -/
 @[simp] theorem su11CartanAction_apply (k : ℝ) (φ : ℕ → ℂ) (n : ℕ) :
     su11CartanAction k φ n = (((n : ℝ) + k : ℝ) : ℂ) * φ n := by rfl
 /-- Raising ladder action `(L₊ φ)_n = √(n(n - 1 + 2k)) φ_{n-1}` (`0` at `n = 0`) on sequences. -/
+@[nolint defsWithUnderscore]
 noncomputable def su11RaiseAction (k : ℝ) (φ : ℕ → ℂ) (n : ℕ) : ℂ :=
   if n = 0 then 0 else (Real.sqrt ((n : ℝ) * ((n : ℝ) - 1 + 2 * k)) : ℂ) * φ (n - 1)
 /-- Unfolding equation for `su11RaiseAction`. -/
@@ -92,12 +98,14 @@ theorem su11RaiseAction_def (k : ℝ) (φ : ℕ → ℂ) (n : ℕ) : su11RaiseAc
   simp only [su11RaiseAction_def, Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
   congr 3; push_cast; ring
 /-- Lowering ladder action `(L₋ φ)_n = √((n + 1)(n + 2k)) φ_{n+1}` on Krylov sequences. -/
+@[nolint defsWithUnderscore]
 noncomputable def su11LowerAction (k : ℝ) (φ : ℕ → ℂ) (n : ℕ) : ℂ :=
   (Real.sqrt ((n + 1 : ℝ) * ((n : ℝ) + 2 * k)) : ℂ) * φ (n + 1)
 /-- Coordinate evaluation of `su11LowerAction`. -/
 @[simp] theorem su11LowerAction_apply (k : ℝ) (φ : ℕ → ℂ) (n : ℕ) :
     su11LowerAction k φ n = (Real.sqrt ((n + 1 : ℝ) * ((n : ℝ) + 2 * k)) : ℂ) * φ (n + 1) := by rfl
 /-- General Cartan-drifted Liouvillian action `ℒ_{α,β} = α(L₊ + L₋) + β L₀` on sequences. -/
+@[nolint defsWithUnderscore]
 noncomputable def su11DeformedAction (k α β : ℝ) (φ : ℕ → ℂ) (n : ℕ) : ℂ :=
   (α : ℂ) * (su11RaiseAction k φ n + su11LowerAction k φ n) + (β : ℂ) * su11CartanAction k φ n
 /-- Coordinate evaluation of `su11DeformedAction`. -/
@@ -186,6 +194,7 @@ private lemma tanh_sq_div_one_sub (x : ℝ) :
     Real.tanh x ^ 2 / (1 - Real.tanh x ^ 2) = Real.sinh x ^ 2 := by
   rw [Real.one_sub_tanh_sq, Real.tanh_eq_sinh_div_cosh, div_pow]; field_simp [(Real.cosh_pos x).ne']
 /-- Exact Krylov-basis wave amplitudes of the $D^+(k)$ model. -/
+@[nolint defsWithUnderscore]
 noncomputable def su11Amplitude (k α t : ℝ) (n : ℕ) : ℂ :=
   ((Real.cosh (α * t) ^ (-2 * k) : ℝ) : ℂ) * (-Complex.I * (Real.tanh (α * t) : ℂ)) ^ n *
     (Real.sqrt (Ring.choose (2 * k + (n : ℝ) - 1) n) : ℂ)
@@ -273,6 +282,7 @@ theorem su11Amplitude_memℓp (k α t : ℝ) : Memℓp (su11Amplitude k α t) 2 
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hsqrt_le hu_nn)
     (inv_nonneg.mpr (Real.rpow_nonneg (Real.cosh_pos (α * t)).le _))
 /-- Perelomov coherent state `|τ⟩ = (1 - |τ|²)^k exp(τ L₊) |O₀⟩` in `KrylovChain`. -/
+@[nolint defsWithUnderscore]
 noncomputable def su11CoherentState (k α t : ℝ) : KrylovChain :=
   ⟨su11Amplitude k α t, su11Amplitude_memℓp k α t⟩
 /-- Unfolding equation for `su11CoherentState`. -/
@@ -372,6 +382,7 @@ private lemma su11PhaseFun_comp (θ₁ θ₂ : ℝ) (ψ : KrylovChain) :
   lp.ext <| funext fun n ↦ by
     simp only [su11PhaseFun, ← mul_assoc, ← Complex.exp_add]; congr 2; push_cast; ring
 /-- Unitary Krylov-position phase operator `exp(i θ n̂)` on `KrylovChain`. -/
+@[nolint defsWithUnderscore]
 noncomputable def su11PhaseOp (θ : ℝ) : KrylovChain ≃ₗᵢ[ℂ] KrylovChain where
   toFun := su11PhaseFun θ
   map_add' ψ₁ ψ₂ := lp.ext <| funext fun n ↦ mul_add _ _ _
@@ -395,6 +406,7 @@ noncomputable def su11PhaseOp (θ : ℝ) : KrylovChain ≃ₗᵢ[ℂ] KrylovChai
 theorem su11PhaseOp_comp_apply (θ₁ θ₂ : ℝ) (ψ : KrylovChain) :
     su11PhaseOp θ₁ (su11PhaseOp θ₂ ψ) = su11PhaseOp (θ₁ + θ₂) ψ := su11PhaseFun_comp θ₁ θ₂ ψ
 /-- Symmetric final-time Schwinger--Keldysh counting functional on `KrylovChain`. -/
+@[nolint defsWithUnderscore]
 noncomputable def su11SKGenFun (k α t χ : ℝ) : ℂ :=
   ⟪su11PhaseOp (-χ / 2) (su11CoherentState k α t), su11PhaseOp (χ / 2) (su11CoherentState k α t)⟫_ℂ
 /-- Unfolding equation for `su11SKGenFun`. -/
@@ -455,6 +467,7 @@ theorem su11SKGenFun_eq_closedForm {k : ℝ} (hk : 0 < k) (α t χ : ℝ) : su11
   rw [hterm, su11SpreadProb_eq hk, div_eq_mul_inv, inv_cosh_rpow_four_mul k (α * t), hzn]
   push_cast; ring
 /-- Cumulant-generating function `2k [ln(1 - tanh²(α t)) - ln(1 - exp(i χ) tanh²(α t))]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def su11LogGenFun (k α t χ : ℝ) : ℂ :=
   (2 * k : ℂ) * (Complex.log (1 - (Real.tanh (α * t) ^ 2 : ℂ)) -
     Complex.log (1 - Complex.exp (Complex.I * (χ : ℂ)) * (Real.tanh (α * t) ^ 2 : ℂ)))
@@ -607,5 +620,6 @@ theorem tendsto_su11KrylovComplexity_lateTime {k α : ℝ} (hk : 0 < k) (hα : 0
     rw [sq, ← Real.exp_add]; congr 1; ring
   rw [krylovComplexity_su11Amplitude hk, Real.sinh_eq, hsub, div_pow, mul_pow, hsq]
   field_simp [hk.ne', (Real.exp_pos (2 * α * t)).ne']
+
 
 end Papers.arxiv_2602_02106

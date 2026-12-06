@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2609.35542"
+  description: "Lean 4 formalization of \"Classification of finite left-simple skew braces\" (arXiv:2609.35542)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Classification of finite left-simple skew braces"
+    authors:
+      - "Marco Damele"
+    id: "https://arxiv.org/abs/2609.35542"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.35542"
+    source_category: "arxiv"
+    arxiv: "2609.35542"
+    submitted_date: "2026-09-28"
+    updated_date: "2026-09-29"
+
+classification:
+  arxiv:
+    - "math.GR"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.Group.isSolvable_of_fixedPointFree_mulAut
+    - PaperLib.GroupTheory.FiniteSimpleGroup.exists_outDiag_normal_series_cfsgIndex
+    - PaperLib.GroupTheory.FiniteSimpleGroup.finite_isSimpleGroup_and_natCard_eq_iff
+    - PaperLib.LowDimLinearMaximal.kleidmanLiebeck_brayHoltRoneyDougal_maximal_SL
+    - PaperLib.MulAction.burnessGuralnick_primitive_primeOrder_fpr
+    - PaperLib.MulAction.classification_doublyTransitive
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

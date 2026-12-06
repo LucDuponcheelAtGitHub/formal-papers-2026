@@ -47,12 +47,12 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
 - `Revised_Laplace_ghosts.tex`:
   - Definitions (L433–448, `eq:formalinverse`, `eq:convergenceinfinitepoles`):
     `polePrincipalPart`, `infinitePolesSeries`, `formalInverseTransform`.
-  - Lemma `\label{lem:polespart}` (L442–489, `eq:funi`):
+  - Lemma 4.1 (L442–489, Eq. (15)):
     `infinitePolesSeries_analyticAt_of_ne`, `infinitePolesSeries_meromorphicOn`,
     `infinitePolesSeries_laurent_sub`, `norm_formalInverseTransform_le`,
     `continuous_formalInverseTransform`, `locallyIntegrable_formalInverseTransform`,
     `isAbsContLaplacePair_infinitePolesSeries`, `lem_polespart`.
-  - Theorem `\label{thm:infinitepoles}` (L491–529, `eq:infinitetransitionformula`):
+  - Theorem 4.2 (L491–529, Eq. (16)):
     `thm_infinitepoles_eq_integral`, `thm_infinitepoles`.
 
 ## Source notes

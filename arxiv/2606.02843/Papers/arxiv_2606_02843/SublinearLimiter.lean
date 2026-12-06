@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamás Gábriel, Máté Jánosik, Dávid
-   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843,
-   https://arxiv.org/abs/2606.02843. Original paper copyright (c) 2026 the author(s), licensed
+   Melján, Benedek Nádor, "The extensible no-$(k(n)+1)$-in-line problem", arXiv:2606.02843v1,
+   https://arxiv.org/abs/2606.02843v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -49,10 +49,10 @@ general sublinear limiter functions $k(n)$ under standard Lean axioms:
 
 ## Source correspondence
 
-- `toarxiv.tex` (`arXiv:2606.02843`):
-  - Remark (lines 1104–1117): `exists_eventually_const_of_monotone_bddAbove`,
+- `toarxiv.tex` (`arXiv:2606.02843v1`):
+  - Remark 4.2 (lines 1104–1117): `exists_eventually_const_of_monotone_bddAbove`,
     `pointSetDensity_diff_gridSquareSet`, `pointSetDensity_le_liminf_sum_two_mul`.
-  - Theorem (`\label{thm:ulb}`, lines 1121–1270):
+  - Theorem 4.3 (lines 1121–1270):
     `exists_noKPlusOneInLine_of_noThreeInLine_of_le`,
     `exists_noKPlusOneInLine_of_noThreeInLine`.
 

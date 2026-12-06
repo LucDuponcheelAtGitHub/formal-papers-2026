@@ -452,6 +452,7 @@ theorem IsTangential.fanCircumsphere_tangent_and_collinear_circumcenter_of_isStr
 /-! ### Center Comparisons: Diagonal Intersection, Vertex Centroid, and Area Centroid -/
 
 /-- The vertex centroid `(Q 0 + Q 1 + Q 2 + Q 3) / 4` of a planar quadrilateral. -/
+@[nolint defsWithUnderscore]
 noncomputable def vertexCentroid (Q : Polygon ℂ 4) : ℂ :=
   (Q 0 + Q 1 + Q 2 + Q 3) / 4
 
@@ -461,6 +462,7 @@ theorem vertexCentroid_def (Q : Polygon ℂ 4) :
 
 /-- The planar area centroid of a quadrilateral `Q`, computed from the `(0, 2)` diagonal
 triangulation. -/
+@[nolint defsWithUnderscore]
 noncomputable def areaCentroid (Q : Polygon ℂ 4) : ℂ :=
   let A₁ := (1 / 2 : ℝ) * (star (Q 1 - Q 0) * (Q 2 - Q 0)).im
   let A₂ := (1 / 2 : ℝ) * (star (Q 2 - Q 0) * (Q 3 - Q 0)).im
@@ -595,6 +597,7 @@ theorem fixedPoint_diagInter_imp_isParallelogram' {Q : Polygon ℂ 4} (hQ : Func
 
 /-- A strictly positively convex non-parallelogram kite `![17, 7i, -1, -7i]` whose discrete
 harmonic center coincides with its vertex centroid `4`. -/
+@[nolint defsWithUnderscore]
 noncomputable def vertexCentroidQuad : Polygon ℂ 4 :=
   ⟨![17, 7 * Complex.I, -1, -7 * Complex.I]⟩
 
@@ -646,15 +649,23 @@ theorem vertexCentroid_vertexCentroidQuad : vertexCentroid vertexCentroidQuad = 
     vertexCentroidQuad_three]
   ring
 
+private lemma mem_kernel_of_cases {Q : Polygon ℂ 4} {z : ℂ}
+    (h0 : 0 < (star (Q 0 - z) * (Q 1 - z)).im)
+    (h1 : 0 < (star (Q 1 - z) * (Q 2 - z)).im)
+    (h2 : 0 < (star (Q 2 - z) * (Q 3 - z)).im)
+    (h3 : 0 < (star (Q 3 - z) * (Q 0 - z)).im) : z ∈ kernel Q := by
+  rw [mem_kernel_iff]
+  intro k
+  fin_cases k <;> rw [triSignedArea_def, spokeVec_def, spokeVec_def]
+  · exact mul_pos (by norm_num) h0
+  · exact mul_pos (by norm_num) h1
+  · exact mul_pos (by norm_num) h2
+  · exact mul_pos (by norm_num) h3
+
 /-- The vertex centroid `4` lies in `kernel vertexCentroidQuad`. -/
 theorem four_mem_kernel_vertexCentroidQuad : (4 : ℂ) ∈ kernel vertexCentroidQuad := by
-  have hfin : ∀ x : Fin 4, x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 := by decide
-  intro k
-  rcases hfin k with rfl | rfl | rfl | rfl <;>
-  · rw [triSignedArea_def, spokeVec_def, spokeVec_def]
-    simp only [show (0 : Fin 4) + 1 = 1 from rfl, show (1 : Fin 4) + 1 = 2 from rfl,
-      show (2 : Fin 4) + 1 = 3 from rfl, show (3 : Fin 4) + 1 = 0 from rfl,
-      vertexCentroidQuad_zero, vertexCentroidQuad_one, vertexCentroidQuad_two,
+  apply mem_kernel_of_cases <;>
+  · simp only [vertexCentroidQuad_zero, vertexCentroidQuad_one, vertexCentroidQuad_two,
       vertexCentroidQuad_three, Complex.mul_im]
     norm_num
 
@@ -704,6 +715,7 @@ theorem vertexCentroidQuad_optEnergy_min :
 
 /-- A strictly positively convex non-parallelogram kite `![2, √(13/3) i, -1, -√(13/3) i]` whose
 discrete harmonic center coincides with its area centroid `1 / 3`. -/
+@[nolint defsWithUnderscore]
 noncomputable def areaCentroidQuad : Polygon ℂ 4 :=
   ⟨![2, ((Real.sqrt (13 / 3) : ℝ) : ℂ) * Complex.I, -1,
      -((Real.sqrt (13 / 3) : ℝ) : ℂ) * Complex.I]⟩
@@ -788,13 +800,8 @@ theorem areaCentroid_areaCentroidQuad : areaCentroid areaCentroidQuad = 1 / 3 :=
 /-- The area centroid `1 / 3` lies in `kernel areaCentroidQuad`. -/
 theorem one_third_mem_kernel_areaCentroidQuad : (1 / 3 : ℂ) ∈ kernel areaCentroidQuad := by
   have hs_pos : 0 < Real.sqrt (13 / 3) := Real.sqrt_pos.mpr (by norm_num)
-  have hfin : ∀ x : Fin 4, x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 := by decide
-  intro k
-  rcases hfin k with rfl | rfl | rfl | rfl <;>
-  · rw [triSignedArea_def, spokeVec_def, spokeVec_def]
-    simp only [show (0 : Fin 4) + 1 = 1 from rfl, show (1 : Fin 4) + 1 = 2 from rfl,
-      show (2 : Fin 4) + 1 = 3 from rfl, show (3 : Fin 4) + 1 = 0 from rfl,
-      areaCentroidQuad_zero, areaCentroidQuad_one, areaCentroidQuad_two,
+  apply mem_kernel_of_cases <;>
+  · simp only [areaCentroidQuad_zero, areaCentroidQuad_one, areaCentroidQuad_two,
       areaCentroidQuad_three]
     generalize Real.sqrt (13 / 3) = s at hs_pos ⊢
     simp [Complex.mul_im]
@@ -869,6 +876,7 @@ theorem areaCentroidQuad_optEnergy_min :
 /-- The midpoint `(z₀ z₂ - z₁ z₃) / (z₀ + z₂ - z₁ - z₃)` of the two fixed points of the Möbius
 involution of a non-parallelogram `Q`, coinciding with the Miquel point of its complete
 quadrilateral. -/
+@[nolint defsWithUnderscore]
 noncomputable def involutionMidpoint (Q : Polygon ℂ 4) : ℂ :=
   (Q 0 * Q 2 - Q 1 * Q 3) / (Q 0 + Q 2 - Q 1 - Q 3)
 
@@ -1085,6 +1093,7 @@ theorem involutionQuad_edgeCollapse_tendsto {α : Type*} {F : Filter α}
 
 /-- Convex-degenerate quadrilateral `![0, 4, 4 + 2i, 2 + i]` with interior angle `π` at vertex `3`
 (the midpoint of vertices `2` and `0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def straightAngleQuad : Polygon ℂ 4 :=
   ⟨![0, 4, 4 + 2 * Complex.I, 2 + Complex.I]⟩
 
@@ -1176,13 +1185,8 @@ theorem straightAngleQuad_isSimple : straightAngleQuad.IsSimple ℝ := by
 /-- The point `14/5 + (2/5)i` lies strictly in `kernel straightAngleQuad`. -/
 theorem straightAngleQuad_mem_kernel :
     ((14 / 5 : ℝ) : ℂ) + ((2 / 5 : ℝ) : ℂ) * Complex.I ∈ kernel straightAngleQuad := by
-  have hfin : ∀ x : Fin 4, x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 := by decide
-  intro k
-  rcases hfin k with rfl | rfl | rfl | rfl <;>
-  · rw [triSignedArea_def, spokeVec_def, spokeVec_def]
-    simp only [show (0 : Fin 4) + 1 = 1 from rfl, show (1 : Fin 4) + 1 = 2 from rfl,
-      show (2 : Fin 4) + 1 = 3 from rfl, show (3 : Fin 4) + 1 = 0 from rfl,
-      straightAngleQuad_zero, straightAngleQuad_one, straightAngleQuad_two,
+  apply mem_kernel_of_cases <;>
+  · simp only [straightAngleQuad_zero, straightAngleQuad_one, straightAngleQuad_two,
       straightAngleQuad_three, Complex.mul_im]
     norm_num
 

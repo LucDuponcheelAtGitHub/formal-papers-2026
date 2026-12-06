@@ -19,7 +19,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # Ghost Transition Determining Kernel `ghostDiff` and `ghostKernel`
 
 This module defines and analyzes the contour-integral determining difference function from Theorem
-`thm:ghost` (Section 6, L1051–1103) of Fontinha–Buescu–Ramalho (`arXiv:2604.04162`):
+`thm:ghost` (Section 6, L1049–1101) of Fontinha–Buescu–Ramalho (`arXiv:2604.04162`):
 - `ghostDiff` and `ghostKernel`: the contour integral determining difference
   $f(t) = \frac{1}{2\pi i}\int_{\gamma_M^{\mathrm{CCW}}} e^{e^{-\zeta^2}} e^{\zeta t}\,d\zeta$,
 - `ghostDiff_eq_of_pos` and `ghostKernel_eq_ghostDiff`: contour-parameter independence in $M > 0$,
@@ -33,7 +33,7 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
 ## Source correspondence
 
 - `Revised_Laplace_ghosts.tex`:
-  - Theorem `\label{thm:ghost}` (L1049–1101): `ghostDiff`, `ghostKernel`, `ghostDiff_eq_of_pos`,
+  - Theorem 6.4 (L1049–1101): `ghostDiff`, `ghostKernel`, `ghostDiff_eq_of_pos`,
     `ghostKernel_eq_ghostDiff`, `norm_ghostKernel_le`, `contDiff_ghostKernel`,
     `continuous_ghostKernel`, `iteratedDeriv_ghostKernel`.
 -/

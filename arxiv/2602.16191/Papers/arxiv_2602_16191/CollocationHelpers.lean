@@ -41,8 +41,8 @@ namespace Papers.arxiv_2602_16191
 /-! ## 1. $C^{2r+2}([0, 1])$ Norm and Smooth Extension -/
 
 /-- Supremum norm `‖x‖_{2r+2, ∞} = max_{0 ≤ q ≤ 2r+2} sup_{t ∈ [0, 1]} |x^{(q)}(t)|`
-(`\eqref{Eq: 0012}`, line 199). -/
-@[expose] def normC2r2 (r : ℕ) (x : C(unitIcc, ℝ)) : ℝ :=
+((12), line 199). -/
+@[expose, nolint defsWithUnderscore] def normC2r2 (r : ℕ) (x : C(unitIcc, ℝ)) : ℝ :=
   (Finset.range (2 * r + 3)).sup' ⟨0, by simp⟩ fun q ↦
     sSup ((fun t ↦ |iteratedDerivWithin q
       (fun u ↦ x (Set.projIcc 0 1 zero_le_one u)) unitIcc t|) '' unitIcc)

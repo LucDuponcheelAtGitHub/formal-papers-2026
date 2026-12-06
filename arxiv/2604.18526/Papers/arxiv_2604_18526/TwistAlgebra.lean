@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -43,33 +43,33 @@ of evidence and truth $QLET_F^+$.
 ## Source correspondence
 
 `QLETF+.tex`:
-- **Section 2.3** (`\label{sec.six.valued.letfp}`, lines 469--736):
-  - **Definition 2.5** (`\label{def.twist.letfp}`, items i--iii, clauses `(1)`--`(4)` and
-    `(1')`--`(4')`, and line 632 exclusion of `(0, 0, 1)` and `(1, 1, 1)`):
-    `IsSnapshot`, `not_isSnapshot_false_false_true`, `not_isSnapshot_true_true_true`, `TwistVal`,
-    `TwistVal.valT`, `TwistVal.valT0`, `TwistVal.valB`, `TwistVal.valN`, `TwistVal.valF0`,
-    `TwistVal.valF`, `TwistVal.cases_six`, `TwistVal.univ_eq`, `TwistVal.card_eq_six`,
-    `TwistVal.IsDesignated`, `TwistVal.designatedSet`, `TwistVal.designatedSet_eq`,
-    `TwistVal.IsNonDesignated`, `TwistVal.nonDesignatedSet`, `TwistVal.nonDesignatedSet_eq`,
-    `TwistVal.and`, `TwistVal.or`, `TwistVal.negOp`, `TwistVal.conOp`,
-    `TwistVal.setOf_and_spec_eq_singleton`, `TwistVal.setOf_or_spec_eq_singleton`,
-    `TwistVal.setOf_negOp_spec_eq_singleton`, `TwistVal.setOf_conOp_spec_eq_singleton`.
-  - **Definition 2.6** (`\label{def.valuation.letfp}`, four truth tables on lines 678--732):
+- **Section 2.3** (lines 469–736):
+  - **Definition 2.5** (items i–iii, clauses `(1)`–`(4)` and `(1')`–`(4')`, and line 632 exclusion
+    of `(0, 0, 1)` and `(1, 1, 1)`): `IsSnapshot`, `not_isSnapshot_false_false_true`,
+    `not_isSnapshot_true_true_true`, `TwistVal`, `TwistVal.valT`, `TwistVal.valT0`,
+    `TwistVal.valB`, `TwistVal.valN`, `TwistVal.valF0`, `TwistVal.valF`, `TwistVal.cases_six`,
+    `TwistVal.univ_eq`, `TwistVal.card_eq_six`, `TwistVal.IsDesignated`, `TwistVal.designatedSet`,
+    `TwistVal.designatedSet_eq`, `TwistVal.IsNonDesignated`, `TwistVal.nonDesignatedSet`,
+    `TwistVal.nonDesignatedSet_eq`, `TwistVal.and`, `TwistVal.or`, `TwistVal.negOp`,
+    `TwistVal.conOp`, `TwistVal.setOf_and_spec_eq_singleton`,
+    `TwistVal.setOf_or_spec_eq_singleton`, `TwistVal.setOf_negOp_spec_eq_singleton`,
+    `TwistVal.setOf_conOp_spec_eq_singleton`.
+  - **Definition 2.6** (four truth tables on lines 678–732):
     `TwistVal.and_valT_valT` through `TwistVal.and_valF_valF`,
     `TwistVal.or_valT_valT` through `TwistVal.or_valF_valF`,
     `TwistVal.negOp_valT` through `TwistVal.negOp_valF`,
     `TwistVal.conOp_valT` through `TwistVal.conOp_valF`.
-- **Section 4.2** (lines 2021--2045 and 2182--2219):
-  - **Definition 4.6** (`\label{def.6val.qf}`, quantifier clauses `(6)` and `(7)`):
+- **Section 4.2** (lines 2021–2045 and 2182–2219):
+  - **Definition 4.6** (quantifier clauses `(6)` and `(7)`):
     `TwistVal.forallOp`, `TwistVal.existsOp`, `TwistVal.pos_forallOp_eq_sInf`,
     `TwistVal.neg_forallOp_eq_sSup`, `TwistVal.rel_forallOp_eq_sInf_sup_sSup`,
     `TwistVal.pos_existsOp_eq_sSup`, `TwistVal.neg_existsOp_eq_sInf`,
     `TwistVal.rel_existsOp_eq_sInf_sup_sSup`.
-  - **Lemma 4.9** (`\label{lema.con.forall}`, items (i) and (ii)):
+  - **Lemma 4.9** (items (i) and (ii)):
     `TwistVal.rel_forallOp_eq_true_iff`, `TwistVal.rel_existsOp_eq_true_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_18526
 
@@ -77,7 +77,7 @@ namespace Papers.arxiv_2604_18526
 
 /-- A triple `z = (z₁, z₂, z₃)` over the two-element Boolean algebra `Bool` is a valid snapshot
 when `z₃ ≤ z₁ ⊔ z₂` and `z₁ ⊓ z₂ ⊓ z₃ = false`. -/
-def IsSnapshot (z : Bool × Bool × Bool) : Prop :=
+@[expose] def IsSnapshot (z : Bool × Bool × Bool) : Prop :=
   (z.2.2 ≤ (z.1 ⊔ z.2.1)) ∧ (z.1 ⊓ z.2.1 ⊓ z.2.2 = false)
 
 /-- Explicit unfolding equation for `IsSnapshot` in Boolean lattice operations. -/
@@ -89,7 +89,7 @@ theorem isSnapshot_def (z : Bool × Bool × Bool) :
 instance instDecidablePredIsSnapshot : DecidablePred IsSnapshot :=
   fun z ↦ inferInstanceAs (Decidable ((z.2.2 ≤ (z.1 ⊔ z.2.1)) ∧ (z.1 ⊓ z.2.1 ⊓ z.2.2 = false)))
 
-@[simp, grind =]
+@[grind =]
 theorem isSnapshot_iff (z : Bool × Bool × Bool) :
     IsSnapshot z ↔
       (z.2.2 = true → z.1 = true ∨ z.2.1 = true) ∧
@@ -114,7 +114,7 @@ theorem not_isSnapshot_true_true_true : ¬IsSnapshot (true, true, true) := by
 
 /-- The carrier type `TwistVal` of valid snapshots `(z₁, z₂, z₃)` over `Bool`, representing
 positive, negative, and reliable information in the six-valued twist structure. -/
-def TwistVal : Type :=
+@[expose] def TwistVal : Type :=
   { z : Bool × Bool × Bool // IsSnapshot z }
 
 /-- Decidable equality on `TwistVal`. -/
@@ -124,23 +124,23 @@ instance TwistVal.instDecidableEq : DecidableEq TwistVal :=
 namespace TwistVal
 
 /-- Positive-information coordinate `z₁` of a semantic value `z`. -/
-def pos (z : TwistVal) : Bool :=
+@[expose] def pos (z : TwistVal) : Bool :=
   z.1.1
 
 /-- Negative-information coordinate `z₂` of a semantic value `z`. -/
-def neg (z : TwistVal) : Bool :=
+@[expose] def neg (z : TwistVal) : Bool :=
   z.1.2.1
 
 /-- Reliability coordinate `z₃` of a semantic value `z`. -/
-def rel (z : TwistVal) : Bool :=
+@[expose] def rel (z : TwistVal) : Bool :=
   z.1.2.2
 
 /-- Underlying Boolean triple `(pos, neg, rel)` of a semantic value `z`. -/
-def toTriple (z : TwistVal) : Bool × Bool × Bool :=
+@[expose] def toTriple (z : TwistVal) : Bool × Bool × Bool :=
   (z.pos, z.neg, z.rel)
 
 /-- Constructor building a `TwistVal` from three `Bool` coordinates and an `IsSnapshot` proof. -/
-def mk (pos neg rel : Bool) (valid : IsSnapshot (pos, neg, rel)) : TwistVal :=
+@[expose] def mk (pos neg rel : Bool) (valid : IsSnapshot (pos, neg, rel)) : TwistVal :=
   ⟨(pos, neg, rel), valid⟩
 
 theorem pos_def (z : TwistVal) : z.pos = z.1.1 := rfl
@@ -229,27 +229,27 @@ theorem not_both_zero_one_of_rel {z : TwistVal} (h : z.rel = true) :
 /-! ### 2. The Six Canonical Semantic Values, `Fintype`, and Designated Sets -/
 
 /-- Reliable positive information `T = (true, false, true)`. -/
-def valT : TwistVal :=
+@[expose] def valT : TwistVal :=
   mk true false true (by decide)
 
 /-- Unreliable positive information `T₀ = (true, false, false)`. -/
-def valT0 : TwistVal :=
+@[expose] def valT0 : TwistVal :=
   mk true false false (by decide)
 
 /-- Contradictory information `B = (true, true, false)`. -/
-def valB : TwistVal :=
+@[expose] def valB : TwistVal :=
   mk true true false (by decide)
 
 /-- Absence of positive and negative information `N = (false, false, false)`. -/
-def valN : TwistVal :=
+@[expose] def valN : TwistVal :=
   mk false false false (by decide)
 
 /-- Unreliable negative information `F₀ = (false, true, false)`. -/
-def valF0 : TwistVal :=
+@[expose] def valF0 : TwistVal :=
   mk false true false (by decide)
 
 /-- Reliable negative information `F = (false, true, true)`. -/
-def valF : TwistVal :=
+@[expose] def valF : TwistVal :=
   mk false true true (by decide)
 
 @[simp, grind =] theorem pos_valT : valT.pos = true := rfl
@@ -339,7 +339,7 @@ theorem card_eq_six : Fintype.card TwistVal = 6 := by
   decide
 
 /-- A semantic value `z` is designated when its positive coordinate is `true` (`z₁ = 1`). -/
-def IsDesignated (z : TwistVal) : Prop :=
+@[expose] def IsDesignated (z : TwistVal) : Prop :=
   z.pos = true
 
 theorem isDesignated_def (z : TwistVal) : z.IsDesignated = (z.pos = true) :=
@@ -354,7 +354,7 @@ theorem isDesignated_iff (z : TwistVal) : z.IsDesignated ↔ z.pos = true :=
   Iff.rfl
 
 /-- The set `D = {z ∈ B | z₁ = 1}` of designated semantic values. -/
-def designatedSet : Set TwistVal :=
+@[expose] def designatedSet : Set TwistVal :=
   {z | z.IsDesignated}
 
 theorem designatedSet_def : designatedSet = {z : TwistVal | z.IsDesignated} :=
@@ -376,7 +376,7 @@ theorem designatedSet_eq : designatedSet = {valT, valT0, valB} := by
     Set.mem_singleton_iff]
 
 /-- A semantic value `z` is non-designated when its positive coordinate is not `true` (`z₁ ≠ 1`). -/
-def IsNonDesignated (z : TwistVal) : Prop :=
+@[expose] def IsNonDesignated (z : TwistVal) : Prop :=
   z.pos ≠ true
 
 theorem isNonDesignated_def (z : TwistVal) : z.IsNonDesignated = (z.pos ≠ true) :=
@@ -396,7 +396,7 @@ theorem isNonDesignated_iff_not_isDesignated (z : TwistVal) :
   Iff.rfl
 
 /-- The set `ND = {z ∈ B | z₁ ≠ 1}` of non-designated semantic values. -/
-def nonDesignatedSet : Set TwistVal :=
+@[expose] def nonDesignatedSet : Set TwistVal :=
   {z | z.IsNonDesignated}
 
 theorem nonDesignatedSet_def : nonDesignatedSet = {z : TwistVal | z.IsNonDesignated} :=
@@ -472,7 +472,7 @@ theorem isSnapshot_conOp (z : TwistVal) :
 /-- Twist conjunction `z.and w` (`z \tilde{\land} w`) defined by Boolean lattice operations:
 `pos = z.pos ⊓ w.pos`, `neg = z.neg ⊔ w.neg`, and
 `rel = (z.pos ⊓ z.rel ⊓ w.pos ⊓ w.rel) ⊔ (z.neg ⊓ z.rel) ⊔ (w.neg ⊓ w.rel)`. -/
-def and (z w : TwistVal) : TwistVal :=
+@[expose] def and (z w : TwistVal) : TwistVal :=
   mk (z.pos ⊓ w.pos) (z.neg ⊔ w.neg)
     ((z.pos ⊓ z.rel ⊓ w.pos ⊓ w.rel) ⊔ (z.neg ⊓ z.rel) ⊔ (w.neg ⊓ w.rel))
     (isSnapshot_and z w)
@@ -480,19 +480,19 @@ def and (z w : TwistVal) : TwistVal :=
 /-- Twist disjunction `z.or w` (`z \tilde{\lor} w`) defined by Boolean lattice operations:
 `pos = z.pos ⊔ w.pos`, `neg = z.neg ⊓ w.neg`, and
 `rel = (z.neg ⊓ z.rel ⊓ w.neg ⊓ w.rel) ⊔ (z.pos ⊓ z.rel) ⊔ (w.pos ⊓ w.rel)`. -/
-def or (z w : TwistVal) : TwistVal :=
+@[expose] def or (z w : TwistVal) : TwistVal :=
   mk (z.pos ⊔ w.pos) (z.neg ⊓ w.neg)
     ((z.neg ⊓ z.rel ⊓ w.neg ⊓ w.rel) ⊔ (z.pos ⊓ z.rel) ⊔ (w.pos ⊓ w.rel))
     (isSnapshot_or z w)
 
 /-- Twist negation `z.negOp` (`\tilde{\neg} z`), swapping positive and negative coordinates while
 preserving reliability: `(z.neg, z.pos, z.rel)`. -/
-def negOp (z : TwistVal) : TwistVal :=
+@[expose] def negOp (z : TwistVal) : TwistVal :=
   mk z.neg z.pos z.rel (isSnapshot_negOp z)
 
 /-- Twist reliability/classicality operator `z.conOp` (`\tilde{\circ} z`), defined by
 `(z.rel, z.relᶜ, true)` where `z.relᶜ = !z.rel`. -/
-def conOp (z : TwistVal) : TwistVal :=
+@[expose] def conOp (z : TwistVal) : TwistVal :=
   mk z.rel z.relᶜ true (isSnapshot_conOp z)
 
 theorem and_def (z w : TwistVal) :
@@ -951,7 +951,7 @@ section Quantifiers
 /-- Infinitary universal quantifier operation `forallOp f`, evaluated in the complete Boolean
 algebra `Bool`: `pos = ⨅ a, (f a).pos`, `neg = ⨆ a, (f a).neg`, and
 `rel = (⨅ a, ((f a).rel ⊓ (f a).pos)) ⊔ (⨆ a, ((f a).rel ⊓ (f a).neg))`. -/
-noncomputable def forallOp {D : Type*} (f : D → TwistVal) : TwistVal :=
+@[expose] noncomputable def forallOp {D : Type*} (f : D → TwistVal) : TwistVal :=
   mk (⨅ a, (f a).pos) (⨆ a, (f a).neg)
     ((⨅ a, ((f a).rel ⊓ (f a).pos)) ⊔ (⨆ a, ((f a).rel ⊓ (f a).neg)))
     (isSnapshot_forallOp f)
@@ -959,7 +959,7 @@ noncomputable def forallOp {D : Type*} (f : D → TwistVal) : TwistVal :=
 /-- Infinitary existential quantifier operation `existsOp f`, evaluated in the complete Boolean
 algebra `Bool`: `pos = ⨆ a, (f a).pos`, `neg = ⨅ a, (f a).neg`, and
 `rel = (⨅ a, ((f a).rel ⊓ (f a).neg)) ⊔ (⨆ a, ((f a).rel ⊓ (f a).pos))`. -/
-noncomputable def existsOp {D : Type*} (f : D → TwistVal) : TwistVal :=
+@[expose] noncomputable def existsOp {D : Type*} (f : D → TwistVal) : TwistVal :=
   mk (⨆ a, (f a).pos) (⨅ a, (f a).neg)
     ((⨅ a, ((f a).rel ⊓ (f a).neg)) ⊔ (⨆ a, ((f a).rel ⊓ (f a).pos)))
     (isSnapshot_existsOp f)

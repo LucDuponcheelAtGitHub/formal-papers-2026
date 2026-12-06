@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# Planar Dynamics: Interior Jacobian, Erratum Counterexample, and Repaired Global Convergence
+# Planar Dynamics: Interior Jacobian, Counterexample, and Repaired Global Convergence
 
 Formalization of the interior-equilibrium linearization, exact determinant identity
 `det J(z*) = λ_P(W*) * W* * r'(W*)`, a compiling counterexample to the literal statement of
@@ -27,7 +27,7 @@ Formalization of the interior-equilibrium linearization, exact determinant ident
 monotone subsolutions and supersolutions under standard Lean axioms, and complete existence,
 uniqueness, and global convergence theorems for general quadratic-Hill (`mᵢ = 2`, `k₁ = k₂`)
 families and the paper's reference and murine intestinal crypt parameterizations
-(`arXiv:2603.12713`), inside `namespace Papers.arxiv_2603_12713`.
+(`arXiv:2603.12713v2`), inside `namespace Papers.arxiv_2603_12713`.
 
 ## Main declarations
 
@@ -58,18 +58,18 @@ families and the paper's reference and murine intestinal crypt parameterizations
 
 ## Source correspondence
 
-* `subsec:comp_feedback_global` (`thm:global_convergence`, `arXiv:2603.12713`):
+* `subsec:comp_feedback_global` (`thm:global_convergence`, `arXiv:2603.12713v2`):
   `interiorJacobian`, `interiorJacobian_det_at_equilibrium`,
   `interiorEquilibrium_saddle_of_slopeDominance`, `thm_global_convergence_counterexample`,
   `global_convergence_of_growth_regime`, `global_convergence_of_deriv_pos`,
   `global_convergence_bounded_of_growth_regime`.
 * `tab:params`, `subsubsec:scaling` (`tab:scaling`, `W* ≈ 3.3753`), and `sec:case_study`
-  (`arXiv:2603.12713`): `quadHill_existsUnique_and_global_convergence`,
+  (`arXiv:2603.12713v2`): `quadHill_existsUnique_and_global_convergence`,
   `refHillCoeffs_existsUnique_and_global_convergence`,
   `cryptHillCoeffs_existsUnique_and_global_convergence`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_12713
 
@@ -104,7 +104,7 @@ theorem interiorJacobian_def (F : LineageFeedback) (δ : ℝ) (z : ℝ × ℝ) :
       else
         if j = 0 then (1 - F.p₁ z.2 + F.p₂ z.2) * F.«λP» z.2 - deriv F.«λR» z.1 * z.2
         else ((-deriv F.p₁ z.2 + deriv F.p₂ z.2) * F.«λP» z.2 +
-            (1 - F.p₁ z.2 + F.p₂ z.2) * deriv F.«λP» z.2) * z.1 - (δ + F.«λR» z.1) := rfl
+            (1 - F.p₁ z.2 + F.p₂ z.2) * deriv F.«λP» z.2) * z.1 - (δ + F.«λR» z.1) := by rfl
 
 /-- Entry evaluation lemma for `interiorJacobian`. -/
 @[simp, grind =] theorem interiorJacobian_apply (F : LineageFeedback) (δ : ℝ) (z : ℝ × ℝ)
@@ -116,7 +116,7 @@ theorem interiorJacobian_def (F : LineageFeedback) (δ : ℝ) (z : ℝ × ℝ) :
       else
         if j = 0 then (1 - F.p₁ z.2 + F.p₂ z.2) * F.«λP» z.2 - deriv F.«λR» z.1 * z.2
         else ((-deriv F.p₁ z.2 + deriv F.p₂ z.2) * F.«λP» z.2 +
-            (1 - F.p₁ z.2 + F.p₂ z.2) * deriv F.«λP» z.2) * z.1 - (δ + F.«λR» z.1) := rfl
+            (1 - F.p₁ z.2 + F.p₂ z.2) * deriv F.«λP» z.2) * z.1 - (δ + F.«λR» z.1) := by rfl
 
 /-- Fréchet derivative of `reducedField F δ` at `z` equals
 `ODE.prodMatrixCLM (interiorJacobian F δ z)` whenever `p₁, p₂, λ_P` are differentiable at `z.2`
@@ -348,9 +348,10 @@ theorem uniqueEquilFeedback_extinction_regime :
     norm_num
   have hlamP : 0 < uniqueEquilFeedback.«λP» 0 := by rw [uef_lamP_eq]; norm_num
   have hlamR : 0 ≤ uniqueEquilFeedback.«λR» 0 := by rw [uef_lamR_eq]; norm_num
-  exact ⟨hcrit, origin_extinction_regime one_pos hlamP hlamR hcrit
+  have hreg := origin_extinction_regime one_pos hlamP hlamR hcrit
     (uef_hasDerivAt_p₁ le_rfl).hasDerivWithinAt (uef_hasDerivAt_p₂ le_rfl).hasDerivWithinAt
-    (uef_hasDerivAt_lamP le_rfl).hasDerivWithinAt (uef_hasDerivAt_lamR le_rfl).hasDerivWithinAt⟩
+    (uef_hasDerivAt_lamP le_rfl).hasDerivWithinAt (uef_hasDerivAt_lamR le_rfl).hasDerivWithinAt
+  exact ⟨hcrit, hreg.1, hreg.2.1, hreg.2.2.1⟩
 
 /-- **Counterexample to the literal `thm:global_convergence`**: for `F = uniqueEquilFeedback` and
 `δ = 1`, all hypotheses of `thm:no_cycles` hold (including `Δ'(0) < 0` at the boundary), a unique
@@ -1400,6 +1401,8 @@ theorem cryptHillCoeffs_existsUnique_and_global_convergence :
   exact ⟨hlo, hhi, hconv zStar hzStar⟩
 
 end QuadraticHillGlobalConvergence
+
+attribute [nolint defsWithUnderscore] interiorJacobian
 
 end Papers.arxiv_2603_12713
 end

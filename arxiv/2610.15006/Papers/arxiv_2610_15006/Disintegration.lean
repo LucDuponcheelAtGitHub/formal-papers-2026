@@ -20,19 +20,19 @@ import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 /-!
 # Disintegration Along Block-Wise CDF Summaries and Nested Null-Set Compatibility
 
-Formalizes Section 5 (`lem:disint` and `rem:nested-null`) of Xuexing Lu, *DisCo Algebra: Why
-Disintegration and Combination Are Not Inverses* (`arXiv:2610.15006`, `Disco___1.tex`), under
+Formalizes Section 5 (Lemma 5.1 and Remark 5.2) of Xuexing Lu, *DisCo Algebra: Why
+Disintegration and Combination Are Not Inverses* (`arXiv:2610.15006v1`, `Disco___1.tex`), under
 standard Lean axioms:
 
 * Coordinate bijections between blocks of `CoordPartition` and CDF invariance under coordinate
   reindexing (`CoordPartition.blockCoordEquiv`, `CoordPartition.blockMapEquiv`,
   `cdfSummary_map_equiv`).
-* Regular conditional probability kernels along joint CDF summaries (`lem:disint`):
+* Regular conditional probability kernels along joint CDF summaries (Lemma 5.1):
   `cdfCondKernel` and `CoordPartition.condKernelSummary`, with fiber support on
   $\Pi_{\mathcal{I}}^{-1}(t)$, Lebesgue and Bochner disintegration formulas, and
   $\Phi_k$-a.e. uniqueness.
 * Partition refinement `CoordPartition.refineAt` and nested null-set compatibility
-  (`rem:nested-null`): pullback of null sets along first- and second-level skeletons, and
+  (Remark 5.2): pullback of null sets along first- and second-level skeletons, and
   $\mu$-a.e. uniqueness of iterated disintegration (`CoordPartition.nested_disint_ae_unique`).
 
 Section 6 (the probability cooperad structure, counit, and coassociativity) is formalized in
@@ -40,13 +40,13 @@ Section 6 (the probability cooperad structure, counit, and coassociativity) is f
 
 ## Source correspondence
 
-* Lemma `\label{lem:disint}` (`Disco___1.tex:209-236`): `cdfCondKernel`,
+* Lemma 5.1 (`Disco___1.tex:209-236`): `cdfCondKernel`,
   `CoordPartition.condKernelSummary`, `CoordPartition.compProd_skeleton_condKernelSummary`,
   `CoordPartition.condKernelSummary_fiber_null`, `CoordPartition.condKernelSummary_fiber_one`,
   `CoordPartition.condKernelSummary_comp_skeleton`, `CoordPartition.lintegral_condKernelSummary`,
   `CoordPartition.setLIntegral_condKernelSummary`, `CoordPartition.integral_condKernelSummary`,
   `CoordPartition.setIntegral_condKernelSummary`, `CoordPartition.condKernelSummary_ae_unique`.
-* Remark `\label{rem:nested-null}` (`Disco___1.tex:255-280`): `CoordPartition.refineAt`,
+* Remark 5.2 (`Disco___1.tex:255-280`): `CoordPartition.refineAt`,
   `CoordPartition.skeleton_null_pullback`, `CoordPartition.nested_skeleton_null_pullback`,
   `CoordPartition.nested_skeleton_null_union`, `CoordPartition.nested_disint_ae_unique`.
 -/
@@ -102,6 +102,7 @@ theorem CoordPartition.exists_coordAt_eq {n k : ℕ} (P : CoordPartition n k) {j
   exact hinv
 
 /-- Canonical bijection between `Fin (P.blockSize j)` and the subtype `P.blocks j`. -/
+@[nolint defsWithUnderscore]
 def CoordPartition.blockCoordEquiv {n k : ℕ} (P : CoordPartition n k) (j : Fin k) :
     Fin (P.blockSize j) ≃ P.blocks j :=
   Equiv.ofBijective (fun r ↦ ⟨P.coordAt j r, P.coordAt_mem j r⟩)
@@ -111,8 +112,7 @@ def CoordPartition.blockCoordEquiv {n k : ℕ} (P : CoordPartition n k) (j : Fin
 @[simp]
 theorem CoordPartition.blockCoordEquiv_apply_val {n k : ℕ} (P : CoordPartition n k) (j : Fin k)
     (r : Fin (P.blockSize j)) :
-    ((P.blockCoordEquiv j r : P.blocks j) : Fin n) = P.coordAt j r := by
-  rfl
+    ((P.blockCoordEquiv j r : P.blocks j) : Fin n) = P.coordAt j r := by rfl
 
 @[simp]
 theorem CoordPartition.coordAt_blockCoordEquiv_symm {n k : ℕ} (P : CoordPartition n k)
@@ -122,6 +122,7 @@ theorem CoordPartition.coordAt_blockCoordEquiv_symm {n k : ℕ} (P : CoordPartit
 
 /-- Canonical equivalence between block coordinate indices induced by an injective coordinate
 map `f : Fin n₁ → Fin n₂` sending `P₁.blocks j₁` into `P₂.blocks j₂` of equal cardinality. -/
+@[nolint defsWithUnderscore]
 def CoordPartition.blockMapEquiv {n₁ k₁ n₂ k₂ : ℕ} (P₁ : CoordPartition n₁ k₁) (j₁ : Fin k₁)
     (P₂ : CoordPartition n₂ k₂) (j₂ : Fin k₂) (f : Fin n₁ → Fin n₂)
     (hf_inj : Function.Injective f) (hmem : ∀ x ∈ P₁.blocks j₁, f x ∈ P₂.blocks j₂)
@@ -165,7 +166,7 @@ theorem cdfSummary_map_equiv {m₁ m₂ : ℕ} (e : Fin m₁ ≃ Fin m₂) (ν :
 
 end CoordAPI
 
-/-! ### Section 5: Fiber support, disintegration, and uniqueness (`lem:disint`) -/
+/-! ### Section 5: Fiber support, disintegration, and uniqueness (Lemma 5.1) -/
 
 section DisintegrationHelpers
 
@@ -226,6 +227,7 @@ end DisintegrationHelpers
 section CdfCondKernel
 
 /-- Regular conditional probability kernel of `ν : ProbCube m` along `cdfSummary ν`. -/
+@[nolint defsWithUnderscore]
 def cdfCondKernel {m : ℕ} (ν : ProbCube m) : Kernel I (Fin m → I) :=
   condDistrib id (cdfSummary ν) (ν : Measure (Fin m → I))
 
@@ -273,7 +275,8 @@ namespace CoordPartition
 variable {n k : ℕ} (P : CoordPartition n k)
 
 /-- The regular conditional probability kernel $t \mapsto \mu(\cdot \mid t)$ of `μ : ProbCube n`
-along the joint CDF summary $\Pi_{\mathcal{I}}$ (`lem:disint`). -/
+along the joint CDF summary $\Pi_{\mathcal{I}}$ (Lemma 5.1). -/
+@[nolint defsWithUnderscore]
 def condKernelSummary (μ : ProbCube n) : Kernel (Fin k → I) (Fin n → I) :=
   condDistrib id (P.jointSummary μ) (μ : Measure (Fin n → I))
 
@@ -324,7 +327,7 @@ theorem condKernelSummary_comp_skeleton (μ : ProbCube n) :
     condDistrib_comp_map (P.measurable_jointSummary μ).aemeasurable aemeasurable_id,
     Measure.map_id]
 
-/-- Lebesgue disintegration formula along `P.condKernelSummary μ` (`lem:disint`). -/
+/-- Lebesgue disintegration formula along `P.condKernelSummary μ` (Lemma 5.1). -/
 theorem lintegral_condKernelSummary (μ : ProbCube n) {f : (Fin n → I) → ℝ≥0∞}
     (hf : Measurable f) :
     ∫⁻ u, f u ∂(μ : Measure (Fin n → I)) =
@@ -333,7 +336,7 @@ theorem lintegral_condKernelSummary (μ : ProbCube n) {f : (Fin n → I) → ℝ
   rw [Measure.comp_eq_comp_const_apply, Kernel.lintegral_comp _ _ () hf]
   simp [Kernel.const_apply]
 
-/-- Fiber-restricted Lebesgue disintegration formula (`lem:disint`). -/
+/-- Fiber-restricted Lebesgue disintegration formula (Lemma 5.1). -/
 theorem setLIntegral_condKernelSummary (μ : ProbCube n) {f : (Fin n → I) → ℝ≥0∞}
     (hf : Measurable f) :
     ∫⁻ u, f u ∂(μ : Measure (Fin n → I)) =
@@ -344,7 +347,7 @@ theorem setLIntegral_condKernelSummary (μ : ProbCube n) {f : (Fin n → I) → 
   filter_upwards [P.condKernelSummary_fiber_null μ] with t ht
   rw [Measure.restrict_eq_self_of_ae_mem (ae_iff.2 ht)]
 
-/-- Bochner disintegration formula along `P.condKernelSummary μ` (`lem:disint`). -/
+/-- Bochner disintegration formula along `P.condKernelSummary μ` (Lemma 5.1). -/
 theorem integral_condKernelSummary {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (μ : ProbCube n) {f : (Fin n → I) → E} (hf : Integrable f (μ : Measure (Fin n → I))) :
     ∫ u, f u ∂(μ : Measure (Fin n → I)) =
@@ -357,7 +360,7 @@ theorem integral_condKernelSummary {E : Type*} [NormedAddCommGroup E] [NormedSpa
   rw [Kernel.integral_comp hf']
   simp [Kernel.const_apply]
 
-/-- Fiber-restricted Bochner disintegration formula (`lem:disint`, display equation). -/
+/-- Fiber-restricted Bochner disintegration formula (Lemma 5.1, display equation). -/
 theorem setIntegral_condKernelSummary {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (μ : ProbCube n) {f : (Fin n → I) → E} (hf : Integrable f (μ : Measure (Fin n → I))) :
     ∫ u, f u ∂(μ : Measure (Fin n → I)) =
@@ -368,7 +371,7 @@ theorem setIntegral_condKernelSummary {E : Type*} [NormedAddCommGroup E] [Normed
   filter_upwards [P.condKernelSummary_fiber_null μ] with t ht
   rw [Measure.restrict_eq_self_of_ae_mem (ae_iff.2 ht)]
 
-/-- Almost-everywhere uniqueness of the conditional kernel (`lem:disint`). -/
+/-- Almost-everywhere uniqueness of the conditional kernel (Lemma 5.1). -/
 theorem condKernelSummary_ae_unique (μ : ProbCube n) (κ : Kernel (Fin k → I) (Fin n → I))
     [IsFiniteKernel κ]
     (h_supp : ∀ᵐ t ∂(P.skeleton μ : Measure (Fin k → I)),
@@ -382,13 +385,14 @@ theorem condKernelSummary_ae_unique (μ : ProbCube n) (κ : Kernel (Fin k → I)
 
 end CoordPartition
 
-/-! ### Partition refinement and nested null-set compatibility (`rem:nested-null`) -/
+/-! ### Partition refinement and nested null-set compatibility (Remark 5.2) -/
 
 namespace CoordPartition
 
 section RefineAt
 
 /-- Left-side block index in `Fin (k - 1 + kr)` corresponding to `j < r`. -/
+@[nolint defsWithUnderscore]
 def refineLeft {k : ℕ} (r : Fin k) (kr : ℕ) (j : Fin k) (hj : j < r) : Fin (k - 1 + kr) :=
   ⟨j.1, by omega⟩
 
@@ -397,6 +401,7 @@ theorem refineLeft_val {k : ℕ} (r : Fin k) (kr : ℕ) (j : Fin k) (hj : j < r)
     (refineLeft r kr j hj).1 = j.1 := by rfl
 
 /-- Sub-block index in `Fin (k - 1 + kr)` corresponding to `s : Fin kr` inside block `r`. -/
+@[nolint defsWithUnderscore]
 def refineMid {k : ℕ} (r : Fin k) (kr : ℕ) (s : Fin kr) : Fin (k - 1 + kr) :=
   ⟨r.1 + s.1, by omega⟩
 
@@ -405,6 +410,7 @@ theorem refineMid_val {k : ℕ} (r : Fin k) (kr : ℕ) (s : Fin kr) :
     (refineMid r kr s).1 = r.1 + s.1 := by rfl
 
 /-- Right-side block index in `Fin (k - 1 + kr)` corresponding to `r < j`. -/
+@[nolint defsWithUnderscore]
 def refineRight {k : ℕ} (r : Fin k) (kr : ℕ) (j : Fin k) (hj : r < j) : Fin (k - 1 + kr) :=
   ⟨j.1 - 1 + kr, by omega⟩
 
@@ -445,6 +451,7 @@ private theorem mem_refineBlocks_cases {n k kr : ℕ} {P : CoordPartition n k} {
 
 /-- Refine partition `P : CoordPartition n k` at block `r : Fin k` using a sub-partition
 `Q : CoordPartition (P.blockSize r) kr`. -/
+@[nolint defsWithUnderscore]
 def refineAt {n k kr : ℕ} (P : CoordPartition n k) (r : Fin k)
     (Q : CoordPartition (P.blockSize r) kr) : CoordPartition n (k - 1 + kr) where
   blocks := refineBlocks P r Q
@@ -538,6 +545,7 @@ theorem refineAt_blockSize_right {n k kr : ℕ} (P : CoordPartition n k) (r : Fi
   rw [blockSize_def, blockSize_def, refineAt_blocks_right]
 
 /-- Canonical coordinate equivalence for a left block `j < r` of `P.refineAt r Q`. -/
+@[nolint defsWithUnderscore]
 def refineLeftBlockEquiv {n k kr : ℕ} (P : CoordPartition n k) (r : Fin k)
     (Q : CoordPartition (P.blockSize r) kr) (j : Fin k) (hj : j < r) :
     Fin (P.blockSize j) ≃ Fin ((P.refineAt r Q).blockSize (refineLeft r kr j hj)) :=
@@ -554,6 +562,7 @@ theorem refineAt_coordAt_left {n k kr : ℕ} (P : CoordPartition n k) (r : Fin k
   P.coordAt_blockMapEquiv j (P.refineAt r Q) (refineLeft r kr j hj) id _ _ _ t
 
 /-- Canonical coordinate equivalence for a middle sub-block `s : Fin kr` of `P.refineAt r Q`. -/
+@[nolint defsWithUnderscore]
 def refineMidBlockEquiv {n k kr : ℕ} (P : CoordPartition n k) (r : Fin k)
     (Q : CoordPartition (P.blockSize r) kr) (s : Fin kr) :
     Fin (Q.blockSize s) ≃ Fin ((P.refineAt r Q).blockSize (refineMid r kr s)) :=
@@ -570,6 +579,7 @@ theorem refineAt_coordAt_mid {n k kr : ℕ} (P : CoordPartition n k) (r : Fin k)
   Q.coordAt_blockMapEquiv s (P.refineAt r Q) (refineMid r kr s) (P.coordAt r) _ _ _ t
 
 /-- Canonical coordinate equivalence for a right block `r < j` of `P.refineAt r Q`. -/
+@[nolint defsWithUnderscore]
 def refineRightBlockEquiv {n k kr : ℕ} (P : CoordPartition n k) (r : Fin k)
     (Q : CoordPartition (P.blockSize r) kr) (j : Fin k) (hj : r < j) :
     Fin (P.blockSize j) ≃ Fin ((P.refineAt r Q).blockSize (refineRight r kr j hj)) :=
@@ -590,7 +600,7 @@ theorem refineAt_blockProj_left {n k kr : ℕ} (P : CoordPartition n k) (r : Fin
     (Q : CoordPartition (P.blockSize r) kr) (j : Fin k) (hj : j < r) (u : Fin n → I) :
     (fun t ↦ (P.refineAt r Q).blockProj (refineLeft r kr j hj) u
       (P.refineLeftBlockEquiv r Q j hj t)) = P.blockProj j u := by
-  ext t; simp [blockProj_apply, P.refineAt_coordAt_left]
+  ext t; simp [blockProj_apply, P.refineAt_coordAt_left r Q]
 
 /-- Reindexed middle block projection of `P.refineAt r Q` equals `Q.blockProj s ∘ P.blockProj r`.
 -/
@@ -598,14 +608,14 @@ theorem refineAt_blockProj_mid {n k kr : ℕ} (P : CoordPartition n k) (r : Fin 
     (Q : CoordPartition (P.blockSize r) kr) (s : Fin kr) (u : Fin n → I) :
     (fun t ↦ (P.refineAt r Q).blockProj (refineMid r kr s) u
       (P.refineMidBlockEquiv r Q s t)) = Q.blockProj s (P.blockProj r u) := by
-  ext t; simp [blockProj_apply, P.refineAt_coordAt_mid]
+  ext t; simp [blockProj_apply, P.refineAt_coordAt_mid r Q]
 
 /-- Reindexed right block projection of `P.refineAt r Q` equals `P.blockProj j`. -/
 theorem refineAt_blockProj_right {n k kr : ℕ} (P : CoordPartition n k) (r : Fin k)
     (Q : CoordPartition (P.blockSize r) kr) (j : Fin k) (hj : r < j) (u : Fin n → I) :
     (fun t ↦ (P.refineAt r Q).blockProj (refineRight r kr j hj) u
       (P.refineRightBlockEquiv r Q j hj t)) = P.blockProj j u := by
-  ext t; simp [blockProj_apply, P.refineAt_coordAt_right]
+  ext t; simp [blockProj_apply, P.refineAt_coordAt_right r Q]
 
 end RefineAt
 
@@ -613,7 +623,7 @@ section NestedNull
 
 variable {n k kr : ℕ} (P : CoordPartition n k)
 
-/-- Null sets of the skeleton `P.skeleton μ` pull back to `μ`-null sets (`rem:nested-null`). -/
+/-- Null sets of the skeleton `P.skeleton μ` pull back to `μ`-null sets (Remark 5.2). -/
 theorem skeleton_null_pullback (μ : ProbCube n) {N : Set (Fin k → I)}
     (hN : (P.skeleton μ : Measure (Fin k → I)) N = 0) :
     (μ : Measure (Fin n → I)) (P.jointSummary μ ⁻¹' N) = 0 := by
@@ -622,7 +632,7 @@ theorem skeleton_null_pullback (μ : ProbCube n) {N : Set (Fin k → I)}
     ((Measure.le_map_apply (P.measurable_jointSummary μ).aemeasurable N).trans_eq hN)
 
 /-- Null sets of `Q.skeleton (P.blockMeasure μ r)` pull back through `P.blockProj r` and
-`Q.jointSummary (P.blockMeasure μ r)` to `μ`-null sets (`rem:nested-null`). -/
+`Q.jointSummary (P.blockMeasure μ r)` to `μ`-null sets (Remark 5.2). -/
 theorem nested_skeleton_null_pullback (r : Fin k) (Q : CoordPartition (P.blockSize r) kr)
     (μ : ProbCube n) {N' : Set (Fin kr → I)}
     (hN' : (Q.skeleton (P.blockMeasure μ r) : Measure (Fin kr → I)) N' = 0) :
@@ -636,7 +646,7 @@ theorem nested_skeleton_null_pullback (r : Fin k) (Q : CoordPartition (P.blockSi
     ((Measure.le_map_apply (P.measurable_blockProj r).aemeasurable _).trans_eq h1)
 
 /-- The union of pulled-back null sets from `P.skeleton μ` and `Q.skeleton (P.blockMeasure μ r)`
-has `μ`-measure `0` (`rem:nested-null`). -/
+has `μ`-measure `0` (Remark 5.2). -/
 theorem nested_skeleton_null_union (r : Fin k) (Q : CoordPartition (P.blockSize r) kr)
     (μ : ProbCube n) {N : Set (Fin k → I)} {N' : Set (Fin kr → I)}
     (hN : (P.skeleton μ : Measure (Fin k → I)) N = 0)
@@ -647,7 +657,7 @@ theorem nested_skeleton_null_union (r : Fin k) (Q : CoordPartition (P.blockSize 
   measure_union_null (P.skeleton_null_pullback μ hN)
     (P.nested_skeleton_null_pullback r Q μ hN')
 
-/-- Nested disintegration uniqueness (`rem:nested-null`): the union of failure points in
+/-- Nested disintegration uniqueness (Remark 5.2): the union of failure points in
 `Fin n → I` where either candidate kernel differs from the canonical disintegration has
 `μ`-measure `0`. -/
 theorem nested_disint_ae_unique (r : Fin k) (Q : CoordPartition (P.blockSize r) kr)

@@ -10,8 +10,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2606_14914.UpperBounds
+public import Papers.arxiv_2606_14914.Basic
 
+import Papers.arxiv_2606_14914.Preliminary
+import Papers.arxiv_2606_14914.Bisymmetric
+import Papers.arxiv_2606_14914.UpperBounds
 import Mathlib.Algebra.Group.Irreducible.Lemmas
 import Mathlib.Data.Nat.GCD.Basic
 import Mathlib.Tactic.Linarith
@@ -20,8 +23,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Factor Search Algorithm and Classification of Small Bisymmetric Atoms
 
-This module formalizes Section 7 (`sect: algorithm`, including `thm: algorithm`) and Appendix A
-(`sec:Appendix`, `table: main` for `x ≤ 12` and `table: extended` for `13 ≤ x ≤ 42`) from
+This module formalizes Section 7 (including Theorem 7.1, `Atoms_in_Matrix_Semigroups.tex:472-513`)
+and Appendix A (Tables 1 and 2 for `1 ≤ x ≤ 42`, `Atoms_in_Matrix_Semigroups.tex:519-608`) from
 *Atoms in the Semigroup of Non-Negative Integer Matrices* by Lindsay Dever, Eva G. Goedhart,
 Gregory S. Heilbrunn, and Tony W. H. Wong (`arXiv:2606.14914`, under standard Lean axioms).
 
@@ -43,15 +46,15 @@ Gregory S. Heilbrunn, and Tony W. H. Wong (`arXiv:2606.14914`, under standard Le
 
 ## Source correspondence
 
-- Section 7 (`sect: algorithm`): `hasBisymFactorization`, `hasBisymFactorizationHalf`,
-  `bisymSearchList`, `bisymM2_swap_isAssociate`, `bisymM2_1_2_3_irreducible`, `thm_algorithm`
-  (`thm: algorithm`).
-- Appendix A (`sec:Appendix`): `nonAtomsTable1` and `table1_factorizations` (`table: main`),
-  `nonAtomsTable2` (`table: extended`), `nonAtomsTable`, `appendix_classification_bisymStar`.
+- Section 7 (Theorem 7.1, `Atoms_in_Matrix_Semigroups.tex:472-510`): `hasBisymFactorization`,
+  `hasBisymFactorizationHalf`, `bisymSearchList`, `bisymM2_swap_isAssociate`,
+  `bisymM2_1_2_3_irreducible`, `thm_algorithm`.
+- Appendix A (Tables 1 and 2, `Atoms_in_Matrix_Semigroups.tex:519-608`): `nonAtomsTable1`,
+  `table1_factorizations`, `nonAtomsTable2`, `nonAtomsTable`, `appendix_classification_bisymStar`.
 
 ## Formalization Notes
 
-- Section 7 (`thm: algorithm` in `arXiv:2606.14914`) states that every matrix `X ∈ ℬ*` with
+- Section 7 (Theorem 7.1 in `arXiv:2606.14914`) states that every matrix `X ∈ ℬ*` with
   `min(x, y) ≤ 4000` not appearing (up to associates) in the non-atom tables is an atom,
   omitting the guard `1 ≤ min(x, y)` (equivalently `¬IsUnit X`). The two units `1 = bisymM2 1 0`
   and `exchangeMatrix = bisymM2 0 1` lie in `ℬ*`, satisfy `min(x, y) = 0 ≤ 4000`, do not appear
@@ -63,7 +66,7 @@ Gregory S. Heilbrunn, and Tony W. H. Wong (`arXiv:2606.14914`, under standard Le
   (`erratum_algorithm_pseudocode_sign`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_14914
 
@@ -72,6 +75,7 @@ namespace Papers.arxiv_2606_14914
 /-- Decidable factor-search predicate for a bisymmetric matrix `bisymMatrix x y`: returns `true`
 iff there exist `ac ∈ {1, ..., x - 1}` and divisors `a ∣ ac`, `b ∣ (x - ac)` such that
 `a * ((x - ac) / b) + b * (ac / a) = y`. -/
+@[expose, nolint defsWithUnderscore]
 def hasBisymFactorization (x y : ℕ) : Bool :=
   (List.range' 1 (x - 1)).any fun ac =>
     let bd := x - ac
@@ -87,6 +91,7 @@ def hasBisymFactorization (x y : ℕ) : Bool :=
 
 /-- Half-split optimization of `hasBisymFactorization`, restricting `ac` to `1 ≤ ac ≤ x / 2` by
 symmetry between `(a, b, c, d)` and `(b, a, d, c)`. -/
+@[expose, nolint defsWithUnderscore]
 def hasBisymFactorizationHalf (x y : ℕ) : Bool :=
   (List.range' 1 (x / 2)).any fun ac =>
     let bd := x - ac
@@ -103,6 +108,7 @@ def hasBisymFactorizationHalf (x y : ℕ) : Bool :=
 /-- Explicit list of tuples `(y, a, b, c, d)` produced by the Section 7 search algorithm for fixed
 `x`, recording non-unit bisymmetric factorizations `bisymM2 x y = bisymM2 a b * bisymM2 c d` with
 `x < y` and `Nat.Coprime x y`. -/
+@[expose, nolint defsWithUnderscore]
 def bisymSearchList (x : ℕ) : List (ℕ × ℕ × ℕ × ℕ × ℕ) :=
   (List.range' 1 (x - 1)).flatMap fun ac =>
     let bd := x - ac
@@ -633,8 +639,9 @@ theorem erratum_algorithm_pseudocode_sign :
 
 /-! ### Appendix A Tables (`x ≤ 12` and `13 ≤ x ≤ 42`) -/
 
-/-- Appendix A (`table: main`) list of bisymmetric non-atoms `bisymMatrix x y` (`4 ≤ x ≤ 12`,
+/-- Appendix A (Table 1) list of bisymmetric non-atoms `bisymMatrix x y` (`4 ≤ x ≤ 12`,
 `x < y`, `Nat.Coprime x y`). -/
+@[expose, nolint defsWithUnderscore]
 def nonAtomsTable1 : List (ℕ × List ℕ) :=
   [ (4, [5])
   , (5, [7])
@@ -646,8 +653,9 @@ def nonAtomsTable1 : List (ℕ × List ℕ) :=
   , (11, [13, 14, 16, 17, 19, 25, 29, 31])
   , (12, [13, 37]) ]
 
-/-- All 21 explicit factorizations `(x, y, a, b, c, d)` listed in Appendix A (`table: main`) for
+/-- All 21 explicit factorizations `(x, y, a, b, c, d)` listed in Appendix A (Table 1) for
 `4 ≤ x ≤ 12`. -/
+@[expose, nolint defsWithUnderscore]
 def table1Factorizations : List (ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) :=
   [ (4, 5, 1, 2, 2, 1)
   , (5, 7, 1, 2, 3, 1)
@@ -671,8 +679,9 @@ def table1Factorizations : List (ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) :=
   , (12, 13, 2, 3, 3, 2)
   , (12, 37, 1, 6, 6, 1) ]
 
-/-- Appendix A (`table: extended`) list of bisymmetric non-atoms `bisymMatrix x y`
+/-- Appendix A (Table 2) list of bisymmetric non-atoms `bisymMatrix x y`
 (`13 ≤ x ≤ 42`, `x < y`, `Nat.Coprime x y`). -/
+@[expose, nolint defsWithUnderscore]
 def nonAtomsTable2 : List (ℕ × List ℕ) :=
   [
     (13, [14, 15, 17, 20, 22, 23, 31, 37, 41, 43]),
@@ -723,6 +732,7 @@ def nonAtomsTable2 : List (ℕ × List ℕ) :=
 
 /-- Combined Appendix A lookup returning the list of `y > x` with `Nat.Coprime x y` such that
 `bisymM2 x y` is non-atomic (for `1 ≤ x ≤ 42`). -/
+@[expose, nolint defsWithUnderscore]
 def nonAtomsTable (x : ℕ) : List ℕ :=
   match (nonAtomsTable1 ++ nonAtomsTable2).find? (fun p => p.1 == x) with
   | some p => p.2
@@ -751,7 +761,7 @@ private theorem table1_factorizations_match_table1 :
         decide (t.2.1 ∈ nonAtomsTable x))) = true := by
   decide
 
-/-- Every factorization `(x, y, a, b, c, d)` in Appendix A (`table: main`) yields a valid
+/-- Every factorization `(x, y, a, b, c, d)` in Appendix A (Table 1) yields a valid
 factorization `bisymM2 x y = bisymM2 a b * bisymM2 c d` in `bisymStarSet` into two irreducible
 bisymmetric matrices, and the listed `(x, y)` pairs coincide with `nonAtomsTable` for `x ≤ 12`. -/
 theorem table1_factorizations :
@@ -825,6 +835,7 @@ theorem table1_factorizations :
 /-! ### Complete Verification of Appendix A (`1 ≤ min x y ≤ 42`) -/
 
 /-- Precomputed table of positive divisor pairs `(a, c)` with `a * c = n` indexed by `n ≤ 41`. -/
+@[expose, nolint defsWithUnderscore]
 def divisorPairsVec : List (List (ℕ × ℕ)) :=
   [ []
   , [(1, 1)]
@@ -871,11 +882,13 @@ def divisorPairsVec : List (List (ℕ × ℕ)) :=
   ]
 
 /-- Precomputed positive divisor pairs `(a, c)` with `a * c = n` for `1 ≤ n ≤ 41`. -/
+@[expose, nolint defsWithUnderscore]
 def divisorPairsTab (n : ℕ) : List (ℕ × ℕ) :=
   divisorPairsVec.getD n []
 
 /-- Fast half-split generator of all `y > x` with `Nat.Coprime x y` such that `bisymM2 x y`
 factors, using `divisorPairsTab` for `1 ≤ ac ≤ x / 2` and `bd = x - ac`. -/
+@[expose, nolint defsWithUnderscore]
 def factorYsFromHalf (x : ℕ) : List ℕ :=
   (List.range' 1 (x / 2)).flatMap fun ac =>
     let bd := x - ac
@@ -1022,7 +1035,7 @@ theorem nonAtomsTable_iff_mem_factorYsFromHalf {x y : ℕ} (hx : x ≤ 42) :
             (mem_range'_iff.mpr ⟨by omega, by omega⟩)
           exact List.contains_iff_mem.mp (List.all_eq_true.mp h y hy)
 
-/-- Complete verification of Appendix A (`table: main` and `table: extended`) for `bisymM2 x y`:
+/-- Complete verification of Appendix A (Tables 1 and 2) for `bisymM2 x y`:
 whenever `1 ≤ x ≤ 42`, `x < y`, and `Nat.Coprime x y`, `bisymM2 x y` is non-atomic iff `y` appears
 in `nonAtomsTable x`. -/
 theorem appendix_classification_bisymM2 {x y : ℕ} (hx1 : 1 ≤ x) (hx42 : x ≤ 42) (hxy : x < y)
@@ -1052,7 +1065,7 @@ theorem appendix_classification_bisymStar {X : M2NatNz} (hX : X ∈ bisymStarSet
   exact ⟨hcls, by rw [← hcls, not_not]⟩
 
 /-- Every bisymmetric matrix `bisymM2 6 y` with `6 < y` and `Nat.Coprime 6 y` is irreducible in
-`M2NatNz`, confirming the empty row `x = 6` in Appendix A (`table: main`). -/
+`M2NatNz`, confirming the empty row `x = 6` in Appendix A (Table 1). -/
 theorem bisymM2_6_irreducible {y : ℕ} (h6y : 6 < y) (hcop : Nat.Coprime 6 y) :
     Irreducible (bisymM2 6 y (Nat.ne_of_lt h6y)) := by
   by_contra hnirr

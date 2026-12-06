@@ -11,13 +11,15 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2605_05218.Defs
-public import TauCeti.Probability.Concentration.SubgaussianTail
+public import Mathlib.Probability.Moments.SubGaussian
 public import Mathlib.Topology.MetricSpace.Lipschitz
+
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.MeasureTheory.Constructions.Pi
+import Papers.arxiv_2605_05218.Defs
 import TauCeti.MeasureTheory.Measure.Tail
+import TauCeti.Probability.Concentration.SubgaussianTail
 
 /-!
 # Horizon-Aware Decision Alignment and PAC Sample Complexity
@@ -47,9 +49,10 @@ time-series forecasting.
   `Papers.arxiv_2605_05218.horizonAlignedSelect_covering_net_pac`:
   single-model validation concentration, finite-pool PAC sample complexity via union bound, and
   covering-net dimension scaling.
-- `Papers.arxiv_2605_05218.pac_sample_complexity_nonvacuous_witness`:
-  concrete non-vacuity verification on a two-model pool, two correlated horizons, Rademacher
-  product validation samples, and an asymmetric newsvendor utility.
+- `Papers.arxiv_2605_05218.pac_sample_complexity_nonvacuous_witness`,
+  `Papers.arxiv_2605_05218.covering_net_pac_nonvacuous_witness`:
+  concrete non-vacuity verifications on finite pools, Rademacher product validation samples,
+  asymmetric newsvendor utility, and a `1`-dimensional Lipschitz covering net over `[0, 1]`.
 
 ## Source correspondence
 
@@ -66,7 +69,7 @@ From Section 4 and Section 7.3 of `main.tex` (`arXiv:2605.05218v1`):
   `horizonAlignedSelect_pac_sample_complexity`, `horizonAlignedSelect_covering_net_pac`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05218
 
@@ -77,20 +80,22 @@ open scoped NNReal
 
 /-- Sum of Lyapunov-discounted horizon weights
 $\sum_{k=1}^K p_k \exp(-\lambda k \Delta t)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def horizonDiscountSum (K : ℕ) (p : ℕ → ℝ) (lam dt : ℝ) : ℝ :=
   ∑ k ∈ Finset.Icc 1 K, p k * Real.exp (-lam * k * dt)
 
 theorem horizonDiscountSum_def (K : ℕ) (p : ℕ → ℝ) (lam dt : ℝ) :
-    horizonDiscountSum K p lam dt = ∑ k ∈ Finset.Icc 1 K, p k * Real.exp (-lam * k * dt) :=
+    horizonDiscountSum K p lam dt = ∑ k ∈ Finset.Icc 1 K, p k * Real.exp (-lam * k * dt) := by
   rfl
 
 /-- Effective decision horizon
 $-\frac{1}{\lambda} \log\bigl(\sum_{k=1}^K p_k \exp(-\lambda k \Delta t)\bigr)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def effectiveHorizon (K : ℕ) (p : ℕ → ℝ) (lam dt : ℝ) : ℝ :=
   -(Real.log (horizonDiscountSum K p lam dt)) / lam
 
 theorem effectiveHorizon_def (K : ℕ) (p : ℕ → ℝ) (lam dt : ℝ) :
-    effectiveHorizon K p lam dt = -(Real.log (horizonDiscountSum K p lam dt)) / lam :=
+    effectiveHorizon K p lam dt = -(Real.log (horizonDiscountSum K p lam dt)) / lam := by
   rfl
 
 theorem horizonDiscountSum_nonneg {K : ℕ} {p : ℕ → ℝ} {lam dt : ℝ}
@@ -226,12 +231,13 @@ theorem effectiveHorizon_le_expected_horizon {K : ℕ} {p : ℕ → ℝ} {lam dt
 
 /-- Normalized Lyapunov-discounted horizon weight
 $\tilde{w}_k = Z^{-1} p_k \exp(-\lambda k \Delta t)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def normalizedHorizonWeight (K : ℕ) (p : ℕ → ℝ) (lam dt : ℝ) (k : ℕ) : ℝ :=
   (horizonDiscountSum K p lam dt)⁻¹ * (p k * Real.exp (-lam * k * dt))
 
 theorem normalizedHorizonWeight_def (K : ℕ) (p : ℕ → ℝ) (lam dt : ℝ) (k : ℕ) :
     normalizedHorizonWeight K p lam dt k =
-      (horizonDiscountSum K p lam dt)⁻¹ * (p k * Real.exp (-lam * k * dt)) :=
+      (horizonDiscountSum K p lam dt)⁻¹ * (p k * Real.exp (-lam * k * dt)) := by
   rfl
 
 theorem normalizedHorizonWeight_nonneg {K : ℕ} {p : ℕ → ℝ} {lam dt : ℝ} {k : ℕ}
@@ -249,6 +255,7 @@ theorem sum_normalizedHorizonWeight {K : ℕ} {p : ℕ → ℝ} {lam dt : ℝ}
 
 /-- Unnormalized Lyapunov-weighted horizon-aligned utility
 $U(h) = \sum_{k=1}^K p_k \exp(-\lambda k \Delta t) U_k(h)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def horizonAlignedUtility {H : Type*} (K : ℕ) (p : ℕ → ℝ) (lam dt : ℝ)
     (U : ℕ → H → ℝ) (h : H) : ℝ :=
   ∑ k ∈ Finset.Icc 1 K, p k * Real.exp (-lam * k * dt) * U k h
@@ -256,11 +263,12 @@ noncomputable def horizonAlignedUtility {H : Type*} (K : ℕ) (p : ℕ → ℝ) 
 theorem horizonAlignedUtility_def {H : Type*} (K : ℕ) (p : ℕ → ℝ) (lam dt : ℝ)
     (U : ℕ → H → ℝ) (h : H) :
     horizonAlignedUtility K p lam dt U h =
-      ∑ k ∈ Finset.Icc 1 K, p k * Real.exp (-lam * k * dt) * U k h :=
+      ∑ k ∈ Finset.Icc 1 K, p k * Real.exp (-lam * k * dt) * U k h := by
   rfl
 
 /-- Normalized Lyapunov-weighted horizon-aligned utility
 $\tilde{U}(h) = Z^{-1} U(h) = \sum_{k=1}^K \tilde{w}_k U_k(h)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def normalizedAlignedUtility {H : Type*} (K : ℕ) (p : ℕ → ℝ) (lam dt : ℝ)
     (U : ℕ → H → ℝ) (h : H) : ℝ :=
   (horizonDiscountSum K p lam dt)⁻¹ * horizonAlignedUtility K p lam dt U h
@@ -268,7 +276,7 @@ noncomputable def normalizedAlignedUtility {H : Type*} (K : ℕ) (p : ℕ → �
 theorem normalizedAlignedUtility_def {H : Type*} (K : ℕ) (p : ℕ → ℝ) (lam dt : ℝ)
     (U : ℕ → H → ℝ) (h : H) :
     normalizedAlignedUtility K p lam dt U h =
-      (horizonDiscountSum K p lam dt)⁻¹ * horizonAlignedUtility K p lam dt U h :=
+      (horizonDiscountSum K p lam dt)⁻¹ * horizonAlignedUtility K p lam dt U h := by
   rfl
 
 theorem normalizedAlignedUtility_eq_sum {H : Type*} (K : ℕ) (p : ℕ → ℝ) (lam dt : ℝ)
@@ -318,9 +326,15 @@ theorem lipschitzWith_normalizedAlignedUtility_of_forall {H : Type*} [PseudoMetr
 
 /-- Deterministic model selection returning a maximizer of an empirical utility objective `empU`
 over a nonempty finite candidate pool `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def horizonAlignedSelect {H : Type*} (S : Finset H) (hS : S.Nonempty)
     (empU : H → ℝ) : H :=
   Classical.choose (S.exists_max_image empU hS)
+
+theorem horizonAlignedSelect_def {H : Type*} (S : Finset H) (hS : S.Nonempty)
+    (empU : H → ℝ) :
+    horizonAlignedSelect S hS empU = Classical.choose (S.exists_max_image empU hS) := by
+  rfl
 
 theorem horizonAlignedSelect_mem {H : Type*} {S : Finset H} (hS : S.Nonempty) (empU : H → ℝ) :
     horizonAlignedSelect S hS empU ∈ S :=
@@ -351,6 +365,7 @@ theorem isMaxOn_horizonAlignedUtility_iff_normalized {H : Type*} {K : ℕ} {p : 
 /-! ### Empirical Utilities and Sub-Gaussian Concentration -/
 
 /-- Single-rollout normalized horizon-aligned sample utility for model `h` on sample `j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def normalizedSampleUtility {E A H Ω : Type*} (K : ℕ) (p : ℕ → ℝ) (lam dt : ℝ)
     (u : E → A → ℝ) (a : ℕ → H → A) (X : ℕ → ℕ → Ω → E) (h : H) (j : ℕ) (ω : Ω) : ℝ :=
   (horizonDiscountSum K p lam dt)⁻¹ *
@@ -360,7 +375,7 @@ theorem normalizedSampleUtility_def {E A H Ω : Type*} (K : ℕ) (p : ℕ → �
     (u : E → A → ℝ) (a : ℕ → H → A) (X : ℕ → ℕ → Ω → E) (h : H) (j : ℕ) (ω : Ω) :
     normalizedSampleUtility K p lam dt u a X h j ω =
       (horizonDiscountSum K p lam dt)⁻¹ *
-        ∑ k ∈ Finset.Icc 1 K, p k * Real.exp (-lam * k * dt) * u (X j k ω) (a k h) :=
+        ∑ k ∈ Finset.Icc 1 K, p k * Real.exp (-lam * k * dt) * u (X j k ω) (a k h) := by
   rfl
 
 theorem normalizedSampleUtility_eq_sum {E A H Ω : Type*} (K : ℕ) (p : ℕ → ℝ) (lam dt : ℝ)
@@ -370,6 +385,7 @@ theorem normalizedSampleUtility_eq_sum {E A H Ω : Type*} (K : ℕ) (p : ℕ →
   simp only [normalizedSampleUtility, normalizedHorizonWeight, Finset.mul_sum, mul_assoc]
 
 /-- Empirical average of normalized horizon-aligned utility over `N` validation rollouts. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalNormalizedUtility {E A H Ω : Type*} (K N : ℕ) (p : ℕ → ℝ) (lam dt : ℝ)
     (u : E → A → ℝ) (a : ℕ → H → A) (X : ℕ → ℕ → Ω → E) (h : H) (ω : Ω) : ℝ :=
   (N : ℝ)⁻¹ * ∑ j ∈ Finset.range N, normalizedSampleUtility K p lam dt u a X h j ω
@@ -377,7 +393,7 @@ noncomputable def empiricalNormalizedUtility {E A H Ω : Type*} (K N : ℕ) (p :
 theorem empiricalNormalizedUtility_def {E A H Ω : Type*} (K N : ℕ) (p : ℕ → ℝ) (lam dt : ℝ)
     (u : E → A → ℝ) (a : ℕ → H → A) (X : ℕ → ℕ → Ω → E) (h : H) (ω : Ω) :
     empiricalNormalizedUtility K N p lam dt u a X h ω =
-      (N : ℝ)⁻¹ * ∑ j ∈ Finset.range N, normalizedSampleUtility K p lam dt u a X h j ω :=
+      (N : ℝ)⁻¹ * ∑ j ∈ Finset.range N, normalizedSampleUtility K p lam dt u a X h j ω := by
   rfl
 
 theorem hasSubgaussianMGF_mono {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {X : Ω → ℝ}
@@ -988,5 +1004,209 @@ theorem pac_sample_complexity_nonvacuous_witness :
     inferInstance, by decide, by decide, by norm_num, by norm_num, hp_nonneg, hp_sum,
     by norm_num, by norm_num, by norm_num, by norm_num, hσ, h_subG, h_indep, h_samples,
     hU_distinct, h_pac⟩
+
+/-- Non-vacuous intended-domain witness verifying that all hypotheses of
+`horizonAlignedSelect_covering_net_pac` hold jointly on the uncountable parameter ball `[0, 1] ⊆ ℝ`
+with a 2-point `(ε / 3)`-covering net, `d = 1`, `L_U = 1`, `δ = 1 / 2`, and Rademacher product
+validation rollouts. -/
+theorem covering_net_pac_nonvacuous_witness :
+    ∃ (N K d : ℕ) (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω)
+      (p : ℕ → ℝ) (lam dt σ₀ ε δ L_U C_net : ℝ) (σ : ℕ → ℝ)
+      (u : ℝ → ℝ → ℝ) (a : ℕ → ℝ → ℝ) (X : ℕ → ℕ → Ω → ℝ) (U : ℕ → ℝ → ℝ)
+      (M_ball : Set ℝ) (S : Finset ℝ) (hS : S.Nonempty),
+      IsProbabilityMeasure μ ∧
+      M_ball.Nonempty ∧
+      1 ≤ K ∧ 1 ≤ N ∧ 0 < lam ∧ 0 < dt ∧
+      (∀ k ∈ Finset.Icc 1 K, 0 ≤ p k) ∧
+      (∑ k ∈ Finset.Icc 1 K, p k = 1) ∧
+      0 < ε ∧ 0 < δ ∧ δ < 1 ∧ 0 < σ₀ ∧ 0 < L_U ∧ 0 < C_net ∧
+      LipschitzWith (Real.toNNReal L_U) (normalizedAlignedUtility K p lam dt U) ∧
+      (∀ h ∈ M_ball, ∃ h' ∈ S, dist h h' ≤ ε / (3 * L_U)) ∧
+      (S.card : ℝ) ≤ (C_net / (ε / (3 * L_U))) ^ d ∧
+      (∀ k ∈ Finset.Icc 1 K, 0 ≤ σ k ∧ σ k ≤ σ₀ * Real.exp (lam * k * dt)) ∧
+      (∀ h ∈ S, ∀ j < N, ∀ k ∈ Finset.Icc 1 K,
+        HasSubgaussianMGF (fun ω ↦ u (X j k ω) (a k h) - U k h) ⟨σ k ^ 2, sq_nonneg _⟩ μ) ∧
+      (∀ h ∈ S,
+        iIndepFun (fun (j : Fin N) ω ↦ normalizedSampleUtility K p lam dt u a X h j ω) μ) ∧
+      (72 * σ₀ ^ 2 * Real.exp (2 * lam * effectiveHorizon K p lam dt) / ε ^ 2) *
+        ((d : ℝ) * Real.log (3 * C_net * L_U / ε) + Real.log (2 / δ)) ≤ (N : ℝ) ∧
+      1 - δ ≤ μ.real {ω |
+        sSup (normalizedAlignedUtility K p lam dt U '' M_ball) - ε ≤
+          normalizedAlignedUtility K p lam dt U
+            (horizonAlignedSelect S hS
+              (fun h' ↦ empiricalNormalizedUtility K N p lam dt u a X h' ω))} := by
+  let N : ℕ := 1200000
+  let K : ℕ := 2
+  let d : ℕ := 1
+  let ν : Measure Bool := (2 : ENNReal)⁻¹ • (Measure.dirac true + Measure.dirac false)
+  have hν : IsProbabilityMeasure ν := ⟨by
+    simp only [ν, smul_apply, add_apply, Measure.dirac_apply_of_mem (Set.mem_univ _), smul_eq_mul]
+    rw [one_add_one_eq_two, ENNReal.inv_mul_cancel (by norm_num) (by norm_num)]⟩
+  let μ : Measure (Fin N → Bool) := Measure.pi (fun _ : Fin N ↦ ν)
+  let rad : Bool → ℝ := fun b ↦ if b then 1 else -1
+  let p : ℕ → ℝ := fun _ ↦ 1 / 2
+  let lam : ℝ := 1; let dt : ℝ := 1; let σ₀ : ℝ := 3
+  let ε : ℝ := 3 / 4; let δ : ℝ := 1 / 2; let L_U : ℝ := 1; let C_net : ℝ := 1
+  let σ : ℕ → ℝ := fun k ↦ 3 * (k : ℝ)
+  let u : ℝ → ℝ → ℝ := fun x act ↦ -max (3 * (x - act)) (act - x)
+  let a : ℕ → ℝ → ℝ := fun _ h ↦ h
+  let X : ℕ → ℕ → (Fin N → Bool) → ℝ := fun j k ω ↦
+    if hj : j < N then (k : ℝ) * rad (ω ⟨j, hj⟩) else 0
+  let U : ℕ → ℝ → ℝ := fun k h ↦ h - 2 * (k : ℝ)
+  let M_ball : Set ℝ := Set.Icc (0 : ℝ) 1
+  let S : Finset ℝ := {1 / 4, 3 / 4}
+  have hM : M_ball.Nonempty := ⟨0, by simp [M_ball]⟩
+  have hS : S.Nonempty := ⟨1 / 4, by simp [S]⟩
+  have hp_nonneg : ∀ k ∈ Finset.Icc 1 K, 0 ≤ p k := fun _ _ ↦ by norm_num [p]
+  have hp_sum : ∑ k ∈ Finset.Icc 1 K, p k = 1 := by
+    have hIcc : Finset.Icc 1 2 = ({1, 2} : Finset ℕ) := by decide
+    simp only [K, hIcc]; norm_num [p]
+  have hLip : LipschitzWith (Real.toNNReal L_U) (normalizedAlignedUtility K p lam dt U) := by
+    have hL_eq : Real.toNNReal L_U = (1 : ℝ≥0) := by simp [L_U]
+    rw [hL_eq]
+    refine lipschitzWith_normalizedAlignedUtility_of_forall hp_nonneg hp_sum fun k _ ↦ ?_
+    refine LipschitzWith.of_dist_le_mul fun h₁ h₂ ↦ ?_
+    simp only [U, Real.dist_eq, NNReal.coe_one, one_mul]
+    rw [show (h₁ - 2 * (k : ℝ)) - (h₂ - 2 * (k : ℝ)) = h₁ - h₂ by ring]
+  have h_net : ∀ h ∈ M_ball, ∃ h' ∈ S, dist h h' ≤ ε / (3 * L_U) := by
+    intro h hh
+    rcases le_total h (1 / 2) with hle | hgt
+    · refine ⟨1 / 4, by simp [S], ?_⟩
+      rw [Real.dist_eq, abs_le]
+      constructor <;> linarith [hh.1, show ε / (3 * L_U) = 1 / 4 by norm_num [ε, L_U]]
+    · refine ⟨3 / 4, by simp [S], ?_⟩
+      rw [Real.dist_eq, abs_le]
+      constructor <;> linarith [hh.2, show ε / (3 * L_U) = 1 / 4 by norm_num [ε, L_U]]
+  have h_card : (S.card : ℝ) ≤ (C_net / (ε / (3 * L_U))) ^ d := by
+    have hSc : (S.card : ℝ) = 2 := by
+      have hne : (1 / 4 : ℝ) ≠ 3 / 4 := by norm_num
+      dsimp only [S]
+      rw [Finset.card_pair hne]
+      norm_num
+    rw [hSc]
+    norm_num [C_net, ε, L_U, d]
+  have hσ : ∀ k ∈ Finset.Icc 1 K, 0 ≤ σ k ∧ σ k ≤ σ₀ * Real.exp (lam * k * dt) := by
+    intro k hk
+    have hk_cases : k = 1 ∨ k = 2 := by rw [Finset.mem_Icc] at hk; omega
+    refine ⟨by positivity, ?_⟩
+    have hexp1 : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
+    rcases hk_cases with rfl | rfl
+    · simp only [σ, σ₀, lam, dt, Nat.cast_one, mul_one]; linarith
+    · have hexp2 : Real.exp 2 = Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add]; norm_num
+      simp only [σ, σ₀, lam, dt, Nat.cast_ofNat, mul_one, one_mul]; nlinarith
+  have h_subG : ∀ h ∈ S, ∀ j < N, ∀ k ∈ Finset.Icc 1 K,
+      HasSubgaussianMGF (fun ω ↦ u (X j k ω) (a k h) - U k h) ⟨σ k ^ 2, sq_nonneg _⟩ μ := by
+    intro h hh j hj k hk
+    have hk_cases : k = 1 ∨ k = 2 := by rw [Finset.mem_Icc] at hk; omega
+    have hh_cases : h = 1 / 4 ∨ h = 3 / 4 := by simpa [S] using hh
+    let jfin : Fin N := ⟨j, hj⟩
+    have hmeas_eval : Measurable (fun ω : Fin N → Bool ↦ ω jfin) := measurable_pi_apply jfin
+    have hm : AEMeasurable (fun ω ↦ u (X j k ω) (a k h)) μ := by
+      have hX_eq : (fun ω ↦ u (X j k ω) (a k h)) =
+          (fun b : Bool ↦ u ((k : ℝ) * rad b) (a k h)) ∘ (fun ω ↦ ω jfin) := by
+        ext ω; simp [X, hj, jfin]
+      exact hX_eq ▸ (Measurable.of_discrete.comp hmeas_eval).aemeasurable
+    have hb : ∀ᵐ ω ∂μ, u (X j k ω) (a k h) ∈ Set.Icc (-σ k) (σ k) := by
+      refine ae_of_all _ fun ω ↦ ?_
+      simp only [X, hj, ↓reduceDIte, Set.mem_Icc]
+      rcases hh_cases with rfl | rfl <;> rcases hk_cases with rfl | rfl <;> cases ω jfin <;>
+        simp [rad, a, u, σ] <;> norm_num
+    have hU_eq : U k h = ∫ ω, u (X j k ω) (a k h) ∂μ := by
+      let g : Bool → ℝ := fun b ↦ u ((k : ℝ) * rad b) (a k h)
+      have hcomp : (fun ω : Fin N → Bool ↦ u (X j k ω) (a k h)) = fun ω ↦ g (ω jfin) := by
+        ext ω; simp [g, X, hj, jfin]
+      have hmp := measurePreserving_eval (fun _ : Fin N ↦ ν) jfin
+      have hint_eq : ∫ ω, g (ω jfin) ∂μ = ∫ b, g b ∂ν := by
+        rw [← hmp.map_eq,
+          integral_map hmeas_eval.aemeasurable Measurable.of_discrete.aestronglyMeasurable]
+      have hdirac_int : ∫ b, g b ∂ν = (g true + g false) / 2 := by
+        have hfi : ∀ x : Bool, Integrable g (Measure.dirac x) := fun _ ↦
+          integrable_dirac eNorm_lt_top
+        simp only [ν, integral_smul_measure, integral_add_measure (hfi true) (hfi false),
+          integral_dirac, ENNReal.toReal_inv, ENNReal.toReal_ofNat, smul_eq_mul]; ring
+      rw [hcomp, hint_eq, hdirac_int]
+      rcases hh_cases with rfl | rfl <;> rcases hk_cases with rfl | rfl <;>
+        simp [g, rad, a, u, U] <;> norm_num
+    have h_hoeff := hasSubgaussianMGF_of_mem_Icc hm hb
+    have h1 : (fun ω ↦ u (X j k ω) (a k h) - U k h) =
+        (fun ω ↦ u (X j k ω) (a k h) - ∫ x, u (X j k x) (a k h) ∂μ) := by
+      ext ω; rw [hU_eq]
+    have h2 : (⟨σ k ^ 2, sq_nonneg _⟩ : ℝ≥0) = (‖σ k - -σ k‖₊ / (2 : ℝ≥0)) ^ 2 := by
+      apply NNReal.coe_injective; change σ k ^ 2 = (‖σ k - -σ k‖ / 2) ^ 2
+      rw [Real.norm_of_nonneg (by linarith [(hσ k hk).1])]; ring
+    rw [h1, h2]; exact h_hoeff
+  have h_indep : ∀ h ∈ S,
+      iIndepFun (fun (j : Fin N) ω ↦ normalizedSampleUtility K p lam dt u a X h j ω) μ := by
+    intro h _
+    have h_coord := iIndepFun_pi (μ := fun _ : Fin N ↦ ν) (X := fun _ ↦ id) fun _ ↦ aemeasurable_id
+    let ψ : Fin N → Bool → ℝ := fun _ b ↦ (horizonDiscountSum K p lam dt)⁻¹ *
+      ∑ k ∈ Finset.Icc 1 K, p k * Real.exp (-lam * k * dt) * u ((k : ℝ) * rad b) (a k h)
+    have h_eq : (fun (j : Fin N) ω ↦ normalizedSampleUtility K p lam dt u a X h j ω) =
+        fun j ↦ ψ j ∘ (fun ω ↦ ω j) := by ext j ω; simp [ψ, normalizedSampleUtility, X, j.isLt]
+    exact h_eq ▸ h_coord.comp ψ fun _ ↦ Measurable.of_discrete
+  have h_samples :
+      (72 * σ₀ ^ 2 * Real.exp (2 * lam * effectiveHorizon K p lam dt) / ε ^ 2) *
+        ((d : ℝ) * Real.log (3 * C_net * L_U / ε) + Real.log (2 / δ)) ≤ (N : ℝ) := by
+    have hKeff : effectiveHorizon K p lam dt ≤ 2 := by
+      simpa [K, lam, dt] using effectiveHorizon_le_mul_dt (p := p) (K := K) (lam := lam) (dt := dt)
+        (by norm_num) (by norm_num) hp_nonneg hp_sum
+    have hexp_half : Real.exp (1 / 2 : ℝ) < 2 := by
+      have h1 : (1 / 2 : ℝ) < Real.exp (-1 / 2) := by
+        linarith [Real.add_one_lt_exp (by norm_num : (-1 / 2 : ℝ) ≠ 0)]
+      have hmul : 1 = Real.exp (1 / 2) * Real.exp (-1 / 2) := by rw [← Real.exp_add]; norm_num
+      nlinarith [Real.exp_pos (1 / 2 : ℝ)]
+    have hexp1 : Real.exp (1 : ℝ) < 4 := by
+      have hadd : Real.exp (1 : ℝ) = Real.exp (1 / 2) * Real.exp (1 / 2) := by
+        rw [← Real.exp_add]; norm_num
+      nlinarith [Real.exp_pos (1 / 2 : ℝ)]
+    have hexp4 : Real.exp (4 : ℝ) < 256 := by
+      have h2 : Real.exp (2 : ℝ) = Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add]; norm_num
+      have h4 : Real.exp (4 : ℝ) = Real.exp 2 * Real.exp 2 := by rw [← Real.exp_add]; norm_num
+      have h2_lt : Real.exp (2 : ℝ) < 16 := by nlinarith [Real.exp_pos (1 : ℝ)]
+      nlinarith [Real.exp_pos (2 : ℝ)]
+    have hexp_bound : Real.exp (2 * lam * effectiveHorizon K p lam dt) ≤ 256 :=
+      (Real.exp_le_exp.mpr (by nlinarith)).trans hexp4.le
+    have hlog_bound :
+        (d : ℝ) * Real.log (3 * C_net * L_U / ε) + Real.log (2 / δ) < 4 := by
+      have h2_lt_e : (2 : ℝ) < Real.exp 1 := by
+        linarith [Real.add_one_lt_exp (by norm_num : (1 : ℝ) ≠ 0)]
+      have h16_lt_e4 : (16 : ℝ) < Real.exp 4 := by
+        have h2 : Real.exp (2 : ℝ) = Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add]; norm_num
+        have h4 : Real.exp (4 : ℝ) = Real.exp 2 * Real.exp 2 := by rw [← Real.exp_add]; norm_num
+        have h4_lt : (4 : ℝ) < Real.exp 2 := by nlinarith [Real.exp_pos (1 : ℝ)]
+        nlinarith [Real.exp_pos (2 : ℝ)]
+      have hlog16 : Real.log 16 < 4 :=
+        (Real.log_lt_log (by norm_num) h16_lt_e4).trans_eq (Real.log_exp 4)
+      have harg : 3 * C_net * L_U / ε = 4 := by norm_num [C_net, L_U, ε]
+      have hadd : (d : ℝ) * Real.log 4 + Real.log (2 / δ) = Real.log 16 := by
+        simp only [d, Nat.cast_one, one_mul]
+        rw [← Real.log_mul (by norm_num) (by norm_num [δ])]
+        norm_num [δ]
+      rw [harg, hadd]
+      exact hlog16
+    have hlog_pos : 0 ≤ (d : ℝ) * Real.log (3 * C_net * L_U / ε) + Real.log (2 / δ) := by
+      have harg : 3 * C_net * L_U / ε = 4 := by norm_num [C_net, L_U, ε]
+      rw [harg]
+      exact add_nonneg (mul_nonneg (Nat.cast_nonneg d) (Real.log_nonneg (by norm_num)))
+        (Real.log_nonneg (by norm_num [δ]))
+    have hA_le :
+        72 * σ₀ ^ 2 * Real.exp (2 * lam * effectiveHorizon K p lam dt) / ε ^ 2 ≤
+          1152 * 256 := by
+      have hsimp :
+          72 * σ₀ ^ 2 * Real.exp (2 * lam * effectiveHorizon K p lam dt) / ε ^ 2 =
+            1152 * Real.exp (2 * lam * effectiveHorizon K p lam dt) := by
+        simp [σ₀, ε]; ring
+      rw [hsimp]
+      linarith [hexp_bound]
+    have hprod_le := mul_le_mul_of_nonneg_right hA_le hlog_pos
+    nlinarith
+  have h_pac := horizonAlignedSelect_covering_net_pac hM hS (by omega : 1 ≤ N)
+    (by norm_num : lam ≠ 0) hp_nonneg hp_sum (by norm_num : 0 < ε) (by norm_num : 0 < δ)
+    (by norm_num : 0 < σ₀) (by norm_num : 0 < L_U) (by norm_num : 0 < C_net)
+    hLip h_net h_card hσ h_subG h_indep h_samples
+  exact ⟨N, K, d, Fin N → Bool, inferInstance, μ, p, lam, dt, σ₀, ε, δ, L_U, C_net, σ,
+    u, a, X, U, M_ball, S, hS, inferInstance, hM, by decide, by decide, by norm_num, by norm_num,
+    hp_nonneg, hp_sum, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num, hLip, h_net, h_card, hσ, h_subG, h_indep, h_samples, h_pac⟩
 
 end Papers.arxiv_2605_05218

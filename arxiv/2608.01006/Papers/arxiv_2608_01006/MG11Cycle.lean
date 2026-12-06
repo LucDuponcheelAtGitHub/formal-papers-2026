@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2608_01006.MG11Preemption
 public import Papers.arxiv_2608_01006.MG11Thinning
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -44,10 +45,10 @@ single-attempt moments, and cycle almost-sure bounds, under standard Lean axioms
 
 ## Source correspondence
 
-* Section II-B (`\label{mg11 analysis}`), Eq. (9) (`\label{age_disp_mg11}`) ->
+* Section II-B (`Age_Dispersion.tex:253-293`), Eq. (9) ->
   `map_mg11RawAttemptLaw_eq_mg11AttemptLaw`, `map_mg11RawCycleLaw_eq_mg11CycleLaw`,
   `measureReal_mg11Attempt_complete`, `integral_mg11AttemptDuration`
-* Section III, Theorem 1 (`\label{coro_2}`), Eqs. (18)–(19) (`\label{K_AoI_MG}`) ->
+* Section III, Theorem 1 (`Age_Dispersion.tex:462-473`), Eqs. (21)–(22) ->
   `integral_mg11AttemptDuration_sq`, `integral_mg11Attempt_completed_service`,
   `integral_mg11Attempt_preempted_time`
 
@@ -69,15 +70,18 @@ namespace Papers.arxiv_2608_01006
 
 /-- Sample space of a single service attempt $(S, E) \in \mathbb{R} \times \mathbb{R}$,
 consisting of a service requirement $S$ and an exponential preemption clock $E$. -/
+@[nolint defsWithUnderscore]
 abbrev MG11Attempt := ℝ × ℝ
 
 /-- Sample space of a single M/G/1/1 renewal cycle $(I, (S_m, E_m)_{m \ge 0})$,
 consisting of an idle duration $I$ followed by independent service attempts. -/
+@[nolint defsWithUnderscore]
 abbrev MG11Cycle := ℝ × (ℕ → MG11Attempt)
 
 /-- Joint distribution $\nu \otimes \mathrm{Exp}(\lambda\theta)$ of a single service attempt
 $(S, E)$ under service-time law $\nu$, arrival rate $\lambda$, and preemption probability
 $\theta$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11AttemptLaw (ν : Measure ℝ) (lam theta : ℝ) : Measure MG11Attempt :=
   ν.prod (expMeasure (lam * theta))
 
@@ -87,6 +91,7 @@ theorem mg11AttemptLaw_def (ν : Measure ℝ) (lam theta : ℝ) :
 
 /-- Product law on `ℕ → MG11Attempt` of an i.i.d. sequence of service attempts during a busy
 period. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11BusyLaw (ν : Measure ℝ) (lam theta : ℝ) : Measure (ℕ → MG11Attempt) :=
   Measure.infinitePi (fun _ ↦ mg11AttemptLaw ν lam theta)
 
@@ -96,6 +101,7 @@ theorem mg11BusyLaw_def (ν : Measure ℝ) (lam theta : ℝ) :
 
 /-- Joint probability measure $\mathrm{Exp}(\lambda) \otimes \mathrm{mg11BusyLaw}$ of a single
 M/G/1/1 renewal cycle $(I, (S_m, E_m)_{m \ge 0})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11CycleLaw (ν : Measure ℝ) (lam theta : ℝ) : Measure MG11Cycle :=
   (expMeasure lam).prod (mg11BusyLaw ν lam theta)
 
@@ -133,6 +139,7 @@ theorem isProbabilityMeasure_mg11CycleLaw (ν : Measure ℝ) [IsProbabilityMeasu
   rw [mg11CycleLaw_def]; infer_instance
 
 /-- Duration $\min(S, E)$ of a single service attempt $a = (S, E)$. -/
+@[nolint defsWithUnderscore]
 def mg11AttemptDuration (a : MG11Attempt) : ℝ := min a.1 a.2
 
 /-- Definitional expansion of `mg11AttemptDuration`. -/
@@ -141,6 +148,7 @@ theorem mg11AttemptDuration_def (a : MG11Attempt) :
 
 /-- Number of preempted attempts before the first completed attempt ($S_m \le E_m$) in a busy
 period sequence `seq : ℕ → MG11Attempt`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11PreemptionCount (seq : ℕ → MG11Attempt) : ℕ :=
   sInf {m : ℕ | (seq m).1 ≤ (seq m).2}
 
@@ -149,6 +157,7 @@ theorem mg11PreemptionCount_def (seq : ℕ → MG11Attempt) :
     mg11PreemptionCount seq = sInf {m : ℕ | (seq m).1 ≤ (seq m).2} := by rfl
 
 /-- Idle period $I$ of a renewal cycle `c : MG11Cycle`. -/
+@[nolint defsWithUnderscore]
 def mg11CycleIdle (c : MG11Cycle) : ℝ := c.1
 
 /-- Definitional expansion of `mg11CycleIdle`. -/
@@ -156,6 +165,7 @@ theorem mg11CycleIdle_def (c : MG11Cycle) : mg11CycleIdle c = c.1 := by rfl
 
 /-- Busy period duration $B = \sum_{m=0}^{K} \min(S_m, E_m)$ of a renewal cycle `c : MG11Cycle`,
 where $K = \mathrm{mg11PreemptionCount}(c.2)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11CycleBusy (c : MG11Cycle) : ℝ :=
   ∑ m ∈ Finset.range (mg11PreemptionCount c.2 + 1), mg11AttemptDuration (c.2 m)
 
@@ -165,6 +175,7 @@ theorem mg11CycleBusy_def (c : MG11Cycle) :
       ∑ m ∈ Finset.range (mg11PreemptionCount c.2 + 1), mg11AttemptDuration (c.2 m) := by rfl
 
 /-- System time $T = S_K$ of the delivered packet completing the renewal cycle `c : MG11Cycle`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11CycleSystemTime (c : MG11Cycle) : ℝ :=
   (c.2 (mg11PreemptionCount c.2)).1
 
@@ -173,6 +184,7 @@ theorem mg11CycleSystemTime_def (c : MG11Cycle) :
     mg11CycleSystemTime c = (c.2 (mg11PreemptionCount c.2)).1 := by rfl
 
 /-- Interdeparture time $Y = I + B$ of a renewal cycle `c : MG11Cycle`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11CycleInterdeparture (c : MG11Cycle) : ℝ :=
   mg11CycleIdle c + mg11CycleBusy c
 
@@ -226,6 +238,7 @@ private lemma map_prod_snd_eq {α β γ : Type*} [MeasurableSpace α] [Measurabl
 /-- Raw joint distribution $\nu \otimes \mathrm{mg11PreemptStreamLaw}(\lambda, \theta)$ of a
 service attempt pairing a service requirement $S$ with the unthinned marked Poisson arrival
 stream. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11RawAttemptLaw (ν : Measure ℝ) (lam theta : ℝ) :
     Measure (ℝ × (ℕ → ℝ × Bool)) :=
   ν.prod (mg11PreemptStreamLaw lam theta)
@@ -236,6 +249,7 @@ theorem mg11RawAttemptLaw_def (ν : Measure ℝ) (lam theta : ℝ) :
 
 /-- Thinning projection mapping a raw attempt $(S, u)$ to the effective attempt
 $(S, \mathrm{mg11ThinnedClock}(u))$. -/
+@[nolint defsWithUnderscore]
 def mg11ThinAttempt (x : ℝ × (ℕ → ℝ × Bool)) : MG11Attempt :=
   (x.1, mg11ThinnedClock x.2)
 
@@ -260,6 +274,7 @@ theorem map_mg11RawAttemptLaw_eq_mg11AttemptLaw (ν : Measure ℝ) [IsProbabilit
 
 /-- Product law on `ℕ → ℝ × (ℕ → ℝ × Bool)` of an i.i.d. sequence of raw marked-Poisson service
 attempts during a busy period. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11RawBusyLaw (ν : Measure ℝ) (lam theta : ℝ) :
     Measure (ℕ → ℝ × (ℕ → ℝ × Bool)) :=
   Measure.infinitePi (fun _ ↦ mg11RawAttemptLaw ν lam theta)
@@ -271,6 +286,7 @@ theorem mg11RawBusyLaw_def (ν : Measure ℝ) (lam theta : ℝ) :
 
 /-- Joint probability measure $\mathrm{Exp}(\lambda) \otimes \mathrm{mg11RawBusyLaw}$ of a single
 raw M/G/1/1 renewal cycle before thinning each attempt's marked Poisson preemption stream. -/
+@[nolint defsWithUnderscore]
 noncomputable def mg11RawCycleLaw (ν : Measure ℝ) (lam theta : ℝ) :
     Measure (ℝ × (ℕ → ℝ × (ℕ → ℝ × Bool))) :=
   (expMeasure lam).prod (mg11RawBusyLaw ν lam theta)
@@ -602,6 +618,7 @@ theorem integral_mg11Attempt_preempted_time (ν : Measure ℝ) [IsProbabilityMea
 
 /-- Event that attempt `n` is the first completed attempt ($S_n \le E_n$) and all preceding
 attempts $k < n$ are preempted ($E_k < S_k$). -/
+@[nolint defsWithUnderscore]
 def busyCompleteEvent (n : ℕ) : Set (ℕ → MG11Attempt) :=
   {seq | (seq n).1 ≤ (seq n).2 ∧ ∀ k < n, (seq k).2 < (seq k).1}
 

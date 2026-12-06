@@ -1,0 +1,26 @@
+✖ [5398/5402] Building Papers.arxiv_2605_25445.FreeUniformGroupTukey (4.7s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2605_25445/FreeUniformGroupTukey.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2605_25445/FreeUniformGroupTukey.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2605_25445/FreeUniformGroupTukey.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2605_25445/FreeUniformGroupTukey.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2605_25445/FreeUniformGroupTukey.setup.json --json
+error: Papers/arxiv_2605_25445/FreeUniformGroupTukey.lean:264:12: `ContinuousMap.coe_coe` has been deprecated: Use `ContinuousMap.coe_ofClass` instead
+
+Hint: Replace the deprecated name:
+  C̵o̵n̵t̵i̵n̵u̵o̵u̵s̵M̵a̵p̵.̵c̵o̵e̵_̵c̵o̵e̵C̲o̲n̲t̲i̲n̲u̲o̲u̲s̲M̲a̲p̲.̲c̲o̲e̲_̲o̲f̲C̲l̲a̲s̲s̲
+error: Papers/arxiv_2605_25445/FreeUniformGroupTukey.lean:264:12: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ⇑↑?f
+in the target expression
+  ⇑Multiplicative.toAdd ⁻¹' ↑W.elem ∈ 𝓝 (φ.toContinuousMap 1)
+
+X : Type u
+inst✝ : UniformSpace X
+F : Type u := FreeUniformTopologicalGroup X
+φ : FreeUniformTopologicalGroup X →ₜ* Multiplicative (FreeUniformAbelianTopologicalGroup X) :=
+  FreeUniformTopologicalGroup.toFreeUniformAbelian X
+img : Set (FreeUniformTopologicalGroup X) → Set (FreeUniformAbelianTopologicalGroup X) :=
+  fun V ↦ ⇑Multiplicative.toAdd '' ⇑φ '' V
+himg_open : ∀ V ∈ 𝓝 1, img V ∈ 𝓝 0
+W : (𝓝 0).RevInclusionPoset
+V : Set F := ⇑φ ⁻¹' ⇑Multiplicative.toAdd ⁻¹' ↑W.elem
+h1 : φ 1 = 1
+⊢ ⇑Multiplicative.toAdd ⁻¹' ↑W.elem ∈ 𝓝 (φ.toContinuousMap 1)
+Some required targets logged failures:
+- Papers.arxiv_2605_25445.FreeUniformGroupTukey
+error: build failed

@@ -17,7 +17,7 @@ import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.Ring
-import all Papers.arxiv_2601_11844.PrecodingScheme
+import Papers.arxiv_2601_11844.PrecodingScheme
 
 /-!
 # Canonical Pair Correspondence, Determinant Derivatives, and $\mathbb{F}_{241}$ Minor Inverses

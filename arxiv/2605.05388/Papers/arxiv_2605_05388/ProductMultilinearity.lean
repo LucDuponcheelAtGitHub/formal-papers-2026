@@ -52,7 +52,7 @@ distributed pairs*, Jnaneshwar Baslingker and Bálint Virág, `arXiv:2605.05388`
 ## Source correspondence
 
 * `Efron-Stein.tex`:
-  - Proof of `\label{thm: finite support}`, Part 2 (line 196, multilinearity of the inequality in
+  - Proof of Theorem 5, Part 2 (line 196, multilinearity of the inequality in
     each joint pair law): `Papers.arxiv_2605_05388.integral_pi_sum_smul`,
     `Papers.arxiv_2605_05388.exists_finset_measure_bridge`.
 
@@ -61,7 +61,7 @@ distributed pairs*, Jnaneshwar Baslingker and Bálint Virág, `arXiv:2605.05388`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_05388
 

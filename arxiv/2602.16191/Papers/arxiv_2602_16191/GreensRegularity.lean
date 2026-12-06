@@ -25,7 +25,7 @@ import TauCeti.Analysis.Calculus.IteratedDeriv.Within
 # Leibniz Differentiation and Riesz-Subspace Regularity for Green's Kernels
 
 Formalizes higher-order moving-boundary Leibniz differentiation, derivative norm bounds
-(`\eqref{Eq: 004}`--`\eqref{Eq: 006}`), and the $C^{2r+2}([0, 1])$ Riesz-subspace regularity
+((4)--(6)), and the $C^{2r+2}([0, 1])$ Riesz-subspace regularity
 bootstrap for Fredholm integral operators with Green's kernels.
 -/
 

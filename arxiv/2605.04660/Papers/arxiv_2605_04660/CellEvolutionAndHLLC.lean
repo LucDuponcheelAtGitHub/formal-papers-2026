@@ -80,7 +80,7 @@ multi-moment cell-centered Lagrangian scheme for hydrodynamics with an accurate 
   `pvNumericalRHS_line625_erratum_counterexample` exhibits the factor-of-`1 / 2` discrepancy.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -102,7 +102,7 @@ def viaVolRHS (L_edge : Fin 4 → ℝ) (n_edge v_tilde : Fin 4 → EuclideanSpac
 theorem viaVolRHS_def (L_edge : Fin 4 → ℝ) (n_edge v_tilde : Fin 4 → EuclideanSpace ℝ (Fin 2)) :
     viaVolRHS L_edge n_edge v_tilde =
       (1 / 2 : ℝ) * ∑ r : Fin 4, L_edge r * inner ℝ (v_tilde r + v_tilde (r + 1)) (n_edge r) :=
-  rfl
+  by rfl
 
 /-- Semi-discrete VIA momentum right-hand side (eq. 562). -/
 def viaMomRHS (L_edge : Fin 4 → ℝ) (n_edge : Fin 4 → EuclideanSpace ℝ (Fin 2))
@@ -111,7 +111,7 @@ def viaMomRHS (L_edge : Fin 4 → ℝ) (n_edge : Fin 4 → EuclideanSpace ℝ (F
 
 theorem viaMomRHS_def (L_edge : Fin 4 → ℝ) (n_edge : Fin 4 → EuclideanSpace ℝ (Fin 2))
     (P_L P_R : Fin 4 → ℝ) : viaMomRHS L_edge n_edge P_L P_R =
-      -(1 / 2 : ℝ) • ∑ r : Fin 4, (L_edge r * (P_L r + P_R r)) • n_edge r := rfl
+      -(1 / 2 : ℝ) • ∑ r : Fin 4, (L_edge r * (P_L r + P_R r)) • n_edge r := by rfl
 
 /-- Semi-discrete VIA total-energy right-hand side (eq. 567). -/
 def viaEnergyRHS (L_edge : Fin 4 → ℝ) (n_edge v_tilde : Fin 4 → EuclideanSpace ℝ (Fin 2))
@@ -122,7 +122,7 @@ def viaEnergyRHS (L_edge : Fin 4 → ℝ) (n_edge v_tilde : Fin 4 → EuclideanS
 theorem viaEnergyRHS_def (L_edge : Fin 4 → ℝ) (n_edge v_tilde : Fin 4 → EuclideanSpace ℝ (Fin 2))
     (P_L P_R : Fin 4 → ℝ) : viaEnergyRHS L_edge n_edge v_tilde P_L P_R =
       -(1 / 2 : ℝ) * ∑ r : Fin 4,
-        L_edge r * inner ℝ (P_L r • v_tilde r + P_R r • v_tilde (r + 1)) (n_edge r) := rfl
+        L_edge r * inner ℝ (P_L r • v_tilde r + P_R r • v_tilde (r + 1)) (n_edge r) := by rfl
 
 /-- Compatibility of `viaVolRHS` with `IsoparametricMCV.hasDerivAt_signedArea` (eq. 598,
 line 600). -/
@@ -174,7 +174,7 @@ def pvLinearRHS (γ : ℝ) (U : Fin 4 → ℝ) (v_tilde : EuclideanSpace ℝ (Fi
 theorem pvLinearRHS_def (γ : ℝ) (U : Fin 4 → ℝ) (v_tilde : EuclideanSpace ℝ (Fin 2))
     (ux uy : Fin 4 → ℝ) : pvLinearRHS γ U v_tilde ux uy =
       -(eulerMovingFluxJacobian γ U (EuclideanSpace.single 0 1) v_tilde *ᵥ ux +
-        eulerMovingFluxJacobian γ U (EuclideanSpace.single 1 1) v_tilde *ᵥ uy) := rfl
+        eulerMovingFluxJacobian γ U (EuclideanSpace.single 1 1) v_tilde *ᵥ uy) := by rfl
 
 /-- Local Lax–Friedrichs semi-discrete PV evolution right-hand side (repaired eq. 625). -/
 def pvNumericalRHS (γ : ℝ) (U : Fin 4 → ℝ) (v_tilde : EuclideanSpace ℝ (Fin 2))
@@ -190,7 +190,7 @@ theorem pvNumericalRHS_def (γ : ℝ) (U : Fin 4 → ℝ) (v_tilde : EuclideanSp
       -((eulerMovingFluxJacobian γ U (EuclideanSpace.single 0 1) v_tilde *ᵥ ux -
           (1 / 2 : ℝ) • (sA • (uxR - uxL))) +
         (eulerMovingFluxJacobian γ U (EuclideanSpace.single 1 1) v_tilde *ᵥ uy -
-          (1 / 2 : ℝ) • (sB • (uyR - uyL)))) := rfl
+          (1 / 2 : ℝ) • (sB • (uyR - uyL)))) := by rfl
 
 /-- For smooth one-sided derivatives (`uxL = uxR`, `uyL = uyR`), `pvNumericalRHS` collapses to
 `pvLinearRHS`. -/
@@ -259,7 +259,7 @@ def mcvMidpointVal {E : Type*} [AddCommGroup E] [Module ℝ E]
 theorem mcvMidpointVal_def {E : Type*} [AddCommGroup E] [Module ℝ E]
     (U_c U_xi U_eta U_xi2 U_eta2 : E) (r : Fin 4) : mcvMidpointVal U_c U_xi U_eta U_xi2 U_eta2 r =
       ![U_c - U_eta + (1 / 2 : ℝ) • U_eta2, U_c + U_xi + (1 / 2 : ℝ) • U_xi2,
-        U_c + U_eta + (1 / 2 : ℝ) • U_eta2, U_c - U_xi + (1 / 2 : ℝ) • U_xi2] r := rfl
+        U_c + U_eta + (1 / 2 : ℝ) • U_eta2, U_c - U_xi + (1 / 2 : ℝ) • U_xi2] r := by rfl
 
 /-- Evaluation of `IsoparametricMCV.mcvReconstruct` at each reference edge midpoint
 `(1 / 2) • (refVertex r + refVertex (r + 1))` equals `mcvMidpointVal` (eq. 639). -/
@@ -307,31 +307,31 @@ section HLLC1D
 /-- 1D normal-tangent conservative Euler state `(ρ, ρ u, ρ v, ρ E)` (lines 656–657). -/
 def hllc1DState (ρ u v E : ℝ) : Fin 4 → ℝ := ![ρ, ρ * u, ρ * v, ρ * E]
 
-theorem hllc1DState_def (ρ u v E : ℝ) : hllc1DState ρ u v E = ![ρ, ρ * u, ρ * v, ρ * E] := rfl
-@[simp, grind =] theorem hllc1DState_zero (ρ u v E : ℝ) : hllc1DState ρ u v E 0 = ρ := rfl
-@[simp, grind =] theorem hllc1DState_one (ρ u v E : ℝ) : hllc1DState ρ u v E 1 = ρ * u := rfl
-@[simp, grind =] theorem hllc1DState_two (ρ u v E : ℝ) : hllc1DState ρ u v E 2 = ρ * v := rfl
-@[simp, grind =] theorem hllc1DState_three (ρ u v E : ℝ) : hllc1DState ρ u v E 3 = ρ * E := rfl
+theorem hllc1DState_def (ρ u v E : ℝ) : hllc1DState ρ u v E = ![ρ, ρ * u, ρ * v, ρ * E] := by rfl
+@[simp, grind =] theorem hllc1DState_zero (ρ u v E : ℝ) : hllc1DState ρ u v E 0 = ρ := by rfl
+@[simp, grind =] theorem hllc1DState_one (ρ u v E : ℝ) : hllc1DState ρ u v E 1 = ρ * u := by rfl
+@[simp, grind =] theorem hllc1DState_two (ρ u v E : ℝ) : hllc1DState ρ u v E 2 = ρ * v := by rfl
+@[simp, grind =] theorem hllc1DState_three (ρ u v E : ℝ) : hllc1DState ρ u v E 3 = ρ * E := by rfl
 
 /-- 1D normal-tangent physical Euler flux `(ρ u, ρ u² + P, ρ u v, (ρ E + P) u)`. -/
 def hllc1DFlux (ρ u v E P : ℝ) : Fin 4 → ℝ := ![ρ * u, ρ * u ^ 2 + P, ρ * u * v, (ρ * E + P) * u]
 
 theorem hllc1DFlux_def (ρ u v E P : ℝ) :
-    hllc1DFlux ρ u v E P = ![ρ * u, ρ * u ^ 2 + P, ρ * u * v, (ρ * E + P) * u] := rfl
-@[simp, grind =] theorem hllc1DFlux_zero (ρ u v E P : ℝ) : hllc1DFlux ρ u v E P 0 = ρ * u := rfl
+    hllc1DFlux ρ u v E P = ![ρ * u, ρ * u ^ 2 + P, ρ * u * v, (ρ * E + P) * u] := by rfl
+@[simp, grind =] theorem hllc1DFlux_zero (ρ u v E P : ℝ) : hllc1DFlux ρ u v E P 0 = ρ * u := by rfl
 @[simp, grind =] theorem hllc1DFlux_one (ρ u v E P : ℝ) :
-    hllc1DFlux ρ u v E P 1 = ρ * u ^ 2 + P := rfl
+    hllc1DFlux ρ u v E P 1 = ρ * u ^ 2 + P := by rfl
 @[simp, grind =] theorem hllc1DFlux_two (ρ u v E P : ℝ) :
-    hllc1DFlux ρ u v E P 2 = ρ * u * v := rfl
+    hllc1DFlux ρ u v E P 2 = ρ * u * v := by rfl
 @[simp, grind =] theorem hllc1DFlux_three (ρ u v E P : ℝ) :
-    hllc1DFlux ρ u v E P 3 = (ρ * E + P) * u := rfl
+    hllc1DFlux ρ u v E P 3 = (ρ * E + P) * u := by rfl
 
 /-- Acoustic contact velocity `\tilde{u}` (eq. 693). -/
 def hllcAcousticStarVel (αL αR uL uR PL PR : ℝ) : ℝ :=
   (αL * uL + αR * uR + PL - PR) / (αL + αR)
 
 theorem hllcAcousticStarVel_def (αL αR uL uR PL PR : ℝ) :
-    hllcAcousticStarVel αL αR uL uR PL PR = (αL * uL + αR * uR + PL - PR) / (αL + αR) := rfl
+    hllcAcousticStarVel αL αR uL uR PL PR = (αL * uL + αR * uR + PL - PR) / (αL + αR) := by rfl
 
 /-- Acoustic contact pressure `\tilde{P}` (eq. 694). -/
 def hllcAcousticStarPres (αL αR uL uR PL PR : ℝ) : ℝ :=
@@ -339,7 +339,7 @@ def hllcAcousticStarPres (αL αR uL uR PL PR : ℝ) : ℝ :=
 
 theorem hllcAcousticStarPres_def (αL αR uL uR PL PR : ℝ) :
     hllcAcousticStarPres αL αR uL uR PL PR =
-      PL - αL * (hllcAcousticStarVel αL αR uL uR PL PR - uL) := rfl
+      PL - αL * (hllcAcousticStarVel αL αR uL uR PL PR - uL) := by rfl
 
 /-- Right-state pressure equivalence `\tilde{P} = P_R + α_R (\tilde{u} - u_R)` when
 `α_L + α_R ≠ 0`. -/
@@ -352,26 +352,26 @@ theorem hllcAcousticStarPres_eq_right {αL αR : ℝ} (hα : αL + αR ≠ 0) (u
 def hllc1DStarDensityLeft (ρL αL uL uStar : ℝ) : ℝ := (ρL * αL) / (ρL * (uStar - uL) + αL)
 
 theorem hllc1DStarDensityLeft_def (ρL αL uL uStar : ℝ) :
-    hllc1DStarDensityLeft ρL αL uL uStar = (ρL * αL) / (ρL * (uStar - uL) + αL) := rfl
+    hllc1DStarDensityLeft ρL αL uL uStar = (ρL * αL) / (ρL * (uStar - uL) + αL) := by rfl
 
 /-- Right star-region density `\tilde{ρ}_R` from mass Rankine–Hugoniot jump (eqs. 680, 712). -/
 def hllc1DStarDensityRight (ρR αR uR uStar : ℝ) : ℝ := (ρR * αR) / (ρR * (uR - uStar) + αR)
 
 theorem hllc1DStarDensityRight_def (ρR αR uR uStar : ℝ) :
-    hllc1DStarDensityRight ρR αR uR uStar = (ρR * αR) / (ρR * (uR - uStar) + αR) := rfl
+    hllc1DStarDensityRight ρR αR uR uStar = (ρR * αR) / (ρR * (uR - uStar) + αR) := by rfl
 
 /-- Left star-region total energy `\tilde{E}_L = E_L + (P_L u_L - \tilde{P}\tilde{u}) / α_L`. -/
 def hllc1DStarEnergyLeft (EL PL uL αL pStar uStar : ℝ) : ℝ := EL + (PL * uL - pStar * uStar) / αL
 
 theorem hllc1DStarEnergyLeft_def (EL PL uL αL pStar uStar : ℝ) :
-    hllc1DStarEnergyLeft EL PL uL αL pStar uStar = EL + (PL * uL - pStar * uStar) / αL := rfl
+    hllc1DStarEnergyLeft EL PL uL αL pStar uStar = EL + (PL * uL - pStar * uStar) / αL := by rfl
 
 /-- Right star-region total energy `\tilde{E}_R = E_R + (\tilde{P}\tilde{u} - P_R u_R) / α_R`.
 -/
 def hllc1DStarEnergyRight (ER PR uR αR pStar uStar : ℝ) : ℝ := ER + (pStar * uStar - PR * uR) / αR
 
 theorem hllc1DStarEnergyRight_def (ER PR uR αR pStar uStar : ℝ) :
-    hllc1DStarEnergyRight ER PR uR αR pStar uStar = ER + (pStar * uStar - PR * uR) / αR := rfl
+    hllc1DStarEnergyRight ER PR uR αR pStar uStar = ER + (pStar * uStar - PR * uR) / αR := by rfl
 
 /-- Star-region HLLC numerical flux `\tilde{F}_K = \tilde{u}\tilde{U}_K + (0, \tilde{P}, 0,
 \tilde{u}\tilde{P})^\top` (eq. 674). -/
@@ -380,7 +380,7 @@ def hllc1DStarFlux (ρStar uStar vK EStar PStar : ℝ) : Fin 4 → ℝ :=
 
 theorem hllc1DStarFlux_def (ρStar uStar vK EStar PStar : ℝ) :
     hllc1DStarFlux ρStar uStar vK EStar PStar =
-      uStar • hllc1DState ρStar uStar vK EStar + ![0, PStar, 0, uStar * PStar] := rfl
+      uStar • hllc1DState ρStar uStar vK EStar + ![0, PStar, 0, uStar * PStar] := by rfl
 @[simp, grind =] theorem hllc1DStarFlux_zero (ρStar uStar vK EStar PStar : ℝ) :
     hllc1DStarFlux ρStar uStar vK EStar PStar 0 = uStar * ρStar := by simp [hllc1DStarFlux_def]
 @[simp, grind =] theorem hllc1DStarFlux_one (ρStar uStar vK EStar PStar : ℝ) :
@@ -429,7 +429,7 @@ theorem hllc1DRiemannSol_def (ρL uL vL EL PL αL ρR uR vR ER PR αR : ℝ) (ξ
         (hllc1DState rhoStarL uStar vL eStarL, hllc1DStarFlux rhoStarL uStar vL eStarL pStar)
       else if ξ ≤ sR then
         (hllc1DState rhoStarR uStar vR eStarR, hllc1DStarFlux rhoStarR uStar vR eStarR pStar)
-      else (hllc1DState ρR uR vR ER, hllc1DFlux ρR uR vR ER PR) := rfl
+      else (hllc1DState ρR uR vR ER, hllc1DFlux ρR uR vR ER PR) := by rfl
 
 /-- Full 4-component left Rankine–Hugoniot jump identity `F_L - \tilde{F}_L = S_L (U_L -
 \tilde{U}_L)` for `S_L = u_L - α_L / ρ_L` (eq. 680). -/
@@ -443,11 +443,11 @@ theorem hllc1DFlux_rankineHugoniot_left {ρL uL vL EL PL αL uR PR αR : ℝ}
     hllc1DFlux ρL uL vL EL PL - hllc1DStarFlux rhoStarL uStar vL eStarL pStar =
       (uL - αL / ρL) • (hllc1DState ρL uL vL EL - hllc1DState rhoStarL uStar vL eStarL) := by
   intro uStar pStar rhoStarL eStarL
-  have hpL : pStar = PL - αL * (uStar - uL) := rfl
+  have hpL : pStar = PL - αL * (uStar - uL) := hllcAcousticStarPres_def αL αR uL uR PL PR
   have hmassL : rhoStarL * (ρL * (uStar - uL) + αL) = ρL * αL := by
-    dsimp [rhoStarL, hllc1DStarDensityLeft_def]; rw [div_mul_cancel₀ _ hdenL]
+    dsimp [rhoStarL]; rw [hllc1DStarDensityLeft_def, div_mul_cancel₀ _ hdenL]
   have heL_mul : αL * (eStarL - EL) = PL * uL - pStar * uStar := by
-    dsimp [eStarL, hllc1DStarEnergyLeft_def]; field_simp [hαL]; ring
+    dsimp [eStarL]; rw [hllc1DStarEnergyLeft_def]; field_simp [hαL]; ring
   have hdivL : ρL * (uL - αL / ρL) = ρL * uL - αL := by field_simp [hρL]
   ext i; fin_cases i
   · simp only [Fin.reduceFinMk, Fin.isValue, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
@@ -489,9 +489,9 @@ theorem hllc1DFlux_rankineHugoniot_right {uL PL αL ρR uR vR ER PR αR : ℝ}
   intro uStar pStar rhoStarR eStarR
   have hpR : pStar = PR + αR * (uStar - uR) := hllcAcousticStarPres_eq_right hα uL uR PL PR
   have hmassR : rhoStarR * (ρR * (uR - uStar) + αR) = ρR * αR := by
-    dsimp [rhoStarR, hllc1DStarDensityRight_def]; rw [div_mul_cancel₀ _ hdenR]
+    dsimp [rhoStarR]; rw [hllc1DStarDensityRight_def, div_mul_cancel₀ _ hdenR]
   have heR_mul : αR * (eStarR - ER) = pStar * uStar - PR * uR := by
-    dsimp [eStarR, hllc1DStarEnergyRight_def]; field_simp [hαR]; ring
+    dsimp [eStarR]; rw [hllc1DStarEnergyRight_def]; field_simp [hαR]; ring
   have hdivR : ρR * (uR + αR / ρR) = ρR * uR + αR := by field_simp [hρR]
   ext i; fin_cases i
   · simp only [Fin.reduceFinMk, Fin.isValue, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zbigniew Jelonek, "On mappings with
-   Jacobian one", arXiv:2607.20597, https://arxiv.org/abs/2607.20597. Original paper copyright
+   Jacobian one", arXiv:2607.20597v2, https://arxiv.org/abs/2607.20597. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,9 +47,11 @@ with concrete intended-domain witnesses.
   irreducible-component point selection outside all other components of `XVar n d`, containment of
   `slOrbit F` in that component, and the dimension lower bound `n ^ 2 - 1 ≤ dim Y`.
 - `Papers.arxiv_2607_20597.XVar_subset_AVar_iff_jacobianConjectureBound`,
+  `Papers.arxiv_2607_20597.not_XVar_subset_AVar_of_not_jacobianConjectureBound_three_seven`,
   `Papers.arxiv_2607_20597.not_XVar_subset_AVar_of_not_jacobianConjectureBound_three_six`:
   equivalence between `XVar n d ⊆ AVar n d` and `MvPolynomial.JacobianConjectureBound ℂ n d`, and
-  dimension/degree stabilization from `(3, 6)` to `(n, d)` for `3 ≤ n` and `6 ≤ d`.
+  dimension/degree stabilization from `(3, 7)` to `(n, d)` for `3 ≤ n` and `7 ≤ d` (plus the
+  preserved `(3, 6)` specialization).
 - `Papers.arxiv_2607_20597.nonempty_irreducibleComponents_XVar`,
   `Papers.arxiv_2607_20597.XVar_one_eq_AVar_one`,
   `Papers.arxiv_2607_20597.isIrreducible_affineZariski_XVar_one`,
@@ -58,8 +60,8 @@ with concrete intended-domain witnesses.
 
 ## Source correspondence
 
-- Zbigniew Jelonek, *On mappings with Jacobian one*, `arXiv:2607.20597`
-  (`jacobian-copy.tex`, Theorem & Corollary, lines 107–120):
+- Zbigniew Jelonek, *On mappings with Jacobian one*, `arXiv:2607.20597v2`
+  (`jacobian-copy.tex`, Theorem 2.2 & Corollary 2.3, lines 120–133):
   - Right `SL_n(ℂ)`-orbit `F ∘ 𝓛`, Zariski irreducibility, and `dim (F ∘ 𝓛) = n ^ 2 - 1`
     (`slOrbit`, `slOrbit_subset_XVar`, `slOrbitHomeomorph`, `isIrreducible_affineZariski_slOrbit`,
     `topologicalKrullDim_slOrbit`).
@@ -67,9 +69,9 @@ with concrete intended-domain witnesses.
     `F ∘ 𝓛 ⊆ Y`, and `dim Y ≥ n ^ 2 - 1` (`exists_mem_not_mem_other_component`,
     `slOrbit_subset_component_of_not_mem_other`,
     `le_topologicalKrullDim_of_mem_irreducibleComponents_XVar`).
-  - Stabilization of counterexamples from `(3, 6)` to `(n, d)` for `n ≥ 3, d ≥ 6`
+  - Stabilization of counterexamples from `(3, 7)` to `(n, d)` for `n ≥ 3, d ≥ 7`
     (`XVar_subset_AVar_iff_jacobianConjectureBound`,
-    `not_XVar_subset_AVar_of_not_jacobianConjectureBound_three_six`).
+    `not_XVar_subset_AVar_of_not_jacobianConjectureBound_three_seven`).
 
 ## Formalization Notes
 
@@ -86,6 +88,7 @@ open Set TopologicalSpace Topology
 
 /-- The right `SL_n(ℂ)`-orbit `F ∘ 𝓛 = {F ∘ M | det M = 1}` of `F : OmegaSpace n d` inside
 `OmegaSpace n d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def slOrbit {n d : ℕ} (F : OmegaSpace n d) : Set (OmegaSpace n d) :=
   compLinearOmega F '' AlgebraicGeometry.specialLinearSet ℂ n
 
@@ -128,6 +131,7 @@ private lemma compLinearRetract_mem_specialLinearSet {n d : ℕ} {F G : OmegaSpa
 between `AlgebraicGeometry.specialLinearSet ℂ n` and `slOrbit F` in their respective classical
 affine Zariski subspace topologies, with polynomial inverse given by `compLinearRetractCoordPoly F`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def slOrbitHomeomorph {n d : ℕ} {F : OmegaSpace n d} (hF : F ∈ XVar n d) :
     @Homeomorph {M // M ∈ AlgebraicGeometry.specialLinearSet ℂ n} {G // G ∈ slOrbit F}
       (@instTopologicalSpaceSubtype _ _
@@ -327,8 +331,17 @@ theorem XVar_subset_AVar_iff_jacobianConjectureBound (n d : ℕ) :
   · exact mem_AVar_iff.mpr
       ⟨mem_XVar_iff.mp hF, h (polyOf F) (totalDegree_polyOf_le F) (mem_XVar_iff.mp hF)⟩
 
+/-- If `MvPolynomial.JacobianConjectureBound ℂ 3 7` fails, then `XVar n d ⊆ AVar n d` fails for
+every `n ≥ 3` and `d ≥ 7`. -/
+theorem not_XVar_subset_AVar_of_not_jacobianConjectureBound_three_seven {n d : ℕ}
+    (hn : 3 ≤ n) (hd : 7 ≤ d) (h_cjc : ¬ MvPolynomial.JacobianConjectureBound ℂ 3 7) :
+    ¬ (XVar n d ⊆ AVar n d) := by
+  rw [XVar_subset_AVar_iff_jacobianConjectureBound]
+  exact MvPolynomial.not_jacobianConjectureBound_mono hn (by decide) hd h_cjc
+
 /-- If `MvPolynomial.JacobianConjectureBound ℂ 3 6` fails, then `XVar n d ⊆ AVar n d` fails for
-every `n ≥ 3` and `d ≥ 6`. -/
+every `n ≥ 3` and `d ≥ 6` (preserved `(3, 6)` specialization alongside the `arXiv:2607.20597v2`
+`(3, 7)` bound). -/
 theorem not_XVar_subset_AVar_of_not_jacobianConjectureBound_three_six {n d : ℕ}
     (hn : 3 ≤ n) (hd : 6 ≤ d) (h_cjc : ¬ MvPolynomial.JacobianConjectureBound ℂ 3 6) :
     ¬ (XVar n d ⊆ AVar n d) := by

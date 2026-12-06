@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wai-Keong Mok, Tobias Haug, Wen Wei Ho,
    John Preskill, "Nature is stingy: Universality of Scrooge ensembles in quantum many-body
-   systems", arXiv:2601.00266 (v1), https://arxiv.org/abs/2601.00266, DOI:
+   systems", arXiv:2601.00266 (v3), https://arxiv.org/abs/2601.00266, DOI:
    https://doi.org/10.1103/tb52-jxmx. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,8 +24,8 @@ import TauCeti.Probability.Distributions.Beta.Basic
 /-!
 # Additive and Relative Scrooge Approximation Lemma
 
-Formalization of `arXiv:2601.00266v1` (`main_v7.tex`, Sec. II.C `lemma:scrooge_approx` and
-App. B `lemma:app_scrooge_approx`, lines 409–412 and 1313–1413): additive trace-norm bounds
+Formalization of `arXiv:2601.00266v3` (`main_v8.tex`, Sec. II.C `lemma:scrooge_approx` and
+App. B `lemma:app_scrooge_approx`, lines 404–407 and 1308–1408): additive trace-norm bounds
 and relative operator-order bounds comparing the normalized Scrooge `k`-th moment operator
 `scroogeMoment σ k` against its unnormalized proxy `unnormalizedScroogeMoment σ k`, together
 with the reusable weighted Haar `k`-th moment operator `weightedHaarMoment σ k p` and a concrete
@@ -239,7 +239,7 @@ private lemma integrable_unnormalized_entry (σ : Matrix d d ℂ) (k : ℕ) (I J
   exact continuous_finsetProd _ fun r _ ↦ (hcont_v (I r)).mul (continuous_star.comp (hcont_v (J r)))
 
 /-- Integral trace-norm bound `‖ρ_Scrooge^{(k)}(σ) - ρ̃_Scrooge^{(k)}(σ)‖₁ ≤ E[|X - X^k|]`
-for any density matrix `σ` and moment `k` (`arXiv:2601.00266v1`, App. B, Eq. (1343)). -/
+for any density matrix `σ` and moment `k` (`arXiv:2601.00266v3`, App. B, Eq. (1343)). -/
 theorem traceNorm_scroogeMoment_sub_unnormalized_le_integral {σ : Matrix d d ℂ}
     (hσ : σ.IsDensityMatrix) (k : ℕ) :
     traceNorm (scroogeMoment σ k - unnormalizedScroogeMoment σ k) ≤
@@ -287,7 +287,7 @@ private lemma one_sub_mul_sum_Ico (x : ℝ) {k : ℕ} (hk : 1 ≤ k) :
   | base => simp
   | succ k hk ih => rw [Finset.sum_Ico_succ_top hk, mul_add, ih]; ring
 
-/-- Sharp additive Scrooge approximation bound (`arXiv:2601.00266v1`, App. B, Eq. (1369)):
+/-- Sharp additive Scrooge approximation bound (`arXiv:2601.00266v3`, App. B, Eq. (1369)):
 vanishes identically at `k = 1` and for the maximally mixed state `σ = I / D`. -/
 theorem traceNorm_scroogeMoment_sub_unnormalized_sharp {σ : Matrix d d ℂ}
     (hσ : σ.IsDensityMatrix) {k : ℕ} (hk : 1 ≤ k)
@@ -368,7 +368,7 @@ theorem traceNorm_scroogeMoment_sub_unnormalized_sharp {σ : Matrix d d ℂ}
           Real.sqrt (1 + 2 * (Nat.choose (2 * (k - 1)) 2 : ℝ) * hsNorm σ ^ 2) := by
         rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (Nat.cast_nonneg _)]; ring
 
-/-- Additive `O(k ‖σ‖₂)` Scrooge approximation (`arXiv:2601.00266v1`, App. B, Eq. (1317)):
+/-- Additive `O(k ‖σ‖₂)` Scrooge approximation (`arXiv:2601.00266v3`, App. B, Eq. (1317)):
 under `4 k² ‖σ‖₂ ≤ 1`, `‖ρ_Scrooge^{(k)}(σ) - ρ̃_Scrooge^{(k)}(σ)‖₁ ≤ 2 k ‖σ‖₂`. -/
 theorem traceNorm_scroogeMoment_sub_unnormalized_le {σ : Matrix d d ℂ} (hσ : σ.IsDensityMatrix)
     {k : ℕ} (hsmall : 4 * (k : ℝ) ^ 2 * hsNorm σ ≤ 1) :
@@ -421,7 +421,7 @@ theorem traceNorm_scroogeMoment_sub_unnormalized_le {σ : Matrix d d ℂ} (hσ :
       _ = 2 * (k : ℝ) * hsNorm σ := by ring
 
 /-- Additive Scrooge `k`-design guarantee for the unnormalized Scrooge moment
-(`arXiv:2601.00266v1`, Sec. II.C `lemma:scrooge_approx` and App. B `lemma:app_scrooge_approx`). -/
+(`arXiv:2601.00266v3`, Sec. II.C `lemma:scrooge_approx` and App. B `lemma:app_scrooge_approx`). -/
 theorem isAdditiveScroogeDesign_unnormalizedScroogeMoment {σ : Matrix d d ℂ}
     (hσ : σ.IsDensityMatrix) {k : ℕ} (hsmall : 4 * (k : ℝ) ^ 2 * hsNorm σ ≤ 1) :
     IsAdditiveScroogeDesign (unnormalizedScroogeMoment σ k) (scroogeMoment σ k)
@@ -592,7 +592,7 @@ theorem integrable_weightedHaarMoment_entry [DecidableEq d] {σ : Matrix d d ℂ
     (zpow_nonneg (scroogeWeight_nonneg hσ.posSemidef _) _)
 
 /-- Exact conjugation identity expressing `scroogeMoment σ k` from `weightedHaarMoment σ k (k - 1)`
-(`arXiv:2601.00266v1`, App. B, lines 1375–1379). -/
+(`arXiv:2601.00266v3`, App. B, lines 1375–1379). -/
 theorem scroogeMoment_eq_conj_weightedHaarMoment [DecidableEq d] {σ : Matrix d d ℂ}
     (hσ : σ.IsDensityMatrix) {k : ℕ} (hk : 1 ≤ k) (hkm : k - 1 < Nat.floor ‖σ‖⁻¹) :
     scroogeMoment σ k =
@@ -689,7 +689,7 @@ theorem symSubspaceDim_pow_four_le (D k : ℕ) :
   exact_mod_cast hnat
 
 /-- Quadratic deviation bound `E[(1 - X^p)^2] ≤ 5 p² ‖σ‖₂²` for `2 C(2p, 2) ‖σ‖₂ ≤ 1`
-(`arXiv:2601.00266v1`, App. B, Eq. (1406)). -/
+(`arXiv:2601.00266v3`, App. B, Eq. (1406)). -/
 theorem integral_one_sub_scroogeWeight_pow_sq_le [DecidableEq d] {σ : Matrix d d ℂ}
     (hσ : σ.IsDensityMatrix) (p : ℕ)
     (hsmall : 2 * (Nat.choose (2 * p) 2 : ℝ) * hsNorm σ ≤ 1) :
@@ -1079,7 +1079,7 @@ private lemma posSemidef_of_re_dotProduct_nonneg {n : Type*} [Fintype n] {M : Ma
   have him := congrArg Complex.im hst
   simp only [Complex.star_def, Complex.conj_im] at him; linarith
 
-/-- **Relative-error weighted Haar moment approximation** (`arXiv:2601.00266v1`, App. B,
+/-- **Relative-error weighted Haar moment approximation** (`arXiv:2601.00266v3`, App. B,
 lines 1379–1412): for any density matrix `σ` and `k, p : ℕ` with `20 p² ‖σ‖₂ ≤ 1`,
 `weightedHaarMoment σ k p` approximates `Matrix.haarStateMoment d k` to relative error
 `3 · 4^k · p · ‖σ‖₂`. -/
@@ -1183,7 +1183,7 @@ end WeightedHaarMoment
 section RelativeScroogeApprox
 
 /-- Relative-error Scrooge approximation comparing `scroogeMoment σ k` to
-`unnormalizedScroogeMoment σ k` (`arXiv:2601.00266v1`, App. B, Eq. (1321)). -/
+`unnormalizedScroogeMoment σ k` (`arXiv:2601.00266v3`, App. B, Eq. (1321)). -/
 theorem isRelativeOperatorApprox_scroogeMoment_unnormalized {d : Type*} [Fintype d] [DecidableEq d]
     {σ : Matrix d d ℂ} (hσ : σ.IsDensityMatrix) {k : ℕ} (hk : 1 ≤ k)
     (hsmall : 20 * ((k - 1 : ℕ) : ℝ) ^ 2 * hsNorm σ ≤ 1) :
@@ -1232,7 +1232,7 @@ theorem isRelativeOperatorApprox_symm_of_le_half {m : Type*} {A B : Matrix m m �
       (hB.smul (Complex.nonneg_iff.mpr ⟨by rw [Complex.ofReal_re]; nlinarith, rfl⟩))
 
 /-- Relative Scrooge `k`-design guarantee for the unnormalized Scrooge moment
-(`arXiv:2601.00266v1`, Sec. II.C `lemma:scrooge_approx` and App. B `lemma:app_scrooge_approx`). -/
+(`arXiv:2601.00266v3`, Sec. II.C `lemma:scrooge_approx` and App. B `lemma:app_scrooge_approx`). -/
 theorem isRelativeScroogeDesign_unnormalizedScroogeMoment {d : Type*} [Fintype d] [DecidableEq d]
     {σ : Matrix d d ℂ} (hσ : σ.IsDensityMatrix) {k : ℕ} (hk : 1 ≤ k)
     (hsmall : 6 * (4 : ℝ) ^ k * ((k - 1 : ℕ) : ℝ) * hsNorm σ ≤ 1) :

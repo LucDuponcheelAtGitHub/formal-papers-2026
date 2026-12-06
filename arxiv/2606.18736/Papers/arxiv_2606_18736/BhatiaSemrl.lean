@@ -32,15 +32,23 @@ for $A$ such that $\lim_{n \to \infty} \langle A x_n, T x_n \rangle = 0$.
   sequences for nontrivial Hilbert spaces.
 * `birkhoffOrth_iff_exists_normingSeq_of_ne_zero`: characterization of `BirkhoffOrth A T` for
   any nonzero operator $A \neq 0$ (which automatically forces $\mathcal{H}$ to be nontrivial).
+* `subsingleton_birkhoffOrth_not_exists_normingSeq`: degenerate $\mathcal{H} = \{0\}$
+  counterexample showing `birkhoffOrth_iff_exists_normingSeq` requires `[Nontrivial H]` at
+  $A = 0$.
 
 ## Source correspondence
 
 * `Manuscript.tex` (`arXiv:2606.18736`):
-  - Section 2, Lemma 2.1.
+  - Section 2, Lemma 2.1 (`Manuscript.tex:204-208`).
 
 ## Formalization Notes
 
-None.
+* Lemma 2.1 (`Manuscript.tex:204-208`) states the norming-sequence characterization for all
+  $A, T \in \mathcal{B}(\mathcal{H})$ without excluding $\mathcal{H} = \{0\}$. When
+  $\mathcal{H} = \{0\}$ (`[Subsingleton H]`), $A = T = 0$ satisfies $0 \perp_B 0$, while no unit
+  vector (and hence no norming sequence) exists in $\mathcal{H}$
+  (`subsingleton_birkhoffOrth_not_exists_normingSeq`). For nonzero $A \neq 0$, nontriviality holds
+  automatically (`birkhoffOrth_iff_exists_normingSeq_of_ne_zero`).
 -/
 
 public section
@@ -719,6 +727,26 @@ theorem birkhoffOrth_iff_exists_normingSeq_of_ne_zero
     rw [not_nontrivial_iff_subsingleton] at hsub
     exact hA (Subsingleton.elim A 0)
   exact birkhoffOrth_iff_exists_normingSeq A T
+
+/-- **Degenerate case (Lemma 2.1 when $\mathcal{H} = \{0\}$)**: When $\mathcal{H}$ is
+subsingleton, every pair $A, T \in \mathcal{B}(\mathcal{H})$ satisfies $A \perp_B T$, yet no unit
+vector (and hence no norming sequence) exists in $\mathcal{H}$. -/
+theorem subsingleton_birkhoffOrth_not_exists_normingSeq
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Subsingleton H]
+    (A T : H →L[ℂ] H) :
+    BirkhoffOrth A T ∧
+      ¬ ∃ x : ℕ → H, IsNormingSeq A x ∧
+        Tendsto (fun n ↦ ⟪A (x n), T (x n)⟫_ℂ) atTop (𝓝 0) := by
+  constructor
+  · rw [birkhoffOrth_iff]
+    intro c
+    rw [Subsingleton.elim A 0, Subsingleton.elim T 0]
+    simp
+  · rintro ⟨x, hx, _⟩
+    have hnorm : ‖x 0‖ = 1 := ((isNormingSeq_iff A x).mp hx).1 0
+    have hx0 : x 0 = 0 := Subsingleton.elim (x 0) 0
+    rw [hx0, norm_zero] at hnorm
+    exact zero_ne_one hnorm
 
 end MainTheorems
 

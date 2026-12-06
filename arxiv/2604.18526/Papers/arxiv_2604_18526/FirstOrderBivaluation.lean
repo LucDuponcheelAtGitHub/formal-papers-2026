@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abilio Rodrigues, Marcelo E. Coniglio,
    "Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth",
-   arXiv:2604.18526, https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
+   arXiv:2604.18526 (v1), https://arxiv.org/abs/2604.18526. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,15 +35,11 @@ and `valOfBival`, and establishes the equivalence between six-valued consequence
 ## Source correspondence
 
 `QLETF+.tex`:
-- **Section 4.2** (`\label{sec.smtcs.qt}`, lines 2073–2443):
-  - **Definition 4.7** (`\label{def.bival.qf}`): `IsQBivaluation`, `BivalEntailsOn`,
-    `BivalEntails`.
-  - **Proposition 4.8** (`\label{prop.novasclausulas}`):
-    `isQBivaluationPropClauses_iff_altClauses`.
-  - **Proposition 4.10** (`\label{prop.rho.induced.v}`): `bivalOfVal`,
-    `isQBivaluation_bivalOfVal`.
-  - **Proposition 4.11** (`\label{prop.v.induced.rho}`): `valOfBival`,
-    `diagramVal_eq_valOfBival_of_isSent`.
+- **Section 4.2** (lines 2073–2443):
+  - **Definition 4.7**: `IsQBivaluation`, `BivalEntailsOn`, `BivalEntails`.
+  - **Proposition 4.8**: `isQBivaluationPropClauses_iff_altClauses`.
+  - **Proposition 4.10**: `bivalOfVal`, `isQBivaluation_bivalOfVal`.
+  - **Proposition 4.11**: `valOfBival`, `diagramVal_eq_valOfBival_of_isSent`.
   - **Proposition 4.12** (line 2436): `sixValEntailsOn_iff_bivalEntailsOn`,
     `sixValEntails_iff_bivalEntails`.
 -/
@@ -54,14 +50,15 @@ namespace Papers.arxiv_2604_18526
 
 open FirstOrder
 
-@[expose] public section
+public section
 
 section BivaluedSemantics
 variable {L : Language.{u, v}}
 
 /-- Sentential base clauses (1)–(8) for a first-order bivaluation `ρ` on sentences of
 `L[[S.Domain]]`. -/
-def IsQBivaluationBase (S : QStruct.{u, v, w} L) (ρ : QFormula (L[[S.Domain]]) → Bool) : Prop :=
+@[expose] def IsQBivaluationBase (S : QStruct.{u, v, w} L)
+    (ρ : QFormula (L[[S.Domain]]) → Bool) : Prop :=
   (∀ {A B : QFormula (L[[S.Domain]])},
     A.IsSent → B.IsSent → (ρ (A.and B) = true ↔ ρ A = true ∧ ρ B = true)) ∧
   (∀ {A B : QFormula (L[[S.Domain]])},
@@ -105,11 +102,11 @@ theorem isQBivaluationBase_iff (S : QStruct.{u, v, w} L) (ρ : QFormula (L[[S.Do
         (∀ {A : QFormula (L[[S.Domain]])},
           A.IsSent → ρ A.con = true → (ρ A.neg = true ↔ ρ A = false)) ∧
         (∀ {A : QFormula (L[[S.Domain]])}, A.IsSent → ρ A.con.con = true) ∧
-        (∀ {A : QFormula (L[[S.Domain]])}, A.IsSent → ρ A.neg.con = ρ A.con)) := Iff.rfl
+        (∀ {A : QFormula (L[[S.Domain]])}, A.IsSent → ρ A.neg.con = ρ A.con)) := by rfl
 
 /-- Sentential classicality propagation clauses (9)–(18) for a first-order bivaluation `ρ` on
 sentences of `L[[S.Domain]]`. -/
-def IsQBivaluationPropClauses (S : QStruct.{u, v, w} L)
+@[expose] def IsQBivaluationPropClauses (S : QStruct.{u, v, w} L)
     (ρ : QFormula (L[[S.Domain]]) → Bool) : Prop :=
   (∀ {A B : QFormula (L[[S.Domain]])}, A.IsSent → B.IsSent →
     ρ A.con = true ∧ ρ A = true ∧ ρ B.con = true ∧ ρ B = true → ρ (A.and B).con = true) ∧
@@ -188,10 +185,10 @@ theorem isQBivaluationPropClauses_iff (S : QStruct.{u, v, w} L)
             (ρ A.con = true ∧ ρ A = true) ∨ (ρ B.con = true ∧ ρ B = true)) ∧
         (∀ {A B : QFormula (L[[S.Domain]])}, A.IsSent → B.IsSent →
           ρ (A.or B).con = true ∧ ρ A = false ∧ ρ B = false →
-            ρ A.con = true ∧ ρ B.con = true)) := Iff.rfl
+            ρ A.con = true ∧ ρ B.con = true)) := by rfl
 
 /-- Compact propagation clauses `(4')`–`(7')` formulated via $A^T$ and $A^F$. -/
-def IsQBivaluationAltClauses (S : QStruct.{u, v, w} L)
+@[expose] def IsQBivaluationAltClauses (S : QStruct.{u, v, w} L)
     (ρ : QFormula (L[[S.Domain]]) → Bool) : Prop :=
   (∀ {A B : QFormula (L[[S.Domain]])}, A.IsSent → B.IsSent →
     (ρ (A.and B).posRel = true ↔ ρ A.posRel = true ∧ ρ B.posRel = true)) ∧
@@ -224,11 +221,11 @@ theorem isQBivaluationAltClauses_iff (S : QStruct.{u, v, w} L)
         (∀ {A B : QFormula (L[[S.Domain]])}, A.IsSent → B.IsSent →
           (ρ (A.and B).negRel = true ↔ ρ A.negRel = true ∨ ρ B.negRel = true)) ∧
         (∀ {A B : QFormula (L[[S.Domain]])}, A.IsSent → B.IsSent →
-          (ρ (A.or B).negRel = true ↔ ρ A.negRel = true ∧ ρ B.negRel = true))) := Iff.rfl
+          (ρ (A.or B).negRel = true ↔ ρ A.negRel = true ∧ ρ B.negRel = true))) := by rfl
 
 /-- First-order atomic and quantifier clauses `(1')`–`(3')` and `(8')`–`(13')` for a bivaluation
 `ρ` induced by `S`. -/
-def IsQBivaluationFOClauses (S : QStruct.{u, v, w} L)
+@[expose] def IsQBivaluationFOClauses (S : QStruct.{u, v, w} L)
     (ρ : QFormula (L[[S.Domain]]) → Bool) : Prop :=
   (∀ {n} (P : L.Relations n) (cs : Fin n → (L[[S.Domain]]).Constants),
     ρ (.pred ((L.lhomWithConstants S.Domain).onRelation P) fun i ↦ .const (cs i)) = true ↔
@@ -332,10 +329,11 @@ theorem isQBivaluationFOClauses_iff (S : QStruct.{u, v, w} L)
               ρ (B.substConst x (L.con a)) = true ∧ ρ (B.substConst x (L.con a)).con = true) ∨
             (∀ a : S.Domain,
               ρ (B.substConst x (L.con a)).neg = true ∧
-                ρ (B.substConst x (L.con a)).con = true)))) := Iff.rfl
+                ρ (B.substConst x (L.con a)).con = true)))) := by rfl
 
 /-- Predicate characterizing bivaluations induced by a $QLET_F^+$-structure `S`. -/
-def IsQBivaluation (S : QStruct.{u, v, w} L) (ρ : QFormula (L[[S.Domain]]) → Bool) : Prop :=
+@[expose] def IsQBivaluation (S : QStruct.{u, v, w} L)
+    (ρ : QFormula (L[[S.Domain]]) → Bool) : Prop :=
   IsQBivaluationBase S ρ ∧ IsQBivaluationPropClauses S ρ ∧ IsQBivaluationFOClauses S ρ
 
 theorem isQBivaluation_def (S : QStruct.{u, v, w} L) (ρ : QFormula (L[[S.Domain]]) → Bool) :
@@ -346,11 +344,11 @@ theorem isQBivaluation_def (S : QStruct.{u, v, w} L) (ρ : QFormula (L[[S.Domain
 theorem isQBivaluation_iff (S : QStruct.{u, v, w} L) (ρ : QFormula (L[[S.Domain]]) → Bool) :
     IsQBivaluation S ρ ↔
       IsQBivaluationBase S ρ ∧ IsQBivaluationPropClauses S ρ ∧ IsQBivaluationFOClauses S ρ :=
-  Iff.rfl
+  by rfl
 
 /-- Bivalued semantic consequence $\Gamma \models_{QF}^2 A$ over structures with domain in
 `Type w`. -/
-def BivalEntailsOn (Γ : Set (QFormula L)) (A : QFormula L) : Prop :=
+@[expose] def BivalEntailsOn (Γ : Set (QFormula L)) (A : QFormula L) : Prop :=
   ∀ (S : QStruct.{u, v, w} L) (ρ : QFormula (L[[S.Domain]]) → Bool),
     IsQBivaluation S ρ →
     (∀ B ∈ Γ, ρ (B.mapLang (L.lhomWithConstants S.Domain)) = true) →
@@ -441,7 +439,8 @@ theorem isQBivaluationPropClauses_iff_altClauses {S : QStruct.{u, v, w} L}
 
 /-- Bivaluation $\rho_v$ induced by a six-valued structure `S`, sending `A` to `(diagramVal S
 A).pos`. -/
-noncomputable def bivalOfVal (S : QStruct.{u, v, w} L) (A : QFormula (L[[S.Domain]])) : Bool :=
+@[expose] noncomputable def bivalOfVal (S : QStruct.{u, v, w} L)
+    (A : QFormula (L[[S.Domain]])) : Bool :=
   (diagramVal S A).pos
 
 @[simp] theorem bivalOfVal_apply (S : QStruct.{u, v, w} L) (A : QFormula (L[[S.Domain]])) :
@@ -491,7 +490,7 @@ theorem isQBivaluation_bivalOfVal (S : QStruct.{u, v, w} L) :
           ((z.or w).conOp.and (z.or w).negOp).pos = true ↔
           (z.conOp.and z.negOp).pos = true ∧ (w.conOp.and w.negOp).pos = true) _ _⟩
   · refine ⟨fun P cs ↦ ?_, fun P cs ↦ ?_, fun P cs ↦ ?_,
-      fun hB ↦ ?_, fun hB ↦ ?_, fun hB ↦ ?_, fun hB ↦ ?_, fun hB ↦ ?_, fun hB ↦ ?_⟩
+      fun _ ↦ ?_, fun _ ↦ ?_, fun _ ↦ ?_, fun _ ↦ ?_, fun _ ↦ ?_, fun _ ↦ ?_⟩
     · simp only [bivalOfVal_apply, diagramVal_pred, evalTermClosed_const]
       exact Iff.rfl
     · simp only [bivalOfVal_apply, diagramVal_neg, diagramVal_pred, evalTermClosed_const,
@@ -519,14 +518,14 @@ theorem IsQBivaluationBase.isSnapshot {S : QStruct.{u, v, w} L}
     {A : QFormula (L[[S.Domain]])} (hA : A.IsSent) : IsSnapshot (ρ A, ρ A.neg, ρ A.con) := by
   rw [isSnapshot_iff]; dsimp only
   have hcl : ρ A.con = true → (ρ A.neg = true ↔ ρ A = false) := hbase.2.2.2.2.2.1 hA
-  refine ⟨fun hcon ↦ ?_, fun ⟨h1, h2, h3⟩ ↦ by have hf := (hcl h3).mp h2; simp_all⟩
+  refine ⟨fun hcon ↦ ?_, fun ⟨h1, h2, h3⟩ ↦ by rw [(hcl h3).mp h2] at h1; cases h1⟩
   cases hAv : ρ A
   · exact .inr ((hcl hcon).mpr hAv)
   · exact .inl rfl
 
 /-- Six-valued valuation $v_\rho$ induced by a bivaluation `ρ` satisfying `IsQBivaluation S ρ`,
 mapping each sentence `A` to `(ρ A, ρ (¬A), ρ (∘A))`. -/
-def valOfBival {S : QStruct.{u, v, w} L} {ρ : QFormula (L[[S.Domain]]) → Bool}
+@[expose] def valOfBival {S : QStruct.{u, v, w} L} {ρ : QFormula (L[[S.Domain]]) → Bool}
     (hρ : IsQBivaluation S ρ) (A : QFormula (L[[S.Domain]])) (hA : A.IsSent) : TwistVal :=
   TwistVal.mk (ρ A) (ρ A.neg) (ρ A.con) (hρ.1.isSnapshot hA)
 

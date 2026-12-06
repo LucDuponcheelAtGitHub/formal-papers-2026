@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Continuity
 # Objects, Coordinate Partitions, Block CDF Summaries, and Compatibility
 
 Formalizes Sections 2–4 of Xuexing Lu, *DisCo Algebra: Why Disintegration and Combination Are Not
-Inverses* (`arXiv:2610.15006`, `Disco___1.tex`):
+Inverses* (`arXiv:2610.15006v1`, `Disco___1.tex`):
 
 * Bare probability measures $\mathcal{P}_n := \mathrm{Prob}(\mathbb{I}^n)$ (`ProbCube n`) on the
   unit interval cube `Fin n → unitInterval`, together with its standard Borel structure.
@@ -35,7 +35,7 @@ Inverses* (`arXiv:2610.15006`, `Disco___1.tex`):
 * Intrinsic block-wise joint CDF summaries $\Psi_j$ (`cdfSummary`), proof of their Borel
   measurability via dyadic outer approximation, joint dimension-reduction map
   $\Pi_{\mathcal{I}}$ (`jointSummary`), and skeleton pushforward $\Phi_k$ (`skeleton`).
-* Marginal compatibility (`rem:compatibility`): $(\pi_j)_* \Phi_k = (\Psi_j)_* \mu_j$.
+* Marginal compatibility (Remark 4.1): $(\pi_j)_* \Phi_k = (\Psi_j)_* \mu_j$.
 * Iterative CDF compatibility analysis (§4 bullet 3): proved under 1D sub-blocks (`|J_s| = 1`),
   with an explicit 3-dimensional counterexample when a sub-block has size `≥ 2`.
 
@@ -48,7 +48,7 @@ Inverses* (`arXiv:2610.15006`, `Disco___1.tex`):
   `CoordPartition.blockJointMeasure`, `CoordPartition.blockProdMeasure`.
 * Section 4 (`Disco___1.tex:159-189`): `cdfSummary`, `measurable_cdfSummary`,
   `CoordPartition.jointSummary`, `CoordPartition.skeleton`, `CoordPartition.skeletonInd`.
-* Remark `\label{rem:compatibility}` (`Disco___1.tex:190-204`):
+* Remark 4.1 (`Disco___1.tex:190-204`):
   `CoordPartition.map_eval_skeleton`, `CoordPartition.toMeasure_map_eval_skeleton`.
 * Section 4 bullet 3 (`Disco___1.tex:175-177`, formalized repair and counterexample):
   `cdfSummary_skeleton_finest_eq` (sharp repair for size-1 sub-blocks) and
@@ -75,6 +75,7 @@ open scoped unitInterval ENNReal NNReal BigOperators
 
 /-- The space $\mathcal{P}_n = \mathrm{Prob}(\mathbb{I}^n)$ of Borel probability measures on
 `Fin n → unitInterval`. -/
+@[nolint defsWithUnderscore]
 abbrev ProbCube (n : ℕ) : Type := ProbabilityMeasure (Fin n → I)
 
 /-- Every Borel probability measure on `Fin n → unitInterval` has finite measure and total mass `1`
@@ -106,11 +107,14 @@ structure CoordPartition (n k : ℕ) where
   /-- The blocks cover `Finset.univ : Finset (Fin n)`. -/
   cover : Finset.univ.biUnion blocks = Finset.univ
 
+attribute [nolint defsWithUnderscore] CoordPartition.blocks
+
 namespace CoordPartition
 
 variable {n k : ℕ} (P : CoordPartition n k)
 
 /-- The cardinality $m_j = |I_j|$ of the `j`-th block. -/
+@[nolint defsWithUnderscore]
 def blockSize (j : Fin k) : ℕ := (P.blocks j).card
 
 /-- Definitional unfolding of `blockSize`. -/
@@ -144,6 +148,7 @@ theorem existsUnique_mem_blocks (i : Fin n) : ∃! j : Fin k, i ∈ P.blocks j :
   exact Finset.disjoint_left.1 (P.disjoint_blocks hne) hj' hj
 
 /-- The block index containing coordinate `i : Fin n`. -/
+@[nolint defsWithUnderscore]
 def blockIndex (i : Fin n) : Fin k :=
   (P.exists_mem_blocks i).choose
 
@@ -172,6 +177,7 @@ theorem sum_blockSize : ∑ j : Fin k, P.blockSize j = n := by
 
 /-- View `P` as a Mathlib `Finpartition (Finset.univ : Finset (Fin n))` by forgetting the
 ordering of the blocks. -/
+@[nolint defsWithUnderscore]
 def toFinpartition : Finpartition (Finset.univ : Finset (Fin n)) where
   parts := Finset.univ.image P.blocks
   supIndep := by
@@ -199,10 +205,12 @@ theorem blocks_injective : Function.Injective P.blocks := by
   exact Finset.disjoint_left.1 hdisj hi hi
 
 /-- Increasing enumeration `Fin (P.blockSize j) ≃o P.blocks j` of the coordinates in block `j`. -/
+@[nolint defsWithUnderscore]
 def blockOrderIso (j : Fin k) : Fin (P.blockSize j) ≃o P.blocks j :=
   (P.blocks j).orderIsoOfFin rfl
 
 /-- The coordinate index in `Fin n` at rank `r` inside block `j`. -/
+@[nolint defsWithUnderscore]
 def coordAt (j : Fin k) (r : Fin (P.blockSize j)) : Fin n :=
   (P.blockOrderIso j r).1
 
@@ -218,11 +226,13 @@ theorem blockIndex_coordAt (j : Fin k) (r : Fin (P.blockSize j)) :
   P.blockIndex_eq_iff.2 (P.coordAt_mem j r)
 
 /-- For `i : Fin n`, its rank inside `P.blocks (P.blockIndex i)`. -/
+@[nolint defsWithUnderscore]
 def rankOf (i : Fin n) : Fin (P.blockSize (P.blockIndex i)) :=
   (P.blockOrderIso (P.blockIndex i)).symm ⟨i, P.mem_blocks_blockIndex i⟩
 
 /-- Canonical equivalence `Fin n ≃ (j : Fin k) × Fin (P.blockSize j)` induced by the ordered
 partition `P`. -/
+@[nolint defsWithUnderscore]
 def coordEquiv : Fin n ≃ (j : Fin k) × Fin (P.blockSize j) where
   toFun i := ⟨P.blockIndex i, P.rankOf i⟩
   invFun p := P.coordAt p.1 p.2
@@ -250,6 +260,7 @@ theorem coordEquiv_symm_apply (p : (j : Fin k) × Fin (P.blockSize j)) :
 
 /-- The coordinate projection $\pi_{I_j} : \mathbb{I}^n \to \mathbb{I}^{m_j}$ onto the `j`-th
 block in increasing coordinate order. -/
+@[nolint defsWithUnderscore]
 def blockProj (j : Fin k) (u : Fin n → I) : Fin (P.blockSize j) → I :=
   fun r ↦ u (P.coordAt j r)
 
@@ -271,6 +282,7 @@ theorem measurable_blockProj (j : Fin k) : Measurable (P.blockProj j) :=
 
 /-- The block-reordering equivalence
 $\pi_{\mathcal{I}} : \mathbb{I}^n \simeq^m \prod_{j=1}^k \mathbb{I}^{m_j}$. -/
+@[nolint defsWithUnderscore]
 def piEquiv :
     (Fin n → I) ≃ᵐ (∀ j : Fin k, Fin (P.blockSize j) → I) where
   toFun u j := P.blockProj j u
@@ -302,6 +314,7 @@ theorem blockProj_piEquiv_symm (v : ∀ j : Fin k, Fin (P.blockSize j) → I) (j
   exact congrArg (fun f ↦ f j r) (P.piEquiv.apply_symm_apply v)
 
 /-- The `j`-th block marginal measure $\mu_j = (\pi_{I_j})_* \mu \in \mathcal{P}_{m_j}$. -/
+@[nolint defsWithUnderscore]
 def blockMeasure (μ : ProbCube n) (j : Fin k) : ProbCube (P.blockSize j) :=
   μ.map (P.blockProj j)
 
@@ -317,6 +330,7 @@ theorem toMeasure_blockMeasure (μ : ProbCube n) (j : Fin k) :
   rfl
 
 /-- The block-wise joint measure $\mu_{\mathcal{I}} = (\pi_{\mathcal{I}})_* \mu$. -/
+@[nolint defsWithUnderscore]
 def blockJointMeasure (μ : ProbCube n) :
     ProbabilityMeasure (∀ j : Fin k, Fin (P.blockSize j) → I) :=
   μ.map P.piEquiv
@@ -342,6 +356,7 @@ theorem blockJointMeasure_map_eval (μ : ProbCube n) (j : Fin k) :
 
 /-- Assemble block measures $(\nu_1, \dots, \nu_k)$ into their product measure
 $\bigotimes_{j=1}^k \nu_j \in \mathcal{P}_n$ via $\pi_{\mathcal{I}}^{-1}$. -/
+@[nolint defsWithUnderscore]
 def blockProdMeasure (ν : ∀ j : Fin k, ProbCube (P.blockSize j)) : ProbCube n :=
   (ProbabilityMeasure.pi ν).map P.piEquiv.symm
 
@@ -372,6 +387,7 @@ theorem blockMeasure_blockProdMeasure (ν : ∀ j : Fin k, ProbCube (P.blockSize
 
 /-- The block-independent reference measure $\mu_1 \otimes \cdots \otimes \mu_k \in \mathcal{P}_n$
 formed from the block marginals of `μ`. -/
+@[nolint defsWithUnderscore]
 def indepMeasure (μ : ProbCube n) : ProbCube n :=
   P.blockProdMeasure (P.blockMeasure μ)
 
@@ -392,6 +408,7 @@ end CoordPartition
 namespace CoordPartition
 
 /-- The trivial 1-block partition $\mathcal{I}_{\mathrm{top}} = (\{0,\dots,n-1\})$ for `n ≥ 1`. -/
+@[nolint defsWithUnderscore]
 def indiscrete {n : ℕ} (hn : 0 < n) : CoordPartition n 1 where
   blocks _ := Finset.univ
   nonempty _ := Finset.univ_nonempty_iff.2 (Fin.pos_iff_nonempty.1 hn)
@@ -410,6 +427,7 @@ theorem indiscrete_blockSize {n : ℕ} (hn : 0 < n) (j : Fin 1) :
 
 /-- The finest partition $\mathcal{I}_{\mathrm{bot}} = (\{0\}, \dots, \{n-1\})$ into `n` singleton
 blocks. -/
+@[nolint defsWithUnderscore]
 def finest (n : ℕ) : CoordPartition n n where
   blocks i := {i}
   nonempty i := Finset.singleton_nonempty i
@@ -444,6 +462,7 @@ end CoordPartition
 
 /-- The intrinsic joint cumulative distribution function
 $\Psi(u) := \nu(\prod_{i} [0, u_i]) \in [0, 1]$ of a probability measure `ν : ProbCube m`. -/
+@[nolint defsWithUnderscore]
 def cdfSummary {m : ℕ} (ν : ProbCube m) (u : Fin m → I) : I :=
   ⟨((ν : Measure (Fin m → I)) (Set.Iic u)).toReal,
     ⟨ENNReal.toReal_nonneg,
@@ -568,6 +587,7 @@ variable {n k : ℕ} (P : CoordPartition n k)
 /-- The dimension-reduction map
 $\Pi_{\mathcal{I}} = \Psi_1 \times \cdots \times \Psi_k : \mathbb{I}^n \to \mathbb{I}^k$
 associated with `μ ∈ ProbCube n`. -/
+@[nolint defsWithUnderscore]
 def jointSummary (μ : ProbCube n) (u : Fin n → I) : Fin k → I :=
   fun j ↦ cdfSummary (P.blockMeasure μ j) (P.blockProj j u)
 
@@ -583,6 +603,7 @@ theorem measurable_jointSummary (μ : ProbCube n) : Measurable (P.jointSummary �
     (measurable_cdfSummary (P.blockMeasure μ j)).comp (P.measurable_blockProj j)
 
 /-- The skeleton measure $\Phi_k := (\Pi_{\mathcal{I}})_* \mu \in \mathcal{P}_k$. -/
+@[nolint defsWithUnderscore]
 def skeleton (μ : ProbCube n) : ProbCube k :=
   μ.map (P.jointSummary μ)
 
@@ -599,6 +620,7 @@ theorem toMeasure_skeleton (μ : ProbCube n) :
 
 /-- The independent product $\Phi_k^{\mathrm{ind}} := \bigotimes_{j=1}^k (\Psi_j)_* \mu_j \in
 \mathcal{P}_k$ of the 1D block summary measures. -/
+@[nolint defsWithUnderscore]
 def skeletonInd (μ : ProbCube n) : ProbCube k :=
   ProbabilityMeasure.pi fun j ↦
     (P.blockMeasure μ j).map (cdfSummary (P.blockMeasure μ j))
@@ -618,9 +640,9 @@ theorem toMeasure_skeletonInd (μ : ProbCube n) :
           (cdfSummary (P.blockMeasure μ j)) := by
   rfl
 
-/-! ### Remark `rem:compatibility`: marginal agreement with block CDF pushforwards -/
+/-! ### Remark 4.1: marginal agreement with block CDF pushforwards -/
 
-/-- **Compatibility** (`rem:compatibility`, `Disco___1.tex:190-204`): for every `μ ∈ ProbCube n`
+/-- **Compatibility** (Remark 4.1, `Disco___1.tex:190-204`): for every `μ ∈ ProbCube n`
 and block index `j : Fin k`, the `j`-th coordinate marginal of the skeleton $\Phi_k$ coincides with
 the CDF-summary pushforward $(\Psi_j)_* \mu_j$. -/
 theorem map_eval_skeleton (μ : ProbCube n) (j : Fin k) :

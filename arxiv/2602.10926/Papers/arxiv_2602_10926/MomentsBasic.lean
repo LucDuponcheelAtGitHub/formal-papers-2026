@@ -72,34 +72,34 @@ analysis to algebra and back* (`arXiv:2602.10926v1`), under standard Lean axioms
 
 ## Source correspondence
 
-Corresponds to Chapter 1 (`\label{ch:mom}`), Sections 1.1–1.3 of `arXiv:2602.10926v1`:
+Corresponds to Chapter 1, Sections 1.1–1.3 of `arXiv:2602.10926v1`:
 - Section 1.1 (*Moments and Moment Functionals*):
   - Definition of moment: `momentOfFunction`.
-  - Example `\label{exm:moments}`: `momentOfFunction_dirac`,
+  - Examples 2: `momentOfFunction_dirac`,
     `momentOfFunction_uniformUnitInterval_pow`.
   - Definition of moment functional, representing measure, determinate, indeterminate:
     `IsRepresentingMeasure`, `IsMomentFunctional`, `IsDeterminate`, `IsIndeterminate`.
-  - Example `\label{exm:momFunctionals}` (a): `pointEvalFunctional`,
+  - Examples 4 (a): `pointEvalFunctional`,
     `isRepresentingMeasure_dirac_pointEvalFunctional`, `isMomentFunctional_pointEvalFunctional`.
-  - Example `\label{exm:momFunctionals}` (b): `polySubspace1`, `unitIntervalMvPolyFunctional`,
+  - Examples 4 (b): `polySubspace1`, `unitIntervalMvPolyFunctional`,
     `unitIntervalFunctional`, `isRepresentingMeasure_uniformUnitInterval`,
     `isMomentFunctional_unitIntervalFunctional`,
     `eq_uniformUnitInterval_of_isRepresentingMeasure`, `isDeterminate_unitIntervalFunctional`.
-  - Proposition `\label{prop:momFuncDeterminate}`:
+  - Proposition 5:
     `eq_of_isRepresentingMeasure_mvPolynomial_of_compactSupport`,
     `isDeterminate_mvPolynomial_of_compactSupport`.
-  - Proposition `\label{prop:momFuncIndeterminate}`:
+  - Proposition 6:
     `infinite_representingMeasures_of_isIndeterminate`.
 - Section 1.2 (*Restrictions of the Support of Representing Measures*):
-  - Theorem `\label{thm:supportRestriction}`:
+  - Theorem 7:
     `measure_ne_zero_eq_zero_of_isRepresentingMeasure_eq_zero`,
     `measure_zeroSet_compl_eq_zero_of_isRepresentingMeasure_eq_zero`.
 - Section 1.3 (*The Moment Cone and the Riesz Functional*):
-  - Definition `\label{dfn:momCone}`: `momentFunctionalCone`.
-  - Lemma `\label{lem:convexLV}`: `zero_mem_momentFunctionalCone`,
+  - Definition 8: `momentFunctionalCone`.
+  - Lemma 9: `zero_mem_momentFunctionalCone`,
     `add_mem_momentFunctionalCone`, `smul_mem_momentFunctionalCone`,
     `convex_momentFunctionalCone`.
-  - Definition `\label{dfn:RieszFunctional}`: `basisRieszFunctional`,
+  - Definition 10: `basisRieszFunctional`,
     `IsBasisMomentSeq`, `basisMomentSeqCone`, `convex_basisMomentSeqCone`.
 
 ## Formalization notes
@@ -107,7 +107,7 @@ Corresponds to Chapter 1 (`\label{ch:mom}`), Sections 1.1–1.3 of `arXiv:2602.1
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_10926
 
@@ -119,6 +119,7 @@ section PointEval
 variable {X : Type*}
 
 /-- The point evaluation functional `l_y : V →ₗ[ℝ] ℝ`, `f ↦ f y`, for a point `y : X`. -/
+@[expose, nolint defsWithUnderscore]
 def pointEvalFunctional (V : Submodule ℝ (X → ℝ)) (y : X) : V →ₗ[ℝ] ℝ where
   toFun f := f.1 y
   map_add' _ _ := rfl
@@ -127,13 +128,13 @@ def pointEvalFunctional (V : Submodule ℝ (X → ℝ)) (y : X) : V →ₗ[ℝ] 
 /-- Definitional formula for `pointEvalFunctional`. -/
 theorem pointEvalFunctional_def (V : Submodule ℝ (X → ℝ)) (y : X) (f : V) :
     pointEvalFunctional V y f = f.1 y :=
-  rfl
+  by rfl
 
 /-- Evaluation of `pointEvalFunctional`. -/
 @[simp, grind =]
 theorem pointEvalFunctional_apply (V : Submodule ℝ (X → ℝ)) (y : X) (f : V) :
     pointEvalFunctional V y f = f.1 y :=
-  rfl
+  by rfl
 
 end PointEval
 
@@ -143,63 +144,69 @@ variable {X : Type*} [MeasurableSpace X]
 
 /-- The moment of a measure `μ` on `X` with respect to a real-valued function `f : X → ℝ`,
 defined as the Bochner integral `∫ x, f x ∂μ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def momentOfFunction (μ : Measure X) (f : X → ℝ) : ℝ :=
   ∫ x, f x ∂μ
 
 /-- Definitional formula for `momentOfFunction`. -/
 theorem momentOfFunction_def (μ : Measure X) (f : X → ℝ) :
     momentOfFunction μ f = ∫ x, f x ∂μ :=
-  rfl
+  by rfl
 
 /-- A measure `μ` on `X` is a representing measure for a linear functional `L : V →ₗ[ℝ] ℝ` on a
 subspace `V : Submodule ℝ (X → ℝ)` if every `f ∈ V` is `μ`-integrable and `L f = ∫ x, f x ∂μ`. -/
-def IsRepresentingMeasure (V : Submodule ℝ (X → ℝ)) (L : V →ₗ[ℝ] ℝ) (μ : Measure X) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsRepresentingMeasure (V : Submodule ℝ (X → ℝ)) (L : V →ₗ[ℝ] ℝ)
+    (μ : Measure X) : Prop :=
   ∀ f : V, Integrable f.1 μ ∧ L f = ∫ x, f.1 x ∂μ
 
 /-- Definitional unfolding of `IsRepresentingMeasure`. -/
 theorem isRepresentingMeasure_def (V : Submodule ℝ (X → ℝ)) (L : V →ₗ[ℝ] ℝ) (μ : Measure X) :
     IsRepresentingMeasure V L μ = ∀ f : V, Integrable f.1 μ ∧ L f = ∫ x, f.1 x ∂μ :=
-  rfl
+  by rfl
 
 /-- Characterization of `IsRepresentingMeasure`. -/
 @[simp, grind =]
 theorem isRepresentingMeasure_iff (V : Submodule ℝ (X → ℝ)) (L : V →ₗ[ℝ] ℝ) (μ : Measure X) :
     IsRepresentingMeasure V L μ ↔ ∀ f : V, Integrable f.1 μ ∧ L f = ∫ x, f.1 x ∂μ :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- A linear functional `L : V →ₗ[ℝ] ℝ` is a moment functional if it admits at least one
 representing measure. -/
+@[expose, nolint defsWithUnderscore]
 def IsMomentFunctional (V : Submodule ℝ (X → ℝ)) (L : V →ₗ[ℝ] ℝ) : Prop :=
   ∃ μ : Measure X, IsRepresentingMeasure V L μ
 
 /-- Definitional unfolding of `IsMomentFunctional`. -/
 theorem isMomentFunctional_def (V : Submodule ℝ (X → ℝ)) (L : V →ₗ[ℝ] ℝ) :
     IsMomentFunctional V L = ∃ μ : Measure X, IsRepresentingMeasure V L μ :=
-  rfl
+  by rfl
 
 /-- Characterization of `IsMomentFunctional`. -/
 @[simp, grind =]
 theorem isMomentFunctional_iff (V : Submodule ℝ (X → ℝ)) (L : V →ₗ[ℝ] ℝ) :
     IsMomentFunctional V L ↔ ∃ μ : Measure X, IsRepresentingMeasure V L μ :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- A linear functional `L : V →ₗ[ℝ] ℝ` is determinate if it has a unique representing measure. -/
+@[expose, nolint defsWithUnderscore]
 def IsDeterminate (V : Submodule ℝ (X → ℝ)) (L : V →ₗ[ℝ] ℝ) : Prop :=
   ∃! μ : Measure X, IsRepresentingMeasure V L μ
 
 /-- Definitional unfolding of `IsDeterminate`. -/
 theorem isDeterminate_def (V : Submodule ℝ (X → ℝ)) (L : V →ₗ[ℝ] ℝ) :
     IsDeterminate V L = ∃! μ : Measure X, IsRepresentingMeasure V L μ :=
-  rfl
+  by rfl
 
 /-- Characterization of `IsDeterminate`. -/
 @[simp, grind =]
 theorem isDeterminate_iff (V : Submodule ℝ (X → ℝ)) (L : V →ₗ[ℝ] ℝ) :
     IsDeterminate V L ↔ ∃! μ : Measure X, IsRepresentingMeasure V L μ :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- A linear functional `L : V →ₗ[ℝ] ℝ` is indeterminate if it is a moment functional admitting at
 least two distinct representing measures. -/
+@[expose, nolint defsWithUnderscore]
 def IsIndeterminate (V : Submodule ℝ (X → ℝ)) (L : V →ₗ[ℝ] ℝ) : Prop :=
   ∃ μ₁ μ₂ : Measure X, μ₁ ≠ μ₂ ∧ IsRepresentingMeasure V L μ₁ ∧ IsRepresentingMeasure V L μ₂
 
@@ -208,7 +215,7 @@ theorem isIndeterminate_def (V : Submodule ℝ (X → ℝ)) (L : V →ₗ[ℝ] �
     IsIndeterminate V L =
       ∃ μ₁ μ₂ : Measure X,
         μ₁ ≠ μ₂ ∧ IsRepresentingMeasure V L μ₁ ∧ IsRepresentingMeasure V L μ₂ :=
-  rfl
+  by rfl
 
 /-- Characterization of `IsIndeterminate`. -/
 @[simp, grind =]
@@ -216,7 +223,7 @@ theorem isIndeterminate_iff (V : Submodule ℝ (X → ℝ)) (L : V →ₗ[ℝ] �
     IsIndeterminate V L ↔
       ∃ μ₁ μ₂ : Measure X,
         μ₁ ≠ μ₂ ∧ IsRepresentingMeasure V L μ₁ ∧ IsRepresentingMeasure V L μ₂ :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- A moment functional is indeterminate if and only if it is not determinate. -/
 theorem isIndeterminate_iff_isMomentFunctional_and_not_isDeterminate
@@ -278,6 +285,7 @@ section CompactDeterminacy
 /-- A measure `μ` on `Fin n → ℝ` represents a linear functional `L : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ`
 if every polynomial function `x ↦ MvPolynomial.eval x p` is `μ`-integrable and
 `L p = ∫ x, MvPolynomial.eval x p ∂μ`. -/
+@[expose, nolint defsWithUnderscore]
 def IsMvPolynomialRepresentingMeasure {n : ℕ} (L : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ)
     (μ : Measure (Fin n → ℝ)) : Prop :=
   ∀ p : MvPolynomial (Fin n) ℝ,
@@ -291,7 +299,7 @@ theorem isMvPolynomialRepresentingMeasure_def {n : ℕ} (L : MvPolynomial (Fin n
       ∀ p : MvPolynomial (Fin n) ℝ,
         Integrable (fun x : Fin n → ℝ ↦ MvPolynomial.eval x p) μ ∧
           L p = ∫ x : Fin n → ℝ, MvPolynomial.eval x p ∂μ :=
-  rfl
+  by rfl
 
 /-- Characterization of `IsMvPolynomialRepresentingMeasure`. -/
 @[simp, grind =]
@@ -301,7 +309,7 @@ theorem isMvPolynomialRepresentingMeasure_iff {n : ℕ} (L : MvPolynomial (Fin n
       ∀ p : MvPolynomial (Fin n) ℝ,
         Integrable (fun x : Fin n → ℝ ↦ MvPolynomial.eval x p) μ ∧
           L p = ∫ x : Fin n → ℝ, MvPolynomial.eval x p ∂μ :=
-  Iff.rfl
+  by exact Iff.rfl
 
 private lemma isFiniteMeasure_of_isMvPolynomialRepresentingMeasure {n : ℕ}
     {L : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ} {μ : Measure (Fin n → ℝ)}
@@ -445,13 +453,14 @@ section UnitIntervalExample
 
 /-- The subspace `ℝ[x] ⊆ ℝ → ℝ` of real univariate polynomial functions, spanned by the monomial
 functions `x ↦ x ^ k` (`k : ℕ`). -/
+@[nolint defsWithUnderscore]
 def polySubspace1 : Submodule ℝ (ℝ → ℝ) :=
   Submodule.span ℝ {f : ℝ → ℝ | ∃ k : ℕ, f = fun x ↦ x ^ k}
 
 /-- Definitional formula for `polySubspace1`. -/
 theorem polySubspace1_def :
     polySubspace1 = Submodule.span ℝ {f : ℝ → ℝ | ∃ k : ℕ, f = fun x ↦ x ^ k} :=
-  rfl
+  by rfl
 
 /-- Every monomial function `x ↦ x ^ k` belongs to `polySubspace1`. -/
 theorem pow_mem_polySubspace1 (k : ℕ) : (fun x : ℝ ↦ x ^ k) ∈ polySubspace1 :=
@@ -459,6 +468,7 @@ theorem pow_mem_polySubspace1 (k : ℕ) : (fun x : ℝ ↦ x ^ k) ∈ polySubspa
 
 /-- Evaluation linear map sending `p : MvPolynomial (Fin 1) ℝ` to
 `x ↦ MvPolynomial.eval (fun _ ↦ x) p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def polyEvalMap1 : MvPolynomial (Fin 1) ℝ →ₗ[ℝ] (ℝ → ℝ) where
   toFun p x := MvPolynomial.eval (fun _ : Fin 1 ↦ x) p
   map_add' p q := by ext x; simp
@@ -505,6 +515,7 @@ theorem bijective_polyEvalMap1_codRestrict :
 
 /-- Linear equivalence between `MvPolynomial (Fin 1) ℝ` and the univariate polynomial function
 subspace `polySubspace1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mvPolyFin1EquivPolySubspace1 : MvPolynomial (Fin 1) ℝ ≃ₗ[ℝ] polySubspace1 :=
   LinearEquiv.ofBijective
     (polyEvalMap1.codRestrict polySubspace1 polyEvalMap1_mem_polySubspace1)
@@ -513,10 +524,11 @@ noncomputable def mvPolyFin1EquivPolySubspace1 : MvPolynomial (Fin 1) ℝ ≃ₗ
 @[simp, grind =]
 theorem mvPolyFin1EquivPolySubspace1_apply_coe (p : MvPolynomial (Fin 1) ℝ) (x : ℝ) :
     (mvPolyFin1EquivPolySubspace1 p).1 x = MvPolynomial.eval (fun _ : Fin 1 ↦ x) p :=
-  rfl
+  by rfl
 
 /-- Linear functional on `MvPolynomial (Fin 1) ℝ` defined algebraically on monomials by sending
 `X_0 ^ k` to `1 / (k + 1)` and extending linearly. -/
+@[nolint defsWithUnderscore]
 noncomputable def unitIntervalMvPolyFunctional : MvPolynomial (Fin 1) ℝ →ₗ[ℝ] ℝ :=
   Finsupp.lsum ℝ
     (fun α : Fin 1 →₀ ℕ ↦
@@ -530,7 +542,7 @@ theorem unitIntervalMvPolyFunctional_def :
         (fun α : Fin 1 →₀ ℕ ↦
           LinearMap.smulRight (LinearMap.id : ℝ →ₗ[ℝ] ℝ) (1 / ((α 0 : ℝ) + 1))) ∘ₗ
         (AddMonoidAlgebra.coeffLinearEquiv ℝ).toLinearMap :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem unitIntervalMvPolyFunctional_monomial (α : Fin 1 →₀ ℕ) (a : ℝ) :
@@ -545,6 +557,7 @@ theorem unitIntervalMvPolyFunctional_X_pow (k : ℕ) :
 
 /-- The univariate polynomial functional `L : ℝ[x] → ℝ` defined by `L(x^k) = 1 / (k + 1)` and
 linear extension to `polySubspace1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def unitIntervalFunctional : polySubspace1 →ₗ[ℝ] ℝ :=
   unitIntervalMvPolyFunctional.comp mvPolyFin1EquivPolySubspace1.symm.toLinearMap
 
@@ -552,7 +565,7 @@ noncomputable def unitIntervalFunctional : polySubspace1 →ₗ[ℝ] ℝ :=
 theorem unitIntervalFunctional_def :
     unitIntervalFunctional =
       unitIntervalMvPolyFunctional.comp mvPolyFin1EquivPolySubspace1.symm.toLinearMap :=
-  rfl
+  by rfl
 
 @[simp]
 theorem unitIntervalFunctional_pow (k : ℕ) :
@@ -1028,17 +1041,18 @@ section MomentCone
 variable {X : Type*} [MeasurableSpace X]
 
 /-- The cone `L(V)` of all moment functionals on a subspace `V : Submodule ℝ (X → ℝ)`. -/
+@[expose, nolint defsWithUnderscore]
 def momentFunctionalCone (V : Submodule ℝ (X → ℝ)) : Set (V →ₗ[ℝ] ℝ) :=
   {L : V →ₗ[ℝ] ℝ | IsMomentFunctional V L}
 
 /-- Definitional formula for `momentFunctionalCone`. -/
 theorem momentFunctionalCone_def (V : Submodule ℝ (X → ℝ)) :
-    momentFunctionalCone V = {L : V →ₗ[ℝ] ℝ | IsMomentFunctional V L} := rfl
+    momentFunctionalCone V = {L : V →ₗ[ℝ] ℝ | IsMomentFunctional V L} := by rfl
 
 /-- Membership characterization for `momentFunctionalCone`. -/
 @[simp, grind =]
 theorem mem_momentFunctionalCone_iff {V : Submodule ℝ (X → ℝ)} {L : V →ₗ[ℝ] ℝ} :
-    L ∈ momentFunctionalCone V ↔ IsMomentFunctional V L := Iff.rfl
+    L ∈ momentFunctionalCone V ↔ IsMomentFunctional V L := by exact Iff.rfl
 
 /-- The zero functional belongs to `momentFunctionalCone V` (represented by the zero measure). -/
 theorem zero_mem_momentFunctionalCone (V : Submodule ℝ (X → ℝ)) :
@@ -1082,16 +1096,17 @@ variable {X I : Type*}
 
 /-- The Riesz functional `L_s : V →ₗ[ℝ] ℝ` associated to a basis `b : Module.Basis I ℝ V` and a
 real sequence `s : I → ℝ`, uniquely determined by `L_s (b i) = s i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def basisRieszFunctional {V : Submodule ℝ (X → ℝ)} (b : Module.Basis I ℝ V)
     (s : I → ℝ) : V →ₗ[ℝ] ℝ := b.constr ℝ s
 
 /-- Definitional formula for `basisRieszFunctional`. -/
 theorem basisRieszFunctional_def {V : Submodule ℝ (X → ℝ)} (b : Module.Basis I ℝ V) (s : I → ℝ) :
-    basisRieszFunctional b s = b.constr ℝ s := rfl
+    basisRieszFunctional b s = b.constr ℝ s := by rfl
 
 /-- Application formula for `basisRieszFunctional`. -/
 theorem basisRieszFunctional_apply {V : Submodule ℝ (X → ℝ)} (b : Module.Basis I ℝ V)
-    (s : I → ℝ) (f : V) : basisRieszFunctional b s f = b.constr ℝ s f := rfl
+    (s : I → ℝ) (f : V) : basisRieszFunctional b s f = b.constr ℝ s f := by rfl
 
 /-- Evaluation of `basisRieszFunctional` on a basis vector `b i`. -/
 @[simp, grind =]
@@ -1106,30 +1121,32 @@ variable {X I : Type*} [MeasurableSpace X]
 
 /-- A sequence `s : I → ℝ` is a moment sequence with respect to a basis `b` of `V` if its Riesz
 functional `basisRieszFunctional b s` is a moment functional. -/
+@[nolint defsWithUnderscore]
 def IsBasisMomentSeq {V : Submodule ℝ (X → ℝ)} (b : Module.Basis I ℝ V) (s : I → ℝ) : Prop :=
   IsMomentFunctional V (basisRieszFunctional b s)
 
 /-- Definitional unfolding of `IsBasisMomentSeq`. -/
 theorem isBasisMomentSeq_def {V : Submodule ℝ (X → ℝ)} (b : Module.Basis I ℝ V) (s : I → ℝ) :
-    IsBasisMomentSeq b s = IsMomentFunctional V (basisRieszFunctional b s) := rfl
+    IsBasisMomentSeq b s = IsMomentFunctional V (basisRieszFunctional b s) := by rfl
 
 /-- Characterization of `IsBasisMomentSeq`. -/
 @[simp, grind =]
 theorem isBasisMomentSeq_iff {V : Submodule ℝ (X → ℝ)} (b : Module.Basis I ℝ V) (s : I → ℝ) :
-    IsBasisMomentSeq b s ↔ IsMomentFunctional V (basisRieszFunctional b s) := Iff.rfl
+    IsBasisMomentSeq b s ↔ IsMomentFunctional V (basisRieszFunctional b s) := by exact Iff.rfl
 
 /-- The moment cone `S(V, b)` of all moment sequences with respect to a basis `b` of `V`. -/
+@[nolint defsWithUnderscore]
 def basisMomentSeqCone {V : Submodule ℝ (X → ℝ)} (b : Module.Basis I ℝ V) : Set (I → ℝ) :=
   {s : I → ℝ | IsBasisMomentSeq b s}
 
 /-- Definitional formula for `basisMomentSeqCone`. -/
 theorem basisMomentSeqCone_def {V : Submodule ℝ (X → ℝ)} (b : Module.Basis I ℝ V) :
-    basisMomentSeqCone b = {s : I → ℝ | IsBasisMomentSeq b s} := rfl
+    basisMomentSeqCone b = {s : I → ℝ | IsBasisMomentSeq b s} := by rfl
 
 /-- Membership characterization for `basisMomentSeqCone`. -/
 @[simp, grind =]
 theorem mem_basisMomentSeqCone_iff {V : Submodule ℝ (X → ℝ)} (b : Module.Basis I ℝ V)
-    (s : I → ℝ) : s ∈ basisMomentSeqCone b ↔ IsBasisMomentSeq b s := Iff.rfl
+    (s : I → ℝ) : s ∈ basisMomentSeqCone b ↔ IsBasisMomentSeq b s := by exact Iff.rfl
 
 /-- `basisMomentSeqCone b` is convex. -/
 theorem convex_basisMomentSeqCone {V : Submodule ℝ (X → ℝ)} (b : Module.Basis I ℝ V) :
@@ -1143,6 +1160,7 @@ theorem convex_basisMomentSeqCone {V : Submodule ℝ (X → ℝ)} (b : Module.Ba
     (smul_mem_momentFunctionalCone hs₂ hb)
 
 /-- Canonical equivalence `ℕ ≃ (Fin 1 →₀ ℕ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def natEquivFin1Finsupp : ℕ ≃ (Fin 1 →₀ ℕ) where
   toFun k := Finsupp.single 0 k
   invFun α := α 0
@@ -1150,6 +1168,7 @@ noncomputable def natEquivFin1Finsupp : ℕ ≃ (Fin 1 →₀ ℕ) where
   right_inv α := DFunLike.ext _ _ fun i ↦ by rw [Subsingleton.elim i 0]; simp
 
 /-- The standard monomial basis `(x ↦ x^i)_{i ∈ ℕ}` of `polySubspace1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def polySubspace1MonomialBasis : Module.Basis ℕ ℝ polySubspace1 :=
   ((MvPolynomial.basisMonomials (Fin 1) ℝ).reindex natEquivFin1Finsupp.symm).map
     mvPolyFin1EquivPolySubspace1

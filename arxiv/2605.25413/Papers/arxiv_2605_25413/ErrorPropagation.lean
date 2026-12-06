@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiaquan Zhang, Caiyan Qin, Haoyu Bian,
    Libin Cai, Yi Lu, Chaoning Zhang, Wei Dong, Yuanfang Guo, Yang Yang, Heng Tao Shen,
-   "Autoregression-Free Neural Operators for Time-Dependent PDEs", arXiv:2605.25413 (v1),
+   "Autoregression-Free Neural Operators for Time-Dependent PDEs", arXiv:2605.25413v3,
    https://arxiv.org/abs/2605.25413. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.SpecificLimits.DiscreteGronwall
 # Error Propagation Analysis for Autoregressive and Autoregression-Free Neural Operators
 
 Formalization of Section 3 and Appendix B of *Autoregression-Free Neural Operators for
-Time-Dependent PDEs* (`arXiv:2605.25413v1`):
+Time-Dependent PDEs* (`arXiv:2605.25413v3`):
 * Section 3.1 & Appendix B.1: Assumption 1 (`IsAutoregressiveLipschitz`), Proposition 1
   (`autoregressive_rollout_error_le`, `autoregressive_rollout_error_le_gronwall`,
   `autoregressive_rollout_error_le_semigroup`, `autoregressive_rollout_error_le_uniform`), and
@@ -41,11 +41,19 @@ Time-Dependent PDEs* (`arXiv:2605.25413v1`):
   `cumulativeRolloutError`, and Proposition 3 (`afno_cumulative_error_le`,
   `afno_cumulative_error_isBigO`, `sum_Icc_one_nat_mul`, `fno_cumulative_error_isTheta`,
   `fno_cumulative_error_isEquivalent_and_isTheta`, `two_mul_gain_factor_pos`,
-  `rollout_error_ratio_mul_le`, `rollout_error_ratio_ge`, `rollout_error_ratio_isOmega`).
+  `rollout_error_ratio_mul_le`, `rollout_error_ratio_ge`, `rollout_error_ratio_isOmega`,
+  `rollout_error_ratio_isOmega_of_tendsto`, `rollout_error_ratio_isOmega_from_prop2`).
 
 ## Formalization Notes
 
-None.
+* `rollout_error_ratio_ge`, `rollout_error_ratio_isOmega`,
+  `rollout_error_ratio_isOmega_of_tendsto`, and `rollout_error_ratio_isOmega_from_prop2` guard
+  division by zero via `0 < cumulativeRolloutError eA K` (or eventual positivity); the
+  cross-multiplied comparison `rollout_error_ratio_mul_le` avoids division altogether.
+* `afno_physical_rollout_error_le` states the general Proposition 2 bound for `z = Ψ^[k] z₀`;
+  when specializing to `inducedLatentFlow Enc ΦStep Dec` along `z_k = Enc u_k`,
+  `afno_physical_error_le_induced` retains the `Dec ∘ Enc` discrepancy unless exact inversion
+  `Dec (Enc u') = u'` is assumed (`afno_physical_error_le_induced_exact`).
 -/
 
 public section
@@ -86,11 +94,12 @@ private theorem finset_Icc_one_succ (K : ℕ) :
 /-! ### Section 3.1 & Appendix B.1: Autoregressive Rollout Error Propagation -/
 
 /-- Assumption 1 (`arxiv.tex:247-251, 1591-1596`): `F` is Lipschitz on `U` with `L_F > 0`. -/
+@[nolint defsWithUnderscore]
 def IsAutoregressiveLipschitz {E : Type*} [NormedAddCommGroup E] (U : Set E) (F : E → E)
     (L_F : ℝ≥0) : Prop := 0 < (L_F : ℝ) ∧ LipschitzOnWith L_F F U
 
 /-- Characterization of `IsAutoregressiveLipschitz`. -/
-@[simp] theorem isAutoregressiveLipschitz_iff {E : Type*} [NormedAddCommGroup E] (U : Set E)
+theorem isAutoregressiveLipschitz_iff {E : Type*} [NormedAddCommGroup E] (U : Set E)
     (F : E → E) (L_F : ℝ≥0) :
     IsAutoregressiveLipschitz U F L_F ↔ 0 < (L_F : ℝ) ∧ LipschitzOnWith L_F F U := by rfl
 
@@ -246,11 +255,12 @@ theorem autoregressive_encoder_decoder_post_feedback_le {E Fspace : Type*}
 /-! ### Section 3.2 & Appendix B.2: Latent Space Error Propagation of AFNO -/
 
 /-- Assumption 2 (`arxiv.tex:1675-1685`): `v(·, b)` is Lipschitz on `Z` with `L_v > 0`. -/
+@[nolint defsWithUnderscore]
 def IsLatentDynamicsLipschitz {F B : Type*} [NormedAddCommGroup F] (Z : Set F) (v : F → B → F)
     (b : B) (L_v : ℝ≥0) : Prop := 0 < (L_v : ℝ) ∧ LipschitzOnWith L_v (fun z ↦ v z b) Z
 
 /-- Characterization of `IsLatentDynamicsLipschitz`. -/
-@[simp] theorem isLatentDynamicsLipschitz_iff {F B : Type*} [NormedAddCommGroup F] (Z : Set F)
+theorem isLatentDynamicsLipschitz_iff {F B : Type*} [NormedAddCommGroup F] (Z : Set F)
     (v : F → B → F) (b : B) (L_v : ℝ≥0) :
     IsLatentDynamicsLipschitz Z v b L_v ↔
       0 < (L_v : ℝ) ∧ LipschitzOnWith L_v (fun z ↦ v z b) Z := by rfl
@@ -262,11 +272,12 @@ theorem IsLatentDynamicsLipschitz.norm_sub_le {F B : Type*} [NormedAddCommGroup 
   lipschitzOnWith_norm_sub_le ((isLatentDynamicsLipschitz_iff Z v b L_v).mp hv).2 hz hz'
 
 /-- Assumption 3 (`arxiv.tex:1687-1695`): `Dec` is Lipschitz on `Z` with `L_dec > 0`. -/
+@[nolint defsWithUnderscore]
 def IsDecoderLipschitz {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F] (Z : Set F)
     (Dec : F → E) (L_dec : ℝ≥0) : Prop := 0 < (L_dec : ℝ) ∧ LipschitzOnWith L_dec Dec Z
 
 /-- Characterization of `IsDecoderLipschitz`. -/
-@[simp] theorem isDecoderLipschitz_iff {E F : Type*} [NormedAddCommGroup E]
+theorem isDecoderLipschitz_iff {E F : Type*} [NormedAddCommGroup E]
     [NormedAddCommGroup F] (Z : Set F) (Dec : F → E) (L_dec : ℝ≥0) :
     IsDecoderLipschitz Z Dec L_dec ↔ 0 < (L_dec : ℝ) ∧ LipschitzOnWith L_dec Dec Z := by rfl
 
@@ -474,25 +485,28 @@ theorem latent_amplification_tendsto_exp (T L_v : ℝ) :
 /-! ### Appendix B.3: Structural Comparison under Fair One-Step Consistency -/
 
 /-- Assumption 4 (`arxiv.tex:1874-1910`): fair one-step consistency (`η > 0`, `0 < w < 1`). -/
+@[nolint defsWithUnderscore]
 def IsFairOneStepConsistency (εF εA : ℕ → ℝ) (η w : ℝ) : Prop :=
   0 < η ∧ (∀ k, εF k ≤ η) ∧ (∀ k, εA k ≤ η) ∧ 0 < w ∧ w < 1
 
 /-- Characterization of `IsFairOneStepConsistency`. -/
-@[simp] theorem isFairOneStepConsistency_iff (εF εA : ℕ → ℝ) (η w : ℝ) :
+theorem isFairOneStepConsistency_iff (εF εA : ℕ → ℝ) (η w : ℝ) :
     IsFairOneStepConsistency εF εA η w ↔
       0 < η ∧ (∀ k, εF k ≤ η) ∧ (∀ k, εA k ≤ η) ∧ 0 < w ∧ w < 1 := by rfl
 
 /-- Assumption 5 (`arxiv.tex:1912-1924`): bounded average latent propagation gain `κ_A ≥ 0`. -/
+@[nolint defsWithUnderscore]
 def HasBoundedLatentGain (DA : ℕ → ℝ) (κ_A w η : ℝ) : Prop :=
   0 ≤ κ_A ∧ (∀ k, 0 ≤ DA k) ∧
     ∀ K : ℕ, ∑ i ∈ Finset.Icc 1 K, DA i ≤ κ_A * (K : ℝ) * (w * η)
 
 /-- Characterization of `HasBoundedLatentGain`. -/
-@[simp] theorem hasBoundedLatentGain_iff (DA : ℕ → ℝ) (κ_A w η : ℝ) :
+theorem hasBoundedLatentGain_iff (DA : ℕ → ℝ) (κ_A w η : ℝ) :
     HasBoundedLatentGain DA κ_A w η ↔ 0 ≤ κ_A ∧ (∀ k, 0 ≤ DA k) ∧
       ∀ K : ℕ, ∑ i ∈ Finset.Icc 1 K, DA i ≤ κ_A * (K : ℝ) * (w * η) := by rfl
 
 /-- Cumulative rollout error `E_K = ∑_{i=1}^K e_i` over `K` steps (`arxiv.tex:1965-1969`). -/
+@[nolint defsWithUnderscore]
 def cumulativeRolloutError (e : ℕ → ℝ) (K : ℕ) : ℝ := ∑ i ∈ Finset.Icc 1 K, e i
 
 /-- Definitional formula for `cumulativeRolloutError`. -/
@@ -732,5 +746,85 @@ theorem rollout_error_ratio_isOmega {εF εA eF eA DA : ℕ → ℝ} {c₁ η w 
           mul_div_cancel_left₀ _ (mul_pos hden hc₁).ne']
     _ ≤ C * (cumulativeRolloutError eF K / cumulativeRolloutError eA K) :=
         mul_le_mul_of_nonneg_left hratio_K (div_pos hden hc₁).le
+
+/-- Asymptotic ratio lower bound `E_K^F / E_K^A = Ω(K)` directly from the neutral FNO asymptotic
+`e_i^F ~ i * η` (`arxiv.tex:1961-1985, 2044-2058`), guarded by eventual denominator positivity
+`∀ᶠ K in atTop, 0 < cumulativeRolloutError eA K`. -/
+theorem rollout_error_ratio_isOmega_of_tendsto {εF εA eF eA DA : ℕ → ℝ} {η w κ_A : ℝ}
+    (hCons : IsFairOneStepConsistency εF εA η w) (hGain : HasBoundedLatentGain DA κ_A w η)
+    (htend : Tendsto (fun i : ℕ ↦ eF i / ((i : ℝ) * η)) atTop (𝓝 1))
+    (heA_le : ∀ i, eA i ≤ (1 - w) * η + DA i)
+    (heA_pos : ∀ᶠ K in atTop, 0 < cumulativeRolloutError eA K) :
+    (fun K : ℕ ↦ (K : ℝ)) =O[atTop]
+      (fun K : ℕ ↦ cumulativeRolloutError eF K / cumulativeRolloutError eA K) := by
+  obtain ⟨hη, _, _, _, _⟩ := (isFairOneStepConsistency_iff εF εA η w).mp hCons
+  have hden := gain_pos hCons hGain
+  have hF_equiv := (fno_cumulative_error_isEquivalent_and_isTheta hη htend).1
+  have hF_ge : ∀ᶠ K : ℕ in atTop,
+      (((K : ℝ) * ((K : ℝ) + 1) / 4) * η) ≤ cumulativeRolloutError eF K := by
+    have hmem : ∀ᶠ K : ℕ in atTop,
+        cumulativeRolloutError eF K / (((K : ℝ) * ((K : ℝ) + 1) / 2) * η) ∈
+          Set.Ici (1 / 2 : ℝ) :=
+      hF_equiv.eventually (Ici_mem_nhds (by norm_num))
+    filter_upwards [hmem, eventually_ge_atTop 1] with K hK_mem hK1
+    have hS_pos : 0 < ((K : ℝ) * ((K : ℝ) + 1) / 2) * η := by
+      have : (0 : ℝ) < K := Nat.cast_pos.mpr (by omega)
+      positivity
+    have hle := (le_div_iff₀ hS_pos).mp hK_mem
+    linarith
+  let C : ℝ := 4 * ((1 - w) + κ_A * w)
+  have hC_pos : 0 < C := by dsimp [C]; linarith
+  refine Asymptotics.IsBigO.of_bound C ?_
+  filter_upwards [hF_ge, heA_pos, eventually_ge_atTop 1] with K hKF hKA_pos hK1
+  have hKA_le : cumulativeRolloutError eA K ≤ (K : ℝ) * ((1 - w) + κ_A * w) * η :=
+    afno_cumulative_error_le hGain heA_le K
+  have hK_pos : (0 : ℝ) < K := Nat.cast_pos.mpr (by omega)
+  have hmul : (K : ℝ) * cumulativeRolloutError eA K ≤
+      C * cumulativeRolloutError eF K := by
+    have h1 : (K : ℝ) * cumulativeRolloutError eA K ≤
+        (K : ℝ) ^ 2 * (((1 - w) + κ_A * w) * η) := by
+      have hmul' := mul_le_mul_of_nonneg_left hKA_le hK_pos.le
+      linarith [show (K : ℝ) * ((K : ℝ) * ((1 - w) + κ_A * w) * η) =
+          (K : ℝ) ^ 2 * (((1 - w) + κ_A * w) * η) by ring]
+    have h2 : (K : ℝ) ^ 2 * (((1 - w) + κ_A * w) * η) ≤
+        C * cumulativeRolloutError eF K := by
+      have hK2 : (K : ℝ) ^ 2 ≤ (K : ℝ) * ((K : ℝ) + 1) := by nlinarith
+      have hS2 : (K : ℝ) ^ 2 / 4 * η ≤ cumulativeRolloutError eF K := by
+        have : (K : ℝ) ^ 2 / 4 * η ≤ ((K : ℝ) * ((K : ℝ) + 1) / 4) * η := by gcongr
+        exact this.trans hKF
+      have hC_mul := mul_le_mul_of_nonneg_left hS2 hC_pos.le
+      linarith [show C * ((K : ℝ) ^ 2 / 4 * η) = (K : ℝ) ^ 2 * (((1 - w) + κ_A * w) * η) by
+        dsimp [C]; ring]
+    exact h1.trans h2
+  have hdiv : (K : ℝ) ≤ C * (cumulativeRolloutError eF K / cumulativeRolloutError eA K) := by
+    rw [mul_div_assoc', le_div_iff₀ hKA_pos]
+    exact hmul
+  have hKF_nonneg : 0 ≤ cumulativeRolloutError eF K := by
+    have : 0 ≤ ((K : ℝ) * ((K : ℝ) + 1) / 4) * η := by positivity
+    exact this.trans hKF
+  rw [Real.norm_of_nonneg hK_pos.le, Real.norm_of_nonneg (div_nonneg hKF_nonneg hKA_pos.le)]
+  exact hdiv
+
+/-- Proposition 2 + Proposition 3 combined ratio bound (`arxiv.tex:1975-1985, 2007-2058`):
+derives the AFNO per-step decomposition from `IsDecoderLipschitz` and `reconResidual ≤ (1 - w) * η`,
+and concludes `E_K^F / E_K^A = Ω(K)` under `e_i^F ~ i * η` and eventual positivity of `E_K^A`. -/
+theorem rollout_error_ratio_isOmega_from_prop2 {E F : Type*} [NormedAddCommGroup E]
+    [NormedAddCommGroup F] {Z : Set F} {Dec : F → E} {L_dec : ℝ≥0}
+    (hDec : IsDecoderLipschitz Z Dec L_dec) {zHat z : ℕ → F} {u : ℕ → E}
+    (hzHat : ∀ i, zHat i ∈ Z) (hz : ∀ i, z i ∈ Z) {εF εA eF : ℕ → ℝ} {η w κ_A : ℝ}
+    (hCons : IsFairOneStepConsistency εF εA η w)
+    (hGain : HasBoundedLatentGain (fun i ↦ (L_dec : ℝ) * ‖rolloutError zHat z i‖) κ_A w η)
+    (hrec : ∀ i, reconResidual Dec z u i ≤ (1 - w) * η)
+    (htend : Tendsto (fun i : ℕ ↦ eF i / ((i : ℝ) * η)) atTop (𝓝 1))
+    (heA_pos : ∀ᶠ K in atTop, 0 < cumulativeRolloutError (fun i ↦ ‖Dec (zHat i) - u i‖) K) :
+    (fun K : ℕ ↦ (K : ℝ)) =O[atTop]
+      (fun K : ℕ ↦ cumulativeRolloutError eF K /
+        cumulativeRolloutError (fun i ↦ ‖Dec (zHat i) - u i‖) K) := by
+  have heA_le : ∀ i,
+      ‖Dec (zHat i) - u i‖ ≤ (1 - w) * η + (L_dec : ℝ) * ‖rolloutError zHat z i‖ := fun i ↦ by
+    have h := afno_physical_error_le hDec (by rw [zero_add]; exact hzHat i)
+      (by rw [zero_add]; exact hz i) (uHat := fun k ↦ Dec (zHat k)) (u := u) (t₀ := 0) rfl
+    rw [zero_add] at h; linarith [hrec i]
+  exact rollout_error_ratio_isOmega_of_tendsto hCons hGain htend heA_le heA_pos
 
 end Papers.arxiv_2605_25413

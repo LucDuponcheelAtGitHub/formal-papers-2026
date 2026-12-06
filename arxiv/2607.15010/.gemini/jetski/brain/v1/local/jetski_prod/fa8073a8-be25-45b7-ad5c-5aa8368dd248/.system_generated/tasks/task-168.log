@@ -1,0 +1,153 @@
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:65:47: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  DivisionRing (ZMod p)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:66:2: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  DivisionRing (ZMod p)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:66:47: error: Application type mismatch: The argument
+  Pi.single_ne_zero_iff.mpr one_ne_zero
+has type
+  Pi.single ?m.22 1 ≠ @OfNat.ofNat ((j : ?m.18) → ?m.19 j) 0 (@Zero.toOfNat0 ((a : ?m.18) → ?m.19 a) Pi.instZero)
+but is expected to have type
+  Pi.single 0 1 ≠
+    @OfNat.ofNat ((j : ℕ) → ?m.11 j) 0
+      (@Zero.toOfNat0 ((j : ℕ) → ?m.11 j) SubtractionMonoid.toSubNegZeroMonoid.toNegZeroClass.toZero)
+in the application
+  Projectivization.mk (ZMod p) (Pi.single 0 1) ⋯
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:72:8: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+p : ℕ
+inst✝ : Fact (Nat.Prime p)
+⊢ sorry
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:83:14: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  DivisionRing (ZMod p)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:107:14: warning: declaration uses `sorry`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:123:11: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  DivisionRing (ZMod p)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:123:11: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  DivisionRing (ZMod p)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:126:36: error: Failed to rewrite using equation theorems for `projInf`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:126:36: warning: declaration uses `sorry`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:156:2: warning: declaration uses `sorry`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:142:8: warning: declaration uses `sorry`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:142:52: warning: Variable name `hp_prime` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hp_prime
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:142:78: warning: Variable name `hp` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hp
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:151:4: warning: Unused tactic linter: `rw [MulAction.orbit_eq_univ G (projInf p), Nat.card_coe_set_eq, Set.ncard_univ,
+  natCard_projectivization_fin_two_zmod p]` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:157:2: warning: Unused tactic linter: `rw [horb, natCard_psl2_zmod_prime_eq p hp] at hos` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:158:2: warning: Unused tactic linter: `have hp_odd : Odd p := hp_prime.out.odd_of_ne_two (by omega)` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:159:2: warning: Unused tactic linter: `have h2_dvd : 2 ∣ p - 1 :=
+  by
+  obtain ⟨m, rfl⟩ := hp_odd
+  exact ⟨m, by omega⟩` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:162:2: warning: Unused tactic linter: `obtain ⟨k, hk⟩ := h2_dvd` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:163:2: warning: Unused tactic linter: `have hdiv_eq : p * (p - 1) * (p + 1) / 2 = (p + 1) * (p * k) :=
+  by
+  have hmul : p * (p - 1) * (p + 1) = (p + 1) * (p * k) * 2 :=
+    by
+    rw [hk]
+    ring
+  rw [hmul, Nat.mul_div_left _ (by decide)]` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:168:2: warning: Unused tactic linter: `have hborel_eq : p * (p - 1) / 2 = p * k :=
+  by
+  have hmul : p * (p - 1) = (p * k) * 2 := by
+    rw [hk]
+    ring
+  rw [hmul, Nat.mul_div_left _ (by decide)]` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:173:2: warning: Unused tactic linter: `rw [hborel_eq]` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:174:2: warning: Unused tactic linter: `exact Nat.eq_of_mul_eq_mul_left (by omega : 0 < p + 1) (hos.trans hdiv_eq)` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:158:2: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:159:2: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:162:2: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:163:2: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:168:2: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:173:2: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:174:2: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:189:6: error: Failed to rewrite using equation theorems for `projInf`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:208:6: error: Failed to rewrite using equation theorems for `projInf`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:233:15: warning: This simp argument is unused:
+  add_neg_cancel
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, unipotentSL, Matrix.mul_apply, Fin.sum_univ_two,
+    Matrix.of_apply, ↓reduceIte, Fin.reduceEq, one_mul, mul_zero, add_zero, mul_one, neg_add_cancel, zero_mul, zero_add,
+    Matrix.one_apply_eq, Matrix.one_apply_ne, ne_eq, not_false_eq_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:237:14: error: typeclass instance problem is stuck
+  Fintype ?m.3
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `Fintype` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:274:11: error: typeclass instance problem is stuck
+  Fintype ?m.9
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `Fintype` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:309:5: error(lean.unknownIdentifier): Unknown identifier `sylowIwasawaProjInf_not_dvd_index`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:308:22: error(lean.unknownIdentifier): Unknown identifier `natCard_iwasawaT_projInf`
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:316:2: error: typeclass instance problem is stuck
+  Fact (Nat.Prime ?m.25)
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `Fact` contains metavariables. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:349:66: error: typeclass instance problem is stuck
+  Fintype ?m.249
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `Fintype` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+Papers/arxiv_2607_15010/PSL2Subgroups.lean:356:12: error(lean.unknownIdentifier): Unknown identifier `iwasawaT_sup_eq_top_of_ne`
